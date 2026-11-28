@@ -1,6 +1,6 @@
 import CodeExo from '../CodeExo';
 import { useState, useMemo } from "react";
-import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, ExempleResolu, avecIndices, venantDuDevoir, lireNombre, proche, attrTest, lireProgression } from "../commun";
+import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, ExempleResolu, avecIndices, venantDuDevoir, lireNombre, proche, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { CHAPITRES } from "../chapitres";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
 import { lireSelection, ecrireSelection, SEL_VIDE } from "../selectionParcours";
@@ -25,15 +25,13 @@ const T = s => (typeof s === 'string'
   : s);
 const melange = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const VERT = '#15803d', ROUGE = '#b91c1c';
-const Verdict = ({ ok, children }) => (
-  <div role="status" style={{ fontSize: 14, marginTop: 8, fontWeight: 700, color: ok ? VERT : ROUGE }}>{ok ? '✅ ' : '❌ '}{children}</div>
-);
+const Verdict = BandeauRetour;
 const Expl = ({ ok, children }) => (
   <div style={{ fontSize: 13.5, marginTop: 3, marginLeft: 4, color: ok == null ? KIT.txt : ok ? '#166534' : '#991b1b', lineHeight: 1.5 }}>{children}</div>
 );
 const lien = { fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' };
 const choix = (actif, etat) => ({
-  ...styleBouton(actif, COULEUR), textAlign: 'left', padding: '6px 10px', fontWeight: 600, lineHeight: 1.45,
+  ...styleBouton(actif, COULEUR), ...styleCarteReponse, fontWeight: 600,
   ...(etat === 'bon' ? { background: '#dcfce7', borderColor: VERT, color: '#14532d' } : {}),
   ...(etat === 'faux' ? { background: '#fee2e2', borderColor: ROUGE, color: '#7f1d1d' } : {}),
   ...(etat === 'manque' ? { background: 'white', border: `2px dashed ${ORANGE_GUIDE}`, color: KIT.txt } : {}),
@@ -41,12 +39,12 @@ const choix = (actif, etat) => ({
 
 function Qcm({ o, perm, val, set, chk, vu, cacher }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {perm.map(i => {
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {perm.map((i, rang) => {
         const etat = (chk || vu) && val === i ? (o[i][1] ? 'bon' : 'faux') : vu && o[i][1] ? 'manque' : null;
         return (
           <div key={`${i}-${o[i][0]}`}>
-            <button data-ok={attrTest(o[i][1] ? 'true' : 'false')} onClick={() => set(i)} style={{ ...choix(val === i && !etat, etat), width: '100%' }}>{T(o[i][0])}</button>
+            <button data-ok={attrTest(o[i][1] ? 'true' : 'false')} onClick={() => set(i)} style={{ ...choix(val === i && !etat, etat), width: '100%' }}><Lettre i={rang}/><span>{T(o[i][0])}</span></button>
             {!cacher && ((chk && val === i) || vu) && <Expl ok={o[i][1]}>{o[i][1] ? '✔ ' : '✘ '}{T(o[i][2])}</Expl>}
           </div>);
       })}
@@ -133,7 +131,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
     return (
       <div key={e.id} data-etape={e.id} style={styleBoite}>
         <div style={{ fontSize: 12.5, fontWeight: 800, color: COULEUR, letterSpacing: 0.3, textTransform: 'uppercase' }}>{`Étape ${k + 1} / ${etapes.length} — `}{e.titre}</div>
-        <div style={{ fontWeight: 700, fontSize: 14.5, color: KIT.txt, margin: '4px 0 8px', lineHeight: 1.5 }}>{T(e.q)}</div>
+        <div style={styleQuestion(COULEUR)}>{T(e.q)}</div>
         {e.type === 'qcm' && <Qcm o={e.o} perm={perms[e.id]} val={rep[e.id]} set={i => majRep(e.id, i)} chk={c} vu={v} cacher={fam === 'plausible' && e.id === 'verdict' && !v && !fini}/>}
         {e.type === 'num' && <Saisie e={e} val={rep[e.id]} set={x => majRep(e.id, x)} chk={c} vu={v}/>}
         {aide[e.id] && <div data-aide style={{ fontSize: 13.5, color: '#92400e', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '4px 8px', marginTop: 6 }}><Pic n="bulb"/>{T(e.aide)}</div>}
@@ -152,7 +150,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
-      <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 10 }}>{FAMILLES.find(f => f.id === fam).aide}</div>
+      <BandeauCompetence nom="Valider" aide={FAMILLES.find(f => f.id === fam).aide} couleur={COULEUR}/>
       <div style={{ maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <details data-methode style={{ ...styleBoite, fontSize: 13.5, color: KIT.txt }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700 }}>La démarche et un exemple résolu</summary>
@@ -166,12 +164,12 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
           <Visuel schema={it.schema} revele={fini}/>
         </div>
         {it.figure && <FigureModeles fig={it.figure}/>}
-        <div data-reperes style={{ ...styleBoite, background: '#fff7ed', border: '1.5px solid #fdba74' }}>
-          <div style={{ fontWeight: 800, fontSize: 13, color: COULEUR, marginBottom: 4 }}><Pic n="book"/>REPÈRES (à ta disposition, inutile de les apprendre)</div>
-          <table style={{ borderCollapse: 'collapse', fontSize: 14, color: KIT.txt, width: '100%' }}>
+        <details open data-reperes style={{ ...styleBoite, background: '#f8fafc', border: `1.5px dashed ${KIT.bord}`, padding: '10px 14px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 13, color: KIT.txt2, letterSpacing: 0.3 }}><Pic n="book"/>Repères à ta disposition <span style={{ fontWeight: 500 }}>(inutile de les apprendre)</span></summary>
+          <table style={{ borderCollapse: 'collapse', fontSize: 14, color: KIT.txt, width: '100%', marginTop: 6 }}>
             <tbody>{it.reperes.map(([a, b]) => <tr key={a}><td style={{ padding: '2px 10px 2px 0', color: KIT.txt2, verticalAlign: 'top' }}>{T(a)}</td><td style={{ padding: '2px 0', fontWeight: 700 }}>{T(b)}</td></tr>)}</tbody>
           </table>
-        </div>
+        </details>
         {etapes.slice(0, etp + 1).map((e, k) => carte(e, k))}
         {fini && (
           <ARetenir titre="À RETENIR">
@@ -212,10 +210,10 @@ export function SimulationAtelierValider({ naviguer }) {
   const hasard = () => { const n = liste.length; let j = pos; if (n > 1) while (j === pos) j = Math.floor(Math.random() * n); aller(j); };
   const navigation = (
     <>
-      <button onClick={() => setSel({ ...ctx, ex: '' })} style={stylePetitBouton(false)}>☰ Retour à la liste</button>
-      {pos > 0 && <button onClick={() => aller(pos - 1)} style={stylePetitBouton(false)}>◀ Précédent</button>}
-      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} style={stylePetitBouton(false)}>Suivant ▶</button>}
-      {liste.length > 1 && <button onClick={hasard} style={stylePetitBouton(false)}>🎲 Au hasard</button>}
+      <button onClick={() => setSel({ ...ctx, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
+      {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
+      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}>▶</button>}
+      {liste.length > 1 && <button onClick={hasard} aria-label="Exercice au hasard" style={stylePetitBouton(false)}>🎲</button>}
     </>);
   const exo = FAMILLES.find(f => f.id === item.fam).liste.find(x => x.id === item.brut);
   return (

@@ -1,6 +1,6 @@
 import CodeExo from '../CodeExo';
 import { useState } from "react";
-import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, lireNombre, proche, avecIndices, indicesProfond, attrTest } from "../commun";
+import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, lireNombre, proche, avecIndices, indicesProfond, attrTest, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { useSuivi } from "../suivi";
 import { ENONCES, nouvelEnonce, melange, nb } from "./AtelierDonneesBanque";
 import { SITUATIONS } from "./AtelierSituationsBanque";
@@ -94,9 +94,7 @@ function Texte({ ex, sel, onToggle, marque }) {
   );
 }
 
-const Verdict = ({ ok, children }) => (
-  <div role="status" style={{ fontSize: 14, marginTop: 6, fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? '✅ ' : '❌ '}{indicesProfond(children)}</div>
-);
+const Verdict = ({ ok, children }) => <BandeauRetour ok={ok}>{indicesProfond(children)}</BandeauRetour>;
 const Correction = ({ children }) => (
   <div style={{ fontSize: 13.5, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', color: KIT.txt }}>{indicesProfond(children)}</div>
 );
@@ -120,7 +118,7 @@ export function ExerciceSituation({ id, entete, navigation }) {
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10 }}>Compétence <b>S’approprier</b> : comprendre ce que fait le système, repérer l’événement important et choisir la bonne instruction ou la bonne explication.</div>
+      <BandeauCompetence nom="S’approprier" aide="Comprendre ce que fait le système, repérer l’événement important et choisir la bonne instruction ou la bonne explication." couleur="#0369a1"/>
       <SituationCarte key={id} def={def}/>
     </div>
   );
@@ -161,16 +159,16 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
       {(okEtape[k] || vu[k]) && chk[k] && i === etp && i < stages.length - 1 && <button onClick={() => setEtp(e => e + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante ▶</button>}
     </div>
   );
-  const titreEtape = (n, t) => <div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>{n}. {t}</div>;
+  const titreEtape = (n, t) => <div style={styleQuestion('#0ea5e9')}>{n}. {t}</div>;
 
   const blocs = {
     cherche: i => (
       <div key="cherche" style={styleBoite}>
         {titreEtape(i + 1, 'Que demande l’énoncé ?')}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          {propositions(ex.b.cherche, ex.graine).map(o => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {propositions(ex.b.cherche, ex.graine).map((o, rang) => (
             <button key={o} data-ok={attrTest(o === ex.b.cherche.bonne ? 'true' : 'false')} onClick={() => { setRep(r => ({ ...r, cherche: o })); setChk(c => ({ ...c, cherche: false })); }}
-              style={{ ...styleBouton(rep.cherche === o, '#0ea5e9'), textAlign: 'left', padding: '6px 10px' }}>{avecIndices(o)}</button>
+              style={{ ...styleBouton(rep.cherche === o, '#0ea5e9'), ...styleCarteReponse, fontWeight: 600 }}><Lettre i={rang}/><span>{avecIndices(o)}</span></button>
           ))}
         </div>
         {chk.cherche && <Verdict ok={okEtape.cherche}>{okEtape.cherche ? 'Oui, c’est bien la grandeur cherchée.' : avecIndices(messageCherche(rep.cherche, ex.b.cherche.bonne))}</Verdict>}
@@ -244,10 +242,10 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
     manque: i => (
       <div key="manque" style={styleBoite}>
         {titreEtape(i + 1, 'Que faut-il encore chercher ou calculer, qui n’est pas dans l’énoncé ?')}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-          {propositions(ex.b.manque, ex.graine + 7).map(o => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {propositions(ex.b.manque, ex.graine + 7).map((o, rang) => (
             <button key={o} data-ok={attrTest(o === ex.b.manque.bonne ? 'true' : 'false')} onClick={() => { setRep(r => ({ ...r, manque: o })); setChk(c => ({ ...c, manque: false })); }}
-              style={{ ...styleBouton(rep.manque === o, '#0ea5e9'), textAlign: 'left', padding: '6px 10px' }}>{avecIndices(o)}</button>
+              style={{ ...styleBouton(rep.manque === o, '#0ea5e9'), ...styleCarteReponse, fontWeight: 600 }}><Lettre i={rang}/><span>{avecIndices(o)}</span></button>
           ))}
         </div>
         {chk.manque && <Verdict ok={okEtape.manque}>{okEtape.manque ? 'Exact.' : 'Pas encore : demandez-vous ce que la formule utilisée exige et que l’énoncé ne fournit pas.'}</Verdict>}
@@ -272,7 +270,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
         {navigation}
         <button onClick={() => charger(choix.id, choix.q)} style={stylePetitBouton(false)}>🎲 Nouvelles valeurs</button>
       </div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10 }}>Compétence <b>S’approprier</b> : comprendre la question, trier les données, associer chaque donnée à la grandeur de la formule, et choisir la bonne unité.</div>
+      <BandeauCompetence nom="S’approprier" aide="Comprendre la question, trier les données, associer chaque donnée à la grandeur de la formule, et choisir la bonne unité." couleur="#0369a1"/>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ ...styleBoite, background: 'white' }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>{defCourant.domaine} — {defCourant.titre}<CodeExo cle={`34:${choix.id}.${choix.q}`}/></div>

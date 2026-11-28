@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { CHAPITRES } from "../chapitres";
-import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, indicesProfond, attrTest, lireProgression } from "../commun";
+import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, indicesProfond, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
 import { SEL_VIDE, lireSelection, ecrireSelection } from "../selectionParcours";
 import { sanitiser } from "../parcoursCommun";
@@ -17,9 +17,7 @@ import { TraceCourbe, verifierTrace } from "./RealiserC1";
 // Démarche travaillée : mettre en œuvre un calcul sans erreur : unités et conversions, manipulation d'une relation,
 // chiffres significatifs, fonctions usuelles, saisie à la calculatrice. Exploration seule, énoncés tirés au hasard.
 
-const Verdict = ({ ok, children }) => (
-  <div role="status" style={{ fontSize: 14, marginTop: 6, fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? '✅ ' : '❌ '}{children}</div>
-);
+const Verdict = BandeauRetour;
 const Correction = ({ children }) => (
   <div style={{ fontSize: 13.5, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', color: KIT.txt, lineHeight: 1.7 }}>{children}</div>
 );
@@ -45,15 +43,15 @@ function ExerciceRea({ id, titre, detail, entete, navigation }) {
     const affichee = !!chk[q.id], r = resultat(q), bon = r.ok;
     return (
       <div key={q.id} data-q={q.id} style={styleBoite}>
-        <div style={{ fontWeight: 700, fontSize: 14.5, color: KIT.txt, marginBottom: 6, lineHeight: 1.6 }}>{i + 1}. {indicesProfond(q.q)}</div>
+        <div style={styleQuestion('#0ea5e9')}>{i + 1}. {indicesProfond(q.q)}</div>
         {q.type === 'trace' ? (
           <TraceCourbe q={q} val={rep[q.id]} resultat={affichee && !bon ? r : null} solution={!!vu[q.id] && !bon}
             onChange={v => { setRep(x => ({ ...x, [q.id]: v })); setChk(c => ({ ...c, [q.id]: false })); }}/>
         ) : q.type === 'qcm' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {q.options.map((o, k) => (
               <button key={k} data-ok={attrTest(k === q.bonne ? 'true' : 'false')} onClick={() => { setRep(x => ({ ...x, [q.id]: k })); setChk(c => ({ ...c, [q.id]: false })); }}
-                style={{ ...styleBouton(rep[q.id] === k, '#0ea5e9'), textAlign: 'left', padding: '6px 10px' }}>{txtVec(avecIndices(o))}</button>))}
+                style={{ ...styleBouton(rep[q.id] === k, '#0ea5e9'), ...styleCarteReponse, fontWeight: 600 }}><Lettre i={k}/><span>{txtVec(avecIndices(o))}</span></button>))}
           </div>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -122,9 +120,9 @@ export function SimulationAtelierRealiser() {
   const aller = i => setSel({ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: liste[i].id });
   const navigation = (
     <>
-      <button onClick={() => setSel({ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: '' })} style={stylePetitBouton(false)}>☰ Retour à la liste</button>
-      {pos > 0 && <button onClick={() => aller(pos - 1)} style={stylePetitBouton(false)}>◀ Précédent</button>}
-      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} style={stylePetitBouton(false)}>Suivant ▶</button>}
+      <button onClick={() => setSel({ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
+      {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
+      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}>▶</button>}
     </>);
   return (
     <ExerciceRea key={it.id} id={it.id} titre={it.titre} detail={it.detail} navigation={navigation}

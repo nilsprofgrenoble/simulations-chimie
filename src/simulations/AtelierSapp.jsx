@@ -47,10 +47,10 @@ export function SimulationAtelierSapp() {
   const hasard = () => { const n = liste.length; let j = pos; if (n > 1) while (j === pos) j = Math.floor(Math.random() * n); aller(j); };
   const navigation = (
     <>
-      <button onClick={() => setSel({ ...ctx, ex: '' })} style={stylePetitBouton(false)}>☰ Retour à la liste</button>
-      {pos > 0 && <button onClick={() => aller(pos - 1)} style={stylePetitBouton(false)}>◀ Précédent</button>}
-      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} style={stylePetitBouton(false)}>Suivant ▶</button>}
-      {liste.length > 1 && <button onClick={hasard} style={stylePetitBouton(false)}>🎲 Au hasard</button>}
+      <button onClick={() => setSel({ ...ctx, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
+      {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
+      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}>▶</button>}
+      {liste.length > 1 && <button onClick={hasard} aria-label="Exercice au hasard" style={stylePetitBouton(false)}>🎲</button>}
     </>);
   const entete = <FilAriane code="S'APP" couleur={COULEUR_SAPP} types={TYPES_SAPP} chapitres={CHAPITRES} sel={ctx} setSel={setSel} dansExercice />;
   if (item.type === 'situation') return <ExerciceSituation key={item.id} id={item.brut} entete={entete} navigation={navigation} />;

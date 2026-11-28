@@ -778,6 +778,35 @@ export const styleBouton = (actif, c = '#0284c7') => ({ padding: '8px 16px', bor
 export const stylePetitBouton = (actif, c) => ({ ...styleBouton(actif, c), padding: '5px 10px', fontSize: 13 });
 export const styleBoite = { background: KIT.fond, borderRadius: 20, padding: '14px 16px', border: `1px solid ${KIT.bord}` };
 
+// ── Gabarit commun des exercices (S'APP, ANA, VAL, REA) : hiérarchie consigne → question → réponses → retour ──
+// Lettre A, B, C… devant chaque proposition (cartes de réponse faciles à viser au doigt).
+export const Lettre = ({ i }) => (
+  <span aria-hidden="true" style={{ flex: '0 0 auto', width: 26, height: 26, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+    fontSize: 13, fontWeight: 800, background: 'rgba(148,163,184,0.28)', color: 'inherit', marginRight: 10 }}>{String.fromCharCode(65 + i)}</span>
+);
+// La question à traiter : l'élément le plus visible de la carte (grosse police, liseré de couleur).
+export const styleQuestion = (couleur = '#0284c7') => ({ fontWeight: 800, fontSize: 17, lineHeight: 1.45, color: KIT.txt, margin: '6px 0 12px', padding: '2px 0 2px 12px', borderLeft: `5px solid ${couleur}` });
+// Carte de réponse : lettre + texte, grande surface tactile.
+export const styleCarteReponse = { display: 'flex', alignItems: 'flex-start', textAlign: 'left', padding: '11px 14px', borderRadius: 14, fontSize: 15, lineHeight: 1.45, minHeight: 46 };
+// Retour après « Corriger » : bandeau coloré net (vert / rouge).
+export const BandeauRetour = ({ ok, children }) => (
+  <div role="status" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, fontSize: 14.5, fontWeight: 700, lineHeight: 1.45,
+    background: ok ? '#dcfce7' : '#fee2e2', border: `1.5px solid ${ok ? '#86efac' : '#fca5a5'}`, color: ok ? '#14532d' : '#7f1d1d' }}>{ok ? '✅ ' : '❌ '}{children}</div>
+);
+// Compétence travaillée : une pastille ; un appui déroule la consigne générale (plus de paragraphe qui repousse l'énoncé).
+export function BandeauCompetence({ nom, aide, couleur = '#0369a1' }) {
+  const [ouvert, setOuvert] = useState(false);
+  return (
+    <div style={{ margin: '0 0 12px' }}>
+      <button type="button" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', padding: 0, cursor: aide ? 'pointer' : 'default' }}>
+        <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 0.5, textTransform: 'uppercase', color: couleur, background: `${couleur}14`, border: `1.5px solid ${couleur}55`, borderRadius: 999, padding: '3px 10px' }}>{nom}</span>
+        {aide && <span style={{ fontSize: 12.5, color: KIT.txt2, textDecoration: 'underline' }}>{ouvert ? 'masquer' : 'qu’est-ce que c’est ?'}</span>}
+      </button>
+      {ouvert && aide && <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 6, lineHeight: 1.55 }}>{aide}</div>}
+    </div>
+  );
+}
+
 export function Section({ titre, ouvert, onBascule, children }) {
   return (
     <div style={{ border: `1px solid ${KIT.bord}`, borderRadius: 16, background: KIT.fond, marginBottom: 8 }}>
