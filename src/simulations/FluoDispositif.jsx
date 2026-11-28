@@ -101,9 +101,9 @@ function Molecule({ mol, ph, lamExc, lamDet, absorbe, voie, emet, sigE, chaleur 
   const Eexc = lamExc ? X.HC / lamExc : 0, Edet = lamDet ? X.HC / lamDet : 0;
   const Edep = voie === 'phos' ? ET : E00, Earr = Edep - Edet;
   const demi = Math.max(1.2, sigE * 55);
-  const niveaux = (x1, x2, E0, id) => [0, 1, 2, 3, 4].map(v => <g key={id + v}><rect x={x1} width={x2 - x1} y={yE(E0 + v * hw) - demi} height={2 * demi} fill="#94a3b8" opacity={sigE > 0.03 ? 0.13 : 0}/>
+  const niveaux = (x1, x2, E0, id, n = 5) => Array.from({ length: n }, (_, v) => v).map(v => <g key={id + v}><rect x={x1} width={x2 - x1} y={yE(E0 + v * hw) - demi} height={2 * demi} fill="#94a3b8" opacity={sigE > 0.03 ? 0.13 : 0}/>
     <line x1={x1} x2={x2} y1={yE(E0 + v * hw)} y2={yE(E0 + v * hw)} stroke={v ? '#94a3b8' : '#0f172a'} strokeWidth={v ? 1.1 : 2.6}/></g>);
-  const XA = 88, XF = 240, XP = 322;
+  const XA = 88, XF = 240, XP = 346;
   const lab = (x, y, l1, l2, col, anchor = 'start') => <g key={l1}>{T(x, y, l1, { size: 16, gras: true, fill: col, anchor, halo: true })}{T(x, y + 19, l2, { size: 15, fill: K.txt, anchor, halo: true })}</g>;
   return (<svg role="img" viewBox="0 0 420 320" style={{ display: 'block', width: '100%' }}
     aria-label={`Diagramme d’énergie à l’échelle de la molécule ${mol.id}. ${lamExc && !ph ? (absorbe ? `Absorption d’un photon de ${eV(lamExc)}.` : 'Photon non absorbé.') : ''} ${emet ? `Émission d’un photon de ${eV(lamDet)}.` : ''}`}>
@@ -112,14 +112,15 @@ function Molecule({ mol, ph, lamExc, lamDet, absorbe, voie, emet, sigE, chaleur 
     {[0, 1, 2, 3, 4].map(e => <g key={e}><line x1="36" x2="40" y1={yE(e)} y2={yE(e)} stroke={K.gris}/>{T(31, yE(e) + 5, String(e), { size: 15, fill: K.gris, anchor: 'end' })}</g>)}
     {niveaux(72, 392, 0, 's0')}{T(398, yE(0) + 5, 'S₀', { size: 16, gras: true, anchor: 'start' })}
     {niveaux(72, 252, E00, 's1')}{T(66, yE(E00) + 6, 'S₁', { size: 16, gras: true, anchor: 'end' })}
-    {ET != null && <>{niveaux(270, 392, ET, 't1')}{T(398, yE(ET) + 5, 'T₁', { size: 16, gras: true, anchor: 'start' })}</>}
+    {ET != null && <>{niveaux(294, 392, ET, 't1', 6)}{T(398, yE(ET) + 5, 'T₁', { size: 16, gras: true, anchor: 'start' })}</>}
     {T(252, yE(E00 + 4 * hw) - 9, sigE > 0.03 ? 'niveaux de vibration (élargis)' : 'niveaux de vibration', { size: 14, fill: K.gris, anchor: 'end' })}
     {!ph && lamExc && (absorbe ? <>{flecheV(XA, yE(0), yE(Eexc), D.couleurLam(lamExc, 0.7), 4.5, null, 'a')}{ondule(XA + 26, yE(Eexc), yE(E00), K.gris, 'rv1')}
       {Eexc - E00 > 0.1 && T(XA + 34, yE((Eexc + E00) / 2) + 5, 'RV', { size: 15, gras: true, fill: K.gris, anchor: 'start' })}
       {lab(XA + 8, 170, 'absorption', `${eV(lamExc)} · ${nm(lamExc)}`, '#6d28d9')}</>
       : <>{flecheV(XA, yE(0), yE(Eexc), '#94a3b8', 3, '5 4', 'a')}{lab(XA + 8, 170, '✕ pas absorbé', `aucun niveau à ${eV(lamExc)}`, K.rouge)}</>)}
-    {ET != null && (ph || (emet && voie === 'phos')) && <><line x1={XF + 10} y1={yE(E00)} x2={XP - 26} y2={yE(ET) - 4} stroke="#c2410c" strokeWidth="2.4" strokeDasharray="6 4"/><polygon points={`${XP - 22},${yE(ET)} ${XP - 34},${yE(ET) - 3} ${XP - 28},${yE(ET) - 12}`} fill="#c2410c"/>
-      {T((XF + XP) / 2 - 4, yE((E00 + ET) / 2) - 8, 'CIS', { size: 15, gras: true, fill: '#c2410c', halo: true })}</>}
+    {ET != null && (ph || (emet && voie === 'phos')) && <>{/* le CIS se fait à énergie constante : flèche horizontale vers un niveau de vibration excité de T₁, puis RV */}
+      <line x1={XF + 12} y1={yE(E00)} x2={286} y2={yE(E00)} stroke="#c2410c" strokeWidth="2.4" strokeDasharray="6 4"/><polygon points={`${294},${yE(E00)} ${282},${yE(E00) - 6} ${282},${yE(E00) + 6}`} fill="#c2410c"/>
+      {T(272, yE(E00) - 9, 'CIS', { size: 15, gras: true, fill: '#c2410c', halo: true, anchor: 'middle' })}{ondule(306, yE(E00), yE(ET), K.gris, 'rv3')}</>}
     {emet && <>{flecheV(voie === 'phos' ? XP : XF, yE(Edep), yE(Math.max(0, Earr)), D.couleurLam(lamDet, 0.7), 4.5, voie === 'phos' ? '8 4' : null, 'e')}
       {ondule((voie === 'phos' ? XP : XF) + 24, yE(Math.max(0, Earr)), yE(0), K.gris, 'rv2')}
       {voie === 'phos' ? lab(XP - 8, 214, 'phosphorescence', `${eV(lamDet)} · ${nm(lamDet)}`, '#b91c1c', 'end')
