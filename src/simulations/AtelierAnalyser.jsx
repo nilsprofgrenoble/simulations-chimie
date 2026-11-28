@@ -1,6 +1,6 @@
 import CodeExo from '../CodeExo';
 import { useState, useMemo } from "react";
-import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, venantDuDevoir, attrTest, lireProgression } from "../commun";
+import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, venantDuDevoir, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { CHAPITRES } from "../chapitres";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
 import { lireSelection, ecrireSelection, SEL_VIDE } from "../selectionParcours";
@@ -25,15 +25,13 @@ const T = s => (typeof s === 'string'
 const melange = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const VERT = '#15803d', ROUGE = '#b91c1c';
-const Verdict = ({ ok, children }) => (
-  <div role="status" style={{ fontSize: 14, marginTop: 8, fontWeight: 700, color: ok ? VERT : ROUGE }}>{ok ? '✅ ' : '❌ '}{children}</div>
-);
+const Verdict = BandeauRetour;
 const Expl = ({ ok, children }) => (
   <div style={{ fontSize: 13.5, marginTop: 3, marginLeft: 4, color: ok == null ? KIT.txt : ok ? '#166534' : '#991b1b', lineHeight: 1.5 }}>{children}</div>
 );
 const lien = { fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' };
 const choix = (actif, etat) => ({
-  ...styleBouton(actif, '#0ea5e9'), textAlign: 'left', padding: '6px 10px', fontWeight: 600, lineHeight: 1.45,
+  ...styleBouton(actif, '#0ea5e9'), ...styleCarteReponse, fontWeight: 600,
   ...(etat === 'bon' ? { background: '#dcfce7', borderColor: VERT, color: '#14532d' } : {}),
   ...(etat === 'faux' ? { background: '#fee2e2', borderColor: ROUGE, color: '#7f1d1d' } : {}),
   ...(etat === 'manque' ? { background: 'white', border: `2px dashed ${ORANGE_GUIDE}`, color: KIT.txt } : {}),
@@ -60,12 +58,12 @@ function diagOrdre(dem, seq) {
 // ── Briques d'interface ──
 function Qcm({ o, perm, val, set, chk, vu }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      {perm.map(i => {
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {perm.map((i, rang) => {
         const etat = (chk || vu) && val === i ? (o[i][1] ? 'bon' : 'faux') : vu && o[i][1] ? 'manque' : null;
         return (
           <div key={`${i}-${T(o[i][0])}`}>
-            <button data-ok={attrTest(o[i][1] ? 'true' : 'false')} onClick={() => set(i)} style={{ ...choix(val === i && !etat, etat), width: '100%' }}>{T(o[i][0])}</button>
+            <button data-ok={attrTest(o[i][1] ? 'true' : 'false')} onClick={() => set(i)} style={{ ...choix(val === i && !etat, etat), width: '100%' }}><Lettre i={rang}/><span>{T(o[i][0])}</span></button>
             {((chk && val === i) || vu) && <Expl ok={o[i][1]}>{o[i][1] ? '✔ ' : '✘ '}{T(o[i][2])}</Expl>}
           </div>);
       })}
@@ -196,7 +194,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
     return (
       <div key={e.id} data-etape={e.id} style={styleBoite}>
         <div style={{ fontSize: 12.5, fontWeight: 800, color: ORANGE_GUIDE, letterSpacing: 0.3, textTransform: 'uppercase' }}>{etapes.length > 1 ? `Étape ${k + 1} / ${etapes.length} — ` : ''}{e.titre}</div>
-        {e.q && <div style={{ fontWeight: 700, fontSize: 14.5, color: KIT.txt, margin: '4px 0 8px', lineHeight: 1.5 }}>{T(e.q)}</div>}
+        {e.q && <div style={styleQuestion(ORANGE_GUIDE)}>{T(e.q)}</div>}
         {e.type === 'qcm' && <Qcm o={e.o} perm={perms[e.id]} val={rep[e.id]} set={i => majRep(e.id, i)} chk={c} vu={v}/>}
         {e.type === 'multi' && <Multi o={e.o} perm={perms[e.id]} sel={rep[e.id] || {}} chk={c} vu={v}
           toggle={i => majRep(e.id, { ...(rep[e.id] || {}), [i]: !(rep[e.id] || {})[i] })}/>}
@@ -233,7 +231,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
       `}</style>
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
-      <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 10 }}>{famille.aide}</div>
+      <BandeauCompetence nom="Analyser" aide={famille.aide} couleur="#c2410c"/>
       <div className={fam === 'probleme' ? 'ata-l1' : ''} style={fam === 'probleme' ? {} : { maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {fam === 'probleme' ? <div className="ata-g">{enonce}{methode}</div> : enonce}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -282,10 +280,10 @@ export function SimulationAtelierAnalyser({ naviguer }) {
   const hasard = () => { const n = liste.length; let j = pos; if (n > 1) while (j === pos) j = Math.floor(Math.random() * n); aller(j); };
   const navigation = (
     <>
-      <button onClick={() => setSel({ ...ctx, ex: '' })} style={stylePetitBouton(false)}>☰ Retour à la liste</button>
-      {pos > 0 && <button onClick={() => aller(pos - 1)} style={stylePetitBouton(false)}>◀ Précédent</button>}
-      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} style={stylePetitBouton(false)}>Suivant ▶</button>}
-      {liste.length > 1 && <button onClick={hasard} style={stylePetitBouton(false)}>🎲 Au hasard</button>}
+      <button onClick={() => setSel({ ...ctx, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
+      {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
+      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}>▶</button>}
+      {liste.length > 1 && <button onClick={hasard} aria-label="Exercice au hasard" style={stylePetitBouton(false)}>🎲</button>}
     </>);
   const exo = FAMILLES.find(f => f.id === item.fam).liste.find(x => x.id === item.brut);
   return (
