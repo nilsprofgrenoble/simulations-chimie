@@ -88,11 +88,11 @@ const flH = (x1, x2, y, col, w, dash) => <><line x1={x1} y1={y} x2={x2 - 9} y2={
 function Diagramme({ mol, lt, P, sel, onSel, vif }) {
   const refsG = useGrains(mol, lt, vif);
   const B = !!mol.tauT1, actif = {
-    absorption: lt < -13.5, rv: lt >= -14 && lt < -11.3, ci: (lt >= -14 && lt < -11.3) || P.flF > 0.08,
+    absorption: lt < -13.5, rv: lt >= -14 && lt < -11.3, ci: lt >= -14 && lt < -11.3, ci2: P.flF > 0.08 && lt >= -9.7,
     fluo: P.flF > 0.08, cis: B && P.flF > 0.08, phos: B && P.flP > 0.08,
   };
-  const g = (id, enfant, lab) => { const on = actif[id] || sel === id;
-    return (<g key={id} opacity={on ? 1 : 0.22} style={{ cursor: 'pointer' }} onClick={() => onSel(sel === id ? '' : id)} role="button" tabIndex={0} aria-pressed={sel === id}
+  const g = (id, enfant, lab, cle = id) => { const on = actif[cle] || sel === id;
+    return (<g key={cle} opacity={on ? 1 : 0.22} style={{ cursor: 'pointer' }} onClick={() => onSel(sel === id ? '' : id)} role="button" tabIndex={0} aria-pressed={sel === id}
       aria-label={M.PROCESSUS.find(p => p.id === id).nom} onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSel(sel === id ? '' : id))}>
       {enfant}{lab}</g>); };
   return (<svg role="img" viewBox="0 0 430 320" style={{ display: 'block', width: '100%' }}
@@ -104,8 +104,9 @@ function Diagramme({ mol, lt, P, sel, onSel, vif }) {
     {niv(56, 126, 80, 's2')}{T(50, 85, 'S₂', { size: 16, gras: true, anchor: 'end' })}
     {B && <>{niv(300, 402, 200, 't1', 7)}{T(406, 205, 'T₁', { size: 16, gras: true, anchor: 'start' })}</>}
     {g('absorption', <>{flV(70, 288, 62, COL.abs, 4)}{flV(190, 288, 108, COL.abs, 4)}</>, <text transform="translate(60,205) rotate(-90)" textAnchor="middle" fontSize="15" fontWeight="700" fill={COL.abs} stroke="#fff" strokeWidth="3" paintOrder="stroke">absorption</text>)}
-    {g('rv', <>{ond(98, 62, 78, COL.nr)}{ond(106, 152, 284, COL.nr)}{ond(166, 84, 148, COL.nr)}{ond(198, 110, 148, COL.nr)}{B && ond(318, 152, 198, COL.nr)}</>, T(206, 128, 'RV', { size: 14, gras: true, fill: COL.nr, anchor: 'start', halo: true }))}
-    {g('ci', <>{flH(126, 152, 80, COL.nr, 2.4, '5 4')}{flHg(148, 100, 150, COL.nr, 2.4, '5 4')}</>, <>{T(139, 70, 'CI', { size: 14, gras: true, fill: COL.nr, anchor: 'middle', halo: true })}{T(124, 142, 'CI', { size: 14, gras: true, fill: COL.nr, anchor: 'middle', halo: true })}</>)}
+    {g('rv', <>{ond(98, 62, 78, COL.nr)}{ond(166, 84, 148, COL.nr)}{ond(198, 110, 148, COL.nr)}{B && ond(318, 152, 198, COL.nr)}</>, T(206, 128, 'RV', { size: 14, gras: true, fill: COL.nr, anchor: 'start', halo: true }))}
+    {g('ci', <>{flH(126, 152, 80, COL.nr, 2.4, '5 4')}</>, T(139, 70, 'CI', { size: 14, gras: true, fill: COL.nr, anchor: 'middle', halo: true }))}
+    {g('ci', <>{flHg(148, 100, 150, COL.nr, 2.4, '5 4')}{ond(106, 152, 284, COL.nr)}</>, T(124, 142, 'CI', { size: 14, gras: true, fill: COL.nr, anchor: 'middle', halo: true }), 'ci2')}
     {g('fluo', <>{flV(222, 152, 288, COL.fluo, 4.2)}</>, T(232, 266, 'fluorescence', { size: 15, gras: true, fill: COL.fluo, anchor: 'start', halo: true }))}
     {B && g('cis', <>{flH(262, 300, 150, COL.cis, 2.6, '6 4')}</>, T(281, 140, 'CIS', { size: 14, gras: true, fill: COL.cis, anchor: 'middle', halo: true }))}
     {B && g('phos', <>{flV(360, 202, 288, COL.phos, 4.2, '9 4')}</>, T(352, 240, 'phosphorescence', { size: 14, gras: true, fill: COL.phos, anchor: 'end', halo: true }))}
