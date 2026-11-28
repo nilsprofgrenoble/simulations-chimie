@@ -6,27 +6,30 @@ const COL = { abs: '#7c3aed', fluo: '#15803d', phos: '#b91c1c', cis: '#c2410c', 
 const niveau = (x1, x2, y, id, ep = 2.6) => <line key={id} x1={x1} y1={y} x2={x2} y2={y} stroke={ep > 2 ? '#0f172a' : '#94a3b8'} strokeWidth={ep}/>;
 const flecheH = (x1, y1, x2, y2, col, w, dash, op = 1, id) => { const a = Math.atan2(y2 - y1, x2 - x1), L = 9, p = (s) => `${x2 - L * Math.cos(a + s)},${y2 - L * Math.sin(a + s)}`;
   return <g key={id} opacity={op}><line x1={x1} y1={y1} x2={x2 - 6 * Math.cos(a)} y2={y2 - 6 * Math.sin(a)} stroke={col} strokeWidth={w} strokeDasharray={dash}/><polygon points={`${x2},${y2} ${p(0.4)} ${p(-0.4)}`} fill={col}/></g>; };
-const POS = { S0: [70, 258], S1: [70, 140], S2: [70, 70], T1: [250, 190] };
+const POS = { S0: [60, 258], S1: [150, 140], S2: [50, 70], T1: [290, 190] };
+const echelle = (x1, x2, y0, n, k) => Array.from({ length: n }, (_, i) => niveau(x1, x2, y0 - 10 * i, k + i, i ? 1.1 : 2.6));
 
 // ---------- diagramme de Perrin-Jablonski ----------
+// CI (S₂ → S₁) et CIS (S₁ → T₁) se font à énergie constante : flèches horizontales, vers un niveau de vibration excité du nouvel état,
+// puis relaxation vibrationnelle (RV) vers le bas de cet état.
 export function SceneJablonski({ actif = null, etat = null, durees = false }) {
   const A = actif == null ? null : Array.isArray(actif) ? actif : [actif];
   const op = k => (A == null || A.includes(k) ? 1 : 0.22), w = k => (A != null && A.includes(k) ? 3.6 : 2.4);
   const dur = (x, y, s, o = {}) => durees ? T(x, y, s, { size: 11, fill: K.gris, halo: true, ...o }) : null;
-  return (<svg role="img" aria-label="Diagramme de Perrin-Jablonski : états S0, S1, S2 et T1, absorption, relaxations, fluorescence, croisement intersystème et phosphorescence" viewBox="0 0 340 292" width="100%" style={svgStyle}>
+  return (<svg role="img" aria-label="Diagramme de Perrin-Jablonski : états S0, S1, S2 et T1, absorption, relaxation vibrationnelle, conversion interne et croisement intersystème à énergie constante, fluorescence et phosphorescence" viewBox="0 0 340 292" width="100%" style={svgStyle}>
     {flecheV(14, 282, 22, K.gris, 1.6, 1, 'ax')}{T(14, 14, 'E', { size: 13, gras: true })}
-    {[258, 250, 242].map((y, i) => niveau(36, 304, y, 's0' + y, i ? 1.1 : 2.6))}{T(308, 262, 'S₀', { anchor: 'start', size: 14, gras: true })}
-    {[140, 132, 124].map((y, i) => niveau(36, 142, y, 's1' + y, i ? 1.1 : 2.6))}{T(148, 144, 'S₁', { anchor: 'start', size: 14, gras: true })}
-    {[70, 62, 54].map((y, i) => niveau(36, 142, y, 's2' + y, i ? 1.1 : 2.6))}{T(148, 74, 'S₂', { anchor: 'start', size: 14, gras: true })}
-    {[190, 182, 174].map((y, i) => niveau(200, 304, y, 't1' + y, i ? 1.1 : 2.6))}{T(308, 194, 'T₁', { anchor: 'start', size: 14, gras: true })}
-    {flecheV(50, 256, 124, COL.abs, w('absorption'), op('absorption'), 'a1')}{flecheV(66, 256, 54, COL.abs, w('absorption'), op('absorption') * 0.8, 'a2')}
+    {echelle(36, 304, 258, 3, 's0')}{T(308, 262, 'S₀', { anchor: 'start', size: 14, gras: true })}
+    {echelle(134, 232, 140, 8, 's1')}{T(128, 144, 'S₁', { anchor: 'end', size: 14, gras: true })}
+    {echelle(36, 92, 70, 3, 's2')}{T(30, 74, 'S₂', { anchor: 'end', size: 14, gras: true })}
+    {echelle(262, 322, 190, 6, 't1')}{T(326, 194, 'T₁', { anchor: 'start', size: 14, gras: true })}
+    {flecheV(60, 256, 54, COL.abs, w('absorption'), op('absorption'), 'a2')}
     <g opacity={op('absorption')}>{T(30, 278, 'absorption', { anchor: 'start', size: 12, fill: COL.abs, gras: true })}{dur(112, 278, '10⁻¹⁵ s', { anchor: 'start' })}</g>
-    {flecheH(94, 56, 94, 122, COL.nr, 1.8, '4 3', op('ci'), 'ci')}<g opacity={op('ci')}>{T(106, 96, 'CI', { anchor: 'start', size: 12, fill: COL.nr, gras: true })}{dur(106, 109, '10⁻¹² s', { anchor: 'start' })}</g>
-    {flecheV(120, 125, 139, COL.nr, 2, op('rv'), 'rv1')}{flecheV(120, 55, 69, COL.nr, 2, op('rv'), 'rv2')}<g opacity={op('rv')}>{T(128, 118, 'RV', { anchor: 'start', size: 11, fill: COL.nr, gras: true, halo: true })}{T(128, 48, 'RV', { anchor: 'start', size: 11, fill: COL.nr, gras: true, halo: true })}</g>
-    {flecheV(222, 175, 189, COL.nr, 2, op('rv'), 'rv3')}
-    {flecheV(130, 142, 241, COL.fluo, w('fluo'), op('fluo'), 'fl')}<g opacity={op('fluo')}>{T(138, 224, 'fluorescence', { anchor: 'start', size: 12, fill: COL.fluo, gras: true, halo: true })}{dur(138, 237, '10⁻⁹ s', { anchor: 'start' })}</g>
-    {flecheH(142, 128, 200, 176, COL.cis, w('cis') - 0.6, '5 3', op('cis'), 'cis')}<g opacity={op('cis')}>{T(176, 146, 'CIS', { anchor: 'start', size: 12, fill: COL.cis, gras: true, halo: true })}{dur(176, 159, '10⁻⁸ s', { anchor: 'start' })}</g>
-    {flecheV(272, 192, 241, COL.phos, w('phos'), op('phos'), 'ph')}<g opacity={op('phos')}>{T(280, 218, 'phospho-', { anchor: 'start', size: 12, fill: COL.phos, gras: true, halo: true })}{T(280, 231, 'rescence', { anchor: 'start', size: 12, fill: COL.phos, gras: true, halo: true })}{dur(238, 206, '10⁻² à 10² s', { anchor: 'start' })}</g>
+    {flecheH(92, 70, 134, 70, COL.nr, 1.8, '4 3', op('ci'), 'ci')}<g opacity={op('ci')}>{T(113, 62, 'CI', { anchor: 'middle', size: 12, fill: COL.nr, gras: true, halo: true })}{dur(113, 86, '10⁻¹² s', { anchor: 'middle' })}</g>
+    {flecheV(74, 55, 69, COL.nr, 2, op('rv'), 'rv2')}{flecheV(146, 74, 139, COL.nr, 2, op('rv'), 'rv1')}{flecheV(272, 142, 189, COL.nr, 2, op('rv'), 'rv3')}
+    <g opacity={op('rv')}>{T(154, 108, 'RV', { anchor: 'start', size: 11, fill: COL.nr, gras: true, halo: true })}{T(82, 48, 'RV', { anchor: 'start', size: 11, fill: COL.nr, gras: true, halo: true })}</g>
+    {flecheV(200, 142, 241, COL.fluo, w('fluo'), op('fluo'), 'fl')}<g opacity={op('fluo')}>{T(192, 224, 'fluorescence', { anchor: 'end', size: 12, fill: COL.fluo, gras: true, halo: true })}{dur(192, 237, '10⁻⁹ s', { anchor: 'end' })}</g>
+    {flecheH(232, 140, 262, 140, COL.cis, w('cis') - 0.6, '5 3', op('cis'), 'cis')}<g opacity={op('cis')}>{T(247, 132, 'CIS', { anchor: 'middle', size: 12, fill: COL.cis, gras: true, halo: true })}{dur(247, 156, '10⁻⁸ s', { anchor: 'middle' })}</g>
+    {flecheV(292, 192, 241, COL.phos, w('phos'), op('phos'), 'ph')}<g opacity={op('phos')}>{T(284, 218, 'phospho-', { anchor: 'end', size: 12, fill: COL.phos, gras: true, halo: true })}{T(284, 231, 'rescence', { anchor: 'end', size: 12, fill: COL.phos, gras: true, halo: true })}{dur(284, 246, '10⁻² à 10² s', { anchor: 'end' })}</g>
     {etat && POS[etat] && <circle cx={POS[etat][0]} cy={POS[etat][1] - 7} r="7" fill="#0f172a" stroke="#fff" strokeWidth="2"/>}
   </svg>);
 }
@@ -63,10 +66,10 @@ export function SvgCarteJablonski() {
     {T(150, 18, 'Fluorescence ou phosphorescence ?', { size: 14, gras: true })}
     <line x1="30" y1="206" x2="270" y2="206" stroke="#0f172a" strokeWidth="2.6"/>{T(18, 210, 'S₀', { size: 13, gras: true, anchor: 'end' })}
     <line x1="30" y1="70" x2="130" y2="70" stroke="#0f172a" strokeWidth="2.6"/>{T(18, 74, 'S₁', { size: 13, gras: true, anchor: 'end' })}
-    <line x1="170" y1="130" x2="270" y2="130" stroke="#0f172a" strokeWidth="2.6"/>{T(284, 134, 'T₁', { size: 13, gras: true, anchor: 'start' })}
+    {[130, 120, 110, 100, 90, 80, 70].map((y, i) => <line key={'t' + y} x1="170" y1={y} x2="270" y2={y} stroke={i ? '#94a3b8' : '#0f172a'} strokeWidth={i ? 1.1 : 2.6}/>)}{T(284, 134, 'T₁', { size: 13, gras: true, anchor: 'start' })}
     {flecheV(60, 204, 72, COL.abs, 2.6, 1, 'a')}{T(66, 150, 'abs.', { size: 12.5, fill: COL.abs, gras: true, anchor: 'start' })}
     {flecheV(110, 72, 204, COL.fluo, 3.4, 1, 'f')}{T(104, 124, 'fluo', { size: 13, fill: COL.fluo, gras: true, anchor: 'end' })}{T(104, 139, '10⁻⁹ s', { size: 12.5, fill: COL.fluo, anchor: 'end' })}
-    {flecheH(130, 76, 170, 124, COL.cis, 2.4, '5 3', 1, 'c')}{T(150, 98, 'CIS', { size: 12.5, fill: COL.cis, gras: true, anchor: 'start' })}
+    {flecheH(130, 70, 170, 70, COL.cis, 2.4, '5 3', 1, 'c')}{T(150, 60, 'CIS', { size: 12.5, fill: COL.cis, gras: true, anchor: 'middle' })}{flecheV(186, 74, 126, COL.nr, 2, 1, 'rv')}{T(194, 100, 'RV', { size: 12, fill: COL.nr, gras: true, anchor: 'start' })}
     {flecheV(220, 132, 204, COL.phos, 3.4, 1, 'p')}{T(228, 168, 'phospho', { size: 13, fill: COL.phos, gras: true, anchor: 'start' })}{T(228, 183, '≥ 10⁻² s', { size: 12.5, fill: COL.phos, anchor: 'start' })}
     {T(150, 222, 'Après l’arrêt de la lampe : la fluorescence', { size: 12.5, fill: K.gris })}{T(150, 236, 's’éteint, la phosphorescence persiste', { size: 12.5, fill: K.gris })}
   </svg>);

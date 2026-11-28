@@ -26,10 +26,11 @@ const pct = v => `${v >= 0.995 ? 100 : v < 0.01 && v > 0 ? '< 1' : Math.round(10
 // puis croisement intersystème vers T₁ avec la probabilité PHI_CIS, sortie de T₁ de loi exponentielle (τ(T₁)).
 const NG = 60, LARG = 0.35;                                   // nombre de grains ; durée (en décades) d'une chute
 // places dans chaque tas (rang 0 = en bas à gauche) : 0 = haut de S₂, 1 = bas de S₁, 2 = T₁, 3 = S₀
-const ZONES = [k => [104 + (k % 14) * 6.4, 79 - Math.floor(k / 14) * 6.4], k => [104 + (k % 14) * 6.4, 147 - Math.floor(k / 14) * 6.4],
-  k => [262 + (k % 14) * 9.5, 196 - Math.floor(k / 14) * 6.4], k => [66 + (k % 24) * 13.8, 286 - Math.floor(k / 24) * 6.4], k => [66 + (k % 24) * 13.8, 286 - Math.floor(k / 24) * 6.4]];   // 4 : S₀ avant le flash
+const ZONES = [k => [58 + (k % 12) * 5.6, 79 - Math.floor(k / 12) * 6.4], k => [156 + (k % 14) * 6.8, 147 - Math.floor(k / 14) * 6.4],
+  k => [306 + (k % 11) * 8.5, 196 - Math.floor(k / 11) * 6.4], k => [66 + (k % 24) * 13.8, 286 - Math.floor(k / 24) * 6.4], k => [66 + (k % 24) * 13.8, 286 - Math.floor(k / 24) * 6.4]];   // 4 : S₀ avant le flash
 // trajets : les grains suivent les flèches du diagramme (un grain = une molécule, sa hauteur = son état)
-const CHEMINS = { '40': [[96, 280], [96, 70]], '01': [[150, 86], [150, 136]], '13': [[190, 156], [190, 282]], '12': [[208, 154], [250, 182]], '23': [[346, 204], [346, 282]] };
+// CI et CIS se font à énergie constante : trajet horizontal, puis relaxation vibrationnelle vers le bas du nouvel état
+const CHEMINS = { '40': [[70, 280], [70, 64]], '01': [[120, 80], [166, 80], [166, 140]], '13': [[222, 156], [222, 282]], '12': [[258, 148], [306, 148], [306, 192]], '23': [[360, 204], [360, 282]] };
 const COUL_G = { '40': COL.abs, '01': '#64748b', '13': COL.fluo, '12': COL.cis, '23': COL.phos };
 const cacheG = {};
 function grains(mol) {
@@ -81,7 +82,8 @@ const flV = (x, y1, y2, col, w, dash) => { const s = y2 < y1 ? 1 : -1;
   return <><line x1={x} y1={y1} x2={x} y2={y2 + s * 9} stroke={col} strokeWidth={w} strokeDasharray={dash}/><polygon points={`${x},${y2} ${x - 6},${y2 + s * 12} ${x + 6},${y2 + s * 12}`} fill={col}/></>; };
 const ond = (x, y1, y2, col) => { let d = `M${x},${y1}`; const n = Math.max(2, Math.floor((y2 - y1) / 5)), dy = (y2 - y1) / n; for (let i = 1; i <= n; i++) d += ` L${x + (i % 2 ? 4 : -4)},${y1 + dy * i}`;
   return <><path d={d} fill="none" stroke={col} strokeWidth="2"/><polygon points={`${x},${y2 + 1} ${x - 4},${y2 - 7} ${x + 4},${y2 - 7}`} fill={col}/></>; };
-const niv = (x1, x2, y, k) => [0, 1, 2].map(i => <line key={k + i} x1={x1} x2={x2} y1={y - 10 * i} y2={y - 10 * i} stroke={i ? '#94a3b8' : '#0f172a'} strokeWidth={i ? 1.1 : 2.6}/>);
+const niv = (x1, x2, y, k, n = 3) => Array.from({ length: n }, (_, i) => <line key={k + i} x1={x1} x2={x2} y1={y - 10 * i} y2={y - 10 * i} stroke={i ? '#94a3b8' : '#0f172a'} strokeWidth={i ? 1.1 : 2.6}/>);
+const flH = (x1, x2, y, col, w, dash) => <><line x1={x1} y1={y} x2={x2 - 9} y2={y} stroke={col} strokeWidth={w} strokeDasharray={dash}/><polygon points={`${x2},${y} ${x2 - 12},${y - 6} ${x2 - 12},${y + 6}`} fill={col}/></>;
 function Diagramme({ mol, lt, P, sel, onSel, vif }) {
   const refsG = useGrains(mol, lt, vif);
   const B = !!mol.tauT1, actif = {
@@ -96,16 +98,16 @@ function Diagramme({ mol, lt, P, sel, onSel, vif }) {
     aria-label={`Diagramme de Perrin-Jablonski à t = ${txtT(lt)}. Molécules excitées : niveaux de vibration élevés ${pct(P.chaud)}, bas de S1 ${pct(P.S1)}${B ? `, T1 ${pct(P.T1)}` : ''}, revenues dans S0 ${pct(P.S0)}.`}>
     {T(10, 22, 'E', { size: 16, gras: true, anchor: 'start' })}<line x1="14" y1="300" x2="14" y2="34" stroke={K.gris} strokeWidth="1.4"/><polygon points="14,28 10,38 18,38" fill={K.gris}/>
     {T(25, 22, '(écarts non à l’échelle)', { size: 13.5, fill: K.gris, anchor: 'start' })}
-    {niv(60, 400, 290, 's0')}{T(54, 295, 'S₀', { size: 16, gras: true, anchor: 'end' })}
-    {niv(60, 206, 150, 's1')}{T(54, 155, 'S₁', { size: 16, gras: true, anchor: 'end' })}
-    {niv(60, 206, 82, 's2')}{T(54, 87, 'S₂', { size: 16, gras: true, anchor: 'end' })}
-    {B && <>{niv(254, 400, 200, 't1')}{T(404, 205, 'T₁', { size: 16, gras: true, anchor: 'start' })}</>}
-    {g('absorption', <>{flV(80, 288, 132, COL.abs, 4)}{flV(96, 288, 64, COL.abs, 4)}</>, T(104, 222, 'absorption', { size: 15, gras: true, fill: COL.abs, anchor: 'start', halo: true }))}
-    {g('rv', <>{ond(126, 130, 148, COL.nr)}{ond(126, 62, 80, COL.nr)}{B && ond(270, 180, 198, COL.nr)}</>, T(134, 128, 'RV', { size: 14, gras: true, fill: COL.nr, anchor: 'start', halo: true }))}
-    {g('ci', <>{flV(150, 82, 132, COL.nr, 2.2, '5 4')}</>, T(158, 110, 'CI', { size: 14, gras: true, fill: COL.nr, anchor: 'start', halo: true }))}
-    {g('fluo', <>{flV(190, 152, 288, COL.fluo, 4.2)}</>, T(198, 230, 'fluorescence', { size: 15, gras: true, fill: COL.fluo, anchor: 'start', halo: true }))}
-    {B && g('cis', <><line x1="206" y1="152" x2="248" y2="178" stroke={COL.cis} strokeWidth="2.6" strokeDasharray="6 4"/><polygon points="254,182 241,180 247,170" fill={COL.cis}/></>, T(232, 152, 'CIS', { size: 14, gras: true, fill: COL.cis, anchor: 'start', halo: true }))}
-    {B && g('phos', <>{flV(346, 202, 288, COL.phos, 4.2, '9 4')}</>, T(338, 256, 'phosphorescence', { size: 15, gras: true, fill: COL.phos, anchor: 'end', halo: true }))}
+    {niv(56, 404, 290, 's0')}{T(50, 295, 'S₀', { size: 16, gras: true, anchor: 'end' })}
+    {niv(150, 262, 150, 's1', 8)}{T(144, 155, 'S₁', { size: 16, gras: true, anchor: 'end' })}
+    {niv(56, 126, 80, 's2')}{T(50, 85, 'S₂', { size: 16, gras: true, anchor: 'end' })}
+    {B && <>{niv(300, 402, 200, 't1', 7)}{T(406, 205, 'T₁', { size: 16, gras: true, anchor: 'start' })}</>}
+    {g('absorption', <>{flV(70, 288, 62, COL.abs, 4)}{flV(190, 288, 108, COL.abs, 4)}</>, T(80, 230, 'absorption', { size: 15, gras: true, fill: COL.abs, anchor: 'start', halo: true }))}
+    {g('rv', <>{ond(98, 62, 78, COL.nr)}{ond(166, 84, 148, COL.nr)}{ond(198, 110, 148, COL.nr)}{B && ond(318, 152, 198, COL.nr)}</>, T(206, 128, 'RV', { size: 14, gras: true, fill: COL.nr, anchor: 'start', halo: true }))}
+    {g('ci', <>{flH(126, 152, 80, COL.nr, 2.4, '5 4')}</>, T(139, 70, 'CI', { size: 14, gras: true, fill: COL.nr, anchor: 'middle', halo: true }))}
+    {g('fluo', <>{flV(222, 152, 288, COL.fluo, 4.2)}</>, T(232, 266, 'fluorescence', { size: 15, gras: true, fill: COL.fluo, anchor: 'start', halo: true }))}
+    {B && g('cis', <>{flH(262, 300, 150, COL.cis, 2.6, '6 4')}</>, T(281, 140, 'CIS', { size: 14, gras: true, fill: COL.cis, anchor: 'middle', halo: true }))}
+    {B && g('phos', <>{flV(360, 202, 288, COL.phos, 4.2, '9 4')}</>, T(352, 240, 'phosphorescence', { size: 14, gras: true, fill: COL.phos, anchor: 'end', halo: true }))}
     {Array.from({ length: NG }, (_, i) => <circle key={`${mol.id}${i}`} ref={el => { refsG.current[i] = el; }} visibility="hidden" r="3.1" fill="#0f172a" stroke="#fff" strokeWidth="1.1"/>)}
   </svg>);
 }
@@ -187,9 +189,9 @@ function Courbes({ mol, lt, onLt, invite, vif }) {
 // ---------- vue complète ----------
 const phrase = (mol, lt, P) => {
   if (lt < -13.5) return 'Le flash est absorbé en 10⁻¹⁵ s environ : les molécules passent dans un état excité (S₁ ou S₂), dans un sous-niveau de vibration élevé.';
-  if (lt < -11.5) return 'Relaxation vibrationnelle et conversion interne (≈ 10⁻¹² s) : les molécules perdent leur énergie de vibration (chaleur cédée au solvant) et se retrouvent au bas de S₁, sans émettre de photon.';
+  if (lt < -11.5) return 'Conversion interne (à énergie constante) puis relaxation vibrationnelle (≈ 10⁻¹² s) : les molécules perdent leur énergie de vibration (chaleur cédée au solvant) et se retrouvent au bas de S₁, sans émettre de photon.';
   const ns = `${Math.round(mol.tauS1 * 1e9)}${NB}ns`;
-  if (P.flF > 0.08) return `Les molécules quittent S₁ une à une, à des instants tirés au hasard (durée de vie ${ns}) : chacune qui revient à l’état fondamental S₀ émet un photon de fluorescence${mol.tauT1 ? ', les autres passent dans T₁ par croisement intersystème' : ''}.`;
+  if (P.flF > 0.08) return `Les molécules quittent S₁ une à une, à des instants tirés au hasard (durée de vie ${ns}) : chacune qui revient à l’état fondamental S₀ émet un photon de fluorescence${mol.tauT1 ? ', les autres passent dans T₁ par croisement intersystème (à énergie constante, puis relaxation vibrationnelle)' : ''}.`;
   if (P.S1 > 0.05) return `Les molécules attendent au bas de S₁ : chacune le quittera à un instant tiré au hasard, en moyenne au bout de ${ns}. Pour l’instant, presque aucune n’a émis.`;
   if (P.flP > 0.08) return `Les molécules quittent T₁ une à une : chacune émet un photon de phosphorescence. Le retour T₁ → S₀ change le spin, il est lent${lt > Math.log10(0.05) ? ' : on le voit à l’œil après l’arrêt du flash' : ''}.`;
   if (P.T1 > 0.01) return 'La fluorescence est finie. Des molécules sont restées dans l’état triplet T₁ et y attendent : le retour T₁ → S₀ change le spin, il est lent.';
