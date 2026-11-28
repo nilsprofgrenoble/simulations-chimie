@@ -76,7 +76,7 @@ export function SimulationIrStl() {
   // ---------- étapes du parcours ----------
   const ETAPES = [
     { id: 'sigma', titre: 'Nombre d’onde et longueur d’onde',
-      texte: <>En spectroscopie infrarouge, on caractérise un rayonnement par son <strong>nombre d’onde</strong> σ, inverse de la longueur d’onde : <strong>σ = <Frac haut={<>1</>} bas={<>λ</>} /></strong>, exprimé en cm⁻¹ (λ en cm). Un spectromètre balaie l’infrarouge moyen, d’environ 2,5 à 25{NB}µm. On étudie un rayonnement de longueur d’onde <strong>λ = 5,00{NB}µm</strong>.</>,
+      texte: <>En spectroscopie infrarouge, on caractérise un rayonnement par son <strong>nombre d’onde</strong> σ, inverse de la longueur d’onde : <strong>σ = <Frac haut={<>1</>} bas={<>λ</>} /></strong>, exprimé en cm⁻¹ (λ en cm). Un spectromètre balaie l’infrarouge moyen, d’environ 2,5 à 20{NB}µm (4000 à 500{NB}cm⁻¹). On étudie un rayonnement de longueur d’onde <strong>λ = 5,00{NB}µm</strong>.</>,
       tache: { type: 'num', q: 'Quel est le nombre d’onde σ de ce rayonnement, en cm⁻¹ ?', unite: 'cm⁻¹', vrai: 2000, tol: 0.02, affiche: v => mil(v), cs: 3, carnet: 'Nombre d’onde σ du rayonnement',
         calcul: () => ['λ = 5,00 µm = 5,00×10⁻⁴ cm (1 µm = 10⁻⁴ cm).', 'σ = frac(1|λ) = frac(1|5,00×10⁻⁴) = 2,00×10³ cm⁻¹ = 2000 cm⁻¹.'],
         pieges: [[0.2, 'Vous avez calculé frac(1|λ) avec λ en µm : cela donne des µm⁻¹. Convertissez λ en cm (1 µm = 10⁻⁴ cm) avant de calculer frac(1|λ).'], [5e-4, 'Vous avez donné λ en cm : le nombre d’onde est l’inverse de la longueur d’onde.']],

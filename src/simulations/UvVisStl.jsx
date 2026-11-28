@@ -177,7 +177,7 @@ export function SimulationUvVisibleStl() {
       retenir: <>
         <SvgValiditeCarte/>
         <ul style={ULS}>
-          <li>La loi {FBeer}n’est valable que : pour une <strong>solution diluée</strong>, avec une <strong>lumière monochromatique</strong>, sans réaction du soluté avec le solvant, et pour <strong>A ≲ 1,5 à 2</strong>.</li>
+          <li>La loi {FBeer}n’est valable que : pour une <strong>solution diluée</strong>, avec une <strong>lumière monochromatique</strong>, sans réaction du soluté avec le solvant, et pour <strong>A ≲ 1,5 à 2</strong> (limite du modèle de cette simulation ; en pratique, on vérifie le domaine de linéarité sur la droite d’étalonnage).</li>
           <li>Exemple de la simulation : au-delà de A ≈ 2, l’absorbance mesurée s’écarte de la droite ; on dilue d’un facteur connu F, on mesure, puis c = F × c′.</li>
           <li>Moyen de s’en souvenir : <strong>« A ≲ 2, sinon on dilue »</strong>. Idée fausse : « la droite A = ε × l × c vaut pour toutes les concentrations ». Vrai : elle n’est utilisable que dans son domaine.</li>
         </ul></>,
@@ -427,7 +427,7 @@ export function SimulationUvVisibleStl() {
           <li>Spectre A = f(λ) : empreinte d’une espèce ; λ_max la caractérise (à comparer aux valeurs tabulées)</li>
           <li>Couleur vue = complémentaire de la couleur absorbée ; une espèce incolore peut absorber dans l’UV</li>
           <li>Beer-Lambert : A = ε × l × c, c = <Frac haut={<>A</>} bas={<>ε × l</>} /> ; on travaille à λ_max</li>
-          <li>Domaine de validité : solution diluée, lumière monochromatique, pas de réaction avec le solvant, A ≲ 1,5 à 2</li>
+          <li>Domaine de validité : solution diluée, lumière monochromatique, pas de réaction avec le solvant, A ≲ 1,5 à 2 (limite du modèle de cette simulation ; en pratique, on vérifie le domaine de linéarité sur la droite d’étalonnage)</li>
           <li>Si A est trop grande : diluer d’un facteur F connu, mesurer, puis c = F × c′</li>
         </ul>
       </ARetenir>

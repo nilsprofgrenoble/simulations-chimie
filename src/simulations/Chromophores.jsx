@@ -65,7 +65,7 @@ export function SimulationChromophores() {
     { id: 'absorbance', titre: 'L’intensité de la bande : ε', retenirTitre: 'À retenir : absorbée → perçue', retenir: <SvgCarteCouleur/>, focus: ['scene', 'mesures'],
       texte: <>La hauteur de la bande est le <strong>coefficient d’absorption molaire ε</strong> (en L·mol⁻¹·cm⁻¹). Pour une solution de l’ion 4-nitrophénolate, ε = 18{NB}000{NB}L·mol⁻¹·cm⁻¹ au maximum (400{NB}nm). La loi de Beer-Lambert donne {FA} avec l la longueur de cuve et c la concentration. Cuve de l = 2,0{NB}cm, c = 2,5·10⁻⁵{NB}mol/L.</>,
       tache: { type: 'num', q: 'Absorbance A au maximum de la bande', unite: '', vrai: 0.9, tol: 0.05, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => ['A = ε · l · c = 18 000 × 2,0 × 2,5·10⁻⁵ = 0,90.', 'Hypothèse : Beer-Lambert (solution diluée, lumière monochromatique, A < 1 à 2). A n’a pas d’unité.'],
+        calcul: () => ['A = ε · l · c = 18 000 × 2,0 × 2,5·10⁻⁵ = 0,90.', 'Hypothèse : Beer-Lambert (solution diluée, lumière monochromatique, A ≲ 1,5 à 2). A n’a pas d’unité.'],
         pieges: [[0.45, 'Vous avez oublié la longueur de cuve l = 2,0 cm.'], [90000, 'Il y a une erreur de puissance de 10 sur c : 2,5·10⁻⁵ mol/L.'], [1.8e-3, 'Il y a une erreur de puissance de 10 sur ε ou c : vérifiez les exposants.']],
         expl: 'A = ε·l·c = 18 000 × 2,0 × 2,5·10⁻⁵ = 0,90.', indice: 'Multipliez ε, la longueur de cuve et la concentration.' } },
     { id: 'incolore', titre: 'Pourquoi certaines solutions sont incolores', focus: ['scene'],
@@ -101,7 +101,7 @@ export function SimulationChromophores() {
     { id: 'auxochrome', titre: 'Les auxochromes', focus: ['scene', 'mesures'],
       texte: <>Un <strong>auxochrome</strong> est un groupe lié à un chromophore (–OH, –NH₂, –OR…) dont le doublet non liant se conjugue avec lui. Tirets : benzène (255{NB}nm, ε = 200) ; trait plein : phénol (270{NB}nm, ε = 1{NB}500).</>,
       tache: { type: 'qcm', q: 'Pour un auxochrome comme –OH, l’effet habituel sur la bande du chromophore est…', ...QCM.auxochrome,
-        expl: 'Le doublet de l’oxygène étend la conjugaison : λmax augmente (bathochrome) et ε aussi (hyperchrome). Un auxochrome peut aussi décaler vers l’UV (cas de l’anilinium).', indice: 'Comparez 255 nm et 270 nm, puis ε = 200 et ε = 1 500.' } },
+        expl: 'Le doublet de l’oxygène étend la conjugaison : λmax augmente (bathochrome) et ε aussi (hyperchrome). Quand le doublet n’est plus disponible (cas de l’anilinium : –NH₃⁺ n’a plus de doublet), l’effet auxochrome disparaît et la bande revient vers l’UV.', indice: 'Comparez 255 nm et 270 nm, puis ε = 200 et ε = 1 500.' } },
     { id: 'bilan', titre: 'Le bilan : de la structure à la couleur', retenirTitre: 'À retenir : les quatre effets', retenir: <SvgCarteEffets/>, focus: [],
       texte: <>Vous savez relier la couleur d’une solution à la bande absorbée, expliquer pourquoi la conjugaison déplace λmax vers le visible, et nommer les effets bathochrome, hypsochrome, hyperchrome et hypochrome. En exploration, comparez des polyènes et des molécules ; les défis testent la couleur perçue et le nom de l’effet. Pour la suite : l’appareil, la cuve et le blanc.</> },
   ];

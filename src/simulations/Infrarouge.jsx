@@ -104,7 +104,7 @@ export function SimulationInfrarouge() {
       tache: { type: 'qcm', q: 'Pour repérer les groupes caractéristiques d’une molécule, on regarde surtout…', ...QCM.zones,
         expl: 'Les groupes caractéristiques absorbent au-dessus de 1500 cm⁻¹ ; la zone d’empreinte, trop chargée pour être attribuée bande à bande, sert à comparer deux spectres.', indice: 'Les bandes caractéristiques sont isolées, la zone d’empreinte est chargée.' } },
     { id: 'co2', titre: 'Vibrer sans absorber', focus: ['scene', 'curseur'],
-      texte: <>La molécule de dioxyde de carbone O=C=O possède trois mouvements de vibration. Choisissez-les un par un et comparez : le mouvement des atomes, la jauge de <strong>variation du moment dipolaire</strong> et la présence d’une bande à ce nombre d’onde sur le spectre (repère rouge).</>,
+      texte: <>La molécule de dioxyde de carbone O=C=O possède trois types de mouvements de vibration. Choisissez-les un par un et comparez : le mouvement des atomes, la jauge de <strong>variation du moment dipolaire</strong> et la présence d’une bande à ce nombre d’onde sur le spectre (repère rouge).</>,
       tache: { type: 'qcm', q: 'Le mouvement symétrique de CO₂ (1388 cm⁻¹) ne donne aucune bande IR parce que…', ...QCM.co2,
         expl: 'Dans ce mouvement les deux liaisons C=O s’allongent et se raccourcissent ensemble : leurs variations de moment dipolaire se compensent, le moment dipolaire de la molécule reste nul. Sans variation, pas d’interaction avec le champ électrique de l’onde, donc pas d’absorption IR.', indice: 'Choisissez le mouvement symétrique et regardez le point de la jauge : bouge-t-il ?' } },
     { id: 'bilan', titre: 'Le bilan : de la liaison au spectre', focus: [],
