@@ -66,7 +66,7 @@ export function SceneInteractions({ actif = null }) {
     {T(57, 108, 'émission', { gras: true, size: 13 })}{T(57, 125, 'la matière', { size: 12 })}{T(57, 139, 'émet', { size: 12 })}
     <rect x="152" y="32" width="36" height="42" fill="#bfdbfe" stroke="#3b82f6"/>{rayon(124, 53, 152, 53, '#b45309', 4)}{rayon(188, 53, 216, 53, '#b45309', 1.2)}
     {T(170, 108, 'absorption', { gras: true, size: 13 })}{T(170, 125, 'moins de lumière', { size: 12 })}{T(170, 139, 'en sortie', { size: 12 })}
-    <rect x="270" y="32" width="26" height="42" fill="#bfdbfe" stroke="#3b82f6"/>{rayon(238, 53, 270, 53, '#b45309', 3)}{[[-35, -28], [-35, 0], [-35, 28], [0, -30], [0, 30]].map(([dx, dy]) => rayon(296, 53, 296 + dx * -0.9 + 12, 53 + dy, '#b45309', 1.4))}
+    <rect x="270" y="32" width="26" height="42" fill="#bfdbfe" stroke="#3b82f6"/>{rayon(238, 53, 270, 53, '#b45309', 3)}{[-70, -35, 0, 35, 70, 110, 150, 210, 250].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return rayon(283 + 24 * c, 53 + 24 * s, 283 + 44 * c, 53 + 44 * s, '#b45309', 1.4); })}
     {T(283, 108, 'diffusion', { gras: true, size: 13 })}{T(283, 125, 'relancée dans', { size: 12 })}{T(283, 139, 'toutes directions', { size: 12 })}
   </svg>);
 }
