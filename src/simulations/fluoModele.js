@@ -6,7 +6,7 @@ export const DUREES = { absorption: 1e-15, rv: 1e-12, ci: 1e-12, cis: 1e-8, fluo
 export const PROCESSUS = [
   { id: 'absorption', nom: 'Absorption', duree: '10⁻¹⁵ s', radiatif: true, desc: 'un photon est absorbé : un électron passe à un état excité (S₁ ou S₂)' },
   { id: 'rv', nom: 'Relaxation vibrationnelle (RV)', duree: '10⁻¹² s', radiatif: false, desc: 'la molécule perd son énergie de vibration, sous-niveau après sous-niveau, en cédant de la chaleur au milieu' },
-  { id: 'ci', nom: 'Conversion interne (CI)', duree: '10⁻¹² s', radiatif: false, desc: 'passage de S₂ à S₁ à énergie constante (vers un niveau de vibration excité de S₁), sans émission de photon ; une RV suit' },
+  { id: 'ci', nom: 'Conversion interne (CI)', duree: '10⁻¹² s', radiatif: false, desc: 'passage à énergie constante vers un niveau de vibration excité de l’état inférieur (S₂ → S₁, ou S₁ → S₀ : désexcitation sans photon), puis RV' },
   { id: 'fluo', nom: 'Fluorescence', duree: '10⁻⁹ s', radiatif: true, desc: 'retour de S₁ à S₀ avec émission d’un photon' },
   { id: 'cis', nom: 'Croisement intersystème (CIS)', duree: '10⁻⁸ s', radiatif: false, desc: 'passage de S₁ à T₁ à énergie constante (vers un niveau de vibration excité de T₁), avec inversion du spin, sans émission de photon ; une RV suit' },
   { id: 'phos', nom: 'Phosphorescence', duree: '10⁻² à 10² s', radiatif: true, desc: 'retour de T₁ à S₀ avec émission d’un photon, très lent' },
@@ -39,6 +39,9 @@ export const tirageDefiDuree = rnd => { const mol = MOLS.B, t = [[1e-9, '1 ns'],
 // T₁ se remplit (part phiCIS) et se vide avec tauT1 (phosphorescence). Intensités relatives : fluorescence ∝ population du bas de S₁,
 // phosphorescence ∝ population de T₁ (rapportée à son maximum possible phiCIS).
 export const PHI_CIS = { A: 0, B: 0.6 };
+// Rendements de fluorescence (mêmes valeurs que dans fluoTirages) : le reste des molécules quittant S₁ le fait sans photon
+// (conversion interne S₁ → S₀ à énergie constante, puis relaxation vibrationnelle : chaleur).
+export const PHI_F = { A: 0.7, B: 0.15 };
 export function populations(mol, t) {
   const lt = Math.log10(Math.max(t, 1e-16)), r = Math.min(1, Math.max(0, lt + 13));     // r : part relaxée (0 à 10⁻¹³ s, 1 à 10⁻¹² s)
   const s1 = Math.exp(-t / mol.tauS1), phi = PHI_CIS[mol.id] ?? 0;

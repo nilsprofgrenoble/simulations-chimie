@@ -18,14 +18,14 @@ export function SceneJablonski({ actif = null, etat = null, durees = false }) {
   const dur = (x, y, s, o = {}) => durees ? T(x, y, s, { size: 11, fill: K.gris, halo: true, ...o }) : null;
   return (<svg role="img" aria-label="Diagramme de Perrin-Jablonski : états S0, S1, S2 et T1, absorption, relaxation vibrationnelle, conversion interne et croisement intersystème à énergie constante, fluorescence et phosphorescence" viewBox="0 0 340 292" width="100%" style={svgStyle}>
     {flecheV(14, 282, 22, K.gris, 1.6, 1, 'ax')}{T(14, 14, 'E', { size: 13, gras: true })}
-    {echelle(36, 304, 258, 3, 's0')}{T(308, 262, 'S₀', { anchor: 'start', size: 14, gras: true })}
+    {echelle(36, 304, 258, 3, 's0')}{Array.from({ length: 11 }, (_, i) => niveau(70, 118, 234 - 10 * i, 's0v' + i, 1.1))}{T(308, 262, 'S₀', { anchor: 'start', size: 14, gras: true })}
     {echelle(134, 232, 140, 8, 's1')}{T(128, 144, 'S₁', { anchor: 'end', size: 14, gras: true })}
     {echelle(36, 92, 70, 3, 's2')}{T(30, 74, 'S₂', { anchor: 'end', size: 14, gras: true })}
     {echelle(262, 322, 190, 6, 't1')}{T(326, 194, 'T₁', { anchor: 'start', size: 14, gras: true })}
     {flecheV(60, 256, 54, COL.abs, w('absorption'), op('absorption'), 'a2')}
     <g opacity={op('absorption')}>{T(30, 278, 'absorption', { anchor: 'start', size: 12, fill: COL.abs, gras: true })}{dur(112, 278, '10⁻¹⁵ s', { anchor: 'start' })}</g>
-    {flecheH(92, 70, 134, 70, COL.nr, 1.8, '4 3', op('ci'), 'ci')}<g opacity={op('ci')}>{T(113, 62, 'CI', { anchor: 'middle', size: 12, fill: COL.nr, gras: true, halo: true })}{dur(113, 86, '10⁻¹² s', { anchor: 'middle' })}</g>
-    {flecheV(74, 55, 69, COL.nr, 2, op('rv'), 'rv2')}{flecheV(146, 74, 139, COL.nr, 2, op('rv'), 'rv1')}{flecheV(272, 142, 189, COL.nr, 2, op('rv'), 'rv3')}
+    {flecheH(130, 140, 100, 140, COL.nr, 1.8, '4 3', op('ci'), 'ci2')}{flecheH(92, 70, 134, 70, COL.nr, 1.8, '4 3', op('ci'), 'ci')}<g opacity={op('ci')}>{T(113, 62, 'CI', { anchor: 'middle', size: 12, fill: COL.nr, gras: true, halo: true })}{T(115, 132, 'CI', { anchor: 'middle', size: 12, fill: COL.nr, gras: true, halo: true })}{dur(113, 86, '10⁻¹² s', { anchor: 'middle' })}</g>
+    {flecheV(74, 55, 69, COL.nr, 2, op('rv'), 'rv2')}{flecheV(84, 144, 232, COL.nr, 2, op('rv'), 'rv4')}{flecheV(146, 74, 139, COL.nr, 2, op('rv'), 'rv1')}{flecheV(272, 142, 189, COL.nr, 2, op('rv'), 'rv3')}
     <g opacity={op('rv')}>{T(154, 108, 'RV', { anchor: 'start', size: 11, fill: COL.nr, gras: true, halo: true })}{T(82, 48, 'RV', { anchor: 'start', size: 11, fill: COL.nr, gras: true, halo: true })}</g>
     {flecheV(200, 142, 241, COL.fluo, w('fluo'), op('fluo'), 'fl')}<g opacity={op('fluo')}>{T(192, 224, 'fluorescence', { anchor: 'end', size: 12, fill: COL.fluo, gras: true, halo: true })}{dur(192, 237, '10⁻⁹ s', { anchor: 'end' })}</g>
     {flecheH(232, 140, 262, 140, COL.cis, w('cis') - 0.6, '5 3', op('cis'), 'cis')}<g opacity={op('cis')}>{T(247, 132, 'CIS', { anchor: 'middle', size: 12, fill: COL.cis, gras: true, halo: true })}{dur(247, 156, '10⁻⁸ s', { anchor: 'middle' })}</g>
