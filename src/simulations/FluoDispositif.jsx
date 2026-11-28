@@ -125,7 +125,7 @@ function Molecule({ mol, ph, lamExc, lamDet, absorbe, voie, emet, sigE, chaleur 
       {ondule((voie === 'phos' ? XP : XF) + 24, yE(Math.max(0, Earr)), yE(0), K.gris, 'rv2')}
       {voie === 'phos' ? lab(XP - 8, 214, 'phosphorescence', `${eV(lamDet)} · ${nm(lamDet)}`, '#b91c1c', 'end')
         : lab(XF + 8, 214, 'fluorescence', `${eV(lamDet)} · ${nm(lamDet)}`, '#15803d')}</>}
-    {chaleur && T(300, 214, 'retour sans photon (chaleur)', { size: 15, fill: K.gris, halo: true })}
+    {chaleur && T(300, 214, 'CI puis RV : retour sans photon (chaleur)', { size: 15, fill: K.gris, halo: true })}
     {ph && <><g opacity=".35">{flecheV(XA, yE(0), yE(X.HC / 350), '#7c3aed', 4.5, '5 4', 'a')}{ondule(XA + 26, yE(X.HC / 350), yE(E00), K.gris, 'rv1')}</g>
       {T(XA + 8, 160, 'pendant le flash (estompé) :', { size: 14, fill: K.gris, anchor: 'start', halo: true })}{T(XA + 8, 178, 'absorption, puis CIS vers T₁', { size: 14, fill: K.gris, anchor: 'start', halo: true })}</>}
   </svg>);
