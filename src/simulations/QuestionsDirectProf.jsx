@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
 import { TexteDirect } from "./TexteDirect";
@@ -67,9 +67,34 @@ function PointsNum({ q, valeurs, marquer, gros }) {
     </svg>);
 }
 
+// ── Minuteur : réglage (durée, fermeture automatique) et compte à rebours affiché sur l'écran projeté ──
+const DUREES = [[0, 'Sans minuteur'], [30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min'], [600, '10 min']];
+function ReglageMinuteur({ duree, setDuree, auto, setAuto }) {
+  return (
+    <span data-minuteur style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14, fontWeight: 700 }}>
+      <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>Minuteur
+        <select value={duree} onChange={e => setDuree(Number(e.target.value))} style={{ ...champ, padding: '6px 8px' }} aria-label="Durée du minuteur">{DUREES.map(([s, l]) => <option key={s} value={s}>{l}</option>)}</select>
+      </label>
+      {duree > 0 && <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontWeight: 600 }}><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} style={{ width: 18, height: 18, accentColor: ACCENT }} />Fermer les réponses à la fin</label>}
+    </span>);
+}
+const horloge = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function bip() {
+  try { const C = window.AudioContext || window.webkitAudioContext, c = new C(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.5); setTimeout(() => c.close(), 800); } catch { /* son indisponible : sans importance */ }
+}
+
 // ── Projection : plein écran, anonyme ──
-function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv }) {
-  const [masque, setMasque] = useState(false);
+function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur }) {
+  const [masque, setMasque] = useState(false), [maintenant, setMaintenant] = useState(() => Date.now());
+  const { duree, debut, auto, onFin, reglage } = minuteur;
+  const actif = q.etat === 'ouverte' && duree > 0 && !!debut;
+  const restant = actif ? Math.max(0, Math.ceil((debut + duree * 1000 - maintenant) / 1000)) : null;
+  const finTraitee = useRef(null);
+  useEffect(() => { if (!actif) return undefined; const t = setInterval(() => setMaintenant(Date.now()), 250); return () => clearInterval(t); }, [actif]);
+  useEffect(() => {
+    if (restant !== 0 || finTraitee.current === `${q.id}:${debut}`) return;
+    finTraitee.current = `${q.id}:${debut}`; bip(); if (auto) onFin();
+  }, [restant, q.id, debut, auto, onFin]);
   // Clavier (télécommande de présentation comprise) : → ou PageSuivante ou Espace = étape suivante ; ← ou PagePrécédente = question précédente ; C = masquer les commandes ; Échap = quitter
   useEffect(() => {
     const f = e => {
@@ -87,7 +112,12 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   return (
     <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(16px, 3vw, 48px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
       {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, 1.8vw, 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
-      <div style={{ fontSize: 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3 }}><TexteDirect t={q.enonce} /></div>
+      {restant !== null && (
+        <div data-compte-a-rebours aria-live="off" style={{ position: 'fixed', top: 14, right: 18, zIndex: 3001, textAlign: 'right' }}>
+          <div style={{ fontSize: 'clamp(34px, 5vw, 72px)', fontWeight: 900, lineHeight: 1, color: restant <= 10 ? '#b91c1c' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{restant === 0 ? 'Temps écoulé' : horloge(restant)}</div>
+          <div style={{ marginTop: 6, width: 'clamp(120px, 14vw, 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
+        </div>)}
+      <div style={{ fontSize: 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} /></div>
       {q.type === 'qcm' && !resultats && (
         <div style={{ display: 'grid', gap: 14 }}>
           {q.choix.map((c, i) => (
@@ -112,6 +142,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
             <button type="button" onClick={onPrec} disabled={!onPrec} aria-label="Question précédente (flèche gauche)" style={styleBouton(false, GRIS)}>←</button>
             <span style={{ fontWeight: 800, color: GRIS }}>Question {index + 1} / {total}</span>
             {avancer && <button type="button" onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
+            {reglage}
             {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
             <button type="button" onClick={onSuiv} disabled={!onSuiv} aria-label="Question suivante sans changer d’état" style={styleBouton(false, GRIS)}>→</button>
             <span style={{ flex: 1 }} />
@@ -288,10 +319,12 @@ function Pilotage({ q, reponses, eleves }) {
 export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
+  const [duree, setDuree] = useState(0), [auto, setAuto] = useState(false), [depart, setDepart] = useState({ qid: null, debut: 0 });   // minuteur : durée (s), fermeture automatique, instant d'ouverture vu par cet appareil
+  const occupeRef = useRef(false), questionsRef = useRef([]);
   const [titre, setTitre] = useState(() => `Séance du ${new Date().toLocaleDateString('fr-FR')}`);
   const classeId = classe.id;
 
-  const agir = useCallback(async f => { setErreur(''); setOccupe(true); try { return await f(); } catch (e) { setErreur(messageErreur(e)); return false; } finally { setOccupe(false); } }, []);
+  const agir = useCallback(async f => { setErreur(''); setOccupe(true); occupeRef.current = true; try { return await f(); } catch (e) { setErreur(messageErreur(e)); return false; } finally { occupeRef.current = false; setOccupe(false); } }, []);
   useEffect(() => {
     let vivant = true; setSeance(undefined); setQuestions([]); setFocusId(null); setReponses({ qid: null, rows: [] }); setProjection(false); setErreur('');
     (async () => {
@@ -315,6 +348,28 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
     return () => { vivant = false; if (t) clearInterval(t); };
   }, [focusIdReel, focusEtat]);
 
+  // La liste des questions se rafraîchit toutes les 3 s : un second appareil (téléphone) suit la séance et peut la piloter.
+  // Si une question vient d'être ouverte depuis un autre appareil, on la suit (et le minuteur démarre ici aussi).
+  useEffect(() => { questionsRef.current = questions; }, [questions]);
+  const seanceId = seance?.id;
+  useEffect(() => {
+    if (!seanceId) return undefined;
+    let vivant = true;
+    const t = setInterval(async () => {
+      if (document.hidden || occupeRef.current) return;
+      try {
+        const qs = await questionsDe(seanceId);
+        if (!vivant || occupeRef.current) return;
+        const avant = questionsRef.current, signe = l => JSON.stringify(l.map(x => [x.id, x.etat, x.maj]));
+        if (signe(avant) === signe(qs)) return;
+        const nouvelle = qs.find(x => x.etat === 'ouverte'), ancienne = avant.find(x => x.etat === 'ouverte');
+        setQuestions(qs);
+        if (nouvelle && (!ancienne || ancienne.id !== nouvelle.id)) { setFocusId(nouvelle.id); setDepart({ qid: nouvelle.id, debut: Date.now() }); }
+      } catch { /* réseau : au prochain tour */ }
+    }, 3000);
+    return () => { vivant = false; clearInterval(t); };
+  }, [seanceId]);
+
   const remplacer = row => setQuestions(qs => qs.map(q => (q.id === row.id ? row : q)));
   const lancer = () => agir(async () => { const s = await creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]); });
   const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
@@ -326,7 +381,9 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   });
   const changer = (q, etat) => agir(async () => {
     if (etat === 'ouverte' && ouverte && ouverte.id !== q.id) remplacer(await majQuestion(ouverte.id, { etat: 'fermee' }));
-    remplacer(await majQuestion(q.id, { etat })); setFocusId(q.id); return true;
+    remplacer(await majQuestion(q.id, { etat })); setFocusId(q.id);
+    if (etat === 'ouverte') setDepart({ qid: q.id, debut: Date.now() });
+    return true;
   });
   const supprimer = q => { if (!window.confirm('Supprimer cette question ?')) return; agir(async () => { await supprimerQuestion(q.id); setQuestions(qs => qs.filter(x => x.id !== q.id)); }); };
 
@@ -363,6 +420,8 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
         </span>
       </div>
       <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>Les élèves de « {classe.nom} » connectés voient la question dès que vous l’ouvrez. Une question corrigée ne peut plus changer.</p>
+      <p data-astuce-telephone style={{ margin: '4px 0 0', color: GRIS, fontSize: 13.5 }}><b>Astuce :</b> ouvrez cette page sur votre téléphone (même compte) : vous y voyez en direct <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez aussi y ouvrir, fermer et corriger.</p>
+      <div style={{ margin: '8px 0 0' }}><ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /></div>
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
 
       <ol style={{ listStyle: 'none', padding: 0, margin: '12px 0', display: 'grid', gap: 8 }}>
@@ -391,6 +450,6 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : ajoutez-en une ci-dessous.</p>}
       <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
-      {projection && focus && <Projection q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} />}
+      {projection && focus && <Projection q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
 }
