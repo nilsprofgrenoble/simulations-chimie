@@ -8,7 +8,7 @@
 //  Flèches : trait de 2,4, bouts arrondis, pointe de taille fixe (9 × 8,4). Jamais la couleur seule : style de trait, nom écrit, légende séparée.
 // ====================================================
 import { Ligne } from './newtonSchemas';
-import { positionEllipse, ellipse, aireBalayee, constanteKepler, G } from './satellitesModele';
+import { positionEllipse, ellipse } from './satellitesModele';
 import { indicesProfond } from '../commun';
 
 export const COL = { F: '#b45309', a: '#b91c1c', v: '#15803d', u: '#0369a1', gris: '#64748b', clair: '#cbd5e1', txt: '#0f172a', astre: '#dbeafe', rouge: '#b91c1c', orange: '#b45309', vert: '#15803d', bleu: '#0369a1' };
@@ -363,4 +363,3 @@ export function SvgCarteAires() {
     <Legende qual>Le satellite va plus vite près de l’astre que loin de l’astre : le rayon vecteur balaie des aires égales en des durées égales.</Legende>
   </>);
 }
-export { constanteKepler, G, aireBalayee };

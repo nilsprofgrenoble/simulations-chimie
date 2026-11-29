@@ -298,15 +298,15 @@ export function SimulationFormulesTopologiques() {
   const aide = { fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 };
   const sceneGuide = (() => {
     const c = idx;
-    if (c === 0) return <FormuleTopo m={g('CC(C)CC')} aria="Formule topologique d’une molécule : une ligne brisée de quatre carbones avec une ramification d’un carbone"/>;
+    if (c === 0) return <FormuleTopo m={g('CC(C)CC')} aria="Formule topologique d’une molécule : une ligne brisée avec une ramification, à lire sur la figure"/>;
     if (c === 1) return <FormuleTopo m={g('CC(C)C(C)C')} aria="Formule topologique d’une molécule de six carbones : une chaîne de quatre carbones portant deux ramifications"/>;
-    if (c === 2) return <FormuleTopo m={g('C=CCCC')} aria="Formule topologique d’une chaîne de cinq carbones dont les deux premiers sont reliés par un trait double"/>;
+    if (c === 2) return <FormuleTopo m={g('C=CCCC')} aria="Formule topologique d’une chaîne carbonée portant une double liaison, à situer sur la figure"/>;
     if (c === 3) return <FormuleTopo m={g('C1CCCC1')} aria="Formule topologique d’un cycle de cinq carbones"/>;
     if (c === 4) return <FormuleTopo m={g('CCC(C)O')} aria="Formule topologique d’une chaîne de quatre carbones portant un groupe OH sur le deuxième carbone"/>;
-    if (c === 5) return <FormuleTopo m={g('CC(C)CCC')} aria="Formule topologique d’une chaîne de cinq carbones portant une ramification d’un carbone sur le deuxième carbone"/>;
+    if (c === 5) return <FormuleTopo m={g('CC(C)CCC')} aria="Formule topologique d’une chaîne carbonée ramifiée, à nommer en la lisant sur la figure"/>;
     if (c === 7) return <Planche items={[{ m: 'CCCC' }, { m: 'CC(C)C' }, { m: 'C=CCC' }]} aria="Trois molécules : A est une chaîne de quatre carbones, B une chaîne de trois carbones portant une ramification, C une chaîne de quatre carbones avec un trait double"/>;
-    if (c === 8) return <Planche items={[{ m: 'CCCC' }, { m: 'CCCC', opts: { plie: true } }]} aria="Deux dessins d’une chaîne de quatre carbones : A est en zigzag, B est plié en forme de C"/>;
-    if (c === 11) return <Planche items={[{ m: 'CCCCO' }, { m: 'CCC(C)O' }, { m: 'CC(C)CO' }]} aria="Trois molécules : A est une chaîne de quatre carbones avec un groupe OH au bout, B est une chaîne de quatre carbones avec un groupe OH sur le deuxième carbone, C est une chaîne de trois carbones ramifiée avec un groupe OH au bout"/>;
+    if (c === 8) return <Planche items={[{ m: 'CCCC' }, { m: 'CCCC', opts: { plie: true } }]} aria="Deux dessins A et B, à comparer sur la figure"/>;
+    if (c === 11) return <Planche items={[{ m: 'CCCCO' }, { m: 'CCC(C)O' }, { m: 'CC(C)CO' }]} aria="Trois molécules A, B et C portant un groupe OH, à comparer sur la figure"/>;
     return null;
   })();
   const boxSceneGuide = enGuide && idx !== 6 && idx !== 9 && idx !== 10 && idx !== 12 && (

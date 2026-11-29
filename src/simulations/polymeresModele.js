@@ -221,8 +221,6 @@ export const POLYMERES = [
   { id: 'ps', nom: 'polystyrène', abr: 'PS', sub: 'Ph', motif: 'CH₂–CH(C₆H₅)', brute: 'C₈H₈', nC: 8, M: 104.0, origine: 'synthétique', usages: ['pots de yaourt et barquettes', 'emballages et isolants (polystyrène expansé)'] },
 ];
 export const polParId = id => POLYMERES.find(p => p.id === id);
-// masses molaires atomiques (g·mol⁻¹) utilisées dans les exercices : C 12,0 ; H 1,0 ; Cl 35,5
-export const M_ATOMES = { C: 12.0, H: 1.0, Cl: 35.5 };
 export const masseMotif = id => { const p = polParId(id); return { pe: 2 * 12 + 4, pvc: 2 * 12 + 3 + 35.5, pp: 3 * 12 + 6, ps: 8 * 12 + 8 }[p.id]; };
 
 // Graphe d'un segment de chaîne de k motifs (substituants sur les carbones impairs) + repères pour dessiner crochets et extrémités
@@ -263,10 +261,6 @@ export const NATURELS = [
   { nom: 'protéines', motif: 'des acides α-aminés', usage: 'cheveux, soie, enzymes, muscles' },
   { nom: 'ADN', motif: 'des nucléotides', usage: 'support de l’information génétique' },
   { nom: 'caoutchouc naturel', motif: 'des unités isoprène', usage: 'pneus, gants (latex de l’hévéa)' },
-];
-export const AUTRES_SYNTH = [
-  { nom: 'polyamide (nylon)', usage: 'textiles, cordages, pièces mécaniques' },
-  { nom: 'poly(téréphtalate d’éthylène) (PET)', usage: 'bouteilles d’eau et de soda, fibres textiles (polyester)' },
 ];
 
 // ---------- distracteurs de noms (défi, exercices) ----------

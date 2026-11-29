@@ -43,7 +43,6 @@ export const MOLECULES = {
   cyclohexene: { nom: 'cyclohexène', fsd: 'cycle CH=CH–CH₂–CH₂–CH₂–CH₂', brute: 'C₆H₁₀', bandes: [[3025, 18, 0.40, 'ch_trig'], [2930, 35, 0.90, 'ch_tet'], [2860, 25, 0.60, 'ch_tet'], [1650, 16, 0.35, 'cc'], [1440, 22, 0.50, null], [720, 25, 0.70, null]] },
 };
 export const NOMS = Object.keys(MOLECULES);
-export const aLigne = mol => mol.bandes.filter(b => b[3]);
 // bandes lisibles dans la zone des groupes caractéristiques (au-dessus de 1500 cm⁻¹) : seules exploitées en Terminale
 export const bandesExploitables = mol => mol.bandes.filter(b => b[3] && b[0] > SEUIL_EMPREINTE);
 
@@ -116,6 +115,5 @@ export function tirageDefiAssocier(rng = Math.random) {
   const cibles = idx.map((k, i) => ({ lettre: 'ABC'[i], s: mol.bandes[k][0], id: mol.bandes[k][3], liaison: liaisonDe(mol.bandes[k][3]) }));
   return { cle, mol, cibles };
 }
-export const nomLiaison = id => LIAISONS.find(l => l.id === id).nom;
 
 // ---------- exercices : conversion λ → σ et lignes du tableau compatibles ----------

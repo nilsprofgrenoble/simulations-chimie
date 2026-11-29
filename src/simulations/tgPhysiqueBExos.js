@@ -286,7 +286,7 @@ export const TGPB_REL = [
       V('i = dq / dt', 'L’intensité est le débit de charges : la dérivée de q par rapport au temps. À intensité constante, q = i × Δt.'),
       F('i = frac(q × t|C)', 'Cette expression n’a pas la dimension d’une intensité : i est une charge par unité de temps, soit dq divisé par dt.'),
       F('i = frac(q|C)', 'frac(q|C) est une tension (u_C = frac(q|C)), pas une intensité.'),
-      F('i = dt / dq', 'Le rapport est inversé : l’intensité est la variation de charge par unité de temps (dq / dt).'),
+      F('i = dt / dq (rapport inversé)', 'Le rapport est inversé : l’intensité est la variation de charge par unité de temps (dq / dt).'),
     ] },
   { id: 'rc-rel-equation', domaine: DOM_RC, titre: 'Équation différentielle de la charge',
     ...presenter({ schema: { type: 'rcSerie', generateur: true, uC: true, i: true },
@@ -321,7 +321,7 @@ export const TGPB_HYP = [
   { id: 'rc-hyp-modele', domaine: DOM_RC, titre: 'Charge d’un condensateur : hypothèses du modèle RC',
     ...presenter({ schema: { type: 'rcSerie', generateur: true, uC: true, i: true },
       contexte: 'On modélise la charge d’un condensateur par un circuit RC série : u_C(t) = E × (1 − exp(−t/τ)), avec τ = R × C.' }), options: [
-      V('La source délivre une tension constante E (source idéale)', 'La loi des mailles E = u_R + u_C avec E constante conduit à une solution exponentielle.'),
+      V('Source idéale : tension constante E, sans résistance', 'La loi des mailles E = u_R + u_C avec E constante conduit à une solution exponentielle.'),
       V('Le condensateur est idéal : sa capacité C est constante et il ne fuit pas', 'La relation q = C × u_C est supposée valable à tout instant, sans courant de fuite.'),
       V('Le condensateur est déchargé à l’instant initial : u_C(0) = 0', 'C’est la condition initiale qui donne la forme E × (1 − exp(−t/τ)).'),
       V('La résistance des fils et de l’interrupteur est négligeable devant R', 'Sinon la résistance totale du circuit ne serait pas R.'),

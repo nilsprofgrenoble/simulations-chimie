@@ -68,7 +68,6 @@ export function pente(points) {
   const den = p.reduce((s, q) => s + q.c * q.c, 0);
   return den > 0 ? p.reduce((s, q) => s + q.c * q.G, 0) / den : null;       // mS par mmol/L
 }
-export const concentrationLue = (G, a) => G / a;                              // mmol/L
 export const penteTheorique = (id, k) => sommeLambda(id) / k;                 // mS par mmol/L : Σλ / k (σ = Σλ c, G = σ / k), sans interactions
 
 // ---------- points de la courbe d'étalonnage du parcours ----------

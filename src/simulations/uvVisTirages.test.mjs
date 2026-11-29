@@ -74,7 +74,7 @@ try {
     const L = opts.map(o => o.length), max = Math.max(...L), min = Math.min(...L);
     if (!(L[b] < max)) mauvais.push(`${nom} : la bonne réponse est la plus longue (${L.join(', ')}, bonne = ${b})`);
     if (!(max - min <= 40 || max / min < 1.7)) mauvais.push(`${nom} : options déséquilibrées (${L.join(', ')})`);
-    if (L[b] === min && nom !== 'parcours.identifier') {   // exception : noms propres, longueur imposée par le nom du colorant
+    if (L[b] === min) {
       courtes++; mauvais.push(`${nom} : bonne réponse la plus courte (${L.join(', ')}, bonne = ${b})`); }
   }
   ok(mauvais.length === 0, '\n' + mauvais.join('\n'));

@@ -80,7 +80,7 @@ export function SceneLunetteTG({ f1 = 400, f2 = 50, d = 450, theta = 0.5, montre
           ? <g><Et x={xF + 8} y={Y0 - 8} parts="A₁" c={COL.inter}/><Et x={xF + 8} y={Y0 - yB1 + 6} parts="B₁" c={COL.inter}/></g>
           : <Et x={xF - 6} y={Y0 - yB1 + 30} parts="A₁B₁" c={COL.inter} ancre="end"/>)}
         {noms && <Et x={M.X1} y={Y0 - M.H_OBJ - 22} parts="objectif" ancre="middle"/>}
-        {noms && ocu && <Et x={xO2} y={Y0 - M.H_OCU - 18} parts="oculaire" ancre="middle"/>}
+        {noms && ocu && <Et x={Math.min(xO2, 364)} y={Y0 - M.H_OCU - 18} parts="oculaire" ancre="middle"/>}
         {tri === 1 && <Et x={(M.X1 + xF) / 2} y={Y0 - 9} parts={FOBJ} c={COL.inter} ancre="middle"/>}
         {tri === 2 && <Et x={xO2 - 8} y={Y0 + 54} parts={FOC} c={COL.inter} ancre="end"/>}
         {/* angle θ en O1 (entre l'axe et le rayon central) et angle θ′ en O2 (entre l'axe et le rayon issu de B1 passant par O2) */}

@@ -19,7 +19,6 @@ export const vx0 = p => p.v0 * Math.cos(rad(p.alpha));
 export const vy0 = p => p.v0 * Math.sin(rad(p.alpha));
 export const pos = (p, t) => ({ x: vx0(p) * t, y: -p.g * t * t / 2 + vy0(p) * t + p.h });
 export const vit = (p, t) => ({ x: vx0(p), y: -p.g * t + vy0(p) });
-export const acc = p => ({ x: 0, y: -p.g });
 export const norme = v => Math.hypot(v.x, v.y);
 // trajectoire y(x) : on élimine t entre les deux équations horaires (valable pour cos α ≠ 0)
 export const yDeX = (p, x) => -p.g * x * x / (2 * p.v0 * p.v0 * Math.cos(rad(p.alpha)) ** 2) + Math.tan(rad(p.alpha)) * x + p.h;
@@ -44,8 +43,8 @@ export function trace(p, n = 120) {
 const tire = (t, rnd) => t[Math.floor(rnd() * t.length)];
 const V0_CORPS = { terre: [8, 9, 10, 11, 12, 13, 14, 15, 16], lune: [5, 6, 7, 8], mars: [6, 7, 8, 9, 10, 12] };
 const V0_CORPS_LECTURE = { terre: [10, 12, 14, 15, 16, 18, 20], lune: [5, 6, 7, 8], mars: [8, 10, 12, 14] };
-// Défi 1 : toucher une cible. Les réglages (v0 par pas de 0,5 m/s, α par pas de 1°) sont ceux des boutons − / +. Départ au sol (h = 0) : le lancer est à l'origine.
-export const PAS_V0 = 0.5, PAS_ALPHA = 1, RAYON_CIBLE = 0.6, V0_MIN = 5, V0_MAX = 25;
+// Défi 1 : toucher une cible. Les réglages (v0 par pas de 0,1 m/s, α par pas de 1°) sont ceux des boutons − / +. Départ au sol (h = 0) : le lancer est à l'origine.
+export const RAYON_CIBLE = 0.6, V0_MIN = 5, V0_MAX = 25;
 export function tirageDefiCible(rnd = Math.random) {
   for (let essai = 0; essai < 500; essai++) {
     const corps = tire(['terre', 'terre', 'lune', 'mars'], rnd), g = CORPS[corps].g;

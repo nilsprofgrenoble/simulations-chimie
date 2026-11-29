@@ -1993,7 +1993,7 @@ export const ENONCES = [
         cherche: { bonne: 'Le grossissement G de la lunette (sans unité)', faux: ['La distance O₁O₂ entre l’objectif et l’oculaire (en m)', 'Le diamètre apparent de l’astre (en rad)', 'L’angle θ′ du faisceau émergent (en °)'] },
         manque: null, solution: { txt: 'G = rapport des distances focales, f′obj sur f′oc', val: p.f1 / p.f2, u: '' } };
       return { tokens, derivees: [], texte: [...debut, 'Quelle distance doit séparer l’objectif et l’oculaire ?'], utiles: ['f1', 'f2'], raisons,
-        cherche: { bonne: 'La distance O₁O₂ entre l’objectif et l’oculaire (en m)', faux: ['Le grossissement G de la lunette (sans unité)', 'La taille A₁B₁ de l’image intermédiaire (en m)', 'L’angle θ′ du faisceau émergent (en °)'] },
+        cherche: { bonne: 'La distance O₁O₂ objectif-oculaire (en m)', faux: ['Le grossissement G de la lunette (sans unité)', 'La taille A₁B₁ de l’image intermédiaire (en m)', 'L’angle θ′ du faisceau émergent (en °)'] },
         manque: null, solution: { txt: 'O₁O₂ = f′obj + f′oc (foyers F′obj et Foc confondus)', val: (p.f1 + p.f2) / 1000, u: 'm' } };
     },
   },
@@ -2082,7 +2082,7 @@ export const ENONCES = [
       const debut = ['Un joueur lance une balle de masse ', T('m'), ' depuis une terrasse située à ', T('h'), ' au-dessus du sol, avec une vitesse initiale de norme ', T('v0'), ' inclinée de ', T('alpha'), ' au-dessus de l’horizontale. Un mur se trouve à ', T('d'), ' du pied de la terrasse. L’air est négligé ; on prend g = ', T('g'), ' et un axe Oy vertical vers le haut. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la composante verticale de la vitesse initiale ?'],
         utiles: ['v0', 'alpha'], raisons: { m: 'La masse ne joue aucun rôle dans la décomposition d’un vecteur vitesse.', h: 'La hauteur de la terrasse n’intervient pas dans la décomposition de la vitesse initiale.', d: 'La distance au mur ne sert pas à décomposer la vitesse.', g: 'La pesanteur n’intervient pas dans la décomposition de la vitesse initiale.' },
-        cherche: { bonne: 'La composante v_y(0) à t = 0 (en m/s)', faux: ['La composante horizontale v_x de la vitesse (en m/s)', 'La date du sommet de la trajectoire (en s)', 'L’altitude maximale atteinte par la balle (en m)'] },
+        cherche: { bonne: 'La composante verticale v_y(0) à t = 0 (en m/s)', faux: ['La composante horizontale v_x de la vitesse (en m/s)', 'La date du sommet de la trajectoire (en s)', 'L’altitude maximale atteinte par la balle (en m)'] },
         manque: null, solution: { txt: 'v_y(0) = v_0 sin α', val: vy0, u: 'm/s' } };
       return { tokens, derivees: [{ id: 'vy0', nom: 'Composante verticale de la vitesse initiale', expr: 'v_y(0) = v_0 sin α', val: vy0, u: 'm/s' }], texte: [...debut, 'Quelle est la date du sommet de la trajectoire ?'],
         utiles: ['v0', 'alpha', 'g'], raisons: { m: 'La masse se simplifie dans la deuxième loi de Newton : la date du sommet n’en dépend pas.', h: 'La hauteur de la terrasse change l’altitude du sommet, pas sa date (v_y = 0).', d: 'La distance au mur ne détermine pas la date du sommet.' },
@@ -2212,11 +2212,11 @@ export const ENONCES = [
       const E = p.U / (p.d / 100);
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la norme du champ électrique entre les plaques ?'], utiles: ['U', 'd'],
         raisons: { q: 'La charge de la particule ne change pas le champ créé par les plaques : elle intervient dans la force qu’elle subit.', m: 'La masse n’intervient ni dans le champ ni dans la force électrique, seulement dans l’accélération.', v0: 'Le champ est créé par les plaques : il ne dépend pas de la vitesse de la particule.', L: 'Le champ est uniforme : sa norme ne dépend pas de la longueur des plaques.', T: 'La température de la salle ne joue aucun rôle dans ce modèle.' },
-        cherche: { bonne: 'La norme E du champ (en V/m)', faux: ['La norme F de la force électrique (en N)', 'La déviation de la particule à la sortie (en mm)', 'La durée de la traversée des plaques (en ns)'] },
+        cherche: { bonne: 'La norme E du champ entre les plaques (en V/m)', faux: ['La norme F de la force électrique (en N)', 'La déviation de la particule à la sortie (en mm)', 'La durée de la traversée des plaques (en ns)'] },
         manque: null, solution: { txt: 'E = frac(U|d) (convertir d en mètres)', val: E, u: 'V/m' } };
       return { tokens, derivees: [{ id: 'E', nom: 'Norme du champ électrique entre les plaques', expr: 'E = frac(U|d)', val: E, u: 'V/m' }], texte: [...debut, 'Quelle est la norme de l’accélération de la particule (poids négligé) ?'], utiles: ['U', 'd', 'q', 'm'],
         raisons: { v0: 'L’accélération est fixée par la force électrique et la masse : elle ne dépend pas de la vitesse d’entrée.', L: 'La longueur des plaques intervient dans la déviation à la sortie, pas dans l’accélération.', T: 'La température de la salle ne joue aucun rôle dans ce modèle.' },
-        cherche: { bonne: 'La norme a de l’accélération (en m/s²)', faux: ['La norme E du champ électrique entre les plaques (en V/m)', 'La déviation de la particule à la sortie (en mm)', 'La vitesse de la particule à la sortie (en m/s)'] },
+        cherche: { bonne: 'La norme a de l’accélération de la particule (en m/s²)', faux: ['La norme E du champ électrique entre les plaques (en V/m)', 'La déviation de la particule à la sortie (en mm)', 'La vitesse de la particule à la sortie (en m/s)'] },
         manque: null, solution: { txt: 'a = frac(|q| × E|m), avec E = frac(U|d)', val: Math.abs(p.pa.z) * 1.60e-19 * E / p.pa.m, u: 'm/s²' } };
     },
   },
@@ -4338,7 +4338,7 @@ export const ENONCES = [
         M: tok(`${M} g/mol`, 'Masse molaire de l’espèce', M, 'g/mol'),
       };
       const raisons = { teb: 'La température d’ébullition ne dit rien de l’enchaînement des atomes : elle ne sert pas à trouver le nombre d’hydrogènes.', rho: 'La masse volumique est une propriété du liquide, pas une donnée sur la structure de la molécule.', M: 'La masse molaire est une conséquence de la formule brute : ici on cherche justement cette formule, à partir du squelette, sans l’utiliser.' };
-      const cherche = { bonne: 'Le nombre d’atomes d’hydrogène de la molécule', faux: ['La masse molaire de la molécule (en g/mol)', 'Le nombre de liaisons C–C de la molécule', 'La masse volumique de la molécule (en g/mL)'] };
+      const cherche = { bonne: 'Le nombre d’atomes d’hydrogène du composé', faux: ['La masse molaire de la molécule (en g/mol)', 'Le nombre de liaisons C–C de la molécule', 'La masse volumique de la molécule (en g/mL)'] };
       if (q === 0) return { tokens, derivees: [], texte: ['Un composé liquide, de température d’ébullition ', T('teb'), ', de masse volumique ', T('rho'), ' et de masse molaire ', T('M'), ', a une molécule formée d’une chaîne de ', T('n'), ' non cyclique, avec une seule double liaison C=C et rien d’autre (que des atomes de carbone et d’hydrogène). Combien d’atomes d’hydrogène la molécule compte-t-elle ?'],
         utiles: ['n'], raisons, cherche, manque: null, solution: { txt: 'chaîne saturée : 2n + 2 H ; une double liaison C=C retire 2 H, donc 2n H', val: 2 * p.n, u: 'atomes d’hydrogène' } };
       return { tokens, derivees: [], texte: ['Un alcool liquide, de température d’ébullition ', T('teb'), ', de masse volumique ', T('rho'), ' et de masse molaire ', T('M'), ', a une molécule formée d’une chaîne de ', T('n'), ' saturée, non cyclique, portant un seul groupe –OH. Combien d’atomes d’hydrogène la molécule compte-t-elle, en comptant celui du groupe –OH ?'],

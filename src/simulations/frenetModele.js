@@ -27,7 +27,6 @@ export const angleAcc = (v, R, at) => (Math.atan2(at, an(v, R)) * 180) / Math.PI
 /** Nature du mouvement selon dv/dt (tolérance numérique 1e-9). */
 export const nature = at => (Math.abs(at) < 1e-9 ? 'uniforme' : at > 0 ? 'accéléré' : 'ralenti');
 /** Vitesse angulaire (rad/s) : v / R. */
-export const omega = (v, R) => v / R;
 
 /** Position, repère de Frenet et vecteurs en coordonnées du plan (x, y), orientés comme dans un repère mathématique usuel (y vers le haut).
  *  θ en radians, sens trigonométrique ; O est le centre du cercle. */
