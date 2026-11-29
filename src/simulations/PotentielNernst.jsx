@@ -7,7 +7,7 @@ import * as M from "./nernstModele";
 const { concTexte } = M;
 import { regression } from "./conductimetrieAllureModele";
 import { QCM_PARCOURS as Q } from "./nernstQcm";
-import { ScenePile, Graphe, SvgEshCarte, SvgEchelleCarte, SvgNernstCarte, SvgDroiteCarte, SvgRecapCarte } from "./nernstSchemas";
+import { ScenePile, Graphe, SvgEshCarte, SvgEchelleCarte, SvgNernstCarte, SvgDroiteCarte } from "./nernstSchemas";
 
 const SIM_ID = 292, CLE_GUIDE = 'potentiel-nernst-tstl-guide-v1';
 declarerDefis(SIM_ID, [['calcul', 'Calculer le potentiel d’un couple'], ['inconnue', 'Concentration inconnue à partir d’une tension']]);
@@ -143,13 +143,7 @@ export function SimulationPotentielNernst() {
         indice: 'Calculez d’abord log de la concentration avec la calculatrice, puis multipliez par frac(0,06|2) = 0,03 et ajoutez E° = 0,34 V.' } },
     { id: 'fer', titre: 'Les deux espèces sont dissoutes', focus: ['couple'],
       retenirTitre: 'À retenir : la relation de Nernst',
-      retenir: <>
-        <SvgNernstCarte/>
-        <Ul>
-          <li>À 25 °C : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log( {avecIndices('frac([Ox]|[Red])')} )</strong> ; n est le nombre d’électrons de la demi-équation, un solide vaut 1.</li>
-          <li>Plus [Ox] est grand, plus E est grand ; plus [Red] est grand, plus E est petit ; E = E° quand [Ox] = [Red] = 1 mol/L.</li>
-          <li>Moyen de s’en souvenir : <strong>« Ox en haut : E monte avec Ox »</strong>. Idée fausse : « E ne dépend que de E° » : la composition de la solution compte.</li>
-        </Ul></>,
+      retenir: <><SvgNernstCarte/><Ul><li>À 25 °C, solutions diluées, pour Ox + n e⁻ = Red : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log( {avecIndices('frac([Ox]ᵃ|[Red]ᵇ)')} )</strong> ; un solide vaut 1.</li><li>E = E° quand tout vaut 1 mol/L. Plus d’oxydant : E monte ; plus de réducteur : E baisse. Si H⁺ figure du côté de l’oxydant, E baisse quand le pH augmente.</li><li>Moyen de s’en souvenir : <strong>« Ox monte, Red descend, 0,06 sur n »</strong>. Idée fausse : « E est un nombre fixe du couple » : seul E° l’est.</li></Ul></> ,
       texte: <>Dans le couple <strong>{avecIndices('Fe³⁺ / Fe²⁺')}</strong> (E° = 0,77 V ; Fe³⁺ + e⁻ = Fe²⁺, donc n&nbsp;=&nbsp;1), les deux espèces sont dissoutes : une électrode de platine, inattaquable, transmet les électrons. La solution contient [Fe³⁺]&nbsp;=&nbsp;0,10&nbsp;mol/L et [Fe²⁺]&nbsp;=&nbsp;0,010&nbsp;mol/L : le quotient {avecIndices('frac([Ox]|[Red])')} vaut 10.</>,
       tache: { type: 'num', q: 'Calculez le potentiel E du couple Fe³⁺ / Fe²⁺ dans cette solution', unite: 'V', vrai: M.potentiel(M.FER, M.FE_OX, M.FE_RED), tol: 0.015, affiche: v => nbf(v, 2), cs: 3,
         calcul: () => ['frac([Ox]|[Red]) = frac(0,10|0,010) = 10 ; log 10 = 1.', 'E = 0,77 + (frac(0,06|1)) × 1 = 0,83 V.'],
@@ -201,14 +195,6 @@ export function SimulationPotentielNernst() {
         expl: `log [Cu²⁺] = frac(${nbf(E_INC, 3)} − 0,34|0,03) = ${nbf((E_INC - 0.34) / 0.03, 2)}, donc [Cu²⁺] = ${sci(C_INC, 1)} mol/L.`,
         indice: 'Isolez log [Cu²⁺] dans E = E° + (frac(0,06|2)) log [Cu²⁺], puis utilisez la touche 10ˣ de la calculatrice.' } },
     { id: 'bilan', titre: 'Le bilan', focus: [],
-      retenirTitre: 'À retenir : ce qui fait varier E',
-      retenir: <>
-        <SvgRecapCarte/>
-        <Ul>
-          <li>E dépend de E°, de n et des concentrations : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log({avecIndices('frac([Ox] [H⁺]ᵝ|[Red])')})</strong> à 25 °C, en tension à vide ; les solides valent 1.</li>
-          <li>Plus d’oxydant : E monte ; plus de réducteur : E baisse ; des H⁺ du côté de l’oxydant : E baisse quand le pH augmente.</li>
-          <li>Moyen de s’en souvenir : <strong>« Ox monte, Red descend, 0,06 sur n »</strong>. Idée fausse : « E est un nombre fixe du couple » : seul E° l’est.</li>
-        </Ul></>,
       texte: <>Vous savez définir l’ESH et le potentiel d’un couple, calculer E avec la relation de Nernst (solides, deux espèces dissoutes, ions H⁺), reconnaître la droite E = f(log c) et en déduire une concentration. Passez à l’exploration pour tester d’autres couples, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -5,7 +5,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./tixModele";
 import { QCM_PARCOURS as Q } from "./tixQcm";
-import { StylesTix, SceneDosageIndirect, GraphIode, SvgPrincipeCarte, SvgChaineCarte, SvgAmidonCarte, SvgCalculCarte } from "./tixSchemas";
+import { StylesTix, SceneDosageIndirect, GraphIode, SvgPrincipeCarte, SvgAmidonCarte, SvgCalculCarte } from "./tixSchemas";
 
 const SIM_ID = 298, CLE_GUIDE = 'titrage-indirect-javel-tstl-guide-v1';
 declarerDefis(SIM_ID, [['dosage', 'Doser une eau de Javel'], ['calcul', 'Calculer à partir du volume équivalent']]);
@@ -144,13 +144,7 @@ export function SimulationTitrageIndirectJavel() {
       texte: <>On transforme ClO⁻ en une espèce que l’on sait doser : le <strong>diiode I₂</strong>. On ajoute dans l’erlenmeyer un <strong>grand excès d’iodure de potassium</strong> (I⁻) et un peu d’acide. La réaction est totale : <strong>ClO⁻ + 2 I⁻ + 2 H⁺ → I₂ + Cl⁻ + H₂O</strong>. Le diiode colore la solution en <strong>brun</strong>. Cliquez sur « Ajouter l’iodure et l’acide » sous le schéma.</>,
       tache: { type: 'action', ok: iode >= 1, consigne: iode >= 1 ? '✅ Diiode formé : la solution est brune' : 'Cliquez sur « Ajouter l’iodure et l’acide ».' } },
     { id: 'excess', titre: 'Pourquoi un excès d’iodure ?', focus: ['erlen'],
-      retenirTitre: 'À retenir : un titrage indirect', retenir: <>
-        <SvgPrincipeCarte/>
-        <Ul>
-          <li>Dans un <strong>titrage indirect</strong>, on transforme d’abord l’espèce à doser en une autre espèce (ici <strong>I₂</strong>), puis on dose celle-ci avec une réaction de titrage fiable.</li>
-          <li>Moyen de s’en souvenir : <strong>« transformer d’abord, doser ensuite »</strong>.</li>
-          <li>Idée fausse : « on dose directement l’espèce de départ » : ici le thiosulfate ne réagit pas de façon fiable avec ClO⁻.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : un titrage indirect et sa première réaction', retenir: <><SvgPrincipeCarte/><Ul><li><strong>Titrage indirect</strong> : on transforme d’abord l’espèce à doser en une autre (ici I₂ : <strong>ClO⁻ + 2 I⁻ + 2 H⁺ → I₂ + Cl⁻ + H₂O</strong>, 1 ClO⁻ donne 1 I₂), puis on dose celle-ci avec une réaction de titrage fiable.</li><li>Moyen de s’en souvenir : <strong>« transformer d’abord, doser ensuite »</strong>. Idée fausse : « on dose directement l’espèce de départ » : le thiosulfate ne réagit pas de façon fiable avec ClO⁻.</li></Ul></> ,
       texte: <>D’après l’équation, <strong>1 ClO⁻ donne 1 I₂</strong>. On a introduit l’iodure en <strong>grand excès</strong> (10 mL à 0,50 mol/L, bien plus que les 2 I⁻ nécessaires par ClO⁻).</>,
       tache: { type: 'qcm', q: 'Pourquoi introduit-on l’iodure en grand excès ?', ...Q.excess,
         expl: 'Si I⁻ est en excès, tous les ions ClO⁻ sont consommés : le diiode formé est alors en quantité exactement égale à n(ClO⁻), ce qui permet de remonter à ClO⁻ en dosant I₂. Avec trop peu d’iodure, on formerait moins de diiode et on sous-estimerait la concentration.',
@@ -163,13 +157,6 @@ export function SimulationTitrageIndirectJavel() {
         expl: 'On obtient I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻ : 2 ions thiosulfate pour 1 molécule de diiode.',
         indice: 'I₂ capte 2 électrons ; combien d’ions S₂O₃²⁻ (1 électron chacun) faut-il pour les fournir ?' } },
     { id: 'verser', titre: 'Verser le thiosulfate', focus: ['burette', 'erlen'],
-      retenirTitre: 'À retenir : deux équations, une chaîne', retenir: <>
-        <SvgChaineCarte/>
-        <Ul>
-          <li>Les <strong>coefficients</strong> relient les quantités : <strong>1 ClO⁻ donne 1 I₂</strong>, et <strong>1 I₂ réagit avec 2 S₂O₃²⁻</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« 1 pour 1, puis 1 pour 2 »</strong>.</li>
-          <li>Idée fausse : « 1 ClO⁻ réagit avec 1 S₂O₃²⁻ » : le diiode est un intermédiaire, il change le rapport.</li>
-        </Ul></>,
       texte: <>Les commandes sont apparues. <strong>Versez le thiosulfate</strong> (ouvrez le robinet ou versez par 1 mL) et observez : la teinte brune s’éclaircit à mesure que le diiode est consommé. <strong>Arrêtez-vous quand la solution est jaune pâle</strong>, vers 15 mL.</>,
       tache: { type: 'action', ok: V >= 14 && V <= 15.8, consigne: V >= 14 && V <= 15.8 ? `✅ ${fmt(V, 1)} mL versés : la solution est jaune pâle` : V > 15.8 ? 'Vous avez trop versé : cliquez sur « Nouveau dosage » et recommencez, en vous arrêtant vers 15 mL.' : `Versé : ${fmt(V, 2)} mL (objectif : jaune pâle, vers 15 mL)` } },
     { id: 'amidon', titre: 'L’empois d’amidon', focus: ['erlen'],
@@ -210,13 +197,7 @@ export function SimulationTitrageIndirectJavel() {
         pieges: [[0.004, 'Vous avez divisé par 10 : l’eau de Javel du commerce est plus concentrée que la solution diluée.'], [0.04, 'C’est la concentration de la solution diluée c_A : il reste à tenir compte de la dilution (× 10).']],
         expl: 'c_0 = 10 × 0,0400 = 0,400 mol/L, soit environ 21 g/L d’ions ClO⁻ (0,400 × 51,5 ≈ 20,6 g/L).', indice: 'La solution du commerce a été diluée 10 fois : sa concentration est 10 fois plus grande que c_A.' } },
     { id: 'bilan', titre: 'Le bilan',
-      retenirTitre: 'À retenir : du volume équivalent à c₀', retenir: <>
-        <SvgCalculCarte/>
-        <Ul>
-          <li>Dans un titrage indirect : <strong>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>n(ClO⁻) = n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')}</strong>, puis <strong>c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V)')}<sub>A</sub></strong>, puis la dilution.</li>
-          <li>Moyen de s’en souvenir : <strong>« verser, diviser par 2, diviser par le volume, multiplier par la dilution »</strong>.</li>
-          <li>Idée fausse : « on multiplie par 2 » : le thiosulfate est le réactif en plus grande quantité, il faut en retrancher la moitié.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : réaction de titrage et calcul de c₀', retenir: <><SvgCalculCarte/><Ul><li>Réaction support du titrage : <strong>I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻</strong>. À l’équivalence : n(S₂O₃²⁻) = c<sub>B</sub> V<sub>E</sub>, <strong>n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')}</strong> = n(ClO⁻), puis <strong>c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V)')}<sub>A</sub></strong>, puis la dilution.</li><li>Moyen de s’en souvenir : <strong>« 1 pour 1, puis 1 pour 2 »</strong>. Idée fausse : « on multiplie par 2 » : le thiosulfate est en plus grande quantité, il faut en retrancher la moitié.</li></Ul></> ,
       texte: <>Vous avez réalisé un <strong>titrage indirect</strong> : formation du diiode avec un excès d’iodure, dosage du diiode par le thiosulfate avec l’empois d’amidon, puis remontée jusqu’à la concentration de l’eau de Javel. En exploration, vous pouvez supprimer l’acide ou mettre trop peu d’iodure pour voir ce qui change. Les défis vous demandent de doser une eau de Javel dont la concentration est cachée, puis de calculer à partir d’un volume équivalent donné.</> },
   ];
 

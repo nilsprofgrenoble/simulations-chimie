@@ -6,7 +6,7 @@ import { Pic } from "../Pictos";
 import * as M from "./tcrModele";
 import * as MAB from "./mabModele";
 import { QCM_PARCOURS as Q } from "./tcrQcm";
-import { StylesTcr, SceneDosage, GraphQuantites, SvgReactionCarte, SvgMilieuCarte, SvgSituationsCarte, SvgEquivalenceCarte, SvgCalculCarte } from "./tcrSchemas";
+import { StylesTcr, SceneDosage, GraphQuantites, SvgReactionCarte, SvgEquivalenceCarte, SvgCalculCarte } from "./tcrSchemas";
 import { StylesSchemas, EquationPuces, Legende } from "./mabSchemas";
 
 const SIM_ID = 295, CLE_GUIDE = 'titrage-redox-direct-tstl-guide-v1';
@@ -148,50 +148,24 @@ export function SimulationTitrageRedoxDirect() {
         expl: 'On obtient 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O : 10 e⁻ sont échangés.',
         indice: 'Chaque MnO₄⁻ capte 5 e⁻, chaque H₂O₂ en cède 2. Pour 2 ions MnO₄⁻, combien d’électrons faut-il fournir, et combien de H₂O₂ pour les fournir ?' } },
     { id: 'milieu', titre: 'Le rôle du milieu acide', focus: ['erlen'],
-      retenirTitre: 'À retenir : qui réagit avec qui ?', retenir: <>
-        <SvgReactionCarte/>
-        <Ul>
-          <li>Les <strong>coefficients</strong> de l’équation donnent le rapport des quantités : <strong>2 MnO₄⁻ pour 5 H₂O₂</strong>, donc n(H₂O₂) = 5/2 × n(MnO₄⁻) à l’équivalence.</li>
-          <li>Moyen de s’en souvenir : <strong>« 5 sur 2 pour l’eau oxygénée »</strong> (le coefficient de la espèce cherchée en haut).</li>
-          <li>Idée fausse : « un ion MnO₄⁻ réagit avec une molécule H₂O₂ » : le rapport est de 2 pour 5, pas de 1 pour 1.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : la réaction de titrage et le milieu acide', retenir: <><SvgReactionCarte/><Ul><li>Réaction support du titrage : <strong>2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O</strong>. Les coefficients donnent le rapport des quantités : 2 MnO₄⁻ pour 5 H₂O₂.</li><li>Les <strong>H⁺ sont des réactifs</strong> : on acidifie (acide sulfurique) <strong>avant</strong> de doser ; sans acide, MnO₂ brun se forme. HCl (Cl⁻ oxydé) et HNO₃ (oxydant) fausseraient le dosage.</li><li>Moyen de s’en souvenir : <strong>« pas d’acide, pas de dosage »</strong>. Idée fausse : « 1 MnO₄⁻ réagit avec 1 H₂O₂ » : le rapport est de 2 pour 5.</li></Ul></> ,
       texte: <>L’équation montre que les ions <strong>H⁺</strong> sont des <strong>réactifs</strong> : on ajoute donc de l’acide sulfurique dans l’erlenmeyer <strong>avant</strong> le dosage. (On évite l’acide chlorhydrique, dont les ions chlorure sont oxydés par le permanganate, et l’acide nitrique, qui est un oxydant.)</>,
       tache: { type: 'qcm', q: 'Pourquoi ajoute-t-on de l’acide sulfurique dans l’erlenmeyer ?', ...Q.milieu,
         expl: 'Dans l’équation, 6 H⁺ figurent parmi les réactifs. Sans acide, le permanganate est réduit en dioxyde de manganèse MnO₂, brun : il masque la teinte et la réaction n’a plus la même équation, donc le dosage serait inexploitable.',
         indice: 'Regardez l’équation 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → … : de quel côté figurent les ions H⁺ ? À quoi servent des réactifs ?' } },
     { id: 'rapide', titre: 'Un premier dosage rapide', focus: ['burette', 'erlen'],
-      retenirTitre: 'À retenir : le rôle du milieu acide', retenir: <>
-        <SvgMilieuCarte/>
-        <Ul>
-          <li>Les <strong>ions H⁺ sont des réactifs</strong> : on acidifie l’erlenmeyer à l’acide sulfurique <strong>avant</strong> de doser ; sans acide, il se forme du MnO₂ brun.</li>
-          <li>Moyen de s’en souvenir : <strong>« pas d’acide, pas de dosage »</strong>.</li>
-          <li>Idée fausse : « tous les acides conviennent » : HCl (Cl⁻ oxydé) et HNO₃ (oxydant) fausseraient le dosage.</li>
-        </Ul></>,
       texte: <>Les commandes sont apparues. <strong>Ouvrez le robinet</strong> (ou versez par 1 mL) et observez l’erlenmeyer : les premières gouttes violettes disparaissent peu à peu. Arrêtez-vous quand une <strong>teinte rose ne disparaît plus</strong>, puis cliquez sur « La teinte rose persiste ». Le volume de permanganate versé à ce moment est le <strong>volume équivalent V<sub>E</sub></strong> (à quelques gouttes près) ; ce premier essai, rapide, n’en donne qu’une valeur approchée.</>,
       tache: { type: 'action', ok: mes.Vrapide != null, consigne: mes.Vrapide != null ? `✅ V_E ≈ ${fmt(mes.Vrapide, 1)} mL` : `Versé : ${fmt(V, 2)} mL` } },
     { id: 'situations', titre: 'Avant, à et après l’équivalence', focus: ['erlen'],
       texte: <>Le tableau est apparu sous le schéma. Pour chaque situation, indiquez la <strong>teinte</strong> de la solution, le <strong>réactif limitant</strong> (celui qui est entièrement consommé) et le <strong>réactif en excès</strong>.</>,
       tache: { type: 'action', ok: sit.verif && situationsOk(sit), consigne: sit.verif && situationsOk(sit) ? null : 'Remplissez le tableau, puis cliquez sur « Vérifier le tableau ».' } },
     { id: 'equiv', titre: 'Repérer l’équivalence', focus: ['erlen'],
-      retenirTitre: 'À retenir : avant, à et après l’équivalence', retenir: <>
-        <SvgSituationsCarte/>
-        <Ul>
-          <li><strong>Avant</strong> : le permanganate versé est entièrement consommé (limitant), H₂O₂ est en excès : <strong>incolore</strong>. <strong>À l’équivalence</strong> : plus aucun excès. <strong>Après</strong> : MnO₄⁻ en excès : <strong>rose</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« incolore, incolore, rose »</strong>.</li>
-          <li>Idée fausse : « la solution est violette avant l’équivalence » : elle ne l’est que le temps de mélanger chaque goutte.</li>
-        </Ul></>,
       texte: <>À l’<strong>équivalence</strong>, on a versé juste assez de permanganate pour faire réagir <strong>tout</strong> l’eau oxygénée. Ici, on n’ajoute <strong>aucun indicateur coloré</strong> : le permanganate lui-même est violet, alors que les ions Mn²⁺ sont pratiquement incolores.</>,
       tache: { type: 'qcm', q: 'Comment repère-t-on l’équivalence ?', ...Q.equiv,
         expl: 'Avant l’équivalence, chaque goutte de permanganate est consommée : la solution reste incolore. Après, le permanganate en excès colore la solution : la première goutte qui reste rose marque l’équivalence, à une goutte près (environ 0,05 mL).',
         indice: 'Qu’arrive-t-il à la couleur violette d’une goutte de permanganate tant qu’il reste de l’eau oxygénée ? Et quand il n’en reste plus ?' } },
     { id: 'precis', titre: 'Un dosage précis, goutte à goutte', focus: ['burette', 'erlen'],
-      retenirTitre: 'À retenir : la goutte qui reste rose', retenir: <>
-        <SvgEquivalenceCarte/>
-        <Ul>
-          <li>Le permanganate est <strong>son propre indicateur</strong> : l’équivalence est la <strong>première goutte dont la teinte rose reste</strong>. On finit <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL).</li>
-          <li>Moyen de s’en souvenir : <strong>« la goutte qui reste rose »</strong>.</li>
-          <li>Idée fausse : « il faut ajouter un indicateur coloré » : ici le réactif versé joue ce rôle.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : l’équivalence par la couleur', retenir: <><SvgEquivalenceCarte/><Ul><li>Le permanganate est <strong>son propre indicateur</strong> : avant l’équivalence MnO₄⁻ est consommé (<strong>incolore</strong>), l’équivalence est la <strong>première goutte dont la teinte rose reste</strong> (MnO₄⁻ en excès). On finit goutte à goutte.</li><li>Moyen de s’en souvenir : <strong>« incolore, incolore, rose »</strong>. Idée fausse : « il faut ajouter un indicateur coloré » : le réactif versé joue ce rôle.</li></Ul></> ,
       texte: <>Nouveau dosage. Versez rapidement jusqu’à environ <strong>{mes.Vrapide != null ? `${fmt(Math.max(0, mes.Vrapide - 1), 1)} mL` : 'V_E − 1 mL'}</strong>, puis finissez <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL ≈ 1 graduation du zoom). Dès que la <strong>première goutte reste rose</strong>, cliquez sur « C’est l’équivalence ! ».</>,
       tache: { type: 'action', ok: mes.Ve != null, consigne: mes.Ve != null ? `✅ V_E = ${fmt(mes.Ve, 2)} mL` : `Versé : ${fmt(V, 2)} mL` } },
     { id: 'relation', titre: 'La relation à l’équivalence', focus: [],
@@ -224,13 +198,7 @@ export function SimulationTitrageRedoxDirect() {
         pieges: [[0.00870, 'Vous avez divisé par 10 : l’échantillon du commerce est plus concentré que la solution diluée.'], [0.087, 'C’est la concentration de la solution diluée c_A : il reste à tenir compte de la dilution (× 10).']],
         expl: 'c_0 = 10 × 0,0870 = 0,870 mol/L, soit environ 30 g/L (0,870 × 34,0 ≈ 29,6 g/L), c’est-à-dire de l’ordre de 3 g pour 100 mL.', indice: 'La solution du commerce a été diluée 10 fois : sa concentration est 10 fois plus grande que c_A.' } },
     { id: 'bilan', titre: 'Le bilan',
-      retenirTitre: 'À retenir : du volume équivalent à la concentration', retenir: <>
-        <SvgCalculCarte/>
-        <Ul>
-          <li>On verse le titrant jusqu’à l’<strong>équivalence</strong> (teinte rose persistante), puis : <strong>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub></strong>, <strong>n(H₂O₂) = 5/2 × n(MnO₄⁻)</strong>, <strong>c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V)')}<sub>A</sub></strong>, puis la dilution.</li>
-          <li>Moyen de s’en souvenir : <strong>« verser, 5/2, diviser, multiplier par la dilution »</strong>.</li>
-          <li>Idée fausse : « on divise par 5/2 » : l’eau oxygénée a le plus grand coefficient, sa quantité est la plus grande.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : du volume équivalent à la concentration', retenir: <><SvgCalculCarte/><Ul><li>À l’équivalence, les réactifs sont en proportions stœchiométriques : <strong>{avecIndices('frac(n(MnO₄⁻)|2)')} = {avecIndices('frac(n(H₂O₂)|5)')}</strong>, d’où n(H₂O₂) = 5/2 × c<sub>B</sub> V<sub>E</sub>, puis <strong>c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V)')}<sub>A</sub></strong>, puis la dilution.</li><li>Moyen de s’en souvenir : <strong>« verser, 5/2, diviser, multiplier par la dilution »</strong>. Idée fausse : « on divise par 5/2 » : H₂O₂ a le plus grand coefficient.</li></Ul></> ,
       texte: <>Vous avez réalisé un <strong>dosage direct avec changement de couleur</strong> : montage, équation, rôle du milieu acide, repérage de l’équivalence, calcul de la concentration. En exploration, vous pouvez changer l’eau oxygénée, le volume prélevé et le permanganate, et même supprimer l’acide pour voir ce qui se passe. Les défis vous demandent de doser une eau oxygénée dont la concentration est cachée.</> },
   ];
 
