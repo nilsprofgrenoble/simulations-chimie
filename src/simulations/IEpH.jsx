@@ -2,7 +2,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Formule, TabBtn, cardStyle, KIT, Section, styleBoite, CarteParcours, useEtatPersistant, styleBouton, ORANGE_GUIDE, avecIndices, fmt, lireNombre, proche, IndiceDefi, OngletExercices } from "../commun";
 import { Pic } from "../Pictos";
-import { SchemaMurs, SchemaSurtension, SchemaTranslation, SchemaSansH, SchemaPrecip, SchemaPentes, SchemaRupture, SchemaCinetique } from "./IEpHSchemas";
+import { SchemaMurs, SchemaSurtension, SchemaPrecip, SchemaPentes } from "./IEpHSchemas";
 
 const SIM_ID = 29;
 declarerDefis(SIM_ID, [['principal', 'Lire les courbes i-E']]);
@@ -284,6 +284,7 @@ function ParcoursIEpHInterne({ plotlyReady, changerMode, parc }) {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Réduction : 2 H⁺ + 2 e⁻ = H₂, E = −0,059·pH (V/ESH). Oxydation : O₂ + 4 H⁺ + 4 e⁻ = 2 H₂O, E = 1,23 − 0,059·pH.</li>
           <li>Entre les deux murs, le courant est nul : c’est le <strong>domaine d’inertie électrochimique</strong> de l’eau.</li>
+          <li>Les deux murs ont la <strong>même pente</strong> : le domaine se <strong>translate</strong> avec le pH sans changer de largeur.</li>
         </ul>
       </>,
       texte: <>La limite supérieure correspond à O₂ + 4 H⁺ + 4 e⁻ = 2 H₂O, de potentiel E = 1,23 − 0,059·pH. Lisez l’encadré « Hypothèses de travail » : sur platine, l’oxydation de l’eau est <strong>lente</strong>.</>,
@@ -307,21 +308,13 @@ function ParcoursIEpHInterne({ plotlyReady, changerMode, parc }) {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Sur platine, l’oxydation de l’eau est <strong>lente</strong> : le mur observé est décalé d’environ <strong>0,8 V</strong> vers le haut (surtension).</li>
           <li>Largeur observée du domaine : 1,23 + 0,8 = 2,03 V.</li>
-          <li><strong>Thermodynamiquement possible ne veut pas dire observé.</strong></li>
+          <li><strong>Thermodynamiquement possible ne veut pas dire observé</strong> : un couple situé entre le potentiel de l’eau et le mur observé ne l’oxyde pas en pratique.</li>
         </ul>
       </>,
       texte: <>Un graphique apparaît : on y reporte, en fonction du pH, les potentiels des murs. C’est la vue de dessus de la figure 3D.</>,
       tache: { type: "qcm", q: "Que représentent les deux droites parallèles en traits pleins ou pointillés rouges et bleus ?", options: ["Les limites du domaine d’inertie de l’eau, qui se déplacent avec le pH", "Les potentiels de l’électrode de référence", "Les concentrations en H⁺ et en OH⁻"], bonne: 0,
         expl: "Le diagramme E-pH de l’eau est ainsi la trace, sur le plan (pH, E), des murs du solvant.", indice: "Ces droites varient avec le pH et encadrent la zone où le courant est nul." } },
     { id: "surface", titre: "Une surface", focus: ["vue3d", "g3d"], vue: { ...V, g3d: true, diag: true, choixVue: true },
-      retenirTitre: 'LE DOMAINE SE TRANSLATE',
-      retenir: <>
-        <SchemaTranslation/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Les deux murs ont la <strong>même pente</strong> (−0,059 V par unité de pH) : le domaine d’inertie se <strong>translate</strong> sans changer de largeur.</li>
-          <li>Le diagramme E-pH est la vue de dessus des courbes i = f(E) tracées à tous les pH.</li>
-        </ul>
-      </>,
       texte: <>Choisissez la vue « Surface » : toutes les courbes sont reliées en une surface i(E, pH). Les plateaux représentent les zones sans réaction, les montées brutales les murs de l’eau.</>,
       tache: { type: "action", ok: e.vue3d !== "faisceau", label: "Afficher la surface", faire: () => set({ vue3d: "surface" }), consigne: "Choisissez « Surface » ou « Les deux »." } },
     { id: "fe", titre: "Un couple sans H⁺ : Fe³⁺/Fe²⁺", focus: ["couple", "diag"], vue: { ...V, g3d: true, diag: true, choixVue: true, choixCouple: true, couplesDispo: ["aucun", "fe"] },
@@ -332,14 +325,6 @@ function ParcoursIEpHInterne({ plotlyReady, changerMode, parc }) {
       tache: { type: "qcm", q: "Que fait la vague de Fe³⁺/Fe²⁺ quand le pH augmente de 0 à 2 ?", options: ["Elle ne bouge pas : le potentiel du couple ne dépend pas du pH", "Elle se décale vers les potentiels plus faibles, comme les murs de l’eau", "Elle disparaît"], bonne: 0,
         expl: "Le potentiel d’un couple dont la demi-équation ne contient pas H⁺ est indépendant du pH : droite horizontale dans le diagramme E-pH.", indice: "Dans la demi-équation Fe³⁺ + e⁻ = Fe²⁺, des ions H⁺ interviennent-ils ? Le potentiel dépend-il alors du pH ?" } },
     { id: "feLim", titre: "Pourquoi s’arrêter à pH 2 ?", focus: ["diag"], vue: { ...V, g3d: true, diag: true, choixVue: true, choixCouple: true, couplesDispo: ["aucun", "fe"], valeurs: true },
-      retenirTitre: 'COUPLE SANS H⁺',
-      retenir: <>
-        <SchemaSansH/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Si H⁺ n’intervient pas dans la demi-équation (m = 0), le potentiel <strong>ne dépend pas du pH</strong> : droite horizontale (Fe³⁺ + e⁻ = Fe²⁺, E° = 0,77 V/ESH).</li>
-          <li>Les murs de l’eau, eux, descendent avec le pH.</li>
-        </ul>
-      </>,
       texte: <>Réglez le pH au-dessus de 2 : la vague n’est plus tracée et une zone grisée apparaît dans le diagramme.</>,
       tache: { type: "qcm", q: "Pourquoi la vague du fer n’est-elle plus tracée au-delà de pH 2 ?", options: ["Fe(III) précipite en hydroxyde Fe(OH)₃ : le modèle de vagues d’espèces dissoutes n’est plus valable", "Le fer est réduit par l’eau", "Le courant devient infini"], bonne: 0,
         expl: "Un solide ne diffuse pas vers l’électrode : la concentration en fer dissous devient très faible et le palier de courant s’effondre. Il faudrait alors un autre modèle.", indice: "Que devient Fe³⁺ quand le milieu devient moins acide ?" } },
@@ -364,44 +349,20 @@ function ParcoursIEpHInterne({ plotlyReady, changerMode, parc }) {
         <SchemaPentes/>
         <Formule><mi>E</mi><mo>=</mo><msup><mi>E</mi><mo>°</mo></msup><mo>−</mo><mfrac><mrow><mn>0,059</mn><mo>×</mo><mi>m</mi></mrow><mi>n</mi></mfrac><mo>×</mo><mi>pH</mi></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Pour Ox + m H⁺ + n e⁻ = Red, la droite E = f(pH) a pour pente −0,059·m/n.</li>
-          <li>m = 0 : horizontale (Fe³⁺/Fe²⁺) ; Q/QH₂ : m = n = 2, pente −0,059 V par unité de pH, comme les murs de l’eau.</li>
+          <li>Pour Ox + m H⁺ + n e⁻ = Red, la droite E = f(pH) a pour pente −0,059·m/n ; m = 0 : droite horizontale (Fe³⁺/Fe²⁺).</li>
+          <li>Une <strong>rupture de pente</strong> signale un changement d’espèce prédominante, ici au pK<sub>a</sub> du couple acide-base (QH₂ : 9,9).</li>
         </ul>
       </>,
       texte: <>Augmentez le pH jusqu’à 12 : la droite du couple Q/QH₂ change de pente vers pH 10.</>,
       tache: { type: "qcm", q: "Quelle est l’origine de cette rupture de pente ?", options: ["L’hydroquinone est une espèce acide (pKa = 9,9) : au-delà, sa forme basique devient majoritaire et la demi-équation fait intervenir moins de H⁺", "L’électrode se détériore", "La benzoquinone précipite"], bonne: 0,
         expl: "Une rupture de pente dans un diagramme E-pH signale un changement d’espèce prédominante : ici, un couple acide-base.", indice: "Une rupture de pente apparaît quand une espèce change de forme acido-basique : comparez le pH au pKa." } },
     { id: "prevoir", titre: "Thermodynamique et cinétique", focus: [], vue: { ...V, g3d: true, diag: true, choixVue: true, choixCouple: true, valeurs: true },
-      retenirTitre: 'RUPTURE DE PENTE',
-      retenir: <>
-        <SchemaRupture/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Une <strong>rupture de pente</strong> dans un diagramme E-pH signale un changement d’espèce prédominante.</li>
-          <li>Ici, au pK<sub>a</sub> du couple acide-base (QH₂ : pK<sub>a</sub> = 9,9).</li>
-        </ul>
-      </>,
       texte: <>À pH 0, le couple MnO₄⁻/Mn²⁺ a un potentiel de 1,51 V/ESH, supérieur à celui du couple O₂/H₂O (1,23 V à pH 0). Pourtant, les solutions de permanganate acidifiées se conservent plusieurs jours.</>,
       tache: { type: "qcm", q: "Comment l’expliquer ?", options: ["Thermodynamiquement, MnO₄⁻ peut oxyder l’eau, mais la réaction est cinétiquement très lente", "MnO₄⁻ est moins oxydant que O₂", "L’eau ne peut jamais être oxydée"], bonne: 0,
         expl: "Même raison que le mur de l’eau, décalé de 0,8 V : l’oxydation de l’eau est lente. Un couple situé entre le potentiel thermodynamique et le mur observé ne l’oxyde pas en pratique.", indice: "La thermodynamique dit si une réaction est possible, pas à quelle vitesse elle a lieu." } },
     { id: "bilan1", titre: "Le bilan", focus: [], vue: { ...V, g3d: true, diag: true, choixVue: true },
-      retenirTitre: 'À RETENIR : LE DIAGRAMME E-pH DE L’EAU',
-      retenir: <>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Les murs de l’eau sont deux droites parallèles de pente −0,059 V par unité de pH ; entre elles, le courant est nul.</li>
-          <li>Surtension sur platine : domaine observé de 2,03 V de large, translaté en bloc quand le pH varie.</li>
-          <li>Le diagramme E-pH est la vue de dessus des courbes i = f(E) à tous les pH.</li>
-        </ul>
-      </>,
       texte: <>Vous savez relier les courbes i = f(E) au diagramme E-pH de l’eau. Le parcours 2 ajoute des couples dissous (fer, benzoquinone) ; vous pouvez aussi explorer librement ou tenter le défi.</>, tache: null },
     { id: "bilan2", titre: "Le bilan", focus: [], vue: { ...V, g3d: true, diag: true, choixVue: true, choixCouple: true, valeurs: true },
-      retenirTitre: 'THERMODYNAMIQUE ET CINÉTIQUE',
-      retenir: <>
-        <SchemaCinetique/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Un couple situé entre le potentiel thermodynamique de l’eau et le mur observé ne l’oxyde <strong>pas en pratique</strong> : la réaction est lente.</li>
-          <li>Bilan : murs de l’eau et couples avec H⁺ se décalent avec le pH ; les couples sans H⁺ non ; une rupture de pente signale un changement d’espèce.</li>
-        </ul>
-      </>,
       texte: <>Vous savez relier les courbes i = f(E) au diagramme E-pH : les murs de l’eau et les couples avec H⁺ se décalent avec le pH, les couples sans H⁺ non, et une rupture de pente signale un changement d’espèce. En exploration libre, jouez avec la surface ; dans le défi, un couple inconnu vous attend.</>, tache: null },
   ];
   const ORDRE_PARC = [['coupe', 'ph', 'mur1', 'hypo', 'largeur', 'largeur2', 'faisceau', 'diag', 'surface', 'bilan1'],
