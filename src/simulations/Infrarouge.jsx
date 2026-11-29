@@ -238,12 +238,12 @@ export function SimulationInfrarouge() {
     </div>);
   const pilules = (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-      {[['liaison', 'Une liaison'], ['spectre', 'Un spectre'], ['hydrogene', 'Liaison hydrogène'], ['molecules', 'Molécules en mouvement']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, onglet: k }))} aria-pressed={ex.onglet === k} style={stylePetitBouton(ex.onglet === k, '#0f766e')}>{l}</button>)}
+      {[['liaison', 'Une liaison'], ['spectre', 'Un spectre'], ['molecules', 'Molécules en mouvement']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, onglet: k }))} aria-pressed={ex.onglet === k || (k === 'spectre' && ex.onglet === 'hydrogene')} style={stylePetitBouton(ex.onglet === k || (k === 'spectre' && ex.onglet === 'hydrogene'), '#0f766e')}>{l}</button>)}
     </div>);
-  const sousPilules = ex.onglet === 'spectre' && (
+  const sousPilules = (ex.onglet === 'spectre' || ex.onglet === 'hydrogene') && (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Afficher :</span>
-      {[['schema', 'Spectre complet'], ['tirages', 'Spectre photon par photon']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, sous: k }))} aria-pressed={ex.sous === k} style={stylePetitBouton(ex.sous === k, '#334155')}>{l}</button>)}
+      {[['schema', 'Spectre complet'], ['tirages', 'Spectre photon par photon'], ['hydrogene', 'Liaison hydrogène']].map(([k, l]) => <button key={k} onClick={() => setEx(e => k === 'hydrogene' ? { ...e, onglet: 'hydrogene' } : { ...e, onglet: 'spectre', sous: k })} aria-pressed={k === 'hydrogene' ? ex.onglet === 'hydrogene' : ex.onglet === 'spectre' && ex.sous === k} style={stylePetitBouton(k === 'hydrogene' ? ex.onglet === 'hydrogene' : ex.onglet === 'spectre' && ex.sous === k, '#334155')}>{l}</button>)}
     </div>);
   const voletScene = (
     <div style={styleBoite}>
