@@ -278,11 +278,6 @@ export function SimulationDiffraction({ naviguer }) {
       tache: { type: 'qcm', q: 'La largeur L de la tache centrale se mesure…', options: ['entre les deux extinctions qui l’encadrent', 'entre les deux taches secondaires les plus lumineuses', 'du bord de l’écran à la tache'], bonne: 0,
         expl: 'La tache centrale est limitée par les deux premières extinctions : L est la distance entre leurs centres. On pointe les minima, pas les bords flous de la tache.', indice: "Repérez les zones sombres (extinctions) qui encadrent la tache." } },
     { id: 'pointer', titre: 'Pointer les extinctions', focus: ['ecran', 'mesures'],
-      retenirTitre: 'À RETENIR : LA FIGURE DE DIFFRACTION',
-      retenir: <>
-        <FFigure/>
-        {puces(<>Une <strong>tache centrale</strong> très lumineuse, bordée de deux <strong>extinctions</strong>, puis des <strong>taches secondaires</strong> beaucoup moins lumineuses.</>, <>La <strong>largeur L</strong> se mesure <strong>entre les deux premières extinctions</strong> (centre des creux d’intensité), pas au bord de la tache saturée.</>, <>Fente verticale : la figure s’étale dans la direction <strong>perpendiculaire</strong> à la fente.</>)}
-      </>,
       texte: <>Faites glisser les deux repères (orange et bleu) sur le <strong>centre</strong> des deux premières extinctions, de part et d’autre de la tache centrale. Pointez les minima de la courbe d’intensité sous l’image (les creux), et non le bord de la tache lumineuse, qui paraît plus étroite à cause de la saturation.</>,
       tache: { type: 'action', ok: laserDeBase && pointe, bloque: laserDeBase ? null : 'Revenez au réglage de base avec le bouton « Rétablir le réglage » sous les onglets.', consigne: 'Placez les deux repères sur les centres des deux premières extinctions', label: 'Placer pour moi', faire: () => setLz(l => ({ ...l, x1: -Lp / 2, x2: Lp / 2 })) } },
     { id: 'lireL', titre: 'La largeur de la tache centrale', focus: ['mesures'],
@@ -312,12 +307,7 @@ export function SimulationDiffraction({ naviguer }) {
       tache: { type: 'action', ok: surLaser && lz.objet === 'trou' && lz.a === 100 && lz.lam === 532 && lz.D === 2, label: 'Mettre un trou de 100 µm', faire: () => { setScene('laser'); setL({ objet: 'trou', a: 100, lam: 532, D: 2 }); }, consigne: 'Choisissez « Trou circulaire », 100 µm' } },
     { id: 'trouL', titre: 'Le diamètre de la tache centrale', focus: ['mesures'],
       retenirTitre: 'À RETENIR : LARGEUR DE LA TACHE CENTRALE',
-      retenir: <>
-        <FTache/>
-        <Formule><mi>L</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>λ</mi><mi>D</mi></mrow><mi>a</mi></mfrac><mspace width="1.2em"/><mtext>(fente, fil)</mtext></Formule>
-        <Formule><mi>L</mi><mo>=</mo><mfrac><mrow><mn>2,44</mn><mi>λ</mi><mi>D</mi></mrow><mi>d</mi></mfrac><mspace width="1.2em"/><mtext>(trou)</mtext></Formule>
-        {puces(<>Convertir en <strong>unités SI</strong> avant de calculer : nm → 10⁻⁹ m, µm → 10⁻⁶ m, mm → 10⁻³ m.</>, <>Un <strong>obstacle</strong> (fil) donne la même figure qu’une <strong>ouverture</strong> de mêmes dimensions (sauf au centre).</>, <>Plus l’objet est petit, plus L est grand : la diffraction est plus marquée.</>)}
-      </>,
+      retenir: <><FTache/> <Formule><mi>L</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>λ</mi><mi>D</mi></mrow><mi>a</mi></mfrac><mspace width="1.2em"/><mtext>(fente, fil)</mtext></Formule> <Formule><mi>L</mi><mo>=</mo><mfrac><mrow><mn>2,44</mn><mi>λ</mi><mi>D</mi></mrow><mi>d</mi></mfrac><mspace width="1.2em"/><mtext>(trou)</mtext></Formule> {puces(<><strong>L</strong> : largeur de la tache centrale, mesurée <strong>entre les centres des deux premières extinctions</strong> (pas au bord de la tache saturée), perpendiculairement à la fente.</>, <>Convertir en <strong>unités SI</strong> avant de calculer. Un <strong>obstacle</strong> (fil) donne la même figure qu’une <strong>ouverture</strong> de mêmes dimensions (sauf au centre).</>, <>Plus l’objet est petit, plus L est grand : la diffraction est plus marquée.</>)}</> ,
       texte: <>Pour un trou circulaire, la tache centrale (disque d’Airy) a pour diamètre <strong>L = {avecIndices('frac(2,44·λ·D|d)')}</strong>. Calculez-le pour ce réglage (<em>λ</em> = 532{NB}nm, <em>D</em> = 2,00{NB}m, <em>d</em> = 100{NB}µm), en millimètres.</>,
       tache: { type: 'num', q: 'Diamètre L de la tache centrale', unite: 'mm', vrai: M.largeurTrou(100e-6, 532e-9, 2) * 1e3, tol: 0.03, affiche: v => nbf(v, 1), cs: 3,
         calcul: () => ['Hypothèses : petits angles, écran loin du trou. Relation donnée : L = frac(2,44·λ·D|d).', 'Unités SI : λ = 532 × 10⁻⁹ m ; D = 2,00 m ; d = 100 × 10⁻⁶ m.',
@@ -349,11 +339,6 @@ export function SimulationDiffraction({ naviguer }) {
         pieges: [[inc ? aCalc * (inc.uL / (Lmes * 1e-3) + inc.uD / lz.D + inc.uLa / la) : 1, 'Vous avez additionné les incertitudes relatives. Elles se combinent en quadrature : racine de la somme des carrés.']],
         expl: inc ? `u(a) ≈ ${nbf(inc.u * 1e6, 1)} µm, soit ${nbf(inc.rel * 100, 1)} % de a. On écrit a = ${nbf(aCalc, 0)} µm avec u(a) = ${Number((inc.u * 1e6).toPrecision(1)).toString().replace('.', ',')} µm (u arrondie à un chiffre significatif).` : '', indice: "Si λ et D sont connus précisément, l’incertitude relative sur a est celle sur L. Puis u(a) = a × incertitude relative." } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
-      retenirTitre: 'À RETENIR : LE BILAN',
-      retenir: <>
-        <FBilanDiff/>
-        {puces(<>Fente ou fil de largeur a : L = 2 λ D ÷ a ; trou circulaire de diamètre d : L = 2,44 λ D ÷ d.</>, <>L, D et λ ont une incertitude : on la combine et on améliore le protocole sur la source qui domine.</>)}
-      </>,
       texte: <>Vous savez reconnaître la diffraction, prévoir l’effet de <em>λ</em> et de <em>a</em>, et mesurer une dimension avec son incertitude. Essayez maintenant les défis.</>, tache: null },
   ];
   const bilan1 = { id: 'bilan1', titre: 'Le bilan', focus: [], texte: <>Vous savez prévoir l’étalement d’une onde derrière une ouverture : il est marqué quand <em>a</em> est comparable à <em>λ</em>, et vaut environ θ ≈ λ ÷ a. Le parcours 2 passe à la lumière : figure de diffraction, largeur de la tache, incertitude.</>, tache: null };
