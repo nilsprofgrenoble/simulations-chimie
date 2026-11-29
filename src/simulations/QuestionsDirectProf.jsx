@@ -291,7 +291,9 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
   const ajouter = async liste => {
     setMsg('');
     if (!liste.length) return setMsg('Cochez au moins une question.');
-    if (await onAjouter(liste.map(bq => versQuestion(bq)))) { setChoisies(new Set()); setMsg(`${liste.length} question${liste.length > 1 ? 's ajoutées' : ' ajoutée'} à la séance.`); }
+    // Ordre par défaut : de la plus facile à la plus difficile (à difficulté égale, l'ordre du programme) ; le professeur peut ensuite réordonner avec ↑ ↓
+    const parDifficulte = [...liste].sort((x, y) => (x.niv || 0) - (y.niv || 0));
+    if (await onAjouter(parDifficulte.map(bq => versQuestion(bq)))) { setChoisies(new Set()); setMsg(`${liste.length} question${liste.length > 1 ? 's ajoutées' : ' ajoutée'} à la séance.`); }
   };
   return (
     <details data-banque open={!!chapitreInitial} style={{ ...styleBoite, margin: '12px 0' }}>
