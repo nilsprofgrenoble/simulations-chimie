@@ -5,6 +5,7 @@ import { BandeauContexte } from "./commun";
 import { CONTEXTES } from "./contextes";
 import { Pic, Emo, PictosSprite } from "./Pictos";
 import { ToastRecompense } from "./ToastRecompense";
+import { BandeauDirect } from "./simulations/BandeauDirect";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
 import { chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU } from "./chapitres";
 import { EN_RECOLTE, finRecolte, capturerFigure, envoyerFigure } from "./fiches";
@@ -996,6 +997,7 @@ export default function App() {
       <main style={{ ...styles.main, padding: 'clamp(8px, 2vw, 20px)', animation: 'jeu-entree .7s ease-out .1s both' }}>
         <div id="zone-simulation" style={{ textAlign: 'left', flex: 1 }}><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
         <ToastRecompense naviguer={naviguer} />
+        <BandeauDirect />
       </main>
     </div>);
 
@@ -1059,6 +1061,7 @@ export default function App() {
               </div>}
         </div>
         <ToastRecompense naviguer={naviguer} />
+        <BandeauDirect />
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
         <Calculatrice activeId={activeId} />
         <PiedDePage naviguer={naviguer} energyUrl={ENERGY_URL} />

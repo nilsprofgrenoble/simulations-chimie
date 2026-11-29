@@ -1,0 +1,62 @@
+// ═══════════════════════════════════════════════════════════════════════════
+//  QUESTIONS EN DIRECT : calculs purs (aucune dépendance), testés dans direct.test.mjs. L'accès au serveur est dans direct.js.
+// ═══════════════════════════════════════════════════════════════════════════
+export const LETTRES = ['A', 'B', 'C', 'D', 'E', 'F'];
+export const TOLERANCE_DEFAUT_PCT = 2;
+
+// ── Lecture d'un nombre saisi par un élève : 1,5 · 1.5 · -3 · 1,5e-3 · 1,5×10^-3 · 1,5x10-3 ──
+export function lireNombre(texte) {
+  if (typeof texte === 'number') return Number.isFinite(texte) ? texte : null;
+  const s = String(texte ?? '').trim().replace(/[\s\u00a0\u202f]/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+  if (!s) return null;
+  const sc = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:[×x*·]10\^?\(?([+-]?\d+)\)?)$/i);
+  const n = sc ? Number(sc[1]) * 10 ** Number(sc[2]) : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+  return n !== null && Number.isFinite(n) && Math.abs(n) < 1e15 ? n : null;
+}
+
+// ── Une réponse est-elle juste ? Même règle que le serveur (direct_juste) : tolérance relative OU absolue, la plus large ──
+export function estJuste(q, rep) {
+  if (!q || !rep) return false;
+  if (q.type === 'qcm') return rep.choix !== null && rep.choix !== undefined && Number(rep.choix) === Number(q.bonne);
+  if (rep.valeur === null || rep.valeur === undefined) return false;
+  const att = Number(q.attendue);
+  return Math.abs(Number(rep.valeur) - att) <= Math.max(Number(q.tol_rel) * Math.abs(att), Number(q.tol_abs) || 0) + 1e-12 * Math.abs(att);
+}
+
+// ── Mélange des propositions d'un QCM (la bonne réponse ne doit pas toujours être en tête) : renvoie { choix, bonne } ──
+export function melanger(choix, bonne, hasard = Math.random) {
+  const idx = choix.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return { choix: idx.map(i => choix[i]), bonne: idx.indexOf(bonne) };
+}
+
+// ── Statistiques d'une question ──
+export function repartitionQcm(reponses, nbChoix) {
+  const n = Array(nbChoix).fill(0);
+  reponses.forEach(r => { if (r.choix >= 0 && r.choix < nbChoix) n[r.choix]++; });
+  return n;
+}
+export function statsNum(valeurs) {
+  const v = valeurs.filter(x => Number.isFinite(x)).sort((a, b) => a - b);
+  if (!v.length) return { n: 0, min: null, max: null, mediane: null };
+  const m = v.length >> 1;
+  return { n: v.length, min: v[0], max: v[v.length - 1], mediane: v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2 };
+}
+// Écriture d'un nombre pour l'écran : virgule décimale, 4 chiffres significatifs au plus
+export function ecrireNombre(x) {
+  if (x === null || x === undefined || !Number.isFinite(x)) return '';
+  const a = Math.abs(x);
+  const t = a !== 0 && (a >= 1e6 || a < 1e-3) ? x.toExponential(3).replace(/\.?0+e/, 'e') : String(Number(x.toPrecision(4)));
+  return t.replace('.', ',');
+}
+
+
+// Graduations « rondes » d'un axe (pas de 1, 2 ou 5 × 10^n) entre lo et hi : environ n graduations
+export function graduations(lo, hi, n = 5) {
+  if (!(hi > lo)) return [lo];
+  const brut = (hi - lo) / n, e = Math.floor(Math.log10(brut)), f = brut / 10 ** e;
+  const pas = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * 10 ** e;
+  const res = [];
+  for (let k = Math.ceil(lo / pas - 1e-9); k * pas <= hi + 1e-9 * pas; k++) res.push(Number((k * pas).toPrecision(12)));
+  return res;
+}
