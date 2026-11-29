@@ -76,7 +76,6 @@ export function SimulationChangementEtat() {
       retenir: <><FicheSix />
         <ul style={liste}>
           <li><strong>Trois paires de changements opposés</strong> : fusion et solidification ; vaporisation et liquéfaction ; sublimation et condensation solide (aussi appelée déposition).</li>
-          <li><strong>Exemples</strong> : un glaçon qui fond (fusion), de l’eau qui bout (vaporisation), la buée (liquéfaction), le givre (condensation solide).</li>
         </ul>{renvoi}</> },
     { id: 'micro', titre: 'Le monde des molécules', focus: ['scene'],
       texte: <>Une <strong>molécule</strong> est un petit assemblage d’atomes, trop petit pour être vu : une molécule d’eau s’écrit H₂O. On la dessine par un <strong>disque</strong>. Voici l’eau dessinée sous ses trois états. Comparez la place des molécules d’un état à l’autre.</>,
@@ -99,7 +98,6 @@ export function SimulationChangementEtat() {
       retenir: <><FicheEndoExo />
         <ul style={liste}>
           <li><strong>Phrase-clé : ENDO, l’énergie ENTRE ; EXO, l’énergie SORT.</strong></li>
-          <li><strong>Exemple</strong> : la glace qui fond refroidit la boisson, car elle lui prend de l’énergie (endothermique). Le changement inverse libère cette énergie (exothermique).</li>
         </ul>{renvoi}</> },
     { id: 'propor', titre: 'Plus de glace, plus d’énergie', focus: ['scene'],
       texte: <>Pour faire fondre de la glace à 0 °C, il faut lui fournir de l’énergie, mesurée en <strong>kilojoules</strong> (kJ). Le graphique donne l’énergie nécessaire pour trois masses de glace : les points sont alignés avec l’origine.
@@ -113,7 +111,6 @@ export function SimulationChangementEtat() {
       retenir: <><FicheFusionDissolution />
         <ul style={liste}>
           <li><strong>Phrase-clé : fusion, on change d’état ; dissolution, on change de mélange.</strong></li>
-          <li><strong>Exemple</strong> : le glaçon qui fond reste de l’eau ; le sucre dans le thé reste du sucre, mêlé à l’eau liquide.</li>
         </ul>{renvoi}</> },
     { id: 'emL', titre: 'La relation E = m × L', focus: ['scene'],
       texte: <>Pour <strong>1 kg</strong> de glace, il faut toujours la même énergie : 334 kJ. Cette valeur s’appelle l’<strong>énergie massique de changement d’état</strong>, notée <strong>L</strong>. Elle s’exprime en <strong>kJ/kg</strong> et dépend du corps et du changement d’état. Pendant la fusion, la glace <strong>reste à 0 °C</strong> : la température ne change pas tant qu’il reste de la glace. L’énergie échangée est <strong>E = m × L</strong>, avec E en kJ, m en kg et L en kJ/kg.

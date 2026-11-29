@@ -345,7 +345,6 @@ export function SimulationDistillation({ naviguer }) {
         <Formule><msub><mi>w</mi><mi>A</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>A</mi></msub><mo>×</mo><msub><mi>M</mi><mi>A</mi></msub></mrow><mrow><msub><mi>x</mi><mi>A</mi></msub><mo>×</mo><msub><mi>M</mi><mi>A</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>x</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>×</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></mfrac></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>x</strong> compte des molécules, <strong>w</strong> compte des masses. M<sub>A</sub> = 46 g·mol⁻¹ (éthanol), M<sub>B</sub> = 18 g·mol⁻¹ (eau).</li>
-          <li><strong>Exemple</strong> : x<sub>A</sub> = 0,10 : 4,6 g d’éthanol et 16,2 g d’eau ; w<sub>A</sub> = 4,6 / 20,8 ≈ 0,22.</li>
           <li>Le <strong>degré alcoolique</strong> est une troisième grandeur : un pourcentage en <strong>volume</strong>.</li>
         </ul>
       </>,

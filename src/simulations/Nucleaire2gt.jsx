@@ -90,7 +90,6 @@ export function SimulationNucleaire() {
       retenir: <><FicheNatures />
         <ul style={liste}>
           <li><strong>Phrase-clé : de plus en plus profond.</strong> Physique : les molécules ne changent pas. Chimique : les molécules changent, pas les atomes. Nucléaire : même les noyaux changent.</li>
-          <li><strong>Exemple</strong> : la glace qui fond, le méthane qui brûle, l’hydrogène qui devient de l’hélium dans le Soleil.</li>
         </ul>{renvoi}</> },
     { id: 'fission', titre: 'La fission dans une centrale', focus: ['scene'],
       texte: <>Dans une centrale nucléaire, c’est la <strong>fission</strong> qui est utilisée. Un neutron frappe un gros noyau d’uranium 235 (l’uranium naturel contient surtout de l’uranium 238, un autre isotope de l’uranium). Le noyau se casse en deux noyaux plus petits et libère de l’énergie, ainsi que de nouveaux neutrons. Voici une écriture de cette fission (un <strong>exemple simplifié</strong> : l’uranium 235 peut aussi donner d’autres noyaux) :
@@ -122,7 +121,6 @@ export function SimulationNucleaire() {
       retenir: <><FicheChaine />
         <ul style={liste}>
           <li><strong>Phrase-clé : nucléaire, thermique, mouvement, électrique.</strong> L’énergie change de forme à chaque étage de la centrale.</li>
-          <li><strong>Exemple</strong> : la chaleur du réacteur transforme l’eau en vapeur ; la vapeur met la turbine en mouvement.</li>
         </ul>{renvoi}</> },
     { id: 'ecritures', titre: 'Reconnaître la nature d’une écriture', focus: ['scene'],
       texte: <>Une écriture permet de reconnaître la nature d’une transformation. Dans une transformation <strong>physique</strong>, la même formule est écrite des deux côtés, avec des états différents : (s), (l) ou (g). Dans une transformation <strong>chimique</strong>, les formules de molécules changent, mais les atomes sont les mêmes. Dans une transformation <strong>nucléaire</strong>, on écrit des symboles de noyaux, avec A et Z.

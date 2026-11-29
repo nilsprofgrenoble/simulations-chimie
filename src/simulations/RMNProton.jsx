@@ -259,7 +259,7 @@ export function SimulationRMN() {
       retenir: <>
         <FIntegration/>
         <FormuleMath><mtext>nombre de H</mtext><mo>=</mo><mi>N</mi><mo>×</mo><mfrac><mi>h</mi><mi>H</mi></mfrac></FormuleMath>
-        {puces(<>L’aire d’un signal est proportionnelle au nombre de protons du groupe : h est la hauteur du palier, H la hauteur totale, N le nombre total de protons (lu sur la formule brute).</>, <>Exemple : paliers de 20 mm et 30 mm pour N = 10 : H = 50 mm, donc 4 H et 6 H.</>)}
+        {puces(<>L’aire d’un signal est proportionnelle au nombre de protons du groupe : h est la hauteur du palier, H la hauteur totale, N le nombre total de protons (lu sur la formule brute).</>)}
       </>,
       texte: <>L’aire d’un signal est proportionnelle au nombre de protons du groupe. La <strong>courbe d’intégration</strong> (en rouge) monte d’un palier à chaque signal : la hauteur h du palier est proportionnelle au nombre de H. Avec H la hauteur totale et N le nombre total de protons de la molécule : <strong>nombre de H = {avecIndices('frac(N × h|H)')}</strong>.
         <ExempleResolu>Sur le spectre du 1-bromo-2,2-diméthylpropane (C₅H₁₁Br, N = 11), les paliers mesurent 45 mm (δ = 1,05 ppm) et 10 mm (δ = 3,30 ppm) : H = 55 mm.</ExempleResolu></>,

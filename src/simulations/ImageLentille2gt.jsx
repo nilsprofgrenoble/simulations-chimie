@@ -117,7 +117,6 @@ export function SimulationImageLentille() {
       retenir: <><FicheLireImage />
         <ul style={liste}>
           <li><strong>Phrase-clé : on lit trois choses sur la construction.</strong> Où (OA′ sur la règle), quelle taille (A′B′ en carreaux), quel sens (droite ou renversée).</li>
-          <li><strong>Exemple</strong> (objet à 8&nbsp;cm) : OA′ = 8&nbsp;cm, A′B′ = 2&nbsp;cm, image renversée.</li>
         </ul>{renvoi}</> },
     { id: 'gamma', titre: 'Le grandissement', focus: ['scene'],
       texte: <>Pour dire si l’image est plus grande ou plus petite que l’objet, on calcule le <strong>grandissement</strong> : c’est la taille de l’image divisée par la taille de l’objet. Un grandissement plus petit que 1 veut dire « image plus petite » ; plus grand que 1, « image plus grande ». Il n’a pas d’unité (les deux tailles sont en cm).
@@ -161,7 +160,6 @@ export function SimulationImageLentille() {
       retenir: <><FicheDistanceObjet />
         <ul style={liste}>
           <li><strong>Phrase-clé : plus l’objet s’approche, plus l’image s’éloigne et grandit.</strong> Objet à 2f′ : image à 2f′, de même taille.</li>
-          <li><strong>Exemple</strong> (f′ = 4&nbsp;cm) : objet à 12&nbsp;cm, image à 6&nbsp;cm, grandissement 0,5 ; objet à 6&nbsp;cm, image à 12&nbsp;cm, grandissement 2.</li>
           <li><strong>Objet très loin</strong> : l’image est petite et presque en F′.</li>
         </ul></> },
   ];
