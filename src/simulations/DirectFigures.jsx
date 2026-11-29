@@ -120,7 +120,59 @@ function Vanne() {
       <Texte x={150} y={170} gras>A (amont)</Texte><Texte x={290} y={170} gras>B (aval)</Texte>
     </Cadre>);
 }
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne };
+// Mur à deux couches : données du texte (e, λ, S) ; la résistance cherchée n'est pas indiquée
+function ParoiCouches() {
+  return (
+    <Cadre hauteur={250} titre="Mur plan à deux couches de même surface S = 12 mètres carrés : du béton d’épaisseur e1 = 0,20 m et de conductivité λ1 = 1,4, puis de la laine de verre d’épaisseur e2 = 0,10 m et de conductivité λ2 = 0,040. Le flux thermique Φ traverse le mur de la face intérieure vers la face extérieure.">
+      <rect x="110" y="60" width="140" height="110" fill="#d6d3d1" stroke={MUR} strokeWidth="3" />
+      <rect x="250" y="60" width="70" height="110" fill="#fde68a" stroke={MUR} strokeWidth="3" />
+      <Texte x={180} y={108} gras>béton</Texte><Texte x={180} y={130} taille={14}>λ₁ = 1,4</Texte>
+      <Texte x={285} y={108} gras taille={14}>laine</Texte><Texte x={285} y={130} taille={14}>λ₂ = 0,040</Texte>
+      <Texte x={110} y={48} gras>intérieur</Texte><Texte x={320} y={48} gras>extérieur</Texte>
+      <Fleche x1={30} y1={115} x2={100} y2={115} c={COTE} /><Texte x={65} y={100} c={COTE} gras>Φ</Texte>
+      <Fleche x1={330} y1={115} x2={400} y2={115} c={COTE} /><Texte x={365} y={100} c={COTE} gras>Φ</Texte>
+      <Fleche x1={110} y1={190} x2={250} y2={190} double /><Texte x={180} y={212} c={COTE} gras>e₁ = 0,20 m</Texte>
+      <Fleche x1={250} y1={190} x2={320} y2={190} double /><Texte x={285} y={212} c={COTE} gras>e₂ = 0,10 m</Texte>
+      <Texte x={215} y={238} c={GRIS} taille={14}>surface de chaque couche : S = 12 m²</Texte>
+    </Cadre>);
+}
+
+// Profils de température de deux échangeurs : x va de l'entrée du fluide chaud (x = 0) à sa sortie. Rien n'indique le montage.
+const Ytemp = T => 175 - (T - 10) * (110 / 90);
+const GrapheTemp = ({ x0, titre, chaud, froid }) => (
+    <g>
+      <Texte x={x0 + 85} y={32} gras>{titre}</Texte>
+      <line x1={x0} y1={190} x2={x0 + 170} y2={190} stroke={MUR} strokeWidth="2.5" /><line x1={x0} y1={190} x2={x0} y2={62} stroke={MUR} strokeWidth="2.5" />
+      <Texte x={x0 + 170} y={214} anchor="end" c={GRIS} taille={14}>position x</Texte><Texte x={x0 - 8} y={62} anchor="end" c={GRIS} taille={14}>T</Texte>
+      <line x1={x0} y1={Ytemp(chaud[0])} x2={x0 + 170} y2={Ytemp(chaud[1])} stroke="#dc2626" strokeWidth="4" strokeLinecap="round" />
+      <line x1={x0} y1={Ytemp(froid[0])} x2={x0 + 170} y2={Ytemp(froid[1])} stroke="#2563eb" strokeWidth="4" strokeLinecap="round" />
+      <Texte x={x0 + 85} y={Ytemp((chaud[0] + chaud[1]) / 2) - 20} c="#dc2626" gras taille={14}>fluide chaud</Texte>
+      <Texte x={x0 + 85} y={Ytemp((froid[0] + froid[1]) / 2) + 24} c="#2563eb" gras taille={14}>fluide froid</Texte>
+    </g>);
+function EchangeurProfils() {
+  return (
+    <Cadre hauteur={235} titre="Deux graphiques de la température en fonction de la position x le long d’un échangeur tubulaire. Profil 1 : le fluide chaud passe de 90 à 50 degrés, le fluide froid de 60 à 20 degrés, les deux courbes descendent. Profil 2 : le fluide chaud passe de 90 à 60 degrés et le fluide froid de 20 à 50 degrés, les courbes se rapprochent.">
+      <GrapheTemp x0={30} titre="Profil 1" chaud={[90, 50]} froid={[60, 20]} />
+      <GrapheTemp x0={245} titre="Profil 2" chaud={[90, 60]} froid={[20, 50]} />
+    </Cadre>);
+}
+
+// Pompe à chaleur : seules les puissances échangées sont nommées (symboles), jamais de valeur cherchée
+const PuissanceTxt = ({ x, y, ind }) => <text x={x} y={y} textAnchor="middle" fontSize={16} fontWeight={700} fill={COTE} style={{ fontFamily: 'inherit' }}>P<tspan fontSize={12} dy={4}>{ind}</tspan></text>;
+function PacSchema() {
+  return (
+    <Cadre hauteur={240} titre="Schéma d’une pompe à chaleur : la source froide cède la puissance thermique P froid à la machine, la machine reçoit la puissance électrique P élec et fournit la puissance thermique P chaud à la maison.">
+      <rect x="8" y="70" width="92" height="80" rx="10" fill="#dbeafe" stroke={MUR} strokeWidth="3" /><Texte x={54} y={105} gras taille={14}>Source</Texte><Texte x={54} y={125} gras taille={14}>froide</Texte>
+      <rect x="172" y="60" width="96" height="100" rx="10" fill="#e2e8f0" stroke={MUR} strokeWidth="3" /><Texte x={220} y={105} gras taille={14}>Pompe</Texte><Texte x={220} y={125} gras taille={14}>à chaleur</Texte>
+      <rect x="340" y="70" width="92" height="80" rx="10" fill="#fee2e2" stroke={MUR} strokeWidth="3" /><Texte x={386} y={105} gras taille={14}>Maison</Texte><Texte x={386} y={125} gras taille={14}>chauffée</Texte>
+      <Fleche x1={104} y1={110} x2={168} y2={110} /><PuissanceTxt x={136} y={92} ind="froid" />
+      <Fleche x1={272} y1={110} x2={336} y2={110} /><PuissanceTxt x={304} y={92} ind="chaud" />
+      <Fleche x1={220} y1={212} x2={220} y2={164} /><PuissanceTxt x={262} y={196} ind="élec" />
+      <Texte x={220} y={234} c={GRIS} taille={13}>puissance électrique fournie</Texte>
+    </Cadre>);
+}
+
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {

@@ -55,8 +55,8 @@ for (const [chap, B] of Object.entries(BANQUE_DIRECT)) {
       const v = q.calcul();
       assert.ok(Math.abs(v - q.attendue) / Math.abs(v) < 0.005, `${ou} : valeur attendue ${q.attendue} ≠ valeur recalculée ${v}`);
       assert.ok(q.tol_rel >= 0.01 && q.tol_rel <= 0.05, `${ou} : tolérance`);
-      assert.ok(q.unite && q.unite.length <= 20, `${ou} : unité`);
-      const r = versQuestion(q); assert.equal(r.chapitre, chap); if (/On donne/.test(q.enonce)) { assert.ok(r.donnee && !/On donne/.test(r.enonce), `${q.id} : relation à séparer`); } assert.ok(!/On donne/.test(r.enonce)); assert.ok(stSite.has(r.theme)); assert.equal(r.attendue, q.attendue); assert.equal(r.unite, q.unite);
+      assert.ok(q.sansUnite ? !q.unite : (q.unite && q.unite.length <= 20), `${ou} : unité (ou sansUnite pour une grandeur sans unité)`);
+      const r = versQuestion(q); assert.equal(r.chapitre, chap); if (/On donne/.test(q.enonce)) { assert.ok(r.donnee && !/On donne/.test(r.enonce), `${q.id} : relation à séparer`); } assert.ok(!/On donne/.test(r.enonce)); assert.ok(stSite.has(r.theme)); assert.equal(r.attendue, q.attendue); assert.equal(r.unite, q.unite || null);
     }
   }
   caps.forEach(c => assert.ok(couvertes.has(c), `${chap} : aucune question pour la capacité « ${c} »`));
