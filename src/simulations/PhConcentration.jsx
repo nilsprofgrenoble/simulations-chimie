@@ -179,11 +179,7 @@ export function SimulationPhConcentration() {
         expl: '[H₃O⁺] = 10^(−3,40) = 3,98 × 10⁻⁴ ≈ 4,0 × 10⁻⁴ mol·L⁻¹ (2 chiffres significatifs, comme le pH a 2 décimales).', indice: 'Calculatrice : 10^x avec x = −3,40. Le résultat est de l’ordre de 10⁻⁴.' } },
     { id: 'dil', titre: 'Diluer d’un facteur 10', focus: ['reglages', 'scene'],
       retenirTitre: 'À RETENIR : DU [H₃O⁺] AU pH, ET INVERSEMENT',
-      retenir: <><SvgRelation/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>[H₃O⁺] = 10⁻ⁿ mol·L⁻¹ ⇒ pH = n</strong> ; pour un nombre quelconque, on utilise la touche <em>log</em> (et <em>10<sup>x</sup></em> dans l’autre sens).</li>
-          <li><strong>Plus [H₃O⁺] est grande, plus le pH est petit</strong> : 2,5 × 10⁻⁵ mol·L⁻¹ ↔ pH 4,60.</li>
-          <li><strong>Règle d’écriture</strong> : autant de décimales pour le pH que de chiffres significatifs pour [H₃O⁺].</li></ul></>,
+      retenir: <><SvgRelation/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>[H₃O⁺] = 10⁻ⁿ mol·L⁻¹ ⇒ pH = n</strong> ; sinon, touche <em>log</em> (et <em>10<sup>x</sup></em> dans l’autre sens).</li><li>Plus [H₃O⁺] est grande, plus le pH est petit.</li><li>Autant de décimales pour le pH que de chiffres significatifs pour [H₃O⁺].</li></ul></>,
       texte: <>Pour <strong>tester</strong> la relation, on prépare des solutions par <strong>dilutions successives d’un facteur 10</strong> : on prélève 10,0{NB}mL de la solution à la pipette jaugée, on les place dans une fiole jaugée de 100{NB}mL et on complète avec de l’eau distillée. Appelons {Sk(0)} la solution de départ (<em>C</em> = 1,0{NB}×{NB}10⁻²{NB}mol·L⁻¹, pH = 2,0). Le bouton de dilution est apparu dans les réglages : préparez {Sk(1)}, obtenue en diluant {Sk(0)}.</>,
       tache: { type: 'action', ok: ti.k >= 1, label: 'Préparer S₁ (diluer d’un facteur 10)', faire: () => setT({ k: 1 }), consigne: 'Diluez une fois d’un facteur 10 pour obtenir S1' } },
     { id: 'prevoir', titre: 'Prévoir le pH après dilution', focus: ['scene'],
@@ -192,12 +188,8 @@ export function SimulationPhConcentration() {
         expl: `pH(S₁) = −log(1,0 × 10⁻³) = ${nbf(phS1, 1)} : diluer d’un facteur 10 divise [H₃O⁺] par 10, ce qui augmente le pH de 1 (log 10 = 1). Le pH-mètre le confirme.`,
         indice: 'Calculez le pH de S₁ à partir de [H₃O⁺] = 1,0 × 10⁻³ mol·L⁻¹ et comparez-le à celui de S₀.' } },
     { id: 'serie', titre: 'La série de dilutions', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : DILUER D’UN FACTEUR 10 AJOUTE 1 AU pH',
-      retenir: <><SvgDilution10/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Dilution d’un facteur 10 : [H₃O⁺] ÷ 10, pH + 1.</strong></li>
-          <li><strong>Idée fausse</strong> : « 10 fois moins concentré, donc pH ÷ 10 ». <strong>Vrai</strong> : le pH est un logarithme, il <em>augmente</em> de 1.</li>
-          <li>Le pH augmente quand on dilue un acide : la solution devient moins acide.</li></ul></>,
+      retenirTitre: 'À RETENIR : DILUER D’UN FACTEUR F AJOUTE log F AU pH',
+      retenir: <><SvgDilution10/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Dilution d’un facteur F : pH final = pH initial + log F</strong> (F = 10 → +1 ; F = 100 → +2).</li><li>Le pH <em>augmente</em> quand on dilue un acide. Idée fausse : « 10 fois moins concentré, donc pH ÷ 10 » : le pH est un logarithme.</li></ul></>,
       texte: <>Poursuivez les dilutions jusqu’à {Sk(4)} (<em>C</em> = 1,0{NB}×{NB}10⁻⁶{NB}mol·L⁻¹) : chaque solution est préparée à partir de la précédente. Le tableau des solutions apparaît.</>,
       tache: { type: 'action', ok: ti.k >= 4, label: 'Préparer jusqu’à S₄', faire: () => setT({ k: 4 }), consigne: 'Préparez S1 à S4 (4 dilutions au total)' } },
     { id: 'protocole', titre: 'Mesurer le pH de la série', focus: ['scene'],
@@ -206,32 +198,17 @@ export function SimulationPhConcentration() {
         expl: 'Quelques gouttes d’une solution concentrée restées sur l’électrode fausseraient beaucoup le pH d’une solution diluée ; l’inverse est négligeable. On rince donc l’électrode à l’eau distillée et on mesure du plus dilué au plus concentré, en lisant la valeur quand elle est stable.',
         indice: 'Que se passe-t-il si une trace de solution concentrée contamine une solution très diluée ?' } },
     { id: 'fact100', titre: 'Un facteur de dilution 100', focus: ['mesures'],
-      retenirTitre: 'À RETENIR : MESURER LE pH',
-      retenir: <><SvgMesure/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Étalonner</strong> le pH-mètre avec deux tampons encadrant les pH à mesurer, <strong>rincer</strong> l’électrode, <strong>mesurer du plus dilué au plus concentré</strong>.</li>
-          <li>Lire le pH <strong>quand la valeur est stable</strong>, au centième ; la précision d’un pH-mètre courant est de l’ordre de 0,05 unité de pH.</li></ul></>,
       texte: <>Reprenez la solution de l’étape 4 : [H₃O⁺] = 4,0{NB}×{NB}10⁻³{NB}mol·L⁻¹ et pH = 2,40. On en prélève 1,0{NB}mL qu’on place dans une fiole jaugée de 100{NB}mL, complétée avec de l’eau distillée : la solution est diluée d’un facteur <strong>100</strong>, soit deux dilutions successives d’un facteur 10.</>,
       tache: { type: 'num', q: 'pH de la solution diluée', unite: '', vrai: M.pHDeConc(4.0e-3) + 2, tol: 0.01, affiche: v => nbf(v, 2), cs: 3, carnet: 'pH après dilution d’un facteur 100',
         calcul: () => ['Facteur 100 : [H₃O⁺] est divisée par 100, soit 4,0 × 10⁻³ / 100 = 4,0 × 10⁻⁵ mol·L⁻¹.', 'pH = −log(4,0 × 10⁻⁵) = 4,40.', 'Autre méthode : pH final = pH initial + log F = 2,40 + log 100 = 2,40 + 2 = 4,40.'],
         pieges: [[3.40, 'Vous avez ajouté 1 : un facteur 100 correspond à deux dilutions d’un facteur 10, donc à +2.'], [0.40, 'Le pH augmente quand on dilue : il faut ajouter 2, pas retrancher.'], [240, 'Vous avez multiplié le pH par 100 : la dilution agit sur [H₃O⁺], le pH augmente de log 100 = 2.']],
         expl: 'pH = 2,40 + log 100 = 4,40.', indice: 'Un facteur 100 = deux dilutions d’un facteur 10 : de combien le pH change-t-il à chaque dilution ?' } },
     { id: 'graphe', titre: 'Tester la relation', focus: ['graphe'],
-      retenirTitre: 'À RETENIR : DILUER D’UN FACTEUR 10ⁿ AJOUTE n AU pH',
-      retenir: <><SvgFacteurN/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>pH final = pH initial + log F</strong> (F = facteur de dilution) : F = 10 → +1 ; F = 100 → +2 ; F = 1000 → +3.</li>
-          <li>Deux dilutions successives d’un facteur 10 = une dilution d’un facteur 100 : on <strong>additionne</strong> les variations de pH.</li></ul></>,
       texte: <>Le graphe du pH lu en fonction de −log(<em>C</em>/c°) apparaît pour les solutions {Sk(0)} à {Sk(4)}. Si la relation pH = −log(<em>C</em>/c°) est vraie, les points sont alignés sur la droite pointillée (y = x).</>,
       tache: { type: 'qcm', q: 'Que montre l’alignement des cinq points sur la droite pointillée ?', options: ['le pH lu est égal à −log(C/c°) à 0,05 près : la relation est vérifiée', 'le pH est proportionnel à la concentration C : il double si C double', 'le pH ne dépend pas de la concentration : les points sont alignés'], bonne: 0, bloque,
         expl: 'Les points (−log(C/c°) ; pH lu) sont sur la droite y = x : pente 1, ordonnée à l’origine 0. Le pH est une fonction logarithmique de C, pas proportionnelle : diviser C par 10 ajoute 1 au pH.',
         indice: 'Si les points sont sur la droite y = x, que valent pH lu et −log(C/c°) l’un par rapport à l’autre ?' } },
     { id: 'limite1', titre: 'Des solutions encore plus diluées', focus: ['reglages', 'scene', 'graphe'],
-      retenirTitre: 'À RETENIR : TESTER LA RELATION',
-      retenir: <><SvgTester/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>pH lu = f(−log(C/c°)) est une droite de pente 1 passant par l’origine</strong> : c’est le test de la relation.</li>
-          <li>Les points doivent être sur la droite à la précision du pH-mètre près (≈ 0,05). Le pH n’est <strong>pas</strong> proportionnel à C.</li></ul></>,
       texte: <>Que se passe-t-il pour des solutions encore plus diluées ? Préparez {Sk(5)} (<em>C</em> = 1,0{NB}×{NB}10⁻⁷{NB}mol·L⁻¹) puis {Sk(6)} (<em>C</em> = 1,0{NB}×{NB}10⁻⁸{NB}mol·L⁻¹) et observez le tableau et le graphe.</>,
       tache: { type: 'action', ok: ti.k >= 6, label: 'Préparer S₅ et S₆', faire: () => setT({ k: 6 }), consigne: 'Diluez jusqu’à S6 (6 dilutions au total)' } },
     { id: 'limite2', titre: 'Les limites de la relation', focus: ['graphe', 'mesures'],
@@ -241,10 +218,7 @@ export function SimulationPhConcentration() {
         indice: 'Combien d’ions H₃O⁺ contient déjà l’eau pure ? Comparez à 1,0 × 10⁻⁸ mol·L⁻¹.' } },
     { id: 'bravo', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : DOMAINE DE VALIDITÉ',
-      retenir: <><SvgValidite/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>pH = −log(C/c°)</strong> pour un acide fort est valable pour <strong>10⁻⁶ ≤ C ≤ 10⁻¹ mol·L⁻¹</strong> (25 °C).</li>
-          <li><strong>Trop diluée</strong> : l’eau apporte 10⁻⁷ mol·L⁻¹ d’ions H₃O⁺, le pH reste inférieur à 7. <strong>Trop concentrée</strong> : les activités ne sont plus égales aux concentrations.</li></ul></>,
+      retenir: <><SvgValidite/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>pH = −log(C/c°)</strong> pour un acide fort, valable pour <strong>10⁻⁶ ≤ C ≤ 10⁻¹ mol·L⁻¹</strong>.</li><li>Trop diluée : l’eau apporte 10⁻⁷ mol·L⁻¹ de H₃O⁺. Trop concentrée : activités ≠ concentrations.</li></ul></>,
       texte: <>Vous savez passer de [H₃O⁺] au pH et inversement, prévoir l’effet d’une dilution d’un facteur 10 (pH + 1), tester la relation avec une série de solutions et reconnaître ses limites. Passez à l’exploration ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -93,13 +93,7 @@ export function SimulationTransfertsH() {
         expl: 'À gauche : 4 atomes d’hydrogène et la charge 0. CH₃COO⁻ + H⁺ contient 3 + 1 = 4 atomes d’hydrogène et la charge (−1) + (+1) = 0 : tout est conservé. Sans la charge − de l’ion éthanoate, ou avec H à la place de H⁺, la charge n’est pas conservée ; avec 2 H⁺, il y aurait 5 atomes d’hydrogène à droite pour 4 à gauche.',
         indice: 'Comptez à gauche et à droite : les atomes d’hydrogène, puis la charge totale. Les deux doivent être égaux.' } },
     { id: 'ou', titre: 'Quel atome d’hydrogène part ?',
-      retenirTitre: 'Acide, base et couple', retenir: <>
-        <SvgCoupleCarte/>
-        <ul style={UL}>
-          <li>Un <strong>acide</strong> cède H⁺, une <strong>base</strong> capte H⁺ ; le couple s’écrit <strong>acide / base</strong>.</li>
-          <li>Les deux espèces d’un couple ne diffèrent que par <strong>un H⁺</strong> : les atomes et la charge se conservent.</li>
-          <li>Moyen de s’en souvenir : <strong>« l’acide donne, la base prend »</strong>. Idée fausse : « une base est une espèce qui libère HO⁻ ». Vrai : une base capte H⁺.</li>
-        </ul></>,
+      retenirTitre: 'Acide, base et couple', retenir: <><SvgCoupleCarte/><ul style={UL}><li>Un <strong>acide</strong> cède H⁺, une <strong>base</strong> capte H⁺ ; les deux espèces d’un couple ne diffèrent que par <strong>un H⁺</strong>. <strong>« L’acide donne, la base prend »</strong>.</li><li><strong>Amphotère</strong> = acide d’un couple et base d’un autre (H₂O, HCO₃⁻).</li></ul></>,
       texte: <>Voici le schéma de Lewis de l’acide éthanoïque. Le groupe d’atomes –COOH s’appelle le groupe carboxyle ; CH₃– est le groupe méthyle. Le schéma est une écriture : les angles ne sont pas ceux de la molécule.<LegendeLewis/></>,
       tache: { type: 'qcm', q: 'Parmi les quatre atomes d’hydrogène, lequel peut être cédé sous forme de H⁺ ?', ...Q.ou,
         expl: 'C’est l’hydrogène lié à l’oxygène du groupe carboxyle : la liaison O–H est polarisée (l’oxygène est plus électronégatif que l’hydrogène) et se rompt facilement en H⁺. Les trois hydrogènes du groupe méthyle, liés au carbone, ne sont pas cédés : les quatre H ne sont pas équivalents. Un atome d’hydrogène peut bien se détacher sous forme de H⁺, c’est justement un transfert acide-base.',
@@ -113,13 +107,7 @@ export function SimulationTransfertsH() {
         expl: 'On attribue à l’atome 1 électron par liaison et 2 par doublet non liant : 1 + 3 × 2 = 7 électrons. L’atome d’oxygène seul en a 6 : il a un électron de plus, donc il est chargé − (charge = 6 − 7 = −1). Dans l’acide, il avait 2 liaisons et 2 doublets : 2 + 2 × 2 = 6 électrons, donc aucune charge. Le nombre 8 est celui de l’octet (chaque liaison compte alors pour 2) : il ne sert pas à calculer la charge.',
         indice: 'Charge = électrons de valence de l’atome seul (6 pour O) − (liaisons + 2 × doublets non liants).' } },
     { id: 'amine', titre: 'L’amine : un doublet pour capter H⁺',
-      retenirTitre: 'Acide carboxylique et ion carboxylate', retenir: <>
-        <SvgCarboxyleCarte/>
-        <ul style={UL}>
-          <li>Acide carboxylique : groupe <strong>–COOH</strong> (liaisons C=O et O–H). Formule semi-développée : CH₃–C(=O)–OH.</li>
-          <li>Il cède H⁺ de la liaison <strong>O–H</strong> ; le doublet reste sur O : ion carboxylate <strong>–COO⁻</strong>, CH₃–C(=O)–O⁻.</li>
-          <li>Moyen de s’en souvenir : <strong>« H⁺ part, le doublet reste »</strong>. Dans l’ion, les deux oxygènes jouent en réalité un rôle équivalent ; on n’en dessine qu’une écriture.</li>
-        </ul></>,
+      retenirTitre: 'Acide carboxylique et ion carboxylate', retenir: <><SvgCarboxyleCarte/><ul style={UL}><li>Acide carboxylique <strong>–COOH</strong> : il cède H⁺ de la liaison <strong>O–H</strong> ; le doublet reste sur O : ion carboxylate <strong>–COO⁻</strong>.</li><li><strong>« H⁺ part, le doublet reste »</strong>.</li></ul></>,
       texte: <>Une base doit pouvoir <strong>capter</strong> un ion H⁺ : il lui faut pour cela un doublet non liant pour former la nouvelle liaison. Voici la méthylamine CH₃NH₂, une amine : c’est la base du couple CH₃NH₃⁺ / CH₃NH₂.</>,
       tache: { type: 'qcm', q: 'Quel atome de la méthylamine peut capter un ion H⁺ ?', ...Q.amine,
         expl: 'L’azote porte un doublet non liant, qui peut former une liaison avec H⁺. Un atome d’hydrogène n’a aucun doublet non liant (une seule liaison, le duet est atteint) ; le carbone a déjà quatre liaisons et aucun doublet non liant ; et une molécule neutre peut très bien capter H⁺ : c’est ce que font les bases comme l’ammoniac NH₃.',
@@ -133,25 +121,13 @@ export function SimulationTransfertsH() {
         expl: 'Dans l’ion, l’azote possède 4 électrons (un par liaison, aucun doublet non liant) : un de moins que les 5 de l’atome N seul, donc il est chargé +. L’hydrogène ajouté est lié par un doublet comme les autres : il ne porte pas la charge. Et l’azote n’a pas perdu d’hydrogène : il en a gagné un ; le carbone n’est pour rien dans la charge.',
         indice: 'Charge = électrons de valence de l’atome seul − (nombre de liaisons + 2 × doublets non liants). Ici : 5 − (4 + 2 × 0).' } },
     { id: 'equation', titre: 'Écrire une réaction acide-base',
-      retenirTitre: 'L’amine et l’ion ammonium', retenir: <>
-        <SvgAmineCarte/>
-        <ul style={UL}>
-          <li>Amine : l’azote porte un <strong>doublet non liant</strong> (R–NH₂). Elle capte H⁺ avec ce doublet : ion ammonium R–NH₃⁺.</li>
-          <li>Dans l’ion : <strong>4 liaisons et plus de doublet non liant</strong> sur N, qui porte la charge +.</li>
-          <li>Moyen de s’en souvenir : <strong>« le doublet de N attrape H⁺ »</strong>. Idée fausse : « la charge + est sur l’hydrogène ajouté ». Vrai : elle est portée par N.</li>
-        </ul></>,
+      retenirTitre: 'L’amine et l’ion ammonium', retenir: <><SvgAmineCarte/><ul style={UL}><li>Amine R–NH₂ : l’azote porte un <strong>doublet non liant</strong> qui capte H⁺ : ion ammonium R–NH₃⁺ (N porte la charge +).</li><li><strong>« Le doublet de N attrape H⁺ »</strong>.</li></ul></>,
       texte: <>On mélange de l’acide éthanoïque CH₃COOH et de l’ammoniac NH₃. Couples en jeu : CH₃COOH / CH₃COO⁻ et NH₄⁺ / NH₃. Dans une <strong>réaction acide-base</strong>, un ion H⁺ passe de l’acide d’un couple à la base de l’autre couple.</>,
       tache: { type: 'qcm', q: 'Quelle est l’équation de la réaction ?', ...Q.equation,
         expl: 'L’acide du couple 1 (CH₃COOH) cède H⁺ à la base du couple 2 (NH₃) : CH₃COOH + NH₃ → CH₃COO⁻ + NH₄⁺. Atomes et charge sont conservés (7 H, charge 0). Écrire NH₄ sans charge, ou CH₃COOH₂⁺ et NH₂⁻ (la mauvaise espèce reçoit H⁺, ces espèces ne sont pas dans les couples donnés), est faux ; l’équation inversée part des espèces CH₃COO⁻ et NH₄⁺, alors que le mélange contient CH₃COOH et NH₃.',
         indice: 'Écrivez en premier les deux réactifs du mélange. Retirez H⁺ à l’acide pour obtenir sa base ; ajoutez H⁺ à la base pour obtenir son acide ; vérifiez les atomes et la charge.' } },
     { id: 'eau', titre: 'L’eau, acide ou base ?',
-      retenirTitre: 'Équation d’une réaction acide-base', retenir: <>
-        <SvgEquationCarte/>
-        <ul style={UL}>
-          <li>L’acide du couple 1 cède H⁺ à la base du couple 2 : <strong>acide 1 + base 2 → base 1 + acide 2</strong>.</li>
-          <li>On vérifie toujours les <strong>atomes</strong> et la <strong>charge</strong> de chaque côté.</li>
-          <li>Moyen de s’en souvenir : <strong>« un H⁺ cédé = un H⁺ capté »</strong>. Idée fausse : « les deux réactifs sont des acides ». Vrai : un acide et une base.</li>
-        </ul></>,
+      retenirTitre: 'Équation d’une réaction acide-base', retenir: <><SvgEquationCarte/><ul style={UL}><li><strong>Acide 1 + base 2 → base 1 + acide 2</strong> : un H⁺ cédé = un H⁺ capté.</li><li>On vérifie toujours les <strong>atomes</strong> et la <strong>charge</strong> de chaque côté.</li></ul></>,
       texte: <>L’eau appartient à deux couples : H₃O⁺ / H₂O et H₂O / HO⁻. On dissout de la méthylamine CH₃NH₂ (couple CH₃NH₃⁺ / CH₃NH₂) dans l’eau : l’eau intervient dans la réaction.</>,
       tache: { type: 'qcm', q: 'Quelle est l’équation de la réaction, et quel rôle joue l’eau ?', ...Q.eau,
         expl: 'CH₃NH₂ est une base : elle capte H⁺, que doit céder un acide. Ici, c’est l’eau, acide du couple H₂O / HO⁻ : CH₃NH₂ + H₂O → CH₃NH₃⁺ + HO⁻. L’eau ne peut pas être la base, puisque la base est CH₃NH₂ ; l’équation avec H₃O⁺ ne conserve pas les atomes d’hydrogène (7 à gauche, 9 à droite) ; celle sans charges oublie que CH₃NH₃⁺ et HO⁻ sont des ions.',
@@ -162,13 +138,6 @@ export function SimulationTransfertsH() {
         expl: 'L’ion hydrogénocarbonate HCO₃⁻ est la base du couple CO₂,H₂O / HCO₃⁻ (il capte H⁺) et l’acide du couple HCO₃⁻ / CO₃²⁻ (il cède H⁺) : il figure dans deux couples avec deux rôles différents. CO₃²⁻, CH₃COO⁻ et HO⁻ n’apparaissent chacun que comme base, dans un seul couple de la liste.',
         indice: 'Cherchez une espèce qui figure dans deux couples de la liste, une fois à gauche (acide) et une fois à droite (base).' } },
     { id: 'bilan', titre: 'Bilan',
-      retenirTitre: 'Espèce amphotère', retenir: <>
-        <SvgAmphotereCarte/>
-        <ul style={UL}>
-          <li>Une espèce <strong>amphotère</strong> est l’acide d’un couple <strong>et</strong> la base d’un autre.</li>
-          <li>Exemples : <strong>H₂O</strong> (H₃O⁺ / H₂O et H₂O / HO⁻) et <strong>HCO₃⁻</strong> (CO₂,H₂O / HCO₃⁻ et HCO₃⁻ / CO₃²⁻).</li>
-          <li>Moyen de s’en souvenir : <strong>« deux couples, deux rôles »</strong>. Les acides α-aminés sont eux aussi amphotères (simulation sur les acides α-aminés).</li>
-        </ul></>,
       texte: <>Vous savez repérer un transfert d’ion H⁺, écrire les couples acide-base et l’équation d’une réaction acide-base, représenter le schéma de Lewis d’un acide carboxylique et de son ion carboxylate, d’une amine et de son ion ammonium, et reconnaître une espèce amphotère. Passez à l’exploration (tous les couples) ou relevez les deux défis.</>, tache: null },
   ];
 

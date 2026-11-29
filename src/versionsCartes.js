@@ -3,5 +3,5 @@
 // sont alors ignorées, et la page « Mes fiches » relit automatiquement la simulation pour ranger les nouvelles cartes.
 // (Pour un lot de simulations réécrites d'un coup, on peut aussi augmenter VERSION_DE_BASE.)
 export const VERSION_DE_BASE = 2;
-const PAR_SIMULATION = {};   // ex. { 17: 3 } après une nouvelle réécriture des cartes de la simulation 17
+const PAR_SIMULATION = { 119: 3, 121: 3, 135: 3, 136: 3, 169: 3, 170: 3, 188: 3 };   // cartes réécrites en version « sobre » (thème « Déterminer la composition »)
 export const versionCartes = sim => PAR_SIMULATION[sim] ?? VERSION_DE_BASE;

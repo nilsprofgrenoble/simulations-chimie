@@ -141,13 +141,7 @@ export function SimulationConductimetrie() {
     { id: 'reaction', titre: 'Suivre un titrage par conductimétrie',
       focus: ['scene', 'equation'],
       retenirTitre: 'À RETENIR : CHAQUE ION APPORTE SA PART',
-      retenir: <>
-        <SvgKohlrauschCarte/>
-        <Ul>
-          <li>La conductivité d’une solution diluée est la <strong>somme des contributions de chaque ion</strong> : {FKohl} avec c en mol·m⁻³ (1 mol/L = 1 000 mol·m⁻³).</li>
-          <li>Exemple de la simulation : à la même concentration, NaCl donne 126 mS·m⁻¹ et HCl 426 mS·m⁻¹, car λ(H₃O⁺)&nbsp;=&nbsp;35,0 est bien plus grand que λ(Na⁺)&nbsp;=&nbsp;5,0.</li>
-          <li>Moyen de s’en souvenir : <strong>« chaque ion pèse selon son λ »</strong>, et H₃O⁺ et HO⁻ sont les champions. Idée fausse : « tous les ions conduisent pareil ». Vrai : cela dépend de la nature de chaque ion.</li>
-        </Ul></>,
+      retenir: <><SvgKohlrauschCarte/><Ul><li>La conductivité d’une solution diluée est la <strong>somme des contributions de chaque ion</strong> : {FKohl} avec c en mol·m⁻³ (1 mol/L = 1 000 mol·m⁻³).</li><li><strong>« Chaque ion pèse selon son λ »</strong> : H₃O⁺ et HO⁻ sont les champions. Idée fausse : « tous les ions conduisent pareil ».</li></Ul></>,
       texte: <>On titre 20,0 mL d’une solution d’acide chlorhydrique de concentration c<sub>A</sub> <strong>inconnue</strong>, diluée dans 180 mL d’eau, par une solution d’hydroxyde de sodium (Na⁺, HO⁻) de concentration c<sub>B</sub> = 0,100 mol/L. La réaction de titrage s’écrit en haut de l’écran. Le conductimètre mesure σ pendant que l’on verse la soude : son affichage est maintenant visible.</>,
       tache: { type: 'qcm', q: 'Quels ions ne participent pas à la réaction de titrage (ions spectateurs) ?', ...Q.reaction,
         expl: 'La réaction H₃O⁺\u00a0+\u00a0HO⁻\u00a0→\u00a02\u00a0H₂O consomme seulement H₃O⁺ et HO⁻. Les ions Cl⁻ (de l’acide) et Na⁺ (de la soude) ne réagissent pas : ils restent en solution, mais leur quantité ou leur concentration change à cause de l’ajout de soude.',
@@ -169,40 +163,20 @@ export function SimulationConductimetrie() {
         indice: 'Pour chaque mole de soude versée, additionnez les λ des ions qui apparaissent et retranchez ceux des ions qui disparaissent, avant puis après l’équivalence.' } },
     { id: 've', titre: 'Lire le volume équivalent', focus: ['graphique'],
       retenirTitre: 'À RETENIR : REMPLACER UN ION PAR UN AUTRE',
-      retenir: <>
-        <SvgRemplacerCarte/>
-        <Ul>
-          <li>Quand on verse la soude, un ion est remplacé par un autre : σ varie, pour chaque mole, de (λ de l’ion qui arrive) − (λ de l’ion qui part).</li>
-          <li>Exemple de la simulation : avant l’équivalence, H₃O⁺ (35,0) est remplacé par Na⁺ (5,0), soit −30,0 ; après, HO⁻ (19,9) et Na⁺ (5,0) s’ajoutent, soit +24,9.</li>
-          <li>Moyen de s’en souvenir : <strong>« un ion sort, un ion entre : la différence des λ décide »</strong>. Idée fausse : « plus on ajoute d’ions, plus σ augmente ». Vrai : avant l’équivalence, on ajoute Na⁺ mais on retire H₃O⁺, plus conducteur : σ baisse.</li>
-        </Ul></>,
+      retenir: <><SvgRemplacerCarte/><Ul><li>Quand on verse la soude, un ion est remplacé par un autre : σ varie de (λ de l’ion qui arrive) − (λ de l’ion qui part).</li><li><strong>« Un ion sort, un ion entre : la différence des λ décide »</strong> : avant l’équivalence, Na⁺ remplace H₃O⁺, plus conducteur : σ baisse.</li></Ul></>,
       texte: <>Le <strong>volume équivalent V<sub>E</sub></strong> est le volume de soude versé quand les réactifs sont dans les proportions de la réaction. Sur la courbe, c’est le point de rupture de pente : ici le minimum de σ. Le graphique est tracé jusqu’à 20 mL.</>,
       tache: { type: 'num', q: 'Volume équivalent V_E lu sur la courbe', unite: 'mL', vrai: 10.0, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['Le volume équivalent est l’abscisse du point où la pente change : le minimum de σ.', 'On lit V_E = 10,0 mL (le minimum de σ est à environ 60 mS·m⁻¹).'],
         pieges: [[60, 'C’est la valeur de σ au minimum, en mS·m⁻¹ ; on demande son abscisse, un volume en mL.'], [20, 'C’est la fin du graphique ; le volume équivalent est l’abscisse du minimum de σ.'], [5, 'C’est le volume de l’étape « avant l’équivalence », pas l’abscisse du minimum.']],
         expl: 'Le minimum de σ est à V_E = 10,0 mL : les deux segments, l’un descendant, l’autre montant, se coupent en ce point.', indice: 'Cherchez l’abscisse (en mL) du point le plus bas de la courbe, là où la pente change de signe.' } },
     { id: 'droites', titre: 'En pratique : deux droites pour trouver V_E', focus: ['graphique'],
-      retenirTitre: 'À RETENIR : MODÉLISER PAR DEUX DROITES',
-      retenir: <>
-        <SvgDroitesCarte/>
-        <Ul>
-          <li>Au laboratoire : des points mesurés, non reliés, puis <strong>deux droites</strong> (pointillés) passant par les points alignés avant et après l’équivalence ; leur intersection donne V<sub>E</sub>.</li>
-          <li>On <strong>écarte les points creux</strong> de la zone hachurée, au voisinage de V<sub>E</sub>. Différence avec le titrage pH-métrique : là, l’information est dans le saut de pH autour de V<sub>E</sub> ; ici, elle est dans les deux droites, <strong>loin</strong> de V<sub>E</sub>.</li>
-          <li>Moyen de s’en souvenir : <strong>« en conductimétrie, on s’éloigne de l’équivalence pour la repérer »</strong>. Idée fausse : « V<sub>E</sub> est le point mesuré le plus bas ». Vrai : V<sub>E</sub> est à l’intersection des deux droites.</li>
-        </Ul></>,
       texte: <>Au laboratoire, on ne trace pas une courbe continue : on mesure σ pour des volumes réguliers (points <strong>pleins</strong>) sans les relier, puis on modélise par <strong>deux droites en pointillés</strong>. Les points <strong>creux</strong>, dans la zone hachurée à moins de 2&nbsp;mL de V<sub>E</sub>, sont <strong>écartés</strong> du tracé.</>,
       tache: { type: 'qcm', q: 'Pourquoi écarte-t-on les points proches de l’équivalence pour tracer les deux droites ?', ...Q.droites,
         expl: 'Près de V_E, la courbe réelle s’arrondit (la réaction n’est pas parfaitement totale, l’eau s’autoprotolyse, la dilution courbe un peu les segments, les mesures sont incertaines) : ces points ne sont plus sur les droites. Contrairement au titrage pH-métrique, où le saut de pH autour de V_E porte l’information, on repère ici l’équivalence avec les points éloignés, bien alignés.',
         indice: 'Regardez où se trouvent les points creux par rapport aux deux droites en pointillés : sont-ils alignés avec les autres points ?' } },
     { id: 'conc', titre: 'Du volume équivalent à la concentration', focus: ['graphique'],
       retenirTitre: 'À RETENIR : DEUX SEGMENTS, UN POINT DE RUPTURE',
-      retenir: <>
-        <SvgCourbeVCarte/>
-        <Ul>
-          <li>La courbe σ = f(V) d’un titrage est formée de <strong>deux segments</strong> ; leur intersection, la rupture de pente, donne le volume équivalent V<sub>E</sub>.</li>
-          <li>Exemple de la simulation : acide chlorhydrique et soude, un segment qui descend puis un segment qui monte, avec un minimum à l’équivalence.</li>
-          <li>Moyen de s’en souvenir : <strong>« rupture de pente = équivalence »</strong>. Idée fausse : « à l’équivalence, σ vaut zéro ». Vrai : σ ne s’annule jamais, il reste les ions spectateurs Na⁺ et Cl⁻.</li>
-        </Ul></>,
+      retenir: <><SvgCourbeVCarte/><Ul><li>La courbe σ = f(V) est formée de <strong>deux droites</strong> ; leur intersection (rupture de pente) donne V<sub>E</sub>. On écarte les points proches de V<sub>E</sub>.</li><li>Acide fort : courbe en V ; acide faible : σ monte dès le début. Idée fausse : « à l’équivalence, σ = 0 » (les ions spectateurs restent).</li></Ul></>,
       texte: <>À l’équivalence, la quantité d’ions HO⁻ versés est égale à la quantité d’ions H₃O⁺ de la prise d’essai (la réaction est de un pour un). On a lu V<sub>E</sub> = 10,0 mL ; la soude est à c<sub>B</sub> = 0,100 mol/L et la prise d’essai d’acide est V<sub>A</sub> = 20,0 mL.</>,
       tache: { type: 'num', q: 'Concentration c_A de l’acide', unite: 'mol/L', vrai: 0.0500, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
         calcul: () => ['À l’équivalence : c_A × V_A = c_B × V_E (quantités égales, réaction un pour un).', 'c_A = c_B × V_E / V_A = 0,100 × 10,0 / 20,0 = 0,0500 mol/L (les volumes sont dans la même unité).'],
@@ -210,13 +184,7 @@ export function SimulationConductimetrie() {
         expl: 'c_A = 0,100 × 10,0 / 20,0 = 0,0500 mol/L.', indice: 'Écrivez l’égalité des quantités c_A × V_A = c_B × V_E, puis isolez c_A.' } },
     { id: 'compo', titre: 'Composition après un ajout de soude', focus: ['scene'],
       retenirTitre: 'À RETENIR : DU VOLUME ÉQUIVALENT À LA CONCENTRATION',
-      retenir: <>
-        <SvgConcentrationCarte/>
-        <Ul>
-          <li>À l’équivalence, les réactifs sont dans les <strong>proportions de la réaction</strong> : {FConc}où V<sub>E</sub> est lu sur la courbe et V<sub>A</sub> est la prise d’essai.</li>
-          <li>Exemple de la simulation : la soude versée à l’équivalence contient autant d’ions HO⁻ que la prise d’essai contient d’ions H₃O⁺.</li>
-          <li>Moyen de s’en souvenir : <strong>« à l’équivalence, quantités égales »</strong>. Idée fausse : « à l’équivalence, c<sub>A</sub> = c<sub>B</sub> ». Vrai : ce sont les quantités qui sont égales, pas les concentrations (sauf si V<sub>E</sub> = V<sub>A</sub>).</li>
-        </Ul></>,
+      retenir: <><SvgConcentrationCarte/><Ul><li>À l’équivalence, les réactifs sont dans les <strong>proportions de la réaction</strong> : {FConc}où V<sub>E</sub> est lu sur la courbe et V<sub>A</sub> est la prise d’essai.</li><li><strong>« À l’équivalence, quantités égales »</strong> (pas forcément concentrations égales).</li></Ul></>,
       texte: <>On reprend la solution après l’ajout de V<sub>B</sub> = 15,0 mL de soude, soit après l’équivalence. On a trouvé c<sub>A</sub> = 0,0500 mol/L ; la prise d’essai est V<sub>A</sub> = 20,0 mL et c<sub>B</sub> = 0,100 mol/L. On considère la transformation comme totale.</>,
       tache: { type: 'num', q: 'Quantité d’ions HO⁻ restant dans le bécher', unite: 'mmol', vrai: 0.50, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['n(H₃O⁺) initial = c_A × V_A = 0,0500 × 20,0 = 1,00 mmol (mol/L × mL = mmol).', 'n(HO⁻) versé = c_B × V_B = 0,100 × 15,0 = 1,50 mmol.', 'La réaction consomme 1,00 mmol de chaque ion : il reste n(HO⁻) = 1,50 − 1,00 = 0,50 mmol, en excès car V_B > V_E.'],
@@ -228,14 +196,6 @@ export function SimulationConductimetrie() {
         expl: 'L’acide éthanoïque est surtout en molécules : il y a très peu d’ions H₃O⁺ à consommer. Chaque ion HO⁻ versé transforme une molécule en un ion CH₃COO⁻ (λ = 4,1) et amène un ion Na⁺ (λ = 5,0) : le nombre d’ions augmente, donc σ aussi. Après l’équivalence, HO⁻ (19,9) s’accumule : la pente augmente nettement.',
         indice: 'Combien d’ions H₃O⁺ y a-t-il au départ dans une solution d’acide faible ? Quels ions apparaissent quand HO⁻ réagit avec CH₃COOH ?' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
-      retenirTitre: 'À RETENIR : ACIDE FORT, ACIDE FAIBLE',
-      retenir: <>
-        <SvgFaibleCarte/>
-        <Ul>
-          <li><strong>Acide fort</strong> : la courbe est en V (σ baisse puis monte). <strong>Acide faible</strong> : σ monte dès le début, avec une pente plus forte après l’équivalence. Dans les deux cas, la rupture de pente repère V<sub>E</sub>.</li>
-          <li>Exemple de la simulation : <span style={{ whiteSpace: 'nowrap' }}>CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O</span> fabrique des ions CH₃COO⁻ (4,1) et Na⁺ (5,0) sans consommer de H₃O⁺ en quantité notable.</li>
-          <li>Moyen de s’en souvenir : <strong>« acide faible : peu d’ions au départ, on en fabrique »</strong>. Idée fausse : « un acide faible conduit mieux qu’un acide fort ». Vrai : il contient peu d’ions H₃O⁺, donc σ est faible au départ.</li>
-        </Ul></>,
       texte: <>Vous savez prévoir la conductivité d’une solution avec la loi de Kohlrausch, justifier l’allure d’une courbe de titrage conductimétrique avec les conductivités ioniques molaires, repérer le volume équivalent par la rupture de pente et en déduire une concentration. Passez à l’exploration (trois acides, cinq concentrations, volume d’eau) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

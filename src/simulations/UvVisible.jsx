@@ -86,13 +86,7 @@ export function SimulationUvVisible() {
         indice: 'Regardez la couleur de la bande sous le sommet de la courbe. Les couleurs que la solution n’absorbe pas sont celles que l’œil reçoit.' } },
     { id: 'lambdamax', titre: 'Longueur d’onde du maximum d’absorption', focus: ['scene', 'curseur'],
       retenirTitre: 'À RETENIR : COULEUR VUE, COULEUR ABSORBÉE',
-      retenir: <>
-        <SvgCouleurCarte/>
-        <ul style={ULS}>
-          <li>Une solution colorée absorbe une partie de la lumière blanche ; la couleur qu’on voit est la <strong>couleur complémentaire</strong> de la lumière absorbée (couples approximatifs).</li>
-          <li>Exemple de la simulation : la solution jaune absorbe surtout le violet-bleu et laisse passer le reste.</li>
-          <li>Moyen de s’en souvenir : <strong>« on voit ce qui n’est pas absorbé »</strong>. Idée fausse : « une solution jaune absorbe le jaune ». Vrai : elle absorbe la couleur complémentaire (violet-bleu).</li>
-        </ul></>,
+      retenir: <><SvgCouleurCarte/><ul style={ULS}><li>Une solution colorée absorbe une partie de la lumière blanche ; la couleur vue est la <strong>complémentaire</strong> de la lumière absorbée.</li><li><strong>« On voit ce qui n’est pas absorbé »</strong>. Idée fausse : « une solution jaune absorbe le jaune » (elle absorbe le violet-bleu).</li></ul></>,
       texte: <>Un curseur apparaît sur le spectre : déplacez-le pour lire, en chaque point, la longueur d’onde λ et l’absorbance A (zone Mesures). La longueur d’onde λ_max du <strong>maximum d’absorption</strong> est une caractéristique de l’espèce qui absorbe.</>,
       tache: { type: 'num', q: 'Placez le curseur au sommet de la courbe : quelle est la longueur d’onde λ_max du maximum d’absorption, en nm ?', unite: 'nm', vrai: lmax(U), tol: 0.05, affiche: v => nbf(v, 0), carnet: 'Longueur d’onde λ_max lue',
         calcul: () => ['Le sommet de la courbe correspond à la plus grande valeur de A : on lit sa longueur d’onde avec le curseur.', `λ_max ≈ ${lmax(U)} nm (une lecture à une vingtaine de nm près est acceptée).`],
@@ -105,26 +99,12 @@ export function SimulationUvVisible() {
         indice: 'Comparez la valeur lue de λ_max à celles du tableau : la bonne espèce est celle dont la valeur tabulée est la plus proche.' } },
     { id: 'incolore', titre: 'Une solution incolore a-t-elle un spectre ?', focus: ['scene', 'table'],
       retenirTitre: 'À RETENIR : LE SPECTRE, EMPREINTE D’UNE ESPÈCE',
-      retenir: <>
-        <SvgEmpreinteCarte/>
-        <ul style={ULS}>
-          <li>Le spectre A = f(λ) est propre à chaque espèce ; la longueur d’onde <strong>λ_max</strong> du maximum la caractérise. Pour identifier une espèce, on lit λ_max puis on la compare aux valeurs tabulées des espèces candidates.</li>
-          <li>Exemple de la simulation : tartrazine (jaune) et jaune orangé S (orange) ont des λ_max différentes ({lmax('tartrazine')}{NB}nm et {lmax('jaune')}{NB}nm).</li>
-          <li>Moyen de s’en souvenir : <strong>« λ_max = carte d’identité de l’espèce »</strong>. Idée fausse : « la couleur suffit à identifier ». Vrai : deux espèces de couleurs voisines se distinguent par leur λ_max.</li>
-        </ul></>,
+      retenir: <><SvgEmpreinteCarte/><ul style={ULS}><li>Le spectre A = f(λ) est propre à chaque espèce : <strong>λ_max</strong> est sa « carte d’identité » ; on la compare aux valeurs tabulées.</li><li>Une espèce <strong>incolore</strong> peut absorber dans l’UV (λ &lt; 400 nm) : paracétamol (λ_max ≈ {lmax('paracetamol')}{NB}nm), caféine (≈ {lmax('cafeine')}{NB}nm). Exemple dans le visible : tartrazine ({lmax('tartrazine')}{NB}nm) et jaune orangé S ({lmax('jaune')}{NB}nm).</li></ul></>,
       texte: <>Autre échantillon : un sirop incolore contient une seule espèce dissoute. Son spectre est tracé ci-dessous ; le tableau contient maintenant toutes les espèces candidates. Déplacez le curseur pour repérer le sommet de la courbe.</>,
       tache: { type: 'qcm', q: 'Quelle conclusion est correcte pour cette solution incolore ?', ...Q.incolore,
         expl: `Le sommet est vers ${lmax('paracetamol')} nm, dans l’ultraviolet (λ < 400 nm) : l’œil ne le voit pas, d’où une solution incolore. Cette valeur est celle du paracétamol ; la caféine (${lmax('cafeine')} nm) est incolore aussi, mais son maximum est plus loin.`,
         indice: 'Repérez la valeur de λ du sommet avec le curseur, puis cherchez dans le tableau l’espèce incolore dont la valeur tabulée est la plus proche.' } },
     { id: 'lambdaTravail', titre: 'Choisir la longueur d’onde pour doser', focus: ['scene', 'curseur'],
-      retenirTitre: 'À RETENIR : INCOLORE NE VEUT PAS DIRE « SANS SPECTRE »',
-      retenir: <>
-        <SvgUVCarte/>
-        <ul style={ULS}>
-          <li>Le spectre UV-visible s’étend de l’ultraviolet (λ &lt; 400 nm environ) au visible (400 à 800 nm environ). L’œil ne voit que le visible.</li>
-          <li>Une espèce incolore n’absorbe pas dans le visible mais peut absorber dans l’UV : son spectre permet de l’identifier et de la doser. Exemple : paracétamol (λ_max ≈ {lmax('paracetamol')}{NB}nm), caféine (≈ {lmax('cafeine')}{NB}nm).</li>
-          <li>Moyen de s’en souvenir : <strong>« invisible à l’œil, pas pour le spectrophotomètre »</strong>. Idée fausse : « incolore donc pas de spectre ». Vrai : le maximum est dans l’UV.</li>
-        </ul></>,
       texte: <>On revient à la boisson jaune : la tartrazine est identifiée. Pour déterminer sa concentration, on mesure A à une longueur d’onde fixée. Déplacez le curseur pour comparer l’absorbance au sommet de la courbe et plus loin, par exemple vers 550{NB}nm.</>,
       tache: { type: 'qcm', q: 'À quelle longueur d’onde se placer pour doser avec la meilleure sensibilité (la plus grande variation de A pour une même variation de c) ?', ...Q.lambdaTravail,
         expl: 'Pour une même variation de concentration, A varie d’autant plus que ε est grand ; or ε est maximal à λ_max : on se place au maximum d’absorption. De plus la courbe y est plate : une petite erreur de réglage de la longueur d’onde change peu A.',
@@ -143,13 +123,7 @@ export function SimulationUvVisible() {
         indice: 'A = ε × l × c : isolez c. Avec ε en L·mol⁻¹·cm⁻¹ et l en cm, c sort en mol/L ; convertissez ensuite en µmol/L (1 µmol/L = 10⁻⁶ mol/L).' } },
     { id: 'limite', titre: 'Les limites de la loi de Beer-Lambert', focus: ['scene', 'graphe'],
       retenirTitre: 'À RETENIR : LA LOI DE BEER-LAMBERT',
-      retenir: <>
-        <SvgBeerCarte/>
-        <ul style={ULS}>
-          <li>Loi de Beer-Lambert : {FBeer}A sans unité ; ε en {U_EPS} ; l en cm ; c en mol/L. On en tire c = frac(A|ε × l).</li>
-          <li>On travaille à <strong>λ_max</strong> : A y est la plus grande, donc la mesure est la plus sensible. ε ne dépend que de l’espèce et de λ, pas de c.</li>
-          <li>Moyen de s’en souvenir : <strong>« A proportionnelle à c : si c double, A double »</strong>. Idée fausse : « ε change quand on dilue ». Vrai : ε est la même ; c’est A qui change.</li>
-        </ul></>,
+      retenir: <><SvgBeerCarte/><ul style={ULS}><li>Loi de Beer-Lambert : {FBeer}A sans unité ; ε en {U_EPS} ; l en cm ; c en mol/L. On en tire c = frac(A|ε × l).</li><li>On travaille à <strong>λ_max</strong> (mesure la plus sensible). <strong>« A proportionnelle à c : si c double, A double »</strong> ; ε ne dépend pas de c.</li></ul></>,
       texte: <>Un graphique apparaît : absorbance de la tartrazine à λ_max = {lmax(U)}{NB}nm en fonction de la concentration c. Les tirets prolongent la droite A = ε × l × c ; le trait plein est l’absorbance que mesure l’appareil. Faites varier c (de 0 à 120{NB}µmol/L) et observez les deux courbes.</>,
       tache: { type: 'qcm', q: 'À partir de quelle absorbance environ le trait plein s’écarte-t-il nettement de la droite ?', ...Q.limite,
         expl: 'Jusqu’à A voisine de 1,5 à 2, la mesure suit la droite : A est proportionnelle à c. Au-delà, la courbe s’aplatit : l’appareil sous-estime A (dans cette simulation, à cause d’un peu de lumière parasite, modèle simplifié ; en pratique, une solution trop concentrée produit aussi cet écart). La loi de Beer-Lambert n’est plus utilisable.',
@@ -168,13 +142,7 @@ export function SimulationUvVisible() {
         indice: 'D’abord c′ de la solution diluée avec c′ = A divisée par (ε × l), puis la boisson initiale est ' + F11 + ' fois plus concentrée : c = ' + F11 + ' × c′.' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : DOMAINE DE VALIDITÉ',
-      retenir: <>
-        <SvgValiditeCarte/>
-        <ul style={ULS}>
-          <li>La loi {FBeer}n’est valable que : pour une <strong>solution diluée</strong>, avec une <strong>lumière monochromatique</strong>, sans réaction du soluté avec le solvant, et pour <strong>A ≲ 1,5 à 2</strong> (limite du modèle de cette simulation ; en pratique, on vérifie le domaine de linéarité sur la droite d’étalonnage).</li>
-          <li>Exemple de la simulation : au-delà de A ≈ 2, l’absorbance mesurée s’écarte de la droite ; on dilue d’un facteur connu F, on mesure, puis c = F × c′.</li>
-          <li>Moyen de s’en souvenir : <strong>« A ≲ 2, sinon on dilue »</strong>. Idée fausse : « la droite A = ε × l × c vaut pour toutes les concentrations ». Vrai : elle n’est utilisable que dans son domaine.</li>
-        </ul></>,
+      retenir: <><SvgValiditeCarte/><ul style={ULS}><li>La loi {FBeer}n’est valable que pour une <strong>solution diluée</strong>, une <strong>lumière monochromatique</strong> et <strong>A ≲ 1,5 à 2</strong>.</li><li><strong>« A ≲ 2, sinon on dilue »</strong> d’un facteur F connu, puis c = F × c′.</li></ul></>,
       texte: <>Vous savez lire un spectre UV-visible, identifier une espèce avec λ_max et des valeurs tabulées (même incolore, si elle absorbe dans l’UV), déterminer une concentration avec A = ε × l × c à λ_max, et citer les limites de cette loi. Passez à l’exploration (autres espèces, cuves, longueurs d’onde, spectres superposés) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
