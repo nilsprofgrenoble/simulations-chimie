@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./acideFaibleModele";
 import { QCM } from "./acideFaibleQcm";
-import { GrilleMolecules, GrapheAlpha, SvgFortFaible, SvgLogCS, SvgAlpha, SvgDilution, SvgKa, SvgPKa } from "./AcideFaibleSchemas";
+import { GrilleMolecules, GrapheAlpha, SvgFortFaible, SvgLogCS, SvgAlpha, SvgKa } from "./AcideFaibleSchemas";
 
 const SIM_ID = 138, CLE_GUIDE = 'acide-faible-tstl-guide-v1';
 declarerDefis(SIM_ID, [['inconnu', 'Un acide faible inconnu : α, Ka et pKa'], ['paire', 'Deux solutions : le même acide ou deux acides différents ?']]);
@@ -118,13 +118,7 @@ export function SimulationAcideFaible() {
         expl: `Un acide fort donnerait pH = −log C₀ = ${nbf(M.pHFort(P.C), 2)}. Le pH mesuré (${nbf(mP.pH, 2)}) est plus élevé : il y a moins d’ions oxonium que si tout l’acide avait réagi. L’acide benzoïque est un acide faible.`, indice: 'Plus il y a d’ions oxonium, plus le pH est bas. Comparez le pH mesuré à la valeur qu’aurait un acide fort.' } },
     { id: 'h', titre: 'Du pH à la concentration', focus: ['mesures'],
       retenirTitre: 'À RETENIR : ACIDE FORT OU ACIDE FAIBLE ?',
-      retenir: <>
-        <SvgFortFaible/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>On compare le pH mesuré à <strong>−log C₀</strong> : <strong>pH = −log C₀ ⇒ acide fort</strong> (réaction quasi totale, flèche →) ; <strong>pH &gt; −log C₀ ⇒ acide faible</strong> (réaction limitée, flèche ⇌).</li>
-          <li>Exemple de la simulation : C₀ = 0,010{NB}mol·L⁻¹, pH mesuré {nbf(mP.pH, 2)} contre {nbf(M.pHFort(P.C), 2)} pour un acide fort.</li>
-          <li>Idée fausse : « un acide fort est un acide concentré ». Vrai : fort ou faible dépend de la façon de réagir avec l’eau, pas de C₀.</li>
-        </ul></>,
+      retenir: <><SvgFortFaible/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>On compare le pH mesuré à <strong>−log C₀</strong> : <strong>pH = −log C₀ ⇒ acide fort</strong> (réaction quasi totale, →) ; <strong>pH &gt; −log C₀ ⇒ acide faible</strong> (réaction limitée, ⇌). Valable pour C₀ pas trop faible (autoprotolyse de l’eau négligeable).</li><li>Idée fausse : « un acide fort est un acide concentré ». Vrai : fort ou faible dépend de la façon de réagir avec l’eau, pas de C₀.</li></ul></> ,
       texte: <>Pour exploiter le pH, on revient à la concentration. Comme pH = −log(frac([H₃O⁺]|c°)) avec c° = 1{NB}mol·L⁻¹, on obtient [H₃O⁺] = 10^(−pH) en mol·L⁻¹. Solution d’acide benzoïque : C₀ = 0,010{NB}mol·L⁻¹ et pH = {nbf(mP.pH, 2)}.</>,
       tache: { type: 'num', q: 'Concentration en ions oxonium [H₃O⁺]', unite: 'mol·L⁻¹', vrai: mP.h, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
         calcul: () => [`[H₃O⁺] = 10^(−pH) = 10^(−${nbf(mP.pH, 2)}) mol·L⁻¹.`, `[H₃O⁺] = ${hP} mol·L⁻¹ (2 décimales pour le pH ⇔ 2 chiffres significatifs pour la concentration).`],
@@ -152,14 +146,7 @@ export function SimulationAcideFaible() {
         expl: `α = ${hP.replace(/\u00a0/g, ' ')} divisé par 0,010 = ${fmtAlpha(mP.alpha)} : moins de 8 % des molécules ont réagi, l’acide est faible.`, indice: 'α = [A⁻] divisé par C₀ : les deux concentrations sont en mol·L⁻¹, le résultat n’a pas d’unité.' } },
     { id: 'sur100', titre: 'Se représenter α : 100 molécules', focus: ['scene'],
       retenirTitre: 'À RETENIR : LE COEFFICIENT DE DISSOCIATION α',
-      retenir: <>
-        <SvgAlpha/>
-        {Falpha}
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>α est sans unité, entre 0 et 1 : <strong>acide fort : α = 1</strong> ; <strong>acide faible : α &lt; 1</strong>.</li>
-          <li>α × 100 = nombre de molécules sur 100 qui ont réagi. Exemple : α = 0,10 ⇔ 10 molécules sur 100.</li>
-          <li>Moyen de s’en souvenir : <strong>« α, c’est la part de l’acide qui a réagi »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgAlpha/> {Falpha} <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>α est sans unité, entre 0 et 1 : <strong>acide fort : α = 1</strong> ; <strong>acide faible : α &lt; 1</strong> (α × 100 = nombre de molécules sur 100 qui ont réagi).</li><li><strong>Plus on dilue, plus α augmente</strong> : l’acide faible réagit davantage avec l’eau, sans jamais devenir un acide fort.</li><li>Moyen de s’en souvenir : <strong>« α, la part de l’acide qui a réagi ; plus d’eau, plus de réaction »</strong>.</li></ul></> ,
       texte: <>Imaginons <strong>100 molécules</strong> d’acide benzoïque introduites dans l’eau : le schéma les représente par 100 cases, <strong>colorées</strong> quand la molécule a réagi avec l’eau, claires sinon. Rappel : α = {fmtAlpha(mP.alpha)}.</>,
       tache: { type: 'num', q: 'Combien de molécules sur 100 ont réagi avec l’eau ?', unite: 'molécules', vrai: M.nbTransformees(mP.alpha), tol: 0.06, affiche: v => nbf(v, 0), cs: 1,
         calcul: () => [`α × 100 = ${fmtAlpha(mP.alpha)} × 100 = ${nbf(mP.alpha * 100, 1)} molécules sur 100.`, 'Le schéma arrondit à l’unité : 8 cases colorées.'],
@@ -170,27 +157,12 @@ export function SimulationAcideFaible() {
       tache: { type: 'qcm', q: 'Quand on dilue l’acide benzoïque de 0,010 à 0,0010 mol·L⁻¹, son coefficient de dissociation α…', ...QCM.dilu, bloque: bloqueDilu,
         expl: 'Plus la solution est diluée, plus la part d’acide qui réagit avec l’eau est grande : α augmente. L’acide reste faible (α < 1), mais il réagit « mieux » quand il est dilué.', indice: 'Comptez les cases colorées pour C₀ = 0,010 puis pour C₀ = 0,0010 mol·L⁻¹.' } },
     { id: 'kadef', titre: 'La constante d’acidité Ka', focus: ['scene'],
-      retenirTitre: 'À RETENIR : LA DILUTION FAIT AUGMENTER α',
-      retenir: <>
-        <SvgDilution c1={P.C} c2={P.Cdilue} a1={mP.alpha} a2={mD.alpha}/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Plus on dilue, plus α augmente</strong> : l’acide faible réagit davantage avec l’eau, sans jamais devenir un acide fort.</li>
-          <li>Exemple de la simulation : acide benzoïque, de 0,010 à 0,0010{NB}mol·L⁻¹ (÷ 10), α passe de {fmtAlpha(mP.alpha)} à {fmtAlpha(mD.alpha)}.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus il y a d’eau, plus l’acide réagit »</strong>.</li>
-        </ul></>,
       texte: <>Un acide faible atteint un état d’équilibre : les concentrations vérifient alors une relation constante, la <strong>constante d’acidité</strong> Ka du couple AH / A⁻, associée à la réaction AH + H₂O ⇌ A⁻ + H₃O⁺ : {FKa}(concentrations en mol·L⁻¹, divisées par c° = 1{NB}mol·L⁻¹ : Ka n’a pas d’unité). L’eau, solvant, n’apparaît pas dans Ka.</>,
       tache: { type: 'qcm', q: 'Quelle équation de réaction est associée à la constante Ka du couple C₆H₅COOH / C₆H₅COO⁻ ?', ...QCM.kadef,
         expl: 'Ka est associée à la réaction de l’acide avec l’eau : C₆H₅COOH + H₂O ⇌ C₆H₅COO⁻ + H₃O⁺. La deuxième équation est celle de la base avec l’eau, la troisième celle de l’eau avec elle-même, la dernière une réaction avec une base forte.', indice: 'Ka contient [H₃O⁺] au numérateur : la réaction associée a H₃O⁺ parmi ses produits et l’acide AH parmi ses réactifs.' } },
     { id: 'ka', titre: 'Calculer Ka avec une mesure de pH', focus: ['mesures'],
       retenirTitre: 'À RETENIR : LA CONSTANTE D’ACIDITÉ Ka',
-      retenir: <>
-        <SvgKa/>
-        {FKa}
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Ka est sans unité : <strong>produits au numérateur, acide au dénominateur</strong>, l’eau n’y figure pas.</li>
-          <li>Avec le pH : [A⁻] = [H₃O⁺] = 10<sup>−pH</sup> et [AH] = C₀ − [H₃O⁺].</li>
-          <li>Moyen de s’en souvenir : <strong>« Ka ne dépend que du couple et de la température »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgKa/> {FKa} <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Ka est sans unité : <strong>produits au numérateur, acide au dénominateur</strong>, l’eau n’y figure pas. <strong>pKa = −log Ka</strong>.</li><li>Acide seul dans l’eau, autoprotolyse négligeable : [A⁻] = [H₃O⁺] = 10<sup>−pH</sup> et [AH] = C₀ − [H₃O⁺].</li><li>À même concentration : <strong>pKa petit ⇔ Ka grand ⇔ α grand ⇔ pH bas ⇔ acide plus fort</strong>. On compare les acides avec Ka ou pKa, pas avec le pH de solutions de concentrations différentes.</li><li>Moyen de s’en souvenir : <strong>« Ka ne dépend que du couple et de la température »</strong>.</li></ul></> ,
       texte: <>Acide benzoïque, C₀ = 0,010{NB}mol·L⁻¹, pH = {nbf(mP.pH, 2)}. Valeurs déjà calculées : [H₃O⁺] = [C₆H₅COO⁻] = {hP}{NB}mol·L⁻¹ et [C₆H₅COOH] = {AHP}{NB}mol·L⁻¹. Appliquez la définition de Ka.</>,
       tache: { type: 'num', q: 'Constante d’acidité Ka du couple C₆H₅COOH / C₆H₅COO⁻', unite: '(sans unité)', vrai: mP.Ka, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
         calcul: () => ['Ka = frac([A⁻] × [H₃O⁺]|[AH])', `Ka = frac((${hP.replace(/\u00a0/g, ' ')})²|${AHP.replace(/\u00a0/g, ' ')}) = ${KaP} (sans unité).`, 'Hypothèses : 25 °C, activités assimilées aux concentrations.'],
@@ -213,14 +185,6 @@ export function SimulationAcideFaible() {
         pieges: [[-mP.pKa, 'Le signe est inversé : Ka est inférieur à 1, donc log Ka est négatif et −log Ka est positif.'], [mP.Ka, 'C’est Ka lui-même : le pKa est −log Ka.'], [-Math.log(mP.Ka), 'Vous avez utilisé ln au lieu de log (logarithme décimal).']],
         expl: `pKa = −log(${KaP.replace(/\u00a0/g, ' ')}) = ${nbf(mP.pKa, 2)}.`, indice: 'Même démarche que pour le pH : −log de Ka, avec la touche log de la calculatrice.' } },
     { id: 'alpha2', titre: 'Un autre acide faible', focus: ['scene', 'mesures'],
-      retenirTitre: 'À RETENIR : LE pKa, ÉCHELLE DE FORCE',
-      retenir: <>
-        <SvgPKa/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>pKa = −log Ka</strong> (sans unité). À même concentration : <strong>pKa petit ⇔ Ka grand ⇔ α grand ⇔ pH bas ⇔ acide plus fort</strong>.</li>
-          <li>Exemple de la simulation : l’acide chloroéthanoïque (pKa 2,9) est plus dissocié que l’acide benzoïque (pKa 4,2).</li>
-          <li>Piège : on compare les acides avec Ka ou pKa, pas avec le pH de solutions de concentrations différentes.</li>
-        </ul></>,
       texte: <>Autre acide faible : l’<strong>acide chloroéthanoïque</strong> ClCH₂COOH, à la même concentration C₀ = 0,010{NB}mol·L⁻¹. Le pH-mètre indique pH = {nbf(m2.pH, 2)}. Calculez son coefficient de dissociation comme pour l’acide benzoïque.</>,
       tache: { type: 'num', q: 'Coefficient de dissociation α de l’acide chloroéthanoïque', unite: '(sans unité)', vrai: m2.alpha, tol: 0.06, affiche: v => fmtAlpha(v), cs: 2,
         calcul: () => [`[A⁻] = [H₃O⁺] = 10^(−${nbf(m2.pH, 2)}) = ${sci(m2.h, 2).replace(/\u00a0/g, ' ')} mol·L⁻¹.`, `α = frac([A⁻]|C₀) = frac(${sci(m2.h, 2).replace(/\u00a0/g, ' ')}|0,010) = ${fmtAlpha(m2.alpha)} (sans unité).`],
