@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./sonModele";
 import { puces } from "./Travail";
-import { FPeriode, FHarmo, FHauteur, FTimbre, FMoyenne, FNonPer, FAmpPuiss, FSphere, FEchelleDb, FDistanceDb, FDeuxSources } from "./SonSchemas";
+import { FPeriode, FHarmo, FTimbre, FMoyenne, FSphere, FEchelleDb, FDeuxSources } from "./SonSchemas";
 
 const SIM_ID = 87;
 declarerDefis(SIM_ID, [['freq', 'Quelle est la fréquence fondamentale du son ?'], ['timbre', 'Quel son a la même hauteur mais un autre timbre ?'], ['niveau', 'Quel niveau sonore dans une autre situation ?']]);
@@ -241,7 +241,7 @@ export function SimulationSon() {
         expl: 'f₃ = 3 × 500 = 1 500 Hz : on la lit sur le spectre, troisième raie.', indice: "L’harmonique de rang n a pour fréquence n × f₁." } },
     { id: 'hauteur', titre: 'Monter le fondamental', focus: ['reglages', 'spectre'],
       retenirTitre: 'Fondamental et harmoniques',
-      retenir: <><FHarmo/>{puces(<>Un son périodique a pour période celle de son <strong>fondamental</strong> ; ses harmoniques ont des fréquences multiples.</>, <>La hauteur du son est donnée par la fréquence du fondamental.</>)}</>,
+      retenir: <><FHarmo/>{puces(<>Un son périodique a pour période celle de son <strong>fondamental</strong> ; ses harmoniques ont des fréquences multiples.</>, <>La <strong>hauteur</strong> est donnée par la fréquence du fondamental : plus elle est grande, plus le son est aigu.</>)}</>,
       texte: <>Réglez le fondamental sur <strong>1 000{NB}Hz</strong> avec le curseur, en gardant le timbre « Violon ».</>,
       tache: { type: 'action', ok: synthe && sy.preset === 'violon' && sy.f1 >= 950, label: 'Régler f₁ = 1 000 Hz', consigne: 'Fondamental à 1 000 Hz, timbre Violon', faire: () => { setScene('synthe'); setSy(syDe('violon', 1000, T_PLACE)); } } },
     { id: 'hauteur2', titre: 'La hauteur', focus: ['spectre', 'temps'], cible: cible.vio1000,
@@ -249,8 +249,6 @@ export function SimulationSon() {
       tache: { type: 'qcm', q: 'Quand le fondamental passe de 500 à 1 000 Hz, le son est perçu…', options: ['plus aigu, avec le même timbre', 'plus grave, avec le même timbre', 'plus aigu, avec un timbre différent'], bonne: 0,
         expl: 'La hauteur d’un son est modélisée par la fréquence de son fondamental : plus elle est élevée, plus le son est aigu. Les amplitudes relatives des harmoniques n’ont pas changé, donc le timbre non plus.', indice: "La hauteur dépend du fondamental ; le timbre, de la répartition des amplitudes." } },
     { id: 'clarinette', titre: 'Même note, autre instrument', focus: ['reglages', 'spectre'],
-      retenirTitre: 'La hauteur',
-      retenir: <><FHauteur/>{puces(<>Le fondamental passe de 500 à 1 000 Hz : le son est plus <strong>aigu</strong>, et la période est divisée par deux.</>, <>Le timbre ne change pas : les amplitudes relatives restent les mêmes.</>)}</>,
       texte: <>Passez à la <strong>clarinette</strong>, toujours à 1 000{NB}Hz : même note que le violon, instrument différent.</>,
       tache: { type: 'action', ok: synthe && sy.preset === 'clarinette' && sy.f1 === 1000, label: 'Jouer la clarinette', consigne: 'Timbre « Clarinette » à 1 000 Hz', faire: () => { setScene('synthe'); setSy(syDe('clarinette', 1000, T_PLACE)); } } },
     { id: 'timbre', titre: 'Le timbre', focus: ['spectre', 'temps'],
@@ -270,7 +268,7 @@ export function SimulationSon() {
         expl: 'Une composante de fréquence nulle ne varie pas : c’est la valeur moyenne du signal. Elle ne fait pas vibrer l’air : seules les variations de pression sont perçues, donc cette composante ne s’entend pas et n’apporte aucune puissance acoustique.', indice: "Une fréquence nulle correspond à un signal qui ne varie pas." } },
     { id: 'nonper', titre: 'Un son non périodique', focus: ['reglages', 'spectre', 'temps'],
       retenirTitre: 'La raie à 0 Hz',
-      retenir: <><FMoyenne/>{puces(<>La raie à <strong>0 Hz</strong> représente la valeur moyenne du signal (composante continue u₀).</>, <>Elle ne produit pas de son : seules les <strong>variations</strong> de pression sont perçues.</>)}</>,
+      retenir: <><FMoyenne/>{puces(<>La raie à <strong>0 Hz</strong> représente la valeur moyenne du signal (composante continue) : elle ne produit pas de son, seules les <strong>variations</strong> de pression sont perçues.</>, <>Un son non périodique n’a pas de motif qui se répète : ses raies ne sont pas aux multiples d’une même fréquence.</>)}</>,
       texte: <>Affichez maintenant un <strong>son non périodique</strong> : ses composantes ont des fréquences sans rapport simple entre elles.</>,
       tache: { type: 'action', ok: synthe && sy.preset === 'nonper', label: 'Afficher le son non périodique', consigne: 'Timbre « Son non périodique »', faire: () => { setScene('synthe'); setSy(syDe('nonper', 500, T_PLACE)); } } },
     { id: 'nonper2', titre: 'Pas de motif qui se répète', focus: ['spectre', 'temps'],
@@ -278,8 +276,6 @@ export function SimulationSon() {
       tache: { type: 'qcm', q: 'Un signal dont le spectre n’est pas formé de multiples d’une même fréquence est…', options: ['non périodique : sans hauteur bien définie (une cloche, très inharmonique, reste pourtant musicale : la frontière n’est pas nette)', 'périodique, de période 2 ms', 'un son pur'], bonne: 0,
         expl: 'Une onde périodique donne une hauteur bien définie : son spectre est fait d’un fondamental et de ses harmoniques. Ici ce n’est pas le cas : on perçoit un son sans hauteur précise. Certains sons presque non périodiques, comme celui d’une cloche, restent musicaux, mais leur hauteur est moins nette.', indice: "Un signal périodique a un spectre formé de multiples de son fondamental." } },
     { id: 'bilan2', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Périodique ou non ?',
-      retenir: <><FNonPer/>{puces(<>Un son périodique a des raies aux multiples d’une même fréquence ; un son non périodique n’a pas de motif qui se répète.</>, <>La frontière n’est pas nette : une cloche, presque non périodique, reste musicale.</>)}</>,
       texte: <>Vous savez interpréter la raie à 0 Hz et reconnaître un son non périodique. Passez au parcours 3 : le niveau sonore.</>, tache: null },
     { id: 'amplitude', titre: 'Diviser l’amplitude par 2', focus: ['reglages', 'mesures'],
       texte: <>Revenez au son pur de 500{NB}Hz et réglez son amplitude <em>a</em><sub>1</sub> sur 0,5 (au lieu de 1). La puissance acoustique moyenne relative P<sub>rel</sub> = Σ <em>a</em>²/2 apparaît dans « Mesures » : pour <em>a</em><sub>1</sub> = 1, elle vaut 0,50.</>,
@@ -291,8 +287,6 @@ export function SimulationSon() {
         pieges: [[0.5, 'La puissance moyenne est proportionnelle au carré de l’amplitude : (0,5)² = 0,25, et non 0,5.']],
         expl: 'P est proportionnelle à A² : en multipliant A par 0,5, on multiplie P par 0,5² = 0,25. La puissance est divisée par 4 : elle ne varie pas proportionnellement à l’amplitude.', indice: "La puissance est proportionnelle au carré de l’amplitude." } },
     { id: 'niveau', titre: 'Le niveau d’intensité sonore', focus: ['scene'],
-      retenirTitre: 'Amplitude et puissance',
-      retenir: <><FAmpPuiss/>{puces(<>La puissance acoustique est proportionnelle au <strong>carré de l’amplitude</strong>.</>, <>Amplitude × 2 : puissance × 4, soit + 6 dB.</>)}</>,
       texte: <>L’oreille n’est pas proportionnelle à la puissance reçue : on décrit le « volume sonore » par le <strong>niveau d’intensité sonore</strong> <em>L</em>, en décibels : <em>L</em> = 10 × log({avecIndices('frac(I|I_0)')}), avec <em>I</em><sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻². L’<strong>intensité</strong> <em>I</em> est la puissance reçue par unité de surface : <em>I</em> = {avecIndices('frac(P|S)')}. Hypothèse : source ponctuelle qui émet de la même façon dans toutes les directions, en champ libre (sans sol ni mur réfléchissant), donc <em>S</em> = 4π<em>r</em>². La source émet <em>P</em> = 1,0{NB}mW.</>,
       tache: { type: 'action', ok: scene === 'niveau' && memeNv(nv, NV_BASE), label: 'Afficher la source (1 mW, à 1 m)', consigne: 'Source de 1,0 mW, sonomètre à 1,0 m', faire: () => { setScene('niveau'); setNv(NV_BASE); } } },
     { id: 'surface', titre: 'La surface de la sphère', focus: ['scene'], cible: cible.nv,
@@ -302,7 +296,7 @@ export function SimulationSon() {
         expl: 'S = 4π r² ≈ 12,57 m².', indice: "S = 4πr², avec r la distance à la source." } },
     { id: 'I', titre: 'L’intensité sonore', focus: ['scene'], cible: cible.nv,
       retenirTitre: 'Intensité sonore',
-      retenir: <><FSphere/><Formule><mi>I</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mn>4</mn><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></Formule>{puces(<>Une source ponctuelle rayonne dans toutes les directions : en champ libre, la puissance se répartit sur une sphère.</>)}</>,
+      retenir: <><FSphere/><Formule><mi>I</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mn>4</mn><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></Formule>{puces(<>Une source ponctuelle rayonne dans toutes les directions : en champ libre, la puissance se répartit sur une sphère.</>, <>Doubler la distance : surface × 4, intensité ÷ 4, niveau − 6 dB.</>)}</>,
       texte: <>Calculez l’intensité <em>I</em> = {avecIndices('frac(P|S)')} à 1,00{NB}m, avec <em>P</em> = 1,0 × 10⁻³{NB}W et <em>S</em> = 12,57{NB}m² (étape précédente).</>,
       tache: { type: 'num', q: 'Intensité I', unite: 'W·m⁻²', vrai: IIe, tol: 0.01, affiche: v => sci(v, 3), cs: 3, aide: 'Écrivez par exemple 7,96e-5 pour 7,96 × 10⁻⁵.', bloque: okCible(cible.nv) ? null : 'Affichez d’abord la source de 1 mW à 1 m (bouton « Rétablir »).',
         calcul: () => ['I = frac(P|S) = frac(1,0 × 10⁻³|12,57) = 7,96 × 10⁻⁵ W·m⁻².'], pieges: [[1e-3, 'Vous avez donné la puissance : l’intensité est une puissance par unité de surface, divisez par S.']],
@@ -315,7 +309,7 @@ export function SimulationSon() {
         expl: 'L = 10 × log(frac(I|I₀)) ≈ 79,0 dB.', indice: "L = 10·log(I ÷ I₀), avec I₀ = 10⁻¹² W·m⁻²." } },
     { id: 'dist', titre: 'Doubler la distance', focus: ['reglages', 'scene'],
       retenirTitre: 'Le niveau en décibels',
-      retenir: <><FEchelleDb/><Formule><mi>L</mi><mo>=</mo><mn>10</mn><mo>×</mo><mi>log</mi><mfrac><mi>I</mi><msub><mi>I</mi><mn>0</mn></msub></mfrac></Formule>{puces(<>I₀ = 1,0 × 10⁻¹² W·m⁻² est le seuil de référence ; log est le logarithme décimal.</>)}</>,
+      retenir: <><FEchelleDb/><Formule><mi>L</mi><mo>=</mo><mn>10</mn><mo>×</mo><mi>log</mi><mfrac><mi>I</mi><msub><mi>I</mi><mn>0</mn></msub></mfrac></Formule>{puces(<>I₀ = 1,0 × 10⁻¹² W·m⁻² est le seuil de référence ; log est le logarithme décimal.</>, <>Amplitude × 2 : puissance × 4, soit + 6 dB.</>)}</>,
       texte: <>Placez maintenant le sonomètre à <strong>2,0{NB}m</strong> de la source. Pensez à ce que devient la surface sur laquelle la puissance se répartit.</>,
       tache: { type: 'action', ok: scene === 'niveau' && memeNv(nv, { ...NV_BASE, r: 2 }), label: 'Placer le sonomètre à 2 m', consigne: 'Distance r = 2,0 m, une seule source de 1 mW', faire: () => { setScene('niveau'); setNv({ ...NV_BASE, r: 2 }); } } },
     { id: 'L2', titre: 'Le niveau à 2 m', focus: ['scene'],
@@ -329,8 +323,6 @@ export function SimulationSon() {
       tache: { type: 'qcm', q: 'Quand on double la distance à une source ponctuelle (champ libre), le niveau…', options: ['diminue d’environ 6 dB', 'est divisé par 2', 'diminue d’environ 3 dB'], bonne: 0,
         expl: 'I est divisée par 4, donc L diminue de 10 × log(4) ≈ 6,0 dB, quelle que soit la distance de départ.', indice: "Doubler la distance multiplie S par 4, donc divise I par 4. De combien baisse L = 10·log(I ÷ I₀) ?" } },
     { id: 'sources', titre: 'Deux sources identiques', focus: ['reglages', 'scene'],
-      retenirTitre: 'Distance et niveau',
-      retenir: <><FDistanceDb/>{puces(<>Doubler la distance : surface × 4, intensité ÷ 4, niveau − 6 dB.</>, <>En champ libre, I diminue comme 1 ÷ r².</>)}</>,
       texte: <>Revenez à 1,0{NB}m et ajoutez une deuxième source identique, au même endroit. Les deux sources sont indépendantes : leurs <strong>puissances s’ajoutent</strong>.</>,
       tache: { type: 'action', ok: scene === 'niveau' && memeNv(nv, { k: -3, r: 1, n: 2 }), label: 'Mettre deux sources', consigne: 'Deux sources de 1 mW, sonomètre à 1,0 m', faire: () => { setScene('niveau'); setNv({ k: -3, r: 1, n: 2 }); } } },
     { id: 'Ln', titre: 'Le niveau de deux sources', focus: ['scene'],
