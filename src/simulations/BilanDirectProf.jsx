@@ -1,17 +1,20 @@
 // Bilan nominatif des séances terminées (étoiles, réussite, conseils « à retravailler » que le professeur peut retirer)
 import { useState, useEffect } from 'react';
-import { Etoiles, styleBoite } from '../commun';
+import { Etoiles, styleBoite, stylePetitBouton } from '../commun';
 import { sousThemesDe } from '../sousThemes';
-import { seancesTerminees, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe } from './direct';
+import { seancesTerminees, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance } from './direct';
 import { ClassementDirect } from './ClassementDirect';
 
-export function BilanDirectProf({ classeId, eleves, rafraichir }) {
-  const [liste, setListe] = useState(null), [choix, setChoix] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [projete, setProjete] = useState(false);
+const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
+const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) {
+  const [liste, setListe] = useState(null), [choix, setChoix] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [projete, setProjete] = useState(false), [info, setInfo] = useState(''), [occupe, setOccupe] = useState(false), [age, setAge] = useState(3), [rech, setRech] = useState(0);
   useEffect(() => {
     let vivant = true;
-    seancesTerminees(classeId).then(l => { if (vivant) { setListe(l); setChoix(l[0]?.id ?? null); } }).catch(() => { if (vivant) setListe([]); });
+    seancesTerminees(classeId).then(l => { if (vivant) { setListe(l); setChoix(c => (l.some(x => x.id === c) ? c : l[0]?.id ?? null)); } }).catch(() => { if (vivant) setListe([]); });
     return () => { vivant = false; };
-  }, [classeId, rafraichir]);
+  }, [classeId, rafraichir, rech]);
   const [maj, setMaj] = useState(0);
   useEffect(() => {
     if (!choix) return undefined;
@@ -21,19 +24,56 @@ export function BilanDirectProf({ classeId, eleves, rafraichir }) {
       .catch(() => { if (vivant) setErr('Bilan indisponible pour le moment.'); });
     return () => { vivant = false; };
   }, [choix, maj]);
+  const agir = async (f, ok) => { setOccupe(true); setErr(''); setInfo(''); try { await f(); if (ok) setInfo(ok); setRech(r => r + 1); } catch (e) { setErr(e?.message || 'Action impossible pour le moment.'); } setOccupe(false); };
+  const conserver = s => agir(() => conserverSeance(s.id, !s.conservee));
+  const renommer = s => { const t = window.prompt('Nouveau nom de la séance :', s.titre); if (t === null || !t.trim()) return; agir(() => majSeance(s.id, { titre: t.trim().slice(0, 80) })); };
+  const supprimer = s => {
+    if (!window.confirm(`Supprimer la séance « ${s.titre} » ?\n\nSes questions, les réponses et le bilan disparaissent, ainsi que les étoiles et les conseils « à retravailler » que les élèves en ont obtenus. Cette action est définitive.\n\n(Pour la garder, utilisez plutôt « Conserver ».)`)) return;
+    agir(() => supprimerSeances([s.id]), 'Séance supprimée.');
+  };
+  const reutiliser = s => agir(async () => { const r = await copierSeance(classeId, s.id, `${s.titre} (copie)`); onReutiliser?.(); setInfo(`Séance préparée « ${r.seance.titre} » créée avec ${r.nb} question${r.nb > 1 ? 's' : ''} : retrouvez-la dans « Séances préparées ».`); });
+  const limite = new Date(); limite.setMonth(limite.getMonth() - age);
+  const anciennes = (liste || []).filter(s => !s.conservee && new Date(s.cree_le) < limite);
+  const nettoyer = () => {
+    if (!anciennes.length) return;
+    if (!window.confirm(`Supprimer ${anciennes.length} séance${anciennes.length > 1 ? 's' : ''} non conservée${anciennes.length > 1 ? 's' : ''} de plus de ${MOIS.find(m => m[0] === age)[1]} ?\n\nLeurs questions, réponses, bilans, étoiles et conseils « à retravailler » des élèves disparaissent. Les séances conservées (★) ne sont pas touchées. Action définitive.`)) return;
+    agir(() => supprimerSeances(anciennes.map(s => s.id)), `${anciennes.length} séance${anciennes.length > 1 ? 's supprimées' : ' supprimée'}.`);
+  };
   if (!liste?.length) return null;
+  const triees = [...liste].sort((a, b) => Number(!!b.conservee) - Number(!!a.conservee) || new Date(b.cree_le) - new Date(a.cree_le));
   const nom = id => eleves.find(e => e.user_id === id)?.identifiant || 'élève';
   const nomTheme = c => sousThemesDe(c.chapitre).find(x => x.id === c.theme)?.nom;
   const basculer = async c => { try { await retirerConseil(c.id, !c.retire); setMaj(m => m + 1); } catch { setErr('Modification impossible.'); } };
   const lignes = data?.id === choix ? [...data.b].sort((a, b) => b.nb_justes - a.nb_justes || a.temps_justes_s - b.temps_justes_s || nom(a.user_id).localeCompare(nom(b.user_id), 'fr')) : [];
   return (
     <div data-bilan-direct style={{ ...styleBoite, display: 'grid', gap: 8, maxWidth: 760, marginTop: 12 }}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <b style={{ fontSize: 17 }}>Bilan des séances</b>
-        <select value={choix ?? ''} onChange={e => setChoix(e.target.value)} aria-label="Séance" style={{ padding: '4px 8px', borderRadius: 8 }}>
-          {liste.map(s => <option key={s.id} value={s.id}>{s.titre}</option>)}
-        </select>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
+        <b style={{ fontSize: 17 }}>Séances terminées et bilans</b>
+        <span style={{ color: '#64748b', fontSize: 13.5 }}>{liste.length} séance{liste.length > 1 ? 's' : ''} · {liste.filter(s => s.conservee).length} conservée{liste.filter(s => s.conservee).length > 1 ? 's' : ''} · 100 séances au maximum par classe (les séances préparées comptent aussi)</span>
       </div>
+      <div data-archives role="listbox" aria-label="Séances terminées" style={{ display: 'grid', gap: 4, maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 12, padding: 6, background: '#fff' }}>
+        {triees.map(s => {
+          const nbq = s.direct_questions?.[0]?.count ?? 0, sel = s.id === choix;
+          return (
+            <div key={s.id} data-archive role="option" aria-selected={sel} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '6px 8px', borderRadius: 10, background: sel ? '#eff6ff' : 'transparent', border: sel ? '1.5px solid #0b4f94' : '1.5px solid transparent' }}>
+              <button type="button" onClick={() => conserver(s)} disabled={occupe} aria-pressed={!!s.conservee} aria-label={s.conservee ? 'Ne plus conserver cette séance' : 'Conserver cette séance'} title={s.conservee ? 'Conservée : ne sera pas supprimée par le nettoyage' : 'Conserver cette séance'}
+                style={{ border: 0, background: 'none', cursor: 'pointer', fontSize: 22, lineHeight: 1, color: s.conservee ? '#f59e0b' : '#cbd5e1', padding: 2 }}>{s.conservee ? '★' : '☆'}</button>
+              <button type="button" onClick={() => setChoix(s.id)} style={{ flex: '1 1 200px', minWidth: 0, textAlign: 'left', border: 0, background: 'none', cursor: 'pointer', font: 'inherit', padding: 0 }}>
+                <b>{s.titre}</b><div style={{ color: '#64748b', fontSize: 13 }}>{dateCourte(s.cree_le)} · {nbq} question{nbq > 1 ? 's' : ''}</div>
+              </button>
+              <button type="button" onClick={() => reutiliser(s)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Copier ses questions dans une nouvelle séance préparée">Réutiliser</button>
+              <button type="button" onClick={() => renommer(s)} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Renommer</button>
+              <button type="button" onClick={() => supprimer(s)} disabled={occupe || !!s.conservee} title={s.conservee ? 'Retirez d’abord la conservation (★)' : undefined} style={{ ...stylePetitBouton(false, '#b91c1c'), opacity: s.conservee ? 0.4 : 1 }}>Supprimer</button>
+            </div>);
+        })}
+      </div>
+      <div data-nettoyage style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
+        <span>Nettoyer :</span>
+        <label>supprimer les séances non conservées de plus de{' '}
+          <select value={age} onChange={e => setAge(Number(e.target.value))} aria-label="Âge minimal" style={{ padding: '3px 6px', borderRadius: 8 }}>{MOIS.map(([n, t]) => <option key={n} value={n}>{t}</option>)}</select></label>
+        <button type="button" onClick={nettoyer} disabled={occupe || !anciennes.length} style={stylePetitBouton(false, '#b91c1c')}>{anciennes.length ? `Supprimer (${anciennes.length})` : 'Rien à supprimer'}</button>
+      </div>
+      {info && <div role="status" style={{ color: '#15803d', fontWeight: 700, fontSize: 14 }}>{info}</div>}
       {data?.id === choix && data.top?.length > 0 && (
         <div style={{ display: 'grid', gap: 8, maxWidth: 440 }}>
           <ClassementDirect lignes={data.top} />

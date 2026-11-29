@@ -27,7 +27,23 @@ export const repondre = (questionId, { choix = null, valeur = null }) =>
   rest('rpc/direct_repondre', { method: 'POST', corps: { p_question: questionId, p_choix: choix, p_valeur: valeur } });
 
 // ── Bilans de fin de séance (supabase/28) : étoiles et conseils « à retravailler », calculés par le serveur quand la séance est terminée ──
-export const seancesTerminees = classeId => rest(`direct_seances?select=id,titre,cree_le&classe_id=eq.${classeId}&active=eq.false&preparee=eq.false&order=cree_le.desc&limit=15`);
+export const seancesTerminees = async classeId => {
+  const debut = 'direct_seances?select=id,titre,cree_le,', fin = `direct_questions(count)&classe_id=eq.${classeId}&active=eq.false&preparee=eq.false&order=cree_le.desc&limit=100`;
+  try { return await rest(`${debut}conservee,${fin}`); }
+  catch { return (await rest(`${debut}${fin}`)).map(s => ({ ...s, conservee: false })); }          // script 32 pas encore appliqué
+};
+// Archives (supabase/32) : conserver, supprimer (une ou plusieurs séances), réutiliser les questions dans une nouvelle séance préparée
+export const conserverSeance = (id, conservee) => majSeance(id, { conservee });
+export const supprimerSeances = ids => rest(`direct_seances?id=in.(${ids.join(',')})`, { method: 'DELETE' });
+export async function copierSeance(classeId, source, titre) {
+  const nouvelle = await creerSeance(classeId, titre.slice(0, 80), true);
+  const qs = await questionsDe(source);
+  for (const q of qs) {
+    await ajouterQuestion(nouvelle.id, { type: q.type, enonce: q.enonce, donnee: q.donnee, choix: q.choix, bonne: q.bonne, attendue: q.attendue, tol_rel: q.tol_rel, tol_abs: q.tol_abs,
+      unite: q.unite, explication: q.explication, figure: q.figure, chapitre: q.chapitre, theme: q.theme, ordre: q.ordre });
+  }
+  return { seance: nouvelle, nb: qs.length };
+}
 export const bilansDeSeance = seanceId => rest(`direct_bilans?select=user_id,nb_questions,nb_repondues,nb_justes,etoiles,temps_justes_s&seance_id=eq.${seanceId}`);
 export const conseilsDeSeance = seanceId => rest(`direct_a_revoir?select=id,user_id,chapitre,theme,nb_reponses,nb_ratees,retire&seance_id=eq.${seanceId}&order=id.asc`);
 export const retirerConseil = (id, retire) => rest(`direct_a_revoir?id=eq.${id}`, { method: 'PATCH', corps: { retire } });

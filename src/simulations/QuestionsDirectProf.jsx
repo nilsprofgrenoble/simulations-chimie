@@ -491,7 +491,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
         <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions (avec leur corrigé) depuis chez vous, puis vous la lancez en classe en un clic.</p>
       </div>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
-      <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} />
+      <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} />
       </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
