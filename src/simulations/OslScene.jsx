@@ -3,7 +3,7 @@ import { coordSvg, nbf } from "./exploAnim";
 import * as M from "./oslModele";
 
 // Scène animée de la simulation 321 : un ressort vertical avec sa masse (qu'on tire à la souris, au doigt ou aux flèches du clavier) et le graphe x(t) tracé en direct.
-// Le ressort et son amortisseur se dessinent ; l'élève lâche la masse et observe le régime obtenu. Convention : x > 0 vers le bas.
+// Le ressort et son amortisseur se dessinent ; l'élève lâche la masse et observe le régime obtenu. Convention : x > 0 vers le haut (comme l'axe vertical du graphe x(t)).
 const BLEU = '#0369a1', ORANGE = '#ea580c', GRIS = '#475569', VERT = '#15803d';
 const SY = 95, YEQ = 172, XM = 100;
 
@@ -16,12 +16,12 @@ function ressort(yHaut, yBas, n = 9, amp = 17) {
 
 export function SceneRessort({ x, zeta = 0, afficheAmort = true, interactif = true, onDrag, onRelease, aria, indice = true, montrerX = true }) {
   const ref = useRef(null), [drag, setDrag] = useState(false);
-  const xc = Math.max(-0.97, Math.min(0.97, x)), yc = YEQ + xc * SY, haut = yc - 22;
-  const mv = ev => { if (!drag || !ref.current || !interactif) return; const { Y } = coordSvg(ref.current, ev); onDrag(Math.max(-0.95, Math.min(0.95, (Y - YEQ) / SY))); };
+  const xc = Math.max(-0.97, Math.min(0.97, x)), yc = YEQ - xc * SY, haut = yc - 22;
+  const mv = ev => { if (!drag || !ref.current || !interactif) return; const { Y } = coordSvg(ref.current, ev); onDrag(Math.max(-0.95, Math.min(0.95, (YEQ - Y) / SY))); };
   const fin = ev => { if (!drag) return; setDrag(false); try { ev.currentTarget.releasePointerCapture(ev.pointerId); } catch { /* sans effet */ } onRelease(); };
   const cle = ev => {
     if (!interactif) return;
-    if (ev.key === 'ArrowDown') { ev.preventDefault(); onDrag(Math.min(0.95, x + 0.1)); } else if (ev.key === 'ArrowUp') { ev.preventDefault(); onDrag(Math.max(-0.95, x - 0.1)); }
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); onDrag(Math.max(-0.95, x - 0.1)); } else if (ev.key === 'ArrowUp') { ev.preventDefault(); onDrag(Math.min(0.95, x + 0.1)); }
     else if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onRelease(); }
   };
   const alpha = zeta > 0 ? Math.min(0.85, 0.25 + 0.3 * Math.min(zeta, 2)) : 0;
@@ -39,6 +39,7 @@ export function SceneRessort({ x, zeta = 0, afficheAmort = true, interactif = tr
       {/* amortisseur */}
       {afficheAmort && zeta > 0 && <g>
         <line x1="175" x2="175" y1={Math.max(52, haut - 74)} y2={haut} stroke="#64748b" strokeWidth="5" strokeLinecap="round"/>
+        <line x1="175" x2={XM + 36} y1={haut} y2={haut} stroke="#64748b" strokeWidth="5" strokeLinecap="round"/>
         <rect x="163" y="20" width="24" height="86" rx="4" fill="#bae6fd" fillOpacity={alpha} stroke="#475569" strokeWidth="2"/>
         <text transform="rotate(90 192 30)" x="192" y="30" fontSize="15" fill={GRIS}>amortisseur</text>
       </g>}
@@ -48,7 +49,7 @@ export function SceneRessort({ x, zeta = 0, afficheAmort = true, interactif = tr
       {/* flèche du déplacement x */}
       {montrerX && Math.abs(xc) > 0.06 && <g>
         <line x1="46" x2="46" y1={YEQ} y2={yc} stroke={ORANGE} strokeWidth="3"/>
-        <polygon points={`46,${yc} 40,${yc + (xc > 0 ? -10 : 10)} 52,${yc + (xc > 0 ? -10 : 10)}`} fill={ORANGE}/>
+        <polygon points={`46,${yc} 40,${yc + (xc > 0 ? 10 : -10)} 52,${yc + (xc > 0 ? 10 : -10)}`} fill={ORANGE}/>
         <text x="28" y={(YEQ + yc) / 2 + 5} textAnchor="middle" fontSize="20" fontStyle="italic" fontWeight="700" fill={ORANGE}>x</text>
       </g>}
       {/* masse (poignée) */}

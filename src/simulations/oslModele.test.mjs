@@ -18,8 +18,8 @@ ok(proche(M.pseudoPeriode(1, 0), 1) && proche(M.pseudoPeriode(2, 0.6), 1 / (2 * 
 ok(Number.isNaN(M.pseudoPeriode(1, 1.2)) && Number.isNaN(M.tauAmort(1, 0)), 'NaN hors domaine');
 ok(proche(M.tauAmort(1, 0.1), 1 / (0.1 * 2 * Math.PI)), 'tau');
 // l'enveloppe majore la courbe et passe à 1/e à t = tau
-for (const z of [0.05, 0.2, 0.5]) { const tau = M.tauAmort(1, z); ok(proche(M.enveloppe(tau, 1, 1, z), Math.exp(-1)), 'env tau');
-  for (let t = 0; t < 12; t += 0.01) ok(Math.abs(M.pos(t, 1, 1, z)) <= M.enveloppe(t, 1, 1, z) * 1.5 + 1e-9, 'enveloppe majore'); }
+for (const z of [0.05, 0.2, 0.5]) { const tau = M.tauAmort(1, z); ok(proche(M.enveloppe(tau, 1, 1, z), Math.exp(-1) / Math.sqrt(1 - z * z)), 'env tau');
+  for (let t = 0; t < 12; t += 0.01) ok(Math.abs(M.pos(t, 1, 1, z)) <= M.enveloppe(t, 1, 1, z) + 1e-9, 'enveloppe majore (sans marge)'); }
 // mesure de la pseudopériode : deux maxima successifs (ζ faible)
 for (const z of [0.04, 0.08]) { let maxs = []; let prev = 1, prev2 = 1, t0 = 0; for (let t = 0.001; t < 5; t += 0.001) { const x = M.pos(t, 1, 1, z); if (prev > prev2 && prev > x && t > 0.1) maxs.push(t - 0.001); prev2 = prev; prev = x; t0 = t; }
   ok(maxs.length >= 3 && Math.abs((maxs[1] - maxs[0]) - M.pseudoPeriode(1, z)) < 0.003, 'pseudopériode mesurée ' + z + ' ' + maxs); void t0; }

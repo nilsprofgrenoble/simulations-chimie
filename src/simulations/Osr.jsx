@@ -208,7 +208,7 @@ export function SimulationOsr() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Modèle</strong> : oscillateur linéaire (faibles amplitudes), frottements proportionnels à la vitesse, excitation sinusoïdale de fréquence fe. La masse part du repos ; le régime transitoire s’éteint ensuite.</li>
       <li><strong>Facteur de qualité</strong> : Q = <Frac haut={<>1</>} bas={<>2ζ</>} />, ζ étant le coefficient d’amortissement du modèle. Q = <Frac haut={<>f<sub>res</sub></>} bas={<>Δf</>} /> est exact pour un amortissement faible ; pour Q = 2,5 l’écart est d’environ 8 %.</li>
-      <li><strong>Résonance</strong> : la fréquence de résonance est légèrement inférieure à la fréquence propre ; l’écart est négligeable si Q est grand (0,1 % pour Q = 10).</li>
+      <li><strong>Résonance</strong> : la fréquence de résonance est légèrement inférieure à la fréquence propre ; l’écart est négligeable si Q est grand (0,25 % pour Q = 10).</li>
       <li><strong>Valeurs</strong> : fréquence propre de 2 Hz et amplitude d’excitation de 1 cm choisies pour la lisibilité de l’animation ; elles ne représentent pas un appareil précis. L’amplitude affichée est celle du régime permanent.</li>
       <li><strong>Hors programme</strong> : la phase de l’oscillateur par rapport à l’excitateur n’est pas étudiée.</li>
     </ul>)}</Section></div>);

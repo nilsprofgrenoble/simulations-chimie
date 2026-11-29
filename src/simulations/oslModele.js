@@ -27,7 +27,8 @@ export const periodePropre = f0 => 1 / f0;
 export function pseudoPeriode(f0, zeta) { const z = zetaEff(zeta); return z < 1 ? 1 / (f0 * Math.sqrt(1 - z * z)) : NaN; }
 // Temps caractéristique d’amortissement τ = 1/(ζ ω0) : l’enveloppe de l’amplitude décroît comme exp(−t/τ). Défini pour 0 < ζ < 1.
 export function tauAmort(f0, zeta) { const z = zetaEff(zeta); return z > 0 && z < 1 ? 1 / (z * omega0(f0)) : NaN; }
-export const enveloppe = (t, x0, f0, zeta) => { const tau = tauAmort(f0, zeta); return Number.isFinite(tau) ? Math.abs(x0) * Math.exp(-t / tau) : Math.abs(x0); };
+// Enveloppe exacte de x(t) = x0 e^(−t/τ)(cos ωp t + (ζω0/ωp) sin ωp t) : amplitude |x0| e^(−t/τ) / √(1 − ζ²) (la courbe touche cette enveloppe sans la dépasser)
+export const enveloppe = (t, x0, f0, zeta) => { const tau = tauAmort(f0, zeta); const z = zetaEff(zeta); return Number.isFinite(tau) ? Math.abs(x0) * Math.exp(-t / tau) / Math.sqrt(1 - z * z) : Math.abs(x0); };
 
 // Position x(t) (même unité que x0) : lâché en x0 sans vitesse.
 export function pos(t, x0, f0, zeta) {
