@@ -133,7 +133,7 @@ export function FreinageExplore() {
       <BarreLecture L={L} tFin={tr.tFin} libelle="▶ Freiner"/>
       <div className="xa-ctrl" style={{ maxWidth: 920, margin: '10px auto 0', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
         <Seg label="Masse du véhicule" valeur={p.m} onChange={v => regler({ m: v })} options={[[500, '500 kg'], [1000, '1 000 kg'], [2000, '2 000 kg'], [5000, '5 000 kg']]}/>
-        <Seg label="Force de freinage" valeur={p.F} onChange={v => regler({ F: v })} options={[[2000, '2 000 N · verglas'], [4000, '4 000 N · mouillée'], [8000, '8 000 N · sèche'], [16000, '16 000 N · très efficace']]}/>
+        <Seg label="Force de freinage" valeur={p.F} onChange={v => regler({ F: v })} options={[[2000, '2 000 N · faible'], [4000, '4 000 N · moyenne'], [8000, '8 000 N · forte'], [16000, '16 000 N · très forte']]}/>
         <Seg label="Pente de la route" valeur={p.p} onChange={v => regler({ p: v })} options={[[-0.1, 'descente 10 %'], [-0.05, 'descente 5 %'], [0, 'plat'], [0.05, 'montée 5 %'], [0.1, 'montée 10 %']]}/>
       </div>
       <Chips items={[['Vitesse v', `${nbf(q.v * 3.6, 0)} km/h`, COL.v], ['Distance parcourue', `${nbf(q.x, 1)} m`], ['Ec', J(q.Ec), COL.Ec], ['Travail de F', J(q.WF), COL.Epp], ['Travail du poids', J(q.WP), '#15803d'], ['Distance d’arrêt', isFinite(tr.dArret) ? `${nbf(tr.dArret, 1)} m` : 'aucune', COL.Em]]}/>
