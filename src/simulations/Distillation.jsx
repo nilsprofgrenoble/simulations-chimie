@@ -415,7 +415,7 @@ export function SimulationDistillation({ naviguer }) {
         <SchemaEscalier/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>À chaque plateau</strong>, la vapeur se condense puis se revaporise en donnant une vapeur <strong>plus riche</strong> en éthanol : un plateau = une marche de l’escalier. Plus N est grand, meilleure est la séparation.</li>
-          <li><strong>Limite : l’azéotrope</strong>, où les deux courbes se touchent : la vapeur a la même composition que le liquide. Eau – éthanol : x ≈ 0,90, environ 95° en degré alcoolique : pas d’éthanol pur à pression atmosphérique.</li>
+          <li><strong>Limite : l’azéotrope</strong>, où les deux courbes se touchent : la vapeur a la même composition que le liquide. Eau – éthanol : x ≈ 0,90, soit environ 96 % d’éthanol en masse : pas d’éthanol pur à pression atmosphérique.</li>
           <li><strong>Hypothèses</strong> : plateaux théoriques, reflux total ; une vraie colonne dépend de son garnissage et de son chauffage.</li>
         </ul>
       </>,
