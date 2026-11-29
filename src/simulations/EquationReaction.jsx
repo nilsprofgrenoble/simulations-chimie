@@ -117,7 +117,7 @@ export function SimulationEquationReaction() {
       retenirTitre: 'À retenir : ajuster une équation',
       retenir: <><FicheAjuster />
         <ul style={liste}>
-          <li><strong>Dans l’ordre : C, puis H, puis O.</strong> On vérifie : autant d’atomes de chaque sorte à gauche et à droite.</li>
+          <li><strong>Pour une combustion : C, puis H, puis O</strong> (l’oxygène est dans plusieurs espèces, on l’ajuste en dernier). On vérifie : autant d’atomes de chaque sorte à gauche et à droite.</li>
           <li><strong>Idée fausse</strong> : « je change l’indice pour que ça marche ». <strong>Vrai</strong> : on change seulement le coefficient, devant la formule.</li>
         </ul>{renvoi}</> },
     { id: 'produits', titre: 'Trouver les produits grâce à l’expérience', focus: ['scene'],

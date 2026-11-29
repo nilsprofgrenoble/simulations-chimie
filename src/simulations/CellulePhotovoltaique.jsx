@@ -160,7 +160,7 @@ export function SimulationCellulePhotovoltaique() {
     { id: 'comparer', titre: 'Prévoir l’effet de l’éclairement', focus: ['sankey'], retenirTitre: 'Le bilan de puissance', retenir: <>
         <SvgCartePertes/>
         <ul style={ULS}>
-          <li>Pertes = P<sub>reçue</sub> − P<sub>él</sub> ; avec un rendement de 20 %, les pertes valent 80 % de la puissance reçue.</li>
+          <li>Pertes = P<sub>reçue</sub> − P<sub>él</sub> = (1 − η) × P<sub>reçue</sub>.</li>
           <li>Pertes : photons non absorbés, excédent d’énergie des photons très énergétiques, réflexion à la surface, résistance des contacts. Elles se retrouvent surtout en chaleur.</li>
           <li>Moyen de s’en souvenir : <strong>« ce qui n’est pas électricité est chaleur »</strong>. Idée fausse : « l’énergie perdue disparaît ». Vrai : l’énergie se conserve, mais elle prend une forme inutile (chaleur).</li>
         </ul></>,
@@ -171,8 +171,6 @@ export function SimulationCellulePhotovoltaique() {
     { id: 'bilan', titre: 'Le bilan', focus: [], retenirTitre: 'Méthode pour une cellule', retenir: <>
         <SvgCarteBilanPvc/>
         <ul style={ULS}>
-          <li>Photon : E<sub>ph</sub> = h × c divisé par λ ; absorbé si E<sub>ph</sub> est au moins égale à E<sub>seuil</sub>.</li>
-          <li>Bilan : P<sub>reçue</sub> = E × S ; P<sub>él</sub> = U × I ; η = P<sub>él</sub> divisé par P<sub>reçue</sub> ; pertes = P<sub>reçue</sub> − P<sub>él</sub>.</li>
           <li>Moyen de s’en souvenir : <strong>« photon, puissance, rendement »</strong>. Idée fausse : « un meilleur matériau convertit toute la lumière ». Vrai : un rendement de quelques dizaines de % est déjà excellent, car chaque photon ne donne qu’un électron et l’énergie en excès est perdue.</li>
         </ul></>,
       texte: <>Vous savez relier l’énergie des photons {eEph} au seuil d’absorption {Es} de la cellule, calculer la puissance reçue {eRec}, la puissance électrique {eEl}, le rendement {eEta} et les pertes. Passez à l’exploration (cellule, éclairement, surface, longueur d’onde) ou tentez les défis.</>, tache: null },

@@ -114,7 +114,7 @@ export function SimulationNoyauAtome() {
         </ul>{renvoi}</> },
     { id: 'masseatome', titre: 'Où est la masse de l’atome ?', focus: ['scene'],
       texte: <>Le noyau contient A nucléons, chacun de masse 1,67 × 10⁻²⁷{NB}kg. La masse du noyau est donc <strong>m(noyau) ≈ A × 1,67 × 10⁻²⁷{NB}kg</strong>. Les électrons pèsent beaucoup moins : on compare la masse de l’atome, celle de son noyau et celle de ses électrons.
-        <ExempleResolu>Le carbone a A = 12 : m(noyau) ≈ 12 × 1,67 × 10⁻²⁷ = 20,0 × 10⁻²⁷ = 2,00 × 10⁻²⁶{NB}kg. L’atome entier pèse 1,99 × 10⁻²⁶{NB}kg : <strong>presque la même masse</strong>. Ses 6 électrons ne pèsent que 6 × 9,11 × 10⁻³¹ = 5,47 × 10⁻³⁰{NB}kg.</ExempleResolu>
+        <ExempleResolu>Le carbone a A = 12 : m(noyau) ≈ 12 × 1,67 × 10⁻²⁷ = 20,0 × 10⁻²⁷ = 2,00 × 10⁻²⁶{NB}kg (estimation : on compte A nucléons). L’atome entier pèse 1,99 × 10⁻²⁶{NB}kg : <strong>presque la même masse</strong>. Ses 6 électrons ne pèsent que 6 × 9,11 × 10⁻³¹ = 5,47 × 10⁻³⁰{NB}kg.</ExempleResolu>
         À vous : le noyau de sodium, avec A = 23 nucléons.</>,
       tache: { type: 'num', q: <>Quelle est la masse du noyau de sodium ? Écrivez le nombre qui multiplie 10⁻²⁶{NB}kg.</>, carnet: 'Masse du noyau de sodium', unite: '× 10⁻²⁶\u00a0kg', vrai: M.masseNoyau(23) / 1e-26, tol: 0.03, affiche: v => nbf(v, 2),
         calcul: () => ['m(noyau) ≈ A × 1,67 × 10⁻²⁷\u00a0kg avec A = 23.', '23 × 1,67 = 38,4, donc m = 38,4 × 10⁻²⁷\u00a0kg = 3,84 × 10⁻²⁶\u00a0kg.'],
@@ -132,7 +132,7 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheMasses />
         <ul style={liste}>
           <li><strong>Phrase-clé : un proton pèse environ autant que 1{NB}800 électrons.</strong></li>
-          <li><strong>Idée fausse</strong> : « les électrons font la masse de l’atome ». <strong>Vrai</strong> : presque toute la masse est dans le noyau (carbone : noyau 2,00 × 10⁻²⁶{NB}kg, atome 1,99 × 10⁻²⁶{NB}kg, 6 électrons 5,47 × 10⁻³⁰{NB}kg, soit 3{NB}600 fois moins).</li>
+          <li><strong>Idée fausse</strong> : « les électrons font la masse de l’atome ». <strong>Vrai</strong> : presque toute la masse est dans le noyau (pour le carbone, les 6 électrons pèsent environ 3{NB}600 fois moins que l’atome).</li>
         </ul>{renvoi}</> },
     { id: 'neutre', titre: 'Un atome est neutre', focus: ['scene'],
       texte: <>Un atome est <strong>électriquement neutre</strong> : sa charge totale est nulle. La charge positive du noyau est exactement compensée par la charge négative des électrons.

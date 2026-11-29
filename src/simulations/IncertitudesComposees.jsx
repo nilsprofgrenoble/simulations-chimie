@@ -117,7 +117,7 @@ export function SimulationIncertitudesComposees() {
       retenirTitre: 'Composer les incertitudes-types', retenir: <>
         <SvgCartePythagore/>
         <ul style={UL}>
-          <li>Somme ou différence : <strong>u(G)² = u(x)² + u(y)²</strong>. Produit ou quotient : on compose les incertitudes <strong>relatives</strong> ; un exposant p multiplie frac(u(x)|x) par |p|.</li>
+          <li>Somme ou différence de grandeurs <em>indépendantes</em> : <strong>u(G)² = u(x)² + u(y)²</strong>. Produit ou quotient : on compose les incertitudes <strong>relatives</strong> ; un exposant p multiplie frac(u(x)|x) par |p|.</li>
           <li>Moyen de s’en souvenir : <strong>« Pythagore : on additionne les carrés »</strong>. Idée fausse : « u(G) = u(x) + u(y) ». Vrai : u(G) est plus petite que la somme.</li>
         </ul></>,
       texte: <>Pour améliorer le protocole, on ne peut changer qu’un seul instrument. Rappel des données : m = 69,0{NB}g avec u(m) = 0,042{NB}g ; d = 2,00{NB}cm avec u(d) = 0,03{NB}cm (règle graduée) ; h = 8,00{NB}cm avec u(h) = 0,03{NB}cm (règle graduée). ρ est proportionnelle à <FormuleEnLigne>{fr(mi('m'), <><msup><mi>d</mi><mn>2</mn></msup><mi>h</mi></>)}</FormuleEnLigne>.</>,
@@ -159,7 +159,7 @@ export function SimulationIncertitudesComposees() {
       retenirTitre: 'Écrire le résultat', retenir: <>
         <SvgCarteEcriture/>
         <ul style={UL}>
-          <li><strong>u d’abord, puis la valeur à la même décimale</strong>, avec l’unité : G ± u.</li>
+          <li><strong>u d’abord</strong> (1 chiffre significatif, par excès), <strong>puis la valeur à la même décimale</strong>, avec l’unité : G ± u.</li>
           <li>Moyen de s’en souvenir : <strong>« la décimale de u commande »</strong>. Idée fausse : « plus de chiffres = plus de précision ». Vrai : les chiffres en trop sont du bruit.</li>
         </ul></>,
       texte: <>On compare le résultat à la valeur de référence de l’aluminium pur, ρ_ref = 2,70{NB}g/cm³ (table, supposée connue sans incertitude), avec le quotient{FZ}où ρ_mes est le résultat et u(ρ) son incertitude-type. Convention d’usage : si z est inférieur à 2, on dit que le résultat est <strong>compatible</strong> avec la référence. On garde les valeurs de la calculatrice : ρ_mes = 2,7454{NB}g/cm³ et u(ρ) = 0,0830{NB}g/cm³. La scène place le résultat et la référence sur un axe.</>,

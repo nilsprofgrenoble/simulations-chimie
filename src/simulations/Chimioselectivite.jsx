@@ -84,7 +84,7 @@ function etapesGuide(st, regler) {
       retenirTitre: 'À RETENIR : CHOISIR LE RÉDUCTEUR',
       retenir: <>
         <FReducteurs/>
-        {puces(<>NaBH₄ : <strong>chimiosélectif</strong> ; LiAlH₄ : <strong>non sélectif</strong>.</>, <>Un réactif <strong>trop puissant</strong> fait perdre la sélectivité : le choix du réactif fait la chimiosélectivité.</>)}
+        {puces(<>NaBH₄ : <strong>chimiosélectif</strong> ; LiAlH₄, bien plus puissant, réduit <strong>aussi l’ester</strong>.</>, <>Un réactif <strong>trop puissant</strong> fait perdre la sélectivité : le choix du réactif fait la chimiosélectivité.</>)}
       </>,
       tache: ici('alcenone', 'H2Pd', 'Choisis l’hex-5-én-2-one et H₂/Pd.') },
     { titre: 'La sélectivité s’inverse',

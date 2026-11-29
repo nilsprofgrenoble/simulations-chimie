@@ -159,12 +159,6 @@ export function SimulationSensEmulsion() {
         pieges: [[50, 'Le volume total augmente aussi de 40 mL : le dénominateur est 240 mL, pas 200 mL.'], [25, 'Les 40 mL ajoutés sont de l’eau, donc de la phase dispersée : ils s’ajoutent aussi au numérateur (60 + 40 = 100 mL).']],
         expl: 'φ = frac(60 + 40|200 + 40) = frac(100|240) ≈ 0,417, soit environ 41,7 % : la crème est passée de 30 % à 42 % d’eau dispersée, donc elle est plus épaisse.', indice: 'φ = V de phase dispersée divisé par V total, après l’ajout (les deux volumes changent).' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
-      retenirTitre: 'À retenir : sens et épaississement', retenir: <>
-        <ul style={puces}>
-          <li>Le <strong>sens</strong> d’une émulsion est celui de sa phase continue : H/E (eau continue) ou E/H (huile continue).</li>
-          <li><strong>Dilution</strong> : l’émulsion se mélange à sa phase continue (le test le plus fiable) ; <strong>colorants</strong> : le fond coloré est la phase continue ; <strong>conductimétrie</strong> : H/E au-dessus de 100 µS/cm, E/H sous 1 µS/cm.</li>
-          <li>Pour <strong>épaissir</strong>, on ajoute la phase <strong>dispersée</strong> ; pour <strong>diluer</strong>, la phase <strong>continue</strong>.</li>
-        </ul></>,
       texte: <>Vous savez reconnaître le sens d’une émulsion par trois tests, lire une coloration au microscope avec chacun des deux colorants et prévoir quelle phase ajouter pour épaissir ou diluer. En exploration, vous pouvez comparer H/E et E/H, régler la salinité et le colorant ; les défis proposent des résultats de tests à interpréter et un calcul de volume à ajouter.</> },
   ];
   const IDS = ETAPES.map(e => e.id), etape = Math.min(guide.etape, ETAPES.length - 1), idE = enGuide ? IDS[etape] : null;

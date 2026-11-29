@@ -113,7 +113,7 @@ export function SimulationMouillage() {
       retenirTitre: 'À retenir : le mouillage', retenir: <>
         <SvgCarteBilanMouillage/>
         <ul style={puces}>
-          <li>Tension superficielle : mesurée par la <strong>lame de Wilhelmy</strong> (F = γ × p), en mN/m.</li>
+          <li>Tension superficielle : mesurée par la <strong>lame de Wilhelmy</strong> (F = γ × p, p : périmètre de la lame, mouillage total), en mN/m.</li>
           <li><strong>Young-Dupré</strong> : W = γ<sub>LV</sub>(1 + cos θ).</li>
           <li>Améliorer le mouillage : <strong>abaisser γ du liquide</strong> ou <strong>traiter le solide</strong> (corona, plasma, dégraissage).</li>
         </ul></>,

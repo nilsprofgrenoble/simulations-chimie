@@ -130,7 +130,7 @@ export function SimulationAcideFaible() {
         <SvgLogCS/>
         <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>pH = −log [H₃O⁺]</strong> (touche <strong>log</strong>, puis signe −) ; <strong>[H₃O⁺] = 10<sup>−pH</sup></strong> (touche <strong>10ˣ</strong>).</li>
-          <li><strong>2 décimales pour le pH ⇔ 2 chiffres significatifs pour [H₃O⁺]</strong>. Exemple : pH = 3,40 ⇔ [H₃O⁺] = 4,0×10⁻⁴{NB}mol·L⁻¹.</li>
+          <li><strong>2 décimales pour le pH ⇔ 2 chiffres significatifs pour [H₃O⁺]</strong>.</li>
           <li>Piège : un pH plus petit de 1 unité, c’est une concentration <strong>10 fois</strong> plus grande, pas « un peu plus ».</li>
         </ul></>,
       texte: <>Chaque ion A⁻ formé s’accompagne d’un ion H₃O⁺ : [A⁻] = [H₃O⁺] (l’eau pure apporte beaucoup moins d’ions que l’acide). La matière se conserve : l’acide introduit est soit resté sous forme AH, soit transformé en A⁻ : {Fconserv}Solution d’acide benzoïque : [H₃O⁺] = [C₆H₅COO⁻] = {hP}{NB}mol·L⁻¹ et C₀ = 0,010{NB}mol·L⁻¹.</>,

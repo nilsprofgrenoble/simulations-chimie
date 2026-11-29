@@ -333,7 +333,7 @@ function ParcoursIEpHInterne({ plotlyReady, changerMode, parc }) {
       retenir: <>
         <SchemaPrecip/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Au-delà de pH 2, Fe(III) précipite en Fe(OH)₃ : la concentration en fer dissous s’effondre.</li>
+          <li>Au-delà de pH 2 environ (pour la concentration en fer de la simulation), Fe(III) précipite en Fe(OH)₃ : la concentration en fer dissous s’effondre.</li>
           <li>Le modèle de vagues d’espèces <strong>dissoutes</strong> n’est plus valable : il faut un autre modèle.</li>
         </ul>
       </>,

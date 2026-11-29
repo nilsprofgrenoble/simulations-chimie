@@ -83,7 +83,7 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheSynthese />
         <ul style={liste}>
           <li><strong>Phrase-clé : les réactifs sont au départ, les produits sont formés.</strong> Ici : acide + alcool donnent un ester + de l’eau.</li>
-          <li><strong>Idée fausse</strong> : « chauffer donne plus d’ester ». <strong>Vrai</strong> : chauffer fait aller plus vite, le résultat final ne change pas.</li>
+          <li><strong>Idée fausse</strong> : « chauffer donne plus d’ester ». <strong>Vrai</strong> : chauffer fait aller plus vite, le résultat final ne change presque pas.</li>
         </ul>{renvoi}</> },
     { id: 'assembler', titre: 'Construire le montage, pièce par pièce', focus: ['scene'],
       texte: <>Pour ne rien perdre, on ajoute un <strong>réfrigérant</strong> : un tube vertical entouré d’une enveloppe, la gaine, où circule de l’eau froide. On le pose sur le ballon. Un montage se construit <strong>dans l’ordre</strong> : une pièce ne se pose que si ce qui la tient est déjà en place. Choisissez la pièce à poser. Les pièces sont : le support (une tige verticale sur un socle, la potence), le chauffe-ballon, le ballon avec le mélange et la pierre ponce (des petits grains qui rendent l’ébullition régulière), la pince qui tient le col du ballon, et le réfrigérant.</>,
