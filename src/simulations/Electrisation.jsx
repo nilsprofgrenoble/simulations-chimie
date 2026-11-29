@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
-import { FNeutre, FCharge, FConserv, FBilanFrott, FInteraction, FReciproques, FDecharge, FRepartition, FAttraction, FContactBoule, FBilanInfl, FElectroscope, FInfElec, FContactElec, FOpposeElec, FBilanElec } from "./ElecSchemas";
+import { FCharge, FBilanFrott, FInteraction, FDecharge, FRepartition, FBilanInfl, FElectroscope, FBilanElec } from "./ElecSchemas";
 
 // ====================================================
 //  SIM 51 — ÉLECTRISATION ET INFLUENCE ÉLECTROSTATIQUE (1G, chapitre 8B)
@@ -367,11 +367,6 @@ export function SimulationElectrisation() {
       tache: { type: 'qcm', q: 'Un objet est neutre parce que…', options: ['il contient autant de charges + que de charges − : elles se compensent', 'il ne contient aucune charge électrique', 'ses électrons sont immobiles'], bonne: 0,
         expl: 'Un objet neutre n’est pas un objet sans charges : la somme des charges positives (protons) et négatives (électrons) est nulle.', indice: "Un objet contient des charges positives (protons) et négatives (électrons). Que vaut la charge totale quand elles se compensent exactement ?" } },
     { id: 'frotterVerre', titre: 'Frotter une tige en verre', onglet: 'frottement', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : UN OBJET NEUTRE',
-      retenir: <>
-        <FNeutre/>
-        {puces(<>Un objet est <strong>neutre</strong> quand il contient autant de charges + (protons) que de charges − (électrons) : sa charge totale est nulle.</>, <>Le dessin n’en montre que quelques-unes : en réalité, des milliards de milliards.</>)}
-      </>,
       texte: <>Choisissez la tige <strong>en verre</strong> et cliquez sur « Frotter » (au moins 4 fois). Chaque clic fait passer un électron d’un corps à l’autre sur le dessin.</>,
       tache: { type: 'action', ok: okVerre, label: 'Tige en verre frottée 4 fois', faire: () => setFrot({ tige: 'verre', n: 4 }), consigne: 'Tige en verre, au moins 4 frottements' } },
     { id: 'signeVerre', titre: 'Le signe de la tige', onglet: 'frottement', focus: ['scene', 'bilan'],
@@ -394,17 +389,12 @@ export function SimulationElectrisation() {
       retenirTitre: 'À RETENIR : LA CHARGE D’UN CORPS',
       retenir: <>
         <FCharge/>
-        {puces(<>La charge se compte en unités de la <strong>charge élémentaire</strong> e : q = ± n × e.</>, <>Le corps qui <strong>perd</strong> n électrons porte +n e ; celui qui en <strong>gagne</strong> n porte −n e.</>)}
+        {puces(<>Un objet est <strong>neutre</strong> quand il contient autant de charges + (protons) que de charges − (électrons).</>, <>Seuls les <strong>électrons</strong> se déplacent : en <strong>perdre</strong> n donne q = +n e, en <strong>gagner</strong> n donne q = −n e.</>)}
       </>,
       texte: <>Regardez la charge du tissu et la charge totale du système {'{'}tige + tissu{'}'}.</>,
       tache: { type: 'qcm', q: 'Le tissu est…, et la charge totale du système {tige + tissu} vaut…', options: ['chargé négativement ; la charge totale reste nulle', 'chargé positivement ; la charge totale vaut 0', 'neutre ; la charge totale est positive'], bonne: 0,
         expl: 'Le tissu a gagné les électrons perdus par la tige : il est négatif. Rien ne se crée : la charge totale reste nulle, les électrons ont seulement changé de corps.', indice: "Les électrons perdus par la tige sont gagnés par le tissu. Quelle est la somme des charges des deux corps (conservation de la charge) ?" } },
     { id: 'ebonite', titre: 'Une tige en ébonite', onglet: 'frottement', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : LA CONSERVATION DE LA CHARGE',
-      retenir: <>
-        <FConserv/>
-        {puces(<>La charge totale du système (tige + tissu) reste <strong>nulle</strong> : rien ne se crée, les électrons changent de corps.</>)}
-      </>,
       texte: <>Passez à la tige <strong>en ébonite</strong> et frottez-la au moins 4 fois. Observez le sens du transfert.</>,
       tache: { type: 'action', ok: okEbo, label: 'Tige en ébonite frottée 4 fois', faire: () => setFrot({ tige: 'ebonite', n: 4 }), consigne: 'Tige en ébonite, au moins 4 frottements' } },
     { id: 'signeEbo', titre: 'Un transfert en sens inverse', onglet: 'frottement', focus: ['scene', 'bilan', 'serie'],
@@ -440,11 +430,6 @@ export function SimulationElectrisation() {
       tache: { type: 'qcm', q: 'La force exercée par la tige sur la paille et celle exercée par la paille sur la tige ont…', options: ['la même norme et des sens opposés', 'des normes différentes : la tige est plus grosse', 'le même sens'], bonne: 0,
         expl: 'Principe des actions réciproques : F(tige/paille) = −F(paille/tige). La loi de Coulomb donne leur norme (voir la simulation sur les deux corps).', indice: "Principe des actions réciproques : que peut-on dire des forces que deux corps exercent l’un sur l’autre ? La taille ou la masse des corps intervient-elle ?" } },
     { id: 'dech', titre: 'Le contact : dé-électrisation', onglet: 'interaction', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : LES ACTIONS RÉCIPROQUES',
-      retenir: <>
-        <FReciproques/>
-        {puces(<>Les deux forces ont la <strong>même norme</strong> et des <strong>sens opposés</strong>.</>, <>La loi de Coulomb donne cette norme (voir la simulation sur deux corps en interaction).</>)}
-      </>,
       texte: <>Gardez la tige <strong>en verre</strong> à 6 cm ou moins et laissez la paille la toucher (bouton « Replacer la paille » pour recommencer). Regardez les électrons.</>,
       tache: { type: 'action', ok: okDech, label: 'Paille au contact de la tige en verre', faire: () => { replacerPaille(); setInter({ tige: 'verre', paille: -1, d: 5 }); }, consigne: 'Paille au contact de la tige en verre' } },
     { id: 'dechq', titre: 'Après le contact', onglet: 'interaction', focus: ['scene', 'bilan'],
@@ -469,17 +454,12 @@ export function SimulationElectrisation() {
       retenirTitre: 'À RETENIR : L’INFLUENCE ÉLECTROSTATIQUE',
       retenir: <>
         <FRepartition/>
-        {puces(<>Dans un <strong>métal</strong>, les électrons libres se déplacent : une tige chargée approchée (<strong>sans contact</strong>) les attire (tige +) ou les repousse (tige −).</>, <>La boule reste <strong>neutre au total</strong> : seule la <strong>répartition</strong> des charges change.</>)}
+        {puces(<>Dans un <strong>métal</strong>, les électrons libres se déplacent : une tige chargée approchée (<strong>sans contact</strong>) les attire (tige +) ou les repousse (tige −).</>, <>La boule reste <strong>neutre au total</strong> : seule la <strong>répartition</strong> des charges change.</>, <>La face proche est plus fortement attirée que la face éloignée n’est repoussée : la boule est <strong>attirée</strong>.</>)}
       </>,
       texte: <>Regardez le fil : la boule est attirée par la tige.</>,
       tache: { type: 'qcm', q: 'Pourquoi la boule neutre est-elle attirée ?', options: ['les charges − de la face proche, plus près de la tige, sont plus attirées que les charges + éloignées ne sont repoussées', 'la boule porte une charge totale négative', 'c’est la force de gravitation de la tige'], bonne: 0,
         expl: 'La force diminue avec la distance : l’attraction exercée sur la face proche (charges −) l’emporte sur la répulsion exercée sur la face éloignée (charges +).', indice: "Compare la force de la tige sur la face proche et sur la face éloignée de la boule : la force électrique dépend de la distance entre les charges." } },
     { id: 'contact', titre: 'Mettre en contact', onglet: 'influence', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : POURQUOI LA BOULE EST ATTIRÉE',
-      retenir: <>
-        <FAttraction/>
-        {puces(<>La force électrique <strong>diminue avec la distance</strong> : la face proche est plus fortement attirée que la face éloignée n’est repoussée.</>, <>Si on éloigne la tige, les charges se répartissent de nouveau uniformément.</>)}
-      </>,
       texte: <>Cliquez sur « Toucher la boule avec la tige ». Observez le sens du transfert d’électrons.</>,
       tache: { type: 'action', ok: okContact, label: 'Boule touchée par la tige en verre', faire: () => setInfl({ tige: 'verre', d: 1, Q: Q_CONTACT }), consigne: 'Contact entre la tige en verre et la boule' } },
     { id: 'qnet', titre: 'La charge de la boule', onglet: 'influence', focus: ['bilan'],
@@ -495,11 +475,6 @@ export function SimulationElectrisation() {
           `Réponse : +${Q_CONTACT} (en unité e).`],
         expl: `La boule a perdu ${Q_CONTACT} électrons, passés sur la tige : q = +${Q_CONTACT}·e.`, indice: "Au contact, la boule échange des électrons avec la tige. Compte combien d’électrons manquent (ou sont en trop) et traduis-le en charge, en unités de e et avec le signe." } },
     { id: 'repouss', titre: 'Écarter la tige', onglet: 'influence', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : LE CONTACT',
-      retenir: <>
-        <FContactBoule/>
-        {puces(<>Au <strong>contact</strong>, des électrons <strong>passent d’un corps à l’autre</strong> : avec une tige +, ils vont de la boule vers la tige.</>, <><strong>Exemple :</strong> une boule qui perd 3 électrons : q = +3e ≈ +4,8 × 10⁻¹⁹ C.</>)}
-      </>,
       texte: <>Écartez un peu la tige (au moins 2 cm) et observez le fil.</>,
       tache: { type: 'action', ok: okRepouss, label: 'Tige écartée (≥ 2 cm), boule chargée +', faire: () => setInfl({ tige: 'verre', d: 4, Q: Q_CONTACT }), consigne: 'Boule chargée +, tige à 2 cm ou plus' } },
     { id: 'rep2', titre: 'Après le contact', onglet: 'influence', focus: ['scene'],
@@ -534,11 +509,6 @@ export function SimulationElectrisation() {
       tache: { type: 'qcm', q: 'Les feuilles s’écartent parce que…', options: ['les électrons sont attirés vers la sphère par la tige + ; les deux feuilles, privées d’électrons, sont chargées + et se repoussent', 'la tige a cédé ses électrons aux feuilles', 'la gravitation de la tige attire les feuilles'], bonne: 0,
         expl: 'C’est l’influence électrostatique. Les deux feuilles portent des charges de même signe : elles se repoussent. La charge totale de l’électroscope reste nulle.', indice: "Sans contact, des électrons se déplacent dans l’électroscope selon le signe de la tige. Vers où (la sphère ou les feuilles) ? Quel est alors le signe de la charge des deux feuilles ?" } },
     { id: 'e3', titre: 'Éloigner la tige', onglet: 'electroscope', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : L’INFLUENCE SUR L’ÉLECTROSCOPE',
-      retenir: <>
-        <FInfElec/>
-        {puces(<>Les électrons libres du métal sont <strong>attirés</strong> par une tige + (ou <strong>repoussés</strong> par une tige −) : ils se déplacent dans l’électroscope.</>)}
-      </>,
       texte: <>Éloignez la tige (10 cm ou plus), toujours sans contact.</>,
       tache: { type: 'action', ok: okE3, label: 'Tige éloignée (≥ 10 cm), sans contact', faire: () => setEle({ tige: 'verre', d: 12, Q: 0 }), consigne: 'Tige en verre éloignée, électroscope toujours neutre' } },
     { id: 'e3q', titre: 'Sans contact : retour à la normale', onglet: 'electroscope', focus: ['scene'],
@@ -562,11 +532,6 @@ export function SimulationElectrisation() {
           `Réponse : +${Q_ELE} (en unité e).`],
         expl: `L’électroscope a perdu ${Q_ELE} électrons : q = +${Q_ELE}·e.`, indice: "Au contact, l’électroscope échange des électrons avec la tige. Compte combien manquent (ou sont en trop) et traduis-le en charge, en unités de e et avec le signe." } },
     { id: 'e5', titre: 'Écarter la tige', onglet: 'electroscope', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : LE CONTACT AVEC L’ÉLECTROSCOPE',
-      retenir: <>
-        <FContactElec/>
-        {puces(<>Au <strong>contact</strong>, des électrons passent de l’électroscope vers la tige, déficitaire en électrons.</>, <><strong>Piège :</strong> ne pas confondre influence (sans contact) et contact.</>)}
-      </>,
       texte: <>Éloignez la tige (10 cm ou plus) : l’électroscope est maintenant chargé.</>,
       tache: { type: 'action', ok: okE5, label: 'Tige éloignée, électroscope chargé +', faire: () => setEle({ tige: 'verre', d: 12, Q: Q_ELE }), consigne: 'Électroscope chargé +, tige à 10 cm ou plus' } },
     { id: 'e5q', titre: 'Les feuilles restent écartées', onglet: 'electroscope', focus: ['scene'],
@@ -581,11 +546,6 @@ export function SimulationElectrisation() {
       tache: { type: 'qcm', q: 'Les feuilles se referment parce que…', options: ['les électrons repoussés par la tige − descendent vers les feuilles et compensent leurs charges +', 'la tige en ébonite a neutralisé l’électroscope par contact', 'les feuilles ont perdu leurs protons'], bonne: 0,
         expl: 'Un électroscope chargé + voit ses feuilles se refermer quand on approche une tige −. Si on la rapproche encore, il arrive trop d’électrons : les feuilles se rouvrent, chargées −.', indice: "Les électrons de l’électroscope sont repoussés ou attirés selon le signe de la tige. Se déplacent-ils vers les feuilles ou loin d’elles ? Compare avec la charge des feuilles." } },
     { id: 'e7', titre: 'Encore plus près', onglet: 'electroscope', focus: ['reglages', 'scene'],
-      retenirTitre: 'À RETENIR : TIGE DE SIGNE OPPOSÉ',
-      retenir: <>
-        <FOpposeElec/>
-        {puces(<>Une tige − <strong>repousse</strong> les électrons libres vers les feuilles : ils compensent leurs charges +.</>)}
-      </>,
       texte: <>Rapprochez encore la tige en ébonite (jusqu’à 1 cm).</>,
       tache: { type: 'action', ok: okE7, label: 'Tige en ébonite à 1 cm', faire: () => setEle({ tige: 'ebonite', d: 1, Q: Q_ELE }), consigne: 'Feuilles écartées à nouveau, tige en ébonite très proche' } },
     { id: 'e7q', titre: 'Les feuilles se rouvrent', onglet: 'electroscope', focus: ['bilan'],
@@ -597,28 +557,28 @@ export function SimulationElectrisation() {
       retenir: <>
         <FBilanFrott/>
         <Formule><mi>q</mi><mo>=</mo><mo>±</mo><mi>n</mi><mo>×</mo><mi>e</mi><mspace width="1.5em"/><mi>e</mi><mo>=</mo><mn>1,602</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>19</mn></mrow></msup><mtext> C</mtext></Formule>
-        {puces(<>Par frottement, <strong>seuls les électrons se déplacent</strong> (les protons restent dans les noyaux) : le corps qui <strong>perd</strong> n électrons porte +n e, celui qui en <strong>gagne</strong> n porte −n e.</>, <>La <strong>charge totale du système</strong> (tige + tissu) reste <strong>nulle</strong>.</>)}
+        {puces(<>La charge se compte en unités de la <strong>charge élémentaire</strong> e.</>, <>La <strong>charge totale du système</strong> (tige + tissu) reste <strong>nulle</strong> : les électrons changent de corps, rien ne se crée.</>)}
       </>,
       texte: <>Vous savez interpréter une électrisation par frottement. Passez au parcours suivant, à l’exploration ou aux défis.</>, tache: null },
     { id: 'bilan2', titre: 'Le bilan', onglet: 'interaction', focus: [],
       retenirTitre: 'À RETENIR : INTERACTION ET CONTACT',
       retenir: <>
         <FDecharge/>
-        {puces(<>Deux corps de <strong>même signe se repoussent</strong>, de <strong>signes opposés s’attirent</strong> ; les deux forces sont <strong>réciproques</strong> (même norme, sens opposés).</>, <><strong>Dé-électrisation :</strong> une paille (−) qui touche une tige en verre (+) cède ses électrons en excès à la tige, qui en manquait ; les charges se compensent et la force disparaît.</>)}
+        {puces(<>Les deux forces entre deux corps chargés sont <strong>réciproques</strong> : même norme, sens opposés.</>, <><strong>Au contact</strong>, les charges se compensent (dé-électrisation) et la force disparaît.</>)}
       </>,
       texte: <>Vous savez prévoir attraction ou répulsion entre deux corps chargés. Passez au parcours suivant, à l’exploration ou aux défis.</>, tache: null },
     { id: 'bilan3', titre: 'Le bilan', onglet: 'influence', focus: [],
       retenirTitre: 'À RETENIR : INFLUENCE ET CONTACT',
       retenir: <>
         <FBilanInfl/>
-        {puces(<><strong>Influence</strong> (sans contact) : un conducteur neutre est attiré, sa charge totale reste nulle ; seule la répartition des charges change.</>, <><strong>Contact</strong> : des électrons passent d’un corps à l’autre ; avec une tige +, de la boule vers la tige ; avec une tige −, de la tige vers la boule. La boule prend la charge de <strong>même signe</strong> que la tige : elle est <strong>repoussée</strong>.</>)}
+        {puces(<><strong>Influence</strong> (sans contact) : le conducteur neutre est attiré, seule la répartition des charges change.</>, <><strong>Contact</strong> : des électrons passent d’un corps à l’autre ; la boule prend la charge de <strong>même signe</strong> que la tige et est <strong>repoussée</strong>.</>)}
       </>,
       texte: <>Vous savez distinguer influence et contact. Passez au parcours suivant, à l’exploration ou aux défis.</>, tache: null },
     { id: 'bravo', titre: 'Le bilan', onglet: 'electroscope', focus: [],
       retenirTitre: 'À RETENIR : LA MÉTHODE',
       retenir: <>
         <FBilanElec/>
-        {puces(<><strong>Méthode :</strong> dire quel corps gagne ou perd des électrons, en déduire les signes, puis attraction ou répulsion.</>, <><strong>Pièges :</strong> croire que les protons se déplacent ; confondre influence et contact ; neutre ≠ sans charges.</>, <>Les feuilles d’un électroscope s’écartent quand elles portent des charges de même signe ; chargé par contact, il le reste.</>)}
+        {puces(<><strong>Méthode :</strong> dire quel corps gagne ou perd des électrons, en déduire les signes, puis attraction ou répulsion.</>, <>Les feuilles d’un électroscope s’écartent quand elles portent des charges de <strong>même signe</strong> ; chargé par contact, il le reste.</>)}
       </>,
       texte: <>Vous savez interpréter les expériences d’électrisation. Essayez maintenant les défis.</>, tache: null },
   ];
