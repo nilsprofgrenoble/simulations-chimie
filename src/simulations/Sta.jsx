@@ -173,7 +173,7 @@ export function SimulationSta() {
       retenirTitre: 'À retenir : les carbanions', retenir: <><SvgAnionsCarte/><ul style={ULS}>
         <li>Un <strong>carbanion</strong> est stabilisé par les groupes <strong>attracteurs</strong>.</li>
         <li>Les groupes <strong>donneurs</strong> le déstabilisent : I &gt; II &gt; III, <strong>l’inverse</strong> des carbocations.</li>
-        <li>Pour un <strong>carbocation</strong>, c’est l’inverse : donneurs stabilisent, attracteurs déstabilisent.</li></ul></>,
+</ul></>,
       texte: <>On applique ces idées à un <strong>mécanisme fourni</strong> : l’addition de HBr sur un alcène. La première étape forme un carbocation intermédiaire ; deux voies sont possibles. L’intermédiaire <strong>le plus stable se forme le plus vite</strong>.</>,
       tache: { type: 'qcm', q: 'Quel carbocation se forme majoritairement à l’étape 1 ?', options: ['Celui de la voie B (classe II), car il est le moins encombré', 'Les deux se forment à parts égales, sans préférence', 'Celui de la voie A (classe III)', 'Aucun : l’étape 1 ne forme pas de carbocation du tout'], bonne: 2,
         expl: 'Le carbocation de classe III (voie A) est plus stable que celui de classe II (voie B) : il se forme le plus vite et donc majoritairement.',
@@ -186,7 +186,7 @@ export function SimulationSta() {
     { id: 'catalyseur', titre: 'Le rôle d’un catalyseur',
       retenirTitre: 'À retenir : le produit majoritaire', retenir: <><SvgProduitCarte/><ul style={ULS}>
         <li>Le mécanisme étant fourni, on compare les <strong>intermédiaires</strong> possibles.</li>
-        <li>Le plus <strong>stable</strong> se forme le plus <strong>vite</strong> : il conduit au <strong>produit majoritaire</strong>.</li>
+        <li>En général, le plus <strong>stable</strong> se forme le plus <strong>vite</strong> : il conduit au <strong>produit majoritaire</strong>.</li>
         <li>Le brome se fixe sur le <strong>carbone chargé</strong>.</li></ul></>,
       texte: <>Un <strong>catalyseur</strong> permet à la réaction de passer par un autre mécanisme, dont les étapes sont plus rapides. Il est consommé au début puis <strong>régénéré</strong> à la fin : il n’apparaît pas dans l’équation de la réaction.</>,
       tache: { type: 'qcm', q: 'Que fait un catalyseur ?', options: ['Il augmente la quantité maximale de produit que l’on peut former', 'Il accélère la réaction, puis il est régénéré', 'Il est entièrement consommé pendant la réaction pour former le produit', 'Il modifie la nature des réactifs de départ avant la réaction'], bonne: 1,

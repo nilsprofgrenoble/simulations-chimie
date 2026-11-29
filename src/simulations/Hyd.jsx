@@ -104,7 +104,7 @@ export function SimulationHyd() {
     { id: 'axe', titre: 'Qui précipite en premier ?',
       retenirTitre: 'À retenir : le pH de début de précipitation',
       retenir: <><SvgSeuilCarte/><ul style={ULS}>
-        <li>Pour M(OH)ₙ : <strong>Ks = [Mⁿ⁺] × [HO⁻]ⁿ</strong>, donc [HO⁻] de début = <strong><Frac haut={<>Ks</>} bas={<>c</>} /><sup>1/n</sup></strong> et <strong>pH = 14 + log [HO⁻]</strong>.</li>
+        <li>Pour M(OH)ₙ : <strong>Ks = [Mⁿ⁺] × [HO⁻]ⁿ</strong>, donc [HO⁻] de début = <strong><Frac haut={<>Ks</>} bas={<>c</>} /><sup>1/n</sup></strong> et <strong>pH = 14 + log [HO⁻]</strong> (à 25 °C).</li>
         <li>L’exposant n est le coefficient de HO⁻ : racine carrée pour M(OH)₂, racine cubique pour M(OH)₃.</li>
         <li>Plus Ks est petit (à même concentration et même formule), plus le pH de début est bas.</li></ul></>,
       texte: <>Sur l’axe de pH, une barre colorée montre pour chaque cation la zone où il précipite : elle commence au pH de début de précipitation. Ici Cr³⁺ (violet) et Ni²⁺ (vert) sont chacun à 1,0×10⁻²{NB}mol/L. Faites glisser la poignée, ou ajoutez la soude, et regardez quel solide apparaît en premier.</>,

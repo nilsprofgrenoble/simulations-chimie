@@ -150,7 +150,7 @@ export function SimulationBiot() {
     { id: 'longueur', titre: 'α est proportionnel à L',
       retenirTitre: 'À retenir : la loi de Biot',
       retenir: <><SvgBiotCarte/><ul style={ULS}>
-        <li><strong>α = [α] × L × C</strong>, avec L en dm et C en g/mL.</li>
+        <li><strong>α = [α] × L × C</strong>, avec L en dm et C en g/mL. Le pouvoir rotatoire spécifique [α] dépend de la température, de la longueur d’onde et du solvant.</li>
         <li>[α] s’exprime en <strong>°·dm⁻¹·g⁻¹·mL</strong>.</li>
         <li>α est <strong>proportionnel</strong> à L et à C.</li></ul></>,
       texte: <>Gardons le camphre dextrogyre à C = 0,10 g/mL ([α] = +44). Faites glisser <strong>l’extrémité de la cuve</strong> (la poignée rouge) : le cadran affiche maintenant la valeur de α. Observez comment α varie avec L, puis réglez L pour lire <strong>α = +17,6°</strong>.</>,
