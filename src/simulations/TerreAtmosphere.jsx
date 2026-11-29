@@ -108,7 +108,7 @@ export function SimulationTerreAtmosphere() {
     { id: 'temperature', titre: 'La température d’équilibre', focus: [], retenirTitre: 'L’équilibre et la loi de Stefan-Boltzmann', retenir: <>
         <SvgCarteEquilibre/>
         <ul style={ULS}>
-          <li>À température constante : P<sub>émise</sub> = P<sub>absorbée</sub>, soit σ × T⁴ = P<sub>abs</sub>.</li>
+          <li>À température constante : P<sub>émise</sub> = P<sub>absorbée</sub>, soit σ × T⁴ = P<sub>abs</sub> (par m², en modélisant la Terre en <strong>corps noir</strong> pour l’émission).</li>
           <li>T s’exprime en kelvins : T (K) = θ (°C) + 273.</li>
           <li>Moyen de s’en souvenir : <strong>« ce qui rentre = ce qui sort »</strong>. Idée fausse : « pas de variation de température, donc pas d’échange d’énergie ». Vrai : la Terre échange sans cesse, mais reçoit autant qu’elle émet.</li>
         </ul></>,
