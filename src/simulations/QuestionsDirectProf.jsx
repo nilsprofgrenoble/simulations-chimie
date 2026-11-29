@@ -4,13 +4,14 @@ import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
+import { ClassementDirect } from "./ClassementDirect";
 import { FigureDirect } from "./DirectFigures";
 import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
-  seanceActive, creerSeance, terminerSeance, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
+  seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « QUESTIONS EN DIRECT » du suivi professeur (supabase/26-questions-direct.sql).
@@ -378,6 +379,7 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
 export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
+  const [final, setFinal] = useState(null);   // écran de fin : classement projeté une fois la séance terminée
   const [brouillons, setBrouillons] = useState([]), [apercus, setApercus] = useState(() => new Set());
   const [duree, setDuree] = useState(0), [auto, setAuto] = useState(false), [depart, setDepart] = useState({ qid: null, debut: 0 });   // minuteur : durée (s), fermeture automatique, instant d'ouverture vu par cet appareil
   const occupeRef = useRef(false), questionsRef = useRef([]);
@@ -458,6 +460,15 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
     setQuestions(qs => qs.map(x => (x.id === a.id ? a : x.id === b.id ? b : x)).sort((x, y) => x.ordre - y.ordre));
   });
   const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  const terminerEtClasser = () => {
+    if (!window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
+    agir(async () => {
+      await terminerSeance(seance.id);
+      let lignes = []; try { lignes = await classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
+      setFinal({ lignes: lignes || [] }); setProjection(false);
+    });
+  };
+  const fermerFinal = () => { setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
   const ajouter = q => agir(async () => { const row = await ajouterQuestion(seance.id, { ...q, ordre: Math.max(0, ...questions.map(x => x.ordre)) + 1 }); setQuestions(qs => [...qs, row]); return true; });
   const ajouterBanque = liste => agir(async () => {
     let ordre = Math.max(0, ...questions.map(x => x.ordre)); const rows = [];
@@ -500,7 +511,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
     : focus.etat === 'ouverte' ? { lib: 'Fermer les réponses', couleur: '#c2410c', fn: () => changer(focus, 'fermee') }
     : focus.etat === 'fermee' ? { lib: 'Afficher la correction', couleur: VERT, fn: () => changer(focus, 'corrigee') }
     : suivante ? { lib: 'Question suivante', couleur: ACCENT, fn: () => setFocusId(suivante.id) }
-    : { lib: 'Dernière question', couleur: GRIS, fn: null };
+    : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaire = focus?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(focus, 'ouverte') } : null;
   const premiereAProjeter = () => { const f = questions.find(x => x.etat === 'ouverte') || questions.find(x => x.etat === 'prete') || questions[0]; if (f) { setFocusId(f.id); setProjection(true); } };
   return (
@@ -520,7 +531,8 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
               </>
             : <>
                 {questions.length > 0 && <button type="button" data-projeter-seance onClick={premiereAProjeter} style={styleBouton(true, ACCENT)}><Pic n="eye"/>Projeter la séance</button>}
-                <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer la séance</button>
+                <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(true, VERT)}>Terminer et montrer le classement</button>
+                <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
               </>}
         </span>
       </div>
@@ -563,6 +575,16 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
+      {final && createPortal(
+        <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
+          <div style={{ maxWidth: 900, width: '100%', margin: '0 auto' }}>
+            <div style={{ fontSize: 'clamp(20px, 2.2vw, 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>Séance terminée : bravo à toute la classe !</div>
+            {final.lignes.length > 0
+              ? <ClassementDirect lignes={final.lignes} gros />
+              : <p style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
+          </div>
+          <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>Fermer et revenir au bilan</button>
+        </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
       {projection && focus && <Projection onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
