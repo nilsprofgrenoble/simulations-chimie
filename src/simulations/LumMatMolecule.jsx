@@ -14,7 +14,7 @@ const LEG = {
 export function LegendeMolecule({ type = null }) { return <div style={{ fontSize: 13, color: K.txt, lineHeight: 1.5, marginTop: 6 }}>{LEG[type ?? 'aucune']}</div>; }
 
 // type : 'el' | 'vib' | 'rot' | null ; t : temps de lecture en s (null = molécule au repos)
-export function MoleculeEau({ type = null, t = null }) {
+export function MoleculeEau({ type = null, t = null, lam = 550 }) {
   const cx = 150, cy = 70, L0 = 50, a = 52.25 * Math.PI / 180;
   const tc = t == null ? null : t % PERIODE, apres = tc != null && tc >= T_ABS ? tc - T_ABS : null;
   const rampe = apres == null ? 0 : Math.min(1, apres / 0.4);
@@ -24,9 +24,9 @@ export function MoleculeEau({ type = null, t = null }) {
   const H1 = [-Math.sin(a) * L, Math.cos(a) * L], H2 = [Math.sin(a) * L, Math.cos(a) * L];
   const exc = type === 'el' && apres != null, pulse = exc ? 0.75 + 0.25 * Math.sin(apres * 6) : 0;
   const nuage = exc ? 46 + 14 * rampe : 46;
-  // photon qui arrive par la gauche jusqu'à la molécule, puis disparaît (absorbé)
+  // onde incidente : un train d'ondes qui avance vers la molécule puis est absorbé ; la longueur d'onde dessinée suit λ (échelle log)
   const pf = tc != null && tc < T_ABS && type ? tc / T_ABS : null;
-  const px = pf == null ? null : 12 + (cx - 74 - 12) * pf;
+  const front = pf == null ? null : 8 + (cx - nuage - 6 - 8) * pf, lv = 9 + 30 * (Math.log10(Math.max(100, Math.min(1e7, lam))) - 2) / 5;
   const col = type ? COUL[type] : K.gris;
   return (
     <svg role="img" aria-label={`Molécule d'eau : ${LEG[type ?? 'aucune']}`} viewBox="0 0 300 168" width="100%" style={{ ...svgStyle, maxWidth: 340, background: '#fff', border: `1px solid ${K.clair}`, borderRadius: 10 }}>
@@ -44,7 +44,8 @@ export function MoleculeEau({ type = null, t = null }) {
       </g>
       {type === 'rot' && apres != null && <path d={`M ${cx + 58} ${cy - 8} A 58 58 0 0 0 ${cx + 10} ${cy - 57}`} fill="none" stroke={K.rot} strokeWidth="3" markerEnd="url(#lm-pt)" opacity={rampe}/>}
       {type === 'rot' && <defs><marker id="lm-pt" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={K.rot}/></marker></defs>}
-      {px != null && <g><path d={`M ${px - 22} ${cy} q 5.5 -9 11 0 t 11 0 t 11 0 t 11 0`} fill="none" stroke={col} strokeWidth="3" strokeLinecap="round" opacity="0.85"/><circle cx={px + 22} cy={cy} r="5" fill={col}/></g>}
+      {front != null && (() => { const x0 = Math.max(6, front - 100), pts = []; for (let x = x0; x <= front; x += 2) { const e = Math.min(1, (x - x0) / 40) * (x > front - 6 ? (front - x) / 6 : 1); pts.push(`${x.toFixed(1)},${(cy - 15 * e * Math.sin(2 * Math.PI * (x - front) / lv)).toFixed(1)}`); }
+        return <g><polyline points={pts.join(' ')} fill="none" stroke={col} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><circle cx={front} cy={cy} r="3.5" fill={col}/></g>; })()}
       <text x="150" y="162" textAnchor="middle" fontSize="10" fill={K.gris}>schéma qualitatif (mouvements réels bien plus rapides)</text>
     </svg>);
 }

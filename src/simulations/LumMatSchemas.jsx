@@ -9,8 +9,11 @@ const Frac = (x, y, n, d, o = {}) => [T(x, y - 4, n, { size: o.size ?? 13, ...o 
 // ---------- échelle des longueurs d'onde (log) ----------
 const BANDES = [[100, 400, '#c4b5fd', 'UV'], [400, 780, null, 'visible'], [780, 2500, '#fecaca', 'proche IR'], [2500, 20000, '#fdba74', 'IR moyen'], [20000, 1e7, '#99f6e4', 'IR lointain, micro-ondes']];
 const lx = l => 20 + (Math.log10(Math.max(100, Math.min(1e7, l))) - 2) / 5 * 300;
-export function SceneEchelle({ lam }) {
-  return (<svg role="img" aria-label="Échelle des longueurs d'onde et nature des transitions" viewBox="0 0 340 186" width="100%" style={svgStyle}>
+export function SceneEchelle({ lam, onChoisir = null }) {
+  // exploration : on clique ou on glisse sur l'échelle pour placer le photon (sans onChoisir : schéma seul)
+  const choisir = e => { const r = e.currentTarget.getBoundingClientRect(), u = Math.max(0, Math.min(1, ((e.clientX - r.left) / r.width * 340 - 20) / 300)); onChoisir(10 ** (2 + u * 5)); };
+  const evts = onChoisir ? { onPointerDown: e => { if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); choisir(e); }, onPointerMove: e => { if (e.buttons === 1) choisir(e); } } : {};
+  return (<svg role="img" aria-label="Échelle des longueurs d'onde et nature des transitions" viewBox="0 0 340 186" width="100%" style={onChoisir ? { ...svgStyle, cursor: 'pointer', touchAction: 'pan-y', userSelect: 'none' } : svgStyle} {...evts}>
     <defs><linearGradient id="lm-arc" x1="0" x2="1">{[400, 450, 500, 550, 600, 650, 700, 780].map((l, i) => <stop key={l} offset={`${i / 7 * 100}%`} stopColor={couleurLam(Math.min(l, 700))}/>)}</linearGradient></defs>
     {BANDES.map(([a, b, col, nom]) => <rect key={nom} x={lx(a)} y="62" width={lx(b) - lx(a)} height="20" fill={col ?? 'url(#lm-arc)'} stroke="#94a3b8" strokeWidth="0.8"/>)}
     {T(lx(100) + 18, 100, 'UV', { size: 12 })}{T(lx(590) - 6, 116, 'visible', { size: 12 })}{T(lx(1400) + 8, 100, 'proche IR', { size: 12 })}{T(lx(7000), 116, 'IR moyen', { size: 12 })}{T(lx(1.5e6), 100, 'IR lointain, micro-ondes', { size: 12 })}
@@ -18,7 +21,7 @@ export function SceneEchelle({ lam }) {
     <line x1={lx(2500) + 2} y1="128" x2={lx(20000) - 2} y2="128" stroke={K.vib} strokeWidth="2.5"/>{T(lx(7000) + 8, 144, 'vibration', { size: 12, fill: K.vib, gras: true })}
     <line x1={lx(20000) + 2} y1="128" x2={lx(1e7)} y2="128" stroke={K.rot} strokeWidth="2.5"/>{T(lx(1.5e6), 144, 'rotation', { size: 12, fill: K.rot, gras: true })}
     {[[100, '100 nm'], [1000, '1 µm'], [1e4, '10 µm'], [1e5, '100 µm'], [1e6, '1 mm']].map(([l, t]) => <g key={t}><line x1={lx(l)} y1="82" x2={lx(l)} y2="88" stroke={K.gris}/>{T(lx(l), 162, t, { size: 11, fill: K.gris })}<line x1={lx(l)} y1="148" x2={lx(l)} y2="152" stroke="none"/></g>)}
-    {lam != null && <g><line x1={lx(lam)} y1="30" x2={lx(lam)} y2="82" stroke="#0f172a" strokeWidth="2.2"/><polygon points={`${lx(lam) - 5},30 ${lx(lam) + 5},30 ${lx(lam)},40`} fill="#0f172a"/>
+    {lam != null && <g><line x1={lx(lam)} y1="30" x2={lx(lam)} y2="82" stroke="#0f172a" strokeWidth="2.2"/><polygon points={`${lx(lam) - 5},30 ${lx(lam) + 5},30 ${lx(lam)},40`} fill="#0f172a"/>{onChoisir && <circle cx={lx(lam)} cy={72} r="8" fill="#fff" stroke="#0f172a" strokeWidth="2.4"/>}
       {T(Math.max(40, Math.min(300, lx(lam))), 22, lam >= 1000 ? `λ = ${fr(lam / 1000, lam >= 1e5 ? 0 : 1)} µm` : `λ = ${fr(lam, 0)} nm`, { size: 13, gras: true })}</g>}
     {T(170, 180, 'échelle logarithmique', { size: 11, fill: K.gris })}
   </svg>);
