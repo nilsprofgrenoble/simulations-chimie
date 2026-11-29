@@ -17,23 +17,23 @@ const qcm = (id, cap, niv, enonce, choix, bonne, explication, extra = {}) => ({ 
 const num = (id, cap, niv, enonce, unite, calcul, attendue, explication, tol = 2, extra = {}) => ({ id, cap, niv, type: 'num', enonce, unite, calcul, attendue, tol_rel: tol / 100, explication, ...extra });
 
 // ── TSTL SPCL · Systèmes et procédés · Transport des fluides (programme_SPCL_TSTL, « Transport et transformation des flux de matière ») ──
-// Sous-thèmes du chapitre (filtre de la banque) ; chaque capacité porte la clé de son sous-thème en 3e position
+// Sous-thèmes du chapitre (filtre de la banque) ; chaque capacité porte en 3e position la clé de son sous-thème de filtre et en 4e position l'identifiant du sous-thème du site (src/sousThemes.js) : c'est lui qui sert aux conseils « à retravailler »
 export const THEMES_FLUIDES = [['debits', 'Débits'], ['pression', 'Pression et statique des fluides'], ['bernoulli', 'Bernoulli et effet Venturi'], ['pertes', 'Pertes de charge'], ['pompe', 'Pompe : rôle, puissance, rendement']];
 export const CAPACITES_FLUIDES = [
-  ['debit-masse', 'Exprimer la relation entre débit massique et débit volumique.', 'debits'],
-  ['debit-vitesse', 'Exprimer la relation entre le débit volumique d’un fluide et sa vitesse d’écoulement.', 'debits'],
-  ['conservation', 'Exploiter la conservation du débit pour des écoulements permanents incompressibles.', 'debits'],
-  ['force', 'Exploiter la relation entre la force de pression, la pression et la surface.', 'pression'],
-  ['statique', 'Utiliser le principe fondamental de la statique des fluides incompressibles.', 'pression'],
-  ['mesure', 'Capacité expérimentale : mesurer une pression.', 'pression'],
-  ['bernoulli', 'Exploiter le théorème de Bernoulli pour un fluide incompressible.', 'bernoulli'],
-  ['venturi', 'Expliquer l’effet Venturi et citer des applications.', 'bernoulli'],
-  ['bernoulli-pertes', 'Exploiter le théorème de Bernoulli avec pertes de charges.', 'pertes'],
-  ['pertes-docs', 'Étudier les pertes d’énergie dans un circuit hydraulique et mettre en évidence l’influence de quelques paramètres : vitesse d’écoulement, longueur et section de la canalisation, singularités.', 'pertes'],
-  ['pompe-role', 'Expliquer le rôle d’une pompe.', 'pompe'],
-  ['bernoulli-pompe', 'Exploiter le théorème de Bernoulli avec une pompe.', 'pompe'],
-  ['puissance', 'Définir et exploiter l’expression de la puissance utile (puissance hydraulique) et absorbée.', 'pompe'],
-  ['rendement', 'Définir et évaluer le rendement d’une pompe, la puissance électrique absorbée étant fournie.', 'pompe'],
+  ['debit-masse', 'Exprimer la relation entre débit massique et débit volumique.', 'debits', 'debit'],
+  ['debit-vitesse', 'Exprimer la relation entre le débit volumique d’un fluide et sa vitesse d’écoulement.', 'debits', 'conservation'],
+  ['conservation', 'Exploiter la conservation du débit pour des écoulements permanents incompressibles.', 'debits', 'conservation'],
+  ['force', 'Exploiter la relation entre la force de pression, la pression et la surface.', 'pression', 'statique'],
+  ['statique', 'Utiliser le principe fondamental de la statique des fluides incompressibles.', 'pression', 'statique'],
+  ['mesure', 'Capacité expérimentale : mesurer une pression.', 'pression', 'mesure'],
+  ['bernoulli', 'Exploiter le théorème de Bernoulli pour un fluide incompressible.', 'bernoulli', 'bernoulli'],
+  ['venturi', 'Expliquer l’effet Venturi et citer des applications.', 'bernoulli', 'bernoulli'],
+  ['bernoulli-pertes', 'Exploiter le théorème de Bernoulli avec pertes de charges.', 'pertes', 'pertes'],
+  ['pertes-docs', 'Étudier les pertes d’énergie dans un circuit hydraulique et mettre en évidence l’influence de quelques paramètres : vitesse d’écoulement, longueur et section de la canalisation, singularités.', 'pertes', 'pertes'],
+  ['pompe-role', 'Expliquer le rôle d’une pompe.', 'pompe', 'pompe'],
+  ['bernoulli-pompe', 'Exploiter le théorème de Bernoulli avec une pompe.', 'pompe', 'pompe'],
+  ['puissance', 'Définir et exploiter l’expression de la puissance utile (puissance hydraulique) et absorbée.', 'pompe', 'pompe'],
+  ['rendement', 'Définir et évaluer le rendement d’une pompe, la puissance électrique absorbée étant fournie.', 'pompe', 'pompe'],
 ];
 
 const QUESTIONS_FLUIDES = [
@@ -100,9 +100,15 @@ export const BANQUE_DIRECT = {
   'tstl-fluides': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Transport des fluides', themes: THEMES_FLUIDES, capacites: CAPACITES_FLUIDES, questions: QUESTIONS_FLUIDES },
 };
 
+// Chaque question porte le chapitre et le sous-thème du site (pour les conseils « à retravailler » de la fin de séance)
+for (const [chapitre, B] of Object.entries(BANQUE_DIRECT)) {
+  const st = Object.fromEntries(B.capacites.map(c => [c[0], c[3]]));
+  B.questions = B.questions.map(q => ({ ...q, chapitre, theme: st[q.cap] }));
+}
+
 // Question de la banque → ligne prête à être ajoutée à une séance (propositions mélangées sauf fixe: true)
 export function versQuestion(bq, hasard = Math.random) {
-  const base = { type: bq.type, enonce: bq.enonce, explication: bq.explication || null, figure: bq.figure || null };
+  const base = { type: bq.type, enonce: bq.enonce, explication: bq.explication || null, figure: bq.figure || null, chapitre: bq.chapitre || null, theme: bq.theme || null };
   if (bq.type === 'qcm') {
     const m = bq.fixe ? { choix: bq.choix, bonne: bq.bonne } : melanger(bq.choix, bq.bonne, hasard);
     return { ...base, choix: m.choix, bonne: m.bonne };

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { BANQUE_DIRECT, versQuestion } from './directBanque.js';
 import { decouperTexte } from './directCalculs.js';
 import { CLES_FIGURES } from './directFiguresListe.js';
+import { sousThemesDe } from '../sousThemes.js';
 
 // balisage des formules : aucun reste de balise dans le texte affiché
 const propre = (t, ou) => {
@@ -23,6 +24,8 @@ assert.equal(decouperTexte('\\vec{F}')[0].k, 'vec');
 let nbQ = 0;
 for (const [chap, B] of Object.entries(BANQUE_DIRECT)) {
   const themes = new Set(B.themes.map(x => x[0])); B.capacites.forEach(c => assert.ok(themes.has(c[2]), `${chap} : sous-thème inconnu pour ${c[0]}`)); B.themes.forEach(x => assert.ok(B.capacites.some(c => c[2] === x[0]), `${chap} : sous-thème « ${x[0]} » vide`));
+  const stSite = new Set(sousThemesDe(chap).map(x => x.id)); assert.ok(stSite.size > 0, `${chap} : chapitre sans sous-thèmes sur le site`);
+  B.capacites.forEach(c => assert.ok(stSite.has(c[3]), `${chap} : la capacité ${c[0]} doit pointer vers un sous-thème du site (reçu : ${c[3]})`));
   const caps = new Set(B.capacites.map(c => c[0])), vus = new Set(), couvertes = new Set();
   let plusLongue = 0, nbQcm = 0;
   for (const q of B.questions) {
@@ -52,7 +55,7 @@ for (const [chap, B] of Object.entries(BANQUE_DIRECT)) {
       assert.ok(Math.abs(v - q.attendue) / Math.abs(v) < 0.005, `${ou} : valeur attendue ${q.attendue} ≠ valeur recalculée ${v}`);
       assert.ok(q.tol_rel >= 0.01 && q.tol_rel <= 0.05, `${ou} : tolérance`);
       assert.ok(q.unite && q.unite.length <= 20, `${ou} : unité`);
-      const r = versQuestion(q); assert.equal(r.attendue, q.attendue); assert.equal(r.unite, q.unite);
+      const r = versQuestion(q); assert.equal(r.chapitre, chap); assert.ok(stSite.has(r.theme)); assert.equal(r.attendue, q.attendue); assert.equal(r.unite, q.unite);
     }
   }
   caps.forEach(c => assert.ok(couvertes.has(c), `${chap} : aucune question pour la capacité « ${c} »`));

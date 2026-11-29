@@ -80,3 +80,13 @@ export function decouperTexte(t) {
   return parts;
 }
 
+
+// ── Fin de séance : message bienveillant selon les étoiles (jamais de « raté », même à 0 étoile) ──
+export function messageBilan(b) {
+  if (b.etoiles >= 3) return 'Excellent travail !';
+  if (b.etoiles === 2) return 'Bien joué : tu as compris l’essentiel.';
+  if (b.etoiles === 1) return 'Merci d’avoir participé ! Chaque question te fait progresser.';
+  return 'Tu n’as pas pu répondre à toutes les questions : ce n’est pas grave, on y revient ensemble.';
+}
+// Un conseil « à retravailler » est fait quand l'élève a réussi, depuis la séance, un exercice du sous-thème (dansTheme(cle) → booléen)
+export const conseilFait = (conseil, lignes, dansTheme) => (lignes || []).some(l => l.reussi && l.maj && l.maj > conseil.cree_le && dansTheme(l.cle));

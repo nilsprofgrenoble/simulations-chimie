@@ -997,7 +997,7 @@ export default function App() {
       <main style={{ ...styles.main, padding: 'clamp(8px, 2vw, 20px)', animation: 'jeu-entree .7s ease-out .1s both' }}>
         <div id="zone-simulation" style={{ textAlign: 'left', flex: 1 }}><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
         <ToastRecompense naviguer={naviguer} />
-        <BandeauDirect />
+        <BandeauDirect naviguer={naviguer} />
       </main>
     </div>);
 
@@ -1061,7 +1061,7 @@ export default function App() {
               </div>}
         </div>
         <ToastRecompense naviguer={naviguer} />
-        <BandeauDirect />
+        <BandeauDirect naviguer={naviguer} />
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
         <Calculatrice activeId={activeId} />
         <PiedDePage naviguer={naviguer} energyUrl={ENERGY_URL} />

@@ -123,6 +123,8 @@ function Tuiles({ A, lignes }) {
     </div>);
 }
 
+import { SeancesDirectEleve } from './SeancesDirectEleve';
+
 export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }) {
   const items = useMemo(() => [...tousLesExercices(), ...etiquettesDefis().map(d => ({ cle: d.cle, comp: 'DÉFI', titre: d.titre, sim: d.sim }))], []);
   const A = useMemo(() => analyser(items, lignes), [items, lignes]);
@@ -137,6 +139,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
   if (!PROFIL_PAR_ETAPES) {
     return (<>
       <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} />
+      <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
       <Carnet lignes={lignes} naviguer={naviguer} />
       <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />
       <MonPseudo naviguer={naviguer} apercu={apercu ? { moi: apercu.classe?.moi ?? null } : false} onChange={() => setVPseudo(v => v + 1)} />
@@ -181,6 +184,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
               </div>)}
             {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
             {fiches}
+            <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
               ? (aDesDevoirs && (

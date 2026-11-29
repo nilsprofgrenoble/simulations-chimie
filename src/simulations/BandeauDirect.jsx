@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession, estEleve } from "../serveur";
-import { styleBouton } from "../commun";
+import { styleBouton, Etoiles } from "../commun";
+import { chapitreDe, allerChapitre } from "../chapitres";
 import { TexteDirect, CorrectionDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
-import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre } from "./direct";
+import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan } from "./direct";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -31,21 +32,37 @@ function Repartition({ q }) {
     </div>);
 }
 
-export function BandeauDirect() {
+export function BandeauDirect({ naviguer }) {
   const sess = useSession();
   const eleve = estEleve(sess);
-  const [data, setData] = useState(null), [ferme, setFerme] = useState(null);
+  const [data, setData] = useState(null), [ferme, setFerme] = useState(null), [fin, setFin] = useState(null);
   const rafraichir = useRef(() => {});
 
   useEffect(() => {
     if (!eleve) return undefined;
-    let vivant = true, timer = null, enCours = false, arret = false;
+    let vivant = true, timer = null, enCours = false, arret = false, avait = false;
     const tour = async () => {
       if (!vivant || enCours || arret) return;
       enCours = true; clearTimeout(timer);
       let delai = 15000;
       if (!document.hidden) {
-        try { const d = await questionCourante(); if (vivant) { setData(d); delai = d?.seance ? 2500 : 15000; } }
+        try {
+          const d = await questionCourante();
+          if (vivant) {
+            setData(d); delai = d?.seance ? 2500 : 15000;
+            if (d?.seance) avait = true;
+            else if (avait) {                                  // la séance vient d'être terminée : étoiles et conseils calculés par le serveur
+              avait = false;
+              setTimeout(async () => {
+                try {
+                  const [bs, cs] = await Promise.all([mesBilans(), mesConseils()]);
+                  const b0 = bs[0];
+                  if (vivant && b0 && Date.now() - new Date(b0.cree_le).getTime() < 10 * 60 * 1000) setFin({ bilan: b0, conseils: cs.filter(c => c.seance_id === b0.seance_id) });
+                } catch { /* pas de bilan : sans importance */ }
+              }, 1500);
+            }
+          }
+        }
         catch (e) { if (e?.statut === 404) arret = true; delai = 60000; }          // fonction pas encore installée : on s'arrête
       }
       enCours = false;
@@ -58,7 +75,9 @@ export function BandeauDirect() {
     return () => { vivant = false; clearTimeout(timer); document.removeEventListener('visibilitychange', visible); };
   }, [eleve]);
 
-  if (!eleve || !data?.seance) return null;
+  if (!eleve) return null;
+  if (fin) return <FinSeance fin={fin} naviguer={naviguer} onFermer={() => setFin(null)} />;
+  if (!data?.seance) return null;
   const q = data.question;
   if (!q) {
     return <div data-direct-attente role="status" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 2400, background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 14, padding: '8px 12px', fontSize: 13.5, color: GRIS, boxShadow: '0 2px 10px rgba(15,23,42,.15)' }}>Séance en cours : {data.titre}. La prochaine question arrive.</div>;
@@ -134,6 +153,48 @@ function Panneau({ q, rafraichir, onFermer }) {
               </>)}
             {msg && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, marginTop: 8 }}>{msg}</div>}
           </>)}
+      </div>
+    </section>);
+}
+
+// ── Fin de séance : étoiles (règle bienveillante calculée par le serveur) et ce qu'il peut retravailler ──
+function FinSeance({ fin, naviguer, onFermer }) {
+  const { bilan, conseils } = fin;
+  const [noms, setNoms] = useState({});
+  useEffect(() => {
+    let vivant = true;
+    import('../sousThemes').then(m => {
+      const o = {};
+      conseils.forEach(c => { const st = m.sousThemesDe(c.chapitre).find(x => x.id === c.theme); if (st) o[c.id] = { nom: st.nom, capacite: st.capacite }; });
+      if (vivant) setNoms(o);
+    }).catch(() => {});
+    return () => { vivant = false; };
+  }, [conseils]);
+  const liste = conseils.filter(c => noms[c.id]);
+  return (
+    <section data-direct-fin role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2600, background: '#fff', borderTop: `4px solid ${VERT}`, boxShadow: '0 -6px 24px rgba(15,23,42,.25)', maxHeight: '88vh', overflow: 'auto', textAlign: 'left', padding: '14px 16px calc(16px + env(safe-area-inset-bottom))' }}>
+      <div style={{ maxWidth: 640, margin: '0 auto', display: 'grid', gap: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <b style={{ color: VERT, fontSize: 15 }}>Séance terminée · {bilan.titre}</b>
+          <button type="button" onClick={onFermer} style={{ ...styleBouton(false, GRIS), padding: '4px 10px', fontSize: 13 }}>Fermer</button>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          {bilan.etoiles > 0 ? <span style={{ fontSize: 34 }}><Etoiles n={bilan.etoiles} /></span> : <span style={{ fontSize: 34 }} aria-hidden="true">🌱</span>}
+          <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
+            <div style={{ color: GRIS, fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
+        </div>
+        {liste.length > 0 && (
+          <div data-direct-conseils style={{ background: '#f1f5f9', borderRadius: 14, padding: '10px 14px' }}>
+            <b style={{ fontSize: 15 }}>Pour consolider, tu peux retravailler :</b>
+            <ul style={{ margin: '6px 0 0', paddingLeft: 20, display: 'grid', gap: 8 }}>
+              {liste.map(c => (
+                <li key={c.id}><b>{noms[c.id].nom}</b><div style={{ color: GRIS, fontSize: 13.5 }}>{noms[c.id].capacite}</div>
+                  {chapitreDe(c.chapitre) && naviguer && <button type="button" onClick={() => { onFermer(); allerChapitre(naviguer, c.chapitre); window.scrollTo?.({ top: 0 }); }} style={{ ...styleBouton(false, ACCENT), padding: '4px 12px', fontSize: 13.5, marginTop: 4 }}>Ouvrir le chapitre « {chapitreDe(c.chapitre).label} »</button>}
+                </li>))}
+            </ul>
+            <div style={{ color: GRIS, fontSize: 13, marginTop: 8 }}>Ces conseils restent dans ton profil.</div>
+          </div>)}
+        {naviguer && <div><button type="button" onClick={() => { onFermer(); naviguer(39); window.scrollTo?.({ top: 0 }); }} style={styleBouton(true, ACCENT)}>Voir dans mon profil</button></div>}
       </div>
     </section>);
 }
