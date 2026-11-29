@@ -454,23 +454,6 @@ export function SimulationForcesVecteurs() {
           'P = 1 × 1,6 = 1,6 N.'],
         expl: 'P = 1 × 1,6 ≈ 1,6 N : six fois moins que sur Terre.', indice: "Même formule du poids, P = m × g, mais avec la valeur de g de la Lune donnée dans l’énoncé." } },
     { id: 'grav', titre: 'L’interaction gravitationnelle', depart: () => voirPoids('terre', 1, 0),
-      retenirTitre: 'À RETENIR : LE POIDS SELON L’ASTRE',
-      retenir: <>
-        <Schema aria="Un même objet de 2 kg sur la Terre, sur Mars et sur la Lune : la flèche du poids est la plus longue sur la Terre (19,6 newtons), plus courte sur Mars (7,4 newtons), très courte sur la Lune (3,2 newtons)" h={208}>
-          <T x={180} y={22} a="middle" s={15} w={700}>même objet de 2,0 kg</T>
-          {[[60, 'Terre', 98, '19,6 N'], [180, 'Mars', 37, '7,4 N'], [300, 'Lune', 16, '3,2 N']].map(([x, n, L, v]) => <g key={n}>
-            <circle cx={x} cy="44" r="8" fill="#fde68a" stroke="#92400e" strokeWidth="2"/>
-            <Fl x1={x} y1={52} x2={x} y2={52 + L} c="#c2410c" w={4}/><TV x={x + 10} y={52 + L / 2 + 6} c="#c2410c" s={16}>P</TV>
-            <T x={x} y={172} a="middle" s={15} w={700}>{n}</T><T x={x} y={192} a="middle" s={15} c="#c2410c" w={700}>{v}</T></g>)}
-          <line x1="10" y1="152" x2="350" y2="152" stroke={GRIS} strokeWidth="2" strokeDasharray="5 4"/>
-        </Schema>
-        <Cle>Même masse partout, poids différent : le poids dépend de g.</Cle>
-        <Formule><mi>P</mi><mo>=</mo><mi>m</mi><mo>×</mo><mi>g</mi><mspace width="1.5em"/><mi>g</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mo>×</mo><mi>M</mi></mrow><msup><mi>R</mi><mn>2</mn></msup></mfrac></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Le <strong>poids</strong> est la force d’attraction de l’astre sur l’objet : <strong>P = m × g</strong> (m en kg, g en N·kg⁻¹ : 9,8 sur Terre, 3,7 sur Mars, 1,6 sur la Lune).</li>
-          <li>La <strong>masse</strong> est la même partout ; le <strong>poids</strong> change avec l’astre. <strong>Hypothèses :</strong> astre sphérique, rotation négligée.</li>
-        </ul>
-      </>,
       texte: <>Deux objets de masses m<sub>A</sub> et m<sub>B</sub>, dont les centres sont distants de d, s’attirent avec des forces de même intensité : <strong>F = {avecIndices('frac(G × m_A × m_B|d²)')}</strong>, avec G = {sci(G)} N·m²·kg⁻². Le poids est cette force pour un objet proche de la surface d’un astre. En <strong>vecteurs</strong>, la force exercée par A sur B est dirigée vers A : <Fn a="A" r="B" vec/> = − ({avecIndices('frac(G × m_A × m_B|d²)')}) <Vec c="u"/>, avec <Vec c="u"/> le vecteur de longueur 1 dirigé de A vers B.
         <ExempleResolu>Si la distance d <strong>double</strong>, d² est multiplié par 4 : la force est <strong>divisée par 4</strong>. Regardez la valeur de g quand vous augmentez l’altitude.</ExempleResolu></>,
       tache: { type: 'qcm', q: 'Si la distance entre deux astres est multipliée par 3, la force gravitationnelle…', options: ['est divisée par 9', 'est divisée par 3', 'est multipliée par 3', 'ne change pas'], bonne: 0, expl: 'F est proportionnelle à 1/d² : d × 3 donne frac(F|9).', indice: "La force gravitationnelle est F = frac(G × M × m|d²). Essaie avec une distance d, puis avec 3 d : que devient le dénominateur ?" } },

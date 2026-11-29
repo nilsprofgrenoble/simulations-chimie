@@ -387,15 +387,6 @@ export function SimulationPrincipeInertie() {
         À vous : regardez les flèches de la caisse lancée.</>,
       tache: { type: 'qcm', q: 'Pourquoi la caisse ralentit-elle ?', options: ['Les frottements ne sont compensés par aucune force', 'Il n’y a plus aucune force sur la caisse', 'La force du lancer s’est épuisée petit à petit', 'Le poids de la caisse diminue peu à peu'], bonne: 0, expl: 'Les frottements sont la seule force horizontale : la résultante n’est pas nulle, la vitesse diminue.', indice: "Principe d’inertie : la vitesse ne change que si les forces ne se compensent pas. Quelles forces horizontales s’exercent sur la caisse une fois lancée ?" } },
     { id: 'principe', titre: 'Le principe d’inertie', vis: V2, depart: null,
-      retenirTitre: 'À RETENIR : FORCES NON COMPENSÉES',
-      retenir: <>
-        <SchemaNonCompense/>
-        <Cle>Résultante non nulle : la vitesse change (sa valeur ou sa direction).</Cle>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Si <Vec c="ΣF"/> ≠ <Vec c="0"/>, la <strong>vitesse varie</strong>. Plus la résultante est grande, plus elle varie vite.</li>
-          <li>La caisse lancée s’arrête à cause des <strong>frottements</strong>, pas parce que « la force du lancer s’épuise ».</li>
-        </ul>
-      </>,
       texte: <>Vous venez de le vérifier plusieurs fois : c’est le <strong>principe d’inertie</strong>. Si les forces qui s’exercent sur un système <strong>se compensent</strong> (<Vec c="ΣF"/> = <Vec c="0"/>), alors il est <strong>immobile</strong> ou en <strong>mouvement rectiligne uniforme</strong>. Et dans l’autre sens : si la <strong>vitesse varie</strong> (valeur ou direction), les forces <strong>ne se compensent pas</strong>. Il n’est donc pas nécessaire d’avoir une force pour entretenir un mouvement.</>, tache: null },
     { id: 'voiture', titre: 'Une voiture sur l’autoroute', vis: V2, cas: 'voiture', depart: null,
       retenirTitre: 'À RETENIR : LE PRINCIPE D’INERTIE',
@@ -404,7 +395,7 @@ export function SimulationPrincipeInertie() {
         <Cle>Forces compensées ⇔ immobile ou vitesse constante en ligne droite.</Cle>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Si <Vec c="ΣF"/> = <Vec c="0"/>, le système est <strong>immobile</strong> ou en <strong>mouvement rectiligne uniforme</strong>.</li>
-          <li><strong>Dans les deux sens :</strong> si la vitesse varie, les forces ne se compensent pas. Aucune force n’est nécessaire pour <em>entretenir</em> un mouvement.</li>
+          <li><strong>Dans les deux sens :</strong> si la vitesse varie, les forces ne se compensent pas. Aucune force n’est nécessaire pour <em>entretenir</em> un mouvement.</li> <li>Si <Vec c="ΣF"/> ≠ <Vec c="0"/>, la <strong>vitesse varie</strong> (valeur ou direction) : une caisse lancée s’arrête à cause des <strong>frottements</strong>, pas parce que « la force du lancer s’épuise ».</li>
         </ul>
       </>,
       texte: <>Appliquons le principe d’inertie. Une voiture roule à 90 km/h en ligne droite sur une route horizontale. Quatre forces s’exercent sur elle : le poids, la réaction de la route, la <strong>force motrice</strong> (la route pousse la voiture vers l’avant quand les roues tournent) et les frottements (air et route).
@@ -424,15 +415,6 @@ export function SimulationPrincipeInertie() {
         <ExempleResolu>Une pierre est lâchée (frottements négligés) : une seule force s’exerce sur elle, son poids. Elle ne peut pas être compensée : la vitesse varie, la pierre tombe de plus en plus vite.</ExempleResolu></>,
       tache: { type: 'qcm', q: 'Pour un astronaute en orbite, soumis seulement à l’attraction de la Terre, les forces…', options: ['ne se compensent pas (une seule force)', 'se compensent', 'sont nulles', 'ont une résultante nulle car la gravité a disparu'], bonne: 0, expl: 'Une seule force ne peut pas se compenser elle-même : la vitesse varie (la direction change), comme le prévoit le principe d’inertie.', indice: "Combien de forces s’exercent sur l’astronaute ? Que faut-il (au minimum) pour que des forces se compensent ?" } },
     { id: 'fin', titre: 'Bravo ! Le bilan', vis: V2, depart: null,
-      retenirTitre: 'À RETENIR : APPLIQUER LE PRINCIPE D’INERTIE',
-      retenir: <>
-        <SchemaApplique/>
-        <Cle>Je regarde la vitesse : constante en ligne droite, les forces se compensent ; sinon non.</Cle>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Voiture à 90 km/h, route droite</strong> : forces compensées (force motrice = frottements). <strong>Virage à 50 km/h</strong> : la direction change, forces non compensées.</li>
-          <li><strong>Parachutiste à vitesse limite</strong> : frottements de l’air = poids. <strong>Astronaute en orbite</strong> : une seule force, donc non compensée.</li>
-        </ul>
-      </>,
       texte: <>Bravo : vous savez appliquer le principe d’inertie. Résumé : forces qui <strong>se compensent</strong> (<Vec c="ΣF"/> = <Vec c="0"/>) ⇒ vitesse constante (repos ou mouvement rectiligne uniforme) ; vitesse qui <strong>varie</strong> ⇒ forces qui ne se compensent pas ; pas besoin de force pour <em>entretenir</em> un mouvement, mais les frottements, eux, le freinent.</>, tache: null },
   ];
   const etapeCourante = ETAPES[Math.min(guide.etape, ETAPES.length - 1)];
