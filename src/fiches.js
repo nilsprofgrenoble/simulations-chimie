@@ -8,6 +8,7 @@
 // ═════════════════════════════════════════════════════════════════════════
 import { enregistrer, noterModification } from './etatsParcours';
 
+import { versionCartes } from './versionsCartes';
 export const PREFIXE_FICHE = 'fiche-';
 const TAILLE_MAX_HTML = 24000;
 
@@ -50,8 +51,8 @@ export function noterFiche({ sim, nomSim, etape, html, texte, ordre }) {
   const cle = `${PREFIXE_FICHE}${sim}-${empreinte(base)}`;
   let avant = null, brut = null;
   try { brut = window.localStorage.getItem(cle); avant = brut ? JSON.parse(brut) : null; } catch { /* illisible : on repart de zéro */ }
-  if (avant && avant.html === propre && avant.nom === (nomSim || '') && avant.etape === (etape || '') && avant.ordre === rang) return cle;
-  const fiche = { v: 1, sim, nom: nomSim || '', etape: etape || '', html: propre, t0: avant?.t0 || Date.now(), t: Date.now() };
+  if (avant && avant.html === propre && avant.nom === (nomSim || '') && avant.etape === (etape || '') && avant.ordre === rang && avant.cv === versionCartes(sim)) return cle;
+  const fiche = { v: 1, cv: versionCartes(sim), sim, nom: nomSim || '', etape: etape || '', html: propre, t0: avant?.t0 || Date.now(), t: Date.now() };
   if (rang !== undefined) fiche.ordre = rang;
   enregistrer(cle, brut !== null);
   try { window.localStorage.setItem(cle, JSON.stringify(fiche)); } catch { return null; }
@@ -158,7 +159,10 @@ export function listerFiches() {
     for (let i = 0; i < window.localStorage.length; i++) {
       const cle = window.localStorage.key(i);
       if (!cle || !cle.startsWith(PREFIXE_FICHE)) continue;
-      try { const f = JSON.parse(window.localStorage.getItem(cle)); if (f && f.html && Number.isFinite(f.sim) && estTermine(f.sim)) L.push({ ...f, cle }); } catch { /* carte illisible : ignorée */ }
+      try { const f = JSON.parse(window.localStorage.getItem(cle)); if (f && f.html && Number.isFinite(f.sim)) {
+          if ((f.cv || 1) < versionCartes(f.sim)) { window.localStorage.removeItem(cle); i--; continue; }   // ancienne version des cartes : écartée, la simulation sera relue
+          if (estTermine(f.sim)) L.push({ ...f, cle });
+        } } catch { /* carte illisible : ignorée */ }
     }
   } catch { /* stockage indisponible */ }
   return L.sort((a, b) => (b.t || 0) - (a.t || 0));
