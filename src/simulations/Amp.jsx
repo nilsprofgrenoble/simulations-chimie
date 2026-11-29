@@ -170,7 +170,7 @@ export function SimulationAmp() {
     { id: 'inverseur', titre: 'Le montage inverseur',
       retenirTitre: 'À retenir : la saturation',
       retenir: <><SvgSatCarte/><ul style={ULS}>
-        <li>Un AOP alimenté en ±12 V ne sort jamais plus de <strong>12 V en valeur absolue</strong>.</li>
+        <li>Un AOP alimenté en ±12 V ne sort jamais plus que sa tension d’alimentation, soit <strong>12 V en valeur absolue</strong> (un peu moins en pratique).</li>
         <li>Si A × Ue dépasse 12 V, la sortie <strong>sature</strong> : le signal est écrêté.</li>
         <li>Il faut donc éviter un facteur d’amplification trop grand.</li></ul></>,
       texte: <>Avec un montage <strong>inverseur</strong>, la tension de sortie est <strong>retournée</strong> : le facteur d’amplification A est alors <strong>négatif</strong> (toujours A = <Frac haut={<>Us</>} bas={<>Ue</>} />). Ici le capteur va de 0 à Ue,max = 10{NB}mV et la sortie descend de 0 jusqu’à Us,min = −2{NB}V.</>,
