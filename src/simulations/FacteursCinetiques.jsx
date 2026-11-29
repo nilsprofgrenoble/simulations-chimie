@@ -168,45 +168,23 @@ export function SimulationFacteursCinetiques() {
       texte: <>L’expérience A (20 °C, 0,050{NB}mol·L⁻¹ d’ions iodure, sans catalyseur) est tracée en trait plein. Vous réglez l’expérience B (tirets) avec les boutons − et +.</>,
       tache: { type: 'action', ok: okSeul, consigne: 'Réglez B pour qu’elle ne diffère de A que par un seul paramètre et qu’elle soit plus rapide que A.' } },
     { id: 'catalyseur1', titre: 'Ajouter des ions fer(III)',
-      retenirTitre: 'Température et concentration', retenir: <><CarteTemperatureConcentration/>
-        <ul style={UL}>
-          <li><strong>Plus chaud : t½ plus court</strong> ; réactif (en excès) plus concentré : t½ plus court.</li>
-          <li>Exemple de la simulation : 20 °C, t½ = 18 min ; 40 °C, t½ = 4,5 min ; la quantité finale (2,0 mmol·L⁻¹) ne change pas.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus chaud, plus concentré : plus vite »</strong>. Idée fausse : « la température change la quantité finale ».</li>
-        </ul></>,
+      retenirTitre: 'Température et concentration', retenir: <><CarteTemperatureConcentration/><ul style={UL}><li><strong>Plus chaud : t½ plus court</strong> ; réactif plus concentré : t½ plus court. La quantité finale ne change pas.</li><li>Pour attribuer un écart à un facteur, <strong>un seul paramètre change</strong> entre deux expériences (sinon, aucune conclusion).</li><li>Moyen de s’en souvenir : <strong>« plus chaud, plus concentré : plus vite ; une seule différence, une conclusion »</strong>.</li></ul></> ,
       texte: <>On ajoute des ions fer(III) Fe³⁺ (0,020{NB}mmol dans 100{NB}mL) au mélange d’ions iodure (0,10{NB}mol·L⁻¹) et d’ions peroxodisulfate, à 20 °C. Ces ions n’apparaissent pas dans l’équation. A : sans ajout ; B : avec Fe³⁺. On suit toujours le diiode formé.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire des ions fer(III) d’après ces deux courbes ?', ...Q.catalyseur1,
         expl: 'Avec Fe³⁺, le plateau est atteint beaucoup plus tôt (t½ environ 1,8 min contre 18 min), mais les deux courbes finissent au même niveau, 2,0 mmol·L⁻¹ : l’état final et la quantité formée ne changent pas. L’effet n’est pas nul (la courbe B est très différente), il ne ralentit pas la transformation, et il ne fait pas augmenter la quantité finale.',
         indice: 'Comparez la vitesse des deux courbes, puis leur niveau final.' } },
     { id: 'catalyseur2', titre: 'Repérer un catalyseur',
-      retenirTitre: 'Un seul facteur à la fois', retenir: <><CarteUnSeulFacteur/>
-        <ul style={UL}>
-          <li>Pour attribuer un écart à un facteur, <strong>un seul paramètre doit changer</strong> entre les deux expériences.</li>
-          <li>Exemple : 20 °C et 40 °C avec la même concentration : conclusion possible ; si la concentration change aussi, aucune.</li>
-          <li>Moyen de s’en souvenir : <strong>« une seule différence, une conclusion »</strong>. Idée fausse : « l’expérience la plus chaude suffit à conclure ».</li>
-        </ul></>,
       texte: <>Trois ajouts sont testés, chacun dans un mélange de référence (20 °C, I⁻ à 0,050{NB}mol·L⁻¹, volume 100{NB}mL) : des ions fer(III), des ions iodure supplémentaires (le mélange de référence contient 5,0{NB}mmol d’iodure ; dans l’expérience avec cet ajout, il en contient 10,0{NB}mmol au total) et du nitrate de sodium. Le tableau donne la quantité de l’espèce ajoutée avant et après la transformation ; la courbe grise est la référence sans ajout.</>,
       tache: { type: 'qcm', q: 'Lequel de ces trois ajouts est un catalyseur ?', ...Q.catalyseur2,
         expl: 'Les ions Fe³⁺ accélèrent la transformation, ne figurent pas dans l’équation et leur quantité est la même avant et après (0,020 mmol) : ce sont des catalyseurs. Les ions I⁻ accélèrent aussi, mais ils sont des réactifs : ils figurent dans l’équation et leur quantité diminue (10,0 mmol puis 9,6 mmol). Le nitrate de sodium ne change pas la courbe : il n’a aucun effet sur la vitesse, ce n’est ni un réactif ni un catalyseur.',
         indice: 'Un catalyseur accélère la transformation, n’est pas dans l’équation et se retrouve en même quantité à la fin. Testez ces trois critères sur chaque ajout.' } },
     { id: 'specifique', titre: 'Un catalyseur est-il universel ?',
-      retenirTitre: 'Le catalyseur', retenir: <><CarteCatalyseur/>
-        <ul style={UL}>
-          <li>Un catalyseur <strong>accélère</strong> la transformation, <strong>n’est pas dans l’équation</strong> et <strong>est retrouvé intact</strong> à la fin ; l’état final ne change pas.</li>
-          <li>Exemple : Fe³⁺ fait passer t½ de 18 min à 1,8 min ; la quantité finale de diiode reste 2,0 mmol·L⁻¹.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus vite, même arrivée, retrouvé »</strong>. Idée fausse : « il fait former plus de produit ».</li>
-        </ul></>,
+      retenirTitre: 'Le catalyseur', retenir: <><CarteCatalyseurReactif/><ul style={UL}><li>Un catalyseur <strong>accélère</strong>, <strong>n’est pas dans l’équation</strong> et est <strong>retrouvé intact</strong> ; l’état final ne change pas. Un réactif, lui, est dans l’équation et consommé.</li><li>Exemple : Fe³⁺ (0,020 mmol avant et après) est catalyseur ; I⁻ (10,0 puis 9,6 mmol) est réactif.</li><li>Idée fausse : « tout ce qui accélère est un catalyseur ».</li></ul></> ,
       texte: <>La catalase est une enzyme présente dans le foie. On l’ajoute, à 20 °C, à de l’eau oxygénée, puis au mélange d’ions iodure et d’ions peroxodisulfate. Les deux graphiques comparent chaque transformation sans catalase et avec catalase.</>,
       tache: { type: 'qcm', q: 'Que peut-on conclure sur la catalase ?', ...Q.specifique,
         expl: 'La catalase accélère nettement la décomposition de l’eau oxygénée mais n’a aucun effet sur l’oxydation de I⁻ par S₂O₈²⁻ : un catalyseur est spécifique d’une transformation (ou d’une famille). Il n’accélère pas n’importe quelle transformation ; il n’est pas consommé (il est retrouvé intact) ; et le fait qu’il n’agisse pas sur une transformation n’empêche pas qu’il soit un catalyseur pour une autre. Au niveau microscopique, il ouvre un autre chemin réactionnel (le mécanisme).',
         indice: 'Comparez l’effet de la catalase dans chaque graphique : est-il le même ?' } },
     { id: 'bilan', titre: 'Le bilan',
-      retenirTitre: 'Catalyseur ou réactif', retenir: <><CarteCatalyseurReactif/>
-        <ul style={UL}>
-          <li>Un réactif est <strong>dans l’équation et consommé</strong> ; un catalyseur n’y est pas et se retrouve intact.</li>
-          <li>Exemple : I⁻ (10,0 mmol, puis 9,6 mmol) est un réactif ; Fe³⁺ (0,020 mmol avant et après) est un catalyseur.</li>
-          <li>Moyen de s’en souvenir : <strong>« le catalyseur aide, le réactif se consomme »</strong>. Idée fausse : « tout ce qui accélère est un catalyseur ».</li>
-        </ul></>,
       texte: <>Vous savez choisir un capteur d’après les espèces de l’équation, comparer des expériences en ne changeant qu’un paramètre (température, concentration), identifier un catalyseur par ses propriétés et dire qu’il est spécifique. Passez à l’exploration (autres transformations et capteurs, deux expériences superposées) ou relevez les trois défis.</>, tache: null },
   ];
   const idEtape = ETAPES[Math.min(etape, ETAPES.length - 1)].id;
