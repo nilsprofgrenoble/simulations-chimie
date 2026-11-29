@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./satellitesModele";
 import { QCM_PARCOURS as Q } from "./satellitesQcm";
-import { SceneOrbite, SceneEllipse, GrapheKepler, SvgCarteForce, SvgCarteUniforme, SvgCarteMasse, SvgCarteTroisieme, SvgCarteGeo, SvgCarteAires } from "./satellitesSchemas";
+import { SceneOrbite, SceneEllipse, GrapheKepler, SvgCarteForce, SvgCarteUniforme, SvgCarteTroisieme, SvgCarteGeo, SvgCarteAires } from "./satellitesSchemas";
 
 const SIM_ID = 177, CLE_GUIDE = 'kep-tg-guide-v1';
 declarerDefis(SIM_ID, [['kep3', 'Retrouver la période, le rayon ou la masse de l’astre'], ['stat', 'Orbite stationnaire autour d’une autre planète']]);
@@ -128,13 +128,7 @@ export function SimulationSatellites() {
         indice: 'Écrivez m × vec(a) = vec(F), puis divisez les deux membres par m : que devient la masse m ?' } },
     { id: 'accelNum', titre: 'Calculer la norme de l’accélération',  focus: ['scene'],
       retenirTitre: 'La gravitation : force et accélération',
-      retenir: <>
-        <SvgCarteForce/>
-        <ul style={ULS}>
-          <li>Force de gravitation : <strong><FormuleEnLigne>{mi('F')}{mo('=')}{fr(<mrow>{mi('G')}{mi('m')}{mi('M')}</mrow>, sq(mi('r')))}</FormuleEnLigne></strong>, dirigée vers le centre de l’astre (r : distance entre les centres).</li>
-          <li>Deuxième loi de Newton : m × vec(a) = vec(F), donc <strong>vec(a)</strong> est dirigé vers le centre, de norme {aNorme}.</li>
-          <li>Moyen de s’en souvenir : <strong>« la masse du satellite se simplifie »</strong>. Idée fausse : « un satellite lourd accélère plus ». Vrai : à la même distance, même accélération.</li>
-        </ul></>,
+      retenir: <><SvgCarteForce/><ul style={ULS}><li>Force de gravitation : <strong><FormuleEnLigne>{mi('F')}{mo('=')}{fr(<mrow>{mi('G')}{mi('m')}{mi('M')}</mrow>, sq(mi('r')))}</FormuleEnLigne></strong>, vers le centre de l’astre (r : distance entre les centres). Deuxième loi : vec(a) dirigé vers le centre, de norme {aNorme}.</li><li><strong>« La masse du satellite se simplifie. »</strong> À même distance, même accélération.</li></ul></> ,
       texte: <>Le satellite est à 800{NB}km d’altitude. Données : constante de gravitation G = 6,67{NB}×{NB}10⁻¹¹{NB}N·m²·kg⁻² ; masse de la Terre M = 5,97{NB}×{NB}10²⁴{NB}kg ; rayon de la Terre R_T = 6,37{NB}×{NB}10³{NB}km. La distance r se mesure depuis le <strong>centre</strong> de la Terre.</>,
       tache: { type: 'num', q: 'Calculez la norme a de l’accélération du satellite, en m/s² (2 chiffres significatifs)', unite: 'm/s²', vrai: A800, tol: 0.05, affiche: v => nbf(v, 2), cs: 2, carnet: 'Accélération du satellite à 800 km',
         calcul: () => ['r = R_T + h = 6,37×10³ km + 800 km = 7,17×10³ km = 7,17×10⁶ m (en mètres, pour garder des unités SI).', 'a = frac(G M|r²) = frac(6,67×10⁻¹¹ × 5,97×10²⁴|(7,17×10⁶)²) = 7,75 m/s².', 'La masse m du satellite n’intervient pas.'],
@@ -148,13 +142,7 @@ export function SimulationSatellites() {
         indice: 'Comparez vec(a) aux deux vecteurs du repère : sur lequel est-il porté ? Une coordonnée nulle sur vec(u)_t veut dire que frac(dv|dt) est nulle.' } },
     { id: 'vitesse', titre: 'La valeur de la vitesse', focus: ['scene', 'mesures'],
       retenirTitre: 'Le mouvement circulaire uniforme',
-      retenir: <>
-        <SvgCarteUniforme/>
-        <ul style={ULS}>
-          <li>Seule force : la gravitation, vers le centre ⇒ vec(a) est <strong>centripète</strong> : a_t = 0 et a_n = frac(v²|r).</li>
-          <li>a_t = frac(dv|dt) = 0 : la valeur v de la vitesse est <strong>constante</strong> ; vec(v) change de direction, pas de norme.</li>
-          <li>Moyen de s’en souvenir : <strong>« accélérer, ce n’est pas forcément aller plus vite »</strong>. Idée fausse : « vitesse constante, donc accélération nulle ». Vrai : la direction de vec(v) change, donc vec(a) n’est pas nul.</li>
-        </ul></>,
+      retenir: <><SvgCarteUniforme/><ul style={ULS}><li>Seule force : la gravitation ⇒ vec(a) <strong>centripète</strong> : a<sub>t</sub> = 0 et a<sub>n</sub> = frac(v²|r). La valeur de la vitesse est <strong>constante</strong> ; seule sa direction change.</li><li>Vitesse : {vRacine} ; période : <FormuleEnLigne>{mi('T')}{mo('=')}{fr(<mrow>{mn('2')}{mi('π')}{mi('r')}</mrow>, mi('v'))}</FormuleEnLigne>, indépendantes de la masse du satellite.</li><li><strong>« Accélérer, ce n’est pas forcément aller plus vite. »</strong></li></ul></> ,
       texte: <>Dans le repère de Frenet, la coordonnée normale de vec(a) est a_n = frac(v²|r). Ici, vec(a) est entièrement normal : sa norme est donc a_n = frac(v²|r), qui est égale à la norme a = frac(G M|r²) trouvée à l’étape précédente. La distance au centre de la Terre est r = 7,17{NB}×{NB}10⁶{NB}m et a = 7,75{NB}m/s².</>,
       tache: { type: 'num', q: 'Calculez la valeur v de la vitesse du satellite, en km/s (2 chiffres significatifs)', unite: 'km/s', vrai: V800 / 1000, tol: 0.05, affiche: v => nbf(v, 2), cs: 2, carnet: 'Vitesse du satellite à 800 km',
         calcul: () => [<>On égale a_n et a : <FormuleEnLigne>{fr(sq(mi('v')), mi('r'))}{mo('=')}{fr(GM, sq(mi('r')))}</FormuleEnLigne>, donc <FormuleEnLigne>{sq(mi('v'))}{mo('=')}{fr(GM, mi('r'))}</FormuleEnLigne>.</>, <>{vRacine} = <FormuleEnLigne><msqrt>{fr(<mrow>{mn('6,67×10⁻¹¹')}{mo('×')}{mn('5,97×10²⁴')}</mrow>, mn('7,17×10⁶'))}</msqrt></FormuleEnLigne> = 7,45×10³ m/s = 7,45 km/s.</>, 'La vitesse ne dépend pas de la masse m du satellite.'],
@@ -169,14 +157,6 @@ export function SimulationSatellites() {
         expl: 'T = frac(2π r|v) = frac(2π × 7,17×10⁶ m|7,45×10³ m/s) = 6,05×10³ s = 101 min : le satellite fait environ 14 tours par jour.',
         indice: 'T = frac(2π r|v), avec r en mètres et v en m/s : le résultat est en secondes ; divisez par 60 pour avoir des minutes.' } },
     { id: 'kepler3', titre: 'La troisième loi de Kepler', focus: ['scene'],
-      retenirTitre: 'Vitesse et période ne dépendent pas de m',
-      retenir: <>
-        <SvgCarteMasse/>
-        <ul style={ULS}>
-          <li>Vitesse : {vRacine} ; période : <FormuleEnLigne>{mi('T')}{mo('=')}{fr(<mrow>{mn('2')}{mi('π')}{mi('r')}</mrow>, mi('v'))}</FormuleEnLigne>.</li>
-          <li>Exemple : à 800{NB}km d’altitude, v = 7,45{NB}km/s et T = 101{NB}min, pour un satellite de 1{NB}t comme de 5{NB}t.</li>
-          <li>Moyen de s’en souvenir : <strong>« v et T ne dépendent que de l’astre et de r »</strong>. Idée fausse : « un satellite plus lourd tourne plus vite ». Vrai : même orbite, même vitesse.</li>
-        </ul></>,
       texte: <>Vous connaissez maintenant v² = frac(G M|r) et T = frac(2π r|v). En éliminant v entre ces deux relations, que peut-on dire de T et de r pour tous les satellites d’un même astre ?</>,
       tache: { type: 'qcm', q: 'Quelle relation est vérifiée par tous les satellites en orbite circulaire autour du même astre ?', options: Q.kepler3.options, bonne: 0,
         expl: <>T² = <FormuleEnLigne>{fr(<mrow>{mn('4')}{sq(mi('π'))}{sq(mi('r'))}</mrow>, sq(mi('v')))}</FormuleEnLigne> = <FormuleEnLigne>{fr(<mrow>{mn('4')}{sq(mi('π'))}{sq(mi('r'))}{mo('×')}{mi('r')}</mrow>, GM)}</FormuleEnLigne>, donc {FKepler} : c’est la troisième loi de Kepler (cas circulaire). Le second membre ne dépend que de la masse M de l’astre. La masse m du satellite ne figure pas dans la relation ; T²/r² et T/r ne sont pas constants : T augmente plus vite que r.</>,
@@ -190,13 +170,7 @@ export function SimulationSatellites() {
         indice: 'Convertissez a en mètres et T en secondes (1 jour = 86 400 s), puis calculez T² divisé par a³.' } },
     { id: 'masse', titre: 'Déduire la masse de l’astre central', focus: ['donnees', 'graphe'],
       retenirTitre: 'La troisième loi de Kepler',
-      retenir: <>
-        <SvgCarteTroisieme/>
-        <ul style={ULS}>
-          <li>Orbite circulaire autour d’un astre de masse M : {FKepler}</li>
-          <li>Tous les satellites d’un même astre donnent la même valeur de <FormuleEnLigne>{fr(sq(mi('T')), cu(mi('r')))}</FormuleEnLigne> : les points (r³ ; T²) sont <strong>alignés sur une droite passant par l’origine</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« T au carré, r au cube »</strong>. Idée fausse : « T est proportionnel à r ». Vrai : T² est proportionnel à r³.</li>
-        </ul></>,
+      retenir: <><SvgCarteTroisieme/><ul style={ULS}><li>Orbite circulaire autour d’un astre de masse M : {FKepler}</li><li>Pour tous les satellites d’un même astre, <FormuleEnLigne>{fr(sq(mi('T')), cu(mi('r')))}</FormuleEnLigne> est constant : les points (r³ ; T²) sont <strong>alignés sur une droite passant par l’origine</strong>. <strong>« T au carré, r au cube. »</strong></li></ul></> ,
       texte: <>Le tableau donne maintenant <FormuleEnLigne>{fr(sq(mi('T')), cu(mi('a')))}</FormuleEnLigne> pour chaque satellite : on trouve la même valeur, 3,11{NB}×{NB}10⁻¹⁶{NB}s²/m³, avec moins de 1{NB}% d’écart. La troisième loi donne alors la masse M de l’astre central :{FKeplerBloc}On prend G = 6,67{NB}×{NB}10⁻¹¹{NB}N·m²·kg⁻². La masse des satellites est négligeable devant celle de l’astre.</>,
       tache: { type: 'num', q: <>Calculez la masse M de Jupiter, en 10²⁷ kg (2 chiffres significatifs)</>, unite: '× 10²⁷ kg', vrai: M_JUP / 1e27, tol: 0.05, affiche: v => nbf(v, 2), cs: 2, carnet: 'Masse de Jupiter',
         calcul: () => [<>On isole M : <FormuleEnLigne>{mi('M')}{mo('=')}{fr(<mrow>{mn('4')}{sq(mi('π'))}</mrow>, <mrow>{mi('G')}{mo('×')}{fr(sq(mi('T')), cu(mi('a')))}</mrow>)}</FormuleEnLigne>.</>, 'M = frac(4π²|6,67×10⁻¹¹ × 3,11×10⁻¹⁶) = frac(39,5|2,07×10⁻²⁶) = 1,90×10²⁷ kg.', 'Le résultat est cohérent avec la valeur usuelle de la masse de Jupiter.'],
@@ -217,27 +191,14 @@ export function SimulationSatellites() {
         indice: 'r³ = frac(G M T²|4π²) : r est la racine cubique de ce nombre (en m). L’altitude est h = r − R_T.' } },
     { id: 'aires', titre: 'La loi des aires (deuxième loi de Kepler)', focus: ['scene'],
       retenirTitre: 'Le satellite géostationnaire',
-      retenir: <>
-        <SvgCarteGeo/>
-        <ul style={ULS}>
-          <li>Orbite <strong>dans le plan de l’équateur</strong>, <strong>dans le sens de rotation</strong> de la Terre, avec <strong>T = jour sidéral</strong> (86 164 s).</li>
-          <li>Troisième loi : r ≈ 4,22×10⁷ m, soit r ≈ 6,6 R_T ; altitude h ≈ 3,6×10⁴ km ; vitesse v ≈ 3,07 km/s.</li>
-          <li>Moyen de s’en souvenir : <strong>« 3 conditions : équateur, même sens, un jour sidéral »</strong>. Idée fausse : « il ne bouge pas ». Vrai : il tourne à 3,07 km/s, mais avec la Terre.</li>
-        </ul></>,
+      retenir: <><SvgCarteGeo/><ul style={ULS}><li>Orbite <strong>dans le plan de l’équateur</strong>, <strong>dans le sens de rotation</strong> de la Terre, avec <strong>T = jour sidéral</strong> (86 164 s) : la troisième loi donne alors r ≈ 4,22×10⁷ m (h ≈ 3,6×10⁴ km).</li><li><strong>« Équateur, même sens, un jour sidéral. »</strong> Il ne « reste » pas immobile : il tourne avec la Terre.</li></ul></> ,
       texte: <>L’orbite d’un satellite n’est pas toujours un cercle. D’après la première loi de Kepler, c’est en général une ellipse dont l’astre occupe un foyer. Sur l’ellipse du schéma (calculée numériquement à partir de la loi de Newton), le segment qui joint l’astre au satellite balaie l’aire A₁ pendant un douzième de la période à partir du point le plus proche de l’astre, et l’aire A₂ pendant un douzième de période autour du point le plus éloigné.</>,
       tache: { type: 'qcm', q: 'Les deux durées sont égales. Que peut-on dire des aires A₁ et A₂ et de la vitesse du satellite ?', options: Q.aires.options, bonne: 0,
         expl: 'D’après la deuxième loi de Kepler, le segment qui joint l’astre au satellite balaie des aires égales pendant des durées égales : A₁ = A₂. Près de l’astre, le secteur est étroit et son arc plus long : le satellite parcourt une plus grande distance dans la même durée, donc il va plus vite près de l’astre que loin de l’astre. L’aspect plus allongé d’un secteur ne signifie pas une aire plus grande, et la vitesse n’est pas constante sur une orbite elliptique.',
         indice: 'Que dit la loi des aires des surfaces balayées pendant des durées égales ? Observez ensuite la longueur de chaque arc.' } },
     { id: 'bilan', titre: 'Bilan', focus: ['scene'],
       retenirTitre: 'La loi des aires',
-      retenir: <>
-        <SvgCarteAires/>
-        <ul style={ULS}>
-          <li>Les trois lois de Kepler : <strong>1re loi</strong>, orbite elliptique avec l’astre à un foyer ; <strong>2e loi</strong>, aires égales en des durées égales ; <strong>3e loi</strong> : <FormuleEnLigne>{fr(sq(mi('T')), cu(mi('a')))}</FormuleEnLigne> est constant pour un même astre.</li>
-          <li>Deuxième loi : le segment astre-satellite balaie des <strong>aires égales</strong> en des durées égales.</li>
-          <li>Conséquence : le satellite va <strong>plus vite près de l’astre</strong> que loin de l’astre. Sur un cercle, la vitesse est constante.</li>
-          <li>Moyen de s’en souvenir : <strong>« près, vite ; loin, lentement »</strong>. Idée fausse : « la vitesse est la même partout sur l’orbite ». Vrai : seulement sur une orbite circulaire.</li>
-        </ul></>,
+      retenir: <><SvgCarteAires/><ul style={ULS}><li>Les trois lois de Kepler : <strong>1re</strong>, orbite elliptique, astre à un foyer ; <strong>2e</strong>, le segment astre-satellite balaie des <strong>aires égales</strong> en des durées égales ; <strong>3e</strong>, <FormuleEnLigne>{fr(sq(mi('T')), cu(mi('a')))}</FormuleEnLigne> constant.</li><li><strong>« Près, vite ; loin, lentement. »</strong> La vitesse n’est constante que sur une orbite circulaire.</li></ul></> ,
       texte: <>Le calcul numérique donne A₁ = {nbf(AIRE_GUIDE[0] * 100, 2)}{NB}% et A₂ = {nbf(AIRE_GUIDE[1] * 100, 2)}{NB}% de l’aire de l’ellipse, pour 1/12 = 8,33{NB}% de la période : la loi est vérifiée. Vous savez trouver la force, l’accélération, la vitesse et la période d’un satellite en orbite circulaire, énoncer les trois lois de Kepler, établir et utiliser la troisième (masse de l’astre, satellite géostationnaire) et tester la loi des aires. Passez à l’exploration (autres astres, autres orbites) ou tentez les défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -1,13 +1,12 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
-import { NB } from "./Distillation";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, IndiceDefi } from "../commun";
+
 import { Pic } from "../Pictos";
 import * as M from "./champElecModele";
 import { QCM } from "./champElecQcm";
 import { ChampElecExplore } from "./ChampElecExplore";
-import { SceneArmatures, SvgChampCarte, SvgForceCarte, SvgBilanElecCarte } from "./ChampElecSchemas";
+import { SceneArmatures, SvgChampCarte, SvgForceCarte } from "./ChampElecSchemas";
 
 const SIM_ID = 267, CLE_GUIDE = 'champ-elec-guide-v1';
 declarerDefis(SIM_ID, [['champ', 'Champ électrostatique entre deux armatures'], ['force', 'Force sur une particule chargée']]);
@@ -60,12 +59,7 @@ export function SimulationChampElec() {
         expl: 'Entre deux armatures planes parallèles, loin des bords, le champ est uniforme : même direction, même sens et même valeur E = U ÷ d en tout point.', indice: 'Le mot « uniforme » veut dire que la valeur et le sens ne dépendent pas de l’endroit.' } },
     { id: 'forceval', titre: 'La force sur une particule : F = |q| E', focus: ['scene'],
       retenirTitre: 'À retenir : le champ entre deux armatures',
-      retenir: <>
-        <SvgChampCarte/>
-        <ul style={puces}>
-          <li>Entre deux armatures planes parallèles, le champ est <strong>uniforme</strong>, perpendiculaire aux armatures et dirigé de l’armature <strong>+</strong> vers l’armature <strong>−</strong>.</li>
-          <li>Sa valeur est <strong>E = U ÷ d</strong> (U en V, d en m, E en V/m). Exemple de la simulation : 300 V sur 3,0 cm donnent 10 kV/m.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus près, plus fort »</strong> : doubler d divise E par 2. Idée fausse : « le champ est plus fort près de l’armature + ». Vrai : il est le même partout.</li></ul></>,
+      retenir: <><SvgChampCarte/><ul style={puces}><li>Entre deux armatures planes parallèles, le champ est <strong>uniforme</strong>, perpendiculaire aux armatures, dirigé de <strong>+</strong> vers <strong>−</strong>, de valeur <strong>E = U ÷ d</strong> (V/m).</li><li><strong>« Plus près, plus fort »</strong> : doubler d divise E par 2. Il est le même partout entre les armatures.</li></ul></> ,
       texte: <>Un ion de charge <strong>q = +1,6×10⁻¹⁹ C</strong> est placé entre les armatures, où le champ vaut <strong>E = 1,0×10⁴ V/m</strong>. La force électrostatique sur une particule de charge q est <strong>F = q × E</strong> : sa valeur est <strong>F = |q| × E</strong> (|q| : valeur de la charge sans son signe, en coulombs, C).</>,
       tache: { type: 'num', q: 'Valeur de la force F, en 10⁻¹⁵ N', unite: '×10⁻¹⁵ N', vrai: PG.F * 1e15, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
         pieges: [[PG.F * 1e15 / 1e3, 'E doit être exprimé en V/m (1,0×10⁴ V/m), pas en kV/m.'], [PG.F, 'Le résultat est en N : 1,6×10⁻¹⁵ N = 1,6 dans l’unité demandée (10⁻¹⁵ N).']],
@@ -76,12 +70,7 @@ export function SimulationChampElec() {
         expl: 'Pour q < 0, la force F = q E est de sens opposé à celui du champ : la particule négative est attirée par l’armature positive.', indice: 'Si q est négatif, le vecteur F = q E a-t-il le même sens que E, ou le sens contraire ?' } },
     { id: 'tension', titre: 'Retrouver la tension', focus: ['scene'],
       retenirTitre: 'À retenir : la force sur une particule',
-      retenir: <>
-        <SvgForceCarte/>
-        <ul style={puces}>
-          <li>La force sur une particule de charge q est <strong>F = q E</strong> : sa valeur est <strong>|q| × E</strong>.</li>
-          <li>Si <strong>q &gt; 0</strong>, F a le sens de E ; si <strong>q &lt; 0</strong>, F est de sens opposé.</li>
-          <li>Exemple de la simulation : ion de charge +1,6×10⁻¹⁹ C dans 10 kV/m : F = 1,6×10⁻¹⁵ N. Moyen de s’en souvenir : <strong>« + suit le champ, − le fuit »</strong>.</li></ul></>,
+      retenir: <><SvgForceCarte/><ul style={puces}><li>Force sur une particule de charge q : <strong>F = q E</strong>, de valeur <strong>|q| × E</strong>. Si <strong>q &gt; 0</strong>, F a le sens de E ; si <strong>q &lt; 0</strong>, le sens opposé.</li><li><strong>« La tension crée le champ, le champ pousse la charge ; + suit le champ, − le fuit. »</strong></li></ul></> ,
       texte: <>Une particule de charge <strong>q = 3,2×10⁻¹⁹ C</strong> subit entre les armatures une force de valeur <strong>F = 4,8×10⁻¹⁵ N</strong>. Les armatures sont distantes de <strong>d = 2,0 cm</strong>. On cherche la tension U entre les armatures : on calcule d’abord le champ E = F ÷ |q|, puis U = E × d.</>,
       tache: { type: 'num', q: 'Tension U entre les armatures, en V', unite: 'V', vrai: PG.U2, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
         pieges: [[PG.E2, 'C’est le champ E (en V/m) : il reste à multiplier par d pour obtenir la tension.'], [PG.E2 * 2.0, 'La distance doit être en mètres : 2,0 cm = 0,020 m.']],
@@ -91,13 +80,6 @@ export function SimulationChampElec() {
       tache: { type: 'qcm', q: 'La valeur de la force sur la particule est :', ...QCM.double,
         expl: 'F = |q| × E = |q| × U ÷ d : q double (F × 2) et d double (E ÷ 2), donc F est inchangée.', indice: 'Écrivez F = |q| × U ÷ d et regardez ce que devient chaque grandeur.' } },
     { id: 'fin', titre: 'Bilan', focus: [],
-      retenirTitre: 'À retenir : champ et force',
-      retenir: <>
-        <SvgBilanElecCarte/>
-        <ul style={puces}>
-          <li><strong>E = U ÷ d</strong> (champ uniforme entre deux armatures planes parallèles) et <strong>F = |q| × E</strong>, avec le sens donné par le signe de q.</li>
-          <li>Exemple : U = 300 V, d = 2,0 cm : E = 1,5×10⁴ V/m ; q = 3,2×10⁻¹⁹ C : F = 4,8×10⁻¹⁵ N.</li>
-          <li>Moyen de s’en souvenir : <strong>« la tension crée le champ, le champ pousse la charge »</strong>. Idée fausse : « la force dépend de l’endroit entre les armatures ». Vrai : elle est la même partout.</li></ul></>,
       texte: <>Vous savez caractériser le champ entre deux armatures planes (uniforme, de l’armature + vers l’armature −, E = U ÷ d) et calculer la force sur une particule chargée (F = |q| E, sens selon le signe de q). Explorez en déplaçant les armatures et la particule, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

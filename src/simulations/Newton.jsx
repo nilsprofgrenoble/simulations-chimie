@@ -7,7 +7,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./newtonModele";
 import { QCM_PARCOURS as Q } from "./newtonQcm";
-import { SceneNewton, SceneTrain, BandeauSomme, SvgBilanCarte, SvgSommeAccCarte, SvgSens1Carte, SvgSens2Carte, SvgEquilibreCarte, SvgGalileenCarte } from "./newtonSchemas";
+import { SceneNewton, SceneTrain, BandeauSomme, SvgBilanCarte, SvgSommeAccCarte, SvgSens1Carte, SvgSens2Carte, SvgGalileenCarte } from "./newtonSchemas";
 import { nbf, nbm, nbs, nomForce } from "./newtonOutils";
 
 const SIM_ID = 168, CLE_GUIDE = 'newton-tg-guide-v1';
@@ -105,25 +105,13 @@ export function SimulationNewton() {
         expl: 'Le poids (action à distance de la Terre), la réaction du rail (contact, perpendiculaire au rail) et la tension du fil (contact). La vitesse n’est pas une force : il n’existe pas de « force de mouvement ».',
         indice: 'Cherchez ce qui touche le chariot (contact) et l’action à distance de la Terre. Une vitesse n’est pas une action.' } },
     { id: 'loi', titre: 'La deuxième loi de Newton', focus: ['scene'],
-      retenirTitre: 'À RETENIR : FAIRE LE BILAN DES FORCES', retenir: <>
-        <SvgBilanCarte/>
-        <ul style={UL}>
-          <li><strong>Une action = une flèche</strong>, tracée depuis G : le poids vec(P) vers le bas, la réaction vec(R) du support perpendiculaire au support, la tension vec(T) le long du fil ; s’il y a des frottements, vec(f) est opposée au mouvement.</li>
-          <li>Exemple de la simulation : chariot sur un rail tiré par un fil, avec poids, réaction et tension (frottements négligés).</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui touche + la Terre »</strong>. Idée fausse : « il y a une force dans le sens du mouvement ». Vrai : la vitesse n’est pas une force.</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : FAIRE LE BILAN DES FORCES', retenir: <><SvgBilanCarte/><ul style={UL}><li><strong>Une action = une flèche</strong>, tracée depuis G : le poids vec(P) vers le bas, la réaction vec(R) du support perpendiculaire au support, la tension vec(T) le long du fil ; vec(f) opposée au mouvement s’il y a des frottements.</li><li><strong>« Ce qui touche + la Terre. »</strong> La vitesse n’est pas une force.</li></ul></> ,
       texte: <>Voici le bilan : le poids vec(P), la réaction vec(R) du rail et la tension vec(T) du fil. Dans un référentiel galiléen, la <strong>deuxième loi de Newton</strong> relie la somme des forces à l’accélération du centre de masse : {FLoi}où m est la masse du système (en kg), constante, et vec(a)_G le vecteur accélération de G (en m/s²).</>,
       tache: { type: 'qcm', q: 'La somme Σ vec(F) est dirigée vers la droite (seule la tension a une composante horizontale). Le vecteur accélération vec(a)_G du centre de masse est…', ...Q.loi,
         expl: 'La masse m est positive : vec(a)_G s’obtient en divisant Σ vec(F) par m, il a donc la même direction et le même sens que Σ vec(F), ici vers la droite. Ce n’est pas le mouvement qui fixe le sens de l’accélération, mais la somme des forces.',
         indice: 'Dans Σ vec(F) = m × vec(a)_G, on multiplie le vecteur accélération par la masse m. Que change un nombre positif à la direction et au sens d’un vecteur ?' } },
     { id: 'proj', titre: 'Projeter sur un axe : les signes', focus: ['scene'],
-      retenirTitre: 'À RETENIR : SOMME DES FORCES ET ACCÉLÉRATION', retenir: <>
-        <SvgSommeAccCarte/>
-        <ul style={UL}>
-          <li>{FLoi}</li>
-          <li>Comme m &gt; 0, vec(a)_G a <strong>la même direction et le même sens</strong> que Σ vec(F). Exemple : une somme de 8 N dirigée vers le bas pour une masse de 2 kg donne 4 m/s², vers le bas.</li>
-          <li>Moyen de s’en souvenir : <strong>« la somme des forces et l’accélération pointent du même côté »</strong>. Idée fausse : « l’accélération est dans le sens du mouvement ». Vrai : elle est dans le sens de Σ vec(F).</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : SOMME DES FORCES ET ACCÉLÉRATION', retenir: <><SvgSommeAccCarte/><ul style={UL}><li>{FLoi}</li><li>Comme m &gt; 0, vec(a)_G a <strong>même direction et même sens</strong> que Σ vec(F). Si Σ vec(F) est nul, vec(a)_G l’est aussi : vitesse constante (principe d’inertie : immobile ou rectiligne uniforme).</li><li><strong>« La somme des forces et l’accélération pointent du même côté. »</strong></li></ul></> ,
       texte: <>Le chariot roule vers la droite ; le rail frotte un peu : une force de frottement vec(f), horizontale et vers la gauche, s’ajoute. Données : m = 1,5 kg ; T = 7,5{NB}N ; f = 3,0{NB}N ; g = 9,8{NB}m/s². On projette sur l’axe Ox (horizontal, orienté vers la droite) : une force vers la droite compte <strong>positivement</strong>, vers la gauche <strong>négativement</strong>. Le poids et la réaction sont verticaux : leurs composantes sur Ox sont nulles.</>,
       tache: { type: 'num', carnet: false, q: 'Composante ΣF_x de la somme des forces sur l’axe Ox (en N)', unite: 'N', vrai: S0.x, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['Projection sur Ox : ΣF_x = T_x + f_x + P_x + R_x.', 'T_x = +7,5 N (vers la droite) ; f_x = −3,0 N (vers la gauche) ; P_x = R_x = 0 (verticales).', `ΣF_x = 7,5 − 3,0 = ${nbf(S0.x, 1)} N.`],
@@ -152,13 +140,7 @@ export function SimulationNewton() {
         expl: `a_y = frac(6,0 − 4,9|0,50) = ${nbf(aFil, 1)} m/s², vers le haut.`,
         indice: 'Projetez sur Oy (vers le haut) : ΣF_y = T − P, avec P = m × g. Puis a_y = frac(ΣF_y|m).' } },
     { id: 'freinage', titre: 'Vitesse et accélération : ne pas confondre', focus: ['scene'],
-      retenirTitre: 'À RETENIR : DES FORCES À L’ACCÉLÉRATION', retenir: <>
-        <SvgSens1Carte/>
-        <ul style={UL}>
-          <li>Pour aller des forces à l’accélération : <strong>bilan, axe, signes</strong>, puis division par la masse : {FAccel}</li>
-          <li>Exemple de la simulation : T = 7,5 N et f = 3,0 N donnent ΣF_x = 4,5 N ; avec m = 1,5 kg, a_x = frac(4,5|1,5) = 3,0 m/s².</li>
-          <li>Moyen de s’en souvenir : <strong>« bilan, axe, signes, puis ÷ m »</strong>. Idée fausse : « on additionne les intensités sans les signes ». Vrai : une force opposée à l’axe a une composante négative.</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : DES FORCES À L’ACCÉLÉRATION', retenir: <><SvgSens1Carte/><ul style={UL}><li>Des forces à l’accélération : <strong>bilan, axe, signes</strong>, puis division par la masse : {FAccel}</li><li><strong>« Bilan, axe, signes, puis ÷ m. »</strong> Une force opposée à l’axe a une composante négative.</li></ul></> ,
       texte: <>Une cabine d’ascenseur monte, puis ralentit jusqu’à l’arrêt à l’étage. Son vecteur vitesse vec(v) est dirigé vers le haut (flèche grise). Ne confondez pas le sens du mouvement et le sens de l’accélération : c’est la somme des forces qui fixe celui de vec(a)_G.</>,
       tache: { type: 'qcm', q: 'Pendant le freinage, le vecteur accélération vec(a)_G de la cabine est dirigé…', ...Q.freinage,
         expl: 'La vitesse diminue : le vecteur vitesse varie vers le bas (Δvec(v) est vers le bas), donc vec(a)_G est vers le bas, alors que la cabine monte. Σ vec(F) est donc aussi vers le bas : la tension du câble est plus petite que le poids.',
@@ -178,13 +160,7 @@ export function SimulationNewton() {
         expl: `T = 800 × (9,8 + ${nbf(aCab, 2)}) = ${nbm(TCab)} N.`,
         indice: 'Isolez T dans T − P = m × a_y, avec P = m × g. Gardez au moins 4 chiffres significatifs dans le calcul, puis arrondissez le résultat.' } },
     { id: 'equilibre', titre: 'Un parachutiste à vitesse constante', focus: ['scene'],
-      retenirTitre: 'À RETENIR : DU MOUVEMENT AUX FORCES', retenir: <>
-        <SvgSens2Carte/>
-        <ul style={UL}>
-          <li>Pour aller du mouvement aux forces : on calcule <strong>d’abord vec(a)_G</strong> à partir de la variation Δvec(v) de la vitesse pendant Δt : {FDv}<strong>puis</strong> Σ vec(F) = m vec(a)_G, enfin la force inconnue par le bilan : {FTcab}</li>
-          <li>Exemple de la simulation : cabine de 800 kg, a_y = 0,80 m/s² vers le haut, donc T = 8 480 N, plus grande que P = 7 840 N.</li>
-          <li>Moyen de s’en souvenir : <strong>« d’abord vec(a)_G, puis Σ vec(F), puis la force qui manque »</strong>. Idée fausse : « T = m × a_y ». Vrai : T − P = m × a_y, donc T = P + m × a_y.</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : DU MOUVEMENT AUX FORCES', retenir: <><SvgSens2Carte/><ul style={UL}><li>Du mouvement aux forces : d’abord <strong>vec(a)_G</strong> à partir de Δvec(v) pendant Δt : {FDv}puis Σ vec(F) = m vec(a)_G, enfin la force inconnue par le bilan : {FTcab}</li><li><strong>« D’abord vec(a)_G, puis Σ vec(F), puis la force qui manque. »</strong> Pas T = m × a<sub>y</sub> : T − P = m × a<sub>y</sub>.</li></ul></> ,
       texte: <>Un parachutiste de masse m = 80{NB}kg (équipement compris) descend en ligne droite, <strong>à vitesse constante</strong>, voile ouverte. Il subit son poids vec(P) et le frottement vec(f) de l’air, tous deux verticaux (axe Oy vers le haut). On connaît son mouvement et on cherche une force. On prend g = 9,8{NB}m/s².</>,
       tache: { type: 'num', carnet: false, q: 'Intensité f du frottement de l’air (en N)', unite: 'N', vrai: fPara, tol: 0.05, affiche: v => nbm(v), cs: 2,
         calcul: () => ['Vitesse constante : le vecteur vitesse ne varie pas, donc vec(a)_G est nul et Σ vec(F) aussi. Projection sur Oy (vers le haut) : ΣF_y = f − P = 0.', `f = P = m × g = 80 × 9,8 = ${nbm(fPara)} N.`],
@@ -192,13 +168,6 @@ export function SimulationNewton() {
         expl: `f = P = 80 × 9,8 = ${nbm(fPara)} N.`,
         indice: 'Que vaut le vecteur accélération quand la vitesse est constante ? Que devient alors Σ vec(F) = m × vec(a)_G, et que valent f et P l’une par rapport à l’autre ?' } },
     { id: 'galileen', titre: 'Dans quel référentiel ?', focus: ['scene'],
-      retenirTitre: 'À RETENIR : ÉQUILIBRE', retenir: <>
-        <SvgEquilibreCarte/>
-        <ul style={UL}>
-          <li>Si la somme Σ vec(F) est nulle, alors vec(a)_G est nul : le vecteur vitesse ne varie pas. Le système est <strong>immobile ou en mouvement rectiligne uniforme</strong> (principe d’inertie, cas particulier de la deuxième loi).</li>
-          <li>Exemple de la simulation : parachutiste de 80 kg, f = P = 784 N.</li>
-          <li>Moyen de s’en souvenir : <strong>« vitesse constante ⇒ somme nulle »</strong>. Idée fausse : « s’il avance, une force le pousse dans son sens ». Vrai : sans variation de vitesse, les forces se compensent.</li>
-        </ul></>,
       texte: <>La deuxième loi de Newton s’applique dans un référentiel <strong>galiléen</strong>. Une bille est posée sur le sol parfaitement lisse d’un wagon qui démarre : le wagon accélère par rapport à la voie. Le poids de la bille et la réaction du sol se compensent : aucune force horizontale ne s’exerce sur elle. Vue depuis la voie, la bille garde son vecteur vitesse ; vue depuis le wagon, elle recule.</>,
       tache: { type: 'qcm', q: 'Dans quel référentiel peut-on appliquer la deuxième loi à cette bille ?', ...Q.galileen,
         expl: 'Σ vec(F) est nulle, donc la loi prévoit un vecteur vitesse constant : c’est ce qu’on observe depuis la voie, dont le référentiel convient. Depuis le wagon, la bille accélère alors que Σ vec(F) est nulle : la loi n’y est pas applicable, ce référentiel accéléré n’est pas galiléen.',
@@ -209,13 +178,7 @@ export function SimulationNewton() {
         expl: 'Le référentiel terrestre n’est pas rigoureusement galiléen, mais pendant quelques secondes la rotation de la Terre est sans effet mesurable sur le mouvement : on le suppose galiléen. Pour un mouvement qui dure des heures ou qui s’étend sur de grandes distances (masses d’air d’un cyclone), l’approximation ne serait plus valable.',
         indice: 'De quel angle la Terre tourne-t-elle en quelques secondes ? Cela change-t-il visiblement le mouvement du chariot ?' } },
     { id: 'bilanFin', titre: 'Bilan', focus: [],
-      retenirTitre: 'À RETENIR : RÉFÉRENTIEL GALILÉEN', retenir: <>
-        <SvgGalileenCarte/>
-        <ul style={UL}>
-          <li>La deuxième loi s’utilise dans un <strong>référentiel galiléen</strong>. Le référentiel terrestre peut être supposé galiléen pour une étude courte (quelques secondes) ; un référentiel qui accélère (train qui démarre) ne l’est pas.</li>
-          <li>Exemple de la simulation : une bille posée dans un wagon qui accélère recule sans qu’aucune force horizontale ne s’exerce sur elle.</li>
-          <li>Moyen de s’en souvenir : <strong>« référentiel accéléré ⇒ la loi ne marche plus »</strong>. Idée fausse : « la deuxième loi vaut dans tous les référentiels ». Vrai : seulement dans les référentiels galiléens.</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : RÉFÉRENTIEL GALILÉEN', retenir: <><SvgGalileenCarte/><ul style={UL}><li>La deuxième loi s’utilise dans un <strong>référentiel galiléen</strong>. Le référentiel terrestre peut être supposé galiléen pour une étude courte (quelques secondes) ; un référentiel qui accélère (train qui démarre) ne l’est pas.</li><li><strong>« Référentiel accéléré ⇒ la loi ne marche plus. »</strong></li></ul></> ,
       texte: <>Vous savez faire le bilan des forces, projeter avec les signes et appliquer Σ vec(F) = m vec(a)_G dans les deux sens : des forces vers l’accélération, et du mouvement vers la force inconnue. Vous savez aussi reconnaître un équilibre et discuter du référentiel. Passez à l’exploration (chariot incliné, masse suspendue, cabine, parachutiste, dans les deux sens du raisonnement) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

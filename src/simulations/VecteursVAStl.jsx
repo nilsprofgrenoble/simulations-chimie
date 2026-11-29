@@ -1,12 +1,11 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { Formule, FormuleEnLigne, indicesProfond, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, LigneMesure, IndiceDefi, Curseur } from "../commun";
+import { Formule, FormuleEnLigne, indicesProfond, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, LigneMesure, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./vecteursVAModele";
 import { QCM_PARCOURS as Q } from "./vecteursVAQcm";
-import { SceneChrono, GraphesVA, SvgVitesseCarte, SvgAccelerationCarte, SvgSensCarte, SvgSigneCarte, SvgDeriveesCarte, SvgCaracteriserCarte } from "./vecteursVASchemas";
+import { SceneChrono, GraphesVA, SvgVitesseCarte, SvgAccelerationCarte, SvgSensCarte, SvgDeriveesCarte, SvgCaracteriserCarte } from "./vecteursVASchemas";
 import { SceneCirculaire, SvgCirculaireCarte } from "./VecteursVAStlSchemas";
 import { QCM_STL } from "./vecteursVAStlQcm";
 import { VAExplore } from "./VAExplore";
@@ -105,14 +104,7 @@ export function SimulationVecteursVAStl() {
         indice: 'Comparez la longueur de la première flèche et celle de la dernière. À durée τ égale, plus les points sont espacés, plus le mobile va vite.' } },
     { id: 'accel', titre: 'Du vecteur vitesse au vecteur accélération', focus: ['scene'],
       retenirTitre: 'À retenir : le vecteur vitesse',
-      retenir: <>
-        <SvgVitesseCarte/>
-        {FVitApp}
-        <Ul>
-          <li>Le vecteur vitesse est la <strong>dérivée du vecteur position</strong> : il est tangent à la trajectoire, dans le sens du mouvement. Sur une chronophotographie, on divise la variation de position entre M_3 et M_5 par 2τ.</li>
-          <li>Exemple de la simulation : x_3 = 10,5 m et x_5 = 22,5 m donnent v_x(4) = 6,0 m/s.</li>
-          <li>Moyen de s’en souvenir : <strong>« la vitesse, c’est la dérivée de la position »</strong>. Idée fausse : « on divise par τ ». Vrai : de M_3 à M_5, il s’écoule 2τ.</li>
-        </Ul></>,
+      retenir: <><SvgVitesseCarte/> {FVitApp} <Ul><li>Le vecteur vitesse est la <strong>dérivée du vecteur position</strong> : tangent à la trajectoire, dans le sens du mouvement. Sur une chronophotographie, on divise la variation de position entre M<sub>3</sub> et M<sub>5</sub> par <strong>2τ</strong> (pas par τ).</li><li><strong>« La vitesse, c’est la dérivée de la position. »</strong></li></Ul></> ,
       texte: <>Le <strong>vecteur accélération</strong> indique à quel rythme le <em>vecteur vitesse</em> change : c’est la dérivée du vecteur vitesse par rapport au temps. {FAcc}On procède comme pour la vitesse, en remplaçant vec(OM) par vec(v) : {FAxApp}Pour trouver a_x au point M_4, il faut d’abord la vitesse en M_3 et en M_5 (points entourés), calculées comme à l’étape précédente à partir du tableau des positions (τ = 1,0{NB}s).<TabPos mvId="acc"/></>,
       tache: { type: 'num', q: 'Coordonnée a_x du vecteur accélération au point M_4', unite: 'm/s²', vrai: 1.0, tol: 0.05, affiche: v => nbf(v, 1),
         calcul: () => ['Vitesses : v_x(3) ≈ frac(x_4 − x_2|2τ) = frac(16,0 − 6,0|2,0) = 5,0 m/s et v_x(5) ≈ frac(x_6 − x_4|2τ) = frac(30,0 − 16,0|2,0) = 7,0 m/s.', 'a_x(4) ≈ frac(v_x(5) − v_x(3)|2τ) = frac(7,0 − 5,0|2 × 1,0) = frac(2,0|2,0) = 1,0 m/s² (des m/s divisés par des s).'],
@@ -125,14 +117,7 @@ export function SimulationVecteursVAStl() {
         indice: 'Construisez la variation vec(Δv) : la vitesse après est plus longue que la vitesse avant, sur la même droite. Dans quel sens va vec(Δv) ?' } },
     { id: 'freine', titre: 'Une voiture qui freine', focus: ['scene'],
       retenirTitre: 'À retenir : le vecteur accélération',
-      retenir: <>
-        <SvgAccelerationCarte/>
-        {FAccApp}
-        <Ul>
-          <li>Le vecteur accélération est la <strong>dérivée du vecteur vitesse</strong> : il a la direction et le sens de la variation vec(Δv) = vec(v)_après − vec(v)_avant, divisée par la durée.</li>
-          <li>Exemple de la simulation : v_x passe de 5,0 à 7,0 m/s en 2τ = 2,0 s, donc a_x = 1,0 m/s².</li>
-          <li>Moyen de s’en souvenir : <strong>« vec(a) montre dans quel sens vec(v) change »</strong>. Idée fausse : « vec(a) pointe toujours dans le sens du mouvement ». Vrai : il pointe dans le sens de vec(Δv).</li>
-        </Ul></>,
+      retenir: <><SvgAccelerationCarte/> {FAccApp} <Ul><li>Le vecteur accélération est la <strong>dérivée du vecteur vitesse</strong> : il a la direction et le sens de vec(Δv) = vec(v)_après − vec(v)_avant, divisée par la durée.</li><li><strong>« vec(a) montre dans quel sens vec(v) change »</strong> : il ne pointe pas toujours dans le sens du mouvement.</li></Ul></> ,
       texte: <>La voiture freine maintenant : les points se rapprochent et les vecteurs vitesse raccourcissent, mais elle avance toujours dans le sens de l’axe Ox. On cherche a_x au point M_4 : calculez d’abord la vitesse en M_3 et en M_5 (points entourés) à partir du tableau des positions (τ = 1,0{NB}s).<TabPos mvId="frein"/></>,
       tache: { type: 'num', q: 'Coordonnée a_x du vecteur accélération au point M_4, avec son signe', unite: 'm/s²', vrai: -1.0, tol: 0.05, affiche: v => nbf(v, 1),
         calcul: () => ['Vitesses : v_x(3) ≈ frac(x_4 − x_2|2τ) = frac(28,0 − 16,0|2,0) = 6,0 m/s et v_x(5) ≈ frac(x_6 − x_4|2τ) = frac(36,0 − 28,0|2,0) = 4,0 m/s : la vitesse diminue.', 'a_x(4) ≈ frac(v_x(5) − v_x(3)|2τ), avec v_x(5) − v_x(3) = 4,0 − 6,0 = −2,0 m/s.', 'a_x(4) ≈ frac(−2,0|2 × 1,0) = −1,0 m/s². Le signe négatif indique que vec(a) est orienté dans le sens opposé à l’axe Ox, donc opposé à vec(v).'],
@@ -144,28 +129,14 @@ export function SimulationVecteursVAStl() {
         expl: 'La vitesse vaut zéro à cet instant précis, mais elle change : elle était positive (montée), elle devient négative (descente). Sa dérivée n’est donc pas nulle : vec(a) n’est pas nul, il est le même qu’aux autres points (a_x = −2,0 m/s²).',
         indice: 'Regardez les vecteurs vitesse juste avant et juste après M_3 : sont-ils égaux ? Si vec(v) change, que dire de sa dérivée ?' } },
     { id: 'vxt', titre: 'Dériver x(t) : la vitesse', focus: ['scene'],
-      retenirTitre: 'À retenir : accélérer ou ralentir ?',
-      retenir: <>
-        <SvgSensCarte/>
-        <Ul>
-          <li>Le vecteur accélération est non nul dès que le vecteur vitesse change, en norme <em>ou</em> en direction. <strong>Ralentir, c’est aussi accélérer</strong> au sens de la physique : vec(a) est alors de sens opposé à vec(v).</li>
-          <li>Exemple de la simulation : la voiture qui freine a v_x = 6,0 puis 4,0 m/s, donc a_x = −1,0 m/s² (négatif) alors qu’elle avance toujours vers les x croissants.</li>
-          <li>Moyen de s’en souvenir : <strong>« même sens : la vitesse augmente ; sens contraires : elle diminue »</strong>. Idée fausse : « a_x négative veut dire que ça ne va pas plus vite, ou que le mobile recule ». Vrai : le signe de a_x dépend de l’axe, et se compare au signe de v_x.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : accélérer, ralentir, s’arrêter un instant',
+      retenir: <><SvgSensCarte/><Ul><li>vec(a) est non nul dès que vec(v) change, en norme <em>ou</em> en direction : <strong>ralentir, c’est aussi accélérer</strong> (vec(a) de sens opposé à vec(v)). Même signe pour a<sub>x</sub> et v<sub>x</sub> : la vitesse augmente ; signes contraires : elle diminue.</li><li>Vitesse nulle un instant ≠ accélération nulle (sommet d’un lancer vertical).</li></Ul></> ,
       texte: <>On sait maintenant passer de vec(OM) à vec(v) en coordonnées : v_x est la dérivée de x(t). {FVx}Le mouvement d’un chariot sur un rail droit (y = 0) est décrit par x(t) = 1,5 t² + 2,0 t (x en m, t en s). Rappel : la dérivée de a t² est 2 a t, et celle de b t est b. On cherche la vitesse à la date t = 2,0{NB}s (point M_2 de la chronophotographie).</>,
       tache: { type: 'num', q: 'Coordonnée v_x du vecteur vitesse à la date t = 2,0 s', unite: 'm/s', vrai: 8.0, tol: 0.05, affiche: v => nbf(v, 1),
         calcul: () => ['On dérive : v_x(t) = frac(dx|dt) = 2 × 1,5 t + 2,0 = 3,0 t + 2,0 (en m/s, avec t en s).', 'À t = 2,0 s : v_x = 3,0 × 2,0 + 2,0 = 8,0 m/s.'],
         pieges: [[5.0, 'Vous trouvez 5,0 : soit vous avez divisé x(2,0) = 10 m par 2,0 s (vitesse moyenne depuis le départ), soit vous avez dérivé 1,5 t² en 1,5 t. La dérivée de a t² est 2 a t.'], [6.0, 'Il manque le terme 2,0 : la dérivée de 2,0 t est 2,0 (constante).']],
         expl: 'v_x(t) = 3,0 t + 2,0, donc v_x(2,0 s) = 8,0 m/s.', indice: 'Dérivez chaque terme : (a t²)′ = 2 a t et (b t)′ = b. Puis remplacez t par 2,0 s.' } },
     { id: 'axt', titre: 'Dériver la vitesse : l’accélération', focus: ['scene'],
-      retenirTitre: 'À retenir : le signe de l’accélération',
-      retenir: <>
-        <SvgSigneCarte/>
-        <Ul>
-          <li>Un mobile à l’arrêt <em>un instant</em> n’a pas forcément une accélération nulle : <strong>un vecteur vitesse nul n’implique pas un vecteur accélération nul</strong>. Le signe de a_x se lit par rapport à l’axe, et ce qui compte pour accélérer ou ralentir, c’est son signe comparé à celui de v_x.</li>
-          <li>Exemple de la simulation : le palet a v_x = 4,0 m/s en M_1, 0 en M_3 et −4,0 m/s en M_5, et a_x = −2,0 m/s² en ces trois points.</li>
-          <li>Moyen de s’en souvenir : <strong>« vitesse nulle un instant, accélération non nulle »</strong>. Idée fausse : « s’il est arrêté, il n’accélère pas ». Vrai : a_x = −2,0 m/s² au sommet, comme avant et après.</li>
-        </Ul></>,
       texte: <>On a trouvé v_x(t) = 3,0 t + 2,0 (en m/s, t en s). De la même façon, la coordonnée a_x du vecteur accélération est la dérivée de v_x(t) : {FAx}Les vecteurs vitesse sont tracés sur la figure ; le vecteur accélération apparaîtra quand vous aurez répondu.</>,
       tache: { type: 'num', q: 'Coordonnée a_x du vecteur accélération (en m/s²)', unite: 'm/s²', vrai: 3.0, tol: 0.05, affiche: v => nbf(v, 1),
         calcul: () => ['On dérive v_x(t) = 3,0 t + 2,0 : la dérivée de 3,0 t est 3,0, celle de la constante 2,0 est 0.', 'a_x(t) = 3,0 m/s². Cette valeur ne dépend pas de t.'],
@@ -173,14 +144,7 @@ export function SimulationVecteursVAStl() {
         expl: 'a_x(t) = frac(d(3,0 t + 2,0)|dt) = 3,0 m/s².', indice: 'Dérivez v_x(t) = 3,0 t + 2,0 par rapport à t : que devient 3,0 t ? et le terme constant 2,0 ?' } },
     { id: 'mrua', titre: 'Caractériser le mouvement du chariot', focus: ['scene'],
       retenirTitre: 'À retenir : de la position à l’accélération',
-      retenir: <>
-        <SvgDeriveesCarte/>
-        {FVx}{FAx}
-        <Ul>
-          <li>En coordonnées cartésiennes, on <strong>dérive deux fois</strong> : x(t) donne v_x(t), puis v_x(t) donne a_x(t). Même chose pour y. Règles utiles : (a t²)′ = 2 a t ; (b t)′ = b ; la dérivée d’une constante est nulle.</li>
-          <li>Exemple de la simulation (voiture qui accélère) : x = 2,0 t + 0,50 t², v_x = 2,0 + 1,0 t, a_x = 1,0 m/s².</li>
-          <li>Moyen de s’en souvenir : <strong>« position, vitesse, accélération : on dérive à chaque marche »</strong>. Idée fausse : « a_x = v_x divisée par t ». Vrai : a_x est la dérivée de v_x.</li>
-        </Ul></>,
+      retenir: <><SvgDeriveesCarte/> {FVx}{FAx} <Ul><li>En coordonnées cartésiennes, on <strong>dérive deux fois</strong> : x(t) donne v<sub>x</sub>(t), puis a<sub>x</sub>(t) (idem pour y). Règles : (a t²)′ = 2 a t ; (b t)′ = b ; (constante)′ = 0.</li><li><strong>« On dérive à chaque marche »</strong> : a<sub>x</sub> est la dérivée de v<sub>x</sub>, pas v<sub>x</sub> ÷ t.</li></Ul></> ,
       texte: <>Les vecteurs vitesse et accélération du chariot sont tracés sur la figure (rail droit, x(t) = 1,5 t² + 2,0 t). Comparez les flèches d’un point à l’autre pour caractériser son mouvement.</>,
       tache: { type: 'qcm', q: 'Quel est le mouvement du chariot ?', ...Q.mrua,
         expl: 'La trajectoire est une droite (mouvement rectiligne) et vec(a) est constant et non nul, porté par cette droite : le mouvement est rectiligne uniformément accéléré. Sa vitesse change de façon régulière (v_x = 3,0 t + 2,0).',
@@ -192,26 +156,14 @@ export function SimulationVecteursVAStl() {
         indice: 'Comparez les flèches bleues d’un point à l’autre : changent-elles ? Que vaut alors la variation de vitesse entre deux points ?' } },
     { id: 'circ', titre: 'Un mouvement circulaire uniforme', focus: ['scene'],
       retenirTitre: 'À retenir : caractériser l’accélération',
-      retenir: <>
-        <SvgCaracteriserCarte/>
-        <Ul>
-          <li>Mouvement <strong>rectiligne</strong> : vec(a) est porté par la droite du mouvement. <strong>Rectiligne uniforme</strong> : vec(a) est nul. <strong>Rectiligne uniformément accéléré</strong> : vec(a) constant et non nul (de même sens que vec(v) si le mobile accélère, de sens opposé s’il ralentit).</li>
-          <li>Exemple de la simulation : le chariot à vitesse constante a un vecteur accélération nul ; le chariot de x(t) = 1,5 t² + 2,0 t a a_x = 3,0 m/s².</li>
-          <li>Moyen de s’en souvenir : <strong>« uniforme : a nul ; uniformément accéléré : a constant »</strong>. Idée fausse : « vec(a) est nul veut dire que le mobile est arrêté ». Vrai : vec(v) est constant, éventuellement non nul.</li>
-        </Ul></>,
+      retenir: <><SvgCaracteriserCarte/><Ul><li><strong>Rectiligne uniforme</strong> : vec(a) nul. <strong>Rectiligne uniformément accéléré</strong> : vec(a) constant et non nul (même sens que vec(v) si le mobile accélère, sens opposé s’il ralentit).</li><li><strong>« Uniforme : a nul ; uniformément accéléré : a constant. »</strong></li></Ul></> ,
       texte: <>Un point M décrit un <strong>cercle</strong> de centre O avec une vitesse dont la <strong>valeur est constante</strong> (mouvement circulaire uniforme). Les vecteurs vitesse sont tracés en huit positions : ils ont la même longueur, mais leur direction change. Le vecteur accélération sera tracé quand vous aurez répondu.</>,
       tache: { type: 'qcm', q: 'Quel est le vecteur accélération vec(a) d’un point en mouvement circulaire uniforme ?', ...QCM_STL.circ,
         expl: 'La valeur de vec(v) est constante, mais sa direction change à chaque instant : vec(v) varie, donc vec(a) n’est pas nul. La variation vec(Δv) est dirigée vers le centre du cercle : vec(a) est perpendiculaire à vec(v) et dirigé vers O.',
         indice: 'Construisez la variation vec(Δv) = vec(v) après − vec(v) avant entre deux positions voisines : vers où pointe-t-elle ?' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À retenir : le mouvement circulaire uniforme',
-      retenir: <>
-        <SvgCirculaireCarte/>
-        <Ul>
-          <li>Dans un mouvement circulaire uniforme, la <strong>valeur</strong> de la vitesse est constante mais sa <strong>direction</strong> change : le vecteur accélération n’est <strong>pas nul</strong>. Il est perpendiculaire au vecteur vitesse et dirigé vers le centre du cercle.</li>
-          <li>Exemple de la simulation : huit positions sur le cercle, des vecteurs vitesse de même longueur et des vecteurs accélération tous dirigés vers O.</li>
-          <li>Moyen de s’en souvenir : <strong>« uniforme n’est pas le contraire d’accéléré »</strong>. Idée fausse : « vitesse constante en valeur, donc accélération nulle ». Vrai : seul le mouvement rectiligne uniforme a une accélération nulle.</li>
-        </Ul></>,
+      retenir: <><SvgCirculaireCarte/><Ul><li>Mouvement circulaire uniforme : la <strong>valeur</strong> de la vitesse est constante mais sa <strong>direction</strong> change : vec(a) n’est <strong>pas nul</strong>, perpendiculaire à vec(v) et dirigé vers le centre.</li><li><strong>« Uniforme n’est pas le contraire d’accéléré. »</strong> Seul le rectiligne uniforme a une accélération nulle.</li></Ul></> ,
       texte: <>Vous savez passer du vecteur position au vecteur vitesse puis au vecteur accélération (par dérivation, ou de façon approchée sur une chronophotographie), les représenter, et caractériser vec(a) pour un mouvement rectiligne, rectiligne uniforme, rectiligne uniformément accéléré ou circulaire uniforme. L’accélération n’est pas « aller plus vite » : ralentir, c’est aussi accélérer. Passez à l’exploration (6 mouvements, pas τ au choix) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
