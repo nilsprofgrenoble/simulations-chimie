@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./ondesModele";
 import { puces } from "./Travail";
-import { FChemins, FPhase, FEcart, FInterfrange, FYoung, FSixInterf, FReseau, FOrdresMax, FDispersion, FMesureRaie, FSpectro } from "./InterferencesSchemas";
+import { FPhase, FYoung, FReseau, FDispersion, FSpectro } from "./InterferencesSchemas";
 
 const SIM_ID = 84;
 declarerDefis(SIM_ID, [['fentes', 'Quelle est la distance entre les deux fentes ?'], ['pas', 'Quel est le pas du réseau ?'], ['raie', 'Quelle est la longueur d’onde de la raie ?']]);
@@ -258,8 +258,6 @@ export function SimulationInterferences({ naviguer }) {
         pieges: [[r1 + r2, 'Vous avez additionné les deux distances. La différence de distances est r₂ − r₁.']],
         expl: `δ = |r₂ − r₁| ≈ ${nbf(delta, 1)} cm.`, indice: "δ = |d₂ − d₁| : mesurez la distance du point à chaque source." } },
     { id: 'tau', titre: 'Le retard τ', focus: ['sonde'],
-      retenirTitre: 'Chemins, δ et retard',
-      retenir: <><FChemins/>{puces(<>δ est la différence entre les deux distances parcourues ; le retard τ est le temps que met l’onde pour la parcourir.</>, <>Sur l’axe de symétrie, les deux distances sont égales : δ = 0, les ondes arrivent ensemble.</>)}</>,
       texte: <>Les ondes se propagent à la célérité <em>v</em> = <em>λ</em> × <em>f</em> = 2{NB}cm × 20{NB}Hz = 0,40{NB}m/s. Calculez le retard τ = {avecIndices('frac(δ|v)')}, en millisecondes.</>,
       tache: { type: 'num', q: 'Retard τ', unite: 'ms', vrai: delta * 1e-2 / 0.4 * 1e3, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
         bloque: cuveBase && Math.abs(delta - 3) < 0.3 ? null : 'Placez d’abord M avec le bouton « Rétablir le point M » au-dessus de la cuve.',
@@ -272,7 +270,7 @@ export function SimulationInterferences({ naviguer }) {
         expl: '75 ms = 50 ms + 25 ms = 1 × T + T/2 : le retard vaut une période plus une demi-période, donc l’interférence est destructive. On le vérifie sur la vue « amplitude » : M est dans une zone claire (calme).', indice: "Calculez τ ÷ T : un nombre entier donne une interférence constructive, un demi-entier une destructive." } },
     { id: 'constructive', titre: 'Chercher une frange agitée', focus: ['scene', 'sonde'],
       retenirTitre: 'Constructive ou destructive',
-      retenir: <><FPhase/>{puces(<>Ondes <strong>synchrones</strong> (même fréquence, déphasage constant) : elles interfèrent, k est un entier.</>, <>Avec v = λ × f et T = 1 ÷ f : τ = k·T équivaut à δ = k·λ.</>)}</>,
+      retenir: <><FPhase/>{puces(<>δ est la différence des distances parcourues ; le retard τ est le temps que met l’onde pour la parcourir.</>, <>Ondes <strong>synchrones</strong> (même fréquence, déphasage constant) : elles interfèrent ; constructives si δ = k·λ (τ = k·T), k entier.</>, <>Sur l’axe de symétrie : δ = 0, les ondes arrivent ensemble.</>)}</>,
       texte: <>Placez M sur une autre <strong>frange agitée</strong> que celle de l’axe : un point où le retard est une période (τ = <em>T</em>), c’est-à-dire δ = <em>λ</em> = 2{NB}cm.</>,
       tache: { type: 'action', ok: cuveBase && nature === 'constructive' && Math.abs(P.y) > 1, bloque: cuveBase ? null : 'Remettez d’abord s = 6 cm et λ = 2 cm.', label: 'Placer M (δ = λ)', faire: () => { setCuve(PRESET_CUVE); setScene('cuve'); setP({ x: 14, y: M.yPourDelta(6, 2, 14) }); }, consigne: 'Placez M sur une frange agitée, hors de l’axe' } },
     { id: 'lignes', titre: 'Les lignes d’interférence', focus: ['reglages', 'scene'],
@@ -286,8 +284,6 @@ export function SimulationInterferences({ naviguer }) {
       tache: { type: 'qcm', q: 'Quand on éloigne les sources l’une de l’autre, les franges…', options: ['se resserrent et sont plus nombreuses', 's’écartent et sont moins nombreuses', 'ne changent pas'], bonne: 0,
         expl: 'Plus les sources sont éloignées, plus la différence de distances varie vite quand M se déplace : on passe plus vite d’une frange à l’autre. L’interfrange diminue.', indice: "Essayez dans la simulation : comparez le nombre de franges pour deux écartements." } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Plus de sources écartées, plus de franges',
-      retenir: <><FEcart/>{puces(<>Plus les sources sont éloignées, plus la différence de distances change vite quand M se déplace : les franges se resserrent.</>, <>Trait plein : franges constructives (δ = 0, λ, 2λ…) ; tirets : destructives (δ = λ÷2, 3λ÷2…).</>)}</>,
       texte: <>Vous savez relier retard, différence de distances et nature de l’interférence. Passez au parcours 2 : la lumière interfère aussi.</>, tache: null },
     { id: 'young', titre: 'La lumière aussi interfère', focus: ['scene', 'reglages'],
       texte: <>Un <strong>laser</strong> (<em>λ</em> = 532{NB}nm) éclaire deux fentes très fines, séparées de <em>l</em> = 300{NB}µm. Chaque fente est une source secondaire : les deux ondes sont synchrones, car elles viennent du même laser. L’écran est à <em>D</em> = 2,50{NB}m.</>,
@@ -300,8 +296,6 @@ export function SimulationInterferences({ naviguer }) {
       texte: <>L’<strong>interfrange</strong> <em>i</em> est la distance entre deux franges brillantes consécutives. Pour la mesurer précisément, on mesure plusieurs interfranges d’un coup : placez le repère 1 au centre d’une frange brillante et le repère 2 au centre de la <strong>6ᵉ frange</strong> suivante (6 interfranges plus loin).</>,
       tache: { type: 'action', ok: pointeYoung, bloque: youngBase ? null : 'Revenez au réglage de base avec le bouton « Rétablir le réglage » sous l’image.', label: 'Placer pour moi', consigne: 'Repères sur deux franges brillantes séparées de 6 interfranges', faire: () => setYz(z => ({ ...z, x1: -3 * iY, x2: 3 * iY })) } },
     { id: 'interfrange', titre: 'Calculer l’interfrange', focus: ['mesures'],
-      retenirTitre: 'L’interfrange',
-      retenir: <><FInterfrange/>{puces(<>L’<strong>interfrange i</strong> est la distance entre deux franges brillantes consécutives.</>, <>On mesure plusieurs interfranges d’un coup, puis on divise par leur nombre.</>)}</>,
       texte: <>Lisez la distance <em>d</em> entre vos repères dans « Mesures », puis calculez l’interfrange <em>i</em> = {avecIndices('frac(d|6)')}.</>,
       tache: { type: 'num', q: 'Interfrange i', unite: 'mm', vrai: Lmes / nY, tol: 0.02, affiche: v => nbf(v, 2), cs: 3,
         bloque: pointeYoung ? null : 'Placez d’abord les repères (étape précédente).',
@@ -314,7 +308,7 @@ export function SimulationInterferences({ naviguer }) {
         expl: 'Avec i = λD/l, l’interfrange est inversement proportionnel à l : si l diminue, i augmente. C’est cohérent avec la cuve : sources plus rapprochées, franges plus larges.', indice: "i = λD ÷ l : que devient i quand l diminue ?" } },
     { id: 'calcl', titre: 'La distance entre les fentes', focus: ['mesures'],
       retenirTitre: 'Les fentes de Young',
-      retenir: <><FYoung/><Formule><mi>i</mi><mo>=</mo><mfrac><mrow><mi>λ</mi><mo>×</mo><mi>D</mi></mrow><mi>l</mi></mfrac></Formule>{puces(<>Chaque fente est une <strong>source secondaire</strong> ; les deux ondes sont synchrones car elles viennent du même laser.</>, <>Fentes plus proches ou écran plus loin : franges plus larges.</>)}</>,
+      retenir: <><FYoung/><Formule><mi>i</mi><mo>=</mo><mfrac><mrow><mi>λ</mi><mo>×</mo><mi>D</mi></mrow><mi>l</mi></mfrac></Formule>{puces(<>L’<strong>interfrange i</strong> est la distance entre deux franges brillantes consécutives ; on en mesure plusieurs d’un coup, puis on divise.</>, <>Chaque fente est une <strong>source secondaire</strong> : les deux ondes sont synchrones car elles viennent du même laser.</>, <>Fentes plus proches ou écran plus loin : franges plus larges.</>)}</>,
       texte: <>Revenez au réglage de base si besoin. Avec <em>i</em> = {avecIndices('frac(d|6)')}, déduisez la distance <em>l</em> entre les fentes : isolez <em>l</em> dans <em>i</em> = <em>λ</em>·{avecIndices('frac(D|l)')} et calculez-la en micromètres (<em>λ</em> = 532{NB}nm, <em>D</em> = 2,50{NB}m).</>,
       tache: { type: 'num', q: 'Distance l entre les fentes', unite: 'µm', vrai: lCalc, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
         bloque: pointeYoung ? null : 'Placez d’abord les repères (étape « Mesurer plusieurs interfranges »).',
@@ -327,8 +321,6 @@ export function SimulationInterferences({ naviguer }) {
       tache: { type: 'qcm', q: 'Pourquoi mesure-t-on 6 interfranges plutôt qu’un seul ?', options: ['l’incertitude de pointé est la même, mais elle pèse moins sur une grande distance : l’incertitude relative sur i diminue', 'parce que l’interfrange change d’une frange à l’autre', 'pour que la mesure soit plus rapide'], bonne: 0,
         expl: 'Chaque repère est pointé à ± 3 pixels près. Sur une distance 6 fois plus grande, cette incertitude pèse 6 fois moins en valeur relative : on gagne en précision.', indice: "L’erreur de pointé est la même pour 1 ou 6 interfranges. Que devient son poids relatif ?" } },
     { id: 'bilan2', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Pourquoi six interfranges ?',
-      retenir: <><FSixInterf/>{puces(<>L’éclat des franges décroît loin du centre : c’est l’<strong>enveloppe de diffraction</strong> de chaque fente.</>, <>Mesurer plusieurs interfranges réduit l’incertitude relative sur i, donc sur l.</>)}</>,
       texte: <>Vous savez mesurer l’interfrange et en déduire la distance entre deux fentes. Passez au parcours 3 : le réseau.</>, tache: null },
     { id: 'reseau', titre: 'Beaucoup de fentes : le réseau', focus: ['scene', 'reglages'],
       texte: <>Un <strong>réseau</strong> est une plaque portant un très grand nombre de traits fins, parallèles et équidistants. La distance entre deux traits voisins est le <strong>pas</strong> <em>a</em> du réseau. Ici <em>a</em> = 3,3{NB}µm (environ 300 traits par mm), éclairé par le laser vert à <em>D</em> = 1,00{NB}m.</>,
@@ -349,7 +341,7 @@ export function SimulationInterferences({ naviguer }) {
         expl: `θ₁ = ${nbf(deg(Math.atan2(Lmes / 2, 1000)), 1)}°.`, indice: "tan θ = (L ÷ 2) ÷ D : utilisez la touche arctan de la calculatrice." } },
     { id: 'pas', titre: 'Le pas du réseau', focus: ['mesures'],
       retenirTitre: 'Le réseau et ses ordres',
-      retenir: <><FReseau/>{puces(<>Un <strong>réseau</strong> : un très grand nombre de traits parallèles ; le <strong>pas a</strong> est la distance entre deux traits voisins.</>, <>Les taches (ordres k = 0, ±1, ±2…) sont fines, bien séparées et lumineuses : faciles à pointer.</>)}</>,
+      retenir: <><FReseau/>{puces(<>Un <strong>réseau</strong> : un très grand nombre de traits parallèles ; le <strong>pas a</strong> est la distance entre deux traits voisins.</>, <>Les taches (ordres k = 0, ±1, ±2…) sont fines, bien séparées et lumineuses ; un ordre n’existe que si k·λ ÷ a &lt; 1.</>)}</>,
       texte: <>La <strong>formule des réseaux</strong> relie l’angle de déviation <em>θ</em><sub>k</sub> de l’ordre <em>k</em>, la longueur d’onde et le pas : <strong>sin θ<sub>k</sub> = {avecIndices('frac(k·λ|a)')}</strong>. Pour <em>k</em> = 1 et <em>λ</em> = 532{NB}nm, calculez le pas <em>a</em>, en micromètres.</>,
       tache: { type: 'num', q: 'Pas a du réseau', unite: 'µm', vrai: aMesG, tol: 0.03, affiche: v => nbf(v, 2), cs: 3,
         bloque: pointeReseau ? null : 'Placez d’abord les repères (étape « Les ordres de diffraction »).',
@@ -363,8 +355,6 @@ export function SimulationInterferences({ naviguer }) {
         pieges: [[6.2, 'Un ordre est un nombre entier : prenez la partie entière.']],
         expl: 'k < a/λ ≈ 6,2 : les ordres vont théoriquement de −6 à +6. En pratique, les ordres élevés sont très écartés, presque rasants, peu lumineux, et sortent de l’image (écran plan) : on n’en voit ici que quelques-uns.', indice: "sin θ ne peut pas dépasser 1 : p ≤ a ÷ λ. Gardez la partie entière." } },
     { id: 'blanche', titre: 'Et en lumière blanche ?', focus: ['reglages', 'ecran'],
-      retenirTitre: 'Combien d’ordres ?',
-      retenir: <><FOrdresMax/>{puces(<>Un ordre existe seulement si k·λ ÷ a est inférieur à 1.</>, <>En pratique, les ordres élevés sont très écartés et peu lumineux : on n’en voit que quelques-uns à l’écran.</>)}</>,
       texte: <>Remplacez le laser par une <strong>lumière blanche</strong> (toutes les couleurs). Observez la tache centrale et les ordres 1 et 2.</>,
       tache: { type: 'action', ok: scene === 'reseau' && rz.source === 'blanche', label: 'Lumière blanche', faire: () => { setScene('reseau'); setR({ source: 'blanche' }); }, consigne: 'Choisissez « Lumière blanche »' } },
     { id: 'dispersion', titre: 'Le réseau disperse la lumière', focus: ['ecran'],
@@ -384,8 +374,6 @@ export function SimulationInterferences({ naviguer }) {
         pieges: [[lamVertMes * 1e-9, 'Le résultat est à donner en nanomètres.'], [3.3e-6 * Math.sin(Math.atan2(Lmes, 1000)) * 1e9, 'Vous avez utilisé la distance entre les deux repères au lieu de x₁ (sa moitié) pour calculer l’angle.']],
         expl: `λ ≈ ${nbf(lamVertMes, 0)} nm : c’est bien une raie verte (valeur exacte de la raie du mercure : 546 nm).`, indice: "λ = a·sin θ ÷ p, avec p = 1." } },
     { id: 'spectro', titre: 'Le spectrophotomètre à réseau', focus: [],
-      retenirTitre: 'Mesurer une longueur d’onde',
-      retenir: <><FMesureRaie/>{puces(<>Garder la même unité pour a et D ; λ se donne ici en nanomètres (1 µm = 1 000 nm).</>)}</>,
       texte: <>Dans un spectrophotomètre, la lumière de la lampe est d’abord étalée en spectre par un <strong>réseau</strong>. Une fente ne laisse passer qu’une petite plage de longueurs d’onde à la fois (on tourne le réseau pour choisir laquelle) ; cette lumière traverse ensuite l’échantillon, puis arrive sur le détecteur.</>,
       tache: { type: 'qcm', q: 'Quel est le rôle du réseau dans un spectrophotomètre ?', options: ['séparer les longueurs d’onde de la lumière blanche pour choisir celle qui traverse l’échantillon', 'absorber la lumière que l’échantillon n’absorbe pas', 'augmenter l’intensité de la lumière'], bonne: 0,
         expl: 'Le réseau disperse la lumière : à chaque longueur d’onde correspond une direction. En tournant le réseau, on envoie la longueur d’onde choisie vers la fente de sortie, puis vers l’échantillon et enfin vers le détecteur.', indice: "Le réseau disperse la lumière : que fait-il aux différentes longueurs d’onde ?" } },
