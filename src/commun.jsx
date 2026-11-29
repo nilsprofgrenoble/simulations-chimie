@@ -449,7 +449,7 @@ export function CarteParcours({ etapes, etat, setEtat, fin }) {
           Vous reprenez votre parcours là où vous l'aviez laissé. Si une mesure a disparu, revenez à l'étape où elle a été faite.
         </div>
       )}
-      {et.retenir && <ARetenir titre={et.retenirTitre || 'À RETENIR'} capture={false} rangee={!!etat.fini}>{et.retenir}</ARetenir>}
+      {et.retenir && <ARetenir titre={et.retenirTitre || 'À RETENIR'} capture={false} repliable rangee={!!etat.fini}>{et.retenir}</ARetenir>}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <div data-lecture="1" data-titre-etape="1" style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700, color: TXT }}>{indicesProfond(et.titre)}</div>
         {lectureActivee(simDeLUrl()) && <LectureSonoreBouton key={etape} racine={carteRef} simId={simDeLUrl()}/>}
@@ -562,8 +562,10 @@ export function CarteParcours({ etapes, etat, setEtat, fin }) {
 
 // Encadré « À RETENIR » : ce que l'élève doit mémoriser (formule, schéma, ordres de grandeur), en quelques lignes très courtes.
 // À son affichage, la carte est rangée dans « Mes fiches » (Mon compte) : l'élève la retrouve, la relit et l'imprime pour réviser.
-export function ARetenir({ titre = 'À RETENIR', children, sansFiche = false, titreEtape, capture = true, rangee = null, ordre }) {
+export function ARetenir({ titre = 'À RETENIR', children, sansFiche = false, titreEtape, capture = true, rangee = null, ordre, repliable = false }) {
   const contenu = useRef(null);
+  const [ouvertCarte, setOuvertCarte] = useState(true);   // carte du parcours : l'élève peut la replier pour libérer de la place (le contenu reste dans la page : la fiche le lit toujours)
+  const replie = repliable && !ouvertCarte;
   const [, relire] = useState(0);
   const [zoom, setZoom] = useState(null);   // schéma agrandi (code SVG) : sur téléphone, les textes des schémas sont petits, on les agrandit au toucher
   const minuterie = useRef(null), derniere = useRef(null);
@@ -595,9 +597,15 @@ export function ARetenir({ titre = 'À RETENIR', children, sansFiche = false, ti
   });
   return (
     <div data-retenir="1" style={{ background: '#eaf2fb', border: '2px solid #7aa6d6', borderRadius: 10, padding: '8px clamp(8px, 2.4vw, 12px)', color: '#0f172a' }}>
-      <div style={{ fontWeight: 800, fontSize: 14, color: '#be123c', letterSpacing: 0.4, marginBottom: 4 }}>{titre} ❤️</div>
-      <div ref={contenu} style={{ fontSize: 15, lineHeight: 1.6 }} onClick={e => { const sv = e.target.closest && e.target.closest('svg[role="img"]'); if (sv && contenu.current && contenu.current.contains(sv)) setZoom(sv.outerHTML); }}>{indicesProfond(children)}</div>
-      {!EN_RECOLTE && <div data-zoom-indice="1" style={{ fontSize: 12, color: '#475569', textAlign: 'right', marginTop: 2 }}>🔍 Touche le schéma pour l’agrandir</div>}
+      {repliable
+        ? <button type="button" data-retenir-bascule="1" aria-expanded={ouvertCarte} onClick={() => setOuvertCarte(o => !o)}
+            style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: 0, marginBottom: replie ? 0 : 4, cursor: 'pointer', textAlign: 'left', font: 'inherit', fontSize: 14, fontWeight: 800, color: '#be123c', letterSpacing: 0.4 }}>
+            <span>{titre} ❤️</span>
+            <span style={{ whiteSpace: 'nowrap', fontSize: 12, fontWeight: 700, color: '#0b4f94', letterSpacing: 0 }}>{ouvertCarte ? 'Replier ▲' : 'Déplier ▼'}</span>
+          </button>
+        : <div style={{ fontWeight: 800, fontSize: 14, color: '#be123c', letterSpacing: 0.4, marginBottom: 4 }}>{titre} ❤️</div>}
+      <div ref={contenu} hidden={replie} style={{ fontSize: 15, lineHeight: 1.6, ...(replie ? { display: 'none' } : {}) }} onClick={e => { const sv = e.target.closest && e.target.closest('svg[role="img"]'); if (sv && contenu.current && contenu.current.contains(sv)) setZoom(sv.outerHTML); }}>{indicesProfond(children)}</div>
+      {!EN_RECOLTE && !replie && <div data-zoom-indice="1" style={{ fontSize: 12, color: '#475569', textAlign: 'right', marginTop: 2 }}>🔍 Touche le schéma pour l’agrandir</div>}
       {zoom && createPortal(
         <div role="dialog" aria-modal="true" aria-label="Schéma agrandi" onClick={() => setZoom(null)} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(15,23,42,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 6, overflow: 'auto' }}>
           <style>{'[data-zoom-schema] svg { width: 100% !important; max-width: none !important; height: auto !important; margin: 0 !important; }'}</style>
@@ -606,7 +614,7 @@ export function ARetenir({ titre = 'À RETENIR', children, sansFiche = false, ti
             <div dangerouslySetInnerHTML={{ __html: zoom }}/>
           </div>
         </div>, document.body)}
-      {!sansFiche && !EN_RECOLTE && (rangee === false
+      {!sansFiche && !EN_RECOLTE && !replie && (rangee === false
         ? <div data-retenir-rangee="attente" style={{ marginTop: 6, fontSize: 12, color: '#475569', textAlign: 'right' }}><Pic n="clipboard"/>Cette carte rejoindra tes fiches quand tu auras terminé le parcours.</div>
         : <div data-retenir-rangee="1" style={{ marginTop: 6, fontSize: 12, color: '#475569', textAlign: 'right' }}>
         <Pic n="clipboard"/>Rangée dans tes fiches · <button type="button" onClick={() => ouvrirFiches()} style={{ background: 'none', border: 'none', padding: 0, color: '#0b4f94', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>Mes fiches</button>
