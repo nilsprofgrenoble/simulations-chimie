@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { BANQUE_DIRECT, versQuestion } from './directBanque.js';
 import { decouperTexte } from './directCalculs.js';
+import { CLES_FIGURES } from './directFiguresListe.js';
 
 // balisage des formules : aucun reste de balise dans le texte affiché
 const propre = (t, ou) => {
@@ -32,6 +33,10 @@ for (const [chap, B] of Object.entries(BANQUE_DIRECT)) {
     assert.ok(q.enonce.length > 10 && q.enonce.length <= 700, `${ou} : énoncé trop court ou trop long pour le tableau (${q.enonce.length})`);
     assert.ok(q.explication && q.explication.length > 40 && q.explication.length <= 1200, `${ou} : explication`);
     propre(q.enonce, ou); propre(q.explication, ou);
+    if (q.figure) assert.ok(CLES_FIGURES.has(q.figure), `${ou} : schéma inconnu « ${q.figure} »`);
+    if (q.type === 'num') assert.ok(/On donne/.test(q.enonce), `${ou} : la relation doit être donnée dans l’énoncé (« On donne : … »)`);
+    assert.ok(q.explication.split('\n').length >= 2 || q.explication.length < 200, `${ou} : explication longue à aérer (une idée par ligne, séparées par un retour à la ligne)`);
+    assert.ok(!/Torricelli/.test(q.enonce), `${ou} : question trop difficile pour un sondage en direct`);
     if (q.type === 'qcm') {
       nbQcm++;
       assert.ok(q.choix.length >= 2 && q.choix.length <= 6, `${ou} : nombre de propositions`);

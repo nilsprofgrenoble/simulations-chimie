@@ -1,0 +1,130 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  SCHÉMAS DES QUESTIONS EN DIRECT (SVG, sans dépendance). La base ne mémorise que la clé : le dessin vient d'ici.
+//  Règles : le schéma n'indique JAMAIS la réponse (ni niveaux de piézomètres, ni valeur cherchée) ; données du texte reprises, inconnue notée « ? ».
+//  Style commun : eau bleu clair, parois gris foncé, cotes en orange, texte ≥ 14 px dans une boîte de 440 px (lisible au tableau).
+// ════════════════════════════════════════════════════════════════════════════
+const EAU = '#cfe6fb', MUR = '#334155', TXT = '#0f172a', COTE = '#c2410c', GRIS = '#64748b';
+
+function Texte({ x, y, children, anchor = 'middle', c = TXT, taille = 15, gras = false }) {
+  return <text x={x} y={y} textAnchor={anchor} fontSize={taille} fontWeight={gras ? 700 : 500} fill={c} style={{ fontFamily: 'inherit' }}>{children}</text>;
+}
+// Flèche (simple ou double) : tête dessinée à la main, pour ne pas dépendre d'identifiants de marqueurs partagés
+function Fleche({ x1, y1, x2, y2, c = COTE, double = false, l = 9 }) {
+  const a = Math.atan2(y2 - y1, x2 - x1), t = (x, y, ang) => `${x},${y} ${x - l * Math.cos(ang - 0.4)},${y - l * Math.sin(ang - 0.4)} ${x - l * Math.cos(ang + 0.4)},${y - l * Math.sin(ang + 0.4)}`;
+  return (
+    <g stroke={c} fill={c} strokeWidth="2.5" strokeLinecap="round">
+      <line x1={double ? x1 + l * 0.7 * Math.cos(a) : x1} y1={double ? y1 + l * 0.7 * Math.sin(a) : y1} x2={x2 - l * 0.7 * Math.cos(a)} y2={y2 - l * 0.7 * Math.sin(a)} />
+      <polygon points={t(x2, y2, a)} stroke="none" />
+      {double && <polygon points={t(x1, y1, a + Math.PI)} stroke="none" />}
+    </g>);
+}
+const Point = ({ x, y }) => <circle cx={x} cy={y} r="5.5" fill={COTE} stroke="#fff" strokeWidth="1.5" />;
+const Paroi = ({ d }) => <path d={d} fill="none" stroke={MUR} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />;
+const Cadre = ({ largeur = 440, hauteur = 240, titre, children }) => (
+  <svg viewBox={`0 0 ${largeur} ${hauteur}`} role="img" aria-label={titre} style={{ width: '100%', height: 'auto', display: 'block' }}>
+    <title>{titre}</title>{children}
+  </svg>);
+
+function Venturi() {
+  return (
+    <Cadre hauteur={230} titre="Tube de Venturi horizontal : conduite large, rétrécissement (col), puis élargissement. Points 1 (entrée), 2 (col) et 3 (sortie). L’eau circule de gauche à droite.">
+      <polygon points="20,70 120,70 180,100 260,100 320,70 420,70 420,170 320,170 260,140 180,140 120,170 20,170" fill={EAU} />
+      <Paroi d="M20,70 L120,70 L180,100 L260,100 L320,70 L420,70" /><Paroi d="M20,170 L120,170 L180,140 L260,140 L320,170 L420,170" />
+      <Fleche x1={26} y1={120} x2={56} y2={120} c={MUR} />
+      <Point x={80} y={120} /><Point x={220} y={120} /><Point x={370} y={120} />
+      <Texte x={80} y={52} gras>1</Texte><Texte x={220} y={84} gras>2</Texte><Texte x={370} y={52} gras>3</Texte>
+      <Texte x={80} y={198}>entrée</Texte><Texte x={220} y={198}>col</Texte><Texte x={370} y={198}>sortie</Texte>
+      <Texte x={20} y={222} anchor="start" c={GRIS} taille={13}>conduite horizontale · écoulement de gauche à droite</Texte>
+    </Cadre>);
+}
+function Conservation() {
+  return (
+    <Cadre hauteur={220} titre="Conduite horizontale de diamètre d₁ = 80 mm qui se rétrécit en diamètre d₂ = 40 mm. Vitesse v₁ = 0,50 mètre par seconde dans la partie large, v₂ inconnue dans la partie étroite.">
+      <polygon points="20,60 190,60 240,85 420,85 420,135 240,135 190,160 20,160" fill={EAU} />
+      <Paroi d="M20,60 L190,60 L240,85 L420,85" /><Paroi d="M20,160 L190,160 L240,135 L420,135" />
+      <Fleche x1={110} y1={60} x2={110} y2={160} double />
+      <Texte x={122} y={116} anchor="start" c={COTE} gras>d₁ = 80 mm</Texte>
+      <Fleche x1={330} y1={85} x2={330} y2={135} double />
+      <Texte x={342} y={115} anchor="start" c={COTE} gras>d₂ = 40 mm</Texte>
+      <Fleche x1={30} y1={110} x2={70} y2={110} c={MUR} />
+      <Texte x={30} y={190} anchor="start" gras>v₁ = 0,50 m·s⁻¹</Texte>
+      <Texte x={240} y={178} anchor="start" gras>v₂ = ?</Texte>
+    </Cadre>);
+}
+function Cuve() {
+  return (
+    <Cadre titre="Cuve ouverte à l’air libre contenant de l’eau sur une hauteur h = 4,0 mètres. Le point A est au fond de la cuve.">
+      <rect x="150" y="90" width="140" height="120" fill={EAU} />
+      <Paroi d="M150,40 L150,210 L290,210 L290,40" />
+      <path d="M150,90 q17.5,-7 35,0 t35,0 t35,0 t35,0" fill="none" stroke="#0b4f94" strokeWidth="2.5" />
+      {[190, 220, 250].map(x => <Fleche key={x} x1={x} y1={42} x2={x} y2={80} c={GRIS} l={8} />)}
+      <Texte x={220} y={34} c={GRIS}>P<tspan fontSize="11" dy="4">atm</tspan><tspan dy="-4"> (air libre)</tspan></Texte>
+      <Fleche x1={325} y1={90} x2={325} y2={210} double />
+      <Texte x={337} y={157} anchor="start" c={COTE} gras>h = 4,0 m</Texte>
+      <line x1="290" y1="90" x2="325" y2="90" stroke={COTE} strokeDasharray="4 4" /><line x1="290" y1="210" x2="325" y2="210" stroke={COTE} strokeDasharray="4 4" />
+      <Point x={220} y={196} /><Texte x={238} y={192} anchor="start" gras>A</Texte>
+      <Texte x={130} y={196} anchor="end" gras>P<tspan fontSize="11" dy="4">A</tspan><tspan dy="-4"> = ?</tspan></Texte>
+    </Cadre>);
+}
+function Vases() {
+  return (
+    <Cadre hauteur={230} titre="Trois récipients de formes différentes (large, étroit, évasé) remplis du même liquide jusqu’à la même hauteur h. Les points A, B et C sont au fond de chaque récipient.">
+      <rect x="20" y="80" width="100" height="110" fill={EAU} /><rect x="165" y="80" width="40" height="110" fill={EAU} />
+      <polygon points="260,190 310,190 337.5,80 232.5,80" fill={EAU} />
+      <Paroi d="M20,50 L20,190 L120,190 L120,50" /><Paroi d="M165,50 L165,190 L205,190 L205,50" /><Paroi d="M225,50 L260,190 L310,190 L345,50" />
+      <line x1="8" y1="80" x2="432" y2="80" stroke="#0b4f94" strokeDasharray="6 5" strokeWidth="2" />
+      <Fleche x1={143} y1={80} x2={143} y2={190} double />
+      <Texte x={150} y={140} anchor="start" c={COTE} gras taille={16}>h</Texte>
+      {[[70, 'A'], [185, 'B'], [285, 'C']].map(([x, l]) => <g key={l}><Point x={x} y={178} /><Texte x={x} y={214} gras>{l}</Texte></g>)}
+      <Texte x={220} y={30} c="#0b4f94" taille={13}>même niveau de liquide (pointillés)</Texte>
+    </Cadre>);
+}
+function ConduiteVerticale() {
+  return (
+    <Cadre hauteur={260} titre="Conduite verticale de diamètre constant. L’eau monte du point 1 (en bas, pression 4,0 bar) au point 2, situé 15 mètres plus haut, où la pression est inconnue. Les pertes de charge entre 1 et 2 valent 0,30 bar.">
+      <rect x="190" y="30" width="40" height="200" fill={EAU} />
+      <Paroi d="M190,30 L190,230" /><Paroi d="M230,30 L230,230" />
+      <Fleche x1={210} y1={150} x2={210} y2={100} c={MUR} />
+      <Point x={210} y={210} /><Point x={210} y={50} />
+      <Texte x={250} y={216} anchor="start" gras>1 : P₁ = 4,0 bar</Texte>
+      <Texte x={250} y={56} anchor="start" gras>2 : P₂ = ?</Texte>
+      <line x1="120" y1="50" x2="210" y2="50" stroke={COTE} strokeDasharray="4 4" /><line x1="120" y1="210" x2="210" y2="210" stroke={COTE} strokeDasharray="4 4" />
+      <Fleche x1={130} y1={50} x2={130} y2={210} double />
+      <Texte x={118} y={136} anchor="end" c={COTE} gras>15 m</Texte>
+      <Texte x={250} y={136} anchor="start" c={GRIS} taille={14}>pertes de charge</Texte><Texte x={250} y={154} anchor="start" c={GRIS} taille={14}>entre 1 et 2 : 0,30 bar</Texte>
+    </Cadre>);
+}
+function PompeReservoirs() {
+  return (
+    <Cadre largeur={480} hauteur={270} titre="Une pompe envoie de l’eau d’un réservoir A, en bas, vers un réservoir B, situé 12 mètres plus haut. Les deux réservoirs sont ouverts à l’air libre.">
+      <rect x="20" y="190" width="90" height="60" fill={EAU} /><rect x="330" y="60" width="90" height="50" fill={EAU} />
+      <Paroi d="M20,160 L20,250 L110,250 L110,160" /><Paroi d="M330,30 L330,110 L420,110 L420,30" />
+      <path d="M110,235 L240,235 L240,100 L330,100" fill="none" stroke={MUR} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" /><path d="M110,235 L240,235 L240,100 L330,100" fill="none" stroke={EAU} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="170" cy="235" r="22" fill="#fff" stroke={MUR} strokeWidth="4" /><Texte x={170} y={241} gras taille={18}>P</Texte><Texte x={170} y={268} taille={14}>pompe</Texte>
+      <Fleche x1={240} y1={190} x2={240} y2={150} c={COTE} />
+      <Texte x={20} y={150} anchor="start" gras>A <tspan fontWeight="500" fontSize="13" fill="#64748b">(ouvert à l’air libre)</tspan></Texte><Texte x={420} y={20} anchor="end" gras>B <tspan fontWeight="500" fontSize="13" fill="#64748b">(ouvert à l’air libre)</tspan></Texte>
+      <line x1="110" y1="190" x2="462" y2="190" stroke="#0b4f94" strokeDasharray="6 5" strokeWidth="1.6" /><line x1="330" y1="60" x2="462" y2="60" stroke="#0b4f94" strokeDasharray="6 5" strokeWidth="1.6" />
+      <Fleche x1={455} y1={60} x2={455} y2={190} double />
+      <Texte x={446} y={130} anchor="end" c={COTE} gras>12 m</Texte>
+    </Cadre>);
+}
+function Vanne() {
+  return (
+    <Cadre hauteur={200} titre="Conduite horizontale de diamètre constant, munie d’une vanne à demi fermée. Le point A est juste en amont de la vanne, le point B juste en aval. L’eau circule de gauche à droite.">
+      <rect x="20" y="60" width="400" height="80" fill={EAU} />
+      <Paroi d="M20,60 L420,60" /><Paroi d="M20,140 L420,140" />
+      <rect x="213" y="60" width="14" height="42" fill={MUR} /><line x1="220" y1="60" x2="220" y2="28" stroke={MUR} strokeWidth="5" /><rect x="200" y="20" width="40" height="10" rx="3" fill={MUR} />
+      <Texte x={220} y={14} taille={14}>vanne à demi fermée</Texte>
+      <Fleche x1={26} y1={120} x2={64} y2={120} c={MUR} />
+      <Point x={150} y={120} /><Point x={290} y={120} />
+      <Texte x={150} y={170} gras>A (amont)</Texte><Texte x={290} y={170} gras>B (aval)</Texte>
+    </Cadre>);
+}
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne };
+
+// Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
+export function FigureDirect({ cle, largeurMax = 460, style }) {
+  const D = DESSINS[cle];
+  if (!D) return null;
+  return <div data-figure-direct={cle} style={{ width: '100%', maxWidth: largeurMax, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 8, boxSizing: 'border-box', ...style }}><D /></div>;
+}

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession, estEleve } from "../serveur";
 import { styleBouton } from "../commun";
-import { TexteDirect } from "./TexteDirect";
+import { TexteDirect, CorrectionDirect } from "./TexteDirect";
+import { FigureDirect } from "./DirectFigures";
 import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre } from "./direct";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -96,6 +97,7 @@ function Panneau({ q, rafraichir, onFermer }) {
         {!(reduit && q.etat === 'ouverte') && (
           <>
             <div style={{ fontSize: 18, fontWeight: 700, margin: '8px 0 12px', lineHeight: 1.4 }}><TexteDirect t={q.enonce} /></div>
+            {q.figure && <FigureDirect cle={q.figure} largeurMax={360} style={{ margin: '0 0 12px' }} />}
 
             {q.etat === 'ouverte' && q.type === 'qcm' && (
               <div style={{ display: 'grid', gap: 8 }}>
@@ -127,7 +129,7 @@ function Panneau({ q, rafraichir, onFermer }) {
                   {q.juste ? 'Bravo, c’est juste.' : q.juste === false ? `Pas tout à fait (ta réponse : ${maTexte}).` : 'Tu n’as pas répondu à cette question.'}
                 </p>
                 <p style={{ margin: '0 0 6px' }}><b>Bonne réponse :</b> {q.type === 'qcm' ? <>{LETTRES[q.bonne]}. <TexteDirect t={q.choix[q.bonne]} /></> : `${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''}`}</p>
-                {q.explication && <div style={{ background: '#f1f5f9', borderRadius: 12, padding: '8px 12px', margin: '6px 0' }}><TexteDirect t={q.explication} /></div>}
+                {q.explication && <div style={{ background: '#f1f5f9', borderRadius: 12, padding: '10px 14px', margin: '8px 0' }}><CorrectionDirect t={q.explication} /></div>}
                 {q.type === 'qcm' && <Repartition q={q} />}
               </>)}
             {msg && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, marginTop: 8 }}>{msg}</div>}

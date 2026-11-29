@@ -10,8 +10,8 @@ export function TexteDirect({ t, style }) {
   return (
     <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', ...style }}>
       {decouperTexte(String(t ?? '')).map((p, i) => {
-        if (p.k === 'sub') return <sub key={i}>{p.v}</sub>;
-        if (p.k === 'sup') return <sup key={i}>{p.v}</sup>;
+        if (p.k === 'sub') return <sub key={i} style={{ lineHeight: 0 }}>{p.v}</sub>;
+        if (p.k === 'sup') return <sup key={i} style={{ lineHeight: 0 }}>{p.v}</sup>;
         if (p.k === 'vec') return (
           <span key={i} style={{ position: 'relative', display: 'inline-block' }}>{p.v}
             <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '-0.62em', transform: 'translateX(-50%)', fontSize: '.7em', lineHeight: 1 }}>→</span>
@@ -24,4 +24,13 @@ export function TexteDirect({ t, style }) {
         return <Fragment key={i}>{p.v}</Fragment>;
       })}
     </span>);
+}
+
+// Texte d'une correction : une idée par ligne, interligne confortable (les indices et fractions ne resserrent pas les lignes)
+export function CorrectionDirect({ t, style }) {
+  const lignes = String(t ?? '').split('\n').filter(l => l.trim() !== '');
+  return (
+    <div style={{ lineHeight: 1.6, ...style }}>
+      {lignes.map((l, i) => <div key={i} style={{ marginTop: i ? '0.55em' : 0 }}><TexteDirect t={l} /></div>)}
+    </div>);
 }
