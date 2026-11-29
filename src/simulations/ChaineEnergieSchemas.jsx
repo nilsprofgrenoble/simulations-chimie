@@ -21,7 +21,7 @@ const Rect = ({ x, y, w = 62, h = 56, nom, c = COL.gris }) => <g><rect x={x} y={
 
 // ═════════ Scène : chaîne énergétique de 1 ou 2 convertisseurs ; conv = [{ nom, ein, eout }] (énergies relatives, flèches proportionnelles) ═════════
 export function SceneChaine({ conv, emax }) {
-  const n = conv.length, M = emax || conv[0].ein, W = e => 3 + 15 * Math.max(0, e) / M;
+  const n = conv.length, M = emax || conv[0].ein, W = e => Math.max(2.5, 18 * Math.max(0, e) / M);   // largeur strictement proportionnelle à l’énergie (reçue = utile + dissipée)
   const cx = n === 1 ? [200] : [140, 262], rx = n === 1 ? 52 : 42, cy = 92;
   const xs = [66, ...cx.map((c, i) => [c - rx, c + rx]).flat(), 334];
   const segs = []; // flèches : source -> conv1 -> ... -> charge
