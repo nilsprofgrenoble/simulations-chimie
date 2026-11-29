@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { Pic } from "../Pictos";
 import * as M from "./topoModele";
 import { QCM_PARCOURS as Q } from "./topoQcm";
-import { FormuleTopo, Planche, SvgLireCarte, SvgSquelettesCarte, SvgNomCarte, SvgIsomeresCarte, SvgMemeCarte, SvgTypesCarte } from "./topoSchemas";
+import { FormuleTopo, Planche, SvgLireCarte, SvgSquelettesCarte, SvgNomCarte, SvgIsomeresCarte, SvgTypesCarte } from "./topoSchemas";
 
 const SIM_ID = 172, CLE_GUIDE = 'topo-tg-guide-v1';
 declarerDefis(SIM_ID, [['tous', 'Trouver tous les isomères d’une formule brute'], ['relation', 'Dessiner un isomère de chaîne ou de position']]);
@@ -227,25 +227,12 @@ export function SimulationFormulesTopologiques() {
         indice: 'Pour chaque molécule, comptez les carbones puis les hydrogènes (4 liaisons par carbone) : les formules brutes sont-elles égales ?' } },
     { id: 'meme', titre: 'Même molécule ou isomères ?', focus: ['scene'],
       retenirTitre: 'À RETENIR : ISOMÈRES DE CONSTITUTION',
-      retenir: <>
-        <SvgIsomeresCarte/>
-        <ul style={ULS}>
-          <li>Des <strong>isomères de constitution</strong> ont la <strong>même formule brute</strong> mais un <strong>enchaînement d’atomes différent</strong> (qui est lié à qui).</li>
-          <li>Moyen de s’en souvenir : <strong>« même formule, autre enchaînement »</strong>. Idée fausse : « même formule brute, donc même molécule ». Vrai : les atomes sont les mêmes, pas leur assemblage.</li>
-        </ul></>,
+      retenir: <><SvgIsomeresCarte/><ul style={ULS}><li>Des <strong>isomères de constitution</strong> ont la <strong>même formule brute</strong> mais un <strong>enchaînement d’atomes différent</strong>. Plier, retourner ou tourner le dessin ne change pas la molécule.</li><li>Pour comparer : chercher la <strong>chaîne la plus longue</strong> et les <strong>ramifications</strong>.</li><li>Moyen de s’en souvenir : <strong>« même formule, autre enchaînement »</strong>. Idée fausse : « même formule brute, donc même molécule ».</li></ul></> ,
       texte: <>Voici deux dessins A et B. Pour comparer deux molécules, on regarde l’enchaînement des atomes (qui est lié à qui), pas l’allure du dessin.</>,
       tache: { type: 'qcm', q: 'Que représentent A et B ?', ...Q.meme,
         expl: 'Dans les deux dessins, 4 carbones s’enchaînent en une seule ligne, sans ramification : c’est le butane. Plier ou retourner le dessin ne change pas l’enchaînement. Pour que ce soient deux isomères, il faudrait un enchaînement différent (comme une ramification), et les formules brutes sont ici identiques (C₄H₁₀).',
         indice: 'Suivez la chaîne carbone par carbone sur chaque dessin : y a-t-il une ramification ? Combien de carbones à la suite ?' } },
     { id: 'c4h10', titre: 'Représenter tous les isomères de C₄H₁₀', focus: ['constructeur', 'liste'],
-      retenirTitre: 'À RETENIR : UNE MOLÉCULE, PLUSIEURS DESSINS',
-      retenir: <>
-        <SvgMemeCarte/>
-        <ul style={ULS}>
-          <li>Plier, retourner ou tourner le dessin <strong>ne change pas la molécule</strong> : seul compte l’enchaînement des atomes.</li>
-          <li>Pour vérifier : chercher la <strong>chaîne la plus longue</strong> et les <strong>ramifications</strong>, puis comparer.</li>
-          <li>Moyen de s’en souvenir : <strong>« même enchaînement = même molécule »</strong>. Idée fausse : « un dessin différent est une molécule différente ». Vrai : on compare les enchaînements, pas les dessins.</li>
-        </ul></>,
       texte: <>Formule brute <strong>C₄H₁₀</strong> : cherchez tous les isomères de constitution. Pour chacun, réglez le constructeur puis cliquez sur « Ajouter à ma liste » ; si la structure est déjà dans la liste ou n’a pas la bonne formule brute, un message vous le dit. Méthode : commencez par la chaîne la plus longue, puis raccourcissez-la en ajoutant une ramification.</>,
       tache: { type: 'action', ok: r10.liste.length >= r10.n, consigne: 'Objectif : ajouter tous les isomères de constitution de C₄H₁₀ à votre liste.' } },
     { id: 'c4h8', titre: 'Représenter tous les isomères de C₄H₈', focus: ['constructeur', 'liste'],
