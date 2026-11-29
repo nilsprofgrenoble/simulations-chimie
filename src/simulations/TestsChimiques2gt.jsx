@@ -80,7 +80,6 @@ export function SimulationTestsChimiques() {
       retenirTitre: 'Le test du dioxyde de carbone', retenir: <><FicheTest test="co2" />
         <ul style={liste}>
           <li><strong>Phrase-clé : limpide, puis trouble : c’est le CO₂.</strong></li>
-          <li><strong>Exemple</strong> : le précipité blanc qui trouble l’eau de chaux est du carbonate de calcium. Un seul gaz donne ce résultat dans les tests du lycée.</li>
         </ul>{renvoi}</> },
     { id: 'h2', titre: 'Le test de la flamme', focus: ['scene'],
       texte: <>Le <strong>dihydrogène</strong> (H₂) est un gaz très léger qui brûle facilement. Son test est le plus <strong>dangereux</strong> : on commence donc par les précautions.
@@ -97,7 +96,6 @@ export function SimulationTestsChimiques() {
       retenirTitre: 'Le test du dioxygène', retenir: <><FicheTest test="o2" />
         <ul style={liste}>
           <li><strong>Phrase-clé : la braise REnaît, c’est le dioxygène.</strong></li>
-          <li><strong>Exemple</strong> : une braise qui se contente de rester rouge ou de s’éteindre ne donne pas un test positif.</li>
         </ul>{renvoi}</> },
     { id: 'associer', titre: 'Associer espèce et observation', focus: ['scene'],
       texte: <>Vous connaissez maintenant quatre tests. À chaque espèce, associez l’observation qui la met en évidence (menus déroulants).</>,

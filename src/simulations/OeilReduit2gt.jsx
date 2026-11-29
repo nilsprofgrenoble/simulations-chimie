@@ -74,7 +74,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheModele />
         <ul style={liste}>
           <li><strong>Phrase-clé : œil réduit = une lentille + un écran.</strong></li>
-          <li><strong>Exemple</strong> : la cornée et le cristallin deviennent une lentille convergente ; la rétine devient un écran, à 17{NB}mm de la lentille.</li>
           <li><strong>Idée fausse</strong> : « l’œil réduit est un petit œil ». <strong>Vrai</strong> : c’est un modèle, qui garde seulement ce qui compte pour former l’image.</li>
         </ul>{renvoi}</> },
     { id: 'bords', titre: 'Les rayons du bord de la pupille', focus: ['scene'],
@@ -98,7 +97,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheRayons />
         <ul style={liste}>
           <li><strong>Phrase-clé : par O, tout droit ; l’image est réelle et renversée.</strong></li>
-          <li><strong>Exemple</strong> : l’arbre est à l’endroit, son image sur la rétine est la tête en bas ; le cerveau la remet à l’endroit.</li>
           <li><strong>Idée fausse</strong> : « on voit le monde à l’envers ». <strong>Vrai</strong> : l’image sur la rétine est renversée, mais on la voit à l’endroit.</li>
         </ul>{renvoi}</> },
     { id: 'distance', titre: 'Un arbre deux fois plus loin', focus: ['scene'],
@@ -112,7 +110,6 @@ export function SimulationOeilReduit() {
         <ul style={liste}>
           <li><strong>Grandissement</strong> = A′B′ ÷ AB = OA′ ÷ OA : ici il est plus petit que 1, l’image est plus petite que l’objet.</li>
           <li><strong>Phrase-clé : deux fois plus loin, une image deux fois plus petite.</strong> Les longueurs sont dans la même unité.</li>
-          <li><strong>Exemple</strong> : un poteau de 4,0{NB}m à 20{NB}m donne une image de 3,4{NB}mm sur la rétine.</li>
         </ul>{renvoi}</> },
     { id: 'accommoder', titre: 'Rendre l’image nette', focus: ['scene', 'reglage'],
       texte: <>Le cristallin peut changer de forme : en se bombant, il change sa distance focale f′. Cette capacité s’appelle l’<strong>accommodation</strong>. Un curseur règle f′ ; la rétine, elle, reste à 17{NB}mm. Regardez ce que deviennent les rayons quand vous bougez le curseur.</>,
@@ -124,7 +121,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheFlou />
         <ul style={liste}>
           <li><strong>Phrase-clé : au repos, loin = net, près = flou.</strong> Près, les rayons se rejoignent derrière la rétine.</li>
-          <li><strong>Exemple</strong> : la bougie à 25{NB}cm est floue tant que f′ reste à 17,0{NB}mm.</li>
           <li><strong>Idée fausse</strong> : « de près, c’est flou parce que l’image est trop petite ». <strong>Vrai</strong> : elle est floue parce qu’elle se forme derrière la rétine.</li>
         </ul>{renvoi}</> },
     { id: 'bougie', titre: 'L’image d’une bougie vue de près', focus: ['scene'],
@@ -139,7 +135,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheAccommodation />
         <ul style={liste}>
           <li><strong>Phrase-clé : plus c’est près, plus le cristallin se bombe, plus f′ diminue.</strong></li>
-          <li><strong>Exemple</strong> : f′ = 17,0{NB}mm au repos ; environ 15,9{NB}mm pour un objet à 25{NB}cm. La rétine reste à 17{NB}mm.</li>
         </ul>{renvoi}</> },
     { id: 'bilan', titre: 'Le bilan', focus: ['scene'],
       texte: <>L’œil se modélise par une <strong>lentille convergente</strong> et un <strong>écran</strong>, la rétine, à 17{NB}mm. L’image est <strong>réelle</strong> et <strong>renversée</strong> ; sa hauteur se calcule avec Thalès : A′B′ = AB × OA′ ÷ OA. Un objet proche donne une image floue si f′ ne change pas ; en <strong>accommodant</strong>, le cristallin se bombe et f′ diminue. Vous pouvez maintenant explorer (avec, en plus, la myopie et l’hypermétropie) ou relever un défi.</>,

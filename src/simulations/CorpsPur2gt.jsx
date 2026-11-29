@@ -93,7 +93,6 @@ export function SimulationCorpsPur() {
       retenir: <><FichePurMelange />
         <ul style={liste}>
           <li><strong>Phrase-clé : un corps pur, une seule espèce ; un mélange, au moins deux.</strong></li>
-          <li><strong>Exemple</strong> : l’or pur est un corps pur ; l’air est un mélange de gaz.</li>
         </ul>{renvoi}</> },
     { id: 'tri', titre: 'Ranger des produits du quotidien', focus: ['scene'],
       texte: <>Rangez chaque produit dans l’une des trois catégories : <strong>corps pur</strong>, <strong>mélange homogène</strong> ou <strong>mélange hétérogène</strong>. Deux questions aident : combien d’espèces chimiques contient-il ? Voit-on plusieurs matières à l’œil nu ?
@@ -103,7 +102,6 @@ export function SimulationCorpsPur() {
       retenir: <><FicheHomHet />
         <ul style={liste}>
           <li><strong>Phrase-clé : homogène, une seule matière visible ; hétérogène, plusieurs.</strong></li>
-          <li><strong>Exemple</strong> : l’eau salée est homogène ; l’eau et l’huile sont hétérogènes.</li>
         </ul>{renvoi}</> },
     { id: 'palier', titre: 'La courbe d’un corps pur', focus: ['scene'],
       texte: <>Chauffons de l’éthanol pur et notons sa température chaque minute : on trace une <strong>courbe de chauffage</strong>. Quand un corps pur change d’état, sa <strong>température reste constante</strong> (voir la simulation « Changement d’état et énergie »). Sur la courbe, cela donne une partie plate : le <strong>palier</strong>.
@@ -114,7 +112,6 @@ export function SimulationCorpsPur() {
       retenir: <><FicheArbre />
         <ul style={liste}>
           <li><strong>Phrase-clé : homogène ne veut pas dire pur.</strong> Un mélange peut ressembler à un seul liquide.</li>
-          <li><strong>Exemples</strong> : l’or pur et le dioxygène sont des corps purs ; l’eau du robinet et l’air sont des mélanges.</li>
         </ul>{renvoi}</> },
     { id: 'melange', titre: 'Une autre courbe de chauffage', focus: ['scene'],
       texte: <>On chauffe maintenant un autre liquide, dont on ne connaît pas la nature, et on trace sa courbe de chauffage. Comparez-la à celle de l’éthanol de l’étape précédente : repérez ce qui change pendant l’ébullition.</>,
@@ -123,7 +120,6 @@ export function SimulationCorpsPur() {
       retenir: <><FichePalier />
         <ul style={liste}>
           <li><strong>Phrase-clé : corps pur, palier à température constante.</strong></li>
-          <li><strong>Exemple</strong> : l’eau pure bout à 100&nbsp;°C et reste à 100&nbsp;°C pendant l’ébullition.</li>
         </ul>{renvoi}</> },
     { id: 'lire', titre: 'Lire la température du palier', focus: ['scene'],
       texte: <>Un flacon sans étiquette contient un liquide <strong>pur</strong>. On le chauffe et on trace sa courbe. La <strong>température d’ébullition</strong> se lit sur l’axe vertical, en face du palier : les nombres sont écrits tous les 20&nbsp;°C et une ligne horizontale est tracée tous les 10&nbsp;°C.
@@ -137,7 +133,6 @@ export function SimulationCorpsPur() {
       retenir: <><FicheDeuxCourbes />
         <ul style={liste}>
           <li><strong>Phrase-clé : un palier, peut-être un corps pur ; pas de palier, forcément un mélange.</strong></li>
-          <li><strong>Exemple</strong> : l’éthanol pur a un palier à 78&nbsp;°C ; un mélange d’eau et d’éthanol n’en a pas.</li>
         </ul>{renvoi}</> },
     { id: 'precision', titre: 'La précision du thermomètre', focus: ['scene'],
       texte: <>Un thermomètre n’est jamais parfait : il est <strong>précis à ±&nbsp;1&nbsp;°C</strong>, par exemple. La valeur lue peut donc différer de la vraie température d’au plus 1&nbsp;°C, vers le haut ou vers le bas.
@@ -156,7 +151,6 @@ export function SimulationCorpsPur() {
       retenir: <><FichePrecision />
         <ul style={liste}>
           <li><strong>Phrase-clé : valeur lue ± précision, c’est une zone.</strong></li>
-          <li><strong>Exemple</strong> : 100&nbsp;°C lus avec une précision de ±&nbsp;0,5&nbsp;°C : la vraie valeur est entre 99,5&nbsp;°C et 100,5&nbsp;°C.</li>
         </ul>{renvoi}</> },
     { id: 'compat', titre: 'Quand deux valeurs sont-elles compatibles ?', focus: ['scene'],
       texte: <>Une valeur lue est <strong>compatible</strong> avec une valeur de référence si leur <strong>écart est inférieur à la précision</strong> du thermomètre. Sinon, elle n’est pas compatible.
@@ -172,7 +166,6 @@ export function SimulationCorpsPur() {
       retenir: <><FicheCompatible />
         <ul style={liste}>
           <li><strong>Phrase-clé : compatible si l’écart est inférieur à la précision.</strong></li>
-          <li><strong>Exemple</strong> : lu 97&nbsp;°C (précision ±&nbsp;1&nbsp;°C) : l’écart avec 100&nbsp;°C est 3&nbsp;°C, pas compatible.</li>
         </ul>{renvoi}</> },
     { id: 'eausalee', titre: 'Un liquide qui bout à 102 °C', focus: ['scene'],
       texte: <>On chauffe un liquide inconnu. Regardez sa courbe pendant l’ébullition, avec un axe vertical agrandi (de 96&nbsp;°C à 106&nbsp;°C). Pour de l’eau pure, la référence est 100&nbsp;°C.
@@ -183,7 +176,6 @@ export function SimulationCorpsPur() {
       retenir: <><FicheIdentifier />
         <ul style={liste}>
           <li><strong>Phrase-clé : écart avec chaque référence, puis on garde les compatibles.</strong></li>
-          <li><strong>Exemple</strong> : lu 80,5&nbsp;°C (±&nbsp;1&nbsp;°C) : le cyclohexane (81&nbsp;°C) convient, l’éthanol (78&nbsp;°C) non.</li>
         </ul>{renvoi}</> },
     { id: 'bilan', titre: 'Le bilan', focus: ['scene'],
       texte: <>Un <strong>corps pur</strong> a un <strong>palier</strong> à sa température de changement d’état, qu’on retrouve dans les valeurs de référence. Un <strong>mélange</strong> n’a pas de palier net, ou une température qui ne correspond pas à la référence. Pour comparer, on regarde l’<strong>écart</strong> et la <strong>précision</strong> du thermomètre. Vous pouvez maintenant explorer ou relever un défi.</>,

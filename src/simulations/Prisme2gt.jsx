@@ -89,7 +89,6 @@ export function SimulationPrisme() {
       retenir: <><FicheIndice />
         <ul style={liste}>
           <li><strong>Phrase-clé : plus n est grand, plus le rayon se rapproche de la normale.</strong> Le verre a un n plus grand pour le violet que pour le rouge.</li>
-          <li><strong>Exemple</strong> : à i₁ = 50 °, i₂ = 28,0 ° pour le rouge et 27,0 ° pour le violet.</li>
         </ul>{renvoi}</> },
     { id: 'deuxfaces', titre: 'Deux faces, deux déviations', focus: ['scene'],
       texte: <>La <strong>déviation D</strong> d’un rayon est l’angle entre sa direction de départ (la droite en pointillés menée à la sortie du prisme) et sa direction de sortie. La légende donne D pour le rouge et pour le violet. Dans le verre, à la première face, les deux rayons étaient séparés d’environ 1 ° seulement (28,0 ° et 27,0 °).</>,
@@ -113,7 +112,6 @@ export function SimulationPrisme() {
       retenir: <><FicheMonochrome />
         <ul style={liste}>
           <li><strong>Phrase-clé : une couleur pure, un nombre en nanomètres.</strong> Un laser n’est pas dispersé : il n’a qu’une couleur.</li>
-          <li><strong>Exemple</strong> : un laser rouge à 650 nm donne une seule tache sur l’écran.</li>
         </ul>{renvoi}</> },
     { id: 'raies', titre: 'Une lampe à vapeur', focus: ['scene'],
       texte: <>Une lampe à vapeur contient un gaz (ici du mercure) que l’on fait briller avec un courant électrique. Sa lumière traverse le prisme. Sous le schéma, le spectre est agrandi : chaque trait est repéré par sa longueur d’onde, en nm. Vous avez déjà vu de tels spectres dans la simulation « Spectres ».</>,
@@ -125,7 +123,6 @@ export function SimulationPrisme() {
       retenir: <><FicheSpectres />
         <ul style={liste}>
           <li><strong>Phrase-clé : continu, toutes les couleurs ; raies, quelques couleurs seulement.</strong> Plus la longueur d’onde est petite, plus la lumière est déviée.</li>
-          <li><strong>Exemple</strong> : la lumière blanche donne un spectre continu ; la lampe à mercure, quelques raies (405 nm, 436 nm, 546 nm, 577 et 579 nm).</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

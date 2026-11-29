@@ -116,7 +116,6 @@ export function SimulationPanneauPhotovoltaique() {
         <SvgCaracteristique/>
         <ul style={puces}>
           <li>Sur la caractéristique I(U), <strong>Icc</strong> est l’intensité pour <strong>U = 0</strong> (court-circuit) et <strong>Uco</strong> la tension pour <strong>I = 0</strong> (circuit ouvert). Entre les deux, I reste presque constant, puis chute.</li>
-          <li>Exemple d’un mini-panneau de 3 cellules : Icc = 96 mA et Uco = 1,85 V.</li>
           <li>Moyen de s’en souvenir : <strong>« court-circuit : U nulle, I maximale ; circuit ouvert : I nulle, U maximale »</strong>.</li>
         </ul></>,
       texte: <>Pour le panneau étudié, Uco = <strong>{nbf(UCO, 2)} V</strong> et Icc = <strong>{nbf(ICC, 0)} mA</strong>. La puissance fournie est P = U × I. Examinez deux cas extrêmes : le court-circuit (R = 0) et le circuit ouvert (R infinie).</>,
@@ -134,7 +133,6 @@ export function SimulationPanneauPhotovoltaique() {
         <SvgPuissance/>
         <ul style={puces}>
           <li>La puissance <strong>P = U × I</strong> est l’aire du rectangle sous la courbe. Elle est <strong>maximale au « coude »</strong> de la caractéristique : on la note Pmax, pour la tension Upm.</li>
-          <li>Exemple du mini-panneau à 1000 W/m² : Upm ≈ 1,56 V et Ipm ≈ 90 mA, donc Pmax ≈ 0,14 W. Pmax est toujours inférieure à Uco × Icc.</li>
           <li>Moyen de s’en souvenir : <strong>« Pmax : le plus grand rectangle sous la courbe »</strong>.</li>
         </ul></>,
       texte: <>Une <strong>source idéale de tension</strong> impose la même tension U0 quelle que soit l’intensité : sa caractéristique est une droite verticale, tracée en tirets rouges sur le graphique pour <strong>U0 = {nbf(PA.U0, 1)} V</strong>. On la branche sur une résistance <strong>R = {nbf(PA.Rb, 1)} Ω</strong>.</>,
@@ -172,7 +170,6 @@ export function SimulationPanneauPhotovoltaique() {
         <SvgEclairement/>
         <ul style={puces}>
           <li><strong>Icc est proportionnel à l’éclairement E</strong>, alors que <strong>Uco varie très peu</strong> (logarithme de E). La puissance maximale suit à peu près E.</li>
-          <li>Exemple du mini-panneau : E divisé par 2 donne Icc divisé par 2 (96 mA puis 48 mA), alors que Uco passe de 1,85 V à 1,78 V seulement.</li>
           <li>Moyen de s’en souvenir : <strong>« la lumière fixe le courant, la tension varie à peine »</strong>.</li>
         </ul></>,
       texte: <>Vous savez tracer et lire la caractéristique d’un panneau photovoltaïque, trouver sa tension à vide, son courant de court-circuit et sa puissance maximale, le comparer à une source idéale et prévoir l’effet de l’éclairement. Explorez avec d’autres panneaux, ou relevez les défis.</> },

@@ -148,7 +148,6 @@ export function SimulationEquationReaction() {
       retenir: <><FicheSpectatrice />
         <ul style={liste}>
           <li><strong>Phrase-clé : le spectateur regarde, il ne joue pas.</strong> Il est avant ET après, identique : on l’enlève de l’équation.</li>
-          <li><strong>Exemple</strong> : H⁺ + Cl⁻ + Na⁺ + HO⁻ → H₂O + Na⁺ + Cl⁻ devient H⁺ + HO⁻ → H₂O.</li>
         </ul>{renvoi}</> },
     { id: 'propor', titre: 'Les coefficients sont des proportions', focus: ['scene'],
       texte: <>L’équation <strong>CH₄ + 2 O₂ → CO₂ + 2 H₂O</strong> se lit : pour 1 molécule de méthane brûlée, il faut 2 molécules de dioxygène, et il se forme 1 molécule de dioxyde de carbone et 2 molécules d’eau. Si on brûle deux fois plus de méthane, tous les nombres sont <strong>multipliés par le même nombre</strong>. Les quantités sont <strong>proportionnelles</strong>.</>,
@@ -160,7 +159,6 @@ export function SimulationEquationReaction() {
       retenir: <><FicheEnergie />
         <ul style={liste}>
           <li><strong>Exo = l’énergie sort, le milieu se réchauffe ; endo = l’énergie entre, le milieu se refroidit.</strong></li>
-          <li><strong>Exemple</strong> : acide + soude, de 20,0 °C à 26,5 °C : exothermique.</li>
         </ul>{renvoi}</> },
     { id: 'bilan', titre: 'Le bilan', focus: ['scene'],
       texte: <>Une équation de réaction est un <strong>bilan</strong> : réactifs → produits, avec des <strong>coefficients</strong> pour ne perdre aucun atome ni en créer, et pour garder la même charge. Elle se vérifie en comptant. Vous pouvez maintenant explorer les transformations ou relever un défi.</>,

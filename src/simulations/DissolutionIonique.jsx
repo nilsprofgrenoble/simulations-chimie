@@ -130,7 +130,6 @@ export function SimulationDissolutionIonique() {
         <SvgEquation/>
         <ul style={liste}>
           <li><strong>Solide (s) à gauche, ions (aq) à droite</strong>, charge conservée, <strong>l’eau ne s’écrit pas</strong> ; un ion polyatomique (SO₄²⁻, NO₃⁻) reste groupé.</li>
-          <li>Exemples : Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq) ; AlCl₃(s) → Al³⁺(aq) + 3 Cl⁻(aq).</li>
         </ul>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>↓ La question de cette étape est juste en dessous.</div></> },
     { id: 'ionNa', titre: 'La concentration en ions sodium', focus: ['scene'],

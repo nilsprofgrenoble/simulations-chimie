@@ -89,7 +89,6 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheTailleAtome />
         <ul style={liste}>
           <li><strong>Phrase-clé : un atome mesure un dixième de nanomètre, 10⁻¹⁰{NB}m.</strong></li>
-          <li><strong>Exemple</strong> : mille atomes alignés font à peu près la taille d’un virus (10⁻⁷{NB}m).</li>
         </ul>{renvoi}</> },
     { id: 'echelle', titre: 'Le noyau devient une bille', focus: ['scene'],
       texte: <>Un quotient de 100{NB}000, c’est difficile à imaginer. Faisons une image : on <strong>agrandit tout dans le même rapport</strong>, l’atome comme son noyau, jusqu’à ce que le noyau devienne une bille de 1{NB}cm. L’atome étant 100{NB}000 fois plus large que son noyau, il est alors 100{NB}000 fois plus large que la bille : on <strong>multiplie</strong> 1{NB}cm par 100{NB}000.
@@ -168,7 +167,6 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheZA />
         <ul style={liste}>
           <li><strong>Phrase-clé : Z compte les protons, A compte tous les nucléons.</strong></li>
-          <li><strong>Exemple</strong> : le carbone a Z = 6 et A = 12, donc 12 − 6 = 6 neutrons.</li>
         </ul>{renvoi}</> },
     { id: 'lire', titre: 'Lire l’écriture d’un noyau', focus: ['scene'],
       texte: <>On sait aussi faire le chemin inverse : à partir de l’écriture d’un noyau, on retrouve sa composition. Z donne le nombre de protons, A le nombre de nucléons, et le nombre de neutrons est <strong>A − Z</strong>.
@@ -185,7 +183,6 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheBilanZax />
         <ul style={liste}>
           <li><strong>Phrase-clé : A au-dessus de Z, comme dans l’alphabet ; neutrons = A − Z ; électrons = Z.</strong></li>
-          <li><strong>Exemple</strong> : <Zax A={23} Z={11} s="Na" /> a 11 protons, 12 neutrons et, dans l’atome neutre, 11 électrons.</li>
         </ul></> },
   ];
 
