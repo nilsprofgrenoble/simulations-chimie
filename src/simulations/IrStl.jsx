@@ -101,7 +101,6 @@ export function SimulationIrStl() {
       retenir: <><SvgVibrationCarte/><ul style={ULS}>
         <li>Une liaison se comporte comme un <strong>ressort</strong> entre deux atomes : elle vibre.</li>
         <li>Elle absorbe les photons IR dont l’énergie correspond à sa vibration : c’est une <strong>bande d’absorption</strong>, à un σ propre à chaque liaison.</li>
-        <li>Exemples : C–H vers 2950 cm⁻¹ ({nbf(energieEv(1e7 / 2950), 2)} eV par photon), C=O vers 1715 cm⁻¹ ({nbf(energieEv(1e7 / 1715), 2)} eV).</li>
         <li>Idée fausse : « l’animation montre la vraie vitesse ». Vrai : elle est ralentie environ 3×10¹³ fois.</li></ul></>,
       texte: <>Un spectromètre infrarouge a enregistré le spectre d’un liquide pur, l’échantillon A. Le spectre donne la transmittance T en fonction du nombre d’onde σ ; une <strong>bande d’absorption</strong> est un creux. Une bande est très marquée au-dessus de 1500{NB}cm⁻¹.</>,
       tache: { type: 'num', q: 'Lisez le nombre d’onde σ du minimum de cette bande (une petite graduation vaut 100 cm⁻¹).', unite: 'cm⁻¹', vrai: SIG1, tol: 0.025, affiche: v => mil(v), cs: 2, carnet: false,

@@ -90,7 +90,6 @@ export function SimulationPanneauRendement() {
         <SvgPlum/>
         <ul style={puces}>
           <li>La <strong>puissance lumineuse reçue</strong> est <strong>Plum = E × S</strong> : éclairement en W/m², surface en <strong>m²</strong>, résultat en watts.</li>
-          <li>Exemple d’un mini-panneau de 9 cm² sous 700 W/m² : S = 0,0009 m², donc Plum = 0,63 W.</li>
           <li>Moyen de s’en souvenir : <strong>« E × S : W/m² × m² = W »</strong>, et on convertit les cm² en m².</li>
         </ul></>,
       texte: <>Deux appareils de mesure apparaissent : un voltmètre (tension <strong>U</strong>, en volts) et un ampèremètre (intensité <strong>I</strong>, en mA). La résistance vaut <strong>R = {PA.Ra} Ω</strong>. La puissance électrique fournie, notée <strong><Psub s="él"/></strong>, vaut <strong><Psub s="él"/> = U × I</strong>. Rappel : la puissance lumineuse reçue est <strong>{nbf(PLUM1, 2)} W</strong>.</>,
@@ -110,7 +109,6 @@ export function SimulationPanneauRendement() {
         <SvgBilan/>
         <ul style={puces}>
           <li><strong>Plum = Pél + pertes</strong> (conservation de l’énergie) ; le <strong>rendement</strong> est <strong>η = Pél ÷ Plum</strong>, toujours inférieur à 100 %.</li>
-          <li>Exemple du mini-panneau à 1000 W/m² : 0,90 W reçus, 0,14 W d’électricité, 0,76 W de pertes, donc η ≈ 16 %.</li>
           <li>Moyen de s’en souvenir : <strong>« ce qui est utile ÷ ce qui est reçu »</strong>.</li>
         </ul></>,
       texte: <>La barre de bilan montre la puissance lumineuse reçue (barre entière) et la part convertie en électricité (en vert). Le rendement affiché dans les mesures est celui de l’étape précédente. Rappels : <Psub s="lum"/> = <strong>{nbf(PLUM1, 2)} W</strong> et <Psub s="él"/> = <strong>{nbf(P100, 3)} W</strong>.</>,
@@ -134,7 +132,6 @@ export function SimulationPanneauRendement() {
         <SvgPointFonct/>
         <ul style={puces}>
           <li>Pour une même lumière reçue, le rendement est <strong>maximal au point de puissance maximale</strong> (le « coude »), et faible si la résistance est trop grande ou trop petite.</li>
-          <li>Exemple du mini-panneau à 1000 W/m² : η ≈ 16 % au coude (R ≈ 17 Ω) mais ≈ 4 % pour R = 100 Ω.</li>
           <li>Moyen de s’en souvenir : <strong>« bien choisir la charge pour récupérer le maximum »</strong>.</li>
         </ul></>,
       texte: <>Un curseur d’éclairement apparaît. Réglez <strong>E = {PA.E2} W/m²</strong> et cherchez de nouveau le meilleur rendement. Rappel : la puissance lumineuse reçue vaut maintenant Plum = E × S = {PA.E2} × {nbf(S_M2, 5)} = <strong>{nbf(PLUM2, 2)} W</strong>. Le rendement maximal à {PA.E} W/m² était d’environ {nbf(ETAMAX1, 1)} %.</>,
@@ -152,7 +149,6 @@ export function SimulationPanneauRendement() {
       retenir: <>
         <ul style={puces}>
           <li>Pour un panneau, le <strong>rendement maximal varie peu</strong> avec l’éclairement : la puissance électrique est à peu près proportionnelle à la lumière reçue.</li>
-          <li>Exemple d’un mini-panneau : η ≈ 13 % à 100 W/m², ≈ 15 % à 400 W/m² et ≈ 16 % à 1000 W/m².</li>
           <li>Moyen de s’en souvenir : <strong>« moins de lumière, moins d’électricité, mais presque le même rendement »</strong>.</li>
         </ul></>,
       texte: <>Un panneau photovoltaïque s’échauffe quand il est éclairé, même si la température reste fixée à 25 °C dans la simulation. Son rendement n’atteint jamais 100 % ; pour un panneau au silicium courant, il est de l’ordre de 15 à 25 %.</>,

@@ -121,7 +121,6 @@ export function SimulationPanneauEclairement() {
         <SvgLoi/>
         <ul style={puces}>
           <li><strong>Distance × 2 : surface × 4, donc E ÷ 4</strong> ; distance ÷ 2 : E × 4. On dit que E varie comme 1/d².</li>
-          <li>Exemple avec Φ = 100 W : 8,0 W/m² à 1 m, 2,0 à 2 m, 0,88 à 3 m.</li>
           <li>Moyen de s’en souvenir : <strong>« deux fois plus loin, quatre fois moins de lumière »</strong>.</li>
         </ul></>,
       texte: <>Le panneau a une surface <strong>S = {nbf(P.Scm2, 1)} cm²</strong> = {nbf(S_PAN, 5)} m² (1 cm² = 0,0001 m²). Réglez le curseur sur <strong>d = {nbf(P.dPan, 2)} m</strong> et lisez l’éclairement E dans les mesures. La puissance lumineuse reçue par le panneau est <strong><Psub s="lum"/> = E × S</strong>.</>,
