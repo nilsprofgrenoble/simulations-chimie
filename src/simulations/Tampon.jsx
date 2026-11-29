@@ -75,75 +75,35 @@ export function SimulationTampon() {
         expl: 'Le pH du tampon passe de 4,76 à 4,67 : il varie de 0,09 unité seulement, contre environ 5 unités pour l’eau pure. C’est la propriété essentielle d’une solution tampon.', indice: 'Comparez les deux afficheurs : de combien le pH du tampon a-t-il bougé, par rapport à celui de l’eau ?' } },
     { id: 'agent', titre: 'Qui consomme l’acide ajouté ?', focus: ['mesures'],
       retenirTitre: 'À RETENIR : UN TAMPON RÉSISTE',
-      retenir: <>
-        <SvgResisteCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Une <strong>solution tampon</strong> est une solution dont le <strong>pH varie très peu</strong> quand on y ajoute une petite quantité d’acide ou de base.</li>
-          <li>Exemple de la simulation : + 10 mL d’acide dans 100 mL, le pH de l’eau chute d’environ 5 unités, celui du tampon de moins de 0,1.</li>
-          <li>Moyen de s’en souvenir : <strong>« le tampon amortit les chocs de pH »</strong>. Idée fausse : « un tampon garde le pH constant quoi qu’on ajoute ». Vrai : il résiste à un ajout modéré.</li>
-        </ul></>,
+      retenir: <><SvgResisteCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Une <strong>solution tampon</strong> est une solution dont le <strong>pH varie très peu</strong> quand on y ajoute une petite quantité d’acide ou de base, ou quand on la dilue modérément.</li><li><strong>« Le tampon amortit les chocs de pH »</strong> : il résiste à un ajout modéré, pas à n’importe quoi.</li></ul></> ,
       texte: <>Le tampon contient la forme acide CH₃COOH et la forme basique CH₃COO⁻. Les ions oxonium H₃O⁺ versés sont un acide : ils réagissent avec une base, selon une réaction quasi totale. Le panneau « Mesures » vous donne maintenant les variations de pH des deux béchers.</>,
       tache: { type: 'qcm', q: 'Quelle espèce du tampon consomme les ions H₃O⁺ ajoutés ?', ...Q.agent,
         expl: 'Les ions H₃O⁺ sont un acide : ils réagissent avec la base du couple, CH₃COO⁻ : CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O. La base A⁻ est consommée et l’acide AH formé prend sa place.', indice: 'Un acide réagit avec une base. Quelle espèce du tampon est la base ?' } },
     { id: 'base', titre: 'Et si on ajoute une base ?', focus: ['compo', 'reglage'],
-      retenirTitre: 'À RETENIR : A⁻ CONSOMME L’ACIDE AJOUTÉ',
-      retenir: <>
-        <SvgAcideCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Les H₃O⁺ ajoutés réagissent avec la <strong>base conjuguée A⁻</strong> : A⁻ + H₃O⁺ → AH + H₂O. Il y a un peu moins de A⁻, un peu plus de AH.</li>
-          <li>Exemple de la simulation : 1,0 mmol d’acide ajouté, A⁻ passe de 10,0 à 9,0 mmol, AH de 10,0 à 11,0 mmol.</li>
-          <li>Moyen de s’en souvenir : <strong>« A⁻ attrape les H⁺ ajoutés »</strong>. Piège : « l’acide ajouté reste libre en solution ». Vrai : il est consommé, le pH ne chute pas.</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : UN TAMPON A DEUX RÉSERVES',
+      retenir: <><SvgAcideCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Acide ajouté : A⁻ + H₃O⁺ → AH + H₂O. Base ajoutée : AH + HO⁻ → A⁻ + H₂O. Le rapport [A⁻]/[AH] ne change que peu : le pH aussi.</li><li><strong>« A⁻ attrape les H⁺, AH donne son H⁺ »</strong> : un tampon a deux réserves.</li></ul></> ,
       texte: <>Les barres montrent les quantités de CH₃COOH et de CH₃COO⁻ avant (contour pointillé) et après (barre pleine) l’ajout. Remettez un bécher neuf, puis versez 10{NB}mL de soude à 0,10{NB}mol·L⁻¹, soit 1,00{NB}mmol d’ions HO⁻. Ils réagissent avec l’acide du tampon : CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O (réaction quasi totale). Le tampon contenait 10,0{NB}mmol de CH₃COOH.</>,
       tache: { type: 'num', q: 'Quantité de CH₃COOH restant après l’ajout de la soude', unite: 'mmol', vrai: 9.0, tol: 0.005, affiche: x => nbf(x, 2), cs: 3, bloque: bloqueSoude,
         calcul: () => ['n(HO⁻) versée = 0,10 mol·L⁻¹ × 10 mL = 1,00 mmol, qui consomme 1,00 mmol de CH₃COOH.', 'n(CH₃COOH) = 10,0 − 1,00 = 9,00 mmol (et n(CH₃COO⁻) = 10,0 + 1,00 = 11,0 mmol).'],
         pieges: [[11, 'C’est la quantité de CH₃COO⁻ formé, pas celle de CH₃COOH qui reste.'], [10, 'Vous n’avez pas tenu compte de la réaction : CH₃COOH est consommé par les ions HO⁻.'], [1, 'C’est la quantité de HO⁻ versée ; retranchez-la aux 10,0 mmol de départ.']],
         expl: 'CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O : chaque mole de HO⁻ consomme une mole de CH₃COOH. Il en reste 10,0 − 1,00 = 9,00 mmol.', indice: 'La réaction est quasi totale et mole à mole : n(CH₃COOH) final = n initial − n(HO⁻) versé.' } },
     { id: 'dilution', titre: 'Diluer le tampon', focus: ['reglage', 'scene'],
-      retenirTitre: 'À RETENIR : AH CONSOMME LA BASE AJOUTÉE',
-      retenir: <>
-        <SvgBaseCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Les HO⁻ ajoutés réagissent avec l’<strong>acide AH</strong> : AH + HO⁻ → A⁻ + H₂O. Il y a un peu moins de AH, un peu plus de A⁻.</li>
-          <li>Exemple de la simulation : 1,00 mmol de base ajoutée, AH passe de 10,0 à 9,00 mmol, A⁻ de 10,0 à 11,0 mmol.</li>
-          <li>Moyen de s’en souvenir : <strong>« AH donne son H⁺ à HO⁻ »</strong>. Un tampon a donc deux « réserves » : A⁻ contre les acides, AH contre les bases.</li>
-        </ul></>,
       texte: <>On revient à 100{NB}mL de chaque solution, sans rien verser. On ajoute maintenant de l’eau pure : le bouton « × 10 » complète à 1,00{NB}L (900{NB}mL d’eau ajoutés). Les quantités de CH₃COOH et de CH₃COO⁻ sont les mêmes, réparties dans un volume dix fois plus grand. Observez les deux pH-mètres.</>,
       tache: { type: 'qcm', q: 'Après dilution par 10, le pH du tampon…', ...Q.dilution, bloque: bloqueDil,
         expl: 'Les quantités de CH₃COOH et de CH₃COO⁻ restent égales : le rapport [A⁻] / [AH] vaut toujours 1, donc le pH reste voisin du pK_A = 4,76. Le pH d’un tampon ne dépend presque pas d’une dilution modérée.', indice: 'La dilution divise les deux concentrations par 10. Que devient leur rapport [A⁻] / [AH] ?' } },
     { id: 'melange', titre: 'Fabriquer un tampon', focus: [],
-      retenirTitre: 'À RETENIR : LA DILUTION',
-      retenir: <>
-        <SvgDilCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Une <strong>dilution modérée</strong> ne change pas le rapport [A⁻] / [AH] : le pH du tampon reste voisin de son pK<sub>A</sub> (ici 4,76 avant et après).</li>
-          <li>Exemple de la simulation : × 10, le pH reste 4,76 ; l’eau pure, elle, reste à 7,00 mais ne résiste à rien.</li>
-          <li>Moyen de s’en souvenir : <strong>« diluer, c’est changer le volume, pas le rapport »</strong>. Limite : une dilution énorme (× 1000) finit par décaler le pH (voir l’exploration).</li>
-        </ul></>,
       texte: <>On dispose de solutions que l’on peut mélanger dans l’eau. Une solution tampon se prépare avec un <strong>couple acide-base</strong> complet : la forme acide ET la forme basique, en quantités voisines.</>,
       tache: { type: 'qcm', q: 'Quel mélange constitue une solution tampon ?', ...Q.melange,
         expl: 'Un tampon contient un acide faible et sa base conjuguée en quantités voisines : CH₃COOH et CH₃COO⁻. HCl est un acide fort et Cl⁻ une base indifférente : pas de couple faible. L’acide éthanoïque seul ou NaCl seul n’ont qu’une seule des deux réserves, voire aucune.', indice: 'Il faut les deux formes d’un même couple acide-base faible, en quantités voisines. Repérez le couple dans chaque proposition.' } },
     { id: 'limite', titre: 'Jusqu’où un tampon résiste-t-il ?', focus: ['reglage', 'courbe'],
       retenirTitre: 'À RETENIR : COMPOSITION D’UN TAMPON',
-      retenir: <>
-        <SvgMelangeCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Un tampon = un <strong>acide faible AH</strong> et sa <strong>base conjuguée A⁻</strong>, en quantités comparables (rapport de 0,1 à 10). Son pH est alors voisin du <strong>pK<sub>A</sub></strong>, exactement égal si les quantités sont égales.</li>
-          <li>Exemple de la simulation : 10,0 mmol de CH₃COOH et 10,0 mmol de CH₃COO⁻ : pH = pK<sub>A</sub> = 4,76.</li>
-          <li>Moyen de s’en souvenir : <strong>« les deux frères du couple, ensemble »</strong>. Idée fausse : « un tampon a un pH neutre (7) ». Vrai : son pH est proche de son pK<sub>A</sub>.</li>
-        </ul></>,
+      retenir: <><SvgMelangeCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Un tampon = un <strong>acide faible AH</strong> et sa <strong>base conjuguée A⁻</strong>, en quantités comparables (rapport de 0,1 à 10). Son pH est alors voisin du <strong>pK<sub>A</sub></strong>, égal si les quantités sont égales.</li><li>Idée fausse : « un tampon a un pH neutre (7) » : son pH est proche de son pK<sub>A</sub>.</li></ul></> ,
       texte: <>Un tampon n’est pas inépuisable. Les curseurs permettent de verser jusqu’à 150{NB}mL d’acide ou de soude à 0,10{NB}mol·L⁻¹ ; la courbe montre le pH de l’eau pure (tirets gris) et du tampon (trait orange) selon le volume versé. Le tampon contient 10,0{NB}mmol de CH₃COO⁻.</>,
       tache: { type: 'qcm', q: 'Pourquoi le pH du tampon chute-t-il après un grand ajout d’acide ?', ...Q.limite, bloque: bloqueLim,
         expl: 'À partir de 100 mL d’acide versé (10 mmol de H₃O⁺), toute la base CH₃COO⁻ du tampon est consommée : il ne reste que CH₃COOH, et l’acide ajouté en excès fait chuter le pH. Un tampon résiste tant qu’il reste les deux formes du couple.', indice: 'Les 120 mL d’acide apportent 12 mmol de H₃O⁺. Comparez avec les 10,0 mmol de CH₃COO⁻ du tampon.' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : LES LIMITES D’UN TAMPON',
-      retenir: <>
-        <SvgLimiteCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Un tampon résiste à un ajout <strong>modéré</strong> d’acide ou de base : le plateau s’arrête quand toute la base A⁻ (ajout d’acide) ou tout l’acide AH (ajout de base) est consommé.</li>
-          <li>Exemple de la simulation : le tampon de 10,0 mmol de chaque forme tient jusqu’à environ 100 mL d’acide ou de soude à 0,10 mol·L⁻¹, puis le pH s’effondre.</li>
-          <li>Moyen de s’en souvenir : <strong>« un amortisseur n’est pas un mur »</strong>. Plus le tampon est concentré, plus le plateau est long.</li>
-        </ul></>,
+      retenir: <><SvgLimiteCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Le plateau s’arrête quand toute la base A⁻ (ajout d’acide) ou tout l’acide AH (ajout de base) est consommé : <strong>« un amortisseur n’est pas un mur »</strong>. Plus le tampon est concentré, plus le plateau est long.</li><li>Une dilution modérée ne change pas le rapport [A⁻]/[AH] ; une dilution énorme finit par décaler le pH.</li></ul></> ,
       texte: <>Vous savez citer les propriétés d’une solution tampon : mélange d’un acide faible et de sa base conjuguée en quantités voisines ; pH voisin du pK<sub>A</sub> ; pH qui varie très peu par ajout modéré d’acide ou de base et par dilution modérée ; limites quand l’une des deux formes est épuisée. Passez à l’exploration (concentration, composition, volumes versés) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

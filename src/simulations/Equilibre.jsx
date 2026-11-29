@@ -154,13 +154,7 @@ export function SimulationEquilibre() {
         pieges: [[4.0, 'Le rapport est inversé : les produits (C et D) sont au numérateur, les réactifs (A et B) au dénominateur.'], [0.50, 'On multiplie les concentrations de deux espèces, on ne les additionne pas.'], [0.0050, 'Il manque le dénominateur : Qr est un rapport, produits sur réactifs.']],
         expl: 'Qr = frac(0,10 × 0,050|0,20 × 0,10) = 0,25.', indice: 'Numérateur : produit des concentrations des deux produits. Dénominateur : produit des concentrations des deux réactifs.' },
       retenirTitre: 'À RETENIR : UNE TRANSFORMATION NON TOTALE',
-      retenir: <>
-        <SvgNonTotale/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Non totale</strong> : à l’état final, <strong>tous les réactifs et tous les produits</strong> sont présents ; l’avancement final est inférieur à l’avancement maximal.</li>
-          <li>Exemple de la simulation : 0,10 mol/L de chaque réactif au départ, il en reste 0,076 mol/L à l’état final.</li>
-          <li>Moyen de s’en souvenir : <strong>« concentrations constantes ≠ réactions arrêtées »</strong> : deux réactions opposées, de même vitesse (équilibre dynamique).</li>
-        </ul></> },
+      retenir: <><SvgNonTotale/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Transformation non totale</strong> : à l’état final, <strong>tous les réactifs et tous les produits</strong> sont présents ; l’avancement final est inférieur à l’avancement maximal.</li><li><strong>« Concentrations constantes ≠ réactions arrêtées »</strong> : deux réactions opposées, de même vitesse (équilibre dynamique).</li></ul></> },
     { id: 'sens', titre: 'Dans quel sens évolue le système ?', focus: ['regle'],
       texte: <>Chaque réaction possède une <strong>constante d’équilibre K</strong>, qui ne dépend que de la température. Pour cette réaction à 25{NB}°C : <strong>K = 0,10</strong>. Sur la règle graduée, K est le trait vert et <em>Q</em><sub>r</sub> du mélange (0,25) le point orange.</>,
       tache: { type: 'qcm', q: 'Comment ce système évolue-t-il spontanément ?', options: ['sens inverse, car Qr est supérieur à K', 'dans le sens direct, car Qr est supérieur à K', 'dans le sens direct, car il y a des réactifs', 'il n’évolue pas : Qr n’est pas nul'], bonne: 0,
@@ -169,13 +163,7 @@ export function SimulationEquilibre() {
       texte: <>Cliquez sur « Laisser évoluer » et regardez les barres : les concentrations des produits diminuent-elles ou augmentent-elles ? Le point orange (<em>Q</em><sub>r</sub>) se déplace sur la règle.</>,
       tache: { type: 'action', ok: ti.evStep === 'evol', label: 'Laisser évoluer', faire: () => setT({ evStep: 'evol' }), consigne: 'Cliquez sur « Laisser évoluer »' },
       retenirTitre: 'À RETENIR : QR CONTRE K DONNE LE SENS',
-      retenir: <>
-        <SvgCritere/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Qr &lt; K : sens direct. Qr &gt; K : sens inverse. Qr = K : équilibre</strong> (aucune évolution).</li>
-          <li>Exemple de la simulation : Qr = 0,25 et K = 0,10, donc sens inverse.</li>
-          <li>Moyen de s’en souvenir : <strong>« Qr cherche à rejoindre K »</strong>. Piège : la présence de réactifs ne décide pas du sens.</li>
-        </ul></> },
+      retenir: <><SvgCritere/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Qr &lt; K : sens direct. Qr &gt; K : sens inverse. Qr = K : équilibre.</strong> « Qr cherche à rejoindre K. »</li><li><strong>Dans l’état final, Qr = K(T)</strong>, quelle que soit la composition initiale : K ne dépend que de la réaction et de la température.</li></ul></> },
     { id: 'kf', titre: 'Qr dans l’état final', focus: ['mesures'],
       texte: <>Dans l’état final (équilibre), les concentrations sont celles du panneau « Mesures » : [CH<sub>3</sub>COOH] = 0,218{NB}mol/L ; [HCOO<sup>−</sup>] = 0,118{NB}mol/L ; [CH<sub>3</sub>COO<sup>−</sup>] = 0,082{NB}mol/L ; [HCOOH] = 0,032{NB}mol/L.</>,
       tache: { type: 'num', q: 'Quotient de réaction Qr dans l’état final', unite: '(sans unité)', vrai: 0.102, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
@@ -192,14 +180,7 @@ export function SimulationEquilibre() {
         calcul: () => ['xf = [CH₃COO⁻] × V = 0,024 mol/L × 1,00 L = 0,024 mol ; xmax = 0,10 mol.', 'τ = frac(x_f|x_max) = frac(0,024|0,10) = 0,24 (soit 24 %) : τ est inférieur à 1, la transformation est non totale.'],
         pieges: [[4.17, 'Le rapport est inversé : τ = frac(x_f|x_max), et xf est plus petit que xmax.'], [0.76, 'Cette valeur est la part de réactif restante (frac(0,076|0,10)), pas ce qui a réagi.'], [24, 'τ est un nombre sans unité : 24 % s’écrit 0,24.']],
         expl: 'τ = frac(0,024|0,10) = 0,24 : seul un quart environ de l’avancement maximal est atteint.', indice: 'τ = avancement final divisé par avancement maximal, tous deux en mol.' },
-      retenirTitre: 'À RETENIR : À L’ÉQUILIBRE, QR = K',
-      retenir: <>
-        <SvgQrFinal/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Dans l’état final, Qr = K(T)</strong>, quelle que soit la composition initiale (à température donnée). K ne dépend que de la réaction et de T.</li>
-          <li>Exemple de la simulation : Qr de départ = 0,01, 0,25 ou 4,0 ; Qr final = 0,10 = K.</li>
-          <li>Moyen de s’en souvenir : <strong>« on part de n’importe où, on arrive à K »</strong>.</li>
-        </ul></> },
+    },
     { id: 'totale', titre: 'Une transformation totale', focus: ['scene', 'mesures'],
       texte: <>Même départ (0,10{NB}mol/L de CH<sub>3</sub>COOH) mais avec <strong>0,10{NB}mol/L d’ions hydroxyde HO<sup>−</sup></strong> à la place de HCOO<sup>−</sup>. Cette réaction a une constante d’équilibre très grande : <em>K</em> = 1,7 × 10⁹ à 25{NB}°C. Regardez la composition de l’état final.</>,
       tache: { type: 'qcm', q: 'Que dire de cette transformation ?', options: ['un réactif a disparu : la transformation est totale', 'les deux réactifs sont encore là : elle est non totale', 'τ vaut 0,24 comme avant : elle est non totale', 'K est très grand : la réaction est impossible'], bonne: 0,
@@ -209,14 +190,7 @@ export function SimulationEquilibre() {
       tache: { type: 'qcm', q: 'Dans quel sens ce système évolue-t-il spontanément ?', options: ['sens inverse, car Qr = 4,0 est supérieur à K', 'sens direct, car Qr = 4,0 est supérieur à K', 'sens direct, car il y a plus de produits que de réactifs', 'pas d’évolution, car les 4 espèces sont présentes'], bonne: 0,
         expl: 'Qr = frac(0,10 × 0,10|0,050 × 0,050) = 4,0, supérieur à K = 0,10 : le système évolue dans le sens inverse, Qr diminue jusqu’à K.', indice: 'Calculez Qr = frac([C] × [D]|[A] × [B]) avec les quatre concentrations, puis comparez à K = 0,10.' },
       retenirTitre: 'À RETENIR : TAUX D’AVANCEMENT ET TRANSFORMATION TOTALE',
-      retenir: <>
-        <SvgTaux/>
-        {Ftau}
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>τ = {avecIndices('frac(x_f|x_max)')}</strong>, sans unité, compris entre 0 et 1. <strong>τ = 1 : totale</strong> (le réactif limitant disparaît) ; <strong>τ &lt; 1 : non totale</strong> (tous les constituants présents).</li>
-          <li>Exemple de la simulation : τ = {avecIndices('frac(0,024|0,10)')} = 0,24 pour K = 0,10 ; τ ≈ 1 pour K = 1,7 × 10⁹.</li>
-          <li>Moyen de s’en souvenir : <strong>« τ, c’est la part de l’avancement maximal réellement atteinte »</strong>.</li>
-        </ul></> },
+      retenir: <><SvgTaux/> {Ftau} <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>τ = {avecIndices('frac(x_f|x_max)')}</strong>, sans unité, entre 0 et 1. <strong>τ = 1 : totale</strong> (le réactif limitant disparaît) ; <strong>τ &lt; 1 : non totale</strong>.</li><li><strong>« τ, c’est la part de l’avancement maximal réellement atteinte »</strong>.</li></ul></> },
     { id: 'bilan', titre: 'Bilan', focus: [],
       texte: <>Vous savez relier le caractère non total d’une transformation à la présence de tous les constituants à l’état final, prévoir le sens d’évolution en comparant <em>Q</em><sub>r</sub> à <em>K</em>, déterminer <em>Q</em><sub>r</sub> à l’état final et un taux d’avancement final. Passez à l’exploration (vos propres mélanges) ou tentez les deux défis.</>, tache: null },
   ];

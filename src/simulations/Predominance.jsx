@@ -83,13 +83,7 @@ export function SimulationPredominance() {
         expl: 'Le pH (2,0) est inférieur au pK_A (4,76) : frac([A⁻]|[AH]) = 10^(2,0 − 4,76) ≈ 1,7×10⁻³, très inférieur à 1. La forme acide CH₃COOH est la plus abondante (le domaine de gauche du diagramme).', indice: 'Calculez 10^(pH − pK_A) : si le résultat est inférieur à 1, il y a plus de AH que de A⁻.' } },
     { id: 'ratio', titre: 'Le rapport des deux formes', focus: ['pred', 'mesures'],
       retenirTitre: 'À RETENIR : LE DIAGRAMME DE PRÉDOMINANCE',
-      retenir: <>
-        <SvgPredCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Frontière à <strong>pH = pK<sub>A</sub></strong> : à gauche (pH &lt; pK<sub>A</sub>) la forme <strong>acide AH</strong> domine, à droite (pH &gt; pK<sub>A</sub>) la forme <strong>basique A⁻</strong> domine.</li>
-          <li>Exemple de la simulation : à pH = 2,0, CH₃COOH domine car 2,0 &lt; 4,76.</li>
-          <li>Moyen de s’en souvenir : <strong>« pH bas : l’acide garde son H⁺ ; pH haut : il le perd »</strong>. Idée fausse : « un pH acide veut dire qu’il n’y a que de l’acide ». Vrai : l’autre forme est présente, mais en moindre quantité.</li>
-        </ul></>,
+      retenir: <><SvgPredCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Frontière à <strong>pH = pK<sub>A</sub></strong> : pH &lt; pK<sub>A</sub>, la forme <strong>acide AH</strong> domine ; pH &gt; pK<sub>A</sub>, la forme <strong>basique A⁻</strong> domine.</li><li><strong>{avecIndices('frac([A⁻]|[AH]) = 10^(pH − pK_A)')}</strong> : « une unité de pH, un facteur 10 » (91 % de A⁻ à pK<sub>A</sub> + 1 : il reste 9 % de AH).</li></ul></> ,
       texte: <>On se place à pH = 5,76, soit pH = pK<sub>A</sub> + 1,00 pour le couple CH₃COOH / CH₃COO⁻ (pK<sub>A</sub> = 4,76). Le repère du diagramme se déplace à droite de la frontière. Rappel : {FRapport}</>,
       tache: { type: 'num', q: 'Rapport frac([A⁻]|[AH]) à pH = 5,76', unite: '(sans unité)', vrai: 10, tol: 0.02, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['pH − pK_A = 5,76 − 4,76 = 1,00.', 'frac([A⁻]|[AH]) = 10^(1,00) = 10 (sans unité) : il y a 10 fois plus de CH₃COO⁻ que de CH₃COOH.'],
@@ -102,26 +96,12 @@ export function SimulationPredominance() {
         pieges: [[10, 'C’est le rapport frac([A⁻]|[AH]), pas un pourcentage de la totalité des deux formes.'], [9.09, 'C’est le pourcentage de la forme acide AH ; on demande celui de A⁻.'], [0.909, 'Une fraction s’exprime entre 0 et 1 ; en pourcentage, multipliez par 100.'], [100, 'AH est présent en petite quantité : le pourcentage de A⁻ est proche de 100 % sans l’atteindre.']],
         expl: '% A⁻ = frac(100 × 10|10 + 1) = 90,9 %.', indice: 'Au total il y a 10 + 1 = 11 parties : divisez la part de A⁻ par ce total, puis multipliez par 100.' } },
     { id: 'dist', titre: 'Le diagramme de distribution', focus: ['dist'],
-      retenirTitre: 'À RETENIR : LE RAPPORT ET LES POURCENTAGES',
-      retenir: <>
-        <SvgRapportCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>{avecIndices('frac([A⁻]|[AH]) = 10^(pH − pK_A)')}</strong> : rapport 1 (50 % / 50 %) à pH = pK<sub>A</sub> ; rapport 10 (91 % de A⁻) à pK<sub>A</sub> + 1 ; rapport 0,1 (9 % de A⁻) à pK<sub>A</sub> − 1.</li>
-          <li>Exemple de la simulation : à pH = 5,76, 91 % de CH₃COO⁻ et 9 % de CH₃COOH.</li>
-          <li>Moyen de s’en souvenir : <strong>« une unité de pH, un facteur 10 »</strong>. Piège : « le pH = pK<sub>A</sub> + 1 donne 100 % de A⁻ ». Vrai : 91 %, il reste 9 % de AH.</li>
-        </ul></>,
       texte: <>Le <strong>diagramme de distribution</strong> trace, en fonction du pH, le pourcentage de chaque forme : la courbe bleue pour la forme acide AH, la courbe orange pour la forme basique A⁻. Le repère rouge indique le pH de la solution (5,76) ; les pourcentages 0, 50 et 100 sont gradués sur l’axe de gauche.</>,
       tache: { type: 'qcm', q: 'À quel pH les deux courbes se croisent-elles ?', ...Q.dist,
         expl: 'Au croisement, [A⁻] = [AH], donc le rapport vaut 1, soit 10^(pH − pK_A) = 1 et pH = pK_A = 4,76 : chaque forme représente 50 % du couple.', indice: 'Au croisement, les deux pourcentages sont égaux (50 %). Que vaut alors le rapport frac([A⁻]|[AH]), et donc pH − pK_A ?' } },
     { id: 'couple', titre: 'Un autre couple : NH₄⁺ / NH₃', focus: ['reglage', 'pred'],
       retenirTitre: 'À RETENIR : LE DIAGRAMME DE DISTRIBUTION',
-      retenir: <>
-        <SvgDistCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Deux courbes complémentaires</strong> (leur somme fait 100 %) : AH décroît, A⁻ croît quand le pH augmente. Elles se croisent à <strong>50 %</strong> pour <strong>pH = pK<sub>A</sub></strong>.</li>
-          <li>Exemple de la simulation : CH₃COOH / CH₃COO⁻ se croisent à pH = 4,76.</li>
-          <li>Moyen de s’en souvenir : <strong>« le croisement des courbes donne le pK<sub>A</sub> »</strong>. Idée fausse : « les courbes se croisent toujours à pH = 7 ». Vrai : à pH = pK<sub>A</sub>, propre à chaque couple.</li>
-        </ul></>,
+      retenir: <><SvgDistCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Deux courbes complémentaires</strong> (somme = 100 %) : AH décroît, A⁻ croît avec le pH. Elles se croisent à <strong>50 %</strong> pour <strong>pH = pK<sub>A</sub></strong>.</li><li><strong>« Le croisement des courbes donne le pK<sub>A</sub> »</strong>, propre à chaque couple (pas pH 7).</li></ul></> ,
       texte: <>Le couple de l’ion ammonium NH₄⁺ (acide) et de l’ammoniac NH₃ (base) a un pK<sub>A</sub> bien plus élevé : 9,20. Avec le bouton « Couple étudié », choisissez l’ion ammonium : le diagramme se déplace. Le pH est fixé à 7,0 (eau pure).</>,
       tache: { type: 'qcm', q: 'À pH = 7,0, quelle forme du couple NH₄⁺ / NH₃ prédomine ?', ...Q.couple, bloque: bloqueCouple,
         expl: 'pH = 7,0 est inférieur à pK_A = 9,20 : frac([NH₃]|[NH₄⁺]) = 10^(7,0 − 9,20) ≈ 6,3×10⁻³. L’acide NH₄⁺ domine (99,4 %). Il faut un pH supérieur à 9,20 pour que NH₃ l’emporte.', indice: 'Comparez pH = 7,0 à pK_A = 9,20 : le repère est à gauche ou à droite de la frontière ?' } },
@@ -136,26 +116,12 @@ export function SimulationPredominance() {
         pieges: [[5.8, 'C’est le début du virage (pK_A − 1), côté acide.'], [6.8, 'C’est le pK_A, au milieu de la zone de virage.'], [16.8, 'On ajoute 1 unité de pH (facteur 10), pas 10 unités.'], [68, 'Vous avez multiplié le pK_A par 10 ; on ajoute 1 à pK_A.']],
         expl: 'frac([In⁻]|[HIn]) = 10 pour pH = pK_A + 1 = 7,8 : au-delà, la teinte bleue de In⁻ domine nettement.', indice: 'Au bout du virage, frac([In⁻]|[HIn]) = 10 = 10^(pH − pK_A) : que vaut pH − pK_A ?' } },
     { id: 'choix', titre: 'Choisir un indicateur pour un titrage', focus: [],
-      retenirTitre: 'À RETENIR : UN INDICATEUR EST UN COUPLE COLORÉ',
-      retenir: <>
-        <SvgIndicCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Indicateur coloré = couple <strong>HIn / In⁻</strong> aux teintes différentes ; la teinte vue est celle de la <strong>forme prédominante</strong>. <strong>Zone de virage ≈ pK<sub>A</sub> ± 1</strong> : mélange des deux teintes.</li>
-          <li>Exemple de la simulation : BBT (pK<sub>A</sub> = 6,8), jaune à pH 4, vert vers 6,8, bleu à pH 9.</li>
-          <li>Moyen de s’en souvenir : <strong>« l’indicateur change de teinte autour de son pK<sub>A</sub> »</strong>.</li>
-        </ul></>,
       texte: <>On dose l’acide éthanoïque par la soude : le pH à l’équivalence vaut <strong>8,7</strong>. Pour repérer l’équivalence, on choisit l’indicateur dont la zone de virage contient ce pH. Zones de virage (pK<sub>A</sub> ± 1) : jaune de méthyle {M.indicParId('jm').zone[0].toString().replace('.', ',')} – {M.indicParId('jm').zone[1].toString().replace('.', ',')} ; bleu de bromothymol 5,8 – 7,8 ; bleu de thymol 7,8 – 9,8 ; jaune d’alizarine 10,0 – 12,0.</>,
       tache: { type: 'qcm', q: 'Quel indicateur choisir pour repérer l’équivalence ?', ...Q.choix,
         expl: 'Seule la zone de virage du bleu de thymol (7,8 – 9,8) contient pH = 8,7 : le virage a lieu au moment de l’équivalence. Les autres zones sont trop acides (jaune de méthyle, BBT) ou trop basiques (jaune d’alizarine).', indice: 'Cherchez l’indicateur dont la zone de virage encadre la valeur 8,7.' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : CHOISIR L’INDICATEUR',
-      retenir: <>
-        <SvgChoixCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>On choisit l’indicateur dont la <strong>zone de virage contient le pH à l’équivalence</strong> : le changement de couleur coïncide alors avec l’équivalence.</li>
-          <li>Exemple de la simulation : pH à l’équivalence 8,7 ⇒ bleu de thymol (7,8 – 9,8), pas le BBT (5,8 – 7,8).</li>
-          <li>Moyen de s’en souvenir : <strong>« le pH d’équivalence doit tomber dans la zone de virage »</strong>. Idée fausse : « le BBT convient toujours parce que sa zone est au pH neutre ». Vrai : il dépend du titrage.</li>
-        </ul></>,
+      retenir: <><SvgChoixCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Un indicateur coloré est un couple <strong>HIn / In⁻</strong> aux teintes différentes ; la teinte vue est celle de la forme prédominante. <strong>Zone de virage ≈ pK<sub>A</sub> ± 1.</strong></li><li>On choisit l’indicateur dont la <strong>zone de virage contient le pH à l’équivalence</strong> du titrage, qui dépend de la réaction support : le BBT ne convient pas toujours.</li></ul></> ,
       texte: <>Vous savez associer un pH à la forme prédominante d’un couple acide-base, tracer et lire un diagramme de prédominance et de distribution (frontière et croisement à pH = pK<sub>A</sub>, rapport 10<sup>pH − pK<sub>A</sub></sup>), et choisir un indicateur coloré dont la zone de virage contient le pH à l’équivalence. Passez à l’exploration (tous les couples, tous les pH) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
