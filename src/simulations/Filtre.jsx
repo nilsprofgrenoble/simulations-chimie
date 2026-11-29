@@ -216,7 +216,7 @@ export function SimulationFiltre() {
       retenirTitre: 'À retenir : R et C fixent fc',
       retenir: <><SvgRCCarte/><ul style={ULS}>
         <li>Plus le produit <strong>R × C</strong> est grand, plus fc est petite.</li>
-        <li>Repère : fc = <Frac haut={<>1</>} bas={<>2π × R × C</>} />, avec R en ohms et C en farads.</li>
+        <li>Repère, pour ce filtre RC du premier ordre à vide : fc = <Frac haut={<>1</>} bas={<>2π × R × C</>} />, avec R en ohms et C en farads.</li>
         <li>En changeant R ou C, on déplace la courbe A(f) vers les basses ou les hautes fréquences.</li></ul></>,
       texte: <>Le filtre est connu : on peut prévoir sa sortie sans refaire de mesure. On envoie dans le passe-bas (R = 220{NB}Ω, C = 1{NB}µF) une tension d’amplitude Ue,max = 2,0{NB}V à la fréquence f = 2{NB}000{NB}Hz. Lisez A sur la courbe (graduations de 0,1), puis calculez Us,max = A × Ue,max.</>,
       tache: { type: 'num', q: 'Quelle est l’amplitude Us,max de la tension de sortie (en V) ?', unite: 'V', vrai: US_2K, tol: 0.12, affiche: v => nb(v, 2), cs: 2, carnet: false,
