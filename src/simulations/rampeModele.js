@@ -21,11 +21,11 @@ export const PARCOURS = { m: 2.0, h: 5.0, L: 10.0, Epp0: 98, vSans: Math.sqrt(2 
 
 const tire = t => t[Math.floor(Math.random() * t.length)];
 // Défi A : vitesse d'arrivée sans frottement (masse et longueur de rampe = données inutiles)
-export function tirageDefiA() { const h = tire([2, 3, 4, 6, 8, 10, 12]), m = tire([1.5, 2, 3, 5]), L = tire([6, 8, 12, 15]); return { m, h, L, v: vitesseSans(h) }; }
+export function tirageDefiA() { const h = tire([2, 3, 4, 6, 8, 10, 12]), m = tire([1.5, 2, 3, 5]), L = tire([6, 8, 12, 15].filter(l => l >= 1.2 * h)); return { m, h, L, v: vitesseSans(h) }; }
 // Défi B : force de frottement moyenne d'après la vitesse d'arrivée mesurée (vR arrondie au dixième)
 export function tirageDefiB() {
   for (;;) {
-    const m = tire([1.5, 2, 3, 5]), h = tire([2, 3, 4, 5, 6]), L = tire([6, 8, 10, 12]), f0 = tire([0.5, 1, 1.5, 2, 3]);
+    const m = tire([1.5, 2, 3, 5]), h = tire([2, 3, 4, 5, 6]), L = tire([6, 8, 10, 12].filter(l => l >= 1.2 * h)), f0 = tire([0.5, 1, 1.5, 2, 3]);
     const vR = Math.round(10 * vitesseAvec({ m, h, L, f: f0 })) / 10; if (!isFinite(vR)) continue;
     const f = forceFrott({ m, h, L, vR }); if (f > 0.3 && f < 0.9 * m * G * h / L) return { m, h, L, vR, f, vs: vitesseSans(h) };
   }

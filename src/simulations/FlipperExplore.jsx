@@ -123,7 +123,7 @@ export function FlipperExplore() {
   const ombre = Math.max(0.05, 0.28 - 0.1 * q.z);
   const message = !joue && t === 0 && !aTouche ? 'Tire la bille vers la gauche puis lâche-la, ou appuie sur « Tirer ». Tu peux aussi saisir le haut de la rampe pour la monter, la baisser ou l’incliner.'
     : tr.issue === 'immobile' ? 'La vitesse d’éjection est nulle : la bille ne bouge pas. Tire-la vers la gauche.'
-    : !fin ? '' : tr.issue === 'sommet' ? `La bille atteint le haut de la rampe à ${nbf(tr.vTop, 1)} m/s, puis elle tombe ${nbf(tr.xLand - (X_PIED + run), 1)} m plus loin.`
+    : !fin ? '' : tr.issue === 'sommet' ? `La bille atteint le haut de la rampe à ${nbf(tr.vTop, 1)} m/s, puis elle tombe ${nbf(tr.xLandReel - (X_PIED + run), 1)} m plus loin${tr.horsScene ? ' (hors de la scène, à droite)' : ''}.`
     : tr.issue === 'bloquee' ? `La bille monte jusqu’à ${nbf(tr.hMax, 2)} m de hauteur (rampe : ${nbf(p.h, 2)} m) puis reste immobile : le frottement la retient.`
     : `La bille s’arrête à ${nbf(tr.hMax, 2)} m de hauteur (rampe : ${nbf(p.h, 2)} m), puis elle redescend.`;
   const F = etroit ? 1.3 : 1;
