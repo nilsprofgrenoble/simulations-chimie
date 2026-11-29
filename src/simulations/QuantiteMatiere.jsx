@@ -161,7 +161,6 @@ export function SimulationQuantiteMatiere() {
         {FnM}
         <ul style={liste}>
           <li><strong>n = {avecIndices('frac(m|M)')}</strong> : m en g, M en g/mol, n en mol. Le triangle aide à isoler la grandeur cherchée.</li>
-          <li>Exemples de la simulation : 90,0 g de glucose → 0,500 mol ; 500 mg = 0,500 g de vitamine C → 2,84 × 10⁻³ mol.</li>
           <li><strong>Piège</strong> : convertir les mg en g avant de calculer (1 g = 1000 mg).</li>
         </ul></> },
     { id: 'vmtp', titre: 'Le volume molaire et la température', focus: ['scene'],

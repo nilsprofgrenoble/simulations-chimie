@@ -118,7 +118,6 @@ export function SimulationGeometriePolarite() {
         <SvgFormes/>
         <ul style={liste}>
           <li><strong>On compte tous les doublets, on nomme la forme avec les atomes.</strong> <em>n</em> + <em>m</em> donne l’arrangement des doublets (2, 3 ou 4) ; les atomes X donnent la forme de la molécule.</li>
-          <li>Exemples de la simulation : H₂O est AX₂E₂, <strong>coudée</strong> (≈ 105°) ; NH₃ est AX₃E₁, <strong>pyramidale</strong> (≈ 107°) ; CO₂ est AX₂E₀, <strong>linéaire</strong> (180°).</li>
           <li><strong>Piège</strong> : une liaison double ou triple ne compte que pour un X. <strong>Idée fausse</strong> : « H₂O est linéaire parce qu’on écrit H–O–H ».</li>
         </ul></>,
       texte: <>Pour représenter une molécule en 3D sur une feuille, on utilise la <strong>représentation de Cram</strong> : un trait plein est dans le plan de la feuille, un triangle plein pointe <strong>vers l’avant</strong> (vers vous). Voici le méthane CH₄ ainsi représenté ; son modèle 3D apparaîtra après votre réponse.</>,
