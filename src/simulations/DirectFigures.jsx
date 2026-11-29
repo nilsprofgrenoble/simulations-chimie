@@ -157,6 +157,26 @@ function EchangeurProfils() {
     </Cadre>);
 }
 
+// Diagramme isobare eau-éthanol (1 atm) : deux courbes repérées A et B, trois domaines 1, 2, 3 et un point P ; rien n'indique leur nature.
+const XB = x => 60 + 350 * x, YB = T => 190 - (T - 76) * 6.8;
+const RondRepere = ({ x, y, lettre, fond = '#fff' }) => <g><circle cx={x} cy={y} r="13" fill={fond} stroke={MUR} strokeWidth="2.5" /><Texte x={x} y={y + 5.5} gras taille={15}>{lettre}</Texte></g>;
+function DiagrammeBinaire() {
+  return (
+    <Cadre hauteur={250} titre="Diagramme isobare température en fonction de la fraction molaire en éthanol, de 0 (eau pure, 100 degrés) à 1 (éthanol pur, 78 degrés). Deux courbes A (supérieure) et B (inférieure) partent de l’eau pure et se touchent en un point P près de l’éthanol pur, à environ 78 degrés. Trois domaines numérotés 1 (au-dessus de A), 2 (entre les courbes) et 3 (au-dessous de B). Quadrillage tous les 5 degrés et tous les 0,1 de fraction molaire.">
+      {[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map(x => <line key={x} x1={XB(x)} y1={20} x2={XB(x)} y2={190} stroke="#e2e8f0" strokeWidth="1" />)}
+      {[80, 85, 90, 95, 100].map(T => <g key={T}><line x1={60} y1={YB(T)} x2={410} y2={YB(T)} stroke="#e2e8f0" strokeWidth="1" /><Texte x={54} y={YB(T) + 5} anchor="end" taille={14} c={GRIS}>{T}</Texte></g>)}
+      {[0, 0.2, 0.4, 0.6, 0.8, 1].map(x => <Texte key={x} x={XB(x)} y={208} taille={14} c={GRIS}>{String(x).replace('.', ',')}</Texte>)}
+      <line x1={60} y1={190} x2={410} y2={190} stroke={MUR} strokeWidth="2.5" /><line x1={60} y1={190} x2={60} y2={20} stroke={MUR} strokeWidth="2.5" />
+      <Texte x={10} y={14} anchor="start" c={GRIS} taille={14}>T (°C)</Texte>
+      <Texte x={235} y={238} c={GRIS} taille={14}>fraction molaire en éthanol</Texte>
+      <path d="M60,27 L120,57 L196,102 L213,117 L225,127 L238,135 L251,144 L264,153 L274,158 L290,164 L299,168 L318,171 L334,174 L373,175 L410,174" fill="none" stroke="#2563eb" strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M60,27 L67,57 L85,102 L94,117 L103,127 L118,135 L142,144 L175,153 L199,158 L238,164 L261,168 L297,171 L322,174 L373,175 L410,174" fill="none" stroke="#dc2626" strokeWidth="3.5" strokeLinejoin="round" />
+      <RondRepere x={196} y={102} lettre="A" /><RondRepere x={238} y={164} lettre="B" />
+      <Texte x={330} y={86} gras taille={20} c={MUR}>1</Texte><Texte x={150} y={118} gras taille={20} c={MUR}>2</Texte><Texte x={140} y={182} gras taille={20} c={MUR}>3</Texte>
+      <circle cx={373} cy={175} r="5.5" fill={COTE} stroke="#fff" strokeWidth="1.5" /><Texte x={373} y={160} gras c={COTE}>P</Texte>
+    </Cadre>);
+}
+
 // Pompe à chaleur : seules les puissances échangées sont nommées (symboles), jamais de valeur cherchée
 const PuissanceTxt = ({ x, y, ind }) => <text x={x} y={y} textAnchor="middle" fontSize={16} fontWeight={700} fill={COTE} style={{ fontFamily: 'inherit' }}>P<tspan fontSize={12} dy={4}>{ind}</tspan></text>;
 function PacSchema() {
@@ -172,7 +192,7 @@ function PacSchema() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema };
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {
