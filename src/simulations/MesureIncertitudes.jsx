@@ -112,7 +112,6 @@ export function SimulationMesureIncertitudes() {
         <ul style={liste}>
           <li><strong>Une mesure varie ; une série forme un histogramme</strong> : les valeurs se groupent autour d’une valeur centrale.</li>
           <li>Exemple de la simulation : 14,28 ; 14,11 ; 14,35 ; 14,19 ; 14,32 s donnent x̄ = 14,25 s.</li>
-          <li><strong>Idée fausse</strong> : « la moyenne est la vraie valeur ». <strong>Vrai</strong> : c’est une estimation, meilleure qu’une seule mesure, mais elle garde une incertitude.</li>
         </ul></Repliable>,
       texte: <>Deux élèves ont chacun fait 20 mesures de la même durée avec le même pendule. Leurs deux séries ont des moyennes voisines. L’<strong>écart-type</strong> <em>s</em> de chaque série mesure à quel point les mesures s’étalent autour de leur moyenne.</>,
       tache: { type: 'qcm', ...QCM.disp } },
@@ -148,7 +147,6 @@ export function SimulationMesureIncertitudes() {
         <ul style={liste}>
           <li><strong>4 fois plus de mesures : u divisée par 2.</strong> Le gain est lent : pour diviser u par 10, il faut 100 fois plus de mesures.</li>
           <li>Exemple de la simulation : s = 0,099 s et N = 5 donnent u = 0,044 s.</li>
-          <li><strong>Idée fausse</strong> : « u = s ». <strong>Vrai</strong> : s décrit UNE mesure ; u décrit la moyenne, elle est plus petite.</li>
         </ul></Repliable>,
       texte: <>Une mesure s’écarte de la valeur de référence pour deux raisons : un <strong>effet aléatoire</strong> (il change à chaque mesure) et un <strong>décalage systématique</strong> (le même à chaque mesure). Ici, une balance est <strong>mal tarée</strong> : elle indique un peu trop à chaque pesée. On pèse plusieurs fois une masse marquée de <strong>20,000{NB}g</strong> (valeur de référence). Voici l’histogramme de 10 pesées.</>,
       tache: { type: 'qcm', ...QCM.syst } },
@@ -196,7 +194,6 @@ export function SimulationMesureIncertitudes() {
         <ul style={liste}>
           <li><strong>u sur 1 chiffre significatif (2 si le premier est 1), arrondie par excès ; la valeur au même rang.</strong> Comparer, c’est regarder l’écart par rapport à u : même ordre, compatible.</li>
           <li>Exemple de la simulation : f′ = 153 ± 4 mm ; la référence 150 mm est dans l’intervalle de 149 mm à 157 mm.</li>
-          <li><strong>Idée fausse</strong> : « compatible = identique ». <strong>Vrai</strong> : deux valeurs sont compatibles quand leur écart est de l’ordre de u ou plus petit.</li>
         </ul></Repliable>,
       texte: <>Dernier cas : un élève lit <strong>une seule fois</strong> le volume d’eau dans une éprouvette graduée de 100 mL : <strong>37,0{NB}mL</strong>. La notice de l’éprouvette indique une précision de lecture de <strong>± 0,5{NB}mL</strong>.</>,
       tache: { type: 'qcm', ...QCM.choisir } },

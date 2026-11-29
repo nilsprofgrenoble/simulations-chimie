@@ -69,7 +69,6 @@ export function SimulationTestsChimiques() {
       retenirTitre: 'Le test de l’eau', retenir: <><FicheTest test="eau" />
         <ul style={liste}>
           <li><strong>Phrase-clé : sans eau, blanc ; avec eau, bleu.</strong></li>
-          <li><strong>Idée fausse</strong> : « la poudre devient bleue, donc c’est de l’eau pure ». <strong>Vrai</strong> : de l’eau est présente, peut-être mêlée à autre chose (l’éthanol du commerce contient de l’eau).</li>
         </ul>{renvoi}</> },
     { id: 'o2', titre: 'Le test de la braise', focus: ['scene'],
       texte: <>Une <strong>braise</strong> est une bûchette de bois enflammée dont on a soufflé la flamme : elle ne garde qu’un <strong>point rouge</strong> brillant, sans flamme. On la plonge dans le gaz à tester. Avec du dioxygène (O₂), la braise <strong>se rallume</strong> avec une flamme vive.
@@ -130,7 +129,6 @@ export function SimulationTestsChimiques() {
       retenirTitre: 'Les limites d’un test', retenir: <><FicheLimites />
         <ul style={liste}>
           <li><strong>Phrase-clé : un test se lit avec prudence.</strong></li>
-          <li><strong>Idée fausse</strong> : « la braise ne se rallume pas, donc il n’y a pas de dioxygène ». <strong>Vrai</strong> : l’air en contient, mais trop peu pour ce test.</li>
         </ul>{renvoi}</> },
     { id: 'bilan', titre: 'Le bilan', focus: ['scene'],
       texte: <>Un test chimique, c’est <strong>un réactif et un signe visible</strong>. Eau : poudre blanche qui devient bleue. CO₂ : eau de chaux qui se trouble. O₂ : braise qui se rallume. H₂ : « pop » à la flamme, fait par le professeur. Pour identifier un gaz, on enchaîne les tests dans un arbre de décision, avec une liste de gaz donnée par l’énoncé. Gardez la prudence : un test négatif ne prouve pas l’absence quand l’espèce est peu présente dans un mélange, une flamme éteinte n’est pas un test, et plusieurs tests peuvent être positifs pour un mélange. Ces gaz se forment dans des réactions déjà vues : un acide sur du calcaire donne du CO₂, un acide sur un métal donne du H₂, une combustion donne de l’eau et du CO₂. Vous pouvez maintenant explorer ou relever un défi.</>,

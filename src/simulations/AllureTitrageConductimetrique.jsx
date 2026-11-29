@@ -136,7 +136,7 @@ export function SimulationAllureTitrageConductimetrique() {
         indice: 'Après l’équivalence, aucun ion ne disparaît : deux ions apparaissent. Additionnez leurs λ puis multipliez par 0,500.' } },
     { id: 'allure', titre: 'L’allure prévue de la courbe', focus: [],
       retenirTitre: 'À retenir : la pente dépend des λ',
-      retenir: <><SvgPenteCarte/><Ul><li>Les ions <strong>disparaissent</strong> (consommés), <strong>apparaissent</strong> (formés ou apportés) ou sont <strong>spectateurs</strong> (quantité constante). Pente de σ(V) ∝ <strong>Σ λ (apparus) − Σ λ (disparus)</strong>.</li><li>On compare les λ, pas le nombre d’ions : H₃O⁺ et HO⁻ ont de très grands λ, les autres ions des λ voisins de 5 à 8 mS·m²·mol⁻¹.</li><li>Moyen de s’en souvenir : <strong>« qui part, qui arrive, qui pèse (λ) »</strong>. Idée fausse : « un ion qui disparaît fait toujours baisser σ » : cela dépend du λ de son remplaçant.</li></Ul></> ,
+      retenir: <><SvgPenteCarte/><Ul><li>Les ions <strong>disparaissent</strong> (consommés), <strong>apparaissent</strong> (formés ou apportés) ou sont <strong>spectateurs</strong> (quantité constante). Pente de σ(V) ∝ <strong>Σ λ (apparus) − Σ λ (disparus)</strong>.</li><li>On compare les λ, pas le nombre d’ions : H₃O⁺ et HO⁻ ont de très grands λ, les autres ions des λ voisins de 5 à 8 mS·m²·mol⁻¹.</li></Ul></> ,
       texte: <>Vous avez prévu deux pentes : <strong>{nbf(PA1, 1)}&nbsp;mS·m⁻¹ par mL avant l’équivalence</strong> et <strong>{signe(PP1, 2)}&nbsp;mS·m⁻¹ par mL après</strong>. La courbe σ = f(V) est donc formée de deux segments de droite. La conductivité de départ est positive (les ions H₃O⁺ et Cl⁻ conduisent).</>,
       tache: { type: 'qcm', q: 'Quelle est l’allure de la courbe σ = f(V) pour ce titrage ?', ...Q.allure,
         expl: 'Avant l’équivalence la pente est négative : σ baisse. Après l’équivalence la pente est positive : σ monte. Les deux segments se rejoignent à l’équivalence, où σ est minimale : la courbe a la forme d’un V.',
@@ -148,7 +148,6 @@ export function SimulationAllureTitrageConductimetrique() {
         <Ul>
           <li>Quand un ion de grand λ est remplacé par un ion de plus petit λ, σ <strong>baisse</strong> ; après l’équivalence, le titrant en excès apporte des ions et σ <strong>monte</strong> : la courbe est en V.</li>
           <li>Le <strong>changement de pente</strong> marque l’équivalence : on lit le volume équivalent V<sub>E</sub> à l’intersection des deux droites.</li>
-          <li>Moyen de s’en souvenir : <strong>« le coude, c’est l’équivalence »</strong>. Idée fausse : « σ s’annule à l’équivalence ». Vrai : σ est minimale, jamais nulle.</li>
         </Ul></>,
       texte: <>À l’équivalence, la quantité de HO⁻ versée est égale à la quantité initiale de H₃O⁺ : <strong>n(HO⁻ versé) = n(H₃O⁺ initial)</strong>, soit <strong>c<sub>B</sub> × V<sub>E</sub> = c<sub>A</sub> × V<sub>A</sub></strong>. Ici c<sub>A</sub>&nbsp;=&nbsp;4,0×10⁻²&nbsp;mol/L, V<sub>A</sub>&nbsp;=&nbsp;20,0&nbsp;mL et c<sub>B</sub>&nbsp;=&nbsp;0,100&nbsp;mol/L.</>,
       tache: { type: 'num', q: 'Volume équivalent V_E', unite: 'mL', vrai: VE1, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
@@ -176,7 +175,6 @@ export function SimulationAllureTitrageConductimetrique() {
         <SvgDilutionCarte/>
         <Ul>
           <li>Verser du titrant <strong>dilue</strong> : σ lue sous-estime la conductivité due aux ions. On trace σ′&nbsp;=&nbsp;σ&nbsp;×&nbsp;(V<sub>0</sub>&nbsp;+&nbsp;V)&nbsp;/&nbsp;V<sub>0</sub>, ce qui redonne des <strong>droites</strong> de part et d’autre de l’équivalence.</li>
-          <li>Moyen de s’en souvenir : <strong>« σ′ corrige, V₀ + V sur V₀ »</strong> ; le facteur est toujours supérieur à 1.</li>
         </Ul></>,
       texte: <>Les 26 mesures corrigées sont tracées (σ′ en fonction de V). Près de l’équivalence, la courbe réelle est <strong>arrondie</strong> : on ne s’y fie pas. Faites <strong>glisser sur le graphique</strong> pour délimiter une zone de points avant la rupture de pente (droite 1), puis une zone après (droite 2) : au moins 3 points chacune, et aucun point proche de la rupture. Les deux droites ajustées se croisent en V<sub>E</sub>.</>,
       tache: { type: 'num', q: 'Concentration c_A de l’acide dosé, avec V_E lu à l’intersection (c_B = 0,100 mol/L, V_A = 20,0 mL)', unite: 'mol/L', vrai: VEmArr != null ? 0.1 * VEmArr / 20 : 0.036, tol: 0.04, affiche: v => nbf(v, 3), cs: 2,
@@ -187,7 +185,7 @@ export function SimulationAllureTitrageConductimetrique() {
         indice: 'Relation à l’équivalence : c_B × V_E = c_A × V_A. Lisez V_E sur le graphique (en mL) et gardez V_A en mL : le résultat sort en mol/L.' } },
     { id: 'faible', titre: 'Un acide faible par la soude', focus: ['equation', 'becher'],
       retenirTitre: 'À retenir : modéliser par deux droites',
-      retenir: <><SvgDroitesCarte/><Ul><li>On modélise <strong>chaque branche par une droite</strong> (régression affine) avec des points <strong>loin de la rupture de pente</strong> ; V<sub>E</sub> est l’<strong>abscisse de l’intersection</strong>.</li><li>Pour un titrage acide-base (H₃O⁺ + HO⁻ → 2 H₂O, 1 pour 1) : c<sub>A</sub> V<sub>A</sub> = c<sub>B</sub> V<sub>E</sub>.</li><li>Moyen de s’en souvenir : <strong>« deux droites, une intersection, loin du coude »</strong>.</li></Ul></> ,
+      retenir: <><SvgDroitesCarte/><Ul><li>On modélise <strong>chaque branche par une droite</strong> (régression affine) avec des points <strong>loin de la rupture de pente</strong> ; V<sub>E</sub> est l’<strong>abscisse de l’intersection</strong>.</li><li>Pour un titrage acide-base (H₃O⁺ + HO⁻ → 2 H₂O, 1 pour 1) : c<sub>A</sub> V<sub>A</sub> = c<sub>B</sub> V<sub>E</sub>.</li></Ul></> ,
       texte: <>Autre titrage, même méthode. On titre 20,0&nbsp;mL d’<strong>acide éthanoïque</strong> CH₃COOH (un acide faible), c<sub>A</sub>&nbsp;=&nbsp;4,0×10⁻²&nbsp;mol/L, additionnés de 180&nbsp;mL d’eau, par la même soude à 0,100&nbsp;mol/L. L’acide faible est presque entièrement sous forme de <strong>molécules</strong> (en gris) : on néglige les rares ions déjà présents. La réaction de titrage CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O fait disparaître une molécule (qui ne conduit pas) et apparaître un ion CH₃COO⁻ (λ&nbsp;=&nbsp;{Lf('AcO')}&nbsp;mS·m²·mol⁻¹), en plus de Na⁺ apporté par la burette. Prévoyez avant de regarder la mesure : le conductimètre s’affichera quand vous aurez répondu.</>,
       tache: { type: 'qcm', q: 'Avant l’équivalence, comment évolue la conductivité σ ?', ...Q.faible,
         expl: 'Chaque HO⁻ versé fait disparaître une molécule neutre et apparaître deux ions : CH₃COO⁻ et Na⁺. Aucun ion ne disparaît : σ augmente. Comme λ(CH₃COO⁻) et λ(Na⁺) sont petits, l’augmentation est lente.',
@@ -199,7 +197,6 @@ export function SimulationAllureTitrageConductimetrique() {
         <Ul>
           <li>Pour un <strong>acide faible</strong> titré par une base forte, aucun ion ne disparaît avant l’équivalence : σ <strong>augmente lentement</strong> ; après l’équivalence, HO⁻ (λ très grand) en excès la fait augmenter <strong>plus vite</strong>.</li>
           <li>Le titrage d’un acide faible se reconnaît donc à une <strong>rupture de pente</strong> (pente faible, puis pente forte), pas à un minimum.</li>
-          <li>Moyen de s’en souvenir : <strong>« faible puis forte »</strong>. Idée fausse : « un acide faible donne aussi une courbe en V ». Vrai : la pente reste positive des deux côtés.</li>
         </Ul></>,
       texte: <>On a prévu que σ augmente lentement. Calculons de combien. Les ions qui apparaissent sont CH₃COO⁻ (λ&nbsp;=&nbsp;{Lf('AcO')}) et Na⁺ (λ&nbsp;=&nbsp;{Lf('Na')}), à raison de {nbf(PAS, 3)}&nbsp;mol·m⁻³ par mL de soude versé ; aucun ion ne disparaît.</>,
       tache: { type: 'num', q: 'Variation de σ pour 1 mL de soude versé, avant l’équivalence', unite: 'mS·m⁻¹ par mL', vrai: PA2, tol: 0.05, affiche: v => nbf(v, 2), cs: 3,

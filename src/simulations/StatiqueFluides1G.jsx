@@ -142,7 +142,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgNiveau/>{FNIV}
         <ul style={liste}>
           <li><strong>La pression ne connaît que la profondeur</strong> : ni la forme du récipient, ni la quantité de liquide.</li>
-          <li><strong>Idée fausse</strong> : « plus de liquide, plus de pression ». <strong>Vrai</strong> : seule compte la hauteur au-dessus du point.</li>
         </ul></> },
     { id: 'graphe', titre: 'Tester la relation', focus: ['scene'],
       texte: <>Un élève mesure la pression absolue d’un liquide (masse volumique inconnue) à plusieurs profondeurs h (tableau ci-dessous). Pour tester la relation fournie, il va tracer le graphique P en fonction de h.</>,

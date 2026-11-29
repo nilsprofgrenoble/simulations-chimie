@@ -74,7 +74,6 @@ export function SimulationNucleaire() {
       retenir: <><FicheIsotopes />
         <ul style={liste}>
           <li><strong>Phrase-clé : iso = même, topos = place.</strong> Des isotopes occupent la même case du tableau périodique : même Z, donc même élément.</li>
-          <li><strong>Idée fausse</strong> : « même A, donc même élément ». <strong>Vrai</strong> : c’est Z qui fait l’élément ; le carbone 14 et l’azote 14 ont le même A, mais ce sont deux éléments différents.</li>
         </ul>{renvoi}</> },
     { id: 'nucleaire', titre: 'Quand ce sont les noyaux qui changent', focus: ['scene'],
       texte: <>Il existe une troisième sorte de transformation : la transformation <strong>nucléaire</strong>. Ici, ce sont les <strong>noyaux</strong> eux-mêmes qui changent : l’élément chimique change. Il y en a deux types. Dans une <strong>fusion</strong>, de petits noyaux s’assemblent en un noyau plus gros. Dans une <strong>fission</strong>, un gros noyau se casse en noyaux plus petits. Dans les deux cas, beaucoup d’énergie est libérée, sous forme de lumière et de chaleur.
@@ -134,7 +133,6 @@ export function SimulationNucleaire() {
       retenir: <><FicheReconnaitre />
         <ul style={liste}>
           <li><strong>Phrase-clé : états, molécules ou noyaux ?</strong> Des états (s), (l), (g) : physique. Des molécules : chimique. Des noyaux avec A et Z : nucléaire.</li>
-          <li><strong>Idée fausse</strong> : « une équation compliquée est forcément nucléaire ». <strong>Vrai</strong> : seuls les symboles de noyaux (A, Z) signalent une transformation nucléaire.</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

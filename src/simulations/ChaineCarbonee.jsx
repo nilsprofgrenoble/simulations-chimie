@@ -149,7 +149,6 @@ export function SimulationChaineCarbonee() {
         <SvgCarteAllonger/>
         <ul style={UL}>
           <li><strong>Une liaison C–C nouvelle allonge la chaîne</strong> ; un simple changement de groupe la laisse inchangée.</li>
-          <li>Moyen de s’en souvenir : « <strong>compter les atomes de carbone avant et après</strong> ». Idée fausse : « tout atome ajouté à la molécule allonge la chaîne ». Vrai : seuls les atomes de carbone liés à la chaîne la prolongent.</li>
         </ul></>,
       texte: <>Le produit de G1 est un nitrile. On le traite par la réaction G2, une réduction avec LiAlH₄. Regardez l’animation de G2 : la triple liaison C≡N, puis le groupe obtenu.</>,
       tache: { type: 'qcm', q: 'Que fait la réaction G2 à la chaîne carbonée ?', ...Q.allonger,
@@ -160,7 +159,6 @@ export function SimulationChaineCarbonee() {
         <SvgCarteTypes/>
         <ul style={UL}>
           <li>Regarder d’abord les <strong>réactifs</strong>, puis <strong>ce qui change</strong> dans la molécule.</li>
-          <li>Moyen de s’en souvenir : « <strong>un groupe en remplace un autre, un groupe se fixe, des électrons passent</strong> ». Idée fausse : « une réaction qui forme une liaison C–C est toujours une addition ». Vrai : G1 forme une liaison C–C et c’est une substitution.</li>
         </ul></>,
       texte: <>La banque contient trois types de réactions : la <strong>substitution</strong> (un atome ou un groupe en remplace un autre), l’<strong>addition</strong> (deux groupes se fixent, la double liaison C=O ou C=C devient simple) et l’<strong>oxydo-réduction</strong> (un oxydant ou un réducteur est utilisé, ou un métal cède des électrons). Classez les trois réactions G1, G2 et G3.</>,
       tache: { type: 'action', consigne: 'Associez à chaque réaction son type, puis cliquez sur « Vérifier les types ».', ok: okTypes } },
@@ -174,7 +172,6 @@ export function SimulationChaineCarbonee() {
         <SvgCarteOrganoMg/>
         <ul style={UL}>
           <li>L’organomagnésien se lie au <strong>carbone du groupe C=O</strong> : le produit réunit les deux squelettes ; le nombre d’atomes de carbone est la <strong>somme</strong>.</li>
-          <li>Moyen de s’en souvenir : « <strong>R–Br, puis R–MgBr, puis R–C(OH)</strong> » : on passe de 2 à 4 atomes de carbone en deux étapes. Idée fausse : « Mg apporte un atome de carbone ». Vrai : Mg part dans un sel, les atomes de carbone viennent des deux molécules organiques.</li>
         </ul></>,
       texte: <>L’organomagnésien (2 atomes de carbone) réagit avec l’éthanal CH₃CHO (2 atomes de carbone), puis on hydrolyse avec de l’eau acidifiée : c’est la réaction G4. Regardez l’animation, puis comptez les atomes de carbone du produit organique.</>,
       tache: { type: 'num', carnet: false, q: 'Combien d’atomes de carbone le produit organique de G4 compte-t-il ?', unite: 'atomes de C', vrai: 4, tol: 0, affiche: v => nbf(v, 0),
@@ -187,7 +184,6 @@ export function SimulationChaineCarbonee() {
         <SvgCarteRamifier/>
         <ul style={UL}>
           <li>Une chaîne est <strong>ramifiée</strong> quand un atome de carbone est lié à <strong>trois autres atomes de carbone</strong> ou plus.</li>
-          <li>Moyen de s’en souvenir : « <strong>éthanal : droit ; propanone : ramifié</strong> ». Idée fausse : « toute liaison C–C nouvelle ramifie la chaîne ». Vrai : cela dépend du carbone du groupe C=O : il porte déjà deux carbones avec la propanone.</li>
         </ul></>,
       texte: <>On refait la réaction avec la propanone CH₃COCH₃ à la place de l’éthanal (réaction G5). Regardez l’animation : le carbone du groupe C=O porte déjà deux groupes CH₃.</>,
       tache: { type: 'qcm', q: 'Avec la propanone (G5), que dire de la chaîne du produit par rapport à celle obtenue avec l’éthanal (G4) ?', ...Q.ramifie,
@@ -209,7 +205,6 @@ export function SimulationChaineCarbonee() {
         <SvgCarteRaccourcir/>
         <ul style={UL}>
           <li>Un oxydant en excès peut <strong>couper la liaison C=C</strong> : la chaîne se sépare en deux fragments, plus courts.</li>
-          <li>Moyen de s’en souvenir : « <strong>C=C coupée, deux morceaux</strong> ». Idée fausse : « une oxydation ne change jamais la chaîne ». Vrai : l’oxydation d’un alcool la laisse inchangée, la coupure oxydante d’un alcène la raccourcit.</li>
         </ul></>,
       texte: <>La réaction G7 oxyde le but-2-ène avec un oxydant en excès, à chaud. Regardez l’animation : la double liaison C=C est le point de coupure.</>,
       tache: { type: 'qcm', q: 'Que devient la chaîne carbonée du but-2-ène dans G7 ?', ...Q.coupure,
@@ -227,7 +222,6 @@ export function SimulationChaineCarbonee() {
         <SvgCarteBilan/>
         <ul style={UL}>
           <li><strong>Inchangé, allongé, ramifié, raccourci</strong> : quatre effets possibles, qu’on lit en comptant les atomes de carbone et en repérant la liaison C–C formée ou rompue.</li>
-          <li>Moyen de s’en souvenir : « <strong>compter avant, compter après</strong> ». Idée fausse : « changer de groupe change la chaîne ». Vrai : la chaîne ne change que si une liaison C–C se forme ou se rompt.</li>
         </ul></>,
       texte: <>Vous savez lire l’effet d’une réaction sur la chaîne carbonée (inchangée, allongée, ramifiée, raccourcie), classer les réactions d’une banque, construire une séquence d’un départ à une cible et calculer son rendement global. Passez à l’exploration pour tester d’autres séquences, ou relevez les défis.</>, tache: null },
   ];

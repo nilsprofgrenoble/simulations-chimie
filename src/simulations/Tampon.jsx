@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./tamponModele";
 import { QCM_PARCOURS as Q } from "./tamponQcm";
-import { SceneBechers, Composition, CourbeAjout, SvgResisteCarte, SvgAcideCarte, SvgBaseCarte, SvgDilCarte, SvgMelangeCarte, SvgLimiteCarte } from "./tamponSchemas";
+import { SceneBechers, Composition, CourbeAjout, SvgResisteCarte, SvgAcideCarte, SvgMelangeCarte, SvgLimiteCarte } from "./tamponSchemas";
 
 const SIM_ID = 131, CLE_GUIDE = 'tampon-tg-guide-v1';
 declarerDefis(SIM_ID, [['tampon', 'Reconnaître la solution tampon'], ['couple', 'Choisir le couple et le rapport pour un pH visé']]);
@@ -97,7 +97,7 @@ export function SimulationTampon() {
         expl: 'Un tampon contient un acide faible et sa base conjuguée en quantités voisines : CH₃COOH et CH₃COO⁻. HCl est un acide fort et Cl⁻ une base indifférente : pas de couple faible. L’acide éthanoïque seul ou NaCl seul n’ont qu’une seule des deux réserves, voire aucune.', indice: 'Il faut les deux formes d’un même couple acide-base faible, en quantités voisines. Repérez le couple dans chaque proposition.' } },
     { id: 'limite', titre: 'Jusqu’où un tampon résiste-t-il ?', focus: ['reglage', 'courbe'],
       retenirTitre: 'À RETENIR : COMPOSITION D’UN TAMPON',
-      retenir: <><SvgMelangeCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Un tampon = un <strong>acide faible AH</strong> et sa <strong>base conjuguée A⁻</strong>, en quantités comparables (rapport de 0,1 à 10). Son pH est alors voisin du <strong>pK<sub>A</sub></strong>, égal si les quantités sont égales.</li><li>Idée fausse : « un tampon a un pH neutre (7) » : son pH est proche de son pK<sub>A</sub>.</li></ul></> ,
+      retenir: <><SvgMelangeCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Un tampon = un <strong>acide faible AH</strong> et sa <strong>base conjuguée A⁻</strong>, en quantités comparables (rapport de 0,1 à 10). Son pH est alors voisin du <strong>pK<sub>A</sub></strong>, égal si les quantités sont égales.</li></ul></> ,
       texte: <>Un tampon n’est pas inépuisable. Les curseurs permettent de verser jusqu’à 150{NB}mL d’acide ou de soude à 0,10{NB}mol·L⁻¹ ; la courbe montre le pH de l’eau pure (tirets gris) et du tampon (trait orange) selon le volume versé. Le tampon contient 10,0{NB}mmol de CH₃COO⁻.</>,
       tache: { type: 'qcm', q: 'Pourquoi le pH du tampon chute-t-il après un grand ajout d’acide ?', ...Q.limite, bloque: bloqueLim,
         expl: 'À partir de 100 mL d’acide versé (10 mmol de H₃O⁺), toute la base CH₃COO⁻ du tampon est consommée : il ne reste que CH₃COOH, et l’acide ajouté en excès fait chuter le pH. Un tampon résiste tant qu’il reste les deux formes du couple.', indice: 'Les 120 mL d’acide apportent 12 mmol de H₃O⁺. Comparez avec les 10,0 mmol de CH₃COO⁻ du tampon.' } },

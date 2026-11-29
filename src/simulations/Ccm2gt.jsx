@@ -80,7 +80,6 @@ export function SimulationCcm() {
       retenir: <><FicheMateriel />
         <ul style={liste}>
           <li><strong>Phrase-clé : crayon pour la ligne, éluant sous la ligne.</strong> Ligne de dépôt à 1&nbsp;cm du bas, petite goutte.</li>
-          <li><strong>Idée fausse</strong> : « il faut tremper le dépôt pour bien le mouiller ». <strong>Vrai</strong> : l’éluant monte seul jusqu’au dépôt ; s’il le recouvrait, les espèces se dissoudraient dans la cuve.</li>
         </ul>{renvoi}</> },
     { id: 'front', titre: 'Le front de l’éluant et le schéma légendé', focus: ['scene'],
       texte: <>Le <strong>front de l’éluant</strong> est le niveau le plus haut atteint par l’éluant. Quand il arrive à environ 1&nbsp;cm du bord, on sort la plaque et on <strong>marque tout de suite le front au crayon</strong> : il disparaît en séchant. Voici le schéma d’une CCM terminée (ici la plaque est encore dans la cuve), avec des taches. Associez chaque pastille numérotée à sa légende.</>,
@@ -92,7 +91,6 @@ export function SimulationCcm() {
       retenir: <><FicheSchemaLegende />
         <ul style={liste}>
           <li><strong>Phrase-clé : légender, c’est nommer chaque élément</strong> : couvercle, cuve, éluant, plaque, ligne de dépôt, front, taches.</li>
-          <li><strong>Idée fausse</strong> : « le front est le bord haut de la plaque ». <strong>Vrai</strong> : c’est l’endroit où l’éluant s’est arrêté, marqué au crayon avant le séchage.</li>
         </ul>{renvoi}</> },
     { id: 'lire', titre: 'Lire les taches', focus: ['scene'],
       texte: <>On <strong>lit</strong> la plaque : chaque tache correspond à une espèce chimique. <strong>Une seule tache</strong> : on ne voit qu’une espèce, c’est probablement un <strong>corps pur</strong>. <strong>Plusieurs taches</strong> : plusieurs espèces, c’est un <strong>mélange</strong>.
@@ -113,7 +111,6 @@ export function SimulationCcm() {
       retenir: <><FicheLireComparer />
         <ul style={liste}>
           <li><strong>Phrase-clé : 1 tache, corps pur probable ; plusieurs taches, mélange ; taches alignées, peut-être la même espèce.</strong></li>
-          <li><strong>Idée fausse</strong> : « la couleur de l’échantillon dit quels colorants il contient ». <strong>Vrai</strong> : la couleur seule ne suffit pas à identifier les colorants ; il faut l’alignement avec des références.</li>
         </ul></> },
     { id: 'limite1', titre: 'Même hauteur : est-ce une preuve ?', focus: ['scene'],
       texte: <>Un chimiste a préparé un arôme de synthèse. Il veut savoir s’il est <strong>identique</strong> à l’arôme extrait de la nature. Il dépose les deux sur la <strong>même plaque</strong>, avec le <strong>même éluant</strong> (sinon on ne peut pas comparer), et dépose aussi les deux <strong>au même endroit</strong> : c’est un <strong>co-dépôt</strong>. Ici, les plaques sont observées sous lampe UV.</>,
@@ -123,7 +120,6 @@ export function SimulationCcm() {
         <Formule><msub><mi>R</mi><mi>f</mi></msub><mo>=</mo><mfrac><mtext>distance de la tache</mtext><mtext>distance du front</mtext></mfrac></Formule>
         <ul style={liste}>
           <li><strong>Phrase-clé : R<sub>f</sub> = distance de la tache ÷ distance du front, entre 0 et 1, sans unité.</strong> Facultatif en Seconde.</li>
-          <li><strong>Idée fausse</strong> : « R<sub>f</sub> peut dépasser 1 ». <strong>Vrai</strong> : une tache ne dépasse jamais le front.</li>
         </ul></> },
     { id: 'limite2', titre: 'Changer d’éluant pour confirmer', focus: ['scene'],
       texte: <>Pour confirmer, on refait la CCM avec un <strong>autre éluant</strong>. Le bouton « Éluant 2 » affiche la nouvelle plaque : les dépôts sont les mêmes, seul l’éluant a changé.</>,
@@ -135,7 +131,6 @@ export function SimulationCcm() {
       retenir: <><FicheLimite />
         <ul style={liste}>
           <li><strong>Phrase-clé : même hauteur, compatible mais pas prouvé ; hauteurs différentes, espèces différentes.</strong></li>
-          <li><strong>Idée fausse</strong> : « deux taches alignées prouvent que c’est la même espèce ». <strong>Vrai</strong> : deux espèces peuvent migrer pareil ; on confirme avec un autre éluant.</li>
         </ul></> },
     { id: 'bilan', titre: 'Le bilan', focus: ['scene'],
       texte: <>Une CCM <strong>sépare</strong> les espèces d’un mélange : une tache par espèce. Une seule tache, c’est probablement un <strong>corps pur</strong> ; plusieurs taches, un <strong>mélange</strong>. En déposant des <strong>références</strong> à côté de l’échantillon et en comparant les hauteurs, on identifie les espèces, avec la même plaque et le même éluant. Des taches à la <strong>même hauteur</strong> sont compatibles avec la même espèce sans le prouver : on change d’éluant pour confirmer. Vous pouvez maintenant explorer ou relever un défi.</>,
@@ -144,7 +139,6 @@ export function SimulationCcm() {
       retenir: <><FicheErreurs />
         <ul style={liste}>
           <li><strong>Phrase-clé : dépôt sous le niveau, dépôt trop gros, front oublié.</strong> Dans les trois cas, la lecture est fausse ou impossible.</li>
-          <li><strong>Idée fausse</strong> : « plus on dépose de produit, mieux on voit les taches ». <strong>Vrai</strong> : une goutte très petite, sinon les taches s’étalent.</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -96,7 +96,7 @@ export function SimulationRadPcm() {
         <ul style={puces}>
           <li><strong>α</strong> : émission d’un noyau d’hélium ⁴₂He (A − 4, Z − 2) ; <strong>β⁻</strong> : électron (Z + 1) ; <strong>β⁺</strong> : positon (Z − 1) ; <strong>γ</strong> : photon, noyau inchangé.</li>
           <li>Équation nucléaire : <strong>Σ A</strong> et <strong>Σ Z</strong> sont les mêmes de chaque côté de la flèche.</li>
-          <li>Moyen de s’en souvenir : <strong>« en β, A ne bouge pas ; en α, A perd 4 »</strong>. Idée fausse : « l’électron de la radioactivité β⁻ vient du cortège électronique. » Vrai : il est créé quand un neutron du noyau devient un proton.</li></ul></>,
+</ul></>,
       texte: <>Tu sais définir les radioactivités α, β⁻, β⁺ et l’émission γ, et écrire une équation de désintégration avec les lois de conservation. La suite : comment évolue un échantillon contenant un grand nombre de noyaux radioactifs ?</> },
   ];
 
@@ -136,7 +136,7 @@ export function SimulationRadPcm() {
         <ul style={puces}>
           <li><strong>N(t) = N₀ e<sup>−λt</sup></strong> : solution de dN/dt = −λ N, comme [A](t) = [A]₀ e<sup>−kt</sup> en cinétique d’ordre 1.</li>
           <li><strong>t½ = <Frac haut={<>ln 2</>} bas={<>λ</>} /></strong> : après chaque demi-vie, il reste la moitié des noyaux (<Frac haut={<>N₀</>} bas={<>2</>} />, <Frac haut={<>N₀</>} bas={<>4</>} />, <Frac haut={<>N₀</>} bas={<>8</>} />…).</li>
-          <li>Moyen de s’en souvenir : <strong>« la moitié, puis la moitié de la moitié »</strong>. Idée fausse : « après deux demi-vies, plus rien ne reste. » Vrai : il reste le quart des noyaux.</li></ul></>,
+</ul></>,
       texte: <>L’<strong>activité</strong> A d’un échantillon est le nombre de désintégrations <strong>par seconde</strong> : <strong>A = −dN/dt = λ N</strong>. Son unité est le <strong>becquerel</strong> : 1 Bq = 1 désintégration par seconde. Pour obtenir des Bq, λ doit être en <strong>s⁻¹</strong>. Un échantillon contient <strong>2,0 × 10<sup>9</sup></strong> noyaux S (t½ = 8,0 h ; λ = 0,087 h⁻¹).</>,
       tache: { type: 'num', q: 'Activité A de l’échantillon, en becquerels (Bq)', unite: 'Bq', vrai: PG.A_S, tol: 0.03, affiche: v => sci(v, 2), cs: 2,
         pieges: [[PG.lamS * 2e9, 'λ est en h⁻¹ : cela donne des désintégrations par heure. Convertissez λ en s⁻¹ (diviser par 3 600) pour obtenir des Bq.']],
@@ -153,7 +153,7 @@ export function SimulationRadPcm() {
         <ul style={puces}>
           <li><strong>A = λ N</strong>, en becquerels (1 Bq = 1 désintégration par seconde) : λ doit être en s⁻¹.</li>
           <li>L’activité décroît comme N : <strong>A(t) = A₀ e<sup>−λt</sup></strong>, divisée par 2 à chaque demi-vie ; un compteur donne A ≈ <Frac haut={<>n</>} bas={<>Δt</>} />.</li>
-          <li>Moyen de s’en souvenir : <strong>« Bq = par seconde »</strong>. Idée fausse : « une activité élevée signifie une demi-vie longue. » Vrai : A = λ N, un noyau de demi-vie courte a un λ grand.</li></ul></>,
+</ul></>,
       texte: <>Pour <strong>modéliser</strong> des mesures, on trace <strong>ln A</strong> en fonction de t : comme ln A = ln A₀ − λ t, les points s’alignent sur une <strong>droite de pente −λ</strong>. Pour un noyau fictif T, un compteur donne <strong>A = 1 200 Bq</strong> à t = 0 et <strong>A = 730 Bq</strong> à t = <strong>10 h</strong>.</>,
       tache: { type: 'num', q: 'Constante de désintégration λ du noyau T, en h⁻¹', unite: 'h⁻¹', vrai: PG.lamT, tol: 0.04, affiche: v => nbf(v, 3), cs: 2,
         pieges: [[Math.log10(1200 / 730) / 10, 'Utilisez le logarithme népérien ln (touche ln), pas log.'], [(1200 - 730) / 10, 'La pente se calcule avec ln A : λ = frac(ln(frac(A₀|A))|t).']],
@@ -174,7 +174,7 @@ export function SimulationRadPcm() {
         <ul style={puces}>
           <li>Pénétration croissante : <strong>α</strong> (papier) &lt; <strong>β</strong> (aluminium) &lt; <strong>γ</strong> (plomb épais, atténué sans jamais être arrêté).</li>
           <li>Trois leviers : <strong>distance</strong>, <strong>écran</strong>, <strong>durée</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« loin, caché, bref »</strong>. Idée fausse : « un écran quelconque protège de tous les rayonnements. » Vrai : l’écran doit être adapté au rayonnement.</li></ul></>,
+</ul></>,
       texte: <>La radioactivité a des applications : en <strong>médecine</strong> (imagerie : un noyau émetteur est injecté pour repérer un organe ; radiothérapie : des rayonnements détruisent des cellules tumorales), dans l’<strong>industrie</strong> (contrôle d’épaisseur ou de soudures, stérilisation par rayonnement γ) et pour la <strong>datation</strong> (on compare la quantité restante d’un noyau à sa quantité initiale). La demi-vie doit être adaptée à l’usage.</>,
       tache: { type: 'qcm', q: 'Pour une imagerie médicale (un noyau radioactif est injecté au patient), on choisit un noyau de demi-vie :', ...QCM.applications,
         expl: 'Quelques heures : assez long pour réaliser l’examen, assez court pour que l’activité disparaisse vite et que l’exposition du patient soit limitée.', indice: 'L’activité doit durer le temps de l’examen, sans persister pendant des mois.' } },

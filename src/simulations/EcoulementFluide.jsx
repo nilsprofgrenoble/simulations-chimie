@@ -115,7 +115,6 @@ export function SimulationEcoulementFluide() {
         <ul style={ULS}>
           <li><strong>Permanent</strong> : en un point donné, vec(v) et P ne changent pas au cours du temps.</li>
           <li><strong>Ligne de courant</strong> : courbe tangente à vec(v) en chaque point.</li>
-          <li>Moyen de s’en souvenir : <strong>« la même photo à tout instant »</strong>. Idée fausse : « la vitesse est la même partout dans le tuyau ». Vrai : elle peut varier d’un point à un autre, mais pas au cours du temps en un point.</li>
         </ul></>,
       texte: <>Le <strong>débit volumique</strong> Q est le volume de fluide qui traverse une section du tuyau par unité de temps. Pour une section d’aire S traversée à la vitesse moyenne v (supposée la même en tout point de la section) :{FQ}L’aire S d’une section circulaire de diamètre d vaut :{FS}Ici, le tuyau a un diamètre intérieur d = 20{NB}mm et l’eau y circule à la vitesse v = 1,0{NB}m·s⁻¹ (ordre de grandeur d’un tuyau domestique).</>,
       tache: { type: 'num', q: 'Débit volumique Q, en m³·s⁻¹ (2 chiffres significatifs ; écrivez par exemple 3,5e-4 pour 3,5 × 10⁻⁴)', unite: 'm³·s⁻¹', vrai: Q0, tol: 0.05, affiche: v => sciFr(v), cs: 2, carnet: 'Débit volumique Q',
@@ -142,7 +141,6 @@ export function SimulationEcoulementFluide() {
         <ul style={ULS}>
           <li><strong>Q = S × v</strong> (m³·s⁻¹) ; fluide incompressible en régime permanent : <strong>S_A × v_A = S_B × v_B</strong>.</li>
           <li>La section varie comme <strong>d²</strong> : diamètre divisé par 2, section divisée par 4, vitesse multipliée par 4.</li>
-          <li>Moyen de s’en souvenir : <strong>« moins de place, plus vite »</strong>. Idée fausse : « la vitesse est inversement proportionnelle au diamètre ». Vrai : au carré du diamètre.</li>
         </ul></>,
       texte: <>Pour un fluide incompressible en écoulement permanent, <strong>non visqueux</strong> et qui n’échange pas d’énergie (ni pompe ni turbine), la <strong>relation de Bernoulli</strong> est fournie. Elle relie la pression P, la vitesse v et l’altitude z (axe vertical vers le haut) en tout point d’une même ligne de courant :{FBern}Avec ρ = 1000{NB}kg·m⁻³ et g = 9,81{NB}N·kg⁻¹, chaque terme est une pression, en pascals (Pa) : P (pression statique), {eCin} (pression cinétique) et ρ g z (pression de pesanteur). Dans le col du tuyau, v_B = 2,78{NB}m·s⁻¹ (étape 3).</>,
       tache: { type: 'num', q: <>Pression cinétique au col, <FormuleEnLigne>{demi}{rho}<msubsup><mi>v</mi><mi>B</mi><mn>2</mn></msubsup></FormuleEnLigne> pour v_B = 2,78 m·s⁻¹, en pascals (3 chiffres significatifs)</>, unite: 'Pa', vrai: M.pCin(VB_AFF), tol: 0.05, affiche: v => nbm(v), cs: 3, carnet: 'Pression cinétique au col',
@@ -157,7 +155,6 @@ export function SimulationEcoulementFluide() {
         <ul style={ULS}>
           <li><strong>P + ½ρv² + ρgz = constante</strong> le long d’une ligne de courant ; chaque terme est une pression (Pa).</li>
           <li>Conditions : fluide incompressible, écoulement permanent, <strong>sans viscosité</strong> (pas de pertes de charge) et sans pompe ni turbine.</li>
-          <li>Moyen de s’en souvenir : <strong>« trois pressions dont la somme ne change pas »</strong>. Idée fausse : « Bernoulli s’applique toujours ». Vrai : c’est un modèle, qui néglige les frottements.</li>
         </ul></>,
       texte: <>La conduite est <strong>horizontale</strong> : les points A et B sont à la même altitude, donc les termes ρ g z_A et ρ g z_B sont égaux et se simplifient. La relation de Bernoulli entre A et B :{FBernDeuxPoints}se réduit alors à :{FHorizontal}Au col, la vitesse est plus grande qu’à l’entrée (v_B = 2,78{NB}m·s⁻¹ contre v_A = 1,0{NB}m·s⁻¹).</>,
       tache: { type: 'qcm', q: 'Que prévoit la relation de Bernoulli pour la pression P_B au col, comparée à la pression P_A à l’entrée ?', options: Q.qualitatif.options, bonne: 0,
@@ -170,7 +167,6 @@ export function SimulationEcoulementFluide() {
         <ul style={ULS}>
           <li>Conduite horizontale : <strong>P + ½ρv² = constante</strong>. Là où v est plus grande, P est plus petite : la relation les relie.</li>
           <li>Écart de pression entre deux points : <strong>P_A − P_B = ½ρ(v_B² − v_A²)</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« la pression cinétique et la pression statique varient en sens opposé, leur somme reste constante »</strong>. Idée fausse : « Q constant donc P constante ». Vrai : Q se conserve, pas P.</li>
         </ul></>,
       texte: <>Passons au quantitatif. Pour z_A = z_B, la relation de Bernoulli donne l’écart de pression entre A et B :{FDeltaP}Données : ρ = 1000{NB}kg·m⁻³, v_A = 1,0{NB}m·s⁻¹ et v_B = 2,78{NB}m·s⁻¹ (étape 3).</>,
       tache: { type: 'num', q: 'Différence de pression P_A − P_B, en kPa (3 chiffres significatifs)', unite: 'kPa', vrai: DP0, tol: 0.05, affiche: v => nbf(v, 2), cs: 3, carnet: 'Différence de pression P_A − P_B',
@@ -199,7 +195,6 @@ export function SimulationEcoulementFluide() {
         <ul style={ULS}>
           <li><strong>Effet Venturi</strong> : au col, v est plus grande et P plus petite ; la colonne du tube manométrique y est plus basse.</li>
           <li>Les colonnes mesurent la pression : <strong>P − P_atm = ρ g h</strong>, donc <strong>P_A − P_B = ρ g Δh</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« col étroit, colonne basse »</strong>. Idée fausse : « la pression se rétablit exactement après le col ». Vrai : seulement sans frottements (modèle) ; dans un vrai tube, les pertes de charge la rétablissent mal.</li>
         </ul></>,
       texte: <>Un grand réservoir d’eau, ouvert en haut, se vide par un petit orifice B percé dans sa paroi, à la profondeur h = 1,8{NB}m sous la surface A de l’eau. On applique la relation de Bernoulli le long d’une ligne de courant de A à B (écoulement permanent, fluide non visqueux). Les altitudes vérifient z_A − z_B = h. Quelles simplifications de la relation de Bernoulli peut-on faire ?</>,
       tache: { type: 'qcm', q: 'Quelles simplifications entre A et B ?', options: Q.reservoir.options, bonne: 0,
@@ -219,7 +214,6 @@ export function SimulationEcoulementFluide() {
         <ul style={ULS}>
           <li><strong>v² = 2 g h</strong>, soit <FormuleEnLigne><mi>v</mi><mo>=</mo><msqrt><mn>2</mn><mi>g</mi><mi>h</mi></msqrt></FormuleEnLigne>, si la surface libre et le jet sont à l’air libre et si la surface descend très lentement ; elle <strong>ne dépend pas de ρ</strong>.</li>
           <li>Même vitesse qu’en chute libre d’une hauteur h : <strong>« l’eau sort comme une pierre lâchée de la surface »</strong>.</li>
-          <li>Idée fausse : « un liquide plus dense sort plus vite ». Vrai : ρ se simplifie dans ρ g h = ½ρ v².</li>
         </ul></>,
       texte: <>Vous savez utiliser la conservation du débit volumique pour trouver une vitesse, lire les trois termes de la relation de Bernoulli (fournie), prévoir puis calculer l’écart de pression dans un col (effet Venturi) et retrouver la vitesse de vidange d’un réservoir. Ces résultats reposent sur des hypothèses précises (fluide incompressible, régime permanent, <strong>pas de viscosité</strong> : voir « Hypothèses de travail ») : ce n’est pas une loi générale. Pour aller plus loin avec les pertes de charge, voyez en terminale technologique « Débits massique et volumique », « Débit et vitesse d’écoulement » et « Circuit hydraulique ». Passez à l’exploration (tuyau, col, dénivelé, trois points de mesure) ou tentez les défis.</>, tache: null },
   ];

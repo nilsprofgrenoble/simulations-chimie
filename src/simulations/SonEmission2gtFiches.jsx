@@ -43,7 +43,6 @@ export function FicheVibration() {
       <ul style={liste}>
         <li>Une <strong>vibration</strong> est un va-et-vient très rapide de l’objet.</li>
         <li>Si l’on arrête la vibration (un doigt sur la corde), le son s’arrête.</li>
-        <li><strong>Idée fausse</strong> : « le son sort de l’objet comme un jet ». <strong>Vrai</strong> : l’objet qui vibre met l’air voisin en mouvement.</li>
       </ul>
     </div>
   );
@@ -70,7 +69,6 @@ export function FicheProche() {
       <ul style={liste}>
         <li>Chaque particule <strong>va et vient autour de sa place</strong> et pousse sa voisine.</li>
         <li>Aucune matière n’est transportée du haut-parleur à l’oreille : seule la <strong>vibration</strong> avance.</li>
-        <li><strong>Idée fausse</strong> : « l’air voyage avec le son ». <strong>Vrai</strong> : l’air oscille, le signal avance.</li>
       </ul>
     </div>
   );
@@ -96,7 +94,6 @@ export function FicheCaisse() {
         <li>Une corde seule, très fine, met <strong>très peu d’air</strong> en mouvement.</li>
         <li>La corde fait vibrer la caisse : sa <strong>grande surface</strong> met beaucoup plus d’air en mouvement, donc le son est plus fort.</li>
         <li>Exemples : guitare, violon, piano ; un diapason posé sur une boîte en bois sonne plus fort.</li>
-        <li><strong>Idée fausse</strong> : « la caisse crée du son toute seule ». <strong>Vrai</strong> : elle vibre parce que la corde la fait vibrer.</li>
       </ul>
     </div>
   );
@@ -128,7 +125,6 @@ export function FicheMilieu() {
       <ul style={liste}>
         <li>Le son se propage dans un <strong>milieu matériel</strong> : gaz (air), liquide ou solide.</li>
         <li>Dans le <strong>vide</strong> (par exemple l’espace), aucun son ne se propage, même si l’objet vibre.</li>
-        <li><strong>Idée fausse</strong> : « le son passe partout ». <strong>Vrai</strong> : sans particules pour se pousser, la vibration ne peut pas avancer.</li>
       </ul>
     </div>
   );
@@ -183,7 +179,6 @@ export function FicheVitesses() {
         <li>Pour comparer deux vitesses, il faut les écrire <strong>dans la même unité</strong>.</li>
         <li>Orage : <strong>3 secondes ≈ 1 kilomètre</strong> (340{NB}m/s × 3{NB}s ≈ 1{NB}000{NB}m).</li>
         <li>Une mesure n’est jamais exacte : le chronomètre a une incertitude, donc on trouve « à peu près » 340{NB}m/s.</li>
-        <li><strong>Idée fausse</strong> : « un avion de ligne dépasse le son ». <strong>Vrai</strong> : 900{NB}km/h reste sous 1{NB}200{NB}km/h.</li>
       </ul>
     </div>
   );

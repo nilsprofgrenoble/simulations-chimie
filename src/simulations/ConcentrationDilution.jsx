@@ -91,7 +91,6 @@ export function SimulationConcentrationDilution() {
         {FC}
         <ul style={liste}>
           <li><strong>c = soluté par litre de solution</strong> (mol/L). Plus il y a de particules dans le même volume, plus la solution est concentrée.</li>
-          <li><strong>Idée fausse</strong> : « un plus grand volume contient plus de soluté, donc c’est plus concentré ». <strong>Vrai</strong> : c compare n et V ; on convertit toujours V en litres.</li>
         </ul></> },
     { id: 'cm', titre: 'Deux façons de donner la concentration', focus: ['scene'],
       texte: <>Le sérum physiologique est une solution de chlorure de sodium NaCl, de <strong>concentration en masse C<sub>m</sub> = 9,0{NB}g/L</strong> (masse de soluté dissous par litre de solution, vue en seconde). Un litre de sérum contient donc 9,0{NB}g de NaCl. La masse molaire du chlorure de sodium est <strong>M = 58,5{NB}g/mol</strong>. Quelle est sa concentration en quantité de matière ?</>,
@@ -116,7 +115,7 @@ export function SimulationConcentrationDilution() {
         <SvgCmC/>
         {Fcm}
         <ul style={liste}>
-          <li><strong>Cm en g/L, c en mol/L</strong> : on passe de l’une à l’autre avec la masse molaire M (g/mol). Moyen de s’en souvenir : les unités se simplifient.</li>
+          <li><strong>Cm en g/L, c en mol/L</strong> : on passe de l’une à l’autre avec la masse molaire M (g/mol).</li>
           <li>Dans un volume V de solution : <strong>n = {avecIndices('frac(Cm × V|M)')}</strong> (la masse de soluté Cm × V, divisée par M).</li>
           <li><strong>Piège</strong> : multiplier au lieu de diviser. Pour un soluté de masse molaire supérieure à 1 g/mol, la valeur de c (mol/L) est plus petite que celle de Cm (g/L).</li>
         </ul></> },
@@ -151,7 +150,6 @@ export function SimulationConcentrationDilution() {
         {FCons}
         <ul style={liste}>
           <li><strong>On ajoute de l’eau, pas de soluté</strong> : n ne change pas, V augmente, donc c diminue.</li>
-          <li><strong>Idée fausse</strong> : « diluer, c’est retirer du soluté ». <strong>Vrai</strong> : le soluté prélevé est tout entier dans la fille.</li>
         </ul></> },
     { id: 'vf', titre: 'Utiliser le facteur de dilution', focus: ['scene'],
       texte: <>Avec ce facteur <strong>F = 40,0</strong>, on veut préparer <strong>V<sub>fille</sub> = 200,0{NB}mL</strong> de solution fille. Diluer <em>F</em> fois, c’est aussi multiplier le volume de la solution par <em>F</em> : la solution fille occupe un volume <em>F</em> fois plus grand que le prélèvement de solution mère. Quel volume de solution mère faut-il prélever ?</>,
@@ -178,7 +176,7 @@ export function SimulationConcentrationDilution() {
         <SvgVerrerie/>
         <ul style={liste}>
           <li><strong>Volume précis : verre jaugé</strong> (fiole jaugée pour le volume final, pipette jaugée pour le prélèvement) ; éprouvette graduée : volume approché ; bécher : on ne mesure pas avec.</li>
-          <li><strong>Idée fausse</strong> : « un bécher de 250 mL contient 250 mL ». <strong>Vrai</strong> : ses graduations sont indicatives. Le calcul des incertitudes est traité dans la partie « Mesure ».</li>
+          <li>Le calcul des incertitudes est traité dans la partie « Mesure ».</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

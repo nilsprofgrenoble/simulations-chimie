@@ -85,7 +85,6 @@ export function SimulationLaser() {
         <SvgProprietes/>
         <ul style={puces}>
           <li>Un laser émet un faisceau <strong>monochromatique</strong> (une seule couleur), <strong>directif</strong> (il s’ouvre à peine) et à <strong>éclairement élevé</strong> (flux concentré sur une petite surface).</li>
-          <li>Moyen de s’en souvenir : <strong>« une couleur, une direction, un point brillant »</strong>.</li>
         </ul></>,
       texte: <>L’<strong>éclairement</strong> <strong>E</strong> est la puissance reçue par mètre carré (W/m²) : <strong>E = φ ÷ S</strong>, avec φ en watts et S en m². Rappels : φ = <strong>4,0 mW = 0,0040 W</strong> et S = <strong>{nbf(S1_L, 2)} mm²</strong> = {nbf(S1_L, 2)} × 10⁻⁶ m² (1 mm² = 10⁻⁶ m²).</>,
       tache: { type: 'num', q: 'Éclairement E du faisceau, en W/m²', unite: 'W/m²', vrai: E1, tol: 0.05, affiche: v => nbf(v, 0), cs: 3,
@@ -98,7 +97,6 @@ export function SimulationLaser() {
         <SvgSection/>
         <ul style={puces}>
           <li>La section est un disque : <strong>S = π D² ÷ 4</strong> (D en mm, S en mm², 1 mm² = 10⁻⁶ m²) ; l’éclairement est <strong>E = φ ÷ S</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« diamètre ÷ 2, éclairement × 4 »</strong>.</li>
         </ul></>,
       texte: <>Le faisceau s’ouvre très légèrement : son diamètre augmente de <strong>0,10 mm par mètre</strong> (divergence θ = 0,10 mrad), soit <strong>D = 2,0 + 0,10 × L</strong> (D en mm, L en m). Le mur est maintenant à <strong>L = {P.L} m</strong>. Le flux reste φ = 4,0 mW = 0,0040 W.</>,
       tache: { type: 'num', q: `Éclairement E sur le mur à L = ${P.L} m, en W/m²`, unite: 'W/m²', vrai: E5, tol: 0.05, affiche: v => nbf(v, 0), cs: 3,
@@ -111,7 +109,6 @@ export function SimulationLaser() {
         <SvgDistLaser/>
         <ul style={puces}>
           <li>Le faisceau laser garde une section <strong>presque constante</strong> : son éclairement diminue très peu avec la distance, alors que celui d’une lampe ponctuelle est divisé par 25 quand la distance est multipliée par 5.</li>
-          <li>Moyen de s’en souvenir : <strong>« la lampe s’étale, le laser reste fin »</strong>.</li>
         </ul></>,
       texte: <>L’<strong>énergie</strong> <strong>Q</strong> reçue par une cible est le produit du flux par la durée d’exposition <strong>Δt</strong> : <strong>Q = φ × Δt</strong> (Q en joules, φ en watts, Δt en secondes). Le faisceau (φ = <strong>0,0040 W</strong>) tombe sur une cible pendant <strong>Δt = 0,25 s</strong>.</>,
       tache: { type: 'num', q: 'Énergie Q reçue par la cible, en millijoules (mJ), avec 2 chiffres significatifs', unite: 'mJ', vrai: Q025, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -130,7 +127,6 @@ export function SimulationLaser() {
         <SvgEnergie/>
         <ul style={puces}>
           <li>L’énergie reçue est <strong>Q = φ × Δt</strong> (J = W × s) ; pour une énergie voulue, <strong>Δt = Q ÷ φ</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« watts × secondes = joules »</strong>.</li>
         </ul></>,
       texte: <>Un curseur de distance et des mesures apparaissent. Pour l’œil, une norme <strong>(valeurs inventées pour la simulation)</strong> limite l’éclairement à <strong>10 W/m²</strong> quand l’exposition dure plus de 0,25 s. Rappel : le faisceau de départ (L = 0 m, D = {nbf(P.d, 1)} mm) a un éclairement E = <strong>{nbf(E1_L, 0)} W/m²</strong>.</>,
       tache: { type: 'qcm', q: 'Comment se situe l’éclairement du faisceau par rapport à la limite de 10 W/m² ?', ...QCM.limite,
@@ -153,7 +149,6 @@ export function SimulationLaser() {
         <SvgNorme/>
         <ul style={puces}>
           <li>Une norme donne <strong>E max</strong> (durée &gt; 0,25 s) et <strong>H max</strong> (durée ≤ 0,25 s) ; on en déduit <strong>Δt max = H ÷ E</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus E est grand, plus la durée permise est courte »</strong>.</li>
         </ul></>,
       texte: <>Quand une lumière vive arrive sur l’œil, la paupière se ferme par réflexe, mais ce <strong>réflexe palpébral</strong> dure environ <strong>0,25 s</strong> (250 ms). Rappel : la durée maximale d’exposition trouvée est Δt max ≈ <strong>{nbf(DTMAX, 1)} ms</strong>.</>,
       tache: { type: 'qcm', q: 'Le réflexe palpébral protège-t-il l’œil contre ce faisceau ?', ...QCM.reflexe,
@@ -172,7 +167,6 @@ export function SimulationLaser() {
         <SvgClasses/>
         <ul style={puces}>
           <li>La classe d’un laser visible dépend de son flux : <strong>2 (≤ 1 mW), 3R (jusqu’à 5 mW), 3B (jusqu’à 500 mW), 4 (au-delà)</strong> ; plus la classe est élevée, plus le risque est grand.</li>
-          <li>Moyen de s’en souvenir : <strong>« ne jamais regarder le faisceau, ni son reflet »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que le faisceau laser concentre son flux sur une petite section (E = φ ÷ S), qu’il s’élargit très peu avec la distance, que l’énergie reçue est Q = φ × Δt, comment une norme donne la durée maximale d’exposition de l’œil, et les consignes de sécurité. Explorez avec d’autres lasers, ou relevez les défis.</> },
   ];

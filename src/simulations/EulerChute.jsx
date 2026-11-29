@@ -70,7 +70,7 @@ export function SimulationEulerChute() {
         <ul style={puces}>
           <li>Trois forces : poids, <strong>poussée d’Archimède Π = m<sub>f</sub> g</strong> (haut) et <strong>frottement f = k v</strong> (haut) : <strong>m dv/dt = m g − m<sub>f</sub> g − k v</strong>.</li>
           <li>Au départ : <strong>A = g (1 − m<sub>f</sub> ÷ m)</strong> ; en régime permanent, dv/dt = 0 : <strong>v<sub>lim</sub> = (m − m<sub>f</sub>) g ÷ k</strong> ; <strong>τ = m ÷ k</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« dans le fluide, l’objet est plus léger de m<sub>f</sub> »</strong>. Idée fausse : « la poussée change aussi τ ». Vrai : elle ne change que v<sub>lim</sub> et A.</li></ul></>,
+</ul></>,
       texte: <>Quand l’équation est difficile à résoudre, on calcule la vitesse <strong>pas à pas</strong> : on découpe le temps en pas de durée <strong>Δt</strong> et on suppose l’accélération constante pendant un pas, donc <strong>v(t + Δt) ≈ v(t) + a(t) × Δt</strong>. On prend <strong>Δt = 0,20 s</strong>. À t = 0, v = 0 et <strong>a = A = 7,84 m/s²</strong>.</>,
       tache: { type: 'num', q: 'Vitesse v₁ à t = 0,20 s (premier pas), en m/s', unite: 'm/s', vrai: PG.v1, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
         pieges: [[PG.a0, 'Il faut multiplier l’accélération par le pas : v₁ = 0 + a × Δt.'], [PG.a0 / 0.2, 'On multiplie par Δt (et non on divise).']],
@@ -91,7 +91,7 @@ export function SimulationEulerChute() {
         <ul style={puces}>
           <li>On part de <strong>v₀ = 0</strong>, puis à chaque pas : <strong>a<sub>i</sub> = A − v<sub>i</sub> ÷ τ</strong> et <strong>v<sub>i+1</sub> = v<sub>i</sub> + a<sub>i</sub> Δt</strong>.</li>
           <li>La suite obtenue est une <strong>approximation</strong> de la solution exacte v(t) = v<sub>lim</sub> (1 − e<sup>−t/τ</sup>).</li>
-          <li>Moyen de s’en souvenir : <strong>« la vitesse d’avant, l’accélération qui va avec, un pas de plus »</strong>. Idée fausse : « l’accélération reste égale à A pendant toute la chute ». Vrai : elle est recalculée à chaque pas.</li></ul></>,
+</ul></>,
       texte: <>On peut choisir un pas <strong>Δt plus petit ou plus grand</strong>. La suite d’Euler est une approximation de la courbe exacte.</>,
       tache: { type: 'qcm', q: 'Un pas Δt plus petit donne une approximation :', ...QCM.pas,
         expl: 'Avec un pas plus petit, l’accélération change peu pendant un pas : la suite colle mieux à la courbe exacte, mais il faut calculer plus de pas.', indice: 'Plus Δt est petit, plus l’hypothèse « a constante pendant un pas » est proche de la réalité.' } },
@@ -106,7 +106,7 @@ export function SimulationEulerChute() {
         <ul style={puces}>
           <li>Un <strong>petit pas</strong> (Δt très inférieur à τ) donne une suite proche de la solution exacte, au prix de plus de calculs.</li>
           <li>Un pas <strong>de l’ordre de τ ou plus</strong> donne un résultat très approximatif : la vitesse peut dépasser v<sub>lim</sub> et osciller.</li>
-          <li>Moyen de s’en souvenir : <strong>« pas petit, calcul fidèle »</strong>. Idée fausse : « on peut prendre un grand pas pour aller plus vite sans rien perdre ». Vrai : la précision se paie en nombre de pas.</li></ul></>,
+</ul></>,
       texte: <>Vous savez établir l’équation différentielle d’une chute avec poussée d’Archimède et frottement, en déduire v<sub>lim</sub> et τ, et calculer la vitesse pas à pas par la méthode d’Euler. Explorez en tirant sur la poignée Δt, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -7,7 +7,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieQcm";
-import { SceneConductimetrie, GraphiqueConductivite, BarresContribution, SvgKohlrauschCarte, SvgRemplacerCarte, SvgConcentrationCarte, SvgFaibleCarte, SvgGrotthuss, SvgDroitesCarte } from "./conductimetrieSchemas";
+import { SceneConductimetrie, GraphiqueConductivite, BarresContribution, SvgKohlrauschCarte, SvgRemplacerCarte, SvgConcentrationCarte, SvgGrotthuss, SvgDroitesCarte } from "./conductimetrieSchemas";
 
 const SIM_ID = 135, CLE_GUIDE = 'conductimetrie-tg-guide-v1';
 declarerDefis(SIM_ID, [['conc', 'Concentration d’un acide à partir de la courbe'], ['sigma', 'Conductivité prévue en cours de titrage']]);
@@ -141,7 +141,7 @@ export function SimulationConductimetrie() {
     { id: 'reaction', titre: 'Suivre un titrage par conductimétrie',
       focus: ['scene', 'equation'],
       retenirTitre: 'À RETENIR : CHAQUE ION APPORTE SA PART',
-      retenir: <><SvgKohlrauschCarte/><Ul><li>La conductivité d’une solution diluée est la <strong>somme des contributions de chaque ion</strong> : {FKohl} avec c en mol·m⁻³ (1 mol/L = 1 000 mol·m⁻³).</li><li><strong>« Chaque ion pèse selon son λ »</strong> : H₃O⁺ et HO⁻ sont les champions. Idée fausse : « tous les ions conduisent pareil ».</li></Ul></>,
+      retenir: <><SvgKohlrauschCarte/><Ul><li>La conductivité d’une solution diluée est la <strong>somme des contributions de chaque ion</strong> : {FKohl} avec c en mol·m⁻³ (1 mol/L = 1 000 mol·m⁻³).</li><li><strong>« Chaque ion pèse selon son λ »</strong> : H₃O⁺ et HO⁻ sont les champions.</li></Ul></>,
       texte: <>On titre 20,0 mL d’une solution d’acide chlorhydrique de concentration c<sub>A</sub> <strong>inconnue</strong>, diluée dans 180 mL d’eau, par une solution d’hydroxyde de sodium (Na⁺, HO⁻) de concentration c<sub>B</sub> = 0,100 mol/L. La réaction de titrage s’écrit en haut de l’écran. Le conductimètre mesure σ pendant que l’on verse la soude : son affichage est maintenant visible.</>,
       tache: { type: 'qcm', q: 'Quels ions ne participent pas à la réaction de titrage (ions spectateurs) ?', ...Q.reaction,
         expl: 'La réaction H₃O⁺\u00a0+\u00a0HO⁻\u00a0→\u00a02\u00a0H₂O consomme seulement H₃O⁺ et HO⁻. Les ions Cl⁻ (de l’acide) et Na⁺ (de la soude) ne réagissent pas : ils restent en solution, mais leur quantité ou leur concentration change à cause de l’ajout de soude.',
@@ -176,7 +176,7 @@ export function SimulationConductimetrie() {
         indice: 'Regardez où se trouvent les points creux par rapport aux deux droites en pointillés : sont-ils alignés avec les autres points ?' } },
     { id: 'conc', titre: 'Du volume équivalent à la concentration', focus: ['graphique'],
       retenirTitre: 'À RETENIR : DEUX DROITES, UN POINT DE RUPTURE',
-      retenir: <><SvgDroitesCarte/><Ul><li>Au laboratoire : des <strong>points mesurés</strong>, puis <strong>deux droites</strong> passant par les points alignés avant et après l’équivalence ; leur intersection (rupture de pente) donne V<sub>E</sub>. On écarte les points proches de V<sub>E</sub>.</li><li>Acide fort : courbe en V ; acide faible : σ monte dès le début. Idée fausse : « à l’équivalence, σ = 0 » (les ions spectateurs restent).</li></Ul></>,
+      retenir: <><SvgDroitesCarte/><Ul><li>Au laboratoire : des <strong>points mesurés</strong>, puis <strong>deux droites</strong> passant par les points alignés avant et après l’équivalence ; leur intersection (rupture de pente) donne V<sub>E</sub>. On écarte les points proches de V<sub>E</sub>.</li><li>Acide fort : courbe en V ; acide faible : σ monte dès le début.</li></Ul></>,
       texte: <>À l’équivalence, la quantité d’ions HO⁻ versés est égale à la quantité d’ions H₃O⁺ de la prise d’essai (la réaction est de un pour un). On a lu V<sub>E</sub> = 10,0 mL ; la soude est à c<sub>B</sub> = 0,100 mol/L et la prise d’essai d’acide est V<sub>A</sub> = 20,0 mL.</>,
       tache: { type: 'num', q: 'Concentration c_A de l’acide', unite: 'mol/L', vrai: 0.0500, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
         calcul: () => ['À l’équivalence : c_A × V_A = c_B × V_E (quantités égales, réaction un pour un).', 'c_A = c_B × V_E / V_A = 0,100 × 10,0 / 20,0 = 0,0500 mol/L (les volumes sont dans la même unité).'],

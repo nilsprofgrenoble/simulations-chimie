@@ -94,7 +94,6 @@ export function SimulationPremierPrincipe() {
         <ul style={ULS}>
           <li>L’<strong>énergie interne U</strong> d’un système est la somme de l’énergie cinétique microscopique (agitation) et de l’énergie potentielle d’interaction entre ses constituants.</li>
           <li>Plus la température est grande, plus l’agitation est grande : U augmente avec T (sans changement d’état).</li>
-          <li>Moyen de s’en souvenir : <strong>« U = agitation + interactions »</strong>. Idée fausse : « l’énergie interne contient l’énergie du bécher qui bouge ». Vrai : mouvement d’ensemble et altitude sont à part.</li>
         </ul></>,
       texte: <>Un bloc de cuivre à <strong>80{NB}°C</strong> est plongé dans de l’eau à <strong>20{NB}°C</strong>. L’ensemble est isolé de l’extérieur. Un <strong>transfert thermique</strong> a lieu entre les deux corps parce que leurs températures sont différentes ; il est noté Q.</>,
       tache: { type: 'qcm', q: 'Dans quel sens se fait spontanément le transfert thermique ?', options: Q.sens.options, bonne: 0,
@@ -112,7 +111,6 @@ export function SimulationPremierPrincipe() {
         <ul style={ULS}>
           <li><strong>Transfert thermique Q</strong> : du corps chaud vers le corps froid ; conduction, convection ou rayonnement.</li>
           <li><strong>Travail W</strong> : une force qui déplace son point d’application (pale, piston).</li>
-          <li>Moyen de s’en souvenir : <strong>« Q = écart de température, W = force qui déplace »</strong>. Idée fausse : « la chaleur est une énergie que le système contient ». Vrai : Q et W sont des transferts, U est ce que le système contient.</li>
         </ul></>,
       texte: <>Le <strong>premier principe</strong> de la thermodynamique relie la variation d’énergie du système aux transferts :{FPrincipe}ΔU est la variation d’énergie interne du système (énergie finale moins énergie initiale) ; W et Q sont les énergies reçues par le système, comptées <strong>positivement si le système les reçoit</strong>, négativement s’il les cède (en joules, J). Ici le système reste immobile et ne change pas d’altitude : seule U varie.</>,
       tache: { type: 'num', q: 'Un gaz enfermé sous un piston reçoit Q = +600 J par transfert thermique et, en se détendant, fournit à l’extérieur un travail de 150 J (donc W = −150 J). Quelle est la variation d’énergie interne ΔU du gaz, en J ?', unite: 'J', vrai: 450, tol: 0.01, affiche: v => nbf(v, 0), cs: 2,
@@ -127,7 +125,6 @@ export function SimulationPremierPrincipe() {
         <ul style={ULS}>
           <li><strong>ΔU = W + Q</strong> : variation d’énergie interne = énergie reçue par travail + énergie reçue par transfert thermique.</li>
           <li>Reçue : positive ; cédée : négative. Un système qui ne bouge pas en bloc n’a que son énergie interne qui varie.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui entre moins ce qui sort »</strong>, avec les signes. Idée fausse : « la chaleur seule fait varier U ». Vrai : le travail aussi.</li>
         </ul></>,
       texte: <>Un solide ou un liquide dont le volume ne varie pas est un système <strong>incompressible</strong> : il ne reçoit pas de travail du fait d’un changement de volume. Sa variation d’énergie interne ne dépend que de sa variation de température (sans changement d’état) :{FIncomp}C est la <strong>capacité thermique</strong> du système (en J·K⁻¹) ; C = m × c, où c est la capacité thermique massique du matériau (donnée). Pour l’eau, c = 4180{NB}J·kg⁻¹·K⁻¹. On chauffe <strong>0,500{NB}kg</strong> d’eau de 20{NB}°C à 35{NB}°C, sans changement d’état.</>,
       tache: { type: 'num', q: 'Quelle est la variation d’énergie interne ΔU de l’eau, en kJ ? (2 chiffres significatifs)', unite: 'kJ', vrai: M.capacite(0.5, 4180) * 15 / 1000, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -154,7 +151,6 @@ export function SimulationPremierPrincipe() {
         <ul style={ULS}>
           <li><strong>ΔU = C × ΔT</strong> avec <strong>C = m × c</strong> (en J·K⁻¹) pour un système incompressible, sans changement d’état.</li>
           <li>Pour une même énergie reçue : plus C est grande, plus ΔT est petite. ΔT = {avecIndices('frac(ΔU|C)')}.</li>
-          <li>Moyen de s’en souvenir : <strong>« grosse capacité, petit échauffement »</strong>. Idée fausse : « un matériau lourd s’échauffe moins ». Vrai : c’est la capacité thermique massique c qui compte.</li>
         </ul></>,
       texte: <>La plaque chauffante fournit à l’eau une puissance constante <strong>P = 300{NB}W</strong> pendant <strong>2,0{NB}min</strong> (une puissance est une énergie par seconde : Q = P × durée, durée en secondes). Le bécher contient <strong>0,400{NB}kg</strong> d’eau (c = 4180{NB}J·kg⁻¹·K⁻¹) à <strong>20{NB}°C</strong>. On suppose que toute l’énergie fournie par la plaque est reçue par l’eau (pertes négligées), sans travail ni changement d’état.</>,
       tache: { type: 'num', q: 'Quelle est la température de l’eau à la fin du chauffage, en °C ? (2 chiffres significatifs)', unite: '°C', vrai: 20 + 300 * 120 / (0.4 * 4180), tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -169,7 +165,6 @@ export function SimulationPremierPrincipe() {
         <ul style={ULS}>
           <li>Choisir le système ; lister les énergies <strong>reçues</strong> (W et Q, avec leurs signes) ; écrire <strong>ΔU = W + Q</strong> ; pour un système incompressible, <strong>ΔU = C × ΔT</strong>, d’où ΔT et la température finale.</li>
           <li>Unités : énergies en joules, temps en secondes (Q = P × durée), masse en kg, écart de température en K ou °C.</li>
-          <li>Moyen de s’en souvenir : <strong>« système, W et Q, ΔU, ΔT »</strong>. Idée fausse : « la température finale est ΔT ». Vrai : θ_f = θ_i + ΔT.</li>
         </ul></>,
       texte: <>Vous savez citer les contributions à l’énergie interne, prévoir le sens d’un transfert thermique, distinguer variation d’énergie du système et transferts (travail, chaleur), écrire le premier principe {ePrincipe} et l’exploiter avec {eIncomp} pour un système incompressible. Passez à l’exploration (bécher, plaque chauffante, pale, graphique du bilan) ou tentez les défis.</>, tache: null },
   ];

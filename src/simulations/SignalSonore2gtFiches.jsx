@@ -42,7 +42,6 @@ export function FichePeriode() {
         <li><strong>Signal périodique</strong> : le même motif revient, identique, à intervalles réguliers.</li>
         <li><strong>Période <em>T</em></strong> : durée d’un motif, en s ou en ms. Elle se lit entre deux points identiques qui se suivent.</li>
         <li>Exemple : deux sommets à 2{NB}ms et 8{NB}ms, donc <em>T</em> = 8 − 2 = 6{NB}ms.</li>
-        <li><strong>Idée fausse</strong> : « la période va du sommet au creux ». <strong>Vrai</strong> : de sommet à sommet (le creux est à mi-chemin).</li>
       </ul>
     </div>
   );
@@ -69,7 +68,6 @@ export function FicheUnites() {
       <ul style={liste}>
         <li><strong>ms → s</strong> : on divise par 1 000 (la virgule recule de 3 rangs).</li>
         <li>Astuce : « milli » veut dire « millième », comme dans millimètre.</li>
-        <li><strong>Idée fausse</strong> : « 2{NB}ms = 0,02{NB}s ». <strong>Vrai</strong> : 2{NB}ms = 0,002{NB}s, trois rangs et non deux.</li>
       </ul>
     </div>
   );
@@ -93,7 +91,6 @@ export function FicheFrequence() {
         <li><em>T</em> en <strong>secondes</strong>, <em>f</em> en <strong>hertz</strong> (Hz) : 1 Hz = 1 motif par seconde.</li>
         <li>Exemple : <em>T</em> = 0,010{NB}s donne <em>f</em> = 1 ÷ 0,010 = 100{NB}Hz.</li>
         <li>Astuce : <em>T</em> et <em>f</em> sont <strong>inverses</strong> : si <em>T</em> est 2 fois plus petite, <em>f</em> est 2 fois plus grande.</li>
-        <li><strong>Idée fausse</strong> : « <em>f</em> = <em>T</em> ». <strong>Vrai</strong> : <em>f</em> = 1 ÷ <em>T</em>.</li>
       </ul>
     </div>
   );
@@ -120,7 +117,6 @@ export function FicheQualites() {
         <li><strong>Hauteur</strong> (grave ou aigu) : elle dépend de la fréquence. Plus <em>f</em> est grande, plus le son est aigu.</li>
         <li><strong>Timbre</strong> : la forme du motif. Deux instruments qui jouent la même note ont la même période mais pas la même forme.</li>
         <li><strong>Force</strong> : elle dépend de l’amplitude. Plus l’amplitude est grande, plus le son est fort.</li>
-        <li><strong>Idée fausse</strong> : « un son fort est un son aigu ». <strong>Vrai</strong> : fort et aigu sont deux choses différentes.</li>
       </ul>
     </div>
   );
@@ -148,7 +144,6 @@ export function FicheDomaines() {
         <li><strong>Infrason</strong> : <em>f</em> inférieure à 20{NB}Hz. <strong>Ultrason</strong> : <em>f</em> supérieure à 20{NB}kHz. Les deux sont inaudibles pour nous.</li>
         <li>Pour comparer, mettre d’abord la fréquence en Hz : 5{NB}kHz = 5 000{NB}Hz.</li>
         <li>Astuce : « 20 – 20 000 », de la plus grave à la plus aiguë des fréquences audibles.</li>
-        <li><strong>Idée fausse</strong> : « un ultrason est un son très fort ». <strong>Vrai</strong> : c’est un son très aigu, au-dessus de 20{NB}kHz.</li>
       </ul>
     </div>
   );

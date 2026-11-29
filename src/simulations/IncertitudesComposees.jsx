@@ -118,7 +118,6 @@ export function SimulationIncertitudesComposees() {
         <SvgCartePythagore/>
         <ul style={UL}>
           <li>Somme ou différence de grandeurs <em>indépendantes</em> : <strong>u(G)² = u(x)² + u(y)²</strong>. Produit ou quotient : on compose les incertitudes <strong>relatives</strong> ; un exposant p multiplie frac(u(x)|x) par |p|.</li>
-          <li>Moyen de s’en souvenir : <strong>« Pythagore : on additionne les carrés »</strong>. Idée fausse : « u(G) = u(x) + u(y) ». Vrai : u(G) est plus petite que la somme.</li>
         </ul></>,
       texte: <>Pour améliorer le protocole, on ne peut changer qu’un seul instrument. Rappel des données : m = 69,0{NB}g avec u(m) = 0,042{NB}g ; d = 2,00{NB}cm avec u(d) = 0,03{NB}cm (règle graduée) ; h = 8,00{NB}cm avec u(h) = 0,03{NB}cm (règle graduée). ρ est proportionnelle à <FormuleEnLigne>{fr(mi('m'), <><msup><mi>d</mi><mn>2</mn></msup><mi>h</mi></>)}</FormuleEnLigne>.</>,
       tache: { type: 'qcm', q: 'Pour réduire le plus u(ρ), quelle grandeur faut-il mesurer avec un meilleur instrument ?', ...Q.dominant,
@@ -129,7 +128,6 @@ export function SimulationIncertitudesComposees() {
         <SvgCarteDominant/>
         <ul style={UL}>
           <li>Les termes se composent en quadrature : <strong>le plus grand domine</strong>, les petits deviennent négligeables.</li>
-          <li>Moyen de s’en souvenir : <strong>« on améliore le plus gros terme »</strong>. Idée fausse : « il faut tout mesurer avec le meilleur instrument ». Vrai : un instrument plus précis sur un petit terme ne sert presque à rien.</li>
         </ul></>,
       texte: <>Autre façon de trouver u(ρ) : <strong>simuler</strong>. À chaque tirage, l’ordinateur choisit au hasard une valeur de m, de d et de h autour des valeurs mesurées (hypothèse : loi normale, écart-type égal à u, grandeurs indépendantes), puis calcule ρ. Avec N tirages, on obtient N valeurs de ρ, dont on trace l’histogramme. On reprend le cas de la règle graduée : u(ρ) = {nbf(A.u, 3)}{NB}g/cm³ d’après la formule.</>,
       tache: { type: 'action', ok: gm.lance, label: `Lancer N = ${fN(1000)} tirages`, faire: () => setGm(s => ({ ...s, lance: true, N: 1000, graine: s.graine + 1 })) } },
@@ -148,7 +146,6 @@ export function SimulationIncertitudesComposees() {
         <SvgCarteMonteCarlo/>
         <ul style={UL}>
           <li><strong>Tirer au hasard, calculer, recommencer N fois</strong> : l’écart-type des N valeurs de G donne u(G) (si les incertitudes relatives sont petites).</li>
-          <li>Moyen de s’en souvenir : <strong>« N tirages ≠ N mesures »</strong>. Idée fausse : « avec 100 000 tirages, la mesure est plus précise ». Vrai : on estime mieux u(G), on ne la réduit pas.</li>
           <li>La loi des tirages (normale, rectangulaire…) est un modèle : elle change la forme de l’histogramme, pas l’écart-type choisi.</li>
         </ul></>,
       texte: <>Sur la calculatrice : ρ = 2,7454{NB}g/cm³ et u(ρ) = 0,0830{NB}g/cm³. Règles de la classe (celles de première) : u s’écrit avec <strong>1 chiffre significatif, arrondie par excès</strong> (2 chiffres si le premier est 1), pour ne pas sous-estimer l’incertitude ; la valeur est arrondie à <strong>la même décimale</strong> que u ; l’unité est toujours écrite.</>,
@@ -160,7 +157,6 @@ export function SimulationIncertitudesComposees() {
         <SvgCarteEcriture/>
         <ul style={UL}>
           <li><strong>u d’abord</strong> (1 chiffre significatif, par excès), <strong>puis la valeur à la même décimale</strong>, avec l’unité : G ± u.</li>
-          <li>Moyen de s’en souvenir : <strong>« la décimale de u commande »</strong>. Idée fausse : « plus de chiffres = plus de précision ». Vrai : les chiffres en trop sont du bruit.</li>
         </ul></>,
       texte: <>On compare le résultat à la valeur de référence de l’aluminium pur, ρ_ref = 2,70{NB}g/cm³ (table, supposée connue sans incertitude), avec le quotient{FZ}où ρ_mes est le résultat et u(ρ) son incertitude-type. Convention d’usage : si z est inférieur à 2, on dit que le résultat est <strong>compatible</strong> avec la référence. On garde les valeurs de la calculatrice : ρ_mes = 2,7454{NB}g/cm³ et u(ρ) = 0,0830{NB}g/cm³. La scène place le résultat et la référence sur un axe.</>,
       tache: { type: 'num', carnet: false, q: 'Calculez z (sans unité, 2 chiffres significatifs)', unite: '', vrai: A.z, tol: 0.1, affiche: v => nbf(v, 2),
@@ -181,7 +177,6 @@ export function SimulationIncertitudesComposees() {
         <ul style={UL}>
           <li>z = <strong>écart divisé par u</strong> : « combien d’incertitudes séparent le résultat de la référence ».</li>
           <li>z inférieur à 2 : compatible ; sinon, à discuter. <strong>Le seuil 2 est une convention d’usage</strong>, pas une loi de la nature ; la référence est supposée connue sans incertitude.</li>
-          <li>Moyen de s’en souvenir : <strong>« petit z : pas de désaccord détecté »</strong>. Idée fausse : « z inférieur à 2 prouve que le résultat est juste ». Vrai : cela dépend aussi de la taille de u.</li>
         </ul></>,
       texte: <>Avec la règle graduée : z ≈ {nbf(A.z, 2)}, compatible. Avec le pied à coulisse : z ≈ {nbf(B.z, 1)}, bien au-delà de 2. C’est le même cylindre et la même valeur de référence : seule l’incertitude a changé.</>,
       tache: { type: 'qcm', q: 'Avec le pied à coulisse, z est nettement plus grand que 2. Que faire ?', ...Q.conclu,
@@ -192,7 +187,6 @@ export function SimulationIncertitudesComposees() {
         <SvgCarteQueFaire/>
         <ul style={UL}>
           <li>z nettement supérieur à 2 : <strong>on cherche la cause</strong> (erreur systématique, référence adaptée ?, incertitude oubliée ?), on ne maquille pas u.</li>
-          <li>Moyen de s’en souvenir : <strong>« z grand : on enquête, on ne triche pas »</strong>. Idée fausse : « un grand u rend la mesure meilleure ». Vrai : il rend seulement le test moins exigeant.</li>
         </ul></>,
       texte: <>Vous savez composer des incertitudes-types avec les formules fournies (somme, produit, exposant), repérer la grandeur qui domine, simuler un processus aléatoire pour retrouver u(G), écrire un résultat avec un nombre adapté de chiffres significatifs et le comparer à une valeur de référence avec le quotient z, en sachant que le seuil de 2 est une convention. Relisez les hypothèses ci-dessous (indépendance des grandeurs, loi des tirages, approximation linéaire), puis explorez ou relevez le défi.</>, tache: null },
   ];

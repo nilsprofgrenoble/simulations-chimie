@@ -101,7 +101,7 @@ export function SimulationKsq() {
       retenir: <><SvgKsCarte/><ul style={ULS}>
         <li>Équation : <strong>sel(s) ⇌ ions dissous</strong>. Expression de Ks : produit des concentrations des ions, chacune à la puissance de son <strong>coefficient</strong>. Le solide n’y figure pas.</li>
         <li>Ks ne dépend que de la température (donnée à 25 °C dans les tables) : plus Ks est petit, moins le sel est soluble pour une même formule.</li>
-        <li>Idée fausse : « Ks = [Ca²⁺] × 2 [F⁻] ». Vrai : le coefficient 2 est un <strong>exposant</strong>.</li></ul></>,
+</ul></>,
       texte: <>Une solution saturée de carbonate de strontium SrCO₃, solide ionique, est analysée à 25 °C : SrCO₃(s) ⇌ Sr²⁺ + CO₃²⁻. On mesure [Sr²⁺] = 2,6×10⁻⁵{NB}mol/L et [CO₃²⁻] = 2,6×10⁻⁵{NB}mol/L. Pour écrire un résultat en notation scientifique, saisissez par exemple « 2,5×10⁻⁷ » ou « 2,5e-7 ».</>,
       tache: { type: 'num', q: 'Calculez Ks pour SrCO₃ (2 chiffres significatifs).', unite: '', vrai: KS_A, tol: 0.05, affiche: v => sci1(v), cs: 2, carnet: false,
         calcul: () => ['Ks = [Sr²⁺] × [CO₃²⁻] (les deux coefficients valent 1).', `Ks = 2,6×10⁻⁵ × 2,6×10⁻⁵ = ${sci2(KS_A)}, soit environ ${sci1(KS_A)}.`],
@@ -134,7 +134,7 @@ export function SimulationKsq() {
       retenir: <><SvgQrCarte/><ul style={ULS}>
         <li><strong>Qr &lt; Ks</strong> : pas de précipité (du solide éventuel se dissout). <strong>Qr = Ks</strong> : solution saturée, équilibre. <strong>Qr &gt; Ks</strong> : un précipité se forme jusqu’à Qr = Ks.</li>
         <li>Après un mélange, on calcule d’abord les <strong>concentrations après dilution</strong>, puis Qr.</li>
-        <li>Moyen de s’en souvenir : « Qr dépasse Ks, le solide apparaît. »</li></ul></>,
+</ul></>,
       texte: <>La <strong>solubilité s</strong> est la quantité maximale de sel qui se dissout par litre de solution saturée, en mol/L. Pour l’iodure de cuivre(I), CuI(s) ⇌ Cu⁺ + I⁻ : chaque formule dissoute donne un ion Cu⁺ et un ion I⁻, donc [Cu⁺] = [I⁻] = s et Ks = s × s = s². On donne Ks(CuI) = 1,27×10⁻¹².{FS_11}</>,
       tache: { type: 'num', q: 'Calculez la solubilité s de CuI, en mol/L (2 chiffres significatifs).', unite: 'mol/L', vrai: S_CUI, tol: 0.05, affiche: v => sci1(v), cs: 2, carnet: false,
         calcul: () => ['Ks = s² donc s = √Ks.', `s = √(1,27×10⁻¹²) = ${sci2(S_CUI)} mol/L, soit environ ${sci1(S_CUI)} mol/L.`],
@@ -167,7 +167,7 @@ export function SimulationKsq() {
       retenir: <><SvgPiegeKsCarte/><ul style={ULS}>
         <li>Même formule (1 : 1 avec 1 : 1) : le Ks le plus petit correspond au sel le moins soluble.</li>
         <li>Formules différentes : <strong>calculer s</strong> avant de comparer.</li>
-        <li>Idée fausse : « le Ks le plus petit, c’est toujours le moins soluble ». Vrai : cela dépend de la stœchiométrie.</li></ul></>,
+</ul></>,
       texte: <>Vous savez écrire l’équilibre de dissolution d’un sel peu soluble et son Ks, calculer Qr (après dilution) et le comparer à Ks pour prévoir précipitation, saturation ou dissolution, puis déduire la solubilité s d’un sel en mol/L et en g/L. En exploration, réglez deux solutions sur les béchers animés et regardez le solide se former ; en défi, prévoyez le précipité d’un mélange ou retrouvez Ks à partir d’une solubilité.</> },
   ];
 

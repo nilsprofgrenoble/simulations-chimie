@@ -68,7 +68,6 @@ export function SimulationFormes() {
         <ul style={puces}>
           <li>L’<strong>énergie cinétique</strong> est stockée du fait du <strong>mouvement</strong> : Ec = ½ m v².</li>
           <li>Elle dépend de la masse et du <strong>carré</strong> de la vitesse, et du référentiel d’étude.</li>
-          <li>Moyen de s’en souvenir : <strong>« ½ m v au carré »</strong>.</li>
         </ul></>,
       texte: <>Une <strong>bille</strong> de masse {nbf(PG.chute.m, 2)} kg est tenue <strong>immobile à {nbf(PG.chute.H, 1)} m du sol</strong>. Un système stocke de l’<strong>énergie potentielle</strong> du fait de ses <strong>interactions avec l’extérieur</strong> (ici avec la Terre) : cette énergie peut se transformer en énergie cinétique. On se limite aux énergies cinétique et potentielle.</>,
       tache: { type: 'qcm', q: 'Quelle énergie la bille immobile stocke-t-elle ?', ...QCM.epot,
@@ -89,7 +88,6 @@ export function SimulationFormes() {
         <SvgConv/>
         <ul style={puces}>
           <li>Pendant une chute <strong>sans frottement</strong>, l’énergie potentielle perdue est gagnée en énergie cinétique.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce que Ep perd, Ec le gagne »</strong>.</li>
         </ul></>,
       texte: <>Revenons au <strong>bloc</strong> de {nbf(PG.glisse.m, 1)} kg qui glisse sur un <strong>sol horizontal</strong> : l’énergie potentielle ne varie pas. À cause des <strong>frottements</strong>, le bloc ralentit puis s’arrête. Le système « bloc et sol » n’échange aucune énergie avec l’extérieur.</>,
       tache: { type: 'qcm', q: 'Où est passée l’énergie cinétique du bloc ?', ...QCM.interne,
@@ -110,7 +108,6 @@ export function SimulationFormes() {
         <SvgU/>
         <ul style={puces}>
           <li>L’<strong>énergie interne U</strong> est la somme des énergies des particules, à l’échelle microscopique : thermique (agitation), chimique, nucléaire…</li>
-          <li>Moyen de s’en souvenir : <strong>« U = énergie cachée dans la matière »</strong>.</li>
         </ul></>,
       texte: <>L’énergie totale stockée par un système est la somme des trois formes : <strong>Etot = Ec + Ep + U</strong>. Reprenons le système isolé « bloc et sol » qui ralentit : son énergie cinétique diminue, son énergie interne augmente, son énergie potentielle ne varie pas.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire de l’énergie totale de ce système isolé ?', ...QCM.total,
@@ -121,7 +118,6 @@ export function SimulationFormes() {
         <SvgEtot/>
         <ul style={puces}>
           <li><strong>Etot = Ec + Ep + U</strong> : mouvement, interactions avec l’extérieur, énergie microscopique.</li>
-          <li>Moyen de s’en souvenir : <strong>« trois réservoirs, une somme »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que l’énergie stockée prend trois formes (cinétique, potentielle, interne), que l’énergie change de forme au cours d’une transformation, et que l’énergie totale ne varie que par les transferts reçus ou cédés. Explorez les trois situations ou relevez les défis.</> },
   ];

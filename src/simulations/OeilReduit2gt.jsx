@@ -74,7 +74,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheModele />
         <ul style={liste}>
           <li><strong>Phrase-clé : œil réduit = une lentille + un écran.</strong></li>
-          <li><strong>Idée fausse</strong> : « l’œil réduit est un petit œil ». <strong>Vrai</strong> : c’est un modèle, qui garde seulement ce qui compte pour former l’image.</li>
         </ul>{renvoi}</> },
     { id: 'bords', titre: 'Les rayons du bord de la pupille', focus: ['scene'],
       texte: <>Du sommet B partent beaucoup de rayons. Seuls ceux qui passent par la pupille entrent dans l’œil. Voici deux rayons <strong style={{ color: C.bord }}>bleus</strong>, au bord de la pupille, un en haut et un en bas. Le rayon <strong style={{ color: C.centre }}>orange</strong> a continué tout droit jusqu’à la rétine. La lentille est <strong>convergente</strong>.
@@ -97,7 +96,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheRayons />
         <ul style={liste}>
           <li><strong>Phrase-clé : par O, tout droit ; l’image est réelle et renversée.</strong></li>
-          <li><strong>Idée fausse</strong> : « on voit le monde à l’envers ». <strong>Vrai</strong> : l’image sur la rétine est renversée, mais on la voit à l’endroit.</li>
         </ul>{renvoi}</> },
     { id: 'distance', titre: 'Un arbre deux fois plus loin', focus: ['scene'],
       texte: <>Le même arbre est maintenant à <strong>100{NB}m</strong>, deux fois plus loin. Rappel : à 50{NB}m, l’image mesurait environ 2,0{NB}mm. Le rayon orange arrive plus à plat. Pensez à la règle de Thalès : AB et OA′ ne changent pas, OA double.</>,
@@ -121,7 +119,6 @@ export function SimulationOeilReduit() {
       retenir: <><FicheFlou />
         <ul style={liste}>
           <li><strong>Phrase-clé : au repos, loin = net, près = flou.</strong> Près, les rayons se rejoignent derrière la rétine.</li>
-          <li><strong>Idée fausse</strong> : « de près, c’est flou parce que l’image est trop petite ». <strong>Vrai</strong> : elle est floue parce qu’elle se forme derrière la rétine.</li>
         </ul>{renvoi}</> },
     { id: 'bougie', titre: 'L’image d’une bougie vue de près', focus: ['scene'],
       texte: <>L’œil accommode : l’image de la bougie est nette sur la rétine, donc OA′ = 17{NB}mm, comme pour l’arbre. La bougie mesure AB = 40{NB}mm et se trouve à OA = 250{NB}mm de la lentille. Cette fois, les longueurs sont déjà en millimètres.

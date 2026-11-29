@@ -89,7 +89,7 @@ export function SimulationPilePcm() {
         <ul style={puces}>
           <li>Deux demi-piles (couples Ox/Red) reliées par un <strong>pont salin</strong> ; la tension positive se lit avec la borne V sur le <strong>pôle +</strong>.</li>
           <li><strong>Anode = pôle − = oxydation</strong> ; <strong>cathode = pôle + = réduction</strong> ; les électrons vont de l’anode à la cathode dans le fil.</li>
-          <li>Moyen de s’en souvenir : <strong>« Anode, Oxydation : deux voyelles »</strong>, comme <strong>« Cathode, Réduction : deux consonnes »</strong>. Idée fausse : « le courant des électrons va du + vers le −. » Vrai : les électrons vont du − vers le +.</li></ul></>,
+</ul></>,
       texte: <>À l’anode, le zinc métallique est <strong>oxydé</strong> en ions zinc (II) Zn²⁺, et libère des électrons. Les ions zinc (II) portent <strong>deux charges positives</strong>.</>,
       tache: { type: 'qcm', q: 'La demi-équation à l’anode est :', ...QCM.demieq,
         expl: 'Oxydation : le zinc perd des électrons, qui sont écrits à droite : Zn(s) → Zn²⁺(aq) + 2 e⁻.', indice: 'Les charges doivent se conserver : Zn est neutre, Zn²⁺ a 2 charges positives, les électrons compensent.' } },
@@ -104,7 +104,7 @@ export function SimulationPilePcm() {
         <ul style={puces}>
           <li>Pôle + : <strong>réduction</strong> à la cathode ; pôle − : <strong>oxydation</strong> à l’anode ; on égalise les électrons puis on additionne.</li>
           <li>Les coefficients de l’équation donnent les proportions : <strong><Frac haut={<>n(A)</>} bas={<>α</>} /> = <Frac haut={<>n(e⁻)</>} bas={<>β</>} /></strong> pour un réactif A de coefficient α.</li>
-          <li>Moyen de s’en souvenir : <strong>« les électrons s’annulent toujours »</strong>. Idée fausse : « on peut garder des électrons dans l’équation finale. » Vrai : l’équation de fonctionnement n’en contient pas.</li></ul></>,
+</ul></>,
       texte: <>Retour à la pile <strong>cuivre / zinc</strong>. Chaque demi-pile contient <strong>100 mL</strong> de solution à <strong>0,10 mol/L</strong> ; la lame de zinc pèse <strong>2,0 g</strong> (M(Zn) = 65,4 g/mol). Équation : <strong>Zn + Cu²⁺ → Zn²⁺ + Cu</strong>. Le réactif limitant est celui qui s’épuise le premier. Il y a <strong>0,010 mol</strong> d’ions Cu²⁺ et <strong>0,031 mol</strong> de zinc ; chaque Cu²⁺ ou chaque Zn échange <strong>2 électrons</strong>.</>,
       tache: { type: 'num', q: 'Quantité d’électrons n(e⁻) échangés quand la pile est usée, en mol', unite: 'mol', vrai: PG.ne, tol: 0.03, affiche: v => sci(v, 2), cs: 2,
         pieges: [[PG.nCu, 'Chaque ion Cu²⁺ capte 2 électrons : n(e⁻) = 2 × n(Cu²⁺).'], [2 * PG.nZn, 'Le réactif limitant est Cu²⁺ (0,010 mol), pas le zinc : prenez le plus petit n(e⁻) possible.']],
@@ -130,7 +130,7 @@ export function SimulationPilePcm() {
         <ul style={puces}>
           <li>Du réactif limitant à la durée : <strong>n(e⁻) → Q = n(e⁻) × F → Δt = <Frac haut={<>Q</>} bas={<>i</>} /></strong>, avec F = 96 500 C/mol et <strong>i en ampères</strong>.</li>
           <li>En série, les tensions s’additionnent mais <strong>la capacité Q et la durée ne changent pas</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« des moles aux coulombs, des coulombs aux secondes »</strong>. Idée fausse : « deux piles en série durent deux fois plus longtemps. » Vrai : elles durent autant, sous une tension double.</li></ul></>,
+</ul></>,
       texte: <>Vous savez lire la polarité d’une pile au voltmètre, nommer l’anode et la cathode, écrire l’équation de fonctionnement, calculer la quantité d’électricité Q = n(e⁻) F et la durée de fonctionnement Δt = <Frac haut={<>Q</>} bas={<>i</>} />. Explorez avec le voltmètre mobile, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

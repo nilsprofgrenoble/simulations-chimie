@@ -92,7 +92,6 @@ export function SimulationTerreAtmosphere() {
         <ul style={ULS}>
           <li>Albédo A : part du rayonnement réfléchie (0 à 1). Absorbé : fraction (1 − A).</li>
           <li>Par m² de surface terrestre : S<sub>0</sub> divisé par 4, car la Terre intercepte sur un disque et émet par une sphère.</li>
-          <li>Moyen de s’en souvenir : <strong>« disque reçu, sphère émise : un quart »</strong>. Idée fausse : « la Terre absorbe tout ce que le Soleil lui envoie ». Vrai : environ 30 % est réfléchi.</li>
         </ul></>,
       texte: <>Tout corps à la température T émet un rayonnement, surtout infrarouge. La <strong>loi de Stefan-Boltzmann</strong> (donnée) indique la puissance émise par mètre carré de sa surface :{FEm}avec <strong>σ = 5,67 × 10⁻⁸{NB}W·m⁻²·K⁻⁴</strong> et T la température en <strong>kelvins</strong> (T = θ + 273, θ en °C). Un sol est à <strong>300{NB}K</strong> (27{NB}°C).</>,
       tache: { type: 'num', q: 'Quelle puissance P_émise ce sol émet-il par mètre carré, en W·m⁻² ?', unite: 'W·m⁻²', vrai: M.emise(300), tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -110,7 +109,6 @@ export function SimulationTerreAtmosphere() {
         <ul style={ULS}>
           <li>À température constante : P<sub>émise</sub> = P<sub>absorbée</sub>, soit σ × T⁴ = P<sub>abs</sub> (par m², en modélisant la Terre en <strong>corps noir</strong> pour l’émission).</li>
           <li>T s’exprime en kelvins : T (K) = θ (°C) + 273.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui rentre = ce qui sort »</strong>. Idée fausse : « pas de variation de température, donc pas d’échange d’énergie ». Vrai : la Terre échange sans cesse, mais reçoit autant qu’elle émet.</li>
         </ul></>,
       texte: <>Pour la Terre, la puissance absorbée est P<sub>abs</sub> = <strong>238{NB}W·m⁻²</strong> (étape 2). À l’équilibre, {eEq}. Pour trouver T, on isole T⁴, puis on prend la <strong>racine quatrième</strong> (touche ⁴√ ou x^(1/y) de la calculatrice, ou deux fois la touche √).</>,
       tache: { type: 'num', q: 'Quelle est la température d’équilibre T de la Terre sans atmosphère, en K ? (3 chiffres significatifs)', unite: 'K', vrai: T0, tol: 0.03, affiche: v => nbf(v, 0), cs: 3,
@@ -135,7 +133,6 @@ export function SimulationTerreAtmosphere() {
         <ul style={ULS}>
           <li>Le visible du Soleil traverse l’atmosphère ; le sol émet de l’infrarouge, en partie absorbé puis renvoyé vers le sol par les gaz à effet de serre.</li>
           <li>Sans effet de serre : environ −18 °C ; avec : environ 15 °C. L’effet de serre naturel rend la Terre habitable ; c’est son <strong>renforcement</strong> (plus de gaz) qui réchauffe la planète.</li>
-          <li>Moyen de s’en souvenir : <strong>« visible entre, infrarouge piégé »</strong>. Idée fausse : « l’effet de serre est le trou dans l’atmosphère ». Vrai : c’est l’absorption de l’infrarouge par les gaz, sans lien avec la couche d’ozone.</li>
         </ul></>,
       texte: <>Avec la fonte des glaces, l’albédo moyen de la Terre diminue : il passe de <strong>0,30</strong> à <strong>0,25</strong>. La puissance S<sub>0</sub> reçue du Soleil ne change pas.</>,
       tache: { type: 'qcm', q: 'Que devient la température d’équilibre T ?', options: Q.prevoir.options, bonne: 0,
@@ -151,7 +148,6 @@ export function SimulationTerreAtmosphere() {
         <ul style={ULS}>
           <li>P<sub>abs</sub> = (1 − A) × S<sub>0</sub> divisé par 4 ; équilibre σ × T⁴ = P<sub>abs</sub> ; T = racine quatrième de (P<sub>abs</sub> divisé par σ), en K.</li>
           <li>L’écart entre la température observée et la température d’équilibre mesure l’effet de serre : environ 33 K pour la Terre, presque rien pour Mars, plus de 500 K pour Vénus.</li>
-          <li>Moyen de s’en souvenir : <strong>« reçu, réfléchi, émis, égal »</strong>. Idée fausse : « −18 °C est la température de la Terre ». Vrai : c’est celle d’une Terre sans atmosphère ; la vraie est 15 °C grâce à l’effet de serre.</li>
         </ul></>,
       texte: <>Vous savez calculer la puissance absorbée {eAbs}, la puissance émise {eEm}, en déduire la température d’équilibre par {eEq}, puis discuter l’effet de l’albédo et de l’effet de serre. Passez à l’exploration (planète, albédo, effet de serre) ou tentez les défis.</>, tache: null },
   ];

@@ -158,8 +158,6 @@ export function SimulationOxydoReduction() {
         <ul style={liste}>
           <li><strong>Oxydant = il capte des électrons ; réducteur = il en cède.</strong> Deux espèces qui ne diffèrent que par des électrons forment un <strong>couple Ox/Red</strong>.</li>
           <li>Exemple de la simulation : le couple Cu²⁺/Cu, avec l’oxydant Cu²⁺ avant la barre oblique.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : l’oxydant « oxyde » l’autre espèce en lui prenant des électrons.</li>
-          <li><strong>Idée fausse</strong> : « le réducteur reçoit des électrons puisqu’il réduit ». <strong>Vrai</strong> : le réducteur CÈDE des électrons, c’est l’oxydant qui en capte.</li>
         </ul></Repliable>,
       texte: <>Les espèces <strong>Cu²⁺</strong> (oxydant) et <strong>Cu</strong> (réducteur) ne diffèrent que par des électrons : elles forment le <strong>couple Cu²⁺/Cu</strong>. On modélise le passage de l’une à l’autre par une <strong>demi-équation électronique</strong>, où l’oxydant et les électrons sont à gauche du signe égal.</>,
       tache: { type: 'qcm', ...QCM.demiCu } },
@@ -170,7 +168,6 @@ export function SimulationOxydoReduction() {
         <ul style={liste}>
           <li><strong>Ox + n e⁻ = Red</strong> : les électrons sont du côté de l’oxydant, n est un entier, les éléments ET la charge sont conservés.</li>
           <li>Exemple : Zn²⁺ + 2 e⁻ = Zn (n = 2). On écrit le signe <strong>=</strong> (ou ⇄), jamais →.</li>
-          <li><strong>Idée fausse</strong> : « les électrons circulent librement dans la solution ». <strong>Vrai</strong> : des électrons libres n’existent pas en solution ; la demi-équation est un modèle d’écriture, seul le bilan est observé.</li>
         </ul></Repliable>,
       texte: <>Le fer et l’ion Fe²⁺ forment le couple <strong>Fe²⁺/Fe</strong>, de demi-équation Fe²⁺ + 2 e⁻ = Fe. Dans la transformation étudiée, c’est le sens inverse qui a lieu : le fer est consommé, l’atome Fe devient Fe²⁺ <strong>en perdant des électrons</strong>. Une <strong>réduction</strong> est un gain d’électrons.</>,
       tache: { type: 'qcm', ...QCM.oxred } },
@@ -181,8 +178,6 @@ export function SimulationOxydoReduction() {
         <ul style={liste}>
           <li><strong>Réduction</strong> : l’oxydant GAGNE des électrons (Ox + n e⁻ = Red). <strong>Oxydation</strong> : le réducteur PERD des électrons (Red = Ox + n e⁻).</li>
           <li>Exemple de la simulation : Fe → Fe²⁺ + 2 e⁻ est une oxydation ; Cu²⁺ + 2 e⁻ → Cu est une réduction.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : Réduction = Reçoit des électrons ; les électrons sont à gauche pour une réduction, à droite pour une oxydation.</li>
-          <li><strong>Idée fausse</strong> : « l’oxydant subit une oxydation ». <strong>Vrai</strong> : l’oxydant subit une RÉDUCTION (il capte), le réducteur subit une OXYDATION (il cède).</li>
         </ul></Repliable>,
       texte: <>Une <strong>réaction d’oxydo-réduction</strong> est un transfert d’électrons entre le réducteur d’un couple et l’oxydant d’un autre. Ici : la réduction de Cu²⁺ et l’oxydation de Fe ont lieu en même temps. On écrit les deux demi-équations dans le sens où elles se produisent, puis on les additionne membre à membre.</>,
       tache: { type: 'qcm', ...QCM.electrons } },
@@ -205,8 +200,7 @@ export function SimulationOxydoReduction() {
         <ul style={liste}>
           <li><strong>Trois temps</strong> : écrire les deux demi-équations dans le bon sens, multiplier pour égaliser les électrons, additionner. <strong>Aucun électron ne reste dans l’équation de réaction.</strong></li>
           <li>Exemple de la simulation : (Ag⁺ + e⁻ = Ag) × 2 et Cu = Cu²⁺ + 2 e⁻ donnent Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « égaliser, additionner, simplifier ». On vérifie ensuite les éléments et la charge de chaque côté.</li>
-          <li><strong>Idée fausse</strong> : « l’équation de réaction garde les e⁻ ». <strong>Vrai</strong> : ils s’annulent toujours dans le bilan.</li>
+          <li>On vérifie ensuite les éléments et la charge de chaque côté.</li>
         </ul></Repliable>,
       texte: <>Troisième transformation : on ajoute des ions fer(III) <strong>Fe³⁺</strong> (solution orangée) à une solution incolore d’iodure de potassium, qui contient des ions <strong>I⁻</strong>. La solution devient <strong>brune</strong> : du diiode <strong>I₂</strong> se forme. Les couples sont <strong>Fe³⁺/Fe²⁺</strong> (Fe³⁺ + e⁻ = Fe²⁺) et <strong>I₂/I⁻</strong>. Pour écrire la demi-équation du second couple, il faut d’abord conserver l’élément iode : I₂ + 2 e⁻ = … I⁻.</>,
       tache: { type: 'num', q: <>Quel nombre d’ions I⁻ doit figurer à droite dans la demi-équation I₂ + 2 e⁻ = … I⁻ ?</>, carnet: 'Coefficient de I⁻ dans I₂ + 2 e⁻ = … I⁻', unite: 'ions I⁻', vrai: 2, tol: 0.001, affiche: v => String(v),
@@ -235,8 +229,6 @@ export function SimulationOxydoReduction() {
         <ul style={liste}>
           <li><strong>Quatre temps dans l’ordre : les éléments autres que O et H, puis O avec H₂O, puis H avec H⁺, puis les charges avec e⁻.</strong></li>
           <li>Exemple de la simulation : MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O (4 H₂O → 8 H⁺ ; charges +7 → +2 : 5 e⁻).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « X, O, H, charges » : les électrons viennent toujours en dernier.</li>
-          <li><strong>Idée fausse</strong> : « on commence par les électrons ». <strong>Vrai</strong> : on équilibre d’abord la matière, puis les charges.</li>
         </ul></Repliable>,
       texte: <>Un élève propose une équation pour la réaction du zinc avec les ions argent, <strong>écrite en haut de l’écran</strong>. Il y a bien un transfert d’électrons entre le réducteur Zn (couple Zn²⁺/Zn) et l’oxydant Ag⁺ (couple Ag⁺/Ag). Vérifie son équation : éléments, charge.</>,
       tache: { type: 'qcm', ...QCM.erreur } },
@@ -426,7 +418,6 @@ export function SimulationOxydoReduction() {
       <ul style={liste}>
         <li>Une équation de réaction d’oxydo-réduction est <strong>juste</strong> si les <strong>éléments</strong> et la <strong>charge</strong> sont conservés et si <strong>aucun électron</strong> n’y figure.</li>
         <li>Exemple de la simulation : Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag, avec 2 électrons échangés (ppcm de 2 et 1).</li>
-        <li><strong>Moyen de s’en souvenir</strong> : « éléments, charge, pas d’électrons ».</li>
       </ul>
     </ARetenir>);
 

@@ -102,7 +102,7 @@ export function SimulationIrTabulees() {
         <li>O–H d’un alcool : <strong>large et forte</strong>, 3200–3700 cm⁻¹.</li>
         <li>O–H d’un acide carboxylique : <strong>très large</strong>, 2500–3200 cm⁻¹.</li>
         <li>N–H : <strong>fines et moyennes</strong>, 3100–3500 cm⁻¹ (amine primaire : deux bandes).</li>
-        <li>Moyen de s’en souvenir : <strong>« au-dessus de 3100 cm⁻¹, large : O–H ; fine : N–H »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Revenons à l’échantillon C. Son spectre porte la bande très large de O–H (2500–3300{NB}cm⁻¹) <strong>et</strong> une bande fine et forte vers 1710{NB}cm⁻¹ (C=O).</>,
       tache: { type: 'qcm', q: 'Quel groupe caractéristique l’échantillon C possède-t-il ?', ...Q.combiner,
         expl: 'Un groupe caractéristique se déduit de l’ensemble des bandes : O–H très large et C=O vers 1710 ensemble désignent un acide carboxylique. O–H seul serait un alcool ; C=O seul, un composé carbonylé.',
@@ -137,7 +137,7 @@ export function SimulationIrTabulees() {
       retenir: <><FEsterification/><ul style={ULS}>
         <li>Réactif → produit : une bande qui <strong>disparaît</strong> = groupe consommé ; une bande qui <strong>apparaît</strong> ou se déplace = groupe formé.</li>
         <li>Estérification (produit purifié) : la bande O–H très large de l’acide disparaît ; la bande C=O passe de 1710 à 1738 cm⁻¹.</li>
-        <li>Idée fausse : « la bande C=O est toujours là, donc rien n’a changé ». Vrai : sa position se lit dans une autre ligne du tableau (acide, puis ester).</li></ul></>,
+</ul></>,
       texte: <>Vous savez lire un spectre IR avec un tableau de données : position, allure et intensité des bandes, groupes possibles, choix d’une espèce parmi des candidates et suivi qualitatif d’une transformation. En exploration, déplacez le repère de nombre d’onde ; en défi, identifiez une espèce inconnue ou associez des bandes à leurs liaisons.</>, tache: null },
   ];
 

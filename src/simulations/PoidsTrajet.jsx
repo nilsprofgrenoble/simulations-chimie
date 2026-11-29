@@ -90,7 +90,7 @@ export function SimulationPoidsTrajet() {
         <SvgPerp/>
         <ul style={puces}>
           <li>Une force <strong>perpendiculaire à la trajectoire</strong> a un travail <strong>nul</strong> : δW = F · dl = 0.</li>
-          <li>Moyen de s’en souvenir : <strong>« à angle droit, pas de travail »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Le poids est vertical, dirigé vers le bas. Un travail est <strong>moteur</strong> si la force agit dans le sens du déplacement (l’énergie cinétique du système augmente), <strong>résistant</strong> si elle s’y oppose (elle diminue). Le chariot part de A ({zTxt('A')}) et descend jusqu’à B ({zTxt('B')}).</>,
       tache: { type: 'qcm', q: 'Sur le trajet A → B, le travail du poids est :', ...QCM.descente,
         expl: 'Le chariot perd de l’altitude : le poids agit dans le sens du déplacement vertical, son travail est moteur (positif).', indice: 'Le chariot descend ; le poids est dirigé vers le bas.' } },
@@ -122,7 +122,7 @@ export function SimulationPoidsTrajet() {
         <SvgPoids/>
         <ul style={puces}>
           <li>Le <strong>travail du poids</strong> vaut <strong>m × g × (z départ − z arrivée)</strong> : il ne dépend que de la <strong>variation d’altitude</strong> (z vers le haut, g uniforme).</li>
-          <li>Moyen de s’en souvenir : <strong>« descendre : moteur, monter : résistant »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Un second rail, plus long et beaucoup plus tortueux, relierait lui aussi A à C. Il passerait par des points plus hauts et plus bas que B, mais partirait de A et arriverait en C.</>,
       tache: { type: 'qcm', q: 'Par rapport au rail actuel, le travail du poids de A à C serait :', ...QCM.indep,
         expl: 'Le travail du poids ne dépend que de l’altitude de départ et de l’altitude d’arrivée, pas du chemin suivi : il vaudrait encore +7,8 J.', indice: 'Dans la formule du travail du poids, quelles grandeurs interviennent ?' } },
@@ -136,7 +136,7 @@ export function SimulationPoidsTrajet() {
         <SvgIndep/>
         <ul style={puces}>
           <li>Le travail du poids est le <strong>même</strong> pour tous les trajets qui relient les mêmes points ; il est <strong>nul</strong> sur un trajet <strong>fermé</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« seules comptent l’altitude de départ et celle d’arrivée »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Le rail frotte maintenant : la réaction n’est plus perpendiculaire. Elle a une composante tangente au rail, le <strong>frottement f</strong>, de valeur constante et <strong>toujours opposée au mouvement</strong>. Le chariot descend de A à B, puis remonte de B à A.</>,
       tache: { type: 'qcm', q: 'Quel est le travail de la force de frottement sur la remontée de B à A ?', ...QCM.frott,
         expl: 'Le frottement est opposé au déplacement à l’aller comme au retour : son travail est résistant dans les deux sens. Sur l’aller-retour, celui du poids est nul mais celui du frottement ne l’est pas.', indice: 'Le frottement est-il dans le sens du mouvement ou dans le sens opposé ?' } },
@@ -147,7 +147,7 @@ export function SimulationPoidsTrajet() {
         <ul style={puces}>
           <li>Le <strong>poids</strong> change de signe selon le sens du mouvement : il convertit de l’énergie cinétique en énergie potentielle et inversement (changement de forme).</li>
           <li>Le <strong>frottement</strong> est toujours résistant : l’énergie qu’il retire est dissipée.</li>
-          <li>Moyen de s’en souvenir : <strong>« le poids rend, le frottement prend »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Vous savez donner le signe et la valeur du travail du poids selon le trajet, et reconnaître les forces qui ne travaillent pas. Explorez, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -80,7 +80,6 @@ export function SimulationBatterie() {
         <SvgCharge/>
         <ul style={puces}>
           <li>La charge qui traverse un circuit est <strong>Q = I × Δt</strong> (C = A × s).</li>
-          <li>Moyen de s’en souvenir : <strong>« un débit multiplié par un temps »</strong>.</li>
         </ul></>,
       texte: <>Pour une batterie, on compte la charge en <strong>ampères-heures (Ah)</strong> : 1 Ah est la charge transportée par 1 A pendant 1 h (3 600 s), donc <strong>1 Ah = 3 600 C</strong>. La charge totale que la batterie peut débiter est sa <strong>capacité Qs</strong> : ici <strong>Qs = {nbf(P.Qs, 1)} Ah</strong>.</>,
       tache: { type: 'num', q: 'Capacité Qs de la batterie, en coulombs (C)', unite: 'C', vrai: QC, tol: 0.03, affiche: v => nbf(v, 0), cs: 3,
@@ -99,7 +98,6 @@ export function SimulationBatterie() {
         <SvgCapacite/>
         <ul style={puces}>
           <li>La durée de fonctionnement d’une batterie est <strong>Δt = Qs ÷ I</strong> (h = Ah ÷ A).</li>
-          <li>Moyen de s’en souvenir : <strong>« plus on tire de courant, plus vite la batterie est vide »</strong>.</li>
         </ul></>,
       texte: <>La <strong>fiche technique</strong> de la batterie indique : tension nominale <strong>12 V</strong>, capacité <strong>7,0 Ah</strong>, courant de décharge maximal <strong>20 A</strong>, masse <strong>2,1 kg</strong>.</>,
       tache: { type: 'qcm', q: 'Quelle caractéristique indique la quantité d’électricité stockée ?', ...QCM.fiche,
@@ -110,7 +108,6 @@ export function SimulationBatterie() {
         <SvgFiche/>
         <ul style={puces}>
           <li>Dans une fiche, la <strong>capacité (Ah)</strong> donne la quantité d’électricité ; la <strong>tension nominale (V)</strong> sert à calculer l’énergie ; le courant maximal est une limite.</li>
-          <li>Moyen de s’en souvenir : <strong>« Ah : combien de charge ; V : combien d’énergie par charge »</strong>.</li>
         </ul></>,
       texte: <>La batterie sous <strong>U = {P.U} V</strong> apporte à chaque coulomb débité une énergie de U joules. L’<strong>énergie disponible</strong> est <strong>E = Qs × U</strong> (Qs en Ah, U en V, E en <strong>wattheures</strong>, Wh). Rappel : Qs = <strong>{nbf(P.Qs, 1)} Ah</strong>.</>,
       tache: { type: 'num', q: 'Énergie disponible E, en wattheures (Wh)', unite: 'Wh', vrai: E1, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
@@ -123,7 +120,6 @@ export function SimulationBatterie() {
         <SvgEnergieDispo/>
         <ul style={puces}>
           <li>L’énergie disponible est <strong>E = Qs × U</strong> (Wh = Ah × V) ; <strong>1 Wh = 3 600 J</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« ampères-heures × volts = wattheures »</strong>.</li>
         </ul></>,
       texte: <>Le joule (J) est l’unité légale d’énergie : <strong>1 Wh = 3 600 J</strong> (1 W pendant 3 600 s). Rappel : l’énergie disponible est <strong>E = {nbf(E1, 0)} Wh</strong>.</>,
       tache: { type: 'num', q: 'Énergie disponible E, en joules (J), avec 2 chiffres significatifs', unite: 'J', vrai: EJ, tol: 0.03, affiche: v => String(Math.round(v)), cs: 2,
@@ -148,7 +144,6 @@ export function SimulationBatterie() {
         <SvgDureeRecepteur/>
         <ul style={puces}>
           <li>Avec un récepteur de puissance P : <strong>I = P ÷ U</strong>, puis <strong>Δt = Qs ÷ I</strong>, ou directement <strong>Δt = E ÷ P</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« la batterie contient une énergie, le récepteur la consomme à une puissance »</strong>.</li>
         </ul></>,
       texte: <>Un curseur de temps apparaît : il montre la charge restante de la batterie alimentant la lampe de {P.P} W. On imagine maintenant une lampe de <strong>20 W</strong> à la place (toujours sous {P.U} V). Rappel : avec la lampe de {P.P} W, la durée était de <strong>{nbf(DTL, 1)} h</strong>.</>,
       tache: { type: 'qcm', q: 'Comment est la durée de fonctionnement avec la lampe de 20 W ?', ...QCM.double,
@@ -163,7 +158,6 @@ export function SimulationBatterie() {
         <SvgCapaciteEnergie/>
         <ul style={puces}>
           <li>La <strong>capacité Qs (Ah)</strong> est une quantité d’électricité ; l’<strong>énergie E = Qs × U (Wh)</strong> tient aussi compte de la tension ; <strong>1 Ah = 3 600 C</strong>, <strong>1 Wh = 3 600 J</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« pour comparer des batteries, comparer les Wh, pas les Ah »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que la charge est Q = I × Δt, que la capacité d’une batterie se compte en Ah, que son énergie disponible est E = Qs × U, et que la durée de fonctionnement est Δt = Qs ÷ I, avec I = P ÷ U pour un récepteur de puissance P. Explorez avec d’autres batteries, ou relevez les défis.</> },
   ];

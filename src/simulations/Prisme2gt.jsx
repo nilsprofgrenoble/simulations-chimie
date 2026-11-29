@@ -78,7 +78,6 @@ export function SimulationPrisme() {
       retenir: <><FicheDispersion />
         <ul style={liste}>
           <li><strong>Phrase-clé : le rouge reste, le violet vire.</strong> Le prisme trie les couleurs : le rouge est le moins dévié, le violet le plus dévié.</li>
-          <li><strong>Idée fausse</strong> : « le prisme colore la lumière ». <strong>Vrai</strong> : les couleurs étaient déjà dans la lumière blanche, le prisme les sépare.</li>
         </ul>{renvoi}</> },
     { id: 'sortie', titre: 'La seconde face : le rayon ressort', focus: ['scene', 'tableau'],
       texte: <>Le rayon traverse le verre et arrive sur la <strong>seconde face</strong>. Il passe du verre (indice élevé) à l’air (n = 1,00). Sur le schéma, <strong>i₃</strong> est l’angle entre le rayon et la normale de cette face, dans le verre ; <strong>i₄</strong> est le même angle, dans l’air.

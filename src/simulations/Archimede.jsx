@@ -98,7 +98,6 @@ export function SimulationArchimede() {
         <ul style={ULS}>
           <li>La pression <strong>augmente avec la profondeur</strong> : la force pressante est plus grande sous le solide que sur son dessus.</li>
           <li>Les forces latérales se compensent ; la résultante des forces pressantes est <strong>verticale, vers le haut</strong> : c’est la poussée d’Archimède {vPi}.</li>
-          <li>Idée fausse : « l’eau pousse vers le haut parce qu’elle est légère ». Vrai : c’est une <strong>force pressante</strong> exercée par le fluide sur le solide.</li>
         </ul></>,
       texte: <>Cette résultante est la <strong>poussée d’Archimède</strong> {vPi} : la force exercée par le fluide sur la partie immergée du solide. Son expression vectorielle, à connaître, est :{FExpr}où ρ_fluide est la masse volumique du fluide (en kg·m⁻³), V_immergé le volume de la partie immergée du solide (en m³), égal au volume de fluide déplacé, et <Vec n="g"/> le vecteur champ de pesanteur (g = 9,8{NB}N·kg⁻¹).</>,
       tache: { type: 'qcm', q: 'Que traduit le signe moins dans cette expression ?', options: Q.signe.options, bonne: 0,
@@ -118,7 +117,6 @@ export function SimulationArchimede() {
         <ul style={ULS}>
           <li>{eVec} : direction verticale, sens vers le haut.</li>
           <li>Norme : {eNorme}, avec ρ en kg·m⁻³, V en m³ (1 L = 10⁻³ m³), g = 9,8 N·kg⁻¹ : Π en newtons.</li>
-          <li>Moyen de s’en souvenir : <strong>« Π = poids du fluide déplacé »</strong> (ρ_fluide × V est la masse de fluide déplacé).</li>
         </ul></>,
       texte: <>Le cube est suspendu à un dynamomètre, juste au-dessus de l’eau. Il indique le poids du cube : P = {nbf(P_ALU, 1)}{NB}N (lu à 0,1{NB}N près). On va plonger le cube entièrement dans l’eau douce, où Π = 9,8{NB}N (calculée à l’étape précédente), et le laisser immobile au bout du fil. L’indication du dynamomètre s’appelle alors le <strong>poids apparent</strong> du cube : elle est égale à la norme de la tension du fil.</>,
       tache: { type: 'num', q: 'Quelle indication F le dynamomètre donnera-t-il, cube totalement immergé et immobile, en N (3 chiffres significatifs) ?', unite: 'N', vrai: F_ALU, tol: 0.05, affiche: v => f1(v), cs: 3,
@@ -143,7 +141,6 @@ export function SimulationArchimede() {
         <ul style={ULS}>
           <li><strong>Poids apparent</strong> = indication du dynamomètre d’un solide immergé : F = P − Π. Le poids P ne change pas ; c’est la tension du fil qui diminue.</li>
           <li>Π est <strong>proportionnelle au volume immergé</strong> et ne dépend <strong>ni de la masse ni de la nature du solide</strong> : seulement de ρ_fluide, de V_immergé et de g.</li>
-          <li>Moyen de s’en souvenir : <strong>« le fluide pousse selon ce qu’il déplace, pas selon ce qu’on y plonge »</strong>.</li>
         </ul></>,
       texte: <>On lâche, totalement immergé et immobile, un cube de bois (pin) de 1,0{NB}dm³ et de masse 0,50{NB}kg dans l’eau douce. Son poids vaut P = 4,9{NB}N ; la poussée d’Archimède qui s’exerce sur lui, totalement immergé, vaut Π = 9,8{NB}N. Les deux flèches sont tracées à l’échelle.</>,
       tache: { type: 'qcm', q: 'Que fait le cube juste après le lâcher ?', options: Q.equilibre.options, bonne: 0,
@@ -168,7 +165,7 @@ export function SimulationArchimede() {
         <ul style={ULS}>
           <li><strong>ρ_objet &lt; ρ_fluide</strong> : l’objet flotte ; à l’équilibre P = Π, d’où la <strong>fraction immergée</strong> égale à {rOb}.</li>
           <li><strong>ρ_objet &gt; ρ_fluide</strong> : l’objet coule ; si ρ_objet = ρ_fluide, il reste entre deux eaux.</li>
-          <li>Plus le fluide est dense, moins le flotteur s’enfonce. Idée fausse : « il flotte parce qu’il est léger ». Vrai : on compare les <strong>masses volumiques</strong>, pas les masses.</li>
+          <li>Plus le fluide est dense, moins le flotteur s’enfonce.</li>
         </ul></>,
       texte: <>Un fluide peut être un gaz : l’air exerce lui aussi une poussée d’Archimède sur tout objet qu’il entoure. Un ballon de baudruche de volume V = 5,0{NB}L est plongé dans l’air (ρ_air = 1,2{NB}kg·m⁻³ à 20{NB}°C ; g = 9,8{NB}N·kg⁻¹). Le ballon est entièrement entouré d’air.</>,
       tache: { type: 'num', q: 'Norme Π de la poussée d’Archimède exercée par l’air sur le ballon, en N (2 chiffres significatifs)', unite: 'N', vrai: M.poussee(M.RHO_AIR, 5000), tol: 0.05, affiche: v => nbf(v, 3), cs: 2,

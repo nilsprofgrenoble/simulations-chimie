@@ -105,7 +105,6 @@ export function SimulationInstabilite() {
         <ul style={puces}>
           <li>Le <strong>crémage</strong> (ou la sédimentation) est un déplacement d’ensemble des gouttes sous l’effet de la différence de masse volumique.</li>
           <li><strong>v = 2Δρ g r² / (9η)</strong> : petites gouttes et phase continue visqueuse ralentissent le crémage.</li>
-          <li>Moyen de s’en souvenir : <strong>« rayon au carré, viscosité au dénominateur »</strong>.</li>
         </ul></>,
       texte: <>On regarde maintenant l’émulsion au <strong>microscope</strong> (champ de 60 × 45 µm) et à l’œil nu. Faites vieillir l’émulsion pendant 30 jours : les gouttes se rapprochent et <strong>s’accolent</strong> en amas (contour violet), sans que leurs films se rompent. Puis cliquez sur « Agiter » : que deviennent les amas ?</>,
       tache: { type: 'qcm', q: 'Au microscope, on voit des amas de gouttes accolées mais intactes, qui se défont sous agitation. De quel phénomène s’agit-il ?', ...QCM.floc,
@@ -123,7 +122,6 @@ export function SimulationInstabilite() {
         <ul style={puces}>
           <li><strong>Floculation</strong> : les gouttes s’accolent sans fusionner ; <strong>réversible</strong> par agitation.</li>
           <li><strong>Coalescence</strong> : les gouttes fusionnent ; <strong>irréversible</strong> ; on la freine en couvrant mieux l’interface.</li>
-          <li>Moyen de s’en souvenir : <strong>« floculation : on se colle ; coalescence : on se fond »</strong>.</li>
         </ul></>,
       texte: <>Autre évolution, sans contact : une petite goutte est plus « pressée » qu’une grosse (pression de Laplace), et l’huile est un peu soluble dans la phase continue. Des molécules d’huile (points orange) quittent donc les petites gouttes, traversent la phase continue et rejoignent les grosses. Cliquez sur « Faire vieillir ». <em>Ce phénomène est hors du programme : il sert à comprendre pourquoi une émulsion fine grossit sans que les gouttes se touchent.</em></>,
       tache: { type: 'qcm', q: 'Dans le mûrissement d’Ostwald, comment les grosses gouttes grossissent-elles ?', ...QCM.ostwald,

@@ -57,28 +57,22 @@ const carte = (Schema, lignes) => <><Schema/><ul style={ULS}>{lignes.map((l, i) 
 const RETENIR = {
   nomEster: carte(SvgNomEsterCarte, [
     <>Nom = <strong>alcanoate d’alkyle</strong> : la 1re partie est la chaîne du C=O (C=O compris), la 2e est le groupe alkyle lié à O.</>,
-    <>Exemple : CH₃–CO–O–CH₂–CH₃ se lit « éthanoate d’éthyle » (2 C + 2 C).</>,
-    <>Moyen : <strong>« on lit d’abord le côté du C=O »</strong>. Idée fausse : « on lit toujours de gauche à droite ». Vrai : CH₃–O–CO–CH₃ s’appelle aussi éthanoate de méthyle.</>]),
+    <>Exemple : CH₃–CO–O–CH₂–CH₃ se lit « éthanoate d’éthyle » (2 C + 2 C).</>]),
   classes: carte(SvgClassesAmineCarte, [
     <>Classe d’une amine = nombre de <strong>carbones liés à N</strong> : 1 primaire, 2 secondaire, 3 tertiaire.</>,
-    <>Exemples : CH₃–NH₂ (primaire), CH₃–NH–CH₃ (secondaire), (CH₃)₃N (tertiaire).</>,
-    <>Moyen : <strong>« on compte les carbones accrochés à N »</strong>. Idée fausse : « la classe, c’est le nombre de C de la molécule ». Vrai : seuls comptent les C liés à N.</>]),
+    <>Exemples : CH₃–NH₂ (primaire), CH₃–NH–CH₃ (secondaire), (CH₃)₃N (tertiaire).</>]),
   troisGroupes: carte(SvgTroisGroupesCarte, [
     <>Regarder le <strong>C=O</strong> : lié à un O lui-même lié à un C, c’est un ester ; lié à N, un amide ; sans C=O voisin, N seul : une amine.</>,
-    <>Exemples : CH₃–CO–O–CH₃ (ester), CH₃–CO–NH₂ (amide), CH₃–CH₂–NH₂ (amine). Un acide carboxylique, CH₃–COOH, a un O–H à la place de l’O–C de l’ester.</>,
-    <>Moyen : <strong>« C=O + O–C : ester ; C=O + N : amide ; N seul : amine »</strong>. Idée fausse : « une molécule avec de l’azote est une amine ». Vrai : un amide contient aussi N.</>]),
+    <>Exemples : CH₃–CO–O–CH₃ (ester), CH₃–CO–NH₂ (amide), CH₃–CH₂–NH₂ (amine). Un acide carboxylique, CH₃–COOH, a un O–H à la place de l’O–C de l’ester.</>]),
   halogeno: carte(SvgHalogenoCarte, [
     <>Un <strong>halogénoalcane</strong> est un alcane dont un H est remplacé par un halogène (Cl, Br) : liaison C–X. Nom = <strong>chloro</strong> ou <strong>bromo</strong> + nom de l’alcane, avec le numéro du carbone qui porte X.</>,
-    <>Exemple : CH₃–CH₂–CH₂–CH₂–Br se nomme « 1-bromobutane » (le Br est sur le carbone n° 1).</>,
-    <>Moyen : <strong>« on numérote la chaîne du côté qui donne le plus petit numéro à X »</strong>. Idée fausse : « on numérote toujours de gauche à droite ». Vrai : on choisit le sens de lecture qui donne le plus petit numéro.</>]),
+    <>Exemple : CH₃–CH₂–CH₂–CH₂–Br se nomme « 1-bromobutane » (le Br est sur le carbone n° 1).</>]),
   motif: carte(SvgMotifCarte, [
     <>Un polymère est une très longue chaîne où un <strong>même motif</strong> se répète. On l’écrit [motif]ₙ, entre crochets.</>,
-    <>Exemple : le polypropylène s’écrit [–CH₂–CH(CH₃)–]ₙ.</>,
-    <>Moyen : <strong>« crochets = un motif ; n = combien de fois »</strong>. Idée fausse : « n est le nombre d’atomes ». Vrai : n est le nombre de motifs.</>]),
+    <>Exemple : le polypropylène s’écrit [–CH₂–CH(CH₃)–]ₙ.</>]),
   natSynth: carte(SvgNatSynthCarte, [
     <><strong>Polymères naturels</strong> (cellulose, amidon, protéines, ADN, caoutchouc naturel) et <strong>synthétiques</strong> (PE, PVC, PP, PS, nylon) sont tous faits de motifs répétés.</>,
-    <>Exemples : cellulose du coton, protéines de la soie ; PVC des tuyaux, PE des sacs.</>,
-    <>Moyen : <strong>« naturel : fabriqué par un être vivant ; synthétique : par l’industrie »</strong>. Idée fausse : « polymère = plastique ». Vrai : l’ADN et la cellulose sont des polymères.</>]),
+    <>Exemples : cellulose du coton, protéines de la soie ; PVC des tuyaux, PE des sacs.</>]),
 };
 
 export function SimulationPolymeres() {

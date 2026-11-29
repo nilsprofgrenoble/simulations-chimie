@@ -25,8 +25,7 @@ const FICHES = {
     </Sch>
     {puces(<>Une <strong>onde mécanique progressive</strong> est une perturbation qui se transmet <strong>de proche en proche</strong> dans un milieu matériel, <strong>sans transport de matière</strong>.</>,
       <><strong>Pourquoi</strong> : chaque point entraîne son voisin (comme des ressorts ou des molécules qui se poussent). <strong>Exemple</strong> : la houle avance, le bouchon monte et descend sur place. Le son est une onde <strong>longitudinale</strong>.</>,
-      <><strong>Phrase-clé</strong> : « l’onde voyage, la matière reste ».</>,
-      <><strong>Idée fausse</strong> : « le point M avance avec l’onde ». <strong>Vrai</strong> : M monte puis redescend, sur place ; seule la perturbation avance.</>)}
+      <><strong>Phrase-clé</strong> : « l’onde voyage, la matière reste ».</>)}
   </>,
   retard: <>
     <Sch h={182} aria="Deux signaux en fonction du temps : le pic du capteur 1 arrive à l’instant t₁, celui du capteur 2 à l’instant t₂, plus tard ; la double flèche entre les deux pics est le retard">

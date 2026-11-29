@@ -93,7 +93,6 @@ export function SimulationDissolutionIonique() {
         <SvgCristal/>
         <ul style={liste}>
           <li><strong>Empilement d’ions de signes opposés, cristal neutre</strong> : la formule <strong>statistique</strong> donne les proportions (NaCl : 1 Na⁺ pour 1 Cl⁻ ; MgCl₂ : 1 Mg²⁺ pour 2 Cl⁻).</li>
-          <li><strong>Idée fausse</strong> : « une molécule NaCl existe ». <strong>Vrai</strong> : la formule compte les ions.</li>
         </ul>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>↓ La question de cette étape est juste en dessous.</div></> },
     { id: 'solvatation', titre: 'Les ions séparés dans l’eau', focus: ['scene'],
@@ -110,7 +109,7 @@ export function SimulationDissolutionIonique() {
         <SvgTroisTemps/>
         <ul style={liste}>
           <li><strong>Dissocier, Solvater, Disperser</strong> (D–S–D). Cation : l’<strong>oxygène (δ−)</strong> de l’eau est tourné vers lui ; anion : les <strong>hydrogènes (δ+)</strong>.</li>
-          <li><strong>Idée fausse</strong> : « le sel fond et disparaît ». <strong>Vrai</strong> : les ions sont toujours là, entourés d’eau. L’eau affaiblit beaucoup l’attraction entre ions (environ 80 fois, ordre de grandeur qualitatif).</li>
+          <li>L’eau affaiblit beaucoup l’attraction entre ions (environ 80 fois, ordre de grandeur qualitatif).</li>
         </ul>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>↓ La question de cette étape est juste en dessous.</div></> },
     { id: 'eqMgCl2', titre: 'Dissoudre le chlorure de magnésium', focus: ['scene'],
@@ -150,7 +149,6 @@ export function SimulationDissolutionIonique() {
         {FIon}
         <ul style={liste}>
           <li><strong>Le coefficient de l’équation fait le multiplicateur</strong> ; la charge de l’ion n’intervient pas. Pour Na₂SO₄ : [Na⁺] = 2 c, [SO₄²⁻] = c.</li>
-          <li><strong>Idée fausse</strong> : « chaque ion a la concentration c ». <strong>Vrai</strong> : seulement si le coefficient vaut 1.</li>
         </ul>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>↓ La question de cette étape est juste en dessous.</div></> },
     { id: 'bilan', titre: 'Bilan : concentrations effectives et soluté apporté', focus: ['scene'],

@@ -108,7 +108,6 @@ export function SimulationPotentielNernst() {
         <Ul>
           <li>On ne mesure jamais un potentiel seul : on mesure la tension à vide entre le couple et l’<strong>ESH</strong>, dont le potentiel vaut <strong>0,00 V</strong> par convention ; cette tension est le potentiel du couple.</li>
           <li>Le <strong>potentiel standard</strong> E° est le potentiel du couple quand toutes les espèces dissoutes sont à 1 mol/L (solides purs, 25 °C).</li>
-          <li>Moyen de s’en souvenir : <strong>« ESH = zéro, la fem est E »</strong>. Idée fausse : « la fem mesurée est un potentiel absolu » : elle dépend de la référence choisie.</li>
         </Ul></>,
       texte: <>La solution de Cu²⁺ est à <strong>1 mol/L</strong> : ce sont les conditions standard. Le voltmètre affiche maintenant la tension : c’est le <strong>potentiel standard E°</strong> du couple Cu²⁺ / Cu (notation : E° est le potentiel quand [Cu²⁺] = 1 mol/L). Notez sa valeur, avec son unité.</>,
       tache: { type: 'num', q: 'Quel est le potentiel standard E°(Cu²⁺ / Cu) lu sur le voltmètre ?', unite: 'V', vrai: 0.34, tol: 0.03, affiche: v => nbf(v, 2), cs: 2,
@@ -128,7 +127,6 @@ export function SimulationPotentielNernst() {
         <Ul>
           <li>On classe les couples par E° croissants : plus E° est <strong>grand</strong>, plus l’<strong>oxydant</strong> est fort ; plus E° est <strong>petit</strong>, plus le <strong>réducteur</strong> est fort.</li>
           <li>Un E° se compare à l’ESH : le couple H⁺ / H₂ est le zéro de l’échelle.</li>
-          <li>Moyen de s’en souvenir : <strong>« haut = oxydant fort, bas = réducteur fort »</strong>. Idée fausse : « un potentiel négatif empêche toute réaction » : il indique seulement la position sur l’échelle.</li>
         </Ul></>,
       texte: <>Revenons au cuivre. Le potentiel standard concerne une solution à 1 mol/L ; qu’arrive-t-il si on la <strong>dilue</strong> ? Réglez [Cu²⁺] sur 1,0×10⁻² mol/L avec le menu : la solution est diluée 100 fois. Ne regardez pas encore le voltmètre : <strong>prévoyez</strong> le sens de variation, puis validez ; la valeur s’affichera et vous pourrez la vérifier.</>,
       tache: { type: 'qcm', q: 'Quand on dilue la solution de Cu²⁺ de 1 à 1,0×10⁻² mol/L, comment évolue la tension ?', ...Q.predire,
@@ -143,7 +141,7 @@ export function SimulationPotentielNernst() {
         indice: 'Calculez d’abord log de la concentration avec la calculatrice, puis multipliez par frac(0,06|2) = 0,03 et ajoutez E° = 0,34 V.' } },
     { id: 'fer', titre: 'Les deux espèces sont dissoutes', focus: ['couple'],
       retenirTitre: 'À retenir : la relation de Nernst',
-      retenir: <><SvgNernstCarte/><Ul><li>À 25 °C, solutions diluées, pour Ox + n e⁻ = Red : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log( {avecIndices('frac([Ox]ᵃ|[Red]ᵇ)')} )</strong> ; un solide vaut 1.</li><li>E = E° quand tout vaut 1 mol/L. Plus d’oxydant : E monte ; plus de réducteur : E baisse. Si H⁺ figure du côté de l’oxydant, E baisse quand le pH augmente.</li><li>Moyen de s’en souvenir : <strong>« Ox monte, Red descend, 0,06 sur n »</strong>. Idée fausse : « E est un nombre fixe du couple » : seul E° l’est.</li></Ul></> ,
+      retenir: <><SvgNernstCarte/><Ul><li>À 25 °C, solutions diluées, pour Ox + n e⁻ = Red : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log( {avecIndices('frac([Ox]ᵃ|[Red]ᵇ)')} )</strong> ; un solide vaut 1.</li><li>E = E° quand tout vaut 1 mol/L. Plus d’oxydant : E monte ; plus de réducteur : E baisse. Si H⁺ figure du côté de l’oxydant, E baisse quand le pH augmente.</li></Ul></> ,
       texte: <>Dans le couple <strong>{avecIndices('Fe³⁺ / Fe²⁺')}</strong> (E° = 0,77 V ; Fe³⁺ + e⁻ = Fe²⁺, donc n&nbsp;=&nbsp;1), les deux espèces sont dissoutes : une électrode de platine, inattaquable, transmet les électrons. La solution contient [Fe³⁺]&nbsp;=&nbsp;0,10&nbsp;mol/L et [Fe²⁺]&nbsp;=&nbsp;0,010&nbsp;mol/L : le quotient {avecIndices('frac([Ox]|[Red])')} vaut 10.</>,
       tache: { type: 'num', q: 'Calculez le potentiel E du couple Fe³⁺ / Fe²⁺ dans cette solution', unite: 'V', vrai: M.potentiel(M.FER, M.FE_OX, M.FE_RED), tol: 0.015, affiche: v => nbf(v, 2), cs: 3,
         calcul: () => ['frac([Ox]|[Red]) = frac(0,10|0,010) = 10 ; log 10 = 1.', 'E = 0,77 + (frac(0,06|1)) × 1 = 0,83 V.'],
@@ -179,7 +177,6 @@ export function SimulationPotentielNernst() {
         <Ul>
           <li>Pour un couple dont la concentration varie, <strong>E = f(log c)</strong> est une <strong>droite</strong> de pente <strong>{avecIndices('frac(0,06|n)')}</strong> (en V par unité de log c, c’est-à-dire par décade) ; son ordonnée à l’origine est E°.</li>
           <li>Diluer 10 fois la solution fait varier E de {avecIndices('frac(0,06|n)')} : l’effet est faible, surtout si n est grand.</li>
-          <li>Moyen de s’en souvenir : <strong>« 0,06 sur n, par décade »</strong>. Idée fausse : « une concentration 100 fois plus faible divise E par 100 » : E varie de {avecIndices('frac(2 × 0,06|n)')}, de façon logarithmique.</li>
         </Ul></>,
       texte: <>Le couple <strong>Ag⁺ / Ag</strong> (E° = 0,80 V) a pour demi-équation Ag⁺ + e⁻ = Ag : ici <strong>n&nbsp;=&nbsp;1</strong>. On refait la même étude : la tension relevée pour [Ag⁺]&nbsp;=&nbsp;1&nbsp;mol/L est affichée, et la relation de Nernst s’écrit E = 0,80 + ({avecIndices('frac(0,06|n)')}) × log [Ag⁺].</>,
       tache: { type: 'num', q: 'Quelle est la pente de la droite E = f(log [Ag⁺]) ?', unite: 'V par unité de log c', vrai: 0.06, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,

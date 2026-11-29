@@ -111,7 +111,7 @@ export function SimulationExtractionAcideBase() {
         expl: `K = ${nbf(PA.Corg, 3)} divisé par ${nbf(PA.Caq, 4)} = ${nbf(PA.Corg / PA.Caq, 0)} : à l’équilibre, HA est 20 fois plus concentré dans l’organique que dans l’eau.`, indice: 'K compare les deux concentrations de la même forme à l’équilibre : concentration dans l’organique divisée par concentration dans l’eau.' } },
     { id: 'ionique', titre: 'Et l’ion ?', focus: ['scene'],
       retenirTitre: 'À RETENIR : DEUX PHASES, UN COEFFICIENT K',
-      retenir: <><SvgPartage/><ul style={puces}><li>Une espèce neutre se répartit entre deux phases non miscibles selon son <strong>coefficient de partage</strong> K : {FK}</li><li>La forme <strong>neutre</strong> passe dans l’organique, la forme <strong>ionique</strong> reste dans l’eau ; la frontière est le pKa. Acide : neutre = HA (pH &lt; pKa) ; base : neutre = B (pH &gt; pKa). Part neutre d’un acide : {FAlpha}</li><li>Moyen de s’en souvenir : <strong>« neutre vers l’organique, ion vers l’eau »</strong>.</li></ul></> ,
+      retenir: <><SvgPartage/><ul style={puces}><li>Une espèce neutre se répartit entre deux phases non miscibles selon son <strong>coefficient de partage</strong> K : {FK}</li><li>La forme <strong>neutre</strong> passe dans l’organique, la forme <strong>ionique</strong> reste dans l’eau ; la frontière est le pKa. Acide : neutre = HA (pH &lt; pKa) ; base : neutre = B (pH &gt; pKa). Part neutre d’un acide : {FAlpha}</li></ul></> ,
       texte: <>L’acide benzoïque est un acide faible : dans l’eau, <strong>HA + H₂O ⇌ A⁻ + H₃O⁺</strong>. En milieu très acide, il est surtout sous forme HA. On ajoute maintenant de la soude à l’eau pour amener son pH à <strong>{PA.pHion}</strong> : la forme majoritaire est alors l’ion benzoate <strong>A⁻</strong>, chargé.</>,
       tache: { type: 'qcm', q: 'Que devient le composé en présence des deux phases ?', ...QCM.ionique,
         expl: 'Un ion est entouré de molécules d’eau et très soluble dans l’eau, il ne passe pas dans le solvant organique. À pH 12, le composé reste donc dans la phase aqueuse sous forme A⁻.', indice: 'Les molécules d’eau sont polaires : quel type d’espèce, neutre ou chargée, y est le plus soluble ?' } },
@@ -144,7 +144,6 @@ export function SimulationExtractionAcideBase() {
         <ul style={puces}>
           <li>Pour un acide, la fraction extraite <strong>diminue quand le pH augmente</strong> : D = K × α et E = D divisé par (1 + D) (volumes égaux). À pH = pKa, α = 0,5 et D = K divisé par 2.</li>
           <li>Exemple de la simulation (acide benzoïque, pKa 4,2) : 91 % extraits à pH 4,2 et seulement 17 % à pH 6,2.</li>
-          <li>Moyen de s’en souvenir : <strong>« acide : plus le pH est bas, plus il passe dans l’organique »</strong>.</li>
         </ul></>,
       texte: <>Il reste de l’acide dans l’eau après un premier contact. On recommence avec <strong>du solvant organique neuf</strong>, de même volume que l’eau, la phase aqueuse gardant son pH ({nbf(PA.pH1, 1)}) : au total <strong>deux extractions</strong>. D = <strong>{nbf(D1a, 1)}</strong>. Après n extractions avec du solvant neuf : {FReste}</>,
       tache: { type: 'num', q: 'Pourcentage d’acide restant dans l’eau après deux extractions (en %)', unite: '%', vrai: R2, tol: 0.1, affiche: v => nbf(v, 2), cs: 2,

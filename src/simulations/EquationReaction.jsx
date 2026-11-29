@@ -101,7 +101,6 @@ export function SimulationEquationReaction() {
       retenir: <><FicheConservation />
         <ul style={liste}>
           <li><strong>Phrase-clé : on ne perd rien, on ne crée rien.</strong> Les atomes se réarrangent, ils sont aussi nombreux avant qu’après. On l’appelle la <strong>conservation des éléments chimiques</strong>.</li>
-          <li><strong>Idée fausse</strong> : « après la réaction, il y a moins de matière ». <strong>Vrai</strong> : les mêmes atomes sont assemblés autrement.</li>
         </ul>{renvoi}</> },
     { id: 'ajusterH', titre: 'Ajuster : d’abord l’hydrogène', focus: ['scene'],
       texte: <>On <strong>ajuste</strong> une équation en écrivant des <strong>coefficients</strong> devant les formules. On ne change <strong>jamais les indices</strong> (sinon on change de molécule). On ajuste dans l’ordre : le carbone C, puis l’hydrogène H, puis l’oxygène O.
@@ -118,7 +117,6 @@ export function SimulationEquationReaction() {
       retenir: <><FicheAjuster />
         <ul style={liste}>
           <li><strong>Pour une combustion : C, puis H, puis O</strong> (l’oxygène est dans plusieurs espèces, on l’ajuste en dernier). On vérifie : autant d’atomes de chaque sorte à gauche et à droite.</li>
-          <li><strong>Idée fausse</strong> : « je change l’indice pour que ça marche ». <strong>Vrai</strong> : on change seulement le coefficient, devant la formule.</li>
         </ul>{renvoi}</> },
     { id: 'produits', titre: 'Trouver les produits grâce à l’expérience', focus: ['scene'],
       texte: <>On plonge une lame de zinc dans de l’acide chlorhydrique. L’acide apporte des <strong>ions hydrogène H⁺</strong>. Un <strong>ion</strong> est un atome (ou un groupe d’atomes) qui porte une charge électrique. On observe des bulles et la lame de zinc diminue. Les produits sont inconnus : deux tests permettent de les trouver. Le premier : on approche une flamme du gaz. Le second : on ajoute de la <strong>soude</strong>, un liquide qui sert à tester les ions. Un <strong>précipité</strong> est un solide qui apparaît dans le liquide.</>,

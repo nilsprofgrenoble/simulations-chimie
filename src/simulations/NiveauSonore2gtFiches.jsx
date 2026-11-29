@@ -28,7 +28,6 @@ export function FicheChaine() {
       <ul style={liste}>
         <li><strong>Plus l’amplitude est grande, plus le son est intense, plus le niveau en dB est élevé.</strong> Les trois montent ensemble.</li>
         <li>Exemple : chuchotement ≈ 30{NB}dB, conversation ≈ 60{NB}dB.</li>
-        <li><strong>Idée fausse</strong> : « les dB mesurent si le son est aigu ou grave ». <strong>Vrai</strong> : les dB mesurent la <em>force</em> du son ; aigu ou grave, c’est la note.</li>
       </ul>
     </div>
   );
@@ -73,7 +72,6 @@ export function FichePlus10() {
       </svg>
       <ul style={liste}>
         <li><strong>+ 10{NB}dB ≈ 10 fois plus intense ; + 20{NB}dB ≈ 100 fois ; + 30{NB}dB ≈ 1000 fois.</strong> Chaque + 10{NB}dB ajoute un zéro.</li>
-        <li><strong>Idée fausse</strong> : « + 10{NB}dB, c’est 10 % de plus ». <strong>Vrai</strong> : c’est 10 <em>fois</em> plus d’intensité.</li>
         <li>Repère : l’échelle des dB est « écrasée » : de 0 à 120{NB}dB, l’intensité est multipliée par mille milliards.</li>
       </ul>
     </div>
@@ -97,7 +95,6 @@ export function FicheSources() {
       <ul style={liste}>
         <li><strong>Deux sources identiques : intensité × 2, niveau + 3{NB}dB environ.</strong> On n’additionne pas les niveaux.</li>
         <li>Exemple : deux sources indépendantes de 60{NB}dB donnent environ 63{NB}dB, pas 120{NB}dB. (Deux enceintes qui jouent exactement le même signal peuvent aller jusqu’à + 6{NB}dB.)</li>
-        <li><strong>Idée fausse</strong> : « deux fois plus de sources, deux fois plus de dB ». <strong>Vrai</strong> : 3{NB}dB de plus seulement.</li>
       </ul>
     </div>
   );
@@ -116,7 +113,6 @@ export function FicheDangers() {
       <ul style={liste}>
         <li><strong>3 dB de plus, deux fois moins de temps.</strong> Ce sont des repères de prévention (INRS, OMS), pas des seuils médicaux exacts.</li>
         <li><strong>Dangers</strong> : fatigue auditive (temporaire), acouphènes (sifflements), perte d’audition définitive.</li>
-        <li><strong>Idée fausse</strong> : « pas de douleur, pas de danger ». <strong>Vrai</strong> : l’oreille s’abîme sans faire mal.</li>
       </ul>
     </div>
   );
@@ -140,7 +136,6 @@ export function FicheProtections() {
       <ul style={liste}>
         <li><strong>Moins fort, plus loin, protégé, en pause.</strong></li>
         <li>Exemple : un casque à 94{NB}dB (repère : 1{NB}h) baissé à 88{NB}dB : repère de 4{NB}h.</li>
-        <li><strong>Idée fausse</strong> : « monter le son pour couvrir les bruits autour ». <strong>Vrai</strong> : on abîme l’oreille ; mieux vaut un casque ou des bouchons bien ajustés.</li>
       </ul>
     </div>
   );
@@ -160,7 +155,6 @@ export function FicheDistance() {
       <ul style={liste}>
         <li><strong>Plus on s’éloigne de la source, plus le niveau baisse.</strong> S’éloigner est un moyen de se protéger.</li>
         <li>Exemple : une même enceinte, en plein air : 80{NB}dB à 1{NB}m, environ 74{NB}dB à 2{NB}m, environ 68{NB}dB à 4{NB}m.</li>
-        <li><strong>Idée fausse</strong> : « le niveau est le même partout si le volume ne change pas ». <strong>Vrai</strong> : il dépend de la distance.</li>
       </ul>
     </div>
   );
@@ -182,7 +176,6 @@ export function FicheSmartphone() {
       <ul style={liste}>
         <li><strong>Un smartphone sert à comparer des lieux, pas à mesurer avec précision.</strong></li>
         <li>Exemple : 69{NB}dB dans un lieu et 71{NB}dB dans un autre : l’écart est trop petit pour conclure.</li>
-        <li><strong>Idée fausse</strong> : « l’application donne la valeur exacte ». <strong>Vrai</strong> : elle donne une valeur indicative.</li>
       </ul>
     </div>
   );

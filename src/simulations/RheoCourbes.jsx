@@ -600,7 +600,7 @@ export function SimulationRheoCourbes() {
       retenirTitre: "Thixotropie",
       retenir: <>
         <FBoucle />
-        {puces(<>Un fluide <strong>thixotrope</strong> : sa viscosité baisse sous cisaillement et ne revient que <strong>lentement</strong> au repos.</>, <>Sur le rhéogramme : la courbe <strong>retour passe sous la courbe aller</strong>.</>, <>Idée fausse : « il y a un seuil, donc c’est thixotrope ». Vrai : la thixotropie est un effet du <strong>temps</strong>, pas du seuil.</>)}
+        {puces(<>Un fluide <strong>thixotrope</strong> : sa viscosité baisse sous cisaillement et ne revient que <strong>lentement</strong> au repos.</>, <>Sur le rhéogramme : la courbe <strong>retour passe sous la courbe aller</strong>.</>)}
       </>,
       texte: "Pour la peinture B, à γ̇ = 1 s⁻¹ : η = 28 000 mPa·s à l’aller et η = 20 300 mPa·s au retour. Quantifie l’écart.",
       tache: {

@@ -73,7 +73,7 @@ export function SimulationLancerChute() {
         <ul style={puces}>
           <li><strong>Ec = ½ m v²</strong> dépend de la vitesse ; <strong>Epp = m g z</strong> dépend de l’altitude, à une <strong>constante près</strong> (elle dépend du choix de z = 0).</li>
           <li><strong>Em = Ec + Epp</strong> : l’énergie mécanique.</li>
-          <li>Moyen de s’en souvenir : <strong>« vitesse : Ec, altitude : Epp, les deux ensemble : Em »</strong>.</li></ul></>,
+</ul></>,
       texte: <>On définit l’<strong>énergie mécanique</strong> de la balle : <strong>Em = Ec + Epp</strong>. Sans frottement, le poids est la seule force qui travaille : son travail est résistant à la montée et moteur à la descente.</>,
       tache: { type: 'qcm', q: 'Sans frottement, l’énergie mécanique Em de la balle, au cours de tout le vol, est :', ...QCM.conserv,
         expl: 'Em = Ec + Epp reste constante : l’énergie cinétique perdue à la montée est exactement gagnée sous forme d’énergie potentielle (et inversement à la descente).', indice: 'Quelle est la seule force qui travaille, et que fait-elle des énergies Ec et Epp ?' } },
@@ -100,7 +100,7 @@ export function SimulationLancerChute() {
         <ul style={puces}>
           <li>Sans frottement, <strong>Em est constante</strong> : Ec et Epp se convertissent l’une en l’autre.</li>
           <li>Lancer vertical : Ec est maximale au lancement, nulle au sommet ; Epp fait l’inverse.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce que Ec perd, Epp le gagne »</strong>.</li></ul></>,
+</ul></>,
       texte: <>La balle est maintenant plus légère et <strong>l’air exerce sur elle un frottement f</strong>, de sens opposé au mouvement : à la montée comme à la descente. Même lancement : m = {nbf(PG.m, 2)} kg, v<sub>0</sub> = {PG.v0} m/s, depuis le sol. Le frottement est une force qui retire de l’énergie à la balle.</>,
       tache: { type: 'qcm', q: 'Avec le frottement de l’air, l’énergie mécanique de la balle au cours du vol :', ...QCM.frott,
         expl: 'Le frottement est opposé au mouvement : son travail est négatif à la montée comme à la descente. Em ne fait que diminuer : ΔEm = W(f) < 0.', indice: 'Le frottement agit dans le sens du mouvement ou dans le sens opposé ? Quel est le signe de son travail ?' } },
@@ -121,7 +121,7 @@ export function SimulationLancerChute() {
         <ul style={puces}>
           <li>Avec frottement, <strong>Em diminue</strong> au cours du vol : <strong>ΔEm = W(f) &lt; 0</strong>. L’énergie perdue est dissipée.</li>
           <li>Au retour au point de lancement, Epp est la même qu’au départ, mais Ec est plus petite : la balle revient moins vite.</li>
-          <li>Moyen de s’en souvenir : <strong>« le frottement prend, Em baisse »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Vous savez suivre Ec, Epp et Em au cours d’un lancer vertical, avec et sans frottement. Explorez en changeant l’objet, la vitesse et le frottement, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

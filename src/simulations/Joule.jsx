@@ -72,7 +72,6 @@ export function SimulationJoule() {
         <SvgOhm/>
         <ul style={puces}>
           <li>La loi d’Ohm : <strong>U = R × I</strong>, donc <strong>I = U ÷ R</strong> (V = Ω × A).</li>
-          <li>Moyen de s’en souvenir : <strong>« plus la résistance est grande, moins il passe de courant »</strong>.</li>
         </ul></>,
       texte: <>La <strong>puissance électrique</strong> <strong>P</strong> (en watts, W) reçue par un dipôle est <strong>P = U × I</strong> (U en V, I en A). Rappel : U = {P.U} V et I = <strong>{nbf(I0, 2)} A</strong>.</>,
       tache: { type: 'num', q: 'Puissance P reçue par le résistor, en watts (W)', unite: 'W', vrai: P0, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
@@ -91,7 +90,6 @@ export function SimulationJoule() {
         <SvgPuissanceJoule/>
         <ul style={puces}>
           <li>La puissance reçue par un résistor est <strong>P = U × I = R × I²</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« I au carré : courant doublé, puissance quadruplée »</strong>.</li>
         </ul></>,
       texte: <>L’énergie transférée pendant une durée <strong>Δt</strong> est <strong>W = P × Δt</strong> (W en joules J, P en watts, Δt en <strong>secondes</strong>). Le premier résistor ({P.R} Ω, {P.U} V) reçoit <strong>P = {nbf(P0, 1)} W</strong> pendant <strong>{P.dtMin} minutes</strong>.</>,
       tache: { type: 'num', q: 'Énergie W reçue par le résistor, en joules (J)', unite: 'J', vrai: W0, tol: 0.03, affiche: v => String(Math.round(v)), cs: 2,
@@ -104,7 +102,6 @@ export function SimulationJoule() {
         <SvgEnergieJoule/>
         <ul style={puces}>
           <li>L’énergie transférée est <strong>W = P × Δt</strong> (J = W × s), avec la durée en secondes.</li>
-          <li>Moyen de s’en souvenir : <strong>« des watts pendant des secondes font des joules »</strong>.</li>
         </ul></>,
       texte: <>Le résistor a reçu <strong>W = {nbf(W0, 0)} J</strong> d’énergie électrique en {P.dtMin} minutes, et sa température s’est stabilisée.</>,
       tache: { type: 'qcm', q: 'Quelle énergie thermique le résistor dégage-t-il pendant ce temps ?', ...QCM.thermique,
@@ -116,7 +113,6 @@ export function SimulationJoule() {
         <ul style={puces}>
           <li>Dans un résistor, <strong>toute l’énergie électrique reçue est convertie en énergie thermique</strong> : c’est l’<strong>effet Joule</strong>.</li>
           <li>Il est utile pour chauffer (plaque de cuisson, grille-pain) et c’est une perte dans un câble.</li>
-          <li>Moyen de s’en souvenir : <strong>« tout ce qui entre sort en chaleur »</strong>.</li>
         </ul></>,
       texte: <>On revient au résistor de {P.R} Ω et on double l’intensité du courant (en augmentant la tension de la source). La résistance R reste la même. Rappel : avec I = {nbf(I0, 2)} A, la puissance est <strong>{nbf(P0, 1)} W</strong>.</>,
       tache: { type: 'qcm', q: 'Que devient la puissance dissipée ?', ...QCM.double,
@@ -137,7 +133,6 @@ export function SimulationJoule() {
         <SvgPertesCable/>
         <ul style={puces}>
           <li>Un câble dissipe par effet Joule <strong>r × I²</strong> : c’est de la puissance <strong>perdue</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« I doublé, pertes quadruplées »</strong>.</li>
         </ul></>,
       texte: <>Un appareil reçoit une puissance donnée <strong>P = U × I</strong> au bout d’un câble. Pour une puissance P fixée, l’intensité I = P ÷ U dépend de la tension U de l’installation. Rappel : les pertes dans le câble valent r × I² (ici {nbf(PC, 0)} W pour {nbf(P.Ic, 1)} A).</>,
       tache: { type: 'qcm', q: 'Pour transporter la même puissance, quelle tension réduit le plus les pertes dans le câble ?', ...QCM.ligne,
@@ -152,7 +147,6 @@ export function SimulationJoule() {
         <SvgHauteTension/>
         <ul style={puces}>
           <li><strong>Loi d’Ohm</strong> U = R × I ; <strong>puissance</strong> P = U × I = R × I² ; <strong>énergie</strong> W = P × Δt ; dans un résistor, toute l’énergie électrique devient thermique.</li>
-          <li>Moyen de s’en souvenir : <strong>« haute tension, courant faible, pertes faibles »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que l’effet Joule convertit en chaleur toute l’énergie électrique reçue par un résistor, que P = U × I = R × I², que W = P × Δt, et que les pertes dans un câble valent r × I². Explorez avec d’autres résistors, ou relevez les défis.</> },
   ];

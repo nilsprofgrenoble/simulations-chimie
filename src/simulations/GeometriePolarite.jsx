@@ -98,8 +98,7 @@ export function SimulationGeometriePolarite() {
         <SvgDoublets/>
         <ul style={liste}>
           <li><strong>Les doublets d’un atome central A se repoussent</strong> : ils s’écartent au maximum, en trois dimensions (modèle VSEPR).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : 2 doublets → 180° ; 3 → 120° ; 4 → 109,5°. Plus il y a de doublets, plus l’angle se resserre.</li>
-          <li><strong>Idée fausse</strong> : « le méthane est plat comme son schéma de Lewis ». <strong>Vrai</strong> : le schéma de Lewis est à plat, la molécule est dans l’espace.</li>
+          <li>Plus il y a de doublets, plus l’angle se resserre.</li>
         </ul></>,
       texte: <>Pour appliquer le modèle, on part du <strong>schéma de Lewis</strong> de la molécule (donné ici). On note <strong>A</strong> l’atome central, <strong>X</strong> les <em>n</em> atomes liés à A et <strong>E</strong> les <em>m</em> doublets non liants de A : la molécule est de type <strong>AXₙEₘ</strong>. Attention : le schéma de Lewis est dessiné à plat, avec des angles de 90° ou de 180° choisis pour la lisibilité : il ne montre pas la forme réelle de la molécule.</>,
       tache: { type: 'qcm', ...QCM.axe } },
@@ -118,7 +117,7 @@ export function SimulationGeometriePolarite() {
         <SvgFormes/>
         <ul style={liste}>
           <li><strong>On compte tous les doublets, on nomme la forme avec les atomes.</strong> <em>n</em> + <em>m</em> donne l’arrangement des doublets (2, 3 ou 4) ; les atomes X donnent la forme de la molécule.</li>
-          <li><strong>Piège</strong> : une liaison double ou triple ne compte que pour un X. <strong>Idée fausse</strong> : « H₂O est linéaire parce qu’on écrit H–O–H ».</li>
+          <li><strong>Piège</strong> : une liaison double ou triple ne compte que pour un X.</li>
         </ul></>,
       texte: <>Pour représenter une molécule en 3D sur une feuille, on utilise la <strong>représentation de Cram</strong> : un trait plein est dans le plan de la feuille, un triangle plein pointe <strong>vers l’avant</strong> (vers vous). Voici le méthane CH₄ ainsi représenté ; son modèle 3D apparaîtra après votre réponse.</>,
       tache: { type: 'qcm', ...QCM.cram } },
@@ -128,7 +127,6 @@ export function SimulationGeometriePolarite() {
         <SvgCram/>
         <ul style={liste}>
           <li><strong>Trait plein</strong> : dans le plan de la feuille. <strong>Triangle plein</strong> : vers l’avant. <strong>Pointillés</strong> : vers l’arrière.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « plein = devant, pointillés = caché derrière ». <strong>Idée fausse</strong> : les pointillés ne signalent pas une liaison plus faible.</li>
         </ul></>,
       texte: <>Dans une liaison covalente, deux atomes partagent un doublet, mais pas toujours à égalité. L’<strong>électronégativité</strong> χ mesure la tendance d’un atome à attirer vers lui les électrons d’une liaison. Les valeurs ci-dessous sont celles du cours (échelle de Pauling arrondie à 0,1 près) ; d’autres tables donnent des valeurs un peu différentes.</>,
       tache: { type: 'qcm', ...QCM.chi } },
@@ -148,7 +146,7 @@ export function SimulationGeometriePolarite() {
         <ul style={liste}>
           <li><strong>L’atome le plus électronégatif attire le doublet</strong> : il porte la charge partielle −δ, l’autre +δ.</li>
           <li><strong>Convention du cours</strong> (pas une loi) : Δχ ≤ 0,4 non polarisée ; 0,4 &lt; Δχ &lt; 1,7 polarisée ; Δχ &gt; 1,7 ionique.</li>
-          <li>H–Cl (Δχ = 0,8) et O–H (Δχ = 1,3) sont polarisées ; Na–Cl (Δχ = 2,1 avec χ(Na) = 0,9, exemple du cours) est ionique. <strong>Idée fausse</strong> : « deux atomes différents donnent toujours une liaison polarisée ».</li>
+          <li>H–Cl (Δχ = 0,8) et O–H (Δχ = 1,3) sont polarisées ; Na–Cl (Δχ = 2,1 avec χ(Na) = 0,9, exemple du cours) est ionique.</li>
         </ul></>,
       texte: <>Une molécule peut avoir des liaisons polarisées. Pour savoir si elle est polaire, on repère le <strong>barycentre G⁺</strong> des charges partielles positives et le <strong>barycentre G⁻</strong> des charges partielles négatives : s’ils sont <strong>confondus</strong>, la molécule est apolaire ; s’ils sont <strong>distincts</strong>, elle est polaire. Le dioxyde de carbone est linéaire (O–C–O à 180°) ; χ(C) = 2,5 et χ(O) = 3,5 donnent Δχ = 1,0 : les deux liaisons C=O sont polarisées, comme le montrent les charges partielles dessinées. Quand G⁺ et G⁻ sont distincts, on dessine le moment dipolaire <Vec n="p"/>, un vecteur orienté <strong>de G⁻ vers G⁺</strong>.</>,
       tache: { type: 'qcm', ...QCM.co2p } },
@@ -161,7 +159,6 @@ export function SimulationGeometriePolarite() {
         <SvgPolaire/>
         <ul style={liste}>
           <li><strong>Polaire</strong> : G⁺ et G⁻ distincts ; le moment dipolaire vec(p) va de G⁻ vers G⁺. <strong>Apolaire</strong> : G⁺ et G⁻ confondus, ou aucune liaison polarisée.</li>
-          <li><strong>Idée fausse</strong> : « liaisons polarisées ⇒ molécule polaire ». <strong>Vrai</strong> : il faut la géométrie ET les liaisons (CO₂ apolaire, H₂O polaire).</li>
         </ul></>,
       texte: <>Méthode : (1) schéma de Lewis, type AXₙEₘ, forme ; (2) Δχ de chaque liaison ; (3) G⁺ et G⁻ sont-ils confondus ? L’ammoniac NH₃ est pyramidal (AX₃E₁) ; χ(N) = 3,0 et χ(H) = 2,2, donc Δχ(N–H) = 0,8 : les trois liaisons N–H sont polarisées.</>,
       tache: { type: 'qcm', ...QCM.nh3p } },

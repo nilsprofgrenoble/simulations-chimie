@@ -95,7 +95,6 @@ export function SimulationTransfertsThermiques() {
         <SvgCarteModes/>
         <ul style={ULS}>
           <li><strong>Conduction</strong> : de proche en proche, dans la matière immobile. <strong>Convection</strong> : un fluide en mouvement transporte l’énergie. <strong>Rayonnement</strong> : ondes électromagnétiques, même dans le vide.</li>
-          <li>Moyen de s’en souvenir : <strong>« proche en proche, fluide qui bouge, rien du tout (vide) »</strong>. Idée fausse : « le vide arrête la chaleur ». Vrai : le rayonnement traverse le vide, c’est ainsi que le Soleil nous chauffe.</li>
         </ul></>,
       texte: <>Un mur laisse passer de l’énergie de l’intérieur d’une maison vers l’extérieur. Le <strong>flux thermique</strong> φ est l’énergie transférée par seconde : c’est une puissance, en watts (W). Si l’énergie Q (en joules) est transférée pendant la durée Δt (en secondes) :{FFlux}Pour un mur donné, Q = <strong>7,2{NB}kJ</strong> sont transférés pendant <strong>2,0{NB}min</strong>.</>,
       tache: { type: 'num', q: 'Quel est le flux thermique φ à travers ce mur, en W ?', unite: 'W', vrai: 60, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -115,7 +114,6 @@ export function SimulationTransfertsThermiques() {
         <ul style={ULS}>
           <li>Le <strong>flux thermique</strong> φ est l’énergie transférée par seconde ; il s’exprime en watts. Q en joules, Δt en secondes.</li>
           <li>Il va du chaud vers le froid : φ = {avecIndices('frac(Q|Δt)')}.</li>
-          <li>Moyen de s’en souvenir : <strong>« un watt, c’est un joule par seconde »</strong>. Idée fausse : « 7,2 kJ en 2 min donnent 3,6 W ». Vrai : convertir d’abord (7200 J, 120 s).</li>
         </ul></>,
       texte: <>Une paroi s’oppose plus ou moins au passage de l’énergie : on la caractérise par sa <strong>résistance thermique</strong> R<sub>th</sub> (en K·W⁻¹), donnée par le constructeur. Plus R<sub>th</sub> est grande, plus la paroi isole. Pour un écart de température ΔT entre les deux faces (en K) :{FR}Une fenêtre à double vitrage (1,5{NB}m²) a R<sub>th</sub> = <strong>0,24{NB}K·W⁻¹</strong>. La pièce est à <strong>20{NB}°C</strong>, l’extérieur à <strong>0{NB}°C</strong> : ΔT = 20{NB}K (un écart de 1{NB}°C est un écart de 1{NB}K).</>,
       tache: { type: 'num', q: 'Quel est le flux thermique φ à travers cette fenêtre, en W ? (2 chiffres significatifs)', unite: 'W', vrai: 20 / 0.24, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -142,7 +140,6 @@ export function SimulationTransfertsThermiques() {
         <ul style={ULS}>
           <li><strong>φ = ΔT / R<sub>th</sub></strong> (régime permanent : le même flux traverse toute la paroi) : plus R<sub>th</sub> est grande, plus la paroi isole et plus le flux est faible.</li>
           <li>ΔT doublé : φ doublé. R<sub>th</sub> doublée : φ divisé par 2. Deux changements identiques s’annulent.</li>
-          <li>Moyen de s’en souvenir : <strong>« grosse résistance, petit flux »</strong>. Idée fausse : « une paroi épaisse ne laisse rien passer ». Vrai : elle laisse passer moins, jamais zéro.</li>
         </ul></>,
       texte: <>Le flux thermique est une puissance : pendant une durée Δt, l’énergie transférée est{FE}Si φ est en watts et Δt en secondes, E est en joules. Pour une facture d’énergie, on utilise le <strong>kilowattheure</strong> (kWh) : 1{NB}kWh = 3,6 × 10⁶{NB}J = 1000{NB}W pendant 1{NB}h. Une fenêtre laisse passer un flux de <strong>150{NB}W</strong> pendant une nuit de <strong>10{NB}h</strong>.</>,
       tache: { type: 'num', q: 'Quelle énergie E la fenêtre laisse-t-elle passer pendant la nuit, en kWh ? (2 chiffres significatifs)', unite: 'kWh', vrai: 1.5, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -157,7 +154,6 @@ export function SimulationTransfertsThermiques() {
         <ul style={ULS}>
           <li>Écart ΔT entre les deux faces ; flux φ = ΔT / R<sub>th</sub> ; énergie E = φ × Δt ; vérifier les unités (W, s, J ou kWh).</li>
           <li>Pour trouver R<sub>th</sub> : R<sub>th</sub> = ΔT / φ.</li>
-          <li>Moyen de s’en souvenir : <strong>« écart, flux, énergie, unités »</strong>. Idée fausse : « un watt par kelvin est une température ». Vrai : R<sub>th</sub> est en K·W⁻¹ (kelvins par watt).</li>
         </ul></>,
       texte: <>Vous savez distinguer conduction, convection et rayonnement, prévoir le sens d’un transfert thermique, calculer un flux {eFlux}, exploiter la résistance thermique {eR} et en déduire l’énergie transférée {eE}. Passez à l’exploration (parois, écart de température, durée) ou tentez les défis.</>, tache: null },
   ];

@@ -332,8 +332,7 @@ export function SimulationPrincipeInertie() {
         <SchemaChrono/>
         <Cle>Une force change la vitesse ; elle ne l’entretient pas.</Cle>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Idée fausse :</strong> « il faut une force pour qu’un objet continue d’avancer ».</li>
-          <li><strong>Vrai :</strong> sans frottement, le palet garde sa vitesse : c’est un mouvement <strong>rectiligne uniforme</strong> (en ligne droite, à vitesse constante).</li>
+          <li>Sans frottement, le palet garde sa vitesse : c’est un mouvement <strong>rectiligne uniforme</strong> (en ligne droite, à vitesse constante).</li>
         </ul>
       </>,
       texte: <>Le palet n’est pas « sans force » pour autant. On modélise la caisse par un <strong>point G</strong> (son centre) : <strong>toutes les forces sont dessinées depuis G</strong>. La Terre l’attire : c’est son <strong>poids</strong> <Vec c="P"/>, vers le bas. La table le soutient : c’est la <strong>réaction du support</strong> <Vec c="R"/>, vers le haut.

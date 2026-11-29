@@ -144,8 +144,6 @@ export function SimulationPhoton() {
         {FLambda}
         <ul style={liste}>
           <li>Dans le vide : λ = c ÷ ν, avec c = 3,00{NB}×{NB}10⁸{NB}m·s⁻¹ ; λ en mètres, ν en hertz.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « l’une monte, l’autre descend ».</li>
-          <li><strong>Idée fausse</strong> : « plus la fréquence est grande, plus la longueur d’onde est grande ». <strong>Vrai</strong> : λ et ν varient en sens contraire.</li>
         </ul></>,
       texte: <>Les longueurs d’onde des ondes électromagnétiques vont de plus de 1{NB}km à moins de 1{NB}pm : l’écart est énorme. On les représente sur une <strong>échelle logarithmique</strong> : entre deux traits successifs, la valeur est <strong>multipliée par 10</strong> (ou divisée par 10 dans l’autre sens). Ici, de « 1{NB}mm » à « 1{NB}µm », il y a trois pas, donc un facteur 1 000. Les longueurs d’onde diminuent vers la droite.</>,
       tache: { type: 'action', ok: placeOk, consigne: 'Place le repère orange sur λ = 10 µm.' } },
@@ -156,8 +154,6 @@ export function SimulationPhoton() {
         {FLogCarte}
         <ul style={liste}>
           <li>Sur une échelle logarithmique, les pas réguliers sont des <strong>multiplications</strong>, pas des additions.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « on compte les facteurs 10, pas les unités ».</li>
-          <li><strong>Idée fausse</strong> : « le milieu de l’axe, entre 1 mm et 1 µm, vaut 0,5 mm ». <strong>Vrai</strong> : il vaut environ 30 µm.</li>
         </ul></>,
       texte: <>Chaque domaine du spectre correspond à une plage de longueurs d’onde. Les <strong>bornes</strong> du tableau sont des <strong>repères conventionnels</strong> : elles varient un peu selon les sources, et un domaine ne s’arrête pas net à sa borne. Le repère orange est placé sur la longueur d’onde de l’onde étudiée.</>,
       tache: { type: 'qcm', ...QCM.domLambda } },
@@ -174,8 +170,6 @@ export function SimulationPhoton() {
         <div style={{ textAlign: 'center', fontSize: 13.5, margin: '6px 0 0' }}><strong>radio · micro-ondes · infrarouge · visible · ultraviolet · X · gamma</strong></div>
         <ul style={liste}>
           <li>Du plus grand λ (haut) au plus petit (bas) ; les bornes sont des repères conventionnels.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « infra = en dessous du rouge, ultra = au-delà du violet ».</li>
-          <li><strong>Idée fausse</strong> : « les rayons X ont de grandes longueurs d’onde ». <strong>Vrai</strong> : leur λ est très petite (moins de 10{NB}nm).</li>
         </ul></>,
       texte: <>Un pointeur laser vert émet une lumière de longueur d’onde λ = 532{NB}nm. Les formules du cours demandent des grandeurs en unités du Système international : la longueur d’onde doit être en mètres (1{NB}nm = 10⁻⁹{NB}m).</>,
       tache: { type: 'num', q: 'Longueur d’onde λ du laser, en mètres', unite: 'm', vrai: 5.32e-7, tol: 0.01, cs: 3, affiche: v => M.sci(v), carnet: 'Longueur d’onde du laser',
@@ -206,8 +200,6 @@ export function SimulationPhoton() {
         {FLamNu}
         <ul style={liste}>
           <li>Convertir AVANT de calculer : λ en mètres, ν en hertz.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « nano = milliardième (× 10⁻⁹) ; giga = milliard (× 10⁹) ».</li>
-          <li><strong>Idée fausse</strong> : « 5 GHz = 5 × 10⁶ Hz ». <strong>Vrai</strong> : 5 GHz = 5 × 10⁹ Hz.</li>
         </ul></>,
       texte: <>Jusqu’ici, nous avons décrit la lumière du laser comme une <strong>onde</strong> : le modèle ondulatoire, avec λ et ν. Un autre modèle, le <strong>modèle particulaire</strong>, représente la lumière par des <strong>photons</strong>, qui portent chacun une énergie.</>,
       tache: { type: 'qcm', ...QCM.photon } },
@@ -217,8 +209,6 @@ export function SimulationPhoton() {
         <SvgModeles/>
         <ul style={liste}>
           <li>L’onde (λ, ν) décrit la propagation ; les photons (énergie E) décrivent les échanges d’énergie.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « une lumière, deux descriptions qui se complètent ».</li>
-          <li><strong>Idée fausse</strong> : « un photon est une petite bille de matière ». <strong>Vrai</strong> : c’est un modèle, un « grain » d’énergie lumineuse.</li>
         </ul></>,
       texte: <>Dans le modèle des photons, un photon de fréquence ν porte l’énergie {FEnLigne}, où h = 6,63{NB}×{NB}10⁻³⁴{NB}J·s est la constante de Planck. On étudie l’énergie d’<strong>un seul</strong> photon du laser, de fréquence ν = 5,64{NB}×{NB}10¹⁴{NB}Hz (étape 7). <strong>Hypothèse</strong> : cette relation vaut pour un rayonnement de <strong>fréquence unique</strong> ; une lumière réelle (lampe, Soleil) mélange beaucoup de fréquences.</>,
       tache: { type: 'num', q: 'Énergie E d’un photon du laser, en joules', unite: 'J', vrai: M.H * 5.64e14, tol: 0.02, cs: 3, affiche: v => M.sci(v), carnet: 'Énergie d’un photon du laser',
@@ -244,8 +234,6 @@ export function SimulationPhoton() {
         {FEnergie}
         <ul style={liste}>
           <li>h = 6,63{NB}×{NB}10⁻³⁴{NB}J·s ; 1{NB}eV = 1,60{NB}×{NB}10⁻¹⁹{NB}J ; E en joules puis ÷ 1,60{NB}×{NB}10⁻¹⁹ pour les eV.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « ν grande, E grande ; λ grande, E petite ».</li>
-          <li><strong>Idée fausse</strong> : « une source plus puissante émet des photons plus énergétiques ». <strong>Vrai</strong> : la puissance change le nombre de photons, pas l’énergie de chacun.</li>
         </ul></>,
       texte: <>Un photon a une énergie E = 3,00{NB}eV. Pour savoir dans quel domaine il se trouve, calcule sa longueur d’onde λ dans le vide, en <strong>nanomètres</strong>, puis regarde dans quel domaine elle se place.</>,
       tache: { type: 'num', q: 'Longueur d’onde λ du photon, en nanomètres', unite: 'nm', vrai: M.lambdaDeEv(3.00) * 1e9, tol: 0.02, cs: 3, affiche: v => M.dec(v, 3), carnet: 'Longueur d’onde du photon de 3,00 eV',
@@ -416,7 +404,6 @@ export function SimulationPhoton() {
     <ARetenir titre="Les sept domaines du spectre">
       <SvgDomaines/>
       <ul style={liste}>
-        <li><strong>Moyen de s’en souvenir</strong> : « infra = en dessous du rouge, ultra = au-delà du violet ».</li>
         <li>Plus ν est grande, plus λ est petite et plus l’énergie E = h·ν d’un photon est grande.</li>
       </ul>
     </ARetenir>);

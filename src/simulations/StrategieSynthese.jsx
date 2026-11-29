@@ -184,7 +184,6 @@ export function SimulationStrategieSynthese() {
         <SvgCarteTypes/>
         <ul style={UL}>
           <li>Regarder d’abord le <strong>réactif</strong>, puis <strong>ce qui change</strong> dans la molécule.</li>
-          <li>Moyen de s’en souvenir : « <strong>H⁺ qui passe, groupe qui change, C=C qui apparaît ou disparaît</strong> ».</li>
         </ul></>,
       texte: <>Pour passer d’une molécule de départ à une cible, on <strong>enchaîne</strong> des réactions : le produit de l’une devient le réactif de la suivante. Chaque réaction exige un groupe précis. Partez de l’éthanol et construisez une séquence de 2 étapes qui conduit à l’acide éthanoïque. Conseil : demandez-vous quel groupe il faut avoir juste avant l’acide.</>,
       tache: { type: 'action', consigne: 'Choisissez une réaction pour chaque étape. La molécule obtenue s’affiche ; une étape impossible est signalée.', ok: ok4 } },
@@ -196,7 +195,6 @@ export function SimulationStrategieSynthese() {
         <SvgCarteSequence/>
         <ul style={UL}>
           <li><strong>On remonte depuis la cible</strong> : quel groupe faut-il avoir juste avant ? Puis on vérifie, étape par étape, que le groupe requis est présent.</li>
-          <li>Moyen de s’en souvenir : « <strong>la cible d’abord, le départ ensuite</strong> ». Idée fausse : « n’importe quelle réaction s’applique à n’importe quelle molécule ». Vrai : chaque réaction exige un groupe précis.</li>
         </ul></>,
       texte: <>Une molécule peut porter <strong>deux groupes</strong>. Ici, le 4-oxopentanoate d’éthyle possède une cétone et un ester ; on veut obtenir le 5-hydroxypentan-2-one, où la cétone est conservée et où l’ester est devenu un alcool. Le réactif disponible pour transformer un ester est LiAlH₄, qui réduit les esters, mais aussi les aldéhydes et les cétones, en alcools.</>,
       tache: { type: 'qcm', q: 'Si l’on traite directement cette molécule par LiAlH₄, que se passe-t-il ?', ...Q.fragile,
@@ -215,7 +213,7 @@ export function SimulationStrategieSynthese() {
         <SvgCarteProtection/>
         <ul style={UL}>
           <li><strong>Protéger, transformer, déprotéger</strong> : le groupe fragile est caché pendant l’étape qui l’aurait détruit, puis rétabli.</li>
-          <li>On ne protège que si le réactif détruirait aussi le groupe à conserver : cela coûte deux étapes de plus. Idée fausse : « protéger accélère la réaction ». Vrai : cela rend l’étape <strong>sélective</strong>.</li>
+          <li>On ne protège que si le réactif détruirait aussi le groupe à conserver : cela coûte deux étapes de plus.</li>
         </ul></>,
       texte: <>Deux voies permettent de fabriquer l’éthanoate d’éthyle à partir de l’éthanol, en deux étapes : une oxydation en acide éthanoïque (les deux oxydations successives sont ici regroupées), puis une estérification. Les données du tableau sont <strong>fournies</strong> : fictives, mais d’ordre de grandeur plausible. Voici la voie A : le rendement de l’étape 1 est η₁ = {eA[0].eta}{NB}% et celui de l’étape 2 est η₂ = {eA[1].eta}{NB}%.</>,
       tache: { type: 'num', carnet: false, q: 'Rendement global de la voie A, produit des rendements des deux étapes (en %)', unite: '%', vrai: gA, tol: 0.05, affiche: v => nbf(v, 1),
@@ -235,7 +233,6 @@ export function SimulationStrategieSynthese() {
         <SvgCarteRendementGlobal/>
         <ul style={UL}>
           <li><strong>Rendement global = produit des rendements d’étape</strong> : il est plus petit que le plus petit d’entre eux. Les <strong>déchets</strong> se comptent en kg par kg de produit.</li>
-          <li>Moyen de s’en souvenir : « <strong>chaque étape fait perdre une part</strong> ». Idée fausse : « on peut moyenner les rendements ». Vrai : on les multiplie.</li>
         </ul></>,
       texte: <>La voie B, elle aussi aux données fournies, fabrique le même ester. Comparez les deux voies : rendement global, solvants, températures, dangers et déchets. Pour la voie A, η global ≈ {nbf(gA, 0)}{NB}% et déchets de {nbf(M.dechetsTotal(V.A), 1)}{NB}kg par kg d’ester ; pour la voie B, η global ≈ {nbf(M.rendementGlobal(V.B), 0)}{NB}% et déchets de {nbf(M.dechetsTotal(V.B), 1)}{NB}kg par kg d’ester.</>,
       tache: { type: 'qcm', q: 'Pour rendre l’étape 1 de la voie A (oxydation par les ions dichromate) moins nocive pour l’environnement, quelle modification est la plus pertinente ?', ...Q.amelio,
@@ -246,7 +243,6 @@ export function SimulationStrategieSynthese() {
         <SvgCarteLeviers/>
         <ul style={UL}>
           <li><strong>Réactif, solvant, énergie, déchets</strong> : quatre leviers, à juger sur des données (rendement global, déchets par kg, température, dangers).</li>
-          <li>Moyen de s’en souvenir : « <strong>moins toxique, moins de solvant, moins chaud, moins de déchets</strong> ». Idée fausse : « un bon rendement suffit pour qu’une voie soit écoresponsable ». Vrai : il faut aussi regarder réactifs, solvants, énergie et déchets.</li>
         </ul></>,
       texte: <>Vous savez classer les réactions d’une banque, construire une séquence à partir d’un départ et d’une cible, repérer et justifier une protection et une déprotection, et discuter l’impact d’une synthèse à partir de données. Passez à l’exploration pour tester d’autres séquences, ou relevez les défis.</>, tache: null },
   ];

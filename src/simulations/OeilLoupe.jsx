@@ -104,15 +104,14 @@ const FICHES = {
   modele: <>
     <SchemaOeil D={Infinity} fe={17} large={380} haut={180} k={6.2} xL={205} compact etiquettes label="Œil réduit au repos : une lentille convergente, le cristallin, et un écran, la rétine, à 17 millimètres derrière ; les rayons venant d’un objet très éloigné convergent sur la rétine"/>
     {puces(<><strong>Œil réduit</strong> : cristallin + cornée = <strong>lentille convergente</strong> ; rétine = <strong>écran</strong> à L = 17{NB}mm derrière.</>,
-      <>Un objet est vu <strong>net</strong> si son image se forme <strong>sur la rétine</strong>. Œil <strong>au repos</strong> : l’objet est à l’infini, le foyer image F′ est <strong>sur la rétine</strong> (f′ = L).</>,
-      <><strong>Idée fausse</strong> : « la rétine est un miroir ». <strong>Vrai</strong> : c’est un écran qui reçoit une image <strong>renversée</strong> (le cerveau la remet à l’endroit).</>)}
+      <>Un objet est vu <strong>net</strong> si son image se forme <strong>sur la rétine</strong>. Œil <strong>au repos</strong> : l’objet est à l’infini, le foyer image F′ est <strong>sur la rétine</strong> (f′ = L).</>)}
   </>,
   accomm: <>
     <SchemaOeil D={25} fe={17} large={380} haut={180} k={6.2} xL={205} compact etiquettes label="Objet à 25 centimètres, cristallin au repos : l’image se forme derrière la rétine, la rétine reçoit une tache floue"/>
     <SchemaOeil D={25} fe={M.focaleOeil(250)} large={380} haut={180} k={6.2} xL={205} compact etiquettes label="Objet à 25 centimètres, cristallin accommodé : sa distance focale a diminué et l’image se forme sur la rétine"/>
     {puces(<><strong>Accommodation</strong> : pour un objet plus proche, le cristallin devient <strong>plus bombé</strong> : sa distance focale <strong>f′ diminue</strong> et l’image revient sur la rétine.</>,
       <><strong>Exemple</strong> : objet à 25{NB}cm, L = 17,0{NB}mm : f′ = 15,9{NB}mm (au repos : 17,0{NB}mm).</>,
-      <><strong>Mémo</strong> : « objet proche ⇒ cristallin bombé ⇒ f′ petite ». La distance L ne change pas.</>)}
+      <>La distance L ne change pas.</>)}
   </>,
   diam: <>
     <SchemaAngle D={50} AB={2} fantome large={380} haut={170} sc={2.2} label="Un même objet vu à 50 centimètres et à 25 centimètres : plus il est proche, plus l’angle thêta sous lequel on le voit est grand" texte={false}/>
@@ -131,8 +130,7 @@ const FICHES = {
     <CarteGrossissementSVG/>
     {FG}
     {puces(<>Le <strong>grossissement</strong> compare le diamètre apparent θ′ de l’image à celui, θ, de l’objet vu à l’œil nu à d<sub>m</sub> = 25{NB}cm.</>,
-      <><strong>Plus f′ est petite, plus G est grand</strong> : f′ = 5,0{NB}cm donne G = 25 ÷ 5,0 = 5,0 ; f′ = 2,5{NB}cm donne G = 10.</>,
-      <><strong>Idée fausse</strong> : « G est le grandissement de la loupe ». <strong>Vrai</strong> : G compare des <strong>angles</strong> ; l’image est à l’infini, on ne peut pas parler de taille A′B′.</>)}
+      <><strong>Plus f′ est petite, plus G est grand</strong> : f′ = 5,0{NB}cm donne G = 25 ÷ 5,0 = 5,0 ; f′ = 2,5{NB}cm donne G = 10.</>)}
   </>,
   bilan: <>
     <CarteBilanSVG/>

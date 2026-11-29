@@ -158,7 +158,6 @@ export function SimulationCircuitRC() {
           <li>Un condensateur : <strong>deux armatures en regard</strong>, charges opposées +q et −q ; le courant ne traverse jamais l’isolant.</li>
           <li><strong>q = C × u</strong> (q en C, u en V, C en F) ; i = frac(Δq|Δt) : l’intensité est le débit de charges.</li>
           <li>Ordres de grandeur : <strong>µF</strong> en électronique, <strong>pF à nF</strong> pour les capteurs et écrans tactiles, jusqu’à quelques <strong>F</strong> pour un supercondensateur.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce que l’armature A gagne, l’armature B le perd »</strong>. Idée fausse : « les charges traversent l’isolant ». Vrai : elles s’accumulent sur les armatures.</li>
         </ul></>,
       texte: <>Le débit de charges se précise à chaque instant : l’intensité i du courant qui arrive sur l’armature A est la <strong>dérivée par rapport au temps</strong> de la charge q de cette armature, notée <FormuleEnLigne>{dqdt}</FormuleEnLigne>. La capacité C est constante et q = C × u_C. Il reste à écrire i en fonction de u_C.</>,
       tache: { type: 'qcm', q: 'Quelle relation lie l’intensité i à la tension u_C ?', options: Q.courant.options, bonne: 0,
@@ -176,7 +175,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li>Loi des mailles : <strong>E = u_R + u_C</strong>, avec u_R = R × i et i = C × <FormuleEnLigne>{duC}</FormuleEnLigne>.</li>
           <li>Équation de la charge : {FEquCharge}C’est une équation différentielle du premier ordre, à coefficients constants.</li>
-          <li>Moyen de s’en souvenir : <strong>« E = tension du résistor + tension du condensateur »</strong>. Idée fausse : « u_C vaut E dès le début ». Vrai : u_C part de 0 et ne varie pas brusquement.</li>
         </ul></>,
       texte: <>La solution est la somme d’une solution particulière (la constante u_C = E) et de la solution de l’équation sans second membre, de la forme A × {eRC}, où A est une constante :{FSolGen}La constante A est fixée par la condition initiale : le condensateur est déchargé, donc u_C(0) = 0.</>,
       tache: { type: 'qcm', q: 'Que vaut la constante A ?', options: Q.solution.options, bonne: 0,
@@ -194,7 +192,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li>Charge, avec u_C(0) = 0 : {FEquCharge}a pour solution {FChargeRC}</li>
           <li><strong>Régime transitoire</strong> : u_C varie ; <strong>régime stationnaire</strong> : u_C ne varie plus.</li>
-          <li>Moyen de s’en souvenir : <strong>« 1 − exponentielle : on part de 0 et on tend vers E »</strong>. Idée fausse : « u_C atteint E à un instant précis ». Vrai : elle s’en approche sans jamais l’atteindre exactement.</li>
         </ul></>,
       texte: <>Le graphique montre la tension u_C (E = 6,0{NB}V). Pendant que u_C varie, on est en <strong>régime transitoire</strong> ; quand elle ne varie plus, en <strong>régime stationnaire</strong>. Faites avancer t jusqu’au bout.</>,
       tache: { type: 'qcm', q: 'En régime stationnaire, quelle est l’intensité i du courant dans le circuit ?', options: Q.stationnaire.options, bonne: 0,
@@ -221,7 +218,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li><strong>τ = R × C</strong> : ohm × farad = <strong>seconde</strong> (en pratique kΩ × µF = ms).</li>
           <li>Charge : à t = τ, u_C = <strong>63 %</strong> de E ; la tangente à l’origine coupe l’asymptote E à t = τ ; à t = 5τ, <strong>99 %</strong> : la charge est pratiquement terminée.</li>
-          <li>Moyen de s’en souvenir : <strong>« τ : 63 en charge, 37 en décharge, et 63 + 37 = 100 »</strong>. Idée fausse : « plus de résistance, charge plus rapide ». Vrai : τ = R × C augmente avec R : la charge est plus lente.</li>
         </ul></>,
       texte: <>La courbe de l’intensité i(t) est apparue sous celle de u_C (sans graduation sur son axe vertical). Les repères τ et 63 % sont tracés. Au tout début de la charge, à t = 0, le condensateur est déchargé : u_C(0) = 0. Appliquez la loi des mailles E = u_R + u_C à cet instant, avec E = 6,0{NB}V et R = 4,7{NB}kΩ.</>,
       tache: { type: 'num', q: 'Intensité i(0) à t = 0, en mA (2 chiffres significatifs)', unite: 'mA', vrai: 6 / 4.7, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
@@ -248,7 +244,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li>Équation de la décharge : {FEquDecharge}Avec u_C(0) = E : {FDechargeTau}</li>
           <li>À t = τ, u_C = <strong>37 %</strong> de E ; à t = 5τ, moins de 1 % : la décharge est pratiquement terminée. L’intensité est <strong>négative</strong> (sens choisi pour i en convention récepteur).</li>
-          <li>Moyen de s’en souvenir : <strong>« charge : 1 − e⁻¹ = 63 % ; décharge : e⁻¹ = 37 % »</strong>. Idée fausse : « en décharge, i est positive ». Vrai : le courant réel va en sens inverse du sens de i choisi, donc i &lt; 0.</li>
         </ul></>,
       texte: <>Une carte d’acquisition a enregistré la tension aux bornes d’un condensateur pendant sa charge sous E = 5,0{NB}V (points bruités ; R et C sont inconnus ; ces points sont simulés par ordinateur). Déplacez le curseur de mesure le long de la courbe et déterminez τ.</>,
       tache: { type: 'num', q: 'Temps caractéristique τ de ce circuit, en ms', unite: 'ms', vrai: ACQ.tau, tol: M.TOL_TAU, affiche: v => nbf(v, 1),
@@ -268,7 +263,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li>Capteur capacitif : la grandeur mesurée (niveau, position d’un doigt, accélération, distance) fait varier <strong>C</strong> ; le dipôle RC la traduit en durée : <strong>τ = R × C</strong>.</li>
           <li>Un microcontrôleur mesure le temps de charge (par exemple jusqu’à 63 % de E) et en déduit C, donc la grandeur.</li>
-          <li>Moyen de s’en souvenir : <strong>« grandeur ↑, C ↑, τ ↑ : le capteur mesure un temps »</strong>. Idée fausse : « une grande capacité charge plus vite ». Vrai : à R fixe, elle charge plus lentement.</li>
         </ul></>,
       texte: <>Vous savez relier l’intensité au débit de charges, utiliser q = C × u_C, établir l’équation différentielle de la charge et de la décharge d’un circuit RC et leurs solutions, interpréter le temps caractéristique τ = R × C (63 %, 37 %, 5τ) et le déterminer sur une courbe. Passez à l’exploration (R, C, E et repères réglables) ou tentez les défis.</>, tache: null },
   ];

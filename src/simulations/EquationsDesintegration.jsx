@@ -98,7 +98,6 @@ export function SimulationEquationsDesintegration() {
         <ul style={UL}>
           <li><strong>Isotopes</strong> : même Z, N différent ; dans le diagramme (N, Z), ils sont sur une <strong>ligne horizontale</strong>.</li>
           <li>Noyau : <Nx A="A" Z="Z" s="X"/> avec <strong>A = Z + N</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« isotopes : même Z, même ligne »</strong>. Idée fausse : « un noyau radioactif est un autre élément ». Vrai : le carbone 14 est du carbone (Z = 6).</li>
         </ul></>,
       texte: <>Un noyau radioactif, le <strong>noyau père</strong> X, se transforme en un <strong>noyau fils</strong> Y en émettant une <strong>particule</strong> P. On l’écrit comme une équation. Pour chaque noyau ou particule, A (en haut) est le nombre de nucléons ; Z (en bas) est la charge en nombre de charges élémentaires (Z = 2 pour 2 protons, Z = −1 pour un électron).
         <Formule><MN A="A" Z="Z" s="X"/><mo>→</mo><MN A="A′" Z="Z′" s="Y"/><mo>+</mo><MN A="A″" Z="Z″" s="P"/></Formule></>,
@@ -126,7 +125,7 @@ export function SimulationEquationsDesintegration() {
         expl: 'Nucléons : 18 = A + 0, donc A = 18. Charge : 9 = Z + (+1), donc Z = 8. Le noyau fils (oxygène 18) a N = A − Z = 18 − 8 = 10 neutrons : un proton est devenu un neutron.',
         indice: 'Trouvez d’abord A et Z du noyau fils avec les deux conservations (Z du positon : +1), puis N = A − Z.' } },
     { id: 'position', titre: 'Se déplacer dans le diagramme',
-      retenirTitre: 'Trois désintégrations', retenir: <><SvgTroisCarte/><ul style={UL}><li>Lois de conservation : somme des <strong>A</strong> et somme des <strong>Z</strong> identiques à gauche et à droite (pas de conservation de N).</li><li><strong>α</strong> : A − 4, Z − 2 ; <strong>β⁻</strong> : A inchangé, Z + 1 (n → p, un électron émis) ; <strong>β⁺</strong> : A inchangé, Z − 1 (p → n).</li><li>Moyen de s’en souvenir : <strong>« le haut égale le haut, le bas égale le bas »</strong> (A avec A, Z avec Z).</li></ul></> ,
+      retenirTitre: 'Trois désintégrations', retenir: <><SvgTroisCarte/><ul style={UL}><li>Lois de conservation : somme des <strong>A</strong> et somme des <strong>Z</strong> identiques à gauche et à droite (pas de conservation de N).</li><li><strong>α</strong> : A − 4, Z − 2 ; <strong>β⁻</strong> : A inchangé, Z + 1 (n → p, un électron émis) ; <strong>β⁺</strong> : A inchangé, Z − 1 (p → n).</li></ul></> ,
       texte: <>Une désintégration déplace le noyau dans le diagramme, vers un noyau plus stable. Le sodium 24 (N = 13, Z = 11) est entouré : on ne sait pas encore quel est son type de radioactivité. Regardez les noyaux stables (carrés pleins) autour de lui.</>,
       tache: { type: 'qcm', q: 'Quelle désintégration déplace le sodium 24 vers un noyau stable ?', ...Q.position,
         expl: 'En β⁻, le noyau passe de (N = 13 ; Z = 11) à (N = 12 ; Z = 12), où se trouve un noyau stable (le magnésium 24). En β⁺ il irait en (14 ; 10) et en α en (11 ; 9) : aucune de ces deux cases ne contient de noyau stable. L’émission γ, elle, ne déplace pas le noyau.',
@@ -156,7 +155,6 @@ export function SimulationEquationsDesintegration() {
         <ul style={UL}>
           <li>Seules les <strong>α</strong> changent A (de 4). Nombre de α = <strong>variation de A divisée par 4</strong> ; puis les β⁻ complètent la variation de Z.</li>
           <li>Exemple de la simulation : 238 → 206, soit 32 nucléons perdus, donc 8 α ; Z : 92 − 16 + 6 = 82, donc 6 β⁻.</li>
-          <li>Moyen de s’en souvenir : <strong>« A compte les α, puis Z compte les β »</strong>. Idée fausse : « Z suffit pour tout compter ». Vrai : les α et les β⁻ changent tous deux Z.</li>
         </ul></>,
       texte: <>Vous savez lire un diagramme (N, Z), repérer les isotopes radioactifs d’un élément, écrire l’équation d’une désintégration avec les deux conservations (A et Z), identifier le type de radioactivité par le père et le fils ou par la position, et compter les désintégrations d’une chaîne. Passez à l’exploration (désintégrer n’importe quel noyau du diagramme) ou relevez les deux défis. La loi de décroissance (demi-vie, activité) est dans la simulation « Radioactivité : loi de décroissance, demi-vie et activité ».</>, tache: null },
   ];

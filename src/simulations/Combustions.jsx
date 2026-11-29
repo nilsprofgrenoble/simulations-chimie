@@ -93,7 +93,6 @@ export function SimulationCombustions() {
         <SvgCombustion />
         <ul style={liste}>
           <li><strong>Combustible + comburant (O₂) → énergie libérée.</strong> Complète : CO₂ + H₂O. <em>Pour aller plus loin</em> (combustion incomplète) : C (suie), CO et H₂O.</li>
-          <li><strong>Idée fausse</strong> : « le dioxygène brûle ». <strong>Vrai</strong> : il est le comburant, c’est le combustible qui brûle.</li>
           <li><strong>Précautions</strong> : aérer le local, faire entretenir les appareils de chauffage, installer un détecteur de CO.</li>
         </ul></Repli>{renvoi}</> },
     { id: 'eqPropane', titre: 'Équilibrer une combustion', focus: ['scene'],
@@ -175,7 +174,6 @@ export function SimulationCombustions() {
         {FPC}
         <ul style={liste}>
           <li><strong>Énergie libérée par kg de combustible</strong> : PC = |E<sub>r</sub>| ÷ M ; 1 kJ/g = 1 MJ/kg.</li>
-          <li><strong>Idée fausse</strong> : « tous les combustibles libèrent autant d’énergie par kg ». <strong>Vrai</strong> : le PC dépend du combustible (M et E<sub>r</sub> changent d’une molécule à l’autre).</li>
         </ul></Repli>{renvoi}</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

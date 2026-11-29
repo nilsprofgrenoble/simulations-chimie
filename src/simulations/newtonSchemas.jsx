@@ -264,7 +264,7 @@ export function SvgSens2Carte() {
 // 5. Équilibre
 export function SvgEquilibreCarte() {
   return (
-    <svg viewBox="0 0 400 332" style={stlCarte} role="img" aria-label="Parachutiste à vitesse constante : le poids vers le bas et le frottement de l'air vers le haut ont la même longueur, donc la somme des forces est nulle et l'accélération est nulle. Idée fausse : il faut une force dans le sens du mouvement. Vrai : à vitesse constante, la somme des forces est nulle.">
+    <svg viewBox="0 0 400 222" style={stlCarte} role="img" aria-label="Parachutiste à vitesse constante : le poids vers le bas et le frottement de l'air vers le haut ont la même longueur, donc la somme des forces est nulle et l'accélération est nulle. Idée fausse : il faut une force dans le sens du mouvement. Vrai : à vitesse constante, la somme des forces est nulle.">
       <Titre segs={['Équilibre : Σ ', { v: 'F' }, ' = ', { v: '0' }, ' ⇒ ', { v: 'a', i: 'G' }, ' = ', { v: '0' }]}/>
       <path d="M 70 78 Q 110 28 150 78 Q 130 68 110 78 Q 90 68 70 78 Z" fill="#fecaca" stroke="#0f172a" strokeWidth="1.8"/>
       <line x1="70" y1="78" x2="106" y2="104" stroke="#334155" strokeWidth="1.3"/><line x1="150" y1="78" x2="114" y2="104" stroke="#334155" strokeWidth="1.3"/>
@@ -276,8 +276,6 @@ export function SvgEquilibreCarte() {
       <Ligne x={285} y={140} s={19} anchor="middle" segs={['Σ ', { v: 'F' }, ' = ', { v: '0' }]}/>
       <Ligne x={285} y={170} s={19} anchor="middle" segs={[{ v: 'a', i: 'G' }, ' = ', { v: '0' }]}/>
       <Ligne x={285} y={200} anchor="middle" segs={[{ v: 'v' }, ' constant (ou nul)']}/>
-      <Boite x={20} y={214} w={360} h={54} c={COL.P} f="#fef2f2"/><T x={32} y={236} c={COL.P}>✗ Idée fausse</T><T x={32} y={258} w={600}>« Il avance : une force le pousse »</T>
-      <Boite x={20} y={276} w={360} h={54} c={COL.R} f="#f0fdf4"/><T x={32} y={298} c={COL.R}>✓ Vrai</T><T x={32} y={320} w={600}>Vitesse constante : somme nulle</T>
     </svg>);
 }
 // 6. Référentiel galiléen

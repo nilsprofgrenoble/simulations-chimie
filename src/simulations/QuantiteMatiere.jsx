@@ -118,7 +118,7 @@ export function SimulationQuantiteMatiere() {
         <SvgMole/>
         <ul style={liste}>
           <li><strong>1 mol = 6,02 × 10²³ entités</strong> (atomes, molécules, ions). Constante d’Avogadro : N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</li>
-          <li><strong>Idée fausse</strong> : « une mole, c’est une masse ». <strong>Vrai</strong> : c’est un nombre d’entités. Comme la douzaine, mais en bien plus grand.</li>
+          <li>Comme la douzaine, mais en bien plus grand.</li>
         </ul></> },
     { id: 'mgluc', titre: 'Une molécule plus grosse', focus: ['scene', 'tableau'],
       texte: <>Le glucose a pour formule C₆H₁₂O₆ : <strong>6 atomes C, 12 atomes H et 6 atomes O</strong>. M(C) = 12,0{NB}g/mol, M(H) = 1,0{NB}g/mol et M(O) = 16,0{NB}g/mol.</>,
@@ -138,7 +138,7 @@ export function SimulationQuantiteMatiere() {
         {FMsomme}
         <ul style={liste}>
           <li><strong>M = masse d’une mole</strong>, en g/mol, lue dans le tableau périodique pour un atome. Molécule : somme des M des atomes, chacun multiplié par son indice.</li>
-          <li><strong>Idée fausse</strong> : « une mole pèse toujours pareil ». <strong>Vrai</strong> : même nombre d’entités, mais masse différente selon l’espèce. Un ion : on néglige la masse des électrons (M(Na⁺) ≈ M(Na)).</li>
+          <li>Un ion : on néglige la masse des électrons (M(Na⁺) ≈ M(Na)).</li>
         </ul></> },
     { id: 'nmg', titre: 'Un comprimé de vitamine C', focus: ['scene'],
       texte: <>Un comprimé contient une masse <strong>m = 500{NB}mg</strong> de vitamine C, de formule C₆H₈O₆, de masse molaire M = 176,0{NB}g/mol. Pour que les unités se simplifient, la masse doit être en grammes (1{NB}g = 1000{NB}mg).</>,
@@ -185,7 +185,6 @@ export function SimulationQuantiteMatiere() {
         <ul style={liste}>
           <li><strong>V<sub>m</sub> = volume d’une mole de gaz</strong> (L/mol) ; il dépend de T et de P, <strong>pas du gaz</strong> (gaz considéré parfait). Valeurs usuelles à 1013 hPa : 22,4 L/mol à 0 °C, 24,0 L/mol à 20 °C.</li>
           <li>Même volume, même T, même P : <strong>même nombre de molécules</strong>, quel que soit le gaz.</li>
-          <li><strong>Idée fausse</strong> : « un gaz plus lourd a un plus grand volume molaire ». <strong>Vrai</strong> : seule sa masse molaire change.</li>
         </ul></> },
     { id: 'nmel', titre: 'La composition d’un mélange', focus: ['scene'],
       texte: <>Pour connaître la composition d’un mélange, on calcule la quantité de matière de chaque constituant. Un mélange liquide contient <strong>18,0{NB}g d’eau</strong> (M = 18,0{NB}g/mol, soit n(eau) = 1,00{NB}mol) et <strong>23,0{NB}g d’éthanol</strong> C₂H₆O (M = 46,0{NB}g/mol).{FnM}</>,
@@ -201,7 +200,6 @@ export function SimulationQuantiteMatiere() {
         <SvgChemins/>
         <ul style={liste}>
           <li><strong>On choisit la relation selon ce qu’on connaît</strong> : m (solide ou liquide pesé), V d’un gaz avec V<sub>m</sub>, V d’un liquide avec ρ.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « je regarde l’unité de ce que j’ai : g, L ou mL ». <strong>Idée fausse</strong> : « plus de masse = plus de moles ». <strong>Vrai</strong> : n = m ÷ M dépend aussi de la masse molaire.</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

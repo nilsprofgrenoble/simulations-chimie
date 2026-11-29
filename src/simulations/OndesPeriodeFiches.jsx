@@ -32,8 +32,7 @@ export const FICHES = {
     <Formule><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac></Formule>
     {puces(<><strong>Période T</strong> (en s) : durée d’un motif complet, par exemple d’un maximum au maximum suivant.</>,
       <><strong>Fréquence f</strong> (en Hz = s⁻¹) : nombre d’oscillations par seconde. <strong>Plus T est grande, plus f est petite.</strong></>,
-      <><strong>Exemple</strong> : T = 0,25 s donne f = 1 ÷ 0,25 = 4 Hz (4 oscillations chaque seconde).</>,
-      <><strong>Idée fausse</strong> : « T et f augmentent ensemble ». <strong>Vrai</strong> : ce sont des inverses.</>)}
+      <><strong>Exemple</strong> : T = 0,25 s donne f = 1 ÷ 0,25 = 4 Hz (4 oscillations chaque seconde).</>)}
   </>,
   // Double périodicité
   double: <>
@@ -50,7 +49,7 @@ export const FICHES = {
       <text x="92" y="151" textAnchor="middle" fontSize="16" fontWeight="800" fill={ORANGE}>λ</text>
       <text x="150" y="248" textAnchor="middle" fontSize="13" fontWeight="700" fill={GRIS}>T : dans le temps ; λ : dans l’espace</text>
     </svg>
-    {puces(<><strong>Mnémo</strong> : T = le <strong>temps</strong>, λ = l’<strong>espace</strong>. Une onde périodique se répète dans les deux.</>,
+    {puces(<>Une onde périodique se répète dans les deux.</>,
       <>Deux points <strong>en phase</strong> vibrent à l’unisson : leur distance est un <strong>multiple de λ</strong> (λ, 2λ, 3λ…). <strong>En opposition</strong> : un multiple de λ plus une demi-longueur d’onde.</>,
       <>Pendant <strong>une période T</strong>, l’onde avance d’<strong>une longueur d’onde λ</strong>.</>)}
   </>,
@@ -68,8 +67,7 @@ export const FICHES = {
     <Formule><mi>c</mi><mo>=</mo><mfrac><mi>λ</mi><mi>T</mi></mfrac><mo>⇔</mo><mi>λ</mi><mo>=</mo><mi>c</mi><mo>·</mo><mi>T</mi></Formule>
     {puces(<>Vitesse = distance ÷ durée : en une période, la distance parcourue est <strong>λ</strong>, donc <strong>c = λ ÷ T</strong> (λ en m, T en s, c en m/s).</>,
       <>Avec f = 1 ÷ T : <strong>λ = c ÷ f</strong>. <strong>Notation</strong> : le programme note <em>v</em> la célérité d’une onde ; ici on la note <em>c</em>, à ne pas confondre avec la célérité de la lumière (3,0×10⁸ m/s).</>,
-      <><strong>Exemple</strong> : un son de fréquence 440 Hz dans l’air (c = 340 m/s) a pour longueur d’onde λ = 340 ÷ 440 ≈ 0,77 m.</>,
-      <><strong>Idée fausse</strong> : « λ ne dépend que de la source ». <strong>Vrai</strong> : elle dépend de T (source) <strong>et</strong> de c (milieu).</>)}
+      <><strong>Exemple</strong> : un son de fréquence 440 Hz dans l’air (c = 340 m/s) a pour longueur d’onde λ = 340 ÷ 440 ≈ 0,77 m.</>)}
   </>,
   // Qui décide de quoi
   decide: <>
@@ -90,7 +88,6 @@ export const FICHES = {
     </svg>
     {puces(<>La <strong>source</strong> fixe la période T (donc f) et l’amplitude A. Le <strong>milieu</strong> fixe la célérité c.</>,
       <>Donc <strong>λ = c·T</strong> est une conséquence : même milieu, T doublée ⇒ λ doublée (c ne bouge pas).</>,
-      <><strong>Exemple</strong> : à c = 50 cm/s, T passe de 0,40 s à 0,20 s : λ passe de 20 cm à 10 cm.</>,
-      <><strong>Idée fausse</strong> : « une onde plus haute va plus vite ». <strong>Vrai</strong> : l’amplitude ne change ni T, ni c, ni λ.</>)}
+      <><strong>Exemple</strong> : à c = 50 cm/s, T passe de 0,40 s à 0,20 s : λ passe de 20 cm à 10 cm.</>)}
   </>,
 };

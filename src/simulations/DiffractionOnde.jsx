@@ -124,7 +124,7 @@ export function SimulationDiffractionOnde() {
         expl: 'La diffraction dépend du rapport entre λ et a : à ouverture donnée, elle est d’autant plus marquée que λ est grande. Elle ne dépend donc pas que de a, elle ne diminue pas quand λ augmente, et il ne faut pas confondre λ et a : c’est une petite ouverture, mais une grande longueur d’onde, qui étalent le plus.',
         indice: 'Comparez les deux dessins pour λ = 1 cm et λ = 2 cm, avec la même ouverture a = 4 cm : dans lequel les ondes s’étalent-elles le plus ?' } },
     { id: 'theta', titre: 'L’angle caractéristique θ',
-      retenirTitre: 'La diffraction : l’onde s’étale', retenir: <><SvgCarteDiffraction/><ul style={UL}><li>Une onde qui rencontre une <strong>ouverture ou un obstacle de petite taille</strong> s’étale : c’est la <strong>diffraction</strong>.</li><li>Elle est d’autant plus marquée que a est <strong>petite</strong> et λ <strong>grande</strong> : marquée si a est de l’ordre de λ ou plus petite, négligeable si λ ≪ a (même unité pour les deux).</li><li>Mémo : <strong>« petite ouverture, grande diffraction »</strong> ; on <strong>entend</strong> derrière une porte (λ sonore grande) sans <strong>voir</strong> (λ lumineuse minuscule).</li></ul></> ,
+      retenirTitre: 'La diffraction : l’onde s’étale', retenir: <><SvgCarteDiffraction/><ul style={UL}><li>Une onde qui rencontre une <strong>ouverture ou un obstacle de petite taille</strong> s’étale : c’est la <strong>diffraction</strong>.</li><li>Elle est d’autant plus marquée que a est <strong>petite</strong> et λ <strong>grande</strong> : marquée si a est de l’ordre de λ ou plus petite, négligeable si λ ≪ a (même unité pour les deux).</li></ul></> ,
       texte: <>Les deux traits rouges en tirets marquent les directions des <strong>premières extinctions</strong>, où l’onde s’annule. L’angle <strong>θ</strong> qu’elles font avec l’axe est l’<strong>angle caractéristique de diffraction</strong>. Pour un petit angle (λ petite devant a), exprimé en radians, <strong>θ = frac(λ|a)</strong>, avec λ et a dans la même unité. Ici a = 4{NB}cm et λ = 1{NB}cm.</>,
       tache: { type: 'num', carnet: false, q: 'Angle caractéristique θ (en rad)', unite: 'rad', vrai: 0.25, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         bloque: surRef ? null : 'Rétablissez d’abord a = 4 cm et λ = 1 cm avec le bouton « Rétablir » sous le dessin.',
@@ -138,7 +138,6 @@ export function SimulationDiffractionOnde() {
         <ul style={UL}>
           <li>θ : angle de la <strong>première extinction</strong> avec l’axe, en <strong>radians</strong> ; λ et a dans la même unité.</li>
           <li>Valable si λ ≪ a (petits angles).</li>
-          <li>Mémo : <strong>« petit a, grand θ »</strong>. Idée fausse : « θ se calcule en degrés ». Vrai : en radians.</li>
         </ul></>,
       texte: <>On compare λ et a, dans la même unité, pour quatre situations (valeurs de référence, ordres de grandeur). Pour le son, λ = frac(v|f) avec une célérité v = 340{NB}m/s dans l’air.</>,
       tache: { type: 'qcm', q: 'Dans quelle situation la diffraction est-elle la plus marquée ?', ...Q.table,
@@ -180,7 +179,6 @@ export function SimulationDiffractionOnde() {
         <ul style={UL}>
           <li><strong>L</strong> : largeur de la tache centrale, mesurée <strong>entre les centres des deux premiers creux</strong> du profil d’intensité.</li>
           <li>Avec θ = frac(λ|a), on obtient aussi L = frac(2 λ D|a) : fente plus fine, tache plus large.</li>
-          <li>Mémo : <strong>« la demi-largeur frac(L|2) est vue sous θ »</strong>. Idée fausse : mesurer au bord de la tache saturée. Vrai : au centre des creux.</li>
         </ul></>,
       texte: <>On remplace la fente par une autre, de largeur inconnue, avec le même laser (λ = 532{NB}nm) et le même écran (D = 2,00{NB}m). La tache centrale a maintenant pour largeur L = {L_AUTRE}{NB}mm. Comme θ = frac(λ|a) et θ = frac(L|2 D), on a <strong>L = frac(2 λ D|a)</strong>.</>,
       tache: { type: 'num', q: 'Largeur a de cette fente (en µm)', unite: 'µm', vrai: A_AUTRE, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,

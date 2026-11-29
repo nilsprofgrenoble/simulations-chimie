@@ -170,7 +170,6 @@ export function SimulationLoiNewtonThermostat() {
         <ul style={ULS}>
           <li><strong>Loi de Newton</strong> : φ = h S (T_ext − T), avec φ le flux <strong>reçu</strong> par le système (en W).</li>
           <li>Système incompressible, de température uniforme, avec h et T_ext constants : <strong>ΔU = C ΔT = Q = φ Δt</strong> sur une durée Δt courte, pendant laquelle φ varie peu (C en J·K⁻¹).</li>
-          <li>Moyen de s’en souvenir : <strong>« l’énergie passe du chaud vers le froid, d’autant plus fort que l’écart est grand »</strong>. Idée fausse : « le flux reste constant ». Vrai : il est proportionnel à l’écart T_ext − T, donc il diminue quand T se rapproche de T_ext.</li>
         </ul></>,
       texte: <>Le flux φ dépend de T : il change dès que T change, donc le bilan précédent n’est valable que sur une durée très courte. Quand Δt tend vers 0, {eDeltaTDeltat} devient la dérivée de T et le bilan s’écrit à chaque instant :{FEquDiff}On divise par C et on pose τ = frac(C|h × S), appelé <strong>temps caractéristique</strong> (ou constante de temps).</>,
       tache: { type: 'qcm', q: 'Quelle équation différentielle vérifie la température T(t) du café ?', options: Q.equation.options, bonne: 0,
@@ -195,7 +194,6 @@ export function SimulationLoiNewtonThermostat() {
         <ul style={ULS}>
           <li>Bilan à chaque instant : C × <FormuleEnLigne>{dTdt}</FormuleEnLigne> = h S (T_ext − T), soit {eEqTau} avec <strong>τ = frac(C|h S)</strong>.</li>
           <li>Avec T(0) = T_0 : <FormuleEnLigne><mi>T</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo>{Text}<mo>+</mo><mi>A</mi><mo>×</mo>{expo}</FormuleEnLigne>, avec <FormuleEnLigne><mi>A</mi><mo>=</mo>{T0}<mo>−</mo>{Text}</FormuleEnLigne>.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce vers quoi on tend (T_ext), plus un écart initial qui s’éteint en exponentielle »</strong>. Idée fausse : « T atteint T_ext à un instant précis ». Vrai : T s’en approche sans jamais l’atteindre exactement.</li>
         </ul></>,
       texte: <>La solution est {FSolution}Le graphique montre T(t) pour le café (T_0 = 80{NB}°C, T_ext = 20{NB}°C, τ = 31{NB}min). Avec le menu « Aller à », placez t = τ et lisez T dans le panneau Mesures.</>,
       tache: { type: 'num', q: 'À t = τ, quel pourcentage de l’écart initial (T_0 − T_ext) reste-t-il, c’est-à-dire quelle est la valeur de (T − T_ext) divisée par (T_0 − T_ext), en % ?', unite: '%', vrai: 100 * Math.exp(-1), tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -217,7 +215,6 @@ export function SimulationLoiNewtonThermostat() {
         <ul style={ULS}>
           <li><strong>τ = frac(C|h S)</strong> : des J·K⁻¹ divisés par des W·K⁻¹ donnent des <strong>secondes</strong>.</li>
           <li>À t = τ, il reste <strong>37 %</strong> de l’écart initial (63 % parcourus) ; la tangente à l’origine coupe l’asymptote T_ext à t = τ ; à t = 5τ, il reste moins de <strong>1 %</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« 63 – 37, et 5τ pour finir »</strong>. Idée fausse : « au bout de τ, l’équilibre est atteint ». Vrai : il reste encore 37 % de l’écart.</li>
         </ul></>,
       texte: <>On verse maintenant dans la même tasse 0,20{NB}kg d’eau à T_0 = 4{NB}°C, dans la même pièce (T_ext = 20{NB}°C). C et h × S sont inchangés : τ = 31{NB}min. L’équation différentielle et sa solution gardent exactement la même forme ; seule la valeur de T_0 change.</>,
       tache: { type: 'num', q: 'Température T de cette eau au bout de t = 60 min, en °C (3 chiffres significatifs)', unite: '°C', vrai: M.temperature(60, 4, 20, S0.tau), tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -231,7 +228,6 @@ export function SimulationLoiNewtonThermostat() {
         <SvgCarteChauffage/>
         <ul style={ULS}>
           <li>Même équation {eEqTau} et même solution, que T_0 soit supérieure (refroidissement) ou inférieure (chauffage) à T_ext ; seul le signe de T_0 − T_ext change : φ &lt; 0 si le système cède, φ &gt; 0 s’il reçoit.</li>
-          <li>Moyen de s’en souvenir : <strong>« T file toujours vers T_ext »</strong>. Idée fausse : « un liquide froid suit une autre loi ».</li>
         </ul></>,
       texte: <>Retour au café (T_0 = 80{NB}°C, T_ext = 20{NB}°C). La courbe en tirets est celle de la tasse nue de 0,20{NB}kg. Choisissez dans les menus une autre isolation ou une autre masse de café : la courbe en trait plein se déplace. Essayez, puis répondez. (La valeur de h × S est fournie pour chaque isolation et gardée la même quand on change la masse ; en réalité, la surface change un peu avec le volume.)</>,
       tache: { type: 'qcm', q: <>On remplace la tasse nue (h × S = 0,45{NB}W·K⁻¹) par un mug isotherme (h × S = 0,06{NB}W·K⁻¹), avec le même café. Que devient τ ?</>, options: Q.influence.options, bonne: 0,
@@ -244,7 +240,6 @@ export function SimulationLoiNewtonThermostat() {
         <ul style={ULS}>
           <li><strong>τ = frac(C|h S)</strong> : τ augmente avec la capacité thermique C (plus de liquide) et quand h S diminue (meilleure isolation).</li>
           <li>τ ne dépend <strong>ni de T_0 ni de T_ext</strong> : ces températures fixent le point de départ et la valeur finale, pas la durée.</li>
-          <li>Moyen de s’en souvenir : <strong>« gros et bien isolé = lent »</strong>. Idée fausse : « mieux isoler change la température finale ». Vrai : elle reste T_ext ; seule la durée change.</li>
         </ul></>,
       texte: <>Un bécher contenant 0,10{NB}kg d’eau à T_0 = 20{NB}°C est plongé dans un bain thermostaté à T_ext = 60{NB}°C. Un thermomètre relève la température T toutes les minutes (points simulés par ordinateur, avec un peu de bruit de mesure). Déplacez le curseur le long des points. Ici le liquide se réchauffe : même équation, T_0 &lt; T_ext. Quelle est la valeur de τ ?</>,
       tache: { type: 'num', q: 'Temps caractéristique τ de ce système, en minutes', unite: 'min', vrai: ACQ.tau, tol: M.TOL_TAU, affiche: v => nbf(v, 1),

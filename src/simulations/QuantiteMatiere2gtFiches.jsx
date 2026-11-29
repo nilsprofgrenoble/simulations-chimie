@@ -44,7 +44,6 @@ export function FicheBalance() {
       <ul style={liste}>
         <li><strong>Le tas divisé par un objet = le nombre d’objets.</strong> N : nombre d’objets ; m : masse du tas ; m<sub>entité</sub> : masse d’un seul objet.</li>
         <li>Les deux masses doivent être dans la <strong>même unité</strong> (1 kg = 1000 g).</li>
-        <li><strong>Idée fausse</strong> : « pour compter, il faut tout compter un par un ». <strong>Vrai</strong> : si les objets sont identiques, la balance compte pour nous.</li>
       </ul>
     </div>
   );
@@ -72,7 +71,6 @@ export function FicheMole() {
       <ul style={liste}>
         <li><strong>1 mol = 6,02 × 10²³ entités</strong> (atomes, molécules ou ions). Ce nombre s’appelle la constante d’Avogadro : N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</li>
         <li><strong>Mole = paquet</strong>, comme la douzaine : 2 douzaines = 24 œufs, 2 moles = 2 paquets d’entités.</li>
-        <li><strong>Idée fausse</strong> : « une mole est une masse ». <strong>Vrai</strong> : c’est un nombre d’entités, le même pour tous les atomes.</li>
       </ul>
     </div>
   );
@@ -156,7 +154,6 @@ export function FicheMasseEntite() {
         <li>La <strong>formule brute</strong> donne le nombre d’atomes de chaque sorte : CO₂ = 1 atome C + 2 atomes O.</li>
         <li><strong>Masse d’une entité = somme des masses de tous ses atomes</strong> (chaque masse est multipliée par le nombre d’atomes).</li>
         <li>Pour additionner, il faut la <strong>même puissance de 10</strong> : 3,0 × 10⁻²⁷ = 0,30 × 10⁻²⁶.</li>
-        <li><strong>Idée fausse</strong> : « la molécule pèse comme un seul atome ». <strong>Vrai</strong> : on additionne tous les atomes.</li>
       </ul>
     </div>
   );
@@ -192,7 +189,6 @@ export function FicheChaine() {
       <ul style={liste}>
         <li><strong>Trois étapes</strong> : (1) masse en kg ; (2) N = m ÷ masse d’une entité ; (3) n = N ÷ N<sub>A</sub>.</li>
         <li>Chaque étape garde son <strong>unité</strong> : kg, puis un nombre d’entités, puis des mol.</li>
-        <li><strong>Moyen de s’en souvenir</strong> : « balance → nombre → paquets ».</li>
       </ul>
     </div>
   );

@@ -105,8 +105,6 @@ export function SimulationCouleurs() {
         <SvgAdditive/>
         <ul style={liste}>
           <li><strong>Synthèse additive</strong> : on ajoute des lumières (écrans, projecteurs). Primaires : <strong>rouge, vert, bleu</strong>.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « additive : on ajoute, on éclaircit ».</li>
-          <li><strong>Idée fausse</strong> : « rouge + vert = marron, comme avec des peintures ». <strong>Vrai</strong> : avec des lumières, rouge + vert = jaune.</li>
         </ul></>,
       texte: <>Deux lumières colorées sont dites <strong>complémentaires</strong> quand leur superposition donne du <strong>blanc</strong>. Un écran est éclairé par une lumière <strong>bleue</strong> et par une seconde lumière dont tu choisis la couleur. Trouve celle qui donne du blanc.</>,
       tache: { type: 'action', ok: complOk, consigne: 'Choisis la seconde lumière pour que la zone commune soit blanche.' } },
@@ -116,8 +114,6 @@ export function SimulationCouleurs() {
         <SvgComplementaires/>
         <ul style={liste}>
           <li>Deux couleurs sont <strong>complémentaires</strong> si leurs lumières, ajoutées, donnent du blanc : rouge–cyan, vert–magenta, bleu–jaune.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « la complémentaire d’une primaire, ce sont les deux autres ensemble ».</li>
-          <li><strong>Idée fausse</strong> : « la complémentaire du bleu est le rouge ». <strong>Vrai</strong> : c’est le jaune (rouge + vert).</li>
         </ul></>,
       texte: <>Un <strong>filtre coloré</strong> est une plaque transparente qui laisse passer certaines radiations et <strong>absorbe</strong> les autres. On le place devant une lampe de lumière blanche (rouge + vert + bleu). Essaie les trois filtres et compare la lumière reçue et la lumière transmise.</>,
       tache: { type: 'action', ok: filtresOk, consigne: 'Essaie le filtre jaune, le filtre cyan et le filtre magenta.' } },
@@ -133,8 +129,6 @@ export function SimulationCouleurs() {
         <SvgSoustractive/>
         <ul style={liste}>
           <li><strong>Synthèse soustractive</strong> : filtres, encres ou peintures <strong>retirent</strong> des radiations à une lumière blanche. Primaires : <strong>cyan, magenta, jaune</strong>.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « soustractive : on retire, on assombrit ».</li>
-          <li><strong>Idée fausse</strong> : « deux filtres donnent plus de lumière qu’un seul ». <strong>Vrai</strong> : chaque filtre ajouté laisse passer moins de lumière.</li>
         </ul></>,
       texte: <>Une tomate éclairée en lumière blanche paraît <strong>rouge</strong>. La lumière blanche contient du rouge, du vert et du bleu. Un objet opaque <strong>absorbe</strong> une partie de la lumière reçue et <strong>diffuse</strong> le reste dans toutes les directions : c’est la lumière diffusée qui arrive à l’œil. Dans notre modèle simplifié, chaque radiation (rouge, vert, bleu) est soit entièrement diffusée, soit entièrement absorbée.</>,
       tache: { type: 'qcm', ...QCM.opaque } },
@@ -144,8 +138,6 @@ export function SimulationCouleurs() {
         <SvgModeles/>
         <ul style={liste}>
           <li>Source qui <strong>émet</strong> de la lumière : synthèse <strong>additive</strong> (R, V, B). Matière qui <strong>absorbe</strong> de la lumière blanche : synthèse <strong>soustractive</strong> (C, M, J).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « je regarde une source : j’additionne ; je regarde une surface : je soustrais ».</li>
-          <li><strong>Idée fausse</strong> : « un seul modèle suffit pour toutes les situations ». <strong>Vrai</strong> : on choisit le modèle selon la situation.</li>
         </ul></>,
       texte: <>Un citron éclairé en lumière blanche paraît jaune : il diffuse le rouge et le vert, et absorbe le bleu. On l’éclaire maintenant avec une lampe qui n’envoie que du <strong>rouge</strong>, dans une pièce sans autre lumière.</>,
       tache: { type: 'qcm', ...QCM.coloree } },
@@ -155,8 +147,6 @@ export function SimulationCouleurs() {
         <SvgObjet/>
         <ul style={liste}>
           <li>Lumière diffusée = lumière reçue <strong>moins</strong> lumière absorbée : l’œil ne voit que ce que l’objet <strong>renvoie</strong>. Un objet rouge diffuse le rouge et absorbe le vert et le bleu (dans le modèle idéal à trois bandes, il absorbe la complémentaire de sa couleur).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « on ne voit que ce qui est renvoyé ».</li>
-          <li><strong>Idée fausse</strong> : « un objet a une couleur propre, toujours la même ». <strong>Vrai</strong> : sa couleur dépend de la lumière qui l’éclaire.</li>
         </ul></>,
       texte: <>Un <strong>verre rouge</strong> est transparent : il <strong>transmet</strong> le rouge et absorbe le vert et le bleu. On l’éclaire avec une lampe qui n’envoie que du <strong>vert</strong>, puis on regarde de l’autre côté du verre.</>,
       tache: { type: 'qcm', ...QCM.verre } },
@@ -166,8 +156,6 @@ export function SimulationCouleurs() {
         <SvgPhenomenes/>
         <ul style={liste}>
           <li><strong>Absorbée</strong> : l’énergie lumineuse est transformée en chaleur. <strong>Diffusée</strong> : renvoyée dans toutes les directions (on voit l’objet). <strong>Transmise</strong> : elle traverse un milieu transparent.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « absorbé = chaleur, diffusé = vu, transmis = traversé ».</li>
-          <li><strong>Idée fausse</strong> : « un filtre coloré ajoute de la couleur à la lumière ». <strong>Vrai</strong> : il ne fait que retirer des radiations.</li>
         </ul></>,
       texte: <>Un ballon paraît <strong>magenta</strong> en lumière blanche. On dispose de quatre lampes, qui n’envoient chacune qu’une seule couleur, et d’une pièce sans autre lumière. On veut que le ballon paraisse <strong>noir</strong>.</>,
       tache: { type: 'qcm', ...QCM.ballon } },
@@ -347,7 +335,6 @@ export function SimulationCouleurs() {
       <SvgObjet/>
       <ul style={liste}>
         <li>Lumière diffusée = lumière reçue <strong>moins</strong> lumière absorbée. Un objet rouge diffuse le rouge et absorbe le vert et le bleu (dans le modèle idéal à trois bandes).</li>
-        <li><strong>Moyen de s’en souvenir</strong> : « on ne voit que ce qui est renvoyé ».</li>
       </ul>
     </ARetenir>);
 

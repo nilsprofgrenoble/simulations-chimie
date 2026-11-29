@@ -101,8 +101,6 @@ export function SimulationSavonAmphiphile() {
         <SvgAmphiphile/>
         <ul style={liste}>
           <li><strong>Amphiphile</strong> = une <strong>tête polaire hydrophile</strong> (elle aime l’eau) + une <strong>chaîne apolaire lipophile</strong> (elle aime les graisses).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « la tête aime l’eau, la queue aime le gras ».</li>
-          <li><strong>Idée fausse</strong> : « la chaîne C–H attire un peu l’eau ». <strong>Vrai</strong> : elle est apolaire et insoluble dans l’eau.</li>
         </ul></>,
       texte: <>Ici, la tête est en bleu, la chaîne en orange. Compare l’ion stéarate avec l’<strong>ion éthanoate</strong> (ou acétate) CH₃–COO⁻ : sa tête est la même.</>,
       tache: { type: 'qcm', ...QCM.courte } },
@@ -115,8 +113,6 @@ export function SimulationSavonAmphiphile() {
         <SvgSurface/>
         <ul style={liste}>
           <li>Les ions se placent à la surface de l’eau : <strong>tête dans l’eau, queue hors de l’eau</strong> (dans l’air, ou dans l’huile s’il y en a une).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « la tête plonge, la queue dépasse ».</li>
-          <li><strong>Idée fausse</strong> : « les ions flottent au hasard ». <strong>Vrai</strong> : à une interface eau/air ou eau/huile, les ions s’orientent ainsi.</li>
         </ul></>,
       texte: <>Quand il y a davantage de savon, tous les ions ne trouvent plus de place à la surface : ceux qui restent dans l’eau, avec leur chaîne apolaire en contact avec les molécules d’eau, s’<strong>assemblent</strong> d’une façon particulière : on parle de <strong>micelles</strong>. (Ici, on décrit une micelle sans compter les ions : c’est un modèle qualitatif.)</>,
       tache: { type: 'qcm', ...QCM.micelle } },
@@ -126,8 +122,6 @@ export function SimulationSavonAmphiphile() {
         <SvgMicelle/>
         <ul style={liste}>
           <li>Dans l’eau, les ions forment des <strong>micelles</strong> : <strong>têtes dehors (côté eau), chaînes dedans (à l’abri de l’eau)</strong>.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « têtes dehors, queues dedans ».</li>
-          <li><strong>Idée fausse</strong> : « les chaînes sont au contact de l’eau ». <strong>Vrai</strong> : les chaînes sont au centre, les têtes seules touchent l’eau.</li>
         </ul></>,
       texte: <>Voici une goutte d’huile, c’est-à-dire une <strong>salissure grasse</strong> : ses molécules sont apolaires. Des ions carboxylate se trouvent autour, sans orientation précise pour l’instant.</>,
       tache: { type: 'qcm', ...QCM.insertion } },
@@ -143,8 +137,6 @@ export function SimulationSavonAmphiphile() {
         <SvgLavage/>
         <ul style={liste}>
           <li>Salissure grasse (apolaire) : les <strong>chaînes s’insèrent</strong> dans la goutte, les <strong>têtes restent côté eau</strong> ; la salissure se détache et se retrouve <strong>piégée dans une micelle</strong>, dispersée dans l’eau, puis <strong>emportée au rinçage</strong>.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « insérer, détacher, rincer ».</li>
-          <li><strong>Idée fausse</strong> : « le savon dissout ou détruit l’huile ». <strong>Vrai</strong> : l’huile reste intacte ; elle est seulement entourée et emportée.</li>
         </ul></>,
       texte: <>Les espèces amphiphiles ne servent pas qu’à laver : on les appelle des <strong>tensioactifs</strong>. Pense à la mayonnaise, mélange d’huile et d’eau qui ne se sépare pas.</>,
       tache: { type: 'qcm', ...QCM.applications } },
@@ -155,8 +147,6 @@ export function SimulationSavonAmphiphile() {
         <ul style={liste}>
           <li>Les <strong>tensioactifs</strong> sont des espèces amphiphiles : <strong>lessives, gels douche, shampoings, produits vaisselle, cosmétiques</strong> et émulsifiants alimentaires (<strong>lécithine</strong> du jaune d’œuf).</li>
           <li>Les savons s’obtiennent à partir de corps gras : c’est l’objet d’un TP de synthèse.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « une tête, une queue, mille usages ».</li>
-          <li><strong>Idée fausse</strong> : « un tensioactif ne sert qu’à laver ». <strong>Vrai</strong> : il sert aussi à émulsionner (mayonnaise) et à former des mousses.</li>
         </ul></>,
       texte: <>Dernier test : reconnaître une entité amphiphile à partir de sa formule semi-développée.</>,
       tache: { type: 'qcm', ...QCM.bilan } },
@@ -345,7 +335,6 @@ export function SimulationSavonAmphiphile() {
       <SvgApplications/>
       <ul style={liste}>
         <li>Les <strong>tensioactifs</strong> sont des espèces amphiphiles : lessives, gels douche, shampoings, produits vaisselle, cosmétiques, émulsifiants alimentaires (lécithine).</li>
-        <li><strong>Moyen de s’en souvenir</strong> : « une tête, une queue, mille usages ».</li>
       </ul>
     </ARetenir>);
 

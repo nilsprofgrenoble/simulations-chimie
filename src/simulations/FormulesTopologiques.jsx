@@ -180,7 +180,6 @@ export function SimulationFormulesTopologiques() {
         <ul style={ULS}>
           <li>Chaque <strong>sommet</strong> et chaque <strong>bout de trait</strong> est un atome de <strong>carbone</strong> ; les H ne sont <strong>pas dessinés</strong>.</li>
           <li>On les retrouve : un carbone fait <strong>toujours 4 liaisons</strong> (trait double = 2). Ce qui manque, ce sont des H.</li>
-          <li>Moyen de s’en souvenir : <strong>« 4 liaisons par C : le reste, ce sont des H »</strong>. Idée fausse : « un bout de trait est un atome d’hydrogène ». Vrai : c’est un carbone (CH₃ s’il est en bout de chaîne).</li>
         </ul></>,
       texte: <>Une <strong>formule semi-développée</strong> écrit l’enchaînement des atomes de carbone avec les hydrogènes liés à chacun (CH₃, CH₂, CH…). Dans une formule topologique, un <strong>trait double</strong> entre deux carbones est une double liaison C=C. Rappel : chaque carbone fait 4 liaisons.</>,
       tache: { type: 'qcm', q: 'Quelle est la formule semi-développée de cette molécule ?', ...Q.semi,
@@ -198,7 +197,6 @@ export function SimulationFormulesTopologiques() {
         {FAlcane}
         <ul style={ULS}>
           <li>À même nombre de carbones : une chaîne saturée a le <strong>maximum d’H</strong> ; une <strong>double liaison C=C</strong> ou un <strong>cycle</strong> fait perdre <strong>2 H</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« 1 C=C ou 1 cycle = 2 H en moins »</strong>. Idée fausse : « un cycle ne change pas le nombre d’H ». Vrai : en refermant la chaîne, on supprime 2 H.</li>
         </ul></>,
       texte: <>Le groupe caractéristique hydroxyle –OH (alcool) s’écrit toujours en toutes lettres dans une formule topologique, avec son atome d’hydrogène. L’oxygène forme 2 liaisons. Le squelette carboné de cette molécule compte 4 atomes de carbone.</>,
       tache: { type: 'num', q: 'Combien d’atomes d’hydrogène la molécule compte-t-elle en tout, y compris celui du groupe –OH ?', unite: 'atomes d’hydrogène', vrai: 10, tol: 0, carnet: false, affiche: v => String(v),
@@ -216,7 +214,6 @@ export function SimulationFormulesTopologiques() {
         <SvgNomCarte/>
         <ul style={ULS}>
           <li>Nom = <strong>ramification(s) + chaîne principale + terminaison</strong>. La chaîne principale est la <strong>plus longue</strong> (elle contient la double liaison et le carbone du –OH s’il y en a) ; on la numérote pour avoir les plus petits numéros.</li>
-          <li>Moyen de s’en souvenir : <strong>« la plus longue chaîne donne le nom, le reste est ramification »</strong>. Idée fausse : « la chaîne principale est celle qui est dessinée en ligne droite ». Vrai : c’est la plus longue, même pliée sur le dessin.</li>
         </ul></>,
       texte: <>Passons du nom au dessin. Le <strong>constructeur</strong> (menus déroulants) dessine la molécule choisie et écrit ses formules brute et semi-développée. Réglez les menus pour représenter le <strong>3-méthylbut-1-ène</strong>. Un carbone ne peut jamais avoir plus de 4 liaisons : le constructeur le signale.</>,
       tache: { type: 'action', ok: okConstruire, consigne: 'Objectif : représenter le 3-méthylbut-1-ène avec le constructeur.' } },
@@ -227,7 +224,7 @@ export function SimulationFormulesTopologiques() {
         indice: 'Pour chaque molécule, comptez les carbones puis les hydrogènes (4 liaisons par carbone) : les formules brutes sont-elles égales ?' } },
     { id: 'meme', titre: 'Même molécule ou isomères ?', focus: ['scene'],
       retenirTitre: 'À RETENIR : ISOMÈRES DE CONSTITUTION',
-      retenir: <><SvgIsomeresCarte/><ul style={ULS}><li>Des <strong>isomères de constitution</strong> ont la <strong>même formule brute</strong> mais un <strong>enchaînement d’atomes différent</strong>. Plier, retourner ou tourner le dessin ne change pas la molécule.</li><li>Pour comparer : chercher la <strong>chaîne la plus longue</strong> et les <strong>ramifications</strong>.</li><li>Moyen de s’en souvenir : <strong>« même formule, autre enchaînement »</strong>. Idée fausse : « même formule brute, donc même molécule ».</li></ul></> ,
+      retenir: <><SvgIsomeresCarte/><ul style={ULS}><li>Des <strong>isomères de constitution</strong> ont la <strong>même formule brute</strong> mais un <strong>enchaînement d’atomes différent</strong>. Plier, retourner ou tourner le dessin ne change pas la molécule.</li><li>Pour comparer : chercher la <strong>chaîne la plus longue</strong> et les <strong>ramifications</strong>.</li></ul></> ,
       texte: <>Voici deux dessins A et B. Pour comparer deux molécules, on regarde l’enchaînement des atomes (qui est lié à qui), pas l’allure du dessin.</>,
       tache: { type: 'qcm', q: 'Que représentent A et B ?', ...Q.meme,
         expl: 'Dans les deux dessins, 4 carbones s’enchaînent en une seule ligne, sans ramification : c’est le butane. Plier ou retourner le dessin ne change pas l’enchaînement. Pour que ce soient deux isomères, il faudrait un enchaînement différent (comme une ramification), et les formules brutes sont ici identiques (C₄H₁₀).',
@@ -251,7 +248,6 @@ export function SimulationFormulesTopologiques() {
           <li><strong>Isomères de chaîne</strong> : le squelette carboné change (longueur, ramification), le groupe reste de même nature. <strong>Isomères de position</strong> : même squelette, le groupe ou la double liaison change de place.</li>
           <li>But-1-ène et cyclobutane : isomères de constitution, mais ni de chaîne ni de position ici (la nature de la liaison change).</li>
           <li>Pour dénombrer : on classe d’abord par <strong>squelette</strong>, puis on déplace le groupe ou la double liaison, et on n’oublie pas les <strong>cycles</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« d’abord le squelette, ensuite la position »</strong>.</li>
         </ul></>,
       texte: <>Vous savez lire une formule topologique (carbones aux sommets, H implicites, 4 liaisons par carbone), passer à la formule semi-développée et à la formule brute, nommer ou représenter une molécule avec des règles fournies, et trouver des isomères de constitution. Passez à l’exploration (constructeur et vérificateur d’isomérie) ou tentez les deux défis.</>, tache: null },
   ];

@@ -86,8 +86,6 @@ export function SimulationChargeTensioactifs() {
         <ul style={puces}>
           <li>Un tensioactif ionique est un <strong>sel</strong> : dans l’eau, il se dissocie en un <strong>ion à longue queue</strong> et un <strong>contre-ion</strong>.</li>
           <li>On lit la famille sur l’<strong>ion qui porte la chaîne R</strong> : sa charge dit anionique (−) ou cationique (+).</li>
-          <li>Moyen de s’en souvenir : <strong>« on lit l’ion à longue queue, on oublie le contre-ion »</strong>.</li>
-          <li><strong>Idée fausse :</strong> « un ion + et un ion − dans la formule, donc un zwitterionique ». <strong>Vrai :</strong> le contre-ion n’appartient pas à la tête ; un zwitterionique porte les deux charges sur la même molécule.</li>
         </ul></>,
       texte: <>On écrit souvent les sels sans les charges. Voici deux formules condensées, où <strong>R</strong> est une longue chaîne carbonée : R–N(CH₃)₃Br (c’est le CTAB, avec le brome sous forme de bromure) et R–COONa (un savon, par exemple le palmitate de sodium).</>,
       tache: { type: 'qcm', q: 'Quelles sont les familles de R–N(CH₃)₃Br et de R–COONa ?', ...QCM.ecritures,
@@ -98,7 +96,6 @@ export function SimulationChargeTensioactifs() {
         <ul style={puces}>
           <li>Un tensioactif <strong>anionique</strong> ou <strong>cationique</strong> n’a <strong>qu’une sorte</strong> de charge : − (anionique) ou + (cationique). Les zwitterioniques, ioniques eux aussi, en portent deux sortes.</li>
           <li>Sa charge est permanente (sulfate, ammonium quaternaire) ou dépend du pH (carboxylate d’un savon, ammonium primaire).</li>
-          <li>Moyen de s’en souvenir : <strong>« une seule couleur à la fois »</strong>.</li>
         </ul></>,
       texte: <>Voici maintenant la <strong>dodécylbétaïne</strong> R–N⁺(CH₃)₂–CH₂–COO⁻, un tensioactif <strong>zwitterionique</strong> (on dit aussi amphotère), donc ionique lui aussi. Sa tête compte deux groupes : un ammonium quaternaire (+), et un groupe carboxyle (pK<sub>a</sub> voisin de 2). À pH 7, regardez ses deux groupes.</>,
       tache: { type: 'qcm', q: 'À pH 7, la tête de la bétaïne est-elle sans aucune charge ?', ...QCM.betaine,
@@ -109,7 +106,6 @@ export function SimulationChargeTensioactifs() {
         <ul style={puces}>
           <li>Un zwitterionique (amphotère) porte <strong>les deux sortes de charges</strong> sur la même tête : sa charge nette peut être nulle sans que la tête soit sans charge.</li>
           <li>Un non ionique, lui, ne porte <strong>aucune</strong> charge.</li>
-          <li>Moyen de s’en souvenir : <strong>« neutre ≠ sans charge »</strong>.</li>
         </ul></>,
       texte: <>Voici le diagramme de prédominance de la dodécylbétaïne. Le groupe ammonium quaternaire est toujours +. Le groupe carboxyle, de pK<sub>a</sub> voisin de <strong>2</strong>, est neutre (COOH) en dessous de 2 et chargé − (COO⁻) au-dessus. Là où les deux charges sont présentes, la zone est violette.</>,
       tache: { type: 'qcm', q: 'Comment évolue la charge nette de la bétaïne de pH 0 à pH 14 ?', ...QCM.betaineAcide,
@@ -128,13 +124,12 @@ export function SimulationChargeTensioactifs() {
         <ul style={puces}>
           <li>Un <strong>zwitterionique</strong> (amphotère) peut porter les deux sortes de charges ; son signe net peut changer avec le pH (+ en milieu acide, − en milieu basique pour la N-dodécyl-β-alanine).</li>
           <li>La <strong>bétaïne</strong> ne devient jamais globalement négative.</li>
-          <li>Moyen de s’en souvenir : <strong>« zwitterionique = deux sortes de charges possibles »</strong>.</li>
         </ul></>,
       texte: <>Les tensioactifs <strong>non ioniques</strong> n’ont aucun groupe qui se charge : le dodécanol éthoxylé (chaîne de motifs O–CH₂–CH₂ terminée par OH) ou le monolaurate de sorbitane (plusieurs groupes OH). Leur charge est nulle à tout pH.</>,
       tache: { type: 'qcm', q: 'Comment une tête sans charge peut-elle être soluble dans l’eau ?', ...QCM.nonionique,
         expl: 'Les atomes d’oxygène et les groupes OH de la tête forment des liaisons hydrogène avec l’eau. La solubilité vient de ces liaisons, pas d’une charge, et ne dépend pas du pH.', indice: 'Quels atomes de la tête peuvent former des liaisons hydrogène avec H₂O ?' } },
     { id: 'melange', titre: 'Mélanger deux familles', focus: ['scene'],
-      retenirTitre: 'À retenir : un non ionique n’a pas de charge', retenir: <><SvgCarteNonionique/><ul style={puces}><li>La tête d’un <strong>non ionique</strong> est sans charge, mais forme des <strong>liaisons hydrogène</strong> avec l’eau.</li><li>Sa solubilité est donc <strong>peu sensible au pH</strong> (elle dépend surtout de la température : point de trouble).</li><li>Moyen de s’en souvenir : <strong>« pas de charge, mais des liaisons H »</strong>.</li></ul></> ,
+      retenirTitre: 'À retenir : un non ionique n’a pas de charge', retenir: <><SvgCarteNonionique/><ul style={puces}><li>La tête d’un <strong>non ionique</strong> est sans charge, mais forme des <strong>liaisons hydrogène</strong> avec l’eau.</li><li>Sa solubilité est donc <strong>peu sensible au pH</strong> (elle dépend surtout de la température : point de trouble).</li></ul></> ,
       texte: <>On peut associer plusieurs tensioactifs dans une formule. Mais deux têtes de <strong>charges opposées</strong> s’attirent. Voici un anionique (SDS, −) et un cationique (CTAB, +) mis en présence.</>,
       tache: { type: 'qcm', q: 'Quel mélange de deux tensioactifs faut-il éviter ?', ...QCM.melange,
         expl: 'Un anionique et un cationique s’attirent et forment un sel peu soluble : la solution se trouble ou précipite, et les deux tensioactifs perdent leur efficacité. Un non ionique ou un zwitterionique se mélange sans problème avec l’un ou l’autre.', indice: 'Quelles têtes s’attirent : celles de même charge ou de charges opposées ?' } },
@@ -148,7 +143,6 @@ export function SimulationChargeTensioactifs() {
         <ul style={puces}>
           <li>Pour trouver la famille, on compte <strong>les sortes de charges</strong> que la tête peut porter entre pH 0 et 14 : aucune, une seule, ou les deux.</li>
           <li>Un tensioactif chargé stabilise une émulsion par <strong>répulsion des gouttes</strong> ; sa charge, et donc son efficacité, peut dépendre du pH.</li>
-          <li><strong>Idée fausse :</strong> « un zwitterionique n’est pas ionique, puisque sa charge nette est nulle ». <strong>Vrai :</strong> il porte des charges, donc il est ionique ; on le distingue des anioniques et des cationiques parce qu’il porte les deux sortes.</li>
         </ul></>,
       texte: <>Vous savez distinguer un tensioactif <strong>anionique</strong> ou <strong>cationique</strong> (une sorte de charge, parfois nulle selon le pH), <strong>zwitterionique</strong> (les deux sortes de charges possibles ; ces trois familles sont ioniques) et <strong>non ionique</strong> (aucune charge, solubles par liaisons hydrogène), et expliquer pourquoi la charge de la tête compte pour stabiliser une émulsion. En exploration, vous pouvez comparer huit tensioactifs ; les défis proposent aussi deux calculs de prolongement.</>},
   ];

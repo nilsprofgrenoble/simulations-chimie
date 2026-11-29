@@ -113,7 +113,6 @@ export function SimulationEffetPhotoelectrique() {
         <ul style={ULS}>
           <li>Photon : particule sans masse, de vitesse c dans le vide, d’énergie E = h ν = h c / λ.</li>
           <li>Plus la fréquence est grande, plus l’énergie est grande : l’ultraviolet est plus énergétique que le visible, le violet plus que le rouge.</li>
-          <li>Moyen de s’en souvenir : <strong>« E = h ν »</strong>, fréquence haute, énergie haute. Idée fausse : « une lumière plus intense a des photons plus énergétiques ». Vrai : l’intensité change le nombre de photons, pas leur énergie.</li>
         </ul></>,
       texte: <>En 1887, Hertz remarque qu’une plaque métallique éclairée par de la lumière ultraviolette perd des électrons : c’est l’<strong>effet photoélectrique</strong>. Ici une lampe éclaire une plaque de <strong>potassium</strong> ; les électrons éjectés apparaissent en bleu (les ondulations d’un photon sont d’autant plus serrées que sa fréquence ν est grande). Modifiez la fréquence de la lumière.</>,
       tache: { type: 'action', ok: enGuide && ecGuide > 0, consigne: 'Réglez la fréquence jusqu’à voir des électrons quitter la plaque, puis comparez avec la lumière rouge.' } },
@@ -127,7 +126,6 @@ export function SimulationEffetPhotoelectrique() {
         <ul style={ULS}>
           <li>Effet photoélectrique seulement si ν est supérieure à la fréquence seuil ν₀ ; en dessous, aucun électron, quelle que soit l’intensité.</li>
           <li>Travail d’extraction W : énergie minimale pour arracher un électron au métal ; h ν₀ = W.</li>
-          <li>Moyen de s’en souvenir : <strong>« un photon, un électron, pas de cumul »</strong>. Idée fausse : « avec assez de lumière rouge, on finit par éjecter des électrons ». Vrai : si h ν est inférieure à W, aucun photon ne suffit, quel que soit leur nombre.</li>
         </ul></>,
       texte: <>Le photon cède toute son énergie h ν à un électron. Une partie, W, sert à l’extraire du métal ; le reste devient son énergie cinétique. Les électrons les plus faiblement liés sortent avec le plus d’énergie : c’est l’<strong>énergie cinétique maximale E<sub>c,max</sub></strong> (en eV). Le bilan d’énergie s’écrit{FBil}Ici des photons ultraviolets d’énergie <strong>h ν = 3,5{NB}eV</strong> (λ = 355{NB}nm) éclairent du potassium, de travail d’extraction W = 2,3{NB}eV.</>,
       tache: { type: 'num', q: 'Quelle est l’énergie cinétique maximale E_c,max des électrons éjectés, en eV ?', unite: 'eV', vrai: 3.5 - W_K, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -145,7 +143,6 @@ export function SimulationEffetPhotoelectrique() {
         <ul style={ULS}>
           <li>h ν = W + E<sub>c,max</sub>, donc E<sub>c,max</sub> = h ν − W : l’énergie du photon est cédée à un seul électron.</li>
           <li>Le nombre d’électrons éjectés par seconde est proportionnel à l’intensité (nombre de photons) ; E<sub>c,max</sub> ne dépend que de ν et du métal.</li>
-          <li>Moyen de s’en souvenir : <strong>« l’intensité compte les électrons, la fréquence règle leur énergie »</strong>. Idée fausse : « plus de lumière donne des électrons plus rapides ». Vrai : seule la fréquence augmente leur énergie.</li>
         </ul></>,
       texte: <>Comparons deux lumières au-dessus du seuil, d’abord <strong>bleue</strong>, puis <strong>violette</strong> (fréquence plus grande), de même intensité, sur le même métal. Essayez avec les boutons de couleur et regardez la vitesse des électrons.</>,
       tache: { type: 'qcm', q: 'Quand on passe de la lumière bleue à la lumière violette, que devient E_c,max ?', options: Q.frequence.options, bonne: 0,
@@ -173,7 +170,6 @@ export function SimulationEffetPhotoelectrique() {
         <ul style={ULS}>
           <li>1887 : Hertz observe l’effet ; 1905 : Einstein l’interprète avec des photons ; 1921 : prix Nobel de physique d’Einstein.</li>
           <li>Seuil de fréquence et E<sub>c,max</sub> indépendante de l’intensité : impossibles à expliquer avec le seul modèle ondulatoire.</li>
-          <li>Moyen de s’en souvenir : <strong>« seuil = photons »</strong>. Idée fausse : « la lumière est uniquement une particule ». Vrai : elle a un aspect ondulatoire (interférences) et un aspect particulaire (effet photoélectrique).</li>
         </ul></>,
       texte: <>Une <strong>cellule photoélectrique</strong> utilise l’effet : dans une ampoule vide, la lumière éclaire une <strong>photocathode</strong> qui éjecte des électrons ; l’<strong>anode</strong>, reliée au pôle + d’un générateur, les attire. Un courant circule alors dans le circuit, mesuré par l’ampèremètre. On l’utilise comme détecteur de lumière (portes automatiques, capteurs de lumière). Essayez avec les réglages de la lumière.</>,
       tache: { type: 'qcm', q: 'La fréquence est au-dessus du seuil et on double le nombre de photons par seconde. Que devient le courant ?', options: Q.cellule.options, bonne: 0,
@@ -184,7 +180,6 @@ export function SimulationEffetPhotoelectrique() {
         <ul style={ULS}>
           <li>Photocathode éclairée (ν supérieure à ν₀) : électrons éjectés ; l’anode (reliée au pôle +) les collecte : un courant circule.</li>
           <li>Courant proportionnel au nombre de photons reçus par seconde ; aucun courant sous le seuil.</li>
-          <li>Moyen de s’en souvenir : <strong>« la lumière fait le courant »</strong>. Idée fausse : « une cellule photoélectrique stocke de l’électricité ». Vrai : elle convertit de la lumière en courant, tant qu’elle est éclairée.</li>
         </ul></>,
       texte: <>Vous savez calculer l’énergie d’un photon {eE}, appliquer le bilan {eBil} pour trouver {eEc}, repérer la fréquence seuil {eSeuil}, et expliquer le fonctionnement d’une cellule photoélectrique. Passez à l’exploration (choix du métal, de la lumière, de l’intensité) ou tentez les défis.</>, tache: null },
   ];

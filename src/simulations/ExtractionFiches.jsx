@@ -48,7 +48,6 @@ export function FichePositionPhases() {
       <ul style={liste}>
         <li><em>Deux liquides non miscibles forment deux phases : le plus dense est en bas.</em></li>
         <li><strong>Méthode :</strong> on compare la densité du solvant à celle de l’eau (d = 1,00).</li>
-        <li><strong>Idée fausse :</strong> « l’eau est toujours en bas ». <strong>Vrai :</strong> tout dépend de la densité de l’autre liquide.</li>
       </ul>
     </div>
   );
@@ -71,7 +70,6 @@ export function FicheSolute() {
       <ul style={liste}>
         <li><em>Un soluté passe dans la phase où il est le plus soluble : le diiode (apolaire) quitte l’eau (polaire) pour le cyclohexane (apolaire).</em></li>
         <li><strong>Constat :</strong> la phase du haut devient violette, l’eau se décolore.</li>
-        <li><strong>Idée fausse :</strong> « le soluté reste là où on l’a mis ». <strong>Vrai :</strong> il va vers le solvant qui le dissout le mieux.</li>
       </ul>
     </div>
   );
@@ -156,7 +154,6 @@ export function FicheFractionner() {
         <li><em>Pour un même volume de solvant, plusieurs petites extractions extraient plus qu’une grande.</em></li>
         <li><strong>Exemple</strong> (valeurs illustratives du modèle de la simulation, cyclohexane) : 1 × 20 mL → 76 % ; 2 × 10 mL → 85 %.</li>
         <li><strong>Limite :</strong> chaque extraction coûte du temps et des gestes : on s’arrête quand le gain devient faible.</li>
-        <li><strong>Idée fausse :</strong> « tout le solvant d’un coup, c’est mieux ». <strong>Vrai :</strong> fractionner est plus efficace.</li>
       </ul>
     </div>
   );

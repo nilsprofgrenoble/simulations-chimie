@@ -37,7 +37,6 @@ export function FicheConstruireDv() {
       <ul style={liste}>
         <li><em>Δv = v après − v avant : on soustrait des vecteurs</em>, au même point A.</li>
         <li><Dv/> est un <strong>vecteur</strong> : sa direction et son sens comptent autant que sa norme.</li>
-        <li><strong>Idée fausse</strong> : « Δv se lit sur la différence des normes ». <strong>Vrai</strong> : seulement si les deux vitesses sont alignées.</li>
       </ul>
     </div>);
 }
@@ -77,7 +76,6 @@ export function FicheInertie() {
       <Cap lignes={[[ROUGE, <><SF/> = <Vec n="0"/> ⇒ <Dv/> = <Vec n="0"/></>]]}/>
       <ul style={liste}>
         <li><em>Sans force (ou forces qui se compensent), la vitesse ne varie pas.</em></li>
-        <li><strong>Idée fausse</strong> : « il faut une force pour avancer ». <strong>Vrai</strong> : il faut une force pour <strong>changer</strong> la vitesse.</li>
         <li>Exemple : un palet sur coussin d’air, le poids et la réaction se compensent.</li>
       </ul>
     </div>);
@@ -179,7 +177,6 @@ export function FicheVetDv() {
       <ul style={liste}>
         <li><em>v et Δv : deux vecteurs différents.</em> Le premier est tangent à la trajectoire, le second a la direction de <SF/>.</li>
         <li>Lancer en biais : <Vec n="v"/> change de direction, <Dv/> reste vertical (poids seul).</li>
-        <li><strong>Idée fausse</strong> : « la force pointe comme la vitesse ». <strong>Vrai</strong> : elle pointe comme <Dv/>.</li>
       </ul>
     </div>);
 }
