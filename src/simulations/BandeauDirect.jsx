@@ -7,6 +7,7 @@ import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
 import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe } from "./direct";
 import { ClassementDirect } from "./ClassementDirect";
+import { PseudoRapide } from "./PseudoRapide";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -50,8 +51,9 @@ function Attente({ titre, onMasquer }) {
   useVerrou(true);
   return (
     <section data-direct-attente data-direct-immersif role="status" aria-live="polite"
-      style={{ ...COUCHE(false), background: 'linear-gradient(165deg,#0b3a6e 0%,#0b1f3a 100%)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 'calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+      style={{ ...COUCHE(false), background: 'linear-gradient(165deg,#0b3a6e 0%,#0b1f3a 100%)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', overflowY: 'auto', padding: 'calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <style>{STYLE_ANIM}</style>
+      <div style={{ margin: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.14)', borderRadius: 999, padding: '6px 14px', fontWeight: 800, fontSize: 13.5, letterSpacing: .6 }}>
         <span className="dir-pouls" style={{ width: 10, height: 10, borderRadius: 99, background: '#f87171', display: 'inline-block' }} />EN DIRECT
       </div>
@@ -60,8 +62,10 @@ function Attente({ titre, onMasquer }) {
       <div aria-hidden="true" style={{ display: 'flex', gap: 10, marginTop: 22 }}>
         {[0, 1, 2].map(k => <span key={k} className="dir-point" style={{ width: 12, height: 12, borderRadius: 99, background: '#fff', animationDelay: `${k * 0.2}s` }} />)}
       </div>
-      <div style={{ fontSize: 15, opacity: .75, marginTop: 26, maxWidth: 280 }}>Garde ton téléphone ouvert et regarde le tableau.</div>
-      <button type="button" onClick={onMasquer} style={{ marginTop: 34, background: 'transparent', color: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(255,255,255,.4)', borderRadius: 14, padding: '9px 16px', fontSize: 14, cursor: 'pointer' }}>Revenir au site (jusqu’à la prochaine question)</button>
+      <div style={{ fontSize: 15, opacity: .75, margin: '22px 0 18px', maxWidth: 280 }}>Garde ton téléphone ouvert et regarde le tableau.</div>
+      <PseudoRapide />
+      <button type="button" onClick={onMasquer} style={{ marginTop: 26, background: 'transparent', color: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(255,255,255,.4)', borderRadius: 14, padding: '9px 16px', fontSize: 14, cursor: 'pointer' }}>Revenir au site (jusqu’à la prochaine question)</button>
+      </div>
     </section>);
 }
 
@@ -239,8 +243,8 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
 // ── Fin de séance : étoiles (règle bienveillante calculée par le serveur) et ce qu'il peut retravailler ──
 function FinSeance({ fin, naviguer, onFermer }) {
   const { bilan, conseils } = fin;
-  const [noms, setNoms] = useState({}), [reussis, setReussis] = useState(new Set()), [top, setTop] = useState([]);
-  useEffect(() => { let v = true; classementDe(bilan.seance_id).then(l => { if (v) setTop(l); }).catch(() => {}); return () => { v = false; }; }, [bilan.seance_id]);
+  const [noms, setNoms] = useState({}), [reussis, setReussis] = useState(new Set()), [top, setTop] = useState([]), [versionTop, setVersionTop] = useState(0);
+  useEffect(() => { let v = true; classementDe(bilan.seance_id).then(l => { if (v) setTop(l); }).catch(() => {}); return () => { v = false; }; }, [bilan.seance_id, versionTop]);
   useEffect(() => { let v = true; rest('activites?select=cle&reussi=eq.true&limit=2000').then(l => { if (v) setReussis(new Set(l.map(x => x.cle))); }).catch(() => {}); return () => { v = false; }; }, []);
   useEffect(() => {
     let vivant = true;
@@ -265,6 +269,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
             <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
         </div>
         <ClassementDirect lignes={top} />
+        <div style={{ display: 'flex', justifyContent: 'center' }}><PseudoRapide onChange={() => setVersionTop(v => v + 1)} /></div>
         {liste.length > 0 && (
           <div data-direct-conseils style={{ background: '#f1f5f9', borderRadius: 14, padding: '10px 14px' }}>
             <b style={{ fontSize: 15 }}>Pour consolider, tu peux retravailler :</b>
