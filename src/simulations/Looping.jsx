@@ -100,7 +100,7 @@ export function SimulationLooping() {
         <SvgContact/>
         <ul style={puces}>
           <li>Au sommet, il faut <strong>v ≥ √(g R)</strong> (condition admise).</li>
-          <li>Sans frottement, la hauteur minimale de départ est <strong>H = 2,5 R</strong>.</li>
+          <li>Sans frottement (point matériel, sans rotation), la hauteur minimale de départ est <strong>H = 2,5 R</strong>.</li>
           <li>Moyen de s’en souvenir : <strong>« deux R et demi pour passer »</strong>.</li></ul></>,
       texte: <>Le rail frotte maintenant sur le wagon : une force de frottement, opposée au mouvement, dissipe de l’énergie le long du parcours. La condition de contact au sommet (v ≥ √(g R)) ne change pas. On veut passer le looping de rayon R = {PG.R} m.</>,
       tache: { type: 'qcm', q: 'Par rapport au cas sans frottement, la hauteur de départ minimale doit être :', ...QCM.frott,

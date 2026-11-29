@@ -80,7 +80,7 @@ export function SimulationFreinage() {
       retenir: <>
         <SvgTheoreme/>
         <ul style={puces}>
-          <li>Seule la force de freinage travaille : <strong>d = ½ m v² ÷ F</strong> (v en m/s).</li>
+          <li>Route horizontale, force de freinage F constante, seule à travailler : <strong>d = ½ m v² ÷ F</strong> (v en m/s).</li>
           <li>La voiture perd son énergie cinétique : le travail de F est négatif.</li>
           <li>Moyen de s’en souvenir : <strong>« Ec de départ = F × d »</strong>.</li></ul></>,
       texte: <>La même voiture ({sp(PG.m)} kg), avec la même force de freinage ({sp(PG.F)} N), roule maintenant à <strong>{PG.vkmh2} km/h</strong> au début du freinage, soit {PG.v02} m/s. Reprenez le calcul de l’énergie cinétique puis de la distance.</>,
