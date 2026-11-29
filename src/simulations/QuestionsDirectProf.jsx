@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect } from "./TexteDirect";
+import { BilanDirectProf } from "./BilanDirectProf";
 import { FigureDirect } from "./DirectFigures";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
@@ -383,7 +384,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
 
   const remplacer = row => setQuestions(qs => qs.map(q => (q.id === row.id ? row : q)));
   const lancer = () => agir(async () => { const s = await creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]); });
-  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const ajouter = q => agir(async () => { const row = await ajouterQuestion(seance.id, { ...q, ordre: Math.max(0, ...questions.map(x => x.ordre)) + 1 }); setQuestions(qs => [...qs, row]); return true; });
   const ajouterBanque = liste => agir(async () => {
     let ordre = Math.max(0, ...questions.map(x => x.ordre)); const rows = [];
@@ -401,6 +402,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   if (seance === undefined) return <p style={{ color: GRIS }}>Chargement…</p>;
   if (!seance) {
     return (
+      <>
       <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
         <b style={{ fontSize: 17 }}>Poser des questions en direct à « {classe.nom} »</b>
         <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Seuls les élèves connectés à leur compte peuvent répondre.</p>
@@ -408,7 +410,9 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
         <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         <div><button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer une séance</button></div>
-      </div>);
+      </div>
+      <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} />
+      </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
   const suivante = idx >= 0 ? questions[idx + 1] : undefined, precedente = idx > 0 ? questions[idx - 1] : undefined;

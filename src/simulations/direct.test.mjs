@@ -49,3 +49,14 @@ assert.deepEqual(graduations(0, 1, 5), [0, 0.2, 0.4, 0.6, 0.8, 1]);
 assert.deepEqual(graduations(-0.12, 1.8, 5), [0, 0.5, 1, 1.5]);
 assert.deepEqual(graduations(3, 3), [3]);
 console.log('direct.test.mjs : OK');
+
+// ── Fin de séance : messages et conseils faits ──
+import { messageBilan, conseilFait } from './directCalculs.js';
+assert.match(messageBilan({ etoiles: 3 }), /Excellent/); assert.match(messageBilan({ etoiles: 1 }), /Merci/);
+assert.ok(!/rat|nul|échec|faux/i.test(messageBilan({ etoiles: 0 })), 'message de 0 étoile bienveillant');
+const dans = c => c.startsWith('37:prevoir');
+assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '37:prevoir:diametre', reussi: true, maj: '2026-11-30T08:00:00+00:00' }], dans), true);
+assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '37:prevoir:diametre', reussi: true, maj: '2026-11-28T08:00:00+00:00' }], dans), false);   // réussi avant la séance : ne compte pas
+assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '34:autre', reussi: true, maj: '2026-11-30T08:00:00+00:00' }], dans), false);
+assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '37:prevoir:diametre', reussi: false, maj: '2026-11-30T08:00:00+00:00' }], dans), false);
+console.log('direct.test.mjs : bilans OK');
