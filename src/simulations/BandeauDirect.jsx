@@ -89,9 +89,11 @@ export function BandeauDirect({ naviguer }) {
   return <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} />;
 }
 
-function Panneau({ q, rafraichir, onFermer }) {
+// Panneau de la question sur le téléphone de l'élève. `simule` (aperçu du professeur) : fonction appelée à la place de l'envoi au serveur ; le panneau n'est alors pas collé au bas de l'écran.
+export function Panneau({ q, rafraichir, onFermer, simule }) {
   const [reduit, setReduit] = useState(false), [saisie, setSaisie] = useState(''), [msg, setMsg] = useState(''), [envoi, setEnvoi] = useState(false);
   const envoyer = async rep => {
+    if (simule) { simule(rep); return; }
     setMsg(''); setEnvoi(true);
     try { await repondre(q.id, rep); await rafraichir(); }
     catch (e) { setMsg(e?.message || 'Réponse non envoyée, réessaie.'); }
@@ -108,7 +110,7 @@ function Panneau({ q, rafraichir, onFermer }) {
 
   return (
     <section data-direct-eleve role="region" aria-live="polite" aria-label="Question en direct"
-      style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2500, background: '#fff', borderTop: `4px solid ${ACCENT}`, boxShadow: '0 -6px 24px rgba(15,23,42,.25)', maxHeight: reduit ? 'none' : '85vh', overflowY: 'auto', padding: '12px 16px calc(14px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+      style={{ ...(simule ? { position: 'relative', width: '100%' } : { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2500, maxHeight: reduit ? 'none' : '85vh', overflowY: 'auto' }), background: '#fff', borderTop: `4px solid ${ACCENT}`, boxShadow: '0 -6px 24px rgba(15,23,42,.25)', padding: '12px 16px calc(14px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 720, margin: '0 auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
           <b style={{ color: ACCENT, fontSize: 14.5 }}>{q.etat === 'ouverte' ? 'Question en direct' : q.etat === 'fermee' ? 'Réponses closes' : 'Correction'}</b>
@@ -151,7 +153,7 @@ function Panneau({ q, rafraichir, onFermer }) {
                 </p>
                 <p style={{ margin: '0 0 6px' }}><b>Bonne réponse :</b> {q.type === 'qcm' ? <>{LETTRES[q.bonne]}. <TexteDirect t={q.choix[q.bonne]} /></> : `${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''}`}</p>
                 {q.explication && <div style={{ background: '#f1f5f9', borderRadius: 12, padding: '10px 14px', margin: '8px 0' }}><CorrectionDirect t={q.explication} /></div>}
-                {q.type === 'qcm' && <Repartition q={q} />}
+                {q.type === 'qcm' && !simule && <Repartition q={q} />}
               </>)}
             {msg && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, marginTop: 8 }}>{msg}</div>}
           </>)}

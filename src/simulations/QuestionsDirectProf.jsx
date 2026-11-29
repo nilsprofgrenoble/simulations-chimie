@@ -5,6 +5,7 @@ import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
 import { FigureDirect } from "./DirectFigures";
+import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
@@ -276,7 +277,7 @@ const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
 function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
-  const [theme, setTheme] = useState(''), [niv, setNiv] = useState('');
+  const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [vueEleve, setVueEleve] = useState(null);
   const B = BANQUE_DIRECT[chap];
   if (!B) return null;
   const deja = bq => dejaPresentes.has(bq.enonce);
@@ -333,6 +334,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
                     <div>
                       <div style={{ fontSize: 14.5 }}><TexteDirect t={q.enonce} /></div>
                       <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {NIVEAUX_Q[q.niv]}{q.figure ? ' · avec schéma' : ''}{deja(q) ? ' · déjà dans la séance' : ''}</div>
+                      <div style={{ margin: '2px 0 4px' }}><button type="button" data-apercu-eleve-banque onClick={() => setVueEleve({ liste: visibles.map(x => versQuestion(x)), i: visibles.indexOf(q) })} style={stylePetitBouton(false, ACCENT)}>Voir comme les élèves</button></div>
                       <details>
                         <summary style={{ cursor: 'pointer', fontSize: 13, color: ACCENT, fontWeight: 700 }}>{q.figure ? 'Voir le schéma et le corrigé' : 'Voir le corrigé'}</summary>
                         {q.figure && <FigureDirect cle={q.figure} largeurMax={320} style={{ margin: '6px 0' }} />}
@@ -347,6 +349,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
             </section>);
         })}
       </div>
+      {vueEleve && <ApercuEleveDirect liste={vueEleve.liste} debut={vueEleve.i} onFermer={() => setVueEleve(null)} note="L’ordre des propositions d’un QCM est mélangé quand la question est ajoutée à la séance." />}
     </details>);
 }
 
@@ -445,6 +448,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   });
   const supprimerBrouillon = b => { if (!window.confirm(`Supprimer la séance préparée « ${b.titre} » et ses questions ?`)) return; agir(async () => { await supprimerSeance(b.id); await rechargerBrouillons(); }); };
   const reglerSeance = corps => agir(async () => { setSeance(await majSeance(seance.id, corps)); });
+  const [vueEleve, setVueEleve] = useState(null);
   const basculerApercu = id => setApercus(a => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const deplacer = (q, sens) => agir(async () => {
     const i = questions.findIndex(x => x.id === q.id), v = questions[i + sens];
@@ -537,6 +541,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
                 <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                <button type="button" data-apercu-eleve onClick={() => setVueEleve({ liste: questions, i })} style={stylePetitBouton(false, ACCENT)}>Voir comme les élèves</button>
                 <button type="button" data-apercu onClick={() => basculerApercu(q.id)} aria-expanded={apercus.has(q.id)} style={stylePetitBouton(false, GRIS)}>{apercus.has(q.id) ? 'Masquer la réponse' : 'Voir la réponse et le corrigé'}</button>
                 {q.etat === 'prete' && <>
                   <button type="button" onClick={() => deplacer(q, -1)} disabled={occupe || i === 0 || questions[i - 1]?.etat !== 'prete'} aria-label="Monter la question" style={stylePetitBouton(false, GRIS)}>↑</button>
@@ -558,6 +563,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
+      {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
       {projection && focus && <Projection onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
 }
