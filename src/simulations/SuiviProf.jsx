@@ -8,6 +8,7 @@ import { ACCENT, ACCENT_CLAIR } from "../theme";
 import { estSimulation, estDefi, etiquettesDefis, tempsParSimulation, MODES } from "../suivi";
 import { tousLesExercices } from "./Entrainement";
 import { DevoirsProf } from "./DevoirsProf";
+import { QuestionsDirectProf } from "./QuestionsDirectProf";
 import { AReprendreProf } from "./AReprendreProf";
 import { chapitresDe } from "../chapitres";
 import { SyntheseProf } from "./SyntheseProf";
@@ -147,6 +148,7 @@ const AIDES = {
   synthese: 'Le point sur la classe : qui a travaillé cette semaine, ce qui a été le plus raté, les élèves à relancer.',
   reprendre: 'Les exercices que plusieurs élèves ont ratés : de quoi préparer une reprise en classe, ou un devoir ciblé.',
   devoirs: 'Donnez un devoir (une liste d’exercices et de simulations avec une date limite) et suivez qui l’a fait.',
+  direct: 'Posez une question à la classe (QCM ou réponse numérique) : les élèves connectés répondent sur leur téléphone ou leur ordinateur, vous voyez les réponses arriver et vous projetez le résultat sans les noms. En essai : réservé à l’administrateur.',
   eleves: 'Un élève par ligne : ses résultats, ses séances, et les actions sur son compte (mot de passe perdu, suppression).',
   stats: 'Les chiffres détaillés : par exercice, par défi de simulation, et le temps passé sur chaque simulation.',
   reglages: 'Tout ce qui se règle une fois pour la classe : élèves, chapitre en cours, vie de classe, classement, partage.',
@@ -322,6 +324,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const ongletsListe = [
     { id: 'synthese', label: 'Vue d’ensemble', icone: 'home' },
     { id: 'devoirs', label: 'Devoirs', icone: 'pin' },
+    ...(admin ? [{ id: 'direct', label: 'Questions en direct', icone: 'bulb' }] : []),
     { id: 'eleves', label: `Élèves (${eleves.length})`, icone: 'users' },
     { id: 'stats', label: 'Statistiques', icone: 'chartup' },
     { id: 'reglages', label: 'Réglages de la classe', icone: 'gear' },
@@ -413,6 +416,7 @@ export function SimulationSuiviProf({ naviguer }) {
                 tabIndex={actif === o.id ? 0 : -1} onClick={() => choisirOnglet(o.id)}><Pic n={o.icone}/>{o.label}</button>))}
           </div>
           <p className="sp-aide">{AIDES[onglet === 'reprendre' ? 'reprendre' : actif]}</p>
+          {onglet === 'direct' && admin && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} />}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>
