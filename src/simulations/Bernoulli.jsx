@@ -474,7 +474,7 @@ export function SimulationBernoulli({ plotlyReady }) {
       retenirTitre: 'À RETENIR : CALCULER LA VITESSE',
       retenir: <><FVitesseTuyau/><Formule><mi>v</mi><mo>=</mo><mfrac><msub><mi>Q</mi><mi>V</mi></msub><mi>S</mi></mfrac></Formule><Formule><mi>S</mi><mo>=</mo><mfrac><mrow><mi>π</mi><msup><mi>D</mi><mn>2</mn></msup></mrow><mn>4</mn></mfrac></Formule>{puces(<><strong>Tout en unités SI</strong> : Q<sub>V</sub> en m³·s⁻¹, D en m, S en m².</>, <>1 L·h⁻¹ ≈ 2,78 × 10⁻⁷ m³·s⁻¹ (÷ 1 000 pour les litres, ÷ 3 600 pour les heures) ; 1 m³·h⁻¹ ≈ 2,78 × 10⁻⁴ m³·s⁻¹.</>, <><strong>Exemple :</strong> Q<sub>V</sub> = 3 000 L·h⁻¹ ≈ 8,33 × 10⁻⁴ m³·s⁻¹ ; D = 32 mm : S ≈ 8,04 × 10⁻⁴ m² ; v ≈ 1,0 m·s⁻¹.</>, <><strong>Ordre de grandeur :</strong> dans une installation d’eau, v est de l’ordre de 1 m·s⁻¹.</>, <><strong>Pièges :</strong> D en mm ; oublier le « 4 » ; oublier de convertir les L en m³ ou les heures en secondes.</>, <>2 chiffres significatifs pour v (données à 2 chiffres) ; garder 3 chiffres dans les calculs intermédiaires.</>)}</>,
       texte: <>En frottant sur les parois, et à chaque coude, vanne ou filtre, l'eau perd de l'énergie : ce sont les <strong>pertes de
-        charge</strong> ΔP<sub>charge</sub>. Dans les réglages (« Géométrie du circuit », puis « Singularités »), ajoutez au moins deux coudes, et regardez la valeur des pertes de charge grandir.
+        charge</strong> ΔP<sub>charge</sub>. Dans le volet « Réglages » (ouvert pour vous : « Géométrie du circuit hydraulique », puis « Singularités »), modifiez le nombre de coudes jusqu'à atteindre l'objectif indiqué ci-dessous, et regardez la valeur des pertes de charge grandir.{' '}
         <em>Le schéma du circuit est purement indicatif : il ne montre ni la nature ni le nombre réel des singularités.</em></>,
       tache: { type: 'action', ok: coudesDepart != null && n.coude >= Math.max(6, coudesDepart + 2),
         consigne: `Coudes : ${n.coude} / ${coudesDepart == null ? 6 : Math.max(6, coudesDepart + 2)}  ·  pertes de charge : ${bernFmt(kpa(r.dpCharge), 2)} kPa` } },
@@ -569,7 +569,13 @@ export function SimulationBernoulli({ plotlyReady }) {
   useEffect(() => {
     if (!enGuide) return;
     if (etapeG === 1) setTermesVus({});
-    if (etapeG === 5) setCoudesDepart(n.coude);
+    if (etapeG === 5) {
+      setCoudesDepart(n.coude);
+      // les coudes se règlent dans Réglages > Géométrie > Singularités : on déplie ces trois niveaux d'office
+      setOuverts(o => ({ ...o, reglages: true, sm_geometrie: true, sm_singularites: true }));
+      // la carte « À retenir » de l'étape précédente est haute : on amène les coudes à l'écran
+      setTimeout(() => document.getElementById('bern-sm-singularites')?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 250);
+    }
   }, [etapeG, enGuide]);
 
   // ── Survol : relie un terme, sa barre et l'élément du schéma ──
@@ -1397,7 +1403,7 @@ export function SimulationBernoulli({ plotlyReady }) {
   function sousMenu(id, titre, valeur, contenu, niveauMenu = 1) {
     const cle = `sm_${id}`, ouvert = !!ouverts[cle];
     return (
-      <div key={id} style={{ marginBottom: 6, marginLeft: niveauMenu === 2 ? 10 : 0,
+      <div key={id} id={`bern-sm-${id}`} style={{ marginBottom: 6, marginLeft: niveauMenu === 2 ? 10 : 0,
         border: `1px solid ${BORDER}`, borderRadius: 8, background: niveauMenu === 1 ? 'white' : BG }}>
         <button onClick={() => setOuverts(o => ({ ...o, [cle]: !o[cle] }))} aria-expanded={ouvert}
           style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
@@ -1897,7 +1903,7 @@ export function SimulationBernoulli({ plotlyReady }) {
         .bern-apparait { animation: bernFondu 0.5s ease; }
         @media (prefers-reduced-motion: reduce) { .bern-apparait { animation: none; } }
         .bern-volet-defil { position: absolute; inset: 0; overflow-y: auto; padding-right: 4px; }
-        .bern-volet-defil [data-carte-parcours] { top: 0 !important; }
+        .bern-volet-defil [data-carte-parcours] { top: 0 !important; max-height: min(55vh, 460px) !important; }   /* la carte ne doit pas recouvrir les réglages qui sont dessous */
         @media print {
           body * { visibility: hidden; }
           .bern-correction, .bern-correction * { visibility: visible; }
