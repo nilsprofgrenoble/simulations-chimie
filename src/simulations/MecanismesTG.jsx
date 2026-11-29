@@ -142,23 +142,10 @@ export function SimulationMecanismesTG() {
       texte: <>Voici le mécanisme complet. Une espèce est <strong>formée</strong> par un acte (elle est un produit de cet acte) et <strong>consommée</strong> par un acte suivant (elle est un réactif de cet acte).</>,
       tache: { type: 'qcm', q: Q.inter.q, options: Q.inter.options, bonne: Q.inter.bonne, indice: Q.inter.indice, expl: Q.inter.expl } },
     { id: 'cata', titre: 'Intermédiaire et catalyseur',
-      retenirTitre: 'L’intermédiaire réactionnel', retenir: <>
-        <CarteIntermediaire/>
-        <ul style={UL}>
-          <li>Un <strong>intermédiaire</strong> est formé par un acte puis consommé par un acte suivant : il n’apparaît ni parmi les réactifs ni parmi les produits du bilan.</li>
-          <li>Exemple de la simulation : C₂H₅⁺ et C₂H₅OH₂⁺ dans l’hydratation de l’éthène.</li>
-          <li>Moyen de s’en souvenir : <strong>« il passe, il ne reste pas »</strong>. Idée fausse : « un intermédiaire est un produit ». Vrai : il n’est jamais dans l’équation bilan.</li>
-        </ul></>,
+      retenirTitre: 'L’intermédiaire réactionnel', retenir: <><CarteIntermediaire/><ul style={UL}><li><strong>Intermédiaire</strong> : formé par un acte puis consommé par un suivant. <strong>Catalyseur</strong> : consommé par un acte puis régénéré par un suivant. Ni l’un ni l’autre n’apparaît dans l’équation bilan.</li><li>Moyen de s’en souvenir : <strong>« l’intermédiaire passe, le catalyseur prête et rend »</strong>. Idée fausse : « un intermédiaire est un produit ».</li></ul></> ,
       texte: <>Un autre rôle se repère dans le mécanisme : une espèce peut être <strong>consommée</strong> par un acte puis <strong>régénérée</strong> par un acte suivant.</>,
       tache: { type: 'qcm', q: Q.cata.q, options: Q.cata.options, bonne: Q.cata.bonne, indice: Q.cata.indice, expl: Q.cata.expl } },
     { id: 'bilan', titre: 'Équation bilan et catalyseur',
-      retenirTitre: 'Le catalyseur', retenir: <>
-        <CarteCatalyseur/>
-        <ul style={UL}>
-          <li>Un <strong>catalyseur</strong> est consommé par un acte puis régénéré par un acte suivant : présent au départ et à la fin, il n’apparaît pas dans l’équation bilan.</li>
-          <li>Exemple de la simulation : H₃O⁺, consommé à l’acte 1 et régénéré à l’acte 3.</li>
-          <li>Moyen de s’en souvenir : <strong>« il prête, il rend »</strong>. Idée fausse : « un catalyseur est un réactif en plus ». Vrai : il n’est pas consommé au bilan.</li>
-        </ul></>,
       texte: <>L’équation de la réaction modélisée par un mécanisme s’obtient en <strong>additionnant les actes</strong> (réactifs avec réactifs, produits avec produits) puis en <strong>simplifiant</strong> ce qui figure des deux côtés. Vérifie que les atomes et la charge sont conservés.</>,
       tache: { type: 'qcm', q: Q.bilan.q, options: Q.bilan.options, bonne: Q.bilan.bonne, indice: Q.bilan.indice, expl: Q.bilan.expl } },
     { id: 'chemin', titre: 'Équation bilan et mécanisme catalysé',
@@ -175,23 +162,10 @@ export function SimulationMecanismesTG() {
       texte: <>Pour qu’un acte se produise, les entités doivent d’abord se <strong>rencontrer</strong> : c’est un choc. Observe la boîte : change la concentration de B (le nombre d’entités B dans la même boîte) et lis le compteur de chocs entre A et B.</>,
       tache: { type: 'qcm', q: Q.freq.q, options: Q.freq.options, bonne: Q.freq.bonne, indice: Q.freq.indice, expl: Q.freq.expl } },
     { id: 'effic', titre: 'L’efficacité des chocs',
-      retenirTitre: 'La fréquence des chocs', retenir: <>
-        <CarteFrequence/>
-        <ul style={UL}>
-          <li>Plus la <strong>concentration</strong> d’un réactif est grande, plus les rencontres entre entités sont fréquentes : plus de chocs par seconde.</li>
-          <li>Dans le modèle de la simulation, à température moyenne, 4, 10 puis 20 entités B donnent environ 2 ; 5,5 puis 12,5 chocs par seconde (ordres de grandeur du modèle).</li>
-          <li>Moyen de s’en souvenir : <strong>« plus de monde, plus de rencontres »</strong>. Idée fausse : « les entités se gênent quand elles sont nombreuses ». Vrai : elles se rencontrent plus souvent.</li>
-        </ul></>,
       texte: <>Tous les chocs ne conduisent pas à une réaction. Un choc est <strong>efficace</strong> si les entités ont assez d’énergie (énergie cinétique relative supérieure à un seuil) <strong>et</strong> une orientation favorable. Dans la boîte, l’orientation de chaque choc est tirée au hasard (une chance sur deux). Règle maintenant aussi la température.</>,
       tache: { type: 'qcm', q: Q.effic.q, options: Q.effic.options, bonne: Q.effic.bonne, indice: Q.effic.indice, expl: Q.effic.expl } },
     { id: 'fin', titre: 'Bilan : du choc au mécanisme',
-      retenirTitre: 'Les chocs efficaces', retenir: <>
-        <CarteEfficacite/>
-        <ul style={UL}>
-          <li>Un choc est <strong>efficace</strong> si les entités ont assez d’énergie <strong>et</strong> une orientation favorable ; seule une petite part des chocs l’est.</li>
-          <li>Une température plus haute augmente l’agitation : chocs plus fréquents et plus souvent assez énergétiques, donc acte plus rapide (dans le modèle : environ 5 %, 12 % puis 21 % de chocs efficaces).</li>
-          <li>Moyen de s’en souvenir : <strong>« se rencontrer ne suffit pas »</strong>. Idée fausse : « tous les chocs font réagir ». Vrai : seuls les chocs efficaces font réagir.</li>
-        </ul></>,
+      retenirTitre: 'Les chocs efficaces', retenir: <><CarteEfficacite/><ul style={UL}><li>Les chocs sont plus <strong>fréquents</strong> quand la concentration augmente ; mais un choc n’est <strong>efficace</strong> que s’il y a assez d’énergie <strong>et</strong> une orientation favorable : seule une petite part l’est. Plus chaud : plus de chocs efficaces.</li><li>Moyen de s’en souvenir : <strong>« se rencontrer ne suffit pas »</strong>. Idée fausse : « tous les chocs font réagir ».</li></ul></> ,
       texte: <>Tu sais lire un mécanisme fourni : décrire chaque acte avec ses flèches courbes (du doublet vers le site accepteur), repérer les intermédiaires et le catalyseur, établir l’équation bilan, et relier la vitesse d’un acte à la fréquence et à l’efficacité des chocs. Passe à l’exploration ou relève les deux défis.</>, tache: null },
   ];
 

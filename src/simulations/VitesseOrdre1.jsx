@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./vitesseOrdre1Modele";
-import { SvgMontage, SvgVitesse, SvgDemiReaction, SvgLoiOrdre1, SvgTestOrdre1, SvgIntervalle } from "./vitesseOrdre1Schemas";
+import { SvgMontage, SvgVitesse, SvgLoiOrdre1, SvgTestOrdre1, SvgIntervalle } from "./vitesseOrdre1Schemas";
 
 const SIM_ID = 122, CLE_GUIDE = 'vitesse-ordre1-tg-guide-v1';
 declarerDefis(SIM_ID, [['vit', 'Quelle est la vitesse volumique à un instant donné ?'], ['ordre', 'Quelle série suit une loi d’ordre 1, et quelle est sa constante k ?']]);
@@ -235,13 +235,7 @@ export function SimulationVitesseOrdre1() {
       tache: { type: 'qcm', q: 'Comment la vitesse volumique de disparition évolue-t-elle au cours du temps ?', options: ['elle diminue, en même temps que la concentration du réactif', 'elle reste constante : la transformation avance au même rythme', 'elle augmente, car il se forme de plus en plus d’ions'], bonne: 0,
         expl: 'v passe de 3,3 à 0,99 mmol·L⁻¹·min⁻¹ : elle diminue quand RCl, de moins en moins concentré, disparaît. La tangente est de plus en plus plate. On va maintenant tester le lien précis entre v et c.', indice: 'Comparez les deux valeurs de v données et la pente des deux tangentes.' },
       retenirTitre: 'La vitesse volumique de disparition',
-      retenir: <>
-        <SvgVitesse/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>v = −dc/dt : l’opposée de la pente de la tangente</strong> à la courbe c = f(t). Valeur approchée : v ≈ −Δc/Δt sur un petit intervalle. Unité : mol·L⁻¹·s⁻¹ (ou mmol·L⁻¹·min⁻¹).</li>
-          <li>Exemple de la simulation : v = 3,3 mmol·L⁻¹·min⁻¹ à 4 min, 0,99 à 12 min. <strong>La vitesse volumique diminue</strong> : le réactif est consommé.</li>
-          <li><strong>Idée fausse</strong> : « la vitesse reste constante ». <strong>Vrai</strong> : la courbe c(t) s’aplatit, la tangente aussi.</li>
-        </ul></> },
+      retenir: <><SvgVitesse/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>v = −dc/dt : l’opposée de la pente de la tangente</strong> à la courbe c = f(t) (réactif consommé). Valeur approchée : v ≈ −Δc/Δt sur un petit intervalle. Unité : mol·L⁻¹·s⁻¹.</li><li><strong>La vitesse volumique diminue</strong> : le réactif est consommé, la courbe s’aplatit. Idée fausse : « la vitesse reste constante ».</li></ul></> },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       texte: <>Vous savez lire une vitesse volumique de disparition sur une courbe, avec une vitesse moyenne ou avec la tangente, et vous savez que cette vitesse diminue au cours du temps. Le parcours 2 étudie le temps de demi-réaction et teste une loi d’ordre 1.</>, tache: null },
     { id: 'demi', titre: 'Le temps de demi-réaction', focus: ['courbe'],
@@ -266,14 +260,7 @@ export function SimulationVitesseOrdre1() {
         calcul: () => ['frac(v|c) = frac(3,3|22,0) = 0,150 (mmol·L⁻¹·min⁻¹ divisé par mmol·L⁻¹ : l’unité restante est min⁻¹).', 'frac(v|c) ≈ 0,150 min⁻¹.'],
         pieges: [[6.67, 'Le rapport est inversé : on demande frac(v|c).'], [3.3 * 22.0, 'On divise v par c, on ne les multiplie pas.']],
         expl: 'frac(v|c) = frac(3,3|22,0) = 0,150 min⁻¹.', indice: 'Divisez v par c : l’unité du résultat est min⁻¹.' },
-      retenirTitre: 'Le temps de demi-réaction',
-      retenir: <>
-        <SvgDemiReaction/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>t½ : durée au bout de laquelle la concentration du réactif limitant est divisée par 2</strong> (transformation totale).</li>
-          <li>Ici : 40,0 → 20,0 → 10,0 → 5,0 mmol·L⁻¹, <strong>chaque fois en 4,6 min</strong>. Pour cette loi, t½ ne dépend pas de la concentration de départ.</li>
-          <li>Moyen de s’en souvenir : <strong>« ordre 1 : même durée pour chaque division par 2 »</strong>. Après n demi-réactions, il reste {avecIndices('frac(c₀|2ⁿ)')}.</li>
-        </ul></> },
+    },
     { id: 'kconst', titre: 'Le test se poursuit', focus: ['graphes'],
       texte: <>À <em>t</em> = 12,0{NB}min : <em>v</em> = 0,99{NB}mmol·L⁻¹·min⁻¹ et <em>c</em> = 6,6{NB}mmol·L⁻¹, donc {avecIndices('frac(v|c)')} = 0,150{NB}min⁻¹ : la même valeur qu’à 4,0{NB}min. Les points du graphique v = f(c) sont alignés sur une droite qui passe par l’origine.</>,
       tache: { type: 'qcm', q: 'Que conclure ?', options: ['v est proportionnelle à c : v = k × c avec k = 0,150 min⁻¹ ; la loi de vitesse est d’ordre 1', 'la vitesse est constante au cours du temps', 'la concentration est proportionnelle au temps'], bonne: 0,
@@ -294,13 +281,7 @@ export function SimulationVitesseOrdre1() {
         pieges: [[13.86, '13,9 min est l’instant où c = c₀/4 ; la durée est la différence avec 4,6 min.'], [4.62, '4,6 min est la durée de la première demi-réaction. Lisez la deuxième sur la courbe de B.']],
         expl: 'Pour B : 4,6 min puis 9,2 min : t½ n’est pas constant, il double à chaque fois.', indice: 'Durée = (instant où c = 10,0) − 4,6 min.' },
       retenirTitre: 'La loi de vitesse d’ordre 1',
-      retenir: <>
-        <SvgLoiOrdre1/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Ordre 1 : v = k × c.</strong> Alors c(t) = c₀ e<sup>−kt</sup>, <strong>ln(c/c°) est une droite de pente −k</strong>, et t½ = {avecIndices('frac(ln 2|k)')} (k en min⁻¹ ou s⁻¹).</li>
-          <li>Exemple de la simulation : k = 0,150 min⁻¹, t½ = {avecIndices('frac(ln 2|0,150)')} = 4,6 min, trouvé aussi sur la courbe.</li>
-          <li>Moyen de s’en souvenir : <strong>« ordre 1 : v ∝ c, ln c affine, t½ constant »</strong>.</li>
-        </ul></> },
+      retenir: <><SvgLoiOrdre1/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Ordre 1 : v = k × c.</strong> Alors c(t) = c₀ e<sup>−kt</sup> et <strong>ln(c/c°) est une droite de pente −k</strong>.</li><li><strong>Temps de demi-réaction t½</strong> : durée au bout de laquelle la concentration du réactif limitant est divisée par 2 (transformation totale). À l’ordre 1, <strong>t½ = {avecIndices('frac(ln 2|k)')}</strong> est constant, indépendant de c₀ ; après n demi-réactions il reste {avecIndices('frac(c₀|2ⁿ)')}.</li><li>Moyen de s’en souvenir : <strong>« ordre 1 : v ∝ c, ln c affine, t½ constant »</strong>.</li></ul></> },
     { id: 'conclB', titre: 'B suit-elle l’ordre 1 ?', focus: ['graphes'],
       texte: <>Pour la transformation B : les durées de demi-réaction valent 4,6{NB}min puis 9,2{NB}min, le rapport {avecIndices('frac(v|c)')} diminue (0,216 puis 0,108{NB}min⁻¹ quand <em>c</em> passe de 40,0 à 20,0{NB}mmol·L⁻¹) et les points de ln({avecIndices('frac(c|c°)')}) = f(<em>t</em>) ne sont pas alignés.</>,
       tache: { type: 'qcm', q: 'La transformation B suit-elle une loi de vitesse d’ordre 1 ?', options: ['non : t½ n’est pas constant, v / c n’est pas constant et ln c n’est pas une droite', 'oui : sa première demi-réaction dure 4,6 min, comme pour A', 'oui : sa concentration décroît au cours du temps'], bonne: 0,
@@ -310,23 +291,11 @@ export function SimulationVitesseOrdre1() {
       tache: { type: 'qcm', q: 'Quel intervalle Δt donne le meilleur compromis ?', options: ['Δt = 4 min : assez grand pour que le bruit compte peu, assez petit pour que la courbe reste presque une droite', 'Δt = 1 min : plus l’intervalle est petit, plus on se rapproche de la tangente', 'Δt = 8 min : plus l’intervalle est grand, plus la mesure est précise'], bonne: 0, bloque,
         expl: 'Avec Δt = 1 min, l’écart dû au bruit atteint environ 23 % : les estimations varient beaucoup d’une série à l’autre. Avec Δt = 8 min, le bruit pèse peu (3 %) mais la courbure fausse la sécante d’environ 6 %. Δt = 4 min : environ 6 % de bruit et 1,5 % de courbure.', indice: 'Refaites plusieurs séries et regardez comment varient les estimations pour chaque Δt, et si elles s’écartent systématiquement de 2,44.' },
       retenirTitre: 'Tester l’ordre 1',
-      retenir: <>
-        <SvgTestOrdre1/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Trois tests</strong> pour savoir si c(t) suit une loi d’ordre 1 : t½ constant ; ln(c/c°) = f(t) est une droite ; {avecIndices('frac(v|c)')} est constant.</li>
-          <li><strong>Un seul test négatif suffit pour rejeter l’ordre 1</strong>. Comparer au moins deux demi-réactions : la première seule ne prouve rien.</li>
-          <li><strong>Idée fausse</strong> : « la courbe décroît, donc c’est d’ordre 1 ». <strong>Vrai</strong> : A et B décroissent toutes deux, une seule suit l’ordre 1.</li>
-        </ul></> },
+      retenir: <><SvgTestOrdre1/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Trois tests</strong> d’un ordre 1 : t½ constant ; ln(c/c°) = f(t) est une droite ; {avecIndices('frac(v|c)')} est constant. <strong>Un seul test négatif suffit pour rejeter l’ordre 1</strong> ; comparer au moins deux demi-réactions.</li><li>Idée fausse : « la courbe décroît, donc c’est d’ordre 1 » : A et B décroissent toutes deux, une seule suit l’ordre 1.</li></ul></> },
     { id: 'bravo', titre: 'Le bilan', focus: [],
       texte: <>Vous savez déterminer une vitesse volumique de disparition à partir d’une courbe, lire un temps de demi-réaction, et tester si une évolution suit une loi d’ordre 1. Passez à l’exploration (autres constantes, bruit, quatre graphiques) ou tentez les deux défis.</>, tache: null,
       retenirTitre: 'Estimer une vitesse sur des mesures bruitées',
-      retenir: <>
-        <SvgIntervalle/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Mesures bruitées : v ≈ −Δc/Δt sur un intervalle ni trop petit, ni trop grand.</strong> Δt petit : le bruit domine (incertitude sur v : u(v) ≈ {avecIndices('frac(√2·σ|Δt)')}, σ étant l’écart-type du bruit). Δt grand : la courbure fausse la valeur.</li>
-          <li>Exemple (σ = 0,4 mmol·L⁻¹, v = 2,4 à 6 min) : Δt = 1 min → ± 23 %, Δt = 4 min → ± 6 %.</li>
-          <li><strong>Une valeur sans incertitude est incomplète</strong> : donner v avec 2 chiffres significatifs et une marge de quelques pour cent.</li>
-        </ul></> },
+      retenir: <><SvgIntervalle/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Mesures bruitées : v ≈ −Δc/Δt sur un intervalle ni trop petit, ni trop grand.</strong> Δt petit : le bruit domine (u(v) ≈ {avecIndices('frac(√2·σ|Δt)')}, σ écart-type du bruit) ; Δt grand : la courbure fausse la valeur.</li><li><strong>Une valeur sans incertitude est incomplète</strong> : v avec 2 chiffres significatifs et une marge de quelques pour cent.</li></ul></> },
   ];
   // La carte « vitesse volumique » conclut la question de l’étape « diminue » : elle s’affiche à l’étape suivante. Les autres cartes sont déjà posées sur l’étape qui suit leur question.
   [['diminue', 'bilan1']].forEach(([de, vers]) => {

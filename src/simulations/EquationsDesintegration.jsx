@@ -5,7 +5,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./rdaModele";
 import { QCM_PARCOURS as Q } from "./rdaQcm";
-import { Diagramme, LegendeDiagramme, EqMath, MN, SvgSymbole, SvgNucleons, SvgIsotopesCarte, SvgConservationCarte, SvgTroisCarte, SvgPositionCarte, SvgChaineCarte } from "./rdaSchemas";
+import { Diagramme, LegendeDiagramme, EqMath, MN, SvgSymbole, SvgNucleons, SvgIsotopesCarte, SvgTroisCarte, SvgPositionCarte, SvgChaineCarte } from "./rdaSchemas";
 
 const SIM_ID = 184, CLE_GUIDE = 'equations-desintegration-tg-guide-v1';
 declarerDefis(SIM_ID, [['type', 'Identifier le type de radioactivité et la particule émise'], ['trou', 'Compléter une équation de désintégration']]);
@@ -106,13 +106,6 @@ export function SimulationEquationsDesintegration() {
         expl: 'Comme dans toute réaction nucléaire, le nombre de nucléons A et la charge électrique (donc la somme des Z) se conservent. Ni N ni Z ne se conservent séparément : dans la radioactivité β, un neutron devient un proton. Et une désintégration peut produire plusieurs particules (un noyau fils et la particule émise).',
         indice: 'Que garde-t-on toujours quand on compte les nucléons ? Et la charge électrique ?' } },
     { id: 'alpha', titre: 'La radioactivité α',
-      retenirTitre: 'Deux conservations', retenir: <>
-        <SvgConservationCarte/>
-        <ul style={UL}>
-          <li>Somme des <strong>A</strong> à gauche = somme des <strong>A</strong> à droite ; même chose pour <strong>Z</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« le haut égale le haut, le bas égale le bas »</strong> (A avec A, Z avec Z).</li>
-          <li>Idée fausse : « il y a conservation de N ». Vrai : A et Z se conservent, pas N.</li>
-        </ul></>,
       texte: <>Dans la radioactivité <strong>α</strong>, le noyau père émet une particule α : un noyau d’hélium <Nx A={4} Z={2} s="He"/> (A = 4, Z = 2). Exemple : le radium 226 (A = 226, Z = 88) est radioactif α.
         <EqF pere={RA} fils={RN} mode="a" trou="fils" nu={false}/></>,
       tache: { type: 'qcm', q: 'Quels sont A et Z du noyau fils Y ?', ...Q.alpha,
@@ -133,12 +126,7 @@ export function SimulationEquationsDesintegration() {
         expl: 'Nucléons : 18 = A + 0, donc A = 18. Charge : 9 = Z + (+1), donc Z = 8. Le noyau fils (oxygène 18) a N = A − Z = 18 − 8 = 10 neutrons : un proton est devenu un neutron.',
         indice: 'Trouvez d’abord A et Z du noyau fils avec les deux conservations (Z du positon : +1), puis N = A − Z.' } },
     { id: 'position', titre: 'Se déplacer dans le diagramme',
-      retenirTitre: 'Trois désintégrations', retenir: <>
-        <SvgTroisCarte/>
-        <ul style={UL}>
-          <li><strong>α</strong> : A − 4, Z − 2 ; <strong>β⁻</strong> : A inchangé, Z + 1 (n → p) ; <strong>β⁺</strong> : A inchangé, Z − 1 (p → n).</li>
-          <li>Moyen de s’en souvenir : <strong>« β⁻ : un neutron de moins, un proton de plus »</strong>. Idée fausse : « β⁻ émet un proton ». Vrai : il émet un électron.</li>
-        </ul></>,
+      retenirTitre: 'Trois désintégrations', retenir: <><SvgTroisCarte/><ul style={UL}><li>Lois de conservation : somme des <strong>A</strong> et somme des <strong>Z</strong> identiques à gauche et à droite (pas de conservation de N).</li><li><strong>α</strong> : A − 4, Z − 2 ; <strong>β⁻</strong> : A inchangé, Z + 1 (n → p, un électron émis) ; <strong>β⁺</strong> : A inchangé, Z − 1 (p → n).</li><li>Moyen de s’en souvenir : <strong>« le haut égale le haut, le bas égale le bas »</strong> (A avec A, Z avec Z).</li></ul></> ,
       texte: <>Une désintégration déplace le noyau dans le diagramme, vers un noyau plus stable. Le sodium 24 (N = 13, Z = 11) est entouré : on ne sait pas encore quel est son type de radioactivité. Regardez les noyaux stables (carrés pleins) autour de lui.</>,
       tache: { type: 'qcm', q: 'Quelle désintégration déplace le sodium 24 vers un noyau stable ?', ...Q.position,
         expl: 'En β⁻, le noyau passe de (N = 13 ; Z = 11) à (N = 12 ; Z = 12), où se trouve un noyau stable (le magnésium 24). En β⁺ il irait en (14 ; 10) et en α en (11 ; 9) : aucune de ces deux cases ne contient de noyau stable. L’émission γ, elle, ne déplace pas le noyau.',
@@ -150,14 +138,7 @@ export function SimulationEquationsDesintegration() {
         expl: 'Nucléons : 22 = 22 + A de P, donc A = 0. Charge : 11 = 10 + Z de P, donc Z = +1 : c’est un positon, radioactivité β⁺ (un proton devient un neutron). Un électron (Z = −1) augmenterait Z du fils ; une particule α changerait A de 4 ; un photon γ (Z = 0) laisserait le noyau fils avec Z = 11.',
         indice: 'Écrivez A et Z de la particule avec les deux conservations : 22 = 22 + A et 11 = 10 + Z.' } },
     { id: 'chaine-a', titre: 'Une chaîne de désintégrations',
-      retenirTitre: 'Où est le noyau ? Quel type ?', retenir: <>
-        <SvgPositionCarte/>
-        <ul style={UL}>
-          <li>Noyau <strong>à droite</strong> de la vallée de stabilité (excès de neutrons) : <strong>β⁻</strong>. Noyau <strong>à gauche</strong> (excès de protons) : <strong>β⁺</strong>. Noyau très lourd : souvent <strong>α</strong>.</li>
-          <li>Dans le diagramme (N, Z) : α déplace de 2 cases vers la gauche et 2 vers le bas ; β⁻ d’une case vers la gauche et une vers le haut ; β⁺ d’une case vers la droite et une vers le bas.</li>
-          <li>Avec le père et le fils : A diminue de 4 et Z de 2 → α ; A égal et Z + 1 → β⁻ ; A égal et Z − 1 → β⁺.</li>
-          <li>Moyen de s’en souvenir : <strong>« la désintégration ramène vers la vallée »</strong>. Idée fausse : « un noyau radioactif se désintègre une seule fois ». Vrai : le fils peut lui aussi être radioactif.</li>
-        </ul></>,
+      retenirTitre: 'Où est le noyau ? Quel type ?', retenir: <><SvgPositionCarte/><ul style={UL}><li>À <strong>droite</strong> de la vallée de stabilité (excès de neutrons) : <strong>β⁻</strong> ; à <strong>gauche</strong> (excès de protons) : <strong>β⁺</strong> ; très lourd : souvent <strong>α</strong>. La désintégration ramène vers la vallée.</li><li>Père et fils : A − 4 et Z − 2 → α ; A égal et Z + 1 → β⁻ ; A égal et Z − 1 → β⁺.</li></ul></> ,
       texte: <>Le noyau fils d’une désintégration peut lui-même être radioactif : on obtient une <strong>chaîne</strong>. Le noyau d’uranium 238 (A = 238, Z = 92) se transforme par des désintégrations α et β⁻ jusqu’au plomb 206 (A = 206, Z = 82), qui est stable. Rappel : seule une désintégration α modifie A.</>,
       tache: { type: 'num', carnet: false, q: 'Combien de désintégrations α la chaîne comporte-t-elle ?', unite: 'désintégrations', vrai: 8, tol: 0, affiche: v => String(v),
         pieges: [[32, 'C’est la variation de A (238 − 206 = 32) : chaque désintégration α fait perdre 4 nucléons, il faut diviser par 4.'], [10, 'C’est la variation de Z : les α ne sont pas seules à la changer. Utilisez plutôt A, que seules les α modifient.'], [4, 'Vous avez divisé par 8 : une désintégration α retire 4 nucléons, il faut diviser 32 par 4.']],

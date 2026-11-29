@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./radioactiviteModele";
-import { SvgGrandsNombres, SvgLoi, SvgActivite, SvgComptage, SvgDatation } from "./radioactiviteSchemas";
+import { SvgLoi, SvgActivite, SvgComptage, SvgDatation } from "./radioactiviteSchemas";
 
 const SIM_ID = 123, CLE_GUIDE = 'radioactivite-tg-guide-v1';
 declarerDefis(SIM_ID, [['th', 'Quelle est la demi-vie d’après les mesures d’activité ?'], ['age', 'Quel est l’âge de l’échantillon ?']]);
@@ -186,14 +186,7 @@ export function SimulationRadioactivite() {
       texte: <>Pour un grand nombre de noyaux, on décrit la <strong>valeur moyenne</strong>. Pendant une courte durée d<em>t</em>, chaque noyau a la même probabilité λ·d<em>t</em> de se désintégrer (λ : <strong>constante radioactive</strong>, en j⁻¹). Parmi les <em>N</em> noyaux présents, il s’en désintègre en moyenne λ·<em>N</em>·d<em>t</em> : le nombre de noyaux varie de d<em>N</em> = −λ·<em>N</em>·d<em>t</em>.</>,
       tache: { type: 'qcm', q: 'Quelle équation différentielle vérifie le nombre N(t) de noyaux restants ?', options: ['dN/dt = −λ·N : proportionnelle au nombre de noyaux', 'dN/dt = −λ : le même nombre de noyaux se désintègre à chaque instant', 'dN/dt = +λ·N : le nombre de noyaux augmente', 'dN/dt = −λ/N : il se désintègre moins de noyaux quand il y en a beaucoup'], bonne: 0,
         expl: 'Chaque noyau a la même probabilité de se désintégrer : plus il y a de noyaux, plus il y a de désintégrations par unité de temps, d’où dN/dt proportionnel à N. Le signe moins traduit que N diminue.', indice: 'Combien de noyaux se désintègrent pendant dt ? Chaque noyau a une probabilité λ·dt.' },
-      retenirTitre: 'Hasard pour un noyau, loi pour un grand nombre',
-      retenir: <>
-        <SvgGrandsNombres/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Un noyau : on ne peut prévoir ni quand ni lequel</strong> (probabilité λ·dt par durée dt, quel que soit son âge).</li>
-          <li>Exemple de la simulation : après une demi-vie, <strong>50 ± 5 noyaux restants sur 100</strong> ; 5 000 ± 50 sur 10 000. L’écart relatif diminue quand N augmente.</li>
-          <li>Moyen de s’en souvenir : <strong>« un noyau : hasard ; beaucoup de noyaux : loi »</strong>. D’où dN = −λ·N·dt pour la valeur moyenne.</li>
-        </ul></> },
+    },
     { id: 'solution', titre: 'La loi de décroissance', focus: ['courbe', 'mesures'],
       texte: <>Le nombre moyen de noyaux vérifie {FdN}Un échantillon d’iode 131 contient à <em>t</em> = 0 : <em>N</em><sub>0</sub> = 4,0 × 10⁷ noyaux (40 millions). Le graphique montre <em>N</em>(<em>t</em>) ; déplacez le curseur de temps pour lire <em>N</em>. La fonction qui vérifie cette équation avec <em>N</em>(0) = <em>N</em><sub>0</sub> est donnée par la loi de décroissance.</>,
       tache: { type: 'qcm', q: 'Quelle fonction vérifie dN/dt = −λ·N avec N(0) = N₀ ?', options: ['N(t) = N₀·e^(−λt) : sa dérivée vaut exactement −λ·N(t)', 'N(t) = N₀ − λ·t : sa dérivée est constante, égale à −λ', 'N(t) = N₀·e^(+λt) : elle croît avec le temps', 'N(t) = N₀ / (1 + λt) : une décroissance plus lente'], bonne: 0,
@@ -209,14 +202,7 @@ export function SimulationRadioactivite() {
         pieges: [[0.125, 'Il manque ln 2 : t½ = frac(ln 2|λ), donc λ = frac(ln 2|t½) et pas frac(1|t½).'], [11.54, 'Le rapport est inversé : λ = frac(ln 2|t½).'], [0.0625, 'Le facteur est ln 2 ≈ 0,693, pas 0,5.']],
         expl: 'λ = frac(ln 2|t½) = frac(0,693|8,0) = 0,0866 j⁻¹.', indice: 'λ = frac(ln 2|t½), avec ln 2 ≈ 0,693 ; le résultat est l’inverse d’un temps (ici j⁻¹).' },
       retenirTitre: 'La loi de décroissance et la demi-vie',
-      retenir: <>
-        <SvgLoi/>
-        {FloiN}
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>N(t) = N₀·e<sup>−λt</sup></strong>, solution de dN/dt = −λ·N. <strong>t½ = {avecIndices('frac(ln 2|λ)')}</strong> : λ grand, vie courte. Après n demi-vies : N = {avecIndices('frac(N₀|2ⁿ)')}.</li>
-          <li>Exemple de la simulation : 40 → 20 → 10 → 5 millions de noyaux en 8 j, 16 j, 24 j.</li>
-          <li><strong>Idée fausse</strong> : « après deux demi-vies, plus rien ». <strong>Vrai</strong> : il reste le quart.</li>
-        </ul></> },
+      retenir: <><SvgLoi/> {FloiN} <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Un noyau : hasard</strong> (probabilité λ·dt par durée dt, quel que soit son âge) ; <strong>beaucoup de noyaux : loi</strong>, dN = −λ·N·dt en moyenne, d’où <strong>N(t) = N₀·e<sup>−λt</sup></strong>.</li><li><strong>t½ = {avecIndices('frac(ln 2|λ)')}</strong> : λ grand, vie courte. Après n demi-vies : N = {avecIndices('frac(N₀|2ⁿ)')}.</li><li>Idée fausse : « après deux demi-vies, plus rien » : il reste le quart.</li></ul></> },
     { id: 'nrest', titre: 'Utiliser la loi', focus: ['courbe', 'mesures'],
       texte: <>Avec <em>N</em><sub>0</sub> = 4,0 × 10⁷ noyaux (40 millions) et λ = 0,0866{NB}j⁻¹, on cherche le nombre de noyaux restants au bout de 20{NB}jours. Vous pouvez vérifier la valeur sur le graphique avec le curseur de temps.</>,
       tache: { type: 'num', q: 'Nombre de noyaux restants à t = 20 jours', unite: '× 10⁶ noyaux', vrai: 7.07, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
@@ -248,14 +234,7 @@ export function SimulationRadioactivite() {
       tache: { type: 'qcm', q: 'Pourquoi les points mesurés s’écartent-ils de la courbe ?', options: ['le comptage fluctue au hasard autour de sa valeur moyenne', 'la loi de décroissance exponentielle est fausse ici', 'l’échantillon reçoit de nouveaux noyaux au cours du temps'], bonne: 0,
         expl: 'La désintégration est un phénomène aléatoire : le nombre n compté pendant 10 s n’est pas toujours le même, même avec le même échantillon. La courbe donne la valeur moyenne ; les points fluctuent autour d’elle.', indice: 'Rappelez-vous les essais des noyaux : le nombre de noyaux restants était-il toujours le même ?' },
       retenirTitre: 'L’activité',
-      retenir: <>
-        <SvgActivite/>
-        {FactA}
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>A = λ·N</strong> : nombre moyen de désintégrations par seconde, en becquerel (1 Bq = 1 s⁻¹). Elle décroît comme N : <strong>A(t) = A₀·e<sup>−λt</sup></strong>.</li>
-          <li>Exemple de la simulation : 40 → 20 → 10 → 5 Bq à 0, 8, 16, 24 jours.</li>
-          <li><strong>Idée fausse</strong> : « l’activité, c’est le nombre de noyaux ». <strong>Vrai</strong> : A dépend de N <em>et</em> de λ (pour un même N, un noyau de petite demi-vie est plus actif).</li>
-        </ul></> },
+      retenir: <><SvgActivite/> {FactA} <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>A = λ·N</strong> : nombre moyen de désintégrations par seconde, en becquerel (1 Bq = 1 s⁻¹). <strong>A(t) = A₀·e<sup>−λt</sup></strong>.</li><li>Idée fausse : « l’activité, c’est le nombre de noyaux » : A dépend de N <em>et</em> de λ.</li></ul></> },
     { id: 'compter', titre: 'Réduire les fluctuations', focus: ['courbe', 'mesures'],
       texte: <>Les boutons « Durée de comptage Δ<em>t</em> » (sous le graphique) permettent de compter pendant 1{NB}s, 10{NB}s ou 60{NB}s. Essayez les trois valeurs et regardez l’écart des points avec la courbe. Pour <em>n</em> désintégrations comptées, l’incertitude-type est de l’ordre de √<em>n</em>, soit une incertitude relative de l’ordre de 1/√<em>n</em> (ordre de grandeur donné).</>,
       tache: { type: 'qcm', q: 'Comment diminuer l’écart relatif entre l’activité mesurée et l’activité moyenne ?', options: ['compter plus longtemps : n est plus grand, donc 1/√n est plus petit', 'compter moins longtemps, pour que l’échantillon ait moins de temps de décroître', 'rien n’y fait : la fluctuation relative est toujours la même'], bonne: 0,
@@ -267,13 +246,7 @@ export function SimulationRadioactivite() {
       tache: { type: 'qcm', q: 'Quelle mesure permet de dater la mort d’un organisme ?', options: ['la fraction de carbone 14 restante', 'la masse totale de l’échantillon', 'la quantité de carbone 12, qui diminue'], bonne: 0,
         expl: 'La décroissance du carbone 14 sert d’horloge : la fraction restante N/N₀ donne la durée écoulée depuis la mort, à condition de connaître la teneur de départ N₀. Le carbone 12 est stable : sa quantité ne varie pas avec le temps.', indice: 'Quel noyau décroît selon la loi N₀·e^(−λt) ?' },
       retenirTitre: 'Mesurer une activité (comptage)',
-      retenir: <>
-        <SvgComptage/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>A ≈ {avecIndices('frac(n|Δt)')}</strong> : n désintégrations comptées pendant Δt. n fluctue : incertitude-type ≈ √n, incertitude relative ≈ <strong>1/√n</strong>.</li>
-          <li>Exemple de la simulation (A ≈ 40 Bq) : Δt = 1 s → ± 16 % ; 10 s → ± 5 % ; 60 s → ± 2 %.</li>
-          <li>Moyen de s’en souvenir : <strong>« 100 fois plus de comptages, 10 fois moins d’écart relatif »</strong>. Une mesure d’activité s’écrit avec son incertitude.</li>
-        </ul></> },
+      retenir: <><SvgComptage/> <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>A ≈ {avecIndices('frac(n|Δt)')}</strong> : n désintégrations comptées pendant Δt. Incertitude-type ≈ √n, donc incertitude relative ≈ <strong>1/√n</strong>.</li><li>Moyen de s’en souvenir : <strong>« 100 fois plus de comptages, 10 fois moins d’écart relatif »</strong>. Une activité s’écrit avec son incertitude.</li></ul></> },
     { id: 'dat3', titre: 'Dater avec les demi-vies', focus: ['courbe', 'mesures'],
       texte: <>Un morceau de bois d’un objet ancien contient <strong>12,5 %</strong> du carbone 14 d’un bois vivant, soit <em>N</em>/<em>N</em><sub>0</sub> = 0,125. Le trait pointillé du graphique indique 12,5 %. On rappelle <em>t</em><sub>½</sub> = 5 730{NB}ans.</>,
       tache: { type: 'num', q: 'Âge du morceau de bois', unite: 'ans', vrai: 17190, tol: 0.02, affiche: v => fmtMilliers(v), cs: 2,
