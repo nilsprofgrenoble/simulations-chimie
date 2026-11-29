@@ -4,8 +4,8 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
 import { nf, NB } from "./Distillation";
 import { Pic } from "../Pictos";
-import { SchemaStatorRotor, SchemaPasComplet, SchemaDemiPas, SchemaReducteur, SchemaRapport, SchemaDuree, SchemaPasVsDemi } from "./MoteurPasAPasSchemas";
-import { SchemaCharge, SchemaBoucle } from "./MoteurCodeSchemas";
+import { SchemaStatorRotor, SchemaDemiPas, SchemaReducteur, SchemaDuree } from "./MoteurPasAPasSchemas";
+import { SchemaBoucle } from "./MoteurCodeSchemas";
 
 const SIM_ID = 44;
 declarerDefis(SIM_ID, [['principal', 'Positionner l’axe : pas, tours et durée']]);
@@ -284,14 +284,6 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         pieges: [[8, 'Vous avez compté des demi-pas (45° chacun). Un pas complet fait 90° : frac(360°|90°).'], [360, 'Vous avez recopié l’angle d’un tour. Il faut diviser 360° par l’angle d’un pas (90°).']],
         expl: 'frac(360°|90°) = 4 pas complets pour un tour.', indice: "Combien de fois l’angle d’un pas complet tient-il dans 360° ?" } },
     { id: 'chrono', titre: 'Le chronogramme du demi-pas', focus: ['chrono'],
-      retenirTitre: 'À RETENIR : LE PAS COMPLET',
-      retenir: <>
-        <SchemaPasComplet/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>En alimentant les bobines dans l’ordre 1-2-3-4, le champ « tourne » : le <strong>pas complet</strong> fait tourner le rotor de <strong>90°</strong>.</li>
-          <li>Un tour = 360° ÷ 90° = <strong>4 pas</strong>. Le chronogramme indique quelle bobine est alimentée à chaque pas.</li>
-        </ul>
-      </>,
       texte: <>On peut obtenir des positions intermédiaires en <strong>alimentant parfois deux bobines voisines</strong> : le champ résultant pointe entre les deux. La séquence du demi-pas comporte 8 étapes : une bobine, puis deux, puis une, etc., en partant de la bobine 1 seule. <strong>Complétez le tableau</strong> (cliquez sur les cases : 5{NB}V = alimentée, 0 = éteinte), puis vérifiez.</>,
       tache: { type: 'action', ok: grilleOk && grilleVerif, label: 'Voir la solution', faire: () => { setGrille(grilleDemi.map(c => c.slice())); setGrilleVerif(true); },
         consigne: grilleOk ? (grilleVerif ? null : 'Appuyez sur « Vérifier le tableau »') : 'Complétez le tableau puis appuyez sur « Vérifier le tableau »' } },
@@ -308,12 +300,12 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         pieges: [[180, 'Vous avez multiplié par 2 au lieu de diviser : un demi-pas est deux fois plus petit qu’un pas complet.']],
         expl: 'frac(90°|2) = 45° : il faut 8 demi-pas pour un tour du rotor. Le positionnement est deux fois plus fin.', indice: "Un demi-pas vaut la moitié d’un pas complet." } },
     { id: 'force', titre: 'Pas complet à force maximale', focus: ['schema', 'commandes', 'mesures'],
-      retenirTitre: 'À RETENIR : LE DEMI-PAS',
+      retenirTitre: 'À RETENIR : PAS COMPLET ET DEMI-PAS',
       retenir: <>
         <SchemaDemiPas/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>En alimentant parfois <strong>deux bobines voisines</strong>, le champ pointe entre deux bobines : le rotor s’arrête sur des positions intermédiaires.</li>
-          <li>Demi-pas : 8 étapes par tour, <strong>45°</strong> par étape (la moitié d’un pas complet) : positionnement deux fois plus fin.</li>
+          <li>Alimentées dans l’ordre 1-2-3-4, les bobines font « tourner » le champ : <strong>pas complet</strong> = <strong>90°</strong>, soit 4 pas par tour.</li>
+          <li>En alimentant parfois <strong>deux bobines voisines</strong>, le rotor s’arrête entre deux bobines : <strong>demi-pas</strong> = 45°, 8 étapes par tour, positionnement deux fois plus fin.</li>
         </ul>
       </>,
       texte: <>Il existe une autre façon de faire des pas complets : alimenter <strong>deux bobines voisines</strong> à chaque pas (1+2, puis 2+3, puis 3+4, puis 4+1). Le rotor fait toujours des quarts de tour, mais le champ résultant est plus intense : le moteur est plus puissant. Lancez cette séquence et lisez la valeur du champ résultant.</>,
@@ -331,25 +323,15 @@ export function SimulationMoteurPasAPas({ naviguer }) {
           [1 / Math.SQRT2, 'Vous avez divisé par √2 au lieu de composer : la norme de la somme de deux vecteurs perpendiculaires de norme 1 est √(1² + 1²).']],
         expl: 'Deux vecteurs perpendiculaires de norme 1 : la norme de la somme est √2 ≈ 1,41, soit 41 % de plus.', indice: "Deux champs perpendiculaires, de même intensité B, s’additionnent comme les côtés d’un triangle rectangle (Pythagore)." } },
     { id: 'boucle', titre: 'Le rotor est-il surveillé ?', focus: ['schema'],
-      retenirTitre: 'À RETENIR : FORCE MAXIMALE',
-      retenir: <>
-        <SchemaCharge/>
-        <Formule><mi>B</mi><mo>=</mo><msqrt><msup><msub><mi>B</mi><mn>1</mn></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>B</mi><mn>2</mn></msub><mn>2</mn></msup></msqrt><mo>=</mo><msqrt><mn>2</mn></msqrt><mo>×</mo><msub><mi>B</mi><mn>1</mn></msub><mo>≈</mo><mn>1,41</mn><mo>×</mo><msub><mi>B</mi><mn>1</mn></msub></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Deux bobines voisines créent deux champs <strong>perpendiculaires</strong> : on les additionne <strong>comme des vecteurs</strong> (Pythagore), pas comme des nombres.</li>
-          <li>Champ plus intense : couple plus grand, mais plus de courant consommé. Le rotor fait toujours 90° par pas.</li>
-        </ul>
-      </>,
       texte: <>Dans le montage étudié, aucun capteur ne mesure la position du rotor.</>,
       tache: { type: 'qcm', q: 'Que fait le microcontrôleur ?', options: ['il compte les pas commandés et suppose que le rotor les a suivis (boucle ouverte)', 'il mesure l’angle réel et corrige', 'il ne commande qu’une seule bobine'], bonne: 0,
         expl: 'La commande est en boucle ouverte : si le moteur est trop chargé ou trop rapide, il peut perdre des pas sans que le programme le sache. Ici, le modèle suppose que le rotor suit toujours.', indice: "Le montage comporte-t-il un capteur qui mesure l’angle réel du rotor ?" } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
-      retenirTitre: 'À RETENIR : BOUCLE OUVERTE ET BILAN',
+      retenirTitre: 'À RETENIR : BOUCLE OUVERTE',
       retenir: <>
         <SchemaBoucle/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>Boucle ouverte</strong> : aucun capteur de position ; le microcontrôleur compte les pas commandés et suppose que le rotor les a suivis.</li>
-          <li>Bilan : stator fixe + rotor aimant ; pas complet 90° (4 pas/tour) ; demi-pas 45° (8 étapes/tour) ; deux bobines voisines : champ × √2.</li>
         </ul>
       </>,
       texte: <>Vous savez expliquer comment des bobines alimentées successivement font tourner un rotor, en pas complet, en demi-pas et en force maximale. Le parcours 2 montre comment un réducteur transforme ce mouvement en rotation lente de l’axe ; vous pouvez aussi essayer le défi.</>, tache: null },
@@ -371,8 +353,8 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       retenir: <>
         <SchemaReducteur/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Le <strong>réducteur à engrenages</strong> démultiplie le mouvement : à chaque demi-pas du rotor, l’axe tourne de {avecIndices('frac(5,625°|64)')} ≈ 0,0879°.</li>
-          <li>Un tour d’axe = <strong>4096 demi-pas</strong> (360° ÷ 0,0879°).</li>
+          <li>Le <strong>réducteur à engrenages</strong> démultiplie le mouvement : à chaque demi-pas du rotor, l’axe tourne de {avecIndices('frac(5,625°|64)')} ≈ 0,0879° ; un tour d’axe = <strong>4096 demi-pas</strong>.</li>
+          <li>8 demi-pas font un tour du rotor ; le rapport de réduction est le nombre de tours du rotor pour un tour de l’axe.</li>
         </ul>
       </>,
       texte: <>Il faut 8 demi-pas (de 45°) pour un tour du rotor. Un tour d’axe demande {nf(N_AXE, 0)} demi-pas (étape précédente).</>,
@@ -384,14 +366,6 @@ export function SimulationMoteurPasAPas({ naviguer }) {
           [N_AXE * 8, 'Vous avez multiplié par 8 au lieu de diviser : 8 demi-pas font un tour, donc le nombre de tours est plus petit que le nombre de demi-pas.']],
         expl: 'frac(4096|8) = 512 tours du rotor pour un seul tour de l’axe : le rapport de réduction est de 1/512.', indice: "C’est le rapport de réduction : nombre de demi-pas d’un tour d’axe ÷ nombre de demi-pas d’un tour de rotor." } },
     { id: 'duree', titre: 'Durée d’un tour d’axe', focus: ['compteurs'],
-      retenirTitre: 'À RETENIR : DU ROTOR À L’AXE',
-      retenir: <>
-        <SchemaRapport/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Il faut 8 demi-pas pour un tour du rotor : les tours du rotor se comptent en divisant le nombre de demi-pas par 8.</li>
-          <li>Le rapport de réduction est le nombre de tours du rotor pour un seul tour de l’axe.</li>
-        </ul>
-      </>,
       texte: <>Le programme Arduino contient <code>delay(5)</code> : le microcontrôleur attend 5{NB}ms entre deux pas. Un tour d’axe demande {nf(N_AXE, 0)} demi-pas.</>,
       tache: { type: 'num', q: 'Durée d’un tour de l’axe en demi-pas', unite: 's', vrai: N_AXE * T_DELAY, tol: 0.01, affiche: v => nf(v, 2), cs: 4,
         calcul: () => ['Hypothèse : le temps de calcul du programme est négligeable devant delay(5) (5 ms entre deux demi-pas) et le rotor suit toutes les commandes.',
@@ -405,8 +379,8 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       retenir: <>
         <SchemaDuree/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Durée = nombre de pas × durée d’un pas (le délai du programme).</li>
-          <li>Convertir les ms en s (÷ 1 000) avant de donner la durée.</li>
+          <li>Durée = nombre de pas × durée d’un pas (le délai du programme) ; convertir les ms en s (÷ 1 000).</li>
+          <li>En pas complet, il faut deux fois moins de pas pour un même angle (deux fois moins de temps), mais le positionnement est deux fois moins fin.</li>
         </ul>
       </>,
       texte: <>En pas complet, le rotor avance de 2 demi-pas à chaque pas. Un tour d’axe demande {nf(N_AXE, 0)} demi-pas ; le délai reste delay(5), soit 5{NB}ms par pas.</>,
@@ -418,14 +392,6 @@ export function SimulationMoteurPasAPas({ naviguer }) {
           [N_AXE / 2 * 5, 'Résultat en ms : l’unité demandée est la seconde (1 s = 1 000 ms).']],
         expl: '2048 pas × 5 ms = 10,24 s : deux fois plus rapide, mais deux fois moins précis.', indice: "Un pas complet vaut 2 demi-pas : il en faut deux fois moins pour le même angle." } },
     { id: 'bilan2', titre: 'Le bilan', focus: [],
-      retenirTitre: 'À RETENIR : PAS COMPLET ET DEMI-PAS',
-      retenir: <>
-        <SchemaPasVsDemi/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>En <strong>pas complet</strong>, le rotor avance de 2 demi-pas à chaque pas : il faut deux fois moins de pas pour un même angle, donc deux fois moins de temps pour le même délai.</li>
-          <li>Contrepartie : positionnement deux fois moins fin.</li>
-        </ul>
-      </>,
       texte: <>Vous savez expliquer comment des bobines alimentées successivement font tourner un rotor, puis comment un réducteur transforme ce mouvement en rotation lente de l’axe.</>, tache: null },
   ];
   const ORDRE_PARC = [['principe', 'bobine1', 'bobine2', 'angle', 'complet', 'tour', 'chrono', 'demi', 'angledemi', 'force', 'champ', 'boucle', 'bilan1'],
