@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, FormuleEnLigne, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./flammeModele";
 import { QCM } from "./flammeQcm";
@@ -64,11 +64,11 @@ export function SimulationFlamme() {
       tache: { type: 'qcm', q: 'La chaleur de la flamme donne des atomes libres parce qu’elle…', ...QCM.atomi,
         expl: 'La chaleur apporte l’énergie nécessaire pour rompre la liaison entre l’atome de sodium et celui de chlore : c’est l’atomisation.', indice: 'Regardez ce qui arrive à la molécule NaCl dans la dernière zone de la flamme.' } },
     { id: 'niveaux', titre: 'Un atome, deux niveaux d’énergie', focus: ['scene', 'curseur'],
-      texte: <>L’électron externe d’un atome libre occupe le <strong>niveau fondamental</strong>. Un choc le fait passer au <strong>niveau excité</strong> si l’énergie fournie est exactement l’écart entre les deux niveaux. Pour le sodium, la raie correspondante est à <strong>589,0{NB}nm</strong> (jaune-orangé). Rappel : E(eV) = 1240 / λ(nm).</>,
+      texte: <>L’électron externe d’un atome libre occupe le <strong>niveau fondamental</strong>. Un choc le fait passer au <strong>niveau excité</strong> si l’énergie fournie est exactement l’écart entre les deux niveaux. Pour le sodium, la raie correspondante est à <strong>589,0{NB}nm</strong> (jaune-orangé). Rappel : E(eV) = {avecIndices('frac(1240|λ(nm))')}.</>,
       tache: { type: 'num', q: 'Écart d’énergie entre les deux niveaux du sodium', unite: 'eV', vrai: 2.105, tol: 0.02, affiche: v => fr(v, 2), cs: 3,
-        calcul: () => ['E = h·c / λ = 1240 / 589,0 = 2,10 eV.', 'Hypothèse : on assimile la raie à une seule longueur d’onde (le doublet du sodium, 589,0 et 589,6 nm, est ici confondu).'],
+        calcul: () => ['E = frac(h·c|λ) = frac(1240|589,0) = 2,10 eV.', 'Hypothèse : on assimile la raie à une seule longueur d’onde (le doublet du sodium, 589,0 et 589,6 nm, est ici confondu).'],
         pieges: [[0.475, 'Vous avez divisé λ par h·c : il faut diviser h·c par λ.'], [2105, 'Erreur d’une puissance de 10 : λ est en nm et h·c = 1240 eV·nm donne directement des eV.'], [3.37e-19, 'Cette valeur est en joules ; l’énoncé demande des eV.']],
-        expl: 'E = 1240 / 589,0 ≈ 2,10 eV : l’énergie d’un photon jaune-orangé.', indice: 'E(eV) = 1240 / λ(nm).' } },
+        expl: 'E = frac(1240|589,0) ≈ 2,10 eV : l’énergie d’un photon jaune-orangé.', indice: 'E(eV) = frac(1240|λ(nm)).' } },
     { id: 'emission', titre: 'Émission : la flamme éclaire', focus: ['scene', 'curseur'],
       texte: <>Dans la flamme, des chocs avec les gaz chauds excitent <strong>quelques</strong> atomes. En revenant au fondamental, ils émettent un photon de la raie : c’est la <strong>spectrométrie d’émission de flamme</strong> (SEF). Le monochromateur isole la raie, le détecteur mesure son intensité.</>,
       tache: { type: 'qcm', q: 'En SEF, la lumière mesurée à 589 nm vient…', ...QCM.emission,
@@ -86,11 +86,11 @@ export function SimulationFlamme() {
       tache: { type: 'qcm', q: 'La lampe contient l’élément à doser parce que…', ...QCM.lampe,
         expl: 'La lampe émet les raies de l’élément qu’elle contient, donc des photons dont l’énergie correspond exactement à la transition des atomes de la flamme, qui peuvent alors les absorber. Elle n’a pas pour rôle de chauffer ni d’exciter la flamme.', indice: 'Pour être absorbé, un photon doit avoir exactement l’énergie de la transition de l’atome.' } },
     { id: 'transmittance', titre: 'De la transmission à l’absorbance', focus: [],
-      texte: <>Sur 10 000 photons envoyés à la longueur d’onde de la raie, <strong>2 000</strong> arrivent au détecteur. On définit la transmittance T = I / I₀ et l’absorbance : {FormuleAbs}.</>,
+      texte: <>Sur 10 000 photons envoyés à la longueur d’onde de la raie, <strong>2 000</strong> arrivent au détecteur. On définit la transmittance T = {avecIndices('frac(I|I₀)')} et l’absorbance : {FormuleAbs}.</>,
       tache: { type: 'num', q: 'Absorbance de la flamme', unite: '', vrai: 0.699, tol: 0.03, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => ['T = I / I₀ = 2000 / 10 000 = 0,20.', 'A = −log(0,20) = 0,70.', 'Hypothèse : chaque photon absorbé l’est une seule fois, sans diffusion ni émission parasite.'],
+        calcul: () => ['T = frac(I|I₀) = frac(2000|10 000) = 0,20.', 'A = −log(0,20) = 0,70.', 'Hypothèse : chaque photon absorbé l’est une seule fois, sans diffusion ni émission parasite.'],
         pieges: [[0.2, 'Vous avez donné T : l’absorbance est A = −log T.'], [1.61, 'Vous avez utilisé le logarithme népérien : A = −log T avec le logarithme décimal.'], [-0.699, 'Une absorbance est positive : A = −log T avec T < 1.']],
-        expl: 'T = 0,20 donc A = −log(0,20) ≈ 0,70 : 80 % des photons ont été absorbés.', indice: 'Calculez d’abord T = I / I₀, puis A = −log T (touche log).' } },
+        expl: 'T = 0,20 donc A = −log(0,20) ≈ 0,70 : 80 % des photons ont été absorbés.', indice: 'Calculez d’abord T = frac(I|I₀), puis A = −log T (touche log).' } },
     { id: 'sensible', titre: 'Qui peut absorber ? Presque tous les atomes', retenirTitre: 'À retenir : qui peut absorber ?', retenir: <SvgCartePopulation/>, focus: ['scene', 'curseur'],
       texte: <>Reprenez l’instantané : dans la flamme, presque tous les atomes sont au niveau fondamental. Regardez un atome qui reçoit un photon de la lampe (même écart d’énergie que la raie).</>,
       tache: { type: 'qcm', q: 'Les atomes qui absorbent la lumière de la lampe sont ceux qui sont…', ...QCM.sensible,
@@ -98,9 +98,9 @@ export function SimulationFlamme() {
     { id: 'etalonnage', titre: 'Étalonner : de l’absorbance à la concentration', focus: ['scene'],
       texte: <>On mesure l’absorbance d’étalons de sodium. Un étalon à <strong>1,0{NB}mg/L</strong> donne A = 0,40. L’échantillon (marqué en orange) donne <strong>A = 0,25</strong>.</>,
       tache: { type: 'num', q: 'Concentration en sodium de l’échantillon', unite: 'mg/L', vrai: 0.625, tol: 0.05, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => ['Domaine linéaire : A = k·c, avec k = 0,40 / 1,0 = 0,40 L/mg.', 'c = 0,25 / 0,40 = 0,63 mg/L.', 'Hypothèses : A proportionnelle à c (loi de Beer-Lambert, valable à faible absorbance), même flamme et mêmes conditions pour l’étalon et l’échantillon.'],
-        pieges: [[1.6, 'Vous avez inversé le rapport : c = A(échantillon) / k.'], [6.25, 'Erreur d’une puissance de 10 sur le résultat.'], [0.4 + 0.25, 'La droite passe par l’origine : on ne somme pas les absorbances.']],
-        expl: 'k = 0,40 L/mg donc c = 0,25 / 0,40 ≈ 0,63 mg/L : moins que l’étalon, car l’absorbance est plus faible.', indice: 'Calculez le coefficient k = A / c avec l’étalon, puis c = A / k.' } },
+        calcul: () => ['Domaine linéaire : A = k·c, avec k = frac(0,40|1,0) = 0,40 L/mg.', 'c = frac(0,25|0,40) = 0,63 mg/L.', 'Hypothèses : A proportionnelle à c (loi de Beer-Lambert, valable à faible absorbance), même flamme et mêmes conditions pour l’étalon et l’échantillon.'],
+        pieges: [[1.6, 'Vous avez inversé le rapport : c = frac(A(échantillon)|k).'], [6.25, 'Erreur d’une puissance de 10 sur le résultat.'], [0.4 + 0.25, 'La droite passe par l’origine : on ne somme pas les absorbances.']],
+        expl: 'k = 0,40 L/mg donc c = frac(0,25|0,40) ≈ 0,63 mg/L : moins que l’étalon, car l’absorbance est plus faible.', indice: 'Calculez le coefficient k = frac(A|c) avec l’étalon, puis c = frac(A|k).' } },
     { id: 'flamme', titre: 'Le choix de la flamme', focus: ['scene', 'curseur'],
       texte: <>Le calcium forme des composés très stables (oxydes) : dans une flamme froide, beaucoup d’atomes restent liés. Changez la flamme et regardez la droite d’étalonnage du calcium.</>,
       tache: { type: 'qcm', q: 'Avec la flamme plus chaude (protoxyde d’azote-acétylène), on obtient…', ...QCM.flamme,
@@ -111,7 +111,7 @@ export function SimulationFlamme() {
         expl: 'La raie du cuivre est dans l’ultraviolet : très peu d’atomes sont excités dans une flamme, l’émission est donc quasi nulle. L’absorption atomique, qui part du niveau fondamental, mesure très bien le cuivre.', indice: 'Souvenez-vous de la comparaison faite avec le sodium.' } },
     { id: 'bilan', titre: 'Le bilan : deux façons d’utiliser la flamme', focus: [],
       retenirTitre: 'À retenir : flamme, émission, absorption', retenir: <><SvgCarteDeux/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Nébulisation, désolvatation, vaporisation, atomisation : on obtient des atomes libres.</li><li>SEF : la flamme excite les atomes, qui émettent ; seuls les éléments à raie peu énergétique (Na, K, Li) s’y prêtent.</li><li>SAA : une lampe à cathode creuse de l’élément ; A = −log(I / I₀) ; presque tous les atomes partent du fondamental, donc la méthode convient aux raies UV et dépend peu de l’excitation thermique.</li><li>Étalonnage : signal proportionnel à la concentration (domaine linéaire).</li></ul></>,
+        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Nébulisation, désolvatation, vaporisation, atomisation : on obtient des atomes libres.</li><li>SEF : la flamme excite les atomes, qui émettent ; seuls les éléments à raie peu énergétique (Na, K, Li) s’y prêtent.</li><li>SAA : une lampe à cathode creuse de l’élément ; A = −log({avecIndices('frac(I|I₀)')}) ; presque tous les atomes partent du fondamental, donc la méthode convient aux raies UV et dépend peu de l’excitation thermique.</li><li>Étalonnage : signal proportionnel à la concentration (domaine linéaire).</li></ul></>,
       texte: <>Vous savez décrire le trajet d’un échantillon dans la flamme, distinguer émission et absorption, exploiter un étalonnage et choisir la technique. En exploration, envoyez des photons un par un, photographiez les atomes de la flamme et changez d’élément ou de flamme ; deux défis vous attendent.</> },
   ];
   const etape = Math.min(guide.etape, ETAPES.length - 1), idE = enGuide ? ORDRE[etape] : null;
@@ -180,7 +180,7 @@ export function SimulationFlamme() {
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{dEm ? 'Défi : doser par émission de flamme' : 'Défi : doser par absorption atomique'}</div>
       <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>On dose le {defi.el.nom} ({defi.el.s}) d’une eau, dans le domaine linéaire. Un étalon à <strong>{fr(defi.c1, 1)}{NB}mg/L</strong> donne {dEm ? <>une intensité d’émission de <strong>{fr(defi.S1, 1)}{NB}u.a.</strong></> : <>une absorbance de <strong>{fr(defi.S1, 3)}</strong></>}. L’échantillon donne {dEm ? <><strong>{fr(defi.S, 1)}{NB}u.a.</strong></> : <>une absorbance de <strong>{fr(defi.S, 3)}</strong></>}. Quelle est sa concentration ? (2 chiffres significatifs ; précision attendue : 5 %).</div>
       <div style={{ marginTop: 8 }}><label htmlFor="fm-d1" style={libelle}>Concentration (mg/L)</label><input id="fm-d1" inputMode="decimal" value={defi.rep1} onChange={ev => maj({ rep1: ev.target.value })} style={{ ...selectStyle, maxWidth: 220 }} autoComplete="off"/></div>
-      <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Le signal est proportionnel à la concentration : c = c<sub>étalon</sub> × S<sub>échantillon</sub> / S<sub>étalon</sub>.</IndiceDefi></div>
+      <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Le signal est proportionnel à la concentration : c = {avecIndices('frac(c_étalon × S_échantillon|S_étalon)')}.</IndiceDefi></div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
         <button onClick={() => nouveauDefi(defi.kind)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
@@ -272,15 +272,15 @@ export function SimulationFlamme() {
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>Flamme : nébulisation, désolvatation, vaporisation, atomisation → atomes libres</li>
         <li>SEF : atomes excités par la flamme, puis photon émis ; I ∝ c, intensité très sensible à T (Boltzmann)</li>
-        <li>SAA : lampe à cathode creuse de l’élément ; A = −log(I / I₀) ∝ c (Beer-Lambert)</li>
+        <li>SAA : lampe à cathode creuse de l’élément ; A = −log({avecIndices('frac(I|I₀)')}) ∝ c (Beer-Lambert)</li>
         <li>La SAA part du niveau fondamental : valable pour les raies UV (Cu, Mg), peu dépendante de l’excitation thermique ; pour Na, K, Li, la SEF reste très performante</li>
-        <li>E(eV) = 1240 / λ(nm) ; flamme plus chaude : atomisation plus complète (Ca)</li>
+        <li>E(eV) = {avecIndices('frac(1240|λ)')}(nm) ; flamme plus chaude : atomisation plus complète (Ca)</li>
       </ul>
     </ARetenir>);
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Valeurs</strong> : ordres de grandeur arrondis (raies de résonance, températures de flamme : air-propane ≈ 2 200 K, air-acétylène ≈ 2 500 K, protoxyde d’azote-acétylène ≈ 3 000 K). Aucune ne remplace les données d’un constructeur ou d’un TP.</li>
-      <li><strong>Excitation thermique</strong> : proportion d’atomes excités = (g*/g₀) · exp(−E / kT) (loi de Boltzmann), avec g*/g₀ = 3 pour Na, Li, K, Ca, Mg (les composantes du doublet sont confondues) et 2 pour Cu ; équilibre thermique supposé.</li>
+      <li><strong>Excitation thermique</strong> : proportion d’atomes excités = (g*/g₀) · exp(−{avecIndices('frac(E|kT)')}) (loi de Boltzmann), avec g*/g₀ = 3 pour Na, Li, K, Ca, Mg (les composantes du doublet sont confondues) et 2 pour Cu ; équilibre thermique supposé.</li>
       <li><strong>Atomisation</strong> : fraction d’atomes libres donnée par élément et par flamme, valeurs illustratives (Ca et Mg sont réfractaires : peu d’atomes libres dans les flammes froides).</li>
       <li><strong>Signaux</strong> : absorbance proportionnelle à la concentration et aux atomes libres, avec une courbure en fin de plage (la courbe passe environ 25 % sous la droite à la concentration maximale de la plage) ; intensité d’émission proportionnelle à c × (atomes libres) × (atomes excités), avec autoabsorption en fin de plage. Les absorbances atteignent 1 à 1,6 pour le sodium et le lithium en fin de plage, au-delà de la zone où un appareil réel reste précis. Unités arbitraires pour l’émission (100 pour 1 mg/L de sodium dans la flamme air-acétylène).</li>
       <li><strong>Tirages</strong> : en absorption, chaque photon est absorbé avec la probabilité 1 − 10^(−A), indépendamment des autres ; en émission, chaque atome libre d’un instantané de 10 000 est excité avec la probabilité de Boltzmann. Un atome excité émet un photon (rendement 1).</li>

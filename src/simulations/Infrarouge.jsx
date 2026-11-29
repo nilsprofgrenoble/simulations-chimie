@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, Formule, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, Formule, FormuleEnLigne, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./hookModele";
 import { QCM } from "./hookQcm";
@@ -71,15 +71,15 @@ export function SimulationInfrarouge() {
     { id: 'mu', titre: 'La masse réduite', focus: ['scene'],
       texte: <>Deux atomes de masses m₁ et m₂ vibrent comme une seule masse effective, la <strong>masse réduite</strong> {Fmu}. Ici la liaison C–H : m(C) = 12{NB}u et m(H) = 1{NB}u.</>,
       tache: { type: 'num', q: 'Masse réduite μ de la liaison C–H', unite: 'u', vrai: arrondi3(MU_CH), tol: 0.05, affiche: v => fr(v, 2), cs: 3,
-        calcul: () => [`μ = (12 × 1) / (12 + 1) = 12 / 13 ≈ ${fr(MU_CH, 2)} u.`, 'La masse réduite est toujours plus petite que la plus légère des deux masses : ici elle est proche de celle de l’hydrogène.'],
+        calcul: () => [`μ = frac(12 × 1|12 + 1) = frac(12|13) ≈ ${fr(MU_CH, 2)} u.`, 'La masse réduite est toujours plus petite que la plus légère des deux masses : ici elle est proche de celle de l’hydrogène.'],
         pieges: [[6.5, 'Vous avez fait la moyenne des deux masses : la formule est le produit divisé par la somme.'], [13, 'Vous avez donné la somme des masses : il faut le produit divisé par la somme.'], [12, 'Vous avez donné le produit sans diviser par la somme des masses.']],
-        expl: 'μ = m₁·m₂ / (m₁ + m₂) = 12 / 13 ≈ 0,92 u. Un atome très léger comme H impose sa masse : μ est proche de 1 u.', indice: 'Produit des masses divisé par leur somme.' } },
+        expl: 'μ = frac(m₁·m₂|m₁ + m₂) = frac(12|13) ≈ 0,92 u. Un atome très léger comme H impose sa masse : μ est proche de 1 u.', indice: 'Produit des masses divisé par leur somme.' } },
     { id: 'hooke', titre: 'La loi de Hooke', retenirTitre: 'À retenir : la loi de Hooke', retenir: <SvgCarteHooke/>, focus: ['scene'],
       texte: <>Le nombre d’onde de la bande est donné par {Fh} avec k en N/m, μ en kg, c = 3,00·10⁸{NB}m/s, σ en cm⁻¹ (1{NB}m⁻¹ = 10⁻²{NB}cm⁻¹). Liaison <strong>C=O</strong> : k = 1200{NB}N/m et μ = 1,14·10⁻²⁶{NB}kg.</>,
       tache: { type: 'num', q: 'Nombre d’onde σ de la bande C=O', unite: 'cm⁻¹', vrai: arrondi3(S_CO), tol: 0.05, affiche: v => String(Math.round(v)), cs: 3,
-        calcul: () => [`√(k/μ) = √(1200 / 1,14·10⁻²⁶) = ${sci(OMEGA)} rad/s.`, `σ = ${sci(OMEGA)} / (2π × 3,00·10⁸) = ${sci(OMEGA / (2 * Math.PI * 3e8))} m⁻¹ = ${fr(S_CO, 0)} cm⁻¹.`, 'Hypothèse : oscillateur harmonique. La valeur tabulée (1715 cm⁻¹) est proche : le modèle est bon pour l’ordre de grandeur.'],
+        calcul: () => [`√(k/μ) = √(frac(1200|1,14·10⁻²⁶)) = ${sci(OMEGA)} rad/s.`, `σ = frac(${sci(OMEGA)}|2π × 3,00·10⁸) = ${sci(OMEGA / (2 * Math.PI * 3e8))} m⁻¹ = ${fr(S_CO, 0)} cm⁻¹.`, 'Hypothèse : oscillateur harmonique. La valeur tabulée (1715 cm⁻¹) est proche : le modèle est bon pour l’ordre de grandeur.'],
         pieges: [[OMEGA / (2 * Math.PI * 3e8), 'Vous avez laissé σ en m⁻¹ : 1 m⁻¹ = 10⁻² cm⁻¹, donc divisez par 100.'], [OMEGA / (3e8 * 100), 'Vous avez oublié le facteur 2π au dénominateur.'], [OMEGA, 'C’est la pulsation √(k/μ) en rad/s : divisez par 2π·c pour obtenir un nombre d’onde.'], [OMEGA / (2 * Math.PI * 3e8) * 100 * 100, 'Vous avez converti dans le mauvais sens : 1 m⁻¹ = 10⁻² cm⁻¹.']],
-        expl: 'σ = √(k/μ) / (2πc) ≈ 1,73·10³ cm⁻¹, très proche de la bande C=O d’une cétone (1715 cm⁻¹).', indice: 'Calculez √(k/μ), divisez par 2π·c, puis convertissez les m⁻¹ en cm⁻¹.' } },
+        expl: 'σ = frac(sqrt(frac(k|μ))|2πc) ≈ 1,73·10³ cm⁻¹, très proche de la bande C=O d’une cétone (1715 cm⁻¹).', indice: 'Calculez √(k/μ), divisez par 2π·c, puis convertissez les m⁻¹ en cm⁻¹.' } },
     { id: 'masse', titre: 'Pourquoi C–H absorbe plus haut que C–C ?', focus: ['scene'],
       texte: <>Sur ce spectre schématique, la bande C–C est vers 1000{NB}cm⁻¹ et la bande C–H vers 2950{NB}cm⁻¹, alors que les raideurs sont du même ordre (k ≈ 400 à 500{NB}N/m).</>,
       tache: { type: 'qcm', q: 'Quelle est l’explication ?', ...QCM.masse,
@@ -181,7 +181,7 @@ export function SimulationInfrarouge() {
         <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6, marginBottom: 6 }}>Un spectre IR présente une bande à <strong>σ = {defi.sigma}{NB}cm⁻¹</strong>. À quelle liaison l’attribuer ?</div>
         {selecteur('ir-d2', 'Liaison', defi.rep1, ev => maj({ rep1: ev.target.value }), defi.choix.map(l => ({ id: l.id, nom: l.nom })), 'Choisir…')}</>}
       <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>{defi.kind === 'hooke'
-        ? <>μ = m₁·m₂/(m₁ + m₂) en u, à convertir en kg ; σ = √(k/μ) / (2π·c) en m⁻¹, puis en cm⁻¹ (diviser par 100).</>
+        ? <>μ = m₁·m₂/(m₁ + m₂) en u, à convertir en kg ; σ = {avecIndices('frac(sqrt(frac(k|μ))|2π·c)')} en m⁻¹, puis en cm⁻¹ (diviser par 100).</>
         : <>Au-dessus de 1500 cm⁻¹ : O–H et N–H vers 3400 à 3600, C–H vers 2950, C≡C vers 2200, C=O vers 1715. Les liaisons légères (H) et rigides (multiples) absorbent haut.</>}</IndiceDefi></div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>

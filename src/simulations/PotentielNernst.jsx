@@ -97,7 +97,7 @@ export function SimulationPotentielNernst() {
 
   const ETAPES = [
     { id: 'esh', titre: 'Mesurer un potentiel : l’électrode de référence', focus: ['esh', 'volt'],
-      texte: <>Un <strong>potentiel</strong> E (en volts) caractérise un couple oxydant / réducteur (Ox / Red) ; mais on ne peut mesurer qu’une <strong>tension</strong> entre deux électrodes. On associe donc le couple étudié (à droite : cuivre dans une solution de Cu²⁺) à une demi-pile de référence, l’<strong>électrode standard à hydrogène</strong> (ESH, à gauche : platine, dihydrogène à 1 bar, ions H⁺ à 1 mol/L). On convient que son potentiel vaut <strong>0,00 V</strong>. Un pont salin relie les deux solutions et un voltmètre (très grande résistance, donc <strong>aucun courant</strong>) mesure la tension à vide, appelée fem (force électromotrice). Elle s’affichera dès que vous aurez répondu.</>,
+      texte: <>Un <strong>potentiel</strong> E (en volts) caractérise un couple oxydant / réducteur ({avecIndices('Ox / Red')}) ; mais on ne peut mesurer qu’une <strong>tension</strong> entre deux électrodes. On associe donc le couple étudié (à droite : cuivre dans une solution de Cu²⁺) à une demi-pile de référence, l’<strong>électrode standard à hydrogène</strong> (ESH, à gauche : platine, dihydrogène à 1 bar, ions H⁺ à 1 mol/L). On convient que son potentiel vaut <strong>0,00 V</strong>. Un pont salin relie les deux solutions et un voltmètre (très grande résistance, donc <strong>aucun courant</strong>) mesure la tension à vide, appelée fem (force électromotrice). Elle s’affichera dès que vous aurez répondu.</>,
       tache: { type: 'qcm', q: 'Que permet de déterminer la tension mesurée entre l’ESH et la demi-pile du couple ?', ...Q.esh,
         expl: 'La fem est la différence entre les potentiels des deux demi-piles : fem = E(couple) − E(ESH). Comme E(ESH) = 0 V par convention, la fem est égale au potentiel du couple : c’est ainsi qu’on dispose d’une échelle de potentiels.',
         indice: 'Une tension est une différence de potentiel entre deux électrodes. Que vaut le potentiel de l’une des deux ?' } },
@@ -117,7 +117,7 @@ export function SimulationPotentielNernst() {
         expl: 'La lecture est 0,34 V : E°(Cu²⁺ / Cu) = 0,34 V.',
         indice: 'Lisez la valeur affichée par le voltmètre, avec sa virgule, en volts.' } },
     { id: 'zinc', titre: 'Comparer deux couples', focus: ['volt', 'couple'],
-      texte: <>On remplace le cuivre par une lame de <strong>zinc</strong> dans une solution de Zn²⁺ à 1 mol/L. Le voltmètre indique <strong>−0,76 V</strong>, soit le potentiel standard E°(Zn²⁺ / Zn) : il est <strong>plus petit</strong> que celui de l’ESH (0,00 V), alors que E°(Cu²⁺ / Cu) = 0,34 V est <strong>plus grand</strong>. Plus E° est grand, plus l’oxydant du couple est fort ; plus E° est petit, plus le réducteur est fort.</>,
+      texte: <>On remplace le cuivre par une lame de <strong>zinc</strong> dans une solution de Zn²⁺ à 1 mol/L. Le voltmètre indique <strong>−0,76 V</strong>, soit le potentiel standard E°({avecIndices('Zn²⁺ / Zn')}) : il est <strong>plus petit</strong> que celui de l’ESH (0,00 V), alors que E°({avecIndices('Cu²⁺ / Cu')}) = 0,34 V est <strong>plus grand</strong>. Plus E° est grand, plus l’oxydant du couple est fort ; plus E° est petit, plus le réducteur est fort.</>,
       tache: { type: 'qcm', q: 'Que peut-on déduire de E°(Zn²⁺ / Zn) < E°(H⁺ / H₂) ?', ...Q.zinc,
         expl: 'Un E° plus petit signifie un réducteur plus fort : Zn cède plus facilement ses électrons que H₂. Un E° négatif ne rend pas la réaction impossible : il signale seulement que le couple est « plus réducteur » que l’ESH.',
         indice: 'Plus E° est petit, plus le réducteur du couple (ici Zn) est fort : il cède facilement des électrons.' } },
@@ -135,34 +135,34 @@ export function SimulationPotentielNernst() {
         expl: 'E dépend de la concentration de l’oxydant : quand [Cu²⁺] diminue, le quotient diminue, son logarithme devient négatif et E devient plus petit que E°. Le voltmètre affichera une valeur inférieure à 0,34 V.',
         indice: 'Quand la concentration de l’oxydant diminue, l’oxydant devient-il plus ou moins « fort » ?' } },
     { id: 'nernst', titre: 'La relation de Nernst', focus: ['couple'],
-      texte: <>Le potentiel d’un couple dépend de la composition de la solution : à 25 °C, c’est la <strong>relation de Nernst</strong> <strong>E = E° + (0,06 / n) × log( [Ox] / [Red] )</strong>, avec <strong>n</strong> le nombre d’électrons de la demi-équation <strong>Ox + n e⁻ = Red</strong>. Pour un couple métallique, le métal est un solide : son « terme » vaut 1. Ici Cu²⁺ + 2 e⁻ = Cu, donc n&nbsp;=&nbsp;2 et E = 0,34 + (0,06 / 2) × log [Cu²⁺]. La solution est maintenant à [Cu²⁺]&nbsp;=&nbsp;{sci(M.C_NERNST, 1)}&nbsp;mol/L.</>,
+      texte: <>Le potentiel d’un couple dépend de la composition de la solution : à 25 °C, c’est la <strong>relation de Nernst</strong> <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log( {avecIndices('frac([Ox]|[Red])')} )</strong>, avec <strong>n</strong> le nombre d’électrons de la demi-équation <strong>Ox + n e⁻ = Red</strong>. Pour un couple métallique, le métal est un solide : son « terme » vaut 1. Ici Cu²⁺ + 2 e⁻ = Cu, donc n&nbsp;=&nbsp;2 et E = 0,34 + ({avecIndices('frac(0,06|2)')}) × log [Cu²⁺]. La solution est maintenant à [Cu²⁺]&nbsp;=&nbsp;{sci(M.C_NERNST, 1)}&nbsp;mol/L.</>,
       tache: { type: 'num', q: 'Calculez le potentiel E du couple Cu²⁺ / Cu à cette concentration', unite: 'V', vrai: M.potentiel(M.CUIVRE, M.C_NERNST), tol: 0.04, affiche: v => nbf(v, 2), cs: 2,
-        calcul: () => [`log(${sci(M.C_NERNST, 1)}) = ${nbf(M.log10(M.C_NERNST), 2)}.`, `E = 0,34 + (0,06 / 2) × (${nbf(M.log10(M.C_NERNST), 2)}) = ${nbf(M.potentiel(M.CUIVRE, M.C_NERNST), 3)} V, soit ${nbf(M.potentiel(M.CUIVRE, M.C_NERNST), 2)} V.`],
-        pieges: [[0.34, 'Vous avez donné E° : il faut ajouter le terme (0,06 / n) × log [Cu²⁺].'], [M.CUIVRE.E0 + 0.06 * M.log10(M.C_NERNST), 'Vous avez oublié de diviser 0,06 par n (ici n = 2) : le coefficient est 0,03.'], [M.CUIVRE.E0 - 0.03 * M.log10(M.C_NERNST), 'Signe du logarithme inversé : [Cu²⁺] < 1 mol/L, donc log [Cu²⁺] est négatif et E est plus petit que E°.']],
+        calcul: () => [`log(${sci(M.C_NERNST, 1)}) = ${nbf(M.log10(M.C_NERNST), 2)}.`, `E = 0,34 + (frac(0,06|2)) × (${nbf(M.log10(M.C_NERNST), 2)}) = ${nbf(M.potentiel(M.CUIVRE, M.C_NERNST), 3)} V, soit ${nbf(M.potentiel(M.CUIVRE, M.C_NERNST), 2)} V.`],
+        pieges: [[0.34, 'Vous avez donné E° : il faut ajouter le terme (frac(0,06|n)) × log [Cu²⁺].'], [M.CUIVRE.E0 + 0.06 * M.log10(M.C_NERNST), 'Vous avez oublié de diviser 0,06 par n (ici n = 2) : le coefficient est 0,03.'], [M.CUIVRE.E0 - 0.03 * M.log10(M.C_NERNST), 'Signe du logarithme inversé : [Cu²⁺] < 1 mol/L, donc log [Cu²⁺] est négatif et E est plus petit que E°.']],
         expl: `E = 0,34 + 0,03 × log(${sci(M.C_NERNST, 1)}) = ${nbf(M.potentiel(M.CUIVRE, M.C_NERNST), 2)} V.`,
-        indice: 'Calculez d’abord log de la concentration avec la calculatrice, puis multipliez par 0,06 / 2 = 0,03 et ajoutez E° = 0,34 V.' } },
+        indice: 'Calculez d’abord log de la concentration avec la calculatrice, puis multipliez par frac(0,06|2) = 0,03 et ajoutez E° = 0,34 V.' } },
     { id: 'fer', titre: 'Les deux espèces sont dissoutes', focus: ['couple'],
       retenirTitre: 'À retenir : la relation de Nernst',
       retenir: <>
         <SvgNernstCarte/>
         <Ul>
-          <li>À 25 °C : <strong>E = E° + (0,06 / n) × log( [Ox] / [Red] )</strong> ; n est le nombre d’électrons de la demi-équation, un solide vaut 1.</li>
+          <li>À 25 °C : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log( {avecIndices('frac([Ox]|[Red])')} )</strong> ; n est le nombre d’électrons de la demi-équation, un solide vaut 1.</li>
           <li>Plus [Ox] est grand, plus E est grand ; plus [Red] est grand, plus E est petit ; E = E° quand [Ox] = [Red] = 1 mol/L.</li>
           <li>Moyen de s’en souvenir : <strong>« Ox en haut : E monte avec Ox »</strong>. Idée fausse : « E ne dépend que de E° » : la composition de la solution compte.</li>
         </Ul></>,
-      texte: <>Dans le couple <strong>Fe³⁺ / Fe²⁺</strong> (E° = 0,77 V ; Fe³⁺ + e⁻ = Fe²⁺, donc n&nbsp;=&nbsp;1), les deux espèces sont dissoutes : une électrode de platine, inattaquable, transmet les électrons. La solution contient [Fe³⁺]&nbsp;=&nbsp;0,10&nbsp;mol/L et [Fe²⁺]&nbsp;=&nbsp;0,010&nbsp;mol/L : le quotient [Ox] / [Red] vaut 10.</>,
+      texte: <>Dans le couple <strong>{avecIndices('Fe³⁺ / Fe²⁺')}</strong> (E° = 0,77 V ; Fe³⁺ + e⁻ = Fe²⁺, donc n&nbsp;=&nbsp;1), les deux espèces sont dissoutes : une électrode de platine, inattaquable, transmet les électrons. La solution contient [Fe³⁺]&nbsp;=&nbsp;0,10&nbsp;mol/L et [Fe²⁺]&nbsp;=&nbsp;0,010&nbsp;mol/L : le quotient {avecIndices('frac([Ox]|[Red])')} vaut 10.</>,
       tache: { type: 'num', q: 'Calculez le potentiel E du couple Fe³⁺ / Fe²⁺ dans cette solution', unite: 'V', vrai: M.potentiel(M.FER, M.FE_OX, M.FE_RED), tol: 0.015, affiche: v => nbf(v, 2), cs: 3,
-        calcul: () => ['[Ox] / [Red] = 0,10 / 0,010 = 10 ; log 10 = 1.', 'E = 0,77 + (0,06 / 1) × 1 = 0,83 V.'],
-        pieges: [[0.77, 'Vous avez donné E° : le quotient vaut 10, son logarithme (1) n’est pas nul.'], [0.71, 'Le quotient est inversé : c’est [Ox] / [Red] (oxydant au numérateur), donc log 10 = +1 et non −1.']],
-        expl: 'E = 0,77 + 0,06 × log(0,10 / 0,010) = 0,77 + 0,06 = 0,83 V.',
-        indice: 'Calculez le quotient [Fe³⁺] / [Fe²⁺] (oxydant au numérateur), puis son logarithme décimal, puis ajoutez 0,06 / 1 fois ce logarithme à E°.' } },
+        calcul: () => ['frac([Ox]|[Red]) = frac(0,10|0,010) = 10 ; log 10 = 1.', 'E = 0,77 + (frac(0,06|1)) × 1 = 0,83 V.'],
+        pieges: [[0.77, 'Vous avez donné E° : le quotient vaut 10, son logarithme (1) n’est pas nul.'], [0.71, 'Le quotient est inversé : c’est frac([Ox]|[Red]) (oxydant au numérateur), donc log 10 = +1 et non −1.']],
+        expl: 'E = 0,77 + 0,06 × log(frac(0,10|0,010)) = 0,77 + 0,06 = 0,83 V.',
+        indice: 'Calculez le quotient frac([Fe³⁺]|[Fe²⁺]) (oxydant au numérateur), puis son logarithme décimal, puis ajoutez frac(0,06|1) fois ce logarithme à E°.' } },
     { id: 'mn', titre: 'Quand des ions H⁺ interviennent', focus: ['couple'],
-      texte: <>Le couple <strong>MnO₄⁻ / Mn²⁺</strong> (E° = 1,51 V) a pour demi-équation <strong>MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O</strong> : n&nbsp;=&nbsp;5, et les ions H⁺ figurent du côté de l’oxydant. Dans la relation de Nernst, [H⁺] apparaît avec son exposant 8 : <strong>E = E° + (0,06 / 5) × log( [MnO₄⁻] × [H⁺]⁸ / [Mn²⁺] )</strong>. L’eau est le solvant : son « terme » vaut 1. La solution contient [MnO₄⁻]&nbsp;=&nbsp;[Mn²⁺]&nbsp;=&nbsp;2,0×10⁻²&nbsp;mol/L à <strong>pH&nbsp;=&nbsp;1</strong> (donc [H⁺]&nbsp;=&nbsp;0,1&nbsp;mol/L).</>,
+      texte: <>Le couple <strong>{avecIndices('MnO₄⁻ / Mn²⁺')}</strong> (E° = 1,51 V) a pour demi-équation <strong>MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O</strong> : n&nbsp;=&nbsp;5, et les ions H⁺ figurent du côté de l’oxydant. Dans la relation de Nernst, [H⁺] apparaît avec son exposant 8 : <strong>E = E° + ({avecIndices('frac(0,06|5)')}) × log( [MnO₄⁻] × [H⁺]{avecIndices('frac(⁸|[Mn²⁺])')} )</strong>. L’eau est le solvant : son « terme » vaut 1. La solution contient [MnO₄⁻]&nbsp;=&nbsp;[Mn²⁺]&nbsp;=&nbsp;2,0×10⁻²&nbsp;mol/L à <strong>pH&nbsp;=&nbsp;1</strong> (donc [H⁺]&nbsp;=&nbsp;0,1&nbsp;mol/L).</>,
       tache: { type: 'num', q: 'Calculez le potentiel E du couple MnO₄⁻ / Mn²⁺ à pH = 1', unite: 'V', vrai: M.potentiel(M.PERMANGANATE, M.MN_OX, M.MN_RED, M.MN_PH), tol: 0.01, affiche: v => nbf(v, 2), cs: 3,
-        calcul: () => ['[MnO₄⁻] = [Mn²⁺], donc leur rapport vaut 1. [H⁺]⁸ = (0,1)⁸ = 10⁻⁸ ; log(10⁻⁸) = −8.', 'E = 1,51 + (0,06 / 5) × (−8) = 1,51 − 0,096 = 1,414 V, soit 1,41 V.'],
+        calcul: () => ['[MnO₄⁻] = [Mn²⁺], donc leur rapport vaut 1. [H⁺]⁸ = (0,1)⁸ = 10⁻⁸ ; log(10⁻⁸) = −8.', 'E = 1,51 + (frac(0,06|5)) × (−8) = 1,51 − 0,096 = 1,414 V, soit 1,41 V.'],
         pieges: [[1.51, 'Vous avez oublié le terme en H⁺ : [H⁺]⁸ = 10⁻⁸ n’est pas égal à 1, il faut le prendre en compte.'], [1.51 + 0.012 * -1, 'Vous avez pris l’exposant 1 pour [H⁺] : l’exposant est le coefficient 8 de la demi-équation.'], [1.51 + 0.06 * -8, 'Vous avez oublié de diviser 0,06 par n (n = 5) : le coefficient est 0,012.'], [1.51 + 0.012 * 8, 'Signe inversé : [H⁺] = 10⁻¹ mol/L, donc log([H⁺]⁸) = −8 et non +8.']],
         expl: 'E = 1,51 + 0,012 × log(10⁻⁸) = 1,51 − 0,096 = 1,41 V.',
-        indice: 'Le rapport [MnO₄⁻] / [Mn²⁺] vaut 1 (log = 0). Il reste le terme en H⁺ : [H⁺]⁸ = 10⁻⁸. Utilisez le coefficient 0,06 / 5 = 0,012.' } },
+        indice: 'Le rapport frac([MnO₄⁻]|[Mn²⁺]) vaut 1 (log = 0). Il reste le terme en H⁺ : [H⁺]⁸ = 10⁻⁸. Utilisez le coefficient frac(0,06|5) = 0,012.' } },
     { id: 'ph', titre: 'Le pH change le potentiel', focus: ['couple', 'volt'],
       texte: <>Avec [MnO₄⁻] et [Mn²⁺] inchangées, le pH influence E à travers le terme en H⁺. <strong>Prévoyez</strong> d’abord ce qui se passe quand on <strong>augmente le pH</strong> (donc quand [H⁺] diminue) de 1 à 3 ; la valeur s’affichera après votre réponse, et le menu vous permettra de vérifier à d’autres pH.</>,
       tache: { type: 'qcm', q: 'Quand le pH passe de 1 à 3, comment évolue le potentiel E de MnO₄⁻ / Mn²⁺ ?', ...Q.ph,
@@ -172,40 +172,40 @@ export function SimulationPotentielNernst() {
       texte: <>On revient au couple Cu²⁺ / Cu. Pour vérifier la relation de Nernst expérimentalement, relevez la tension pour <strong>quatre concentrations</strong> : 1, 0,1, 0,01 et 0,001 mol/L. Choisissez chaque concentration avec le menu, puis appuyez sur « Relever le point » : le tableau se remplit avec log [Cu²⁺] (log c, qui désigne le logarithme décimal de la concentration en mol/L) et la tension E.</>,
       tache: { type: 'action', ok: M.CONC_DROITE.every(c => pts.some(p => Math.abs(p.c - c) < 1e-12)), label: 'Relever les quatre points', faire: () => setPts(M.pointsDroite(M.CUIVRE)), consigne: 'Relevez les quatre concentrations 1 ; 0,1 ; 0,01 ; 0,001 mol/L' } },
     { id: 'droite', titre: 'Les points sont alignés', focus: [],
-      texte: <>Les quatre points forment une <strong>droite</strong> : E est une fonction affine de log c. La relation de Nernst le prévoit, puisque E = E° + (0,06 / n) × log c pour ce couple. La <strong>pente</strong> de la droite est le coefficient de log c ; l’ordonnée à l’origine (en log c&nbsp;=&nbsp;0, soit c&nbsp;=&nbsp;1 mol/L) est E°. La droite ajustée s’affichera après votre réponse.</>,
+      texte: <>Les quatre points forment une <strong>droite</strong> : E est une fonction affine de log c. La relation de Nernst le prévoit, puisque E = E° + ({avecIndices('frac(0,06|n)')}) × log c pour ce couple. La <strong>pente</strong> de la droite est le coefficient de log c ; l’ordonnée à l’origine (en log c&nbsp;=&nbsp;0, soit c&nbsp;=&nbsp;1 mol/L) est E°. La droite ajustée s’affichera après votre réponse.</>,
       tache: { type: 'num', q: 'Quelle est la pente de cette droite E = f(log c) ?', unite: 'V par unité de log c', vrai: 0.03, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
-        calcul: () => ['Pente = (E₁ − E₂) / (log c₁ − log c₂) = (0,34 − 0,25) / (0 − (−3)) = 0,09 / 3 = 0,030 V par unité de log c.', 'C’est bien 0,06 / n avec n = 2.'],
+        calcul: () => ['Pente = (E₁ − E₂) / (log c₁ − log c₂) = frac(0,34 − 0,25|0 − (−3)) = frac(0,09|3) = 0,030 V par unité de log c.', 'C’est bien frac(0,06|n) avec n = 2.'],
         pieges: [[0.09, 'Vous avez pris la variation totale de E (0,09 V) : divisez par la variation de log c (3 décades).'], [0.06, 'Vous avez donné 0,06 : il faut diviser par n (n = 2 pour Cu²⁺ / Cu).']],
-        expl: 'Pente = Δ E / Δ log c = 0,09 / 3 = 0,030 V par décade, soit 0,06 / 2.',
+        expl: 'Pente = frac(ΔE|Δlog c) = frac(0,09|3) = 0,030 V par décade, soit frac(0,06|2).',
         indice: 'Prenez deux points du tableau, par exemple le premier et le dernier : calculez ΔE divisé par Δ(log c).' } },
     { id: 'pente', titre: 'La pente dépend de n', focus: ['couple', 'volt'],
       retenirTitre: 'À retenir : E = f(log c) est une droite',
       retenir: <>
         <SvgDroiteCarte/>
         <Ul>
-          <li>Pour un couple dont la concentration varie, <strong>E = f(log c)</strong> est une <strong>droite</strong> de pente <strong>0,06 / n</strong> (en V par unité de log c, c’est-à-dire par décade) ; son ordonnée à l’origine est E°.</li>
-          <li>Diluer 10 fois la solution fait varier E de 0,06 / n : l’effet est faible, surtout si n est grand.</li>
-          <li>Moyen de s’en souvenir : <strong>« 0,06 sur n, par décade »</strong>. Idée fausse : « une concentration 100 fois plus faible divise E par 100 » : E varie de 2 × 0,06 / n, de façon logarithmique.</li>
+          <li>Pour un couple dont la concentration varie, <strong>E = f(log c)</strong> est une <strong>droite</strong> de pente <strong>{avecIndices('frac(0,06|n)')}</strong> (en V par unité de log c, c’est-à-dire par décade) ; son ordonnée à l’origine est E°.</li>
+          <li>Diluer 10 fois la solution fait varier E de {avecIndices('frac(0,06|n)')} : l’effet est faible, surtout si n est grand.</li>
+          <li>Moyen de s’en souvenir : <strong>« 0,06 sur n, par décade »</strong>. Idée fausse : « une concentration 100 fois plus faible divise E par 100 » : E varie de {avecIndices('frac(2 × 0,06|n)')}, de façon logarithmique.</li>
         </Ul></>,
-      texte: <>Le couple <strong>Ag⁺ / Ag</strong> (E° = 0,80 V) a pour demi-équation Ag⁺ + e⁻ = Ag : ici <strong>n&nbsp;=&nbsp;1</strong>. On refait la même étude : la tension relevée pour [Ag⁺]&nbsp;=&nbsp;1&nbsp;mol/L est affichée, et la relation de Nernst s’écrit E = 0,80 + (0,06 / n) × log [Ag⁺].</>,
+      texte: <>Le couple <strong>Ag⁺ / Ag</strong> (E° = 0,80 V) a pour demi-équation Ag⁺ + e⁻ = Ag : ici <strong>n&nbsp;=&nbsp;1</strong>. On refait la même étude : la tension relevée pour [Ag⁺]&nbsp;=&nbsp;1&nbsp;mol/L est affichée, et la relation de Nernst s’écrit E = 0,80 + ({avecIndices('frac(0,06|n)')}) × log [Ag⁺].</>,
       tache: { type: 'num', q: 'Quelle est la pente de la droite E = f(log [Ag⁺]) ?', unite: 'V par unité de log c', vrai: 0.06, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
-        calcul: () => ['Pente = 0,06 / n avec n = 1 pour Ag⁺ + e⁻ = Ag : 0,06 V par unité de log c (par décade).'],
+        calcul: () => ['Pente = frac(0,06|n) avec n = 1 pour Ag⁺ + e⁻ = Ag : 0,06 V par unité de log c (par décade).'],
         pieges: [[0.03, 'Vous avez pris n = 2 : pour Ag⁺ + e⁻ = Ag, un seul électron est échangé, n = 1.']],
-        expl: 'Pente = 0,06 / n = 0,06 / 1 = 0,06 V par décade.',
-        indice: 'La pente est 0,06 / n : combien d’électrons figurent dans la demi-équation de Ag⁺ / Ag ?' } },
+        expl: 'Pente = frac(0,06|n) = frac(0,06|1) = 0,06 V par décade.',
+        indice: 'La pente est frac(0,06|n) : combien d’électrons figurent dans la demi-équation de Ag⁺ / Ag ?' } },
     { id: 'inconnue', titre: 'Déterminer une concentration inconnue', focus: ['couple', 'volt'],
-      texte: <>On plonge la lame de cuivre dans une solution de Cu²⁺ de concentration <strong>inconnue</strong>, et on mesure à vide la tension avec l’ESH : <strong>{nbf(E_INC, 3)}&nbsp;V</strong>. En inversant la relation de Nernst, E = 0,34 + 0,03 × log [Cu²⁺], on obtient log [Cu²⁺] = (E − 0,34) / 0,03, puis [Cu²⁺] = 10^(log [Cu²⁺]). La tension étant donnée au millivolt, donnez la concentration avec 2 chiffres significatifs.</>,
+      texte: <>On plonge la lame de cuivre dans une solution de Cu²⁺ de concentration <strong>inconnue</strong>, et on mesure à vide la tension avec l’ESH : <strong>{nbf(E_INC, 3)}&nbsp;V</strong>. En inversant la relation de Nernst, E = 0,34 + 0,03 × log [Cu²⁺], on obtient log [Cu²⁺] = {avecIndices('frac(E − 0,34|0,03)')}, puis [Cu²⁺] = 10^(log [Cu²⁺]). La tension étant donnée au millivolt, donnez la concentration avec 2 chiffres significatifs.</>,
       tache: { type: 'num', q: 'Quelle est la concentration [Cu²⁺] de la solution ?', unite: 'mol/L', vrai: C_INC, tol: 0.12, affiche: v => sci(v, 1), cs: 2,
-        calcul: () => [`log [Cu²⁺] = (${nbf(E_INC, 3)} − 0,34) / 0,03 = ${nbf((E_INC - 0.34) / 0.03, 2)}.`, `[Cu²⁺] = 10^(${nbf((E_INC - 0.34) / 0.03, 2)}) = ${sci(C_INC, 1)} mol/L.`],
+        calcul: () => [`log [Cu²⁺] = frac(${nbf(E_INC, 3)} − 0,34|0,03) = ${nbf((E_INC - 0.34) / 0.03, 2)}.`, `[Cu²⁺] = 10^(${nbf((E_INC - 0.34) / 0.03, 2)}) = ${sci(C_INC, 1)} mol/L.`],
         pieges: [[(E_INC - 0.34) / 0.03, 'Vous avez donné log [Cu²⁺] : la concentration est 10 à la puissance ce nombre.'], [Math.pow(10, (E_INC - 0.34) / 0.06), 'Vous avez oublié de diviser 0,06 par n (n = 2) : le coefficient est 0,03.'], [Math.pow(10, -(E_INC - 0.34) / 0.03), 'Signe inversé : E < E°, donc log [Cu²⁺] est négatif et la concentration est inférieure à 1 mol/L.']],
-        expl: `log [Cu²⁺] = (${nbf(E_INC, 3)} − 0,34) / 0,03 = ${nbf((E_INC - 0.34) / 0.03, 2)}, donc [Cu²⁺] = ${sci(C_INC, 1)} mol/L.`,
-        indice: 'Isolez log [Cu²⁺] dans E = E° + (0,06 / 2) log [Cu²⁺], puis utilisez la touche 10ˣ de la calculatrice.' } },
+        expl: `log [Cu²⁺] = frac(${nbf(E_INC, 3)} − 0,34|0,03) = ${nbf((E_INC - 0.34) / 0.03, 2)}, donc [Cu²⁺] = ${sci(C_INC, 1)} mol/L.`,
+        indice: 'Isolez log [Cu²⁺] dans E = E° + (frac(0,06|2)) log [Cu²⁺], puis utilisez la touche 10ˣ de la calculatrice.' } },
     { id: 'bilan', titre: 'Le bilan', focus: [],
       retenirTitre: 'À retenir : ce qui fait varier E',
       retenir: <>
         <SvgRecapCarte/>
         <Ul>
-          <li>E dépend de E°, de n et des concentrations : <strong>E = E° + (0,06 / n) × log( [Ox] [H⁺]^β / [Red] )</strong> à 25 °C, en tension à vide ; les solides valent 1.</li>
+          <li>E dépend de E°, de n et des concentrations : <strong>E = E° + ({avecIndices('frac(0,06|n)')}) × log({avecIndices('frac([Ox] [H⁺]ᵝ|[Red])')})</strong> à 25 °C, en tension à vide ; les solides valent 1.</li>
           <li>Plus d’oxydant : E monte ; plus de réducteur : E baisse ; des H⁺ du côté de l’oxydant : E baisse quand le pH augmente.</li>
           <li>Moyen de s’en souvenir : <strong>« Ox monte, Red descend, 0,06 sur n »</strong>. Idée fausse : « E est un nombre fixe du couple » : seul E° l’est.</li>
         </Ul></>,
@@ -271,11 +271,11 @@ export function SimulationPotentielNernst() {
       {defi.type === 'calcul' ? <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quel est le potentiel du couple ?</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Le couple <strong>{C[defi.id].nom}</strong> est dans la composition indiquée sous le schéma (à 25 °C). Calculez son potentiel E avec la relation de Nernst, en volts. Demi-équation : {C[defi.id].demi}. Donnée : E° = <strong>{nbf(C[defi.id].E0, 2)}&nbsp;V</strong>.</div>
-        <IndiceDefi cache={false}>E = E° + (0,06 / n) × log( [Ox] [H⁺]^β / [Red] ) : n est le nombre d’électrons de la demi-équation ; un solide (métal) vaut 1 ; [H⁺] = 10^(−pH) et β est le coefficient de H⁺ dans la demi-équation.</IndiceDefi>
+        <IndiceDefi cache={false}>E = E° + ({avecIndices('frac(0,06|n)')}) × log({avecIndices('frac([Ox] [H⁺]ᵝ|[Red])')}) : n est le nombre d’électrons de la demi-équation ; un solide (métal) vaut 1 ; [H⁺] = 10^(−pH) et β est le coefficient de H⁺ dans la demi-équation.</IndiceDefi>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quelle est la concentration ?</div>
         <div style={{ ...lbl, marginBottom: 8 }}>La concentration en <strong>{C[defi.id].ox}</strong> est inconnue. La tension à vide mesurée avec l’ESH (25 °C) est affichée par le voltmètre : <strong>{nbf(defi.Emes, 3)}&nbsp;V</strong>. Demi-équation : {C[defi.id].demi}. Donnée : E° = <strong>{nbf(C[defi.id].E0, 2)}&nbsp;V</strong>. Donnez la concentration en mol/L avec 2 chiffres significatifs.</div>
-        <IndiceDefi cache={false}>Isolez log c : log c = (E − E°) × n / 0,06 (n est le nombre d’électrons de la demi-équation). Puis c = 10 à la puissance log c.</IndiceDefi>
+        <IndiceDefi cache={false}>Isolez log c : log c = {avecIndices('frac((E − E°) × n|0,06)')} (n est le nombre d’électrons de la demi-équation). Puis c = 10 à la puissance log c.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0', fontSize: 14 }}>
         <span>{defi.type === 'calcul' ? 'E =' : `[${C[defi.id].ox}] =`}</span>
@@ -296,7 +296,7 @@ export function SimulationPotentielNernst() {
   // ---------- hypothèses ----------
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Température : 25 °C.</strong> Le coefficient <strong>0,06 V</strong> est un arrondi de (R T / F) ln 10 = 0,0592 V : l’écart sur E reste de l’ordre du millivolt pour une dizaine de décades.</li>
+      <li><strong>Température : 25 °C.</strong> Le coefficient <strong>0,06 V</strong> est un arrondi de {avecIndices('frac(R T|F)')} ln 10 = 0,0592 V : l’écart sur E reste de l’ordre du millivolt pour une dizaine de décades.</li>
       <li><strong>Activités assimilées aux concentrations</strong> (solutions diluées, au plus 1 mol/L ici) : à 1 mol/L, l’écart entre activité et concentration n’est pas négligeable dans la réalité, mais on l’ignore comme le programme le permet.</li>
       <li><strong>Tension mesurée à vide</strong> : le voltmètre a une très grande résistance, aucun courant ne circule ; la fem est alors égale à la différence des potentiels des deux demi-piles.</li>
       <li><strong>ESH idéale</strong> : potentiel 0,00 V par convention (dihydrogène à 1 bar, [H⁺] = 1 mol/L) ; le potentiel de jonction du pont salin est négligé.</li>
@@ -389,7 +389,7 @@ export function SimulationPotentielNernst() {
       <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
         <li>Pour Cu²⁺ / Cu, relevez 4 concentrations puis lisez la pente de la droite. Recommencez avec Ag⁺ / Ag : quelle pente trouvez-vous, et pourquoi est-elle double ?</li>
         <li>Pour Fe³⁺ / Fe²⁺, que vaut E quand [Fe³⁺] = [Fe²⁺] ? Que vaut-il quand le rapport est 10 ? 100 ?</li>
-        <li>Pour MnO₄⁻ / Mn²⁺, faites varier le pH de 0 à 4 : de combien E baisse-t-il par unité de pH ? Retrouvez le coefficient avec 0,06 × 8 / 5.</li>
+        <li>Pour MnO₄⁻ / Mn²⁺, faites varier le pH de 0 à 4 : de combien E baisse-t-il par unité de pH ? Retrouvez le coefficient avec {avecIndices('frac(0,06 × 8|5)')}.</li>
         <li>Quel couple de la liste a l’oxydant le plus fort ? Le réducteur le plus fort ? Classez-les par E° et vérifiez avec l’échelle.</li>
         <li>Pour quelle concentration en Zn²⁺ le potentiel de Zn²⁺ / Zn est-il le plus négatif ? Quelle est la variation maximale de E sur la plage proposée (de 1 mmol/L à 1 mol/L) ?</li>
       </ul>
@@ -401,7 +401,7 @@ export function SimulationPotentielNernst() {
           <li>ESH : potentiel de référence, 0,00 V ; la fem à vide d’une pile ESH | couple est le potentiel du couple</li>
           <li>{avecIndices('Nernst (25 °C) : E = E° + (0,06 / n) × log([Ox] [H⁺]^β / [Red]) ; solides et solvant valent 1')}</li>
           <li>E augmente avec [Ox], diminue avec [Red] ; si H⁺ est du côté de l’oxydant, E baisse quand le pH augmente</li>
-          <li>E = f(log c) est une droite de pente 0,06 / n et d’ordonnée à l’origine E°</li>
+          <li>E = f(log c) est une droite de pente {avecIndices('frac(0,06|n)')} et d’ordonnée à l’origine E°</li>
           <li>On compare les couples avec les E° : E° grand = oxydant fort, E° petit = réducteur fort</li>
         </ul>
       </ARetenir>

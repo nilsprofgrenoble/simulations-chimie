@@ -3,6 +3,7 @@ import { FIOLES, PIPETTES, SERVICES, BONUS_REUSSITE, PENALITE_ECHEC, COUT_INDICE
 import { LaboScene, STYLE_LABO } from "./LaboScene";
 import { chapitresDuJeu, allerChapitre } from "../chapitres";
 import { jeuDebut, jeuScore } from "./jeuxScores";
+import { Frac, avecIndices } from "../commun";
 
 // ====================================================
 //  SIM 291 : URGENCE AU LABO — DILUTIONS (jeu, 2GT → 1G). Scénario : le ballon de réaction sous la paillasse s'emballe ; avant l'explosion,
@@ -200,7 +201,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
           <div style={{ background: '#eef5fc', borderRadius: 14, padding: '10px 14px', fontSize: 14.5, lineHeight: 1.65 }}>
             <b>À retenir</b><br />
             • Pendant une dilution, la quantité de matière ne change pas : <b>C₀ × V<sub>prélevé</sub> = C × V<sub>fiole</sub></b>.<br />
-            • Le facteur de dilution est <b>F = C₀ / C = V<sub>fiole</sub> / V<sub>prélevé</sub></b>.<br />
+            • Le facteur de dilution est <b>F = <Frac haut={<>C₀</>} bas={<>C</>} /> = {avecIndices('frac(V_fiole|V_prélevé)')}</b>.<br />
             • Pour une dilution en deux temps, les facteurs se multiplient : <b>F = F₁ × F₂</b>.
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
@@ -255,9 +256,9 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
             <button type="button" className="ul-btn" disabled={indices >= 2} onClick={() => { setIndices(n => n + 1); if (!detente) perdre(COUT_INDICE); }} style={{ marginLeft: 'auto' }}>💡 Indice{detente ? '' : ` (−${COUT_INDICE} s)`}</button>
           </div>
           {indices >= 1 && <div className="ul-pop" style={{ marginTop: 10, padding: '8px 12px', borderRadius: 12, background: '#eef5fc', fontSize: 14.5, lineHeight: 1.55 }}>
-            Facteur de dilution : <b>F = C₀ / C = {fmtC(cmd.C0)} / {fmtC(cmd.Ct)} = {fmtF(F)}</b>.
+            Facteur de dilution : <b>F = <Frac haut={<>C₀</>} bas={<>C</>} /> = <Frac haut={<>{fmtC(cmd.C0)}</>} bas={<>{fmtC(cmd.Ct)}</>} /> = {fmtF(F)}</b>.
             {indices >= 2 && (service.etapesMax === 1
-              ? <> Volume à prélever = V<sub>fiole</sub> / F = {cmd.Vt} / {fmtF(F)} = <b>{fmtF(cmd.Vt / F)} mL</b>.</>
+              ? <> Volume à prélever = {avecIndices('frac(V_fiole|F)')} = <Frac haut={<>{cmd.Vt}</>} bas={<>{fmtF(F)}</>} /> = <b>{fmtF(cmd.Vt / F)} mL</b>.</>
               : <> En deux étapes, F = F₁ × F₂ : choisis deux facteurs dont le produit vaut {fmtF(F)} (ex. un facteur de {fmtF(Math.sqrt(F))} environ pour chaque étape).</>)}
           </div>}
           {msg && !msg.juste && <div role="alert" className="ul-pop" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 12, background: '#fef2f2', border: `1.5px solid ${C.rouge}`, fontSize: 14.5, lineHeight: 1.5 }}>
@@ -298,6 +299,6 @@ function Recap({ cmd, etapes }) {
   return (
     <div style={{ fontSize: 14.5, lineHeight: 1.55, marginTop: 6 }}>
       <ul style={{ margin: '0 0 4px', paddingLeft: 20 }}>{lignes}</ul>
-      Facteur de dilution total : F = C₀ / C = {fmtC(cmd.C0)} / {fmtC(cmd.Ct)} = <b>{fmtF(cmd.C0 / cmd.Ct)}</b>{etapes.length > 1 ? <> = {etapes.map(e => fmtF(e.f / e.p)).join(' × ')} = {fmtF(Ft)}</> : <> = {etapes[0].f} / {etapes[0].p}</>}.
+      Facteur de dilution total : F = <Frac haut={<>C₀</>} bas={<>C</>} /> = <Frac haut={<>{fmtC(cmd.C0)}</>} bas={<>{fmtC(cmd.Ct)}</>} /> = <b>{fmtF(cmd.C0 / cmd.Ct)}</b>{etapes.length > 1 ? <> = {etapes.map(e => fmtF(e.f / e.p)).join(' × ')} = {fmtF(Ft)}</> : <> = <Frac haut={<>{etapes[0].f}</>} bas={<>{etapes[0].p}</>} /></>}.
     </div>);
 }

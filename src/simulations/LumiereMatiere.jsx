@@ -2,7 +2,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { useState } from "react";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { MoleculeEau, LegendeMolecule } from "./LumMatMolecule";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, Formule, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, Formule, FormuleEnLigne, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./lumMatModele";
 import { QCM } from "./lumMatQcm";
@@ -65,15 +65,15 @@ export function SimulationLumiereMatiere() {
     { id: 'calcE', titre: 'Calculer l’énergie d’un photon', focus: ['scene'],
       texte: <>Un photon de longueur d’onde <strong>450{NB}nm</strong> (lumière bleue). Données : h = 6,63·10⁻³⁴{NB}J·s ; c = 3,00·10⁸{NB}m/s ; 1{NB}eV = 1,60·10⁻¹⁹{NB}J. Convertissez λ en mètres, calculez E en joules, puis en électronvolts.</>,
       tache: { type: 'num', q: 'Énergie E d’un photon de 450 nm', unite: 'eV', vrai: arrondi3(E450), tol: 0.05, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => ['λ = 450 nm = 4,50·10⁻⁷ m.', `E = h·c/λ = 6,63·10⁻³⁴ × 3,00·10⁸ / 4,50·10⁻⁷ = ${sci(M.energieJ(450))} J.`, `E = ${sci(M.energieJ(450))} / 1,60·10⁻¹⁹ = ${fr(E450, 2)} eV.`],
+        calcul: () => ['λ = 450 nm = 4,50·10⁻⁷ m.', `E = h·c/λ = frac(6,63·10⁻³⁴ × 3,00·10⁸|4,50·10⁻⁷) = ${sci(M.energieJ(450))} J.`, `E = frac(${sci(M.energieJ(450))}|1,60·10⁻¹⁹) = ${fr(E450, 2)} eV.`],
         pieges: [[M.energieJ(450), 'Vous avez laissé le résultat en joules : divisez par 1,60·10⁻¹⁹ pour obtenir des électronvolts.'], [E450 * 1e-9, 'Vous avez utilisé λ = 450 en nanomètres dans la formule : convertissez-la en mètres (450 nm = 4,50·10⁻⁷ m).'], [M.energieJ(450) * 1e19, 'Vous avez donné E en unités de 10⁻¹⁹ J : pour l’exprimer en eV, divisez par 1,60 (1 eV = 1,60·10⁻¹⁹ J).']],
-        expl: 'On convertit λ en mètres, on applique E = h·c/λ, puis on divise par 1,60·10⁻¹⁹ J/eV. Un photon bleu transporte environ 2,8 eV.', indice: 'E = h·c/λ avec λ en mètres ; puis E(eV) = E(J) / 1,60·10⁻¹⁹.' } },
+        expl: 'On convertit λ en mètres, on applique E = h·c/λ, puis on divise par 1,60·10⁻¹⁹ J/eV. Un photon bleu transporte environ 2,8 eV.', indice: 'E = h·c/λ avec λ en mètres ; puis E(eV) = frac(E(J)|1,60·10⁻¹⁹).' } },
     { id: 'sigma', titre: 'Le nombre d’onde σ', retenirTitre: 'À retenir : un photon, quatre grandeurs', retenir: <SvgCarteConversions/>, focus: ['scene'],
       texte: <>En infrarouge, on repère un rayonnement par son <strong>nombre d’onde</strong> {Fsig}, exprimé en <strong>cm⁻¹</strong> (λ doit alors être en cm), et on a E = h·c·σ. Un rayonnement infrarouge a pour longueur d’onde <strong>5,0{NB}µm</strong> (1{NB}µm = 10⁻⁴{NB}cm).</>,
       tache: { type: 'num', q: 'Nombre d’onde σ d’un rayonnement de longueur d’onde 5,0 µm', unite: 'cm⁻¹', vrai: 2000, tol: 0.05, affiche: v => String(Math.round(v)), cs: 2,
-        calcul: () => ['λ = 5,0 µm = 5,0·10⁻⁴ cm.', 'σ = 1/λ = 1 / 5,0·10⁻⁴ = 2,0·10³ cm⁻¹, soit 2000 cm⁻¹.'],
-        pieges: [[5e-4, 'Vous avez donné λ en centimètres : σ est son inverse.'], [0.2, 'Vous avez calculé 1/5 sans convertir les micromètres en centimètres (1 µm = 10⁻⁴ cm).'], [20000, 'Il y a une erreur de puissance de 10 : 1 µm vaut 10⁻⁴ cm, donc σ = 10⁴ / 5,0.'], [200, 'Il y a une erreur de puissance de 10 : 1 µm vaut 10⁻⁴ cm, donc σ = 10⁴ / 5,0.']],
-        expl: 'σ = 1/λ avec λ en cm : 1 / (5,0·10⁻⁴ cm) = 2000 cm⁻¹. En pratique, σ(cm⁻¹) = 10 000 / λ(µm).', indice: 'Convertissez d’abord 5,0 µm en centimètres, puis prenez l’inverse.' } },
+        calcul: () => ['λ = 5,0 µm = 5,0·10⁻⁴ cm.', 'σ = 1/λ = frac(1|5,0·10⁻⁴) = 2,0·10³ cm⁻¹, soit 2000 cm⁻¹.'],
+        pieges: [[5e-4, 'Vous avez donné λ en centimètres : σ est son inverse.'], [0.2, 'Vous avez calculé 1/5 sans convertir les micromètres en centimètres (1 µm = 10⁻⁴ cm).'], [20000, 'Il y a une erreur de puissance de 10 : 1 µm vaut 10⁻⁴ cm, donc σ = frac(10⁴|5,0).'], [200, 'Il y a une erreur de puissance de 10 : 1 µm vaut 10⁻⁴ cm, donc σ = frac(10⁴|5,0).']],
+        expl: 'σ = 1/λ avec λ en cm : frac(1|5,0·10⁻⁴ cm) = 2000 cm⁻¹. En pratique, σ(cm⁻¹) = frac(10 000|λ(µm)).', indice: 'Convertissez d’abord 5,0 µm en centimètres, puis prenez l’inverse.' } },
     { id: 'domaines', titre: 'Les domaines spectraux', focus: ['scene', 'curseur', 'mesures'],
       texte: <>Les molécules absorbent un photon seulement si son énergie correspond à un écart entre deux niveaux d’énergie : l’énergie échangée est <strong>quantifiée</strong>. Le domaine du rayonnement (UV, visible, infrarouge) indique donc la nature de la transition. Parcourez l’échelle avec le curseur : le nom de la transition associée apparaît sous chaque domaine.</>,
       tache: { type: 'qcm', q: 'Quel rayonnement fait vibrer les liaisons d’une molécule ?', ...QCM.domaines,
@@ -82,9 +82,9 @@ export function SimulationLumiereMatiere() {
       texte: <>Un atome n’émet que des radiations bien précises. Dans le diagramme de l’hydrogène (énergies en eV), un électron passe du niveau <strong>n = 3</strong> au niveau <strong>n = 2</strong> : l’atome émet un photon d’énergie égale à la différence d’énergie. On rappelle E(eV) × λ(nm) = 1243.</>,
       focus: ['scene'],
       tache: { type: 'num', q: 'Longueur d’onde de la radiation émise lors de la transition n = 3 → n = 2', unite: 'nm', vrai: arrondi3(L32), tol: 0.05, affiche: v => fr(v, 0), cs: 3,
-        calcul: () => [`ΔE = E₃ − E₂ = ${fr(M.niveauH(3), 2)} − (${fr(M.niveauH(2), 2)}) = ${fr(M.niveauH(3) - M.niveauH(2), 2)} eV, soit un photon de ${fr(Math.abs(M.niveauH(3) - M.niveauH(2)), 2)} eV.`, `λ = 1243 / ${fr(Math.abs(M.niveauH(3) - M.niveauH(2)), 2)} ≈ ${fr(L32, 0)} nm : raie rouge de la série de Balmer.`],
-        pieges: [[M.raieH(3, 1), 'Vous avez pris le niveau n = 1 au lieu de n = 2 : repérez bien le niveau final dans le diagramme.'], [1243 / (Math.abs(M.niveauH(3)) + Math.abs(M.niveauH(2))), 'Vous avez additionné les énergies : l’énergie du photon est la différence entre les deux niveaux.'], [Math.abs(M.niveauH(3) - M.niveauH(2)), 'Vous avez donné l’énergie en eV : il faut en déduire la longueur d’onde, λ = 1243 / E.']],
-        expl: 'Le photon emporte l’énergie perdue par l’électron, ΔE = 1,89 eV. λ = 1243 / 1,89 ≈ 658 nm (en réalité 656 nm : les 13,6 eV sont arrondis). Chaque raie d’émission correspond à une transition entre deux niveaux.', indice: 'Calculez |E₃ − E₂| en eV, puis λ = 1243 / ΔE.' } },
+        calcul: () => [`ΔE = E₃ − E₂ = ${fr(M.niveauH(3), 2)} − (${fr(M.niveauH(2), 2)}) = ${fr(M.niveauH(3) - M.niveauH(2), 2)} eV, soit un photon de ${fr(Math.abs(M.niveauH(3) - M.niveauH(2)), 2)} eV.`, `λ = frac(1243|${fr(Math.abs(M.niveauH(3) - M.niveauH(2)), 2)}) ≈ ${fr(L32, 0)} nm : raie rouge de la série de Balmer.`],
+        pieges: [[M.raieH(3, 1), 'Vous avez pris le niveau n = 1 au lieu de n = 2 : repérez bien le niveau final dans le diagramme.'], [1243 / (Math.abs(M.niveauH(3)) + Math.abs(M.niveauH(2))), 'Vous avez additionné les énergies : l’énergie du photon est la différence entre les deux niveaux.'], [Math.abs(M.niveauH(3) - M.niveauH(2)), 'Vous avez donné l’énergie en eV : il faut en déduire la longueur d’onde, λ = frac(1243|E).']],
+        expl: 'Le photon emporte l’énergie perdue par l’électron, ΔE = 1,89 eV. λ = frac(1243|1,89) ≈ 658 nm (en réalité 656 nm : les 13,6 eV sont arrondis). Chaque raie d’émission correspond à une transition entre deux niveaux.', indice: 'Calculez |E₃ − E₂| en eV, puis λ = frac(1243|ΔE).' } },
     { id: 'niveaux', titre: 'Une molécule : trois types de niveaux',
       retenirTitre: 'À retenir : trois types d’énergie', retenir: <SvgCarteNiveaux/>, focus: ['scene'],
       texte: <>Une molécule a, en plus des niveaux électroniques, des niveaux de <strong>vibration</strong> (les atomes oscillent autour de leur position d’équilibre) et de <strong>rotation</strong> (la molécule tourne sur elle-même, surtout dans les gaz). Chaque niveau électronique contient des sous-niveaux de vibration, eux-mêmes divisés en sous-niveaux de rotation. Les énergies de ces trois types sont de grandeurs très différentes (schéma non à l’échelle).</>,
@@ -96,7 +96,7 @@ export function SimulationLumiereMatiere() {
     { id: 'ordre', titre: 'L’énergie d’une bande infrarouge', focus: [],
       texte: <>Dans un spectre infrarouge, la bande de la liaison C=O d’une cétone est située à <strong>1700{NB}cm⁻¹</strong>. On utilise E = h·c·σ, avec σ en m⁻¹ (1700{NB}cm⁻¹ = 1,70·10⁵{NB}m⁻¹). Mêmes constantes que précédemment.</>,
       tache: { type: 'num', q: 'Énergie du photon absorbé à 1700 cm⁻¹', unite: 'eV', vrai: arrondi3(S1700), tol: 0.05, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => ['σ = 1700 cm⁻¹ = 1,70·10⁵ m⁻¹.', `E = h·c·σ = 6,63·10⁻³⁴ × 3,00·10⁸ × 1,70·10⁵ = ${sci(M.H * M.CL * 1.7e5)} J.`, `E = ${sci(M.H * M.CL * 1.7e5)} / 1,60·10⁻¹⁹ ≈ ${fr(S1700, 2)} eV : de l’ordre de 0,1 eV, bien moins qu’un photon visible.`],
+        calcul: () => ['σ = 1700 cm⁻¹ = 1,70·10⁵ m⁻¹.', `E = h·c·σ = 6,63·10⁻³⁴ × 3,00·10⁸ × 1,70·10⁵ = ${sci(M.H * M.CL * 1.7e5)} J.`, `E = frac(${sci(M.H * M.CL * 1.7e5)}|1,60·10⁻¹⁹) ≈ ${fr(S1700, 2)} eV : de l’ordre de 0,1 eV, bien moins qu’un photon visible.`],
         pieges: [[S1700 / 100, 'Vous avez utilisé σ en m⁻¹ sans convertir : 1700 cm⁻¹ = 1,70·10⁵ m⁻¹ (facteur 100).'], [M.H * M.CL * 1.7e5, 'Vous avez laissé le résultat en joules : divisez par 1,60·10⁻¹⁹.'], [S1700 * 100, 'Vous avez converti dans le mauvais sens : 1 cm⁻¹ = 100 m⁻¹.']],
         expl: 'E = h·c·σ ≈ 0,21 eV : c’est bien l’ordre de grandeur d’une vibration (0,06 à 0,5 eV), environ dix fois plus faible qu’un photon visible.', indice: 'Convertissez σ en m⁻¹, calculez E en joules, puis en eV.' } },
     { id: 'interactions', titre: 'Émission, absorption, diffusion', focus: ['scene'],
@@ -185,8 +185,8 @@ export function SimulationLumiereMatiere() {
         <SceneAtome ni={defi.ni} nf={defi.nf}/>
         {champ('lm-d3', 'Longueur d’onde λ (nm)', defi.rep1, ev => maj({ rep1: ev.target.value }))}</>}
       <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>{defi.kind === 'ir'
-        ? <>σ en cm⁻¹ : λ(µm) = 10 000 / σ. Puis E = h·c·σ avec σ en m⁻¹ (×100), ou E(eV) × λ(nm) = 1243.</>
-        : <>ΔE = |E<sub>n</sub> − E<sub>m</sub>| avec E<sub>n</sub> = −13,6 / n² (eV), puis λ(nm) = 1243 / ΔE(eV). Une raie UV a une longueur d’onde inférieure à 400 nm.</>}</IndiceDefi></div>
+        ? <>σ en cm⁻¹ : λ(µm) = {avecIndices('frac(10 000|σ)')}. Puis E = h·c·σ avec σ en m⁻¹ (×100), ou E(eV) × λ(nm) = 1243.</>
+        : <>ΔE = |E<sub>n</sub> − E<sub>m</sub>| avec E<sub>n</sub> = −{avecIndices('frac(13,6|n²)')} (eV), puis λ(nm) = {avecIndices('frac(1243|ΔE)')}(eV). Une raie UV a une longueur d’onde inférieure à 400 nm.</>}</IndiceDefi></div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
         <button onClick={() => nouveauDefi(defi.kind)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
@@ -265,7 +265,7 @@ export function SimulationLumiereMatiere() {
     <ARetenir>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>E = h·c/λ = h·c·σ : λ petite, E grande</li>
-        <li>σ(cm⁻¹) = 10 000 / λ(µm) ; E(eV) × λ(nm) ≈ 1243</li>
+        <li>σ(cm⁻¹) = {avecIndices('frac(10 000|λ(µm))')} ; E(eV) × λ(nm) ≈ 1243</li>
         <li>E rot ≪ E vib ≪ E él : IR lointain, IR, UV-visible</li>
         <li>L’énergie absorbée ou émise est quantifiée : ΔE = différence entre deux niveaux</li>
         <li>Spectre UV-visible : absorbance A en fonction de λ ; spectre IR : transmittance T en fonction de σ</li>
@@ -277,7 +277,7 @@ export function SimulationLumiereMatiere() {
       <li><strong>Constantes</strong> : h = 6,63·10⁻³⁴ J·s ; c = 3,00·10⁸ m/s ; 1 eV = 1,60·10⁻¹⁹ J (valeurs arrondies : E(eV) × λ(nm) = 1243 au lieu de 1240 environ).</li>
       <li><strong>Domaines spectraux</strong> : les limites (UV, visible, proche et moyen infrarouge, IR lointain) sont des conventions ; les domaines se recouvrent un peu selon les ouvrages. L’infrarouge moyen est pris de 2,5 à 20 µm (500 à 4000 cm⁻¹).</li>
       <li><strong>Molécule</strong> : écarts d’énergie schématiques (électronique 4 eV, vibration 0,2 eV, rotation 0,002 eV), choisis pour illustrer les ordres de grandeur ; une vraie molécule a beaucoup de niveaux. Le schéma n’est pas à l’échelle. La rotation n’est observable que dans les gaz.</li>
-      <li><strong>Hydrogène</strong> : E<sub>n</sub> = −13,6 / n² (modèle de Bohr, valable pour l’atome d’hydrogène seul) ; les longueurs d’onde calculées avec des constantes arrondies diffèrent de moins de 1 % des valeurs mesurées (656 nm pour 3 → 2).</li>
+      <li><strong>Hydrogène</strong> : E<sub>n</sub> = −{avecIndices('frac(13,6|n²)')} (modèle de Bohr, valable pour l’atome d’hydrogène seul) ; les longueurs d’onde calculées avec des constantes arrondies diffèrent de moins de 1 % des valeurs mesurées (656 nm pour 3 → 2).</li>
       <li><strong>Absorbance</strong> : A = log(1/T) suppose que toute la lumière manquante est absorbée ; en réalité la diffusion et les réflexions contribuent à l’extinction.</li>
       <li><strong>Hors modèle</strong> : largeur des bandes, règles de sélection, intensité des transitions, couplage vibration-rotation.</li>
     </ul>);

@@ -84,7 +84,7 @@ export function SimulationSensEvolution() {
   const reussie = !!(guide.reussies && guide.reussies[etape]);
   const ETAPES = [
     { id: 'echelle', titre: 'Quelle réaction prévoir ?',
-      texte: <>Un bécher contient une lame de zinc, une lame de cuivre et une solution avec des ions Zn²⁺ et Cu²⁺. Quatre espèces peuvent réagir : les oxydants Cu²⁺ et Zn²⁺, les réducteurs Cu et Zn. Pour savoir lesquelles réagissent, on compare les <strong>potentiels standards</strong> E° (potentiel d’un couple à 1 mol/L) : E°(Cu²⁺ / Cu) = <strong>0,34 V</strong> et E°(Zn²⁺ / Zn) = <strong>−0,76 V</strong>. Plus E° est grand, plus l’oxydant du couple est fort ; plus E° est petit, plus son réducteur est fort.</>,
+      texte: <>Un bécher contient une lame de zinc, une lame de cuivre et une solution avec des ions Zn²⁺ et Cu²⁺. Quatre espèces peuvent réagir : les oxydants Cu²⁺ et Zn²⁺, les réducteurs Cu et Zn. Pour savoir lesquelles réagissent, on compare les <strong>potentiels standards</strong> E° (potentiel d’un couple à 1 mol/L) : E°(Cu²⁺ / Cu) = <strong>0,34 V</strong> et E°({avecIndices('Zn²⁺ / Zn')}) = <strong>−0,76 V</strong>. Plus E° est grand, plus l’oxydant du couple est fort ; plus E° est petit, plus son réducteur est fort.</>,
       tache: { type: 'qcm', q: 'Quelle réaction se produit spontanément entre ces espèces ?', ...Q.echelle,
         expl: 'Cu²⁺ est l’oxydant du couple de plus grand E° (0,34 V) et Zn le réducteur du couple de plus petit E° (−0,76 V) : l’oxydant le plus fort réagit avec le réducteur le plus fort. Bilan : Cu²⁺ + Zn → Cu + Zn²⁺. C’est la règle du gamma (γ).',
         indice: 'Cherchez l’oxydant le plus fort (E° le plus grand) et le réducteur le plus fort (E° le plus petit) : ce sont eux qui réagissent ensemble.' } },
@@ -96,22 +96,22 @@ export function SimulationSensEvolution() {
           <li>La règle du γ donne le sens attendu dans les <strong>conditions standard</strong> (espèces dissoutes vers 1 mol/L).</li>
           <li>Moyen de s’en souvenir : <strong>« le fort oxydant prend à le fort réducteur »</strong>. Idée fausse : « deux oxydants réagissent entre eux » : il faut un oxydant et un réducteur.</li>
         </Ul></>,
-      texte: <>On étudie maintenant les couples <strong>Ag⁺ / Ag</strong> (E° = 0,80 V ; Ag⁺ + e⁻ ⇌ Ag, soit n&nbsp;=&nbsp;1 électron) et <strong>Cu²⁺ / Cu</strong> (E° = 0,34 V ; Cu²⁺ + 2 e⁻ ⇌ Cu, soit n&nbsp;=&nbsp;2 électrons). Le bécher contient une lame d’argent, une lame de cuivre, des ions Ag⁺ et des ions Cu²⁺. Le couple Ag⁺ / Ag a le plus grand E° : Ag⁺ est l’oxydant qui réagit, avec le cuivre. On écrit l’équation en équilibrant les électrons échangés ; <strong>N</strong> désigne leur nombre dans l’équation écrite.</>,
+      texte: <>On étudie maintenant les couples <strong>Ag⁺ / Ag</strong> (E° = 0,80 V ; Ag⁺ + e⁻ ⇌ Ag, soit n&nbsp;=&nbsp;1 électron) et <strong>{avecIndices('Cu²⁺ / Cu')}</strong> (E° = 0,34 V ; Cu²⁺ + 2 e⁻ ⇌ Cu, soit n&nbsp;=&nbsp;2 électrons). Le bécher contient une lame d’argent, une lame de cuivre, des ions Ag⁺ et des ions Cu²⁺. Le couple Ag⁺ / Ag a le plus grand E° : Ag⁺ est l’oxydant qui réagit, avec le cuivre. On écrit l’équation en équilibrant les électrons échangés ; <strong>N</strong> désigne leur nombre dans l’équation écrite.</>,
       tache: { type: 'qcm', q: 'Quelle équation bilan écrit-on pour cette réaction ?', ...Q.equation,
         expl: 'Chaque atome de cuivre cède 2 électrons (Cu → Cu²⁺ + 2 e⁻) et chaque ion Ag⁺ en capte 1 (Ag⁺ + e⁻ → Ag) : il faut 2 Ag⁺ pour 1 Cu. Équation : 2 Ag⁺ + Cu ⇌ 2 Ag + Cu²⁺, avec N = 2 électrons échangés.',
         indice: 'Équilibrez les électrons : le cuivre en cède 2, un ion Ag⁺ n’en capte qu’un. De combien d’ions Ag⁺ a-t-on besoin ?' } },
     { id: 'K', titre: 'Calculer la constante d’équilibre',
-      texte: <>La <strong>constante d’équilibre K</strong> de la réaction se calcule avec les potentiels standards : à l’équilibre, les deux couples ont le même potentiel, et la relation de Nernst donne <strong>log K = N × (E°₁ − E°₂) / 0,06</strong>, où E°₁ est le plus grand des deux E°, E°₂ le plus petit et N le nombre d’électrons échangés dans l’équation écrite. Ici : 2 Ag⁺ + Cu ⇌ 2 Ag + Cu²⁺, avec E°₁ = 0,80 V (Ag⁺ / Ag), E°₂ = 0,34 V (Cu²⁺ / Cu) et N = 2. K est sans unité.</>,
+      texte: <>La <strong>constante d’équilibre K</strong> de la réaction se calcule avec les potentiels standards : à l’équilibre, les deux couples ont le même potentiel, et la relation de Nernst donne <strong>log K = {avecIndices('frac(N × (E°₁ − E°₂)|0,06)')}</strong>, où E°₁ est le plus grand des deux E°, E°₂ le plus petit et N le nombre d’électrons échangés dans l’équation écrite. Ici : 2 Ag⁺ + Cu ⇌ 2 Ag + Cu²⁺, avec E°₁ = 0,80 V (Ag⁺ / Ag), E°₂ = 0,34 V ({avecIndices('Cu²⁺ / Cu')}) et N = 2. K est sans unité.</>,
       tache: { type: 'num', q: 'Calculez log K pour cette réaction', unite: '', vrai: PAG.logK, tol: 0.03, affiche: v => nbf(v, 1), cs: 3,
-        calcul: () => ['N = 2 ; E°₁ − E°₂ = 0,80 − 0,34 = 0,46 V.', `log K = 2 × 0,46 / 0,06 = ${nbf(PAG.logK, 1)}, soit K ≈ ${puissanceTexte(PAG.logK)}.`],
-        pieges: [[0.46 / 0.06, 'Vous avez oublié N : log K = N × (E°₁ − E°₂) / 0,06, avec N = 2 électrons échangés.'], [PAG.K, 'Vous avez donné K : la question porte sur son logarithme décimal, log K.'], [-PAG.logK, 'Signe inversé : E°₁ est le plus grand potentiel, donc E°₁ − E°₂ est positif.'], [0.46 / 0.06 * 0.06, 'Vous avez multiplié par 0,06 au lieu de diviser : log K = N (E°₁ − E°₂) / 0,06.']],
-        expl: `log K = 2 × (0,80 − 0,34) / 0,06 = ${nbf(PAG.logK, 1)}.`,
+        calcul: () => ['N = 2 ; E°₁ − E°₂ = 0,80 − 0,34 = 0,46 V.', `log K = frac(2 × 0,46|0,06) = ${nbf(PAG.logK, 1)}, soit K ≈ ${puissanceTexte(PAG.logK)}.`],
+        pieges: [[0.46 / 0.06, 'Vous avez oublié N : log K = frac(N × (E°₁ − E°₂)|0,06), avec N = 2 électrons échangés.'], [PAG.K, 'Vous avez donné K : la question porte sur son logarithme décimal, log K.'], [-PAG.logK, 'Signe inversé : E°₁ est le plus grand potentiel, donc E°₁ − E°₂ est positif.'], [0.46 / 0.06 * 0.06, 'Vous avez multiplié par 0,06 au lieu de diviser : log K = N frac(E°₁ − E°₂|0,06).']],
+        expl: `log K = frac(2 × (0,80 − 0,34)|0,06) = ${nbf(PAG.logK, 1)}.`,
         indice: 'Calculez la différence E°₁ − E°₂ en volts, multipliez-la par N = 2, puis divisez par 0,06.' } },
     { id: 'totale', titre: 'Que signifie un K très grand ?',
       retenirTitre: 'À retenir : la constante K', retenir: <>
         <SvgKCarte/>
         <Ul>
-          <li><strong>log K = N × (E°₁ − E°₂) / 0,06</strong> (25 °C), avec E°₁ {'>'} E°₂ et N le nombre d’électrons échangés dans l’équation écrite.</li>
+          <li><strong>log K = {avecIndices('frac(N × (E°₁ − E°₂)|0,06)')}</strong> (25 °C), avec E°₁ {'>'} E°₂ et N le nombre d’électrons échangés dans l’équation écrite.</li>
           <li>Si K {'>'} 10⁴, la transformation est <strong>quasi totale</strong> ; si K {'<'} 10⁻⁴, elle est quasi inexistante ; entre les deux, on obtient un équilibre.</li>
           <li>Moyen de s’en souvenir : <strong>« N fois l’écart d’E°, sur 0,06 »</strong>. Idée fausse : « un K grand veut dire une réaction rapide » : K ne renseigne jamais sur la durée.</li>
         </Ul></>,
@@ -122,15 +122,15 @@ export function SimulationSensEvolution() {
     { id: 'qr', titre: 'Le quotient de réaction Qr',
       texte: <>Pour savoir dans quel sens évolue un système, on calcule le <strong>quotient de réaction Qr</strong> avec les concentrations du moment. Il s’écrit comme K : <strong>produits au numérateur, réactifs au dénominateur</strong>, chaque concentration (en mol/L) à la puissance de son coefficient dans l’équation ; les <strong>solides valent 1</strong>. Ici, dans l’état initial : [Ag⁺] = 0,10 mol/L et [Cu²⁺] = 0,10 mol/L. Qr est sans unité.</>,
       tache: { type: 'num', q: 'Calculez Qr dans l’état initial pour 2 Ag⁺ + Cu ⇌ 2 Ag + Cu²⁺', unite: '', vrai: 10, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
-        calcul: () => ['Les solides Ag et Cu valent 1 : Qr = [Cu²⁺] / [Ag⁺]² (le coefficient de Ag⁺ est 2).', 'Qr = 0,10 / (0,10)² = 0,10 / 0,010 = 10.'],
+        calcul: () => ['Les solides Ag et Cu valent 1 : Qr = frac([Cu²⁺]|[Ag⁺]²) (le coefficient de Ag⁺ est 2).', 'Qr = frac(0,10|(0,10)²) = frac(0,10|0,010) = 10.'],
         pieges: [[1, 'Vous avez oublié l’exposant 2 de [Ag⁺] : le coefficient stœchiométrique de Ag⁺ est 2, donc [Ag⁺] est élevé au carré.'], [0.1, 'Le quotient est inversé : les produits (ici Cu²⁺) sont au numérateur et les réactifs (Ag⁺) au dénominateur.'], [100, 'Vous avez mis [Ag⁺]² au numérateur : Cu²⁺ est un produit, Ag⁺ un réactif.']],
-        expl: 'Qr = [Cu²⁺] / [Ag⁺]² = 0,10 / 0,010 = 10.',
-        indice: 'Qr = [Cu²⁺] / [Ag⁺]² (les solides valent 1). Calculez d’abord [Ag⁺]² = (0,10)².' } },
+        expl: 'Qr = frac([Cu²⁺]|[Ag⁺]²) = frac(0,10|0,010) = 10.',
+        indice: 'Qr = frac([Cu²⁺]|[Ag⁺]²) (les solides valent 1). Calculez d’abord [Ag⁺]² = (0,10)².' } },
     { id: 'sens', titre: 'Dans quel sens évolue le système ?',
-      texte: <>Le système n’est à l’équilibre que si Qr = K, et il évolue spontanément pour que <strong>Qr se rapproche de K</strong>. L’axe logarithmique repère maintenant Qr = 10 et K ≈ {puissanceTexte(PAG.logK)}. Rappel : Qr = [Cu²⁺] / [Ag⁺]² ; dans le sens direct, Ag⁺ est consommé et Cu²⁺ se forme.</>,
+      texte: <>Le système n’est à l’équilibre que si Qr = K, et il évolue spontanément pour que <strong>Qr se rapproche de K</strong>. L’axe logarithmique repère maintenant Qr = 10 et K ≈ {puissanceTexte(PAG.logK)}. Rappel : Qr = {avecIndices('frac([Cu²⁺]|[Ag⁺]²)')} ; dans le sens direct, Ag⁺ est consommé et Cu²⁺ se forme.</>,
       tache: { type: 'qcm', q: 'Dans quel sens évolue le système, et pourquoi ?', ...Q.sens,
-        expl: 'Qr (10) est très inférieur à K (2×10¹⁵) : Qr doit augmenter pour atteindre K. Comme Qr = [Cu²⁺] / [Ag⁺]², il augmente quand Cu²⁺ se forme et que Ag⁺ disparaît : c’est le sens direct.',
-        indice: 'Qr doit se rapprocher de K : doit-il augmenter ou diminuer ? Dans Qr = [Cu²⁺] / [Ag⁺]², que fait Qr quand [Cu²⁺] augmente et [Ag⁺] diminue ?' } },
+        expl: 'Qr (10) est très inférieur à K (2×10¹⁵) : Qr doit augmenter pour atteindre K. Comme Qr = frac([Cu²⁺]|[Ag⁺]²), il augmente quand Cu²⁺ se forme et que Ag⁺ disparaît : c’est le sens direct.',
+        indice: 'Qr doit se rapprocher de K : doit-il augmenter ou diminuer ? Dans Qr = frac([Cu²⁺]|[Ag⁺]²), que fait Qr quand [Cu²⁺] augmente et [Ag⁺] diminue ?' } },
     { id: 'evolue', titre: 'Laisser le système évoluer',
       retenirTitre: 'À retenir : comparer Qr et K', retenir: <>
         <SvgQrKCarte/>
@@ -142,10 +142,10 @@ export function SimulationSensEvolution() {
       texte: <>Lancez l’évolution : Ag⁺ réagit avec le cuivre, de l’argent se dépose sur la lame d’argent, la lame de cuivre s’amincit et la solution se teinte en bleu avec Cu²⁺. Suivez la bille bleue Qr sur l’axe : elle avance vers K et s’arrête quand Qr = K. L’animation est schématique : sa durée n’a pas de signification physique. Le bouton « Voir les réactions » (au-dessus du schéma) montre où ont lieu l’oxydation et la réduction.</>,
       tache: { type: 'action', ok: tau >= 1, label: marche ? 'Évolution en cours…' : tau >= 1 ? 'Évolution terminée' : 'Laisser évoluer', faire: () => { if (!marche) lancer(); }, consigne: 'Lancez l’évolution et attendez que Qr atteigne K' } },
     { id: 'inverse', titre: 'Quand le sens inverse l’emporte',
-      texte: <>Autre cas : les couples <strong>Ag⁺ / Ag</strong> (E° = 0,80 V) et <strong>Fe³⁺ / Fe²⁺</strong> (E° = 0,77 V, avec Fe³⁺ + e⁻ ⇌ Fe²⁺). Ag⁺ est l’oxydant du plus grand E° : la règle du γ prévoit Ag⁺ + Fe²⁺ ⇌ Ag + Fe³⁺, avec N = 1 et log K = 1 × (0,80 − 0,77) / 0,06 = 0,50, soit <strong>K = 3,2</strong>. Le bécher (solution acide, lame d’argent) contient : [Ag⁺] = 0,010 mol/L, [Fe²⁺] = 0,10 mol/L et [Fe³⁺] = 0,10 mol/L. Qr = [Fe³⁺] / ( [Ag⁺] × [Fe²⁺] ) (les solides valent 1).</>,
+      texte: <>Autre cas : les couples <strong>Ag⁺ / Ag</strong> (E° = 0,80 V) et <strong>{avecIndices('Fe³⁺ / Fe²⁺')}</strong> (E° = 0,77 V, avec Fe³⁺ + e⁻ ⇌ Fe²⁺). Ag⁺ est l’oxydant du plus grand E° : la règle du γ prévoit Ag⁺ + Fe²⁺ ⇌ Ag + Fe³⁺, avec N = 1 et log K = {avecIndices('frac(1 × (0,80 − 0,77)|0,06)')} = 0,50, soit <strong>K = 3,2</strong>. Le bécher (solution acide, lame d’argent) contient : [Ag⁺] = 0,010 mol/L, [Fe²⁺] = 0,10 mol/L et [Fe³⁺] = 0,10 mol/L. Qr = {avecIndices('frac([Fe³⁺]|[Ag⁺] × [Fe²⁺])')} (les solides valent 1).</>,
       tache: { type: 'qcm', q: 'Dans quel sens évolue ce système ?', ...Q.inverse,
-        expl: 'Qr = 0,10 / (0,010 × 0,10) = 100 est supérieur à K = 3,2 : Qr doit diminuer, donc Fe³⁺ est consommé et l’argent se redissout (Ag⁺ se forme) : sens inverse. Comme K est proche de 1, la règle du γ ne suffit plus : les concentrations décident.',
-        indice: 'Calculez Qr = [Fe³⁺] / ( [Ag⁺] × [Fe²⁺] ) avec les valeurs de la légende du schéma, puis comparez-le à K = 3,2.' } },
+        expl: 'Qr = frac(0,10|0,010 × 0,10) = 100 est supérieur à K = 3,2 : Qr doit diminuer, donc Fe³⁺ est consommé et l’argent se redissout (Ag⁺ se forme) : sens inverse. Comme K est proche de 1, la règle du γ ne suffit plus : les concentrations décident.',
+        indice: 'Calculez Qr = frac([Fe³⁺]|[Ag⁺] × [Fe²⁺]) avec les valeurs de la légende du schéma, puis comparez-le à K = 3,2.' } },
     { id: 'potentiels', titre: 'Le même verdict avec les potentiels',
       retenirTitre: 'À retenir : les concentrations peuvent renverser le sens', retenir: <>
         <SvgConcCarte/>
@@ -154,14 +154,14 @@ export function SimulationSensEvolution() {
           <li>On peut comparer les potentiels de Nernst des deux couples : l’oxydant du couple de <strong>plus grand E</strong> réagit. Les verdicts « E₁ {'>'} E₂ » et « Qr {'<'} K » sont équivalents.</li>
           <li>Moyen de s’en souvenir : <strong>« le plus haut potentiel gagne, avec les vraies concentrations »</strong>. Idée fausse : « le sens ne dépend que des E° » : il dépend aussi des concentrations.</li>
         </Ul></>,
-      texte: <>On retrouve ce verdict avec les potentiels de Nernst. Le couple Fe³⁺ / Fe²⁺ : [Fe³⁺] = [Fe²⁺], donc E(Fe³⁺ / Fe²⁺) = 0,77 + 0,06 × log 1 = <strong>0,77 V</strong>. Pour Ag⁺ / Ag (E° = 0,80 V, n = 1), dans la solution à [Ag⁺] = 0,010 mol/L, le solide vaut 1 : E(Ag⁺ / Ag) = E° + (0,06 / 1) × log [Ag⁺].</>,
+      texte: <>On retrouve ce verdict avec les potentiels de Nernst. Le couple Fe³⁺ / Fe²⁺ : [Fe³⁺] = [Fe²⁺], donc E({avecIndices('Fe³⁺ / Fe²⁺')}) = 0,77 + 0,06 × log 1 = <strong>0,77 V</strong>. Pour Ag⁺ / Ag (E° = 0,80 V, n = 1), dans la solution à [Ag⁺] = 0,010 mol/L, le solide vaut 1 : E(Ag⁺ / Ag) = E° + ({avecIndices('frac(0,06|1)')}) × log [Ag⁺].</>,
       tache: { type: 'num', q: 'Calculez le potentiel E(Ag⁺ / Ag) dans cette solution', unite: 'V', vrai: E_AG_INV, tol: 0.015, affiche: v => nbf(v, 2), cs: 3,
         calcul: () => ['log(0,010) = −2.', 'E = 0,80 + 0,06 × (−2) = 0,68 V.', 'E(Ag⁺ / Ag) = 0,68 V est inférieur à E(Fe³⁺ / Fe²⁺) = 0,77 V : c’est Fe³⁺ l’oxydant le plus fort. Il réagit avec l’argent : sens inverse, comme avec Qr et K.'],
         pieges: [[0.80, 'Vous avez donné E° : [Ag⁺] = 0,010 mol/L n’est pas 1 mol/L, le logarithme n’est pas nul.'], [0.92, 'Signe du logarithme inversé : [Ag⁺] < 1 mol/L, donc log [Ag⁺] est négatif et E est plus petit que E°.']],
         expl: 'E(Ag⁺ / Ag) = 0,80 + 0,06 × log(0,010) = 0,68 V, inférieur à E(Fe³⁺ / Fe²⁺) = 0,77 V : le sens inverse l’emporte.',
-        indice: 'Calculez log de [Ag⁺] = 0,010, multipliez par 0,06 / 1 puis ajoutez E° = 0,80 V.' } },
+        indice: 'Calculez log de [Ag⁺] = 0,010, multipliez par frac(0,06|1) puis ajoutez E° = 0,80 V.' } },
     { id: 'bloque', titre: 'Prévu mais non observé',
-      texte: <>L’eau oxygénée H₂O₂ est à la fois l’oxydant du couple H₂O₂ / H₂O (E° = 1,78 V) et le réducteur du couple O₂ / H₂O₂ (E° = 0,68 V) : elle peut réagir sur elle-même, 2 H₂O₂ → O₂ + 2 H₂O. Avec N = 2, log K = 2 × (1,78 − 0,68) / 0,06 = {nbf(M.H2O2.logK, 1)} : <strong>K ≈ 5×10³⁶</strong>, immense. Pourtant le flacon reste limpide, sans bulle, pendant des mois. Ajoutez maintenant un peu de dioxyde de manganèse MnO₂ solide et observez.</>,
+      texte: <>L’eau oxygénée H₂O₂ est à la fois l’oxydant du couple H₂O₂ / H₂O (E° = 1,78 V) et le réducteur du couple O₂ / H₂O₂ (E° = 0,68 V) : elle peut réagir sur elle-même, 2 H₂O₂ → O₂ + 2 H₂O. Avec N = 2, log K = {avecIndices('frac(2 × (1,78 − 0,68)|0,06)')} = {nbf(M.H2O2.logK, 1)} : <strong>K ≈ 5×10³⁶</strong>, immense. Pourtant le flacon reste limpide, sans bulle, pendant des mois. Ajoutez maintenant un peu de dioxyde de manganèse MnO₂ solide et observez.</>,
       tache: { type: 'action', ok: cat, label: cat ? 'Catalyseur ajouté' : 'Ajouter le catalyseur', faire: () => setCat(true), consigne: 'Ajoutez le catalyseur au flacon' } },
     { id: 'conclure', titre: 'Interpréter l’expérience',
       texte: <>Dès l’ajout de MnO₂, l’eau oxygénée se transforme : des bulles de dioxygène se dégagent. MnO₂ est retrouvé intact à la fin et la constante K de la réaction n’a pas changé : seule la vitesse a changé.</>,
@@ -263,7 +263,7 @@ export function SimulationSensEvolution() {
         <div style={{ ...lbl, marginBottom: 6 }}>Deux couples sont en présence (25 °C) :</div>
         <ul style={{ ...lbl, margin: '0 0 8px', paddingLeft: 18 }}>{[defi.p.ox1, defi.p.red2].sort(() => 0).map(demiEq)}</ul>
         <div style={{ ...lbl, marginBottom: 8 }}>L’oxydant du couple de plus grand E° réagit avec le réducteur de l’autre couple. Écrivez l’équation (en équilibrant les électrons), puis calculez <strong>log K</strong> de la réaction. Donnez-le avec 3 chiffres significatifs.</div>
-        <IndiceDefi cache={false}>log K = N × (E°₁ − E°₂) / 0,06 : E°₁ est le plus grand potentiel standard et N le nombre d’électrons de l’équation écrite (le plus petit multiple commun des deux n).</IndiceDefi>
+        <IndiceDefi cache={false}>log K = {avecIndices('frac(N × (E°₁ − E°₂)|0,06)')} : E°₁ est le plus grand potentiel standard et N le nombre d’électrons de l’équation écrite (le plus petit multiple commun des deux n).</IndiceDefi>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : dans quel sens évolue le système ?</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Le schéma indique la composition du bécher (25 °C ; les métaux sont présents). Équation (sens direct) : <strong>{avecIndices(M.equationTexte(defi.p))}</strong> ; log K = <strong>{nbf(defi.p.logK, 2)}</strong>, soit K ≈ {puissanceTexte(defi.p.logK)}. Calculez Qr, puis donnez le sens d’évolution du système.</div>
@@ -291,7 +291,7 @@ export function SimulationSensEvolution() {
   // ---------- hypothèses ----------
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Température : 25 °C.</strong> Le coefficient <strong>0,06 V</strong> est un arrondi de (R T / F) ln 10 = 0,0592 V.</li>
+      <li><strong>Température : 25 °C.</strong> Le coefficient <strong>0,06 V</strong> est un arrondi de {avecIndices('frac(R T|F)')} ln 10 = 0,0592 V.</li>
       <li><strong>K est un ordre de grandeur.</strong> Les E° sont tabulés au centivolt : une erreur de 0,01 V sur un écart de potentiels change log K de 0,3 pour N = 2. Deux chiffres significatifs sur K n’ont donc pas de sens expérimental.</li>
       <li><strong>Activités assimilées aux concentrations</strong> (solutions diluées, au plus 1 mol/L) ; les solides (métaux) sont purs et présents en excès : leur quantité ne limite jamais la transformation et leur « concentration » vaut 1 dans Qr.</li>
       <li><strong>Sens d’évolution spontanée :</strong> Qr {'<'} K donne le sens direct, Qr {'>'} K le sens inverse ; Qr = K est l’état d’équilibre. Ce critère ne dit rien de la vitesse.</li>
@@ -351,7 +351,7 @@ export function SimulationSensEvolution() {
   const h2o2Ex = (
     <Section titre={`Confrontation à l’expérience : eau oxygénée · catalyseur : ${cat ? 'ajouté' : 'non'}`} ouvert={ouv.h2o2} onBascule={() => setOuv(o => ({ ...o, h2o2: !o.h2o2 }))}>
       <div style={{ maxWidth: 420, margin: '0 auto' }}><FlaconH2O2 catalyseur={cat} afficherK anime={!reduit}/></div>
-      <div style={aide}>2 H₂O₂ → O₂ + 2 H₂O : log K = 2 × (1,78 − 0,68) / 0,06 = {nbf(M.H2O2.logK, 1)}. La transformation est prévue mais ne s’observe pas sans catalyseur : K et Qr ne donnent pas la vitesse.</div>
+      <div style={aide}>2 H₂O₂ → O₂ + 2 H₂O : log K = {avecIndices('frac(2 × (1,78 − 0,68)|0,06)')} = {nbf(M.H2O2.logK, 1)}. La transformation est prévue mais ne s’observe pas sans catalyseur : K et Qr ne donnent pas la vitesse.</div>
       <button type="button" onClick={() => setCat(c => !c)} style={{ ...styleBouton(true, '#0369a1'), minHeight: 42 }}>{cat ? 'Retirer le catalyseur' : 'Ajouter le catalyseur MnO₂'}</button>
     </Section>);
   const aEssayer = (
@@ -369,9 +369,9 @@ export function SimulationSensEvolution() {
       <ARetenir titre="IDÉES CLÉS" sansFiche>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
           <li>Règle du γ : l’oxydant le plus fort (E° grand) réagit avec le réducteur le plus fort (E° petit), à 1 mol/L</li>
-          <li>log K = N (E°₁ − E°₂) / 0,06 ; K {'>'} 10⁴ : transformation quasi totale</li>
+          <li>log K = N {avecIndices('frac(E°₁ − E°₂|0,06)')} ; K {'>'} 10⁴ : transformation quasi totale</li>
           <li>Qr = [produits]^coef / [réactifs]^coef (solides : 1) ; Qr {'<'} K : sens direct, Qr {'>'} K : sens inverse, Qr = K : équilibre</li>
-          <li>Si K est proche de 1, les concentrations peuvent renverser le sens ; E₁ − E₂ = (0,06 / N) log(K / Qr)</li>
+          <li>Si K est proche de 1, les concentrations peuvent renverser le sens ; E₁ − E₂ = ({avecIndices('frac(0,06|N)')}) log({avecIndices('frac(K|Qr)')})</li>
           <li>K et Qr donnent le sens, jamais la vitesse : prévu mais non observé = blocage cinétique</li>
         </ul>
       </ARetenir>

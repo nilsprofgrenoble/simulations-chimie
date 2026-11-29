@@ -158,7 +158,7 @@ export function SimulationTitrageIndirectJavel() {
     { id: 'equation2', titre: 'Titrer le diiode', focus: ['burette'],
       texte: <>Le diiode formé se dose avec le <strong>thiosulfate</strong>, versé avec la burette. Les demi-équations sont : <strong>I₂ + 2 e⁻ → 2 I⁻</strong> (le diiode <strong>capte 2 e⁻</strong>) et <strong>2 S₂O₃²⁻ → S₄O₆²⁻ + 2 e⁻</strong> (chaque ion S₂O₃²⁻ <strong>cède 1 e⁻</strong>). Les ions I⁻ et S₄O₆²⁻ sont incolores.</>,
       tache: { type: 'num', q: 'Combien d’ions S₂O₃²⁻ réagissent avec 1 molécule de diiode ?', unite: 'ions', vrai: 2, tol: 0, affiche: v => `${v}`, carnet: false,
-        calcul: () => ['Une molécule I₂ capte 2 e⁻.', 'Chaque ion S₂O₃²⁻ cède 1 e⁻ : il en faut 2 / 1 = 2.'],
+        calcul: () => ['Une molécule I₂ capte 2 e⁻.', 'Chaque ion S₂O₃²⁻ cède 1 e⁻ : il en faut frac(2|1) = 2.'],
         pieges: [[1, 'Un seul ion S₂O₃²⁻ ne cède qu’un électron, alors que I₂ en capte 2.'], [4, 'Quatre est trop : 2 e⁻ à fournir, à raison de 1 e⁻ par ion S₂O₃²⁻.']],
         expl: 'On obtient I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻ : 2 ions thiosulfate pour 1 molécule de diiode.',
         indice: 'I₂ capte 2 électrons ; combien d’ions S₂O₃²⁻ (1 électron chacun) faut-il pour les fournir ?' } },
@@ -192,28 +192,28 @@ export function SimulationTitrageIndirectJavel() {
         pieges: [[1600, 'Vous avez donné des µmol : mol/L × mL donne des mmol (1,60 mmol = 1600 µmol).'], [0.0016, 'Vous avez donné la valeur en mol (1,60×10⁻³ mol) : on demande ici des mmol.']],
         expl: 'n(S₂O₃²⁻) = 0,100 × 16,0 = 1,60 mmol.', indice: 'Multipliez la concentration c_B = 0,100 mol/L par le volume V_E = 16,0 mL : le produit est en mmol.' } },
     { id: 'nI2', titre: 'Le diiode dosé', focus: [],
-      texte: <>Rappel : n(S₂O₃²⁻) = 1,60 mmol à l’équivalence. D’après l’équation <strong>I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻</strong>, 2 ions thiosulfate réagissent avec 1 molécule de diiode : <strong>n(I₂) = n(S₂O₃²⁻) / 2</strong>.</>,
+      texte: <>Rappel : n(S₂O₃²⁻) = 1,60 mmol à l’équivalence. D’après l’équation <strong>I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻</strong>, 2 ions thiosulfate réagissent avec 1 molécule de diiode : <strong>n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle quantité n(I₂) a été dosée ?', unite: 'mmol', vrai: 0.800, tol: 0.01, cs: 3, affiche: v => fmt(v, 3), carnet: 'n(I₂) dosée',
-        calcul: () => ['2 S₂O₃²⁻ pour 1 I₂ : n(I₂) = n(S₂O₃²⁻) / 2.', '1,60 / 2 = 0,800 mmol.'],
+        calcul: () => ['2 S₂O₃²⁻ pour 1 I₂ : n(I₂) = frac(n(S₂O₃²⁻)|2).', 'frac(1,60|2) = 0,800 mmol.'],
         pieges: [[3.2, 'Vous avez multiplié par 2 : il faut 2 ions thiosulfate pour 1 I₂, donc n(I₂) est la moitié de n(S₂O₃²⁻).'], [1.6, 'Vous avez gardé n(S₂O₃²⁻) : il faut tenir compte du rapport 2 pour 1.'], [0.4, 'Vous avez divisé par 4 : une seule division par 2 suffit.']],
-        expl: 'n(I₂) = 1,60 / 2 = 0,800 mmol.', indice: 'Divisez n(S₂O₃²⁻) = 1,60 mmol par 2 : il faut 2 ions thiosulfate pour 1 molécule de diiode.' } },
+        expl: 'n(I₂) = frac(1,60|2) = 0,800 mmol.', indice: 'Divisez n(S₂O₃²⁻) = 1,60 mmol par 2 : il faut 2 ions thiosulfate pour 1 molécule de diiode.' } },
     { id: 'cA', titre: 'La concentration de la solution diluée', focus: [],
-      texte: <>Rappel : n(I₂) = 0,800 mmol. D’après la première équation, <strong>1 ClO⁻ donne 1 I₂</strong> (l’iodure est en excès) : <strong>n(ClO⁻) = n(I₂) = 0,800 mmol</strong>, quantité contenue dans <strong>V<sub>A</sub> = 20,0 mL</strong>. La concentration de la solution diluée est c<sub>A</sub> = n(ClO⁻) / V<sub>A</sub>.</>,
+      texte: <>Rappel : n(I₂) = 0,800 mmol. D’après la première équation, <strong>1 ClO⁻ donne 1 I₂</strong> (l’iodure est en excès) : <strong>n(ClO⁻) = n(I₂) = 0,800 mmol</strong>, quantité contenue dans <strong>V<sub>A</sub> = 20,0 mL</strong>. La concentration de la solution diluée est c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V)')}<sub>A</sub>.</>,
       tache: { type: 'num', q: 'Quelle est la concentration c_A de la solution diluée ?', unite: 'mol/L', vrai: 0.0400, tol: 0.01, cs: 3, affiche: v => fmt(v, 4), carnet: 'c_A (Javel diluée)',
-        calcul: () => ['n(ClO⁻) = n(I₂) = 0,800 mmol, dans V_A = 20,0 mL.', 'c_A = 0,800 / 20,0 = 0,0400 mol/L (mmol / mL = mol/L).'],
-        pieges: [[0.8, 'Vous avez gardé 0,800 : il faut diviser la quantité de matière par le volume V_A = 20,0 mL.'], [25, 'Vous avez calculé V_A / n : c’est n / V_A.'], [0.02, 'Vous avez divisé par 2 de trop : 1 ClO⁻ donne 1 I₂, donc n(ClO⁻) = n(I₂).']],
-        expl: 'c_A = 0,800 / 20,0 = 0,0400 mol/L.', indice: 'Divisez 0,800 mmol par 20,0 mL : mmol divisé par mL donne des mol/L.' } },
+        calcul: () => ['n(ClO⁻) = n(I₂) = 0,800 mmol, dans V_A = 20,0 mL.', 'c_A = frac(0,800|20,0) = 0,0400 mol/L (frac(mmol|mL) = mol/L).'],
+        pieges: [[0.8, 'Vous avez gardé 0,800 : il faut diviser la quantité de matière par le volume V_A = 20,0 mL.'], [25, 'Vous avez calculé frac(V_A|n) : c’est frac(n|V_A).'], [0.02, 'Vous avez divisé par 2 de trop : 1 ClO⁻ donne 1 I₂, donc n(ClO⁻) = n(I₂).']],
+        expl: 'c_A = frac(0,800|20,0) = 0,0400 mol/L.', indice: 'Divisez 0,800 mmol par 20,0 mL : mmol divisé par mL donne des mol/L.' } },
     { id: 'c0', titre: 'L’eau de Javel du commerce', focus: [],
-      texte: <>La solution dosée a été obtenue en <strong>diluant 10 fois</strong> l’eau de Javel du commerce : c<sub>A</sub> = c<sub>0</sub> / 10, où c<sub>0</sub> est la concentration de l’eau de Javel du commerce. Rappel : c<sub>A</sub> = 0,0400 mol/L.</>,
+      texte: <>La solution dosée a été obtenue en <strong>diluant 10 fois</strong> l’eau de Javel du commerce : c<sub>A</sub> = {avecIndices('frac(c_0|10)')}, où c<sub>0</sub> est la concentration de l’eau de Javel du commerce. Rappel : c<sub>A</sub> = 0,0400 mol/L.</>,
       tache: { type: 'num', q: 'Quelle est la concentration c_0 de l’eau de Javel du commerce ?', unite: 'mol/L', vrai: 0.400, tol: 0.01, cs: 3, affiche: v => fmt(v, 3), carnet: 'c_0 (Javel du commerce)',
-        calcul: () => ['Dilution : c_A = c_0 / 10, donc c_0 = 10 × c_A.', '10 × 0,0400 = 0,400 mol/L.'],
+        calcul: () => ['Dilution : c_A = frac(c_0|10), donc c_0 = 10 × c_A.', '10 × 0,0400 = 0,400 mol/L.'],
         pieges: [[0.004, 'Vous avez divisé par 10 : l’eau de Javel du commerce est plus concentrée que la solution diluée.'], [0.04, 'C’est la concentration de la solution diluée c_A : il reste à tenir compte de la dilution (× 10).']],
         expl: 'c_0 = 10 × 0,0400 = 0,400 mol/L, soit environ 21 g/L d’ions ClO⁻ (0,400 × 51,5 ≈ 20,6 g/L).', indice: 'La solution du commerce a été diluée 10 fois : sa concentration est 10 fois plus grande que c_A.' } },
     { id: 'bilan', titre: 'Le bilan',
       retenirTitre: 'À retenir : du volume équivalent à c₀', retenir: <>
         <SvgCalculCarte/>
         <Ul>
-          <li>Dans un titrage indirect : <strong>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>n(ClO⁻) = n(I₂) = n(S₂O₃²⁻) / 2</strong>, puis <strong>c<sub>A</sub> = n(ClO⁻) / V<sub>A</sub></strong>, puis la dilution.</li>
+          <li>Dans un titrage indirect : <strong>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>n(ClO⁻) = n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')}</strong>, puis <strong>c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V)')}<sub>A</sub></strong>, puis la dilution.</li>
           <li>Moyen de s’en souvenir : <strong>« verser, diviser par 2, diviser par le volume, multiplier par la dilution »</strong>.</li>
           <li>Idée fausse : « on multiplie par 2 » : le thiosulfate est le réactif en plus grande quantité, il faut en retrancher la moitié.</li>
         </Ul></>,
@@ -317,12 +317,12 @@ export function SimulationTitrageIndirectJavel() {
       {defi.type === 'dosage' ? <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : doser une eau de Javel</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Une eau de Javel du commerce, dont la concentration c<sub>0</sub> en ions ClO⁻ est <strong>cachée</strong>, a été <strong>diluée 10 fois</strong>. On prélève <strong>V<sub>A</sub> = {fmt(defi.VA, 1)} mL</strong> de la solution diluée et on y a déjà ajouté l’iodure en excès et l’acide : le diiode est formé. Vous le dosez avec du thiosulfate à <strong>c<sub>B</sub> = {fmtC(defi.cB)}</strong>. <strong>1.</strong> Versez, ajoutez l’empois d’amidon quand la solution est jaune pâle, puis repérez l’équivalence goutte à goutte. <strong>2.</strong> Calculez c<sub>0</sub>, avec 3 chiffres significatifs.</div>
-        <IndiceDefi cache={false}>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(ClO⁻) = n(I₂) = n(S₂O₃²⁻) / 2 ; c<sub>A</sub> = n(ClO⁻) / V<sub>A</sub> ; c<sub>0</sub> = 10 × c<sub>A</sub>.</IndiceDefi>
+        <IndiceDefi cache={false}>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(ClO⁻) = n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')} ; c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V_A)')} ; c<sub>0</sub> = 10 × c<sub>A</sub>.</IndiceDefi>
         <div style={{ ...lbl, margin: '8px 0 0', fontWeight: 700, color: defi.Vmes != null ? '#15803d' : KIT.txt2 }}>{avecIndices(defi.Vmes != null ? `Équivalence repérée : V_E = ${fmt(defi.Vmes, 2)} mL` : 'Équivalence pas encore repérée (utilisez les commandes sous le schéma).')}</div>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : calculer à partir de V<sub>E</sub></div>
         <div style={{ ...lbl, marginBottom: 8 }}>On dose <strong>V<sub>A</sub> = {fmt(defi.VA, 1)} mL</strong> d’une eau de Javel diluée <strong>{defi.dil} fois</strong>. Après ajout d’iodure en excès et d’acide, le diiode formé est titré par du thiosulfate à <strong>c<sub>B</sub> = {fmtC(defi.cB)}</strong> : le bleu de l’amidon disparaît après avoir versé <strong>V<sub>E</sub> = {fmt(defi.Ve, 1)} mL</strong>. Quel est le <strong>titre massique en ions ClO⁻</strong> de l’eau de Javel du commerce, en g/L (3 chiffres significatifs) ? On donne M(ClO⁻) = 51,5 g/mol.</div>
-        <IndiceDefi cache={false}>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub> ; n(ClO⁻) = n(I₂) = n(S₂O₃²⁻) / 2 ; c<sub>A</sub> = n(ClO⁻) / V<sub>A</sub> ; c<sub>0</sub> = {defi.dil} × c<sub>A</sub> ; titre massique = c<sub>0</sub> × M.</IndiceDefi>
+        <IndiceDefi cache={false}>n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub> ; n(ClO⁻) = n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')} ; c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V_A)')} ; c<sub>0</sub> = {defi.dil} × c<sub>A</sub> ; titre massique = c<sub>0</sub> × M.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0', fontSize: 14 }}>
         <span>{defi.type === 'dosage' ? <>c<sub>0</sub> =</> : 'Titre massique ='}</span>
@@ -374,8 +374,8 @@ export function SimulationTitrageIndirectJavel() {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
           <li>ClO⁻ + 2 I⁻ + 2 H⁺ → I₂ + Cl⁻ + H₂O (iodure en excès, milieu acide)</li>
           <li>I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻ ; équivalence : le bleu de l’amidon disparaît</li>
-          <li>n(ClO⁻) = n(I₂) = n(S₂O₃²⁻) / 2 ; n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub></li>
-          <li>c<sub>A</sub> = n(ClO⁻) / V<sub>A</sub> ; c<sub>0</sub> = dilution × c<sub>A</sub></li>
+          <li>n(ClO⁻) = n(I₂) = {avecIndices('frac(n(S₂O₃²⁻)|2)')} ; n(S₂O₃²⁻) = c<sub>B</sub> × V<sub>E</sub></li>
+          <li>c<sub>A</sub> = {avecIndices('frac(n(ClO⁻)|V_A)')} ; c<sub>0</sub> = dilution × c<sub>A</sub></li>
         </ul>
       </ARetenir>
     </Section>);

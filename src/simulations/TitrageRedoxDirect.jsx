@@ -141,10 +141,10 @@ export function SimulationTitrageRedoxDirect() {
         expl: 'On verse le titrant, de concentration connue (le permanganate), dans la solution à doser placée dans l’erlenmeyer. On prélève cette dernière avec précision (pipette jaugée) ; le volume de titrant versé se lit sur la burette.',
         indice: 'Le titrant est la solution de concentration connue, versée peu à peu. Laquelle des deux solutions est connue ici ?' } },
     { id: 'equation', titre: 'L’équation du titrage', focus: [],
-      texte: <>La réaction support est une réaction d’oxydo-réduction entre les couples <strong>MnO₄⁻ / Mn²⁺</strong> et <strong>O₂ / H₂O₂</strong> (équation établie dans la simulation « Équations en milieu acide ou basique »). Leurs demi-équations, en milieu acide, sont affichées sous le schéma. Le permanganate <strong>capte 5 e⁻</strong> ; l’eau oxygénée <strong>cède 2 e⁻</strong> : on multiplie la première demi-équation par 2 et la seconde par 5 (10 e⁻ échangés), puis on additionne.</>,
+      texte: <>La réaction support est une réaction d’oxydo-réduction entre les couples <strong>{avecIndices('MnO₄⁻ / Mn²⁺')}</strong> et <strong>{avecIndices('O₂ / H₂O₂')}</strong> (équation établie dans la simulation « Équations en milieu acide ou basique »). Leurs demi-équations, en milieu acide, sont affichées sous le schéma. Le permanganate <strong>capte 5 e⁻</strong> ; l’eau oxygénée <strong>cède 2 e⁻</strong> : on multiplie la première demi-équation par 2 et la seconde par 5 (10 e⁻ échangés), puis on additionne.</>,
       tache: { type: 'num', q: 'Combien de molécules H₂O₂ réagissent avec 2 ions MnO₄⁻ ?', unite: 'molécules', vrai: 5, tol: 0, affiche: v => `${v}`, carnet: false,
-        calcul: () => ['Les 2 MnO₄⁻ captent 2 × 5 = 10 e⁻.', 'Chaque H₂O₂ cède 2 e⁻ : il en faut 10 / 2 = 5.'],
-        pieges: [[2, 'Deux est le nombre d’ions MnO₄⁻ : chaque H₂O₂ ne cède que 2 e⁻, alors que les 2 MnO₄⁻ en captent 10 au total.'], [10, 'Dix est le nombre d’électrons échangés : chaque H₂O₂ en cède 2, il en faut donc 10 / 2.']],
+        calcul: () => ['Les 2 MnO₄⁻ captent 2 × 5 = 10 e⁻.', 'Chaque H₂O₂ cède 2 e⁻ : il en faut frac(10|2) = 5.'],
+        pieges: [[2, 'Deux est le nombre d’ions MnO₄⁻ : chaque H₂O₂ ne cède que 2 e⁻, alors que les 2 MnO₄⁻ en captent 10 au total.'], [10, 'Dix est le nombre d’électrons échangés : chaque H₂O₂ en cède 2, il en faut donc frac(10|2).']],
         expl: 'On obtient 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O : 10 e⁻ sont échangés.',
         indice: 'Chaque MnO₄⁻ capte 5 e⁻, chaque H₂O₂ en cède 2. Pour 2 ions MnO₄⁻, combien d’électrons faut-il fournir, et combien de H₂O₂ pour les fournir ?' } },
     { id: 'milieu', titre: 'Le rôle du milieu acide', focus: ['erlen'],
@@ -195,9 +195,9 @@ export function SimulationTitrageRedoxDirect() {
       texte: <>Nouveau dosage. Versez rapidement jusqu’à environ <strong>{mes.Vrapide != null ? `${fmt(Math.max(0, mes.Vrapide - 1), 1)} mL` : 'V_E − 1 mL'}</strong>, puis finissez <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL ≈ 1 graduation du zoom). Dès que la <strong>première goutte reste rose</strong>, cliquez sur « C’est l’équivalence ! ».</>,
       tache: { type: 'action', ok: mes.Ve != null, consigne: mes.Ve != null ? `✅ V_E = ${fmt(mes.Ve, 2)} mL` : `Versé : ${fmt(V, 2)} mL` } },
     { id: 'relation', titre: 'La relation à l’équivalence', focus: [],
-      texte: <>À l’équivalence, les réactifs ont été introduits dans les proportions de l’équation <strong>2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O</strong> :<div style={{ textAlign: 'center', fontSize: 17, margin: '6px 0' }}><strong>n(H₂O₂) / 5 = n(MnO₄⁻) / 2</strong>, soit <strong>n(H₂O₂) = 5/2 × n(MnO₄⁻)</strong></div>où n(H₂O₂) est la quantité d’eau oxygénée présente au départ dans l’erlenmeyer et n(MnO₄⁻) la quantité de permanganate versée jusqu’à l’équivalence.</>,
+      texte: <>À l’équivalence, les réactifs ont été introduits dans les proportions de l’équation <strong>2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O</strong> :<div style={{ textAlign: 'center', fontSize: 17, margin: '6px 0' }}><strong>{avecIndices('frac(n(H₂O₂)|5)')} = {avecIndices('frac(n(MnO₄⁻)|2)')}</strong>, soit <strong>n(H₂O₂) = 5/2 × n(MnO₄⁻)</strong></div>où n(H₂O₂) est la quantité d’eau oxygénée présente au départ dans l’erlenmeyer et n(MnO₄⁻) la quantité de permanganate versée jusqu’à l’équivalence.</>,
       tache: { type: 'qcm', q: 'Pourquoi multiplie-t-on n(MnO₄⁻) par 5/2 ?', ...Q.relation,
-        expl: 'Les coefficients de l’équation sont 5 pour H₂O₂ et 2 pour MnO₄⁻ : à l’équivalence, n(H₂O₂) / 5 = n(MnO₄⁻) / 2.',
+        expl: 'Les coefficients de l’équation sont 5 pour H₂O₂ et 2 pour MnO₄⁻ : à l’équivalence, frac(n(H₂O₂)|5) = frac(n(MnO₄⁻)|2).',
         indice: 'Regardez les coefficients de H₂O₂ et de MnO₄⁻ dans l’équation : combien de H₂O₂ pour 2 MnO₄⁻ ?' } },
     { id: 'nMnO4', titre: 'Le permanganate versé', focus: ['burette'],
       texte: <>Supposons que le dosage donne <strong>V<sub>E</sub> = {VE_TXT} mL</strong>. La burette contient du permanganate à <strong>c<sub>B</sub> = 2,00×10⁻² mol/L</strong>. La quantité de permanganate versée est n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> (avec un volume en mL, le résultat est en mmol).</>,
@@ -212,22 +212,22 @@ export function SimulationTitrageRedoxDirect() {
         pieges: [[0.139, 'Vous avez multiplié par 2/5 : c’est 5/2 (5 H₂O₂ pour 2 MnO₄⁻).'], [0.348, 'Vous avez gardé la quantité de permanganate : il faut tenir compte des coefficients de l’équation.'], [1.74, 'Vous avez multiplié par 5 : le rapport est 5/2, pas 5.']],
         expl: 'n(H₂O₂) = 5/2 × 0,348 = 0,870 mmol.', indice: 'Multipliez n(MnO₄⁻) = 0,348 mmol par 5/2, c’est-à-dire par 2,5.' } },
     { id: 'cA', titre: 'La concentration de la solution diluée', focus: [],
-      texte: <>Rappel : n(H₂O₂) = 0,870 mmol dans <strong>V<sub>A</sub> = 10,0 mL</strong>. La concentration de la solution diluée est <strong>c<sub>A</sub> = n(H₂O₂) / V<sub>A</sub></strong>.</>,
+      texte: <>Rappel : n(H₂O₂) = 0,870 mmol dans <strong>V<sub>A</sub> = 10,0 mL</strong>. La concentration de la solution diluée est <strong>c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V)')}<sub>A</sub></strong>.</>,
       tache: { type: 'num', q: 'Quelle est la concentration c_A ?', unite: 'mol/L', vrai: 0.0870, tol: 0.01, cs: 3, affiche: v => fmt(v, 4), carnet: 'c_A (solution diluée)',
-        calcul: () => ['c_A = n(H₂O₂) / V_A = 0,870 mmol / 10,0 mL.', 'mmol / mL = mol/L : 0,870 / 10,0 = 0,0870 mol/L.'],
-        pieges: [[0.87, 'Vous avez gardé 0,870 : il faut diviser la quantité de matière par le volume V_A = 10,0 mL.'], [0.00870, 'Vous avez divisé deux fois par 10 : 0,870 mmol / 10,0 mL = 0,0870 mol/L.']],
-        expl: 'c_A = 0,870 / 10,0 = 0,0870 mol/L.', indice: 'Divisez 0,870 mmol par 10,0 mL : mmol divisé par mL donne des mol/L.' } },
+        calcul: () => ['c_A = frac(n(H₂O₂)|V_A) = frac(0,870 mmol|10,0 mL).', 'frac(mmol|mL) = mol/L : frac(0,870|10,0) = 0,0870 mol/L.'],
+        pieges: [[0.87, 'Vous avez gardé 0,870 : il faut diviser la quantité de matière par le volume V_A = 10,0 mL.'], [0.00870, 'Vous avez divisé deux fois par 10 : frac(0,870 mmol|10,0 mL) = 0,0870 mol/L.']],
+        expl: 'c_A = frac(0,870|10,0) = 0,0870 mol/L.', indice: 'Divisez 0,870 mmol par 10,0 mL : mmol divisé par mL donne des mol/L.' } },
     { id: 'c0', titre: 'L’eau oxygénée du commerce', focus: [],
-      texte: <>La solution dosée a été obtenue en <strong>diluant 10 fois</strong> l’eau oxygénée du commerce : c<sub>A</sub> = c<sub>0</sub> / 10, où c<sub>0</sub> est la concentration de l’eau oxygénée du commerce. Rappel : c<sub>A</sub> = 0,0870 mol/L.</>,
+      texte: <>La solution dosée a été obtenue en <strong>diluant 10 fois</strong> l’eau oxygénée du commerce : c<sub>A</sub> = {avecIndices('frac(c_0|10)')}, où c<sub>0</sub> est la concentration de l’eau oxygénée du commerce. Rappel : c<sub>A</sub> = 0,0870 mol/L.</>,
       tache: { type: 'num', q: 'Quelle est la concentration c_0 de l’eau oxygénée du commerce ?', unite: 'mol/L', vrai: 0.870, tol: 0.01, cs: 3, affiche: v => fmt(v, 3), carnet: 'c_0 (eau oxygénée du commerce)',
-        calcul: () => ['Dilution : c_A = c_0 / 10, donc c_0 = 10 × c_A.', '10 × 0,0870 = 0,870 mol/L.'],
+        calcul: () => ['Dilution : c_A = frac(c_0|10), donc c_0 = 10 × c_A.', '10 × 0,0870 = 0,870 mol/L.'],
         pieges: [[0.00870, 'Vous avez divisé par 10 : l’échantillon du commerce est plus concentré que la solution diluée.'], [0.087, 'C’est la concentration de la solution diluée c_A : il reste à tenir compte de la dilution (× 10).']],
         expl: 'c_0 = 10 × 0,0870 = 0,870 mol/L, soit environ 30 g/L (0,870 × 34,0 ≈ 29,6 g/L), c’est-à-dire de l’ordre de 3 g pour 100 mL.', indice: 'La solution du commerce a été diluée 10 fois : sa concentration est 10 fois plus grande que c_A.' } },
     { id: 'bilan', titre: 'Le bilan',
       retenirTitre: 'À retenir : du volume équivalent à la concentration', retenir: <>
         <SvgCalculCarte/>
         <Ul>
-          <li>On verse le titrant jusqu’à l’<strong>équivalence</strong> (teinte rose persistante), puis : <strong>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub></strong>, <strong>n(H₂O₂) = 5/2 × n(MnO₄⁻)</strong>, <strong>c<sub>A</sub> = n(H₂O₂) / V<sub>A</sub></strong>, puis la dilution.</li>
+          <li>On verse le titrant jusqu’à l’<strong>équivalence</strong> (teinte rose persistante), puis : <strong>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub></strong>, <strong>n(H₂O₂) = 5/2 × n(MnO₄⁻)</strong>, <strong>c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V)')}<sub>A</sub></strong>, puis la dilution.</li>
           <li>Moyen de s’en souvenir : <strong>« verser, 5/2, diviser, multiplier par la dilution »</strong>.</li>
           <li>Idée fausse : « on divise par 5/2 » : l’eau oxygénée a le plus grand coefficient, sa quantité est la plus grande.</li>
         </Ul></>,
@@ -358,12 +358,12 @@ export function SimulationTitrageRedoxDirect() {
       {defi.type === 'dosage' ? <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : doser une eau oxygénée</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Un désinfectant du commerce, dont la concentration c<sub>0</sub> en eau oxygénée est cachée, a été <strong>dilué 10 fois</strong>. Vous dosez <strong>V<sub>A</sub> = 10,0 mL</strong> de la solution diluée avec du permanganate à <strong>c<sub>B</sub> = {fmtC(defi.cB)}</strong>, en milieu acide. <strong>1.</strong> Repérez l’équivalence goutte à goutte. <strong>2.</strong> Calculez c<sub>0</sub>, avec 3 chiffres significatifs.</div>
-        <IndiceDefi cache={false}>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(H₂O₂) = 5/2 × n(MnO₄⁻) ; c<sub>A</sub> = n(H₂O₂) / V<sub>A</sub> ; c<sub>0</sub> = 10 × c<sub>A</sub>.</IndiceDefi>
+        <IndiceDefi cache={false}>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(H₂O₂) = 5/2 × n(MnO₄⁻) ; c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V_A)')} ; c<sub>0</sub> = 10 × c<sub>A</sub>.</IndiceDefi>
         <div style={{ ...lbl, margin: '8px 0 0', fontWeight: 700, color: defi.Vmes != null ? '#15803d' : KIT.txt2 }}>{defi.Vmes != null ? `✅ Équivalence repérée : V_E = ${fmt(defi.Vmes, 2)} mL` : 'Équivalence pas encore repérée (utilisez les commandes sous le schéma).'}</div>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : calculer à partir de V<sub>E</sub></div>
         <div style={{ ...lbl, marginBottom: 8 }}>On dose <strong>V<sub>A</sub> = {fmt(defi.VA, 1)} mL</strong> d’une eau oxygénée diluée <strong>{defi.dil} fois</strong> avec du permanganate à <strong>c<sub>B</sub> = {fmtC(defi.cB)}</strong>, en milieu acide. La teinte rose persiste après avoir versé <strong>V<sub>E</sub> = {fmt(defi.Ve, 1)} mL</strong>. Quel est le <strong>titre massique</strong> de l’eau oxygénée du commerce, en g/L (3 chiffres significatifs) ? On donne M(H₂O₂) = 34,0 g/mol.</div>
-        <IndiceDefi cache={false}>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> ; n(H₂O₂) = 5/2 × n(MnO₄⁻) ; c<sub>A</sub> = n(H₂O₂) / V<sub>A</sub> ; c<sub>0</sub> = {defi.dil} × c<sub>A</sub> ; titre massique = c<sub>0</sub> × M.</IndiceDefi>
+        <IndiceDefi cache={false}>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> ; n(H₂O₂) = 5/2 × n(MnO₄⁻) ; c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V_A)')} ; c<sub>0</sub> = {defi.dil} × c<sub>A</sub> ; titre massique = c<sub>0</sub> × M.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0', fontSize: 14 }}>
         <span>{defi.type === 'dosage' ? <>c<sub>0</sub> =</> : 'Titre massique ='}</span>
@@ -416,7 +416,7 @@ export function SimulationTitrageRedoxDirect() {
           <li>2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O</li>
           <li>Milieu acide indispensable (H⁺ est un réactif) ; sans acide : MnO₂ brun</li>
           <li>Équivalence : première goutte de permanganate qui reste rose (auto-indicateur)</li>
-          <li>n(H₂O₂) = 5/2 × n(MnO₄⁻) ; n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> ; c<sub>A</sub> = n(H₂O₂) / V<sub>A</sub></li>
+          <li>n(H₂O₂) = 5/2 × n(MnO₄⁻) ; n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> ; c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V_A)')}</li>
         </ul>
       </ARetenir>
     </Section>);
