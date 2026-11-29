@@ -375,7 +375,7 @@ export function SimulationPlanFactoriel() {
         calcul: () => ['frac(2,23 × 0,65|√16) = frac(2,23 × 0,65|4)', '= 0,36.'], pieges: [[1.45, 'Vous n’avez pas divisé par √16 = 4.']],
         expl: '± 0,36 : les barres d’erreur sont maintenant tracées sur le diagramme.', indice: 't × s ÷ √n, avec n = 16.' } },
     { id: 'verif', titre: 'Contrôler le modèle', focus: ['effets', 'table'],
-      retenirTitre: 'À RETENIR : EFFET SIGNIFICATIF', retenir: <><CarteSignif/>{liste('intervalle de confiance qui contient 0 : effet non significatif', 'ici : C, D, E, C·E et D·E sont significatifs, A et B ne le sont pas', 'le test suppose des erreurs normales et indépendantes')}</>,
+      retenirTitre: 'À RETENIR : EFFET SIGNIFICATIF', retenir: <><CarteSignif/>{liste('intervalle de confiance qui contient 0 : effet non significatif', 'le test suppose des erreurs normales et indépendantes')}</>,
       texte: <>Les cinq termes gardés sortent du bruit : leur intervalle ne contient pas 0 ; A et B n’agissent pas. Le modèle réduit s’écrit Ŷ = 5,75 + 0,5 {X1('C')} + 0,625 {X1('D')} + 1,625 {X1('E')} − 1,375 {X1('C')}{X1('E')} − 2 {X1('D')}{X1('E')}. On le contrôle sur l’<strong>essai 16</strong>, tous les facteurs au niveau haut : sa note mesurée est <strong>4</strong>.</>,
       tache: { type: 'num', q: 'Note prévue pour l’essai 16 (tous les niveaux à +1)', unite: '/ 10', vrai: M.predit(MOD5.coefs, MOD5.ts, [1, 1, 1, 1, 1]), tol: 0.02, affiche: v => nbf(v, 2),
         calcul: () => ['Ŷ = a₀ + aC + aD + aE + aCE + aDE, tous les x valant +1.', 'Ŷ = 5,75 + 0,5 + 0,625 + 1,625 − 1,375 − 2 = 5,125.'], pieges: [[11.875, 'Les coefficients d’interaction négatifs doivent être retranchés : −1,375 et −2.']],

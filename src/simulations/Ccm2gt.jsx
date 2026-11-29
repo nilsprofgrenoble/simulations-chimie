@@ -122,7 +122,7 @@ export function SimulationCcm() {
       retenir: <><FicheRf />
         <Formule><msub><mi>R</mi><mi>f</mi></msub><mo>=</mo><mfrac><mtext>distance de la tache</mtext><mtext>distance du front</mtext></mfrac></Formule>
         <ul style={liste}>
-          <li><strong>Phrase-clé : R<sub>f</sub> = distance de la tache ÷ distance du front, entre 0 et 1, sans unité.</strong> Exemple : 2,1 ÷ 6,0 = 0,35. Facultatif en Seconde.</li>
+          <li><strong>Phrase-clé : R<sub>f</sub> = distance de la tache ÷ distance du front, entre 0 et 1, sans unité.</strong> Facultatif en Seconde.</li>
           <li><strong>Idée fausse</strong> : « R<sub>f</sub> peut dépasser 1 ». <strong>Vrai</strong> : une tache ne dépasse jamais le front.</li>
         </ul></> },
     { id: 'limite2', titre: 'Changer d’éluant pour confirmer', focus: ['scene'],

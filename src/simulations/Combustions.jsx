@@ -151,7 +151,7 @@ export function SimulationCombustions() {
         <SvgSigne />
         {FEr}
         <ul style={liste}>
-          <li><strong>E<sub>r</sub> &lt; 0 : exothermique</strong> (la combustion libère de l’énergie) ; E<sub>r</sub> &gt; 0 : endothermique. Exemple : méthane, −812 kJ/mol pour −802 en référence.</li>
+          <li><strong>E<sub>r</sub> &lt; 0 : exothermique</strong> (la combustion libère de l’énergie) ; E<sub>r</sub> &gt; 0 : endothermique.</li>
           <li><strong>Hypothèses</strong> : phase gazeuse, énergies moyennes, combustion complète.</li>
         </ul></Repli>{renvoi}</> },
     { id: 'ethFormees', titre: 'Même méthode : produits et E_r de l’éthanol', focus: ['scene'],
@@ -174,8 +174,8 @@ export function SimulationCombustions() {
         <SvgPouvoir />
         {FPC}
         <ul style={liste}>
-          <li><strong>Énergie libérée par kg de combustible</strong> : PC = |E<sub>r</sub>| ÷ M ; 1 kJ/g = 1 MJ/kg. Méthane : 50,8 MJ/kg.</li>
-          <li><strong>Idée fausse</strong> : « tous les combustibles libèrent autant d’énergie par kg ». <strong>Vrai</strong> : le PC dépend du combustible ; à comparer en exploration, alcanes et alcools.</li>
+          <li><strong>Énergie libérée par kg de combustible</strong> : PC = |E<sub>r</sub>| ÷ M ; 1 kJ/g = 1 MJ/kg.</li>
+          <li><strong>Idée fausse</strong> : « tous les combustibles libèrent autant d’énergie par kg ». <strong>Vrai</strong> : le PC dépend du combustible (M et E<sub>r</sub> changent d’une molécule à l’autre).</li>
         </ul></Repli>{renvoi}</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

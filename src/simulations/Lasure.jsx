@@ -394,7 +394,7 @@ export function SimulationLasure() {
       retenirTitre: "À RETENIR : DEUX TEMPS DE SÉCHAGE",
       retenir: <>
         <FDeuxTemps/>
-        {puces(<>Le <strong>séchage physique</strong> : le white spirit s’évapore en quelques heures (durée proportionnelle à l’épaisseur humide). Aucune liaison n’est formée.</>, <>Le <strong>séchage chimique</strong> : la résine réticule pendant des jours ; dureté Persoz de plus de 100 s en deux semaines.</>, <><strong>Hypothèse :</strong> durées en ordres de grandeur, valeurs propres au modèle de la simulation.</>)}
+        {puces(<>Le <strong>séchage physique</strong> : le white spirit s’évapore en quelques heures (durée proportionnelle à l’épaisseur humide). Aucune liaison n’est formée.</>, <>Le <strong>séchage chimique</strong> : la résine réticule pendant des jours.</>, <><strong>Hypothèse :</strong> durées en ordres de grandeur, valeurs propres au modèle de la simulation.</>)}
       </>,
       texte: "Le curseur de siccatif règle la quantité de catalyseur (141 Z). Le TP compare 1 % et 2 %. Mesure la dureté à 12 h pour 1 % puis pour 2 %.",
       tache: {
@@ -482,7 +482,7 @@ export function SimulationLasure() {
       retenirTitre: "À RETENIR : LES DEUX LEVIERS DU FORMULATEUR",
       retenir: <>
         <FLeviers/>
-        {puces(<>Séchage en <strong>deux temps</strong> : évaporation du white spirit, puis réticulation par oxydation catalysée par le siccatif.</>, <>Anti-peau volatil : il bride le siccatif dans le pot fermé, puis s’évapore du film mince.</>, <>Les deux leviers agissent en <strong>sens contraire</strong> : on cherche la zone de la carte qui respecte <strong>tout</strong> le cahier des charges.</>)}
+        {puces(<>Les deux leviers agissent en <strong>sens contraire</strong> : on cherche la zone de la carte qui respecte <strong>tout</strong> le cahier des charges.</>)}
       </>,
       texte: "Cette carte montre toutes les formules : à droite, elles sèchent vite ; en haut, le pot reste sans peau longtemps. Les points violets sont les formules du TP. Cahier des charges : dureté Persoz ≥ 30 s à 12 h, pas de peau avant 45 jours, siccatif entre 1,6 et 2,4 %.",
       tache: {

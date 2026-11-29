@@ -66,7 +66,7 @@ function etapesGuide(st, regler) {
       retenirTitre: 'À RETENIR : STÉRÉOSÉLECTIVE OU STÉRÉOSPÉCIFIQUE',
       retenir: <>
         <FInclusion/>
-        {puces(<><strong>Syn</strong> : même face. <strong>Anti</strong> : faces opposées.</>, <><strong>Stéréosélective</strong> : un stéréoisomère formé de préférence. <strong>Stéréospécifique</strong> : à chaque stéréoisomère de départ correspond un stéréoisomère d’arrivée.</>)}
+        {puces(<><strong>Stéréosélective</strong> : un stéréoisomère formé de préférence. <strong>Stéréospécifique</strong> : à chaque stéréoisomère de départ correspond un stéréoisomère d’arrivée.</>)}
       </> },
   ];
 }

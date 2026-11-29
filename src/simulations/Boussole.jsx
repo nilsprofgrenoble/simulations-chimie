@@ -188,7 +188,7 @@ export function SimulationBoussole({ naviguer }) {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Un aimant, un courant ou la Terre créent un <strong>champ magnétique</strong>, représenté par un <strong>vecteur</strong> : direction, sens, intensité (norme) en tesla (T).</li>
           <li>Une <strong>boussole</strong> s’aligne sur le champ <strong>total</strong> : son pôle nord indique le <strong>sens</strong> du champ.</li>
-          <li>Champ terrestre : B<sub>Terre</sub> ≈ 50 µT, dirigé vers le nord (1 µT = 10⁻⁶ T).</li>
+          <li>Champ terrestre : B<sub>Terre</sub> de l’ordre de 50 µT, dirigé vers le nord (1 µT = 10⁻⁶ T) ; la boussole des tangentes n’utilise que sa composante horizontale.</li>
         </ul>
       </>,
       texte: <>Remettez l’aimant et placez la boussole <strong>à 10 cm de son centre, sur son axe</strong> (à droite). L’aimant est horizontal : son pôle N pointe vers l’est.</>,
@@ -221,7 +221,7 @@ export function SimulationBoussole({ naviguer }) {
         <Formule><mi>B</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>=</mo><msub><mi>B</mi><mtext>réf</mtext></msub><mo>×</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>r</mi><mtext>réf</mtext></msub><mi>r</mi></mfrac><mo>)</mo></mrow><mn>3</mn></msup></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Sur son axe, le champ d’un aimant (modèle de dipôle) <strong>décroît en 1/r³</strong> : distance × 2, champ ÷ 8 ; distance × 3, champ ÷ 27.</li>
-          <li>Dans ce modèle : B<sub>réf</sub> = 20 mT à r<sub>réf</sub> = 3 cm. L’aimant est idéal : la décroissance réelle dépend de sa forme.</li>
+          <li>Modèle de l’aimant idéal : la décroissance réelle dépend de sa forme et de la distance.</li>
         </ul>
       </>,
       texte: <>Le champ de l’aimant (est – ouest) est perpendiculaire à celui de la Terre (nord). L’aiguille dévie d’un angle α tel que tan α = B<sub>aimant</sub> / B<sub>Terre</sub>. <strong>Placez la boussole sur l’axe</strong> (à droite ou à gauche) pour obtenir une déviation de <strong>45°</strong> (±3°) : que valent alors les deux champs ?</>,
@@ -233,8 +233,7 @@ export function SimulationBoussole({ naviguer }) {
         <Formule><mi>tan</mi><mi>α</mi><mo>=</mo><mfrac><msub><mi>B</mi><mtext>aimant</mtext></msub><msub><mi>B</mi><mtext>Terre</mtext></msub></mfrac></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Le champ de l’aimant (est – ouest) est <strong>perpendiculaire</strong> à celui de la Terre (nord) : l’aiguille se place sur le champ total et dévie de α.</li>
-          <li>Si l’aimant est deux fois plus intense que la Terre, tan α = 2 donc α ≈ 63°.</li>
-          <li>Pour α = 45° : tan α = 1, donc B<sub>aimant</sub> = B<sub>Terre</sub>.</li>
+                    <li>Pour α = 45° : tan α = 1, donc B<sub>aimant</sub> = B<sub>Terre</sub>.</li>
         </ul>
       </>,
       texte: <>Les deux champs ont la même intensité (50 µT) et sont perpendiculaires. Le champ total est la diagonale du carré.</>,
@@ -272,7 +271,7 @@ export function SimulationBoussole({ naviguer }) {
       retenir: <>
         <SchemaEchelle/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Les champs magnétiques s’étendent sur <strong>plus de 6 ordres de grandeur</strong> : Terre 50 µT, aimant 20 mT, électroaimant 1 à 10 T, record 100 T.</li>
+          <li>Les champs magnétiques s’étendent sur <strong>plus de 6 ordres de grandeur</strong> : Terre 50 µT, aimant 20 mT, électroaimant 1 à 10 T.</li>
           <li>Avant de comparer, mettre les champs dans la <strong>même unité</strong> : 1 T / 50 µT = 1 / (5 × 10⁻⁵) = 2 × 10⁴.</li>
         </ul>
       </>,

@@ -194,7 +194,7 @@ export function SimulationNomenclatureOrganique() {
         expl: 'Un carbone d’extrémité porte 3 H (CH₃) ; celui du milieu, lié à 2 carbones, en porte 2 (CH₂).', indice: 'Au total 4 liaisons, dont 1 avec le carbone voisin.' } },
     { id: 'brute', titre: 'La formule brute', focus: ['scene'], scene: [{ m: R('éthanol') }],
       retenirTitre: 'À RETENIR : 4 LIAISONS PAR CARBONE',
-      retenir: <><FQuatre/>{puces(<>Un carbone établit <strong>toujours 4 liaisons</strong> : le nombre de H qu’il porte est <strong>4 − le nombre de carbones voisins</strong>.</>, <>La formule <strong>brute</strong> donne seulement le nombre d’atomes (C₄H₁₀) ; la formule <strong>semi-développée</strong> montre aussi leur enchaînement.</>)}</>,
+      retenir: <><FQuatre/>{puces(<>Un carbone établit <strong>toujours 4 liaisons</strong> : dans un alcane, le nombre de H qu’il porte est <strong>4 − le nombre de carbones voisins</strong>.</>, <>La formule <strong>brute</strong> donne seulement le nombre d’atomes (C₄H₁₀) ; la formule <strong>semi-développée</strong> montre aussi leur enchaînement.</>)}</>,
       texte: <>Dans la <strong>formule semi-développée</strong>, on écrit les liaisons entre les atomes C, O… mais pas les liaisons C–H : les H sont regroupés sur chaque atome (CH₃, CH₂, OH). La <strong>formule brute</strong> donne seulement le nombre d’atomes de chaque élément, par exemple CO₂ pour le dioxyde de carbone.</>,
       tache: { type: 'qcm', q: 'Quelle est la formule brute de cette molécule ?', options: ['C₂H₆O', 'C₂H₅O', 'C₃H₆O', 'C₂H₆'], bonne: 0, indice: 'Comptez séparément les C, les H (3 + 2 + 1…) et les O.',
         expl: '2 atomes de C, 3 + 2 + 1 = 6 atomes de H et 1 atome de O : C₂H₆O.' } },

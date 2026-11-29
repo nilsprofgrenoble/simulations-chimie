@@ -40,7 +40,7 @@ function etapesGuide(st, regler) {
       retenirTitre: 'À RETENIR : LE TEST AU DIBROME',
       retenir: <>
         <FTest/>
-        {puces(<>L’eau de dibrome est <strong>brune</strong> ; elle se <strong>décolore</strong> en présence d’une double liaison C=C : Br₂ s’additionne et il n’en reste plus.</>, <>Elle reste brune avec un composé à liaisons simples seulement : le test est <strong>caractéristique des alcènes</strong>.</>)}
+        {puces(<>L’eau de dibrome est <strong>brune</strong> ; elle se <strong>décolore</strong> en présence d’une double liaison C=C : Br₂ s’additionne et il n’en reste plus.</>, <>Elle reste brune avec un composé à liaisons simples seulement : le test révèle une <strong>double liaison C=C</strong> (les alcanes ne décolorent pas l’eau de dibrome).</>)}
       </>,
       tache: ici('Z') },
     { titre: 'Un pont bromonium', texte: <>Lance l'animation, puis regarde la <strong>vue 3D</strong> en dessous (fais-la tourner pour voir l'alcène de côté). Br₂ ne se fixe pas simplement sur un carbone : le doublet π attaque Br et forme un <strong>pont à trois chaînons</strong>, l'ion bromonium, qui est un intermédiaire.</>,
