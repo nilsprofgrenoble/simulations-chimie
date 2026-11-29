@@ -21,6 +21,7 @@ assert.equal(decouperTexte('\\vec{F}')[0].k, 'vec');
 
 let nbQ = 0;
 for (const [chap, B] of Object.entries(BANQUE_DIRECT)) {
+  const themes = new Set(B.themes.map(x => x[0])); B.capacites.forEach(c => assert.ok(themes.has(c[2]), `${chap} : sous-thème inconnu pour ${c[0]}`)); B.themes.forEach(x => assert.ok(B.capacites.some(c => c[2] === x[0]), `${chap} : sous-thème « ${x[0]} » vide`));
   const caps = new Set(B.capacites.map(c => c[0])), vus = new Set(), couvertes = new Set();
   let plusLongue = 0, nbQcm = 0;
   for (const q of B.questions) {

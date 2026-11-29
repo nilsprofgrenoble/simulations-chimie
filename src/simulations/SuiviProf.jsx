@@ -183,7 +183,9 @@ export function SimulationSuiviProf({ naviguer }) {
   const [eleves, setEleves] = useState([]), [lignes, setLignes] = useState([]);
   // « Donner en devoir » (bouton en haut d'une simulation) dépose un devoir à pré-remplir : on ouvre directement l'onglet Devoirs
   const [presetInit] = useState(() => { try { const v = window.sessionStorage.getItem('devoir-preset'); window.sessionStorage.removeItem('devoir-preset'); return v ? JSON.parse(v) : null; } catch { return null; } });
-  const [onglet, setOnglet] = useState(presetInit ? 'devoirs' : 'synthese'), [ouvert, setOuvert] = useState(null);
+  // Bouton « Questions en direct » d'une page de chapitre : on arrive directement sur l'onglet, banque du chapitre ouverte
+  const [directInit] = useState(() => { try { const v = window.sessionStorage.getItem('direct-preset'); window.sessionStorage.removeItem('direct-preset'); return v || null; } catch { return null; } });
+  const [onglet, setOnglet] = useState(presetInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [ouvert, setOuvert] = useState(null);
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
@@ -416,7 +418,7 @@ export function SimulationSuiviProf({ naviguer }) {
                 tabIndex={actif === o.id ? 0 : -1} onClick={() => choisirOnglet(o.id)}><Pic n={o.icone}/>{o.label}</button>))}
           </div>
           <p className="sp-aide">{AIDES[onglet === 'reprendre' ? 'reprendre' : actif]}</p>
-          {onglet === 'direct' && admin && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} />}
+          {onglet === 'direct' && admin && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} />}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>

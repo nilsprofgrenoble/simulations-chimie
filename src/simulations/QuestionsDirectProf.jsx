@@ -68,12 +68,25 @@ function PointsNum({ q, valeurs, marquer, gros }) {
 }
 
 // ── Projection : plein écran, anonyme ──
-function Projection({ q, reponses, nbEleves, onFermer, actions }) {
-  useEffect(() => { const f = e => { if (e.key === 'Escape') onFermer(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [onFermer]);
+function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv }) {
+  const [masque, setMasque] = useState(false);
+  // Clavier (télécommande de présentation comprise) : → ou PageSuivante ou Espace = étape suivante ; ← ou PagePrécédente = question précédente ; C = masquer les commandes ; Échap = quitter
+  useEffect(() => {
+    const f = e => {
+      if (e.target?.closest?.('input, textarea, select')) return;
+      const bouton = !!e.target?.closest?.('button');
+      if (e.key === 'Escape') onFermer();
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !bouton)) { e.preventDefault(); if (!occupe && avancer?.fn) avancer.fn(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); if (onPrec) onPrec(); }
+      else if (e.key === 'c' || e.key === 'C') setMasque(m => !m);
+    };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, [onFermer, occupe, avancer, onPrec]);
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
   return (
     <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(16px, 3vw, 48px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
+      {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, 1.8vw, 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
       <div style={{ fontSize: 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3 }}><TexteDirect t={q.enonce} /></div>
       {q.type === 'qcm' && !resultats && (
         <div style={{ display: 'grid', gap: 14 }}>
@@ -92,11 +105,20 @@ function Projection({ q, reponses, nbEleves, onFermer, actions }) {
       {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
       {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', background: '#f1f5f9', borderRadius: 16, padding: '14px 20px' }}><TexteDirect t={q.explication} /></div>}
       {resultats && <div style={{ fontSize: 'clamp(18px, 2vw, 26px)', color: GRIS }}>{n} réponse{n > 1 ? 's' : ''}</div>}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #e2e8f0' }}>
-        {actions}
-        <button type="button" onClick={() => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); } catch { /* plein écran refusé */ } }} style={styleBouton(false, GRIS)}>Plein écran</button>
-        <button type="button" onClick={onFermer} style={styleBouton(false, GRIS)}>Quitter la projection (Échap)</button>
-      </div>
+      {masque
+        ? <button type="button" onClick={() => setMasque(false)} aria-label="Afficher les commandes" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 3001, ...styleBouton(false, GRIS), opacity: 0.6, padding: '6px 12px' }}>⋯</button>
+        : (
+          <div data-commandes-projection style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #e2e8f0' }}>
+            <button type="button" onClick={onPrec} disabled={!onPrec} aria-label="Question précédente (flèche gauche)" style={styleBouton(false, GRIS)}>←</button>
+            <span style={{ fontWeight: 800, color: GRIS }}>Question {index + 1} / {total}</span>
+            {avancer && <button type="button" onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
+            {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
+            <button type="button" onClick={onSuiv} disabled={!onSuiv} aria-label="Question suivante sans changer d’état" style={styleBouton(false, GRIS)}>→</button>
+            <span style={{ flex: 1 }} />
+            <button type="button" onClick={() => setMasque(true)} style={styleBouton(false, GRIS)}>Masquer (C)</button>
+            <button type="button" onClick={() => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); } catch { /* plein écran refusé */ } }} style={styleBouton(false, GRIS)}>Plein écran</button>
+            <button type="button" onClick={onFermer} style={styleBouton(false, GRIS)}>Quitter (Échap)</button>
+          </div>)}
     </div>);
 }
 
@@ -165,31 +187,56 @@ function FormQuestion({ onAjouter, occupe }) {
 }
 
 // ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
-function BanqueDirect({ onAjouter, dejaPresentes, occupe }) {
+const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
+function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
-  const [chap, setChap] = useState(chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
+  const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
+  const [theme, setTheme] = useState(''), [niv, setNiv] = useState('');
   const B = BANQUE_DIRECT[chap];
   if (!B) return null;
   const deja = bq => dejaPresentes.has(bq.enonce);
+  const capTheme = Object.fromEntries(B.capacites.map(c => [c[0], c[2]]));
+  const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv));
+  const ajoutables = visibles.filter(q => !deja(q));
+  const aAjouter = ajoutables.filter(q => choisies.has(q.id));
+  const toutes = ajoutables.length > 0 && aAjouter.length === ajoutables.length;
+  const filtrer = f => { f(); setChoisies(new Set()); setMsg(''); };
   const bascule = id => setChoisies(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const ajouter = async liste => {
     setMsg('');
     if (!liste.length) return setMsg('Cochez au moins une question.');
     if (await onAjouter(liste.map(bq => versQuestion(bq)))) { setChoisies(new Set()); setMsg(`${liste.length} question${liste.length > 1 ? 's ajoutées' : ' ajoutée'} à la séance.`); }
   };
-  const aAjouter = B.questions.filter(q => choisies.has(q.id) && !deja(q));
   return (
-    <details data-banque style={{ ...styleBoite, margin: '12px 0' }}>
+    <details data-banque open={!!chapitreInitial} style={{ ...styleBoite, margin: '12px 0' }}>
       <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16 }}><Pic n="book"/>Piocher dans la banque de questions</summary>
       <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
         <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
-        {chapitres.length > 1 && (
-          <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Chapitre
-            <select value={chap} onChange={e => { setChap(e.target.value); setChoisies(new Set()); }} style={champ}>{chapitres.map(([id, c]) => <option key={id} value={id}>{c.niveau} · {c.titre}</option>)}</select>
-          </label>)}
-        <b style={{ fontSize: 15 }}>{B.niveau} · {B.rubrique} · {B.titre} ({B.questions.length} questions)</b>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {chapitres.length > 1 && (
+            <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Chapitre
+              <select value={chap} onChange={e => filtrer(() => { setChap(e.target.value); setTheme(''); setNiv(''); })} style={champ}>{chapitres.map(([id, c]) => <option key={id} value={id}>{c.niveau} · {c.titre}</option>)}</select>
+            </label>)}
+          <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Sous-thème
+            <select value={theme} onChange={e => filtrer(() => setTheme(e.target.value))} style={champ} aria-label="Filtrer par sous-thème"><option value="">Tous les sous-thèmes</option>{B.themes.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+          </label>
+          <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Difficulté
+            <select value={niv} onChange={e => filtrer(() => setNiv(e.target.value))} style={champ} aria-label="Filtrer par difficulté"><option value="">Toutes</option>{[1, 2, 3].map(n => <option key={n} value={String(n)}>{NIVEAUX_Q[n]}</option>)}</select>
+          </label>
+        </div>
+        <div data-barre-banque style={{ position: 'sticky', top: 0, zIndex: 2, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '8px 12px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 800, fontSize: 14.5, cursor: ajoutables.length ? 'pointer' : 'default' }}>
+            <input type="checkbox" checked={toutes} disabled={!ajoutables.length} onChange={() => setChoisies(toutes ? new Set() : new Set(ajoutables.map(q => q.id)))} style={{ width: 20, height: 20, accentColor: ACCENT }} />
+            Tout sélectionner ({ajoutables.length})
+          </label>
+          <span style={{ color: GRIS, fontSize: 13.5 }}>{visibles.length} question{visibles.length > 1 ? 's' : ''} affichée{visibles.length > 1 ? 's' : ''} sur {B.questions.length}</span>
+          <button type="button" disabled={occupe || !aAjouter.length} onClick={() => ajouter(aAjouter)} style={{ ...styleBouton(true, ACCENT), marginLeft: 'auto' }}>Ajouter la sélection ({aAjouter.length})</button>
+        </div>
+        {msg && <div role="status" style={{ color: msg.includes('ajout') ? VERT : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
+        <b style={{ fontSize: 15 }}>{B.niveau} · {B.rubrique} · {B.titre}</b>
+        {!visibles.length && <p style={{ color: GRIS, margin: 0 }}>Aucune question avec ces filtres.</p>}
         {B.capacites.map(([cle, texte]) => {
-          const qs = B.questions.filter(q => q.cap === cle);
+          const qs = visibles.filter(q => q.cap === cle);
           if (!qs.length) return null;
           return (
             <section key={cle} aria-label={texte} style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
@@ -200,7 +247,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe }) {
                     <input type="checkbox" checked={choisies.has(q.id) && !deja(q)} disabled={deja(q)} onChange={() => bascule(q.id)} aria-label={`Choisir la question ${q.id}`} style={{ width: 20, height: 20, marginTop: 2, accentColor: ACCENT }} />
                     <div>
                       <div style={{ fontSize: 14.5 }}><TexteDirect t={q.enonce} /></div>
-                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {['', 'facile', 'moyen', 'difficile'][q.niv]}{deja(q) ? ' · déjà dans la séance' : ''}</div>
+                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {NIVEAUX_Q[q.niv]}{deja(q) ? ' · déjà dans la séance' : ''}</div>
                       <details>
                         <summary style={{ cursor: 'pointer', fontSize: 13, color: ACCENT, fontWeight: 700 }}>Voir le corrigé</summary>
                         {q.type === 'qcm'
@@ -213,11 +260,6 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe }) {
               </div>
             </section>);
         })}
-        {msg && <div role="status" style={{ color: msg.includes('ajout') ? VERT : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" disabled={occupe} onClick={() => ajouter(aAjouter)} style={styleBouton(true, ACCENT)}>Ajouter la sélection ({aAjouter.length})</button>
-          <button type="button" disabled={occupe} onClick={() => ajouter(B.questions.filter(q => !deja(q)))} style={styleBouton(false, GRIS)}>Tout ajouter ({B.questions.filter(q => !deja(q)).length})</button>
-        </div>
       </div>
     </details>);
 }
@@ -243,7 +285,7 @@ function Pilotage({ q, reponses, eleves }) {
     </section>);
 }
 
-export function QuestionsDirectProf({ classe, eleves }) {
+export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
   const [titre, setTitre] = useState(() => `Séance du ${new Date().toLocaleDateString('fr-FR')}`);
@@ -294,22 +336,31 @@ export function QuestionsDirectProf({ classe, eleves }) {
       <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
         <b style={{ fontSize: 17 }}>Poser des questions en direct à « {classe.nom} »</b>
         <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Seuls les élèves connectés à leur compte peuvent répondre.</p>
+        {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
         <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         <div><button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer une séance</button></div>
       </div>);
   }
-  const actionsProjection = focus && (
-    <>
-      {focus.etat === 'ouverte' && <button type="button" onClick={() => changer(focus, 'fermee')} disabled={occupe} style={styleBouton(true, '#c2410c')}>Fermer les réponses</button>}
-      {focus.etat === 'fermee' && <button type="button" onClick={() => changer(focus, 'corrigee')} disabled={occupe} style={styleBouton(true, VERT)}>Afficher la correction</button>}
-      {focus.etat === 'fermee' && <button type="button" onClick={() => changer(focus, 'ouverte')} disabled={occupe} style={styleBouton(false, GRIS)}>Rouvrir</button>}
-    </>);
+  const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
+  const suivante = idx >= 0 ? questions[idx + 1] : undefined, precedente = idx > 0 ? questions[idx - 1] : undefined;
+  // Une seule étape à la fois, dans l'ordre : ouvrir → fermer → corriger → question suivante
+  const avancer = !focus ? null
+    : focus.etat === 'prete' ? { lib: 'Ouvrir aux élèves', couleur: VERT, fn: () => changer(focus, 'ouverte') }
+    : focus.etat === 'ouverte' ? { lib: 'Fermer les réponses', couleur: '#c2410c', fn: () => changer(focus, 'fermee') }
+    : focus.etat === 'fermee' ? { lib: 'Afficher la correction', couleur: VERT, fn: () => changer(focus, 'corrigee') }
+    : suivante ? { lib: 'Question suivante', couleur: ACCENT, fn: () => setFocusId(suivante.id) }
+    : { lib: 'Dernière question', couleur: GRIS, fn: null };
+  const secondaire = focus?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(focus, 'ouverte') } : null;
+  const premiereAProjeter = () => { const f = questions.find(x => x.etat === 'ouverte') || questions.find(x => x.etat === 'prete') || questions[0]; if (f) { setFocusId(f.id); setProjection(true); } };
   return (
     <div data-direct>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <b style={{ fontSize: 17 }}><Pic n="pin"/>{seance.titre}</b>
-        <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer la séance</button>
+        <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {questions.length > 0 && <button type="button" data-projeter-seance onClick={premiereAProjeter} style={styleBouton(true, ACCENT)}><Pic n="eye"/>Projeter la séance</button>}
+          <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer la séance</button>
+        </span>
       </div>
       <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>Les élèves de « {classe.nom} » connectés voient la question dès que vous l’ouvrez. Une question corrigée ne peut plus changer.</p>
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
@@ -329,7 +380,7 @@ export function QuestionsDirectProf({ classe, eleves }) {
                 {q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
                 {q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
                 {q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
-                {q.etat !== 'prete' && <button type="button" onClick={() => { setFocusId(q.id); setProjection(true); }} style={stylePetitBouton(true, ACCENT)}><Pic n="eye"/>Projeter</button>}
+                <button type="button" onClick={() => { setFocusId(q.id); setProjection(true); }} style={stylePetitBouton(true, ACCENT)}><Pic n="eye"/>Projeter</button>
                 {q.etat !== 'prete' && focus?.id !== q.id && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
                 {q.etat === 'prete' && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>
@@ -338,8 +389,8 @@ export function QuestionsDirectProf({ classe, eleves }) {
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : ajoutez-en une ci-dessous.</p>}
-      <BanqueDirect onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+      <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
-      {projection && focus && focus.etat !== 'prete' && <Projection q={focus} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} actions={actionsProjection} />}
+      {projection && focus && <Projection q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} />}
     </div>);
 }

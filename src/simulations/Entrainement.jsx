@@ -13,6 +13,7 @@ import { estAuDela } from "../auDela";
 import { repartir } from "../sousThemes";
 import { NIVEAUX_CHAPITRES, CHAPITRES, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
 import { nomsSim } from "../suivi";
+import { BANQUE_DIRECT } from "./directBanque";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
 import { exosDeSim, EXOS_DE_SIM } from "../exosDeSim";
 import { Pic } from "../Pictos";
@@ -385,6 +386,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
 // Sans chapitre dans l'adresse (ou chapitre inconnu) : la liste des chapitres de tous les niveaux.
 export function SimulationChapitre({ naviguer }) {
   const ctx = useProgressionEleve();
+  const session = useSession();
   const exos = useMemo(() => tousLesExercices(), []);
   const idChap = (() => { try { return new URLSearchParams(window.location.search).get('chap'); } catch { return null; } })();
   const c = chapitreDe(idChap);
@@ -410,6 +412,11 @@ export function SimulationChapitre({ naviguer }) {
             Tout ce qu’il faut pour ce chapitre : les <b>simulations</b> pour comprendre et expérimenter, puis des <b>exercices</b> pour t’entraîner, rangés par thème
             (<b>s’approprier → analyser → valider</b>). Les exercices de calcul (<b>réaliser</b>) sont en bas de page.
           </p>
+          {c && BANQUE_DIRECT[c.id] && session?.profil?.admin && (
+            <div data-questions-direct style={{ margin: '10px 0', padding: '10px 14px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ flex: '1 1 260px', fontSize: 14, color: KIT.txt }}><b>Questions en direct</b> : {BANQUE_DIRECT[c.id].questions.length} questions courtes prêtes pour ce chapitre, à poser à la classe et à projeter.</span>
+              <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>
+            </div>)}
           {depuis ? <>
             <ExosDeSimulation simId={depuis} exos={exos} ctx={ctx} naviguer={naviguer} />
             <details open={exosDeSim(exos, depuis).length === 0} style={{ margin: '8px 0' }}>
