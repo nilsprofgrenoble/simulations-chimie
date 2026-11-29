@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./etalonnageTstlModele";
 import { QCM_PARCOURS as Q } from "./etalonnageTstlQcm";
-import { SceneProtocole, GraphiqueEtalon, SvgGSigmaKCarte, SvgDroiteCarte, SvgDomaineCarte, SvgDilutionCarte, SvgChoixGammeCarte, SvgDemarcheCarte } from "./etalonnageTstlSchemas";
+import { SceneProtocole, GraphiqueEtalon, SvgGSigmaKCarte, SvgDroiteCarte, SvgDilutionCarte, SvgDemarcheCarte } from "./etalonnageTstlSchemas";
 
 const SIM_ID = 258, CLE_GUIDE = 'etalonnage-protocole-tstl-guide-v1';
 declarerDefis(SIM_ID, [['dilution', 'Choisir le facteur de dilution'], ['dosage', 'Dosage par étalonnage avec dilution']]);
@@ -76,26 +76,12 @@ export function SimulationEtalonnageProtocole() {
         indice: 'Écrivez G en fonction de c avec σ = Σ λ × c et G = σ / k : quelle fonction de c obtenez-vous ?' } },
     { id: 'domaine', titre: 'Le domaine de validité', focus: ['scene'],
       retenirTitre: 'À retenir : la droite d’étalonnage',
-      retenir: <>
-        <SvgDroiteCarte/>
-        <Ul>
-          <li>Pour une solution diluée, <strong>G = a × c</strong> : une droite passant par l’origine, de coefficient directeur <strong>a = (λ₊ + λ₋) / k</strong> (en mS par mmol/L).</li>
-          <li>Cette droite, tracée avec des solutions de concentrations connues (les <strong>étalons</strong>), sert ensuite à retrouver une concentration inconnue à partir de G. On n’a pas besoin de connaître k ni les λ.</li>
-          <li>Moyen de s’en souvenir : <strong>« même cellule, même soluté, même température »</strong>. Idée fausse : « une droite d’étalonnage vaut pour toute cellule ». Vrai : une autre cellule ou un autre soluté change la pente a.</li>
-        </Ul></>,
+      retenir: <><SvgDroiteCarte/><Ul><li>Solution diluée (<strong>c ≤ 10 mmol/L</strong>) : <strong>G = a × c</strong>, droite passant par l’origine, a = (λ₊ + λ₋) / k. Au-delà de 10 mmol/L, la courbe réelle passe sous la droite.</li><li>Les <strong>étalons</strong> (concentrations connues) et la solution à doser doivent être dans ce domaine, mêmes conditions (cellule, soluté, température) ; on n’a pas besoin de connaître k ni les λ.</li><li>Moyen de s’en souvenir : <strong>« on étalonne en dilué, dans les mêmes conditions »</strong>.</li></Ul></> ,
       texte: <>La loi de Kohlrausch n’est valable que pour des solutions <strong>diluées</strong> : elle s’applique si c&nbsp;≤&nbsp;1,0×10⁻²&nbsp;mol/L, soit 10&nbsp;mmol/L. Au-delà, les ions se gênent mutuellement : G augmente moins vite que c et la courbe passe sous la droite. On a préparé cinq étalons de nitrate de sodium aux concentrations 2,0 ; 5,0 ; 10 ; 20 et 50&nbsp;mmol/L.</>,
       tache: { type: 'qcm', q: 'Lesquels peut-on utiliser pour tracer la droite d’étalonnage ?', ...Q.domaine,
         expl: 'La droite G = a × c n’est valable que pour c ≤ 10 mmol/L : on garde les étalons à 2,0 ; 5,0 et 10 mmol/L. Ceux à 20 et 50 mmol/L sont hors du domaine de validité : leurs points seraient sous la droite.',
         indice: 'Quelle est la concentration maximale pour laquelle G est proportionnelle à c ?' } },
     { id: 'preparer', titre: 'Préparer un étalon par dilution', focus: ['scene', 'reglage'],
-      retenirTitre: 'À retenir : le domaine de validité',
-      retenir: <>
-        <SvgDomaineCarte/>
-        <Ul>
-          <li>La loi G = a × c n’est valable que pour <strong>c ≤ 1,0×10⁻² mol/L</strong> (10 mmol/L) : au-delà, la courbe réelle passe sous la droite.</li>
-          <li>Tous les étalons doivent être <strong>dans le domaine de validité</strong>, et la solution à doser aussi.</li>
-          <li>Moyen de s’en souvenir : <strong>« on étalonne en dilué »</strong>. Idée fausse : « plus l’étalon est concentré, meilleure est la droite ». Vrai : au-delà de 10 mmol/L, la droite n’est plus fiable.</li>
-        </Ul></>,
       texte: <>Les étalons se préparent par <strong>dilution</strong> d’une solution mère M de nitrate de sodium à 1,00×10⁻¹&nbsp;mol/L (100&nbsp;mmol/L). On prélève à la pipette un volume V<sub>p</sub> de M, on le verse dans une fiole jaugée de 100,0&nbsp;mL, puis on complète avec de l’eau distillée jusqu’au trait de jauge. La quantité de matière prélevée se retrouve entière dans la fiole : c<sub>0</sub>&nbsp;×&nbsp;V<sub>p</sub>&nbsp;=&nbsp;c&nbsp;×&nbsp;V<sub>f</sub> (V<sub>f</sub> : volume de la fiole). Réglez V<sub>p</sub> à 4,00&nbsp;mL.</>,
       tache: { type: 'num', q: 'Concentration c de l’étalon obtenu avec V_p = 4,00 mL', unite: 'mmol/L', vrai: c4, tol: 0.02, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['La quantité de matière se conserve : c₀ × Vp = c × Vf, donc c = c₀ × Vp / Vf.', `c = 100 × 4,00 / 100,0 = ${nbf(c4, 1)} mmol/L.`],
@@ -126,14 +112,6 @@ export function SimulationEtalonnageProtocole() {
         expl: 'Il faut c(X′) = c(X) / F entre 2 et 10 mmol/L, soit F entre 20 et 100 : F = 50 donne environ 4 mmol/L. F = 10 donne environ 20 mmol/L (hors du domaine de validité) ; F = 500 donne environ 0,4 mmol/L (sous le plus petit étalon) ; sans dilution, X est à environ 200 mmol/L.',
         indice: 'Calculez c(X′) = c(X) / F = 200 mmol/L / F pour chaque proposition, puis comparez à la gamme de 2 à 10 mmol/L.' } },
     { id: 'mesure', titre: 'Mesurer la solution diluée', focus: ['scene', 'graphe'],
-      retenirTitre: 'À retenir : choisir la dilution',
-      retenir: <>
-        <SvgChoixGammeCarte/>
-        <Ul>
-          <li>La solution diluée X′ doit se trouver <strong>dans la gamme des étalons</strong> (donc dans le domaine de validité), de préférence vers le milieu : <strong>c(X′) = c(X) / F</strong>.</li>
-          <li>Trop concentrée : hors du domaine, la loi n’est plus valable. Trop diluée : sous le plus petit étalon, on <strong>extrapole</strong> et l’incertitude relative augmente.</li>
-          <li>Moyen de s’en souvenir : <strong>« viser le milieu de la gamme »</strong>. Idée fausse : « il suffit de diluer beaucoup ». Vrai : une dilution excessive donne une conductance trop faible pour être lue précisément.</li>
-        </Ul></>,
       texte: <>On dilue X avec le protocole retenu : <strong>5,00&nbsp;mL de X complétés à 250,0&nbsp;mL</strong> (F&nbsp;=&nbsp;50). On mesure la conductance de la solution diluée X′ avec la même cellule, à 25&nbsp;°C : le conductimètre affiche G′&nbsp;=&nbsp;<strong>{g3(M.G_DIL)}&nbsp;mS</strong>. La droite d’étalonnage a pour coefficient directeur a&nbsp;=&nbsp;{nbf(aG, 3)}&nbsp;mS par mmol/L.</>,
       tache: { type: 'num', q: 'Concentration c(X′) lue sur la droite d’étalonnage', unite: 'mmol/L', vrai: cLue, tol: 0.05, affiche: v => nbf(v, 2), cs: 3,
         calcul: () => ['Sur la droite G′ = a × c(X′), donc c(X′) = G′ / a.', `c(X′) = ${g3(M.G_DIL)} / ${nbf(aG, 3)} = ${nbf(cLue, 2)} mmol/L, dans la gamme des étalons (2 à 10 mmol/L).`],
@@ -161,13 +139,7 @@ export function SimulationEtalonnageProtocole() {
         indice: 'Si σ augmente avec la température, que devient G′ ? La droite, elle, a été tracée à 25 °C : que lit-on pour cette valeur de G′ ?' } },
     { id: 'bilan', titre: 'Le bilan', focus: [],
       retenirTitre: 'À retenir : le dosage par étalonnage',
-      retenir: <>
-        <SvgDemarcheCarte/>
-        <Ul>
-          <li>Étalons préparés par <strong>dilution</strong> et tous <strong>dans le domaine de validité</strong> (c ≤ 10 mmol/L) ; mesure de G pour chacun ; droite <strong>G = a × c</strong> passant par l’origine.</li>
-          <li>Solution à doser <strong>diluée d’un facteur F</strong> pour tomber au milieu de la gamme ; <strong>mêmes conditions</strong> (cellule, soluté, température) ; <strong>c(X) = F × c(X′)</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« diluer, mesurer, lire, multiplier par F »</strong>. Idée fausse : « il faut connaître k et les λ pour doser ». Vrai : la droite d’étalonnage les contient déjà dans sa pente.</li>
-        </Ul></>,
+      retenir: <><SvgDemarcheCarte/><Ul><li>Étalons préparés par dilution, mesure de G, droite G = a × c. Solution à doser <strong>diluée d’un facteur F</strong> pour tomber au <strong>milieu de la gamme</strong> (trop concentrée : hors domaine ; trop diluée : extrapolation, incertitude relative plus grande) ; <strong>c(X) = F × c(X′)</strong>.</li><li>Moyen de s’en souvenir : <strong>« diluer, mesurer, lire, multiplier par F »</strong>. Idée fausse : « il faut connaître k et les λ pour doser » : la pente de la droite les contient.</li></Ul></> ,
       texte: <>Vous savez concevoir un dosage par étalonnage conductimétrique : une gamme d’étalons préparée par dilution dans le domaine de validité, une droite G&nbsp;=&nbsp;a&nbsp;×&nbsp;c, une solution à doser diluée au milieu de la gamme et mesurée dans les mêmes conditions, puis c(X)&nbsp;=&nbsp;F&nbsp;×&nbsp;c(X′). Passez à l’exploration pour tester d’autres cellules, d’autres solutés, d’autres dilutions et d’autres températures, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
