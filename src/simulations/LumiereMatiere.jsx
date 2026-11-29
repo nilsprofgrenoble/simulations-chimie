@@ -6,7 +6,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./lumMatModele";
 import { QCM } from "./lumMatQcm";
-import { SceneEchelle, SceneNiveaux, SceneAtome, SceneInteractions, SceneDeuxSpectres, SvgCarteConversions, SvgCarteNiveaux, SvgCarteBilan } from "./LumMatSchemas";
+import { SceneEchelle, SceneNiveaux, SceneAtome, AtomeBohr, SceneInteractions, SceneDeuxSpectres, SvgCarteConversions, SvgCarteNiveaux, SvgCarteBilan } from "./LumMatSchemas";
 
 const SIM_ID = 300, CLE_GUIDE = 'lum-guide-v1';
 declarerDefis(SIM_ID, [['ir', 'Convertir une bande infrarouge'], ['h', 'La raie de l’hydrogène']]);
@@ -231,7 +231,11 @@ export function SimulationLumiereMatiere() {
           <div style={{ flex: '1 1 260px', minWidth: 0 }}><MoleculeEau type={actifDe(lamE)} t={animMol} lam={lamE}/>
             <LegendeMolecule type={actifDe(lamE)}/>
             <Commandes L={LA}/></div></div></>
-        : <SceneAtome ni={niCorr} nf={ex.nf}/>}
+        : <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}><SceneAtome ni={niCorr} nf={ex.nf} t={animMol}/></div>
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}><AtomeBohr ni={niCorr} nf={ex.nf} t={animMol}/>
+            <div style={{ fontSize: 13, color: KIT.txt, lineHeight: 1.5, marginTop: 6 }}>L’électron saute du niveau n = {niCorr} au niveau n = {ex.nf} : l’atome émet un photon dont l’énergie est la différence entre les deux niveaux. La couleur du photon est celle de la raie.</div>
+            <Commandes L={LA}/></div></div>}
     </div>);
   const mesuresEx = enExplore && (
     <div style={styleBoite}>
