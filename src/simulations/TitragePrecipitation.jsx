@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieTstlModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieTstlQcm";
-import { SceneTitrage, GraphiqueTitrage, BarresContributionAg, SvgPrecipCarte, SvgAvantAgCarte, SvgApresAgCarte, SvgCoudeAgCarte, SvgEquivAgCarte } from "./conductimetrieTstlSchemas";
+import { SceneTitrage, GraphiqueTitrage, BarresContributionAg, SvgPrecipCarte, SvgAvantAgCarte, SvgCoudeAgCarte, SvgEquivAgCarte } from "./conductimetrieTstlSchemas";
 
 const SIM_ID = 255, CLE_GUIDE = 'titrage-precipitation-tstl-guide-v1';
 declarerDefis(SIM_ID, [['conc', 'Concentration en chlorure à partir de la courbe'], ['sigma', 'Conductivité prévue en cours de titrage']]);
@@ -95,13 +95,7 @@ export function SimulationTitragePrecipitation() {
         expl: 'n(Cl⁻) restant = 0,80 − 0,050 × 8,0 = 0,40 mmol.', indice: 'Calculez la quantité d’Ag⁺ versée (c × V), puis retranchez-la à la quantité de Cl⁻ du départ : un Ag⁺ fait précipiter un Cl⁻.' } },
     { id: 'avant', titre: 'Avant l’équivalence : σ varie peu', focus: ['graphique', 'lecture'],
       retenirTitre: 'À retenir : le précipité sort du jeu',
-      retenir: <>
-        <SvgPrecipCarte/>
-        <Ul>
-          <li>Une <strong>précipitation</strong> forme un solide, ici AgCl(s) : {EQ}. Les ions qui précipitent quittent la solution, et le solide ne transporte pas de courant.</li>
-          <li>Exemple de la simulation : les Ag⁺ de la burette et les Cl⁻ du bécher disparaissent ; Na⁺ et NO₃⁻ restent dissous et continuent de conduire.</li>
-          <li>Moyen de s’en souvenir : <strong>« le solide sort du jeu, les spectateurs restent »</strong>. Idée fausse : « le précipité conduit le courant ». Vrai : seuls les ions dissous conduisent.</li>
-        </Ul></>,
+      retenir: <><SvgPrecipCarte/><Ul><li>Réaction support du titrage : <strong>{EQ}</strong>. Les ions qui précipitent quittent la solution ; le solide ne conduit pas le courant, Na⁺ et NO₃⁻ restent dissous (spectateurs).</li><li>Moyen de s’en souvenir : <strong>« le solide sort du jeu, les spectateurs restent »</strong>. Idée fausse : « le précipité conduit le courant » : seuls les ions dissous conduisent.</li></Ul></> ,
       texte: <>On a toujours versé 8,0&nbsp;mL : le conductimètre affiche maintenant σ, et le graphique trace σ en fonction du volume de nitrate d’argent versé. Le nitrate d’argent apporte des ions nitrate NO₃⁻. Données : λ(Cl⁻)&nbsp;=&nbsp;7,6 et λ(NO₃⁻)&nbsp;=&nbsp;7,1&nbsp;mS·m²·mol⁻¹.</>,
       tache: { type: 'qcm', q: 'Avant l’équivalence, pourquoi σ varie-t-elle très peu quand on verse le nitrate d’argent ?', ...Q.avant,
         expl: 'Chaque Cl⁻ qui précipite disparaît (7,6) et un NO₃⁻ versé le remplace (7,1) : la variation par mole versée est 7,1 − 7,6 = −0,5, presque nulle. Les ions Na⁺ ne changent pas, et la dilution est faible : la courbe est presque horizontale, avec une très légère baisse.',
@@ -113,13 +107,7 @@ export function SimulationTitragePrecipitation() {
         indice: 'Quels ions sont encore dissous dans le bécher à l’équivalence ? Participent-ils à la réaction ?' } },
     { id: 'apres', titre: 'Après l’équivalence : σ remonte', focus: ['graphique', 'becher'],
       retenirTitre: 'À retenir : on change de monnaie, pas de valeur',
-      retenir: <>
-        <SvgAvantAgCarte/>
-        <Ul>
-          <li>Avant l’équivalence, chaque Cl⁻ qui précipite est <strong>remplacé par un NO₃⁻</strong> : σ varie, par mole versée, de λ(NO₃⁻) − λ(Cl⁻).</li>
-          <li>Exemple de la simulation : 7,1 − 7,6 = −0,5, presque nul : la courbe est presque horizontale (légère baisse).</li>
-          <li>Moyen de s’en souvenir : <strong>« on change de monnaie, pas de valeur »</strong>. Idée fausse : « σ doit beaucoup baisser puisque les Cl⁻ disparaissent ». Vrai : un autre ion, presque aussi conducteur, prend leur place.</li>
-        </Ul></>,
+      retenir: <><SvgAvantAgCarte/><Ul><li><strong>Avant l’équivalence</strong> : chaque Cl⁻ qui précipite est remplacé par un NO₃⁻ ; σ varie de λ(NO₃⁻) − λ(Cl⁻) par mole versée, valeur proche de zéro : courbe presque horizontale.</li><li><strong>Après l’équivalence</strong> : plus rien ne précipite, Ag⁺ et NO₃⁻ s’accumulent ; σ monte de λ(Ag⁺) + λ(NO₃⁻) par mole versée.</li><li>Moyen de s’en souvenir : <strong>« on change de monnaie, pas de valeur ; puis tout s’accumule »</strong>.</li></Ul></> ,
       texte: <>On a versé 22,0&nbsp;mL, soit au-delà de l’équivalence. La courbe est passée par un minimum, puis elle remonte. Observez les ions dans le bécher : il n’y a plus de Cl⁻, mais des Ag⁺ apparaissent.</>,
       tache: { type: 'qcm', q: 'Après l’équivalence, pourquoi σ augmente-t-elle nettement ?', ...Q.apres,
         expl: 'Quand tous les Cl⁻ ont précipité, les Ag⁺ versés n’ont plus rien à faire précipiter : ils restent dissous, avec les NO₃⁻ qui les accompagnent. Ces deux ions s’accumulent dans la solution et σ augmente.',
@@ -130,14 +118,6 @@ export function SimulationTitragePrecipitation() {
         expl: 'Avant l’équivalence, chaque mole d’Ag⁺ versée fait disparaître un Cl⁻ (7,6) et arriver un NO₃⁻ (7,1) : variation de 7,1 − 7,6 = −0,5. Après, chaque mole versée ajoute Ag⁺ (6,2) et NO₃⁻ (7,1) sans rien retirer : variation de +13,3. La pente est environ 27 fois plus grande en valeur absolue.',
         indice: 'Pour chaque mole d’Ag⁺ versée, additionnez les λ des ions qui apparaissent et retranchez ceux des ions qui disparaissent, avant puis après l’équivalence.' } },
     { id: 'eau', titre: 'Pourquoi ajouter de l’eau ?', focus: ['graphique'],
-      retenirTitre: 'À retenir : ça s’accumule',
-      retenir: <>
-        <SvgApresAgCarte/>
-        <Ul>
-          <li>Après l’équivalence, <strong>plus rien ne précipite</strong> : les Ag⁺ et les NO₃⁻ versés s’accumulent, et σ augmente de λ(Ag⁺) + λ(NO₃⁻) par mole versée.</li>
-          <li>Exemple de la simulation : 6,2 + 7,1 = 13,3, bien plus que −0,5 avant l’équivalence : la courbe est presque plate, puis elle monte nettement.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus de Cl⁻ à capturer : tout ce qu’on verse reste »</strong>. Idée fausse : « après l’équivalence, le précipité continue de se former ». Vrai : sans Cl⁻, il n’y a plus de précipitation.</li>
-        </Ul></>,
       texte: <>Dans ce titrage, on a ajouté 180&nbsp;mL d’eau à la prise d’essai de 20,0&nbsp;mL avant de commencer. Les courbes du graphique supposent que le volume reste égal à 200&nbsp;mL pendant le titrage (on néglige les 22&nbsp;mL versés) : les deux parties de la courbe sont alors des droites.</>,
       tache: { type: 'qcm', q: 'Pourquoi dilue-t-on la prise d’essai avec de l’eau avant le titrage ?', ...Q.eau,
         expl: 'Avec un grand volume de départ, le volume versé change peu le volume total : la dilution est négligeable et les deux parties de la courbe sont des droites. De plus, les ions restent dilués (moins de 10 mol·m⁻³), domaine où la loi de Kohlrausch s’applique. L’eau ne dissout pas le précipité et diminue σ au lieu de l’augmenter.',
@@ -150,13 +130,7 @@ export function SimulationTitragePrecipitation() {
         expl: 'Les deux parties de la courbe, presque plate puis montante, se coupent en V_E = 12,0 mL.', indice: 'Cherchez l’abscisse (en mL) du point où la courbe cesse d’être presque horizontale et se met à monter.' } },
     { id: 'droites', titre: 'En pratique : deux droites', focus: ['graphique'],
       retenirTitre: 'À retenir : deux droites, un coude',
-      retenir: <>
-        <SvgCoudeAgCarte/>
-        <Ul>
-          <li>La courbe σ = f(V) est faite de <strong>deux droites</strong> : leur intersection, le coude, donne le volume équivalent V<sub>E</sub>. À l’équivalence, σ est minimale mais <strong>non nulle</strong> (il reste Na⁺ et NO₃⁻).</li>
-          <li>Exemple de la simulation : une droite presque horizontale (−0,5 par mole) puis une droite qui monte (+13,3) : ce n’est pas le « V » net d’un acide fort titré par une base.</li>
-          <li>Moyen de s’en souvenir : <strong>« deux droites, un coude »</strong>. Idée fausse : « à l’équivalence, σ vaut zéro ». Vrai : σ ne s’annule jamais, il reste les ions spectateurs.</li>
-        </Ul></>,
+      retenir: <><SvgCoudeAgCarte/><Ul><li>La courbe σ = f(V) est faite de <strong>deux droites</strong> (presque plate, puis montante) ; leur intersection, le coude, donne V<sub>E</sub>. À l’équivalence σ est minimale mais <strong>non nulle</strong> (Na⁺ et NO₃⁻ restent).</li><li>Moyen de s’en souvenir : <strong>« deux droites, un coude »</strong>. Ce n’est pas le « V » net d’un acide fort titré par une base.</li></Ul></> ,
       texte: <>Au laboratoire, on ne trace pas une courbe continue : on mesure σ pour des volumes réguliers (points <strong>pleins</strong>) sans les relier, puis on modélise par <strong>deux droites en pointillés</strong>. Les points <strong>creux</strong>, dans la zone hachurée à moins de 2&nbsp;mL de V<sub>E</sub>, sont <strong>écartés</strong> du tracé.</>,
       tache: { type: 'qcm', q: 'Pourquoi écarte-t-on les points proches de l’équivalence pour tracer les deux droites ?', ...Q.droites,
         expl: 'Près de V_E, la courbe réelle s’arrondit (la réaction n’est pas parfaitement totale, un peu de AgCl se redissout, la dilution courbe un peu les segments, les mesures sont incertaines) : ces points ne sont plus sur les droites. On repère l’équivalence avec les points éloignés, bien alignés.',
@@ -169,13 +143,7 @@ export function SimulationTitragePrecipitation() {
         expl: 'c(Cl⁻) = 0,050 × 12,0 / 20,0 = 0,030 mol/L.', indice: 'Écrivez l’égalité des quantités c(Ag⁺) × V_E = c(Cl⁻) × V_A, puis isolez c(Cl⁻).' } },
     { id: 'sel', titre: 'De la concentration à la masse de sel', focus: [],
       retenirTitre: 'À retenir : quantités égales',
-      retenir: <>
-        <SvgEquivAgCarte/>
-        <Ul>
-          <li>À l’équivalence, les réactifs sont dans les <strong>proportions de la réaction</strong> : c(Ag⁺) × V<sub>E</sub> = c(Cl⁻) × V<sub>A</sub>, où V<sub>E</sub> est lu sur la courbe et V<sub>A</sub> est la prise d’essai.</li>
-          <li>Exemple de la simulation : un Ag⁺ pour un Cl⁻, donc c(Cl⁻) = c(Ag⁺) × V<sub>E</sub> / V<sub>A</sub>.</li>
-          <li>Moyen de s’en souvenir : <strong>« à l’équivalence, quantités égales »</strong>. Idée fausse : « à l’équivalence, c(Ag⁺) = c(Cl⁻) ». Vrai : ce sont les quantités qui sont égales, pas les concentrations (sauf si V<sub>E</sub> = V<sub>A</sub>).</li>
-        </Ul></>,
+      retenir: <><SvgEquivAgCarte/><Ul><li>Avec la réaction <strong>{EQ}</strong> (1 pour 1), l’équivalence correspond à des <strong>quantités égales</strong> : c(Ag⁺) × V<sub>E</sub> = c(Cl⁻) × V<sub>A</sub> (V<sub>A</sub> : prise d’essai).</li><li>Moyen de s’en souvenir : <strong>« à l’équivalence, quantités égales »</strong>. Idée fausse : « c(Ag⁺) = c(Cl⁻) à l’équivalence » : ce sont les quantités, pas les concentrations.</li></Ul></> ,
       texte: <>On suppose que tous les ions chlorure de l’eau proviennent du chlorure de sodium NaCl. La prise d’essai (non diluée) contient c(Cl⁻)&nbsp;=&nbsp;0,030&nbsp;mol/L. Donnée : M(NaCl)&nbsp;=&nbsp;58,5&nbsp;g/mol.</>,
       tache: { type: 'num', q: 'Masse de chlorure de sodium par litre d’eau', unite: 'g/L', vrai: 1.755, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['Un NaCl donne un Cl⁻ : c(NaCl) = c(Cl⁻) = 0,030 mol/L.', 't = c × M = 0,030 × 58,5 = 1,755 g/L, soit environ 1,8 g/L.'],

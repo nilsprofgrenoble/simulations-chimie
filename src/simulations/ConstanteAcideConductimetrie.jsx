@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieKModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieKQcm";
-import { SceneAcide, SvgEquilibreCarte, SvgSigmaXCarte, SvgTableauKCarte, SvgTauCarte, SvgKconstanteCarte } from "./conductimetrieKSchemas";
+import { SceneAcide, SvgEquilibreCarte, SvgTableauKCarte, SvgKconstanteCarte } from "./conductimetrieKSchemas";
 
 const SIM_ID = 256, CLE_GUIDE = 'constante-acide-conductimetrie-tstl-guide-v1';
 declarerDefis(SIM_ID, [['K', 'Constante d’équilibre à partir de la conductivité'], ['tau', 'Taux d’avancement final à partir de la conductivité']]);
@@ -75,13 +75,7 @@ export function SimulationConstanteAcideConductimetrie() {
         indice: 'Un acide cède un proton H⁺ à l’eau, qui devient H₃O⁺. L’acide devient sa base conjuguée HCOO⁻. Un acide faible ne réagit pas totalement : quelle flèche ?' } },
     { id: 'relation', titre: 'La conductivité vient des ions', focus: ['cellule', 'lecture', 'donnees'],
       retenirTitre: 'À retenir : un équilibre, peu d’ions',
-      retenir: <>
-        <SvgEquilibreCarte/>
-        <Ul>
-          <li>Un <strong>acide faible</strong> réagit avec l’eau de façon limitée : {EQ}. À l’équilibre, la plupart des molécules HA sont encore là.</li>
-          <li>Exemple de la simulation : sur 60 molécules d’acide introduites, seules quelques-unes ont donné des ions ; chaque molécule qui réagit donne un H₃O⁺ et un A⁻.</li>
-          <li>Moyen de s’en souvenir : <strong>« ⇌ : la réaction s’arrête avant la fin »</strong>. Idée fausse : « un acide faible ne réagit pas du tout ». Vrai : il réagit, mais seulement en partie.</li>
-        </Ul></>,
+      retenir: <><SvgEquilibreCarte/><Ul><li>Un <strong>acide faible</strong> réagit de façon limitée : <strong>{EQ}</strong>. Si les seuls ions sont H₃O⁺ et A⁻ (autoprotolyse négligeable) : σ = [H₃O⁺] (λ(H₃O⁺) + λ(A⁻)), d’où [H₃O⁺] = σ / (λ(H₃O⁺) + λ(A⁻)), en mol·m⁻³ puis ÷ 1 000 pour mol/L.</li><li>Moyen de s’en souvenir : <strong>« σ divisée par la somme des λ »</strong>. Idée fausse : « σ divisée par un seul λ » : les deux ions contribuent.</li></Ul></> ,
       texte: <>Une cellule plongée dans la solution est reliée à un <strong>conductimètre</strong> : il affiche la conductivité σ&nbsp;=&nbsp;{nbf(SIG1, 1)}&nbsp;mS/m. Seuls les ions dissous conduisent le courant ; on néglige les ions HO⁻ de l’eau (très peu nombreux dans une solution acide). Données : λ(H₃O⁺)&nbsp;=&nbsp;35,0 et λ(HCOO⁻)&nbsp;=&nbsp;5,46&nbsp;mS·m²·mol⁻¹ (λ : conductivité ionique molaire de chaque ion). La notation [X] désigne la concentration de l’espèce X à l’équilibre.</>,
       tache: { type: 'qcm', q: 'Quelle relation relie σ à [H₃O⁺] ?', ...Q.relation,
         expl: 'D’après l’équation, chaque molécule qui réagit donne un H₃O⁺ et un HCOO⁻ : [HCOO⁻] = [H₃O⁺]. La loi de Kohlrausch donne σ = λ(H₃O⁺) × [H₃O⁺] + λ(HCOO⁻) × [HCOO⁻] = (λ(H₃O⁺) + λ(HCOO⁻)) × [H₃O⁺].',
@@ -93,14 +87,6 @@ export function SimulationConstanteAcideConductimetrie() {
         pieges: [[SIG1 / LS, 'Ce résultat est en mol·m⁻³ : divisez par 1 000 pour obtenir des mol/L.'], [SIG1 / 35.0 / 1000, 'Il faut diviser par la somme λ(H₃O⁺) + λ(HCOO⁻) : les deux ions contribuent à σ.'], [SIG1 * LS / 1000, 'Il faut diviser σ par la somme des λ, pas la multiplier.']],
         expl: `[H₃O⁺] = ${nbf(SIG1, 1)} / 40,46 / 1 000 = ${sci(X1, 1)} mol/L.`, indice: 'Isolez [H₃O⁺] dans σ = (λ(H₃O⁺) + λ(HCOO⁻)) × [H₃O⁺] : le résultat est en mol·m⁻³, puis convertissez en mol/L.' } },
     { id: 'tableau', titre: 'Ce qui reste d’acide', focus: ['becher'],
-      retenirTitre: 'À retenir : de σ à [H₃O⁺]',
-      retenir: <>
-        <SvgSigmaXCarte/>
-        <Ul>
-          <li>La conductivité donne la concentration en ions : [H₃O⁺] = σ / (λ(H₃O⁺) + λ(A⁻)), d’abord en mol·m⁻³, puis en mol/L (on divise par 1 000).</li>
-          <li>Exemple de la simulation : un acide faible dont les deux ions ont une somme de λ voisine de 40 mS·m²·mol⁻¹ ; on convertit toujours en mol/L à la fin.</li>
-          <li>Moyen de s’en souvenir : <strong>« σ divisée par la somme des λ »</strong>. Idée fausse : « σ divisée par un seul λ ». Vrai : les deux ions H₃O⁺ et A⁻ contribuent.</li>
-        </Ul></>,
       texte: <>On a trouvé [H₃O⁺]&nbsp;=&nbsp;{sci(X1r, 1)}&nbsp;mol/L. Chaque molécule HCOOH qui réagit disparaît et donne un H₃O⁺ et un HCOO⁻ : [HCOO⁻]&nbsp;=&nbsp;[H₃O⁺]&nbsp;=&nbsp;x&nbsp;=&nbsp;{sci(X1r, 1)}&nbsp;mol/L (x désigne la concentration en ions formés à l’équilibre). La concentration apportée est c&nbsp;=&nbsp;1,2×10⁻²&nbsp;mol/L.</>,
       tache: { type: 'num', q: 'Concentration [HCOOH] restant à l’équilibre', unite: 'mol/L', vrai: HA1, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
         calcul: () => ['Tableau d’avancement en concentrations : HCOOH passe de c à c − x.', `[HCOOH] = c − x = 1,2×10⁻² − ${sci(X1r, 1)} = ${sci(HA1, 2)} mol/L.`],
@@ -119,13 +105,7 @@ export function SimulationConstanteAcideConductimetrie() {
         expl: `K = (${sci(X1r, 1)})² / ${sci(HA1, 2)} = ${sci(K1, 2)}.`, indice: 'Remplacez les trois concentrations par leurs valeurs : x au carré au numérateur, c − x au dénominateur.' } },
     { id: 'K2', titre: 'Une solution plus diluée', focus: ['becher', 'lecture'],
       retenirTitre: 'À retenir : tableau d’avancement et K',
-      retenir: <>
-        <SvgTableauKCarte/>
-        <Ul>
-          <li>Le <strong>tableau d’avancement</strong> en concentrations donne [A⁻] = [H₃O⁺] = x et [HA] = c − x ; la constante vaut alors K = x² / (c − x).</li>
-          <li>Exemple de la simulation : x se déduit de σ, c est la concentration apportée ; avec ces deux nombres, on calcule K sans autre information.</li>
-          <li>Moyen de s’en souvenir : <strong>« c − x, x, x »</strong>. Idée fausse : « au dénominateur, on met c ». Vrai : on met la concentration restante, c − x.</li>
-        </Ul></>,
+      retenir: <><SvgTableauKCarte/><Ul><li>Acide seul en solution, c apportée : le tableau d’avancement donne [A⁻] = [H₃O⁺] = x et [HA] = c − x, donc <strong>K = x² / (c − x)</strong> (x tiré de σ).</li><li>Moyen de s’en souvenir : <strong>« c − x, x, x »</strong>. Idée fausse : « au dénominateur on met c » : on met la concentration restante, c − x.</li></Ul></> ,
       texte: <>On prépare maintenant une solution plus diluée du même acide, à la même température : c&nbsp;=&nbsp;3,0×10⁻³&nbsp;mol/L. Le conductimètre affiche σ&nbsp;=&nbsp;{nbf(SIG2, 1)}&nbsp;mS·m⁻¹. Procédez comme avant : [H₃O⁺]&nbsp;=&nbsp;σ&nbsp;/&nbsp;(λ(H₃O⁺)&nbsp;+&nbsp;λ(HCOO⁻)) en mol·m⁻³ puis en mol/L, [HCOOH]&nbsp;=&nbsp;c&nbsp;−&nbsp;x, et K. Gardez deux chiffres significatifs dans les calculs intermédiaires.</>,
       tache: { type: 'num', q: 'Constante d’équilibre K pour c = 3,0×10⁻³ mol/L', unite: '', vrai: K2, tol: 0.08, affiche: v => sci(v, 1), cs: 2,
         calcul: () => [`[H₃O⁺] = ${nbf(SIG2, 1)} / 40,46 / 1 000 = ${sci(X2, 2)} mol/L, soit x ≈ ${sci(X2r, 1)} mol/L.`, `[HCOOH] = 3,0×10⁻³ − ${sci(X2r, 1)} = ${sci(C2 - X2r, 2)} mol/L.`, `K = (${sci(X2r, 1)})² / ${sci(C2 - X2r, 2)} = ${sci(K2, 2)}.`],
@@ -139,26 +119,12 @@ export function SimulationConstanteAcideConductimetrie() {
         expl: `τ = ${sci(X2r, 1)} / 3,0×10⁻³ = ${nbf(T2, 0)} %.`, indice: 'τ = x / c, avec x et c dans la même unité, puis multipliez par 100.' } },
     { id: 'dilution', titre: 'Dilution : que change-t-elle ?', focus: [],
       retenirTitre: 'À retenir : le taux d’avancement final',
-      retenir: <>
-        <SvgTauCarte/>
-        <Ul>
-          <li>Le <strong>taux d’avancement final</strong> est τ = x / c : la part des molécules introduites qui ont réagi. Pour un acide fort, τ = 1 ; pour un acide faible, τ est inférieur à 1.</li>
-          <li>Exemple de la simulation : sur la solution à 3,0×10⁻³ mol/L, environ une molécule sur cinq a réagi.</li>
-          <li>Moyen de s’en souvenir : <strong>« τ : la part qui a réagi »</strong>. Idée fausse : « un acide faible ne réagit jamais ». Vrai : il réagit, mais τ reste inférieur à 1.</li>
-        </Ul></>,
+      retenir: <><SvgKconstanteCarte/><Ul><li><strong>Taux d’avancement final τ = x / c</strong> : τ = 1 pour un acide fort, τ &lt; 1 pour un acide faible.</li><li><strong>K ne dépend que de la température</strong> ; τ <strong>augmente quand on dilue</strong>.</li><li>Moyen de s’en souvenir : <strong>« K ne bouge pas, τ si »</strong>. Idée fausse : « un acide dilué est devenu plus fort, donc K a changé ».</li></Ul></> ,
       texte: <>Récapitulatif, à la même température. Pour c&nbsp;=&nbsp;1,2×10⁻²&nbsp;mol/L : K&nbsp;≈&nbsp;{sci(K1, 1)} et τ&nbsp;≈&nbsp;{nbf(T1, 0)}&nbsp;%. Pour c&nbsp;=&nbsp;3,0×10⁻³&nbsp;mol/L : K&nbsp;≈&nbsp;{sci(K2, 1)} et τ&nbsp;≈&nbsp;{nbf(T2, 0)}&nbsp;%.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire de K et de τ quand on dilue la solution ?', ...Q.dilution,
         expl: 'K garde la même valeur (aux incertitudes près) : elle ne dépend que de la température. Le taux d’avancement final τ augmente quand on dilue : une plus grande part des molécules réagit (ici de 12 % à 22 %).',
         indice: 'Comparez les deux valeurs de K, puis les deux valeurs de τ, entre la solution concentrée et la solution diluée.' } },
     { id: 'tabulee', titre: 'Comparer à la valeur tabulée', focus: [],
-      retenirTitre: 'À retenir : K ne bouge pas, τ si',
-      retenir: <>
-        <SvgKconstanteCarte/>
-        <Ul>
-          <li>La constante d’équilibre <strong>K ne dépend que de la température</strong>, pas de la concentration apportée ; le taux d’avancement final τ, lui, <strong>augmente quand on dilue</strong>.</li>
-          <li>Exemple de la simulation : deux solutions de concentrations différentes donnent la même valeur de K, mais une part plus grande de molécules réagit dans la solution diluée.</li>
-          <li>Moyen de s’en souvenir : <strong>« K ne bouge pas, τ si »</strong>. Idée fausse : « un acide dilué est devenu plus fort, donc K a changé ». Vrai : seule la proportion τ change.</li>
-        </Ul></>,
       texte: <>Les tables donnent le pK<sub>a</sub> du couple HCOOH/HCOO⁻ : pK<sub>a</sub>&nbsp;=&nbsp;3,75 à 25&nbsp;°C. La constante K de la réaction de l’acide avec l’eau est la <strong>constante d’acidité</strong> K<sub>a</sub> du couple, liée au pK<sub>a</sub> par K<sub>a</sub>&nbsp;=&nbsp;10<sup>−pK<sub>a</sub></sup>.</>,
       tache: { type: 'num', q: 'Constante d’acidité K_a tabulée (sans unité)', unite: '', vrai: KTAB, tol: 0.03, affiche: v => sci(v, 1), cs: 2,
         calcul: () => ['Ka = 10^(−pKa) = 10^(−3,75).', `Ka = ${sci(KTAB, 2)}, soit environ ${sci(KTAB, 1)}.`],
