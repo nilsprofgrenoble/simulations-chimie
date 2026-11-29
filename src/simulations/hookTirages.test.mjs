@@ -28,3 +28,8 @@ ok(d1.absorbe && d1.sigma === 1715 && T.nomBande(d1.bande) === 'C=O', 'démo abs
 ok(T.scenarioVisible(d1, 0.2) === -1 && T.scenarioVisible(d1, 0.5) === 1 && T.scenarioVisible(d0, 0.5) === 0 && T.scenarioVisible(null, 1) === -1, 'scénario allumé');
 ok(/absorbé/.test(T.texteEvenement(d1)) && /transmis/.test(T.texteEvenement(d0)) && /C=O/.test(T.legendePhase(d1, 0.5)), 'textes');
 console.log('Tirages sim 304 :', n, 'vérifications réussies.');
+// balayage : σ décroît de case en case de 4000 vers 500, puis recommence
+{ const b = T.lancer(T.etatVide(), mol, { mode: 'balayage' }, T.NBINS, mulberry(7));
+  ok(b.env.every(n => n === 1), 'balayage : un photon par case sur un tour');
+  const d = T.lancer(T.etatVide(), mol, { mode: 'balayage' }, 3, mulberry(8));
+  ok(d.dernier.sigma < 4000 && d.dernier.sigma > 3900, 'balayage : part de 4000 et descend'); }

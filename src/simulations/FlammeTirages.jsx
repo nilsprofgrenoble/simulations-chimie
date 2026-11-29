@@ -2,6 +2,7 @@
 import { styleBouton, KIT } from "../commun";
 import * as M from "./flammeModele";
 import { MAX_UNITES } from "./flammeHook";
+import { TexteReserve } from './TexteReserve';
 
 const NB = ' ';
 const fmtProba = v => { const p = 100 * v; return (p >= 10 ? String(Math.round(p)) : p >= 1 ? p.toFixed(1).replace('.', ',') : p === 0 ? '0' : p.toPrecision(2).replace('.', ',')) + NB + '%'; };
@@ -53,7 +54,8 @@ export function CommandesTiragesFlamme({ tir }) {
       <button onClick={() => tir.rejouer()} disabled={occupe} style={{ ...styleBouton(false), opacity: occupe ? 0.5 : 1 }}>↻ Rejouer</button>
       <button onClick={tir.effacer} style={styleBouton(false)}>Effacer</button>
     </div>
-    {tir.lecture && <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>Encore {tir.restant} {em ? 'instantané' : 'photon'}{tir.restant > 1 ? 's' : ''} à tirer.</div>}
-    {tir.plein && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Maximum atteint ({MAX_UNITES.toLocaleString('fr-FR')}) : effacez pour recommencer.</div>}
+    <TexteReserve candidats={[`Maximum atteint (${MAX_UNITES.toLocaleString('fr-FR')}) : effacez pour recommencer.`, 'Encore 1000 atomes à irradier (Pause pour arrêter) — réserve de place.']} style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>
+      {tir.plein ? <>Maximum atteint ({MAX_UNITES.toLocaleString('fr-FR')}) : effacez pour recommencer.</> : (tir.lecture) ? <>Encore {tir.restant} {em ? 'instantané' : 'photon'}{tir.restant > 1 ? 's' : ''} à tirer.</> : '\u00a0'}
+    </TexteReserve>
   </div>);
 }

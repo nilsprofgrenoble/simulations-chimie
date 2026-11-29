@@ -7,6 +7,7 @@ import { QCM } from "./frxQcm";
 import { SceneAtomeAnim, SceneHistoX, CommandesTirages, TableScenarios } from "./FrxTirages";
 import { useTiragesX, useProgres } from "./frxTiragesHook";
 import { texteAtome, legendePhase, scenario, scenarioVisible, evenementDemo } from "./frxTirages";
+import { TexteReserve } from "./TexteReserve";
 import { reduitMouvement } from "./hookHorloge";
 import { SceneAtome, SceneSpectreX, SceneEtalonnage, SceneAppareil, SvgCarteTransitions, SvgCarteMoseley, SvgCarteBilanFrx } from "./FrxSchemas";
 
@@ -32,6 +33,11 @@ const FE = M.element('Fe');
 const FormuleKa = <FormuleEnLigne><mi>E</mi><mo>(</mo><mi>Kα</mi><mo>)</mo><mo>=</mo><msub><mi>E</mi><mi>K</mi></msub><mo>−</mo><msub><mi>E</mi><mi>L</mi></msub></FormuleEnLigne>;
 const COMP_FE = [{ s: 'Fe', w: 10 }], COMP_ETAL = ['Ca', 'Ti', 'Fe', 'Zn'].map(s => ({ s, w: 10 }));
 const ETAL_FE = [[2, 480], [5, 1200], [10, 2400]];
+
+// textes possibles des légendes de tirage (pour réserver leur place : voir TexteReserve)
+const TEXTE_LOT_X = 'Les atomes défilent trop vite pour être animés un par un : voici le bilan du dernier paquet. « × 10 » et « × 100 » montrent chaque atome.';
+const candidatsLegendeX = el => { const r = [TEXTE_LOT_X]; for (let sc = 0; sc < 5; sc++) for (const p of [0.1, 0.3, 0.6, 0.95]) r.push('Scénario seul. ' + legendePhase(evenementDemo(sc, el), p)); return r; };
+const candidatsStatutX = (el, E) => { const r = ['Bilan du dernier paquet de 1000 atomes : 1000 électrons K éjectés, dont 1000 photons Kα, 1000 photons Kβ et 1000 effets Auger (sans photon X).']; for (let sc = 0; sc < 5; sc++) r.push(`Scénario ${sc + 1} sur 5 : ${texteAtome(evenementDemo(sc, el), el, E)}.`); return r; };
 
 export function SimulationFluoX() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -201,18 +207,18 @@ export function SimulationFluoX() {
     </div>);
   const pilules = (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-      {[['atome', 'Un atome'], ['echantillon', 'Un échantillon'], ['tirages', 'Tirages']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, onglet: k }))} aria-pressed={ex.onglet === k} style={stylePetitBouton(ex.onglet === k, '#7c3aed')}>{l}</button>)}
+      {[['atome', 'Un atome'], ['echantillon', 'Un échantillon'], ['tirages', 'Atome par atome']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, onglet: k }))} aria-pressed={ex.onglet === k} style={stylePetitBouton(ex.onglet === k, '#7c3aed')}>{l}</button>)}
     </div>);
   const voletScene = (
     <div style={styleBoite}>
       {pilules}
       {ex.onglet === 'tirages' ? <>
-        <div aria-hidden="true" style={{ fontSize: 14.5, fontWeight: 700, color: '#4c1d95', minHeight: 44, lineHeight: 1.4, marginBottom: 4 }}>{lotT ? 'Les atomes défilent trop vite pour être animés un par un : voici le bilan du dernier paquet. « × 10 » et « × 100 » montrent chaque atome.' : (demoEv ? 'Scénario seul. ' : '') + legendePhase(dAff, pAff)}</div>
+        <TexteReserve candidats={candidatsLegendeX(tir.el)} aria-hidden="true" style={{ fontSize: 14.5, fontWeight: 700, color: '#4c1d95', minHeight: 44, lineHeight: 1.4, marginBottom: 4 }}>{lotT ? TEXTE_LOT_X : (demoEv ? 'Scénario seul. ' : '') + legendePhase(dAff, pAff)}</TexteReserve>
         <div className="fx-at">
           <SceneAtomeAnim d={dAff} p={pAff}/>
           <TableScenarios etat={tir.t.etat} params={tir.t} el={tir.el} courant={lotT ? -1 : scenarioVisible(dAff, pAff)} demo={tir.demo} prog={progT} tir={tir}/>
         </div>
-        <div role="status" aria-live={tir.lecture ? 'off' : 'polite'} style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, margin: '4px 0 8px', minHeight: 42 }}>{lotT ? `Bilan du dernier paquet de ${tir.t.etat.lotRes.n} atomes : ${tir.t.etat.lotRes.ion} électrons K éjectés, dont ${tir.t.etat.lotRes.ka} photons Kα, ${tir.t.etat.lotRes.kb} photons Kβ et ${tir.t.etat.lotRes.auger} effets Auger (sans photon X).` : `${demoEv ? `Scénario ${tir.demo.sc + 1} sur 5 : ` : dAff ? `Scénario ${scenario(dAff) + 1} sur 5 : ` : ''}${texteAtome(dAff, tir.el, tir.t.E)}.`}</div>
+        <TexteReserve candidats={candidatsStatutX(tir.el, tir.t.E)} role="status" aria-live={tir.lecture ? 'off' : 'polite'} style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, margin: '4px 0 8px', minHeight: 42 }}>{lotT ? `Bilan du dernier paquet de ${tir.t.etat.lotRes.n} atomes : ${tir.t.etat.lotRes.ion} électrons K éjectés, dont ${tir.t.etat.lotRes.ka} photons Kα, ${tir.t.etat.lotRes.kb} photons Kβ et ${tir.t.etat.lotRes.auger} effets Auger (sans photon X).` : `${demoEv ? `Scénario ${tir.demo.sc + 1} sur 5 : ` : dAff ? `Scénario ${scenario(dAff) + 1} sur 5 : ` : ''}${texteAtome(dAff, tir.el, tir.t.E)}.`}</TexteReserve>
         <SceneHistoX etat={tir.t.etat} params={tir.t} el={tir.el} courbe={tir.t.courbe}/><div style={{ marginTop: 10 }}><CommandesTirages tir={tir}/></div></>
       : ex.onglet === 'atome' ? <><SceneAtome etat={ionE ? 'saut2' : 'repos'} photon={ex.E} photonLabel={`${fr(ex.E, 1)} keV`} raies={[`Kα ${fr(el.Ka, 2)} keV`, `Kβ ${fr(el.Kb, 2)} keV`]}/><div style={{ height: 6 }}/>
         <SceneSpectreX comp={ionE ? [{ s: el.s, w: 10 }] : []} yMax={3600} marques={[[el.EK, `seuil K ${fr(el.EK, 2)}`, '#7c3aed', el.EK <= ex.E ? 'end' : 'start'], [ex.E, 'photon X', '#2563eb', el.EK <= ex.E ? 'start' : 'end']]}/></>
@@ -240,9 +246,9 @@ export function SimulationFluoX() {
       <li>Un atome : pour le fer, cherchez l’énergie minimale du photon qui fait apparaître les raies. À quoi correspond-elle ?</li>
       <li>Un atome : comparez Kα du calcium, du fer et du zinc. Vérifiez la formule de Moseley.</li>
       <li>Un échantillon : dans l’acier, quel élément a le pic le plus haut ? Est-ce celui de plus grande énergie ?</li>
-      <li>Tirages : à 9 keV, fer à 100 %, irradiez 1000 atomes. Quelle fraction donne un photon Kα ? Quelle fraction donne un photon Kβ ?</li>
-      <li>Tirages : doublez la proportion de l’élément. Que devient la hauteur du pic Kα pour le même nombre d’atomes irradiés ? Reliez-le au dosage.</li>
-      <li>Tirages : choisissez l’aluminium. Pourquoi voit-on si peu de photons X ? (cherchez la ligne « Effet Auger »)</li>
+      <li>Atome par atome : à 9 keV, fer à 100 %, irradiez 1000 atomes. Quelle fraction donne un photon Kα ? Quelle fraction donne un photon Kβ ?</li>
+      <li>Atome par atome : doublez la proportion de l’élément. Que devient la hauteur du pic Kα pour le même nombre d’atomes irradiés ? Reliez-le au dosage.</li>
+      <li>Atome par atome : choisissez l’aluminium. Pourquoi voit-on si peu de photons X ? (cherchez la ligne « Effet Auger »)</li>
       <li>Un échantillon : dans le ciment, quel élément très présent n’apparaît pas sur le spectre ? Pourquoi ?</li>
     </ul>);
   const retenirExplore = (
@@ -261,7 +267,7 @@ export function SimulationFluoX() {
       <li><strong>Valeurs</strong> : énergies de seuil et de raies K tabulées, arrondies (keV). Kα = E<sub>K</sub> − E<sub>L</sub> et Kβ = E<sub>K</sub> − E<sub>M</sub>. Le niveau L est le sous-niveau L₃ (raie Kα₁) ; les trois sous-niveaux L et le doublet Kα₁/Kα₂ ne sont pas distingués, comme dans un détecteur à dispersion d’énergie.</li>
       <li><strong>Spectres</strong> : schématiques. Chaque pic est une gaussienne d’écart-type 0,07 keV (largeur à mi-hauteur ≈ 0,16 keV, ordre de grandeur de la résolution d’un détecteur à dispersion d’énergie), sur un fond continu simplifié. Intensité de Kβ prise à 15 % de Kα (3 % pour les éléments légers).</li>
       <li><strong>Quantification</strong> : intensité nette (fond soustrait) proportionnelle à la teneur, avec des sensibilités schématiques (coups/s par % massique). Hors modèle : effets de matrice, absorption, raies L, pics somme et d’échappement, superposition de raies.</li>
-      <li><strong>Tirages</strong> : chaque atome irradié est tiré au hasard. Il appartient à l’élément avec la probabilité égale à la proportion choisie ; un photon d’énergie au moins égale au seuil K éjecte un électron K avec la probabilité fixée à 0,6 (valeur schématique) ; la lacune émet un photon X avec la probabilité du rendement de fluorescence de l’élément (sinon effet Auger) ; Kβ est tiré à 15 % de Kα (3 % pour les éléments légers). Les énergies détectées sont étalées par la résolution du détecteur (écart-type 0,07 keV). La probabilité 0,6 est la même pour toute énergie au-dessus du seuil ; en réalité elle est maximale juste au-dessus du seuil puis diminue quand l’énergie du photon augmente. Le faisceau incident est supposé monochromatique (un vrai tube émet un spectre continu et des raies). Chaque atome est tiré indépendamment des autres. Simplifications : tous les photons émis sont détectés, pas d’absorption ni de fond continu, pas d’autres raies que Kα et Kβ.</li>
+      <li><strong>Atome par atome</strong> : chaque atome irradié est tiré au hasard. Il appartient à l’élément avec la probabilité égale à la proportion choisie ; un photon d’énergie au moins égale au seuil K éjecte un électron K avec la probabilité fixée à 0,6 (valeur schématique) ; la lacune émet un photon X avec la probabilité du rendement de fluorescence de l’élément (sinon effet Auger) ; Kβ est tiré à 15 % de Kα (3 % pour les éléments légers). Les énergies détectées sont étalées par la résolution du détecteur (écart-type 0,07 keV). La probabilité 0,6 est la même pour toute énergie au-dessus du seuil ; en réalité elle est maximale juste au-dessus du seuil puis diminue quand l’énergie du photon augmente. Le faisceau incident est supposé monochromatique (un vrai tube émet un spectre continu et des raies). Chaque atome est tiré indépendamment des autres. Simplifications : tous les photons émis sont détectés, pas d’absorption ni de fond continu, pas d’autres raies que Kα et Kβ.</li>
       <li><strong>Constantes</strong> : h·c = 1,243 keV·nm ; Moseley : Kα ≈ (3/4) × 13,6 eV × (Z − 1)² (précision d’environ 2 % pour Z de 13 à 30).</li>
       <li><strong>Échantillons</strong> : compositions types, teneurs en % massique des éléments détectés ; l’oxygène et les éléments légers ne sont pas vus.</li>
     </ul>);

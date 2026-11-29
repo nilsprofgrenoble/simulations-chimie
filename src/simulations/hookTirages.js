@@ -15,8 +15,10 @@ export function bandeDe(mol, s) {
   return best;
 }
 export const nomBande = b => (b.lie ? M.liaison(b.lie).nom : 'zone d’empreinte');
-export function photon(mol, params, rnd) {
-  const sigma = params.mode === 'choisi' ? params.sigma : SMIN + (SMAX - SMIN) * rnd();
+// Modes : 'balayage' (σ décroît de 4000 à 500 cm⁻¹, une case après l'autre, puis on recommence : le spectre se trace de gauche à droite),
+// 'hasard' (σ tiré uniformément) ou 'choisi' (σ fixé). `rang` = numéro du photon (nombre de photons déjà envoyés).
+export function photon(mol, params, rnd, rang = 0) {
+  const sigma = params.mode === 'choisi' ? params.sigma : params.mode === 'balayage' ? SMAX - ((rang % NBINS) + rnd()) * PAS : SMIN + (SMAX - SMIN) * rnd();
   const absorbe = rnd() >= M.transmittance(mol.bandes, sigma);
   return { sigma, absorbe, bande: absorbe ? bandeDe(mol, sigma) : null };
 }
@@ -25,7 +27,7 @@ export function lancer(etat, mol, params, k, rnd) {
   const e = { ...etat, env: etat.env.slice(), tr: etat.tr.slice(), lot: k };
   let a0 = e.nAbs;
   for (let j = 0; j < k && e.nEnv < MAX_PHOTONS; j++) {
-    const p = photon(mol, params, rnd), i = indice(p.sigma);
+    const p = photon(mol, params, rnd, e.nEnv), i = indice(p.sigma);
     e.nEnv++; e.env[i]++; if (p.absorbe) e.nAbs++; else e.tr[i]++;
     e.dernier = p;
   }

@@ -4,6 +4,7 @@ import { K, T } from "./schemaOutils";
 import * as X from "./chromoTirages";
 const { couleurOnde } = X;
 import { styleBouton, KIT } from "../commun";
+import { TexteReserve } from './TexteReserve';
 
 const NB = ' ';
 const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
@@ -15,6 +16,8 @@ const onde = (x1, y, x2, col, haut = 5) => {
 };
 
 // p : progression de 0 à 1. 0–0,4 le photon va vers la solution ; absorbé : 0,4–0,6 l'électron monte, reste en haut jusqu'à 0,8, puis redescend ; transmis : 0,4–0,8 il traverse, 0,8–1 le détecteur compte.
+const MSG_PLEIN = n => `Maximum atteint (${n.toLocaleString('fr-FR')} photons) : effacez pour recommencer.`;
+
 export function SceneCuveUV({ d, p, css }) {
   const abs = d?.absorbe, ya = 93;
   const xh = !d ? 56 : p < 0.4 ? lerp(56, 118, seg(p, 0, 0.4)) : lerp(118, 272, seg(p, 0.4, 0.8));
@@ -105,11 +108,12 @@ export function CommandesTiragesUV({ tir }) {
       <button onClick={() => tir.rejouer()} disabled={occupe} style={{ ...styleBouton(false), opacity: occupe ? 0.5 : 1 }}>↻ Rejouer</button>
       <button onClick={tir.effacer} style={styleBouton(false)}>Effacer</button>
     </div>
-    {tir.lecture && Number.isFinite(tir.restant) && <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>Encore {tir.restant} photon{tir.restant > 1 ? 's' : ''} à envoyer (Pause pour arrêter).</div>}
+    <TexteReserve candidats={[MSG_PLEIN(X.MAX_PHOTONS), 'Encore 1000 photons à envoyer (Pause pour arrêter).']} style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>
+      {tir.plein ? MSG_PLEIN(X.MAX_PHOTONS) : (tir.lecture && Number.isFinite(tir.restant) ? `Encore ${tir.restant} photon${tir.restant > 1 ? 's' : ''} à envoyer (Pause pour arrêter).` : '\u00a0')}
+    </TexteReserve>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Vitesse de « Lecture » :</span>
       {vit.map(([k, l]) => <button key={k} onClick={() => tir.regler({ vitesse: k })} aria-pressed={tir.t.vitesse === k} style={styleBouton(tir.t.vitesse === k, '#334155')}>{l}</button>)}
     </div>
-    {tir.plein && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Maximum atteint ({X.MAX_PHOTONS.toLocaleString('fr-FR')} photons) : effacez pour recommencer.</div>}
   </div>);
 }
