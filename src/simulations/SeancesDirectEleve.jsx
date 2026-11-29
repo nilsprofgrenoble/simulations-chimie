@@ -3,7 +3,29 @@ import { useEffect, useState } from 'react';
 import { Etoiles } from '../commun';
 import { chapitreDe, allerChapitre } from '../chapitres';
 import { sousThemesDe, dansSousTheme } from '../sousThemes';
-import { mesBilans, mesConseils, messageBilan, conseilFait } from './direct';
+import { exosDuChapitre } from '../chapitre';
+import { tousLesExercices } from './Entrainement';
+import { mesBilans, mesConseils, messageBilan, conseilFait, cibleConseil } from './direct';
+
+// Bouton d'un conseil : mène directement au prochain exercice du sous-thème pas encore réussi ;
+// s'ils sont tous réussis, à un exercice à refaire ; sans exercice, au parcours guidé (la simulation du chapitre)
+export function BoutonConseil({ conseil, st, reussis, naviguer, apres, style }) {
+  const chap = chapitreDe(conseil.chapitre);
+  if (!chap || !naviguer) return null;
+  const exos = exosDuChapitre(tousLesExercices(), chap).filter(e => dansSousTheme(e.cle, st));
+  const cible = cibleConseil(exos, reussis);
+  const go = () => {
+    apres?.();
+    if (cible.type === 'parcours') { if (chap.sims?.length) naviguer(Number(chap.sims[0])); else allerChapitre(naviguer, chap.id); }
+    else naviguer(cible.exo.atelier, cible.exo.ex);
+    window.scrollTo?.({ top: 0 });
+  };
+  const lib = cible.type === 'exercice' ? 'Faire un exercice' : cible.type === 'refaire' ? 'Refaire un exercice' : 'Ouvrir le parcours guidé';
+  return (<span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+    <button type="button" className="ee-lien" style={{ marginTop: 4, ...style }} onClick={go}>{lib} →</button>
+    <button type="button" className="ee-lien" style={{ marginTop: 4, ...style, opacity: 0.8 }} onClick={() => { apres?.(); allerChapitre(naviguer, chap.id); window.scrollTo?.({ top: 0 }); }}>Voir le chapitre</button>
+  </span>);
+}
 
 export function SeancesDirectEleve({ lignes, naviguer }) {
   const [d, setD] = useState(null);
@@ -17,6 +39,7 @@ export function SeancesDirectEleve({ lignes, naviguer }) {
     const st = sousThemesDe(c.chapitre).find(x => x.id === c.theme);
     return st ? { ...c, st, fait: conseilFait(c, lignes, cle => dansSousTheme(cle, st)) } : null;
   }).filter(Boolean);
+  const reussis = new Set((lignes || []).filter(l => l.reussi).map(l => l.cle));
   const total = d.bilans.reduce((n, b) => n + b.etoiles, 0);
   return (
     <section data-seances-direct style={{ textAlign: 'left', border: '1.5px solid #e2e8f0', borderRadius: 14, padding: '12px 14px', margin: '12px 0', background: '#fff' }}>
@@ -36,7 +59,7 @@ export function SeancesDirectEleve({ lignes, naviguer }) {
               <li key={c.id}>
                 <b>{c.st.nom}</b> {c.fait && <span style={{ color: '#15803d', fontWeight: 700 }}>✓ travaillé depuis</span>}
                 <div style={{ color: '#475569', fontSize: 13.5 }}>{c.st.capacite}</div>
-                {!c.fait && chapitreDe(c.chapitre) && <button type="button" className="ee-lien" style={{ marginTop: 4 }} onClick={() => { allerChapitre(naviguer, c.chapitre); window.scrollTo?.({ top: 0 }); }}>Ouvrir « {chapitreDe(c.chapitre).label} » →</button>}
+                {!c.fait && <BoutonConseil conseil={c} st={c.st} reussis={reussis} naviguer={naviguer} />}
               </li>))}
           </ul>
         </div>)}

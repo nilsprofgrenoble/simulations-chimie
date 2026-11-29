@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { BANQUE_DIRECT, versQuestion } from './directBanque.js';
 import { decouperTexte } from './directCalculs.js';
+import { separerDonnee } from './directBanque.js';
 import { CLES_FIGURES } from './directFiguresListe.js';
 import { sousThemesDe } from '../sousThemes.js';
 
@@ -55,10 +56,14 @@ for (const [chap, B] of Object.entries(BANQUE_DIRECT)) {
       assert.ok(Math.abs(v - q.attendue) / Math.abs(v) < 0.005, `${ou} : valeur attendue ${q.attendue} ≠ valeur recalculée ${v}`);
       assert.ok(q.tol_rel >= 0.01 && q.tol_rel <= 0.05, `${ou} : tolérance`);
       assert.ok(q.unite && q.unite.length <= 20, `${ou} : unité`);
-      const r = versQuestion(q); assert.equal(r.chapitre, chap); assert.ok(stSite.has(r.theme)); assert.equal(r.attendue, q.attendue); assert.equal(r.unite, q.unite);
+      const r = versQuestion(q); assert.equal(r.chapitre, chap); if (/On donne/.test(q.enonce)) { assert.ok(r.donnee && !/On donne/.test(r.enonce), `${q.id} : relation à séparer`); } assert.ok(!/On donne/.test(r.enonce)); assert.ok(stSite.has(r.theme)); assert.equal(r.attendue, q.attendue); assert.equal(r.unite, q.unite);
     }
   }
   caps.forEach(c => assert.ok(couvertes.has(c), `${chap} : aucune question pour la capacité « ${c} »`));
   assert.ok(plusLongue <= Math.ceil(nbQcm / 2), `${chap} : la bonne réponse est trop souvent la plus longue (${plusLongue}/${nbQcm})`);
 }
 console.log(`directBanque.test.mjs : OK (${nbQ} questions)`);
+
+assert.deepEqual(separerDonnee('A.\nOn donne : x = 1.\nB ?'), { enonce: 'A.\nB ?', donnee: 'x = 1.' });
+assert.deepEqual(separerDonnee('Sans relation'), { enonce: 'Sans relation', donnee: null });
+console.log('séparation de la relation OK');

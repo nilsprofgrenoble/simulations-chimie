@@ -60,3 +60,11 @@ assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '37:p
 assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '34:autre', reussi: true, maj: '2026-11-30T08:00:00+00:00' }], dans), false);
 assert.equal(conseilFait({ cree_le: '2026-11-29T10:00:00+00:00' }, [{ cle: '37:prevoir:diametre', reussi: false, maj: '2026-11-30T08:00:00+00:00' }], dans), false);
 console.log('direct.test.mjs : bilans OK');
+
+import { cibleConseil } from './directCalculs.js';
+const exs = [{ cle: 'a', comp: 'ANA', niveau: 2 }, { cle: 'b', comp: "S'APP", niveau: 1 }, { cle: 'c', comp: 'VAL', niveau: 1 }];
+assert.equal(cibleConseil(exs, new Set()).exo.cle, 'b');
+assert.equal(cibleConseil(exs, new Set(['b'])).exo.cle, 'c');
+assert.equal(cibleConseil(exs, new Set(['a', 'b', 'c'])).type, 'refaire');
+assert.equal(cibleConseil([], new Set()).type, 'parcours');
+console.log('direct.test.mjs : cibles OK');

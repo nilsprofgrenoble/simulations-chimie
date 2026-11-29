@@ -107,8 +107,17 @@ for (const [chapitre, B] of Object.entries(BANQUE_DIRECT)) {
 }
 
 // Question de la banque → ligne prête à être ajoutée à une séance (propositions mélangées sauf fixe: true)
+// Sépare du texte la ligne « On donne : … » (la relation) : elle est masquée par défaut, le professeur la montre d'un clic
+export function separerDonnee(enonce) {
+  const lignes = String(enonce).split('\n'), i = lignes.findIndex(l => /^On donne\s*:/.test(l));
+  if (i < 0) return { enonce, donnee: null };
+  const donnee = lignes[i].replace(/^On donne\s*:\s*/, '').trim();
+  return { enonce: lignes.filter((_, k) => k !== i).join('\n').trim(), donnee };
+}
+
 export function versQuestion(bq, hasard = Math.random) {
-  const base = { type: bq.type, enonce: bq.enonce, explication: bq.explication || null, figure: bq.figure || null, chapitre: bq.chapitre || null, theme: bq.theme || null };
+  const sep = separerDonnee(bq.enonce);
+  const base = { type: bq.type, enonce: sep.enonce, donnee: sep.donnee, explication: bq.explication || null, figure: bq.figure || null, chapitre: bq.chapitre || null, theme: bq.theme || null };
   if (bq.type === 'qcm') {
     const m = bq.fixe ? { choix: bq.choix, bonne: bq.bonne } : melanger(bq.choix, bq.bonne, hasard);
     return { ...base, choix: m.choix, bonne: m.bonne };
