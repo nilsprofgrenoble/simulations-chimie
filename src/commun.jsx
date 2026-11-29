@@ -564,7 +564,7 @@ export function CarteParcours({ etapes, etat, setEtat, fin }) {
 // À son affichage, la carte est rangée dans « Mes fiches » (Mon compte) : l'élève la retrouve, la relit et l'imprime pour réviser.
 export function ARetenir({ titre = 'À RETENIR', children, sansFiche = false, titreEtape, capture = true, rangee = null, ordre, repliable = false }) {
   const contenu = useRef(null);
-  const [ouvertCarte, setOuvertCarte] = useState(true);   // carte du parcours : l'élève peut la replier pour libérer de la place (le contenu reste dans la page : la fiche le lit toujours)
+  const [ouvertCarte, setOuvertCarte] = useState(!repliable);   // carte du parcours : l'élève peut la replier pour libérer de la place (le contenu reste dans la page : la fiche le lit toujours)
   const replie = repliable && !ouvertCarte;
   const [, relire] = useState(0);
   const [zoom, setZoom] = useState(null);   // schéma agrandi (code SVG) : sur téléphone, les textes des schémas sont petits, on les agrandit au toucher
