@@ -85,7 +85,6 @@ export function SimulationLaser() {
         <SvgProprietes/>
         <ul style={puces}>
           <li>Un laser émet un faisceau <strong>monochromatique</strong> (une seule couleur), <strong>directif</strong> (il s’ouvre à peine) et à <strong>éclairement élevé</strong> (flux concentré sur une petite surface).</li>
-          <li>Exemple : 4 mW dans un faisceau de 2 mm de diamètre éclaire beaucoup plus qu’une lampe de 4 mW qui éclaire une pièce.</li>
           <li>Moyen de s’en souvenir : <strong>« une couleur, une direction, un point brillant »</strong>.</li>
         </ul></>,
       texte: <>L’<strong>éclairement</strong> <strong>E</strong> est la puissance reçue par mètre carré (W/m²) : <strong>E = φ ÷ S</strong>, avec φ en watts et S en m². Rappels : φ = <strong>4,0 mW = 0,0040 W</strong> et S = <strong>{nbf(S1_L, 2)} mm²</strong> = {nbf(S1_L, 2)} × 10⁻⁶ m² (1 mm² = 10⁻⁶ m²).</>,
@@ -99,7 +98,6 @@ export function SimulationLaser() {
         <SvgSection/>
         <ul style={puces}>
           <li>La section est un disque : <strong>S = π D² ÷ 4</strong> (D en mm, S en mm², 1 mm² = 10⁻⁶ m²) ; l’éclairement est <strong>E = φ ÷ S</strong>.</li>
-          <li>Exemple : 2 mW dans un faisceau de 1,0 mm de diamètre : S ≈ 0,785 mm², E ≈ 2 500 W/m².</li>
           <li>Moyen de s’en souvenir : <strong>« diamètre ÷ 2, éclairement × 4 »</strong>.</li>
         </ul></>,
       texte: <>Le faisceau s’ouvre très légèrement : son diamètre augmente de <strong>0,10 mm par mètre</strong> (divergence θ = 0,10 mrad), soit <strong>D = 2,0 + 0,10 × L</strong> (D en mm, L en m). Le mur est maintenant à <strong>L = {P.L} m</strong>. Le flux reste φ = 4,0 mW = 0,0040 W.</>,
@@ -113,7 +111,6 @@ export function SimulationLaser() {
         <SvgDistLaser/>
         <ul style={puces}>
           <li>Le faisceau laser garde une section <strong>presque constante</strong> : son éclairement diminue très peu avec la distance, alors que celui d’une lampe ponctuelle est divisé par 25 quand la distance est multipliée par 5.</li>
-          <li>Exemple : diamètre de 2,0 mm au départ et 2,5 mm à 5 m, soit un éclairement divisé par 1,6 seulement.</li>
           <li>Moyen de s’en souvenir : <strong>« la lampe s’étale, le laser reste fin »</strong>.</li>
         </ul></>,
       texte: <>L’<strong>énergie</strong> <strong>Q</strong> reçue par une cible est le produit du flux par la durée d’exposition <strong>Δt</strong> : <strong>Q = φ × Δt</strong> (Q en joules, φ en watts, Δt en secondes). Le faisceau (φ = <strong>0,0040 W</strong>) tombe sur une cible pendant <strong>Δt = 0,25 s</strong>.</>,
@@ -133,7 +130,6 @@ export function SimulationLaser() {
         <SvgEnergie/>
         <ul style={puces}>
           <li>L’énergie reçue est <strong>Q = φ × Δt</strong> (J = W × s) ; pour une énergie voulue, <strong>Δt = Q ÷ φ</strong>.</li>
-          <li>Exemple : 20 mW pendant 2,0 s donnent 40 mJ ; 1 mW pendant 1 s donne 1 mJ.</li>
           <li>Moyen de s’en souvenir : <strong>« watts × secondes = joules »</strong>.</li>
         </ul></>,
       texte: <>Un curseur de distance et des mesures apparaissent. Pour l’œil, une norme <strong>(valeurs inventées pour la simulation)</strong> limite l’éclairement à <strong>10 W/m²</strong> quand l’exposition dure plus de 0,25 s. Rappel : le faisceau de départ (L = 0 m, D = {nbf(P.d, 1)} mm) a un éclairement E = <strong>{nbf(E1_L, 0)} W/m²</strong>.</>,
@@ -157,7 +153,6 @@ export function SimulationLaser() {
         <SvgNorme/>
         <ul style={puces}>
           <li>Une norme donne <strong>E max</strong> (durée &gt; 0,25 s) et <strong>H max</strong> (durée ≤ 0,25 s) ; on en déduit <strong>Δt max = H ÷ E</strong>.</li>
-          <li>Exemple : E = 500 W/m² et H = 2,5 J/m² donnent Δt max = 2,5 ÷ 500 = 5,0 ms. (Valeurs de la norme inventées.)</li>
           <li>Moyen de s’en souvenir : <strong>« plus E est grand, plus la durée permise est courte »</strong>.</li>
         </ul></>,
       texte: <>Quand une lumière vive arrive sur l’œil, la paupière se ferme par réflexe, mais ce <strong>réflexe palpébral</strong> dure environ <strong>0,25 s</strong> (250 ms). Rappel : la durée maximale d’exposition trouvée est Δt max ≈ <strong>{nbf(DTMAX, 1)} ms</strong>.</>,
@@ -177,7 +172,6 @@ export function SimulationLaser() {
         <SvgClasses/>
         <ul style={puces}>
           <li>La classe d’un laser visible dépend de son flux : <strong>2 (≤ 1 mW), 3R (jusqu’à 5 mW), 3B (jusqu’à 500 mW), 4 (au-delà)</strong> ; plus la classe est élevée, plus le risque est grand.</li>
-          <li>Exemple : 4,0 mW donne la classe 3R ; avec la norme de la simulation, la durée maximale d’exposition de l’œil est de l’ordre de 2 ms.</li>
           <li>Moyen de s’en souvenir : <strong>« ne jamais regarder le faisceau, ni son reflet »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que le faisceau laser concentre son flux sur une petite section (E = φ ÷ S), qu’il s’élargit très peu avec la distance, que l’énergie reçue est Q = φ × Δt, comment une norme donne la durée maximale d’exposition de l’œil, et les consignes de sécurité. Explorez avec d’autres lasers, ou relevez les défis.</> },

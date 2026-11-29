@@ -144,7 +144,6 @@ export function SimulationPhoton() {
         {FLambda}
         <ul style={liste}>
           <li>Dans le vide : λ = c ÷ ν, avec c = 3,00{NB}×{NB}10⁸{NB}m·s⁻¹ ; λ en mètres, ν en hertz.</li>
-          <li>Exemple : ν = 1,0{NB}GHz donne λ = 0,30{NB}m.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « l’une monte, l’autre descend ».</li>
           <li><strong>Idée fausse</strong> : « plus la fréquence est grande, plus la longueur d’onde est grande ». <strong>Vrai</strong> : λ et ν varient en sens contraire.</li>
         </ul></>,
@@ -157,7 +156,6 @@ export function SimulationPhoton() {
         {FLogCarte}
         <ul style={liste}>
           <li>Sur une échelle logarithmique, les pas réguliers sont des <strong>multiplications</strong>, pas des additions.</li>
-          <li>Exemple : de 1{NB}mm à 1{NB}µm, trois traits : 1 mm → 100 µm → 10 µm → 1 µm (÷ 10 à chaque trait).</li>
           <li><strong>Moyen de s’en souvenir</strong> : « on compte les facteurs 10, pas les unités ».</li>
           <li><strong>Idée fausse</strong> : « le milieu de l’axe, entre 1 mm et 1 µm, vaut 0,5 mm ». <strong>Vrai</strong> : il vaut environ 30 µm.</li>
         </ul></>,
@@ -176,7 +174,6 @@ export function SimulationPhoton() {
         <div style={{ textAlign: 'center', fontSize: 13.5, margin: '6px 0 0' }}><strong>radio · micro-ondes · infrarouge · visible · ultraviolet · X · gamma</strong></div>
         <ul style={liste}>
           <li>Du plus grand λ (haut) au plus petit (bas) ; les bornes sont des repères conventionnels.</li>
-          <li>Exemple : le wifi (2,4{NB}GHz) est dans les micro-ondes.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « infra = en dessous du rouge, ultra = au-delà du violet ».</li>
           <li><strong>Idée fausse</strong> : « les rayons X ont de grandes longueurs d’onde ». <strong>Vrai</strong> : leur λ est très petite (moins de 10{NB}nm).</li>
         </ul></>,
@@ -209,7 +206,6 @@ export function SimulationPhoton() {
         {FLamNu}
         <ul style={liste}>
           <li>Convertir AVANT de calculer : λ en mètres, ν en hertz.</li>
-          <li>Exemple : ν = 2,0{NB}GHz = 2,0{NB}×{NB}10⁹{NB}Hz donne λ = 0,15{NB}m.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « nano = milliardième (× 10⁻⁹) ; giga = milliard (× 10⁹) ».</li>
           <li><strong>Idée fausse</strong> : « 5 GHz = 5 × 10⁶ Hz ». <strong>Vrai</strong> : 5 GHz = 5 × 10⁹ Hz.</li>
         </ul></>,
@@ -221,7 +217,6 @@ export function SimulationPhoton() {
         <SvgModeles/>
         <ul style={liste}>
           <li>L’onde (λ, ν) décrit la propagation ; les photons (énergie E) décrivent les échanges d’énergie.</li>
-          <li>Exemple : le même laser vert se décrit par une onde ou par un flux de photons.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « une lumière, deux descriptions qui se complètent ».</li>
           <li><strong>Idée fausse</strong> : « un photon est une petite bille de matière ». <strong>Vrai</strong> : c’est un modèle, un « grain » d’énergie lumineuse.</li>
         </ul></>,
@@ -249,7 +244,6 @@ export function SimulationPhoton() {
         {FEnergie}
         <ul style={liste}>
           <li>h = 6,63{NB}×{NB}10⁻³⁴{NB}J·s ; 1{NB}eV = 1,60{NB}×{NB}10⁻¹⁹{NB}J ; E en joules puis ÷ 1,60{NB}×{NB}10⁻¹⁹ pour les eV.</li>
-          <li>Exemple : un photon de 1,60{NB}×{NB}10⁻¹⁹{NB}J vaut 1,00{NB}eV.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « ν grande, E grande ; λ grande, E petite ».</li>
           <li><strong>Idée fausse</strong> : « une source plus puissante émet des photons plus énergétiques ». <strong>Vrai</strong> : la puissance change le nombre de photons, pas l’énergie de chacun.</li>
         </ul></>,

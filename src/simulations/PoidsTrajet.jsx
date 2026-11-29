@@ -90,7 +90,6 @@ export function SimulationPoidsTrajet() {
         <SvgPerp/>
         <ul style={puces}>
           <li>Une force <strong>perpendiculaire à la trajectoire</strong> a un travail <strong>nul</strong> : δW = F · dl = 0.</li>
-          <li>Exemple : la tension d’une ficelle qui fait tourner une balle en cercle ; la réaction d’un support sans frottement.</li>
           <li>Moyen de s’en souvenir : <strong>« à angle droit, pas de travail »</strong>.</li></ul></>,
       texte: <>Le poids est vertical, dirigé vers le bas. Un travail est <strong>moteur</strong> si la force agit dans le sens du déplacement (l’énergie cinétique du système augmente), <strong>résistant</strong> si elle s’y oppose (elle diminue). Le chariot part de A ({zTxt('A')}) et descend jusqu’à B ({zTxt('B')}).</>,
       tache: { type: 'qcm', q: 'Sur le trajet A → B, le travail du poids est :', ...QCM.descente,
@@ -123,7 +122,6 @@ export function SimulationPoidsTrajet() {
         <SvgPoids/>
         <ul style={puces}>
           <li>Le <strong>travail du poids</strong> vaut <strong>m × g × (z départ − z arrivée)</strong> : il ne dépend que de la <strong>variation d’altitude</strong>.</li>
-          <li>Exemple : 1,0 kg qui descend de 2,0 m reçoit environ +20 J ; s’il remonte de 2,0 m, son poids a un travail de −20 J.</li>
           <li>Moyen de s’en souvenir : <strong>« descendre : moteur, monter : résistant »</strong>.</li></ul></>,
       texte: <>Un second rail, plus long et beaucoup plus tortueux, relierait lui aussi A à C. Il passerait par des points plus hauts et plus bas que B, mais partirait de A et arriverait en C.</>,
       tache: { type: 'qcm', q: 'Par rapport au rail actuel, le travail du poids de A à C serait :', ...QCM.indep,
@@ -138,7 +136,6 @@ export function SimulationPoidsTrajet() {
         <SvgIndep/>
         <ul style={puces}>
           <li>Le travail du poids est le <strong>même</strong> pour tous les trajets qui relient les mêmes points ; il est <strong>nul</strong> sur un trajet <strong>fermé</strong>.</li>
-          <li>Exemple : une balle qui revient à sa main après avoir été lancée : son poids a un travail total nul.</li>
           <li>Moyen de s’en souvenir : <strong>« seules comptent l’altitude de départ et celle d’arrivée »</strong>.</li></ul></>,
       texte: <>Le rail frotte maintenant : la réaction n’est plus perpendiculaire. Elle a une composante tangente au rail, le <strong>frottement f</strong>, de valeur constante et <strong>toujours opposée au mouvement</strong>. Le chariot descend de A à B, puis remonte de B à A.</>,
       tache: { type: 'qcm', q: 'Quel est le travail de la force de frottement sur la remontée de B à A ?', ...QCM.frott,

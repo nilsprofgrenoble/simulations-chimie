@@ -176,7 +176,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li>Loi des mailles : <strong>E = u_R + u_C</strong>, avec u_R = R × i et i = C × <FormuleEnLigne>{duC}</FormuleEnLigne>.</li>
           <li>Équation de la charge : {FEquCharge}C’est une équation différentielle du premier ordre, à coefficients constants.</li>
-          <li>Exemple : E = 6,0 V, R = 10 kΩ, C = 10 µF ; le coefficient RC de la dérivée est un temps.</li>
           <li>Moyen de s’en souvenir : <strong>« E = tension du résistor + tension du condensateur »</strong>. Idée fausse : « u_C vaut E dès le début ». Vrai : u_C part de 0 et ne varie pas brusquement.</li>
         </ul></>,
       texte: <>La solution est la somme d’une solution particulière (la constante u_C = E) et de la solution de l’équation sans second membre, de la forme A × {eRC}, où A est une constante :{FSolGen}La constante A est fixée par la condition initiale : le condensateur est déchargé, donc u_C(0) = 0.</>,
@@ -222,7 +221,6 @@ export function SimulationCircuitRC() {
         <ul style={ULS}>
           <li><strong>τ = R × C</strong> : ohm × farad = <strong>seconde</strong> (en pratique kΩ × µF = ms).</li>
           <li>Charge : à t = τ, u_C = <strong>63 %</strong> de E ; la tangente à l’origine coupe l’asymptote E à t = τ ; à t = 5τ, <strong>99 %</strong> : la charge est pratiquement terminée.</li>
-          <li>Exemple : R = 4,7 kΩ, C = 22 µF, τ = 103 ms, donc durée de charge ≈ 5τ ≈ 0,5 s.</li>
           <li>Moyen de s’en souvenir : <strong>« τ : 63 en charge, 37 en décharge, et 63 + 37 = 100 »</strong>. Idée fausse : « plus de résistance, charge plus rapide ». Vrai : τ = R × C augmente avec R : la charge est plus lente.</li>
         </ul></>,
       texte: <>La courbe de l’intensité i(t) est apparue sous celle de u_C (sans graduation sur son axe vertical). Les repères τ et 63 % sont tracés. Au tout début de la charge, à t = 0, le condensateur est déchargé : u_C(0) = 0. Appliquez la loi des mailles E = u_R + u_C à cet instant, avec E = 6,0{NB}V et R = 4,7{NB}kΩ.</>,

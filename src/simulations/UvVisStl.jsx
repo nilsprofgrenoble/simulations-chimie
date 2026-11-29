@@ -87,7 +87,6 @@ export function SimulationUvVisibleStl() {
         <SvgCouleurCarte/>
         <ul style={ULS}>
           <li>Une solution colorée absorbe une partie de la lumière blanche ; la couleur qu’on voit est la <strong>couleur complémentaire</strong> de la lumière absorbée (couples approximatifs).</li>
-          <li>Exemple de la simulation : la solution jaune absorbe surtout le violet-bleu et laisse passer le reste.</li>
           <li>Moyen de s’en souvenir : <strong>« on voit ce qui n’est pas absorbé »</strong>. Idée fausse : « une solution jaune absorbe le jaune ». Vrai : elle absorbe la couleur complémentaire (violet-bleu).</li>
         </ul></>,
       texte: <>Un curseur apparaît sur le spectre : déplacez-le pour lire, en chaque point, la longueur d’onde λ et l’absorbance A (zone Mesures). La longueur d’onde λ_max du <strong>maximum d’absorption</strong> est une caractéristique de l’espèce qui absorbe.</>,
@@ -107,7 +106,6 @@ export function SimulationUvVisibleStl() {
         <SvgEnergieCarte/>
         <ul style={ULS}>
           <li>Un photon de longueur d’onde λ a l’énergie {FE} (λ en m, E en J) ; 1{NB}eV = 1,60×10⁻¹⁹{NB}J. Plus λ est courte, plus le photon est énergétique : UV &gt; visible &gt; IR.</li>
-          <li>Exemple de la simulation : un photon de {lmax(U)}{NB}nm a une énergie de {nbs(E0, 3)}{NB}eV ; une solution absorbe les photons dont l’énergie correspond à une transition de ses électrons.</li>
           <li>Moyen de s’en souvenir : <strong>« petite longueur d’onde, grande énergie »</strong>. Idée fausse : « le rouge est plus énergétique que le violet ». Vrai : c’est le contraire, le violet a la plus petite λ du visible.</li>
         </ul></>,
       texte: <>Les colorants autorisés dans cette boisson figurent dans le tableau, avec leur valeur tabulée de λ_max (valeurs typiques, ordres de grandeur issus de tables : elles varient un peu avec le solvant et la source). Une espèce est identifiée quand la valeur lue sur le spectre est proche de la valeur tabulée de l’une des espèces candidates. Vous avez lu λ_max ≈ {lmax(U)}{NB}nm à une vingtaine de nanomètres près.</>,
@@ -120,7 +118,6 @@ export function SimulationUvVisibleStl() {
         <SvgEmpreinteCarte/>
         <ul style={ULS}>
           <li>Le spectre A = f(λ) est propre à chaque espèce ; la longueur d’onde <strong>λ_max</strong> du maximum la caractérise. Pour identifier une espèce, on lit λ_max puis on la compare aux valeurs tabulées des espèces candidates.</li>
-          <li>Exemple de la simulation : tartrazine (jaune) et jaune orangé S (orange) ont des λ_max différentes ({lmax('tartrazine')}{NB}nm et {lmax('jaune')}{NB}nm).</li>
           <li>Moyen de s’en souvenir : <strong>« λ_max = carte d’identité de l’espèce »</strong>. Idée fausse : « la couleur suffit à identifier ». Vrai : deux espèces de couleurs voisines se distinguent par leur λ_max.</li>
         </ul></>,
       texte: <>On revient à la boisson jaune : la tartrazine est identifiée. Pour déterminer sa concentration, on mesure A à une longueur d’onde fixée. Déplacez le curseur pour comparer l’absorbance au sommet de la courbe et plus loin, par exemple vers 550{NB}nm.</>,
@@ -153,7 +150,6 @@ export function SimulationUvVisibleStl() {
         <SvgEtalonnageCarte/>
         <ul style={ULS}>
           <li>On mesure A de plusieurs solutions étalons (c connues) à λ_max : les points sont alignés avec l’origine, A = k × c. Pour un échantillon, on mesure A, puis <strong>c = <Frac haut={<>A</>} bas={<>k</>} /></strong> (ou lecture sur la droite).</li>
-          <li>Exemple de la simulation : k = {nbs(KAJ, 3)} L/µmol ; un sirop d’absorbance {nbf(G.Ax, 3)} a la concentration trouvée à l’étape précédente.</li>
           <li>Moyen de s’en souvenir : <strong>« on mesure A, on lit c sur la droite »</strong>. Idée fausse : « il suffit d’un seul étalon ». Vrai : plusieurs étalons permettent de vérifier l’alignement et d’encadrer la valeur de l’échantillon.</li>
         </ul></>,
       texte: <>Un graphique apparaît : absorbance de la tartrazine à λ_max = {lmax(U)}{NB}nm en fonction de la concentration c. Les tirets prolongent la droite A = ε × l × c ; le trait plein est l’absorbance que mesure l’appareil. Faites varier c (de 0 à 120{NB}µmol/L) et observez les deux courbes.</>,
@@ -178,7 +174,6 @@ export function SimulationUvVisibleStl() {
         <SvgValiditeCarte/>
         <ul style={ULS}>
           <li>La loi {FBeer}n’est valable que : pour une <strong>solution diluée</strong>, avec une <strong>lumière monochromatique</strong>, sans réaction du soluté avec le solvant, et pour <strong>A ≲ 1,5 à 2</strong> (limite du modèle de cette simulation ; en pratique, on vérifie le domaine de linéarité sur la droite d’étalonnage).</li>
-          <li>Exemple de la simulation : au-delà de A ≈ 2, l’absorbance mesurée s’écarte de la droite ; on dilue d’un facteur connu F, on mesure, puis c = F × c′.</li>
           <li>Moyen de s’en souvenir : <strong>« A ≲ 2, sinon on dilue »</strong>. Idée fausse : « la droite A = ε × l × c vaut pour toutes les concentrations ». Vrai : elle n’est utilisable que dans son domaine.</li>
         </ul></>,
       texte: <>Vous savez relier l’énergie d’un photon à la longueur d’onde, lire un spectre UV-visible, identifier une espèce avec λ_max et des valeurs tabulées, établir une droite d’étalonnage et l’utiliser pour doser (avec une dilution si A est trop grande), et citer les limites de cette méthode. Passez à l’exploration (autres espèces, cuves, longueurs d’onde, spectres superposés) ou tentez les deux défis.</>, tache: null },

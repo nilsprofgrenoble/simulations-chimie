@@ -118,7 +118,6 @@ export function SimulationQuantiteMatiere() {
         <SvgMole/>
         <ul style={liste}>
           <li><strong>1 mol = 6,02 × 10²³ entités</strong> (atomes, molécules, ions). Constante d’Avogadro : N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</li>
-          <li>Exemple de la simulation : 1 mol de molécules d’eau = 6,02 × 10²³ molécules ; 2 mol = 1,20 × 10²⁴ molécules.</li>
           <li><strong>Idée fausse</strong> : « une mole, c’est une masse ». <strong>Vrai</strong> : c’est un nombre d’entités. Comme la douzaine, mais en bien plus grand.</li>
         </ul></> },
     { id: 'mgluc', titre: 'Une molécule plus grosse', focus: ['scene', 'tableau'],
@@ -139,7 +138,6 @@ export function SimulationQuantiteMatiere() {
         {FMsomme}
         <ul style={liste}>
           <li><strong>M = masse d’une mole</strong>, en g/mol, lue dans le tableau périodique pour un atome. Molécule : somme des M des atomes, chacun multiplié par son indice.</li>
-          <li>Exemple de la simulation : M(H₂O) = 2 × 1,0 + 16,0 = 18,0 g/mol.</li>
           <li><strong>Idée fausse</strong> : « une mole pèse toujours pareil ». <strong>Vrai</strong> : même nombre d’entités, mais masse différente selon l’espèce. Un ion : on néglige la masse des électrons (M(Na⁺) ≈ M(Na)).</li>
         </ul></> },
     { id: 'nmg', titre: 'Un comprimé de vitamine C', focus: ['scene'],
@@ -204,7 +202,6 @@ export function SimulationQuantiteMatiere() {
         <SvgChemins/>
         <ul style={liste}>
           <li><strong>On choisit la relation selon ce qu’on connaît</strong> : m (solide ou liquide pesé), V d’un gaz avec V<sub>m</sub>, V d’un liquide avec ρ.</li>
-          <li>Exemple de la simulation : 20,0 mL d’éthanol → 15,8 g → 0,34 mol. Pour un mélange : un calcul par constituant.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « je regarde l’unité de ce que j’ai : g, L ou mL ». <strong>Idée fausse</strong> : plus de masse = plus de moles.</li>
         </ul></> },
   ];

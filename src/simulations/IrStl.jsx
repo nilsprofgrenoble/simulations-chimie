@@ -91,7 +91,6 @@ export function SimulationIrStl() {
       retenirTitre: 'À RETENIR : LE PHOTON INFRAROUGE',
       retenir: <><SvgEnergieCarte/><ul style={ULS}>
         <li>Nombre d’onde <strong>σ = <Frac haut={<>1</>} bas={<>λ</>} /></strong> (cm⁻¹) ; énergie d’un photon <strong>E = <Frac haut={<>h × c</>} bas={<>λ</>} /></strong>. Un photon IR est bien moins énergétique qu’un photon visible ou UV.</li>
-        <li>Exemple : à λ = 5,00 µm (σ = 2000 cm⁻¹), E ≈ {nbf(E5, 2)} eV, contre environ 3 eV dans le visible bleu : le photon IR fait <strong>vibrer</strong> les liaisons, le photon UV-visible fait changer d’état les électrons.</li>
         <li>Moyen de s’en souvenir : <strong>« grand nombre d’onde, grande énergie »</strong>. Idée fausse : « une grande longueur d’onde, c’est plus d’énergie ». Vrai : l’énergie varie en <Frac haut={<>1</>} bas={<>λ</>} />.</li></ul></>,
       texte: <>Un photon infrarouge n’a pas assez d’énergie pour modifier les électrons d’une molécule, mais il peut mettre ses <strong>liaisons en vibration</strong> : on peut les imaginer comme deux atomes reliés par un ressort. Une liaison absorbe les photons dont l’énergie correspond à sa vibration : cela donne une <strong>bande d’absorption</strong>, à un nombre d’onde σ propre à chaque liaison. Choisissez la liaison C–H, puis la liaison C=O, et comparez la vibration et la position de la bande.</>,
       tache: { type: 'qcm', q: 'Les photons absorbés par la liaison C–H (σ ≈ 2950 cm⁻¹) sont, par rapport à ceux de la liaison C=O (σ ≈ 1715 cm⁻¹)…', ...QCM_VIB,
@@ -132,7 +131,6 @@ export function SimulationIrStl() {
       retenirTitre: 'À RETENIR : LIRE UNE BANDE',
       retenir: <><FLireBande/><ul style={ULS}>
         <li>Pour chaque bande, trois questions : <strong>où ?</strong> (la position σ), <strong>comment ?</strong> (fine, large, très large), <strong>combien ?</strong> (forte, moyenne, faible).</li>
-        <li>Exemple : O–H d’un alcool, large et forte, entre 3200 et 3700 cm⁻¹.</li>
         <li>Moyen de s’en souvenir : <strong>« où, comment, combien »</strong>.</li></ul></>,
       texte: <>Voici l’échantillon C. Une bande <strong>très large</strong> s’étale d’environ 2500 à 3300{NB}cm⁻¹, avec un petit pic fin de C–H par-dessus.</>,
       tache: { type: 'qcm', q: 'À quelle liaison attribuer la bande très large ?', ...Q.acide,

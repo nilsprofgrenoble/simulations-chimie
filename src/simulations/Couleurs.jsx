@@ -105,7 +105,6 @@ export function SimulationCouleurs() {
         <SvgAdditive/>
         <ul style={liste}>
           <li><strong>Synthèse additive</strong> : on ajoute des lumières (écrans, projecteurs). Primaires : <strong>rouge, vert, bleu</strong>.</li>
-          <li>Exemple : rouge + vert = jaune ; les trois ensemble = blanc ; aucune lumière = noir.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « additive : on ajoute, on éclaircit ».</li>
           <li><strong>Idée fausse</strong> : « rouge + vert = marron, comme avec des peintures ». <strong>Vrai</strong> : avec des lumières, rouge + vert = jaune.</li>
         </ul></>,
@@ -117,7 +116,6 @@ export function SimulationCouleurs() {
         <SvgComplementaires/>
         <ul style={liste}>
           <li>Deux couleurs sont <strong>complémentaires</strong> si leurs lumières, ajoutées, donnent du blanc : rouge–cyan, vert–magenta, bleu–jaune.</li>
-          <li>Exemple : bleu + jaune (= rouge + vert) = rouge + vert + bleu = blanc.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « la complémentaire d’une primaire, ce sont les deux autres ensemble ».</li>
           <li><strong>Idée fausse</strong> : « la complémentaire du bleu est le rouge ». <strong>Vrai</strong> : c’est le jaune (rouge + vert).</li>
         </ul></>,
@@ -135,7 +133,6 @@ export function SimulationCouleurs() {
         <SvgSoustractive/>
         <ul style={liste}>
           <li><strong>Synthèse soustractive</strong> : filtres, encres ou peintures <strong>retirent</strong> des radiations à une lumière blanche. Primaires : <strong>cyan, magenta, jaune</strong>.</li>
-          <li>Exemple : jaune + cyan = vert ; les trois = noir.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « soustractive : on retire, on assombrit ».</li>
           <li><strong>Idée fausse</strong> : « deux filtres donnent plus de lumière qu’un seul ». <strong>Vrai</strong> : chaque filtre ajouté laisse passer moins de lumière.</li>
         </ul></>,
@@ -147,7 +144,6 @@ export function SimulationCouleurs() {
         <SvgModeles/>
         <ul style={liste}>
           <li>Source qui <strong>émet</strong> de la lumière : synthèse <strong>additive</strong> (R, V, B). Matière qui <strong>absorbe</strong> de la lumière blanche : synthèse <strong>soustractive</strong> (C, M, J).</li>
-          <li>Exemple : un écran de téléphone s’explique en additif ; une imprimante (cyan, magenta, jaune, noir) en soustractif.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « je regarde une source : j’additionne ; je regarde une surface : je soustrais ».</li>
           <li><strong>Idée fausse</strong> : « un seul modèle suffit pour toutes les situations ». <strong>Vrai</strong> : on choisit le modèle selon la situation.</li>
         </ul></>,
@@ -159,7 +155,6 @@ export function SimulationCouleurs() {
         <SvgObjet/>
         <ul style={liste}>
           <li>Lumière diffusée = lumière reçue <strong>moins</strong> lumière absorbée : l’œil ne voit que ce que l’objet <strong>renvoie</strong>. Un objet rouge diffuse le rouge et absorbe le vert et le bleu (dans le modèle idéal à trois bandes, il absorbe la complémentaire de sa couleur).</li>
-          <li>Exemple : le citron (jaune) absorbe le bleu ; sous une lumière rouge, il paraît rouge.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « on ne voit que ce qui est renvoyé ».</li>
           <li><strong>Idée fausse</strong> : « un objet a une couleur propre, toujours la même ». <strong>Vrai</strong> : sa couleur dépend de la lumière qui l’éclaire.</li>
         </ul></>,
@@ -171,7 +166,6 @@ export function SimulationCouleurs() {
         <SvgPhenomenes/>
         <ul style={liste}>
           <li><strong>Absorbée</strong> : l’énergie lumineuse est transformée en chaleur. <strong>Diffusée</strong> : renvoyée dans toutes les directions (on voit l’objet). <strong>Transmise</strong> : elle traverse un milieu transparent.</li>
-          <li>Exemple : un verre vert transmet le vert et absorbe le rouge et le bleu.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « absorbé = chaleur, diffusé = vu, transmis = traversé ».</li>
           <li><strong>Idée fausse</strong> : « un filtre coloré ajoute de la couleur à la lumière ». <strong>Vrai</strong> : il ne fait que retirer des radiations.</li>
         </ul></>,

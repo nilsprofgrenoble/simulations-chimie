@@ -72,7 +72,6 @@ export function SimulationStereoisomeres() {
         <SvgNombre/>
         <ul style={puces}>
           <li>Chaque carbone asymétrique a <strong>deux configurations</strong>, R ou S : avec n carbones asymétriques, il y a au plus <strong>2ⁿ stéréoisomères</strong> (si les carbones asymétriques ont des substituants différents ; sinon il peut y en avoir moins, voir le composé méso).</li>
-          <li>Exemple : 2 carbones asymétriques, 4 stéréoisomères ; 3 carbones, 8.</li>
           <li>Moyen de s’en souvenir : <strong>« chaque carbone asymétrique double le nombre de possibilités »</strong>.</li>
         </ul></>,
       texte: <>La molécule A est <strong>{nom(A)}</strong>. Le dessin de droite est son <strong>image dans un miroir</strong> : à chaque carbone, ce qui était à gauche passe à droite (les coins pleins restent des coins pleins). C’est un autre stéréoisomère de la même formule.</>,

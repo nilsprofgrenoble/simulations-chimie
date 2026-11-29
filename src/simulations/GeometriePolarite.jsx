@@ -129,7 +129,6 @@ export function SimulationGeometriePolarite() {
         <SvgCram/>
         <ul style={liste}>
           <li><strong>Trait plein</strong> : dans le plan de la feuille. <strong>Triangle plein</strong> : vers l’avant. <strong>Pointillés</strong> : vers l’arrière.</li>
-          <li>Exemple de la simulation : CH₄ a 2 liaisons dans le plan, 1 devant, 1 derrière.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « plein = devant, pointillés = caché derrière ». <strong>Idée fausse</strong> : les pointillés ne signalent pas une liaison plus faible.</li>
         </ul></>,
       texte: <>Dans une liaison covalente, deux atomes partagent un doublet, mais pas toujours à égalité. L’<strong>électronégativité</strong> χ mesure la tendance d’un atome à attirer vers lui les électrons d’une liaison. Les valeurs ci-dessous sont celles du cours (échelle de Pauling arrondie à 0,1 près) ; d’autres tables donnent des valeurs un peu différentes.</>,
