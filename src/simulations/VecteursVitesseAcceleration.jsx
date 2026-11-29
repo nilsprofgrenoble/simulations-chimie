@@ -140,7 +140,7 @@ export function SimulationVecteursVA() {
         <SvgSensCarte/>
         <Ul>
           <li>Le vecteur accélération est non nul dès que le vecteur vitesse change, en norme <em>ou</em> en direction. <strong>Ralentir, c’est aussi accélérer</strong> au sens de la physique : vec(a) est alors de sens opposé à vec(v).</li>
-          <li>Moyen de s’en souvenir : <strong>« même sens : la vitesse augmente ; sens contraires : elle diminue »</strong>. Idée fausse : « a_x négative veut dire que ça ne va pas plus vite, ou que le mobile recule ». Vrai : le signe de a_x dépend de l’axe, et se compare au signe de v_x.</li>
+          <li>Moyen de s’en souvenir : <strong>« même sens : la vitesse augmente ; sens contraires : elle diminue »</strong>. Idée fausse : « a_x &lt; 0, donc le mobile ralentit ». Vrai : cela dépend du signe de v_x ; si v_x &lt; 0, le mobile accélère.</li>
         </Ul></>,
       texte: <>On sait maintenant passer de vec(OM) à vec(v) en coordonnées : v_x est la dérivée de x(t). {FVx}Le mouvement d’un chariot sur un rail droit (y = 0) est décrit par x(t) = 1,5 t² + 2,0 t (x en m, t en s). Rappel : la dérivée de a t² est 2 a t, et celle de b t est b. On cherche la vitesse à la date t = 2,0{NB}s (point M_2 de la chronophotographie).</>,
       tache: { type: 'num', q: 'Coordonnée v_x du vecteur vitesse à la date t = 2,0 s', unite: 'm/s', vrai: 8.0, tol: 0.05, affiche: v => nbf(v, 1),
@@ -153,7 +153,7 @@ export function SimulationVecteursVA() {
         <SvgSigneCarte/>
         <Ul>
           <li>Un mobile à l’arrêt <em>un instant</em> n’a pas forcément une accélération nulle : <strong>un vecteur vitesse nul n’implique pas un vecteur accélération nul</strong>. Le signe de a_x se lit par rapport à l’axe, et ce qui compte pour accélérer ou ralentir, c’est son signe comparé à celui de v_x.</li>
-          <li>Moyen de s’en souvenir : <strong>« vitesse nulle un instant, accélération non nulle »</strong>. Idée fausse : « s’il est arrêté, il n’accélère pas ». Vrai : a_x = −2,0 m/s² au sommet, comme avant et après.</li>
+          <li>Moyen de s’en souvenir : <strong>« vitesse nulle un instant, accélération non nulle »</strong>. Idée fausse : « s’il est arrêté, il n’accélère pas ». Vrai : au moment où le mobile s’arrête et repart, a_x garde sa valeur.</li>
         </Ul></>,
       texte: <>On a trouvé v_x(t) = 3,0 t + 2,0 (en m/s, t en s). De la même façon, la coordonnée a_x du vecteur accélération est la dérivée de v_x(t) : {FAx}Les vecteurs vitesse sont tracés sur la figure ; le vecteur accélération apparaîtra quand vous aurez répondu.</>,
       tache: { type: 'num', q: 'Coordonnée a_x du vecteur accélération (en m/s²)', unite: 'm/s²', vrai: 3.0, tol: 0.05, affiche: v => nbf(v, 1),

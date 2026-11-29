@@ -169,7 +169,7 @@ export function SimulationLoiNewtonThermostat() {
         <SvgCarteNewton/>
         <ul style={ULS}>
           <li><strong>Loi de Newton</strong> : φ = h S (T_ext − T), avec φ le flux <strong>reçu</strong> par le système (en W).</li>
-          <li>Système incompressible : <strong>ΔU = C ΔT = Q = φ Δt</strong> (C en J·K⁻¹).</li>
+          <li>Système incompressible, de température uniforme, avec h et T_ext constants : <strong>ΔU = C ΔT = Q = φ Δt</strong> sur une durée Δt courte, pendant laquelle φ varie peu (C en J·K⁻¹).</li>
           <li>Moyen de s’en souvenir : <strong>« l’énergie passe du chaud vers le froid, d’autant plus fort que l’écart est grand »</strong>. Idée fausse : « le flux reste constant ». Vrai : il est proportionnel à l’écart T_ext − T, donc il diminue quand T se rapproche de T_ext.</li>
         </ul></>,
       texte: <>Le flux φ dépend de T : il change dès que T change, donc le bilan précédent n’est valable que sur une durée très courte. Quand Δt tend vers 0, {eDeltaTDeltat} devient la dérivée de T et le bilan s’écrit à chaque instant :{FEquDiff}On divise par C et on pose τ = frac(C|h × S), appelé <strong>temps caractéristique</strong> (ou constante de temps).</>,

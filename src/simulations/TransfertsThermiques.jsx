@@ -114,7 +114,7 @@ export function SimulationTransfertsThermiques() {
         <SvgCarteFlux/>
         <ul style={ULS}>
           <li>Le <strong>flux thermique</strong> φ est l’énergie transférée par seconde ; il s’exprime en watts. Q en joules, Δt en secondes.</li>
-          <li>Il va du chaud vers le froid. Exemple : 3000 J transférés en 60 s donnent 50 W.</li>
+          <li>Il va du chaud vers le froid : φ = {avecIndices('frac(Q|Δt)')}.</li>
           <li>Moyen de s’en souvenir : <strong>« un watt, c’est un joule par seconde »</strong>. Idée fausse : « 7,2 kJ en 2 min donnent 3,6 W ». Vrai : convertir d’abord (7200 J, 120 s).</li>
         </ul></>,
       texte: <>Une paroi s’oppose plus ou moins au passage de l’énergie : on la caractérise par sa <strong>résistance thermique</strong> R<sub>th</sub> (en K·W⁻¹), donnée par le constructeur. Plus R<sub>th</sub> est grande, plus la paroi isole. Pour un écart de température ΔT entre les deux faces (en K) :{FR}Une fenêtre à double vitrage (1,5{NB}m²) a R<sub>th</sub> = <strong>0,24{NB}K·W⁻¹</strong>. La pièce est à <strong>20{NB}°C</strong>, l’extérieur à <strong>0{NB}°C</strong> : ΔT = 20{NB}K (un écart de 1{NB}°C est un écart de 1{NB}K).</>,
@@ -140,7 +140,7 @@ export function SimulationTransfertsThermiques() {
       retenir: <>
         <SvgCarteR/>
         <ul style={ULS}>
-          <li><strong>φ = ΔT / R<sub>th</sub></strong> : plus R<sub>th</sub> est grande, plus la paroi isole et plus le flux est faible.</li>
+          <li><strong>φ = ΔT / R<sub>th</sub></strong> (régime permanent : le même flux traverse toute la paroi) : plus R<sub>th</sub> est grande, plus la paroi isole et plus le flux est faible.</li>
           <li>ΔT doublé : φ doublé. R<sub>th</sub> doublée : φ divisé par 2. Deux changements identiques s’annulent.</li>
           <li>Moyen de s’en souvenir : <strong>« grosse résistance, petit flux »</strong>. Idée fausse : « une paroi épaisse ne laisse rien passer ». Vrai : elle laisse passer moins, jamais zéro.</li>
         </ul></>,
