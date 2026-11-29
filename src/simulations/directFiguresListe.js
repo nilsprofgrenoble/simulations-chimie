@@ -10,6 +10,7 @@ export const FIGURES_DIRECT = [
   ['paroi-couches', 'Mur à deux couches (béton et laine de verre)'],
   ['echangeur-profils', 'Profils de température de deux échangeurs (1 et 2)'],
   ['pac-schema', 'Pompe à chaleur : puissances échangées'],
+  ['diagramme-binaire', 'Diagramme isobare eau-éthanol (courbes A et B, domaines 1 à 3, point P)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
