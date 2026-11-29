@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./tamponTstlModele";
 import { QCM } from "./tamponTstlQcm";
-import { SceneTampon, SceneChoix, GrapheAjout, SvgResiste, SvgMecanisme, SvgDilution, SvgLimite, SvgDomaine, SvgChoixPrepa } from "./TamponTstlSchemas";
+import { SceneTampon, SceneChoix, GrapheAjout, SvgResiste, SvgLimite, SvgChoixPrepa } from "./TamponTstlSchemas";
 
 const SIM_ID = 141, CLE_GUIDE = 'tampon-tstl-guide-v1';
 declarerDefis(SIM_ID, [['prep', 'Préparer un tampon de pH donné'], ['ajout', 'Le pH d’un tampon après un ajout']]);
@@ -115,61 +115,25 @@ export function SimulationTamponTstl() {
         expl: 'pH = 4,9 + log(0,67) = 4,72 : le pH du tampon n’a baissé que de 0,18 unité alors que celui de l’eau avait baissé de 5 unités.', indice: 'Calculez log(0,67) avec la touche log (le résultat est négatif car 0,67 < 1), puis ajoutez-le au pKa.' } },
     { id: 'base', titre: 'Ajouter une base au tampon', focus: ['scene'],
       retenirTitre: 'À RETENIR : UN TAMPON RÉSISTE',
-      retenir: <>
-        <SvgResiste/>
-        <ul style={puces}>
-          <li>Une solution <strong>tampon</strong> garde un pH <strong>voisin</strong> quand on lui ajoute de <strong>petites quantités</strong> d’acide fort ou de base forte.</li>
-          <li>Exemple de la simulation : 1,0 mmol d’acide fort fait baisser de <strong>5 unités</strong> le pH de l’eau pure, et de <strong>0,2 unité</strong> celui du tampon.</li>
-          <li>Moyen de s’en souvenir : <strong>« le tampon amortit les chocs de pH »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgResiste/><ul style={puces}><li>Une solution <strong>tampon</strong> garde un pH <strong>voisin</strong> quand on lui ajoute de <strong>petites quantités</strong> d’acide fort ou de base forte.</li><li><strong>La base A⁻ consomme les H₃O⁺ ajoutés ; l’acide AH consomme les HO⁻ ajoutés</strong> (réactions quasi totales).</li><li>Moyen de s’en souvenir : <strong>« le tampon amortit les chocs : la base répond à l’acide, l’acide répond à la base »</strong>.</li></ul></> ,
       texte: <>Autre expérience, sur un tampon équimolaire identique (5,0 mmol de chaque forme) : on ajoute cette fois <strong>1,0 mmol d’ions HO⁻</strong> (1,0 mL d’une solution de base forte). L’eau pure qui reçoit la même quantité de base passe à pH {nbf(M.pHEau({ nBase: 1 }), 1)}.</>,
       tache: { type: 'qcm', q: 'Que devient le pH du tampon ?', ...QCM.base,
         expl: 'Les ions HO⁻ sont consommés par l’acide du couple : HO⁻ + C₂H₅COOH → C₂H₅COO⁻ + H₂O. Le rapport passe de 1 à 1,5 : le pH monte de 0,18 unité environ.', indice: 'HO⁻ est une base : quelle espèce du couple la consomme ? Comparez le résultat à ce qui s’est passé pour l’ajout d’acide.' } },
     { id: 'dilution', titre: 'Diluer un tampon', focus: ['scene'],
-      retenirTitre: 'À RETENIR : COMMENT AGIT LE TAMPON',
-      retenir: <>
-        <SvgMecanisme/>
-        <ul style={puces}>
-          <li>La <strong>base A⁻</strong> consomme les ions H₃O⁺ ajoutés ; l’<strong>acide AH</strong> consomme les ions HO⁻ ajoutés. Les deux réactions sont quasi totales.</li>
-          <li>Exemple de la simulation : 1,0 mmol de H₃O⁺ transforme 1,0 mmol de C₂H₅COO⁻ en 1,0 mmol de C₂H₅COOH.</li>
-          <li>Moyen de s’en souvenir : <strong>« la base répond à l’acide, l’acide répond à la base »</strong>.</li>
-        </ul></>,
       texte: <>Retour au tampon équimolaire de départ (pKa = {nbf(K, 1)}). On ajoute <strong>900 mL d’eau pure</strong> : le tampon est dilué <strong>10 fois</strong> (les concentrations sont divisées par 10, les quantités de matière de C₂H₅COO⁻ et de C₂H₅COOH ne changent pas).</>,
       tache: { type: 'qcm', q: 'Que devient le pH du tampon dilué ?', ...QCM.dilution,
         expl: 'Les quantités n(A⁻) et n(AH) ne changent pas, donc le rapport vaut toujours 1 : pH = pKa + log(1) = 4,9. Le volume n’intervient pas dans ce rapport.', indice: 'Dans pH = pKa + log(frac(n(A⁻)|n(AH))), le rapport dépend-il du volume de la solution ?' } },
     { id: 'limite', titre: 'Les limites du tampon', focus: ['scene'],
-      retenirTitre: 'À RETENIR : LA DILUTION NE CHANGE PAS LE pH',
-      retenir: <>
-        <SvgDilution/>
-        <ul style={puces}>
-          <li>Le pH d’un tampon ne dépend que du <strong>rapport des quantités</strong> des deux formes : <strong>diluer</strong> ne change <strong>pas</strong> le pH.</li>
-          <li>Exemple de la simulation : un tampon dilué 10 fois garde le pH du tampon de départ.</li>
-          <li>Moyen de s’en souvenir : <strong>« le volume se simplifie »</strong>.</li>
-        </ul></>,
       texte: <>On revient au tampon équimolaire non dilué : 5,0 mmol de C₂H₅COO⁻ et 5,0 mmol de C₂H₅COOH. Cette fois on ajoute une <strong>grande quantité</strong> d’acide fort : <strong>6,0 mmol</strong> d’ions H₃O⁺, c’est-à-dire plus que les 5,0 mmol de base disponibles.</>,
       tache: { type: 'qcm', q: 'Que se passe-t-il ?', ...QCM.limite,
         expl: 'Les 5,0 mmol de C₂H₅COO⁻ réagissent toutes avec 5,0 mmol de H₃O⁺ ; 1,0 mmol de H₃O⁺ reste en excès dans environ 106 mL : pH ≈ 2,0. Le tampon est épuisé : il n’a plus de base pour consommer l’acide.', indice: 'Comparez la quantité de H₃O⁺ ajoutée (6,0 mmol) à la quantité de base A⁻ disponible (5,0 mmol) : qu’arrive-t-il à ce qui dépasse ?' } },
     { id: 'equimol', titre: 'Quel tampon résiste le mieux ?', focus: ['scene', 'mesures'],
       retenirTitre: 'À RETENIR : LES LIMITES DU TAMPON',
-      retenir: <>
-        <SvgLimite/>
-        <ul style={puces}>
-          <li>Un tampon ne résiste que tant qu’il reste de la base (pour un ajout d’acide) ou de l’acide (pour un ajout de base) : au-delà, il est <strong>épuisé</strong> et le pH change brutalement.</li>
-          <li>Exemple de la simulation : pour un tampon de 4,0 mmol de chaque forme, 4,0 mmol d’acide ajouté épuisent la base.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus il y a de matière, plus le tampon dure »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgLimite/><ul style={puces}><li>Le pH ne dépend que du <strong>rapport des quantités</strong> des deux formes : <strong>diluer</strong> ne change pas le pH (le volume se simplifie), mais diminue le pouvoir tampon.</li><li>Le tampon est <strong>épuisé</strong> quand il n’y a plus de base (ajout d’acide) ou plus d’acide (ajout de base) : le pH change alors brutalement. Plus il y a de matière, plus il dure.</li></ul></> ,
       texte: <>On prépare des tampons du même couple, avec 10 mmol au total, mais en proportions différentes. On veut un tampon qui résiste aussi bien à un ajout d’<strong>acide</strong> qu’à un ajout de <strong>base</strong>, c’est-à-dire qui a de la matière en réserve pour les deux.</>,
       tache: { type: 'qcm', q: 'Quelle composition faut-il choisir ?', ...QCM.equimol,
         expl: 'Avec autant d’acide que de base, la réserve est la même dans les deux sens : le pouvoir tampon est maximal et le pH est égal au pKa. Un tampon est efficace pour un rapport entre 0,1 et 10, soit pH entre pKa − 1 et pKa + 1.', indice: 'Pour résister à un acide il faut de la base en réserve, pour résister à une base il faut de l’acide en réserve : quelle composition donne les deux réserves égales ?' } },
     { id: 'choix', titre: 'Choisir le couple', focus: ['scene'],
-      retenirTitre: 'À RETENIR : LA ZONE TAMPON',
-      retenir: <>
-        <SvgDomaine/>
-        <ul style={puces}>
-          <li>Un tampon est efficace pour <strong>pH = pKa ± 1</strong>, soit un rapport {FRapport} entre <strong>0,1 et 10</strong> ; le pouvoir tampon est <strong>maximal au pKa</strong>, mélange <strong>équimolaire</strong>.</li>
-          <li>Exemple de la simulation : le couple de pKa 4,9 est un bon tampon de pH 3,9 à 5,9.</li>
-          <li>Moyen de s’en souvenir : <strong>« pKa ± 1, c’est la zone tampon »</strong>.</li>
-        </ul></>,
       texte: <>On veut préparer un tampon de pH <strong>{nbf(P.cible, 1)}</strong>. Les couples disponibles sont dessinés sur l’axe : pour chacun, la plage verte va de pKa − 1 à pKa + 1 et le trait noir marque le pKa. Les pKa sont donnés dans les légendes.</>,
       tache: { type: 'qcm', q: 'Quel couple choisir pour préparer un tampon de pH 7,8 ?', ...QCM.choix,
         expl: 'Le pH visé 7,8 est dans la plage de HClO / ClO⁻ (de 6,5 à 8,5) et proche de son pKa de 7,5. Les autres couples ont une plage qui ne contient pas 7,8.', indice: 'Cherchez le couple dont la plage pKa − 1 à pKa + 1 contient 7,8 : le pKa doit être proche du pH visé.' } },
@@ -181,13 +145,7 @@ export function SimulationTamponTstl() {
         expl: `r = 10^(0,3) ≈ 2,0 : on mélange environ ${nbf(vBaseCible, 0)} mL de solution de ClO⁻ et ${nbf(vAcideCible, 0)} mL de solution de HClO.`, indice: 'Calculez d’abord r = 10^(pH − pKa) (touche 10ˣ), puis résolvez V_base = r × V_acide avec V_base + V_acide = 100 mL : V_base = frac(100 × r|1 + r).' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : CHOISIR ET PRÉPARER',
-      retenir: <>
-        <SvgChoixPrepa/>
-        <ul style={puces}>
-          <li>On choisit le couple dont le <strong>pKa est le plus proche du pH visé</strong> (à ± 1), puis on mélange acide et base conjuguée dans le rapport <strong>{F10}</strong>.</li>
-          <li>Exemple de la simulation : pour 100 mL à pH 4,5 avec le couple de pKa 4,9, rapport 0,40 : 28,5 mL de base et 71,5 mL d’acide.</li>
-          <li>Moyen de s’en souvenir : <strong>« pKa proche, puis rapport {F10}, volumes dans ce rapport »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgChoixPrepa/><ul style={puces}><li>Un tampon est efficace pour <strong>pH = pKa ± 1</strong> (rapport entre 0,1 et 10) ; son pouvoir est <strong>maximal au pKa</strong> (mélange équimolaire).</li><li>On choisit le couple dont le <strong>pKa est le plus proche du pH visé</strong>, puis on mélange acide et base conjuguée dans le rapport <strong>{F10}</strong>.</li><li>Moyen de s’en souvenir : <strong>« pKa proche, puis rapport {F10}, volumes dans ce rapport »</strong>.</li></ul></> ,
       texte: <>Vous savez expliquer pourquoi un tampon résiste aux petits ajouts d’acide ou de base et à la dilution, calculer son pH avec pH = pKa + log, voir quand il est épuisé, choisir le couple d’après les pKa tabulés et préparer un tampon de pH donné. Explorez maintenant, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

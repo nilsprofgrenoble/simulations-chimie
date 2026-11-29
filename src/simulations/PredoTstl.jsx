@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./predoTstlModele";
 import { QCM } from "./predoTstlQcm";
-import { ScenePredo, GrapheRepartition, SvgPredo, SvgRelation, SvgDizaines, SvgIndicateur, SvgPKaSpectro } from "./PredoTstlSchemas";
+import { ScenePredo, GrapheRepartition, SvgPredo, SvgRelation, SvgIndicateur, SvgPKaSpectro } from "./PredoTstlSchemas";
 
 const SIM_ID = 139, CLE_GUIDE = 'predo-tstl-guide-v1';
 declarerDefis(SIM_ID, [['ratio', 'Rapport des concentrations et concentration de la base'], ['indicateur', 'Le pKa d’un indicateur coloré inconnu']]);
@@ -130,27 +130,13 @@ export function SimulationPredoTstl() {
         expl: 'pH = pKa + log(0,25) = 4,9 − 0,60 = 4,3 : la base est moins concentrée que l’acide, le pH est sous le pKa.', indice: 'Calculez d’abord le rapport frac([A⁻]|[AH]), puis son log avec la touche log (négatif si le rapport est inférieur à 1), et ajoutez-le au pKa.' } },
     { id: 'inv', titre: 'Du pH au rapport', focus: ['scene', 'mesures'],
       retenirTitre: 'À RETENIR : pH = pKa + log',
-      retenir: <>
-        <SvgRelation/>
-        <ul style={puces}>
-          <li><strong>pH = pKa + log</strong> {FRapport}, d’où {FRapport} <strong>= 10<sup>pH − pKa</sup></strong> (touche 10ˣ).</li>
-          <li>Exemple de la simulation : rapport 0,25 pour un pH inférieur de 0,6 au pKa, rapport 10 pour pH = pKa + 1.</li>
-          <li>Piège : le logarithme d’un rapport inférieur à 1 est <strong>négatif</strong> ; c’est un rapport, pas une différence.</li>
-        </ul></>,
+      retenir: <><SvgRelation/><ul style={puces}><li><strong>pH = pKa + log</strong> {FRapport}, d’où {FRapport} <strong>= 10<sup>pH − pKa</sup></strong> (touche 10ˣ).</li><li>À <strong>pH = pKa ± 1</strong>, une forme est <strong>10 fois</strong> plus concentrée que l’autre (91 % contre 9 %) ; à <strong>± 2</strong>, <strong>100 fois</strong> (99 % contre 1 %).</li><li>Moyen de s’en souvenir : <strong>« une unité de pH = un facteur 10 »</strong>. Piège : le logarithme d’un rapport inférieur à 1 est négatif.</li></ul></> ,
       texte: <>Retournons la relation : frac([A⁻]|[AH]) = 10^(pH − pKa). On impose pH = <strong>{nbf(P.pHInv, 1)}</strong> au couple de pKa = {nbf(K, 1)}.</>,
       tache: { type: 'num', q: 'Rapport frac([C₂H₅COO⁻]|[C₂H₅COOH])', unite: '(sans unité)', vrai: eV.r, tol: 0.05, affiche: v => nbf(M.arrondiCS(v, 2), 0), cs: 2,
         calcul: () => ['pH − pKa = 6,2 − 4,9 = 1,3', 'frac([A⁻]|[AH]) = 10^(1,3) ≈ 20 (sans unité).'],
         pieges: [[1.3, 'C’est la différence pH − pKa, c’est-à-dire le logarithme du rapport : il faut encore prendre 10 puissance 1,3.'], [10 ** -1.3, 'Le signe de l’exposant est inversé : pH > pKa donne un rapport supérieur à 1.'], [6.2 / 4.9, 'Il faut calculer 10^(pH − pKa), pas le quotient pH divisé par pKa.']],
         expl: 'frac([A⁻]|[AH]) = 10^(1,3) ≈ 20 : la base est environ 20 fois plus concentrée que l’acide.', indice: 'Calculez pH − pKa puis utilisez la touche 10ˣ : rapport = 10^(pH − pKa).' } },
     { id: 'conc', titre: 'Des concentrations à partir du rapport', focus: ['scene', 'mesures'],
-      retenirTitre: 'À RETENIR : PROPORTIONS SELON pH − pKa',
-      retenir: <>
-        <SvgDizaines/>
-        <ul style={puces}>
-          <li>À <strong>pH = pKa ± 1</strong>, une forme est <strong>10 fois</strong> plus concentrée que l’autre (91 % contre 9 %) ; à <strong>± 2</strong>, <strong>100 fois</strong> (99 % contre 1 %).</li>
-          <li>Exemple de la simulation : pH = pKa + 1 pour l’acide propanoïque, C₂H₅COO⁻ représente 91 % du couple.</li>
-          <li>Moyen de s’en souvenir : <strong>« une unité de pH = un facteur 10 »</strong>.</li>
-        </ul></>,
       texte: <>Retour à pH = {nbf(P.pHInv, 1)} : le rapport vaut environ <strong>{nbf(rV, 0)}</strong>. La concentration totale du couple est C = {fmtC(C0)}{NB}mol·L⁻¹, avec la conservation de la matière C = [AH] + [A⁻]. Si r = frac([A⁻]|[AH]), alors [AH] = frac(C|1 + r) et [A⁻] = r × [AH].</>,
       tache: { type: 'num', q: 'Concentration de la base [C₂H₅COO⁻]', unite: 'mol·L⁻¹', vrai: eV.A, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
         calcul: () => [`[AH] = frac(C|1 + r) = frac(0,020|1 + ${nbf(rV, 0)}) = ${sp(sci(0.020 / (1 + rV), 2))} mol·L⁻¹.`, `[A⁻] = C − [AH] = 0,020 − ${sp(sci(0.020 / (1 + rV), 2))} = ${sp(sci(eV.A, 2))} mol·L⁻¹.`],

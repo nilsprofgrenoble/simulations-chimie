@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./co2DissousModele";
 import { QCM } from "./co2DissousQcm";
-import { SceneCO2, SceneDiag, GrapheRepartition, SvgHenry, SvgAcide, SvgPredo, SvgPHGaz, SvgSolub } from "./Co2DissousSchemas";
+import { SceneCO2, SceneDiag, GrapheRepartition, SvgHenry, SvgPredo, SvgPHGaz, SvgSolub } from "./Co2DissousSchemas";
 
 const SIM_ID = 142, CLE_GUIDE = 'co2-dissous-guide-v1';
 declarerDefis(SIM_ID, [['eau', 'L’eau en équilibre avec un gaz'], ['milieu', 'Un milieu de pH imposé']]);
@@ -132,14 +132,6 @@ export function SimulationCo2Dissous() {
       tache: { type: 'qcm', q: 'Le pH de cette eau est…', ...QCM.acide,
         expl: 'La réaction du CO₂ dissous avec l’eau forme des ions H₃O⁺ : l’eau devient acide, son pH est inférieur à 7. Le pH ne dépend pas du volume d’eau, seulement de [CO₂].', indice: 'Regardez le second produit de la réaction CO₂,H₂O + H₂O ⇌ HCO₃⁻ + H₃O⁺ : quelle espèce rend une solution acide ?' } },
     { id: 'couples', titre: 'Deux couples acide/base', focus: ['scene'],
-      retenirTitre: 'À RETENIR : LE CO₂ DISSOUS EST UN ACIDE',
-      retenir: <>
-        <SvgAcide/>
-        <ul style={puces}>
-          <li>Le CO₂ dissous est un <strong>acide faible</strong> : CO₂,H₂O + H₂O ⇌ HCO₃⁻ + H₃O⁺. Il rend l’eau <strong>acide</strong> (pH inférieur à 7).</li>
-          <li>Exemple de la simulation : l’eau en équilibre avec l’air, à 25 °C, a un pH voisin de {nbf(M.eauPure(M.PARCOURS.Pair).pH, 1)}.</li>
-          <li>Moyen de s’en souvenir : <strong>« le CO₂ dissous est un acide faible »</strong>.</li>
-        </ul></>,
       texte: <>Le CO₂ dissous met en jeu <strong>deux couples</strong> : CO₂,H₂O / HCO₃⁻ de <strong>pKa1 = {nbf(M.PKA1, 2)}</strong> et HCO₃⁻ / CO₃²⁻ de <strong>pKa2 = {nbf(M.PKA2, 1)}</strong> (25 °C). L’ion hydrogénocarbonate HCO₃⁻ apparaît dans les deux couples.</>,
       tache: { type: 'qcm', q: 'Quel est le rôle de l’ion HCO₃⁻ ?', ...QCM.couples,
         expl: 'HCO₃⁻ est la base du couple CO₂,H₂O / HCO₃⁻ (il capte un proton) et l’acide du couple HCO₃⁻ / CO₃²⁻ (il en cède un) : c’est un ampholyte.', indice: 'Dans chaque couple, repérez si HCO₃⁻ est écrit à droite (base) ou à gauche (acide) du « / ».' } },
@@ -149,13 +141,7 @@ export function SimulationCo2Dissous() {
         expl: 'Pour un couple : l’acide prédomine si pH < pKa, la base si pH > pKa. À pH 8,0, on a pKa1 < pH < pKa2 : CO₂,H₂O n’est plus majoritaire (pH > pKa1) et CO₃²⁻ non plus (pH < pKa2) : c’est HCO₃⁻.', indice: 'Placez pH 8,0 par rapport à pKa1 = 6,35 puis par rapport à pKa2 = 10,3 : au-dessus d’un pKa, c’est la base du couple qui prédomine.' } },
     { id: 'rapport', titre: 'Le rapport des deux formes', focus: ['scene', 'mesures'],
       retenirTitre: 'À RETENIR : DEUX COUPLES, TROIS ESPÈCES',
-      retenir: <>
-        <SvgPredo/>
-        <ul style={puces}>
-          <li>Deux couples, CO₂,H₂O / HCO₃⁻ (pKa1 = 6,35) et HCO₃⁻ / CO₃²⁻ (pKa2 = 10,3) : <strong>HCO₃⁻ est un ampholyte</strong>. Une espèce prédomine selon le pH ; <strong>à pH = pKa</strong>, les deux formes du couple ont la même concentration.</li>
-          <li>Rapport des deux formes d’un couple : {FRapport}</li>
-          <li>Moyen de s’en souvenir : <strong>« pKa, c’est le point 50-50 »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgPredo/><ul style={puces}><li>Le CO₂ dissous est un <strong>acide faible</strong> : CO₂,H₂O + H₂O ⇌ HCO₃⁻ + H₃O⁺ ; il rend l’eau acide (pH &lt; 7).</li><li>Deux couples, CO₂,H₂O / HCO₃⁻ (pKa1 = 6,35) et HCO₃⁻ / CO₃²⁻ (pKa2 = 10,3) : <strong>HCO₃⁻ est un ampholyte</strong>. À <strong>pH = pKa</strong>, les deux formes du couple ont la même concentration ; rapport : {FRapport}</li><li>Moyen de s’en souvenir : <strong>« pKa, c’est le point 50-50 »</strong>.</li></ul></> ,
       texte: <>Pour un couple acide/base : {FRapport}Dans une solution de <strong>pH {nbf(PA.pHrapport, 1)}</strong>, on s’intéresse au couple 1, CO₂,H₂O / HCO₃⁻, de pKa1 = {nbf(M.PKA1, 2)}.</>,
       tache: { type: 'num', q: 'Rapport frac([HCO₃⁻]|[CO₂]) à pH 7,0 (sans unité)', unite: '(sans unité)', vrai: rap7, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => [`pH − pKa1 = ${nbf(PA.pHrapport, 1)} − ${nbf(M.PKA1, 2)} = ${nbf(PA.pHrapport - M.PKA1, 2)}`, `frac([HCO₃⁻]|[CO₂]) = 10^(${nbf(PA.pHrapport - M.PKA1, 2)}) = ${nbf(rap7, 1)} (sans unité).`],

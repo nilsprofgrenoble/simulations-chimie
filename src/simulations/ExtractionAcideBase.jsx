@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./extractionAcideBaseModele";
 import { QCM } from "./extractionAcideBaseQcm";
-import { SceneAmpoule, CourbeE, SvgPartage, SvgFormes, SvgCourbe, SvgChoix, SvgPlan } from "./ExtractionAcideBaseSchemas";
+import { SceneAmpoule, CourbeE, SvgPartage, SvgCourbe, SvgChoix } from "./ExtractionAcideBaseSchemas";
 
 const SIM_ID = 143, CLE_GUIDE = 'extraction-guide-v1';
 declarerDefis(SIM_ID, [['extraction', 'Une extraction à un pH donné'], ['passes', 'Plusieurs extractions successives']]);
@@ -111,13 +111,7 @@ export function SimulationExtractionAcideBase() {
         expl: `K = ${nbf(PA.Corg, 3)} divisé par ${nbf(PA.Caq, 4)} = ${nbf(PA.Corg / PA.Caq, 0)} : à l’équilibre, HA est 20 fois plus concentré dans l’organique que dans l’eau.`, indice: 'K compare les deux concentrations de la même forme à l’équilibre : concentration dans l’organique divisée par concentration dans l’eau.' } },
     { id: 'ionique', titre: 'Et l’ion ?', focus: ['scene'],
       retenirTitre: 'À RETENIR : DEUX PHASES, UN COEFFICIENT K',
-      retenir: <>
-        <SvgPartage/>
-        <ul style={puces}>
-          <li>Une espèce neutre se répartit entre deux phases non miscibles selon son <strong>coefficient de partage</strong> K : {FK}</li>
-          <li>Exemple de la simulation : K = 20, soit 20 fois plus de HA dans l’organique que dans l’eau. Un <strong>ion</strong> est très soluble dans l’eau : il ne passe pas dans l’organique.</li>
-          <li>Moyen de s’en souvenir : <strong>« le semblable dissout le semblable : neutre vers l’organique, ion vers l’eau »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgPartage/><ul style={puces}><li>Une espèce neutre se répartit entre deux phases non miscibles selon son <strong>coefficient de partage</strong> K : {FK}</li><li>La forme <strong>neutre</strong> passe dans l’organique, la forme <strong>ionique</strong> reste dans l’eau ; la frontière est le pKa. Acide : neutre = HA (pH &lt; pKa) ; base : neutre = B (pH &gt; pKa). Part neutre d’un acide : {FAlpha}</li><li>Moyen de s’en souvenir : <strong>« neutre vers l’organique, ion vers l’eau »</strong>.</li></ul></> ,
       texte: <>L’acide benzoïque est un acide faible : dans l’eau, <strong>HA + H₂O ⇌ A⁻ + H₃O⁺</strong>. En milieu très acide, il est surtout sous forme HA. On ajoute maintenant de la soude à l’eau pour amener son pH à <strong>{PA.pHion}</strong> : la forme majoritaire est alors l’ion benzoate <strong>A⁻</strong>, chargé.</>,
       tache: { type: 'qcm', q: 'Que devient le composé en présence des deux phases ?', ...QCM.ionique,
         expl: 'Un ion est entouré de molécules d’eau et très soluble dans l’eau, il ne passe pas dans le solvant organique. À pH 12, le composé reste donc dans la phase aqueuse sous forme A⁻.', indice: 'Les molécules d’eau sont polaires : quel type d’espèce, neutre ou chargée, y est le plus soluble ?' } },
@@ -126,14 +120,6 @@ export function SimulationExtractionAcideBase() {
       tache: { type: 'qcm', q: 'Quelle forme prédomine, et où se trouve surtout le composé ?', ...QCM.neutre,
         expl: 'À pH 2, inférieur au pKa de 4,2 : l’acide HA prédomine. Il est neutre : il passe dans le solvant organique.', indice: 'Comparez le pH 2,0 au pKa 4,2 : dans un couple, au-dessous du pKa, c’est l’acide qui prédomine.' } },
     { id: 'alpha', titre: 'Quelle part reste sous forme HA ?', focus: ['scene', 'mesures'],
-      retenirTitre: 'À RETENIR : NEUTRE OU ION, LE pH DÉCIDE',
-      retenir: <>
-        <SvgFormes/>
-        <ul style={puces}>
-          <li>La forme <strong>neutre</strong> est extraite dans l’organique, la forme <strong>ionique</strong> reste dans l’eau. Pour un acide, la forme neutre est HA (pH inférieur au pKa) ; pour une base, c’est B (pH supérieur au pKa).</li>
-          <li>La part de la forme neutre : {FAlpha} pour un acide.</li>
-          <li>Moyen de s’en souvenir : <strong>« la frontière est le pKa du couple »</strong>.</li>
-        </ul></>,
       texte: <>On fixe le pH de la phase aqueuse à <strong>{nbf(PA.pH1, 1)}</strong>, avec pKa = 4,2. La fraction de l’acide sous forme neutre HA est donnée par : {FAlpha}</>,
       tache: { type: 'num', q: 'Fraction α de l’acide benzoïque sous forme HA à pH 3,2 (sans unité)', unite: '(sans unité)', vrai: M.alpha(B, PA.pH1), tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => [`pH − pKa = ${nbf(PA.pH1, 1)} − 4,2 = ${nbf(PA.pH1 - 4.2, 1)}`, `α = 1 divisé par (1 + 10^(${nbf(PA.pH1 - 4.2, 1)})) = 1 divisé par ${nbf(1 + 10 ** (PA.pH1 - 4.2), 2)} = ${nbf(M.alpha(B, PA.pH1), 3)} (sans unité).`],
@@ -175,13 +161,7 @@ export function SimulationExtractionAcideBase() {
         expl: 'La forme neutre d’une base est B, qui prédomine pour un pH supérieur au pKa : il faut un pH bien supérieur (par exemple 10). Pour une base, c’est donc l’inverse d’un acide.', indice: 'Dans le couple BH⁺ / B, l’acide est BH⁺. Au-dessus du pKa, c’est la base B qui prédomine : est-elle neutre ou chargée ?' } },
     { id: 'separation', titre: 'Séparer un mélange', focus: ['scene'],
       retenirTitre: 'À RETENIR : QUEL pH CHOISIR ?',
-      retenir: <>
-        <SvgChoix/>
-        <ul style={puces}>
-          <li>On choisit le pH pour que l’espèce voulue soit sous forme <strong>neutre</strong> (extraite dans l’organique) ou sous forme <strong>ionique</strong> (envoyée dans l’eau), à au moins 2 unités du pKa.</li>
-          <li>Pour un acide : pH inférieur au pKa pour l’extraire, supérieur pour le renvoyer dans l’eau ; pour une base, c’est l’inverse.</li>
-          <li>Moyen de s’en souvenir : <strong>« acide : bas pH vers l’organique ; base : haut pH vers l’organique »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgChoix/><ul style={puces}><li>On choisit le pH pour que l’espèce voulue soit <strong>neutre</strong> (extraite) ou <strong>ionique</strong> (envoyée dans l’eau), à au moins 2 unités du pKa. Acide : bas pH vers l’organique ; base : haut pH vers l’organique.</li><li>Séparer un mélange acide / base / neutre : <strong>pH élevé</strong> (A⁻ dans l’eau), puis <strong>pH bas</strong> (BH⁺ dans l’eau), le neutre restant dans l’organique ; on récupère chaque espèce en remettant sa forme neutre.</li></ul></> ,
       texte: <>Le solvant organique contient un mélange de trois composés : l’acide benzoïque <strong>HA</strong> (pKa = 4,2), l’aniline <strong>B</strong> (pKa de BH⁺ / B = 4,6) et un composé <strong>neutre N</strong>, qui n’est ni acide ni basique. On ajoute de l’eau de <strong>pH {PA.pHmel}</strong>, puis on agite et on laisse décanter.</>,
       tache: { type: 'qcm', q: 'Quels composés restent dans le solvant organique ?', ...QCM.separation,
         expl: 'À pH 12, bien supérieur aux deux pKa de 4,2 et 4,6 : l’acide est sous forme ionique A⁻ et passe dans l’eau ; l’aniline est sous forme neutre B et reste dans l’organique, comme N.', indice: 'Pour chaque composé, placez pH 12 par rapport à son pKa : quelle forme prédomine, et est-elle neutre ou chargée ?' } },
@@ -190,14 +170,6 @@ export function SimulationExtractionAcideBase() {
       tache: { type: 'qcm', q: 'Comment récupérer l’acide benzoïque ?', ...QCM.recuperer,
         expl: 'On ajoute un acide fort pour amener le pH à 2, bien en dessous de 4,2 : A⁻ devient HA, neutre, qu’on extrait par du solvant organique neuf (ou qui précipite).', indice: 'Pour transformer A⁻ en HA, dans quel sens faut-il déplacer le pH par rapport au pKa : plus haut ou plus bas ?' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
-      retenirTitre: 'À RETENIR : SÉPARER UN MÉLANGE',
-      retenir: <>
-        <SvgPlan/>
-        <ul style={puces}>
-          <li>On sépare un acide, une base et un composé neutre en jouant sur le pH : <strong>pH élevé</strong> (A⁻ dans l’eau), puis <strong>pH bas</strong> (BH⁺ dans l’eau), le composé neutre restant dans l’organique.</li>
-          <li>On récupère ensuite chaque espèce en remettant sa forme neutre : <strong>on acidifie</strong> l’acide A⁻, on rend basique la base BH⁺.</li>
-          <li>Moyen de s’en souvenir : <strong>« on fait passer dans l’eau en chargeant, on récupère en neutralisant »</strong>.</li>
-        </ul></>,
       texte: <>Vous savez écrire le partage d’une espèce neutre, calculer la part extraite selon le pH et le pKa, compter plusieurs extractions et organiser la séparation d’un mélange acide, base, neutre. Explorez maintenant, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
