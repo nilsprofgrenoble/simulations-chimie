@@ -4,8 +4,9 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices, indicesProfond } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
-import { puces, nbf, tire } from "./Travail";
+import { puces, nbf } from "./Travail";
 import * as M from "./lentilleMinceModele";
+import { nouveauDefiLentille } from "./tiragesAnciens";
 import { Schema, COUL } from "./lentilleMinceSchema";
 import { CouchePhotons, useHorloge, dureePas, T_BOUCLE, T_RAYON, ETAPES_PAS } from "./lentilleMinceAnim";
 import { StyleAnim } from "./exploAnim";
@@ -22,7 +23,6 @@ declarerDefis(SIM_ID, [['focale', 'Trouver f′ au banc'], ['position', 'Prévoi
 
 const KX = 8, X0 = 250, YA = 165, KY = 14, LARG = 700, HAUT = 330;      // px par cm sur l'axe, centre optique, axe, px par cm en hauteur
 const px = x => X0 + KX * x, py = y => YA - KY * y;
-const PUBLIC_D = [20, 24, 30], PUBLIC_F = [6, 7, 8, 9, 10, 12, 14, 15];
 const P0 = { d: 30, f: 10, s: 8 };
 const cm = (x, n = 1) => nbf(x, n);
 const bloqueSi = (ok, msg) => ok ? null : msg;
@@ -390,12 +390,7 @@ export function SimulationLentilleMince() {
     </span>);
 
   // ════════════════ DÉFIS ════════════════
-  const tirages = {
-    focale: () => { const c = []; PUBLIC_D.forEach(d => PUBLIC_F.forEach(f => { if (d > f) { const o = d * f / (d - f); if (o >= 6 && o <= 45) c.push([d, f]); } })); const [d, f] = tire(c); return { type: 'focale', p: { d, f, s: 5 }, reps: {}, verifie: false }; },
-    position: () => { const c = []; [12, 15, 18, 20, 24, 30].forEach(d => [6, 8, 10, 12, 15].forEach(f => { if (d > f) { const o = d * f / (d - f); if (o >= 6 && o <= 45) c.push([d, f]); } })); const [d, f] = tire(c); return { type: 'position', p: { d, f, s: 5 }, reps: {}, verifie: false }; },
-    focvar: () => { const c = []; PUBLIC_D.forEach(d => PUBLIC_F.forEach(f => { if (d > f) { const s = Math.round(d * f / (d - f) * 10) / 10; if (s >= 6 && s <= 45) c.push([d, f, s]); } })); const [d, f, s] = tire(c); return { type: 'focvar', p: { d, f: M.F_MIN, s }, cible: f, reps: {}, verifie: false }; },
-  };
-  const nouveauDefi = t => setDefi(tirages[t]());
+  const nouveauDefi = t => setDefi(nouveauDefiLentille(t));
   function changerMode(md) { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); }
   function choisirDefi(t) { setTypeDefi(t); nouveauDefi(t); }
   const majDefi = patch => setDefi(x => ({ ...x, p: { ...x.p, ...patch }, verifie: false }));

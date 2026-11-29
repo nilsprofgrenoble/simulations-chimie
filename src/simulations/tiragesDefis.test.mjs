@@ -51,6 +51,7 @@ for (const d of DOSSIERS) for (const f of readdirSync(RACINE + d).filter(n => /\
   const base = f.replace(/\.(jsx?|mjs)$/, '')
   for (const m of lire(d + f).matchAll(/(?:from|import\()\s*["']\.\/(?:simulations\/)?([\w.]+?)(?:\.jsx?)?["']/g)) (importeurs[m[1]] ??= new Set()).add(base)
 }
+const simsDeFonction = (base, nom) => base !== 'tiragesAnciens' ? simsDe(base) : [...new Set([...(importeurs[base] || [])].filter(b => ['jsx', 'js'].some(e => { try { return lire('src/simulations/' + b + '.' + e).includes(nom) } catch { return false } })).flatMap(simsDe))]
 const simsDe = base => {   // simulations dont la page utilise ce fichier (remontée de 4 niveaux au plus)
   let vus = new Set([base]), front = [base]
   for (let niv = 0; niv < 4; niv++) {
@@ -65,7 +66,7 @@ const simsDe = base => {   // simulations dont la page utilise ce fichier (remon
 const NOM_TIRAGE = /^(tirage|tirer|nouveauDefi|nouvelEnonce|tire[A-Z]|genere|generer|gen$|gen[A-Z]|defiAleat|nouveau[A-Z])/
 const cibles = [], nonTestables = []
 const nomsParam = f => { const s = f.toString(); const m = s.match(/^(?:async\s*)?(?:function\s*[\w$]*\s*)?\(([^)]*)\)/) || s.match(/^(?:async\s*)?([\w$]+)\s*=>/); return m ? m[1].split(',').map(x => x.replace(/=.*$/, '').trim()).filter(Boolean) : [] }
-const strategie = f => {   // quels arguments donner ? Les fonctions du site reçoivent : « tire » (choix dans un tableau), « rnd » (réel dans [0,1[),
+const strategie = (f, types) => {   // quels arguments donner ? Les fonctions du site reçoivent : « tire » (choix dans un tableau), « rnd » (réel dans [0,1[),
   // « prec » (le tirage précédent, pour ne pas le répéter) ou « graine » (entier). Tout autre argument (type, scène, molécule…) : non testable ici.
   const p = nomsParam(f)
   const fab = {
@@ -73,11 +74,12 @@ const strategie = f => {   // quels arguments donner ? Les fonctions du site re�
     alea: () => () => Math.random(),
     prec: () => null,   // « prec / sauf / exclu » n'ont pas le même format selon les fonctions (numéro, identifiant, couple…) : on n'exclut rien, on contrôle les tirages eux-mêmes
     graine: () => Math.floor(Math.random() * 1e9),
+    type: () => null,
   }
-  const cat = x => /^tire$/.test(x) ? 'tire' : /^(rnd|rng|rand|alea|random|r)$/.test(x) ? 'alea' : /^(prec|precedent|precedente|sauf|exclu)$/.test(x) ? 'prec' : /^(graine0?|seed)$/.test(x) ? 'graine' : null
+  const cat = x => x === 'type' && types ? 'type' : /^tire$/.test(x) ? 'tire' : /^(rnd|rng|rand|alea|random|r)$/.test(x) ? 'alea' : /^(prec|precedent|precedente|sauf|exclu)$/.test(x) ? 'prec' : /^(graine0?|seed)$/.test(x) ? 'graine' : null
   const cats = p.map(cat)
   if (cats.some(x => !x)) return { raison: `arguments à fournir : (${p.join(', ')})` }
-  return { args: () => cats.map(k => fab[k]()) }
+  return { args: t => cats.map(k => k === 'type' ? t : fab[k]()), types: cats.includes('type') ? types : null }
 }
 const chargeur = new Map()
 const charger = async (d, f) => { const k = d + f; if (!chargeur.has(k)) chargeur.set(k, vite.ssrLoadModule('/' + d + f).catch(e => ({ __erreur: String(e.message).split('\n')[0] }))); return chargeur.get(k) }
@@ -90,9 +92,11 @@ for (const d of DOSSIERS) for (const f of readdirSync(RACINE + d).filter(n => /\
   if (m.__erreur) { nIllisibles.push(`${d}${f} : ${m.__erreur}`); continue }
   for (const [nom, v] of Object.entries(m)) {
     if (typeof v === 'function' && NOM_TIRAGE.test(nom)) {
-      const st = strategie(v)
+      // une fonction qui demande un « type » de défi : le module exporte la liste dans TYPES_DEFI_<NOM EN MAJUSCULES> (ex. nouveauDefiDilution → TYPES_DEFI_DILUTION)
+      const types = m['TYPES_DEFI_' + nom.replace(/^(tirageDefi|nouveauDefi|tirage|tirer)/, '').toUpperCase()]
+      const st = strategie(v, types)
       if (st.raison) nonTestables.push({ fichier: f, nom, raison: st.raison, sims: simsDe(base) })
-      else cibles.push({ fichier: f, base, nom, fn: v, appel: () => v(...st.args()), sims: simsDe(base), genre: 'fonction' })
+      else for (const t of st.types || [undefined]) cibles.push({ fichier: f, base, nom: t === undefined ? nom : `${nom}('${t}')`, nomFn: nom, type: t, fn: v, appel: () => v(...st.args(t)), sims: simsDeFonction(base, nom), genre: 'fonction' })
     }
     const liste = Array.isArray(v) ? v : (v && typeof v === 'object' && !(v instanceof Function) ? Object.values(v) : [])
     for (const it of liste) if (it && typeof it === 'object' && typeof it.gen === 'function') {
@@ -183,6 +187,36 @@ const FAMILLES = [
     verif: d => { const r = []; if (d.vrai !== undefined && d.L !== undefined && d.m !== undefined && !proche(d.vrai, d.L * d.m, 1e-6)) r.push(`corrigé ${d.vrai} ≠ L × m = ${d.L * d.m}`); return r } },
   { quand: c => c.fichier === 'chargeTensioactifsModele.js' && c.nom === 'tirageFraction', id: 'fraction ionisée',
     verif: d => { const r = []; const att = 1 / (1 + Math.pow(10, d.pKa - d.pH)); if (!proche(d.vrai, att, 1e-6) && !proche(d.vrai, 1 - att, 1e-6)) r.push(`fraction ${d.vrai} ≠ 1/(1+10^(pKa−pH)) = ${att.toFixed(4)}`); if (d.vrai < 0 || d.vrai > 1) r.push(`fraction hors [0 ; 1] : ${d.vrai}`); return r } },
+  { quand: c => c.fichier === 'tiragesAnciens.js' && /Travail$/.test(c.nomFn), id: 'travail d\'une force',
+    verif: d => { const r = []
+      if (d.type === 'frott') { const a = 9.8 * Math.sin(d.p.alpha * Math.PI / 180) - d.p.f / d.p.m; if (a < 1 - 1e-9) r.push(`accélération ${a.toFixed(2)} m/s² < 1 : le mobile ne descend pas nettement`); if (!(d.vrai > 0)) r.push(`force de frottement ${d.vrai} N à retrouver non positive`) }
+      if (d.type === 'arret') { if (!(d.vrai > 0 && d.vrai <= d.p.AB - 0.5)) r.push(`distance d'arrêt ${d.vrai.toFixed(2)} m pas dans le cadre (AB = ${d.p.AB} m)`) }
+      return r } },
+  { quand: c => c.fichier === 'tiragesAnciens.js' && c.nomFn === 'nouveauDefiLentille', id: 'lentille',
+    verif: async (d, mod, c, aide) => { const M = await aide.charger('src/simulations/', 'lentilleMinceModele.js'), r = []
+      const f = d.cible ?? d.p.f, o = d.p.d * f / (d.p.d - f)
+      if (!(d.p.d > f)) r.push(`objet à d = ${d.p.d} cm pas au-delà de f′ = ${f} cm : pas d'image réelle`)
+      if (!(f >= M.F_MIN && f <= M.F_MAX)) r.push(`f′ = ${f} cm hors des limites du curseur (${M.F_MIN} à ${M.F_MAX} cm)`)
+      if (!(o >= 6 && o <= 45)) r.push(`image à ${o.toFixed(1)} cm : hors de l'écran (6 à 45 cm)`)
+      return r } },
+  { quand: c => c.fichier === 'tiragesAnciens.js' && c.nomFn === 'nouveauDefiChuteLibre', id: 'chute libre',
+    verif: async (d, mod, c, aide) => { const M = await aide.charger('src/simulations/', 'chuteModele.js'), r = []
+      if (d.type === 'prevoir' && !M.SITUATIONS.some(x => x.id === d.id)) r.push(`situation « ${d.id} » inconnue`)
+      if (d.type === 'construire' && !(d.vrai < 0 && Math.abs(d.vrai + 9.8 * d.tau) < 0.11)) r.push(`Δv = ${d.vrai} m/s incohérent avec −g·τ = ${(-9.8 * d.tau).toFixed(2)}`)
+      if (d.type === 'vitesse' && d.dist < 0.1) r.push(`distance donnée à 1 seul chiffre significatif (${d.dist} m) alors que l'énoncé demande la vitesse avec 2 chiffres significatifs (v = ${d.vrai.toFixed(2)} m/s, sommet de la trajectoire)`)
+      return r } },
+  { quand: c => c.fichier === 'tiragesAnciens.js' && c.nomFn === 'nouveauDefiDilution', id: 'dilution',
+    // le défi doit être réalisable avec le matériel proposé (fioles, pipettes jaugées, échelle de teintes)
+    verif: async (d, mod, c, aide) => {
+      const S = await aide.charger('src/simulations/', 'solutionsModele.js'), r = []
+      if (c.type === 'volume') {
+        if (!(d.Vm > 0 && d.Vm < d.Vf)) r.push(`volume de solution mère ${d.Vm} mL pas compris entre 0 et ${d.Vf} mL`)
+        if (!(d.tf > 0 && d.tf < S.TM)) r.push(`concentration fille ${d.tf} g/L pas inférieure à la mère (${S.TM} g/L)`)
+      }
+      if (c.type === 'regler' && !S.FIOLES.some(F => S.PIPETTES.some(p => Math.abs(S.concFille(S.TM, p, F) - d.tf) < 1e-9))) r.push(`aucune fiole + pipette jaugée du matériel ne donne ${d.tf} g/L : défi impossible`)
+      if (c.type === 'encadrer') { const v = S.ECHELLE.map(e => e[1]).sort((a, b) => a - b); if (!(d.mystere > v[0] && d.mystere < v[v.length - 1]) || v.includes(d.mystere)) r.push(`solution inconnue ${d.mystere} g/L hors de l'échelle ou égale à un de ses repères`) }
+      return r
+    } },
 ]
 const aide = { charger }
 
