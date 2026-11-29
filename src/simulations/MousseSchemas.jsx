@@ -217,10 +217,29 @@ export function SvgCarteLamelle() {
   </>, 320);
 }
 export function SvgCarteMesures() {
-  const bo = (x, titre, l2) => <g><rect x={x} y="8" width="140" height="104" rx="8" fill="white" stroke={C.violet} strokeWidth="2.5"/>{T(x + 70, 30, titre, { size: 13.5, gras: true, fill: C.violet })}{l2.map((l, i) => T(x + 70, 52 + i * 18, l, { size: 12.5 }))}</g>;
-  return base(300, 150, 'deux méthodes pour mesurer un pouvoir moussant : Ross-Miles (on verse la solution, on lit la hauteur puis sa décroissance) et Bikerman (on injecte un gaz et on lit le plateau)', <>
-    {bo(6, 'Ross-Miles', ['on verse 200 mL', 'de 90 cm de haut', 'hauteur : moussabilité', 'décroissance : stabilité'])}{bo(154, 'Bikerman', ['débit de gaz constant', 'plateau : formation', '= rupture ; arrêt du gaz', 'puis décroissance'])}
-    {T(150, 134, 'à comparer à quantité égale de tensioactif', { size: 12.5, fill: C.gris })}
+  // Deux petits montages côte à côte : Ross-Miles (on verse de haut) et Bikerman (le gaz traverse un fritté). Grille : deux colonnes de 144, titres en haut, légendes en bas.
+  const tube = (x, h) => <rect x={x} y={h} width="34" height={150 - h} rx="3" fill="white" stroke={C.verre} strokeWidth="2.4"/>;
+  const bulles = (x0, y0, n) => Array.from({ length: n }, (_, k) => [0, 1, 2].map(j => <circle key={`${k}${j}`} cx={x0 + 8 + (k % 2) * 3 + j * 8} cy={y0 - 6 - k * 9} r="4.2" fill="white" stroke="#94a3b8" strokeWidth="1"/>));
+  return base(300, 224, 'deux montages pour mesurer un pouvoir moussant : à gauche Ross-Miles, une ampoule de 200 mL vidée de 90 cm de haut dans une éprouvette qui contient 50 mL de solution ; à droite Bikerman, un gaz à débit constant traverse un fritté au fond d’une colonne qui contient 20 mL de solution', <>
+    {[0, 1].map(i => <rect key={i} x={4 + i * 150} y="6" width="142" height="212" rx="10" fill="white" stroke={C.violet} strokeWidth="2.2"/>)}
+    {T(75, 26, 'Ross-Miles', { size: 14.5, gras: true, fill: C.violet })}{T(225, 26, 'Bikerman', { size: 14.5, gras: true, fill: C.violet })}
+    {/* Ross-Miles */}
+    <path d="M62,38 H86 V58 L79,66 H69 L62,58 Z" fill="#bfdbfe" stroke={C.verre} strokeWidth="2"/>
+    <line x1="74" y1="68" x2="74" y2="118" stroke="#93c5fd" strokeWidth="3" strokeDasharray="5 4"/>
+    <line x1="30" y1="68" x2="30" y2="146" stroke={C.orange} strokeWidth="2"/><polygon points="30,66 26,75 34,75" fill={C.orange}/><polygon points="30,148 26,139 34,139" fill={C.orange}/>
+    {T(30, 62, '90 cm', { size: 12.5, gras: true, fill: C.orange })}
+    {tube(57, 104)}<rect x="59" y="136" width="30" height="12" fill={C.eau}/>{bulles(58, 136, 3)}
+    {T(75, 166, '200 mL versés', { size: 12.5 })}{T(75, 182, 'sur 50 mL', { size: 12.5 })}
+    {T(75, 204, 'hauteur, puis temps', { size: 12.5, gras: true, fill: C.violet })}
+    {/* Bikerman */}
+    <rect x="207" y="62" width="34" height="88" rx="3" fill="white" stroke={C.verre} strokeWidth="2.4"/>
+    <rect x="209" y="132" width="30" height="14" fill={C.eau}/><rect x="209" y="146" width="30" height="4" fill="#cbd5e1"/>
+    {bulles(208, 132, 4)}
+    <path d="M178,170 H224 V152" fill="none" stroke={C.bleu} strokeWidth="3.5" strokeLinecap="round"/><polygon points="224,150 219,160 229,160" fill={C.bleu}/>
+    {T(190, 164, 'gaz', { size: 12.5, gras: true, fill: C.bleu })}
+    <line x1="244" y1="100" x2="288" y2="100" stroke={C.violet} strokeWidth="2" strokeDasharray="4 3"/>{T(266, 92, 'plateau', { size: 12.5, gras: true, fill: C.violet })}
+    {T(225, 186, 'formation = rupture', { size: 12.5 })}
+    {T(225, 204, 'hauteur du plateau', { size: 12.5, gras: true, fill: C.violet })}
   </>, 320);
 }
 export function SvgCarteBilanMousse() {

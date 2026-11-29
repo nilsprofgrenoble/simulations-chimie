@@ -1,3 +1,4 @@
+import { MontageRM, MontageBik } from './MousseMontagesDessin';
 // Schémas neutres pour exercices d'analyse : on dessine la situation (objets, montage, noms), jamais une valeur, un résultat ni un sens à trouver.
 // Chaque composant est appelé par Visuel() avec les champs du schéma de l'exercice : { type: 'mobile', objet: 'chariot', … }.
 const ENCRE = '#0f172a', GRIS = '#64748b', BLEU = '#2563eb', CLAIR = '#bfdbfe', ROUGE = '#dc2626', PAILLE = '#fef9c3';
@@ -769,7 +770,14 @@ export function OsrCourbe({ bande = false, deux = false }) {
     </Cadre>);
 }
 
+// Montages de mesure d'une mousse (exercices sur la simulation 226) : le dessin des appareils, sans aucune valeur lue ni sens d'évolution.
+const ETAT_MOUSSE = { t: 'sds', c: 5, r: 0, v: 0, ca: 0, g: 'air', d: 0 };
+const CadreMousse = ({ children }) => <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 6 }}>{children}</div>;
+export const MousseRossMiles = () => <CadreMousse><MontageRM e={ETAT_MOUSSE} tps={0} pour={1} titre={false} max={300}/></CadreMousse>;
+export const MousseBikerman = () => <CadreMousse><MontageBik e={ETAT_MOUSSE} tMin={6} neutre max={300}/></CadreMousse>;
+
 export const DESSINS_LOT10 = {
+  mousseRossMiles: MousseRossMiles, mousseBikerman: MousseBikerman,
   polymereTuyau: PolymereTuyau, planFlan: PlanFlan,
   mobile: Mobile, deuxReliefs: DeuxReliefs, virage: Virage, lancerDeuxAstres: LancerDeuxAstres,
   becher: Becher, dilution: Dilution, titrage: Titrage, lentilleLointain: LentilleLointain, microscope: Microscope,

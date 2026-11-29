@@ -1,9 +1,10 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./mousseModele";
 import { QCM } from "./mousseQcm";
+import { LectureRM, LectureBik } from "./MousseMontages";
 import { SvgLamelle, SvgAntimousse, SvgFormulesTensio, SvgComparaisonLamelles, SvgMousse, SvgCourbeMousse, SvgCarteLamelle, SvgCarteMesures, SvgCarteBilanMousse } from "./MousseSchemas";
 
 const SIM_ID = 226, CLE_GUIDE = 'mousse-guide-v1';
@@ -35,12 +36,15 @@ export function SimulationMousse() {
   useSignalerMode(mode);
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [vie, setVie] = useState({ ...BASE, c: 0.2, tps: 0 });                                         // scène du parcours
-  const [ex, setEx] = useState({ ...BASE, tps: 0, courbe: 'rm' });                                       // exploration
+  const [ex, setEx] = useState({ ...BASE, tps: 0, tb: 0, courbe: 'rm' });                                       // exploration
   const [ouv, setOuv] = useState({});
   const [suiviD, noterD] = useCompteurDefi(), [suiviG, noterG] = useCompteurDefi();
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('masse');
   const enGuide = mode === 'guide', enExplore = mode === 'explore', enDefi = mode === 'defi';
   const bascule = k => setOuv(o => ({ ...o, [k]: !o[k] }));
+  const setTpsVie = useCallback(t => setVie(s => (s.tps === t ? s : { ...s, tps: t })), []);       // l'animation des montages rend le temps à la page
+  const setTpsEx = useCallback(t => setEx(x => (x.tps === t ? x : { ...x, tps: t })), []);
+  const setTbEx = useCallback(t => setEx(x => (x.tb === t ? x : { ...x, tb: t })), []);
 
   // ---------- parcours ----------
   const ETAPES = [
@@ -72,13 +76,13 @@ export function SimulationMousse() {
       tache: { type: 'qcm', q: 'Une solution donne 18 cm de mousse qui disparaît en moins de deux minutes. Comment la décrire ?', ...QCM.moussaStab,
         expl: 'La hauteur initiale (18 cm) mesure la moussabilité : elle est élevée. La vitesse de disparition mesure la stabilité : ici la mousse disparaît vite, elle est peu stable. Les deux qualités sont indépendantes.', indice: 'La hauteur de départ renseigne sur la formation ; la vitesse de décroissance sur la durée de vie.' } },
     { id: 'ross-miles', titre: 'Mesurer le pouvoir moussant : Ross-Miles', focus: ['scene', 'curseur', 'mesures'],
-      texte: <>Méthode de <strong>Ross-Miles</strong> : on verse 200 mL de solution depuis 90 cm de haut dans une éprouvette contenant déjà 50 mL de la même solution. La hauteur de mousse formée mesure la moussabilité ; on relève ensuite la hauteur au cours du temps (les essais normalisés la lisent à t = 0 puis à 5 min) pour estimer la stabilité. Faites avancer le temps avec le curseur : le tableau donne les hauteurs relevées pour une solution de SDS à 5 CMC.</>,
+      texte: <>Méthode de <strong>Ross-Miles</strong> : on verse 200 mL de solution depuis 90 cm de haut dans une éprouvette contenant déjà 50 mL de la même solution. La hauteur de mousse formée mesure la moussabilité ; on relève ensuite la hauteur au cours du temps (les essais normalisés la lisent à t = 0 puis à 5 min) pour estimer la stabilité. Lancez l’expérience avec « Verser la solution » : la mousse se forme, puis vieillit. Le curseur permet de revenir sur un instant précis ; le tableau donne les hauteurs relevées pour une solution de SDS à 5 CMC.</>,
       tache: { type: 'num', q: 'Part de la hauteur initiale perdue au bout de 10 minutes', unite: '%', vrai: PERTE, tol: 0.03, affiche: v => fr(v, 0), cs: 2,
-        calcul: () => [`Hauteur initiale : ${fr(HRM[0], 1)} cm ; hauteur à 10 min : ${fr(HRM[5], 1)} cm.`, `Perte : ${fr(HRM[0], 1)} − ${fr(HRM[5], 1)} = ${fr(HRM[0] - HRM[5], 1)} cm.`, `En pourcentage de la hauteur initiale : ${fr(HRM[0] - HRM[5], 1)} ÷ ${fr(HRM[0], 1)} × 100 = ${fr(PERTE, 0)} %.`],
+        calcul: () => [`Hauteur initiale : ${fr(HRM[0], 1)} cm ; hauteur à 10 min : ${fr(HRM[5], 1)} cm.`, `Perte : ${fr(HRM[0], 1)} − ${fr(HRM[5], 1)} = ${fr(HRM[0] - HRM[5], 1)} cm.`, `En pourcentage de la hauteur initiale : frac(${fr(HRM[0] - HRM[5], 1)}|${fr(HRM[0], 1)}) × 100 = ${fr(PERTE, 0)} %.`],
         pieges: [[HRM[5] / HRM[0] * 100, 'C’est la part de hauteur restante : on demande la part perdue.'], [HRM[0] - HRM[5], 'C’est la perte en cm : il faut la ramener à la hauteur initiale pour avoir un pourcentage.']],
-        expl: `(${fr(HRM[0], 1)} − ${fr(HRM[5], 1)}) ÷ ${fr(HRM[0], 1)} × 100 ≈ ${fr(PERTE, 0)} %.`, indice: 'perte (%) = (hauteur initiale − hauteur à 10 min) ÷ hauteur initiale × 100.' } },
+        expl: `frac(${fr(HRM[0], 1)} − ${fr(HRM[5], 1)}|${fr(HRM[0], 1)}) × 100 ≈ ${fr(PERTE, 0)} %.`, indice: 'perte (%) = frac(hauteur initiale − hauteur à 10 min|hauteur initiale) × 100.' } },
     { id: 'bikerman', titre: 'Un autre protocole : Bikerman', focus: ['scene'],
-      texte: <>Méthode de <strong>Bikerman</strong> : on injecte un débit <strong>constant</strong> de gaz à travers un fritté dans une colonne contenant 20 mL de solution. La mousse s’accumule : sa hauteur monte, puis se stabilise. Si l’on arrête le gaz à 10 min (méthode mixte), la hauteur décroît : on peut en déduire la stabilité.</>,
+      texte: <>Méthode de <strong>Bikerman</strong> : on injecte un débit <strong>constant</strong> de gaz à travers un fritté dans une colonne contenant 20 mL de solution. La mousse s’accumule : sa hauteur monte, puis se stabilise. Si l’on arrête le gaz à 10 min (méthode mixte), la hauteur décroît : on peut en déduire la stabilité. Lancez le gaz et observez ce qui se passe en bas et en haut de la colonne.</>,
       tache: { type: 'qcm', q: 'Pourquoi la hauteur de mousse atteint-elle un plateau sous débit de gaz constant ?', ...QCM.plateau,
         expl: 'En bas de la colonne, la mousse se forme à vitesse constante ; en haut, la mousse la plus âgée se rompt de plus en plus vite. Quand les deux vitesses sont égales, la hauteur reste constante : c’est un équilibre dynamique, qui combine moussabilité et stabilité.', indice: 'Que fait le gaz en bas de la colonne ? Que devient la mousse la plus ancienne, en haut ?' } },
     { id: 'ethoxy', titre: 'Choisir un tensioactif : SDS ou laureth sulfate', focus: ['scene', 'mesures'],
@@ -140,8 +144,8 @@ export function SimulationMousse() {
     : sc === 'lamelle' ? <SvgLamelle type="sds"/>
     : ['cmc-action', 'cmc-q'].includes(sc) ? <SvgMousse h={M.H0(eVie)} legende={`SDS à ${fr(vie.c, 1)} fois la CMC : hauteur initiale (Ross-Miles)`}/>
     : sc === 'moussa-stab' ? <SvgCourbeMousse mode="rm" p={{ H0: 18, td: 0.2, th: 0.5 }} tMax={6}/>
-    : sc === 'ross-miles' ? <SvgMousse h={M.hauteurRM(eVie, vie.tps)} t={vie.tps} legende="SDS à 5 CMC, mousse de Ross-Miles"/>
-    : sc === 'bikerman' ? <SvgCourbeMousse mode="bik" e={eVie}/>
+    : sc === 'ross-miles' ? <LectureRM key="guide-rm" e={eVie} tps={vie.tps} setTps={setTpsVie}/>
+    : sc === 'bikerman' ? <LectureBik key="guide-bk" e={eVie} avecCourbe/>
     : sc === 'ethoxy' ? <><SvgFormulesTensio/><div style={{ marginTop: 8 }}><SvgComparaisonLamelles/></div></>
     : sc === 'supermoussant' ? <SvgLamelle type="sds" r={vie.r}/>
     : sc === 'facteurs' ? <SvgCourbeMousse mode="rm" e={eVie}/>
@@ -264,12 +268,15 @@ export function SimulationMousse() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
         {[['rm', 'Ross-Miles'], ['bik', 'Bikerman']].map(([k, l]) => <button key={k} onClick={() => majEx({ courbe: k })} aria-pressed={ex.courbe === k} style={stylePetitBouton(ex.courbe === k, '#7c3aed')}>{l}</button>)}
       </div>
-      <SvgCourbeMousse mode={ex.courbe} e={eEx} tNow={ex.courbe === 'rm' ? ex.tps : null}/>
+      <SvgCourbeMousse mode={ex.courbe} e={eEx} tNow={ex.courbe === 'rm' ? ex.tps : ex.tb}/>
       {ex.courbe === 'rm' && <>
         <div style={{ height: 6 }}/>
-        <SvgMousse h={M.hauteurRM(eEx, ex.tps)} t={ex.tps} legende="mousse de Ross-Miles"/>
+        <LectureRM key="ex-rm" e={eEx} tps={ex.tps} setTps={setTpsEx}/>
         {cursEx('mo-xt', `Temps écoulé : ${fr(ex.tps, 1)} min`, ex.tps, 0, 30, 0.5, 'tps', 'Fait vieillir la mousse : repérez la demi-vie.')}</>}
-      {ex.courbe === 'bik' && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4, lineHeight: 1.5 }}>Débit de gaz constant jusqu’à 10 min, puis arrêt du gaz.</div>}
+      {ex.courbe === 'bik' && <>
+        <div style={{ height: 6 }}/>
+        <LectureBik key="ex-bk" e={eEx} tMin={ex.tb} setTMin={setTbEx}/>
+        <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4, lineHeight: 1.5 }}>Débit de gaz constant jusqu’à 10 min, puis arrêt du gaz.</div></>}
     </div>);
   const mesuresEx = enExplore && (
     <div style={styleBoite}>
