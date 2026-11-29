@@ -11,7 +11,7 @@
 
 // Chaque mouvement donne les fonctions exactes x(t), y(t), v(t), a(t) (dérivées calculées à la main), la mise en page de la scène et le pas τ.
 export const MOUVEMENTS = {
-  acc: { id: 'acc', nom: 'Voiture qui démarre', court: 'Mouvement rectiligne qui accélère', dim: 2, layout: 'ligne', N: 8, tau: 1.0, taus: [0.5, 1.0, 2.0], unite: 'm',
+  acc: { id: 'acc', nom: 'Voiture qui accélère', court: 'Mouvement rectiligne qui accélère', dim: 2, layout: 'ligne', N: 8, tau: 1.0, taus: [0.5, 1.0, 2.0], unite: 'm',
     x: t => 2 * t + 0.5 * t * t, y: () => 0, vx: t => 2 + t, vy: () => 0, ax: () => 1, ay: () => 0,
     formule: 'x(t) = 2,0 t + 0,50 t²', note: 'Le point est lancé à 2,0 m/s et sa vitesse augmente.' },
   frein: { id: 'frein', nom: 'Voiture qui freine', court: 'Mouvement rectiligne qui ralentit', dim: 2, layout: 'ligne', N: 7, tau: 1.0, taus: [0.5, 1.0], unite: 'm',
@@ -24,8 +24,8 @@ export const MOUVEMENTS = {
     x: t => 3 + 5 * t, y: () => 0, vx: () => 5, vy: () => 0, ax: () => 0, ay: () => 0,
     formule: 'x(t) = 3,0 + 5,0 t', note: 'Les points sont équidistants : la vitesse est constante.' },
   parabole: { id: 'parabole', nom: 'Balle lancée (exemple de coordonnées x(t) et y(t))', court: 'Mouvement dans un plan (exemple)', dim: 2, layout: 'plan', N: 6, tau: 0.2, taus: [0.1, 0.2, 0.3], unite: 'm',
-    x: t => 4 * t, y: t => 6 * t - 5 * t * t, vx: () => 4, vy: t => 6 - 10 * t, ax: () => 0, ay: () => -10,
-    formule: 'x(t) = 4,0 t et y(t) = 6,0 t − 5,0 t²', note: 'Deux coordonnées : x(t) donne vx constante, y(t) donne vy qui diminue puis change de signe.' },
+    x: t => 4 * t, y: t => 6 * t - 4.9 * t * t, vx: () => 4, vy: t => 6 - 9.8 * t, ax: () => 0, ay: () => -9.8,
+    formule: 'x(t) = 4,0 t et y(t) = 6,0 t − 4,9 t²', note: 'Deux coordonnées : x(t) donne vx constante, y(t) donne vy qui diminue puis change de signe.' },
   sinus: { id: 'sinus', nom: 'Mobile qui va et vient (oscillation)', court: 'Va-et-vient : l’accélération varie', dim: 2, layout: 'etage', N: 8, tau: 1.0, taus: [0.5, 1.0, 2.0], unite: 'm', approx: true,
     x: t => 4 * Math.sin(Math.PI * t / 4), y: () => 0, vx: t => Math.PI * Math.cos(Math.PI * t / 4), vy: () => 0, ax: t => -(Math.PI * Math.PI / 4) * Math.sin(Math.PI * t / 4), ay: () => 0,
     formule: 'x(t) = 4,0 sin(π t / 4)', note: 'Ici x(t) n’est pas un polynôme du second degré : les estimations sur un pas τ sont approchées (comparez avec les valeurs exactes).' },

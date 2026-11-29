@@ -119,7 +119,7 @@ export function SimulationVecteursVAStl() {
         pieges: [[2.0, 'Il manque un facteur 2 : v_x(3), v_x(5) et a_x(4) se calculent chacun en divisant par 2τ = 2,0 s.'], [-1.0, 'Vérifiez le signe : v_x(5) est plus grande que v_x(3), donc la variation est positive.'], [4.0, 'Il faut diviser par 2τ, pas multiplier par 2τ.']],
         expl: 'a_x(4) ≈ frac(7,0 − 5,0|2 × 1,0) = 1,0 m/s².', indice: 'Calculez d’abord v_x(3) avec x_2 et x_4, puis v_x(5) avec x_4 et x_6 (même formule qu’avant). Ensuite faites v_x(5) − v_x(3), divisé par 2τ.' } },
     { id: 'sens', titre: 'Direction et sens du vecteur accélération', focus: ['scene'],
-      texte: <>Revenons à la voiture qui démarre : ses vecteurs vitesse s’allongent de point en point. Le vecteur accélération (flèche en tirets orange) sera tracé au-dessus de chaque vecteur vitesse quand vous aurez répondu.</>,
+      texte: <>Revenons à la voiture qui accélère : ses vecteurs vitesse s’allongent de point en point. Le vecteur accélération (flèche en tirets orange) sera tracé au-dessus de chaque vecteur vitesse quand vous aurez répondu.</>,
       tache: { type: 'qcm', q: 'Quelle est la direction et le sens du vecteur accélération vec(a) au point M_4 ?', ...Q.sens,
         expl: 'La variation vec(Δv) = vec(v)_5 − vec(v)_3 est dirigée comme vec(v) (la vitesse augmente, sans changer de direction) : vec(a) a la même direction et le même sens que vec(v). C’est cohérent avec a_x = +1,0 m/s² et v_x > 0.',
         indice: 'Construisez la variation vec(Δv) : la vitesse après est plus longue que la vitesse avant, sur la même droite. Dans quel sens va vec(Δv) ?' } },
@@ -178,7 +178,7 @@ export function SimulationVecteursVAStl() {
         {FVx}{FAx}
         <Ul>
           <li>En coordonnées cartésiennes, on <strong>dérive deux fois</strong> : x(t) donne v_x(t), puis v_x(t) donne a_x(t). Même chose pour y. Règles utiles : (a t²)′ = 2 a t ; (b t)′ = b ; la dérivée d’une constante est nulle.</li>
-          <li>Exemple de la simulation (voiture qui démarre) : x = 2,0 t + 0,50 t², v_x = 2,0 + 1,0 t, a_x = 1,0 m/s².</li>
+          <li>Exemple de la simulation (voiture qui accélère) : x = 2,0 t + 0,50 t², v_x = 2,0 + 1,0 t, a_x = 1,0 m/s².</li>
           <li>Moyen de s’en souvenir : <strong>« position, vitesse, accélération : on dérive à chaque marche »</strong>. Idée fausse : « a_x = v_x divisée par t ». Vrai : a_x est la dérivée de v_x.</li>
         </Ul></>,
       texte: <>Les vecteurs vitesse et accélération du chariot sont tracés sur la figure (rail droit, x(t) = 1,5 t² + 2,0 t). Comparez les flèches d’un point à l’autre pour caractériser son mouvement.</>,
