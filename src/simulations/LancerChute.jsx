@@ -99,7 +99,7 @@ export function SimulationLancerChute() {
         <SvgSans/>
         <ul style={puces}>
           <li>Sans frottement, <strong>Em est constante</strong> : Ec et Epp se convertissent l’une en l’autre.</li>
-          <li>Ec est maximale au lancement, nulle au sommet ; Epp fait l’inverse.</li>
+          <li>Lancer vertical : Ec est maximale au lancement, nulle au sommet ; Epp fait l’inverse.</li>
           <li>Moyen de s’en souvenir : <strong>« ce que Ec perd, Epp le gagne »</strong>.</li></ul></>,
       texte: <>La balle est maintenant plus légère et <strong>l’air exerce sur elle un frottement f</strong>, de sens opposé au mouvement : à la montée comme à la descente. Même lancement : m = {nbf(PG.m, 2)} kg, v<sub>0</sub> = {PG.v0} m/s, depuis le sol. Le frottement est une force qui retire de l’énergie à la balle.</>,
       tache: { type: 'qcm', q: 'Avec le frottement de l’air, l’énergie mécanique de la balle au cours du vol :', ...QCM.frott,

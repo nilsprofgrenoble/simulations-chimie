@@ -121,7 +121,7 @@ export function SimulationPoidsTrajet() {
       retenir: <>
         <SvgPoids/>
         <ul style={puces}>
-          <li>Le <strong>travail du poids</strong> vaut <strong>m × g × (z départ − z arrivée)</strong> : il ne dépend que de la <strong>variation d’altitude</strong>.</li>
+          <li>Le <strong>travail du poids</strong> vaut <strong>m × g × (z départ − z arrivée)</strong> : il ne dépend que de la <strong>variation d’altitude</strong> (z vers le haut, g uniforme).</li>
           <li>Moyen de s’en souvenir : <strong>« descendre : moteur, monter : résistant »</strong>.</li></ul></>,
       texte: <>Un second rail, plus long et beaucoup plus tortueux, relierait lui aussi A à C. Il passerait par des points plus hauts et plus bas que B, mais partirait de A et arriverait en C.</>,
       tache: { type: 'qcm', q: 'Par rapport au rail actuel, le travail du poids de A à C serait :', ...QCM.indep,
