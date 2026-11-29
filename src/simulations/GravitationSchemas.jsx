@@ -10,8 +10,9 @@ export function SceneDeuxCorps({ rA = 26, rB = 26, flA = 52, cote = null, nomA =
   return (
     <svg viewBox="0 0 400 200" role="img" style={{ ...stl, maxWidth, border: `1px solid ${C.clair}` }} aria-label={`Deux corps ${nomA} et ${nomB} qui s'attirent : chacun subit une force dirigée vers l'autre, de même valeur et de sens opposés${cote ? `, séparés d'une distance ${cote}` : ''}.`}>
       <circle cx={xA} cy={y} r={rA} fill="#dbeafe" stroke={C.bleu} strokeWidth="2"/><circle cx={xB} cy={y} r={rB} fill="#ffedd5" stroke={C.orange} strokeWidth="2"/>
-      <T x={xA} y={y + 5} a="middle" w={700}>{nomA}</T><T x={xB} y={y + 5} a="middle" w={700}>{nomB}</T>
-      <Fl x1={xA + rA} y1={y - 12} x2={xA + rA + flA} y2={y - 12} c={C.rouge} w={3.2}/><Fl x1={xB - rB} y1={y - 12} x2={xB - rB - flA} y2={y - 12} c={C.rouge} w={3.2}/>
+      <T x={xA} y={y - rA - 8} a="middle" w={700}>{nomA}</T><T x={xB} y={y - rB - 8} a="middle" w={700}>{nomB}</T>
+      <Fl x1={xA} y1={y} x2={xA + rA + flA} y2={y} c={C.rouge} w={3.2}/><Fl x1={xB} y1={y} x2={xB - rB - flA} y2={y} c={C.rouge} w={3.2}/>
+      <circle cx={xA} cy={y} r="3.4" fill={C.rouge}/><circle cx={xB} cy={y} r="3.4" fill={C.rouge}/>
       <VT x={xA + rA + 6} y={y - 24} t="F" i="B/A" c={C.rouge} s={16}/><VT x={xB - rB - 6} y={y - 24} t="F" i="A/B" c={C.rouge} s={16} a="end"/>
       {cote && <g><line x1={xA} y1={y + 50} x2={xB} y2={y + 50} stroke={C.gris} strokeWidth="1.6"/><line x1={xA} y1={y + 42} x2={xA} y2={y + 58} stroke={C.gris}/><line x1={xB} y1={y + 42} x2={xB} y2={y + 58} stroke={C.gris}/>
         <T x={200} y={y + 76} a="middle" s={16} w={700} c={C.gris}>d = {cote}</T></g>}
@@ -40,7 +41,7 @@ export function SvgForcesCarte() {
   return (
     <Cadre h={190} aria="Deux corps A et B : forces d'attraction de même valeur et de sens opposés, F = G mA mB ÷ d².">
       <circle cx="60" cy="80" r="22" fill="#dbeafe" stroke={C.bleu} strokeWidth="2"/><circle cx="250" cy="80" r="22" fill="#ffedd5" stroke={C.orange} strokeWidth="2"/>
-      <Fl x1="84" y1="70" x2="140" y2="70" c={C.rouge} w={3.2}/><Fl x1="226" y1="70" x2="170" y2="70" c={C.rouge} w={3.2}/>
+      <Fl x1="60" y1="80" x2="140" y2="80" c={C.rouge} w={3.2}/><Fl x1="250" y1="80" x2="170" y2="80" c={C.rouge} w={3.2}/><circle cx="60" cy="80" r="3.4" fill={C.rouge}/><circle cx="250" cy="80" r="3.4" fill={C.rouge}/>
       <T x="155" y="58" a="middle" s={14} w={700} c={C.rouge}>même valeur</T>
       <line x1="60" y1="128" x2="250" y2="128" stroke={C.gris} strokeWidth="1.6"/><T x="155" y="150" a="middle" s={15} c={C.gris}>distance d</T>
       <T x="200" y="182" a="middle" s={18} w={700}>F = G × mA × mB ÷ d²</T>

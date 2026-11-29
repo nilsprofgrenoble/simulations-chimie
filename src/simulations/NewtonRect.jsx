@@ -42,9 +42,9 @@ export function SimulationNewtonRect() {
   const deja = id => etape >= IDS.indexOf(id);
   const ETAPES = [
     { id: 'vertical', titre: 'Un chariot immobile', focus: ['scene'],
-      texte: <>Un chariot repose sur un rail horizontal. Deux forces s’exercent sur lui : son <strong>poids P</strong>, de valeur <strong>20 N</strong>, vers le bas, et la <strong>réaction R du rail</strong>, perpendiculaire au rail. Le chariot reste immobile : on fait le <strong>bilan des forces</strong>, c’est-à-dire la liste de toutes les forces qui s’exercent sur lui.</>,
+      texte: <>Un chariot repose sur un rail horizontal. Deux forces s’exercent sur lui : son <strong>poids P</strong>, de valeur <strong>19,6 N</strong>, vers le bas, et la <strong>réaction R du rail</strong>, perpendiculaire au rail. Le chariot reste immobile : on fait le <strong>bilan des forces</strong>, c’est-à-dire la liste de toutes les forces qui s’exercent sur lui.</>,
       tache: { type: 'qcm', q: 'La réaction R du rail est :', ...QCM.reaction,
-        expl: 'Le chariot est immobile : la somme des forces est nulle. La réaction du rail compense le poids : même valeur (20 N), sens opposé (vers le haut).', indice: 'Immobile : les deux forces verticales se compensent. Quelle valeur et quel sens faut-il pour compenser un poids de 20 N ?' } },
+        expl: 'Le chariot est immobile : la somme des forces est nulle. La réaction du rail compense le poids : même valeur (19,6 N), sens opposé (vers le haut).', indice: 'Immobile : les deux forces verticales se compensent. Quelle valeur et quel sens faut-il pour compenser un poids de 19,6 N ?' } },
     { id: 'uniforme', titre: 'À vitesse constante', focus: ['scene'],
       texte: <>On tire le chariot : il avance en ligne droite à <strong>vitesse constante</strong> sous l’action d’une poussée horizontale <strong>F = 6 N</strong> (vers la droite). Outre le poids P et la réaction R, un <strong>frottement f</strong> du rail s’oppose au glissement, vers l’arrière.</>,
       tache: { type: 'qcm', q: 'La force de frottement f est :', ...QCM.uniforme,
@@ -185,7 +185,7 @@ export function SimulationNewtonRect() {
       <li><strong>Référentiel</strong> : le rail, lié au sol, est supposé galiléen : les lois de Newton s’y appliquent.</li>
       <li><strong>Poids et réaction</strong> : verticalement, ils se compensent (le chariot ne décolle pas du rail et ne s’y enfonce pas) ; seules les forces horizontales changent le mouvement.</li>
       <li><strong>Frottement</strong> : modélisé par une force constante f, opposée au glissement ; à l’arrêt, il compense la poussée tant que celle-ci ne dépasse pas f ; il ne fait jamais repartir le chariot. C’est un modèle simple, pas une mesure réelle.</li>
-      <li><strong>Pas de frottement de l’air</strong> et pas de variation de la masse ; le poids de 20 N correspond à g arrondi à 10 N/kg dans le parcours (9,8 N/kg dans l’exploration) ; toutes les valeurs sont inventées.</li>
+      <li><strong>Pas de frottement de l’air</strong> et pas de variation de la masse ; g = 9,8 N/kg : le poids du chariot de 2,0 kg vaut 19,6 N ; toutes les valeurs sont inventées.</li>
       <li><strong>Calcul de l’exploration</strong> : l’accélération est constante tant que les forces ne changent pas ; la vitesse et la position sont calculées pas à pas à partir de ΣF = m a.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={!!ouv.hypo} onBascule={() => bascule('hypo')}>{hypotheses}</Section></div>);

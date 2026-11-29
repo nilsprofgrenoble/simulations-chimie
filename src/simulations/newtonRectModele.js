@@ -33,7 +33,7 @@ export function simuler({ F, f, m, v0 = 0, tFin = T, fps = FPS, sous = 8 }) {
   return out;
 }
 export const MASSES = [1, 2, 4], FROTTEMENTS = [0, 2, 4, 6], VITESSES0 = [0, 3];
-export const PARCOURS = { m: 2.0, F: 10, f: 4, S: 6, a: 3.0, m2: 3.0, S2: 12, a2: 4.0, P: 20 };
+export const PARCOURS = { m: 2.0, F: 10, f: 4, S: 6, a: 3.0, m2: 3.0, S2: 12, a2: 4.0, P: 2.0 * G };
 // Défi 1 : accélération (a en m/s²)
 export function tirageDefiAcc(rnd = Math.random) {
   const t = c => c[Math.floor(rnd() * c.length)];
