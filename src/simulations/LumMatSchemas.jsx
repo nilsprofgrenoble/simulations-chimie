@@ -47,7 +47,13 @@ export function SceneNiveaux({ actif = null }) {
 
 // ---------- atome d'hydrogène ----------
 const YN = { 1: 205, 2: 135, 3: 95, 4: 68, 5: 48, 6: 32 };
-export function SceneAtome({ ni, nf }) {
+// chronologie d'une émission (période 4,8 s) : l'électron attend sur ni, saute vers nf (1,0–1,6 s), puis le photon part (1,2–4,2 s)
+const PER_H = 4.8, FACILE = u => u * u * (3 - 2 * u);
+function phaseH(t) {
+  const tc = t % PER_H, j = FACILE(Math.max(0, Math.min(1, (tc - 1.0) / 0.6))), p = tc >= 1.2 && tc <= 4.2 ? (tc - 1.2) / 3.0 : null;
+  return { tc, j, p };
+}
+export function SceneAtome({ ni, nf, t = null }) {
   const l = raieH(ni, nf), col = couleurLam(l), x = 90;
   return (<svg role="img" aria-label="Diagramme d'énergie de l'atome d'hydrogène" viewBox="0 0 340 236" width="100%" style={svgStyle}>
     {[1, 2, 3, 4, 5, 6].map(n => <g key={n}><line x1="40" y1={YN[n]} x2="180" y2={YN[n]} stroke={n === ni || n === nf ? '#0f172a' : '#94a3b8'} strokeWidth={n === ni || n === nf ? 2.6 : 1.5}/>
@@ -55,7 +61,29 @@ export function SceneAtome({ ni, nf }) {
     <line x1="40" y1="14" x2="180" y2="14" stroke="#cbd5e1" strokeDasharray="4 3"/>{T(188, 18, 'n = ∞ : 0 eV', { anchor: 'start', size: 12, fill: K.gris })}
     {flecheV(x, YN[ni], YN[nf], col === '#7f1d1d' ? '#7f1d1d' : col, 4, 1, 'h')}
     {T(x + 14, (YN[ni] + YN[nf]) / 2 + 4, `${ni} → ${nf}`, { anchor: 'start', size: 12.5, gras: true, halo: true })}
+    {t != null && (() => { const { tc, j } = phaseH(t), y = YN[ni] + (YN[nf] - YN[ni]) * j + (j === 0 ? Math.sin(tc * 7) * 1.5 : 0);
+      return <circle cx={x} cy={y} r="7" fill="#f59e0b" stroke="#78350f" strokeWidth="1.6"/>; })()}
     {T(170, 232, 'schéma non à l’échelle', { size: 11, fill: K.gris })}
+  </svg>);
+}
+
+// ---------- modèle de Bohr animé : l'électron saute d'une orbite à l'autre et l'atome émet un photon ----------
+export function AtomeBohr({ ni, nf, t = null }) {
+  const cx = 100, cy = 95, R = n => 9 + 14.5 * (n - 1), l = raieH(ni, nf), col = couleurLam(l);
+  const lv = 8 + 26 * (Math.max(1.9, Math.min(3.3, Math.log10(l))) - 1.9) / 1.4;
+  const ph = t == null ? null : phaseH(t);
+  const r = ph ? R(ni) + (R(nf) - R(ni)) * ph.j : R(ni), th = ph ? ph.tc * 2.4 : -0.8;
+  let onde = null;
+  if (ph && ph.p != null) { const front = cx + 12 + (296 - cx - 12) * ph.p, x0 = Math.max(cx + 12, front - 90), pts = [];
+    for (let x = x0; x <= front; x += 2) { const e = Math.min(1, (x - x0) / 40) * (x > front - 6 ? (front - x) / 6 : 1); pts.push(`${x.toFixed(1)},${(cy - 14 * e * Math.sin(2 * Math.PI * (x - front) / lv)).toFixed(1)}`); }
+    onde = <g><polyline points={pts.join(' ')} fill="none" stroke={col} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/><circle cx={front} cy={cy} r="3.5" fill={col}/></g>; }
+  return (<svg role="img" aria-label={`Modèle de Bohr de l'atome d'hydrogène : l'électron passe de l'orbite n = ${ni} à l'orbite n = ${nf} et l'atome émet un photon`} viewBox="0 0 300 190" width="100%" style={{ ...svgStyle, maxWidth: 340, background: '#fff', border: `1px solid ${K.clair}`, borderRadius: 10 }}>
+    {[1, 2, 3, 4, 5, 6].map(n => <g key={n}><circle cx={cx} cy={cy} r={R(n)} fill="none" stroke={n === ni || n === nf ? '#334155' : '#cbd5e1'} strokeWidth={n === ni || n === nf ? 1.8 : 1} strokeDasharray={n === ni || n === nf ? undefined : '3 3'}/>
+      {(n === ni || n === nf) && T(cx + R(n) * Math.cos(n === ni ? -2.35 : 2.35) - 4, cy + R(n) * Math.sin(n === ni ? -2.35 : 2.35) + (n === ni ? -4 : 11), `n = ${n}`, { size: 10.5, fill: '#334155', gras: true, halo: true, anchor: 'end' })}</g>)}
+    {onde}
+    <circle cx={cx} cy={cy} r="6.5" fill="#fca5a5" stroke="#7f1d1d" strokeWidth="1.4"/>{T(cx, cy + 3.5, '+', { size: 10, gras: true })}
+    {ph && <circle cx={cx + r * Math.cos(th)} cy={cy + r * Math.sin(th)} r="5.5" fill="#f59e0b" stroke="#78350f" strokeWidth="1.5"/>}
+    {T(150, 186, 'modèle de Bohr, schéma qualitatif (orbites non à l’échelle)', { size: 10, fill: K.gris })}
   </svg>);
 }
 
