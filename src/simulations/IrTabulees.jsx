@@ -75,10 +75,6 @@ export function SimulationIrTabulees() {
         expl: '1715 est compris entre 1705 et 1740 (aldéhyde, cétone) et entre 1700 et 1725 (acide carboxylique) ; il n’est ni dans 1735–1750 (ester) ni dans 1650–1700 (amide).',
         indice: 'Une ligne convient si 1715 est compris entre sa borne basse et sa borne haute.' } },
     { id: 'ch', titre: 'Une petite bande à côté',
-      retenirTitre: 'À RETENIR : UN INTERVALLE, PAS UNE VALEUR',
-      retenir: <><FIntervalles lue={1715}/><ul style={ULS}>
-        <li>Le tableau donne un <strong>intervalle typique</strong>, pas une valeur.</li>
-        <li>Dans l’intervalle : groupe <strong>possible</strong>, pas certain.</li></ul></>,
       texte: <>L’échantillon A présente aussi une petite bande fine, de force moyenne, vers σ = 2970{NB}cm⁻¹. Le tableau est complété avec les liaisons C–H, O–H et N–H.</>,
       tache: { type: 'qcm', q: 'À quelle liaison attribuer cette bande ?', ...Q.ch,
         expl: '2970 est dans l’intervalle 2850–3000 de C–H d’un carbone saturé, et la bande est fine, de force moyenne. Il est aussi dans l’intervalle de O–H d’un acide (2500–3200), mais cette bande-là est très large et forte, ce qui n’est pas le cas ici.',
@@ -90,10 +86,7 @@ export function SimulationIrTabulees() {
         indice: 'Comparez la position (3340), l’allure (large) et l’intensité (forte) aux colonnes du tableau.' } },
     { id: 'acide', titre: 'Une bande encore plus large',
       retenirTitre: 'À RETENIR : LIRE UNE BANDE',
-      retenir: <><FLireBande/><ul style={ULS}>
-        <li>Pour chaque bande, trois questions : <strong>où ?</strong> (la position σ), <strong>comment ?</strong> (fine, large, très large), <strong>combien ?</strong> (forte, moyenne, faible).</li>
-        <li>Exemple : O–H d’un alcool, large et forte, entre 3200 et 3700 cm⁻¹.</li>
-        <li>Moyen de s’en souvenir : <strong>« où, comment, combien »</strong>.</li></ul></>,
+      retenir: <><FLireBande/><ul style={ULS}><li>Pour chaque bande, trois questions : <strong>où ?</strong> (position σ), <strong>comment ?</strong> (fine, large, très large), <strong>combien ?</strong> (forte, moyenne, faible).</li><li>Le tableau donne un <strong>intervalle typique</strong> : dans l’intervalle, groupe <strong>possible</strong>, pas certain.</li></ul></>,
       texte: <>Voici l’échantillon C. Une bande <strong>très large</strong> s’étale d’environ 2500 à 3300{NB}cm⁻¹, avec un petit pic fin de C–H par-dessus.</>,
       tache: { type: 'qcm', q: 'À quelle liaison attribuer la bande très large ?', ...Q.acide,
         expl: 'Une bande très large dans l’intervalle 2500–3200 est celle de O–H d’un acide carboxylique : elle est plus large et plus basse en nombre d’onde que celle d’un alcool (large, 3200–3700).',

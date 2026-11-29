@@ -219,13 +219,7 @@ export function SimulationTitragePH() {
         expl: 'n_B = 0,100 × 4,0 = 0,40 mmol d’ions HO⁻.', indice: 'n = C × V : avec C en mol·L⁻¹ et V en mL, on obtient des millimoles.' } },
     { id: 'limitant', titre: 'Une transformation totale', focus: ['scene'],
       retenirTitre: 'La réaction support du titrage',
-      retenir: <>
-        <SvgReaction/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Titrer = faire réagir, de façon totale et rapide, l’espèce à doser avec un réactif titrant connu.</strong> Ici : transfert de H⁺ de l’acide vers HO⁻.</li>
-          <li>Constante de la réaction : <em>K</em> = {avecIndices('frac(K_A|K_e)')} ≈ 1,6 × 10⁹ ≫ 1 ⇒ on la considère comme <strong>totale</strong>.</li>
-          <li><strong>Idée fausse</strong> : « les ions HO⁻ versés restent dans le bécher ». <strong>Vrai</strong> : tant qu’il reste de l’acide, chaque HO⁻ versé est consommé.</li>
-        </ul></>,
+      retenir: <><SvgReaction/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Titrer = faire réagir, de façon totale et rapide, l’espèce à doser avec un réactif titrant connu.</strong></li><li><em>K</em> = {avecIndices('frac(K_A|K_e)')} ≈ 1,6 × 10⁹ ≫ 1 : réaction <strong>totale</strong>.</li></ul></>,
       texte: <>Au contact de l’acide, les ions HO⁻ réagissent. La constante de la réaction, <em>K</em>, se calcule avec la constante d’acidité <em>K</em><sub>A</sub> du couple CH₃COOH / CH₃COO⁻ (p<em>K</em><sub>A</sub> = 4,8) et le produit ionique de l’eau <em>K</em><sub>e</sub> (10⁻¹⁴ à 25 °C). Elle est très grande :
         <Formule><mi>K</mi><mo>=</mo><mfrac><msub><mi>K</mi><mi>A</mi></msub><msub><mi>K</mi><mi>e</mi></msub></mfrac><mo>=</mo><msup><mn>10</mn><mrow><mn>14</mn><mo>−</mo><mn>4,8</mn></mrow></msup><mo>≈</mo><mn>1,6</mn><mo>×</mo><msup><mn>10</mn><mn>9</mn></msup></Formule>
         On modélise donc la transformation comme <strong>totale</strong> (et rapide).</>,
@@ -245,14 +239,7 @@ export function SimulationTitragePH() {
         expl: 'n(HO⁻) en excès = 2,20 − 1,60 = 0,60 mmol.', indice: 'Excès = quantité versée − quantité qui a réagi avec l’acide.' } },
     { id: 'equiv', titre: 'L’équivalence', focus: ['scene'],
       retenirTitre: 'Composition et équivalence',
-      retenir: <>
-        <SvgComposition/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Avant V<sub>E</sub> : HO⁻ versé = HO⁻ consommé</strong> : n(acide) = n<sub>A</sub> − n<sub>B</sub> (n<sub>A</sub> : quantité initiale d’acide) et n(base conjuguée) = n<sub>B</sub>.</li>
-          <li><strong>À l’équivalence, il ne reste ni acide ni HO⁻</strong> : réactifs en proportions stœchiométriques, n<sub>B</sub> = n<sub>A</sub>.</li>
-          <li><strong>Après V<sub>E</sub></strong> : HO⁻ en excès, n(HO⁻) = n<sub>B</sub> − n<sub>A</sub>.</li>
-          <li>Notation : <strong>E = équivalence</strong> (V<sub>E</sub>, pH<sub>E</sub>) ; <strong>éq = équilibre</strong> (ne pas confondre).</li>
-        </ul></>,
+      retenir: <><SvgComposition/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Avant V<sub>E</sub></strong> : le HO⁻ versé est consommé, n(acide) = n<sub>A</sub> − n<sub>B</sub>.</li><li><strong>À l’équivalence</strong> : ni acide ni HO⁻ en excès, n<sub>B</sub> = n<sub>A</sub>.</li><li><strong>Après V<sub>E</sub></strong> : HO⁻ en excès, n(HO⁻) = n<sub>B</sub> − n<sub>A</sub>.</li></ul></>,
       texte: <>Le tableau de composition donne, à chaque volume versé, les quantités des espèces (transformation totale). Déplacez le curseur de 0 à 22{NB}mL. Il existe un volume <em>V</em><sub>E</sub> pour lequel l’acide et les ions HO⁻ ont tous deux disparu : c’est l’<strong>équivalence</strong>.</>,
       tache: { type: 'qcm', q: 'À l’équivalence…', options: ['l’acide et les ions HO⁻ sont dans les proportions stœchiométriques : ils sont tous deux entièrement consommés', 'le pH de la solution vaut forcément 7', 'il reste autant d’acide que d’ions HO⁻'], bonne: 0,
         expl: 'À l’équivalence, n(HO⁻) versé = n(acide) initial : ni l’un ni l’autre ne reste (transformation totale). Rien n’impose que le pH vaille 7 : on le verra plus loin.', indice: 'Dans le tableau, cherchez le volume où les lignes « acide » et « HO⁻ » valent toutes deux 0.' } },
@@ -269,13 +256,7 @@ export function SimulationTitragePH() {
         expl: 'Le maximum de dpH/dV_B se situe à V_E = 16,0 mL : c’est aussi le milieu du saut de pH.', indice: 'V_E est l’abscisse du sommet de la courbe verte (maximum de dpH/dV_B).' } },
     { id: 'ca', titre: 'En déduire la concentration', focus: ['mesures'],
       retenirTitre: 'Repérer l’équivalence et en déduire la concentration',
-      retenir: <>
-        <SvgRepererVE/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>V<sub>E</sub> = milieu du saut de pH = maximum de dpH/dV<sub>B</sub>.</strong></li>
-          <li>À l’équivalence : n<sub>A</sub> = n<sub>B</sub>, donc <em>C</em><sub>A</sub> <em>V</em><sub>A</sub> = <em>C</em><sub>B</sub> <em>V</em><sub>E</sub>. Exemple de la simulation : <em>C</em><sub>A</sub> = {avecIndices('frac(0,100 × 16,0|20,0)')} = 0,0800 mol·L⁻¹.</li>
-          <li><em>V</em><sub>E</sub> et <em>V</em><sub>A</sub> dans la même unité ; le résultat se compare à l’étiquette.</li>
-        </ul></>,
+      retenir: <><SvgRepererVE/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>V<sub>E</sub> = milieu du saut de pH = maximum de dpH/dV<sub>B</sub>.</strong></li><li>À l’équivalence : <em>C</em><sub>A</sub> <em>V</em><sub>A</sub> = <em>C</em><sub>B</sub> <em>V</em><sub>E</sub>.</li></ul></>,
       texte: <>À l’équivalence, la quantité d’ions HO⁻ versée est égale à la quantité d’acide initiale :
         <Formule><msub><mi>C</mi><mi>A</mi></msub><mo>×</mo><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><msub><mi>C</mi><mi>B</mi></msub><mo>×</mo><msub><mi>V</mi><mi>E</mi></msub></Formule>
         Vous avez repéré <em>V</em><sub>E</sub> = 16,0{NB}mL ; on a <em>V</em><sub>A</sub> = 20,0{NB}mL et <em>C</em><sub>B</sub> = 0,100{NB}mol·L⁻¹.</>,
@@ -299,13 +280,7 @@ export function SimulationTitragePH() {
       tache: { type: 'action', ok: ti.acide === 'hcl', label: 'Choisir l’acide chlorhydrique', faire: () => setT({ acide: 'hcl' }), consigne: 'Choisissez « acide chlorhydrique » dans les réglages' } },
     { id: 'fortph', titre: 'pH à l’équivalence : acide fort', focus: ['scene', 'mesures'],
       retenirTitre: 'Le pH à l’équivalence n’est pas toujours 7',
-      retenir: <>
-        <SvgPhEquivalence/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Acide fort + base forte : pH<sub>E</sub> = 7,0</strong> (Na⁺ et Cl⁻ sont spectateurs). <strong>Acide faible + base forte : pH<sub>E</sub> &gt; 7</strong> (la base conjuguée formée prédomine).</li>
-          <li>Moyen de s’en souvenir : <strong>« à V<sub>E</sub>, c’est la base conjuguée qui décide du pH »</strong>.</li>
-          <li><strong>Idée fausse</strong> : équivalence ⇒ pH = 7. <strong>Vrai</strong> : équivalence signifie réactifs en proportions stœchiométriques, pas solution neutre.</li>
-        </ul></>,
+      retenir: <><SvgPhEquivalence/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Acide fort + base forte : pH<sub>E</sub> = 7,0 ; acide faible + base forte : pH<sub>E</sub> &gt; 7.</strong> « À V<sub>E</sub>, la base conjuguée décide du pH. »</li><li>Idée fausse : équivalence ⇒ pH = 7 (équivalence = proportions stœchiométriques, pas neutralité).</li></ul></>,
       texte: <>Avec l’acide chlorhydrique, placez-vous à <em>V</em><sub>B</sub> = <em>V</em><sub>E</sub> = 16,0{NB}mL et lisez le pH sur le pH-mètre. Rappel : avec l’acide éthanoïque, on avait trouvé pH<sub>E</sub> ≈ 8,7.</>,
       tache: { type: 'qcm', q: 'Pour le titrage de l’acide chlorhydrique, le pH à l’équivalence vaut…', options: ['7,0 : il ne reste que Na⁺ et Cl⁻ (ions spectateurs) et de l’eau', '8,7, comme pour l’acide éthanoïque', 'moins de 7 : il reste de l’acide chlorhydrique'], bonne: 0, bloque,
         expl: 'Na⁺ et Cl⁻ viennent d’une base forte et d’un acide fort : ils n’ont aucune action sur le pH. pH_E = 7,0. Pour un acide faible, la base conjuguée formée rend la solution basique (pH_E = 8,7).', indice: 'Lisez le pH à 16,0 mL ; demandez-vous quelles espèces restent dans l’erlenmeyer.' } },
@@ -322,13 +297,7 @@ export function SimulationTitragePH() {
         expl: `pH_E = 8,7 est hors de la zone du BBT. Le BBT commence à virer dès ${nbf(vir.v1, 2)} mL (${nbf(16 - vir.v1, 2)} mL avant V_E) et n’est franchement bleu qu’à ${nbf(vir.v2, 2)} mL : le changement de couleur est progressif, on ne repère pas nettement V_E.`, indice: 'Comparez pH_E = 8,7 avec la zone de virage 6,0 – 7,6 : le contient-elle ?' } },
     { id: 'choix', titre: 'Choisir le bon indicateur', focus: ['reglages', 'scene'],
       retenirTitre: 'Choisir l’indicateur coloré',
-      retenir: <>
-        <SvgIndicateur/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Un indicateur convient si sa zone de virage contient le pH à l’équivalence.</strong> Il change alors de couleur d’un coup, juste à V<sub>E</sub>.</li>
-          <li>Acide fort + base forte (pH<sub>E</sub> = 7,0) : BBT. Acide faible + base forte (pH<sub>E</sub> ≈ 8,7) : bleu de thymol (8,0 – 9,6).</li>
-          <li><strong>Méthode</strong> : 1) repérer V<sub>E</sub> ; 2) lire ou prévoir pH<sub>E</sub> ; 3) choisir l’indicateur dont la zone contient pH<sub>E</sub>.</li>
-        </ul></>,
+      retenir: <><SvgIndicateur/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Un indicateur convient si sa zone de virage contient pH<sub>E</sub>.</strong></li><li>BBT pour pH<sub>E</sub> = 7,0 ; bleu de thymol (8,0 – 9,6) pour pH<sub>E</sub> ≈ 8,7.</li></ul></>,
       texte: <>Pour l’acide éthanoïque, <em>V</em><sub>E</sub> = 16,0{NB}mL et pH<sub>E</sub> ≈ 8,7. Essayez les indicateurs dans les réglages, puis choisissez celui dont la zone de virage <strong>contient</strong> pH<sub>E</sub>.</>,
       tache: { type: 'qcm', q: 'Quel indicateur choisir pour titrer l’acide éthanoïque ?', options: ['le bleu de thymol (zone 8,0 – 9,6)', 'le jaune de méthyle (zone 2,9 – 4,0)', 'le bleu de bromothymol (zone 6,0 – 7,6)', 'le jaune d’alizarine R (zone 10,1 – 12,0)'], bonne: 0, bloque,
         expl: `La zone du bleu de thymol (8,0 – 9,6) contient pH_E = 8,7. Il change de couleur entre ${nbf(virBth.v1, 2)} mL et ${nbf(virBth.v2, 2)} mL, c’est-à-dire d’un coup à V_E = 16,0 mL. Les autres zones ne contiennent pas pH_E.`, indice: 'Cherchez la zone de virage qui contient 8,7.' } },
