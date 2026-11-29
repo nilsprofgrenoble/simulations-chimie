@@ -380,8 +380,6 @@ export function SimulationDebits({ naviguer }) {
         bloque: run.V > 0 ? 'La cuve contient déjà du fluide : videz-la (↺) avant de tarer.' : null,
         consigne: tareFaite ? null : 'Appuyez sur « Tarer »' } },
     { id: 'mesurer', titre: 'Faire la mesure', focus: ['manip'],
-      retenirTitre: 'Tarer, puis mesurer',
-      retenir: <><FMesure/>{puces(<>La balance indique la masse de la cuve <strong>et</strong> du fluide : on <strong>tare</strong> pour ne lire que la masse m du fluide.</>, <>On relève aussi la durée Δt au chronomètre.</>)}</>,
       texte: <>On ouvre le robinet : le chronomètre démarre et le vin coule dans la cuve. Au bout de 5 min, tout s’arrête.</>,
       tache: { type: 'action', ok: mesureGuide, label: 'Ouvrir le robinet', faire: ouvrir,
         bloque: !reglageGuide || !tareFaite ? 'Réglez l’expérience et tarez la balance (étapes précédentes).' : null,
@@ -411,8 +409,6 @@ export function SimulationDebits({ naviguer }) {
         pieges: [[5 / 60, 'Il y a 60 s dans 1 min : le nombre de secondes est plus grand que le nombre de minutes. On multiplie par 60.'], [5 * 3600, '1 min = 60 s (et non 3 600 s).']],
         expl: <>On écrit 5 min × (frac(60 s|1 min)) : les minutes se simplifient. <Chaine facteurs={[{ num: [{ n: 5, u: 'min' }], den: [] }, facteurConv('min', 's', 'num')]}/></> } },
     { id: 'qmMin', titre: 'Calculer Q_m avec les unités', focus: ['manip'],
-      retenirTitre: 'Convertir avec les unités',
-      retenir: <><FFractions/>{puces(<>Les unités se multiplient, se divisent et <strong>se simplifient</strong> comme des nombres.</>, <>Mémo : 1 min = 60 s ; 1 h = 3&nbsp;600 s ; 1 kg = 1&nbsp;000 g ; 1 m³ = 1&nbsp;000 L.</>, <><strong>Bon sens :</strong> une unité plus petite donne un nombre plus grand.</>, <><strong>Piège :</strong> multiplier par 60 quand il fallait diviser.</>)}</>,
       texte: <>
         <p style={{ margin: '0 0 8px' }}>Q_m = frac(m|Δt), avec les unités dans le calcul. On garde pour l’instant la durée en minutes :</p>
         <Ch1 nom="Q_m" facteurs={chGuideQm('kg', 'min')} cacher/>
@@ -446,14 +442,12 @@ export function SimulationDebits({ naviguer }) {
         expl: 'Q_m = frac(35,6760|5,00 × 60) = frac(35,6760|300) ≈ 0,119 kg·s⁻¹.' } },
     { id: 'chiffres', titre: 'Combien de chiffres significatifs ?', focus: [],
       retenirTitre: 'Convertir un débit',
-      retenir: <><FConvDebit/>{puces(<>Dans un débit le temps est <strong>au dénominateur</strong> : pour passer de kg·s⁻¹ à kg·h⁻¹, on multiplie par la fraction de 3&nbsp;600 s pour 1 h.</>, <>Mémo : 1 m³·h⁻¹ ≈ 0,278 L·s⁻¹.</>, <>Écrire les unités dans le calcul évite l’erreur de sens.</>)}</>,
+      retenir: <><FConvDebit/>{puces(<>Les unités se simplifient comme des fractions ; le temps est <strong>au dénominateur</strong> : de kg·s⁻¹ à kg·h⁻¹, on multiplie par 3&nbsp;600.</>, <>Mémo : 1 min = 60 s ; 1 h = 3&nbsp;600 s ; 1 m³ = 1&nbsp;000 L.</>, <>Un quotient garde <strong>autant de chiffres significatifs</strong> que la donnée la moins précise.</>)}</>,
       texte: <>Votre calculatrice donne bien plus de chiffres que la mesure n’en justifie. La masse est lue à 0,1 g près (35,6760 kg : 6 chiffres significatifs). Le chronomètre indique 05:00, soit 300 s <strong>à 1 s près</strong>.</>,
       tache: { type: 'qcm', indice: 'Un quotient ne peut pas être plus précis que la donnée la moins précise. Comptez les chiffres significatifs de la masse (35,6760 kg) et de la durée (300 s, connue à la seconde près).', q: 'Avec combien de chiffres significatifs doit-on donner Q_m ?',
         options: ['3 : Δt = 300 s a 3 chiffres significatifs, moins que m', '6 : autant que la masse affichée, 35,6760 kg', '1 : autant que le « 5 » de 5 min'], bonne: 0,
         expl: 'Un quotient ne peut pas être plus précis que la donnée la moins précise. Ici c’est Δt (3 chiffres significatifs, puisque connue à la seconde près) : Q_m = 0,119 kg·s⁻¹. « 5 min » ne vaut pas « 5 » seul : le chronomètre donne 5 min 00 s. Pour une durée inférieure à 100 s (2 chiffres significatifs), on ne garderait que 2 chiffres.' } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Bilan : mesurer et convertir un débit',
-      retenir: <><FBilanDebit/>{puces(<>Un quotient garde <strong>autant de chiffres significatifs</strong> que la donnée la moins précise : m = 12,50 kg et Δt = 60 s donnent Q<sub>m</sub> = 0,21 kg·s⁻¹.</>, <>On arrondit seulement à la fin, en gardant un chiffre de plus dans les calculs intermédiaires.</>)}</>,
       texte: <>Vous savez mesurer un débit massique, écrire les unités dans le calcul pour convertir sans erreur et donner le bon nombre de chiffres significatifs. Passez au parcours 2 pour la masse volumique et le débit volumique.</>, tache: null },
     { id: 'rho', titre: 'Densité et masse volumique', focus: ['manip'],
       texte: <>
@@ -467,13 +461,13 @@ export function SimulationDebits({ naviguer }) {
         expl: <>Chaque mètre cube de vin pèse 991 kg. <RhoLigne d={0.991}/></> } },
     { id: 'relRho', titre: 'Lier Q_m, ρ et Q_v', focus: [],
       retenirTitre: 'Densité et masse volumique',
-      retenir: <><FDensite/>{FDens}{puces(<>La masse volumique ρ se mesure en <strong>kg·m⁻³</strong> ; la densité d <strong>n’a pas d’unité</strong>.</>, <>d &gt; 1 : le fluide coule dans l’eau ; d &lt; 1 : il flotte dessus.</>, <>1 L d’eau pèse 1 kg ; 1 L d’huile d’olive pèse 0,920 kg.</>, <><strong>Piège :</strong> écrire ρ = 0,92 kg·m⁻³ : 0,92 est la densité.</>)}</>,
+      retenir: <><FDensite/>{FDens}{puces(<>La masse volumique ρ se mesure en <strong>kg·m⁻³</strong> ; la densité d <strong>n’a pas d’unité</strong>.</>, <>d &gt; 1 : le fluide coule dans l’eau ; d &lt; 1 : il flotte dessus.</>)}</>,
       texte: <>Le <strong>débit volumique Q_v</strong> est le volume de fluide qui s’écoule par unité de temps (en m³·s⁻¹, L·s⁻¹, m³·h⁻¹…). Pour trouver la relation avec Q_m, <strong>regardez les unités</strong> : Q_m en kg·s⁻¹, Q_v en m³·s⁻¹, ρ en kg·m⁻³.</>,
       tache: { type: 'qcm', indice: 'Écrivez les unités de chaque relation : kg·m⁻³ × m³·s⁻¹ donne-t-il bien des kg·s⁻¹ ?', q: 'Quelle relation est cohérente avec ces unités ?', options: ['Débit massique et masse volumique', 'Q_m = Q_v / ρ', 'Q_v = ρ × Q_m'], bonne: 0,
         expl: 'kg·m⁻³ × m³·s⁻¹ = kg·s⁻¹ : les m³ se simplifient et il reste bien des kg·s⁻¹. Les deux autres relations donnent des unités qui ne correspondent pas à celles du premier membre.' } },
     { id: 'qvH', titre: 'Calculer Q_v en m³·h⁻¹', focus: [],
       retenirTitre: 'Débit massique et masse volumique',
-      retenir: <><FUnitesRho/>{FQmRho}{puces(<>Pour vérifier une relation, on regarde ses unités : si elles ne se simplifient pas, elle est fausse.</>, <>Fluide incompressible : ρ est constante, la relation est valable à chaque instant.</>, <><strong>Piège :</strong> multiplier par ρ quand on passe de la masse au volume : on divise.</>)}</>,
+      retenir: <><FUnitesRho/>{FQmRho}{puces(<>Pour vérifier une relation, on regarde ses unités : si elles ne se simplifient pas, elle est fausse.</>, <>Q<sub>v</sub> dépend du robinet ; Q<sub>m</sub> dépend aussi du fluide, par sa masse volumique ρ.</>)}</>,
       texte: <>
         <p style={{ margin: '0 0 8px' }}>Q_m = ρ × Q_v, donc Q_v = Q_m × <Frac haut="1" bas="ρ"/>, avec ρ = 991 kg·m⁻³ (en SI), c’est-à-dire 1 m³ pour 991 kg. Partons de Q_m ≈ 428 kg·h⁻¹. Regardez les unités : le kg de Q_m se simplifie avec le kg du dénominateur, et il reste des m³ par heure.</p>
         <Ch1 nom="Q_v" facteurs={chaineQv(428, 'kg', 'h', 'm³', 'h', G_RHO, '428')} cacher/>
@@ -502,8 +496,6 @@ export function SimulationDebits({ naviguer }) {
         expl: <>La graduation de la cuve indique bien environ 36 L. Et Q_v = <Frac haut="36,0 L" bas="300 s"/> = 0,120 L·s⁻¹ : on retrouve Q_v.
           <Ch1 nom="V" facteurs={[{ num: [{ n: G_M, s: '35,6760', u: 'kg' }], den: [] }, facteurRho(G_RHO), facteurConv('m³', 'L', 'num')]}/></> } },
     { id: 'duree2', titre: 'Et si on change la durée ?', focus: ['manip'],
-      retenirTitre: 'Deux voies pour le débit volumique',
-      retenir: <><FDeuxVoies/>{puces(<>On passe par le <strong>volume</strong> (V = m ÷ ρ, puis ÷ Δt) ou par le <strong>débit massique</strong> (Q<sub>m</sub> = m ÷ Δt, puis ÷ ρ) : même résultat.</>, <>Convertir les unités à la fin, avec des fractions égales à 1.</>)}</>,
       texte: <>Refaisons la mesure avec le même robinet, mais seulement pendant <strong>2 min</strong>. Le débit change-t-il ?</>,
       tache: { type: 'action', ok: mesure2, label: 'Régler 2 min (vin, même robinet)', faire: () => { setFluide('vin'); setOuv(G_OUV); setDuree(120); vider(); setTareOff(M_CUVE); },
         attente: run.ouvert ? 'Le vin coule…' : null,
@@ -518,8 +510,6 @@ export function SimulationDebits({ naviguer }) {
           [G_QM_S * 120 / G_DT_S, 'Vous avez utilisé la durée de la première mesure (5 min = 300 s). Ici Δt = 2 min = 120 s.']],
         expl: 'Q_m = frac(14,2704|120) ≈ 0,119 kg·s⁻¹ : la même valeur qu’avec 5 min. Le débit est constant : la masse recueillie est proportionnelle à la durée. Au-delà de 3 chiffres, les arrondis de la balance (0,1 g) et du chronomètre (1 s) rendent les résultats peu fiables.' } },
     { id: 'huile', titre: 'Et avec un autre fluide ?', focus: ['manip'],
-      retenirTitre: 'Un débit constant',
-      retenir: <><FProportion/>{puces(<>Quand le débit est constant, la masse recueillie est <strong>proportionnelle à la durée</strong> : doubler Δt double m.</>, <>Le rapport m ÷ Δt, la pente de la droite, donne le même Q<sub>m</sub> quelle que soit la durée.</>)}</>,
       texte: <>Le robinet reste réglé pareil. On remplace le vin par de l’<strong>huile d’olive</strong> (d = 0,92) et on refait la mesure de 5 min. Comparez avec le vin.</>,
       tache: { type: 'action', ok: huileFaite, label: 'Mettre de l’huile d’olive', faire: () => { setFluide('huile'); setOuv(G_OUV); setDuree(G_DT_S); vider(); setTareOff(M_CUVE); },
         attente: run.ouvert ? 'L’huile coule…' : null,
@@ -529,14 +519,12 @@ export function SimulationDebits({ naviguer }) {
       tache: { type: 'qcm', indice: 'Même niveau dans la cuve : même volume en 5 min. Comparez ensuite la masse d’un litre d’huile (d = 0,92) et celle d’un litre de vin (d = 0,991), sachant que Q_m = ρ × Q_v.', q: 'Que peut-on dire de Q_v et de Q_m ?', options: ['Q_v est inchangé ; Q_m est plus petit (l’huile est moins dense)', 'Q_m est inchangé ; Q_v est plus grand (l’huile est moins dense)', 'Q_v et Q_m sont tous les deux plus petits que pour le vin'], bonne: 0,
         expl: 'Même volume en 5 min : Q_v est inchangé. Mais chaque litre d’huile (920 kg·m⁻³) pèse moins qu’un litre de vin (991 kg·m⁻³) : Q_m = ρ·Q_v diminue. Ici environ 33,1 kg au lieu de 35,7 kg.' } },
     { id: 'hypotheses', titre: 'Sur quoi repose cette mesure ?', focus: ['hypo'],
-      retenirTitre: 'Même volume, masses différentes',
-      retenir: <><FMemeVolume/>{puces(<>Même robinet, même durée : le volume recueilli est le même, donc Q<sub>v</sub> ne change pas.</>, <>Un litre d’huile pèse moins qu’un litre de vin : Q<sub>m</sub> = ρ × Q<sub>v</sub> diminue.</>, <>Q<sub>v</sub> dépend du robinet ; Q<sub>m</sub> dépend aussi du fluide.</>)}</>,
       texte: <>Lisez l’encadré « Hypothèses de travail ».</>,
       tache: { type: 'qcm', indice: 'Si le débit variait pendant la mesure, frac(m|Δt) ne donnerait qu’une valeur moyenne. Que faut-il pour que le résultat ne dépende pas de la durée choisie ?', q: 'Pour que m/Δt représente « le » débit, que suppose-t-on pendant la mesure ?', options: ['Que le débit reste constant (régime permanent)', 'Que le débit augmente régulièrement avec le temps', 'Que la masse volumique varie pendant la mesure'], bonne: 0,
         expl: 'Si le débit variait, m/Δt ne donnerait qu’une valeur moyenne. En régime permanent, le débit est le même à chaque instant et le résultat ne dépend pas de la durée choisie.' } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
       retenirTitre: 'Bilan : les hypothèses de la mesure',
-      retenir: <><FHypoDebit/>{puces(<>Un résultat de mesure se donne <strong>avec ses hypothèses</strong> : sans elles, on ne sait pas dans quelles conditions il est valable.</>, <><strong>Pièges :</strong> oublier de tarer ; prendre la densité pour ρ ; multiplier par ρ au lieu de diviser ; mélanger min et s.</>)}</>,
+      retenir: <><FHypoDebit/>{puces(<>Un résultat de mesure se donne <strong>avec ses hypothèses</strong> : sans elles, on ne sait pas dans quelles conditions il est valable.</>, <>Ici : balance tarée, débit constant (la masse recueillie est proportionnelle à la durée), fluide incompressible (ρ constante).</>)}</>,
       texte: <>Vous savez mesurer un débit massique (Q_m = m/Δt), en déduire le débit volumique (Q_m = ρ·Q_v) et, surtout, <strong>écrire les unités dans le calcul</strong> pour convertir sans erreur, en gardant le bon nombre de chiffres significatifs. En exploration libre, changez les unités de sortie et regardez comment les unités se simplifient.</>, tache: null },
   ];
   const ORDRE_PARC = [['objectif', 'regler', 'tarer', 'mesurer', 'lire', 'relation', 'methode', 'qmMin', 'qmH', 'qmSChoix', 'qmS', 'chiffres', 'bilan1'],
