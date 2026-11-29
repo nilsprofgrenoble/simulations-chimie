@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
-import { FAllerRetour, FRetard, FFroid, F340, FGazHe, FOrdres, FInterfaces, FGel, FProfondeur, FAbsorption, FLambda, FSepare, FCompromis } from "./EchographeSchemas";
+import { FAllerRetour, FOrdres, FInterfaces, FLambda, FCompromis } from "./EchographeSchemas";
 import * as M from "./echoModele";
 
 const SIM_ID = 88;
@@ -133,11 +133,7 @@ function Zoom({ lst, f, u1, u2, sMasque }) {
 }
 
 const FDt = <Formule><mi>Δ</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>d</mi></mrow><mi>v</mi></mfrac></Formule>;
-const FVit = <Formule><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mi>γ</mi><mo>×</mo><mi>R</mi><mo>×</mo><mi>T</mi></mrow><mi>M</mi></mfrac></msqrt></Formule>;
-const FProf = <Formule><mi>d</mi><mo>=</mo><mfrac><mrow><mi>v</mi><mo>×</mo><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac></Formule>;
-const FRT = <Formule><mi>R</mi><mo>+</mo><mi>T</mi><mo>=</mo><mn>1</mn><mspace width="1.5em"/><mi>L</mi><mo>=</mo><mn>10</mn><mo>×</mo><mi>log</mi><mfrac><mtext>énergie reçue</mtext><mtext>énergie émise</mtext></mfrac></Formule>;
 const FAtt = <Formule><mtext>atténuation</mtext><mo>=</mo><mi>α</mi><mo>×</mo><mi>f</mi><mo>×</mo><msub><mi>d</mi><mtext>AR</mtext></msub></Formule>;
-const FLam = <Formule><mi>λ</mi><mo>=</mo><mfrac><mi>v</mi><mi>f</mi></mfrac><mspace width="1.5em"/><mi>λ</mi><mo>≤</mo><mi>s</mi><mo>⇒</mo><mi>f</mi><mo>≥</mo><mfrac><mi>v</mi><mi>s</mi></mfrac></Formule>;
 
 export function SimulationEchographe() {
   const [mode, setMode] = useState(() => modeOuverture('echographe-guide-v1'));
@@ -192,7 +188,7 @@ export function SimulationEchographe() {
         expl: 'La salve va jusqu’à l’obstacle (d) puis revient (d) : le trajet total est 2d, donc Δt = frac(2d|v).', indice: "La salve va jusqu’à l’obstacle, puis revient." } },
     { id: 'oscillo', titre: 'Lire le retard', focus: ['scene', 'reglages'],
       retenirTitre: 'Un aller et un retour',
-      retenir: <><FAllerRetour/>{FDt}{puces(<>La salve parcourt <strong>2 d</strong> : jusqu’à l’obstacle, puis le retour.</>, <>Le capteur ne mesure qu’une <strong>durée</strong> : la distance s’en déduit avec une célérité supposée connue.</>)}</>,
+      retenir: <><FAllerRetour/>{FDt}{puces(<>La salve parcourt <strong>2 d</strong> : jusqu’à l’obstacle, puis le retour.</>, <>Le capteur ne mesure qu’une <strong>durée</strong> : la distance s’en déduit avec une célérité supposée connue et uniforme.</>)}</>,
       texte: <>L’oscillogramme montre la salve émise à <em>t</em> = 0 et l’écho reçu plus tard. Placez le <strong>repère 1</strong> (orange) au début de la salve émise et le <strong>repère 2</strong> (bleu) au début de l’écho. On peut cliquer sur l’écran ou utiliser les curseurs.</>,
       tache: { type: 'action', ok: pointeCap, label: 'Placer pour moi (réglage de départ)', faire: () => { baseCap(); setRc({ r1: 0, r2: teBase }); }, consigne: 'Repère 1 sur l’émission, repère 2 sur l’écho' } },
     { id: 'lecture', titre: 'Le retard Δt', focus: ['mesures'],
@@ -200,8 +196,6 @@ export function SimulationEchographe() {
       tache: { type: 'num', q: 'Retard Δt', unite: 'ms', vrai: dtMes, tol: 0.02, affiche: v => nbf(v, 1), cs: 2, bloque: pointeCap ? null : 'Placez d’abord les repères (étape précédente).',
         calcul: () => [`Repère 1 : ${nbf(rc.r1, 2)} ms ; repère 2 : ${nbf(rc.r2, 2)} ms.`, `Δt = ${nbf(rc.r2, 2)} − ${nbf(rc.r1, 2)} = ${nbf(dtMes, 2)} ms.`], expl: `Δt ≈ ${nbf(dtMes, 1)} ms.`, indice: "Mesurez entre le début de l’émission et le début de l’écho." } },
     { id: 'celerite', titre: 'Déduire la célérité', focus: ['mesures'],
-      retenirTitre: 'Lire le retard Δt',
-      retenir: <><FRetard/>{puces(<>Repère 1 au <strong>début de la salve émise</strong>, repère 2 au <strong>début de l’écho</strong> : Δt est la durée entre les deux.</>, <>Hypothèse : célérité uniforme sur tout le trajet. Étalonner, c’est en déduire v avec une distance connue.</>)}</>,
       texte: <>Votre mesure : Δt = <strong>{nbf(dtMes, 2)}{NB}ms</strong>. On a mesuré au mètre ruban <em>d</em> = 1,200{NB}m. Avec Δt = {avecIndices('frac(2d|v)')}, calculez la célérité <em>v</em> des ultrasons dans l’air de la salle. C’est un <strong>étalonnage</strong>.</>,
       tache: { type: 'num', q: 'Célérité v', unite: 'm/s', vrai: 2.4 / (dtMes * 1e-3), tol: 0.02, affiche: v => nbf(v, 0), cs: 3, bloque: pointeCap ? null : 'Placez d’abord les repères.',
         calcul: () => ['Hypothèse : célérité uniforme sur tout le trajet (air à température uniforme).', `Unités SI : Δt = ${nbf(dtMes, 2)} ms = ${nbf(dtMes * 1e-3, 5)} s ; d = 1,200 m.`, `v = frac(2d|Δt) = frac(2 × 1,200|${nbf(dtMes * 1e-3, 5)}) = ${nbf(2.4 / (dtMes * 1e-3), 0)} m/s.`],
@@ -221,16 +215,12 @@ export function SimulationEchographe() {
         pieges: [[Math.sqrt(1.4 * 8.314 * 273.15 / 29), 'M doit être en kg/mol (0,029) et non en g/mol.'], [1.4 * 8.314 * 273.15 / 0.029, 'Il manque la racine carrée : v = √(frac(γRT|M)).']],
         expl: `v = ${nbf(M.celeriteGaz(0), 1)} m/s à 0 °C, contre ${nbf(M.celeriteGaz(20), 1)} m/s à 20 °C.`, indice: "v = √(γRT ÷ M), avec T en kelvin et M en kg/mol." } },
     { id: 'erreur', titre: 'Un capteur réglé sur 340 m/s', focus: ['mesures'],
-      retenirTitre: 'Température et célérité',
-      retenir: <><FFroid/>{FVit}{puces(<>Dans un gaz parfait, v varie comme la racine de T (en kelvin) : plus froid, v plus petite.</>, <>Le trajet 2 d ne change pas : le retard Δt = 2 d ÷ v augmente.</>)}</>,
       texte: <>Beaucoup de capteurs calculent <em>d</em> = <em>v</em><sub>0</sub>{avecIndices('frac(·Δt|2)')} avec une célérité fixe <em>v</em><sub>0</sub> = 340{NB}m/s, valable vers 20 °C. Vous avez calculé à l’étape précédente <em>v</em> = {nbf(M.celeriteGaz(0), 1)}{NB}m/s à 0 °C, donc un retard réel de {nbf(2.4 / M.celeriteGaz(0) * 1e3, 2)}{NB}ms. L’obstacle est réellement à 1,200{NB}m. Quelle distance le capteur affiche-t-il ?</>,
       tache: { type: 'num', q: 'Distance affichée', unite: 'm', vrai: v340, tol: 0.002, affiche: v => nbf(v, 3), cs: 4,
         calcul: () => [`Retard réel à 0 °C : Δt = frac(2 × 1,200|${nbf(M.celeriteGaz(0), 1)}) = ${nbf(2.4 / M.celeriteGaz(0) * 1e3, 3)} ms.`, `Distance affichée : d = frac(340 × ${nbf(2.4 / M.celeriteGaz(0), 6)}|2) = ${nbf(v340, 3)} m.`],
         pieges: [[1.2, 'Le capteur n’affiche pas la vraie distance : il utilise une célérité fausse à 0 °C.']],
         expl: `Le capteur affiche ${nbf(v340, 3)} m au lieu de 1,200 m, soit une erreur de ${nbf((v340 - 1.2) * 100, 1)} cm (${nbf((v340 / 1.2 - 1) * 100, 1)} %) : il surestime parce que la célérité réelle est plus faible que 340 m/s.`, indice: "L’appareil suppose une célérité de 340 m/s : d = 340 × Δt ÷ 2." } },
     { id: 'gaz', titre: 'Changer de gaz', focus: ['reglages', 'scene'],
-      retenirTitre: 'Un capteur réglé sur 340 m·s⁻¹',
-      retenir: <><F340/>{puces(<>Beaucoup de capteurs utilisent une célérité fixe, valable vers 20 °C.</>, <>Hors de cette température, la distance affichée est <strong>fausse</strong> : l’appareil ne mesure pas la température.</>)}</>,
       texte: <>Remplissez maintenant l’espace d’<strong>hélium</strong> (<em>M</em> = 4,0{NB}g/mol, <em>γ</em> = 1,67), à 20 °C, obstacle à 1,20{NB}m.</>,
       tache: { type: 'action', ok: scene === 'capteur' && cap.gaz === 'he' && cap.T === 20 && cap.d === 1.2, label: 'Passer à l’hélium', faire: () => { setScene('capteur'); setCap({ d: 1.2, T: 20, gaz: 'he', tb: 20 }); }, consigne: 'Gaz : hélium' } },
     { id: 'gazqcm', titre: 'Dans l’hélium', focus: ['scene'],
@@ -238,14 +228,12 @@ export function SimulationEchographe() {
       tache: { type: 'qcm', q: 'Dans l’hélium, le retard de l’écho est…', options: ['plus petit : les ultrasons y vont plus vite', 'plus grand : l’hélium est plus léger', 'identique : seule la température compte'], bonne: 0,
         expl: 'La célérité dépend de la nature du gaz. L’hélium a une masse molaire très faible (4 g/mol contre 29 g/mol), donc v est bien plus grande : environ 1 010 m/s, le retard est trois fois plus petit.', indice: "Comparez la masse molaire de l’hélium à celle de l’air : v = √(γRT ÷ M)." } },
     { id: 'milieux', titre: 'Gaz, liquides, solides', focus: ['scene'],
-      retenirTitre: 'La célérité dépend du gaz',
-      retenir: <><FGazHe/>{puces(<>Hélium : masse molaire très faible (4 g·mol⁻¹ contre 29 pour l’air), donc v bien plus grande.</>, <>Le retard est trois fois plus petit dans l’hélium que dans l’air.</>)}</>,
       texte: <>Ordres de grandeur à 20 °C : <strong>gaz</strong> (air) 343{NB}m/s ; <strong>liquides</strong> (eau, huile) environ 1{NB}400 à 1{NB}500{NB}m/s ; <strong>solides</strong> (acier, verre) environ 5{NB}000 à 6{NB}000{NB}m/s. Le son se propage en général plus vite dans un solide que dans un liquide, et plus vite dans un liquide que dans un gaz.</>,
       tache: { type: 'qcm', q: 'Quel est l’ordre de grandeur de la célérité du son dans l’eau ?', options: ['environ 1 500 m/s', 'environ 340 m/s', 'environ 6 000 m/s'], bonne: 0,
         expl: 'Dans l’eau, le son va environ quatre fois plus vite que dans l’air : de l’ordre de 1 500 m/s. C’est aussi l’ordre de grandeur de la célérité dans les tissus mous du corps humain, qui sont majoritairement constitués d’eau (le muscle en contient environ 75 %).', indice: "Le son va plus vite dans un liquide que dans un gaz, plusieurs fois plus vite que dans l’air." } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       retenirTitre: 'Célérité du son : ordres de grandeur',
-      retenir: <><FOrdres/>{puces(<>Gaz (air) 343 m·s⁻¹ ; liquides (eau) environ 1 500 ; solides (acier) environ 5 000.</>, <>Le son va en général plus vite dans un solide que dans un liquide, et plus vite dans un liquide que dans un gaz.</>)}</>,
+      retenir: <><FOrdres/>{puces(<>Gaz (air) 343 m·s⁻¹ ; liquides (eau) environ 1 500 ; solides (acier) environ 5 000.</>, <>Dans un gaz, v dépend aussi de la <strong>température</strong> (v ∝ √T) : un capteur réglé sur 340 m·s⁻¹ donne une distance fausse loin de 20 °C.</>)}</>,
       texte: <>Vous savez mesurer un retard, en déduire une distance ou une célérité, et expliquer l’effet de la température et de la nature du milieu. Passez au parcours 2 pour le principe de l’échographe.</>, tache: null },
     { id: 'sonde', titre: 'L’échographe : le même principe', focus: ['scene', 'reglages'],
       texte: <>Un échographe applique le même principe pour voir à l’intérieur du corps : la sonde émet une impulsion d’ultrasons (de 1 à 15{NB}MHz), qui traverse des tissus et revient partiellement à chaque changement de milieu. Commençons par poser la sonde <strong>directement sur la peau</strong>, sans gel, à 4{NB}MHz.</>,
@@ -256,7 +244,7 @@ export function SimulationEchographe() {
         expl: 'À chaque interface entre deux milieux, une partie de l’énergie est réfléchie (écho) et le reste est transmis. Les pics du balayage correspondent aux interfaces : peau, graisse, muscle, organe…', indice: "Une partie de l’onde est réfléchie quand les propriétés du milieu changent." } },
     { id: 'sansgel', titre: 'Sans gel', focus: ['tableau', 'scene'],
       retenirTitre: 'Un écho naît à une interface',
-      retenir: <><FInterfaces/>{puces(<>À chaque changement de milieu, une partie de l’énergie est réfléchie : c’est un <strong>écho</strong>.</>, <>Chaque pic du balayage A correspond à une interface ; sous le seuil de détection, il n’est pas vu.</>)}</>,
+      retenir: <><FInterfaces/>{puces(<>À chaque changement de milieu, une partie de l’énergie est réfléchie : c’est un <strong>écho</strong>.</>, <>Sans <strong>gel</strong>, l’air entre la sonde et la peau réfléchit presque tout : le gel supprime cette interface.</>)}</>,
       texte: <>Sans gel, l’interface air/peau a un coefficient énergétique de réflexion <em>R</em> = 0,99 (tableau « Interfaces »). Presque toute l’énergie est renvoyée à la surface. Observez le balayage : les échos plus profonds sont affaiblis, et certains passent sous le seuil de détection.</>,
       tache: { type: 'num', q: 'Quel pourcentage de l’énergie pénètre dans la peau ?', unite: '%', vrai: 1, tol: 0.05, affiche: v => nbf(v, 0),
         calcul: () => ['À une interface, R + T = 1.', 'T = 1 − R = 1 − 0,99 = 0,01 soit 1 %.'], pieges: [[99, 'Ces 99 % sont l’énergie réfléchie (R). L’énergie transmise est T = 1 − R.']],
@@ -268,8 +256,6 @@ export function SimulationEchographe() {
         pieges: [[20, 'Vous n’avez compté qu’une traversée (10 log 0,01 = −20 dB) : il y en a deux, à l’aller et au retour.'], [4, 'Le niveau s’exprime avec 10 log (énergie), et il y a deux traversées : 10 × log(10⁻⁴).']],
         expl: 'Tous les échos situés sous la peau sont 40 dB plus faibles qu’avec du gel (en comparant les niveaux dans le tableau, à 4 MHz). L’écho de l’interface muscle/organe, celui des détails et celui du fond passent alors sous le seuil de −80 dB : sans gel, on ne voit pas l’organe.', indice: "Le signal traverse deux fois l’interface (aller et retour) : calculez 10·log de l’énergie transmise, et doublez." } },
     { id: 'gel', titre: 'Avec du gel', focus: ['reglages', 'scene'],
-      retenirTitre: 'Le gel de contact',
-      retenir: <><FGel/>{FRT}{puces(<>Sans gel, l’air entre la sonde et la peau réfléchit presque tout : on ne voit pas l’organe.</>, <>Le gel supprime cette interface : presque toute l’énergie entre dans la peau.</>)}</>,
       texte: <>Le gel remplace l’air entre la sonde et la peau. Pour l’interface gel/peau, <em>R</em> = 0,02 donc <em>T</em> = 0,98 : presque tout entre dans la peau. Activez le gel.</>,
       tache: { type: 'action', ok: scene === 'echo' && eco.gel, label: 'Mettre du gel', faire: () => { setScene('echo'); setEco(e => ({ ...e, gel: true })); }, consigne: 'Gel activé' } },
     { id: 'hauteur', titre: 'Lire un pic', focus: ['scene', 'tableau'],
@@ -286,8 +272,6 @@ export function SimulationEchographe() {
         pieges: [[M.V_APPAREIL * dtMesUs * 1e-6 * 100, 'Vous avez oublié de diviser par 2 : l’onde fait un aller-retour.'], [M.V_APPAREIL * dtMesUs * 1e-6 / 2, 'Le résultat est demandé en centimètres.']],
         expl: `d ≈ ${nbf(M.V_APPAREIL * dtMesUs * 1e-6 / 2 * 100, 2)} cm. L’organe est en réalité à 3,50 cm : l’écart vient de ce que la célérité varie un peu d’un tissu à l’autre.`, indice: "Profondeur = v × Δt ÷ 2 (aller-retour), avec la célérité de l’appareil." } },
     { id: 'absorption', titre: 'L’absorption', focus: ['tableau'],
-      retenirTitre: 'La profondeur d’un organe',
-      retenir: <><FProfondeur/>{FProf}{puces(<>L’échographe utilise une célérité moyenne de 1 540 m·s⁻¹ pour tous les tissus.</>, <>Le résultat est approché : la célérité varie un peu d’un tissu à l’autre.</>)}</>,
       texte: <>Même sans interface, tout milieu <strong>absorbe</strong> l’onde, d’autant plus que la fréquence est élevée. Le coefficient d’absorption du muscle est 1,1{NB}dB·cm⁻¹ par MHz, soit <strong>5,5{NB}dB·cm⁻¹ à 5{NB}MHz</strong>. L’atténuation en dB est proportionnelle à la distance parcourue, aller et retour compris.</>,
       tache: { type: 'num', q: 'Atténuation due à une couche de muscle de 2,0 cm, aller-retour compris', unite: 'dB', vrai: 22, tol: 0.02, affiche: v => nbf(v, 0), cs: 2,
         calcul: () => ['Hypothèse : coefficient constant dans la couche, l’onde la traverse deux fois (aller et retour).', 'Distance parcourue : 2 × 2,0 = 4,0 cm.', 'Atténuation : 5,5 dB/cm × 4,0 cm = 22 dB.'],
@@ -301,8 +285,6 @@ export function SimulationEchographe() {
       tache: { type: 'qcm', q: 'Pourquoi ?', options: ['l’absorption augmente avec la fréquence : ces échos passent sous le seuil de détection', 'les ultrasons ne sont plus réfléchis à haute fréquence', 'la célérité a diminué'], bonne: 0,
         expl: 'Le coefficient d’absorption croît avec la fréquence. À 10 MHz, l’atténuation aller-retour jusqu’à l’organe dépasse ce que le récepteur peut détecter : la pénétration est limitée.', indice: "L’absorption augmente avec la fréquence : que devient un écho profond ?" } },
     { id: 'bilan2', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Absorption et pénétration',
-      retenir: <><FAbsorption/>{FAtt}{puces(<>L’atténuation est proportionnelle à la fréquence f et à la distance parcourue d<sub>AR</sub> (aller et retour compris).</>, <>À haute fréquence, les échos profonds passent sous le seuil de détection : la pénétration est limitée.</>)}</>,
       texte: <>Vous savez expliquer comment un échographe forme ses échos, le rôle du gel, comment il calcule une profondeur et pourquoi la fréquence limite la pénétration. Passez au parcours 3 pour la résolution.</>, tache: null },
     { id: 'lambda', titre: 'La longueur d’onde', focus: ['mesures'],
       texte: <>La plus petite structure qu’on peut distinguer est de l’ordre de la longueur d’onde <em>λ</em> = {avecIndices('frac(v|f)')} dans le milieu : c’est la <strong>résolution</strong>. Dans l’organe, <em>v</em> = 1{NB}590{NB}m/s. Calculez <em>λ</em> à 5{NB}MHz.</>,
@@ -312,7 +294,7 @@ export function SimulationEchographe() {
         expl: 'λ ≈ 0,32 mm : on ne peut guère distinguer des détails plus petits que cette taille.', indice: "λ = v ÷ f, avec f en hertz." } },
     { id: 'detailsbas', titre: 'Deux petits détails', focus: ['scene', 'reglages', 'zoom'],
       retenirTitre: 'Longueur d’onde et résolution',
-      retenir: <><FLambda/>{puces(<>On ne distingue pas des détails plus petits que la longueur d’onde λ : c’est la <strong>résolution</strong>.</>, <>Haute fréquence : λ petite, détails fins visibles.</>)}</>,
+      retenir: <><FLambda/>{puces(<>On ne distingue pas des détails plus petits que la longueur d’onde λ : c’est la <strong>résolution</strong>.</>, <>Haute fréquence : λ petite, détails fins visibles (deux détails séparés de s se distinguent si λ ≤ s).</>)}</>,
       texte: <>Deux petits détails (calcifications) se trouvent dans l’organe, séparés de <em>s</em> = 0,8{NB}mm. Le zoom les montre. Réglez la fréquence à <strong>1{NB}MHz</strong>.</>,
       tache: { type: 'action', ok: scene === 'echo' && eco.gel && eco.f === 1 && eco.s === 0.8, label: 'Régler 1 MHz', faire: () => { setScene('echo'); setEco({ f: 1, gel: true, s: 0.8 }); }, consigne: 'Fréquence : 1 MHz, s = 0,8 mm' } },
     { id: 'separation', titre: 'Un seul pic', focus: ['zoom'],
@@ -320,8 +302,6 @@ export function SimulationEchographe() {
       tache: { type: 'qcm', q: 'Pourquoi voit-on un seul pic ?', options: ['l’écart s (0,8 mm) est inférieur à la longueur d’onde (1,59 mm) : les échos se recouvrent', 'les détails sont trop absorbés', 'le fond de l’organe masque les détails'], bonne: 0,
         expl: 'Dans cette simulation, deux détails sont séparés si leur écart s est au moins égal à λ. Ici s < λ : les deux échos ne se distinguent pas.', indice: "Comparez l’écart entre les deux détails à la longueur d’onde." } },
     { id: 'fmin', titre: 'Séparer les détails', focus: ['mesures'],
-      retenirTitre: 'Séparer deux détails',
-      retenir: <><FSepare/>{FLam}{puces(<>Deux détails séparés de s se distinguent si λ ≤ s.</>, <>Sinon leurs échos se recouvrent : un seul pic.</>)}</>,
       texte: <>Quelle est la fréquence minimale pour que les deux détails (<em>s</em> = 0,8{NB}mm, dans l’organe où <em>v</em> = 1{NB}590{NB}m/s) soient séparés ? On écrit la condition <em>λ</em> ≤ <em>s</em>. Vérifiez ensuite avec le curseur de fréquence.</>,
       tache: { type: 'num', q: 'Fréquence minimale', unite: 'MHz', vrai: M.frequenceMin(0.8, ORG), tol: 0.02, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['Condition : λ = frac(v|f) ≤ s donc f ≥ frac(v|s).', 'Unités SI : s = 0,8 mm = 0,8 × 10⁻³ m.', `f = frac(1 590|0,8 × 10⁻³) = ${nbf(M.frequenceMin(0.8, ORG) * 1e6, 0)} Hz = ${nbf(M.frequenceMin(0.8, ORG), 2)} MHz.`],
@@ -333,7 +313,7 @@ export function SimulationEchographe() {
         expl: 'Augmenter la fréquence améliore la résolution (λ plus petite) mais diminue la pénétration (absorption plus forte). On choisit un compromis selon la profondeur de l’organe : fréquence plus élevée pour les organes superficiels, plus basse pour les organes profonds.', indice: "Cherchez un compromis : assez haute pour séparer les détails, assez basse pour que l’écho du fond soit encore détecté." } },
     { id: 'fin', titre: 'Ce que vous savez faire', focus: [],
       retenirTitre: 'Résolution ou pénétration ?',
-      retenir: <><FCompromis/>{FAtt}{puces(<>Fréquence plus élevée : meilleure résolution, mais absorption plus forte, donc moins de pénétration.</>, <>On choisit un compromis selon la profondeur de l’organe visé.</>)}</>,
+      retenir: <><FCompromis/>{FAtt}{puces(<>L’atténuation augmente avec la fréquence f et la distance parcourue : à haute fréquence, les échos profonds passent sous le seuil de détection.</>, <>Fréquence plus élevée : meilleure résolution, moins de pénétration. On choisit un compromis selon la profondeur de l’organe visé.</>)}</>,
       texte: <>Vous savez mesurer un retard, en déduire une distance ou une célérité, et expliquer le principe d’un échographe, ses limites et le choix de la fréquence. Explorez librement, puis essayez les défis.</>, tache: null },
   ];
   const ORDRE_PARC = [['principe', 'trajet', 'oscillo', 'lecture', 'celerite', 'temperature', 'influence', 'formule', 'erreur', 'gaz', 'gazqcm', 'milieux', 'bilan1'],
