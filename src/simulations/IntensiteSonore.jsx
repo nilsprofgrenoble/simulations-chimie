@@ -95,7 +95,6 @@ export function SimulationIntensiteSonore() {
         <ul style={ULS}>
           <li>L’<strong>intensité sonore</strong> est la puissance reçue par unité de surface : {FI}</li>
           <li>Elle s’exprime en <strong>W·m⁻²</strong>. Seuil d’audibilité : <strong>I₀ = 1,0×10⁻¹² W·m⁻²</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« I = puissance par mètre carré »</strong>. Idée fausse : « l’intensité est la puissance de la source ». Vrai : c’est la puissance reçue par m², elle dépend de l’endroit où l’on écoute.</li>
         </ul></>,
       texte: <>L’oreille perçoit des intensités qui s’étendent sur douze puissances de 10 : on utilise donc une échelle logarithmique. Le <strong>niveau d’intensité sonore</strong> L, en décibels (dB), se calcule avec la formule suivante, qui est donnée :{FL}Ici log est le logarithme décimal et I₀ = 1,0×10⁻¹²{NB}W·m⁻² est l’intensité de référence (seuil d’audibilité). Reprenons l’intensité trouvée : I = {sci(4e-5)}{NB}W·m⁻².</>,
       tache: { type: 'num', q: 'Niveau d’intensité sonore L, en dB (2 chiffres significatifs)', unite: 'dB', vrai: M.niveau(4e-5), tol: 0.015, affiche: v => nbf(v, 1), cs: 2, carnet: 'Niveau L pour I = 4,0×10⁻⁵ W·m⁻²',
@@ -112,7 +111,7 @@ export function SimulationIntensiteSonore() {
         indice: 'Divisez L par 10, élevez 10 à cette puissance (touche 10ˣ), puis multipliez par I₀.' } },
     { id: 'double', titre: 'Doubler l’intensité : que devient le niveau ?', focus: ['scene'],
       retenirTitre: 'Niveau d’intensité et logarithme',
-      retenir: <><SvgCarteNiveau/><ul style={ULS}><li>{FL}{FIrec}</li><li><strong>log</strong> est le logarithme décimal : log(10ⁿ) = n. Repères : I₀ donne <strong>0 dB</strong> ; 30 dB pour 10⁻⁹ W·m⁻² ; 120 dB (seuil de douleur) pour 1 W·m⁻² ; dès <strong>85 dB</strong>, limiter l’exposition.</li><li>Intensité <strong>× 2</strong> : <strong>+ 3 dB</strong> ; <strong>× 10</strong> : <strong>+ 10 dB</strong>. Moyen de s’en souvenir : <strong>« le décibel compte les puissances de 10 »</strong>. Idée fausse : « si l’intensité double, le niveau double » : il gagne 3 dB.</li></ul></> ,
+      retenir: <><SvgCarteNiveau/><ul style={ULS}><li>{FL}{FIrec}</li><li><strong>log</strong> est le logarithme décimal : log(10ⁿ) = n. Repères : I₀ donne <strong>0 dB</strong> ; 30 dB pour 10⁻⁹ W·m⁻² ; 120 dB (seuil de douleur) pour 1 W·m⁻² ; dès <strong>85 dB</strong>, limiter l’exposition.</li><li>Intensité <strong>× 2</strong> : <strong>+ 3 dB</strong> ; <strong>× 10</strong> : <strong>+ 10 dB</strong>.</li></ul></> ,
       texte: <>En un point d’écoute, l’intensité sonore est I₁ = {sci(1e-6)}{NB}W·m⁻². On double l’intensité : I₂ = {sci(2e-6)}{NB}W·m⁻². Calculez les niveaux L₁ et L₂ avec la formule, puis leur écart ΔL = L₂ − L₁.</>,
       tache: { type: 'num', q: 'Augmentation du niveau ΔL = L₂ − L₁, en dB (2 chiffres significatifs)', unite: 'dB', vrai: M.variationNiveau(2), tol: 0.05, affiche: v => nbf(v, 1), carnet: 'Augmentation de L quand I est doublée',
         calcul: () => ['L₁ = 10 × log(frac(1,0×10⁻⁶|1,0×10⁻¹²)) = 10 × log(10⁶) = 60 dB.', 'L₂ = 10 × log(frac(2,0×10⁻⁶|1,0×10⁻¹²)) = 10 × log(2,0×10⁶) = 10 × 6,30 = 63 dB.', 'ΔL = 63,0 − 60,0 = 3,0 dB (en fait 10 × log 2 = 3,01 dB, quelle que soit l’intensité de départ).'],
@@ -145,7 +144,6 @@ export function SimulationIntensiteSonore() {
         <ul style={ULS}>
           <li>Source ponctuelle isotrope : {FSphere}</li>
           <li>Distance <strong>doublée</strong> : intensité <strong>4 fois plus petite</strong>, niveau <strong>6 dB de moins</strong>. En général, à la distance d (en m) : {FGeoL} où L₁ est le niveau à 1 m de la source.</li>
-          <li>Moyen de s’en souvenir : <strong>« distance double, 6 dB de moins »</strong>. Idée fausse : « à distance double, le niveau est divisé par 2 ». Vrai : il baisse de 6 dB.</li>
           <li>Hypothèse : champ libre, sans mur ni sol qui réfléchit le son.</li>
         </ul></>,
       texte: <>Une paroi absorbe une partie de l’énergie sonore : le niveau chute quand le son la traverse. Pour la même source (P = {sci(P_GUIDE)}{NB}W), deux sonomètres mesurent le niveau juste avant et juste après une cloison en plâtre (valeurs fictives, à titre d’exemple) placée à 2,0{NB}m de la source. L’<strong>atténuation par absorption</strong> A est l’écart entre ces deux niveaux, en dB.</>,
@@ -168,7 +166,6 @@ export function SimulationIntensiteSonore() {
         <ul style={ULS}>
           <li><strong>Atténuation par absorption</strong> : {FAbs}, niveaux mesurés juste avant et juste après la paroi. Elle dépend du matériau.</li>
           <li>En dB, les atténuations <strong>s’additionnent</strong> : {FTot} (A<sub>géo</sub> : atténuation géométrique ; A<sub>abs</sub> : par absorption).</li>
-          <li>Moyen de s’en souvenir : <strong>« en dB, on additionne les atténuations »</strong>. Idée fausse : « on multiplie les atténuations ». Vrai : on additionne les dB (on multiplierait les rapports d’intensité).</li>
         </ul></>,
       texte: <>Une enceinte de concert (source ponctuelle de puissance acoustique P = {sci(P_CONCERT)}{NB}W, en champ libre, sans paroi) fonctionne à pleine puissance. Au-delà de 85{NB}dB, l’exposition prolongée est déconseillée. À l’étape 3, vous avez trouvé qu’un niveau de 85{NB}dB correspond à une intensité I = {sci(I85)}{NB}W·m⁻². À quelle distance minimale d faut-il se placer pour que le niveau ne dépasse pas 85{NB}dB ?</>,
       tache: { type: 'num', q: 'Distance d minimale, en m (2 chiffres significatifs)', unite: 'm', vrai: dSeuil, tol: 0.06, affiche: v => nbf(v, 1), carnet: 'Distance où L = 85 dB',

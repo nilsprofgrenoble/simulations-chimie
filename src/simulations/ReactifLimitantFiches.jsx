@@ -62,7 +62,6 @@ export function FicheMethode() {
       <ul style={liste}>
         <li><span style={cle}>Je divise par le coefficient, je garde le plus petit.</span></li>
         <li>Pour chaque réactif : <strong>quantité ÷ coefficient</strong> = nombre de recettes possibles.</li>
-        <li><span style={{ color: ROUGE, fontWeight: 700 }}>Idée fausse :</span> « le limitant est celui dont on a le moins ». <span style={{ color: VERT, fontWeight: 700 }}>Vrai :</span> c’est celui qui permet le moins de recettes (ici le pain : 6 tranches, mais 3 recettes seulement).</li>
       </ul>
     </div>
   );

@@ -90,7 +90,6 @@ export function SimulationPanneauRendement() {
         <SvgPlum/>
         <ul style={puces}>
           <li>La <strong>puissance lumineuse reçue</strong> est <strong>Plum = E × S</strong> : éclairement en W/m², surface en <strong>m²</strong>, résultat en watts.</li>
-          <li>Moyen de s’en souvenir : <strong>« E × S : W/m² × m² = W »</strong>, et on convertit les cm² en m².</li>
         </ul></>,
       texte: <>Deux appareils de mesure apparaissent : un voltmètre (tension <strong>U</strong>, en volts) et un ampèremètre (intensité <strong>I</strong>, en mA). La résistance vaut <strong>R = {PA.Ra} Ω</strong>. La puissance électrique fournie, notée <strong><Psub s="él"/></strong>, vaut <strong><Psub s="él"/> = U × I</strong>. Rappel : la puissance lumineuse reçue est <strong>{nbf(PLUM1, 2)} W</strong>.</>,
       tache: { type: 'num', q: `Puissance électrique Pél fournie pour R = ${PA.Ra} Ω, en watts (W)`, unite: 'W', vrai: P100, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
@@ -109,7 +108,6 @@ export function SimulationPanneauRendement() {
         <SvgBilan/>
         <ul style={puces}>
           <li><strong>Plum = Pél + pertes</strong> (conservation de l’énergie) ; le <strong>rendement</strong> est <strong>η = Pél ÷ Plum</strong>, toujours inférieur à 100 %.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui est utile ÷ ce qui est reçu »</strong>.</li>
         </ul></>,
       texte: <>La barre de bilan montre la puissance lumineuse reçue (barre entière) et la part convertie en électricité (en vert). Le rendement affiché dans les mesures est celui de l’étape précédente. Rappels : <Psub s="lum"/> = <strong>{nbf(PLUM1, 2)} W</strong> et <Psub s="él"/> = <strong>{nbf(P100, 3)} W</strong>.</>,
       tache: { type: 'num', q: 'Puissance perdue (chaleur et lumière non utilisée), en watts (W)', unite: 'W', vrai: PERTES100, tol: 0.05, affiche: v => nbf(v, 2), cs: 3,
@@ -132,7 +130,6 @@ export function SimulationPanneauRendement() {
         <SvgPointFonct/>
         <ul style={puces}>
           <li>Pour une même lumière reçue, le rendement est <strong>maximal au point de puissance maximale</strong> (le « coude »), et faible si la résistance est trop grande ou trop petite.</li>
-          <li>Moyen de s’en souvenir : <strong>« bien choisir la charge pour récupérer le maximum »</strong>.</li>
         </ul></>,
       texte: <>Un curseur d’éclairement apparaît. Réglez <strong>E = {PA.E2} W/m²</strong> et cherchez de nouveau le meilleur rendement. Rappel : la puissance lumineuse reçue vaut maintenant Plum = E × S = {PA.E2} × {nbf(S_M2, 5)} = <strong>{nbf(PLUM2, 2)} W</strong>. Le rendement maximal à {PA.E} W/m² était d’environ {nbf(ETAMAX1, 1)} %.</>,
       tache: { type: 'num', q: `Rendement maximal η à ${PA.E2} W/m², en pourcentage (%), avec 2 chiffres significatifs`, unite: '%', vrai: ETAMAX2, tol: 0.06, affiche: v => nbf(v, 1), cs: 2,
@@ -149,7 +146,6 @@ export function SimulationPanneauRendement() {
       retenir: <>
         <ul style={puces}>
           <li>Pour un panneau, le <strong>rendement maximal varie peu</strong> avec l’éclairement : la puissance électrique est à peu près proportionnelle à la lumière reçue.</li>
-          <li>Moyen de s’en souvenir : <strong>« moins de lumière, moins d’électricité, mais presque le même rendement »</strong>.</li>
         </ul></>,
       texte: <>Un panneau photovoltaïque s’échauffe quand il est éclairé, même si la température reste fixée à 25 °C dans la simulation. Son rendement n’atteint jamais 100 % ; pour un panneau au silicium courant, il est de l’ordre de 15 à 25 %.</>,
       tache: { type: 'qcm', q: 'Que traduit l’échauffement du panneau ?', ...QCM.facteurs,
@@ -161,7 +157,6 @@ export function SimulationPanneauRendement() {
         <ul style={puces}>
           <li>Le rendement est limité par : la <strong>lumière réfléchie</strong>, les <strong>photons trop peu énergétiques</strong> (non absorbés), l’<strong>excès d’énergie</strong> des photons (chaleur), les <strong>pertes dans la cellule</strong> et une <strong>charge mal adaptée</strong>.</li>
           <li>Ordre de grandeur : de 15 à 25 % pour le silicium du commerce ; la chaleur due au Soleil fait encore baisser la tension, donc la puissance.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui n’est pas électricité est perte »</strong>.</li>
         </ul></>,
       texte: <>On veut alimenter un appareil qui demande une puissance électrique <strong><Psub s="él"/> = {nbf(PA.Pel, 1)} W</strong>, avec un panneau de rendement <strong>η = {nbf(100 * PA.eta, 0)} %</strong> (soit 0,15). Comme η = Pél ÷ Plum, on a <strong>Plum = Pél ÷ η</strong>.</>,
       tache: { type: 'num', q: 'Puissance lumineuse Plum que le panneau doit recevoir, en watts (W)', unite: 'W', vrai: PLUMNEC, tol: 0.05, affiche: v => nbf(v, 1), cs: 3,
@@ -180,7 +175,6 @@ export function SimulationPanneauRendement() {
         <SvgDimension/>
         <ul style={puces}>
           <li>Pour une puissance électrique voulue : <strong>Plum = Pél ÷ η</strong>, puis <strong>S = Plum ÷ E</strong>, soit <strong>S = Pél ÷ (η × E)</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« on divise par le rendement, puis par l’éclairement »</strong>.</li>
         </ul></>,
       texte: <>Vous savez calculer la puissance lumineuse reçue, la puissance électrique fournie, le rendement et les pertes d’un panneau, voir que le rendement dépend du point de fonctionnement et peu de l’éclairement, citer des facteurs limitants et dimensionner une surface. Explorez avec d’autres panneaux, ou relevez les défis.</> },
   ];

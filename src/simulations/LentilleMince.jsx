@@ -232,15 +232,13 @@ const FICHES = {
     <Schema d={10} f={3} k={11} x0={125} hObj={3} rayons={[2]} ecran foyers={false} label="Une lentille convergente forme sur un écran une image réelle plus petite que l’objet et renversée : la flèche de l’image pointe vers le bas alors que celle de l’objet pointe vers le haut"
       extra={<g fontSize="11" fontWeight="700"><text x="14" y="22" fill={COUL.obj}>objet ↑</text><text x="150" y="126" fill={COUL.img}>image ↓ sur l’écran</text></g>}/>
     {puces(<><strong>Image réelle</strong> : les rayons se coupent vraiment ; on peut la <strong>recueillir sur un écran</strong>.</>,
-      <><strong>Renversée</strong> : la flèche de l’image pointe à l’opposé de celle de l’objet ; <strong>droite</strong> : elle pointe dans le même sens.</>,
-      <><strong>Idée fausse</strong> : « l’image est toujours là où l’on voit l’objet ». <strong>Vrai</strong> : l’image se forme à un endroit précis, que l’on trouve avec l’écran.</>)}
+      <><strong>Renversée</strong> : la flèche de l’image pointe à l’opposé de celle de l’objet ; <strong>droite</strong> : elle pointe dans le même sens.</>)}
   </>,
   rayons: <>
     <Schema d={9} f={4} k={11.5} x0={135} hObj={3.2} ecran={false} label="Trois rayons issus de B : le rayon parallèle à l’axe passe par F prime, le rayon qui passe par O n’est pas dévié, le rayon qui passe par F ressort parallèle à l’axe ; les trois se coupent en B prime, sommet de l’image"
       extra={<g fontSize="10.5" fontWeight="700"><text x="168" y="16" fill={COUL.r1}>① parallèle → F′</text><text x="168" y="30" fill={COUL.r2}>② par O → tout droit</text><text x="168" y="44" fill={COUL.r3}>③ par F → parallèle</text></g>}/>
     {puces(<>Trois rayons issus de B, <strong>faciles à tracer</strong> : ① parallèle à l’axe ⇒ ressort par <strong>F′</strong> ; ② par <strong>O</strong> ⇒ <strong>non dévié</strong> ; ③ par <strong>F</strong> ⇒ ressort <strong>parallèle</strong> à l’axe.</>,
-      <>Les rayons se coupent en <strong>B′</strong> : le point A′ est le pied de la perpendiculaire à l’axe issue de B′.</>,
-      <><strong>Moyen mnémotechnique</strong> : « parallèle → foyer, centre → tout droit, foyer → parallèle ».</>)}
+      <>Les rayons se coupent en <strong>B′</strong> : le point A′ est le pied de la perpendiculaire à l’axe issue de B′.</>)}
   </>,
   conj: <>
     <Schema d={8} f={4} k={12} x0={125} hObj={3} rayons={[2]} cotes foyers label="Axe optique orienté dans le sens de la lumière : OA est négatif car l’objet est avant la lentille, OA prime est positif quand l’image est réelle, après la lentille"/>

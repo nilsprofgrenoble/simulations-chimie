@@ -66,7 +66,7 @@ export function SimulationGravitation() {
         calcul: () => ['g = 6,67×10⁻¹¹ × 5,97×10²⁴ ÷ (6,37×10⁶)² = 3,98×10¹⁴ ÷ 4,06×10¹³.', 'g = 9,81 N/kg (soit 9,8 N/kg).'], expl: 'g = 3,98×10¹⁴ ÷ 4,06×10¹³ ≈ 9,8 N/kg.', indice: 'Calculez le numérateur G × M, puis R², puis divisez. Utilisez la touche puissance de 10 de la calculatrice.' } },
     { id: 'masse', titre: 'Masse et poids', focus: ['scene'],
       retenirTitre: 'À retenir : la force gravitationnelle',
-      retenir: <><SvgForcesCarte/><ul style={puces}><li>Deux corps (ponctuels ou à répartition sphérique de masse) s’attirent avec des forces de <strong>même valeur</strong> et de sens opposés : <strong>F = G × m<sub>A</sub> × m<sub>B</sub> ÷ d²</strong>. Doubler d divise F par 4.</li><li>Idée fausse : « le plus gros attire plus fort » : les deux forces ont la même valeur.</li></ul></> ,
+      retenir: <><SvgForcesCarte/><ul style={puces}><li>Deux corps (ponctuels ou à répartition sphérique de masse) s’attirent avec des forces de <strong>même valeur</strong> et de sens opposés : <strong>F = G × m<sub>A</sub> × m<sub>B</sub> ÷ d²</strong>. Doubler d divise F par 4.</li></ul></> ,
       texte: <>Un astronaute de masse <strong>70 kg</strong> va de la Terre à la Lune, où l’intensité de pesanteur est plus petite que sur Terre. On rappelle que le poids est <strong>P = m × g</strong>.</>,
       tache: { type: 'qcm', q: 'Sur la Lune, la masse de l’astronaute et son poids sont :', ...QCM.masse,
         expl: 'La masse est la même partout (c’est la quantité de matière) ; le poids P = m × g dépend de l’astre : plus petit sur la Lune.', indice: 'Quelle grandeur dépend de g : la masse ou le poids ?' } },

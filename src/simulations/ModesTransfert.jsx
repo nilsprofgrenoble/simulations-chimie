@@ -79,7 +79,6 @@ export function SimulationModesTransfert() {
         <SvgTravail/>
         <ul style={puces}>
           <li>Le <strong>travail W</strong> est un transfert d’énergie par une <strong>force</strong> qui fait varier la vitesse (mécanique) ou par un <strong>courant</strong> (électrique).</li>
-          <li>Moyen de s’en souvenir : <strong>« une force ou un courant »</strong>.</li>
         </ul></>,
       texte: <>Un <strong>transfert thermique</strong> va d’un corps chaud vers un corps froid. Le premier mode est la <strong>conduction</strong> : la chaleur se propage <strong>de proche en proche</strong> dans la matière, sans que la matière se déplace. Une extrémité d’une barre de métal plonge dans un liquide chaud ; l’autre extrémité chauffe peu à peu, la barre restant immobile.</>,
       tache: { type: 'qcm', q: 'Par quel mode l’énergie se propage-t-elle dans la barre ?', ...QCM.conduction,
@@ -106,7 +105,6 @@ export function SimulationModesTransfert() {
         <SvgThermique/>
         <ul style={puces}>
           <li>Trois modes : <strong>conduction</strong> (de proche en proche), <strong>convection</strong> (matière en mouvement : liquides et gaz), <strong>rayonnement</strong> (ondes, sans matière).</li>
-          <li>Moyen de s’en souvenir : <strong>« proche en proche, matière en mouvement, ondes »</strong>.</li>
         </ul></>,
       texte: <>Un travail est une valeur <strong>algébrique</strong> : positive si le système reçoit l’énergie, négative s’il la cède. Pour un système, le théorème de l’énergie cinétique vu en première s’écrit <strong>ΔEc = somme des travaux</strong>, avec <strong>Ec = ½ × m × v²</strong>. Un chariot de masse <strong>{nbf(PG.m, 1)} kg</strong> ralentit de <strong>{nbf(PG.v0, 1)} m/s</strong> à <strong>{nbf(PG.v1, 1)} m/s</strong> sous l’effet d’une force de freinage, seule force qui fait varier sa vitesse. On étudie le système « le chariot ».</>,
       tache: { type: 'num', q: 'Travail reçu par le chariot, en joules (J), avec son signe', unite: 'J', vrai: PG.W, tol: 0.02, affiche: v => String(Math.round(v)).replace('-', '−'), cs: 2,
@@ -119,7 +117,6 @@ export function SimulationModesTransfert() {
         <SvgSigneW/>
         <ul style={puces}>
           <li>Un système qui <strong>accélère</strong> reçoit un travail positif ; un système qui <strong>ralentit</strong> cède de l’énergie : travail négatif. ΔEc = somme des travaux.</li>
-          <li>Moyen de s’en souvenir : <strong>« ΔEc et W ont le même signe »</strong>.</li>
         </ul></>,
       texte: <>Le freinage du chariot a transféré <strong>{sgJ(PG.W)}</strong> en <strong>Δt = {nbf(PG.dt, 1)} s</strong>. La <strong>puissance</strong> d’un transfert est l’énergie transférée par unité de temps, en valeur absolue : <strong>P = |W| ÷ Δt</strong>.</>,
       tache: { type: 'num', q: 'Puissance du transfert par travail, en watts (W)', unite: 'W', vrai: PG.P, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
@@ -132,7 +129,6 @@ export function SimulationModesTransfert() {
         <SvgArbre/>
         <ul style={puces}>
           <li>Pour classer un transfert : une <strong>force</strong> qui fait varier la vitesse (travail mécanique), un <strong>courant</strong> (travail électrique), de la <strong>matière qui se déplace</strong> (convection), des <strong>ondes</strong> (rayonnement), sinon la propagation <strong>de proche en proche</strong> (conduction).</li>
-          <li>Moyen de s’en souvenir : <strong>« force, courant, matière, ondes, sinon proche en proche »</strong>.</li>
         </ul></>,
       texte: <>Vous savez classer un transfert d’énergie en travail (mécanique, électrique) ou en transfert thermique (conduction, convection, rayonnement), donner son signe selon le système et sa puissance. Explorez les situations ou relevez les défis.</> },
   ];

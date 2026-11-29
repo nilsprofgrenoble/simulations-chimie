@@ -126,7 +126,6 @@ export function SimulationCo2Dissous() {
         <ul style={puces}>
           <li>À température fixée, la concentration en CO₂ dissous est <strong>proportionnelle</strong> à sa pression partielle : [CO₂] = a × P(CO₂) (loi de Henry).</li>
           <li>Exemple de la simulation : à 25 °C, 20 kPa donnent {nbf(c1, 1)} mmol/L et 60 kPa donnent trois fois plus. Un gaz est <strong>moins soluble à chaud</strong> : a diminue quand T augmente.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus de gaz au-dessus, plus de gaz dissous ; plus chaud, moins dissous »</strong>.</li>
         </ul></>,
       texte: <>Le CO₂ dissous réagit en partie avec l’eau : <strong>CO₂,H₂O + H₂O ⇌ HCO₃⁻ + H₃O⁺</strong> (couple CO₂,H₂O / HCO₃⁻). L’eau pure, de pH 7,0, est maintenant en équilibre avec le gaz à {PA.P1}{NB}kPa : [CO₂] = {nbf(c1, 1)}{NB}mmol/L. Le pH de l’eau est affiché « ? » dans le flacon.</>,
       tache: { type: 'qcm', q: 'Le pH de cette eau est…', ...QCM.acide,
@@ -141,7 +140,7 @@ export function SimulationCo2Dissous() {
         expl: 'Pour un couple : l’acide prédomine si pH < pKa, la base si pH > pKa. À pH 8,0, on a pKa1 < pH < pKa2 : CO₂,H₂O n’est plus majoritaire (pH > pKa1) et CO₃²⁻ non plus (pH < pKa2) : c’est HCO₃⁻.', indice: 'Placez pH 8,0 par rapport à pKa1 = 6,35 puis par rapport à pKa2 = 10,3 : au-dessus d’un pKa, c’est la base du couple qui prédomine.' } },
     { id: 'rapport', titre: 'Le rapport des deux formes', focus: ['scene', 'mesures'],
       retenirTitre: 'À RETENIR : DEUX COUPLES, TROIS ESPÈCES',
-      retenir: <><SvgPredo/><ul style={puces}><li>Le CO₂ dissous est un <strong>acide faible</strong> : CO₂,H₂O + H₂O ⇌ HCO₃⁻ + H₃O⁺ ; il rend l’eau acide (pH &lt; 7).</li><li>Deux couples, CO₂,H₂O / HCO₃⁻ (pKa1 = 6,35) et HCO₃⁻ / CO₃²⁻ (pKa2 = 10,3) : <strong>HCO₃⁻ est un ampholyte</strong>. À <strong>pH = pKa</strong>, les deux formes du couple ont la même concentration ; rapport : {FRapport}</li><li>Moyen de s’en souvenir : <strong>« pKa, c’est le point 50-50 »</strong>.</li></ul></> ,
+      retenir: <><SvgPredo/><ul style={puces}><li>Le CO₂ dissous est un <strong>acide faible</strong> : CO₂,H₂O + H₂O ⇌ HCO₃⁻ + H₃O⁺ ; il rend l’eau acide (pH &lt; 7).</li><li>Deux couples, CO₂,H₂O / HCO₃⁻ (pKa1 = 6,35) et HCO₃⁻ / CO₃²⁻ (pKa2 = 10,3) : <strong>HCO₃⁻ est un ampholyte</strong>. À <strong>pH = pKa</strong>, les deux formes du couple ont la même concentration ; rapport : {FRapport}</li></ul></> ,
       texte: <>Pour un couple acide/base : {FRapport}Dans une solution de <strong>pH {nbf(PA.pHrapport, 1)}</strong>, on s’intéresse au couple 1, CO₂,H₂O / HCO₃⁻, de pKa1 = {nbf(M.PKA1, 2)}.</>,
       tache: { type: 'num', q: 'Rapport frac([HCO₃⁻]|[CO₂]) à pH 7,0 (sans unité)', unite: '(sans unité)', vrai: rap7, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => [`pH − pKa1 = ${nbf(PA.pHrapport, 1)} − ${nbf(M.PKA1, 2)} = ${nbf(PA.pHrapport - M.PKA1, 2)}`, `frac([HCO₃⁻]|[CO₂]) = 10^(${nbf(PA.pHrapport - M.PKA1, 2)}) = ${nbf(rap7, 1)} (sans unité).`],
@@ -166,7 +165,6 @@ export function SimulationCo2Dissous() {
         <ul style={puces}>
           <li>Eau pure en équilibre avec un gaz : [H₃O⁺] = [HCO₃⁻] et {FKa} donnent <strong>pH = ½ (pKa1 − log [CO₂])</strong>, avec [CO₂] en mol/L.</li>
           <li>Exemple de la simulation (25 °C) : à 1 kPa, pH 4,9 ; à 100 kPa, pH 3,9 : <strong>pression × 100, pH − 1 unité</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus de CO₂ dans le gaz, eau plus acide »</strong>.</li>
         </ul></>,
       texte: <>Une <strong>bouteille fermée</strong> contient de l’eau en équilibre avec un gaz à <strong>{PA.Pbouteille}{NB}kPa</strong> de CO₂. On l’ouvre et on la laisse longtemps à l’air, où la pression partielle du CO₂ vaut <strong>{nbKPa(PA.Pair)}{NB}kPa</strong> : le CO₂ dissous s’échappe jusqu’à un nouvel équilibre.</>,
       tache: { type: 'qcm', q: 'Que devient le pH de l’eau ?', ...QCM.degaz,
@@ -194,7 +192,6 @@ export function SimulationCo2Dissous() {
         <ul style={puces}>
           <li>Dans un milieu de pH imposé, [CO₂] reste fixée par la loi de Henry, mais le CO₂ se transforme en HCO₃⁻ puis CO₃²⁻ : le milieu contient d’autant plus de carbone dissous qu’il est <strong>basique</strong>.</li>
           <li>Exemple de la simulation : le carbone dissous total est 1,0 fois [CO₂] à pH 3, {nbf(M.milieu(0.4, 25, 8).solub, 0)} fois à pH 8 et plus de 6 000 fois à pH 10.</li>
-          <li>Moyen de s’en souvenir : <strong>« milieu basique : le CO₂ se dissout et se transforme ; milieu acide : il s’échappe »</strong>.</li>
         </ul></>,
       texte: <>Vous savez appliquer la loi de Henry, écrire les deux couples du CO₂ dissous, placer les domaines de prédominance, calculer le pH d’une eau en équilibre avec un gaz et comparer la quantité de carbone dissous selon le pH du milieu. Explorez maintenant, ou relevez les défis.</> },
   ];

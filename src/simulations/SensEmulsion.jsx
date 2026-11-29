@@ -81,7 +81,6 @@ export function SimulationSensEmulsion() {
         <SvgCarteDilution/>
         <ul style={puces}>
           <li>Une émulsion <strong>se dilue dans sa phase continue</strong> : la goutte se disperse dans le liquide miscible avec cette phase, et reste en bloc dans l’autre.</li>
-          <li>Moyen de s’en souvenir : <strong>« elle se mélange avec ce qui l’entoure »</strong>.</li>
         </ul></>,
       texte: <>On plonge une sonde de conductimétrie dans une crème : l’appareil affiche <strong>1,4 mS/cm</strong>, soit <strong>1 400 µS/cm</strong> (1 mS = 1 000 µS). Le courant n’est transporté que par des <strong>ions</strong> qui se déplacent d’une électrode à l’autre. L’agrandissement montre quelques ions (+ et −) de la crème.</>,
       tache: { type: 'qcm', q: 'Dans cette crème, par où les ions peuvent-ils passer d’une électrode à l’autre ?', ...QCM.cond1,
@@ -96,7 +95,6 @@ export function SimulationSensEmulsion() {
         <ul style={puces}>
           <li>Phase continue <strong>aqueuse et salée</strong> (H/E) : au-dessus de 100 µS/cm, souvent de l’ordre du mS/cm. Phase continue <strong>huileuse</strong> (E/H) : moins de 1 µS/cm.</li>
           <li>Une H/E faite avec de l’eau <strong>peu ionisée</strong> a une conductivité faible : la mesure ne conclut pas.</li>
-          <li>Moyen de s’en souvenir : <strong>« conducteur, donc eau continue ; isolant, doute possible »</strong>.</li>
         </ul></>,
       texte: <>Le <strong>rouge Soudan</strong> (RS) est liposoluble : il colore l’huile, pas l’eau. On prélève un <strong>petit échantillon</strong> d’émulsion (qui est blanche), on y ajoute une pointe de rouge Soudan et on l’observe au microscope.</>,
       tache: { type: 'qcm', q: 'On voit des gouttelettes rouges dans un fond blanc (non coloré). Quelle est l’émulsion ?', ...QCM.col1,
@@ -111,7 +109,6 @@ export function SimulationSensEmulsion() {
         <ul style={puces}>
           <li>Le <strong>rouge Soudan</strong> colore l’huile, le <strong>bleu de méthylène</strong> colore l’eau. Chacun se teste dans <strong>son propre échantillon</strong> : on ne les mélange pas.</li>
           <li>Au microscope, un fond coloré est la phase continue ; des gouttes colorées sont la phase dispersée. L’émulsion elle-même est blanche : la phase non colorée reste blanche.</li>
-          <li>Moyen de s’en souvenir : <strong>« la couleur du fond, c’est la phase continue »</strong>.</li>
         </ul></>,
       texte: <>Les deux colorations donnent des résultats qui doivent <strong>concorder</strong>. On teste une même émulsion avec chaque colorant, sur deux échantillons séparés. Échantillon 1 (rouge Soudan) : un fond rouge et des gouttes blanches. Échantillon 2 (bleu de méthylène) : des gouttes bleues dans un fond blanc.</>,
       tache: { type: 'qcm', q: 'Que peut-on conclure sur cette émulsion ?', ...QCM.col3,
@@ -140,7 +137,6 @@ export function SimulationSensEmulsion() {
         <ul style={puces}>
           <li>L’émulsion est d’autant plus <strong>épaisse</strong> que la fraction de phase dispersée est <strong>grande</strong> : les gouttes se serrent et la phase continue ne circule presque plus entre elles.</li>
           <li>Au-delà de 74 % (empilement compact de sphères identiques), les gouttes doivent se déformer : l’émulsion est très épaisse, mais fragile.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus de gouttes, plus épais »</strong>.</li>
         </ul></>,
       texte: <>Une crème cosmétique est une émulsion <strong>E/H</strong> : 200 mL dont <strong>60 mL d’eau</strong> (phase dispersée) dans de l’huile. Elle est trop fluide. Vous pouvez essayer les deux ajouts avec les boutons.</>,
       tache: { type: 'qcm', q: 'Pour épaissir cette crème E/H, il faut ajouter…', ...QCM.epEH,
@@ -151,7 +147,6 @@ export function SimulationSensEmulsion() {
         <ul style={puces}>
           <li>Pour <strong>épaissir</strong> : ajouter de la phase <strong>dispersée</strong> (H/E : de l’huile, comme pour une mayonnaise ; E/H : de l’eau, comme pour une crème cosmétique).</li>
           <li>Pour <strong>diluer</strong> : ajouter de la phase <strong>continue</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« dispersée : on épaissit ; continue : on dilue »</strong>.</li>
         </ul></>,
       texte: <>Reprenons la crème E/H : <strong>200 mL</strong> dont <strong>60 mL d’eau</strong>. On ajoute <strong>40 mL d’eau</strong>. La fraction volumique de phase dispersée est le volume de phase dispersée divisé par le volume total.</>,
       tache: { type: 'num', q: 'Nouvelle fraction volumique d’eau φ', unite: '%', vrai: 100 / 240 * 100, tol: 0.02, affiche: v => fr(v, 1), cs: 2,

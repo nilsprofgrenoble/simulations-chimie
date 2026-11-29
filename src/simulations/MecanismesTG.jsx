@@ -125,7 +125,6 @@ export function SimulationMecanismesTG() {
         <ul style={UL}>
           <li>Une flèche courbe suit un <strong>doublet d’électrons</strong> : elle part d’un doublet non liant ou d’une liaison, jamais d’un atome.</li>
           <li>Elle arrive sur l’atome qui reçoit le doublet : un site pauvre en électrons (δ+, charge +, lacune), ou l’atome le plus électronégatif d’une liaison qui se rompt.</li>
-          <li>Moyen de s’en souvenir : <strong>« du riche vers le pauvre »</strong>. Idée fausse : « la flèche suit un atome ». Vrai : elle suit des électrons.</li>
         </ul></>,
       texte: <><strong>Acte 1</strong>{NB}: {eqActe(ACTE.a1)}. L’atome d’hydrogène de H₃O⁺ est δ+ (la charge + de l’ion). Dans C₂H₄, l’un des deux doublets de la liaison double (la liaison π) se déplace facilement : c’est lui qui forme la nouvelle liaison C–H.
         <IndiceDefi cache={okActe('a1')}>Deux doublets se déplacent : l’un part de la liaison double C=C, l’autre d’une liaison de H₃O⁺. Un atome d’hydrogène ne peut avoir qu’une seule liaison.</IndiceDefi></>,
@@ -142,7 +141,7 @@ export function SimulationMecanismesTG() {
       texte: <>Voici le mécanisme complet. Une espèce est <strong>formée</strong> par un acte (elle est un produit de cet acte) et <strong>consommée</strong> par un acte suivant (elle est un réactif de cet acte).</>,
       tache: { type: 'qcm', q: Q.inter.q, options: Q.inter.options, bonne: Q.inter.bonne, indice: Q.inter.indice, expl: Q.inter.expl } },
     { id: 'cata', titre: 'Intermédiaire et catalyseur',
-      retenirTitre: 'L’intermédiaire réactionnel', retenir: <><CarteIntermediaire/><ul style={UL}><li><strong>Intermédiaire</strong> : formé par un acte puis consommé par un suivant. <strong>Catalyseur</strong> : consommé par un acte puis régénéré par un suivant. Ni l’un ni l’autre n’apparaît dans l’équation bilan.</li><li>Moyen de s’en souvenir : <strong>« l’intermédiaire passe, le catalyseur prête et rend »</strong>. Idée fausse : « un intermédiaire est un produit ».</li></ul></> ,
+      retenirTitre: 'L’intermédiaire réactionnel', retenir: <><CarteIntermediaire/><ul style={UL}><li><strong>Intermédiaire</strong> : formé par un acte puis consommé par un suivant. <strong>Catalyseur</strong> : consommé par un acte puis régénéré par un suivant. Ni l’un ni l’autre n’apparaît dans l’équation bilan.</li></ul></> ,
       texte: <>Un autre rôle se repère dans le mécanisme : une espèce peut être <strong>consommée</strong> par un acte puis <strong>régénérée</strong> par un acte suivant.</>,
       tache: { type: 'qcm', q: Q.cata.q, options: Q.cata.options, bonne: Q.cata.bonne, indice: Q.cata.indice, expl: Q.cata.expl } },
     { id: 'bilan', titre: 'Équation bilan et catalyseur',
@@ -154,7 +153,6 @@ export function SimulationMecanismesTG() {
         <ul style={UL}>
           <li>Bilan = <strong>somme des actes, puis simplification</strong> : on compte chaque espèce à gauche et à droite des actes ; ce qui reste donne les réactifs (reste positif) et les produits (reste négatif).</li>
           <li>Intermédiaires et catalyseur ont un reste nul : ils disparaissent. Atomes et charge sont conservés.</li>
-          <li>Moyen de s’en souvenir : <strong>« on additionne, on simplifie, on vérifie »</strong>.</li>
         </ul></>,
       texte: <>Sans catalyseur, l’eau ne s’additionne presque pas à l’éthène : la transformation est extrêmement lente. En milieu acide, on a le mécanisme en trois actes de ce parcours.</>,
       tache: { type: 'qcm', q: Q.chemin.q, options: Q.chemin.options, bonne: Q.chemin.bonne, indice: Q.chemin.indice, expl: Q.chemin.expl } },
@@ -165,7 +163,7 @@ export function SimulationMecanismesTG() {
       texte: <>Tous les chocs ne conduisent pas à une réaction. Un choc est <strong>efficace</strong> si les entités ont assez d’énergie (énergie cinétique relative supérieure à un seuil) <strong>et</strong> une orientation favorable. Dans la boîte, l’orientation de chaque choc est tirée au hasard (une chance sur deux). Règle maintenant aussi la température.</>,
       tache: { type: 'qcm', q: Q.effic.q, options: Q.effic.options, bonne: Q.effic.bonne, indice: Q.effic.indice, expl: Q.effic.expl } },
     { id: 'fin', titre: 'Bilan : du choc au mécanisme',
-      retenirTitre: 'Les chocs efficaces', retenir: <><CarteEfficacite/><ul style={UL}><li>Les chocs sont plus <strong>fréquents</strong> quand la concentration augmente ; mais un choc n’est <strong>efficace</strong> que s’il y a assez d’énergie <strong>et</strong> une orientation favorable : seule une petite part l’est. Plus chaud : plus de chocs efficaces.</li><li>Moyen de s’en souvenir : <strong>« se rencontrer ne suffit pas »</strong>. Idée fausse : « tous les chocs font réagir ».</li></ul></> ,
+      retenirTitre: 'Les chocs efficaces', retenir: <><CarteEfficacite/><ul style={UL}><li>Les chocs sont plus <strong>fréquents</strong> quand la concentration augmente ; mais un choc n’est <strong>efficace</strong> que s’il y a assez d’énergie <strong>et</strong> une orientation favorable : seule une petite part l’est. Plus chaud : plus de chocs efficaces.</li></ul></> ,
       texte: <>Tu sais lire un mécanisme fourni : décrire chaque acte avec ses flèches courbes (du doublet vers le site accepteur), repérer les intermédiaires et le catalyseur, établir l’équation bilan, et relier la vitesse d’un acte à la fréquence et à l’efficacité des chocs. Passe à l’exploration ou relève les deux défis.</>, tache: null },
   ];
 

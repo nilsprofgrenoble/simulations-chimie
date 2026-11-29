@@ -74,7 +74,7 @@ export function SimulationFlipper() {
         <ul style={puces}>
           <li>Sans frottement, <strong>h = v<sub>0</sub>² ÷ (2 g)</strong> : elle ne dépend ni de la masse ni de l’angle.</li>
           <li>Doubler la vitesse multiplie la hauteur par 4.</li>
-          <li>Moyen de s’en souvenir : <strong>« la hauteur ne dépend que de la vitesse »</strong>.</li></ul></>,
+</ul></>,
       texte: <>La rampe est inclinée de <strong>{PG.deg}°</strong> et la bille, éjectée à {fr(PG.v0.toFixed(1))} m/s, monte jusqu’à la hauteur h = {nbf(PG.hVol, 2)} m. La hauteur h, la distance L parcourue sur la rampe et l’angle α sont liés par <strong>h = L × sin α</strong> (sin {PG.deg}° = 0,50).</>,
       tache: { type: 'num', q: 'Distance parcourue sur la rampe avant l’arrêt, en mètres (m)', unite: 'm', vrai: PG.hVol / 0.5, tol: 0.04, affiche: v => nbf(v, 2), cs: 2,
         pieges: [[PG.hVol, 'C’est la hauteur atteinte : la distance sur la rampe inclinée est plus grande.'], [PG.hVol * 0.5, 'Il faut diviser par sin α, pas multiplier : L = h ÷ sin α.']],
@@ -95,7 +95,7 @@ export function SimulationFlipper() {
         <ul style={puces}>
           <li>Pour atteindre le haut d’une rampe de hauteur h : <strong>v<sub>0</sub> ≥ √(2 g h)</strong>.</li>
           <li>Cette vitesse minimale ne dépend ni de la masse ni de l’angle.</li>
-          <li>Moyen de s’en souvenir : <strong>« √(2 g h) pour monter de h »</strong>.</li></ul></>,
+</ul></>,
       texte: <>La rampe monte à h = {fr(PG.h.toFixed(1))} m. On éjecte maintenant la bille à <strong>5,0 m/s</strong>, plus vite que la vitesse minimale : elle arrive en haut avec de la vitesse restante.</>,
       tache: { type: 'num', q: 'Vitesse de la bille en haut de la rampe, en m/s', unite: 'm/s', vrai: PG.v5, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
         pieges: [[5.0, 'C’est la vitesse d’éjection : en montant de 0,80 m, la bille a perdu de la vitesse.'], [Math.sqrt(25 - M.G * PG.h), 'Il manque le facteur 2 : v² = v0² − 2 × g × h.']],
@@ -120,7 +120,7 @@ export function SimulationFlipper() {
         <ul style={puces}>
           <li>Avec un frottement constant f : <strong>½ m v<sub>0</sub>² = m g h + f × L</strong>.</li>
           <li>La distance sur la rampe est <strong>L = h ÷ sin α</strong> : une rampe douce dissipe plus.</li>
-          <li>Moyen de s’en souvenir : <strong>« le frottement se paie sur toute la longueur »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Vous savez trouver la hauteur atteinte par une bille éjectée et la vitesse d’éjection minimale pour atteindre le haut d’une rampe, sans et avec frottement. Explorez en changeant la masse, la hauteur, l’angle et le frottement, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

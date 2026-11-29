@@ -110,7 +110,6 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheAtomeNoyau />
         <ul style={liste}>
           <li><strong>Phrase-clé : le noyau est 100{NB}000 fois plus petit que l’atome.</strong></li>
-          <li><strong>Idée fausse</strong> : « le noyau remplit presque tout l’atome ». <strong>Vrai</strong> : à l’échelle d’un atome de 1{NB}km, le noyau est une bille de 1{NB}cm.</li>
         </ul>{renvoi}</> },
     { id: 'masseatome', titre: 'Où est la masse de l’atome ?', focus: ['scene'],
       texte: <>Le noyau contient A nucléons, chacun de masse 1,67 × 10⁻²⁷{NB}kg. La masse du noyau est donc <strong>m(noyau) ≈ A × 1,67 × 10⁻²⁷{NB}kg</strong>. Les électrons pèsent beaucoup moins : on compare la masse de l’atome, celle de son noyau et celle de ses électrons.
@@ -132,7 +131,6 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheMasses />
         <ul style={liste}>
           <li><strong>Phrase-clé : un proton pèse environ autant que 1{NB}800 électrons.</strong></li>
-          <li><strong>Idée fausse</strong> : « les électrons font la masse de l’atome ». <strong>Vrai</strong> : presque toute la masse est dans le noyau (pour le carbone, les 6 électrons pèsent environ 3{NB}600 fois moins que l’atome).</li>
         </ul>{renvoi}</> },
     { id: 'neutre', titre: 'Un atome est neutre', focus: ['scene'],
       texte: <>Un atome est <strong>électriquement neutre</strong> : sa charge totale est nulle. La charge positive du noyau est exactement compensée par la charge négative des électrons.
@@ -148,7 +146,6 @@ export function SimulationNoyauAtome() {
       retenir: <><FicheCharges />
         <ul style={liste}>
           <li><strong>Phrase-clé : proton +, électron −, neutron rien ; atome neutre : autant de + que de −.</strong></li>
-          <li><strong>Idée fausse</strong> : « le noyau est neutre ». <strong>Vrai</strong> : le noyau est positif (ses protons) ; c’est l’atome entier qui est neutre.</li>
         </ul>{renvoi}</> },
     { id: 'a', titre: 'A : le nombre de nucléons', focus: ['scene'],
       texte: <>Le nombre total de nucléons (protons + neutrons) s’appelle le <strong>nombre de masse</strong>, noté <strong>A</strong> : A = nombre de protons + nombre de neutrons. On en déduit le nombre de neutrons : A − Z.

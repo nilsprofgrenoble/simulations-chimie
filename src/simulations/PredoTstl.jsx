@@ -115,7 +115,6 @@ export function SimulationPredoTstl() {
         <ul style={puces}>
           <li><strong>pH &lt; pKa : l’acide AH prédomine</strong> ; <strong>pH &gt; pKa : la base A⁻ prédomine</strong> ; <strong>pH = pKa : [AH] = [A⁻]</strong>.</li>
           <li>Exemple de la simulation : acide propanoïque, pKa = 4,9 ; à pH 2,9 (acide) et à pH 7,4 (base).</li>
-          <li>Moyen de s’en souvenir : <strong>« pH sous le pKa, l’acide gagne ; pH au-dessus, la base gagne »</strong>.</li>
         </ul></>,
       texte: <>On impose pH = <strong>{nbf(P.pHRatio, 1)}</strong>, soit pKa + 1. La simulation affiche les concentrations : [C₂H₅COO⁻] = {sci(eR.A, 2)}{NB}mol·L⁻¹ et [C₂H₅COOH] = {sci(eR.AH, 2)}{NB}mol·L⁻¹ (concentration totale C = 0,020{NB}mol·L⁻¹). Calculez leur rapport.</>,
       tache: { type: 'num', q: 'Rapport frac([C₂H₅COO⁻]|[C₂H₅COOH])', unite: '(sans unité)', vrai: M.arrondiCS(eR.A, 2) / M.arrondiCS(eR.AH, 2), tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -130,7 +129,7 @@ export function SimulationPredoTstl() {
         expl: 'pH = pKa + log(0,25) = 4,9 − 0,60 = 4,3 : la base est moins concentrée que l’acide, le pH est sous le pKa.', indice: 'Calculez d’abord le rapport frac([A⁻]|[AH]), puis son log avec la touche log (négatif si le rapport est inférieur à 1), et ajoutez-le au pKa.' } },
     { id: 'inv', titre: 'Du pH au rapport', focus: ['scene', 'mesures'],
       retenirTitre: 'À RETENIR : pH = pKa + log',
-      retenir: <><SvgRelation/><ul style={puces}><li><strong>pH = pKa + log</strong> {FRapport}, d’où {FRapport} <strong>= 10<sup>pH − pKa</sup></strong> (touche 10ˣ).</li><li>À <strong>pH = pKa ± 1</strong>, une forme est <strong>10 fois</strong> plus concentrée que l’autre (91 % contre 9 %) ; à <strong>± 2</strong>, <strong>100 fois</strong> (99 % contre 1 %).</li><li>Moyen de s’en souvenir : <strong>« une unité de pH = un facteur 10 »</strong>. Piège : le logarithme d’un rapport inférieur à 1 est négatif.</li></ul></> ,
+      retenir: <><SvgRelation/><ul style={puces}><li><strong>pH = pKa + log</strong> {FRapport}, d’où {FRapport} <strong>= 10<sup>pH − pKa</sup></strong> (touche 10ˣ).</li><li>À <strong>pH = pKa ± 1</strong>, une forme est <strong>10 fois</strong> plus concentrée que l’autre (91 % contre 9 %) ; à <strong>± 2</strong>, <strong>100 fois</strong> (99 % contre 1 %).</li><li>Piège : le logarithme d’un rapport inférieur à 1 est négatif.</li></ul></> ,
       texte: <>Retournons la relation : frac([A⁻]|[AH]) = 10^(pH − pKa). On impose pH = <strong>{nbf(P.pHInv, 1)}</strong> au couple de pKa = {nbf(K, 1)}.</>,
       tache: { type: 'num', q: 'Rapport frac([C₂H₅COO⁻]|[C₂H₅COOH])', unite: '(sans unité)', vrai: eV.r, tol: 0.05, affiche: v => nbf(M.arrondiCS(v, 2), 0), cs: 2,
         calcul: () => ['pH − pKa = 6,2 − 4,9 = 1,3', 'frac([A⁻]|[AH]) = 10^(1,3) ≈ 20 (sans unité).'],
@@ -157,7 +156,6 @@ export function SimulationPredoTstl() {
         <ul style={puces}>
           <li>Teinte de l’acide si <strong>pH &lt; pKa − 1</strong> ; teinte de la base si <strong>pH &gt; pKa + 1</strong> ; <strong>mélange</strong> entre les deux : c’est la <strong>teinte sensible</strong>, de largeur 2 unités de pH.</li>
           <li>Exemple de la simulation : indicateur jaune/violet de pKa 5,4, teinte sensible entre 4,4 et 6,4.</li>
-          <li>Moyen de s’en souvenir : <strong>« le pKa est le centre de la teinte sensible »</strong>.</li>
         </ul></>,
       texte: <>Pour mesurer la concentration de la forme violette, on utilise un spectrophotomètre réglé sur une longueur d’onde où seule Ind⁻ absorbe. Loi de Beer-Lambert : {FBeer}avec ε = {sci(M.IND.eps, 2)}{NB}L·mol⁻¹·cm⁻¹ et ℓ = {nbf(M.IND.l, 2)}{NB}cm. À pH = <strong>{nbf(P.indPHMes, 1)}</strong>, la solution (C = {sci(M.IND.C, 2)}{NB}mol·L⁻¹) a une absorbance <strong>A = {fmtAbs(eI.abs)}</strong> (sans unité).</>,
       tache: { type: 'num', q: 'Concentration de la forme basique [Ind⁻]', unite: 'mol·L⁻¹', vrai: IndB, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
@@ -177,7 +175,6 @@ export function SimulationPredoTstl() {
         <ul style={puces}>
           <li>On mesure l’absorbance à plusieurs pH : <strong>A = ε · ℓ · [Ind⁻]</strong> donne [Ind⁻], puis [HInd] = C − [Ind⁻] et <strong>pKa = pH − log</strong> {FRapportInd}.</li>
           <li>Repère graphique : l’absorbance vaut <strong>la moitié de son maximum</strong> quand <strong>pH = pKa</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« A max divisée par 2, c’est le pKa »</strong>.</li>
         </ul></>,
       texte: <>On dilue l’indicateur par 2 (C = {sci(P.indDil, 2)}{NB}mol·L⁻¹) et on mesure à nouveau à pH = <strong>{nbf(P.indPHMes, 1)}</strong> : l’absorbance devient A = {fmtAbs(absDil)}, au lieu de {fmtAbs(eI.abs)}. On refait la détermination du pKa avec cette solution.</>,
       tache: { type: 'qcm', q: 'Le pKa trouvé avec la solution diluée sera…', ...QCM.invar,

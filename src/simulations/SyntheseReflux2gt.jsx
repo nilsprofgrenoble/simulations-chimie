@@ -83,7 +83,6 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheSynthese />
         <ul style={liste}>
           <li><strong>Phrase-clé : les réactifs sont au départ, les produits sont formés.</strong> Ici : acide + alcool donnent un ester + de l’eau.</li>
-          <li><strong>Idée fausse</strong> : « chauffer donne plus d’ester ». <strong>Vrai</strong> : chauffer fait aller plus vite, le résultat final ne change presque pas.</li>
         </ul>{renvoi}</> },
     { id: 'assembler', titre: 'Construire le montage, pièce par pièce', focus: ['scene'],
       texte: <>Pour ne rien perdre, on ajoute un <strong>réfrigérant</strong> : un tube vertical entouré d’une enveloppe, la gaine, où circule de l’eau froide. On le pose sur le ballon. Un montage se construit <strong>dans l’ordre</strong> : une pièce ne se pose que si ce qui la tient est déjà en place. Choisissez la pièce à poser. Les pièces sont : le support (une tige verticale sur un socle, la potence), le chauffe-ballon, le ballon avec le mélange et la pierre ponce (des petits grains qui rendent l’ébullition régulière), la pince qui tient le col du ballon, et le réfrigérant.</>,
@@ -105,7 +104,6 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheReflux />
         <ul style={liste}>
           <li><strong>Phrase-clé : vapeurs qui montent, refroidies, gouttes qui retombent.</strong> Reflux = rien n’est perdu.</li>
-          <li><strong>Idée fausse</strong> : « l’eau du réfrigérant refroidit en se mélangeant aux vapeurs ». <strong>Vrai</strong> : l’eau circule dans la gaine, autour du tube, sans toucher le mélange.</li>
         </ul>{renvoi}</> },
     { id: 'legende', titre: 'Légender le schéma du montage', focus: ['scene'],
       texte: <>Voici le montage complet, ouvert à l’air en haut. Un <strong>schéma légendé</strong> donne le nom de chaque élément. Associez chaque pastille numérotée à sa légende (une des légendes proposées ne sert pas).</>,
@@ -117,7 +115,6 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheMontage />
         <ul style={liste}>
           <li><strong>Phrase-clé : l’eau entre en bas, sort en haut ; le haut reste ouvert.</strong> Ballon, chauffe-ballon, support, réfrigérant à eau.</li>
-          <li><strong>Idée fausse</strong> : « on bouche le haut pour garder les vapeurs ». <strong>Vrai</strong> : le reflux les garde, un montage fermé est dangereux.</li>
         </ul>{renvoi}</> },
     { id: 'brut', titre: 'Le produit est-il pur ?', focus: ['scene'],
       texte: <>La synthèse est finie. Pour examiner le produit brut, on fait une <strong>CCM</strong> (voir la simulation sur la chromatographie sur couche mince) : on dépose le produit brut et deux <strong>références</strong> (des espèces pures et connues : l’alcool isoamylique et l’ester naturel). La plaque trempe dans un liquide, l’<strong>éluant</strong>, qui monte et entraîne les espèces à des hauteurs différentes. Les hauteurs de taches sont inventées pour la simulation. Les espèces sont incolores : on <strong>révèle</strong> la plaque avec des vapeurs de diiode (sous la hotte, par le professeur) : les taches deviennent brunes.
@@ -128,7 +125,6 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheSecurite />
         <ul style={liste}>
           <li><strong>Phrase-clé : protéger, aspirer, éloigner la flamme, ne pas boucher.</strong></li>
-          <li><strong>Idée fausse</strong> : « un ballon chauffé ne risque rien tant qu’il y a de l’eau ». <strong>Vrai</strong> : vapeurs inflammables et verre chaud : lunettes, hotte, surveillance.</li>
         </ul>{renvoi}</> },
     { id: 'identique', titre: 'Arôme de synthèse ou arôme naturel ?', focus: ['scene'],
       texte: <>Après purification (on a éliminé l’alcool qui restait), l’arôme de synthèse est déposé à côté de l’<strong>arôme extrait de la banane</strong>, sur la même plaque et avec le même éluant. On dépose aussi les deux au même endroit : un <strong>co-dépôt</strong>. Les hauteurs se lisent à 1{NB}mm près.
@@ -139,7 +135,6 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheBrut />
         <ul style={liste}>
           <li><strong>Phrase-clé : une tache de plus que la référence, c’est une espèce de plus.</strong></li>
-          <li><strong>Idée fausse</strong> : « le produit de synthèse est toujours pur ». <strong>Vrai</strong> : il reste souvent des réactifs, on le vérifie par CCM.</li>
         </ul>{renvoi}</> },
     { id: 'bilan', titre: 'Le bilan', focus: ['scene'],
       texte: <>On fabrique l’arôme de banane en chauffant l’alcool isoamylique et l’acide éthanoïque dans un <strong>montage à reflux</strong> : les vapeurs se refroidissent dans le réfrigérant et retombent dans le ballon. L’eau entre en bas, sort en haut ; le haut reste <strong>ouvert</strong> ; on travaille avec lunettes, blouse et hotte. Une <strong>CCM</strong> compare l’arôme de synthèse à l’arôme naturel : même hauteur, une seule tache : ils <strong>peuvent</strong> être identiques, avec cet éluant, sans preuve. Vous pouvez maintenant explorer ou relever un défi.</>,
@@ -148,7 +143,6 @@ export function SimulationSyntheseReflux() {
       retenir: <><FicheLimite />
         <ul style={liste}>
           <li><strong>Phrase-clé : même hauteur, compatible mais pas prouvé ; hauteurs différentes, espèces différentes.</strong></li>
-          <li><strong>Idée fausse</strong> : « taches alignées = identiques, c’est prouvé ». <strong>Vrai</strong> : deux espèces peuvent monter pareil ; on confirme avec un autre éluant.</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

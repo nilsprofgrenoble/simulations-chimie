@@ -73,7 +73,6 @@ export function SimulationTensioactifs() {
         <SvgFamilles/>
         <ul style={puces}>
           <li>On classe les tensioactifs selon la <strong>charge de leur tête</strong> : anionique (−), cationique (+), zwitterionique ou amphotère (+ et −) ou non ionique (0). Les trois premiers sont ioniques : leur tête porte des charges.</li>
-          <li>Moyen de s’en souvenir : <strong>« anionique : anion, charge − ; cationique : cation, charge + »</strong> (les zwitterioniques portent les deux, les non ioniques aucune).</li>
         </ul></>,
       texte: <>Les têtes hydrophiles n’ont pas toutes la même charge. On distingue les tensioactifs <strong>anioniques</strong> (tête chargée −), <strong>cationiques</strong> (+), <strong>zwitterioniques</strong>, dits aussi amphotères (une charge + et une charge − sur la même tête, ionique aussi, de charge nette nulle) et <strong>non ioniques</strong> (aucune charge). La tête du SDS porte une charge négative.</>,
       tache: { type: 'qcm', q: 'À quelle famille appartient le SDS ?', ...QCM.famille,
@@ -84,7 +83,6 @@ export function SimulationTensioactifs() {
         <ul style={puces}>
           <li>Un tensioactif <strong>s’adsorbe à l’interface</strong> : la tête reste dans l’eau, la queue sort vers l’air.</li>
           <li>Cela fait <strong>baisser la tension superficielle</strong> de l’eau.</li>
-          <li>Moyen de s’en souvenir : <strong>« la tête reste au bain, la queue prend l’air »</strong>.</li>
         </ul></>,
       texte: <>On ajoute très peu de SDS dans l’eau. Les molécules ne restent pas au hasard dans l’eau : elles gagnent la <strong>surface</strong> (l’interface eau-air). Regardez leur orientation.</>,
       tache: { type: 'qcm', q: 'Où vont en premier les molécules de tensioactif, et dans quelle position ?', ...QCM.interface,
@@ -102,8 +100,6 @@ export function SimulationTensioactifs() {
         <ul style={puces}>
           <li>Avant la CMC, le tensioactif <strong>s’adsorbe à l’interface</strong> et la tension superficielle diminue.</li>
           <li>À la CMC, l’interface est saturée : au-delà, le tensioactif ajouté forme des <strong>micelles</strong> et la concentration en monomères libres reste égale à la CMC.</li>
-          <li>Moyen de s’en souvenir : <strong>« la CMC, c’est le plafond des molécules isolées »</strong>.</li>
-          <li><strong>Idée fausse :</strong> « au-dessus de la CMC, il y a plus de molécules isolées ». <strong>Vrai :</strong> les molécules en plus forment des micelles ; exemple SDS à 20 mmol/L (CMC ≈ 8) : 8 libres, 12 en micelles.</li>
         </ul></>,
       texte: <>La CMC du SDS vaut environ <strong>{cmcSDS}{U}</strong> (le tableau donne 7 à 10{U}). On prépare une solution de SDS à <strong>20{U}</strong>, donc au-dessus de la CMC.</>,
       tache: { type: 'num', q: 'Quelle est, en gros, la concentration en molécules isolées (monomères) dans cette solution ?', unite: 'mmol·L⁻¹', vrai: cmcSDS, tol: 0.1, affiche: v => String(v).replace('.', ','), carnet: false, cs: 1,
@@ -120,7 +116,6 @@ export function SimulationTensioactifs() {
         <ul style={puces}>
           <li><strong>Tensiométrie</strong> : γ diminue puis forme un plateau ; la CMC est à la rupture de pente (tous les tensioactifs).</li>
           <li><strong>Conductimétrie</strong> : la conductivité σ augmente, puis moins vite après la CMC (les micelles transportent moins bien le courant) ; seulement pour les tensioactifs <strong>ioniques</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« la CMC se lit là où la courbe change de pente »</strong>.</li>
         </ul></>,
       texte: <>Pour un tensioactif <strong>ionique</strong>, on peut aussi suivre la <strong>conductivité</strong> de la solution : elle augmente avec la concentration, puis moins vite après la CMC, car les micelles sont des agrégats volumineux qui conduisent moins bien le courant que les ions isolés.</>,
       tache: { type: 'qcm', q: 'Peut-on mesurer la CMC d’un tensioactif non ionique par conductimétrie ?', ...QCM.conducti,
@@ -135,8 +130,6 @@ export function SimulationTensioactifs() {
         <ul style={puces}>
           <li>Chaîne plus longue : <strong>CMC plus faible</strong> (environ ÷ 100 pour 4 carbones de plus, à tête non ionique ; moins fortement pour un ionique).</li>
           <li>Têtes chargées : elles se repoussent dans la micelle, donc la CMC est plus élevée qu’avec une tête non chargée.</li>
-          <li>Moyen de s’en souvenir : <strong>« queue longue, CMC basse ; tête chargée, CMC haute »</strong>.</li>
-          <li><strong>Idée fausse :</strong> « une tête chargée aide à former des micelles ». <strong>Vrai :</strong> les charges de même signe se repoussent, donc la CMC est plus haute.</li>
         </ul></>,
       texte: <>Deux tensioactifs ont la <strong>même chaîne de 12 carbones</strong> : le SDS, de tête chargée (anionique : sulfate −), et le dodécylmaltoside, de tête <strong>non chargée</strong> (non ionique : deux unités de sucre). Dans une micelle de SDS, les têtes chargées sont proches les unes des autres.</>,
       tache: { type: 'qcm', q: 'Lequel a la CMC la plus faible ?', ...QCM.tete,
@@ -147,7 +140,6 @@ export function SimulationTensioactifs() {
         <ul style={puces}>
           <li>Même tête : la chaîne <strong>la plus longue</strong> a la CMC la plus basse (SB3-14 plutôt que SB3-10).</li>
           <li>Même chaîne : la tête <strong>non chargée</strong> donne la CMC la plus basse (maltoside plutôt que SDS).</li>
-          <li>Moyen de s’en souvenir : <strong>« plus c’est hydrophobe, plus la CMC est basse »</strong>.</li>
         </ul></>,
       texte: <>Vous savez décrire un tensioactif, citer ses familles, expliquer l’adsorption à l’interface puis la formation des micelles à la CMC, lire la CMC sur une courbe, et relier la CMC à la chaîne et à la tête. En exploration, vous pouvez comparer des tensioactifs et voir comment un modèle simple prévoit leur CMC.</> },
   ];

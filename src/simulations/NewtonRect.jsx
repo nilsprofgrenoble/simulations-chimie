@@ -50,7 +50,7 @@ export function SimulationNewtonRect() {
         expl: 'La vitesse est constante : la somme des forces est nulle. Sur l’axe horizontal, le frottement compense la poussée : f = F = 6 N, vers l’arrière.', indice: 'Vitesse constante : que vaut la somme des forces horizontales ? Que doit valoir f pour compenser F ?' } },
     { id: 'somme', titre: 'La somme des forces', focus: ['scene'],
       retenirTitre: 'À retenir : le bilan des forces',
-      retenir: <><SvgBilanCarte/><ul style={puces}><li>On dresse le <strong>bilan des forces</strong> sur le système, puis on cherche leur <strong>somme ΣF</strong> en tenant compte des sens (sur un rail horizontal, poids et réaction se compensent).</li><li>Idée fausse : « une force qui ne bouge pas n’est pas une force » : elle existe, mais elle est compensée.</li></ul></> ,
+      retenir: <><SvgBilanCarte/><ul style={puces}><li>On dresse le <strong>bilan des forces</strong> sur le système, puis on cherche leur <strong>somme ΣF</strong> en tenant compte des sens (sur un rail horizontal, poids et réaction se compensent).</li></ul></> ,
       texte: <>La poussée est maintenant <strong>F = 10 N</strong> vers la droite et le frottement vaut <strong>f = 4 N</strong> vers la gauche (le poids et la réaction se compensent toujours). On cherche la valeur de la <strong>somme des forces ΣF</strong> sur l’axe horizontal, orienté vers la droite.</>,
       tache: { type: 'num', q: 'Valeur de la somme des forces ΣF, en N', unite: 'N', vrai: PG.S, tol: 0.03, affiche: v => nbf(v, 0), cs: 1,
         pieges: [[PG.F + PG.f, 'Le frottement est dirigé vers la gauche, à l’opposé de la poussée : on le soustrait au lieu de l’ajouter.'], [PG.F, 'Vous avez oublié le frottement : il s’oppose à la poussée et diminue la somme des forces.']],
@@ -85,7 +85,7 @@ export function SimulationNewtonRect() {
         expl: 'Actions réciproques : le chariot exerce sur le moteur une force de 10 N, vers la gauche. Ces deux forces s’exercent sur des systèmes différents : elles ne se compensent pas.', indice: 'Les deux forces ont la même valeur et la même direction ; leur sens est-il identique ou opposé ?' } },
     { id: 'fin', titre: 'Bilan', focus: [],
       retenirTitre: 'À retenir : le principe d’inertie',
-      retenir: <><SvgInertieCarte/><ul style={puces}><li><strong>ΣF = 0</strong> ⇔ vitesse constante : immobile ou rectiligne uniforme (principe d’inertie). <strong>ΣF ≠ 0</strong> : la vitesse varie.</li><li>Idée fausse : « sans force, tout finit par s’arrêter » : un objet s’arrête à cause des frottements, qui sont des forces.</li></ul></> ,
+      retenir: <><SvgInertieCarte/><ul style={puces}><li><strong>ΣF = 0</strong> ⇔ vitesse constante : immobile ou rectiligne uniforme (principe d’inertie). <strong>ΣF ≠ 0</strong> : la vitesse varie.</li></ul></> ,
       texte: <>Vous savez faire le bilan des forces sur un mouvement rectiligne, calculer la somme des forces, appliquer ΣF = m a, utiliser le principe d’inertie et les actions réciproques. Explorez en poussant le chariot vous-même, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -72,7 +72,6 @@ export function SimulationStereoisomeres() {
         <SvgNombre/>
         <ul style={puces}>
           <li>Chaque carbone asymétrique a <strong>deux configurations</strong>, R ou S : avec n carbones asymétriques, il y a au plus <strong>2ⁿ stéréoisomères</strong> (si les carbones asymétriques ont des substituants différents ; sinon il peut y en avoir moins, voir le composé méso).</li>
-          <li>Moyen de s’en souvenir : <strong>« chaque carbone asymétrique double le nombre de possibilités »</strong>.</li>
         </ul></>,
       texte: <>La molécule A est <strong>{nom(A)}</strong>. Le dessin de droite est son <strong>image dans un miroir</strong> : à chaque carbone, ce qui était à gauche passe à droite (les coins pleins restent des coins pleins). C’est un autre stéréoisomère de la même formule.</>,
       tache: { type: 'qcm', q: 'Quelle est la configuration de l’image de A dans le miroir ?', ...QCM.miroir,
@@ -101,7 +100,6 @@ export function SimulationStereoisomeres() {
         <ul style={puces}>
           <li>Les <strong>stéréoisomères</strong> ont le même enchaînement d’atomes. <strong>Énantiomères</strong> : images l’un de l’autre dans un miroir, non superposables (tous les C* inversés). <strong>Diastéréoisomères</strong> : stéréoisomères qui ne sont pas image l’un de l’autre.</li>
           <li><strong>Énantiomères</strong> : mêmes propriétés physiques et chimiques, seul le signe du pouvoir rotatoire change. <strong>Diastéréoisomères</strong> : propriétés différentes (fusion, solubilité, pKa…).</li>
-          <li>Moyen de s’en souvenir : <strong>« énantiomères : tout inversé, tout pareil sauf le sens de rotation ; diastéréoisomères : une partie inversée, propriétés différentes »</strong>.</li>
         </ul></>,
       texte: <>Le <strong>{MESO.nom}</strong>, {MESO.semi}, a deux carbones asymétriques C2 et C3 qui portent <strong>les mêmes groupes</strong> (Br, CH₃, H et l’autre carbone). Le dessin montre la forme <strong>{M.nomDesc(MESO, MESO_RS.desc)}</strong> et, à droite, son image dans un miroir. Une molécule qui possède un plan de symétrie est superposable à son image.</>,
       tache: { type: 'qcm', q: 'Quelle est la relation entre la forme dessinée et son image dans le miroir ?', ...QCM.meso,
@@ -122,7 +120,6 @@ export function SimulationStereoisomeres() {
         <ul style={puces}>
           <li>Un récepteur du vivant est <strong>chiral</strong> : il reconnaît un énantiomère et pas son image. L’<strong>eutomère</strong> a l’activité recherchée ; le <strong>distomère</strong> est inactif, moins actif ou d’activité différente.</li>
           <li>Un <strong>mélange racémique</strong> contient 50 % de chaque énantiomère.</li>
-          <li>Moyen de s’en souvenir : <strong>« un récepteur est comme une main : il choisit un seul énantiomère »</strong>.</li>
         </ul></>,
       texte: <>Une synthèse classique, à partir de réactifs non chiraux, donne un <strong>mélange racémique</strong> de M : la moitié du produit est du distomère inutile. Les deux énantiomères ont les mêmes propriétés physiques, ce qui les rend difficiles à séparer.</>,
       tache: { type: 'qcm', q: 'Comment obtenir uniquement l’énantiomère (R)-M ?', ...QCM.synthese,
@@ -145,7 +142,6 @@ export function SimulationStereoisomeres() {
         <ul style={puces}>
           <li>Sur chaque carbone de C=C, on classe les deux groupes (règles CIP) : le n° 1 est le prioritaire. <strong>Même côté : Z</strong> ; <strong>côtés opposés : E</strong>.</li>
           <li>Il y a isomérie Z/E si <strong>chaque carbone de C=C porte deux groupes différents</strong> (le propène, avec CH₂ en bout, n’en a pas).</li>
-          <li>Moyen de s’en souvenir : <strong>« Z comme zusammen (ensemble), E comme entgegen (opposé) »</strong>.</li>
         </ul></>,
       texte: <>La molécule <strong>{BCE.semi}</strong> ({BCE.nom}) : le brome (Z = 35) est prioritaire sur H, et le chlore (Z = 17) est prioritaire sur H. Les badges « 1 » repèrent Br et Cl.</>,
       tache: { type: 'qcm', q: 'Quelle est la configuration de cette molécule ?', ...QCM.ze2,
@@ -160,7 +156,6 @@ export function SimulationStereoisomeres() {
         <ul style={puces}>
           <li>Deux molécules de même formule semi-développée : si elles <strong>se superposent</strong>, ce sont les mêmes ; sinon, <strong>image dans un miroir</strong> : énantiomères ; sinon : diastéréoisomères.</li>
           <li>Les deux formes Z et E d’un alcène sont toujours des diastéréoisomères.</li>
-          <li>Moyen de s’en souvenir : <strong>« miroir ? oui : énantiomères ; non : diastéréoisomères »</strong>.</li>
         </ul></>,
       texte: <>Vous savez compter les stéréoisomères, reconnaître des énantiomères et des diastéréoisomères, relier chiralité et effets biologiques, et distinguer Z et E. Explorez maintenant, ou relevez les défis.</> },
   ];

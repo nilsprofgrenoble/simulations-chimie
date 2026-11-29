@@ -61,21 +61,18 @@ const RETENIR = {
     <ul style={ULS}>
       <li>Une étoile est si loin que ses rayons arrivent <strong>parallèles entre eux</strong> : c’est un objet « à l’infini ».</li>
       <li>Sur l’axe, ils sont parallèles à l’axe et convergent au <strong>foyer image F′</strong> de l’objectif, à la distance {FO} de lui. Exemple : {FO} = 300{NB}mm, F′ est à 300{NB}mm.</li>
-      <li><strong>Mémo</strong> : « parallèles à l’axe, ils se croisent au foyer image ». Idée fausse : « ils se croisent sur la lentille ». Vrai : au foyer image F′.</li>
     </ul></>,
   incline: <>
     <SceneCarte montre={montreCarteB} aria="Faisceau incliné de l’angle θ : les rayons parallèles convergent en B1 dans le plan focal image de l’objectif, hors de l’axe ; A1B1 est l’image intermédiaire"/>
     <ul style={ULS}>
       <li>Un faisceau parallèle <strong>incliné de θ</strong> converge en B₁, dans le <strong>plan focal image</strong> (plan perpendiculaire à l’axe qui contient F′).</li>
       <li>Le rayon qui passe par le centre O de l’objectif n’est pas dévié : il donne la direction à tracer. A₁B₁ (avec A₁ en F′) est l’<strong>image intermédiaire</strong> : réelle et renversée.</li>
-      <li><strong>Mémo</strong> : « objet à l’infini, image dans le plan focal ». Idée fausse : « l’image se forme toujours sur l’axe ». Vrai : hors de l’axe pour un objet hors de l’axe.</li>
     </ul></>,
   afocal: <>
     <SceneCarte montre={montreCarteAfocal} aria="Lunette afocale : le foyer image de l’objectif coïncide avec le foyer objet de l’oculaire ; les rayons du faisceau émergent sont parallèles entre eux"/>
     <ul style={ULS}>
       <li>Lunette <strong>afocale</strong> : le foyer image F′obj de l’objectif (cercle) coïncide avec le foyer objet Foc de l’oculaire (carré). Donc O₁O₂ = {FO} + {FC}.</li>
       <li>A₁B₁ est dans le plan focal objet de l’oculaire : le faisceau émergent est <strong>parallèle</strong> (rayons parallèles entre eux, inclinés sur l’axe). Exemple : {FO} = 300{NB}mm et {FC} = 50{NB}mm donnent O₁O₂ = 350{NB}mm.</li>
-      <li><strong>Mémo</strong> : « les deux foyers se touchent ». Idée fausse : « les deux lentilles se touchent ». Vrai : elles sont distantes de {FO} + {FC}.</li>
     </ul></>,
   gnum: <>
     <SvgTrianglesCarte/>
@@ -83,21 +80,19 @@ const RETENIR = {
     <ul style={ULS}>
       <li>Les deux triangles partagent le côté A₁B₁ (petits angles : angles en radian) : la base la plus courte, {FC}, donne le plus grand angle, donc θ′ &gt; θ.</li>
       <li>Exemple : {FO} = 1000{NB}mm et {FC} = 25{NB}mm donnent G = 40. Le grossissement n’a pas d’unité.</li>
-      <li><strong>Mémo</strong> : « G est le rapport de la focale de l’objectif sur celle de l’oculaire ». Idée fausse : « G = {fr(fOc, fObj)} ». Vrai : l’objectif a la plus grande focale, donc G &gt; 1.</li>
     </ul></>,
   fiche: <>
     <SvgFicheCarte/>
     <ul style={ULS}>
       <li>« 70/700 » indique le <strong>diamètre</strong> de l’objectif (70{NB}mm) puis sa <strong>distance focale</strong> {FO} (700{NB}mm). Le diamètre règle la lumière recueillie ; il ne sert pas à calculer G.</li>
       <li>Exemple avec l’oculaire de {FC} = 25{NB}mm : G = <FormuleEnLigne><mfrac><mn>700</mn><mn>25</mn></mfrac></FormuleEnLigne> = 28 et O₁O₂ = 725{NB}mm. Changer d’oculaire change G et O₁O₂.</li>
-      <li><strong>Mémo</strong> : « le diamètre donne la lumière ; le rapport des focales, objectif sur oculaire, donne le grossissement ».</li>
     </ul></>,
   bilan: <>
     <SceneCarte montre={montreCarteC} aria="Bilan : lunette afocale, faisceau émergent parallèle incliné de θ prime, rayon issu de B1 passant par O2"/>
     <ul style={ULS}>
       <li><strong>Construire</strong> : faisceau parallèle incliné de θ, image B₁ dans le plan focal image de l’objectif ; afocale : F′obj = Foc, O₁O₂ = {FO} + {FC}.</li>
       <li><strong>Faisceau émergent</strong> : parallèle au rayon issu de B₁ qui passe par O₂, incliné de θ′. Établir G : θ ≈ {fr(A1B1, fObj)} et θ′ ≈ {fr(A1B1, fOc)}, donc <strong>G = {fr(thp, th)} = {fr(fObj, fOc)}</strong>.</li>
-      <li>Exemple : {fr(<mn>300</mn>, <mn>50</mn>)} = 6, et θ = 0,50° donne θ′ = 3,0°. Idée fausse : « un grand diamètre grossit plus ». Vrai : il éclaire plus, G dépend des focales.</li>
+      <li>Exemple : {fr(<mn>300</mn>, <mn>50</mn>)} = 6, et θ = 0,50° donne θ′ = 3,0°.</li>
     </ul></>,
 };
 

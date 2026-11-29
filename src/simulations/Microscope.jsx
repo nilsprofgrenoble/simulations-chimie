@@ -133,14 +133,12 @@ const FICHES = {
   modele: <>
     <CarteModeleSVG/>
     {puces(<>Le microscope est formé de deux « lentilles » convergentes : l’<strong>objectif</strong> (côté objet) et l’<strong>oculaire</strong> (côté œil).</>,
-      <>L’objectif donne de l’objet une <strong>image intermédiaire A₁B₁ réelle, renversée et agrandie</strong>. Cette image sert d’<strong>objet à l’oculaire</strong>.</>,
-      <><strong>Mémo</strong> : « objectif = image intermédiaire ; oculaire = loupe ».</>)}
+      <>L’objectif donne de l’objet une <strong>image intermédiaire A₁B₁ réelle, renversée et agrandie</strong>. Cette image sert d’<strong>objet à l’oculaire</strong>.</>)}
   </>,
   map: <>
     <CarteMapSVG/>
     {puces(<><strong>Microscope mis au point</strong> : l’image définitive A₂B₂ est <strong>à l’infini</strong>, pour que l’œil l’observe <strong>sans accommoder</strong>.</>,
-      <>Cela revient à placer l’image intermédiaire <strong>dans le plan focal objet F₂ de l’oculaire</strong> (A₁ = F₂) : les rayons ressortent parallèles.</>,
-      <><strong>Idée fausse</strong> : « la mise au point rapproche l’image de l’œil ». <strong>Vrai</strong> : on la rejette à l’infini.</>)}
+      <>Cela revient à placer l’image intermédiaire <strong>dans le plan focal objet F₂ de l’oculaire</strong> (A₁ = F₂) : les rayons ressortent parallèles.</>)}
   </>,
   gamma: <>
     <CarteGammaSVG/>
@@ -159,8 +157,7 @@ const FICHES = {
   refaire: <>
     <CarteRefocusSVG/>
     {puces(<>La distance objet–objectif qui convient s’écrit p = f₁′(f₁′ + Δ)/Δ : elle <strong>dépend de f₁′</strong>.</>,
-      <><strong>Exemple</strong> : f₁′ = 10{NB}mm ⇒ p = 10,6{NB}mm ; f₁′ = 8{NB}mm ⇒ p = 8,4{NB}mm.</>,
-      <><strong>Mémo</strong> : « on change d’objectif ⇒ on refait la mise au point ».</>)}
+      <><strong>Exemple</strong> : f₁′ = 10{NB}mm ⇒ p = 10,6{NB}mm ; f₁′ = 8{NB}mm ⇒ p = 8,4{NB}mm.</>)}
   </>,
   bilan: <>
     <CarteBilanSVG/>

@@ -64,7 +64,7 @@ export function SimulationChuteVisqueuse() {
         <ul style={puces}>
           <li>Au départ v = 0, f = 0 et <strong>a = g</strong> ; puis v augmente, f = k v augmente et <strong>a diminue</strong> : c’est le <strong>régime transitoire</strong>.</li>
           <li>Quand <strong>f = P</strong>, on a <strong>a = 0</strong> : la vitesse est constante et vaut la <strong>vitesse limite v<sub>lim</sub></strong> : c’est le <strong>régime permanent</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus il va vite, plus le fluide le retient, jusqu’à l’équilibre »</strong>. Idée fausse : « en régime permanent, plus aucune force ne s’exerce ». Vrai : P et f sont là, mais elles se compensent.</li></ul></>,
+</ul></>,
       texte: <>En régime permanent, f = P, soit <strong>k v<sub>lim</sub> = m g</strong>. L’objet a pour masse <strong>m = 2,0 kg</strong> et le coefficient de frottement vaut <strong>k = 4,0 kg/s</strong> (g = 9,8 N/kg).</>,
       tache: { type: 'num', q: 'Vitesse limite v_lim, en m/s', unite: 'm/s', vrai: PG.vlim, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
         pieges: [[PG.m * 9.8 * PG.k, 'Il faut diviser par k : v_lim = m g ÷ k.'], [PG.m / PG.k, 'C’est m ÷ k, la constante de temps : v_lim = m g ÷ k.']],
@@ -86,7 +86,7 @@ export function SimulationChuteVisqueuse() {
         <ul style={puces}>
           <li><strong>v<sub>lim</sub> = m g ÷ k</strong> (en m/s) et <strong>τ = m ÷ k</strong> (en s).</li>
           <li>À la date <strong>τ</strong>, la vitesse vaut <strong>63 %</strong> de v<sub>lim</sub> ; la tangente à l’origine (pente g) coupe l’asymptote à t = τ.</li>
-          <li>Le régime permanent est atteint au bout d’environ <strong>5 τ</strong> (v ≈ 99 % de v<sub>lim</sub>). Moyen de s’en souvenir : <strong>« 63 % en τ, presque fini en 5 τ »</strong>.</li></ul></>,
+          <li>Le régime permanent est atteint au bout d’environ <strong>5 τ</strong> (v ≈ 99 % de v<sub>lim</sub>).</li></ul></>,
       texte: <>On considère que le régime permanent est atteint au bout de <strong>5 τ</strong> : la vitesse vaut alors 99 % de v<sub>lim</sub>. Ici <strong>τ = 0,50 s</strong>.</>,
       tache: { type: 'num', q: 'Durée du régime transitoire (5 τ), en s', unite: 's', vrai: PG.t5, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
         pieges: [[PG.tau, 'C’est τ : la durée du régime transitoire est 5 τ.'], [PG.vlim * 5, 'On multiplie la constante de temps τ (en s) par 5, pas la vitesse limite.']],
@@ -106,7 +106,7 @@ export function SimulationChuteVisqueuse() {
         <ul style={puces}>
           <li>Une masse plus grande augmente <strong>v<sub>lim</sub></strong> et <strong>τ</strong> (proportionnelles à m).</li>
           <li>Un frottement plus fort (k plus grand) diminue <strong>v<sub>lim</sub></strong> et <strong>τ</strong> (inversement proportionnelles à k).</li>
-          <li>Moyen de s’en souvenir : <strong>« la masse pousse, le frottement retient »</strong>. Idée fausse : « un objet lourd atteint plus vite sa vitesse limite ». Vrai : sa constante de temps est plus grande.</li></ul></>,
+</ul></>,
       texte: <>Vous savez décrire une chute avec frottement visqueux : régimes transitoire et permanent, vitesse limite v<sub>lim</sub> = m g ÷ k, constante de temps τ = m ÷ k et lecture de τ sur la courbe. Explorez en déplaçant la vitesse limite sur le graphe, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

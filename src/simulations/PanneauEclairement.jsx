@@ -81,7 +81,6 @@ export function SimulationPanneauEclairement() {
         <SvgSphere/>
         <ul style={puces}>
           <li>À la distance d, le flux de la source est réparti sur une sphère de surface <strong>4π d²</strong> (d en m, résultat en m²).</li>
-          <li>Moyen de s’en souvenir : <strong>« plus on s’éloigne, plus la sphère est grande »</strong>.</li>
         </ul></>,
       texte: <>La puissance lumineuse reçue <strong>par mètre carré</strong> s’appelle l’<strong>éclairement</strong>, noté <strong>E</strong>, en W/m². Ici toute la puissance émise Φ = {P.phi} W est répartie sur la sphère de {nbf(SPH1, 2)} m² : <strong>E = Φ ÷ (surface de la sphère)</strong>.</>,
       tache: { type: 'num', q: `Éclairement E à d = ${nbf(P.d1, 2)} m, en W/m²`, unite: 'W/m²', vrai: E1, tol: 0.05, affiche: v => nbf(v, 1), cs: 3,
@@ -94,7 +93,6 @@ export function SimulationPanneauEclairement() {
         <SvgEclair/>
         <ul style={puces}>
           <li><strong>E = Φ ÷ (4π d²)</strong> : le flux divisé par la surface de la sphère.</li>
-          <li>Moyen de s’en souvenir : <strong>« le flux se partage sur toute la sphère »</strong>.</li>
         </ul></>,
       texte: <>On éloigne le panneau à <strong>d = {nbf(P.d2, 1)} m</strong>, soit 2 fois plus loin. Le flux de la lampe est toujours Φ = {P.phi} W. Rappel : à 0,50 m, l’éclairement valait E = <strong>{nbf(lu3(E1), 1)} W/m²</strong>.</>,
       tache: { type: 'num', q: `Éclairement E à d = ${nbf(P.d2, 1)} m, en W/m²`, unite: 'W/m²', vrai: E2, tol: 0.05, affiche: v => nbf(v, 1), cs: 3,
@@ -121,7 +119,6 @@ export function SimulationPanneauEclairement() {
         <SvgLoi/>
         <ul style={puces}>
           <li><strong>Distance × 2 : surface × 4, donc E ÷ 4</strong> ; distance ÷ 2 : E × 4. On dit que E varie comme 1/d².</li>
-          <li>Moyen de s’en souvenir : <strong>« deux fois plus loin, quatre fois moins de lumière »</strong>.</li>
         </ul></>,
       texte: <>Le panneau a une surface <strong>S = {nbf(P.Scm2, 1)} cm²</strong> = {nbf(S_PAN, 5)} m² (1 cm² = 0,0001 m²). Réglez le curseur sur <strong>d = {nbf(P.dPan, 2)} m</strong> et lisez l’éclairement E dans les mesures. La puissance lumineuse reçue par le panneau est <strong><Psub s="lum"/> = E × S</strong>.</>,
       tache: { type: 'num', q: `Puissance lumineuse Plum reçue par le panneau à d = ${nbf(P.dPan, 2)} m, en watts (W)`, unite: 'W', vrai: PLUM, tol: 0.05, affiche: v => nbf(v, 3), cs: 3,
@@ -141,7 +138,6 @@ export function SimulationPanneauEclairement() {
         <SvgChaine/>
         <ul style={puces}>
           <li>Quatre étapes : <strong>flux Φ, éclairement E = Φ ÷ (4π d²), puissance reçue Plum = E × S, électricité Pél = η × Plum</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« on divise par la sphère, on multiplie par le panneau, on multiplie par le rendement »</strong>.</li>
         </ul></>,
       texte: <>La lampe émet Φ = <strong>{P.phi} W</strong> et le panneau reçoit <Psub s="lum"/> = <strong>{nbf(PLUM_L, 3)} W</strong>. La <strong>part du flux émis</strong> qui atteint le panneau est <strong><Psub s="lum"/> ÷ Φ</strong>.</>,
       tache: { type: 'num', q: 'Part du flux émis reçue par le panneau, en pourcentage (%), avec 2 chiffres significatifs', unite: '%', vrai: PART, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
@@ -160,7 +156,6 @@ export function SimulationPanneauEclairement() {
         <SvgDistance/>
         <ul style={puces}>
           <li>Pour un éclairement voulu : <strong>surface de la sphère = Φ ÷ E</strong>, puis <strong>d² = Φ ÷ (4π E)</strong>, puis <strong>d = √(Φ ÷ (4π E))</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« on remonte la formule : diviser, puis racine carrée »</strong>.</li>
         </ul></>,
       texte: <>Notre modèle suppose une source <strong>ponctuelle</strong> et un panneau placé <strong>perpendiculairement</strong> aux rayons. Cela suppose que le panneau soit petit devant la distance qui le sépare de la lampe.</>,
       tache: { type: 'qcm', q: 'Dans quel cas le modèle E = Φ ÷ (4π d²) est-il le mieux vérifié ?', ...QCM.limite,
@@ -171,7 +166,6 @@ export function SimulationPanneauEclairement() {
         <SvgLimite/>
         <ul style={puces}>
           <li>Le modèle suppose une <strong>source ponctuelle</strong>, un milieu transparent et une <strong>distance grande devant la taille du panneau</strong> (rayons presque perpendiculaires).</li>
-          <li>Moyen de s’en souvenir : <strong>« loin, la lampe est un point »</strong>.</li>
         </ul></>,
       texte: <>Vous savez calculer l’éclairement à une distance donnée, prévoir son évolution en 1/d², en déduire la puissance reçue et l’électricité fournie, calculer la part de lumière reçue et la distance pour un éclairement voulu. Explorez avec d’autres lampes et panneaux, ou relevez les défis.</> },
   ];

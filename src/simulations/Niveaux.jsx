@@ -101,8 +101,6 @@ export function SimulationNiveaux() {
         <ul style={liste}>
           <li>Dans un atome isolé, l’énergie ne peut prendre que certaines valeurs : les <strong>niveaux d’énergie</strong> (énergie <strong>quantifiée</strong>).</li>
           <li>Le niveau le plus bas est l’<strong>état fondamental</strong> ; les autres sont des <strong>états excités</strong>.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « comme des marches : on est sur une marche, jamais entre deux ».</li>
-          <li><strong>Idée fausse</strong> : « un atome peut avoir n’importe quelle énergie ». <strong>Vrai</strong> : seules les valeurs des niveaux sont possibles.</li>
         </ul></Repli>{renvoi}</>,
       texte: <>Un atome X est dans l’état excité E₁. Il peut <strong>absorber</strong> un photon et passer au niveau E₂. Pour cela, l’énergie du photon doit être égale à l’écart entre les deux niveaux : {FDeltaLigne}, où E<sub>i</sub> est le niveau de départ et E<sub>f</sub> le niveau d’arrivée (la valeur absolue rend l’écart positif). <strong>Hypothèse</strong> : un photon est absorbé en entier ou pas du tout. Calcule l’écart ΔE entre E₁ et E₂ (valeurs du diagramme).</>,
       tache: { type: 'num', q: 'Écart d’énergie ΔE entre E₁ et E₂, en eV', unite: 'eV', vrai: 0.95, tol: 0.02, cs: 2, affiche: v => dec(v, 2), carnet: 'Écart ΔE entre E₁ et E₂',
@@ -118,8 +116,6 @@ export function SimulationNiveaux() {
         {FAbs}
         <ul style={liste}>
           <li>Un photon est absorbé seulement si son énergie est <strong>exactement</strong> l’écart ΔE entre deux niveaux : c’est « tout ou rien ».</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « pile la bonne énergie, ni plus ni moins ».</li>
-          <li><strong>Idée fausse</strong> : « il suffit que le photon ait plus d’énergie que ΔE ». <strong>Vrai</strong> : il faut exactement ΔE.</li>
         </ul></Repli>{renvoi}</>,
       texte: <>Le photon absorbé par X pour passer de E₀ à E₁ a une énergie ΔE = 1,90{NB}eV. Quelle est la longueur d’onde de cette lumière ? On utilise {FEnuLigne}, soit {FLamLigne}, avec h = 6,63{NB}×{NB}10⁻³⁴{NB}J·s, c = 3,00{NB}×{NB}10⁸{NB}m·s⁻¹ et 1{NB}eV = 1,60{NB}×{NB}10⁻¹⁹{NB}J. Il faut convertir ΔE en joules avant de calculer.</>,
       tache: { type: 'num', q: 'Longueur d’onde λ du photon, en nanomètres', unite: 'nm', vrai: N.lamNmDeEv(1.9), tol: 0.02, cs: 3, affiche: v => dec(v, 3), carnet: 'Longueur d’onde du photon de 1,90 eV',
@@ -134,8 +130,6 @@ export function SimulationNiveaux() {
         {FLam}
         <ul style={liste}>
           <li>Convertir l’énergie en joules (1 eV = 1,60 × 10⁻¹⁹ J), calculer λ en mètres, puis la donner en nm.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « eV vers J : × 1,6 × 10⁻¹⁹ ; m vers nm : × 10⁹ ».</li>
-          <li><strong>Idée fausse</strong> : « plus l’écart d’énergie est grand, plus λ est grande ». <strong>Vrai</strong> : ΔE et λ varient en sens contraire.</li>
         </ul></Repli>{renvoi}</>,
       texte: <>Un atome X est excité au niveau E₃. Il revient au niveau E₁ en <strong>émettant</strong> un photon (le diagramme donne E₁ = 1,90{NB}eV et E₃ = 3,55{NB}eV).</>,
       tache: { type: 'qcm', ...QCM.emi } },
@@ -146,8 +140,6 @@ export function SimulationNiveaux() {
         {FEmi}
         <ul style={liste}>
           <li>L’atome excité redescend vers un niveau plus bas : l’énergie qu’il perd est emportée par le photon émis.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « ce que l’atome perd, le photon l’emporte ».</li>
-          <li><strong>Idée fausse</strong> : « le photon émis a l’énergie du niveau de départ ». <strong>Vrai</strong> : il a l’énergie de l’écart entre départ et arrivée.</li>
         </ul></Repli>{renvoi}</>,
       texte: <>Des atomes X sont excités au niveau E₃. Chacun peut revenir au fondamental en un seul saut, ou en plusieurs sauts (par exemple E₃ → E₂ → E₁ → E₀). Un atome émet seulement quelques photons à la suite, mais le gaz contient énormément d’atomes : toutes les transitions possibles entre les quatre niveaux du diagramme se produisent. <strong>Hypothèse</strong> : on les compte toutes ; l’intensité des raies (plus ou moins brillantes dans la réalité) n’est pas modélisée. Combien de raies d’émission différentes le gaz peut-il émettre ?</>,
       tache: { type: 'num', q: 'Nombre de raies d’émission différentes', unite: 'raies', vrai: 6, tol: 0, carnet: 'Nombre de raies d’émission de X', affiche: v => String(v),
@@ -165,8 +157,6 @@ export function SimulationNiveaux() {
         {FSens}
         <ul style={liste}>
           <li>Chaque transition possible donne une raie ; chacune se place à sa longueur d’onde sur l’échelle.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « grand saut, petite longueur d’onde (vers le violet et l’UV) ».</li>
-          <li><strong>Idée fausse</strong> : « les raies sont rangées dans l’ordre des niveaux ». <strong>Vrai</strong> : elles sont rangées par écart ΔE.</li>
         </ul></Repli>{renvoi}</>,
       texte: <>On envoie maintenant de la <strong>lumière blanche</strong> (un spectre continu) à travers du gaz X <strong>froid</strong>. <strong>Hypothèse</strong> : tous ses atomes sont au niveau fondamental E₀. Un atome absorbe un photon seulement si son énergie est égale à un écart entre E₀ et un niveau plus haut. Dans le spectre de la lumière qui sort du gaz, des radiations manquent : elles forment des raies <strong>noires</strong>. Combien y en a-t-il ?</>,
       tache: { type: 'num', q: 'Nombre de raies noires (d’absorption)', unite: 'raies', vrai: 3, tol: 0, carnet: 'Nombre de raies noires de X', affiche: v => String(v),
@@ -182,8 +172,6 @@ export function SimulationNiveaux() {
         <ul style={liste}>
           <li><strong>Émission</strong> : raies colorées sur fond noir (atomes excités). <strong>Absorption</strong> : raies noires sur fond continu (lumière blanche, atomes au fondamental).</li>
           <li>Pour un même atome, les raies noires sont aux mêmes λ que certaines raies colorées.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « ce que l’atome absorbe, il peut le réémettre ».</li>
-          <li><strong>Idée fausse</strong> : « il y a autant de raies noires que de raies colorées ». <strong>Vrai</strong> : seulement celles qui partent du fondamental.</li>
         </ul></Repli>{renvoi}</>,
       texte: <>Le gaz X est au fondamental (E₀ = 0). On l’éclaire avec une lumière monochromatique (une seule radiation) dont chaque photon a une énergie de 2,50{NB}eV. Rappel des écarts : E₁ − E₀ = 1,90{NB}eV ; E₂ − E₀ = 2,85{NB}eV ; E₃ − E₀ = 3,55{NB}eV.</>,
       tache: { type: 'qcm', ...QCM.refus } },
@@ -375,7 +363,6 @@ export function SimulationNiveaux() {
     <ARetenir titre="Spectres d’émission et d’absorption">
       <SvgAbsSpectre/>
       <ul style={liste}>
-        <li><strong>Moyen de s’en souvenir</strong> : « ce que l’atome absorbe, il peut le réémettre ».</li>
         <li>ΔE = |E<sub>f</sub> − E<sub>i</sub>| = h·ν = h·c ÷ λ.</li>
       </ul>
     </ARetenir>);

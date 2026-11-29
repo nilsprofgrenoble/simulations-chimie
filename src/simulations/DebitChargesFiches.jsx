@@ -153,7 +153,7 @@ export function FicheVitesse() {
   for (let k = 0; k < 12; k++) dots.push(<circle key={k} cx={44 + k * 20} cy={64} r="5" fill={BLEU}/>);
   return (
     <div>
-      <svg viewBox="0 0 300 200" style={svgStyle} role="img" aria-label="Un long fil relie un interrupteur à une lampe ; les électrons libres sont déjà présents dans tout le fil ; la perturbation se propage à environ 2 fois 10 puissance 8 mètres par seconde alors que chaque électron avance d’environ 0,05 millimètre par seconde">
+      <svg viewBox="0 0 300 124" style={svgStyle} role="img" aria-label="Un long fil relie un interrupteur à une lampe ; les électrons libres sont déjà présents dans tout le fil ; la perturbation se propage à environ 2 fois 10 puissance 8 mètres par seconde alors que chaque électron avance d’environ 0,05 millimètre par seconde">
         <text x="150" y="14" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={ORANGE}>le signal : ≈ 2 × 10⁸ m/s</text>
         <Fl x1={50} y1={26} x2={250} y2={26} c={ORANGE}/>
         <rect x="28" y="42" width="244" height="44" rx="22" fill="#f8fafc" stroke={GRIS} strokeWidth="2.5"/>
@@ -162,9 +162,6 @@ export function FicheVitesse() {
         <circle cx="282" cy="64" r="14" fill="#fef9c3" stroke="#ca8a04" strokeWidth="2.5"/><path d="M276,58 L288,70 M288,58 L276,70" stroke="#ca8a04" strokeWidth="2" strokeLinecap="round"/>
         <Fl x1={52} y1={106} x2={22} y2={106} c={BLEU} w={3}/>
         <text x="62" y="110" fontSize="12.5" fontWeight="700" fill={BLEU}>chaque électron : ≈ 0,05 mm/s</text>
-        <rect x="8" y="126" width="284" height="68" rx="14" fill="#fef2f2" stroke={ROUGE} strokeWidth="2"/>
-        <text x="150" y="147" textAnchor="middle" fontSize="12.5" fontWeight="800" fill={ROUGE}>Idée fausse :</text>
-        <text x="150" y="165" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={ROUGE}>« les électrons vont à la</text><text x="150" y="182" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={ROUGE}>vitesse de la lumière »</text>
       </svg>
       <Formule><mi>v</mi><mo>=</mo><mfrac><mi>I</mi><mrow><mi>n</mi><mo>×</mo><mi>S</mi><mo>×</mo><mi>e</mi></mrow></mfrac><mspace width="1.2em"/><mi>n</mi><mo>=</mo><mn>8,5</mn><mo>×</mo><msup><mn>10</mn><mn>28</mn></msup><msup><mtext> m</mtext><mrow><mo>−</mo><mn>3</mn></mrow></msup></Formule>
       <ul style={liste}>

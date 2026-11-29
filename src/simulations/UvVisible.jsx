@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./uvVisModele";
 import { QCM_PARCOURS as Q } from "./uvVisQcm";
-import { SpectreUV, GrapheEtalonnage, CuveCouleur, SvgCouleurCarte, SvgEmpreinteCarte, SvgUVCarte, SvgBeerCarte, SvgValiditeCarte } from "./uvVisSchemas";
+import { SpectreUV, GrapheEtalonnage, CuveCouleur, SvgCouleurCarte, SvgEmpreinteCarte, SvgBeerCarte, SvgValiditeCarte } from "./uvVisSchemas";
 
 const SIM_ID = 169, CLE_GUIDE = 'uvvis-tg-guide-v1';
 declarerDefis(SIM_ID, [['identification', 'Identifier une espèce à partir de son spectre'], ['concentration', 'Déterminer une concentration à partir de A lue à λmax']]);
@@ -86,7 +86,7 @@ export function SimulationUvVisible() {
         indice: 'Regardez la couleur de la bande sous le sommet de la courbe. Les couleurs que la solution n’absorbe pas sont celles que l’œil reçoit.' } },
     { id: 'lambdamax', titre: 'Longueur d’onde du maximum d’absorption', focus: ['scene', 'curseur'],
       retenirTitre: 'À RETENIR : COULEUR VUE, COULEUR ABSORBÉE',
-      retenir: <><SvgCouleurCarte/><ul style={ULS}><li>Une solution colorée absorbe une partie de la lumière blanche ; la couleur vue est la <strong>complémentaire</strong> de la lumière absorbée.</li><li><strong>« On voit ce qui n’est pas absorbé »</strong>. Idée fausse : « une solution jaune absorbe le jaune » (elle absorbe le violet-bleu).</li></ul></>,
+      retenir: <><SvgCouleurCarte/><ul style={ULS}><li>Une solution colorée absorbe une partie de la lumière blanche ; la couleur vue est la <strong>complémentaire</strong> de la lumière absorbée.</li><li><strong>« On voit ce qui n’est pas absorbé »</strong>.</li></ul></>,
       texte: <>Un curseur apparaît sur le spectre : déplacez-le pour lire, en chaque point, la longueur d’onde λ et l’absorbance A (zone Mesures). La longueur d’onde λ_max du <strong>maximum d’absorption</strong> est une caractéristique de l’espèce qui absorbe.</>,
       tache: { type: 'num', q: 'Placez le curseur au sommet de la courbe : quelle est la longueur d’onde λ_max du maximum d’absorption, en nm ?', unite: 'nm', vrai: lmax(U), tol: 0.05, affiche: v => nbf(v, 0), carnet: 'Longueur d’onde λ_max lue',
         calcul: () => ['Le sommet de la courbe correspond à la plus grande valeur de A : on lit sa longueur d’onde avec le curseur.', `λ_max ≈ ${lmax(U)} nm (une lecture à une vingtaine de nm près est acceptée).`],

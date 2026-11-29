@@ -131,7 +131,6 @@ export function SimulationFacteursCinetiques() {
         <ul style={UL}>
           <li>Rapide : <strong>terminée dès le mélange</strong>, on ne peut pas la suivre ; lente : son évolution dure assez longtemps pour être suivie.</li>
           <li>Exemple : Ag⁺ + Cl⁻ → AgCl est rapide ; I⁻ + S₂O₈²⁻ (environ une heure) est lente.</li>
-          <li>Moyen de s’en souvenir : <strong>« lente = on a le temps de la suivre »</strong>. Idée fausse : « une transformation lente n’a pas lieu ».</li>
         </ul></>,
       texte: <>Pour étudier une transformation lente, on ne prélève pas d’échantillon : on place un <strong>capteur</strong> dans le système, qui mesure en continu une grandeur physique reliée à la concentration d’une espèce. On étudie l’oxydation des ions iodure I⁻ par les ions peroxodisulfate S₂O₈²⁻ (équation en haut) ; le tableau donne les propriétés des espèces.</>,
       tache: { type: 'qcm', q: 'Quel capteur permet de suivre l’évolution de cette transformation ?', ...Q.spectro,
@@ -152,7 +151,7 @@ export function SimulationFacteursCinetiques() {
         <ul style={UL}>
           <li>On choisit le capteur d’après les <strong>espèces</strong> de l’équation : couleur, ions, H₃O⁺ ou HO⁻, gaz.</li>
           <li>Exemples : I₂ coloré, spectrophotomètre ; H₃O⁺ et Cl⁻ formés, conductimètre ; O₂ gazeux, capteur de pression.</li>
-          <li>Moyen de s’en souvenir : <strong>« couleur, ions, acide, gaz »</strong>. Plusieurs capteurs peuvent convenir pour une même transformation.</li>
+          <li>Plusieurs capteurs peuvent convenir pour une même transformation.</li>
         </ul></>,
       texte: <>On revient à l’oxydation de I⁻ par S₂O₈²⁻, suivie par spectrophotométrie : les courbes donnent la concentration en diiode formé au cours du temps. Deux expériences, A et B, sont réalisées ; le tableau donne leurs conditions.</>,
       tache: { type: 'qcm', q: 'Que montre la comparaison de A et de B ?', ...Q.temperature,
@@ -168,7 +167,7 @@ export function SimulationFacteursCinetiques() {
       texte: <>L’expérience A (20 °C, 0,050{NB}mol·L⁻¹ d’ions iodure, sans catalyseur) est tracée en trait plein. Vous réglez l’expérience B (tirets) avec les boutons − et +.</>,
       tache: { type: 'action', ok: okSeul, consigne: 'Réglez B pour qu’elle ne diffère de A que par un seul paramètre et qu’elle soit plus rapide que A.' } },
     { id: 'catalyseur1', titre: 'Ajouter des ions fer(III)',
-      retenirTitre: 'Température et concentration', retenir: <><CarteTemperatureConcentration/><ul style={UL}><li><strong>Plus chaud : t½ plus court</strong> ; réactif plus concentré : t½ plus court. La quantité finale ne change pas.</li><li>Pour attribuer un écart à un facteur, <strong>un seul paramètre change</strong> entre deux expériences (sinon, aucune conclusion).</li><li>Moyen de s’en souvenir : <strong>« plus chaud, plus concentré : plus vite ; une seule différence, une conclusion »</strong>.</li></ul></> ,
+      retenirTitre: 'Température et concentration', retenir: <><CarteTemperatureConcentration/><ul style={UL}><li><strong>Plus chaud : t½ plus court</strong> ; réactif plus concentré : t½ plus court. La quantité finale ne change pas.</li><li>Pour attribuer un écart à un facteur, <strong>un seul paramètre change</strong> entre deux expériences (sinon, aucune conclusion).</li></ul></> ,
       texte: <>On ajoute des ions fer(III) Fe³⁺ (0,020{NB}mmol dans 100{NB}mL) au mélange d’ions iodure (0,10{NB}mol·L⁻¹) et d’ions peroxodisulfate, à 20 °C. Ces ions n’apparaissent pas dans l’équation. A : sans ajout ; B : avec Fe³⁺. On suit toujours le diiode formé.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire des ions fer(III) d’après ces deux courbes ?', ...Q.catalyseur1,
         expl: 'Avec Fe³⁺, le plateau est atteint beaucoup plus tôt (t½ environ 1,8 min contre 18 min), mais les deux courbes finissent au même niveau, 2,0 mmol·L⁻¹ : l’état final et la quantité formée ne changent pas. L’effet n’est pas nul (la courbe B est très différente), il ne ralentit pas la transformation, et il ne fait pas augmenter la quantité finale.',
@@ -179,7 +178,7 @@ export function SimulationFacteursCinetiques() {
         expl: 'Les ions Fe³⁺ accélèrent la transformation, ne figurent pas dans l’équation et leur quantité est la même avant et après (0,020 mmol) : ce sont des catalyseurs. Les ions I⁻ accélèrent aussi, mais ils sont des réactifs : ils figurent dans l’équation et leur quantité diminue (10,0 mmol puis 9,6 mmol). Le nitrate de sodium ne change pas la courbe : il n’a aucun effet sur la vitesse, ce n’est ni un réactif ni un catalyseur.',
         indice: 'Un catalyseur accélère la transformation, n’est pas dans l’équation et se retrouve en même quantité à la fin. Testez ces trois critères sur chaque ajout.' } },
     { id: 'specifique', titre: 'Un catalyseur est-il universel ?',
-      retenirTitre: 'Le catalyseur', retenir: <><CarteCatalyseurReactif/><ul style={UL}><li>Un catalyseur <strong>accélère</strong>, <strong>n’est pas dans l’équation</strong> et est <strong>retrouvé intact</strong> ; l’état final ne change pas. Un réactif, lui, est dans l’équation et consommé.</li><li>Exemple : Fe³⁺ (0,020 mmol avant et après) est catalyseur ; I⁻ (10,0 puis 9,6 mmol) est réactif.</li><li>Idée fausse : « tout ce qui accélère est un catalyseur ».</li></ul></> ,
+      retenirTitre: 'Le catalyseur', retenir: <><CarteCatalyseurReactif/><ul style={UL}><li>Un catalyseur <strong>accélère</strong>, <strong>n’est pas dans l’équation</strong> et est <strong>retrouvé intact</strong> ; l’état final ne change pas. Un réactif, lui, est dans l’équation et consommé.</li><li>Exemple : Fe³⁺ (0,020 mmol avant et après) est catalyseur ; I⁻ (10,0 puis 9,6 mmol) est réactif.</li></ul></> ,
       texte: <>La catalase est une enzyme présente dans le foie. On l’ajoute, à 20 °C, à de l’eau oxygénée, puis au mélange d’ions iodure et d’ions peroxodisulfate. Les deux graphiques comparent chaque transformation sans catalase et avec catalase.</>,
       tache: { type: 'qcm', q: 'Que peut-on conclure sur la catalase ?', ...Q.specifique,
         expl: 'La catalase accélère nettement la décomposition de l’eau oxygénée mais n’a aucun effet sur l’oxydation de I⁻ par S₂O₈²⁻ : un catalyseur est spécifique d’une transformation (ou d’une famille). Il n’accélère pas n’importe quelle transformation ; il n’est pas consommé (il est retrouvé intact) ; et le fait qu’il n’agisse pas sur une transformation n’empêche pas qu’il soit un catalyseur pour une autre. Au niveau microscopique, il ouvre un autre chemin réactionnel (le mécanisme).',

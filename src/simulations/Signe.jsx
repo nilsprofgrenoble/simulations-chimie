@@ -78,7 +78,6 @@ export function SimulationSigne() {
         <SvgSigne/>
         <ul style={puces}>
           <li>Un transfert est <strong>positif</strong> pour le système qui le <strong>reçoit</strong>, <strong>négatif</strong> pour celui qui le <strong>cède</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« reçu +, cédé −, selon le système »</strong>.</li>
         </ul></>,
       texte: <>Le même transfert thermique de {P.Q} J va du bloc vers l’air. Pour le bloc, on a trouvé Q = −{P.Q} J. On étudie maintenant le système « <strong>l’air de la pièce</strong> » : c’est lui qui reçoit ce transfert.</>,
       tache: { type: 'qcm', q: 'Quelle est la valeur algébrique de ce transfert thermique pour l’air ?', ...QCM.autre,
@@ -95,7 +94,6 @@ export function SimulationSigne() {
         <SvgEquation/>
         <ul style={puces}>
           <li>La variation de l’énergie stockée est la <strong>somme algébrique des transferts</strong> : ΔE = W + Q + …</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui rentre moins ce qui sort »</strong>.</li>
         </ul></>,
       texte: <>Vous avez trouvé <strong>ΔU = +{P.W - P.Q} J</strong> pour le bloc de cuivre. On suppose qu’il n’y a pas de changement d’état.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire de la température du bloc ?', ...QCM.sensvar,
@@ -112,7 +110,6 @@ export function SimulationSigne() {
         <SvgDeltaT/>
         <ul style={puces}>
           <li>Sans changement d’état : <strong>ΔU = m × c × ΔT</strong>. ΔU positive : la température monte ; ΔU négative : elle baisse.</li>
-          <li>Moyen de s’en souvenir : <strong>« ΔU et ΔT ont le même signe »</strong>.</li>
         </ul></>,
       texte: <>Après un long moment, la température du bloc se stabilise : le bloc reçoit toujours le travail électrique <strong>W = +{P.W} J</strong> (pendant une certaine durée) mais il cède maintenant à l’air un transfert thermique <strong>|Q| = {P.W} J</strong>, de même valeur.</>,
       tache: { type: 'qcm', q: 'Que fait l’énergie interne du bloc ?', ...QCM.regime,
@@ -123,7 +120,6 @@ export function SimulationSigne() {
         <SvgModes/>
         <ul style={puces}>
           <li>Deux modes de transfert : le <strong>travail W</strong> et le <strong>transfert thermique Q</strong>. La puissance d’un transfert est <strong>P = |E| ÷ Δt</strong>, en watts.</li>
-          <li>Moyen de s’en souvenir : <strong>« la puissance est toujours positive »</strong>.</li>
         </ul></>,
       texte: <>La <strong>puissance</strong> d’un transfert est l’énergie transférée par unité de temps, en valeur absolue : <strong>P = |Q| ÷ Δt</strong>, avec Δt en secondes. Le bloc cède à l’air un transfert thermique de valeur absolue <strong>|Q| = {P.Q} J</strong> en <strong>Δt = {P.dt} s</strong>.</>,
       tache: { type: 'num', q: 'Puissance du transfert thermique, en watts (W)', unite: 'W', vrai: P.Q / P.dt, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
@@ -140,7 +136,6 @@ export function SimulationSigne() {
         <SvgBilanSigne/>
         <ul style={puces}>
           <li><strong>ΔE = W + Q + …</strong> : somme algébrique des transferts, reçu +, cédé −, selon le système choisi.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qu’un système perd, un autre le gagne »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que la variation d’énergie stockée d’un système est la somme algébrique des transferts, que le signe dépend du système choisi, qu’une température constante correspond à ΔU = 0, et que ΔU = m·c·ΔT. Explorez en changeant de système, ou relevez les défis.</> },
   ];

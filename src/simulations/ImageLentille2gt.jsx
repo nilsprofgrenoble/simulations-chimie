@@ -105,7 +105,6 @@ export function SimulationImageLentille() {
       retenir: <><FicheImageReelle />
         <ul style={liste}>
           <li><strong>Phrase-clé : image réelle = on peut la poser sur un écran.</strong> Les rayons s’y croisent vraiment, donc la lumière s’y rassemble.</li>
-          <li><strong>Idée fausse</strong> : « l’image est à l’endroit, comme dans un miroir ». <strong>Vrai</strong> : avec cette lentille, l’image sur l’écran est renversée.</li>
         </ul>{renvoi}</> },
     { id: 'lecture2', titre: 'Quelle est la taille de l’image ?', focus: ['scene'],
       texte: <>Sur le même schéma (objet à 6&nbsp;cm), lisez maintenant la <strong>hauteur</strong> de l’image A′B′, avec les carreaux. L’objet AB mesure 2&nbsp;cm de haut. Regardez de combien de carreaux la flèche verte s’éloigne de l’axe.</>,

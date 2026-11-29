@@ -442,7 +442,7 @@ export function SimulationDebits({ naviguer }) {
         expl: 'Q_m = frac(35,6760|5,00 × 60) = frac(35,6760|300) ≈ 0,119 kg·s⁻¹.' } },
     { id: 'chiffres', titre: 'Combien de chiffres significatifs ?', focus: [],
       retenirTitre: 'Convertir un débit',
-      retenir: <><FConvDebit/>{puces(<>Les unités se simplifient comme des fractions ; le temps est <strong>au dénominateur</strong> : de kg·s⁻¹ à kg·h⁻¹, on multiplie par 3&nbsp;600.</>, <>Mémo : 1 min = 60 s ; 1 h = 3&nbsp;600 s ; 1 m³ = 1&nbsp;000 L.</>, <>Un quotient garde <strong>autant de chiffres significatifs</strong> que la donnée la moins précise.</>)}</>,
+      retenir: <><FConvDebit/>{puces(<>Les unités se simplifient comme des fractions ; le temps est <strong>au dénominateur</strong> : de kg·s⁻¹ à kg·h⁻¹, on multiplie par 3&nbsp;600.</>, <>Un quotient garde <strong>autant de chiffres significatifs</strong> que la donnée la moins précise.</>)}</>,
       texte: <>Votre calculatrice donne bien plus de chiffres que la mesure n’en justifie. La masse est lue à 0,1 g près (35,6760 kg : 6 chiffres significatifs). Le chronomètre indique 05:00, soit 300 s <strong>à 1 s près</strong>.</>,
       tache: { type: 'qcm', indice: 'Un quotient ne peut pas être plus précis que la donnée la moins précise. Comptez les chiffres significatifs de la masse (35,6760 kg) et de la durée (300 s, connue à la seconde près).', q: 'Avec combien de chiffres significatifs doit-on donner Q_m ?',
         options: ['3 : Δt = 300 s a 3 chiffres significatifs, moins que m', '6 : autant que la masse affichée, 35,6760 kg', '1 : autant que le « 5 » de 5 min'], bonne: 0,

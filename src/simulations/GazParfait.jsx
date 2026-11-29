@@ -106,7 +106,6 @@ export function SimulationGazParfait() {
         <ul style={ULS}>
           <li><strong>Pression</strong> : due aux chocs des molécules sur les parois ; plus de chocs par seconde, donc pression plus grande.</li>
           <li><strong>Température T</strong> (en K) : mesure de l’agitation ; T plus grande, molécules plus rapides, chocs plus nombreux et plus forts.</li>
-          <li>Moyen de s’en souvenir : <strong>« pression = chocs, température = agitation »</strong>. Idée fausse : « chauffer fait grossir les molécules ». Vrai : elles vont plus vite, leur taille ne change pas.</li>
         </ul></>,
       texte: <>On donne souvent une température en degrés Celsius, notée θ. La température thermodynamique T en kelvins s’en déduit : T (en K) = θ (en °C) + 273,15. Un écart de 1 K est égal à un écart de 1 °C. T ne peut pas être négative : quand T diminue, l’agitation diminue ; la valeur T = 0 K est appelée zéro absolu.</>,
       tache: { type: 'num', q: 'Une enceinte contient du gaz à θ = 37 °C. Quelle est sa température thermodynamique T, en K ?', unite: 'K', vrai: 310.15, tol: 0.01, affiche: v => nbf(v, 0), cs: 2,
@@ -126,7 +125,6 @@ export function SimulationGazParfait() {
         <ul style={ULS}>
           <li>Gaz parfait : molécules <strong>ponctuelles</strong>, <strong>sans interaction</strong>, chocs <strong>élastiques</strong> sur les parois.</li>
           <li>C’est un <strong>modèle</strong> : un gaz réel s’en rapproche dans certaines conditions, à préciser.</li>
-          <li>Moyen de s’en souvenir : <strong>« des points qui s’ignorent et rebondissent »</strong>. Idée fausse : « le gaz parfait existe dans la nature ». Vrai : c’est une description simplifiée.</li>
         </ul></>,
       texte: <>Le modèle conduit à l’<strong>équation d’état</strong> du gaz parfait :{FEtat}P est la pression, V le volume, n la quantité de matière de gaz, T la température thermodynamique et R = 8,314{NB}J·K⁻¹·mol⁻¹ la constante des gaz parfaits (valeur fournie). Pour n et T constants, on retrouve P × V = constante : c’est la loi de Mariotte, étudiée en première (simulation « Fluide au repos : pression, force pressante et loi de Mariotte »). Ici, V est fixé à {nbf(20, 0)}{NB}L et le manomètre indique la pression : changez n ou T et observez.</>,
       tache: { type: 'qcm', q: 'Avec R = 8,314 J·K⁻¹·mol⁻¹, dans quelles unités faut-il exprimer P, V et T ?', options: Q.unites.options, bonne: 0,
@@ -139,7 +137,6 @@ export function SimulationGazParfait() {
         <ul style={ULS}>
           <li><strong>P V = n R T</strong> avec P en Pa, V en m³, n en mol, T en K, R = 8,314 J·K⁻¹·mol⁻¹.</li>
           <li>Conversions : 1 bar = 10⁵ Pa ; 1 L = 10⁻³ m³ ; T = θ + 273,15.</li>
-          <li>Moyen de s’en souvenir : <strong>« tout en unités du système international, T en kelvins »</strong>. Idée fausse : « on peut garder la température en °C ». Vrai : toujours en kelvins.</li>
         </ul></>,
       texte: <>Un ballon contient n = 0,500{NB}mol d’un gaz, à la température θ = 27{NB}°C, sous la pression P = 1,20{NB}bar (le manomètre l’indique). Le gaz est assimilé à un gaz parfait ; R = 8,314{NB}J·K⁻¹·mol⁻¹. Le volume du ballon est inconnu : ce sera le résultat de l’étape.</>,
       tache: { type: 'num', q: 'Quel est le volume V du ballon, en litres ? (2 chiffres significatifs)', unite: 'L', vrai: M.m3_L(M.volume(0.5, M.kelvin(27), M.bar_Pa(1.2))), tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -166,7 +163,6 @@ export function SimulationGazParfait() {
         <ul style={ULS}>
           <li>À n constant : {avecIndices('frac(P₁ × V₁|T₁)')} = {avecIndices('frac(P₂ × V₂|T₂)')}, avec T en kelvins.</li>
           <li>Prévoir : à V constant, T double ⇒ P double ; à T constante, V divisé par 2 ⇒ P double.</li>
-          <li>Moyen de s’en souvenir : <strong>« P proportionnelle à T, inversement proportionnelle à V »</strong>. Idée fausse : « on peut garder θ en °C dans le rapport ». Vrai : T en kelvins.</li>
         </ul></>,
       texte: <>La masse volumique d’un gaz est ρ = m divisée par V. Avec m = n × M (M : masse molaire, en kg·mol⁻¹) et n = {avecIndices('frac(P × V|R × T)')} tirés de l’équation d’état, on obtient :{FRho}On étudie du dioxyde de carbone (M = 44,0{NB}g·mol⁻¹) à θ = 25{NB}°C sous P = 1,00{NB}bar.</>,
       tache: { type: 'num', q: 'Quelle est la masse volumique ρ de ce gaz, en kg·m⁻³ ? (2 chiffres significatifs)', unite: 'kg·m⁻³', vrai: M.masseVolumique(1e5, 0.044, M.kelvin(25)), tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -181,7 +177,6 @@ export function SimulationGazParfait() {
         <ul style={ULS}>
           <li><strong>ρ = frac(P × M|R × T)</strong> avec M en kg·mol⁻¹.</li>
           <li>À pression fixée, ρ diminue quand T augmente : le gaz chaud est plus dilué.</li>
-          <li>Moyen de s’en souvenir : <strong>« gaz chaud = gaz dilué »</strong>. Idée fausse : « la masse volumique d’un gaz est toujours la même ». Vrai : elle dépend de P, de T et de la nature du gaz (M).</li>
         </ul></>,
       texte: <>Le gaz parfait est un modèle. Le graphique compare, pour 1,00{NB}mol de dioxyde de carbone à 20{NB}°C (293{NB}K), la pression prévue par P × V = n × R × T (trait plein) et des valeurs fournies pour le gaz réel (tirets ; allure qualitative, valeurs approchées calculées avec un modèle plus complet, hors programme). Sur le palier horizontal, la pression ne change plus quand le volume diminue : le gaz se liquéfie.</>,
       tache: { type: 'qcm', q: 'Où le modèle du gaz parfait décrit-il le moins bien ce gaz ?', options: Q.limites.options, bonne: 0,
@@ -195,7 +190,6 @@ export function SimulationGazParfait() {
           <li>Écarts entre gaz réel et gaz parfait : <strong>hautes pressions</strong> (volume propre des molécules, interactions) et <strong>basses températures</strong> (liquéfaction).</li>
           <li>À très haute pression, le volume propre des molécules rend la pression réelle supérieure à celle du gaz parfait.</li>
           <li>Modèle très bon pour l’air à pression et température usuelles ; il le devient de moins en moins quand le gaz est comprimé ou refroidi.</li>
-          <li>Moyen de s’en souvenir : <strong>« comprimé ou refroidi : le modèle se dégrade »</strong>. Idée fausse : « un gaz parfait existe ». Vrai : c’est un modèle, dont il faut connaître le domaine de validité.</li>
         </ul></>,
       texte: <>Vous savez relier pression et température à l’agitation et aux chocs des molécules, utiliser l’équation d’état {eEtat} avec les bonnes unités, comparer deux états d’un même gaz, prévoir sans calculer, calculer une masse volumique et reconnaître les limites du modèle du gaz parfait. Passez à l’exploration (enceinte à piston, isothermes, comparaison avec un gaz réel) ou tentez les défis.</>, tache: null },
   ];

@@ -89,7 +89,6 @@ export function SimulationPanneauPhotovoltaique() {
         <ul style={puces}>
           <li>L’<strong>ampèremètre</strong> se place <strong>en série</strong> (le courant le traverse) ; le <strong>voltmètre</strong> se place <strong>en dérivation</strong> aux bornes du dipôle étudié.</li>
           <li>La puissance électrique fournie est <strong>P = U × I</strong>, en watts si U est en volts et I en ampères. Exemple : 2,0 V et 50 mA donnent 0,10 W.</li>
-          <li>Moyen de s’en souvenir : <strong>« A en série, V en dérivation »</strong>.</li>
         </ul></>,
       texte: <>Un sélecteur permet maintenant de changer la résistance R, et un graphique apparaît : chaque valeur de R donne un point de coordonnées (U ; I). L’ensemble de ces points est la <strong>caractéristique intensité-tension</strong> du panneau. L’éclairement reste E = {PA.E} W/m².</>,
       tache: { type: 'action', ok: nDistincts >= 6, consigne: `Choisissez au moins 6 valeurs différentes de R, des petites et des grandes (valeurs choisies : ${Math.min(nDistincts, 6)} sur 6).` } },
@@ -116,7 +115,6 @@ export function SimulationPanneauPhotovoltaique() {
         <SvgCaracteristique/>
         <ul style={puces}>
           <li>Sur la caractéristique I(U), <strong>Icc</strong> est l’intensité pour <strong>U = 0</strong> (court-circuit) et <strong>Uco</strong> la tension pour <strong>I = 0</strong> (circuit ouvert). Entre les deux, I reste presque constant, puis chute.</li>
-          <li>Moyen de s’en souvenir : <strong>« court-circuit : U nulle, I maximale ; circuit ouvert : I nulle, U maximale »</strong>.</li>
         </ul></>,
       texte: <>Pour le panneau étudié, Uco = <strong>{nbf(UCO, 2)} V</strong> et Icc = <strong>{nbf(ICC, 0)} mA</strong>. La puissance fournie est P = U × I. Examinez deux cas extrêmes : le court-circuit (R = 0) et le circuit ouvert (R infinie).</>,
       tache: { type: 'qcm', q: 'Que vaut la puissance P fournie à la résistance dans ces deux cas ?', ...QCM.zero,
@@ -133,7 +131,6 @@ export function SimulationPanneauPhotovoltaique() {
         <SvgPuissance/>
         <ul style={puces}>
           <li>La puissance <strong>P = U × I</strong> est l’aire du rectangle sous la courbe. Elle est <strong>maximale au « coude »</strong> de la caractéristique : on la note Pmax, pour la tension Upm.</li>
-          <li>Moyen de s’en souvenir : <strong>« Pmax : le plus grand rectangle sous la courbe »</strong>.</li>
         </ul></>,
       texte: <>Une <strong>source idéale de tension</strong> impose la même tension U0 quelle que soit l’intensité : sa caractéristique est une droite verticale, tracée en tirets rouges sur le graphique pour <strong>U0 = {nbf(PA.U0, 1)} V</strong>. On la branche sur une résistance <strong>R = {nbf(PA.Rb, 1)} Ω</strong>.</>,
       tache: { type: 'num', q: `Intensité I fournie par la source idéale de ${nbf(PA.U0, 1)} V à R = ${nbf(PA.Rb, 1)} Ω, en ampères (A)`, unite: 'A', vrai: M.courantSourceIdeale(PA.U0, PA.Rb), tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -152,7 +149,6 @@ export function SimulationPanneauPhotovoltaique() {
         <ul style={puces}>
           <li>Une <strong>source idéale de tension</strong> impose sa tension : caractéristique <strong>verticale</strong>, l’intensité dépend de la résistance (I = U divisé par R).</li>
           <li>Un <strong>panneau</strong> se comporte plutôt comme un <strong>courant presque imposé</strong> (plateau) : l’intensité varie peu, la tension s’ajuste selon la résistance branchée.</li>
-          <li>Moyen de s’en souvenir : <strong>« idéale : U imposée ; panneau : I presque imposé par la lumière »</strong>.</li>
         </ul></>,
       texte: <>On diminue l’éclairement : E passe de {PA.E} W/m² à <strong>{PA.E2} W/m²</strong>. À {PA.E} W/m², le courant de court-circuit est Icc = <strong>{nbf(ICC, 0)} mA</strong>. On admet que <strong>Icc est proportionnel à l’éclairement E</strong> (hypothèse de la simulation, valable de 100 à 1000 W/m²).</>,
       tache: { type: 'num', q: `Courant de court-circuit Icc à ${PA.E2} W/m², en milliampères (mA)`, unite: 'mA', vrai: ICC400, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
@@ -170,7 +166,6 @@ export function SimulationPanneauPhotovoltaique() {
         <SvgEclairement/>
         <ul style={puces}>
           <li><strong>Icc est proportionnel à l’éclairement E</strong>, alors que <strong>Uco varie très peu</strong> (logarithme de E). La puissance maximale suit à peu près E.</li>
-          <li>Moyen de s’en souvenir : <strong>« la lumière fixe le courant, la tension varie à peine »</strong>.</li>
         </ul></>,
       texte: <>Vous savez tracer et lire la caractéristique d’un panneau photovoltaïque, trouver sa tension à vide, son courant de court-circuit et sa puissance maximale, le comparer à une source idéale et prévoir l’effet de l’éclairement. Explorez avec d’autres panneaux, ou relevez les défis.</> },
   ];

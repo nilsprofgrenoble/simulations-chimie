@@ -91,7 +91,7 @@ export function SimulationIrStl() {
       retenirTitre: 'À RETENIR : LE PHOTON INFRAROUGE',
       retenir: <><SvgEnergieCarte/><ul style={ULS}>
         <li>Nombre d’onde <strong>σ = <Frac haut={<>1</>} bas={<>λ</>} /></strong> (cm⁻¹) ; énergie d’un photon <strong>E = <Frac haut={<>h × c</>} bas={<>λ</>} /></strong>. Un photon IR est bien moins énergétique qu’un photon visible ou UV.</li>
-        <li>Moyen de s’en souvenir : <strong>« grand nombre d’onde, grande énergie »</strong>. Idée fausse : « une grande longueur d’onde, c’est plus d’énergie ». Vrai : l’énergie varie en <Frac haut={<>1</>} bas={<>λ</>} />.</li></ul></>,
+</ul></>,
       texte: <>Un photon infrarouge n’a pas assez d’énergie pour modifier les électrons d’une molécule, mais il peut mettre ses <strong>liaisons en vibration</strong> : on peut les imaginer comme deux atomes reliés par un ressort. Une liaison absorbe les photons dont l’énergie correspond à sa vibration : cela donne une <strong>bande d’absorption</strong>, à un nombre d’onde σ propre à chaque liaison. Choisissez la liaison C–H, puis la liaison C=O, et comparez la vibration et la position de la bande.</>,
       tache: { type: 'qcm', q: 'Les photons absorbés par la liaison C–H (σ ≈ 2950 cm⁻¹) sont, par rapport à ceux de la liaison C=O (σ ≈ 1715 cm⁻¹)…', ...QCM_VIB,
         expl: `Comme E = frac(h × c|λ) et σ = frac(1|λ), l’énergie d’un photon est proportionnelle à σ : environ ${nbf(energieEv(1e7 / 2950), 2)} eV pour C–H contre ${nbf(energieEv(1e7 / 1715), 2)} eV pour C=O. Le grand nombre d’onde de C–H correspond à une vibration plus rapide (atome H léger) et à des photons plus énergétiques.`,
@@ -101,7 +101,7 @@ export function SimulationIrStl() {
       retenir: <><SvgVibrationCarte/><ul style={ULS}>
         <li>Une liaison se comporte comme un <strong>ressort</strong> entre deux atomes : elle vibre.</li>
         <li>Elle absorbe les photons IR dont l’énergie correspond à sa vibration : c’est une <strong>bande d’absorption</strong>, à un σ propre à chaque liaison.</li>
-        <li>Idée fausse : « l’animation montre la vraie vitesse ». Vrai : elle est ralentie environ 3×10¹³ fois.</li></ul></>,
+</ul></>,
       texte: <>Un spectromètre infrarouge a enregistré le spectre d’un liquide pur, l’échantillon A. Le spectre donne la transmittance T en fonction du nombre d’onde σ ; une <strong>bande d’absorption</strong> est un creux. Une bande est très marquée au-dessus de 1500{NB}cm⁻¹.</>,
       tache: { type: 'num', q: 'Lisez le nombre d’onde σ du minimum de cette bande (une petite graduation vaut 100 cm⁻¹).', unite: 'cm⁻¹', vrai: SIG1, tol: 0.025, affiche: v => mil(v), cs: 2, carnet: false,
         calcul: () => ['Le creux le plus profond au-dessus de 1500 cm⁻¹ se trouve entre les graduations 1700 et 1800, tout près de 1700.', 'On lit σ ≈ 1715 cm⁻¹, à ± 30 cm⁻¹ près : c’est la précision d’une lecture sur ce graphique.'],
@@ -130,7 +130,7 @@ export function SimulationIrStl() {
       retenirTitre: 'À RETENIR : LIRE UNE BANDE',
       retenir: <><FLireBande/><ul style={ULS}>
         <li>Pour chaque bande, trois questions : <strong>où ?</strong> (la position σ), <strong>comment ?</strong> (fine, large, très large), <strong>combien ?</strong> (forte, moyenne, faible).</li>
-        <li>Moyen de s’en souvenir : <strong>« où, comment, combien »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Voici l’échantillon C. Une bande <strong>très large</strong> s’étale d’environ 2500 à 3300{NB}cm⁻¹, avec un petit pic fin de C–H par-dessus.</>,
       tache: { type: 'qcm', q: 'À quelle liaison attribuer la bande très large ?', ...Q.acide,
         expl: 'Une bande très large dans l’intervalle 2500–3200 est celle de O–H d’un acide carboxylique : elle est plus large et plus basse en nombre d’onde que celle d’un alcool (large, 3200–3700).',
@@ -146,7 +146,7 @@ export function SimulationIrStl() {
         <li>O–H d’un alcool : <strong>large et forte</strong>, 3200–3700 cm⁻¹.</li>
         <li>O–H d’un acide carboxylique : <strong>très large</strong>, 2500–3200 cm⁻¹.</li>
         <li>N–H : <strong>fines et moyennes</strong>, 3100–3500 cm⁻¹ (amine primaire : deux bandes).</li>
-        <li>Moyen de s’en souvenir : <strong>« au-dessus de 3100 cm⁻¹, large : O–H ; fine : N–H »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Revenons à l’échantillon C. Son spectre porte la bande très large de O–H (2500–3300{NB}cm⁻¹) <strong>et</strong> une bande fine et forte vers 1710{NB}cm⁻¹ (C=O).</>,
       tache: { type: 'qcm', q: 'Quel groupe caractéristique l’échantillon C possède-t-il ?', ...Q.combiner,
         expl: 'Un groupe caractéristique se déduit de l’ensemble des bandes : O–H très large et C=O vers 1710 ensemble désignent un acide carboxylique. O–H seul serait un alcool ; C=O seul, un composé carbonylé.',
@@ -175,7 +175,7 @@ export function SimulationIrStl() {
       retenir: <><FEsterification/><ul style={ULS}>
         <li>Réactif → produit : une bande qui <strong>disparaît</strong> = groupe consommé ; une bande qui <strong>apparaît</strong> ou se déplace = groupe formé.</li>
         <li>Estérification (produit purifié) : la bande O–H très large de l’acide disparaît ; la bande C=O passe de 1710 à 1738 cm⁻¹.</li>
-        <li>Idée fausse : « la bande C=O est toujours là, donc rien n’a changé ». Vrai : sa position se lit dans une autre ligne du tableau (acide, puis ester).</li></ul></>,
+</ul></>,
       texte: <>Vous savez lire un spectre IR avec un tableau de données : position, allure et intensité des bandes, groupes possibles, choix d’une espèce parmi des candidates et suivi qualitatif d’une transformation. En exploration, déplacez le repère de nombre d’onde ; en défi, identifiez une espèce inconnue ou associez des bandes à leurs liaisons.</>, tache: null },
   ];
 

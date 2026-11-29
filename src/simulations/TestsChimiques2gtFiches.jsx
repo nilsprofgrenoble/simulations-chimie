@@ -9,8 +9,8 @@ const stl = { width: '100%', maxWidth: 320, height: 'auto', display: 'block', ma
 // ── Cartes 1 à 4 : un test (réactif, observation, phrase-clé, précaution ou idée fausse) ──
 const DONNEES = {
   eau: { titre: 'Le test de l’eau', cap: ['poudre blanche', 'poudre bleue'], reactif: 'sulfate de cuivre anhydre', positif: 'blanc → bleu', phrase: ['Sans eau : BLANC.', 'Avec eau : BLEU.'], coul: COL.bleu,
-    bas: ['Idée fausse : bleu = eau pure.', 'Vrai : de l’eau est présente.'],
-    aria: 'Test de l’eau. Le sulfate de cuivre anhydre est blanc ; avec de l’eau il devient bleu. Pour s’en souvenir : sans eau blanc, avec eau bleu. Idée fausse : bleu veut dire eau pure. Vrai : de l’eau est présente, peut-être avec autre chose.' },
+    bas: ['Le test montre qu’il y a de l’eau,', 'pas que le liquide est de l’eau pure.'],
+    aria: 'Test de l’eau. Le sulfate de cuivre anhydre est blanc ; avec de l’eau il devient bleu. Pour s’en souvenir : sans eau blanc, avec eau bleu. Le test montre qu’il y a de l’eau, pas que le liquide est de l’eau pure.' },
   co2: { titre: 'Le test du dioxyde de carbone', cap: ['limpide', 'trouble'], reactif: 'eau de chaux', positif: 'limpide → trouble', phrase: ['Limpide puis TROUBLE :', 'c’est le CO₂.'], coul: COL.bleu,
     bas: ['Précaution : l’eau de chaux', 'est irritante, on met des lunettes.'],
     aria: 'Test du dioxyde de carbone. L’eau de chaux limpide se trouble avec un précipité blanc de carbonate de calcium. Pour s’en souvenir : limpide puis trouble, c’est le dioxyde de carbone. Précaution : l’eau de chaux est irritante, on met des lunettes.' },

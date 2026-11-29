@@ -68,7 +68,6 @@ export function SimulationEtalonnageProtocole() {
         <Ul>
           <li>La conductance G (en S) dépend de la solution <strong>et</strong> de la cellule ; la conductivité σ (en S·m⁻¹) ne dépend que de la solution. Elles sont liées par la constante de cellule : <strong>G = σ / k</strong>, avec <strong>k = L / S</strong> en m⁻¹.</li>
           <li>Pour k, convertir L en mètres et S en m² : 1 cm⁻¹ = 100 m⁻¹.</li>
-          <li>Moyen de s’en souvenir : <strong>« k mesure la cellule, σ mesure la solution »</strong>. Idée fausse : « G est une propriété de la solution seule ». Vrai : une autre cellule donne une autre G pour la même solution.</li>
         </Ul></>,
       texte: <>On prépare plusieurs solutions de nitrate de sodium (Na⁺ + NO₃⁻) de concentrations c connues, et on mesure la conductance G de chacune avec la cellule précédente. Pour une solution diluée, la loi de Kohlrausch donne σ&nbsp;=&nbsp;(λ(Na⁺)&nbsp;+&nbsp;λ(NO₃⁻))&nbsp;×&nbsp;c, où λ est la conductivité ionique molaire de chaque ion, et G&nbsp;=&nbsp;σ&nbsp;/&nbsp;k.</>,
       tache: { type: 'qcm', q: 'Quelle est l’allure de la courbe G = f(c) pour ces solutions diluées ?', ...Q.droite,
@@ -76,7 +75,7 @@ export function SimulationEtalonnageProtocole() {
         indice: 'Écrivez G en fonction de c avec σ = Σ λ × c et G = σ / k : quelle fonction de c obtenez-vous ?' } },
     { id: 'domaine', titre: 'Le domaine de validité', focus: ['scene'],
       retenirTitre: 'À retenir : la droite d’étalonnage',
-      retenir: <><SvgDroiteCarte/><Ul><li>Solution diluée (<strong>c ≤ 10 mmol/L</strong>) : <strong>G = a × c</strong>, droite passant par l’origine, a = (λ₊ + λ₋) / k. Au-delà de 10 mmol/L, la courbe réelle passe sous la droite.</li><li>Les <strong>étalons</strong> (concentrations connues) et la solution à doser doivent être dans ce domaine, mêmes conditions (cellule, soluté, température) ; on n’a pas besoin de connaître k ni les λ.</li><li>Moyen de s’en souvenir : <strong>« on étalonne en dilué, dans les mêmes conditions »</strong>.</li></Ul></> ,
+      retenir: <><SvgDroiteCarte/><Ul><li>Solution diluée (<strong>c ≤ 10 mmol/L</strong>) : <strong>G = a × c</strong>, droite passant par l’origine, a = (λ₊ + λ₋) / k. Au-delà de 10 mmol/L, la courbe réelle passe sous la droite.</li><li>Les <strong>étalons</strong> (concentrations connues) et la solution à doser doivent être dans ce domaine, mêmes conditions (cellule, soluté, température) ; on n’a pas besoin de connaître k ni les λ.</li></Ul></> ,
       texte: <>La loi de Kohlrausch n’est valable que pour des solutions <strong>diluées</strong> : elle s’applique si c&nbsp;≤&nbsp;1,0×10⁻²&nbsp;mol/L, soit 10&nbsp;mmol/L. Au-delà, les ions se gênent mutuellement : G augmente moins vite que c et la courbe passe sous la droite. On a préparé cinq étalons de nitrate de sodium aux concentrations 2,0 ; 5,0 ; 10 ; 20 et 50&nbsp;mmol/L.</>,
       tache: { type: 'qcm', q: 'Lesquels peut-on utiliser pour tracer la droite d’étalonnage ?', ...Q.domaine,
         expl: 'La droite G = a × c n’est valable que pour c ≤ 10 mmol/L : on garde les étalons à 2,0 ; 5,0 et 10 mmol/L. Ceux à 20 et 50 mmol/L sont hors du domaine de validité : leurs points seraient sous la droite.',
@@ -95,7 +94,6 @@ export function SimulationEtalonnageProtocole() {
         <Ul>
           <li>Dans une dilution, la <strong>quantité de matière prélevée se conserve</strong> : <strong>c₀ × V<sub>p</sub> = c × V<sub>f</sub></strong>.</li>
           <li>Le <strong>facteur de dilution</strong> est F = V<sub>f</sub> / V<sub>p</sub> = c₀ / c : la solution diluée est F fois moins concentrée.</li>
-          <li>Moyen de s’en souvenir : <strong>« on prélève Vp, on complète jusqu’au trait »</strong>. Idée fausse : « on ajoute le volume Vf d’eau ». Vrai : on complète pour <strong>obtenir</strong> le volume Vf.</li>
         </Ul></>,
       texte: <>Préparez de la même façon cinq étalons, avec V<sub>p</sub> = 2,00 ; 4,00 ; 6,00 ; 8,00 et 10,00&nbsp;mL (fiole de 100,0&nbsp;mL), soit <strong>2,0 ; 4,0 ; 6,0 ; 8,0 et 10 mmol/L</strong>. Mesurez la conductance G de chacun avec la cellule de l’étape 1 (k&nbsp;=&nbsp;{M.K}&nbsp;m⁻¹, soit S&nbsp;=&nbsp;2,0&nbsp;cm² et L&nbsp;=&nbsp;1,6&nbsp;cm) à 25&nbsp;°C : choisissez V<sub>p</sub>, puis « Mesurer cet étalon ».</>,
       tache: { type: 'action', ok: ptsG.length >= 4 || apres('gamme'), label: 'Mesurer les cinq étalons pour moi', faire: () => setPtsG([...M.VP_GUIDE]), consigne: 'Mesurez au moins 4 étalons : choisissez V_p, puis « Mesurer cet étalon ».' } },
@@ -139,7 +137,7 @@ export function SimulationEtalonnageProtocole() {
         indice: 'Si σ augmente avec la température, que devient G′ ? La droite, elle, a été tracée à 25 °C : que lit-on pour cette valeur de G′ ?' } },
     { id: 'bilan', titre: 'Le bilan', focus: [],
       retenirTitre: 'À retenir : le dosage par étalonnage',
-      retenir: <><SvgDemarcheCarte/><Ul><li>Étalons préparés par dilution, mesure de G, droite G = a × c. Solution à doser <strong>diluée d’un facteur F</strong> pour tomber au <strong>milieu de la gamme</strong> (trop concentrée : hors domaine ; trop diluée : extrapolation, incertitude relative plus grande) ; <strong>c(X) = F × c(X′)</strong>.</li><li>Moyen de s’en souvenir : <strong>« diluer, mesurer, lire, multiplier par F »</strong>. Idée fausse : « il faut connaître k et les λ pour doser » : la pente de la droite les contient.</li></Ul></> ,
+      retenir: <><SvgDemarcheCarte/><Ul><li>Étalons préparés par dilution, mesure de G, droite G = a × c. Solution à doser <strong>diluée d’un facteur F</strong> pour tomber au <strong>milieu de la gamme</strong> (trop concentrée : hors domaine ; trop diluée : extrapolation, incertitude relative plus grande) ; <strong>c(X) = F × c(X′)</strong>.</li></Ul></> ,
       texte: <>Vous savez concevoir un dosage par étalonnage conductimétrique : une gamme d’étalons préparée par dilution dans le domaine de validité, une droite G&nbsp;=&nbsp;a&nbsp;×&nbsp;c, une solution à doser diluée au milieu de la gamme et mesurée dans les mêmes conditions, puis c(X)&nbsp;=&nbsp;F&nbsp;×&nbsp;c(X′). Passez à l’exploration pour tester d’autres cellules, d’autres solutés, d’autres dilutions et d’autres températures, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -123,7 +123,6 @@ export function SimulationDispersion() {
         <ul style={puces}>
           <li>Empâtage : <strong>eau + dispersant + antimousse</strong>, puis poudres sous forte agitation ; <strong>mouiller</strong>, <strong>disperser</strong>, <strong>stabiliser</strong> ; réduire la taille des grains, c’est <strong>broyer</strong>.</li>
           <li>Contrôle : la <strong>distribution granulométrique</strong> ne doit plus montrer d’agglomérats (au-delà de 5 µm).</li>
-          <li>Moyen de s’en souvenir : <strong>« l’air part, les amas cassent, les grains se repoussent »</strong>.</li>
         </ul></>,
       texte: <>Vous savez enchaîner mouillage, dispersion et stabilisation dans l’empâtage d’une peinture, choisir un dispersant selon le milieu, doser un dispersant en solution et lire une distribution granulométrique. En exploration, vous pouvez changer les conditions et comparer deux pigments.</> },
   ];

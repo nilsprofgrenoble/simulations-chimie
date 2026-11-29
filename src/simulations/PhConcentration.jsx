@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./phConcentrationModele";
-import { SvgRelation, SvgDilution10, SvgMesure, SvgFacteurN, SvgTester, SvgValidite } from "./phConcentrationSchemas";
+import { SvgRelation, SvgDilution10, SvgValidite } from "./phConcentrationSchemas";
 
 const SIM_ID = 121, CLE_GUIDE = 'ph-concentration-tg-guide-v1';
 declarerDefis(SIM_ID, [['conc', 'Quelle est la concentration en ions oxonium d’après le pH lu ?'], ['aberr', 'Quelle mesure de la série est aberrante ?']]);
@@ -189,7 +189,7 @@ export function SimulationPhConcentration() {
         indice: 'Calculez le pH de S₁ à partir de [H₃O⁺] = 1,0 × 10⁻³ mol·L⁻¹ et comparez-le à celui de S₀.' } },
     { id: 'serie', titre: 'La série de dilutions', focus: ['reglages', 'scene'],
       retenirTitre: 'À RETENIR : DILUER D’UN FACTEUR F AJOUTE log F AU pH',
-      retenir: <><SvgDilution10/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Dilution d’un facteur F : pH final = pH initial + log F</strong> (F = 10 → +1 ; F = 100 → +2).</li><li>Le pH <em>augmente</em> quand on dilue un acide. Idée fausse : « 10 fois moins concentré, donc pH ÷ 10 » : le pH est un logarithme.</li></ul></>,
+      retenir: <><SvgDilution10/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Dilution d’un facteur F : pH final = pH initial + log F</strong> (F = 10 → +1 ; F = 100 → +2).</li><li>Le pH <em>augmente</em> quand on dilue un acide.</li></ul></>,
       texte: <>Poursuivez les dilutions jusqu’à {Sk(4)} (<em>C</em> = 1,0{NB}×{NB}10⁻⁶{NB}mol·L⁻¹) : chaque solution est préparée à partir de la précédente. Le tableau des solutions apparaît.</>,
       tache: { type: 'action', ok: ti.k >= 4, label: 'Préparer jusqu’à S₄', faire: () => setT({ k: 4 }), consigne: 'Préparez S1 à S4 (4 dilutions au total)' } },
     { id: 'protocole', titre: 'Mesurer le pH de la série', focus: ['scene'],

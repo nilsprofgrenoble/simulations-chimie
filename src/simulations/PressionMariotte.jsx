@@ -99,7 +99,6 @@ export function SimulationPressionMariotte() {
         <ul style={liste}>
           <li><strong>Un fluide (liquide ou gaz) n’a pas de forme propre.</strong> Dans un gaz, les entités sont en agitation permanente et <strong>frappent les parois</strong> : l’ensemble des chocs pousse la paroi, c’est l’origine de la pression.</li>
           <li>Exemple de la simulation : le gaz de la seringue pousse sur le tube et sur le piston, dans toutes les directions.</li>
-          <li><strong>Idée fausse</strong> : « la pression d’un gaz vient de son poids ». <strong>Vrai</strong> : elle vient des chocs, et elle s’exerce aussi sur les parois du haut et des côtés.</li>
           <li>Schéma simplifié : une seringue contient en réalité de l’ordre de 10²¹ entités, bien plus petites et plus rapides.</li>
         </ul></Repliable>,
       texte: <>Le piston est maintenant <strong>bloqué</strong> : le volume du gaz ne peut plus changer. Chauffez le gaz en réglant sa température avec le curseur, et observez les entités, leurs chocs sur les parois (traits orange) et l’aiguille du capteur.</>,
@@ -114,8 +113,6 @@ export function SimulationPressionMariotte() {
         <ul style={liste}>
           <li><strong>Chauffer (volume constant)</strong> : agitation plus grande, chocs plus fréquents et plus violents, donc P augmente.</li>
           <li><strong>Comprimer (température constante)</strong> : les mêmes entités dans un volume plus petit, chocs plus fréquents, donc P augmente.</li>
-          <li>Moyen de s’en souvenir : « plus chaud ou plus serré, plus de pression ».</li>
-          <li><strong>Idée fausse</strong> : « comprimer fait aller les entités plus vite ». <strong>Vrai</strong> : à température constante leur agitation ne change pas, elles sont seulement plus serrées.</li>
         </ul></Repliable>,
       texte: <>Un gaz est enfermé dans un récipient dont une paroi est inclinée. Les entités la heurtent de tous côtés, et l’ensemble de leurs chocs pousse la paroi. Cette action du gaz sur la paroi est modélisée par une <strong>force pressante</strong>, notée vec(F).</>,
       tache: { type: 'qcm', ...QCM.direction } },
@@ -159,7 +156,6 @@ export function SimulationPressionMariotte() {
           <li><strong>À température constante et pour une quantité de gaz constante, P × V = constante</strong> : si V est divisé par 2, P est multipliée par 2.</li>
           <li>Exemple de la simulation : 1011{NB}hPa × 60{NB}mL ≈ 2028{NB}hPa × 30{NB}mL ≈ 6,1 × 10⁴{NB}hPa·mL.</li>
           <li><strong>Tester la loi</strong> : calculer P × V pour chaque mesure ; si les produits sont égaux aux incertitudes près, les mesures sont compatibles avec la loi.</li>
-          <li><strong>Idée fausse</strong> : « P et V sont proportionnelles ». <strong>Vrai</strong> : quand l’une augmente, l’autre diminue ; c’est leur produit qui est constant.</li>
         </ul></Repliable>,
       texte: <>Les mesures sont compatibles avec <strong>P × V = constante</strong> (loi de Mariotte), pour une quantité de gaz et une température constantes. On bouche une seringue qui contient <strong>V₁ = 60{NB}mL</strong> d’air à <strong>P₁ = 1,5{NB}bar</strong>, puis on pousse le piston jusqu’à <strong>V₂ = 25{NB}mL</strong>. Hypothèses : température constante, pas de fuite, volume du tuyau négligé. Quelle est la pression finale P₂ ?</>,
       tache: { type: 'num', q: 'Pression finale P₂, en bar', carnet: 'P₂ après compression (60 → 25 mL)', unite: 'bar', vrai: 3.6, tol: 0.03, cs: 2, affiche: v => nbf(v, 1),
@@ -186,7 +182,6 @@ export function SimulationPressionMariotte() {
         <ul style={liste}>
           <li><strong>Le fluide qui pousse le plus fort l’emporte</strong> : la paroi cède du côté de la plus faible pression.</li>
           <li>Exemple de la simulation : dans la canette, la vapeur condensée a laissé très peu de gaz ; l’air extérieur (environ 1013{NB}hPa) l’écrase.</li>
-          <li><strong>Idée fausse</strong> : « l’air extérieur est aspiré dans la canette ». <strong>Vrai</strong> : rien n’aspire, c’est l’air extérieur qui pousse.</li>
           <li><strong>Limite</strong> : ici la quantité de gaz change (condensation), la loi de Mariotte ne s’applique pas.</li>
         </ul></Repliable>,
       texte: <>Dans un gaz, la <strong>pression</strong> vient des chocs des entités sur les parois : elle augmente quand on chauffe ou quand on comprime. La <strong>force pressante</strong> vec(F) est perpendiculaire à la surface, dirigée vers la paroi, de norme F = P × S. À température et quantité de gaz constantes, <strong>P × V = constante</strong> (loi de Mariotte). Vous pouvez maintenant explorer librement, relever un défi ou faire des exercices.</> },

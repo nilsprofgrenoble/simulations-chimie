@@ -35,7 +35,7 @@ function CarteAcideFort() {
         {T(X(3) - 8, 82, 'C = 10⁻³ mol/L : pH = 3,0', '#0f172a', 'start', 14)}
         {T(150, 180, 'pH = −log C', ROUGE, 'middle', 17)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>acide fort ⇒ tout réagit, [H₃O⁺] = C ⇒ pH = −log C</strong>.</>, <>Exemple : C = 10⁻³ mol/L → pH = 3,0 ; on divise C par 10, le pH augmente de 1.</>, <><strong>Idée fausse</strong> : « le pH est la concentration ». <strong>Vrai</strong> : c’est son opposé du logarithme décimal, sans unité.</>)}
+      {puces(<>Une phrase-clé : <strong>acide fort ⇒ tout réagit, [H₃O⁺] = C ⇒ pH = −log C</strong>.</>, <>Exemple : C = 10⁻³ mol/L → pH = 3,0 ; on divise C par 10, le pH augmente de 1.</>)}
     </div>);
 }
 // ───── Acide : 2. un acide faible réagit partiellement ─────
@@ -54,7 +54,7 @@ function CarteAcideFaible() {
         {T(76, 148, 'τ = 100 %', VERT, 'middle', 14)}{T(226, 148, 'ici τ = 2/8 = 25 %', ORANGE, 'middle', 14)}
         {T(150, 178, 'AH : acide intact · A⁻ : a réagi avec l’eau', GRIS, 'middle', 12.5, 600)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>fort = réaction totale (→) ; faible = réaction limitée (⇌)</strong>.</>, <>Pour un acide faible, l’avancement final est <strong>inférieur</strong> à l’avancement maximal : x<sub>f</sub> &lt; x<sub>max</sub>.</>, <><strong>Idée fausse</strong> : « acide faible = acide dilué ». <strong>Vrai</strong> : fort ou faible dépend de la nature de l’acide, pas de sa concentration.</>)}
+      {puces(<>Une phrase-clé : <strong>fort = réaction totale (→) ; faible = réaction limitée (⇌)</strong>.</>, <>Pour un acide faible, l’avancement final est <strong>inférieur</strong> à l’avancement maximal : x<sub>f</sub> &lt; x<sub>max</sub>.</>)}
     </div>);
 }
 // ───── Acide : 3. dilution et taux d'avancement ─────
@@ -76,7 +76,7 @@ function CarteDilution() {
           {T(190, l.y + 32, l.ph, GRIS, 'start', 12.5, 600)}
         </g>)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>plus on dilue un acide faible, plus il réagit (τ augmente)</strong>.</>, <>Pourtant le pH augmente aussi, car [H₃O⁺] diminue : il y a moins d’acide en tout.</>, <><strong>Idée fausse</strong> : « acide fort = pH très bas ». <strong>Vrai</strong> : un acide fort très dilué a un pH proche de 7.</>)}
+      {puces(<>Une phrase-clé : <strong>plus on dilue un acide faible, plus il réagit (τ augmente)</strong>.</>, <>Pourtant le pH augmente aussi, car [H₃O⁺] diminue : il y a moins d’acide en tout.</>)}
     </div>);
 }
 
@@ -92,7 +92,7 @@ function CarteBalance() {
         <rect x="194" y="56" width="56" height="42" rx="8" fill="#fff7ed" stroke={ORANGE} strokeWidth="2.5"/>{T(222, 84, 'A⁻', ORANGE, 'middle', 18)}
         {T(150, 160, '[AH] = [A⁻] : 50 % / 50 %', '#0f172a', 'middle', 15)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>pH = pKa ⇒ la balance est à l’équilibre : [AH] = [A⁻]</strong>.</>, <>Sur le diagramme de distribution, c’est le point où les deux courbes se croisent, à 50 %.</>, <><strong>Idée fausse</strong> : « à pH = pKa, il n’y a plus d’acide ». <strong>Vrai</strong> : il y en a autant que de base.</>)}
+      {puces(<>Une phrase-clé : <strong>pH = pKa ⇒ la balance est à l’équilibre : [AH] = [A⁻]</strong>.</>, <>Sur le diagramme de distribution, c’est le point où les deux courbes se croisent, à 50 %.</>)}
     </div>);
 }
 // ───── Prédominance : 2. domaines de prédominance et rapport ─────
@@ -128,7 +128,7 @@ function CartePolyacide() {
         <line x1="20" y1="118" x2="280" y2="118" stroke={GRIS} strokeWidth="1.5"/>
         {[0, 2, 4, 6, 8].map(k => T(X(k), 134, k, GRIS, 'middle', 12.5, 600))}{T(284, 148, 'pH', GRIS, 'end', 12.5, 600)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>entre deux pKa consécutifs, une seule espèce prédomine</strong>.</>, <>Un acide à n acidités a n pKa et n + 1 espèces ; à pH = pKa, deux espèces voisines sont à égalité.</>, <><strong>Idée fausse</strong> : « un polyacide n’a qu’un pKa ». <strong>Vrai</strong> : un pKa par proton cédé.</>)}
+      {puces(<>Une phrase-clé : <strong>entre deux pKa consécutifs, une seule espèce prédomine</strong>.</>, <>Un acide à n acidités a n pKa et n + 1 espèces ; à pH = pKa, deux espèces voisines sont à égalité.</>)}
     </div>);
 }
 
@@ -143,7 +143,7 @@ function CarteEquimolaire() {
           {T(30, 39 + i * 44, a, '#0f172a', 'start', 14)}{T(270, 39 + i * 44, b, c, 'end', 15)}
         </g>)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>autant d’acide que de base ⇒ pH = pKa</strong>.</>, <>Exemple : 5 mmol de AH et 5 mmol de A⁻ ⇒ le pH est égal au pKa du couple.</>, <><strong>Idée fausse</strong> : « un tampon a toujours un pH de 7 ». <strong>Vrai</strong> : son pH est proche du pKa de son couple.</>)}
+      {puces(<>Une phrase-clé : <strong>autant d’acide que de base ⇒ pH = pKa</strong>.</>, <>Exemple : 5 mmol de AH et 5 mmol de A⁻ ⇒ le pH est égal au pKa du couple.</>)}
     </div>);
 }
 // ───── Tampon : 2. comment un tampon résiste ─────
@@ -162,7 +162,7 @@ function CarteReserve() {
         {T(150, 142, 'A⁻ + H₃O⁺ → AH + H₂O', '#0f172a', 'middle', 13)}
         {T(150, 164, 'AH + HO⁻ → A⁻ + H₂O', '#0f172a', 'middle', 13)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>un tampon, c’est deux éponges : AH absorbe les bases, A⁻ absorbe les acides</strong>.</>, <>Le rapport [A⁻]/[AH] change peu, donc le pH aussi.</>, <><strong>Idée fausse</strong> : « un tampon empêche toute variation de pH ». <strong>Vrai</strong> : il la limite, jusqu’à épuisement d’une réserve.</>)}
+      {puces(<>Une phrase-clé : <strong>un tampon, c’est deux éponges : AH absorbe les bases, A⁻ absorbe les acides</strong>.</>, <>Le rapport [A⁻]/[AH] change peu, donc le pH aussi.</>)}
     </div>);
 }
 // ───── Tampon : 3. zone d'efficacité ─────
@@ -179,7 +179,7 @@ function CarteZoneTampon() {
         {[0, 7, 14].map(k => T(X(k), 108, k, GRIS, 'middle', 13, 600))}{T(284, 126, 'pH', GRIS, 'end', 12.5, 600)}
         {T(X(pKa), 130, 'efficace : pKa ± 1', VERT, 'middle', 14)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>un tampon est efficace pour pH = pKa ± 1</strong>.</>, <>Dans cette zone, 0,1 &lt; [A⁻]/[AH] &lt; 10 : les deux réserves sont assez remplies ; au mieux quand elles sont égales.</>, <><strong>Idée fausse</strong> : « tout couple convient pour tout pH ». <strong>Vrai</strong> : on choisit un couple dont le pKa est proche du pH voulu.</>)}
+      {puces(<>Une phrase-clé : <strong>un tampon est efficace pour pH = pKa ± 1</strong>.</>, <>Dans cette zone, 0,1 &lt; [A⁻]/[AH] &lt; 10 : les deux réserves sont assez remplies ; au mieux quand elles sont égales.</>)}
     </div>);
 }
 
@@ -204,7 +204,7 @@ function CarteEquivalence() {
         {T(X(5) + 8, 160, 'maximum de dpH/dV', '#7c3aed', 'start', 13)}
         {T(284, 232, 'volume versé V', GRIS, 'end', 12.5, 600)}
       </svg>
-      {puces(<>Une phrase-clé : <strong>à l’équivalence, on a versé autant de matière de titrant que d’espèce titrée au départ</strong>.</>, <>On la repère au <strong>saut de pH</strong> : le maximum de la dérivée dpH/dV.</>, <><strong>Idée fausse</strong> : « équivalence = pH 7 ». <strong>Vrai</strong> : le pH à l’équivalence dépend des espèces présentes.</>)}
+      {puces(<>Une phrase-clé : <strong>à l’équivalence, on a versé autant de matière de titrant que d’espèce titrée au départ</strong>.</>, <>On la repère au <strong>saut de pH</strong> : le maximum de la dérivée dpH/dV.</>)}
     </div>);
 }
 // ───── Titrage : 2. la courbe d'un acide faible ─────

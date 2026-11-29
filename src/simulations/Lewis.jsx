@@ -174,8 +174,6 @@ export function SimulationLewis() {
         <SvgValenceLiaisons/>
         <ul style={liste}>
           <li><strong>Nombre de liaisons d’un atome neutre = 8 − électrons de valence</strong> (2 − 1 pour H) : l’oxygène (6 électrons de valence) en forme 2. Pour un ion, la charge change ce nombre : on le verra plus loin.</li>
-          <li>Moyen de s’en souvenir : <strong>H – O – N – C = 1 – 2 – 3 – 4</strong> liaisons ; Cl en forme 1, comme H.</li>
-          <li><strong>Idée fausse</strong> : « un atome partage tous ses électrons de valence ». <strong>Vrai</strong> : il en partage juste assez pour atteindre 8 (ou 2 pour H).</li>
         </ul></Repliable> },
     { id: 'hcl', titre: 'Construire le schéma de HCl', focus: ['scene'],
       texte: <>Il reste à <strong>placer</strong> les 4 doublets de HCl : d’abord la liaison, puis les doublets non liants. À la fin, chaque atome doit avoir 8 électrons autour de lui (2 pour H) : un doublet liant compte pour les deux atomes qu’il relie. Ici, on te donne le squelette : les deux atomes sont reliés. Le schéma de Lewis est un modèle : l’octet est une règle, qui a des exceptions.</>,
@@ -193,7 +191,7 @@ export function SimulationLewis() {
         <ul style={liste}>
           <li><strong>n<sub>T</sub> → n<sub>D</sub> → placer</strong> : on compte, on regroupe par deux, puis on dessine.</li>
           <li>Exemple de la simulation : HCl, 1 + 7 = 8 électrons, soit 4 doublets, dont 1 liant et 3 non liants.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « Compter, Regrouper, Placer ». On vérifie toujours le schéma à la fin : 8 autour de chaque atome, 2 autour de H.</li>
+          <li>On vérifie toujours le schéma à la fin : 8 autour de chaque atome, 2 autour de H.</li>
         </ul></Repliable>,
       texte: <>Pour H₂O, on a trouvé {nD} = 4 doublets. L’atome d’oxygène est au centre, relié aux deux atomes d’hydrogène (le dessin est aligné, mais l’angle n’a pas de sens ici : la forme réelle de la molécule viendra plus tard). Place les doublets : chaque H doit avoir 2 électrons autour de lui, l’oxygène 8.</>,
       tache: { type: 'action', ok: okG, consigne: consigneBuild } },
@@ -204,7 +202,6 @@ export function SimulationLewis() {
         <ul style={liste}>
           <li><strong>Doublet liant</strong> : partagé entre deux atomes (un trait entre eux). <strong>Doublet non liant</strong> : appartient à un seul atome (un tiret sur lui).</li>
           <li>Exemple de la simulation : H₂O a 4 doublets, soit 2 liants et 2 non liants ; autour de O : 2 × 2 + 2 × 2 = 8 électrons.</li>
-          <li><strong>Idée fausse</strong> : « le doublet liant compte une seule fois ». <strong>Vrai</strong> : il compte pour les deux atomes qu’il relie (un trait = 2 électrons autour de chacun).</li>
         </ul></Repliable>,
       texte: <>Le dioxyde de carbone CO₂ est formé d’un atome de carbone (Z = 6), au centre, et de deux atomes d’oxygène (Z = 8). Applique toute la méthode : compte les électrons de valence, puis les doublets, puis place-les pour que chaque atome ait 8 électrons autour de lui.</>,
       tache: { type: 'action', ok: okG, consigne: consigneBuild } },
@@ -218,8 +215,6 @@ export function SimulationLewis() {
         <ul style={liste}>
           <li><strong>Liaison simple = 1 doublet partagé, double = 2, triple = 3.</strong> Quand l’octet n’est pas atteint avec des liaisons simples, on augmente l’ordre de la liaison.</li>
           <li>Exemples de la simulation : CO₂ a 8 doublets (4 liants et 4 non liants), N₂ en a 5 (3 liants et 2 non liants).</li>
-          <li><strong>Moyen de s’en souvenir</strong> : pas assez d’électrons autour d’un atome ? on passe à une liaison double ou triple, sans ajouter d’électrons : on regroupe ceux qui existent.</li>
-          <li><strong>Idée fausse</strong> : « entre deux atomes, il n’y a toujours qu’une liaison simple ». <strong>Vrai</strong> : CO₂ a deux liaisons doubles, N₂ une liaison triple.</li>
         </ul></Repliable>,
       texte: <>L’ion oxonium H₃O⁺ contient un atome d’oxygène (Z = 8) et trois atomes d’hydrogène (Z = 1). Cet ion est un <strong>cation</strong> de charge +1 : par rapport aux atomes seuls, il a <strong>perdu un électron</strong>. Il faut en tenir compte dans le comptage.</>,
       tache: { type: 'num', q: <>Nombre {nD} de doublets d’électrons de H₃O⁺</>, carnet: 'n_D de H₃O⁺', unite: 'doublets', vrai: 4, tol: 0.001, affiche: v => String(v),
@@ -236,7 +231,6 @@ export function SimulationLewis() {
         <ul style={liste}>
           <li><strong>n<sub>T</sub> = somme des électrons de valence − charge de l’ion</strong> : cation, on en retire ; anion, on en ajoute.</li>
           <li>Exemples de la simulation : H₃O⁺, 6 + 3 − 1 = 8 électrons ; HO⁻, 6 + 1 + 1 = 8 électrons. La charge se place sur l’atome qui n’a pas le même nombre d’électrons que seul. HO⁻ n’est pas construit dans le parcours : essaie-le dans l’exploration libre.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : le « t » de cation ressemble à un + ; un cation a perdu des électrons.</li>
         </ul></Repliable>,
       texte: <>L’ion hydrogène H⁺ est un atome H (Z = 1) qui a perdu son unique électron. Un dernier outil apparaît : la <strong>lacune</strong>, un rectangle vide qui montre qu’un doublet manque autour d’un atome. Établis son schéma.</>,
       tache: { type: 'action', ok: okG, consigne: consigneIon } },
@@ -247,7 +241,6 @@ export function SimulationLewis() {
         <ul style={liste}>
           <li><strong>Lacune électronique</strong> : un rectangle vide quand il manque un doublet autour d’un atome. H⁺ n’a plus d’électron : il manque le doublet du duet.</li>
           <li>Exemple : Na⁺ a perdu son électron de valence, mais sa couche n = 2 est pleine (8 électrons) : pas de lacune. Dessine-le dans l’exploration libre pour le vérifier.</li>
-          <li><strong>Idée fausse</strong> : « pas d’électron de valence = lacune ». <strong>Vrai</strong> : lacune seulement si un doublet manque pour l’octet ou le duet.</li>
         </ul></Repliable>,
       texte: <>Le schéma ci-dessous a été proposé par un élève pour l’ion ammonium NH₄⁺ (N, Z = 7, au centre ; 4 atomes H, Z = 1). Cet ion est un cation de charge +1.</>,
       tache: { type: 'qcm', ...QCM.bilan } },
@@ -422,7 +415,6 @@ export function SimulationLewis() {
       <ul style={liste}>
         <li>Après avoir dessiné : <strong>n<sub>D</sub> doublets placés</strong>, <strong>8 électrons autour de chaque atome</strong> (2 pour H), <strong>charges correctes</strong>, <strong>lacune</strong> seulement si un doublet manque.</li>
         <li>Exemple de la simulation : NH₄⁺ a 4 doublets, tous liants ; N possède 4 électrons, un de moins que seul : charge +.</li>
-        <li><strong>Moyen de s’en souvenir</strong> : « Doublets, Octet, Charges, Lacune ».</li>
       </ul>
     </ARetenir>);
 

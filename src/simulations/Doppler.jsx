@@ -351,8 +351,6 @@ export function SimulationDoppler({ naviguer, tg = false }) {
         <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>Je fonce vers toi : tes fronts arrivent serrés ⇒ λ petite ⇒ f grande.</strong> Je m’éloigne : fronts étirés ⇒ λ grande ⇒ f petite.</li>
           <li>Relation à garder : <em>f</em> = {avecIndices('frac(c|λ)')}, avec <em>c</em> fixée par le milieu.</li>
-          <li><strong>Idée fausse</strong> : l’émetteur change la fréquence qu’il émet. <strong>Vrai</strong> : il émet toujours <em>f</em><sub>e</sub> ; c’est la fréquence <em>reçue</em> qui diffère.</li>
-          <li><strong>Idée fausse</strong> : l’onde va plus vite quand l’émetteur avance. <strong>Vrai</strong> : <em>c</em> ne dépend que du milieu.</li>
         </ul></>,
       texte: <>L’émetteur se déplace à <em>v</em> = 0,40{NB}<em>c</em>. Devant lui, la longueur d’onde reçue vaut <em>λ</em><sub>devant</sub> = 0,60{NB}<em>λ</em> (valeur affichée dans « Mesures »). Comme <em>f</em> = {avecIndices('frac(c|λ)')}, calculez le rapport {avecIndices('frac(f_devant|f_e)')} = {avecIndices('frac(λ|λ_devant)')}.</>,
       tache: { type: 'num', q: 'Rapport frac(f_devant|f_e)', unite: '', vrai: 1 / 0.6, tol: 0.03, affiche: v => nbf(v, 2), cs: 3,

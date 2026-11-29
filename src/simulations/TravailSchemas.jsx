@@ -95,11 +95,9 @@ export const STheoreme = () => (
   </Svg>);
 
 export const SFrott = () => (
-  <Svg h={162} aria="Frottement : la force est opposée au déplacement, son travail est négatif et vaut moins f fois la longueur parcourue">
+  <Svg h={112} aria="Frottement : la force est opposée au déplacement, son travail est négatif et vaut moins f fois la longueur parcourue">
     <WV x={14} y={18} v="f"/><T x={52} y={18} w={700}>= − f × L</T><T x={14} y={36} c={GRIS}>f constante, trajet rectiligne</T>
     <Lg x1={10} y1={100} x2={290} y2={100} c={GRIS} w={2}/><Chariot x={120} y={74} w={60}/>
     <Fleche x1={188} y1={60} x2={252} y2={60} c={VERT}/><T x={190} y={52} c={VERT} w={800}>mouvement</T>
     <Fleche x1={114} y1={84} x2={60} y2={84} c={ORANGE}/><TV x={34} y={88} c={ORANGE}>f</TV>
-    <T x={14} y={130} c={ORANGE} w={800}>Idée fausse : « il ne travaille pas »</T>
-    <T x={14} y={150} c={VERT} w={800}>Vrai : il retire de l’énergie cinétique</T>
   </Svg>);

@@ -107,7 +107,6 @@ export function SimulationTitragePotentiometrique() {
         <Ul>
           <li>L’électrode de <strong>platine</strong> prend le potentiel <strong>E</strong> de la solution ; l’<strong>ECS</strong> sert de référence, à 0,245 V, constant.</li>
           <li>Le voltmètre donne <strong>U = E(Pt) − E(ECS)</strong>, donc <strong>E = U + 0,245 V</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« le platine écoute, la référence ne bouge pas »</strong>.</li>
         </Ul></>,
       texte: <>Les ions cérium(IV) réagissent avec les ions fer(II) : un électron passe de chaque Fe²⁺ vers un Ce⁴⁺, donc <strong>1 Ce⁴⁺ réagit avec 1 Fe²⁺</strong>. La réaction est totale. Les potentiels standards des couples (à 25 °C) sont <strong>E°(Ce⁴⁺/Ce³⁺) = 1,44 V</strong> (en milieu sulfurique) et <strong>E°(Fe³⁺/Fe²⁺) = 0,77 V</strong>.</>,
       tache: { type: 'qcm', q: 'Quel ion joue le rôle d’oxydant le plus fort dans la réaction de titrage ?', ...Q.reaction,
@@ -133,7 +132,6 @@ export function SimulationTitragePotentiometrique() {
         <Ul>
           <li>Avant l’équivalence, <strong>Fe²⁺ est en excès</strong> ; après, <strong>Ce⁴⁺ est en excès</strong> : E suit tour à tour chacun des deux couples.</li>
           <li>Le <strong>saut de potentiel</strong> encadre l’équivalence, située au milieu du saut.</li>
-          <li>Moyen de s’en souvenir : <strong>« doucement, saut, doucement »</strong>.</li>
         </Ul></>,
       texte: <>Pour repérer précisément V<sub>E</sub>, on utilise la <strong>méthode de la dérivée</strong> : on calcule dE/dV entre deux points voisins, et V<sub>E</sub> correspond au <strong>maximum de dE/dV</strong>. Le tableur ci-dessous contient les mesures (V, E) de ce dosage, tous les 0,2 mL. Ouvrez l’onglet « Dérivée », puis repérez le maximum.</>,
       tache: { type: 'num', q: 'Quel est le volume équivalent V_E ?', unite: 'mL', vrai: VE_G, tol: 0.02, cs: 3, affiche: v => fmt(v, 2), carnet: 'V_E (méthode de la dérivée)',
@@ -146,7 +144,6 @@ export function SimulationTitragePotentiometrique() {
         <Ul>
           <li>Entre deux points voisins : <strong>dE/dV ≈ {avecIndices('frac(ΔE|ΔV)')}</strong>. On trace dE/dV en fonction de V.</li>
           <li><strong>V<sub>E</sub> est le volume où dE/dV est maximale</strong> (le point d’inflexion du saut).</li>
-          <li>Moyen de s’en souvenir : <strong>« la pente la plus raide marque l’équivalence »</strong>.</li>
         </Ul></>,
       texte: <>Avec V<sub>E</sub> = {fmt(VE_G, 1)} mL, la <strong>demi-équivalence</strong> est à V<sub>E</sub>/2 = {fmt(VE_G / 2, 2)} mL : la moitié du fer(II) a été transformée en fer(III), donc <strong>[Fe³⁺] = [Fe²⁺]</strong>. La relation de Nernst donne E = E°(Fe³⁺/Fe²⁺) + 0,06 log([Fe³⁺]/[Fe²⁺]). À V = {fmt(VE_G / 2, 2)} mL, le voltmètre indique <strong>U = {fmt(U_DEMI, 3)} V</strong>.</>,
       tache: { type: 'num', q: 'Quel est le potentiel standard E°(Fe³⁺/Fe²⁺) que l’on en déduit ?', unite: 'V', vrai: E_DEMI, tol: 0.01, cs: 3, affiche: v => fmt(v, 3), carnet: 'E° lu à V_E/2',
@@ -167,14 +164,14 @@ export function SimulationTitragePotentiometrique() {
         pieges: [[1.0, 'Vous avez gardé la quantité de matière : divisez par le volume V_A = 20,0 mL.'], [0.02, 'Vous avez calculé frac(V_A|n) : c’est frac(n|V_A).'], [0.1, 'Vous avez multiplié par 2 : ici 1 Ce⁴⁺ réagit avec 1 Fe²⁺.']],
         expl: 'c_A = frac(1,00|20,0) = 0,0500 mol/L.', indice: 'Divisez 1,00 mmol par 20,0 mL : mmol divisé par mL donne des mol/L.' } },
     { id: 'apres', titre: 'À deux fois le volume équivalent', focus: ['voltmetre'],
-      retenirTitre: 'À retenir : du volume équivalent à la concentration', retenir: <><SvgCalculCarte/><Ul><li>Réaction support : <strong>Fe²⁺ + Ce⁴⁺ → Fe³⁺ + Ce³⁺</strong> (1 pour 1). À l’équivalence : <strong>n(Fe²⁺) = n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>c<sub>A</sub> = {avecIndices('frac(n(Fe²⁺)|V)')}<sub>A</sub></strong>.</li><li>Moyen de s’en souvenir : <strong>« verser, 1 pour 1, diviser »</strong>. Idée fausse : « on multiplie par 5/2 » : ce rapport vient d’une autre équation.</li></Ul></> ,
+      retenirTitre: 'À retenir : du volume équivalent à la concentration', retenir: <><SvgCalculCarte/><Ul><li>Réaction support : <strong>Fe²⁺ + Ce⁴⁺ → Fe³⁺ + Ce³⁺</strong> (1 pour 1). À l’équivalence : <strong>n(Fe²⁺) = n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>c<sub>A</sub> = {avecIndices('frac(n(Fe²⁺)|V)')}<sub>A</sub></strong>.</li></Ul></> ,
       texte: <>On continue à verser jusqu’à <strong>2 V<sub>E</sub> = {fmt(2 * VE_G, 1)} mL</strong>. On a alors versé deux fois la quantité nécessaire : la moitié du cérium(IV) versé a réagi, l’autre moitié reste, donc <strong>[Ce⁴⁺] = [Ce³⁺]</strong>. Le voltmètre indique <strong>U = {fmt(U_2VE, 3)} V</strong>.</>,
       tache: { type: 'num', q: 'Quel potentiel standard E°(Ce⁴⁺/Ce³⁺) en déduit-on ?', unite: 'V', vrai: E_2VE, tol: 0.01, cs: 3, affiche: v => fmt(v, 3), carnet: false,
         calcul: () => ['[Ce⁴⁺] = [Ce³⁺] : log(1) = 0, donc E = E°(Ce⁴⁺/Ce³⁺).', `E = U + 0,245 = ${fmt(U_2VE, 3)} + 0,245 = ${fmt(E_2VE, 3)} V.`],
         pieges: [[U_2VE, 'C’est la tension U ; le potentiel E est U + 0,245 V.'], [E_DEMI, 'C’est le potentiel standard du couple du fer : ici [Ce⁴⁺] = [Ce³⁺], c’est le couple du cérium.']],
         expl: `E°(Ce⁴⁺/Ce³⁺) = ${fmt(U_2VE, 3)} + 0,245 = ${fmt(E_2VE, 3)} V ≈ 1,44 V.`, indice: 'Comme à la demi-équivalence, deux concentrations égales donnent log(1) = 0 et E = E°. Il reste à passer de U à E.' } },
     { id: 'bilan', titre: 'Le bilan',
-      retenirTitre: 'À retenir : deux potentiels standards sur une courbe', retenir: <><SvgStandardCarte/><Ul><li>À <strong>V<sub>E</sub>/2</strong> : [Fe³⁺] = [Fe²⁺], donc E = E° du couple titré. À <strong>2 V<sub>E</sub></strong> : [Ce⁴⁺] = [Ce³⁺], donc E = E° du couple du titrant.</li><li>À l’équivalence, E est la <strong>moyenne</strong> des deux E° (un électron échangé par couple).</li><li>Moyen de s’en souvenir : <strong>« moitié, double : deux E° sur une courbe »</strong>.</li></Ul></> ,
+      retenirTitre: 'À retenir : deux potentiels standards sur une courbe', retenir: <><SvgStandardCarte/><Ul><li>À <strong>V<sub>E</sub>/2</strong> : [Fe³⁺] = [Fe²⁺], donc E = E° du couple titré. À <strong>2 V<sub>E</sub></strong> : [Ce⁴⁺] = [Ce³⁺], donc E = E° du couple du titrant.</li><li>À l’équivalence, E est la <strong>moyenne</strong> des deux E° (un électron échangé par couple).</li></Ul></> ,
       texte: <>Vous avez réalisé un <strong>titrage potentiométrique</strong> : montage à deux électrodes, courbe E = f(V), saut de potentiel, repérage de V<sub>E</sub> par la dérivée, potentiels standards lus à V<sub>E</sub>/2 et 2 V<sub>E</sub>, concentration c<sub>A</sub> = 0,0500 mol/L. Explorez d’autres couples dans l’exploration, ou relevez les défis.</> },
   ];
 

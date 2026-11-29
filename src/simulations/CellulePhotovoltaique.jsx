@@ -91,7 +91,6 @@ export function SimulationCellulePhotovoltaique() {
         <ul style={ULS}>
           <li>Un photon absorbé libère un électron ; la structure de la cellule dirige les électrons vers la borne −, puis ils circulent dans le circuit jusqu’à la borne +.</li>
           <li>Dans le circuit, les électrons vont de la borne − vers la borne + ; le sens conventionnel du courant I est l’inverse.</li>
-          <li>Moyen de s’en souvenir : <strong>« un photon, un électron libéré »</strong>. Idée fausse : « la cellule stocke la lumière ». Vrai : elle la convertit immédiatement, et sans lumière il n’y a plus de courant.</li>
         </ul></>,
       texte: <>Un photon de longueur d’onde λ transporte l’énergie{FEph}{CST}. Attention : λ s’exprime en <strong>mètres</strong> dans cette formule (1{NB}nm = 10⁻⁹{NB}m). Les énergies de photons sont si petites qu’on les donne souvent en <strong>électronvolts</strong> (eV). Un photon vert a pour longueur d’onde <strong>λ = 500{NB}nm</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’énergie E_ph d’un photon de longueur d’onde 500 nm, en eV ?', unite: 'eV', vrai: E500, tol: 0.03, affiche: v => nbf(v, 2), cs: 2,
@@ -104,7 +103,6 @@ export function SimulationCellulePhotovoltaique() {
         <ul style={ULS}>
           <li>Énergie d’un photon : E<sub>ph</sub> = h × c divisé par λ, avec λ en mètres ; 1 eV = 1,60×10⁻¹⁹ J.</li>
           <li>Plus la longueur d’onde est petite, plus le photon est énergétique : un photon bleu transporte plus d’énergie qu’un photon rouge.</li>
-          <li>Moyen de s’en souvenir : <strong>« petite longueur d’onde, grande énergie »</strong>. Idée fausse : « un photon plus intense est plus énergétique ». Vrai : l’intensité compte les photons ; l’énergie de chacun dépend de λ.</li>
         </ul></>,
       texte: <>Pour qu’un photon soit absorbé et libère un électron dans le silicium, son énergie doit être au moins égale à l’<strong>énergie seuil</strong> du silicium (les physiciens parlent de « gap ») : <strong>E<sub>seuil</sub> = 1,12{NB}eV</strong>. Un photon d’énergie plus petite traverse la cellule sans effet. Cela impose une longueur d’onde <strong>maximale</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la longueur d’onde maximale λ_max d’un photon que le silicium peut absorber, en nm ?', unite: 'nm', vrai: LMAX, tol: 0.03, affiche: v => nbf(v, 0), cs: 3,
@@ -122,7 +120,6 @@ export function SimulationCellulePhotovoltaique() {
         <ul style={ULS}>
           <li>Un photon n’est absorbé que si E<sub>ph</sub> est au moins égale à E<sub>seuil</sub> (silicium : 1,12 eV, soit λ inférieure à 1110 nm).</li>
           <li>L’énergie des photons non absorbés est perdue ; l’excédent des photons très énergétiques est perdu en chaleur.</li>
-          <li>Moyen de s’en souvenir : <strong>« assez d’énergie ou rien »</strong>. Idée fausse : « beaucoup de photons faibles font autant qu’un photon énergétique ». Vrai : en dessous du seuil, aucun électron n’est libéré, même en grand nombre.</li>
         </ul></>,
       texte: <>On passe au bilan de puissance. L’<strong>éclairement</strong> E est la puissance lumineuse reçue par mètre carré de cellule (en W·m⁻²) : la cellule de surface S reçoit donc{' '}{eRec}. Une cellule de <strong>S = 0,0150{NB}m²</strong> (150{NB}cm²) est éclairée avec <strong>E = 800{NB}W·m⁻²</strong> (un peu moins que le plein Soleil, environ 1000{NB}W·m⁻²).</>,
       tache: { type: 'num', q: 'Quelle puissance lumineuse P_reçue la cellule reçoit-elle, en W ?', unite: 'W', vrai: PREC0, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -149,7 +146,6 @@ export function SimulationCellulePhotovoltaique() {
         <ul style={ULS}>
           <li>P<sub>reçue</sub> = E × S (éclairement fois surface) ; P<sub>él</sub> = U × I ; η = P<sub>él</sub> divisé par P<sub>reçue</sub>, sans unité, souvent en %.</li>
           <li>Le rendement est toujours inférieur à 100 % : la cellule ne peut pas fournir plus d’énergie qu’elle n’en reçoit.</li>
-          <li>Moyen de s’en souvenir : <strong>« utile sur reçu »</strong>. Idée fausse : « un rendement de 21 % veut dire qu’il manque 21 % ». Vrai : 21 % est la part convertie en électricité ; les 79 % restants sont les pertes.</li>
         </ul></>,
       texte: <>La puissance reçue qui n’est pas convertie en électricité constitue les <strong>pertes</strong> : pertes = P<sub>reçue</sub> − P<sub>él</sub>. Avec P<sub>reçue</sub> = <strong>12,0{NB}W</strong> et P<sub>él</sub> = <strong>2,5{NB}W</strong>, calculez-les.</>,
       tache: { type: 'num', q: 'Quelle puissance P_pertes est perdue, en W ?', unite: 'W', vrai: PREC0 - PEL0, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
@@ -162,17 +158,13 @@ export function SimulationCellulePhotovoltaique() {
         <ul style={ULS}>
           <li>Pertes = P<sub>reçue</sub> − P<sub>él</sub> = (1 − η) × P<sub>reçue</sub>.</li>
           <li>Pertes : photons non absorbés, excédent d’énergie des photons très énergétiques, réflexion à la surface, résistance des contacts. Elles se retrouvent surtout en chaleur.</li>
-          <li>Moyen de s’en souvenir : <strong>« ce qui n’est pas électricité est chaleur »</strong>. Idée fausse : « l’énergie perdue disparaît ». Vrai : l’énergie se conserve, mais elle prend une forme inutile (chaleur).</li>
         </ul></>,
       texte: <>On éclaire la même cellule avec un éclairement <strong>deux fois plus grand</strong> (E passe de 800 à 1600{NB}W·m⁻², S inchangée). On suppose que le rendement <strong>reste le même</strong> (hypothèse du modèle).</>,
       tache: { type: 'qcm', q: 'Que devient la puissance électrique P_él délivrée par la cellule ?', options: Q.comparer.options, bonne: 0,
         expl: <>{eRec} : si E double, P<sub>reçue</sub> double. Avec η constant, P<sub>él</sub> = η × P<sub>reçue</sub> double aussi : la puissance électrique est proportionnelle à l’éclairement. (En réalité, le rendement varie un peu avec l’éclairement et la température.)</>,
         indice: <>{eRec} : que devient P<sub>reçue</sub> quand E double ? Puis P<sub>él</sub> = η × P<sub>reçue</sub> avec η inchangé.</> } },
     { id: 'bilan', titre: 'Le bilan', focus: [], retenirTitre: 'Méthode pour une cellule', retenir: <>
-        <SvgCarteBilanPvc/>
-        <ul style={ULS}>
-          <li>Moyen de s’en souvenir : <strong>« photon, puissance, rendement »</strong>. Idée fausse : « un meilleur matériau convertit toute la lumière ». Vrai : un rendement de quelques dizaines de % est déjà excellent, car chaque photon ne donne qu’un électron et l’énergie en excès est perdue.</li>
-        </ul></>,
+        <SvgCarteBilanPvc/></>,
       texte: <>Vous savez relier l’énergie des photons {eEph} au seuil d’absorption {Es} de la cellule, calculer la puissance reçue {eRec}, la puissance électrique {eEl}, le rendement {eEta} et les pertes. Passez à l’exploration (cellule, éclairement, surface, longueur d’onde) ou tentez les défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

@@ -82,7 +82,7 @@ export function SimulationFreinage() {
         <ul style={puces}>
           <li>Route horizontale, force de freinage F constante, seule à travailler : <strong>d = ½ m v² ÷ F</strong> (v en m/s).</li>
           <li>La voiture perd son énergie cinétique : le travail de F est négatif.</li>
-          <li>Moyen de s’en souvenir : <strong>« Ec de départ = F × d »</strong>.</li></ul></>,
+</ul></>,
       texte: <>La même voiture ({sp(PG.m)} kg), avec la même force de freinage ({sp(PG.F)} N), roule maintenant à <strong>{PG.vkmh2} km/h</strong> au début du freinage, soit {PG.v02} m/s. Reprenez le calcul de l’énergie cinétique puis de la distance.</>,
       tache: { type: 'num', q: `Distance d’arrêt à ${PG.vkmh2} km/h, en mètres (m)`, unite: 'm', vrai: PG.d2, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
         pieges: [[2 * PG.d, 'La distance n’est pas proportionnelle à la vitesse : Ec = ½ m v² dépend de v².'], [0.5 * PG.m * PG.vkmh2 * PG.vkmh2 / PG.F, 'La vitesse doit être convertie en m/s avant de calculer.']],
@@ -106,7 +106,7 @@ export function SimulationFreinage() {
         <ul style={puces}>
           <li><strong>d = ½ m v² ÷ F</strong> : proportionnelle à m, au carré de v, et inversement proportionnelle à F.</li>
           <li>Doubler la vitesse multiplie d par 4 : une vitesse plus grande coûte beaucoup en distance.</li>
-          <li>Moyen de s’en souvenir : <strong>« la vitesse compte au carré »</strong>.</li></ul></>,
+</ul></>,
       texte: <>La voiture ({sp(PG.m)} kg) roule maintenant à {PG.vkmh} km/h dans une <strong>descente</strong>, avec la même force de freinage {sp(PG.F)} N. Le poids n’est plus perpendiculaire à la route : il a une composante le long de la route, dans le sens du mouvement.</>,
       tache: { type: 'qcm', q: 'Par rapport à la route horizontale, la distance d’arrêt dans la descente est :', ...QCM.descente,
         expl: 'Dans la descente, le travail du poids est moteur : il apporte de l’énergie. Le freinage doit dissiper plus d’énergie, donc la distance augmente.', indice: 'Le poids aide-t-il la voiture à avancer ou à s’arrêter dans une descente ?' } },
@@ -122,7 +122,7 @@ export function SimulationFreinage() {
         <ul style={puces}>
           <li>Montée : le poids s’oppose au mouvement, la distance diminue. Descente : le poids est moteur, la distance augmente.</li>
           <li><strong>d = ½ m v² ÷ (F + m g sin α)</strong>, avec sin α &gt; 0 en montée et &lt; 0 en descente.</li>
-          <li>Moyen de s’en souvenir : <strong>« en descente, le poids pousse »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Vous savez calculer une distance d’arrêt par le théorème de l’énergie cinétique et prévoir l’effet de la vitesse, de la masse, de la route et de la pente. Explorez en changeant les réglages, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

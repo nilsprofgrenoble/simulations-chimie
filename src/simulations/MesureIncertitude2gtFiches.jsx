@@ -28,7 +28,6 @@ export function FicheIntervalle() {
       <ul style={liste}>
         <li><strong>L’incertitude-type u est le « doute » autour de la moyenne m : les valeurs raisonnables vont de m − u à m + u.</strong></li>
         <li>Exemple : (20,0 ± 0,5){NB}s, de 19,5{NB}s à 20,5{NB}s.</li>
-        <li><strong>Idée fausse</strong> : « la vraie valeur est forcément dans la zone ». <strong>Vrai</strong> : elle peut y être ou non, pas à coup sûr (c’est ce que veut dire « raisonnablement »).</li>
       </ul>
     </div>
   );
@@ -49,7 +48,6 @@ export function FicheCalcul() {
       <ul style={liste}>
         <li><strong>s</strong> : écart-type de la série (touche « σₙ₋₁ » ou « s » de la calculatrice). <strong>n</strong> : nombre de mesures.</li>
         <li>Exemple : 25 mesures, √25 = 5, donc u = 0,10 ÷ 5 = 0,02{NB}cm.</li>
-        <li><strong>Idée fausse</strong> : « u = s ». <strong>Vrai</strong> : s est l’éparpillement d’<em>une</em> mesure ; u est le doute sur la <em>moyenne</em>, plus petit.</li>
       </ul>
     </div>
   );
@@ -77,7 +75,6 @@ export function FicheBaisser() {
       <ul style={liste}>
         <li><strong>4 fois plus de mesures pour diviser u par 2 ; 100 fois plus pour diviser u par 10.</strong> Ça baisse, mais lentement.</li>
         <li><strong>Un meilleur instrument</strong> (ou un meilleur protocole) resserre les mesures : s et u baissent.</li>
-        <li><strong>Idée fausse</strong> : « deux fois plus de mesures, u deux fois plus petite ». <strong>Vrai</strong> : il en faut quatre fois plus.</li>
       </ul>
     </div>
   );
@@ -102,7 +99,6 @@ export function FicheEcriture() {
       <ul style={liste}>
         <li><strong>1.</strong> u sur <strong>1 chiffre significatif</strong>, arrondie vers le haut (2 chiffres si le premier est 1 : 0,0143 → 0,015). <strong>2.</strong> La valeur s’arrête à la <strong>même décimale</strong> que u. <strong>3.</strong> Unité à la fin.</li>
         <li><strong>Phrase-clé</strong> : le résultat n’est pas plus précis que son doute.</li>
-        <li><strong>Idée fausse</strong> : « plus de chiffres = plus précis ». <strong>Vrai</strong> : des chiffres en trop n’ont aucun sens.</li>
       </ul>
     </div>
   );
@@ -130,7 +126,6 @@ export function FicheCompatible() {
       <ul style={liste}>
         <li><strong>Référence entre m − u et m + u : compatible. Référence nettement en dehors : pas compatible.</strong></li>
         <li>Exemple : (12,5 ± 0,2){NB}s et une référence de 12,6{NB}s : la zone va de 12,3 à 12,7{NB}s, donc compatible ; avec 13,5{NB}s, pas compatible.</li>
-        <li><strong>Idée fausse</strong> : « deux nombres différents, donc pas compatibles ». <strong>Vrai</strong> : une mesure a toujours un doute ; compatible ne veut pas dire identique.</li>
       </ul>
     </div>
   );
@@ -155,7 +150,6 @@ export function FicheSysteme() {
       <ul style={liste}>
         <li><strong>u mesure l’éparpillement des mesures, pas leur décalage.</strong> Un instrument décalé donne des mesures groupées… et fausses.</li>
         <li>Faire plus de mesures avec le même instrument <strong>ne corrige pas</strong> un décalage : il faut vérifier l’instrument (zéro, réglage).</li>
-        <li><strong>Idée fausse</strong> : « u petite = mesure juste ». <strong>Vrai</strong> : u petite = mesures groupées ; juste, c’est autre chose.</li>
       </ul>
     </div>
   );

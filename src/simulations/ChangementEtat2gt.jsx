@@ -87,7 +87,6 @@ export function SimulationChangementEtat() {
       retenir: <><FicheEquation />
         <ul style={liste}>
           <li><strong>Phrase-clé : même formule, autre état.</strong> Les molécules sont les mêmes avant et après : on parle de transformation <strong>physique</strong>.</li>
-          <li><strong>Idée fausse</strong> : « quand l’eau bout, elle se change en autre chose ». <strong>Vrai</strong> : ce sont toujours des molécules H₂O.</li>
         </ul>{renvoi}</> },
     { id: 'dissolution', titre: 'Fondre n’est pas dissoudre', focus: ['scene'],
       texte: <>Attention à ne pas confondre la <strong>fusion</strong> avec la <strong>dissolution</strong>.
@@ -150,7 +149,7 @@ export function SimulationChangementEtat() {
       retenir: <><FicheOrdre />
         <ul style={liste}>
           <li><strong>Phrase-clé : dans un gaz, les molécules sont très éloignées.</strong> Pour 20 g d’eau, la vaporisation demande environ 7 fois plus d’énergie que la fusion.</li>
-          <li><strong>Idée fausse</strong> : « pendant que l’eau bout, l’énergie reçue la rend plus chaude ». <strong>Vrai</strong> : la température reste à 100 °C, l’énergie sert à éloigner les molécules. Comparer 0 °C (fusion) et 100 °C (vaporisation) n’explique pas la différence d’énergie.</li>
+          <li>Comparer 0 °C (fusion) et 100 °C (vaporisation) n’explique pas la différence d’énergie.</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

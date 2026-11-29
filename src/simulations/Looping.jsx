@@ -72,7 +72,7 @@ export function SimulationLooping() {
         <ul style={puces}>
           <li>Sans frottement, <strong>v = √(2 g (H − z))</strong> à l’altitude z.</li>
           <li>Plus l’altitude est grande, plus la vitesse est petite.</li>
-          <li>Moyen de s’en souvenir : <strong>« la vitesse ne dépend que de la dénivellation »</strong>.</li></ul></>,
+</ul></>,
       texte: <>On lâche maintenant, de la même hauteur H = {PG.H} m, un wagon de masse <strong>400 kg</strong> (deux fois plus lourd). Toujours sans frottement.</>,
       tache: { type: 'qcm', q: 'La vitesse du wagon le plus lourd au sommet du looping est :', ...QCM.masse,
         expl: 'm g H = m g (2R) + ½ m v² : la masse se simplifie, v ne dépend que de H et de R. Les deux wagons ont la même vitesse.', indice: 'Dans m × g × H = m × g × 2R + ½ × m × v², que devient m ?' } },
@@ -101,7 +101,7 @@ export function SimulationLooping() {
         <ul style={puces}>
           <li>Au sommet, il faut <strong>v ≥ √(g R)</strong> (condition admise).</li>
           <li>Sans frottement (point matériel, sans rotation), la hauteur minimale de départ est <strong>H = 2,5 R</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« deux R et demi pour passer »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Le rail frotte maintenant sur le wagon : une force de frottement, opposée au mouvement, dissipe de l’énergie le long du parcours. La condition de contact au sommet (v ≥ √(g R)) ne change pas. On veut passer le looping de rayon R = {PG.R} m.</>,
       tache: { type: 'qcm', q: 'Par rapport au cas sans frottement, la hauteur de départ minimale doit être :', ...QCM.frott,
         expl: 'ΔEm = W(f) < 0 : une partie de l’énergie est dissipée avant le sommet. Il faut partir de plus haut pour y arriver avec au moins la vitesse minimale.', indice: 'Que devient Em avec frottement ? Faut-il plus ou moins d’énergie au départ ?' } },
@@ -112,7 +112,7 @@ export function SimulationLooping() {
         <ul style={puces}>
           <li>Avec frottement, <strong>Em diminue</strong> : ΔEm = W(f) &lt; 0.</li>
           <li>Pour passer le looping, il faut alors partir plus haut que 2,5 R.</li>
-          <li>Moyen de s’en souvenir : <strong>« le frottement prend, on part plus haut »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Vous savez calculer la vitesse d’un wagon en chaque point d’un looping par la conservation de l’énergie mécanique, et la hauteur minimale de départ. Explorez en changeant la hauteur, le rayon et le frottement, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

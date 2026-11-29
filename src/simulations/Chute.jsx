@@ -73,7 +73,7 @@ export function SimulationChute() {
         <ul style={puces}>
           <li>Sans frottement, <strong>m g h = ½ m v²</strong> : <strong>v = √(2 g h)</strong>.</li>
           <li>L’énergie potentielle du départ devient entièrement énergie cinétique.</li>
-          <li>Moyen de s’en souvenir : <strong>« Epp en haut, Ec en bas »</strong>.</li></ul></>,
+</ul></>,
       texte: <>On lâche maintenant, de la même hauteur h = {nbf(PG.h, 1)} m, une caisse de masse <strong>5 fois plus grande</strong> ({nbf(5 * PG.m, 0)} kg). Sans frottement, on compare avec la première caisse.</>,
       tache: { type: 'qcm', q: 'La vitesse de la caisse la plus lourde en bas de la rampe est :', ...QCM.masse,
         expl: 'm g h = ½ m v² : la masse se simplifie, v = √(2 g h) ne dépend que de la hauteur. Les deux caisses arrivent à la même vitesse.', indice: 'Dans m × g × h = ½ × m × v², que devient m ?' } },
@@ -92,7 +92,7 @@ export function SimulationChute() {
         <ul style={puces}>
           <li>Sans frottement, la vitesse en bas ne dépend <strong>ni de la masse ni de la forme</strong> de la rampe.</li>
           <li>Elle ne dépend que de la <strong>hauteur</strong> : <strong>v ∝ √h</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« seule la hauteur compte »</strong>.</li></ul></>,
+</ul></>,
       texte: <>La rampe frotte maintenant : elle exerce sur la caisse une <strong>force de frottement f</strong>, supposée constante, opposée au mouvement, le long des {nbf(PG.L, 0)} m de la rampe. Même caisse (m = {nbf(PG.m, 1)} kg), même hauteur h = {nbf(PG.h, 1)} m, lâchée sans vitesse.</>,
       tache: { type: 'qcm', q: 'Avec frottement, la vitesse de la caisse en bas est, par rapport au cas sans frottement :', ...QCM.frott,
         expl: 'Le frottement est opposé au mouvement : son travail est négatif tout le long de la rampe. Em diminue (ΔEm = W(f) < 0) : il reste moins d’énergie pour Ec, donc v est plus petite.', indice: 'Le travail du frottement est-il positif ou négatif ? Que devient Em ?' } },
@@ -118,7 +118,7 @@ export function SimulationChute() {
         <ul style={puces}>
           <li>Avec frottement, <strong>ΔEm = W(f) = − f × L</strong> : Em diminue de l’énergie dissipée.</li>
           <li>Le poids travaille sur la hauteur h, le frottement sur la longueur L parcourue.</li>
-          <li>Moyen de s’en souvenir : <strong>« poids : h ; frottement : L »</strong>.</li></ul></>,
+</ul></>,
       texte: <>Vous savez prévoir la vitesse d’arrivée d’une chute, avec le bilan d’énergie, et en déduire la force de frottement moyenne. Explorez en changeant la masse, la hauteur, la pente et le frottement, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
