@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
 import { TexteDirect } from "./TexteDirect";
+import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
 
@@ -163,6 +164,64 @@ function FormQuestion({ onAjouter, occupe }) {
     </form>);
 }
 
+// ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
+function BanqueDirect({ onAjouter, dejaPresentes, occupe }) {
+  const chapitres = Object.entries(BANQUE_DIRECT);
+  const [chap, setChap] = useState(chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
+  const B = BANQUE_DIRECT[chap];
+  if (!B) return null;
+  const deja = bq => dejaPresentes.has(bq.enonce);
+  const bascule = id => setChoisies(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const ajouter = async liste => {
+    setMsg('');
+    if (!liste.length) return setMsg('Cochez au moins une question.');
+    if (await onAjouter(liste.map(bq => versQuestion(bq)))) { setChoisies(new Set()); setMsg(`${liste.length} question${liste.length > 1 ? 's ajoutées' : ' ajoutée'} à la séance.`); }
+  };
+  const aAjouter = B.questions.filter(q => choisies.has(q.id) && !deja(q));
+  return (
+    <details data-banque style={{ ...styleBoite, margin: '12px 0' }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16 }}><Pic n="book"/>Piocher dans la banque de questions</summary>
+      <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+        <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
+        {chapitres.length > 1 && (
+          <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Chapitre
+            <select value={chap} onChange={e => { setChap(e.target.value); setChoisies(new Set()); }} style={champ}>{chapitres.map(([id, c]) => <option key={id} value={id}>{c.niveau} · {c.titre}</option>)}</select>
+          </label>)}
+        <b style={{ fontSize: 15 }}>{B.niveau} · {B.rubrique} · {B.titre} ({B.questions.length} questions)</b>
+        {B.capacites.map(([cle, texte]) => {
+          const qs = B.questions.filter(q => q.cap === cle);
+          if (!qs.length) return null;
+          return (
+            <section key={cle} aria-label={texte} style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
+              <div style={{ fontSize: 13.5, color: '#0b4f94', fontWeight: 800, marginBottom: 6 }}>{texte}</div>
+              <div style={{ display: 'grid', gap: 8 }}>
+                {qs.map(q => (
+                  <div key={q.id} style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 8, alignItems: 'start', opacity: deja(q) ? 0.55 : 1 }}>
+                    <input type="checkbox" checked={choisies.has(q.id) && !deja(q)} disabled={deja(q)} onChange={() => bascule(q.id)} aria-label={`Choisir la question ${q.id}`} style={{ width: 20, height: 20, marginTop: 2, accentColor: ACCENT }} />
+                    <div>
+                      <div style={{ fontSize: 14.5 }}><TexteDirect t={q.enonce} /></div>
+                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {['', 'facile', 'moyen', 'difficile'][q.niv]}{deja(q) ? ' · déjà dans la séance' : ''}</div>
+                      <details>
+                        <summary style={{ cursor: 'pointer', fontSize: 13, color: ACCENT, fontWeight: 700 }}>Voir le corrigé</summary>
+                        {q.type === 'qcm'
+                          ? <ol type="A" style={{ margin: '4px 0', paddingLeft: 22, fontSize: 13.5 }}>{q.choix.map((c, i) => <li key={i} style={{ fontWeight: i === q.bonne ? 800 : 400, color: i === q.bonne ? VERT : 'inherit' }}><TexteDirect t={c} />{i === q.bonne ? ' ✓' : ''}</li>)}</ol>
+                          : <p style={{ margin: '4px 0', fontSize: 13.5 }}><b>Réponse attendue :</b> {ecrireNombre(q.attendue)} {q.unite} (tolérance {Math.round(q.tol_rel * 100)} %)</p>}
+                        <div style={{ fontSize: 13.5, background: '#f1f5f9', borderRadius: 10, padding: '6px 10px' }}><TexteDirect t={q.explication} /></div>
+                      </details>
+                    </div>
+                  </div>))}
+              </div>
+            </section>);
+        })}
+        {msg && <div role="status" style={{ color: msg.includes('ajout') ? VERT : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" disabled={occupe} onClick={() => ajouter(aAjouter)} style={styleBouton(true, ACCENT)}>Ajouter la sélection ({aAjouter.length})</button>
+          <button type="button" disabled={occupe} onClick={() => ajouter(B.questions.filter(q => !deja(q)))} style={styleBouton(false, GRIS)}>Tout ajouter ({B.questions.filter(q => !deja(q)).length})</button>
+        </div>
+      </div>
+    </details>);
+}
+
 // ── Pilotage d'une question (écran du professeur : identifiants visibles, ne pas projeter) ──
 function Pilotage({ q, reponses, eleves }) {
   const parId = new Map(eleves.map(e => [e.user_id, e.identifiant]));
@@ -218,6 +277,11 @@ export function QuestionsDirectProf({ classe, eleves }) {
   const lancer = () => agir(async () => { const s = await creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]); });
   const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const ajouter = q => agir(async () => { const row = await ajouterQuestion(seance.id, { ...q, ordre: Math.max(0, ...questions.map(x => x.ordre)) + 1 }); setQuestions(qs => [...qs, row]); return true; });
+  const ajouterBanque = liste => agir(async () => {
+    let ordre = Math.max(0, ...questions.map(x => x.ordre)); const rows = [];
+    for (const q of liste) { ordre += 1; rows.push(await ajouterQuestion(seance.id, { ...q, ordre })); }
+    setQuestions(qs => [...qs, ...rows]); return true;
+  });
   const changer = (q, etat) => agir(async () => {
     if (etat === 'ouverte' && ouverte && ouverte.id !== q.id) remplacer(await majQuestion(ouverte.id, { etat: 'fermee' }));
     remplacer(await majQuestion(q.id, { etat })); setFocusId(q.id); return true;
@@ -274,6 +338,7 @@ export function QuestionsDirectProf({ classe, eleves }) {
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : ajoutez-en une ci-dessous.</p>}
+      <BanqueDirect onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
       {projection && focus && focus.etat !== 'prete' && <Projection q={focus} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} actions={actionsProjection} />}
     </div>);

@@ -60,3 +60,23 @@ export function graduations(lo, hi, n = 5) {
   for (let k = Math.ceil(lo / pas - 1e-9); k * pas <= hi + 1e-9 * pas; k++) res.push(Number((k * pas).toPrecision(12)));
   return res;
 }
+
+// ── Découpage d'un texte de question (indices, exposants, fractions, vecteurs) : le rendu est dans TexteDirect.jsx ──
+const MOTIF = /\\frac\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}|\\vec\{([^{}]*)\}|_(\{[^{}]*\}|[0-9]+|[A-Za-zÀ-ÿ]+)|\^(\{[^{}]*\}|[0-9]*[+\-−]|[0-9]+)/g;
+const sansAccolades = s => (s.startsWith('{') ? s.slice(1, -1) : s);
+export function decouperTexte(t) {
+  const parts = [];
+  let dernier = 0, m;
+  MOTIF.lastIndex = 0;
+  while ((m = MOTIF.exec(t))) {
+    if (m.index > dernier) parts.push({ k: 'txt', v: t.slice(dernier, m.index) });
+    if (m[1] !== undefined) parts.push({ k: 'frac', num: m[1], den: m[2] });
+    else if (m[3] !== undefined) parts.push({ k: 'vec', v: m[3] });
+    else if (m[4] !== undefined) parts.push({ k: 'sub', v: sansAccolades(m[4]) });
+    else parts.push({ k: 'sup', v: sansAccolades(m[5]).replace(/-/g, '−') });
+    dernier = MOTIF.lastIndex;
+  }
+  if (dernier < t.length) parts.push({ k: 'txt', v: t.slice(dernier) });
+  return parts;
+}
+
