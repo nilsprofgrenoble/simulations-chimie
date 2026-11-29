@@ -8,7 +8,7 @@ import * as M from "./difModele";
 import * as O from "./ondesModele";
 import { QCM_PARCOURS as Q } from "./difQcm";
 import { SceneOndes, MontageLaser, EcranLumiere } from "./difScenes";
-import { SvgCarteDiffraction, SvgCarteAngle, SvgCarteEchelle, SvgCarteFigure, SvgCarteBilan } from "./difSchemas";
+import { SvgCarteDiffraction, SvgCarteAngle, SvgCarteFigure } from "./difSchemas";
 
 const SIM_ID = 181, CLE_GUIDE = 'diffraction-onde-tg-guide-v1';
 declarerDefis(SIM_ID, [['fente', 'Retrouver la largeur de la fente'], ['laser', 'Retrouver la longueur d’onde du laser']]);
@@ -124,13 +124,7 @@ export function SimulationDiffractionOnde() {
         expl: 'La diffraction dépend du rapport entre λ et a : à ouverture donnée, elle est d’autant plus marquée que λ est grande. Elle ne dépend donc pas que de a, elle ne diminue pas quand λ augmente, et il ne faut pas confondre λ et a : c’est une petite ouverture, mais une grande longueur d’onde, qui étalent le plus.',
         indice: 'Comparez les deux dessins pour λ = 1 cm et λ = 2 cm, avec la même ouverture a = 4 cm : dans lequel les ondes s’étalent-elles le plus ?' } },
     { id: 'theta', titre: 'L’angle caractéristique θ',
-      retenirTitre: 'La diffraction : l’onde s’étale', retenir: <>
-        <SvgCarteDiffraction/>
-        <ul style={UL}>
-          <li>Une onde qui rencontre une <strong>ouverture ou un obstacle de petite taille</strong> s’étale : c’est la <strong>diffraction</strong>.</li>
-          <li>L’étalement est d’autant plus grand que a est <strong>petite</strong> et que λ est <strong>grande</strong>.</li>
-          <li>Mémo : <strong>« petite ouverture, grande diffraction »</strong>. Idée fausse : « l’onde reste droite derrière un trou ». Vrai : elle s’étale dès que a n’est plus très grande devant λ.</li>
-        </ul></>,
+      retenirTitre: 'La diffraction : l’onde s’étale', retenir: <><SvgCarteDiffraction/><ul style={UL}><li>Une onde qui rencontre une <strong>ouverture ou un obstacle de petite taille</strong> s’étale : c’est la <strong>diffraction</strong>.</li><li>Elle est d’autant plus marquée que a est <strong>petite</strong> et λ <strong>grande</strong> : marquée si a est de l’ordre de λ ou plus petite, négligeable si λ ≪ a (même unité pour les deux).</li><li>Mémo : <strong>« petite ouverture, grande diffraction »</strong> ; on <strong>entend</strong> derrière une porte (λ sonore grande) sans <strong>voir</strong> (λ lumineuse minuscule).</li></ul></> ,
       texte: <>Les deux traits rouges en tirets marquent les directions des <strong>premières extinctions</strong>, où l’onde s’annule. L’angle <strong>θ</strong> qu’elles font avec l’axe est l’<strong>angle caractéristique de diffraction</strong>. Pour un petit angle (λ petite devant a), exprimé en radians, <strong>θ = frac(λ|a)</strong>, avec λ et a dans la même unité. Ici a = 4{NB}cm et λ = 1{NB}cm.</>,
       tache: { type: 'num', carnet: false, q: 'Angle caractéristique θ (en rad)', unite: 'rad', vrai: 0.25, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         bloque: surRef ? null : 'Rétablissez d’abord a = 4 cm et λ = 1 cm avec le bouton « Rétablir » sous le dessin.',
@@ -156,13 +150,6 @@ export function SimulationDiffractionOnde() {
         expl: 'Pour la voix, λ est du même ordre que a = 0,80 m : le son se diffracte beaucoup et gagne toutes les directions derrière la porte. Pour la lumière, λ est environ un million de fois plus petite que a : la diffraction est négligeable, la lumière reste en ligne droite. Les autres explications sont fausses : la lumière va plus vite que le son, elle n’est pas absorbée par les murs (elle passe par la porte) et sa fréquence est bien plus élevée que celle du son, ce qui rend λ plus petite, donc moins diffractée.',
         indice: 'Comparez λ à la largeur de la porte (0,80 m) pour la voix, puis pour la lumière.' } },
     { id: 'laser', titre: 'Un laser éclaire une fente',
-      retenirTitre: 'Comparer a et λ', retenir: <>
-        <SvgCarteEchelle/>
-        <ul style={UL}>
-          <li>On compare toujours <strong>λ et a</strong>, dans la même unité (convertir avant de diviser).</li>
-          <li>Diffraction <strong>marquée</strong> si a est de l’ordre de λ ou plus petite ; <strong>négligeable</strong> si λ ≪ a.</li>
-          <li>Mémo : <strong>« onde longue, grande diffraction »</strong>. Idée fausse : « un trou minuscule suffit toujours ». Vrai : minuscule devant λ.</li>
-        </ul></>,
       texte: <>Un laser vert, de longueur d’onde λ = 532{NB}nm, éclaire une fente fine de largeur a = 100{NB}µm (schéma ci-contre) ; l’écran est à D = 2,00{NB}m. Pour la lumière aussi, l’angle caractéristique est θ = frac(λ|a).</>,
       tache: { type: 'num', carnet: false, q: 'Angle caractéristique θ (en rad)', unite: 'rad', vrai: 532e-9 / 100e-6, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
         aide: 'Notation scientifique acceptée, par exemple 2,5e-4.',
@@ -202,13 +189,6 @@ export function SimulationDiffractionOnde() {
         expl: `a = frac(2 λ D|L) ≈ ${nbf(A_AUTRE, 0)} µm : une fente plus fine que la précédente (100 µm), donc une tache plus large (35 mm au lieu de 21 mm). Quand a diminue, L augmente.`,
         indice: 'Isolez a dans L = frac(2 λ D|a), puis convertissez λ en mètres (1 nm = 10⁻⁹ m) et L en mètres (1 mm = 10⁻³ m).' } },
     { id: 'bilan', titre: 'Bilan',
-      retenirTitre: 'Bilan : petit a, grand θ', retenir: <>
-        <SvgCarteBilan/>
-        <ul style={UL}>
-          <li><strong>θ ≈ frac(λ|a)</strong> : à λ fixée, plus on resserre l’ouverture, plus l’onde s’étale.</li>
-          <li>Conséquences : on <strong>entend</strong> derrière une porte sans <strong>voir</strong> ; un faisceau laser ne reste jamais parfaitement fin (limite de netteté).</li>
-          <li>Avant de calculer : même unité pour λ et a, θ en radians, λ ≪ a.</li>
-        </ul></>,
       texte: <>Vous savez reconnaître la diffraction, comparer a et λ dans des situations variées (eau, son, lumière), exploiter θ = frac(λ|a) et déduire la largeur d’une fente de la figure qu’elle donne. Passez à l’exploration (autres milieux, autres valeurs) ou relevez les deux défis.</>, tache: null },
   ];
 

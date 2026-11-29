@@ -406,13 +406,7 @@ export function SimulationDoppler({ naviguer, tg = false }) {
     ...(tg ? [
     { id: 'em', titre: 'Et pour une onde lumineuse ?', focus: ['mesures'],
       retenirTitre: 'Établir et exploiter le décalage doppler',
-      retenir: <>
-        <SvgEtablir/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Devant l’émetteur : λ<sub>A</sub> = (c − v) T<sub>e</sub> ⇒ f<sub>A</sub> = {avecIndices('frac(f_e|1 − frac(v|c))')}.</strong> Derrière : λ<sub>B</sub> = (c + v) T<sub>e</sub> ⇒ f<sub>B</sub> = {avecIndices('frac(f_e|1 + frac(v|c))')}.</li>
-          <li>Si v ≪ c : <em>δf</em> ≈ {avecIndices('frac(f_e × v|c)')} ; donc {avecIndices('frac(δf|f_e)')} = {avecIndices('frac(v|c)')}, pour une onde sonore comme pour une onde lumineuse.</li>
-          <li>Même vitesse, deux ondes : le décalage <strong>relatif</strong> est 10<sup>6</sup> fois plus petit pour la lumière (c plus grande), mais <em>δf</em> est grand parce que <em>f</em><sub>e</sub> est énorme.</li>
-        </ul></>,
+      retenir: <><SvgEtablir/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Devant l’émetteur : λ<sub>A</sub> = (c − v) T<sub>e</sub> ⇒ f<sub>A</sub> = {avecIndices('frac(f_e|1 − frac(v|c))')}.</strong> Derrière : λ<sub>B</sub> = (c + v) T<sub>e</sub> ⇒ f<sub>B</sub> = {avecIndices('frac(f_e|1 + frac(v|c))')}.</li><li>Si v ≪ c : <em>δf</em> ≈ {avecIndices('frac(f_e × v|c)')} ; donc {avecIndices('frac(δf|f_e)')} = {avecIndices('frac(v|c)')}, pour une onde sonore comme lumineuse.</li><li><strong>Se rapproche ⇒ f<sub>r</sub> &gt; f<sub>e</sub> ; s’éloigne ⇒ f<sub>r</sub> &lt; f<sub>e</sub></strong> ; on définit <em>δf</em> = |<em>f</em><sub>r</sub> − <em>f</em><sub>e</sub>|.</li></ul></> ,
       texte: <>Le décalage ne dépend que de {avecIndices('frac(v|c)')} : la méthode vaut aussi pour la lumière. Une diode laser (λ = 633{NB}nm, soit <em>f</em><sub>e</sub> = 4,74 × 10¹⁴{NB}Hz) est fixée sur le chariot qui roule à <em>v</em> = 0,50{NB}m/s vers un récepteur. La célérité de la lumière est <em>c</em> = 3,00 × 10⁸{NB}m/s.</>,
       tache: { type: 'num', q: 'Décalage δf du laser', unite: 'MHz', vrai: 4.74e14 * 0.5 / 3e8 / 1e6, tol: 0.04, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['δf = frac(f_e × v|c), avec c = 3,00 × 10⁸ m/s et v ≪ c.', 'δf = frac(4,74 × 10¹⁴ × 0,50|3,00 × 10⁸) = 7,9 × 10⁵ Hz.', 'Conversion : 7,9 × 10⁵ Hz = 0,79 MHz.', 'Comparaison : frac(v|c) = 1,7 × 10⁻⁹ pour la lumière contre 1,5 × 10⁻³ pour le son à la même vitesse.'],
@@ -421,14 +415,7 @@ export function SimulationDoppler({ naviguer, tg = false }) {
     ] : []),
     { id: 'bilan2', titre: 'Le bilan', focus: [],
       retenirTitre: 'Mesurer une vitesse par le décalage',
-      retenir: <>
-        <SvgDecalage/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Décalage : <em>δf</em> = |<em>f</em><sub>r</sub> − <em>f</em><sub>e</sub>| ; il est <strong>proportionnel à v</strong> et à <em>f</em><sub>e</sub>.</li>
-          <li>Pour retrouver la vitesse : <em>v</em> = {avecIndices('frac(c × δf|f_e)')}, avec <em>δf</em> et <em>f</em><sub>e</sub> dans la même unité.</li>
-          <li>Exemple de la simulation : <em>δf</em> ≈ 59 Hz pour <em>f</em><sub>e</sub> = 40 000 Hz et <em>v</em> = 0,50 m/s, donc {avecIndices('frac(δf|f_e)')} ≈ 1,5 × 10⁻³.</li>
-          <li><strong>Hypothèse</strong> : <em>v</em> ≪ <em>c</em>. La formule exacte et la formule approchée diffèrent ici de moins de 0,2 %.</li>
-        </ul></>,
+      retenir: <><SvgDecalage/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Le décalage est <strong>proportionnel à v</strong> et à <em>f</em><sub>e</sub> : <em>v</em> = {avecIndices('frac(c × δf|f_e)')}, avec <em>δf</em> et <em>f</em><sub>e</sub> dans la même unité.</li><li><strong>Hypothèse</strong> : <em>v</em> ≪ <em>c</em> (formule approchée). Ordre de grandeur : {avecIndices('frac(δf|f_e)')} ≈ 10⁻³ pour 0,5 m/s dans l’air.</li></ul></> ,
       texte: <>Vous savez lire la fréquence reçue, calculer le décalage δf, en déduire la vitesse et dire quand la formule est valable. Le parcours 3 compare les deux sens de déplacement et étudie la durée d’enregistrement et la résolution.</>, tache: null },
     { id: 'eloigne', titre: 'Le chariot s’éloigne', focus: ['reglages', 'scene'],
       texte: <>Rappel du parcours 2 : pour v = 0,50{NB}m/s vers le récepteur, le décalage vaut δf ≈ 59{NB}Hz. Faites maintenant rouler le chariot en sens inverse, à la même vitesse : il <strong>s’éloigne</strong> du récepteur. Le bouton de sens apparaît dans les réglages.</>,
@@ -439,13 +426,6 @@ export function SimulationDoppler({ naviguer, tg = false }) {
         bloque: mes.montage === 'emetteur' && mes.fe === 40000 && mes.T === 1 && Math.abs(mes.v - 0.5) < 1e-9 && mes.sens === 'eloigne' ? null : 'Rétablissez d’abord le chariot qui s’éloigne avec le bouton au-dessus du spectre.',
         expl: 'Pour v ≪ c, le décalage est le même dans les deux sens (≈ 59 Hz) ; seul le côté change : f_r > f_e quand l’émetteur se rapproche, f_r < f_e quand il s’éloigne. C’est pourquoi on définit δf comme une valeur absolue.', indice: 'δf = |f_r − f_e| ne dépend que de v (et de f_e, c) tant que v ≪ c ; le signe de f_r − f_e dépend du sens.' } },
     { id: 'duree', titre: 'Une vitesse très petite', focus: ['reglages', 'scene'],
-      retenirTitre: 'Les deux sens et le signe du décalage',
-      retenir: <>
-        <SvgSens/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Se rapproche ⇒ f_r &gt; f_e ; s’éloigne ⇒ f_r &lt; f_e.</strong> À même vitesse, le décalage est presque le même dans les deux sens.</li>
-          <li>On définit donc <em>δf</em> = |<em>f</em><sub>r</sub> − <em>f</em><sub>e</sub>| (valeur absolue) ; le signe de <em>f</em><sub>r</sub> − <em>f</em><sub>e</sub> donne le sens du mouvement.</li>
-        </ul></>,
       texte: <>Faisons rouler le chariot très lentement : <em>v</em> = 0,02{NB}m/s. Le décalage devient minuscule. Réglez aussi la durée d’enregistrement du signal sur 0,5{NB}s (curseur « durée »). Regardez ce que deviennent les deux pics.</>,
       tache: { type: 'action', ok: mes.montage === 'emetteur' && mes.fe === 40000 && Math.abs(mes.v - 0.02) < 1e-9 && mes.T === 0.5, label: 'v = 0,02 m/s, durée 0,5 s', faire: () => { setScene('mesure'); setMes({ ...BASE_MES, v: 0.02, T: 0.5 }); setZoomC(null); }, consigne: 'Réglez v = 0,02 m/s et la durée sur 0,5 s' } },
     { id: 'resolution', titre: 'Allonger l’enregistrement', focus: ['reglages', 'scene'],
@@ -465,14 +445,6 @@ export function SimulationDoppler({ naviguer, tg = false }) {
         bloque: mes.montage === 'emetteur' && mes.fe === 40000 && Math.abs(mes.v - 0.02) < 1e-9 ? null : 'Rétablissez d’abord v = 0,02 m/s avec le bouton au-dessus du spectre.',
         expl: 'La largeur d’un pic est environ frac(1|T) : avec T = 0,5 s elle vaut 2 Hz (les deux pics, distants de 2,4 Hz, se chevauchent) ; avec T = 2 s elle vaut 0,5 Hz (ils sont bien séparés). La célérité du son ne change pas la largeur des pics.', indice: 'Un enregistrement plus long permet de mieux distinguer deux fréquences voisines : la largeur du pic est frac(1|T).' } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
-      retenirTitre: 'La chaîne de mesure',
-      retenir: <>
-        <SvgChaine/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Mouvement relatif ⇒ <em>f</em><sub>r</sub> ≠ <em>f</em><sub>e</sub> ; rapprochement : <em>f</em><sub>r</sub> &gt; <em>f</em><sub>e</sub>, éloignement : <em>f</em><sub>r</sub> &lt; <em>f</em><sub>e</sub>.</li>
-          <li><em>δf</em> = |<em>f</em><sub>r</sub> − <em>f</em><sub>e</sub>| = {avecIndices('frac(f_e × v|c)')} si <em>v</em> ≪ <em>c</em> ; donc <em>v</em> = {avecIndices('frac(c × δf|f_e)')}.</li>
-          <li>Le décalage est petit devant <em>f</em><sub>e</sub> (de l’ordre de 10⁻³) : il faut un spectre <strong>fin</strong>, donc un enregistrement assez long.</li>
-        </ul></>,
       texte: <>Vous savez expliquer pourquoi la fréquence reçue diffère de la fréquence émise et mesurer une vitesse à partir d’un décalage de fréquence. Passez à l’exploration (autres fréquences, montage avec une plaque qui renvoie l’onde) ou tentez les défis.</>, tache: null },
   ];
 
