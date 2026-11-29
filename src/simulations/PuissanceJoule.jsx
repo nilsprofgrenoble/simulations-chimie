@@ -162,7 +162,6 @@ export function SimulationPuissanceJoule() {
         </table>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>Méthode :</strong> pour un coût, mettre P en <strong>kW</strong> et Δt en <strong>h</strong> : énergie (kWh) = P × Δt ; coût = énergie × tarif (0,20 €/kWh).</li>
-          <li><strong>Exemple :</strong> bouilloire de 2 000 W sous 220 V : I = {avecIndices('frac(2 000|220)')} ≈ 9,1 A ; pendant 30 min : 2,0 kW × 0,50 h = 1,0 kWh, soit 0,20 €.</li>
           <li><strong>Hypothèses :</strong> secteur 220 V en régime continu, tarif constant.</li>
           <li><strong>Pièges :</strong> garder les minutes ou les W ; multiplier au lieu de diviser (I = {avecIndices('frac(P|U)')}).</li>
         </ul>
@@ -192,7 +191,6 @@ export function SimulationPuissanceJoule() {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Dans un <strong>conducteur ohmique</strong>, tout le travail électrique reçu est converti en <strong>transfert thermique</strong> (effet Joule).</li>
           <li>L’intensité est <strong>au carré</strong> : I × 2 donne P × 4. Le carré ne porte que sur I, pas sur R.</li>
-          <li><strong>Exemple :</strong> R = 22 Ω, I = 2,0 A, Δt = 30 s : P = 22 × 2,0² = 88 W ; Q = 88 × 30 = 2 640 J.</li>
           <li><strong>Lignes à haute tension :</strong> pour transporter P = U × I, augmenter U diminue I ; les pertes r × I² chutent (U × 4 donne I ÷ 4 et pertes ÷ 16).</li>
           <li><strong>Hypothèses :</strong> résistance constante, régime continu, ligne simplifiée de 0,1 Ω/km.</li>
         </ul>
@@ -216,7 +214,6 @@ export function SimulationPuissanceJoule() {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Le rendement est un nombre <strong>sans unité</strong>, toujours ≤ 1 (souvent en %). Énergie consommée = énergie utile + pertes.</li>
           <li><strong>Méthode :</strong> identifier l’énergie (ou puissance) <strong>utile</strong> et celle <strong>consommée</strong>, diviser <strong>{avecIndices('frac(utile|consommée)')}</strong>, puis × 100 pour un pourcentage.</li>
-          <li><strong>Exemple :</strong> un chargeur reçoit 10 W et fournit 8,0 W : η = {avecIndices('frac(8,0|10)')} = 0,80 = 80 % ; 2,0 W sont perdus en chaleur.</li>
           <li><strong>Piège :</strong> inverser le rapport (η ne peut pas dépasser 1) ; confondre pertes et énergie utile.</li>
         </ul>
       </>,
@@ -228,9 +225,8 @@ export function SimulationPuissanceJoule() {
         <SchemaCalo/>
         <Formule><msub><mi>W</mi><mtext>élec</mtext></msub><mo>=</mo><mi>U</mi><mo>×</mo><mi>I</mi><mo>×</mo><mi>Δ</mi><mi>t</mi><mspace width="1.5em"/><mi>Q</mi><mo>=</mo><mi>m</mi><mo>×</mo><mi>C</mi><mo>×</mo><mi>Δ</mi><mi>θ</mi></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Résistance chauffante dans <strong>0,2 kg d’eau</strong> : l’énergie électrique reçue W<sub>élec</sub> est comparée à celle reçue par l’eau Q (C<sub>eau</sub> = 4 180 J·kg⁻¹·K⁻¹).</li>
-          <li>On observe <strong>Q {'<'} W<sub>élec</sub></strong> : le rendement est inférieur à 1, car le récipient, la résistance et le thermomètre (40 J·K⁻¹) s’échauffent et l’air ambiant reçoit de la chaleur (0,15 W·K⁻¹).</li>
-          <li><strong>Exemple :</strong> m = 0,200 kg et Δθ = 5,0 K : Q = 0,200 × 4 180 × 5,0 = 4 180 J.</li>
+          <li>Résistance chauffante dans <strong>0,2 kg d’eau</strong> : l’énergie électrique reçue W<sub>élec</sub> est comparée à celle reçue par l’eau Q (C<sub>eau</sub> ≈ 4 180 J·kg⁻¹·K⁻¹).</li>
+          <li>On observe <strong>Q {'<'} W<sub>élec</sub></strong> : le rendement est inférieur à 1, car le récipient, la résistance et le thermomètre (40 J·K⁻¹) s’échauffent et l’air ambiant reçoit de la chaleur.</li>
           <li><strong>Méthode :</strong> calculer W<sub>élec</sub>, calculer Q, puis η = {avecIndices('frac(Q|W)')}<sub>élec</sub>.</li>
         </ul>
       </>,

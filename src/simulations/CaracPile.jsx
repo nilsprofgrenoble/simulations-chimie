@@ -143,7 +143,6 @@ export function SimulationCaracPile() {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>Régression linéaire</strong> : U = a × I + b. L’ordonnée à l’origine b est <strong>U₀</strong> ; le coefficient directeur a est négatif et <strong>r = −a</strong> (résistance interne, en Ω).</li>
           <li><strong>Méthode :</strong> (1) U₀ − U en volts ; (2) I en <strong>ampères</strong> (1 mA = 10⁻³ A) ; (3) r = {avecIndices('frac(U₀ − U|I)')}.</li>
-          <li><strong>Exemple :</strong> U₀ = 9,0 V et U = 8,2 V pour I = 0,20 A : r = {avecIndices('frac(0,8|0,20)')} = <strong>4,0 Ω</strong>.</li>
           <li><strong>Pièges :</strong> diviser U (et non la baisse U₀ − U) par I ; laisser I en mA.</li>
         </ul>
       </>,
@@ -164,7 +163,6 @@ export function SimulationCaracPile() {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Pile réelle = <strong>source idéale U₀ en série avec une résistance r</strong> ; la <strong>loi d’additivité des tensions</strong> donne U = U₀ − r × I.</li>
           <li>Le <strong>point de fonctionnement</strong> est l’intersection de la caractéristique de la pile et de celle du résistor U = R × I.</li>
-          <li><strong>Exemple :</strong> U₀ = 4,5 V, r = 5 Ω, R = 45 Ω : I = {avecIndices('frac(4,5|50)')} = 0,090 A = 90 mA ; U = 4,5 − 5 × 0,090 = <strong>4,05 V</strong>.</li>
         </ul>
       </>,
       texte: <>Le courant traverse la résistance interne : une partie de l’énergie de la pile est <strong>dissipée par effet Joule</strong>, <strong>P<sub>th</sub> = r × I²</strong>, soit Q = r × I² × Δt. Le reste, <strong>U × I</strong>, est fourni au circuit extérieur : le <strong>rendement</strong> de la pile vaut {avecIndices('frac(U|U₀)')}. Diminuez R : la perte augmente fortement (jusqu’au court-circuit !).
@@ -180,7 +178,6 @@ export function SimulationCaracPile() {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Le courant traverse la résistance interne : <strong>effet Joule</strong>, P<sub>th</sub> = r × I² (I en A, <strong>au carré</strong>). Le reste, U × I, est fourni au circuit.</li>
           <li><strong>Rendement de la pile</strong> : η = {avecIndices('frac(U|U₀)')} ; il baisse quand I augmente (jusqu’au court-circuit : U ≈ 0).</li>
-          <li><strong>Exemple :</strong> U₀ = 6,0 V, r = 2,0 Ω, I = 0,50 A : P<sub>th</sub> = 2,0 × 0,50² = 0,50 W ; U = 6,0 − 1,0 = 5,0 V ; η = {avecIndices('frac(5,0|6,0)')} ≈ 83 %.</li>
         </ul>
       </>,
       texte: <>Une pile <strong>usée</strong> garde presque la même tension à vide, mais sa <strong>résistance interne r augmente beaucoup</strong>. Branchée sur un appareil, la tension U à ses bornes s’effondre : la lampe éclaire peu. Comparez : U₀ = 4,2 V, r = 25 Ω, R = 22 Ω, puis r = 1 Ω.</>,
