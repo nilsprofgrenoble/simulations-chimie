@@ -7,7 +7,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieQcm";
-import { SceneConductimetrie, GraphiqueConductivite, BarresContribution, SvgKohlrauschCarte, SvgRemplacerCarte, SvgCourbeVCarte, SvgConcentrationCarte, SvgFaibleCarte, SvgGrotthuss, SvgDroitesCarte } from "./conductimetrieSchemas";
+import { SceneConductimetrie, GraphiqueConductivite, BarresContribution, SvgKohlrauschCarte, SvgRemplacerCarte, SvgConcentrationCarte, SvgFaibleCarte, SvgGrotthuss, SvgDroitesCarte } from "./conductimetrieSchemas";
 
 const SIM_ID = 135, CLE_GUIDE = 'conductimetrie-tg-guide-v1';
 declarerDefis(SIM_ID, [['conc', 'Concentration d’un acide à partir de la courbe'], ['sigma', 'Conductivité prévue en cours de titrage']]);
@@ -175,8 +175,8 @@ export function SimulationConductimetrie() {
         expl: 'Près de V_E, la courbe réelle s’arrondit (la réaction n’est pas parfaitement totale, l’eau s’autoprotolyse, la dilution courbe un peu les segments, les mesures sont incertaines) : ces points ne sont plus sur les droites. Contrairement au titrage pH-métrique, où le saut de pH autour de V_E porte l’information, on repère ici l’équivalence avec les points éloignés, bien alignés.',
         indice: 'Regardez où se trouvent les points creux par rapport aux deux droites en pointillés : sont-ils alignés avec les autres points ?' } },
     { id: 'conc', titre: 'Du volume équivalent à la concentration', focus: ['graphique'],
-      retenirTitre: 'À RETENIR : DEUX SEGMENTS, UN POINT DE RUPTURE',
-      retenir: <><SvgCourbeVCarte/><Ul><li>La courbe σ = f(V) est formée de <strong>deux droites</strong> ; leur intersection (rupture de pente) donne V<sub>E</sub>. On écarte les points proches de V<sub>E</sub>.</li><li>Acide fort : courbe en V ; acide faible : σ monte dès le début. Idée fausse : « à l’équivalence, σ = 0 » (les ions spectateurs restent).</li></Ul></>,
+      retenirTitre: 'À RETENIR : DEUX DROITES, UN POINT DE RUPTURE',
+      retenir: <><SvgDroitesCarte/><Ul><li>Au laboratoire : des <strong>points mesurés</strong>, puis <strong>deux droites</strong> passant par les points alignés avant et après l’équivalence ; leur intersection (rupture de pente) donne V<sub>E</sub>. On écarte les points proches de V<sub>E</sub>.</li><li>Acide fort : courbe en V ; acide faible : σ monte dès le début. Idée fausse : « à l’équivalence, σ = 0 » (les ions spectateurs restent).</li></Ul></>,
       texte: <>À l’équivalence, la quantité d’ions HO⁻ versés est égale à la quantité d’ions H₃O⁺ de la prise d’essai (la réaction est de un pour un). On a lu V<sub>E</sub> = 10,0 mL ; la soude est à c<sub>B</sub> = 0,100 mol/L et la prise d’essai d’acide est V<sub>A</sub> = 20,0 mL.</>,
       tache: { type: 'num', q: 'Concentration c_A de l’acide', unite: 'mol/L', vrai: 0.0500, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
         calcul: () => ['À l’équivalence : c_A × V_A = c_B × V_E (quantités égales, réaction un pour un).', 'c_A = c_B × V_E / V_A = 0,100 × 10,0 / 20,0 = 0,0500 mol/L (les volumes sont dans la même unité).'],
@@ -184,7 +184,7 @@ export function SimulationConductimetrie() {
         expl: 'c_A = 0,100 × 10,0 / 20,0 = 0,0500 mol/L.', indice: 'Écrivez l’égalité des quantités c_A × V_A = c_B × V_E, puis isolez c_A.' } },
     { id: 'compo', titre: 'Composition après un ajout de soude', focus: ['scene'],
       retenirTitre: 'À RETENIR : DU VOLUME ÉQUIVALENT À LA CONCENTRATION',
-      retenir: <><SvgConcentrationCarte/><Ul><li>À l’équivalence, les réactifs sont dans les <strong>proportions de la réaction</strong> : {FConc}où V<sub>E</sub> est lu sur la courbe et V<sub>A</sub> est la prise d’essai.</li><li><strong>« À l’équivalence, quantités égales »</strong> (pas forcément concentrations égales).</li></Ul></>,
+      retenir: <><SvgConcentrationCarte/><Ul><li><strong>Réaction support du titrage</strong> : H₃O⁺ + HO⁻ → 2 H₂O, totale et rapide.</li><li>À l’équivalence, H₃O⁺ et HO⁻ sont dans les <strong>proportions stœchiométriques</strong> de cette réaction (ici 1 : 1) : <em>n</em>(H₃O⁺) = <em>n</em>(HO⁻), soit {FConc}où V<sub>E</sub> est lu sur la courbe et V<sub>A</sub> est la prise d’essai.</li><li><strong>« À l’équivalence, quantités égales »</strong> : ce sont les quantités qui sont égales, pas les concentrations.</li></Ul></>,
       texte: <>On reprend la solution après l’ajout de V<sub>B</sub> = 15,0 mL de soude, soit après l’équivalence. On a trouvé c<sub>A</sub> = 0,0500 mol/L ; la prise d’essai est V<sub>A</sub> = 20,0 mL et c<sub>B</sub> = 0,100 mol/L. On considère la transformation comme totale.</>,
       tache: { type: 'num', q: 'Quantité d’ions HO⁻ restant dans le bécher', unite: 'mmol', vrai: 0.50, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['n(H₃O⁺) initial = c_A × V_A = 0,0500 × 20,0 = 1,00 mmol (mol/L × mL = mmol).', 'n(HO⁻) versé = c_B × V_B = 0,100 × 15,0 = 1,50 mmol.', 'La réaction consomme 1,00 mmol de chaque ion : il reste n(HO⁻) = 1,50 − 1,00 = 0,50 mmol, en excès car V_B > V_E.'],

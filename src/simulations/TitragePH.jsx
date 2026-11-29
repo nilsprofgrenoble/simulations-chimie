@@ -256,7 +256,7 @@ export function SimulationTitragePH() {
         expl: 'Le maximum de dpH/dV_B se situe à V_E = 16,0 mL : c’est aussi le milieu du saut de pH.', indice: 'V_E est l’abscisse du sommet de la courbe verte (maximum de dpH/dV_B).' } },
     { id: 'ca', titre: 'En déduire la concentration', focus: ['mesures'],
       retenirTitre: 'Repérer l’équivalence et en déduire la concentration',
-      retenir: <><SvgRepererVE/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>V<sub>E</sub> = milieu du saut de pH = maximum de dpH/dV<sub>B</sub>.</strong></li><li>À l’équivalence : <em>C</em><sub>A</sub> <em>V</em><sub>A</sub> = <em>C</em><sub>B</sub> <em>V</em><sub>E</sub>.</li></ul></>,
+      retenir: <><SvgRepererVE/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>V<sub>E</sub> = milieu du saut de pH = maximum de dpH/dV<sub>B</sub>.</strong></li><li>Réaction support : HA + HO⁻ → A⁻ + H₂O (coefficients 1 : 1). À l’équivalence, les réactifs sont dans les proportions stœchiométriques : <em>n</em><sub>A</sub> = <em>n</em><sub>B</sub>, soit <em>C</em><sub>A</sub> <em>V</em><sub>A</sub> = <em>C</em><sub>B</sub> <em>V</em><sub>E</sub>.</li></ul></>,
       texte: <>À l’équivalence, la quantité d’ions HO⁻ versée est égale à la quantité d’acide initiale :
         <Formule><msub><mi>C</mi><mi>A</mi></msub><mo>×</mo><msub><mi>V</mi><mi>A</mi></msub><mo>=</mo><msub><mi>C</mi><mi>B</mi></msub><mo>×</mo><msub><mi>V</mi><mi>E</mi></msub></Formule>
         Vous avez repéré <em>V</em><sub>E</sub> = 16,0{NB}mL ; on a <em>V</em><sub>A</sub> = 20,0{NB}mL et <em>C</em><sub>B</sub> = 0,100{NB}mol·L⁻¹.</>,
