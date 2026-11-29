@@ -1,4 +1,5 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
+import { nouveauDefiLugol } from "./tiragesAnciens";
 import { useState, useEffect, useRef } from "react";
 import { Formule, cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, IndiceDefi, OngletExercices } from "../commun";
 import { V_BURETTE, seuilVisible, couleurSolution, ContexteBanc, SchemaBurette, OutilTitrageGeneral } from "./titrageCommun";
@@ -293,11 +294,7 @@ export function Simulation2() {
   );
 
   // ════════════════ DÉFI ════════════════
-  function nouveauDefi(type) {
-    const r = Math.random();
-    const t = type === 'autre' ? Math.round((0.5 + r * 1.0) * 100) / 100 : [0.88, 0.92, 0.97, 0.99, 1.00, 1.02, 1.04, 1.09, 1.13][Math.floor(r * 9)];
-    setDefi({ type, t, reps: {}, verifie: false, Vmes: null });
-  }
+  function nouveauDefi(type) { setDefi(nouveauDefiLugol(type)); }
   const voletDefi = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

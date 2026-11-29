@@ -6,6 +6,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Schema, Fl, T, TV, TL, GRIS, BLEU, NOIR } from "./Travail";
 import { chute, vApprox, gDe, GRAV, N_PTS, SITUATIONS } from "./chuteModele";
 import { Pic } from "../Pictos";
+import { nouveauDefiChuteLibre as nouveauDefi } from "./tiragesAnciens";
 
 // ====================================================
 //  SIM 140 — CHUTE LIBRE : VARIATION DU VECTEUR VITESSE ET FORCE (2GT, « Principe d'inertie »)
@@ -24,7 +25,6 @@ declarerDefis(SIM, [
 ]);
 
 const ROUGE = '#c2410c', VERT = '#15803d', ORANGE = '#b45309';
-const alea = l => l[Math.floor(Math.random() * l.length)];
 const fr = (x, d = 1) => Number(x).toFixed(d).replace('.', ',').replace('-', '−');
 const frs = (x, d = 1) => (x > 0 ? '+' : '') + fr(x, d);
 const Vec = ({ c = 'F' }) => <span style={{ position: 'relative', display: 'inline-block', fontStyle: 'italic' }}>{c}<span aria-hidden="true" style={{ position: 'absolute', left: '0.1em', top: '-0.5em', fontSize: '0.8em', fontStyle: 'normal', lineHeight: 1 }}>→</span></span>;
@@ -140,15 +140,6 @@ const SchemaBilan = () => (
 //  DÉFIS
 // ====================================================
 const TITRES = { prevoir: 'Prévoir Δv et la force', construire: 'Calculer Δv', vitesse: 'Calculer une vitesse' };
-const TAUS = [0.1, 0.2, 0.3, 0.4, 0.5];
-function nouveauDefi(type, prec) {
-  const base = { type, reps: {}, verifie: false, solution: false };
-  if (type === 'prevoir') { let s; do { s = alea(SITUATIONS); } while (prec && prec.type === 'prevoir' && prec.id === s.id); return { ...base, id: s.id }; }
-  if (type === 'construire') { const tau = alea(TAUS), v1 = Math.round((Math.random() * 12 - 4) * 10) / 10, v2 = Math.round((v1 - 9.8 * tau) * 10) / 10; return { ...base, tau, v1, v2, vrai: Math.round((v2 - v1) * 10) / 10 }; }
-  const tau = alea(TAUS), i = 2 + Math.floor(Math.random() * 5), d = chute({ v0: alea([0, 0, 3, 5]), g: 9.8, tau });
-  const dist = Math.round(Math.abs(d.y[i + 1] - d.y[i - 1]) * 100) / 100, dur = Math.round(2 * tau * 10) / 10;
-  return { ...base, tau, dist, dur, vrai: dist / dur };
-}
 function evaluerDefi(d) {
   if (d.type === 'prevoir') {
     const s = SITUATIONS.find(x => x.id === d.id), o1 = d.reps.dv === s.dv, o2 = d.reps.f === s.f;

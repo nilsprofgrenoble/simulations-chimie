@@ -3,8 +3,9 @@ import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suiv
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, avecIndices, indicesProfond, IndiceDefi } from "../commun";
 import { Fiole } from "./solutionsVue";
-import { fr, TM, concFille, volumeMere, ECHELLE, PIPETTES, FIOLES, T_DAKIN, teinte } from "./solutionsModele";
+import { fr, TM, concFille, ECHELLE, PIPETTES, FIOLES, T_DAKIN, teinte } from "./solutionsModele";
 import { Pic } from "../Pictos";
+import { nouveauDefiDilution as nouveauDefi, MYSTERES_DILUTION as MYSTERES } from "./tiragesAnciens";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { pointsSurFil } from "./elecOutils";
 import { FDiluer, FFacteur, FMethodeV, FVerrerie, FEchelle, FBilanD } from "./DilutionSchemas";
@@ -26,7 +27,6 @@ declarerDefis(SIM, [
 const TITRES = { volume: 'Volume à prélever', regler: 'Préparer la solution', encadrer: 'Encadrer par les teintes' };
 const VERT = '#15803d', ORANGE = '#b45309', VIOLET = '#7b2d8e';
 const alea = l => l[Math.floor(Math.random() * l.length)];
-const MYSTERES = [0.006, 0.015, 0.03, 0.06];
 const DEFAUT = { Vm: 10, Vf: 100 };
 const fg = (x) => fr(x, x < 0.01 ? 3 : 2);                 // g/L
 const fv = (x) => (Number.isInteger(x) ? String(x) : fr(x, 1));
@@ -111,12 +111,6 @@ const OPTIONS_ENC = [['', '…'], ...ECHELLE.map(([, t]) => [String(t), `${fg(t)
 const encadrementJuste = (m, bas, haut) => { const b = parseFloat(bas), h = parseFloat(haut); const vals = ECHELLE.map(e => e[1]).sort((x, y) => x - y); const i = vals.findIndex(v => v > m); return i > 0 && b === vals[i - 1] && h === vals[i]; };
 
 // ---------- défis ----------
-function nouveauDefi(type) {
-  const base = { type, reps: {}, verifie: false, solution: false };
-  if (type === 'volume') { const [tf, Vf] = alea([[0.08, 100], [0.04, 200], [0.02, 250], [0.2, 50], [0.1, 100], [0.05, 200], [0.04, 100], [0.01, 100], [0.004, 250]]); return { ...base, tf, Vf, Vm: volumeMere(TM, tf, Vf) }; }
-  if (type === 'regler') return { ...base, tf: alea([0.01, 0.02, 0.04, 0.08]) };
-  return { ...base, mystere: alea(MYSTERES) };
-}
 function evaluer(d, D) {
   if (d.type === 'volume') { const x = lireNombre(d.reps.v), ok = isFinite(x) && proche(x, d.Vm, 0.02); return { ok, lignes: [[ok, ok ? 'Volume correct.' : 'Revois : V_m = V_f × t_f / t_m (ou V_m = V_f / F).']] }; }
   if (d.type === 'regler') {
