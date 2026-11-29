@@ -155,7 +155,7 @@ export function SimulationIr() {
         expl: 'L’absence de O–H et la présence de C=O ne suffisent pas (les réactifs ont aussi un C=O). C’est la superposition complète avec le spectre de référence, empreinte comprise, qui indique qu’il s’agit bien de la chalcone.', indice: 'Les réactifs de la synthèse ont-ils aussi une liaison C=O ? Que dit la comparaison de toute la courbe avec la référence ?' } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : IDENTIFIER ET BILAN',
-      retenir: <><FIdent/>{puces(<>Pour <strong>identifier</strong> un composé, on superpose son spectre à celui d’une référence, <strong>empreinte digitale comprise</strong> : la présence de C=O seule ne suffit pas.</>, <>Bilan : σ = 1 ÷ λ ; creux = bande ; O–H lié ≈ 3300 (large), libre ≈ 3600 (étroite), acide ≈ 2900 ; C=O ≈ 1700 (fine) ; comparer réactif et produit.</>)}</>,
+      retenir: <><FIdent/>{puces(<>Pour <strong>identifier</strong> un composé, on superpose son spectre à celui d’une référence, <strong>empreinte digitale comprise</strong> : la présence de C=O seule ne suffit pas.</>)}</>,
       texte: <>Vous savez lire un spectre IR : nombre d’onde, transmittance, bandes O–H (libre, lié, acide) et C=O, comparaison avec un réactif ou une référence. En exploration, comparez les spectres de vos choix ; en défi, lisez le nombre d’onde d’une bande.</>, tache: null },
   ];
   const IDS = ETAPES.map(e => e.id), idE = ETAPES[Math.min(etape, ETAPES.length - 1)].id;

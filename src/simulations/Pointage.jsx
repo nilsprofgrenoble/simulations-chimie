@@ -178,7 +178,7 @@ export function SimulationPointage() {
         expl: 'v(i) utilise x[i−1] et x[i+1] : il faut une image avant et une image après, donc on perd la première et la dernière.', indice: 'Quelles positions utilise la formule de v(i) ?' } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : LE BILAN',
-      retenir: <><FChaine/>{puces(<><strong>Pointer</strong> (pixels) ⇒ <strong>échelle</strong> (m/px) ⇒ x, y en mètres.</>, <><strong>v ≈ M<sub>i−1</sub>M<sub>i+1</sub> ÷ 2τ</strong>, puis E<sub>c</sub> = ½ m v², E<sub>pp</sub> = m g y, E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub>.</>, <>Toujours donner l’<strong>incertitude</strong> et <strong>comparer</strong> les écarts à celle-ci.</>, <>Un tableur ou Python font les mêmes calculs, image par image.</>)}</>,
+      retenir: <><FChaine/>{puces(<><strong>Pointer</strong> (pixels) ⇒ <strong>échelle</strong> (m/px) ⇒ x, y en mètres.</>, <>Toujours donner l’<strong>incertitude</strong> et <strong>comparer</strong> les écarts à celle-ci.</>)}</>,
       texte: <>Vous savez exploiter un pointage pour un bilan énergétique. En exploration, pointez vous-même le film, importez un fichier CSV ou chargez votre propre vidéo.</>, tache: null },
   ];
   const IDS = ETAPES.map(e => e.id), idE = ETAPES[Math.min(etape, ETAPES.length - 1)].id;

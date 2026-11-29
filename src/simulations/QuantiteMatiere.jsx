@@ -183,7 +183,7 @@ export function SimulationQuantiteMatiere() {
         <SvgVolumeMolaire/>
         {FnV}
         <ul style={liste}>
-          <li><strong>V<sub>m</sub> = volume d’une mole de gaz</strong> (L/mol) ; il dépend de T et de P, <strong>pas du gaz</strong>. Exemples : 22,4 L/mol à 0 °C, 24,0 L/mol à 20 °C (1013 hPa).</li>
+          <li><strong>V<sub>m</sub> = volume d’une mole de gaz</strong> (L/mol) ; il dépend de T et de P, <strong>pas du gaz</strong> (gaz considéré parfait). Valeurs usuelles à 1013 hPa : 22,4 L/mol à 0 °C, 24,0 L/mol à 20 °C.</li>
           <li>Même volume, même T, même P : <strong>même nombre de molécules</strong>, quel que soit le gaz.</li>
           <li><strong>Idée fausse</strong> : « un gaz plus lourd a un plus grand volume molaire ». <strong>Vrai</strong> : seule sa masse molaire change.</li>
         </ul></> },
@@ -201,7 +201,7 @@ export function SimulationQuantiteMatiere() {
         <SvgChemins/>
         <ul style={liste}>
           <li><strong>On choisit la relation selon ce qu’on connaît</strong> : m (solide ou liquide pesé), V d’un gaz avec V<sub>m</sub>, V d’un liquide avec ρ.</li>
-          <li><strong>Moyen de s’en souvenir</strong> : « je regarde l’unité de ce que j’ai : g, L ou mL ». <strong>Idée fausse</strong> : plus de masse = plus de moles.</li>
+          <li><strong>Moyen de s’en souvenir</strong> : « je regarde l’unité de ce que j’ai : g, L ou mL ». <strong>Idée fausse</strong> : « plus de masse = plus de moles ». <strong>Vrai</strong> : n = m ÷ M dépend aussi de la masse molaire.</li>
         </ul></> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

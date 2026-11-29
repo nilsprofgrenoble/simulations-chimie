@@ -149,7 +149,7 @@ export function SimulationDissolutionIonique() {
         <SvgConcEffective/>
         {FIon}
         <ul style={liste}>
-          <li><strong>Le coefficient de l’équation fait le multiplicateur</strong> ; la charge de l’ion n’intervient pas. Na₂SO₄ à 0,0400 mol/L : [Na⁺] = 0,0800 mol/L, [SO₄²⁻] = 0,0400 mol/L.</li>
+          <li><strong>Le coefficient de l’équation fait le multiplicateur</strong> ; la charge de l’ion n’intervient pas. Pour Na₂SO₄ : [Na⁺] = 2 c, [SO₄²⁻] = c.</li>
           <li><strong>Idée fausse</strong> : « chaque ion a la concentration c ». <strong>Vrai</strong> : seulement si le coefficient vaut 1.</li>
         </ul>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>↓ La question de cette étape est juste en dessous.</div></> },
