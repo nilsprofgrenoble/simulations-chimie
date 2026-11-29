@@ -123,10 +123,7 @@ export function SimulationYoung() {
         expl: 'On calcule la différence : (k + 1) × frac(λ × D|a) − k × frac(λ × D|a) = frac(λ × D|a). Le numéro k disparaît : l’interfrange est la même partout, les franges sont régulièrement espacées (la dernière proposition est donc fausse). Les deux autres échangent λ, a et D, ce qui ne donne pas une longueur de l’ordre du millimètre.',
         indice: 'Développez (k + 1) × frac(λ × D|a) − k × frac(λ × D|a) : mettez frac(λ × D|a) en facteur.' } },
     { id: 'calcul-i', titre: 'Prévoir l’interfrange',
-      retenirTitre: 'L’interfrange', retenir: <><CarteInterfrange/>
-        <ul style={UL}><li>Interfrange : distance entre deux franges brillantes consécutives, <strong>i = {fr('λ × D', 'a')}</strong>, la même partout.</li>
-          <li>Une frange sombre se trouve au milieu entre deux franges brillantes : x = (k + ½) × i.</li>
-          <li>Moyen de s’en souvenir : <strong>« λ et D agrandissent, a rétrécit »</strong> (i est proportionnel à λ et D, inversement proportionnel à a).</li></ul></>,
+      retenirTitre: 'L’interfrange', retenir: <><CarteInterfrange/><ul style={UL}><li>Interfrange (distance entre deux franges brillantes consécutives) : <strong>i = {fr('λ × D', 'a')}</strong>, la même partout (D ≫ a, x ≪ D). Une frange sombre est au milieu : x = (k + ½) × i.</li><li>Moyen de s’en souvenir : <strong>« λ et D agrandissent, a rétrécit »</strong> : trous rapprochés, franges écartées.</li></ul></> ,
       texte: <>Rappel : i = {fr('λ × D', 'a')}, avec λ = 650{NB}nm, a = 0,50{NB}mm et D = 2,50{NB}m. Calculez l’interfrange attendue sur l’écran, en millimètres.</>,
       tache: { type: 'num', q: 'Interfrange i attendue, en millimètres', unite: 'mm', carnet: 'Interfrange prévue (laser rouge)', vrai: I_ROUGE, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['Conversions : λ = 650 nm = 650 × 10⁻⁹ m ; a = 0,50 mm = 0,50 × 10⁻³ m ; D = 2,50 m.', `i = ${fr('650 × 10⁻⁹ × 2,50', '0,50 × 10⁻³')} = 3,25 × 10⁻³ m = 3,25 mm.`, 'Hypothèses : D ≫ a et x ≪ D (expression linéarisée de δ), onde monochromatique.'],
@@ -137,10 +134,7 @@ export function SimulationYoung() {
       texte: <>On remplace le laser rouge par un autre laser, de longueur d’onde inconnue ; a = 0,50{NB}mm et D = 2,50{NB}m ne changent pas. L’écran montre la figure obtenue (en bas : l’éclairement, maximal au centre de chaque frange brillante). Pour gagner en précision, on ne mesure pas un seul interfrange mais plusieurs d’un coup : pointez avec le repère 1 une frange brillante, puis avec le repère 2 une autre frange brillante séparée de la première par <strong>8 interfranges</strong> (on compte les intervalles entre franges).</>,
       tache: { type: 'action', ok: pointeOK, label: 'Placer les repères pour moi', faire: placerRepere, consigne: 'Repères au centre de deux franges brillantes séparées de 8 interfranges' } },
     { id: 'mesure-i', titre: 'Calculer l’interfrange mesurée',
-      retenirTitre: 'Mesurer N interfranges', retenir: <><CarteNInterfranges/>
-        <ul style={UL}><li>Entre deux repères placés sur des franges brillantes, il y a <strong>N interfranges</strong> : d = N × i, donc <strong>i = {fr('d', 'N')}</strong>.</li>
-          <li>On compte les interfranges (pas les franges) : 8 interfranges relient 9 franges.</li>
-          <li>Moyen de s’en souvenir : <strong>« on mesure grand, on divise par N »</strong>.</li></ul></>,
+      retenirTitre: 'Mesurer N interfranges', retenir: <><CarteNInterfranges/><ul style={UL}><li>Entre deux repères sur des franges brillantes, il y a <strong>N interfranges</strong> : d = N × i, donc <strong>i = {fr('d', 'N')}</strong>. On compte les interfranges (8 interfranges relient 9 franges).</li><li>Mesurer plusieurs interfranges réduit l’erreur relative de pointé (0,3 mm pèse ≈ 10 % sur 1 interfrange, ≈ 1 % sur 8).</li><li>Moyen de s’en souvenir : <strong>« mesurer loin, c’est mesurer juste »</strong>.</li></ul></> ,
       texte: <>Lisez dans « Repères » la distance d entre vos deux repères : elle correspond à 8 interfranges. Calculez l’interfrange mesurée i = {fr('d', '8')}, en millimètres.</>,
       tache: { type: 'num', q: 'Interfrange mesurée i, en millimètres', unite: 'mm', carnet: 'Interfrange mesurée (laser vert)', vrai: iMes, tol: 0.03, affiche: v => nbf(v, 2), cs: 3, bloque: bloquePointe,
         calcul: () => [`d = ${nbf(dG, 1)} mm pour 8 interfranges.`, `i = ${fr(nbf(dG, 1) + ' mm', '8')} = ${nbf(iMes, 2)} mm.`],
@@ -153,10 +147,6 @@ export function SimulationYoung() {
         expl: 'L’erreur de pointé est la même (environ 0,3 mm) : sur un seul interfrange (environ 3 mm) elle représente 10 % de la mesure, sur 8 interfranges (environ 21 mm) elle ne pèse plus que 1 à 2 %. L’interfrange ne change pas d’une frange à l’autre (les franges sont régulières) : il n’y a rien à moyenner. L’éclat des franges lointaines est le même ici, et la formule vaut aussi pour un seul interfrange.',
         indice: 'L’erreur de pointé est la même pour 1 ou 8 interfranges. Comparez-la à la distance mesurée dans chaque cas : quel est son poids relatif ?' } },
     { id: 'lambda', titre: 'Retrouver la longueur d’onde',
-      retenirTitre: 'Pourquoi mesurer plusieurs interfranges ?', retenir: <><CartePointe/>
-        <ul style={UL}><li>L’erreur de pointé est <strong>la même</strong> quelle que soit la distance mesurée ; plus d est grande, plus cette erreur pèse <strong>peu en valeur relative</strong>.</li>
-          <li>Exemple de la simulation : 0,3 mm d’erreur pèse environ 10 % sur 1 interfrange (environ 3 mm), environ 1 % sur 8 interfranges (environ 21 mm).</li>
-          <li>Moyen de s’en souvenir : <strong>« mesurer loin, c’est mesurer juste »</strong>.</li></ul></>,
       texte: <>Votre mesure : i = {nbf(iMesAff, 2)}{NB}mm. D’après i = {fr('λ × D', 'a')}, on a λ = {fr('i × a', 'D')}, avec a = 0,50{NB}mm et D = 2,50{NB}m. Calculez la longueur d’onde du laser, en nanomètres. Valeurs de référence : la lumière visible va d’environ 400{NB}nm (violet) à 800{NB}nm (rouge profond).</>,
       tache: { type: 'num', q: 'Longueur d’onde λ du laser, en nanomètres', unite: 'nm', carnet: 'Longueur d’onde mesurée λ', vrai: lamMes, tol: 0.05, affiche: v => nbf(v, 0), cs: 2, bloque: bloquePointe,
         calcul: () => [`Conversions : i = ${nbf(iMesAff, 2)} mm = ${nbf(iMesAff, 2)} × 10⁻³ m ; a = 0,50 × 10⁻³ m ; D = 2,50 m.`, `λ = ${fr(nbf(iMesAff, 2) + ' × 10⁻³ × 0,50 × 10⁻³', '2,50')} = ${nbf(lamMes * 1e-9 * 1e7, 2)} × 10⁻⁷ m = ${nbf(lamMes, 0)} nm.`, 'Le résultat est dans le domaine visible (400 à 800 nm) et la lumière observée est verte.'],
@@ -171,10 +161,6 @@ export function SimulationYoung() {
         expl: `i′ = ${fr('λ × D', 'a′')} = ${fr('532 × 10⁻⁹ × 2,50', '0,20 × 10⁻³')} = 6,65 × 10⁻³ m ≈ 6,7 mm : a est divisé par 2,5, donc i est multiplié par 2,5.`,
         indice: 'Utilisez i′ = frac(λ × D|a′) avec λ et a′ en mètres, puis convertissez le résultat en millimètres.' } },
     { id: 'bilan', titre: 'Bilan',
-      retenirTitre: 'Ce qui fait varier l’interfrange', retenir: <><CarteEffets/>
-        <ul style={UL}><li><strong>i = {fr('λ × D', 'a')}</strong> : i augmente si λ augmente, si D augmente, ou si a diminue.</li>
-          <li>Exemple de la simulation : a divisé par 2,5 (de 0,50 mm à 0,20 mm), i multiplié par 2,5.</li>
-          <li>Moyen de s’en souvenir : <strong>« trous rapprochés, franges écartées »</strong>. Idée fausse : « plus les trous sont écartés, plus les franges sont larges ». Vrai : c’est l’inverse.</li></ul></>,
       texte: <>Vous savez prévoir où se forment les franges brillantes et sombres (δ = kλ ou δ = (k + ½)λ avec δ = {fr('a × x', 'D')}), établir l’interfrange i = {fr('λ × D', 'a')}, la mesurer sur N interfranges pour limiter l’erreur de pointé, et en déduire λ, a ou D. Les deux images ci-dessous (même λ et même D) comparent a = 0,50{NB}mm et a′ = 0,20{NB}mm. Passez à l’exploration (autre couleur, autre a, autre D) ou relevez les défis.</>, tache: null },
   ];
 

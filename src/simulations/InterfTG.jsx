@@ -122,14 +122,7 @@ export function SimulationInterfTG() {
         pieges: [[1.5 * PI, 'Vous avez oublié le facteur 2 : une période entière correspond à 2π radians, pas à π.'], [1.5, 'C’est le nombre de périodes τ ÷ T ; il faut le multiplier par 2π pour avoir le déphasage en radians.'], [540, 'Vous avez donné le déphasage en degrés : l’unité demandée est le radian.']],
         expl: 'Δφ = 2π × frac(τ|T) = 2π × 1,5 = 3π rad ≈ 9,4 rad.', indice: 'Δφ = 2π × frac(τ|T) : calculez d’abord frac(τ|T) (sans unité), puis multipliez par 2π.' } },
     { id: 'somme', titre: 'Chemin, retard et somme de signaux',
-      retenirTitre: 'Chemin, retard et déphasage', retenir: <>
-        <CarteChemins/>
-        <Formule><mi>τ</mi><mo>=</mo><mfrac><mi>δ</mi><mi>v</mi></mfrac><mo>,</mo><mspace width="1.2em"/><mi>Δφ</mi><mo>=</mo><mn>2</mn><mi>π</mi><mo>×</mo><mfrac><mi>τ</mi><mi>T</mi></mfrac></Formule>
-        <ul style={UL}>
-          <li>Plus l’onde parcourt de chemin en plus (δ), plus elle a de retard (τ) et plus le déphasage (Δφ) est grand.</li>
-          <li>Exemple de la cuve (v = 0,40 m/s, f = 20 Hz) : 1 cm de chemin en plus donne 25 ms de retard, soit une demi-période, donc Δφ = π.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus de chemin, plus de retard, plus de déphasage »</strong>. Idée fausse : « le déphasage dépend de la distance à une seule source ». Vrai : il dépend de la différence des deux distances.</li>
-        </ul></>,
+      retenirTitre: 'Chemin, retard et déphasage', retenir: <><CarteChemins/> <Formule><mi>τ</mi><mo>=</mo><mfrac><mi>δ</mi><mi>v</mi></mfrac><mo>,</mo><mspace width="1.2em"/><mi>Δφ</mi><mo>=</mo><mn>2</mn><mi>π</mi><mo>×</mo><mfrac><mi>τ</mi><mi>T</mi></mfrac></Formule><ul style={UL}><li>Plus de chemin en plus (δ), plus de retard (τ), plus de déphasage (Δφ). Il dépend de la <strong>différence</strong> des deux distances, pas d’une seule.</li><li>Deux signaux synchrones de même amplitude <em>A</em> donnent un signal de même fréquence : <strong>Δφ = 2kπ</strong> : amplitude 2<em>A</em> (constructive) ; <strong>Δφ = (2k + 1)π</strong> : amplitude 0 (destructive) ; <em>k</em> entier.</li><li>Moyen de s’en souvenir : <strong>« 2kπ : on double ; (2k + 1)π : on annule »</strong>.</li></ul></> ,
       texte: <>En M, l’eau reçoit deux signaux sinusoïdaux de même fréquence et de même amplitude <em>A</em> : <em>s</em>₁ (venu de S₁) et <em>s</em>₂ (venu de S₂, décalé de Δφ). L’eau suit leur <strong>somme</strong> <em>s</em>₁ + <em>s</em>₂. Le graphique la trace sur deux périodes. Faites varier Δφ (boutons − et + ou curseur) et observez l’amplitude de la somme, puis réglez Δφ = π.</>,
       tache: { type: 'action', ok: Math.abs(dphiG - PI) < 0.05, label: 'Régler Δφ = π', faire: () => setDphiG(PI), consigne: 'Réglez Δφ = π (12 crans de « + » depuis 0)' } },
     { id: 'nature', titre: 'Constructive ou destructive ?',
@@ -138,27 +131,12 @@ export function SimulationInterfTG() {
         expl: 'Le signal est périodique : décaler s₂ de 2π, c’est le ramener sur lui-même. Δφ = 3π = π + 2π donne donc la même somme que Δφ = π : amplitude nulle, interférence destructive. De façon générale, la somme est nulle pour Δφ = (2k + 1)π et d’amplitude 2A pour Δφ = 2kπ, avec k entier. Un multiple de π n’est constructif que si le multiple est pair.',
         indice: 'Réglez le graphique sur 3π et regardez la somme. Que donne 3π = π + 2π ?' } },
     { id: 'etablir', titre: 'Somme de signaux et condition sur δ',
-      retenirTitre: 'Somme de deux signaux synchrones', retenir: <>
-        <CarteSomme/>
-        <ul style={UL}>
-          <li>La somme de deux signaux sinusoïdaux synchrones, de même amplitude <em>A</em>, est un signal sinusoïdal de même fréquence.</li>
-          <li><strong>Δφ = 2kπ</strong> : amplitude 2<em>A</em> (constructive) ; <strong>Δφ = (2k + 1)π</strong> : amplitude 0 (destructive) ; <em>k</em> entier.</li>
-          <li>Moyen de s’en souvenir : <strong>« 2kπ : on double ; (2k + 1)π : on annule »</strong>. Pour un quart de période (Δφ = frac(π|2)), l’amplitude vaut environ 1,4 A.</li>
-        </ul></>,
       texte: <>Le déphasage dépend de la différence de chemin : Δφ = 2π × frac(δ|λ). Condition constructive : Δφ = 2kπ donne 2π × frac(δ|λ) = 2kπ, donc δ = kλ. Faites de même pour la condition destructive, Δφ = (2k + 1)π.</>,
       tache: { type: 'qcm', q: 'Quelle condition sur δ donne une interférence destructive ?', ...Q.etablir,
         expl: '2π × frac(δ|λ) = (2k + 1)π donne frac(δ|λ) = k + ½, donc δ = (k + ½)λ : un nombre demi-entier de longueurs d’onde. Vérification au point M : δ = 3,0 cm = 1,5 × λ = (1 + ½)λ, interférence destructive, comme Δφ = 3π. δ = kλ est la condition constructive ; (2k + 1)λ est une erreur de simplification (le facteur 2π ne disparaît pas ainsi) ; frac(kλ|2) regroupe à la fois des cas constructifs (k pair) et destructifs (k impair).',
         indice: 'Divisez les deux membres de 2π × frac(δ|λ) = (2k + 1)π par 2π, puis multipliez par λ.' } },
     { id: 'tester', titre: 'Conditions sur δ et test dans la cuve',
-      retenirTitre: 'Les conditions sur δ', retenir: <>
-        <CarteDelta/>
-        <Formule><mi>δ</mi><mo>=</mo><mi>k</mi><mi>λ</mi><mspace width="0.8em"/><mtext>constructive</mtext></Formule>
-        <Formule><mi>δ</mi><mo>=</mo><mo>(</mo><mi>k</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo><mi>λ</mi><mspace width="0.8em"/><mtext>destructive</mtext></Formule>
-        <ul style={UL}>
-          <li>Valables pour deux sources ponctuelles <strong>en phase</strong>, dans un milieu homogène.</li>
-          <li>Exemple de la cuve (λ = 2,0 cm) : δ = 4,0 cm = 2λ est constructive ; δ = 3,0 cm = 1,5 λ est destructive.</li>
-          <li>Moyen de s’en souvenir : <strong>« entier : on s’ajoute ; demi-entier : on s’annule »</strong>. Idée fausse : « δ = 0 donne toujours du calme ». Vrai : δ = 0 (axe de symétrie) est une frange agitée.</li>
-        </ul></>,
+      retenirTitre: 'Les conditions sur δ', retenir: <><CarteDelta/> <Formule><mi>δ</mi><mo>=</mo><mi>k</mi><mi>λ</mi><mspace width="0.8em"/><mtext>constructive</mtext></Formule> <Formule><mi>δ</mi><mo>=</mo><mo>(</mo><mi>k</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo><mi>λ</mi><mspace width="0.8em"/><mtext>destructive</mtext></Formule><ul style={UL}><li>Valables pour deux sources ponctuelles <strong>en phase</strong>, dans un milieu homogène. δ est constant sur une <strong>ligne d’interférence</strong> : une hyperbole de foyers S₁ et S₂ (δ = 0 : axe de symétrie, frange agitée).</li><li>Moyen de s’en souvenir : <strong>« entier : on s’ajoute ; demi-entier : on s’annule »</strong>.</li></ul></> ,
       texte: <>Testons la condition constructive à la surface de l’eau, avec <em>λ</em> = 2,0{NB}cm. Placez M sur un point où δ = 2<em>λ</em> = 4,0{NB}cm (lisez δ dans « Mesures »), puis regardez l’amplitude de l’eau en M, exprimée en pourcentage du maximum possible. La carte montre maintenant l’amplitude de l’agitation (foncé : agité).</>,
       tache: { type: 'action', ok: Math.abs(deltaG - 4) < 0.25, label: 'Placer M (δ = 4,0 cm)', faire: () => setPtG({ x: 14, y: M.yPourDelta(M.S_BASE, 4, 14) }), consigne: 'Placez M pour que δ = 4,0 cm (à 0,2 cm près)' } },
     { id: 'lignes', titre: 'Les lignes d’interférence',
@@ -167,13 +145,6 @@ export function SimulationInterfTG() {
         expl: 'Sur une ligne, l’état d’interférence est le même, donc le déphasage et la différence de chemin δ = r₂ − r₁ sont constants (c’est la définition d’une hyperbole de foyers S₁ et S₂). Les distances r₁ et r₂ changent quand M se déplace ; leur somme (qui définirait une ellipse) ou leur rapport ne sont pas constants.',
         indice: 'Déplacez M le long d’une ligne et comparez, avant et après, les valeurs de r₁, r₂ et δ dans « Mesures ».' } },
     { id: 'effet', titre: 'Lignes d’interférence et leur nombre',
-      retenirTitre: 'Les lignes d’interférence', retenir: <>
-        <CarteLignes/>
-        <ul style={UL}>
-          <li>Une <strong>ligne d’interférence</strong> est l’ensemble des points où δ garde la même valeur : une hyperbole de foyers S₁ et S₂. La ligne centrale (δ = 0) est l’axe de symétrie.</li>
-          <li>Traits pleins : constructives (δ = 0, λ, 2λ…) ; tirets : destructives (δ = ½λ, 1,5 λ, 2,5 λ…), en alternance.</li>
-          <li>Moyen de s’en souvenir : <strong>« δ constant sur chaque ligne »</strong>. Idée fausse : « les franges sont des cercles autour des sources ». Vrai : ce sont des hyperboles.</li>
-        </ul></>,
       texte: <>Deux réglages apparaissent sous la cuve : l’écartement <em>s</em> des sources et la fréquence <em>f</em> du générateur. La célérité reste <em>v</em> = 0,40{NB}m/s, donc <em>λ</em> = frac(v|f) change avec <em>f</em>. Essayez plusieurs valeurs en regardant le nombre de lignes tracées.</>,
       tache: { type: 'qcm', q: 'Le nombre de lignes d’interférence augmente quand…', ...Q.effet,
         expl: 'La différence de chemin ne peut pas dépasser l’écartement des sources : |δ| < s. Les lignes correspondent aux valeurs δ = kλ (constructives) et δ = (k + ½)λ (destructives) comprises entre −s et +s : leur nombre augmente quand le rapport frac(s|λ) augmente. On l’augmente en écartant les sources (s plus grand) ou en diminuant λ, donc en augmentant la fréquence (λ = frac(v|f)).',

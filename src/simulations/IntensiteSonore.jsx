@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./isnModele";
 import { QCM_PARCOURS as Q } from "./isnQcm";
-import { SceneIntensite, SceneSon, GrapheNiveau, SvgCarteIntensite, SvgCarteNiveau, SvgCarteRegles, SvgCarteGeometrique, SvgCarteAbsorption, SvgCarteRepereNiveaux } from "./isnSchemas";
+import { SceneIntensite, SceneSon, GrapheNiveau, SvgCarteIntensite, SvgCarteNiveau, SvgCarteGeometrique, SvgCarteAbsorption } from "./isnSchemas";
 
 const SIM_ID = 211, CLE_GUIDE = 'isn-tg-guide-v1';
 declarerDefis(SIM_ID, [['niveau', 'Niveau sonore derrière une paroi'], ['distance', 'Distance où le niveau atteint un seuil']]);
@@ -112,14 +112,7 @@ export function SimulationIntensiteSonore() {
         indice: 'Divisez L par 10, élevez 10 à cette puissance (touche 10ˣ), puis multipliez par I₀.' } },
     { id: 'double', titre: 'Doubler l’intensité : que devient le niveau ?', focus: ['scene'],
       retenirTitre: 'Niveau d’intensité et logarithme',
-      retenir: <>
-        <SvgCarteNiveau/>
-        <ul style={ULS}>
-          <li>{FL}{FIrec}</li>
-          <li><strong>log</strong> est le logarithme décimal : log(10ⁿ) = n ; sa réciproque est la fonction « 10 puissance ».</li>
-          <li>Repères : I₀ donne <strong>0 dB</strong> ; I = 10⁻⁹ W·m⁻² donne <strong>30 dB</strong> ; I = 1 W·m⁻² donne <strong>120 dB</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« le décibel compte les puissances de 10 »</strong>. Idée fausse : « L est proportionnel à I ». Vrai : L varie comme le logarithme de I.</li>
-        </ul></>,
+      retenir: <><SvgCarteNiveau/><ul style={ULS}><li>{FL}{FIrec}</li><li><strong>log</strong> est le logarithme décimal : log(10ⁿ) = n. Repères : I₀ donne <strong>0 dB</strong> ; 30 dB pour 10⁻⁹ W·m⁻² ; 120 dB (seuil de douleur) pour 1 W·m⁻² ; dès <strong>85 dB</strong>, limiter l’exposition.</li><li>Intensité <strong>× 2</strong> : <strong>+ 3 dB</strong> ; <strong>× 10</strong> : <strong>+ 10 dB</strong>. Moyen de s’en souvenir : <strong>« le décibel compte les puissances de 10 »</strong>. Idée fausse : « si l’intensité double, le niveau double » : il gagne 3 dB.</li></ul></> ,
       texte: <>En un point d’écoute, l’intensité sonore est I₁ = {sci(1e-6)}{NB}W·m⁻². On double l’intensité : I₂ = {sci(2e-6)}{NB}W·m⁻². Calculez les niveaux L₁ et L₂ avec la formule, puis leur écart ΔL = L₂ − L₁.</>,
       tache: { type: 'num', q: 'Augmentation du niveau ΔL = L₂ − L₁, en dB (2 chiffres significatifs)', unite: 'dB', vrai: M.variationNiveau(2), tol: 0.05, affiche: v => nbf(v, 1), carnet: 'Augmentation de L quand I est doublée',
         calcul: () => ['L₁ = 10 × log(frac(1,0×10⁻⁶|1,0×10⁻¹²)) = 10 × log(10⁶) = 60 dB.', 'L₂ = 10 × log(frac(2,0×10⁻⁶|1,0×10⁻¹²)) = 10 × log(2,0×10⁶) = 10 × 6,30 = 63 dB.', 'ΔL = 63,0 − 60,0 = 3,0 dB (en fait 10 × log 2 = 3,01 dB, quelle que soit l’intensité de départ).'],
@@ -127,13 +120,6 @@ export function SimulationIntensiteSonore() {
         expl: 'ΔL = L₂ − L₁ = 10 × log(frac(I₂|I₀)) − 10 × log(frac(I₁|I₀)) = 10 × log(frac(I₂|I₁)) = 10 × log 2 = 3,0 dB : doubler l’intensité ajoute toujours 3 dB.',
         indice: 'Calculez L₁ puis L₂ avec la formule, ou utilisez le fait que log a − log b = log de frac(a|b) : ΔL = 10 × log(frac(I₂|I₁)).' } },
     { id: 'sphere', titre: 'Source ponctuelle : l’intensité diminue avec la distance', focus: ['scene'],
-      retenirTitre: 'Les règles du décibel',
-      retenir: <>
-        <SvgCarteRegles/>
-        <ul style={ULS}>
-          <li>Intensité <strong>× 2</strong> : le niveau gagne <strong>3 dB</strong> (10 × log 2 ≈ 3,0). Intensité <strong>× 10</strong> : le niveau gagne <strong>10 dB</strong> (10 × log 10 = 10).</li>
-          <li>Moyen de s’en souvenir : <strong>« × 2, + 3 dB ; × 10, + 10 dB »</strong>. Idée fausse : « si l’intensité double, le niveau double ». Vrai : il augmente seulement de 3 dB.</li>
-        </ul></>,
       texte: <>Une source ponctuelle envoie le même son dans toutes les directions (source isotrope). À la distance d, sa puissance P est répartie sur une sphère de surface 4π d², donc :{FSphere}La source du parcours émet P = {sci(P_GUIDE)}{NB}W (une voix forte, en champ libre). Le sonomètre est placé à d = 2,0{NB}m.</>,
       tache: { type: 'num', q: 'Intensité sonore I à d = 2,0 m, en W·m⁻² (2 chiffres significatifs)', unite: 'W·m⁻²', vrai: M.intensiteSphere(P_GUIDE, 2), tol: 0.05, affiche: v => sci(v, 1), carnet: 'Intensité à 2,0 m',
         calcul: () => ['S = 4π d² = 4π × (2,0 m)² = 50 m².', 'I = frac(P|S) = frac(1,0×10⁻⁴ W|50 m²) = 2,0×10⁻⁶ W·m⁻².'],
@@ -191,14 +177,6 @@ export function SimulationIntensiteSonore() {
         expl: 'd² = frac(P|4π I) = frac(1,0|4π × 3,2×10⁻⁴) = 2,5×10² m² : d = 16 m. Par un autre calcul, L(1 m) = 109 dB et 20 × log d = 24 dB donnent aussi d = 16 m. Au-delà de 85 dB, il faut limiter la durée d’exposition ou se protéger.',
         indice: 'Isolez d dans I = frac(P|4π d²) : d² = frac(P|4π I), puis prenez la racine carrée. Utilisez I = 3,2×10⁻⁴ W·m⁻².' } },
     { id: 'bilan', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Repères de niveau et sécurité auditive',
-      retenir: <>
-        <SvgCarteRepereNiveaux/>
-        <ul style={ULS}>
-          <li>Repères (ordres de grandeur, à ± 10 dB) : conversation <strong>60 dB</strong>, seuil de douleur <strong>120 dB</strong>.</li>
-          <li>À partir de <strong>85 dB</strong>, la durée d’exposition doit être limitée : s’éloigner de la source ou se protéger.</li>
-          <li>Trois réflexes : {FLl} ; intensité × 2 : + 3 dB ; distance × 2 : − 6 dB.</li>
-        </ul></>,
       texte: <>Vous savez passer de l’intensité au niveau d’intensité sonore et inversement avec le logarithme décimal et sa réciproque, utiliser les règles « I × 2 : + 3 dB » et « I × 10 : + 10 dB », et prévoir l’atténuation géométrique (distance double : − 6 dB) et l’atténuation par absorption d’une paroi (en dB, on additionne). Passez à l’exploration (source, distance, paroi) ou tentez les défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
