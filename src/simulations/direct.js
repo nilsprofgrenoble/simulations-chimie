@@ -23,8 +23,10 @@ export const repondre = (questionId, { choix = null, valeur = null }) =>
 
 // ── Bilans de fin de séance (supabase/28) : étoiles et conseils « à retravailler », calculés par le serveur quand la séance est terminée ──
 export const seancesTerminees = classeId => rest(`direct_seances?select=id,titre,cree_le&classe_id=eq.${classeId}&active=eq.false&order=cree_le.desc&limit=15`);
-export const bilansDeSeance = seanceId => rest(`direct_bilans?select=user_id,nb_questions,nb_repondues,nb_justes,etoiles&seance_id=eq.${seanceId}`);
+export const bilansDeSeance = seanceId => rest(`direct_bilans?select=user_id,nb_questions,nb_repondues,nb_justes,etoiles,temps_justes_s&seance_id=eq.${seanceId}`);
 export const conseilsDeSeance = seanceId => rest(`direct_a_revoir?select=id,user_id,chapitre,theme,nb_reponses,nb_ratees,retire&seance_id=eq.${seanceId}&order=id.asc`);
 export const retirerConseil = (id, retire) => rest(`direct_a_revoir?id=eq.${id}`, { method: 'PATCH', corps: { retire } });
 export const mesBilans = () => rest('direct_bilans?select=seance_id,titre,nb_questions,nb_repondues,nb_justes,etoiles,cree_le&order=cree_le.desc&limit=10');
 export const mesConseils = () => rest('direct_a_revoir?select=id,seance_id,chapitre,theme,nb_reponses,nb_ratees,cree_le&order=cree_le.desc&limit=30');
+// Les 5 premiers d'une séance terminée (nombre de réponses justes, puis temps de réponse) : élèves de la classe et professeur
+export const classementDe = seanceId => rest('rpc/direct_classement', { method: 'POST', corps: { s: seanceId } });
