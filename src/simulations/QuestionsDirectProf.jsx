@@ -6,6 +6,7 @@ import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
 import { FigureDirect } from "./DirectFigures";
 import { ApercuEleveDirect } from "./ApercuEleveDirect";
+import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
@@ -301,10 +302,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
       <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
         <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          {chapitres.length > 1 && (
-            <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Chapitre
-              <select value={chap} onChange={e => filtrer(() => { setChap(e.target.value); setTheme(''); setNiv(''); })} style={champ}>{chapitres.map(([id, c]) => <option key={id} value={id}>{c.niveau} · {c.titre}</option>)}</select>
-            </label>)}
+          {chapitres.length > 1 && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); })} />}
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Sous-thème
             <select value={theme} onChange={e => filtrer(() => setTheme(e.target.value))} style={champ} aria-label="Filtrer par sous-thème"><option value="">Tous les sous-thèmes</option>{B.themes.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
