@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./icpModele";
 import { QCM } from "./icpQcm";
@@ -73,9 +73,9 @@ export function SimulationIcp() {
     { id: 'energie', titre: 'Pourquoi les raies UV demandent un plasma', focus: ['scene', 'curseur'],
       texte: <>La raie du zinc est à <strong>213,9{NB}nm</strong>, dans l’ultraviolet. Plus la longueur d’onde est courte, plus l’écart d’énergie entre les deux niveaux est grand, donc plus les chocs doivent être violents. Constante : h·c = 1240{NB}eV·nm.</>,
       tache: { type: 'num', q: 'Écart d’énergie entre les deux niveaux du zinc', unite: 'eV', vrai: 5.797, tol: 0.02, affiche: v => fr(v, 2), cs: 3,
-        calcul: () => ['E = h·c / λ = 1240 / 213,9 = 5,80 eV.', 'Hypothèse : la raie est assimilée à une seule longueur d’onde. C’est presque trois fois l’écart du sodium (2,10 eV) : il faut un milieu bien plus chaud.'],
+        calcul: () => ['E = frac(h·c|λ) = frac(1240|213,9) = 5,80 eV.', 'Hypothèse : la raie est assimilée à une seule longueur d’onde. C’est presque trois fois l’écart du sodium (2,10 eV) : il faut un milieu bien plus chaud.'],
         pieges: [[0.1725, 'Vous avez divisé λ par h·c : il faut diviser h·c par λ.'], [5797, 'Erreur d’une puissance de 10 : λ est en nm et h·c = 1240 eV·nm donne directement des eV.'], [9.29e-19, 'Cette valeur est en joules ; l’énoncé demande des eV.']],
-        expl: 'E = 1240 / 213,9 ≈ 5,80 eV : presque trois fois celui du sodium (2,10 eV). Une flamme à 2 500 K n’excite pratiquement aucun atome de zinc ; un plasma, si.', indice: 'E(eV) = 1240 / λ(nm).' } },
+        expl: 'E = frac(1240|213,9) ≈ 5,80 eV : presque trois fois celui du sodium (2,10 eV). Une flamme à 2 500 K n’excite pratiquement aucun atome de zinc ; un plasma, si.', indice: 'E(eV) = frac(1240|λ(nm)).' } },
     { id: 'spectre', titre: 'Lire un spectre multi-éléments', focus: ['scene', 'curseur'],
       texte: <>On revient à 6 500 K. Chaque pic est la raie d’un élément, que sa longueur d’onde permet d’identifier (nm) : {REFERENCE}. <strong>Les six éléments sont tous à 1{NB}mg/L</strong>, pourtant les pics n’ont pas la même hauteur.</>,
       tache: { type: 'qcm', q: 'À concentration égale, les raies n’ont pas la même hauteur parce que…', ...QCM.spectre,
@@ -95,15 +95,15 @@ export function SimulationIcp() {
     { id: 'dilution', titre: 'Diluer pour entrer dans la plage', focus: ['scene', 'curseur', 'mesures'],
       texte: <>En absorption atomique, la droite d’étalonnage du cuivre n’est linéaire que jusqu’à <strong>10{NB}mg/L</strong>. Un échantillon contient <strong>400{NB}mg/L</strong> de cuivre.</>,
       tache: { type: 'num', q: 'Facteur de dilution minimal', unite: '', vrai: 40, tol: 0.05, affiche: v => fr(v, 0), cs: 2,
-        calcul: () => ['Facteur de dilution = 400 / 10 = 40.', 'Il faut diluer au moins 40 fois (par exemple 1 mL complété à 40 mL). En ICP, 400 mg/L est dans la plage : aucune dilution n’est nécessaire.'],
+        calcul: () => ['Facteur de dilution = frac(400|10) = 40.', 'Il faut diluer au moins 40 fois (par exemple 1 mL complété à 40 mL). En ICP, 400 mg/L est dans la plage : aucune dilution n’est nécessaire.'],
         pieges: [[0.025, 'Vous avez inversé le rapport : le facteur de dilution est supérieur à 1.'], [390, 'Un facteur de dilution est un rapport de concentrations, pas une différence.'], [4, 'Erreur d’une puissance de 10 sur le résultat.']],
-        expl: 'Facteur = 400 / 10 = 40 : on dilue au moins 40 fois pour tomber dans la plage linéaire de l’absorption atomique.', indice: 'Facteur de dilution = concentration de l’échantillon / concentration visée.' } },
+        expl: 'Facteur = frac(400|10) = 40 : on dilue au moins 40 fois pour tomber dans la plage linéaire de l’absorption atomique.', indice: 'Facteur de dilution = concentration de l’échantillon / concentration visée.' } },
     { id: 'etalonnage', titre: 'Étalonner en ICP', focus: ['scene', 'curseur', 'mesures'],
       texte: <>Un étalon de zinc à <strong>1,0{NB}mg/L</strong> donne <strong>5 000{NB}coups/s</strong> à 213,9{NB}nm. L’échantillon donne <strong>12 500{NB}coups/s</strong>. Le blanc a déjà été soustrait.</>,
       tache: { type: 'num', q: 'Concentration en zinc de l’échantillon', unite: 'mg/L', vrai: 2.5, tol: 0.05, affiche: v => fr(v, 1), cs: 2,
-        calcul: () => ['Le signal est proportionnel à la concentration : I = k·c, avec k = 5 000 / 1,0 = 5 000 coups/s par mg/L.', 'c = 12 500 / 5 000 = 2,5 mg/L.', 'Hypothèses : signal proportionnel à c (domaine linéaire de l’ICP), même zone de plasma, même raie et mêmes conditions pour l’étalon et l’échantillon.'],
-        pieges: [[0.4, 'Vous avez inversé le rapport : c = c(étalon) × I(échantillon) / I(étalon).'], [25, 'Erreur d’une puissance de 10 sur le résultat.'], [8.5, 'La droite passe par l’origine : on ne soustrait pas les signaux.']],
-        expl: 'k = 5 000 coups/s par mg/L, donc c = 12 500 / 5 000 = 2,5 mg/L : plus que l’étalon, car le signal est plus grand.', indice: 'Calculez k = I / c avec l’étalon, puis c = I / k.' } },
+        calcul: () => ['Le signal est proportionnel à la concentration : I = k·c, avec k = frac(5 000|1,0) = 5 000 coups/s par mg/L.', 'c = frac(12 500|5 000) = 2,5 mg/L.', 'Hypothèses : signal proportionnel à c (domaine linéaire de l’ICP), même zone de plasma, même raie et mêmes conditions pour l’étalon et l’échantillon.'],
+        pieges: [[0.4, 'Vous avez inversé le rapport : c = frac(c(étalon) × I(échantillon)|I(étalon)).'], [25, 'Erreur d’une puissance de 10 sur le résultat.'], [8.5, 'La droite passe par l’origine : on ne soustrait pas les signaux.']],
+        expl: 'k = 5 000 coups/s par mg/L, donc c = frac(12 500|5 000) = 2,5 mg/L : plus que l’étalon, car le signal est plus grand.', indice: 'Calculez k = frac(I|c) avec l’étalon, puis c = frac(I|k).' } },
     { id: 'choisir', titre: 'Choisir la technique', focus: [],
       texte: <>On veut doser <strong>Zn, Cu, Fe et Pb</strong> dans une eau, entre 0,01 et 100{NB}mg/L, en <strong>une seule analyse</strong>.</>,
       tache: { type: 'qcm', q: 'Quelle technique est la mieux adaptée ?', ...QCM.choisir,
@@ -191,11 +191,11 @@ export function SimulationIcp() {
         <div style={{ maxWidth: 480, margin: '6px auto' }}><SceneSpectreICP etat={defi.etat} liste={[defi.r.s]} noms={false}/></div>
         {selecteur('ic-d1', 'Élément', defi.rep1, ev => maj({ rep1: ev.target.value }), [{ id: '', nom: '— choisir —' }, ...defi.choix.map(r => ({ id: r.s, nom: `${r.nom} (${r.s})` }))])}
         <div style={{ marginTop: 8 }}><label htmlFor="ic-d2" style={libelle}>Écart d’énergie de la transition (eV)</label><input id="ic-d2" inputMode="decimal" value={defi.rep2} onChange={ev => maj({ rep2: ev.target.value })} style={{ ...selectStyle, maxWidth: 220 }} autoComplete="off"/></div>
-        <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Comparez la longueur d’onde de la raie à la liste de référence. Pour l’énergie : E(eV) = 1240 / λ(nm).</IndiceDefi></div></>
+        <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Comparez la longueur d’onde de la raie à la liste de référence. Pour l’énergie : E(eV) = {avecIndices('frac(1240|λ)')}(nm).</IndiceDefi></div></>
       : <>
         <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>On dose le {defi.r.nom} ({defi.r.s}) d’une eau par ICP, à {fr(defi.r.lam, 1)}{NB}nm, dans le domaine linéaire. Un étalon à <strong>{fr(defi.cEt, 1)}{NB}mg/L</strong> donne <strong>{fmtS(defi.IEt)}{NB}coups/s</strong>. L’échantillon donne <strong>{fmtS(defi.I)}{NB}coups/s</strong> (blanc soustrait). Quelle est sa concentration ?</div>
         <div style={{ marginTop: 8 }}><label htmlFor="ic-d1" style={libelle}>Concentration (mg/L)</label><input id="ic-d1" inputMode="decimal" value={defi.rep1} onChange={ev => maj({ rep1: ev.target.value })} style={{ ...selectStyle, maxWidth: 220 }} autoComplete="off"/></div>
-        <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Le signal est proportionnel à la concentration : c = c<sub>étalon</sub> × I<sub>échantillon</sub> / I<sub>étalon</sub>.</IndiceDefi></div></>}
+        <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Le signal est proportionnel à la concentration : c = {avecIndices('frac(c_étalon × I_échantillon|I_étalon)')}.</IndiceDefi></div></>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
         <button onClick={() => nouveauDefi(defi.kind)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
@@ -278,7 +278,7 @@ export function SimulationIcp() {
     <ARetenir>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>ICP : plasma d’argon à plusieurs milliers de kelvins, entretenu par un courant haute fréquence</li>
-        <li>E(eV) = 1240 / λ(nm) : plus la raie est dans l’UV, plus il faut un milieu chaud</li>
+        <li>E(eV) = {avecIndices('frac(1240|λ)')}(nm) : plus la raie est dans l’UV, plus il faut un milieu chaud</li>
         <li>Plus chaud : plus de raies excitées, mais l’ionisation réduit les raies atomiques</li>
         <li>Polychromateur : un réseau disperse la lumière, un pixel par longueur d’onde, plusieurs éléments à la fois</li>
         <li>Signal ∝ c sur plusieurs décades ; chaque élément a ses étalons</li>
@@ -287,7 +287,7 @@ export function SimulationIcp() {
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Valeurs</strong> : ordres de grandeur arrondis (raies atomiques de résonance, températures : flamme ≈ 2 500 K, plasma ≈ 6 500 K, zone chaude jusqu’à 10 000 K). Elles ne remplacent pas les données d’un constructeur ou d’un TP.</li>
-      <li><strong>Excitation thermique</strong> : proportion d’atomes excités = (g*/g₀) · exp(−E / kT) (loi de Boltzmann), bornée par f/(1 + f) quand la population excitée n’est plus négligeable ; équilibre thermique local supposé.</li>
+      <li><strong>Excitation thermique</strong> : proportion d’atomes excités = (g*/g₀) · exp(−{avecIndices('frac(E|kT)')}) (loi de Boltzmann), bornée par f/(1 + f) quand la population excitée n’est plus négligeable ; équilibre thermique local supposé.</li>
       <li><strong>Ionisation</strong> : équilibre de Saha simplifié. La densité électronique est supposée augmenter avec la température : 10¹⁷ m⁻³ à 2 500 K (flamme), 10²¹ m⁻³ à 6 500 K (plasma), interpolée entre les deux en échelle logarithmique, puis constante. En réalité elle dépend du gaz, de la puissance et de l’échantillon. Seuls les atomes neutres émettent la raie atomique (les raies ioniques, très utilisées en pratique, ne sont pas représentées).</li>
       <li><strong>Échantillon</strong> : six éléments à la même concentration ; l’intensité d’une raie est proportionnelle à (atomes neutres) × (proportion excitée). La probabilité de transition de chaque raie et l’énergie des photons ne sont pas prises en compte : les intensités relatives réelles diffèrent. Un photon détecté est tiré au hasard avec la probabilité de la raie (tirages indépendants), la longueur d’onde étant étalée autour de la raie selon une loi normale d’écart-type 0,3 nm.</li>
       <li><strong>Polychromateur</strong> : réseau de 1 200 traits/mm, incidence normale, ordre 1 (schéma simplifié ; les appareils réels utilisent des réseaux à échelettes et plusieurs ordres).</li>

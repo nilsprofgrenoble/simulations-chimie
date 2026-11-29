@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useSignalerMode, declarerDefis, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ARetenir, ExempleResolu } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ARetenir, ExempleResolu, avecIndices } from "../commun";
 import { NU, MOL, MOLS, FAMILLES_STL, BANQUE, ligneBanque, compatibles, NOMS_MULT, plat, visibles, spectre, courbeGroupe } from "./rmnStlModele";
 import { yRef, courbeZoom } from "./rmnModele";
 import { fr } from "./elecModele";
@@ -173,18 +173,18 @@ const ETAPES = [
       <FBanque/>
       {puces(<>Chaque zone de la banque correspond à un <strong>type de proton</strong>.</>, <>Les zones se recouvrent : un même δ peut convenir à deux types, la multiplicité et l’intégration permettent de trancher.</>, <>Ce sont des <strong>ordres de grandeur</strong> (± 0,2 ppm).</>)}
     </>,
-    texte: <>L’aire d’un signal est proportionnelle au nombre de protons du groupe. La <strong>courbe d’intégration</strong> (en rouge) monte d’un palier par signal : la hauteur h d’un palier est proportionnelle au nombre de H. Avec H la hauteur totale et N le nombre total de protons (lu sur la formule brute) : <strong>nombre de H = N × h / H</strong>.
-      <ExempleResolu>Éthoxyéthane C₄H₁₀O (N = 10), paliers de 20 mm et 30 mm : H = 50 mm. Premier signal : 10 × 20 / 50 = 4 H ; second signal : 10 × 30 / 50 = 6 H.</ExempleResolu>
+    texte: <>L’aire d’un signal est proportionnelle au nombre de protons du groupe. La <strong>courbe d’intégration</strong> (en rouge) monte d’un palier par signal : la hauteur h d’un palier est proportionnelle au nombre de H. Avec H la hauteur totale et N le nombre total de protons (lu sur la formule brute) : <strong>nombre de H = {avecIndices('frac(N × h|H)')}</strong>.
+      <ExempleResolu>Éthoxyéthane C₄H₁₀O (N = 10), paliers de 20 mm et 30 mm : H = 50 mm. Premier signal : {avecIndices('frac(10 × 20|50)')} = 4 H ; second signal : {avecIndices('frac(10 × 30|50)')} = 6 H.</ExempleResolu>
       Propanoate de méthyle C₄H₈O₂ (N = 8) : les paliers mesurent <strong>12 mm</strong> (3,67 ppm), <strong>8 mm</strong> (2,32 ppm) et <strong>12 mm</strong> (1,14 ppm).</>,
     tache: { type: 'num', q: 'Nombre de H du signal à 2,32 ppm', unite: 'H', vrai: 2, tol: 0.001, affiche: x => String(x),
-      calcul: () => ['Hypothèse : la hauteur d’un palier est proportionnelle au nombre de H du signal.', 'Hauteur totale : H = 12 + 8 + 12 = 32 mm ; nombre total de protons : N = 8 (C₄H₈O₂).', 'Nombre de H = N × h / H = 8 × 8 / 32 = 2.'],
-      pieges: [[8, 'C’est la hauteur du palier en mm, pas le nombre de H : calculez N × h / H.'], [4, 'Il faut multiplier par N = 8 (nombre total de H) et diviser par la hauteur totale H = 32 mm.'], [0.5, 'Vous avez calculé h / H × … avec N à l’envers : le nombre de H vaut N × h / H.']],
-      expl: 'N × h / H = 8 × 8 / 32 = 2 H : c’est le CH₂.', indice: 'Nombre de H = N × h / H. Ajoutez les trois hauteurs pour trouver H, puis utilisez N = 8 (le nombre d’atomes d’hydrogène de C₄H₈O₂).' } },
+      calcul: () => ['Hypothèse : la hauteur d’un palier est proportionnelle au nombre de H du signal.', 'Hauteur totale : H = 12 + 8 + 12 = 32 mm ; nombre total de protons : N = 8 (C₄H₈O₂).', 'Nombre de H = frac(N × h|H) = frac(8 × 8|32) = 2.'],
+      pieges: [[8, 'C’est la hauteur du palier en mm, pas le nombre de H : calculez frac(N × h|H).'], [4, 'Il faut multiplier par N = 8 (nombre total de H) et diviser par la hauteur totale H = 32 mm.'], [0.5, 'Vous avez calculé frac(h|H) × … avec N à l’envers : le nombre de H vaut frac(N × h|H).']],
+      expl: 'frac(N × h|H) = frac(8 × 8|32) = 2 H : c’est le CH₂.', indice: 'Nombre de H = frac(N × h|H). Ajoutez les trois hauteurs pour trouver H, puis utilisez N = 8 (le nombre d’atomes d’hydrogène de C₄H₈O₂).' } },
   { id: 'multiplicite', titre: 'La multiplicité : compter les voisins', vue: { mol: 'ethoxyethane', sel: 'ch2', integ: true, banque: true },
     retenirTitre: 'À retenir : l’intégration',
     retenir: <>
       <FIntegration/>
-      {puces(<>Nombre de H = N × h / H (N : nombre total de H de la formule brute ; H : hauteur totale ; h : hauteur du palier).</>)}
+      {puces(<>Nombre de H = {avecIndices('frac(N × h|H)')} (N : nombre total de H de la formule brute ; H : hauteur totale ; h : hauteur du palier).</>)}
     </>,
     texte: <>Les protons des groupes voisins influencent le signal : c’est le <strong>couplage</strong>. Un groupe de protons ayant <strong>n protons voisins</strong> (portés par les atomes de carbone adjacents, non équivalents) donne un signal de <strong>n + 1 raies</strong> : singulet (n = 0), doublet (n = 1), triplet (n = 2), quadruplet (n = 3), quintuplet (n = 4)… Les protons équivalents ne se couplent pas entre eux ; un carbone sans H (C=O, carbone quaternaire) ou un atome d’oxygène ne transmet pas le couplage.
       <ExempleResolu>Dans l’éthoxyéthane, le CH₂ est voisin d’un CH₃ : n = 3, donc n + 1 = 4 raies, un quadruplet (voir l’agrandissement).</ExempleResolu></>,
@@ -358,7 +358,7 @@ export function SimulationRmnStl() {
       </ul>
     </div>);
   const retenir = <ARetenir><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-    <li>un signal par groupe de H équivalents</li><li>δ : la banque donne le type de proton</li><li>nombre de H = N × h / H</li><li>n voisins → n + 1 raies</li></ul></ARetenir>;
+    <li>un signal par groupe de H équivalents</li><li>δ : la banque donne le type de proton</li><li>nombre de H = {avecIndices('frac(N × h|H)')}</li><li>n voisins → n + 1 raies</li></ul></ARetenir>;
   const finParcours = (
     <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>

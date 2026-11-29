@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, FormuleEnLigne, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./frxModele";
 import { QCM } from "./frxQcm";
@@ -65,9 +65,9 @@ export function SimulationFluoX() {
     { id: 'longueur', titre: 'Un photon X : de l’énergie à la longueur d’onde', focus: ['scene'],
       texte: <>Le photon Kα du fer a une énergie de 6,40{NB}keV. Pour un photon, <strong>E × λ = h·c = 1,243{NB}keV·nm</strong>.</>,
       tache: { type: 'num', q: 'Longueur d’onde du photon Kα du fer', unite: 'nm', vrai: 0.194, tol: 0.03, affiche: v => fr(v, 3), cs: 3,
-        calcul: () => ['λ = h·c / E = 1,243 / 6,40 = 0,194 nm.', 'C’est le domaine des rayons X (λ très inférieure à 10 nm), de l’ordre de grandeur des distances entre atomes.'],
+        calcul: () => ['λ = frac(h·c|E) = frac(1,243|6,40) = 0,194 nm.', 'C’est le domaine des rayons X (λ très inférieure à 10 nm), de l’ordre de grandeur des distances entre atomes.'],
         pieges: [[7.96, 'Vous avez multiplié l’énergie par h·c : il faut diviser h·c par l’énergie.'], [5.15, 'Vous avez divisé l’énergie par h·c : le rapport est inversé.'], [1.94, 'Il y a une erreur d’une puissance de 10 sur le résultat.']],
-        expl: 'λ = 1,243 / 6,40 ≈ 0,194 nm : une longueur d’onde de l’ordre de la distance entre atomes, bien plus courte que celle de la lumière visible.', indice: 'λ(nm) = 1,243 / E(keV).' } },
+        expl: 'λ = frac(1,243|6,40) ≈ 0,194 nm : une longueur d’onde de l’ordre de la distance entre atomes, bien plus courte que celle de la lumière visible.', indice: 'λ(nm) = frac(1,243|E(keV)).' } },
     { id: 'kbeta', titre: 'Deux raies : Kα et Kβ', focus: ['scene'],
       texte: <>Un électron de la couche <strong>M</strong>, plus éloignée du noyau que L, peut aussi combler la lacune K : il émet la raie <strong>Kβ</strong>. Observez le spectre du fer (raies de 6,40 et 7,06{NB}keV).</>,
       tache: { type: 'qcm', q: 'La raie Kβ (M → K), comparée à Kα (L → K), est…', ...QCM.kbeta,
@@ -83,9 +83,9 @@ export function SimulationFluoX() {
     { id: 'intensite', titre: 'Quelle quantité ? La hauteur du pic', focus: ['scene'],
       texte: <>Pour doser le fer dans un acier, on mesure l’intensité nette de sa raie Kα (fond continu soustrait). Trois étalons donnent la droite ci-contre. L’échantillon inconnu donne <strong>1560{NB}coups/s</strong>.</>,
       tache: { type: 'num', q: 'Teneur en fer de l’échantillon', unite: '%', vrai: 6.5, tol: 0.05, affiche: v => fr(v, 1), cs: 2,
-        calcul: () => ['La droite passe par l’origine : I = a × w avec a = 2400 / 10 = 240 coups/s par %.', 'w = 1560 / 240 = 6,5 %.', 'Hypothèses : intensité nette proportionnelle à la teneur ; échantillon de composition proche des étalons (pas d’effet de matrice).'],
-        pieges: [[0.15, 'Vous avez inversé le rapport : w = I(échantillon) / a, avec a en coups/s par %.'], [65, 'Il y a une erreur d’une puissance de 10 : 1560 / 240 = 6,5.'], [1560 / 1200 * 5 + 5, 'La droite passe par l’origine : on n’ajoute rien à la proportion.']],
-        expl: 'I = 240 × w, donc w = 1560 / 240 = 6,5 % : la hauteur du pic est proportionnelle à la teneur.', indice: 'Calculez d’abord le coefficient directeur a = I / w avec un étalon.' } },
+        calcul: () => ['La droite passe par l’origine : I = a × w avec a = frac(2400|10) = 240 coups/s par %.', 'w = frac(1560|240) = 6,5 %.', 'Hypothèses : intensité nette proportionnelle à la teneur ; échantillon de composition proche des étalons (pas d’effet de matrice).'],
+        pieges: [[0.15, 'Vous avez inversé le rapport : w = frac(I(échantillon)|a), avec a en coups/s par %.'], [65, 'Il y a une erreur d’une puissance de 10 : frac(1560|240) = 6,5.'], [1560 / 1200 * 5 + 5, 'La droite passe par l’origine : on n’ajoute rien à la proportion.']],
+        expl: 'I = 240 × w, donc w = frac(1560|240) = 6,5 % : la hauteur du pic est proportionnelle à la teneur.', indice: 'Calculez d’abord le coefficient directeur a = frac(I|w) avec un étalon.' } },
     { id: 'legers', titre: 'Les éléments légers', retenirTitre: 'À retenir : Kα augmente avec Z', retenir: <SvgCarteMoseley/>, focus: [],
       texte: <>Le sodium (Z = 11) ou l’oxygène sont très difficiles à détecter en fluorescence X, alors que le fer l’est très bien. La raie Kα du sodium est à 1,04{NB}keV.</>,
       tache: { type: 'qcm', q: 'Pourquoi un élément léger comme le sodium est-il difficile à détecter ?', ...QCM.legers,
@@ -163,7 +163,7 @@ export function SimulationFluoX() {
         <div style={{ marginTop: 8 }}><label htmlFor="fx-d2" style={libelle}>Teneur (%)</label><input id="fx-d2" inputMode="decimal" value={defi.rep1} onChange={ev => maj({ rep1: ev.target.value })} style={{ ...selectStyle, maxWidth: 220 }} autoComplete="off"/></div></>}
       <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>{defi.kind === 'element'
         ? <>Raies Kα (keV) : Ca 3,69 ; Ti 4,51 ; Cr 5,41 ; Mn 5,90 ; Fe 6,40 ; Ni 7,48 ; Cu 8,05 ; Zn 8,64. Kα augmente avec Z.</>
-        : <>L’intensité nette est proportionnelle à la teneur : w = w<sub>étalon</sub> × I<sub>échantillon</sub> / I<sub>étalon</sub>.</>}</IndiceDefi></div>
+        : <>L’intensité nette est proportionnelle à la teneur : w = {avecIndices('frac(w_étalon × I_échantillon|I_étalon)')}.</>}</IndiceDefi></div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
         <button onClick={() => nouveauDefi(defi.kind)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>

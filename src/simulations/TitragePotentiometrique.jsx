@@ -144,7 +144,7 @@ export function SimulationTitragePotentiometrique() {
       retenirTitre: 'À retenir : la méthode de la dérivée', retenir: <>
         <SvgDeriveeCarte/>
         <Ul>
-          <li>Entre deux points voisins : <strong>dE/dV ≈ ΔE / ΔV</strong>. On trace dE/dV en fonction de V.</li>
+          <li>Entre deux points voisins : <strong>dE/dV ≈ {avecIndices('frac(ΔE|ΔV)')}</strong>. On trace dE/dV en fonction de V.</li>
           <li><strong>V<sub>E</sub> est le volume où dE/dV est maximale</strong> (le point d’inflexion du saut).</li>
           <li>Moyen de s’en souvenir : <strong>« la pente la plus raide marque l’équivalence »</strong>.</li>
         </Ul></>,
@@ -168,16 +168,16 @@ export function SimulationTitragePotentiometrique() {
         pieges: [[1000, 'Vous avez donné des µmol : mol/L × mL donne des mmol.'], [0.001, 'Vous avez donné des mol : mol/L × mL donne des mmol.']],
         expl: `n(Ce⁴⁺) = 8,00×10⁻² × ${fmt(VE_G, 1)} = 1,00 mmol.`, indice: 'Multipliez c_B = 8,00×10⁻² mol/L par V_E = 12,5 mL : le produit est en mmol.' } },
     { id: 'cA', titre: 'La concentration en fer(II)', focus: [],
-      texte: <>Rappel : n(Ce⁴⁺) = 1,00 mmol à l’équivalence. D’après l’équation, <strong>1 Ce⁴⁺ réagit avec 1 Fe²⁺</strong> : n(Fe²⁺) = n(Ce⁴⁺) = 1,00 mmol, contenue dans <strong>V<sub>A</sub> = 20,0 mL</strong>. La concentration est c<sub>A</sub> = n(Fe²⁺) / V<sub>A</sub>.</>,
+      texte: <>Rappel : n(Ce⁴⁺) = 1,00 mmol à l’équivalence. D’après l’équation, <strong>1 Ce⁴⁺ réagit avec 1 Fe²⁺</strong> : n(Fe²⁺) = n(Ce⁴⁺) = 1,00 mmol, contenue dans <strong>V<sub>A</sub> = 20,0 mL</strong>. La concentration est c<sub>A</sub> = {avecIndices('frac(n(Fe²⁺)|V)')}<sub>A</sub>.</>,
       tache: { type: 'num', q: 'Quelle est la concentration c_A de la solution de fer(II) ?', unite: 'mol/L', vrai: 0.05, tol: 0.01, cs: 3, affiche: v => fmt(v, 4), carnet: 'c_A (solution de fer(II))',
-        calcul: () => ['n(Fe²⁺) = n(Ce⁴⁺) = 1,00 mmol (1 pour 1).', 'c_A = 1,00 mmol / 20,0 mL = 0,0500 mol/L (mmol / mL = mol/L).'],
-        pieges: [[1.0, 'Vous avez gardé la quantité de matière : divisez par le volume V_A = 20,0 mL.'], [0.02, 'Vous avez calculé V_A / n : c’est n / V_A.'], [0.1, 'Vous avez multiplié par 2 : ici 1 Ce⁴⁺ réagit avec 1 Fe²⁺.']],
-        expl: 'c_A = 1,00 / 20,0 = 0,0500 mol/L.', indice: 'Divisez 1,00 mmol par 20,0 mL : mmol divisé par mL donne des mol/L.' } },
+        calcul: () => ['n(Fe²⁺) = n(Ce⁴⁺) = 1,00 mmol (1 pour 1).', 'c_A = frac(1,00 mmol|20,0 mL) = 0,0500 mol/L (frac(mmol|mL) = mol/L).'],
+        pieges: [[1.0, 'Vous avez gardé la quantité de matière : divisez par le volume V_A = 20,0 mL.'], [0.02, 'Vous avez calculé frac(V_A|n) : c’est frac(n|V_A).'], [0.1, 'Vous avez multiplié par 2 : ici 1 Ce⁴⁺ réagit avec 1 Fe²⁺.']],
+        expl: 'c_A = frac(1,00|20,0) = 0,0500 mol/L.', indice: 'Divisez 1,00 mmol par 20,0 mL : mmol divisé par mL donne des mol/L.' } },
     { id: 'apres', titre: 'À deux fois le volume équivalent', focus: ['voltmetre'],
       retenirTitre: 'À retenir : du volume équivalent à la concentration', retenir: <>
         <SvgCalculCarte/>
         <Ul>
-          <li>À l’équivalence : <strong>n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>n(Fe²⁺) = n(Ce⁴⁺)</strong> (1 pour 1), puis <strong>c<sub>A</sub> = n(Fe²⁺) / V<sub>A</sub></strong>.</li>
+          <li>À l’équivalence : <strong>n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub></strong>, puis <strong>n(Fe²⁺) = n(Ce⁴⁺)</strong> (1 pour 1), puis <strong>c<sub>A</sub> = {avecIndices('frac(n(Fe²⁺)|V)')}<sub>A</sub></strong>.</li>
           <li>Moyen de s’en souvenir : <strong>« verser, 1 pour 1, diviser »</strong>.</li>
           <li>Idée fausse : « on multiplie par 5/2 » : ce rapport vient d’une autre équation ; ici les coefficients valent 1.</li>
         </Ul></>,
@@ -251,7 +251,7 @@ export function SimulationTitragePotentiometrique() {
       {defi.type === 'dosage' ? <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : doser une solution de fer(II)</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Vous dosez <strong>V<sub>A</sub> = {fmt(defi.VA, 1)} mL</strong> d’une solution de fer(II) de concentration c<sub>A</sub> <strong>cachée</strong> avec du cérium(IV) à <strong>c<sub>B</sub> = {cTxt(defi.cB)}</strong>. 1. Versez et repérez l’équivalence sur la courbe E = f(V) (milieu du saut de potentiel). 2. Calculez c<sub>A</sub>, avec 3 chiffres significatifs.</div>
-        <IndiceDefi cache={false}>n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(Fe²⁺) = n(Ce⁴⁺) ; c<sub>A</sub> = n(Fe²⁺) / V<sub>A</sub>.</IndiceDefi>
+        <IndiceDefi cache={false}>n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(Fe²⁺) = n(Ce⁴⁺) ; c<sub>A</sub> = {avecIndices('frac(n(Fe²⁺)|V_A)')}.</IndiceDefi>
         <div style={{ ...lbl, margin: '8px 0 0', fontWeight: 700, color: defi.Vmes != null ? '#15803d' : KIT.txt2 }}>{defi.Vmes != null ? `✅ Équivalence repérée : V_E = ${fmt(defi.Vmes, 2)} mL` : 'Équivalence pas encore repérée (utilisez les commandes sous le schéma).'}</div>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : lire un potentiel standard</div>
@@ -308,7 +308,7 @@ export function SimulationTitragePotentiometrique() {
           <li>Ce⁴⁺ + Fe²⁺ → Ce³⁺ + Fe³⁺ ; U = E(Pt) − E(ECS), donc E = U + 0,245 V</li>
           <li>Équivalence : maximum de dE/dV, au milieu du saut de potentiel</li>
           <li>À V<sub>E</sub>/2 : E = E° du couple titré ; à 2 V<sub>E</sub> : E = E° du titrant</li>
-          <li>n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub> = n(Fe²⁺) ; c<sub>A</sub> = n(Fe²⁺) / V<sub>A</sub></li>
+          <li>n(Ce⁴⁺) = c<sub>B</sub> × V<sub>E</sub> = n(Fe²⁺) ; c<sub>A</sub> = {avecIndices('frac(n(Fe²⁺)|V_A)')}</li>
         </ul>
       </ARetenir>
     </Section>);

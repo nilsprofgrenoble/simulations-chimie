@@ -300,7 +300,7 @@ function Niveau({ niv, onGagne, onSuivant, dernier }) {
             <div key={k} style={{ fontSize: 14.5, lineHeight: 1.55, borderTop: k ? `1px solid ${C.bord}` : 'none', padding: '4px 0' }}>
               {e.type === 'miroir' && <><b>{e.nom}</b> : i = {fmt(e.i)}° et r = {fmt(e.i)}° (i = r).</>}
               {e.type === 'refraction' && <><b>{e.nom}</b>, {e.entre ? 'entrée' : 'sortie'} : i₁ = {fmt(e.i1)}°, i₂ = {f1(e.i2)}°.<br /><span style={{ color: C.doux }}>Vérif. : {f2(e.n1)} × sin {fmt(e.i1)}° = {f2(e.n1 * sinD(e.i1))} et {f2(e.n2)} × sin {f1(e.i2)}° = {f2(e.n2 * sinD(e.i2))}</span></>}
-              {e.type === 'totale' && <><b>{e.nom}</b> : <span style={{ color: C.vert, fontWeight: 700 }}>réflexion totale</span> ! i = {fmt(e.i)}° &gt; angle limite {f1(e.limite)}° (sin i<sub>lim</sub> = {f2(e.n2)} / {f2(e.n1)}).</>}
+              {e.type === 'totale' && <><b>{e.nom}</b> : <span style={{ color: C.vert, fontWeight: 700 }}>réflexion totale</span> ! i = {fmt(e.i)}° &gt; angle limite {f1(e.limite)}° (sin i<sub>lim</sub> = <Frac haut={<>{f2(e.n2)}</>} bas={<>{f2(e.n1)}</>} />).</>}
             </div>))}
         </section>
       </div>
