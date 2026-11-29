@@ -1,8 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
-import { NB } from "./Distillation";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, IndiceDefi } from "../commun";
+
 import { Pic } from "../Pictos";
 import * as M from "./chutePlaneModele";
 import { QCM } from "./chutePlaneQcm";
@@ -61,12 +60,7 @@ export function SimulationChutePlane() {
         calcul: () => ['vᵧ = v₀ᵧ − g t = 12,9 − 9,8 × 0,50.', 'vᵧ = 12,9 − 4,9 = 8,0 m/s.'], expl: 'vᵧ = 12,9 − 9,8 × 0,50 = 8,0 m/s.', indice: 'vᵧ = v₀ᵧ − g t : calculez d’abord g t = 9,8 × 0,50.' } },
     { id: 'sommet', titre: 'Au sommet de la trajectoire', focus: ['scene'],
       retenirTitre: 'À retenir : les lois de la chute libre',
-      retenir: <>
-        <SvgLoisCarte/>
-        <ul style={puces}>
-          <li>Chute libre : seule force le <strong>poids</strong>, donc <strong>a = g</strong> vers le bas, soit <strong>(0 ; −g)</strong> avec y vers le haut.</li>
-          <li><strong>vₓ = v₀ cos α</strong> reste constante ; <strong>vᵧ = v₀ sin α − g t</strong> diminue de g chaque seconde (de 9,8 m/s par seconde).</li>
-          <li>Moyen de s’en souvenir : <strong>« à l’horizontale, rien ne change ; à la verticale, g tire »</strong>. Idée fausse : « la vitesse horizontale diminue peu à peu ». Vrai : sans frottement elle est constante.</li></ul></>,
+      retenir: <><SvgLoisCarte/><ul style={puces}><li>Chute libre (sans frottement) : seule force le <strong>poids</strong>, donc <strong>a = g</strong> vers le bas, soit <strong>(0 ; −g)</strong> avec y vers le haut.</li><li><strong>vₓ = v₀ cos α</strong> constante ; <strong>vᵧ = v₀ sin α − g t</strong>. <strong>« À l’horizontale, rien ne change ; à la verticale, g tire. »</strong></li></ul></> ,
       texte: <>La composante verticale vᵧ diminue, s’annule, puis devient négative : le projectile monte, atteint le <strong>sommet S</strong>, puis redescend.</>,
       tache: { type: 'qcm', q: 'Au sommet S de la trajectoire :', ...QCM.sommet,
         expl: 'Au sommet, le projectile ne monte plus et ne descend pas encore : vᵧ = 0. La composante horizontale n’a pas changé : vₓ ≠ 0, la vitesse est horizontale.', indice: 'Au sommet, le projectile ne monte plus et ne descend pas encore. Que vaut vᵧ ? et vₓ, qui est constante ?' } },
@@ -87,12 +81,7 @@ export function SimulationChutePlane() {
         calcul: () => ['D = vₓ × durée du vol = 15 × 2,6.', 'D ≈ 39 m ; avec les valeurs non arrondies, D ≈ 40 m.'], expl: 'D = vₓ × 2 t_S = 15,3 × 2,62 ≈ 40 m.', indice: 'Mouvement uniforme à l’horizontale : D = vₓ × durée du vol, avec 2,6 s.' } },
     { id: 'angle', titre: 'Quel angle pour aller le plus loin ?', focus: ['scene'],
       retenirTitre: 'À retenir : sommet et portée',
-      retenir: <>
-        <SvgSommetCarte/>
-        <ul style={puces}>
-          <li>Au <strong>sommet</strong>, vᵧ = 0 : durée de la montée <strong>t_S = v₀ᵧ ÷ g</strong> et hauteur maximale <strong>H = v₀ᵧ² ÷ (2 g)</strong>.</li>
-          <li>La <strong>portée</strong> est <strong>D = vₓ × 2 t_S</strong> (tir qui revient à la hauteur de départ).</li>
-          <li>Exemple : v₀ᵧ = 10 m/s et vₓ = 17 m/s : t_S ≈ 1,0 s, H ≈ 5,1 m, D ≈ 35 m. Moyen de s’en souvenir : <strong>« monter prend t_S, redescendre aussi, l’horizontale ne s’arrête jamais »</strong>.</li></ul></>,
+      retenir: <><SvgSommetCarte/><ul style={puces}><li>Au <strong>sommet</strong>, vᵧ = 0 : <strong>t_S = v₀ᵧ ÷ g</strong>, <strong>H = v₀ᵧ² ÷ (2 g)</strong>. <strong>Portée D = vₓ × 2 t_S</strong> (départ et arrivée à la même hauteur).</li><li><strong>« Monter prend t_S, redescendre aussi, l’horizontale ne s’arrête jamais. »</strong></li></ul></> ,
       texte: <>On lance le projectile toujours avec la <strong>même vitesse v₀</strong>, en changeant seulement l’angle de tir α. La portée vaut D = v₀² sin(2α) ÷ g.</>,
       tache: { type: 'qcm', q: 'Pour obtenir la portée maximale, l’angle de tir vaut :', ...QCM.angle,
         expl: 'D = v₀² sin(2α) ÷ g est maximale quand sin(2α) = 1, soit α = 45°. Deux angles complémentaires (30° et 60°) donnent la même portée.', indice: 'Pour quelle valeur de 2α le sinus est-il maximal (égal à 1) ?' } },
@@ -102,12 +91,7 @@ export function SimulationChutePlane() {
         expl: 'ΣF = m a avec ΣF = poids = m g : la masse se simplifie, a = g quelle que soit la masse. La trajectoire est inchangée.', indice: 'Écrivez m a = m g : que devient la masse dans l’équation ?' } },
     { id: 'fin', titre: 'Bilan', focus: [],
       retenirTitre: 'À retenir : angle et masse',
-      retenir: <>
-        <SvgAngleCarte/>
-        <ul style={puces}>
-          <li>À même vitesse initiale, la portée est maximale pour <strong>α = 45°</strong> ; <strong>30° et 60°</strong> (angles complémentaires) donnent la même portée.</li>
-          <li>La <strong>masse n’intervient pas</strong> en chute libre : a = g pour tous les corps.</li>
-          <li>Moyen de s’en souvenir : <strong>« 45° pour aller loin, la masse ne compte pas »</strong>. Idée fausse : « un objet lourd tombe plus vite ». Vrai : sans air, tous les objets tombent de la même façon.</li></ul></>,
+      retenir: <><SvgAngleCarte/><ul style={puces}><li>À même vitesse initiale, portée maximale pour <strong>α = 45°</strong> ; <strong>30° et 60°</strong> donnent la même portée (départ et arrivée à même hauteur).</li><li>La <strong>masse n’intervient pas</strong> : sans air, tous les corps tombent de la même façon.</li></ul></> ,
       texte: <>Vous savez décrire un mouvement de chute libre plane : accélération (0 ; −g), vitesses vₓ et vᵧ, sommet, hauteur maximale, portée et effet de l’angle. Explorez en saisissant le vecteur vitesse initiale, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

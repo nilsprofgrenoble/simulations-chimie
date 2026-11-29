@@ -7,7 +7,7 @@ import { Pic } from "../Pictos";
 import * as M from "./pesModele";
 import { QCM_PARCOURS as Q } from "./pesQcm";
 import { COLP, vecteursMasques } from "./pesOutils";
-import { SceneProjectile, ScenePlan, GrapheTemps, LegendeCourbes, SvgPoidsSeulCarte, SvgVitesseCarte, SvgTrajectoireCarte, SvgSommetPorteeCarte, SvgEnergiesCarte, SvgLimiteCarte } from "./pesSchemas";
+import { SceneProjectile, ScenePlan, GrapheTemps, LegendeCourbes, SvgPoidsSeulCarte, SvgTrajectoireCarte, SvgSommetPorteeCarte, SvgEnergiesCarte, SvgLimiteCarte } from "./pesSchemas";
 
 const SIM_ID = 175, CLE_GUIDE = 'pesanteur-tg-guide-v1';
 declarerDefis(SIM_ID, [['cible', 'Atteindre la cible'], ['lecture', 'Retrouver la vitesse initiale']]);
@@ -112,25 +112,12 @@ export function SimulationPesanteur() {
         expl: 'La variation de la vitesse entre deux instants est Δvec(v) = vec(a) × Δt avec vec(a) = vec(g), vertical : elle reste dans le plan défini par la verticale et la vitesse initiale, donc la composante selon Oz de la vitesse reste nulle. La direction de la vitesse change (elle s’incline vers le bas), il n’existe plus de force du lancer une fois la balle lâchée, et la masse ne joue aucun rôle.',
         indice: 'Comment la vitesse change-t-elle entre deux instants ? Δvec(v) = vec(a) × Δt : dans quelle direction pointe cette variation ?' } },
     { id: 'vitesse', titre: 'Les équations horaires : la vitesse',
-      retenirTitre: 'Le poids seul fixe l’accélération', retenir: <>
-        <SvgPoidsSeulCarte/>
-        <ul style={UL}>
-          <li>Poids seul, champ uniforme : <strong>vec(a) = vec(g)</strong>, la même accélération pour toutes les masses.</li>
-          <li>Axe Oy vers le haut : a_x = 0 et a_y = −g (le signe − vient du sens de l’axe, pas de la valeur g = 9,8 m/s² qui est positive).</li>
-          <li>Moyen de s’en souvenir : <strong>« poids seul, m se simplifie »</strong>. Idée fausse : « une balle lourde tombe avec une plus grande accélération ». Vrai : sans air, tous les corps ont la même.</li>
-        </ul></>,
+      retenirTitre: 'Le poids seul fixe l’accélération', retenir: <><SvgPoidsSeulCarte/><ul style={UL}><li>Poids seul, champ uniforme : <strong>vec(a) = vec(g)</strong>, la même accélération pour toutes les masses (m se simplifie).</li><li>Axe Oy vers le haut : a<sub>x</sub> = 0 et a<sub>y</sub> = −g (le signe − vient du sens de l’axe ; g = 9,8 m/s² est positif).</li></ul></> ,
       texte: <>Dans ce plan, on prend Ox horizontal vers la droite et Oy vertical vers le <strong>haut</strong>. On projette vec(a) = vec(g) : a_x = 0 et a_y = −g (vec(g) est dirigé vers le bas, donc opposé à l’axe Oy). À t = 0, la vitesse initiale se décompose en v_x(0) = v_0 cos α et v_y(0) = v_0 sin α (pointillés). On obtient v_x(t) et v_y(t) en cherchant une <strong>primitive</strong> de a_x et de a_y, la constante étant fixée par ces conditions initiales.</>,
       tache: { type: 'qcm', q: 'Quelles sont les expressions de v_x(t) et v_y(t) ?', ...Q.vitesse,
         expl: 'a_x = 0 a pour primitive une constante, égale à v_x(0) = v_0 cos α. a_y = −g a pour primitive −g t + constante, avec la constante v_y(0) = v_0 sin α. Le signe de g t est négatif (axe vers le haut) ; −½ g t² + v_0 sin α t est la position y(t), pas la vitesse ; et la vitesse horizontale ne dépend pas du temps, car aucune force horizontale ne s’exerce.',
         indice: 'La primitive de 0 est une constante. La primitive de −g est −g t + constante. Les constantes sont les valeurs de v_x et v_y à t = 0.' } },
     { id: 'sommet', titre: 'La date du sommet',
-      retenirTitre: 'Primitive et condition initiale', retenir: <>
-        <SvgVitesseCarte/>
-        <ul style={UL}>
-          <li>Pour passer de l’accélération à la vitesse : <strong>primitive + condition initiale</strong>.</li>
-          <li>Exemple de la simulation : v_0 = 10 m/s et α = 30° donnent v_x = 8,7 m/s (constante) et v_y(0) = 5,0 m/s.</li>
-          <li>Moyen de s’en souvenir : <strong>« horizontal : rien ne change ; vertical : −g t »</strong>. Idée fausse : « la vitesse horizontale diminue peu à peu ». Vrai : sans force horizontale, v_x est constante.</li>
-        </ul></>,
       texte: <>Rappel : v_y(t) = −g t + v_0 sin α, avec v_0 = 10{NB}m/s, α = 30° et g = 9,8{NB}m/s². Au sommet de la trajectoire, la balle cesse de monter avant de redescendre : sa vitesse n’est plus que horizontale.</>,
       tache: { type: 'num', carnet: false, q: 'Date t_s du sommet (en s)', unite: 's', vrai: tS0, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['Au sommet, la composante verticale de la vitesse s’annule : v_y(t_s) = 0, soit −g t_s + v_0 sin α = 0.', `t_s = frac(v_0 sin α|g) = frac(10 × sin 30°|9,8) = frac(5,0|9,8) = ${nbf(tS0, 2)} s.`],
@@ -155,13 +142,7 @@ export function SimulationPesanteur() {
         expl: 'En remplaçant t, le terme −½ g t² devient proportionnel à x² : y(x) = −frac(g|2 v_0² cos²α) × x² + tan α × x + h, un polynôme du second degré en x, dont la courbe est une parabole (concave, car le coefficient de x² est négatif). Une droite n’aurait pas de terme en x², et un cercle ou une hyperbole ne s’obtiennent pas ainsi.',
         indice: 'Remplacez t par frac(x|v_0 cos α) dans −½ g t² : quelle puissance de x obtenez-vous ?' } },
     { id: 'vol', titre: 'La durée du vol',
-      retenirTitre: 'Équations horaires et trajectoire', retenir: <>
-        <SvgTrajectoireCarte/>
-        <ul style={UL}>
-          <li>Position : x(t) = v_0 cos α × t et y(t) = −½ g t² + v_0 sin α × t + h. En éliminant t : <strong>y(x) est un polynôme du second degré, la trajectoire est une parabole</strong>.</li>
-          <li>Exemple de la simulation (v_0 = 10 m/s, α = 30°, h = 2,0 m) : y(x) = −0,065 x² + 0,58 x + 2,0, avec x et y en m ; le terme en x² est négatif : la parabole est tournée vers le bas.</li>
-          <li>Moyen de s’en souvenir : <strong>« t disparaît, x² apparaît »</strong>. Idée fausse : « la trajectoire est une droite jusqu’au sommet ». Vrai : la courbure est présente dès le départ.</li>
-        </ul></>,
+      retenirTitre: 'Équations horaires et trajectoire', retenir: <><SvgTrajectoireCarte/><ul style={UL}><li>Par <strong>primitive + condition initiale</strong> : v<sub>x</sub> = v<sub>0</sub> cos α (constante), v<sub>y</sub> = −g t + v<sub>0</sub> sin α. Position : x(t) = v<sub>0</sub> cos α × t et y(t) = −½ g t² + v<sub>0</sub> sin α × t + h.</li><li>En éliminant t : <strong>y(x) est un polynôme du second degré : la trajectoire est une parabole</strong>. <strong>« t disparaît, x² apparaît. »</strong></li></ul></> ,
       texte: <>La balle touche le sol quand y(t) = 0 (le sol est à l’altitude 0). Il faut résoudre y(t) = 0, soit −4,9 t² + 5,0 t + 2,0 = 0 (coefficients en unités SI : −½ g = −4,9 m/s², v_0 sin α = 5,0 m/s, h = 2,0 m). C’est une équation du second degré en t ; on garde la racine positive.</>,
       tache: { type: 'num', carnet: false, q: 'Durée t_v du vol, jusqu’à l’arrivée au sol (en s)', unite: 's', vrai: tV0, tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['Équation −4,9 t² + 5,0 t + 2,0 = 0 : a = −4,9 ; b = 5,0 ; c = 2,0.', 'Discriminant : Δ = b² − 4ac = 5,0² − 4 × (−4,9) × 2,0 = 25 + 39,2 = 64,2.', <>Racines : {RacinesT} avec <Rac t="Δ"/> = 8,01, soit t = frac(−5,0 ± 8,01|−9,8), donc {nbf(tV0, 2)} s ou −0,31 s. La racine négative n’a pas de sens physique : t_v = {nbf(tV0, 2)} s.</>],
@@ -176,13 +157,7 @@ export function SimulationPesanteur() {
         expl: `x(t_v) = ${nbf(10 * Math.cos(Math.PI / 6), 2)} × ${nbf(tV0, 2)} = ${nbf(L0, 1)} m.`,
         indice: 'Portée = x(t_v) = v_0 cos α × t_v : v_0 cos α est la vitesse horizontale, constante.' } },
     { id: 'energies', titre: 'Les énergies au cours du vol',
-      retenirTitre: 'Sommet, durée du vol, portée', retenir: <>
-        <SvgSommetPorteeCarte/>
-        <ul style={UL}>
-          <li><strong>Sommet : v_y = 0</strong> (la vitesse y est horizontale) ; <strong>sol : y = 0</strong>, d’où la durée du vol ; <strong>portée = v_x × durée du vol</strong>.</li>
-          <li>Exemple de la simulation : t_s = 0,51 s, flèche y_max = 3,28 m, durée 1,33 s et portée 11,5 m.</li>
-          <li>Moyen de s’en souvenir : <strong>« sommet : v_y = 0, sol : y = 0 »</strong>. Idée fausse : « montée et descente durent autant ». Vrai : seulement si l’arrivée est à l’altitude du départ.</li>
-        </ul></>,
+      retenirTitre: 'Sommet, durée du vol, portée', retenir: <><SvgSommetPorteeCarte/><ul style={UL}><li><strong>Sommet : v<sub>y</sub> = 0</strong> ; <strong>sol : y = 0</strong>, d’où la durée du vol ; <strong>portée = v<sub>x</sub> × durée du vol</strong>.</li><li>Montée et descente ne durent autant que si l’arrivée est à l’altitude du départ.</li></ul></> ,
       texte: <>On prend le sol comme référence : l’énergie potentielle de pesanteur est E_pp = m g y (nulle au sol) et l’énergie cinétique E_c = ½ m v², avec m = 0,50{NB}kg. Le graphique montre E_c et E_pp de la balle en fonction du temps.{FEcPot}</>,
       tache: { type: 'qcm', q: 'E_c et E_pp varient en sens inverse. Que dire de leur somme, l’énergie mécanique E_m, pendant le vol ?', ...Q.energies,
         expl: 'Le poids est la seule force qui travaille : l’énergie cinétique perdue à la montée est gagnée en énergie potentielle, et inversement à la descente, donc E_m = E_c + E_pp est constante (frottements négligés). Elle ne diminue pas (il n’y aurait de perte que s’il y avait des frottements), n’augmente pas, et n’est pas nulle : au sommet, E_c n’est pas nulle car la balle garde sa vitesse horizontale.',
@@ -195,13 +170,7 @@ export function SimulationPesanteur() {
         expl: <>v_f = <Rac t="100 + 39,2"/> = {nbf(vF0, 1)} m/s.</>,
         indice: 'Multipliez les deux membres par frac(2|m) : v_f² − v_0² = 2 g h. Isolez v_f puis calculez avec 4 chiffres significatifs avant d’arrondir.' } },
     { id: 'limite', titre: 'Les limites du modèle',
-      retenirTitre: 'Énergie mécanique constante', retenir: <>
-        <SvgEnergiesCarte/>
-        <ul style={UL}>
-          <li>Poids seul : <strong>E_m = E_c + E_pp reste constante</strong> ; théorème de l’énergie cinétique : ½ m v_f² − ½ m v_0² = m g h.</li>
-          <li>Exemple de la simulation : v_0 = 10 m/s et h = 2,0 m donnent v_f = 11,8 m/s, quel que soit l’angle de lancer.</li>
-          <li>Moyen de s’en souvenir : <strong>« E_c monte quand E_pp descend »</strong>. Idée fausse : « au sommet, l’énergie cinétique est nulle ». Vrai : la vitesse horizontale subsiste.</li>
-        </ul></>,
+      retenirTitre: 'Énergie mécanique constante', retenir: <><SvgEnergiesCarte/><ul style={UL}><li>Poids seul : <strong>E<sub>m</sub> = E<sub>c</sub> + E<sub>pp</sub> reste constante</strong> ; ½ m v<sub>f</sub>² − ½ m v<sub>0</sub>² = m g h : la vitesse finale ne dépend pas de l’angle de lancer.</li><li><strong>« E<sub>c</sub> monte quand E<sub>pp</sub> descend. »</strong> Au sommet, E<sub>c</sub> n’est pas nulle (v<sub>x</sub> subsiste).</li></ul></> ,
       texte: <>Le modèle suppose que l’air n’exerce aucune force. Estimations (ordres de grandeur) de la force de frottement f de l’air comparée au poids P, pour deux lancers : <table style={{ borderCollapse: 'collapse', margin: '6px 0 0', fontSize: 14 }}><tbody>
         <tr><td style={{ border: '1px solid #cbd5e1', padding: '3px 8px', fontWeight: 700 }}>Lancer</td><td style={{ border: '1px solid #cbd5e1', padding: '3px 8px', fontWeight: 700 }}>f</td><td style={{ border: '1px solid #cbd5e1', padding: '3px 8px', fontWeight: 700 }}>P</td></tr>
         <tr><td style={{ border: '1px solid #cbd5e1', padding: '3px 8px' }}>Boule de pétanque à 10{NB}m/s</td><td style={{ border: '1px solid #cbd5e1', padding: '3px 8px' }}>0,1{NB}N</td><td style={{ border: '1px solid #cbd5e1', padding: '3px 8px' }}>7{NB}N</td></tr>
@@ -210,13 +179,7 @@ export function SimulationPesanteur() {
         expl: 'Pour la boule, f représente environ 1 à 2 % du poids : le poids seul décrit bien le mouvement. Pour le ballon rapide, f est du même ordre que P : la trajectoire réelle s’écarte nettement de la parabole (portée plus courte). Le modèle est donc valable seulement si f reste petit devant P ; l’air n’est pas toujours négligeable.',
         indice: 'Comparez f et P dans chaque ligne du tableau : le modèle du poids seul est bon quand f est très petit devant P.' } },
     { id: 'bilan', titre: 'Bilan',
-      retenirTitre: 'Limite du modèle : l’air', retenir: <>
-        <SvgLimiteCarte/>
-        <ul style={UL}>
-          <li>Le modèle « poids seul » est valable si <strong>f ≪ P</strong> : vitesse modérée, objet dense et compact.</li>
-          <li>Exemple : à 25 m/s, un ballon a une portée bien plus courte que la parabole idéale (estimation, même échelle).</li>
-          <li>Moyen de s’en souvenir : <strong>« parabole = modèle sans air »</strong>. Idée fausse : « l’air n’agit jamais ». Vrai : il faut comparer f à P.</li>
-        </ul></>,
+      retenirTitre: 'Limite du modèle : l’air', retenir: <><SvgLimiteCarte/><ul style={UL}><li>Le modèle « poids seul » est valable si <strong>f ≪ P</strong> : vitesse modérée, objet dense et compact.</li><li><strong>« Parabole = modèle sans air. »</strong> On compare f à P ; l’air n’agit pas « jamais ».</li></ul></> ,
       texte: <>Vous savez établir les équations horaires d’un projectile à partir de vec(a) = vec(g) (primitives et conditions initiales), en déduire la trajectoire (une parabole), la flèche, la durée du vol et la portée, puis exploiter l’énergie mécanique et le théorème de l’énergie cinétique pour la vitesse à l’arrivée. Passez à l’exploration (autre astre, autre vitesse, autre hauteur) ou relevez les deux défis.</>, tache: null },
   ];
 

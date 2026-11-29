@@ -6,7 +6,7 @@ import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./cplModele";
 import { QCM_PARCOURS as Q } from "./cplQcm";
-import { SceneCondensateur, SceneCanon, SceneLineaire, SvgCarteChamp, SvgCarteForce, SvgCarteTrajectoire, SvgCarteCollision, SvgCarteEnergie, SvgCarteLineaire } from "./cplSchemas";
+import { SceneCondensateur, SceneCanon, SceneLineaire, SvgCarteChamp, SvgCarteForce, SvgCarteTrajectoire, SvgCarteCollision, SvgCarteEnergie } from "./cplSchemas";
 
 const SIM_ID = 176, CLE_GUIDE = 'cpl-tg-guide-v1';
 declarerDefis(SIM_ID, [['cible', 'Atteindre la cible en réglant la tension'], ['vitesse', 'Retrouver la vitesse d’entrée à partir de la trajectoire']]);
@@ -128,13 +128,7 @@ export function SimulationParticuleCondensateur() {
         expl: 'Un champ électrique est dirigé de la plaque positive vers la plaque négative : ici vers le bas. Il ne dépend pas de la particule étudiée ; il est perpendiculaire aux plaques, donc pas horizontal ; et il n’est pas nul, puisque la tension entre les plaques n’est pas nulle.',
         indice: 'Les lignes de champ « partent » de la plaque positive et « arrivent » sur la plaque négative.' } },
     { id: 'force', titre: 'Force sur une particule chargée', focus: ['scene'],
-      retenirTitre: 'À retenir : le champ d’un condensateur plan', retenir: <>
-        <SvgCarteChamp/>
-        <ul style={UL}>
-          <li>Entre deux plaques parallèles, le champ est <strong>uniforme</strong> : lignes parallèles et équidistantes ; vec(E) va de la plaque + vers la plaque −.</li>
-          <li>{FE}</li>
-          <li>Exemple : U = 100 V et d = 1,0 cm donnent E = 1,0 × 10⁴ V/m. Moyen de s’en souvenir : <strong>« plus de tension, plus de champ ; plus d’écart, moins de champ »</strong>. Idée fausse : « le champ varie d’un point à l’autre entre les plaques ». Vrai : il est uniforme.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : le champ d’un condensateur plan', retenir: <><SvgCarteChamp/><ul style={UL}><li>Entre deux plaques parallèles, le champ est <strong>uniforme</strong> : vec(E) va de la plaque + vers la plaque −.</li><li>{FE}</li><li><strong>« Plus de tension, plus de champ ; plus d’écart, moins de champ. »</strong></li></ul></> ,
       texte: <>On place un <strong>électron</strong>, de charge q = −e = −1,60{NB}×{NB}10⁻¹⁹{NB}C, entre les plaques. Une particule de charge q placée dans un champ vec(E) subit la force électrique : {FForce}</>,
       tache: { type: 'qcm', q: 'Quel est le sens de la force vec(F) exercée sur l’électron ?', ...Q.force,
         expl: 'Pour q < 0, vec(F) = q vec(E) est de sens opposé à vec(E) : vers le haut, vers la plaque positive. Le sens de vec(E) est celui de la force pour une charge positive seulement. La force n’est pas nulle au repos : elle ne dépend que de q et de E, pas de la vitesse. Elle est perpendiculaire aux plaques, comme vec(E), donc pas horizontale.',
@@ -147,13 +141,7 @@ export function SimulationParticuleCondensateur() {
         expl: `frac(F|P) = frac(${sc(F0)}|${sc(M.poids(P))}) = ${sc(R0)}.`,
         indice: 'F = |q| × E et P = m × g, avec toutes les grandeurs en unités du système international. Puis calculez frac(F|P).' } },
     { id: 'acc', titre: 'Accélération de l’électron', focus: ['scene'],
-      retenirTitre: 'À retenir : force électrique et poids', retenir: <>
-        <SvgCarteForce/>
-        <ul style={UL}>
-          <li>{FForce}</li>
-          <li>q &gt; 0 : vec(F) a le sens de vec(E) ; q &lt; 0 : vec(F) a le sens opposé. Le poids est <strong>négligeable</strong> devant la force électrique pour une particule élémentaire ou un ion. Exemple : pour un proton dans 1,0 × 10⁴ V/m, frac(F|P) ≈ 10¹¹.</li>
-          <li>Moyen de s’en souvenir : <strong>« une charge + suit le champ, une charge − va à contre-courant »</strong>. Idée fausse : « toute particule est poussée dans le sens du champ ». Vrai : cela dépend du signe de q.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : force électrique et poids', retenir: <><SvgCarteForce/><ul style={UL}><li>{FForce}</li><li>q &gt; 0 : vec(F) a le sens de vec(E) ; q &lt; 0 : sens opposé. Le poids est <strong>négligeable</strong> devant la force électrique pour une particule élémentaire ou un ion.</li><li><strong>« Une charge + suit le champ, une charge − va à contre-courant. »</strong></li></ul></> ,
       texte: <>Le poids est négligeable : la seule force est vec(F). L’électron entre en O, au milieu de l’intervalle, avec le vecteur vitesse vec(v)₀ perpendiculaire aux lignes de champ ; le référentiel du laboratoire est supposé galiléen. La deuxième loi de Newton donne : {FLoi}On choisit l’axe Oy vers le haut. La norme de la force est F = 3,2{NB}×{NB}10⁻¹⁵{NB}N (étape précédente) et m = 9,11{NB}×{NB}10⁻³¹{NB}kg.</>,
       tache: { type: 'num', carnet: false, q: 'Composante a_y de l’accélération (en m/s², axe Oy vers le haut)', unite: 'm/s²', vrai: A0, tol: 0.05, affiche: v => sc(v), cs: 2,
         calcul: () => ['Deuxième loi de Newton : m × vec(a) = vec(F) ; vec(F) est dirigée vers le haut (vers la plaque positive), donc F_y = +F.', `a_y = frac(F_y|m) = frac(${sc(F0)}|9,11 × 10⁻³¹) = ${sc(A0)} m/s² : positive, donc vec(a) est vers le haut.`, 'Cette accélération est constante : le champ est uniforme.'],
@@ -176,13 +164,7 @@ export function SimulationParticuleCondensateur() {
         expl: 'D’après x(t), t = frac(x|v₀) ; en remplaçant dans y(t), y est proportionnel à x² : c’est un arc de parabole. Une droite correspondrait à y proportionnel à x, donc à un mouvement uniforme dans chaque direction, ce qui est faux selon Oy. Un cercle supposerait une force toujours perpendiculaire à la vitesse, ce qui n’est pas le cas ici : la force garde une direction fixe.',
         indice: 'Remplacez t par frac(x|v₀) dans y(t) = frac(1|2) a_y t² : quelle puissance de x obtenez-vous ?' } },
     { id: 'sortie', titre: 'Déviation à la sortie', focus: ['scene'],
-      retenirTitre: 'À retenir : équations horaires et trajectoire', retenir: <>
-        <SvgCarteTrajectoire/>
-        <ul style={UL}>
-          <li>Selon Ox : vitesse constante. Selon Oy : accélération constante. {FHor}</li>
-          <li>En éliminant t : {FTraj}</li>
-          <li>Exemple : a_y = 1,0 × 10¹⁵ m/s² et v₀ = 2,0 × 10⁷ m/s donnent y = 4,5 mm à x = 6,0 cm. Moyen de s’en souvenir : <strong>« x : uniforme ; y : uniformément accéléré »</strong>. Idée fausse : « vec(v)₀ est horizontale, donc la particule va tout droit ». Vrai : elle est déviée vers la plaque qui l’attire.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : équations horaires et trajectoire', retenir: <><SvgCarteTrajectoire/><ul style={UL}><li>Selon Ox : vitesse constante. Selon Oy : accélération constante. {FHor}</li><li>En éliminant t : {FTraj}</li><li><strong>« x : uniforme ; y : uniformément accéléré. »</strong></li></ul></> ,
       texte: <>L’équation de la trajectoire est y = frac(a_y|2 v₀²) × x² : un arc de parabole. Données : a_y = 3,5{NB}×{NB}10¹⁵{NB}m/s² (étape 5), v₀ = 3,0{NB}×{NB}10⁷{NB}m/s, longueur des plaques L = 6,0{NB}cm. La particule sort des plaques en x = L.</>,
       tache: { type: 'num', carnet: false, q: 'Ordonnée y_S de l’électron à la sortie des plaques (en mm)', unite: 'mm', vrai: YS0, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['Sortie en x = L = 6,0 cm = 6,0 × 10⁻² m : y_S = frac(a_y × L²|2 × v₀²).', `y_S = frac(${sc(A0)} × (6,0 × 10⁻²)²|2 × (3,0 × 10⁷)²) = ${sc(YS0 / 1000)} m = ${nbf(YS0, 1)} mm.`, 'y_S est positive : l’électron est dévié vers le haut.'],
@@ -204,12 +186,7 @@ export function SimulationParticuleCondensateur() {
         expl: `ΔE_c = |q| × E × y_S = ${sc(EC0)} J.`,
         indice: 'W = vec(F) · vec(OS) : vec(F) est perpendiculaire à Ox, donc seule la composante de vec(OS) selon Oy compte. Calculez F = |q| × E, puis multipliez par y_S en mètres.' } },
     { id: 'energie', titre: 'Accélérer une particule', focus: ['scene'],
-      retenirTitre: 'À retenir : sortir ou heurter une plaque', retenir: <>
-        <SvgCarteCollision/>
-        <ul style={UL}>
-          <li>La particule sort si |y_S| &lt; frac(d|2), sinon elle heurte une plaque. {FYs}</li>
-          <li>y_S augmente avec U et diminue quand v₀, m ou d augmentent. Moyen de s’en souvenir : <strong>« plus on va vite, moins on est dévié »</strong> (temps de traversée plus court). Idée fausse : « une vitesse plus grande augmente la déviation ». Vrai : elle la diminue.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : sortir ou heurter une plaque', retenir: <><SvgCarteCollision/><ul style={UL}><li>La particule sort si |y<sub>S</sub>| &lt; frac(d|2), sinon elle heurte une plaque. {FYs}</li><li>y<sub>S</sub> augmente avec U, diminue quand v₀, m ou d augmentent. <strong>« Plus on va vite, moins on est dévié. »</strong></li></ul></> ,
       texte: <>Pour donner de la vitesse à une particule, on l’accélère entre deux plaques. Un électron part du repos de la plaque négative et traverse un trou de la plaque positive ; la tension entre les plaques est U = 250{NB}V (le vide est fait, le poids est négligé). Le travail de la force électrique, constante et motrice, entre les plaques vaut W = |q|{NB}×{NB}U. Le <strong>théorème de l’énergie cinétique</strong> relie la variation d’énergie cinétique à ce travail. Données : e = 1,60{NB}×{NB}10⁻¹⁹{NB}C ; m = 9,11{NB}×{NB}10⁻³¹{NB}kg.</>,
       tache: { type: 'num', carnet: false, q: 'Vitesse v de l’électron à la sortie du trou (en m/s)', unite: 'm/s', vrai: VACC, tol: 0.05, affiche: v => sc(v), cs: 2,
         calcul: () => ['Théorème de l’énergie cinétique : frac(1|2) × m × v² − 0 = |q| × U.', <>On en tire v = {racF('2 × |q| × U', 'm')}.</>, <>v = {racF('2 × 1,60 × 10⁻¹⁹ × 250', '9,11 × 10⁻³¹')} = {sc(VACC)} m/s.</>, 'Cette vitesse est inférieure à 10 % de celle de la lumière : le calcul non relativiste est acceptable.'],
@@ -217,24 +194,12 @@ export function SimulationParticuleCondensateur() {
         expl: <>v = {racF('2 × 1,60 × 10⁻¹⁹ × 250', '9,11 × 10⁻³¹')} = {sc(VACC)} m/s.</>,
         indice: 'Départ au repos : l’énergie cinétique finale est frac(1|2) × m × v². Elle est égale au travail |q| × U. Isolez v.' } },
     { id: 'lineaire', titre: 'L’accélérateur linéaire', focus: ['scene'],
-      retenirTitre: 'À retenir : théorème de l’énergie cinétique', retenir: <>
-        <SvgCarteEnergie/>
-        <ul style={UL}>
-          <li>Départ au repos, accélération par la tension U : {FTec}d’où {FVit}</li>
-          <li>Exemple : un proton accéléré sous 1 000 V atteint 4,4 × 10⁵ m/s. Moyen de s’en souvenir : <strong>« la tension donne l’énergie, la masse règle la vitesse »</strong>. Idée fausse : « v est proportionnelle à U ». Vrai : v est proportionnelle à la racine de U.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : théorème de l’énergie cinétique', retenir: <><SvgCarteEnergie/><ul style={UL}><li>Départ au repos, accélération par la tension U : {FTec}d’où {FVit}</li><li><strong>« La tension donne l’énergie, la masse règle la vitesse. »</strong> v est proportionnelle à la racine de U, pas à U.</li></ul></> ,
       texte: <>Pour atteindre de grandes vitesses sans tension énorme, on utilise une suite de <strong>tubes métalliques alignés</strong>, reliés alternativement aux deux bornes d’un générateur de tension alternative, de période T constante. Une particule positive est accélérée dans l’intervalle entre deux tubes, où règne un champ électrique ; à l’intérieur d’un tube, il n’y a pas de champ : sa vitesse y est constante. Le signe de la tension s’inverse à chaque demi-période : la particule retrouve un champ accélérateur à chaque intervalle.</>,
       tache: { type: 'qcm', q: 'Pourquoi les tubes sont-ils de plus en plus longs ?', ...Q.lineaire,
         expl: 'La particule gagne de la vitesse à chaque intervalle, mais la tension change de signe toutes les demi-périodes : le temps passé dans un tube est constant (une demi-période). À durée constante, la distance parcourue augmente avec la vitesse, d’où des tubes de plus en plus longs. Ce n’est pas la force ni le champ qui changent d’un tube à l’autre, et la particule ne ralentit pas dans un tube : sans champ, sa vitesse y est constante.',
         indice: 'Dans chaque tube, la vitesse est constante et la durée du passage est la même : quelle distance parcourt-on à vitesse plus grande ?' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
-      retenirTitre: 'À retenir : l’accélérateur linéaire', retenir: <>
-        <SvgCarteLineaire/>
-        <ul style={UL}>
-          <li>Dans un <strong>tube</strong> : pas de champ, vitesse constante. Dans un <strong>intervalle</strong> : champ accélérateur, la vitesse augmente. La tension alternative s’inverse à chaque demi-période.</li>
-          <li>Durée dans un tube : une demi-période, donc {FTube}la vitesse augmente, les tubes s’allongent.</li>
-          <li>Moyen de s’en souvenir : <strong>« tubes de plus en plus longs : vitesse plus grande, même durée »</strong>. Idée fausse : « la particule ralentit dans les tubes ». Vrai : sa vitesse y est constante.</li>
-        </ul></>,
       texte: <>Vous savez calculer le champ d’un condensateur plan, la force sur une particule chargée, établir les équations horaires et la parabole, prévoir la sortie ou le choc contre une plaque, appliquer le théorème de l’énergie cinétique (à la sortie des plaques et pour une accélération depuis le repos) et expliquer l’accélérateur linéaire. Passez à l’exploration (électron, proton, ions) ou tentez les deux défis.</>, tache: null },
   ];
 

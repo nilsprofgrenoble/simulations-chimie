@@ -1,8 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
-import { NB } from "./Distillation";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, IndiceDefi } from "../commun";
+
 import { Pic } from "../Pictos";
 import * as M from "./penteXtModele";
 import { QCM } from "./penteXtQcm";
@@ -64,12 +63,7 @@ export function SimulationPenteXt() {
         expl: 'La droite descend : sa pente est négative, donc v_x < 0. Le signe de v_x donne le sens du déplacement par rapport à l’axe.', indice: 'Si x diminue, la variation Δx est-elle positive ou négative ? Que devient alors Δx ÷ Δt ?' } },
     { id: 'courbe', titre: 'Quand la courbe se redresse', focus: ['scene'],
       retenirTitre: 'À retenir : la pente est la vitesse',
-      retenir: <>
-        <SvgPenteCarte/>
-        <ul style={puces}>
-          <li>Sur un graphique x(t), la <strong>pente</strong> donne la vitesse : <strong>v = Δx ÷ Δt</strong>. Droite montante : v &gt; 0 ; droite descendante : v &lt; 0.</li>
-          <li>Exemple de la simulation : de A (1,0 s ; 3,0 m) à B (5,0 s ; 11,0 m), v = 8,0 ÷ 4,0 = 2,0 m/s.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus c’est raide, plus ça va vite »</strong>. Idée fausse : « une courbe qui monte, c’est un mobile qui monte ». Vrai : x est une position sur un axe, pas une altitude.</li></ul></>,
+      retenir: <><SvgPenteCarte/><ul style={puces}><li>Sur un graphique x(t), la <strong>pente</strong> donne la vitesse : <strong>v = Δx ÷ Δt</strong>. Droite montante : v &gt; 0 ; descendante : v &lt; 0.</li><li><strong>« Plus c’est raide, plus ça va vite. »</strong> x est une position sur un axe, pas une altitude.</li></ul></> ,
       texte: <>Un mobile accélère sur un rail : sa position suit <strong>{COURBE}</strong> (x en m, t en s). Le graphique est maintenant une <strong>courbe</strong> de plus en plus raide, et non plus une droite.</>,
       tache: { type: 'qcm', q: 'Que dire de la vitesse de ce mobile au fil du temps ?', ...QCM.courbe,
         expl: 'La pente de la courbe augmente quand t augmente : la vitesse augmente, le mobile accélère.', indice: 'Comparez la raideur de la courbe près de t = 0 et près de t = 8 s.' } },
@@ -84,12 +78,7 @@ export function SimulationPenteXt() {
         expl: 'La corde pivote autour du point fixe et se confond peu à peu avec la tangente à la courbe en ce point : les vitesses moyennes (6,0 puis 5,5 puis 5,25 m/s) tendent vers la vitesse à la date 4,0 s.', indice: 'Regardez la suite des vitesses moyennes : 6,0 ; 5,5 ; 5,25. Vers quelle valeur semble-t-elle se rapprocher ?' } },
     { id: 'tangente', titre: 'La vitesse à une date : la tangente', focus: ['scene'],
       retenirTitre: 'À retenir : corde et tangente',
-      retenir: <>
-        <SvgCordeCarte/>
-        <ul style={puces}>
-          <li>La pente de la <strong>corde</strong> entre deux dates est la <strong>vitesse moyenne</strong>. La pente de la <strong>tangente</strong> à une date est la <strong>vitesse à cette date</strong>.</li>
-          <li>Exemple de la simulation : corde de 4,0 s à 6,0 s : 6,0 m/s ; en rapprochant les points : 5,5 puis 5,25 m/s, qui tendent vers la vitesse en 4,0 s.</li>
-          <li>Moyen de s’en souvenir : <strong>« la tangente, c’est la corde dont les deux points se sont rejoints »</strong>. Idée fausse : « la vitesse en un point, c’est x ÷ t ». Vrai : c’est la pente de la tangente.</li></ul></>,
+      retenir: <><SvgCordeCarte/><ul style={puces}><li>La pente de la <strong>corde</strong> entre deux dates est la <strong>vitesse moyenne</strong> ; la pente de la <strong>tangente</strong> à une date est la <strong>vitesse à cette date</strong>.</li><li><strong>« La tangente, c’est la corde dont les deux points se sont rejoints. »</strong></li></ul></> ,
       texte: <>On trace la <strong>tangente</strong> à la courbe à la date <strong>4,0 s</strong> (trait bleu). Elle passe par le point C (<strong>2,0 s</strong> ; <strong>2,0 m</strong>) et par le point D (<strong>6,0 s</strong> ; <strong>22,0 m</strong>). Sa pente est la vitesse du mobile à la date 4,0 s.</>,
       tache: { type: 'num', q: 'Vitesse du mobile à la date 4,0 s, en m/s', unite: 'm/s', vrai: PG.vTang, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         pieges: [[PG.vCorde, 'C’est la vitesse moyenne entre 4,0 s et 6,0 s (pente de la corde) : ici on demande la pente de la tangente, entre C et D.'], [20 / 6, 'La durée entre C et D est 6,0 − 2,0 = 4,0 s, pas 6,0 s.']],
@@ -105,12 +94,7 @@ export function SimulationPenteXt() {
         expl: 'Une tangente horizontale a une pente nulle : v = 0 à cet instant. Le mobile est au plus loin de l’origine, il s’arrête un instant avant de repartir en sens inverse (v change de signe).', indice: 'Quelle est la pente d’une droite horizontale ?' } },
     { id: 'fin', titre: 'Bilan', focus: [],
       retenirTitre: 'À retenir : tangente horizontale',
-      retenir: <>
-        <SvgSommetCarte/>
-        <ul style={puces}>
-          <li>Tangente <strong>horizontale</strong> : pente nulle, donc <strong>v = 0</strong> à cet instant (le mobile fait demi-tour ou s’arrête).</li>
-          <li>Exemple de la simulation : au sommet de la courbe, v = 0 un instant ; avant, v &gt; 0 ; après, v &lt; 0.</li>
-          <li>Moyen de s’en souvenir : <strong>« vitesse nulle, tangente à plat »</strong>. Idée fausse : « v = 0 veut dire que le mobile reste immobile ». Vrai : v peut être nulle un seul instant.</li></ul></>,
+      retenir: <><SvgSommetCarte/><ul style={puces}><li>Tangente <strong>horizontale</strong> : pente nulle, donc <strong>v = 0</strong> à cet instant (le mobile s’arrête ou fait demi-tour), mais pas forcément pour longtemps.</li><li><strong>« Vitesse nulle, tangente à plat. »</strong></li></ul></> ,
       texte: <>Vous savez lire une vitesse sur un graphique de position : <strong>droite</strong> (pente = vitesse), <strong>corde</strong> (vitesse moyenne), <strong>tangente</strong> (vitesse à une date, dérivée de x(t)), signe de la vitesse et tangente horizontale. Explorez en déplaçant la date et l’écart Δt, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

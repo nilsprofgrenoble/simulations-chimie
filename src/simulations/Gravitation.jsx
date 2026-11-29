@@ -1,13 +1,12 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./gravitationModele";
 import { QCM } from "./gravitationQcm";
 import { GravExplore } from "./GravExplore";
-import { SceneDeuxCorps, GrapheG, SvgForcesCarte, SvgPoidsCarte, SvgAltitudeCarte } from "./GravitationSchemas";
+import { SceneDeuxCorps, GrapheG, SvgForcesCarte, SvgPoidsCarte } from "./GravitationSchemas";
 
 const SIM_ID = 266, CLE_GUIDE = 'gravitation-guide-v1';
 declarerDefis(SIM_ID, [['force', 'Force gravitationnelle entre deux masses'], ['poids', 'Intensité de pesanteur et poids sur une planète']]);
@@ -67,12 +66,7 @@ export function SimulationGravitation() {
         calcul: () => ['g = 6,67×10⁻¹¹ × 5,97×10²⁴ ÷ (6,37×10⁶)² = 3,98×10¹⁴ ÷ 4,06×10¹³.', 'g = 9,81 N/kg (soit 9,8 N/kg).'], expl: 'g = 3,98×10¹⁴ ÷ 4,06×10¹³ ≈ 9,8 N/kg.', indice: 'Calculez le numérateur G × M, puis R², puis divisez. Utilisez la touche puissance de 10 de la calculatrice.' } },
     { id: 'masse', titre: 'Masse et poids', focus: ['scene'],
       retenirTitre: 'À retenir : la force gravitationnelle',
-      retenir: <>
-        <SvgForcesCarte/>
-        <ul style={puces}>
-          <li>Deux corps s’attirent avec des forces de <strong>même valeur</strong> et de sens opposés : <strong>F = G × m<sub>A</sub> × m<sub>B</sub> ÷ d²</strong>. Doubler la distance divise F par 4.</li>
-          <li>Exemple de la simulation : deux blocs de 1 000 kg à 2,0 m : F ≈ 17 µN ; à la surface de la Terre, g = G M ÷ R² ≈ 9,8 N/kg.</li>
-          <li>Moyen de s’en souvenir : <strong>« plus loin, c’est le carré qui compte »</strong>. Idée fausse : « le plus gros attire plus fort ». Vrai : les deux forces ont la même valeur.</li></ul></>,
+      retenir: <><SvgForcesCarte/><ul style={puces}><li>Deux corps (ponctuels ou à répartition sphérique de masse) s’attirent avec des forces de <strong>même valeur</strong> et de sens opposés : <strong>F = G × m<sub>A</sub> × m<sub>B</sub> ÷ d²</strong>. Doubler d divise F par 4.</li><li>Idée fausse : « le plus gros attire plus fort » : les deux forces ont la même valeur.</li></ul></> ,
       texte: <>Un astronaute de masse <strong>70 kg</strong> va de la Terre à la Lune, où l’intensité de pesanteur est plus petite que sur Terre. On rappelle que le poids est <strong>P = m × g</strong>.</>,
       tache: { type: 'qcm', q: 'Sur la Lune, la masse de l’astronaute et son poids sont :', ...QCM.masse,
         expl: 'La masse est la même partout (c’est la quantité de matière) ; le poids P = m × g dépend de l’astre : plus petit sur la Lune.', indice: 'Quelle grandeur dépend de g : la masse ou le poids ?' } },
@@ -82,13 +76,8 @@ export function SimulationGravitation() {
         pieges: [[PG.PL / 70, 'C’est l’intensité de pesanteur g (en N/kg) : le poids est P = m × g = 70 × g.'], [70 * M.gAlt(TE.M, TE.R), 'C’est le poids sur la Terre : utilisez la masse et le rayon de la Lune.']],
         calcul: () => ['g = 6,67×10⁻¹¹ × 7,35×10²² ÷ (1,74×10⁶)² = 4,90×10¹² ÷ 3,03×10¹² = 1,62 N/kg.', 'P = 70 × 1,62 = 113 N.'], expl: 'P = 70 × 1,62 ≈ 113 N (contre 687 N sur la Terre).', indice: 'Calculez g = G × M ÷ R² avec les données de la Lune, puis multipliez par la masse 70 kg.' } },
     { id: 'alt', titre: 'À 400 km d’altitude', focus: ['scene'],
-      retenirTitre: 'À retenir : masse et poids',
-      retenir: <>
-        <SvgPoidsCarte/>
-        <ul style={puces}>
-          <li>La <strong>masse</strong> m (en kg) ne dépend pas du lieu ; le <strong>poids</strong> P = m × g (en N) dépend de l’astre, car g = G × M ÷ R² en dépend.</li>
-          <li>Exemple de la simulation : 70 kg sur la Terre, P ≈ 687 N ; 70 kg sur la Lune, P ≈ 113 N.</li>
-          <li>Moyen de s’en souvenir : <strong>« la masse voyage, le poids change »</strong>. Idée fausse : « le poids se mesure en kilogrammes ». Vrai : en newtons.</li></ul></>,
+      retenirTitre: 'À retenir : masse, poids et altitude',
+      retenir: <><SvgPoidsCarte/><ul style={puces}><li>La <strong>masse</strong> m (kg) ne dépend pas du lieu ; le <strong>poids</strong> P = m × g (N) dépend de l’astre : g = G × M ÷ R² au sol, G × M ÷ (R + h)² à l’altitude h (il diminue, sans s’annuler).</li><li><strong>« La masse voyage, le poids change. »</strong></li></ul></> ,
       texte: <>Un satellite est à l’altitude <strong>h = 400 km</strong> au-dessus de la Terre. Sa distance au centre de la Terre est <strong>R + h = 6,37×10⁶ + 4,0×10⁵ = 6,77×10⁶ m</strong>. L’intensité de pesanteur à cette altitude est <strong>g = G × M ÷ (R + h)²</strong> (M = 5,97×10²⁴ kg).</>,
       tache: { type: 'num', q: 'Intensité de pesanteur à 400 km d’altitude, en N/kg', unite: 'N/kg', vrai: PG.gH, tol: 0.03, affiche: v => nbf(v, 1), cs: 3,
         pieges: [[PG.gT, 'C’est la valeur au sol : à 400 km, la distance au centre est R + h, pas R.'], [M.G * TE.M / (TE.R * TE.R + 4.0e5 * 4.0e5), 'Il faut élever au carré la somme R + h, et non R² + h².']],
@@ -98,13 +87,6 @@ export function SimulationGravitation() {
       tache: { type: 'qcm', q: 'À cette altitude, par rapport à sa valeur au sol, l’intensité de pesanteur g est :', ...QCM.alt,
         expl: 'g = 8,7 N/kg, soit 89 % de 9,8 N/kg : la gravitation agit encore presque autant. Les astronautes flottent parce que la station et eux tombent ensemble autour de la Terre, pas parce que g est nul.', indice: 'Comparez les deux valeurs données : 8,69 et 9,81 N/kg. Quel pourcentage cela représente-t-il ?' } },
     { id: 'fin', titre: 'Bilan', focus: [],
-      retenirTitre: 'À retenir : g et l’altitude',
-      retenir: <>
-        <SvgAltitudeCarte/>
-        <ul style={puces}>
-          <li>g = G × M ÷ (R + h)² <strong>diminue</strong> quand l’altitude h augmente, mais n’est pas nul : à 400 km, il vaut encore près de 90 % de sa valeur au sol.</li>
-          <li>Exemple de la simulation : 9,8 N/kg au sol, 8,7 N/kg à 400 km d’altitude.</li>
-          <li>Moyen de s’en souvenir : <strong>« flotter n’est pas échapper à la gravitation »</strong>. Idée fausse : « loin de la Terre, il n’y a plus de pesanteur ». Vrai : g diminue seulement comme 1/(R + h)².</li></ul></>,
       texte: <>Vous savez calculer la force gravitationnelle entre deux corps, l’intensité de pesanteur à la surface d’un astre et à une altitude, et le poids d’un objet, en le distinguant de sa masse. Explorez avec différents astres, ou relevez les défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
