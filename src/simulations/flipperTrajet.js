@@ -50,6 +50,8 @@ export function trajet({ m, h, deg, f, v0 }) {
       if (tt >= tV) break;
     }
     const last = frames[frames.length - 1]; res.xLand = last.x;
+    res.xLandReel = xT + vx * tV;                                  // point de chute réel, même au-delà de la scène (X_MAX)
+    res.horsScene = res.xLandReel > X_MAX + 1e-9;
   } else if (aDn > 1e-9) {
     res.issue = 'redescend';
     const tR = Math.sqrt(2 * sStop / aDn);

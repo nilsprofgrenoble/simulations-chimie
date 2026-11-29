@@ -7,7 +7,7 @@ import * as M from "./osrModele";
 // courbe de résonance (amplitude en fonction de la fréquence d'excitation) cliquable.
 const BLEU = '#0369a1', ORANGE = '#ea580c', GRIS = '#475569', VERT = '#15803d', VIOLET = '#7c3aed', ROUGE = '#dc2626';
 export const COUL = { A: BLEU, fe: ORANGE, res: VIOLET, bande: VERT };
-const ECH = 6;            // pixels par centimètre
+const ECH = 4;            // pixels par centimètre (à Q = 10 la résonance atteint ±10 cm : le ressort reste visible)
 const YS = 74, YM = 178;  // positions de repos : plaque-support et masse
 
 function zig(x, y1, y2, n = 9, amp = 13) {
