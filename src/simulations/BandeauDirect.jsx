@@ -62,7 +62,7 @@ function Attente({ titre, onMasquer }) {
       <div aria-hidden="true" style={{ display: 'flex', gap: 10, marginTop: 22 }}>
         {[0, 1, 2].map(k => <span key={k} className="dir-point" style={{ width: 12, height: 12, borderRadius: 99, background: '#fff', animationDelay: `${k * 0.2}s` }} />)}
       </div>
-      <div style={{ fontSize: 15, opacity: .75, margin: '22px 0 18px', maxWidth: 280 }}>Garde ton téléphone ouvert et regarde le tableau.</div>
+      <div style={{ fontSize: 15, opacity: .75, margin: '22px 0 18px', maxWidth: 300 }}>Garde ton téléphone ouvert et regarde le tableau. Si c’était la dernière question, ton bilan s’affichera ici dès que ton prof terminera la séance.</div>
       <PseudoRapide />
       <button type="button" onClick={onMasquer} style={{ marginTop: 26, background: 'transparent', color: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(255,255,255,.4)', borderRadius: 14, padding: '9px 16px', fontSize: 14, cursor: 'pointer' }}>Revenir au site (jusqu’à la prochaine question)</button>
       </div>
