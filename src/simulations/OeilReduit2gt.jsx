@@ -108,7 +108,7 @@ export function SimulationOeilReduit() {
       retenirTitre: 'Taille de l’image : la règle de Thalès',
       retenir: <><FicheThales /><FormuleThales />
         <ul style={liste}>
-          <li><strong>Grandissement</strong> = A′B′ ÷ AB = OA′ ÷ OA : ici il est plus petit que 1, l’image est plus petite que l’objet.</li>
+          <li><strong>Grandissement</strong> = A′B′ ÷ AB = OA′ ÷ OA : s’il est plus petit que 1, l’image est plus petite que l’objet.</li>
           <li><strong>Phrase-clé : deux fois plus loin, une image deux fois plus petite.</strong> Les longueurs sont dans la même unité.</li>
         </ul>{renvoi}</> },
     { id: 'accommoder', titre: 'Rendre l’image nette', focus: ['scene', 'reglage'],

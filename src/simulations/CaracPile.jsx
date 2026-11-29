@@ -126,7 +126,7 @@ export function SimulationCaracPile() {
           <li>La <strong>tension à vide U₀</strong> est la tension aux bornes de la pile quand I = 0 (interrupteur ouvert).</li>
           <li>La caractéristique U = f(I) d’une pile est une droite <strong>affine décroissante</strong> : plus la pile débite, plus U <strong>baisse</strong>.</li>
           <li>Une <strong>source idéale</strong> a une caractéristique <strong>horizontale</strong> (U = U₀, r = 0).</li>
-          <li><strong>Hypothèse :</strong> U₀ et r constants (en réalité, r augmente quand la pile s’use) ; ici pile plate 4,5 V : U₀ = 4,43 V, r = 5,0 Ω.</li>
+          <li><strong>Hypothèse :</strong> U₀ et r constants (en réalité, r augmente quand la pile s’use) .</li>
         </ul>
       </>,
       texte: <>La régression linéaire donne la droite U = a·I + b. L’<strong>ordonnée à l’origine</strong> b est la tension à vide <strong>U₀</strong> ; le coefficient directeur a est négatif, et <strong>r = −a</strong> est la <strong>résistance interne</strong> de la pile (en Ω). Donc <strong>U = U₀ − r × I</strong>.
@@ -187,12 +187,8 @@ export function SimulationCaracPile() {
       retenir: <>
         <SchemaUsee/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Mêmes conditions</strong> (R = 22 Ω, U₀ = 4,2 V) : pile neuve (r = 1 Ω), U ≈ 4,0 V ; pile usée (r = 25 Ω), U ≈ 2,0 V.</li>
           <li>Une pile usée garde presque la même tension à vide, mais sa <strong>résistance interne augmente beaucoup</strong> : dès qu’elle débite, la tension à ses bornes <strong>s’effondre</strong>.</li>
           <li><strong>Conséquence :</strong> on ne teste pas une pile avec un voltmètre à vide seulement ; il faut la tester <strong>en charge</strong>.</li>
-          <li>Pile réelle : <strong>U = U₀ − r × I</strong> ; U₀ = tension à vide ; r = résistance interne = −pente.</li>
-          <li>Modèle : <strong>source idéale U₀ en série avec r</strong> ; source idéale : r = 0, U constante.</li>
-          <li>Pertes dans la pile : P<sub>th</sub> = r × I² ; rendement η = {avecIndices('frac(U|U₀)')}.</li>
           <li><strong>Méthode :</strong> convertir I en A, calculer la chute r × I (ou {avecIndices('frac(U₀ − U|I)')}), conclure avec l’unité.</li>
           <li><strong>Pièges :</strong> additionner au lieu de soustraire ; oublier le carré de I ; confondre U₀ et U en charge.</li>
         </ul>

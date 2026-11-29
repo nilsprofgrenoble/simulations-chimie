@@ -161,7 +161,7 @@ export function SimulationPuissanceJoule() {
           </tbody>
         </table>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Méthode :</strong> pour un coût, mettre P en <strong>kW</strong> et Δt en <strong>h</strong> : énergie (kWh) = P × Δt ; coût = énergie × tarif (0,20 €/kWh).</li>
+          <li><strong>Méthode :</strong> pour un coût, mettre P en <strong>kW</strong> et Δt en <strong>h</strong> : énergie (kWh) = P × Δt ; coût = énergie × tarif.</li>
           <li><strong>Hypothèses :</strong> secteur 220 V en régime continu, tarif constant.</li>
           <li><strong>Pièges :</strong> garder les minutes ou les W ; multiplier au lieu de diviser (I = {avecIndices('frac(P|U)')}).</li>
         </ul>
@@ -192,7 +192,7 @@ export function SimulationPuissanceJoule() {
           <li>Dans un <strong>conducteur ohmique</strong>, tout le travail électrique reçu est converti en <strong>transfert thermique</strong> (effet Joule).</li>
           <li>L’intensité est <strong>au carré</strong> : I × 2 donne P × 4. Le carré ne porte que sur I, pas sur R.</li>
           <li><strong>Lignes à haute tension :</strong> pour transporter P = U × I, augmenter U diminue I ; les pertes r × I² chutent (U × 4 donne I ÷ 4 et pertes ÷ 16).</li>
-          <li><strong>Hypothèses :</strong> résistance constante, régime continu, ligne simplifiée de 0,1 Ω/km.</li>
+          <li><strong>Hypothèses :</strong> résistance constante, régime continu, ligne simplifiée.</li>
         </ul>
       </>,
       texte: <>Les câbles ne sont pas parfaits : ils ont une petite résistance (≈ 0,1 Ω/km) et dissipent de l’énergie par <strong>effet Joule</strong> : P<sub>perdue</sub> = r × I². Pour transporter une puissance P = U × I, on peut garder P en <strong>augmentant U</strong> : l’intensité I = {avecIndices('frac(P|U)')} <strong>diminue</strong>, et les pertes diminuent comme I². D’où les lignes à <strong>400 000 V</strong> ! Essayez 100 kV puis 400 kV.</>,
@@ -225,8 +225,8 @@ export function SimulationPuissanceJoule() {
         <SchemaCalo/>
         <Formule><msub><mi>W</mi><mtext>élec</mtext></msub><mo>=</mo><mi>U</mi><mo>×</mo><mi>I</mi><mo>×</mo><mi>Δ</mi><mi>t</mi><mspace width="1.5em"/><mi>Q</mi><mo>=</mo><mi>m</mi><mo>×</mo><mi>C</mi><mo>×</mo><mi>Δ</mi><mi>θ</mi></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Résistance chauffante dans <strong>0,2 kg d’eau</strong> : l’énergie électrique reçue W<sub>élec</sub> est comparée à celle reçue par l’eau Q (C<sub>eau</sub> ≈ 4 180 J·kg⁻¹·K⁻¹).</li>
-          <li>On observe <strong>Q {'<'} W<sub>élec</sub></strong> : le rendement est inférieur à 1, car le récipient, la résistance et le thermomètre (40 J·K⁻¹) s’échauffent et l’air ambiant reçoit de la chaleur.</li>
+          <li>Résistance chauffante dans de l’eau : l’énergie électrique reçue W<sub>élec</sub> est comparée à celle reçue par l’eau Q (C<sub>eau</sub> ≈ 4 180 J·kg⁻¹·K⁻¹).</li>
+          <li>On observe <strong>Q {'<'} W<sub>élec</sub></strong> : le rendement est inférieur à 1, car le récipient, la résistance et le thermomètre s’échauffent et l’air ambiant reçoit de la chaleur.</li>
           <li><strong>Méthode :</strong> calculer W<sub>élec</sub>, calculer Q, puis η = {avecIndices('frac(Q|W)')}<sub>élec</sub>.</li>
         </ul>
       </>,
@@ -242,9 +242,6 @@ export function SimulationPuissanceJoule() {
       retenir: <>
         <SchemaBilan/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>P = {avecIndices('frac(W|Δt)')}</strong> (W) ; <strong>P<sub>élec</sub> = U × I</strong> ; W<sub>élec</sub> = U × I × Δt ; 1 kWh = 3,6 × 10⁶ J.</li>
-          <li><strong>Effet Joule</strong> : P = R × I², Q = R × I² × Δt ; pertes en ligne ↓ quand U ↑ et I ↓.</li>
-          <li><strong>Rendement</strong> η = {avecIndices('frac(énergie utile|énergie consommée)')} = {avecIndices('frac(P_utile|P_consommée)')} ≤ 1 ; calorimètre : Q = m × C × Δθ.</li>
           <li><strong>Méthode :</strong> convertir (kW, h, kg, K), appliquer la relation, vérifier l’ordre de grandeur et l’unité.</li>
           <li><strong>Pièges :</strong> oublier le carré de I ; rendement inversé ; mélanger W (travail) et W (watt).</li>
         </ul>

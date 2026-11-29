@@ -180,7 +180,7 @@ export function SimulationGazParfait() {
         <SvgCarteRho/>
         <ul style={ULS}>
           <li><strong>ρ = frac(P × M|R × T)</strong> avec M en kg·mol⁻¹.</li>
-          <li>Air à 20 °C sous 1,013 bar : ρ ≈ 1,2 kg·m⁻³. À pression fixée, ρ diminue quand T augmente : le gaz chaud est plus dilué.</li>
+          <li>À pression fixée, ρ diminue quand T augmente : le gaz chaud est plus dilué.</li>
           <li>Moyen de s’en souvenir : <strong>« gaz chaud = gaz dilué »</strong>. Idée fausse : « la masse volumique d’un gaz est toujours la même ». Vrai : elle dépend de P, de T et de la nature du gaz (M).</li>
         </ul></>,
       texte: <>Le gaz parfait est un modèle. Le graphique compare, pour 1,00{NB}mol de dioxyde de carbone à 20{NB}°C (293{NB}K), la pression prévue par P × V = n × R × T (trait plein) et des valeurs fournies pour le gaz réel (tirets ; allure qualitative, valeurs approchées calculées avec un modèle plus complet, hors programme). Sur le palier horizontal, la pression ne change plus quand le volume diminue : le gaz se liquéfie.</>,
