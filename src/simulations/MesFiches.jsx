@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cardStyle, KIT, styleBouton, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
@@ -26,8 +26,9 @@ function useFiches() {
 }
 
 // Une fiche de révision = une simulation : bandeau titre, schéma de la simulation, puis les points à retenir dans l'ordre du parcours
-function FicheSim({ g, couleur, coche, bascule, naviguer, impression }) {
+function FicheSim({ g, couleur, coche, bascule, naviguer }) {
   const fig = lireFigure(g.sim);
+  const [ouvert, setOuvert] = useState(false);   // repliée par défaut : titre, petit schéma et liste des points ; la fiche entière s'ouvre à la demande
   const corps = (
     <>
       {fig && <img className="fiche-figure" src={fig} alt={`Schéma de la simulation : ${g.nom}`} />}
@@ -39,11 +40,6 @@ function FicheSim({ g, couleur, coche, bascule, naviguer, impression }) {
           </li>))}
       </ol>
     </>);
-  if (impression) return (
-    <section className={`fiche-feuille ${g.L.length >= 4 ? 'fiche-longue' : 'fiche-courte'}`} style={{ '--c': couleur }}>
-      <header><span className="fiche-feuille-niv">{g.libNiv}</span> {g.chapLabel}<h2>{g.nom}</h2></header>
-      {corps}
-    </section>);
   return (
     <article data-fiche={g.sim} className="fiche-ecran" style={{ '--c': couleur, borderColor: coche ? couleur : '#d5dfeb', boxShadow: coche ? `0 0 0 2px ${couleur}44` : undefined }}>
       <label className="fiche-ecran-tete">
@@ -54,34 +50,106 @@ function FicheSim({ g, couleur, coche, bascule, naviguer, impression }) {
         </span>
         <span aria-hidden="true" style={{ fontSize: 18 }}>❤️</span>
       </label>
-      <div className="fiche-ecran-corps">{corps}</div>
-      <div style={{ textAlign: 'right', padding: '0 14px 10px' }}>
+      {ouvert
+        ? <div className="fiche-ecran-corps">{corps}</div>
+        : <div className="fiche-ecran-resume" onClick={() => setOuvert(true)}>
+            {fig && <img src={fig} alt="" />}
+            <ol>{g.L.map(f => <li key={f.cle}>{f.etape || 'À retenir'}</li>)}</ol>
+          </div>}
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 14px 10px' }}>
+        <button type="button" data-fiche-bascule aria-expanded={ouvert} onClick={() => setOuvert(o => !o)} style={{ background: 'none', border: 'none', color: '#0b4f94', fontWeight: 700, fontSize: 13, cursor: 'pointer', padding: 0 }}>{ouvert ? 'Replier ▲' : `Lire les ${g.L.length} points ▼`}</button>
         <button type="button" onClick={() => naviguer(g.sim)} style={{ background: 'none', border: 'none', color: couleur, fontWeight: 700, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Revoir la simulation ▶</button>
       </div>
     </article>);
 }
 
-// Feuille imprimée : visible seulement à l'impression (voir index.css), une fiche par simulation
+// Tuile imprimée : une simulation, très compacte (tailles en « em » pour pouvoir réduire toute la feuille d'un coup)
+function TuileImpression({ g, couleur, sansChapitre, de = 0, a, suite = false }) {
+  const fig = suite ? null : lireFigure(g.sim);
+  const points = g.L.slice(de, a === undefined ? g.L.length : a);
+  return (
+    <section className="fp-tuile" data-tuile style={{ '--c': couleur }}>
+      {!sansChapitre && !suite && <div className="fp-chap">{g.libNiv} · {g.chapLabel}</div>}
+      <h2 className={suite ? 'fp-suite' : undefined}>{g.nom}{suite ? ' (suite)' : ''}</h2>
+      {fig && <img className="fp-fig" src={fig} alt="" />}
+      <ol style={{ counterReset: `pt ${de}` }}>
+        {points.map(f => (
+          <li key={f.cle}>
+            <div className="fp-pt-titre">{f.etape || 'À retenir'}</div>
+            <div className="fp-corps" dangerouslySetInnerHTML={{ __html: f.html }} />
+          </li>))}
+      </ol>
+    </section>);
+}
+
+// Feuille imprimée (visible seulement à l'impression, voir index.css) : les simulations sont mesurées hors écran, puis rangées en colonnes
+// de deux colonnes par page A4, en réduisant la taille du texte au besoin pour que le tout tienne sur 2 pages (un recto-verso).
 function ZoneImpression({ groupes, identifiant, livret }) {
   const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const mesRef = useRef(null);
+  const [plan, setPlan] = useState(null);
+  const [tick, setTick] = useState(0);
+  const cle = groupes.map(g => `${g.sim}:${g.L.length}`).join('|') + (livret ? '#L' : '');
+  useLayoutEffect(() => {
+    const mes = mesRef.current;
+    if (!mes || !groupes.length) { setPlan(null); return; }
+    const mm = v => { const d = document.createElement('div'); d.style.cssText = `position:absolute;height:${v}mm;width:1px`; mes.appendChild(d); const h = d.getBoundingClientRect().height; d.remove(); return h; };
+    const hCol = mm(263), ecart = mm(2.5);
+    const tuiles = [...mes.querySelectorAll('[data-tuile]')];
+    const tout = i => ({ i, de: 0, a: groupes[i].L.length, suite: false });
+    const essai = (fz, nCols) => {   // tuiles entières, rangées au premier endroit où elles tiennent
+      mes.style.setProperty('--fz', String(fz));
+      const hs = tuiles.map(t => t.getBoundingClientRect().height + ecart);
+      const bas = new Array(nCols).fill(0), cols = Array.from({ length: nCols }, () => []);
+      for (let i = 0; i < hs.length; i++) {
+        const k = bas.findIndex(b => b + hs[i] <= hCol + ecart + 0.5);
+        if (k < 0) return null;
+        bas[k] += hs[i]; cols[k].push(tout(i));
+      }
+      return cols;
+    };
+    const essaiCoupe = (fz, nCols) => {   // si une fiche est trop haute pour une colonne : on la coupe entre deux points, à la suite
+      mes.style.setProperty('--fz', String(fz));
+      const cols = Array.from({ length: nCols }, () => []);
+      let col = 0, bas = 0;
+      for (let i = 0; i < tuiles.length; i++) {
+        const t = tuiles[i].getBoundingClientRect(), ol = tuiles[i].querySelector('ol'), lis = [...ol.children].map(li => li.getBoundingClientRect().height);
+        const tete = ol.getBoundingClientRect().top - t.top, queue = t.bottom - ol.getBoundingClientRect().bottom, suiteTete = fz * 1.333 * 2.6;
+        let j = 0, premier = true;
+        while (j < lis.length) {
+          let usage = (premier ? tete : suiteTete) + queue, k = j;
+          while (k < lis.length && bas + usage + lis[k] <= hCol + 0.5) { usage += lis[k]; k++; }
+          if (k === j) { if (bas === 0) return null; col++; bas = 0; if (col >= nCols) return null; continue; }
+          cols[col].push({ i, de: j, a: k, suite: !premier });
+          bas += usage + ecart; j = k; premier = false;
+          if (j < lis.length) { col++; bas = 0; if (col >= nCols) return null; }
+        }
+      }
+      return cols;
+    };
+    let res = null;
+    for (let pages = 2; !res && pages <= 12; pages += 2)
+      for (let fz = 9.5; fz >= 6.2 - 1e-9; fz -= 0.25) { const cols = essai(fz, pages * 2) || essaiCoupe(fz, pages * 2); if (cols) { res = { fz, cols, pages }; break; } }
+    if (!res) res = { fz: 6.2, cols: essaiCoupe(6.2, 24) || [], pages: 12 };
+    setPlan(res);
+  }, [cle, tick]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const couleurDe = g => COULEUR[g.niv] || COULEUR.autre;
+  const titre = livret ? `Livret de révision · ${livret.label.replace(/^[^\p{L}\p{N}]+/u, '')} (${livret.libNiv})` : 'Mes fiches de révision';
+  const pages = plan ? Array.from({ length: plan.pages }, (_, p) => plan.cols.slice(2 * p, 2 * p + 2)).filter((cols, p) => p < 2 || cols.some(c => c.length)) : [];
   return createPortal(
-    <div className="fiches-print" aria-hidden="true">
-      {livret ? (
-        <section className="fiches-print-couverture" style={{ '--c': COULEUR[livret.niv] || COULEUR.autre }}>
-          <div className="fpc-marque">Paillasse virtuelle</div>
-          <div className="fpc-type">Livret de révision</div>
-          <h1>{livret.label.replace(/^[^\p{L}\p{N}]+/u, '')}</h1>
-          <div className="fpc-niv">{livret.libNiv}</div>
-          <ol className="fpc-sommaire">
-            {groupes.map(g => <li key={g.sim}><b>{g.nom}</b><span>{g.L.length} point{g.L.length > 1 ? 's' : ''} à retenir</span></li>)}
-          </ol>
-          <div className="fpc-pied">{identifiant ? `${identifiant} · ` : ''}{date}</div>
-        </section>) : (
-        <header className="fiches-print-entete">
-          <div><b>Paillasse virtuelle</b> · Mes fiches de révision</div>
-          <div>{identifiant ? `${identifiant} · ` : ''}{date}</div>
-        </header>)}
-      {groupes.map(g => <FicheSim key={g.sim} g={g} couleur={COULEUR[g.niv] || COULEUR.autre} coche={false} bascule={() => {}} naviguer={() => {}} impression />)}
+    <div className="fiches-print" aria-hidden="true" onLoadCapture={() => setTick(t => t + 1)}>
+      <div className="fp-mesure" ref={mesRef}>
+        {groupes.map(g => <TuileImpression key={g.sim} g={g} couleur={couleurDe(g)} sansChapitre={!!livret} />)}
+      </div>
+      <div className="fp-pages" style={plan ? { '--fz': plan.fz } : undefined}>
+        {pages.map((cols, p) => (
+          <section className="fp-page" key={p}>
+            <div className="fp-tete"><span><b>Paillasse virtuelle</b> · {titre}</span><span>{identifiant ? `${identifiant} · ` : ''}{date} · page {p + 1}/{pages.length}</span></div>
+            <div className="fp-cols">
+              {cols.map((col, k) => <div className="fp-col" key={k}>{col.map(m => <TuileImpression key={`${m.i}-${m.de}`} g={groupes[m.i]} couleur={couleurDe(groupes[m.i])} sansChapitre={!!livret} de={m.de} a={m.a} suite={m.suite} />)}</div>)}
+            </div>
+          </section>))}
+      </div>
     </div>, document.body);
 }
 
@@ -271,7 +339,7 @@ export function SimulationFiches({ naviguer }) {
                       </div>
                     </div>
                   : <div style={{ margin: '0 0 10px', fontSize: 13.5, color: '#166534' }}>✅ Livret complet pour ce thème : tu peux l’imprimer.</div>}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 420px), 1fr))', gap: 14, alignItems: 'start' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 12, alignItems: 'start' }}>
                   {ordreDuThème(c).map(g => <FicheSim key={g.sim} g={g} couleur={COULEUR[g.niv] || COULEUR.autre} coche={choisies.has(g.sim)} bascule={() => bascule(g.sim)} naviguer={naviguer} />)}
                 </div>
               </section>);
