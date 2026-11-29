@@ -8,7 +8,12 @@ export * from './directCalculs';
 // ── Serveur : professeur (tables, réservées au professeur de la classe) ──
 const REP = { Prefer: 'return=representation' };
 export const seanceActive = async classeId => (await rest(`direct_seances?select=id,titre,cree_le&classe_id=eq.${classeId}&active=eq.true`))[0] || null;
-export const creerSeance = async (classeId, titre) => (await rest('direct_seances', { method: 'POST', corps: { classe_id: classeId, titre }, entetes: REP }))[0];
+export const creerSeance = async (classeId, titre, brouillon = false) => (await rest('direct_seances', { method: 'POST', corps: { classe_id: classeId, titre, ...(brouillon ? { preparee: true } : {}) }, entetes: REP }))[0];
+// Séances préparées à l'avance (supabase/31) : invisibles des élèves tant qu'elles ne sont pas lancées
+export const seancesPreparees = classeId => rest(`direct_seances?select=id,titre,cree_le,preparee,prevue_le,direct_questions(count)&classe_id=eq.${classeId}&preparee=eq.true&order=prevue_le.asc.nullslast,cree_le.asc`);
+export const lancerSeance = async id => (await rest(`direct_seances?id=eq.${id}`, { method: 'PATCH', corps: { preparee: false }, entetes: REP }))[0];
+export const majSeance = async (id, corps) => (await rest(`direct_seances?id=eq.${id}`, { method: 'PATCH', corps, entetes: REP }))[0];
+export const supprimerSeance = id => rest(`direct_seances?id=eq.${id}`, { method: 'DELETE' });
 export const terminerSeance = id => rest(`direct_seances?id=eq.${id}`, { method: 'PATCH', corps: { active: false } });
 export const questionsDe = seanceId => rest(`direct_questions?select=*&seance_id=eq.${seanceId}&order=ordre.asc,maj.asc`);
 export const ajouterQuestion = async (seanceId, q) => (await rest('direct_questions', { method: 'POST', corps: { seance_id: seanceId, ...q }, entetes: REP }))[0];
@@ -22,7 +27,7 @@ export const repondre = (questionId, { choix = null, valeur = null }) =>
   rest('rpc/direct_repondre', { method: 'POST', corps: { p_question: questionId, p_choix: choix, p_valeur: valeur } });
 
 // ── Bilans de fin de séance (supabase/28) : étoiles et conseils « à retravailler », calculés par le serveur quand la séance est terminée ──
-export const seancesTerminees = classeId => rest(`direct_seances?select=id,titre,cree_le&classe_id=eq.${classeId}&active=eq.false&order=cree_le.desc&limit=15`);
+export const seancesTerminees = classeId => rest(`direct_seances?select=id,titre,cree_le&classe_id=eq.${classeId}&active=eq.false&preparee=eq.false&order=cree_le.desc&limit=15`);
 export const bilansDeSeance = seanceId => rest(`direct_bilans?select=user_id,nb_questions,nb_repondues,nb_justes,etoiles,temps_justes_s&seance_id=eq.${seanceId}`);
 export const conseilsDeSeance = seanceId => rest(`direct_a_revoir?select=id,user_id,chapitre,theme,nb_reponses,nb_ratees,retire&seance_id=eq.${seanceId}&order=id.asc`);
 export const retirerConseil = (id, retire) => rest(`direct_a_revoir?id=eq.${id}`, { method: 'PATCH', corps: { retire } });

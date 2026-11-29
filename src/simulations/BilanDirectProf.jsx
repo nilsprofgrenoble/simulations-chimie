@@ -40,7 +40,7 @@ export function BilanDirectProf({ classeId, eleves, rafraichir }) {
           <div><button type="button" onClick={() => setProjete(true)} style={{ border: '1.5px solid #cbd5e1', background: '#fff', borderRadius: 10, padding: '6px 14px', fontWeight: 700, cursor: 'pointer' }}>Projeter le classement</button></div>
         </div>)}
       {projete && data?.top?.length > 0 && (
-        <div role="dialog" aria-modal="true" aria-label="Classement projeté" onClick={() => setProjete(false)} style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#fff', padding: 'clamp(16px, 4vw, 64px)', overflow: 'auto', boxSizing: 'border-box' }}>
+        <div role="dialog" aria-modal="true" aria-label="Classement projeté" onClick={() => setProjete(false)} style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#fff', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', overflow: 'auto', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div style={{ maxWidth: 900, margin: '0 auto' }}><ClassementDirect lignes={data.top} gros /></div>
           <button type="button" onClick={() => setProjete(false)} style={{ position: 'fixed', right: 14, bottom: 14, border: '1.5px solid #cbd5e1', background: '#fff', borderRadius: 10, padding: '8px 16px', fontWeight: 700, cursor: 'pointer' }}>Fermer</button>
         </div>)}

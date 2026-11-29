@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
@@ -7,7 +8,7 @@ import { FigureDirect } from "./DirectFigures";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
-  seanceActive, creerSeance, terminerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
+  seanceActive, creerSeance, terminerSeance, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « QUESTIONS EN DIRECT » du suivi professeur (supabase/26-questions-direct.sql).
@@ -113,15 +114,15 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   }, [onFermer, occupe, avancer, onPrec, onDonnee]);
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
-  return (
-    <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(16px, 3vw, 48px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 24 }}>
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 28 }}>
       {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, 1.8vw, 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
       {restant !== null && (
         <div data-compte-a-rebours aria-live="off" style={{ position: 'fixed', top: 14, right: 18, zIndex: 3001, textAlign: 'right' }}>
           <div style={{ fontSize: 'clamp(34px, 5vw, 72px)', fontWeight: 900, lineHeight: 1, color: restant <= 10 ? '#b91c1c' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{restant === 0 ? 'Temps écoulé' : horloge(restant)}</div>
           <div style={{ marginTop: 6, width: 'clamp(120px, 14vw, 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
         </div>)}
-      <div style={{ display: 'grid', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, 2.4vw, 36px)', alignItems: 'start' }}>
+      <div style={{ display: 'grid', marginTop: 'auto', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, 2.4vw, 36px)', alignItems: 'start' }}>
         <div style={{ fontSize: q.figure ? 'clamp(22px, 2.7vw, 40px)' : 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</div>
         {q.figure && <FigureDirect cle={q.figure} largeurMax={620} />}
       </div>
@@ -134,7 +135,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
         </div>)}
       {q.type === 'num' && !resultats && <p style={{ fontSize: 'clamp(22px, 3vw, 40px)', color: GRIS, margin: 0 }}>Réponds sur ton téléphone ou ton ordinateur{q.unite ? <> (en <b>{q.unite}</b>)</> : ''}.</p>}
       {q.etat === 'ouverte' && (
-        <div aria-live="polite" style={{ marginTop: 'auto' }}>
+        <div aria-live="polite">
           <div style={{ fontSize: 'clamp(24px, 3vw, 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
           <div style={{ height: 22, background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
         </div>)}
@@ -158,6 +159,42 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
             <button type="button" onClick={() => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); } catch { /* plein écran refusé */ } }} style={styleBouton(false, GRIS)}>Plein écran</button>
             <button type="button" onClick={onFermer} style={styleBouton(false, GRIS)}>Quitter (Échap)</button>
           </div>)}
+    </div>, document.body);
+}
+
+// ── Aperçu de la question et de son corrigé (écran du professeur seulement, à ne pas projeter) ──
+function ApercuQuestion({ q }) {
+  const tol = q.type === 'num' ? (q.tol_abs > 0 && !(q.tol_rel > 0) ? `± ${ecrireNombre(q.tol_abs)}` : `± ${ecrireNombre(Math.round(q.tol_rel * 1000) / 10)} %`) : '';
+  return (
+    <div data-apercu-question style={{ marginTop: 8, padding: '10px 14px', background: '#f8fafc', border: '1px dashed #94a3b8', borderRadius: 12, display: 'grid', gap: 8, fontSize: 14.5 }}>
+      <b style={{ color: GRIS, fontSize: 13 }}>Aperçu (visible de vous seul)</b>
+      {q.figure && <FigureDirect cle={q.figure} largeurMax={420} />}
+      {q.donnee && <div><b>Formule donnée</b> <i style={{ color: GRIS }}>({q.donnee_visible ? 'affichée aux élèves' : 'masquée par défaut, à montrer en un clic'})</i> : <TexteDirect t={q.donnee} /></div>}
+      {q.type === 'qcm'
+        ? <ol type="A" style={{ margin: 0, paddingLeft: 24, display: 'grid', gap: 3 }}>{q.choix.map((c, i) => <li key={i} style={i === q.bonne ? { color: VERT, fontWeight: 800 } : undefined}><TexteDirect t={c} />{i === q.bonne ? ' ✓' : ''}</li>)}</ol>
+        : <div><b style={{ color: VERT }}>Réponse attendue : {ecrireNombre(q.attendue)}{q.unite ? ` ${q.unite}` : ''}</b> <span style={{ color: GRIS }}>(tolérance {tol})</span></div>}
+      {q.explication ? <div style={{ background: '#fff', borderRadius: 10, padding: '8px 12px', border: `1px solid ${KIT.bord}` }}><b>Corrigé</b><CorrectionDirect t={q.explication} /></div> : <i style={{ color: GRIS }}>Pas de corrigé rédigé pour cette question.</i>}
+    </div>);
+}
+
+// ── Séances préparées à l'avance (brouillons) ──
+function Brouillons({ liste, onOuvrir, onLancer, onSupprimer, occupe }) {
+  if (!liste?.length) return null;
+  return (
+    <div data-brouillons style={{ ...styleBoite, display: 'grid', gap: 8, maxWidth: 640, marginTop: 12 }}>
+      <b style={{ fontSize: 16 }}>Séances préparées</b>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
+        {liste.map(b => {
+          const n = b.direct_questions?.[0]?.count ?? 0;
+          return (
+            <li key={b.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
+              <span style={{ flex: '1 1 220px' }}><b>{b.titre}</b><br /><span style={{ color: GRIS, fontSize: 13.5 }}>{n} question{n > 1 ? 's' : ''}{b.prevue_le ? ` · prévue le ${new Date(b.prevue_le + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}</span></span>
+              <button type="button" onClick={() => onOuvrir(b)} disabled={occupe} style={stylePetitBouton(false, ACCENT)}>Modifier / relire</button>
+              <button type="button" onClick={() => onLancer(b)} disabled={occupe || n === 0} style={stylePetitBouton(true, VERT)}>Lancer</button>
+              <button type="button" onClick={() => onSupprimer(b)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>
+            </li>);
+        })}
+      </ul>
     </div>);
 }
 
@@ -338,6 +375,7 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
 export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
+  const [brouillons, setBrouillons] = useState([]), [apercus, setApercus] = useState(() => new Set());
   const [duree, setDuree] = useState(0), [auto, setAuto] = useState(false), [depart, setDepart] = useState({ qid: null, debut: 0 });   // minuteur : durée (s), fermeture automatique, instant d'ouverture vu par cet appareil
   const occupeRef = useRef(false), questionsRef = useRef([]);
   const [titre, setTitre] = useState(() => `Séance du ${new Date().toLocaleDateString('fr-FR')}`);
@@ -347,7 +385,11 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   useEffect(() => {
     let vivant = true; setSeance(undefined); setQuestions([]); setFocusId(null); setReponses({ qid: null, rows: [] }); setProjection(false); setErreur('');
     (async () => {
-      try { const s = await seanceActive(classeId); const qs = s ? await questionsDe(s.id) : []; if (vivant) { setSeance(s); setQuestions(qs); } }
+      try {
+        const s = await seanceActive(classeId); const qs = s ? await questionsDe(s.id) : [];
+        const br = await seancesPreparees(classeId).catch(() => []);
+        if (vivant) { setSeance(s); setQuestions(qs); setBrouillons(br); }
+      }
       catch (e) { if (vivant) { setErreur(messageErreur(e)); setSeance(null); } }
     })();
     return () => { vivant = false; };
@@ -370,7 +412,8 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   // La liste des questions se rafraîchit toutes les 3 s : un second appareil (téléphone) suit la séance et peut la piloter.
   // Si une question vient d'être ouverte depuis un autre appareil, on la suit (et le minuteur démarre ici aussi).
   useEffect(() => { questionsRef.current = questions; }, [questions]);
-  const seanceId = seance?.id;
+  const seanceId = seance && !seance.preparee ? seance.id : undefined;   // un brouillon n'a rien à suivre en direct
+  const brouillon = !!seance?.preparee;
   useEffect(() => {
     if (!seanceId) return undefined;
     let vivant = true;
@@ -392,6 +435,24 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   const basculerDonnee = q => agir(async () => { remplacer(await majQuestion(q.id, { donnee_visible: !q.donnee_visible })); });
   const remplacer = row => setQuestions(qs => qs.map(q => (q.id === row.id ? row : q)));
   const lancer = () => agir(async () => { const s = await creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]); });
+  const rechargerBrouillons = async () => { try { setBrouillons(await seancesPreparees(classeId)); } catch { /* liste conservée */ } };
+  const preparer = () => agir(async () => { const s = await creerSeance(classeId, titre.trim() || 'Séance', true); setSeance(s); setQuestions([]); setApercus(new Set()); });
+  const ouvrirBrouillon = b => agir(async () => { const qs = await questionsDe(b.id); setSeance(b); setQuestions(qs); setApercus(new Set()); setFocusId(null); });
+  const quitterBrouillon = () => agir(async () => { setSeance(null); setQuestions([]); await rechargerBrouillons(); });
+  const lancerBrouillon = b => agir(async () => {
+    try { const row = await lancerSeance(b.id); const qs = await questionsDe(b.id); setSeance(row); setQuestions(qs); setFocusId(null); setApercus(new Set()); }
+    catch (e) { throw /une_active|duplicate/.test(e?.message || '') ? new Error('Une séance est déjà en cours dans cette classe : terminez-la avant d’en lancer une autre.') : e; }
+  });
+  const supprimerBrouillon = b => { if (!window.confirm(`Supprimer la séance préparée « ${b.titre} » et ses questions ?`)) return; agir(async () => { await supprimerSeance(b.id); await rechargerBrouillons(); }); };
+  const reglerSeance = corps => agir(async () => { setSeance(await majSeance(seance.id, corps)); });
+  const basculerApercu = id => setApercus(a => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const deplacer = (q, sens) => agir(async () => {
+    const i = questions.findIndex(x => x.id === q.id), v = questions[i + sens];
+    if (!v || v.etat !== 'prete' || q.etat !== 'prete') return;
+    const o1 = q.ordre, o2 = v.ordre === q.ordre ? q.ordre + sens : v.ordre;
+    const [a, b] = [await majQuestion(q.id, { ordre: o2 }), await majQuestion(v.id, { ordre: o1 })];
+    setQuestions(qs => qs.map(x => (x.id === a.id ? a : x.id === b.id ? b : x)).sort((x, y) => x.ordre - y.ordre));
+  });
   const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const ajouter = q => agir(async () => { const row = await ajouterQuestion(seance.id, { ...q, ordre: Math.max(0, ...questions.map(x => x.ordre)) + 1 }); setQuestions(qs => [...qs, row]); return true; });
   const ajouterBanque = liste => agir(async () => {
@@ -417,8 +478,13 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
         {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
         <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
-        <div><button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer une séance</button></div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer maintenant</button>
+          <button type="button" data-preparer onClick={preparer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Préparer sans lancer</button>
+        </div>
+        <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions (avec leur corrigé) depuis chez vous, puis vous la lancez en classe en un clic.</p>
       </div>
+      <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
       <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} />
       </>);
   }
@@ -436,15 +502,28 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
   return (
     <div data-direct>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <b style={{ fontSize: 17 }}><Pic n="pin"/>{seance.titre}</b>
+        {brouillon
+          ? <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <input aria-label="Nom de la séance" defaultValue={seance.titre} maxLength={80} onBlur={e => { const v = e.target.value.trim(); if (v && v !== seance.titre) reglerSeance({ titre: v }); }} style={{ ...champ, fontWeight: 800, fontSize: 16 }} />
+              <label style={{ fontSize: 13.5, color: GRIS, display: 'flex', gap: 6, alignItems: 'center' }}>Prévue le<input type="date" defaultValue={seance.prevue_le || ''} onChange={e => reglerSeance({ prevue_le: e.target.value || null })} style={champ} /></label>
+            </span>
+          : <b style={{ fontSize: 17 }}><Pic n="pin"/>{seance.titre}</b>}
         <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {questions.length > 0 && <button type="button" data-projeter-seance onClick={premiereAProjeter} style={styleBouton(true, ACCENT)}><Pic n="eye"/>Projeter la séance</button>}
-          <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer la séance</button>
+          {brouillon
+            ? <>
+                <button type="button" onClick={quitterBrouillon} disabled={occupe} style={styleBouton(false, GRIS)}>Enregistrer et fermer</button>
+                <button type="button" data-lancer-brouillon onClick={() => lancerBrouillon(seance)} disabled={occupe || !questions.length} style={styleBouton(true, VERT)}>Lancer la séance</button>
+              </>
+            : <>
+                {questions.length > 0 && <button type="button" data-projeter-seance onClick={premiereAProjeter} style={styleBouton(true, ACCENT)}><Pic n="eye"/>Projeter la séance</button>}
+                <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer la séance</button>
+              </>}
         </span>
       </div>
-      <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>Les élèves de « {classe.nom} » connectés voient la question dès que vous l’ouvrez. Une question corrigée ne peut plus changer.</p>
-      <p data-astuce-telephone style={{ margin: '4px 0 0', color: GRIS, fontSize: 13.5 }}><b>Astuce :</b> ouvrez cette page sur votre téléphone (même compte) : vous y voyez en direct <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez aussi y ouvrir, fermer et corriger.</p>
-      <div style={{ margin: '8px 0 0' }}><ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /></div>
+      {brouillon && <p data-mode-preparation style={{ margin: '8px 0 0', padding: '8px 12px', background: '#fef3c7', borderRadius: 10, fontSize: 14, color: '#78350f' }}><b>Séance en préparation</b> : les élèves ne la voient pas. Tout est enregistré automatiquement ; relisez chaque question avec « Voir la réponse et le corrigé », puis lancez la séance en classe.</p>}
+      {!brouillon && <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>Les élèves de « {classe.nom} » connectés voient la question dès que vous l’ouvrez. Une question corrigée ne peut plus changer.</p>}
+      {!brouillon && <p data-astuce-telephone style={{ margin: '4px 0 0', color: GRIS, fontSize: 13.5 }}><b>Astuce :</b> ouvrez cette page sur votre téléphone (même compte) : vous y voyez en direct <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez aussi y ouvrir, fermer et corriger.</p>}
+      {!brouillon && <div style={{ margin: '8px 0 0' }}><ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /></div>}
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
 
       <ol style={{ listStyle: 'none', padding: 0, margin: '12px 0', display: 'grid', gap: 8 }}>
@@ -458,19 +537,25 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
                 <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                {q.etat === 'prete' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Ouvrir aux élèves</button>}
-                {q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
-                {q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
-                {q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
-                <button type="button" onClick={() => { setFocusId(q.id); setProjection(true); }} style={stylePetitBouton(true, ACCENT)}><Pic n="eye"/>Projeter</button>
+                <button type="button" data-apercu onClick={() => basculerApercu(q.id)} aria-expanded={apercus.has(q.id)} style={stylePetitBouton(false, GRIS)}>{apercus.has(q.id) ? 'Masquer la réponse' : 'Voir la réponse et le corrigé'}</button>
+                {q.etat === 'prete' && <>
+                  <button type="button" onClick={() => deplacer(q, -1)} disabled={occupe || i === 0 || questions[i - 1]?.etat !== 'prete'} aria-label="Monter la question" style={stylePetitBouton(false, GRIS)}>↑</button>
+                  <button type="button" onClick={() => deplacer(q, 1)} disabled={occupe || i === questions.length - 1} aria-label="Descendre la question" style={stylePetitBouton(false, GRIS)}>↓</button>
+                </>}
+                {!brouillon && q.etat === 'prete' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Ouvrir aux élèves</button>}
+                {!brouillon && q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
+                {!brouillon && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
+                {!brouillon && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
+                {!brouillon && <button type="button" onClick={() => { setFocusId(q.id); setProjection(true); }} style={stylePetitBouton(true, ACCENT)}><Pic n="eye"/>Projeter</button>}
                 {q.etat !== 'prete' && focus?.id !== q.id && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
                 {q.etat === 'prete' && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>
+              {apercus.has(q.id) && <ApercuQuestion q={q} />}
               {focus?.id === q.id && q.etat !== 'prete' && <Pilotage q={q} reponses={reponses} eleves={eleves} onDonnee={() => basculerDonnee(q)} occupe={occupe} />}
             </li>);
         })}
       </ol>
-      {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : ajoutez-en une ci-dessous.</p>}
+      {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
       {projection && focus && <Projection onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
