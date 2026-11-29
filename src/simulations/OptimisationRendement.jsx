@@ -123,13 +123,7 @@ export function SimulationOptimisationRendement() {
         expl: 'Les deux courbes tendent vers le même palier : la température modifie la vitesse à laquelle l’équilibre est atteint, pas la composition de l’état final : pour cette estérification, K varie très peu avec la température (réaction quasi athermique) ; pour d’autres réactions, changer la température change K. L’essai à 45 °C est plus lent mais rejoint le même palier ; « plus rapide » ne veut pas dire « plus haut ».',
         indice: 'Comparez la hauteur vers laquelle chaque courbe semble se diriger, pas la durée qu’elle met pour y arriver.' } },
     { id: 'qr', titre: 'Le quotient de réaction Qr',
-      retenirTitre: 'Plus vite, mais le même palier', retenir: <>
-        <SvgCarteMemePalier/>
-        <ul style={UL}>
-          <li>Température plus élevée, catalyseur, concentrations plus fortes : <strong>le temps de demi-réaction diminue</strong>, le palier ne bouge pas.</li>
-          <li>Exemple de la simulation : à 45 °C comme à 75 °C, la courbe rejoint le même palier ; seule la durée change. Cela vaut pour cette estérification : K y varie très peu avec la température (réaction quasi athermique) ; pour d’autres réactions, changer la température change K.</li>
-          <li>Moyen de s’en souvenir : <strong>« accélérer, c’est arriver plus tôt, pas plus haut »</strong>. Idée fausse : « un catalyseur augmente le rendement ». Vrai : il fait gagner du temps.</li>
-        </ul></>,
+      retenirTitre: 'Plus vite, mais le même palier', retenir: <><SvgCarteMemePalier/><ul style={UL}><li>Température plus élevée, catalyseur, concentrations plus fortes : <strong>le temps de demi-réaction diminue</strong>, le palier ne bouge pas. Un catalyseur ne change pas K.</li><li>Pour cette estérification, K varie très peu avec la température (quasi athermique) ; pour d’autres réactions, changer la température change K.</li><li>Moyen de s’en souvenir : <strong>« accélérer, c’est arriver plus tôt, pas plus haut »</strong>. Idée fausse : « un catalyseur augmente le rendement ».</li></ul></> ,
       texte: <>Pour savoir si un mélange peut encore évoluer, on compare son quotient de réaction Qr à la constante d’équilibre K. Les coefficients de l’équation étant tous égaux à 1, le volume se simplifie :{' '}{avecIndices(Q_R)} Pour cette estérification, la simulation prend K = 4 (ordre de grandeur réel). Un mélange en cours de transformation contient 0,40{NB}mol d’acide, 0,40{NB}mol d’éthanol, 0,60{NB}mol d’ester et 0,60{NB}mol d’eau.</>,
       tache: { type: 'num', carnet: false, q: 'Quotient de réaction Qr de ce mélange', unite: '', vrai: 2.25, tol: 0.04, affiche: v => nbf(v, 2),
         calcul: () => ['Produits (ester et eau) au numérateur, réactifs (acide et éthanol) au dénominateur :', 'Qr = frac(0,60 × 0,60|0,40 × 0,40) = frac(0,36|0,16) = 2,25.'],
@@ -137,13 +131,7 @@ export function SimulationOptimisationRendement() {
         expl: 'Qr = frac(0,60 × 0,60|0,40 × 0,40) = frac(0,36|0,16) = 2,25.',
         indice: 'Multipliez les quantités de matière des produits (ester et eau), puis celles des réactifs (acide et éthanol), et faites le quotient.' } },
     { id: 'eqr1', titre: 'L’état d’équilibre pour 1 mol et 1 mol',
-      retenirTitre: 'Qr compare à K', retenir: <>
-        <SvgCarteQrK/>
-        <ul style={UL}>
-          <li><strong>Qr &lt; K</strong> : le système évolue dans le sens direct (plus de produits) ; <strong>Qr &gt; K</strong> : sens inverse ; <strong>Qr = K</strong> : équilibre.</li>
-          <li>Exemple de la simulation : K = 4 ; au départ (ni ester ni eau) Qr = 0, bien au-dessous de K.</li>
-          <li>Moyen de s’en souvenir : <strong>« Qr va vers K »</strong>. Idée fausse : « à l’équilibre, plus rien ne se passe ». Vrai : les deux sens se compensent.</li>
-        </ul></>,
+      retenirTitre: 'Qr compare à K', retenir: <><SvgCarteQrK/><ul style={UL}><li><strong>Qr &lt; K</strong> : le système évolue dans le sens direct (plus de produits) ; <strong>Qr &gt; K</strong> : sens inverse ; <strong>Qr = K</strong> : équilibre.</li><li>Moyen de s’en souvenir : <strong>« Qr va vers K »</strong>. Idée fausse : « à l’équilibre, plus rien ne se passe ». Vrai : les deux sens se compensent.</li></ul></> ,
       texte: <>À l’équilibre, Qr = K = 4. On part de 1,00{NB}mol d’acide et de 1,00{NB}mol d’éthanol, sans ester ni eau. Appelons <i>x</i> (en mol) l’avancement à l’équilibre : n(acide) = n(éthanol) = 1,00 − <i>x</i> et n(ester) = n(eau) = <i>x</i>.</>,
       tache: { type: 'num', carnet: false, q: 'Rendement η à l’équilibre (en %)', unite: '%', vrai: M.xEq(1) * 100, tol: 0.05, affiche: v => nbf(v, 1),
         calcul: () => ['À l’équilibre : frac(x²|(1,00 − x)²) = 4. En prenant la racine carrée des deux membres : frac(x|1,00 − x) = 2.', 'x = 2 × (1,00 − x), donc 3x = 2,00 et x = 0,667 mol.', 'Le réactif limitant est l’acide (1,00 mol) : η = frac(0,667|1,00) × 100 = 66,7 %.'],
@@ -168,13 +156,7 @@ export function SimulationOptimisationRendement() {
         expl: 'Le rendement vaut 66,7 % pour 1 : 1 et 84,5 % pour 1 : 2 : insuffisants. Il atteint 90,3 % pour 1 : 3, le plus petit excès qui convient. Le rapport 1 : 5 donne 94,5 %, mais le gain est faible et il faudra séparer ensuite beaucoup d’éthanol : on retient le plus petit excès suffisant.',
         indice: 'Lisez le tableau ligne par ligne, du plus petit excès au plus grand, et arrêtez-vous à la première valeur supérieure à 88 %.' } },
     { id: 'retrait', titre: 'Éliminer un produit',
-      retenirTitre: 'Un excès déplace Qr sous K', retenir: <>
-        <SvgCarteExces/>
-        <ul style={UL}>
-          <li>Ajouter un réactif <strong>fait chuter Qr sous K</strong> : le système évolue dans le sens direct et forme plus de produit.</li>
-          <li>Plus l’excès est grand, plus le rendement monte, mais <strong>de moins en moins</strong> : 1 : 3 donne déjà 90 %.</li>
-          <li>Moyen de s’en souvenir : <strong>« réactif en plus, Qr en dessous »</strong>. Idée fausse : « l’excès accélère seulement la réaction ». Vrai : il déplace l’état d’équilibre.</li>
-        </ul></>,
+      retenirTitre: 'Un excès déplace Qr sous K', retenir: <><SvgCarteExces/><ul style={UL}><li>Ajouter un réactif <strong>fait chuter Qr sous K</strong> : le système évolue dans le sens direct et forme plus de produit.</li><li>Plus l’excès est grand, plus le rendement monte, mais <strong>de moins en moins</strong> : il tend vers 100 % sans l’atteindre.</li><li>Moyen de s’en souvenir : <strong>« réactif en plus, Qr en dessous »</strong>. Idée fausse : « l’excès accélère seulement la réaction ». Vrai : il déplace l’état d’équilibre.</li></ul></> ,
       texte: <>Autre moyen d’agir sur le rendement : retirer un produit du milieu, ici l’eau, piégée par un montage de Dean-Stark avec un solvant entraîneur (montage simplifié : on suppose l’eau retirée au fur et à mesure). Partons de l’équilibre pour 1,00{NB}mol d’acide et 1,00{NB}mol d’éthanol : n(acide) = n(éthanol) = 0,333{NB}mol et n(ester) = n(eau) = 0,667{NB}mol. On retire 0,333{NB}mol d’eau.</>,
       tache: { type: 'num', carnet: false, q: 'Quotient de réaction Qr juste après le retrait de l’eau', unite: '', vrai: 2.0, tol: 0.05, affiche: v => nbf(v, 1),
         calcul: () => ['n(eau) = 0,667 − 0,333 = 0,334 mol ; les autres quantités sont inchangées.', 'Qr = frac(0,667 × 0,334|0,333 × 0,333) = frac(0,223|0,111) ≈ 2,0.'],
@@ -187,13 +169,7 @@ export function SimulationOptimisationRendement() {
         expl: 'Piéger l’eau au fur et à mesure (ligne 3) maintient Qr au-dessous de K : la transformation se poursuit et l’ester se forme en plus grande quantité. L’acide sulfurique et le chauffage à reflux accélèrent seulement l’obtention de l’équilibre ; avec des quantités égales d’acide et d’éthanol, il n’y a aucun excès qui augmenterait le rendement.',
         indice: 'Quelle opération retire un produit du milieu ? Distinguez ce qui accélère (température, catalyseur) de ce qui augmente le rendement.' } },
     { id: 'bilan', titre: 'Bilan',
-      retenirTitre: 'Vitesse ou rendement ?', retenir: <>
-        <SvgCarteBilan/>
-        <ul style={UL}>
-          <li><strong>Plus vite</strong> : température, catalyseur, concentration. <strong>Plus loin</strong> : excès d’un réactif, élimination d’un produit (Qr &lt; K).</li>
-          <li>Le catalyseur <strong>n’augmente pas le rendement</strong> : il ne change ni K ni l’état d’équilibre.</li>
-          <li>Moyen de s’en souvenir : <strong>« accélérer ≠ augmenter η »</strong>. Idée fausse : « chauffer plus fort donne plus d’ester à l’équilibre ». Vrai : on arrive plus vite au même palier (pour cette estérification, K varie très peu avec la température ; pour d’autres réactions, changer la température change K).</li>
-        </ul></>,
+      retenirTitre: 'Vitesse ou rendement ?', retenir: <><SvgCarteBilan/><ul style={UL}><li><strong>Plus vite</strong> : température, catalyseur, concentration. <strong>Plus loin</strong> : excès d’un réactif, élimination d’un produit (Qr &lt; K).</li><li>Le catalyseur <strong>n’augmente pas le rendement</strong> : il ne change ni K ni l’état d’équilibre.</li><li>Moyen de s’en souvenir : <strong>« accélérer ≠ augmenter η »</strong>.</li></ul></> ,
       texte: <>Vous savez repérer, dans un protocole, les opérations qui accélèrent la formation d’un produit (température, catalyseur, concentration) et celles qui augmentent le rendement (excès d’un réactif, élimination d’un produit) : on justifie les secondes par Qr &lt; K. Passez à l’exploration pour combiner ces leviers, ou relevez les deux défis.</>, tache: null },
   ];
 
