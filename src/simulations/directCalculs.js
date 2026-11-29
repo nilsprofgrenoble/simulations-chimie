@@ -90,3 +90,13 @@ export function messageBilan(b) {
 }
 // Un conseil « à retravailler » est fait quand l'élève a réussi, depuis la séance, un exercice du sous-thème (dansTheme(cle) → booléen)
 export const conseilFait = (conseil, lignes, dansTheme) => (lignes || []).some(l => l.reussi && l.maj && l.maj > conseil.cree_le && dansTheme(l.cle));
+
+// Cible d'un conseil « à retravailler » : le premier exercice du sous-thème pas encore réussi (niveau croissant) ;
+// s'ils sont tous réussis, on propose de refaire le premier ; sans exercice, on renvoie vers le parcours guidé (la simulation du chapitre)
+export function cibleConseil(exosTheme, reussis, ordreComp = ["S'APP", 'ANA', 'REA', 'VAL']) {
+  const rang = e => { const i = ordreComp.indexOf(e.comp); return i < 0 ? 99 : i; };
+  const tries = [...exosTheme].sort((a, b) => (a.niveau || 0) - (b.niveau || 0) || rang(a) - rang(b));
+  const restant = tries.find(e => !reussis.has(e.cle));
+  if (restant) return { type: 'exercice', exo: restant };
+  return tries.length ? { type: 'refaire', exo: tries[0] } : { type: 'parcours' };
+}

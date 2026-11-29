@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
-import { TexteDirect, CorrectionDirect } from "./TexteDirect";
+import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
 import { FigureDirect } from "./DirectFigures";
 import { FIGURES_DIRECT } from "./directFiguresListe";
@@ -87,7 +87,7 @@ function bip() {
 }
 
 // ── Projection : plein écran, anonyme ──
-function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur }) {
+function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur, onDonnee }) {
   const [masque, setMasque] = useState(false), [maintenant, setMaintenant] = useState(() => Date.now());
   const { duree, debut, auto, onFin, reglage } = minuteur;
   const actif = q.etat === 'ouverte' && duree > 0 && !!debut;
@@ -107,9 +107,10 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
       else if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !bouton)) { e.preventDefault(); if (!occupe && avancer?.fn) avancer.fn(); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); if (onPrec) onPrec(); }
       else if (e.key === 'c' || e.key === 'C') setMasque(m => !m);
+      else if ((e.key === 'f' || e.key === 'F') && onDonnee) onDonnee();
     };
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
-  }, [onFermer, occupe, avancer, onPrec]);
+  }, [onFermer, occupe, avancer, onPrec, onDonnee]);
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
   return (
@@ -121,7 +122,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
           <div style={{ marginTop: 6, width: 'clamp(120px, 14vw, 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
         </div>)}
       <div style={{ display: 'grid', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, 2.4vw, 36px)', alignItems: 'start' }}>
-        <div style={{ fontSize: q.figure ? 'clamp(22px, 2.7vw, 40px)' : 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} /></div>
+        <div style={{ fontSize: q.figure ? 'clamp(22px, 2.7vw, 40px)' : 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</div>
         {q.figure && <FigureDirect cle={q.figure} largeurMax={620} />}
       </div>
       {q.type === 'qcm' && !resultats && (
@@ -149,6 +150,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
             <span style={{ fontWeight: 800, color: GRIS }}>Question {index + 1} / {total}</span>
             {avancer && <button type="button" onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
             {reglage}
+            {onDonnee && q.donnee && q.etat !== 'corrigee' && <button type="button" onClick={onDonnee} disabled={occupe} style={styleBouton(!!q.donnee_visible, ACCENT)}>{q.donnee_visible ? 'Masquer la formule (F)' : 'Montrer la formule (F)'}</button>}
             {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
             <button type="button" onClick={onSuiv} disabled={!onSuiv} aria-label="Question suivante sans changer d’état" style={styleBouton(false, GRIS)}>→</button>
             <span style={{ flex: 1 }} />
@@ -162,7 +164,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
 // ── Formulaire d'ajout d'une question ──
 function FormQuestion({ onAjouter, occupe }) {
   const [type, setType] = useState('qcm'), [enonce, setEnonce] = useState(''), [choix, setChoix] = useState(['', '', '', '']), [bonne, setBonne] = useState(0), [garder, setGarder] = useState(false);
-  const [attendue, setAttendue] = useState(''), [tol, setTol] = useState(String(TOLERANCE_DEFAUT_PCT)), [unite, setUnite] = useState(''), [explication, setExplication] = useState(''), [figure, setFigure] = useState(''), [msg, setMsg] = useState('');
+  const [attendue, setAttendue] = useState(''), [tol, setTol] = useState(String(TOLERANCE_DEFAUT_PCT)), [unite, setUnite] = useState(''), [explication, setExplication] = useState(''), [donnee, setDonnee] = useState(''), [figure, setFigure] = useState(''), [msg, setMsg] = useState('');
   const envoyer = async e => {
     e.preventDefault(); setMsg('');
     if (!enonce.trim()) return setMsg('Écrivez l’énoncé.');
@@ -182,7 +184,8 @@ function FormQuestion({ onAjouter, occupe }) {
     }
     if (explication.trim()) q.explication = explication.trim();
     if (figure) q.figure = figure;
-    if (await onAjouter(q)) { setEnonce(''); setChoix(['', '', '', '']); setBonne(0); setAttendue(''); setExplication(''); setFigure(''); }
+    if (donnee.trim()) q.donnee = donnee.trim();
+    if (await onAjouter(q)) { setEnonce(''); setChoix(['', '', '', '']); setBonne(0); setAttendue(''); setExplication(''); setFigure(''); setDonnee(''); }
   };
   return (
     <form onSubmit={envoyer} style={{ ...styleBoite, display: 'grid', gap: 10, margin: '12px 0' }}>
@@ -193,6 +196,9 @@ function FormQuestion({ onAjouter, occupe }) {
       </div>
       <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Énoncé
         <textarea value={enonce} onChange={e => setEnonce(e.target.value)} rows={3} maxLength={1200} style={champ} placeholder="Ex. Quelle est la formule de l’ion sulfate ?" />
+      </label>
+      <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Formule donnée (facultatif, masquée par défaut : vous la montrez d’un clic)
+        <input value={donnee} onChange={e => setDonnee(e.target.value)} maxLength={300} style={champ} placeholder="Ex. q_V = v·S" />
       </label>
       {enonce && <div style={{ fontSize: 14.5, color: GRIS }}>Aperçu : <TexteDirect t={enonce} style={{ color: KIT.txt }} /></div>}
       <small style={{ color: GRIS }}>Écriture des formules : <code>H_2O</code>, <code>SO_4^{'{2-}'}</code>, <code>10^-3</code>, <code>\frac{'{a}{b}'}</code> (fraction), <code>\vec{'{F}'}</code> (vecteur).</small>
@@ -308,7 +314,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
 }
 
 // ── Pilotage d'une question (écran du professeur : identifiants visibles, ne pas projeter) ──
-function Pilotage({ q, reponses, eleves }) {
+function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
   const parId = new Map(eleves.map(e => [e.user_id, e.identifiant]));
   const repondus = reponses.map(r => ({ ...r, id: parId.get(r.user_id) || '?' })).sort((a, b) => a.id.localeCompare(b.id));
   const ont = new Set(reponses.map(r => r.user_id)), absents = eleves.filter(e => !ont.has(e.user_id));
@@ -317,6 +323,7 @@ function Pilotage({ q, reponses, eleves }) {
     <section data-pilotage aria-label="Réponses de la classe" style={{ ...styleBoite, margin: '12px 0', border: `2px solid ${ACCENT}` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
         <b style={{ fontSize: 17 }}>{repondus.length} / {eleves.length} ont répondu</b>
+        {onDonnee && q.donnee && q.etat !== 'corrigee' && <button type="button" onClick={onDonnee} disabled={occupe} style={styleBouton(!!q.donnee_visible, ACCENT)}>{q.donnee_visible ? 'Masquer la formule aux élèves' : 'Montrer la formule aux élèves'}</button>}
         <small style={{ color: '#b45309', fontWeight: 700 }}>Écran du professeur : ne pas projeter cette page (utilisez « Projeter »)</small>
       </div>
       {q.type === 'qcm' ? <div style={{ margin: '10px 0' }}><Histo q={q} comptes={repartitionQcm(reponses, q.choix.length)} total={repondus.length} marquer /></div>
@@ -382,6 +389,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
     return () => { vivant = false; clearInterval(t); };
   }, [seanceId]);
 
+  const basculerDonnee = q => agir(async () => { remplacer(await majQuestion(q.id, { donnee_visible: !q.donnee_visible })); });
   const remplacer = row => setQuestions(qs => qs.map(q => (q.id === row.id ? row : q)));
   const lancer = () => agir(async () => { const s = await creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]); });
   const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
@@ -446,7 +454,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
             <li key={q.id} style={{ ...styleBoite, padding: '10px 14px', border: focus?.id === q.id ? `2px solid ${ACCENT}` : `1px solid ${KIT.bord}` }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <b>{i + 1}.</b>
-                <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} /><div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.figure ? 'Avec schéma · ' : ''}{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
+                <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} />{q.donnee && <div style={{ fontSize: 13, color: '#1d4ed8' }}>Formule : <TexteDirect t={q.donnee} /> <i>({q.donnee_visible || q.etat === 'corrigee' ? 'visible par les élèves' : 'masquée'})</i></div>}<div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.figure ? 'Avec schéma · ' : ''}{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
                 <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
@@ -458,13 +466,13 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
                 {q.etat !== 'prete' && focus?.id !== q.id && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
                 {q.etat === 'prete' && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>
-              {focus?.id === q.id && q.etat !== 'prete' && <Pilotage q={q} reponses={reponses} eleves={eleves} />}
+              {focus?.id === q.id && q.etat !== 'prete' && <Pilotage q={q} reponses={reponses} eleves={eleves} onDonnee={() => basculerDonnee(q)} occupe={occupe} />}
             </li>);
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : ajoutez-en une ci-dessous.</p>}
       <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
-      {projection && focus && <Projection q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
+      {projection && focus && <Projection onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
 }

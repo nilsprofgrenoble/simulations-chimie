@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession, estEleve } from "../serveur";
 import { styleBouton, Etoiles } from "../commun";
-import { chapitreDe, allerChapitre } from "../chapitres";
-import { TexteDirect, CorrectionDirect } from "./TexteDirect";
+import { rest } from "../serveur";
+import { BoutonConseil } from "./SeancesDirectEleve";
+import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
 import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan } from "./direct";
 
@@ -115,7 +116,7 @@ function Panneau({ q, rafraichir, onFermer }) {
         </div>
         {!(reduit && q.etat === 'ouverte') && (
           <>
-            <div style={{ fontSize: 18, fontWeight: 700, margin: '8px 0 12px', lineHeight: 1.4 }}><TexteDirect t={q.enonce} /></div>
+            <div style={{ fontSize: 18, fontWeight: 700, margin: '8px 0 12px', lineHeight: 1.4 }}><TexteDirect t={q.enonce} /><DonneeDirect t={q.donnee} /></div>
             {q.figure && <FigureDirect cle={q.figure} largeurMax={360} style={{ margin: '0 0 12px' }} />}
 
             {q.etat === 'ouverte' && q.type === 'qcm' && (
@@ -160,12 +161,13 @@ function Panneau({ q, rafraichir, onFermer }) {
 // ── Fin de séance : étoiles (règle bienveillante calculée par le serveur) et ce qu'il peut retravailler ──
 function FinSeance({ fin, naviguer, onFermer }) {
   const { bilan, conseils } = fin;
-  const [noms, setNoms] = useState({});
+  const [noms, setNoms] = useState({}), [reussis, setReussis] = useState(new Set());
+  useEffect(() => { let v = true; rest('activites?select=cle&reussi=eq.true&limit=2000').then(l => { if (v) setReussis(new Set(l.map(x => x.cle))); }).catch(() => {}); return () => { v = false; }; }, []);
   useEffect(() => {
     let vivant = true;
     import('../sousThemes').then(m => {
       const o = {};
-      conseils.forEach(c => { const st = m.sousThemesDe(c.chapitre).find(x => x.id === c.theme); if (st) o[c.id] = { nom: st.nom, capacite: st.capacite }; });
+      conseils.forEach(c => { const st = m.sousThemesDe(c.chapitre).find(x => x.id === c.theme); if (st) o[c.id] = { nom: st.nom, capacite: st.capacite, st }; });
       if (vivant) setNoms(o);
     }).catch(() => {});
     return () => { vivant = false; };
@@ -189,7 +191,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
             <ul style={{ margin: '6px 0 0', paddingLeft: 20, display: 'grid', gap: 8 }}>
               {liste.map(c => (
                 <li key={c.id}><b>{noms[c.id].nom}</b><div style={{ color: GRIS, fontSize: 13.5 }}>{noms[c.id].capacite}</div>
-                  {chapitreDe(c.chapitre) && naviguer && <button type="button" onClick={() => { onFermer(); allerChapitre(naviguer, c.chapitre); window.scrollTo?.({ top: 0 }); }} style={{ ...styleBouton(false, ACCENT), padding: '4px 12px', fontSize: 13.5, marginTop: 4 }}>Ouvrir le chapitre « {chapitreDe(c.chapitre).label} »</button>}
+                  <BoutonConseil conseil={c} st={noms[c.id].st} reussis={reussis} naviguer={naviguer} apres={onFermer} />
                 </li>))}
             </ul>
             <div style={{ color: GRIS, fontSize: 13, marginTop: 8 }}>Ces conseils restent dans ton profil.</div>

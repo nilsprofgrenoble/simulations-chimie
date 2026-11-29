@@ -34,3 +34,9 @@ export function CorrectionDirect({ t, style }) {
       {lignes.map((l, i) => <div key={i} style={{ marginTop: i ? '0.55em' : 0 }}><TexteDirect t={l} /></div>)}
     </div>);
 }
+
+// Relation donnée à l'élève (« On donne : … ») : encadré distinct de l'énoncé, montré seulement quand le professeur le décide
+export function DonneeDirect({ t, style }) {
+  if (!t) return null;
+  return <div data-donnee style={{ marginTop: '0.5em', padding: '0.35em 0.7em', borderLeft: '4px solid #2563eb', background: '#eff6ff', borderRadius: 8, fontWeight: 600, ...style }}>On donne : <TexteDirect t={t} /></div>;
+}
