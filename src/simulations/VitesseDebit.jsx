@@ -5,7 +5,7 @@ import { Frac, Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleB
 import { FLUIDES, rhoDe, facteurConv, sig, sciTxt, nf, Un, Chaine, ConvPrefixe, RhoLigne, AlerteRho } from "./DebitsFluides";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
-import { FTranches, FDebitVS, FPrefixes, FSectionTuyau, FConvQv, FConserv, FSurDeux, FMasseVD, FHypoVD, FBilanVD } from "./VitesseSchemas";
+import { FDebitVS, FSectionTuyau, FConserv, FMasseVD, FHypoVD } from "./VitesseSchemas";
 
 const FCons = <Formule><msub><mi>Q</mi><mi>v</mi></msub><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><msub><mi>v</mi><mn>2</mn></msub><msub><mi>S</mi><mn>2</mn></msub></Formule>;
 
@@ -236,8 +236,6 @@ export function SimulationVitesseDebit({ naviguer }) {
       tache: { type: 'qcm', indice: 'Le volume d’un cylindre est V = S × longueur. Si V reste le même et que S diminue, que doit faire la longueur ?', q: 'Dans la section étroite, la longueur d’une tranche est…', options: ['plus grande, pour garder le même volume', 'plus petite, parce que le tuyau est plus petit', 'identique, parce que le volume est identique'], bonne: 0,
         expl: 'Le volume d’un cylindre est V = S × longueur. À volume égal, une section plus petite impose une tranche plus longue. Et cette longueur est la distance parcourue en 1 s : c’est la vitesse du fluide.' } },
     { id: 'relation', titre: 'Débit, vitesse, section', focus: [],
-      retenirTitre: 'Une tranche de fluide',
-      retenir: <><FTranches/>{puces(<>Chaque tranche traversée en 1 s a le <strong>même volume</strong> : sinon du fluide s’accumulerait ou disparaîtrait.</>, <>Une section plus petite impose une tranche plus <strong>longue</strong> : le fluide avance plus vite.</>)}</>,
       texte: <>La <strong>section S</strong> du tuyau est l’aire de sa coupe perpendiculaire à l’écoulement : pour un tuyau cylindrique, c’est un <strong>disque</strong> de diamètre D (en orange ci-dessous). {SchemaSection}Une tranche de longueur L = v × Δt, de section S, a pour volume <strong>V = S × v × Δt</strong>. Le débit volumique est donc Q<sub>v</sub> = {avecIndices('frac(V|Δt)')}. Regardez aussi les <strong>unités</strong> : Q<sub>v</sub> en m³·s⁻¹, v en m·s⁻¹, S en m².</>,
       tache: { type: 'qcm', indice: 'Une tranche de longueur L = v × Δt a pour volume S × L ; divisez par Δt pour obtenir le débit. Vérifiez les unités : m·s⁻¹ × m² donne quoi ?', q: 'Quelle relation lie Q_v, v et S ?', options: ['Q_v = v × S', 'Q_v = v / S', 'Q_v = S / v'], bonne: 0,
         expl: <>Q<sub>v</sub> = v × S. Contrôle des unités : <Un u="m"/>·<Un u="s" inv/> × <Un u="m²"/> = <Un u="m³"/>·<Un u="s" inv/>, ce sont bien des m³·s⁻¹. Pour un même débit, v est donc inversement proportionnelle à S.</> } },
@@ -254,8 +252,6 @@ export function SimulationVitesseDebit({ naviguer }) {
         pieges: [[0.4, '1 mm = 10⁻³ m : 40 mm = 40 × 10⁻³ m = 0,040 m, et non 0,4 m (ce serait 40 cm).'], [40000, 'On passe des mm aux m : le nombre diminue. 1 mm = 10⁻³ m (exposant négatif).']],
         expl: <ConvPrefixe nom="D_1" n={40} de="mm" vers="m" e={-3}/> } },
     { id: 'S1', titre: 'La section 1', focus: [],
-      retenirTitre: 'Convertir avec les puissances de 10',
-      retenir: <><FPrefixes/>{puces(<>On remplace le préfixe par sa puissance de 10 : « m » devient × 10⁻³.</>, <><strong>Piège :</strong> 40 mm = 0,040 m, pas 0,4 m (ce serait 40 cm).</>)}</>,
       texte: <>
         <p style={{ margin: '0 0 8px' }}>On calcule S₁ = π {avecIndices('frac(D₁²|4)')} avec D₁ = 40 mm = 0,040 m. Les m se multiplient : m × m = <strong>m²</strong>.</p>
         <Chaine nom="S_1" litt={litS(1)} facteurs={chS(G.D1)} nsf={3} sci cacher/>
@@ -268,7 +264,7 @@ export function SimulationVitesseDebit({ naviguer }) {
         expl: <>S₁ = {avecIndices('frac(π × 0,040²|4)')} ≈ 1,26 × 10⁻³ m².</> } },
     { id: 'qsi', titre: 'Le débit en m³·s⁻¹', focus: [],
       retenirTitre: 'La section d’un tuyau',
-      retenir: <><FSectionTuyau/>{puces(<>La section est l’aire de la coupe du tuyau, perpendiculaire à l’écoulement : ici un disque.</>, <><strong>Piège :</strong> oublier la division par 4 (ou prendre D à la place de R).</>, <>On garde 3 chiffres significatifs en intermédiaire, un de plus que les données.</>)}</>,
+      retenir: <><FSectionTuyau/>{puces(<>La section est l’aire de la coupe du tuyau, perpendiculaire à l’écoulement : ici un disque, S = π·D² ÷ 4.</>, <>On convertit tout en SI avec les puissances de 10 : 40 mm = 40 × 10⁻³ m ; 1 L = 10⁻³ m³ ; Q<sub>v</sub> en <strong>m³·s⁻¹</strong>, S en <strong>m²</strong>.</>)}</>,
       texte: <>Pour que v sorte en m·s⁻¹, il faut aussi Q<sub>v</sub> en <strong>m³·s⁻¹</strong>. On part de Q<sub>v</sub> = 0,50 L·s⁻¹. Convertissez-le.</>,
       tache: { type: 'num', q: 'Q_v en m³·s⁻¹', unite: 'm³·s⁻¹', vrai: G.qsi, tol: 0.01, affiche: x => sciTxt(x, 2),
         indice: '1 L = 10⁻³ m³ (soit 1 m³ = 10³ L). Le litre est au numérateur de Q_v : on multiplie par une fraction qui a des L au dénominateur, pour qu’ils se simplifient.',
@@ -276,8 +272,6 @@ export function SimulationVitesseDebit({ naviguer }) {
         pieges: [[0.5, 'Il manque la conversion : 0,50 L·s⁻¹ ne vaut pas 0,50 m³·s⁻¹.'], [500, '1 L = 10⁻³ m³ : le nombre diminue quand on passe aux m³.']],
         expl: <Chaine nom="Q_v" facteurs={chQsi(0.5, 'L/s')} nsf={2} sci/> } },
     { id: 'v1', titre: 'La vitesse dans la section 1', focus: [],
-      retenirTitre: 'Un débit en m³·s⁻¹',
-      retenir: <><FConvQv/>{puces(<>Pour obtenir v en m·s⁻¹, il faut Q<sub>v</sub> en <strong>m³·s⁻¹</strong> et S en <strong>m²</strong>.</>, <>Le litre est au numérateur : 1 L = 10⁻³ m³ ; le temps est au dénominateur.</>)}</>,
       texte: <>
         <p style={{ margin: '0 0 8px' }}>De Q<sub>v</sub> = v × S, on tire v = Q<sub>v</sub> × <Frac haut="1" bas="S"/>. Regardez les unités : les m³ du numérateur et les m² du dénominateur donnent des m.</p>
         <Chaine nom="v_1" litt="Q_v × 1/S_1" facteurs={chV(G.qsi, G.S1)} nsf={2} cacher/>
@@ -306,7 +300,7 @@ export function SimulationVitesseDebit({ naviguer }) {
         expl: 'La section S₂ est plus petite que S₁ et la vitesse y est plus grande : pour un même débit, v et S varient en sens contraires. C’est la conservation du débit volumique (fluide incompressible, régime permanent) : v₁·S₁ = v₂·S₂.' } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       retenirTitre: 'Le débit se conserve',
-      retenir: <><FConserv/>{FCons}{puces(<>Fluide incompressible, régime permanent, tuyau plein : le même débit traverse chaque section.</>, <>Une section plus petite donne une vitesse plus grande, et inversement.</>)}</>,
+      retenir: <><FConserv/>{FCons}{puces(<>Fluide incompressible, régime permanent, tuyau plein : le même débit traverse chaque section.</>, <>Une section plus petite donne une vitesse plus grande. S ∝ D² : si D est divisé par 2, S est divisée par <strong>4</strong> et v multipliée par 4.</>)}</>,
       texte: <>Vous savez relier débit, vitesse et section, calculer une section à partir d’un diamètre en convertissant les unités, et comparer les vitesses de deux sections. Passez au parcours 2 pour prévoir l’effet d’un diamètre, passer au débit massique et discuter les hypothèses.</>, tache: null },
     { id: 'rapport', titre: 'Prévoir avant de calculer', focus: [],
       texte: <>On garde D₁ = 40 mm et Q<sub>v</sub>, mais on <strong>divise D₂ par 2</strong> : D₂ = 10 mm. Sans calculer S₂, prévoyez : par quel facteur v₂ est-elle multipliée ? Attention : S dépend de D<strong>²</strong>.</>,
@@ -315,8 +309,6 @@ export function SimulationVitesseDebit({ naviguer }) {
         pieges: [[2, 'Si D est divisé par 2, S = π frac(D²|4) est divisée par 4 (et non par 2), donc v est multipliée par 4.']],
         expl: 'S ∝ D² : D divisé par 2, S divisée par 4, et comme v = frac(Q_v|S), v₂ est multipliée par 4. Vérifions avec la simulation.' } },
     { id: 'verif', titre: 'Vérifier avec la simulation', focus: ['manip'],
-      retenirTitre: 'Prévoir avant de calculer',
-      retenir: <><FSurDeux/>{puces(<>S est proportionnelle à D² : si D est divisé par 2, S est divisée par <strong>4</strong> (pas par 2).</>, <>Q<sub>v</sub> reste le même : v est multipliée par 4. Une prévision de bon sens permet de contrôler un calcul.</>)}</>,
       texte: <>Réglez D₂ = 10 mm (les tranches deviennent très longues dans la section 2), puis calculez v₂.</>,
       tache: { type: 'action', ok: reglageB, label: 'Régler D₂ = 10 mm', faire: () => { setFluide(G.fl); setD1(G.D1); setD2(G.D2b); setUQ('L/s'); setQ(G.Q); }, consigne: reglageB ? null : 'Cliquez pour régler D₂ = 10 mm' } },
     { id: 'v2b', titre: 'La vitesse avec D₂ = 10 mm', focus: [],
@@ -356,8 +348,6 @@ export function SimulationVitesseDebit({ naviguer }) {
       tache: { type: 'qcm', indice: 'Un résultat n’est pas plus précis que la donnée la moins précise : combien de chiffres significatifs ont D et Q_v ?', q: 'Avec combien de chiffres significatifs donner v₁ ?', options: ['2, comme les données D et Q_v', '3, comme S₁ = 1,26 × 10⁻³ m² calculée', '6, comme l’affichage de la calculatrice'], bonne: 0,
         expl: 'Un résultat n’est pas plus précis que la donnée la moins précise. S₁ en a 3 seulement parce qu’on garde un chiffre de plus dans les calculs intermédiaires ; au final, v₁ ≈ 0,40 m·s⁻¹ (2 chiffres significatifs).' } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
-      retenirTitre: 'Bilan : débit et vitesse',
-      retenir: <><FBilanVD/>{puces(<>Un résultat n’est pas plus précis que la donnée la moins précise : v₁ ≈ 0,40 m·s⁻¹ avec 2 chiffres significatifs.</>, <><strong>Pièges :</strong> D en mm dans S ; oublier le carré de D ; oublier de convertir le débit en m³·s⁻¹ ; diviser au lieu de multiplier par ρ.</>)}</>,
       texte: <>Vous savez relier débit, vitesse et section (Q<sub>v</sub> = v × S, v₁S₁ = v₂S₂), calculer une section à partir d’un diamètre en convertissant les unités, et prévoir comment la vitesse change quand le diamètre change. En exploration libre, changez l’unité du débit, les diamètres et le fluide, puis passez à la simulation suivante : la relation de Bernoulli.</>, tache: null },
   ];
   // Progressivité : en parcours guidé, chaque élément n'apparaît qu'à l'étape qui l'introduit, puis reste affiché (exploration et défi : tout est visible)
