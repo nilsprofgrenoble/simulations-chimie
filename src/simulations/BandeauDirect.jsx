@@ -17,27 +17,58 @@ import { ClassementDirect } from "./ClassementDirect";
 // ═══════════════════════════════════════════════════════════════════════════
 const ACCENT = '#0b4f94', VERT = '#15803d', GRIS = '#475569';
 
-function Repartition({ q }) {
-  const total = Math.max(1, q.nb_reponses || 0);
+// Couleurs des lettres (jamais vert ni rouge : ils sont réservés à la correction) et animations (désactivées si l'élève a demandé moins de mouvement).
+const COULEURS_LETTRES = ['#2563eb', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5'];
+const STYLE_ANIM = `
+@keyframes dirPouls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes dirMonte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes dirPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
+@keyframes dirPoint{0%,80%,100%{opacity:.25}40%{opacity:1}}
+[data-direct-immersif] .dir-monte{animation:dirMonte .35s ease-out both}
+[data-direct-immersif] .dir-pop{animation:dirPop .5s ease-out both}
+[data-direct-immersif] .dir-pouls{animation:dirPouls 1.4s ease-in-out infinite}
+[data-direct-immersif] .dir-point{animation:dirPoint 1.2s ease-in-out infinite}
+[data-direct-immersif] button:active:not(:disabled){transform:scale(.98)}
+@media (prefers-reduced-motion: reduce){[data-direct-immersif] *{animation:none !important;transition:none !important}}`;
+
+// Bloque le défilement de l'appli derrière l'écran de la séance (pas dans l'aperçu du professeur).
+function useVerrou(actif) {
+  useEffect(() => {
+    if (!actif) return undefined;
+    const b = document.body, avant = b.style.overflow;
+    b.style.overflow = 'hidden';
+    return () => { b.style.overflow = avant; };
+  }, [actif]);
+}
+
+const COUCHE = simule => simule
+  ? { position: 'relative', flex: 1, minHeight: 0, width: '100%' }
+  : { position: 'fixed', inset: 0, height: '100dvh', zIndex: 2500 };
+
+// Écran d'attente entre deux questions : plein écran, avec une sortie discrète (si l'enseignant oublie de terminer la séance).
+function Attente({ titre, onMasquer }) {
+  useVerrou(true);
   return (
-    <div style={{ display: 'grid', gap: 6, margin: '10px 0' }} aria-label="Réponses de la classe">
-      <b style={{ fontSize: 14 }}>Les réponses de la classe</b>
-      {q.choix.map((c, i) => {
-        const n = (q.repartition && q.repartition[String(i)]) || 0;
-        return (
-          <div key={i} style={{ display: 'grid', gridTemplateColumns: '24px 1fr 46px', gap: 8, alignItems: 'center', fontSize: 14 }}>
-            <b style={{ color: i === q.bonne ? VERT : GRIS }}>{LETTRES[i]}</b>
-            <div style={{ height: 12, background: '#e2e8f0', borderRadius: 8, overflow: 'hidden' }}><div style={{ height: '100%', width: `${(100 * n) / total}%`, background: i === q.bonne ? VERT : ACCENT }} /></div>
-            <span>{Math.round((100 * n) / total)} %</span>
-          </div>);
-      })}
-    </div>);
+    <section data-direct-attente data-direct-immersif role="status" aria-live="polite"
+      style={{ ...COUCHE(false), background: 'linear-gradient(165deg,#0b3a6e 0%,#0b1f3a 100%)', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 'calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
+      <style>{STYLE_ANIM}</style>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.14)', borderRadius: 999, padding: '6px 14px', fontWeight: 800, fontSize: 13.5, letterSpacing: .6 }}>
+        <span className="dir-pouls" style={{ width: 10, height: 10, borderRadius: 99, background: '#f87171', display: 'inline-block' }} />EN DIRECT
+      </div>
+      <div style={{ fontSize: 26, fontWeight: 800, margin: '22px 0 8px', lineHeight: 1.25 }}>{titre}</div>
+      <div style={{ fontSize: 18, opacity: .9 }}>La prochaine question arrive</div>
+      <div aria-hidden="true" style={{ display: 'flex', gap: 10, marginTop: 22 }}>
+        {[0, 1, 2].map(k => <span key={k} className="dir-point" style={{ width: 12, height: 12, borderRadius: 99, background: '#fff', animationDelay: `${k * 0.2}s` }} />)}
+      </div>
+      <div style={{ fontSize: 15, opacity: .75, marginTop: 26, maxWidth: 280 }}>Garde ton téléphone ouvert et regarde le tableau.</div>
+      <button type="button" onClick={onMasquer} style={{ marginTop: 34, background: 'transparent', color: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(255,255,255,.4)', borderRadius: 14, padding: '9px 16px', fontSize: 14, cursor: 'pointer' }}>Revenir au site (jusqu’à la prochaine question)</button>
+    </section>);
 }
 
 export function BandeauDirect({ naviguer }) {
   const sess = useSession();
   const eleve = estEleve(sess);
-  const [data, setData] = useState(null), [ferme, setFerme] = useState(null), [fin, setFin] = useState(null);
+  const [data, setData] = useState(null), [ferme, setFerme] = useState(null), [fin, setFin] = useState(null), [masque, setMasque] = useState(false), [vu, setVu] = useState(null);
   const rafraichir = useRef(() => {});
 
   useEffect(() => {
@@ -77,25 +108,27 @@ export function BandeauDirect({ naviguer }) {
     return () => { vivant = false; clearTimeout(timer); document.removeEventListener('visibilitychange', visible); };
   }, [eleve]);
 
+  const cleEcran = data?.question?.id ?? 'attente';
+  if (vu !== cleEcran) { setVu(cleEcran); setMasque(false); }   // l'écran réapparaît à la question suivante (ou au retour à l'attente)
   if (!eleve) return null;
   if (fin) return <FinSeance fin={fin} naviguer={naviguer} onFermer={() => setFin(null)} />;
   if (!data?.seance) return null;
   const q = data.question;
-  if (!q) {
-    return <div data-direct-attente role="status" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 2400, background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 14, padding: '8px 12px', fontSize: 13.5, color: GRIS, boxShadow: '0 2px 10px rgba(15,23,42,.15)' }}>Séance en cours : {data.titre}. La prochaine question arrive.</div>;
-  }
-  if (q.etat === 'corrigee' && ferme === q.id) return null;
-  // key : une nouvelle question repart d'un panneau déplié et d'un champ vide
-  return <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} />;
+  if (masque) return null;
+  if (!q || (q.etat === 'corrigee' && ferme === q.id)) return <Attente titre={data.titre} onMasquer={() => setMasque(true)} />;
+  // key : une nouvelle question repart d'un écran vide
+  return <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} onMasquer={() => setMasque(true)} />;
 }
 
-// Panneau de la question sur le téléphone de l'élève. `simule` (aperçu du professeur) : fonction appelée à la place de l'envoi au serveur ; le panneau n'est alors pas collé au bas de l'écran.
-export function Panneau({ q, rafraichir, onFermer, simule }) {
-  const [reduit, setReduit] = useState(false), [saisie, setSaisie] = useState(''), [msg, setMsg] = useState(''), [envoi, setEnvoi] = useState(false);
+// Écran de la question sur le téléphone de l'élève : plein écran, immersif (rien de l'appli derrière).
+// `simule` (aperçu du professeur) : fonction appelée à la place de l'envoi au serveur ; l'écran remplit alors le cadre du téléphone simulé.
+export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
+  const [saisie, setSaisie] = useState(''), [msg, setMsg] = useState(''), [envoi, setEnvoi] = useState(false);
+  useVerrou(!simule);
   const envoyer = async rep => {
     if (simule) { simule(rep); return; }
     setMsg(''); setEnvoi(true);
-    try { await repondre(q.id, rep); await rafraichir(); }
+    try { await repondre(q.id, rep); navigator.vibrate?.(25); await rafraichir(); }
     catch (e) { setMsg(e?.message || 'Réponse non envoyée, réessaie.'); }
     setEnvoi(false);
   };
@@ -105,59 +138,101 @@ export function Panneau({ q, rafraichir, onFermer, simule }) {
     if (v === null) return setMsg('Écris un nombre, par exemple 1,5 ou 1,5×10^-3.');
     envoyer({ valeur: v });
   };
-  const ma = q.ma_reponse;
-  const maTexte = !ma ? null : q.type === 'qcm' ? `${LETTRES[ma.choix]}` : `${ecrireNombre(ma.valeur)}${q.unite ? ` ${q.unite}` : ''}`;
+  const ma = q.ma_reponse, ouverte = q.etat === 'ouverte', corrigee = q.etat === 'corrigee';
+  const unite = q.unite ? ` ${q.unite}` : '';
+  const maTexte = !ma ? null : q.type === 'qcm' ? `${LETTRES[ma.choix]}` : `${ecrireNombre(ma.valeur)}${unite}`;
+  const total = Math.max(1, q.nb_reponses || 0);
+  const fond = corrigee
+    ? (q.juste ? 'linear-gradient(165deg,#15803d 0%,#14532d 100%)' : q.juste === false ? 'linear-gradient(165deg,#b45309 0%,#78350f 100%)' : 'linear-gradient(165deg,#475569 0%,#1e293b 100%)')
+    : ouverte ? 'linear-gradient(165deg,#0b3a6e 0%,#0b1f3a 100%)' : 'linear-gradient(165deg,#334155 0%,#0f172a 100%)';
+  const carte = { background: '#fff', color: '#0f172a', borderRadius: 22, padding: '16px 18px', boxShadow: '0 6px 22px rgba(0,0,0,.25)' };
 
   return (
-    <section data-direct-eleve role="region" aria-live="polite" aria-label="Question en direct"
-      style={{ ...(simule ? { position: 'relative', width: '100%' } : { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2500, maxHeight: reduit ? 'none' : '85vh', overflowY: 'auto' }), background: '#fff', borderTop: `4px solid ${ACCENT}`, boxShadow: '0 -6px 24px rgba(15,23,42,.25)', padding: '12px 16px calc(14px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-          <b style={{ color: ACCENT, fontSize: 14.5 }}>{q.etat === 'ouverte' ? 'Question en direct' : q.etat === 'fermee' ? 'Réponses closes' : 'Correction'}</b>
-          {q.etat === 'ouverte' && <button type="button" onClick={() => setReduit(r => !r)} style={{ ...styleBouton(false, GRIS), padding: '4px 10px', fontSize: 13 }}>{reduit ? 'Agrandir' : 'Réduire'}</button>}
-          {q.etat === 'corrigee' && <button type="button" onClick={onFermer} style={{ ...styleBouton(false, GRIS), padding: '4px 10px', fontSize: 13 }}>Fermer</button>}
+    <section data-direct-eleve data-direct-immersif role="region" aria-live="polite" aria-label="Question en direct"
+      style={{ ...COUCHE(simule), background: fond, color: '#fff', display: 'flex', flexDirection: 'column', boxSizing: 'border-box', transition: 'background .4s' }}>
+      <style>{STYLE_ANIM}</style>
+
+      {/* En-tête : EN DIRECT + état + sortie discrète */}
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: `calc(10px + ${simule ? '0px' : 'env(safe-area-inset-top)'}) 14px 6px`, flex: '0 0 auto' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.16)', borderRadius: 999, padding: '5px 12px', fontWeight: 800, fontSize: 12.5, letterSpacing: .6 }}>
+          <span className={ouverte ? 'dir-pouls' : undefined} style={{ width: 9, height: 9, borderRadius: 99, background: ouverte ? '#f87171' : '#cbd5e1', display: 'inline-block' }} />
+          {ouverte ? 'EN DIRECT' : q.etat === 'fermee' ? 'RÉPONSES CLOSES' : 'CORRECTION'}
         </div>
-        {!(reduit && q.etat === 'ouverte') && (
-          <>
-            <div style={{ fontSize: 18, fontWeight: 700, margin: '8px 0 12px', lineHeight: 1.4 }}><TexteDirect t={q.enonce} /><DonneeDirect t={q.donnee} /></div>
-            {q.figure && <FigureDirect cle={q.figure} largeurMax={360} style={{ margin: '0 0 12px' }} />}
+        {!simule && onMasquer && <button type="button" onClick={onMasquer} aria-label="Revenir au site" style={{ background: 'transparent', color: 'rgba(255,255,255,.7)', border: 'none', fontSize: 13, padding: '6px 8px', cursor: 'pointer' }}>Revenir au site ✕</button>}
+      </header>
 
-            {q.etat === 'ouverte' && q.type === 'qcm' && (
-              <div style={{ display: 'grid', gap: 8 }}>
-                {q.choix.map((c, i) => {
-                  const mien = ma && ma.choix === i;
-                  return (
-                    <button key={i} type="button" disabled={envoi} onClick={() => envoyer({ choix: i })} aria-pressed={!!mien}
-                      style={{ display: 'grid', gridTemplateColumns: '34px 1fr', alignItems: 'center', gap: 8, textAlign: 'left', minHeight: 52, padding: '8px 12px', fontSize: 16.5, font: 'inherit', borderRadius: 14, cursor: 'pointer', border: `2.5px solid ${mien ? ACCENT : '#cbd5e1'}`, background: mien ? '#dce9f7' : '#fff', color: '#0f172a' }}>
-                      <b style={{ fontSize: 20, color: ACCENT }}>{LETTRES[i]}</b><span><TexteDirect t={c} />{mien && <b style={{ marginLeft: 8, color: ACCENT }}>✓ choisie</b>}</span>
-                    </button>);
-                })}
-              </div>)}
+      {/* Contenu défilant */}
+      <main style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '8px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {corrigee && (
+          <div className="dir-monte" style={{ textAlign: 'center', padding: '4px 0 2px' }}>
+            <div className="dir-pop" aria-hidden="true" style={{ fontSize: 54, lineHeight: 1 }}>{q.juste ? '🎉' : q.juste === false ? '💪' : '👀'}</div>
+            <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>{q.juste ? 'Bravo, c’est juste !' : q.juste === false ? 'Pas tout à fait' : 'Pas de réponse cette fois'}</div>
+            {q.juste === false && <div style={{ opacity: .92, fontSize: 16, marginTop: 2 }}>Regarde la correction : c’est comme ça qu’on progresse.</div>}
+          </div>)}
 
-            {q.etat === 'ouverte' && q.type === 'num' && (
-              <form onSubmit={envoyerNombre} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <input value={saisie} onChange={e => setSaisie(e.target.value)} inputMode="decimal" autoComplete="off" aria-label="Ta réponse" placeholder={ma ? ecrireNombre(ma.valeur) : 'ta réponse'}
-                  style={{ padding: '10px 12px', fontSize: 18, borderRadius: 12, border: '2px solid #94a3b8', width: 170, boxSizing: 'border-box' }} />
-                {q.unite && <b style={{ fontSize: 17 }}>{q.unite}</b>}
-                <button type="submit" disabled={envoi || !saisie.trim()} style={{ ...styleBouton(true, ACCENT), minHeight: 46 }}>{ma ? 'Changer ma réponse' : 'Envoyer'}</button>
-              </form>)}
+        <div className="dir-monte" style={carte}>
+          <div style={{ fontSize: 19, fontWeight: 700, lineHeight: 1.45 }}><TexteDirect t={q.enonce} /><DonneeDirect t={q.donnee} /></div>
+          {q.figure && <FigureDirect cle={q.figure} largeurMax={340} style={{ margin: '12px auto 0' }} />}
+        </div>
 
-            {q.etat === 'ouverte' && (ma ? <p style={{ margin: '10px 0 0', color: VERT, fontWeight: 700 }}>Réponse envoyée ({maTexte}). Tu peux la changer tant que la question est ouverte.</p>
-              : <p style={{ margin: '10px 0 0', color: GRIS, fontSize: 14 }}>{q.type === 'num' ? 'Écris ta valeur puis envoie-la.' : 'Touche ta réponse.'}</p>)}
-            {q.etat === 'fermee' && <p style={{ margin: 0, color: GRIS }}>{ma ? `Ta réponse : ${maTexte}. ` : 'Tu n’as pas répondu. '}Attends la correction.</p>}
+        {q.type === 'qcm' && (
+          <div role={ouverte ? 'group' : undefined} aria-label="Propositions" style={{ display: 'grid', gap: 10 }}>
+            {q.choix.map((c, i) => {
+              const mien = !!ma && ma.choix === i;
+              const bonne = corrigee && i === q.bonne;
+              const ratee = corrigee && mien && i !== q.bonne;
+              const pc = corrigee && q.repartition ? Math.round((100 * ((q.repartition[String(i)]) || 0)) / total) : null;
+              const bord = bonne ? '#22c55e' : ratee ? '#f59e0b' : mien ? '#fff' : 'transparent';
+              return (
+                <button key={i} type="button" disabled={envoi || !ouverte} onClick={() => envoyer({ choix: i })} aria-pressed={mien}
+                  className="dir-monte" style={{ position: 'relative', overflow: 'hidden', display: 'grid', gridTemplateColumns: '44px 1fr auto', alignItems: 'center', gap: 12, textAlign: 'left', minHeight: 68, padding: '10px 14px', font: 'inherit', fontSize: 17, borderRadius: 18, cursor: ouverte ? 'pointer' : 'default', border: `4px solid ${bord}`, background: '#fff', color: '#0f172a', boxShadow: mien && ouverte ? '0 0 0 4px rgba(255,255,255,.35), 0 6px 18px rgba(0,0,0,.3)' : '0 3px 12px rgba(0,0,0,.22)', opacity: corrigee && !bonne && !mien ? .72 : 1, animationDelay: `${0.05 * i}s` }}>
+                  {pc !== null && <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${pc}%`, background: bonne ? 'rgba(34,197,94,.22)' : 'rgba(100,116,139,.16)' }} />}
+                  <span style={{ position: 'relative', width: 40, height: 40, borderRadius: 12, background: COULEURS_LETTRES[i % COULEURS_LETTRES.length], color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 800, fontSize: 21 }}>{LETTRES[i]}</span>
+                  <span style={{ position: 'relative', lineHeight: 1.35 }}><TexteDirect t={c} />
+                    {mien && ouverte && <b style={{ display: 'block', color: COULEURS_LETTRES[i % COULEURS_LETTRES.length], fontSize: 14, marginTop: 2 }}>✓ Ta réponse</b>}
+                    {mien && corrigee && <b style={{ display: 'block', color: bonne ? '#15803d' : '#b45309', fontSize: 14, marginTop: 2 }}>{bonne ? '✓ Ta réponse, bien joué' : 'Ta réponse'}</b>}
+                  </span>
+                  <span style={{ position: 'relative', textAlign: 'right', fontWeight: 800, fontSize: 15, color: bonne ? '#15803d' : '#475569' }}>
+                    {bonne ? <span aria-label="Bonne réponse">✓{pc !== null ? ` ${pc} %` : ''}</span> : pc !== null ? `${pc} %` : ''}
+                  </span>
+                </button>);
+            })}
+          </div>)}
 
-            {q.etat === 'corrigee' && (
-              <>
-                <p style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: q.juste ? VERT : q.juste === false ? '#b45309' : GRIS }}>
-                  {q.juste ? 'Bravo, c’est juste.' : q.juste === false ? `Pas tout à fait (ta réponse : ${maTexte}).` : 'Tu n’as pas répondu à cette question.'}
-                </p>
-                <p style={{ margin: '0 0 6px' }}><b>Bonne réponse :</b> {q.type === 'qcm' ? <>{LETTRES[q.bonne]}. <TexteDirect t={q.choix[q.bonne]} /></> : `${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''}`}</p>
-                {q.explication && <div style={{ background: '#f1f5f9', borderRadius: 12, padding: '10px 14px', margin: '8px 0' }}><CorrectionDirect t={q.explication} /></div>}
-                {q.type === 'qcm' && !simule && <Repartition q={q} />}
-              </>)}
-            {msg && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, marginTop: 8 }}>{msg}</div>}
-          </>)}
-      </div>
+        {q.type === 'num' && ouverte && (
+          <form onSubmit={envoyerNombre} className="dir-monte" style={{ ...carte, display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 12 }}>
+            <label style={{ fontWeight: 800, color: '#0b4f94', fontSize: 15 }} htmlFor="dir-saisie">Ta réponse</label>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <input id="dir-saisie" value={saisie} onChange={e => setSaisie(e.target.value)} inputMode="decimal" autoComplete="off" enterKeyHint="send" placeholder={ma ? ecrireNombre(ma.valeur) : '0,00'}
+                style={{ flex: 1, minWidth: 0, width: '100%', padding: '14px 14px', fontSize: 26, fontWeight: 700, borderRadius: 14, border: '3px solid #94a3b8', boxSizing: 'border-box', color: '#0f172a' }} />
+              {q.unite && <b style={{ fontSize: 20, color: '#0f172a' }}>{q.unite}</b>}
+            </div>
+            <button type="submit" disabled={envoi || !saisie.trim()} style={{ minHeight: 56, borderRadius: 16, border: 'none', fontSize: 18, fontWeight: 800, cursor: 'pointer', background: saisie.trim() ? '#0b4f94' : '#cbd5e1', color: '#fff' }}>{ma ? 'Changer ma réponse' : 'Envoyer'}</button>
+            <div style={{ color: '#475569', fontSize: 13.5 }}>Tu peux écrire 1,5 ou 1,5×10^-3.</div>
+          </form>)}
+
+        {q.type === 'num' && !ouverte && (
+          <div className="dir-monte" style={{ ...carte, display: 'grid', gap: 8 }}>
+            <div><span style={{ color: '#475569', fontWeight: 700 }}>Ta réponse :</span> <b style={{ fontSize: 20 }}>{ma ? maTexte : '—'}</b></div>
+            {corrigee && <div><span style={{ color: '#475569', fontWeight: 700 }}>Réponse attendue :</span> <b style={{ fontSize: 22, color: '#15803d' }}>{ecrireNombre(q.attendue)}{unite}</b></div>}
+          </div>)}
+
+        {corrigee && q.explication && (
+          <div className="dir-monte" style={{ ...carte, fontSize: 16 }}>
+            <b style={{ color: '#0b4f94', display: 'block', marginBottom: 4 }}>La correction</b>
+            <CorrectionDirect t={q.explication} />
+          </div>)}
+        {msg && <div role="alert" style={{ background: '#fee2e2', color: '#991b1b', fontWeight: 700, borderRadius: 14, padding: '10px 14px' }}>{msg}</div>}
+      </main>
+
+      {/* Pied : état de la réponse ou bouton Continuer */}
+      <footer style={{ flex: '0 0 auto', padding: `10px 14px calc(12px + ${simule ? '0px' : 'env(safe-area-inset-bottom)'})`, background: 'rgba(0,0,0,.28)', textAlign: 'center' }}>
+        {ouverte && (ma
+          ? <div style={{ fontWeight: 800, fontSize: 16 }}>✓ Réponse envoyée ({maTexte})<div style={{ fontWeight: 400, fontSize: 13.5, opacity: .85 }}>Tu peux encore la changer tant que la question est ouverte.</div></div>
+          : <div style={{ fontSize: 16, fontWeight: 700 }}>{q.type === 'num' ? 'Écris ta valeur puis envoie-la.' : 'Touche ta réponse.'}</div>)}
+        {q.etat === 'fermee' && <div style={{ fontSize: 16 }}><b>{ma ? `Réponse enregistrée (${maTexte}).` : 'Tu n’as pas répondu.'}</b><div style={{ fontSize: 13.5, opacity: .85 }}>Regarde le tableau : la correction arrive.</div></div>}
+        {corrigee && <button type="button" onClick={onFermer} style={{ width: '100%', minHeight: 54, borderRadius: 16, border: 'none', background: '#fff', color: '#0f172a', fontSize: 18, fontWeight: 800, cursor: 'pointer' }}>Continuer</button>}
+      </footer>
     </section>);
 }
 
@@ -178,16 +253,16 @@ function FinSeance({ fin, naviguer, onFermer }) {
   }, [conseils]);
   const liste = conseils.filter(c => noms[c.id]);
   return (
-    <section data-direct-fin role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 2600, background: '#fff', borderTop: `4px solid ${VERT}`, boxShadow: '0 -6px 24px rgba(15,23,42,.25)', maxHeight: '88vh', overflow: 'auto', textAlign: 'left', padding: '14px 16px calc(16px + env(safe-area-inset-bottom))' }}>
+    <section data-direct-fin data-direct-immersif role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: 'linear-gradient(180deg,#14532d 0,#15803d 190px,#f1f5f9 190px)', overflow: 'auto', textAlign: 'left', padding: 'calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', display: 'grid', gap: 10 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-          <b style={{ color: VERT, fontSize: 15 }}>Séance terminée · {bilan.titre}</b>
-          <button type="button" onClick={onFermer} style={{ ...styleBouton(false, GRIS), padding: '4px 10px', fontSize: 13 }}>Fermer</button>
+          <b style={{ color: '#fff', fontSize: 15 }}>Séance terminée · {bilan.titre}</b>
+          <button type="button" onClick={onFermer} style={{ ...styleBouton(false, GRIS), padding: '6px 14px', fontSize: 14 }}>Fermer</button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', color: '#fff', marginBottom: 8 }}>
           {bilan.etoiles > 0 ? <span style={{ fontSize: 34 }}><Etoiles n={bilan.etoiles} /></span> : <span style={{ fontSize: 34 }} aria-hidden="true">🌱</span>}
           <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
-            <div style={{ color: GRIS, fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
+            <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
         </div>
         <ClassementDirect lignes={top} />
         {liste.length > 0 && (

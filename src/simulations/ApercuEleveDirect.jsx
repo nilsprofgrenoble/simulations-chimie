@@ -98,8 +98,8 @@ export function ApercuEleveDirect({ liste, debut = 0, onFermer, note }) {
           ? <div style={{ zoom, boxShadow: '0 4px 24px rgba(15,23,42,.25)', border: '1px solid #94a3b8', borderRadius: 6, overflow: 'hidden' }}><VueTableau q={q} corrigee={corrigee} formule={formule} /></div>
           : (
             <div>
-              <div style={{ width: 390, height: 'min(760px, calc(100vh - 190px))', minHeight: 420, boxSizing: 'content-box', border: '10px solid #0f172a', borderRadius: 34, overflow: 'hidden', background: '#f8fafc', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
-                <div style={{ overflowY: 'auto' }}><Panneau q={pourEleve} simule={rep => setMa(rep)} rafraichir={async () => {}} onFermer={() => setEtat('ouverte')} /></div>
+              <div style={{ width: 390, height: 'min(760px, calc(100vh - 190px))', minHeight: 420, boxSizing: 'content-box', border: '10px solid #0f172a', borderRadius: 34, overflow: 'hidden', background: '#0f172a', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}><Panneau q={pourEleve} simule={rep => setMa(rep)} rafraichir={async () => {}} onFermer={() => setEtat('ouverte')} /></div>
               </div>
               <p style={{ textAlign: 'center', color: GRIS, fontSize: 13.5, margin: '8px 0 0', maxWidth: 410 }}>
                 {corrigee ? 'Exemple d’un élève ayant répondu juste (vous pouvez aussi toucher une réponse avant de passer à la correction).' : 'Vous pouvez toucher une proposition ou saisir un nombre pour voir la réaction de l’écran ; rien n’est enregistré.'}
