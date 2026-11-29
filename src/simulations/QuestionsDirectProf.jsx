@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { Pic } from "../Pictos";
-import { TexteDirect } from "./TexteDirect";
+import { TexteDirect, CorrectionDirect } from "./TexteDirect";
+import { FigureDirect } from "./DirectFigures";
+import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
@@ -117,11 +119,14 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
           <div style={{ fontSize: 'clamp(34px, 5vw, 72px)', fontWeight: 900, lineHeight: 1, color: restant <= 10 ? '#b91c1c' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{restant === 0 ? 'Temps écoulé' : horloge(restant)}</div>
           <div style={{ marginTop: 6, width: 'clamp(120px, 14vw, 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
         </div>)}
-      <div style={{ fontSize: 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} /></div>
+      <div style={{ display: 'grid', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, 2.4vw, 36px)', alignItems: 'start' }}>
+        <div style={{ fontSize: q.figure ? 'clamp(22px, 2.7vw, 40px)' : 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} /></div>
+        {q.figure && <FigureDirect cle={q.figure} largeurMax={620} />}
+      </div>
       {q.type === 'qcm' && !resultats && (
         <div style={{ display: 'grid', gap: 14 }}>
           {q.choix.map((c, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, fontSize: 'clamp(22px, 3vw, 40px)', padding: '10px 16px', border: '3px solid #cbd5e1', borderRadius: 18 }}>
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, fontSize: q.figure ? 'clamp(20px, 2.4vw, 32px)' : 'clamp(22px, 3vw, 40px)', padding: '10px 16px', border: '3px solid #cbd5e1', borderRadius: 18 }}>
               <b style={{ color: ACCENT, fontSize: '1.2em', textAlign: 'center' }}>{LETTRES[i]}</b><span><TexteDirect t={c} /></span>
             </div>))}
         </div>)}
@@ -133,12 +138,12 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
         </div>)}
       {resultats && q.type === 'qcm' && <Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros />}
       {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
-      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', background: '#f1f5f9', borderRadius: 16, padding: '14px 20px' }}><TexteDirect t={q.explication} /></div>}
+      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', background: '#f1f5f9', borderRadius: 16, padding: '16px 22px' }}><CorrectionDirect t={q.explication} /></div>}
       {resultats && <div style={{ fontSize: 'clamp(18px, 2vw, 26px)', color: GRIS }}>{n} réponse{n > 1 ? 's' : ''}</div>}
       {masque
         ? <button type="button" onClick={() => setMasque(false)} aria-label="Afficher les commandes" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 3001, ...styleBouton(false, GRIS), opacity: 0.6, padding: '6px 12px' }}>⋯</button>
         : (
-          <div data-commandes-projection style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #e2e8f0' }}>
+          <div data-commandes-projection style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto', padding: '10px 0 6px', borderTop: '1px solid #e2e8f0', position: 'sticky', bottom: 0, background: '#fff', zIndex: 2 }}>
             <button type="button" onClick={onPrec} disabled={!onPrec} aria-label="Question précédente (flèche gauche)" style={styleBouton(false, GRIS)}>←</button>
             <span style={{ fontWeight: 800, color: GRIS }}>Question {index + 1} / {total}</span>
             {avancer && <button type="button" onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
@@ -156,7 +161,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
 // ── Formulaire d'ajout d'une question ──
 function FormQuestion({ onAjouter, occupe }) {
   const [type, setType] = useState('qcm'), [enonce, setEnonce] = useState(''), [choix, setChoix] = useState(['', '', '', '']), [bonne, setBonne] = useState(0), [garder, setGarder] = useState(false);
-  const [attendue, setAttendue] = useState(''), [tol, setTol] = useState(String(TOLERANCE_DEFAUT_PCT)), [unite, setUnite] = useState(''), [explication, setExplication] = useState(''), [msg, setMsg] = useState('');
+  const [attendue, setAttendue] = useState(''), [tol, setTol] = useState(String(TOLERANCE_DEFAUT_PCT)), [unite, setUnite] = useState(''), [explication, setExplication] = useState(''), [figure, setFigure] = useState(''), [msg, setMsg] = useState('');
   const envoyer = async e => {
     e.preventDefault(); setMsg('');
     if (!enonce.trim()) return setMsg('Écrivez l’énoncé.');
@@ -175,7 +180,8 @@ function FormQuestion({ onAjouter, occupe }) {
       q = { type: 'num', enonce: enonce.trim(), attendue: a, tol_rel: t / 100, unite: unite.trim() || null };
     }
     if (explication.trim()) q.explication = explication.trim();
-    if (await onAjouter(q)) { setEnonce(''); setChoix(['', '', '', '']); setBonne(0); setAttendue(''); setExplication(''); }
+    if (figure) q.figure = figure;
+    if (await onAjouter(q)) { setEnonce(''); setChoix(['', '', '', '']); setBonne(0); setAttendue(''); setExplication(''); setFigure(''); }
   };
   return (
     <form onSubmit={envoyer} style={{ ...styleBoite, display: 'grid', gap: 10, margin: '12px 0' }}>
@@ -209,6 +215,10 @@ function FormQuestion({ onAjouter, occupe }) {
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Tolérance (%)<input value={tol} onChange={e => setTol(e.target.value)} inputMode="decimal" style={{ ...champ, width: 90 }} /></label>
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Unité (affichée à l’élève)<input value={unite} onChange={e => setUnite(e.target.value)} maxLength={20} style={{ ...champ, width: 140 }} placeholder="mol" /></label>
         </div>)}
+      <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Schéma joint (facultatif)
+        <select value={figure} onChange={e => setFigure(e.target.value)} style={champ}><option value="">Aucun schéma</option>{FIGURES_DIRECT.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+      </label>
+      {figure && <FigureDirect cle={figure} largeurMax={320} />}
       <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Explication affichée avec la correction (facultatif)
         <textarea value={explication} onChange={e => setExplication(e.target.value)} rows={2} maxLength={1200} style={champ} />
       </label>
@@ -278,13 +288,14 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
                     <input type="checkbox" checked={choisies.has(q.id) && !deja(q)} disabled={deja(q)} onChange={() => bascule(q.id)} aria-label={`Choisir la question ${q.id}`} style={{ width: 20, height: 20, marginTop: 2, accentColor: ACCENT }} />
                     <div>
                       <div style={{ fontSize: 14.5 }}><TexteDirect t={q.enonce} /></div>
-                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {NIVEAUX_Q[q.niv]}{deja(q) ? ' · déjà dans la séance' : ''}</div>
+                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {NIVEAUX_Q[q.niv]}{q.figure ? ' · avec schéma' : ''}{deja(q) ? ' · déjà dans la séance' : ''}</div>
                       <details>
-                        <summary style={{ cursor: 'pointer', fontSize: 13, color: ACCENT, fontWeight: 700 }}>Voir le corrigé</summary>
+                        <summary style={{ cursor: 'pointer', fontSize: 13, color: ACCENT, fontWeight: 700 }}>{q.figure ? 'Voir le schéma et le corrigé' : 'Voir le corrigé'}</summary>
+                        {q.figure && <FigureDirect cle={q.figure} largeurMax={320} style={{ margin: '6px 0' }} />}
                         {q.type === 'qcm'
                           ? <ol type="A" style={{ margin: '4px 0', paddingLeft: 22, fontSize: 13.5 }}>{q.choix.map((c, i) => <li key={i} style={{ fontWeight: i === q.bonne ? 800 : 400, color: i === q.bonne ? VERT : 'inherit' }}><TexteDirect t={c} />{i === q.bonne ? ' ✓' : ''}</li>)}</ol>
                           : <p style={{ margin: '4px 0', fontSize: 13.5 }}><b>Réponse attendue :</b> {ecrireNombre(q.attendue)} {q.unite} (tolérance {Math.round(q.tol_rel * 100)} %)</p>}
-                        <div style={{ fontSize: 13.5, background: '#f1f5f9', borderRadius: 10, padding: '6px 10px' }}><TexteDirect t={q.explication} /></div>
+                        <div style={{ fontSize: 13.5, background: '#f1f5f9', borderRadius: 10, padding: '8px 12px', marginTop: 6 }}><CorrectionDirect t={q.explication} /></div>
                       </details>
                     </div>
                   </div>))}
@@ -431,7 +442,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
             <li key={q.id} style={{ ...styleBoite, padding: '10px 14px', border: focus?.id === q.id ? `2px solid ${ACCENT}` : `1px solid ${KIT.bord}` }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <b>{i + 1}.</b>
-                <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} /><div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
+                <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} /><div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.figure ? 'Avec schéma · ' : ''}{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
                 <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
