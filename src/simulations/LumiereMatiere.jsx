@@ -208,11 +208,10 @@ export function SimulationLumiereMatiere() {
   const reglagesExplore = enExplore && (
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>{ex.onglet === 'photon' ? 'Réglez le photon' : 'Choisissez les niveaux'}</div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>{ex.onglet === 'photon' ? 'Le curseur règle la longueur d’onde (échelle logarithmique). La molécule d’eau montre ce que fait le photon s’il est absorbé ; les mesures donnent son énergie, son domaine spectral et la transition associée.'
+      <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>{ex.onglet === 'photon' ? 'Clique sur l’échelle (ou utilise le curseur) pour régler la longueur d’onde (échelle logarithmique). La molécule d’eau montre ce que fait le photon s’il est absorbé ; les mesures donnent son énergie, son domaine spectral et la transition associée.'
         : 'L’électron passe d’un niveau supérieur à un niveau inférieur : l’atome émet un photon dont l’énergie est la différence entre les deux niveaux.'}</div>
       {ex.onglet === 'photon' && <>
         {selecteur('lm-ex', 'Essayer un exemple', '', ev => { const x = EXEMPLES[ev.target.value]; if (x) setEx(e => ({ ...e, lam: arrondi3(x.lam) })); }, EXEMPLES.map((x, i) => ({ id: i, nom: x.nom })), 'Choisir…')}
-        {selecteur('lm-etr', 'Ou régler sur une transition', '', ev => { const t = TRANS[ev.target.value]; if (t) setEx(e => ({ ...e, lam: arrondi3(M.lamDeEV(t.dE)) })); }, Object.entries(TRANS).map(([id, t]) => ({ id, nom: t.nom })), 'Choisir…')}
         {curseurLam('lm-elam', lamE, l => setEx(e => ({ ...e, lam: arrondi3(l) })))}</>}
       {ex.onglet === 'atome' && <>
         {selecteur('lm-eni', 'Niveau de départ (n)', niCorr, ev => setEx(e => ({ ...e, ni: parseInt(ev.target.value, 10) })), [2, 3, 4, 5, 6].filter(n => n > ex.nf).map(n => ({ id: n, nom: `n = ${n}` })))}
@@ -225,10 +224,11 @@ export function SimulationLumiereMatiere() {
   const voletScene = (
     <div style={styleBoite}>
       {pilules}
-      {ex.onglet === 'photon' ? <><SceneEchelle lam={lamE}/><div style={{ height: 6 }}/>
+      {ex.onglet === 'photon' ? <><SceneEchelle lam={lamE} onChoisir={l => setEx(e => ({ ...e, lam: arrondi3(l) }))}/>
+        <div style={{ fontSize: 12.5, color: KIT.txt2, textAlign: 'center', margin: '2px 0 6px' }}>Clique ou glisse sur l’échelle pour déplacer le photon.</div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div style={{ flex: '1 1 260px', minWidth: 0 }}><SceneNiveaux actif={actifDe(lamE)}/></div>
-          <div style={{ flex: '1 1 260px', minWidth: 0 }}><MoleculeEau type={actifDe(lamE)} t={animMol}/>
+          <div style={{ flex: '1 1 260px', minWidth: 0 }}><MoleculeEau type={actifDe(lamE)} t={animMol} lam={lamE}/>
             <LegendeMolecule type={actifDe(lamE)}/>
             <Commandes L={LA}/></div></div></>
         : <SceneAtome ni={niCorr} nf={ex.nf}/>}
@@ -253,7 +253,7 @@ export function SimulationLumiereMatiere() {
     <ul style={liste}>
       <li>Photon : choisissez la lampe UV germicide, puis la LED bleue, puis une bande infrarouge. Comment varie l’énergie ? Dans quel domaine chaque photon se trouve-t-il ?</li>
       <li>Photon : cherchez les longueurs d’onde où une transition électronique est possible, puis vibrationnelle, puis rotationnelle, et regardez ce que devient la molécule d’eau à chaque fois.</li>
-      <li>Photon : avec « Ou régler sur une transition », comparez les trois photons nécessaires. Quel est le rapport entre l’énergie électronique et l’énergie de vibration ?</li>
+      <li>Photon : placez le photon au milieu de la zone « électronique », puis « vibration », puis « rotation » et comparez leurs énergies. Quel est le rapport entre l’énergie électronique et l’énergie de vibration ?</li>
       <li>Atome : quelles transitions arrivent au niveau n = 2 ? Dans quel domaine sont leurs raies ? Et celles qui arrivent au niveau n = 1 ?</li>
       <li>Atome : la transition 6 → 2 a-t-elle une longueur d’onde plus petite ou plus grande que 3 → 2 ? Pourquoi ?</li>
     </ul>);
