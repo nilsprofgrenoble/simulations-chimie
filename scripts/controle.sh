@@ -4,7 +4,8 @@
 set -u
 cd "$(dirname "$0")/.."
 echec=0
-echo "== Tests =="; for t in src/*.test.mjs $(find src/simulations -name '*.test.mjs' | sort); do node "$t" >/dev/null 2>/tmp/ctl_err || { echo "ÉCHEC $t"; tail -3 /tmp/ctl_err; echec=1; }; done
+echo "== Tests =="; export TIRAGES_N=${TIRAGES_N:-500}   # contrôle des tirages de défis : passage rapide (1 min) ; 5 000 tirages à la main
+for t in src/*.test.mjs $(find src/simulations -name '*.test.mjs' | sort); do node "$t" >/dev/null 2>/tmp/ctl_err || { echo "ÉCHEC $t"; tail -3 /tmp/ctl_err; echec=1; }; done
 echo "== ESLint (le dépôt a déjà des erreurs : on vérifie seulement qu'il n'y en a pas de nouvelles) =="
 npx eslint . --quiet -f json >/tmp/ctl_lint.json 2>/dev/null
 n=$(node -e "const r=JSON.parse(require('fs').readFileSync('/tmp/ctl_lint.json','utf8'));console.log(r.reduce((a,f)=>a+f.errorCount,0))")
