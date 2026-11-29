@@ -86,39 +86,19 @@ export function SimulationPile() {
         indice: 'Au contact, les électrons vont directement du zinc aux ions Cu²⁺. Si les réactifs ne se touchent plus, par où les électrons doivent-ils passer ?' } },
     { id: 'pont', titre: 'Le pont salin', focus: ['scene'],
       retenirTitre: 'À RETENIR : MÊME RÉACTION, DEUX CHEMINS',
-      retenir: <>
-        <SvgTransfertCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Zinc dans une solution d’ions Cu²⁺ : transfert <strong>direct</strong> d’électrons, Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) ; l’énergie part en chaleur.</li>
-          <li>Dans une <strong>pile</strong>, le réducteur (Zn) et l’oxydant (Cu²⁺) sont <strong>séparés</strong> dans deux demi-piles : les électrons passent par le <strong>circuit extérieur</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« séparer pour récupérer »</strong>. Idée fausse : « on sépare les réactifs pour qu’ils ne réagissent pas ». Vrai : ils réagissent, mais à distance, par le fil.</li>
-        </ul></>,
+      retenir: <><SvgTransfertCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Zn dans une solution de Cu²⁺ : transfert <strong>direct</strong> d’électrons, Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) ; l’énergie part en chaleur.</li><li>Dans une <strong>pile</strong>, réducteur et oxydant sont <strong>séparés</strong> dans deux demi-piles : les électrons passent par le <strong>circuit extérieur</strong>. <strong>« Séparer pour récupérer. »</strong></li></ul></> ,
       texte: <>On ajoute un <strong>pont salin</strong> : un tube en U rempli d’un gel contenant des ions potassium K⁺ et nitrate NO₃⁻, qui plonge dans les deux solutions. Ajoutez-le avec le bouton sous le schéma et lisez le voltmètre.</>,
       tache: { type: 'qcm', q: 'Le voltmètre indique maintenant 1,10 V. Quel est le rôle du pont salin ?', ...Q.pont, bloque: bloquePont,
         expl: 'Les électrons circulent dans les fils et les lames, jamais dans les solutions. Le pont salin ferme le circuit : ses ions K⁺ et NO₃⁻ se déplacent et assurent l’électroneutralité de chaque solution. Sans pont salin, le circuit est ouvert et la pile ne fonctionne pas.',
         indice: 'Les électrons ne peuvent pas traverser une solution aqueuse. Que contient le pont salin, et qu’est-ce qui peut s’y déplacer ?' } },
     { id: 'polarite', titre: 'Polarité et tension à vide', focus: ['scene'],
       retenirTitre: 'À RETENIR : LE PONT SALIN',
-      retenir: <>
-        <SvgPontCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Le <strong>pont salin</strong> (gel d’ions K⁺ et NO₃⁻) relie les deux solutions : il <strong>ferme le circuit</strong> et maintient chaque solution <strong>électriquement neutre</strong>.</li>
-          <li>Exemple de la simulation : sans pont salin, 0,00 V ; avec le pont salin, 1,10 V pour la pile zinc-cuivre.</li>
-          <li>Moyen de s’en souvenir : <strong>« les électrons par les fils, les ions par le pont »</strong>. Idée fausse : « les électrons traversent le pont salin ». Vrai : aucun électron ne traverse une solution.</li>
-        </ul></>,
+      retenir: <><SvgPontCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Le <strong>pont salin</strong> (ions K⁺ et NO₃⁻) <strong>ferme le circuit</strong> et maintient chaque solution <strong>électriquement neutre</strong>.</li><li><strong>« Les électrons par les fils, les ions par le pont »</strong> : aucun électron ne traverse une solution.</li></ul></> ,
       texte: <>Le voltmètre affiche 1,10{NB}V. Cette tension mesurée quand la pile ne débite aucun courant (le voltmètre ne laisse passer presque aucun courant) est la <strong>tension à vide</strong> de la pile. Sa borne V est reliée à la lame de cuivre, sa borne COM à la lame de zinc. Inversez les deux fils avec le bouton sous le schéma et observez le signe de la valeur affichée.</>,
       tache: { type: 'qcm', q: 'Avec la borne V sur le cuivre et la borne COM sur le zinc, le voltmètre affiche + 1,10 V. Quelle électrode est le pôle + ?', ...Q.polarite, bloque: bloqueInv,
         expl: 'Un voltmètre affiche une valeur positive quand sa borne V est reliée au pôle + : la lame de cuivre est le pôle +, la lame de zinc le pôle −. En inversant les fils, la valeur change de signe (− 1,10 V) mais la polarité de la pile ne change pas.',
         indice: 'Un voltmètre affiche U = V(borne V) − V(borne COM). Une valeur positive signifie que la borne V est sur le pôle de plus haut potentiel, le pôle +.' } },
     { id: 'sens', titre: 'Le sens d’évolution confirme la polarité', focus: ['equation'],
-      retenirTitre: 'À RETENIR : POLARITÉ ET TENSION À VIDE',
-      retenir: <>
-        <SvgPolariteCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>La <strong>tension à vide</strong> est la tension entre les bornes d’une pile qui ne débite pas (mesurée au voltmètre).</li>
-          <li>Si le voltmètre affiche une valeur <strong>positive</strong>, sa <strong>borne V</strong> est reliée au <strong>pôle +</strong>. Exemple : + 1,10 V avec V sur le cuivre : le cuivre est le pôle +.</li>
-          <li>Moyen de s’en souvenir : <strong>« V comme valeur positive, V sur le + »</strong>. Idée fausse : « une tension négative veut dire que la pile est à l’envers ». Vrai : c’est le voltmètre qui est branché à l’envers.</li>
-        </ul></>,
       texte: <>La pile met en jeu la même réaction que le contact direct : Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s), de constante d’équilibre K ≈ 1,9 × 10³⁷ à 25{NB}°C. Au départ, les deux solutions ont la même concentration (0,10{NB}mol/L), donc le quotient de réaction initial vaut Q_r,i = frac([Zn²⁺]|[Cu²⁺]) = frac(0,10|0,10) = 1.</>,
       tache: { type: 'qcm', q: 'On compare Q_r,i = 1 et K ≈ 1,9 × 10³⁷. Dans quel sens le système évolue-t-il spontanément ?', ...Q.sens,
         expl: 'Q_r,i < K : le système évolue spontanément dans le sens direct. Le zinc est oxydé et cède des électrons, qui sortent par la lame de zinc : c’est bien le pôle −, comme le montre le voltmètre. La lame de cuivre, où les ions Cu²⁺ sont réduits, est le pôle +.',
@@ -130,13 +110,7 @@ export function SimulationPile() {
         indice: 'Les électrons sortent de la pile par le pôle − : la lame de zinc doit les fournir. Quelle demi-équation libère des électrons à partir du zinc métallique ?' } },
     { id: 'ions', titre: 'Et dans le pont salin ?', focus: ['scene'],
       retenirTitre: 'À RETENIR : LE FONCTIONNEMENT D’UNE PILE',
-      retenir: <>
-        <SvgFonctionCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Pôle − (<strong>anode</strong>) : <strong>oxydation</strong> du réducteur, Zn(s) → Zn²⁺(aq) + 2 e⁻. Pôle + (<strong>cathode</strong>) : <strong>réduction</strong> de l’oxydant, Cu²⁺(aq) + 2 e⁻ → Cu(s).</li>
-          <li>Dans le circuit extérieur, les <strong>électrons</strong> vont du pôle − vers le pôle + ; le courant électrique I va en sens inverse.</li>
-          <li>Moyen de s’en souvenir : <strong>« Anode-Oxydation, deux voyelles ; Cathode-Réduction, deux consonnes »</strong>. Idée fausse : « le pôle + reçoit des ions positifs du fil ». Vrai : il reçoit des électrons.</li>
-        </ul></>,
+      retenir: <><SvgFonctionCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Pôle − (<strong>anode</strong>) : <strong>oxydation</strong>, Zn(s) → Zn²⁺(aq) + 2 e⁻. Pôle + (<strong>cathode</strong>) : <strong>réduction</strong>, Cu²⁺(aq) + 2 e⁻ → Cu(s).</li><li>Dans le circuit extérieur, les <strong>électrons</strong> vont du pôle − vers le pôle + ; le courant I va en sens inverse. <strong>« Anode-Oxydation (voyelles), Cathode-Réduction (consonnes). »</strong></li></ul></> ,
       texte: <>Pendant le fonctionnement, des ions Zn²⁺ apparaissent dans le bécher du zinc et des ions Cu²⁺ disparaissent du bécher du cuivre. Sans compensation, la solution du zinc deviendrait chargée positivement et celle du cuivre négativement. Ce sont les ions K⁺ et NO₃⁻ du pont salin qui rétablissent l’électroneutralité.</>,
       tache: { type: 'qcm', q: 'Comment se déplacent les ions du pont salin quand la pile débite ?', ...Q.ions,
         expl: 'Dans le bécher du zinc, il apparaît des charges positives (Zn²⁺) : les anions NO₃⁻ y migrent. Dans le bécher du cuivre, des charges positives disparaissent (Cu²⁺) : les cations K⁺ y migrent. Le schéma montre maintenant ces déplacements. Les électrons, eux, ne quittent jamais les fils et les lames.',
@@ -157,26 +131,14 @@ export function SimulationPile() {
         indice: 'D’abord n(e⁻) = 2 × x_max (deux électrons par ion Cu²⁺), puis Q = n(e⁻) × F avec n(e⁻) en mol.' } },
     { id: 'usure', titre: 'L’usure de la pile', focus: ['reglage', 'courbe'],
       retenirTitre: 'À RETENIR : LA CAPACITÉ D’UNE PILE',
-      retenir: <>
-        <SvgCapaciteCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>La <strong>capacité</strong> d’une pile est la charge maximale qu’elle peut débiter : Q = n(e⁻) × F, avec F = 9,65 × 10⁴ C/mol.</li>
-          <li>n(e⁻) se déduit du <strong>réactif limitant</strong> et de la demi-équation. Exemple : x_max = 1,0 × 10⁻² mol et Cu²⁺ + 2 e⁻ → Cu, donc n(e⁻) = 2,0 × 10⁻² mol et Q = 1,9 × 10³ C.</li>
-          <li>Moyen de s’en souvenir : <strong>« d’abord le limitant, puis les électrons, puis F »</strong>. Piège classique : oublier le facteur 2 (Q = x_max × F).</li>
-        </ul></>,
+      retenir: <><SvgCapaciteCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Capacité</strong> d’une pile : Q = n(e⁻) × F, avec F = 9,65 × 10⁴ C/mol. n(e⁻) se déduit du <strong>réactif limitant</strong> et de la demi-équation.</li><li><strong>« D’abord le limitant, puis les électrons, puis F »</strong> : ne pas oublier le nombre d’électrons de la demi-équation.</li></ul></> ,
       texte: <>La pile (capacité Q = 1,9 × 10³{NB}C) débite maintenant un courant d’intensité constante I = 50{NB}mA. Avec le curseur, faites-la fonctionner de plus en plus longtemps : après chaque durée, le voltmètre mesure sa tension à vide. Le graphique montre la tension à vide selon la charge débitée.</>,
       tache: { type: 'qcm', q: 'Pourquoi la tension à vide finit-elle par devenir nulle ?', ...Q.usure, bloque: bloqueUsure,
         expl: 'Après 1,9 × 10³ C (environ 10,7 h à 50 mA), tous les ions Cu²⁺ ont été réduits : le réactif limitant est épuisé. Le quotient de réaction Q_r = frac([Zn²⁺]|[Cu²⁺]) est alors devenu égal à K : le système est à l’équilibre, il n’évolue plus, la pile est usée. Il reste du zinc (la lame pèse encore environ 1,3 g).',
         indice: 'Regardez dans les mesures la quantité d’ions Cu²⁺ et la masse de zinc restantes quand la tension s’annule. Quel réactif a disparu ?' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : UNE PILE S’USE',
-      retenir: <>
-        <SvgUsureCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Tant que Q_r &lt; K, la réaction évolue dans le sens direct et la pile débite ; sa tension à vide reste presque constante.</li>
-          <li>Quand le <strong>réactif limitant</strong> est épuisé, Q_r = K : le système est à l’<strong>équilibre</strong>, la tension s’annule, la pile est <strong>usée</strong>. Exemple : 1,9 × 10³ C, soit 10,7 h à 50 mA.</li>
-          <li>Moyen de s’en souvenir : <strong>« pile usée = pile à l’équilibre »</strong>. Idée fausse : « une pile usée a perdu ses électrons ». Vrai : un de ses réactifs est épuisé.</li>
-        </ul></>,
+      retenir: <><SvgUsureCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Tant que Q<sub>r</sub> &lt; K, la réaction évolue dans le sens direct et la pile débite. Quand le <strong>réactif limitant</strong> est épuisé, Q<sub>r</sub> = K : équilibre, tension nulle, pile <strong>usée</strong>.</li><li><strong>« Pile usée = pile à l’équilibre »</strong> : un réactif est épuisé, les électrons n’ont pas « disparu ».</li></ul></> ,
       texte: <>Vous savez expliquer une pile : un transfert spontané d’électrons, rendu indirect en séparant les réactifs dans deux demi-piles reliées par un pont salin ; une polarité et une tension à vide mesurées au voltmètre ; une oxydation au pôle − et une réduction au pôle + ; une capacité Q = n(e⁻) × F fixée par le réactif limitant ; une usure quand Q_r atteint K. Passez à l’exploration (autres métaux, concentrations, volumes) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

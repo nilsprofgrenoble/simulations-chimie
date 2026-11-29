@@ -103,39 +103,19 @@ export function SimulationElectrolyse() {
         indice: 'Les électrons entrent dans la lame de zinc. Une espèce qui gagne des électrons est réduite : laquelle, dans le bécher du zinc ?' } },
     { id: 'noms', titre: 'Anode ou cathode ?', focus: ['scene'],
       retenirTitre: 'À RETENIR : FORCER LE SENS D’ÉVOLUTION',
-      retenir: <>
-        <SvgForcerCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Un générateur branché sur une pile (borne + sur le pôle +) impose le sens du courant si sa tension U_G est <strong>supérieure à la tension à vide</strong> de la pile.</li>
-          <li>Exemple : tension à vide 1,09 V ; à 0,60 V la pile débite encore, à 1,60 V le générateur force la transformation <strong>inverse</strong> de la réaction spontanée : c’est une <strong>électrolyse</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« le plus fort impose le sens »</strong>. Idée fausse : « brancher un générateur suffit pour recharger ». Vrai : sous la tension à vide, la pile continue de débiter.</li>
-        </ul></>,
+      retenir: <><SvgForcerCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Un générateur branché sur une pile (borne + sur le pôle +) impose le sens du courant si sa tension est <strong>supérieure à la tension à vide</strong> de la pile : il force la transformation <strong>inverse</strong> de la réaction spontanée, c’est une <strong>électrolyse</strong>.</li><li><strong>« Le plus fort impose le sens »</strong> : sous la tension à vide, la pile continue de débiter.</li></ul></> ,
       texte: <>Rappel : l’<strong>anode</strong> est l’électrode où a lieu une oxydation, la <strong>cathode</strong> celle où a lieu une réduction. Quand la pile débitait, la lame de zinc (pôle −) était l’anode. Pendant la charge, le zinc se dépose : Zn²⁺(aq) + 2 e⁻ → Zn(s).</>,
       tache: { type: 'qcm', q: 'Pendant la charge forcée, la lame de zinc est…', ...Q.noms,
         expl: 'Sur la lame de zinc a lieu maintenant une réduction : c’est la cathode. Elle reste pourtant le pôle − : elle est reliée à la borne − du générateur, et la polarité de l’accumulateur ne change pas. Les noms anode et cathode suivent la réaction ; les pôles + et − restent les mêmes. Le schéma affiche maintenant ces noms.',
         indice: 'Le nom d’une électrode dépend de la réaction qui s’y produit (oxydation ou réduction), pas de la borne à laquelle elle est reliée.' } },
     { id: 'qr', titre: 'Le système s’éloigne de l’équilibre', focus: ['qr'],
       retenirTitre: 'À RETENIR : ANODE ET CATHODE',
-      retenir: <>
-        <SvgNomsCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Anode</strong> : électrode siège d’une <strong>oxydation</strong> ; <strong>cathode</strong> : siège d’une <strong>réduction</strong>.</li>
-          <li>Pendant la charge : Zn²⁺(aq) + 2 e⁻ → Zn(s) sur la lame de zinc, qui devient la cathode ; Cu(s) → Cu²⁺(aq) + 2 e⁻ sur la lame de cuivre, qui devient l’anode.</li>
-          <li>Moyen de s’en souvenir : <strong>« les pôles restent, les noms suivent la réaction »</strong>. Idée fausse : « l’anode est toujours le pôle − ». Vrai : c’est le cas dans une pile, pas dans un électrolyseur.</li>
-        </ul></>,
+      retenir: <><SvgNomsCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Anode</strong> : électrode siège d’une <strong>oxydation</strong> ; <strong>cathode</strong> : siège d’une <strong>réduction</strong>. Pendant la charge, Zn²⁺ + 2 e⁻ → Zn sur la cathode, Cu → Cu²⁺ + 2 e⁻ sur l’anode.</li><li><strong>« Les pôles restent, les noms suivent la réaction »</strong> : l’anode n’est pas toujours le pôle − (seulement dans une pile).</li></ul></> ,
       texte: <>L’échelle des Q_r est apparue sous le schéma. Avant la charge, Q_r = frac([Zn²⁺]|[Cu²⁺]) valait 3,0 (cercle blanc). Après 1{NB}h de charge à 0,10{NB}A, [Zn²⁺] ≈ 0,13{NB}mol/L et [Cu²⁺] ≈ 0,069{NB}mol/L, donc Q_r ≈ 1,9 (point bleu quand le curseur est sur 1{NB}h).</>,
       tache: { type: 'qcm', q: 'Pendant la charge, comment évolue Q_r par rapport à K ≈ 1,9 × 10³⁷ ?', ...Q.qr,
         expl: 'Q_r diminue (de 3,0 à 1,9) alors que K est immense : Q_r s’éloigne de K. Spontanément, un système évolue toujours vers l’équilibre (Q_r vers K) ; s’en éloigner n’est possible que si on lui fournit de l’énergie, ici l’énergie électrique du générateur. C’est cela, forcer le sens d’évolution d’un système.',
         indice: 'Comparez 3,0 et 1,9 : Q_r augmente-t-il ou diminue-t-il ? K est-il plus grand ou plus petit que ces deux valeurs ?' } },
     { id: 'charge', titre: 'La charge électrique qui traverse le circuit', focus: ['mesures'],
-      retenirTitre: 'À RETENIR : SPONTANÉ VERS K, FORCÉ LOIN DE K',
-      retenir: <>
-        <SvgQrCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Spontanément, Q_r évolue vers K. Une <strong>électrolyse</strong> fait évoluer le système en sens inverse : Q_r <strong>s’éloigne de K</strong>, grâce à l’énergie fournie par le générateur.</li>
-          <li>Exemple : 1 h de charge à 0,10 A, Q_r passe de 3,0 à 1,9 alors que K ≈ 1,9 × 10³⁷.</li>
-          <li>Moyen de s’en souvenir : <strong>« spontané vers K, forcé loin de K »</strong>. Idée fausse : « une électrolyse est une transformation spontanée ». Vrai : elle s’arrête dès qu’on coupe le générateur.</li>
-        </ul></>,
       texte: <>Lors d’une autre électrolyse, le générateur fait passer un courant d’intensité constante I = 0,10{NB}A pendant Δt = 30{NB}min. La charge électrique Q qui traverse le circuit vaut Q = I × Δt (I en A, Δt en s, Q en C).</>,
       tache: { type: 'num', q: 'Charge électrique Q qui a traversé le circuit', unite: 'C', vrai: 180, tol: 0.05, cs: 2, affiche: x => sci(x, 2),
         calcul: () => ['Conversion : Δt = 30 min = 30 × 60 s = 1 800 s.', 'Q = I × Δt = 0,10 A × 1 800 s = 1,8 × 10² C (180 C).', 'Hypothèse : l’intensité reste constante pendant toute l’électrolyse.'],
@@ -158,26 +138,14 @@ export function SimulationElectrolyse() {
         indice: 'Q = I × Δt, donc Δt = frac(Q|I) en secondes ; 1 h = 3 600 s.' } },
     { id: 'accu', titre: 'Un accumulateur, une pile qu’on recharge', focus: [],
       retenirTitre: 'À RETENIR : DE LA DURÉE AUX QUANTITÉS DE MATIÈRE',
-      retenir: <>
-        <SvgQuantiteCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Charge électrique : <strong>Q = I × Δt</strong> (I en A, Δt en s) ; quantité d’électrons : <strong>n(e⁻) = frac(Q|F)</strong>, avec F = 9,65 × 10⁴ C/mol.</li>
-          <li>La demi-équation donne la quantité de produit : Zn²⁺ + 2 e⁻ → Zn, donc n(Zn) = frac(n(e⁻)|2). Exemple : 0,10 A pendant 30 min, Q = 180 C, n(Zn) = 9,3 × 10⁻⁴ mol.</li>
-          <li>Moyen de s’en souvenir : <strong>« ampères × secondes = coulombs, puis F, puis la demi-équation »</strong>. Piège classique : laisser Δt en minutes.</li>
-        </ul></>,
+      retenir: <><SvgQuantiteCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Charge : <strong>Q = I × Δt</strong> (I en A, Δt en s) ; <strong>n(e⁻) = frac(Q|F)</strong>, F = 9,65 × 10⁴ C/mol ; la demi-équation Zn²⁺ + 2 e⁻ → Zn donne n(Zn) = frac(n(e⁻)|2).</li><li><strong>« Ampères × secondes = coulombs, puis F, puis la demi-équation »</strong> : Δt en secondes.</li></ul></> ,
       texte: <>Une pile que l’on peut recharger ainsi s’appelle un <strong>accumulateur</strong> (batterie lithium-ion d’un téléphone, batterie au plomb d’une voiture). Pendant la décharge, il fonctionne comme une pile ; pendant la charge, comme un électrolyseur.</>,
       tache: { type: 'qcm', q: 'Pendant la charge, l’accumulateur convertit de l’énergie…', ...Q.accu,
         expl: 'Le générateur fournit de l’énergie électrique, qui force la transformation inverse : elle est stockée sous forme d’énergie chimique (les réactifs de la pile sont reformés). À la décharge, cette énergie chimique redevient électrique. D’autres dispositifs stockent de l’énergie sous forme chimique : électrolyseurs qui produisent du dihydrogène avec l’électricité solaire ou éolienne, organismes chlorophylliens (photosynthèse : énergie lumineuse → énergie chimique).',
         indice: 'Pendant la charge, qui fournit l’énergie, et sous quelle forme la retrouve-t-on dans l’accumulateur ?' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
       retenirTitre: 'À RETENIR : L’ACCUMULATEUR',
-      retenir: <>
-        <SvgAccuCarte/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Accumulateur : <strong>décharge = pile</strong> (spontané, énergie chimique → électrique) ; <strong>charge = électrolyse</strong> (forcée, énergie électrique → chimique).</li>
-          <li>Stocker de l’énergie sous forme chimique : accumulateurs (lithium-ion, plomb), dihydrogène produit par électrolyse de l’eau, photosynthèse. Enjeu : stocker l’électricité des sources intermittentes (solaire, éolien).</li>
-          <li>Moyen de s’en souvenir : <strong>« recharger, c’est électrolyser »</strong>. Idée fausse : « on remplit la batterie d’électrons ». Vrai : on reforme ses réactifs.</li>
-        </ul></>,
+      retenir: <><SvgAccuCarte/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Accumulateur : <strong>décharge = pile</strong> (spontané, Q<sub>r</sub> évolue vers K) ; <strong>charge = électrolyse</strong> (forcée, Q<sub>r</sub> s’éloigne de K, énergie électrique → chimique).</li><li><strong>« Recharger, c’est électrolyser »</strong> : on reforme les réactifs, on ne « remplit » pas d’électrons.</li></ul></> ,
       texte: <>Vous savez expliquer une électrolyse : un générateur dont la tension dépasse la tension à vide impose le sens du courant ; la transformation inverse de la réaction spontanée a lieu (réduction à la cathode, oxydation à l’anode) et Q_r s’éloigne de K. Les quantités transformées se déduisent de Q = I × Δt, de n(e⁻) = frac(Q|F) et des demi-équations. Passez à l’exploration (autres métaux, autres tensions) ou tentez les deux défis.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);

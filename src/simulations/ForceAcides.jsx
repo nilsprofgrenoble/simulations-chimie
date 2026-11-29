@@ -174,14 +174,8 @@ export function SimulationForceAcides() {
         pieges: [[0.020, 'C’est la concentration [H₃O⁺], pas le pH : pH = −log(frac([H₃O⁺]|c°)).'], [-1.699, 'Un pH est positif ici : log(0,020) est négatif, donc −log(0,020) est positif.'], [3.912, 'Vous avez utilisé ln au lieu de log (logarithme décimal).']],
         expl: 'pH = −log(0,020) = 1,70 ; [H₃O⁺] = [Cl⁻] = 0,020 mol·L⁻¹ ; [HCl] ≈ 0.', indice: 'Pour un acide fort, [H₃O⁺] = C. Calculez ensuite −log(C) avec la touche log de la calculatrice.' } },
     { id: 'eth', titre: 'Un acide faible : l’acide éthanoïque', focus: ['scene', 'mesures'],
-      retenirTitre: 'À RETENIR : ACIDE FORT',
-      retenir: <>
-        <SvgAcideFort/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Acide fort</strong> : réaction <strong>quasi-totale</strong> avec l’eau (flèche →). Il ne reste plus d’acide : [H₃O⁺] = C et <strong>pH = −log C</strong>.</li>
-          <li>Exemple de la simulation : HCl à 0,010{NB}mol·L⁻¹ donne pH = 2,00.</li>
-          <li>Moyen de s’en souvenir : <strong>« fort = plus rien de l’acide »</strong>. Idée fausse : « un acide fort est un acide concentré ». Vrai : fort ou faible ne dépend pas de C, c’est la façon de réagir avec l’eau.</li>
-        </ul></>,
+      retenirTitre: 'À RETENIR : ACIDE FORT, ACIDE FAIBLE',
+      retenir: <><SvgAcideFort/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>Acide fort</strong> : réaction <strong>quasi-totale</strong> avec l’eau, AH + H₂O → A⁻ + H₃O⁺. Il ne reste plus d’acide : [H₃O⁺] = C et <strong>pH = −log C</strong> (solution ni trop diluée, ni trop concentrée).</li><li>Fort ou faible ne dépend <strong>pas de C</strong>, mais de la façon de réagir avec l’eau. On compare le pH mesuré à −log C : <strong>pH &gt; −log C ⇒ acide faible</strong>.</li></ul></> ,
       texte: <>On dissout maintenant de l’<strong>acide éthanoïque</strong> CH₃COOH (l’acide du vinaigre), toujours à C = 0,010{NB}mol·L⁻¹. L’équation s’écrit avec une double flèche ⇌ : les deux sens de la réaction se produisent. Observez le schéma et le pH-mètre.</>,
       tache: { type: 'qcm', q: 'Comment décrire cette transformation avec l’eau ?', ...Q.eth,
         expl: 'Seules quelques cases sont colorées : la plupart des molécules CH₃COOH restent intactes. La transformation est limitée : l’acide éthanoïque est un acide faible.', indice: 'Comparez le nombre de cases colorées ici et pour HCl (étape 1).' } },
@@ -190,14 +184,6 @@ export function SimulationForceAcides() {
       tache: { type: 'qcm', q: 'Que conclut-on pour l’acide éthanoïque ?', ...Q.phfaible,
         expl: 'Un acide fort aurait un pH égal à −log C (ici 2,00). Le pH mesuré (3,39) est plus élevé : il y a moins d’ions oxonium que si tout l’acide avait réagi. L’acide éthanoïque est un acide faible.', indice: 'Plus il y a d’ions oxonium, plus le pH est bas. Comparez 3,39 à la valeur qu’aurait un acide fort.' } },
     { id: 'tau', titre: 'Le taux d’avancement final', focus: ['mesures'],
-      retenirTitre: 'À RETENIR : FORT OU FAIBLE ? LE pH TRANCHE',
-      retenir: <>
-        <SvgPHTranche/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>On compare le pH mesuré à <strong>−log C</strong> : <strong>pH = −log C ⇒ acide fort</strong> ; <strong>pH &gt; −log C ⇒ acide faible</strong>.</li>
-          <li>Exemple de la simulation : C = 0,010{NB}mol·L⁻¹, pH mesuré 3,39 contre 2,00 pour un acide fort.</li>
-          <li>Moyen de s’en souvenir : <strong>« le pH ne ment pas : plus haut que −log C, c’est faible »</strong>.</li>
-        </ul></>,
       texte: <>Pour mesurer ce que l’acide a réellement transformé, on utilise le <strong>taux d’avancement final</strong> {Ftau}Pour 1{NB}L de solution à C = 0,010{NB}mol·L⁻¹, x<sub>max</sub> = 0,010{NB}mol (si tout l’acide réagissait) et x<sub>f</sub> est la quantité d’ions oxonium formés : x<sub>f</sub> = [H₃O⁺] × 1,00{NB}L, avec [H₃O⁺] = 10<sup>−pH</sup>{NB}mol·L⁻¹ (pH = {nbf(ETH.pH, 2)}).</>,
       tache: { type: 'num', q: 'Taux d’avancement final de l’acide éthanoïque', unite: '(sans unité)', vrai: 0.0407, tol: 0.04, affiche: v => nbf(v, 3), cs: 2,
         calcul: () => ['[H₃O⁺] = 10^(−3,39) = 4,1×10⁻⁴ mol·L⁻¹, donc x_f = 4,1×10⁻⁴ mol ; x_max = 0,010 mol.', 'τ = frac(x_f|x_max) = frac(4,1×10⁻⁴|0,010) = 0,041 (sans unité), soit 4,1 % : τ < 1, l’acide est faible.'],
@@ -205,14 +191,7 @@ export function SimulationForceAcides() {
         expl: 'τ = frac(4,1×10⁻⁴|0,010) = 0,041 : environ 4 molécules sur 100 ont réagi (comme sur le schéma).', indice: '[H₃O⁺] = 10^(−pH) avec la touche 10^x de la calculatrice ; puis τ = frac([H₃O⁺]|C) (le volume se simplifie).' } },
     { id: 'dilu', titre: 'Effet de la dilution', focus: ['scene', 'reglage'],
       retenirTitre: 'À RETENIR : LE TAUX D’AVANCEMENT FINAL τ',
-      retenir: <>
-        <SvgTaux/>
-        {Ftau}
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>τ = {avecIndices('frac(x_f|x_max)')}</strong>, sans unité, entre 0 et 1. <strong>Acide fort : τ = 1</strong> ; <strong>acide faible : τ &lt; 1</strong>. Pour un acide, τ = {avecIndices('frac([H₃O⁺]|C)')}.</li>
-          <li>Exemple de la simulation : 4 molécules d’acide éthanoïque sur 100 ont réagi à 0,010{NB}mol·L⁻¹.</li>
-          <li>Moyen de s’en souvenir : <strong>« τ, c’est la part de l’acide qui a réagi »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgTaux/> {Ftau} <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>τ = {avecIndices('frac(x_f|x_max)')}</strong>, entre 0 et 1. <strong>Acide fort : τ = 1</strong> ; <strong>acide faible : τ &lt; 1</strong>. Pour un acide, τ = {avecIndices('frac([H₃O⁺]|C)')}.</li><li><strong>« τ, c’est la part de l’acide qui a réagi »</strong> ; τ augmente quand on dilue.</li></ul></> ,
       texte: <>Voyons si τ dépend de la concentration apportée. Choisissez avec les boutons sous le schéma C = 0,010{NB}mol·L⁻¹ puis C = 0,0010{NB}mol·L⁻¹ (dilution par 10) pour l’acide éthanoïque, et observez les cases colorées et τ.</>,
       tache: { type: 'qcm', q: 'Quand on dilue l’acide éthanoïque de 0,010 à 0,0010 mol·L⁻¹, son taux d’avancement final…', ...Q.dilu, bloque: bloqueDilu,
         expl: 'Plus la solution est diluée, plus la part d’acide qui réagit est grande (de 0,041 à 0,12 environ) : τ augmente. Un acide faible reste faible, mais il réagit « mieux » quand il est dilué.', indice: 'Comptez les cases colorées pour C = 0,010 puis pour C = 0,0010 mol·L⁻¹.' } },
@@ -234,25 +213,11 @@ export function SimulationForceAcides() {
         expl: 'pK_A = −log(1,7×10⁻⁵) = 4,77.', indice: 'Même démarche que pour le pH : −log de K_A, avec la touche log de la calculatrice.' } },
     { id: 'compar', titre: 'Comparer la force de plusieurs acides', focus: ['scene', 'reglage', 'tableau'],
       retenirTitre: 'À RETENIR : LA CONSTANTE D’ACIDITÉ ET LE pK',
-      retenir: <>
-        <SvgKaPKa/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>K<sub>A</sub> = {avecIndices('frac([A⁻]·[H₃O⁺]|[AH])')}</strong> (sans unité) à l’état final, associée à AH + H₂O ⇌ A⁻ + H₃O⁺ ; <strong>pK<sub>A</sub> = −log K<sub>A</sub></strong>.</li>
-          <li>On estime K<sub>A</sub> avec une mesure de pH : K<sub>A</sub> = {avecIndices('frac([H₃O⁺]²|C − [H₃O⁺])')}. Exemple : acide éthanoïque, K<sub>A</sub> = 1,7×10⁻⁵, pK<sub>A</sub> = 4,77.</li>
-          <li>Moyen de s’en souvenir : <strong>« K<sub>A</sub> est une propriété du couple, pas de la concentration »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgKaPKa/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>K<sub>A</sub> = {avecIndices('frac([A⁻]·[H₃O⁺]|[AH])')}</strong> (sans unité) à l’état final, pour AH + H₂O ⇌ A⁻ + H₃O⁺ ; <strong>pK<sub>A</sub> = −log K<sub>A</sub></strong>. Pour un acide seul en solution (autoprotolyse négligeable) : K<sub>A</sub> = {avecIndices('frac([H₃O⁺]²|C − [H₃O⁺])')}.</li><li><strong>pK<sub>A</sub> petit ⇔ K<sub>A</sub> grand ⇔ acide plus fort.</strong> K<sub>A</sub> est une propriété du couple, pas de la concentration : on compare les acides avec K<sub>A</sub> ou pK<sub>A</sub>, pas avec le pH de solutions de concentrations différentes.</li></ul></> ,
       texte: <>À la même concentration C = 0,010{NB}mol·L⁻¹, comparons des acides. Avec les boutons « Acide étudié », choisissez l’acide méthanoïque, l’acide benzoïque puis l’acide éthanoïque : le tableau garde leur pK<sub>A</sub>, leur pH et leur τ.</>,
       tache: { type: 'qcm', q: 'Parmi ces trois acides faibles, lequel est le plus fort ?', ...Q.compar, bloque: bloqueCompar,
         expl: 'L’acide méthanoïque a le plus petit pK_A (3,75), donc le plus grand K_A : il a le plus grand taux d’avancement final (0,12) et le pH le plus bas (2,90) à même concentration.', indice: 'Un acide plus fort réagit davantage avec l’eau : son τ est plus grand, son pH plus bas. Regardez la colonne τ du tableau.' } },
     { id: 'ke', titre: 'Le produit ionique de l’eau K_e', focus: ['mesures'],
-      retenirTitre: 'À RETENIR : COMPARER LA FORCE DE DEUX ACIDES',
-      retenir: <>
-        <SvgComparer/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>À même concentration : <strong>pK<sub>A</sub> petit ⇔ K<sub>A</sub> grand ⇔ τ grand ⇔ pH bas ⇔ acide plus fort</strong>.</li>
-          <li>Exemple de la simulation : méthanoïque (3,75), benzoïque (4,20), éthanoïque (4,76) : du plus fort au plus faible.</li>
-          <li>Piège : on compare les acides avec <strong>K<sub>A</sub> ou pK<sub>A</sub></strong>, pas avec le pH de solutions de concentrations différentes. Et τ change avec C (il augmente par dilution) alors que K<sub>A</sub> ne change pas.</li>
-        </ul></>,
       texte: <>L’eau pure réagit un tout petit peu avec elle-même : 2{NB}H₂O ⇌ H₃O⁺ + HO⁻. Sa constante est le <strong>produit ionique de l’eau</strong> {FKe}qui vaut K<sub>e</sub> = 1,0×10⁻¹⁴ à 25{NB}°C. Dans la solution d’acide éthanoïque (pH = {nbf(ETH.pH, 2)}), [H₃O⁺] = 4,1×10⁻⁴{NB}mol·L⁻¹.</>,
       tache: { type: 'num', q: 'Concentration en ions hydroxyde [HO⁻]', unite: 'mol·L⁻¹', vrai: 2.45e-11, tol: 0.06, affiche: v => sci(v, 2), cs: 2,
         calcul: () => ['K_e = [H₃O⁺]·[HO⁻], donc [HO⁻] = frac(K_e|[H₃O⁺]).', '[HO⁻] = frac(1,0×10⁻¹⁴|4,1×10⁻⁴) = 2,4×10⁻¹¹ mol·L⁻¹ (2,5×10⁻¹¹ sans arrondir [H₃O⁺]) : très inférieure à [H₃O⁺].'],
@@ -260,13 +225,7 @@ export function SimulationForceAcides() {
         expl: '[HO⁻] = frac(1,0×10⁻¹⁴|4,1×10⁻⁴) ≈ 2,5×10⁻¹¹ mol·L⁻¹.', indice: 'K_e = [H₃O⁺]·[HO⁻] : isolez [HO⁻], puis calculez avec [H₃O⁺] = 4,1×10⁻⁴ mol·L⁻¹.' } },
     { id: 'second', titre: 'Prévoir la composition : l’équation du second degré', focus: ['scene'],
       retenirTitre: 'À RETENIR : LE PRODUIT IONIQUE DE L’EAU',
-      retenir: <>
-        <SvgKe/>
-        <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>K<sub>e</sub> = [H₃O⁺]·[HO⁻] = 1,0×10⁻¹⁴</strong> à 25{NB}°C, associé à 2{NB}H₂O ⇌ H₃O⁺ + HO⁻. Si [H₃O⁺] augmente, [HO⁻] diminue.</li>
-          <li>Exemple de la simulation : pH 3,39, soit [H₃O⁺] = 4,1×10⁻⁴{NB}mol·L⁻¹ et [HO⁻] = 2,5×10⁻¹¹{NB}mol·L⁻¹.</li>
-          <li>Moyen de s’en souvenir : <strong>« le produit reste fixé : l’un monte, l’autre descend »</strong>.</li>
-        </ul></>,
+      retenir: <><SvgKe/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>K<sub>e</sub> = [H₃O⁺]·[HO⁻] = 1,0×10⁻¹⁴</strong> à 25{NB}°C, pour 2{NB}H₂O ⇌ H₃O⁺ + HO⁻.</li><li><strong>« Le produit reste fixé : l’un monte, l’autre descend. »</strong></li></ul></> ,
       texte: <>Peut-on prévoir la composition connaissant K<sub>A</sub> et C ? Oui. Soit x = [H₃O⁺] = [A⁻] à l’état final ; alors [AH] = C − x et K<sub>A</sub> = {avecIndices('frac(x²|C − x)')}. On obtient une <strong>équation du second degré</strong> en x : {FSecond}Cas étudié : C = 0,020{NB}mol·L⁻¹ d’acide éthanoïque, K<sub>A</sub> = 1,7×10⁻⁵.</>,
       tache: { type: 'qcm', q: 'Quelle équation permet de trouver x = [H₃O⁺] ?', ...Q.second,
         expl: 'K_A = frac(x²|C − x) donne x² = K_A (C − x), soit x² + K_A·x − K_A·C = 0. Ici K_A·C = 1,7×10⁻⁵ × 0,020 = 3,4×10⁻⁷.', indice: 'Partez de K_A = frac(x²|C − x) : multipliez par (C − x), puis passez tout du même côté.' } },

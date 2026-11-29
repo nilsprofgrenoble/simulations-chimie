@@ -84,13 +84,7 @@ export function SimulationAminoAcides() {
         indice: 'Comparez 2,3 et 9,6 : quel couple a l’acide le plus fort ? Il cède son H⁺ pour un pH plus bas.' } },
     { id: 'cation', titre: 'Une solution très acide', focus: ['formes', 'pred', 'mesures'],
       retenirTitre: 'À RETENIR : UNE MOLÉCULE, DEUX COUPLES',
-      retenir: <>
-        <SvgCouplesCarte/>
-        <Ul>
-          <li>Un acide α-aminé a <strong>deux groupes</strong> qui échangent des H⁺ : –COOH (couple 1, <Pk n={1}/>) et –NH₃⁺ (couple 2, <Pk n={2}/>). Il y a donc <strong>deux pK<sub>A</sub></strong> et trois formes.</li>
-          <li>Exemple de la simulation : glycine, <Pk n={1}/> = 2,3 et <Pk n={2}/> = 9,6 ; le groupe –COOH, de pK<sub>A</sub> le plus petit, cède son H⁺ en premier.</li>
-          <li>Moyen de s’en souvenir : <strong>« le plus petit pK<sub>A</sub> part le premier »</strong>. Idée fausse : « un acide α-aminé n’a qu’un seul pK<sub>A</sub> ». Vrai : un pour chaque groupe.</li>
-        </Ul></>,
+      retenir: <><SvgCouplesCarte/><Ul><li>Un acide α-aminé a <strong>deux groupes</strong> qui échangent des H⁺ : –COOH (couple 1, <Pk n={1}/>) et –NH₃⁺ (couple 2, <Pk n={2}/>) : <strong>deux pK<sub>A</sub></strong>, trois formes.</li><li><strong>« Le plus petit pK<sub>A</sub> part le premier. »</strong></li></Ul></> ,
       texte: <>Quand les deux groupes cèdent leur H⁺ l’un après l’autre, la glycine passe par trois formes : le <strong>cation</strong> (charge globale +), le <strong>zwitterion</strong> (une charge + et une charge − sur la même molécule, neutre au total) et l’<strong>anion</strong> (charge globale −). Le diagramme de prédominance les range sur un axe de pH : les frontières sont aux deux pK<sub>A</sub> (traits rouges). Comme pour un seul couple, à gauche d’une frontière domine la forme qui a encore son H⁺. La solution étudiée a un pH de 1,0 (repère rouge).</>,
       tache: { type: 'qcm', q: 'À pH = 1,0, quelle forme de la glycine prédomine ?', ...Q.cation,
         expl: 'pH = 1,0 est inférieur à pK_A1 = 2,3 : on est à gauche des deux frontières, aucun groupe n’a encore cédé son H⁺. La forme dominante est le cation H₃N⁺–CH₂–COOH (charge globale +).',
@@ -107,53 +101,27 @@ export function SimulationAminoAcides() {
         indice: 'Comparez 12,0 à pK_A2 = 9,6 : le groupe –NH₃⁺ a-t-il cédé son H⁺ ?' } },
     { id: 'rapport', titre: 'Lire une frontière comme un couple', focus: ['pred', 'mesures'],
       retenirTitre: 'À RETENIR : TROIS FORMES, TROIS DOMAINES',
-      retenir: <>
-        <SvgDomainesCarte/>
-        <Ul>
-          <li>Deux frontières, à pH = <Pk n={1}/> et pH = <Pk n={2}/> : à gauche le <strong>cation</strong> (+), au milieu le <strong>zwitterion</strong> (neutre au total), à droite l’<strong>anion</strong> (−).</li>
-          <li>Exemple de la simulation : pour la glycine, le zwitterion domine entre pH 2,3 et pH 9,6.</li>
-          <li>Moyen de s’en souvenir : <strong>« + puis 0 puis − quand le pH monte »</strong>. Idée fausse : « dans l’eau, la glycine est H₂N–CH₂–COOH ». Vrai : cette forme sans charge est quasi absente ; la forme habituelle est le zwitterion.</li>
-        </Ul></>,
+      retenir: <><SvgDomainesCarte/><Ul><li>Deux frontières, à pH = <Pk n={1}/> et pH = <Pk n={2}/> : à gauche le <strong>cation</strong> (+), au milieu le <strong>zwitterion</strong> (neutre au total), à droite l’<strong>anion</strong> (−).</li><li>Près d’une frontière, on lit un seul couple : {avecIndices('frac([zwitterion]|[cation]) = 10^(pH − pK_A1)')}. <strong>« Une unité de pH, un facteur 10. »</strong></li></Ul></> ,
       texte: <>Au voisinage d’une frontière, on lit un seul couple, comme pour un couple acide-base simple. Près de pK<sub>A1</sub>, les deux formes qui comptent sont le cation (acide) et le zwitterion (base) : {FRapport1}Le repère est à pH = 3,3, soit pK<sub>A1</sub> + 1,0.</>,
       tache: { type: 'num', q: 'Rapport frac([zwitterion]|[cation]) à pH = 3,3', unite: '(sans unité)', vrai: 10, tol: 0.05, affiche: v => nbf(v, 1), cs: 2,
         calcul: () => ['pH − pK_A1 = 3,3 − 2,3 = 1,0.', 'frac([zwitterion]|[cation]) = 10^(1,0) = 10 (sans unité) : il y a 10 fois plus de zwitterion que de cation.'],
         pieges: [[1, 'C’est la différence pH − pK_A1 ; le rapport est 10 puissance cette différence.'], [0.1, 'Le rapport est inversé : le zwitterion est au numérateur, et il domine à droite de la frontière.'], [3.3 / 2.3, 'Le rapport n’est pas le quotient des deux nombres, mais 10 puissance leur différence.'], [10 ** (3.3 - 9.6), 'Vous avez utilisé pK_A2 (9,6) : près de pK_A1, on lit le couple 1 (cation / zwitterion) avec pK_A1 = 2,3.']],
         expl: 'frac([zwitterion]|[cation]) = 10^(3,3 − 2,3) = 10^(1,0) = 10.', indice: 'pH − pK_A1 = 1,0 : calculez 10 puissance cette valeur (touche 10^x).' } },
     { id: 'dist', titre: 'Le diagramme de distribution', focus: ['dist'],
-      retenirTitre: 'À RETENIR : LIRE UNE FRONTIÈRE',
-      retenir: <>
-        <SvgRapportCarte/>
-        <Ul>
-          <li>Près d’une frontière, on lit <strong>un seul couple</strong> : {avecIndices('frac([zwitterion]|[cation]) = 10^(pH − pK_A1)')}, de même autour de <Pk n={2}/> avec l’anion et le zwitterion.</li>
-          <li>Exemple de la simulation : à pH = 3,3 (<Pk n={1}/> + 1), rapport 10, soit 91 % de zwitterion et 9 % de cation.</li>
-          <li>Moyen de s’en souvenir : <strong>« une unité de pH, un facteur 10 »</strong>. Piège : « à <Pk n={1}/> + 1, il n’y a plus de cation ». Vrai : il en reste 9 %.</li>
-        </Ul></>,
       texte: <>Le <strong>diagramme de distribution</strong> trace, en fonction du pH, le pourcentage de chaque forme : le cation en bleu, le zwitterion en vert, l’anion en orange. Le repère rouge indique le pH de la solution ; les points colorés donnent la composition à ce pH.</>,
       tache: { type: 'qcm', q: 'À quel pH les courbes du cation et du zwitterion se croisent-elles ?', ...Q.dist,
         expl: 'Au croisement, [cation] = [zwitterion] : le rapport frac([zwitterion]|[cation]) vaut 1, soit 10^(pH − pK_A1) = 1 et pH = pK_A1 = 2,3. Chaque forme représente alors 50 % de la glycine (l’anion est négligeable).',
         indice: 'Au croisement, les deux pourcentages sont égaux. Que vaut alors le rapport frac([zwitterion]|[cation]), et donc pH − pK_A1 ?' } },
     { id: 'amphotere', titre: 'Le zwitterion est amphotère', focus: ['formes'],
       retenirTitre: 'À RETENIR : LE DIAGRAMME DE DISTRIBUTION',
-      retenir: <>
-        <SvgDistCarte/>
-        <Ul>
-          <li><strong>Trois courbes</strong> dont la somme fait 100 % : le cation décroît, l’anion croît, le zwitterion forme une cloche. Cation et zwitterion se croisent à <strong>50 %</strong> pour pH = <Pk n={1}/> ; zwitterion et anion pour pH = <Pk n={2}/>.</li>
-          <li>Exemple de la simulation : glycine, croisements à pH = 2,3 et à pH = 9,6.</li>
-          <li>Moyen de s’en souvenir : <strong>« un croisement à 50 % = un pK<sub>A</sub> »</strong>. Idée fausse : « les courbes se croisent à pH 7 ». Vrai : aux valeurs de pK<sub>A</sub>.</li>
-        </Ul></>,
+      retenir: <><SvgDistCarte/><Ul><li><strong>Trois courbes</strong> dont la somme fait 100 % : le cation décroît, l’anion croît, le zwitterion forme une cloche. Les croisements à <strong>50 %</strong> donnent <Pk n={1}/> et <Pk n={2}/>.</li><li><strong>« Un croisement à 50 % = un pK<sub>A</sub> »</strong> (pas à pH 7).</li></Ul></> ,
       texte: <>Le zwitterion occupe le milieu de l’échelle : il peut gagner un H⁺ (et redevenir le cation) ou en perdre un (et devenir l’anion). Une espèce chimique qui peut jouer à la fois le rôle d’un acide et celui d’une base de Brønsted est dite <strong>amphotère</strong>.</>,
       tache: { type: 'qcm', q: 'Quelle phrase explique que le zwitterion soit une espèce amphotère ?', ...Q.amphotere,
         expl: 'Le zwitterion H₃N⁺–CH₂–COO⁻ est la forme basique du couple 1 (cation / zwitterion) : il peut capter un H⁺. Il est la forme acide du couple 2 (zwitterion / anion) : il peut céder un H⁺. Il est donc à la fois acide et base : il est amphotère.',
         indice: 'Dans le couple 1 (cation / zwitterion), le zwitterion est-il la forme acide ou la forme basique ? Et dans le couple 2 ?' } },
     { id: 'sang', titre: 'Dans l’organisme', focus: ['formes', 'mesures'],
       retenirTitre: 'À RETENIR : LE ZWITTERION EST AMPHOTÈRE',
-      retenir: <>
-        <SvgAmphotereCarte/>
-        <Ul>
-          <li>Le zwitterion est la <strong>base du couple 1</strong> (il capte un H⁺ et redonne le cation) et l’<strong>acide du couple 2</strong> (il cède un H⁺ et donne l’anion) : il est <strong>amphotère</strong>.</li>
-          <li>Exemple de la simulation : H₃N⁺–CH₂–COO⁻ porte une charge + et une charge −, neutre au total.</li>
-          <li>Moyen de s’en souvenir : <strong>« amphotère = acide ET base »</strong>. Idée fausse : « zwitterion = molécule sans aucune charge ». Vrai : sans charge globale, mais avec deux charges opposées.</li>
-        </Ul></>,
+      retenir: <><SvgAmphotereCarte/><Ul><li>Le zwitterion est la <strong>base du couple 1</strong> et l’<strong>acide du couple 2</strong> : il est <strong>amphotère</strong>.</li><li>Il est neutre au total mais porte deux charges opposées : <strong>« amphotère = acide ET base »</strong>.</li></Ul></> ,
       texte: <>Le pH du sang vaut environ 7,4. À ce pH, la glycine est presque entièrement sous forme de zwitterion ; une très petite part est sous forme d’anion. C’est le couple 2 (zwitterion / anion, pK<sub>A2</sub> = 9,6) qui permet de la calculer : {FRapport2}</>,
       tache: { type: 'num', q: 'Pourcentage de glycine sous forme d’anion à pH = 7,4', unite: '%', vrai: M.pct(M.frac(7.4, GLY)[2]), tol: 0.05, affiche: v => nbf(v, 2), cs: 2,
         calcul: () => ['pH − pK_A2 = 7,4 − 9,6 = −2,2.', 'frac([anion]|[zwitterion]) = 10^(−2,2) = 6,3×10⁻³ (sans unité).', 'Le zwitterion représente presque toute la glycine : % anion = frac(100 × r|1 + r) = frac(100 × 6,3×10⁻³|1,0063) ≈ 0,63 %.'],
