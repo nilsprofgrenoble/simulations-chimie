@@ -5,7 +5,8 @@ import { rest } from "../serveur";
 import { BoutonConseil } from "./SeancesDirectEleve";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
-import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan } from "./direct";
+import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe } from "./direct";
+import { ClassementDirect } from "./ClassementDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -161,7 +162,8 @@ function Panneau({ q, rafraichir, onFermer }) {
 // ── Fin de séance : étoiles (règle bienveillante calculée par le serveur) et ce qu'il peut retravailler ──
 function FinSeance({ fin, naviguer, onFermer }) {
   const { bilan, conseils } = fin;
-  const [noms, setNoms] = useState({}), [reussis, setReussis] = useState(new Set());
+  const [noms, setNoms] = useState({}), [reussis, setReussis] = useState(new Set()), [top, setTop] = useState([]);
+  useEffect(() => { let v = true; classementDe(bilan.seance_id).then(l => { if (v) setTop(l); }).catch(() => {}); return () => { v = false; }; }, [bilan.seance_id]);
   useEffect(() => { let v = true; rest('activites?select=cle&reussi=eq.true&limit=2000').then(l => { if (v) setReussis(new Set(l.map(x => x.cle))); }).catch(() => {}); return () => { v = false; }; }, []);
   useEffect(() => {
     let vivant = true;
@@ -185,6 +187,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
           <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
             <div style={{ color: GRIS, fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
         </div>
+        <ClassementDirect lignes={top} />
         {liste.length > 0 && (
           <div data-direct-conseils style={{ background: '#f1f5f9', borderRadius: 14, padding: '10px 14px' }}>
             <b style={{ fontSize: 15 }}>Pour consolider, tu peux retravailler :</b>
