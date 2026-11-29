@@ -31,3 +31,6 @@ ok(d1.absorbe && d1.lam === 450 && !d0.absorbe && T.transmittance(d0.lam, p) > 0
 ok(T.domaine(300) === 'UV' && T.domaine(500) === 'visible' && T.domaine(790) === 'proche infrarouge' && Math.abs(T.energieEV(500) - 2.486) < 1e-3, 'domaines et énergie');
 ok(T.scenarioVisible(d1, 0.2) === -1 && T.scenarioVisible(d1, 0.5) === 1 && T.scenarioVisible(d0, 0.5) === 0 && /bleu/.test(T.legendePhase(d1, 0.1)) && /transition/.test(T.legendePhase(d1, 0.5)), 'scénario allumé et légende');
 console.log('Tirages sim 303 :', n, 'vérifications réussies.');
+// balayage : λ croît de case en case de 200 vers 800, puis recommence
+{ const pb = { ...p, mode: 'balayage' }; const b = T.lancer(T.etatVide(T.sigDe(pb)), pb, T.NBINS, mulberry(7));
+  ok(b.env.every(n => n === 1), 'balayage : un photon par case sur un tour'); }

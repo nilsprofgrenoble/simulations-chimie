@@ -7,7 +7,7 @@ import { reduitMouvement } from "./hookHorloge";
 const CAD_LOT = { 10: { periode: 1300, par: 1 }, 100: { periode: 260, par: 1 }, 1000: { periode: 100, par: 10 } };
 const CAD_LECTURE = { lent: { periode: 5000, par: 1 }, normal: { periode: 3000, par: 1 }, rapide: { periode: 100, par: 5 } };
 export function useTiragesUV(lam0) {
-  const [t, setT] = useState({ amax: 1, mode: 'hasard', lamChoisi: 450, courbe: false, vitesse: 'lent', etat: X.etatVide('') });
+  const [t, setT] = useState({ amax: 1, mode: 'balayage', lamChoisi: 450, courbe: false, vitesse: 'lent', etat: X.etatVide('') });
   const [play, setPlay] = useState(null);
   const [rejeu, setRejeu] = useState(0);
   const [demo, setDemo] = useState(null), [manuel, setManuel] = useState(null), [vitDemo, setVitDemo] = useState('lent');

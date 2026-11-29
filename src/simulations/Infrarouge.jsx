@@ -6,6 +6,8 @@ import * as M from "./hookModele";
 import { QCM } from "./hookQcm";
 import { SceneRessort, SceneSpectreIR, SvgCarteHooke, SvgCarteZones, SvgCarteBilanIR } from "./HookSchemas";
 import { SceneMolecule, BarreAnim } from "./HookAnim";
+import { SchemaLiaisonH } from "./HookLiaisonH";
+import { TexteReserve } from "./TexteReserve";
 import { reduitMouvement } from "./hookHorloge";
 import * as H from "./hookModes";
 import { SceneCuveIR, SceneSpectreTir, PanneauScenariosIR, CommandesTiragesIR } from "./HookTirages";
@@ -42,6 +44,11 @@ const Fmu = <FormuleEnLigne><mi>μ</mi><mo>=</mo><mfrac><mrow><msub><mi>m</mi><m
 const BANDES_TROIS = [{ sigma: 1000, larg: 40, prof: 0.7 }, { sigma: 1650, larg: 30, prof: 0.7 }, { sigma: 2200, larg: 28, prof: 0.7 }];
 const BANDES_MASSE = [{ sigma: 1000, larg: 40, prof: 0.7 }, { sigma: 2950, larg: 45, prof: 0.7 }];
 const BANDES_LECT = M.MOLECULES.propanone.bandes;
+
+// textes possibles des légendes de tirage (pour réserver leur place : voir TexteReserve)
+const TEXTE_LOT_IR = 'Les photons défilent trop vite pour être animés un par un : voici le bilan du dernier paquet. « × 10 » et « × 100 » montrent chaque photon.';
+const candidatsLegendeIR = mol => { const r = [TEXTE_LOT_IR, legendePhase(null, 0)]; for (const sg of [500, 1715, 3400, 4000]) for (const absorbe of [true, false]) for (const p of [0.1, 0.5, 0.9]) r.push('Scénario seul. ' + legendePhase({ sigma: sg, absorbe, bande: absorbe ? mol.bandes[0] : null }, p)); return r; };
+const candidatsStatutIR = mol => { const r = ['Bilan du dernier paquet de 1000 photons : 1000 absorbés, 1000 transmis.', `Scénario 2 sur 2 : ${texteEvenement(null)}.`]; for (const sg of [500, 3400, 4000]) for (const b of mol.bandes) r.push(`Scénario 2 sur 2 : ${texteEvenement({ sigma: sg, absorbe: true, bande: b })}.`, `Scénario 1 sur 2 : ${texteEvenement({ sigma: sg, absorbe: false })}.`); return r; };
 
 export function SimulationInfrarouge() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -218,7 +225,7 @@ export function SimulationInfrarouge() {
         {curs('ir-ek', `Raideur k : ${ex.k} N/m`, ex.k, 100, 1800, 20, ev => setEx(e => ({ ...e, k: parseInt(ev.target.value, 10) })), 'Réglé sur la valeur typique de la liaison choisie.')}</>}
       {ex.onglet === 'spectre' && ex.sous === 'tirages' && <>
         {selecteur('ir-tm', 'Molécule', ex.mol, ev => { setEx(e => ({ ...e, mol: ev.target.value, bande: 0 })); tir.regler({ mol: ev.target.value }); }, Object.entries(M.MOLECULES).map(([id, m]) => ({ id, nom: m.nom })))}
-        {selecteur('ir-tmode', 'Nombre d’onde des photons', tir.t.mode, ev => tir.regler({ mode: ev.target.value }), [{ id: 'hasard', nom: 'Tiré au hasard entre 500 et 4000 cm⁻¹' }, { id: 'choisi', nom: 'Choisi par vous' }])}
+        {selecteur('ir-tmode', 'Nombre d’onde des photons', tir.t.mode, ev => tir.regler({ mode: ev.target.value }), [{ id: 'balayage', nom: 'Balayage de 4000 à 500 cm⁻¹ (le spectre se trace peu à peu)' }, { id: 'hasard', nom: 'Tiré au hasard entre 500 et 4000 cm⁻¹' }, { id: 'choisi', nom: 'Choisi par vous' }])}
         {tir.t.mode === 'choisi' && curs('ir-ts', `σ des photons : ${tir.t.sigma} cm⁻¹`, tir.t.sigma, 500, 4000, 5, ev => tir.regler({ sigma: parseInt(ev.target.value, 10) }), 'Placez σ sur une bande pour voir presque tous les photons absorbés, entre deux bandes pour les voir traverser.')}
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, fontSize: 14, color: KIT.txt }}><input type="checkbox" checked={tir.t.courbe} onChange={ev => tir.regler({ courbe: ev.target.checked })} style={{ width: 20, height: 20 }}/>Afficher le spectre attendu (pointillés)</label></>}
       {ex.onglet === 'spectre' && ex.sous !== 'tirages' && <>
@@ -236,19 +243,19 @@ export function SimulationInfrarouge() {
   const sousPilules = ex.onglet === 'spectre' && (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Afficher :</span>
-      {[['schema', 'Spectre schématique'], ['tirages', 'Tirages au hasard']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, sous: k }))} aria-pressed={ex.sous === k} style={stylePetitBouton(ex.sous === k, '#334155')}>{l}</button>)}
+      {[['schema', 'Spectre complet'], ['tirages', 'Spectre photon par photon']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, sous: k }))} aria-pressed={ex.sous === k} style={stylePetitBouton(ex.sous === k, '#334155')}>{l}</button>)}
     </div>);
   const voletScene = (
     <div style={styleBoite}>
       {pilules}{sousPilules}
       {ex.onglet === 'liaison' ? <><SceneRessort a={at(lia.a, M.MASSE[lia.a])} b={at(lia.b, M.MASSE[lia.b])} k={ex.k} anime={anime}/><div style={{ height: 6 }}/><SceneSpectreIR bandes={[{ sigma: sigE, larg: lia.larg, prof: 0.8 }]} marque={lia.tab}/><BarreAnim anime={anime} onBascule={() => setAnime(a => !a)} note={noteAnim}/></>
         : ex.onglet === 'spectre' && ex.sous === 'tirages' ? <>
-          <div aria-hidden="true" style={{ fontSize: 14.5, fontWeight: 700, color: '#115e59', minHeight: 44, lineHeight: 1.4, marginBottom: 4 }}>{lotT ? 'Les photons défilent trop vite pour être animés un par un : voici le bilan du dernier paquet. « × 10 » et « × 100 » montrent chaque photon.' : (demoEv ? 'Scénario seul. ' : '') + legendePhase(dAff, pAff)}</div>
+          <TexteReserve candidats={candidatsLegendeIR(tir.mol)} aria-hidden="true" style={{ fontSize: 14.5, fontWeight: 700, color: '#115e59', minHeight: 44, lineHeight: 1.4, marginBottom: 4 }}>{lotT ? TEXTE_LOT_IR : (demoEv ? 'Scénario seul. ' : '') + legendePhase(dAff, pAff)}</TexteReserve>
           <div className="ir-at">
             <SceneCuveIR d={dAff} p={pAff}/>
             <PanneauScenariosIR etat={tir.t.etat} params={tir.t} mol={tir.mol} courant={lotT ? -1 : scenarioVisible(dAff, pAff)} demo={tir.demo} prog={progT} tir={tir}/>
           </div>
-          <div role="status" aria-live={tir.lecture ? 'off' : 'polite'} style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, margin: '4px 0 8px', minHeight: 42 }}>{lotT ? `Bilan du dernier paquet de ${tir.t.etat.lotRes.n} photons : ${tir.t.etat.lotRes.abs} absorbés, ${tir.t.etat.lotRes.n - tir.t.etat.lotRes.abs} transmis.` : `${dAff ? `Scénario ${scenario(dAff) + 1} sur 2 : ` : ''}${texteEvenement(dAff)}.`}</div>
+          <TexteReserve candidats={candidatsStatutIR(tir.mol)} role="status" aria-live={tir.lecture ? 'off' : 'polite'} style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, margin: '4px 0 8px', minHeight: 42 }}>{lotT ? `Bilan du dernier paquet de ${tir.t.etat.lotRes.n} photons : ${tir.t.etat.lotRes.abs} absorbés, ${tir.t.etat.lotRes.n - tir.t.etat.lotRes.abs} transmis.` : `${dAff ? `Scénario ${scenario(dAff) + 1} sur 2 : ` : ''}${texteEvenement(dAff)}.`}</TexteReserve>
           <SceneSpectreTir etat={tir.t.etat} mol={tir.mol} params={tir.t}/><div style={{ marginTop: 10 }}><CommandesTiragesIR tir={tir}/></div></>
         : ex.onglet === 'spectre' ? <SceneSpectreIR bandes={molec.bandes} marque={bd.sigma}/>
         : ex.onglet === 'molecules' ? <>
@@ -256,7 +263,9 @@ export function SimulationInfrarouge() {
           {md2.rot ? <div style={{ ...styleBoite, fontSize: 13.5, lineHeight: 1.5, color: KIT.txt }}>{act2 ? <>La raie de rotation (σ ≈ {md2.sigma}{NB}cm⁻¹) est <strong>hors du spectre tracé</strong> (500 à 4000{NB}cm⁻¹) : elle se trouve dans l’infrarouge lointain, bien moins énergétique que la vibration.</> : <>N₂ n’a <strong>aucun moment dipolaire permanent</strong> : sa rotation ne change rien pour l’onde, aucune raie d’absorption.</>}</div>
             : <SceneSpectreIR bandes={H.bandesMolecule(mol2.id)} marque={md2.sigma} marqueLabel={act2 ? null : `${md2.sigma} · aucune bande`} marqueCouleur={act2 ? '#dc2626' : '#64748b'}/>}
           <BarreAnim anime={anime} onBascule={() => setAnime(a => !a)} note={md2.rot ? noteRot : noteAnim}/></>
-        : <SceneSpectreIR bandes={bandesH} etiquettes={ex.x < 0.8 ? [[3620, 'libre', 4, 'start']] : []}/>}
+        : <><SchemaLiaisonH x={ex.x}/>
+          <div style={{ fontSize: 13.5, color: KIT.txt, lineHeight: 1.5, margin: '2px 0 8px' }}><strong>O–H libre</strong> : liaison « normale », bande fine vers 3620{NB}cm⁻¹. <strong>O–H lié</strong> : le H est tiré par l’O voisin, la liaison O–H devient plus lâche (raideur plus faible) et varie d’une molécule à l’autre : la bande se décale vers 3340{NB}cm⁻¹ et s’élargit.</div>
+          <SceneSpectreIR bandes={bandesH} etiquettes={ex.x < 0.8 ? [[3620, 'libre', 4, 'start']] : []}/></>}
     </div>);
   const mesuresEx = enExplore && (
     <div style={styleBoite}>
@@ -294,8 +303,8 @@ export function SimulationInfrarouge() {
       <li>Une liaison : comparez C–H, C–O et O–H. Qui absorbe le plus haut ? Qui a la plus petite masse réduite ?</li>
       <li>Une liaison : pour C≡C, réglez k comme celui d’une double puis d’une simple liaison. Que devient σ ?</li>
       <li>Un spectre : cherchez la bande C=O dans les trois molécules qui en ont. Quel effet a la conjugaison ?</li>
-      <li>Tirages : envoyez 100 puis 1000 photons au hasard. Que devient le spectre quand le nombre de photons augmente ? Pourquoi ?</li>
-      <li>Tirages : choisissez σ sur la bande C=O de la propanone puis entre deux bandes. Quelle fraction des photons est transmise dans chaque cas ?</li>
+      <li>Photon par photon : envoyez 140 puis 1000 photons en balayage. Que devient le spectre quand le nombre de photons augmente ? Pourquoi ?</li>
+      <li>Photon par photon : choisissez σ sur la bande C=O de la propanone puis entre deux bandes. Quelle fraction des photons est transmise dans chaque cas ?</li>
       <li>Un spectre : l’éthanol pur et l’éthanol dilué diffèrent-ils au-dessus ou en dessous de 1500 cm⁻¹ ?</li>
       <li>Liaison hydrogène : à quelle part de O–H liés la bande libre devient-elle presque invisible ?</li>
       <li>Molécules en mouvement : comparez les trois mouvements de CO₂ puis de H₂O. Lesquels donnent une bande ? Pourquoi N₂ n’absorbe-t-il pas ?</li>
@@ -318,7 +327,7 @@ export function SimulationInfrarouge() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Modèle</strong> : oscillateur harmonique à deux masses, σ = (1/2πc)·√(k/μ). Il donne l’ordre de grandeur (écarts de quelques % avec les valeurs tabulées) mais ignore l’anharmonicité et le couplage entre liaisons.</li>
       <li><strong>Raideurs</strong> : valeurs typiques arrondies (par exemple 1200 N/m pour C=O, 480 N/m pour C–H) ; elles varient avec l’environnement de la liaison.</li>
-      <li><strong>Tirages</strong> : chaque photon est absorbé avec la probabilité 1 − T(σ), T étant la transmittance du spectre schématique ; photons indépendants, une seule absorption par photon, détecteur parfait, pas de diffusion. Le spectre se trace case par case (25 cm⁻¹) en comptant transmis / envoyés ; avec peu de photons il est bruité (écart relatif d’environ 1/√N).</li>
+      <li><strong>Spectre photon par photon</strong> : chaque photon est absorbé avec la probabilité 1 − T(σ), T étant la transmittance du spectre schématique ; photons indépendants, une seule absorption par photon, détecteur parfait, pas de diffusion. Le spectre se trace case par case (25 cm⁻¹) en comptant transmis / envoyés ; avec peu de photons il est bruité (écart relatif d’environ 1/√N).</li>
       <li><strong>Constantes</strong> : c = 3,00·10⁸ m/s ; u = 1,66·10⁻²⁷ kg ; E(eV) = 1,243·10⁻⁴ × σ(cm⁻¹).</li>
       <li><strong>Spectres</strong> : schématiques (bandes gaussiennes, intensités et largeurs choisies pour l’illustration) ; en vrai, les bandes ont des profils plus complexes.</li>
       <li><strong>Liaison hydrogène</strong> : modélisée par une bande large centrée sur 3340 cm⁻¹ dont l’intensité croît avec la part de O–H liés ; la position exacte dépend du composé.</li>

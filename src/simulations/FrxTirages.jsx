@@ -3,6 +3,7 @@
 import { K, T } from "./schemaOutils";
 import * as X from "./frxTirages";
 import { styleBouton, KIT } from "../commun";
+import { TexteReserve } from './TexteReserve';
 
 const R = { K: 24, L: 50, M: 76 }, CX = 170, CY = 118;
 const pt = (r, deg) => [CX + r * Math.cos(deg * Math.PI / 180), CY - r * Math.sin(deg * Math.PI / 180)];
@@ -89,12 +90,13 @@ export function CommandesTirages({ tir }) {
       <button onClick={() => tir.rejouer()} disabled={occupe} style={{ ...styleBouton(false), opacity: occupe ? 0.5 : 1 }}>↻ Rejouer</button>
       <button onClick={tir.effacer} style={styleBouton(false)}>Effacer</button>
     </div>
-    {tir.lecture && Number.isFinite(tir.restant) && <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>Encore {tir.restant} atome{tir.restant > 1 ? 's' : ''} à irradier (Pause pour arrêter).</div>}
+    <TexteReserve candidats={[`Maximum atteint (${X.MAX_ATOMES.toLocaleString('fr-FR')} atomes) : effacez pour recommencer.`, 'Encore 1000 atomes à irradier (Pause pour arrêter) — réserve de place.']} style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>
+      {tir.plein ? <>Maximum atteint ({X.MAX_ATOMES.toLocaleString('fr-FR')} atomes) : effacez pour recommencer.</> : (tir.lecture && Number.isFinite(tir.restant)) ? <>Encore {tir.restant} atome{tir.restant > 1 ? 's' : ''} à irradier (Pause pour arrêter).</> : '\u00a0'}
+    </TexteReserve>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Vitesse de « Lecture » :</span>
       {vit.map(([k, l]) => <button key={k} onClick={() => tir.regler({ vitesse: k })} aria-pressed={tir.t.vitesse === k} style={styleBouton(tir.t.vitesse === k, '#334155')}>{l}</button>)}
     </div>
-    {tir.plein && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Maximum atteint ({X.MAX_ATOMES.toLocaleString('fr-FR')} atomes) : effacez pour recommencer.</div>}
   </div>);
 }
 

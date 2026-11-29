@@ -7,6 +7,7 @@ import { QCM } from "./chromoQcm";
 import { SceneCuveSpectre, SvgCarteCouleur, SvgCarteConjugaison, SvgCarteEffets } from "./ChromoSchemas";
 import { FormulesMolecules, FormulePolyene } from "./ChromoFormules";
 import { useTiragesUV } from "./chromoTiragesHook";
+import { TexteReserve } from "./TexteReserve";
 import { useProgres } from "./frxTiragesHook";
 import { reduitMouvement } from "./hookHorloge";
 import { evenementDemo, legendePhase, scenarioVisible, scenario as scenarioDe, texteEvenement, absorbanceCase, absorbanceEstimee, indice as indiceT, domaine, energieEV } from "./chromoTirages";
@@ -36,6 +37,12 @@ const bandePoly = (n, ref = false) => ({ lam: M.lamPolyene(n), eps: M.epsPolyene
 const polyNom = n => M.NOMS_POLYENE[n] ?? `polyène à ${n} C=C conjuguées`;
 const FA = <Formule><mi>A</mi><mo>=</mo><mi>ε</mi><mo>·</mo><mi>l</mi><mo>·</mo><mi>c</mi></Formule>;
 const COMPARAISONS = { bathochrome: ['nitrophenol', 'nitrophenolate'], hypsochrome: ['aniline', 'anilinium'], hypochrome: ['transstil', 'cisstil'], auxochrome: ['benzene', 'phenol'] };
+
+// textes possibles des légendes de tirage (pour réserver leur place : voir TexteReserve)
+const TEXTE_LOT = 'Les photons défilent trop vite pour être animés un par un : voici le bilan du dernier paquet. « × 10 » et « × 100 » montrent chaque photon.';
+let _candLegende = null, _candStatut = null;
+const candidatsLegende = () => (_candLegende ??= (() => { const r = [TEXTE_LOT, legendePhase(null, 0)]; for (let l = 200; l <= 800; l += 10) for (const absorbe of [true, false]) for (const p of [0.1, 0.5, 0.9]) r.push('Scénario seul. ' + legendePhase({ lam: l, absorbe }, p)); return r; })());
+const candidatsStatut = () => (_candStatut ??= (() => { const r = ['Bilan du dernier paquet de 1000 photons : 1000 absorbés, 1000 transmis.', `Scénario 2 sur 2 : ${texteEvenement(null)}.`]; for (let l = 200; l <= 800; l += 10) for (const absorbe of [true, false]) r.push(`Scénario 2 sur 2 : ${texteEvenement({ lam: l, absorbe })}.`); return r; })());
 
 export function SimulationChromophores() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -206,7 +213,7 @@ export function SimulationChromophores() {
       {ex.onglet === 'bande' && curs('ch-el', `λmax : ${ex.lam} nm`, ex.lam, 250, 750, 5, ev => setEx(e => ({ ...e, lam: parseInt(ev.target.value, 10) })), 'En dessous de 380 nm, la bande est dans l’UV.')}
       {tirOn && <>
         {selecteur('ch-ta', 'Absorbance au maximum (concentration)', String(tir.t.amax), ev => tir.regler({ amax: parseFloat(ev.target.value) }), [{ id: '0.3', nom: 'A = 0,3 (solution diluée)' }, { id: '1', nom: 'A = 1 (valeur usuelle)' }, { id: '2', nom: 'A = 2 (solution concentrée)' }])}
-        {selecteur('ch-tm', 'Longueur d’onde des photons', tir.t.mode, ev => tir.regler({ mode: ev.target.value }), [{ id: 'hasard', nom: 'Tirée au hasard entre 200 et 800 nm' }, { id: 'choisi', nom: 'Choisie par vous' }])}
+        {selecteur('ch-tm', 'Longueur d’onde des photons', tir.t.mode, ev => tir.regler({ mode: ev.target.value }), [{ id: 'balayage', nom: 'Balayage de 200 à 800 nm (le spectre se trace peu à peu)' }, { id: 'hasard', nom: 'Tirée au hasard entre 200 et 800 nm' }, { id: 'choisi', nom: 'Choisie par vous' }])}
         {tir.t.mode === 'choisi' && curs('ch-tl', `λ des photons : ${tir.t.lamChoisi} nm`, tir.t.lamChoisi, 200, 800, 5, ev => tir.regler({ lamChoisi: parseInt(ev.target.value, 10) }), 'Placez λ sur le maximum de la bande pour voir presque tous les photons absorbés, loin de la bande pour les voir traverser.')}
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 10, fontSize: 14, color: KIT.txt }}><input type="checkbox" checked={tir.t.courbe} onChange={ev => tir.regler({ courbe: ev.target.checked })} style={{ width: 20, height: 20 }}/>Afficher le spectre attendu (pointillés)</label></>}
       {ex.onglet === 'polyene' && curs('ch-en', `n = ${ex.n} C=C conjuguées`, ex.n, 1, 11, 1, ev => setEx(e => ({ ...e, n: parseInt(ev.target.value, 10) })), 'Valeurs de référence pour n = 1 à 6 et n = 11 ; entre les deux, interpolation.')}
@@ -221,15 +228,15 @@ export function SimulationChromophores() {
   const sousPilules = ex.onglet === 'bande' && (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10, alignItems: 'center' }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Afficher :</span>
-      {[['schema', 'Spectre schématique'], ['tirages', 'Tirages au hasard']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, sous: k }))} aria-pressed={ex.sous === k} style={stylePetitBouton(ex.sous === k, '#334155')}>{l}</button>)}
+      {[['schema', 'Spectre complet'], ['tirages', 'Spectre photon par photon']].map(([k, l]) => <button key={k} onClick={() => setEx(e => ({ ...e, sous: k }))} aria-pressed={ex.sous === k} style={stylePetitBouton(ex.sous === k, '#334155')}>{l}</button>)}
     </div>);
   const sceneTirages = (<>
-    <div aria-hidden="true" style={{ fontSize: 14.5, fontWeight: 700, color: '#5b21b6', minHeight: 44, lineHeight: 1.4, marginBottom: 4 }}>{lotT ? 'Les photons défilent trop vite pour être animés un par un : voici le bilan du dernier paquet. « × 10 » et « × 100 » montrent chaque photon.' : (demoEv ? 'Scénario seul. ' : '') + legendePhase(dAff, pAff)}</div>
+    <TexteReserve candidats={candidatsLegende()} aria-hidden="true" style={{ fontSize: 14.5, fontWeight: 700, color: '#5b21b6', minHeight: 44, lineHeight: 1.4, marginBottom: 4 }}>{lotT ? TEXTE_LOT : (demoEv ? 'Scénario seul. ' : '') + legendePhase(dAff, pAff)}</TexteReserve>
     <div className="ch-at">
       <SceneCuveUV d={dAff} p={pAff} css={M.cssSolution(ex.lam)}/>
       <PanneauScenariosUV etat={tir.etat} params={tir.params} courant={lotT ? -1 : scenarioVisible(dAff, pAff)} demo={tir.demo} prog={progT} tir={tir}/>
     </div>
-    <div role="status" aria-live={tir.lecture ? 'off' : 'polite'} style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, margin: '4px 0 8px', minHeight: 42 }}>{lotT ? `Bilan du dernier paquet de ${tir.etat.lotRes.n} photons : ${tir.etat.lotRes.abs} absorbés, ${tir.etat.lotRes.n - tir.etat.lotRes.abs} transmis.` : `${dAff ? `Scénario ${scenarioDe(dAff) + 1} sur 2 : ` : ''}${texteEvenement(dAff)}.`}</div>
+    <TexteReserve candidats={candidatsStatut()} role="status" aria-live={tir.lecture ? 'off' : 'polite'} style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, margin: '4px 0 8px', minHeight: 42 }}>{lotT ? `Bilan du dernier paquet de ${tir.etat.lotRes.n} photons : ${tir.etat.lotRes.abs} absorbés, ${tir.etat.lotRes.n - tir.etat.lotRes.abs} transmis.` : `${dAff ? `Scénario ${scenarioDe(dAff) + 1} sur 2 : ` : ''}${texteEvenement(dAff)}.`}</TexteReserve>
     <SceneSpectreTirUV etat={tir.etat} params={tir.params}/><div style={{ marginTop: 10 }}><CommandesTiragesUV tir={tir}/></div></>);
   const sceneEx = tirOn ? sceneTirages : ex.onglet === 'bande' ? <SceneCuveSpectre bandes={[{ lam: ex.lam, eps: 10000 }]} css={M.cssSolution(ex.lam)}/>
     : ex.onglet === 'polyene' ? <SceneCuveSpectre bandes={[bandePoly(ex.n)]} css={M.cssSolution(M.lamPolyene(ex.n))} ymax={160000}/>
@@ -261,8 +268,8 @@ export function SimulationChromophores() {
     <ul style={liste}>
       <li>Une bande : placez λmax à 450 puis à 530 nm. Quelle est la couleur de la solution dans chaque cas ?</li>
       <li>Une bande : à partir de quelle valeur de λmax la solution cesse-t-elle d’être incolore ?</li>
-      <li>Tirages : envoyez 1000 photons. À quelle longueur d’onde l’absorbance mesurée est-elle maximale ? Comparez avec λmax.</li>
-      <li>Tirages : passez de A = 0,3 à A = 2. Que change-t-on dans la proportion de photons absorbés au maximum ?</li>
+      <li>Photon par photon : envoyez 600 photons en balayage. À quelle longueur d’onde l’absorbance mesurée est-elle maximale ? Comparez avec λmax.</li>
+      <li>Photon par photon : passez de A = 0,3 à A = 2. Que change-t-on dans la proportion de photons absorbés au maximum ?</li>
       <li>Polyènes : pour quel n la cuve se colore-t-elle ? De quelle couleur ?</li>
       <li>Molécules : comparez le phénol et l’ion phénolate. Quels effets observez-vous ?</li>
       <li>Molécules : comparez l’aniline et l’ion anilinium ; que se passe-t-il quand on acidifie ?</li>
@@ -285,7 +292,7 @@ export function SimulationChromophores() {
       <li><strong>Polyènes</strong> : valeurs de référence pour n = 1 à 6 et n = 11 (β-carotène) ; entre n = 6 et n = 11, interpolation linéaire illustrative ; ε en loi empirique 10 000 + 12 000 (n − 1).</li>
       <li><strong>Couleur</strong> : calculée pour une solution dont l’absorbance au maximum vaut 1 (concentration ajustée), sous lumière blanche D65 ; la couleur perçue dépend aussi de l’œil et de l’éclairage.</li>
       <li><strong>Incolore</strong> : la bande ne déborde pas sur le visible (λmax + 2,5 σ &lt; 380 nm).</li>
-      <li><strong>Tirages</strong> : chaque photon est absorbé avec la probabilité 1 − 10^(−A(λ)) (loi de Beer-Lambert), indépendamment des autres ; une seule absorption par photon, ni diffusion ni fluorescence, détecteur parfait. L’absorbance estimée −log(transmis / envoyés) fluctue d’autant plus que peu de photons sont envoyés (et vaut au plus 2,3 quand aucun photon n’est transmis). La couleur de la cuve est celle d’une solution d’absorbance 1 au maximum, quel que soit le réglage de concentration.</li>
+      <li><strong>Spectre photon par photon</strong> : chaque photon est absorbé avec la probabilité 1 − 10^(−A(λ)) (loi de Beer-Lambert), indépendamment des autres ; une seule absorption par photon, ni diffusion ni fluorescence, détecteur parfait. L’absorbance estimée −log(transmis / envoyés) fluctue d’autant plus que peu de photons sont envoyés (et vaut au plus 2,3 quand aucun photon n’est transmis). La couleur de la cuve est celle d’une solution d’absorbance 1 au maximum, quel que soit le réglage de concentration.</li>
       <li><strong>Hors modèle</strong> : transitions n → π* faibles, effets de solvant détaillés, fluorescence, équilibres acido-basiques en solution réelle.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={!!ouv.hypo} onBascule={() => bascule('hypo')}>{hypotheses}</Section></div>);

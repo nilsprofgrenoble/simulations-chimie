@@ -4,7 +4,7 @@ import * as X from "./hookTirages";
 import * as M from "./hookModele";
 import { reduitMouvement } from "./hookHorloge";
 
-const INIT = { mol: 'propanone', mode: 'hasard', sigma: 1715, courbe: false, vitesse: 'lent' };
+const INIT = { mol: 'propanone', mode: 'balayage', sigma: 1715, courbe: false, vitesse: 'lent' };
 const CAD_LOT = { 10: { periode: 1300, par: 1 }, 100: { periode: 260, par: 1 }, 1000: { periode: 100, par: 10 } };
 const CAD_LECTURE = { lent: { periode: 5000, par: 1 }, normal: { periode: 3000, par: 1 }, rapide: { periode: 100, par: 5 } };
 export function useTiragesIR(molInit) {

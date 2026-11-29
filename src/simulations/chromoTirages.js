@@ -11,8 +11,9 @@ export const absorbanceA = (l, p) => p.amax * gauss(l, p.lam0, largeur(p.lam0));
 export const transmittance = (l, p) => 10 ** -absorbanceA(l, p);
 export const domaine = l => (l < VIS_MIN ? 'UV' : l <= VIS_MAX ? 'visible' : 'proche infrarouge');
 export const energieEV = l => HC / l;
-export function photon(p, rnd) {
-  const lam = p.mode === 'choisi' ? p.lamChoisi : LAM_MIN + (LAM_MAX - LAM_MIN) * rnd();
+// Modes : 'balayage' (λ croît de 200 à 800 nm, une case après l'autre, puis on recommence), 'hasard' (λ tirée uniformément) ou 'choisi'. `rang` = nombre de photons déjà envoyés.
+export function photon(p, rnd, rang = 0) {
+  const lam = p.mode === 'choisi' ? p.lamChoisi : p.mode === 'balayage' ? LAM_MIN + ((rang % NBINS) + rnd()) * PAS : LAM_MIN + (LAM_MAX - LAM_MIN) * rnd();
   return { lam, absorbe: rnd() >= transmittance(lam, p) };
 }
 export const sigDe = p => `${p.lam0}|${p.amax}|${p.mode}`;
@@ -21,7 +22,7 @@ export function lancer(etat, p, k, rnd) {
   const e = { ...(etat.sig === sigDe(p) ? etat : etatVide(sigDe(p))) }; const base = { nEnv: e.nEnv, nAbs: e.nAbs };
   e.env = e.env.slice(); e.tr = e.tr.slice(); e.lot = k;
   for (let j = 0; j < k && e.nEnv < MAX_PHOTONS; j++) {
-    const ph = photon(p, rnd), i = indice(ph.lam);
+    const ph = photon(p, rnd, e.nEnv), i = indice(ph.lam);
     e.nEnv++; e.env[i]++; if (ph.absorbe) e.nAbs++; else e.tr[i]++;
     e.dernier = ph;
   }
