@@ -343,24 +343,6 @@ export function SimulationISS() {
       texte: <>La flèche rouge (force par kilogramme) est <strong>la même</strong> pour la station et pour tout ce qu’elle contient : l’astronaute, un marteau, une balle… Tous ont la <strong>même chute</strong> : ils suivent la <strong>même trajectoire</strong> autour de la Terre.</>,
       tache: { type: 'qcm', q: 'Un astronaute lâche son marteau dans la station. Pourquoi reste-t-il à côté de lui ?', options: ['Marteau, astronaute et station tombent pareil autour de la Terre', 'Le marteau n’est plus attiré par la Terre car il est dans l’espace', 'Le marteau est plus léger que l’air qui remplit la station', 'Le marteau est attiré par l’astronaute plus que par la Terre'], bonne: 0, expl: 'Tout ce qui est dans la station subit la même attraction par kilogramme, donc tombe pareil : il n’y a aucun mouvement relatif.', indice: "Compare la façon dont tombent le marteau, l’astronaute et la station. La chute dépend-elle de la masse de l’objet ?" } },
     { id: 'fin', titre: 'Bravo ! Le bilan', depart: null,
-      retenirTitre: 'À RETENIR : VITESSE ET ORBITE',
-      retenir: <>
-        <Schema aria="Selon la vitesse de lancement à 400 km : 5 km/s la station retombe sur la Terre, 7,7 km/s orbite circulaire, 8 km/s orbite en ellipse" h={190}>
-          <circle cx="100" cy="100" r="36" fill="#bae6fd" stroke="#0369a1" strokeWidth="2"/><T x={100} y={106} a="middle" s={15} c="#0369a1" w={700}>Terre</T>
-          <circle cx="100" cy="100" r="58" fill="none" stroke="#15803d" strokeWidth="3"/>
-          <ellipse cx="118" cy="100" rx="76" ry="62" fill="none" stroke="#b45309" strokeWidth="2.5" strokeDasharray="6 4"/>
-          <path d="M 100 42 Q 140 44 134 86" fill="none" stroke="#c2410c" strokeWidth="3"/>
-          <T x={206} y={62} s={15} c="#c2410c" w={700}>5 km/s : retombe</T><T x={206} y={102} s={15} c="#15803d" w={700}>7,7 km/s : cercle</T><T x={206} y={142} s={15} c="#b45309" w={700}>8 km/s : ellipse</T>
-          <T x={180} y={184} a="middle" s={15} c={GRIS} w={500}>vitesses de lancement à 400 km</T>
-        </Schema>
-        <Cle>Même altitude : la vitesse de lancement décide de la trajectoire.</Cle>
-        <Formule><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mo>×</mo><mi>M</mi></mrow><mrow><mi>R</mi><mo>+</mo><mi>h</mi></mrow></mfrac></msqrt></Formule>
-        <Formule><mi>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mo>(</mo><mi>R</mi><mo>+</mo><mi>h</mi><mo>)</mo></mrow><mi>v</mi></mfrac></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>À 400 km : v ≈ <strong>7,7 km/s</strong> (environ 28 000 km/h) et une période d’environ <strong>92 min</strong> par tour. À partir de 10,8 km/s, l’objet quitte la Terre.</li>
-          <li>La station subit <strong>toujours</strong> l’attraction de la Terre : elle <strong>tombe en permanence</strong> mais avance assez vite pour la manquer. <strong>Hypothèses :</strong> lancement horizontal, plan, pas d’atmosphère, Terre sphérique homogène.</li>
-        </ul>
-      </>,
       texte: <>Bravo : vous savez expliquer l’apesanteur. Voici le bilan à garder.</>, tache: null },
   ];
   const etapeId = ETAPES[Math.min(guide.etape, ETAPES.length - 1)].id;

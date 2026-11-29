@@ -292,15 +292,6 @@ export function SimulationChuteLibre() {
         <ExempleResolu>Sur la Terre, la bille de l’expérience précédente avait un Δv de longueur environ 2 m/s entre deux points voisins. Sur la Lune, les points de la chronophotographie sont bien moins écartés.</ExempleResolu></>,
       tache: { type: 'qcm', q: 'Sur la Lune, comparé à la Terre (même τ), le vecteur Δv entre deux instants voisins est…', options: ['plus court, car le poids est plus petit', 'plus long, car il y a moins d’air sur la Lune', 'de même longueur : seule compte la chute libre', 'inversé : il est vers le haut sur la Lune'], bonne: 0, expl: 'Un poids plus petit fait moins varier la vitesse : Δv est plus court, mais toujours vers le bas.', indice: 'Δv a la même direction que la somme des forces. Si la force est plus petite, la vitesse varie plus ou moins vite ?' } },
     { id: 'fin', titre: 'Bravo ! Le bilan', scn: { v0: 0, ast: 'terre', tau: 0.2 }, vis: V4, sel: 3,
-      retenirTitre: 'À RETENIR : APPLIQUER LA RELATION',
-      retenir: <>
-        <SchemaBilan/>
-        <Cle>Je regarde Δv : son sens donne celui de la somme des forces.</Cle>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Δv <strong>vers le bas</strong> : somme des forces vers le bas (chute libre : le poids). Δv <strong>nul</strong> : forces compensées. Δv <strong>vers le haut</strong> : somme des forces vers le haut (ascenseur qui accélère en montant).</li>
-          <li><strong>Exemple :</strong> la balle lancée vers le haut a Δv vers le bas à chaque instant, même quand elle monte.</li>
-        </ul>
-      </>,
       texte: <>Bravo ! Vous savez relier la <strong>variation du vecteur vitesse</strong> à la <strong>somme des forces</strong> : <Vec c="Δv"/> a la même direction et le même sens que <Vec c="ΣF"/>. Dans une chute libre, seule force : le poids, donc Δv est vers le bas, que l’objet monte ou descende.
         <div style={{ marginTop: 8 }}>Explorez librement (lancer, Lune, Mars) ou passez aux défis.</div></> },
   ];
