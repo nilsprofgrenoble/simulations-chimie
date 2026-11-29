@@ -6,7 +6,7 @@ import { Pic } from "../Pictos";
 import * as M from "./sensEvolutionModele";
 const { plageJauge, puissanceTexte } = M;
 import { QCM_PARCOURS as Q } from "./sensEvolutionQcm";
-import { SceneReaction, Jauge, FlaconH2O2, SvgGammaCarte, SvgKCarte, SvgQrKCarte, SvgConcCarte, SvgBlocageCarte } from "./sensEvolutionSchemas";
+import { SceneReaction, Jauge, FlaconH2O2, SvgGammaCarte, SvgKCarte, SvgQrKCarte, SvgBlocageCarte } from "./sensEvolutionSchemas";
 
 const SIM_ID = 293, CLE_GUIDE = 'sens-evolution-tstl-guide-v1';
 declarerDefis(SIM_ID, [['k', 'Calculer la constante d’équilibre'], ['sens', 'Prévoir le sens d’évolution']]);
@@ -108,13 +108,7 @@ export function SimulationSensEvolution() {
         expl: `log K = frac(2 × (0,80 − 0,34)|0,06) = ${nbf(PAG.logK, 1)}.`,
         indice: 'Calculez la différence E°₁ − E°₂ en volts, multipliez-la par N = 2, puis divisez par 0,06.' } },
     { id: 'totale', titre: 'Que signifie un K très grand ?',
-      retenirTitre: 'À retenir : la constante K', retenir: <>
-        <SvgKCarte/>
-        <Ul>
-          <li><strong>log K = {avecIndices('frac(N × (E°₁ − E°₂)|0,06)')}</strong> (25 °C), avec E°₁ {'>'} E°₂ et N le nombre d’électrons échangés dans l’équation écrite.</li>
-          <li>Si K {'>'} 10⁴, la transformation est <strong>quasi totale</strong> ; si K {'<'} 10⁻⁴, elle est quasi inexistante ; entre les deux, on obtient un équilibre.</li>
-          <li>Moyen de s’en souvenir : <strong>« N fois l’écart d’E°, sur 0,06 »</strong>. Idée fausse : « un K grand veut dire une réaction rapide » : K ne renseigne jamais sur la durée.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : la constante K', retenir: <><SvgKCarte/><Ul><li>Pour Ox₁ + Red₂ ⇌ Red₁ + Ox₂ (E°₁ &gt; E°₂) : <strong>log K = {avecIndices('frac(N × (E°₁ − E°₂)|0,06)')}</strong> à 25 °C, N = nombre d’électrons échangés dans l’équation écrite.</li><li>Si K &gt; 10⁴ : transformation <strong>quasi totale</strong> ; si K &lt; 10⁻⁴ : quasi inexistante ; entre les deux : équilibre.</li><li>Moyen de s’en souvenir : <strong>« N fois l’écart d’E°, sur 0,06 »</strong>. Idée fausse : « un K grand veut dire une réaction rapide » : K ne dit rien de la durée.</li></Ul></> ,
       texte: <>La constante vaut K = 10<sup>{nbf(PAG.logK, 1)}</sup> ≈ {puissanceTexte(PAG.logK)}. L’axe logarithmique ci-contre repère K. Le bécher part de [Ag⁺] = 0,10 mol/L et [Cu²⁺] = 0,10 mol/L, avec du cuivre solide en excès (le réactif limitant est donc Ag⁺).</>,
       tache: { type: 'qcm', q: 'Que prévoit une constante K ≈ 2×10¹⁵ pour la transformation ?', ...Q.totale,
         expl: 'K est très supérieur à 10⁴ : la transformation est quasi totale, il ne reste à l’équilibre que des traces du réactif limitant Ag⁺. Mais K ne dit rien de la durée : une transformation peut avoir un très grand K et être très lente (on le verra avec l’eau oxygénée).',
@@ -132,13 +126,7 @@ export function SimulationSensEvolution() {
         expl: 'Qr (10) est très inférieur à K (2×10¹⁵) : Qr doit augmenter pour atteindre K. Comme Qr = frac([Cu²⁺]|[Ag⁺]²), il augmente quand Cu²⁺ se forme et que Ag⁺ disparaît : c’est le sens direct.',
         indice: 'Qr doit se rapprocher de K : doit-il augmenter ou diminuer ? Dans Qr = frac([Cu²⁺]|[Ag⁺]²), que fait Qr quand [Cu²⁺] augmente et [Ag⁺] diminue ?' } },
     { id: 'evolue', titre: 'Laisser le système évoluer',
-      retenirTitre: 'À retenir : comparer Qr et K', retenir: <>
-        <SvgQrKCarte/>
-        <Ul>
-          <li><strong>Qr = [produits]^coef / [réactifs]^coef</strong> (solides : 1), calculé avec les concentrations du moment.</li>
-          <li><strong>Qr {'<'} K</strong> : sens direct ; <strong>Qr = K</strong> : équilibre ; <strong>Qr {'>'} K</strong> : sens inverse. Qr évolue toujours vers K.</li>
-          <li>Moyen de s’en souvenir : <strong>« Qr plus petit que K : on avance »</strong>. Idée fausse : « le système évolue vers l’équilibre en annulant Qr » : il évolue vers Qr = K, pas vers zéro.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : comparer Qr et K (et l’effet des concentrations)', retenir: <><SvgQrKCarte/><Ul><li><strong>Qr = [produits]^coef / [réactifs]^coef</strong> (solides : 1), avec les concentrations du moment. <strong>Qr &lt; K</strong> : sens direct ; <strong>Qr = K</strong> : équilibre ; <strong>Qr &gt; K</strong> : sens inverse.</li><li>Si K est proche de 1 (E° voisins), les concentrations peuvent <strong>renverser</strong> le sens donné par la règle du γ : on compare alors Qr et K, ou les E de Nernst des deux couples.</li><li>Moyen de s’en souvenir : <strong>« Qr plus petit que K : on avance »</strong>. Idée fausse : « le sens ne dépend que des E° » : il dépend aussi des concentrations.</li></Ul></> ,
       texte: <>Lancez l’évolution : Ag⁺ réagit avec le cuivre, de l’argent se dépose sur la lame d’argent, la lame de cuivre s’amincit et la solution se teinte en bleu avec Cu²⁺. Suivez la bille bleue Qr sur l’axe : elle avance vers K et s’arrête quand Qr = K. L’animation est schématique : sa durée n’a pas de signification physique. Le bouton « Voir les réactions » (au-dessus du schéma) montre où ont lieu l’oxydation et la réduction.</>,
       tache: { type: 'action', ok: tau >= 1, label: marche ? 'Évolution en cours…' : tau >= 1 ? 'Évolution terminée' : 'Laisser évoluer', faire: () => { if (!marche) lancer(); }, consigne: 'Lancez l’évolution et attendez que Qr atteigne K' } },
     { id: 'inverse', titre: 'Quand le sens inverse l’emporte',
@@ -147,13 +135,6 @@ export function SimulationSensEvolution() {
         expl: 'Qr = frac(0,10|0,010 × 0,10) = 100 est supérieur à K = 3,2 : Qr doit diminuer, donc Fe³⁺ est consommé et l’argent se redissout (Ag⁺ se forme) : sens inverse. Comme K est proche de 1, la règle du γ ne suffit plus : les concentrations décident.',
         indice: 'Calculez Qr = frac([Fe³⁺]|[Ag⁺] × [Fe²⁺]) avec les valeurs de la légende du schéma, puis comparez-le à K = 3,2.' } },
     { id: 'potentiels', titre: 'Le même verdict avec les potentiels',
-      retenirTitre: 'À retenir : les concentrations peuvent renverser le sens', retenir: <>
-        <SvgConcCarte/>
-        <Ul>
-          <li>La règle du γ donne le sens à 1 mol/L ; quand K est <strong>proche de 1</strong> (E° voisins), les <strong>concentrations</strong> peuvent <strong>renverser le sens</strong>.</li>
-          <li>On peut comparer les potentiels de Nernst des deux couples : l’oxydant du couple de <strong>plus grand E</strong> réagit. Les verdicts « E₁ {'>'} E₂ » et « Qr {'<'} K » sont équivalents.</li>
-          <li>Moyen de s’en souvenir : <strong>« le plus haut potentiel gagne, avec les vraies concentrations »</strong>. Idée fausse : « le sens ne dépend que des E° » : il dépend aussi des concentrations.</li>
-        </Ul></>,
       texte: <>On retrouve ce verdict avec les potentiels de Nernst. Le couple Fe³⁺ / Fe²⁺ : [Fe³⁺] = [Fe²⁺], donc E({avecIndices('Fe³⁺ / Fe²⁺')}) = 0,77 + 0,06 × log 1 = <strong>0,77 V</strong>. Pour Ag⁺ / Ag (E° = 0,80 V, n = 1), dans la solution à [Ag⁺] = 0,010 mol/L, le solide vaut 1 : E(Ag⁺ / Ag) = E° + ({avecIndices('frac(0,06|1)')}) × log [Ag⁺].</>,
       tache: { type: 'num', q: 'Calculez le potentiel E(Ag⁺ / Ag) dans cette solution', unite: 'V', vrai: E_AG_INV, tol: 0.015, affiche: v => nbf(v, 2), cs: 3,
         calcul: () => ['log(0,010) = −2.', 'E = 0,80 + 0,06 × (−2) = 0,68 V.', 'E(Ag⁺ / Ag) = 0,68 V est inférieur à E(Fe³⁺ / Fe²⁺) = 0,77 V : c’est Fe³⁺ l’oxydant le plus fort. Il réagit avec l’argent : sens inverse, comme avec Qr et K.'],

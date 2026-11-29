@@ -5,7 +5,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./mabModele";
 import { QCM_PARCOURS as Q } from "./mabQcm";
-import { StylesSchemas, EquationPuces, Bilan, Legende, SceneTube, SvgMethodeCarte, SvgBilanCarte, SvgSommeCarte, SvgBasculeCarte, SvgSyntheseCarte } from "./mabSchemas";
+import { StylesSchemas, EquationPuces, Bilan, Legende, SceneTube, SvgMethodeCarte, SvgSommeCarte, SvgBasculeCarte } from "./mabSchemas";
 
 const SIM_ID = 294, CLE_GUIDE = 'milieu-acide-basique-tstl-guide-v1';
 declarerDefis(SIM_ID, [['demi', 'Écrire une demi-équation'], ['eq', 'Écrire une équation de réaction']]);
@@ -102,25 +102,12 @@ export function SimulationMilieuAcideBasique() {
         expl: 'MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O : charge totale +2 de chaque côté.',
         indice: 'Charge à gauche +7, charge à droite +2 : combien d’électrons (charge −1) retirent 5 unités de charge à gauche ? Calculez 7 − 2.' } },
     { id: 'verifier', titre: 'Vérifier une demi-équation',
-      retenirTitre: 'À retenir : la méthode en quatre temps', retenir: <>
-        <SvgMethodeCarte/>
-        <Ul>
-          <li>Dans l’ordre : <strong>1.</strong> l’élément principal ; <strong>2.</strong> O avec <strong>H₂O</strong> ; <strong>3.</strong> H avec <strong>H⁺</strong> ; <strong>4.</strong> les charges avec <strong>e⁻</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« élément, eau, acide, électrons »</strong> (E-E-A-E).</li>
-          <li>Idée fausse : « on peut équilibrer les charges en premier » : on ne le peut qu’à la fin, car H₂O et H⁺ changent la charge.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : la méthode en quatre temps', retenir: <><SvgMethodeCarte/><Ul><li>Dans l’ordre : <strong>1.</strong> l’élément principal ; <strong>2.</strong> O avec <strong>H₂O</strong> ; <strong>3.</strong> H avec <strong>H⁺</strong> ; <strong>4.</strong> les charges avec <strong>e⁻</strong>.</li><li>Vérification : mêmes <strong>atomes</strong> et même <strong>charge</strong> des deux côtés (les e⁻ ne comptent que dans la charge).</li><li>Moyen de s’en souvenir : <strong>« élément, eau, acide, électrons »</strong>. Idée fausse : « on peut équilibrer les charges en premier » : H₂O et H⁺ les modifient.</li></Ul></> ,
       texte: <>Un élève propose la demi-équation <strong>MnO₄⁻ + 8 H⁺ + 3 e⁻ = Mn²⁺ + 4 H₂O</strong>. Pour la contrôler, on compare les deux membres : atomes de chaque élément, puis <strong>charge totale</strong>.</>,
       tache: { type: 'qcm', q: 'Quel est le défaut de cette demi-équation ?', ...Q.verifier,
         expl: 'À gauche : charge −1 + 8 − 3 = +4 ; à droite : +2. Les atomes O (4 et 4) et H (8 et 8) sont bien équilibrés : seul le nombre d’électrons est faux, il en faut 5.',
         indice: 'Calculez la charge totale de chaque membre : (−1) + 8 × (+1) + 3 × (−1) à gauche, +2 à droite. Comptez aussi les atomes O et H.' } },
     { id: 'dichromate', titre: 'Un deuxième couple : dichromate',
-      retenirTitre: 'À retenir : le bilan de vérification', retenir: <>
-        <SvgBilanCarte/>
-        <Ul>
-          <li>Une demi-équation est juste si, de chaque côté, <strong>chaque élément</strong> a le même nombre d’atomes <strong>et</strong> la <strong>charge totale</strong> est la même.</li>
-          <li>Moyen de s’en souvenir : <strong>« atomes ET charge »</strong>. Les électrons n’ont pas d’atomes : ils ne comptent que dans la charge.</li>
-          <li>Idée fausse : « si les atomes sont égaux, c’est fini » : il reste à vérifier les charges.</li>
-        </Ul></>,
       texte: <>On applique la même méthode au couple <strong>{avecIndices('Cr₂O₇²⁻ / Cr³⁺')}</strong> (ion dichromate, orange, et ion chrome(III), vert). L’élément chrome est équilibré avec un coefficient 2 : <strong>Cr₂O₇²⁻ = 2 Cr³⁺</strong>. En équilibrant O (7 H₂O à droite) puis H (14 H⁺ à gauche), on obtient <strong>Cr₂O₇²⁻ + 14 H⁺ = 2 Cr³⁺ + 7 H₂O</strong>. Il reste les charges.</>,
       tache: { type: 'num', q: 'Combien d’électrons faut-il ajouter à gauche ?', unite: 'électrons', vrai: 6, tol: 0, affiche: v => `${v}`, carnet: false,
         calcul: () => ['Charge à gauche : −2 + 14 = +12.', 'Charge à droite : 2 × (+3) = +6.', 'Il faut retirer 12 − 6 = 6 charges positives : 6 électrons.'],
@@ -161,13 +148,7 @@ export function SimulationMilieuAcideBasique() {
         expl: '2 H₂O à gauche et 1 H₂O à droite : on simplifie une molécule, il reste 1 H₂O à gauche. Vérification : charges −1 − 2 = −3 à gauche, −1 − 2 = −3 à droite ; O : 1 + 1 = 2 à gauche et 2 à droite ; H : 2 et 2.',
         indice: 'Après avoir remplacé 2 H⁺ + 2 HO⁻ par 2 H₂O, simplifiez les H₂O présents des deux côtés, puis vérifiez O, H et la charge.' } },
     { id: 'aldehyde', titre: 'Une équation de réaction en milieu basique',
-      retenirTitre: 'À retenir : H⁺ + HO⁻ donne H₂O', retenir: <>
-        <SvgBasculeCarte/>
-        <Ul>
-          <li>Pour passer au milieu basique : on ajoute <strong>autant de HO⁻ que de H⁺ des deux côtés</strong>, on forme H₂O, on simplifie.</li>
-          <li>Moyen de s’en souvenir : <strong>« un H⁺ disparaît, un HO⁻ apparaît »</strong>, avec H₂O qui se forme.</li>
-          <li>Idée fausse : « il suffit d’écrire HO⁻ à la place de H⁺ » : on change aussi le nombre de H₂O.</li>
-        </Ul></>,
+      retenirTitre: 'À retenir : du milieu acide au milieu basique', retenir: <><SvgBasculeCarte/><Ul><li>Pour passer au milieu basique : on ajoute <strong>autant de HO⁻ que de H⁺ des deux côtés</strong>, on forme H₂O, on simplifie.</li><li>Milieu acide : H⁺ et H₂O ; milieu basique : HO⁻ et H₂O ; <strong>jamais H⁺ et HO⁻ ensemble</strong>. Aucun électron dans l’équation de réaction.</li><li>Moyen de s’en souvenir : <strong>« un H⁺ disparaît, un HO⁻ apparaît »</strong>. Idée fausse : « il suffit d’écrire HO⁻ à la place de H⁺ » : le nombre de H₂O change aussi.</li></Ul></> ,
       texte: <>Une <strong>aldéhyde</strong> R–CHO (R est un groupe carboné) est un réducteur : en milieu basique elle devient un ion carboxylate RCOO⁻. Le <strong>test du miroir d’argent</strong> utilise le couple <strong>Ag⁺ / Ag</strong> (Ag⁺ + e⁻ = Ag) et le couple <strong>RCOO⁻ / RCHO</strong>, écrit en milieu basique : <strong>RCOO⁻ + 2 H₂O + 2 e⁻ = RCHO + 3 HO⁻</strong>. L’équation de réaction se déduit de ces deux demi-équations : Ag⁺ est réduit, RCHO oxydé (couple lu à l’envers), avec 2 e⁻ échangés.</>,
       tache: { type: 'num', q: 'Quel est le coefficient de HO⁻ dans l’équation de réaction ?', unite: '', vrai: OH_ALD, tol: 0, affiche: v => `${v}`, carnet: false,
         calcul: () => ['Demi-équation de Ag⁺ / Ag multipliée par 2 : 2 Ag⁺ + 2 e⁻ = 2 Ag.', 'Demi-équation de RCOO⁻ / RCHO lue dans le sens de l’oxydation : RCHO + 3 HO⁻ = RCOO⁻ + 2 H₂O + 2 e⁻.', 'Somme : 2 Ag⁺ + RCHO + 3 HO⁻ → 2 Ag + RCOO⁻ + 2 H₂O : coefficient 3.'],
@@ -178,13 +159,6 @@ export function SimulationMilieuAcideBasique() {
       texte: <>Voici le test dans un tube à essai : les ions argent(I) et l’aldéhyde en milieu basique. Lancez la transformation : l’argent métallique se dépose sur la paroi du tube, en couche brillante.</>,
       tache: { type: 'action', ok: p >= 1, label: marche ? 'Transformation en cours…' : p >= 1 ? 'Miroir formé' : 'Lancer le test', faire: () => { if (!marche) lancer(); }, consigne: 'Lancez le test et attendez la fin du dépôt' } },
     { id: 'bilan', titre: 'Le bilan',
-      retenirTitre: 'À retenir : quelles espèces selon le milieu ?', retenir: <>
-        <SvgSyntheseCarte/>
-        <Ul>
-          <li><strong>Milieu acide</strong> : H⁺ et H₂O, jamais de HO⁻. <strong>Milieu basique</strong> : HO⁻ et H₂O, jamais de H⁺.</li>
-          <li>Une équation d’oxydo-réduction est juste si les <strong>atomes</strong> et la <strong>charge</strong> sont conservés ; <strong>aucun électron</strong> n’y figure.</li>
-          <li>Moyen de s’en souvenir : <strong>« jamais H⁺ et HO⁻ ensemble »</strong>. Idée fausse : « un HO⁻ en milieu acide est possible » : il réagirait aussitôt avec H⁺.</li>
-        </Ul></>,
       texte: <>Vous savez établir une demi-équation en milieu acide, la convertir en milieu basique, puis écrire l’équation de réaction (multiplier, additionner, simplifier). La liqueur de Fehling (ions Cu²⁺ en milieu basique) donne un précipité rouge brique de Cu₂O avec une aldéhyde. Passez à l’exploration pour tester d’autres couples, ou aux défis.</>,
   },
   ];
