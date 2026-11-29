@@ -91,7 +91,6 @@ export function SimulationConcentrationDilution() {
         {FC}
         <ul style={liste}>
           <li><strong>c = soluté par litre de solution</strong> (mol/L). Plus il y a de particules dans le même volume, plus la solution est concentrée.</li>
-          <li>Exemple de la simulation : 0,0500 mol de glucose dans 250,0 mL = 0,2500 L donnent c = 0,200 mol/L.</li>
           <li><strong>Idée fausse</strong> : « un plus grand volume contient plus de soluté, donc c’est plus concentré ». <strong>Vrai</strong> : c compare n et V ; on convertit toujours V en litres.</li>
         </ul></> },
     { id: 'cm', titre: 'Deux façons de donner la concentration', focus: ['scene'],
@@ -118,7 +117,6 @@ export function SimulationConcentrationDilution() {
         {Fcm}
         <ul style={liste}>
           <li><strong>Cm en g/L, c en mol/L</strong> : on passe de l’une à l’autre avec la masse molaire M (g/mol). Moyen de s’en souvenir : les unités se simplifient.</li>
-          <li>Exemple de la simulation : le sérum physiologique à 9,0 g/L de NaCl (M = 58,5 g/mol) a une concentration c = 0,15 mol/L.</li>
           <li>Dans un volume V de solution : <strong>n = {avecIndices('frac(Cm × V|M)')}</strong> (la masse de soluté Cm × V, divisée par M).</li>
           <li><strong>Piège</strong> : multiplier au lieu de diviser. Pour un soluté de masse molaire supérieure à 1 g/mol, la valeur de c (mol/L) est plus petite que celle de Cm (g/L).</li>
         </ul></> },
@@ -133,7 +131,6 @@ export function SimulationConcentrationDilution() {
         <SvgDissolution/>
         <ul style={liste}>
           <li><strong>Calculer, peser, dissoudre, ajuster</strong> : m = c × V × M, puis on complète la fiole jaugée jusqu’au trait.</li>
-          <li>Exemple de la simulation : 250,0 mL de NaCl à 0,100 mol/L demandent 1,46 g de chlorure de sodium.</li>
           <li><strong>Piège</strong> : V est le volume final de la solution (celui de la fiole), pas le volume d’eau que l’on verse.</li>
         </ul></> },
     { id: 'vpreleve', titre: 'Quel volume de solution mère prélever ?', focus: ['scene'],
@@ -154,7 +151,6 @@ export function SimulationConcentrationDilution() {
         {FCons}
         <ul style={liste}>
           <li><strong>On ajoute de l’eau, pas de soluté</strong> : n ne change pas, V augmente, donc c diminue.</li>
-          <li>Exemple de la simulation : on prélève 10 mL de solution mère pour faire 100 mL de solution fille : n est le même avant et après.</li>
           <li><strong>Idée fausse</strong> : « diluer, c’est retirer du soluté ». <strong>Vrai</strong> : le soluté prélevé est tout entier dans la fille.</li>
         </ul></> },
     { id: 'vf', titre: 'Utiliser le facteur de dilution', focus: ['scene'],
@@ -172,7 +168,6 @@ export function SimulationConcentrationDilution() {
         {FF}{FFV}
         <ul style={liste}>
           <li><strong>« Diluer F fois » : le volume est multiplié par F, la concentration divisée par F</strong>.</li>
-          <li>Exemple de la simulation : dilution d’une solution à 2,0 mol/L jusqu’à 0,50 mol/L, donc F = 4,0 : pour 100 mL de fille, on prélève 25 mL de mère.</li>
           <li><strong>Piège</strong> : F est sans unité et supérieur à 1 ; il ne faut pas confondre « diluer 4 fois » et « ajouter 4 volumes d’eau ».</li>
         </ul></> },
     { id: 'jauge', titre: 'Obtenir la solution fille', focus: ['scene'],
@@ -183,7 +178,6 @@ export function SimulationConcentrationDilution() {
         <SvgVerrerie/>
         <ul style={liste}>
           <li><strong>Volume précis : verre jaugé</strong> (fiole jaugée pour le volume final, pipette jaugée pour le prélèvement) ; éprouvette graduée : volume approché ; bécher : on ne mesure pas avec.</li>
-          <li>Exemple de la simulation : 5,00 mL de mère à la pipette jaugée, 200,0 mL de fille dans une fiole jaugée.</li>
           <li><strong>Idée fausse</strong> : « un bécher de 250 mL contient 250 mL ». <strong>Vrai</strong> : ses graduations sont indicatives. Le calcul des incertitudes est traité dans la partie « Mesure ».</li>
         </ul></> },
   ];

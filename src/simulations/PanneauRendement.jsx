@@ -184,7 +184,6 @@ export function SimulationPanneauRendement() {
         <SvgDimension/>
         <ul style={puces}>
           <li>Pour une puissance électrique voulue : <strong>Plum = Pél ÷ η</strong>, puis <strong>S = Plum ÷ E</strong>, soit <strong>S = Pél ÷ (η × E)</strong>.</li>
-          <li>Exemple : 2,0 W avec η = 15 % sous 1000 W/m² demandent 13,3 W reçus, donc 133 cm².</li>
           <li>Moyen de s’en souvenir : <strong>« on divise par le rendement, puis par l’éclairement »</strong>.</li>
         </ul></>,
       texte: <>Vous savez calculer la puissance lumineuse reçue, la puissance électrique fournie, le rendement et les pertes d’un panneau, voir que le rendement dépend du point de fonctionnement et peu de l’éclairement, citer des facteurs limitants et dimensionner une surface. Explorez avec d’autres panneaux, ou relevez les défis.</> },

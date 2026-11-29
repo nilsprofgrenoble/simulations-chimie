@@ -102,7 +102,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgRelation/>{FREL}
         <ul style={liste}>
           <li><strong>Plus on descend, plus la pression augmente.</strong> Axe z vers le haut : z<sub>A</sub> − z<sub>B</sub> {'>'} 0 si A est au-dessus de B.</li>
-          <li>Exemple : A à la surface, B 3,0 m plus bas : z<sub>A</sub> − z<sub>B</sub> = +3,0 m, donc P<sub>B</sub> {'>'} P<sub>A</sub>.</li>
           <li><strong>Piège</strong> : z<sub>B</sub> − z<sub>A</sub> change le signe.</li>
         </ul></> },
     { id: 'profondeur', titre: 'Retrouver la profondeur', focus: ['scene'],
@@ -116,7 +115,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgAbsolue/>{FABS}
         <ul style={liste}>
           <li><strong>Le manomètre lit l’atmosphère PLUS le liquide</strong> ; la pression relative, P − P<sub>atm</sub>, ne contient que ρ·g·h.</li>
-          <li>Exemple de la simulation : à 8,0 m dans l’eau, 1 013 + 785 ≈ 1 798 hPa.</li>
           <li><strong>Piège</strong> : oublier P<sub>atm</sub> pour une pression absolue.</li>
         </ul></> },
     { id: 'ordre', titre: 'Un plongeur à 30 m', focus: ['scene'],
@@ -130,7 +128,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgOrdre/>
         <ul style={liste}>
           <li><strong>10 m d’eau ≈ 1 bar de plus</strong> ; l’atmosphère seule vaut déjà environ 1 bar (10⁵ Pa = 1 000 hPa).</li>
-          <li>Exemple : à 30 m, 1 bar + 3 bar ≈ 4 bar.</li>
           <li><strong>Piège</strong> : compter 1 bar par mètre, ou oublier le bar de l’atmosphère.</li>
           <li>Pour information (au-delà des capacités exigibles) : dans l’air, près du niveau de la mer, la pression baisse d’environ 1 hPa tous les 8 m d’altitude.</li>
         </ul></> },
@@ -145,7 +142,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgNiveau/>{FNIV}
         <ul style={liste}>
           <li><strong>La pression ne connaît que la profondeur</strong> : ni la forme du récipient, ni la quantité de liquide.</li>
-          <li>Exemple : dans trois branches reliées de formes différentes, le liquide monte au même niveau.</li>
           <li><strong>Idée fausse</strong> : « plus de liquide, plus de pression ». <strong>Vrai</strong> : seule compte la hauteur au-dessus du point.</li>
         </ul></> },
     { id: 'graphe', titre: 'Tester la relation', focus: ['scene'],
@@ -156,7 +152,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgParoi/>{FFORCE}
         <ul style={liste}>
           <li><strong>La force vec(F) est perpendiculaire à la paroi</strong>, du liquide vers la paroi ; sa norme est F = P × S (S en m²).</li>
-          <li>Exemple : bouchon de 25 cm² à 2,0 m sous la surface, environ 49 N de force nette.</li>
           <li><strong>Piège</strong> : l’atmosphère pousse aussi de l’autre côté ; convertir cm² en m².</li>
         </ul></> },
     { id: 'pente', titre: 'Exploiter la droite', focus: ['scene'],
@@ -173,7 +168,6 @@ export function SimulationStatiqueFluides1G() {
         <SvgLoi/>{FLOI}
         <ul style={liste}>
           <li><strong>P(h) est une droite</strong> : ordonnée à l’origine = pression à la surface, pente = ρ·g.</li>
-          <li>Exemple : pente ≈ 9,0 × 10³ Pa par mètre, donc ρ ≈ 9,2 × 10² kg·m⁻³.</li>
           <li><strong>Piège</strong> : garder des hPa (il faut des Pa), ou prendre P au lieu de ΔP.</li>
         </ul></> },
   ];

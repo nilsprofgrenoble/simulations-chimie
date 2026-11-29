@@ -101,7 +101,6 @@ export function SimulationNiveaux() {
         <ul style={liste}>
           <li>Dans un atome isolé, l’énergie ne peut prendre que certaines valeurs : les <strong>niveaux d’énergie</strong> (énergie <strong>quantifiée</strong>).</li>
           <li>Le niveau le plus bas est l’<strong>état fondamental</strong> ; les autres sont des <strong>états excités</strong>.</li>
-          <li>Exemple : l’atome X n’a que E₀ = 0 ; E₁ = 1,90 ; E₂ = 2,85 ; E₃ = 3,55 eV (diagramme simplifié).</li>
           <li><strong>Moyen de s’en souvenir</strong> : « comme des marches : on est sur une marche, jamais entre deux ».</li>
           <li><strong>Idée fausse</strong> : « un atome peut avoir n’importe quelle énergie ». <strong>Vrai</strong> : seules les valeurs des niveaux sont possibles.</li>
         </ul></Repli>{renvoi}</>,
@@ -119,7 +118,6 @@ export function SimulationNiveaux() {
         {FAbs}
         <ul style={liste}>
           <li>Un photon est absorbé seulement si son énergie est <strong>exactement</strong> l’écart ΔE entre deux niveaux : c’est « tout ou rien ».</li>
-          <li>Exemple : de 2,0 eV à 5,0 eV, il faut un photon de 3,0 eV.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « pile la bonne énergie, ni plus ni moins ».</li>
           <li><strong>Idée fausse</strong> : « il suffit que le photon ait plus d’énergie que ΔE ». <strong>Vrai</strong> : il faut exactement ΔE.</li>
         </ul></Repli>{renvoi}</>,
@@ -136,7 +134,6 @@ export function SimulationNiveaux() {
         {FLam}
         <ul style={liste}>
           <li>Convertir l’énergie en joules (1 eV = 1,60 × 10⁻¹⁹ J), calculer λ en mètres, puis la donner en nm.</li>
-          <li>Exemple : ΔE = 3,00 eV = 4,80 × 10⁻¹⁹ J donne λ ≈ 414 nm (violet).</li>
           <li><strong>Moyen de s’en souvenir</strong> : « eV vers J : × 1,6 × 10⁻¹⁹ ; m vers nm : × 10⁹ ».</li>
           <li><strong>Idée fausse</strong> : « plus l’écart d’énergie est grand, plus λ est grande ». <strong>Vrai</strong> : ΔE et λ varient en sens contraire.</li>
         </ul></Repli>{renvoi}</>,
@@ -149,7 +146,6 @@ export function SimulationNiveaux() {
         {FEmi}
         <ul style={liste}>
           <li>L’atome excité redescend vers un niveau plus bas : l’énergie qu’il perd est emportée par le photon émis.</li>
-          <li>Exemple : de 3,0 eV à 1,0 eV, le photon émis a une énergie de 2,0 eV.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « ce que l’atome perd, le photon l’emporte ».</li>
           <li><strong>Idée fausse</strong> : « le photon émis a l’énergie du niveau de départ ». <strong>Vrai</strong> : il a l’énergie de l’écart entre départ et arrivée.</li>
         </ul></Repli>{renvoi}</>,
@@ -169,7 +165,6 @@ export function SimulationNiveaux() {
         {FSens}
         <ul style={liste}>
           <li>Chaque transition possible donne une raie ; chacune se place à sa longueur d’onde sur l’échelle.</li>
-          <li>Exemple : 3 niveaux donnent 3 raies (a, b, c) ; le plus grand écart (c) donne la plus petite longueur d’onde.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « grand saut, petite longueur d’onde (vers le violet et l’UV) ».</li>
           <li><strong>Idée fausse</strong> : « les raies sont rangées dans l’ordre des niveaux ». <strong>Vrai</strong> : elles sont rangées par écart ΔE.</li>
         </ul></Repli>{renvoi}</>,

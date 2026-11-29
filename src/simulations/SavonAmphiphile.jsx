@@ -101,7 +101,6 @@ export function SimulationSavonAmphiphile() {
         <SvgAmphiphile/>
         <ul style={liste}>
           <li><strong>Amphiphile</strong> = une <strong>tête polaire hydrophile</strong> (elle aime l’eau) + une <strong>chaîne apolaire lipophile</strong> (elle aime les graisses).</li>
-          <li>Exemple : ion stéarate, tête COO⁻ chargée, chaîne de 17 carbones (plus le carbone de COO⁻, soit 18 en tout) ; les liaisons C–C et C–H sont apolaires : la chaîne est insoluble dans l’eau.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « la tête aime l’eau, la queue aime le gras ».</li>
           <li><strong>Idée fausse</strong> : « la chaîne C–H attire un peu l’eau ». <strong>Vrai</strong> : elle est apolaire et insoluble dans l’eau.</li>
         </ul></>,
@@ -116,7 +115,6 @@ export function SimulationSavonAmphiphile() {
         <SvgSurface/>
         <ul style={liste}>
           <li>Les ions se placent à la surface de l’eau : <strong>tête dans l’eau, queue hors de l’eau</strong> (dans l’air, ou dans l’huile s’il y en a une).</li>
-          <li>Exemple : dans le tube B, les molécules de tensioactif se placent autour des gouttelettes d’huile, ce qui les empêche de se regrouper.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « la tête plonge, la queue dépasse ».</li>
           <li><strong>Idée fausse</strong> : « les ions flottent au hasard ». <strong>Vrai</strong> : à une interface eau/air ou eau/huile, les ions s’orientent ainsi.</li>
         </ul></>,
@@ -128,7 +126,6 @@ export function SimulationSavonAmphiphile() {
         <SvgMicelle/>
         <ul style={liste}>
           <li>Dans l’eau, les ions forment des <strong>micelles</strong> : <strong>têtes dehors (côté eau), chaînes dedans (à l’abri de l’eau)</strong>.</li>
-          <li>Exemple : une micelle de savon est à peu près sphérique ; on ne retient ni son nombre d’ions ni sa taille (modèle qualitatif).</li>
           <li><strong>Moyen de s’en souvenir</strong> : « têtes dehors, queues dedans ».</li>
           <li><strong>Idée fausse</strong> : « les chaînes sont au contact de l’eau ». <strong>Vrai</strong> : les chaînes sont au centre, les têtes seules touchent l’eau.</li>
         </ul></>,
@@ -146,7 +143,6 @@ export function SimulationSavonAmphiphile() {
         <SvgLavage/>
         <ul style={liste}>
           <li>Salissure grasse (apolaire) : les <strong>chaînes s’insèrent</strong> dans la goutte, les <strong>têtes restent côté eau</strong> ; la salissure se détache et se retrouve <strong>piégée dans une micelle</strong>, dispersée dans l’eau, puis <strong>emportée au rinçage</strong>.</li>
-          <li>Exemple : dans le tube B, les gouttelettes d’huile sont entourées de molécules de tensioactif, ce qui les garde dispersées dans l’eau.</li>
           <li><strong>Moyen de s’en souvenir</strong> : « insérer, détacher, rincer ».</li>
           <li><strong>Idée fausse</strong> : « le savon dissout ou détruit l’huile ». <strong>Vrai</strong> : l’huile reste intacte ; elle est seulement entourée et emportée.</li>
         </ul></>,

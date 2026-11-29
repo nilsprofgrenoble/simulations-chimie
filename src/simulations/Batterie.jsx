@@ -80,7 +80,6 @@ export function SimulationBatterie() {
         <SvgCharge/>
         <ul style={puces}>
           <li>La charge qui traverse un circuit est <strong>Q = I × Δt</strong> (C = A × s).</li>
-          <li>Exemple : 2,0 A pendant 10 s transportent 20 C.</li>
           <li>Moyen de s’en souvenir : <strong>« un débit multiplié par un temps »</strong>.</li>
         </ul></>,
       texte: <>Pour une batterie, on compte la charge en <strong>ampères-heures (Ah)</strong> : 1 Ah est la charge transportée par 1 A pendant 1 h (3 600 s), donc <strong>1 Ah = 3 600 C</strong>. La charge totale que la batterie peut débiter est sa <strong>capacité Qs</strong> : ici <strong>Qs = {nbf(P.Qs, 1)} Ah</strong>.</>,
@@ -100,7 +99,6 @@ export function SimulationBatterie() {
         <SvgCapacite/>
         <ul style={puces}>
           <li>La durée de fonctionnement d’une batterie est <strong>Δt = Qs ÷ I</strong> (h = Ah ÷ A).</li>
-          <li>Exemple : 5,0 Ah et 2,0 A donnent 2,5 h.</li>
           <li>Moyen de s’en souvenir : <strong>« plus on tire de courant, plus vite la batterie est vide »</strong>.</li>
         </ul></>,
       texte: <>La <strong>fiche technique</strong> de la batterie indique : tension nominale <strong>12 V</strong>, capacité <strong>7,0 Ah</strong>, courant de décharge maximal <strong>20 A</strong>, masse <strong>2,1 kg</strong>.</>,
@@ -112,7 +110,6 @@ export function SimulationBatterie() {
         <SvgFiche/>
         <ul style={puces}>
           <li>Dans une fiche, la <strong>capacité (Ah)</strong> donne la quantité d’électricité ; la <strong>tension nominale (V)</strong> sert à calculer l’énergie ; le courant maximal est une limite.</li>
-          <li>Exemple : un accumulateur de 6 V et 4,0 Ah.</li>
           <li>Moyen de s’en souvenir : <strong>« Ah : combien de charge ; V : combien d’énergie par charge »</strong>.</li>
         </ul></>,
       texte: <>La batterie sous <strong>U = {P.U} V</strong> apporte à chaque coulomb débité une énergie de U joules. L’<strong>énergie disponible</strong> est <strong>E = Qs × U</strong> (Qs en Ah, U en V, E en <strong>wattheures</strong>, Wh). Rappel : Qs = <strong>{nbf(P.Qs, 1)} Ah</strong>.</>,
@@ -126,7 +123,6 @@ export function SimulationBatterie() {
         <SvgEnergieDispo/>
         <ul style={puces}>
           <li>L’énergie disponible est <strong>E = Qs × U</strong> (Wh = Ah × V) ; <strong>1 Wh = 3 600 J</strong>.</li>
-          <li>Exemple : 4,0 Ah sous 6 V donnent 24 Wh, soit 86 400 J.</li>
           <li>Moyen de s’en souvenir : <strong>« ampères-heures × volts = wattheures »</strong>.</li>
         </ul></>,
       texte: <>Le joule (J) est l’unité légale d’énergie : <strong>1 Wh = 3 600 J</strong> (1 W pendant 3 600 s). Rappel : l’énergie disponible est <strong>E = {nbf(E1, 0)} Wh</strong>.</>,
@@ -152,7 +148,6 @@ export function SimulationBatterie() {
         <SvgDureeRecepteur/>
         <ul style={puces}>
           <li>Avec un récepteur de puissance P : <strong>I = P ÷ U</strong>, puis <strong>Δt = Qs ÷ I</strong>, ou directement <strong>Δt = E ÷ P</strong>.</li>
-          <li>Exemple : 4,0 Ah sous 6 V et 12 W donnent 2,0 A, soit 2,0 h.</li>
           <li>Moyen de s’en souvenir : <strong>« la batterie contient une énergie, le récepteur la consomme à une puissance »</strong>.</li>
         </ul></>,
       texte: <>Un curseur de temps apparaît : il montre la charge restante de la batterie alimentant la lampe de {P.P} W. On imagine maintenant une lampe de <strong>20 W</strong> à la place (toujours sous {P.U} V). Rappel : avec la lampe de {P.P} W, la durée était de <strong>{nbf(DTL, 1)} h</strong>.</>,
@@ -168,7 +163,6 @@ export function SimulationBatterie() {
         <SvgCapaciteEnergie/>
         <ul style={puces}>
           <li>La <strong>capacité Qs (Ah)</strong> est une quantité d’électricité ; l’<strong>énergie E = Qs × U (Wh)</strong> tient aussi compte de la tension ; <strong>1 Ah = 3 600 C</strong>, <strong>1 Wh = 3 600 J</strong>.</li>
-          <li>Exemple : 12 V et 7,0 Ah stockent 84 Wh, plus de deux fois les 37 Wh de 3,7 V et 10 Ah.</li>
           <li>Moyen de s’en souvenir : <strong>« pour comparer des batteries, comparer les Wh, pas les Ah »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que la charge est Q = I × Δt, que la capacité d’une batterie se compte en Ah, que son énergie disponible est E = Qs × U, et que la durée de fonctionnement est Δt = Qs ÷ I, avec I = P ÷ U pour un récepteur de puissance P. Explorez avec d’autres batteries, ou relevez les défis.</> },

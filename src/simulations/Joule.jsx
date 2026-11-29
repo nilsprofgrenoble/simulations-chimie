@@ -72,7 +72,6 @@ export function SimulationJoule() {
         <SvgOhm/>
         <ul style={puces}>
           <li>La loi d’Ohm : <strong>U = R × I</strong>, donc <strong>I = U ÷ R</strong> (V = Ω × A).</li>
-          <li>Exemple : 9,0 V aux bornes de 30 Ω donnent 0,30 A.</li>
           <li>Moyen de s’en souvenir : <strong>« plus la résistance est grande, moins il passe de courant »</strong>.</li>
         </ul></>,
       texte: <>La <strong>puissance électrique</strong> <strong>P</strong> (en watts, W) reçue par un dipôle est <strong>P = U × I</strong> (U en V, I en A). Rappel : U = {P.U} V et I = <strong>{nbf(I0, 2)} A</strong>.</>,
@@ -92,7 +91,6 @@ export function SimulationJoule() {
         <SvgPuissanceJoule/>
         <ul style={puces}>
           <li>La puissance reçue par un résistor est <strong>P = U × I = R × I²</strong>.</li>
-          <li>Exemple : 30 Ω parcouru par 0,30 A : P = 30 × 0,30² = 2,7 W.</li>
           <li>Moyen de s’en souvenir : <strong>« I au carré : courant doublé, puissance quadruplée »</strong>.</li>
         </ul></>,
       texte: <>L’énergie transférée pendant une durée <strong>Δt</strong> est <strong>W = P × Δt</strong> (W en joules J, P en watts, Δt en <strong>secondes</strong>). Le premier résistor ({P.R} Ω, {P.U} V) reçoit <strong>P = {nbf(P0, 1)} W</strong> pendant <strong>{P.dtMin} minutes</strong>.</>,
@@ -106,7 +104,6 @@ export function SimulationJoule() {
         <SvgEnergieJoule/>
         <ul style={puces}>
           <li>L’énergie transférée est <strong>W = P × Δt</strong> (J = W × s), avec la durée en secondes.</li>
-          <li>Exemple : 2,7 W pendant 60 s transfèrent 162 J.</li>
           <li>Moyen de s’en souvenir : <strong>« des watts pendant des secondes font des joules »</strong>.</li>
         </ul></>,
       texte: <>Le résistor a reçu <strong>W = {nbf(W0, 0)} J</strong> d’énergie électrique en {P.dtMin} minutes, et sa température s’est stabilisée.</>,
@@ -140,7 +137,6 @@ export function SimulationJoule() {
         <SvgPertesCable/>
         <ul style={puces}>
           <li>Un câble dissipe par effet Joule <strong>r × I²</strong> : c’est de la puissance <strong>perdue</strong>.</li>
-          <li>Exemple : 0,20 Ω parcouru par 5,0 A perd 5,0 W ; avec 10 A, 20 W.</li>
           <li>Moyen de s’en souvenir : <strong>« I doublé, pertes quadruplées »</strong>.</li>
         </ul></>,
       texte: <>Un appareil reçoit une puissance donnée <strong>P = U × I</strong> au bout d’un câble. Pour une puissance P fixée, l’intensité I = P ÷ U dépend de la tension U de l’installation. Rappel : les pertes dans le câble valent r × I² (ici {nbf(PC, 0)} W pour {nbf(P.Ic, 1)} A).</>,
@@ -156,7 +152,6 @@ export function SimulationJoule() {
         <SvgHauteTension/>
         <ul style={puces}>
           <li><strong>Loi d’Ohm</strong> U = R × I ; <strong>puissance</strong> P = U × I = R × I² ; <strong>énergie</strong> W = P × Δt ; dans un résistor, toute l’énergie électrique devient thermique.</li>
-          <li>Exemple : 240 W sous 24 V (10 A) ou sous 240 V (1,0 A) : les pertes sont divisées par 100.</li>
           <li>Moyen de s’en souvenir : <strong>« haute tension, courant faible, pertes faibles »</strong>.</li>
         </ul></>,
       texte: <>Vous savez que l’effet Joule convertit en chaleur toute l’énergie électrique reçue par un résistor, que P = U × I = R × I², que W = P × Δt, et que les pertes dans un câble valent r × I². Explorez avec d’autres résistors, ou relevez les défis.</> },

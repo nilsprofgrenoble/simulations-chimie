@@ -139,7 +139,6 @@ export function SimulationGazParfait() {
         <ul style={ULS}>
           <li><strong>P V = n R T</strong> avec P en Pa, V en m³, n en mol, T en K, R = 8,314 J·K⁻¹·mol⁻¹.</li>
           <li>Conversions : 1 bar = 10⁵ Pa ; 1 L = 10⁻³ m³ ; T = θ + 273,15.</li>
-          <li>Exemple : 1 mol de gaz à 20 °C sous 1,013 bar occupe environ 24 L.</li>
           <li>Moyen de s’en souvenir : <strong>« tout en unités du système international, T en kelvins »</strong>. Idée fausse : « on peut garder la température en °C ». Vrai : toujours en kelvins.</li>
         </ul></>,
       texte: <>Un ballon contient n = 0,500{NB}mol d’un gaz, à la température θ = 27{NB}°C, sous la pression P = 1,20{NB}bar (le manomètre l’indique). Le gaz est assimilé à un gaz parfait ; R = 8,314{NB}J·K⁻¹·mol⁻¹. Le volume du ballon est inconnu : ce sera le résultat de l’étape.</>,

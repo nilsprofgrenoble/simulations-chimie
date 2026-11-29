@@ -111,7 +111,6 @@ export function SimulationFrenet() {
         <SvgRepereCarte/>
         <ul style={ULS}>
           <li>Le <strong>repère de Frenet</strong> est attaché au point M : <strong>vec(u)_t</strong> est tangent à la trajectoire, dans le sens du mouvement ; <strong>vec(u)_n</strong> est normal, dirigé vers le centre du cercle. Il tourne avec M.</li>
-          <li>Exemple de la simulation : sur un cercle, vec(u)_n pointe vers O depuis tous les points ; vec(u)_t, lui, est tangent au cercle en chaque point, sa direction est donc différente en chaque point.</li>
           <li>Moyen de s’en souvenir : <strong>« t comme tangent, n comme normal, vers le centre »</strong>. Idée fausse : « le repère de Frenet est fixe, comme (x ; y) ». Vrai : il se déplace et tourne avec le point.</li>
         </ul></>,
       texte: <>La flèche verte épaisse est le vecteur vitesse vec(v) de M ; sa norme vaut v = 3,0{NB}m/s. Déplacez M sur le cercle et observez cette flèche par rapport aux flèches bleues.</>,
@@ -137,7 +136,6 @@ export function SimulationFrenet() {
         <SvgIdeeFausseCarte/>
         <ul style={ULS}>
           <li>L’accélération décrit la variation du <strong>vecteur</strong> vitesse : si sa <strong>direction</strong> change, il y a une accélération, même quand la norme v est constante.</li>
-          <li>Exemple de la simulation : v = 3,0 m/s constante sur un cercle, mais vec(v) change de direction à chaque instant : l’accélération n’est pas nulle.</li>
           <li>Moyen de s’en souvenir : <strong>« la vitesse est un vecteur : si elle tourne, elle varie »</strong>. Idée fausse : « v constante, donc a = 0 ». Vrai : a = 0 seulement si vec(v) est constant (norme ET direction).</li>
         </ul></>,
       texte: <>Le vecteur accélération vec(a) apparaît sur le schéma (flèche rouge). Pour un mouvement circulaire, on <strong>cite</strong> ses coordonnées dans le repère de Frenet : {FAcc}c’est-à-dire a_t = frac(dv|dt) sur vec(u)_t et a_n = frac(v²|R) sur vec(u)_n. Ici frac(dv|dt) = 0 (v est constante), v = 3,0{NB}m/s et R = 2,0{NB}m.</>,
@@ -156,7 +154,6 @@ export function SimulationFrenet() {
         <SvgCentripeteCarte/>
         <ul style={ULS}>
           <li>Mouvement <strong>circulaire uniforme</strong> : vec(a) est dirigé <strong>vers le centre</strong> (accélération centripète), sa norme est constante : {FUnif}Sa direction change avec M.</li>
-          <li>Exemple de la simulation : v = 3,0 m/s, R = 2,0 m donne a constante en norme, en tout point du cercle, mais vec(a) tourne avec M.</li>
           <li>Moyen de s’en souvenir : <strong>« uniforme, mais jamais sans accélération : a pointe toujours vers le centre »</strong>. Idée fausse : « a est tangent, dans le sens du mouvement ». Vrai : a est perpendiculaire à vec(v).</li>
         </ul></>,
       texte: <>Un curseur permet maintenant de changer la vitesse de M sur le même cercle (R = 2,0{NB}m). Essayez, en regardant la ligne « a » des Mesures, puis répondez.</>,
@@ -174,7 +171,6 @@ export function SimulationFrenet() {
         <SvgComposantesCarte/>
         <ul style={ULS}>
           <li>Mouvement circulaire : {FAcc}<strong>a_t = frac(dv|dt)</strong> change la valeur de la vitesse (a_t &gt; 0 quand le point accélère) ; <strong>a_n = frac(v²|R)</strong> change sa direction. Les deux coordonnées sont perpendiculaires : {FNorme}</li>
-          <li>Exemple de la simulation : a_t = 3,0 m/s² et a_n = 4,0 m/s² donnent a = 5,0 m/s² (et non 7,0 m/s² : on n’additionne pas les coordonnées).</li>
           <li>Moyen de s’en souvenir : <strong>« tangente : la valeur de v ; normale : la direction de v »</strong>. Idée fausse : « a = a_t + a_n ». Vrai : a est la diagonale du rectangle formé par les deux coordonnées.</li>
         </ul></>,
       texte: <>M décrit un cercle de rayon R = 1,5{NB}m ; à l’instant étudié, v = 3,0{NB}m/s et frac(dv|dt) = 4,0{NB}m/s² (M accélère). Les deux coordonnées de vec(a) sont perpendiculaires, donc sa norme est : {FNorme}</>,
@@ -193,7 +189,6 @@ export function SimulationFrenet() {
         <SvgSensCarte/>
         <ul style={ULS}>
           <li>Le <strong>signe de frac(dv|dt)</strong> donne le sens de a_t : même sens que vec(v) si le point accélère (frac(dv|dt) &gt; 0), sens opposé s’il ralentit (frac(dv|dt) &lt; 0). La coordonnée <strong>a_n = frac(v²|R) reste positive</strong> : vers le centre.</li>
-          <li>Exemple de la simulation : frac(dv|dt) = +2,0 m/s² ou −2,0 m/s², avec v = 3,0 m/s et R = 2,0 m : a_n vaut 4,5 m/s² dans les deux cas.</li>
           <li>Moyen de s’en souvenir : <strong>« freiner ou accélérer ne change que a_t ; vers le centre, a_n reste »</strong>. Idée fausse : « si le point freine, a pointe vers l’arrière ». Vrai : a_n pointe toujours vers le centre, seule a_t s’inverse.</li>
         </ul></>,
       texte: <>Un satellite artificiel décrit autour de la Terre un cercle de rayon R = 7,0×10⁶{NB}m, à vitesse de norme constante v = 7,5{NB}km/s (mouvement circulaire uniforme). Le schéma est qualitatif : les valeurs sont celles du satellite, pas celles du dessin.</>,

@@ -217,7 +217,6 @@ export function SimulationLoiNewtonThermostat() {
         <ul style={ULS}>
           <li><strong>τ = frac(C|h S)</strong> : des J·K⁻¹ divisés par des W·K⁻¹ donnent des <strong>secondes</strong>.</li>
           <li>À t = τ, il reste <strong>37 %</strong> de l’écart initial (63 % parcourus) ; la tangente à l’origine coupe l’asymptote T_ext à t = τ ; à t = 5τ, il reste moins de <strong>1 %</strong>.</li>
-          <li>Exemple : café, τ = 31 min ; à t = 31 min, T ≈ 42 °C (écart restant : 37 % de 60 K) ; l’équilibre est pratiquement atteint vers 5τ ≈ 2,6 h.</li>
           <li>Moyen de s’en souvenir : <strong>« 63 – 37, et 5τ pour finir »</strong>. Idée fausse : « au bout de τ, l’équilibre est atteint ». Vrai : il reste encore 37 % de l’écart.</li>
         </ul></>,
       texte: <>On verse maintenant dans la même tasse 0,20{NB}kg d’eau à T_0 = 4{NB}°C, dans la même pièce (T_ext = 20{NB}°C). C et h × S sont inchangés : τ = 31{NB}min. L’équation différentielle et sa solution gardent exactement la même forme ; seule la valeur de T_0 change.</>,

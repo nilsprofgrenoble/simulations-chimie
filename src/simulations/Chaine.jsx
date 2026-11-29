@@ -70,7 +70,6 @@ export function SimulationChaine() {
         <SvgConvertisseur/>
         <ul style={puces}>
           <li>Un <strong>réservoir</strong> (rectangle) stocke de l’énergie, qui peut varier. Un <strong>convertisseur</strong> (ellipse) n’en stocke pas : <strong>reçu = cédé</strong>.</li>
-          <li>Exemple : une batterie qui se charge est un réservoir ; un moteur est un convertisseur.</li>
           <li>Moyen de s’en souvenir : <strong>« rectangle qui garde, ellipse qui transforme »</strong>.</li>
         </ul></>,
       texte: <>Un convertisseur ne stocke pas d’énergie : l’énergie qu’il reçoit est égale à l’énergie qu’il cède. Il cède l’énergie utile {Eu} et l’énergie dissipée <strong>Q</strong> par transfert thermique. Rappel : {Er} = {P.Er} J et {Eu} = {P.Eu} J.</>,
@@ -84,7 +83,6 @@ export function SimulationChaine() {
         <SvgConservation/>
         <ul style={puces}>
           <li>Pour un convertisseur : <strong>reçue = utile + dissipée</strong> (en joules).</li>
-          <li>Exemple : 500 J reçus, 350 J utiles, donc 150 J dissipés.</li>
           <li>Moyen de s’en souvenir : <strong>« ce qui entre ressort, utile ou en chaleur »</strong>.</li>
         </ul></>,
       texte: <>Le <strong>rendement η</strong> d’un convertisseur est la part de l’énergie reçue qui devient utile : <strong>η = {Eu} ÷ {Er}</strong>. C’est un nombre sans unité, souvent exprimé en pourcentage. Rappel : {Er} = {P.Er} J, {Eu} = {P.Eu} J, Q = {P.Er - P.Eu} J.</>,
@@ -98,7 +96,6 @@ export function SimulationChaine() {
         <SvgRendement/>
         <ul style={puces}>
           <li>Le rendement est <strong>η = utile ÷ reçue</strong>, toujours compris entre 0 et 100 %.</li>
-          <li>Exemple : 350 J utiles pour 500 J reçus donnent η = 70 %.</li>
           <li>Moyen de s’en souvenir : <strong>« combien de ce que j’ai mis est utile ? »</strong>.</li>
         </ul></>,
       texte: <>Le rendement se calcule aussi avec les puissances : <strong>η = {Pu} ÷ {Pr}</strong> (puissance utile sur puissance reçue). Le moteur a un rendement <strong>η = {nbf(100 * eta0, 0)} %</strong>. Il reçoit maintenant une puissance électrique <strong>{Pr} = {P.Pr} W</strong>.</>,
@@ -128,7 +125,6 @@ export function SimulationChaine() {
         <SvgSerie/>
         <ul style={puces}>
           <li>Pour des convertisseurs <strong>en série</strong>, les rendements se <strong>multiplient</strong> : η = η₁ × η₂ × …</li>
-          <li>Exemple : 90 % puis 50 % donnent 0,90 × 0,50 = 45 %.</li>
           <li>Moyen de s’en souvenir : <strong>« chaque étape en perd un morceau »</strong>.</li>
         </ul></>,
       texte: <>Vous avez trouvé un rendement global de {nbf(100 * P.etaCh * P.etaMo, 0)} % pour un chargeur de {nbf(100 * P.etaCh, 0)} % suivi d’un moteur de {nbf(100 * P.etaMo, 0)} %.</>,
@@ -144,7 +140,6 @@ export function SimulationChaine() {
         <SvgUtile/>
         <ul style={puces}>
           <li>L’énergie <strong>utile</strong> est celle pour laquelle l’appareil est conçu ; l’énergie <strong>dissipée</strong> est un transfert thermique.</li>
-          <li>Exemple : lampe (lumière), moteur (travail mécanique), plaque (chaleur utile).</li>
           <li>Moyen de s’en souvenir : <strong>« utile selon l’appareil, dissipée en chaleur »</strong>.</li>
         </ul></>,
       texte: <>Une lampe à LED reçoit une puissance électrique <strong>{Pr} = {P.Pled} W</strong>. Son rendement est <strong>η = {nbf(100 * P.etaLed, 0)} %</strong> : sa puissance utile est la puissance lumineuse. La puissance dissipée est cédée à l’air par transfert thermique : la lampe chauffe.</>,
@@ -158,7 +153,6 @@ export function SimulationChaine() {
         <SvgBilanChaine/>
         <ul style={puces}>
           <li><strong>Reçue = utile + dissipée</strong> ; η = utile ÷ reçue ; en série, η = η₁ × η₂.</li>
-          <li>Exemple : 500 J reçus, 350 J utiles, 150 J dissipés : η = 70 %.</li>
           <li>Moyen de s’en souvenir : <strong>« l’énergie se conserve, le rendement ne dépasse jamais 100 % »</strong>.</li>
         </ul></>,
       texte: <>Vous savez qu’un convertisseur ne stocke pas d’énergie, que l’énergie dissipée est cédée par transfert thermique, que le rendement vaut utile ÷ reçue, et que les rendements se multiplient en série. Explorez d’autres appareils, ou relevez les défis.</> },
