@@ -134,13 +134,7 @@ export function SimulationChargeTensioactifs() {
       tache: { type: 'qcm', q: 'Comment une tête sans charge peut-elle être soluble dans l’eau ?', ...QCM.nonionique,
         expl: 'Les atomes d’oxygène et les groupes OH de la tête forment des liaisons hydrogène avec l’eau. La solubilité vient de ces liaisons, pas d’une charge, et ne dépend pas du pH.', indice: 'Quels atomes de la tête peuvent former des liaisons hydrogène avec H₂O ?' } },
     { id: 'melange', titre: 'Mélanger deux familles', focus: ['scene'],
-      retenirTitre: 'À retenir : un non ionique n’a pas de charge', retenir: <>
-        <SvgCarteNonionique/>
-        <ul style={puces}>
-          <li>La tête d’un <strong>non ionique</strong> est sans charge, mais forme des <strong>liaisons hydrogène</strong> avec l’eau.</li>
-          <li>Sa solubilité ne dépend donc pas du pH.</li>
-          <li>Moyen de s’en souvenir : <strong>« pas de charge, mais des liaisons H »</strong>.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : un non ionique n’a pas de charge', retenir: <><SvgCarteNonionique/><ul style={puces}><li>La tête d’un <strong>non ionique</strong> est sans charge, mais forme des <strong>liaisons hydrogène</strong> avec l’eau.</li><li>Sa solubilité est donc <strong>peu sensible au pH</strong> (elle dépend surtout de la température : point de trouble).</li><li>Moyen de s’en souvenir : <strong>« pas de charge, mais des liaisons H »</strong>.</li></ul></> ,
       texte: <>On peut associer plusieurs tensioactifs dans une formule. Mais deux têtes de <strong>charges opposées</strong> s’attirent. Voici un anionique (SDS, −) et un cationique (CTAB, +) mis en présence.</>,
       tache: { type: 'qcm', q: 'Quel mélange de deux tensioactifs faut-il éviter ?', ...QCM.melange,
         expl: 'Un anionique et un cationique s’attirent et forment un sel peu soluble : la solution se trouble ou précipite, et les deux tensioactifs perdent leur efficacité. Un non ionique ou un zwitterionique se mélange sans problème avec l’un ou l’autre.', indice: 'Quelles têtes s’attirent : celles de même charge ou de charges opposées ?' } },

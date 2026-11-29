@@ -110,13 +110,7 @@ export function SimulationMousse() {
       tache: { type: 'qcm', q: 'Quel est le mode d’action principal d’un antimousse ?', ...QCM.antimousse,
         expl: 'Un antimousse est insoluble et très hydrophobe : il pénètre dans la lamelle et désorganise les structures de tensioactif qui la stabilisent, ce qui la fait rompre. Il ne dissout pas le gaz et ne charge pas les bulles.', indice: 'Que fait une substance très hydrophobe et insoluble quand elle atteint la couche de tensioactif de la lamelle ?' } },
     { id: 'bilan', titre: 'Le bilan : former, stabiliser, détruire', focus: [],
-      retenirTitre: 'À retenir : la démarche', retenir: <>
-        <SvgCarteBilanMousse/>
-        <ul style={puces}>
-          <li>Former : tensioactif à <strong>5 à 10 fois la CMC</strong> ; mesure par Ross-Miles ou Bikerman.</li>
-          <li>Stabiliser : couche <strong>cohésive</strong> (éthoxylation, dodécanol), viscosité, eau douce, gaz peu soluble.</li>
-          <li>Détruire : <strong>antimousse</strong> très hydrophobe et insoluble, qui pénètre la lamelle.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : la démarche', retenir: <><SvgCarteBilanMousse/><ul style={puces}><li>Former : tensioactif à environ <strong>5 à 10 fois la CMC</strong> (repère usuel d’un produit moussant) ; mesure par Ross-Miles ou Bikerman.</li><li>Stabiliser : couche <strong>cohésive</strong> (éthoxylation, dodécanol), viscosité, eau douce, gaz peu soluble.</li><li>Détruire : <strong>antimousse</strong> très hydrophobe et insoluble, qui pénètre la lamelle.</li></ul></> ,
       texte: <>Vous savez expliquer le rôle d’un tensioactif dans une mousse, distinguer moussabilité et stabilité, lire une mesure de Ross-Miles ou de Bikerman, choisir des additifs supermoussants et expliquer l’action d’un antimousse. En exploration, vous pouvez changer toutes les conditions.</> },
   ];
   const IDS = ETAPES.map(e => e.id), etape = Math.min(guide.etape, ETAPES.length - 1), idE = enGuide ? IDS[etape] : null;

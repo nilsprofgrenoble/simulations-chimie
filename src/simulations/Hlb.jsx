@@ -93,13 +93,7 @@ export function SimulationHlb() {
         pieges: [[37.4, 'C’est la part du Span 80 : l’énoncé demande celle du Tween 80.'], [50, 'Un mélange moitié-moitié donne 9,65, pas 11,0 : le mélange doit contenir plus de Tween 80.'], [67.0, 'Pensez à diviser par l’écart total 15,0 − 4,3 = 10,7, pas par 10.']],
         expl: 'x = (11,0 − 4,3) ÷ (15,0 − 4,3) = 6,7 ÷ 10,7 ≈ 0,626 : 62,6 % de Tween 80. C’est exactement ce que fait la croix de Griffin : parts de Tween 80 = 6,7 et parts de Span 80 = 4,0.', indice: 'x = frac(RHLB − HLB du Span 80|HLB du Tween 80 − HLB du Span 80).' } },
     { id: 'limite', titre: 'Une cible hors de portée', focus: ['scene'],
-      retenirTitre: 'À retenir : mélanger deux émulsifiants', retenir: <>
-        <SvgCarteMelange/>
-        <ul style={puces}>
-          <li>HLB du mélange = <strong>x₁ HLB₁ + x₂ HLB₂</strong> (fractions massiques).</li>
-          <li>Pour viser un RHLB : <strong>x₁ = (RHLB − HLB₂) ÷ (HLB₁ − HLB₂)</strong>.</li>
-          <li>Moyen de s’en souvenir : <strong>« le mélange est le point d’équilibre de la balance »</strong>.</li>
-        </ul></>,
+      retenirTitre: 'À retenir : mélanger deux émulsifiants', retenir: <><SvgCarteMelange/><ul style={puces}><li>HLB du mélange = <strong>x₁ HLB₁ + x₂ HLB₂</strong> (fractions massiques) : règle empirique de Griffin, qui vaut surtout pour des <strong>non ioniques</strong>.</li><li>Pour viser un RHLB : <strong>x₁ = (RHLB − HLB₂) ÷ (HLB₁ − HLB₂)</strong>, avec un HLB₁ et un HLB₂ qui encadrent le RHLB.</li><li>Moyen de s’en souvenir : <strong>« le mélange est le point d’équilibre de la balance »</strong>.</li></ul></> ,
       texte: <>La balance ne peut placer son point d’équilibre qu’<strong>entre</strong> les deux HLB. Essayons deux émulsifiants très proches : le Span 80 (HLB 4,3) et le Span 60 (HLB 4,7), pour la même cible de 11,0.</>,
       tache: { type: 'qcm', q: 'Peut-on atteindre un HLB de 11,0 avec ces deux émulsifiants ?', ...QCM.limite,
         expl: 'Le HLB d’un mélange est toujours compris entre les HLB de ses constituants : ici entre 4,3 et 4,7. Pour viser 11,0, il faut deux émulsifiants dont les HLB encadrent 11,0 (par exemple 4,3 et 15,0).', indice: 'Le point d’équilibre d’une balance est toujours entre les deux masses.' } },
