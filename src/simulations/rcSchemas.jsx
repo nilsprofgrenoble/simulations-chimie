@@ -128,7 +128,7 @@ export function GrapheRC({ type, E, R, tau, tMax, curseur = null, pts = null, mo
   return (
     <svg viewBox={`0 0 400 ${hauteur}`} role="img" aria-label={aria} style={{ width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: '#fff', borderRadius: 8 }}>
       {/* axe du temps (en bas du dernier graphe) */}
-      {grads.map(g => <g key={g}><line x1={X(g * k)} y1={base} x2={X(g * k)} y2={base + 5} stroke={COL.txt} strokeWidth={1.8}/><text x={X(g * k)} y={base + 22} fontSize={17} fill={COL.txt} textAnchor="middle">{fmtGrad(g)}</text></g>)}
+      {grads.map(g => <g key={g}><line x1={X(g * k)} y1={base} x2={X(g * k)} y2={base + 5} stroke={COL.txt} strokeWidth={1.8}/><text x={Math.min(X(g * k), 398 - 5 * String(fmtGrad(g)).length)} y={base + 22} fontSize={17} fill={COL.txt} textAnchor="middle">{fmtGrad(g)}</text></g>)}
       <Tx x={Rg} y={base + 46} s={18} ancre="end" halo={false}>t ({unitS ? 's' : 'ms'})</Tx>
       {montreU && <g>
         <line x1={L} y1={yU} x2={L} y2={yU + hU} stroke={COL.txt} strokeWidth={2}/><line x1={L} y1={yU + hU} x2={Rg} y2={yU + hU} stroke={COL.txt} strokeWidth={2}/>

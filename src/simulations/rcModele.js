@@ -17,7 +17,6 @@ export const uC = (type, t, E, tauMs) => (type === 'charge' ? E * (1 - Math.exp(
 /** Intensité (mA) en convention récepteur : positive en charge, négative en décharge. */
 export const intensite = (type, t, E, R, tauMs) => (type === 'charge' ? 1 : -1) * (E / R) * Math.exp(-t / tauMs);
 /** Charge de l'armature A (µC) : q = C u. */
-export const charge = (C, u) => C * u;
 /** Pente à l'origine de u_C (V par ms) : E / τ en charge, −E / τ en décharge ; la tangente coupe l'asymptote à t = τ. */
 export const penteOrigine = (type, E, tauMs) => (type === 'charge' ? E : -E) / tauMs;
 /** Fraction de E atteinte à t = k τ. */

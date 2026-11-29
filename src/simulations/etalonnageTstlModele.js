@@ -11,7 +11,7 @@
 // ====================================================
 import * as B from './condEtalonnageModele.js';
 
-export const { C_DOMAINE, K_GUIDE, SOLUTES, ORDRE_SOLUTES, CELLULES, ORDRE_CELLULES, sommeLambda, kDe, aff3, gAffichee, pente, dansDomaine, penteTheorique, concentrationLue } = B;
+export const { C_DOMAINE, K_GUIDE, SOLUTES, ORDRE_SOLUTES, CELLULES, ORDRE_CELLULES, sommeLambda, kDe, aff3, gAffichee, pente, dansDomaine, penteTheorique } = B;
 
 export const SOL = 'nano3';                 // soluté du parcours guidé : nitrate de sodium (Na⁺ + NO₃⁻)
 export const CELLULE_GUIDE = 'A';           // S = 2,0 cm², L = 1,6 cm → k = 80 m⁻¹

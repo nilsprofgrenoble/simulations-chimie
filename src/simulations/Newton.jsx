@@ -373,8 +373,8 @@ export function SimulationNewton() {
     <div style={styleBoite}>
       <div style={titreCarte}>Mesures</div>
       <div style={aide}>Axes : Ox vers la droite, Oy vers le haut ; les composantes sont algébriques.</div>
-      <LigneMesure nom="Composante ΣF_x" valeur={`${nbs(bE.S.x)}${NB}N`} couleur="#0f172a"/>
-      <LigneMesure nom="Composante ΣF_y" valeur={`${nbs(bE.S.y)}${NB}N`} couleur="#0f172a"/>
+      <LigneMesure nom="Composante ΣF_x" valeur={equilibre ? `≈ 0${NB}N (équilibre)` : `${nbs(bE.S.x)}${NB}N`} couleur="#0f172a"/>
+      <LigneMesure nom="Composante ΣF_y" valeur={equilibre ? `≈ 0${NB}N (équilibre)` : `${nbs(bE.S.y)}${NB}N`} couleur="#0f172a"/>
       <LigneMesure nom="Composante a_x" valeur={`${nbs(bE.a.x)}${NB}m/s²`} couleur="#6d28d9"/>
       <LigneMesure nom="Composante a_y" valeur={`${nbs(bE.a.y)}${NB}m/s²`} couleur="#6d28d9"/>
       {bE.forces.filter(f => Math.hypot(f.x, f.y) > 1e-9).map(f => <LigneMesure key={f.id} nom={`Norme ${f.id} de vec(${f.id}) (${nomForce(kE, f.id)})`} valeur={`${nbs(Math.hypot(f.x, f.y))}${NB}N`}/>)}

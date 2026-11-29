@@ -40,7 +40,6 @@ for (let i = 0; i < 20000; i++) {
   ok(d.vAttendue >= 1.4 && d.vAttendue <= 6.0, 'v dans la plage du curseur');
   const grille = Math.round(d.vAttendue / M.PAS_V) * M.PAS_V, vv = Number(grille.toFixed(2));
   ok(M.defiVitesseReussi(d, vv), `faisable à la souris ${d.R} ${d.aCible} ${vv}`);
-  ok(M.defiVitesseReussi(d, sig(d.vAttendue, 2)) || true, '');
   pire1 = Math.max(pire1, Math.abs(M.an(vv, d.R) - d.aCible) / d.aCible);
   // un élève qui arrondit v à 2 chiffres significatifs (ex. 2,8 pour 2,83) est jugé juste
   ok(M.defiVitesseReussi(d, sig(d.vAttendue, 2)), `arrondi 2 CS accepté ${d.R} ${d.aCible} ${sig(d.vAttendue, 2)}`);

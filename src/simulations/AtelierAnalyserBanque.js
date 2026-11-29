@@ -5355,7 +5355,7 @@ export const PREVOIR = [
     ] },
   { id: 'pes-ana-masse', domaine: 'Mouvement dans un champ de pesanteur uniforme', titre: 'Deux balles de masses différentes',
     ...presenter({ contexte: 'Dans la cour, deux balles de même taille sont lancées du même point avec la même vitesse initiale vec(v_0) (même norme, même direction). On néglige l’action de l’air.', liste: [['Masse de la première balle', '50 g'], ['Masse de la seconde balle', '200 g']] }), q: 'Comment se comparent leurs trajectoires ?', options: [
-      V('elles sont identiques : la masse n’intervient pas ici', 'Avec le poids seul, Σ vec(F) = m vec(g) = m vec(a) : la masse se simplifie et vec(a) = vec(g) pour les deux balles. Mêmes équations horaires, donc même trajectoire.'),
+      V('elles sont identiques : la masse n’intervient pas du tout', 'Avec le poids seul, Σ vec(F) = m vec(g) = m vec(a) : la masse se simplifie et vec(a) = vec(g) pour les deux balles. Mêmes équations horaires, donc même trajectoire.'),
       F('la balle de 200 g va moins loin, car elle est plus lourde', 'Une balle plus lourde subit un poids plus grand, mais aussi une inertie plus grande : les deux effets se compensent, l’accélération est la même (vec(g)) et la portée aussi.'),
       F('la balle de 50 g retombe plus vite, car elle est plus légère', 'Sans air, la durée de la chute ne dépend pas de la masse : à la même hauteur, les deux balles arrivent en même temps. Seul l’air peut les différencier.'),
       F('la balle de 200 g monte plus haut, car son poids la propulse', 'Le poids ne propulse pas : il est dirigé vers le bas. Les deux balles montent à la même altitude maximale, fixée par v_0, α et g.'),
@@ -5385,7 +5385,7 @@ export const PREVOIR = [
   { id: 'nwt-ana-galileen-terre', domaine: 'Deuxième loi de Newton', titre: 'Un référentiel terrestre est-il galiléen ?',
     ...presenter({ contexte: 'Dans un laboratoire, on étudie la chute d’une bille d’acier lâchée sans vitesse initiale, d’une hauteur de 2 m. La chute dure moins d’une seconde. Le référentiel d’étude est le laboratoire, lié à la Terre.' }),
     q: 'Peut-on appliquer la deuxième loi de Newton dans ce référentiel ?', options: [
-      V('oui : sur une durée aussi courte, ce référentiel est quasi galiléen', 'La Terre tourne sur elle-même en 24 h : pendant moins d’une seconde, cette rotation est négligeable. Le référentiel terrestre est galiléen avec une très bonne approximation pour ce mouvement.'),
+      V('oui : sur une durée aussi courte, la rotation terrestre est négligeable', 'La Terre tourne sur elle-même en 24 h : pendant moins d’une seconde, cette rotation est négligeable. Le référentiel terrestre est galiléen avec une très bonne approximation pour ce mouvement.'),
       F('non : la Terre tourne, donc aucun référentiel terrestre ne peut être galiléen', 'Le caractère galiléen dépend du mouvement étudié : une rotation en 24 h est sans effet mesurable sur une chute de moins d’une seconde.'),
       F('non : seul le référentiel lié au Soleil permet d’appliquer la deuxième loi', 'Le référentiel héliocentrique est une meilleure approximation, mais un référentiel terrestre convient pour des mouvements courts devant 24 h.'),
       F('oui, mais seulement tant que la bille est immobile dans ce référentiel', 'La deuxième loi s’applique à un système en mouvement : elle relie justement la variation de son vecteur vitesse aux forces appliquées.'),
@@ -5401,7 +5401,7 @@ export const PREVOIR = [
   { id: 'pes-ana-energie', domaine: 'Mouvement dans un champ de pesanteur uniforme', titre: 'Deux cailloux lancés d’une falaise',
     ...presenter({ contexte: 'Du haut d’une falaise, on lance deux cailloux identiques avec la même vitesse initiale de norme v_0 : l’un vers le haut, l’autre vers le bas. On néglige l’action de l’air.' }),
     q: 'Comment se comparent les normes de leurs vitesses quand ils arrivent au pied de la falaise ?', options: [
-      V('elles sont égales : seules v_0 et la hauteur comptent', 'Théorème de l’énergie cinétique : ΔE_c = m g h pour chacun, avec la même masse, la même vitesse initiale et la même dénivelée. Les durées de chute diffèrent, pas les vitesses d’arrivée.'),
+      V('elles sont égales : seules v_0 et la hauteur comptent ici', 'Théorème de l’énergie cinétique : ΔE_c = m g h pour chacun, avec la même masse, la même vitesse initiale et la même dénivelée. Les durées de chute diffèrent, pas les vitesses d’arrivée.'),
       F('elle est plus grande pour le caillou lancé vers le bas', 'Il arrive plus tôt, mais pas plus vite : l’énergie cinétique finale ne dépend que de l’énergie initiale et du travail du poids, identiques ici.'),
       F('elle est plus grande pour le caillou lancé vers le haut', 'Il monte d’abord puis redescend : il repasse au niveau du lancer avec la vitesse v_0 vers le bas, et se retrouve dans la même situation que l’autre caillou.'),
       F('on ne peut pas comparer sans connaître la durée des chutes', 'Le théorème de l’énergie cinétique relie les vitesses sans passer par le temps : la durée de chute n’est pas nécessaire.'),
@@ -5488,7 +5488,7 @@ export const PREVOIR = [
   { id: 'cpl-ana-alternance', domaine: 'Particule chargée dans un condensateur plan', titre: 'Pourquoi une tension alternative ?',
     ...presenter({ contexte: 'Dans un accélérateur linéaire de particules positives, la particule traverse une succession de tubes métalliques ; entre deux tubes consécutifs règne un champ électrique.' }),
     q: 'Pourquoi alimenter les tubes avec une tension alternative plutôt qu’avec une tension continue ?', options: [
-      V('le champ entre deux tubes doit changer de sens à chaque passage', 'Les tubes sont reliés alternativement aux deux bornes : avec une tension alternative, le champ entre deux tubes a le bon sens à l’instant du passage de la particule, intervalle après intervalle.'),
+      V('le champ entre deux tubes doit changer de sens à chaque passage de la charge', 'Les tubes sont reliés alternativement aux deux bornes : avec une tension alternative, le champ entre deux tubes a le bon sens à l’instant du passage de la particule, intervalle après intervalle.'),
       F('une tension continue conviendrait : le champ serait toujours dans le bon sens', 'Avec une tension continue, le champ a un sens fixe : il accélérerait la particule dans un intervalle puis la freinerait dans le suivant (polarité inverse).'),
       F('la tension doit augmenter à chaque passage pour accélérer davantage', 'La valeur maximale de la tension reste la même : c’est son sens qui s’inverse. Chaque intervalle apporte le même gain d’énergie.'),
       F('le champ doit être nul entre les tubes pour que la particule avance', 'C’est dans les intervalles que le champ accélère la particule ; dans les tubes, il est nul.'),
@@ -6935,7 +6935,7 @@ export const PREVOIR = [
   // ───────────────────────────── Formules topologiques et isomérie de constitution (TG, sim 172)
   { id: 'top-ana-cinq-liaisons', domaine: 'Formules topologiques et isomérie de constitution', titre: 'Une double liaison mal placée',
     enonce: 'Un élève veut écrire la formule semi-développée du but-2-ène, qui possède une double liaison C=C entre les carbones C2 et C3. Il écrit CH₃–CH₂=CH–CH₃.', q: 'Que dire de cette écriture ?', options: [
-      V('impossible : C2 aurait 5 liaisons au total', 'Le carbone C2 écrit « CH₂= » porte 2 liaisons C–H, une liaison simple avec C1 et une double liaison avec C3 : 2 + 1 + 2 = 5 liaisons. Un carbone en fait toujours 4 ; la bonne écriture est CH₃–CH=CH–CH₃.'),
+      V('impossible : C2 aurait alors 5 liaisons au total', 'Le carbone C2 écrit « CH₂= » porte 2 liaisons C–H, une liaison simple avec C1 et une double liaison avec C3 : 2 + 1 + 2 = 5 liaisons. Un carbone en fait toujours 4 ; la bonne écriture est CH₃–CH=CH–CH₃.'),
       F('correcte : la double liaison relie bien C2 et C3', 'La double liaison est bien entre C2 et C3, mais C2 doit alors ne porter qu’un seul H (CH) : avec CH₂ il compterait 5 liaisons.'),
       F('incorrecte : il manque un atome d’hydrogène sur C3', 'C3 écrit « CH » a bien 4 liaisons : 1 H, une double liaison (2) et une liaison simple avec C4. Le défaut est sur C2.'),
       F('correcte, mais c’est la formule du but-1-ène, pas du but-2-ène', 'Le but-1-ène s’écrit CH₂=CH–CH₂–CH₃ (double liaison entre C1 et C2). L’écriture proposée place bien la liaison entre C2 et C3, mais elle est impossible : C2 aurait 5 liaisons.'),
@@ -6950,7 +6950,7 @@ export const PREVOIR = [
     ] },
   { id: 'top-ana-meme-molecule', domaine: 'Formules topologiques et isomérie de constitution', titre: 'Deux écritures, deux molécules ?',
     enonce: 'Deux élèves écrivent les formules semi-développées A : CH₃–CH(CH₃)–CH₂–CH₃ et B : CH₃–CH₂–CH(CH₃)–CH₃.', q: 'Quelle relation y a-t-il entre A et B ?', options: [
-      V('la même molécule, écrite en sens inverse', 'En lisant B de droite à gauche, on retrouve A : une chaîne de 4 carbones avec une ramification méthyle sur le deuxième carbone (2-méthylbutane). Même enchaînement, donc même molécule.'),
+      V('la même molécule, simplement écrite en sens inverse', 'En lisant B de droite à gauche, on retrouve A : une chaîne de 4 carbones avec une ramification méthyle sur le deuxième carbone (2-méthylbutane). Même enchaînement, donc même molécule.'),
       F('deux isomères : la ramification n’est pas au même endroit', 'La ramification est sur le carbone 3 en comptant depuis la gauche pour B, mais sur le carbone 2 en comptant depuis la droite : on numérote pour avoir le plus petit numéro, c’est le même.'),
       F('deux isomères de position : le groupe méthyle change de carbone', 'Pour qu’il y ait isomérie de position, il faut que le squelette reste le même et que la position change réellement. Ici, la position est la même : 2 dans les deux cas une fois bien numérotée.'),
       F('deux molécules de formules brutes différentes', 'Les deux comptent 5 carbones et 12 hydrogènes (C₅H₁₂) : les formules brutes sont les mêmes.'),
@@ -6965,7 +6965,7 @@ export const PREVOIR = [
     ] },
   { id: 'pol-ana-classe-amine', domaine: 'Familles fonctionnelles et polymères', titre: 'Greffer des groupes méthyle sur l’azote',
     enonce: 'On part de la méthanamine, CH₃–NH₂. On remplace un atome d’hydrogène lié à l’azote par un groupe méthyle CH₃–, puis on recommence une seconde fois avec un atome d’hydrogène de l’azote.', q: 'Quelles amines obtient-on, dans l’ordre ?', options: [
-      V('secondaire (N-méthylméthanamine), puis tertiaire (N,N-diméthylméthanamine)', 'Chaque groupe méthyle ajouté sur N augmente d’une unité le nombre de carbones liés à l’azote : 2, puis 3, soit les classes secondaire puis tertiaire.'),
+      V('d’abord secondaire (N-méthylméthanamine), ensuite tertiaire (N,N-diméthylméthanamine)', 'Chaque groupe méthyle ajouté sur N augmente d’une unité le nombre de carbones liés à l’azote : 2, puis 3, soit les classes secondaire puis tertiaire.'),
       F('primaire, puis secondaire : seul le deuxième groupe méthyle ajouté change la classe', 'Dès le premier groupe méthyle, l’azote est lié à deux carbones : l’amine est déjà secondaire, puis tertiaire au second ajout.'),
       F('secondaire, puis secondaire : la classe ne dépend que du premier groupe méthyle ajouté', 'La classe se compte avec tous les carbones liés à N : le second groupe méthyle en ajoute un, l’amine devient tertiaire.'),
       F('tertiaire dès le départ, puis tertiaire : N est déjà lié à trois atomes avant tout ajout', 'Les atomes d’hydrogène liés à N ne comptent pas dans la classe : seuls comptent les carbones liés à N (1 au départ, donc primaire).'),
@@ -6993,7 +6993,7 @@ export const PREVOIR = [
     ] },
   { id: 'pol-ana-motif-cl', domaine: 'Familles fonctionnelles et polymères', titre: 'Remplacer un groupe dans le motif',
     enonce: 'Le polypropylène a pour motif –CH₂–CH(CH₃)–. Dans un autre polymère, le groupe CH₃ du motif est remplacé par un atome de chlore, le reste du motif étant inchangé.', q: 'Quel est le motif du nouveau polymère ?', options: [
-      V('–CH₂–CHCl–, celui du PVC', 'Le chlore remplace le groupe –CH₃ sur le carbone du milieu : le motif devient –CH₂–CHCl–, celui du poly(chlorure de vinyle).'),
+      V('–CH₂–CHCl– : un Cl, celui du PVC', 'Le chlore remplace le groupe –CH₃ sur le carbone du milieu : le motif devient –CH₂–CHCl–, celui du poly(chlorure de vinyle).'),
       F('–CH₂–CH(CH₃)Cl– : on ajoute Cl', 'Le chlore remplace CH₃, il ne s’y ajoute pas : le carbone ne peut faire que 4 liaisons.'),
       F('–CH₂–CCl₂– : deux atomes de chlore', 'Le groupe CH₃ est remplacé par un seul atome de chlore, et le groupe –CH₂– n’est pas modifié.'),
       F('–CHCl–CHCl– : un chlore sur chaque C', 'Il n’y a qu’un seul atome de chlore, qui remplace le groupe CH₃ : le –CH₂– du motif reste inchangé.'),

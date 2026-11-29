@@ -2659,7 +2659,7 @@ export const PLAUSIBLES = [
     ver: 'Le centre de masse est défini par la répartition de la masse : ce n’est pas forcément un point de matière. Pour un anneau homogène, G est au centre du cercle, là où il n’y a pas de matière. L’affirmation de l’élève est fausse.',
     q2: 'Que penser de cette affirmation ?',
     options: [
-      V('fausse : G est au centre de l’anneau, dans le vide', 'Par symétrie, G est au centre du cercle. Le centre de masse peut se trouver en dehors de la matière du système.'),
+      V('fausse : G est au centre de l’anneau, donc dans le vide', 'Par symétrie, G est au centre du cercle. Le centre de masse peut se trouver en dehors de la matière du système.'),
       F('vraie : G est toujours situé sur la matière du système', 'Un point de matière n’est pas nécessaire : un anneau, un tube creux, un croissant ont leur centre de masse dans le vide.'),
       F('vraie, mais seulement si l’anneau n’est pas lancé en l’air', 'La position de G dans le système ne dépend pas du mouvement : lancé ou posé, l’anneau a le même centre de masse.'),
     ] }),
@@ -2669,7 +2669,7 @@ export const PLAUSIBLES = [
     ver: 'Le champ vec(g) est dirigé vers le bas, donc a_y = −g avec un axe vers le haut : v_y(t) = −9,8 t + 8,0. Au sommet, v_y = 0 donne t = frac(8,0|9,8) = 0,82 s. Une date négative est le signe d’une erreur : le sommet est atteint après le lancer.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a pris a_y = +g alors que l’axe est vers le haut', 'Avec Oy vers le haut, a_y = −g (négatif) : v_y(t) = −9,8 t + 8,0 et t = 0,82 s. Une date négative est un signal d’alerte.'),
+      V('il a pris a_y = +g alors que l’axe est orienté vers le haut', 'Avec Oy vers le haut, a_y = −g (négatif) : v_y(t) = −9,8 t + 8,0 et t = 0,82 s. Une date négative est un signal d’alerte.'),
       F('il a oublié la vitesse initiale dans l’expression de v_y(t)', 'La vitesse initiale 8,0 m/s est bien dans son expression : l’erreur est le signe de g.'),
       F('il aurait dû faire intervenir la masse de la balle dans le calcul', 'La masse se simplifie : l’accélération vaut g quelle que soit la masse. L’erreur est le signe.'),
     ] }),
@@ -2750,7 +2750,7 @@ export const PLAUSIBLES = [
     ver: 'La relation donne v² = frac(2 × e × U|m) : il faut prendre la racine carrée. v = racine de 3,5 × 10¹³ ≈ 5,9 × 10⁶ m/s, environ 2 % de la vitesse de la lumière. Le résultat de l’élève dépasse largement c : il est impossible.',
     q2: 'Que penser de ce résultat ?',
     options: [
-      V('impossible : racine carrée oubliée, v > c', 'frac(1|2) m v² = e U donne v² = 3,5 × 10¹³, donc v ≈ 5,9 × 10⁶ m/s, soit 2 % de c environ. 3,5 × 10¹³ m/s serait cent mille fois la vitesse de la lumière.'),
+      V('impossible : racine carrée oubliée, donc v > c', 'frac(1|2) m v² = e U donne v² = 3,5 × 10¹³, donc v ≈ 5,9 × 10⁶ m/s, soit 2 % de c environ. 3,5 × 10¹³ m/s serait cent mille fois la vitesse de la lumière.'),
       F('plausible : un électron est très léger, donc très rapide', 'Un électron léger va vite, mais jamais plus vite que la lumière (3,00 × 10⁸ m/s) : le résultat est impossible.'),
       F('faux : il fallait diviser par 2 et non multiplier', 'Le facteur 2 est bien au numérateur : frac(1|2) m v² = e U donne v² = frac(2 × e × U|m). L’erreur est l’oubli de la racine carrée.'),
       F('plausible : à 100 V, v est proportionnelle à U', 'La vitesse n’est pas proportionnelle à la tension : v est proportionnelle à la racine de U.'),
@@ -2761,7 +2761,7 @@ export const PLAUSIBLES = [
     ver: 'F = 1,60 × 10⁻¹⁹ × 1,0 × 10³ = 1,6 × 10⁻¹⁶ N et P = 9,11 × 10⁻³¹ × 9,8 = 8,9 × 10⁻³⁰ N : le rapport frac(F|P) vaut environ 2 × 10¹³. Le poids est négligeable, même pour un champ aussi faible.',
     q2: 'Que penser de cette affirmation ?',
     options: [
-      V('fausse : F est environ 10¹³ fois plus grande que P', 'F = 1,6 × 10⁻¹⁶ N et P = 8,9 × 10⁻³⁰ N : leur rapport est d’environ 2 × 10¹³, le poids est négligeable.'),
+      V('fausse : F est environ 10¹³ fois plus grande que le poids P', 'F = 1,6 × 10⁻¹⁶ N et P = 8,9 × 10⁻³⁰ N : leur rapport est d’environ 2 × 10¹³, le poids est négligeable.'),
       F('juste : le poids ne se néglige que pour des champs très intenses', 'Même avec E = 1,0 × 10³ V/m, bien plus faible que dans un condensateur de TP, F est environ 10¹³ fois plus grande que P.'),
       F('juste : la masse de l’électron est trop grande pour négliger P', 'La masse de l’électron est minuscule (9,11 × 10⁻³¹ kg) : son poids l’est aussi, et la force électrique reste bien supérieure.'),
       F('fausse : le poids est nul, car l’électron est une particule', 'Le poids n’est pas nul (P = m × g = 8,9 × 10⁻³⁰ N) : il est simplement très petit devant la force électrique.'),
@@ -2772,7 +2772,7 @@ export const PLAUSIBLES = [
     ver: 'v² = frac(2 × 1,60 × 10⁻¹⁹ × 1 000|1,67 × 10⁻²⁷) ≈ 1,9 × 10¹¹ m²·s⁻², donc v ≈ 4,4 × 10⁵ m/s, soit environ 0,15 % de c. Le résultat est plausible : bien inférieur à c, et plus faible que pour un électron sous la même tension, car le proton est environ 1 800 fois plus lourd.',
     q2: 'Que penser de ce résultat ?',
     options: [
-      V('plausible : racine prise, v très inférieure à c', 'v² = 1,9 × 10¹¹ m²·s⁻² donne bien v = 4,4 × 10⁵ m/s, soit 0,15 % de c : le calcul et l’ordre de grandeur sont corrects.'),
+      V('plausible : racine prise, v très inférieure à c, comme attendu', 'v² = 1,9 × 10¹¹ m²·s⁻² donne bien v = 4,4 × 10⁵ m/s, soit 0,15 % de c : le calcul et l’ordre de grandeur sont corrects.'),
       F('pas plausible : un proton devrait aller plus vite qu’un électron', 'À tension égale, la particule la plus légère va la plus vite : le proton, environ 1 800 fois plus lourd, est plus lent que l’électron.'),
       F('pas plausible : v devrait être proportionnelle à la tension U', 'v est proportionnelle à la racine de U, pas à U : multiplier U par 4 multiplie v par 2.'),
       F('plausible, car toute vitesse inférieure à c convient', 'Le verdict est juste mais pas le raisonnement : seule la valeur obtenue avec la racine carrée de frac(2 × e × U|m) convient.'),
@@ -2783,7 +2783,7 @@ export const PLAUSIBLES = [
     ver: 'Chaque intervalle apporte e × U = 3,2 × 10⁻¹⁵ J (20 keV) ; dans les tubes, l’énergie cinétique ne change pas. Après 5 intervalles : E_c = 5 × 3,2 × 10⁻¹⁵ = 1,6 × 10⁻¹⁴ J (100 keV). L’élève n’a compté qu’un seul intervalle.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il n’a compté qu’un seul des 5 intervalles', 'Le proton est accéléré dans chacun des 5 intervalles : E_c = 5 × e U = 1,6 × 10⁻¹⁴ J, soit 100 keV.'),
+      V('il n’a compté qu’un seul des 5 intervalles de tension', 'Le proton est accéléré dans chacun des 5 intervalles : E_c = 5 × e U = 1,6 × 10⁻¹⁴ J, soit 100 keV.'),
       F('il a oublié le facteur ½ de l’énergie cinétique', 'Il n’y a pas de ½ ici : le gain d’énergie cinétique dans un intervalle est le travail e × U de la force électrique.'),
       F('il aurait dû diviser le résultat par la masse du proton', 'La masse n’intervient pas dans le gain d’énergie cinétique : elle intervient seulement quand on calcule la vitesse.'),
     ] }),
@@ -4719,9 +4719,9 @@ export const PLAUSIBLES = [
     ver: 'Pent-1-ène : 2 + 1 + 2 + 2 + 3 = 10 H pour 5 carbones. Cyclopentane : 5 × 2 = 10 H. Les deux ont la formule C₅H₁₀ avec des enchaînements différents : ce sont des isomères de constitution.',
     q2: 'Que penser de cette remarque ?',
     options: [
-      V('cohérent : une C=C et un cycle font perdre 2 H chacun', 'Les deux structures ont 2 H de moins que la chaîne saturée C₅H₁₂, donc la même formule C₅H₁₀ : ce sont des isomères de constitution.'),
+      V('cohérent : une C=C et un cycle font perdre 2 H chacun à C₅H₁₂', 'Les deux structures ont 2 H de moins que la chaîne saturée C₅H₁₂, donc la même formule C₅H₁₀ : ce sont des isomères de constitution.'),
       F('incohérent : un cycle et une double liaison n’ont pas la même formule', 'Dans les deux cas, 2 H manquent par rapport à la chaîne saturée : les formules brutes sont identiques.'),
-      F('incohérent : le cyclopentane doit avoir 12 H, comme la chaîne saturée', 'Fermer la chaîne en cycle enlève 2 H : le cyclopentane compte 10 H, pas 12.'),
+      F('incohérent : le cyclopentane doit avoir 12 H, comme un alcane', 'Fermer la chaîne en cycle enlève 2 H : le cyclopentane compte 10 H, pas 12.'),
     ] }),
   // ── Familles fonctionnelles et polymères (TG, sim 173) ──
   P({ id: 'pol-val-nom-inverse', domaine: 'Familles fonctionnelles et polymères', niveau: 2, titre: 'Nom d’un ester lu à l’envers', plausible: false,
@@ -4740,8 +4740,8 @@ export const PLAUSIBLES = [
     ver: 'La cellulose (motifs glucose) et l’ADN (nucléotides) sont produits par des êtres vivants : polymères naturels. Le PVC est fabriqué par l’industrie et sert aux tuyaux : polymère synthétique. L’affirmation est correcte.',
     q2: 'Que penser de cette affirmation ?',
     options: [
-      V('correcte : origine vivante pour deux, industrielle pour le PVC', 'La cellulose et l’ADN viennent d’êtres vivants ; le PVC est fabriqué par l’industrie : classement exact.'),
-      F('fausse : l’ADN n’est pas un polymère, ce n’est pas un plastique', 'Un polymère est une chaîne de motifs répétés, naturelle ou synthétique : l’ADN (nucléotides) en est un. Polymère et plastique ne sont pas synonymes.'),
+      V('correcte : l’origine vivante pour deux, industrielle pour le PVC', 'La cellulose et l’ADN viennent d’êtres vivants ; le PVC est fabriqué par l’industrie : classement exact.'),
+      F('fausse : l’ADN n’est pas un polymère, et ce n’est pas un plastique', 'Un polymère est une chaîne de motifs répétés, naturelle ou synthétique : l’ADN (nucléotides) en est un. Polymère et plastique ne sont pas synonymes.'),
       F('fausse : la cellulose est un polymère synthétique, comme le PVC', 'La cellulose est produite par les plantes (bois, coton) : c’est un polymère naturel.'),
     ] }),
   // ── Lumière (1G) : domaines spectraux et énergie d'un photon (sim 164) ──
