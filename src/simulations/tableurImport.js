@@ -70,6 +70,11 @@ const argb = c => {
   const m = /^(?:[0-9a-fA-F]{2})?([0-9a-fA-F]{6})$/.exec(v);
   return m ? '#' + m[1].toLowerCase() : '';
 };
+// Bordure « invisible » : Google Sheets met une bordure blanche sur toutes les cellules pour cacher le quadrillage
+const blanc = c => { const v = c && typeof c.argb === 'string' ? c.argb.slice(-6).toLowerCase() : ''; return v === 'ffffff' || (c && c.theme === 0 && !c.tint); };
+const traitVisible = b => !!(b && b.style && !blanc(b.color));
+// Largeur Excel (en caractères) → pixels du tableur
+const pixelsDe = w => Math.round(Math.min(400, Math.max(40, w * 7 + 5)));
 const decimalesDe = fmt => { const m = /^[#,0 ]*0\.(0+)[^%]*$/.exec(String(fmt || '')); return m ? m[1].length : null; };
 
 // ── Assemblage : cellules brutes → état du tableur ───────────────────────────
@@ -168,8 +173,8 @@ async function lireXlsx(buffer, avertir) {
     const brutes = [];
     ws.eachRow({ includeEmpty: false }, (row, r) => {
       row.eachCell({ includeEmpty: true }, (cell, cNum) => {
-        if (cell.type === ExcelJS.ValueType.Merge) return;
-        let v = cell.value, formule = null;
+        const fusionnee = cell.type === ExcelJS.ValueType.Merge;
+        let v = fusionnee ? null : cell.value, formule = null;
         if (v && typeof v === 'object' && !(v instanceof Date)) {
           if ('formula' in v || 'sharedFormula' in v) { formule = v.formula || cell.formula || null; v = 'result' in v ? v.result : null; if (v && typeof v === 'object' && 'error' in v) v = null; }
           else if (Array.isArray(v.richText)) v = v.richText.map(t => t.text).join('');
@@ -187,14 +192,34 @@ async function lireXlsx(buffer, avertir) {
         const al = cell.alignment && cell.alignment.horizontal;
         if (al === 'left' || al === 'center' || al === 'right') fmt.al = { left: 'g', center: 'c', right: 'd' }[al];
         const bo = cell.border || {};
-        const bd = (bo.top && bo.top.style ? 'h' : '') + (bo.bottom && bo.bottom.style ? 'b' : '') + (bo.left && bo.left.style ? 'g' : '') + (bo.right && bo.right.style ? 'd' : '');
+        const bd = (traitVisible(bo.top) ? 'h' : '') + (traitVisible(bo.bottom) ? 'b' : '') + (traitVisible(bo.left) ? 'g' : '') + (traitVisible(bo.right) ? 'd' : '');
         if (bd) fmt.bd = bd;
         const d = decimalesDe(cell.numFmt); if (d !== null && typeof v === 'number') fmt.d = d;
         if ((v === null || v === undefined || v === '') && !formule && !Object.keys(fmt).length) return;
         brutes.push({ l: r - 1, c: cNum - 1, v: v === undefined ? null : v, formule, fmt });
       });
     });
-    feuilles.push({ nom: ws.name, ...preparer(brutes, avertir) });
+    // cellules fusionnées : la couleur de fond de la 1re cellule est étendue à toute la zone
+    const fusions = (ws.model && ws.model.merges) || [];
+    for (const z of fusions) {
+      const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(z); if (!m) continue;
+      const col = t => [...t].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      const [c1, l1, c2, l2] = [col(m[1]), Number(m[2]) - 1, col(m[3]), Number(m[4]) - 1];
+      const maitre = brutes.find(x => x.l === l1 && x.c === c1), bg = maitre && maitre.fmt && maitre.fmt.bg;
+      if (!bg) continue;
+      for (let l = l1; l <= l2; l++) for (let c = c1; c <= c2; c++) {
+        if (l === l1 && c === c1) continue;
+        const x = brutes.find(y => y.l === l && y.c === c);
+        if (x) x.fmt = { ...(x.fmt || {}), bg }; else brutes.push({ l, c, v: null, formule: null, fmt: { bg } });
+      }
+    }
+    const feuille = { nom: ws.name, ...preparer(brutes, avertir) };
+    // largeurs de colonnes réglées dans le fichier (seulement celles qui ont du contenu ou une mise en forme)
+    const w = {};
+    for (let c = 0; c < feuille.nc; c++) { const col = ws.getColumn(c + 1); if (col.width && col.width > 0 && col.width !== 8.43) { const px = pixelsDe(col.width); if (Math.abs(px - 100) > 6) w[c] = px; } }
+    if (Object.keys(w).length) feuille.w = w;
+    if (fusions.length) avertir(`${fusions.length} zone${fusions.length > 1 ? 's' : ''} de cellules fusionnées : le texte reste dans la première cellule (le tableur ne fusionne pas encore).`);
+    feuilles.push(feuille);
   });
   return feuilles;
 }

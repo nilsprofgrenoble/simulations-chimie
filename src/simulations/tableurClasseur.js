@@ -72,7 +72,7 @@ export function deplacerOnglet(cl, id, delta) {
 // Import : feuilles [{ nom, c, f, nl, nc }] → classeur (remplace tout) ou ajout à la suite (noms rendus uniques, au plus ONGLETS_MAX onglets)
 export function depuisFeuilles(feuilles, cs = 0) {
   const o = {}, ordre = [];
-  for (const x of feuilles.slice(0, ONGLETS_MAX)) { const id = nouvelIdOnglet(); o[id] = { nom: nomLibre(x.nom, ordre.map(i => o[i].nom)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc }; ordre.push(id); }
+  for (const x of feuilles.slice(0, ONGLETS_MAX)) { const id = nouvelIdOnglet(); o[id] = { nom: nomLibre(x.nom, ordre.map(i => o[i].nom)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc, ...(x.w ? { w: x.w } : {}) }; ordre.push(id); }
   return { o, ordre, cs };
 }
 export function ajouterFeuilles(cl, feuilles) {
@@ -80,7 +80,7 @@ export function ajouterFeuilles(cl, feuilles) {
   for (const x of feuilles) {
     if (r.ordre.length >= ONGLETS_MAX) { perdues++; continue; }
     const id = nouvelIdOnglet(); if (!premier) premier = id;
-    r = { ...r, o: { ...r.o, [id]: { nom: nomLibre(x.nom, noms(r)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc } }, ordre: [...r.ordre, id] };
+    r = { ...r, o: { ...r.o, [id]: { nom: nomLibre(x.nom, noms(r)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc, ...(x.w ? { w: x.w } : {}) } }, ordre: [...r.ordre, id] };
   }
   return { cl: r, perdues, premier };
 }
