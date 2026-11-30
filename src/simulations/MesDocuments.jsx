@@ -17,20 +17,32 @@ const parEcheance = (a, b) => (a.echeance ? new Date(a.echeance).getTime() : Inf
 const LIBELLE = { afaire: 'À faire', renvoye: 'Renvoyé pour correction', rendu: 'Rendu', corrige: 'Corrigé' };
 const COULEUR = { afaire: '#b45309', renvoye: '#b91c1c', rendu: '#15803d', corrige: '#0f766e' };
 
+// Documents nommés d'un compte (hors copies de devoirs, qui ont leur rubrique) : les miens, puis ceux que des camarades ont partagés avec moi
+const documentsDe = async o => ((await API.documents(o).catch(() => [])) || []).filter(f => !f.devoir).map(f => ({ ...f, outil: o }));
 async function chargerEleve() {
-  const devoirs = [], fenetres = [];
+  const devoirs = [], documents = [];
   await Promise.all(OUTILS.map(async o => {
-    const [m, l] = await Promise.all([API.modelesRecus(o).catch(() => []), API.liste(o).catch(() => [])]);
-    const copies = new Set();
-    for (const d of m || []) { if (d.copie) copies.add(d.copie); devoirs.push({ ...d, outil: o }); }
-    for (const f of l || []) if (!copies.has(f.id)) fenetres.push({ ...f, outil: o });
+    const m = await API.modelesRecus(o).catch(() => []);
+    for (const d of m || []) devoirs.push({ ...d, outil: o });
+    documents.push(...await documentsDe(o));
   }));
-  return { devoirs, fenetres };
+  return { devoirs, documents };
 }
 async function chargerProf() {
-  const devoirs = [];
-  await Promise.all(OUTILS.map(async o => { for (const d of (await API.modelesProf(o).catch(() => [])) || []) devoirs.push({ ...d, outil: o }); }));
-  return { devoirs, fenetres: [] };
+  const devoirs = [], documents = [];
+  await Promise.all(OUTILS.map(async o => {
+    for (const d of (await API.modelesProf(o).catch(() => [])) || []) devoirs.push({ ...d, outil: o });
+    documents.push(...await documentsDe(o));
+  }));
+  return { devoirs, documents };
+}
+const parMaj = (a, b) => new Date(b.maj) - new Date(a.maj);
+function ListeDocuments({ docs, vide }) {
+  if (!docs.length) return <p className="gr-note">{vide}</p>;
+  return <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne" data-document={f.id}>
+    <span className="gr-doc-icone" aria-hidden="true">{ICONE[f.outil]}</span>
+    <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
+    <button onClick={() => aller(f.outil, f.id)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir</button></li>)}</ul>;
 }
 
 function LigneDevoir({ d }) {
@@ -58,6 +70,7 @@ export function SimulationMesDocuments() {
   if (data === undefined) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Chargement…</div></div>;
   if (data === null) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-avert">Vos documents ne sont pas disponibles pour le moment.</div></div>;
   const afaire = data.devoirs.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
+  const mesDocs = data.documents.filter(f => f.moi_proprio).sort(parMaj), partages = data.documents.filter(f => !f.moi_proprio).sort(parMaj);
   const rendus = data.devoirs.filter(d => ['rendu', 'corrige'].includes(etatDevoirEleve(d))).sort((a, b) => new Date(b.rendu_le) - new Date(a.rendu_le));
   return (
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
@@ -66,15 +79,17 @@ export function SimulationMesDocuments() {
         <h3 className="gr-titre-bloc">📝 À faire {afaire.length > 0 && <span className="gr-note">({afaire.length})</span>}</h3>
         {afaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment. 🎉</p> : <ul className="gr-doc-liste" data-afaire="1">{afaire.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul>}
         {rendus.length > 0 && <><h3 className="gr-titre-bloc">✔ Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{rendus.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul></>}
-        {data.fenetres.length > 0 && <><h3 className="gr-titre-bloc">👥 Fenêtres partagées</h3>
-          <ul className="gr-doc-liste" data-fenetres="1">{data.fenetres.map(f => <li key={f.id} className="gr-doc-ligne">
-            <span className="gr-doc-icone" aria-hidden="true">{ICONE[f.outil]}</span>
-            <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''}</span></span>
-            <button onClick={() => aller(f.outil, f.id)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir</button></li>)}</ul></>}
-        <h3 className="gr-titre-bloc">Mes outils</h3>
-        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={stylePetitBouton(false, '#475569')}>{ICONE[o]} Mon {NOM_OUTIL[o]}</button>)}</div>
+        <h3 className="gr-titre-bloc">📁 Mes documents</h3>
+        <ListeDocuments docs={mesDocs} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/>
+        {partages.length > 0 && <><h3 className="gr-titre-bloc">👥 Partagés avec moi</h3><ListeDocuments docs={partages} vide=""/></>}
+        <h3 className="gr-titre-bloc">Ouvrir un outil</h3>
+        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={stylePetitBouton(false, '#475569')}>{ICONE[o]} {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
+        <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »).</p>
       </>}
       {prof && <>
+        <h3 className="gr-titre-bloc">📁 Mes documents</h3>
+        <ListeDocuments docs={mesDocs} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>
+        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={stylePetitBouton(false, '#475569')}>{ICONE[o]} {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
         <h3 className="gr-titre-bloc">📤 Mes devoirs déposés</h3>
         {data.devoirs.length === 0 ? <p className="gr-note">Aucun devoir déposé pour le moment. Construisez un document dans un outil puis « Déposer comme modèle ».</p> :
           <ul className="gr-doc-liste" data-devoirs-prof="1">{data.devoirs.sort((a, b) => new Date(b.cree_le) - new Date(a.cree_le)).map(d => <li key={d.id} className="gr-doc-ligne">

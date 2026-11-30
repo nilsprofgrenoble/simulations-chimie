@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { getSession, estEleve } from "../serveur";
 import { API, texteStatut, TAILLE_MAX, NOM_OUTIL } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
@@ -29,60 +29,85 @@ function PanneauVersions({ id, statut, rendu, nom }) {
   </div>;
 }
 
-// ── Barre du haut (élève) : choisir sa fenêtre, partager, inviter ──
-export function BarreEspaces({ etatCourant, courant, meta, statut, onOuvrir, outil = 'grapheur' }) {
+// ── Barre « Document » : nom, enregistrement, ouvrir / nouveau / dupliquer / partager / supprimer ──
+// Tout est enregistré automatiquement dans le compte (élève ou professeur) : on le retrouve sur n'importe quel appareil. Un élève peut le partager avec des camarades de sa classe.
+let aFocaliser = null;   // document tout juste créé : son nom est sélectionné à l'ouverture pour être tapé directement
+export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onOuvrir, outil = 'grapheur' }) {
   const nom = NOM_OUTIL[outil] || 'grapheur';
+  const eleve = estEleve(getSession());
   const [liste, setListe] = useState(null), [camarades, setCamarades] = useState([]);
-  const [panneau, setPanneau] = useState(false), [versions, setVersions] = useState(false), [titre, setTitre] = useState(''), [choix, setChoix] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
-  const charger = useCallback(async () => { try { setListe(await API.liste(outil)); } catch { setListe(null); } }, [outil]);
+  const [panneau, setPanneau] = useState(false), [versions, setVersions] = useState(false), [choix, setChoix] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
+  const [brouillon, setBrouillon] = useState(null), [surcharge, setSurcharge] = useState(null);
+  const champNom = useRef(null);
+  const charger = useCallback(async () => { try { setListe(await API.documents(outil)); } catch { setListe(null); } }, [outil]);
   useEffect(() => {
     const t0 = setTimeout(charger, 0), t = setInterval(() => { if (!document.hidden) charger(); }, 20000);
     return () => { clearTimeout(t0); clearInterval(t); };
   }, [charger, courant]);
-  useEffect(() => { if (panneau) API.camarades().then(setCamarades).catch(() => setCamarades([])); }, [panneau]);
-  if (!estEleve(getSession()) || liste === null) return null;   // pas connecté en élève, ou script SQL pas encore exécuté : rien de plus
+  useEffect(() => { if (panneau && eleve) API.camarades().then(setCamarades).catch(() => setCamarades([])); }, [panneau, eleve]);
+  useEffect(() => { if (courant && aFocaliser === courant && champNom.current) { aFocaliser = null; champNom.current.focus(); champNom.current.select(); } }, [courant, meta]);
+  if (liste === null) return null;   // script SQL pas encore exécuté ou hors ligne : l'outil reste utilisable en local
   const moi = liste.find(x => x.id === courant);
+  const devoir = !!(meta && meta.devoir);
+  const peutRenommer = !!(meta && meta.moi_proprio && !devoir);
+  const titre = brouillon ?? (surcharge && meta && surcharge.base === meta.titre ? surcharge.t : null) ?? (meta && meta.titre) ?? '';   // le nom tapé reste affiché tant que le serveur n'a pas renvoyé le nouveau
   const action = async f => { setMsg(''); setOccupe(true); try { await f(); } catch (e) { setMsg(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
-  const partager = () => action(async () => {
-    if (etatCourant && JSON.stringify(etatCourant).length > TAILLE_MAX) throw new Error('Cette fenêtre est trop volumineuse pour être partagée.');
-    const nouvel = await API.creer(titre || 'Fenêtre partagée', etatCourant, outil);
-    if (choix) await API.inviter(nouvel, choix);
-    setTitre(''); setChoix(''); setPanneau(false); await charger(); onOuvrir(nouvel);
+  const valider = () => {
+    const t = (brouillon ?? '').trim(); setBrouillon(null);
+    if (!t || !meta || t === meta.titre) return;
+    setSurcharge({ t, base: meta.titre });
+    action(async () => { await API.renommer(courant, t); await charger(); });
+  };
+  const nouveau = () => action(async () => {
+    const id = await API.creer('Sans titre', etatVide, outil);
+    aFocaliser = id; await charger(); onOuvrir(id);
   });
+  const dupliquer = () => action(async () => {
+    if (etatCourant && JSON.stringify(etatCourant).length > TAILLE_MAX) throw new Error('Ce document est trop volumineux pour être dupliqué.');
+    const id = await API.creer(`${(titre || 'Sans titre').slice(0, 50)} (copie)`, etatCourant, outil);
+    aFocaliser = id; await charger(); onOuvrir(id);
+  });
+  const supprimer = () => {
+    if (!window.confirm(`Supprimer « ${titre} » ? Cette action est définitive${moi && moi.membres.length ? ' et le document disparaît aussi pour les camarades invités' : ''}.`)) return;
+    action(async () => { await API.supprimer(courant); await charger(); onOuvrir(null); });
+  };
   const inviter = () => action(async () => { await API.inviter(courant, choix); setChoix(''); await charger(); });
   return (
-    <div className="gr-espaces" data-barre-espaces="1">
-      <label className="gr-courbe-champ">Fenêtre
-        <select aria-label="Choisir la fenêtre de calcul" value={courant || ''} onChange={ev => onOuvrir(ev.target.value || null)} className="gr-select">
-          <option value="">Mon {nom} (enregistré dans mon compte)</option>
-          {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}</option>)}
+    <div className="gr-espaces gr-doc-barre" data-barre-espaces="1">
+      <label className="gr-courbe-champ">Nom du {nom}
+        <input ref={champNom} className="gr-in gr-doc-nom" aria-label={`Nom du ${nom}`} value={titre} maxLength={60} disabled={!peutRenommer || !courant}
+          title={devoir ? 'Le nom d’une copie de devoir est celui du devoir' : (meta && !meta.moi_proprio ? 'Seul le propriétaire peut renommer' : 'Cliquer pour renommer')}
+          onFocus={() => setBrouillon(titre)} onChange={ev => setBrouillon(ev.target.value)} onBlur={valider} onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur(); if (ev.key === 'Escape') { setBrouillon(null); ev.currentTarget.blur(); } }}/></label>
+      <span className="gr-statut" aria-live="polite" data-statut-doc="1">{texteStatut(statut)}</span>
+      <label className="gr-courbe-champ">Mes documents
+        <select aria-label={`Ouvrir un autre ${nom}`} value={courant || ''} onChange={ev => ev.target.value && onOuvrir(ev.target.value)} className="gr-select">
+          {!moi && courant && <option value={courant}>{titre || '…'}</option>}
+          {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.devoir ? ' (devoir)' : ''}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}{x.membres.length ? ' 👥' : ''}</option>)}
         </select></label>
-      {courant && <span className="gr-statut" aria-live="polite">{texteStatut(statut)}</span>}
-      <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')}>{courant ? '👥 Camarades' : '👥 Partager cette fenêtre'}</button>
+      <button disabled={occupe} onClick={nouveau} style={stylePetitBouton(false, '#15803d')} title={`Créer un nouveau ${nom} vide (l’actuel reste enregistré)`}>➕ Nouveau</button>
+      {courant && <button disabled={occupe || !etatCourant} onClick={dupliquer} style={stylePetitBouton(false, '#475569')} title="Créer une copie de ce document, à modifier sans toucher à l’original">⧉ Dupliquer</button>}
+      {courant && eleve && !devoir && <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')} title="Travailler à plusieurs, en direct, avec des camarades de la classe">{moi && moi.membres.length ? '👥 Camarades' : '👥 Partager'}</button>}
       {courant && <button onClick={() => setVersions(v => !v)} aria-expanded={versions} style={stylePetitBouton(versions, '#7c3aed')} title="Revenir à une version précédente">🕘 Versions</button>}
+      {courant && moi && moi.moi_proprio && !devoir && <button disabled={occupe} onClick={supprimer} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer ce document">🗑 Supprimer</button>}
       {courant && versions && <PanneauVersions id={courant} statut={statut} rendu={!!(meta && meta.devoir && meta.devoir.rendu_le)} nom={nom}/>}
-      {panneau && <div className="gr-panneau-partage">
-        {!courant && <>
-          <p className="gr-note">Cela crée une <b>copie partagée</b> de votre fenêtre actuelle : vous et les camarades invités la modifiez ensemble, en direct. « Mon {nom} » reste à vous seul. Votre professeur peut voir les fenêtres partagées.</p>
-          <label className="gr-courbe-champ">Titre <input className="gr-in" value={titre} maxLength={60} placeholder="ex. TP titrage" onChange={ev => setTitre(ev.target.value)}/></label>
-        </>}
-        {courant && moi && <p className="gr-note">Participants : {[moi.proprietaire, ...moi.membres].join(', ')}.{moi.moi_proprio ? '' : ' Vous avez été invité(e) par ' + moi.proprietaire + '.'}</p>}
-        {(!courant || moi?.moi_proprio) && <div className="gr-ligne-btn">
-          <label className="gr-courbe-champ">{courant ? 'Inviter' : 'Inviter (facultatif)'}
+      {courant && panneau && eleve && <div className="gr-panneau-partage">
+        {moi && <p className="gr-note">Participants : {[moi.proprietaire, ...moi.membres].join(', ')}.{moi.moi_proprio ? ' Vous êtes propriétaire.' : ' Vous avez été invité(e) par ' + moi.proprietaire + '.'}</p>}
+        <p className="gr-note">Les camarades invités modifient ce {nom} avec vous, en direct. Votre professeur peut aussi consulter vos documents.</p>
+        {moi?.moi_proprio && <div className="gr-ligne-btn">
+          <label className="gr-courbe-champ">Inviter
             <select value={choix} onChange={ev => setChoix(ev.target.value)} aria-label="Camarade à inviter">
               <option value="">— choisir un camarade de ma classe —</option>
               {camarades.map(c => <option key={c.identifiant} value={c.identifiant}>{c.identifiant}</option>)}</select></label>
-          {courant && <button disabled={!choix || occupe} onClick={inviter} style={stylePetitBouton(false, '#15803d')}>Inviter</button>}
-          {!courant && <button disabled={occupe} onClick={partager} style={stylePetitBouton(true, '#15803d')}>Créer la fenêtre partagée</button>}
+          <button disabled={!choix || occupe} onClick={inviter} style={stylePetitBouton(false, '#15803d')}>Inviter</button>
         </div>}
-        {courant && moi?.moi_proprio && moi.membres.length > 0 && <div className="gr-ligne-btn">{moi.membres.map(m =>
+        {moi?.moi_proprio && moi.membres.length > 0 && <div className="gr-ligne-btn">{moi.membres.map(m =>
           <button key={m} disabled={occupe} onClick={() => action(async () => { await API.retirer(courant, m); await charger(); })} style={stylePetitBouton(false, '#b45309')}>Retirer {m} ✕</button>)}</div>}
-        {courant && moi && !moi.moi_proprio && <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => action(async () => { await API.retirer(courant); onOuvrir(null); await charger(); })} style={stylePetitBouton(false, '#b45309')}>Quitter cette fenêtre</button></div>}
-        {courant && moi?.moi_proprio && <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => { if (window.confirm('Supprimer cette fenêtre pour tout le monde ?')) action(async () => { await API.supprimer(courant); onOuvrir(null); await charger(); }); }} style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer la fenêtre</button></div>}
-        {courant && <p className="gr-note">Si deux personnes modifient la même cellule au même moment, la modification la plus récente est gardée.</p>}
-        {msg && <div className="gr-avert" role="alert">⚠ {msg}</div>}
+        {moi && !moi.moi_proprio && <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => action(async () => { await API.retirer(courant); onOuvrir(null); await charger(); })} style={stylePetitBouton(false, '#b45309')}>Quitter ce document</button></div>}
+        <p className="gr-note">Si deux personnes modifient la même cellule au même moment, la modification la plus récente est gardée.</p>
       </div>}
-      {meta && courant && statut === 'inaccessible' && <div className="gr-avert">Vous n’avez plus accès à cette fenêtre.</div>}
+      {msg && <div className="gr-avert" role="alert" style={{ flexBasis: '100%' }}>⚠ {msg}</div>}
+      {courant && statut === 'inaccessible' && <div className="gr-avert" style={{ flexBasis: '100%' }}>Vous n’avez plus accès à ce document. <button onClick={() => onOuvrir(null)} style={stylePetitBouton(true, '#1a7abf')}>Ouvrir mon dernier document</button></div>}
+      <p className="gr-note" style={{ flexBasis: '100%', margin: 0 }}>Enregistrement automatique dans votre compte : vous retrouvez vos documents sur tous vos appareils.</p>
     </div>
   );
 }

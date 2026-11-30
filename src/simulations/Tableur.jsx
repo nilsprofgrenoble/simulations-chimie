@@ -4,7 +4,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
-import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
 import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
@@ -679,14 +679,15 @@ function TableurLocal({ eleve, prof, onOuvrir }) {
 }
 function TableurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/><BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
-  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la feuille partagée…' : 'Cette feuille n’est pas disponible.'}</div></div>;
+  const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/><BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
+  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
   return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
 }
 export function SimulationTableur() {
-  const session = useSession(), eleve = estEleve(session), prof = estProf(session);
-  const [ouvert, setOuvert] = useState(() => lireOuverture());   // fenêtre demandée depuis « Mes documents » (sinon null)
+  const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
+  const [demande] = useState(() => lireOuverture());   // document demandé depuis « Mes documents » (sinon null : on rouvre le dernier utilisé)
   useEffect(() => { effacerOuverture(); }, []);
-  if (eleve && ouvert) return <TableurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
-  return <TableurLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
+  const { id, ouvrir, indispo } = useDocumentCourant('tableur', connecte, demande, CLE_OUTIL, vide);
+  if (connecte && !indispo) return id ? <TableurPartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
+  return <TableurLocal eleve={eleve} prof={prof} onOuvrir={ouvrir}/>;
 }

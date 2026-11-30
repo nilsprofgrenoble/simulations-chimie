@@ -4,7 +4,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
-import { useEspacePartage, useSauvegardePrincipal, TAILLE_MAX } from "../grapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg } from "./texteDoc";
 import { lireFigures, retirerFigure } from "../passerelle";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
@@ -223,14 +223,15 @@ function TexteLocal({ eleve, prof, onOuvrir }) {
 }
 function TextePartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/><BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/></>;
-  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement du document partagé…' : 'Ce document n’est pas disponible.'}</div></div>;
+  const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/><BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/></>;
+  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
   return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
 }
 export function SimulationTexte() {
-  const session = useSession(), eleve = estEleve(session), prof = estProf(session);
-  const [ouvert, setOuvert] = useState(() => lireOuverture());   // fenêtre demandée depuis « Mes documents » (sinon null)
+  const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
+  const [demande] = useState(() => lireOuverture());   // document demandé depuis « Mes documents » (sinon null : on rouvre le dernier utilisé)
   useEffect(() => { effacerOuverture(); }, []);
-  if (eleve && ouvert) return <TextePartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
-  return <TexteLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
+  const { id, ouvrir, indispo } = useDocumentCourant('texte', connecte, demande, CLE_OUTIL, videDoc);
+  if (connecte && !indispo) return id ? <TextePartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
+  return <TexteLocal eleve={eleve} prof={prof} onOuvrir={ouvrir}/>;
 }
