@@ -27,6 +27,7 @@ export const API = {
   mesClasses: () => appel('grapheur_mes_classes'),
   deposerModele: (outil, titre, consigne, etat, classes, echeance = null) => appel('grapheur_modele_deposer', { p_outil: outil, p_titre: titre, p_consigne: consigne, p_etat: etat, p_classes: classes, p_echeance: echeance }),
   modelesProf: outil => appel('grapheur_modeles_prof', { p_outil: outil }),
+  dupliquerModele: (id, classes, echeance = null) => appel('grapheur_modele_dupliquer', { p_id: id, p_classes: classes, p_echeance: echeance }),
   retirerModele: id => appel('grapheur_modele_retirer', { p_id: id }),
   modelesRecus: outil => appel('grapheur_modeles_recus', { p_outil: outil }),
   prendreModele: id => appel('grapheur_modele_prendre', { p_id: id }),
