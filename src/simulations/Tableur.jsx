@@ -13,6 +13,7 @@ import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
 import * as K from "./tableurClasseur";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
+import { BandeauDevoir } from "./DevoirsClasse";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Tableur.css";
@@ -591,7 +592,7 @@ function TableurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
   const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/><BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la feuille partagée…' : 'Cette feuille n’est pas disponible.'}</div></div>;
-  return <TableurCorps etat={etat} setEtat={setEtat} entete={barre}/>;
+  return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
 }
 export function SimulationTableur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);

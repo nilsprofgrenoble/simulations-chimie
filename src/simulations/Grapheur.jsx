@@ -11,6 +11,7 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
+import { BandeauDevoir } from "./DevoirsClasse";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 
@@ -908,7 +909,7 @@ function GrapheurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
   const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/><BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la fenêtre partagée…' : 'Cette fenêtre n’est pas disponible.'}</div></div>;
-  return <GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/>;
+  return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
 }
 export function SimulationGrapheur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);

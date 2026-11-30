@@ -4,6 +4,7 @@ import { GrapheurCorps } from "./Grapheur";
 import { TableurCorps } from "./Tableur";
 import { TexteCorps } from "./Texte";
 import { stylePetitBouton } from "../commun";
+import { RetourProf } from "./DevoirsClasse";
 
 // ====================================================
 //  VUE PROFESSEUR : la fenêtre de calcul d'un élève (lecture seule).
@@ -19,7 +20,7 @@ const depuis = iso => {
   return s < 60 ? `il y a ${s} s` : s < 3600 ? `il y a ${Math.round(s / 60)} min` : s < 86400 ? `il y a ${Math.round(s / 3600)} h` : `il y a ${Math.round(s / 86400)} j`;
 };
 
-function Visionneuse({ id, identifiant, outil }) {
+export function Visionneuse({ id, identifiant, outil, surRetour }) {
   const Corps = outil === 'tableur' ? TableurCorps : outil === 'texte' ? TexteCorps : GrapheurCorps, nom = NOM_OUTIL[outil] || outil;
   const [etat, setEtat] = useState(null), [meta, setMeta] = useState(null), [suivre, setSuivre] = useState(true), [erreur, setErreur] = useState(false), [, forcer] = useState(0);
   const suivreRef = useRef(true), versionRef = useRef(-1);
@@ -39,7 +40,8 @@ function Visionneuse({ id, identifiant, outil }) {
   const reprendre = () => { suivreRef.current = true; setSuivre(true); versionRef.current = -1; lire(true); };
   if (!etat) return <div className="gr-vide">{erreur ? 'Fenêtre indisponible.' : 'Chargement de la fenêtre de l’élève…'}</div>;
   return (
-    <Corps etat={etat} setEtat={manipuler} entete={
+    <Corps etat={etat} setEtat={manipuler} entete={<>
+      {meta?.devoir && <RetourProf key={id} copie={id} devoir={meta.devoir} surChangement={() => { lire(); surRetour && surRetour(); }}/>}
       <div className="gr-suivi" data-suivi-prof="1">
         <span>👁 <b>{meta?.principal ? `Mon ${nom}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
         {suivre
@@ -48,7 +50,7 @@ function Visionneuse({ id, identifiant, outil }) {
         {!suivre && <span>Vous manipulez une copie : rien n’est enregistré chez l’élève.</span>}
         {erreur && <span role="alert">⚠ connexion perdue</span>}
         <span className="gr-note">{identifiant}</span>
-      </div>}/>
+      </div></>}/>
   );
 }
 
