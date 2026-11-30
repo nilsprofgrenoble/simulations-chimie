@@ -66,4 +66,22 @@ ok(lc.feuilles[0].c.A1 === 'V' && lc.feuilles[0].c.B3 === '4,93' && lc.format.in
 // ancien .xls refusé proprement
 let refus = false; try { await lireFichier({ name: 'a.xls', size: 10, arrayBuffer: async () => new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]).buffer }); } catch (er) { refus = /\.xlsx/.test(er.message); }
 ok(refus, '.xls refusé avec une explication');
+// ── plusieurs onglets : formules d'un onglet vers l'autre conservées (exceljs réel) ──
+{
+  const { default: ExcelJS } = await import('exceljs');
+  const wb = new ExcelJS.Workbook();
+  const a = wb.addWorksheet('Données brutes'), b = wb.addWorksheet('Bilan');
+  a.getCell('A1').value = 4; a.getCell('A2').value = 6;
+  b.getCell('A1').value = { formula: "SUM('Données brutes'!A1:A2)", result: 10 };
+  b.getCell('B1').value = { formula: "'Données brutes'!A2*2", result: 12 };
+  b.getCell('C1').value = { formula: "Inconnue!A1", result: 3 };
+  const buf = await wb.xlsx.writeBuffer();
+  const lu = await lireFichier({ name: 'classeur.xlsx', size: buf.byteLength, arrayBuffer: async () => buf });
+  ok(lu.feuilles.length === 2 && lu.feuilles[0].nom === 'Données brutes' && lu.feuilles[1].nom === 'Bilan', 'deux onglets lus');
+  const bil = lu.feuilles[1];
+  ok(bil.c.A1 === "=SUM('Données brutes'!A1:A2)" && bil.c.B1 === "='Données brutes'!A2*2", 'formules entre onglets conservées : ' + JSON.stringify(bil.c));
+  ok(bil.c.C1 === '3' && bil.info.formulesGardees === 2 && bil.info.formulesEnValeurs === 1, 'formule vers un onglet inexistant remplacée par sa valeur');
+}
+// ── LibreOffice : référence à une autre feuille ──
+ok(convertirFormule("of:=SUM([$Feuille2.A1:.A3])") === '=SUM(Feuille2!A1:A3)' && convertirFormule("of:=[$'Mes données'.B2]*2") === "='Mes données'!B2*2", 'références ods entre feuilles');
 console.log(`tableurImport : ${n} vérifications réussies`);

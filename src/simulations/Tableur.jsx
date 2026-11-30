@@ -5,11 +5,13 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import {
-  calculer, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
+  calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS,
 } from "./tableurCalculs";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { lireFichier, EXTENSIONS } from "./tableurImport";
+import { TAILLE_MAX } from "../grapheurClasse";
+import * as K from "./tableurClasseur";
 import "./Grapheur.css";
 import "./Tableur.css";
 
@@ -86,12 +88,65 @@ const nomSain = (t, i, deja) => {
 
 function cellulesUtilisees(c) { return Object.keys(c).length; }
 
-// ── Le tableur lui-même : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
+// ── Classeur à plusieurs onglets : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur).
+//    Ce composant gère les onglets (tableurClasseur.js) et confie l'onglet affiché à FeuilleCorps, qui travaille comme avant sur une seule feuille. ──
 export function TableurCorps({ etat, setEtat, entete = null }) {
+  const cl = useMemo(() => K.normaliser(etat), [etat]);
+  const [choix, setChoix] = useState(null), [msgOnglet, setMsgOnglet] = useState(''), [note, setNote] = useState('');   // note : bilan d'import, gardé ici car la feuille affichée est recréée quand on change d'onglet
+  const actifId = cl.o[choix] ? choix : cl.ordre[0];
+  const vue = useMemo(() => K.vueDe(cl, actifId), [cl, actifId]);
+  const setVue = useCallback(f => setEtat(e => {
+    const c = K.normaliser(e), id = c.o[actifId] ? actifId : c.ordre[0];
+    return K.ecrireVue(c, id, f(K.vueDe(c, id)));
+  }), [setEtat, actifId]);
+  const liste = useMemo(() => K.liste(cl), [cl]);
+  const classeur = useMemo(() => { const m = {}; liste.forEach(x => { m[cleFeuille(x.nom)] = x.c; }); return m; }, [liste]);
+  const ecrire = (r, id) => { if (r.erreur) { setMsgOnglet(r.erreur); return; } setMsgOnglet(''); setEtat(() => r.cl); if (id !== undefined) setChoix(id); };
+  const surOnglet = {
+    ajouter: () => { const r = K.ajouterOnglet(cl); ecrire(r, r.id); },
+    dupliquer: () => { const r = K.dupliquerOnglet(cl, actifId); ecrire(r, r.id); },
+    renommer: () => {
+      const nouveau = window.prompt('Nom de l’onglet :', cl.o[actifId].nom); if (nouveau === null) return;
+      const r = K.renommerOnglet(cl, actifId, nouveau); ecrire(r);
+    },
+    supprimer: () => {
+      if (cl.ordre.length <= 1) { setMsgOnglet('Un classeur garde au moins un onglet.'); return; }
+      if (!window.confirm(`Supprimer l’onglet « ${cl.o[actifId].nom} » et son contenu ? Les formules des autres onglets qui le citent afficheront #REF!. (Cette action ne peut pas être annulée.)`)) return;
+      const k = cl.ordre.indexOf(actifId), r = K.supprimerOnglet(cl, actifId); ecrire(r, r.cl.ordre[Math.min(k, r.cl.ordre.length - 1)]);
+    },
+    deplacer: d => { setMsgOnglet(''); setEtat(() => K.deplacerOnglet(cl, actifId, d)); },
+  };
+  // import d'un fichier : feuilles = [{ nom, c, f, nl, nc }], mode 'remplacer' (tout le classeur) ou 'ajouter' (nouveaux onglets à la suite)
+  const importerClasseur = (feuilles, mode) => {
+    let suivant, premier, perdues = 0;
+    if (mode === 'remplacer') { suivant = K.depuisFeuilles(feuilles, 0); premier = suivant.ordre[0]; perdues = Math.max(0, feuilles.length - K.ONGLETS_MAX); }
+    else { const r = K.ajouterFeuilles(cl, feuilles); suivant = r.cl; premier = r.premier; perdues = r.perdues; }
+    setEtat(() => suivant); setChoix(premier || suivant.ordre[0]); setMsgOnglet('');
+    return { perdues, trop: JSON.stringify(suivant).length > TAILLE_MAX };
+  };
+  const barreOnglets = <div className="tb-onglets" role="tablist" aria-label="Onglets du classeur">
+    <div className="tb-onglets-liste">
+      {liste.map(x => <button key={x.id} role="tab" aria-selected={x.id === actifId} className={'tb-onglet' + (x.id === actifId ? ' tb-onglet-actif' : '')} onClick={() => { setMsgOnglet(''); setChoix(x.id); }} title={x.nom}>{x.nom}</button>)}
+      <button className="tb-onglet tb-onglet-plus" onClick={surOnglet.ajouter} aria-label="Ajouter un onglet" title="Ajouter un onglet">＋</button>
+    </div>
+    <div className="tb-onglets-actions">
+      <button onClick={surOnglet.renommer} style={stylePetitBouton(false, '#475569')} title="Renommer l’onglet affiché">✎ Renommer</button>
+      <button onClick={surOnglet.dupliquer} style={stylePetitBouton(false, '#475569')} title="Dupliquer l’onglet affiché">⧉ Dupliquer</button>
+      <button onClick={() => surOnglet.deplacer(-1)} disabled={cl.ordre[0] === actifId} style={stylePetitBouton(false, '#475569')} aria-label="Déplacer l’onglet à gauche" title="Déplacer à gauche">◀</button>
+      <button onClick={() => surOnglet.deplacer(1)} disabled={cl.ordre[cl.ordre.length - 1] === actifId} style={stylePetitBouton(false, '#475569')} aria-label="Déplacer l’onglet à droite" title="Déplacer à droite">▶</button>
+      <button onClick={surOnglet.supprimer} disabled={cl.ordre.length <= 1} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer l’onglet affiché">🗑 Supprimer</button>
+    </div>
+    {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}>⚠ {msgOnglet}</div>}
+  </div>;
+  return <FeuilleCorps key={actifId} etat={vue} setEtat={setVue} entete={entete} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)}
+    liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/>;
+}
+
+function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
   const cells = useMemo(() => etat.c || {}, [etat.c]);
   const nl = Math.min(LIGNES_MAX, Math.max(1, etat.nl || 30)), nc = Math.min(COLONNES_MAX, Math.max(1, etat.nc || 8)), cs = etat.cs || 0;
   const formats = useMemo(() => etat.f || {}, [etat.f]);
-  const res = useMemo(() => calculer(cells), [cells]);
+  const res = useMemo(() => calculer(cells, classeur, courant), [cells, classeur, courant]);
   const [sel, setSel] = useState({ c: 0, l: 0 }), [ancre, setAncre] = useState({ c: 0, l: 0 });
   const [edit, setEdit] = useState(null);         // { c, l, texte, source: 'cellule' | 'barre' }
   const [aide, setAide] = useState(false), [msg, setMsg] = useState('');
@@ -258,11 +313,11 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
   const effacerFormat = () => appliquer(() => null);
 
   // ── texte affiché d'une cellule ──
-  const texteDe = (a, r) => {
+  const texteDe = (a, r, cel = cells, fmt = formats) => {
     if (!r) return '';
-    const f = formats[a];
+    const f = fmt[a];
     if (typeof r.v === 'number' && !r.e && f && f.d !== undefined) return r.v.toFixed(f.d).replace('.', ',').replace(/^-/, '−');
-    if (cs === 0 && typeof r.v === 'number' && !r.e && cells[a] && cells[a][0] !== '=') return String(cells[a]).trim().replace(/\./g, ',').replace(/^-/, '−');
+    if (cs === 0 && typeof r.v === 'number' && !r.e && cel[a] && cel[a][0] !== '=') return String(cel[a]).trim().replace(/\./g, ',').replace(/^-/, '−');
     return affichage(r, cs);
   };
 
@@ -283,27 +338,33 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
   const ajouterLignes = () => maj(e => { e.nl = Math.min(LIGNES_MAX, (e.nl || 30) + 20); return e; });
   const ajouterColonne = () => maj(e => { e.nc = Math.min(COLONNES_MAX, (e.nc || 8) + 1); return e; });
   // ── import d'un fichier (Excel, LibreOffice, CSV) : voir tableurImport.js ──
-  const [impo, setImpo] = useState(null), [note, setNote] = useState(''), [occupeImport, setOccupeImport] = useState(false);
+  const [impo, setImpo] = useState(null), [occupeImport, setOccupeImport] = useState(false);
   const fichierRef = useRef(null);
-  const appliquerImport = (feuille, format, avertissements) => {
-    if (Object.keys(cells).length && !window.confirm('Remplacer le contenu actuel de la feuille par celui du fichier ? (Cette action ne peut pas être annulée.)')) return;
-    const { nom, c, f, nl: n1, nc: n2, info } = feuille;
-    setEtat(() => ({ c, f, nl: n1, nc: n2, cs: 0 })); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); setImpo(null); setMsg('');
-    const bilan = [`Importé (${format}) : feuille « ${nom} », ${info.lignes} ligne${info.lignes > 1 ? 's' : ''} × ${info.colonnes} colonne${info.colonnes > 1 ? 's' : ''}`];
-    if (info.formulesGardees) bilan.push(`${info.formulesGardees} formule${info.formulesGardees > 1 ? 's' : ''} conservée${info.formulesGardees > 1 ? 's' : ''}`);
-    if (info.formulesEnValeurs) bilan.push(`${info.formulesEnValeurs} formule${info.formulesEnValeurs > 1 ? 's' : ''} que le tableur ne sait pas calculer (ou qui donnaient un autre résultat) remplacée${info.formulesEnValeurs > 1 ? 's' : ''} par ${info.formulesEnValeurs > 1 ? 'leur' : 'sa'} valeur`);
-    setNote(bilan.join(' · ') + '.' + (avertissements.length ? ' ⚠ ' + avertissements.join(' ') : ''));
+  const appliquerImport = (feuillesChoisies, format, avertissements, mode) => {
+    if (mode === 'remplacer' && !classeurVide && !window.confirm('Remplacer tout le contenu actuel du classeur par celui du fichier ? (Cette action ne peut pas être annulée.)')) return;
+    const { perdues, trop } = importerClasseur(feuillesChoisies.map(x => ({ nom: x.nom, c: x.c, f: x.f, nl: x.nl, nc: x.nc })), mode);
+    setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); setImpo(null); setMsg('');
+    const somme = k => feuillesChoisies.reduce((t, x) => t + x.info[k], 0), pl = n => (n > 1 ? 's' : '');
+    const bilan = [feuillesChoisies.length === 1
+      ? `Importé (${format}) : feuille « ${feuillesChoisies[0].nom} », ${feuillesChoisies[0].info.lignes} ligne${pl(feuillesChoisies[0].info.lignes)} × ${feuillesChoisies[0].info.colonnes} colonne${pl(feuillesChoisies[0].info.colonnes)}`
+      : `Importé (${format}) : ${feuillesChoisies.length} onglets (${feuillesChoisies.map(x => `« ${x.nom} »`).join(', ')})`];
+    if (somme('formulesGardees')) bilan.push(`${somme('formulesGardees')} formule${pl(somme('formulesGardees'))} conservée${pl(somme('formulesGardees'))}`);
+    if (somme('formulesEnValeurs')) bilan.push(`${somme('formulesEnValeurs')} formule${pl(somme('formulesEnValeurs'))} que le tableur ne sait pas calculer (ou qui donnaient un autre résultat) remplacée${pl(somme('formulesEnValeurs'))} par leur valeur`);
+    const av = [...avertissements];
+    if (perdues) av.push(`Un classeur est limité à ${K.ONGLETS_MAX} onglets : ${perdues} onglet${pl(perdues)} du fichier n’${perdues > 1 ? 'ont' : 'a'} pas été repris.`);
+    if (trop) av.push('Le classeur devient très volumineux : il risque de ne plus pouvoir être enregistré dans votre compte. Supprimez des onglets ou des données inutiles.');
+    setNote(bilan.join(' · ') + '.' + (av.length ? ' ⚠ ' + av.join(' ') : ''));
   };
   const importer = async fichier => {
     if (!fichier) return;
     setMsg(''); setNote(''); setOccupeImport(true);
     try {
       const lu = await lireFichier(fichier);
-      if (lu.feuilles.length > 1) setImpo({ ...lu, choix: 0 }); else appliquerImport(lu.feuilles[0], lu.format, lu.avertissements);
+      if (lu.feuilles.length > 1 || !classeurVide) setImpo({ ...lu, choix: 'toutes', mode: classeurVide ? 'remplacer' : 'ajouter' }); else appliquerImport(lu.feuilles, lu.format, lu.avertissements, 'remplacer');
     } catch (e) { setMsg(e.message || 'Ce fichier n’a pas pu être lu.'); }
     setOccupeImport(false);
   };
-  const toutEffacer = () => { if (window.confirm('Effacer toute la feuille ?')) setEtat(() => vide()); };
+  const toutEffacer = () => { if (window.confirm('Effacer toute la feuille affichée (les autres onglets ne sont pas touchés) ?')) setEtat(() => vide()); };
 
   // ── envoi vers le grapheur ──
   const versGrapheur = () => {
@@ -331,28 +392,34 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
   };
   // Impression : la zone utilisée (cellules remplies ou mises en forme), avec la mise en forme ; sans quadrillage, comme dans un vrai tableur
   const imprimer = () => {
-    let dl = -1, dc = -1;
-    for (const a of [...Object.keys(cells), ...Object.keys(formats)]) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; const c = indiceColonne(m[1]), l = Number(m[2]) - 1; if (cells[a] === undefined && !formats[a]?.bg && !formats[a]?.bd) continue; dl = Math.max(dl, l); dc = Math.max(dc, c); }
-    if (dl < 0) { setMsg('La feuille est vide : rien à imprimer.'); return; }
     const BORD = { h: 'top', b: 'bottom', g: 'left', d: 'right' };
-    let t = '<table class="imp-feuille"><tbody>';
-    for (let l = 0; l <= dl; l++) {
-      t += '<tr>';
-      for (let c = 0; c <= dc; c++) {
-        const a = adresse(c, l), r = res[a], fo = formats[a] || {};
-        const st = [];
-        if (fo.bg) st.push(`background:${fo.bg}`);
-        if (fo.bd) [...fo.bd].forEach(k => BORD[k] && st.push(`border-${BORD[k]}:1.5px solid #0f172a`));
-        const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
-        st.push(`text-align:${al}`);
-        if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`);
-        t += `<td style="${st.join(';')}">${echapper(texteDe(a, r))}</td>`;
+    const resTous = calculerClasseur(liste), parties = [];
+    for (const x of liste) {
+      const cel = x.c || {}, fmt = x.f || {}, rx = resTous[cleFeuille(x.nom)];
+      let dl = -1, dc = -1;
+      for (const a of [...Object.keys(cel), ...Object.keys(fmt)]) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; const c = indiceColonne(m[1]), l = Number(m[2]) - 1; if (cel[a] === undefined && !fmt[a]?.bg && !fmt[a]?.bd) continue; dl = Math.max(dl, l); dc = Math.max(dc, c); }
+      if (dl < 0) continue;
+      let t = '<table class="imp-feuille"><tbody>';
+      for (let l = 0; l <= dl; l++) {
+        t += '<tr>';
+        for (let c = 0; c <= dc; c++) {
+          const a = adresse(c, l), r = rx[a], fo = fmt[a] || {};
+          const st = [];
+          if (fo.bg) st.push(`background:${fo.bg}`);
+          if (fo.bd) [...fo.bd].forEach(k => BORD[k] && st.push(`border-${BORD[k]}:1.5px solid #0f172a`));
+          const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
+          st.push(`text-align:${al}`);
+          if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`);
+          t += `<td style="${st.join(';')}">${echapper(texteDe(a, r, cel, fmt))}</td>`;
+        }
+        t += '</tr>';
       }
-      t += '</tr>';
+      parties.push({ nom: x.nom, html: t + '</tbody></table>' });
     }
-    t += '</tbody></table>';
-    const ok = imprimerPage({ titre: 'Tableur', corps: `${enteteImpression('Tableur')}${t}`,
-      styleSup: '.imp-feuille{border-collapse:collapse} .imp-feuille td{min-width:2.2cm;padding:2px 7px;font-size:10.5pt;height:1.35em;border:0;white-space:nowrap}' });
+    if (!parties.length) { setMsg(liste.length > 1 ? 'Le classeur est vide : rien à imprimer.' : 'La feuille est vide : rien à imprimer.'); return; }
+    const corps = parties.map((q, k) => (liste.length > 1 ? `<h2 class="imp-onglet"${k ? ' style="page-break-before:always"' : ''}>${echapper(q.nom)}</h2>` : '') + q.html).join('');
+    const ok = imprimerPage({ titre: 'Tableur', corps: `${enteteImpression('Tableur')}${corps}`,
+      styleSup: '.imp-feuille{border-collapse:collapse} .imp-feuille td{min-width:2.2cm;padding:2px 7px;font-size:10.5pt;height:1.35em;border:0;white-space:nowrap} .imp-onglet{font-size:13pt;margin:14px 0 6px}' });
     if (!ok) setMsg(MSG_FENETRE_BLOQUEE);
   };
   const telechargerCSV = () => {
@@ -391,7 +458,8 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
         <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
         <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
         <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis « ↓ Recopier » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
-        <p><strong>Importer un fichier</strong> : bouton « 📂 Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris.</p>
+        <p><strong>Importer un fichier</strong> : bouton « 📂 Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
+        <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
         <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV.</p>
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
@@ -413,7 +481,7 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
         <button onClick={telechargerCSV} style={stylePetitBouton(false, '#475569')}>⬇ CSV</button>
         <button onClick={imprimer} style={stylePetitBouton(false, '#475569')}>🖨 Imprimer / PDF</button>
-        <button onClick={toutEffacer} style={stylePetitBouton(false, '#b91c1c')}>🗑 Tout effacer</button>
+        <button onClick={toutEffacer} style={stylePetitBouton(false, '#b91c1c')}>🗑 Vider cet onglet</button>
       </div>
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>
         <button type="button" onClick={() => basculer('b')} aria-pressed={!!formatActif('b')} title="Gras (Ctrl+B)" aria-label="Gras" style={{ ...stylePetitBouton(!!formatActif('b'), '#1a7abf'), fontWeight: 900 }}>G</button>
@@ -450,12 +518,16 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
       </div>
-      {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Choisir la feuille à importer">
-        <p className="gr-note">Ce fichier ({impo.format}) contient {impo.feuilles.length} feuilles : laquelle importer ?</p>
+      {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
+        <p className="gr-note">Fichier {impo.format} : {impo.feuilles.length} feuille{impo.feuilles.length > 1 ? 's' : ''}.</p>
         <div className="gr-ligne-btn">
-          <select className="gr-select" aria-label="Feuille à importer" value={impo.choix} onChange={ev => setImpo(i => ({ ...i, choix: Number(ev.target.value) }))}>
-            {impo.feuilles.map((x, k) => <option key={k} value={k}>{x.nom} ({x.info.lignes} × {x.info.colonnes})</option>)}</select>
-          <button onClick={() => appliquerImport(impo.feuilles[impo.choix], impo.format, impo.avertissements)} style={stylePetitBouton(true, '#15803d')}>Importer cette feuille</button>
+          {impo.feuilles.length > 1 && <select className="gr-select" aria-label="Feuilles à importer" value={impo.choix} onChange={ev => setImpo(i => ({ ...i, choix: ev.target.value }))}>
+            <option value="toutes">Toutes les feuilles ({impo.feuilles.length} onglets)</option>
+            {impo.feuilles.map((x, k) => <option key={k} value={k}>Seulement « {x.nom} » ({x.info.lignes} × {x.info.colonnes})</option>)}</select>}
+          {!classeurVide && <select className="gr-select" aria-label="Où placer les feuilles importées" value={impo.mode} onChange={ev => setImpo(i => ({ ...i, mode: ev.target.value }))}>
+            <option value="ajouter">Ajouter comme nouveaux onglets (rien n’est effacé)</option>
+            <option value="remplacer">Remplacer tout le classeur actuel</option></select>}
+          <button onClick={() => appliquerImport(impo.choix === 'toutes' ? impo.feuilles : [impo.feuilles[Number(impo.choix)]], impo.format, impo.avertissements, impo.mode)} style={stylePetitBouton(true, '#15803d')}>Importer</button>
           <button onClick={() => setImpo(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
       </div>}
       <div className="tb-zone" ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
@@ -492,6 +564,7 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
           </tbody>
         </table>
       </div>
+      {barreOnglets}
       <div className="tb-etat" aria-live="polite">
         {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}>⚠ {msg} (cliquer pour fermer)</span>
           : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer">✔ {note}</span>

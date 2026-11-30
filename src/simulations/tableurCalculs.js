@@ -9,6 +9,7 @@
 //   • les angles sont en radians (SIN, COS, TAN…) ; LOG est le logarithme décimal, LN le logarithme népérien ;
 //   • ECARTYPE est l'écart-type EXPÉRIMENTAL (diviseur n−1), ECARTYPEP celui d'une population entière (diviseur n) ;
 //   • PENTE, ORDONNEE, COEFDETERM : régression linéaire par moindres carrés ordinaires (y en fonction de x), SANS pondération ;
+//   • plusieurs onglets : =Feuille2!B3, =SOMME('Mes données'!A1:A9) (voir « Onglets » plus bas) ;
 //   • les noms anglais d'Excel (SUM, AVERAGE, STDEV, SLOPE…) sont acceptés ; les accents et la casse sont sans importance.
 // ====================================================
 import { lireNombre } from './grapheurModele.js';
@@ -47,9 +48,16 @@ function lexer(t) {
       L.push({ k: 'n', v: Number(m[0].replace(',', '.')) }); i += m[0].length; continue;
     }
     if (t.startsWith('#REF!', i)) { L.push({ k: 'ref!' }); i += 5; continue; }
+    if (c === "'") {   // nom d'onglet entre apostrophes : 'Mes mesures'!A1 (une apostrophe du nom est doublée)
+      let j = i + 1, nom = '';
+      for (;;) { if (j >= t.length) err('#ERREUR!', 'Nom d’onglet : apostrophe de fin manquante.'); if (t[j] === "'") { if (t[j + 1] === "'") { nom += "'"; j += 2; continue; } break; } nom += t[j++]; }
+      if (t[j + 1] !== '!') err('#ERREUR!', 'Nom d’onglet : « ! » attendu après l’apostrophe.');
+      L.push({ k: 'feuille', v: nom }); i = j + 2; continue;
+    }
     if (/[A-Za-zÀ-ÿ_$]/.test(c)) {
       let j = i + 1; while (j < t.length && /[A-Za-zÀ-ÿ_0-9$]/.test(t[j])) j++;
       while (t[j] === '.' && /[A-Za-zÀ-ÿ]/.test(t[j + 1] || '')) { j++; while (j < t.length && /[A-Za-zÀ-ÿ_0-9]/.test(t[j])) j++; }   // ECARTYPE.P
+      if (t[j] === '!' && t.slice(j, j + 5) !== '!REF!') { L.push({ k: 'feuille', v: t.slice(i, j) }); i = j + 1; continue; }   // Feuille2!A1
       L.push({ k: 'id', v: t.slice(i, j) }); i = j; continue;
     }
     if ('+-*/^()%:'.includes(c)) { L.push({ k: 'op', v: c }); i++; continue; }
@@ -154,6 +162,16 @@ function compiler(texte) {
     if (t.k === 'n') return () => t.v;
     if (t.k === 'ref!') err('#REF!');
     if (t.k === 'op' && t.v === '(') { const e = expr(); attendre(')'); return e; }
+    if (t.k === 'feuille') {
+      const nomF = t.v, t1 = pris(), a = t1 && t1.k === 'id' && analyserAdresse(t1.v);
+      if (!a) err('#REF!', `Après « ${nomF}! », une cellule ou une plage est attendue (exemple : ${nomF}!B2).`);
+      if (estOp(':')) {
+        p++; const t2 = pris(), b = t2 && t2.k === 'id' && analyserAdresse(t2.v); if (!b) err('#ERREUR!', 'Fin de plage attendue après « : ».');
+        const plage = { c1: Math.min(a.c, b.c), l1: Math.min(a.l, b.l), c2: Math.max(a.c, b.c), l2: Math.max(a.l, b.l), feuille: nomF };
+        return () => ({ plage });
+      }
+      return c => c.lireDans(nomF, a.c, a.l);
+    }
     if (t.k === 'id') {
       if (pic() && pic().k === 'op' && pic().v === '(') {
         const nom = nomFonction(t.v); if (!nom) err('#NOM?', `Fonction « ${t.v} » inconnue.`);
@@ -185,49 +203,83 @@ function compiler(texte) {
   return racine;
 }
 
-// ── Calcul de toute la feuille ─────────────────────────────────────────────────────────────────
+// ── Onglets ──────────────────────────────────────────────────────────────────
+// Un classeur = plusieurs feuilles. Une formule peut citer une cellule ou une plage d'un autre onglet : =Mesures!B2, =SOMME('Mes données'!A1:A9).
+// Le nom d'onglet est comparé sans tenir compte des majuscules ni des accents.
+export const cleFeuille = nom => sansAccent(String(nom).trim());
+export const NOM_ONGLET_MAX = 31;
+export const refFeuille = nom => (/^[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9]*$/.test(nom) && !analyserAdresse(nom) ? nom : `'${String(nom).replace(/'/g, "''")}'`);
+// Nom d'onglet acceptable ? Renvoie un message d'erreur, ou '' si tout va bien. autres : noms des autres onglets.
+export function problemeNomOnglet(nom, autres = []) {
+  const t = String(nom).trim();
+  if (!t) return 'Le nom de l’onglet ne peut pas être vide.';
+  if (t.length > NOM_ONGLET_MAX) return `Le nom de l’onglet est limité à ${NOM_ONGLET_MAX} caractères.`;
+  if (/[[\]:*?/\\!]/.test(t)) return 'Le nom de l’onglet ne peut pas contenir  [ ] : * ? / \\ !';
+  if (autres.some(x => cleFeuille(x) === cleFeuille(t))) return 'Un autre onglet porte déjà ce nom.';
+  return '';
+}
+// Renommage d'un onglet : les formules des autres onglets qui le citent sont mises à jour
+export function renommerRefs(formule, ancien, nouveau) {
+  if (typeof formule !== 'string' || formule[0] !== '=') return formule;
+  return formule.replace(/'((?:[^']|'')*)'!|(?<![A-Za-zÀ-ÿ0-9_.$])([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9.]*)!(?!REF)/g, (m, q, nu) => {
+    const nom = q !== undefined ? q.replace(/''/g, "'") : nu;
+    return cleFeuille(nom) === cleFeuille(ancien) ? refFeuille(nouveau) + '!' : m;
+  });
+}
+
+// ── Calcul de toute la feuille ────────────────────────────────────────────────────────────────�
 // cells : { adresse: texte saisi }. Retourne { adresse: { v, e, d } } pour chaque cellule non vide :
 //   v = nombre | texte (valeur calculée), e = code d'erreur éventuel, d = explication de l'erreur.
-export function calculer(cells) {
-  const memo = new Map(), pile = new Set(), sortie = {};
-  const evaluerCellule = (c, l) => {
-    const adr = adresse(c, l);
-    if (memo.has(adr)) { const m = memo.get(adr); if (m.e) throw new ErreurT(m.e, m.d); return m.v; }
-    const brut = cells[adr];
+// classeur (facultatif) : { cleFeuille(nom): cells } de TOUS les onglets (celui qu'on calcule compris) ; courant : cleFeuille(nom) de l'onglet calculé.
+export function calculer(cells, classeur = null, courant = '') {
+  const memo = new Map(), pile = new Set(), sortie = {}, ctxs = {};
+  const sourceDe = cle => (cle === courant ? cells : classeur && classeur[cle]);
+  const resoudre = nom => { const k = cleFeuille(nom); if (k === courant || (classeur && Object.prototype.hasOwnProperty.call(classeur, k))) return k; err('#REF!', `Onglet « ${nom} » introuvable.`); };
+  const evaluerCellule = (cle, c, l) => {
+    const adr = adresse(c, l), id = cle + '|' + adr;
+    if (memo.has(id)) { const m = memo.get(id); if (m.e) throw new ErreurT(m.e, m.d); return m.v; }
+    const brut = (sourceDe(cle) || {})[adr];
     if (brut === undefined || brut === null || brut === '') return null;
     const texte = String(brut);
-    if (texte[0] !== '=') { const n = lireNombre(texte); const v = Number.isNaN(n) ? texte : n; memo.set(adr, { v }); return v; }
-    if (pile.has(adr)) throw new ErreurT('#CYCLE!');
-    pile.add(adr);
+    if (texte[0] !== '=') { const n = lireNombre(texte); const v = Number.isNaN(n) ? texte : n; memo.set(id, { v }); return v; }
+    if (pile.has(id)) throw new ErreurT('#CYCLE!');
+    pile.add(id);
     try {
       const f = compiler(texte);
-      let v = f(ctx);
+      let v = f(ctxDe(cle));
       if (v && v.plage) err('#VALEUR!', 'Une plage de cellules ne peut pas être affichée seule : utilisez une fonction (SOMME, MOYENNE…).');
       if (typeof v === 'number' && !Number.isFinite(v)) err('#NUM!');
-      memo.set(adr, { v });
+      memo.set(id, { v });
       return v;
     } catch (e) {
       if (!(e instanceof ErreurT)) throw e;
-      memo.set(adr, { v: null, e: e.code, d: e.detail });
+      memo.set(id, { v: null, e: e.code, d: e.detail });
       throw e;
-    } finally { pile.delete(adr); }
+    } finally { pile.delete(id); }
   };
-  const ctx = {
-    lire: (c, l) => evaluerCellule(c, l),
-    cellules: ({ c1, l1, c2, l2 }) => { const out = []; for (let l = l1; l <= l2; l++) for (let c = c1; c <= c2; c++) out.push(evaluerCellule(c, l)); return out; },
-  };
+  const ctxDe = cle => ctxs[cle] || (ctxs[cle] = {
+    lire: (c, l) => evaluerCellule(cle, c, l),
+    lireDans: (nom, c, l) => evaluerCellule(resoudre(nom), c, l),
+    cellules: ({ c1, l1, c2, l2, feuille }) => { const k = feuille ? resoudre(feuille) : cle, out = []; for (let l = l1; l <= l2; l++) for (let c = c1; c <= c2; c++) out.push(evaluerCellule(k, c, l)); return out; },
+  });
   for (const adr of Object.keys(cells)) {
     const a = analyserAdresse(adr); if (!a) continue;
-    try { const v = evaluerCellule(a.c, a.l); if (v !== null) sortie[adr] = { v }; }
+    try { const v = evaluerCellule(courant, a.c, a.l); if (v !== null) sortie[adr] = { v }; }
     catch (e) { if (!(e instanceof ErreurT)) throw e; sortie[adr] = { v: null, e: e.code, d: e.detail }; }
   }
+  return sortie;
+}
+// Tous les onglets d'un coup : { cleFeuille: résultats } (pour l'impression, l'export…). onglets : [{ nom, c }]
+export function calculerClasseur(onglets) {
+  const classeur = {}; onglets.forEach(o => { classeur[cleFeuille(o.nom)] = o.c || {}; });
+  const sortie = {}; onglets.forEach(o => { const k = cleFeuille(o.nom); sortie[k] = calculer(o.c || {}, classeur, k); });
   return sortie;
 }
 
 // ── Recopie : décale les références relatives d'une formule (dc colonnes, dl lignes) ───────────
 export function translaterFormule(f, dc, dl) {
   if (typeof f !== 'string' || f[0] !== '=') return f;
-  return f.replace(/(?<![A-Za-zÀ-ÿ0-9_.$])(\$?)([A-Za-z]{1,2})(\$?)(\d{1,3})(?![A-Za-zÀ-ÿ0-9_(])/g, (m, ac, col, al, lig) => {
+  return f.replace(/(?<![A-Za-zÀ-ÿ0-9_.$])(\$?)([A-Za-z]{1,2})(\$?)(\d{1,3})(?![A-Za-zÀ-ÿ0-9_(!])/g, (m, ac, col, al, lig) => {
     const c = ac ? indiceColonne(col) : indiceColonne(col) + dc, l = al ? Number(lig) - 1 : Number(lig) - 1 + dl;
     if (c < 0 || l < 0 || c >= COLONNES_MAX) return '#REF!';
     return `${ac}${nomColonne(c)}${al}${l + 1}`;
