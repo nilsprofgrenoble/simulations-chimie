@@ -19,6 +19,10 @@ export const FIGURES_DIRECT = [
   ['refraction-angles', 'Réfraction air-verre : angles i₁ et i₂'],
   ['signal-sonore', 'Signal sonore sinusoïdal sur 8 divisions (0,50 ms par division)'],
   ['histogramme-mesures', 'Histogramme d’une série de mesures (9,7 à 10,3)'],
+  ['titrage-conductimetrique', 'Courbe σ = f(V) d’un titrage conductimétrique'],
+  ['titrage-ph', 'Courbe pH = f(V) d’un titrage pH-métrique'],
+  ['courbe-decroissance', 'Décroissance exponentielle N/N₀ = f(t), t de 0 à 40 j'],
+  ['spectre-ir', 'Spectre infrarouge : bande large, bande fine vers 1710, bande vers 1250'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
