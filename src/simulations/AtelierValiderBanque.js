@@ -5570,8 +5570,8 @@ export const PLAUSIBLES = [
     ver: 'Le quotient frac(λ|a) est un angle en radians : θ = 6,5 × 10⁻³ rad, soit 6,5 × 10⁻³ × 57,3 ≈ 0,37°. L’élève a lu le nombre comme des degrés : son résultat est environ 57 fois trop petit.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a pris des radians pour des degrés', 'Le calcul numérique est juste, mais θ = frac(λ|a) est en radians : 6,5 × 10⁻³ rad ≈ 0,37°.'),
-      F('il a mal converti la longueur d’onde en mètres', '650 nm = 650 × 10⁻⁹ m et 0,10 mm = 0,10 × 10⁻³ m : les conversions sont correctes, le quotient 6,5 × 10⁻³ aussi.'),
+      V('il a interprété en degrés un angle donné en radians', 'Le calcul numérique est juste, mais θ = frac(λ|a) est en radians : 6,5 × 10⁻³ rad ≈ 0,37°.'),
+      F('il a mal converti en mètres la longueur d’onde du laser', '650 nm = 650 × 10⁻⁹ m et 0,10 mm = 0,10 × 10⁻³ m : les conversions sont correctes, le quotient 6,5 × 10⁻³ aussi.'),
       F('il aurait dû diviser a par λ au lieu de λ par a', 'La relation est bien θ = frac(λ|a) : en inversant, on trouverait un nombre très grand (plus de 150), et non un angle.'),
     ] }),
   P({ id: 'dif-val-tache', domaine: 'Diffraction d’une onde : angle caractéristique', niveau: 1, titre: 'Largeur de la tache centrale d’un laser vert', plausible: true,
