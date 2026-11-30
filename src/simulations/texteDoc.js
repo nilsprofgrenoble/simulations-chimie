@@ -1,0 +1,224 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  TRAITEMENT DE TEXTE : modèle du document et nettoyage (page 325).
+//  Un document est une suite de BLOCS (paragraphes) : { ordre: [id…], b: { id: { t, al?, h } } }
+//    t  = 'p' (texte), 'h1' 'h2' 'h3' (titres), 'ul' (puce), 'ol' (liste numérotée) ;  al = 'c' centré, 'd' droite, 'j' justifié (absent = gauche) ;
+//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <br> et <span style="color:#rrggbb;background-color:#rrggbb">.
+//  Pourquoi par blocs : deux élèves qui modifient des paragraphes différents voient leurs modifications fusionnées (grapheurFusion.js, champ par champ).
+//  Sécurité : le document d'un camarade ou d'un élève est affiché chez un autre élève ou chez le professeur ; tout contenu est donc RECONSTRUIT
+//  à partir d'une liste blanche de balises (jamais injecté tel quel) avant d'être mis à l'écran.
+//  La partie DOM (lireDom, rendreDans) est testée dans le navigateur ; la partie sans DOM (compter, texteBrut, versHtml…) par texteDoc.test.mjs.
+// ════════════════════════════════════════════════════════════════════════════
+export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
+export const ALIGNEMENTS = ['c', 'd', 'j'];
+export const BLOCS_MAX = 800;
+const BALISES_BLOC = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOTE', 'PRE']);
+const SEL_BLOC = 'div,p,h1,h2,h3,h4,li,blockquote,pre,ul,ol';
+
+let compteur = 0;
+export const nouvelId = () => 'b' + Date.now().toString(36) + (compteur++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
+export const videDoc = () => { const id = nouvelId(); return { ordre: [id], b: { [id]: { t: 'p', h: '' } } }; };
+export function depuisBlocs(liste) {
+  const ordre = [], b = {};
+  liste.forEach(([t, h, al]) => { const id = nouvelId(); ordre.push(id); b[id] = al ? { t, al, h } : { t, h }; });
+  return { ordre, b };
+}
+export const docValide = e => !!e && Array.isArray(e.ordre) && e.b && typeof e.b === 'object' && e.ordre.length > 0;
+export const estVide = e => !docValide(e) || e.ordre.every(id => !(e.b[id]?.h || '').replace(/<br\s*\/?>/g, '').trim());
+
+// ── Couleurs acceptées (texte et surlignage) ─────────────────────────────────
+function couleurSure(v) {
+  if (!v) return '';
+  v = String(v).trim().toLowerCase();
+  let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v);
+  if (m) return m[1].length === 3 ? '#' + m[1].split('').map(c => c + c).join('') : v;
+  m = /^rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*(?:[,/]\s*([\d.]+%?)\s*)?\)$/.exec(v);
+  if (m) {
+    if (m[4] !== undefined && parseFloat(m[4]) === 0) return '';   // transparent
+    return '#' + [m[1], m[2], m[3]].map(n => Math.min(255, Number(n)).toString(16).padStart(2, '0')).join('');
+  }
+  return '';
+}
+const cssMot = (style, nom) => { const m = new RegExp('(?:^|;)\\s*' + nom + '\\s*:\\s*([^;]+)', 'i').exec(style || ''); return m ? m[1] : ''; };
+
+// ── Nettoyage d'un contenu en ligne : copie dans « dst » (liste blanche) ─────
+function copierEnLigne(src, dst, doc) {
+  src.childNodes.forEach(n => {
+    if (n.nodeType === 3) { dst.appendChild(doc.createTextNode([...n.data].filter(c => { const k = c.charCodeAt(0); return k > 31 || k === 9 || k === 10 || k === 13; }).join(''))); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE' || tag === 'NOSCRIPT' || tag === 'IFRAME' || tag === 'OBJECT') return;   // contenu jamais gardé
+    let cible = null;
+    if (tag === 'BR') { dst.appendChild(doc.createElement('br')); return; }
+    if (tag === 'B' || tag === 'STRONG') cible = doc.createElement('b');
+    else if (tag === 'I' || tag === 'EM') cible = doc.createElement('i');
+    else if (tag === 'U') cible = doc.createElement('u');
+    else if (tag === 'FONT' || tag === 'SPAN') {
+      const st = tag === 'SPAN' ? n.getAttribute('style') || '' : '';
+      const fg = couleurSure(tag === 'FONT' ? n.getAttribute('color') : cssMot(st, 'color'));
+      const bg = couleurSure(cssMot(st, 'background-color') || cssMot(st, 'background'));
+      const gras = /^(bold|[6-9]00)$/.test(cssMot(st, 'font-weight').trim()), ital = /italic/.test(cssMot(st, 'font-style')), sou = /underline/.test(cssMot(st, 'text-decoration'));
+      let tete = null, queue = null;
+      const empiler = el => { if (!tete) { tete = queue = el; } else { queue.appendChild(el); queue = el; } };
+      if (fg || bg) { const s = doc.createElement('span'); s.setAttribute('style', (fg ? `color:${fg};` : '') + (bg ? `background-color:${bg};` : '')); empiler(s); }
+      if (gras) empiler(doc.createElement('b'));
+      if (ital) empiler(doc.createElement('i'));
+      if (sou) empiler(doc.createElement('u'));
+      if (tete) { copierEnLigne(n, queue, doc); dst.appendChild(tete); } else copierEnLigne(n, dst, doc);
+      return;
+    }
+    if (cible) { copierEnLigne(n, cible, doc); dst.appendChild(cible); } else copierEnLigne(n, dst, doc);   // balise inconnue : on garde seulement son texte
+  });
+}
+// html (texte stocké ou collé) → html propre. « template » est inerte : aucun script, aucune image n'est chargé.
+export function nettoyerHtml(h) {
+  const doc = document, t = doc.createElement('template');
+  t.innerHTML = String(h || '');
+  const sortie = doc.createElement('div');
+  copierEnLigne(t.content, sortie, doc);
+  return suiteSansBrFinal(sortie);
+}
+function suiteSansBrFinal(div) {
+  while (div.lastChild && div.lastChild.nodeName === 'BR') div.removeChild(div.lastChild);
+  return div.innerHTML;
+}
+
+// ── DOM → document ───────────────────────────────────────────────────────────
+// Parcourt le contenu éditable, reconstruit les blocs (identifiants uniques, types valides, contenu nettoyé). Corrige sur place les identifiants
+// en double (Entrée recopie les attributs du paragraphe) pour ne pas changer d'identifiant à chaque frappe.
+export function lireDom(racine) {
+  const doc = racine.ownerDocument, vus = new Set(), blocs = [];
+  let cour = null;
+  const fermer = () => { cour = null; };
+  const ouvrir = (el, typeDefaut) => {
+    let id = el && el.getAttribute && el.getAttribute('data-id'), t = el && el.getAttribute && el.getAttribute('data-t'), al = (el && el.getAttribute && el.getAttribute('data-al')) || '';
+    const tag = el ? el.tagName : '';
+    const double = !id || vus.has(id);
+    if (!TYPES.includes(t)) t = tag === 'H1' ? 'h1' : tag === 'H2' ? 'h2' : (tag === 'H3' || tag === 'H4') ? 'h3' : typeDefaut || 'p';
+    if (double) { if (/^h[123]$/.test(t)) t = 'p'; id = nouvelId(); }
+    if (!ALIGNEMENTS.includes(al)) al = '';
+    vus.add(id);
+    cour = { id, t, al, el, frag: doc.createElement('div') };
+    blocs.push(cour);
+  };
+  const visiter = (n, typeListe) => {
+    if (n.nodeType === 3) { if (!cour) ouvrir(null); cour.frag.appendChild(doc.createTextNode(n.data)); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName;
+    if (tag === 'UL' || tag === 'OL') { fermer(); n.childNodes.forEach(c => visiter(c, tag === 'UL' ? 'ul' : 'ol')); fermer(); return; }
+    if (BALISES_BLOC.has(tag)) {
+      fermer();
+      if (n.querySelector(SEL_BLOC)) { n.childNodes.forEach(c => visiter(c, typeListe)); fermer(); return; }   // bloc qui contient d'autres blocs : on ne garde que les enfants
+      ouvrir(n, tag === 'LI' ? (typeListe || 'ul') : null);
+      copierEnLigne(n, cour.frag, doc);
+      fermer(); return;
+    }
+    if (n.querySelector && n.querySelector(SEL_BLOC)) { n.childNodes.forEach(c => visiter(c, typeListe)); return; }
+    if (!cour) ouvrir(null);
+    const tmp = doc.createElement('div'); tmp.appendChild(n.cloneNode(true)); copierEnLigne(tmp, cour.frag, doc);
+  };
+  racine.childNodes.forEach(c => visiter(c, null));
+  if (!blocs.length) { ouvrir(null); }
+  const ordre = [], b = {};
+  blocs.slice(0, BLOCS_MAX).forEach(x => {
+    const h = suiteSansBrFinal(x.frag);
+    ordre.push(x.id); b[x.id] = x.al ? { t: x.t, al: x.al, h } : { t: x.t, h };
+    if (x.el && x.el.parentNode === racine && x.el.tagName === 'DIV') {   // correction sur place (identifiant, type)
+      if (x.el.getAttribute('data-id') !== x.id) x.el.setAttribute('data-id', x.id);
+      if (x.el.getAttribute('data-t') !== x.t) x.el.setAttribute('data-t', x.t);
+    }
+  });
+  return { ordre, b };
+}
+// Le contenu éditable correspond-il exactement à la structure du document ? (un bloc = un DIV de premier niveau)
+export function domConforme(racine, etat) {
+  const f = racine.children;
+  if (f.length !== etat.ordre.length || racine.childNodes.length !== f.length) return false;
+  return etat.ordre.every((id, i) => f[i].tagName === 'DIV' && f[i].getAttribute('data-id') === id && f[i].getAttribute('data-t') === etat.b[id].t && (f[i].getAttribute('data-al') || '') === (etat.b[id].al || ''));
+}
+
+// ── document → DOM ───────────────────────────────────────────────────────────
+export function rendreDans(racine, etat) {
+  const doc = racine.ownerDocument, frag = doc.createDocumentFragment();
+  etat.ordre.forEach(id => {
+    const bl = etat.b[id] || { t: 'p', h: '' }, el = doc.createElement('div');
+    el.className = 'tx-b'; el.setAttribute('data-id', id); el.setAttribute('data-t', TYPES.includes(bl.t) ? bl.t : 'p');
+    if (ALIGNEMENTS.includes(bl.al)) el.setAttribute('data-al', bl.al);
+    const t = doc.createElement('template'); t.innerHTML = nettoyerHtml(bl.h);
+    el.appendChild(t.content);
+    if (!el.firstChild) el.appendChild(doc.createElement('br'));
+    frag.appendChild(el);
+  });
+  racine.replaceChildren(frag);
+}
+// Nettoie un document venu du serveur (jamais confiance) : types, alignements, contenu, nombre de blocs.
+export function assainirDoc(e) {
+  if (!docValide(e)) return videDoc();
+  const ordre = [], b = {};
+  e.ordre.slice(0, BLOCS_MAX).forEach(id => {
+    if (typeof id !== 'string' || b[id] || !e.b[id] || typeof e.b[id] !== 'object') return;
+    const x = e.b[id], t = TYPES.includes(x.t) ? x.t : 'p', al = ALIGNEMENTS.includes(x.al) ? x.al : '';
+    const h = typeof x.h === 'string' ? nettoyerHtml(x.h) : '';
+    ordre.push(id); b[id] = al ? { t, al, h } : { t, h };
+  });
+  return ordre.length ? { ordre, b } : videDoc();
+}
+
+// ── Position du curseur (pour ne pas le perdre quand un camarade modifie le document) ──
+function decalage(racine, bloc, noeud, off) {
+  const r = racine.ownerDocument.createRange(); r.selectNodeContents(bloc); r.setEnd(noeud, off); return r.toString().length;
+}
+export function lireSelection(racine) {
+  const s = racine.ownerDocument.defaultView.getSelection();
+  if (!s || !s.rangeCount || !racine.contains(s.anchorNode) || !racine.contains(s.focusNode)) return null;
+  const pt = (n, off) => { let e = n.nodeType === 1 ? n : n.parentNode; while (e && e.parentNode !== racine) e = e.parentNode; return e && e.getAttribute ? { id: e.getAttribute('data-id'), off: decalage(racine, e, n, off) } : null; };
+  const a = pt(s.anchorNode, s.anchorOffset), f = pt(s.focusNode, s.focusOffset);
+  return a && f ? { a, f } : null;
+}
+export function poserSelection(racine, pos) {
+  if (!pos) return;
+  const doc = racine.ownerDocument, s = doc.defaultView.getSelection();
+  const cherche = p => {
+    const el = [...racine.children].find(c => c.getAttribute('data-id') === p.id) || racine.lastElementChild;
+    if (!el) return null;
+    const w = doc.createTreeWalker(el, 4); let reste = p.off, n;
+    while ((n = w.nextNode())) { if (reste <= n.data.length) return [n, reste]; reste -= n.data.length; }
+    return [el, el.childNodes.length && el.lastChild.nodeName === 'BR' ? el.childNodes.length - 1 : el.childNodes.length];
+  };
+  const a = cherche(pos.a), f = cherche(pos.f);
+  if (a && f) { try { s.setBaseAndExtent(a[0], a[1], f[0], f[1]); } catch { /* sélection impossible : on laisse */ } }
+}
+
+// ── Sans DOM : statistiques et exports ───────────────────────────────────────
+const entites = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&quot;': '"', '&#39;': "'" };
+export const enTexteBrut = h => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|nbsp|quot|#39);/g, m => entites[m]);
+export function texteBrut(e) {
+  if (!docValide(e)) return '';
+  let n = 0;
+  return e.ordre.map(id => {
+    const bl = e.b[id] || {}, t = enTexteBrut(bl.h);
+    n = bl.t === 'ol' ? n + 1 : 0;
+    return bl.t === 'ul' ? '• ' + t : bl.t === 'ol' ? n + '. ' + t : t;
+  }).join('\n');
+}
+export function compter(e) {
+  const t = docValide(e) ? e.ordre.map(id => enTexteBrut(e.b[id]?.h)).join('\n') : '';
+  const mots = (t.match(/[^\s]+/g) || []).length;
+  return { mots, caracteres: t.replace(/\n/g, '').length };
+}
+const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:1.5cm auto;color:#111}h1{font-size:20pt;margin:.6em 0 .3em}h2{font-size:16pt;margin:.6em 0 .3em}h3{font-size:13pt;margin:.6em 0 .3em}p{margin:.2em 0}ul,ol{margin:.2em 0;padding-left:1.6em}';
+export function versHtml(e, titre = 'Document') {
+  if (!docValide(e)) return '';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const al = { c: 'center', d: 'right', j: 'justify' };
+  let corps = '', liste = null;
+  const fermerListe = () => { if (liste) { corps += `</${liste}>`; liste = null; } };
+  e.ordre.forEach(id => {
+    const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = bl.h || '<br>';
+    if (bl.t === 'ul' || bl.t === 'ol') { if (liste !== bl.t) { fermerListe(); corps += `<${bl.t}>`; liste = bl.t; } corps += `<li${st}>${h}</li>`; return; }
+    fermerListe();
+    const tag = /^h[123]$/.test(bl.t) ? bl.t : 'p';
+    corps += `<${tag}${st}>${h}</${tag}>`;
+  });
+  fermerListe();
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}</style></head><body>${corps}</body></html>`;
+}

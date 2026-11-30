@@ -1,0 +1,25 @@
+/* Traitement de texte (page 325) */
+.tx-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #f1f5f9; border: 1px solid #d5dfeb; border-radius: 10px 10px 0 0; }
+@media (min-width: 700px) { .tx-barre { position: sticky; top: 0; z-index: 3; } }
+.tx-style { min-width: 130px; }
+.tx-groupe { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-left: 1px solid #cbd5e1; font-weight: 800; color: #334155; }
+.tx-pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #94a3b8; cursor: pointer; padding: 0; }
+.tx-pastille:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.tx-page-cadre { background: #e8edf3; padding: 14px 8px; border: 1px solid #d5dfeb; border-top: 0; border-radius: 0 0 10px 10px; }
+.tx-page { background: #fff; max-width: 780px; min-height: 460px; margin: 0 auto; padding: 28px 34px; box-shadow: 0 1px 6px rgba(15, 23, 42, .2); font-size: 17px; line-height: 1.5; color: #111827; outline: none; overflow-wrap: anywhere; box-sizing: border-box; counter-reset: tx; }
+.tx-page:focus { box-shadow: 0 0 0 3px #93c5fd, 0 1px 6px rgba(15, 23, 42, .2); }
+.tx-b { min-height: 1.5em; margin: 2px 0; }
+.tx-b:not([data-t="ol"]) { counter-reset: tx; }
+.tx-b[data-t="h1"] { font-size: 28px; font-weight: 800; line-height: 1.25; margin: 14px 0 6px; }
+.tx-b[data-t="h2"] { font-size: 22px; font-weight: 800; line-height: 1.3; margin: 12px 0 4px; color: #1e3a8a; }
+.tx-b[data-t="h3"] { font-size: 18px; font-weight: 800; margin: 10px 0 2px; color: #334155; }
+.tx-b[data-t="ul"], .tx-b[data-t="ol"] { position: relative; padding-left: 1.7em; }
+.tx-b[data-t="ul"]::before { content: "•"; position: absolute; left: .55em; font-weight: 800; }
+.tx-b[data-t="ol"] { counter-increment: tx; }
+.tx-b[data-t="ol"]::before { content: counter(tx) "."; position: absolute; left: 0; width: 1.4em; text-align: right; font-weight: 700; }
+.tx-b[data-al="c"] { text-align: center; }
+.tx-b[data-al="d"] { text-align: right; }
+.tx-b[data-al="j"] { text-align: justify; }
+.tx-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.tx-aide { margin: 8px 0 0; padding-left: 20px; }
+@media (max-width: 600px) { .tx-page { padding: 18px 16px; font-size: 16px; } .tx-style { min-width: 0; } }

@@ -1,0 +1,77 @@
+import { useState, useEffect, useCallback } from "react";
+import { getSession, estEleve, estProf } from "../serveur";
+import { API, TAILLE_MAX, NOM_OUTIL } from "../grapheurClasse";
+import { stylePetitBouton } from "../commun";
+import "./Grapheur.css";
+
+// ====================================================
+//  MODÈLES DÉPOSÉS PAR L'ENSEIGNANT (grapheur, tableur, traitement de texte) — comme un « document modèle » de Google Classroom.
+//  Professeur : construit sa fenêtre dans l'outil, puis « Déposer ce document comme modèle » pour une ou plusieurs de ses classes.
+//  Élève : voit les modèles de sa classe, « Obtient sa copie » (créée une seule fois, à lui) et la modifie ; le professeur la retrouve dans la fiche de l'élève.
+//  Hypothèses de travail : la copie est un instantané du modèle au moment où l'élève la prend (une modification ultérieure du modèle ne change pas les copies) ;
+//  retirer un modèle ne supprime pas les copies déjà prises ; une copie est une fenêtre ordinaire de l'élève (il peut la partager avec des camarades).
+//  Côté serveur : supabase/36-modeles-enseignant.sql.
+// ====================================================
+const jour = iso => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '');
+
+export function BarreModeles({ outil, etatCourant, onOuvrir }) {
+  const session = getSession(), eleve = estEleve(session), prof = estProf(session);
+  const nom = NOM_OUTIL[outil] || outil;
+  const [liste, setListe] = useState(null), [classes, setClasses] = useState([]);
+  const [ouvert, setOuvert] = useState(false), [titre, setTitre] = useState(''), [consigne, setConsigne] = useState(''), [choix, setChoix] = useState([]);
+  const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false);
+
+  const charger = useCallback(async () => {
+    try { setListe(eleve ? await API.modelesRecus(outil) : prof ? await API.modelesProf(outil) : null); } catch { setListe(null); }
+  }, [eleve, prof, outil]);
+  useEffect(() => { const t = setTimeout(charger, 0); return () => clearTimeout(t); }, [charger]);
+  useEffect(() => { if (ouvert && prof) API.mesClasses().then(setClasses).catch(() => setClasses([])); }, [ouvert, prof]);
+  if ((!eleve && !prof) || liste === null) return null;   // pas connecté, ou script SQL 36 pas encore exécuté : rien de plus
+
+  const action = async f => { setMsg(''); setErreur(''); setOccupe(true); try { await f(); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
+  const deposer = () => action(async () => {
+    if (!choix.length) throw new Error('Choisissez au moins une classe.');
+    if (etatCourant && JSON.stringify(etatCourant).length > TAILLE_MAX) throw new Error('Ce document est trop volumineux pour être déposé.');
+    const n = await API.deposerModele(outil, titre || 'Modèle', consigne, etatCourant, choix);
+    setMsg(`Modèle déposé dans ${n} classe${n > 1 ? 's' : ''} : les élèves peuvent maintenant obtenir leur copie.`); setTitre(''); setConsigne(''); setChoix([]); await charger();
+  });
+  const prendre = m => action(async () => { const id = await API.prendreModele(m.id); await charger(); onOuvrir && onOuvrir(id); });
+
+  const nouveaux = eleve ? liste.filter(m => !m.copie).length : 0;
+  return (
+    <div className="gr-modeles-classe" data-modeles-classe="1">
+      <button onClick={() => { setOuvert(o => !o); setMsg(''); setErreur(''); }} aria-expanded={ouvert} style={stylePetitBouton(ouvert || nouveaux > 0, eleve ? '#b45309' : '#7c3aed')}>
+        {eleve ? `📥 Modèles de mon professeur${nouveaux ? ` (${nouveaux} à récupérer)` : liste.length ? ` (${liste.length})` : ''}` : `📤 Modèles pour mes classes${liste.length ? ` (${liste.length})` : ''}`}</button>
+      {ouvert && <div className="gr-panneau-partage">
+        {eleve && <>
+          {liste.length === 0 && <p className="gr-note">Votre professeur n’a pas déposé de modèle de {nom} pour votre classe.</p>}
+          {liste.map(m => <div key={m.id} className="gr-carte-modele" style={{ borderLeftColor: m.copie ? '#15803d' : '#b45309' }}>
+            <div><b>{m.titre}</b> <span className="gr-note">— de {m.auteur}, déposé le {jour(m.cree_le)}</span></div>
+            {m.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{m.consigne}</div>}
+            <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => prendre(m)} style={stylePetitBouton(!m.copie, m.copie ? '#15803d' : '#b45309')}>{m.copie ? 'Ouvrir ma copie' : 'Obtenir ma copie'}</button></div>
+          </div>)}
+          <p className="gr-note">Votre copie est à vous : vous la modifiez librement, elle est enregistrée dans votre compte et votre professeur peut la consulter. Le modèle d’origine n’est pas modifié.</p>
+        </>}
+        {prof && <>
+          <p className="gr-note">Déposez le contenu actuel de cette fenêtre comme <b>modèle</b> : chaque élève de la classe choisie pourra en obtenir <b>sa propre copie</b> à modifier. Les copies sont des instantanés : si vous changez le modèle plus tard, déposez-en un nouveau.</p>
+          <label className="gr-courbe-champ">Titre <input className="gr-in" value={titre} maxLength={60} placeholder="ex. TP titrage : feuille de mesures" onChange={ev => setTitre(ev.target.value)}/></label>
+          <label className="gr-courbe-champ" style={{ display: 'block' }}>Consigne pour les élèves (facultatif)
+            <textarea className="gr-in" rows={3} maxLength={600} value={consigne} onChange={ev => setConsigne(ev.target.value)} style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }} placeholder="ex. Complétez la colonne C, puis tracez σ corrigée en fonction de V."/></label>
+          <fieldset style={{ border: '1px solid #d5dfeb', borderRadius: 8, margin: '6px 0' }}><legend className="gr-note">Classes concernées</legend>
+            {classes.length === 0 && <span className="gr-note">Aucune classe.</span>}
+            {classes.map(c => <label key={c.id} style={{ display: 'inline-flex', gap: 4, marginRight: 12 }}><input type="checkbox" checked={choix.includes(c.id)} onChange={ev => setChoix(x => (ev.target.checked ? [...x, c.id] : x.filter(i => i !== c.id)))}/>{c.nom}</label>)}</fieldset>
+          <div className="gr-ligne-btn"><button disabled={occupe || !choix.length} onClick={deposer} style={stylePetitBouton(true, '#7c3aed')}>📤 Déposer comme modèle</button></div>
+          {liste.length > 0 && <>
+            <div className="gr-titre-bloc">Modèles déjà déposés</div>
+            {liste.map(m => <div key={m.id} className="gr-carte-modele">
+              <div><b>{m.titre}</b> <span className="gr-note">— {m.classe_nom}, le {jour(m.cree_le)} · {m.copies} copie{m.copies > 1 ? 's' : ''} sur {m.eleves} élève{m.eleves > 1 ? 's' : ''}</span></div>
+              <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => { if (window.confirm('Retirer ce modèle ? Les copies déjà prises par les élèves restent à eux.')) action(async () => { await API.retirerModele(m.id); await charger(); }); }} style={stylePetitBouton(false, '#b91c1c')}>🗑 Retirer</button></div>
+            </div>)}
+          </>}
+        </>}
+        {msg && <div className="gr-statut" role="status">✔ {msg}</div>}
+        {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+      </div>}
+    </div>
+  );
+}

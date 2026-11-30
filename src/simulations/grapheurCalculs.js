@@ -386,3 +386,23 @@ export function restreindre(s, bmin, bmax) {
   const pick = a => a.filter((_, i) => dedans[i]);
   return { sous: { x: pick(s.x), y: pick(s.y), u: pick(s.u), lig: pick(s.lig) }, dedans, lo, hi, active: lo > -Infinity || hi < Infinity };
 }
+
+// ── 4. Intersection de deux droites ajustées (par exemple : les deux branches d'un titrage conductimétrique) ───────────────────────
+// m1, m2 : modèles « proportionnel » ou « affine » (a, b, ua, ub, xb, type), calculés sur des points DIFFÉRENTS.
+// x* = (b2 − b1)/(a1 − a2) ; y* = a1·x* + b1. Incertitudes-types par propagation (GUM, loi de propagation des incertitudes) :
+//   u²(x*) = Σ (∂x*/∂pᵢ)² u²(pᵢ) + 2 Σ (∂x*/∂pᵢ)(∂x*/∂pⱼ) cov(pᵢ,pⱼ), avec, pour une droite affine, cov(a,b) = −x̄·u²(a).
+// Hypothèses (à afficher à l'écran) : les deux droites sont ajustées sur des points distincts, donc indépendantes ;
+// chaque branche est réellement linéaire ; les écarts aux droites sont indépendants et de même dispersion sur chaque branche ;
+// l'incertitude sur l'abscisse (par exemple le volume versé) est négligée devant celle de l'ordonnée.
+export function intersectionDroites(m1, m2) {
+  if (!m1 || !m2 || !['affine', 'proportionnel'].includes(m1.type) || !['affine', 'proportionnel'].includes(m2.type)) return null;
+  const D = m1.a - m2.a, ech = Math.max(Math.abs(m1.a), Math.abs(m2.a), 1e-300);
+  if (!(Math.abs(D) > 1e-9 * ech)) return { parallele: true };
+  const x = (m2.b - m1.b) / D, y = m1.a * x + m1.b;
+  const cov = m => (m.type === 'affine' ? -m.xb * m.ua * m.ua : 0);
+  const variance = g => g.a1 ** 2 * m1.ua ** 2 + g.b1 ** 2 * (m1.ub || 0) ** 2 + 2 * g.a1 * g.b1 * cov(m1)
+    + g.a2 ** 2 * m2.ua ** 2 + g.b2 ** 2 * (m2.ub || 0) ** 2 + 2 * g.a2 * g.b2 * cov(m2);
+  const gx = { a1: -x / D, b1: -1 / D, a2: x / D, b2: 1 / D };
+  const gy = { a1: -m2.a * x / D, b1: -m2.a / D, a2: m1.a * x / D, b2: m1.a / D };
+  return { parallele: false, x, y, ux: Math.sqrt(Math.max(0, variance(gx))), uy: Math.sqrt(Math.max(0, variance(gy))) };
+}
