@@ -154,20 +154,22 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
 }
 
-// Choix des colonnes à tracer : un axe x, une ou plusieurs courbes (colonnes voisines ou non)
-function TracerPanneau({ t, setT, cols, occupe, onTracer, onFermer }) {
-  const bascule = c => setT(o => ({ ...o, y: o.y.includes(c) ? o.y.filter(k => k !== c) : [...o.y, c] }));
+// Choix des colonnes à tracer : on les sélectionne dans le tableau par cliqué-glissé (colonnes voisines ou non, en-têtes compris)
+function TracerPanneau({ t, setT, occupe, onTracer, onFermer }) {
+  const puce = (k, retirer) => <span key={k.c} className="tb-puce" title={`${k.n} valeur${k.n > 1 ? 's' : ''} (lignes ${k.l0 + 1} à ${k.l2 + 1})`}>{k.nom} <small>({k.n})</small>
+    <button type="button" aria-label={`Retirer ${k.nom}`} onClick={retirer}>✕</button></span>;
   return <div className="tb-tracer" role="dialog" aria-label="Choisir les colonnes à tracer">
     <strong>📈 Tracer un graphique</strong>
-    <span className="gr-note">{t.choisie ? <>Zone utilisée : <b>{adresse(t.p.c1, t.p.l1)}:{adresse(t.p.c2, t.p.l2)}</b> (votre sélection). </> : <>Astuce : fermez ce panneau, sélectionnez vos données (en-têtes compris) par cliqué-glissé, puis cliquez de nouveau sur « Tracer ». </>}Décochez les colonnes inutiles.</span>
-    <label className="tb-tracer-case"><input type="checkbox" checked={!!t.ent} onChange={e => setT(o => ({ ...o, ent: e.target.checked }))}/> La première ligne contient les noms des grandeurs</label>
-    <label>Axe horizontal (x) : <select value={t.x} onChange={e => { const x = Number(e.target.value); setT(o => ({ ...o, x, y: o.y.filter(k => k !== x) })); }}>
-      {cols.map(c => <option key={c.c} value={c.c}>{c.nom}</option>)}</select></label>
-    <fieldset><legend>Courbes (axe y) — cochez une ou plusieurs colonnes :</legend>
-      {cols.filter(c => c.c !== t.x).map(c => <label key={c.c} className="tb-tracer-case"><input type="checkbox" checked={t.y.includes(c.c)} onChange={() => bascule(c.c)}/> {c.nom} <span className="gr-note">({c.n} valeurs)</span></label>)}
-    </fieldset>
+    {t.mode && <p className="tb-tracer-guide" role="status">👉 Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {t.mode === 'x' ? 'la colonne de l’axe horizontal (x)' : 'une ou plusieurs colonnes à tracer (axe y)'}, <b>en-tête compris</b> (la première ligne donne le nom de la grandeur).
+      <button type="button" onClick={() => setT(o => ({ ...o, mode: null }))}>Terminer</button></p>}
+    <div className="tb-tracer-ligne"><b>Axe horizontal (x)</b>
+      <div>{t.x ? puce(t.x, () => setT(o => ({ ...o, x: null }))) : <i className="gr-note">à choisir</i>}</div>
+      <button type="button" className={t.mode === 'x' ? 'tb-actif' : ''} onClick={() => setT(o => ({ ...o, mode: 'x' }))}>▦ {t.x ? 'Changer' : 'Choisir'} dans le tableau</button></div>
+    <div className="tb-tracer-ligne"><b>Courbes (axe y)</b>
+      <div>{t.y.length ? t.y.map(k => puce(k, () => setT(o => ({ ...o, y: o.y.filter(q => q.c !== k.c) })))) : <i className="gr-note">à choisir</i>}</div>
+      <button type="button" className={t.mode === 'y' ? 'tb-actif' : ''} onClick={() => setT(o => ({ ...o, mode: 'y' }))}>＋ Ajouter des colonnes dans le tableau</button></div>
     <div className="tb-tracer-btn">
-      <button type="button" disabled={!t.y.length || occupe} onClick={onTracer}>{occupe ? 'Ouverture…' : '📈 Ouvrir dans le grapheur'}</button>
+      <button type="button" disabled={!t.x || !t.y.length || occupe} onClick={onTracer}>{occupe ? 'Ouverture…' : '📈 Ouvrir dans le grapheur'}</button>
       <button type="button" onClick={onFermer}>Annuler</button>
     </div>
   </div>;
@@ -485,35 +487,51 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     setToast({ texte: `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)} gardé pour le rapport. Dans le traitement de texte : menu Insertion › « Tableau du tableur ou graphique du grapheur ».`, action: { label: '📝 Ouvrir le traitement de texte', fn: () => allerOutil('texte', null) } });
   };
   // ── Tracer dans le grapheur : on choisit les colonnes (voisines ou non) ──
-  const colonnesTracables = (p, entForce) => {
+  // Lecture d'une zone sélectionnée : une entrée par colonne de nombres ; la 1re ligne donne le nom si elle est surtout du texte
+  const lireSelection = z => {
     const txt = {}; let nTxt = 0, nVides = 0;
-    for (let c = p.c1; c <= p.c2; c++) {
-      const t = brut(c, p.l1), r = res[adresse(c, p.l1)];
+    for (let c = z.c1; c <= z.c2; c++) {
+      const t = brut(c, z.l1), r = res[adresse(c, z.l1)];
       txt[c] = t !== '' && !r?.e && (t[0] === '=' ? typeof r?.v === 'string' : typeof r?.v !== 'number');
       if (txt[c]) nTxt++; else if (t === '') nVides++;
     }
-    const entetes = typeof entForce === 'boolean' ? entForce : nTxt >= 1 && nTxt * 2 >= (p.c2 - p.c1 + 1 - nVides);   // 1re ligne = noms des grandeurs, si elle est surtout du texte
-    const l0 = p.l1 + (entetes ? 1 : 0), liste_ = [];
-    for (let c = p.c1; c <= p.c2; c++) {
-      let n = 0; for (let l = l0; l <= p.l2; l++) { const r = res[adresse(c, l)]; if (r && !r.e && typeof r.v === 'number') n++; }
-      if (n >= 1) liste_.push({ c, nom: entetes && txt[c] ? brut(c, p.l1) : `Colonne ${nomColonne(c)}`, n });
+    const ent = z.l2 > z.l1 && nTxt >= 1 && nTxt * 2 >= (z.c2 - z.c1 + 1 - nVides), l0 = z.l1 + (ent ? 1 : 0), out = [];
+    for (let c = z.c1; c <= z.c2; c++) {
+      let n = 0; for (let l = l0; l <= z.l2; l++) { const r = res[adresse(c, l)]; if (r && !r.e && typeof r.v === 'number') n++; }
+      if (n >= 1) { const tete = ent && txt[c] ? brut(c, z.l1) : ''; out.push({ c, l0, l2: z.l2, n, tete, nom: tete || `Colonne ${nomColonne(c)}` }); }
     }
-    return { liste: liste_, entetes, l0, txt };
+    return out;
   };
+  const choisirSel = z => {
+    if (z.c1 === z.c2 && z.l1 === z.l2) return;   // un simple clic ne choisit rien
+    const lu = lireSelection(z);
+    if (!lu.length) { setMsg('Aucun nombre dans la zone sélectionnée : sélectionnez des colonnes de mesures, en-têtes compris.'); return; }
+    setMsg('');
+    setTracer(t => t && (t.mode === 'x' ? { ...t, x: lu[0], y: t.y.filter(k => k.c !== lu[0].c), mode: t.y.length ? null : 'y' }
+      : { ...t, y: [...t.y.filter(k => !lu.some(u => u.c === k.c)), ...lu.filter(u => !t.x || u.c !== t.x.c)], mode: null }));
+  };
+  const plageRef = useRef(plage), choisirRef = useRef(null);
+  useEffect(() => { plageRef.current = plage; choisirRef.current = choisirSel; });
+  const modeChoix = tracer ? tracer.mode : null;
+  useEffect(() => {   // pendant le choix : un cliqué-glissé dans le tableau désigne les colonnes
+    if (!modeChoix) return undefined;
+    let debut = false;
+    const bas = e => { debut = !!(e.target.closest && e.target.closest('.tb-table')); };
+    const haut = () => { if (!debut) return; debut = false; setTimeout(() => choisirRef.current && choisirRef.current(plageRef.current), 40); };
+    window.addEventListener('pointerdown', bas, true); window.addEventListener('pointerup', haut, true);
+    return () => { window.removeEventListener('pointerdown', bas, true); window.removeEventListener('pointerup', haut, true); };
+  }, [modeChoix]);
   const ouvrirTracer = () => {
-    const p = zoneUtile();
-    if (!p) { setMsg('Le tableau est vide : écrivez ou importez d’abord vos mesures (avec, en première ligne, le nom des grandeurs, par exemple « C (mmol/L) »).'); return; }
-    const sel_ = plage.c2 > plage.c1 || plage.l2 > plage.l1, { liste: cols, entetes } = colonnesTracables(p);
-    if (cols.length < 2) { setMsg('Il faut au moins deux colonnes de nombres pour tracer un graphique (en première ligne, le nom des grandeurs).'); return; }
     setMsg(''); setToast(null); setPanneau(null);
-    setTracer({ p, ent: entetes, choisie: sel_, x: cols[0].c, y: sel_ ? cols.slice(1).map(c => c.c) : [cols[1].c] });
+    const lu = (plage.c2 > plage.c1 || plage.l2 > plage.l1) ? lireSelection(plage) : [];   // une sélection déjà faite est reprise
+    setTracer(lu.length >= 2 ? { x: lu[0], y: lu.slice(1), mode: null } : { x: null, y: [], mode: 'x' });
   };
   const lancerTracer = async () => {
-    const { p, x, y } = tracer, { entetes, l0, txt } = colonnesTracables(p, tracer.ent), choisies = [x, ...y];
-    const deja = new Set(), colonnes = choisies.map(c => { const { nom, unite } = entetes && txt[c] ? parseNomUnite(brut(c, p.l1)) : { nom: '', unite: '' }; return { nom: nomSain(nom, c, deja), unite }; });
-    const lignes = [];
-    for (let l = l0; l <= p.l2; l++) {
-      const r = choisies.map(c => { const v = res[adresse(c, l)]; return v && !v.e ? (typeof v.v === 'number' ? String(v.v).replace('.', ',') : String(v.v)) : ''; });
+    const { x, y } = tracer, choisies = [x, ...y];
+    const deja = new Set(), colonnes = choisies.map(k => { const { nom, unite } = k.tete ? parseNomUnite(k.tete) : { nom: '', unite: '' }; return { nom: nomSain(nom, k.c, deja), unite }; });
+    const lignes = [], r0 = Math.min(...choisies.map(k => k.l0)), r1 = Math.max(...choisies.map(k => k.l2));
+    for (let l = r0; l <= r1; l++) {
+      const r = choisies.map(k => { const v = l >= k.l0 && l <= k.l2 ? res[adresse(k.c, l)] : null; return v && !v.e ? (typeof v.v === 'number' ? String(v.v).replace('.', ',') : String(v.v)) : ''; });
       if (r.some(t => t !== '')) lignes.push(r);
     }
     if (!lignes.length) { setMsg('Les colonnes choisies ne contiennent aucune valeur.'); return; }
@@ -676,7 +694,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}>▦ Tableau</Bt>
         <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}>✕ Format</Bt>
       </div>
-      <div className="tb-ancre"><aside className={'tb-lateral' + (panneau || tracer || toast ? ' tb-lateral-ouvert' : '')} aria-label="Panneau latéral">
+      <div className="tb-ancre"><aside className={'tb-lateral' + (panneau || tracer || toast ? ' tb-lateral-ouvert' : '') + (modeChoix ? ' tb-lateral-choix' : '')} aria-label="Panneau latéral">
         {(panneau || tracer || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); setTracer(null); setToast(null); }}>✕</button>}
       {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
         <div className="gr-ligne-btn"><input className="gr-in" aria-label="Chercher une fonction" placeholder="Chercher (ex. moyenne, si, racine)…" value={fnFiltre} onChange={ev => setFnFiltre(ev.target.value)} style={{ flex: '1 1 14em' }}/>
@@ -698,7 +716,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         </div>
         <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
       </div>; })()}
-      {tracer && <TracerPanneau t={tracer} setT={setTracer} cols={colonnesTracables(tracer.p, tracer.ent).liste} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
+      {tracer && <TracerPanneau t={tracer} setT={setTracer} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
       {toast && <div className="tb-toast" role="status"><span>✔ {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer">✕</button></div>}
       </aside></div>
       <div className="tb-formule">
@@ -723,7 +741,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           <button onClick={() => appliquerImport(impo.choix === 'toutes' ? impo.feuilles : [impo.feuilles[Number(impo.choix)]], impo.format, impo.avertissements, impo.mode)} style={stylePetitBouton(true, '#15803d')}>Importer</button>
           <button onClick={() => setImpo(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
       </div>}
-      <div className={'tb-zone' + (gel ? ' tb-gel' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (tracer || panneau ? ' tb-decale' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
