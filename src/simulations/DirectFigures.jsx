@@ -253,7 +253,48 @@ function ChronoPositions() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions };
+function RefractionAngles() {
+  return (
+    <Cadre hauteur={250} titre="Un rayon lumineux arrive sur la surface plane qui sépare l’air (milieu 1, en haut) du verre (milieu 2, en bas). La normale est tracée en pointillés, perpendiculaire à la surface. Le rayon incident fait l’angle i1 avec la normale ; le rayon réfracté, dans le verre, fait l’angle i2 avec la normale. Schéma non à l’échelle.">
+      <rect x="10" y="125" width="420" height="115" fill="#e0f2fe" />
+      <line x1="10" y1="125" x2="430" y2="125" stroke={MUR} strokeWidth="3" />
+      <line x1="220" y1="20" x2="220" y2="240" stroke={GRIS} strokeWidth="2" strokeDasharray="6 4" />
+      <Fleche x1={100} y1={30} x2={214} y2={120} />
+      <Fleche x1={226} y1={130} x2={290} y2={226} />
+      <path d="M220,78 A47,47 0 0 0 187,92" fill="none" stroke={COTE} strokeWidth="2.5" />
+      <Texte x={200} y={70} c={COTE} gras>i₁</Texte>
+      <path d="M220,172 A47,47 0 0 0 246,164" fill="none" stroke={COTE} strokeWidth="2.5" />
+      <Texte x={246} y={190} c={COTE} gras>i₂</Texte>
+      <Texte x={18} y={108} gras anchor="start">milieu 1 : air</Texte><Texte x={18} y={150} gras anchor="start">milieu 2 : verre</Texte>
+      <Texte x={338} y={50} c={GRIS} taille={13}>normale en pointillés</Texte>
+      <Texte x={110} y={22} c={COTE} taille={13}>rayon incident</Texte>
+    </Cadre>);
+}
+function SignalSonore() {
+  const pts = []; for (let i = 0; i <= 190; i++) { const x = 30 + i * 2; pts.push(`${x},${(110 - 62 * Math.sin((2 * Math.PI * i) / 95)).toFixed(1)}`); }
+  return (
+    <Cadre hauteur={240} titre="Tension fournie par un microphone en fonction du temps : signal sinusoïdal observé sur huit divisions horizontales. Une graduation du temps vaut 0,50 ms.">
+      {Array.from({ length: 9 }, (_, i) => <line key={'v' + i} x1={30 + i * 47.5} y1="30" x2={30 + i * 47.5} y2="190" stroke="#cbd5e1" strokeWidth="1.5" />)}
+      {Array.from({ length: 5 }, (_, i) => <line key={'h' + i} x1="30" y1={30 + i * 40} x2="410" y2={30 + i * 40} stroke="#cbd5e1" strokeWidth="1.5" />)}
+      <line x1="30" y1="110" x2="410" y2="110" stroke={GRIS} strokeWidth="2" />
+      <polyline points={pts.join(' ')} fill="none" stroke={COTE} strokeWidth="3" strokeLinejoin="round" />
+      <Texte x={420} y={106} c={GRIS} taille={13} anchor="start">t</Texte>
+      <Texte x={220} y={214} c={GRIS} taille={14}>1 division horizontale = 0,50 ms</Texte>
+    </Cadre>);
+}
+function HistogrammeMesures() {
+  const v = ['9,7', '9,8', '9,9', '10,0', '10,1', '10,2', '10,3'], n = [1, 3, 6, 8, 6, 3, 1];
+  return (
+    <Cadre hauteur={250} titre="Histogramme d’une série de mesures d’une même grandeur : sept classes de valeurs de 9,7 à 10,3, avec le nombre de mesures par classe en ordonnée.">
+      <line x1="50" y1="200" x2="420" y2="200" stroke={MUR} strokeWidth="3" /><line x1="50" y1="30" x2="50" y2="200" stroke={MUR} strokeWidth="3" />
+      {[0, 2, 4, 6, 8].map(k => <g key={k}><line x1="46" y1={200 - k * 19} x2="420" y2={200 - k * 19} stroke="#e2e8f0" strokeWidth="1.5" /><Texte x={36} y={205 - k * 19} taille={13} c={GRIS}>{k}</Texte></g>)}
+      {n.map((h, i) => <g key={i}><rect x={62 + i * 51} y={200 - h * 19} width="42" height={h * 19} fill="#93c5fd" stroke={MUR} strokeWidth="2" /><Texte x={83 + i * 51} y={222} taille={14}>{v[i]}</Texte></g>)}
+      <Texte x={235} y={244} c={GRIS} taille={13}>valeur mesurée</Texte>
+      <Texte x={20} y={22} c={GRIS} taille={13} anchor="start">nombre de mesures</Texte>
+    </Cadre>);
+}
+
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {
