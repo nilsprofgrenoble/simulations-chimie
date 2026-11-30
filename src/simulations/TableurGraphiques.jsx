@@ -56,6 +56,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
   const debut = (ev, mode) => {
     if (ev.button !== undefined && ev.button !== 0) return;
     ev.stopPropagation();
+    if (ev.pointerType === 'touch' && !choisi) { onChoisir(); return; }   // au doigt : le 1er appui sélectionne seulement (le défilement de la page reste possible)
     if (bornes && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
     onChoisir();
     glis.current = { mode, x0: ev.clientX, y0: ev.clientY, g0: { x: g.x, y: g.y, w: g.w, h: g.h }, bouge: false };

@@ -440,7 +440,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     } catch (e) { setMsg(e.message || 'Ce fichier n’a pas pu être lu.'); }
     setOccupeImport(false);
   };
-  const toutEffacer = () => { if (window.confirm('Effacer toute la feuille affichée (les autres onglets ne sont pas touchés) ?')) setEtat(() => vide()); };
+  const toutEffacer = () => { if (window.confirm('Effacer toute la feuille affichée, graphiques compris ? (Les autres onglets ne sont pas touchés ; « Annuler » rétablit.)')) setEtat(() => vide()); };
 
   // ── envoi vers le grapheur ──
   // Zone sélectionnée → tableau à insérer dans le traitement de texte (passerelle.js) ; la première ligne est un en-tête si elle ne contient que du texte
