@@ -149,4 +149,9 @@
 .gr-tableau-suivi table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 .gr-tableau-suivi th, .gr-tableau-suivi td { padding: 5px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
 .gr-tableau-suivi th { background: #f1f5f9; position: sticky; top: 0; }
+.gr-remarques { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.gr-remarques li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; background: #fff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 3px 8px; }
+.gr-remarque-ancre { background: #eef2ff; color: #4338ca; border-radius: 4px; padding: 0 6px; font-size: 0.85em; }
+.gr-remarque-x { margin-left: auto; border: 0; background: transparent; color: #b91c1c; font-size: 1.2em; line-height: 1; cursor: pointer; padding: 0 4px; }
+.gr-remarque-saisie { display: grid; gap: 4px; }
 @media print { .gr-devoir { display: none; } }
