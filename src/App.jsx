@@ -889,6 +889,13 @@ export default function App() {
   const [plotlyReady, setPlotlyReady] = useState(false);
   const [copyMsg, setCopyMsg] = useState('');
   useEffect(() => { if (SIMS_PLOTLY.has(idAffiche)) chargerPlotly().catch(() => {}); }, [idAffiche]);
+  // Outils de travail sur données (Grapheur 124, Tableur 324, Traitement de texte 325) : page plus large que la colonne standard, pour profiter des grands écrans
+  useEffect(() => {
+    const racine = document.getElementById('root');
+    if (!racine) return;
+    racine.classList.toggle('page-large', [124, 324, 325].includes(idAffiche));
+    return () => racine.classList.remove('page-large');
+  }, [idAffiche]);
   useEffect(() => {
     const check = setInterval(() => {
       if (window.Plotly) { setPlotlyReady(true); clearInterval(check); }
