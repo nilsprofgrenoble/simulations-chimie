@@ -1,6 +1,7 @@
 import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
+import { Menu, Item, Titre, Bt } from "./menusOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -43,27 +44,6 @@ const TRAIT = '#0f172a';
 const COTES = { h: 'inset 0 1.5px 0 0 ' + TRAIT, b: 'inset 0 -1.5px 0 0 ' + TRAIT, g: 'inset 1.5px 0 0 0 ' + TRAIT, d: 'inset -1.5px 0 0 0 ' + TRAIT };
 const ombre = bd => (bd ? [...bd].map(k => COTES[k]).filter(Boolean).join(', ') : undefined);
 const nbDecimales = t => { const m = /[,.](\d+)/.exec(String(t).replace(/×10.*$/, '')); return m ? m[1].length : 0; };
-
-// Barre de menus (Fichier, Insertion…) : un panneau qui se referme après un choix, au clic à côté ou avec Échap
-function Menu({ nom, icone, children, aide }) {
-  const [ouvert, setOuvert] = useState(false), ref = useRef(null);
-  useEffect(() => {
-    if (!ouvert) return undefined;
-    const dehors = ev => { if (ref.current && !ref.current.contains(ev.target)) setOuvert(false); };
-    const touche = ev => { if (ev.key === 'Escape') setOuvert(false); };
-    document.addEventListener('pointerdown', dehors); document.addEventListener('keydown', touche);
-    return () => { document.removeEventListener('pointerdown', dehors); document.removeEventListener('keydown', touche); };
-  }, [ouvert]);
-  return <div className="tb-menu" ref={ref}>
-    <button type="button" className="tb-menu-btn" aria-haspopup="menu" aria-expanded={ouvert} title={aide} onClick={() => setOuvert(o => !o)}><span aria-hidden="true">{icone}</span> {nom} <span aria-hidden="true" className="tb-fleche">▾</span></button>
-    {ouvert && <div className="tb-menu-pan" role="menu" onClick={() => setOuvert(false)}>{children}</div>}
-  </div>;
-}
-const Item = ({ t, ic, onClick, coche, off, kb, titre }) => <button type="button" role={coche === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={coche === undefined ? undefined : !!coche} className="tb-item" disabled={off} title={titre} onClick={onClick}>
-  <span className="tb-ic" aria-hidden="true">{coche === undefined ? ic : coche ? '✔' : ''}</span><span className="tb-it">{t}</span>{kb && <kbd>{kb}</kbd>}
-</button>;
-const Titre = ({ t }) => <div className="tb-menu-titre" role="presentation">{t}</div>;
-const Bt = ({ t, titre, on, actif, off, style, children }) => <button type="button" className={'tb-bt' + (actif ? ' tb-bt-on' : '')} aria-pressed={actif === undefined ? undefined : !!actif} aria-label={titre || t} title={titre || t} disabled={off} onClick={on} style={style}>{children ?? t}</button>;
 
 // Menu déroulant de la barre de mise en forme (se referme après un choix)
 function Deroulant({ etiquette, titre, children }) {

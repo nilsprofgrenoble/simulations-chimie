@@ -1,0 +1,43 @@
+/* Menus et boutons communs aux outils (Tableur, Texte, Grapheur) */
+/* ── Refonte : barre de menus, boutons de mise en forme, pied ── */
+.tb-menus { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; padding: 4px 6px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; }
+.tb-menu { position: relative; }
+.tb-menu-btn { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #1e293b; padding: 7px 10px; border-radius: 8px; cursor: pointer; min-height: 36px; }
+.tb-menu-btn:hover, .tb-menu-btn[aria-expanded="true"] { background: #e2e8f0; }
+.tb-menu-btn:focus-visible, .tb-bt:focus-visible, .tb-item:focus-visible, .tb-action:focus-visible { outline: 2px solid #1a7abf; outline-offset: 1px; }
+.tb-fleche { font-size: 10px; color: #64748b; }
+.tb-menu-pan { position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 250px; max-width: min(92vw, 340px); max-height: 70vh; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 6px; box-shadow: 0 10px 28px rgba(15, 23, 42, .2); }
+.tb-menu-titre { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: #64748b; padding: 8px 10px 3px; font-weight: 700; }
+.tb-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; font: inherit; font-size: 14px; color: #0f172a; padding: 8px 10px; border-radius: 8px; cursor: pointer; min-height: 36px; }
+.tb-item:hover:not(:disabled) { background: #e0f2fe; }
+.tb-item:disabled { color: #94a3b8; cursor: default; }
+.tb-ic { width: 20px; text-align: center; flex: none; color: #475569; }
+.tb-it { flex: 1; }
+.tb-item kbd { font: inherit; font-size: 11.5px; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 5px; padding: 0 5px; }
+.tb-espace { flex: 1; }
+.tb-action { border: 0; background: #1d4ed8; color: #fff; font: inherit; font-size: 14px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer; min-height: 36px; }
+.tb-action:hover { background: #1e40af; }
+.tb-action2 { background: #7c3aed; } .tb-action2:hover { background: #6d28d9; }
+.tb-bt { min-width: 34px; min-height: 34px; padding: 0 8px; border: 1px solid transparent; background: transparent; color: #1e293b; font: inherit; font-size: 14.5px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tb-bt:hover:not(:disabled) { background: #e2e8f0; }
+.tb-bt-on { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+.tb-der > button { border: 1px solid transparent !important; background: transparent !important; min-height: 34px; border-radius: 8px !important; }
+.tb-der > button:hover { background: #e2e8f0 !important; }
+.tb-format { margin-bottom: 6px; }
+.tb-sansoutils > .tb-format { display: none; }
+.tb-etat:empty { display: none; }
+@media (max-width: 560px) { .tb-lib { display: none; } .tb-menu-pan { position: fixed; left: 8px; right: 8px; top: auto; min-width: 0; max-width: none; } .tb-menu-btn { padding: 7px 8px; } }
+@media print { .tb-menus { display: none; } }
+@media (max-width: 560px) {
+  .tb-format { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tb-format > * { flex: none; }
+  .tb-der-pan { position: fixed; left: 8px; top: auto; }
+  .tb-menus { padding: 2px 4px; }
+}
+.tb-menu-compact { padding: 4px 8px; min-height: 34px; font-weight: 500; }
+.tb-menu-pan .tb-pastilles { padding: 6px; }
+.mo-barre-format { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; }
+@media (max-width: 560px) { .mo-barre-format { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .mo-barre-format > * { flex: none; } }
+/* plein écran générique (Texte, Grapheur) */
+.mo-plein { position: fixed !important; inset: 0; z-index: 1000; overflow: auto; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; box-sizing: border-box; }
+@media print { .mo-barre-format { display: none; } }
