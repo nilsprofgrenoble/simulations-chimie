@@ -102,7 +102,7 @@
 
 /* graphiques posés sur la feuille (sous les en-têtes figés, au-dessus des cellules) */
 .tb-objets { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: visible; z-index: 2; }
-.tb-graph { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); display: flex; flex-direction: column; overflow: visible; cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tb-graph { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); display: flex; flex-direction: column; overflow: visible; cursor: move; touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; }
 .tb-graph:focus { outline: none; }
 .tb-graph-choisi { border: 2px solid #1a7abf; box-shadow: 0 4px 14px rgba(26, 122, 191, .25); }
 .tb-graph-bornes, .tb-graph-bornes .tb-graph-svg { cursor: crosshair; }
@@ -157,3 +157,5 @@
 @media print { .tb-graph-outils, .tb-graph-poignee { display: none; } }
 .tb-objets-transparents .tb-graph { opacity: .35; pointer-events: none; }
 @media (max-width: 560px) { .tb-lateral-large { max-height: 48vh; } .tb-graph-outils button { height: 32px; } }
+
+.tb-graph-choisi { touch-action: none; }   /* au doigt : un 1er appui sélectionne le graphique, on peut alors le déplacer ; sinon la page défile normalement */
