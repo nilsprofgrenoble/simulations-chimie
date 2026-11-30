@@ -192,7 +192,68 @@ function PacSchema() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire };
+// ── Seconde : circuits, forces, optique, chronophotographie (le schéma ne donne jamais la valeur cherchée) ──
+const Lampe = ({ x, y, nom }) => <g><circle cx={x} cy={y} r="17" fill="#fff" stroke={MUR} strokeWidth="3" /><path d={`M${x - 11},${y - 11} L${x + 11},${y + 11} M${x + 11},${y - 11} L${x - 11},${y + 11}`} stroke={MUR} strokeWidth="2.5" /><Texte x={x + 30} y={y + 5} gras taille={15}>{nom}</Texte></g>;
+const Resistor = ({ x, y, nom }) => <g><rect x={x - 32} y={y - 14} width="64" height="28" rx="3" fill="#fff" stroke={MUR} strokeWidth="3" /><Texte x={x} y={y + 5} gras taille={15}>{nom}</Texte></g>;
+const Pile = ({ x, y }) => <g><line x1={x - 14} y1={y - 22} x2={x + 14} y2={y - 22} stroke={MUR} strokeWidth="4" /><line x1={x - 8} y1={y + 2} x2={x + 8} y2={y + 2} stroke={MUR} strokeWidth="4" /><line x1={x} y1={y - 22} x2={x} y2={y - 40} stroke={MUR} strokeWidth="3" /><line x1={x} y1={y + 2} x2={x} y2={y + 20} stroke={MUR} strokeWidth="3" /><Texte x={x + 26} y={y - 18} gras taille={14}>+</Texte></g>;
+function CircuitDerivation() {
+  return (
+    <Cadre hauteur={240} titre="Circuit : un générateur alimente deux lampes L1 et L2 montées en dérivation. L’intensité I sort du générateur et se partage au nœud en I1 dans L1 et I2 dans L2, qui se rejoignent ensuite.">
+      <Paroi d="M40,60 L400,60 M40,200 L400,200 M40,60 L40,100 M40,160 L40,200 M240,60 L240,103 M240,137 L240,200 M370,60 L370,103 M370,137 L370,200" />
+      <Pile x={40} y={140} />
+      <Lampe x={240} y={120} nom="L₁" /><Lampe x={370} y={120} nom="L₂" />
+      <circle cx="240" cy="60" r="5" fill={MUR} /><circle cx="370" cy="60" r="5" fill={MUR} />
+      <Fleche x1={90} y1={48} x2={150} y2={48} /><Texte x={120} y={36} c={COTE} gras>I</Texte>
+      <Fleche x1={254} y1={78} x2={254} y2={102} /><Texte x={274} y={96} c={COTE} gras>I₁</Texte>
+      <Fleche x1={384} y1={78} x2={384} y2={102} /><Texte x={404} y={96} c={COTE} gras>I₂</Texte>
+      <Texte x={220} y={228} c={GRIS} taille={13}>générateur à gauche, deux branches à droite</Texte>
+    </Cadre>);
+}
+function CircuitSerie() {
+  return (
+    <Cadre hauteur={240} titre="Circuit : un générateur de tension U alimente deux résistors R1 et R2 montés en série. Les tensions U1 et U2 sont repérées aux bornes de chacun.">
+      <Paroi d="M40,70 L120,70 M184,70 L246,70 M310,70 L400,70 M400,70 L400,190 M400,190 L40,190 M40,190 L40,150 M40,110 L40,70" />
+      <Pile x={40} y={130} />
+      <Resistor x={152} y={70} nom="R₁" /><Resistor x={278} y={70} nom="R₂" />
+      <Fleche x1={120} y1={112} x2={184} y2={112} double /><Texte x={152} y={136} c={COTE} gras>U₁</Texte>
+      <Fleche x1={246} y1={112} x2={310} y2={112} double /><Texte x={278} y={136} c={COTE} gras>U₂</Texte>
+      <Fleche x1={76} y1={170} x2={76} y2={104} double /><Texte x={104} y={142} c={COTE} gras>U</Texte>
+      <Texte x={220} y={226} c={GRIS} taille={13}>U : tension aux bornes du générateur</Texte>
+    </Cadre>);
+}
+function LivreTable() {
+  return (
+    <Cadre hauteur={230} titre="Un livre posé sur une table, immobile. Deux flèches de même longueur partent du livre : la flèche A est dirigée vers le bas, la flèche B vers le haut.">
+      <rect x="40" y="168" width="360" height="24" fill="#d6b88a" stroke={MUR} strokeWidth="3" />
+      <rect x="150" y="104" width="140" height="64" fill="#bfdbfe" stroke={MUR} strokeWidth="3" />
+      <Texte x={256} y={134} gras>livre</Texte>
+      <Fleche x1={200} y1={136} x2={200} y2={200} /><Texte x={222} y={204} c={COTE} gras>A</Texte>
+      <Fleche x1={170} y1={168} x2={170} y2={104} /><Texte x={186} y={124} c={COTE} gras>B</Texte>
+      <Texte x={330} y={160} c={GRIS} taille={13}>table</Texte>
+    </Cadre>);
+}
+function LentilleObjet() {
+  return (
+    <Cadre hauteur={230} titre="Lentille mince convergente de centre optique O, sur un axe optique horizontal. Les foyers F à gauche et F’ à droite sont de part et d’autre de O. Un objet AB, flèche verticale, est placé à gauche de la lentille. Schéma non à l’échelle.">
+      <line x1="16" y1="120" x2="424" y2="120" stroke={GRIS} strokeWidth="2" strokeDasharray="6 4" />
+      <path d="M220,34 L220,206 M220,34 L208,52 M220,34 L232,52 M220,206 L208,188 M220,206 L232,188" stroke={MUR} strokeWidth="4" fill="none" strokeLinecap="round" />
+      <Point x={160} y={120} /><Point x={280} y={120} /><Point x={220} y={120} />
+      <Texte x={160} y={146} gras>F</Texte><Texte x={280} y={146} gras>F′</Texte><Texte x={236} y={146} gras>O</Texte>
+      <Fleche x1={72} y1={120} x2={72} y2={66} /><Texte x={72} y={140} gras>A</Texte><Texte x={72} y={56} gras>B</Texte>
+      <Texte x={220} y={226} c={GRIS} taille={13}>objet AB à gauche — schéma non à l’échelle</Texte>
+    </Cadre>);
+}
+function ChronoPositions() {
+  const X = [30, 62, 108, 170, 250, 350];
+  return (
+    <Cadre hauteur={190} titre="Chronophotographie d’une balle sur une droite : six positions M0 à M5, relevées à intervalles de temps égaux. Les distances entre positions voisines augmentent de gauche à droite.">
+      <line x1="16" y1="100" x2="424" y2="100" stroke={GRIS} strokeWidth="2" />
+      {X.map((x, i) => <g key={i}><circle cx={x} cy="100" r="9" fill={COTE} stroke="#fff" strokeWidth="1.5" /><Texte x={x} y={78} gras taille={14}>M{['₀', '₁', '₂', '₃', '₄', '₅'][i]}</Texte></g>)}
+      <Texte x={220} y={150} c={GRIS} taille={13}>même durée entre deux positions successives</Texte>
+    </Cadre>);
+}
+
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {

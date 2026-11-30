@@ -11,6 +11,11 @@ export const FIGURES_DIRECT = [
   ['echangeur-profils', 'Profils de température de deux échangeurs (1 et 2)'],
   ['pac-schema', 'Pompe à chaleur : puissances échangées'],
   ['diagramme-binaire', 'Diagramme isobare eau-éthanol (courbes A et B, domaines 1 à 3, point P)'],
+  ['circuit-derivation', 'Circuit : deux lampes en dérivation (intensités I, I₁, I₂)'],
+  ['circuit-serie', 'Circuit : deux résistors en série (tensions U, U₁, U₂)'],
+  ['livre-table', 'Livre posé sur une table (flèches A et B)'],
+  ['lentille-objet', 'Lentille convergente, foyers F et F′, objet AB'],
+  ['chrono-positions', 'Chronophotographie : six positions M₀ à M₅'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
