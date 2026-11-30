@@ -73,4 +73,28 @@ pres(penteLocale([0, 1, 2, 3], [0, 1, 4, 9], 1), 2, 1e-12, 'pente locale (x²) e
   r = restreindre(s, NaN, NaN); q(r.sous.x.length === 5 && !r.active, 'plage : aucune borne = tous les points');
   r = restreindre(s, 2, 4); q(r.sous.lig.join() === '1,2,3', 'plage : indices de lignes conservés');
 }
+
+// Fonctions de colonne : dérivée, intégrale, cumul, moyenne…
+{
+  const col = (formule, cols, lig) => evaluerColonnes([...cols, { nom: 'R', unite: '', formule }], lig).valeurs[cols.length];
+  const base = [{ nom: 't', unite: 's' }, { nom: 'y', unite: '' }];
+  // y = t² : dérivée centrée exacte à l'intérieur (2t), différence avant / arrière aux extrémités ; intégrale trapèzes
+  const lig = [0, 1, 2, 3, 4].map(t => [String(t), String(t * t)]);
+  const d = col('deriv(y ; t)', base, lig);
+  [2, 4, 6].forEach((v, k) => pres(d[k + 1], v, 1e-12, 'dérivée centrée de t²'));
+  pres(d[0], 1, 1e-12, 'dérivée : différence avant au début'); pres(d[4], 7, 1e-12, 'dérivée : différence arrière à la fin');
+  const d2 = col('deriv2(y ; t)', base, lig); pres(d2[2], 2, 1e-12, 'dérivée seconde de t²'); q(Number.isNaN(d2[0]) && Number.isNaN(d2[4]), 'dérivée seconde : extrémités vides');
+  const I = col('integ(y ; t)', base, lig); pres(I[0], 0, 1e-12, 'intégrale : 0 au départ'); pres(I[2], 0.5 + 2.5, 1e-12, 'intégrale trapèzes de t² entre 0 et 2'); pres(I[4], 0.5 + 2.5 + 6.5 + 12.5, 1e-12, 'intégrale jusqu\'à 4');
+  // lignes dans le désordre, séparateur « , » et lignes vides
+  const desordre = col('deriv(y,t)', base, [['2', '4'], ['0', '0'], ['', ''], ['1', '1']]);
+  pres(desordre[0], 3, 1e-12, 'dérivée : tri par x'); q(Number.isNaN(desordre[2]), 'dérivée : ligne vide ignorée');
+  pres(col('integ(2*y ; t)', base, lig)[4], 2 * 22, 1e-12, 'argument = expression');
+  pres(col('deriv(integ(y ; t) ; t)', base, lig)[2], 4.5, 1e-9, 'fonctions imbriquées (dérivée centrée de l\'intégrale = moyenne des demi-sommes voisines)');
+  pres(col('cumul(y)', base, lig)[4], 30, 1e-12, 'cumul'); pres(col('moy(y)', base, lig)[0], 6, 1e-12, 'moyenne'); pres(col('y - moy(y)', base, lig)[4], 10, 1e-12, 'écart à la moyenne');
+  pres(col('ecart(y)', base, lig)[0], Math.sqrt(174 / 4), 1e-12, 'écart-type expérimental'); pres(col('max(y)-min(y)', base, lig)[0], 16, 1e-12, 'étendue');
+  pres(col('lisse(y)', base, lig)[2], 14 / 3, 1e-12, 'moyenne sur 3 points'); pres(col('lisse(y)', base, lig)[0], 0.5, 1e-12, 'lissage au bord');
+  q(!compilerFormule('deriv(y)', ['y', 't']).ok && !compilerFormule('deriv(y ; t ; t)', ['y', 't']).ok, 'mauvais nombre d\'arguments refusé');
+  q(!compilerFormule('moy(z)', ['y']).ok, 'colonne inconnue dans une fonction de colonne refusée');
+  q(Number.isNaN(compilerFormule('moy(y)', ['y']).evaluer({ y: 1 })), 'sans tableau, une fonction de colonne ne renvoie rien');
+}
 console.log(`grapheurCalculs : ${ok} vérifications réussies`);

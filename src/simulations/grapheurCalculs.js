@@ -1,6 +1,7 @@
 // ====================================================
 //  GRAPHEUR — calculs complémentaires (sans React), testés par grapheurCalculs.test.mjs
-//  1. Colonnes calculées : un petit évaluateur de formules (jamais eval) : + − × ÷ ^, parenthèses, log, ln, exp, sqrt, abs, sin, cos, tan…
+//  1. Colonnes calculées : un petit évaluateur de formules (jamais eval) : + − × ÷ ^, parenthèses, log, ln, exp, sqrt, abs, sin, cos, tan…,
+//     et des fonctions de colonne : deriv, deriv2, integ, cumul, lisse, moy, somme, min, max, ecart
 //  2. Modèles : parabole (moindres carrés linéaires), exponentielle simple et avec asymptote (moindres carrés non linéaires, Gauss-Newton),
 //     tous avec incertitudes-types des paramètres.
 //  3. Échelle logarithmique, dérivée locale (tangente).
@@ -26,6 +27,7 @@ function lexer(t) {
     }
     if (LETTRE.test(c)) { let j = i + 1; while (j < t.length && (LETTRE.test(t[j]) || CHIFFRE.test(t[j]))) j++; L.push({ k: 'id', v: t.slice(i, j) }); i = j; continue; }
     if ('+-*/^()'.includes(c)) { L.push({ k: 'op', v: c }); i++; continue; }
+    if (c === ';' || c === ',') { L.push({ k: 'sep', v: c }); i++; continue; }   // « , » suivie d'un chiffre est déjà prise comme virgule décimale plus haut
     if (c === '×' || c === '·') { L.push({ k: 'op', v: '*' }); i++; continue; }
     if (c === '÷') { L.push({ k: 'op', v: '/' }); i++; continue; }
     if (c === '−' || c === '–') { L.push({ k: 'op', v: '-' }); i++; continue; }
@@ -34,28 +36,82 @@ function lexer(t) {
   return L;
 }
 
-// Compile une formule ; noms = noms des colonnes utilisables. Renvoie { ok:true, evaluer(valeurs) , utilise } ou { ok:false, erreur }
+// Fonctions « de colonne » : elles portent sur toutes les lignes du tableau (dérivée, intégrale, moyenne…). Arguments séparés par « ; »
+// (la virgule reste la virgule décimale). Un argument est une colonne ou une expression : integ(U*I ; t).
+// Les lignes où l'un des arguments n'est pas un nombre sont ignorées (résultat vide) ; les calculs avec x se font dans l'ordre des x croissants.
+const finis = (...vs) => vs.every(Number.isFinite);
+function parX(ys, xs) {   // indices utilisables, triés par x croissant
+  return ys.map((_, i) => i).filter(i => finis(ys[i], xs[i])).sort((a, b) => xs[a] - xs[b] || a - b);
+}
+function deriveeNum(ys, xs) {   // différences centrées (écarts de x quelconques) ; différence avant / arrière aux extrémités
+  const o = parX(ys, xs), r = ys.map(() => NaN), n = o.length;
+  for (let k = 0; k < n; k++) {
+    const a = o[Math.max(0, k - 1)], b = o[Math.min(n - 1, k + 1)];
+    if (a !== b && xs[b] !== xs[a]) r[o[k]] = (ys[b] - ys[a]) / (xs[b] - xs[a]);
+  }
+  return r;
+}
+function deriveeSeconde(ys, xs) {
+  const o = parX(ys, xs), r = ys.map(() => NaN);
+  for (let k = 1; k < o.length - 1; k++) {
+    const a = o[k - 1], b = o[k], c = o[k + 1], h1 = xs[b] - xs[a], h2 = xs[c] - xs[b];
+    if (h1 > 0 && h2 > 0) r[b] = 2 * ((ys[c] - ys[b]) / h2 - (ys[b] - ys[a]) / h1) / (h1 + h2);
+  }
+  return r;
+}
+function integrale(ys, xs) {   // trapèzes, valeur 0 au plus petit x
+  const o = parX(ys, xs), r = ys.map(() => NaN); let s = 0;
+  o.forEach((i, k) => { if (k > 0) { const j = o[k - 1]; s += (ys[i] + ys[j]) / 2 * (xs[i] - xs[j]); } r[i] = s; });
+  return r;
+}
+const valides = ys => ys.filter(Number.isFinite);
+const constante = (ys, f) => { const v = valides(ys); const c = v.length ? f(v) : NaN; return ys.map(() => c); };
+const moy = v => v.reduce((a, b) => a + b, 0) / v.length;
+export const FONCTIONS_COLONNE = {
+  deriv: { nb: 2, f: deriveeNum }, deriv2: { nb: 2, f: deriveeSeconde }, integ: { nb: 2, f: integrale },
+  cumul: { nb: 1, f: ys => { let s = 0; return ys.map(y => (Number.isFinite(y) ? (s += y) : NaN)); } },
+  lisse: { nb: 1, f: ys => ys.map((y, i) => { if (!Number.isFinite(y)) return NaN; const v = valides([ys[i - 1], y, ys[i + 1]].map(a => (a === undefined ? NaN : a))); return moy(v); }) },
+  moy: { nb: 1, f: ys => constante(ys, moy) }, somme: { nb: 1, f: ys => constante(ys, v => v.reduce((a, b) => a + b, 0)) },
+  min: { nb: 1, f: ys => constante(ys, v => Math.min(...v)) }, max: { nb: 1, f: ys => constante(ys, v => Math.max(...v)) },
+  ecart: { nb: 1, f: ys => constante(ys, v => (v.length > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - moy(v)) ** 2, 0) / (v.length - 1)) : NaN)) },
+};
+
+// Compile une formule ; noms = noms des colonnes utilisables. Renvoie { ok:true, evaluer(valeurs, ctx), utilise } ou { ok:false, erreur }
+// ctx = { rows (les valeurs de toutes les lignes), i (ligne courante), cache } : nécessaire seulement pour les fonctions de colonne.
 export function compilerFormule(texte, noms) {
   try {
     const T = lexer(String(texte || ''));
     if (!T.length) return { ok: false, erreur: 'La formule est vide.' };
-    let p = 0; const utilise = new Set();
+    let p = 0, noeuds = 0; const utilise = new Set();
     const lire = () => T[p], prendre = () => T[p++];
     const attendre = v => { const t = prendre(); if (!t || t.k !== 'op' || t.v !== v) throw new Error(`« ${v} » attendu`); };
     // grammaire : somme → produit → puissance (associative à droite, plus forte que le moins unaire) → atome
-    function somme() { let a = produit(); while (lire() && lire().k === 'op' && (lire().v === '+' || lire().v === '-')) { const o = prendre().v; const b = produit(); const g = a; a = o === '+' ? v => g(v) + b(v) : v => g(v) - b(v); } return a; }
-    function produit() { let a = unaire(); while (lire() && lire().k === 'op' && (lire().v === '*' || lire().v === '/')) { const o = prendre().v; const b = unaire(); const g = a; a = o === '*' ? v => g(v) * b(v) : v => g(v) / b(v); } return a; }
-    function unaire() { const t = lire(); if (t && t.k === 'op' && (t.v === '-' || t.v === '+')) { prendre(); const a = unaire(); return t.v === '-' ? v => -a(v) : a; } return puissance(); }
-    function puissance() { const a = atome(); const t = lire(); if (t && t.k === 'op' && t.v === '^') { prendre(); const b = unaire(); return v => Math.pow(a(v), b(v)); } return a; }
+    function somme() { let a = produit(); while (lire() && lire().k === 'op' && (lire().v === '+' || lire().v === '-')) { const o = prendre().v; const b = produit(); const g = a; a = o === '+' ? (v, c) => g(v, c) + b(v, c) : (v, c) => g(v, c) - b(v, c); } return a; }
+    function produit() { let a = unaire(); while (lire() && lire().k === 'op' && (lire().v === '*' || lire().v === '/')) { const o = prendre().v; const b = unaire(); const g = a; a = o === '*' ? (v, c) => g(v, c) * b(v, c) : (v, c) => g(v, c) / b(v, c); } return a; }
+    function unaire() { const t = lire(); if (t && t.k === 'op' && (t.v === '-' || t.v === '+')) { prendre(); const a = unaire(); return t.v === '-' ? (v, c) => -a(v, c) : a; } return puissance(); }
+    function puissance() { const a = atome(); const t = lire(); if (t && t.k === 'op' && t.v === '^') { prendre(); const b = unaire(); return (v, c) => Math.pow(a(v, c), b(v, c)); } return a; }
     function atome() {
       const t = prendre();
       if (!t) throw new Error('la formule se termine trop tôt');
       if (t.k === 'n') return () => t.v;
       if (t.k === 'op' && t.v === '(') { const a = somme(); attendre(')'); return a; }
       if (t.k === 'id') {
-        const suite = lire();
-        if (suite && suite.k === 'op' && suite.v === '(' && FONCTIONS[t.v.toLowerCase()] && !noms.includes(t.v)) {
-          prendre(); const a = somme(); attendre(')'); const f = FONCTIONS[t.v.toLowerCase()]; return v => f(a(v));
+        const suite = lire(), nom = t.v.toLowerCase();
+        const appel = suite && suite.k === 'op' && suite.v === '(' && !noms.includes(t.v);
+        if (appel && FONCTIONS[nom]) { prendre(); const a = somme(); attendre(')'); const f = FONCTIONS[nom]; return (v, c) => f(a(v, c)); }
+        if (appel && FONCTIONS_COLONNE[nom]) {
+          prendre(); const args = [somme()];
+          while (lire() && lire().k === 'sep') { prendre(); args.push(somme()); }
+          attendre(')');
+          const F = FONCTIONS_COLONNE[nom];
+          if (args.length !== F.nb) throw new Error(`${nom} attend ${F.nb} argument${F.nb > 1 ? 's' : ''}, séparés par « ; »${F.nb === 2 ? ' (par exemple ' + nom + '(y ; x))' : ''}`);
+          const id = noeuds++;
+          return (v, c) => {
+            if (!c || !c.rows) return NaN;
+            let vec = c.cache.get(id);
+            if (!vec) { vec = F.f(...args.map(a => c.rows.map((r, i) => a(r, { ...c, i })))); c.cache.set(id, vec); }
+            return vec[c.i];
+          };
         }
         if (noms.includes(t.v)) { utilise.add(t.v); return v => v[t.v]; }
         if (t.v === 'pi' || t.v === 'π') return () => Math.PI;
@@ -79,11 +135,9 @@ export function evaluerColonnes(colonnes, lignes) {
     const avant = colonnes.slice(0, j).map(k => k.nom).filter(n => n);
     const comp = compilerFormule(c.formule, avant);
     if (!comp.ok) { valeurs.push(lignes.map(() => NaN)); erreurs.push(comp.erreur); return; }
-    valeurs.push(lignes.map((_, i) => {
-      const v = {}; for (let k = 0; k < j; k++) if (colonnes[k].nom) v[colonnes[k].nom] = valeurs[k][i];
-      const r = comp.evaluer(v);
-      return Number.isFinite(r) ? r : NaN;
-    }));
+    const rows = lignes.map((_, i) => { const v = {}; for (let k = 0; k < j; k++) if (colonnes[k].nom) v[colonnes[k].nom] = valeurs[k][i]; return v; });
+    const cache = new Map();   // résultats des fonctions de colonne (deriv, integ…), calculés une fois par colonne
+    valeurs.push(rows.map((v, i) => { const r = comp.evaluer(v, { rows, i, cache }); return Number.isFinite(r) ? r : NaN; }));
     erreurs.push('');
   });
   return { valeurs, erreurs };

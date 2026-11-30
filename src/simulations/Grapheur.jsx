@@ -315,7 +315,7 @@ function hypotheses(id, s, m, plage) {
 }
 
 // ── Tableau de données ─────────────────────────────────────────────────────────────────────────
-function Tableau({ colonnes, lignes, valeurs, erreurs, editable, onCellule, onEntete, onAjouter, onSupprimer, onAjouterColonne, onSupprimerColonne }) {
+function Tableau({ colonnes, lignes, valeurs, erreurs, editable, onCellule, onEntete, onAjouter, onSupprimer, onAjouterColonne, onSupprimerColonne, onPreset }) {
   return (
     <div className="gr-tableau-zone">
       <table className="gr-tableau" data-tableau-donnees="1">
@@ -354,6 +354,10 @@ function Tableau({ colonnes, lignes, valeurs, erreurs, editable, onCellule, onEn
         <button onClick={onAjouter} style={stylePetitBouton(false, '#1a7abf')}>+ Ligne</button>
         <button onClick={() => onAjouterColonne(false)} style={stylePetitBouton(false, '#1a7abf')}>+ Colonne</button>
         <button onClick={() => onAjouterColonne(true)} style={stylePetitBouton(false, VIOLET)} title="Une colonne calculée à partir des autres, par une formule">+ Colonne calculée</button>
+        <select aria-label="Ajouter une grandeur calculée prête à l’emploi" value="" onChange={ev => { if (ev.target.value) onPreset(ev.target.value); }} className="gr-select gr-select-preset">
+          <option value="">+ Grandeur prête à l’emploi…</option>
+          {PRESETS.map(([k, nom]) => <option key={k} value={k}>{nom}</option>)}
+        </select>
       </div>}
     </div>
   );
@@ -495,6 +499,9 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
   );
 }
 
+// Grandeurs calculées prêtes à l'emploi : elles s'appliquent à l'ordonnée (y) et à l'abscisse (x) du graphique ; la formule créée reste modifiable
+const PRESETS = [['deriv', 'Dérivée de y par rapport à x'], ['deriv2', 'Dérivée seconde de y par rapport à x'], ['integ', 'Intégrale de y par rapport à x'],
+  ['cumul', 'Somme cumulée de y'], ['ecart', 'Écart de y à sa moyenne'], ['lisse', 'y lissée (moyenne sur 3 points)'], ['inv', 'Inverse de y']];
 const PREMIERES_LETTRES = ['x', 'y', 'z', 't', 'u', 'v', 'w', 'p', 'q', 'r', 's', 'a', 'b', 'c'];
 const departDe = ex => ({ colonnes: ex.colonnes, lignes: ex.lignes, modele: ex.modele, ix: 0, iy: 1, iu: -1, logx: false, logy: false, yEch: '',
   courbes: ex.courbes || [], modeP: ex.modeP || 'nuage', ptsP: true, bmin: '', bmax: '', modelOuvert: undefined });
@@ -568,6 +575,22 @@ export function SimulationGrapheur() {
   });
   const supprimerColonne = j => maj(e => ({ colonnes: e.colonnes.filter((_, a) => a !== j), lignes: e.lignes.map(l => l.filter((_, a) => a !== j)), ix: 0, iy: Math.min(1, e.colonnes.length - 2), iu: -1, modele: 'aucun', courbes: [], bmin: '', bmax: '' }));
   const charger = ex => maj(() => departDe(ex));
+  const creerPreset = k => maj(e => {
+    const n = e.colonnes.length, Y = e.colonnes[Math.min(e.iy, n - 1)], X = e.colonnes[Math.min(e.ix, n - 1)];
+    const pris = new Set(e.colonnes.map(c => c.nom));
+    const unique = nom => { let a = nom, i = 2; while (pris.has(a)) a = nom + i++; return a; };
+    const y = Y.nom, x = X.nom, uy = Y.unite, ux = X.unite;
+    const def = {
+      deriv: { nom: `d${y}_d${x}`, formule: `deriv(${y} ; ${x})`, unite: uniteQuotient(uy, ux) },
+      deriv2: { nom: `d2${y}_d${x}2`, formule: `deriv2(${y} ; ${x})`, unite: unitePuissance(uy, ux, 2) },
+      integ: { nom: `int_${y}`, formule: `integ(${y} ; ${x})`, unite: [uy, ux].filter(Boolean).join('·') },
+      cumul: { nom: `cumul_${y}`, formule: `cumul(${y})`, unite: uy },
+      ecart: { nom: `${y}_ecart`, formule: `${y} - moy(${y})`, unite: uy },
+      lisse: { nom: `${y}_lisse`, formule: `lisse(${y})`, unite: uy },
+      inv: { nom: `inv_${y}`, formule: `1/${y}`, unite: '' },
+    }[k];
+    return { colonnes: [...e.colonnes, { nom: unique(def.nom), unite: def.unite || '', formule: def.formule }], lignes: e.lignes.map(l => [...l, '']) };
+  });
   const unitePente = uniteQuotient(cy.unite, cx.unite);
   const optionsCol = (avecAucune) => <>{avecAucune && <option value={-1}>aucune</option>}{colonnes.map((c, j) => <option key={j} value={j}>{c.nom || `colonne ${j + 1}`}</option>)}</>;
   const lignePoint = (nom, p) => <div>{nom} : {cx.nom}{NBSP}={NBSP}{ecrire(p.x, 4)}{unite(cx.unite)} ; {p.nom}{NBSP}={NBSP}{ecrire(p.y, 4)}{unite(p.unite)}
@@ -592,6 +615,7 @@ export function SimulationGrapheur() {
       {ouvert.aide && <div className="gr-aide">
         <p><strong>Colonne calculée</strong> : cliquez sur « + Colonne calculée » puis écrivez une formule avec les noms des colonnes situées à sa gauche, par exemple <code>ln(U)</code>, <code>m*g*h</code> ou <code>sqrt(x^2+y^2)</code>.</p>
         <p>Opérations : <code>+ − * / ^</code> et parenthèses. Fonctions : <code>log</code> (décimal), <code>ln</code>, <code>exp</code>, <code>sqrt</code>, <code>abs</code>, <code>sin</code>, <code>cos</code>, <code>tan</code> (en radians), constante <code>pi</code>. La virgule ou le point sont acceptés pour les décimales.</p>
+        <p><strong>Grandeurs prêtes à l’emploi</strong> : le menu « + Grandeur prête à l’emploi… » crée une colonne calculée à partir de l’ordonnée et de l’abscisse du graphique : dérivée, dérivée seconde, intégrale, somme cumulée, écart à la moyenne, lissage, inverse. Vous pouvez aussi écrire vous-même ces fonctions dans une formule, arguments séparés par « ; » : <code>deriv(z ; t)</code>, <code>deriv2(z ; t)</code>, <code>integ(U*I ; t)</code>, <code>cumul(y)</code>, <code>lisse(y)</code>, <code>moy(y)</code>, <code>somme(y)</code>, <code>ecart(y)</code> (écart-type), <code>min(y)</code>, <code>max(y)</code>. Exemple : <code>y - moy(y)</code>.</p>
         <p><strong>Graphique</strong> : « Réticule » donne les coordonnées d’un point ; un premier clic pose le point A, un second le point B, et l’outil donne les écarts Δx et Δy entre A et B. « Tangente » trace la tangente au modèle (ou aux points voisins s’il n’y a pas de modèle). Pour afficher des barres d’incertitude, mettez les incertitudes dans une colonne et choisissez-la sous le tableau.</p>
         <p><strong>Courbes et affichage</strong> : choisissez pour chaque courbe sa représentation (nuage de points, segments, courbe lissée, histogramme). Avec « + Ajouter une courbe », tracez une autre grandeur du tableau : sur le même graphique (axe de gauche ou de droite) ou dans un graphique placé en dessous.</p>
         <p><strong>Modélisation</strong> : ce bloc se replie. Vous pouvez y limiter le calcul du modèle à une plage de x (par exemple la zone où la relation est linéaire).</p>
@@ -607,7 +631,9 @@ export function SimulationGrapheur() {
                 onEntete={(j, p) => maj(e => ({ colonnes: e.colonnes.map((c, a) => (a === j ? { ...c, ...p } : c)) }))}
                 onAjouter={() => maj(e => ({ lignes: [...e.lignes, e.colonnes.map(() => '')] }))}
                 onSupprimer={i => maj(e => ({ lignes: e.lignes.filter((_, a) => a !== i) }))}
-                onAjouterColonne={ajouterColonne} onSupprimerColonne={supprimerColonne}/>
+                onAjouterColonne={ajouterColonne} onSupprimerColonne={supprimerColonne} onPreset={creerPreset}/>
+              {colonnes.some(c => /deriv/.test(c.formule || '')) && <div className="gr-note">Dérivée numérique : calculée avec les points voisins (différence centrée), elle amplifie le bruit de mesure ; la dérivée seconde plus encore. Les extrémités sont moins précises. Une valeur lue sur la courbe dérivée est une estimation.</div>}
+              {colonnes.some(c => /integ|cumul/.test(c.formule || '')) && <div className="gr-note">Intégrale : méthode des trapèzes à partir du plus petit x, avec la valeur 0 au départ (la constante d’intégration est choisie nulle). La somme cumulée suit l’ordre des lignes.</div>}
               {nc > 2 && <div className="gr-choix-axes">
                 <label>Abscisse : <select value={ix} onChange={ev => maj(() => ({ ix: Number(ev.target.value), bmin: '', bmax: '' }))}>{optionsCol(false)}</select></label>
                 <label>Ordonnée : <select value={iy} onChange={ev => maj(() => ({ iy: Number(ev.target.value) }))}>{optionsCol(false)}</select></label>

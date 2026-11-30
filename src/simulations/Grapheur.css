@@ -113,3 +113,5 @@
 .gr-resultats { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d5dfeb; }
 .gr-mesure { margin-top: 4px; padding-top: 4px; border-top: 1px solid #cbd5e1; }
 @media (max-width: 480px) { .gr-bornes-champs .gr-in-cel { width: 78px; max-width: 78px; } }
+
+.gr-select-preset { font-size: 13.5px; padding: 5px 8px; }
