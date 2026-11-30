@@ -99,3 +99,61 @@
 .tb-tracer-guide { margin: 0; padding: 8px 10px; background: #fef9c3; border: 1.5px solid #eab308; border-radius: 8px; font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 @media (min-width: 901px) { .tb-zone.tb-decale { margin-right: 346px; } }
 @media (max-width: 560px) { .tb-lateral-choix { max-height: 36vh; } }
+
+/* graphiques posés sur la feuille (sous les en-têtes figés, au-dessus des cellules) */
+.tb-objets { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: visible; z-index: 2; }
+.tb-graph { position: absolute; box-sizing: border-box; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; box-shadow: 0 1px 4px rgba(15, 23, 42, .12); display: flex; flex-direction: column; overflow: visible; cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; }
+.tb-graph:focus { outline: none; }
+.tb-graph-choisi { border: 2px solid #1a7abf; box-shadow: 0 4px 14px rgba(26, 122, 191, .25); }
+.tb-graph-bornes, .tb-graph-bornes .tb-graph-svg { cursor: crosshair; }
+.tb-graph-titre { font-weight: 700; font-size: 14px; text-align: center; padding: 4px 8px 0; height: 22px; line-height: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #0f172a; }
+.tb-graph-legende { display: flex; flex-wrap: nowrap; gap: 12px; justify-content: center; font-size: 11.5px; height: 20px; line-height: 20px; overflow: hidden; white-space: nowrap; }
+.tb-graph-legende span span { color: #334155; }
+.tb-graph-svg { width: 100%; max-width: none; height: auto; border: 0; border-radius: 0; display: block; }
+.tb-graph-res { font-size: 11.5px; line-height: 16px; padding: 2px 8px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-graph-res div { overflow: hidden; text-overflow: ellipsis; }
+.tb-graph-vide { display: flex; align-items: center; justify-content: center; text-align: center; color: #64748b; font-size: 13px; padding: 10px; box-sizing: border-box; }
+.tb-graph-outils { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; z-index: 1; }
+.tb-graph-outils button { height: 28px; min-width: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; font-size: 13px; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
+.tb-graph-outils button:hover { background: #e0f2fe; }
+.tb-graph-poignee { position: absolute; width: 12px; height: 12px; background: #1a7abf; border: 2px solid #fff; border-radius: 3px; touch-action: none; }
+.tb-graph-p-l { right: -8px; top: calc(50% - 6px); cursor: ew-resize; }
+.tb-graph-p-h { bottom: -8px; left: calc(50% - 6px); cursor: ns-resize; }
+.tb-graph-p-lh { right: -8px; bottom: -8px; cursor: nwse-resize; }
+
+/* éditeur de graphique (panneau latéral) */
+@media (min-width: 901px) { .tb-lateral-large { width: 380px; } .tb-zone.tb-decale { margin-right: 396px; } }
+.tb-ge { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.tb-ge-titre { font-size: 15px; }
+.tb-ge-onglets { display: flex; border-bottom: 1px solid #e2e8f0; gap: 2px; }
+.tb-ge-onglets button { flex: 1; border: none; background: none; padding: 8px 4px; font: inherit; font-weight: 600; color: #475569; cursor: pointer; border-bottom: 3px solid transparent; }
+.tb-ge-onglets button.tb-ge-on { color: #1a7abf; border-bottom-color: #1a7abf; }
+.tb-ge-corps { display: flex; flex-direction: column; gap: 10px; }
+.tb-ge-champ { display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: #334155; }
+.tb-ge-champ .gr-in, .tb-ge-champ .gr-select { font-weight: 400; }
+.tb-ge-plage { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-weight: 400; }
+.tb-ge-plage .gr-in { width: 120px; }
+.tb-ge-plage button, .tb-ge-ajout { padding: 5px 9px; border-radius: 8px; border: 1.5px solid #1a7abf; background: #fff; font-weight: 700; cursor: pointer; font-size: 13px; }
+.tb-ge-plage button.tb-actif, .tb-ge-ajout.tb-actif { background: #1a7abf; color: #fff; }
+.tb-ge-ajout { align-self: flex-start; }
+.tb-ge-faux { border-color: #dc2626 !important; background: #fef2f2; }
+.tb-ge-serie { display: grid; grid-template-columns: 18px 1fr auto; gap: 4px 6px; align-items: center; padding: 6px; border: 1px solid #e2e8f0; border-radius: 8px; font-weight: 400; }
+.tb-ge-serie .tb-ge-plage { grid-column: 2 / 4; }
+.tb-ge-serie .gr-select { grid-column: 2 / 3; justify-self: start; font-size: 13px; padding: 3px 6px; }
+.tb-ge-serie .tb-ge-x { grid-column: 3; grid-row: 1; }
+.tb-ge-pastille { font-size: 15px; }
+.tb-ge-nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.tb-ge-x { border: none; background: transparent; cursor: pointer; font-size: 14px; width: 26px; height: 26px; border-radius: 6px; }
+.tb-ge-x:hover { background: #fee2e2; }
+.tb-ge-case { display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px; }
+.tb-ge-bloc { border-top: 1px solid #e2e8f0; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.tb-ge-sous { font-weight: 700; }
+.tb-ge-modele { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.tb-ge-borne { width: 70px !important; }
+.tb-ge-details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #334155; }
+.tb-ge .gr-resultat { margin: 0; }
+.tb-ge-actions { border-top: 1px solid #e2e8f0; padding-top: 8px; flex-wrap: wrap; }
+.tb-lateral-large { max-height: min(78vh, 720px); }
+@media print { .tb-graph-outils, .tb-graph-poignee { display: none; } }
+.tb-objets-transparents .tb-graph { opacity: .35; pointer-events: none; }
+@media (max-width: 560px) { .tb-lateral-large { max-height: 48vh; } .tb-graph-outils button { height: 32px; } }

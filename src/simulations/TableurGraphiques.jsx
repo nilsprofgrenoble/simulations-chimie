@@ -1,0 +1,212 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  TABLEUR — GRAPHIQUES POSÉS SUR LA FEUILLE ET LEUR ÉDITEUR (dans l'esprit de Google Sheets)
+//  • ObjetGraphique : le graphique sur la feuille (déplacer, redimensionner, supprimer, modifier).
+//  • EditeurGraphique : panneau latéral « Configurer / Personnaliser / Modéliser ».
+//    « Modéliser » reprend les outils du grapheur : modèles sur une partie des points, incertitudes-types,
+//    écarts, hypothèses, intersection de deux droites (dosage conductimétrique).
+//  Données et calculs : tableurGraphiques.js (testé). Dessin : Graphique du grapheur (mêmes conventions).
+// ════════════════════════════════════════════════════════════════════════════
+import { useState, useRef } from 'react';
+import { Graphique, PanneauResultat, PanneauIntersection, HypothesesModele, Residus } from './Grapheur';
+import { TYPES_GRAPHIQUE, MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
+import { ecrire, ecrireAvecIncertitude } from './grapheurModele';
+
+const nomAxe = c => (c.unite ? `${c.nom} (${c.unite})` : c.nom);
+const SYMBOLES = ['●', '■', '◆', '▲'];
+const NOM_MODELE = Object.fromEntries(MODELES_GRAPHIQUE);
+export const LARGEUR_MIN_G = 240, HAUTEUR_MIN_G = 180;
+
+// Courbes au format du Graphique du grapheur
+function courbesDe(g, calc) {
+  return calc.series.filter(sr => sr.cy && sr.s.x.length).map((sr, i) => ({
+    key: `s${sr.k}`, s: sr.s, c: { nom: sr.cy.nom, unite: sr.cy.unite }, cx: { nom: calc.cx.nom, unite: calc.cx.unite },
+    couleur: sr.couleur, forme: sr.k % 4, mode: g.type || 'nuage', pts: g.pts !== false, axe: sr.axe, principale: i === 0,
+    mods: sr.axe === 'd' ? sr.modeles.filter(t => t.m).map(t => ({ m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active })) : [],
+  }));
+}
+// Modèles des séries de l'axe de gauche : chacun dans sa couleur (ceux de l'axe de droite suivent la couleur de leur série)
+const modelesGauche = calc => calc.series.filter(sr => sr.cy && sr.axe !== 'd').flatMap(sr => sr.modeles).filter(t => t.m).map(t => ({ m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active, couleur: t.couleur }));
+// Paramètres d'un modèle, en court (légende sous le graphique)
+function resumeModele(id, m) {
+  const e = v => ecrire(v, 3);
+  if (id === 'proportionnel') return `k = ${e(m.a)}`;
+  if (id === 'affine') return `a = ${e(m.a)} ; b = ${e(m.b)}${isFinite(m.r2) ? ` ; R² = ${ecrire(m.r2, 4)}` : ''}`;
+  if (id === 'parabole') return `a = ${e(m.p[0])} ; b = ${e(m.p[1])} ; c = ${e(m.p[2])}`;
+  if (id === 'exponentielle') return `A = ${e(m.A)} ; k = ${e(m.k)}`;
+  return `y₀ = ${e(m.y0)} ; A = ${e(m.A)} ; k = ${e(m.k)}`;
+}
+function lignesResultats(g, calc) {
+  if (g.res === false) return [];
+  const L = [];
+  calc.series.forEach(sr => sr.modeles.forEach(t => { if (t.m) L.push({ couleur: sr.axe === 'd' ? sr.couleur : t.couleur, texte: `${sr.cy ? sr.cy.nom : ''} — ${NOM_MODELE[t.id] || t.id} : ${resumeModele(t.id, t.m)}` }); }));
+  const it = calc.inter;
+  if (it && !it.parallele && isFinite(it.x)) L.push({ couleur: '#0f172a', texte: `Intersection : ${calc.cx.nom}* = ${ecrireAvecIncertitude(it.x, it.ux, calc.cx.unite)}`, fort: true });
+  return L;
+}
+
+// ── Le graphique sur la feuille ─────────────────────────────────────────────────────────────
+export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChoisir, onGeo, onModifier, onAction, onPoser }) {
+  const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
+  const glis = useRef(null);
+  const x = geo ? geo.x : g.x, y = geo ? geo.y : g.y, w = geo ? geo.w : g.w, h = geo ? geo.h : g.h;
+  const courbes = calc.vide ? [] : courbesDe(g, calc);
+  const legende = courbes.length > 1, res = lignesResultats(g, calc);
+  const hTitre = g.titre ? 26 : 0, hLeg = legende ? 20 : 0, hRes = res.length ? res.length * 16 + 6 : 0;
+  const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes), wSvg = Math.max(160, w - 2);
+  const debut = (ev, mode) => {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    ev.stopPropagation();
+    if (bornes && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
+    onChoisir();
+    glis.current = { mode, x0: ev.clientX, y0: ev.clientY, g0: { x: g.x, y: g.y, w: g.w, h: g.h }, bouge: false };
+    try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch { /* rien */ }
+  };
+  const bouger = ev => {
+    const q = glis.current; if (!q) return;
+    const dx = (ev.clientX - q.x0) / (z || 1), dy = (ev.clientY - q.y0) / (z || 1);
+    if (!q.bouge && Math.hypot(dx, dy) < 3) return;
+    q.bouge = true;
+    setGeo(q.mode === 'deplacer' ? { ...q.g0, x: Math.max(0, Math.round(q.g0.x + dx)), y: Math.max(0, Math.round(q.g0.y + dy)) }
+      : { ...q.g0, w: Math.max(LARGEUR_MIN_G, Math.round(q.g0.w + (q.mode !== 'h' ? dx : 0))), h: Math.max(HAUTEUR_MIN_G, Math.round(q.g0.h + (q.mode !== 'l' ? dy : 0))) });
+  };
+  const fin = () => { const q = glis.current; glis.current = null; if (q && q.bouge && geo) onGeo(geo); setGeo(null); };
+  const clavier = ev => {
+    if (ev.ctrlKey || ev.metaKey) return;   // Ctrl+Z, Ctrl+Y… : gérés par le tableur
+    ev.stopPropagation();
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); onAction('supprimer'); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); onModifier(); }
+    else if (ev.key.startsWith('Arrow')) {
+      ev.preventDefault();
+      const p = ev.shiftKey ? 20 : 4, d = { ArrowLeft: [-p, 0], ArrowRight: [p, 0], ArrowUp: [0, -p], ArrowDown: [0, p] }[ev.key];
+      onGeo({ x: Math.max(0, g.x + d[0]), y: Math.max(0, g.y + d[1]), w: g.w, h: g.h });
+    }
+  };
+  return (
+    <div className={'tb-graph' + (choisi ? ' tb-graph-choisi' : '') + (bornes ? ' tb-graph-bornes' : '')} data-tb-graphique={g.id} tabIndex={0} role="group"
+      aria-label={`Graphique${g.titre ? ' « ' + g.titre + ' »' : ''} : Entrée pour le modifier, Suppr pour le supprimer, flèches pour le déplacer`}
+      style={{ left: x, top: y, width: w, height: h }}
+      onPointerDown={ev => debut(ev, 'deplacer')} onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin}
+      onMouseDown={ev => ev.stopPropagation()} onDoubleClick={ev => { ev.stopPropagation(); onModifier(); }} onKeyDown={clavier}
+      onCopy={ev => ev.stopPropagation()} onPaste={ev => ev.stopPropagation()} onCut={ev => ev.stopPropagation()}>
+      {g.titre && <div className="tb-graph-titre">{g.titre}</div>}
+      {legende && <div className="tb-graph-legende">{courbes.map(c => <span key={c.key} style={{ color: c.couleur }}>{SYMBOLES[c.forme]} <span>{nomAxe(c.c)}{c.axe === 'd' ? ' (axe de droite)' : ''}</span></span>)}</div>}
+      {calc.vide ? <div className="tb-graph-vide" style={{ height: hSvg }}>{edite ? 'Choisissez les données dans l’éditeur, à droite : la plage de l’axe horizontal (X) et au moins une série.' : 'Graphique sans données : double-cliquez pour choisir les colonnes.'}</div>
+        : <Graphique gid={gid} courbes={courbes} modele={null} bornes={null} supModeles={modelesGauche(calc)}
+          inter={calc.inter && !calc.inter.parallele && isFinite(calc.inter.x) ? { x: calc.inter.x, y: calc.inter.y, texte: `${calc.cx.nom}* = ${ecrire(calc.inter.x, 4)}` } : null}
+          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={bornes ? 'bornes' : null} aimant={false}
+          onPoser={pt => onPoser && onPoser(pt.x)} onSurvol={() => {}} largeur={wSvg} hauteur={hSvg}
+          titreX={g.tx || ''} titreY={g.ty || ''} classe="tb-graph-svg"/>}
+      {res.length > 0 && <div className="tb-graph-res">{res.map((r, k) => <div key={k} style={{ color: r.couleur, fontWeight: r.fort ? 700 : 400 }}>{r.texte}</div>)}</div>}
+      {choisi && <>
+        <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
+          <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique">✎ Modifier</button>
+          <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte" aria-label="Envoyer au rapport">📄</button>
+          <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur">↗</button>
+          <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique">🗑</button>
+        </div>
+        <span className="tb-graph-poignee tb-graph-p-l" onPointerDown={ev => debut(ev, 'l')} aria-hidden="true"/>
+        <span className="tb-graph-poignee tb-graph-p-h" onPointerDown={ev => debut(ev, 'h')} aria-hidden="true"/>
+        <span className="tb-graph-poignee tb-graph-p-lh" onPointerDown={ev => debut(ev, 'lh')} aria-hidden="true"/>
+      </>}
+    </div>
+  );
+}
+
+// ── L'éditeur (panneau latéral) ────────────────────────────────────────────────────────────
+function ChampPlage({ valeur, onChange, onChoisir, actif, label }) {
+  const ok = !valeur || !!lirePlage(valeur);
+  return <span className="tb-ge-plage">
+    <input className={'gr-in' + (ok ? '' : ' tb-ge-faux')} value={valeur || ''} onChange={e => onChange(e.target.value.toUpperCase())} aria-label={label} placeholder="ex. A1:A12" spellCheck={false}/>
+    <button type="button" className={actif ? 'tb-actif' : ''} onClick={onChoisir} title="Sélectionner la plage dans le tableau (cliqué-glissé)" aria-label={`${label} : sélectionner dans le tableau`}>▦</button>
+  </span>;
+}
+
+export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, setBornesCible, onAction }) {
+  const [onglet, setOnglet] = useState('configurer');
+  const majSerie = (k, p) => maj(e => ({ s: e.s.map((x, j) => (j === k ? { ...x, ...p } : x)) }));
+  const majModele = (k, j, p) => maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).map((m, b) => (b === j ? { ...m, ...p } : m)) } : x)) }));
+  const nbModeles = calc.series.reduce((n, sr) => n + sr.modeles.filter(t => t.m).length, 0);
+  const nomSerie = sr => (sr.cy ? nomAxe(sr.cy) : 'série sans données');
+  const tousI = calc.tous.map(t => ({ ...t, nom: `${calc.series[t.k].cy ? calc.series[t.k].cy.nom : 'série ' + (t.k + 1)} — modèle ${t.j + 1}` }));
+  const iA = tousI.findIndex(t => t.cle === calc.iA), iB = tousI.findIndex(t => t.cle === calc.iB);
+  const eligiblesI = calc.eligibles.map(c => tousI.findIndex(t => t.cle === c));
+  return (
+    <div className="tb-ge" data-editeur-graphique="1">
+      <strong className="tb-ge-titre">📊 Éditeur de graphique</strong>
+      <div className="tb-ge-onglets" role="tablist">
+        {[['configurer', 'Configurer'], ['personnaliser', 'Personnaliser'], ['modeliser', `Modéliser${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
+          <button key={k} type="button" role="tab" aria-selected={onglet === k} className={onglet === k ? 'tb-ge-on' : ''} onClick={() => setOnglet(k)}>{t}</button>)}
+      </div>
+      {choix && <p className="tb-tracer-guide" role="status">👉 Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
+        <button type="button" onClick={() => setChoix(null)}>Annuler</button></p>}
+
+      {onglet === 'configurer' && <div className="tb-ge-corps">
+        <label className="tb-ge-champ">Type de graphique
+          <select className="gr-select" value={g.type || 'nuage'} onChange={e => maj({ type: e.target.value })}>{TYPES_GRAPHIQUE.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+        <div className="tb-ge-champ"><span>Axe horizontal (X){calc.cx && <span className="gr-note"> : {nomAxe(calc.cx)}</span>}</span>
+          <ChampPlage valeur={g.px} label="Plage de l’axe X" actif={choix === 'x'} onChange={v => maj({ px: v })} onChoisir={() => setChoix(choix === 'x' ? null : 'x')}/></div>
+        <div className="tb-ge-champ">Séries (axe vertical)
+          {(g.s || []).map((sr, k) => { const c = calc.series[k]; return <div key={k} className="tb-ge-serie" data-serie={k}>
+            <span className="tb-ge-pastille" style={{ color: c.couleur }} aria-hidden="true">{SYMBOLES[k % 4]}</span>
+            <span className="tb-ge-nom">{nomSerie(c)}{c.cy && <span className="gr-note"> · {c.s.x.length} point{c.s.x.length > 1 ? 's' : ''}</span>}</span>
+            <ChampPlage valeur={sr.p} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)}/>
+            <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">axe de gauche</option><option value="d">axe de droite</option></select>
+            <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série">✕</button>
+          </div>; })}
+          {(g.s || []).length < SERIES_MAX && <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Ajouter une série (sélection dans le tableau)</button>}
+        </div>
+        <label className="tb-ge-case"><input type="checkbox" checked={!!g.ent} onChange={e => maj({ ent: e.target.checked })}/> La 1re ligne de chaque plage contient le nom de la grandeur (en-tête), par exemple « V (mL) »</label>
+        <p className="gr-note">Les colonnes n’ont pas besoin d’être voisines : ajoutez-les une par une. Les valeurs sont associées ligne par ligne, dans l’ordre des plages.</p>
+      </div>}
+
+      {onglet === 'personnaliser' && <div className="tb-ge-corps">
+        <label className="tb-ge-champ">Titre du graphique<input className="gr-in" value={g.titre || ''} onChange={e => maj({ titre: e.target.value.slice(0, 80) })} placeholder="(aucun)"/></label>
+        <label className="tb-ge-champ">Titre de l’axe horizontal<input className="gr-in" value={g.tx || ''} onChange={e => maj({ tx: e.target.value.slice(0, 60) })} placeholder={calc.cx ? nomAxe(calc.cx) + ' (automatique)' : 'automatique'}/></label>
+        <label className="tb-ge-champ">Titre de l’axe vertical<input className="gr-in" value={g.ty || ''} onChange={e => maj({ ty: e.target.value.slice(0, 60) })} placeholder="automatique (nom et unité)"/></label>
+        <label className="tb-ge-case"><input type="checkbox" checked={!!g.logx} onChange={e => maj({ logx: e.target.checked })}/> Axe horizontal en échelle logarithmique</label>
+        <label className="tb-ge-case"><input type="checkbox" checked={!!g.logy} onChange={e => maj({ logy: e.target.checked })}/> Axe vertical (gauche) en échelle logarithmique</label>
+        {['segments', 'lissee'].includes(g.type) && <label className="tb-ge-case"><input type="checkbox" checked={g.pts !== false} onChange={e => maj({ pts: e.target.checked })}/> Afficher les points de mesure</label>}
+        <label className="tb-ge-case"><input type="checkbox" checked={g.res !== false} onChange={e => maj({ res: e.target.checked })}/> Écrire les résultats de la modélisation sous le graphique</label>
+        <label className="tb-ge-champ">Taille
+          <span className="tb-ge-plage">{[['Petit', 360, 260], ['Moyen', 460, 320], ['Grand', 620, 420]].map(([t, w, h]) => <button key={t} type="button" onClick={() => maj({ w, h })}>{t}</button>)}</span></label>
+      </div>}
+
+      {onglet === 'modeliser' && <div className="tb-ge-corps">
+        <p className="gr-note">Ajustez un modèle sur tout ou partie des points d’une série. Exemple, dosage conductimétrique : deux modèles affines sur la même série, un avant et un après l’équivalence ; leur intersection donne le volume équivalent, avec son incertitude.</p>
+        {calc.vide && <p className="gr-avert">Choisissez d’abord les données (onglet « Configurer »).</p>}
+        {calc.series.map((sr, k) => sr.cy && sr.s.x.length > 0 && <div key={k} className="tb-ge-bloc" data-modeles-serie={k}>
+          <div className="tb-ge-sous" style={{ color: sr.couleur }}>{SYMBOLES[k % 4]} {nomSerie(sr)}</div>
+          {sr.modeles.map(t => { const j = t.j, cible = `${k}:${j}`, m = (g.s[k].ms || [])[j]; return <div key={j} className="tb-ge-modele" data-modele={cible} style={{ borderLeft: `4px solid ${sr.axe === 'd' ? sr.couleur : t.couleur}` }}>
+            <div className="tb-ge-plage">
+              <select className="gr-select" value={m.modele} onChange={e => majModele(k, j, { modele: e.target.value })} aria-label={`Modèle ${j + 1} de ${sr.cy.nom}`}>{MODELES_GRAPHIQUE.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
+              <button type="button" className="tb-ge-x" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle">✕</button>
+            </div>
+            <div className="tb-ge-plage">points de {calc.cx.nom} =
+              <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
+              <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/>
+              <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Cliquer deux fois sur le graphique : début puis fin de la plage">📍 Sur le graphique</button>
+            </div>
+            {bornesCible === cible && <p className="tb-tracer-guide">👉 Cliquez sur le graphique au <b>début</b> puis à la <b>fin</b> de la zone de points à modéliser.</p>}
+            <p className="gr-note">{t.pl.active ? `${t.pl.sous.x.length} point${t.pl.sous.x.length > 1 ? 's' : ''} sur ${sr.s.x.length} utilisés.` : `Tous les points (${sr.s.x.length}) sont utilisés. Laissez vide pour tout prendre.`}</p>
+            {t.m ? <>
+              <PanneauResultat id={t.id} modele={t.m} cx={calc.cx} cy={sr.cy} titre={`Résultat — modèle ${j + 1}`} couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
+              <details className="tb-ge-details"><summary>Écarts au modèle et hypothèses du calcul</summary>
+                <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={calc.cx} cy={sr.cy} logx={!!g.logx}/>
+                <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
+              </details>
+            </> : <p className="gr-avert">Pas assez de points dans cette plage pour ce modèle.</p>}
+          </div>; })}
+          {sr.modeles.length < MODELES_PAR_SERIE && <button type="button" className="tb-ge-ajout" onClick={() => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: 'affine', bmin: '', bmax: '' }] })}>＋ Ajouter un modèle à {sr.cy.nom}</button>}
+        </div>)}
+        {eligiblesI.length >= 2 && iA >= 0 && iB >= 0 && calc.inter && <PanneauIntersection tous={tousI} iA={iA} iB={iB} eligibles={eligiblesI} croisement={calc.inter}
+          cx={calc.cx} cy={calc.series[tousI[iA].k].cy} s={calc.series[tousI[iA].k].s} onChoix={(a, b) => maj({ inter: [tousI[a].cle, tousI[b].cle] })}/>}
+      </div>}
+
+      <div className="tb-tracer-btn tb-ge-actions">
+        <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte">📄 Rapport</button>
+        <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur">↗ Grapheur</button>
+        <button type="button" onClick={() => onAction('supprimer')}>🗑 Supprimer</button>
+      </div>
+    </div>
+  );
+}
