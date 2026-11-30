@@ -1,4 +1,5 @@
-import { useState, useRef, useMemo } from "react";
+import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { cardStyle, useEtatPersistant, styleBouton, stylePetitBouton, styleBoite, LigneMesure, avecIndices } from "../commun";
 import {
   lireNombre, ecrire, lectureInverse, ecrireAvecIncertitude, uniteQuotient, diagnostics, testDispersion, analyserTexte,
@@ -925,7 +926,8 @@ function GrapheurPartage({ id, onOuvrir }) {
 }
 export function SimulationGrapheur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);
-  const [ouvert, setOuvert] = useState(null);   // identifiant de la fenêtre partagée ouverte (null : Mon grapheur)
+  const [ouvert, setOuvert] = useState(() => lireOuverture());   // fenêtre demandée depuis « Mes documents » (sinon null)
+  useEffect(() => { effacerOuverture(); }, []);   // identifiant de la fenêtre partagée ouverte (null : Mon grapheur)
   if (eleve && ouvert) return <GrapheurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
   return <GrapheurLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
 }

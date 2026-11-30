@@ -11,7 +11,7 @@
 // Leur interrupteur général est dans src/simulations/jeuxVisibles.js (le jeu 113, Percutaféine, y est ouvert à tous exprès).
 export const JEUX_BROUILLON = [81];
 
-// Outils (menu « Outils », visible du seul administrateur) : 124 Grapheur de mesures, 324 Tableur, 325 Traitement de texte.
-export const OUTILS_BROUILLON = [124, 324, 325];
+// Outils (menu « Outils », visible du seul administrateur) : 124 Grapheur de mesures, 324 Tableur, 325 Traitement de texte, 326 Mes documents.
+export const OUTILS_BROUILLON = [124, 324, 325, 326];
 
 export const SIMS_BROUILLON = [...JEUX_BROUILLON, ...OUTILS_BROUILLON];

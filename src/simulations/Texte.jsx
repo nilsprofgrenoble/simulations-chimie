@@ -1,3 +1,4 @@
+import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
@@ -228,7 +229,8 @@ function TextePartage({ id, onOuvrir }) {
 }
 export function SimulationTexte() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);
-  const [ouvert, setOuvert] = useState(null);
+  const [ouvert, setOuvert] = useState(() => lireOuverture());   // fenêtre demandée depuis « Mes documents » (sinon null)
+  useEffect(() => { effacerOuverture(); }, []);
   if (eleve && ouvert) return <TextePartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
   return <TexteLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
 }

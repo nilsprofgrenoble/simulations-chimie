@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { statutDevoir, enRetard, resumeSuivi, versChampDate, depuisChampDate, actifMaintenant, filtrerSuivi, copieVoisine } from './devoirsClasse.js';
+import { statutDevoir, enRetard, resumeSuivi, versChampDate, depuisChampDate, actifMaintenant, filtrerSuivi, copieVoisine, etatDevoirEleve } from './devoirsClasse.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 ok(statutDevoir({ copie: null }) === 'absent', 'absent');
 ok(statutDevoir({ copie: 'x', version: 1 }) === 'ouvert' && statutDevoir({ copie: 'x', version: 4 }) === 'en_cours', 'ouvert / en cours');
@@ -18,4 +18,5 @@ ok(copieVoisine(L, 'a', 1) === 'b' && copieVoisine(L, 'b', -1) === 'a' && copieV
 ok(copieVoisine(L, 'zzz', 1) === 'a' && copieVoisine([{ copie: null }], 'a', 1) === null, 'copie voisine sans position / sans copie');
 const t0 = Date.parse('2026-01-02T10:10:00Z');
 ok(actifMaintenant({ copie: 'a', maj: '2026-01-02T10:09:00Z' }, t0) && !actifMaintenant({ copie: 'a', maj: '2026-01-02T10:00:00Z' }, t0) && !actifMaintenant({ copie: 'a', maj: '2026-01-02T10:09:30Z', rendu_le: '2026-01-02T10:09:40Z' }, t0) && !actifMaintenant({ copie: null }, t0), 'actif maintenant');
+ok(etatDevoirEleve({}) === 'afaire' && etatDevoirEleve({ rendu_le: '2026-01-02T10:00:00Z' }) === 'rendu' && etatDevoirEleve({ rendu_le: '2026-01-02T10:00:00Z', retour_le: '2026-01-03T10:00:00Z' }) === 'corrige' && etatDevoirEleve({ retour_le: '2026-01-03T10:00:00Z' }) === 'renvoye', 'état d’un devoir vu par l’élève');
 console.log(`devoirsClasse : ${n} vérifications réussies`);
