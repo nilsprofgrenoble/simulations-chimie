@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { calculer } from './tableurCalculs.js';
+import { lirePlage, ecrirePlage, enTetesProbables, lireColonne, graphiqueDepuisSelection, calculerGraphique, versGrapheur } from './tableurGraphiques.js';
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+ok(JSON.stringify(lirePlage('A1:C12')) === JSON.stringify({ c1: 0, l1: 0, c2: 2, l2: 11 }), 'plage A1:C12');
+ok(JSON.stringify(lirePlage('c12:a1')) === JSON.stringify({ c1: 0, l1: 0, c2: 2, l2: 11 }), 'plage inversée, minuscules');
+ok(lirePlage('A1:') === null && lirePlage('zz') === null && lirePlage('') === null, 'plages invalides');
+ok(ecrirePlage({ c1: 1, l1: 0, c2: 1, l2: 4 }) === 'B1:B5', 'écrire B1:B5');
+// dosage conductimétrique : V en A, une colonne de texte en B, σ en D (non voisine)
+const V = [0, 2, 4, 6, 8, 9, 10, 11, 12, 14, 16, 18, 20], S = [5.99, 4.93, 3.99, 3.22, 2.54, 2.30, 2.11, 2.27, 2.46, 2.83, 3.18, 3.48, 3.72];
+const cells = { A1: 'V (mL)', B1: 'remarque', D1: 'σ (mS/cm)', D2: '=1' };
+V.forEach((v, i) => { cells['A' + (i + 2)] = String(v); cells['D' + (i + 2)] = String(S[i]); });
+cells.B3 = 'trouble';
+const res = calculer(cells);
+ok(enTetesProbables(lirePlage('A1:D14'), res), 'en-têtes détectés');
+const col = lireColonne('D1:D14', res, true);
+ok(col.nom === 'σ' && col.unite === 'mS/cm' && col.v.length === 13 && col.v[0] === 5.99, 'colonne σ : nom, unité, valeurs');
+const g = graphiqueDepuisSelection(lirePlage('A1:D14'), res, { x: 10, y: 20 });
+ok(g.px === 'A1:A14' && g.s.length === 1 && g.s[0].p === 'D1:D14', 'depuis la sélection : x = A, série = D (B ignorée : pas de nombres) ' + JSON.stringify(g.s));
+g.s[0].ms = [{ modele: 'affine', bmin: '0', bmax: '8' }, { modele: 'affine', bmin: '12', bmax: '20' }];
+const k = calculerGraphique(g, res);
+ok(!k.vide && k.series[0].s.x.length === 13, '13 points');
+ok(k.series[0].modeles[0].m && k.series[0].modeles[0].pl.sous.x.length === 5, 'modèle 1 sur 5 points');
+ok(k.inter && !k.inter.parallele && Math.abs(k.inter.x - 8.93) < 0.05 && k.inter.ux > 0, 'intersection ≈ 8,9 mL (σ non corrigée) : ' + k.inter.x + ' ± ' + k.inter.ux);
+const e = versGrapheur(g, k);
+ok(e.colonnes.map(c => c.nom).join() === 'V,σ' && e.colonnes[1].unite === 'mS/cm' && e.lignes.length === 13 && e.modele === 'affine' && e.sup.length === 1 && e.bmax === '8', 'vers le grapheur : colonnes, lignes, modèles');
+// sans en-têtes
+const g2 = { ...g, ent: false, px: 'A2:A14', s: [{ p: 'D2:D14', axe: 'g', ms: [] }] };
+const k2 = calculerGraphique(g2, res);
+ok(k2.cx.nom === 'Colonne A' && k2.series[0].s.x.length === 13 && !k2.inter, 'sans en-têtes : noms de colonnes');
+console.log(`tableurGraphiques : ${n} vérifications réussies`);

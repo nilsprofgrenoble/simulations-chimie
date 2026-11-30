@@ -85,7 +85,7 @@ function axe(vals, log) {
 // ── Graphique ──────────────────────────────────────────────────────────────────────────────────
 // Un graphique peut porter plusieurs courbes (axe d'ordonnées de gauche ou de droite). Chaque courbe : { key, s, c (colonne), couleur, forme, mode, pts, axe, principale }.
 // Seule la courbe principale porte le modèle, les barres d'incertitude et la tangente.
-const W = 360, H = 270, ML = 46, MR = 12, MT = 12, MB = 42, MR_DROITE = 62;
+const W0 = 360, H0 = 270, ML = 46, MR = 12, MT = 12, MB = 42, MR_DROITE = 62;
 const MODES = [['nuage', 'Nuage de points'], ['segments', 'Segments'], ['lissee', 'Courbe lissée'], ['histogramme', 'Histogramme']];
 
 // Repère d'un point de mesure : rond, carré, losange, triangle (on ne distingue pas les courbes par la seule couleur)
@@ -97,8 +97,9 @@ function Marque({ forme, x, y, couleur, plein = true, r = 4 }) {
   return <circle cx={x} cy={y} r={r} fill={f} stroke={st} strokeWidth={sw}/>;
 }
 
-function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, lecture, onPoser, onSurvol }) {
+export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe }) {
   const ref = useRef(null);
+  const W = largeur || W0, H = hauteur || H0;   // dimensions : par défaut celles du grapheur ; le tableur passe la taille réelle (écritures de taille fixe)
   const logG = !!logy;                                     // l'échelle logarithmique en y ne concerne que l'axe de gauche
   const gauche = courbes.filter(c => c.axe !== 'd'), droite = courbes.filter(c => c.axe === 'd');
   const principale = courbes.find(c => c.principale);
@@ -185,10 +186,10 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
     ...courbes.flatMap(c => (c.mods || []).filter(q => q.active).map(q => ({ g: pxb(q.lo) ?? ML, d: pxb(q.hi) ?? (W - MRd), couleur: c.couleur })))];
 
   return (
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={resume} data-gr-graphe={gid} className={`gr-svg${actif ? ' gr-svg-actif' : ''}`} xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif"
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={resume} data-gr-graphe={gid} className={`gr-svg${actif ? ' gr-svg-actif' : ''}${classe ? ' ' + classe : ''}`} xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif"
       onPointerDown={ev => { if (!actif) return; const p = lire(ev); if (p) onPoser({ ...p, graphe: gid }); }}
       onPointerMove={ev => { if (ev.pointerType === 'mouse' && outil === 'reticule' && actif) { const p = lire(ev); onSurvol(p ? { ...p, graphe: gid } : null); } }}
-      onPointerLeave={() => onSurvol(null)}>
+      onPointerLeave={() => onSurvol && onSurvol(null)}>
       <rect x="0" y="0" width={W} height={H} fill="white"/>
       <clipPath id={`gr-zone-${gid}`}><rect x={ML} y={MT} width={W - ML - MRd} height={H - MT - MB}/></clipPath>
       {bandeG != null && bandeD != null && <rect x={Math.min(bandeG, bandeD)} y={MT} width={Math.abs(bandeD - bandeG)} height={H - MT - MB} fill="#fff7ed" clipPath={`url(#gr-zone-${gid})`}/>}
@@ -205,9 +206,9 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
       <line x1={ML} x2={W - MRd} y1={H - MB} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       {ay2 && <line x1={W - MRd} x2={W - MRd} y1={MT} y2={H - MB} stroke={coulTitre(droite)} strokeWidth="1.5"/>}
-      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{nomAxe(courbes[0].cx)}{logx ? ' — échelle log' : ''}</text>
-      <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre(nomsAxe(gauche) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
-      {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{nomsAxe(droite)}</text>}
+      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{titreX || nomAxe(courbes[0].cx)}{logx ? ' — échelle log' : ''}</text>
+      <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre((titreY || nomsAxe(gauche)) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{titreY || nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
+      {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(titreD || nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{titreD || nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
       {traitPlein && <path d={traitPlein} fill="none" stroke={ORANGE} strokeWidth="2.5" clipPath={`url(#gr-zone-${gid})`}/>}
       {tracesSup.map((t, k) => <g key={`ms${k}`}>
@@ -266,7 +267,7 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
 }
 
 // Écarts au modèle : un bâton par point, même échelle horizontale que le graphique ; bande ±2·s. Les points hors de la plage d'ajustement sont en gris.
-function Residus({ s, r, dedans, sr, cx, cy, logx }) {
+export function Residus({ s, r, dedans, sr, cx, cy, logx }) {
   const Wr = 360, Hr = 152, ml = 66, mr = 12, mt = 12, mb = 42;
   const idx = s.x.map((_, i) => i).filter(i => (!logx || s.x[i] > 0) && isFinite(r[i]));
   if (!idx.length) return null;
@@ -307,7 +308,7 @@ function parametres(id, m, cx, cy) {
   return { eq: `${cy.nom}${NBSP}=${NBSP}y₀${NBSP}+${NBSP}A${NBSP}×${NBSP}exp(k${NBSP}×${NBSP}${cx.nom})`,
     liste: [{ nom: 'y₀', val: m.y0, u: m.uy0, unite: uy }, { nom: 'A', val: m.A, u: m.uA, unite: uy }, { nom: 'k', val: m.k, u: m.uk, unite: unitePuissance('', ux, 1) }, tau] };
 }
-function PanneauResultat({ id, modele, cx, cy, titre = 'Résultat de l’ajustement', couleur = ORANGE }) {
+export function PanneauResultat({ id, modele, cx, cy, titre = 'Résultat de l’ajustement', couleur = ORANGE }) {
   const { eq, liste } = parametres(id, modele, cx, cy);
   return (
     <div className="gr-resultat" data-resultat="1">
@@ -424,6 +425,9 @@ function BandeauHypotheses({ liste }) {
     </div>
   );
 }
+
+// Hypothèses d'un modèle, sous forme de bandeau (utilisé aussi par les graphiques du tableur)
+export function HypothesesModele({ id, s, m, plage }) { return <BandeauHypotheses liste={hypotheses(id, s, m, plage)}/>; }
 
 // ── Import : collage depuis un tableur, ou fichier CSV / TXT ─────────────────────────────────────
 function Import({ onUtiliser, accueil = false }) {
@@ -599,7 +603,7 @@ const unite = (u) => (u ? NBSP + u : '');
 
 // Le grapheur lui-même : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte de l'élève, fenêtre partagée, ou copie lue par le professeur)
 // Intersection de deux modèles linéaires, avec son incertitude (grapheurCalculs.intersectionDroites)
-function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, cy, s, onChoix }) {
+export function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, cy, s, onChoix }) {
   const noms = k => `${tous[k].nom} (${tous[k].id === 'proportionnel' ? 'proportionnel' : 'affine'})`;
   const ma = tous[iA], mb = tous[iB];
   const partages = s.x.filter((_, i) => ma.pl.dedans[i] && mb.pl.dedans[i]).length;
@@ -848,7 +852,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         <div className="gr-accueil-format">
           <strong>Le bon format</strong> : la première ligne contient le nom de chaque grandeur, avec son unité entre parenthèses (par exemple <code>t (s)</code>, <code>U (V)</code>) ; ensuite, une ligne par mesure. Les colonnes sont séparées par une tabulation (c’est ce que fait un copier-coller depuis un tableur), un point-virgule ou une virgule ; les décimales s’écrivent avec une virgule ou un point.
           <pre>{'t (s)\tU (V)\n0\t5,02\n10\t3,04\n20\t1,83'}</pre>
-          Pour ne prendre que certaines colonnes d’un tableur (même non voisines), utilisez le bouton « 📈 Tracer » du tableur du site : il vous laisse choisir les colonnes.
+          Vous pouvez aussi tracer directement dans le tableur du site : sélectionnez vos colonnes puis bouton « 📊 Graphique » (avec modélisation).
         </div>
         <div className="gr-ligne-btn"><button onClick={() => setManuel(true)} style={stylePetitBouton(false, '#475569')}>✎ Saisir les valeurs à la main</button></div>
       </div> :
