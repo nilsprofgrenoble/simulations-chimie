@@ -94,6 +94,21 @@ const QUESTIONS_FLUIDES = [
   num('flu-pabs-eta', 'rendement', 2, 'Une pompe fournit à l’eau une puissance hydraulique de 1 500 W. Son rendement est η = 0,60.\nOn donne : η = \\frac{P_{hyd}}{P_{abs}}.\nCalcule la puissance électrique qu’elle absorbe.', 'W',
     () => 1500 / 0.60, 2500,
     'Relation : P_{abs} = \\frac{P_{hyd}}{η}\nCalcul : \\frac{1 500}{0,60} = 2 500 W\nLa pompe absorbe plus qu’elle ne fournit : on divise par η, on ne multiplie pas.'),
+  qcm('ql-flu-qm', 'debit-masse', 1, 'Un même débit volumique d’eau et d’huile (moins dense) traverse deux conduites. Quel fluide a le plus grand débit massique ?',
+    ['L’eau, plus dense', 'L’huile, car elle est plus légère', 'Les deux : le débit volumique est identique', 'On ne peut pas comparer sans les pressions'], 0,
+    'Le débit massique vaut q_m = ρ × q_V : à q_V égal, le fluide le plus dense a le plus grand débit massique.\nErreur fréquente : croire qu’un débit volumique égal impose un débit massique égal.'),
+  qcm('ql-flu-vit', 'debit-vitesse', 1, 'Une conduite se rétrécit. Le fluide est incompressible, en régime permanent. Que devient sa vitesse dans la partie étroite ?',
+    ['Elle augmente', 'Elle diminue à cause des frottements', 'Elle reste la même, car le débit est conservé', 'Elle ne dépend que de la masse volumique'], 0,
+    'Le débit volumique q_V = v × S est constant : si la section S diminue, la vitesse v augmente.\nErreur fréquente : confondre la conservation du débit avec la conservation de la vitesse.'),
+  qcm('ql-flu-pertes', 'bernoulli-pertes', 2, 'Dans une conduite horizontale de diamètre constant, comment évolue la pression le long de l’écoulement quand il y a des pertes de charge ?',
+    ['Elle diminue dans le sens de l’écoulement', 'Elle reste constante, car la vitesse est constante', 'Elle augmente dans le sens de l’écoulement', 'Elle dépend uniquement de l’altitude'], 0,
+    'Les frottements dissipent de l’énergie : la charge diminue. Comme la vitesse et l’altitude sont constantes, c’est la pression qui baisse.\nSans pertes, Bernoulli donnerait une pression constante : c’est le piège.'),
+  qcm('ql-flu-pompe', 'bernoulli-pompe', 2, 'Dans le théorème de Bernoulli généralisé, qu’apporte une pompe au fluide ?',
+    ['De l’énergie : elle augmente sa charge', 'De la masse : elle augmente sa masse volumique', 'Une perte de charge supplémentaire', 'Uniquement de la vitesse, sans effet sur la pression'], 0,
+    'La pompe fournit au fluide de l’énergie mécanique, qui apparaît comme un gain de charge (pression, vitesse ou altitude).\nUne vanne ou un coude, eux, ajoutent des pertes de charge.'),
+  qcm('ql-flu-puiss', 'puissance', 2, 'Pourquoi la puissance absorbée par une pompe est-elle supérieure à sa puissance hydraulique ?',
+    ['À cause des pertes (frottements, fuites, échauffement)', 'À cause du poids du fluide à soulever', 'Parce que le rendement peut dépasser 1', 'Parce que la puissance hydraulique inclut les pertes'], 0,
+    'Le rendement vaut η = P_hyd ÷ P_abs, avec η < 1 : une partie de l’énergie fournie à la pompe est perdue (frottements mécaniques et hydrauliques, fuites, chaleur du moteur).'),
 ];
 
 // ── TSTL SPCL · Systèmes et procédés · Contrôle des systèmes (programme_SPCL_TSTL : « Contrôle des systèmes », « Contrôler une position », moteur pas à pas, microcontrôleur) ──
@@ -159,6 +174,9 @@ const QUESTIONS_CONTROLE = [
   qcm('ctl-driver', 'micro-commande', 2, 'Pourquoi ne branche-t-on pas directement un moteur pas à pas sur une sortie d’un microcontrôleur ?',
     ['Une sortie ne fournit qu’une dizaine de mA : il faut un driver de puissance', 'Un microcontrôleur ne peut produire que des tensions sinusoïdales, inadaptées au moteur', 'Un moteur ne fonctionne qu’avec une tension alternative', 'Une sortie de microcontrôleur n’a pas de tension'], 0,
     'Une sortie numérique délivre une tension (0 ou 5 V par exemple) mais un courant limité à quelques dizaines de mA au plus ; les bobines d’un moteur demandent bien davantage.\nUn circuit de puissance (transistors, driver) amplifie le courant sous la commande du microcontrôleur.\nErreurs fréquentes : croire que la sortie est sinusoïdale ou qu’un moteur exige une tension alternative.'),
+  qcm('ql-ctl-pas', 'pas-programme', 2, 'Dans un programme de pilotage d’un moteur pas à pas, comment faire tourner l’axe plus vite ?',
+    ['Raccourcir le délai entre deux impulsions', 'Allonger le délai entre deux impulsions', 'Inverser le sens de rotation', 'Augmenter le nombre total de pas sans changer le délai'], 0,
+    'La vitesse est proportionnelle au nombre d’impulsions par seconde : réduire le délai entre deux impulsions augmente la fréquence, donc la vitesse. Au-delà d’une fréquence limite, le moteur décroche.'),
 ];
 
 // ── TSTL SPCL · Systèmes et procédés · Transferts thermiques (programme_SPCL_TSTL : « Conversions et transferts des flux d’énergie ») ──
@@ -243,6 +261,33 @@ const QUESTIONS_THERMIQUE = [
   qcm('th-limite-pac', 'limites-pac', 3, 'Le coefficient de performance d’une pompe à chaleur air-eau diminue quand il fait très froid dehors. Pourquoi ?',
     ['L’écart de température à franchir augmente : il faut plus de travail', 'Il n’y a plus aucune énergie à prélever dans l’air en dessous de 0 °C', 'Le COP ne dépend pas des températures, seulement du compresseur', 'Le compresseur ne peut plus démarrer en dessous de 0 °C'], 0,
     'Plus la source froide est froide, plus l’écart de température à franchir est grand : le compresseur doit travailler davantage pour la même chaleur livrée, donc le COP baisse.\nL’air contient encore de l’énergie à très basse température : la pompe peut en prélever, mais avec un moins bon rendement.\nErreurs fréquentes : croire qu’il n’y a « plus rien à prélever » sous 0 °C, ou que le COP est une propriété fixe de la machine.'),
+  qcm('ql-th-rth', 'rth-plane', 1, 'Comment améliorer l’isolation thermique d’une paroi plane ?',
+    ['Augmenter son épaisseur ou choisir un matériau de plus faible conductivité', 'Diminuer son épaisseur', 'Choisir un matériau de plus forte conductivité', 'Augmenter sa surface'], 0,
+    'R_th = e ÷ (λ × S) : une résistance thermique plus grande réduit les pertes. On augmente e ou on diminue λ.\nUne surface plus grande diminue la résistance et augmente les pertes.'),
+  qcm('ql-th-phi', 'phi-paroi', 1, 'Dans quel sens se fait le transfert thermique à travers une paroi ?',
+    ['Du côté chaud vers le côté froid', 'Du côté froid vers le côté chaud', 'Dans les deux sens de façon égale', 'Cela dépend du matériau seulement'], 0,
+    'Le transfert thermique spontané va toujours du corps le plus chaud vers le plus froid.\nLa puissance échangée est d’autant plus grande que l’écart de température est important et que la résistance thermique est faible.'),
+  qcm('ql-th-cond', 'echangeur-p', 2, 'Pendant la condensation d’une vapeur pure à pression constante dans un condenseur, que devient sa température ?',
+    ['Elle reste constante, alors que le fluide cède de la puissance', 'Elle diminue de façon régulière', 'Elle augmente', 'Elle devient celle du fluide froid'], 0,
+    'Lors d’un changement d’état à pression constante, la température d’un corps pur reste constante. La puissance échangée vient de l’énergie de changement d’état : P = q_m × L.'),
+  qcm('ql-th-dim', 'dimensionner', 2, 'On veut transférer la même puissance avec un écart de température moyen plus petit. Comment doit évoluer la surface d’échange ?',
+    ['Elle doit augmenter', 'Elle doit diminuer', 'Elle ne change pas', 'Elle ne dépend que de la nature des fluides'], 0,
+    'P = K × S × ΔT_ml : à puissance et K fixés, S et ΔT_ml varient en sens inverse. Un écart de température plus faible impose un échangeur plus grand.'),
+  qcm('ql-th-k', 'coef-K', 2, 'Que traduit un coefficient global d’échange K plus élevé ?',
+    ['Un échangeur qui transfère plus de puissance par m² et par kelvin', 'Un échangeur plus lourd', 'Une température maximale plus haute', 'Un débit de fluide nécessairement plus faible'], 0,
+    'K est la puissance transférée par unité de surface et par kelvin d’écart. Il dépend des matériaux, des écoulements et de l’encrassement ; un K élevé donne un échangeur plus compact.'),
+  qcm('ql-th-vap', 'chaudiere-p', 2, 'Pourquoi vaporiser de l’eau à 100 °C exige-t-il beaucoup de puissance alors que sa température ne change pas ?',
+    ['Il faut fournir l’énergie du changement d’état', 'Parce que la vapeur a une capacité thermique nulle', 'Parce que l’eau chauffe en réalité au-dessus de 100 °C', 'Parce que la température réelle est plus élevée'], 0,
+    'Le changement d’état liquide → gaz demande de l’énergie (chaleur latente de vaporisation) sans changer la température. Pour l’eau, elle est élevée : L ≈ 2 260 kJ·kg⁻¹.'),
+  qcm('ql-th-pci', 'chaudiere-debit', 2, 'Pour une même puissance thermique à fournir, comment évolue le débit de combustible si son pouvoir calorifique augmente ?',
+    ['Il diminue', 'Il augmente', 'Il ne change pas', 'Il devient nul'], 0,
+    'Le pouvoir calorifique est l’énergie libérée par kilogramme de combustible : P = q_m × PCI. À P fixée, un PCI plus grand impose un débit plus faible.'),
+  qcm('ql-th-pac', 'conservation', 2, 'Dans une pompe à chaleur, comment se comparent la chaleur cédée à la maison et l’énergie électrique consommée ?',
+    ['La chaleur cédée est plus grande : elle inclut la chaleur prélevée à l’extérieur', 'Elles sont égales', 'La chaleur cédée est plus petite', 'Elles n’ont aucun lien'], 0,
+    'Conservation de l’énergie : Q_chaud = W + Q_froid. La pompe à chaleur prélève de la chaleur à la source froide et la restitue, augmentée de l’énergie électrique, à la source chaude.'),
+  qcm('ql-th-cop', 'cop', 1, 'Un coefficient de performance de 3 pour une pompe à chaleur signifie que…',
+    ['Elle fournit 3 fois plus d’énergie thermique que d’énergie électrique consommée', 'Elle consomme 3 fois plus d’énergie qu’elle n’en fournit', 'Son rendement est de 3 %', 'Elle fournit toujours 3 kW'], 0,
+    'COP = énergie thermique utile ÷ énergie électrique consommée. Un COP supérieur à 1 est possible car la pompe prélève de la chaleur à l’extérieur ; ce n’est pas un rendement au sens strict.'),
 ];
 
 // ── TSTL · Régulation (boucle, caractéristique statique, TOR, critères de performance, corrections P et PI) ──
@@ -329,6 +374,12 @@ const QUESTIONS_REGULATION = [
   qcm('reg-pi-memoire', 'pi', 2, 'Avec un régulateur PI en régime permanent, l’écart est nul mais la commande n’est pas nulle. Comment est-ce possible ?',
     ['Le terme intégral mémorise l’écart passé', 'Le capteur est décalé, donc la mesure est fausse', 'Le terme proportionnel fournit la commande en régime permanent', 'C’est impossible : écart nul signifie commande nulle'], 0,
     'Le terme proportionnel vaut gain × écart : il est nul quand l’écart est nul. C’est le terme intégral, qui a accumulé l’écart pendant le régime transitoire, qui maintient la commande nécessaire.\nErreur fréquente : croire qu’une commande nulle est nécessaire quand l’écart est nul (la commande compense la perturbation).'),
+  qcm('ql-reg-crit', 'mesure-crit', 2, 'Après un échelon de consigne en boucle fermée, quelle lecture sur la courbe donne l’écart statique ?',
+    ['La différence entre la consigne et la valeur finale', 'La plus grande valeur dépassant la valeur finale', 'La durée pour rester à ± 5 % de la valeur finale', 'La pente de la courbe à l’origine'], 0,
+    'L’écart statique est l’écart entre consigne et valeur atteinte en régime permanent.\nLe premier dépassement est le maximum au-dessus de la valeur finale ; le temps de réponse à 5 % est la durée pour entrer dans la bande de ± 5 %.'),
+  qcm('ql-reg-p', 'p-ecart', 3, 'Pourquoi un correcteur proportionnel seul laisse-t-il en général un écart statique sur un procédé stable ?',
+    ['Pour fournir une commande non nulle, il faut un écart non nul', 'Parce que le capteur est toujours faux', 'Parce que le correcteur est trop lent', 'Parce que la consigne varie en permanence'], 0,
+    'Le correcteur P calcule la commande proportionnellement à l’écart : s’il n’y avait aucun écart, la commande serait nulle et le procédé s’éloignerait de la consigne.\nAugmenter le gain réduit l’écart sans l’annuler ; un terme intégral l’annule.'),
 ];
 
 // ── TSTL · Évaporation et cristallisation ──
@@ -400,6 +451,12 @@ const QUESTIONS_CRISTALLISATION = [
   qcm('cri-sechage', 'protocole', 2, 'Quel critère indique qu’un solide est sec à la fin d’un séchage à l’étuve ?',
     ['Deux pesées successives donnent la même masse', 'La masse est égale à la masse théorique', 'Le solide a perdu 10 % de sa masse', 'L’étuve a atteint sa température de consigne'], 0,
     'Tant que le solide contient du solvant, sa masse diminue au fil du séchage. Quand deux pesées successives sont identiques, il n’y a plus de solvant à éliminer : masse constante.\nLa masse théorique n’est pas un critère : elle ne tient pas compte des pertes ni du rendement.'),
+  qcm('ql-cri-evap', 'bilan-evap', 1, 'Dans un évaporateur, quelle grandeur se conserve entre l’entrée et la sortie (solution concentrée et vapeur comprises) ?',
+    ['La masse de soluté', 'La fraction massique de soluté', 'La concentration de la solution', 'Le volume de la solution'], 0,
+    'Seule l’eau est évaporée : la masse de soluté reste identique, tout comme la masse totale (solution + vapeur).\nLa fraction massique et la concentration augmentent, puisqu’il reste moins d’eau.'),
+  qcm('ql-cri-crist', 'bilan-crist', 2, 'Une solution saturée est refroidie et des cristaux apparaissent. Que dire de la solution restante (eaux-mères) ?',
+    ['Elle est saturée à la nouvelle température et plus pauvre en soluté', 'Elle a exactement la composition de départ', 'Elle est plus concentrée qu’avant le refroidissement', 'Elle est devenue de l’eau pure'], 0,
+    'Quand la solubilité baisse, l’excès de soluté cristallise. Les eaux-mères restent saturées à la nouvelle température : elles contiennent moins de soluté qu’au départ.'),
 ];
 
 // ── TSTL · Distillation ──
@@ -496,6 +553,9 @@ const QUESTIONS_DISTILLATION = [
   qcm('dis-controle', 'tp', 2, 'Comment contrôle-t-on la pureté d’un distillat ?',
     ['Par sa température d’ébullition et son indice', 'Seulement par sa couleur et son odeur', 'Par sa température à la sortie du réfrigérant', 'Par sa masse seule, sans autre mesure'], 0,
     'Un corps pur bout à température constante, égale à la valeur tabulée ; son indice de réfraction est aussi une valeur de référence.\nLa couleur ne renseigne pas sur la pureté, et la masse seule ne dit rien de la composition.'),
+  qcm('ql-dis-bilan', 'bilan', 2, 'Pourquoi le rendement d’une distillation est-il en pratique inférieur à 100 % ?',
+    ['Une partie du composé reste dans le ballon ou la colonne, ou se perd en vapeur', 'Parce que la distillation fait disparaître de la matière', 'Parce que le distillat est toujours pur', 'Parce que les masses ne se conservent pas'], 0,
+    'La matière se conserve, mais une fraction du composé d’intérêt reste dans le résidu, mouille la colonne ou s’échappe sans être condensée.\nLe rendement compare la masse récupérée à la masse présente au départ.'),
 ];
 
 // ── TSTL · Solubilité : Ks, précipitation et température ──
@@ -561,6 +621,12 @@ const QUESTIONS_SOLUBILITE = [
     'À 20 °C, 100 g d’eau dissolvent au plus 25 g de X. Avec 40 g introduits, 40 − 25 = 15 g restent solides au fond : la solution est saturée.\nErreur fréquente : utiliser la solubilité à 60 °C (60 g) pour raisonner à 20 °C.'),
   num('sol-temp-eau', 'temp-eau', 3, 'Pour obtenir des cristaux du sel X, on le dissout à chaud : sa solubilité à 60 °C est de 60 g pour 100 g d’eau. On dispose de 30 g de sel X.\nOn donne : masse d’eau minimale = masse de sel × 100 ÷ solubilité (en g pour 100 g d’eau).\nQuelle masse d’eau minimale faut-il pour dissoudre tout le sel à 60 °C ?', 'g',
     () => (30 * 100) / 60, 50, 'Relation : m_{eau min} = m_{sel} × 100 ÷ s\nCalcul : 30 × 100 ÷ 60 = 50 g\nUtiliser un minimum d’eau chaude permet de recueillir plus de cristaux au refroidissement.\nErreur fréquente : multiplier par la solubilité (30 × 60 ÷ 100 = 18 g).'),
+  qcm('ql-sol-hyd', 'hyd-ph', 2, 'Pour faire précipiter un hydroxyde métallique en ajoutant de la soude, comment doit évoluer le pH ?',
+    ['Il doit augmenter', 'Il doit diminuer', 'Il ne joue aucun rôle', 'Il doit rester exactement à 7'], 0,
+    'Ajouter de la soude augmente [HO⁻].\nLa précipitation débute quand le produit de solubilité Ks est atteint : le pH de début de précipitation correspond à cette valeur.'),
+  qcm('ql-sol-temp', 'temp-eau', 2, 'La solubilité d’un solide X dans l’eau augmente beaucoup avec la température. Quel protocole permet de l’extraire de l’eau ?',
+    ['Dissoudre à chaud, filtrer, refroidir puis filtrer les cristaux', 'Dissoudre à froid puis chauffer fortement', 'Ajouter un grand volume d’eau chaude', 'Chauffer jusqu’à évaporation sans filtration'], 0,
+    'On dissout à chaud (solubilité élevée), on filtre les impuretés insolubles, puis le refroidissement fait cristalliser X : on le récupère par filtration.'),
 ];
 
 // ── TSTL · Oxydo-réduction : potentiel, Nernst, titrages ──
@@ -653,6 +719,21 @@ const QUESTIONS_OXYDOREDUCTION = [
     'À la demi-équivalence, la moitié des ions Fe²⁺ a été oxydée : [Fe³⁺] = [Fe²⁺]. Le logarithme de Nernst vaut log 1 = 0 : le potentiel mesuré est E°(Fe³⁺/Fe²⁺).\nC’est ainsi qu’on lit un potentiel standard sur la courbe de titrage.'),
   num('oxr-tpt-conc', 'standard', 2, 'On titre 20,0 mL d’une solution d’ions Fe²⁺ par une solution d’ions Ce⁴⁺ à 0,050 mol·L⁻¹ (Fe²⁺ + Ce⁴⁺ → Fe³⁺ + Ce³⁺). La méthode de la dérivée donne V_E = 8,0 mL.\nOn donne : à l’équivalence, n(Fe²⁺) = n(Ce⁴⁺) (réaction mole à mole).\nCalcule la concentration de la solution de Fe²⁺.', 'mol·L⁻¹',
     () => (0.050 * 8.0) / 20.0, 0.020, 'À l’équivalence : c(Fe²⁺) × V(Fe²⁺) = c(Ce⁴⁺) × V_E\nc(Fe²⁺) = 0,050 × 8,0 ÷ 20,0 = 0,020 mol·L⁻¹\nErreur fréquente : utiliser le volume de titrant à la place du volume titré, ou inverser le rapport (0,125 mol·L⁻¹).'),
+  qcm('ql-oxr-nernst', 'calcul', 2, 'D’après la relation de Nernst, que devient le potentiel d’un couple quand la concentration de l’oxydant augmente ?',
+    ['Il augmente', 'Il diminue', 'Il reste égal à E°', 'Il devient nul'], 0,
+    'E = E° + (0,06 ÷ n) × log([Ox] ÷ [Red]) à 25 °C : une augmentation de [Ox] augmente le potentiel.\nE ne vaut E° que si [Ox] = [Red] (rapport égal à 1).'),
+  qcm('ql-oxr-inv', 'inverse', 3, 'Pourquoi une tension à vide permet-elle de déterminer une concentration ?',
+    ['Le potentiel dépend de la concentration par la relation de Nernst', 'La tension est proportionnelle à la concentration', 'La tension à vide ne dépend que de E°', 'L’électrode consomme l’espèce à doser'], 0,
+    'Le potentiel dépend du logarithme de la concentration : en mesurant E, on remonte à [Ox]. La relation n’est pas linéaire : une variation d’un facteur 10 change E de 0,06 V ÷ n.'),
+  qcm('ql-oxr-reac', 'reaction', 2, 'Pourquoi multiplie-t-on parfois les demi-équations avant de les additionner ?',
+    ['Pour que le nombre d’électrons échangés soit le même', 'Pour que les masses des deux réactifs soient égales', 'Pour supprimer les ions H⁺ de l’équation', 'Pour que les volumes soient identiques'], 0,
+    'Les électrons ne doivent pas figurer dans l’équation finale : l’oxydant capte autant d’électrons que le réducteur en cède. On multiplie les demi-équations par les coefficients adaptés pour l’obtenir.'),
+  qcm('ql-oxr-direct', 'calc-direct', 2, 'On titre de l’eau oxygénée (incolore) par du permanganate de potassium (violet). Comment repère-t-on l’équivalence ?',
+    ['Une couleur violette persistante apparaît', 'La couleur violette disparaît', 'Un précipité blanc se forme', 'Un dégagement gazeux apparaît'], 0,
+    'Avant l’équivalence, MnO₄⁻ est consommé dès qu’il est versé : la solution reste incolore.\nAprès l’équivalence, le permanganate n’est plus consommé et colore la solution : c’est son propre indicateur de fin de titrage.'),
+  qcm('ql-oxr-indirect', 'indirect-c', 3, 'Dans quel cas réalise-t-on un titrage indirect ?',
+    ['Quand la réaction directe est lente ou difficile à repérer', 'Quand la réaction directe est toujours trop rapide', 'Pour consommer moins de réactif titrant', 'Quand la solution est très diluée'], 0,
+    'On transforme d’abord l’espèce à doser en une autre espèce (I₂ par exemple) en réaction rapide et quantitative, puis on dose celle-ci.\nLes quantités de matière sont reliées par les coefficients stœchiométriques.'),
 ];
 
 // ── TSTL · Acides et bases : Ka, pKa, réactions, pH, tampon, titrages ──
@@ -770,6 +851,15 @@ const QUESTIONS_ACIDESBASES = [
   qcm('ab-poly-saut', 'poly', 3, 'On titre un diacide H₂A (pKa de 1,2 et 4,2) par une base forte : la courbe pH = f(V) présente deux sauts. Que peut-on dire des volumes équivalents ?',
     ['V_{E2} = 2 × V_{E1}', 'V_{E2} = V_{E1} ÷ 2', 'V_{E2} = V_{E1}', 'V_{E2} = 3 × V_{E1}'], 0,
     'La première acidité (H₂A + HO⁻ → HA⁻ + H₂O) consomme une quantité de HO⁻ égale à n(H₂A) ; la seconde (HA⁻ + HO⁻ → A²⁻ + H₂O) en consomme autant. Le second volume équivalent est donc le double du premier.\nLes deux sauts ne sont bien séparés que si les pKa diffèrent d’au moins 3 à 4 unités environ.'),
+  qcm('ql-ab-pka', 'pka-courbe', 2, 'Sur la courbe de titrage d’un acide faible par une base forte, à quel volume lit-on pH = pKa ?',
+    ['À la demi-équivalence', 'À l’équivalence', 'Au début du titrage', 'Au double du volume équivalent'], 0,
+    'À V = V_E ÷ 2, la moitié de l’acide a été consommée : [HA] = [A⁻], donc pH = pKa. À l’équivalence, le pH est basique pour un acide faible.'),
+  qcm('ql-ab-proto', 'protocole', 2, 'Quel critère faut-il respecter pour choisir la prise d’essai d’un titrage ?',
+    ['Le volume équivalent doit être mesurable, sans vider la burette', 'Prendre la plus grande prise d’essai possible', 'Prendre la plus petite prise d’essai possible', 'Le volume équivalent n’a aucune importance'], 0,
+    'Le volume équivalent doit être assez grand pour être mesuré précisément (au moins une dizaine de mL) et assez petit pour ne pas dépasser la graduation de la burette.'),
+  qcm('ql-ab-equiv', 'direct', 1, 'À l’équivalence d’un titrage direct, que peut-on dire des réactifs ?',
+    ['Ils ont été introduits dans les proportions stœchiométriques', 'Le réactif titré est en excès', 'Leurs concentrations sont égales', 'Le pH vaut toujours 7'], 0,
+    'À l’équivalence, le réactif titrant et le réactif titré sont entièrement consommés, dans les proportions de l’équation.\nLe pH à l’équivalence vaut 7 seulement pour un acide fort et une base forte.'),
 ];
 
 // ── TSTL · Conductivité : Kohlrausch, titrages conductimétriques, constante d'équilibre, étalonnage ──
@@ -858,6 +948,12 @@ const QUESTIONS_CONDUCTIVITE = [
   qcm('cnd-temp', 'gamme', 2, 'Pourquoi mesure-t-on la gamme d’étalonnage et la solution inconnue à la même température ?',
     ['σ varie d’environ 2 % par degré : une autre température fausse la lecture', 'Pour que la solution inconnue ait la même concentration que la gamme', 'Parce que la loi de Kohlrausch n’est valable qu’à 25 °C exactement', 'Pour éviter que la cellule se dilate'], 0,
     'La mobilité des ions augmente avec la température : σ croît d’environ 2 % par °C. Si la gamme et l’inconnue sont à des températures différentes, la droite d’étalonnage ne s’applique plus correctement.\nLes conductimètres corrigent parfois la mesure vers 25 °C ; sinon on thermostate ou on mesure tout à la même température.'),
+  qcm('ql-cnd-faible', 'ions-faible', 3, 'Pourquoi la conductivité d’une solution d’acide faible est-elle bien plus basse que celle d’un acide fort de même concentration ?',
+    ['Seule une petite fraction de l’acide faible est dissociée en ions', 'Les ions de l’acide faible sont toujours moins mobiles', 'L’acide faible ne libère aucun ion', 'La solution contient moins d’eau'], 0,
+    'La conductivité dépend des ions en solution. Un acide faible ne réagit que partiellement avec l’eau : [H₃O⁺] est bien inférieure à la concentration apportée.\nLa mesure de σ permet alors de déterminer cette concentration et la constante d’équilibre.'),
+  qcm('ql-cnd-dil', 'etal-dil', 2, 'Pourquoi dilue-t-on une solution très concentrée avant d’en mesurer la conductivité ?',
+    ['Pour se placer dans le domaine de validité de la gamme d’étalonnage', 'Pour augmenter sa conductivité', 'Pour supprimer le besoin d’étalonnage', 'Pour éviter de rincer la cellule'], 0,
+    'La droite d’étalonnage n’est valable que dans un domaine de concentrations.\nAu-delà, la conductivité n’est plus proportionnelle à la concentration (interactions entre ions) : on dilue de façon connue et on tient compte du facteur de dilution.'),
 ];
 
 // ── BTS MDC · Formulation · Milieux dispersés (types, causes d'instabilité, sens d'une émulsion, instabilités) ──
@@ -1801,6 +1897,9 @@ const QUESTIONS_SIGNAUX = [
   qcm('sig-analogread', 'programme', 2, 'Sur une carte Arduino Uno dont le CAN a 10 bits et accepte 0 à 5 V, que renvoie l’instruction analogRead(A0) ?',
     ['Un entier de 0 à 1 023', 'Une tension en volts de 0 à 5', 'Un entier de 0 à 255', 'Un booléen'], 0,
     'Le CAN de 10 bits fournit un nombre entier N compris entre 0 et 2¹⁰ − 1 = 1 023 ; pour retrouver la tension, on calcule U = N × 5 ÷ 1 024.\nL’instruction ne renvoie pas directement de tension.'),
+  qcm('ql-sig-bande', 'filtre-coupure', 2, 'Que représente la bande passante d’un filtre ?',
+    ['Le domaine de fréquences peu atténuées par le filtre', 'La fréquence unique où le gain est maximal', 'Les fréquences complètement éliminées', 'La durée de fonctionnement du filtre'], 0,
+    'La bande passante est l’intervalle de fréquences pour lequel l’amplification reste supérieure à A_max ÷ √2. Les fréquences de coupure en sont les bornes.'),
 ];
 
 // ── TSTL · Ondes : diffraction, interférences, réseau, Doppler, son, échographie ──
@@ -1953,6 +2052,9 @@ const QUESTIONS_ONDES_OBSERVER = [
   qcm('obs-echo-sonde', 'echographie', 3, 'Un médecin veut examiner un organe profond (15 cm sous la peau). Quelle sonde choisit-il ?',
     ['Une sonde de basse fréquence (environ 3 MHz)', 'Une sonde de haute fréquence (environ 15 MHz)', 'Une sonde sans fréquence particulière', 'Une sonde qui émet de l’infrarouge'], 0,
     'L’absorption augmente avec la fréquence : pour pénétrer profondément, on choisit une fréquence basse, au prix d’une résolution moindre. Les hautes fréquences (10 à 15 MHz) servent pour les structures superficielles.\nLe choix est un compromis entre résolution et profondeur.'),
+  qcm('ql-obs-obj', 'microscope-g', 2, 'Dans un microscope, quel est le rôle de l’objectif ?',
+    ['Former une image intermédiaire réelle agrandie de l’objet', 'Former l’image virtuelle finale vue par l’œil', 'Éclairer l’objet observé', 'Régler la netteté sans agrandir'], 0,
+    'L’objectif donne de l’objet une image réelle agrandie, qui joue le rôle d’objet pour l’oculaire.\nL’oculaire, utilisé comme une loupe, en forme l’image virtuelle finale. Le grossissement commercial est le produit |γ₁| × G₂.'),
 ];
 
 // ── TSTL · Aux sources des ondes : oscillateurs libres, énergie, entretien, résonance, facteur de qualité ──
@@ -2148,6 +2250,12 @@ const QUESTIONS_PCM_ENERGIE_ELECTRIQUE = [
     () => 2.0 * 3.0, 6.0, 'Q = 2,0 × 3,0 = 6,0 Ah\nCe sont les mêmes unités que la capacité d’une batterie.\nErreur fréquente : diviser au lieu de multiplier.'),
   num('pee-bat-recepteur', 'batterie-duree', 3, 'Une batterie de tension U = 12 V et de capacité Q = 7,0 Ah alimente un récepteur de puissance P = 28 W.\nOn donne : I = P ÷ U ; Δt = Q ÷ I.\nCalcule la durée de fonctionnement, en heures.', 'h',
     () => 7.0 / (28 / 12), 3.0, 'I = 28 ÷ 12 = 2,33 A\nΔt = 7,0 ÷ 2,33 = 3,0 h\nVérification par l’énergie : E = 12 × 7,0 = 84 Wh ; 84 ÷ 28 = 3,0 h.\nErreur fréquente : diviser Q par P sans passer par le courant.'),
+  qcm('ql-pee-p', 'puissance', 1, 'Deux récepteurs sont branchés sur le même générateur, sous la même tension. Le premier est parcouru par un courant plus grand. Lequel reçoit la plus grande puissance ?',
+    ['Le premier, parcouru par le plus grand courant', 'Le second, parcouru par le plus petit courant', 'Les deux reçoivent la même puissance', 'Cela dépend uniquement de leur couleur'], 0,
+    'P = U × I : à tension égale, la puissance est proportionnelle à l’intensité du courant. Le récepteur qui « tire » le plus de courant reçoit le plus de puissance.'),
+  qcm('ql-pee-bat', 'batterie-duree', 2, 'Une même batterie alimente successivement deux appareils. Le second consomme un courant deux fois plus grand. Que dire de la durée de fonctionnement ?',
+    ['Elle est divisée par deux', 'Elle est doublée', 'Elle est identique', 'Elle est multipliée par quatre'], 0,
+    'La capacité Q = I × Δt est fixée par la batterie : si I double, Δt est divisé par deux.\nErreur fréquente : croire qu’un courant plus grand allonge la durée.'),
 ];
 
 // ── TSTL · PCM · Énergie et ondes : éclairement, rendement, source ponctuelle, laser ──
@@ -2197,6 +2305,21 @@ const QUESTIONS_PCM_ENERGIE_ONDES = [
     () => 5.0 * 0.25, 1.25, 'E = 5,0 mW × 0,25 s = 1,25 mJ\nUn watt multiplié par une seconde donne un joule : mW × s = mJ.\nErreur fréquente : diviser par la durée.'),
   num('peo-laser-duree', 'laser-energie', 3, 'Une norme limite à 1,0 mJ l’énergie que peut recevoir l’œil. Le faisceau a un flux Φ = 5,0 mW.\nOn donne : E = Φ × Δt, soit Δt_max = E_max ÷ Φ.\nCalcule la durée d’exposition maximale, en secondes.', 's',
     () => 1.0e-3 / 5.0e-3, 0.20, 'Δt_max = 1,0×10⁻³ ÷ 5,0×10⁻³ = 0,20 s\nLe réflexe palpébral dure environ 0,25 s : il peut être trop lent pour protéger l’œil.\nErreur fréquente : oublier de convertir mJ et mW dans la même unité.'),
+  qcm('ql-peo-surf', 'lumiere-recue', 1, 'Un panneau éclairé de façon uniforme voit sa surface doubler, l’éclairement restant le même. Que devient la puissance lumineuse reçue ?',
+    ['Elle double', 'Elle reste la même', 'Elle est divisée par deux', 'Elle est multipliée par quatre'], 0,
+    'P_lum = E × S : à éclairement constant, la puissance reçue est proportionnelle à la surface. Une surface double reçoit une puissance double.'),
+  qcm('ql-peo-rend', 'rendement', 2, 'Que devient la puissance lumineuse reçue par un panneau photovoltaïque et non convertie en électricité ?',
+    ['Elle est surtout dissipée en chaleur (et en partie réfléchie)', 'Elle disparaît', 'Elle est stockée indéfiniment dans le panneau', 'Elle est convertie en une seconde puissance électrique'], 0,
+    'L’énergie se conserve : la puissance non convertie en électricité est dissipée, essentiellement sous forme thermique, ou réfléchie. Le rendement η = P_élec ÷ P_lum est donc inférieur à 1.'),
+  qcm('ql-peo-dist', 'source-eclairement', 2, 'On éloigne un panneau d’une lampe ponctuelle qui émet le même flux. Que devient l’éclairement reçu ?',
+    ['Il diminue', 'Il reste constant, puisque le flux émis ne change pas', 'Il augmente', 'Il devient nul'], 0,
+    'Le flux se répartit sur une sphère d’aire 4π d² : plus d est grand, plus la même puissance est étalée sur une grande surface, donc plus E est faible.'),
+  qcm('ql-peo-pan', 'panneau-distance', 2, 'Une lampe éclaire un panneau photovoltaïque. Quelle modification augmente la puissance électrique obtenue ?',
+    ['Rapprocher le panneau de la lampe', 'Éloigner le panneau de la lampe', 'Réduire la surface du panneau', 'Placer le panneau parallèlement aux rayons'], 0,
+    'Rapprocher le panneau augmente l’éclairement reçu (E ∝ 1/d²), donc la puissance lumineuse puis électrique. Un panneau parallèle aux rayons ne recevrait presque rien.'),
+  qcm('ql-peo-laser', 'laser-energie', 2, 'Pourquoi une norme laser limite-t-elle la durée d’exposition, et pas seulement le flux ?',
+    ['L’énergie reçue vaut flux × durée : elle peut dépasser le seuil', 'Parce que le flux dépend de la durée', 'Parce que le laser s’use avec le temps', 'Parce que la durée seule détermine le danger'], 0,
+    'Le seuil de dommage porte sur l’énergie reçue : E = Φ × Δt. Un faisceau faible mais prolongé peut apporter autant d’énergie qu’un faisceau fort et bref.'),
 ];
 
 // ── TSTL · PCM · Chaînes énergétiques, conservation et transferts ──
@@ -2241,6 +2364,9 @@ const QUESTIONS_PCM_ENERGIE = [
     'Le rayonnement transfère de l’énergie par ondes électromagnétiques, même dans le vide : c’est le cas du Soleil. La cuillère chauffe par conduction, l’air monte par convection ; la compression du gaz est un transfert par travail.\nLa conduction exige un contact matériel, la convection un fluide en mouvement.'),
   num('pen-puissance', 'modes-transfert', 2, 'Un transfert thermique de 7 200 J a lieu en 2,0 minutes.\nOn donne : puissance P = E ÷ Δt, avec Δt en secondes.\nCalcule la puissance du transfert, en watts.', 'W',
     () => 7200 / (2.0 * 60), 60, 'Δt = 2,0 × 60 = 120 s\nP = 7 200 ÷ 120 = 60 W\nErreur fréquente : garder Δt = 2,0 min (3 600 W).'),
+  qcm('ql-pen-serie', 'chaine-serie', 2, 'Une chaîne énergétique comporte plusieurs convertisseurs en série. Que dire de son rendement total ?',
+    ['Il est inférieur au plus petit des rendements', 'Il est égal à la moyenne des rendements', 'Il est supérieur au plus grand des rendements', 'Il est égal à la somme des rendements'], 0,
+    'Le rendement total est le produit des rendements, tous inférieurs à 1 : il est plus petit que chacun d’eux.\nErreur fréquente : faire la moyenne ou la somme.'),
 ];
 
 // ── TSTL · PCM · Énergie mécanique : travail, conservation, théorème de l'énergie cinétique ──
@@ -2293,6 +2419,12 @@ const QUESTIONS_PCM_ENERGIE_MECANIQUE = [
     () => Math.sqrt(2 * 9.81 * 0.40), 2.80, 'v_min = √(2 × 9,81 × 0,40) = √7,85 = 2,80 m·s⁻¹\nLa masse de la bille s’élimine.\nErreur fréquente : prendre g × h sans doubler et sans racine.'),
   num('pem-flipper-f', 'flipper', 3, 'Même rampe (h = 0,40 m, bille de masse m = 0,050 kg), mais la bille parcourt 0,80 m avec une force de frottement constante f = 0,10 N. g = 9,81 N·kg⁻¹.\nOn donne : ½·m·v² = m·g·h + f·L.\nCalcule la vitesse d’éjection minimale, en m·s⁻¹.', 'm·s⁻¹',
     () => Math.sqrt(2 * (0.050 * 9.81 * 0.40 + 0.10 * 0.80) / 0.050), 3.32, 'm·g·h = 0,050 × 9,81 × 0,40 = 0,196 J ; f·L = 0,10 × 0,80 = 0,080 J\n½·m·v² = 0,276 J, donc v = √(2 × 0,276 ÷ 0,050) = 3,32 m·s⁻¹\nLe frottement oblige à une vitesse plus grande que sans frottement (2,80 m·s⁻¹).\nErreur fréquente : oublier le terme f·L.'),
+  qcm('ql-pem-loop', 'looping', 2, 'Un chariot est lâché sans vitesse et descend sans frottement. Sa vitesse en bas dépend-elle de sa masse ?',
+    ['Non, elle ne dépend que de la hauteur de chute', 'Oui : plus il est lourd, plus il va vite', 'Oui : plus il est lourd, plus il va lentement', 'Oui, mais seulement dans le looping'], 0,
+    'Sans frottement, m·g·h = ½·m·v² : la masse se simplifie et v = √(2·g·h). Tous les chariots, quelle que soit leur masse, arrivent en bas avec la même vitesse.'),
+  qcm('ql-pem-flip', 'flipper', 2, 'Avec un frottement constant, la hauteur atteinte par une bille est-elle plus petite, plus grande ou égale à celle obtenue sans frottement ?',
+    ['Plus petite', 'Égale', 'Plus grande', 'Elle dépend seulement de la masse de la bille'], 0,
+    'Le travail de la force de frottement est négatif : l’énergie mécanique diminue, une partie est dissipée en chaleur. La bille monte donc moins haut qu’en l’absence de frottement.'),
 ];
 
 // ── TSTL · PCM · Mouvements et interactions ──
@@ -2367,6 +2499,15 @@ const QUESTIONS_PCM_MOUVEMENTS = [
   qcm('pmv-euler-pas', 'euler-chute', 3, 'On diminue le pas Δt de la méthode d’Euler (de 0,10 s à 0,01 s). Quelles sont les conséquences ?',
     ['La solution est plus précise, mais il faut plus de calculs', 'La solution est moins précise', 'La solution est exactement la même', 'La vitesse limite change'], 0,
     'Un pas plus petit réduit l’erreur due à l’hypothèse « accélération constante pendant Δt », mais multiplie le nombre de pas à calculer.\nLa vitesse limite est une propriété physique de la chute, elle ne dépend pas du pas.'),
+  qcm('ql-pmv-der', 'derivees', 2, 'Comment obtient-on les coordonnées du vecteur vitesse à partir de celles de la position ?',
+    ['En dérivant par rapport au temps', 'En intégrant par rapport au temps', 'En multipliant par le temps', 'En divisant par la masse'], 0,
+    'La vitesse est la dérivée de la position par rapport au temps, et l’accélération la dérivée de la vitesse : v_x = dx ÷ dt, a_x = dv_x ÷ dt.'),
+  qcm('ql-pmv-chrono', 'chronophoto', 1, 'Sur une chronophotographie (intervalles de temps égaux), les positions successives sont de plus en plus écartées. Que peut-on dire du mouvement ?',
+    ['La vitesse augmente : le mouvement est accéléré', 'Le mouvement est uniforme', 'Le mouvement est ralenti', 'Le mobile est à l’arrêt'], 0,
+    'Pour des durées égales, une distance parcourue plus grande signifie une vitesse plus grande : le mouvement est accéléré. Des positions de plus en plus rapprochées indiqueraient un ralentissement.'),
+  qcm('ql-pmv-chute', 'chute-libre-plane', 3, 'Au sommet de la trajectoire d’un projectile en chute libre lancé obliquement, que dire de la vitesse ?',
+    ['Sa composante verticale est nulle, l’horizontale est conservée', 'Elle est totalement nulle', 'Sa composante verticale est maximale', 'Sa composante horizontale est nulle'], 0,
+    'Seul le poids agit, vertical : la composante horizontale de la vitesse est constante. Au sommet, la composante verticale s’annule, mais la vitesse totale ne l’est pas.'),
 ];
 
 // ── TSTL · PCM · Structure spatiale des molécules ──
@@ -2552,6 +2693,9 @@ const QUESTIONS_PCM_PILES = [
   qcm('pox-serie', 'pile-duree', 3, 'On associe deux piles identiques en série pour alimenter un récepteur de même intensité qu’avec une seule pile. Que deviennent la tension et la durée de fonctionnement ?',
     ['La tension double, la durée est inchangée', 'La tension est inchangée, la durée double', 'La tension et la durée doublent', 'La tension double, la durée est divisée par 2'], 0,
     'En série, les tensions s’ajoutent (2 × U), mais le même courant traverse les deux piles : chacune débite la même intensité, donc la durée reste Δt = Q ÷ i.\nPour doubler la durée, il faudrait associer les piles en parallèle.'),
+  qcm('ql-pox-lim', 'pile-charge', 2, 'Quel réactif détermine la quantité d’électricité qu’une pile peut débiter ?',
+    ['Le réactif limitant, consommé en premier', 'Le réactif en excès', 'N’importe lequel des deux, de façon équivalente', 'Le matériau de la borne positive seulement'], 0,
+    'La pile cesse de débiter quand l’un des réactifs est épuisé. Le nombre d’électrons échangés est fixé par la quantité de réactif limitant : Q = n(e⁻) × F.'),
 ];
 
 // ── BTS MDC · Formulation · Couleur : produire et mesurer ──
@@ -2747,6 +2891,9 @@ const QUESTIONS_BTS_TITRAGES = [
   qcm('bti-inertie', 'courant-impose', 3, 'Pourquoi choisit-on un potentiel ou un courant à l’intérieur du domaine d’inertie du solvant ?',
     ['Éviter l’oxydation ou la réduction de l’eau', 'Pour augmenter l’intensité du courant dans la cellule électrochimique', 'Pour dissoudre progressivement l’électrode de platine employée', 'Pour supprimer complètement la diffusion des espèces vers l’électrode'], 0,
     'En dehors du domaine d’inertie, l’eau est oxydée en O₂ ou réduite en H₂ : un courant parasite fausse le titrage.\nOn travaille donc dans la zone où seule l’espèce à doser réagit.'),
+  qcm('ql-bti-eq', 'acide-base', 1, 'Que représente le volume équivalent dans un titrage ?',
+    ['Le volume de titrant pour lequel les réactifs sont en proportions stœchiométriques', 'Le volume total de la solution à la fin', 'Le volume qui amène le pH à 7', 'Le volume maximal de la burette'], 0,
+    'À l’équivalence, les quantités de réactif titrant versé et de réactif titré sont dans les proportions de l’équation. Le pH à l’équivalence n’est pas toujours égal à 7.'),
 ];
 
 // ── BTS MDC · Analyse · Chromatographie ──
@@ -2912,6 +3059,9 @@ const QUESTIONS_2GT_MICRO = [
     () => 36.0 / 18.0, 2.00, 'n = 36,0 ÷ 18,0 = 2,00 mol\nErreur fréquente : multiplier m par M (648).'),
   num('g2m-entites', 'mole', 3, 'Un échantillon contient n = 2,00 mol de molécules d’eau. La constante d’Avogadro est N_A = 6,02×10²³ mol⁻¹.\nOn donne : N = n × N_A.\nCalcule le nombre de molécules, sans unité.', null,
     () => 2.00 * 6.02e23, 1.20e24, 'N = 2,00 × 6,02×10²³ = 1,20×10²⁴ molécules\nUne mole contient 6,02×10²³ entités.\nErreur fréquente : diviser par N_A (3,3×10⁻²⁴).', 2, { sansUnite: true }),
+  qcm('ql-g2m-mole', 'mole', 1, 'Pourquoi compte-t-on les atomes et les molécules par « paquets » appelés moles ?',
+    ['Ils sont si petits qu’un échantillon en contient un nombre gigantesque', 'Parce qu’une mole est plus petite qu’un atome', 'Parce que tous les corps ont la même masse', 'Parce qu’on ne peut pas les peser'], 0,
+    'Une mole contient 6,02×10²³ entités : c’est le « paquet » adapté à l’échelle de nos échantillons. La masse molaire relie ensuite masse de l’échantillon et quantité de matière.'),
 ];
 
 // Solutions, dilution et mélanges
@@ -3033,6 +3183,9 @@ const QUESTIONS_2GT_CHIMIQUE = [
   qcm('g2c-reflux-role', 'reflux', 2, 'Quel est l’intérêt de chauffer à reflux ?',
     ['Chauffer longtemps sans perdre de matière', 'Évaporer le solvant pour concentrer le mélange réactionnel', 'Refroidir le milieu réactionnel pour éviter toute transformation', 'Empêcher toute transformation chimique pendant le chauffage'], 0,
     'Les vapeurs montent dans le réfrigérant, se condensent et retombent dans le ballon : on chauffe sans perdre de solvant ni de réactifs ni de produits.\nOn ajoute de la pierre ponce pour régulariser l’ébullition.'),
+  qcm('ql-g2c-prop', 'proportions', 1, 'Dans l’équation 2 H₂ + O₂ → 2 H₂O, que signifient les nombres 2, 1 et 2 ?',
+    ['2 mol de H₂ réagissent avec 1 mol de O₂ pour former 2 mol d’eau', 'Les masses de ces espèces sont de 2 g, 1 g et 2 g', 'Les espèces réagissent dans cet ordre', 'Chaque molécule contient ce nombre d’atomes'], 0,
+    'Les coefficients donnent les proportions de quantités de matière consommées et formées, pas les masses. Ils ne décrivent ni l’ordre de réaction ni le nombre d’atomes par molécule.'),
 ];
 
 // Transformation physique
@@ -3171,6 +3324,12 @@ const QUESTIONS_2GT_FORCES = [
     'Contraposée du principe d’inertie : si la somme des forces n’est pas nulle, le mouvement n’est ni immobile ni rectiligne uniforme : la vitesse change.\nLa variation de vitesse a le sens de la somme des forces.'),
   num('g2f-chute', 'variation-vitesse', 3, 'Un objet est lâché sans vitesse initiale (chute libre). Sa vitesse augmente de g = 9,81 m·s⁻¹ chaque seconde.\nOn donne : variation de vitesse Δv = g × Δt.\nCalcule la vitesse de l’objet après Δt = 0,50 s, en m·s⁻¹.', 'm·s⁻¹',
     () => 9.81 * 0.50, 4.91, 'Δv = 9,81 × 0,50 = 4,91 m·s⁻¹ (départ à vitesse nulle)\nLa vitesse augmente régulièrement, vers le bas (sens du poids).\nErreur fréquente : prendre g × Δt avec Δt = 5 s.'),
+  qcm('ql-g2f-poids', 'poids', 1, 'Un astronaute passe de la Terre à la Lune. Que deviennent sa masse et son poids ?',
+    ['Sa masse est inchangée, son poids diminue', 'Sa masse et son poids diminuent', 'Sa masse diminue, son poids est inchangé', 'Ni sa masse ni son poids ne changent'], 0,
+    'La masse mesure la quantité de matière : elle ne dépend pas du lieu. Le poids P = m × g dépend de l’attraction du lieu : g est plus petit sur la Lune (1,6 N·kg⁻¹ environ).'),
+  qcm('ql-g2f-chute', 'variation-vitesse', 2, 'Un objet tombe en chute libre. Quelle est la direction du vecteur variation de vitesse ?',
+    ['Verticale, vers le bas, comme le poids', 'Verticale, vers le haut', 'Horizontale', 'Il n’y en a pas : la vitesse est constante'], 0,
+    'Le vecteur variation de vitesse a la même direction et le même sens que la somme des forces. En chute libre, seul le poids agit : il est vertical, vers le bas.'),
 ];
 
 export const THEMES_2GT_MOUVEMENT = [['ref', 'Référentiel et trajectoire'], ['vit', 'Vitesse'], ['nat', 'Nature du mouvement']];
@@ -3215,6 +3374,9 @@ const QUESTIONS_2GT_MOUVEMENT = [
   qcm('g2v-chrono-v', 'rectiligne', 3, 'Sur la même chronophotographie, comment évolue la vitesse entre M₀ et M₅ ?',
     ['Elle augmente', 'Elle diminue', 'Elle reste constante', 'Elle s’annule'], 0,
     'Les distances entre positions successives augmentent alors que les durées sont égales : v = d ÷ Δt augmente.\nLes vecteurs vitesse seraient de plus en plus longs.', { figure: 'chrono-positions' }),
+  qcm('ql-g2v-dir', 'vecteur-vitesse', 1, 'Qu’indique la direction du vecteur vitesse d’un point en mouvement ?',
+    ['La direction du mouvement à cet instant', 'La direction de la force exercée', 'La direction du centre de la Terre', 'La direction perpendiculaire à la trajectoire'], 0,
+    'Le vecteur vitesse est tangent à la trajectoire : il a la direction et le sens du mouvement à l’instant considéré. Sa longueur représente la valeur de la vitesse.'),
 ];
 
 // ── 2GT · Ondes et signaux : circuits ──
@@ -3327,6 +3489,12 @@ const QUESTIONS_2GT_LUMIERE = [
   qcm('g2l-cristallin', 'oeil', 2, 'Pour voir net un objet de plus en plus proche, que fait le cristallin ?',
     ['Il devient plus bombé (sa vergence augmente)', 'Il devient plus plat', 'Il ne change pas', 'Il se déplace vers l’arrière de l’œil'], 0,
     'Le cristallin se déforme (accommodation) : plus l’objet est proche, plus il se bombe pour que l’image reste nette sur la rétine, qui ne bouge pas.\nUn cristallin qui n’accommode plus donne la presbytie.'),
+  qcm('ql-g2l-indice', 'indice', 1, 'Quand la lumière passe de l’air dans le verre, que devient sa vitesse ?',
+    ['Elle diminue', 'Elle augmente', 'Elle ne change pas', 'Elle devient nulle'], 0,
+    'L’indice du verre est supérieur à 1 : n = c ÷ v donne v < c. La lumière se propage moins vite dans un milieu matériel que dans le vide.'),
+  qcm('ql-g2l-image', 'image', 2, 'Un objet est placé à plus de deux fois la distance focale d’une lentille convergente. Comment est l’image ?',
+    ['Réelle, renversée et plus petite que l’objet', 'Virtuelle, droite et agrandie', 'Réelle, droite et de même taille', 'Réelle, renversée et plus grande'], 0,
+    'Objet au-delà de 2f : l’image est réelle (on peut la recueillir sur un écran), renversée et plus petite. Elle est agrandie quand l’objet est entre f et 2f.'),
 ];
 
 export const THEMES_2GT_SON = [['emi', 'Émission et propagation'], ['car', 'Période, fréquence et caractéristiques'], ['niv', 'Niveau sonore et dangers']];
@@ -3374,6 +3542,9 @@ const QUESTIONS_2GT_SON = [
   qcm('g2o-danger', 'danger', 2, 'Que dit-on du risque pour l’audition à partir de 85 dB ?',
     ['Le risque croît avec le niveau et la durée', 'Aucun risque tant qu’on ne ressent pas de douleur à l’oreille', 'Le risque ne dépend que de la durée, jamais du niveau', 'Le risque est nul pour les jeunes dont l’audition est neuve'], 0,
     'À partir d’environ 85 dB, une exposition prolongée peut abîmer l’audition ; plus le niveau est élevé, plus la durée sans risque est courte (quelques minutes à 105 dB).\nLes lésions des cellules de l’oreille interne sont irréversibles.'),
+  qcm('ql-g2o-freq', 'periode', 1, 'Si la fréquence d’un son augmente, que devient sa hauteur et que devient sa période ?',
+    ['Le son est plus aigu et la période diminue', 'Le son est plus grave et la période diminue', 'Le son est plus aigu et la période augmente', 'Le son est plus fort et la période augmente'], 0,
+    'f = 1 ÷ T : une fréquence plus grande correspond à une période plus courte. Un son de fréquence plus élevée est plus aigu ; l’intensité sonore (« fort ») est une autre grandeur.'),
 ];
 
 export const THEMES_2GT_MESURE = [['ser', 'Série de mesures et dispersion'], ['res', 'Incertitude et résultat']];
@@ -3475,6 +3646,9 @@ const QUESTIONS_TG_COMPOSITION = [
   qcm('tgc-cdt-pente', 'titrage-cdt', 3, 'On titre de l’acide chlorhydrique par de la soude. Pourquoi la conductivité diminue-t-elle avant l’équivalence ?',
     ['Les ions H₃O⁺, très conducteurs, sont remplacés par des ions Na⁺ moins conducteurs', 'Il y a moins d’eau', 'Les ions Cl⁻ disparaissent', 'La soude est un isolant'], 0,
     'H₃O⁺ + HO⁻ → 2 H₂O : H₃O⁺ est consommé, tandis que Na⁺ s’accumule. Comme λ(H₃O⁺) est bien plus grande que λ(Na⁺), σ diminue. Après l’équivalence, l’excès de HO⁻ (également conducteur) la fait remonter.\nLes ions Cl⁻ ne réagissent pas.', { figure: 'titrage-conductimetrique' }),
+  qcm('ql-tgc-etal', 'etalonnage-cdt', 2, 'Pourquoi trace-t-on une droite d’étalonnage pour doser par conductimétrie ?',
+    ['Relier σ à c grâce à des solutions connues', 'Calibrer le thermomètre de la cellule de mesure', 'Mesurer uniquement la constante de cellule utilisée', 'Supprimer toute influence des ions présents dans la solution'], 0,
+    'On mesure la conductivité de solutions de concentrations connues : la droite σ = f(c) sert ensuite à lire la concentration de la solution inconnue à partir de sa conductivité.'),
 ];
 
 export const THEMES_TG_EVOLUTION = [['cin', 'Cinétique et vitesse'], ['mec', 'Mécanismes et noyaux'], ['rad', 'Radioactivité']];
@@ -4002,6 +4176,9 @@ const QUESTIONS_TG_ENERGIE = [
   qcm('tge2-forme', 'newton-temperature', 3, 'Un objet chaud refroidit dans l’air à température constante T_ext. Quelle est la forme de T(t) ?',
     ['Exponentielle décroissante vers T_ext', 'Droite décroissante jusqu’à 0 K', 'Constante', 'Exponentielle croissante'], 0,
     'La solution de C·dT/dt = h·S·(T_ext − T) est T(t) = T_ext + (T₀ − T_ext) × exp(−t/τ) : la température décroît de façon exponentielle vers T_ext.\nElle ne descend jamais sous T_ext.'),
+  qcm('ql-tge2-inc', 'incompressible', 2, 'On chauffe de l’eau liquide sans changement d’état. À quoi sert l’énergie reçue ?',
+    ['Augmenter son énergie interne, donc sa température', 'Augmenter fortement le volume du liquide chauffé', 'Mettre en mouvement d’ensemble tout le liquide chauffé', 'Elle disparaît dans le liquide sans effet mesurable'], 0,
+    'Pour un système incompressible sans changement d’état, le transfert thermique reçu augmente l’énergie interne : ΔU = m × c × ΔT. La température du liquide s’élève.'),
 ];
 
 export const THEMES_TG_MESURE = [['inc', 'Incertitudes de mesure']];
@@ -4199,6 +4376,9 @@ const QUESTIONS_1G_COHESION = [
   qcm('g1c-lavage', 'savon-lavage', 2, 'Pourquoi l’eau seule lave-t-elle mal une tache de graisse ?',
     ['La graisse apolaire ne se mélange pas à l’eau', 'L’eau du robinet est presque toujours trop froide', 'La graisse est un composé ionique très soluble', 'Les taches adhèrent aux tissus par magnétisme'], 0,
     'La graisse n’est pas soluble dans l’eau.\nLe savon joue le rôle d’intermédiaire entre l’eau et la graisse : il l’entoure (micelles) et l’entraîne dans l’eau de rinçage.'),
+  qcm('ql-g1c-ions', 'concentration-ions', 2, 'On dissout du chlorure de calcium CaCl₂ dans l’eau. Par rapport à la concentration apportée, la concentration en ions chlorure est…',
+    ['Le double', 'La même', 'La moitié', 'Le triple'], 0,
+    'CaCl₂(s) → Ca²⁺ + 2 Cl⁻ : chaque unité formule libère deux ions chlorure. [Cl⁻] = 2 × c apportée, alors que [Ca²⁺] = c apportée.'),
 ];
 
 export const THEMES_1G_COMBUSTIONS = [['comb', 'Combustions']];
@@ -4359,6 +4539,9 @@ const QUESTIONS_1G_MOUVEMENT = [
   qcm('g1m-echelle', 'chronophotographie', 2, 'Pourquoi faut-il une échelle pour exploiter une vidéo ou une chronophotographie ?',
     ['Pour convertir les distances sur l’image en distances réelles', 'Pour changer la couleur', 'Pour augmenter la vitesse', 'Pour mesurer la masse'], 0,
     'Les distances mesurées sur l’image sont des distances « d’image » : l’échelle (un objet de taille connue) les convertit en distances réelles, nécessaires pour calculer une vitesse.'),
+  qcm('ql-g1m-f', 'forces-depuis-mouvement', 2, 'Un palet ralentit en ligne droite sur une table. Que peut-on dire de la somme des forces qui s’exercent sur lui ?',
+    ['Elle est orientée dans le sens opposé au mouvement', 'Elle est orientée dans le sens du mouvement', 'Elle est nulle puisque la vitesse n’est pas nulle', 'Elle est verticale seulement'], 0,
+    'La variation de vitesse a le sens de la somme des forces. Le palet ralentit : Δv est opposé à v, donc la somme des forces (ici le frottement) est opposée au mouvement.'),
 ];
 
 export const THEMES_1G_ELEC = [['p', 'Courant, puissance et énergie'], ['s', 'Sources réelles et rendement']];
@@ -4454,6 +4637,9 @@ const QUESTIONS_1G_EMECA = [
   qcm('g1j-pointage', 'pointage', 3, 'Le pointage vidéo d’une chute montre que Ec augmente de 1,0 J pendant que Epp diminue de 1,0 J. Que dire de Em ?',
     ['Elle est constante : les frottements sont négligeables', 'Elle augmente de 2 J', 'Elle diminue de 1 J', 'Elle est nulle'], 0,
     'Em = Ec + Epp : ΔEm = +1,0 − 1,0 = 0. Si Em reste constante sur la courbe des énergies, c’est que les forces non conservatives sont négligeables.\nSi Em diminuait, on interpréterait cette perte comme un travail résistant.'),
+  qcm('ql-g1j-frott', 'frottement', 1, 'Quel est le signe du travail d’une force de frottement lors d’un glissement ?',
+    ['Négatif', 'Positif', 'Nul', 'Cela dépend de la vitesse'], 0,
+    'Le frottement s’oppose au déplacement : son travail W = − f × d est négatif. L’énergie mécanique diminue et l’énergie dissipée augmente la température des surfaces.'),
 ];
 
 export const THEMES_1G_ONDES = [['pr', 'Propagation'], ['per', 'Ondes périodiques']];
@@ -4903,6 +5089,9 @@ const QUESTIONS_BTS_CRISTALLO = [
   qcm('bcr-ionique', 'nature', 3, 'Pourquoi un cristal ionique se brise-t-il quand on le frappe ?',
     ['Un décalage de plans rapproche des ions de même signe qui se repoussent', 'Les électrons sont libres', 'Les molécules glissent', 'Il est liquide'], 0,
     'Un décalage d’un plan d’ions place face à face des ions de même charge : la répulsion électrostatique fait éclater le cristal (fragilité).\nDans un métal, le décalage des plans ne modifie pas la nature des interactions, d’où la ductilité.'),
+  qcm('ql-bcr-rho', 'masse-volumique', 2, 'Pourquoi la masse volumique d’un cristal se calcule-t-elle à partir d’une seule maille ?',
+    ['La maille se répète à l’identique dans tout le cristal', 'Le cristal ne contient qu’un seul atome', 'La maille contient toujours un seul atome', 'La masse volumique d’un atome isolé est la même'], 0,
+    'Le cristal est un empilement périodique de mailles identiques : le rapport masse des entités de la maille ÷ volume de la maille est égal à la masse volumique du cristal entier.'),
 ];
 
 // ── BTS · Synthèse : sélectivités, mécanismes, contrôle cinétique ou thermodynamique ──
