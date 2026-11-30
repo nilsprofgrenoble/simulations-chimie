@@ -39,3 +39,14 @@
 .tb-liste button { text-align: left; background: none; border: none; padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 14px; color: #0f172a; cursor: pointer; }
 .tb-liste button:hover, .tb-liste button:focus-visible { background: #e0f2fe; }
 @media print { .tb-format { display: none; } }
+
+/* ── onglets du classeur ── */
+.tb-onglets { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.tb-onglets-liste { display: flex; gap: 2px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+.tb-onglet { border: 1px solid #cbd5e1; border-top: 0; background: #f1f5f9; color: #334155; padding: 5px 12px; font-size: 13.5px; border-radius: 0 0 8px 8px; cursor: pointer; white-space: nowrap; max-width: 14em; overflow: hidden; text-overflow: ellipsis; font-family: inherit; min-height: 32px; }
+.tb-onglet:hover { background: #e2e8f0; }
+.tb-onglet-actif { background: white; color: #0f172a; font-weight: 700; border-color: #1a7abf; box-shadow: inset 0 -2px 0 #1a7abf; }
+.tb-onglet-plus { font-weight: 700; color: #1a7abf; }
+.tb-onglets-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.tb-onglets-actions button:disabled { opacity: .4; cursor: default; }
+@media print { .tb-onglets { display: none; } }

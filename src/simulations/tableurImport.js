@@ -4,12 +4,13 @@
 //  Tout se passe dans le navigateur : le fichier n'est envoyé nulle part. Les bibliothèques de lecture (exceljs, jszip) ne sont chargées qu'à ce moment.
 //  Ce qui est repris : valeurs, formules (seulement celles que le tableur sait calculer ET qui redonnent le même résultat que dans le fichier ;
 //  sinon la valeur calculée est gardée), gras / italique / souligné, couleurs du texte et du fond, alignement, bordures, nombre de décimales (xlsx).
-//  Ce qui ne l'est pas : graphiques, images, formats conditionnels, validation de données, plusieurs feuilles à la fois (on choisit la feuille),
+//  Ce qui ne l'est pas : graphiques, images, formats conditionnels, validation de données, références vers un AUTRE fichier,
 //  mise en forme des fichiers .ods et des csv, ancien format .xls (à réenregistrer en .xlsx).
-//  Limites du tableur : 200 lignes × 26 colonnes, 6000 cellules, 300 caractères par cellule : le surplus est ignoré (et signalé).
+//  Plusieurs onglets : tous sont lus (12 au plus) ; les formules d'un onglet vers un autre sont conservées.
+//  Limites du tableur : 200 lignes × 26 colonnes, 6000 cellules par onglet, 300 caractères par cellule : le surplus est ignoré (et signalé).
 //  Partie sans bibliothèque (analyserCSV, convertirFormule, assembler) testée par tableurImport.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
-import { calculer, adresse, indiceColonne, LIGNES_MAX, COLONNES_MAX } from './tableurCalculs.js';
+import { calculerClasseur, cleFeuille, refFeuille, problemeNomOnglet, adresse, indiceColonne, LIGNES_MAX, COLONNES_MAX, NOM_ONGLET_MAX } from './tableurCalculs.js';
 
 export const EXTENSIONS = '.xlsx,.xlsm,.ods,.csv,.tsv,.txt';
 export const TAILLE_FICHIER_MAX = 8 * 1024 * 1024;
@@ -56,7 +57,8 @@ export const nombreEnTexte = n => (Number.isFinite(n) ? String(Number(n.toPrecis
 // Formule Excel / LibreOffice → écriture du tableur (séparateur d'arguments « ; »). Les chaînes entre guillemets sont laissées telles quelles.
 export function convertirFormule(f) {
   let s = String(f).replace(/^=/, '').trim(), sortie = '', guill = false;
-  s = s.replace(/^of:=?/, '').replace(/\[\.?(\$?[A-Z]+\$?\d+)(?::\.?(\$?[A-Z]+\$?\d+))?\]/g, (m, a, b) => (b ? `${a}:${b}` : a));   // références LibreOffice [.A1:.B2]
+  s = s.replace(/^of:=?/, '').replace(/\[\$?('(?:[^']|'')+'|[^.\]:'[]+)\.(\$?[A-Z]+\$?\d+)(?::\.?(\$?[A-Z]+\$?\d+))?\]/g,   // autre feuille LibreOffice [$Feuille2.A1:.B2]
+    (m, nom, a, b) => refFeuille(nom[0] === "'" ? nom.slice(1, -1).replace(/''/g, "'") : nom) + '!' + (b ? `${a}:${b}` : a)).replace(/\[\.?(\$?[A-Z]+\$?\d+)(?::\.?(\$?[A-Z]+\$?\d+))?\]/g, (m, a, b) => (b ? `${a}:${b}` : a));   // références LibreOffice [.A1:.B2]
   for (const ch of s) {
     if (ch === '"') guill = !guill;
     sortie += !guill && ch === ',' ? ';' : ch;
@@ -72,7 +74,8 @@ const decimalesDe = fmt => { const m = /^[#,0 ]*0\.(0+)[^%]*$/.exec(String(fmt |
 
 // ── Assemblage : cellules brutes → état du tableur ───────────────────────────
 // brutes : { a: 'A1', v: valeur (nombre | texte | booléen | null), formule?: string, fmt?: { b, i, u, fg, bg, al, bd, d } }[] (lignes et colonnes à partir de 0 dans { l, c })
-export function assembler(brutes, avertir = () => {}) {
+// Prépare UNE feuille (sans vérifier les formules : voir verifierFormules, qui regarde tout le classeur)
+export function preparer(brutes, avertir = () => {}) {
   const c = {}, f = {}, cache = {};
   let n = 0, tronque = false, longues = 0, derL = -1, derC = -1, cellulesPerdues = 0;
   for (const x of brutes) {
@@ -87,51 +90,73 @@ export function assembler(brutes, avertir = () => {}) {
     if (texte !== '') { if (n >= CELLULES_MAX) { tronque = true; cellulesPerdues++; continue; } c[a] = texte; n++; derL = Math.max(derL, x.l); derC = Math.max(derC, x.c); }
     if (x.fmt && Object.keys(x.fmt).length) { f[a] = x.fmt; derL = Math.max(derL, x.l); derC = Math.max(derC, x.c); }
   }
-  // formules : on ne garde que celles que le tableur calcule et qui redonnent le résultat du fichier
-  let gardees = 0, enValeurs = 0;
+  if (tronque) avertir(`Le tableur est limité à ${LIGNES_MAX} lignes × ${COLONNES_MAX} colonnes et ${CELLULES_MAX} cellules par onglet : ${cellulesPerdues} cellule${cellulesPerdues > 1 ? 's' : ''} du fichier ne sont pas reprises.`);
+  if (longues) avertir(`${longues} texte${longues > 1 ? 's' : ''} trop long${longues > 1 ? 's ont' : ' a'} été raccourci${longues > 1 ? 's' : ''} à ${LONG_CELLULE_MAX} caractères.`);
+  return { c, f, cache, nl: Math.min(LIGNES_MAX, Math.max(30, derL + 6)), nc: Math.min(COLONNES_MAX, Math.max(8, derC + 2)), cs: 0, info: { lignes: derL + 1, colonnes: derC + 1, formulesGardees: 0, formulesEnValeurs: 0 } };
+}
+// Nom d'onglet acceptable : caractères interdits remplacés, longueur limitée, noms rendus uniques
+export function nomsUniques(feuilles) {
+  const pris = [];
+  for (const x of feuilles) {
+    let b = String(x.nom || 'Feuille').replace(/[[\]:*?/\\!]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, NOM_ONGLET_MAX) || 'Feuille', n = b;
+    for (let k = 2; problemeNomOnglet(n, pris); k++) n = b.slice(0, NOM_ONGLET_MAX - String(k).length - 1) + ' ' + k;
+    x.nom = n; pris.push(n);
+  }
+  return feuilles;
+}
+// Formules : on ne garde que celles que le tableur calcule et qui redonnent le résultat du fichier. Vérification sur TOUT le classeur
+// (une formule peut citer un autre onglet). Modifie les feuilles en place et renseigne info.formulesGardees / formulesEnValeurs.
+export function verifierFormules(feuilles) {
+  nomsUniques(feuilles);
   const valeurDe = v => (typeof v === 'number' ? nombreEnTexte(v) : typeof v === 'boolean' ? (v ? 'VRAI' : 'FAUX') : v === null || v === undefined ? '' : String(v));
-  const refsDe = formule => {   // cellules citées (plages développées) : pour distinguer une formule fausse d'une formule qui dépend d'une formule fausse
-    const sortie = new Set(); let m; const re = /\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?/g;
+  const refsDe = formule => {   // cellules citées (plages développées, onglet compris) : pour distinguer une formule fausse d'une formule qui dépend d'une formule fausse
+    const sortie = new Set(); let m; const re = /(?:('(?:[^']|'')+'|[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9.]*)!)?\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?/g;
     while ((m = re.exec(formule))) {
-      const c1 = indiceColonne(m[1]), l1 = Number(m[2]) - 1, c2 = m[3] ? indiceColonne(m[3]) : c1, l2 = m[4] ? Number(m[4]) - 1 : l1;
-      for (let l = Math.min(l1, l2); l <= Math.max(l1, l2) && l < LIGNES_MAX; l++) for (let k = Math.min(c1, c2); k <= Math.max(c1, c2) && k < COLONNES_MAX; k++) sortie.add(adresse(k, l));
+      const nom = m[1] ? cleFeuille(m[1][0] === "'" ? m[1].slice(1, -1).replace(/''/g, "'") : m[1]) : '';
+      const c1 = indiceColonne(m[2]), l1 = Number(m[3]) - 1, c2 = m[4] ? indiceColonne(m[4]) : c1, l2 = m[5] ? Number(m[5]) - 1 : l1;
+      for (let l = Math.min(l1, l2); l <= Math.max(l1, l2) && l < LIGNES_MAX; l++) for (let k = Math.min(c1, c2); k <= Math.max(c1, c2) && k < COLONNES_MAX; k++) sortie.add(nom + '|' + adresse(k, l));
     }
     return sortie;
   };
   const verifier = () => {
-    const res = calculer(c), mauvaises = new Set();
-    for (const a of Object.keys(cache)) {
-      if (!c[a] || c[a][0] !== '=') continue;
-      const r = res[a], att = cache[a];
+    const res = calculerClasseur(feuilles), mauvaises = new Map();   // 'onglet|adresse' → { x, a }
+    for (const x of feuilles) for (const a of Object.keys(x.cache)) {
+      if (!x.c[a] || x.c[a][0] !== '=') continue;
+      const r = res[cleFeuille(x.nom)][a], att = x.cache[a];
       let bon;
       if (!r || r.e) bon = false;
       else if (att === null || att === undefined) bon = true;     // pas de résultat enregistré dans le fichier : on garde si le calcul aboutit
       else if (typeof att === 'number') bon = typeof r.v === 'number' && Math.abs(r.v - att) <= 1e-9 * Math.max(1, Math.abs(att));
       else bon = String(r.v) === String(att);
-      if (!bon) mauvaises.add(a);
+      if (!bon) mauvaises.set(cleFeuille(x.nom) + '|' + a, { x, a });
     }
+    const remplacer = ({ x, a }) => { const v = valeurDe(x.cache[a]); if (v === '') delete x.c[a]; else x.c[a] = v; };
     // on remplace d'abord les formules fausses « à elles seules » ; celles qui dépendent d'une formule fausse sont revues au tour suivant
     let change = false;
-    for (const a of mauvaises) {
-      if ([...refsDe(c[a])].some(x => x !== a && mauvaises.has(x))) continue;
-      const v = valeurDe(cache[a]); if (v === '') delete c[a]; else c[a] = v; change = true;
+    for (const [cle, m] of mauvaises) {
+      const ici = cleFeuille(m.x.nom);
+      if ([...refsDe(m.x.c[m.a])].some(r => { const k = r.startsWith('|') ? ici + r : r; return k !== cle && mauvaises.has(k); })) continue;
+      remplacer(m); change = true;
     }
-    if (!change) for (const a of mauvaises) { const v = valeurDe(cache[a]); if (v === '') delete c[a]; else c[a] = v; change = true; }   // cycle : on remplace tout
+    if (!change) for (const m of mauvaises.values()) { remplacer(m); change = true; }   // cycle : on remplace tout
     return change;
   };
   for (let k = 0; k < 30 && verifier(); k++);   // une formule remplacée par sa valeur peut en « réparer » une autre : on recommence
-  for (const a of Object.keys(cache)) { if (c[a] && c[a][0] === '=') gardees++; else enValeurs++; }
-  if (tronque) avertir(`Le tableur est limité à ${LIGNES_MAX} lignes × ${COLONNES_MAX} colonnes et ${CELLULES_MAX} cellules : ${cellulesPerdues} cellule${cellulesPerdues > 1 ? 's' : ''} du fichier ne sont pas reprises.`);
-  if (longues) avertir(`${longues} texte${longues > 1 ? 's' : ''} trop long${longues > 1 ? 's ont' : ' a'} été raccourci${longues > 1 ? 's' : ''} à ${LONG_CELLULE_MAX} caractères.`);
-  return { c, f, nl: Math.min(LIGNES_MAX, Math.max(30, derL + 6)), nc: Math.min(COLONNES_MAX, Math.max(8, derC + 2)), cs: 0,
-    info: { lignes: derL + 1, colonnes: derC + 1, formulesGardees: gardees, formulesEnValeurs: enValeurs } };
+  for (const x of feuilles) {
+    let g = 0, v = 0;
+    for (const a of Object.keys(x.cache)) { if (x.c[a] && x.c[a][0] === '=') g++; else v++; }
+    x.info.formulesGardees = g; x.info.formulesEnValeurs = v; delete x.cache;
+  }
+  return feuilles;
 }
+// Une seule feuille (utilisé par les tests et les CSV)
+export function assembler(brutes, avertir = () => {}) { return verifierFormules([{ nom: 'Feuille', ...preparer(brutes, avertir) }])[0]; }
 
 // ── Lecture des fichiers ─────────────────────────────────────────────────────
 const feuilleTexte = (nom, lignes, avertir) => {
   const brutes = [];
   lignes.forEach((l, i) => l.forEach((x, j) => { if (x !== '') brutes.push({ l: i, c: j, v: x }); }));
-  return { nom, ...assembler(brutes, avertir) };
+  return { nom, ...preparer(brutes, avertir) };
 };
 async function lireXlsx(buffer, avertir) {
   const mod = await import('exceljs'), ExcelJS = mod.default || mod;
@@ -169,7 +194,7 @@ async function lireXlsx(buffer, avertir) {
         brutes.push({ l: r - 1, c: cNum - 1, v: v === undefined ? null : v, formule, fmt });
       });
     });
-    feuilles.push({ nom: ws.name, ...assembler(brutes, avertir) });
+    feuilles.push({ nom: ws.name, ...preparer(brutes, avertir) });
   });
   return feuilles;
 }
@@ -201,7 +226,7 @@ async function lireOds(buffer, avertir) {
       if (cellules.length) for (let r = 0; r < repL; r++) cellules.forEach(x => brutes.push({ l: l + r, ...x }));
       l += repL;
     }
-    feuilles.push({ nom: att(tab, NS_T, 'name') || 'Feuille', ...assembler(brutes, avertir) });
+    feuilles.push({ nom: att(tab, NS_T, 'name') || 'Feuille', ...preparer(brutes, avertir) });
   });
   return feuilles;
 }
@@ -228,5 +253,6 @@ export async function lireFichier(fichier) {
   }
   feuilles = (feuilles || []).filter(x => x.info.lignes > 0);
   if (!feuilles.length) throw new Error('Ce fichier ne contient aucune donnée.');
+  verifierFormules(feuilles);
   return { feuilles, avertissements, format };
 }
