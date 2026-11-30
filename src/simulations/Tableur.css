@@ -89,3 +89,13 @@
 @media (max-width: 560px) {
   .tb-lateral { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; border-radius: 14px 14px 0 0; max-height: 65vh; z-index: 200; }
 }
+
+/* choix des colonnes à tracer */
+.tb-tracer-ligne { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.tb-tracer-ligne button, .tb-tracer-guide button { padding: 5px 10px; border-radius: 8px; border: 1.5px solid #1a7abf; background: #fff; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+.tb-tracer-ligne button.tb-actif { background: #1a7abf; color: #fff; }
+.tb-puce { display: inline-flex; gap: 4px; align-items: center; margin: 0 4px 4px 0; padding: 2px 4px 2px 10px; border-radius: 999px; background: #dbeafe; border: 1px solid #93c5fd; font-size: 13.5px; }
+.tb-puce button { border: none; background: transparent; cursor: pointer; border-radius: 50%; width: 22px; height: 22px; }
+.tb-tracer-guide { margin: 0; padding: 8px 10px; background: #fef9c3; border: 1.5px solid #eab308; border-radius: 8px; font-size: 13.5px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+@media (min-width: 901px) { .tb-zone.tb-decale { margin-right: 346px; } }
+@media (max-width: 560px) { .tb-lateral-choix { max-height: 36vh; } }
