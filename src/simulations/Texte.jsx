@@ -1,6 +1,7 @@
 import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
-import { Menu, Item, Titre, Bt } from "./menusOutils";
+import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
+import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -75,6 +76,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const racine = useRef(null), dernier = useRef('');
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false });
+  const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
+  useMoletteZoom(cadre, zoom);
   const [msg, setMsg] = useState(''), [aide, setAide] = useState(false), [plein, setPlein] = useState(false);
   const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]);
   const docRef = useRef(doc);
@@ -219,8 +222,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
 
   return (
     <div className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
-      {entete}
-      <EtatEnregistrement statut={statutSauvegarde}/>
+      <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
       <div className="tx-sticky">
       <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du traitement de texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
         <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
@@ -236,10 +238,15 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
           <Item ic="📎" t="Tableau du tableur ou graphique du grapheur" onClick={ouvrirFigures}/>
         </Menu>
-        <Menu nom="Affichage" icone="👁" aide="Plein écran">
+        <Menu nom="Affichage" icone="👁" aide="Plein écran, zoom">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
+          <Titre t="Zoom"/>
+          <Item ic="🔍" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
+          <Item ic="🔍" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
+          <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
         </Menu>
         <span className="tb-espace"/>
+        <ControleZoom zoom={zoom}/>
         <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.</span>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du traitement de texte" aria-label="Aide">?</button>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
@@ -312,8 +319,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <button onClick={() => { retirerFigure(x.id); setPanneau(p => ({ ...p, liste: p.liste.filter(y => y.id !== x.id) })); }} style={btn(false, '#b91c1c')}>Retirer de la liste</button>
         </div>)}
       </div>}
-      <div className="tx-page-cadre">
-        <div ref={racine} className="tx-page" contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
+      <div className="tx-page-cadre" ref={cadre}>
+        <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
       </div>

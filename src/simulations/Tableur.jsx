@@ -1,7 +1,8 @@
 import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
-import { Menu, Item, Titre, Bt } from "./menusOutils";
+import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
+import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -148,11 +149,11 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     </div>
     {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}>⚠ {msgOnglet}</div>}
   </div>;
-  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)} etape={h.etape}
+  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} h={h} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)} etape={h.etape}
     liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
 }
 
-function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
+function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
   const cells = useMemo(() => etat.c || {}, [etat.c]);
   const nl = Math.min(LIGNES_MAX, Math.max(1, etat.nl || 30)), nc = Math.min(COLONNES_MAX, Math.max(1, etat.nc || 8)), cs = etat.cs || 0;
   const formats = useMemo(() => etat.f || {}, [etat.f]);
@@ -165,8 +166,11 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
   const [panneau, setPanneau] = useState(null), [triCol, setTriCol] = useState(0), [triDecroit, setTriDecroit] = useState(false), [triEnt, setTriEnt] = useState(true), [fnFiltre, setFnFiltre] = useState('');
   const [redim, setRedim] = useState(null);   // { c, w } pendant le glissement de la poignée d'une colonne
   const barreRef = useRef(null);
+  const basculerPlein = () => { if (!plein && window.matchMedia('(max-width: 560px)').matches) setSansOutils(true); setPlein(!plein); };   // sur téléphone, on entre en plein écran sans la barre de mise en forme
+  const zoom = useZoom('zoom-tableur-v1');
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
   const racine = useRef(null), glisse = useRef(false), presse = useRef(null), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
+  useMoletteZoom(racine, zoom);
   const plage = useMemo(() => etendrePlage(fusions, bornesPlage(ancre, sel)), [fusions, ancre, sel]);
   const largeurs = useMemo(() => etat.w || {}, [etat.w]), gel = !!etat.g;
   const largeurDe = c => (redim && redim.c === c ? redim.w : Number.isFinite(largeurs[c]) ? Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, largeurs[c])) : null);
@@ -176,9 +180,9 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
   const colsSelection = () => Array.from({ length: plage.c2 - plage.c1 + 1 }, (_, i) => plage.c1 + i);
   const demarrerRedim = (ev, c) => {
     ev.preventDefault(); ev.stopPropagation();
-    const x0 = ev.clientX, w0 = Math.round(ev.currentTarget.parentElement.getBoundingClientRect().width), cols = c >= plage.c1 && c <= plage.c2 ? colsSelection() : [c];
+    const x0 = ev.clientX, w0 = Math.round(ev.currentTarget.parentElement.getBoundingClientRect().width / zoom.z), cols = c >= plage.c1 && c <= plage.c2 ? colsSelection() : [c];
     let dernier = w0;
-    const bouge = e => { dernier = Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, w0 + e.clientX - x0))); setRedim({ c, w: dernier }); };
+    const bouge = e => { dernier = Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, w0 + (e.clientX - x0) / zoom.z))); setRedim({ c, w: dernier }); };
     const fin = () => { window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); setRedim(null); if (dernier !== w0) poserLargeur(cols, dernier); };
     window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin);
   };
@@ -535,7 +539,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
 
   return (
     <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
-      {entete}
+      <div className="mo-entete">{entete}</div>
       <div className="tb-menus" role="menubar" aria-label="Menus du tableur">
         <Menu nom="Fichier" icone="📁" aide="Importer, exporter, imprimer, exemples">
           <Item ic="📂" t={occupeImport ? 'Lecture du fichier…' : 'Importer un fichier (Excel, LibreOffice, CSV)…'} off={occupeImport} onClick={() => fichierRef.current && fichierRef.current.click()}/>
@@ -561,14 +565,20 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
           <Item ic="⌫" t="Effacer le contenu" kb="Suppr" onClick={effacerPlage}/>
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Chiffres significatifs, largeur des colonnes, plein écran">
-          <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
+          <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={basculerPlein}/>
           {plein && <Item t="Masquer les outils de mise en forme" coche={sansOutils} onClick={() => setSansOutils(v => !v)}/>}
+          <Titre t="Zoom"/>
+          <Item ic="🔍" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
+          <Item ic="🔍" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
+          <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
           <Titre t="Chiffres significatifs affichés"/>
           {[0, 2, 3, 4, 5, 6].map(n => <Item key={n} t={n === 0 ? 'Automatique' : `${n} chiffres significatifs`} coche={cs === n} onClick={() => setEtat(e => ({ ...e, cs: n }))}/>)}
           <Titre t="Largeur des colonnes sélectionnées"/>
           {[['Étroite', 60], ['Normale', 0], ['Large', 160], ['Très large', 240]].map(([t, v]) => <Item key={t} ic="↔" t={t} onClick={() => poserLargeur(colsSelection(), v)}/>)}
         </Menu>
         <span className="tb-espace"/>
+        {plein && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}>↶</Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}>↷</Bt></>}
+        <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={versGrapheur} title="Trace la zone sélectionnée dans le grapheur">📈 <span className="tb-lib">Tracer</span></button>
         <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde la zone sélectionnée pour l’insérer dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
@@ -643,7 +653,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
           onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
-        <button type="button" className={'tb-bt' + (plein ? ' tb-bt-on' : '')} onClick={() => setPlein(p => !p)} aria-pressed={plein} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'} title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Agrandir la feuille sur tout l’écran'}>{plein ? '⤡' : '⛶'}</button>
+        <button type="button" className={'tb-bt' + (plein ? ' tb-bt-on' : '')} onClick={basculerPlein} aria-pressed={plein} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'} title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Agrandir la feuille sur tout l’écran'}>{plein ? '⤡' : '⛶'}</button>
         {plein && <button type="button" className={'tb-bt' + (sansOutils ? ' tb-bt-on' : '')} onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher la barre de mise en forme" aria-label="Masquer la mise en forme">🎨</button>}
       </div>
       {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
@@ -662,7 +672,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
-        <table className="tb-table">
+        <table className="tb-table" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
           <thead><tr>
             <th className="tb-coin" onClick={() => { setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); }} title="Tout sélectionner"/>
             {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + (c >= plage.c1 && c <= plage.c2 ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={() => { setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); }}>{nomColonne(c)}
