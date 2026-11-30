@@ -23,3 +23,17 @@
 .tx-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .tx-aide { margin: 8px 0 0; padding-left: 20px; }
 @media (max-width: 600px) { .tx-page { padding: 18px 16px; font-size: 16px; } .tx-style { min-width: 0; } }
+
+/* figures insérées (tableau du tableur, graphique du grapheur) */
+.tx-fig { position: relative; margin: 10px 0; padding: 6px 28px 6px 6px; text-align: center; border: 1px dashed transparent; border-radius: 6px; -webkit-user-select: none; user-select: none; }
+.tx-fig:hover, .tx-fig:focus-within { border-color: #93c5fd; }
+.tx-tab { border-collapse: collapse; margin: 0 auto; font-size: .92em; }
+.tx-tab td, .tx-tab th { border: 1px solid #475569; padding: 2px 9px; text-align: right; }
+.tx-tab th { background: #eef2f7; }
+.tx-img { max-width: 100%; height: auto; }
+.tx-leg { font-size: .85em; font-style: italic; margin-top: 3px; color: #334155; }
+.tx-fig-sup { position: absolute; top: 2px; right: 2px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; line-height: 1; color: #b91c1c; padding: 0; }
+.tx-inserer { background: #f8fafc; border: 1px solid #d5dfeb; border-radius: 8px; padding: 8px; margin: 6px 0; display: grid; gap: 6px; }
+.tx-inserer-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+.tx-inserer img { max-height: 70px; max-width: 140px; border: 1px solid #e2e8f0; background: #fff; }
+@media print { .tx-fig-sup { display: none; } }

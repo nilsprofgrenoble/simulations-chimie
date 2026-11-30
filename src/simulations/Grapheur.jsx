@@ -12,6 +12,8 @@ import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { BandeauDevoir } from "./DevoirsClasse";
+import { deposerFigure } from "../passerelle";
+import { SVG_MAX } from "./texteDoc";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 
@@ -577,7 +579,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const [outil, setOutil] = useState(null);
   const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
-  const [aimant, setAimant] = useState(true);
+  const [aimant, setAimant] = useState(true), [noteRapport, setNoteRapport] = useState('');
   const [onglet, setOnglet] = useState('resultat');
   const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true });
   const racineRef = useRef(null);
@@ -675,6 +677,14 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
       styleSup: 'body{background:#fff} .gr-resultat{border:0;box-shadow:none;background:#fff}' });
     if (!ok) window.alert(MSG_FENETRE_BLOQUEE);
   };
+  // Graphique → figure à insérer dans le traitement de texte (passerelle.js)
+  const versRapport = () => {
+    const svg = racineRef.current && racineRef.current.querySelector('svg[data-gr-graphe]'); if (!svg) { setNoteRapport('Aucun graphique à envoyer.'); return; }
+    const texte = new XMLSerializer().serializeToString(svg);
+    if (texte.length > SVG_MAX) { setNoteRapport('Ce graphique est trop détaillé pour être inséré dans le texte : utilisez « Image du graphique (PNG) ».'); return; }
+    const q = deposerFigure({ k: 'img', svg: texte }, `Graphique ${cy?.nom || 'y'} = f(${cx?.nom || 'x'})`);
+    setNoteRapport(q.ok ? 'Graphique gardé pour le rapport : dans le traitement de texte, bouton « 📎 Tableau / graphique ».' : 'Impossible de garder le graphique (stockage du navigateur indisponible).');
+  };
   const nomFichier = ext => `grapheur-${cy?.nom || 'y'}-${cx?.nom || 'x'}.${ext}`.replace(/[^\w.-]+/g, '_');
   const ajouterColonne = calculee => maj(e => {
     const pris = new Set(e.colonnes.map(c => c.nom));
@@ -766,6 +776,8 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
               <button onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }} style={stylePetitBouton(false, '#1a7abf')}>Copier pour un tableur</button>
               <button onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))} style={stylePetitBouton(false, '#1a7abf')}>Image du graphique (PNG)</button>
               <button onClick={imprimerRapport} style={stylePetitBouton(true, '#1a7abf')}>🖨 Imprimer le rapport (graphique, résultats, tableau)</button>
+              <button onClick={versRapport} style={stylePetitBouton(false, '#7c3aed')}>📄 Graphique vers le rapport</button>
+              {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
             </div>}
           </div>
         </div>
