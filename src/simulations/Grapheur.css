@@ -186,3 +186,7 @@
 .gr-accueil .gr-zone-texte { min-height: 190px; font-size: 14.5px; }
 .gr-accueil-format { margin: 12px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; line-height: 1.5; }
 .gr-accueil-format pre { margin: 8px 0; padding: 6px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13.5px; }
+
+/* Mes documents : dossiers */
+.gr-fil { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 8px; }
+.gr-doc-ranger { font-size: 12px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; max-width: 150px; }

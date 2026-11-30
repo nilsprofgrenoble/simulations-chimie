@@ -25,6 +25,12 @@ export const API = {
   assurer: (outil, etat) => appel('grapheur_doc_assurer', { p_outil: outil, p_etat: etat }),
   documents: outil => appel('grapheur_documents', { p_outil: outil }),
   renommer: (id, titre) => appel('grapheur_renommer', { p_id: id, p_titre: titre }),
+  // dossiers dans « Mes documents » (supabase/42-dossiers.sql)
+  dossiers: () => appel('grapheur_dossiers_liste'),
+  dossierCreer: (nom, parent = null) => appel('grapheur_dossier_creer', { p_nom: nom, p_parent: parent }),
+  dossierRenommer: (id, nom) => appel('grapheur_dossier_renommer', { p_id: id, p_nom: nom }),
+  dossierSupprimer: id => appel('grapheur_dossier_supprimer', { p_id: id }),
+  deplacer: (id, dossier) => appel('grapheur_deplacer', { p_id: id, p_dossier: dossier }),
   lire: id => appel('grapheur_lire', { p_id: id }),
   ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
   // modèles déposés par l'enseignant (supabase/36-modeles-enseignant.sql)
