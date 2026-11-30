@@ -41,21 +41,26 @@ body {
 }
 
 #root {
-  width: 1126px;
+  width: 100%;
   max-width: 100%;
-  margin: 0 auto;
+  margin: 0;
   text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
 }
 
+/* Colonne de lecture : le bandeau du haut et le fond occupent toute la largeur, le contenu reste dans cette colonne */
+.colonne-page {
+  width: 100%;
+  max-width: 1126px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
 /* Pages d'outils (Grapheur, Tableur, Traitement de texte) : colonne élargie */
-#root.page-large {
-  width: 1800px;
-  max-width: 96vw;
+#root.page-large .colonne-page {
+  max-width: 1800px;
 }
 #root.page-large .gr-svg {
   max-width: 780px;

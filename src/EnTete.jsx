@@ -163,7 +163,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
   return (
     <header ref={ref} style={{ position: 'sticky', top: 0, zIndex: 30, height: HAUTEUR_ENTETE, transform: masque ? 'translateY(-110%)' : 'none', transition: 'transform 0.25s ease', background: 'white', borderBottom: `1px solid ${BORD}`,
       fontFamily: "'Nunito', 'Segoe UI', sans-serif" }}>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: '100%', padding: '0 16px', maxWidth: 1280, margin: '0 auto', boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: '100%', padding: '0 clamp(16px, 2.5vw, 32px)', maxWidth: 1920, margin: '0 auto', boxSizing: 'border-box' }}>
         <a href="?" onClick={e => { e.preventDefault(); aller(0); }} aria-label="Paillasse virtuelle : retour à l'accueil" title="Retour à l'accueil"
           style={{ alignSelf: 'center', textDecoration: 'none', marginRight: large ? 14 : 0, flexShrink: 0 }}>
           <LogoPaillasse taille={38} avecTexte={large || window.innerWidth >= 380}/>

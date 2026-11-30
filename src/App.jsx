@@ -1010,7 +1010,7 @@ export default function App() {
         </span>
         <span style={{ width: 72 }} aria-hidden="true" />
       </div>
-      <main style={{ ...styles.main, padding: 'clamp(8px, 2vw, 20px)', animation: 'jeu-entree .7s ease-out .1s both' }}>
+      <main className="colonne-page" style={{ ...styles.main, padding: 'clamp(8px, 2vw, 20px)', animation: 'jeu-entree .7s ease-out .1s both' }}>
         <div id="zone-simulation" style={{ textAlign: 'left', flex: 1 }}><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
         <ToastRecompense naviguer={naviguer} />
         <BandeauDirect naviguer={naviguer} />
@@ -1029,7 +1029,7 @@ export default function App() {
 
 
       {/* Zone principale — pleine largeur */}
-      <main style={styles.main}>
+      <main className="colonne-page" style={styles.main}>
         {/* Titre de la simulation (l'en-tête du site, lui, reste fixe en haut) */}
         {activeId > 0 && (
           <div style={{
