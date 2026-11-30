@@ -22,6 +22,17 @@
 .tb-saisie { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; border: 2px solid #1a7abf; padding: 0 4px; font: inherit; font-size: 14px; background: white; color: #0f172a; z-index: 4; min-width: 150px; }
 .tb-poignee { position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; background: #1a7abf; border: 1.5px solid white; cursor: crosshair; z-index: 5; }
 @media (pointer: coarse) { .tb-cel { height: 34px; } .tb-poignee { width: 14px; height: 14px; } }
+/* largeur réglable (poignée au bord droit de l'en-tête) */
+.tb-poignee-col { position: absolute; top: 0; right: -3px; width: 8px; height: 100%; cursor: col-resize; z-index: 4; touch-action: none; }
+.tb-poignee-col:hover { background: #93c5fd; }
+@media (pointer: coarse) { .tb-poignee-col { width: 16px; right: -6px; } }
+/* première ligne figée : elle reste sous les en-têtes de colonnes */
+.tb-gel tbody tr:first-child .tb-cel { position: sticky; top: var(--tb-entete-h, 27px); z-index: 1; background: #fff; box-shadow: 0 1px 0 #94a3b8; }
+.tb-gel tbody tr:first-child .tb-num { top: var(--tb-entete-h, 27px); z-index: 2; }
+.tb-gel tbody tr:first-child .tb-dans { background: #dbeafe; }
+.tb-fonctions { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px; max-height: 260px; overflow: auto; }
+.tb-fonction { display: grid; gap: 2px; text-align: left; border: 1px solid #e2e8f0; background: #fff; border-radius: 6px; padding: 4px 8px; cursor: pointer; font: inherit; }
+.tb-fonction:hover, .tb-fonction:focus-visible { border-color: #1a7abf; background: #f0f9ff; }
 @media print { .tb-zone { max-height: none; overflow: visible; } .tb-barre, .tb-formule { display: none; } }
 
 .tb-etat { margin-top: 6px; font-size: 13.5px; }   /* sous la grille : un message qui apparaît ne décale jamais les cellules sous la souris */

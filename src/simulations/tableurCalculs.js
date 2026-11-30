@@ -10,6 +10,8 @@
 //   • ECARTYPE est l'écart-type EXPÉRIMENTAL (diviseur n−1), ECARTYPEP celui d'une population entière (diviseur n) ;
 //   • PENTE, ORDONNEE, COEFDETERM : régression linéaire par moindres carrés ordinaires (y en fonction de x), SANS pondération ;
 //   • plusieurs onglets : =Feuille2!B3, =SOMME('Mes données'!A1:A9) (voir « Onglets » plus bas) ;
+//   • texte entre guillemets ("oui"), comparaisons (= <> < > <= >=), concaténation (&) ; SI, ET, OU, NON, SIERREUR, NB.SI, SOMME.SI. Un résultat vrai/faux s'affiche VRAI / FAUX ;
+//     comparer : deux nombres → comparaison numérique ; sinon comparaison de textes sans tenir compte des majuscules ni des accents ; SI sans 3e argument donne une cellule vide si la condition est fausse ;
 //   • les noms anglais d'Excel (SUM, AVERAGE, STDEV, SLOPE…) sont acceptés ; les accents et la casse sont sans importance.
 // ====================================================
 import { lireNombre } from './grapheurModele.js';
@@ -60,6 +62,17 @@ function lexer(t) {
       if (t[j] === '!' && t.slice(j, j + 5) !== '!REF!') { L.push({ k: 'feuille', v: t.slice(i, j) }); i = j + 1; continue; }   // Feuille2!A1
       L.push({ k: 'id', v: t.slice(i, j) }); i = j; continue;
     }
+    if (c === '"') {   // texte entre guillemets : "oui" (un guillemet du texte est doublé)
+      let j = i + 1, txt = '';
+      for (;;) { if (j >= t.length) err('#ERREUR!', 'Texte : guillemet de fin manquant.'); if (t[j] === '"') { if (t[j + 1] === '"') { txt += '"'; j += 2; continue; } break; } txt += t[j++]; }
+      L.push({ k: 's', v: txt }); i = j + 1; continue;
+    }
+    if (c === '<' || c === '>' || c === '=' || c === '≤' || c === '≥' || c === '≠') {
+      const d = t.slice(i, i + 2);
+      if (d === '<=' || d === '>=' || d === '<>') { L.push({ k: 'cmp', v: d }); i += 2; continue; }
+      L.push({ k: 'cmp', v: c === '≤' ? '<=' : c === '≥' ? '>=' : c === '≠' ? '<>' : c }); i++; continue;
+    }
+    if (c === '&') { L.push({ k: 'op', v: '&' }); i++; continue; }
     if ('+-*/^()%:'.includes(c)) { L.push({ k: 'op', v: c }); i++; continue; }
     if (c === ';' || c === ',') { L.push({ k: 'sep' }); i++; continue; }
     if (c === '×' || c === '·') { L.push({ k: 'op', v: '*' }); i++; continue; }
@@ -103,6 +116,31 @@ function regression(a, ctx) {
   return { pente: sxy / sxx, origine: my - (sxy / sxx) * mx, r2: syy === 0 ? 1 : (sxy * sxy) / (sxx * syy) };
 }
 const arrondir = (x, n) => { const f = 10 ** n; return Math.sign(x) * Math.round(Math.abs(x) * f * (1 + Number.EPSILON)) / f; };
+// Valeurs vrai/faux : une comparaison donne true/false ; dans une cellule elles s'affichent VRAI / FAUX (texte).
+const vrai = v => {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return v !== 0;
+  if (v === null || v === undefined || v === '') return false;
+  if (typeof v === 'string') { const u = sansAccent(v); if (u === 'VRAI' || u === 'TRUE') return true; if (u === 'FAUX' || u === 'FALSE') return false; }
+  return err('#VALEUR!', 'Une condition (VRAI / FAUX, ou un nombre) est attendue.');
+};
+const enTexteV = v => (v === null || v === undefined ? '' : typeof v === 'number' ? String(Number(v.toPrecision(12))).replace('.', ',') : typeof v === 'boolean' ? (v ? 'VRAI' : 'FAUX') : String(v));
+function comparer(a, o, b) {
+  if (a && a.plage || b && b.plage) err('#VALEUR!', 'Une plage de cellules ne peut pas être comparée directement.');
+  const na = a === null || a === undefined ? (typeof b === 'string' ? '' : 0) : a, nb = b === null || b === undefined ? (typeof a === 'string' ? '' : 0) : b;
+  let d;
+  if (typeof na === 'number' && typeof nb === 'number') d = na - nb;
+  else if (typeof na === 'number' || typeof nb === 'number') d = typeof na === 'number' ? -1 : 1;   // un nombre n'est jamais égal à un texte (comme Excel : les nombres passent avant les textes)
+  else { const x = sansAccent(enTexteV(na)), y = sansAccent(enTexteV(nb)); d = x < y ? -1 : x > y ? 1 : 0; }
+  return o === '=' ? d === 0 : o === '<>' ? d !== 0 : o === '<' ? d < 0 : o === '>' ? d > 0 : o === '<=' ? d <= 0 : d >= 0;
+}
+// Critère de NB.SI / SOMME.SI : un nombre, un texte, ou « >3 », « <=2,5 », « <>oui », « =ok »
+function critere(c) {
+  let o = '=', r = c;
+  if (typeof c === 'string') { const m = /^(<=|>=|<>|<|>|=)(.*)$/.exec(c.trim()); if (m) { o = m[1]; r = m[2]; } }
+  if (typeof r === 'string') { const n = lireNombre(r); if (r.trim() !== '' && !Number.isNaN(n)) r = n; }
+  return v => v !== null && v !== undefined && v !== '' && (typeof r === 'number' ? (typeof v === 'number' ? comparer(v, o, r) : o === '<>') : typeof v === 'string' && comparer(v, o, r));
+}
 const FONCTIONS = {
   SOMME: (a, c) => somme(nombresDe(a, c)), MOYENNE: (a, c) => moyenne(nombresDe(a, c)),
   MEDIANE: (a, c) => { const x = nombresDe(a, c).sort((p, q) => p - q); if (!x.length) err('#NUM!'); const m = x.length >> 1; return x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2; },
@@ -119,13 +157,26 @@ const FONCTIONS = {
   PUISSANCE: a => fin(num(a[0]) ** num(a[1])), PI: () => Math.PI,
   SIN: a => un(a, Math.sin), COS: a => un(a, Math.cos), TAN: a => un(a, Math.tan), ASIN: a => un(a, Math.asin), ACOS: a => un(a, Math.acos), ATAN: a => un(a, Math.atan),
   RADIANS: a => num(a[0]) * Math.PI / 180, DEGRES: a => num(a[0]) * 180 / Math.PI,
+  ET: a => { if (!a.length) err('#VALEUR!'); return a.every(vrai); }, OU: a => { if (!a.length) err('#VALEUR!'); return a.some(vrai); }, NON: a => !vrai(a[0]),
+  'NB.SI': (a, c) => { if (a.length !== 2 || !a[0].plage) err('#VALEUR!', 'NB.SI(plage ; critère) est attendu.'); const ok = critere(a[1]); return c.cellules(a[0].plage).filter(ok).length; },
+  'SOMME.SI': (a, c) => {
+    if (a.length < 2 || a.length > 3 || !a[0].plage || (a[2] && !a[2].plage)) err('#VALEUR!', 'SOMME.SI(plage ; critère ; plage à additionner) est attendu.');
+    const ok = critere(a[1]), test = c.cellules(a[0].plage), vals = c.cellules(a[2] ? a[2].plage : a[0].plage);
+    if (vals.length !== test.length) err('#VALEUR!', 'Les deux plages n’ont pas la même taille.');
+    let s = 0; for (let i = 0; i < test.length; i++) if (ok(test[i]) && typeof vals[i] === 'number') s += vals[i]; return s;
+  },
   ARRONDI: a => arrondir(num(a[0]), a.length > 1 ? Math.trunc(num(a[1])) : 0), ENT: a => Math.floor(num(a[0])),
 };
 const ALIAS = { SUM: 'SOMME', AVERAGE: 'MOYENNE', MEDIAN: 'MEDIANE', COUNT: 'NB', STDEV: 'ECARTYPE', 'STDEV.S': 'ECARTYPE', 'ECARTYPE.S': 'ECARTYPE', STDEVP: 'ECARTYPEP', 'STDEV.P': 'ECARTYPEP', 'ECARTYPE.P': 'ECARTYPEP',
   VAR: 'VARIANCE', 'VAR.S': 'VARIANCE', 'VAR.P': 'VARIANCEP', SUMPRODUCT: 'SOMMEPROD', SLOPE: 'PENTE', INTERCEPT: 'ORDONNEE', ORIGINE: 'ORDONNEE', RSQ: 'COEFDETERM', SQRT: 'RACINE', POWER: 'PUISSANCE',
-  ROUND: 'ARRONDI', INT: 'ENT', DEGREES: 'DEGRES', ASIN_: 'ASIN' };
-export const NOMS_FONCTIONS = Object.keys(FONCTIONS);
-const nomFonction = t => { const n = sansAccent(t); return FONCTIONS[n] ? n : ALIAS[n]; };
+  ROUND: 'ARRONDI', IF: 'SI', AND: 'ET', OR: 'OU', NOT: 'NON', IFERROR: 'SIERREUR', COUNTIF: 'NB.SI', SUMIF: 'SOMME.SI', INT: 'ENT', DEGREES: 'DEGRES', ASIN_: 'ASIN' };
+// Évaluées « à la demande » (seule la branche utile est calculée : =SI(B1=0;"-";A1/B1) ne donne pas #DIV/0!)
+const PARESSEUX = {
+  SI: (a, c) => { if (a.length < 2 || a.length > 3) err('#VALEUR!', 'SI(condition ; si vrai ; si faux) est attendu.'); return vrai(a[0](c)) ? a[1](c) : a[2] ? a[2](c) : null; },
+  SIERREUR: (a, c) => { if (a.length !== 2) err('#VALEUR!', 'SIERREUR(valeur ; si erreur) est attendu.'); try { const v = a[0](c); if (typeof v === 'number' && !Number.isFinite(v)) err('#NUM!'); return v; } catch (e) { if (!(e instanceof ErreurT) || e.code === '#CYCLE!') throw e; return a[1](c); } },
+};
+export const NOMS_FONCTIONS = [...Object.keys(FONCTIONS), ...Object.keys(PARESSEUX)];
+const nomFonction = t => { const n = sansAccent(t); return FONCTIONS[n] || PARESSEUX[n] ? n : ALIAS[n]; };
 
 // ── Analyse d'une formule → fonction (ctx) → valeur ────────────────────────────────────────────
 const cache = new Map();
@@ -135,6 +186,12 @@ function compiler(texte) {
   const pic = () => T[p], pris = () => T[p++];
   const estOp = v => T[p] && T[p].k === 'op' && T[p].v === v;
   const attendre = v => { if (!estOp(v)) err('#ERREUR!', `« ${v} » attendu.`); p++; };
+  function comparaison() {
+    let g = concat();
+    while (pic() && pic().k === 'cmp') { const o = pris().v, d = concat(), a = g; g = c => comparer(a(c), o, d(c)); }
+    return g;
+  }
+  function concat() { let g = expr(); while (estOp('&')) { p++; const d = expr(), a = g; g = c => enTexteV(a(c)) + enTexteV(d(c)); } return g; }
   function expr() { let g = terme(); while (estOp('+') || estOp('-')) { const o = pris().v, d = terme(), a = g; g = o === '+' ? c => num(a(c)) + num(d(c)) : c => num(a(c)) - num(d(c)); } return g; }
   function terme() {
     let g = unaire();
@@ -161,7 +218,8 @@ function compiler(texte) {
     if (!t) err('#ERREUR!', 'Formule incomplète.');
     if (t.k === 'n') return () => t.v;
     if (t.k === 'ref!') err('#REF!');
-    if (t.k === 'op' && t.v === '(') { const e = expr(); attendre(')'); return e; }
+    if (t.k === 's') return () => t.v;
+    if (t.k === 'op' && t.v === '(') { const e = comparaison(); attendre(')'); return e; }
     if (t.k === 'feuille') {
       const nomF = t.v, t1 = pris(), a = t1 && t1.k === 'id' && analyserAdresse(t1.v);
       if (!a) err('#REF!', `Après « ${nomF}! », une cellule ou une plage est attendue (exemple : ${nomF}!B2).`);
@@ -178,6 +236,7 @@ function compiler(texte) {
         p++; const args = [];
         if (!estOp(')')) { for (;;) { args.push(argument()); if (pic() && pic().k === 'sep') { p++; continue; } break; } }
         attendre(')');
+        if (PARESSEUX[nom]) { const f = PARESSEUX[nom]; return c => f(args, c); }
         const f = FONCTIONS[nom];
         return c => f(args.map(a => a(c)), c);
       }
@@ -195,8 +254,8 @@ function compiler(texte) {
     }
     err('#ERREUR!', `Symbole « ${t.v ?? ''} » inattendu.`);
   }
-  function argument() { return expr(); }
-  const racine = expr();
+  function argument() { return comparaison(); }
+  const racine = comparaison();
   if (p < T.length) err('#ERREUR!', 'Fin de formule inattendue.');
   if (cache.size > 2000) cache.clear();
   cache.set(texte, racine);
@@ -204,6 +263,8 @@ function compiler(texte) {
 }
 
 // ── Onglets ──────────────────────────────────────────────────────────────────
+// Les textes entre guillemets ("A1") ne sont jamais modifiés par la recopie ni par le renommage d'un onglet.
+const horsTextes = (f, fn) => f.split(/("(?:[^"]|"")*")/).map((x, i) => (i % 2 ? x : fn(x))).join('');
 // Un classeur = plusieurs feuilles. Une formule peut citer une cellule ou une plage d'un autre onglet : =Mesures!B2, =SOMME('Mes données'!A1:A9).
 // Le nom d'onglet est comparé sans tenir compte des majuscules ni des accents.
 export const cleFeuille = nom => sansAccent(String(nom).trim());
@@ -221,10 +282,10 @@ export function problemeNomOnglet(nom, autres = []) {
 // Renommage d'un onglet : les formules des autres onglets qui le citent sont mises à jour
 export function renommerRefs(formule, ancien, nouveau) {
   if (typeof formule !== 'string' || formule[0] !== '=') return formule;
-  return formule.replace(/'((?:[^']|'')*)'!|(?<![A-Za-zÀ-ÿ0-9_.$])([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9.]*)!(?!REF)/g, (m, q, nu) => {
+  return horsTextes(formule, x => x.replace(/'((?:[^']|'')*)'!|(?<![A-Za-zÀ-ÿ0-9_.$])([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9.]*)!(?!REF)/g, (m, q, nu) => {
     const nom = q !== undefined ? q.replace(/''/g, "'") : nu;
     return cleFeuille(nom) === cleFeuille(ancien) ? refFeuille(nouveau) + '!' : m;
-  });
+  }));
 }
 
 // ── Calcul de toute la feuille ────────────────────────────────────────────────────────────────�
@@ -249,6 +310,7 @@ export function calculer(cells, classeur = null, courant = '') {
       let v = f(ctxDe(cle));
       if (v && v.plage) err('#VALEUR!', 'Une plage de cellules ne peut pas être affichée seule : utilisez une fonction (SOMME, MOYENNE…).');
       if (typeof v === 'number' && !Number.isFinite(v)) err('#NUM!');
+      if (typeof v === 'boolean') v = v ? 'VRAI' : 'FAUX';
       memo.set(id, { v });
       return v;
     } catch (e) {
@@ -279,11 +341,11 @@ export function calculerClasseur(onglets) {
 // ── Recopie : décale les références relatives d'une formule (dc colonnes, dl lignes) ───────────
 export function translaterFormule(f, dc, dl) {
   if (typeof f !== 'string' || f[0] !== '=') return f;
-  return f.replace(/(?<![A-Za-zÀ-ÿ0-9_.$])(\$?)([A-Za-z]{1,2})(\$?)(\d{1,3})(?![A-Za-zÀ-ÿ0-9_(!])/g, (m, ac, col, al, lig) => {
+  return horsTextes(f, x => x.replace(/(?<![A-Za-zÀ-ÿ0-9_.$])(\$?)([A-Za-z]{1,2})(\$?)(\d{1,3})(?![A-Za-zÀ-ÿ0-9_(!])/g, (m, ac, col, al, lig) => {
     const c = ac ? indiceColonne(col) : indiceColonne(col) + dc, l = al ? Number(lig) - 1 : Number(lig) - 1 + dl;
     if (c < 0 || l < 0 || c >= COLONNES_MAX) return '#REF!';
     return `${ac}${nomColonne(c)}${al}${l + 1}`;
-  });
+  }));
 }
 
 // ── Affichage ──────────────────────────────────────────────────────────────────────────────────
@@ -316,3 +378,31 @@ export function decouperColle(t) {
   const sep = lignes.some(x => x.includes('\t')) ? '\t' : lignes.some(x => x.includes(';')) ? ';' : null;
   return lignes.map(x => (sep ? x.split(sep) : [x]).map(s => s.trim()));
 }
+
+// ── Aide : une ligne par fonction (assistant « ƒx ») : [catégorie, syntaxe, explication] ──────────────────────────
+export const AIDE_FONCTIONS = {
+  SOMME: ['Statistiques', 'SOMME(plage)', 'Additionne les nombres (le texte et les cellules vides sont ignorés).'],
+  MOYENNE: ['Statistiques', 'MOYENNE(plage)', 'Moyenne arithmétique des nombres.'],
+  MEDIANE: ['Statistiques', 'MEDIANE(plage)', 'Valeur du milieu une fois les nombres rangés.'],
+  MIN: ['Statistiques', 'MIN(plage)', 'Plus petit nombre.'], MAX: ['Statistiques', 'MAX(plage)', 'Plus grand nombre.'],
+  NB: ['Statistiques', 'NB(plage)', 'Nombre de cellules contenant un nombre.'],
+  ECARTYPE: ['Statistiques', 'ECARTYPE(plage)', 'Écart-type expérimental (diviseur n − 1), celui des séries de mesures.'],
+  ECARTYPEP: ['Statistiques', 'ECARTYPEP(plage)', 'Écart-type d’une population entière (diviseur n).'],
+  VARIANCE: ['Statistiques', 'VARIANCE(plage)', 'Variance expérimentale (diviseur n − 1).'], VARIANCEP: ['Statistiques', 'VARIANCEP(plage)', 'Variance d’une population entière (diviseur n).'],
+  SOMMEPROD: ['Statistiques', 'SOMMEPROD(plage1 ; plage2)', 'Somme des produits terme à terme de deux plages de même taille.'],
+  PENTE: ['Régression', 'PENTE(y ; x)', 'Pente de la droite des moindres carrés y = a·x + b.'], ORDONNEE: ['Régression', 'ORDONNEE(y ; x)', 'Ordonnée à l’origine b de cette droite.'],
+  COEFDETERM: ['Régression', 'COEFDETERM(y ; x)', 'Coefficient de détermination R² de la régression linéaire.'],
+  SI: ['Logique', 'SI(condition ; si vrai ; si faux)', 'Donne une valeur ou une autre selon la condition (ex. =SI(B2>=10;"reçu";"à revoir")).'],
+  ET: ['Logique', 'ET(cond1 ; cond2 ; …)', 'VRAI si toutes les conditions sont vraies.'], OU: ['Logique', 'OU(cond1 ; cond2 ; …)', 'VRAI si au moins une condition est vraie.'],
+  NON: ['Logique', 'NON(condition)', 'Inverse une condition.'],
+  SIERREUR: ['Logique', 'SIERREUR(valeur ; si erreur)', 'Remplace une erreur (#DIV/0!…) par une valeur de votre choix.'],
+  'NB.SI': ['Logique', 'NB.SI(plage ; critère)', 'Compte les cellules qui répondent au critère (ex. ">5", "oui", 12).'],
+  'SOMME.SI': ['Logique', 'SOMME.SI(plage ; critère ; plage à additionner)', 'Additionne les valeurs dont la cellule correspondante répond au critère.'],
+  RACINE: ['Maths', 'RACINE(x)', 'Racine carrée.'], ABS: ['Maths', 'ABS(x)', 'Valeur absolue.'], PUISSANCE: ['Maths', 'PUISSANCE(x ; n)', 'x puissance n (comme x^n).'],
+  LN: ['Maths', 'LN(x)', 'Logarithme népérien.'], LOG: ['Maths', 'LOG(x ; base)', 'Logarithme décimal (ou dans la base donnée).'], LOG10: ['Maths', 'LOG10(x)', 'Logarithme décimal.'],
+  EXP: ['Maths', 'EXP(x)', 'Exponentielle e^x.'], PI: ['Maths', 'PI()', 'Le nombre π.'],
+  SIN: ['Maths', 'SIN(angle)', 'Sinus (angle en radians).'], COS: ['Maths', 'COS(angle)', 'Cosinus (angle en radians).'], TAN: ['Maths', 'TAN(angle)', 'Tangente (angle en radians).'],
+  ASIN: ['Maths', 'ASIN(x)', 'Arc sinus (résultat en radians).'], ACOS: ['Maths', 'ACOS(x)', 'Arc cosinus (résultat en radians).'], ATAN: ['Maths', 'ATAN(x)', 'Arc tangente (résultat en radians).'],
+  RADIANS: ['Maths', 'RADIANS(degrés)', 'Convertit des degrés en radians.'], DEGRES: ['Maths', 'DEGRES(radians)', 'Convertit des radians en degrés.'],
+  ARRONDI: ['Maths', 'ARRONDI(x ; décimales)', 'Arrondit à un nombre de décimales.'], ENT: ['Maths', 'ENT(x)', 'Partie entière (arrondi vers le bas).'],
+};

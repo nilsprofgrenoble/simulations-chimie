@@ -25,7 +25,7 @@ ok(nombreEnTexte(0.1 + 0.2) === '0,3' && nombreEnTexte(2.5) === '2,5' && nombreE
 const brutes = [
   { l: 0, c: 0, v: 2 }, { l: 1, c: 0, v: 3 },
   { l: 2, c: 0, v: 5, formule: 'SUM(A1:A2)' },          // gardée
-  { l: 3, c: 0, v: 1, formule: 'IF(A1>1,1,0)' },        // fonction inconnue du tableur → valeur 1
+  { l: 3, c: 0, v: 1, formule: 'VLOOKUP(A1,A1:A2,1)' },    // fonction inconnue du tableur → valeur 1
   { l: 4, c: 0, v: 99, formule: 'SUM(A1:A2)' },         // résultat différent de celui du fichier → valeur 99
   { l: 5, c: 0, v: 10, formule: 'A4*10' },              // dépend de A4 : devient correcte une fois A4 remplacée par sa valeur
   { l: 0, c: 1, v: 'titre', fmt: { b: 1, bg: '#dbeafe', bd: 'hb' } },
@@ -47,7 +47,7 @@ ws.getCell('A1').border = { bottom: { style: 'thin' }, top: { style: 'thin' } };
 [[0.05, 0.112], [0.1, 0.218], [0.2, 0.447]].forEach(([x, y], i) => { ws.getCell(2 + i, 1).value = x; ws.getCell(2 + i, 2).value = y; });
 ws.getCell('B1').value = 'A';
 ws.getCell('C1').value = { formula: 'SLOPE(B2:B4,A2:A4)', result: 2.2 };
-ws.getCell('D1').value = { formula: 'IF(C1>1,"grand","petit")', result: 'grand' };
+ws.getCell('D1').value = { formula: 'UPPER("grand")', result: 'GRAND' };
 ws.getCell('A6').value = new Date(Date.UTC(2026, 10, 30)); ws.getCell('B6').value = 3.14159; ws.getCell('B6').numFmt = '0.00';
 wb.addWorksheet('Vide');
 const buf = await wb.xlsx.writeBuffer();
@@ -57,7 +57,7 @@ ok(lu.feuilles.length === 1 && F.nom === 'Mesures' && lu.format === 'Excel', 'xl
 ok(F.c.A1 === 'C (mmol/L)' && F.c.A2 === '0,05' && F.c.B4 === '0,447', 'xlsx : textes et nombres (virgule décimale)');
 ok(F.f.A1.b === 1 && F.f.A1.fg === '#b91c1c' && F.f.A1.bg === '#dbeafe' && F.f.A1.al === 'c' && F.f.A1.bd === 'hb', 'xlsx : gras, couleurs, alignement, bordures');
 ok(F.c.A6 === '30/11/2026' && F.c.B6 === '3,14159' && F.f.B6.d === 2, 'xlsx : date, nombre et décimales');
-ok(F.c.D1 === 'grand', 'xlsx : formule non gérée (IF) → valeur');
+ok(F.c.D1 === 'GRAND', 'xlsx : formule non gérée (UPPER) → valeur');
 ok(F.c.C1 === '2.2' || F.c.C1 === '2,2', 'xlsx : formule dont le résultat diffère → valeur du fichier');   // SLOPE réelle ≈ 2,2 ± 0,1 : écart avec 2.2 → valeur gardée
 // csv via lireFichier
 const csv = '﻿V;σ\n0;5,99\n2;4,93\n', octets = new TextEncoder().encode(csv);
@@ -84,4 +84,6 @@ ok(refus, '.xls refusé avec une explication');
 }
 // ── LibreOffice : référence à une autre feuille ──
 ok(convertirFormule("of:=SUM([$Feuille2.A1:.A3])") === '=SUM(Feuille2!A1:A3)' && convertirFormule("of:=[$'Mes données'.B2]*2") === "='Mes données'!B2*2", 'références ods entre feuilles');
+{ const e2 = assembler([{ l: 0, c: 0, v: 5 }, { l: 1, c: 0, v: 'grand', formule: 'IF(A1>3,"grand","petit")' }]);
+  ok(e2.c.A2 === '=IF(A1>3;"grand";"petit")' && e2.info.formulesGardees === 1, 'SI d’Excel (IF) : formule gardée, textes compris'); }
 console.log(`tableurImport : ${n} vérifications réussies`);

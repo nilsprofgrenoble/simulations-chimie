@@ -1,5 +1,5 @@
 import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
-import { useState, useRef, useMemo, useEffect, useCallback } from "react";
+import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -7,8 +7,9 @@ import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
-  LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS,
+  LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
+import { trierPlage } from "./tableurOutils";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
@@ -32,6 +33,7 @@ import "./Tableur.css";
 const CLE_OUTIL = 'tableur-outil-v1';
 const CLE_GRAPHEUR = 'grapheur-outil-v1';
 const NB_CELLULES_MAX = 6000, LONG_CELLULE_MAX = 300;
+const LARGEUR_MIN = 40, LARGEUR_MAX = 400;   // largeur totale d'une colonne (pixels, bordures comprises)
 const vide = () => ({ c: {}, f: {}, nl: 30, nc: 8, cs: 0 });
 
 const PALETTE_TEXTE = ['#0f172a', '#b91c1c', '#c2410c', '#a16207', '#15803d', '#0f766e', '#1d4ed8', '#7c3aed', '#be185d', '#64748b'];
@@ -144,11 +146,11 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     </div>
     {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}>⚠ {msgOnglet}</div>}
   </div>;
-  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)}
+  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)} etape={h.etape}
     liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
 }
 
-function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
+function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
   const cells = useMemo(() => etat.c || {}, [etat.c]);
   const nl = Math.min(LIGNES_MAX, Math.max(1, etat.nl || 30)), nc = Math.min(COLONNES_MAX, Math.max(1, etat.nc || 8)), cs = etat.cs || 0;
   const formats = useMemo(() => etat.f || {}, [etat.f]);
@@ -156,9 +158,27 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
   const [sel, setSel] = useState({ c: 0, l: 0 }), [ancre, setAncre] = useState({ c: 0, l: 0 });
   const [edit, setEdit] = useState(null);         // { c, l, texte, source: 'cellule' | 'barre' }
   const [aide, setAide] = useState(false), [msg, setMsg] = useState('');
+  const [panneau, setPanneau] = useState(null), [triCol, setTriCol] = useState(0), [triDecroit, setTriDecroit] = useState(false), [triEnt, setTriEnt] = useState(true), [fnFiltre, setFnFiltre] = useState('');
+  const [redim, setRedim] = useState(null);   // { c, w } pendant le glissement de la poignée d'une colonne
+  const barreRef = useRef(null);
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
   const racine = useRef(null), glisse = useRef(false), presse = useRef(null), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
   const plage = bornesPlage(ancre, sel);
+  const largeurs = useMemo(() => etat.w || {}, [etat.w]), gel = !!etat.g;
+  const largeurDe = c => (redim && redim.c === c ? redim.w : Number.isFinite(largeurs[c]) ? Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, largeurs[c])) : null);
+  const styleLargeur = c => { const w = largeurDe(c); return w ? { width: w, minWidth: w, maxWidth: w, boxSizing: 'border-box' } : undefined; };
+  const discret = f => (etape ? etape(f) : f());   // action ponctuelle : une étape à part dans « annuler »
+  const poserLargeur = (cols, px) => discret(() => setEtat(e => { const w = { ...(e.w || {}) }; for (const c of cols) { if (px) w[c] = px; else delete w[c]; } return { ...e, w }; }));
+  const colsSelection = () => Array.from({ length: plage.c2 - plage.c1 + 1 }, (_, i) => plage.c1 + i);
+  const demarrerRedim = (ev, c) => {
+    ev.preventDefault(); ev.stopPropagation();
+    const x0 = ev.clientX, w0 = Math.round(ev.currentTarget.parentElement.getBoundingClientRect().width), cols = c >= plage.c1 && c <= plage.c2 ? colsSelection() : [c];
+    let dernier = w0;
+    const bouge = e => { dernier = Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, w0 + e.clientX - x0))); setRedim({ c, w: dernier }); };
+    const fin = () => { window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); setRedim(null); if (dernier !== w0) poserLargeur(cols, dernier); };
+    window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin);
+  };
+  useLayoutEffect(() => { const th = racine.current && racine.current.querySelector('thead th'); if (th) racine.current.style.setProperty('--tb-entete-h', th.offsetHeight + 'px'); });
   const brut = (c, l) => cells[adresse(c, l)] ?? '';
   const maj = f => setEtat(e => f({ ...e, c: { ...(e.c || {}) } }));
 
@@ -182,6 +202,29 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
     setSel({ c: cc, l: ll }); if (!etendreSel) setAncre({ c: cc, l: ll });
   };
   const commencer = (c, l, texte, source = 'cellule') => setEdit({ c, l, texte, source });
+
+  // ── tri, assistant de fonctions ──
+  const zoneUtilisee = () => { let c2 = 0, l2 = 0; for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (m) { c2 = Math.max(c2, indiceColonne(m[1])); l2 = Math.max(l2, Number(m[2]) - 1); } } return { c1: 0, l1: 0, c2, l2 }; };
+  const zoneTri = () => (plage.l2 > plage.l1 ? plage : zoneUtilisee());
+  const ouvrirTri = () => {
+    if (panneau === 'tri') { setPanneau(null); return; }
+    const z = zoneTri(), texteSeul = c => { const t = cells[adresse(c, z.l1)]; return t !== undefined && t !== '' && Number.isNaN(Number(String(t).replace(',', '.'))) && String(t)[0] !== '='; };
+    const nombreDessous = c => { const t = cells[adresse(c, z.l1 + 1)]; return t !== undefined && t !== '' && !Number.isNaN(Number(String(t).replace(',', '.'))); };
+    let ent = false; for (let c = z.c1; c <= z.c2; c++) if (texteSeul(c) && nombreDessous(c)) ent = true;
+    setTriEnt(ent); setTriCol(sel.c >= z.c1 && sel.c <= z.c2 ? sel.c : z.c1); setTriDecroit(false); setPanneau('tri');
+  };
+  const appliquerTri = () => {
+    const z = zoneTri(), r = trierPlage({ cells, formats }, res, z, triCol, !triDecroit, triEnt);
+    if (!r.change) { setMsg('Rien à trier : les lignes sont déjà dans cet ordre.'); return; }
+    setMsg(''); discret(() => setEtat(e => ({ ...e, c: r.cells, f: r.formats }))); setPanneau(null);
+    setNote && setNote(`Zone ${adresse(z.c1, z.l1)}:${adresse(z.c2, z.l2)} triée selon la colonne ${nomColonne(triCol)} (${triDecroit ? 'décroissant' : 'croissant'}).`);
+  };
+  const insererFonction = nom => {
+    const t = (nom === 'PI' ? 'PI()' : nom + '(');
+    const base = edit && edit.texte.trim()[0] === '=' ? edit.texte : '=';
+    setEdit(e => ({ c: e ? e.c : sel.c, l: e ? e.l : sel.l, source: 'barre', texte: base + t }));
+    setTimeout(() => barreRef.current && barreRef.current.focus(), 0);
+  };
 
   // ── recopie ──
   const recopier = useCallback((p, cible, direction) => {
@@ -228,7 +271,7 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
   const surMousedown = (ev, c, l) => {
     if (ev.button !== 0) return;
     if (edit) {
-      const finit = /[=+\-*/^(;:%]$/.test(edit.texte.trim()) && edit.texte.trim()[0] === '=';
+      const finit = /[=+\-*/^(;:%&<>,]$/.test(edit.texte.trim()) && edit.texte.trim()[0] === '=';
       if (finit) { ev.preventDefault(); setEdit(e => ({ ...e, texte: e.texte + adresse(c, l) })); return; }   // on pointe une cellule dans la formule
       valider(edit.texte, edit.c, edit.l);
     }
@@ -474,6 +517,7 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
       {aide && <div className="gr-aide">
         <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
         <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
+        <p><strong>Conditions et textes</strong> : <code>=SI(B2&gt;=10;"reçu";"à revoir")</code>, comparaisons <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>, textes entre guillemets, <code>&amp;</code> pour coller des textes (<code>="Moyenne : "&amp;C10</code>), <code>NB.SI</code>, <code>SOMME.SI</code>, <code>SIERREUR</code>. Le bouton « ƒx Fonctions » liste toutes les fonctions avec leur explication. <strong>Trier</strong> déplace les lignes entières d’une zone ; <strong>Figer la 1re ligne</strong> garde les en-têtes visibles ; la largeur d’une colonne se règle en tirant le bord de son en-tête (ou par le menu « Largeur de colonne »).</p>
         <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis « ↓ Recopier » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
         <p><strong>Importer un fichier</strong> : bouton « 📂 Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
         <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
@@ -529,10 +573,39 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
         <button type="button" onClick={enTableau} title="Bordures partout ; si plusieurs lignes, première ligne en gras sur fond bleu, centrée" style={stylePetitBouton(false, '#15803d')}>▦ Mettre en tableau</button>
         <button type="button" onClick={effacerFormat} title="Retire la mise en forme de la sélection (le contenu reste)" style={stylePetitBouton(false, '#475569')}>Effacer la mise en forme</button>
       </div>
+      <div className="tb-format" role="toolbar" aria-label="Outils de la feuille" data-outils-feuille="1">
+        <button type="button" onClick={() => setPanneau(p => (p === 'fonctions' ? null : 'fonctions'))} aria-pressed={panneau === 'fonctions'} title="Liste des fonctions avec leur explication" style={stylePetitBouton(panneau === 'fonctions', '#1a7abf')}>ƒx Fonctions</button>
+        <button type="button" onClick={ouvrirTri} aria-pressed={panneau === 'tri'} title="Trier les lignes de la zone sélectionnée" style={stylePetitBouton(panneau === 'tri', '#7c3aed')}>↕ Trier</button>
+        <button type="button" onClick={() => discret(() => setEtat(e => ({ ...e, g: e.g ? 0 : 1 })))} aria-pressed={gel} title="Garde la première ligne visible quand on fait défiler la feuille" style={stylePetitBouton(gel, '#0f766e')}>❄ Figer la 1re ligne</button>
+        <select aria-label="Largeur des colonnes sélectionnées" value="" className="gr-select" onChange={ev => { const v = ev.target.value; if (v) poserLargeur(colsSelection(), v === 'auto' ? 0 : Number(v)); }}>
+          <option value="">↔ Largeur de colonne…</option>
+          <option value="60">Étroite</option><option value="auto">Normale (par défaut)</option><option value="160">Large</option><option value="240">Très large</option>
+        </select>
+      </div>
+      {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
+        <div className="gr-ligne-btn"><input className="gr-in" aria-label="Chercher une fonction" placeholder="Chercher (ex. moyenne, si, racine)…" value={fnFiltre} onChange={ev => setFnFiltre(ev.target.value)} style={{ flex: '1 1 14em' }}/>
+          <span className="gr-note">Cliquez sur une fonction pour l’écrire dans la cellule sélectionnée.</span></div>
+        <div className="tb-fonctions" role="list">
+          {Object.entries(AIDE_FONCTIONS).filter(([n, [cat, syn, ex]]) => !fnFiltre.trim() || `${n} ${cat} ${syn} ${ex}`.toLowerCase().includes(fnFiltre.trim().toLowerCase())).map(([n, [cat, syn, ex]]) =>
+            <button type="button" role="listitem" key={n} className="tb-fonction" onClick={() => insererFonction(n)} title={`Insérer ${n}`}><b>{syn}</b><span className="gr-note">{cat} — {ex}</span></button>)}
+        </div>
+      </div>}
+      {panneau === 'tri' && (() => { const z = zoneTri(); return <div className="gr-panneau-partage" data-panneau-tri="1">
+        <p className="gr-note">Zone triée : <b>{adresse(z.c1, z.l1)}:{adresse(z.c2, z.l2)}</b>{plage.l2 > plage.l1 ? ' (votre sélection)' : ' (toute la zone remplie : sélectionnez plusieurs lignes pour en trier seulement une partie)'}. Les lignes se déplacent entières.</p>
+        <div className="gr-ligne-btn">
+          <label className="gr-courbe-champ">Selon la colonne <select className="gr-select" value={triCol} onChange={ev => setTriCol(Number(ev.target.value))} aria-label="Colonne de tri">
+            {Array.from({ length: z.c2 - z.c1 + 1 }, (_, i) => z.c1 + i).map(c => <option key={c} value={c}>{nomColonne(c)}</option>)}</select></label>
+          <label className="gr-courbe-champ">Ordre <select className="gr-select" value={triDecroit ? 'desc' : 'asc'} onChange={ev => setTriDecroit(ev.target.value === 'desc')} aria-label="Ordre du tri"><option value="asc">Croissant (A→Z, 1→9)</option><option value="desc">Décroissant (Z→A, 9→1)</option></select></label>
+          <label className="gr-note"><input type="checkbox" checked={triEnt} onChange={ev => setTriEnt(ev.target.checked)}/> la première ligne est un en-tête (elle reste en place)</label>
+          <button type="button" onClick={appliquerTri} style={stylePetitBouton(true, '#7c3aed')}>↕ Trier</button>
+          <button type="button" onClick={() => setPanneau(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button>
+        </div>
+        <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
+      </div>; })()}
       <div className="tb-formule">
         <span className="tb-adresse" aria-label="Cellule sélectionnée">{selTexte}</span>
         <span className="tb-fx" aria-hidden="true">fx</span>
-        <input className="gr-in tb-champ" aria-label="Contenu de la cellule" value={contenuBarre} spellCheck={false} autoComplete="off"
+        <input ref={barreRef} className="gr-in tb-champ" aria-label="Contenu de la cellule" value={contenuBarre} spellCheck={false} autoComplete="off"
           onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
@@ -549,14 +622,15 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
           <button onClick={() => appliquerImport(impo.choix === 'toutes' ? impo.feuilles : [impo.feuilles[Number(impo.choix)]], impo.format, impo.avertissements, impo.mode)} style={stylePetitBouton(true, '#15803d')}>Importer</button>
           <button onClick={() => setImpo(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
       </div>}
-      <div className="tb-zone" ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+      <div className={'tb-zone' + (gel ? ' tb-gel' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
         <table className="tb-table">
           <thead><tr>
             <th className="tb-coin" onClick={() => { setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); }} title="Tout sélectionner"/>
-            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + (c >= plage.c1 && c <= plage.c2 ? ' tb-entete-sel' : '')} onClick={() => { setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); }}>{nomColonne(c)}</th>)}
+            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + (c >= plage.c1 && c <= plage.c2 ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={() => { setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); }}>{nomColonne(c)}
+              <span className="tb-poignee-col" onPointerDown={ev => demarrerRedim(ev, c)} onClick={ev => ev.stopPropagation()} onDoubleClick={ev => { ev.stopPropagation(); poserLargeur([c], 0); }} role="separator" aria-label={`Largeur de la colonne ${nomColonne(c)}`} title="Tirer pour changer la largeur (double-clic : largeur normale)"/></th>)}
           </tr></thead>
           <tbody>
             {Array.from({ length: nl }, (_, l) => <tr key={l}>
@@ -568,7 +642,7 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
                 const fo = formats[a];
                 // un trait commun à deux cellules voisines n'est dessiné qu'une fois (sinon il paraît deux fois plus épais)
                 const bdVu = fo?.bd ? [...fo.bd].filter(k => !(k === 'h' && l > 0 && formats[adresse(c, l - 1)]?.bd?.includes('b')) && !(k === 'g' && c > 0 && formats[adresse(c - 1, l)]?.bd?.includes('d'))).join('') : '';
-                const styleTd = fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : undefined;
+                const styleTd = { ...(fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : null), ...styleLargeur(c) };
                 const styleSpan = fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al] } : undefined;
                 return <td key={c} role="gridcell" aria-selected={enPlage(c, l)} aria-label={a} style={styleTd} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
