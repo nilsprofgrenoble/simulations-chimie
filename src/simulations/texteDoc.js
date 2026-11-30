@@ -2,7 +2,7 @@
 //  TRAITEMENT DE TEXTE : modèle du document et nettoyage (page 325).
 //  Un document est une suite de BLOCS (paragraphes) : { ordre: [id…], b: { id: { t, al?, h } } }
 //    t  = 'p' (texte), 'h1' 'h2' 'h3' (titres), 'ul' (puce), 'ol' (liste numérotée) ;  al = 'c' centré, 'd' droite, 'j' justifié (absent = gauche) ;
-//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <br> et <span style="color:#rrggbb;background-color:#rrggbb">.
+//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <sub> <sup> <br> et <span style="color:#rrggbb;background-color:#rrggbb">.
 //  Pourquoi par blocs : deux élèves qui modifient des paragraphes différents voient leurs modifications fusionnées (grapheurFusion.js, champ par champ).
 //  Sécurité : le document d'un camarade ou d'un élève est affiché chez un autre élève ou chez le professeur ; tout contenu est donc RECONSTRUIT
 //  à partir d'une liste blanche de balises (jamais injecté tel quel) avant d'être mis à l'écran.
@@ -11,9 +11,12 @@
 export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
 export const ALIGNEMENTS = ['c', 'd', 'j'];
 export const BLOCS_MAX = 800;
-// Figures (bloc t:'fig', non modifiable dans le texte, venu du tableur ou du grapheur) : f = { k:'tab', rows:[[texte…]…], ent:bool, leg? } ou { k:'img', svg:'<svg…>', leg? }.
+// Figures (bloc t:'fig') : f = { k:'tab', rows:[[texte…]…], ent:bool, leg? } (tableau : venu du tableur ou saisi ici, modifiable par le panneau « Tableau »),
+//  { k:'img', svg:'<svg…>', leg? } (graphique du grapheur) ou { k:'photo', src:'data:image/jpeg;base64,…', leg? } (image importée, réduite sur l'appareil avant d'être gardée).
 // Tout est re-contrôlé (taille, forme) ; une image SVG n'est jamais injectée dans la page : elle n'est affichée que dans un <img> (aucun script ne s'y exécute).
 export const SVG_MAX = 90000;
+export const PHOTO_MAX = 70000;   // taille maximale (caractères) d'une image importée, après réduction
+const RE_PHOTO = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 export function figSure(f) {
   if (!f || typeof f !== 'object') return null;
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
@@ -21,18 +24,21 @@ export function figSure(f) {
     const rows = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 60)));
     return rows.some(r => r.some(c => c !== '')) ? { k: 'tab', rows, ent: !!f.ent, leg } : null;
   }
+  if (f.k === 'photo' && typeof f.src === 'string' && f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) return { k: 'photo', src: f.src, leg };
   if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg };
   return null;
 }
 export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 function construireFig(doc, el, f) {
   if (f.k === 'img') { const i = doc.createElement('img'); i.src = urlSvg(f.svg); i.alt = f.leg || 'Graphique'; i.className = 'tx-img'; el.appendChild(i); }
+  else if (f.k === 'photo') { const i = doc.createElement('img'); i.src = f.src; i.alt = f.leg || 'Image'; i.className = 'tx-img'; el.appendChild(i); }
   else {
     const t = doc.createElement('table'); t.className = 'tx-tab';
     f.rows.forEach((r, k) => { const tr = doc.createElement('tr'); r.forEach(c => { const td = doc.createElement(f.ent && k === 0 ? 'th' : 'td'); td.textContent = c; tr.appendChild(td); }); t.appendChild(tr); });
     el.appendChild(t);
   }
   if (f.leg) { const l = doc.createElement('div'); l.className = 'tx-leg'; l.textContent = f.leg; el.appendChild(l); }
+  if (f.k === 'tab') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ce tableau'); m.title = 'Modifier ce tableau'; m.textContent = '✎'; el.appendChild(m); }
   const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer cette figure'); x.title = 'Supprimer cette figure'; x.textContent = '✕'; el.appendChild(x);
 }
 const BALISES_BLOC = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOTE', 'PRE']);
@@ -76,14 +82,18 @@ function copierEnLigne(src, dst, doc) {
     if (tag === 'B' || tag === 'STRONG') cible = doc.createElement('b');
     else if (tag === 'I' || tag === 'EM') cible = doc.createElement('i');
     else if (tag === 'U') cible = doc.createElement('u');
+    else if (tag === 'SUB') cible = doc.createElement('sub');   // indices et exposants (H₂O, m², mol·L⁻¹)
+    else if (tag === 'SUP') cible = doc.createElement('sup');
     else if (tag === 'FONT' || tag === 'SPAN') {
       const st = tag === 'SPAN' ? n.getAttribute('style') || '' : '';
       const fg = couleurSure(tag === 'FONT' ? n.getAttribute('color') : cssMot(st, 'color'));
       const bg = couleurSure(cssMot(st, 'background-color') || cssMot(st, 'background'));
+      const va = cssMot(st, 'vertical-align').trim();   // indice / exposant collés ou produits par le navigateur
       const gras = /^(bold|[6-9]00)$/.test(cssMot(st, 'font-weight').trim()), ital = /italic/.test(cssMot(st, 'font-style')), sou = /underline/.test(cssMot(st, 'text-decoration'));
       let tete = null, queue = null;
       const empiler = el => { if (!tete) { tete = queue = el; } else { queue.appendChild(el); queue = el; } };
       if (fg || bg) { const s = doc.createElement('span'); s.setAttribute('style', (fg ? `color:${fg};` : '') + (bg ? `background-color:${bg};` : '')); empiler(s); }
+      if (va === 'sub') empiler(doc.createElement('sub')); else if (va === 'super') empiler(doc.createElement('sup'));
       if (gras) empiler(doc.createElement('b'));
       if (ital) empiler(doc.createElement('i'));
       if (sou) empiler(doc.createElement('u'));
@@ -229,7 +239,7 @@ export function texteBrut(e) {
   let n = 0;
   return e.ordre.map(id => {
     const bl = e.b[id] || {};
-    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.rows.map(r => r.join('\t')).join('\n'); }
+    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.rows.map(r => r.join('\t')).join('\n'); }
     const t = enTexteBrut(bl.h);
     n = bl.t === 'ol' ? n + 1 : 0;
     return bl.t === 'ul' ? '• ' + t : bl.t === 'ol' ? n + '. ' + t : t;
@@ -252,6 +262,7 @@ export function versHtml(e, titre = 'Document') {
       const f = figSure(e.b[id].f); fermerListe(); if (!f) return;
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="max-width:100%"></p>${leg}`;
+      else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="max-width:100%"></p>${leg}`;
       else corps += `<table class="fig">${f.rows.map((r, k) => `<tr>${r.map(c => `<${f.ent && k === 0 ? 'th' : 'td'}>${esc(c)}</${f.ent && k === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>${leg}`;
       return;
     }

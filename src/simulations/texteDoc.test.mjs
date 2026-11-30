@@ -32,4 +32,9 @@ ok(assainirDoc({ ordre: [idF, 'mauvais'], b: { [idF]: dF.b[idF], mauvais: { t: '
 ok(texteBrut(dF) === 'Avant\nt\tU\n0\t6,0', 'texteBrut : tableau en lignes');
 ok(/<table class="fig"><tr><th>t<\/th><th>U<\/th><\/tr><tr><td>0<\/td><td>6,0<\/td><\/tr><\/table>/.test(versHtml(dF)) && /Mesures/.test(versHtml(dF)), 'versHtml : tableau avec en-tête et légende');
 const dI = { ordre: ['i'], b: { i: { t: 'fig', f: { k: 'img', svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' } } } }; ok(/<img src="data:image\/svg\+xml/.test(versHtml(dI)) && texteBrut(dI) === '[Graphique]', 'versHtml / texteBrut : graphique');
+const PIX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+ok(figSure({ k: 'photo', src: PIX, leg: 'Dosage' }) && figSure({ k: 'photo', src: 'data:image/svg+xml;base64,AAAA' }) === null && figSure({ k: 'photo', src: 'https://x.fr/a.png' }) === null && figSure({ k: 'photo', src: PIX + 'x'.repeat(80000) }) === null && figSure({ k: 'photo', src: 'data:image/png;base64,AA" onerror="x' }) === null, 'figSure : image importée = data JPEG/PNG de taille limitée, rien d’autre (pas d’URL, pas de SVG, pas d’injection)');
+const dP = { ordre: ['p'], b: { p: { t: 'fig', f: { k: 'photo', src: PIX, leg: 'Montage' } } } };
+ok(versHtml(dP).includes('<img src="' + PIX + '"') && texteBrut(dP) === '[Image]' && versHtml(dP).includes('Montage'), 'versHtml / texteBrut : image importée');
+ok(versHtml({ ordre: ['a'], b: { a: { t: 'p', h: 'H<sub>2</sub>O et m<sup>2</sup>' } } }).includes('H<sub>2</sub>O et m<sup>2</sup>') && enTexteBrut('H<sub>2</sub>O') === 'H2O', 'indices et exposants conservés à l’export, absents du texte brut');
 console.log(`texteDoc : ${n} vérifications réussies`);

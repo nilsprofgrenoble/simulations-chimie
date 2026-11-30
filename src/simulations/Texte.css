@@ -37,3 +37,13 @@
 .tx-inserer-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
 .tx-inserer img { max-height: 70px; max-width: 140px; border: 1px solid #e2e8f0; background: #fff; }
 @media print { .tx-fig-sup { display: none; } }
+
+/* indices, exposants, symboles, tableau saisi, image importée */
+.tx-b sub, .tx-b sup { font-size: .72em; line-height: 0; }
+.tx-symboles-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tx-symboles-ligne > .gr-note { min-width: 130px; }
+.tx-grille-defil { overflow-x: auto; max-width: 100%; }
+.tx-grille td { padding: 2px; }
+.tx-grille .gr-in { width: 110px; }
+.tx-fig-mod { position: absolute; top: 2px; right: 30px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; line-height: 1; color: #1d4ed8; padding: 0; }
+@media print { .tx-fig-mod { display: none; } }
