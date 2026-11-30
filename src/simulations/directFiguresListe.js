@@ -16,6 +16,9 @@ export const FIGURES_DIRECT = [
   ['livre-table', 'Livre posé sur une table (flèches A et B)'],
   ['lentille-objet', 'Lentille convergente, foyers F et F′, objet AB'],
   ['chrono-positions', 'Chronophotographie : six positions M₀ à M₅'],
+  ['refraction-angles', 'Réfraction air-verre : angles i₁ et i₂'],
+  ['signal-sonore', 'Signal sonore sinusoïdal sur 8 divisions (0,50 ms par division)'],
+  ['histogramme-mesures', 'Histogramme d’une série de mesures (9,7 à 10,3)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
