@@ -4,7 +4,7 @@ import {
   lireNombre, ecrire, lectureInverse, ecrireAvecIncertitude, uniteQuotient, diagnostics, testDispersion, analyserTexte,
   versCSV, versTexteTableur, echelle,
 } from "./grapheurModele";
-import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre } from "./grapheurCalculs";
+import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
@@ -21,6 +21,8 @@ import "./Grapheur.css";
 const CLE_OUTIL = 'grapheur-outil-v1';
 const NBSP = ' ';
 const BLEU = '#1d4ed8', ORANGE = '#d9730d', VERT = '#15803d', GRIS = '#64748b', VIOLET = '#7c3aed';
+const COULEURS_MODELES = ['#0891b2', '#7c3aed', '#be185d'];   // modèles 2, 3 et 4 (le modèle 1 est orange)
+const NB_MODELES_SUP = 3;
 const COULEURS_COURBES = [BLEU, '#0f766e', '#be185d', '#a16207', '#4338ca'];   // courbe principale, puis les courbes ajoutées
 
 // Exemples (mesures fictives, bruit réaliste) pour essayer l'outil
@@ -35,6 +37,9 @@ const EXEMPLES = {
     lignes: [['0', '1,00', '42,6'], ['2', '1,18', '30,5'], ['4', '1,37', '21,9'], ['6', '1,60', '15,4'], ['8', '1,95', '10,3'], ['9', '2,28', '8,2'], ['9,5', '2,59', '7,2'],
       ['10', '7,00', '6,3'], ['10,5', '11,39', '6,8'], ['11', '11,68', '7,2'], ['12', '11,96', '8,0'], ['14', '12,22', '9,4']], modele: 'aucun',
     courbes: [{ iy: 2, place: 'd', mode: 'segments', pts: true }], modeP: 'segments' },
+  titrage2: { nom: 'Titrage conductimétrique : conductivité corrigée de la dilution et deux droites', colonnes: [{ nom: 'V', unite: 'mL' }, { nom: 'σ', unite: 'mS/cm' }, { nom: 'σcorr', unite: 'mS/cm', formule: 'σ*(20+V)/20' }],
+    lignes: [['0', '5,99'], ['2', '4,93'], ['4', '3,99'], ['6', '3,22'], ['8', '2,54'], ['9', '2,30'], ['10', '2,11'], ['11', '2,27'], ['12', '2,46'], ['14', '2,83'], ['16', '3,18'], ['18', '3,48'], ['20', '3,72']],
+    modele: 'affine', iy: 2, bmin: '0', bmax: '8', sup: [{ modele: 'affine', bmin: '12', bmax: '20' }] },
 };
 const VIDE = { colonnes: [{ nom: 'x', unite: '' }, { nom: 'y', unite: '' }], lignes: Array.from({ length: 6 }, () => ['', '']), modele: 'aucun' };
 const MODELES = [['aucun', 'Aucun modèle'], ['proportionnel', 'Proportionnel'], ['affine', 'Affine'], ['parabole', 'Parabole'], ['exponentielle', 'Exponentielle'], ['exponentielle-asymptote', 'Expo. avec asymptote']];
@@ -76,7 +81,7 @@ function Marque({ forme, x, y, couleur, plein = true, r = 5 }) {
   return <circle cx={x} cy={y} r={r} fill={f} stroke={st} strokeWidth={sw}/>;
 }
 
-function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aimant, ret, survol, tang, lecture, onPoser, onSurvol }) {
+function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, lecture, onPoser, onSurvol }) {
   const ref = useRef(null);
   const logG = !!logy;                                     // l'échelle logarithmique en y ne concerne que l'axe de gauche
   const gauche = courbes.filter(c => c.axe !== 'd'), droite = courbes.filter(c => c.axe === 'd');
@@ -101,27 +106,27 @@ function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aim
   const pyc = c => (c.axe === 'd' && ay2 ? pyD : pyG);
   const pyPoint = p => (p.axe === 'd' && ay2 ? pyD : pyG)(p.y);
   const borne = v => Math.max(-5000, Math.min(5000, v));
-  const dansB = v => !bornes || (v >= bornes.lo && v <= bornes.hi);
 
   // modèle : trait plein dans la plage utilisée pour l'ajustement, pointillé en dehors (extrapolation)
-  let traitPlein = '', traitHors = '';
-  if (modele && principale) {
+  const tracer = (mod, b) => {
+    if (!mod || !principale) return { plein: '', hors: '' };
     const xs = [];
     for (let i = 0; i <= 160; i++) xs.push(ax.inv(ax.lo + (ax.hi - ax.lo) * i / 160));
-    if (bornes) [bornes.lo, bornes.hi].forEach(b => { if (isFinite(b) && b >= xs[0] && b <= xs[xs.length - 1]) xs.push(b); });
-    xs.sort((a, b) => a - b);
+    if (b) [b.lo, b.hi].forEach(v => { if (isFinite(v) && v >= xs[0] && v <= xs[xs.length - 1]) xs.push(v); });
+    xs.sort((p, q) => p - q);
     const chemin = garde => {
       let d = '', debut = true;
       xs.forEach(xx => {
-        const yy = modele.f(xx);
+        const yy = mod.f(xx);
         if (!garde(xx) || !isFinite(yy) || (logG && yy <= 0)) { debut = true; return; }
         d += `${debut ? 'M' : 'L'}${px(xx).toFixed(1)} ${borne(pyG(yy)).toFixed(1)} `; debut = false;
       });
       return d;
     };
-    traitPlein = chemin(v => dansB(v));
-    if (bornes) traitHors = chemin(v => v <= bornes.lo || v >= bornes.hi);
-  }
+    return { plein: chemin(v => !b || (v >= b.lo && v <= b.hi)), hors: b ? chemin(v => v <= b.lo || v >= b.hi) : '' };
+  };
+  const { plein: traitPlein, hors: traitHors } = tracer(modele, bornes);
+  const tracesSup = (supModeles || []).map(t => ({ ...t, ...tracer(t.m, t.active ? { lo: t.lo, hi: t.hi } : null) }));
   // courbes lissées (calculées une fois, pour le tracé et pour « suivre la courbe »)
   const lisses = courbes.map((c, k) => (c.mode === 'lissee' ? courbeLissee(idxs[k].map(i => c.s.x[i]), idxs[k].map(i => c.s.y[i])) : null));
 
@@ -154,10 +159,11 @@ function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aim
   };
   const tailleTitre = t => (t.length > 26 ? 10.5 : t.length > 16 ? 12.5 : 16);   // titre d'axe long : police réduite pour rester dans le cadre
   const coulTitre = cs => (cs.length === 1 && courbes.length > 1 ? cs[0].couleur : '#0f172a');
-  const resume = `Graphique ${gid + 1} : ${courbes.map(c => `${nomAxe(c.c)}${c.axe === 'd' ? ' (axe de droite)' : ''}`).join(' ; ')} en fonction de ${nomAxe(courbes[0].cx)}.${modele ? ' Une courbe modèle est tracée.' : ''}`;
+  const resume = `Graphique ${gid + 1} : ${courbes.map(c => `${nomAxe(c.c)}${c.axe === 'd' ? ' (axe de droite)' : ''}`).join(' ; ')} en fonction de ${nomAxe(courbes[0].cx)}.${modele ? ' Une courbe modèle est tracée.' : ''}${supModeles && supModeles.length ? ` ${supModeles.length} autre${supModeles.length > 1 ? 's' : ''} modèle${supModeles.length > 1 ? 's' : ''} sont tracés.` : ''}${inter ? ` Le point d’intersection des deux modèles est repéré en x = ${ecrire(inter.x, 4)}.` : ''}`;
   const xmin = ax.inv(ax.lo), xmax = ax.inv(ax.hi);
   const pxb = v => (!isFinite(v) ? null : (logx && v <= 0 ? ML : px(v)));
   const bandeG = bornes && principale && bornes.active ? (pxb(bornes.lo) ?? ML) : null, bandeD = bornes && principale && bornes.active ? (pxb(bornes.hi) ?? (W - MRd)) : null;
+  const bandesSup = principale ? (supModeles || []).filter(t => t.active).map(t => ({ g: pxb(t.lo) ?? ML, d: pxb(t.hi) ?? (W - MRd), couleur: t.couleur })) : [];
 
   return (
     <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={resume} data-gr-graphe={gid} className={`gr-svg${actif ? ' gr-svg-actif' : ''}`} xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif"
@@ -167,6 +173,7 @@ function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aim
       <rect x="0" y="0" width={W} height={H} fill="white"/>
       <clipPath id={`gr-zone-${gid}`}><rect x={ML} y={MT} width={W - ML - MRd} height={H - MT - MB}/></clipPath>
       {bandeG != null && bandeD != null && <rect x={Math.min(bandeG, bandeD)} y={MT} width={Math.abs(bandeD - bandeG)} height={H - MT - MB} fill="#fff7ed" clipPath={`url(#gr-zone-${gid})`}/>}
+      {bandesSup.map((b, k) => <rect key={`bs${k}`} x={Math.min(b.g, b.d)} y={MT} width={Math.abs(b.d - b.g)} height={H - MT - MB} fill={b.couleur} fillOpacity="0.08" clipPath={`url(#gr-zone-${gid})`}/>)}
       {ax.ticks.map((g, k) => <g key={`x${k}`}>
         <line x1={px(ax.inv(g.pos))} x2={px(ax.inv(g.pos))} y1={MT} y2={H - MB} stroke={g.label ? '#e2e8f0' : '#f1f5f9'} strokeWidth="1"/>
         {g.label && <text x={px(ax.inv(g.pos))} y={H - MB + 19} fontSize="15" fill="#334155" textAnchor="middle">{g.label}</text>}</g>)}
@@ -184,6 +191,13 @@ function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aim
       {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
       {traitPlein && <path d={traitPlein} fill="none" stroke={ORANGE} strokeWidth="2.5" clipPath={`url(#gr-zone-${gid})`}/>}
+      {tracesSup.map((t, k) => <g key={`ms${k}`}>
+        {t.hors && <path d={t.hors} fill="none" stroke={t.couleur} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
+        {t.plein && <path d={t.plein} fill="none" stroke={t.couleur} strokeWidth="2.5" clipPath={`url(#gr-zone-${gid})`}/>}</g>)}
+      {inter && principale && !logx && !logG && inter.x >= xmin && inter.x <= xmax && <g data-intersection="1">
+        <line x1={px(inter.x)} x2={px(inter.x)} y1={borne(pyG(inter.y))} y2={H - MB} stroke="#0f172a" strokeWidth="1.5" strokeDasharray="4 4" clipPath={`url(#gr-zone-${gid})`}/>
+        <circle cx={px(inter.x)} cy={borne(pyG(inter.y))} r="7" fill="white" fillOpacity="0.6" stroke="#0f172a" strokeWidth="2.2"/>
+        <text x={px(inter.x) + 10} y={H - MB - 8} fontSize="15" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{inter.texte}</text></g>}
       {tang && principale && !logx && !logG && <line x1={px(xmin)} y1={borne(pyG(tang.y0 + tang.pente * (xmin - tang.x0)))} x2={px(xmax)} y2={borne(pyG(tang.y0 + tang.pente * (xmax - tang.x0)))}
         stroke={VIOLET} strokeWidth="2" strokeDasharray="6 4" clipPath={`url(#gr-zone-${gid})`}/>}
       {tang && principale && <circle cx={px(tang.x0)} cy={pyG(tang.y0)} r="6" fill="none" stroke={VIOLET} strokeWidth="2.5"/>}
@@ -271,13 +285,13 @@ function parametres(id, m, cx, cy) {
   return { eq: `${cy.nom}${NBSP}=${NBSP}y₀${NBSP}+${NBSP}A${NBSP}×${NBSP}exp(k${NBSP}×${NBSP}${cx.nom})`,
     liste: [{ nom: 'y₀', val: m.y0, u: m.uy0, unite: uy }, { nom: 'A', val: m.A, u: m.uA, unite: uy }, { nom: 'k', val: m.k, u: m.uk, unite: unitePuissance('', ux, 1) }, tau] };
 }
-function PanneauResultat({ id, modele, cx, cy }) {
+function PanneauResultat({ id, modele, cx, cy, titre = 'Résultat de l’ajustement', couleur = ORANGE }) {
   const { eq, liste } = parametres(id, modele, cx, cy);
   return (
     <div className="gr-resultat" data-resultat="1">
-      <div className="gr-titre-bloc">Résultat de l’ajustement</div>
+      <div className="gr-titre-bloc" style={{ color: couleur }}>{titre}</div>
       <div className="gr-eq">{eq}</div>
-      {liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={ORANGE}/>)}
+      {liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={couleur}/>)}
       <LigneMesure nom="s (écart-type des écarts)" valeur={`${ecrire(modele.sr, 2)}${cy.unite ? NBSP + cy.unite : ''}`}/>
       {id !== 'proportionnel' && isFinite(modele.r2) && <LigneMesure nom="R²" valeur={ecrire(modele.r2, 5)}/>}
       <div className="gr-note">Les valeurs après « ± » sont des incertitudes-types u. Un R² proche de 1 ne prouve pas que le modèle convient : regardez les écarts.</div>
@@ -508,11 +522,52 @@ const PRESETS = [['deriv', 'Dérivée de y par rapport à x'], ['deriv2', 'Déri
   ['cumul', 'Somme cumulée de y'], ['ecart', 'Écart de y à sa moyenne'], ['lisse', 'y lissée : moyenne glissante (5 points)'], ['savgol', 'y lissée : Savitzky-Golay (7 points)'],
   ['mediane', 'y filtrée : médiane (3 points, écarte les valeurs aberrantes)'], ['inv', 'Inverse de y']];
 const PREMIERES_LETTRES = ['x', 'y', 'z', 't', 'u', 'v', 'w', 'p', 'q', 'r', 's', 'a', 'b', 'c'];
-const departDe = ex => ({ colonnes: ex.colonnes, lignes: ex.lignes, modele: ex.modele, ix: 0, iy: 1, iu: -1, logx: false, logy: false, yEch: '',
-  courbes: ex.courbes || [], modeP: ex.modeP || 'nuage', ptsP: true, bmin: '', bmax: '', modelOuvert: undefined });
+const departDe = ex => ({ colonnes: ex.colonnes, lignes: ex.lignes, modele: ex.modele, ix: 0, iy: ex.iy ?? 1, iu: -1, logx: false, logy: false, yEch: '',
+  courbes: ex.courbes || [], modeP: ex.modeP || 'nuage', ptsP: true, bmin: ex.bmin || '', bmax: ex.bmax || '', sup: ex.sup || [], modelOuvert: undefined });
 const unite = (u) => (u ? NBSP + u : '');
 
 // Le grapheur lui-même : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte de l'élève, fenêtre partagée, ou copie lue par le professeur)
+// Intersection de deux modèles linéaires, avec son incertitude (grapheurCalculs.intersectionDroites)
+function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, cy, s, onChoix }) {
+  const noms = k => `${tous[k].nom} (${tous[k].id === 'proportionnel' ? 'proportionnel' : 'affine'})`;
+  const ma = tous[iA], mb = tous[iB];
+  const partages = s.x.filter((_, i) => ma.pl.dedans[i] && mb.pl.dedans[i]).length;
+  const xs = [...ma.pl.sous.x, ...mb.pl.sous.x], lo = Math.min(...xs), hi = Math.max(...xs);
+  const alertes = [];
+  if (croisement && !croisement.parallele) {
+    if (partages > 0) alertes.push(`Les deux plages ont ${partages} point${partages > 1 ? 's' : ''} en commun : les deux droites ne sont plus indépendantes, l’incertitude ci-dessus est sous-estimée. Séparez les plages.`);
+    if (croisement.x < lo || croisement.x > hi) alertes.push(`Le point d’intersection est en dehors de la zone mesurée (${cx.nom} de ${ecrire(lo, 4)} à ${ecrire(hi, 4)}) : c’est une extrapolation.`);
+    [ma, mb].forEach(t => { if (t.m.ddl != null && t.m.ddl <= 2) alertes.push(`${t.nom} : seulement ${t.m.n} points. Avec si peu de points, l’incertitude estimée est peu fiable.`); });
+  }
+  return (
+    <div className="gr-intersection gr-resultat" data-intersection-panneau="1">
+      <div className="gr-titre-bloc">Intersection de deux modèles</div>
+      <div className="gr-bornes-champs">
+        <label>entre <select value={iA} aria-label="Premier modèle" onChange={ev => { const a = Number(ev.target.value); onChoix(a, a === iB ? eligibles.find(k => k !== a) : iB); }}>{eligibles.map(k => <option key={k} value={k}>{noms(k)}</option>)}</select></label>
+        <label>et <select value={iB} aria-label="Second modèle" onChange={ev => { const b = Number(ev.target.value); onChoix(b === iA ? eligibles.find(k => k !== b) : iA, b); }}>{eligibles.map(k => <option key={k} value={k}>{noms(k)}</option>)}</select></label>
+      </div>
+      {croisement && croisement.parallele && <div className="gr-avert">⚠ Les deux droites sont parallèles : elles ne se coupent pas.</div>}
+      {croisement && !croisement.parallele && <>
+        <LigneMesure nom={`${cx.nom}* (abscisse)`} valeur={ecrireAvecIncertitude(croisement.x, croisement.ux, cx.unite)} couleur="#0f172a"/>
+        <LigneMesure nom={`${cy.nom}* (ordonnée)`} valeur={ecrireAvecIncertitude(croisement.y, croisement.uy, cy.unite)} couleur="#0f172a"/>
+        <div className="gr-note">Incertitudes-types u (niveau de confiance d’environ 68 %). Une incertitude élargie U = 2u correspond à environ 95 % si les écarts suivent une loi normale.</div>
+        {alertes.map((t, k) => <div key={k} className="gr-avert">⚠ {t}</div>)}
+        <details className="gr-hyp">
+          <summary>Hypothèses du calcul</summary>
+          <ul className="gr-note">
+            <li>Chaque modèle est ajusté sur des points <b>différents</b> : les deux droites sont donc supposées indépendantes.</li>
+            <li>Chaque portion de courbe est réellement une droite : regardez les écarts de chaque modèle avant de faire confiance au résultat.</li>
+            <li>Les écarts aux droites sont indépendants et de même dispersion sur chaque portion ; la dispersion est estimée avec les points de la plage (peu de points : estimation peu fiable).</li>
+            <li>L’incertitude sur {cx.nom} (réglage, lecture) est négligée devant celle de {cy.nom}.</li>
+            <li>Les incertitudes sont propagées avec la covariance entre pente et ordonnée à l’origine de chaque droite (loi de propagation des incertitudes).</li>
+            <li>Le point d’intersection est le croisement des deux droites ajustées : il ne tient pas compte de l’arrondi de la courbe réelle autour de l’équivalence.</li>
+          </ul>
+        </details>
+      </>}
+    </div>
+  );
+}
+
 export function GrapheurCorps({ etat, setEtat, entete = null }) {
   const [outil, setOutil] = useState(null);
   const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
@@ -521,6 +576,7 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
   const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true });
   const racineRef = useRef(null);
   const [attenteBorne, setAttenteBorne] = useState(null);   // première borne posée au graphique, en attente de la seconde
+  const [cibleBornes, setCibleBornes] = useState(null);       // modèle dont on choisit les bornes au graphique : null = modèle 1, k = modèle supplémentaire k + 2
   const { colonnes, lignes } = etat;
   const maj = f => setEtat(e => ({ ...e, ...f(e) }));
   const { valeurs, erreurs } = useMemo(() => evaluerColonnes(colonnes, lignes), [colonnes, lignes]);
@@ -533,6 +589,16 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
   const plage = useMemo(() => restreindre(s, bminV, bmaxV), [s, bminV, bmaxV]);
   const sMod = plage.sous;
   const m = useMemo(() => (id === 'aucun' || sMod.x.length === 0 ? null : ajuster(id, sMod.x, sMod.y)), [id, sMod]);
+  // modèles supplémentaires : chacun a sa propre plage de points (par exemple les deux branches d'un titrage)
+  const sup = useMemo(() => etat.sup || [], [etat.sup]);
+  const supCalc = useMemo(() => sup.map(sp => {
+    const pl = restreindre(s, lireNombre(sp.bmin), lireNombre(sp.bmax));
+    return { ...sp, pl, m: pl.sous.x.length === 0 ? null : ajuster(sp.modele, pl.sous.x, pl.sous.y) };
+  }), [sup, s]);
+  const tous = [{ nom: 'Modèle 1', id, m, pl: plage, couleur: ORANGE }, ...supCalc.map((t, k) => ({ nom: `Modèle ${k + 2}`, id: t.modele, m: t.m, pl: t.pl, couleur: COULEURS_MODELES[k % COULEURS_MODELES.length] }))];
+  const eligibles = tous.map((t, k) => k).filter(k => tous[k].m && ['proportionnel', 'affine'].includes(tous[k].id));
+  const iA = eligibles.includes(etat.iA) ? etat.iA : eligibles[0], iB = eligibles.includes(etat.iB) && etat.iB !== iA ? etat.iB : eligibles.find(k => k !== iA);
+  const croisement = iA != null && iB != null ? intersectionDroites(tous[iA].m, tous[iB].m) : null;
   const cx = colonnes[ix], cy = colonnes[iy];
   const lineaire = id === 'proportionnel' || id === 'affine';
   const yEch = lireNombre(etat.yEch);
@@ -554,6 +620,11 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
     const tri = [...new Set(xVals)].sort((a, b) => a - b), ecart = Math.min(...tri.slice(1).map((v, k) => v - tri[k]));
     if (isFinite(ecart) && ecart > 0) xVals.push(tri[0] - ecart / 2, tri[tri.length - 1] + ecart / 2);
   }
+  // un point est « dans » la plage s'il sert à au moins un des modèles (les autres sont tracés en creux)
+  const modelesActifs = tous.filter(t => t.id !== 'aucun');
+  const dedansUnion = modelesActifs.length ? s.x.map((_, i) => modelesActifs.some(t => t.pl.dedans[i])) : plage.dedans;
+  const supDessin = supCalc.map((t, k) => (t.m ? { m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active, couleur: COULEURS_MODELES[k % COULEURS_MODELES.length] } : null)).filter(Boolean);
+  const interDessin = croisement && !croisement.parallele && isFinite(croisement.x) ? { x: croisement.x, y: croisement.y, texte: `${cx.nom}* = ${ecrire(croisement.x, 4)}` } : null;
   const candidates = colonnes.map((_, j) => j).filter(j => j !== ix && j !== iy && !(etat.courbes || []).some(c => c.iy === j));
 
   const poser = pt => {
@@ -565,10 +636,18 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
       if (m) { const p = penteFonction(m.f, pt.x, (Math.max(...s.x) - Math.min(...s.x)) * 1e-4); if (p != null) setTang({ cle, x0: pt.x, y0: m.f(pt.x), pente: p, source: 'modèle' }); }
       else if (pt.i != null) { const p = penteLocale(s.x, s.y, pt.i); if (p != null) setTang({ cle, x0: s.x[pt.i], y0: s.y[pt.i], pente: p, source: 'points' }); }
     } else if (outil === 'bornes') {
-      if (attenteBorne == null) { setAttenteBorne(pt.x); maj(() => ({ bmin: ecrire(pt.x, 4), bmax: '' })); }
-      else { const a = attenteBorne, b = pt.x; setAttenteBorne(null); maj(() => ({ bmin: ecrire(Math.min(a, b), 4), bmax: ecrire(Math.max(a, b), 4) })); }
+      const ecrireBornes = (bmin, bmax) => maj(e => (cibleBornes == null ? { bmin, bmax } : { sup: (e.sup || []).map((x, k) => (k === cibleBornes ? { ...x, bmin, bmax } : x)) }));
+      if (attenteBorne == null) { setAttenteBorne(pt.x); ecrireBornes(ecrire(pt.x, 4), ''); }
+      else { const a = attenteBorne, b = pt.x; setAttenteBorne(null); ecrireBornes(ecrire(Math.min(a, b), 4), ecrire(Math.max(a, b), 4)); }
     }
   };
+  const choisirBornes = cible => {   // « Choisir sur le graphique » pour le modèle 1 (null) ou un modèle supplémentaire
+    if (outil === 'bornes' && cibleBornes === cible) { setOutil(null); setAttenteBorne(null); return; }
+    setCibleBornes(cible); setOutil('bornes'); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null);
+  };
+  const majSup = (k, patch) => maj(e => ({ sup: (e.sup || []).map((x, j) => (j === k ? { ...x, ...patch } : x)) }));
+  const ajouterModele = () => maj(e => ((e.sup || []).length >= NB_MODELES_SUP ? {} : { sup: [...(e.sup || []), { modele: 'affine', bmin: '', bmax: '' }], modelOuvert: true }));
+  const retirerModele = k => { if (cibleBornes === k) { setOutil(null); setCibleBornes(null); } maj(e => ({ sup: (e.sup || []).filter((_, j) => j !== k), iA: undefined, iB: undefined })); };
   const choisirOutil = o => { setOutil(prev => (prev === o ? null : o)); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null); };
 
   const lignesCompletes = lignes.map((_, i) => colonnes.map((_c, j) => (Number.isFinite(valeurs[j][i]) ? String(valeurs[j][i]) : '')));
@@ -578,7 +657,7 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
     const nom = PREMIERES_LETTRES.find(n => !pris.has(n)) || `c${e.colonnes.length + 1}`;
     return { colonnes: [...e.colonnes, calculee ? { nom, unite: '', formule: '' } : { nom, unite: '' }], lignes: e.lignes.map(l => [...l, '']) };
   });
-  const supprimerColonne = j => maj(e => ({ colonnes: e.colonnes.filter((_, a) => a !== j), lignes: e.lignes.map(l => l.filter((_, a) => a !== j)), ix: 0, iy: Math.min(1, e.colonnes.length - 2), iu: -1, modele: 'aucun', courbes: [], bmin: '', bmax: '' }));
+  const supprimerColonne = j => maj(e => ({ colonnes: e.colonnes.filter((_, a) => a !== j), lignes: e.lignes.map(l => l.filter((_, a) => a !== j)), ix: 0, iy: Math.min(1, e.colonnes.length - 2), iu: -1, modele: 'aucun', courbes: [], bmin: '', bmax: '', sup: [] }));
   const charger = ex => maj(() => departDe(ex));
   const creerPreset = k => maj(e => {
     const n = e.colonnes.length, Y = e.colonnes[Math.min(e.iy, n - 1)], X = e.colonnes[Math.min(e.ix, n - 1)];
@@ -644,7 +723,7 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
               {colonnes.some(c => /lisse|savgol|mediane/.test(c.formule || '')) && <div className="gr-note">Lissage : il réduit le bruit mais déforme la courbe (pics aplatis, extrémités moins fiables) et les points lissés ne sont plus indépendants. Pour déterminer un paramètre ou une incertitude, ajustez le modèle sur les mesures brutes ; le lissage sert surtout à repérer une forme ou à dériver. Le nombre de points de la fenêtre se modifie dans la formule.</div>}
               {colonnes.some(c => /integ|cumul/.test(c.formule || '')) && <div className="gr-note">Intégrale : méthode des trapèzes à partir du plus petit x, avec la valeur 0 au départ (la constante d’intégration est choisie nulle). La somme cumulée suit l’ordre des lignes.</div>}
               {nc > 2 && <div className="gr-choix-axes">
-                <label>Abscisse : <select value={ix} onChange={ev => maj(() => ({ ix: Number(ev.target.value), bmin: '', bmax: '' }))}>{optionsCol(false)}</select></label>
+                <label>Abscisse : <select value={ix} onChange={ev => maj(e => ({ ix: Number(ev.target.value), bmin: '', bmax: '', sup: (e.sup || []).map(x => ({ ...x, bmin: '', bmax: '' })) }))}>{optionsCol(false)}</select></label>
                 <label>Ordonnée : <select value={iy} onChange={ev => maj(() => ({ iy: Number(ev.target.value) }))}>{optionsCol(false)}</select></label>
                 <label>Incertitude sur y : <select value={iu} onChange={ev => maj(() => ({ iu: Number(ev.target.value) }))}>{optionsCol(true)}</select></label>
               </div>}
@@ -652,7 +731,7 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
           </div>
           <div style={styleBoite}>
             <button className="gr-bascule" aria-expanded={ouvert.import} onClick={() => setOuvert(o => ({ ...o, import: !o.import }))}><span>Importer ou coller des données</span><span aria-hidden="true">{ouvert.import ? '▲' : '▼'}</span></button>
-            {ouvert.import && <Import onUtiliser={lu => maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '' }))}/>}
+            {ouvert.import && <Import onUtiliser={lu => maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '', sup: [] }))}/>}
           </div>
           <div style={styleBoite}>
             <button className="gr-bascule" aria-expanded={ouvert.export} onClick={() => setOuvert(o => ({ ...o, export: !o.export }))}><span>Enregistrer, copier, imprimer</span><span aria-hidden="true">{ouvert.export ? '▲' : '▼'}</span></button>
@@ -669,7 +748,8 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
         <div className="gr-col">
           <div style={styleBoite}>
             <div className="gr-graphes">
-              {graphes.map((cs, g) => <Graphique key={g} gid={g} courbes={cs} modele={g === 0 ? m : null} bornes={g === 0 ? { lo: plage.lo, hi: plage.hi, active: plage.active, dedans: plage.dedans } : null}
+              {graphes.map((cs, g) => <Graphique key={g} gid={g} courbes={cs} modele={g === 0 ? m : null} bornes={g === 0 ? { lo: plage.lo, hi: plage.hi, active: plage.active, dedans: dedansUnion } : null}
+                supModeles={g === 0 ? supDessin : null} inter={g === 0 ? interDessin : null}
                 logx={!!etat.logx} logy={g === 0 && !!etat.logy} xVals={xVals} outil={outil} aimant={aimant} ret={ret} survol={survol} tang={g === 0 ? tang : null}
                 lecture={g === 0 && lec ? { y0: yEch, x0: lec.x0 } : null} onPoser={poser} onSurvol={setSurvol}/>)}
             </div>
@@ -723,10 +803,10 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
                   {cx.unite && <span className="gr-note">{cx.unite}</span>}
                 </div>
                 <div className="gr-ligne-btn">
-                  <button onClick={() => choisirOutil('bornes')} aria-pressed={outil === 'bornes'} style={stylePetitBouton(outil === 'bornes', ORANGE)}>↔ Choisir sur le graphique</button>
+                  <button onClick={() => choisirBornes(null)} aria-pressed={outil === 'bornes' && cibleBornes === null} style={stylePetitBouton(outil === 'bornes' && cibleBornes === null, ORANGE)}>↔ Choisir sur le graphique</button>
                   <button onClick={() => { setAttenteBorne(null); maj(() => ({ bmin: '', bmax: '' })); }} style={stylePetitBouton(false, GRIS)}>Tous les points</button>
                 </div>
-                {outil === 'bornes' && <div className="gr-lecture-outil" aria-live="polite">Cliquez sur le graphique pour la première borne, puis pour la seconde{attenteBorne != null ? ' (première borne posée)' : ''}.</div>}
+                {outil === 'bornes' && cibleBornes === null && <div className="gr-lecture-outil" aria-live="polite">Cliquez sur le graphique pour la première borne, puis pour la seconde{attenteBorne != null ? ' (première borne posée)' : ''}.</div>}
                 <div className="gr-note">{plage.active
                   ? `${sMod.x.length} point${sMod.x.length > 1 ? 's' : ''} sur ${s.x.length} servent au calcul du modèle ; les autres sont tracés en creux. Hors de la plage, le modèle est en pointillé (extrapolation).`
                   : 'Tous les points servent au calcul du modèle. Limitez la plage si la loi n’est vérifiée que sur une partie des mesures.'}</div>
@@ -751,6 +831,36 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
                 {onglet === 'hypotheses' && <BandeauHypotheses liste={hypotheses(id, sMod, m, { active: plage.active, total: s.x.length })}/>}
                 {onglet === 'comparer' && <Comparaison s={sMod} cy={cy} courant={id} onChoisir={k => maj(() => ({ modele: k }))}/>}
               </div>}
+              <div className="gr-sup" data-modeles-sup="1">
+                <div className="gr-titre-bloc">Plusieurs modèles sur des plages différentes</div>
+                {supCalc.length === 0 && <div className="gr-note">Pour modéliser des portions différentes de la courbe (par exemple les deux branches d’un titrage), ajoutez un modèle : chacun a sa propre plage de points, choisie sur le graphique.</div>}
+                {supCalc.map((t, k) => {
+                  const c = COULEURS_MODELES[k % COULEURS_MODELES.length], bmi = lireNombre(t.bmin), bma = lireNombre(t.bmax);
+                  return <div key={k} className="gr-carte-modele" style={{ borderLeftColor: c }} data-modele-sup={k}>
+                    <div className="gr-modeles" role="group" aria-label={`Modèle ${k + 2} : choix du modèle`}>
+                      <strong style={{ color: c }}>Modèle {k + 2}</strong>
+                      {MODELES.filter(([q]) => q !== 'aucun').map(([q, nom]) => <button key={q} onClick={() => majSup(k, { modele: q })} aria-pressed={t.modele === q} style={stylePetitBouton(t.modele === q, c)}>{nom}</button>)}
+                    </div>
+                    <div className="gr-bornes-champs">
+                      <label>de {cx.nom}{NBSP}={NBSP}<input inputMode="decimal" aria-label={`Modèle ${k + 2} : borne inférieure de ${cx.nom}`} value={t.bmin ?? ''} placeholder="début" onChange={ev => majSup(k, { bmin: ev.target.value })} className={`gr-in gr-in-cel${(t.bmin ?? '') !== '' && !isFinite(bmi) ? ' gr-invalide' : ''}`}/></label>
+                      <label>à {cx.nom}{NBSP}={NBSP}<input inputMode="decimal" aria-label={`Modèle ${k + 2} : borne supérieure de ${cx.nom}`} value={t.bmax ?? ''} placeholder="fin" onChange={ev => majSup(k, { bmax: ev.target.value })} className={`gr-in gr-in-cel${(t.bmax ?? '') !== '' && !isFinite(bma) ? ' gr-invalide' : ''}`}/></label>
+                      {cx.unite && <span className="gr-note">{cx.unite}</span>}
+                    </div>
+                    <div className="gr-ligne-btn">
+                      <button onClick={() => choisirBornes(k)} aria-pressed={outil === 'bornes' && cibleBornes === k} style={stylePetitBouton(outil === 'bornes' && cibleBornes === k, c)}>↔ Choisir sur le graphique</button>
+                      <button onClick={() => { if (cibleBornes === k) setAttenteBorne(null); majSup(k, { bmin: '', bmax: '' }); }} style={stylePetitBouton(false, GRIS)}>Tous les points</button>
+                      <button onClick={() => retirerModele(k)} style={stylePetitBouton(false, '#b91c1c')}>🗑 Retirer ce modèle</button>
+                    </div>
+                    {outil === 'bornes' && cibleBornes === k && <div className="gr-lecture-outil" aria-live="polite">Cliquez sur le graphique pour la première borne du modèle {k + 2}, puis pour la seconde{attenteBorne != null ? ' (première borne posée)' : ''}.</div>}
+                    <div className="gr-note">{t.pl.sous.x.length} point{t.pl.sous.x.length > 1 ? 's' : ''} sur {s.x.length} servent à ce modèle.</div>
+                    {t.m ? <PanneauResultat id={t.modele} modele={t.m} cx={cx} cy={cy} titre={`Résultat du modèle ${k + 2}`} couleur={c}/>
+                      : <div className="gr-avert">⚠ Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
+                  </div>;
+                })}
+                {supCalc.length < NB_MODELES_SUP && <div className="gr-ligne-btn"><button onClick={ajouterModele} style={stylePetitBouton(false, '#0891b2')}>+ Ajouter un modèle sur une autre plage</button></div>}
+              </div>
+              {eligibles.length >= 2 && <PanneauIntersection tous={tous} iA={iA} iB={iB} eligibles={eligibles} croisement={croisement} cx={cx} cy={cy} s={s}
+                onChoix={(a, b) => maj(() => ({ iA: a, iB: b }))}/>}
             </div>}
           </div>
         </div>
