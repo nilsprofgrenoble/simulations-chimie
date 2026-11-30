@@ -9,6 +9,7 @@ import {
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS,
 } from "./tableurCalculs";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
+import { lireFichier, EXTENSIONS } from "./tableurImport";
 import "./Grapheur.css";
 import "./Tableur.css";
 
@@ -281,6 +282,27 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
   // ── dimensions ──
   const ajouterLignes = () => maj(e => { e.nl = Math.min(LIGNES_MAX, (e.nl || 30) + 20); return e; });
   const ajouterColonne = () => maj(e => { e.nc = Math.min(COLONNES_MAX, (e.nc || 8) + 1); return e; });
+  // ── import d'un fichier (Excel, LibreOffice, CSV) : voir tableurImport.js ──
+  const [impo, setImpo] = useState(null), [note, setNote] = useState(''), [occupeImport, setOccupeImport] = useState(false);
+  const fichierRef = useRef(null);
+  const appliquerImport = (feuille, format, avertissements) => {
+    if (Object.keys(cells).length && !window.confirm('Remplacer le contenu actuel de la feuille par celui du fichier ? (Cette action ne peut pas être annulée.)')) return;
+    const { nom, c, f, nl: n1, nc: n2, info } = feuille;
+    setEtat(() => ({ c, f, nl: n1, nc: n2, cs: 0 })); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); setImpo(null); setMsg('');
+    const bilan = [`Importé (${format}) : feuille « ${nom} », ${info.lignes} ligne${info.lignes > 1 ? 's' : ''} × ${info.colonnes} colonne${info.colonnes > 1 ? 's' : ''}`];
+    if (info.formulesGardees) bilan.push(`${info.formulesGardees} formule${info.formulesGardees > 1 ? 's' : ''} conservée${info.formulesGardees > 1 ? 's' : ''}`);
+    if (info.formulesEnValeurs) bilan.push(`${info.formulesEnValeurs} formule${info.formulesEnValeurs > 1 ? 's' : ''} que le tableur ne sait pas calculer (ou qui donnaient un autre résultat) remplacée${info.formulesEnValeurs > 1 ? 's' : ''} par ${info.formulesEnValeurs > 1 ? 'leur' : 'sa'} valeur`);
+    setNote(bilan.join(' · ') + '.' + (avertissements.length ? ' ⚠ ' + avertissements.join(' ') : ''));
+  };
+  const importer = async fichier => {
+    if (!fichier) return;
+    setMsg(''); setNote(''); setOccupeImport(true);
+    try {
+      const lu = await lireFichier(fichier);
+      if (lu.feuilles.length > 1) setImpo({ ...lu, choix: 0 }); else appliquerImport(lu.feuilles[0], lu.format, lu.avertissements);
+    } catch (e) { setMsg(e.message || 'Ce fichier n’a pas pu être lu.'); }
+    setOccupeImport(false);
+  };
   const toutEffacer = () => { if (window.confirm('Effacer toute la feuille ?')) setEtat(() => vide()); };
 
   // ── envoi vers le grapheur ──
@@ -369,6 +391,7 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
         <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
         <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
         <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis « ↓ Recopier » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
+        <p><strong>Importer un fichier</strong> : bouton « 📂 Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris.</p>
         <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV.</p>
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
@@ -386,6 +409,8 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
             <option value={0}>automatique</option>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} chiffres significatifs</option>)}
           </select></label>
         <button onClick={versGrapheur} style={stylePetitBouton(true, '#1d4ed8')}>📈 Tracer dans le grapheur</button>
+        <button onClick={() => fichierRef.current && fichierRef.current.click()} disabled={occupeImport} style={stylePetitBouton(false, '#15803d')}>{occupeImport ? '… lecture' : '📂 Importer un fichier'}</button>
+        <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
         <button onClick={telechargerCSV} style={stylePetitBouton(false, '#475569')}>⬇ CSV</button>
         <button onClick={imprimer} style={stylePetitBouton(false, '#475569')}>🖨 Imprimer / PDF</button>
         <button onClick={toutEffacer} style={stylePetitBouton(false, '#b91c1c')}>🗑 Tout effacer</button>
@@ -425,7 +450,17 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
       </div>
+      {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Choisir la feuille à importer">
+        <p className="gr-note">Ce fichier ({impo.format}) contient {impo.feuilles.length} feuilles : laquelle importer ?</p>
+        <div className="gr-ligne-btn">
+          <select className="gr-select" aria-label="Feuille à importer" value={impo.choix} onChange={ev => setImpo(i => ({ ...i, choix: Number(ev.target.value) }))}>
+            {impo.feuilles.map((x, k) => <option key={k} value={k}>{x.nom} ({x.info.lignes} × {x.info.colonnes})</option>)}</select>
+          <button onClick={() => appliquerImport(impo.feuilles[impo.choix], impo.format, impo.avertissements)} style={stylePetitBouton(true, '#15803d')}>Importer cette feuille</button>
+          <button onClick={() => setImpo(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
+      </div>}
       <div className="tb-zone" ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+        onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
+        onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
         <table className="tb-table">
           <thead><tr>
@@ -459,6 +494,7 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
       </div>
       <div className="tb-etat" aria-live="polite">
         {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}>⚠ {msg} (cliquer pour fermer)</span>
+          : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer">✔ {note}</span>
           : rSel?.e ? <span className="tb-avert"><b>{rSel.e}</b> — {rSel.d}</span> : null}
       </div>
       <p className="gr-note">{cellulesUtilisees(cells)} cellule{cellulesUtilisees(cells) > 1 ? 's' : ''} remplie{cellulesUtilisees(cells) > 1 ? 's' : ''} · {nl} lignes × {nc} colonnes</p>
