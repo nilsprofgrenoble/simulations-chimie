@@ -21,6 +21,10 @@ export const API = {
   inviter: (id, identifiant) => appel('grapheur_inviter', { p_id: id, p_identifiant: identifiant }),
   retirer: (id, identifiant = null) => appel('grapheur_retirer', { p_id: id, p_identifiant: identifiant }),
   supprimer: id => appel('grapheur_supprimer', { p_id: id }),
+  // documents nommés (supabase/41-documents-nommes.sql) : un compte (élève ou professeur) a plusieurs documents par outil
+  assurer: (outil, etat) => appel('grapheur_doc_assurer', { p_outil: outil, p_etat: etat }),
+  documents: outil => appel('grapheur_documents', { p_outil: outil }),
+  renommer: (id, titre) => appel('grapheur_renommer', { p_id: id, p_titre: titre }),
   lire: id => appel('grapheur_lire', { p_id: id }),
   ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
   // modèles déposés par l'enseignant (supabase/36-modeles-enseignant.sql)
@@ -127,6 +131,30 @@ export function useEspacePartage(id) {
   return { etat, setEtat, meta, statut };
 }
 
-const TEXTE_STATUT = { chargement: 'Chargement…', ok: '✔ enregistré', envoi: 'Enregistrement…', fusion: 'Fusion avec la modification d’un camarade…', 'hors-ligne': '⚠ hors ligne : vos modifications seront envoyées au retour du réseau', inaccessible: '⚠ fenêtre introuvable ou accès retiré' };
+const TEXTE_STATUT = { chargement: 'Chargement…', ok: '✔ Enregistré dans votre compte', envoi: 'Enregistrement…', fusion: 'Fusion avec la modification d’un camarade…', 'hors-ligne': '⚠ hors ligne : vos modifications seront envoyées au retour du réseau', inaccessible: '⚠ document introuvable ou accès retiré' };
 export const texteStatut = s => TEXTE_STATUT[s] || '';
 
+
+// ── Document ouvert d'un outil pour un compte connecté (élève ou professeur) ──
+// Au premier passage, l'ancien « Mon tableur / Mon document / Mon grapheur » est converti en document ordinaire et le contenu gardé sur l'appareil y est versé.
+// Ensuite on rouvre le dernier document utilisé (mémorisé sur l'appareil, sinon le plus récent du compte).
+// « indispo » : le serveur ne répond pas (hors ligne, script SQL 41 absent) → l'outil retombe sur le mode « gardé sur cet appareil ».
+const cleDernier = outil => `doc-courant-${outil}-v1`;
+function lireLocal(cle) { try { const b = window.localStorage.getItem(cle); return b ? JSON.parse(b) : null; } catch { return null; } }
+export function useDocumentCourant(outil, actif, demande, cleLocale, initial) {
+  const [id, setId] = useState(() => { if (demande) return demande; try { return window.localStorage.getItem(cleDernier(outil)) || null; } catch { return null; } });
+  const [indispo, setIndispo] = useState(false);
+  useEffect(() => {
+    if (!actif || id || indispo) return undefined;
+    let vivant = true;
+    API.assurer(outil, lireLocal(cleLocale) ?? initial()).then(r => { if (vivant) setId(r); }).catch(() => { if (vivant) setIndispo(true); });
+    return () => { vivant = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actif, id, indispo, outil, cleLocale]);
+  useEffect(() => { if (id) try { window.localStorage.setItem(cleDernier(outil), id); } catch { /* stockage indisponible */ } }, [id, outil]);
+  const ouvrir = useCallback(v => {
+    setId(v || null);
+    if (!v) try { window.localStorage.removeItem(cleDernier(outil)); } catch { /* rien */ }
+  }, [outil]);
+  return { id, ouvrir, indispo };
+}
