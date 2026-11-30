@@ -21,3 +21,20 @@ export const versChampDate = iso => { if (!iso) return ''; const d = new Date(is
 export const depuisChampDate = v => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString(); };
 // Résumé d'un suivi : { absent: n, ouvert: n, … }
 export function resumeSuivi(lignes) { const r = { absent: 0, ouvert: 0, en_cours: 0, rendu: 0, corrige: 0, renvoye: 0 }; for (const l of lignes) r[statutDevoir(l)]++; return r; }
+// Suivi en direct : élève « actif » = copie modifiée il y a moins de 3 minutes et pas rendue
+export const actifMaintenant = ({ copie, maj, rendu_le: rendu }, maintenant = Date.now()) => !!copie && !rendu && !!maj && maintenant - new Date(maj).getTime() < 180000;
+// Filtres du tableau de suivi : tous / à corriger (rendus, pas encore commentés depuis) / pas encore rendus
+export const FILTRES_SUIVI = { tous: 'Tous les élèves', corriger: 'À corriger', pasrendu: 'Pas encore rendus' };
+export function filtrerSuivi(lignes, filtre) {
+  if (filtre === 'corriger') return lignes.filter(l => statutDevoir(l) === 'rendu');
+  if (filtre === 'pasrendu') return lignes.filter(l => ['absent', 'ouvert', 'en_cours', 'renvoye'].includes(statutDevoir(l)));
+  return lignes;
+}
+// Copie voisine (sens = 1 suivante, -1 précédente) parmi celles qui existent ; null s'il n'y en a pas
+export function copieVoisine(lignes, copie, sens) {
+  const l = lignes.filter(x => x.copie), i = l.findIndex(x => x.copie === copie);
+  if (l.length === 0) return null;
+  if (i < 0) return l[sens > 0 ? 0 : l.length - 1].copie;
+  const j = i + sens;
+  return j >= 0 && j < l.length ? l[j].copie : null;
+}

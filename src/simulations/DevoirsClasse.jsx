@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { API } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
-import { statutDevoir, LIBELLE_STATUT, COULEUR_STATUT, enRetard, dateHeure, resumeSuivi } from "../devoirsClasse";
+import { statutDevoir, LIBELLE_STATUT, COULEUR_STATUT, enRetard, dateHeure, resumeSuivi, actifMaintenant, filtrerSuivi, FILTRES_SUIVI, copieVoisine } from "../devoirsClasse";
 import "./Grapheur.css";
 
 // ====================================================
@@ -104,20 +104,29 @@ export function RetourProf({ copie, devoir, surChangement }) {
 
 // Professeur : tableau de suivi d'un devoir (une ligne par élève de la classe) ; « Ouvrir » affiche la copie sous le tableau
 export function SuiviDevoir({ modele, outil, surChangement }) {
-  const [lignes, setLignes] = useState(undefined), [ouvert, setOuvert] = useState(null), [erreur, setErreur] = useState('');
+  const [lignes, setLignes] = useState(undefined), [ouvert, setOuvert] = useState(null), [erreur, setErreur] = useState(''), [filtre, setFiltre] = useState('tous'), [direct, setDirect] = useState(true), [, forcer] = useState(0);
   const charger = useCallback(async () => { try { setLignes(await API.devoirSuivi(modele.id)); setErreur(''); } catch (e) { setErreur(e.message || 'Suivi indisponible.'); } }, [modele.id]);
   useEffect(() => { const t = setTimeout(charger, 0); return () => clearTimeout(t); }, [charger]);
+  useEffect(() => {   // suivi en direct : le tableau se met à jour tout seul toutes les 10 s (onglet visible seulement)
+    if (!direct) return undefined;
+    const t = setInterval(() => { if (!document.hidden) { charger(); forcer(n => n + 1); } }, 10000);
+    return () => clearInterval(t);
+  }, [direct, charger]);
   if (lignes === undefined) return <div className="gr-note">{erreur || 'Chargement du suivi…'}</div>;
   const r = resumeSuivi(lignes.map(l => ({ ...l, echeance: modele.echeance })));
-  const ouverte = ouvert && lignes.find(l => l.copie === ouvert);
+  const ouverte = ouvert && lignes.find(l => l.copie === ouvert), visibles = filtrerSuivi(lignes, filtre);
+  const aller = sens => { const c = copieVoisine(visibles, ouvert, sens); if (c) setOuvert(c); };
   return <div className="gr-suivi-devoir" data-suivi-devoir="1">
     <div className="gr-note">{lignes.length} élève{lignes.length > 1 ? 's' : ''} : {r.rendu + r.corrige} rendu{r.rendu + r.corrige > 1 ? 's' : ''}, {r.en_cours} en cours, {r.ouvert} copie{r.ouvert > 1 ? 's' : ''} prise{r.ouvert > 1 ? 's' : ''} sans modification, {r.absent} pas commencé{r.absent > 1 ? 's' : ''}{r.renvoye ? `, ${r.renvoye} renvoyé${r.renvoye > 1 ? 's' : ''}` : ''}.
-      <button onClick={() => { charger(); surChangement && surChangement(); }} style={{ ...stylePetitBouton(false, '#475569'), marginLeft: 8 }}>↻ Actualiser</button></div>
+      <button onClick={() => { charger(); surChangement && surChangement(); }} style={{ ...stylePetitBouton(false, '#475569'), marginLeft: 8 }}>↻ Actualiser</button>
+      <label className="gr-note" style={{ marginLeft: 8 }}><input type="checkbox" checked={direct} onChange={ev => setDirect(ev.target.checked)}/> suivi en direct (toutes les 10 s)</label>
+      <select value={filtre} onChange={ev => setFiltre(ev.target.value)} className="gr-select" aria-label="Filtrer les élèves" style={{ marginLeft: 8 }}>
+        {Object.entries(FILTRES_SUIVI).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
     <div className="gr-tableau-suivi" role="region" aria-label="Suivi du devoir" tabIndex={0}>
       <table>
         <thead><tr><th>Élève</th><th>État</th><th>Dernière modif.</th><th>Niveau</th><th></th></tr></thead>
-        <tbody>{lignes.map(l => <tr key={l.eleve}>
-          <td>{l.identifiant}</td>
+        <tbody>{visibles.map(l => <tr key={l.eleve}>
+          <td>{actifMaintenant(l) && <span className="gr-actif" title="Modifie sa copie en ce moment" aria-label="en train de travailler">●</span>} {l.identifiant}</td>
           <td><PastilleStatut ligne={{ ...l, echeance: modele.echeance }}/></td>
           <td>{l.copie ? dateHeure(l.maj) : ''}</td>
           <td>{l.niveau || ''}</td>
@@ -125,6 +134,11 @@ export function SuiviDevoir({ modele, outil, surChangement }) {
         </tr>)}</tbody>
       </table>
     </div>
+    {ouverte && <div className="gr-ligne-btn" data-navigation-copies="1">
+      <button onClick={() => aller(-1)} disabled={!copieVoisine(visibles, ouvert, -1)} style={stylePetitBouton(false, '#475569')}>◀ Élève précédent</button>
+      <b>{ouverte.identifiant}</b>
+      <button onClick={() => aller(1)} disabled={!copieVoisine(visibles, ouvert, 1)} style={stylePetitBouton(false, '#475569')}>Élève suivant ▶</button>
+      <span className="gr-note">({FILTRES_SUIVI[filtre]})</span></div>}
     {ouverte && <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}>
       <Visionneuse key={ouverte.copie} id={ouverte.copie} identifiant={ouverte.identifiant} outil={outil} surRetour={charger}/>
     </Suspense>}
