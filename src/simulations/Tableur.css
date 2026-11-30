@@ -5,7 +5,7 @@
 .tb-adresse { min-width: 62px; text-align: center; font-weight: 700; font-size: 13.5px; color: #0f172a; background: #e2e8f0; border-radius: 6px; padding: 5px 6px; }
 .tb-fx { font-style: italic; color: #64748b; font-size: 14px; }
 .tb-champ { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
-.tb-zone { max-height: min(62vh, 560px); overflow: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: white; outline: none; position: relative; -webkit-user-select: none; user-select: none; }
+.tb-zone { max-height: min(72vh, 760px); overflow: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: white; outline: none; position: relative; -webkit-user-select: none; user-select: none; }
 .tb-zone:focus-visible { box-shadow: 0 0 0 2px #1a7abf; }
 .tb-table { border-collapse: separate; border-spacing: 0; font-size: 14px; }
 .tb-entete { position: sticky; top: 0; z-index: 2; background: #f1f5f9; color: #475569; font-weight: 600; font-size: 12.5px; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 3px 4px; text-align: center; min-width: 100px; cursor: pointer; }
@@ -61,3 +61,9 @@
 .tb-onglets-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 .tb-onglets-actions button:disabled { opacity: .4; cursor: default; }
 @media print { .tb-onglets { display: none; } }
+
+/* plein écran : la feuille prend toute la fenêtre, la grille occupe la place restante */
+.tb-plein { position: fixed !important; inset: 0; z-index: 1000; display: flex; flex-direction: column; overflow: auto; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; box-sizing: border-box; }
+.tb-plein > * { flex-shrink: 0; }
+.tb-plein > .tb-zone { max-height: none; flex: 1 1 0; min-height: 260px; }
+.tb-sansoutils > .gr-haut, .tb-sansoutils > .tb-barre, .tb-sansoutils > .tb-format { display: none; }

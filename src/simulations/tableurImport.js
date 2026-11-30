@@ -191,6 +191,7 @@ async function lireXlsx(buffer, avertir) {
         if (fi && fi.type === 'pattern' && fi.pattern === 'solid') { const bg = argb(fi.fgColor); if (bg && bg !== '#ffffff') fmt.bg = bg; }
         const al = cell.alignment && cell.alignment.horizontal;
         if (al === 'left' || al === 'center' || al === 'right') fmt.al = { left: 'g', center: 'c', right: 'd' }[al];
+        if (cell.alignment && cell.alignment.wrapText) fmt.r = 1;
         const bo = cell.border || {};
         const bd = (traitVisible(bo.top) ? 'h' : '') + (traitVisible(bo.bottom) ? 'b' : '') + (traitVisible(bo.left) ? 'g' : '') + (traitVisible(bo.right) ? 'd' : '');
         if (bd) fmt.bd = bd;

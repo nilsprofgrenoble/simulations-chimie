@@ -157,7 +157,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
   const res = useMemo(() => calculer(cells, classeur, courant), [cells, classeur, courant]);
   const [sel, setSel] = useState({ c: 0, l: 0 }), [ancre, setAncre] = useState({ c: 0, l: 0 });
   const [edit, setEdit] = useState(null);         // { c, l, texte, source: 'cellule' | 'barre' }
-  const [aide, setAide] = useState(false), [msg, setMsg] = useState('');
+  const [aide, setAide] = useState(false), [msg, setMsg] = useState(''), [plein, setPlein] = useState(false), [sansOutils, setSansOutils] = useState(false);   // plein : la feuille occupe tout l'écran
   const [panneau, setPanneau] = useState(null), [triCol, setTriCol] = useState(0), [triDecroit, setTriDecroit] = useState(false), [triEnt, setTriEnt] = useState(true), [fnFiltre, setFnFiltre] = useState('');
   const [redim, setRedim] = useState(null);   // { c, w } pendant le glissement de la poignée d'une colonne
   const barreRef = useRef(null);
@@ -372,6 +372,11 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
 
   // ── édition dans la cellule ──
   useEffect(() => { editCourant.current = edit; }, [edit]);
+  useEffect(() => {
+    if (!plein) return undefined;
+    const f = ev => { if (ev.key === 'Escape' && !editCourant.current) setPlein(false); };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, [plein]);
   useEffect(() => { if (edit?.source === 'cellule') editRef.current?.focus(); }, [edit?.c, edit?.l, edit?.source]);
   useEffect(() => { if (!edit) racine.current?.focus({ preventScroll: true }); }, [edit]);
   const clavierEdition = ev => {
@@ -469,7 +474,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
           if (fo.bd) [...fo.bd].forEach(k => BORD[k] && st.push(`border-${BORD[k]}:1.5px solid #0f172a`));
           const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
           st.push(`text-align:${al}`);
-          if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`);
+          if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`); if (fo.r) st.push('white-space:normal', 'overflow-wrap:anywhere');
           const lg = Number.isFinite(x.w?.[c]) ? Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, x.w[c]))) : null;   // largeur de colonne réglée dans la feuille
           if (lg) st.push(`width:${lg}px`, `min-width:${lg}px`, `max-width:${lg}px`, 'overflow:hidden', 'text-overflow:ellipsis');
           t += `<td style="${st.join(';')}">${echapper(texteDe(a, r, cel, fmt))}</td>`;
@@ -506,7 +511,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
   const selTexte = plage.c1 === plage.c2 && plage.l1 === plage.l2 ? adresse(sel.c, sel.l) : `${adresse(plage.c1, plage.l1)}:${adresse(plage.c2, plage.l2)}`;
 
   return (
-    <div className="gr-racine tb-racine" style={{ ...cardStyle, textAlign: 'left' }}>
+    <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
       <div className="gr-haut">
         <select aria-label="Charger un exemple" value="" onChange={ev => { const k = ev.target.value; if (k === 'vide') setEtat(() => vide()); else if (EXEMPLES[k]) setEtat(() => EXEMPLES[k].etat()); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); }} className="gr-select">
@@ -552,6 +557,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
         <button type="button" onClick={() => basculer('b')} aria-pressed={!!formatActif('b')} title="Gras (Ctrl+B)" aria-label="Gras" style={{ ...stylePetitBouton(!!formatActif('b'), '#1a7abf'), fontWeight: 900 }}>G</button>
         <button type="button" onClick={() => basculer('i')} aria-pressed={!!formatActif('i')} title="Italique (Ctrl+I)" aria-label="Italique" style={{ ...stylePetitBouton(!!formatActif('i'), '#1a7abf'), fontStyle: 'italic', fontFamily: 'serif' }}>I</button>
         <button type="button" onClick={() => basculer('u')} aria-pressed={!!formatActif('u')} title="Souligné (Ctrl+U)" aria-label="Souligné" style={{ ...stylePetitBouton(!!formatActif('u'), '#1a7abf'), textDecoration: 'underline' }}>S</button>
+        <button type="button" onClick={() => basculer('r')} aria-pressed={!!formatActif('r')} title="Retour à la ligne : le texte long passe sur plusieurs lignes dans la cellule" aria-label="Retour à la ligne" style={stylePetitBouton(!!formatActif('r'), '#1a7abf')}>↵ Retour ligne</button>
         <span className="tb-sep"/>
         {[['g', '⇤', 'Aligner à gauche'], ['c', '↔', 'Centrer'], ['d', '⇥', 'Aligner à droite']].map(([k, g, t]) =>
           <button type="button" key={k} onClick={() => fixer('al', formatActif('al') === k ? null : k)} aria-pressed={formatActif('al') === k} title={t} aria-label={t} style={stylePetitBouton(formatActif('al') === k, '#1a7abf')}>{g}</button>)}
@@ -611,6 +617,8 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
           onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
+      <button type="button" onClick={() => setPlein(p => !p)} aria-pressed={plein} title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Agrandir la feuille sur tout l’écran'} style={stylePetitBouton(plein, '#1a7abf')}>{plein ? '⤡ Réduire' : '⛶ Plein écran'}</button>
+        {plein && <button type="button" onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher les barres d’outils pour avoir plus de place" style={stylePetitBouton(sansOutils, '#475569')}>{sansOutils ? '▼ Outils' : '▲ Masquer les outils'}</button>}
       </div>
       {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
         <p className="gr-note">Fichier {impo.format} : {impo.feuilles.length} feuille{impo.feuilles.length > 1 ? 's' : ''}.</p>
@@ -645,7 +653,7 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
                 // un trait commun à deux cellules voisines n'est dessiné qu'une fois (sinon il paraît deux fois plus épais)
                 const bdVu = fo?.bd ? [...fo.bd].filter(k => !(k === 'h' && l > 0 && formats[adresse(c, l - 1)]?.bd?.includes('b')) && !(k === 'g' && c > 0 && formats[adresse(c - 1, l)]?.bd?.includes('d'))).join('') : '';
                 const styleTd = { ...(fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : null), ...styleLargeur(c) };
-                const styleSpan = fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al] } : undefined;
+                const styleSpan = fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null) } : undefined;
                 return <td key={c} role="gridcell" aria-selected={enPlage(c, l)} aria-label={a} style={styleTd} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
