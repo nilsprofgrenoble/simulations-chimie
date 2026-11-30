@@ -353,7 +353,34 @@ function ChargeRC() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC };
+function ProfilDeuxVoies() {
+  const R = 'M40,140 L90,140 ';
+  return (
+    <Cadre hauteur={260} titre="Profil énergétique à deux voies à partir des mêmes réactifs. La voie vers le produit 1,2 a une barrière d’activation plus basse mais conduit à un produit d’énergie plus haute ; la voie vers le produit 1,4 a une barrière plus haute mais conduit à un produit plus stable. L’énergie est en ordonnée, l’avancement de la réaction en abscisse.">
+      <line x1="30" y1="220" x2="430" y2="220" stroke={MUR} strokeWidth="3" /><line x1="30" y1="20" x2="30" y2="220" stroke={MUR} strokeWidth="3" />
+      <Texte x={24} y={16} c={GRIS} taille={13} anchor="start">énergie</Texte><Texte x={380} y={240} c={GRIS} taille={13}>avancement</Texte>
+      <line x1="45" y1="140" x2="105" y2="140" stroke={COTE} strokeWidth="4" /><Texte x={75} y={158} taille={14}>réactifs</Texte>
+      <path d="M105,140 C145,140 150,80 185,80 C220,80 225,120 260,120" fill="none" stroke="#2563eb" strokeWidth="3" />
+      <line x1="260" y1="120" x2="320" y2="120" stroke="#2563eb" strokeWidth="4" /><Texte x={345} y={116} c="#2563eb" taille={14}>produit 1,2</Texte>
+      <path d="M105,140 C150,140 165,40 205,40 C245,40 260,190 300,190" fill="none" stroke="#dc2626" strokeWidth="3" strokeDasharray="1 0" />
+      <line x1="300" y1="190" x2="360" y2="190" stroke="#dc2626" strokeWidth="4" /><Texte x={395} y={186} c="#dc2626" taille={14}>produit 1,4</Texte>
+    </Cadre>);
+}
+
+function SpectreRmnEster() {
+  const x = d => 410 - d * 70;
+  const raies = (d, ints, ecart) => ints.map((h, i) => { const xx = x(d) + (i - (ints.length - 1) / 2) * ecart; return <line key={d + '-' + i} x1={xx} y1="180" x2={xx} y2={180 - h * 28} stroke={COTE} strokeWidth="3" />; });
+  return (
+    <Cadre hauteur={250} titre="Spectre RMN du proton : un quadruplet à 4,1 ppm qui intègre pour 2 H, un singulet à 2,0 ppm pour 3 H et un triplet à 1,2 ppm pour 3 H. L’axe des déplacements chimiques est orienté de la gauche vers la droite, de 5 à 0 ppm.">
+      <line x1="30" y1="180" x2="430" y2="180" stroke={MUR} strokeWidth="3" />
+      {[0, 1, 2, 3, 4, 5].map(d => <g key={d}><line x1={x(d)} y1="180" x2={x(d)} y2="188" stroke={MUR} strokeWidth="2" /><Texte x={x(d)} y={206} c={GRIS} taille={13}>{d}</Texte></g>)}
+      {raies(4.1, [1, 3, 3, 1], 7)}{raies(2.0, [4.5], 0)}{raies(1.2, [1, 2, 1], 7)}
+      <Texte x={x(4.1)} y={82} taille={14}>2 H</Texte><Texte x={x(2.0)} y={46} taille={14}>3 H</Texte><Texte x={x(1.2)} y={112} taille={14}>3 H</Texte>
+      <Texte x={230} y={236} c={GRIS} taille={13}>δ (ppm)</Texte>
+    </Cadre>);
+}
+
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {
