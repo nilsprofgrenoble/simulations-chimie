@@ -15,6 +15,7 @@ import { useHistorique, surToucheHistorique, texteEnregistrement } from "../hist
 import { BandeauDevoir } from "./DevoirsClasse";
 import { deposerFigure } from "../passerelle";
 import { SVG_MAX } from "./texteDoc";
+import { Menu, Item, Titre } from "./menusOutils";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 
@@ -632,7 +633,12 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
   const [aimant, setAimant] = useState(true), [noteRapport, setNoteRapport] = useState('');
   const [onglet, setOnglet] = useState('resultat');
-  const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true });
+  const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true }), [plein, setPlein] = useState(false);
+  useEffect(() => {
+    if (!plein) return undefined;
+    const f = ev => { if (ev.key === 'Escape') setPlein(false); };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, [plein]);
   const racineRef = useRef(null);
   const [attenteBorne, setAttenteBorne] = useState(null);   // première borne posée au graphique, en attente de la seconde
   const [cibleBornes, setCibleBornes] = useState(null);       // modèle dont on choisit les bornes au graphique : null = modèle 1, k = modèle supplémentaire k + 2
@@ -780,17 +786,37 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const nomModele = (MODELES.find(k => k[0] === id) || [])[1];
 
   return (
-    <div className="gr-racine" ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }} onKeyDown={ev => surToucheHistorique(h, ev)}>
+    <div className={'gr-racine' + (plein ? ' mo-plein' : '')} ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }} onKeyDown={ev => surToucheHistorique(h, ev)}>
       {entete}
       <BarreHistorique h={h} statut={statutSauvegarde}/>
-      <div className="gr-haut">
-        <select aria-label="Charger un exemple" value="" onChange={ev => { const k = ev.target.value; if (k === 'vide') charger(VIDE); else if (EXEMPLES[k]) charger(EXEMPLES[k]); }} className="gr-select">
-          <option value="">Charger un exemple…</option>
-          {Object.entries(EXEMPLES).map(([k, ex]) => <option key={k} value={k}>{ex.nom}</option>)}
-          <option value="vide">Tableau vide</option>
-        </select>
-        <button className="gr-bascule gr-aide-btn" aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))}>? Aide</button>
+      <div className="tb-menus" role="menubar" aria-label="Menus du grapheur">
+        <Menu nom="Fichier" icone="📁" aide="Importer des données, enregistrer, imprimer, exemples">
+          <Item ic="📂" t="Importer ou coller des données…" onClick={() => setOuvert(o => ({ ...o, import: true }))}/>
+          <Titre t="Enregistrer et exporter"/>
+          <Item ic="⬇" t="CSV (français : ; et virgule)" onClick={() => telecharger(nomFichier('csv'), '﻿' + versCSV(colonnes, lignesCompletes, true), 'text/csv;charset=utf-8')}/>
+          <Item ic="⬇" t="CSV (international : , et point)" onClick={() => telecharger(nomFichier('csv'), versCSV(colonnes, lignesCompletes, false), 'text/csv;charset=utf-8')}/>
+          <Item ic="⧉" t="Copier pour un tableur" onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }}/>
+          <Item ic="🖼" t="Image du graphique (PNG)" onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))}/>
+          <Item ic="🖨" t="Imprimer le rapport (graphique, résultats, tableau)" onClick={imprimerRapport}/>
+          <Titre t="Exemples"/>
+          {Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => charger(EXEMPLES[k])}/>)}
+          <Item ic="☐" t="Tableau vide" onClick={() => charger(VIDE)}/>
+        </Menu>
+        <Menu nom="Affichage" icone="👁" aide="Plein écran, échelles logarithmiques">
+          <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
+          <Titre t="Échelles du graphique"/>
+          <Item t="Axe x en logarithme" coche={!!etat.logx} onClick={() => maj(() => ({ logx: !etat.logx }))}/>
+          <Item t="Axe y en logarithme" coche={!!etat.logy} onClick={() => maj(() => ({ logy: !etat.logy }))}/>
+        </Menu>
+        <span className="tb-espace"/>
+        {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
+        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Insère le graphique dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
+        <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>
       </div>
+      {ouvert.import && <div style={{ ...styleBoite, marginBottom: 10 }}>
+        <button className="gr-bascule" aria-expanded="true" onClick={() => setOuvert(o => ({ ...o, import: false }))}><span>Importer ou coller des données</span><span aria-hidden="true">✕ Fermer</span></button>
+        <Import onUtiliser={lu => maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '', sup: [] }))}/>
+      </div>}
       {ouvert.aide && <div className="gr-aide">
         <p><strong>Colonne calculée</strong> : cliquez sur « + Colonne calculée » puis écrivez une formule avec les noms des colonnes situées à sa gauche, par exemple <code>ln(U)</code>, <code>m*g*h</code> ou <code>sqrt(x^2+y^2)</code>.</p>
         <p>Opérations : <code>+ − * / ^</code> et parenthèses. Fonctions : <code>log</code> (décimal), <code>ln</code>, <code>exp</code>, <code>sqrt</code>, <code>abs</code>, <code>sin</code>, <code>cos</code>, <code>tan</code> (en radians), constante <code>pi</code>. La virgule ou le point sont acceptés pour les décimales.</p>
@@ -824,22 +850,6 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                 <label>Incertitude sur y : <select value={iu} onChange={ev => maj(() => ({ iu: Number(ev.target.value) }))}>{optionsCol(true)}</select></label>
               </div>}
             </details>
-          </div>
-          <div style={styleBoite}>
-            <button className="gr-bascule" aria-expanded={ouvert.import} onClick={() => setOuvert(o => ({ ...o, import: !o.import }))}><span>Importer ou coller des données</span><span aria-hidden="true">{ouvert.import ? '▲' : '▼'}</span></button>
-            {ouvert.import && <Import onUtiliser={lu => maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '', sup: [] }))}/>}
-          </div>
-          <div style={styleBoite}>
-            <button className="gr-bascule" aria-expanded={ouvert.export} onClick={() => setOuvert(o => ({ ...o, export: !o.export }))}><span>Enregistrer, copier, imprimer</span><span aria-hidden="true">{ouvert.export ? '▲' : '▼'}</span></button>
-            {ouvert.export && <div className="gr-export">
-              <button onClick={() => telecharger(nomFichier('csv'), '﻿' + versCSV(colonnes, lignesCompletes, true), 'text/csv;charset=utf-8')} style={stylePetitBouton(false, '#1a7abf')}>CSV (français : ; et virgule)</button>
-              <button onClick={() => telecharger(nomFichier('csv'), versCSV(colonnes, lignesCompletes, false), 'text/csv;charset=utf-8')} style={stylePetitBouton(false, '#1a7abf')}>CSV (international : , et point)</button>
-              <button onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }} style={stylePetitBouton(false, '#1a7abf')}>Copier pour un tableur</button>
-              <button onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))} style={stylePetitBouton(false, '#1a7abf')}>Image du graphique (PNG)</button>
-              <button onClick={imprimerRapport} style={stylePetitBouton(true, '#1a7abf')}>🖨 Imprimer le rapport (graphique, résultats, tableau)</button>
-              <button onClick={versRapport} style={stylePetitBouton(false, '#7c3aed')}>📄 Graphique vers le rapport</button>
-              {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
-            </div>}
           </div>
         </div>
 

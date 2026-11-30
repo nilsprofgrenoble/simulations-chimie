@@ -177,3 +177,5 @@
   .gr-racine summary { min-height: 40px; display: flex; align-items: center; }
   .gr-racine .gr-svg { touch-action: manipulation; }
 }
+
+.gr-racine.mo-plein > .gr-l2 { align-items: start; }

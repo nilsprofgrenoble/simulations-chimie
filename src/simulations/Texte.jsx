@@ -1,5 +1,6 @@
 import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import { Menu, Item, Titre, Bt } from "./menusOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -74,7 +75,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const racine = useRef(null), dernier = useRef('');
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false });
-  const [msg, setMsg] = useState(''), [aide, setAide] = useState(false);
+  const [msg, setMsg] = useState(''), [aide, setAide] = useState(false), [plein, setPlein] = useState(false);
   const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]);
   const docRef = useRef(doc);
   useLayoutEffect(() => { docRef.current = doc; }, [doc]);
@@ -103,6 +104,11 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   }, [setEtat]);
 
   // état de la barre d'outils selon la position du curseur
+  useEffect(() => {
+    if (!plein) return undefined;
+    const f = ev => { if (ev.key === 'Escape') setPlein(false); };
+    window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
+  }, [plein]);
   useEffect(() => {
     const maj = () => {
       const el = racine.current, s = window.getSelection();
@@ -212,32 +218,60 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const btn = (actif, c = '#1d4ed8') => stylePetitBouton(!!actif, c);
 
   return (
-    <div className="gr-racine tx-racine" style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
+    <div className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
       {entete}
       <EtatEnregistrement statut={statutSauvegarde}/>
-      <div className="tx-barre" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
-        <button onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)" style={btn(false, '#475569')}>↶</button>
-        <button onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)" style={btn(false, '#475569')}>↷</button>
+      <div className="tx-sticky">
+      <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du traitement de texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
+        <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
+          <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
+          <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')}/>
+          <Item ic="⬇" t="Télécharger en texte (.txt)" onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')}/>
+          <Titre t="Insérer un modèle de document"/>
+          {Object.entries(MODELES).map(([k, m]) => <Item key={k} ic="▤" t={m.nom} onClick={() => inserer(k)}/>)}
+        </Menu>
+        <Menu nom="Insertion" icone="➕" aide="Symboles, tableau, image, figures du tableur et du grapheur">
+          <Item ic="Ω" t="Symboles et unités" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))}/>
+          <Item ic="▦" t="Tableau à saisir ici" onClick={ouvrirTableau}/>
+          <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
+          <Item ic="📎" t="Tableau du tableur ou graphique du grapheur" onClick={ouvrirFigures}/>
+        </Menu>
+        <Menu nom="Affichage" icone="👁" aide="Plein écran">
+          <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
+        </Menu>
+        <span className="tb-espace"/>
+        <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.</span>
+        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du traitement de texte" aria-label="Aide">?</button>
+        <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
+      </div>
+      <div className="mo-barre-format" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
+        <Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}>↶</Bt>
+        <Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}>↷</Bt>
+        <span className="tb-sep"/>
         <select aria-label="Style du paragraphe" value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
           {STYLES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-        <button onClick={() => commande('bold')} aria-pressed={barre.b} aria-label="Gras" title="Gras (Ctrl+B)" style={{ ...btn(barre.b), fontWeight: 900 }}>G</button>
-        <button onClick={() => commande('italic')} aria-pressed={barre.i} aria-label="Italique" title="Italique (Ctrl+I)" style={{ ...btn(barre.i), fontStyle: 'italic' }}>I</button>
-        <button onClick={() => commande('underline')} aria-pressed={barre.u} aria-label="Souligné" title="Souligné (Ctrl+U)" style={{ ...btn(barre.u), textDecoration: 'underline' }}>S</button>
-        <button onClick={() => commande('subscript')} aria-pressed={barre.sub} aria-label="Indice" title="Indice (H₂O)" style={btn(barre.sub)}>x<sub>2</sub></button>
-        <button onClick={() => commande('superscript')} aria-pressed={barre.sup} aria-label="Exposant" title="Exposant (m², mol·L⁻¹)" style={btn(barre.sup)}>x<sup>2</sup></button>
-        <button onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} aria-expanded={outilIns === 'symboles'} title="Lettres grecques, flèches, unités…" style={btn(outilIns === 'symboles')}>Ω Symboles</button>
-        <span className="tx-groupe" role="group" aria-label="Couleur du texte">A{COULEURS_TEXTE.map(([n, c]) => <button key={c} onClick={() => commande('foreColor', c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tx-pastille" style={{ background: c }}/>)}</span>
-        <span className="tx-groupe" role="group" aria-label="Surlignage">🖍{COULEURS_SURLIGNE.map(([n, c]) => <button key={n} onClick={() => commande('hiliteColor', c)} aria-label={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} title={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} className="tx-pastille" style={{ background: c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' : c }}/>)}</span>
-        <span className="tx-groupe" role="group" aria-label="Alignement">
-          {[['', 'Aligné à gauche'], ['c', 'Centré'], ['d', 'Aligné à droite'], ['j', 'Justifié']].map(([k, n]) =>
-            <button key={k} onClick={() => aligner(k)} aria-pressed={barre.al === k} aria-label={n} title={n} style={btn(barre.al === k)}><IconeAlignement al={k}/></button>)}</span>
-        <button onClick={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} aria-pressed={barre.t === 'ul'} title="Liste à puces" style={btn(barre.t === 'ul')}>• Liste</button>
-        <button onClick={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} aria-pressed={barre.t === 'ol'} title="Liste numérotée" style={btn(barre.t === 'ol')}>1. Liste</button>
-        <button onClick={toutEffacer} title="Effacer la mise en forme du texte sélectionné" style={btn(false, '#475569')}>⌫ Mise en forme</button>
-        <button onClick={ouvrirTableau} aria-expanded={!!outilIns && outilIns.type === 'tab'} title="Insérer un tableau simple, à saisir ici" style={btn(!!outilIns && outilIns.type === 'tab', '#7c3aed')}>▦ Tableau</button>
-        <button onClick={ouvrirImage} title="Importer une image (photo, schéma) : elle est réduite automatiquement" style={btn(!!outilIns && outilIns.type === 'photo', '#7c3aed')}>🖼 Image</button>
-        <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
-        <button onClick={ouvrirFigures} aria-expanded={!!panneau} title="Insérer un tableau du tableur ou un graphique du grapheur" style={btn(!!panneau, '#7c3aed')}>📎 Tableau / graphique</button>
+        <span className="tb-sep"/>
+        <Bt titre="Gras (Ctrl+B)" on={() => commande('bold')} actif={barre.b} style={{ fontWeight: 900 }}>G</Bt>
+        <Bt titre="Italique (Ctrl+I)" on={() => commande('italic')} actif={barre.i} style={{ fontStyle: 'italic' }}>I</Bt>
+        <Bt titre="Souligné (Ctrl+U)" on={() => commande('underline')} actif={barre.u} style={{ textDecoration: 'underline' }}>S</Bt>
+        <Bt titre="Indice (H₂O)" on={() => commande('subscript')} actif={barre.sub}>x<sub>2</sub></Bt>
+        <Bt titre="Exposant (m², mol·L⁻¹)" on={() => commande('superscript')} actif={barre.sup}>x<sup>2</sup></Bt>
+        <span className="tb-sep"/>
+        <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte">
+          <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => commande('foreColor', c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
+        </Menu>
+        <Menu compact nom={<span style={{ background: '#fef08a', padding: '0 5px', borderRadius: 3 }}>🖍</span>} aide="Surlignage">
+          <div className="tb-pastilles tx-pal" role="group" aria-label="Surlignage">{COULEURS_SURLIGNE.map(([n, c]) => <button type="button" key={n} onClick={() => commande('hiliteColor', c)} aria-label={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} title={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' : c }}/>)}</div>
+        </Menu>
+        <span className="tb-sep"/>
+        {[['', 'Aligné à gauche'], ['c', 'Centré'], ['d', 'Aligné à droite'], ['j', 'Justifié']].map(([k, n]) => <Bt key={k} titre={n} on={() => aligner(k)} actif={barre.al === k}><IconeAlignement al={k}/></Bt>)}
+        <span className="tb-sep"/>
+        <Bt titre="Liste à puces" on={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} actif={barre.t === 'ul'}>• Liste</Bt>
+        <Bt titre="Liste numérotée" on={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} actif={barre.t === 'ol'}>1. Liste</Bt>
+        <span className="tb-sep"/>
+        <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}>✕ Format</Bt>
+        <Bt titre={plein ? 'Quitter le plein écran (Échap)' : 'Plein écran'} on={() => setPlein(p => !p)} actif={plein}>{plein ? '⤡' : '⛶'}</Bt>
+      </div>
       </div>
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
         {SYMBOLES.map(([nom, liste]) => <div key={nom} className="tx-symboles-ligne"><span className="gr-note">{nom}</span>
@@ -282,15 +316,6 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <div ref={racine} className="tx-page" contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
-      </div>
-      <div className="tx-pied">
-        <span className="gr-note" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} caractère{caracteres > 1 ? 's' : ''}</span>
-        <select aria-label="Insérer un modèle" value="" onChange={ev => inserer(ev.target.value)} className="gr-select">
-          <option value="">Modèle de document…</option>{Object.entries(MODELES).map(([k, m]) => <option key={k} value={k}>{m.nom}</option>)}</select>
-        <button onClick={imprimer} style={btn(false, '#475569')}>🖨 Imprimer / PDF</button>
-        <button onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')} style={btn(false, '#475569')}>⬇ Word (.doc)</button>
-        <button onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')} style={btn(false, '#475569')}>⬇ Texte (.txt)</button>
-        <button onClick={() => setAide(a => !a)} aria-expanded={aide} style={btn(aide, '#475569')}>? Aide</button>
       </div>
       {trop && <div className="gr-avert" role="alert">⚠ Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
       {msg && <div className="gr-avert" role="alert">⚠ {msg}</div>}
