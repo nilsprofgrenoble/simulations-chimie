@@ -4635,6 +4635,84 @@ const QUESTIONS_1G_MESURE = [
     'La dispersion (incertitude de type A) provient de fluctuations aléatoires et diminue quand on moyenne beaucoup de mesures.\nUn décalage systématique est constant en signe et en valeur, et ne se corrige que par un meilleur réglage ou étalonnage.'),
 ];
 
+// ── Première générale · Chimie organique et synthèse ──
+export const THEMES_1G_ORGANIQUE = [['str', 'Formules et groupes caractéristiques'], ['nom', 'Nomenclature et spectre IR']];
+export const CAPACITES_1G_ORGANIQUE = [
+  ['formules', 'Passer de la formule semi-développée à la formule brute d’une molécule organique (comptage des atomes, isomères de constitution).', 'str', 'formules'],
+  ['familles', 'Identifier, à partir d’une formule semi-développée, les groupes caractéristiques associés aux familles : alcool, aldéhyde, cétone, acide carboxylique.', 'str', 'familles'],
+  ['nom', 'Justifier le nom associé à la formule semi-développée de molécules simples possédant un seul groupe caractéristique, et inversement (chaîne principale, numérotation, suffixe).', 'nom', 'nom'],
+  ['infrarouge', 'Exploiter, à partir de valeurs de référence, un spectre d’absorption infrarouge pour identifier un groupe caractéristique (nombre d’onde, bandes O–H et C=O).', 'nom', 'infrarouge'],
+];
+const QUESTIONS_1G_ORGANIQUE = [
+  num('g1g-brute', 'formules', 2, 'Une molécule a pour formule semi-développée CH₃–CH₂–CH₂–OH.\nOn donne : on compte les atomes de carbone (3), d’hydrogène (3 + 2 + 2 + 1 = 8) et d’oxygène (1).\nCalcule le nombre d’atomes d’hydrogène dans la formule brute.', null,
+    () => 3 + 2 + 2 + 1, 8, 'La formule brute est C₃H₈O : 3 C, 8 H, 1 O.\nOn compte les H de chaque groupe : CH₃ (3), CH₂ (2), CH₂ (2), OH (1).\nErreur fréquente : oublier l’hydrogène du groupe OH.', 2, { sansUnite: true }),
+  qcm('g1g-isomeres', 'formules', 2, 'Le propan-1-ol et le propan-2-ol ont la même formule brute C₃H₈O. Comment les appelle-t-on ?',
+    ['Des isomères de constitution', 'Des atomes identiques', 'Des polymères', 'Des espèces qui ne peuvent pas réagir'], 0,
+    'Ils ont la même formule brute mais un enchaînement différent des atomes (le groupe OH est sur le carbone 1 ou sur le carbone 2) : ce sont des isomères de constitution.\nLeurs propriétés physiques et chimiques peuvent être différentes.'),
+  qcm('g1g-alcool', 'familles', 1, 'Quel groupe caractéristique possède un alcool ?',
+    ['Le groupe hydroxyle –OH', 'Le groupe carbonyle C=O en bout de chaîne', 'Le groupe carboxyle –COOH', 'Une double liaison C=C'], 0,
+    'Un alcool porte un groupe –OH lié à un carbone ne portant que des liaisons simples. Le suffixe de la nomenclature est « -ol ».\nÀ ne pas confondre avec le groupe carboxyle –COOH des acides.'),
+  qcm('g1g-aldehyde', 'familles', 3, 'Quelle différence y a-t-il entre un aldéhyde et une cétone ?',
+    ['Le C=O d’un aldéhyde est en bout de chaîne, celui d’une cétone est à l’intérieur', 'L’aldéhyde contient de l’azote', 'La cétone est un acide', 'Il n’y a aucune différence'], 0,
+    'Les deux possèdent un groupe carbonyle C=O. Dans un aldéhyde, ce carbone est lié à au moins un hydrogène (en bout de chaîne, suffixe « -al ») ;\ndans une cétone, il est lié à deux carbones (suffixe « -one »).'),
+  qcm('g1g-acide', 'familles', 2, 'Quelle formule représente un acide carboxylique ?',
+    ['CH₃–COOH', 'CH₃–CH₂–OH', 'CH₃–CHO', 'CH₃–CO–CH₃'], 0,
+    'Le groupe carboxyle –COOH (C=O et OH sur le même carbone) caractérise les acides carboxyliques, suffixe « acide … -oïque ».\nCH₃–CH₂–OH est un alcool ; CH₃–CHO un aldéhyde ; CH₃–CO–CH₃ une cétone.'),
+  qcm('g1g-nom', 'nom', 2, 'Quel est le nom de CH₃–CH₂–CH₂–CH₂–OH ?',
+    ['Butan-1-ol', 'Propan-1-ol', 'Butan-2-ol', 'Butanal'], 0,
+    'La chaîne principale compte 4 carbones (but-) ; le groupe –OH est porté par le carbone 1 en numérotant à partir de l’extrémité la plus proche du groupe : butan-1-ol.\nButanal serait un aldéhyde ; butan-2-ol a le OH sur le carbone 2.'),
+  qcm('g1g-nom2', 'nom', 3, 'Quelle est la formule du 2-méthylpropan-2-ol ?',
+    ['(CH₃)₃C–OH', 'CH₃–CH₂–CH₂–CH₂–OH', 'CH₃–CH(OH)–CH₂–CH₃', '(CH₃)₂CH–CH₂–OH'], 0,
+    'Chaîne principale de 3 carbones (propane) ; le carbone 2 porte à la fois un groupe méthyle et le groupe OH.\nLe carbone central est donc lié à trois groupes CH₃ et à OH : (CH₃)₃C–OH.\nOn retrouve le nom en suivant la chaîne principale, la numérotation et le suffixe.'),
+  qcm('g1g-ir-oh', 'infrarouge', 2, 'Quelle bande, large vers 3 300 cm⁻¹, trouve-t-on dans le spectre IR d’un alcool ?',
+    ['La bande de la liaison O–H', 'La bande de la liaison C=O', 'La bande de la liaison C=C', 'La bande de la liaison N–H'], 0,
+    'La liaison O–H d’un alcool absorbe entre 3 200 et 3 650 cm⁻¹ en une bande large (liaisons hydrogène). Le C=O d’un aldéhyde, d’une cétone ou d’un acide donne une bande fine et intense vers 1 700 cm⁻¹.'),
+  qcm('g1g-ir-co', 'infrarouge', 3, 'Un spectre IR présente une bande intense et fine vers 1 715 cm⁻¹ et aucune bande large au-dessus de 3 000 cm⁻¹. Que peut-on conclure ?',
+    ['Un groupe C=O sans O–H : par exemple une cétone', 'Un alcool', 'Un acide carboxylique', 'Un alcane'], 0,
+    'La bande vers 1 715 cm⁻¹ est caractéristique de C=O. L’absence de bande O–H exclut un alcool et un acide carboxylique : il s’agit d’un aldéhyde ou d’une cétone.\nUn alcane n’a pas de C=O.'),
+  qcm('g1g-ir-acide', 'infrarouge', 3, 'Un spectre présente une bande C=O vers 1 710 cm⁻¹ et une bande O–H très large de 3 300 à 2 500 cm⁻¹. De quelle famille s’agit-il ?',
+    ['Un acide carboxylique', 'Un alcool', 'Une cétone', 'Un aldéhyde'], 0,
+    'La bande O–H très large, qui s’étend jusqu’à 2 500 cm⁻¹, associée à un C=O, est caractéristique d’un acide carboxylique.\nUne cétone ou un aldéhyde n’auraient pas la bande O–H.'),
+];
+
+export const THEMES_1G_SYNTH = [['pro', 'Protocole de synthèse'], ['ana', 'Rendement et analyse']];
+export const CAPACITES_1G_SYNTH = [
+  ['etapes', 'Identifier, dans un protocole, les étapes de transformation, d’isolement, de purification et d’analyse ; justifier le choix d’une méthode d’isolement.', 'pro', 'etapes'],
+  ['purification', 'Justifier, à partir des propriétés physico-chimiques du produit, le choix et la mise en œuvre d’une méthode de purification (recristallisation).', 'pro', 'purification'],
+  ['rendement', 'Déterminer, à partir d’un protocole et de données expérimentales, le rendement d’une synthèse (réactif limitant, quantité maximale).', 'ana', 'rendement'],
+  ['analyse', 'Analyser un produit synthétisé (identification, pureté) : rapport frontal en CCM, comparaison à des références, température de fusion.', 'ana', 'analyse'],
+];
+const QUESTIONS_1G_SYNTH = [
+  qcm('g1y-etapes', 'etapes', 2, 'Dans quel ordre se déroulent les grandes étapes d’une synthèse ?',
+    ['Transformation, isolement, purification, analyse', 'Analyse, purification, isolement, transformation', 'Purification, transformation, analyse, isolement', 'Isolement, analyse, transformation, purification'], 0,
+    'On réalise d’abord la transformation chimique.\nPuis on isole le produit du milieu réactionnel (filtration, extraction, décantation), on le purifie (recristallisation, distillation) et on l’analyse (CCM, température de fusion, spectres).'),
+  qcm('g1y-reflux', 'etapes', 3, 'Pourquoi chauffe-t-on à reflux lors d’une synthèse ?',
+    ['Accélérer la réaction sans perte de matière', 'Éliminer l’eau présente dans le milieu réactionnel', 'Détruire le produit formé pendant la synthèse', 'Rendre la réaction exothermique pendant le chauffage'], 0,
+    'Le chauffage augmente la vitesse de la réaction ; le réfrigérant condense les vapeurs, qui retombent dans le ballon. Ainsi la température est élevée sans perte de matière.'),
+  qcm('g1y-isolement', 'etapes', 3, 'Un produit solide est formé dans un liquide où il est peu soluble. Quelle méthode d’isolement choisit-on ?',
+    ['La filtration', 'La distillation du solide formé dans le liquide', 'La décantation d’un gaz dégagé pendant la réaction', 'L’évaporation du solide jusqu’à sécheresse totale'], 0,
+    'Un solide non dissous se sépare du liquide par filtration (sur Büchner par exemple).\nPour un produit liquide non miscible à l’eau, on utiliserait plutôt une décantation ou une extraction ; pour un liquide volatil, une distillation.'),
+  qcm('g1y-recristal', 'purification', 3, 'Quel critère doit respecter le solvant d’une recristallisation ?',
+    ['Dissoudre le produit à chaud, mais peu à froid', 'Dissoudre le produit à froid, mais pas à chaud', 'Ne jamais dissoudre le produit, ni à chaud ni à froid', 'Dissoudre autant le produit que les impuretés à froid'], 0,
+    'On dissout le solide impur dans un minimum de solvant chaud, puis on refroidit : le produit, moins soluble à froid, cristallise tandis que les impuretés restent dissoutes.\nOn filtre ensuite les cristaux purs et on les sèche.'),
+  qcm('g1y-lavage', 'purification', 2, 'Pourquoi rince-t-on les cristaux avec un peu de solvant froid ?',
+    ['Éliminer les impuretés sans trop dissoudre le produit', 'Dissoudre tous les cristaux obtenus à la filtration', 'Les colorer pour mieux les observer ensuite', 'Augmenter la masse de produit obtenue à la fin'], 0,
+    'Le solvant froid dissout peu le produit mais entraîne les impuretés qui mouillent les cristaux. On utilise le minimum pour limiter les pertes (donc le rendement).'),
+  num('g1y-rdt', 'rendement', 3, 'Une synthèse devrait donner 5,0 g de produit au maximum ; on en obtient 3,5 g.\nOn donne : rendement = masse obtenue ÷ masse maximale.\nCalcule le rendement, en pourcentage.', '%',
+    () => 3.5 / 5.0 * 100, 70, 'η = 3,5 ÷ 5,0 = 0,70, soit 70 %\nLe rendement est toujours inférieur ou égal à 100 %.\nErreur fréquente : inverser le rapport (143 %).'),
+  qcm('g1y-rdt-pertes', 'rendement', 3, 'Une synthèse a un rendement de 60 %. Quelle est la cause possible de ce résultat ?',
+    ['Des pertes aux transferts ou une réaction non totale', 'Une création de matière pendant la réaction', 'Une erreur de balance qui ajoute 40 % de masse', 'Une impossibilité : le rendement vaut toujours 100 %'], 0,
+    'Le rendement est inférieur à 100 % à cause de la réaction non totale, de produits secondaires, de pertes à la filtration, au transfert, à la purification.\nUn rendement supérieur à 100 % indiquerait un produit impur ou mal séché.'),
+  qcm('g1y-ccm', 'analyse', 3, 'Sur une plaque de CCM, le produit synthétisé donne une seule tache, au même niveau que le produit de référence. Que conclure ?',
+    ['Le produit est probablement pur et identique à la référence', 'Le produit est impur', 'Le produit n’a pas été formé', 'La plaque est défectueuse'], 0,
+    'Une seule tache indique un composé pur (aucune autre espèce détectée dans les conditions de l’élution) ; la même hauteur de migration (même rapport frontal) que la référence suggère qu’il s’agit du même composé.\nPour confirmer : température de fusion, spectre IR.'),
+  num('g1y-rf', 'analyse', 3, 'Après élution, une tache est à 3,0 cm de la ligne de dépôt et le front du solvant à 6,0 cm.\nOn donne : Rf = distance parcourue par la tache ÷ distance parcourue par le front.\nCalcule le rapport frontal.', null,
+    () => 3.0 / 6.0, 0.50, 'Rf = 3,0 ÷ 6,0 = 0,50\nLe rapport frontal est sans unité et toujours compris entre 0 et 1.\nErreur fréquente : inverser (2,0).', 2, { sansUnite: true }),
+  qcm('g1y-fusion', 'analyse', 3, 'Un solide synthétisé fond sur un intervalle étalé (de 110 à 118 °C) alors que la valeur de référence est de 122 °C précise. Que peut-on dire ?',
+    ['Il est probablement impur : les impuretés abaissent et élargissent la fusion', 'Il est très pur', 'Il n’est pas solide', 'La température de fusion n’est pas un critère de pureté'], 0,
+    'Un corps pur fond à une température bien définie ; la présence d’impuretés abaisse la température de fusion et l’étale sur un intervalle. Une recristallisation complémentaire permettrait de purifier.'),
+];
+
 export const BANQUE_DIRECT = {
   'tstl-fluides': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Transport des fluides', themes: THEMES_FLUIDES, capacites: CAPACITES_FLUIDES, questions: QUESTIONS_FLUIDES },
   'tstl-regulation': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Régulation', themes: THEMES_REGULATION, capacites: CAPACITES_REGULATION, questions: QUESTIONS_REGULATION },
@@ -4711,6 +4789,8 @@ export const BANQUE_DIRECT = {
   '1g-lentille': { niveau: '1G', rubrique: OND, titre: 'Lentille mince convergente', themes: THEMES_1G_LENTILLE, capacites: CAPACITES_1G_LENTILLE, questions: QUESTIONS_1G_LENTILLE },
   '1g-lumiere': { niveau: '1G', rubrique: OND, titre: 'Lumière : spectre, photons, niveaux d’énergie', themes: THEMES_1G_LUMIERE, capacites: CAPACITES_1G_LUMIERE, questions: QUESTIONS_1G_LUMIERE },
   '1g-mesure': { niveau: '1G', rubrique: MESU, titre: 'Mesure et incertitudes', themes: THEMES_1G_MESURE, capacites: CAPACITES_1G_MESURE, questions: QUESTIONS_1G_MESURE },
+  '1g-organique': { niveau: '1G', rubrique: MATG, titre: 'Chimie organique : formules, familles, nomenclature, spectre IR', themes: THEMES_1G_ORGANIQUE, capacites: CAPACITES_1G_ORGANIQUE, questions: QUESTIONS_1G_ORGANIQUE },
+  '1g-synthese': { niveau: '1G', rubrique: MATG, titre: 'Synthèse organique : protocole, rendement, analyse', themes: THEMES_1G_SYNTH, capacites: CAPACITES_1G_SYNTH, questions: QUESTIONS_1G_SYNTH },
   'tstl-controle': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Contrôle des systèmes', themes: THEMES_CONTROLE, capacites: CAPACITES_CONTROLE, questions: QUESTIONS_CONTROLE },
   'tstl-thermique': { niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', titre: 'Transferts thermiques', themes: THEMES_THERMIQUE, capacites: CAPACITES_THERMIQUE, questions: QUESTIONS_THERMIQUE },
 };
