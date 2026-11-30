@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { statutDevoir, enRetard, resumeSuivi, versChampDate, depuisChampDate } from './devoirsClasse.js';
+import { statutDevoir, enRetard, resumeSuivi, versChampDate, depuisChampDate, actifMaintenant, filtrerSuivi, copieVoisine } from './devoirsClasse.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 ok(statutDevoir({ copie: null }) === 'absent', 'absent');
 ok(statutDevoir({ copie: 'x', version: 1 }) === 'ouvert' && statutDevoir({ copie: 'x', version: 4 }) === 'en_cours', 'ouvert / en cours');
@@ -11,4 +11,11 @@ ok(enRetard({ echeance: '2026-01-01T00:00:00Z', rendu_le: '2026-01-02T00:00:00Z'
 ok(enRetard({ echeance: '2026-01-01T00:00:00Z' }, Date.parse('2026-01-02')) && !enRetard({ echeance: '2026-01-03T00:00:00Z' }, Date.parse('2026-01-02')) && !enRetard({}), 'pas rendu : retard seulement après la date limite');
 const r = resumeSuivi([{ copie: null }, { copie: 'a', version: 1 }, { copie: 'b', version: 2, rendu_le: '2026-01-02T10:00:00Z' }]); ok(r.absent === 1 && r.ouvert === 1 && r.rendu === 1, 'résumé');
 const iso = '2026-03-04T12:30:00.000Z'; ok(depuisChampDate(versChampDate(iso)) === iso && depuisChampDate('') === null && versChampDate(null) === '', 'aller-retour du champ date');
+const L = [{ copie: null }, { copie: 'a', version: 1 }, { copie: 'b', version: 2, rendu_le: '2026-01-02T10:00:00Z' }, { copie: 'c', version: 3, rendu_le: '2026-01-02T10:00:00Z', retour_le: '2026-01-03T10:00:00Z' }];
+ok(filtrerSuivi(L, 'corriger').length === 1 && filtrerSuivi(L, 'corriger')[0].copie === 'b', 'filtre à corriger');
+ok(filtrerSuivi(L, 'pasrendu').length === 2 && filtrerSuivi(L, 'tous').length === 4, 'filtre pas rendus / tous');
+ok(copieVoisine(L, 'a', 1) === 'b' && copieVoisine(L, 'b', -1) === 'a' && copieVoisine(L, 'c', 1) === null && copieVoisine(L, 'a', -1) === null, 'copie voisine');
+ok(copieVoisine(L, 'zzz', 1) === 'a' && copieVoisine([{ copie: null }], 'a', 1) === null, 'copie voisine sans position / sans copie');
+const t0 = Date.parse('2026-01-02T10:10:00Z');
+ok(actifMaintenant({ copie: 'a', maj: '2026-01-02T10:09:00Z' }, t0) && !actifMaintenant({ copie: 'a', maj: '2026-01-02T10:00:00Z' }, t0) && !actifMaintenant({ copie: 'a', maj: '2026-01-02T10:09:30Z', rendu_le: '2026-01-02T10:09:40Z' }, t0) && !actifMaintenant({ copie: null }, t0), 'actif maintenant');
 console.log(`devoirsClasse : ${n} vérifications réussies`);

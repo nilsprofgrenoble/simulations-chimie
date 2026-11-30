@@ -153,5 +153,8 @@
 .gr-remarques li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; background: #fff; border: 1px solid #c7d2fe; border-radius: 6px; padding: 3px 8px; }
 .gr-remarque-ancre { background: #eef2ff; color: #4338ca; border-radius: 4px; padding: 0 6px; font-size: 0.85em; }
 .gr-remarque-x { margin-left: auto; border: 0; background: transparent; color: #b91c1c; font-size: 1.2em; line-height: 1; cursor: pointer; padding: 0 4px; }
+.gr-actif { color: #16a34a; font-size: 0.8em; animation: gr-pouls 1.6s ease-in-out infinite; }
+@keyframes gr-pouls { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .gr-actif { animation: none; } }
 .gr-remarque-saisie { display: grid; gap: 4px; }
 @media print { .gr-devoir { display: none; } }
