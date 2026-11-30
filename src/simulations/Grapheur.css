@@ -132,3 +132,9 @@
 .gr-hyp { margin: 6px 0; font-size: 13.5px; }
 .gr-hyp summary { cursor: pointer; font-weight: 700; color: #334155; }
 .gr-modeles-classe { margin: 6px 0; }
+
+/* ── annuler / rétablir et état d'enregistrement (grapheur, tableur, texte) ── */
+.gr-historique { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 8px; }
+.gr-historique button:disabled { opacity: .4; cursor: default; }
+.gr-enreg { color: #15803d; }
+@media print { .gr-historique { display: none; } }

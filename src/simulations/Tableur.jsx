@@ -12,6 +12,8 @@ import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from ".
 import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
 import * as K from "./tableurClasseur";
+import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
+import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Tableur.css";
 
@@ -90,7 +92,8 @@ function cellulesUtilisees(c) { return Object.keys(c).length; }
 
 // ── Classeur à plusieurs onglets : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur).
 //    Ce composant gère les onglets (tableurClasseur.js) et confie l'onglet affiché à FeuilleCorps, qui travaille comme avant sur une seule feuille. ──
-export function TableurCorps({ etat, setEtat, entete = null }) {
+export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null }) {
+  const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const cl = useMemo(() => K.normaliser(etat), [etat]);
   const [choix, setChoix] = useState(null), [msgOnglet, setMsgOnglet] = useState(''), [note, setNote] = useState('');   // note : bilan d'import, gardé ici car la feuille affichée est recréée quand on change d'onglet
   const actifId = cl.o[choix] ? choix : cl.ordre[0];
@@ -111,7 +114,7 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
     },
     supprimer: () => {
       if (cl.ordre.length <= 1) { setMsgOnglet('Un classeur garde au moins un onglet.'); return; }
-      if (!window.confirm(`Supprimer l’onglet « ${cl.o[actifId].nom} » et son contenu ? Les formules des autres onglets qui le citent afficheront #REF!. (Cette action ne peut pas être annulée.)`)) return;
+      if (!window.confirm(`Supprimer l’onglet « ${cl.o[actifId].nom} » et son contenu ? Les formules des autres onglets qui le citent afficheront #REF!. (Vous pourrez annuler avec « ↶ Annuler ».)`)) return;
       const k = cl.ordre.indexOf(actifId), r = K.supprimerOnglet(cl, actifId); ecrire(r, r.cl.ordre[Math.min(k, r.cl.ordre.length - 1)]);
     },
     deplacer: d => { setMsgOnglet(''); setEtat(() => K.deplacerOnglet(cl, actifId, d)); },
@@ -138,8 +141,8 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
     </div>
     {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}>⚠ {msgOnglet}</div>}
   </div>;
-  return <FeuilleCorps key={actifId} etat={vue} setEtat={setVue} entete={entete} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)}
-    liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/>;
+  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)}
+    liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
 }
 
 function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
@@ -341,7 +344,7 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
   const [impo, setImpo] = useState(null), [occupeImport, setOccupeImport] = useState(false);
   const fichierRef = useRef(null);
   const appliquerImport = (feuillesChoisies, format, avertissements, mode) => {
-    if (mode === 'remplacer' && !classeurVide && !window.confirm('Remplacer tout le contenu actuel du classeur par celui du fichier ? (Cette action ne peut pas être annulée.)')) return;
+    if (mode === 'remplacer' && !classeurVide && !window.confirm('Remplacer tout le contenu actuel du classeur par celui du fichier ? (Vous pourrez annuler avec « ↶ Annuler ».)')) return;
     const { perdues, trop } = importerClasseur(feuillesChoisies.map(x => ({ nom: x.nom, c: x.c, f: x.f, nl: x.nl, nc: x.nc })), mode);
     setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); setImpo(null); setMsg('');
     const somme = k => feuillesChoisies.reduce((t, x) => t + x.info[k], 0), pl = n => (n > 1 ? 's' : '');
@@ -579,10 +582,9 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
 function TableurLocal({ eleve, prof, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, vide());
   const statut = useSauvegardePrincipal(etat, eleve, 'tableur');
-  return <TableurCorps etat={etat} setEtat={setEtat} entete={prof ? <BarreModeles outil="tableur" etatCourant={etat}/> : eleve ? <>
+  return <TableurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="tableur" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="tableur"/>
     <BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/>
-    {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre feuille est enregistrée dans votre compte : votre professeur peut la consulter.</div>}
   </> : null}/>;
 }
 function TableurPartage({ id, onOuvrir }) {
