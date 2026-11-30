@@ -10,6 +10,7 @@
 //  Limites du tableur : 200 lignes × 26 colonnes, 6000 cellules par onglet, 300 caractères par cellule : le surplus est ignoré (et signalé).
 //  Partie sans bibliothèque (analyserCSV, convertirFormule, assembler) testée par tableurImport.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
+import { nettoyer } from './tableurFusion.js';
 import { calculerClasseur, cleFeuille, refFeuille, problemeNomOnglet, adresse, indiceColonne, LIGNES_MAX, COLONNES_MAX, NOM_ONGLET_MAX } from './tableurCalculs.js';
 
 export const EXTENSIONS = '.xlsx,.xlsm,.ods,.csv,.tsv,.txt';
@@ -219,7 +220,15 @@ async function lireXlsx(buffer, avertir) {
     const w = {};
     for (let c = 0; c < feuille.nc; c++) { const col = ws.getColumn(c + 1); if (col.width && col.width > 0 && col.width !== 8.43) { const px = pixelsDe(col.width); if (Math.abs(px - 100) > 6) w[c] = px; } }
     if (Object.keys(w).length) feuille.w = w;
-    if (fusions.length) avertir(`${fusions.length} zone${fusions.length > 1 ? 's' : ''} de cellules fusionnées : le texte reste dans la première cellule (le tableur ne fusionne pas encore).`);
+    const m = [];
+    for (const z of fusions) {
+      const r = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(z); if (!r) continue;
+      const col = t => [...t].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+      m.push([col(r[1]), Number(r[2]) - 1, col(r[3]), Number(r[4]) - 1]);
+    }
+    const bonnes = nettoyer(m, COLONNES_MAX, LIGNES_MAX);
+    if (bonnes.length) feuille.m = bonnes;
+    if (bonnes.length < fusions.length) avertir(`${fusions.length - bonnes.length} zone${fusions.length - bonnes.length > 1 ? 's' : ''} de cellules fusionnées dépasse${fusions.length - bonnes.length > 1 ? 'nt' : ''} la taille du tableur : elle${fusions.length - bonnes.length > 1 ? 's ne sont' : ' n’est'} pas reprise${fusions.length - bonnes.length > 1 ? 's' : ''}.`);
     feuilles.push(feuille);
   });
   return feuilles;
