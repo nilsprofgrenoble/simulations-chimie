@@ -159,6 +159,8 @@ function TracerPanneau({ t, setT, cols, occupe, onTracer, onFermer }) {
   const bascule = c => setT(o => ({ ...o, y: o.y.includes(c) ? o.y.filter(k => k !== c) : [...o.y, c] }));
   return <div className="tb-tracer" role="dialog" aria-label="Choisir les colonnes à tracer">
     <strong>📈 Tracer un graphique</strong>
+    <span className="gr-note">{t.choisie ? <>Zone utilisée : <b>{adresse(t.p.c1, t.p.l1)}:{adresse(t.p.c2, t.p.l2)}</b> (votre sélection). </> : <>Astuce : fermez ce panneau, sélectionnez vos données (en-têtes compris) par cliqué-glissé, puis cliquez de nouveau sur « Tracer ». </>}Décochez les colonnes inutiles.</span>
+    <label className="tb-tracer-case"><input type="checkbox" checked={!!t.ent} onChange={e => setT(o => ({ ...o, ent: e.target.checked }))}/> La première ligne contient les noms des grandeurs</label>
     <label>Axe horizontal (x) : <select value={t.x} onChange={e => { const x = Number(e.target.value); setT(o => ({ ...o, x, y: o.y.filter(k => k !== x) })); }}>
       {cols.map(c => <option key={c.c} value={c.c}>{c.nom}</option>)}</select></label>
     <fieldset><legend>Courbes (axe y) — cochez une ou plusieurs colonnes :</legend>
@@ -483,14 +485,14 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     setToast({ texte: `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)} gardé pour le rapport. Dans le traitement de texte : menu Insertion › « Tableau du tableur ou graphique du grapheur ».`, action: { label: '📝 Ouvrir le traitement de texte', fn: () => allerOutil('texte', null) } });
   };
   // ── Tracer dans le grapheur : on choisit les colonnes (voisines ou non) ──
-  const colonnesTracables = p => {
+  const colonnesTracables = (p, entForce) => {
     const txt = {}; let nTxt = 0, nVides = 0;
     for (let c = p.c1; c <= p.c2; c++) {
       const t = brut(c, p.l1), r = res[adresse(c, p.l1)];
-      txt[c] = t !== '' && t[0] !== '=' && !r?.e && typeof r?.v !== 'number';
+      txt[c] = t !== '' && !r?.e && (t[0] === '=' ? typeof r?.v === 'string' : typeof r?.v !== 'number');
       if (txt[c]) nTxt++; else if (t === '') nVides++;
     }
-    const entetes = nTxt >= 1 && nTxt * 2 >= (p.c2 - p.c1 + 1 - nVides);   // 1re ligne = noms des grandeurs, si elle est surtout du texte
+    const entetes = typeof entForce === 'boolean' ? entForce : nTxt >= 1 && nTxt * 2 >= (p.c2 - p.c1 + 1 - nVides);   // 1re ligne = noms des grandeurs, si elle est surtout du texte
     const l0 = p.l1 + (entetes ? 1 : 0), liste_ = [];
     for (let c = p.c1; c <= p.c2; c++) {
       let n = 0; for (let l = l0; l <= p.l2; l++) { const r = res[adresse(c, l)]; if (r && !r.e && typeof r.v === 'number') n++; }
@@ -501,13 +503,13 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   const ouvrirTracer = () => {
     const p = zoneUtile();
     if (!p) { setMsg('Le tableau est vide : écrivez ou importez d’abord vos mesures (avec, en première ligne, le nom des grandeurs, par exemple « C (mmol/L) »).'); return; }
-    const { liste: cols } = colonnesTracables(p);
+    const sel_ = plage.c2 > plage.c1 || plage.l2 > plage.l1, { liste: cols, entetes } = colonnesTracables(p);
     if (cols.length < 2) { setMsg('Il faut au moins deux colonnes de nombres pour tracer un graphique (en première ligne, le nom des grandeurs).'); return; }
     setMsg(''); setToast(null); setPanneau(null);
-    setTracer({ p, x: cols[0].c, y: [cols[1].c] });
+    setTracer({ p, ent: entetes, choisie: sel_, x: cols[0].c, y: sel_ ? cols.slice(1).map(c => c.c) : [cols[1].c] });
   };
   const lancerTracer = async () => {
-    const { p, x, y } = tracer, { entetes, l0, txt } = colonnesTracables(p), choisies = [x, ...y];
+    const { p, x, y } = tracer, { entetes, l0, txt } = colonnesTracables(p, tracer.ent), choisies = [x, ...y];
     const deja = new Set(), colonnes = choisies.map(c => { const { nom, unite } = entetes && txt[c] ? parseNomUnite(brut(c, p.l1)) : { nom: '', unite: '' }; return { nom: nomSain(nom, c, deja), unite }; });
     const lignes = [];
     for (let l = l0; l <= p.l2; l++) {
@@ -696,7 +698,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         </div>
         <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
       </div>; })()}
-      {tracer && <TracerPanneau t={tracer} setT={setTracer} cols={colonnesTracables(tracer.p).liste} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
+      {tracer && <TracerPanneau t={tracer} setT={setTracer} cols={colonnesTracables(tracer.p, tracer.ent).liste} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
       {toast && <div className="tb-toast" role="status"><span>✔ {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer">✕</button></div>}
       </aside></div>
       <div className="tb-formule">
