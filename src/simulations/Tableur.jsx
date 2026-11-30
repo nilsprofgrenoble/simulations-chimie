@@ -4,9 +4,10 @@ import { useSession, estEleve } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import {
-  calculer, adresse, nomColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
+  calculer, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS,
 } from "./tableurCalculs";
+import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import "./Grapheur.css";
 import "./Tableur.css";
 
@@ -305,6 +306,32 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
     const u = new URL(window.location.href); u.searchParams.set('sim', '124'); u.searchParams.delete('ex');
     window.location.assign(u.toString());
   };
+  // Impression : la zone utilisée (cellules remplies ou mises en forme), avec la mise en forme ; sans quadrillage, comme dans un vrai tableur
+  const imprimer = () => {
+    let dl = -1, dc = -1;
+    for (const a of [...Object.keys(cells), ...Object.keys(formats)]) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; const c = indiceColonne(m[1]), l = Number(m[2]) - 1; if (cells[a] === undefined && !formats[a]?.bg && !formats[a]?.bd) continue; dl = Math.max(dl, l); dc = Math.max(dc, c); }
+    if (dl < 0) { setMsg('La feuille est vide : rien à imprimer.'); return; }
+    const BORD = { h: 'top', b: 'bottom', g: 'left', d: 'right' };
+    let t = '<table class="imp-feuille"><tbody>';
+    for (let l = 0; l <= dl; l++) {
+      t += '<tr>';
+      for (let c = 0; c <= dc; c++) {
+        const a = adresse(c, l), r = res[a], fo = formats[a] || {};
+        const st = [];
+        if (fo.bg) st.push(`background:${fo.bg}`);
+        if (fo.bd) [...fo.bd].forEach(k => BORD[k] && st.push(`border-${BORD[k]}:1.5px solid #0f172a`));
+        const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
+        st.push(`text-align:${al}`);
+        if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`);
+        t += `<td style="${st.join(';')}">${echapper(texteDe(a, r))}</td>`;
+      }
+      t += '</tr>';
+    }
+    t += '</tbody></table>';
+    const ok = imprimerPage({ titre: 'Tableur', corps: `${enteteImpression('Tableur')}${t}`,
+      styleSup: '.imp-feuille{border-collapse:collapse} .imp-feuille td{min-width:2.2cm;padding:2px 7px;font-size:10.5pt;height:1.35em;border:0;white-space:nowrap}' });
+    if (!ok) setMsg(MSG_FENETRE_BLOQUEE);
+  };
   const telechargerCSV = () => {
     let dernierL = 0, dernierC = 0;
     for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; dernierL = Math.max(dernierL, Number(m[2])); dernierC = Math.max(dernierC, m[1].length === 1 ? m[1].charCodeAt(0) - 64 : 26 + 1); }
@@ -359,6 +386,7 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
           </select></label>
         <button onClick={versGrapheur} style={stylePetitBouton(true, '#1d4ed8')}>📈 Tracer dans le grapheur</button>
         <button onClick={telechargerCSV} style={stylePetitBouton(false, '#475569')}>⬇ CSV</button>
+        <button onClick={imprimer} style={stylePetitBouton(false, '#475569')}>🖨 Imprimer / PDF</button>
         <button onClick={toutEffacer} style={stylePetitBouton(false, '#b91c1c')}>🗑 Tout effacer</button>
       </div>
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>

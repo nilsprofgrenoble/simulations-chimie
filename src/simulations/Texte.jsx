@@ -4,6 +4,7 @@ import { useSession, estEleve } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml } from "./texteDoc";
+import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 import "./Grapheur.css";
 import "./Texte.css";
 
@@ -119,9 +120,8 @@ export function TexteCorps({ etat, setEtat, entete = null }) {
     setEtat(MODELES[k].doc());
   };
   const imprimer = () => {
-    const w = window.open('', '_blank');
-    if (!w) { setMsg('Votre navigateur a bloqué la fenêtre d’impression : autorisez les fenêtres pour ce site, puis recommencez.'); return; }
-    setMsg(''); w.document.write(versHtml(assainirDoc(doc), 'Document')); w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch { /* impression refusée */ } }, 300);
+    const h = versHtml(assainirDoc(doc), 'Document'), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
+    setMsg(imprimerPage({ titre: 'Document', corps, styleSup: style.replace(/body\{[^}]*\}/, '') }) ? '' : MSG_FENETRE_BLOQUEE);
   };
 
   const { mots, caracteres } = compter(doc);

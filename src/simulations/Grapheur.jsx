@@ -4,6 +4,7 @@ import {
   lireNombre, ecrire, lectureInverse, ecrireAvecIncertitude, uniteQuotient, diagnostics, testDispersion, analyserTexte,
   versCSV, versTexteTableur, echelle,
 } from "./grapheurModele";
+import { imprimerPage, enteteImpression, tableHtml, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -651,6 +652,24 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
   const choisirOutil = o => { setOutil(prev => (prev === o ? null : o)); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null); };
 
   const lignesCompletes = lignes.map((_, i) => colonnes.map((_c, j) => (Number.isFinite(valeurs[j][i]) ? String(valeurs[j][i]) : '')));
+  // Page à imprimer : graphique(s), résultats affichés (modèles, intersection), tableau de mesures
+  const imprimerRapport = () => {
+    const racineEl = racineRef.current; if (!racineEl) return;
+    const graphes = [...racineEl.querySelectorAll('svg[data-gr-graphe]')].map(svg => `<div class="imp-graphique">${new XMLSerializer().serializeToString(svg)}</div>`).join('');
+    const panneaux = [...racineEl.querySelectorAll('[data-resultat], [data-intersection-panneau]')].map(n => {
+      const c = n.cloneNode(true);
+      c.querySelectorAll('details').forEach(d => d.setAttribute('open', ''));
+      const orig = [...n.querySelectorAll('select')];   // la valeur choisie se lit sur l'élément affiché (la copie ne la garde pas)
+      c.querySelectorAll('select').forEach((sel, k) => { const t = document.createElement('b'); t.textContent = orig[k]?.options[orig[k].selectedIndex]?.text || ''; sel.replaceWith(t); });
+      c.querySelectorAll('button, input').forEach(x => x.remove());
+      return `<div class="imp-bloc">${c.outerHTML}</div>`;
+    }).join('');
+    const tete = colonnes.map(c => (c.unite ? `${c.nom} (${c.unite})` : c.nom));
+    const ok = imprimerPage({ titre: 'Grapheur de mesures', avecStyleSite: true,
+      corps: `${enteteImpression('Grapheur de mesures')}<div class="imp-bloc"><h2>Graphique</h2>${graphes}</div>${panneaux ? `<div class="imp-bloc"><h2>Modélisation</h2></div>${panneaux}` : ''}<div class="imp-bloc"><h2>Tableau de mesures</h2>${tableHtml(tete, lignesCompletes.map(l => l.map(x => (x === '' || !Number.isFinite(Number(x)) ? '' : ecrire(Number(x), 6)))))}</div><p class="imp-note">Incertitudes-types u (niveau de confiance d’environ 68 %). ${echapper('Les hypothèses du calcul sont rappelées dans les résultats.')}</p>`,
+      styleSup: 'body{background:#fff} .gr-resultat{border:0;box-shadow:none;background:#fff}' });
+    if (!ok) window.alert(MSG_FENETRE_BLOQUEE);
+  };
   const nomFichier = ext => `grapheur-${cy?.nom || 'y'}-${cx?.nom || 'x'}.${ext}`.replace(/[^\w.-]+/g, '_');
   const ajouterColonne = calculee => maj(e => {
     const pris = new Set(e.colonnes.map(c => c.nom));
@@ -740,7 +759,7 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
               <button onClick={() => telecharger(nomFichier('csv'), versCSV(colonnes, lignesCompletes, false), 'text/csv;charset=utf-8')} style={stylePetitBouton(false, '#1a7abf')}>CSV (international : , et point)</button>
               <button onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }} style={stylePetitBouton(false, '#1a7abf')}>Copier pour un tableur</button>
               <button onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))} style={stylePetitBouton(false, '#1a7abf')}>Image du graphique (PNG)</button>
-              <button onClick={() => window.print()} style={stylePetitBouton(false, '#1a7abf')}>Imprimer / PDF</button>
+              <button onClick={imprimerRapport} style={stylePetitBouton(true, '#1a7abf')}>🖨 Imprimer le rapport (graphique, résultats, tableau)</button>
             </div>}
           </div>
         </div>
