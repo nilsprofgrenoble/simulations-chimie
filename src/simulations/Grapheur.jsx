@@ -85,11 +85,11 @@ function axe(vals, log) {
 // ── Graphique ──────────────────────────────────────────────────────────────────────────────────
 // Un graphique peut porter plusieurs courbes (axe d'ordonnées de gauche ou de droite). Chaque courbe : { key, s, c (colonne), couleur, forme, mode, pts, axe, principale }.
 // Seule la courbe principale porte le modèle, les barres d'incertitude et la tangente.
-const W = 360, H = 270, ML = 58, MR = 12, MT = 14, MB = 52, MR_DROITE = 76;
+const W = 360, H = 270, ML = 46, MR = 12, MT = 12, MB = 42, MR_DROITE = 62;
 const MODES = [['nuage', 'Nuage de points'], ['segments', 'Segments'], ['lissee', 'Courbe lissée'], ['histogramme', 'Histogramme']];
 
 // Repère d'un point de mesure : rond, carré, losange, triangle (on ne distingue pas les courbes par la seule couleur)
-function Marque({ forme, x, y, couleur, plein = true, r = 5 }) {
+function Marque({ forme, x, y, couleur, plein = true, r = 4 }) {
   const f = plein ? couleur : 'white', st = plein ? 'white' : couleur, sw = plein ? 1.5 : 2.2;
   if (forme === 1) return <rect x={x - r} y={y - r} width={2 * r} height={2 * r} fill={f} stroke={st} strokeWidth={sw}/>;
   if (forme === 2) return <polygon points={`${x},${y - r * 1.3} ${x + r * 1.3},${y} ${x},${y + r * 1.3} ${x - r * 1.3},${y}`} fill={f} stroke={st} strokeWidth={sw}/>;
@@ -175,7 +175,7 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
     const unites = [...new Set(cs.map(c => c.c.unite))];
     return cs.length === 1 ? nomAxe(cs[0].c) : `${cs.map(c => c.c.nom).join(', ')}${unites.length === 1 && unites[0] ? ` (${unites[0]})` : ''}`;
   };
-  const tailleTitre = t => (t.length > 26 ? 10.5 : t.length > 16 ? 12.5 : 16);   // titre d'axe long : police réduite pour rester dans le cadre
+  const tailleTitre = t => (t.length > 26 ? 8.5 : t.length > 16 ? 10 : 12);   // titre d'axe long : police réduite pour rester dans le cadre
   const coulTitre = cs => (cs.length === 1 && courbes.length > 1 ? cs[0].couleur : '#0f172a');
   const resume = `Graphique ${gid + 1} : ${courbes.map(c => `${nomAxe(c.c)}${c.axe === 'd' ? ' (axe de droite)' : ''}`).join(' ; ')} en fonction de ${nomAxe(courbes[0].cx)}.${modele ? ' Une courbe modèle est tracée.' : ''}${supModeles && supModeles.length ? ` ${supModeles.length} autre${supModeles.length > 1 ? 's' : ''} modèle${supModeles.length > 1 ? 's' : ''} sont tracés.` : ''}${inter ? ` Le point d’intersection des deux modèles est repéré en x = ${ecrire(inter.x, 4)}.` : ''}`;
   const xmin = ax.inv(ax.lo), xmax = ax.inv(ax.hi);
@@ -195,17 +195,17 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
       {bandesSup.map((b, k) => <rect key={`bs${k}`} x={Math.min(b.g, b.d)} y={MT} width={Math.abs(b.d - b.g)} height={H - MT - MB} fill={b.couleur} fillOpacity="0.08" clipPath={`url(#gr-zone-${gid})`}/>)}
       {ax.ticks.map((g, k) => <g key={`x${k}`}>
         <line x1={px(ax.inv(g.pos))} x2={px(ax.inv(g.pos))} y1={MT} y2={H - MB} stroke={g.label ? '#e2e8f0' : '#f1f5f9'} strokeWidth="1"/>
-        {g.label && <text x={px(ax.inv(g.pos))} y={H - MB + 19} fontSize="15" fill="#334155" textAnchor="middle">{g.label}</text>}</g>)}
+        {g.label && <text x={px(ax.inv(g.pos))} y={H - MB + 19} fontSize="11" fill="#334155" textAnchor="middle">{g.label}</text>}</g>)}
       {ay.ticks.map((g, k) => <g key={`y${k}`}>
         <line x1={ML} x2={W - MRd} y1={pyG(ay.inv(g.pos))} y2={pyG(ay.inv(g.pos))} stroke={g.label ? '#e2e8f0' : '#f1f5f9'} strokeWidth="1"/>
-        {g.label && <text x={ML - 6} y={pyG(ay.inv(g.pos)) + 4.5} fontSize="15" fill={coulTitre(gauche)} textAnchor="end">{g.label}</text>}</g>)}
+        {g.label && <text x={ML - 6} y={pyG(ay.inv(g.pos)) + 4.5} fontSize="11" fill={coulTitre(gauche)} textAnchor="end">{g.label}</text>}</g>)}
       {ay2 && ay2.ticks.map((g, k) => <g key={`d${k}`}>
         <line x1={W - MRd} x2={W - MRd + 4} y1={pyD(g.pos)} y2={pyD(g.pos)} stroke={coulTitre(droite)} strokeWidth="1.2"/>
-        {g.label && <text x={W - MRd + 7} y={pyD(g.pos) + 4.5} fontSize="15" fill={coulTitre(droite)} textAnchor="start">{g.label}</text>}</g>)}
+        {g.label && <text x={W - MRd + 7} y={pyD(g.pos) + 4.5} fontSize="11" fill={coulTitre(droite)} textAnchor="start">{g.label}</text>}</g>)}
       <line x1={ML} x2={W - MRd} y1={H - MB} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       {ay2 && <line x1={W - MRd} x2={W - MRd} y1={MT} y2={H - MB} stroke={coulTitre(droite)} strokeWidth="1.5"/>}
-      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="16" fontWeight="700" fill="#0f172a" textAnchor="middle">{nomAxe(courbes[0].cx)}{logx ? ' — échelle log' : ''}</text>
+      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{nomAxe(courbes[0].cx)}{logx ? ' — échelle log' : ''}</text>
       <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre(nomsAxe(gauche) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
       {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
@@ -219,7 +219,7 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
       {inter && principale && !logx && !logG && inter.x >= xmin && inter.x <= xmax && <g data-intersection="1">
         <line x1={px(inter.x)} x2={px(inter.x)} y1={borne(pyG(inter.y))} y2={H - MB} stroke="#0f172a" strokeWidth="1.5" strokeDasharray="4 4" clipPath={`url(#gr-zone-${gid})`}/>
         <circle cx={px(inter.x)} cy={borne(pyG(inter.y))} r="7" fill="white" fillOpacity="0.6" stroke="#0f172a" strokeWidth="2.2"/>
-        <text x={px(inter.x) + 10} y={H - MB - 8} fontSize="15" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{inter.texte}</text></g>}
+        <text x={px(inter.x) + 10} y={H - MB - 8} fontSize="11" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{inter.texte}</text></g>}
       {tang && principale && !logx && !logG && <line x1={px(xmin)} y1={borne(pyG(tang.y0 + tang.pente * (xmin - tang.x0)))} x2={px(xmax)} y2={borne(pyG(tang.y0 + tang.pente * (xmax - tang.x0)))}
         stroke={VIOLET} strokeWidth="2" strokeDasharray="6 4" clipPath={`url(#gr-zone-${gid})`}/>}
       {tang && principale && <circle cx={px(tang.x0)} cy={pyG(tang.y0)} r="6" fill="none" stroke={VIOLET} strokeWidth="2.5"/>}
@@ -259,7 +259,7 @@ function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy
           <circle cx={px(p.x)} cy={pyPoint(p)} r="8" fill="none" stroke="#0f172a" strokeWidth="2"/>
           <line x1={px(p.x) - 12} x2={px(p.x) + 12} y1={pyPoint(p)} y2={pyPoint(p)} stroke="#0f172a" strokeWidth="1"/>
           <line x1={px(p.x)} x2={px(p.x)} y1={pyPoint(p) - 12} y2={pyPoint(p) + 12} stroke="#0f172a" strokeWidth="1"/>
-          <text x={px(p.x) + 10} y={pyPoint(p) - 10} fontSize="16" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{nom}</text></g>)}
+          <text x={px(p.x) + 10} y={pyPoint(p) - 10} fontSize="12" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{nom}</text></g>)}
       </g>}
     </svg>
   );
@@ -278,14 +278,14 @@ function Residus({ s, r, dedans, sr, cx, cy, logx }) {
     <svg viewBox={`0 0 ${Wr} ${Hr}`} role="img" aria-label={`Écarts entre les mesures de ${cy.nom} et le modèle, en fonction de ${cx.nom}`} className="gr-svg gr-svg-res" xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif">
       <rect x="0" y="0" width={Wr} height={Hr} fill="white"/>
       <rect x={ml} y={py(2 * sr)} width={Wr - ml - mr} height={py(-2 * sr) - py(2 * sr)} fill="#fef3c7"/>
-      <text x={Wr - mr - 4} y={py(2 * sr) + 13} fontSize="14.5" fill="#92400e" textAnchor="end">bande ±2 s</text>
+      <text x={Wr - mr - 4} y={py(2 * sr) + 13} fontSize="11" fill="#92400e" textAnchor="end">bande ±2 s</text>
       <line x1={ml} x2={Wr - mr} y1={py(0)} y2={py(0)} stroke="#334155" strokeWidth="1.5"/>
       <line x1={ml} x2={ml} y1={mt} y2={Hr - mb} stroke="#334155" strokeWidth="1.5"/>
-      <text x={ml - 6} y={py(0) + 4.5} fontSize="15" fill="#334155" textAnchor="end">0</text>
-      <text x={ml - 6} y={mt + 10} fontSize="15" fill="#334155" textAnchor="end">+{ecrire(rmax / 1.15, 2)}</text>
-      <text x={ml - 6} y={Hr - mb} fontSize="15" fill="#334155" textAnchor="end">−{ecrire(rmax / 1.15, 2)}</text>
-      {ex.ticks.filter(g => g.label).map((g, k) => <text key={k} x={px(ex.inv(g.pos))} y={Hr - mb + 18} fontSize="15" fill="#334155" textAnchor="middle">{g.label}</text>)}
-      <text x={(ml + Wr - mr) / 2} y={Hr - 4} fontSize="15" fontWeight="700" fill="#0f172a" textAnchor="middle">{nomAxe(cx)}</text>
+      <text x={ml - 6} y={py(0) + 4.5} fontSize="11" fill="#334155" textAnchor="end">0</text>
+      <text x={ml - 6} y={mt + 10} fontSize="11" fill="#334155" textAnchor="end">+{ecrire(rmax / 1.15, 2)}</text>
+      <text x={ml - 6} y={Hr - mb} fontSize="11" fill="#334155" textAnchor="end">−{ecrire(rmax / 1.15, 2)}</text>
+      {ex.ticks.filter(g => g.label).map((g, k) => <text key={k} x={px(ex.inv(g.pos))} y={Hr - mb + 18} fontSize="11" fill="#334155" textAnchor="middle">{g.label}</text>)}
+      <text x={(ml + Wr - mr) / 2} y={Hr - 4} fontSize="11" fontWeight="700" fill="#0f172a" textAnchor="middle">{nomAxe(cx)}</text>
       {idx.map(i => { const coul = dedans[i] ? ORANGE : '#94a3b8'; return <g key={i}>
         <line x1={px(s.x[i])} x2={px(s.x[i])} y1={py(0)} y2={py(r[i])} stroke={coul} strokeWidth="2"/>
         <circle cx={px(s.x[i])} cy={py(r[i])} r="4.5" fill={dedans[i] ? coul : 'white'} stroke={dedans[i] ? 'white' : coul} strokeWidth="1.6"/>
