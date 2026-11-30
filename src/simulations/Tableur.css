@@ -68,3 +68,11 @@
 .tb-plein > .tb-zone { max-height: none; flex: 1 1 0; min-height: 260px; }
 
 
+
+/* panneau « Tracer » et message de confirmation */
+.tb-tracer { margin: 8px 0; padding: 10px 12px; border: 1.5px solid #1a7abf; border-radius: 10px; background: #f0f9ff; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.tb-tracer fieldset { border: 1px solid #cbd5e1; border-radius: 8px; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tb-tracer-btn { display: flex; gap: 8px; }
+.tb-tracer-btn button, .tb-toast button { padding: 6px 12px; border-radius: 8px; border: 1.5px solid #1a7abf; background: #fff; font-weight: 700; cursor: pointer; }
+.tb-tracer-btn button:disabled { opacity: .5; cursor: default; }
+.tb-toast { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #16a34a; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }

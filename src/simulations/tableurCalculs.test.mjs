@@ -1,3 +1,4 @@
+import { notationScientifique } from './tableurCalculs.js';
 import { calculer, AIDE_FONCTIONS, NOMS_FONCTIONS, renommerRefs, translaterFormule, formaterNombre, analyserAdresse, nomColonne, indiceColonne, decouperColle, affichage } from './tableurCalculs.js';
 let n = 0, ko = 0;
 const verif = (nom, ok, extra = '') => { n++; if (!ok) { ko++; console.log('ÉCHEC :', nom, extra); } };
@@ -49,8 +50,8 @@ verif('translater hors feuille', translaterFormule('=A1', 0, -1) === '=#REF!' &&
 verif('translater texte', translaterFormule('12', 1, 1) === '12' && translaterFormule('abc', 1, 1) === 'abc');
 verif('translater notation scientifique', translaterFormule('=1E5+A1', 0, 1) === '=1E5+A2');
 // affichage
-verif('formater auto', formaterNombre(0.1 + 0.2) === '0,3' && formaterNombre(-2.5) === '−2,5' && formaterNombre(1 / 3) === '0,333333' && formaterNombre(1e-7) === '1×10^−7');
-verif('formater chiffres significatifs', formaterNombre(3.14159, 3) === '3,14' && formaterNombre(2.5, 3) === '2,50' && formaterNombre(0.012345, 2) === '0,012' && formaterNombre(1234.5, 3) === '1,23×10^3' && formaterNombre(99.96, 3) === '100' && formaterNombre(-0.5, 2) === '−0,50', formaterNombre(1234.5, 3) + ' ' + formaterNombre(99.96, 3));
+verif('formater auto', formaterNombre(0.1 + 0.2) === '0,3' && formaterNombre(-2.5) === '−2,5' && formaterNombre(1 / 3) === '0,333333' && formaterNombre(1e-7) === '1×10⁻⁷');
+verif('formater chiffres significatifs', formaterNombre(3.14159, 3) === '3,14' && formaterNombre(2.5, 3) === '2,50' && formaterNombre(0.012345, 2) === '0,012' && formaterNombre(1234.5, 3) === '1,23×10³' && formaterNombre(99.96, 3) === '100' && formaterNombre(-0.5, 2) === '−0,50', formaterNombre(1234.5, 3) + ' ' + formaterNombre(99.96, 3));
 verif('affichage erreur', affichage({ e: '#DIV/0!' }) === '#DIV/0!' && affichage({ v: 'abc' }) === 'abc' && affichage(undefined) === '');
 // collage
 verif('découpage', JSON.stringify(decouperColle('a\tb\r\n1,5\t2\n')) === JSON.stringify([['a', 'b'], ['1,5', '2']]) && JSON.stringify(decouperColle('3')) === JSON.stringify([['3']]));
@@ -78,5 +79,6 @@ verif('découpage', JSON.stringify(decouperColle('a\tb\r\n1,5\t2\n')) === JSON.s
   verif('recopie : un texte entre guillemets n’est pas décalé', translaterFormule('=SI(A1>1;"A1";B2)', 1, 1) === '=SI(B2>1;"A1";C3)');
   verif('renommage d’onglet : un texte n’est pas modifié', renommerRefs('=SI("Mesures!"="";Mesures!A1;0)', 'Mesures', 'Data') === '=SI("Mesures!"="";Data!A1;0)');
 }
+verif('notation scientifique tapée', notationScientifique('1,5e-3') === '1,5×10⁻³' && notationScientifique('2.2E5') === '2,2×10⁵' && notationScientifique('12') === null && notationScientifique('abc') === null);
 verif('aide : toutes les fonctions sont décrites', NOMS_FONCTIONS.every(f => AIDE_FONCTIONS[f] && AIDE_FONCTIONS[f][1].startsWith(f)) && Object.keys(AIDE_FONCTIONS).every(f => NOMS_FONCTIONS.includes(f)), NOMS_FONCTIONS.filter(f => !AIDE_FONCTIONS[f]).join(','));
 console.log(`tableurCalculs : ${n - ko} vérifications réussies sur ${n}`); process.exit(ko ? 1 : 0);

@@ -54,7 +54,10 @@ const EXEMPLES = {
     modele: 'affine', iy: 1, bmin: '0', bmax: '8', sup: [{ modele: 'affine', bmin: '12', bmax: '20' }],
     courbes: [{ iy: 2, place: 'g', mode: 'nuage', pts: true, mo: true, ms: [{ modele: 'affine', bmin: '0', bmax: '8' }, { modele: 'affine', bmin: '12', bmax: '20' }] }] },
 };
+// Les exemples ne sont plus proposés aux utilisateurs ; ils restent pour les essais automatiques (clé « paillasse-exemples » dans le navigateur)
+const EXEMPLES_VISIBLES = (() => { try { return window.localStorage.getItem('paillasse-exemples') === '1'; } catch { return false; } })();
 const VIDE = { colonnes: [{ nom: 'x', unite: '' }, { nom: 'y', unite: '' }], lignes: Array.from({ length: 6 }, () => ['', '']), modele: 'aucun' };
+const DEPART = EXEMPLES_VISIBLES ? EXEMPLES.beer : VIDE;   // départ : données vides (sauf mode test)
 const MODELES = [['aucun', 'Aucun modèle'], ['proportionnel', 'Proportionnel'], ['affine', 'Affine'], ['parabole', 'Parabole'], ['exponentielle', 'Exponentielle'], ['exponentielle-asymptote', 'Expo. avec asymptote']];
 
 const nomAxe = c => c.unite ? `${c.nom} (${c.unite})` : c.nom;
@@ -423,24 +426,33 @@ function BandeauHypotheses({ liste }) {
 }
 
 // ── Import : collage depuis un tableur, ou fichier CSV / TXT ─────────────────────────────────────
-function Import({ onUtiliser }) {
+function Import({ onUtiliser, accueil = false }) {
   const [texte, setTexte] = useState('');
-  const [lu, setLu] = useState(null);
+  const [lu, setLu] = useState(null), [noteFichier, setNoteFichier] = useState('');
   const analyser = t => setLu(t.trim() ? analyserTexte(t) : null);
   const fichier = async e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    try { const t = await f.text(); setTexte(t); analyser(t); } catch { setLu({ ok: false, raison: 'Ce fichier ne peut pas être lu comme du texte.' }); }
     e.target.value = '';
+    setNoteFichier('');
+    try {
+      if (/\.(xlsx|xlsm|ods)$/i.test(f.name || '')) {   // classeur Excel ou LibreOffice : on lit la première feuille comme un collage
+        const { lireFichier, feuilleVersTexte } = await import('./tableurImport.js');
+        const r = await lireFichier(f), t = feuilleVersTexte(r.feuilles[0]);
+        setTexte(t); analyser(t);
+        if (r.feuilles.length > 1) setNoteFichier(`Ce fichier a plusieurs feuilles : seule la première (« ${r.feuilles[0].nom} ») est lue.`);
+      } else { const t = await f.text(); setTexte(t); analyser(t); }
+    } catch (er) { setLu({ ok: false, raison: er && er.message ? er.message : 'Ce fichier ne peut pas être lu.' }); }
   };
   return (
     <div className="gr-import">
       <label htmlFor="gr-coller" className="gr-label">Collez ici des cellules copiées depuis un tableur (Excel, LibreOffice, Google Sheets), ou le contenu d’un fichier CSV :</label>
-      <textarea id="gr-coller" value={texte} onChange={e => { setTexte(e.target.value); analyser(e.target.value); }} rows={4} className="gr-zone-texte"
+      <textarea id="gr-coller" value={texte} onChange={e => { setTexte(e.target.value); analyser(e.target.value); }} rows={accueil ? 9 : 4} autoFocus={accueil} className="gr-zone-texte"
         placeholder={'C (mmol/L)\tA\n0,05\t0,112\n0,10\t0,218'} spellCheck={false}/>
       <div className="gr-ligne-btn">
-        <label className="gr-fichier">📂 Ouvrir un fichier (.csv, .txt)
-          <input type="file" accept=".csv,.txt,.tsv,text/plain,text/csv" onChange={fichier}/></label>
+        <label className="gr-fichier">📂 Charger un fichier (.csv, .txt, .xlsx)
+          <input type="file" accept=".csv,.txt,.tsv,.xlsx,.xlsm,.ods,text/plain,text/csv" onChange={fichier} aria-label="Choisir un fichier de données"/></label>
+        {noteFichier && <span className="gr-note">{noteFichier}</span>}
       </div>
       {lu && !lu.ok && <div className="gr-erreur" role="alert">{lu.raison}</div>}
       {lu && lu.ok && <div className="gr-apercu" data-apercu-import="1">
@@ -633,7 +645,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
   const [aimant, setAimant] = useState(true), [noteRapport, setNoteRapport] = useState('');
   const [onglet, setOnglet] = useState('resultat');
-  const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true }), [plein, setPlein] = useState(false);
+  const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true }), [plein, setPlein] = useState(false), [manuel, setManuel] = useState(false);
   useEffect(() => {
     if (!plein) return undefined;
     const f = ev => { if (ev.key === 'Escape') setPlein(false); };
@@ -756,6 +768,9 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   });
   const supprimerColonne = j => maj(e => ({ colonnes: e.colonnes.filter((_, a) => a !== j), lignes: e.lignes.map(l => l.filter((_, a) => a !== j)), ix: 0, iy: Math.min(1, e.colonnes.length - 2), iu: -1, modele: 'aucun', courbes: [], bmin: '', bmax: '', sup: [] }));
   const charger = ex => maj(() => departDe(ex));
+  const utiliserDonnees = lu => { setOuvert(o => ({ ...o, import: false })); setManuel(true); maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '', sup: [] })); };
+  const donneesVides = !lignes.some(r => r.some(x => String(x ?? '').trim() !== ''));
+  const nouvellesDonnees = () => { if (!donneesVides && !window.confirm('Effacer le tableau et le graphique actuels pour repartir de données vides ? (Vous pourrez annuler avec « ↶ Annuler ».)')) return; setManuel(false); setOuvert(o => ({ ...o, import: false })); maj(() => departDe(VIDE)); };
   const creerPreset = k => maj(e => {
     const n = e.colonnes.length, Y = e.colonnes[Math.min(e.iy, n - 1)], X = e.colonnes[Math.min(e.ix, n - 1)];
     const pris = new Set(e.colonnes.map(c => c.nom));
@@ -790,16 +805,16 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
       <div className="mo-entete">{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></div>
       <div className="tb-menus" role="menubar" aria-label="Menus du grapheur">
         <Menu nom="Fichier" icone="📁" aide="Importer des données, enregistrer, imprimer, exemples">
-          <Item ic="📂" t="Importer ou coller des données…" onClick={() => setOuvert(o => ({ ...o, import: true }))}/>
+          <Item ic="📂" t="Coller des données ou charger un fichier…" onClick={() => setOuvert(o => ({ ...o, import: true }))}/>
+          <Item ic="☐" t="Nouvelles données (tout effacer)" onClick={nouvellesDonnees}/>
           <Titre t="Enregistrer et exporter"/>
           <Item ic="⬇" t="CSV (français : ; et virgule)" onClick={() => telecharger(nomFichier('csv'), '﻿' + versCSV(colonnes, lignesCompletes, true), 'text/csv;charset=utf-8')}/>
           <Item ic="⬇" t="CSV (international : , et point)" onClick={() => telecharger(nomFichier('csv'), versCSV(colonnes, lignesCompletes, false), 'text/csv;charset=utf-8')}/>
           <Item ic="⧉" t="Copier pour un tableur" onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }}/>
           <Item ic="🖼" t="Image du graphique (PNG)" onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))}/>
           <Item ic="🖨" t="Imprimer le rapport (graphique, résultats, tableau)" onClick={imprimerRapport}/>
-          <Titre t="Exemples"/>
-          {Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => charger(EXEMPLES[k])}/>)}
-          <Item ic="☐" t="Tableau vide" onClick={() => charger(VIDE)}/>
+          {EXEMPLES_VISIBLES && <><Titre t="Exemples (mode test)"/>
+          {Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => charger(EXEMPLES[k])}/>)}</>}
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, échelles logarithmiques">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
@@ -815,7 +830,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
       </div>
       {ouvert.import && <div style={{ ...styleBoite, marginBottom: 10 }}>
         <button className="gr-bascule" aria-expanded="true" onClick={() => setOuvert(o => ({ ...o, import: false }))}><span>Importer ou coller des données</span><span aria-hidden="true">✕ Fermer</span></button>
-        <Import onUtiliser={lu => maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '', sup: [] }))}/>
+        <Import onUtiliser={utiliserDonnees}/>
       </div>}
       {ouvert.aide && <div className="gr-aide">
         <p><strong>Colonne calculée</strong> : cliquez sur « + Colonne calculée » puis écrivez une formule avec les noms des colonnes situées à sa gauche, par exemple <code>ln(U)</code>, <code>m*g*h</code> ou <code>sqrt(x^2+y^2)</code>.</p>
@@ -826,6 +841,17 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         <p><strong>Modélisation</strong> : ce bloc se replie. Vous pouvez y limiter le calcul du modèle à une plage de x (par exemple la zone où la relation est linéaire).</p>
       </div>}
 
+      {donneesVides && !manuel ? <div className="gr-accueil" data-accueil-grapheur="1" style={styleBoite}>
+        <h2 className="gr-accueil-titre">Tracer un graphique</h2>
+        <p className="gr-note">1. Copiez vos mesures dans un tableur (Excel, LibreOffice, Google Sheets, ou le tableur du site), puis collez-les ci-dessous. 2. Ou chargez directement un fichier.</p>
+        <Import onUtiliser={utiliserDonnees} accueil/>
+        <div className="gr-accueil-format">
+          <strong>Le bon format</strong> : la première ligne contient le nom de chaque grandeur, avec son unité entre parenthèses (par exemple <code>t (s)</code>, <code>U (V)</code>) ; ensuite, une ligne par mesure. Les colonnes sont séparées par une tabulation (c’est ce que fait un copier-coller depuis un tableur), un point-virgule ou une virgule ; les décimales s’écrivent avec une virgule ou un point.
+          <pre>{'t (s)\tU (V)\n0\t5,02\n10\t3,04\n20\t1,83'}</pre>
+          Pour ne prendre que certaines colonnes d’un tableur (même non voisines), utilisez le bouton « 📈 Tracer » du tableur du site : il vous laisse choisir les colonnes.
+        </div>
+        <div className="gr-ligne-btn"><button onClick={() => setManuel(true)} style={stylePetitBouton(false, '#475569')}>✎ Saisir les valeurs à la main</button></div>
+      </div> :
       <div className="gr-l2">
         <div className="gr-col">
           <div style={styleBoite}>
@@ -972,7 +998,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
             </div>}
           </div>
         </div>
-      </div>
+      </div>}
       {!entete && <p className="gr-bas">Vos données restent sur cet appareil : rien n’est envoyé sur Internet.</p>}
     </div>
   );
@@ -980,7 +1006,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
 
 // Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte (« Mon grapheur », visible de son professeur)
 function GrapheurLocal({ eleve, prof, onOuvrir }) {
-  const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(EXEMPLES.beer));
+  const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(DEPART));
   const statut = useSauvegardePrincipal(etat, eleve);
   return <GrapheurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="grapheur" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>
@@ -990,7 +1016,7 @@ function GrapheurLocal({ eleve, prof, onOuvrir }) {
 // Fenêtre partagée : état gardé sur le serveur, modifié à plusieurs
 function GrapheurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(EXEMPLES.beer)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/><BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
+  const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/><BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du grapheur…' : 'Ce grapheur n’est pas disponible.'}</div></div>;
   return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
 }
@@ -998,7 +1024,7 @@ export function SimulationGrapheur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
   const [demande] = useState(() => lireOuverture());   // document demandé depuis « Mes documents » (sinon null : on rouvre le dernier utilisé)
   useEffect(() => { effacerOuverture(); }, []);
-  const { id, ouvrir, indispo } = useDocumentCourant('grapheur', connecte, demande, CLE_OUTIL, () => departDe(EXEMPLES.beer));
+  const { id, ouvrir, indispo } = useDocumentCourant('grapheur', connecte, demande, CLE_OUTIL, () => departDe(DEPART));
   if (connecte && !indispo) return id ? <GrapheurPartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
   return <GrapheurLocal eleve={eleve} prof={prof} onOuvrir={ouvrir}/>;
 }
