@@ -470,6 +470,8 @@ function FeuilleCorps({ etat, setEtat, etape = null, entete = null, classeur, co
           const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
           st.push(`text-align:${al}`);
           if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`);
+          const lg = Number.isFinite(x.w?.[c]) ? Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, x.w[c]))) : null;   // largeur de colonne réglée dans la feuille
+          if (lg) st.push(`width:${lg}px`, `min-width:${lg}px`, `max-width:${lg}px`, 'overflow:hidden', 'text-overflow:ellipsis');
           t += `<td style="${st.join(';')}">${echapper(texteDe(a, r, cel, fmt))}</td>`;
         }
         t += '</tr>';
