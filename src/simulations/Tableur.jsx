@@ -1,4 +1,4 @@
-import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
+import { lireOuverture, effacerOuverture, aller as allerOutil } from "../ouvertureFenetre";
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
 import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
@@ -7,9 +7,9 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
-import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, API } from "../grapheurClasse";
 import {
-  calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
+  calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre, notationScientifique,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
 import { trierPlage } from "./tableurOutils";
@@ -65,6 +65,7 @@ function depuisExemple(lignes, nl = 30, nc = 8, entetes = []) {
   for (const [c1, l1, c2, l2] of entetes) for (let l = l1; l <= l2; l++) for (let k = c1; k <= c2; k++) f[adresse(k, l)] = l === l1 ? { b: 1, bg: '#dbeafe', al: 'c', bd: 'hbgd' } : { bd: 'hbgd' };
   return { c, f, nl, nc, cs: 0 };
 }
+const EXEMPLES_VISIBLES = (() => { try { return window.localStorage.getItem('paillasse-exemples') === '1'; } catch { return false; } })();   // exemples cachés aux utilisateurs, gardés pour les essais automatiques
 const EXEMPLES = {
   etalonnage: { nom: 'Étalonnage : régression, modèle et écarts', etat: () => depuisExemple([
     cel('C (mmol/L)', 'A', 'A modèle', 'Écart', '', 'Régression linéaire', ''),
@@ -153,6 +154,22 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
 }
 
+// Choix des colonnes à tracer : un axe x, une ou plusieurs courbes (colonnes voisines ou non)
+function TracerPanneau({ t, setT, cols, occupe, onTracer, onFermer }) {
+  const bascule = c => setT(o => ({ ...o, y: o.y.includes(c) ? o.y.filter(k => k !== c) : [...o.y, c] }));
+  return <div className="tb-tracer" role="dialog" aria-label="Choisir les colonnes à tracer">
+    <strong>📈 Tracer un graphique</strong>
+    <label>Axe horizontal (x) : <select value={t.x} onChange={e => { const x = Number(e.target.value); setT(o => ({ ...o, x, y: o.y.filter(k => k !== x) })); }}>
+      {cols.map(c => <option key={c.c} value={c.c}>{c.nom}</option>)}</select></label>
+    <fieldset><legend>Courbes (axe y) — cochez une ou plusieurs colonnes :</legend>
+      {cols.filter(c => c.c !== t.x).map(c => <label key={c.c} className="tb-tracer-case"><input type="checkbox" checked={t.y.includes(c.c)} onChange={() => bascule(c.c)}/> {c.nom} <span className="gr-note">({c.n} valeurs)</span></label>)}
+    </fieldset>
+    <div className="tb-tracer-btn">
+      <button type="button" disabled={!t.y.length || occupe} onClick={onTracer}>{occupe ? 'Ouverture…' : '📈 Ouvrir dans le grapheur'}</button>
+      <button type="button" onClick={onFermer}>Annuler</button>
+    </div>
+  </div>;
+}
 function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
   const cells = useMemo(() => etat.c || {}, [etat.c]);
   const nl = Math.min(LIGNES_MAX, Math.max(1, etat.nl || 30)), nc = Math.min(COLONNES_MAX, Math.max(1, etat.nc || 8)), cs = etat.cs || 0;
@@ -162,12 +179,13 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   const fusions = useMemo(() => etat.m || [], [etat.m]);   // cellules fusionnées [[c1,l1,c2,l2]…]
   const sel = useMemo(() => maitreDe(fusions, selB.c, selB.l), [selB, fusions]), ancre = useMemo(() => maitreDe(fusions, ancreB.c, ancreB.l), [ancreB, fusions]);
   const [edit, setEdit] = useState(null);         // { c, l, texte, source: 'cellule' | 'barre' }
-  const [aide, setAide] = useState(false), [msg, setMsg] = useState(''), [plein, setPlein] = useState(false), [sansOutils, setSansOutils] = useState(false);   // plein : la feuille occupe tout l'écran
+  const [aide, setAide] = useState(false), [msg, setMsg] = useState(''), [plein, setPlein] = useState(false), [sansOutils, setSansOutils] = useState(false), [toast, setToast] = useState(null), [tracer, setTracer] = useState(null), [occupeTrace, setOccupeTrace] = useState(false);   // plein : la feuille occupe tout l'écran
   const [panneau, setPanneau] = useState(null), [triCol, setTriCol] = useState(0), [triDecroit, setTriDecroit] = useState(false), [triEnt, setTriEnt] = useState(true), [fnFiltre, setFnFiltre] = useState('');
   const [redim, setRedim] = useState(null);   // { c, w } pendant le glissement de la poignée d'une colonne
   const barreRef = useRef(null);
   const basculerPlein = () => { if (!plein && window.matchMedia('(max-width: 560px)').matches) setSansOutils(true); setPlein(!plein); };   // sur téléphone, on entre en plein écran sans la barre de mise en forme
   const zoom = useZoom('zoom-tableur-v1');
+  const session = useSession(), connecte = estEleve(session) || estProf(session);
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
   const racine = useRef(null), glisse = useRef(false), presse = useRef(null), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
   useMoletteZoom(racine, zoom);
@@ -388,6 +406,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     if (!r) return '';
     const f = fmt[a];
     if (typeof r.v === 'number' && !r.e && f && f.d !== undefined) return r.v.toFixed(f.d).replace('.', ',').replace(/^-/, '−');
+    if (cs === 0 && typeof r.v === 'number' && !r.e && cel[a] && cel[a][0] !== '=') { const sci = notationScientifique(cel[a]); if (sci) return sci.replace(/^-/, '−'); }
     if (cs === 0 && typeof r.v === 'number' && !r.e && cel[a] && cel[a][0] !== '=') return String(cel[a]).trim().replace(/\./g, ',').replace(/^-/, '−');
     return affichage(r, cs);
   };
@@ -444,38 +463,67 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
 
   // ── envoi vers le grapheur ──
   // Zone sélectionnée → tableau à insérer dans le traitement de texte (passerelle.js) ; la première ligne est un en-tête si elle ne contient que du texte
+  // Zone de travail pour le grapheur et le rapport : la sélection s'il y en a une (plusieurs cellules), sinon toute la zone remplie
+  const zoneUtile = () => {
+    if (plage.c2 > plage.c1 || plage.l2 > plage.l1) return plage;
+    let c2 = -1, l2 = -1;
+    for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; c2 = Math.max(c2, indiceColonne(m[1])); l2 = Math.max(l2, Number(m[2]) - 1); }
+    return c2 < 0 ? null : { c1: 0, l1: 0, c2, l2 };
+  };
   const versRapport = () => {
-    const p = plage, rows = [];
+    const p = zoneUtile(), rows = [];
+    if (!p) { setMsg('Le tableau est vide : il n’y a rien à envoyer au rapport.'); return; }
     if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
     for (let l = p.l1; l <= p.l2; l++) { const r = []; for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, l); r.push(res[a] ? texteDe(a, res[a]) : ''); } rows.push(r); }
     let ent = rows.length > 1;
     for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, p.l1); if (brut(c, p.l1) === '' || typeof res[a]?.v === 'number' || res[a]?.e) ent = false; }
     const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`);
     if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le rapport (stockage du navigateur indisponible).'); return; }
-    setMsg(''); setNote('Tableau gardé pour le rapport : dans le traitement de texte, bouton « 📎 Tableau / graphique ».');
+    setMsg(''); setNote('');
+    setToast({ texte: `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)} gardé pour le rapport. Dans le traitement de texte : menu Insertion › « Tableau du tableur ou graphique du grapheur ».`, action: { label: '📝 Ouvrir le traitement de texte', fn: () => allerOutil('texte', null) } });
   };
-  const versGrapheur = () => {
-    const p = plage;
-    if (p.c2 === p.c1 || p.l2 === p.l1) { setMsg('Sélectionnez au moins deux colonnes et deux lignes (avec, en première ligne, les noms des grandeurs, par exemple « C (mmol/L) »).'); return; }
-    const entetes = []; let tousTextes = true;
-    for (let c = p.c1; c <= p.c2; c++) { const t = brut(c, p.l1); if (t === '' || t[0] === '=' || res[adresse(c, p.l1)]?.e || typeof res[adresse(c, p.l1)]?.v === 'number') tousTextes = false; entetes.push(t); }
-    const deja = new Set(), colonnes = [];
+  // ── Tracer dans le grapheur : on choisit les colonnes (voisines ou non) ──
+  const colonnesTracables = p => {
+    const txt = {}; let nTxt = 0, nVides = 0;
     for (let c = p.c1; c <= p.c2; c++) {
-      const { nom, unite } = tousTextes ? parseNomUnite(entetes[c - p.c1]) : { nom: '', unite: '' };
-      colonnes.push({ nom: nomSain(nom, c, deja), unite });
+      const t = brut(c, p.l1), r = res[adresse(c, p.l1)];
+      txt[c] = t !== '' && t[0] !== '=' && !r?.e && typeof r?.v !== 'number';
+      if (txt[c]) nTxt++; else if (t === '') nVides++;
     }
+    const entetes = nTxt >= 1 && nTxt * 2 >= (p.c2 - p.c1 + 1 - nVides);   // 1re ligne = noms des grandeurs, si elle est surtout du texte
+    const l0 = p.l1 + (entetes ? 1 : 0), liste_ = [];
+    for (let c = p.c1; c <= p.c2; c++) {
+      let n = 0; for (let l = l0; l <= p.l2; l++) { const r = res[adresse(c, l)]; if (r && !r.e && typeof r.v === 'number') n++; }
+      if (n >= 1) liste_.push({ c, nom: entetes && txt[c] ? brut(c, p.l1) : `Colonne ${nomColonne(c)}`, n });
+    }
+    return { liste: liste_, entetes, l0, txt };
+  };
+  const ouvrirTracer = () => {
+    const p = zoneUtile();
+    if (!p) { setMsg('Le tableau est vide : écrivez ou importez d’abord vos mesures (avec, en première ligne, le nom des grandeurs, par exemple « C (mmol/L) »).'); return; }
+    const { liste: cols } = colonnesTracables(p);
+    if (cols.length < 2) { setMsg('Il faut au moins deux colonnes de nombres pour tracer un graphique (en première ligne, le nom des grandeurs).'); return; }
+    setMsg(''); setToast(null); setPanneau(null);
+    setTracer({ p, x: cols[0].c, y: [cols[1].c] });
+  };
+  const lancerTracer = async () => {
+    const { p, x, y } = tracer, { entetes, l0, txt } = colonnesTracables(p), choisies = [x, ...y];
+    const deja = new Set(), colonnes = choisies.map(c => { const { nom, unite } = entetes && txt[c] ? parseNomUnite(brut(c, p.l1)) : { nom: '', unite: '' }; return { nom: nomSain(nom, c, deja), unite }; });
     const lignes = [];
-    for (let l = p.l1 + (tousTextes ? 1 : 0); l <= p.l2; l++) {
-      const r = []; for (let c = p.c1; c <= p.c2; c++) { const x = res[adresse(c, l)]; r.push(x && !x.e ? (typeof x.v === 'number' ? String(x.v).replace('.', ',') : String(x.v)) : ''); }
-      lignes.push(r);
+    for (let l = l0; l <= p.l2; l++) {
+      const r = choisies.map(c => { const v = res[adresse(c, l)]; return v && !v.e ? (typeof v.v === 'number' ? String(v.v).replace('.', ',') : String(v.v)) : ''; });
+      if (r.some(t => t !== '')) lignes.push(r);
     }
-    if (!lignes.some(r => r.some(x => x !== ''))) { setMsg('La zone sélectionnée ne contient aucune valeur.'); return; }
-    let existe = false; try { existe = window.localStorage.getItem(CLE_GRAPHEUR) !== null; } catch { /* rien */ }
-    if (existe && !window.confirm('Le grapheur contient déjà un travail sur cet appareil. Le remplacer par la zone sélectionnée du tableur ?')) return;
-    const etatG = { colonnes, lignes, modele: 'aucun', ix: 0, iy: 1, iu: -1, logx: false, logy: false, yEch: '', courbes: [], modeP: 'nuage', ptsP: true, bmin: '', bmax: '' };
-    try { window.localStorage.setItem(CLE_GRAPHEUR, JSON.stringify(etatG)); } catch { setMsg('Impossible de transmettre les données au grapheur (stockage du navigateur indisponible).'); return; }
-    const u = new URL(window.location.href); u.searchParams.set('sim', '124'); u.searchParams.delete('ex');
-    window.location.assign(u.toString());
+    if (!lignes.length) { setMsg('Les colonnes choisies ne contiennent aucune valeur.'); return; }
+    const etatG = { colonnes, lignes, modele: 'aucun', ix: 0, iy: 1, iu: -1, logx: false, logy: false, yEch: '', courbes: y.slice(1).map((_, k) => ({ iy: k + 2, place: 'g', mode: 'nuage', pts: true })), modeP: 'nuage', ptsP: true, bmin: '', bmax: '' };
+    setOccupeTrace(true);
+    try {
+      if (connecte) { const id = await API.creer(`Graphique : ${colonnes.map(c => c.nom).join(', ').slice(0, 40)}`, etatG, 'grapheur'); allerOutil('grapheur', typeof id === 'string' ? id : null); return; }
+      let existe = false; try { existe = window.localStorage.getItem(CLE_GRAPHEUR) !== null; } catch { /* rien */ }
+      if (existe && !window.confirm('Le grapheur contient déjà un travail sur cet appareil. Le remplacer par ces colonnes ?')) { setOccupeTrace(false); return; }
+      try { window.localStorage.setItem(CLE_GRAPHEUR, JSON.stringify(etatG)); } catch { setMsg('Impossible de transmettre les données au grapheur (stockage du navigateur indisponible).'); setOccupeTrace(false); return; }
+      allerOutil('grapheur', null);
+    } catch { setMsg('Le grapheur n’a pas pu être préparé : réessayez dans un instant.'); setOccupeTrace(false); }
   };
   // Impression : la zone utilisée (cellules remplies ou mises en forme), avec la mise en forme ; sans quadrillage, comme dans un vrai tableur
   const imprimer = () => {
@@ -545,8 +593,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           <Item ic="📂" t={occupeImport ? 'Lecture du fichier…' : 'Importer un fichier (Excel, LibreOffice, CSV)…'} off={occupeImport} onClick={() => fichierRef.current && fichierRef.current.click()}/>
           <Item ic="⬇" t="Télécharger en CSV" onClick={telechargerCSV}/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
-          <Titre t="Exemples"/>
-          {Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => { setEtat(() => EXEMPLES[k].etat()); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); }}/>)}
+          {EXEMPLES_VISIBLES && <Titre t="Exemples (mode test)"/>}
+          {EXEMPLES_VISIBLES && Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => { setEtat(() => EXEMPLES[k].etat()); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); }}/>)}
           <Titre t="Cet onglet"/>
           <Item ic="🗑" t="Vider cet onglet" onClick={toutEffacer}/>
         </Menu>
@@ -579,8 +627,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <span className="tb-espace"/>
         {plein && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}>↶</Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}>↷</Bt></>}
         <ControleZoom zoom={zoom}/>
-        <button type="button" className="tb-action" onClick={versGrapheur} title="Trace la zone sélectionnée dans le grapheur">📈 <span className="tb-lib">Tracer</span></button>
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde la zone sélectionnée pour l’insérer dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
+        <button type="button" className="tb-action" onClick={ouvrirTracer} title="Choisir les colonnes et tracer un graphique dans le grapheur">📈 <span className="tb-lib">Tracer</span></button>
+        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde le tableau (ou la zone sélectionnée) pour l’insérer dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
@@ -708,6 +756,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         </table>
       </div>
       {barreOnglets}
+      {tracer && <TracerPanneau t={tracer} setT={setTracer} cols={colonnesTracables(tracer.p).liste} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
+      {toast && <div className="tb-toast" role="status"><span>✔ {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer">✕</button></div>}
       <div className="tb-etat" aria-live="polite">
         {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}>⚠ {msg} (cliquer pour fermer)</span>
           : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer">✔ {note}</span>

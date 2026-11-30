@@ -349,6 +349,11 @@ export function translaterFormule(f, dc, dl) {
 }
 
 // ── Affichage ──────────────────────────────────────────────────────────────────────────────────
+// Exposant en caractères Unicode : 10⁻³ (et non « 10^-3 »)
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+export const exposantUnicode = n => String(n).replace(/[-0-9]/g, c => SUP[c]);
+// Texte tapé en notation scientifique (1,5e-3 ; 2.2E5) → 1,5×10⁻³ ; autre texte : inchangé
+export const notationScientifique = t => { const m = /^([+-]?\d+(?:[.,]\d+)?)[eE]([+-]?\d+)$/.exec(String(t).trim()); return m ? `${m[1].replace('.', ',')}×10${exposantUnicode(Number(m[2]))}` : null; };
 // Nombre → texte français. cs = nombre de chiffres significatifs (0 ou « auto » : 6, sans zéros inutiles).
 export function formaterNombre(x, cs = 0) {
   if (!Number.isFinite(x)) return '';
@@ -357,7 +362,7 @@ export function formaterNombre(x, cs = 0) {
   let t;
   if (a >= 1e9 || a < 1e-4 || (cs > 0 && a >= 10 ** n)) {
     const [m, e] = x.toExponential(n - 1).split('e');
-    t = (cs > 0 ? m : m.replace(/\.?0+$/, '')) + '×10^' + Number(e);
+    t = (cs > 0 ? m : m.replace(/\.?0+$/, '')) + '×10' + exposantUnicode(Number(e));
   } else if (cs > 0) t = x.toFixed(Math.min(20, Math.max(0, n - 1 - Math.floor(Math.log10(Math.abs(Number(x.toPrecision(n))))))));   // 3 chiffres significatifs : 2,50 ; 0,0123 ; 123
   else t = Number(x.toPrecision(n)).toString();
   return t.replace('.', ',').replace(/-/g, '−');

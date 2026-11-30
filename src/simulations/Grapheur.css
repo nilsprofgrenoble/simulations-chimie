@@ -179,3 +179,10 @@
 }
 
 .gr-racine.mo-plein > .gr-l2 { align-items: start; }
+
+/* page d'accueil : coller ou charger des données */
+.gr-accueil { max-width: 820px; margin: 10px auto; }
+.gr-accueil-titre { margin: 0 0 6px; font-size: 22px; }
+.gr-accueil .gr-zone-texte { min-height: 190px; font-size: 14.5px; }
+.gr-accueil-format { margin: 12px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+.gr-accueil-format pre { margin: 8px 0; padding: 6px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13.5px; }

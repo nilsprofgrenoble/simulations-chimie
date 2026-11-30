@@ -11,7 +11,7 @@
 //  Partie sans bibliothèque (analyserCSV, convertirFormule, assembler) testée par tableurImport.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 import { nettoyer } from './tableurFusion.js';
-import { calculerClasseur, cleFeuille, refFeuille, problemeNomOnglet, adresse, indiceColonne, LIGNES_MAX, COLONNES_MAX, NOM_ONGLET_MAX } from './tableurCalculs.js';
+import { calculer, calculerClasseur, cleFeuille, refFeuille, problemeNomOnglet, adresse, indiceColonne, LIGNES_MAX, COLONNES_MAX, NOM_ONGLET_MAX } from './tableurCalculs.js';
 
 export const EXTENSIONS = '.xlsx,.xlsm,.ods,.csv,.tsv,.txt';
 export const TAILLE_FICHIER_MAX = 8 * 1024 * 1024;
@@ -77,6 +77,22 @@ const traitVisible = b => !!(b && b.style && !blanc(b.color));
 // Largeur Excel (en caractères) → pixels du tableur
 const pixelsDe = w => Math.round(Math.min(400, Math.max(40, w * 7 + 5)));
 const decimalesDe = fmt => { const m = /^[#,0 ]*0\.(0+)[^%]*$/.exec(String(fmt || '')); return m ? m[1].length : null; };
+
+// Une feuille lue (lireFichier) → texte séparé par des tabulations, prêt à être analysé comme un collage (grapheur) ; formules : valeur calculée
+export function feuilleVersTexte(f) {
+  const L = [], res = Object.values(f.c).some(t => t[0] === '=') ? calculer(f.c) : {};
+  for (let l = 0; l < f.info.lignes; l++) {
+    const r = [];
+    for (let c = 0; c < f.info.colonnes; c++) {
+      const a = adresse(c, l), t = f.c[a];
+      const x = t !== undefined && t[0] === '=' ? (f.cache && f.cache[a] !== undefined && f.cache[a] !== null ? f.cache[a] : res[a] && !res[a].e ? res[a].v : '') : null;
+      const v = t === undefined ? '' : x === null ? t : typeof x === 'number' ? nombreEnTexte(x) : String(x);
+      r.push(String(v).replace(/[\t\n\r]+/g, ' '));
+    }
+    L.push(r.join('\t'));
+  }
+  return L.join('\n');
+}
 
 // ── Assemblage : cellules brutes → état du tableur ───────────────────────────
 // brutes : { a: 'A1', v: valeur (nombre | texte | booléen | null), formule?: string, fmt?: { b, i, u, fg, bg, al, bd, d } }[] (lignes et colonnes à partir de 0 dans { l, c })

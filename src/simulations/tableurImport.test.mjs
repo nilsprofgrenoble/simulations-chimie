@@ -1,6 +1,6 @@
 // Tests de l'import de fichiers du tableur (csv, xlsx avec formules et mise en forme)
 import assert from 'node:assert/strict';
-import { analyserCSV, convertirFormule, assembler, lireFichier, nombreEnTexte } from './tableurImport.js';
+import { feuilleVersTexte, analyserCSV, convertirFormule, assembler, lireFichier, nombreEnTexte } from './tableurImport.js';
 import { calculer } from './tableurCalculs.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
@@ -107,4 +107,8 @@ ok(convertirFormule("of:=SUM([$Feuille2.A1:.A3])") === '=SUM(Feuille2!A1:A3)' &&
   ok(x.m && x.m.length === 1 && x.m[0].join() === '0,1,2,1', 'cellules fusionnées reprises');
 }
 
+{
+  const f = assembler([{ l: 0, c: 0, v: 't (s)' }, { l: 0, c: 1, v: 'U (V)' }, { l: 1, c: 0, v: 0 }, { l: 1, c: 1, v: 1.5 }, { l: 2, c: 0, v: 1 }, { l: 2, c: 1, v: 3, formule: 'B2*2' }]);
+  ok(feuilleVersTexte(f) === 't (s)\tU (V)\n0\t1,5\n1\t3', 'feuille → texte tabulé pour le grapheur : ' + JSON.stringify(feuilleVersTexte(f)));
+}
 console.log(`tableurImport : ${n} vérifications réussies`);
