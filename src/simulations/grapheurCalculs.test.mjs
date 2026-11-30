@@ -118,3 +118,33 @@ pres(penteLocale([0, 1, 2, 3], [0, 1, 4, 9], 1), 2, 1e-12, 'pente locale (x²) e
   q(!compilerFormule('savgol(y)', ['y', 't']).ok && !compilerFormule('lisse(y ; 3 ; 3)', ['y']).ok, 'mauvais nombre d\'arguments refusé (lissage)');
 }
 console.log(`grapheurCalculs : ${ok} vérifications réussies`);
+
+// ── Intersection de deux droites ──
+{
+  const { intersectionDroites, ajuster } = await import('./grapheurCalculs.js');
+  let n2 = 0, ko2 = 0; const v2 = (nom, ok, extra = '') => { n2++; if (!ok) { ko2++; console.log('ÉCHEC :', nom, extra); } };
+  // droites exactes : y = −0,3 x + 4,2 et y = 0,42 x − 3  →  x* = 7,2/0,72 = 10, y* = 1,2
+  const mA = ajuster('affine', [0, 2, 4, 6, 8], [4.2, 3.6, 3.0, 2.4, 1.8]), mB = ajuster('affine', [12, 14, 16, 18, 20], [2.04, 2.88, 3.72, 4.56, 5.4]);
+  const I = intersectionDroites(mA, mB);
+  v2('intersection exacte', I && Math.abs(I.x - 10) < 1e-9 && Math.abs(I.y - 1.2) < 1e-9 && I.ux < 1e-6, JSON.stringify(I));
+  v2('parallèles stricts', intersectionDroites({ type: 'affine', a: 2, b: 0, ua: 0, ub: 0, xb: 0 }, { type: 'affine', a: 2, b: 1, ua: 0, ub: 0, xb: 0 }).parallele === true);
+  v2('modèle non linéaire refusé', intersectionDroites(ajuster('parabole', [0, 1, 2, 3], [0, 1, 4.1, 9]), mA) === null);
+  // vérification de l'incertitude par simulation (générateur pseudo-aléatoire à graine fixe) : u(x*) calculée ≈ écart-type des x* simulés
+  let graine = 12345; const alea = () => { graine = (graine * 1664525 + 1013904223) % 4294967296; return graine / 4294967296; };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - alea())) * Math.cos(2 * Math.PI * alea());
+  const xa = [0, 2, 4, 6, 8], xb = [12, 14, 16, 18, 20], sigma = 0.03;
+  const bruite = (x, f) => x.map(v => f(v) + sigma * gauss());
+  const tirages = [], ux = [], uy = [], ys = [];
+  for (let k = 0; k < 4000; k++) {
+    const I2 = intersectionDroites(ajuster('affine', xa, bruite(xa, v => 4.2 - 0.3 * v)), ajuster('affine', xb, bruite(xb, v => -3 + 0.42 * v)));
+    tirages.push(I2.x); ys.push(I2.y); ux.push(I2.ux); uy.push(I2.uy);
+  }
+  const moy = t => t.reduce((a, b) => a + b, 0) / t.length, sd = t => { const m = moy(t); return Math.sqrt(t.reduce((a, b) => a + (b - m) ** 2, 0) / (t.length - 1)); };
+  v2('u(x*) ≈ dispersion simulée', Math.abs(moy(ux) / sd(tirages) - 1) < 0.08, `calculée ${moy(ux).toFixed(4)} simulée ${sd(tirages).toFixed(4)}`);
+  v2('u(y*) ≈ dispersion simulée', Math.abs(moy(uy) / sd(ys) - 1) < 0.08, `calculée ${moy(uy).toFixed(4)} simulée ${sd(ys).toFixed(4)}`);
+  v2('x* non biaisé', Math.abs(moy(tirages) - 10) < 0.01, String(moy(tirages)));
+  // modèle proportionnel : y = 3x et y = −x + 8 → x* = 2
+  const I3 = intersectionDroites(ajuster('proportionnel', [0.5, 1, 1.5], [1.5, 3, 4.5]), ajuster('affine', [3, 4, 5, 6], [5, 4, 3, 2]));
+  v2('proportionnel × affine', I3 && Math.abs(I3.x - 2) < 1e-9 && Math.abs(I3.y - 6) < 1e-9, JSON.stringify(I3));
+  console.log(`intersection : ${n2 - ko2} vérifications réussies sur ${n2}`); if (ko2) process.exit(1);
+}
