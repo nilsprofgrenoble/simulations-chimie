@@ -29,7 +29,9 @@ export function useHistorique(etat, setEtatExt) {
     const cible = de.current.pop(); vers.current.push(courant.current);
     courant.current = cible; derniere.current = 0; setEtatExt(cible); rafraichir();
   };
-  return { set, annuler: () => aller(passe, futur), retablir: () => aller(futur, passe), peutAnnuler: drap.a, peutRetablir: drap.r };
+  // action « d'un bloc » (insertion d'une figure, ajout d'un onglet…) : toujours une étape d'annulation à part, même juste après une frappe
+  const etape = f => { derniere.current = 0; f(); derniere.current = 0; };
+  return { set, etape, annuler: () => aller(passe, futur), retablir: () => aller(futur, passe), peutAnnuler: drap.a, peutRetablir: drap.r };
 }
 
 // Raccourcis : Ctrl/⌘+Z annule, Ctrl+Y ou Ctrl+Maj+Z rétablit. Dans un champ de saisie ordinaire, c'est le navigateur qui s'en charge (editable = true pour le texte, géré par l'outil).

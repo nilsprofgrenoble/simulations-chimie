@@ -4,7 +4,8 @@ import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, TAILLE_MAX } from "../grapheurClasse";
-import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml } from "./texteDoc";
+import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg } from "./texteDoc";
+import { lireFigures, retirerFigure } from "../passerelle";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { BandeauDevoir } from "./DevoirsClasse";
@@ -64,6 +65,9 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false });
   const [msg, setMsg] = useState(''), [aide, setAide] = useState(false);
   const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]);
+  const docRef = useRef(doc);
+  useLayoutEffect(() => { docRef.current = doc; }, [doc]);
+  const [panneau, setPanneau] = useState(null);   // figures à insérer : { cible: id du bloc après lequel insérer, liste, legs }
 
   // document → écran (seulement si le document a changé ailleurs que dans la page : camarade, modèle, professeur…)
   useLayoutEffect(() => {
@@ -78,7 +82,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   // écran → document
   const pousser = useCallback(() => {
     const el = racine.current; if (!el) return;
-    let e = lireDom(el);
+    let e = lireDom(el, docRef.current);
     if (!domConforme(el, e)) { const pos = lireSelection(el); rendreDans(el, e); poserSelection(el, pos); }
     const json = JSON.stringify(e);
     if (json === dernier.current) return;
@@ -123,7 +127,28 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const inserer = k => {
     if (!k || !MODELES[k]) return;
     if (!estVide(doc) && !window.confirm('Remplacer le contenu actuel du document par ce modèle ? (Vous pourrez annuler avec ↶.)')) return;
-    setEtat(MODELES[k].doc());
+    h.etape(() => setEtat(MODELES[k].doc()));
+  };
+  // figures venues du tableur ou du grapheur (passerelle.js)
+  const ouvrirFigures = () => {
+    const b = blocsChoisis(), dernier = b[b.length - 1];
+    setPanneau(p => (p ? null : { cible: dernier ? dernier.getAttribute('data-id') : null, liste: lireFigures(), legs: {} }));
+  };
+  const insererFigure = x => {
+    const cur = assainirDoc(doc), idN = nouvelId(), ordre = [...cur.ordre], b = { ...cur.b }, leg = (panneau.legs[x.id] || '').trim();
+    b[idN] = { t: 'fig', f: { ...x.f, leg } };
+    let k = panneau.cible ? ordre.indexOf(panneau.cible) : -1; if (k < 0) k = ordre.length - 1;
+    ordre.splice(k + 1, 0, idN);
+    if (k + 1 === ordre.length - 1) { const idP = nouvelId(); ordre.push(idP); b[idP] = { t: 'p', h: '' }; }
+    const suivant = { ordre, b };
+    if (JSON.stringify(suivant).length > TAILLE_MAX) { setMsg('Cette figure rendrait le document trop volumineux pour être enregistré : insérez-en une plus petite.'); return; }
+    setMsg(''); h.etape(() => setEtat(suivant)); setPanneau(null);
+  };
+  const surClicPage = ev => {   // croix d'une figure
+    const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
+    if (!id) return;
+    const cur = assainirDoc(doc), ordre = cur.ordre.filter(i => i !== id), b = { ...cur.b }; delete b[id];
+    h.etape(() => setEtat(ordre.length ? { ordre, b } : videDoc()));
   };
   const imprimer = () => {
     const h = versHtml(assainirDoc(doc), 'Document'), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
@@ -154,10 +179,21 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button onClick={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} aria-pressed={barre.t === 'ul'} title="Liste à puces" style={btn(barre.t === 'ul')}>• Liste</button>
         <button onClick={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} aria-pressed={barre.t === 'ol'} title="Liste numérotée" style={btn(barre.t === 'ol')}>1. Liste</button>
         <button onClick={toutEffacer} title="Effacer la mise en forme du texte sélectionné" style={btn(false, '#475569')}>⌫ Mise en forme</button>
+        <button onClick={ouvrirFigures} aria-expanded={!!panneau} title="Insérer un tableau du tableur ou un graphique du grapheur" style={btn(!!panneau, '#7c3aed')}>📎 Tableau / graphique</button>
       </div>
+      {panneau && <div className="tx-inserer" data-inserer-figure="1" role="region" aria-label="Insérer une figure">
+        {panneau.liste.length === 0 && <p className="gr-note" style={{ margin: 0 }}>Rien à insérer pour le moment. Dans le <b>tableur</b> : sélectionnez des cellules puis « 📄 Vers le rapport ». Dans le <b>grapheur</b> : « Enregistrer, copier, imprimer » puis « 📄 Graphique vers le rapport ». Revenez ici ensuite (même appareil).</p>}
+        {panneau.liste.map(x => <div key={x.id} className="tx-inserer-ligne">
+          {x.f.k === 'img' ? <img src={urlSvg(x.f.svg)} alt="Aperçu du graphique"/> : <span className="gr-note">Tableau {x.f.rows.length} × {Math.max(...x.f.rows.map(r => r.length))}</span>}
+          <span><b>{x.nom}</b></span>
+          <input className="gr-in" aria-label="Légende (facultatif)" placeholder="Légende (facultatif)" maxLength={120} value={panneau.legs[x.id] || ''} onChange={ev => setPanneau(p => ({ ...p, legs: { ...p.legs, [x.id]: ev.target.value } }))} style={{ minWidth: 160 }}/>
+          <button onClick={() => insererFigure(x)} style={btn(true, '#7c3aed')}>Insérer ici</button>
+          <button onClick={() => { retirerFigure(x.id); setPanneau(p => ({ ...p, liste: p.liste.filter(y => y.id !== x.id) })); }} style={btn(false, '#b91c1c')}>Retirer de la liste</button>
+        </div>)}
+      </div>}
       <div className="tx-page-cadre">
         <div ref={racine} className="tx-page" contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
-          onInput={pousser} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
+          onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
       </div>
       <div className="tx-pied">

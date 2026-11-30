@@ -11,6 +11,30 @@
 export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
 export const ALIGNEMENTS = ['c', 'd', 'j'];
 export const BLOCS_MAX = 800;
+// Figures (bloc t:'fig', non modifiable dans le texte, venu du tableur ou du grapheur) : f = { k:'tab', rows:[[texte…]…], ent:bool, leg? } ou { k:'img', svg:'<svg…>', leg? }.
+// Tout est re-contrôlé (taille, forme) ; une image SVG n'est jamais injectée dans la page : elle n'est affichée que dans un <img> (aucun script ne s'y exécute).
+export const SVG_MAX = 90000;
+export function figSure(f) {
+  if (!f || typeof f !== 'object') return null;
+  const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
+  if (f.k === 'tab' && Array.isArray(f.rows)) {
+    const rows = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 60)));
+    return rows.some(r => r.some(c => c !== '')) ? { k: 'tab', rows, ent: !!f.ent, leg } : null;
+  }
+  if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg };
+  return null;
+}
+export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+function construireFig(doc, el, f) {
+  if (f.k === 'img') { const i = doc.createElement('img'); i.src = urlSvg(f.svg); i.alt = f.leg || 'Graphique'; i.className = 'tx-img'; el.appendChild(i); }
+  else {
+    const t = doc.createElement('table'); t.className = 'tx-tab';
+    f.rows.forEach((r, k) => { const tr = doc.createElement('tr'); r.forEach(c => { const td = doc.createElement(f.ent && k === 0 ? 'th' : 'td'); td.textContent = c; tr.appendChild(td); }); t.appendChild(tr); });
+    el.appendChild(t);
+  }
+  if (f.leg) { const l = doc.createElement('div'); l.className = 'tx-leg'; l.textContent = f.leg; el.appendChild(l); }
+  const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer cette figure'); x.title = 'Supprimer cette figure'; x.textContent = '✕'; el.appendChild(x);
+}
 const BALISES_BLOC = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOTE', 'PRE']);
 const SEL_BLOC = 'div,p,h1,h2,h3,h4,li,blockquote,pre,ul,ol';
 
@@ -23,7 +47,7 @@ export function depuisBlocs(liste) {
   return { ordre, b };
 }
 export const docValide = e => !!e && Array.isArray(e.ordre) && e.b && typeof e.b === 'object' && e.ordre.length > 0;
-export const estVide = e => !docValide(e) || e.ordre.every(id => !(e.b[id]?.h || '').replace(/<br\s*\/?>/g, '').trim());
+export const estVide = e => !docValide(e) || e.ordre.every(id => e.b[id]?.t !== 'fig' && !(e.b[id]?.h || '').replace(/<br\s*\/?>/g, '').trim());
 
 // ── Couleurs acceptées (texte et surlignage) ─────────────────────────────────
 function couleurSure(v) {
@@ -85,7 +109,7 @@ function suiteSansBrFinal(div) {
 // ── DOM → document ───────────────────────────────────────────────────────────
 // Parcourt le contenu éditable, reconstruit les blocs (identifiants uniques, types valides, contenu nettoyé). Corrige sur place les identifiants
 // en double (Entrée recopie les attributs du paragraphe) pour ne pas changer d'identifiant à chaque frappe.
-export function lireDom(racine) {
+export function lireDom(racine, prec = null) {
   const doc = racine.ownerDocument, vus = new Set(), blocs = [];
   let cour = null;
   const fermer = () => { cour = null; };
@@ -104,6 +128,11 @@ export function lireDom(racine) {
     if (n.nodeType === 3) { if (!cour) ouvrir(null); cour.frag.appendChild(doc.createTextNode(n.data)); return; }
     if (n.nodeType !== 1) return;
     const tag = n.tagName;
+    if (tag === 'DIV' && n.getAttribute('data-t') === 'fig') {   // figure : on reprend celle du document (elle ne se modifie pas dans le texte)
+      fermer(); const id = n.getAttribute('data-id'), p = prec && prec.b && prec.b[id];
+      if (p && p.t === 'fig' && !vus.has(id)) { vus.add(id); blocs.push({ id, fig: p.f }); }
+      return;
+    }
     if (tag === 'UL' || tag === 'OL') { fermer(); n.childNodes.forEach(c => visiter(c, tag === 'UL' ? 'ul' : 'ol')); fermer(); return; }
     if (BALISES_BLOC.has(tag)) {
       fermer();
@@ -120,6 +149,7 @@ export function lireDom(racine) {
   if (!blocs.length) { ouvrir(null); }
   const ordre = [], b = {};
   blocs.slice(0, BLOCS_MAX).forEach(x => {
+    if (x.fig) { ordre.push(x.id); b[x.id] = { t: 'fig', f: x.fig }; return; }
     const h = suiteSansBrFinal(x.frag);
     ordre.push(x.id); b[x.id] = x.al ? { t: x.t, al: x.al, h } : { t: x.t, h };
     if (x.el && x.el.parentNode === racine && x.el.tagName === 'DIV') {   // correction sur place (identifiant, type)
@@ -140,7 +170,8 @@ export function domConforme(racine, etat) {
 export function rendreDans(racine, etat) {
   const doc = racine.ownerDocument, frag = doc.createDocumentFragment();
   etat.ordre.forEach(id => {
-    const bl = etat.b[id] || { t: 'p', h: '' }, el = doc.createElement('div');
+    const bl = etat.b[id] || { t: 'p', h: '' }, el = doc.createElement('div'), fig = bl.t === 'fig' ? figSure(bl.f) : null;
+    if (fig) { el.className = 'tx-b tx-fig'; el.setAttribute('data-id', id); el.setAttribute('data-t', 'fig'); el.setAttribute('contenteditable', 'false'); construireFig(doc, el, fig); frag.appendChild(el); return; }
     el.className = 'tx-b'; el.setAttribute('data-id', id); el.setAttribute('data-t', TYPES.includes(bl.t) ? bl.t : 'p');
     if (ALIGNEMENTS.includes(bl.al)) el.setAttribute('data-al', bl.al);
     const t = doc.createElement('template'); t.innerHTML = nettoyerHtml(bl.h);
@@ -156,7 +187,9 @@ export function assainirDoc(e) {
   const ordre = [], b = {};
   e.ordre.slice(0, BLOCS_MAX).forEach(id => {
     if (typeof id !== 'string' || b[id] || !e.b[id] || typeof e.b[id] !== 'object') return;
-    const x = e.b[id], t = TYPES.includes(x.t) ? x.t : 'p', al = ALIGNEMENTS.includes(x.al) ? x.al : '';
+    const x = e.b[id];
+    if (x.t === 'fig') { const f = figSure(x.f); if (f) { ordre.push(id); b[id] = { t: 'fig', f }; } return; }
+    const t = TYPES.includes(x.t) ? x.t : 'p', al = ALIGNEMENTS.includes(x.al) ? x.al : '';
     const h = typeof x.h === 'string' ? nettoyerHtml(x.h) : '';
     ordre.push(id); b[id] = al ? { t, al, h } : { t, h };
   });
@@ -179,7 +212,7 @@ export function poserSelection(racine, pos) {
   const doc = racine.ownerDocument, s = doc.defaultView.getSelection();
   const cherche = p => {
     const el = [...racine.children].find(c => c.getAttribute('data-id') === p.id) || racine.lastElementChild;
-    if (!el) return null;
+    if (!el || el.getAttribute('data-t') === 'fig') return null;
     const w = doc.createTreeWalker(el, 4); let reste = p.off, n;
     while ((n = w.nextNode())) { if (reste <= n.data.length) return [n, reste]; reste -= n.data.length; }
     return [el, el.childNodes.length && el.lastChild.nodeName === 'BR' ? el.childNodes.length - 1 : el.childNodes.length];
@@ -195,7 +228,9 @@ export function texteBrut(e) {
   if (!docValide(e)) return '';
   let n = 0;
   return e.ordre.map(id => {
-    const bl = e.b[id] || {}, t = enTexteBrut(bl.h);
+    const bl = e.b[id] || {};
+    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.rows.map(r => r.join('\t')).join('\n'); }
+    const t = enTexteBrut(bl.h);
     n = bl.t === 'ol' ? n + 1 : 0;
     return bl.t === 'ul' ? '• ' + t : bl.t === 'ol' ? n + '. ' + t : t;
   }).join('\n');
@@ -213,6 +248,13 @@ export function versHtml(e, titre = 'Document') {
   let corps = '', liste = null;
   const fermerListe = () => { if (liste) { corps += `</${liste}>`; liste = null; } };
   e.ordre.forEach(id => {
+    if (e.b[id] && e.b[id].t === 'fig') {
+      const f = figSure(e.b[id].f); fermerListe(); if (!f) return;
+      const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
+      if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="max-width:100%"></p>${leg}`;
+      else corps += `<table class="fig">${f.rows.map((r, k) => `<tr>${r.map(c => `<${f.ent && k === 0 ? 'th' : 'td'}>${esc(c)}</${f.ent && k === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>${leg}`;
+      return;
+    }
     const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = bl.h || '<br>';
     if (bl.t === 'ul' || bl.t === 'ol') { if (liste !== bl.t) { fermerListe(); corps += `<${bl.t}>`; liste = bl.t; } corps += `<li${st}>${h}</li>`; return; }
     fermerListe();
@@ -220,5 +262,5 @@ export function versHtml(e, titre = 'Document') {
     corps += `<${tag}${st}>${h}</${tag}>`;
   });
   fermerListe();
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}</style></head><body>${corps}</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{border:1px solid #444;padding:3px 9px;text-align:right}table.fig th{background:#eee}</style></head><body>${corps}</body></html>`;
 }

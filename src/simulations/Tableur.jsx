@@ -12,6 +12,7 @@ import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from ".
 import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
 import * as K from "./tableurClasseur";
+import { deposerFigure } from "../passerelle";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { BandeauDevoir } from "./DevoirsClasse";
 import { BarreHistorique } from "../HistoriqueBarre";
@@ -105,7 +106,7 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
   }), [setEtat, actifId]);
   const liste = useMemo(() => K.liste(cl), [cl]);
   const classeur = useMemo(() => { const m = {}; liste.forEach(x => { m[cleFeuille(x.nom)] = x.c; }); return m; }, [liste]);
-  const ecrire = (r, id) => { if (r.erreur) { setMsgOnglet(r.erreur); return; } setMsgOnglet(''); setEtat(() => r.cl); if (id !== undefined) setChoix(id); };
+  const ecrire = (r, id) => { if (r.erreur) { setMsgOnglet(r.erreur); return; } setMsgOnglet(''); h.etape(() => setEtat(() => r.cl)); if (id !== undefined) setChoix(id); };
   const surOnglet = {
     ajouter: () => { const r = K.ajouterOnglet(cl); ecrire(r, r.id); },
     dupliquer: () => { const r = K.dupliquerOnglet(cl, actifId); ecrire(r, r.id); },
@@ -118,14 +119,14 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
       if (!window.confirm(`Supprimer l’onglet « ${cl.o[actifId].nom} » et son contenu ? Les formules des autres onglets qui le citent afficheront #REF!. (Vous pourrez annuler avec « ↶ Annuler ».)`)) return;
       const k = cl.ordre.indexOf(actifId), r = K.supprimerOnglet(cl, actifId); ecrire(r, r.cl.ordre[Math.min(k, r.cl.ordre.length - 1)]);
     },
-    deplacer: d => { setMsgOnglet(''); setEtat(() => K.deplacerOnglet(cl, actifId, d)); },
+    deplacer: d => { setMsgOnglet(''); h.etape(() => setEtat(() => K.deplacerOnglet(cl, actifId, d))); },
   };
   // import d'un fichier : feuilles = [{ nom, c, f, nl, nc }], mode 'remplacer' (tout le classeur) ou 'ajouter' (nouveaux onglets à la suite)
   const importerClasseur = (feuilles, mode) => {
     let suivant, premier, perdues = 0;
     if (mode === 'remplacer') { suivant = K.depuisFeuilles(feuilles, 0); premier = suivant.ordre[0]; perdues = Math.max(0, feuilles.length - K.ONGLETS_MAX); }
     else { const r = K.ajouterFeuilles(cl, feuilles); suivant = r.cl; premier = r.premier; perdues = r.perdues; }
-    setEtat(() => suivant); setChoix(premier || suivant.ordre[0]); setMsgOnglet('');
+    h.etape(() => setEtat(() => suivant)); setChoix(premier || suivant.ordre[0]); setMsgOnglet('');
     return { perdues, trop: JSON.stringify(suivant).length > TAILLE_MAX };
   };
   const barreOnglets = <div className="tb-onglets" role="tablist" aria-label="Onglets du classeur">
@@ -371,6 +372,17 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
   const toutEffacer = () => { if (window.confirm('Effacer toute la feuille affichée (les autres onglets ne sont pas touchés) ?')) setEtat(() => vide()); };
 
   // ── envoi vers le grapheur ──
+  // Zone sélectionnée → tableau à insérer dans le traitement de texte (passerelle.js) ; la première ligne est un en-tête si elle ne contient que du texte
+  const versRapport = () => {
+    const p = plage, rows = [];
+    if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
+    for (let l = p.l1; l <= p.l2; l++) { const r = []; for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, l); r.push(res[a] ? texteDe(a, res[a]) : ''); } rows.push(r); }
+    let ent = rows.length > 1;
+    for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, p.l1); if (brut(c, p.l1) === '' || typeof res[a]?.v === 'number' || res[a]?.e) ent = false; }
+    const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`);
+    if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le rapport (stockage du navigateur indisponible).'); return; }
+    setMsg(''); setNote('Tableau gardé pour le rapport : dans le traitement de texte, bouton « 📎 Tableau / graphique ».');
+  };
   const versGrapheur = () => {
     const p = plage;
     if (p.c2 === p.c1 || p.l2 === p.l1) { setMsg('Sélectionnez au moins deux colonnes et deux lignes (avec, en première ligne, les noms des grandeurs, par exemple « C (mmol/L) »).'); return; }
@@ -468,6 +480,7 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
         <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
+        <p><strong>Rapport</strong> : sélectionnez une zone puis « 📄 Vers le rapport » ; dans le traitement de texte, « 📎 Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
         <p><strong>Grapheur</strong> : sélectionnez une zone (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis « 📈 Tracer dans le grapheur ».</p>
       </div>}
       <div className="tb-barre">
@@ -481,6 +494,7 @@ function FeuilleCorps({ etat, setEtat, entete = null, classeur, courant, liste, 
             <option value={0}>automatique</option>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} chiffres significatifs</option>)}
           </select></label>
         <button onClick={versGrapheur} style={stylePetitBouton(true, '#1d4ed8')}>📈 Tracer dans le grapheur</button>
+        <button onClick={versRapport} style={stylePetitBouton(false, '#7c3aed')} title="Garde la zone sélectionnée pour l’insérer dans le traitement de texte">📄 Vers le rapport</button>
         <button onClick={() => fichierRef.current && fichierRef.current.click()} disabled={occupeImport} style={stylePetitBouton(false, '#15803d')}>{occupeImport ? '… lecture' : '📂 Importer un fichier'}</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
         <button onClick={telechargerCSV} style={stylePetitBouton(false, '#475569')}>⬇ CSV</button>
