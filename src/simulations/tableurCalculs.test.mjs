@@ -1,4 +1,4 @@
-import { calculer, translaterFormule, formaterNombre, analyserAdresse, nomColonne, indiceColonne, decouperColle, affichage } from './tableurCalculs.js';
+import { calculer, AIDE_FONCTIONS, NOMS_FONCTIONS, renommerRefs, translaterFormule, formaterNombre, analyserAdresse, nomColonne, indiceColonne, decouperColle, affichage } from './tableurCalculs.js';
 let n = 0, ko = 0;
 const verif = (nom, ok, extra = '') => { n++; if (!ok) { ko++; console.log('ÉCHEC :', nom, extra); } };
 const proche = (a, b, tol = 1e-9) => typeof a === 'number' && Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
@@ -54,4 +54,29 @@ verif('formater chiffres significatifs', formaterNombre(3.14159, 3) === '3,14' &
 verif('affichage erreur', affichage({ e: '#DIV/0!' }) === '#DIV/0!' && affichage({ v: 'abc' }) === 'abc' && affichage(undefined) === '');
 // collage
 verif('découpage', JSON.stringify(decouperColle('a\tb\r\n1,5\t2\n')) === JSON.stringify([['a', 'b'], ['1,5', '2']]) && JSON.stringify(decouperColle('3')) === JSON.stringify([['3']]));
+// SI, comparaisons, textes, critères
+{
+  const c = { A1: '5', B1: '0', A2: 'oui', B2: 'NON', A3: '12,5' };
+  const val = f => { const r = calculer({ ...c, Z9: f }).Z9; return r.e || r.v; };
+  verif('SI : branche vraie / fausse', val('=SI(A1>3;"grand";"petit")') === 'grand' && val('=SI(A1>30;"grand";"petit")') === 'petit');
+  verif('SI paresseux : la branche inutile n’est pas calculée', val('=SI(B1=0;"-";A1/B1)') === '-' && val('=SI(B1=1;"-";A1/B1)') === '#DIV/0!');
+  verif('SI sans 3e argument : cellule vide', calculer({ ...c, Z9: '=SI(A1>30;1)' }).Z9 === undefined);
+  verif('SI imbriqué', val('=SI(A1<3;"a";SI(A1<6;"b";"c"))') === 'b');
+  verif('comparaisons', val('=A1>=5') === 'VRAI' && val('=A1<>5') === 'FAUX' && val('=A1=5') === 'VRAI' && val('=A3<A1') === 'FAUX' && val('=2≤3') === 'VRAI');
+  verif('comparaison de textes : sans casse ni accents', val('=A2="OUI"') === 'VRAI' && val('="été"="ETE"') === 'VRAI' && val('=B1="0"') === 'FAUX');
+  verif('cellule vide : 0 ou texte vide', val('=Y1=0') === 'VRAI' && val('=Y1=""') === 'VRAI' && val('=Y1>1') === 'FAUX');
+  verif('ET / OU / NON', val('=ET(A1>1;B1=0)') === 'VRAI' && val('=OU(A1>10;B1=1)') === 'FAUX' && val('=NON(A1>10)') === 'VRAI' && val('=SI(ET(A1>1;A3>1);1;2)') === 1);
+  verif('concaténation', val('="A1 vaut "&A1&" et "&A3') === 'A1 vaut 5 et 12,5' && val('=A1&""') === '5' && val('=0,1+0,2&""') === '0,3');
+  verif('texte avec guillemet doublé', val('="dit ""oui"""') === 'dit "oui"');
+  verif('NB.SI', val('=NB.SI(A1:B1;">0")') === 1 && val('=NB.SI(A2:B2;"oui")') === 1 && val('=NB.SI(A1:A3;"<>5")') === 2 && val('=COUNTIF(A1:A3;12,5)') === 1);
+  verif('SOMME.SI', val('=SOMME.SI(A1:B1;">1")') === 5 && val('=SOMME.SI(A2:B2;"oui";A1:B1)') === 5 && val('=SUMIF(A1:A3;"<10")') === 5);
+  verif('SIERREUR', val('=SIERREUR(A1/B1;"n/a")') === 'n/a' && val('=SIERREUR(A1/2;"n/a")') === 2.5 && val('=IFERROR(RACINE(-1);0)') === 0);
+  verif('SIERREUR ne masque pas une référence circulaire', calculer({ A1: '=SIERREUR(A1;0)' }).A1.e === '#CYCLE!');
+  verif('noms anglais IF/AND/OR/NOT', val('=IF(AND(A1>1;NOT(B1>0));"ok";"ko")') === 'ok' && val('=IF(OR(A1>10;B1=0);1;2)') === 1);
+  verif('condition invalide', val('=SI("abc";1;2)') === '#VALEUR!' && val('=SI(A1;1;2)') === 1);
+  verif('texte non terminé', val('="abc') === '#ERREUR!');
+  verif('recopie : un texte entre guillemets n’est pas décalé', translaterFormule('=SI(A1>1;"A1";B2)', 1, 1) === '=SI(B2>1;"A1";C3)');
+  verif('renommage d’onglet : un texte n’est pas modifié', renommerRefs('=SI("Mesures!"="";Mesures!A1;0)', 'Mesures', 'Data') === '=SI("Mesures!"="";Data!A1;0)');
+}
+verif('aide : toutes les fonctions sont décrites', NOMS_FONCTIONS.every(f => AIDE_FONCTIONS[f] && AIDE_FONCTIONS[f][1].startsWith(f)) && Object.keys(AIDE_FONCTIONS).every(f => NOMS_FONCTIONS.includes(f)), NOMS_FONCTIONS.filter(f => !AIDE_FONCTIONS[f]).join(','));
 console.log(`tableurCalculs : ${n - ko} vérifications réussies sur ${n}`); process.exit(ko ? 1 : 0);

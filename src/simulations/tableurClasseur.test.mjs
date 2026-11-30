@@ -40,4 +40,7 @@ const aj = K.ajouterFeuilles(cl, [{ nom: 'Feuille 1', c: { A1: '9' }, nl: 30, nc
 const base = cl, moi = K.ecrireVue(base, id1, { ...K.vueDe(base, id1), c: { ...base.o[id1].c, C3: 'moi' } }), lui = K.ecrireVue(base, id2, { ...K.vueDe(base, id2), c: { ...base.o[id2].c, A9: 'lui' } });
 const f = fusionner(base, moi, lui);
 ok(f.o[id1].c.C3 === 'moi' && f.o[id2].c.A9 === 'lui' && f.ordre.length === 2, 'fusion : modifications d’onglets différents combinées');
+{
+  const x = K.ecrireVue(cl, id1, { ...K.vueDe(cl, id1), w: { 1: 160 }, g: 1 });
+  ok(K.vueDe(x, id1).w[1] === 160 && K.vueDe(x, id1).g === 1 && K.vueDe(x, id2).w === undefined, 'largeurs de colonnes et 1re ligne figée : gardées par onglet'); }
 console.log(`tableurClasseur : ${n} vérifications réussies`);
