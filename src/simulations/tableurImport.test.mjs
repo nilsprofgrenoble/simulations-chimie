@@ -86,4 +86,23 @@ ok(refus, '.xls refusé avec une explication');
 ok(convertirFormule("of:=SUM([$Feuille2.A1:.A3])") === '=SUM(Feuille2!A1:A3)' && convertirFormule("of:=[$'Mes données'.B2]*2") === "='Mes données'!B2*2", 'références ods entre feuilles');
 { const e2 = assembler([{ l: 0, c: 0, v: 5 }, { l: 1, c: 0, v: 'grand', formule: 'IF(A1>3,"grand","petit")' }]);
   ok(e2.c.A2 === '=IF(A1>3;"grand";"petit")' && e2.info.formulesGardees === 1, 'SI d’Excel (IF) : formule gardée, textes compris'); }
+// ── Fichier venu de Google Sheets : bordures blanches (quadrillage caché), fusions, largeurs ──
+{
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('GS');
+  const blanc = { style: 'thin', color: { argb: 'FFFFFFFF' } }, noir = { style: 'thin', color: { argb: 'FF666666' } };
+  for (let l = 1; l <= 6; l++) for (let c = 1; c <= 6; c++) ws.getCell(l, c).border = { top: blanc, bottom: blanc, left: blanc, right: blanc };
+  ws.getCell('A2').value = 'Titre'; ws.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1155CC' } };
+  ws.mergeCells('A2:C2');
+  ws.getCell('A3').value = 'x'; ws.getCell('A3').border = { top: noir, bottom: noir, left: noir, right: noir };
+  ws.getColumn(1).width = 30;
+  const b = await wb.xlsx.writeBuffer();
+  const g = await lireFichier({ name: 'gs.xlsx', size: b.byteLength, arrayBuffer: async () => b });
+  const x = g.feuilles[0];
+  ok(!x.f.D1 && !x.f.B1 && !(x.f.A2 && x.f.A2.bd), 'bordures blanches ignorées');
+  ok(x.f.A3.bd === 'hbgd', 'vraies bordures gardées');
+  ok(x.f.B2.bg === '#1155cc' && x.f.C2.bg === '#1155cc' && !x.f.D2, 'fond étendu aux cellules fusionnées');
+  ok(x.w && x.w[0] === 215, 'largeur de colonne reprise');
+  ok(g.avertissements.some(a => /fusionn/.test(a)), 'fusions signalées');
+}
+
 console.log(`tableurImport : ${n} vérifications réussies`);
