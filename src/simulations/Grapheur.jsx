@@ -5,6 +5,9 @@ import {
   versCSV, versTexteTableur, echelle,
 } from "./grapheurModele";
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre } from "./grapheurCalculs";
+import { useSession, estEleve } from "../serveur";
+import { BarreEspaces } from "./GrapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import "./Grapheur.css";
 
 // ====================================================
@@ -509,8 +512,8 @@ const departDe = ex => ({ colonnes: ex.colonnes, lignes: ex.lignes, modele: ex.m
   courbes: ex.courbes || [], modeP: ex.modeP || 'nuage', ptsP: true, bmin: '', bmax: '', modelOuvert: undefined });
 const unite = (u) => (u ? NBSP + u : '');
 
-export function SimulationGrapheur() {
-  const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(EXEMPLES.beer));
+// Le grapheur lui-même : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte de l'élève, fenêtre partagée, ou copie lue par le professeur)
+export function GrapheurCorps({ etat, setEtat, entete = null }) {
   const [outil, setOutil] = useState(null);
   const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
   const [aimant, setAimant] = useState(true);
@@ -608,6 +611,7 @@ export function SimulationGrapheur() {
 
   return (
     <div className="gr-racine" ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }}>
+      {entete}
       <div className="gr-haut">
         <select aria-label="Charger un exemple" value="" onChange={ev => { const k = ev.target.value; if (k === 'vide') charger(VIDE); else if (EXEMPLES[k]) charger(EXEMPLES[k]); }} className="gr-select">
           <option value="">Charger un exemple…</option>
@@ -751,7 +755,30 @@ export function SimulationGrapheur() {
           </div>
         </div>
       </div>
-      <p className="gr-bas">Vos données restent sur cet appareil : rien n’est envoyé sur Internet.</p>
+      {!entete && <p className="gr-bas">Vos données restent sur cet appareil : rien n’est envoyé sur Internet.</p>}
     </div>
   );
+}
+
+// Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte (« Mon grapheur », visible de son professeur)
+function GrapheurLocal({ eleve, onOuvrir }) {
+  const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(EXEMPLES.beer));
+  const statut = useSauvegardePrincipal(etat, eleve);
+  return <GrapheurCorps etat={etat} setEtat={setEtat} entete={eleve ? <>
+    <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>
+    {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre fenêtre est enregistrée dans votre compte : votre professeur peut la consulter.</div>}
+  </> : null}/>;
+}
+// Fenêtre partagée : état gardé sur le serveur, modifié à plusieurs
+function GrapheurPartage({ id, onOuvrir }) {
+  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const barre = <BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/>;
+  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la fenêtre partagée…' : 'Cette fenêtre n’est pas disponible.'}</div></div>;
+  return <GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/>;
+}
+export function SimulationGrapheur() {
+  const eleve = estEleve(useSession());
+  const [ouvert, setOuvert] = useState(null);   // identifiant de la fenêtre partagée ouverte (null : Mon grapheur)
+  if (eleve && ouvert) return <GrapheurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
+  return <GrapheurLocal eleve={eleve} onOuvrir={setOuvert}/>;
 }

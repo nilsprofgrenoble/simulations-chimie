@@ -115,3 +115,12 @@
 @media (max-width: 480px) { .gr-bornes-champs .gr-in-cel { width: 78px; max-width: 78px; } }
 
 .gr-select-preset { font-size: 13.5px; padding: 5px 8px; }
+
+/* Fenêtres partagées et suivi par le professeur */
+.gr-espaces { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; padding: 8px 10px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; }
+.gr-statut { font-size: 13px; font-weight: 600; color: #334155; }
+.gr-statut-bas { margin: -4px 0 8px; color: #15803d; }
+.gr-panneau-partage { flex-basis: 100%; padding: 8px 10px; background: white; border: 1px solid #d5dfeb; border-radius: 10px; }
+.gr-espaces .gr-select { max-width: 100%; }
+.gr-suivi { margin: 0 0 10px; padding: 8px 10px; background: #fefce8; border: 1px solid #fde68a; border-radius: 12px; font-size: 14px; color: #422006; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+@media print { .gr-espaces, .gr-suivi { display: none !important; } }

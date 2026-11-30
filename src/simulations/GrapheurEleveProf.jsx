@@ -1,0 +1,71 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { API } from "../grapheurClasse";
+import { GrapheurCorps } from "./Grapheur";
+import { stylePetitBouton } from "../commun";
+
+// ====================================================
+//  VUE PROFESSEUR : la fenêtre de calcul d'un élève (lecture seule).
+//  Hypothèses de travail (explicites) :
+//   • on voit le dernier état enregistré par l'élève (enregistrement automatique quelques secondes après sa dernière modification) ;
+//   • la fenêtre est actualisée toutes les 5 s tant que « suivi en direct » est actif ;
+//   • ce que le professeur manipule (réticule, tangente, bornes, tableau…) est une copie locale : rien n'est écrit chez l'élève (le serveur ne l'accepte pas) ;
+//     dès qu'il manipule, le suivi en direct s'arrête pour ne pas écraser sa copie ; un bouton le reprend.
+// ====================================================
+const depuis = iso => {
+  if (!iso) return '';
+  const s = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+  return s < 60 ? `il y a ${s} s` : s < 3600 ? `il y a ${Math.round(s / 60)} min` : s < 86400 ? `il y a ${Math.round(s / 3600)} h` : `il y a ${Math.round(s / 86400)} j`;
+};
+
+function Visionneuse({ id, identifiant }) {
+  const [etat, setEtat] = useState(null), [meta, setMeta] = useState(null), [suivre, setSuivre] = useState(true), [erreur, setErreur] = useState(false), [, forcer] = useState(0);
+  const suivreRef = useRef(true), versionRef = useRef(-1);
+  const lire = useCallback(async (force = false) => {
+    try {
+      const rep = await API.lire(id);
+      if (!rep) { setErreur(true); return; }
+      setErreur(false); setMeta(rep);
+      if ((suivreRef.current || force || versionRef.current < 0) && rep.version !== versionRef.current) { versionRef.current = rep.version; setEtat(rep.etat); }
+    } catch { setErreur(true); }
+  }, [id]);
+  useEffect(() => {
+    const t0 = setTimeout(() => lire(), 0), t = setInterval(() => { if (!document.hidden) lire(); forcer(n => n + 1); }, 5000);
+    return () => { clearTimeout(t0); clearInterval(t); };
+  }, [lire]);
+  const manipuler = f => { suivreRef.current = false; setSuivre(false); setEtat(f); };
+  const reprendre = () => { suivreRef.current = true; setSuivre(true); versionRef.current = -1; lire(true); };
+  if (!etat) return <div className="gr-vide">{erreur ? 'Fenêtre indisponible.' : 'Chargement de la fenêtre de l’élève…'}</div>;
+  return (
+    <GrapheurCorps etat={etat} setEtat={manipuler} entete={
+      <div className="gr-suivi" data-suivi-prof="1">
+        <span>👁 <b>{meta?.principal ? 'Mon grapheur' : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
+        {suivre
+          ? <span>🔄 suivi en direct (toutes les 5 s)</span>
+          : <button onClick={reprendre} style={stylePetitBouton(true, '#1f7a72')}>↺ Revenir à la fenêtre de l’élève</button>}
+        {!suivre && <span>Vous manipulez une copie : rien n’est enregistré chez l’élève.</span>}
+        {erreur && <span role="alert">⚠ connexion perdue</span>}
+        <span className="gr-note">{identifiant}</span>
+      </div>}/>
+  );
+}
+
+export default function GrapheurEleveProf({ eleve, identifiant }) {
+  const [liste, setListe] = useState(undefined), [choix, setChoix] = useState(null);
+  useEffect(() => {
+    let vivant = true;
+    API.listeEleve(eleve).then(l => { if (vivant) { setListe(l); setChoix(l[0]?.id || null); } }).catch(() => { if (vivant) setListe(null); });
+    return () => { vivant = false; };
+  }, [eleve]);
+  if (liste === undefined) return <div className="gr-vide">Chargement…</div>;
+  if (liste === null) return <div className="gr-avert">Le suivi du grapheur n’est pas disponible : le script SQL 34 a-t-il été exécuté dans Supabase ?</div>;
+  if (liste.length === 0) return <div className="gr-note">{identifiant} n’a pas encore utilisé le grapheur (rien n’est enregistré).</div>;
+  return (
+    <div data-grapheur-eleve="1">
+      {liste.length > 1 && <label className="gr-courbe-champ" style={{ marginBottom: 8 }}>Fenêtre
+        <select value={choix || ''} onChange={ev => setChoix(ev.target.value)} className="gr-select" aria-label="Choisir la fenêtre de l’élève">
+          {liste.map(x => <option key={x.id} value={x.id}>{x.principal ? 'Mon grapheur' : x.titre}{x.partagee && !x.principal ? ' (partagée)' : ''} — {depuis(x.maj)}</option>)}
+        </select></label>}
+      {choix && <Visionneuse key={choix} id={choix} identifiant={identifiant}/>}
+    </div>
+  );
+}
