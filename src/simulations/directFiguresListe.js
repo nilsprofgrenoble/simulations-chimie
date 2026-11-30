@@ -22,6 +22,7 @@ export const FIGURES_DIRECT = [
   ['titrage-conductimetrique', 'Courbe σ = f(V) d’un titrage conductimétrique'],
   ['titrage-ph', 'Courbe pH = f(V) d’un titrage pH-métrique'],
   ['courbe-decroissance', 'Décroissance exponentielle N/N₀ = f(t), t de 0 à 40 j'],
+  ['charge-rc', 'Charge d’un condensateur : uC croît de 0 vers E'],
   ['spectre-ir', 'Spectre infrarouge : bande large, bande fine vers 1710, bande vers 1250'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
