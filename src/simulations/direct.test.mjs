@@ -68,3 +68,12 @@ assert.equal(cibleConseil(exs, new Set(['b'])).exo.cle, 'c');
 assert.equal(cibleConseil(exs, new Set(['a', 'b', 'c'])).type, 'refaire');
 assert.equal(cibleConseil([], new Set()).type, 'parcours');
 console.log('direct.test.mjs : cibles OK');
+
+// Lecture des nombres : puissances de 10 sous toutes leurs formes courantes
+{
+  const { lireNombre } = await import('./directCalculs.js');
+  const att = [['1,5×10^-3', 1.5e-3], ['1,5x10-3', 1.5e-3], ['1,5 × 10^(-3)', 1.5e-3], ['6,3×10⁻⁴', 6.3e-4], ['10^-3', 1e-3], ['1,5.10^-3', 1.5e-3], ['2,5E4', 2.5e4], ['1 000', 1000], ['−2,5', -2.5]];
+  for (const [t, v] of att) { const r = lireNombre(t); if (r === null || Math.abs(r - v) > 1e-12 * Math.abs(v)) throw new Error(`lireNombre(${t}) = ${r}, attendu ${v}`); }
+  for (const t of ['abc', '1,5×10^', '']) if (lireNombre(t) !== null) throw new Error(`lireNombre(${t}) devrait échouer`);
+  console.log('direct.test.mjs : saisie des nombres OK');
+}
