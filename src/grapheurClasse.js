@@ -34,6 +34,8 @@ export const API = {
   devoirSuivi: id => appel('grapheur_devoir_suivi', { p_modele: id }),
   devoirRendre: (copie, rendre) => appel('grapheur_devoir_rendre', { p_copie: copie, p_rendre: rendre }),
   devoirRetour: (copie, retour, niveau, renvoyer) => appel('grapheur_devoir_retour', { p_copie: copie, p_retour: retour, p_niveau: niveau, p_renvoyer: renvoyer }),
+  remarqueAjouter: (copie, ancre, texte) => appel('grapheur_remarque_ajouter', { p_copie: copie, p_ancre: ancre, p_texte: texte }),
+  remarqueRetirer: (copie, id) => appel('grapheur_remarque_retirer', { p_copie: copie, p_id: id }),
   devoirEcheance: (id, echeance) => appel('grapheur_devoir_echeance', { p_id: id, p_echeance: echeance }),
   listeEleve: (eleve, outil = 'grapheur') => appel('grapheur_liste_eleve', { p_eleve: eleve, p_outil: outil }),
 };

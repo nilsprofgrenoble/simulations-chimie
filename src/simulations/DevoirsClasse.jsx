@@ -18,6 +18,17 @@ export function PastilleStatut({ ligne }) {
   return <span className="gr-etat-devoir" style={{ borderColor: COULEUR_STATUT[st], color: COULEUR_STATUT[st] }}>{LIBELLE_STATUT[st]}{retard && st !== 'absent' && st !== 'corrige' ? ' · en retard' : retard && st === 'corrige' ? ' · rendu en retard' : ''}</span>;
 }
 
+// Liste des remarques du professeur sur une copie (élève : lecture ; professeur : avec bouton pour retirer)
+export function ListeRemarques({ remarques, retirer }) {
+  if (!remarques || !remarques.length) return null;
+  return <ul className="gr-remarques" data-remarques="1" aria-label="Remarques du professeur">
+    {remarques.map(r => <li key={r.id}>
+      {r.ancre && <b className="gr-remarque-ancre">{r.ancre}</b>}<span style={{ whiteSpace: 'pre-wrap' }}>{r.t}</span>
+      {retirer && <button onClick={() => retirer(r.id)} className="gr-remarque-x" title="Retirer cette remarque" aria-label="Retirer cette remarque">×</button>}
+    </li>)}
+  </ul>;
+}
+
 // Élève : bandeau d'une copie de devoir. meta : réponse de grapheur_lire ; statut : état d'enregistrement de la fenêtre partagée ('ok' = tout est envoyé)
 export function BandeauDevoir({ meta, statut }) {
   const d = meta && meta.devoir, [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
@@ -34,6 +45,7 @@ export function BandeauDevoir({ meta, statut }) {
       {d.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{d.retour}</div>}
       {st === 'renvoye' && <div><b>Votre copie vous est renvoyée pour correction :</b> modifiez-la puis rendez-la de nouveau.</div>}
     </div>}
+    {d.remarques && d.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b>💬 Remarques de votre professeur sur votre copie ({d.remarques.length})</b><ListeRemarques remarques={d.remarques}/></div>}
     <div className="gr-ligne-btn">
       {d.rendu_le
         ? <>
@@ -48,7 +60,7 @@ export function BandeauDevoir({ meta, statut }) {
 
 // Professeur : retour sur une copie (affiché au-dessus de la copie dans la vue professeur)
 export function RetourProf({ copie, devoir, surChangement }) {
-  const [retour, setRetour] = useState(devoir.retour || ''), [niveau, setNiveau] = useState(devoir.niveau || ''), [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false);
+  const [ancre, setAncre] = useState(''), [rem, setRem] = useState(''), [retour, setRetour] = useState(devoir.retour || ''), [niveau, setNiveau] = useState(devoir.niveau || ''), [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false);
   const ligne = { copie, version: 2, rendu_le: devoir.rendu_le, retour_le: devoir.retour_le, echeance: devoir.echeance };
   const envoyer = async renvoyer => {
     setMsg(''); setErreur(''); setOccupe(true);
@@ -56,10 +68,30 @@ export function RetourProf({ copie, devoir, surChangement }) {
     catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); }
     setOccupe(false);
   };
+  const ajouterRemarque = async () => {
+    if (!rem.trim()) return;
+    setMsg(''); setErreur(''); setOccupe(true);
+    try { await API.remarqueAjouter(copie, ancre, rem); setRem(''); setAncre(''); setMsg('Remarque ajoutée : l’élève la voit sur sa copie.'); surChangement && surChangement(); }
+    catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); }
+    setOccupe(false);
+  };
+  const retirerRemarque = async id => {
+    setMsg(''); setErreur('');
+    try { await API.remarqueRetirer(copie, id); surChangement && surChangement(); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); }
+  };
   return <div className="gr-devoir" data-retour-prof="1" role="region" aria-label="Retour sur la copie">
     <div className="gr-devoir-ligne"><b>📝 Devoir</b> <PastilleStatut ligne={ligne}/>{devoir.rendu_le && <span className="gr-note">rendu le {dateHeure(devoir.rendu_le)}</span>}{devoir.echeance && <span className="gr-note">date limite : {dateHeure(devoir.echeance)}</span>}</div>
     <label className="gr-courbe-champ" style={{ display: 'block' }}>Commentaire pour l’élève
       <textarea className="gr-in" rows={3} maxLength={1000} value={retour} onChange={ev => setRetour(ev.target.value)} style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }}/></label>
+    <div className="gr-remarque-saisie" data-remarque-saisie="1">
+      <b>💬 Remarques sur la copie</b>
+      <ListeRemarques remarques={devoir.remarques} retirer={retirerRemarque}/>
+      <div className="gr-ligne-btn">
+        <input className="gr-in" aria-label="Où ? (cellule, question, paragraphe…)" value={ancre} maxLength={40} onChange={ev => setAncre(ev.target.value)} placeholder="Où ? ex. B3, question 2" style={{ width: '11em' }}/>
+        <input className="gr-in" aria-label="Remarque" value={rem} maxLength={300} onChange={ev => setRem(ev.target.value)} onKeyDown={ev => { if (ev.key === 'Enter') ajouterRemarque(); }} placeholder="Votre remarque pour l’élève" style={{ flex: '1 1 14em' }}/>
+        <button disabled={occupe || !rem.trim()} onClick={ajouterRemarque} style={stylePetitBouton(true, '#6366f1')}>+ Ajouter</button>
+      </div>
+    </div>
     <div className="gr-ligne-btn">
       <label className="gr-courbe-champ">Niveau / note <input className="gr-in" value={niveau} maxLength={20} onChange={ev => setNiveau(ev.target.value)} placeholder="ex. B, 14/20" style={{ width: '8em' }}/></label>
       <button disabled={occupe} onClick={() => envoyer(false)} style={stylePetitBouton(true, '#15803d')}>✔ Enregistrer le retour</button>
