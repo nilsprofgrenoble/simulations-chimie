@@ -52,6 +52,15 @@ body {
   box-sizing: border-box;
 }
 
+/* Pages d'outils (Grapheur, Tableur, Traitement de texte) : colonne élargie */
+#root.page-large {
+  width: 1800px;
+  max-width: 96vw;
+}
+#root.page-large .gr-svg {
+  max-width: 780px;
+}
+
 h1,
 h2 {
   font-family: var(--heading);
