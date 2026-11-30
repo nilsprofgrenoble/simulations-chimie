@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { API } from "../grapheurClasse";
 import { GrapheurCorps } from "./Grapheur";
+import { TableurCorps } from "./Tableur";
 import { stylePetitBouton } from "../commun";
 
 // ====================================================
@@ -17,7 +18,8 @@ const depuis = iso => {
   return s < 60 ? `il y a ${s} s` : s < 3600 ? `il y a ${Math.round(s / 60)} min` : s < 86400 ? `il y a ${Math.round(s / 3600)} h` : `il y a ${Math.round(s / 86400)} j`;
 };
 
-function Visionneuse({ id, identifiant }) {
+function Visionneuse({ id, identifiant, outil }) {
+  const Corps = outil === 'tableur' ? TableurCorps : GrapheurCorps;
   const [etat, setEtat] = useState(null), [meta, setMeta] = useState(null), [suivre, setSuivre] = useState(true), [erreur, setErreur] = useState(false), [, forcer] = useState(0);
   const suivreRef = useRef(true), versionRef = useRef(-1);
   const lire = useCallback(async (force = false) => {
@@ -36,9 +38,9 @@ function Visionneuse({ id, identifiant }) {
   const reprendre = () => { suivreRef.current = true; setSuivre(true); versionRef.current = -1; lire(true); };
   if (!etat) return <div className="gr-vide">{erreur ? 'Fenêtre indisponible.' : 'Chargement de la fenêtre de l’élève…'}</div>;
   return (
-    <GrapheurCorps etat={etat} setEtat={manipuler} entete={
+    <Corps etat={etat} setEtat={manipuler} entete={
       <div className="gr-suivi" data-suivi-prof="1">
-        <span>👁 <b>{meta?.principal ? 'Mon grapheur' : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
+        <span>👁 <b>{meta?.principal ? `Mon ${outil}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
         {suivre
           ? <span>🔄 suivi en direct (toutes les 5 s)</span>
           : <button onClick={reprendre} style={stylePetitBouton(true, '#1f7a72')}>↺ Revenir à la fenêtre de l’élève</button>}
@@ -49,23 +51,23 @@ function Visionneuse({ id, identifiant }) {
   );
 }
 
-export default function GrapheurEleveProf({ eleve, identifiant }) {
+export default function GrapheurEleveProf({ eleve, identifiant, outil = 'grapheur' }) {
   const [liste, setListe] = useState(undefined), [choix, setChoix] = useState(null);
   useEffect(() => {
     let vivant = true;
-    API.listeEleve(eleve).then(l => { if (vivant) { setListe(l); setChoix(l[0]?.id || null); } }).catch(() => { if (vivant) setListe(null); });
+    API.listeEleve(eleve, outil).then(l => { if (vivant) { setListe(l); setChoix(l[0]?.id || null); } }).catch(() => { if (vivant) setListe(null); });
     return () => { vivant = false; };
-  }, [eleve]);
+  }, [eleve, outil]);
   if (liste === undefined) return <div className="gr-vide">Chargement…</div>;
-  if (liste === null) return <div className="gr-avert">Le suivi du grapheur n’est pas disponible : le script SQL 34 a-t-il été exécuté dans Supabase ?</div>;
-  if (liste.length === 0) return <div className="gr-note">{identifiant} n’a pas encore utilisé le grapheur (rien n’est enregistré).</div>;
+  if (liste === null) return <div className="gr-avert">Le suivi du {outil} n’est pas disponible : le script SQL 34 a-t-il été exécuté dans Supabase ?</div>;
+  if (liste.length === 0) return <div className="gr-note">{identifiant} n’a pas encore utilisé le {outil} (rien n’est enregistré).</div>;
   return (
     <div data-grapheur-eleve="1">
       {liste.length > 1 && <label className="gr-courbe-champ" style={{ marginBottom: 8 }}>Fenêtre
         <select value={choix || ''} onChange={ev => setChoix(ev.target.value)} className="gr-select" aria-label="Choisir la fenêtre de l’élève">
-          {liste.map(x => <option key={x.id} value={x.id}>{x.principal ? 'Mon grapheur' : x.titre}{x.partagee && !x.principal ? ' (partagée)' : ''} — {depuis(x.maj)}</option>)}
+          {liste.map(x => <option key={x.id} value={x.id}>{x.principal ? `Mon ${outil}` : x.titre}{x.partagee && !x.principal ? ' (partagée)' : ''} — {depuis(x.maj)}</option>)}
         </select></label>}
-      {choix && <Visionneuse key={choix} id={choix} identifiant={identifiant}/>}
+      {choix && <Visionneuse key={choix} id={choix} identifiant={identifiant} outil={outil}/>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 -- ════════════════════════════════════════════════════════════════════════════
---  PAILLASSE VIRTUELLE — GRAPHEUR « À LA GOOGLE CLASSROOM » (étape 34)
+--  PAILLASSE VIRTUELLE — GRAPHEUR ET TABLEUR « À LA GOOGLE CLASSROOM » (étape 34)
+--  • Les fonctions « grapheur_* » servent aussi au Tableur (colonne « outil » : 'grapheur' ou 'tableur').
 --  • « Mon grapheur » : la fenêtre de calcul d'un élève est enregistrée dans son compte ; son professeur peut l'ouvrir et voir où il en est.
 --  • Fenêtres partagées : un élève crée une fenêtre, invite des camarades DE SA CLASSE, et ils la modifient ensemble (le serveur
 --    refuse une écriture faite sur une version périmée ; le site fusionne alors les deux modifications, voir src/grapheurFusion.js).
@@ -18,6 +19,7 @@
 create table if not exists public.grapheur_espaces (
   id           uuid primary key default gen_random_uuid(),
   proprietaire uuid not null references public.eleves (user_id) on delete cascade,
+  outil        text not null default 'grapheur' check (outil in ('grapheur', 'tableur')),
   cle          text check (cle is null or char_length(cle) between 1 and 40),     -- « principal » : « Mon grapheur » ; null : fenêtre partagée
   titre        text not null default 'Fenêtre de calcul' check (char_length(titre) between 1 and 60),
   etat         jsonb not null check (pg_column_size(etat) < 200000),
@@ -25,6 +27,7 @@ create table if not exists public.grapheur_espaces (
   maj          timestamptz not null default now(),
   cree_le      timestamptz not null default now()
 );
+alter table public.grapheur_espaces add column if not exists outil text not null default 'grapheur' check (outil in ('grapheur', 'tableur'));
 create unique index if not exists grapheur_espaces_cle_idx on public.grapheur_espaces (proprietaire, cle) where cle is not null;
 create index if not exists grapheur_espaces_proprio_idx on public.grapheur_espaces (proprietaire);
 
@@ -43,27 +46,35 @@ revoke all on public.grapheur_espaces, public.grapheur_invites from anon, authen
 grant all on public.grapheur_espaces, public.grapheur_invites to service_role;
 
 -- ── Fonctions ───────────────────────────────────────────────────────────────
+-- (anciennes signatures sans « outil » : retirées si une version précédente de ce script avait été exécutée)
+drop function if exists public.grapheur_sauver_principal(jsonb);
+drop function if exists public.grapheur_creer(text, jsonb);
+drop function if exists public.grapheur_liste();
+drop function if exists public.grapheur_liste_eleve(uuid);
 
 -- « Mon grapheur » : enregistrement automatique (une seule fenêtre principale par élève)
-create or replace function public.grapheur_sauver_principal(p_etat jsonb) returns void
+create or replace function public.grapheur_sauver_principal(p_etat jsonb, p_outil text default 'grapheur') returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not public.est_eleve() then raise exception 'Réservé aux élèves connectés.' using errcode = 'P0001'; end if;
-  insert into public.grapheur_espaces (proprietaire, cle, titre, etat) values (auth.uid(), 'principal', 'Mon grapheur', p_etat)
+  if p_outil not in ('grapheur', 'tableur') then raise exception 'Outil inconnu.' using errcode = 'P0001'; end if;
+  insert into public.grapheur_espaces (proprietaire, cle, titre, etat, outil)
+  values (auth.uid(), case p_outil when 'tableur' then 'tableur' else 'principal' end, case p_outil when 'tableur' then 'Mon tableur' else 'Mon grapheur' end, p_etat, p_outil)
   on conflict (proprietaire, cle) where cle is not null
   do update set etat = excluded.etat, version = public.grapheur_espaces.version + 1, maj = now();
 end $$;
 
 -- Créer une fenêtre partagée (copie de l'état courant) : au plus 10 par élève
-create or replace function public.grapheur_creer(p_titre text, p_etat jsonb) returns uuid
+create or replace function public.grapheur_creer(p_titre text, p_etat jsonb, p_outil text default 'grapheur') returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare nouvel uuid;
 begin
   if not public.est_eleve() then raise exception 'Réservé aux élèves connectés.' using errcode = 'P0001'; end if;
-  if (select count(*) from public.grapheur_espaces where proprietaire = auth.uid() and cle is null) >= 10 then
+  if p_outil not in ('grapheur', 'tableur') then raise exception 'Outil inconnu.' using errcode = 'P0001'; end if;
+  if (select count(*) from public.grapheur_espaces where proprietaire = auth.uid() and cle is null and outil = p_outil) >= 10 then
     raise exception 'Vous avez déjà 10 fenêtres partagées : supprimez-en une.' using errcode = 'P0001'; end if;
-  insert into public.grapheur_espaces (proprietaire, titre, etat)
-  values (auth.uid(), left(coalesce(nullif(trim(p_titre), ''), 'Fenêtre partagée'), 60), p_etat) returning id into nouvel;
+  insert into public.grapheur_espaces (proprietaire, titre, etat, outil)
+  values (auth.uid(), left(coalesce(nullif(trim(p_titre), ''), 'Fenêtre partagée'), 60), p_etat, p_outil) returning id into nouvel;
   return nouvel;
 end $$;
 
@@ -107,12 +118,12 @@ language sql security definer set search_path = '' as $$
 $$;
 
 -- Mes fenêtres partagées (les miennes et celles où je suis invité)
-create or replace function public.grapheur_liste() returns table (id uuid, titre text, proprietaire text, moi_proprio boolean, version integer, maj timestamptz, membres text[])
+create or replace function public.grapheur_liste(p_outil text default 'grapheur') returns table (id uuid, titre text, proprietaire text, moi_proprio boolean, version integer, maj timestamptz, membres text[])
 language sql stable security definer set search_path = '' as $$
   select g.id, g.titre, p.identifiant, (g.proprietaire = auth.uid()), g.version, g.maj,
          coalesce((select array_agg(ie.identifiant order by ie.identifiant) from public.grapheur_invites i join public.eleves ie on ie.user_id = i.eleve where i.espace = g.id), '{}')
   from public.grapheur_espaces g join public.eleves p on p.user_id = g.proprietaire
-  where public.est_eleve() and g.cle is null
+  where public.est_eleve() and g.cle is null and g.outil = p_outil
     and (g.proprietaire = auth.uid() or exists (select 1 from public.grapheur_invites i where i.espace = g.id and i.eleve = auth.uid()))
   order by g.maj desc;
 $$;
@@ -151,21 +162,21 @@ begin
 end $$;
 
 -- Professeur : les fenêtres d'un élève de ses classes (la sienne, et celles où il est propriétaire ou invité)
-create or replace function public.grapheur_liste_eleve(p_eleve uuid) returns table (id uuid, titre text, principal boolean, version integer, maj timestamptz, partagee boolean)
+create or replace function public.grapheur_liste_eleve(p_eleve uuid, p_outil text default 'grapheur') returns table (id uuid, titre text, principal boolean, version integer, maj timestamptz, partagee boolean)
 language sql stable security definer set search_path = '' as $$
   select g.id, g.titre, g.cle is not null, g.version, g.maj, exists (select 1 from public.grapheur_invites i where i.espace = g.id)
   from public.grapheur_espaces g
-  where public.prof_de_eleve(p_eleve)
+  where public.prof_de_eleve(p_eleve) and g.outil = p_outil
     and (g.proprietaire = p_eleve or exists (select 1 from public.grapheur_invites i where i.espace = g.id and i.eleve = p_eleve))
   order by (g.cle is not null) desc, g.maj desc;
 $$;
 
-revoke all on function public.grapheur_sauver_principal(jsonb), public.grapheur_creer(text, jsonb), public.grapheur_camarades(),
-  public.grapheur_inviter(uuid, text), public.grapheur_retirer(uuid, text), public.grapheur_supprimer(uuid), public.grapheur_liste(),
-  public.grapheur_lire(uuid), public.grapheur_ecrire(uuid, integer, jsonb), public.grapheur_liste_eleve(uuid) from public, anon;
-grant execute on function public.grapheur_sauver_principal(jsonb), public.grapheur_creer(text, jsonb), public.grapheur_camarades(),
-  public.grapheur_inviter(uuid, text), public.grapheur_retirer(uuid, text), public.grapheur_supprimer(uuid), public.grapheur_liste(),
-  public.grapheur_lire(uuid), public.grapheur_ecrire(uuid, integer, jsonb), public.grapheur_liste_eleve(uuid) to authenticated;
+revoke all on function public.grapheur_sauver_principal(jsonb, text), public.grapheur_creer(text, jsonb, text), public.grapheur_camarades(),
+  public.grapheur_inviter(uuid, text), public.grapheur_retirer(uuid, text), public.grapheur_supprimer(uuid), public.grapheur_liste(text),
+  public.grapheur_lire(uuid), public.grapheur_ecrire(uuid, integer, jsonb), public.grapheur_liste_eleve(uuid, text) from public, anon;
+grant execute on function public.grapheur_sauver_principal(jsonb, text), public.grapheur_creer(text, jsonb, text), public.grapheur_camarades(),
+  public.grapheur_inviter(uuid, text), public.grapheur_retirer(uuid, text), public.grapheur_supprimer(uuid), public.grapheur_liste(text),
+  public.grapheur_lire(uuid), public.grapheur_ecrire(uuid, integer, jsonb), public.grapheur_liste_eleve(uuid, text) to authenticated;
 
 -- Contrôle : doit afficher deux lignes avec « t » (règles de sécurité actives)
 select tablename, rowsecurity from pg_tables where schemaname = 'public' and tablename in ('grapheur_espaces', 'grapheur_invites');

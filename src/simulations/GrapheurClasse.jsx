@@ -4,10 +4,11 @@ import { API, texteStatut, TAILLE_MAX } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
 
 // ── Barre du haut (élève) : choisir sa fenêtre, partager, inviter ──
-export function BarreEspaces({ etatCourant, courant, meta, statut, onOuvrir }) {
+export function BarreEspaces({ etatCourant, courant, meta, statut, onOuvrir, outil = 'grapheur' }) {
+  const nom = outil === 'tableur' ? 'tableur' : 'grapheur';
   const [liste, setListe] = useState(null), [camarades, setCamarades] = useState([]);
   const [panneau, setPanneau] = useState(false), [titre, setTitre] = useState(''), [choix, setChoix] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
-  const charger = useCallback(async () => { try { setListe(await API.liste()); } catch { setListe(null); } }, []);
+  const charger = useCallback(async () => { try { setListe(await API.liste(outil)); } catch { setListe(null); } }, [outil]);
   useEffect(() => {
     const t0 = setTimeout(charger, 0), t = setInterval(() => { if (!document.hidden) charger(); }, 20000);
     return () => { clearTimeout(t0); clearInterval(t); };
@@ -18,7 +19,7 @@ export function BarreEspaces({ etatCourant, courant, meta, statut, onOuvrir }) {
   const action = async f => { setMsg(''); setOccupe(true); try { await f(); } catch (e) { setMsg(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
   const partager = () => action(async () => {
     if (etatCourant && JSON.stringify(etatCourant).length > TAILLE_MAX) throw new Error('Cette fenêtre est trop volumineuse pour être partagée.');
-    const nouvel = await API.creer(titre || 'Fenêtre partagée', etatCourant);
+    const nouvel = await API.creer(titre || 'Fenêtre partagée', etatCourant, outil);
     if (choix) await API.inviter(nouvel, choix);
     setTitre(''); setChoix(''); setPanneau(false); await charger(); onOuvrir(nouvel);
   });
@@ -27,14 +28,14 @@ export function BarreEspaces({ etatCourant, courant, meta, statut, onOuvrir }) {
     <div className="gr-espaces" data-barre-espaces="1">
       <label className="gr-courbe-champ">Fenêtre
         <select aria-label="Choisir la fenêtre de calcul" value={courant || ''} onChange={ev => onOuvrir(ev.target.value || null)} className="gr-select">
-          <option value="">Mon grapheur (enregistré dans mon compte)</option>
+          <option value="">Mon {nom} (enregistré dans mon compte)</option>
           {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}</option>)}
         </select></label>
       {courant && <span className="gr-statut" aria-live="polite">{texteStatut(statut)}</span>}
       <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')}>{courant ? '👥 Camarades' : '👥 Partager cette fenêtre'}</button>
       {panneau && <div className="gr-panneau-partage">
         {!courant && <>
-          <p className="gr-note">Cela crée une <b>copie partagée</b> de votre fenêtre actuelle : vous et les camarades invités la modifiez ensemble, en direct. « Mon grapheur » reste à vous seul. Votre professeur peut voir les fenêtres partagées.</p>
+          <p className="gr-note">Cela crée une <b>copie partagée</b> de votre fenêtre actuelle : vous et les camarades invités la modifiez ensemble, en direct. « Mon {nom} » reste à vous seul. Votre professeur peut voir les fenêtres partagées.</p>
           <label className="gr-courbe-champ">Titre <input className="gr-in" value={titre} maxLength={60} placeholder="ex. TP titrage" onChange={ev => setTitre(ev.target.value)}/></label>
         </>}
         {courant && moi && <p className="gr-note">Participants : {[moi.proprietaire, ...moi.membres].join(', ')}.{moi.moi_proprio ? '' : ' Vous avez été invité(e) par ' + moi.proprietaire + '.'}</p>}

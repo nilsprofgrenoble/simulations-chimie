@@ -3,7 +3,7 @@ import { rest } from "./serveur";
 import { fusionner } from "./grapheurFusion";
 
 // ====================================================
-//  GRAPHEUR « DE CLASSE » : enregistrement de la fenêtre de l'élève (vue du professeur), fenêtres partagées entre camarades de la classe.
+//  GRAPHEUR ET TABLEUR « DE CLASSE » (paramètre « outil ») : enregistrement de la fenêtre de l'élève (vue du professeur), fenêtres partagées entre camarades de la classe.
 //  Côté serveur : supabase/34-grapheur-classe.sql (aucun accès direct aux tables, tout passe par des fonctions qui vérifient les droits).
 //  Hypothèses de travail (explicites) :
 //   • « Mon grapheur » est enregistré automatiquement (quelques secondes après chaque modification) ; le professeur voit le dernier état enregistré ;
@@ -14,22 +14,22 @@ import { fusionner } from "./grapheurFusion";
 
 const appel = (nom, corps = {}) => rest(`rpc/${nom}`, { method: 'POST', corps });
 export const API = {
-  sauverPrincipal: etat => appel('grapheur_sauver_principal', { p_etat: etat }),
-  creer: (titre, etat) => appel('grapheur_creer', { p_titre: titre, p_etat: etat }),
-  liste: () => appel('grapheur_liste'),
+  sauverPrincipal: (etat, outil = 'grapheur') => appel('grapheur_sauver_principal', { p_etat: etat, p_outil: outil }),
+  creer: (titre, etat, outil = 'grapheur') => appel('grapheur_creer', { p_titre: titre, p_etat: etat, p_outil: outil }),
+  liste: (outil = 'grapheur') => appel('grapheur_liste', { p_outil: outil }),
   camarades: () => appel('grapheur_camarades'),
   inviter: (id, identifiant) => appel('grapheur_inviter', { p_id: id, p_identifiant: identifiant }),
   retirer: (id, identifiant = null) => appel('grapheur_retirer', { p_id: id, p_identifiant: identifiant }),
   supprimer: id => appel('grapheur_supprimer', { p_id: id }),
   lire: id => appel('grapheur_lire', { p_id: id }),
   ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
-  listeEleve: eleve => appel('grapheur_liste_eleve', { p_eleve: eleve }),
+  listeEleve: (eleve, outil = 'grapheur') => appel('grapheur_liste_eleve', { p_eleve: eleve, p_outil: outil }),
 };
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const TAILLE_MAX = 150000;
 
 // ── « Mon grapheur » : copie automatique dans le compte de l'élève ──
-export function useSauvegardePrincipal(etat, actif) {
+export function useSauvegardePrincipal(etat, actif, outil = 'grapheur') {
   const dernier = useRef(null), indispo = useRef(false);
   const [statut, setStatut] = useState('');
   useEffect(() => {
@@ -37,11 +37,11 @@ export function useSauvegardePrincipal(etat, actif) {
     const brut = JSON.stringify(etat);
     if (brut === dernier.current || brut.length > TAILLE_MAX) return undefined;
     const t = setTimeout(async () => {
-      try { await API.sauverPrincipal(etat); dernier.current = brut; setStatut('ok'); }
+      try { await API.sauverPrincipal(etat, outil); dernier.current = brut; setStatut('ok'); }
       catch (e) { if (e.statut === 404) indispo.current = true; setStatut('echec'); }
     }, 2500);
     return () => clearTimeout(t);
-  }, [etat, actif]);
+  }, [etat, actif, outil]);
   return statut;   // '' : rien d'envoyé, 'ok' : enregistré, 'echec' : pas enregistré (hors ligne, ou script SQL absent)
 }
 
