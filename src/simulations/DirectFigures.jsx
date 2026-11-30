@@ -341,7 +341,19 @@ function SpectreIR() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR };
+function ChargeRC() {
+  const pts = []; for (let t = 0; t <= 5.2; t += 0.1) pts.push(`${50 + t * 70},${200 - 150 * (1 - Math.exp(-t / 1.2))}`);
+  return (
+    <Cadre hauteur={250} titre="Charge d’un condensateur : la tension u C aux bornes du condensateur, en ordonnée, croît de 0 jusqu’à la valeur E de la source ; le temps t est en abscisse. La courbe monte vite au début, puis de plus en plus lentement vers la droite horizontale en pointillés qui représente E.">
+      <line x1="50" y1="200" x2="420" y2="200" stroke={MUR} strokeWidth="3" /><line x1="50" y1="30" x2="50" y2="200" stroke={MUR} strokeWidth="3" />
+      <line x1="46" y1="50" x2="420" y2="50" stroke="#94a3b8" strokeWidth="2" strokeDasharray="7 5" />
+      <Texte x={30} y={55} taille={15}>E</Texte><Texte x={30} y={205} taille={15}>0</Texte>
+      <polyline points={pts.join(' ')} fill="none" stroke={COTE} strokeWidth="3.5" />
+      <Texte x={235} y={232} c={GRIS} taille={13}>temps t</Texte><Texte x={24} y={22} c={GRIS} taille={13} anchor="start">uC</Texte>
+    </Cadre>);
+}
+
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {
