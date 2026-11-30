@@ -7,10 +7,13 @@ export const TOLERANCE_DEFAUT_PCT = 2;
 // ── Lecture d'un nombre saisi par un élève : 1,5 · 1.5 · -3 · 1,5e-3 · 1,5×10^-3 · 1,5x10-3 ──
 export function lireNombre(texte) {
   if (typeof texte === 'number') return Number.isFinite(texte) ? texte : null;
-  const s = String(texte ?? '').trim().replace(/[\s\u00a0\u202f]/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+  const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '+' };
+  const s = String(texte ?? '').trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, c => `^${SUP[c]}`).replace(/\^([-+\d])\^/g, '^$1').replace(/\^([-+]?\d)\^(\d)/g, '^$1$2')
+    .replace(/[\s\u00a0\u202f]/g, '').replace(/[−–]/g, '-').replace(/,/g, '.').replace(/\^\^/g, '^');
   if (!s) return null;
-  const sc = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:[×x*·]10\^?\(?([+-]?\d+)\)?)$/i);
-  const n = sc ? Number(sc[1]) * 10 ** Number(sc[2]) : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
+  // mantissa facultative (10^-3), séparateur × x * · ⋅ ou point, exposant avec ou sans ^ et parenthèses
+  const sc = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))[×x*·⋅.]10\^?\(?([+-]?\d+)\)?$/i) || s.match(/^()10\^\(?([+-]?\d+)\)?$/);
+  const n = sc ? (sc[1] === '' ? 1 : Number(sc[1])) * 10 ** Number(sc[2]) : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s) ? Number(s) : null;
   return n !== null && Number.isFinite(n) && Math.abs(n) < 1e15 ? n : null;
 }
 

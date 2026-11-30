@@ -114,6 +114,7 @@ export function BandeauDirect({ naviguer }) {
 
   const cleEcran = data?.question?.id ?? 'attente';
   if (vu !== cleEcran) { setVu(cleEcran); setMasque(false); }   // l'écran réapparaît à la question suivante (ou au retour à l'attente)
+  if (fin && data?.seance) setFin(null);          // une nouvelle séance commence : le bilan précédent ne doit jamais bloquer l'écran
   if (!eleve) return null;
   if (fin) return <FinSeance fin={fin} naviguer={naviguer} onFermer={() => setFin(null)} />;
   if (!data?.seance) return null;
@@ -139,7 +140,7 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
   const envoyerNombre = e => {
     e.preventDefault();
     const v = lireNombre(saisie);
-    if (v === null) return setMsg('Écris un nombre, par exemple 1,5 ou 1,5×10^-3.');
+    if (v === null) return setMsg('Format non reconnu. Écris un nombre comme 1,5 ou, pour une puissance de 10, comme 1,5×10^-3 : touche le bouton « ×10ⁿ » pour l’écrire facilement.');
     envoyer({ valeur: v });
   };
   const ma = q.ma_reponse, ouverte = q.etat === 'ouverte', corrigee = q.etat === 'corrigee';
@@ -211,8 +212,12 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
                 style={{ flex: 1, minWidth: 0, width: '100%', padding: '14px 14px', fontSize: 26, fontWeight: 700, borderRadius: 14, border: '3px solid #94a3b8', boxSizing: 'border-box', color: '#0f172a' }} />
               {q.unite && <b style={{ fontSize: 20, color: '#0f172a' }}>{q.unite}</b>}
             </div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => setSaisie(x => (/×10\^/.test(x) ? x : `${x.trim()}×10^`))} aria-label="Ajouter × 10 puissance" style={{ minHeight: 44, borderRadius: 12, border: '2px solid #0b4f94', background: '#eff6ff', color: '#0b4f94', fontWeight: 800, fontSize: 17, padding: '0 14px', cursor: 'pointer' }}>×10ⁿ</button>
+              <button type="button" onClick={() => setSaisie(x => (x.includes('^') ? x.replace(/\^(-?)/, (_, m) => (m ? '^' : '^-')) : x.startsWith('-') ? x.slice(1) : `-${x}`))} aria-label="Changer le signe" style={{ minHeight: 44, borderRadius: 12, border: '2px solid #0b4f94', background: '#eff6ff', color: '#0b4f94', fontWeight: 800, fontSize: 17, padding: '0 14px', cursor: 'pointer' }}>+ / −</button>
+            </div>
             <button type="submit" disabled={envoi || !saisie.trim()} style={{ minHeight: 56, borderRadius: 16, border: 'none', fontSize: 18, fontWeight: 800, cursor: 'pointer', background: saisie.trim() ? '#0b4f94' : '#cbd5e1', color: '#fff' }}>{ma ? 'Changer ma réponse' : 'Envoyer'}</button>
-            <div style={{ color: '#475569', fontSize: 13.5 }}>Tu peux écrire 1,5 ou 1,5×10^-3.</div>
+            <div style={{ color: '#475569', fontSize: 13.5 }}>Écris 1,5 ou, en puissance de 10, 1,5×10^-3 (touche « ×10ⁿ » puis écris l’exposant, avec « + / − » pour le signe).</div>
           </form>)}
 
         {q.type === 'num' && !ouverte && (
@@ -259,7 +264,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
   return (
     <section data-direct-fin data-direct-immersif role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: 'linear-gradient(180deg,#14532d 0,#15803d 190px,#f1f5f9 190px)', overflow: 'auto', textAlign: 'left', padding: 'calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', display: 'grid', gap: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, position: 'sticky', top: 0, zIndex: 3 }}>
           <b style={{ color: '#fff', fontSize: 15 }}>Séance terminée · {bilan.titre}</b>
           <button type="button" onClick={onFermer} style={{ ...styleBouton(false, GRIS), padding: '6px 14px', fontSize: 14 }}>Fermer</button>
         </div>

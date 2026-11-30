@@ -279,12 +279,12 @@ const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
 function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
-  const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [vueEleve, setVueEleve] = useState(null);
+  const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null);
   const B = BANQUE_DIRECT[chap];
   if (!B) return null;
   const deja = bq => dejaPresentes.has(bq.enonce);
   const capTheme = Object.fromEntries(B.capacites.map(c => [c[0], c[2]]));
-  const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv));
+  const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv) && (!genre || (genre === 'calcul') === (q.type === 'num')));
   const ajoutables = visibles.filter(q => !deja(q));
   const aAjouter = ajoutables.filter(q => choisies.has(q.id));
   const toutes = ajoutables.length > 0 && aAjouter.length === ajoutables.length;
@@ -301,14 +301,17 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
     <details data-banque open={!!chapitreInitial} style={{ ...styleBoite, margin: '12px 0' }}>
       <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16 }}><Pic n="book"/>Piocher dans la banque de questions</summary>
       <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
-        <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
+        <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les questions avec calcul (🧮, bordure orange) prennent plus de temps : filtrez « Qualitatives seulement » pour garder un rythme vif. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          {chapitres.length > 1 && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); })} />}
+          {chapitres.length > 1 && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); setGenre(''); })} />}
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Sous-thème
             <select value={theme} onChange={e => filtrer(() => setTheme(e.target.value))} style={champ} aria-label="Filtrer par sous-thème"><option value="">Tous les sous-thèmes</option>{B.themes.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Difficulté
             <select value={niv} onChange={e => filtrer(() => setNiv(e.target.value))} style={champ} aria-label="Filtrer par difficulté"><option value="">Toutes</option>{[1, 2, 3].map(n => <option key={n} value={String(n)}>{NIVEAUX_Q[n]}</option>)}</select>
+          </label>
+          <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Type de question
+            <select value={genre} onChange={e => filtrer(() => setGenre(e.target.value))} style={champ} aria-label="Filtrer par type de question"><option value="">Toutes</option><option value="quali">💬 Qualitatives seulement (rythme rapide)</option><option value="calcul">🧮 Avec calcul seulement</option></select>
           </label>
         </div>
         <div data-barre-banque style={{ position: 'sticky', top: 0, zIndex: 2, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '8px 12px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -330,11 +333,11 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
               <div style={{ fontSize: 13.5, color: '#0b4f94', fontWeight: 800, marginBottom: 6 }}>{texte}</div>
               <div style={{ display: 'grid', gap: 8 }}>
                 {qs.map(q => (
-                  <div key={q.id} style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 8, alignItems: 'start', opacity: deja(q) ? 0.55 : 1 }}>
+                  <div key={q.id} style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 8, alignItems: 'start', opacity: deja(q) ? 0.55 : 1, borderLeft: `5px solid ${q.type === 'num' ? '#f59e0b' : '#60a5fa'}`, paddingLeft: 8 }}>
                     <input type="checkbox" checked={choisies.has(q.id) && !deja(q)} disabled={deja(q)} onChange={() => bascule(q.id)} aria-label={`Choisir la question ${q.id}`} style={{ width: 20, height: 20, marginTop: 2, accentColor: ACCENT }} />
                     <div>
                       <div style={{ fontSize: 14.5 }}><TexteDirect t={q.enonce} /></div>
-                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite}`} · {NIVEAUX_Q[q.niv]}{q.figure ? ' · avec schéma' : ''}{deja(q) ? ' · déjà dans la séance' : ''}</div>
+                      <div style={{ fontSize: 12.5, color: GRIS, margin: '2px 0' }}><span style={{ fontWeight: 800, borderRadius: 8, padding: '1px 8px', marginRight: 6, background: q.type === 'num' ? '#fef3c7' : '#dbeafe', color: q.type === 'num' ? '#92400e' : '#1e40af' }}>{q.type === 'num' ? '🧮 Calcul' : '💬 Qualitative'}</span>{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · ${q.unite || 'sans unité'}`} · {NIVEAUX_Q[q.niv]}{q.figure ? ' · avec schéma' : ''}{deja(q) ? ' · déjà dans la séance' : ''}</div>
                       <div style={{ margin: '2px 0 4px' }}><button type="button" data-apercu-eleve-banque onClick={() => setVueEleve({ liste: visibles.map(x => versQuestion(x)), i: visibles.indexOf(q) })} style={stylePetitBouton(false, ACCENT)}>Voir comme les élèves</button></div>
                       <details>
                         <summary style={{ cursor: 'pointer', fontSize: 13, color: ACCENT, fontWeight: 700 }}>{q.figure ? 'Voir le schéma et le corrigé' : 'Voir le corrigé'}</summary>
@@ -549,7 +552,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre }) {
             <li key={q.id} style={{ ...styleBoite, padding: '10px 14px', border: focus?.id === q.id ? `2px solid ${ACCENT}` : `1px solid ${KIT.bord}` }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <b>{i + 1}.</b>
-                <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} />{q.donnee && <div style={{ fontSize: 13, color: '#1d4ed8' }}>Formule : <TexteDirect t={q.donnee} /> <i>({q.donnee_visible || q.etat === 'corrigee' ? 'visible par les élèves' : 'masquée'})</i></div>}<div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.figure ? 'Avec schéma · ' : ''}{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
+                <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} />{q.donnee && <div style={{ fontSize: 13, color: '#1d4ed8' }}>Formule : <TexteDirect t={q.donnee} /> <i>({q.donnee_visible || q.etat === 'corrigee' ? 'visible par les élèves' : 'masquée'})</i></div>}<div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.type === 'num' ? '🧮 Calcul · ' : '💬 Qualitative · '}{q.figure ? 'Avec schéma · ' : ''}{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
                 <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
