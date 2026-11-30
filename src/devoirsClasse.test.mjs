@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { statutDevoir, enRetard, resumeSuivi, versChampDate, depuisChampDate } from './devoirsClasse.js';
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+ok(statutDevoir({ copie: null }) === 'absent', 'absent');
+ok(statutDevoir({ copie: 'x', version: 1 }) === 'ouvert' && statutDevoir({ copie: 'x', version: 4 }) === 'en_cours', 'ouvert / en cours');
+ok(statutDevoir({ copie: 'x', version: 3, rendu_le: '2026-01-02T10:00:00Z' }) === 'rendu', 'rendu');
+ok(statutDevoir({ copie: 'x', rendu_le: '2026-01-02T10:00:00Z', retour_le: '2026-01-03T10:00:00Z' }) === 'corrige', 'corrigé');
+ok(statutDevoir({ copie: 'x', rendu_le: '2026-01-04T10:00:00Z', retour_le: '2026-01-03T10:00:00Z' }) === 'rendu', 'rendu à nouveau après un retour');
+ok(statutDevoir({ copie: 'x', version: 5, retour_le: '2026-01-03T10:00:00Z' }) === 'renvoye', 'renvoyé');
+ok(enRetard({ echeance: '2026-01-01T00:00:00Z', rendu_le: '2026-01-02T00:00:00Z' }) && !enRetard({ echeance: '2026-01-03T00:00:00Z', rendu_le: '2026-01-02T00:00:00Z' }), 'rendu en retard / à l’heure');
+ok(enRetard({ echeance: '2026-01-01T00:00:00Z' }, Date.parse('2026-01-02')) && !enRetard({ echeance: '2026-01-03T00:00:00Z' }, Date.parse('2026-01-02')) && !enRetard({}), 'pas rendu : retard seulement après la date limite');
+const r = resumeSuivi([{ copie: null }, { copie: 'a', version: 1 }, { copie: 'b', version: 2, rendu_le: '2026-01-02T10:00:00Z' }]); ok(r.absent === 1 && r.ouvert === 1 && r.rendu === 1, 'résumé');
+const iso = '2026-03-04T12:30:00.000Z'; ok(depuisChampDate(versChampDate(iso)) === iso && depuisChampDate('') === null && versChampDate(null) === '', 'aller-retour du champ date');
+console.log(`devoirsClasse : ${n} vérifications réussies`);

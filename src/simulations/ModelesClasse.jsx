@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { getSession, estEleve, estProf } from "../serveur";
 import { API, TAILLE_MAX, NOM_OUTIL } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
+import { PastilleStatut, SuiviDevoir } from "./DevoirsClasse";
+import { dateHeure, versChampDate, depuisChampDate, enRetard } from "../devoirsClasse";
 import "./Grapheur.css";
 
 // ====================================================
@@ -19,7 +21,7 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
   const nom = NOM_OUTIL[outil] || outil;
   const [liste, setListe] = useState(null), [classes, setClasses] = useState([]);
   const [ouvert, setOuvert] = useState(false), [titre, setTitre] = useState(''), [consigne, setConsigne] = useState(''), [choix, setChoix] = useState([]);
-  const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false);
+  const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [echeance, setEcheance] = useState(''), [suivi, setSuivi] = useState(null);
 
   const charger = useCallback(async () => {
     try { setListe(eleve ? await API.modelesRecus(outil) : prof ? await API.modelesProf(outil) : null); } catch { setListe(null); }
@@ -32,8 +34,8 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
   const deposer = () => action(async () => {
     if (!choix.length) throw new Error('Choisissez au moins une classe.');
     if (etatCourant && JSON.stringify(etatCourant).length > TAILLE_MAX) throw new Error('Ce document est trop volumineux pour être déposé.');
-    const n = await API.deposerModele(outil, titre || 'Modèle', consigne, etatCourant, choix);
-    setMsg(`Modèle déposé dans ${n} classe${n > 1 ? 's' : ''} : les élèves peuvent maintenant obtenir leur copie.`); setTitre(''); setConsigne(''); setChoix([]); await charger();
+    const n = await API.deposerModele(outil, titre || 'Modèle', consigne, etatCourant, choix, depuisChampDate(echeance));
+    setMsg(`Modèle déposé dans ${n} classe${n > 1 ? 's' : ''} : les élèves peuvent maintenant obtenir leur copie.`); setTitre(''); setConsigne(''); setEcheance(''); setChoix([]); await charger();
   });
   const prendre = m => action(async () => { const id = await API.prendreModele(m.id); await charger(); onOuvrir && onOuvrir(id); });
 
@@ -46,7 +48,9 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
         {eleve && <>
           {liste.length === 0 && <p className="gr-note">Votre professeur n’a pas déposé de modèle de {nom} pour votre classe.</p>}
           {liste.map(m => <div key={m.id} className="gr-carte-modele" style={{ borderLeftColor: m.copie ? '#15803d' : '#b45309' }}>
-            <div><b>{m.titre}</b> <span className="gr-note">— de {m.auteur}, déposé le {jour(m.cree_le)}</span></div>
+            <div><b>{m.titre}</b> <span className="gr-note">— de {m.auteur}, déposé le {jour(m.cree_le)}</span> {m.copie && <PastilleStatut ligne={m}/>}</div>
+            {m.echeance && <div className="gr-note" style={{ color: enRetard(m) && !m.rendu_le ? '#b91c1c' : undefined }}>À rendre pour le {dateHeure(m.echeance)}</div>}
+            {m.niveau && <div className="gr-note"><b>Retour : {m.niveau}</b>{m.retour ? ` — ${m.retour}` : ''}</div>}
             {m.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{m.consigne}</div>}
             <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => prendre(m)} style={stylePetitBouton(!m.copie, m.copie ? '#15803d' : '#b45309')}>{m.copie ? 'Ouvrir ma copie' : 'Obtenir ma copie'}</button></div>
           </div>)}
@@ -57,6 +61,7 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
           <label className="gr-courbe-champ">Titre <input className="gr-in" value={titre} maxLength={60} placeholder="ex. TP titrage : feuille de mesures" onChange={ev => setTitre(ev.target.value)}/></label>
           <label className="gr-courbe-champ" style={{ display: 'block' }}>Consigne pour les élèves (facultatif)
             <textarea className="gr-in" rows={3} maxLength={600} value={consigne} onChange={ev => setConsigne(ev.target.value)} style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }} placeholder="ex. Complétez la colonne C, puis tracez σ corrigée en fonction de V."/></label>
+          <label className="gr-courbe-champ">Date limite (facultatif) <input type="datetime-local" className="gr-in" value={echeance} onChange={ev => setEcheance(ev.target.value)}/></label>
           <fieldset style={{ border: '1px solid #d5dfeb', borderRadius: 8, margin: '6px 0' }}><legend className="gr-note">Classes concernées</legend>
             {classes.length === 0 && <span className="gr-note">Aucune classe.</span>}
             {classes.map(c => <label key={c.id} style={{ display: 'inline-flex', gap: 4, marginRight: 12 }}><input type="checkbox" checked={choix.includes(c.id)} onChange={ev => setChoix(x => (ev.target.checked ? [...x, c.id] : x.filter(i => i !== c.id)))}/>{c.nom}</label>)}</fieldset>
@@ -64,8 +69,12 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
           {liste.length > 0 && <>
             <div className="gr-titre-bloc">Modèles déjà déposés</div>
             {liste.map(m => <div key={m.id} className="gr-carte-modele">
-              <div><b>{m.titre}</b> <span className="gr-note">— {m.classe_nom}, le {jour(m.cree_le)} · {m.copies} copie{m.copies > 1 ? 's' : ''} sur {m.eleves} élève{m.eleves > 1 ? 's' : ''}</span></div>
-              <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => { if (window.confirm('Retirer ce modèle ? Les copies déjà prises par les élèves restent à eux.')) action(async () => { await API.retirerModele(m.id); await charger(); }); }} style={stylePetitBouton(false, '#b91c1c')}>🗑 Retirer</button></div>
+              <div><b>{m.titre}</b> <span className="gr-note">— {m.classe_nom}, le {jour(m.cree_le)} · {m.copies} copie{m.copies > 1 ? 's' : ''} prise{m.copies > 1 ? 's' : ''}, {m.rendus} rendue{m.rendus > 1 ? 's' : ''}, sur {m.eleves} élève{m.eleves > 1 ? 's' : ''}{m.echeance ? ` · à rendre pour le ${dateHeure(m.echeance)}` : ''}</span></div>
+              <div className="gr-ligne-btn">
+                <button onClick={() => setSuivi(x => (x === m.id ? null : m.id))} aria-expanded={suivi === m.id} style={stylePetitBouton(suivi === m.id, '#7c3aed')}>📊 Suivi des élèves</button>
+                <label className="gr-note">Date limite <input type="datetime-local" className="gr-in" defaultValue={versChampDate(m.echeance)} onBlur={ev => { const v = depuisChampDate(ev.target.value); if (v !== (m.echeance ? new Date(m.echeance).toISOString() : null)) action(async () => { await API.devoirEcheance(m.id, v); await charger(); }); }}/></label>
+                <button disabled={occupe} onClick={() => { if (window.confirm('Retirer ce devoir ? Les copies déjà prises par les élèves restent à eux (mais vous ne verrez plus le suivi).')) action(async () => { await API.retirerModele(m.id); await charger(); }); }} style={stylePetitBouton(false, '#b91c1c')}>🗑 Retirer</button></div>
+              {suivi === m.id && <SuiviDevoir modele={m} outil={outil} surChangement={charger}/>}
             </div>)}
           </>}
         </>}

@@ -138,3 +138,15 @@
 .gr-historique button:disabled { opacity: .4; cursor: default; }
 .gr-enreg { color: #15803d; }
 @media print { .gr-historique { display: none; } }
+
+/* ── devoirs : bandeau élève, retour professeur, tableau de suivi ── */
+.gr-devoir { border: 1px solid #c7d2fe; border-left: 4px solid #6366f1; background: #f5f7ff; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; display: grid; gap: 6px; }
+.gr-devoir-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.gr-devoir-retour { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 6px 8px; }
+.gr-etat-devoir { display: inline-block; border: 1.5px solid; border-radius: 999px; padding: 1px 9px; font-size: 12.5px; font-weight: 700; background: #fff; white-space: nowrap; }
+.gr-suivi-devoir { margin-top: 6px; display: grid; gap: 8px; }
+.gr-tableau-suivi { overflow-x: auto; max-height: 340px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+.gr-tableau-suivi table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.gr-tableau-suivi th, .gr-tableau-suivi td { padding: 5px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+.gr-tableau-suivi th { background: #f1f5f9; position: sticky; top: 0; }
+@media print { .gr-devoir { display: none; } }

@@ -25,11 +25,16 @@ export const API = {
   ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
   // modèles déposés par l'enseignant (supabase/36-modeles-enseignant.sql)
   mesClasses: () => appel('grapheur_mes_classes'),
-  deposerModele: (outil, titre, consigne, etat, classes) => appel('grapheur_modele_deposer', { p_outil: outil, p_titre: titre, p_consigne: consigne, p_etat: etat, p_classes: classes }),
+  deposerModele: (outil, titre, consigne, etat, classes, echeance = null) => appel('grapheur_modele_deposer', { p_outil: outil, p_titre: titre, p_consigne: consigne, p_etat: etat, p_classes: classes, p_echeance: echeance }),
   modelesProf: outil => appel('grapheur_modeles_prof', { p_outil: outil }),
   retirerModele: id => appel('grapheur_modele_retirer', { p_id: id }),
   modelesRecus: outil => appel('grapheur_modeles_recus', { p_outil: outil }),
   prendreModele: id => appel('grapheur_modele_prendre', { p_id: id }),
+  // devoirs : suivi, rendu, retour (supabase/37-devoirs.sql)
+  devoirSuivi: id => appel('grapheur_devoir_suivi', { p_modele: id }),
+  devoirRendre: (copie, rendre) => appel('grapheur_devoir_rendre', { p_copie: copie, p_rendre: rendre }),
+  devoirRetour: (copie, retour, niveau, renvoyer) => appel('grapheur_devoir_retour', { p_copie: copie, p_retour: retour, p_niveau: niveau, p_renvoyer: renvoyer }),
+  devoirEcheance: (id, echeance) => appel('grapheur_devoir_echeance', { p_id: id, p_echeance: echeance }),
   listeEleve: (eleve, outil = 'grapheur') => appel('grapheur_liste_eleve', { p_eleve: eleve, p_outil: outil }),
 };
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
