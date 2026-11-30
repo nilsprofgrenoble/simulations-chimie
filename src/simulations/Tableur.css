@@ -76,3 +76,16 @@
 .tb-tracer-btn button, .tb-toast button { padding: 6px 12px; border-radius: 8px; border: 1.5px solid #1a7abf; background: #fff; font-weight: 700; cursor: pointer; }
 .tb-tracer-btn button:disabled { opacity: .5; cursor: default; }
 .tb-toast { margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: #ecfdf5; border: 1.5px solid #16a34a; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+
+/* panneau latéral (comme Google Sheets) : s'ouvre à droite, juste sous la barre d'outils */
+.tb-ancre { position: relative; height: 0; z-index: 30; }
+.tb-lateral { display: none; position: absolute; top: 4px; right: 4px; width: 330px; max-width: calc(100% - 8px); max-height: min(70vh, 560px); overflow: auto; box-sizing: border-box; padding: 34px 10px 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .22); text-align: left; }
+.tb-lateral-ouvert { display: block; }
+.tb-lat-x { position: absolute; top: 4px; right: 6px; width: 28px; height: 28px; border: none; background: transparent; font-size: 16px; cursor: pointer; border-radius: 8px; }
+.tb-lat-x:hover { background: #e2e8f0; }
+.tb-lateral .gr-panneau-partage, .tb-lateral .tb-tracer, .tb-lateral .tb-toast { border: none; background: transparent; padding: 0; margin: 0 0 8px; }
+.tb-lateral .tb-fonctions { max-height: 380px; overflow: auto; }
+.tb-lateral .tb-tracer fieldset { flex-direction: column; }
+@media (max-width: 560px) {
+  .tb-lateral { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; border-radius: 14px 14px 0 0; max-height: 65vh; z-index: 200; }
+}

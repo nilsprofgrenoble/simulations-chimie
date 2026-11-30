@@ -674,6 +674,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}>▦ Tableau</Bt>
         <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}>✕ Format</Bt>
       </div>
+      <div className="tb-ancre"><aside className={'tb-lateral' + (panneau || tracer || toast ? ' tb-lateral-ouvert' : '')} aria-label="Panneau latéral">
+        {(panneau || tracer || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); setTracer(null); setToast(null); }}>✕</button>}
       {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
         <div className="gr-ligne-btn"><input className="gr-in" aria-label="Chercher une fonction" placeholder="Chercher (ex. moyenne, si, racine)…" value={fnFiltre} onChange={ev => setFnFiltre(ev.target.value)} style={{ flex: '1 1 14em' }}/>
           <span className="gr-note">Cliquez sur une fonction pour l’écrire dans la cellule sélectionnée.</span></div>
@@ -694,6 +696,9 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         </div>
         <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
       </div>; })()}
+      {tracer && <TracerPanneau t={tracer} setT={setTracer} cols={colonnesTracables(tracer.p).liste} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
+      {toast && <div className="tb-toast" role="status"><span>✔ {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer">✕</button></div>}
+      </aside></div>
       <div className="tb-formule">
         <span className="tb-adresse" aria-label="Cellule sélectionnée">{selTexte}</span>
         <span className="tb-fx" aria-hidden="true">fx</span>
@@ -756,8 +761,6 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         </table>
       </div>
       {barreOnglets}
-      {tracer && <TracerPanneau t={tracer} setT={setTracer} cols={colonnesTracables(tracer.p).liste} occupe={occupeTrace} onTracer={lancerTracer} onFermer={() => setTracer(null)}/>}
-      {toast && <div className="tb-toast" role="status"><span>✔ {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer">✕</button></div>}
       <div className="tb-etat" aria-live="polite">
         {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}>⚠ {msg} (cliquer pour fermer)</span>
           : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer">✔ {note}</span>
