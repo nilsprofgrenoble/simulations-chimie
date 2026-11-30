@@ -6,8 +6,9 @@ import {
 } from "./grapheurModele";
 import { imprimerPage, enteteImpression, tableHtml, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
-import { useSession, estEleve } from "../serveur";
+import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
+import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import "./Grapheur.css";
 
@@ -890,24 +891,25 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
 }
 
 // Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte (« Mon grapheur », visible de son professeur)
-function GrapheurLocal({ eleve, onOuvrir }) {
+function GrapheurLocal({ eleve, prof, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(EXEMPLES.beer));
   const statut = useSauvegardePrincipal(etat, eleve);
-  return <GrapheurCorps etat={etat} setEtat={setEtat} entete={eleve ? <>
+  return <GrapheurCorps etat={etat} setEtat={setEtat} entete={prof ? <BarreModeles outil="grapheur" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>
+    <BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/>
     {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre fenêtre est enregistrée dans votre compte : votre professeur peut la consulter.</div>}
   </> : null}/>;
 }
 // Fenêtre partagée : état gardé sur le serveur, modifié à plusieurs
 function GrapheurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/>;
+  const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/><BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la fenêtre partagée…' : 'Cette fenêtre n’est pas disponible.'}</div></div>;
   return <GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/>;
 }
 export function SimulationGrapheur() {
-  const eleve = estEleve(useSession());
+  const session = useSession(), eleve = estEleve(session), prof = estProf(session);
   const [ouvert, setOuvert] = useState(null);   // identifiant de la fenêtre partagée ouverte (null : Mon grapheur)
   if (eleve && ouvert) return <GrapheurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
-  return <GrapheurLocal eleve={eleve} onOuvrir={setOuvert}/>;
+  return <GrapheurLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
 }

@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
-import { useSession, estEleve } from "../serveur";
+import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
+import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml } from "./texteDoc";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
@@ -169,23 +170,24 @@ export function TexteCorps({ etat, setEtat, entete = null }) {
   );
 }
 
-function TexteLocal({ eleve, onOuvrir }) {
+function TexteLocal({ eleve, prof, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, videDoc());
   const statut = useSauvegardePrincipal(etat, eleve, 'texte');
-  return <TexteCorps etat={etat} setEtat={setEtat} entete={eleve ? <>
+  return <TexteCorps etat={etat} setEtat={setEtat} entete={prof ? <BarreModeles outil="texte" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="texte"/>
+    <BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/>
     {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre document est enregistré dans votre compte : votre professeur peut le consulter.</div>}
   </> : null}/>;
 }
 function TextePartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/>;
+  const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/><BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement du document partagé…' : 'Ce document n’est pas disponible.'}</div></div>;
   return <TexteCorps etat={etat} setEtat={setEtat} entete={barre}/>;
 }
 export function SimulationTexte() {
-  const eleve = estEleve(useSession());
+  const session = useSession(), eleve = estEleve(session), prof = estProf(session);
   const [ouvert, setOuvert] = useState(null);
   if (eleve && ouvert) return <TextePartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
-  return <TexteLocal eleve={eleve} onOuvrir={setOuvert}/>;
+  return <TexteLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
 }

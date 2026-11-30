@@ -23,6 +23,13 @@ export const API = {
   supprimer: id => appel('grapheur_supprimer', { p_id: id }),
   lire: id => appel('grapheur_lire', { p_id: id }),
   ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
+  // modèles déposés par l'enseignant (supabase/36-modeles-enseignant.sql)
+  mesClasses: () => appel('grapheur_mes_classes'),
+  deposerModele: (outil, titre, consigne, etat, classes) => appel('grapheur_modele_deposer', { p_outil: outil, p_titre: titre, p_consigne: consigne, p_etat: etat, p_classes: classes }),
+  modelesProf: outil => appel('grapheur_modeles_prof', { p_outil: outil }),
+  retirerModele: id => appel('grapheur_modele_retirer', { p_id: id }),
+  modelesRecus: outil => appel('grapheur_modeles_recus', { p_outil: outil }),
+  prendreModele: id => appel('grapheur_modele_prendre', { p_id: id }),
   listeEleve: (eleve, outil = 'grapheur') => appel('grapheur_liste_eleve', { p_eleve: eleve, p_outil: outil }),
 };
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);

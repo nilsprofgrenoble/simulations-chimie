@@ -1,7 +1,8 @@
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
-import { useSession, estEleve } from "../serveur";
+import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
+import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
 import {
   calculer, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
@@ -466,23 +467,24 @@ export function TableurCorps({ etat, setEtat, entete = null }) {
 }
 
 // Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte
-function TableurLocal({ eleve, onOuvrir }) {
+function TableurLocal({ eleve, prof, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, vide());
   const statut = useSauvegardePrincipal(etat, eleve, 'tableur');
-  return <TableurCorps etat={etat} setEtat={setEtat} entete={eleve ? <>
+  return <TableurCorps etat={etat} setEtat={setEtat} entete={prof ? <BarreModeles outil="tableur" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="tableur"/>
+    <BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/>
     {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre feuille est enregistrée dans votre compte : votre professeur peut la consulter.</div>}
   </> : null}/>;
 }
 function TableurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/>;
+  const barre = <><BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/><BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la feuille partagée…' : 'Cette feuille n’est pas disponible.'}</div></div>;
   return <TableurCorps etat={etat} setEtat={setEtat} entete={barre}/>;
 }
 export function SimulationTableur() {
-  const eleve = estEleve(useSession());
+  const session = useSession(), eleve = estEleve(session), prof = estProf(session);
   const [ouvert, setOuvert] = useState(null);
   if (eleve && ouvert) return <TableurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
-  return <TableurLocal eleve={eleve} onOuvrir={setOuvert}/>;
+  return <TableurLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
 }
