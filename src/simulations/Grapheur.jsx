@@ -787,8 +787,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
 
   return (
     <div className={'gr-racine' + (plein ? ' mo-plein' : '')} ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }} onKeyDown={ev => surToucheHistorique(h, ev)}>
-      {entete}
-      <BarreHistorique h={h} statut={statutSauvegarde}/>
+      <div className="mo-entete">{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></div>
       <div className="tb-menus" role="menubar" aria-label="Menus du grapheur">
         <Menu nom="Fichier" icone="📁" aide="Importer des données, enregistrer, imprimer, exemples">
           <Item ic="📂" t="Importer ou coller des données…" onClick={() => setOuvert(o => ({ ...o, import: true }))}/>
@@ -809,6 +808,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <Item t="Axe y en logarithme" coche={!!etat.logy} onClick={() => maj(() => ({ logy: !etat.logy }))}/>
         </Menu>
         <span className="tb-espace"/>
+        {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)">↶</button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)">↷</button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
         <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Insère le graphique dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
         <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>

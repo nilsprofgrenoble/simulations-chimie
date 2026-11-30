@@ -41,3 +41,14 @@
 /* plein écran générique (Texte, Grapheur) */
 .mo-plein { position: fixed !important; inset: 0; z-index: 1000; overflow: auto; border-radius: 0 !important; margin: 0 !important; max-width: none !important; width: auto !important; box-sizing: border-box; }
 @media print { .mo-barre-format { display: none; } }
+.tb-zoom { display: inline-flex; align-items: center; gap: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; }
+.tb-zoom .tb-bt { min-height: 32px; font-size: 13px; padding: 0 6px; }
+.tb-zoom-val { min-width: 52px; font-variant-numeric: tabular-nums; font-weight: 600; }
+/* plein écran : on retire la barre « Document » et la ligne annuler / rétablir, qui ne servent pas pendant la saisie */
+.mo-plein .mo-entete, .tb-plein .mo-entete { display: none; }
+.mo-plein, .tb-plein { padding: 6px 10px !important; }
+@media (max-width: 560px) {
+  .tb-plein .tb-menus, .mo-plein .tb-menus { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; }
+  .tb-plein .tb-menus > *, .mo-plein .tb-menus > * { flex: none; }
+  .tb-plein .tb-espace, .mo-plein .tb-espace { display: none; }
+}

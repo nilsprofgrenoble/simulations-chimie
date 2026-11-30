@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { PALIERS_ZOOM } from "./zoomOutils";
 import "./menusOutils.css";
 // Éléments d'interface communs au Tableur, au Traitement de texte et au Grapheur : menus, boutons d'icône, plein écran.
 
@@ -23,3 +24,11 @@ export const Item = ({ t, ic, onClick, coche, off, kb, titre }) => <button type=
 export const Titre = ({ t }) => <div className="tb-menu-titre" role="presentation">{t}</div>;
 export const Bt = ({ t, titre, on, actif, off, style, children }) => <button type="button" className={'tb-bt' + (actif ? ' tb-bt-on' : '')} aria-pressed={actif === undefined ? undefined : !!actif} aria-label={(titre || t || '').replace(/\s*\(.*\)$/, '')} title={titre || t} disabled={off} onClick={on} style={style}>{children ?? t}</button>;
 
+
+// ── Zoom (loupe) : réglage propre à l'appareil, gardé dans le navigateur ──
+// Loupe : − 100 % + (le pourcentage ramène à 100 %)
+export const ControleZoom = ({ zoom }) => <span className="tb-zoom" role="group" aria-label="Zoom">
+  <button type="button" className="tb-bt" onClick={zoom.moins} disabled={zoom.z <= PALIERS_ZOOM[0]} aria-label="Zoom arrière" title="Zoom arrière (Ctrl + molette)">🔍−</button>
+  <button type="button" className="tb-bt tb-zoom-val" onClick={zoom.init} aria-label={`Zoom ${Math.round(zoom.z * 100)} % : revenir à 100 %`} title="Revenir à 100 %">{Math.round(zoom.z * 100)} %</button>
+  <button type="button" className="tb-bt" onClick={zoom.plus} disabled={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} aria-label="Zoom avant" title="Zoom avant (Ctrl + molette)">🔍+</button>
+</span>;
