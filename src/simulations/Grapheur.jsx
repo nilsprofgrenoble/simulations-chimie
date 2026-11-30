@@ -494,6 +494,14 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
   const coul = k => COULEURS_COURBES[k % COULEURS_COURBES.length];
   const setCourbe = (ki, p) => maj(e => ({ courbes: (e.courbes || []).map((c, a) => (a === ki ? { ...c, ...p } : c)) }));
   const avecPoints = mode => mode === 'segments' || mode === 'lissee';
+  // La courbe principale est celle que l'on modélise (réticule, tangente, modèles). « Modéliser cette courbe » l'échange avec une courbe ajoutée ;
+  // « Retirer » sur la principale la remplace par la première courbe ajoutée. Les incertitudes et la valeur à lire (liées à l'ancienne ordonnée) sont réinitialisées.
+  const echanger = (ki, retirerAncienne) => maj(e => {
+    const l = e.courbes || [], c = l[ki]; if (!c) return {};
+    const ancienne = { iy: e.iy, place: 'd', mode: e.modeP || 'nuage', pts: e.ptsP ?? true };
+    const reste = l.map((x, a) => (a === ki ? ancienne : x)).filter((x, a) => !(retirerAncienne && a === ki));
+    return { iy: c.iy, iu: -1, yEch: '', modeP: c.mode || 'nuage', ptsP: c.pts ?? true, courbes: reste };
+  });
   return (
     <div className="gr-courbes">
       <div className="gr-courbe-ligne">
@@ -502,6 +510,8 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
         <label className="gr-courbe-champ">Représentation
           <select aria-label="Représentation de la courbe principale" value={modeP} onChange={ev => maj(() => ({ modeP: ev.target.value }))}>{optsMode}</select></label>
         {avecPoints(modeP) && <label className="gr-case"><input type="checkbox" checked={ptsP} onChange={ev => maj(() => ({ ptsP: ev.target.checked }))}/> points visibles</label>}
+        <span className="gr-note">courbe modélisée</span>
+        {courbes.length > 0 && <button onClick={() => echanger(courbes[0].ki, true)} aria-label="Retirer la courbe principale" className="gr-sup" title="Retirer cette courbe : la première courbe ajoutée devient la courbe modélisée">✕</button>}
       </div>
       {courbes.map(c => <div className="gr-courbe-ligne" key={c.ki}>
         <span className="gr-pastille" style={{ background: coul(c.ki + 1) }} aria-hidden="true"/>
@@ -514,6 +524,7 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
         <label className="gr-courbe-champ">Représentation
           <select aria-label={`Représentation de la courbe ajoutée ${c.ki + 1}`} value={c.mode || 'nuage'} onChange={ev => setCourbe(c.ki, { mode: ev.target.value })}>{optsMode}</select></label>
         {avecPoints(c.mode || 'nuage') && <label className="gr-case"><input type="checkbox" checked={c.pts ?? true} onChange={ev => setCourbe(c.ki, { pts: ev.target.checked })}/> points visibles</label>}
+        <button onClick={() => echanger(c.ki, false)} aria-label={`Modéliser la courbe ajoutée ${c.ki + 1}`} style={stylePetitBouton(false, '#7c3aed')} title="Cette courbe devient la courbe principale : réticule, tangente et modèles s’appliquent à elle">📐 Modéliser cette courbe</button>
         <button onClick={() => maj(e => ({ courbes: (e.courbes || []).filter((_, a) => a !== c.ki) }))} aria-label={`Retirer la courbe ajoutée ${c.ki + 1}`} className="gr-sup" title="Retirer cette courbe">✕</button>
       </div>)}
       <div className="gr-ligne-btn">
@@ -760,7 +771,11 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
               {colonnes.some(c => /integ|cumul/.test(c.formule || '')) && <div className="gr-note">Intégrale : méthode des trapèzes à partir du plus petit x, avec la valeur 0 au départ (la constante d’intégration est choisie nulle). La somme cumulée suit l’ordre des lignes.</div>}
               {nc > 2 && <div className="gr-choix-axes">
                 <label>Abscisse : <select value={ix} onChange={ev => maj(e => ({ ix: Number(ev.target.value), bmin: '', bmax: '', sup: (e.sup || []).map(x => ({ ...x, bmin: '', bmax: '' })) }))}>{optionsCol(false)}</select></label>
-                <label>Ordonnée : <select value={iy} onChange={ev => maj(() => ({ iy: Number(ev.target.value) }))}>{optionsCol(false)}</select></label>
+                <label>Ordonnée : <select value={iy} onChange={ev => {
+                  const v = Number(ev.target.value), ki = (etat.courbes || []).findIndex(c => c.iy === v);
+                  if (ki < 0) maj(() => ({ iy: v }));
+                  else maj(e => { const l = e.courbes, c = l[ki]; return { iy: v, modeP: c.mode || 'nuage', ptsP: c.pts ?? true, courbes: l.map((x, a) => (a === ki ? { iy: e.iy, place: x.place || 'd', mode: e.modeP || 'nuage', pts: e.ptsP ?? true } : x)) }; });   // cette grandeur était une courbe ajoutée : on échange les deux
+                }}>{optionsCol(false)}</select></label>
                 <label>Incertitude sur y : <select value={iu} onChange={ev => maj(() => ({ iu: Number(ev.target.value) }))}>{optionsCol(true)}</select></label>
               </div>}
             </details>
