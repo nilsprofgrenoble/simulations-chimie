@@ -1,0 +1,355 @@
+import { useState, useRef, useMemo, useEffect, useCallback } from "react";
+import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
+import { useSession, estEleve } from "../serveur";
+import { BarreEspaces } from "./GrapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
+import {
+  calculer, adresse, nomColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre,
+  LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS,
+} from "./tableurCalculs";
+import "./Grapheur.css";
+import "./Tableur.css";
+
+// ====================================================
+//  TABLEUR (page 324 : réservé à l'administrateur pour l'instant, menu « Outils »)
+//  Une feuille de calcul pour les lycéens : cellules libres (nombres, texte, formules =A1*B1, =SOMME(B2:B9), =PENTE(y;x)…), recopie des formules,
+//  copier-coller depuis un autre tableur, envoi de colonnes vers le grapheur. Moteur : tableurCalculs.js (testé).
+//  Comme le grapheur : « Mon tableur » est enregistré dans le compte de l'élève (visible de son professeur, en lecture seule) et peut être partagé
+//  et modifié en direct avec des camarades de la même classe (grapheurClasse.js, supabase/34-grapheur-classe.sql).
+//  Hypothèses : voir l'aide (priorités, vide = 0, ECARTYPE expérimental, régression non pondérée…) et l'en-tête de tableurCalculs.js.
+// ====================================================
+
+const CLE_OUTIL = 'tableur-outil-v1';
+const CLE_GRAPHEUR = 'grapheur-outil-v1';
+const NB_CELLULES_MAX = 6000, LONG_CELLULE_MAX = 300;
+const vide = () => ({ c: {}, nl: 30, nc: 8, cs: 0 });
+
+const cel = (...ts) => ts;   // lisibilité des exemples
+function depuisExemple(lignes, nl = 30, nc = 8) {
+  const c = {};
+  lignes.forEach((r, l) => r.forEach((t, k) => { if (t !== '' && t !== undefined) c[adresse(k, l)] = t; }));
+  return { c, nl, nc, cs: 0 };
+}
+const EXEMPLES = {
+  etalonnage: { nom: 'Étalonnage : régression, modèle et écarts', etat: () => depuisExemple([
+    cel('C (mmol/L)', 'A', 'A modèle', 'Écart', '', 'Régression linéaire', ''),
+    cel('0,050', '0,112', '=$G$2*A2+$G$3', '=B2-C2', '', 'pente', '=PENTE(B2:B6;A2:A6)'),
+    cel('0,100', '0,218', '=$G$2*A3+$G$3', '=B3-C3', '', 'ordonnée à l’origine', '=ORDONNEE(B2:B6;A2:A6)'),
+    cel('0,200', '0,447', '=$G$2*A4+$G$3', '=B4-C4', '', 'R²', '=COEFDETERM(B2:B6;A2:A6)'),
+    cel('0,300', '0,655', '=$G$2*A5+$G$3', '=B5-C5', '', 'écart-type des écarts', '=ECARTYPE(D2:D6)'),
+    cel('0,400', '0,884', '=$G$2*A6+$G$3', '=B6-C6'),
+  ]) },
+  repetees: { nom: 'Mesures répétées : moyenne, écart-type, incertitude de type A', etat: () => depuisExemple([
+    cel('V (mL)', '', 'Grandeur', 'Valeur'),
+    cel('10,02', '', 'moyenne', '=MOYENNE(A2:A9)'),
+    cel('10,05', '', 'écart-type expérimental s', '=ECARTYPE(A2:A9)'),
+    cel('9,98', '', 'nombre de mesures n', '=NB(A2:A9)'),
+    cel('10,03', '', 'u(moyenne) = s/√n', '=D3/RACINE(D4)'),
+    cel('10,01', '', 'plus petite / plus grande', '=MIN(A2:A9)', '=MAX(A2:A9)'),
+    cel('10,04', '', 'Hypothèses : mesures indépendantes, faites dans les mêmes conditions, dispersion due au seul hasard (incertitude de type A).'),
+    cel('9,99'),
+    cel('10,02'),
+  ]) },
+};
+
+// ── Aides de saisie ────────────────────────────────────────────────────────────────────────────
+const parseNomUnite = t => { const m = /^(.*?)\s*\((.*)\)\s*$/.exec(t); return m ? { nom: m[1].trim(), unite: m[2].trim() } : { nom: t.trim(), unite: '' }; };
+const nomSain = (t, i, deja) => {
+  let n = (t || '').normalize('NFC').replace(/[^A-Za-zÀ-ÿΑ-Ωα-ω0-9_]/g, '_').replace(/^_+|_+$/g, '');
+  if (!n || !/^[A-Za-zÀ-ÿΑ-Ωα-ω_]/.test(n)) n = n ? 'g' + n : nomColonne(i);
+  let k = n, j = 2; while (deja.has(k)) k = n + j++;
+  deja.add(k); return k;
+};
+
+function cellulesUtilisees(c) { return Object.keys(c).length; }
+
+// ── Le tableur lui-même : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
+export function TableurCorps({ etat, setEtat, entete = null }) {
+  const cells = useMemo(() => etat.c || {}, [etat.c]);
+  const nl = Math.min(LIGNES_MAX, Math.max(1, etat.nl || 30)), nc = Math.min(COLONNES_MAX, Math.max(1, etat.nc || 8)), cs = etat.cs || 0;
+  const res = useMemo(() => calculer(cells), [cells]);
+  const [sel, setSel] = useState({ c: 0, l: 0 }), [ancre, setAncre] = useState({ c: 0, l: 0 });
+  const [edit, setEdit] = useState(null);         // { c, l, texte, source: 'cellule' | 'barre' }
+  const [aide, setAide] = useState(false), [msg, setMsg] = useState('');
+  const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
+  const racine = useRef(null), glisse = useRef(false), presse = useRef(null), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
+  const plage = bornesPlage(ancre, sel);
+  const brut = (c, l) => cells[adresse(c, l)] ?? '';
+  const maj = f => setEtat(e => f({ ...e, c: { ...(e.c || {}) } }));
+
+  // ── écriture ──
+  const poser = (e, c, l, texte) => {
+    const t = String(texte).slice(0, LONG_CELLULE_MAX), a = adresse(c, l);
+    if (t.trim() === '') delete e.c[a]; else e.c[a] = t.trim();
+    return e;
+  };
+  const etendre = (e, c, l) => { if (l + 1 > (e.nl || 30)) e.nl = Math.min(LIGNES_MAX, l + 1); if (c + 1 > (e.nc || 8)) e.nc = Math.min(COLONNES_MAX, c + 1); };
+  const valider = (texte, c = sel.c, l = sel.l) => {
+    const dejaLa = cells[adresse(c, l)] !== undefined;
+    if (!dejaLa && String(texte).trim() !== '' && cellulesUtilisees(cells) >= NB_CELLULES_MAX) { setMsg(`La feuille est limitée à ${NB_CELLULES_MAX} cellules remplies.`); setEdit(null); return; }
+    maj(e => poser(e, c, l, texte)); setEdit(null);
+  };
+  const effacerPlage = () => { maj(e => { for (let l = plage.l1; l <= plage.l2; l++) for (let c = plage.c1; c <= plage.c2; c++) delete e.c[adresse(c, l)]; return e; }); };
+
+  // ── déplacement ──
+  const aller = (c, l, etendreSel = false) => {
+    const cc = Math.max(0, Math.min(nc - 1, c)), ll = Math.max(0, Math.min(nl - 1, l));
+    setSel({ c: cc, l: ll }); if (!etendreSel) setAncre({ c: cc, l: ll });
+  };
+  const commencer = (c, l, texte, source = 'cellule') => setEdit({ c, l, texte, source });
+
+  // ── recopie ──
+  const recopier = useCallback((p, cible, direction) => {
+    maj(e => {
+      if (direction === 'bas') {
+        const h = p.l2 - p.l1 + 1, fin = Math.min(cible.l, LIGNES_MAX - 1);
+        for (let l = p.l2 + 1; l <= fin; l++) for (let c = p.c1; c <= p.c2; c++) { const s = p.l1 + ((l - p.l2 - 1) % h); poser(e, c, l, translaterFormule(e.c[adresse(c, s)] ?? '', 0, l - s)); }
+        etendre(e, p.c2, fin);
+      } else {
+        const w = p.c2 - p.c1 + 1, fin = Math.min(cible.c, COLONNES_MAX - 1);
+        for (let c = p.c2 + 1; c <= fin; c++) for (let l = p.l1; l <= p.l2; l++) { const s = p.c1 + ((c - p.c2 - 1) % w); poser(e, c, l, translaterFormule(e.c[adresse(s, l)] ?? '', c - s, 0)); }
+        etendre(e, fin, p.l2);
+      }
+      return e;
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setEtat]);
+  const recopierBas = () => {   // Ctrl+D : la première ligne de la sélection est copiée vers le bas jusqu'à la fin de la sélection
+    if (plage.l2 === plage.l1) { setMsg('Sélectionnez la cellule à recopier et les cellules situées en dessous, puis recopiez vers le bas.'); return; }
+    recopier({ ...plage, l2: plage.l1 }, { c: plage.c2, l: plage.l2 }, 'bas');
+  };
+  const recopierDroite = () => {
+    if (plage.c2 === plage.c1) { setMsg('Sélectionnez la cellule à recopier et les cellules situées à sa droite, puis recopiez vers la droite.'); return; }
+    recopier({ ...plage, c2: plage.c1 }, { c: plage.c2, l: plage.l2 }, 'droite');
+  };
+
+  // ── souris ──
+  useEffect(() => {
+    const fin = () => {
+      glisse.current = false;
+      const r = rempRef.current; rempRef.current = null;
+      if (r) {
+        const p = bornesPlage(ancre, sel), dl = r.cible.l - p.l2, dc = r.cible.c - p.c2;
+        if (dl > 0 && dl >= dc) { recopier(p, { c: p.c2, l: r.cible.l }, 'bas'); setAncre({ c: p.c1, l: p.l1 }); setSel({ c: p.c2, l: Math.min(r.cible.l, LIGNES_MAX - 1) }); }
+        else if (dc > 0) { recopier(p, { c: r.cible.c, l: p.l2 }, 'droite'); setAncre({ c: p.c1, l: p.l1 }); setSel({ c: Math.min(r.cible.c, COLONNES_MAX - 1), l: p.l2 }); }
+        setRemplissage(null);
+      }
+    };
+    window.addEventListener('mouseup', fin);
+    return () => window.removeEventListener('mouseup', fin);
+  }, [ancre, sel, recopier]);
+  const surMousedown = (ev, c, l) => {
+    if (ev.button !== 0) return;
+    if (edit) {
+      const finit = /[=+\-*/^(;:%]$/.test(edit.texte.trim()) && edit.texte.trim()[0] === '=';
+      if (finit) { ev.preventDefault(); setEdit(e => ({ ...e, texte: e.texte + adresse(c, l) })); return; }   // on pointe une cellule dans la formule
+      valider(edit.texte, edit.c, edit.l);
+    }
+    if (ev.shiftKey) setSel({ c, l }); else { setSel({ c, l }); setAncre({ c, l }); glisse.current = true; }
+    racine.current?.focus();
+  };
+  const surEnter = (c, l) => { if (rempRef.current) { rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); } else if (glisse.current) setSel({ c, l }); };
+
+  // ── clavier (hors édition) ──
+  const surClavier = ev => {
+    if (edit) return;
+    if (ev.target !== racine.current) return;
+    const maj_ = ev.shiftKey, ctrl = ev.ctrlKey || ev.metaKey;
+    const k = ev.key;
+    const dep = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+    if (dep) { ev.preventDefault(); aller(sel.c + dep[0], sel.l + dep[1], maj_); return; }
+    if (k === 'Tab') { ev.preventDefault(); aller(sel.c + (maj_ ? -1 : 1), sel.l); return; }
+    if (k === 'Enter' || k === 'F2') { ev.preventDefault(); if (k === 'F2' || !maj_) commencer(sel.c, sel.l, brut(sel.c, sel.l)); else aller(sel.c, sel.l - 1); return; }
+    if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); effacerPlage(); return; }
+    if (ctrl && (k === 'd' || k === 'D')) { ev.preventDefault(); recopierBas(); return; }
+    if (ctrl && (k === 'r' || k === 'R')) { ev.preventDefault(); recopierDroite(); return; }
+    if (ctrl && (k === 'a' || k === 'A')) { ev.preventDefault(); setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); return; }
+    if (!ctrl && !ev.altKey && k.length === 1) { ev.preventDefault(); commencer(sel.c, sel.l, k); }
+  };
+  const copier = ev => {
+    if (edit || (ev.target.tagName === 'INPUT')) return;
+    const t = enTexte(cells, plage); ev.clipboardData.setData('text/plain', t); ev.preventDefault();
+    presse.current = { texte: t, c1: plage.c1, l1: plage.l1 };
+  };
+  const couper = ev => { if (edit || ev.target.tagName === 'INPUT') return; copier(ev); effacerPlage(); };
+  const coller = ev => {
+    if (edit || ev.target.tagName === 'INPUT') return;
+    const t = ev.clipboardData.getData('text/plain'); if (!t) return; ev.preventDefault();
+    const interne = presse.current && presse.current.texte === t.replace(/\n$/, '') ? presse.current : null;
+    const grille = decouperColle(t);
+    const c0 = plage.c1, l0 = plage.l1;
+    if (c0 + Math.max(...grille.map(r => r.length)) > COLONNES_MAX || l0 + grille.length > LIGNES_MAX) setMsg('Une partie des données collées dépasse la taille maximale de la feuille (26 colonnes, 200 lignes) : elle est ignorée.');
+    maj(e => {
+      grille.forEach((r, i) => r.forEach((x, j) => {
+        const c = c0 + j, l = l0 + i; if (c >= COLONNES_MAX || l >= LIGNES_MAX) return;
+        const texte = interne ? translaterFormule(x, c0 - interne.c1, l0 - interne.l1) : x;
+        if (!(e.c[adresse(c, l)] === undefined && cellulesUtilisees(e.c) >= NB_CELLULES_MAX)) poser(e, c, l, texte);
+      }));
+      etendre(e, Math.min(COLONNES_MAX - 1, c0 + Math.max(...grille.map(r => r.length)) - 1), Math.min(LIGNES_MAX - 1, l0 + grille.length - 1));
+      return e;
+    });
+    setAncre({ c: c0, l: l0 }); setSel({ c: Math.min(COLONNES_MAX - 1, c0 + Math.max(...grille.map(r => r.length)) - 1), l: Math.min(LIGNES_MAX - 1, l0 + grille.length - 1) });
+  };
+
+  // ── édition dans la cellule ──
+  useEffect(() => { editCourant.current = edit; }, [edit]);
+  useEffect(() => { if (edit?.source === 'cellule') editRef.current?.focus(); }, [edit?.c, edit?.l, edit?.source]);
+  useEffect(() => { if (!edit) racine.current?.focus({ preventScroll: true }); }, [edit]);
+  const clavierEdition = ev => {
+    if (ev.key === 'Enter') { ev.preventDefault(); const { c, l } = edit; valider(edit.texte, c, l); aller(c, l + (ev.shiftKey ? -1 : 1)); }
+    else if (ev.key === 'Tab') { ev.preventDefault(); const { c, l } = edit; valider(edit.texte, c, l); aller(c + (ev.shiftKey ? -1 : 1), l); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); setEdit(null); }
+  };
+
+  // ── barre de formule ──
+  const contenuBarre = edit ? edit.texte : brut(sel.c, sel.l);
+
+  // ── dimensions ──
+  const ajouterLignes = () => maj(e => { e.nl = Math.min(LIGNES_MAX, (e.nl || 30) + 20); return e; });
+  const ajouterColonne = () => maj(e => { e.nc = Math.min(COLONNES_MAX, (e.nc || 8) + 1); return e; });
+  const toutEffacer = () => { if (window.confirm('Effacer toute la feuille ?')) setEtat(() => vide()); };
+
+  // ── envoi vers le grapheur ──
+  const versGrapheur = () => {
+    const p = plage;
+    if (p.c2 === p.c1 || p.l2 === p.l1) { setMsg('Sélectionnez au moins deux colonnes et deux lignes (avec, en première ligne, les noms des grandeurs, par exemple « C (mmol/L) »).'); return; }
+    const entetes = []; let tousTextes = true;
+    for (let c = p.c1; c <= p.c2; c++) { const t = brut(c, p.l1); if (t === '' || t[0] === '=' || res[adresse(c, p.l1)]?.e || typeof res[adresse(c, p.l1)]?.v === 'number') tousTextes = false; entetes.push(t); }
+    const deja = new Set(), colonnes = [];
+    for (let c = p.c1; c <= p.c2; c++) {
+      const { nom, unite } = tousTextes ? parseNomUnite(entetes[c - p.c1]) : { nom: '', unite: '' };
+      colonnes.push({ nom: nomSain(nom, c, deja), unite });
+    }
+    const lignes = [];
+    for (let l = p.l1 + (tousTextes ? 1 : 0); l <= p.l2; l++) {
+      const r = []; for (let c = p.c1; c <= p.c2; c++) { const x = res[adresse(c, l)]; r.push(x && !x.e ? (typeof x.v === 'number' ? String(x.v).replace('.', ',') : String(x.v)) : ''); }
+      lignes.push(r);
+    }
+    if (!lignes.some(r => r.some(x => x !== ''))) { setMsg('La zone sélectionnée ne contient aucune valeur.'); return; }
+    let existe = false; try { existe = window.localStorage.getItem(CLE_GRAPHEUR) !== null; } catch { /* rien */ }
+    if (existe && !window.confirm('Le grapheur contient déjà un travail sur cet appareil. Le remplacer par la zone sélectionnée du tableur ?')) return;
+    const etatG = { colonnes, lignes, modele: 'aucun', ix: 0, iy: 1, iu: -1, logx: false, logy: false, yEch: '', courbes: [], modeP: 'nuage', ptsP: true, bmin: '', bmax: '' };
+    try { window.localStorage.setItem(CLE_GRAPHEUR, JSON.stringify(etatG)); } catch { setMsg('Impossible de transmettre les données au grapheur (stockage du navigateur indisponible).'); return; }
+    const u = new URL(window.location.href); u.searchParams.set('sim', '124'); u.searchParams.delete('ex');
+    window.location.assign(u.toString());
+  };
+  const telechargerCSV = () => {
+    let dernierL = 0, dernierC = 0;
+    for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; dernierL = Math.max(dernierL, Number(m[2])); dernierC = Math.max(dernierC, m[1].length === 1 ? m[1].charCodeAt(0) - 64 : 26 + 1); }
+    const L = [];
+    for (let l = 0; l < dernierL; l++) { const r = []; for (let c = 0; c < dernierC; c++) { const x = res[adresse(c, l)]; r.push(x ? (x.e ? x.e : typeof x.v === 'number' ? formaterNombre(x.v, 0).replace('−', '-') : `"${String(x.v).replace(/"/g, '""')}"`) : ''); } L.push(r.join(';')); }
+    const blob = new Blob(['﻿' + L.join('\r\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'tableur.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+
+  // ── rendu ──
+  const enPlage = (c, l) => c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2;
+  const apercu = remplissage ? (() => {
+    const dl = remplissage.cible.l - plage.l2, dc = remplissage.cible.c - plage.c2;
+    if (dl > 0 && dl >= dc) return { c1: plage.c1, c2: plage.c2, l1: plage.l2 + 1, l2: remplissage.cible.l };
+    if (dc > 0) return { c1: plage.c2 + 1, c2: remplissage.cible.c, l1: plage.l1, l2: plage.l2 };
+    return null;
+  })() : null;
+  const enApercu = (c, l) => apercu && c >= apercu.c1 && c <= apercu.c2 && l >= apercu.l1 && l <= apercu.l2;
+  const rSel = res[adresse(sel.c, sel.l)];
+  const selTexte = plage.c1 === plage.c2 && plage.l1 === plage.l2 ? adresse(sel.c, sel.l) : `${adresse(plage.c1, plage.l1)}:${adresse(plage.c2, plage.l2)}`;
+
+  return (
+    <div className="gr-racine tb-racine" style={{ ...cardStyle, textAlign: 'left' }}>
+      {entete}
+      <div className="gr-haut">
+        <select aria-label="Charger un exemple" value="" onChange={ev => { const k = ev.target.value; if (k === 'vide') setEtat(() => vide()); else if (EXEMPLES[k]) setEtat(() => EXEMPLES[k].etat()); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); }} className="gr-select">
+          <option value="">Charger un exemple…</option>
+          {Object.entries(EXEMPLES).map(([k, ex]) => <option key={k} value={k}>{ex.nom}</option>)}
+          <option value="vide">Feuille vide</option>
+        </select>
+        <button className="gr-bascule gr-aide-btn" aria-expanded={aide} onClick={() => setAide(a => !a)}>? Aide</button>
+      </div>
+      {aide && <div className="gr-aide">
+        <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
+        <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
+        <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis « ↓ Recopier » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
+        <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV.</p>
+        <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
+        <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
+        <p><strong>Grapheur</strong> : sélectionnez une zone (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis « 📈 Tracer dans le grapheur ».</p>
+      </div>}
+      <div className="tb-barre">
+        <button onClick={recopierBas} style={stylePetitBouton(false, '#1a7abf')} title="Ctrl+D">↓ Recopier</button>
+        <button onClick={recopierDroite} style={stylePetitBouton(false, '#1a7abf')} title="Ctrl+R">→ Recopier</button>
+        <button onClick={effacerPlage} style={stylePetitBouton(false, '#475569')}>Effacer la sélection</button>
+        <button onClick={ajouterLignes} disabled={nl >= LIGNES_MAX} style={stylePetitBouton(false, '#475569')}>+ 20 lignes</button>
+        <button onClick={ajouterColonne} disabled={nc >= COLONNES_MAX} style={stylePetitBouton(false, '#475569')}>+ Colonne</button>
+        <label className="tb-aff">Affichage
+          <select value={cs} onChange={ev => setEtat(e => ({ ...e, cs: Number(ev.target.value) }))} className="gr-select" aria-label="Chiffres significatifs affichés">
+            <option value={0}>automatique</option>{[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} chiffres significatifs</option>)}
+          </select></label>
+        <button onClick={versGrapheur} style={stylePetitBouton(true, '#1d4ed8')}>📈 Tracer dans le grapheur</button>
+        <button onClick={telechargerCSV} style={stylePetitBouton(false, '#475569')}>⬇ CSV</button>
+        <button onClick={toutEffacer} style={stylePetitBouton(false, '#b91c1c')}>🗑 Tout effacer</button>
+      </div>
+      <div className="tb-formule">
+        <span className="tb-adresse" aria-label="Cellule sélectionnée">{selTexte}</span>
+        <span className="tb-fx" aria-hidden="true">fx</span>
+        <input className="gr-in tb-champ" aria-label="Contenu de la cellule" value={contenuBarre} spellCheck={false} autoComplete="off"
+          onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
+          onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
+          onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
+      </div>
+      <div className="tb-zone" ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+        onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
+        <table className="tb-table">
+          <thead><tr>
+            <th className="tb-coin" onClick={() => { setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); }} title="Tout sélectionner"/>
+            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + (c >= plage.c1 && c <= plage.c2 ? ' tb-entete-sel' : '')} onClick={() => { setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); }}>{nomColonne(c)}</th>)}
+          </tr></thead>
+          <tbody>
+            {Array.from({ length: nl }, (_, l) => <tr key={l}>
+              <th className={'tb-entete tb-num' + (l >= plage.l1 && l <= plage.l2 ? ' tb-entete-sel' : '')} onClick={() => { setAncre({ c: 0, l }); setSel({ c: nc - 1, l }); }}>{l + 1}</th>
+              {Array.from({ length: nc }, (_, c) => {
+                const a = adresse(c, l), r = res[a], actif = sel.c === c && sel.l === l, enEdition = edit && edit.c === c && edit.l === l && edit.source === 'cellule';
+                const classes = ['tb-cel', enPlage(c, l) ? 'tb-dans' : '', actif ? 'tb-actif' : '', enApercu(c, l) ? 'tb-apercu' : '', r?.e ? 'tb-err' : typeof r?.v === 'number' ? 'tb-nombre' : ''].join(' ');
+                const derniere = c === plage.c2 && l === plage.l2 && !edit;
+                return <td key={c} role="gridcell" aria-selected={enPlage(c, l)} aria-label={a} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
+                  onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
+                  {enEdition
+                    ? <input ref={editRef} className="tb-saisie" value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
+                        onBlur={() => { const e = editCourant.current; if (e && e.c === c && e.l === l && e.source === 'cellule') valider(e.texte, c, l); }}/>
+                    : <span>{r ? (cs === 0 && typeof r.v === 'number' && !r.e && cells[a] && cells[a][0] !== '=' ? String(cells[a]).trim().replace(/\./g, ',').replace(/^-/, '−') : affichage(r, cs)) : ''}</span>}
+                  {derniere && <span className="tb-poignee" onMouseDown={ev => { ev.stopPropagation(); ev.preventDefault(); rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); }} title="Tirer pour recopier"/>}
+                </td>;
+              })}
+            </tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div className="tb-etat" aria-live="polite">
+        {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}>⚠ {msg} (cliquer pour fermer)</span>
+          : rSel?.e ? <span className="tb-avert"><b>{rSel.e}</b> — {rSel.d}</span> : null}
+      </div>
+      <p className="gr-note">{cellulesUtilisees(cells)} cellule{cellulesUtilisees(cells) > 1 ? 's' : ''} remplie{cellulesUtilisees(cells) > 1 ? 's' : ''} · {nl} lignes × {nc} colonnes</p>
+    </div>
+  );
+}
+
+// Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte
+function TableurLocal({ eleve, onOuvrir }) {
+  const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, vide());
+  const statut = useSauvegardePrincipal(etat, eleve, 'tableur');
+  return <TableurCorps etat={etat} setEtat={setEtat} entete={eleve ? <>
+    <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="tableur"/>
+    {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre feuille est enregistrée dans votre compte : votre professeur peut la consulter.</div>}
+  </> : null}/>;
+}
+function TableurPartage({ id, onOuvrir }) {
+  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const barre = <BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/>;
+  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement de la feuille partagée…' : 'Cette feuille n’est pas disponible.'}</div></div>;
+  return <TableurCorps etat={etat} setEtat={setEtat} entete={barre}/>;
+}
+export function SimulationTableur() {
+  const eleve = estEleve(useSession());
+  const [ouvert, setOuvert] = useState(null);
+  if (eleve && ouvert) return <TableurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
+  return <TableurLocal eleve={eleve} onOuvrir={setOuvert}/>;
+}

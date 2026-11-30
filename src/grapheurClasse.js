@@ -1,0 +1,114 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import { rest } from "./serveur";
+import { fusionner } from "./grapheurFusion";
+
+// ====================================================
+//  GRAPHEUR ET TABLEUR « DE CLASSE » (paramètre « outil ») : enregistrement de la fenêtre de l'élève (vue du professeur), fenêtres partagées entre camarades de la classe.
+//  Côté serveur : supabase/34-grapheur-classe.sql (aucun accès direct aux tables, tout passe par des fonctions qui vérifient les droits).
+//  Hypothèses de travail (explicites) :
+//   • « Mon grapheur » est enregistré automatiquement (quelques secondes après chaque modification) ; le professeur voit le dernier état enregistré ;
+//   • le professeur ne fait que lire : ce qu'il manipule dans la fenêtre d'un élève reste dans son navigateur ;
+//   • une fenêtre partagée se synchronise toutes les ~2,5 s ; deux modifications simultanées sont fusionnées (voir grapheurFusion.js) ;
+//   • on ne partage qu'avec des camarades de sa classe (le serveur le vérifie) ; hors connexion ou sans le script SQL, le grapheur marche en local.
+// ====================================================
+
+const appel = (nom, corps = {}) => rest(`rpc/${nom}`, { method: 'POST', corps });
+export const API = {
+  sauverPrincipal: (etat, outil = 'grapheur') => appel('grapheur_sauver_principal', { p_etat: etat, p_outil: outil }),
+  creer: (titre, etat, outil = 'grapheur') => appel('grapheur_creer', { p_titre: titre, p_etat: etat, p_outil: outil }),
+  liste: (outil = 'grapheur') => appel('grapheur_liste', { p_outil: outil }),
+  camarades: () => appel('grapheur_camarades'),
+  inviter: (id, identifiant) => appel('grapheur_inviter', { p_id: id, p_identifiant: identifiant }),
+  retirer: (id, identifiant = null) => appel('grapheur_retirer', { p_id: id, p_identifiant: identifiant }),
+  supprimer: id => appel('grapheur_supprimer', { p_id: id }),
+  lire: id => appel('grapheur_lire', { p_id: id }),
+  ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
+  listeEleve: (eleve, outil = 'grapheur') => appel('grapheur_liste_eleve', { p_eleve: eleve, p_outil: outil }),
+};
+const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export const TAILLE_MAX = 150000;
+
+// ── « Mon grapheur » : copie automatique dans le compte de l'élève ──
+export function useSauvegardePrincipal(etat, actif, outil = 'grapheur') {
+  const dernier = useRef(null), indispo = useRef(false);
+  const [statut, setStatut] = useState('');
+  useEffect(() => {
+    if (!actif || indispo.current) return undefined;
+    const brut = JSON.stringify(etat);
+    if (brut === dernier.current || brut.length > TAILLE_MAX) return undefined;
+    const t = setTimeout(async () => {
+      try { await API.sauverPrincipal(etat, outil); dernier.current = brut; setStatut('ok'); }
+      catch (e) { if (e.statut === 404) indispo.current = true; setStatut('echec'); }
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [etat, actif, outil]);
+  return statut;   // '' : rien d'envoyé, 'ok' : enregistré, 'echec' : pas enregistré (hors ligne, ou script SQL absent)
+}
+
+// ── Une fenêtre partagée : état local + synchronisation avec le serveur ──
+export function useEspacePartage(id) {
+  const [etat, setEtatBrut] = useState(null), [meta, setMeta] = useState(null), [statut, setStatut] = useState('chargement');
+  const r = useRef({ base: null, local: null, version: 0, sale: false, envoi: false, timer: null, vivant: true });
+  const adopter = useCallback((rep, fusion) => {
+    const s = r.current;
+    if (fusion) s.local = fusionner(s.base, s.local, rep.etat); else s.local = rep.etat;
+    s.base = rep.etat; s.version = rep.version;
+    setEtatBrut(s.local);
+  }, []);
+  const pousser = useCallback(async () => {
+    const s = r.current;
+    if (s.envoi || !s.sale) return;
+    s.envoi = true;
+    try {
+      for (let essai = 0; essai < 5 && s.sale && s.vivant; essai++) {
+        const envoye = s.local;
+        const rep = await API.ecrire(id, s.version, envoye);
+        if (!s.vivant) return;
+        if (rep.ok) { s.version = rep.version; s.base = envoye; s.sale = !egal(s.local, envoye); setStatut(s.sale ? 'envoi' : 'ok'); }
+        else { adopter(rep, true); setStatut('fusion'); }   // l'autre élève a écrit entre-temps : on fusionne puis on réessaie
+      }
+    } catch { setStatut('hors-ligne'); }
+    finally { s.envoi = false; }
+  }, [id, adopter]);
+  const planifier = useCallback(() => { clearTimeout(r.current.timer); r.current.timer = setTimeout(pousser, 600); }, [pousser]);
+
+  useEffect(() => {
+    const s = r.current; s.vivant = true;
+    let arret = false;
+    const charger = async () => {
+      try {
+        const rep = await API.lire(id);
+        if (arret) return;
+        if (!rep) { setStatut('inaccessible'); return; }
+        s.base = rep.etat; s.local = rep.etat; s.version = rep.version; s.sale = false;
+        setEtatBrut(rep.etat); setMeta(rep); setStatut('ok');
+      } catch { if (!arret) setStatut('hors-ligne'); }
+    };
+    charger();
+    const veille = setInterval(async () => {
+      if (document.hidden || s.version === 0) return;
+      try {
+        const rep = await API.lire(id);
+        if (arret || !rep) return;
+        setMeta(rep);
+        if (rep.version > s.version) {
+          if (!s.sale && !s.envoi) { adopter(rep, false); setStatut('ok'); }
+          else { adopter(rep, true); planifier(); }
+        }
+      } catch { /* on réessaie au prochain passage */ }
+    }, 2500);
+    return () => { arret = true; s.vivant = false; clearInterval(veille); clearTimeout(s.timer); if (s.sale) API.ecrire(id, s.version, s.local).catch(() => {}); };
+  }, [id, adopter, planifier]);
+
+  const setEtat = useCallback(f => {
+    const s = r.current;
+    if (s.local === null) return;
+    s.local = typeof f === 'function' ? f(s.local) : f; s.sale = true;
+    setEtatBrut(s.local); setStatut('envoi'); planifier();
+  }, [planifier]);
+  return { etat, setEtat, meta, statut };
+}
+
+const TEXTE_STATUT = { chargement: 'Chargement…', ok: '✔ enregistré', envoi: 'Enregistrement…', fusion: 'Fusion avec la modification d’un camarade…', 'hors-ligne': '⚠ hors ligne : vos modifications seront envoyées au retour du réseau', inaccessible: '⚠ fenêtre introuvable ou accès retiré' };
+export const texteStatut = s => TEXTE_STATUT[s] || '';
+

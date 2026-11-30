@@ -50,4 +50,71 @@ const l = echelleLog(3, 800); q(l.min === 0 && l.max === 3, 'bornes log'); q(l.g
 q(echelleLog(0, 5) === null && echelleLog(-1, 5) === null, 'log refuse ≤ 0');
 // Tangente
 pres(penteLocale([0, 1, 2, 3], [0, 1, 4, 9], 1), 2, 1e-12, 'pente locale (x²) en 1 = (4−0)/2'); pres(penteFonction(v => v * v, 3), 6, 1e-6, 'dérivée');
+
+// Courbes : segments, courbe lissée, plage de points
+{
+  const { valeurSegments, courbeLissee, restreindre, trierPoints } = await import('./grapheurCalculs.js');
+  const t = trierPoints([3, 1, 2], [30, 10, 20]); q(t.x.join() === '1,2,3' && t.y.join() === '10,20,30', 'tri des points');
+  pres(valeurSegments([0, 2, 4], [0, 4, 0], 1), 2, 1e-12, 'segments : milieu du premier intervalle');
+  pres(valeurSegments([4, 0, 2], [0, 0, 4], 3), 2, 1e-12, 'segments : points non triés');
+  q(valeurSegments([0, 2], [0, 4], 3) === null && valeurSegments([0, 2], [0, 4], -1) === null, 'segments : null hors de la plage');
+  // lissée : passe par les points, ne dépasse pas (monotone) et ne déraille pas sur un palier
+  const X = [0, 1, 2, 3, 4], Y = [0, 1, 1, 5, 6];
+  const L = courbeLissee(X, Y, 10);
+  X.forEach((xv, i) => q(L.some(p => Math.abs(p.x - xv) < 1e-12 && Math.abs(p.y - Y[i]) < 1e-9), 'lissée : passe par le point ' + i));
+  q(L.every((p, k) => k === 0 || p.y >= L[k - 1].y - 1e-9), 'lissée : reste croissante pour des données croissantes');
+  q(L.every(p => p.y >= -1e-9 && p.y <= 6 + 1e-9), 'lissée : pas de dépassement');
+  q(courbeLissee([1, 2], [3, 4]).length === 2, 'lissée : moins de 3 points → les points eux-mêmes');
+  // plage : bornes dans le désordre, bornes absentes
+  const s = { x: [1, 2, 3, 4, 5], y: [1, 2, 3, 4, 5], u: [0, 0, 0, 0, 0], lig: [0, 1, 2, 3, 4] };
+  let r = restreindre(s, 2, 4); q(r.sous.x.join() === '2,3,4' && r.dedans.join() === 'false,true,true,true,false' && r.active, 'plage [2 ; 4]');
+  r = restreindre(s, 4, 2); q(r.sous.x.join() === '2,3,4', 'plage : bornes inversées');
+  r = restreindre(s, NaN, 3); q(r.sous.x.join() === '1,2,3', 'plage : seulement une borne haute');
+  r = restreindre(s, NaN, NaN); q(r.sous.x.length === 5 && !r.active, 'plage : aucune borne = tous les points');
+  r = restreindre(s, 2, 4); q(r.sous.lig.join() === '1,2,3', 'plage : indices de lignes conservés');
+}
+
+// Fonctions de colonne : dérivée, intégrale, cumul, moyenne…
+{
+  const col = (formule, cols, lig) => evaluerColonnes([...cols, { nom: 'R', unite: '', formule }], lig).valeurs[cols.length];
+  const base = [{ nom: 't', unite: 's' }, { nom: 'y', unite: '' }];
+  // y = t² : dérivée centrée exacte à l'intérieur (2t), différence avant / arrière aux extrémités ; intégrale trapèzes
+  const lig = [0, 1, 2, 3, 4].map(t => [String(t), String(t * t)]);
+  const d = col('deriv(y ; t)', base, lig);
+  [2, 4, 6].forEach((v, k) => pres(d[k + 1], v, 1e-12, 'dérivée centrée de t²'));
+  pres(d[0], 1, 1e-12, 'dérivée : différence avant au début'); pres(d[4], 7, 1e-12, 'dérivée : différence arrière à la fin');
+  const d2 = col('deriv2(y ; t)', base, lig); pres(d2[2], 2, 1e-12, 'dérivée seconde de t²'); q(Number.isNaN(d2[0]) && Number.isNaN(d2[4]), 'dérivée seconde : extrémités vides');
+  const I = col('integ(y ; t)', base, lig); pres(I[0], 0, 1e-12, 'intégrale : 0 au départ'); pres(I[2], 0.5 + 2.5, 1e-12, 'intégrale trapèzes de t² entre 0 et 2'); pres(I[4], 0.5 + 2.5 + 6.5 + 12.5, 1e-12, 'intégrale jusqu\'à 4');
+  // lignes dans le désordre, séparateur « , » et lignes vides
+  const desordre = col('deriv(y,t)', base, [['2', '4'], ['0', '0'], ['', ''], ['1', '1']]);
+  pres(desordre[0], 3, 1e-12, 'dérivée : tri par x'); q(Number.isNaN(desordre[2]), 'dérivée : ligne vide ignorée');
+  pres(col('integ(2*y ; t)', base, lig)[4], 2 * 22, 1e-12, 'argument = expression');
+  pres(col('deriv(integ(y ; t) ; t)', base, lig)[2], 4.5, 1e-9, 'fonctions imbriquées (dérivée centrée de l\'intégrale = moyenne des demi-sommes voisines)');
+  pres(col('cumul(y)', base, lig)[4], 30, 1e-12, 'cumul'); pres(col('moy(y)', base, lig)[0], 6, 1e-12, 'moyenne'); pres(col('y - moy(y)', base, lig)[4], 10, 1e-12, 'écart à la moyenne');
+  pres(col('ecart(y)', base, lig)[0], Math.sqrt(174 / 4), 1e-12, 'écart-type expérimental'); pres(col('max(y)-min(y)', base, lig)[0], 16, 1e-12, 'étendue');
+  pres(col('lisse(y)', base, lig)[2], 14 / 3, 1e-12, 'moyenne sur 3 points'); pres(col('lisse(y)', base, lig)[0], 0.5, 1e-12, 'lissage au bord');
+  q(!compilerFormule('deriv(y)', ['y', 't']).ok && !compilerFormule('deriv(y ; t ; t)', ['y', 't']).ok, 'mauvais nombre d\'arguments refusé');
+  q(!compilerFormule('moy(z)', ['y']).ok, 'colonne inconnue dans une fonction de colonne refusée');
+  q(Number.isNaN(compilerFormule('moy(y)', ['y']).evaluer({ y: 1 })), 'sans tableau, une fonction de colonne ne renvoie rien');
+}
+
+// Lissage : moyenne glissante, médiane, Savitzky-Golay
+{
+  const col = (formule, cols, lig) => evaluerColonnes([...cols, { nom: 'R', unite: '', formule }], lig).valeurs[cols.length];
+  const base = [{ nom: 't', unite: 's' }, { nom: 'y', unite: '' }];
+  const lig = [0, 1, 2, 3, 4].map(t => [String(t), String(t * t)]);
+  pres(col('lisse(y ; 5)', base, lig)[2], 6, 1e-12, 'moyenne glissante sur 5 points'); pres(col('lisse(y ; 2)', base, lig)[2], 14 / 3, 1e-12, 'fenêtre paire augmentée de 1 (3 points)');
+  pres(col('lisse(y ; 1)', base, lig)[3], 9, 1e-12, 'fenêtre de 1 point : données inchangées');
+  const bruit = [['0', '1'], ['1', '2'], ['2', '100'], ['3', '4'], ['4', '5']];
+  pres(col('mediane(y)', base, bruit)[2], 4, 1e-12, 'médiane : une valeur aberrante est écartée'); pres(col('mediane(y ; 5)', base, bruit)[2], 4, 1e-12, 'médiane sur 5 points');
+  // Savitzky-Golay : reproduit exactement une parabole, même avec un pas irrégulier ; réduit le bruit d'une droite
+  const irr = [0, 0.3, 1, 1.4, 2.5, 3, 4.2].map(t => [String(t), String(2 * t * t - t + 1)]);
+  const sg = col('savgol(y ; t ; 5)', base, irr); irr.forEach((l, i) => pres(sg[i], 2 * Number(l[0]) ** 2 - Number(l[0]) + 1, 1e-9, 'savgol exact sur une parabole, point ' + i));
+  const droite = Array.from({ length: 21 }, (_, i) => [String(i), String(3 * i + (i % 2 ? 0.5 : -0.5))]);
+  const brut = droite.map(l => Number(l[1]) - 3 * Number(l[0])), lisseSg = col('savgol(y ; t ; 7)', base, droite).map((v, i) => v - 3 * i);
+  const rms = a => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+  q(rms(lisseSg) < 0.5 * rms(brut), 'savgol : le bruit est réduit');
+  q(Number.isNaN(col('savgol(y ; t ; 5)', base, [['0', '1'], ['1', '2']])[0]), 'savgol : trop peu de points');
+  q(!compilerFormule('savgol(y)', ['y', 't']).ok && !compilerFormule('lisse(y ; 3 ; 3)', ['y']).ok, 'mauvais nombre d\'arguments refusé (lissage)');
+}
 console.log(`grapheurCalculs : ${ok} vérifications réussies`);

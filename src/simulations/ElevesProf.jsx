@@ -1,12 +1,14 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { KIT, stylePetitBouton } from "../commun";
 import { lireDevoirs } from "../devoirsServeur";
 import { suiviClasse } from "../devoirs";
 import { agreger, formatDuree, formatDate } from "./Compte";
 import { ACCENT, ACCENT_CLAIR } from "../theme";
 import { estSimulation, estDefi, tempsParSimulation } from "../suivi";
-import { rest } from "../serveur";
+import { rest, getSession } from "../serveur";
 import { signauxSuspects } from "../classement";
+
+const GrapheurEleveProf = lazy(() => import('./GrapheurEleveProf'));   // chargé seulement quand le professeur ouvre le grapheur d'un élève
 
 // Vue « Élèves » du suivi professeur : une carte par élève, dans l'ordre
 // temps passé sur le site → devoirs faits → dernière activité ; le détail (exercices, défis, essais…) se déplie.
@@ -21,7 +23,8 @@ const statut = j => (j === null ? { t: 'Jamais venu', c: GRIS } : j <= 7 ? { t: 
 const TRIS = [['temps', 'Temps passé'], ['devoirs', 'Devoirs faits'], ['activite', 'Dernière activité'], ['id', 'Identifiant']];
 
 export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, onReinitialiser, onSupprimer, onApercu }) {
-  const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null);
+  const admin = !!getSession()?.admin;   // grapheur et tableur : en préparation, visibles du seul administrateur
+  const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null), [vue, setVue] = useState(null);   // « grapheur:<id élève> » ou « tableur:<id élève> » : outil de l'élève ouvert par le professeur
   const [classement, setClassement] = useState(null), [msgClassement, setMsgClassement] = useState('');   // user_id → { classement, exclu } (null : script SQL 13 pas encore exécuté)
   useEffect(() => {
     let vivant = true;
@@ -157,9 +160,14 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                   {msgClassement && <div role="alert" style={{ color: '#b91c1c', fontSize: 13, marginTop: 6 }}>{msgClassement}</div>}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                     {onApercu && <button onClick={() => onApercu(x.e.user_id)} style={stylePetitBouton(false, '#1f7a72')}>👁 Voir comme cet élève</button>}
+                    {admin && <>
+                    <button onClick={() => setVue(g => (g === `grapheur:${x.e.user_id}` ? null : `grapheur:${x.e.user_id}`))} aria-expanded={vue === `grapheur:${x.e.user_id}`} style={stylePetitBouton(vue === `grapheur:${x.e.user_id}`, '#1a7abf')}>📈 Grapheur de l’élève</button>
+                    <button onClick={() => setVue(g => (g === `tableur:${x.e.user_id}` ? null : `tableur:${x.e.user_id}`))} aria-expanded={vue === `tableur:${x.e.user_id}`} style={stylePetitBouton(vue === `tableur:${x.e.user_id}`, '#15803d')}>🧮 Tableur de l’élève</button>
+                    </>}
                     <button onClick={() => onReinitialiser(x.e.identifiant)} style={stylePetitBouton(false, '#475569')}>🔑 Nouveau mot de passe</button>
                     {proprio && <button onClick={() => onSupprimer(x.e.identifiant)} style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer le compte</button>}
                   </div>
+                  {admin && vue && vue.endsWith(`:${x.e.user_id}`) && <div style={{ marginTop: 10 }}><Suspense fallback={<div style={{ fontSize: 13.5 }}>Chargement…</div>}><GrapheurEleveProf key={vue} eleve={x.e.user_id} identifiant={x.e.identifiant} outil={vue.split(':')[0]}/></Suspense></div>}
                 </div>)}
             </div>);
         })}
