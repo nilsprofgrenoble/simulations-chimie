@@ -294,7 +294,54 @@ function HistogrammeMesures() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures };
+// ── Terminale générale : courbes de titrage, décroissance, spectre IR ──
+const AxesV = ({ ticks, y = 200, x0 = 50, pas = 17.5, titre = 'V (mL)' }) => <g>
+  <line x1={x0} y1={y} x2={x0 + 20 * pas + 20} y2={y} stroke={MUR} strokeWidth="3" /><line x1={x0} y1="30" x2={x0} y2={y} stroke={MUR} strokeWidth="3" />
+  {ticks.map(t => <g key={t}><line x1={x0 + t * pas} y1={y} x2={x0 + t * pas} y2={y + 6} stroke={MUR} strokeWidth="2.5" /><Texte x={x0 + t * pas} y={y + 24} taille={14}>{t}</Texte></g>)}
+  <Texte x={x0 + 10 * pas} y={y + 44} c={GRIS} taille={13}>{titre}</Texte>
+</g>;
+function TitrageConductimetrique() {
+  return (
+    <Cadre hauteur={250} titre="Courbe d’un titrage conductimétrique : la conductivité σ, en ordonnée, en fonction du volume V de réactif titrant versé en mL, de 0 à 20 mL. La courbe est formée de deux segments de droite : elle décroît d’abord, change de pente, puis croît.">
+      <AxesV ticks={[0, 5, 10, 15, 20]} />
+      <polyline points="50,60 260,152 400,100" fill="none" stroke={COTE} strokeWidth="3.5" strokeLinejoin="round" />
+      <Texte x={20} y={24} c={GRIS} taille={13} anchor="start">σ</Texte>
+    </Cadre>);
+}
+function TitragePh() {
+  const pts = []; for (let V = 0; V <= 20; V += 0.25) { const pH = 7 + 5.6 * Math.tanh((V - 12) / 1.3) + (V - 12) * 0.03; pts.push(`${50 + V * 17.5},${200 - pH * 12}`); }
+  return (
+    <Cadre hauteur={250} titre="Courbe d’un titrage pH-métrique : le pH, en ordonnée de 0 à 14, en fonction du volume V de base versé en mL de 0 à 20. Le pH augmente lentement, subit un saut brusque, puis se stabilise.">
+      <AxesV ticks={[0, 5, 10, 15, 20]} />
+      {[0, 4, 8, 12].map(k => <g key={k}><line x1="46" y1={200 - k * 12} x2="410" y2={200 - k * 12} stroke="#e2e8f0" strokeWidth="1.5" /><Texte x={34} y={205 - k * 12} taille={13} c={GRIS}>{k}</Texte></g>)}
+      <polyline points={pts.join(' ')} fill="none" stroke={COTE} strokeWidth="3.5" strokeLinejoin="round" />
+      <Texte x={20} y={24} c={GRIS} taille={13} anchor="start">pH</Texte>
+    </Cadre>);
+}
+function CourbeDecroissance() {
+  const pts = []; for (let t = 0; t <= 40; t += 1) pts.push(`${50 + t * 8.5},${200 - 160 * Math.exp(-Math.LN2 * t / 8)}`);
+  return (
+    <Cadre hauteur={250} titre="Décroissance exponentielle : la fraction de noyaux radioactifs restants N sur N0, en ordonnée de 0 à 1, en fonction du temps t en jours, de 0 à 40 jours.">
+      <line x1="50" y1="200" x2="410" y2="200" stroke={MUR} strokeWidth="3" /><line x1="50" y1="30" x2="50" y2="200" stroke={MUR} strokeWidth="3" />
+      {[0, 10, 20, 30, 40].map(t => <g key={t}><line x1={50 + t * 8.5} y1="200" x2={50 + t * 8.5} y2="206" stroke={MUR} strokeWidth="2.5" /><Texte x={50 + t * 8.5} y={224} taille={14}>{t}</Texte></g>)}
+      {[0, 0.25, 0.5, 0.75, 1].map(f => <g key={f}><line x1="46" y1={200 - f * 160} x2="410" y2={200 - f * 160} stroke={f === 0.5 ? '#94a3b8' : '#e2e8f0'} strokeWidth="1.5" strokeDasharray={f === 0.5 ? '6 4' : ''} /><Texte x={30} y={205 - f * 160} taille={13} c={GRIS}>{String(f).replace('.', ',')}</Texte></g>)}
+      <polyline points={pts.join(' ')} fill="none" stroke={COTE} strokeWidth="3.5" />
+      <Texte x={215} y={246} c={GRIS} taille={13}>t (jours)</Texte><Texte x={20} y={20} c={GRIS} taille={13} anchor="start">N / N₀</Texte>
+    </Cadre>);
+}
+function SpectreIR() {
+  const bandes = [[3000, 330, 0.55], [1710, 40, 0.9], [1250, 50, 0.45], [2900, 40, 0.25]];
+  const pts = []; for (let k = 4000; k >= 600; k -= 10) { let d = 0; for (const [c, w, a] of bandes) d += a * Math.exp(-Math.pow((k - c) / w, 2)); pts.push(`${30 + (4000 - k) / 3400 * 380},${30 + 140 * Math.min(d, 0.95)}`); }
+  return (
+    <Cadre hauteur={250} titre="Spectre infrarouge d’un composé organique : transmittance en ordonnée, nombre d’onde de 4000 à 600 cm moins 1 en abscisse, décroissant de gauche à droite. Une bande large apparaît entre 3300 et 2500, une bande fine et profonde vers 1710, une bande moyenne vers 1250.">
+      <line x1="30" y1="30" x2="30" y2="180" stroke={MUR} strokeWidth="3" /><line x1="30" y1="30" x2="410" y2="30" stroke={MUR} strokeWidth="3" />
+      {[4000, 3000, 2000, 1500, 1000].map(k => <g key={k}><line x1={30 + (4000 - k) / 3400 * 380} y1="30" x2={30 + (4000 - k) / 3400 * 380} y2="24" stroke={MUR} strokeWidth="2.5" /><Texte x={30 + (4000 - k) / 3400 * 380} y={16} taille={13}>{k}</Texte></g>)}
+      <polyline points={pts.join(' ')} fill="none" stroke={COTE} strokeWidth="3" strokeLinejoin="round" />
+      <Texte x={220} y={206} c={GRIS} taille={13}>nombre d’onde (cm⁻¹) — transmittance : 100 % en haut</Texte>
+    </Cadre>);
+}
+
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {
