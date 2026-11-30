@@ -163,6 +163,7 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                     {admin && <>
                     <button onClick={() => setVue(g => (g === `grapheur:${x.e.user_id}` ? null : `grapheur:${x.e.user_id}`))} aria-expanded={vue === `grapheur:${x.e.user_id}`} style={stylePetitBouton(vue === `grapheur:${x.e.user_id}`, '#1a7abf')}>📈 Grapheur de l’élève</button>
                     <button onClick={() => setVue(g => (g === `tableur:${x.e.user_id}` ? null : `tableur:${x.e.user_id}`))} aria-expanded={vue === `tableur:${x.e.user_id}`} style={stylePetitBouton(vue === `tableur:${x.e.user_id}`, '#15803d')}>🧮 Tableur de l’élève</button>
+                    <button onClick={() => setVue(g => (g === `texte:${x.e.user_id}` ? null : `texte:${x.e.user_id}`))} aria-expanded={vue === `texte:${x.e.user_id}`} style={stylePetitBouton(vue === `texte:${x.e.user_id}`, '#7c3aed')}>📝 Document de l’élève</button>
                     </>}
                     <button onClick={() => onReinitialiser(x.e.identifiant)} style={stylePetitBouton(false, '#475569')}>🔑 Nouveau mot de passe</button>
                     {proprio && <button onClick={() => onSupprimer(x.e.identifiant)} style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer le compte</button>}

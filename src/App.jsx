@@ -308,6 +308,7 @@ const SimulationLaserMaze = paresseux(() => import("./simulations/JeuLaserMaze")
 const SimulationCuisineDilution = paresseux(() => import("./simulations/JeuCuisineDilution"), "SimulationCuisineDilution");
 const SimulationGrapheur = paresseux(() => import("./simulations/Grapheur"), "SimulationGrapheur");
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
+const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
 
 // ============================================================
 //  MENU — modifiez les noms et icônes ici
@@ -690,6 +691,8 @@ const SIMULATIONS = [
   { id:124, label:"Grapheur de mesures", niveau:"COMPTE", icon:"📈", color:"#1d4ed8", component: SimulationGrapheur },
   // Tableur (cellules, formules, recopie, envoi vers le grapheur) : outil hors menu, ouvert par son lien (?sim=324), réservé à l'administrateur pour l'instant
   { id:324, label:"Tableur", niveau:"COMPTE", icon:"🧮", color:"#15803d", component: SimulationTableur },
+  // Traitement de texte (titres, gras, listes, couleurs, impression) : outil hors menu, ouvert par son lien (?sim=325), réservé à l'administrateur pour l'instant
+  { id:325, label:"Traitement de texte", niveau:"COMPTE", icon:"📝", color:"#7c3aed", component: SimulationTexte },
   { id:146, label:"Tensioactifs : de la structure à la CMC", niveau:"BTS", icon:"🫧", color:"#0369a1", component: SimulationTensioactifs },
   { id:220, label:"Charge d’un tensioactif selon le pH", niveau:"BTS", icon:"⚡", color:"#7c3aed", component: SimulationChargeTensioactifs },
   { id:221, label:"Sens de l’émulsion et épaississement", niveau:"BTS", icon:"🥣", color:"#0ea5e9", component: SimulationSensEmulsion },
@@ -748,7 +751,7 @@ const MENUS_ENTETE = [
 import { JEUX_VISIBLES, JEUX_PUBLICS } from "./simulations/jeuxVisibles";
 const JEUX_IDS = [81, 113, 290, 291];   // jeux : visibles seulement selon jeuxVisibles.js ; affichage immersif (sans en-tête ni pied de page), sauf les jeux clairs ci-dessous
 const JEUX_CLAIRS = [290, 291];   // jeux « aux couleurs du site » : page ordinaire (en-tête, calculatrice, pied de page), pas de décor sombre
-// Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur).
+// Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur, 325 : Traitement de texte).
 import { OUTILS_BROUILLON } from "./brouillons";
 const OUTILS_ADMIN_IDS = OUTILS_BROUILLON;
 const FONDS_JEUX = {

@@ -27,6 +27,7 @@ export const API = {
 };
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const TAILLE_MAX = 150000;
+export const NOM_OUTIL = { grapheur: 'grapheur', tableur: 'tableur', texte: 'document' };   // pour les messages (« Mon document »)
 
 // ── « Mon grapheur » : copie automatique dans le compte de l'élève ──
 export function useSauvegardePrincipal(etat, actif, outil = 'grapheur') {

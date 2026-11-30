@@ -1,0 +1,191 @@
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
+import { useSession, estEleve } from "../serveur";
+import { BarreEspaces } from "./GrapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, TAILLE_MAX } from "../grapheurClasse";
+import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml } from "./texteDoc";
+import "./Grapheur.css";
+import "./Texte.css";
+
+// ====================================================
+//  TRAITEMENT DE TEXTE (page 325 : réservé à l'administrateur pour l'instant, menu « Outils »)
+//  Un traitement de texte rudimentaire pour les lycéens : titres, gras / italique / souligné, couleur et surlignage, listes à puces ou numérotées,
+//  alignement, annuler / rétablir, modèle de compte rendu, impression (PDF) et téléchargement (Word, texte brut).
+//  Comme le grapheur et le tableur : « Mon document » est enregistré dans le compte de l'élève (visible de son professeur, en lecture seule) et peut
+//  être partagé et modifié en direct avec des camarades de la même classe (grapheurClasse.js, supabase/35-grapheur-texte.sql).
+//  Modèle du document et nettoyage : texteDoc.js. Limites (voir l'aide) : pas d'images ni de tableaux ; le texte collé perd sa mise en forme.
+// ====================================================
+const CLE_OUTIL = 'texte-outil-v1';
+const COULEURS_TEXTE = [['Noir', '#111827'], ['Rouge', '#dc2626'], ['Orange', '#ea580c'], ['Vert', '#15803d'], ['Bleu', '#1d4ed8'], ['Violet', '#7c3aed']];
+const COULEURS_SURLIGNE = [['Jaune', '#fef08a'], ['Vert clair', '#bbf7d0'], ['Bleu clair', '#bfdbfe'], ['Rose', '#fbcfe8'], ['Aucun surlignage', 'transparent']];
+const STYLES = [['p', 'Texte normal'], ['h1', 'Titre 1'], ['h2', 'Titre 2'], ['h3', 'Titre 3'], ['ul', 'Liste à puces'], ['ol', 'Liste numérotée']];
+
+const MODELES = {
+  tp: { nom: 'Compte rendu de TP', doc: () => depuisBlocs([
+    ['h1', 'Titre du TP', 'c'], ['p', 'Nom, prénom, classe, date'],
+    ['h2', 'Objectif'], ['p', 'Que cherche-t-on à déterminer ou à vérifier ?'],
+    ['h2', 'Matériel et protocole'], ['ol', 'Première étape du protocole'], ['ol', 'Deuxième étape'],
+    ['h2', 'Résultats'], ['p', 'Tableau de mesures, graphique, valeurs calculées avec leur incertitude et leur unité.'],
+    ['h2', 'Hypothèses et limites'], ['ul', 'Quelles hypothèses ont été faites (mesures indépendantes, modèle linéaire, loi normale…) ?'], ['ul', 'Sont-elles raisonnables ici ? Comment le vérifier ?'],
+    ['h2', 'Conclusion'], ['p', 'Réponse à la question posée, en comparant le résultat à une valeur de référence si elle existe.'],
+  ]) },
+};
+const AIDE = [
+  'Écrivez directement dans la page. Les raccourcis habituels fonctionnent : Ctrl+B (gras), Ctrl+I (italique), Ctrl+U (souligné), Ctrl+Z (annuler), Ctrl+Y (rétablir).',
+  'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
+  'Le texte collé depuis un autre logiciel est collé sans sa mise en forme (texte simple).',
+  'Pas d’images ni de tableaux dans cet outil : pour un tableau de mesures, utilisez le Tableur ; pour une courbe, le Grapheur (exportez l’image du graphique).',
+  'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
+];
+
+const telecharger = (nom, contenu, mime) => {
+  const url = URL.createObjectURL(new Blob([contenu], { type: mime + ';charset=utf-8' }));
+  const a = document.createElement('a'); a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+
+// quatre traits de longueurs différentes selon l'alignement
+function IconeAlignement({ al }) {
+  const lignes = [[0, 14], [3, 10], [6, 14], [9, 8]].map(([y, l]) => {
+    const x = al === 'c' ? (14 - l) / 2 : al === 'd' ? 14 - l : 0;
+    return <line key={y} x1={x} x2={al === 'j' ? 14 : x + l} y1={y + 1.5} y2={y + 1.5} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>;
+  });
+  return <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true" style={{ display: 'block' }}>{lignes}</svg>;
+}
+
+// ── L'éditeur : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
+export function TexteCorps({ etat, setEtat, entete = null }) {
+  const racine = useRef(null), dernier = useRef('');
+  const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false });
+  const [msg, setMsg] = useState(''), [aide, setAide] = useState(false);
+  const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]);
+
+  // document → écran (seulement si le document a changé ailleurs que dans la page : camarade, modèle, professeur…)
+  useLayoutEffect(() => {
+    const el = racine.current; if (!el) return;
+    const json = JSON.stringify(doc);
+    if (json === dernier.current) return;
+    const propre = assainirDoc(doc), pos = lireSelection(el);
+    rendreDans(el, propre); dernier.current = JSON.stringify(propre);
+    if (document.activeElement === el) poserSelection(el, pos);
+  }, [doc]);
+
+  // écran → document
+  const pousser = useCallback(() => {
+    const el = racine.current; if (!el) return;
+    let e = lireDom(el);
+    if (!domConforme(el, e)) { const pos = lireSelection(el); rendreDans(el, e); poserSelection(el, pos); }
+    const json = JSON.stringify(e);
+    if (json === dernier.current) return;
+    dernier.current = json; setEtat(e);
+  }, [setEtat]);
+
+  // état de la barre d'outils selon la position du curseur
+  useEffect(() => {
+    const maj = () => {
+      const el = racine.current, s = window.getSelection();
+      if (!el || !s || !s.anchorNode || !el.contains(s.anchorNode)) return;
+      let n = s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode; while (n && n.parentNode !== el) n = n.parentNode;
+      setBarre({ t: n?.getAttribute?.('data-t') || 'p', al: n?.getAttribute?.('data-al') || '', b: document.queryCommandState('bold'), i: document.queryCommandState('italic'), u: document.queryCommandState('underline') });
+    };
+    document.addEventListener('selectionchange', maj);
+    return () => document.removeEventListener('selectionchange', maj);
+  }, []);
+
+  const blocsChoisis = () => {
+    const el = racine.current, s = window.getSelection();
+    if (!el || !s || !s.rangeCount || !el.contains(s.anchorNode)) return [];
+    const r = s.getRangeAt(0);
+    return [...el.children].filter(c => r.intersectsNode(c) || c.contains(s.anchorNode));
+  };
+  const commande = (cmd, val) => { racine.current.focus(); document.execCommand('styleWithCSS', false, true); document.execCommand(cmd, false, val); pousser(); };
+  const styleBloc = t => { blocsChoisis().forEach(c => c.setAttribute('data-t', t)); pousser(); setBarre(b => ({ ...b, t })); };
+  const aligner = al => { blocsChoisis().forEach(c => { if (al) c.setAttribute('data-al', al); else c.removeAttribute('data-al'); }); pousser(); setBarre(b => ({ ...b, al })); };
+  const toutEffacer = () => { commande('removeFormat'); };
+
+  const touche = ev => {
+    if (ev.key === 'Enter' && !ev.shiftKey) {   // Entrée dans une puce vide : on sort de la liste
+      const c = blocsChoisis()[0];
+      if (c && /^(ul|ol)$/.test(c.getAttribute('data-t')) && !c.textContent.trim()) { ev.preventDefault(); c.setAttribute('data-t', 'p'); pousser(); }
+    }
+  };
+  const coller = ev => {
+    ev.preventDefault();
+    const t = (ev.clipboardData || window.clipboardData).getData('text/plain').replace(/\r\n?/g, '\n');
+    if (t) { document.execCommand('insertText', false, t); pousser(); }
+  };
+  const inserer = k => {
+    if (!k || !MODELES[k]) return;
+    if (!estVide(doc) && !window.confirm('Remplacer le contenu actuel du document par ce modèle ? (Cette action ne peut pas être annulée.)')) return;
+    setEtat(MODELES[k].doc());
+  };
+  const imprimer = () => {
+    const w = window.open('', '_blank');
+    if (!w) { setMsg('Votre navigateur a bloqué la fenêtre d’impression : autorisez les fenêtres pour ce site, puis recommencez.'); return; }
+    setMsg(''); w.document.write(versHtml(assainirDoc(doc), 'Document')); w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch { /* impression refusée */ } }, 300);
+  };
+
+  const { mots, caracteres } = compter(doc);
+  const taille = JSON.stringify(doc).length, trop = taille > TAILLE_MAX * 0.9;
+  const btn = (actif, c = '#1d4ed8') => stylePetitBouton(!!actif, c);
+
+  return (
+    <div className="gr-racine tx-racine" style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
+      {entete}
+      <div className="tx-barre" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
+        <button onClick={() => commande('undo')} aria-label="Annuler" title="Annuler (Ctrl+Z)" style={btn(false, '#475569')}>↶</button>
+        <button onClick={() => commande('redo')} aria-label="Rétablir" title="Rétablir (Ctrl+Y)" style={btn(false, '#475569')}>↷</button>
+        <select aria-label="Style du paragraphe" value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
+          {STYLES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <button onClick={() => commande('bold')} aria-pressed={barre.b} aria-label="Gras" title="Gras (Ctrl+B)" style={{ ...btn(barre.b), fontWeight: 900 }}>G</button>
+        <button onClick={() => commande('italic')} aria-pressed={barre.i} aria-label="Italique" title="Italique (Ctrl+I)" style={{ ...btn(barre.i), fontStyle: 'italic' }}>I</button>
+        <button onClick={() => commande('underline')} aria-pressed={barre.u} aria-label="Souligné" title="Souligné (Ctrl+U)" style={{ ...btn(barre.u), textDecoration: 'underline' }}>S</button>
+        <span className="tx-groupe" role="group" aria-label="Couleur du texte">A{COULEURS_TEXTE.map(([n, c]) => <button key={c} onClick={() => commande('foreColor', c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tx-pastille" style={{ background: c }}/>)}</span>
+        <span className="tx-groupe" role="group" aria-label="Surlignage">🖍{COULEURS_SURLIGNE.map(([n, c]) => <button key={n} onClick={() => commande('hiliteColor', c)} aria-label={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} title={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} className="tx-pastille" style={{ background: c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' : c }}/>)}</span>
+        <span className="tx-groupe" role="group" aria-label="Alignement">
+          {[['', 'Aligné à gauche'], ['c', 'Centré'], ['d', 'Aligné à droite'], ['j', 'Justifié']].map(([k, n]) =>
+            <button key={k} onClick={() => aligner(k)} aria-pressed={barre.al === k} aria-label={n} title={n} style={btn(barre.al === k)}><IconeAlignement al={k}/></button>)}</span>
+        <button onClick={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} aria-pressed={barre.t === 'ul'} title="Liste à puces" style={btn(barre.t === 'ul')}>• Liste</button>
+        <button onClick={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} aria-pressed={barre.t === 'ol'} title="Liste numérotée" style={btn(barre.t === 'ol')}>1. Liste</button>
+        <button onClick={toutEffacer} title="Effacer la mise en forme du texte sélectionné" style={btn(false, '#475569')}>⌫ Mise en forme</button>
+      </div>
+      <div className="tx-page-cadre">
+        <div ref={racine} className="tx-page" contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
+          onInput={pousser} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
+          onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
+      </div>
+      <div className="tx-pied">
+        <span className="gr-note" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} caractère{caracteres > 1 ? 's' : ''}</span>
+        <select aria-label="Insérer un modèle" value="" onChange={ev => inserer(ev.target.value)} className="gr-select">
+          <option value="">Modèle de document…</option>{Object.entries(MODELES).map(([k, m]) => <option key={k} value={k}>{m.nom}</option>)}</select>
+        <button onClick={imprimer} style={btn(false, '#475569')}>🖨 Imprimer / PDF</button>
+        <button onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')} style={btn(false, '#475569')}>⬇ Word (.doc)</button>
+        <button onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')} style={btn(false, '#475569')}>⬇ Texte (.txt)</button>
+        <button onClick={() => setAide(a => !a)} aria-expanded={aide} style={btn(aide, '#475569')}>? Aide</button>
+      </div>
+      {trop && <div className="gr-avert" role="alert">⚠ Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
+      {msg && <div className="gr-avert" role="alert">⚠ {msg}</div>}
+      {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
+    </div>
+  );
+}
+
+function TexteLocal({ eleve, onOuvrir }) {
+  const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, videDoc());
+  const statut = useSauvegardePrincipal(etat, eleve, 'texte');
+  return <TexteCorps etat={etat} setEtat={setEtat} entete={eleve ? <>
+    <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="texte"/>
+    {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre document est enregistré dans votre compte : votre professeur peut le consulter.</div>}
+  </> : null}/>;
+}
+function TextePartage({ id, onOuvrir }) {
+  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const barre = <BarreEspaces etatCourant={etat} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/>;
+  if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Chargement du document partagé…' : 'Ce document n’est pas disponible.'}</div></div>;
+  return <TexteCorps etat={etat} setEtat={setEtat} entete={barre}/>;
+}
+export function SimulationTexte() {
+  const eleve = estEleve(useSession());
+  const [ouvert, setOuvert] = useState(null);
+  if (eleve && ouvert) return <TextePartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
+  return <TexteLocal eleve={eleve} onOuvrir={setOuvert}/>;
+}

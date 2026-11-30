@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { getSession, estEleve } from "../serveur";
-import { API, texteStatut, TAILLE_MAX } from "../grapheurClasse";
+import { API, texteStatut, TAILLE_MAX, NOM_OUTIL } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
 
 // ── Barre du haut (élève) : choisir sa fenêtre, partager, inviter ──
 export function BarreEspaces({ etatCourant, courant, meta, statut, onOuvrir, outil = 'grapheur' }) {
-  const nom = outil === 'tableur' ? 'tableur' : 'grapheur';
+  const nom = NOM_OUTIL[outil] || 'grapheur';
   const [liste, setListe] = useState(null), [camarades, setCamarades] = useState([]);
   const [panneau, setPanneau] = useState(false), [titre, setTitre] = useState(''), [choix, setChoix] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   const charger = useCallback(async () => { try { setListe(await API.liste(outil)); } catch { setListe(null); } }, [outil]);

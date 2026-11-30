@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { API } from "../grapheurClasse";
+import { API, NOM_OUTIL } from "../grapheurClasse";
 import { GrapheurCorps } from "./Grapheur";
 import { TableurCorps } from "./Tableur";
+import { TexteCorps } from "./Texte";
 import { stylePetitBouton } from "../commun";
 
 // ====================================================
@@ -19,7 +20,7 @@ const depuis = iso => {
 };
 
 function Visionneuse({ id, identifiant, outil }) {
-  const Corps = outil === 'tableur' ? TableurCorps : GrapheurCorps;
+  const Corps = outil === 'tableur' ? TableurCorps : outil === 'texte' ? TexteCorps : GrapheurCorps, nom = NOM_OUTIL[outil] || outil;
   const [etat, setEtat] = useState(null), [meta, setMeta] = useState(null), [suivre, setSuivre] = useState(true), [erreur, setErreur] = useState(false), [, forcer] = useState(0);
   const suivreRef = useRef(true), versionRef = useRef(-1);
   const lire = useCallback(async (force = false) => {
@@ -40,7 +41,7 @@ function Visionneuse({ id, identifiant, outil }) {
   return (
     <Corps etat={etat} setEtat={manipuler} entete={
       <div className="gr-suivi" data-suivi-prof="1">
-        <span>👁 <b>{meta?.principal ? `Mon ${outil}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
+        <span>👁 <b>{meta?.principal ? `Mon ${nom}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
         {suivre
           ? <span>🔄 suivi en direct (toutes les 5 s)</span>
           : <button onClick={reprendre} style={stylePetitBouton(true, '#1f7a72')}>↺ Revenir à la fenêtre de l’élève</button>}
@@ -59,13 +60,13 @@ export default function GrapheurEleveProf({ eleve, identifiant, outil = 'grapheu
     return () => { vivant = false; };
   }, [eleve, outil]);
   if (liste === undefined) return <div className="gr-vide">Chargement…</div>;
-  if (liste === null) return <div className="gr-avert">Le suivi du {outil} n’est pas disponible : le script SQL 34 a-t-il été exécuté dans Supabase ?</div>;
-  if (liste.length === 0) return <div className="gr-note">{identifiant} n’a pas encore utilisé le {outil} (rien n’est enregistré).</div>;
+  if (liste === null) return <div className="gr-avert">Le suivi du {NOM_OUTIL[outil] || outil} n’est pas disponible : les scripts SQL 34 et 35 ont-ils été exécutés dans Supabase ?</div>;
+  if (liste.length === 0) return <div className="gr-note">{identifiant} n’a pas encore utilisé le {NOM_OUTIL[outil] || outil} (rien n’est enregistré).</div>;
   return (
     <div data-grapheur-eleve="1">
       {liste.length > 1 && <label className="gr-courbe-champ" style={{ marginBottom: 8 }}>Fenêtre
         <select value={choix || ''} onChange={ev => setChoix(ev.target.value)} className="gr-select" aria-label="Choisir la fenêtre de l’élève">
-          {liste.map(x => <option key={x.id} value={x.id}>{x.principal ? `Mon ${outil}` : x.titre}{x.partagee && !x.principal ? ' (partagée)' : ''} — {depuis(x.maj)}</option>)}
+          {liste.map(x => <option key={x.id} value={x.id}>{x.principal ? `Mon ${NOM_OUTIL[outil] || outil}` : x.titre}{x.partagee && !x.principal ? ' (partagée)' : ''} — {depuis(x.maj)}</option>)}
         </select></label>}
       {choix && <Visionneuse key={choix} id={choix} identifiant={identifiant} outil={outil}/>}
     </div>
