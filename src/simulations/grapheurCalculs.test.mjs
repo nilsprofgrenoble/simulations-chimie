@@ -50,4 +50,27 @@ const l = echelleLog(3, 800); q(l.min === 0 && l.max === 3, 'bornes log'); q(l.g
 q(echelleLog(0, 5) === null && echelleLog(-1, 5) === null, 'log refuse ≤ 0');
 // Tangente
 pres(penteLocale([0, 1, 2, 3], [0, 1, 4, 9], 1), 2, 1e-12, 'pente locale (x²) en 1 = (4−0)/2'); pres(penteFonction(v => v * v, 3), 6, 1e-6, 'dérivée');
+
+// Courbes : segments, courbe lissée, plage de points
+{
+  const { valeurSegments, courbeLissee, restreindre, trierPoints } = await import('./grapheurCalculs.js');
+  const t = trierPoints([3, 1, 2], [30, 10, 20]); q(t.x.join() === '1,2,3' && t.y.join() === '10,20,30', 'tri des points');
+  pres(valeurSegments([0, 2, 4], [0, 4, 0], 1), 2, 1e-12, 'segments : milieu du premier intervalle');
+  pres(valeurSegments([4, 0, 2], [0, 0, 4], 3), 2, 1e-12, 'segments : points non triés');
+  q(valeurSegments([0, 2], [0, 4], 3) === null && valeurSegments([0, 2], [0, 4], -1) === null, 'segments : null hors de la plage');
+  // lissée : passe par les points, ne dépasse pas (monotone) et ne déraille pas sur un palier
+  const X = [0, 1, 2, 3, 4], Y = [0, 1, 1, 5, 6];
+  const L = courbeLissee(X, Y, 10);
+  X.forEach((xv, i) => q(L.some(p => Math.abs(p.x - xv) < 1e-12 && Math.abs(p.y - Y[i]) < 1e-9), 'lissée : passe par le point ' + i));
+  q(L.every((p, k) => k === 0 || p.y >= L[k - 1].y - 1e-9), 'lissée : reste croissante pour des données croissantes');
+  q(L.every(p => p.y >= -1e-9 && p.y <= 6 + 1e-9), 'lissée : pas de dépassement');
+  q(courbeLissee([1, 2], [3, 4]).length === 2, 'lissée : moins de 3 points → les points eux-mêmes');
+  // plage : bornes dans le désordre, bornes absentes
+  const s = { x: [1, 2, 3, 4, 5], y: [1, 2, 3, 4, 5], u: [0, 0, 0, 0, 0], lig: [0, 1, 2, 3, 4] };
+  let r = restreindre(s, 2, 4); q(r.sous.x.join() === '2,3,4' && r.dedans.join() === 'false,true,true,true,false' && r.active, 'plage [2 ; 4]');
+  r = restreindre(s, 4, 2); q(r.sous.x.join() === '2,3,4', 'plage : bornes inversées');
+  r = restreindre(s, NaN, 3); q(r.sous.x.join() === '1,2,3', 'plage : seulement une borne haute');
+  r = restreindre(s, NaN, NaN); q(r.sous.x.length === 5 && !r.active, 'plage : aucune borne = tous les points');
+  r = restreindre(s, 2, 4); q(r.sous.lig.join() === '1,2,3', 'plage : indices de lignes conservés');
+}
 console.log(`grapheurCalculs : ${ok} vérifications réussies`);

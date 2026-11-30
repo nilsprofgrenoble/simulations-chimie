@@ -257,3 +257,53 @@ export function penteFonction(f, x0, h) {
   return Number.isFinite(p) ? p : null;
 }
 export { student975 };
+
+// ── 4. Courbes : tri, segments, courbe lissée, plage de points ──────────────────────────────────
+// Points triés par x (à x égal, l'ordre de saisie est conservé)
+export function trierPoints(x, y) {
+  const idx = x.map((_, i) => i).sort((a, b) => x[a] - x[b] || a - b);
+  return { x: idx.map(i => x[i]), y: idx.map(i => y[i]) };
+}
+// Valeur en x0 de la ligne brisée qui relie les points ; null hors de la plage des points
+export function valeurSegments(x, y, x0) {
+  const t = trierPoints(x, y), n = t.x.length;
+  if (n === 0 || !(x0 >= t.x[0]) || !(x0 <= t.x[n - 1])) return null;
+  if (n === 1) return t.y[0];
+  for (let i = 0; i < n - 1; i++) {
+    if (x0 <= t.x[i + 1]) { const dx = t.x[i + 1] - t.x[i]; return dx === 0 ? t.y[i] : t.y[i] + (t.y[i + 1] - t.y[i]) * (x0 - t.x[i]) / dx; }
+  }
+  return null;
+}
+// Courbe lissée qui passe par tous les points : interpolation cubique « monotone » (Fritsch-Butland), qui ne crée pas
+// d'oscillations ni de dépassement entre deux points. Renvoie des points {x, y} échantillonnés (parSegment par intervalle).
+export function courbeLissee(x, y, parSegment = 16) {
+  const t = trierPoints(x, y), X = [], Y = [];
+  t.x.forEach((v, i) => { if (X.length === 0 || v > X[X.length - 1]) { X.push(v); Y.push(t.y[i]); } });
+  const n = X.length;
+  if (n < 3) return X.map((v, i) => ({ x: v, y: Y[i] }));
+  const h = [], d = [];
+  for (let i = 0; i < n - 1; i++) { h.push(X[i + 1] - X[i]); d.push((Y[i + 1] - Y[i]) / h[i]); }
+  const m = new Array(n);
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) m[i] = 0;
+    else { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+  }
+  const sortie = [];
+  for (let i = 0; i < n - 1; i++) {
+    for (let k = i === 0 ? 0 : 1; k <= parSegment; k++) {
+      const s = k / parSegment, s2 = s * s, s3 = s2 * s;
+      sortie.push({ x: X[i] + s * h[i], y: (2 * s3 - 3 * s2 + 1) * Y[i] + (s3 - 2 * s2 + s) * h[i] * m[i] + (-2 * s3 + 3 * s2) * Y[i + 1] + (s3 - s2) * h[i] * m[i + 1] });
+    }
+  }
+  return sortie;
+}
+// Plage de points utilisée pour un ajustement : garde les points dont x est entre bmin et bmax (une borne non finie = pas de limite).
+// Renvoie la sous-série, et pour chaque point de la série d'origine s'il est dans la plage.
+export function restreindre(s, bmin, bmax) {
+  let lo = Number.isFinite(bmin) ? bmin : -Infinity, hi = Number.isFinite(bmax) ? bmax : Infinity;
+  if (lo > hi) [lo, hi] = [hi, lo];
+  const dedans = s.x.map(v => v >= lo && v <= hi);
+  const pick = a => a.filter((_, i) => dedans[i]);
+  return { sous: { x: pick(s.x), y: pick(s.y), u: pick(s.u), lig: pick(s.lig) }, dedans, lo, hi, active: lo > -Infinity || hi < Infinity };
+}

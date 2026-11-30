@@ -97,3 +97,19 @@
 .gr-calcule { display: block; text-align: right; padding: 5px 6px; color: #5b21b6; font-variant-numeric: tabular-nums; background: #f5f3ff; border-radius: 8px; }
 .gr-ligne-courante td { background: #fff7ed; font-weight: 700; }
 .gr-ligne-btn { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Graphiques empilés, courbes ajoutées, bornes du modèle, mesure au réticule */
+.gr-graphes { display: flex; flex-direction: column; gap: 10px; }
+.gr-courbes { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.gr-courbe-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+.gr-pastille { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.gr-courbe-nom { font-size: 14.5px; color: #0f172a; }
+.gr-courbe-champ { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: #334155; }
+.gr-courbe-champ select { font: inherit; font-size: 13.5px; padding: 4px 6px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: white; max-width: 100%; }
+.gr-modelisation { margin-top: 10px; }
+.gr-bornes { margin: 8px 0; padding: 8px 10px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; }
+.gr-bornes-champs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; color: #334155; margin-bottom: 4px; }
+.gr-bornes-champs .gr-in-cel { width: 92px; max-width: 92px; }
+.gr-resultats { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d5dfeb; }
+.gr-mesure { margin-top: 4px; padding-top: 4px; border-top: 1px solid #cbd5e1; }
+@media (max-width: 480px) { .gr-bornes-champs .gr-in-cel { width: 78px; max-width: 78px; } }
