@@ -149,6 +149,7 @@ function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aim
     const unites = [...new Set(cs.map(c => c.c.unite))];
     return cs.length === 1 ? nomAxe(cs[0].c) : `${cs.map(c => c.c.nom).join(', ')}${unites.length === 1 && unites[0] ? ` (${unites[0]})` : ''}`;
   };
+  const tailleTitre = t => (t.length > 26 ? 10.5 : t.length > 16 ? 12.5 : 16);   // titre d'axe long : police réduite pour rester dans le cadre
   const coulTitre = cs => (cs.length === 1 && courbes.length > 1 ? cs[0].couleur : '#0f172a');
   const resume = `Graphique ${gid + 1} : ${courbes.map(c => `${nomAxe(c.c)}${c.axe === 'd' ? ' (axe de droite)' : ''}`).join(' ; ')} en fonction de ${nomAxe(courbes[0].cx)}.${modele ? ' Une courbe modèle est tracée.' : ''}`;
   const xmin = ax.inv(ax.lo), xmax = ax.inv(ax.hi);
@@ -176,8 +177,8 @@ function Graphique({ gid, courbes, modele, bornes, logx, logy, xVals, outil, aim
       <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       {ay2 && <line x1={W - MRd} x2={W - MRd} y1={MT} y2={H - MB} stroke={coulTitre(droite)} strokeWidth="1.5"/>}
       <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="16" fontWeight="700" fill="#0f172a" textAnchor="middle">{nomAxe(courbes[0].cx)}{logx ? ' — échelle log' : ''}</text>
-      <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize="16" fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
-      {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize="16" fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{nomsAxe(droite)}</text>}
+      <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre(nomsAxe(gauche) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
+      {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
       {traitPlein && <path d={traitPlein} fill="none" stroke={ORANGE} strokeWidth="2.5" clipPath={`url(#gr-zone-${gid})`}/>}
       {tang && principale && !logx && !logG && <line x1={px(xmin)} y1={borne(pyG(tang.y0 + tang.pente * (xmin - tang.x0)))} x2={px(xmax)} y2={borne(pyG(tang.y0 + tang.pente * (xmax - tang.x0)))}
@@ -501,7 +502,8 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
 
 // Grandeurs calculées prêtes à l'emploi : elles s'appliquent à l'ordonnée (y) et à l'abscisse (x) du graphique ; la formule créée reste modifiable
 const PRESETS = [['deriv', 'Dérivée de y par rapport à x'], ['deriv2', 'Dérivée seconde de y par rapport à x'], ['integ', 'Intégrale de y par rapport à x'],
-  ['cumul', 'Somme cumulée de y'], ['ecart', 'Écart de y à sa moyenne'], ['lisse', 'y lissée (moyenne sur 3 points)'], ['inv', 'Inverse de y']];
+  ['cumul', 'Somme cumulée de y'], ['ecart', 'Écart de y à sa moyenne'], ['lisse', 'y lissée : moyenne glissante (5 points)'], ['savgol', 'y lissée : Savitzky-Golay (7 points)'],
+  ['mediane', 'y filtrée : médiane (3 points, écarte les valeurs aberrantes)'], ['inv', 'Inverse de y']];
 const PREMIERES_LETTRES = ['x', 'y', 'z', 't', 'u', 'v', 'w', 'p', 'q', 'r', 's', 'a', 'b', 'c'];
 const departDe = ex => ({ colonnes: ex.colonnes, lignes: ex.lignes, modele: ex.modele, ix: 0, iy: 1, iu: -1, logx: false, logy: false, yEch: '',
   courbes: ex.courbes || [], modeP: ex.modeP || 'nuage', ptsP: true, bmin: '', bmax: '', modelOuvert: undefined });
@@ -586,7 +588,9 @@ export function SimulationGrapheur() {
       integ: { nom: `int_${y}`, formule: `integ(${y} ; ${x})`, unite: [uy, ux].filter(Boolean).join('·') },
       cumul: { nom: `cumul_${y}`, formule: `cumul(${y})`, unite: uy },
       ecart: { nom: `${y}_ecart`, formule: `${y} - moy(${y})`, unite: uy },
-      lisse: { nom: `${y}_lisse`, formule: `lisse(${y})`, unite: uy },
+      lisse: { nom: `${y}_lisse`, formule: `lisse(${y} ; 5)`, unite: uy },
+      savgol: { nom: `${y}_sg`, formule: `savgol(${y} ; ${x} ; 7)`, unite: uy },
+      mediane: { nom: `${y}_med`, formule: `mediane(${y} ; 3)`, unite: uy },
       inv: { nom: `inv_${y}`, formule: `1/${y}`, unite: '' },
     }[k];
     return { colonnes: [...e.colonnes, { nom: unique(def.nom), unite: def.unite || '', formule: def.formule }], lignes: e.lignes.map(l => [...l, '']) };
@@ -615,7 +619,7 @@ export function SimulationGrapheur() {
       {ouvert.aide && <div className="gr-aide">
         <p><strong>Colonne calculée</strong> : cliquez sur « + Colonne calculée » puis écrivez une formule avec les noms des colonnes situées à sa gauche, par exemple <code>ln(U)</code>, <code>m*g*h</code> ou <code>sqrt(x^2+y^2)</code>.</p>
         <p>Opérations : <code>+ − * / ^</code> et parenthèses. Fonctions : <code>log</code> (décimal), <code>ln</code>, <code>exp</code>, <code>sqrt</code>, <code>abs</code>, <code>sin</code>, <code>cos</code>, <code>tan</code> (en radians), constante <code>pi</code>. La virgule ou le point sont acceptés pour les décimales.</p>
-        <p><strong>Grandeurs prêtes à l’emploi</strong> : le menu « + Grandeur prête à l’emploi… » crée une colonne calculée à partir de l’ordonnée et de l’abscisse du graphique : dérivée, dérivée seconde, intégrale, somme cumulée, écart à la moyenne, lissage, inverse. Vous pouvez aussi écrire vous-même ces fonctions dans une formule, arguments séparés par « ; » : <code>deriv(z ; t)</code>, <code>deriv2(z ; t)</code>, <code>integ(U*I ; t)</code>, <code>cumul(y)</code>, <code>lisse(y)</code>, <code>moy(y)</code>, <code>somme(y)</code>, <code>ecart(y)</code> (écart-type), <code>min(y)</code>, <code>max(y)</code>. Exemple : <code>y - moy(y)</code>.</p>
+        <p><strong>Grandeurs prêtes à l’emploi</strong> : le menu « + Grandeur prête à l’emploi… » crée une colonne calculée à partir de l’ordonnée et de l’abscisse du graphique : dérivée, dérivée seconde, intégrale, somme cumulée, écart à la moyenne, lissages (moyenne glissante, Savitzky-Golay, médiane), inverse. Vous pouvez aussi écrire vous-même ces fonctions dans une formule, arguments séparés par « ; » : <code>deriv(z ; t)</code>, <code>deriv2(z ; t)</code>, <code>integ(U*I ; t)</code>, <code>cumul(y)</code>, <code>lisse(y ; 5)</code> (moyenne glissante sur 5 points), <code>savgol(y ; t ; 7)</code> (Savitzky-Golay : parabole locale sur 7 points), <code>mediane(y ; 3)</code> (filtre médian), <code>moy(y)</code>, <code>somme(y)</code>, <code>ecart(y)</code> (écart-type), <code>min(y)</code>, <code>max(y)</code>. Exemple : <code>y - moy(y)</code>.</p>
         <p><strong>Graphique</strong> : « Réticule » donne les coordonnées d’un point ; un premier clic pose le point A, un second le point B, et l’outil donne les écarts Δx et Δy entre A et B. « Tangente » trace la tangente au modèle (ou aux points voisins s’il n’y a pas de modèle). Pour afficher des barres d’incertitude, mettez les incertitudes dans une colonne et choisissez-la sous le tableau.</p>
         <p><strong>Courbes et affichage</strong> : choisissez pour chaque courbe sa représentation (nuage de points, segments, courbe lissée, histogramme). Avec « + Ajouter une courbe », tracez une autre grandeur du tableau : sur le même graphique (axe de gauche ou de droite) ou dans un graphique placé en dessous.</p>
         <p><strong>Modélisation</strong> : ce bloc se replie. Vous pouvez y limiter le calcul du modèle à une plage de x (par exemple la zone où la relation est linéaire).</p>
@@ -633,6 +637,7 @@ export function SimulationGrapheur() {
                 onSupprimer={i => maj(e => ({ lignes: e.lignes.filter((_, a) => a !== i) }))}
                 onAjouterColonne={ajouterColonne} onSupprimerColonne={supprimerColonne} onPreset={creerPreset}/>
               {colonnes.some(c => /deriv/.test(c.formule || '')) && <div className="gr-note">Dérivée numérique : calculée avec les points voisins (différence centrée), elle amplifie le bruit de mesure ; la dérivée seconde plus encore. Les extrémités sont moins précises. Une valeur lue sur la courbe dérivée est une estimation.</div>}
+              {colonnes.some(c => /lisse|savgol|mediane/.test(c.formule || '')) && <div className="gr-note">Lissage : il réduit le bruit mais déforme la courbe (pics aplatis, extrémités moins fiables) et les points lissés ne sont plus indépendants. Pour déterminer un paramètre ou une incertitude, ajustez le modèle sur les mesures brutes ; le lissage sert surtout à repérer une forme ou à dériver. Le nombre de points de la fenêtre se modifie dans la formule.</div>}
               {colonnes.some(c => /integ|cumul/.test(c.formule || '')) && <div className="gr-note">Intégrale : méthode des trapèzes à partir du plus petit x, avec la valeur 0 au départ (la constante d’intégration est choisie nulle). La somme cumulée suit l’ordre des lignes.</div>}
               {nc > 2 && <div className="gr-choix-axes">
                 <label>Abscisse : <select value={ix} onChange={ev => maj(() => ({ ix: Number(ev.target.value), bmin: '', bmax: '' }))}>{optionsCol(false)}</select></label>

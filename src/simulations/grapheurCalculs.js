@@ -67,10 +67,34 @@ function integrale(ys, xs) {   // trapèzes, valeur 0 au plus petit x
 const valides = ys => ys.filter(Number.isFinite);
 const constante = (ys, f) => { const v = valides(ys); const c = v.length ? f(v) : NaN; return ys.map(() => c); };
 const moy = v => v.reduce((a, b) => a + b, 0) / v.length;
+// Lissage. Fenêtre = nombre de points (impair ≥ 1, un nombre pair est augmenté de 1), centrée sur chaque point et tronquée aux extrémités du tableau.
+const fenetre = (ns, defaut) => { const n = ns && Number.isFinite(ns[0]) ? Math.round(ns[0]) : defaut; return Math.max(1, n % 2 === 0 ? n + 1 : n); };
+const mediane = v => { const t = [...v].sort((a, b) => a - b), k = t.length >> 1; return t.length % 2 ? t[k] : (t[k - 1] + t[k]) / 2; };
+function filtreGlissant(ys, n, f) {
+  const h = (n - 1) / 2;
+  return ys.map((y, i) => { if (!Number.isFinite(y)) return NaN; const v = valides(ys.slice(Math.max(0, i - h), i + h + 1)); return f(v); });
+}
+// Savitzky-Golay : régression parabolique locale sur les n points les plus proches en x (fenêtre décalée aux extrémités, pour garder n points),
+// évaluée au point. Fonctionne aussi pour un pas irrégulier ; reproduit exactement une parabole.
+function savitzkyGolay(ys, xs, ns) {
+  const n = Math.max(3, fenetre(ns, 5)), o = parX(ys, xs), r = ys.map(() => NaN), m = o.length;
+  if (m < 3) return r;
+  const taille = Math.min(n, m);
+  for (let k = 0; k < m; k++) {
+    const d = Math.max(0, Math.min(m - taille, k - (taille - 1) / 2 | 0)), idx = o.slice(d, d + taille), x0 = xs[o[k]];
+    const N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0];
+    idx.forEach(i => { const u = xs[i] - x0, b = [1, u, u * u]; for (let a = 0; a < 3; a++) { B[a] += b[a] * ys[i]; for (let c = 0; c < 3; c++) N[a][c] += b[a] * b[c]; } });
+    const inv = inverser(N);
+    if (inv) r[o[k]] = inv[0][0] * B[0] + inv[0][1] * B[1] + inv[0][2] * B[2];
+  }
+  return r;
+}
 export const FONCTIONS_COLONNE = {
   deriv: { nb: 2, f: deriveeNum }, deriv2: { nb: 2, f: deriveeSeconde }, integ: { nb: 2, f: integrale },
   cumul: { nb: 1, f: ys => { let s = 0; return ys.map(y => (Number.isFinite(y) ? (s += y) : NaN)); } },
-  lisse: { nb: 1, f: ys => ys.map((y, i) => { if (!Number.isFinite(y)) return NaN; const v = valides([ys[i - 1], y, ys[i + 1]].map(a => (a === undefined ? NaN : a))); return moy(v); }) },
+  lisse: { nb: [1, 2], f: (ys, ns) => filtreGlissant(ys, fenetre(ns, 3), moy) },
+  mediane: { nb: [1, 2], f: (ys, ns) => filtreGlissant(ys, fenetre(ns, 3), mediane) },
+  savgol: { nb: [2, 3], f: savitzkyGolay },
   moy: { nb: 1, f: ys => constante(ys, moy) }, somme: { nb: 1, f: ys => constante(ys, v => v.reduce((a, b) => a + b, 0)) },
   min: { nb: 1, f: ys => constante(ys, v => Math.min(...v)) }, max: { nb: 1, f: ys => constante(ys, v => Math.max(...v)) },
   ecart: { nb: 1, f: ys => constante(ys, v => (v.length > 1 ? Math.sqrt(v.reduce((a, b) => a + (b - moy(v)) ** 2, 0) / (v.length - 1)) : NaN)) },
@@ -104,7 +128,8 @@ export function compilerFormule(texte, noms) {
           while (lire() && lire().k === 'sep') { prendre(); args.push(somme()); }
           attendre(')');
           const F = FONCTIONS_COLONNE[nom];
-          if (args.length !== F.nb) throw new Error(`${nom} attend ${F.nb} argument${F.nb > 1 ? 's' : ''}, séparés par « ; »${F.nb === 2 ? ' (par exemple ' + nom + '(y ; x))' : ''}`);
+          const [mn, mx] = Array.isArray(F.nb) ? F.nb : [F.nb, F.nb];
+          if (args.length < mn || args.length > mx) throw new Error(`${nom} attend ${mn === mx ? mn : `${mn} ou ${mx}`} argument${mx > 1 ? 's' : ''}, séparés par « ; »${nom === 'savgol' ? ' (par exemple savgol(y ; x ; 5))' : mn === 2 && mx === 2 ? ' (par exemple ' + nom + '(y ; x))' : mx === 2 ? ' (par exemple ' + nom + '(y ; 5))' : ''}`);
           const id = noeuds++;
           return (v, c) => {
             if (!c || !c.rows) return NaN;

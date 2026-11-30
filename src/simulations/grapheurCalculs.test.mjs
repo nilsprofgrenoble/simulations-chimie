@@ -97,4 +97,24 @@ pres(penteLocale([0, 1, 2, 3], [0, 1, 4, 9], 1), 2, 1e-12, 'pente locale (x²) e
   q(!compilerFormule('moy(z)', ['y']).ok, 'colonne inconnue dans une fonction de colonne refusée');
   q(Number.isNaN(compilerFormule('moy(y)', ['y']).evaluer({ y: 1 })), 'sans tableau, une fonction de colonne ne renvoie rien');
 }
+
+// Lissage : moyenne glissante, médiane, Savitzky-Golay
+{
+  const col = (formule, cols, lig) => evaluerColonnes([...cols, { nom: 'R', unite: '', formule }], lig).valeurs[cols.length];
+  const base = [{ nom: 't', unite: 's' }, { nom: 'y', unite: '' }];
+  const lig = [0, 1, 2, 3, 4].map(t => [String(t), String(t * t)]);
+  pres(col('lisse(y ; 5)', base, lig)[2], 6, 1e-12, 'moyenne glissante sur 5 points'); pres(col('lisse(y ; 2)', base, lig)[2], 14 / 3, 1e-12, 'fenêtre paire augmentée de 1 (3 points)');
+  pres(col('lisse(y ; 1)', base, lig)[3], 9, 1e-12, 'fenêtre de 1 point : données inchangées');
+  const bruit = [['0', '1'], ['1', '2'], ['2', '100'], ['3', '4'], ['4', '5']];
+  pres(col('mediane(y)', base, bruit)[2], 4, 1e-12, 'médiane : une valeur aberrante est écartée'); pres(col('mediane(y ; 5)', base, bruit)[2], 4, 1e-12, 'médiane sur 5 points');
+  // Savitzky-Golay : reproduit exactement une parabole, même avec un pas irrégulier ; réduit le bruit d'une droite
+  const irr = [0, 0.3, 1, 1.4, 2.5, 3, 4.2].map(t => [String(t), String(2 * t * t - t + 1)]);
+  const sg = col('savgol(y ; t ; 5)', base, irr); irr.forEach((l, i) => pres(sg[i], 2 * Number(l[0]) ** 2 - Number(l[0]) + 1, 1e-9, 'savgol exact sur une parabole, point ' + i));
+  const droite = Array.from({ length: 21 }, (_, i) => [String(i), String(3 * i + (i % 2 ? 0.5 : -0.5))]);
+  const brut = droite.map(l => Number(l[1]) - 3 * Number(l[0])), lisseSg = col('savgol(y ; t ; 7)', base, droite).map((v, i) => v - 3 * i);
+  const rms = a => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+  q(rms(lisseSg) < 0.5 * rms(brut), 'savgol : le bruit est réduit');
+  q(Number.isNaN(col('savgol(y ; t ; 5)', base, [['0', '1'], ['1', '2']])[0]), 'savgol : trop peu de points');
+  q(!compilerFormule('savgol(y)', ['y', 't']).ok && !compilerFormule('lisse(y ; 3 ; 3)', ['y']).ok, 'mauvais nombre d\'arguments refusé (lissage)');
+}
 console.log(`grapheurCalculs : ${ok} vérifications réussies`);
