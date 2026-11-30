@@ -104,7 +104,7 @@ ok(convertirFormule("of:=SUM([$Feuille2.A1:.A3])") === '=SUM(Feuille2!A1:A3)' &&
   ok(x.f.B2.bg === '#1155cc' && x.f.C2.bg === '#1155cc' && !x.f.D2, 'fond étendu aux cellules fusionnées');
   ok(x.w && x.w[0] === 215, 'largeur de colonne reprise');
   ok(x.f.B3.r === 1, 'retour à la ligne repris');
-  ok(g.avertissements.some(a => /fusionn/.test(a)), 'fusions signalées');
+  ok(x.m && x.m.length === 1 && x.m[0].join() === '0,1,2,1', 'cellules fusionnées reprises');
 }
 
 console.log(`tableurImport : ${n} vérifications réussies`);

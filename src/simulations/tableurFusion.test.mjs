@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { nettoyer, fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee } from './tableurFusion.js';
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+let m = fusionner([], { c1: 0, l1: 2, c2: 2, l2: 2 });
+ok(m.length === 1 && m[0].join() === '0,2,2,2', 'fusion A3:C3');
+ok(fusionner(m, { c1: 5, l1: 5, c2: 5, l2: 5 }).length === 1, 'une seule cellule : rien');
+ok(estCouverte(m, 1, 2) && !estCouverte(m, 0, 2) && !estCouverte(m, 3, 2), 'couverte / maître');
+ok(maitreDe(m, 2, 2).c === 0 && maitreDe(m, 7, 7).c === 7, 'maître');
+const e = etendrePlage(m, { c1: 1, l1: 1, c2: 1, l2: 3 });
+ok(e.c1 === 0 && e.c2 === 2 && e.l1 === 1 && e.l2 === 3, 'plage étendue à la fusion touchée');
+const m2 = fusionner(m, { c1: 2, l1: 2, c2: 3, l2: 3 });
+ok(m2.length === 1 && m2[0].join() === '0,2,3,3', 'fusion qui en recoupe une : union');
+ok(separer(m2, { c1: 1, l1: 3, c2: 1, l2: 3 }).length === 0 && plageFusionnee(m2, { c1: 3, l1: 3, c2: 3, l2: 3 }), 'séparer / détecter');
+ok(nettoyer([[0, 0, 1, 1], [0, 0, 0, 0], [3, 1, 2, 1], [0, 0, 40, 1], 'x']).length === 1, 'nettoyage des fusions invalides');
+console.log(`tableurFusion : ${n} vérifications réussies`);

@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════════
 //  TABLEUR — CLASSEUR À PLUSIEURS ONGLETS (sans React, testé par tableurClasseur.test.mjs)
-//  État enregistré : { o: { id: { nom, c, f, nl, nc, w?, g? } }, ordre: [id…], cs }   (c = cellules, f = mises en forme, nl / nc = lignes / colonnes affichées, cs = chiffres significatifs, w = largeurs de colonnes { indice: pixels }, g = 1ʳᵉ ligne figée)
+//  État enregistré : { o: { id: { nom, c, f, nl, nc, w?, g? } }, ordre: [id…], cs }   (c = cellules, f = mises en forme, nl / nc = lignes / colonnes affichées, cs = chiffres significatifs, w = largeurs de colonnes { indice: pixels }, g = 1ʳᵉ ligne figée, m = cellules fusionnées [[c1,l1,c2,l2]…])
 //  Les onglets sont rangés par identifiant (et non dans un tableau) : quand deux élèves modifient des onglets différents d'une feuille partagée,
 //  la fusion champ par champ (grapheurFusion.js) garde les deux modifications. L'onglet affiché n'est PAS dans l'état partagé : chacun regarde l'onglet qu'il veut.
 //  Ancien format (un seul onglet : { c, f, nl, nc, cs }) : lu tel quel et converti en un classeur d'un onglet « Feuille 1 » (rien n'est perdu).
@@ -23,9 +23,9 @@ export function normaliser(etat) {
 export const classeurVide = () => normaliser(null);
 export const noms = cl => cl.ordre.map(id => cl.o[id].nom);
 export const liste = cl => cl.ordre.map(id => ({ id, ...cl.o[id] }));
-export const vueDe = (cl, id) => { const x = cl.o[id] || cl.o[cl.ordre[0]]; return { c: x.c, f: x.f, nl: x.nl, nc: x.nc, cs: cl.cs, w: x.w, g: x.g }; };
+export const vueDe = (cl, id) => { const x = cl.o[id] || cl.o[cl.ordre[0]]; return { c: x.c, f: x.f, nl: x.nl, nc: x.nc, cs: cl.cs, w: x.w, g: x.g, m: x.m }; };
 // Écrit la vue d'un onglet (cellules, formats, dimensions) et les chiffres significatifs (communs à tout le classeur)
-export const ecrireVue = (cl, id, v) => ({ ...cl, cs: v.cs ?? cl.cs, o: { ...cl.o, [id]: { ...cl.o[id], c: v.c || {}, f: v.f || {}, nl: v.nl || cl.o[id].nl, nc: v.nc || cl.o[id].nc, w: v.w, g: v.g } } });
+export const ecrireVue = (cl, id, v) => ({ ...cl, cs: v.cs ?? cl.cs, o: { ...cl.o, [id]: { ...cl.o[id], c: v.c || {}, f: v.f || {}, nl: v.nl || cl.o[id].nl, nc: v.nc || cl.o[id].nc, w: v.w, g: v.g, m: v.m } } });
 export const ongletVideOu = x => !Object.keys(x.c || {}).length && !Object.keys(x.f || {}).length;
 export const estVideClasseur = cl => cl.ordre.length === 1 && ongletVideOu(cl.o[cl.ordre[0]]);
 
@@ -72,7 +72,7 @@ export function deplacerOnglet(cl, id, delta) {
 // Import : feuilles [{ nom, c, f, nl, nc }] → classeur (remplace tout) ou ajout à la suite (noms rendus uniques, au plus ONGLETS_MAX onglets)
 export function depuisFeuilles(feuilles, cs = 0) {
   const o = {}, ordre = [];
-  for (const x of feuilles.slice(0, ONGLETS_MAX)) { const id = nouvelIdOnglet(); o[id] = { nom: nomLibre(x.nom, ordre.map(i => o[i].nom)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc, ...(x.w ? { w: x.w } : {}) }; ordre.push(id); }
+  for (const x of feuilles.slice(0, ONGLETS_MAX)) { const id = nouvelIdOnglet(); o[id] = { nom: nomLibre(x.nom, ordre.map(i => o[i].nom)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc, ...(x.w ? { w: x.w } : {}), ...(x.m && x.m.length ? { m: x.m } : {}) }; ordre.push(id); }
   return { o, ordre, cs };
 }
 export function ajouterFeuilles(cl, feuilles) {
@@ -80,7 +80,7 @@ export function ajouterFeuilles(cl, feuilles) {
   for (const x of feuilles) {
     if (r.ordre.length >= ONGLETS_MAX) { perdues++; continue; }
     const id = nouvelIdOnglet(); if (!premier) premier = id;
-    r = { ...r, o: { ...r.o, [id]: { nom: nomLibre(x.nom, noms(r)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc, ...(x.w ? { w: x.w } : {}) } }, ordre: [...r.ordre, id] };
+    r = { ...r, o: { ...r.o, [id]: { nom: nomLibre(x.nom, noms(r)), c: x.c, f: x.f || {}, nl: x.nl, nc: x.nc, ...(x.w ? { w: x.w } : {}), ...(x.m && x.m.length ? { m: x.m } : {}) } }, ordre: [...r.ordre, id] };
   }
   return { cl: r, perdues, premier };
 }
