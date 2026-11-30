@@ -2,6 +2,7 @@ import { lireOuverture, effacerOuverture, aller as allerOutil } from "../ouvertu
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
 import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
+import { IcAlign, IcRetour, IcFusion, IcBordures, IcRemplissage, IcTexte } from "./iconesTableur";
 import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
@@ -684,17 +685,17 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <Bt titre="Italique (Ctrl+I)" on={() => basculer('i')} actif={!!formatActif('i')} style={{ fontStyle: 'italic', fontFamily: 'serif' }}>I</Bt>
         <Bt titre="Souligné (Ctrl+U)" on={() => basculer('u')} actif={!!formatActif('u')} style={{ textDecoration: 'underline' }}>S</Bt>
         <span className="tb-sep"/>
-        {[['g', '⇤', 'Aligner à gauche'], ['c', '↔', 'Centrer'], ['d', '⇥', 'Aligner à droite']].map(([k, g, t]) => <Bt key={k} titre={t} on={() => fixer('al', formatActif('al') === k ? null : k)} actif={formatActif('al') === k}>{g}</Bt>)}
-        <Bt titre="Retour à la ligne : le texte long passe sur plusieurs lignes" on={() => basculer('r')} actif={!!formatActif('r')}>↵</Bt>
-        <Bt titre={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2) ? 'Séparer les cellules fusionnées' : 'Fusionner les cellules sélectionnées'} on={fusionnerSel} actif={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2)}>⊞</Bt>
+        {[['g', 'Aligner à gauche'], ['c', 'Centrer'], ['d', 'Aligner à droite']].map(([k, t]) => <Bt key={k} titre={t} on={() => fixer('al', formatActif('al') === k ? null : k)} actif={formatActif('al') === k}><IcAlign k={k}/></Bt>)}
+        <Bt titre="Retour à la ligne : le texte long passe sur plusieurs lignes" on={() => basculer('r')} actif={!!formatActif('r')}><IcRetour/></Bt>
+        <Bt titre={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2) ? 'Séparer les cellules fusionnées' : 'Fusionner les cellules sélectionnées'} on={fusionnerSel} actif={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2)}><IcFusion separer={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2)}/></Bt>
         <span className="tb-sep"/>
-        <Deroulant etiquette={<span style={{ color: formatActif('fg') || '#0f172a', fontWeight: 800, borderBottom: `3px solid ${formatActif('fg') || '#0f172a'}` }}>A</span>} titre="Couleur du texte">
+        <Deroulant etiquette={<IcTexte couleur={formatActif('fg') || '#0f172a'}/>} titre="Couleur du texte">
           <Pastilles couleurs={PALETTE_TEXTE} titre="Couleur du texte" onChoix={c => fixer('fg', c === '#0f172a' ? null : c)}/>
         </Deroulant>
-        <Deroulant etiquette={<span style={{ background: formatActif('bg') || '#fef9c3', padding: '0 6px', border: '1px solid #94a3b8' }}>&nbsp;</span>} titre="Couleur de fond">
+        <Deroulant etiquette={<IcRemplissage couleur={formatActif('bg') || '#fef9c3'}/>} titre="Couleur de fond">
           <Pastilles couleurs={PALETTE_FOND} titre="Couleur de fond" onChoix={c => fixer('bg', c === '#ffffff' ? null : c)}/>
         </Deroulant>
-        <Deroulant etiquette="▦" titre="Bordures">
+        <Deroulant etiquette={<IcBordures/>} titre="Bordures">
           <div className="tb-liste">
             {[['toutes', 'Toutes les bordures'], ['exterieur', 'Bordure extérieure'], ['haut', 'Bord supérieur'], ['bas', 'Bord inférieur'], ['gauche', 'Bord gauche'], ['droite', 'Bord droit'], ['aucune', 'Aucune bordure']].map(([k, t]) =>
               <button type="button" key={k} onClick={() => bordures(k)}>{t}</button>)}
