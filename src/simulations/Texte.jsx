@@ -6,6 +6,8 @@ import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml } from "./texteDoc";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
+import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
+import { EtatEnregistrement } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Texte.css";
 
@@ -55,7 +57,8 @@ function IconeAlignement({ al }) {
 }
 
 // ── L'éditeur : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
-export function TexteCorps({ etat, setEtat, entete = null }) {
+export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null }) {
+  const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const racine = useRef(null), dernier = useRef('');
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false });
   const [msg, setMsg] = useState(''), [aide, setAide] = useState(false);
@@ -105,6 +108,7 @@ export function TexteCorps({ etat, setEtat, entete = null }) {
   const toutEffacer = () => { commande('removeFormat'); };
 
   const touche = ev => {
+    if (surToucheHistorique(h, ev, true)) { pousser(); return; }
     if (ev.key === 'Enter' && !ev.shiftKey) {   // Entrée dans une puce vide : on sort de la liste
       const c = blocsChoisis()[0];
       if (c && /^(ul|ol)$/.test(c.getAttribute('data-t')) && !c.textContent.trim()) { ev.preventDefault(); c.setAttribute('data-t', 'p'); pousser(); }
@@ -117,7 +121,7 @@ export function TexteCorps({ etat, setEtat, entete = null }) {
   };
   const inserer = k => {
     if (!k || !MODELES[k]) return;
-    if (!estVide(doc) && !window.confirm('Remplacer le contenu actuel du document par ce modèle ? (Cette action ne peut pas être annulée.)')) return;
+    if (!estVide(doc) && !window.confirm('Remplacer le contenu actuel du document par ce modèle ? (Vous pourrez annuler avec ↶.)')) return;
     setEtat(MODELES[k].doc());
   };
   const imprimer = () => {
@@ -132,9 +136,10 @@ export function TexteCorps({ etat, setEtat, entete = null }) {
   return (
     <div className="gr-racine tx-racine" style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
       {entete}
+      <EtatEnregistrement statut={statutSauvegarde}/>
       <div className="tx-barre" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
-        <button onClick={() => commande('undo')} aria-label="Annuler" title="Annuler (Ctrl+Z)" style={btn(false, '#475569')}>↶</button>
-        <button onClick={() => commande('redo')} aria-label="Rétablir" title="Rétablir (Ctrl+Y)" style={btn(false, '#475569')}>↷</button>
+        <button onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)" style={btn(false, '#475569')}>↶</button>
+        <button onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)" style={btn(false, '#475569')}>↷</button>
         <select aria-label="Style du paragraphe" value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
           {STYLES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         <button onClick={() => commande('bold')} aria-pressed={barre.b} aria-label="Gras" title="Gras (Ctrl+B)" style={{ ...btn(barre.b), fontWeight: 900 }}>G</button>
@@ -173,10 +178,9 @@ export function TexteCorps({ etat, setEtat, entete = null }) {
 function TexteLocal({ eleve, prof, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, videDoc());
   const statut = useSauvegardePrincipal(etat, eleve, 'texte');
-  return <TexteCorps etat={etat} setEtat={setEtat} entete={prof ? <BarreModeles outil="texte" etatCourant={etat}/> : eleve ? <>
+  return <TexteCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="texte" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="texte"/>
     <BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/>
-    {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre document est enregistré dans votre compte : votre professeur peut le consulter.</div>}
   </> : null}/>;
 }
 function TextePartage({ id, onOuvrir }) {

@@ -10,6 +10,8 @@ import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal } from "../grapheurClasse";
+import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
+import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 
 // ====================================================
@@ -570,7 +572,8 @@ function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, cy, s, o
   );
 }
 
-export function GrapheurCorps({ etat, setEtat, entete = null }) {
+export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null }) {
+  const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const [outil, setOutil] = useState(null);
   const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
   const [aimant, setAimant] = useState(true);
@@ -709,8 +712,9 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
   const nomModele = (MODELES.find(k => k[0] === id) || [])[1];
 
   return (
-    <div className="gr-racine" ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }}>
+    <div className="gr-racine" ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }} onKeyDown={ev => surToucheHistorique(h, ev)}>
       {entete}
+      <BarreHistorique h={h} statut={statutSauvegarde}/>
       <div className="gr-haut">
         <select aria-label="Charger un exemple" value="" onChange={ev => { const k = ev.target.value; if (k === 'vide') charger(VIDE); else if (EXEMPLES[k]) charger(EXEMPLES[k]); }} className="gr-select">
           <option value="">Charger un exemple…</option>
@@ -894,10 +898,9 @@ export function GrapheurCorps({ etat, setEtat, entete = null }) {
 function GrapheurLocal({ eleve, prof, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(EXEMPLES.beer));
   const statut = useSauvegardePrincipal(etat, eleve);
-  return <GrapheurCorps etat={etat} setEtat={setEtat} entete={prof ? <BarreModeles outil="grapheur" etatCourant={etat}/> : eleve ? <>
+  return <GrapheurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="grapheur" etatCourant={etat}/> : eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>
     <BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/>
-    {statut === 'ok' && <div className="gr-statut gr-statut-bas">✔ Votre fenêtre est enregistrée dans votre compte : votre professeur peut la consulter.</div>}
   </> : null}/>;
 }
 // Fenêtre partagée : état gardé sur le serveur, modifié à plusieurs
