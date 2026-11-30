@@ -21,7 +21,7 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
   const nom = NOM_OUTIL[outil] || outil;
   const [liste, setListe] = useState(null), [classes, setClasses] = useState([]);
   const [ouvert, setOuvert] = useState(false), [titre, setTitre] = useState(''), [consigne, setConsigne] = useState(''), [choix, setChoix] = useState([]);
-  const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [echeance, setEcheance] = useState(''), [suivi, setSuivi] = useState(null);
+  const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [echeance, setEcheance] = useState(''), [suivi, setSuivi] = useState(null), [dup, setDup] = useState(null), [dupChoix, setDupChoix] = useState([]), [dupEch, setDupEch] = useState('');
 
   const charger = useCallback(async () => {
     try { setListe(eleve ? await API.modelesRecus(outil) : prof ? await API.modelesProf(outil) : null); } catch { setListe(null); }
@@ -36,6 +36,11 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
     if (etatCourant && JSON.stringify(etatCourant).length > TAILLE_MAX) throw new Error('Ce document est trop volumineux pour être déposé.');
     const n = await API.deposerModele(outil, titre || 'Modèle', consigne, etatCourant, choix, depuisChampDate(echeance));
     setMsg(`Modèle déposé dans ${n} classe${n > 1 ? 's' : ''} : les élèves peuvent maintenant obtenir leur copie.`); setTitre(''); setConsigne(''); setEcheance(''); setChoix([]); await charger();
+  });
+  const dupliquer = m => action(async () => {
+    if (!dupChoix.length) throw new Error('Choisissez au moins une classe.');
+    const n = await API.dupliquerModele(m.id, dupChoix, depuisChampDate(dupEch));
+    setMsg(`Devoir « ${m.titre} » dupliqué dans ${n} autre${n > 1 ? 's' : ''} classe${n > 1 ? 's' : ''}.`); setDup(null); setDupChoix([]); setDupEch(''); await charger();
   });
   const prendre = m => action(async () => { const id = await API.prendreModele(m.id); await charger(); onOuvrir && onOuvrir(id); });
 
@@ -73,7 +78,17 @@ export function BarreModeles({ outil, etatCourant, onOuvrir }) {
               <div className="gr-ligne-btn">
                 <button onClick={() => setSuivi(x => (x === m.id ? null : m.id))} aria-expanded={suivi === m.id} style={stylePetitBouton(suivi === m.id, '#7c3aed')}>📊 Suivi des élèves</button>
                 <label className="gr-note">Date limite <input type="datetime-local" className="gr-in" defaultValue={versChampDate(m.echeance)} onBlur={ev => { const v = depuisChampDate(ev.target.value); if (v !== (m.echeance ? new Date(m.echeance).toISOString() : null)) action(async () => { await API.devoirEcheance(m.id, v); await charger(); }); }}/></label>
+                <button onClick={() => { setDup(x => (x === m.id ? null : m.id)); setDupChoix([]); setDupEch(versChampDate(m.echeance)); }} aria-expanded={dup === m.id} style={stylePetitBouton(dup === m.id, '#0f766e')} title="Déposer le même devoir dans d’autres de vos classes">⧉ Dupliquer vers d’autres classes</button>
                 <button disabled={occupe} onClick={() => { if (window.confirm('Retirer ce devoir ? Les copies déjà prises par les élèves restent à eux (mais vous ne verrez plus le suivi).')) action(async () => { await API.retirerModele(m.id); await charger(); }); }} style={stylePetitBouton(false, '#b91c1c')}>🗑 Retirer</button></div>
+              {dup === m.id && <div className="gr-panneau-partage" data-dupliquer="1">
+                {classes.filter(c => c.id !== m.classe_id).length === 0 && <span className="gr-note">Vous n’avez pas d’autre classe.</span>}
+                <div>{classes.filter(c => c.id !== m.classe_id).map(c => <label key={c.id} style={{ display: 'inline-flex', gap: 4, marginRight: 12 }}><input type="checkbox" checked={dupChoix.includes(c.id)} onChange={ev => setDupChoix(x => (ev.target.checked ? [...x, c.id] : x.filter(i => i !== c.id)))}/>{c.nom}</label>)}</div>
+                <div className="gr-ligne-btn">
+                  <label className="gr-courbe-champ">Date limite (facultatif) <input type="datetime-local" className="gr-in" value={dupEch} onChange={ev => setDupEch(ev.target.value)}/></label>
+                  <button disabled={occupe || !dupChoix.length} onClick={() => dupliquer(m)} style={stylePetitBouton(true, '#0f766e')}>⧉ Dupliquer</button>
+                </div>
+                <p className="gr-note">Le document et la consigne sont copiés tels qu’ils étaient déposés ; les élèves de ces classes obtiennent leur propre copie, et le suivi se fait classe par classe.</p>
+              </div>}
               {suivi === m.id && <SuiviDevoir modele={m} outil={outil} surChangement={charger}/>}
             </div>)}
           </>}
