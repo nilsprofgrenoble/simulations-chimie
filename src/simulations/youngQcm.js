@@ -1,5 +1,5 @@
 // QCM du parcours guidé de la simulation 182 (fichier séparé pour contrôler par script la longueur des options : la bonne réponse, en tête ici,
-// n'est jamais la plus longue ; l'affichage mélange l'ordre des choix).
+// n'est jamais la plus longue ni strictement la plus courte (contrôlé par youngModele.test.mjs) ; l'affichage mélange l'ordre des choix).
 export const QCM_PARCOURS = {
   dispositif: { options: [
     'elles viennent du même laser : même fréquence et même phase en S₁ et en S₂',
@@ -12,7 +12,7 @@ export const QCM_PARCOURS = {
     'δ = frac(λ|2) : interférence destructive, frange sombre au centre',
     'δ = a : la différence de chemin est la distance entre les deux trous'], bonne: 0 },
   nature: { options: [
-    'destructive : δ = 320 nm est voisin de frac(λ|2) = 325 nm, donc M est sur une frange sombre',
+    'destructive : δ = 320 nm est voisin de frac(λ|2) = 325 nm, donc M se trouve sur une frange sombre',
     'constructive : δ = 320 nm est voisin de λ = 650 nm, donc M est sur une frange brillante',
     'constructive : δ = 320 nm n’est pas nul, donc les deux ondes sont décalées et se renforcent',
     'destructive : δ = 320 nm est inférieur à λ = 650 nm, donc les ondes sont toujours en opposition'], bonne: 0 },

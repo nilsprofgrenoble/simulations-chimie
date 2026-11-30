@@ -7640,7 +7640,7 @@ export const PREVOIR = [
     ] },
   { id: 'dif-ana-porte', domaine: 'Diffraction d’une onde : angle caractéristique', titre: 'Un haut-parleur derrière une porte',
     enonce: 'Dans un couloir, un haut-parleur émet face à une porte ouverte de largeur 0,80 m, d’abord un son aigu de 3 400 Hz, puis un son grave de 340 Hz. Vous écoutez depuis une pièce voisine, hors de l’axe de la porte. Célérité du son dans l’air (valeur de référence) : 340 m/s.', q: 'Quel son entend-on le mieux hors de l’axe de la porte ?', options: [
-      V('le grave : λ = 1,0 m dépasse a, il se diffracte davantage', 'λ = frac(v|f) = 1,0 m pour 340 Hz et 0,10 m pour 3 400 Hz. Le grave a le plus grand rapport frac(λ|a) : il s’étale dans toutes les directions, alors que l’aigu reste plus concentré dans l’axe.'),
+      V('le grave : λ = 1,0 m dépasse a, donc il se diffracte davantage', 'λ = frac(v|f) = 1,0 m pour 340 Hz et 0,10 m pour 3 400 Hz. Le grave a le plus grand rapport frac(λ|a) : il s’étale dans toutes les directions, alors que l’aigu reste plus concentré dans l’axe.'),
       F('l’aigu, car sa fréquence plus élevée le fait mieux contourner la porte', 'Une fréquence élevée signifie une longueur d’onde courte (λ = frac(v|f)) donc moins de diffraction : l’aigu est plus concentré dans l’axe.'),
       F('les deux de la même façon : la diffraction ne dépend pas de la fréquence', 'La diffraction dépend de frac(λ|a), et λ dépend de la fréquence : les deux sons ne sont pas diffractés de la même façon.'),
       F('aucun des deux : un son ne peut jamais contourner une porte', 'Un son contourne bien une porte quand λ est comparable à a ou plus grande : c’est justement ce qui permet d’entendre sans voir.'),

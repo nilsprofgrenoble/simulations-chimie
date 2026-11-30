@@ -1,5 +1,6 @@
 // Test du modèle des trous d'Young (sim 182) : node src/simulations/youngModele.test.mjs
 import assert from 'node:assert';
+import { QCM_PARCOURS as QQ } from './youngQcm.js';
 import * as Y from './youngModele.js';
 
 const proche = (a, b, tol, msg) => assert(Math.abs(a - b) <= tol * Math.abs(b), `${msg} : ${a} ≠ ${b}`);
@@ -41,3 +42,8 @@ console.log(`défis : ${Y.COMBOS_DEFI.length} combinaisons, N max ≥ ${nmin}, p
 // le tirage aléatoire reste dans les combinaisons
 for (let k = 0; k < 200; k++) { const t = Y.tirageDefi(k % 2 ? 'a' : 'lambda'); assert(t.i >= Y.I_MIN_DEFI - 1e-9 && t.i <= Y.I_MAX_DEFI + 1e-9); }
 console.log('youngModele : tous les contrôles passent');
+// QCM du parcours : la bonne réponse n'est jamais la plus longue (égalité comprise) ni strictement la plus courte
+for (const [k, v] of Object.entries(QQ)) {
+  const L = v.options.map(o => [...o].length), b = L[v.bonne], autres = L.filter((_, i) => i !== v.bonne);
+  assert.ok(b >= Math.min(...autres), `QCM ${k} : la bonne est strictement la plus courte`);
+}
