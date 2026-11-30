@@ -38,3 +38,5 @@ export function copieVoisine(lignes, copie, sens) {
   const j = i + sens;
   return j >= 0 && j < l.length ? l[j].copie : null;
 }
+// Point de vue de l'élève sur un devoir (sans compter les modifications) : à faire / renvoyé pour correction / rendu / corrigé
+export const etatDevoirEleve = d => (d.rendu_le ? (d.retour_le && new Date(d.retour_le) >= new Date(d.rendu_le) ? 'corrige' : 'rendu') : d.retour_le ? 'renvoye' : 'afaire');

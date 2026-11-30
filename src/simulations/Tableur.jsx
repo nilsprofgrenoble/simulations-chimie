@@ -1,3 +1,4 @@
+import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
 import { useState, useRef, useMemo, useEffect, useCallback } from "react";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
@@ -610,7 +611,8 @@ function TableurPartage({ id, onOuvrir }) {
 }
 export function SimulationTableur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);
-  const [ouvert, setOuvert] = useState(null);
+  const [ouvert, setOuvert] = useState(() => lireOuverture());   // fenêtre demandée depuis « Mes documents » (sinon null)
+  useEffect(() => { effacerOuverture(); }, []);
   if (eleve && ouvert) return <TableurPartage key={ouvert} id={ouvert} onOuvrir={setOuvert}/>;
   return <TableurLocal eleve={eleve} prof={prof} onOuvrir={setOuvert}/>;
 }

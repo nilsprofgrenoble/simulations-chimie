@@ -156,5 +156,9 @@
 .gr-actif { color: #16a34a; font-size: 0.8em; animation: gr-pouls 1.6s ease-in-out infinite; }
 @keyframes gr-pouls { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .gr-actif { animation: none; } }
+.gr-doc-liste { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.gr-doc-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; background: #fff; }
+.gr-doc-icone { font-size: 1.3em; }
+.gr-doc-titre { flex: 1 1 14em; min-width: 0; }
 .gr-remarque-saisie { display: grid; gap: 4px; }
 @media print { .gr-devoir { display: none; } }
