@@ -18,6 +18,7 @@ export function Fleche({ x1, y1, x2, y2, c = COL.bleu, w = 2.2, tip = 10, demi =
 // Flèche à deux pointes (cote)
 export const Cote = ({ x1, y1, x2, y2, c = COL.gris, w = 1.8 }) => <g><Fleche x1={x1} y1={y1} x2={x2} y2={y2} c={c} w={w} tip={8} demi={3.8} /><Fleche x1={x2} y1={y2} x2={x1} y2={y1} c={c} w={w} tip={8} demi={3.8} /></g>;
 
+import { DefsMeca } from "./MecaDecor";
 const gradId = (cle) => `sf-eau-${cle}`;
 
 // Sonde de pression : capsule métallique, membrane claire sur la face inférieure
@@ -41,6 +42,8 @@ export function SceneCuve({ h = null, hmax = 10, liquide, forme = 'large', ecran
   const aria = `${titre}. ${liquide.nom}, récipient « ${F.nom.toLowerCase()} »${h != null ? `, sonde de pression${coteTxt ? '' : ` à ${nbf(h, d1)} mètre${h >= 2 ? 's' : ''} de profondeur`}` : ''}${ecran ? `, l’afficheur indique ${ecran.valeur} ${ecran.unite}` : ''}.`;
   return (
     <svg viewBox="0 0 480 330" style={stl} role="img" aria-label={aria}>
+      <DefsMeca/><rect x="0" y="0" width="480" height="330" rx="10" fill="url(#mc-mur)"/>
+      <rect x={F.xl(Y_BOT) - 14} y={Y_BOT + 2} width={F.xr(Y_BOT) - F.xl(Y_BOT) + 28} height={Math.max(8, 322 - Y_BOT - 2)} rx="3" fill="url(#mc-bois)" stroke="#78350f" strokeWidth="1.5"/>
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c1} /><stop offset="1" stopColor={c2} /></linearGradient>
       </defs>
