@@ -120,7 +120,7 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   }, [cible.id, cible.chargement, dest, choisie, outil, sourceId, ouvert, basculer, montrer]);
   const ajouterRef = useRef(ajouter); useEffect(() => { ajouterRef.current = ajouter; });
   const valeur = useMemo(() => ({
-    ouvert, basculer, nb: info.nb, lecture: info.lecture, pret: info.pret || (!cible.chargement && !cible.id),
+    ouvert, basculer, nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
     ajouter: x => ajouterRef.current(x),
     verifier: fn => { verifRef.current = fn; },   // l'outil d'origine fournit de quoi vérifier et refaire ses figures
   }), [ouvert, basculer, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
@@ -272,6 +272,7 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
     </div>}
     {!etat && <p className="cr-note">Ouverture du compte rendu…</p>}
     {etat && <div ref={refCorps} className="cr-plan" role="radiogroup" aria-label="Partie où ajouter tes tableaux et graphiques">
+      {!lecture && nb === 0 && <Gestes/>}
       {!lecture && <p className="cr-aide">Touche une partie : tes prochains ajouts y iront.</p>}
       {groupes.map(g => {
         const choisi = !!g.id && destOk === g.id;
@@ -313,14 +314,44 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
   </Cadre>;
 }
 
+// Volet encore vide : les trois gestes, en images
+const Geste = ({ n, titre, texte, children }) => <li className="cr-geste"><span className="cr-geste-img" aria-hidden="true">{children}</span><span><b>{n}. {titre}</b><br/><span className="cr-note">{texte}</span></span></li>;
+function Gestes() {
+  return <div className="cr-gestes" data-cr-gestes>
+    <b>Comment ça marche ?</b>
+    <ol>
+      <Geste n="1" titre="Choisis" texte="Sélectionne tes cases dans le tableur, ou affiche ton graphique.">
+        <svg viewBox="0 0 48 34" width="48" height="34"><rect x="2" y="2" width="44" height="30" rx="4" fill="#fff" stroke="#b8c7da"/><path d="M2 12h44M2 22h44M17 2v30M32 2v30" stroke="#d5dfeb"/><rect x="2" y="12" width="30" height="20" fill="#0b4f94" opacity=".16" stroke="#0b4f94"/></svg></Geste>
+      <Geste n="2" titre="Clique" texte="Sur « Au compte rendu » : tu restes ici.">
+        <svg viewBox="0 0 48 34" width="48" height="34"><rect x="3" y="9" width="42" height="16" rx="8" fill="#fff4dd" stroke="#f5a31a"/><path d="M13 17h8M17 13v8" stroke="#5c3300" strokeWidth="2" strokeLinecap="round"/><path d="M28 15h11" stroke="#5c3300" strokeWidth="2" strokeLinecap="round" opacity=".5"/></svg></Geste>
+      <Geste n="3" titre="C’est rangé" texte="Il arrive dans la partie choisie. Tu peux le déplacer, ou l’annuler.">
+        <svg viewBox="0 0 48 34" width="48" height="34"><rect x="6" y="2" width="36" height="30" rx="4" fill="#fff" stroke="#b8c7da"/><path d="M11 8h14" stroke="#0c1a2e" strokeWidth="2.5" strokeLinecap="round"/><rect x="11" y="13" width="26" height="12" rx="2" fill="#0b4f94" opacity=".16" stroke="#0b4f94"/></svg></Geste>
+    </ol>
+  </div>;
+}
+
+// Bulle d'accueil : une seule fois, sous le bouton « Au compte rendu »
+const CLE_BULLE = 'cr-bulle-v1';
+function Bulle({ fermer }) {
+  return <div className="cr-bulle" role="note" data-cr-bulle>
+    <b>Nouveau : ton compte rendu</b>
+    <span>Ajoute ton tableau ou ton graphique à ton compte rendu en un clic. Tu restes ici.</span>
+    <button type="button" onClick={fermer} data-cr-bulle-ok>J’ai compris</button>
+  </div>;
+}
+
 // Boutons des barres d'outils : « Ajouter au compte rendu » + ouvrir / fermer le volet
 export function BoutonsCompteRendu({ onAjouter, titre }) {
   const cr = useCompteRendu();
+  const [vue, setVue] = useState(() => lireJson(CLE_BULLE, false) === true);
+  const fermerBulle = useCallback(() => { ecrireJson(CLE_BULLE, true); setVue(true); }, []);
   if (!cr) return null;
+  const bulle = cr.aCR && cr.pret && !cr.lecture && !cr.ouvert && !vue;
   return <span className="cr-boutons" data-cr-boutons>
-    <button type="button" className="cr-bt-ajouter" onClick={onAjouter} disabled={cr.lecture} title={cr.lecture ? 'Compte rendu en lecture seule (devoir rendu)' : titre} data-cr-ajouter>
+    {bulle && <Bulle fermer={fermerBulle}/>}
+    <button type="button" className="cr-bt-ajouter" onClick={() => { fermerBulle(); onAjouter(); }} disabled={cr.lecture} title={cr.lecture ? 'Compte rendu en lecture seule (devoir rendu)' : titre} data-cr-ajouter>
       <Pic n="plus"/><span className="tb-lib">Au compte rendu</span></button>
-    <button type="button" className={'cr-bt-volet' + (cr.ouvert ? ' cr-on' : '')} onClick={() => cr.basculer()} aria-pressed={cr.ouvert} title={cr.ouvert ? 'Fermer le volet du compte rendu' : 'Voir mon compte rendu'} data-cr-volet>
+    <button type="button" className={'cr-bt-volet' + (cr.ouvert ? ' cr-on' : '')} onClick={() => { fermerBulle(); cr.basculer(); }} aria-pressed={cr.ouvert} title={cr.ouvert ? 'Fermer le volet du compte rendu' : 'Voir mon compte rendu'} data-cr-volet>
       <Pic n="file"/>{cr.nb > 0 && <span className="cr-nb">{cr.nb}</span>}<span className="cr-sr">{cr.ouvert ? 'Fermer mon compte rendu' : 'Voir mon compte rendu'}</span></button>
   </span>;
 }
@@ -391,7 +422,15 @@ const CSS = `
   .cr-toast button { border: 0; background: rgba(255,255,255,.14); color: #fff; border-radius: 9px; padding: 5px 10px; font: 700 13px Inter, sans-serif; cursor: pointer; }
   .cr-toast .cr-toast-x { background: transparent; padding: 4px; }
   .cr-toast-err { background: #7a1f1f; }
-  .cr-boutons { display: inline-flex; align-items: stretch; }
+  .cr-boutons { display: inline-flex; align-items: stretch; position: relative; }
+  .cr-bulle { position: absolute; top: calc(100% + 10px); left: 0; z-index: 950; width: 250px; background: #0c1a2e; color: #fff; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font: 500 13.5px/1.4 Inter, system-ui, sans-serif; text-align: left; box-shadow: 0 10px 28px rgba(15,23,42,.28); }
+  .cr-bulle::before { content: ''; position: absolute; top: -6px; left: 28px; width: 12px; height: 12px; background: #0c1a2e; transform: rotate(45deg); }
+  .cr-bulle b { font: 800 14px Outfit, Inter, sans-serif; }
+  .cr-bulle button { align-self: flex-start; border: 0; background: #f5a31a; color: #3a2500; border-radius: 9px; padding: 5px 11px; font: 800 13px Inter, sans-serif; cursor: pointer; }
+  .cr-gestes { background: #f8fafc; border: 1px solid #e3eaf3; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .cr-gestes ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .cr-geste { display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+  .cr-geste-img { flex: none; width: 52px; display: flex; justify-content: center; }
   .cr-bt-ajouter, .cr-bt-volet { border: 1px solid #f5a31a; background: #fff4dd; color: #5c3300; font: 700 13.5px Inter, system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; min-height: 34px; padding: 4px 10px; }
   .cr-bt-ajouter { border-radius: 10px 0 0 10px; }
   .cr-bt-volet { border-radius: 0 10px 10px 0; border-left-width: 0; background: #fff; position: relative; }

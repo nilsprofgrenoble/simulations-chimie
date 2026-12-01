@@ -13,6 +13,7 @@ import { aller as allerOutil } from "../ouvertureFenetre";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
+import { BandeauMesures } from "./CompteRenduAide";
 import { EtatEnregistrement } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Texte.css";
@@ -370,7 +371,7 @@ function TextePartage({ id, onOuvrir }) {
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="texte"><TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
+  return <CadreDevoir meta={meta} statut={statut} outil="texte"><><BandeauMesures meta={meta}/><TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></></CadreDevoir>;
 }
 export function SimulationTexte() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
