@@ -12,6 +12,7 @@ import { QuestionsDirectProf } from "./QuestionsDirectProf";
 import { CarteDefis, MonParcours, RubanPalier } from "./DefisProf";
 import { useDefisProf, noterEvenement } from "../defisProfServeur";
 import { AReprendreProf } from "./AReprendreProf";
+import { StatsExosProf } from "./StatsExosProf";
 import { chapitresDe } from "../chapitres";
 import { SyntheseProf } from "./SyntheseProf";
 import { ChapitreClasse } from "./ChapitreClasse";
@@ -208,7 +209,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
-  const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5), [exosTous, setExosTous] = useState(false);
+  const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
     let vivant = true;
     if (!prof || !classeId) return undefined;
@@ -346,13 +347,6 @@ export function SimulationSuiviProf({ naviguer }) {
     telecharger(`suivi-${classe.prefixe}.csv`, [en, ...rows].map(r => r.map(csvCase).join(';')).join('\n'));
   };
 
-  // Vue par exercice
-  const parExo = exos.map(x => {
-    const lignesX = eleves.map(e => parEleve.get(e.user_id).get(x.cle)).filter(Boolean);
-    return { ...x, travailles: lignesX.length, reussis: lignesX.filter(a => a.reussi).length,
-      essaisMoy: lignesX.length ? lignesX.reduce((t, a) => t + a.essais, 0) / lignesX.length : 0,
-      vues: lignesX.filter(a => a.vues > 0).length, tempsMed: mediane(lignesX.map(a => a.duree)) };
-  });
   // Vue par défi de simulation
   const parDefi = defis.map(x => {
     const lignesX = eleves.map(e => parEleveDefis.get(e.user_id).get(x.cle)).filter(Boolean);
@@ -468,7 +462,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>
               Afficher :
-              <button onClick={() => ouvrir('exos')} style={stylePetitBouton(onglet === 'exos', '#475569')}>Exercices travaillés</button>
+              <button onClick={() => ouvrir('exos')} style={stylePetitBouton(onglet === 'exos', '#475569')}>Exercices par chapitre</button>
               <button onClick={() => ouvrir('defis')} style={stylePetitBouton(onglet === 'defis', '#475569')}>Défis des simulations</button>
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps par simulation</button>
             </div>)}
@@ -639,28 +633,7 @@ export function SimulationSuiviProf({ naviguer }) {
               {!defis.length && <div style={{ color: KIT.txt2, padding: 8 }}>Aucune simulation n’a encore de défi suivi.</div>}
             </div>)}
 
-          {onglet === 'exos' && (() => {
-            const faits = parExo.filter(x => x.travailles > 0).sort((p, q) => (p.reussis / p.travailles) - (q.reussis / q.travailles) || q.travailles - p.travailles);
-            const jamais = parExo.length - faits.length, liste = exosTous ? [...faits, ...parExo.filter(x => !x.travailles)] : faits;
-            return (
-              <div>
-                {faits.length === 0 && <div style={{ ...styleBoite, fontSize: 14 }}>Aucun exercice n’a encore été travaillé par cette classe. Les résultats apparaîtront ici dès que les élèves s’entraîneront.</div>}
-                {faits.length > 0 && <p style={{ margin: '0 2px 10px', fontSize: 13.5, color: KIT.txt2 }}>Triés du plus difficile (le moins réussi) au plus facile. Seuls les exercices travaillés par au moins un élève sont listés.</p>}
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ borderCollapse: 'collapse', fontSize: 13.5, width: '100%' }}>
-                    <thead><tr><th style={th}>Exercice</th><th style={th}>Réussite</th><th style={th}>Réussi par</th><th style={th}>Travaillé par</th><th style={th}>Essais (moy.)</th><th style={th}>Correction vue</th><th style={th}>Temps (méd.)</th></tr></thead>
-                    <tbody>{liste.map(x => { const pct = x.travailles ? Math.round(100 * x.reussis / x.travailles) : null; return (
-                      <tr key={x.cle} style={{ borderTop: `1px solid ${KIT.bord}`, opacity: x.travailles ? 1 : 0.5 }}>
-                        <td style={td}><b>{x.comp}</b> {x.titre}</td>
-                        <td style={{ ...td, minWidth: 90 }}>{pct === null ? '—' : <><div style={{ height: 8, borderRadius: 4, background: '#e2e8f0' }}><div style={{ width: `${pct}%`, height: 8, borderRadius: 4, background: pct >= 70 ? '#16a34a' : pct >= 40 ? '#f5a31a' : '#dc2626' }} /></div><span style={{ fontSize: 12 }}>{pct} %</span></>}</td>
-                        <td style={td}>{x.reussis} / {eleves.length}</td><td style={td}>{x.travailles}</td>
-                        <td style={td}>{x.travailles ? x.essaisMoy.toFixed(1).replace('.', ',') : '—'}</td><td style={td}>{x.travailles ? x.vues : '—'}</td>
-                        <td style={td}>{x.travailles ? formatDuree(x.tempsMed) : '—'}</td></tr>); })}</tbody>
-                  </table>
-                </div>
-                {jamais > 0 && <p style={{ margin: '10px 2px', fontSize: 13.5, color: KIT.txt2 }}>{exosTous ? '' : `${jamais} exercice${jamais > 1 ? 's' : ''} du catalogue pas encore travaillé${jamais > 1 ? 's' : ''} (masqué${jamais > 1 ? 's' : ''}). `}<button onClick={() => setExosTous(t => !t)} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }}>{exosTous ? 'Masquer les exercices non travaillés' : 'Les afficher quand même'}</button></p>}
-              </div>);
-          })()}
+          {onglet === 'exos' && <StatsExosProf key={classe.id} eleves={eleves} parEleve={parEleve} exos={exos} chapitresEnCours={classe.chapitres || []} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           </div>
         </>)}
     </div>
