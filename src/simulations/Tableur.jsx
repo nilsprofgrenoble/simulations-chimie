@@ -288,6 +288,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   }, [ancre, sel, recopier]);
   const surMousedown = (ev, c, l) => {
     if (ev.button !== 0) return;
+    setSelG(null);
     if (edit) {
       const finit = /[=+\-*/^(;:%&<>,]$/.test(edit.texte.trim()) && edit.texte.trim()[0] === '=';
       if (finit) { ev.preventDefault(); setEdit(e => ({ ...e, texte: e.texte + adresse(c, l) })); return; }   // on pointe une cellule dans la formule
@@ -461,6 +462,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   };
   const cr = useCompteRendu();
   const versRapport = () => {
+    const gSel = cr && selG ? graphiques.find(x => x.id === selG) : null;
+    if (gSel) { actionGraphique(gSel, 'rapport'); return; }   // un graphique est sélectionné : c'est lui qu'on ajoute
     const p = zoneUtile();
     if (!p) { setMsg(cr ? 'Le tableau est vide : il n’y a rien à ajouter au compte rendu.' : 'Le tableau est vide : il n’y a rien à envoyer au rapport.'); return; }
     if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
@@ -706,7 +709,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
-        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter la zone sélectionnée (ou tout le tableau) à mon compte rendu, sans quitter le tableur"/>
+        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter le graphique sélectionné, ou la zone sélectionnée (ou tout le tableau), à mon compte rendu, sans quitter le tableur"/>
           : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>}
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
