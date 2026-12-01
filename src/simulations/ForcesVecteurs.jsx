@@ -125,7 +125,7 @@ function Reciproques({ scene, F, mA, mB, montrer, masqueA = false, anim = null }
         <text x={x0 + 55} y="52" textAnchor="middle" fontSize="17" fontWeight="800" fill="#0f172a">Dynamomètre {nom}</text>
         <rect x={x0 + 18} y="60" width="74" height="26" rx="5" fill="#fff" stroke="#334155" strokeWidth="1.8"/>
         <text x={x0 + 55} y="80" textAnchor="middle" fontSize="19" fontWeight="800" fill="#0f172a">{aff}</text>
-        <rect x={x0} y="92" width="110" height="40" rx="8" fill="#f1f5f9" stroke="#334155" strokeWidth="2.5"/>
+        <rect x={x0} y="92" width="110" height="40" rx="8" fill="url(#dy-corps)" stroke="#334155" strokeWidth="2.5"/>
         <polyline points={pts} fill="none" stroke="#0f766e" strokeWidth="2.6" strokeLinejoin="round"/>
         <line x1={px} y1={cy} x2={x0 + 128 + s} y2={cy} stroke="#334155" strokeWidth="4"/>
         <rect x={px - 3} y={cy - 15} width="6" height="30" rx="2" fill="#475569"/>
@@ -134,13 +134,15 @@ function Reciproques({ scene, F, mA, mB, montrer, masqueA = false, anim = null }
     };
     return (
       <svg viewBox={`0 0 ${W} 262`} width="100%" role="img" aria-label={`Deux dynamomètres à ressort A et B accrochés l’un à l’autre : A est fixé au mur, une main tire sur B vers la droite. Les ressorts s’allongent quand la force augmente${masqueA ? '' : `. Chacun indique ${fr(F, 1)} N`}`} style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
+        <DefsMeca/><defs><linearGradient id="dy-corps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff"/><stop offset="1" stopColor="#cbd5e1"/></linearGradient></defs>
+        <rect x="0" y="0" width={W} height="262" rx="8" fill="url(#mc-mur)"/><rect x="0" y="170" width={W} height="92" fill="#e2e8f0" opacity="0.55"/><line x1="0" y1="170" x2={W} y2="170" stroke="#cbd5e1" strokeWidth="2"/>
         {une && <text x="10" y="24" fontSize="16" fill="#334155">Échelle : 1 cm ↔ 4 N</text>}
         <rect x="8" y="70" width="16" height="90" fill="#94a3b8" stroke="#475569" strokeWidth="2.5"/><text x="20" y="182" textAnchor="middle" fontSize="16" fill="#334155">mur</text>
         <line x1="24" y1={cy} x2={xA} y2={cy} stroke="#334155" strokeWidth="3"/>
         {dyna(xA, 'A', masqueA ? '?' : `${fr(F, 1)} N`)}
         {dyna(xB, 'B', `${fr(F, 1)} N`)}
         <line x1={tipB + 16} y1={cy} x2={mainX + 4} y2={cy} stroke="#334155" strokeWidth="3"/>
-        <rect x={mainX + 2} y="94" width="46" height="36" rx="12" fill="#fde2d4" stroke="#334155" strokeWidth="2.5"/>
+         <rect x={mainX + 2} y="94" width="46" height="36" rx="12" fill="#fcd9c4" stroke="#334155" strokeWidth="2.5"/>
         <g stroke="#334155" strokeWidth="2"><line x1={mainX + 14} y1="100" x2={mainX + 14} y2="124"/><line x1={mainX + 26} y1="100" x2={mainX + 26} y2="124"/><line x1={mainX + 38} y1="100" x2={mainX + 38} y2="124"/></g>
         <text x={mainX + 25} y="152" textAnchor="middle" fontSize="16" fill="#334155">main</text>
         {F > 0 && <g><Fleche x={mainX} y={cy} dx={L} dy={0} couleur="#7c3aed" ep={4.5}/><EtqF x={mainX} y={cy - 40} c="#7c3aed" ind="main/B"/>
@@ -194,11 +196,15 @@ function PanneauPoids({ pw, setPw, verrouAstre, mode = 'explore', etape = '' }) 
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 220px' }}>
           <svg viewBox="0 0 220 310" width="100%" style={{ maxWidth: 260, display: 'block', margin: '0 auto', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }} role="img" aria-label={`Un objet de ${fr(pw.m, 1)} kg ${pw.h === 0 ? 'posé à la surface de' : `à ${pw.h} km d’altitude au-dessus de`} ${a.nom}, attiré par ${a.nom} : le poids est une flèche vers le bas`}>
-            <circle cx="110" cy="500" r="300" fill={a.id === 'terre' ? '#bfdbfe' : a.id === 'lune' ? '#e2e8f0' : '#fecaca'} stroke="#475569" strokeWidth="2"/>
-            <text x="12" y="232" fontSize="16" fontWeight="700" fill="#334155">{a.Nom}</text>
+            <DefsMeca/><defs><radialGradient id="pw-lune" cx="0.5" cy="0.1" r="0.6"><stop offset="0" stopColor="#f1f5f9"/><stop offset="1" stopColor="#94a3b8"/></radialGradient><radialGradient id="pw-mars" cx="0.5" cy="0.1" r="0.6"><stop offset="0" stopColor="#fdba74"/><stop offset="1" stopColor="#c2410c"/></radialGradient></defs>
+            <rect x="0" y="0" width="220" height="310" fill={a.id === 'terre' ? 'url(#mc-ciel)' : 'url(#mc-espace)'}/>
+            {a.id !== 'terre' && <g fill="#6366f1" opacity="0.4">{[[20, 30], [190, 50], [60, 90], [170, 120], [30, 160], [200, 190], [90, 20]].map(([x, y], q) => <circle key={q} cx={x} cy={y} r={q % 2 ? 1.3 : 2}/>)}</g>}
+            <circle cx="110" cy="500" r="300" fill={a.id === 'terre' ? '#4ade80' : a.id === 'lune' ? 'url(#pw-lune)' : 'url(#pw-mars)'} stroke="#475569" strokeWidth="2"/>
+            {a.id === 'terre' && <circle cx="110" cy="500" r="300" fill="url(#mc-herbe)" opacity="0.6"/>}
+            <text x="12" y="232" fontSize="16" fontWeight="700" fill="#0f172a" stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{a.Nom}</text>
             {pw.h > 0 && <g><line x1="52" y1="198" x2="52" y2={objY + 12} stroke="#64748b" strokeWidth="1.5" strokeDasharray="4 3"/>
               <text x="58" y={(objY + 12 + 198) / 2 + 5} fontSize="14" fill="#334155">h = {pw.h} km</text></g>}
-            <circle cx="110" cy={objY} r="12" fill="#fde68a" stroke="#92400e" strokeWidth="2"/>
+            <ellipse cx="113" cy={objY + 13} rx="11" ry="3" fill="#0f172a" opacity="0.18"/><circle cx="110" cy={objY} r="12" fill="url(#mc-balle)" stroke="#92400e" strokeWidth="2"/>
             <text x="110" y={objY - 20} textAnchor="middle" fontSize="14" fontWeight="700" fill="#334155">objet : {fr(pw.m, 1)} kg</text>
             <Fleche x={110} y={objY} dx={0} dy={L * PX_CM} couleur={FORCE} ep={4.5}/>
             <TV x={128} y={objY + L * PX_CM * 0.6} c={FORCE} s={16}>{pw.h === 0 ? 'P' : 'F'}</TV>
