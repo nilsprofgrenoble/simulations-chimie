@@ -5,6 +5,7 @@ import { etiquettesDefis, nomsSim } from "../suivi";
 import { trierPourEleve } from "../devoirs";
 import { PROFIL_PAR_ETAPES, etapeEleve, badgesVisibles, prochaineSimulation, prochainesSimulations } from "../profil";
 import { Carnet, Anneau } from "./Carnet";
+import { imageNiveau } from "../imagesNiveaux";
 import { DevoirsEleve, useDevoirs } from "./DevoirsEleve";
 import { useDevoirsTP } from "./DevoirsTP";
 import { VieDeClasse } from "./VieDeClasse";
@@ -81,7 +82,10 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
   return (
     <section data-profil data-etape={etape} aria-label="Mon profil">
       {ruban && (
-        <div className="ee-ruban" role="status" data-ruban-palier><Pic n="party" t={24}/>
+        <div className="ee-ruban" role="status" data-ruban-palier>
+          {imageNiveau(niveau.n)
+            ? <img src={imageNiveau(niveau.n)} alt="" width="72" height="72" style={{ flex: 'none', mixBlendMode: 'multiply' }} />
+            : <Pic n="party" t={24}/>}
           <span style={{ flex: 1 }}>Nouveau palier : tu es maintenant <b>{niveau.titre}</b> !</span>
           <button className="ee-lien" onClick={fermerRuban}>Super</button></div>)}
       <div className="ee-profil">
