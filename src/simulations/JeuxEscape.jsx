@@ -44,6 +44,13 @@ function JeuxProfCartes({ naviguer, liste }) {
 }
 
 export function JeuxCode(props) { const sess = useSession(); const tous = JEUX_VISIBLES || !!sess?.profil?.admin; return tous ? <JeuxCodeChamp {...props} /> : JEUX_PUBLICS.length ? <JeuxPublicsCartes {...props} /> : null; }
+// Une ligne par jeu (menu de l'en-tête) : icône, nom, niveau ; le résumé s'affiche au survol. Les grandes cartes restent pour la page « Je m'entraîne ».
+const ligneJeu = (j, aller, details) => (
+  <button key={j.id} type="button" onClick={() => aller(j.id)} title={j.texte}
+    style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, textAlign: 'left', padding: '7px 10px', border: 'none', borderRadius: 8, background: 'transparent', cursor: 'pointer', font: 'inherit', fontSize: 14, color: KIT.txt }}>
+    <span aria-hidden="true" style={{ flex: 'none' }}><Emo e={j.icone} t={18} style={{ margin: 0 }} /></span>
+    <span style={{ flex: 1 }}><b style={{ fontWeight: 600 }}>{j.nom}</b> <span style={{ color: KIT.txt2, fontSize: 12.5 }}>· {j.niveau}{details}</span></span>
+  </button>);
 // Jeux ouverts à tous : accès direct, sans code (les autres jeux, encore en préparation, restent masqués).
 function JeuxPublicsCartes({ naviguer }) {
   return (
@@ -89,12 +96,9 @@ export function JeuxMenu({ aller }) {
   const sess = useSession();
   const tous = JEUX_VISIBLES || !!sess?.profil?.admin;
   if (estProf(sess)) return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      {(tous ? JEUX : JEUX.filter(j => JEUX_PUBLICS.includes(j.id))).map(j => (
-        <button key={j.id} onClick={() => aller(j.id)} style={{ display: 'block', textAlign: 'left', padding: '8px 10px', border: 'none', borderRadius: 8, background: 'transparent', cursor: 'pointer', font: 'inherit', fontSize: 14 }}>
-          <b>{j.icone} {j.nom}</b> <span style={{ color: KIT.txt2, fontSize: 12 }}>· {j.niveau}{tous ? ` · code ${j.code}` : ''}</span>
-          <div style={{ color: KIT.txt2, fontSize: 12.5, lineHeight: 1.4 }}>{j.texte}</div>
-        </button>))}
+    <div data-jeux-menu style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {(tous ? JEUX : JEUX.filter(j => JEUX_PUBLICS.includes(j.id))).map(j => ligneJeu(j, aller, tous ? ` · code ${j.code}` : ''))}
     </div>);
-  return <JeuxCode naviguer={aller} />;
+  if (tous) return <JeuxCode naviguer={aller} />;   // administrateur sans compte professeur : champ « code du jeu »
+  return JEUX_PUBLICS.length ? <div data-jeux-menu style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{JEUX.filter(j => JEUX_PUBLICS.includes(j.id)).map(j => ligneJeu(j, aller, ''))}</div> : null;
 }
