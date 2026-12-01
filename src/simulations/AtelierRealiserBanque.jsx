@@ -2850,6 +2850,42 @@ function genOsrPropre() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['f₀ = frac(1|T₀) ; amortissement faible : fres ≈ f₀.', 'Δf = frac(fres|Q).'] };
 }
+function genOstNoeuds() {
+  const d = tire([0.12, 0.15, 0.2, 0.25, 0.3, 0.4]), k = tire([2, 3, 4, 5]), D = Math.round(k * d * 100) / 100, f = tire([10, 12, 15, 20, 25, 30]), v = 2 * d * f, g = x => FM.nbf(x, 2);
+  const intro = `Sur une corde fixée à un mur, on observe une onde stationnaire pour une fréquence de la main f = ${f}${NB}Hz. On mesure ${g(D)}${NB}m entre le premier et le dernier de ${k + 1} nœuds consécutifs.`;
+  const q1 = { id: 'n0', type: 'num', q: <>Quelle est la <b>distance entre deux nœuds consécutifs</b>, en cm ?</>, unite: 'cm', vrai: d * 100, tolRel: 0.03, csMin: 2,
+    aide: `Entre le premier et le dernier de ${k + 1} nœuds, il y a ${k} intervalles égaux ; convertissez ensuite les mètres en centimètres.`,
+    pieges: [[D * 100, `Vous avez donné la distance totale : elle contient ${k} intervalles entre nœuds.`], [D * 100 / (k + 1), `Il y a ${k} intervalles entre ${k + 1} nœuds, pas ${k + 1}.`], [d, 'Vous avez gardé le résultat en mètres : le résultat est demandé en centimètres.']],
+    expl: <>d = <Frac haut={<>{g(D)}{NB}m</>} bas={<>{k}</>} /> = {g(d)}{NB}m = <b>{FM.nbf(d * 100, 0)}{NB}cm</b>.</> };
+  const q2 = { id: 'n1', type: 'num', q: <>Quelle est la <b>longueur d’onde λ</b>, en m ?</>, unite: 'm', vrai: 2 * d, tolRel: 0.03, csMin: 2,
+    aide: 'Deux nœuds consécutifs sont distants de frac(λ|2), donc λ = 2 × d.',
+    pieges: [[d, 'Vous avez pris la distance entre deux nœuds pour la longueur d’onde : elle en est la moitié.'], [4 * d, 'Vous avez multiplié par 4 : λ est le double de d, pas le quadruple.']],
+    expl: <>λ = 2 × d = 2 × {g(d)}{NB}m = <b>{g(2 * d)}{NB}m</b>.</> };
+  const q3 = { id: 'n2', type: 'num', q: <>Quelle est la <b>célérité v</b> de l’onde sur la corde, en m/s ?</>, unite: 'm/s', vrai: v, tolRel: 0.03, csMin: 2,
+    aide: 'v = λ × f, avec λ en mètres et f en hertz.',
+    pieges: [[d * f, 'Vous avez utilisé la distance entre deux nœuds à la place de λ : λ = 2 × d.'], [2 * d / f, 'Vous avez divisé par la fréquence : v = λ × f.']],
+    expl: <>v = λ × f = {g(2 * d)}{NB}m × {f}{NB}Hz = <b>{FM.nbf(v, 1)}{NB}m/s</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Entre deux nœuds consécutifs : d = frac(λ|2), donc λ = 2 × d.', 'v = λ × f.'] };
+}
+function genOstFrequence() {
+  const f = tire([10, 12, 15, 20, 25, 30, 40]), dcm = tire([20, 25, 30, 40, 50]), d = dcm / 100, v = 2 * d * f, g = x => FM.nbf(x, 2);
+  const intro = `Une onde se propage à la célérité v = ${FM.nbf(v, 1)}${NB}m/s sur une corde fixée à un mur. On observe une onde stationnaire dont les nœuds consécutifs sont distants de ${dcm}${NB}cm.`;
+  const q1 = { id: 'f0', type: 'num', q: <>Quelle est la <b>longueur d’onde λ</b>, en m ?</>, unite: 'm', vrai: 2 * d, tolRel: 0.03, csMin: 2,
+    aide: 'λ = 2 × d ; convertissez d en mètres avant de calculer.',
+    pieges: [[dcm, 'Vous avez gardé des centimètres : le résultat est demandé en mètres.'], [d, 'Vous avez pris d pour λ : λ est le double de d.']],
+    expl: <>λ = 2 × d = 2 × {g(d)}{NB}m = <b>{g(2 * d)}{NB}m</b>.</> };
+  const q2 = { id: 'f1', type: 'num', q: <>Quelle est la <b>fréquence f</b> de la main, en Hz ?</>, unite: 'Hz', vrai: f, tolRel: 0.03, csMin: 2,
+    aide: 'v = λ × f, donc f = frac(v|λ).',
+    pieges: [[v * 2 * d, 'Vous avez multiplié : f = frac(v|λ).'], [2 * d / v, 'Vous avez inversé le rapport : f = frac(v|λ).'], [v / d, 'Vous avez utilisé d à la place de λ : λ = 2 × d.']],
+    expl: <>f = <Frac haut={<>{FM.nbf(v, 1)}{NB}m/s</>} bas={<>{g(2 * d)}{NB}m</>} /> = <b>{f}{NB}Hz</b>.</> };
+  const q3 = { id: 'f2', type: 'num', q: <>On double la fréquence de la main, sans changer la célérité. Quelle est alors la <b>distance entre deux nœuds consécutifs</b>, en cm ?</>, unite: 'cm', vrai: dcm / 2, tolRel: 0.03, csMin: 2,
+    aide: 'À v constante, λ est inversement proportionnelle à f : doubler f divise λ, et donc d, par 2.',
+    pieges: [[dcm * 2, 'Vous avez doublé d : si f double, λ et d sont divisées par 2.'], [dcm, 'La distance change : d = frac(v|2 × f) diminue quand f augmente.']],
+    expl: <>d′ = <Frac haut={<>{FM.nbf(v, 1)}{NB}m/s</>} bas={<>2 × {2 * f}{NB}Hz</>} /> = {g(d / 2)}{NB}m = <b>{FM.nbf(dcm / 2, 1)}{NB}cm</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['λ = 2 × d ; f = frac(v|λ).', 'À célérité constante, f double : λ et d sont divisées par 2.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7348,6 +7384,8 @@ export const FAMILLES = [
   { id: 'ose-ressort', groupe: 'Formules', titre: 'Énergie d’un chariot relié à un ressort : Ep, Ec et conservation (terminale STL)', gen: genOseRessort, domaine: 'Énergie d’un oscillateur' },
   { id: 'ose-entretien', groupe: 'Formules', titre: 'Pertes d’énergie et puissance d’entretien d’un oscillateur (terminale STL)', gen: genOseEntretien, domaine: 'Énergie d’un oscillateur' },
   { id: 'osr-qualite', groupe: 'Formules', titre: 'Facteur de qualité et largeur de bande d’une résonance (terminale STL)', gen: genOsrQualite, domaine: 'Oscillations forcées et résonance' },
+  { id: 'ost-noeuds', groupe: 'Formules', titre: 'Onde stationnaire : distance entre nœuds, longueur d’onde et célérité (terminale STL)', gen: genOstNoeuds, domaine: 'Ondes stationnaires' },
+  { id: 'ost-frequence', groupe: 'Formules', titre: 'Onde stationnaire : longueur d’onde, fréquence et distance entre nœuds (terminale STL)', gen: genOstFrequence, domaine: 'Ondes stationnaires' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
   { id: 'filt-amp', groupe: 'Formules', titre: 'Filtre : facteur d’amplification et amplitude de sortie (terminale STL)', gen: genFiltAmp, domaine: 'Filtrage et amplification de tension' },
   { id: 'filt-coupure', groupe: 'Formules', titre: 'Filtre : fréquence de coupure et bande passante (terminale STL)', gen: genFiltCoupure, domaine: 'Filtrage et amplification de tension' },

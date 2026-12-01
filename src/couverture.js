@@ -15,7 +15,7 @@
 //  chap = chapitre du menu qui la traite (si ok ou partiel), reste = ce qui manque (si partiel).
 //  Le BTS n'a pas de barre : son référentiel n'est pas décliné ici au même niveau de détail.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '28 novembre 2026';
+export const DATE_COUVERTURE = '1er décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -120,7 +120,7 @@ export const COUVERTURE = [
     { th: 'Chimie et développement durable', t: 'Mécanismes réactionnels et stéréochimie', e: 'ok', chap: 'tstl-synthese-organique' },
     { th: 'Ondes', t: 'Oscillateurs : oscillations libres, amorties, résonance', e: 'ok', chap: 'tstl-ondes-oscillateurs' },
     { th: 'Ondes', t: 'Ondes progressives sinusoïdales et acoustique', e: 'partiel', chap: 'tstl-ondes', reste: 'périodicités spatiale et temporelle, puissance et amplitude' },
-    { th: 'Ondes', t: 'Ondes stationnaires et modes propres', e: 'avenir' },
+    { th: 'Ondes', t: 'Ondes stationnaires et modes propres', e: 'partiel', chap: 'tstl-ondes-stationnaires', reste: 'modes propres d’une corde vibrante et d’une colonne d’air, instruments à cordes et à vent' },
     { th: 'Ondes', t: 'Ondes électromagnétiques : spectre, laser, rayonnement d’un corps', e: 'avenir' },
     { th: 'Ondes', t: 'Réfraction, réflexion totale et mesure d’un indice', e: 'partiel', chap: 'tstl-distillation', reste: 'lois de Snell-Descartes, angle limite et réflexion totale' },
     { th: 'Ondes', t: 'Polarisation et activité optique : loi de Biot', e: 'ok', chap: 'tstl-synthese-organique' },
