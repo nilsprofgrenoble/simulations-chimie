@@ -195,3 +195,5 @@
 .gr-btn-inc { padding: 4px 11px; border-radius: 999px; border: 1.5px solid #b9d3ee; background: #eef4fb; color: #0b4f94; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; }
 .gr-btn-inc:hover { background: #e3eef9; }
 .gr-inc { margin-top: 6px; }
+
+.gr-etape { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #0b4f94; color: #fff; font: 800 12.5px Inter, sans-serif; margin-right: 8px; vertical-align: 1px; }

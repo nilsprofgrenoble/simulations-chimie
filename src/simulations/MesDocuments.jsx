@@ -101,6 +101,9 @@ function CarteDevoir({ d, onRecharger }) {
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false);
   const st = etatDevoirEleve(d), retard = enRetard(d) && st !== 'corrige';
   const docs = d.docs || [], avecCopie = docs.some(x => x.mode !== 'lecture');
+  // TP avec mesures + compte rendu : les documents à faire sont numérotés (mesures d'abord, puis compte rendu)
+  const aFaire = docs.filter(x => x.mode !== 'lecture'), mesures = aFaire.some(x => x.outil === 'tableur' || x.outil === 'grapheur'), compte = aFaire.some(x => x.outil === 'texte');
+  const numero = x => (mesures && compte && x.mode !== 'lecture') ? aFaire.slice().sort((a, b) => (a.outil === 'texte') - (b.outil === 'texte')).indexOf(x) + 1 : 0;
   const repondu = d.retour_le && d.rendu_le && new Date(d.retour_le) >= new Date(d.rendu_le);
   const ouvrir = async x => {
     setErreur(''); setOccupe(true);
@@ -125,9 +128,11 @@ function CarteDevoir({ d, onRecharger }) {
     <span className="gr-etat-devoir" style={{ borderColor: COULEUR[st], color: COULEUR[st] }}>{LIBELLE[st]}</span>
     <div style={{ flexBasis: '100%' }}>
       {d.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{d.consigne}</div>}
-      {docs.length > 0 && <ul className="gr-doc-liste" data-docs-devoir="1">{docs.map(x => <li key={x.id} className="gr-doc-ligne" data-doc-devoir={x.id}>
+      {docs.length > 0 && <ul className="gr-doc-liste" data-docs-devoir="1">{(mesures && compte ? docs.slice().sort((a, b) => numero(a) - numero(b)) : docs).map(x => <li key={x.id} className="gr-doc-ligne" data-doc-devoir={x.id}>
         <span className="gr-doc-icone" aria-hidden="true"><Pic n={ICONE[x.outil]}/></span>
-        <span className="gr-doc-titre"><b>{x.titre}</b> <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span></span>
+        <span className="gr-doc-titre">{numero(x) > 0 && <span className="gr-etape" data-etape={numero(x)}>{numero(x)}</span>}<b>{x.titre}</b> <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span>
+          {numero(x) === 1 && <span className="gr-note" style={{ display: 'block' }}>Fais d’abord tes mesures ici.</span>}
+          {numero(x) === 2 && <span className="gr-note" style={{ display: 'block' }}>Tes tableaux et graphiques s’y ajoutent depuis tes mesures (bouton « Au compte rendu »).</span>}</span>
         <button disabled={occupe} onClick={() => ouvrir(x)} style={petitBouton(!d.rendu_le && !(x.mode === 'copie' && x.commence), '#6366f1')}>{x.mode === 'lecture' ? <><Pic n="eye"/>Lire</> : x.mode === 'commun' ? <><Pic n="users"/>Ouvrir</> : x.commence ? <><Pic n="pencil"/>Ma copie</> : 'Commencer'}</button></li>)}</ul>}
       {(d.retour || d.niveau) && <div className="gr-devoir-retour" role="status"><b>Retour de votre professeur{d.niveau ? ` : ${d.niveau}` : ''}</b>{d.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{d.retour}</div>}{st === 'renvoye' && <div><b>Le devoir vous est renvoyé pour correction.</b></div>}</div>}
       <div className="gr-ligne-btn">

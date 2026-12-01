@@ -4,6 +4,7 @@ import { catalogueDevoirs } from "./catalogue";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { trame, TRAME } from "../compteRendu";
+import { lancerEssai } from "./compteRenduEssai";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
 import { etatEleve, LIBELLE_ETAT, COULEUR_ETAT, resumeEleves, etatCopie, cibles, publiable, FILTRES, filtrer } from "../coursDevoirs";
 import "./Grapheur.css";
@@ -145,6 +146,7 @@ export function FicheDevoir({ classe, idInitial, retour }) {
     const idDoc = await API.creer(`Compte rendu · ${(f.titre || 'TP').slice(0, 60)}`, trame(titres), 'texte');
     await COURS.docAjouter(cle, idDoc, 'copie'); await charger(cle);
   }, 'Compte rendu ajouté : chaque élève reçoit sa copie.');
+  const essayer = () => { if (modifie && !window.confirm('Des modifications du devoir ne sont pas enregistrées. Ouvrir l’essai quand même ?')) return; agir(async () => { await lancerEssai(); }, ''); };
   const verrou = x => !!x.commun || (detail?.eleves || []).some(e => e.copies && e.copies[x.id]);
   return <div className="mc-fiche" data-fiche-devoir={id || 'nouveau'}>
     <div className="mc-fiche-haut">
@@ -212,6 +214,10 @@ export function FicheDevoir({ classe, idInitial, retour }) {
             <button onClick={ajouterCR} disabled={occupe || !partiesCR.trim()} className="mc-bouton" data-cr-ajouter-devoir><Pic n="plus"/>Ajouter le compte rendu</button>
           </div>
         </div>}
+      {(crDoc || docs.length < 10) && <div className="mc-cr-aide" data-cr-aide>
+        <div className="mc-cr-dire" data-cr-dire><Pic n="chat"/><span><b>À dire aux élèves :</b> « Faites vos mesures dans le tableur, puis cliquez sur <i>Au compte rendu</i>. »</span></div>
+        <button onClick={essayer} disabled={occupe} className="mc-bouton" data-cr-essayer title="Ouvre un tableur d’exemple et un compte rendu d’essai, dans tes documents"><Pic n="eye"/>Essayer comme un élève</button>
+      </div>}
       {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
       <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)}/>
