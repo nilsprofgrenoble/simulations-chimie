@@ -137,7 +137,7 @@ function ChoixActivites({ cles, setCles }) {
 
 export function FicheDevoir({ classe, idInitial, retour }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
-  const [f, setF] = useState({ titre: '', consigne: '', echeance: '', toute: true, choisis: [], cles: [] }), [modifie, setModifie] = useState(false);
+  const [f, setF] = useState({ titre: '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(''), [info, setInfo] = useState('');
   const charger = useCallback(async (cle = id) => {
@@ -155,7 +155,7 @@ export function FicheDevoir({ classe, idInitial, retour }) {
     if (idInitial) COURS.detail(idInitial).then(d => {
       if (!vivant || !d) return;
       setDetail(d);
-      setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [], cles: d.cles || [] });
+      setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [], cles: d.cles || [], sans: !!d.sans_correction });
       if (d.publie_le) setOnglet('travaux');
     }).catch(e => { if (vivant) setErreur(message(e)); });
     return () => { vivant = false; };
@@ -174,6 +174,7 @@ export function FicheDevoir({ classe, idInitial, retour }) {
     if (!cle) { cle = await COURS.creer(classe.id, f.titre.trim(), f.consigne, ech, c); setId(cle); }
     else await COURS.modifier(cle, f.titre.trim(), f.consigne, ech, c);
     await COURS.cles(cle, f.cles);
+    await COURS.sansCorrection(cle, f.sans);
     setModifie(false);
     await charger(cle);
     return cle;
@@ -233,6 +234,7 @@ export function FicheDevoir({ classe, idInitial, retour }) {
             onChange={ev => maj('choisis', ev.target.checked ? [...f.choisis, e.eleve] : f.choisis.filter(x => x !== e.eleve))}/> {e.identifiant}</label>)}</div>}
       </div>}
 
+      <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>
       <h4 className="mc-sous-titre">Documents <span className="gr-note">({docs.length}/10)</span></h4>
       {docs.length === 0 && <p className="gr-note">Aucun document : le devoir peut n’être qu’une consigne, ou contenir jusqu’à 10 documents de « Mes documents ».</p>}
       <ul className="mc-docs">{docs.map((x, i) => <li key={x.id} className="mc-doc" data-doc={x.id}>

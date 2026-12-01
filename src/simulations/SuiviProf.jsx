@@ -97,67 +97,69 @@ function Comptes({ classe, comptes, onFermer }) {
 
 const css = `
   .sp { max-width: 1100px; margin: 0 auto; text-align: left; }
-  .sp-hero { border-radius: 28px; padding: 24px 26px; background: #0b4f94; color: #fff; }
-  .sp-etiq { font: 700 13px Inter, system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #cfe3f7; }
-  .sp-hero h2 { margin: 4px 0 14px; font: 800 clamp(26px, 5vw, 36px)/1.1 Outfit, Inter, sans-serif; letter-spacing: -.02em; color: #fff; }
-  .sp-ligne { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .sp-select { padding: 10px 14px; border-radius: 14px; border: 0; font: 800 16px Inter, system-ui, sans-serif; color: #0c1a2e; background: #fff; max-width: 100%; }
-  .sp-cta { border: 0; border-radius: 14px; padding: 11px 18px; font: 800 15px Inter, system-ui, sans-serif; cursor: pointer; color: #3a2500; background: #f5a31a; }
-  .sp-cta:hover { background: #ffb83d; }
-  .sp-sec { border: 0; border-radius: 14px; padding: 11px 18px; font: 800 15px Inter, system-ui, sans-serif; cursor: pointer; color: #fff; background: rgba(255,255,255,.18); }
-  .sp-sec:hover { background: rgba(255,255,255,.3); }
-  .sp-onglets { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 6px; }
-  .sp-onglet { border: 2px solid #cbd5e1; background: #fff; color: #0c1a2e; border-radius: 999px; min-height: 44px; padding: 8px 17px; font: 800 15px Inter, system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-  .sp-onglet:hover { border-color: #0b4f94; }
-  .sp-onglet[aria-selected="true"] { background: #f5a31a; border-color: #f5a31a; color: #3a2500; }
-  .sp-onglet:focus-visible, .sp-cta:focus-visible, .sp-sec:focus-visible, .sp-select:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
-  .sp-aide { margin: 0 2px 14px; color: #3d4d63; font-size: 14.5px; line-height: 1.5; }
-  .sp-carte { background: #fff; border: 1px solid #d5dfeb; border-radius: 22px; padding: 20px 22px; margin-bottom: 14px; }
-  .sp-carte > h3 { margin: 0 0 4px; font: 800 20px Outfit, Inter, sans-serif; color: #0c1a2e; }
-  .sp-carte > .sp-sous { margin: 0 0 12px; color: #3d4d63; font-size: 14px; }
+  /* En-tête : le nom de la classe en titre, un menu discret pour le reste */
+  .sp-tete-page { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+  .sp-select { appearance: none; -webkit-appearance: none; border: 1px solid #d5dfeb; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230c1a2e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; padding: 8px 36px 8px 16px; font: 800 18px Outfit, Inter, system-ui, sans-serif; color: #0c1a2e; max-width: 100%; cursor: pointer; }
+  .sp-select:hover { border-color: #0b4f94; }
+  .sp-menu { position: relative; margin-left: auto; height: 38px; }
+  .sp-menu > summary { list-style: none; cursor: pointer; border: 1px solid #d5dfeb; background: #fff; border-radius: 999px; height: 38px; box-sizing: border-box; padding: 0 16px; font: 700 14px Inter, system-ui, sans-serif; color: #0c1a2e; display: inline-flex; align-items: center; gap: 6px; }
+  .sp-menu > summary::-webkit-details-marker { display: none; }
+  .sp-menu > summary:hover { border-color: #0b4f94; }
+  .sp-menu[open] > summary { border-color: #0b4f94; }
+  .sp-menu-liste { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 230px; background: #fff; border: 1px solid #d5dfeb; border-radius: 16px; padding: 6px; box-shadow: 0 10px 30px rgba(12,26,46,.12); display: flex; flex-direction: column; }
+  .sp-menu-liste button { text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font: 600 14.5px Inter, system-ui, sans-serif; color: #0c1a2e; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .sp-menu-liste button:hover { background: #eef4fb; }
+  /* Onglets : texte souligné, comme la barre du site */
+  .sp-onglets { display: flex; gap: 4px 26px; flex-wrap: wrap; margin: 14px 0 18px; border-bottom: 1px solid #d5dfeb; }
+  .sp-onglet { border: 0; background: transparent; color: #4a5b73; padding: 10px 2px 12px; margin-bottom: -1px; border-bottom: 3px solid transparent; font: 700 15.5px Inter, system-ui, sans-serif; cursor: pointer; }
+  .sp-onglet .ic { display: none; }
+  .sp-onglet:hover { color: #0c1a2e; }
+  .sp-onglet[aria-selected="true"] { color: #0c1a2e; border-bottom-color: #0b4f94; font-weight: 800; }
+  .sp-onglet:focus-visible, .sp-menu summary:focus-visible, .sp-select:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; border-radius: 6px; }
+  .sp-filtre { border: 1px solid #d5dfeb; background: #fff; color: #4a5b73; border-radius: 999px; padding: 6px 14px; font: 700 13.5px Inter, system-ui, sans-serif; cursor: pointer; }
+  .sp-filtre:hover { border-color: #0b4f94; color: #0c1a2e; }
+  .sp-filtre[aria-pressed="true"] { background: #0c1a2e; border-color: #0c1a2e; color: #fff; }
+  .sp-carte { background: #fff; border: 1px solid #e3eaf3; border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; }
+  .sp-carte > h3 { margin: 0 0 4px; font: 800 18px Outfit, Inter, sans-serif; color: #0c1a2e; }
+  .sp-carte > .sp-sous { margin: 0 0 12px; color: #4a5b73; font-size: 14px; }
   .sp-danger { border-color: #fecaca; }
   .sp-tete { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
-  .sp-tete h3 { margin: 0 0 2px; font: 800 20px Outfit, Inter, sans-serif; color: #0c1a2e; }
-  .sp-tete .sp-sous { margin: 0; color: #3d4d63; font-size: 14px; line-height: 1.45; }
-  .sp-puce { flex: none; width: 42px; height: 42px; border-radius: 13px; background: #e8f1fb; color: #0b4f94; display: flex; align-items: center; justify-content: center; }
-  .sp-puce .ic { width: 24px; height: 24px; margin: 0; }
+  .sp-tete h3 { margin: 0 0 2px; font: 800 18px Outfit, Inter, sans-serif; color: #0c1a2e; }
+  .sp-tete .sp-sous { margin: 0; color: #4a5b73; font-size: 14px; line-height: 1.45; }
+  .sp-puce { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #eef4fb; color: #0b4f94; display: flex; align-items: center; justify-content: center; }
+  .sp-puce .ic { width: 22px; height: 22px; margin: 0; }
   .sp-danger .sp-puce { background: #fee2e2; color: #b91c1c; }
   .sp-resume { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 14px; }
-  .sp-past { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid #d5dfeb; background: #fff; border-radius: 18px; padding: 12px 14px; cursor: pointer; font-family: inherit; color: #0c1a2e; }
+  .sp-past { display: flex; gap: 10px; align-items: flex-start; text-align: left; border: 1px solid #e3eaf3; background: #fff; border-radius: 16px; padding: 12px 14px; cursor: pointer; font-family: inherit; color: #0c1a2e; }
   .sp-past:hover { border-color: #0b4f94; }
   .sp-past:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
   .sp-past .ic { width: 22px; height: 22px; margin: 1px 0 0; color: #0b4f94; }
-  .sp-past small { display: block; font: 700 12px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #3d4d63; }
+  .sp-past small { display: block; font: 700 12px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4a5b73; }
   .sp-past b { display: block; font: 800 15px Inter, system-ui, sans-serif; margin-top: 1px; overflow-wrap: anywhere; }
-  .sp-past.ok { background: #ecf8f1; border-color: #a7dcc0; }
+  .sp-past.ok { background: #f3faf6; border-color: #cbe9d8; }
   .sp-past.ok .ic { color: #15803d; }
-  .sp-past.att { background: #fffbeb; border-color: #fcd9a0; }
+  .sp-past.att { background: #fffaf0; border-color: #f6dfb4; }
   .sp-past.att .ic { color: #b45309; }
   .sp-bloc { padding: 14px 0 0; margin-top: 14px; border-top: 1px solid #e3eaf3; }
   .sp-bloc:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
   .sp-bloc > h4 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font: 800 16px Outfit, Inter, sans-serif; color: #0c1a2e; }
   .sp-bloc > h4 .ic { width: 20px; height: 20px; margin: 0; color: #0b4f94; }
-  .sp-bloc > .sp-sous { margin: 0 0 10px; color: #3d4d63; font-size: 13.5px; line-height: 1.5; }
-  .sp-opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: #f1f5f9; cursor: pointer; margin-bottom: 8px; }
-  .sp-opt:has(input:checked) { background: #e0f2ef; }
+  .sp-bloc > .sp-sous { margin: 0 0 10px; color: #4a5b73; font-size: 13.5px; line-height: 1.5; }
+  .sp-opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #f5f8fc; cursor: pointer; margin-bottom: 8px; }
+  .sp-opt:has(input:checked) { background: #e6f4f1; }
   .sp-opt input { margin-top: 3px; width: 20px; height: 20px; accent-color: #0b4f94; flex: none; }
   .sp-opt b { display: block; font-size: 14.5px; color: #0c1a2e; }
-  .sp-opt small { display: block; color: #3d4d63; font-size: 13.5px; margin-top: 2px; line-height: 1.45; }
+  .sp-opt small { display: block; color: #4a5b73; font-size: 13.5px; margin-top: 2px; line-height: 1.45; }
   .sp-opt.desactive { opacity: .6; cursor: default; }
   .sp-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  @media (max-width: 480px) { .sp-hero { border-radius: 22px; padding: 20px; } .sp-onglet { padding: 8px 13px; font-size: 14px; } }
+  .sp-cta { border: 0; border-radius: 12px; padding: 10px 16px; font: 800 14.5px Inter, system-ui, sans-serif; cursor: pointer; color: #3a2500; background: #f5a31a; }
+  .sp-cta:hover { background: #ffb83d; }
+  .sp-sec { border: 1px solid #d5dfeb; border-radius: 12px; padding: 10px 16px; font: 700 14.5px Inter, system-ui, sans-serif; cursor: pointer; color: #0c1a2e; background: #fff; }
+  .sp-sec:hover { border-color: #0b4f94; }
+  .sp-cta:focus-visible, .sp-sec:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
+  @media (max-width: 480px) { .sp-onglets { gap: 2px 18px; } .sp-onglet { font-size: 14.5px; } .sp-menu { margin-left: 0; } }
 `;
 
-const AIDES = {
-  synthese: 'Ce qui vous attend : copies à corriger, devoirs en cours, élèves à relancer. Le point sur la classe : qui a travaillé cette semaine, ce qui a été le plus raté, les élèves à relancer.',
-  reprendre: 'Les exercices que plusieurs élèves ont ratés : de quoi préparer une reprise en classe, ou un devoir ciblé.',
-  devoirs: 'Tous les devoirs de la classe au même endroit : les devoirs de simulation (corrigés automatiquement) et les TP à rendre (corrigés par vous), chacun avec son étiquette.',
-  direct: 'Posez une question à la classe (QCM ou réponse numérique) : les élèves connectés répondent sur leur téléphone ou leur ordinateur, vous voyez les réponses arriver et vous projetez le résultat sans les noms. En essai : réservé à l’administrateur.',
-  eleves: 'Un élève par ligne : ses résultats, ses séances, et les actions sur son compte (mot de passe perdu, suppression).',
-  stats: 'Les chiffres détaillés : par exercice, par défi de simulation, et le temps passé sur chaque simulation.',
-  reglages: 'Tout ce qui se règle une fois pour la classe : élèves, chapitre en cours, vie de classe, classement, partage.',
-  compte: 'Votre mot de passe, la déconnexion, le guide de prise en main (pour vous et pour vos élèves) et les jeux.',
-};
 
 
 // Lien vers Trajectoire (appli locale de correction par compétences) depuis l'espace enseignant
@@ -334,6 +336,7 @@ export function SimulationSuiviProf({ naviguer }) {
       qui: eleves.map(e => ({ id: e.identifiant, a: parEleveDefis.get(e.user_id).get(x.cle) })).filter(o => o.a) };
   });
 
+  const sansCorrection = (id, oui) => { setErreur(''); Promise.resolve(COURS.sansCorrection(id, oui)).then(() => setVersionTP(v => v + 1)).catch(e => setErreur(e.message)); };
   const ouvrirDevoirs = (o, idTP) => { if (o === 'devoirs' && idTP) { setFicheTP({ id: idTP }); } else if (o === 'devoirs') { setFicheTP(null); } ouvrir(o); };
 
   const ongletsListe = [
@@ -376,19 +379,20 @@ export function SimulationSuiviProf({ naviguer }) {
   return (
     <div className="sp">
       <style>{css}</style>
-      <section className="sp-hero" aria-label="Espace professeur">
-        <div className="sp-etiq">Espace professeur</div>
-        <h2>Mes élèves, mes devoirs</h2>
-        <div className="sp-ligne">
-          <select className="sp-select" aria-label="Classe" value={classeId} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
-            {!classes.length && <option value="">Aucune classe</option>}
-            {classes.map(c => <option key={c.id} value={c.id}>{c.nom} ({c.prefixe}){moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
-          </select>
-          {!invite && <button className="sp-cta" onClick={() => setFormClasse(v => !v)} disabled={occupe}>＋ Nouvelle classe</button>}
-          <button className="sp-sec" onClick={() => setApercu(true)}><Pic n="eye"/>Voir comme un élève</button>
-          <button className="sp-sec" onClick={() => { setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
-        </div>
-      </section>
+      <div className="sp-tete-page" aria-label="Classe">
+        <select className="sp-select" aria-label="Classe" value={classeId} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
+          {!classes.length && <option value="">Aucune classe</option>}
+          {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
+        </select>
+        <details className="sp-menu" data-menu-classe>
+          <summary>Plus d’actions ▾</summary>
+          <div className="sp-menu-liste">
+            {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
+            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
+            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
+          </div>
+        </details>
+      </div>
 
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '10px 2px' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
@@ -430,8 +434,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button key={o.id} id={`sp-onglet-${o.id}`} type="button" role="tab" className="sp-onglet" aria-selected={actif === o.id} aria-controls="sp-panneau"
                 tabIndex={actif === o.id ? 0 : -1} onClick={() => choisirOnglet(o.id)}><Pic n={o.icone}/>{o.label}</button>))}
           </div>
-          <p className="sp-aide">{AIDES[onglet === 'reprendre' ? 'reprendre' : actif]}</p>
-          {onglet === 'direct' && admin && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} />}
+                    {onglet === 'direct' && admin && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} />}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>
@@ -445,16 +448,16 @@ export function SimulationSuiviProf({ naviguer }) {
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
-          {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} />}
+          {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection} />}
           {onglet === 'devoirs' && (ficheTP
             ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
             : <>
-              <div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '0 0 10px' }}>
+              <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} tp={tpDevoirs} ouvrirTP={id => setFicheTP({ id })} filtre={filtreDev} sansCorrection={sansCorrection}
+                barre={<div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[['tous', 'Tous'], ['sim', 'Simulations'], ['tp', 'TP à rendre']].map(([v, n]) => (
-                  <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => setFiltreDev(v)} style={stylePetitBouton(filtreDev === v, '#475569')}>{n}</button>))}
-                {admin && <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct style={{ ...stylePetitBouton(false, '#0b4f94'), marginLeft: 'auto' }}><Pic n="bulb"/>Question en direct</button>}
-              </div>
-              <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} tp={tpDevoirs} ouvrirTP={id => setFicheTP({ id })} filtre={filtreDev} />
+                  <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => setFiltreDev(v)} className="sp-filtre">{n}</button>))}
+                {admin && <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct className="sp-filtre" >Question en direct</button>}
+                </div>} />
             </>)}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}

@@ -110,3 +110,5 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-cles { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .mc-cles li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #eef4fb; border: 1px solid #c9d8ea; border-radius: 12px; padding: 7px 12px; font-size: 14px; }
 .mc-trouves li { background: #fff; }
+.mc-sans { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px; padding: 10px 14px; border-radius: 14px; background: #f5f8fc; cursor: pointer; font-size: 14.5px; }
+.mc-sans input { margin-top: 3px; width: 18px; height: 18px; accent-color: #0b4f94; flex: none; }

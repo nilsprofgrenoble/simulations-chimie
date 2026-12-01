@@ -25,14 +25,13 @@ export function useDevoirsTP(apercu) {
 export function Etiquette({ type, court = false }) {
   const tp = type === 'tp';
   return (
-    <span data-etiquette={type} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '3px 11px', fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap',
-      background: tp ? '#fff1d6' : '#dbeafe', border: `1px solid ${tp ? '#f5c46b' : '#93c5fd'}`, color: tp ? '#8a4b00' : '#1e3a8a' }}>
-      <Pic n={tp ? 'clipboard' : 'compass'} t={15}/>{tp ? 'TP à rendre' : 'Simulation'}{!court && <span style={{ fontWeight: 600 }}> · {tp ? 'corrigé par ton professeur' : 'corrigé automatiquement'}</span>}
+    <span data-etiquette={type} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, borderRadius: 999, padding: '1px 9px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap',
+      background: tp ? '#fff4dd' : '#e6f0fb', color: tp ? '#8a4b00' : '#1e4f8f' }}>
+      {tp ? 'TP à rendre' : 'Simulation'}{!court && <span style={{ fontWeight: 500 }}> · {tp ? 'corrigé par ton professeur' : 'corrigé automatiquement'}</span>}
     </span>
   );
 }
 
-// par : Map clé → élément du catalogue ; lignes : résultats de l'élève (pour les activités de simulation d'un devoir mixte)
 export function CarteTP({ d, naviguer, par, lignes }) {
   const st = etatDevoirEleve(d), retard = enRetard(d), fini = st === 'rendu' || st === 'corrige';
   const cles = Array.isArray(d.cles) ? d.cles : [], a = cles.length && par ? avancement({ cles, cree_le: d.cree_le }, lignes || []) : null;
