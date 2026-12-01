@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { lireClassementPublic, rest, useSession, estEleve } from "../serveur";
 import { LAMES, libelleScore, medaille, estMoi, lignesDe, jourLundi } from "../classement";
 import { pseudo } from "../classe";
+import { Pic, Emo } from "../Pictos";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « CLASSEMENT » (page n° 104, ouverte à tous, même sans compte) : quatre classements sur des lames qu'on fait glisser
@@ -30,7 +31,7 @@ const css = `
   .cl-ligne { border-bottom: 1px solid #f1f5f9; font-size: 15px; }
   .cl-ligne:last-child { border-bottom: none; }
   .cl-ligne.cl-moi { background: #eff6ff; box-shadow: inset 4px 0 0 #0b4f94; }
-  .cl-rang { font: 800 18px Outfit, Inter, sans-serif; color: #475569; text-align: center; }
+  .cl-rang { font: 800 18px Outfit, Inter, sans-serif; color: #475569; text-align: center; display: flex; justify-content: center; }
   .cl-pseudo { font-weight: 800; overflow-wrap: anywhere; }
   .cl-toi { margin-left: 6px; font-size: 11.5px; background: #0b4f94; color: #fff; border-radius: 999px; padding: 2px 8px; vertical-align: 2px; }
   .cl-etab, .cl-classe { color: #334155; overflow-wrap: anywhere; font-size: 14.5px; }
@@ -69,7 +70,7 @@ function Lame({ lame, lignes, moi, lundi, max }) {
   return (
     <section className="cl-lame" id={`cl-lame-${lame.code}`} role="tabpanel" aria-labelledby={`cl-onglet-${lame.code}`} style={{ '--c': lame.couleur, '--f': lame.fond }}>
       <header className="cl-tete">
-        <h3><span aria-hidden="true">{lame.icone}</span>{lame.titre}</h3>
+        <h3><span aria-hidden="true"><Emo e={lame.icone} t={24}/></span>{lame.titre}</h3>
         <p>{lame.sous}{lame.code === 'semaine' && lundi ? ` (depuis lundi ${lundi})` : ''}</p>
       </header>
       {lignes.length === 0
@@ -81,7 +82,7 @@ function Lame({ lame, lignes, moi, lundi, max }) {
               const p = pseudo(l.adj, l.nom), m = estMoi(l, moi), med = medaille(l.rang);
               return (
                 <li key={`${l.etab}|${l.classe}|${l.adj}|${l.nom}|${i}`} className={`cl-ligne${m ? ' cl-moi' : ''}`}>
-                  <span className="cl-rang" aria-label={`Rang ${l.rang}`}>{med || l.rang}</span>
+                  <span className="cl-rang" aria-label={`Rang ${l.rang}`}>{med ? <Pic n="medal" t={26} style={{ '--ia': med.couleur }}/> : l.rang}</span>
                   <span className="cl-pseudo"><span aria-hidden="true">{p.icone}</span> {p.texte}{m && <b className="cl-toi">toi</b>}</span>
                   <span className="cl-etab">{l.etab}</span>
                   <span className="cl-classe">{l.classe}</span>
@@ -201,7 +202,7 @@ export function SimulationClassement({ naviguer, accueil = false }) {
             {LAMES.map((l, i) => (
               <button key={l.code} id={`cl-onglet-${l.code}`} type="button" role="tab" className="cl-onglet" style={{ '--c': l.couleur }}
                 aria-selected={idx === i} aria-controls={`cl-lame-${l.code}`} tabIndex={idx === i ? 0 : -1} onClick={() => aller(i)}>
-                <span aria-hidden="true">{l.icone}</span>{l.titre}
+                <span aria-hidden="true"><Emo e={l.icone}/></span>{l.titre}
               </button>))}
           </div>
           <div className="cl-piste" ref={piste} onScroll={surDefilement} aria-busy={charge}>

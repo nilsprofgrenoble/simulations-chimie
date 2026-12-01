@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { rest, useSession } from "../serveur";
 import { PROUESSES, MAX_PAR_ELEVE, pseudo, pseudoValide, progressionSemaine, lundiDe } from "../classe";
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « MA CLASSE CETTE SEMAINE » (sous « Mon carnet »), si le professeur a activé la vie de classe :
@@ -112,7 +112,7 @@ export function VieDeClasse({ lignes, apercu, rafraichir = 0 }) {
           return (
             <div key={p.code} className={`vc-carte${fait ? ' or' : ''}`}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 28 }} aria-hidden="true">{p.icone}</span>
+                <span style={{ display: 'inline-flex', color: '#0f172a' }} aria-hidden="true"><Emo e={p.icone} t={30}/></span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 800, color: '#0f172a' }}>{p.titre}</div>
                   <div style={{ fontSize: 12.5, color: '#64748b' }}>{p.regle}</div>
