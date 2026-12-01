@@ -33,7 +33,7 @@ export function CarteDefis({ defis, onAller, onParcours }) {
   const n = palierProf(faits, bonus), palier = PALIERS[n - 1], av = avanceeProf(faits, bonus);
   return (
     <section data-carte-defis aria-label="Prochain défi" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 12px', padding: '12px 16px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 14 }}>
-      <Aquarelle n={n} taille={64} />
+      <Aquarelle n={n} taille={96} />
       <div style={{ flex: '1 1 280px', minWidth: 0 }}>
         <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours · {palier.nom}</div>
         <div style={{ fontSize: 15.5, fontWeight: 800, color: KIT.txt, margin: '2px 0' }}>Prochain défi : {suivant.titre}</div>
@@ -54,7 +54,7 @@ export function MonParcours({ defis, onAller, onFermer }) {
     <section data-mon-parcours aria-label="Mon parcours" style={{ margin: '0 0 14px', padding: '14px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 16 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Aquarelle n={n} taille={88} />
+          <Aquarelle n={n} taille={128} />
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: KIT.txt }}>{PALIERS[n - 1].nom}</div>
@@ -98,7 +98,7 @@ export function RubanPalier({ defis }) {
   if (n <= vu) return null;
   return (
     <div data-ruban-palier-prof role="status" style={{ display: 'flex', gap: 14, alignItems: 'center', margin: '0 0 12px', padding: '8px 16px', background: '#fff3dc', border: '1px solid #f3d27a', borderRadius: 14, color: '#5a3a00', fontSize: 15 }}>
-      <Aquarelle n={n} taille={72} />
+      <Aquarelle n={n} taille={104} />
       <span style={{ flex: 1 }}>Nouveau palier : vous êtes maintenant <b>{PALIERS[n - 1].nom}</b> !</span>
       <button type="button" onClick={() => { ecrire('defis-palier-vu', String(n)); setVu(n); }} style={styleBouton(false, '#5a3a00')}>Super</button>
     </div>);
