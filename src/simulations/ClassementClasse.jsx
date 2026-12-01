@@ -87,7 +87,7 @@ export function ClassementClasse({ apercu = false, rafraichir = 0 }) {
               return (
                 <li key={`${l.adj}|${l.nom}`} className={`cc-ligne${m ? ' cc-moi' : ''}`}>
                   <span className="cc-rang" aria-label={`Rang ${l.rang}`}>{med ? <Pic n="medal" t={26} style={{ '--ia': med.couleur }}/> : l.rang}</span>
-                  <span className="cc-pseudo"><span aria-hidden="true">{p.icone}</span> {p.texte}{m && <b className="cc-toi">toi</b>}</span>
+                  <span className="cc-pseudo"><span aria-hidden="true"><Emo e={p.icone}/></span>{p.texte}{m && <b className="cc-toi">toi</b>}</span>
                   <span className="cc-score">{libelleScore(lame, l.score)}</span>
                 </li>);
             })}

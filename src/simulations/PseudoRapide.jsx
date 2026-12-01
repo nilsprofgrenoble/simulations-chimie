@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { rest, useSession } from "../serveur";
 import { pseudo, pseudoValide, propositions } from "../classe";
+import { Emo } from "../Pictos";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « PSEUDO RAPIDE » : sur l'écran d'une séance en direct (attente, fin de séance), l'élève choisit son pseudo (liste fixe) et décide
@@ -57,7 +58,7 @@ export function PseudoRapide({ onChange }) {
         <>
           <div style={{ fontSize: 14.5, marginBottom: 8 }}>{monPseudo ? 'Choisis un autre pseudo' : 'Choisis ton pseudo pour pouvoir apparaître au top 5'} (tiré d’une liste, jamais ton nom) :</div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {idees.map(([a, n]) => { const p = pseudo(a, n); return <button key={`${a}-${n}`} type="button" disabled={occupe} onClick={() => choisir(a, n)} style={puce}><span aria-hidden="true">{p.icone}</span> {p.texte}</button>; })}
+            {idees.map(([a, n]) => { const p = pseudo(a, n); return <button key={`${a}-${n}`} type="button" disabled={occupe} onClick={() => choisir(a, n)} style={puce}><span aria-hidden="true"><Emo e={p.icone}/></span>{p.texte}</button>; })}
           </div>
           <div style={{ marginTop: 8, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
             <button type="button" onClick={() => setIdees(propositions(4))} style={lien}>D’autres idées</button>
@@ -66,7 +67,7 @@ export function PseudoRapide({ onChange }) {
         </>) : (
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: 13, background: '#f5a31a', display: 'grid', placeItems: 'center', fontSize: 23, flex: 'none' }}>{monPseudo.icone}</span>
+            <span aria-hidden="true" style={{ width: 42, height: 42, borderRadius: 13, background: '#f5a31a', display: 'grid', placeItems: 'center', fontSize: 23, flex: 'none', '--ia': '#fff' }}><Emo e={monPseudo.icone} t={26}/></span>
             <b style={{ fontSize: 18, flex: 1, minWidth: 0 }}>{monPseudo.texte}</b>
             <button type="button" onClick={() => { setIdees(propositions(4)); setChange(true); }} style={lien}>Changer</button>
           </div>

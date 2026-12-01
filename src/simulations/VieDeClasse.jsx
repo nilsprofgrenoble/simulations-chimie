@@ -125,7 +125,7 @@ export function VieDeClasse({ lignes, apercu, rafraichir = 0 }) {
               <div className="vc-puces">
                 {liste.length === 0 && <span style={{ fontSize: 12.5, color: '#94a3b8' }}>Personne pour l’instant. Pourquoi pas toi ?</span>}
                 {liste.map(([a, n]) => { const ps = pseudo(a, n); return (
-                  <span key={`${a}-${n}`} className={`vc-puce${estMoi(a, n) ? ' moi' : ''}`}><span aria-hidden="true">{ps.icone}</span>{ps.texte}{estMoi(a, n) ? ' (toi)' : ''}</span>); })}
+                  <span key={`${a}-${n}`} className={`vc-puce${estMoi(a, n) ? ' moi' : ''}`}><span aria-hidden="true" style={{ display: 'inline-flex' }}><Emo e={ps.icone} t={15}/></span>{ps.texte}{estMoi(a, n) ? ' (toi)' : ''}</span>); })}
               </div>
             </div>);
         })}

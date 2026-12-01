@@ -83,7 +83,7 @@ function Lame({ lame, lignes, moi, lundi, max }) {
               return (
                 <li key={`${l.etab}|${l.classe}|${l.adj}|${l.nom}|${i}`} className={`cl-ligne${m ? ' cl-moi' : ''}`}>
                   <span className="cl-rang" aria-label={`Rang ${l.rang}`}>{med ? <Pic n="medal" t={26} style={{ '--ia': med.couleur }}/> : l.rang}</span>
-                  <span className="cl-pseudo"><span aria-hidden="true">{p.icone}</span> {p.texte}{m && <b className="cl-toi">toi</b>}</span>
+                  <span className="cl-pseudo"><span aria-hidden="true"><Emo e={p.icone}/></span>{p.texte}{m && <b className="cl-toi">toi</b>}</span>
                   <span className="cl-etab">{l.etab}</span>
                   <span className="cl-classe">{l.classe}</span>
                   <span className="cl-sous">{l.etab} · {l.classe}</span>
