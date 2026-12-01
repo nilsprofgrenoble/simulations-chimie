@@ -7,7 +7,7 @@
 // - le milieu (eau + polymère hors réseau) est traité newtonien, de viscosité η_inf ;
 // - la viscosité supplémentaire vient d'un réseau transitoire de liaisons entre
 //   modifications hydrophobes (liaisons « auto-associantes », lâches) pour un HASE ;
-// - pour un HEUR, les liaisons gant-particule (associatives, fortes) résistent au
+// - pour un HEUR, les liaisons gant-latex (associatives, fortes) résistent au
 //   cisaillement : viscosité quasi constante (léger amollissement aux très hauts γ̇) ;
 // - la cinétique du réseau est dλ/dt = (1-λ)/τ_récup - k·γ̇·λ : les liaisons cassent
 //   vite sous cisaillement et se reforment lentement. La rhéofluidification ET la
@@ -33,7 +33,7 @@ export const PARAMS = {
     tauRec: 60,      // reformation des liaisons auto-associantes (s), lente -> thixotropie visible
     k: 0.00158,      // efficacité de la cassure par gradient : k·τ = 0,0948 s -> γ̇ de demi-réseau ≈ 10,5 s⁻¹
   },
-  // Notre HEUR (type Coapur 3025) : liaisons gant-particule maintenues -> quasi newtonien.
+  // Notre HEUR (type Coapur 3025) : liaisons gant-latex maintenues -> quasi newtonien.
   // C'est une propriété de CE produit (ses greffons adsorbent fort et s'associent peu
   // entre eux), pas de l'architecture HEUR : un autre HEUR peut être thixotrope.
   heur: {
@@ -93,7 +93,7 @@ export function etaInstantaneHASE(lambda, p = PARAMS.hase) {
   return p.etaInf + p.delta * lambda;
 }
 
-// HEUR : liaisons gant-particule maintenues ; léger amollissement aux très hauts γ̇.
+// HEUR : liaisons gant-latex maintenues ; léger amollissement aux très hauts γ̇.
 export function etaHEUR(gamma, p = PARAMS.heur) {
   return p.etaBase * (1 - p.epsilon * (gamma / (gamma + p.gammaDemi)));
 }
@@ -253,9 +253,9 @@ export function mulberry32(graine) {
 }
 
 // Types de groupes hydrophobes :
-// - 'gant' : interagit avec les particules (liaison associative, forte) ET avec un
+// - 'gant' : interagit avec les particules de latex (liaison associative, forte) ET avec un
 //   autre gant (liaison auto-associante, lâche) ;
-// - 'crochet' : s'associe uniquement avec un autre crochet (jamais les particules).
+// - 'crochet' : s'associe uniquement avec un autre crochet (jamais les particules de latex ; convention du TP).
 export const TYPES_GROUPE = {
   gant: { avecParticule: true, avecMemeType: true, force: 'forte (difficile à défaire)' },
   crochet: { avecParticule: false, avecMemeType: true, force: 'lâche (facile à défaire)' },
@@ -288,7 +288,7 @@ export function construireScene({
     if (famille === 'hase' || famille === 'heur') {
       // Convention du TP (TPF4) : le Thixol 53 L (HASE) est dessiné avec des crochets
       // (liaisons auto-associantes seulement) ; le Coapur 3025 (HEUR) avec des gants
-      // (liaisons associatives avec les particules, et auto-associantes entre gants).
+      // (liaisons associatives avec les particules de latex, et auto-associantes entre gants).
       const type = famille === 'hase' ? 'crochet' : 'gant';
       for (const i of [4, 8, 12]) {
         groupes.push({ i, x: points[i].x, y: points[i].y, type });
@@ -297,10 +297,10 @@ export function construireScene({
     chaines.push({ points, groupes });
   }
   const particules = [
-    { x: 600, y: 110, r: 26, nom: 'TiO₂' },
-    { x: 610, y: 310, r: 24, nom: 'CaCO₃' },
-    { x: 640, y: 240, r: 23, nom: 'Talc' },
-    { x: 530, y: 215, r: 22, nom: 'TiO₂' },
+    { x: 600, y: 110, r: 26, nom: 'latex' },
+    { x: 610, y: 310, r: 24, nom: 'latex' },
+    { x: 640, y: 240, r: 23, nom: 'latex' },
+    { x: 530, y: 215, r: 22, nom: 'latex' },
   ];
   // Paires candidates, précalculées une fois (stables quand on bouge le curseur).
   const pairesAuto = [];
@@ -353,7 +353,7 @@ export function majLiaisons(scene, { gamma = 0.1, lambda = 1, doseForte = false 
     const nC = Math.round(scene.pairesCrochet.length * Math.min(1, Math.max(0, lambda)));
     for (let i = 0; i < nC; i++) crochet.push(scene.pairesCrochet[i]);
   } else if (fam === 'heur') {
-    // Liaisons gant-particule maintenues : seules une petite fraction lâche aux
+    // Liaisons gant-latex maintenues : seules une petite fraction lâche aux
     // très hauts gradients (modèle η_HEUR : fraction tenue = 1 - ε·γ/(γ+γ_d)).
     const p = PARAMS.heur;
     const tenue = 1 - p.epsilon * (gamma / (gamma + p.gammaDemi));
@@ -497,11 +497,11 @@ export function questionsDefi(fiche) {
   const liaisons = {
     bonne: fiche.famille === 'ase'
       ? 'Aucune : pas de modification hydrophobe sur ce polymère'
-      : 'Liaisons associatives avec les particules (fortes) et auto-associantes entre groupes (lâches)',
+      : 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)',
     faux1: fiche.famille === 'ase'
-      ? 'Liaisons associatives avec les particules (fortes)'
+      ? 'Liaisons associatives avec les particules de latex (fortes)'
       : 'Aucune : pas de modification hydrophobe sur ce polymère',
-    faux2: 'Liaisons auto-associantes uniquement, jamais avec les particules',
+    faux2: 'Liaisons auto-associantes uniquement, jamais avec les particules de latex',
     faux3: 'Aucune interaction : le polymère est purement hydrosoluble et inerte',
   };
   const q1 = tourner(familles, bonneFamille, fiche.permut);
@@ -512,13 +512,13 @@ export function questionsDefi(fiche) {
     q1: { q: `À quelle famille appartient « ${fiche.nom} » ?`, options: q1.options, bonne: q1.bonne },
     q2: { q: 'Quel profil de viscosité η(γ̇) attendre en régime permanent ?', options: q2.options, bonne: q2.bonne },
     q3: { q: 'Calculer le rapport η(1 s⁻¹) / η(100 s⁻¹) à partir du tableau de mesures.', vrai: fiche.rapportReponse },
-    q4: { q: 'Quelles liaisons ce polymère peut-il former dans une peinture chargée en TiO₂ ?', options: q4.options, bonne: q4.bonne },
+    q4: { q: 'Quelles liaisons ce polymère peut-il former dans une peinture (latex, pigments, charges) ?', options: q4.options, bonne: q4.bonne },
   };
 }
 
 // Fractions de liaisons en place (0 à 1), pour le dessin de la scène.
 //  - crochet : liaisons crochet-crochet du HASE, pilotées par λ ;
-//  - assoc   : liaisons gant-particule du HEUR, quasi maintenues (comme η_HEUR) ;
+//  - assoc   : liaisons gant-latex du HEUR, quasi maintenues (comme η_HEUR) ;
 //  - auto    : liaisons gant-gant du HEUR, seulement à dose forte, pilotées par λ.
 export function fractionsLiaisons(famille, { gamma = 0.1, lambda = 1, doseForte = false, pH = 8.5 } = {}) {
   const l = Math.min(1, Math.max(0, lambda));

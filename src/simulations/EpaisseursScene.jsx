@@ -1,9 +1,10 @@
 // Scène moléculaire des épaississants associatifs (SVG).
 // Principe : UNE image lisible. Les objets sont gros, mélangés dans la même boîte, et la liaison se VOIT :
-//   - HEUR (Coapur) : des chaînes à gants aux deux bouts ; un gant tient une « balle » (particule) ;
+//   - HEUR (Coapur) : des chaînes à gants aux deux bouts ; un gant tient une « balle » (particule de latex, le liant) ;
+//     les pigments et charges (TiO₂, CaCO₃, talc) restent passifs : ils portent leur dispersant ;
 //   - HASE (Thixol) : des chaînes à crochets ; deux crochets s’accrochent comme deux maillons ;
 //   - ASE : chaîne sans groupe hydrophobe, qui se déploie (charges –) quand on neutralise.
-// Quand le cisaillement casse une liaison, le gant s’éloigne de la particule ou les crochets se séparent.
+// Quand le cisaillement casse une liaison, le gant s’éloigne de la particule de latex ou les crochets se séparent.
 // Codes couleurs du séchage de peinture : pigments et charges en rouge, liant (latex) en bleu.
 // Dessin schématique : tailles, nombres et positions sont indicatifs.
 
@@ -124,28 +125,35 @@ function Crochet({ x, y, a }) {
   );
 }
 
-const Particule = ({ p }) => (
-  <g>
-    <circle cx={p.x} cy={p.y} r={p.r} fill={COUL.charge} stroke={COUL.chargeBord} strokeWidth="1.5" />
-    {p.nom && <text x={p.x} y={p.y + 4.5} fontSize="12" fontWeight="700" textAnchor="middle" fill="#fff" stroke={COUL.chargeBord} strokeWidth="0.5" paintOrder="stroke">{p.nom}</text>}
-  </g>
-);
+// Particule de pigment ou de charge (rouge), ou particule de latex (bleue, celle que tiennent les gants du HEUR).
+// « dispersant » : liseré en pointillés autour d’un pigment (le dispersant, qui s’accroche à sa surface, n’est pas détaillé).
+const Particule = ({ p, latex = false, dispersant = false }) => {
+  const fond = latex ? COUL.liant : COUL.charge, bord = latex ? COUL.liantBord : COUL.chargeBord;
+  return (
+    <g>
+      {dispersant && <circle cx={p.x} cy={p.y} r={p.r + 5} fill="none" stroke="#64748b" strokeWidth="1.6" strokeDasharray="2 3" />}
+      <circle cx={p.x} cy={p.y} r={p.r} fill={fond} stroke={bord} strokeWidth="1.5" />
+      {p.nom && <text x={p.x} y={p.y + 4.5} fontSize="12" fontWeight="700" textAnchor="middle" fill="#fff" stroke={bord} strokeWidth="0.5" paintOrder="stroke">{p.nom}</text>}
+    </g>
+  );
+};
 
-// ---------------------------------------------------------------- HEUR : gants et particules
+// ---------------------------------------------------------------- HEUR : gants et particules de latex
 
+// Particules de latex (le liant) que tiennent les gants. Dessinées plus grosses que dans les autres scènes, pour qu’on voie les gants.
 const PART_HEUR = [
-  { x: 90, y: 90, r: 21, nom: "TiO₂" },
-  { x: 310, y: 70, r: 20, nom: "CaCO₃" },
-  { x: 200, y: 255, r: 23, nom: "TiO₂" },
-  { x: 500, y: 185, r: 21, nom: "Talc" },
+  { x: 90, y: 90, r: 21, nom: "latex" },
+  { x: 310, y: 70, r: 20, nom: "latex" },
+  { x: 200, y: 255, r: 23, nom: "latex" },
+  { x: 500, y: 185, r: 21, nom: "latex" },
 ];
-// Chaînes à gants aux deux bouts : chaque extrémité tient une particule.
+// Chaînes à gants aux deux bouts : chaque extrémité tient une particule de latex.
 const CHAINES_HEUR = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3]];
 const ORDRE_ASSOC = [0, 5, 2, 7, 4, 9, 1, 6, 3, 8]; // ordre de rupture : réparti dans l’image
 const REPOS = 45 * S; // distance du point d’attache au bord de la particule, quand le gant tient
 
-// Dose forte : des chaînes en plus. Les particules sont déjà « saturées » (tous leurs sites sont pris) : les gants en trop
-// ne trouvent plus de particule et s’attrapent entre eux. Trois paires de chaînes dans les zones libres de l’image.
+// Dose forte : des chaînes en plus. Les particules de latex sont déjà « saturées » (tous leurs sites sont pris) : les gants en trop
+// ne trouvent plus de latex et s’attrapent entre eux (début de micelles « en fleur »). Trois paires de chaînes dans les zones libres de l’image.
 // axe « h » : gants face à face horizontalement ; axe « v » : verticalement.
 const PAIRES_AUTO = [
   { axe: "h", A: [{ x: 290, y: 300 }, { x: 405, y: 300 }], B: [{ x: 465, y: 300 }, { x: 555, y: 300 }] },
@@ -295,7 +303,7 @@ const errer = (i, t, amp) => ({
   dy: amp * (Math.sin(t * (0.3 + 0.04 * (i % 6)) + i * 2.3) + 0.5 * Math.sin(t * (0.7 + 0.05 * (i % 4)) + i * 3.1)) / 1.5,
 });
 
-// Particules de liant (et charges libres) : agitation thermique autour de leur position (identique à tout gradient).
+// Particules de liant (et pigments, charges) : agitation thermique autour de leur position (identique à tout gradient).
 function DecorAnime({ decor, famille, actif }) {
   const t = useHorloge(actif);
   const amp = 5;                                                             // l’agitation thermique ne dépend pas du gradient
@@ -312,7 +320,7 @@ function DecorAnime({ decor, famille, actif }) {
   return (
     <>
       {liant.map((g, i) => <circle key={"l" + i} cx={g.x} cy={g.y} r={g.r} fill={COUL.liant} stroke={COUL.liantBord} strokeWidth="1.2" opacity="0.9" />)}
-      {famille !== "heur" && charges.map(({ c, dx, dy }, i) => <g key={"c" + i} transform={`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`}><Particule p={c} /></g>)}
+      {charges.map(({ c, dx, dy }, i) => <g key={"c" + i} transform={`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`}><Particule p={c} dispersant={famille === "heur"} /></g>)}
     </>
   );
 }
@@ -366,13 +374,15 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
         s.gants.forEach((g) => obst.push({ x: g.x, y: g.y, r: 44 }));
       }
       PART_HEUR.forEach((p) => obst.push({ x: p.x, y: p.y, r: p.r + 6 }));
-      charges = PART_HEUR;
+      // Pigments et charges : passifs (ils portent leur dispersant), placés à l’écart des chaînes et des gants.
+      charges = placer(2, [21, 21], obst, 23, { x0: 20, x1: W - 20, y0: 12, y1: H - 12 }).map((c, i) => ({ ...c, nom: i ? "CaCO₃" : "TiO₂" }));
     } else {
       const s = sceneASE({ ion: 1 });
       s.chaines.forEach((c) => { obst = obst.concat(obstacleChaine(c, 22)); });
       charges = placer(4, [22, 20, 21, 19], obst, 5, { x0: 20, x1: W - 20, y0: 12, y1: H - 12 });
     }
-    const liant = placer(famille === "heur" ? 12 : 11, [9, 10, 8, 9], [...obst, ...charges.map((c) => ({ ...c, r: c.r + 4 }))], 77);
+    // Scène du HEUR : le latex, ce sont les grosses particules bleues tenues par les gants ; pas de petit latex en décor.
+    const liant = famille === "heur" ? [] : placer(11, [9, 10, 8, 9], [...obst, ...charges.map((c) => ({ ...c, r: c.r + 4 }))], 77);
     return { charges, liant };
   }, [famille]);
 
@@ -419,7 +429,7 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
         {s.chaines.map((c, i) => <path key={i} d={courbe(onduler(c, 7, 55))} fill="none" stroke={COUL.chaine} strokeWidth="3.5" strokeLinecap="round" />)}
       </g>
     );
-    compte = <>Gants accrochés à une particule : <b>{s.compte.assoc[0]}</b> sur {s.compte.assoc[1]}
+    compte = <>Gants accrochés à une particule de latex : <b>{s.compte.assoc[0]}</b> sur {s.compte.assoc[1]}
       {doseForte && <> · gants accrochés entre eux : <b>{s.compte.auto[0]}</b> paire{s.compte.auto[0] > 1 ? "s" : ""} sur {s.compte.auto[1]}</>}</>;
     dessin = <>{dessin}{s.gants.map((g, i) => <Gant key={"g" + i} x={g.x} y={g.y} a={g.a} ouvert={!g.tient} />)}</>;
   } else {
@@ -452,18 +462,19 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
 
   return (
     <figure style={{ margin: "10px 0 0", width: "100%" }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scène moléculaire : chaînes d’épaississant, particules de charge et particules de liant (latex) dans la peinture"
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scène moléculaire : chaînes d’épaississant, pigments et charges, particules de liant (latex) dans la peinture"
         style={{ width: "100%", display: "block", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: 8 }}>
         {eau && <EauAnimee billes={billes} actif={agitation} />}
         <DecorAnime decor={decor} famille={famille} actif={agitation} />
         {dessin}
-        {famille === "heur" && decor.charges.map((p, i) => <Particule key={"c" + i} p={p} />)}
+        {famille === "heur" && PART_HEUR.map((p, i) => <Particule key={"l" + i} p={p} latex />)}
       </svg>
       <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6 }}>{compte}</div>
       {famille === "heur" && doseForte && (
         <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 4, padding: "6px 8px", borderRadius: 8, background: "#f5f3ff", border: "1px solid #c4b5fd" }}>
-          Dose forte : il y a plus de chaînes que de particules. Les particules (rouges) sont saturées, tous leurs sites sont pris :
-          les gants en trop ne trouvent plus de particule et <b>s’attrapent entre eux</b> (trois paires en bas, en haut à droite et à gauche).
+          Dose forte : il y a plus de chaînes que de particules de latex. Les particules de latex (bleues) sont saturées, tous leurs sites sont pris :
+          les gants en trop ne trouvent plus de latex et <b>s’attrapent entre eux</b> (trois paires en bas, en haut à droite et à gauche) ;
+          c’est le début des micelles « en fleur », où les bouts hydrophobes se regroupent.
           Ces liaisons gant-gant sont lâches : elles cèdent au cisaillement et se reforment lentement, d’où la thixotropie.
         </div>
       )}
@@ -532,10 +543,10 @@ export function LegendeScene({ famille }) {
   );
   return (
     <div style={{ fontSize: 13, color: KIT.txt, marginTop: 4, lineHeight: 1.5 }}>
-      {item(<circle cx="14" cy="0" r="10" fill={COUL.charge} stroke={COUL.chargeBord} strokeWidth="1.5" />, "pigment ou charge (rouge)")}
-      {item(<circle cx="14" cy="0" r="7" fill={COUL.liant} stroke={COUL.liantBord} strokeWidth="1.2" />, "liant : particule de latex dans l’eau (bleu)")}
+      {item(<circle cx="14" cy="0" r="10" fill={COUL.charge} stroke={COUL.chargeBord} strokeWidth="1.5" />, famille === "heur" ? "pigment ou charge (rouge), couvert de son dispersant (pointillés)" : "pigment ou charge (rouge)")}
+      {item(<circle cx="14" cy="0" r={famille === "heur" ? 10 : 7} fill={COUL.liant} stroke={COUL.liantBord} strokeWidth="1.2" />, "liant : particule de latex dans l’eau (bleu)")}
       {item(<path d="M0,0 C8,-8 16,8 32,0" stroke={COUL.chaine} strokeWidth="3.5" fill="none" strokeLinecap="round" />, "chaîne d’épaississant")}
-      {famille === "heur" && item(<Gant x={0} y={0} a={0} />, "gant : tient une particule (liaison associative, forte)")}
+      {famille === "heur" && item(<Gant x={0} y={0} a={0} />, "gant : tient une particule de latex (liaison associative, forte)")}
       {famille === "hase" && item(<Crochet x={0} y={0} a={0} />, "crochet : s’accroche à un autre crochet (liaison auto-associante, lâche)")}
       {famille === "ase" && item(<g><circle cx="14" cy="0" r="6.5" fill={COUL.moins} /><rect x="10.5" y="-0.9" width="7" height="1.8" fill="#fff" /></g>, "charge – après neutralisation : les chaînes se repoussent")}
     </div>
@@ -545,4 +556,5 @@ export function LegendeScene({ famille }) {
 // Icônes agrandies pour le panneau « gants et crochets ».
 export const IconeGant = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Gant x={0} y={0} a={0} /></svg>;
 export const IconeCrochet = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><g transform="scale(1.4) translate(0 0)"><Crochet x={0} y={0} a={0} /></g></svg>;
-export const IconeParticule = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Particule p={{ x: 22, y: 0, r: 22, nom: "TiO₂" }} /></svg>;
+export const IconeParticule = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Particule p={{ x: 22, y: 0, r: 22, nom: "latex" }} latex /></svg>;
+export const IconePigment = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Particule p={{ x: 22, y: 0, r: 19, nom: "TiO₂" }} dispersant /></svg>;

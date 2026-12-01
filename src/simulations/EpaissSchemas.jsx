@@ -9,18 +9,18 @@ const Fleche = ({ x1, y1, x2, y2, c = GRIS, w = 2.4 }) => {
   return (<g><line x1={x1} y1={y1} x2={x2 - ux * 7} y2={y2 - uy * 7} stroke={c} strokeWidth={w}/><polygon points={`${x2},${y2} ${x2 - ux * 10 - uy * 5},${y2 - uy * 10 + ux * 5} ${x2 - ux * 10 + uy * 5},${y2 - uy * 10 - ux * 5}`} fill={c}/></g>);
 };
 const Axes = ({ x0 = 40, y0 = 150, x1 = 284, y1 = 14, lx, ly }) => <g><Lg x1={x0} y1={y0} x2={x1} y2={y0} c={GRIS} w={1.8}/><Lg x1={x0} y1={y0} x2={x0} y2={y1} c={GRIS} w={1.8}/><T x={x1} y={y0 + 16} a="end" c={GRIS} w={700}>{lx}</T><T x={x0 - 6} y={y1 + 4} a="end" c={GRIS} w={700}>{ly}</T></g>;
-// Particule de TiO₂, gant (arc ouvert à droite), crochet (J)
-const Part = ({ x, y, r = 11 }) => <g><circle cx={x} cy={y} r={r} fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/></g>;
+// Particule de latex (bleu clair), gant (arc ouvert à droite), crochet (J)
+const Part = ({ x, y, r = 11 }) => <g><circle cx={x} cy={y} r={r} fill="#bae6fd" stroke={BLEU} strokeWidth="2"/></g>;
 const Gant = ({ x, y, c = ORANGE }) => <path d={`M${x + 12},${y - 13} A15,15 0 1,0 ${x + 12},${y + 13}`} fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"/>;
 const Crochet = ({ x, y, c = BLEU, sens = 1 }) => <path d={`M${x},${y + 14} L${x},${y - 6} Q${x},${y - 16} ${x + 9 * sens},${y - 16} Q${x + 18 * sens},${y - 16} ${x + 18 * sens},${y - 8}`} fill="none" stroke={c} strokeWidth="4.5" strokeLinecap="round"/>;
 
 export const FGantsCrochets = () => (
-  <Svg h={204} aria="Gants et crochets : un gant peut attraper une particule de TiO2, liaison associative forte, ou un autre gant, liaison auto-associante lâche ; un crochet ne s'accroche qu'à un autre crochet, liaison lâche, et n'a aucune prise sur une particule">
-    <Gant x={40} y={26}/><Part x={50} y={26}/><T x={86} y={31} c={ORANGE} w={800}>gant + particule : forte</T>
+  <Svg h={204} aria="Gants et crochets : un gant peut attraper une particule de latex, liaison associative forte, ou un autre gant, liaison auto-associante lâche ; un crochet ne s'accroche qu'à un autre crochet, liaison lâche, et n'a aucune prise sur une particule de latex">
+    <Gant x={40} y={26}/><Part x={50} y={26}/><T x={86} y={31} c={ORANGE} w={800}>gant + latex : forte</T>
     <Gant x={40} y={70}/><Gant x={58} y={70} c={ORANGE}/><T x={86} y={75} c={ORANGE} w={800}>gant + gant : lâche</T>
     <Crochet x={36} y={116}/><Crochet x={66} y={116} sens={-1}/><T x={86} y={121} c={BLEU} w={800}>crochet + crochet : lâche</T>
-    <Crochet x={36} y={162}/><Part x={64} y={162}/><T x={86} y={167} c={ROUGE} w={800}>crochet + particule : rien</T>
-    <T x={150} y={196} a="middle" c={GRIS}>particule = TiO₂ (pigment)</T>
+    <Crochet x={36} y={162}/><Part x={64} y={162}/><T x={86} y={167} c={ROUGE} w={800}>crochet + latex : rien</T>
+    <T x={150} y={196} a="middle" c={GRIS}>rond bleu = particule de latex (liant)</T>
   </Svg>);
 
 export const FViscosite = () => (
