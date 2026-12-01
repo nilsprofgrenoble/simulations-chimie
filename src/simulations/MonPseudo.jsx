@@ -50,10 +50,11 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
         try { p = await rest('pseudos?select=adj,nom,visible,classement,exclu'); }
         catch { p = await rest('pseudos?select=adj,nom,visible'); }          // scripts 13 / 14 pas encore appliqués
         let c = [];
-        try { c = await rest('classes?select=nom,etablissement'); } catch { c = await rest('classes?select=nom'); }
+        try { c = await rest('classes?select=nom,etablissement,classement_classe'); }          // classement_classe : script 48
+        catch { try { c = await rest('classes?select=nom,etablissement'); } catch { c = await rest('classes?select=nom'); } }
         let vie = false;
         try { vie = !!(await rest('rpc/classe_semaine', { method: 'POST', corps: { c: classeId } }))?.actif; } catch { /* vie de classe indisponible */ }
-        if (vivant) setEtat({ moi: p[0] || null, etab: (c[0]?.etablissement || '').trim(), classe: c[0]?.nom || '', vie, exclu: !!p[0]?.exclu });
+        if (vivant) setEtat({ moi: p[0] || null, etab: (c[0]?.etablissement || '').trim(), classe: c[0]?.nom || '', vie, ouvert: !!c[0]?.classement_classe, exclu: !!p[0]?.exclu });
       } catch { if (vivant) setEtat(null); }
     })();
     return () => { vivant = false; };
@@ -61,7 +62,8 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
 
   if (!etat) return null;
   const { moi, etab, classe, vie, exclu } = etat;
-  if (!vie && !etab && !apercu) {                       // rien à décider tant que ni la vie de classe ni le classement ne sont ouverts
+  const ouvert = !!etat.ouvert;                         // classement de la classe (script 48) : ouvert par défaut, le professeur peut le fermer
+  if (!vie && !etab && !ouvert && !apercu) {            // rien à décider tant que ni la vie de classe ni les classements ne sont ouverts
     // dans l'onglet « Ma classe », on explique pourquoi rien n'apparaît (sinon l'élève croit à une panne)
     if (!expliquerSiFerme) return null;
     return (
@@ -121,10 +123,10 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
             <button type="button" className="mp-lien" onClick={() => { setIdees(propositions(4, Math.random, [], domaine)); setChange(true); }}>Changer</button>
           </div>
           <div className="mp-choix">
-            {vie && (
-              <label className="mp-case">
+            {(vie || ouvert) && (
+              <label className="mp-case" style={vientDeChoisir && ouvert && !moi.visible ? { outline: '3px solid #f5a31a', outlineOffset: 2 } : undefined}>
                 <input type="checkbox" checked={!!moi.visible} disabled={occupe && !apercu} onChange={e => basculer('visible', e.target.checked)} />
-                <span><b>Montrer mon pseudo dans ma classe</b><small>Seuls les élèves de ta classe le voient, dans les prouesses de la semaine. Désactivé par défaut.</small></span>
+                <span><b>Montrer mon pseudo dans ma classe</b><small>Seuls les élèves de ta classe (et ton professeur) le voient{ouvert && vie ? ', dans le classement de la classe et dans les prouesses de la semaine' : ouvert ? ', dans le classement de la classe' : ', dans les prouesses de la semaine'}. Désactivé par défaut.</small></span>
               </label>)}
             {etab ? (
               <label className="mp-case" style={vientDeChoisir && !moi.classement ? { outline: '3px solid #f5a31a', outlineOffset: 2 } : undefined}>
@@ -132,7 +134,7 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
                 <span><b>Apparaître dans le classement public</b>
                   <small>Tout le monde sur Internet verra ton pseudo, « {etab} », « {classe} » et tes scores. Désactivé par défaut. Tu peux décocher quand tu veux. En cas de doute, demande à ton professeur ou à tes parents.</small></span>
               </label>) : (
-              <div className="mp-info">Le classement public s’ouvrira quand ton professeur aura indiqué le nom de ton établissement.</div>)}
+              !ouvert && <div className="mp-info">Le classement public s’ouvrira quand ton professeur aura indiqué le nom de ton établissement.</div>)}
           </div>
           {exclu && <div className="mp-msg" role="status">Ton professeur t’a retiré du classement : tu n’y apparais pas. Parles-en avec lui si tu penses que c’est une erreur.</div>}
           {etab && <div style={{ marginTop: 12 }}><button type="button" className="mp-lien" onClick={() => naviguer(104)}>Voir le classement →</button></div>}

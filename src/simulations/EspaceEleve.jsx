@@ -10,6 +10,7 @@ import { DevoirsEleve, useDevoirs } from "./DevoirsEleve";
 import { useDevoirsTP } from "./DevoirsTP";
 import { VieDeClasse } from "./VieDeClasse";
 import { MonPseudo } from "./MonPseudo";
+import { ClassementClasse } from "./ClassementClasse";
 import { CarteClassement } from "./CarteClassement";
 import { FOND_BLOC, TEXTE2, BORDURE } from "../theme";
 import { Pic, Emo } from "../Pictos";
@@ -145,6 +146,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
       <Carnet lignes={lignes} naviguer={naviguer} />
       <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />
       <MonPseudo naviguer={naviguer} apercu={apercu ? { moi: apercu.classe?.moi ?? null } : false} onChange={() => setVPseudo(v => v + 1)} />
+      <ClassementClasse apercu={!!apercu} rafraichir={vPseudo} />
       {pied?.(2)}{reglages}
     </>);
   }
@@ -219,6 +221,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
         {actif === 'classe' && (
           <>
             <MonPseudo naviguer={naviguer} expliquerSiFerme apercu={apercu ? { moi: apercu.classe?.moi ?? null } : false} onChange={() => setVPseudo(v => v + 1)} />
+            <ClassementClasse apercu={!!apercu} rafraichir={vPseudo} />
             <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />
           </>)}
 
