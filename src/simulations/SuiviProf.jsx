@@ -151,6 +151,13 @@ const css = `
   .sp-opt b { display: block; font-size: 14.5px; color: #0c1a2e; }
   .sp-opt small { display: block; color: #4a5b73; font-size: 13.5px; margin-top: 2px; line-height: 1.45; }
   .sp-opt.desactive { opacity: .6; cursor: default; }
+  .sp-repli > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+  .sp-repli > summary::-webkit-details-marker { display: none; }
+  .sp-repli > summary h4 { margin: 0; flex: 1; }
+  .sp-repli > summary h4 small { font: 500 13px Inter, system-ui, sans-serif; color: #64748b; margin-left: 4px; }
+  .sp-repli > summary::after { content: '▾'; color: #64748b; }
+  .sp-repli[open] > summary::after { transform: rotate(180deg); }
+  .sp-repli[open] > summary { margin-bottom: 8px; }
   .sp-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .sp-cta { border: 0; border-radius: 12px; padding: 10px 16px; font: 800 14.5px Inter, system-ui, sans-serif; cursor: pointer; color: #3a2500; background: #f5a31a; }
   .sp-cta:hover { background: #ffb83d; }
@@ -467,7 +474,7 @@ export function SimulationSuiviProf({ naviguer }) {
               {(() => {
                 const nbChap = (classe.chapitres || []).length, etab = (classe.etablissement || '').trim();
                 const site = classe.site === 'energy' ? 'Energy@School' : classe.site === 'deux' ? 'Les deux sites' : 'Paillasse virtuelle';
-                const aller = id => () => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+                const aller = id => () => { const el = document.getElementById(id); if (el && el.tagName === 'DETAILS') el.open = true; el?.scrollIntoView({ behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
                 const past = (id, icone, titre, valeur, etat) => <button key={id} type="button" className={`sp-past${etat ? ` ${etat}` : ''}`} onClick={aller(id)}><Pic n={icone}/><span><small>{titre}</small><b>{valeur}</b></span></button>;
                 return (
                   <div className="sp-resume" data-reglages-resume role="group" aria-label="État des réglages de la classe">
@@ -503,10 +510,10 @@ export function SimulationSuiviProf({ naviguer }) {
                   <p className="sp-sous">Ces réglages sont modifiables à tout moment, sans effet sur les résultats.</p>
                 </div></div>
 
-                <div className="sp-bloc" id="sp-chapitres">
-                  <h4><Pic n="book"/>Chapitre en cours</h4>
+                <details className="sp-bloc sp-repli" id="sp-chapitres" data-chapitres-repli>
+                  <summary><h4><Pic n="book"/>Chapitre en cours <small>{(classe.chapitres || []).length ? `${classe.chapitres.length} choisi${classe.chapitres.length > 1 ? 's' : ''}` : 'aucun : liste complète'}</small></h4></summary>
                   <ChapitreClasse classe={classe} dispo={chapDispo} occupe={occupe} onChoix={choisirChapitres} />
-                </div>
+                </details>
 
                 <div className="sp-bloc" id="sp-vie">
                   <h4><Pic n="trophy"/>Vie de classe</h4>

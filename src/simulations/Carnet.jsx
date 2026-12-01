@@ -14,15 +14,15 @@ import { Pic, Emo } from "../Pictos";
 // ═══════════════════════════════════════════════════════════════════════════
 
 
-export function Anneau({ frac, n, mont, sombre }) {
+export function Anneau({ frac, n, mont, sombre, neutre }) {
   const r = 50, c = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 120 120" width="128" height="128" role="img" aria-label={`Niveau ${n}`} style={{ flex: 'none' }}>
-      <circle cx="60" cy="60" r={r} fill={sombre ? 'none' : 'rgba(255,255,255,.55)'} stroke={sombre ? 'rgba(255,255,255,.28)' : '#cfe0dc'} strokeWidth="9" />
+    <svg viewBox="0 0 120 120" width={neutre ? 96 : 128} height={neutre ? 96 : 128} role="img" aria-label={`Niveau ${n}`} style={{ flex: 'none' }}>
+      <circle cx="60" cy="60" r={r} fill={sombre || neutre ? 'none' : 'rgba(255,255,255,.55)'} stroke={sombre ? 'rgba(255,255,255,.28)' : neutre ? '#e3eaf3' : '#cfe0dc'} strokeWidth="9" />
       <circle cx="60" cy="60" r={r} fill="none" stroke="#f5a31a" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 60 60)"
         strokeDasharray={c} strokeDashoffset={mont ? c * (1 - Math.max(0.04, frac)) : c} style={{ transition: 'stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)' }} />
-      <text x="60" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill={sombre ? '#cfe3f7' : '#3a746e'} letterSpacing="2">NIVEAU</text>
-      <text x="60" y="80" textAnchor="middle" fontSize="38" fontWeight="800" fill={sombre ? '#fff' : '#134e4a'} fontFamily="Outfit, Inter, sans-serif">{n}</text>
+      <text x="60" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill={sombre ? '#cfe3f7' : neutre ? '#64748b' : '#3a746e'} letterSpacing="2">NIVEAU</text>
+      <text x="60" y="80" textAnchor="middle" fontSize="38" fontWeight="800" fill={sombre ? '#fff' : neutre ? '#0c1a2e' : '#134e4a'} fontFamily="Outfit, Inter, sans-serif">{n}</text>
     </svg>);
 }
 
