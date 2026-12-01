@@ -4,7 +4,7 @@
 //  L'élève ne tombe plus directement sur un exercice. La sélection vit dans l'adresse (?type=…&niv=…&ch=…) : le bouton « Partager » donne au professeur
 //  le lien de la sélection à envoyer à une classe.
 // ═══════════════════════════════════════════════════════════════════════════
-import { KIT, stylePetitBouton } from './commun';
+import { KIT } from './commun';
 import { NIVEAUX_CHAPITRES } from './chapitres';
 import { cheminMenu, itemsDuNoeud, itemsDuType, niveauxDuType, chapitresDuNiveauType, filtrer, difficultesDuType, enseignementsDuNiveauType, enseignementDe, ENSEIGNEMENTS, nomChapitre, contexteMemorise } from './parcoursCommun';
 import { SEL_VIDE } from './selectionParcours';
@@ -43,7 +43,43 @@ const carte = (actif, couleur) => ({
   border: `1px solid ${actif ? couleur : KIT.bord}`, boxShadow: actif ? `inset 3px 0 0 ${couleur}` : 'none', background: actif ? '#f3f8f5' : '#fff', color: KIT.txt, fontFamily: 'inherit', cursor: 'pointer',
 });
 // Survol et focus des lignes (le style en ligne ne les gère pas)
-const CSS_LIGNES = '.pc-ligne{transition:background .12s}.pc-ligne:hover{background:#f1f5f9 !important}.pc-ligne:focus-visible{outline:3px solid #0f172a;outline-offset:-3px}.pc-ill{width:150px;height:94px}.pc-ill-petit{width:120px;height:75px}@media (max-width:520px){.pc-ill{width:88px;height:55px}.pc-ill-petit{width:84px;height:52px}}';
+export const CSS_LIGNES = '.pc-liste>.pc-ligne{border:none;border-top:1px solid #d5dfeb}.pc-liste>.pc-ligne:first-of-type{border-top:none}.pc-ligne[aria-pressed="true"]{background:#f3f8fd}.pc-ligne{transition:background .12s}.pc-ligne:hover{background:#f1f5f9 !important}.pc-ligne:focus-visible{outline:3px solid #0f172a;outline-offset:-3px}.pc-ill{width:150px;height:94px}.pc-ill-petit{width:120px;height:75px}@media (max-width:520px){.pc-ill{width:88px;height:55px}.pc-ill-petit{width:84px;height:52px}}';
+
+
+// ── Composants communs de la « liste illustrée » (même présentation que l'écran des types : un cadre, des lignes séparées, une vignette à droite) ──
+//  Utilisés par l'écran des types ci-dessous et par les pages de chapitre (thèmes, compétences) pour garder une seule direction artistique.
+export function ListeIllustree({ children, ...reste }) {
+  return (
+    <div role="list" className="pc-liste" style={{ border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff', overflow: 'hidden', maxWidth: 760 }} {...reste}>
+      <style>{CSS_LIGNES}</style>
+      {children}
+    </div>);
+}
+export function LigneIllustree({ titre, couleur, texte, pied, vignette, onClick, fait = false, ...donnees }) {
+  return (
+    <button type="button" role="listitem" className="pc-ligne" onClick={onClick} {...donnees}
+      style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', boxSizing: 'border-box', padding: '14px 16px', minHeight: 100, textAlign: 'left', background: fait ? '#f1fbf8' : '#fff', color: KIT.txt, fontFamily: 'inherit', cursor: 'pointer' }}>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <span style={{ fontWeight: 800, fontSize: 16, lineHeight: 1.3, color: couleur }}>{titre}</span>
+        {texte && <span style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45 }}>{texte}</span>}
+        {pied && <span style={{ fontSize: 13, color: '#475569', fontWeight: 700, marginTop: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px' }}>{pied}</span>}
+      </span>
+      {vignette}
+      <span aria-hidden="true" style={{ flex: 'none', color: '#64748b', fontSize: 22, lineHeight: 1 }}>›</span>
+    </button>);
+}
+// Vignette d'avancement (anneau « faits / total ») : même cadre teinté que les illustrations des types
+export function VignetteAvancement({ faits, total, couleur }) {
+  const r = 26, c = 2 * Math.PI * r, part = total ? faits / total : 0;
+  return (
+    <span className="pc-ill" aria-hidden="true" style={{ flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, background: `${couleur}14`, border: `1px solid ${couleur}26` }}>
+      <svg viewBox="0 0 64 64" width="56" height="56" focusable="false">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="#fff" strokeWidth="8" />
+        <circle cx="32" cy="32" r={r} fill="none" stroke={couleur} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${c * part} ${c}`} transform="rotate(-90 32 32)" opacity={part ? 1 : 0} />
+        <text x="32" y="37" textAnchor="middle" fontSize="15" fontWeight="800" fill="#334155" fontFamily="inherit">{faits}/{total}</text>
+      </svg>
+    </span>);
+}
 
 // ── Écran 1 : les types d'exercices (un sommaire : une ligne par type, sans décor) ──
 function EcranTypes({ couleur, types, items, prog, choisir }) {
@@ -118,6 +154,18 @@ function Etape({ n, titre, facultatif, couleur }) {
     </h3>);
 }
 
+// Un champ de choix : titre numéroté, puis une liste déroulante (plus compacte que des rangées de boutons, et native sur téléphone)
+function ChampListe({ n, titre, facultatif, couleur, value, onChange, children, ...donnees }) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+      <span style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, display: 'flex', alignItems: 'baseline', gap: 6, paddingBottom: 4, borderBottom: `3px solid ${couleur}` }}>
+        {n != null && <span style={{ color: couleur }}>{n}.</span>}<span>{titre}</span>
+        {facultatif && <span style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>(facultatif)</span>}
+      </span>
+      <select value={value || ''} onChange={e => onChange(e.target.value)} style={STYLE_SELECT} {...donnees}>{children}</select>
+    </label>);
+}
+
 // ── Écran 2 bis : un type à menu déroulant (« Convertir des unités ») : type de conversion, puis grandeur, puis exercice ──
 const STYLE_SELECT = { width: '100%', boxSizing: 'border-box', minHeight: 50, padding: '0 12px', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', color: KIT.txt, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 8 };
 const libelle = n => (n.ex ? `${n.nom} (${n.ex})` : n.nom);
@@ -166,7 +214,6 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
   const themes = sel.ch ? sousThemesDe(sel.ch).map(st => ({ st, its: chapExos.filter(i => dansSousTheme(i.cle, st)) })).filter(x => x.its.length) : [];
   const attendThemeChoix = themes.length > 0 && !sel.st;   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices
   let k = 0;   // numéro d'étape : les étapes affichées se suivent (l'enseignement n'existe que pour certains niveaux)
-  const grosBouton = { minHeight: 48, padding: '0 16px', fontSize: 15, fontWeight: 800 };
   return (
     <div style={{ maxWidth: 760 }}>
       <style>{CSS_LIGNES}</style>
@@ -175,55 +222,40 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
         <IllustrationType id={type.id} couleur={couleur} className="pc-ill-petit" />
       </div>
       {parNiveau && <>
-        <Etape n={++k} titre="Ton niveau" couleur={couleur} />
-        <div role="group" aria-label="Niveau" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {niveaux.map(n => (
-            <button key={n.key} type="button" aria-pressed={sel.niv === n.key} onClick={() => setSel({ ...sel, niv: n.key, ens: '', ch: '', st: '', ex: '' })}
-              style={{ ...stylePetitBouton(sel.niv === n.key, couleur), ...grosBouton }}>{n.label} <span style={{ fontWeight: 600, opacity: .85 }}>· {n.n}</span></button>))}
-          <button type="button" aria-pressed={!sel.niv} onClick={() => setSel({ ...sel, niv: '', ens: '', ch: '', st: '', ex: '' })}
-            style={{ ...stylePetitBouton(!sel.niv, couleur), ...grosBouton, fontSize: 14, borderStyle: 'dashed' }}>Tous les niveaux</button>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px 20px', margin: '18px 0 6px' }}>
+          <ChampListe n={++k} titre="Ton niveau" couleur={couleur} data-champ="niveau" value={sel.niv}
+            onChange={v => setSel({ ...sel, niv: v, ens: '', ch: '', st: '', ex: '' })}>
+            <option value="">Tous les niveaux</option>
+            {niveaux.map(n => <option key={n.key} value={n.key}>{n.label} · {n.n}</option>)}
+          </ChampListe>
+          {sel.niv && enss.length > 1 &&
+            <ChampListe n={++k} titre="Ton enseignement" facultatif couleur={couleur} data-champ="enseignement" value={sel.ens}
+              onChange={v => setSel({ ...sel, ens: v, ch: '', st: '', ex: '' })}>
+              <option value="">Tous</option>
+              {enss.map(e => <option key={e.key} value={e.key}>{e.label} · {e.n}</option>)}
+            </ChampListe>}
+          {sel.niv &&
+            <ChampListe n={++k} titre="Ton chapitre" facultatif couleur={couleur} data-champ="chapitre" value={sel.ch}
+              onChange={v => { const chap = chs.find(x => x.chap.id === v)?.chap; setSel({ ...sel, ens: (chap && enseignementDe(chap)) || sel.ens, ch: v, st: '', ex: '' }); }}>
+              <option value="">Tous les chapitres · {filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens }).length}</option>
+              {chs.map(({ chap, n }) => <option key={chap.id} value={chap.id}>{nomChapitre(chap)} · {n}</option>)}
+            </ChampListe>}
+          {sel.ch && themes.length > 0 &&
+            <ChampListe n={++k} titre="Ton thème" couleur={couleur} data-champ="theme" value={sel.st}
+              onChange={v => setSel({ ...sel, st: v, ex: '' })}>
+              <option value="">Choisis un thème…</option>
+              {themes.map(({ st, its }) => <option key={st.id} value={st.id}>{st.nom} · {its.length} exercice{its.length > 1 ? 's' : ''}</option>)}
+              <option value="tous">Tous les thèmes · {chapExos.length}</option>
+            </ChampListe>}
+          {type.difficulte &&
+            <ChampListe n={sel.niv ? ++k : null} titre="La difficulté" facultatif couleur={couleur} data-champ="difficulte" value={sel.dif}
+              onChange={v => setSel({ ...sel, dif: v, ex: '' })}>
+              <option value="">Toutes</option>
+              {difficultesDuType(items, sel, type).filter(d => d.n > 0).map(d => <option key={d.dif} value={d.dif}>{'★'.repeat(Number(d.dif))} {type.difficulte[d.dif]} · {d.n}</option>)}
+            </ChampListe>}
         </div>
-        {sel.niv && enss.length > 1 && <>
-          <Etape n={++k} titre="Ton enseignement" facultatif couleur={couleur} />
-          <div role="group" aria-label="Enseignement" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button type="button" aria-pressed={!sel.ens} onClick={() => setSel({ ...sel, ens: '', ch: '', st: '', ex: '' })} style={{ ...stylePetitBouton(!sel.ens, couleur), ...grosBouton, fontSize: 14 }}>Tous</button>
-            {enss.map(e => (
-              <button key={e.key} type="button" aria-pressed={sel.ens === e.key} onClick={() => setSel({ ...sel, ens: e.key, ch: '', st: '', ex: '' })}
-                style={{ ...stylePetitBouton(sel.ens === e.key, couleur), ...grosBouton, fontSize: 14 }}>{e.label} <span style={{ fontWeight: 600, opacity: .85 }}>· {e.n}</span></button>))}
-          </div></>}
-        {sel.niv && <>
-          <Etape n={++k} titre="Ton chapitre" facultatif couleur={couleur} />
-          <div role="group" aria-label="Chapitre" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 8 }}>
-            <button type="button" aria-pressed={!sel.ch} onClick={() => setSel({ ...sel, ch: '', st: '', ex: '' })} style={{ ...carte(!sel.ch, couleur), minHeight: 48, fontWeight: 800, fontSize: 14 }}>
-              Tous les chapitres <span style={{ fontWeight: 600, color: KIT.txt2 }}>· {filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens }).length}</span></button>
-            {chs.map(({ chap, n }) => (
-              <button key={chap.id} type="button" aria-pressed={sel.ch === chap.id} onClick={() => setSel({ ...sel, ens: enseignementDe(chap) || sel.ens, ch: chap.id, st: '', ex: '' })} style={{ ...carte(sel.ch === chap.id, couleur), minHeight: 48, fontSize: 14, fontWeight: 700 }}>
-                <span style={{ flex: 1 }}>{nomChapitre(chap)}</span><span style={{ fontWeight: 600, color: KIT.txt2, flex: 'none' }}>{n}</span></button>))}
-          </div></>}
-        {sel.ch && themes.length > 0 && <>
-          <Etape n={++k} titre="Ton thème" couleur={couleur} />
-          <div role="group" aria-label="Thème du chapitre" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 8 }}>
-            {themes.map(({ st, its }) => {
-              const faits = its.filter(i => prog[i.cle]).length;
-              return (
-                <button key={st.id} type="button" data-theme={st.id} aria-pressed={sel.st === st.id} className="pc-ligne" onClick={() => setSel({ ...sel, st: st.id, ex: '' })}
-                  style={{ ...carte(sel.st === st.id, couleur), minHeight: 64, alignItems: 'flex-start', flexDirection: 'column', gap: 3 }}>
-                  <span style={{ fontWeight: 800, fontSize: 14.5, lineHeight: 1.3, color: couleur }}>{st.nom}</span>
-                  <span style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.4 }}>{st.capacite}</span>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, color: '#475569' }}>{its.length} exercice{its.length > 1 ? 's' : ''}{faits > 0 ? ` · ${faits} fait${faits > 1 ? 's' : ''}` : ''}</span>
-                </button>);
-            })}
-            <button type="button" aria-pressed={sel.st === 'tous'} className="pc-ligne" onClick={() => setSel({ ...sel, st: 'tous', ex: '' })}
-              style={{ ...carte(sel.st === 'tous', couleur), minHeight: 48, fontSize: 14, fontWeight: 700 }}>Tous les thèmes <span style={{ fontWeight: 600, color: KIT.txt2 }}>· {chapExos.length}</span></button>
-          </div></>}
-        {type.difficulte && <>
-          <Etape n={sel.niv ? ++k : null} titre="La difficulté" facultatif couleur={couleur} />
-          <div role="group" aria-label="Difficulté" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button type="button" aria-pressed={!sel.dif} onClick={() => setSel({ ...sel, dif: '', ex: '' })} style={{ ...stylePetitBouton(!sel.dif, couleur), minHeight: 44, padding: '0 14px', fontSize: 14, fontWeight: 800 }}>Toutes</button>
-            {difficultesDuType(items, sel, type).filter(d => d.n > 0).map(d => (
-              <button key={d.dif} type="button" aria-pressed={sel.dif === d.dif} onClick={() => setSel({ ...sel, dif: d.dif, ex: '' })} style={{ ...stylePetitBouton(sel.dif === d.dif, couleur), minHeight: 44, padding: '0 14px', fontSize: 14, fontWeight: 800 }}>
-                {'★'.repeat(Number(d.dif))} {type.difficulte[d.dif]} <span style={{ fontWeight: 600, opacity: .85 }}>· {d.n}</span></button>))}
-          </div></>}
+        {sel.ch && sel.st && sel.st !== 'tous' && themes.find(x => x.st.id === sel.st) &&
+          <p style={{ margin: '8px 0 0', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45 }}>{themes.find(x => x.st.id === sel.st).st.capacite}</p>}
         {!attendThemeChoix && <>
           <Etape n={sel.niv ? ++k : null} titre={sel.niv ? 'Ton exercice' : 'Les exercices'} couleur={couleur} />
           <div style={{ margin: '-4px 0 10px', fontSize: 13.5, color: KIT.txt2 }}>{liste.length} exercice{liste.length > 1 ? 's' : ''}</div></>}
