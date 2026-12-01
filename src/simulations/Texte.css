@@ -64,3 +64,6 @@
 .tx-carte-fig img { max-height: 90px; max-width: 160px; border: 1px solid #e5edf5; border-radius: 8px; }
 .tx-ok { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: #e8f6ee; border: 1px solid #a7dcbc; color: #14532d; }
 .tx-ok button { margin-left: auto; border: 0; background: none; cursor: pointer; color: inherit; }
+
+.tx-fig-src { display: block; margin: 4px auto 0; border: 0; background: transparent; color: #0b4f94; font: 700 12.5px Inter, sans-serif; cursor: pointer; text-decoration: underline; padding: 2px 6px; }
+@media print { .tx-fig-src { display: none; } }

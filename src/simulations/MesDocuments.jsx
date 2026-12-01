@@ -130,7 +130,7 @@ function CarteDevoir({ d, onRecharger }) {
       {d.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{d.consigne}</div>}
       {docs.length > 0 && <ul className="gr-doc-liste" data-docs-devoir="1">{(mesures && compte ? docs.slice().sort((a, b) => numero(a) - numero(b)) : docs).map(x => <li key={x.id} className="gr-doc-ligne" data-doc-devoir={x.id}>
         <span className="gr-doc-icone" aria-hidden="true"><Pic n={ICONE[x.outil]}/></span>
-        <span className="gr-doc-titre">{numero(x) > 0 && <span className="gr-etape" data-etape={numero(x)}>{numero(x)}</span>}<b>{x.titre}</b> <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span>
+        <span className="gr-doc-titre">{numero(x) > 0 && <span className="gr-etape" data-etape={numero(x)}>{numero(x)}</span>}<b>{x.titre}</b>{x.outil === 'texte' && x.mode !== 'lecture' && <span className="gr-etiquette-cr" data-etiquette-cr>Compte rendu</span>} <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span>
           {numero(x) === 1 && <span className="gr-note" style={{ display: 'block' }}>Fais d’abord tes mesures ici.</span>}
           {numero(x) === 2 && <span className="gr-note" style={{ display: 'block' }}>Tes tableaux et graphiques s’y ajoutent depuis tes mesures (bouton « Au compte rendu »).</span>}</span>
         <button disabled={occupe} onClick={() => ouvrir(x)} style={petitBouton(!d.rendu_le && !(x.mode === 'copie' && x.commence), '#6366f1')}>{x.mode === 'lecture' ? <><Pic n="eye"/>Lire</> : x.mode === 'commun' ? <><Pic n="users"/>Ouvrir</> : x.commence ? <><Pic n="pencil"/>Ma copie</> : 'Commencer'}</button></li>)}</ul>}

@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Pic } from '../Pictos';
-import { catalogueDevoirs } from "./catalogue";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { trame, TRAME } from "../compteRendu";
 import { lancerEssai } from "./compteRenduEssai";
+import ChoixActivites from "./ChoixActivites";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
 import { etatEleve, LIBELLE_ETAT, COULEUR_ETAT, resumeEleves, etatCopie, cibles, publiable, FILTRES, filtrer } from "../coursDevoirs";
 import "./Grapheur.css";
@@ -65,24 +65,6 @@ function Pastille({ etat }) {
 }
 
 const MAX_CLES = 30;
-function ChoixActivites({ cles, setCles }) {
-  const [q, setQ] = useState('');
-  const items = useState(() => catalogueDevoirs())[0];
-  const par = new Map(items.map(i => [i.cle, i]));
-  const nom = i => (i.comp === 'DÉFI' ? 'Défi' : i.comp === 'SIM' ? 'Simulation' : i.comp);
-  const mots = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const trouves = mots.length ? items.filter(i => !cles.includes(i.cle) && mots.every(m => (i.titre + ' ' + i.comp).toLowerCase().includes(m))).slice(0, 8) : [];
-  return <div className="mc-activites" data-activites="1">
-    <h4 className="mc-sous-titre">Activités de simulation <span className="gr-note">({cles.length}/{MAX_CLES}, facultatif)</span></h4>
-    <p className="gr-note">Parcours guidé d’une simulation, défi ou exercices à faire en plus (ou à la place) des documents. Ils sont corrigés automatiquement et comptés après la création du devoir.</p>
-    {cles.length > 0 && <ul className="mc-cles">{cles.map(c => <li key={c} data-activite={c}><span><b>{par.get(c) ? nom(par.get(c)) : 'Activité'}</b> · {par.get(c)?.titre || c}</span>
-      <button onClick={() => setCles(cles.filter(x => x !== c))} className="mc-lien mc-rouge" aria-label={`Retirer ${par.get(c)?.titre || c}`}>Retirer</button></li>)}</ul>}
-    {cles.length < MAX_CLES && <input value={q} onChange={e => setQ(e.target.value)} className="mc-champ" placeholder="Chercher une simulation, un défi ou un exercice (mot du titre, ANA, REA…)" aria-label="Chercher une activité" data-chercher-activite="1"/>}
-    {trouves.length > 0 && <ul className="mc-cles mc-trouves">{trouves.map(i => <li key={i.cle}><span><b>{nom(i)}</b> · {i.titre}</span>
-      <button onClick={() => { setCles([...cles, i.cle]); setQ(''); }} className="mc-lien" data-ajouter-activite={i.cle}><Pic n="plus"/>Ajouter</button></li>)}</ul>}
-  </div>;
-}
-
 export function FicheDevoir({ classe, idInitial, retour }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
   const [f, setF] = useState({ titre: '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
@@ -229,7 +211,7 @@ export function FicheDevoir({ classe, idInitial, retour }) {
       </div>}
       {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
-      <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)}/>
+      <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)} max={MAX_CLES}/>
 
       <div className="mc-barre-actions">
         <button onClick={enregistrer} disabled={occupe} className="mc-bouton" data-enregistrer="1">{modifie ? 'Enregistrer' : 'Enregistré'}</button>

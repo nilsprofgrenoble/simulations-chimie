@@ -197,3 +197,5 @@
 .gr-inc { margin-top: 6px; }
 
 .gr-etape { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #0b4f94; color: #fff; font: 800 12.5px Inter, sans-serif; margin-right: 8px; vertical-align: 1px; }
+
+.gr-etiquette-cr { margin-left: 8px; font: 700 11.5px Inter, sans-serif; color: #8a4b00; background: #fff4dd; border-radius: 99px; padding: 2px 9px; vertical-align: 1px; }

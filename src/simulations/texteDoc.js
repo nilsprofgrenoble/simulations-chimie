@@ -52,6 +52,10 @@ function construireFig(doc, el, f) {
   }
   if (f.leg) { const l = doc.createElement('div'); l.className = 'tx-leg'; l.textContent = f.leg; el.appendChild(l); }
   if (f.k === 'tab') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ce tableau'); m.title = 'Modifier ce tableau'; m.textContent = '✎'; el.appendChild(m); }
+  if (f.src && f.src.d && (f.src.o === 'tableur' || f.src.o === 'grapheur')) {   // figure venue du tableur ou du grapheur : lien vers son document d'origine
+    const o = doc.createElement('button'); o.type = 'button'; o.className = 'tx-fig-src'; o.setAttribute('data-src-doc', f.src.d); o.setAttribute('data-src-outil', f.src.o);
+    o.textContent = f.src.o === 'grapheur' ? 'Ouvrir le grapheur d’origine' : 'Ouvrir le tableur d’origine'; el.appendChild(o);
+  }
   const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer cette figure'); x.title = 'Supprimer cette figure'; x.textContent = '✕'; el.appendChild(x);
 }
 const BALISES_BLOC = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOTE', 'PRE']);

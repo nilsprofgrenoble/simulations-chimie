@@ -216,6 +216,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const validerImage = () => { if (poserFigure({ k: 'photo', src: outilIns.src, leg: outilIns.leg.trim() }, outilIns.cible, null)) setOutilIns(null); };
   const insererSymbole = t => { racine.current.focus(); document.execCommand('insertText', false, t); pousser(); };
   const surClicPage = ev => {   // croix d'une figure
+    const srcBt = ev.target.closest && ev.target.closest('.tx-fig-src');
+    if (srcBt) { allerOutil(srcBt.getAttribute('data-src-outil'), srcBt.getAttribute('data-src-doc')); return; }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
     if (mod) { const bl = mod.closest('[data-id]'); if (bl) modifierTableau(bl.getAttribute('data-id')); return; }
     const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
