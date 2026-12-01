@@ -41,7 +41,7 @@ export const EXERCICES = [
               ['Un HEUR', fam === 'heur', fam === 'heur'
                 ? 'Exact : polyuréthane éthoxylé modifié hydrophobiquement.'
                 : 'La description ne correspond pas à un polyuréthane éthoxylé.'],
-              F('Un épaississant cellulosique', 'Les cellulosiques (HEC…) ne sont ni alcali-gonflables ni modifiés hydrophobiquement.'),
+              F('Un épaississant cellulosique', 'La fiche décrit un polymère acrylique ou polyuréthane, pas un dérivé de la cellulose (HEC…).'),
             ] },
           { id: 'profil', titre: 'Profil rhéologique', q: 'Quel profil de viscosité η(γ̇) attendre en régime permanent ?',
             aide: 'Regarde le tableau : la viscosité change-t-elle quand γ̇ passe de 1 à 100 s⁻¹ ? Newtonien : η constante. Rhéofluidifiant : η diminue quand γ̇ augmente.',
@@ -268,9 +268,9 @@ export const EXERCICES = [
       etapes: [
         { id: 'normal', titre: 'Dose normale', q: 'À dose normale, pourquoi le Coapur 3025 n’est-il pas thixotrope ?', aide: aideGants,
           o: [
-            V('Sa structure ne dépend pas du gradient imposé : ses liaisons gant-latex restent en place', 'Exact : aucune raison d’avoir un retour lent de la viscosité.'),
+            V('Sa structure ne dépend pas du gradient imposé : ses liaisons gant-latex restent en place (ou se reforment aussitôt)', 'Exact : aucune raison d’avoir un retour lent de la viscosité.'),
             F('Il n’a aucune liaison', 'Il a des liaisons associatives gant-latex.'),
-            F('Ses liaisons se rompent mais se reforment instantanément', 'Ce n’est pas le mécanisme : elles ne se rompent pas notablement.'),
+            F('Ses liaisons gant-latex se rompent définitivement au cisaillement', 'Ces liaisons physiques sont réversibles : elles ne se rompent pas définitivement.'),
             F('Il est trop dilué pour être mesuré', 'La dose n’empêche pas la mesure.'),
           ] },
         { id: 'forte', titre: 'Dose forte', q: 'À forte concentration, quelles liaisons expliquent une thixotropie modérée ?', aide: 'Quelles liaisons sont lâches, cèdent au cisaillement et se reforment lentement ?',

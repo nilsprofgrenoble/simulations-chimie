@@ -192,7 +192,7 @@ function PanneauLiaisons() {
     gant: "Le gant peut attraper une particule de latex, le liant (liaison associative, forte, difficile à défaire) OU un autre gant (liaison auto-associante, lâche, facile à défaire). Il ne s’accroche pas aux pigments.",
     crochet: "Le crochet ne s’accroche qu’à un autre crochet (liaison auto-associante, lâche). Dans la convention du TP, il n’a aucune prise sur une particule de latex.",
     particule: "Une particule de latex (le liant) se fait attraper par les gants (liaison associative). Dans la convention du TP, un crochet n’a aucune prise sur elle.",
-    pigment: "Le pigment (TiO₂) et les charges (CaCO₃, talc) ont une surface plutôt hydrophile, couverte par le dispersant : c’est lui qui s’accroche au pigment. Les groupes hydrophobes de l’épaississant ne s’y accrochent pas : ils vont vers le latex.",
+    pigment: "Le pigment (TiO₂) et les charges comme le CaCO₃ ont une surface hydrophile, couverte par le dispersant : c’est lui qui s’accroche au pigment. Les groupes hydrophobes de l’épaississant ne s’y accrochent pas : ils vont vers le latex.",
   };
   const carte = (titre, icone, cle) => (
     <button type="button" aria-pressed={groupe === cle} onClick={() => setGroupe(cle)} style={{
@@ -695,7 +695,7 @@ function VoletDefi({ onValide }) {
   const indices = {
     q1: "Repère les mots d’architecture : « alcali-gonflable », « acrylique associatif », « polyuréthane ». Le profil annoncé (« newtonien », « pseudoplastique ») décrit le produit, pas sa famille.",
     q2: "Compare les deux viscosités du tableau : une viscosité qui ne change pas quand γ̇ augmente est celle d’un produit newtonien ; une viscosité qui baisse nettement, celle d’un produit rhéofluidifiant.",
-    q4: "Un polymère sans modification hydrophobe ne peut faire aucune liaison associative.",
+    q4: "Un polymère sans modification hydrophobe ne peut faire aucune liaison associative. Dans la convention du TP : le gant tient le latex et s’accroche aussi aux autres gants ; le crochet ne s’accroche qu’à un autre crochet.",
   };
   const blocQcm = (cle, q) => (
     <div style={{ marginBottom: 14 }}>
@@ -783,7 +783,7 @@ function Hypotheses() {
         Le HEUR est non ionique : le pH ne joue pas. L’atelier du formulateur suppose une peinture à pH 8,5.</li>
       <li>Notre Coapur 3025 (HEUR) : liaisons gant-latex tenues, donc η quasi constant (variation &lt; 8 %) ;
         à dose forte, un réseau auto-associé s’ajoute (τ = {fmt(PARAMS.heur.tauRecAuto, 0)} s).
-        Le modèle ne décrit que le réseau formé avec le latex : il ne calcule pas les micelles qu’un HEUR forme tout seul dans l’eau, et il ignore la compétition entre le HEUR, le dispersant et les tensioactifs pour les surfaces.</li>
+        En réalité ces liaisons sont transitoires (les groupes hydrophobes s’échangent très vite entre particules) : « tenues » veut dire que le réseau se reforme aussitôt, pas qu’il est figé. Le modèle ne décrit que le réseau formé avec le latex : il ne calcule pas les micelles qu’un HEUR forme tout seul dans l’eau, et il ignore la compétition entre le HEUR, le dispersant et les tensioactifs pour les surfaces.</li>
       <li>Les profils modélisés sont ceux des deux produits du TP (Thixol 53 L, un HASE, et Coapur 3025, un HEUR), lus sur leurs fiches techniques :
         « HASE » et « HEUR » sont des familles chimiques, pas des comportements. Un autre HASE ou un autre HEUR peut avoir un profil différent : le modèle n’est pas une loi générale.</li>
       <li>ASE : gonflement par neutralisation (fraction ionisée 1/(1 + 10<sup>pKa − pH</sup>), pKa = {fmt(PARAMS.ase.pKa, 1)}) ;
@@ -798,7 +798,7 @@ function Hypotheses() {
       <li>Le liant (bleu) est un latex : une dispersion aqueuse (on dit aussi émulsion) de très petites particules de polymère. Les groupes hydrophobes d’un HEUR s’adsorbent sur ces particules, et s’associent aussi entre eux (micelles « en fleur » à forte concentration) :
         ce sont ces liaisons qui forment le réseau. Sans latex, un HEUR seul dans l’eau n’épaissit que faiblement : c’est le latex qui multiplie les points d’accroche.
         Dans la scène du HEUR, les particules de latex sont dessinées plus grosses que dans les autres scènes, pour qu’on voie les gants, et en petit nombre ; dans les autres scènes, le latex est un simple décor, hors échelle.</li>
-      <li>Pigments et charges (TiO₂, CaCO₃, talc, en rouge) : leur surface est plutôt hydrophile et couverte de dispersant, qui s’y accroche. Ils ne sont pas des partenaires des groupes hydrophobes de l’épaississant dans ce modèle ; ils donnent surtout à la peinture sa viscosité de base et son pouvoir couvrant. La scène du HEUR les entoure de pointillés pour figurer le dispersant (non détaillé).</li>
+      <li>Pigments et charges (TiO₂, CaCO₃, en rouge) : leur surface est hydrophile et couverte de dispersant, qui s’y accroche. Ils ne sont pas des partenaires des groupes hydrophobes de l’épaississant dans ce modèle ; ils donnent surtout à la peinture sa viscosité de base et son pouvoir couvrant. La scène du HEUR les entoure de pointillés pour figurer le dispersant (non détaillé). Certaines charges font exception (les faces du talc sont naturellement hydrophobes) : le modèle les ignore.</li>
       <li>Courbe d’écoulement : τ = η × γ̇ avec η la viscosité en régime permanent du modèle (axes linéaires).</li>
       <li>Atelier du formulateur : les effets du Thixol et du Coapur sont supposés s’additionner (les fiches disent seulement qu’ils se combinent bien)
         et proportionnels aux doses. Les courbes de référence correspondent à {fmt(DOSES_REF.thixol, 1)} % de Thixol et {fmt(DOSES_REF.coapur, 1)} % de Coapur secs sur la formule ;
