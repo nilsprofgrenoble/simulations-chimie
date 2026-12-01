@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { Pic } from '../Pictos';
 import { getSession, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
@@ -16,8 +17,8 @@ import "./MaClasse.css";
 //  Hypothèses : rien n'est visible des élèves tant que le devoir n'est pas publié ; le niveau est un texte libre (« A », « 14/20 », « Acquis »).
 // ====================================================
 const Visionneuse = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.Visionneuse })));
-const OUTILS = ['tableur', 'texte', 'grapheur'], ICONE = { grapheur: '📈', tableur: '🧮', texte: '📝' };
-const ICONE_MODE = { lecture: '👁', copie: '👤', commun: '👥' };
+const OUTILS = ['tableur', 'texte', 'grapheur'], ICONE = { grapheur: 'chartup', tableur: 'calc', texte: 'pencil' };
+const ICONE_MODE = { lecture: 'eye', copie: 'user', commun: 'users' };
 const CLE_CLASSE = 'ma-classe-courante-v1';
 const lireCle = () => { try { return localStorage.getItem(CLE_CLASSE); } catch { return null; } };
 const ecrireCle = v => { try { localStorage.setItem(CLE_CLASSE, v); } catch { /* stockage indisponible */ } };
@@ -43,13 +44,13 @@ function ListeDevoirs({ classe, ouvrir }) {
   return <div data-liste-devoirs="1">
     <div className="mc-entete-liste">
       <h3 style={{ margin: 0 }}>{classe.nom}</h3>
-      <button onClick={() => ouvrir(null)} className="mc-bouton-principal" data-nouveau-devoir="1">＋ Nouveau devoir</button>
+      <button onClick={() => ouvrir(null)} className="mc-bouton-principal" data-nouveau-devoir="1"><Pic n="plus"/>Nouveau devoir</button>
     </div>
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
     {devoirs === undefined && <div className="gr-note">Chargement…</div>}
     {devoirs && devoirs.length === 0 && !erreur && <div className="mc-vide">
       <p><b>Aucun devoir pour cette classe.</b></p>
-      <p className="gr-note">« ＋ Nouveau devoir » : donnez un titre et une consigne, ajoutez des documents de « Mes documents » en choisissant pour chacun « lecture seule », « une copie par élève » ou « modifiable par tous », puis publiez.</p>
+      <p className="gr-note">« Nouveau devoir » : donnez un titre et une consigne, ajoutez des documents de « Mes documents » en choisissant pour chacun « lecture seule », « une copie par élève » ou « modifiable par tous », puis publiez.</p>
     </div>}
     {devoirs && devoirs.length > 0 && <ul className="mc-cartes">{devoirs.map(d => {
       const brouillon = !d.publie_le, retard = d.echeance && new Date(d.echeance) < new Date();
@@ -60,15 +61,15 @@ function ListeDevoirs({ classe, ouvrir }) {
             {brouillon ? <span className="mc-etiquette">Brouillon</span> : <span className="mc-compteur" title="Rendus / élèves concernés">{d.rendus}/{d.eleves} rendu{d.rendus > 1 ? 's' : ''}</span>}
           </span>
           <span className="mc-carte-meta">
-            {d.echeance ? <span style={{ color: retard && !brouillon ? '#b91c1c' : undefined }}>📅 {dateHeure(d.echeance)}</span> : <span>Sans date limite</span>}
+            {d.echeance ? <span style={{ color: retard && !brouillon ? '#b91c1c' : undefined }}><Pic n="calendar"/>{dateHeure(d.echeance)}</span> : <span>Sans date limite</span>}
             <span>· {d.toute_classe ? 'toute la classe' : `${d.eleves} élève${d.eleves > 1 ? 's' : ''}`}</span>
             {d.corriges > 0 && <span>· {d.corriges} corrigé{d.corriges > 1 ? 's' : ''}</span>}
           </span>
-          {d.docs.length > 0 && <span className="mc-carte-docs">{d.docs.map(x => <span key={x.id} className="mc-mini-doc" title={MODES[x.mode].nom}>{ICONE[x.outil]} {x.titre} <span aria-hidden="true">{ICONE_MODE[x.mode]}</span></span>)}</span>}
+          {d.docs.length > 0 && <span className="mc-carte-docs">{d.docs.map(x => <span key={x.id} className="mc-mini-doc" title={MODES[x.mode].nom}><Pic n={ICONE[x.outil]}/> {x.titre} <span aria-hidden="true"><Pic n={ICONE_MODE[x.mode]}/></span></span>)}</span>}
         </button>
         <div className="mc-actions-carte">
-          <button onClick={() => ouvrir(d.id)} className="mc-lien" data-modifier-devoir={d.id}>✎ Modifier</button>
-          <button onClick={() => supprimer(d)} className="mc-lien mc-rouge" data-supprimer-carte={d.id} aria-label={`Supprimer le devoir ${d.titre}`}>🗑 Supprimer</button>
+          <button onClick={() => ouvrir(d.id)} className="mc-lien" data-modifier-devoir={d.id}><Pic n="pencil"/>Modifier</button>
+          <button onClick={() => supprimer(d)} className="mc-lien mc-rouge" data-supprimer-carte={d.id} aria-label={`Supprimer le devoir ${d.titre}`}><Pic n="trash"/>Supprimer</button>
         </div>
       </li>;
     })}</ul>}
@@ -94,7 +95,7 @@ function ChoixDocument({ dejaLa, ajouter, fermer }) {
     <ul className="mc-choix-liste">{visibles.map(f => {
       const pris = dejaLa.includes(f.id);
       return <li key={f.id}><button disabled={pris} onClick={() => ajouter(f, mode)} data-choisir={f.id}>
-        <span aria-hidden="true">{ICONE[f.outil]}</span> <b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]} · {new Date(f.maj).toLocaleDateString('fr-FR')}{pris ? ' · déjà dans le devoir' : ''}</span>
+        <span aria-hidden="true"><Pic n={ICONE[f.outil]}/></span> <b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]} · {new Date(f.maj).toLocaleDateString('fr-FR')}{pris ? ' · déjà dans le devoir' : ''}</span>
       </button></li>;
     })}</ul>
   </div>;
@@ -105,7 +106,7 @@ function ChoixMode({ mode, setMode, nom, verrou }) {
   return <div className="mc-modes" role="radiogroup" aria-label="Ce que font les élèves avec ce document">
     {Object.entries(MODES).map(([k, m]) => <label key={k} className={`mc-mode${mode === k ? ' mc-mode-actif' : ''}${verrou && mode !== k ? ' mc-mode-off' : ''}`} title={m.aide}>
       <input type="radio" name={nom} value={k} checked={mode === k} disabled={verrou && mode !== k} onChange={() => setMode(k)}/>
-      <span aria-hidden="true">{ICONE_MODE[k]}</span> {m.nom}
+      <span aria-hidden="true"><Pic n={ICONE_MODE[k]}/></span> {m.nom}
     </label>)}
     <span className="mc-aide">{MODES[mode].aide}{verrou ? ' (des élèves y travaillent déjà : mode figé)' : ''}</span>
   </div>;
@@ -172,18 +173,18 @@ function FicheDevoir({ classe, idInitial, retour }) {
   const verrou = x => !!x.commun || (detail?.eleves || []).some(e => e.copies && e.copies[x.id]);
   return <div className="mc-fiche" data-fiche-devoir={id || 'nouveau'}>
     <div className="mc-fiche-haut">
-      <button onClick={quitter} className="mc-lien" data-retour-classe="1">← {classe.nom}</button>
+      <button onClick={quitter} className="mc-lien" data-retour-classe="1"><Pic n="chevron" style={{ transform: 'rotate(90deg)' }}/>{classe.nom}</button>
       <span className={publie ? 'mc-etat-publie' : 'mc-etiquette'}>{publie ? `Publié le ${dateHeure(detail.publie_le)}` : 'Brouillon'}</span>
       <span style={{ flex: 1 }}/>
-      {id && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1">🗑 Supprimer ce devoir</button>}
+      {id && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1"><Pic n="trash"/>Supprimer ce devoir</button>}
     </div>
     {id && <div className="mc-onglets" role="tablist">
       <button role="tab" aria-selected={onglet === 'devoir'} onClick={() => setOnglet('devoir')} className={onglet === 'devoir' ? 'mc-onglet-actif' : ''}>Devoir</button>
       <button role="tab" aria-selected={onglet === 'travaux'} onClick={() => setOnglet('travaux')} className={onglet === 'travaux' ? 'mc-onglet-actif' : ''} data-onglet-travaux="1">
         Travaux des élèves{detail?.eleves ? ` (${resumeEleves(detail.eleves).rendu + resumeEleves(detail.eleves).corrige}/${detail.eleves.length})` : ''}</button>
     </div>}
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
-    {info && <div className="gr-statut" role="status">✔ {info}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
+    {info && <div className="gr-statut" role="status"><Pic n="ok"/>{info}</div>}
 
     {onglet === 'devoir' && <div className="mc-prep">
       <label className="mc-etiquette-champ">Titre
@@ -212,23 +213,23 @@ function FicheDevoir({ classe, idInitial, retour }) {
       {docs.length === 0 && <p className="gr-note">Aucun document : le devoir peut n’être qu’une consigne, ou contenir jusqu’à 10 documents de « Mes documents ».</p>}
       <ul className="mc-docs">{docs.map((x, i) => <li key={x.id} className="mc-doc" data-doc={x.id}>
         <div className="mc-doc-haut">
-          <span aria-hidden="true" className="mc-doc-icone">{ICONE[x.outil]}</span>
+          <span aria-hidden="true" className="mc-doc-icone"><Pic n={ICONE[x.outil]}/></span>
           <b className="mc-doc-titre">{x.titre}</b>
           <span className="gr-note">{NOM_OUTIL[x.outil]}{!x.source_existe ? ' · document d’origine supprimé (version enregistrée)' : ''}</span>
           <span className="mc-doc-actions">
             {(x.commun || x.source) && <button onClick={() => aller(x.outil, x.commun || x.source)} className="mc-lien" title={x.commun ? 'Ouvrir le document commun (celui que modifient les élèves)' : 'Ouvrir et modifier mon document'}>Ouvrir{x.commun ? ' le commun' : ''}</button>}
-            <button onClick={() => monter(i, -1)} disabled={i === 0 || occupe} className="mc-lien" aria-label={`Monter ${x.titre}`}>↑</button>
-            <button onClick={() => monter(i, 1)} disabled={i === docs.length - 1 || occupe} className="mc-lien" aria-label={`Descendre ${x.titre}`}>↓</button>
+            <button onClick={() => monter(i, -1)} disabled={i === 0 || occupe} className="mc-lien" aria-label={`Monter ${x.titre}`}><Pic n="chevron" style={{ transform: 'rotate(180deg)', margin: 0 }}/></button>
+            <button onClick={() => monter(i, 1)} disabled={i === docs.length - 1 || occupe} className="mc-lien" aria-label={`Descendre ${x.titre}`}><Pic n="chevron" style={{ transform: 'rotate(0deg)', margin: 0 }}/></button>
             <button onClick={() => retirerDoc(x)} className="mc-lien mc-rouge" aria-label={`Retirer ${x.titre}`}>Retirer</button>
           </span>
         </div>
         <ChoixMode mode={x.mode} setMode={m => changerMode(x, m)} nom={`mode-${x.id}`} verrou={verrou(x)}/>
       </li>)}</ul>
-      {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1">＋ Ajouter un document</button>}
+      {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
 
       <div className="mc-barre-actions">
-        <button onClick={enregistrer} disabled={occupe} className="mc-bouton" data-enregistrer="1">{modifie ? 'Enregistrer' : 'Enregistré ✓'}</button>
+        <button onClick={enregistrer} disabled={occupe} className="mc-bouton" data-enregistrer="1">{modifie ? 'Enregistrer' : 'Enregistré'}</button>
         {!publie && <button onClick={publier} disabled={occupe} className="mc-bouton-principal" data-publier="1">Publier pour les élèves</button>}
         {publie && modifie && <span className="gr-note">Les élèves verront les changements dès l’enregistrement.</span>}
         <span style={{ flex: 1 }}/>
@@ -255,12 +256,12 @@ function Travaux({ detail, recharger }) {
       {r.renvoye > 0 && <span><b>{r.renvoye}</b> renvoyé{r.renvoye > 1 ? 's' : ''}</span>}
       <span style={{ flex: 1 }}/>
       <select value={filtre} onChange={e => setFiltre(e.target.value)} className="gr-select" aria-label="Filtrer les élèves">{Object.entries(FILTRES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <button onClick={recharger} className="mc-lien">↻ Actualiser</button>
+      <button onClick={recharger} className="mc-lien"><Pic n="refresh"/>Actualiser</button>
     </div>
-    {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}>{ICONE_MODE[x.mode]} {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => aller(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
+    {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}><Pic n={ICONE_MODE[x.mode]}/> {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => aller(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
     <div className="mc-tableau" role="region" aria-label="Travaux des élèves" tabIndex={0}>
       <table>
-        <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}>{ICONE[x.outil]} {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>
+        <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><Pic n={ICONE[x.outil]}/> {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
           return <tr key={e.eleve} data-ligne-eleve={e.identifiant}>
@@ -301,7 +302,7 @@ function FormRetour({ devoir, eleve, fermer, apres }) {
       <button onClick={() => envoyer(true)} disabled={occupe} className="mc-bouton" title="L’élève peut de nouveau modifier ses copies puis rendre">Renvoyer pour correction</button>
       <button onClick={fermer} className="mc-lien">Annuler</button>
     </div>
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
   </div>;
 }
 
@@ -323,7 +324,7 @@ export function SimulationMaClasse() {
   const classe = classes.find(c => c.id === classeId) || classes[0];
   const choisir = c => { setClasseId(c.id); ecrireCle(c.id); setVue(null); };
   return <div className="gr-racine mc-racine" data-ma-classe="1">
-    <h2 className="mc-titre-page">🏫 Ma classe</h2>
+    <h2 className="mc-titre-page"><Pic n="board" t={26}/> Ma classe</h2>
     <div className="mc-cadre">
       <nav className="mc-classes" aria-label="Mes classes">{classes.map(c => <button key={c.id} onClick={() => choisir(c)} className={c.id === classe.id ? 'mc-classe-active' : ''} aria-current={c.id === classe.id ? 'page' : undefined} data-classe={c.id}>{c.nom}</button>)}</nav>
       <main className="mc-centre">
