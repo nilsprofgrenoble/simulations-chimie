@@ -494,25 +494,27 @@ export function questionsDefi(fiche) {
   const bonneFamille = familles.indexOf(fiche.famille === 'ase' ? 'Un ASE' : fiche.famille === 'hase' ? 'Un HASE' : 'Un HEUR');
   const profils = ['Newtonien', 'Rhéofluidifiant (pseudoplastique)', 'Rhéoépaississant (dilatant)'];
   const bonProfil = profils.indexOf(profilFiche(fiche));
+  // Convention de dessin du TP : ASE sans groupe hydrophobe ; HASE = crochets (auto-association seulement) ;
+  // HEUR = gants (latex + auto-association). Une seule bonne réponse par famille.
+  const reponses = {
+    ase: 'Aucune : pas de modification hydrophobe sur ce polymère',
+    hase: 'Liaisons auto-associantes uniquement (entre groupes hydrophobes, lâches), jamais avec le latex',
+    heur: 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)',
+  };
   const liaisons = {
-    bonne: fiche.famille === 'ase'
-      ? 'Aucune : pas de modification hydrophobe sur ce polymère'
-      : 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)',
-    faux1: fiche.famille === 'ase'
-      ? 'Liaisons associatives avec les particules de latex (fortes)'
-      : 'Aucune : pas de modification hydrophobe sur ce polymère',
-    faux2: 'Liaisons auto-associantes uniquement, jamais avec les particules de latex',
-    faux3: 'Aucune interaction : le polymère est purement hydrosoluble et inerte',
+    bonne: reponses[fiche.famille],
+    autres: [...Object.keys(reponses).filter((f) => f !== fiche.famille).map((f) => reponses[f]),
+      'Aucune interaction : le polymère est purement hydrosoluble et inerte'],
   };
   const q1 = tourner(familles, bonneFamille, fiche.permut);
   const q2 = tourner(profils, bonProfil, fiche.permut + 1);
-  const q4 = tourner([liaisons.bonne, liaisons.faux1, liaisons.faux2, liaisons.faux3], 0, fiche.permut);
+  const q4 = tourner([liaisons.bonne, ...liaisons.autres], 0, fiche.permut);
   return {
     fiche,
     q1: { q: `À quelle famille appartient « ${fiche.nom} » ?`, options: q1.options, bonne: q1.bonne },
     q2: { q: 'Quel profil de viscosité η(γ̇) attendre en régime permanent ?', options: q2.options, bonne: q2.bonne },
     q3: { q: 'Calculer le rapport η(1 s⁻¹) / η(100 s⁻¹) à partir du tableau de mesures.', vrai: fiche.rapportReponse },
-    q4: { q: 'Quelles liaisons ce polymère peut-il former dans une peinture (latex, pigments, charges) ?', options: q4.options, bonne: q4.bonne },
+    q4: { q: 'Dans la convention du TP (gants et crochets), quelles liaisons ce polymère peut-il former dans une peinture (latex, pigments, charges) ?', options: q4.options, bonne: q4.bonne },
   };
 }
 

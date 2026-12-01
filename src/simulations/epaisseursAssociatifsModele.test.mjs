@@ -200,9 +200,11 @@ for (let i = 0; i < 100; i++) {
   ok(new Set(q.q4.options).size === 4, `tirage ${i} : options q4 distinctes`);
   const attenduFam = { ase: 'Un ASE', hase: 'Un HASE', heur: 'Un HEUR' }[fiche.famille];
   ok(q.q1.options[q.q1.bonne] === attenduFam, `tirage ${i} : q1 bonne réponse désignée correctement`);
-  const attendu = fiche.famille === 'ase'
-    ? 'Aucune : pas de modification hydrophobe sur ce polymère'
-    : 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)';
+  const attendu = {
+    ase: 'Aucune : pas de modification hydrophobe sur ce polymère',
+    hase: 'Liaisons auto-associantes uniquement (entre groupes hydrophobes, lâches), jamais avec le latex',
+    heur: 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)',
+  }[fiche.famille];
   ok(q.q4.options[q.q4.bonne] === attendu, `tirage ${i} : q4 bonne réponse désignée correctement`);
   positionsQ4.add(q.q4.bonne);
   positionsQ1.add(q.q1.bonne);
