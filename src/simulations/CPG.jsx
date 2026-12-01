@@ -256,8 +256,8 @@ function Visu({ a, p, couleurs, hover, setHover, lancement, onLancer, anonyme })
     <div ref={cont}>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
         <button onClick={onLancer} style={styleBouton(true, VERT)}>▶ Injecter</button>
-        <button onClick={() => { if (frac >= 1) { setFrac(0); setLecture(true); } else setLecture(l => !l); }} style={styleBouton(false)} aria-label={enCours ? 'Pause' : 'Lecture'}>{enCours ? '⏸' : '⏵'}</button>
-        <button onClick={() => { setLecture(false); setFrac(1); }} style={styleBouton(false)} title="Aller à la fin de l’analyse">⏭</button>
+        <button onClick={() => { if (frac >= 1) { setFrac(0); setLecture(true); } else setLecture(l => !l); }} style={styleBouton(false)} aria-label={enCours ? 'Pause' : 'Lecture'}>{enCours ? <Pic n="pause" style={{ marginRight: 0 }}/> : <Pic n="play" style={{ marginRight: 0 }}/>}</button>
+        <button onClick={() => { setLecture(false); setFrac(1); }} style={styleBouton(false)} title="Aller à la fin de l’analyse"><Pic n="next" style={{ marginRight: 0 }}/></button>
         <input type="range" min={0} max={1} step={0.001} value={frac} aria-label="Temps écoulé depuis l’injection"
           onChange={e => { setLecture(false); setFrac(parseFloat(e.target.value)); }} style={{ flex: 1, minWidth: 120, accentColor: ORANGE_GUIDE }}/>
         {[0.5, 1, 2].map(x => <button key={x} onClick={() => setVit(x)} style={stylePetitBouton(vit === x, '#334155')}>×{String(x).replace('.', ',')}</button>)}

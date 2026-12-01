@@ -314,7 +314,7 @@ export function SimulationRegioselectiviteHBr() {
         <MolAnim a={a} v={vAnim} u={u} numC={numC} />
         <div style={{ fontSize: 13.5, color: KIT.txt, lineHeight: 1.5, minHeight: 40 }}>{legende(u, vAnim)}</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? '⏸ Pause' : '▶ Lecture'}</button>
+          <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
           {JAL.map(([t, k]) => <button key={t} onClick={() => { setLecture(false); setU(k); }} style={stylePetitBouton(Math.abs(u - k) < 0.02, '#b45309')}>{t}</button>)}
         </div>
         <input type="range" min={0} max={1000} value={Math.round(u * 1000)} onChange={e => { setLecture(false); setU(e.target.value / 1000); }} aria-label="Avancement de la réaction" style={{ width: '100%' }} />

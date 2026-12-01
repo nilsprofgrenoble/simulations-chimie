@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { NB } from "./Distillation";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  Briques communes des explorations ANIMÉES (Flipper 263, Looping 262, chutes, lancers…).
 //  Une exploration = une scène SVG propre à la simulation + ces briques :
@@ -151,7 +152,7 @@ export function BarreLecture({ L, tFin, libelle = '▶ Tirer', desactive = false
     <div className="xa-ctrl lect" style={{ maxWidth: 920, margin: '10px auto 0' }}>
       <div style={{ display: 'flex', gap: 6 }}>
         {L.joue
-          ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+          ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
           : <button type="button" onClick={L.demarrer} disabled={desactive} style={styleBouton(true, '#0369a1')}>{L.fin ? '↻ Rejouer' : libelle}</button>}
       </div>
       <label style={{ display: 'block', minWidth: 0 }}>

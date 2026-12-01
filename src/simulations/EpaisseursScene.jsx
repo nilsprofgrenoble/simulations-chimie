@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { KIT, stylePetitBouton } from "../commun";
 import { mulberry32, fractionIonisee, fractionsLiaisons, facteurPHHASE } from "./epaisseursAssociatifsModele";
 
+import { Pic } from "../Pictos";
 const W = 600, H = 340;
 const COUL = {
   charge: "#dc2626", chargeBord: "#7f1d1d",
@@ -479,7 +480,7 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
         {eau ? "💧 Cacher l’eau" : "💧 Voir l’eau et le volume hydrodynamique"}
       </button>}
       <button type="button" aria-pressed={agitation} onClick={() => setAgitation(!agitation)} style={{ ...stylePetitBouton(agitation, "#0369a1"), marginTop: 6 }}>
-        {agitation ? "⏸ Arrêter l’agitation thermique" : "▶ Agitation thermique (mouvement brownien)"}
+        {agitation ? <><Pic n="pause"/>Arrêter l’agitation thermique</> : <><Pic n="play"/>Agitation thermique (mouvement brownien)</>}
       </button>
     </figure>
   );

@@ -6,6 +6,7 @@ import { MOLS, formule, nbH, ESPECES, squelette, NOM_PARTENAIRE } from './chcMod
 import { etatAu, phaseAu, lisse } from './chcScenes.js';
 import { KIT, styleBouton, stylePetitBouton } from '../commun';
 
+import { Pic } from "../Pictos";
 const NOIR = '#0f172a', GRIS = '#475569', BLEU = '#0369a1', ORANGE = '#c2410c';
 const OFFSETS = { 1: [0], 2: [-3.6, 3.6], 3: [-5.4, 0, 5.4] };
 
@@ -185,7 +186,7 @@ export function AnimationReaction({ scene, neutre = false, nom = null }) {
         <SceneSvg scene={scene} t={t} avecCle={!neutre} neutre={neutre}/>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
-        {!reduit && <button type="button" onClick={() => setLecture(l => !l)} style={styleBouton(true, '#0369a1')}>{lecture ? '⏸ Pause' : t >= 0.999 ? '↺ Revoir' : '▶ Lancer l’animation'}</button>}
+        {!reduit && <button type="button" onClick={() => setLecture(l => !l)} style={styleBouton(true, '#0369a1')}>{lecture ? <><Pic n="pause"/>Pause</> : t >= 0.999 ? '↺ Revoir' : <><Pic n="play"/>Lancer l’animation</>}</button>}
         {[['Avant', 0], ['Pendant', 0.5], ['Après', 1]].map(([l, v]) => <button key={l} type="button" onClick={() => aller(v)} aria-pressed={Math.abs(t - v) < 0.02} style={{ ...stylePetitBouton(Math.abs(t - v) < 0.02, '#0369a1'), minHeight: 40 }}>{l}</button>)}
       </div>
       <label style={{ display: 'block', fontSize: 13, color: KIT.txt2, marginTop: 8 }}>Avancement de l’animation, de avant à après

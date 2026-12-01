@@ -9,6 +9,7 @@ import { StationBanc, StationCourbe, StationHuile, StationCpg, StationFormule, S
 import FicheCcf from "./FicheCcf";
 import { ScenePlanche, Affiche, Equipe, Instrument, Avatar, STYLE_VISUELS } from "./LaboVisuels";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  SIM 81 : UNE JOURNÉE AU LABO (BTS Métiers de la Chimie), histoire à choix d'après le sujet de CCF4. Hors menu : ?sim=81.
 //  Toute la logique est dans laboJournee.js, les dessins dans LaboVisuels.jsx ; ce composant assemble l'affichage.
@@ -94,7 +95,7 @@ function Dialogue({ texte, pnj, lecture, moi, children }) {
           </div>);
       })}
     </div>
-    {!fini && <button type="button" onClick={() => setAvance(total)} style={{ display: 'block', marginLeft: 'auto', marginTop: 6, background: 'none', border: 'none', color: ENCRE, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', fontSize: 14 }}>Tout afficher ⏭</button>}
+    {!fini && <button type="button" onClick={() => setAvance(total)} style={{ display: 'block', marginLeft: 'auto', marginTop: 6, background: 'none', border: 'none', color: ENCRE, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', fontSize: 14 }}>Tout afficher <Pic n="next" style={{ marginRight: 0, marginLeft: '.3em' }}/></button>}
     <div inert={!fini} style={{ opacity: fini ? 1 : 0, transition: 'opacity .3s' }}>{children}</div>
   </>);
 }

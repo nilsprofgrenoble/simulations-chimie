@@ -6,13 +6,14 @@ import { SvgCourbeMousse } from "./MousseSchemas";
 import { MontageRM, MontageBik } from "./MousseMontagesDessin";
 import { RM, RM_TOTAL, BK, minRM, minBK, fr, clamp } from "./mousseMontagesTemps";
 
+import { Pic } from "../Pictos";
 // ---------- commandes communes : lancer, pause, rejouer, vitesse ----------
 function Commandes({ L, libelle, aide, enfant }) {
   return (
     <div style={{ maxWidth: 420, margin: '8px auto 0' }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         {L.joue
-          ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+          ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
           : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#0f766e')}>{L.fin ? '↻ Rejouer' : libelle}</button>}
         <Seg label="Vitesse" valeur={L.vit} onChange={L.setVit} options={[[1, '×1'], [0.5, '×½']]}/>
       </div>

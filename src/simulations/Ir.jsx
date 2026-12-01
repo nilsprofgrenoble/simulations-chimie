@@ -41,7 +41,7 @@ function LiaisonVibre() {
         <text x="160" y="20" textAnchor="middle" fontSize="14" fontWeight="800" fill="#b45309">σ ≈ {L.sigma} cm⁻¹</text>
         <text x="160" y="100" textAnchor="middle" fontSize="12" fill="#64748b">schéma qualitatif (la vibration réelle est bien plus rapide)</text>
       </svg>
-      <div style={{ marginTop: 6 }}><button onClick={() => setMarche(m => !m)} style={stylePetitBouton(marche, '#0369a1')}>{marche ? '⏸ Pause' : '▶ Faire vibrer'}</button></div>
+      <div style={{ marginTop: 6 }}><button onClick={() => setMarche(m => !m)} style={stylePetitBouton(marche, '#0369a1')}>{marche ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Faire vibrer</>}</button></div>
     </div>);
 }
 

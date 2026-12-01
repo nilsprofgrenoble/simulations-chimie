@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { reduitMouvement } from "./hookHorloge";
 import { styleBouton, stylePetitBouton } from "../commun";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  Animation de la lentille mince (sim 115) : lumière qui circule le long des trois rayons, tracé pas à pas.
 //  Deux vues :
@@ -134,7 +135,7 @@ export const ETAPES_PAS = (nature, nRayons) => {
 export function Commandes({ L }) {
   return (
     <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-      <button type="button" onClick={() => L.setJoue(!L.joue)} style={{ ...styleBouton(true, L.joue ? '#475569' : '#0369a1'), minHeight: 40 }}>{L.joue ? '⏸ Pause' : '▶ Lecture'}</button>
+      <button type="button" onClick={() => L.setJoue(!L.joue)} style={{ ...styleBouton(true, L.joue ? '#475569' : '#0369a1'), minHeight: 40 }}>{L.joue ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
       {[[1, '×1'], [0.5, '×½'], [0.25, '×¼']].map(([v, l]) => <button key={v} type="button" onClick={() => L.setVit(v)} aria-pressed={L.vit === v} aria-label={`Vitesse ${l}`} style={{ ...stylePetitBouton(L.vit === v, '#0369a1'), minHeight: 40, minWidth: 44 }}>{l}</button>)}
     </div>);
 }

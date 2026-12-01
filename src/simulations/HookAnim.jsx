@@ -6,6 +6,7 @@ import { COLA, rayon } from "./hookAtomes";
 import * as H from "./hookModes";
 import { fAnim } from "./hookModele";
 
+import { Pic } from "../Pictos";
 const REF = 0.18;                                 // variation de moment dipolaire pleine échelle de la jauge (unité arbitraire)
 const AMP = 0.16;                                 // déplacement maximal dessiné, en fraction de la longueur de liaison
 const COUL_DIP = '#b91c1c';
@@ -59,7 +60,7 @@ export function SceneMolecule({ molId, modeId, anime }) {
 // ---------- barre pause / lecture et rappel du ralenti ----------
 export function BarreAnim({ anime, onBascule, note }) {
   return (<div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
-    <button onClick={onBascule} aria-pressed={anime} style={{ minHeight: 40, padding: '6px 12px', borderRadius: 10, border: '1.5px solid #0f766e', background: anime ? '#f0fdfa' : '#0f766e', color: anime ? '#0f766e' : '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{anime ? '⏸ Pause' : '▶ Animer'}</button>
+    <button onClick={onBascule} aria-pressed={anime} style={{ minHeight: 40, padding: '6px 12px', borderRadius: 10, border: '1.5px solid #0f766e', background: anime ? '#f0fdfa' : '#0f766e', color: anime ? '#0f766e' : '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>{anime ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Animer</>}</button>
     <span style={{ fontSize: 13, color: K.gris, lineHeight: 1.4, flex: 1, minWidth: 180 }}>{note}</span>
   </div>);
 }

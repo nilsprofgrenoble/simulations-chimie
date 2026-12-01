@@ -35,7 +35,7 @@ function SceneCristal({ T, setT, mSolute, mEau, evap, graphe, ecart, lecture, ex
         <strong>Pourquoi une pompe à vide ?</strong> L’eau bout à 100 °C seulement sous la pression atmosphérique (101 kPa). Quand on <strong>baisse la pression</strong>, elle bout à une température plus basse : à {Math.round(T)} °C, il suffit que la pression descende à <strong>{Math.round(pSatEau(T))} kPa</strong>. On évapore l’eau sans chauffer la solution à 100 °C.
       </div>}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '8px 4px 2px', flexWrap: 'wrap' }}>
-        <button type="button" onClick={enCours ? arreter : lancer} style={{ ...styleBouton(true, evap ? '#b45309' : '#0369a1'), minHeight: 44 }}>{enCours ? '⏸ Pause' : evap ? '▶ Évaporer l’eau' : '▶ Refroidir la solution'}</button>
+        <button type="button" onClick={enCours ? arreter : lancer} style={{ ...styleBouton(true, evap ? '#b45309' : '#0369a1'), minHeight: 44 }}>{enCours ? <><Pic n="pause"/>Pause</> : evap ? <><Pic n="play"/>Évaporer l’eau</> : <><Pic n="play"/>Refroidir la solution</>}</button>
         <span style={{ fontSize: 13.5, color: KIT.txt2, flex: '1 1 200px', lineHeight: 1.45 }}>{graphe ? 'Lancez l’animation, ou faites glisser la poignée rouge sur l’axe des températures : le bécher et le point sur le diagramme suivent.' : 'Lancez l’animation pour voir ce qui se passe dans le bécher.'}</span>
       </div>
     </div>);

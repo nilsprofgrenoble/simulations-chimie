@@ -62,7 +62,7 @@ function PanneauOsc({ cfg, onEvent, complet = false }) {
       </div>
       {complet ? <BarreLecture L={{ ...L, demarrer: lacher }} tFin={tFin} libelle="▶ Lâcher"/> : (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+          {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
             : <button type="button" onClick={lacher} style={styleBouton(true, VIOLET)}>{L.fin ? '↻ Rejouer' : '▶ Lâcher la masse'}</button>}
         </div>)}
       {(cfg.ctrlZ || complet) && <div style={{ marginTop: 10, maxWidth: 520 }}>

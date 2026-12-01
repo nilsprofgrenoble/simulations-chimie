@@ -208,7 +208,7 @@ export function SimulationCircuits() {
       {!enDefi && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Circuit :</span>
         {[['serie', '➿ En série'], ['derivation', '🔀 En dérivation']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}
-        <button onClick={() => setAnim(a => !a)} style={stylePetitBouton(!anim, '#334155')}>{anim ? '⏸ Figer les charges' : '▶ Animer'}</button>
+        <button onClick={() => setAnim(a => !a)} style={stylePetitBouton(!anim, '#334155')}>{anim ? <><Pic n="pause"/>Figer les charges</> : <><Pic n="play"/>Animer</>}</button>
         {(atelier === 'serie' ? [[0, 'aucune maille'], [1, 'maille']] : [[0, 'aucune maille'], [1, 'maille 1'], [2, 'maille 2']]).map(([k, l]) => <button key={k} onClick={() => setC(c => ({ ...c, maille: k }))} style={stylePetitBouton((C.maille || 0) === k, VIOLET)}>{l}</button>)}
         <button onClick={() => setC(c => ({ ...c, mesures: !c.mesures }))} style={stylePetitBouton(C.mesures, '#334155')}>{C.mesures ? 'Cacher' : 'Afficher'} les mesures</button></div>}
       <Schema atelier={atelier} E={C.E} R1={C.R1} R2={C.R2} mesures={C.mesures} maille={enDefi ? 0 : (C.maille || 0)} ph={ph}/>

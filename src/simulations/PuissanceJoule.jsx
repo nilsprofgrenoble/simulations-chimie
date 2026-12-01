@@ -107,7 +107,7 @@ export function SimulationPuissanceJoule() {
   const [regOuv, setRegOuv] = useState({});
   // exploration : le réglage principal reste visible, les réglages fins se replient (le guidé garde tout visible)
   const fins = (cle, resume, enfants) => enExplore ? <Section titre={`Réglages fins · ${resume}`} ouvert={!!regOuv[cle]} onBascule={() => setRegOuv(o => ({ ...o, [cle]: !o[cle] }))}>{enfants}</Section> : enfants;
-  const commandeAnim = enExplore && <button type="button" onClick={() => setAnim(a => !a)} style={{ ...stylePetitBouton(false), marginTop: 6 }}>{anim ? '⏸ Arrêter le mouvement' : '▶ Voir le mouvement'}</button>;
+  const commandeAnim = enExplore && <button type="button" onClick={() => setAnim(a => !a)} style={{ ...stylePetitBouton(false), marginTop: 6 }}>{anim ? <><Pic n="pause"/>Arrêter le mouvement</> : <><Pic n="play"/>Voir le mouvement</>}</button>;
   // grains de chaleur qui s'éloignent d'un point (dx, dy) : n grains, hauteur h
   const chaleur = (x0, w, y0, h, n, cle) => mv === null ? null : Array.from({ length: n }, (_, k) => { const f = ((mv * 0.45 + k / n) % 1); return <circle key={cle + k} cx={x0 + ((k * 0.618) % 1) * w} cy={y0 + f * h} r="4" fill={VERMILLON} opacity={(1 - f) * 0.85}/>; });
   const voir = (at, p) => { setAtelier(at); if (p) { if (at === 'dipole') setA(a => ({ ...a, ...p })); if (at === 'joule') setJ(j => ({ ...j, ...p })); if (at === 'rendement') setRd(r => ({ ...r, ...p })); if (at === 'ligne') setL(l => ({ ...l, ...p })); } };

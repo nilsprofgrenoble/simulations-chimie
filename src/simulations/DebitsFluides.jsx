@@ -756,7 +756,7 @@ export function SimulationDebits({ naviguer }) {
           <div style={{ flex: '1 1 250px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {run.ouvert
-                ? <button onClick={fermer} style={stylePetitBouton(true, '#dc2626')}>⏸ Fermer le robinet</button>
+                ? <button onClick={fermer} style={stylePetitBouton(true, '#dc2626')}><Pic n="pause"/>Fermer le robinet</button>
                 : <button onClick={ouvrir} disabled={!peutOuvrir} style={{ ...stylePetitBouton(true, '#16a34a'), opacity: peutOuvrir ? 1 : 0.45 }}>▶ Ouvrir le robinet</button>}
               <button onClick={tarer} style={stylePetitBouton(false, '#334155')}><Pic n="scale"/>Tarer</button>
               {dep('tarer') && <button className="db-apparait" onClick={vider} style={stylePetitBouton(false, '#64748b')}>↺ Vider la cuve, chrono à zéro</button>}

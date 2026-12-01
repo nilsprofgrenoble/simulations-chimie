@@ -480,8 +480,8 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         {Object.keys(SEQS).map(m => <button key={m} onClick={() => choisirMode(m)} style={stylePetitBouton(s.mode === m, '#b45309')}>{nomMode[m]}</button>)}
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={lecture} style={styleBouton(true, s.playing ? '#dc2626' : '#16a34a')}>{s.playing ? '⏸ Pause' : '▶ Lecture'}</button>
-        <button onClick={pasSuivant} style={styleBouton(false)}>⏭ Pas suivant</button>
+        <button onClick={lecture} style={styleBouton(true, s.playing ? '#dc2626' : '#16a34a')}>{s.playing ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
+        <button onClick={pasSuivant} style={styleBouton(false)}><Pic n="next"/>Pas suivant</button>
         <button onClick={sens} style={styleBouton(false)}>{s.dir > 0 ? '↻ Sens horaire' : '↺ Sens antihoraire'}</button>
         <button onClick={() => choisirMode(s.mode)} style={styleBouton(false)}>↺ Remise à zéro</button>
       </div>
@@ -532,7 +532,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
     <div style={{ ...styleBoite, ...cadre('reducteur') }}>
       <Reducteur n2={n2}/>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
-        <button onClick={lecture2} style={styleBouton(true, s.playing2 ? '#dc2626' : '#16a34a')}>{s.playing2 ? '⏸ Pause' : '▶ Lecture'}</button>
+        <button onClick={lecture2} style={styleBouton(true, s.playing2 ? '#dc2626' : '#16a34a')}>{s.playing2 ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
         <button onClick={raz2} style={styleBouton(false)}>↺ Remise à zéro</button>
         {[[8, '1 tour/s'], [64, '8 tours/s'], [512, '64 tours/s'], [4096, '512 tours/s']].map(([r, l]) =>
           <button key={r} onClick={() => setRate(r)} style={stylePetitBouton(rate === r, '#0e7490')}>{l}</button>)}

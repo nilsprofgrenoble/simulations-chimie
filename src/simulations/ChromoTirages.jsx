@@ -6,6 +6,7 @@ const { couleurOnde } = X;
 import { styleBouton, KIT } from "../commun";
 import { TexteReserve } from './TexteReserve';
 
+import { Pic } from "../Pictos";
 const NB = ' ';
 const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 const seg = (p, a, b) => (p - a) / (b - a);
@@ -104,7 +105,7 @@ export function CommandesTiragesUV({ tir }) {
     <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 6 }}>Les photons défilent un par un : « × 10 » dure une quinzaine de secondes. « × 1000 » les groupe : seul le bilan s’affiche.</div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {[1, 10, 100, 1000].map(b)}
-      <button onClick={tir.basculeLecture} disabled={tir.plein} aria-pressed={tir.lecture} style={styleBouton(tir.lecture, '#7c3aed')}>{tir.lecture ? '⏸ Pause' : '▶ Lecture'}</button>
+      <button onClick={tir.basculeLecture} disabled={tir.plein} aria-pressed={tir.lecture} style={styleBouton(tir.lecture, '#7c3aed')}>{tir.lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
       <button onClick={() => tir.rejouer()} disabled={occupe} style={{ ...styleBouton(false), opacity: occupe ? 0.5 : 1 }}>↻ Rejouer</button>
       <button onClick={tir.effacer} style={styleBouton(false)}>Effacer</button>
     </div>

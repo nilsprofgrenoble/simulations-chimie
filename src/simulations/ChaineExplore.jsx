@@ -4,6 +4,7 @@ import { NB } from "./Distillation";
 import { nbf, Seg, useEtroit, useLecture, coordSvg, StyleAnim } from "./exploAnim";
 import * as M from "./chaineModele";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  Exploration animée de la simulation 233 (chaîne énergétique et rendement).
 //  Un diagramme de flux vivant : l'énergie électrique entre dans un ou deux convertisseurs ; une bande verte (énergie utile) continue vers
@@ -162,7 +163,7 @@ export function ChaineExplore({ ti, setTi }) {
       <div className="xa-ctrl lect" style={{ maxWidth: 920, margin: '10px auto 0' }}>
         <div style={{ display: 'flex', gap: 6 }}>
           {L.joue
-            ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+            ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
             : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#0369a1')}>{L.fin ? '↻ Rejouer' : '▶ Lancer'}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>

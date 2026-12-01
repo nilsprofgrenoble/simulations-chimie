@@ -189,7 +189,7 @@ export function SimulationInstabilite() {
   const commandes = (
     <div style={{ ...styleBoite, ...cadre('commandes') }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button onClick={lit ? () => setLit(false) : lancer} style={styleBouton(true, '#15803d')} aria-pressed={lit}>{lit ? '⏸ Pause' : '▶ Faire vieillir'}</button>
+        <button onClick={lit ? () => setLit(false) : lancer} style={styleBouton(true, '#15803d')} aria-pressed={lit}>{lit ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Faire vieillir</>}</button>
         <button onClick={agiter} style={stylePetitBouton(false)}>Agiter</button>
         <button onClick={() => { setLit(false); setS(x => ({ ...x, t: 0 })); setNote(''); }} style={stylePetitBouton(false)}><Pic n="refresh"/>Au départ</button>
       </div>

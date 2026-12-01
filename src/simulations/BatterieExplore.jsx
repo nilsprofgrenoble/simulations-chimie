@@ -5,6 +5,7 @@ import { nbf, Seg, useEtroit, useLecture, coordSvg, StyleAnim } from "./exploAni
 import * as M from "./batterieModele";
 import { useHorloge } from "./PanneauSceneAnim";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  Exploration animée de la simulation 231 (batterie, énergie disponible, durée de fonctionnement).
 //  À gauche : une batterie dont le niveau baisse, un circuit où circulent des charges (plus vite quand I grandit),
@@ -124,7 +125,7 @@ export function BatterieExplore({ ti, setTi }) {
       <div className="xa-ctrl lect" style={{ maxWidth: 920, margin: '10px auto 0' }}>
         <div style={{ display: 'flex', gap: 6 }}>
           {L.joue
-            ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+            ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
             : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#0369a1')}>{L.fin ? '↻ Rejouer' : '▶ Décharger'}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>

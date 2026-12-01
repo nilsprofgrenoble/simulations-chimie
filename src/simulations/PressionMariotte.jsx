@@ -384,7 +384,7 @@ export function SimulationPressionMariotte() {
   const exScene = (<>
     <SceneSeringue V={ex.V} N={ex.N} theta={ex.theta} thermo chocs capteur={{ type: 'nombre', valeur: fmtInt(Pex).replace(NB, ''), unite: 'hPa' }} surface={`S = ${nbf(ex.S, 1)}${NB}cm²`} fleches={flechesEx} fige={fige} titre="Seringue fermée : forces sur le piston"/>
     <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      <button onClick={() => setFige(f => !f)} aria-pressed={fige} style={stylePetitBouton(fige, '#334155')}>{fige ? '▶ Animer les entités' : '⏸ Figer les entités'}</button>
+      <button onClick={() => setFige(f => !f)} aria-pressed={fige} style={stylePetitBouton(fige, '#334155')}>{fige ? <><Pic n="play"/>Animer les entités</> : <><Pic n="pause"/>Figer les entités</>}</button>
     </div></>);
   const exMesures = (<>
     {donnee('Pression P (capteur)', `${fmtInt(Pex)}${NB}hPa`, COL.orange)}
@@ -467,7 +467,7 @@ export function SimulationPressionMariotte() {
             {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'force' ? suiviF : suiviM}/></div>}
             {enDefi && defi && <div className="fl-in">{boite(defi.type === 'force' ? 'Le piston et le gaz' : 'Avant et après', sceneDefi)}</div>}
             {enGuide && <div className="fl-in" key={idE}>{sceneGuide}</div>}
-            {enGuide && (idE === 'chocs' || idE === 'temperature' || idE === 'volume' || idE === 'fnum') && <div style={{ marginTop: 8 }}><button onClick={() => setFige(f => !f)} aria-pressed={fige} style={stylePetitBouton(fige, '#334155')}>{fige ? '▶ Animer les entités' : '⏸ Figer les entités'}</button></div>}
+            {enGuide && (idE === 'chocs' || idE === 'temperature' || idE === 'volume' || idE === 'fnum') && <div style={{ marginTop: 8 }}><button onClick={() => setFige(f => !f)} aria-pressed={fige} style={stylePetitBouton(fige, '#334155')}>{fige ? <><Pic n="play"/>Animer les entités</> : <><Pic n="pause"/>Figer les entités</>}</button></div>}
           </div>
         </div>
         {enGuide && apres('fnum') && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}

@@ -447,7 +447,7 @@ export function SimulationPrincipeInertie() {
     </div>);
   const lectureTemps = (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
-      <button onClick={() => { if (t >= T_MAX - 1e-9) setT(0); setLecture(l => !l); }} style={styleBouton(true, '#0b4f94')}>{lecture ? '⏸ Pause' : '▶ Lecture'}</button>
+      <button onClick={() => { if (t >= T_MAX - 1e-9) setT(0); setLecture(l => !l); }} style={styleBouton(true, '#0b4f94')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
       <label style={{ flex: '1 1 200px', fontSize: 13.5, fontWeight: 600 }}>Date : <strong>{fr(t, 1)} s</strong>
         <input type="range" min="0" max={T_MAX} step="0.1" value={t} aria-label="Date en secondes" onChange={e => { setLecture(false); setT(+e.target.value); }} style={{ width: '100%' }}/></label></div>);
   const resumeReglages = `${P.m} kg · ${nomSol(P.mu)} · vitesse de départ ${fr(P.v0, 1)} m/s`;

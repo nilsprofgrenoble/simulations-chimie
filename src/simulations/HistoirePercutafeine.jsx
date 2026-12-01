@@ -9,6 +9,7 @@ import { useEtatPersistant, Formule, avecIndices } from "../commun";
 import { Avatar as AvatarVisuel, STYLE_VISUELS } from './LaboVisuels';
 import { CLE_ETAT, CLE_FINS, FINS, PNJ, SCENES, T_FIN, T_MIDI, T_PAUSE, NB_AVATARS, avatarDe, pn, CHAMPS_FORMULE, etatInitial, texteDe, choixDe, visuelsDe, choisir, valider, estFin, peutRevenir, revenirHub, horloge, duree, nf, statutBg, resume, bilan, validerFormule, cliquerPiece, ajouterBase, mesurerPhCom, validerPh, observationsDe, resultatsVus, demanderAide, niveauAide, textesAide, noterObs, pointsRheo, ajusteRheo, MODELES_RHEO, validerRheo, ficheCorrection, ficheFormule, peutSuspendre, suspendre, cpgModele, CPG_LIM, cpgSimFin, chronologie, consequences, fiche, validerPlan, nombre, donneesTitr, GRANDEUR_TITR, phReel, docsDe } from "./percutafeineJeu";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  SIM 113 : CONTRE-TYPAGE DE LA PERCUTAFÉINE (BTS Métiers de la Chimie), histoire à choix d'après le TP / CCF4. Hors menu : ?sim=113.
 //  Toute la logique est dans percutafeineJeu.js ; ce composant assemble l'affichage (scènes, stations, instruments dessinés).
@@ -440,7 +441,7 @@ function StationTitrage({ e, sc, onEtat }) {
     </div>
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '6px 0 10px' }}>
       {!fini && <button type="button" style={bt(false)} onClick={() => { setAuto(false); setI(k + 1); }}>Verser {nf(prochain, 2)} mL</button>}
-      {!fini && <button type="button" style={bt(marche)} onClick={() => setAuto(a => !a)}>{marche ? '⏸ Pause' : '▶ Verser en continu'}</button>}
+      {!fini && <button type="button" style={bt(marche)} onClick={() => setAuto(a => !a)}>{marche ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Verser en continu</>}</button>}
       {!fini && <button type="button" style={bt(false)} onClick={() => { setAuto(false); setI(ind && d.iVirage != null ? d.iVirage : N - 1); }}>{ind && d.iVirage != null ? 'Verser jusqu\'au virage' : 'Tout verser'}</button>}
       {fini && <button type="button" style={bt(true)} onClick={() => onEtat(choisir(e, sc.choix[0]))}>Terminer le titrage et passer à l'exploitation</button>}
     </div>
@@ -681,7 +682,7 @@ function Dialogue({ sc, paragraphes, p, e, lecture, children }) {
           : <p key={i} style={{ lineHeight: 1.65, margin: '10px 0', color: '#334155', opacity: commence ? 1 : 0 }}>{tape(l, n)}</p>;
       })}
     </div>
-    {!fini && <button type="button" data-tout-afficher onClick={() => setAvance(total)} style={{ display: 'block', marginLeft: 'auto', marginTop: 4, background: 'none', border: 'none', color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', fontSize: 14 }}>Tout afficher ⏭</button>}
+    {!fini && <button type="button" data-tout-afficher onClick={() => setAvance(total)} style={{ display: 'block', marginLeft: 'auto', marginTop: 4, background: 'none', border: 'none', color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', fontSize: 14 }}>Tout afficher <Pic n="next" style={{ marginRight: 0, marginLeft: '.3em' }}/></button>}
     <div inert={!fini} style={{ opacity: fini ? 1 : 0, transition: 'opacity .3s' }}>{children}</div>
   </>);
 }
@@ -783,7 +784,7 @@ export function SimulationHistoirePercutafeine() {
       <div key={e.scene} className="pc-scene">
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: C.doux, background: FOND_LIEU[sc.lieu] || C.fond, borderRadius: 99, padding: '4px 12px 4px 6px' }}>
           <Avatar pnj={sc.pnj} taille={24} e={e} /><span>{sc.lieu} · {sc.pnj === 'moi' && pn(e) ? pn(e) : p.nom}</span></div>
-        {!peutRevenir(e) && peutSuspendre(e) && <div><button type="button" data-suspendre onClick={() => setEtat(suspendre(e))} style={{ marginTop: 8, background: 'none', border: 'none', color: C.accent, font: 'inherit', fontSize: 14.5, cursor: 'pointer', padding: '4px 0', textDecoration: 'underline' }}>⏸ Mettre en pause cette analyse et revenir à la paillasse (je la reprendrai plus tard)</button></div>}
+        {!peutRevenir(e) && peutSuspendre(e) && <div><button type="button" data-suspendre onClick={() => setEtat(suspendre(e))} style={{ marginTop: 8, background: 'none', border: 'none', color: C.accent, font: 'inherit', fontSize: 14.5, cursor: 'pointer', padding: '4px 0', textDecoration: 'underline' }}><Pic n="pause"/>Mettre en pause cette analyse et revenir à la paillasse (je la reprendrai plus tard)</button></div>}
         {peutRevenir(e) && <div><button type="button" data-retour onClick={() => setEtat(revenirHub(e))} style={{ marginTop: 8, background: 'none', border: 'none', color: C.accent, font: 'inherit', fontSize: 14.5, cursor: 'pointer', padding: '4px 0', textDecoration: 'underline' }}>← Revenir à la paillasse, sans rien faire</button></div>}
         {fin && <div style={{ marginTop: 10, borderRadius: 14, padding: '14px 18px', background: TONS[sc.fin.ton] + '14', border: `1.5px solid ${TONS[sc.fin.ton]}55` }}><div style={{ fontSize: 12, letterSpacing: 1.5, color: TONS[sc.fin.ton], fontWeight: 700 }}>FIN DU TP</div>
           <h3 ref={refTitre} tabIndex={-1} data-titre style={{ margin: '2px 0 0', fontSize: 'clamp(22px,5vw,28px)', outline: 'none', color: TONS[sc.fin.ton] }}>{sc.titre}</h3></div>}

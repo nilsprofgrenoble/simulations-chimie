@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { fmt, KIT, Section, Curseur, LigneMesure } from "../commun";
 import { SchemasFilmSec } from "./peintureSchema";
 
+import { Pic } from "../Pictos";
 // ====================================================
 // SIM 14 — SÉCHAGE D'UNE PEINTURE (BTS MDC) v2
 // ====================================================
@@ -1158,7 +1159,7 @@ export function PeintureExploration({ plotlyReady }) {
             style={{padding:'6px 16px',borderRadius:8,border:'none',cursor:'pointer',
               fontSize:12,fontWeight:600,
               background:playing?'#e9a824':'#2a9d8f',color:'white'}}>
-            {playing?'⏸ Pause':progress===0?'▶ Démarrer':progress>=1?'▶ Rejouer':'▶ Continuer'}
+            {playing?<><Pic n="pause"/>Pause</>:progress===0?<><Pic n="play"/>Démarrer</>:progress>=1?<><Pic n="play"/>Rejouer</>:<><Pic n="play"/>Continuer</>}
           </button>
           <button onClick={reset}
             style={{padding:'6px 10px',borderRadius:8,cursor:'pointer',fontSize:12,
