@@ -19,7 +19,8 @@ import { TAILLE_MAX } from "../grapheurClasse";
 import * as K from "./tableurClasseur";
 import { deposerFigure } from "../passerelle";
 import { ObjetGraphique, EditeurGraphique } from "./TableurGraphiques";
-import { graphiqueDepuisSelection, calculerGraphique, versGrapheur as donneesGrapheur, colonneDe, SERIES_MAX } from "./tableurGraphiques";
+import { referencesFormule, cellulesCitees } from "./tableurRefs";
+import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, versGrapheur as donneesGrapheur, colonneDe, SERIES_MAX } from "./tableurGraphiques";
 import { SVG_MAX } from "./texteDoc";
 import { ecrire as ecrireNb } from "./grapheurModele";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
@@ -139,6 +140,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   const zoom = useZoom('zoom-tableur-v1');
   const session = useSession(), connecte = estEleve(session) || estProf(session);
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
+  const [plus, setPlus] = useState([]);   // plages ajoutées à la sélection avec Ctrl (plusieurs colonnes non voisines, comme dans Google Sheets)
   const racine = useRef(null), glisse = useRef(false), presse = useRef(null), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
   useMoletteZoom(racine, zoom);
   const plage = useMemo(() => etendrePlage(fusions, bornesPlage(ancre, sel)), [fusions, ancre, sel]);
@@ -159,6 +161,10 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   };
   useLayoutEffect(() => { const th = racine.current && racine.current.querySelector('thead th'); if (th) racine.current.style.setProperty('--tb-entete-h', th.offsetHeight + 'px'); });
   const brut = (c, l) => cells[adresse(c, l)] ?? '';
+  // cellules citées par la formule en cours de saisie, ou par la cellule-formule sélectionnée : surlignées chacune d'une couleur
+  const texteFormule = edit ? edit.texte : (plage.c1 === plage.c2 && plage.l1 === plage.l2 ? brut(sel.c, sel.l) : '');
+  const refs = useMemo(() => referencesFormule(texteFormule), [texteFormule]);
+  const citees = useMemo(() => cellulesCitees(refs), [refs]);
   const maj = f => setEtat(e => f({ ...e, c: { ...(e.c || {}) } }));
 
   // ── écriture ──
@@ -178,7 +184,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   // ── déplacement ──
   const aller = (c, l, etendreSel = false) => {
     const cc = Math.max(0, Math.min(nc - 1, c)), ll = Math.max(0, Math.min(nl - 1, l));
-    setSel({ c: cc, l: ll }); if (!etendreSel) setAncre({ c: cc, l: ll });
+    setSel({ c: cc, l: ll }); if (!etendreSel) { setAncre({ c: cc, l: ll }); setPlus(p => (p.length ? [] : p)); }
   };
   const fusionnerSel = () => {
     const exacte = fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2);
@@ -228,6 +234,12 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         const h = p.l2 - p.l1 + 1, fin = Math.min(cible.l, LIGNES_MAX - 1);
         for (let l = p.l2 + 1; l <= fin; l++) for (let c = p.c1; c <= p.c2; c++) { const s = p.l1 + ((l - p.l2 - 1) % h); poser(e, c, l, translaterFormule(e.c[adresse(c, s)] ?? '', 0, l - s)); suivre(c, s, c, l); }
         etendre(e, p.c2, fin);
+      } else if (direction === 'haut') {   // la plage est recopiée vers le haut (comme vers le bas, mais en remontant)
+        const h = p.l2 - p.l1 + 1, fin = Math.max(cible.l, 0);
+        for (let l = p.l1 - 1; l >= fin; l--) for (let c = p.c1; c <= p.c2; c++) { const s = p.l1 + ((((l - p.l1) % h) + h) % h); poser(e, c, l, translaterFormule(e.c[adresse(c, s)] ?? '', 0, l - s)); suivre(c, s, c, l); }
+      } else if (direction === 'gauche') {
+        const w = p.c2 - p.c1 + 1, fin = Math.max(cible.c, 0);
+        for (let c = p.c1 - 1; c >= fin; c--) for (let l = p.l1; l <= p.l2; l++) { const s = p.c1 + ((((c - p.c1) % w) + w) % w); poser(e, c, l, translaterFormule(e.c[adresse(s, l)] ?? '', c - s, 0)); suivre(s, l, c, l); }
       } else {
         const w = p.c2 - p.c1 + 1, fin = Math.min(cible.c, COLONNES_MAX - 1);
         for (let c = p.c2 + 1; c <= fin; c++) for (let l = p.l1; l <= p.l2; l++) { const s = p.c1 + ((c - p.c2 - 1) % w); poser(e, c, l, translaterFormule(e.c[adresse(s, l)] ?? '', c - s, 0)); suivre(s, l, c, l); }
@@ -241,6 +253,14 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     if (plage.l2 === plage.l1) { setMsg('Sélectionnez la cellule à recopier et les cellules situées en dessous, puis recopiez vers le bas.'); return; }
     recopier({ ...plage, l2: plage.l1 }, { c: plage.c2, l: plage.l2 }, 'bas');
   };
+  const recopierHaut = () => {   // la dernière ligne de la sélection est copiée vers le haut jusqu'au début de la sélection
+    if (plage.l2 === plage.l1) { setMsg('Sélectionnez la cellule à recopier et les cellules situées au-dessus, puis recopiez vers le haut.'); return; }
+    recopier({ ...plage, l1: plage.l2 }, { c: plage.c1, l: plage.l1 }, 'haut');
+  };
+  const recopierGauche = () => {
+    if (plage.c2 === plage.c1) { setMsg('Sélectionnez la cellule à recopier et les cellules situées à sa gauche, puis recopiez vers la gauche.'); return; }
+    recopier({ ...plage, c1: plage.c2 }, { c: plage.c1, l: plage.l1 }, 'gauche');
+  };
   const recopierDroite = () => {
     if (plage.c2 === plage.c1) { setMsg('Sélectionnez la cellule à recopier et les cellules situées à sa droite, puis recopiez vers la droite.'); return; }
     recopier({ ...plage, c2: plage.c1 }, { c: plage.c2, l: plage.l2 }, 'droite');
@@ -252,9 +272,11 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       glisse.current = false;
       const r = rempRef.current; rempRef.current = null;
       if (r) {
-        const p = bornesPlage(ancre, sel), dl = r.cible.l - p.l2, dc = r.cible.c - p.c2;
-        if (dl > 0 && dl >= dc) { recopier(p, { c: p.c2, l: r.cible.l }, 'bas'); setAncre({ c: p.c1, l: p.l1 }); setSel({ c: p.c2, l: Math.min(r.cible.l, LIGNES_MAX - 1) }); }
-        else if (dc > 0) { recopier(p, { c: r.cible.c, l: p.l2 }, 'droite'); setAncre({ c: p.c1, l: p.l1 }); setSel({ c: Math.min(r.cible.c, COLONNES_MAX - 1), l: p.l2 }); }
+        const p = bornesPlage(ancre, sel), dl = r.cible.l - p.l2, dc = r.cible.c - p.c2, dh = p.l1 - r.cible.l, dg = p.c1 - r.cible.c, m = Math.max(dl, dc, dh, dg);
+        if (m > 0 && dl === m) { recopier(p, { c: p.c2, l: r.cible.l }, 'bas'); setAncre({ c: p.c1, l: p.l1 }); setSel({ c: p.c2, l: Math.min(r.cible.l, LIGNES_MAX - 1) }); }
+        else if (m > 0 && dc === m) { recopier(p, { c: r.cible.c, l: p.l2 }, 'droite'); setAncre({ c: p.c1, l: p.l1 }); setSel({ c: Math.min(r.cible.c, COLONNES_MAX - 1), l: p.l2 }); }
+        else if (m > 0 && dh === m) { recopier(p, { c: p.c1, l: r.cible.l }, 'haut'); setAncre({ c: p.c1, l: Math.max(r.cible.l, 0) }); setSel({ c: p.c2, l: p.l2 }); }
+        else if (m > 0) { recopier(p, { c: r.cible.c, l: p.l1 }, 'gauche'); setAncre({ c: Math.max(r.cible.c, 0), l: p.l1 }); setSel({ c: p.c2, l: p.l2 }); }
         setRemplissage(null);
       }
     };
@@ -268,7 +290,9 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       if (finit) { ev.preventDefault(); setEdit(e => ({ ...e, texte: e.texte + adresse(c, l) })); return; }   // on pointe une cellule dans la formule
       valider(edit.texte, edit.c, edit.l);
     }
-    if (ev.shiftKey) setSel({ c, l }); else { setSel({ c, l }); setAncre({ c, l }); glisse.current = true; }
+    if (ev.shiftKey) setSel({ c, l });
+    else if (ev.ctrlKey || ev.metaKey) { setPlus(p => [...p, plage]); setSel({ c, l }); setAncre({ c, l }); glisse.current = true; }   // Ctrl : on ajoute une plage à la sélection
+    else { if (plus.length) setPlus([]); setSel({ c, l }); setAncre({ c, l }); glisse.current = true; }
     racine.current?.focus();
   };
   const surEnter = (c, l) => { if (rempRef.current) { rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); } else if (glisse.current) setSel({ c, l }); };
@@ -283,6 +307,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     if (dep) { ev.preventDefault(); const z = fusionDe(fusions, sel.c, sel.l); aller((dep[0] > 0 && z ? z[2] : sel.c) + dep[0], (dep[1] > 0 && z ? z[3] : sel.l) + dep[1], maj_); return; }
     if (k === 'Tab') { ev.preventDefault(); const z = fusionDe(fusions, sel.c, sel.l); aller((!maj_ && z ? z[2] : sel.c) + (maj_ ? -1 : 1), sel.l); return; }
     if (k === 'Enter' || k === 'F2') { ev.preventDefault(); if (k === 'F2' || !maj_) commencer(sel.c, sel.l, brut(sel.c, sel.l)); else aller(sel.c, sel.l - 1); return; }
+    if (k === 'Escape' && plus.length) { ev.preventDefault(); setPlus([]); return; }
     if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); effacerPlage(); return; }
     if (ctrl && (k === 'd' || k === 'D')) { ev.preventDefault(); recopierBas(); return; }
     if (ctrl && (k === 'r' || k === 'R')) { ev.preventDefault(); recopierDroite(); return; }
@@ -443,7 +468,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   const fermerEditeur = () => { setEdG(null); setChoixG(null); setBornesG(null); };
   const insererGraphique = () => {
     setMsg(''); setToast(null); setPanneau(null);
-    const z = (plage.c2 > plage.c1 || plage.l2 > plage.l1) ? plage : zoneUtile();
+    const zones = [...plus, plage], multi = plus.length > 0;   // Ctrl + clic : colonnes non voisines, dans l'ordre choisi (la 1re sert d'abscisse)
+    const z = multi ? { c1: Math.min(...zones.map(q => q.c1)), l1: Math.min(...zones.map(q => q.l1)), c2: Math.max(...zones.map(q => q.c2)), l2: Math.max(...zones.map(q => q.l2)) } : (plage.c2 > plage.c1 || plage.l2 > plage.l1) ? plage : zoneUtile();
     let pos = { x: 60, y: 40 };
     const zoneEl = racine.current;
     if (zoneEl && z) {   // à droite des données, comme dans Google Sheets
@@ -451,10 +477,10 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       const td = zoneEl.querySelector(`td[aria-label="${adresse(Math.min(nc - 1, cDroite), z.l1)}"]`), zr = zoneEl.getBoundingClientRect();
       if (td) { const r = td.getBoundingClientRect(); pos = { x: Math.max(0, Math.round((r.left - zr.left + zoneEl.scrollLeft) / zoom.z + 12)), y: Math.max(0, Math.round((r.top - zr.top + zoneEl.scrollTop) / zoom.z)) }; }
     }
-    const g = z ? graphiqueDepuisSelection(z, res, pos) : graphiqueDepuisSelection({ c1: 0, l1: 0, c2: 0, l2: 0 }, {}, pos);
+    const g = multi ? graphiqueDepuisZones(zones, res, pos) : z ? graphiqueDepuisSelection(z, res, pos) : graphiqueDepuisSelection({ c1: 0, l1: 0, c2: 0, l2: 0 }, {}, pos);
     if (zoneEl && zoneEl.clientWidth < 560) { g.w = Math.max(240, Math.round(zoneEl.clientWidth / zoom.z - 56)); g.h = Math.max(200, Math.round(g.w * 0.75)); }   // petit écran : le graphique tient dans la largeur
     discret(() => setEtat(e => ({ ...e, gx: [...(e.gx || []), g] })));
-    setSelG(g.id); setEdG(g.id); setBornesG(null);
+    setPlus([]); setSelG(g.id); setEdG(g.id); setBornesG(null);
     setTimeout(() => { const el = racine.current && racine.current.querySelector(`[data-tb-graphique="${g.id}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 60);
     setChoixG(!g.px ? 'x' : !g.s.length ? 'nouvelle' : null);
   };
@@ -578,12 +604,14 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   };
 
   // ── rendu ──
-  const enPlage = (c, l) => c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2;
+  const enPlage = (c, l) => (c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2) || plus.some(z => c >= z.c1 && c <= z.c2 && l >= z.l1 && l <= z.l2);
   const apercu = remplissage ? (() => {
-    const dl = remplissage.cible.l - plage.l2, dc = remplissage.cible.c - plage.c2;
-    if (dl > 0 && dl >= dc) return { c1: plage.c1, c2: plage.c2, l1: plage.l2 + 1, l2: remplissage.cible.l };
-    if (dc > 0) return { c1: plage.c2 + 1, c2: remplissage.cible.c, l1: plage.l1, l2: plage.l2 };
-    return null;
+    const cb = remplissage.cible, dl = cb.l - plage.l2, dc = cb.c - plage.c2, dh = plage.l1 - cb.l, dg = plage.c1 - cb.c, m = Math.max(dl, dc, dh, dg);
+    if (m <= 0) return null;
+    if (dl === m) return { c1: plage.c1, c2: plage.c2, l1: plage.l2 + 1, l2: cb.l };
+    if (dc === m) return { c1: plage.c2 + 1, c2: cb.c, l1: plage.l1, l2: plage.l2 };
+    if (dh === m) return { c1: plage.c1, c2: plage.c2, l1: cb.l, l2: plage.l1 - 1 };
+    return { c1: cb.c, c2: plage.c1 - 1, l1: plage.l1, l2: plage.l2 };
   })() : null;
   const enApercu = (c, l) => apercu && c >= apercu.c1 && c <= apercu.c2 && l >= apercu.l1 && l <= apercu.l2;
   const rSel = res[adresse(sel.c, sel.l)];
@@ -612,6 +640,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           <Titre t="Recopier"/>
           <Item ic="↓" t="Vers le bas" kb="Ctrl+D" onClick={recopierBas}/>
           <Item ic="→" t="Vers la droite" kb="Ctrl+R" onClick={recopierDroite}/>
+          <Item ic="↑" t="Vers le haut" onClick={recopierHaut}/>
+          <Item ic="←" t="Vers la gauche" onClick={recopierGauche}/>
           <Titre t="Sélection"/>
           <Item ic="⌫" t="Effacer le contenu" kb="Suppr" onClick={effacerPlage}/>
         </Menu>
@@ -640,15 +670,15 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
         <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
         <p><strong>Conditions et textes</strong> : <code>=SI(B2&gt;=10;"reçu";"à revoir")</code>, comparaisons <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>, textes entre guillemets, <code>&amp;</code> pour coller des textes (<code>="Moyenne : "&amp;C10</code>), <code>NB.SI</code>, <code>SOMME.SI</code>, <code>SIERREUR</code>. Le bouton « ƒx Fonctions » liste toutes les fonctions avec leur explication. <strong>Trier</strong> déplace les lignes entières d’une zone ; <strong>Figer la 1re ligne</strong> garde les en-têtes visibles ; la largeur d’une colonne se règle en tirant le bord de son en-tête (ou par le menu « Largeur de colonne »).</p>
-        <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis menu « Données › Recopier vers le bas » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
+        <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis menu « Données › Recopier vers le bas » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection, vers le bas, le haut, la droite ou la gauche. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
         <p><strong>Importer un fichier</strong> : menu « Fichier › Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
         <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
         <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV.</p>
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
         <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
-        <p><strong>Rapport</strong> : sélectionnez une zone puis bouton « 📄 Rapport » ; dans le traitement de texte, « 📎 Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
-        <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « 📊 Graphique ». Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
+        <p><strong>Rapport</strong> : sélectionnez une zone puis bouton « Rapport » ; dans le traitement de texte, « Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
+        <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « Graphique ». Pour des colonnes qui ne se touchent pas, cliquez sur la lettre de la première colonne puis, en gardant la touche Ctrl enfoncée, sur celles des autres (la première sert d’abscisse). Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
       </div>}
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>
         <Bt titre="Gras (Ctrl+B)" on={() => basculer('b')} actif={!!formatActif('b')} style={{ fontWeight: 900 }}>G</Bt>
@@ -712,6 +742,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
         {plein && <button type="button" className={'tb-bt' + (sansOutils ? ' tb-bt-on' : '')} onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher la barre de mise en forme" aria-label="Masquer la mise en forme"><Pic n="palette"/></button>}
       </div>
+      {edit && refs.length > 0 && <FormuleColoree texte={edit.texte} refs={refs}/>}
       {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
         <p className="gr-note">Fichier {impo.format} : {impo.feuilles.length} feuille{impo.feuilles.length > 1 ? 's' : ''}.</p>
         <div className="gr-ligne-btn">
@@ -736,7 +767,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <table className="tb-table" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
           <thead><tr>
             <th className="tb-coin" onClick={() => { setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); }} title="Tout sélectionner"/>
-            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + (c >= plage.c1 && c <= plage.c2 ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={() => { setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); }}>{nomColonne(c)}
+            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + ((c >= plage.c1 && c <= plage.c2) || plus.some(z => c >= z.c1 && c <= z.c2) ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={ev => { if (ev.shiftKey) setSel({ c, l: nl - 1 }); else { if (ev.ctrlKey || ev.metaKey) setPlus(p => [...p, plage]); else if (plus.length) setPlus([]); setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); } }} title="Cliquer pour sélectionner la colonne (Ctrl + clic : en ajouter d’autres)">{nomColonne(c)}
               <span className="tb-poignee-col" onPointerDown={ev => demarrerRedim(ev, c)} onClick={ev => ev.stopPropagation()} onDoubleClick={ev => { ev.stopPropagation(); poserLargeur([c], 0); }} role="separator" aria-label={`Largeur de la colonne ${nomColonne(c)}`} title="Tirer pour changer la largeur (double-clic : largeur normale)"/></th>)}
           </tr></thead>
           <tbody>
@@ -746,14 +777,15 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
                 if (estCouverte(fusions, c, l)) return null;
                 const zf = fusionDe(fusions, c, l), sp = zf ? spans(zf) : null;
                 const a = adresse(c, l), r = res[a], actif = sel.c === c && sel.l === l, enEdition = edit && edit.c === c && edit.l === l && edit.source === 'cellule';
-                const classes = ['tb-cel', enPlage(c, l) ? 'tb-dans' : '', actif ? 'tb-actif' : '', enApercu(c, l) ? 'tb-apercu' : '', r?.e ? 'tb-err' : typeof r?.v === 'number' ? 'tb-nombre' : ''].join(' ');
-                const derniere = c === plage.c2 && l === plage.l2 && !edit;
+                const ci = citees.get(`${c},${l}`);
+                const classes = ['tb-cel', ci ? `tb-ref${ci.h ? ' tb-ref-h' : ''}${ci.b ? ' tb-ref-b' : ''}${ci.g ? ' tb-ref-g' : ''}${ci.d ? ' tb-ref-d' : ''}` : '', enPlage(c, l) ? 'tb-dans' : '', actif ? 'tb-actif' : '', enApercu(c, l) ? 'tb-apercu' : '', r?.e ? 'tb-err' : typeof r?.v === 'number' ? 'tb-nombre' : ''].join(' ');
+                const derniere = c === plage.c2 && l === plage.l2 && !edit && !plus.length;
                 const fo0 = formats[a];
                 // fusion : les traits du bord bas et du bord droit viennent des cellules du bord de la zone
                 const fo = zf && fo0 ? { ...fo0, bd: [...new Set([...(fo0.bd || '').split('').filter(k => k === 'h' || k === 'g'), ...(formats[adresse(c, zf[3])]?.bd?.includes('b') || fo0.bd?.includes('b') ? ['b'] : []), ...(formats[adresse(zf[2], l)]?.bd?.includes('d') || fo0.bd?.includes('d') ? ['d'] : [])])].join('') } : fo0;
                 // un trait commun à deux cellules voisines n'est dessiné qu'une fois (sinon il paraît deux fois plus épais)
                 const bdVu = fo?.bd ? [...fo.bd].filter(k => !(k === 'h' && l > 0 && formats[adresse(c, l - 1)]?.bd?.includes('b')) && !(k === 'g' && c > 0 && formats[adresse(c - 1, l)]?.bd?.includes('d'))).join('') : '';
-                const styleTd = { ...(fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : null), ...(zf ? { minWidth: 0, maxWidth: 'none', width: 'auto' } : styleLargeur(c)) };
+                const styleTd = { ...(fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : null), ...(zf ? { minWidth: 0, maxWidth: 'none', width: 'auto' } : styleLargeur(c)), ...(ci ? { '--refc': ci.couleur } : null) };
                 // le texte d'une cellule déborde sur les cellules vides à sa droite (comme dans un tableur classique) ; il est coupé devant la première cellule remplie
                 let debord = 0;
                 if (!zf && !enEdition && r && !r.e && typeof r.v !== 'number' && !(fo && fo.r) && (!fo || !fo.al || fo.al === 'g') && texteDe(a, r) !== '') {
@@ -783,6 +815,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       <div className="tb-etat" aria-live="polite">
         {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}><Pic n="warn"/> {msg} (cliquer pour fermer)</span>
           : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer"><Pic n="ok"/> {note}</span>
+          : plus.length ? <span className="gr-note" role="status">Sélection multiple : {[...plus, plage].map(q => q.c1 === q.c2 ? nomColonne(q.c1) : `${nomColonne(q.c1)}–${nomColonne(q.c2)}`).join(', ')}. Le bouton « Graphique » les trace (la 1re colonne sert d’abscisse) ; Échap pour annuler.</span>
           : rSel?.e ? <span className="tb-avert"><b>{rSel.e}</b> — {rSel.d}</span> : null}
       </div>
       <p className="gr-note tb-pied">{cellulesUtilisees(cells)} cellule{cellulesUtilisees(cells) > 1 ? 's' : ''} remplie{cellulesUtilisees(cells) > 1 ? 's' : ''} · {nl} lignes × {nc} colonnes</p>
@@ -812,4 +845,16 @@ export function SimulationTableur() {
   const { id, ouvrir, indispo } = useDocumentCourant('tableur', connecte, demande, CLE_OUTIL, vide);
   if (connecte && !indispo) return id ? <TableurPartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
   return <TableurLocal eleve={eleve} onOuvrir={ouvrir}/>;
+}
+
+// Formule en cours de saisie, avec chaque référence écrite de la couleur de ses cellules sur la feuille
+function FormuleColoree({ texte, refs }) {
+  const seg = []; let p = 0;
+  [...refs].sort((a, b) => a.debut - b.debut).forEach((r, k) => {
+    if (r.debut > p) seg.push(<span key={'t' + k}>{texte.slice(p, r.debut)}</span>);
+    seg.push(<span key={k} style={{ color: r.couleur, fontWeight: 800 }}>{texte.slice(r.debut, r.fin)}</span>);
+    p = r.fin;
+  });
+  if (p < texte.length) seg.push(<span key="fin">{texte.slice(p)}</span>);
+  return <div className="tb-formule-coul" aria-hidden="true">{seg}</div>;
 }

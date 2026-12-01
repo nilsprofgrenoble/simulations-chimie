@@ -159,3 +159,8 @@
 @media (max-width: 560px) { .tb-lateral-large { max-height: 48vh; } .tb-graph-outils button { height: 32px; } }
 
 .tb-graph-choisi { touch-action: none; }   /* au doigt : un 1er appui sélectionne le graphique, on peut alors le déplacer ; sinon la page défile normalement */
+
+/* Cellules citées par la formule : un rectangle et une teinte de la couleur de la référence (--refc) */
+.tb-ref::after { content: ''; position: absolute; inset: 0; box-sizing: border-box; pointer-events: none; z-index: 2; border: 0 solid var(--refc); background: color-mix(in srgb, var(--refc) 14%, transparent); }
+.tb-ref-h::after { border-top-width: 2px; } .tb-ref-b::after { border-bottom-width: 2px; } .tb-ref-g::after { border-left-width: 2px; } .tb-ref-d::after { border-right-width: 2px; }
+.tb-formule-coul { font: 14px/1.3 ui-monospace, Consolas, monospace; background: #f6f9fc; border: 1px dashed #b9d3ee; border-radius: 10px; padding: 4px 10px; margin: 2px 0 6px; white-space: pre-wrap; word-break: break-all; }

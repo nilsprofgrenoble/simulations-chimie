@@ -64,6 +64,17 @@ export function graphiqueDepuisSelection(z, res, pos) {
   return g;
 }
 
+// Graphique créé à partir de plusieurs zones (Ctrl + clic) : les colonnes sont prises dans l'ordre de la sélection, la 1re sert d'abscisse
+export function graphiqueDepuisZones(zones, res, pos) {
+  const cols = []; let ent = null;
+  for (const z of zones) {
+    const e = enTetesProbables(z, res); if (ent === null) ent = e;
+    for (let c = z.c1; c <= z.c2; c++) { const p = colonneDe(z, c), k = lireColonne(p, res, e); if (k && k.v.some(Number.isFinite) && !cols.includes(p)) cols.push(p); }
+  }
+  return { id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), x: pos.x, y: pos.y, w: 460, h: 320, type: 'nuage', pts: true, ent: !!ent,
+    px: cols[0] || '', s: cols.slice(1).map(p => ({ p, axe: 'g', ms: [] })), titre: '', tx: '', ty: '', res: true };
+}
+
 // Tout ce qu'il faut pour dessiner et exploiter un graphique : séries {x, y}, modèles ajustés, intersection
 export function calculerGraphique(g, res) {
   const cx = g.px ? lireColonne(g.px, res, g.ent) : null;
