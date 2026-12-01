@@ -15,7 +15,10 @@ export const JEUX_BROUILLON = [81];
 export const OUTILS_BROUILLON = [124, 324, 325, 326, 327];
 
 // Parmi ces outils, ceux qui sont déjà ouverts à toute personne connectée (élèves et enseignants avec un compte) : le grapheur, le tableur, le traitement de texte et Mes documents.
-// « Ma classe » (327) reste réservé à l'administrateur. Ils restent sans page statique, hors plan du site et hors catalogue public.
+// Ils restent sans page statique, hors plan du site et hors catalogue public.
 export const OUTILS_COMPTES = [124, 324, 325, 326];
+
+// « Ma classe » (327) est ouverte à tout enseignant connecté (jamais aux élèves) : la sécurité est côté serveur (est_prof, prof_de_classe).
+export const OUTILS_PROFS = [327];
 
 export const SIMS_BROUILLON = [...JEUX_BROUILLON, ...OUTILS_BROUILLON];
