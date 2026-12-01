@@ -6,6 +6,7 @@
 //  Les vecteurs d'un mouvement rectiligne sont décalés en rangées au-dessus (ou à côté) de la trajectoire pour rester lisibles : ils ont pour origine le point M_i.
 // ====================================================
 /* eslint-disable react-refresh/only-export-components -- fichier de schémas : les petits utilitaires (couleurs, indices) sont partagés avec la simulation */
+import { DefsMeca } from './MecaDecor';
 import { valeurRonde, vitesseApprochee, accelerationApprochee } from './vecteursVAModele';
 
 export const C = { bleu: '#0b4f94', orange: '#c2410c', vert: '#15803d', rouge: '#b91c1c', gris: '#475569', clair: '#cbd5e1', encre: '#0f172a', violet: '#6d28d9' };
@@ -97,8 +98,11 @@ export function SceneChrono({ mv, P, tau, E, montrerV = false, montrerA = false,
   const vR = valeurRonde(46 / E.echV), aR = valeurRonde(40 / E.echA), yLeg = axeY + 62, uV = 'm/s', uA = 'm/s²';
   return (
     <svg viewBox={`0 0 400 ${H}`} role="img" aria-label={aria} style={{ ...stl, maxWidth: lay === 'etage' ? Math.min(maxWidth, 400) : maxWidth, border: `1px solid ${C.clair}` }}>
+      <DefsMeca/><rect x="0" y="0" width="400" height={H} fill="url(#mc-ciel)"/>
+      {lay === 'plan' && <g><rect x="0" y={YG + 4} width="400" height="16" fill="url(#mc-herbe)"/><rect x="0" y={YG + 4} width="400" height="3" fill="#15803d" opacity="0.5"/></g>}
       {/* trajectoire ou quadrillage */}
-      {lay === 'ligne' && <line x1={X(E.xmin)} y1={YL} x2={X(E.xmax) + 10} y2={YL} stroke={C.clair} strokeWidth="2"/>}
+      {lay === 'ligne' && <g><rect x={X(E.xmin) - 12} y={YL - 8} width={X(E.xmax) - X(E.xmin) + 34} height="16" rx="3" fill="#94a3b8" stroke="#64748b" strokeWidth="1"/>
+        <line x1={X(E.xmin) - 8} y1={YL} x2={X(E.xmax) + 18} y2={YL} stroke="#fff" strokeWidth="1.6" strokeDasharray="9 7" opacity="0.9"/></g>}
       {lay === 'etage' && ticks.map(t => <line key={'q' + t} x1={X(t)} y1="30" x2={X(t)} y2={axeY} stroke="#e2e8f0" strokeWidth="1"/>)}
       {/* axe Ox gradué */}
       <line x1={X(E.xmin) - 4} y1={axeY} x2="392" y2={axeY} stroke={C.encre} strokeWidth="1.8"/>
@@ -114,7 +118,7 @@ export function SceneChrono({ mv, P, tau, E, montrerV = false, montrerA = false,
         return (
           <g key={'p' + p.i}>
             {ring && <circle cx={x} cy={y} r="9.5" fill="none" stroke={C.orange} strokeWidth={sel === p.i ? 2.6 : 2} strokeDasharray={sel === p.i ? undefined : '3 2.5'}/>}
-            <circle cx={x} cy={y} r="4.6" fill={C.encre} stroke="#fff" strokeWidth="1"/>
+            <circle cx={x} cy={y} r={lay === 'ligne' ? 6.5 : 5.6} fill="url(#mc-balle)" stroke={C.encre} strokeWidth="1.6"/>
             <text x={lay === 'etage' ? 20 : lay === 'plan' ? x - 12 : x} y={lay === 'etage' ? y + 6 : lay === 'plan' ? y - 9 : y + 26} fontSize="17" fontWeight="700" textAnchor={lay === 'etage' ? 'start' : 'middle'} fill={C.encre}>{p.i}</text>
           </g>); })}
       {/* échelles */}
