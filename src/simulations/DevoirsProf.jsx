@@ -39,7 +39,7 @@ const noteSim = i => (defisDeSim(i.sim).length ? ' (parcours guidé + un défi r
 // preset (facultatif) : { titre, cles, eleves } pour pré-remplir le formulaire, par exemple depuis « À reprendre »
 // tp / ouvrirTP / filtre (facultatifs) : les devoirs de TP de la classe sont mêlés à ceux de simulation dans une seule liste, triée par échéance, chacun avec son étiquette ;
 // ouvrirTP(id) ouvre la fiche d'un devoir de TP (id null : nouveau) ; filtre : 'tous' | 'sim' | 'tp'.
-export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous' }) {
+export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous', barre, sansCorrection }) {
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
   const [theme, setTheme] = useState(preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous');
@@ -86,17 +86,23 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
   const carteTP = d => {
     const brouillon = !d.publie_le, retard = d.echeance && new Date(d.echeance) < maintenant;
     const sa = Array.isArray(d.cles) && d.cles.length && !brouillon ? suiviClasse({ cles: d.cles, cree_le: d.cree_le }, eleves, lignes) : null;   // activités de simulation d'un devoir mixte
+    const infos = [
+      brouillon ? 'Brouillon' : `${d.rendus} / ${d.eleves} rendu${d.rendus > 1 ? 's' : ''}${d.corriges > 0 ? ` · ${d.corriges} corrigé${d.corriges > 1 ? 's' : ''}` : ''}`,
+      d.echeance ? dateHeure(d.echeance) : 'Sans date limite',
+      Array.isArray(d.cles) && d.cles.length > 0 ? (sa ? `${sa.termines} / ${sa.effectif} ont fait les ${d.cles.length} activité${d.cles.length > 1 ? 's' : ''}` : `${d.cles.length} activité${d.cles.length > 1 ? 's' : ''} de simulation`) : null,
+    ].filter(Boolean);
     return (
-      <div key={`tp${d.id}`} data-devoir-tp-prof={d.id} style={{ ...styleBoite, marginBottom: 10, borderLeft: '5px solid #f5a31a' }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <b style={{ flex: 1, minWidth: 160, color: KIT.txt }}><Pic n="pin"/>{d.titre}</b>
+      <div key={`tp${d.id}`} className="dp-rang" data-devoir-tp-prof={d.id}>
+        <div className="dp-haut">
+          <b className="dp-titre">{d.titre}</b>
           <Etiquette type="tp" court />
-          {brouillon ? <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Brouillon</span>
-            : <span style={{ fontSize: 13.5 }}><b>{d.rendus}</b> / {d.eleves} rendu{d.rendus > 1 ? 's' : ''}{d.corriges > 0 ? ` · ${d.corriges} corrigé${d.corriges > 1 ? 's' : ''}` : ''}</span>}
-          <span style={{ fontSize: 13, fontWeight: 700, color: retard && !brouillon ? COULEURS.retard : COULEURS.aucune }}>{d.echeance ? dateHeure(d.echeance) : 'Sans date limite'}</span>
-          {Array.isArray(d.cles) && d.cles.length > 0 && <span data-activites-prof style={{ fontSize: 13 }}>{sa ? <><b>{sa.termines}</b> / {sa.effectif} ont fait les {d.cles.length} activité{d.cles.length > 1 ? 's' : ''}</> : `${d.cles.length} activité${d.cles.length > 1 ? 's' : ''} de simulation`}</span>}
-          <button onClick={() => ouvrirTP(d.id)} data-ouvrir-devoir-tp={d.id} style={{ ...styleBouton(false, '#0b4f94'), fontSize: 12.5 }}><Pic n="pencil"/>Ouvrir</button>
+          {d.sans_correction && <span className="dp-sans" data-sans-correction>sans correction</span>}
+          <span style={{ flex: 1 }} />
+          {sansCorrection && !brouillon && <button type="button" className="dp-discret" data-bascule-correction={d.id} onClick={() => sansCorrection(d.id, !d.sans_correction)}
+            title={d.sans_correction ? 'Remettre ce devoir dans mes rappels' : 'Ce devoir sert de support : je ne le corrige pas'}>{d.sans_correction ? 'Me le rappeler' : 'Ne plus me le rappeler'}</button>}
+          <button onClick={() => ouvrirTP(d.id)} data-ouvrir-devoir-tp={d.id} className="dp-lien">Ouvrir →</button>
         </div>
+        <div className="dp-meta" style={retard && !brouillon && !d.sans_correction ? { color: COULEURS.retard } : undefined}>{infos.join(' · ')}</div>
       </div>);
   };
   // Liste unique : échéances proches d'abord, devoirs sans date à la suite
@@ -110,14 +116,37 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '6px 0' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '6px 0' }}><Pic n="ok"/>{msg}</div>}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-        <button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => setOuvert(o => !o)} data-nouveau-sim="1"
-          style={{ ...styleBouton(true, '#0b4f94'), flex: '1 1 260px', justifyContent: 'space-between', display: 'flex', alignItems: 'center', padding: '12px 16px', fontSize: 15 }}>
-          <span><Pic n="plus"/>{ouvrirTP ? 'Nouveau devoir de simulation' : 'Paramétrer un nouveau devoir'}</span><span aria-hidden="true">{ouvert ? '▲' : '▼'}</span>
-        </button>
-        {ouvrirTP && <button type="button" onClick={() => ouvrirTP(null)} data-nouveau-tp="1"
-          style={{ ...styleBouton(true, '#c77700'), flex: '1 1 260px', display: 'flex', alignItems: 'center', padding: '12px 16px', fontSize: 15 }}>
-          <span><Pic n="plus"/>Nouveau TP à rendre</span></button>}
+      <style>{`
+        .dp-barre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+        .dp-nouveau { position: relative; margin-left: auto; }
+        .dp-nouveau > summary { list-style: none; cursor: pointer; border: 0; border-radius: 12px; padding: 9px 16px; font: 800 14.5px Inter, system-ui, sans-serif; color: #3a2500; background: #f5a31a; display: inline-flex; align-items: center; gap: 6px; }
+        .dp-nouveau > summary::-webkit-details-marker { display: none; }
+        .dp-nouveau > summary:hover { background: #ffb83d; }
+        .dp-nouveau-liste { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 270px; background: #fff; border: 1px solid #d5dfeb; border-radius: 16px; padding: 6px; box-shadow: 0 10px 30px rgba(12,26,46,.12); display: flex; flex-direction: column; }
+        .dp-nouveau-liste button { text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font: 700 14.5px Inter, system-ui, sans-serif; color: #0c1a2e; cursor: pointer; }
+        .dp-nouveau-liste button small { display: block; font: 500 12.5px Inter, system-ui, sans-serif; color: #4a5b73; margin-top: 1px; }
+        .dp-nouveau-liste button:hover { background: #eef4fb; }
+        .dp-rang { background: #fff; border: 1px solid #e3eaf3; border-radius: 16px; padding: 12px 16px; margin-bottom: 8px; }
+        .dp-haut { display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; }
+        .dp-titre { color: #0c1a2e; font-size: 15.5px; font-weight: 800; }
+        .dp-meta { margin-top: 3px; font-size: 13px; color: #4a5b73; }
+        .dp-lien { background: none; border: 0; padding: 0; color: #0b4f94; font: 700 13.5px Inter, system-ui, sans-serif; cursor: pointer; }
+        .dp-lien:hover { text-decoration: underline; }
+        .dp-discret { background: none; border: 0; padding: 0; color: #64748b; font: 600 12.5px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+        .dp-discret:hover { color: #0c1a2e; }
+        .dp-sans { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 1px 9px; }
+      `}</style>
+      <div className="dp-barre">
+        {barre}
+        {ouvrirTP
+          ? <details className="dp-nouveau" data-nouveau-devoir>
+            <summary><Pic n="plus"/>Nouveau devoir ▾</summary>
+            <div className="dp-nouveau-liste">
+              <button type="button" data-nouveau-sim="1" onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setOuvert(true); }}>Devoir de simulation<small>Parcours et exercices, corrigés automatiquement</small></button>
+              <button type="button" data-nouveau-tp="1" onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); ouvrirTP(null); }}>TP à rendre<small>Documents à compléter, corrigés par vous (ou pas)</small></button>
+            </div>
+          </details>
+          : <button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => setOuvert(o => !o)} data-nouveau-sim="1" style={{ ...styleBouton(true, '#0b4f94'), marginLeft: 'auto' }}><Pic n="plus"/>Paramétrer un nouveau devoir</button>}
       </div>
       {ouvert && <form id="form-devoir" onSubmit={creer} style={{ ...styleBoite, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
         <div style={{ fontWeight: 800, color: KIT.txt }}>Nouveau devoir pour « {classe.nom} »</div>
@@ -176,23 +205,22 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
         <div><button type="submit" style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || choix.length === 0 || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
       </form>}
 
-      <h3 style={{ margin: '6px 0 8px', color: KIT.txt }}>Devoirs de la classe</h3>
       {devoirs === null && <div style={{ color: KIT.txt2 }}>Chargement…</div>}
       {devoirs && liste.length === 0 && <div style={{ ...styleBoite, fontSize: 14 }}>{filtre === 'tous' ? 'Aucun devoir pour cette classe pour l’instant.' : 'Aucun devoir de ce type pour cette classe.'}</div>}
       {liste.map(({ nature, d }) => {
         if (nature === 'tp') return carteTP(d);
         const s = suiviClasse(d, eleves, lignes), fin = finEcheance(d.echeance), info = infoEcheance(d.echeance, maintenant, false);
         return (
-          <div key={d.id} style={{ ...styleBoite, marginBottom: 10 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <b style={{ flex: 1, minWidth: 160, color: KIT.txt }}><Pic n="pin"/>{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · 👥 ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
-              {ouvrirTP && <Etiquette type="sim" court />}
-              <span style={{ fontSize: 13, fontWeight: 700, color: COULEURS[info.ton] }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span>
-              <span style={{ fontSize: 13.5 }}><b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</span>
-              <button onClick={() => supprimer(d)} disabled={occupe} style={{ ...styleBouton(false, '#b91c1c'), fontSize: 12.5 }}><Pic n="trash"/>Supprimer</button>
+          <div key={d.id} className="dp-rang" data-devoir-sim-prof={d.id}>
+            <div className="dp-haut">
+              <b className="dp-titre">{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · 👥 ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
+              <Etiquette type="sim" court />
+              <span style={{ flex: 1 }} />
+              <button onClick={() => supprimer(d)} disabled={occupe} className="dp-discret" aria-label={`Supprimer le devoir ${d.titre}`}>Supprimer</button>
             </div>
-            <details style={{ marginTop: 8 }}>
-              <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700 }}>Voir qui a fait quoi</summary>
+            <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</div>
+            <details style={{ marginTop: 6 }}>
+              <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>Voir qui a fait quoi</summary>
               <div style={{ overflowX: 'auto', marginTop: 6 }}>
                 <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>
                   <thead><tr><th style={{ padding: '4px 8px', textAlign: 'left', color: KIT.txt2 }}>Élève</th>
