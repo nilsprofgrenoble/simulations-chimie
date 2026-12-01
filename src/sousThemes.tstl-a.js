@@ -20,6 +20,10 @@ export default {
       refs: ['37:prevoir:ost-ana-nature', '37:prevoir:ost-ana-absorbeur', '37:prevoir:ost-ana-noeud', '77:plausible:ost-val-progresse'] },
     { id: 'distance-noeuds', nom: 'Longueur d’onde et distance entre deux nœuds', capacite: 'Établir la relation entre la longueur d’onde et la distance entre deux nœuds ou deux ventres.',
       refs: ['37:prevoir:ost-ana-doubler', '77:plausible:ost-val-distance', '34:ost-sapp-distance', '34:ost-sapp-celerite', '36:ost-noeuds', '36:ost-frequence'] },
+    { id: 'modes-propres-corde', nom: 'Modes propres d’une corde : fuseaux, longueur d’onde et fréquences', capacite: 'Interpréter les modes propres d’une corde à l’aide du modèle des ondes stationnaires ; établir et exploiter la relation entre la longueur de la corde et la fréquence de ses modes propres.',
+      refs: ['37:prevoir:cvb-ana-lambda', '37:prevoir:cvb-ana-noeuds', '77:plausible:cvb-val-harmonique', '34:cvb-sapp-fondamental', '36:cvb-modes'] },
+    { id: 'son-corde', nom: 'Hauteur, timbre et instruments à cordes', capacite: 'Expliquer le principe des instruments de musique à corde ; caractériser un son par sa hauteur et son timbre ; identifier l’influence de la longueur, de la tension et de la masse linéique sur le fondamental.',
+      refs: ['37:prevoir:cvb-ana-fine', '37:prevoir:cvb-ana-timbre', '77:plausible:cvb-val-doigt', '34:cvb-sapp-longueur', '36:cvb-longueur'] },
   ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',

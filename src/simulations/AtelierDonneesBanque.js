@@ -28,6 +28,7 @@ import { OSL_SAPP } from './oslExos.js';
 import { OSE_SAPP } from './oseExos.js';
 import { OSR_SAPP } from './osrExos.js';
 import { OST_SAPP } from './ostExos.js';
+import { CVB_SAPP } from './cvbExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5661,6 +5662,7 @@ export const ENONCES = [
   ...OSE_SAPP,
   ...OSR_SAPP,
   ...OST_SAPP,
+  ...CVB_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

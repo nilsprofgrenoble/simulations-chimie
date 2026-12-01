@@ -1,44 +1,8 @@
 {
- "125": {
+ "328": {
   "min": 0,
-  "petits": 30,
-  "debordent": 0,
-  "schemas": 3
- },
- "129": {
-  "min": 0,
-  "petits": 35,
-  "debordent": 0,
-  "schemas": 4
- },
- "130": {
-  "min": 0,
-  "petits": 32,
-  "debordent": 0,
-  "schemas": 3
- },
- "131": {
-  "min": 0,
-  "petits": 39,
-  "debordent": 0,
-  "schemas": 4
- },
- "132": {
-  "min": 0,
-  "petits": 35,
+  "petits": 54,
   "debordent": 0,
   "schemas": 5
- },
- "133": {
-  "min": 0,
-  "petits": 52,
-  "debordent": 0,
-  "schemas": 4
- },
- "134": {
-  "min": 0,
-  "petits": 53,
-  "debordent": 0,
-  "schemas": 4
  }
 }

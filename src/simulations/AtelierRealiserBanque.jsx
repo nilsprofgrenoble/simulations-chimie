@@ -2886,6 +2886,42 @@ function genOstFrequence() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['λ = 2 × d ; f = frac(v|λ).', 'À célérité constante, f double : λ et d sont divisées par 2.'] };
 }
+function genCvbModes() {
+  const Lcm = tire([45, 50, 60, 65, 80]), n = tire([2, 3, 4, 5]), v = tire([200, 240, 300, 360, 400]), L = Lcm / 100, f1 = v / (2 * L), g = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
+  const intro = `Une corde de longueur ${Lcm}${NB}cm est fixée à ses deux extrémités ; la célérité des ondes sur cette corde est v = ${v}${NB}m/s.`;
+  const q1 = { id: 'c0', type: 'num', q: <>Quelle est la <b>fréquence f₁</b> du mode fondamental, en Hz ?</>, unite: 'Hz', vrai: f1, tolRel: 0.03, csMin: 2,
+    aide: 'f₁ = frac(v|2L), avec L en mètres.',
+    pieges: [[v / L, 'Vous avez oublié le facteur 2 : la corde est une demi-longueur d’onde, f₁ = frac(v|2L).'], [v / (2 * Lcm), 'Vous avez gardé L en centimètres : convertissez-la en mètres.']],
+    expl: <>f₁ = <Frac haut={<>{v}{NB}m/s</>} bas={<>2 × {g(L)}{NB}m</>} /> = <b>{g0(f1)}{NB}Hz</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Quelle est la <b>longueur d’onde λ</b> du mode à {n} fuseaux, en m ?</>, unite: 'm', vrai: 2 * L / n, tolRel: 0.03, csMin: 2,
+    aide: `Avec ${n} fuseaux : λ = frac(2L|n), avec L en mètres.`,
+    pieges: [[2 * L, 'Vous avez donné 2L, la longueur d’onde du fondamental : divisez par le nombre de fuseaux.'], [L / n, 'Vous avez pris frac(L|n) : λ = frac(2L|n).'], [2 * Lcm / n, 'Vous avez gardé L en centimètres : le résultat est demandé en mètres.']],
+    expl: <>λ = <Frac haut={<>2 × {g(L)}{NB}m</>} bas={<>{n}</>} /> = <b>{g(2 * L / n)}{NB}m</b>.</> };
+  const q3 = { id: 'c2', type: 'num', q: <>Quelle est la <b>fréquence</b> du mode à {n} fuseaux, en Hz ?</>, unite: 'Hz', vrai: n * f1, tolRel: 0.03, csMin: 2,
+    aide: 'f_n = n × f₁ (ou f_n = frac(v|λ) avec la longueur d’onde du mode).',
+    pieges: [[f1, 'Vous avez donné la fréquence du fondamental : le mode à plusieurs fuseaux est n fois plus aigu.'], [f1 / n, 'Vous avez divisé par n : f_n = n × f₁.']],
+    expl: <>f<sub>{n}</sub> = {n} × f₁ = {n} × {g0(f1)}{NB}Hz = <b>{g0(n * f1)}{NB}Hz</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['f₁ = frac(v|2L) ; f_n = n × f₁.', 'λ_n = frac(2L|n) ; L en mètres.'] };
+}
+function genCvbLongueur() {
+  const v = tire([200, 300, 400]), f = tire([250, 300, 400, 500]), L = v / (2 * f), Lcm = L * 100, g = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
+  const intro = `Sur une corde, la célérité des ondes est v = ${v}${NB}m/s. On veut que le mode fondamental ait la fréquence f₁ = ${f}${NB}Hz.`;
+  const q1 = { id: 'd0', type: 'num', q: <>Quelle <b>longueur de corde</b> faut-il, en cm ?</>, unite: 'cm', vrai: Lcm, tolRel: 0.03, csMin: 2,
+    aide: 'f₁ = frac(v|2L), donc L = frac(v|2 × f₁) ; convertissez ensuite en centimètres.',
+    pieges: [[v / f * 100, 'Vous avez oublié le facteur 2 : la corde est une demi-longueur d’onde, L = frac(v|2 × f₁).'], [L, 'Vous avez gardé le résultat en mètres : il est demandé en centimètres.']],
+    expl: <>L = <Frac haut={<>{v}{NB}m/s</>} bas={<>2 × {f}{NB}Hz</>} /> = {g(L)}{NB}m = <b>{g0(Lcm)}{NB}cm</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>On appuie le doigt de façon que la partie qui vibre mesure les <b>deux tiers</b> de la longueur précédente. Quelle est la nouvelle fréquence du fondamental, en Hz ?</>, unite: 'Hz', vrai: 1.5 * f, tolRel: 0.03, csMin: 2,
+    aide: 'f₁ est inversement proportionnelle à L : si L est multipliée par frac(2|3), f₁ est multipliée par frac(3|2).',
+    pieges: [[f * 2 / 3, 'Vous avez multiplié par frac(2|3) : plus la corde est courte, plus la fréquence est grande.'], [f, 'La fréquence change : elle est inversement proportionnelle à la longueur.']],
+    expl: <>f₁′ = f₁ × <Frac haut={<>3</>} bas={<>2</>} /> = {f}{NB}Hz × 1,5 = <b>{g0(1.5 * f)}{NB}Hz</b>.</> };
+  const q3 = { id: 'd2', type: 'num', q: <>Avec la longueur initiale, quelle est la fréquence du <b>mode à 3 fuseaux</b>, en Hz ?</>, unite: 'Hz', vrai: 3 * f, tolRel: 0.03, csMin: 2,
+    aide: 'f₃ = 3 × f₁.',
+    pieges: [[f / 3, 'Vous avez divisé par 3 : le mode à 3 fuseaux est plus aigu que le fondamental.'], [2 * f, 'Vous avez pris le mode à 2 fuseaux : pour 3 fuseaux, f₃ = 3 × f₁.']],
+    expl: <>f₃ = 3 × f₁ = 3 × {f}{NB}Hz = <b>{g0(3 * f)}{NB}Hz</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['L = frac(v|2 × f₁) pour le fondamental.', 'f₁ est inversement proportionnelle à L ; f_n = n × f₁.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7386,6 +7422,8 @@ export const FAMILLES = [
   { id: 'osr-qualite', groupe: 'Formules', titre: 'Facteur de qualité et largeur de bande d’une résonance (terminale STL)', gen: genOsrQualite, domaine: 'Oscillations forcées et résonance' },
   { id: 'ost-noeuds', groupe: 'Formules', titre: 'Onde stationnaire : distance entre nœuds, longueur d’onde et célérité (terminale STL)', gen: genOstNoeuds, domaine: 'Ondes stationnaires' },
   { id: 'ost-frequence', groupe: 'Formules', titre: 'Onde stationnaire : longueur d’onde, fréquence et distance entre nœuds (terminale STL)', gen: genOstFrequence, domaine: 'Ondes stationnaires' },
+  { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
+  { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
   { id: 'filt-amp', groupe: 'Formules', titre: 'Filtre : facteur d’amplification et amplitude de sortie (terminale STL)', gen: genFiltAmp, domaine: 'Filtrage et amplification de tension' },
   { id: 'filt-coupure', groupe: 'Formules', titre: 'Filtre : fréquence de coupure et bande passante (terminale STL)', gen: genFiltCoupure, domaine: 'Filtrage et amplification de tension' },
