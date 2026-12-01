@@ -119,7 +119,7 @@ function ChampPlage({ valeur, onChange, onChoisir, actif, label }) {
   const ok = !valeur || !!lirePlage(valeur);
   return <span className="tb-ge-plage">
     <input className={'gr-in' + (ok ? '' : ' tb-ge-faux')} value={valeur || ''} onChange={e => onChange(e.target.value.toUpperCase())} aria-label={label} placeholder="ex. A1:A12" spellCheck={false}/>
-    <button type="button" className={actif ? 'tb-actif' : ''} onClick={onChoisir} title="Sélectionner la plage dans le tableau (cliqué-glissé)" aria-label={`${label} : sélectionner dans le tableau`}>▦</button>
+    <button type="button" className={'tb-ge-choisir' + (actif ? ' tb-actif' : '')} onClick={onChoisir} title="Puis sélectionner les cellules dans le tableau (cliqué-glissé)" aria-label={`${label} : sélectionner dans le tableau`}><Pic n="table"/> {actif ? 'Sélection en cours…' : 'Choisir dans le tableau'}</button>
   </span>;
 }
 
@@ -136,29 +136,31 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
     <div className="tb-ge" data-editeur-graphique="1">
       <strong className="tb-ge-titre"><Pic n="chartup"/> Éditeur de graphique</strong>
       <div className="tb-ge-onglets" role="tablist">
-        {[['configurer', 'Configurer'], ['personnaliser', 'Personnaliser'], ['modeliser', `Modéliser${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
+        {[['configurer', '1 · Données'], ['personnaliser', '2 · Titres et axes'], ['modeliser', `3 · Modèle${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
           <button key={k} type="button" role="tab" aria-selected={onglet === k} className={onglet === k ? 'tb-ge-on' : ''} onClick={() => setOnglet(k)}>{t}</button>)}
       </div>
       {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
         <button type="button" onClick={() => setChoix(null)}>Annuler</button></p>}
 
       {onglet === 'configurer' && <div className="tb-ge-corps">
+        {!calc.vide && calc.cx && <p className="tb-ge-resume" data-resume="1">Ce graphique montre <b>{calc.series.filter(c => c.cy).map(c => nomAxe(c.cy)).join(' et ') || '…'}</b> en fonction de <b>{nomAxe(calc.cx)}</b>.</p>}
+        {calc.vide && <p className="gr-avert">Commencez par choisir vos données : cliquez sur « Choisir dans le tableau », puis sélectionnez une colonne.</p>}
         <label className="tb-ge-champ">Type de graphique
           <select className="gr-select" value={g.type || 'nuage'} onChange={e => maj({ type: e.target.value })}>{TYPES_GRAPHIQUE.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-        <div className="tb-ge-champ"><span>Axe horizontal (X){calc.cx && <span className="gr-note"> : {nomAxe(calc.cx)}</span>}</span>
+        <div className="tb-ge-champ"><span><b>Axe horizontal (abscisse)</b> <span className="gr-note">· la grandeur que l’on fait varier (temps, volume versé…)</span></span>
           <ChampPlage valeur={g.px} label="Plage de l’axe X" actif={choix === 'x'} onChange={v => maj({ px: v })} onChoisir={() => setChoix(choix === 'x' ? null : 'x')}/></div>
-        <div className="tb-ge-champ">Séries (axe vertical)
+        <div className="tb-ge-champ"><span><b>Axe vertical (ordonnée)</b> <span className="gr-note">· la ou les grandeurs mesurées</span></span>
           {(g.s || []).map((sr, k) => { const c = calc.series[k]; return <div key={k} className="tb-ge-serie" data-serie={k}>
             <span className="tb-ge-pastille" style={{ color: c.couleur }} aria-hidden="true">{SYMBOLES[k % 4]}</span>
             <span className="tb-ge-nom">{nomSerie(c)}{c.cy && <span className="gr-note"> · {c.s.x.length} point{c.s.x.length > 1 ? 's' : ''}</span>}</span>
             <ChampPlage valeur={sr.p} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)}/>
-            <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">axe de gauche</option><option value="d">axe de droite</option></select>
+            <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">échelle de gauche</option><option value="d">échelle de droite</option></select>
             <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série"><Pic n="x"/></button>
           </div>; })}
-          {(g.s || []).length < SERIES_MAX && <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Ajouter une série (sélection dans le tableau)</button>}
+          {(g.s || []).length < SERIES_MAX && <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Tracer une autre grandeur</button>}
         </div>
-        <label className="tb-ge-case"><input type="checkbox" checked={!!g.ent} onChange={e => maj({ ent: e.target.checked })}/> La 1re ligne de chaque plage contient le nom de la grandeur (en-tête), par exemple « V (mL) »</label>
-        <p className="gr-note">Les colonnes n’ont pas besoin d’être voisines : ajoutez-les une par une. Les valeurs sont associées ligne par ligne, dans l’ordre des plages.</p>
+        <label className="tb-ge-case"><input type="checkbox" checked={!!g.ent} onChange={e => maj({ ent: e.target.checked })}/> La première cellule de chaque colonne est un titre (exemple : « V (mL) »), pas une valeur</label>
+        <p className="gr-note">Astuce : les colonnes n’ont pas besoin d’être côte à côte. Chaque valeur de l’axe horizontal est associée à la valeur de la même ligne.</p>
       </div>}
 
       {onglet === 'personnaliser' && <div className="tb-ge-corps">
