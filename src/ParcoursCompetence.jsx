@@ -121,10 +121,12 @@ function Etape({ n, titre, facultatif, couleur }) {
 // ── Écran 2 bis : un type à menu déroulant (« Convertir des unités ») : type de conversion, puis grandeur, puis exercice ──
 const STYLE_SELECT = { width: '100%', boxSizing: 'border-box', minHeight: 50, padding: '0 12px', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', color: KIT.txt, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 8 };
 const libelle = n => (n.ex ? `${n.nom} (${n.ex})` : n.nom);
-function EcranMenu({ couleur, type, items, prog, sel, setSel, ouvrir }) {
+function EcranMenu({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir }) {
   const chemin = cheminMenu(type.menu, sel.st), haut = chemin[0] || null, bas = chemin[1] || null;
   const liste = sel.st ? itemsDuNoeud(items, type.id, type.menu, sel.st) : [];
-  const groupes = haut && haut.sous && !bas ? haut.sous.map(f => ({ cle: f.id, titre: f.nom, items: liste.filter(i => i.theme === f.id) })).filter(g => g.items.length) : null;
+  const noeud = bas || haut, parChapitre = !!(noeud && noeud.parChapitre);   // rubrique dont les exercices sont rangés par niveau et chapitre
+  const groupes = haut && haut.sous && !bas ? haut.sous.map(f => ({ cle: f.id, titre: f.nom, items: liste.filter(i => i.theme === f.id) })).filter(g => g.items.length)
+    : parChapitre ? regrouper(liste, chapitres, '', '') : null;
   const choisir = st => setSel({ ...sel, st, ex: '' });
   return (
     <div style={{ maxWidth: 760 }}>
@@ -146,13 +148,14 @@ function EcranMenu({ couleur, type, items, prog, sel, setSel, ouvrir }) {
         </select></>}
       {haut && <>
         <Etape n={haut.sous ? 3 : 2} titre="Ton exercice" couleur={couleur} />
+        {parChapitre && <p style={{ margin: '-4px 0 10px', fontSize: 13.5, color: KIT.txt2 }}>Ces calculs sont rangés par niveau et par chapitre : repère le tien.</p>}
         <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes} /></>}
     </div>);
 }
 
 // ── Écran 2 : un type choisi ──
 function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir }) {
-  if (type.menu) return <EcranMenu couleur={couleur} type={type} items={items} prog={prog} sel={sel} setSel={setSel} ouvrir={ouvrir} />;
+  if (type.menu) return <EcranMenu couleur={couleur} type={type} items={items} chapitres={chapitres} prog={prog} sel={sel} setSel={setSel} ouvrir={ouvrir} />;
   const parNiveau = type.filtre === 'niveau';
   const liste = filtrer(items, sel);
   const niveaux = parNiveau ? niveauxDuType(items, type.id) : [];

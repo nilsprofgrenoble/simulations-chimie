@@ -5,6 +5,7 @@
 //  Pur (sans React) : testé par realiserParcours.test.mjs.
 // ═══════════════════════════════════════════════════════════════════════════
 import { CHAPITRES } from '../chapitres.js';
+import { cleDans } from '../chapitre.js';
 
 // Menu de l'écran « Convertir des unités » : l'élève choisit dans un menu déroulant le type de conversion, puis (pour les grandeurs composées) la grandeur.
 // Chaque feuille (sans « sous ») regroupe les exercices dont le champ « theme » porte son identifiant (voir AtelierRealiserBanque.jsx).
@@ -20,7 +21,7 @@ export const MENU_UNITES = [
     { id: 'energie', nom: 'Capacité thermique, puissance', ex: 'kJ/min → W' },
     { id: 'hasard', nom: 'Une conversion tirée au hasard', ex: '' },
   ] },
-  { id: 'cache', nom: 'Conversions cachées dans un calcul', ex: '' },
+  { id: 'cache', nom: 'Conversions cachées dans un calcul de chapitre', ex: 'fluides, thermique…', parChapitre: true },
 ];
 
 // Les types, dans l'ordre conseillé. « filtre: niveau » : le type contient beaucoup d'exercices rattachés à un chapitre du programme.
@@ -36,7 +37,7 @@ export const TYPES_REA = [
 
 // Types qui ne se déduisent pas du champ « domaine » : (« Vitesses » a un chapitre mais c'est d'abord une conversion)
 const TYPE_PAR_ID = {
-  simple: 'unites', prefixes: 'unites', puissances: 'unites', composees: 'unites', mixte: 'unites', vitesses: 'unites',
+  simple: 'unites', prefixes: 'unites', puissances: 'unites', composees: 'unites', mixte: 'unites', 'cache-statique': 'unites', 'cache-thermique': 'unites', vitesses: 'unites',
   cs: 'chiffres', fonctions: 'calculatrice', calculatrice: 'calculatrice', isoler: 'isoler',
   'vecteur-somme': 'vecteurs', 'vecteur-difference': 'vecteurs', 'trace-courbe': 'courbe',
 };
@@ -52,11 +53,11 @@ export function titreCourt(titre) {
 
 // Une entrée par famille d'exercices : { id, cle, type, titre, detail, niveaux: ['1G'], chapitres: ['1g-champ'] }
 // Ordre des exercices transversaux : du plus simple au plus complexe (les exercices de chapitre gardent l'ordre de la banque, après eux)
-const ORDRE_TRANSVERSAL = ['simple', 'prefixes', 'puissances', 'composees', 'vitesses', 'mixte'];
+const ORDRE_TRANSVERSAL = ['simple', 'prefixes', 'puissances', 'composees', 'vitesses', 'mixte', 'cache-statique', 'cache-thermique'];
 const rang = id => { const i = ORDRE_TRANSVERSAL.indexOf(id); return i >= 0 ? i : id.startsWith('conv-') ? 100 : 1000; };
 export function construireItems(familles) {
   return [...familles].sort((a, b) => rang(a.id) - rang(b.id)).map(f => {
-    const chs = f.domaine ? CHAPITRES.filter(c => c.domaines.includes(f.domaine)) : [];
+    const chs = CHAPITRES.filter(c => (f.domaine && c.domaines.includes(f.domaine) && !cleDans(`36:${f.id}`, c.hors || [])) || cleDans(`36:${f.id}`, c.ajouts || []));   // thème du chapitre, ou ajout explicite (chapitres.js)
     const { court, detail } = titreCourt(f.titre);
     return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id), theme: f.theme || '' };
   });
