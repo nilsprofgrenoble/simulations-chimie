@@ -17,15 +17,32 @@ const L = 360, H = 225;   // taille finale (16/10)
 
 // Réglages particuliers. svg : début de l'étiquette accessible du schéma ; zone : partie du schéma à garder (pixels, depuis son coin haut-gauche) ;
 // bouton : texte du bouton à presser (expression régulière) ; curseur : étiquette du curseur à balayer (ou false pour n'en balayer aucun) ;
+// region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  15: { region: { x: 75, y: 295, w: 430, h: 290 }, curseur: false },
+  71: { region: { x: 50, y: 305, w: 690, h: 430 }, curseurN: 0 },
+  99: { region: { x: 50, y: 458, w: 560, h: 230 }, curseurN: 0, balayage: 'montee' },
+  102: { region: { x: 45, y: 340, w: 600, h: 220 }, curseurN: 0 },
+  109: { region: { x: 50, y: 300, w: 760, h: 330 }, bouton: /CCM du produit/ },
+  147: { region: { x: 45, y: 300, w: 600, h: 375 }, curseurN: 0 },
+  149: { region: { x: 48, y: 295, w: 600, h: 260 }, curseurN: 3 },
+  179: { region: { x: 60, y: 420, w: 970, h: 300 } },
+  198: { region: { x: 50, y: 325, w: 980, h: 560 }, bouton: /Faire le test/ },
+  210: { region: { x: 60, y: 300, w: 600, h: 330 } },
+  241: { region: { x: 60, y: 300, w: 560, h: 330 } },
+  247: { region: { x: 55, y: 280, w: 580, h: 490 }, curseurN: 1, attente: 2500, garderSticky: true },
+  11: { region: { x: 55, y: 250, w: 660, h: 410 } },
+  9: { region: { x: 50, y: 230, w: 800, h: 480 }, bouton: /Générer aléatoirement/, attente: 1500 },
+  294: { region: { x: 60, y: 320, w: 580, h: 400 } },
+  172: { zone: { x: -30, y: -5, w: 330, h: 200 }, zoneLibre: true },
   26: { svg: "Éprouvette d'eau", fps: 10, n: 30, curseur: "Profondeur de l'embout", balayage: 'montee' },
   27: { svg: 'Tuyau, robinet', fps: 8, n: 32, bouton: /^×10$/, bouton2: /Ouvrir le robinet/, curseur: false },
   28: { svg: 'Tuyau à deux sections', fps: 8, n: 30, zone: { x: 70, y: 45, w: 500, h: 190 }, bouton: /Lâcher un paquet/, curseur: false },
   12: { svg: 'Schéma de l’appareil', attente: 1500 },
   93: { svg: 'Mécanisme de la voie 1' },
   94: { svg: 'Composition du mélange' },
-  137: { svg: 'Représentation de Cram', attenteScene: 1500 },
+  137: { svg: 'Représentation de Cram', attenteScene: 1500, sansCommande: true, curseur: false },
   154: { svg: 'Schéma de Lewis' },
   197: { svg: 'Plaque de CCM' },
   78: { zone: { x: 0, y: 0, w: 966, h: 560 } },
@@ -81,7 +98,7 @@ async function fabriquer(b, id) {
     await p.goto(BASE + '?sim=' + id, { timeout: 30000 }); await p.waitForTimeout(1300);
     const expl = p.getByRole('button', { name: /Exploration libre/ });
     if (!c.sansExploration) { await expl.first().waitFor({ timeout: 20000 }).catch(() => {}); if (await expl.count()) { await expl.first().click(); await p.waitForTimeout(1100); } }
-    await p.evaluate(() => document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e).position; if (s === 'fixed' || s === 'sticky') e.style.visibility = 'hidden'; }));
+    await p.evaluate(g => document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e).position; if (s === 'fixed' || (s === 'sticky' && !g)) e.style.visibility = 'hidden'; }), !!c.garderSticky);
     // le schéma peut mettre du temps à apparaître (chargement des modules, scène 3D) : on réessaie un moment
     let sch = null;
     for (let k = 0; k < 10 && !sch; k++) { sch = await trouverSchema(p, c.svg); if (!sch) await p.waitForTimeout(800); }
@@ -109,7 +126,8 @@ async function fabriquer(b, id) {
     if (c.curseur !== false) {
       const rs = p.locator('input[type=range]:visible');
       const nr = await rs.count();
-      if (c.curseur) curseur = p.locator(`input[type=range][aria-label="${c.curseur}"]`).first();
+      if (c.curseurN !== undefined) curseur = rs.nth(c.curseurN);
+      else if (c.curseur) curseur = p.locator(`input[type=range][aria-label="${c.curseur}"]`).first();
       else if (nr && cible) {
         const bb = await cible.boundingBox(); let meilleur = 1e9;
         for (let k = 0; k < nr; k++) { const r = await rs.nth(k).boundingBox(); if (!r) continue; const d = Math.abs(r.y - (bb.y + bb.height)) + Math.abs(r.x - bb.x) * 0.2; if (d < meilleur) { meilleur = d; curseur = rs.nth(k); } }
@@ -118,8 +136,8 @@ async function fabriquer(b, id) {
     }
     // sans curseur : on fait défiler les choix d'une liste déroulante, ou on enchaîne les boutons à bascule les plus proches du schéma
     let choix = null;
-    if (!curseur && c.curseur !== false && !c.sansCommande && cible) {
-      const bb = await cible.boundingBox();
+    if (!curseur && c.curseur !== false && !c.sansCommande && (cible || c.region)) {
+      const bb = cible ? await cible.boundingBox() : { x: c.region.x, y: c.region.y, width: c.region.w, height: c.region.h };
       const proche = async loc => { let m = null, dmin = 1e9; const nn = await loc.count(); for (let k = 0; k < nn; k++) { const r = await loc.nth(k).boundingBox(); if (!r) continue; const d = Math.abs(r.y - (bb.y + bb.height / 2)) + Math.abs(r.x - bb.x) * 0.1; if (d < dmin && d < 1500) { dmin = d; m = k; } } return m; };
       const sel = p.locator('select:visible'); const ks = await proche(sel);
       if (ks !== null) { const opts = await sel.nth(ks).locator('option').evaluateAll(os => os.map(o => o.value)); if (opts.length > 1) { const pas = Math.max(1, Math.floor(opts.length / 4)); choix = { type: 'select', el: sel.nth(ks), valeurs: opts.filter((_, k) => k % pas === 0).slice(0, 4) }; } }
@@ -141,9 +159,10 @@ async function fabriquer(b, id) {
       clip = { x, y, width: w, height: h };
     } else {
       // pas de schéma : on photographie le haut du panneau de l'exploration (sous la barre d'onglets), de façon à ce que le texte reste lisible
-      compte.source = 'panneau';
+      compte.source = c.region ? 'region' : 'panneau';
       const tb = await expl.first().boundingBox().catch(() => null);
-      clip = { x: 45, y: (tb ? tb.y + tb.height : 200) + 12, width: 760, height: 475 };
+      clip = c.region ? { x: c.region.x, y: c.region.y, width: c.region.w, height: c.region.h } : { x: 45, y: (tb ? tb.y + tb.height : 200) + 12, width: 760, height: 475 };
+      if (c.region) await p.evaluate(() => scrollTo(0, 0));
     }
     clip.y = Math.max(0, clip.y); clip.height = Math.min(clip.height, 900 - clip.y);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'apercu-'));
