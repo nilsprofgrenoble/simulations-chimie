@@ -6,7 +6,7 @@ import { trierPourEleve } from "../devoirs";
 import { PROFIL_PAR_ETAPES, etapeEleve, badgesVisibles, prochaineSimulation, prochainesSimulations } from "../profil";
 import { Carnet, Anneau } from "./Carnet";
 import { DevoirsEleve, useDevoirs } from "./DevoirsEleve";
-import { DevoirsTP } from "./DevoirsTP";
+import { useDevoirsTP } from "./DevoirsTP";
 import { VieDeClasse } from "./VieDeClasse";
 import { MonPseudo } from "./MonPseudo";
 import { CarteClassement } from "./CarteClassement";
@@ -130,6 +130,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
   const items = useMemo(() => [...tousLesExercices(), ...etiquettesDefis().map(d => ({ cle: d.cle, comp: 'DÉFI', titre: d.titre, sim: d.sim }))], []);
   const A = useMemo(() => analyser(items, lignes), [items, lignes]);
   const devoirs = useDevoirs(apercu?.devoirs);
+  const devoirsTP = useDevoirsTP(apercu ? [] : undefined);
   const etape = etapeEleve(A, lignes);
   const [onglet, setOnglet] = useState(() => { try { const v = window.sessionStorage.getItem('ee-onglet'); window.sessionStorage.removeItem('ee-onglet'); return v || 'aujourdhui'; } catch { return 'aujourdhui'; } });
   const [vPseudo, setVPseudo] = useState(0);
@@ -139,8 +140,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
   // Ancien affichage (PROFIL_PAR_ETAPES = false dans src/profil.js)
   if (!PROFIL_PAR_ETAPES) {
     return (<>
-      <DevoirsTP naviguer={naviguer} apercu={apercu ? [] : undefined} />
-      <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} />
+      <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={devoirsTP ?? []} />
       <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
       <Carnet lignes={lignes} naviguer={naviguer} />
       <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />
@@ -150,6 +150,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
   }
   const avecBadges = badgesVisibles(A, lignes);
   const aDesDevoirs = (devoirs || []).length > 0;
+  const tpListe = devoirsTP ?? [];
   const onglets = [
     { id: 'aujourdhui', label: 'Aujourd’hui', icone: '🏠' },
     ...(etape > 0 ? [{ id: 'progres', label: 'Mes progrès', icone: '📈' }] : []),
@@ -187,17 +188,19 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
             {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
             {fiches}
             <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
-            <DevoirsTP naviguer={naviguer} apercu={apercu ? [] : undefined} />
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
-              ? (aDesDevoirs && (
+              ? (<>
+                <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={[]} tp={tpListe} sansSim pasAPas />
+                {aDesDevoirs && (
                 <section data-ma-classe-attente style={{ textAlign: 'left' }}>
                   <h3 className="ee-h" style={{ margin: '0 0 8px' }}><Pic n="pin"/>Ma classe</h3>
                   <div style={{ border: `1px dashed ${BORDURE}`, borderRadius: 14, padding: '12px 14px', color: TEXTE2, fontSize: 14.5 }}>
                     Ton professeur a préparé des activités pour toi. Elles apparaîtront ici, une étape après l’autre, dès que tu auras terminé ta première simulation.
                   </div>
-                </section>))
-              : <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} pasAPas max={2} />}
+                </section>)}
+              </>)
+              : <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={tpListe} pasAPas max={2} />}
             <Carnet lignes={lignes} naviguer={naviguer} parties={{ hero: false, vide: false, revoir: true, revoirToujours: etape === 0, revoirMax: 2, objectifs: false, competences: false, badges: false, regularite: false }} />
           </>)}
 

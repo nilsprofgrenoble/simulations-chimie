@@ -1,12 +1,16 @@
+/* eslint-disable react-refresh/only-export-components */
 import { useEffect, useState } from "react";
 import { COURS } from "../grapheurClasse";
 import { dateHeure, enRetard, etatDevoirEleve } from "../devoirsClasse";
 import { Pic } from "../Pictos";
+import { avancement } from "../devoirs";
 
-// « Mes devoirs » : les devoirs de TP (documents à compléter, copies, travail en binôme) donnés depuis « Ma classe ».
-// Ils s'affichent à côté des devoirs de simulation ; l'ouverture et le rendu se font dans « Mes documents ».
-const LIBELLE = { afaire: 'À faire', renvoye: 'Renvoyé pour correction', rendu: 'Rendu', corrige: 'Corrigé' };
-export function DevoirsTP({ naviguer, apercu }) {
+// Devoirs de TP (documents à compléter, copies, travail en binôme) donnés depuis « Mes classes ».
+// Ils s'affichent dans la même liste « À faire » que les devoirs de simulation (voir DevoirsEleve) ; l'ouverture et le rendu se font dans « Mes documents ».
+export const LIBELLE_TP = { afaire: 'À faire', renvoye: 'Renvoyé pour correction', rendu: 'Rendu, en attente de correction', corrige: 'Corrigé' };
+
+// Les devoirs de TP de l'élève (null pendant le chargement) ; apercu : liste fictive (aperçu du professeur)
+export function useDevoirsTP(apercu) {
   const [liste, setListe] = useState(apercu ?? null);
   useEffect(() => {
     if (apercu) return undefined;
@@ -14,26 +18,44 @@ export function DevoirsTP({ naviguer, apercu }) {
     Promise.resolve(COURS.mesDevoirs()).then(d => { if (vivant) setListe(Array.isArray(d) ? d : []); }).catch(() => { if (vivant) setListe([]); });
     return () => { vivant = false; };
   }, [apercu]);
-  const aFaire = (liste || []).filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d)));
-  if (!aFaire.length) return null;
+  return liste;
+}
+
+// Étiquette qui distingue la nature d'un devoir (même présentation côté élève et côté professeur)
+export function Etiquette({ type, court = false }) {
+  const tp = type === 'tp';
   return (
-    <section data-devoirs-tp="1" aria-label="Devoirs de TP à rendre" style={{ margin: '18px 0' }}>
-      <h3 style={{ font: '800 22px Outfit, Inter, sans-serif', color: '#0c1a2e', margin: '0 0 10px' }}><Pic n="clipboard"/> TP à rendre <small style={{ fontSize: 14, color: '#64748b', fontWeight: 600 }}>· {aFaire.length}</small></h3>
-      {aFaire.map(d => {
-        const st = etatDevoirEleve(d), retard = enRetard(d);
-        return (
-          <div key={d.id} className="dv-carte" style={{ background: '#fff', border: '1px solid #d5dfeb', borderRadius: 22, padding: 18, marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: '8px 14px', alignItems: 'center' }}>
-            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: 17 }}>{d.titre}</div>
-              <div style={{ color: '#4a5b73', fontSize: 14.5 }}>
-                {LIBELLE[st]}{d.echeance ? ` · à rendre pour le ${dateHeure(d.echeance)}${retard ? ' (en retard)' : ''}` : ''}
-                {d.groupe && d.groupe.length > 0 ? ` · en groupe avec ${d.groupe.join(', ')}` : ''}
-              </div>
-            </div>
-            <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" style={{ cursor: 'pointer', font: 'inherit', fontWeight: 800, color: '#3a2500', border: 'none', borderRadius: 12, padding: '10px 16px', background: '#f5a31a' }}>Ouvrir</button>
-          </div>
-        );
-      })}
-    </section>
+    <span data-etiquette={type} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, borderRadius: 999, padding: '3px 11px', fontSize: 12.5, fontWeight: 800, whiteSpace: 'nowrap',
+      background: tp ? '#fff1d6' : '#dbeafe', border: `1px solid ${tp ? '#f5c46b' : '#93c5fd'}`, color: tp ? '#8a4b00' : '#1e3a8a' }}>
+      <Pic n={tp ? 'clipboard' : 'compass'} t={15}/>{tp ? 'TP à rendre' : 'Simulation'}{!court && <span style={{ fontWeight: 600 }}> · {tp ? 'corrigé par ton professeur' : 'corrigé automatiquement'}</span>}
+    </span>
+  );
+}
+
+// par : Map clé → élément du catalogue ; lignes : résultats de l'élève (pour les activités de simulation d'un devoir mixte)
+export function CarteTP({ d, naviguer, par, lignes }) {
+  const st = etatDevoirEleve(d), retard = enRetard(d), fini = st === 'rendu' || st === 'corrige';
+  const cles = Array.isArray(d.cles) ? d.cles : [], a = cles.length && par ? avancement({ cles, cree_le: d.cree_le }, lignes || []) : null;
+  return (
+    <div className="dv-carte" data-devoir-tp="1" style={{ borderLeft: `5px solid ${fini ? '#16a34a' : retard ? '#fca5a5' : '#f5a31a'}` }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div style={{ fontWeight: 800, fontSize: 16, color: '#0f172a', flex: 1, minWidth: 160 }}><Pic n={fini ? 'party' : 'pin'}/>{d.titre}</div>
+        <Etiquette type="tp" />
+      </div>
+      <div style={{ color: '#475569', fontSize: 14, margin: '8px 0' }}>
+        {LIBELLE_TP[st]}{d.echeance ? ` · à rendre pour le ${dateHeure(d.echeance)}${retard && !fini ? ' (en retard)' : ''}` : ''}
+        {d.groupe && d.groupe.length > 0 ? ` · en groupe avec ${d.groupe.join(', ')}` : ''}
+      </div>
+      {a && <div data-activites-tp style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '4px 0 10px' }}>
+        <div style={{ fontSize: 13, color: '#475569', fontWeight: 700 }}>Activités de simulation : {a.nb} sur {a.total} faite{a.nb > 1 ? 's' : ''}</div>
+        {cles.map((cle, i) => { const it = par.get(cle), fait = a.faits[i]; return (
+          <div key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: fait ? 0.7 : 1 }}>
+            <span aria-label={fait ? 'fait' : 'à faire'}><Pic n={fait ? 'ok' : 'empty'}/></span>
+            <span style={{ flex: 1, textDecoration: fait ? 'line-through' : 'none' }}>{it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : it.comp} ·</b> {it.titre}</> : <i>Activité introuvable</i>}</span>
+            {it && !fait && <button className="dv-btn" onClick={() => (it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim))}>Y aller ▶</button>}
+          </div>); })}
+      </div>}
+      <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" className="dv-btn">{fini ? 'Voir le TP' : 'Ouvrir le TP'} ▶</button>
+    </div>
   );
 }

@@ -103,9 +103,9 @@ export function EspaceOutils({ naviguer, fermer }) {
           style={{ padding: '8px 14px', minHeight: 40, borderRadius: 999, border: `2px solid ${BORDURE}`, background: 'white', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 800, color: TEXTE }}>
           📂 Tous mes documents
         </button>
-        {prof && <button onClick={() => { fermer(); naviguer(327); }} data-espace-classe
+        {prof && <button onClick={() => { fermer(); naviguer(40); }} data-espace-classe
           style={{ padding: '8px 14px', minHeight: 40, borderRadius: 999, border: `2px solid ${BORDURE}`, background: 'white', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 800, color: TEXTE }}>
-          🏫 Ma classe
+          🏫 Mes classes
         </button>}
         <span style={{ fontSize: 12, color: TEXTE2 }}>Échap pour fermer</span>
       </div>

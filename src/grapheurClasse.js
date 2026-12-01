@@ -62,6 +62,7 @@ export const COURS = {
   detail: id => appel('cours_devoir_detail', { p_id: id }),
   creer: (classe, titre, consigne = '', echeance = null, cibles = null) => appel('cours_devoir_creer', { p_classe: classe, p_titre: titre, p_consigne: consigne, p_echeance: echeance, p_cibles: cibles }),
   modifier: (id, titre, consigne, echeance, cibles) => appel('cours_devoir_modifier', { p_id: id, p_titre: titre, p_consigne: consigne, p_echeance: echeance, p_cibles: cibles }),
+  cles: (id, cles) => appel('cours_devoir_cles', { p_id: id, p_cles: cles }),   // activités de simulation du devoir (devoir mixte, supabase/46)
   publier: (id, publier = true) => appel('cours_devoir_publier', { p_id: id, p_publier: publier }),
   supprimer: id => appel('cours_devoir_supprimer', { p_id: id }),
   docAjouter: (devoir, source, mode) => appel('cours_doc_ajouter', { p_devoir: devoir, p_source: source, p_mode: mode }),

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Pic } from '../Pictos';
+import { catalogueDevoirs } from "./catalogue";
 import { getSession, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
@@ -114,9 +115,29 @@ function ChoixMode({ mode, setMode, nom, verrou }) {
 }
 
 // ── Fiche d'un devoir : préparation + travaux des élèves ───────────────────
-function FicheDevoir({ classe, idInitial, retour }) {
+// ── Activités de simulation du devoir (devoir mixte) : parcours guidé, défis, exercices ─────────────
+const MAX_CLES = 30;
+function ChoixActivites({ cles, setCles }) {
+  const [q, setQ] = useState('');
+  const items = useState(() => catalogueDevoirs())[0];
+  const par = new Map(items.map(i => [i.cle, i]));
+  const nom = i => (i.comp === 'DÉFI' ? 'Défi' : i.comp === 'SIM' ? 'Simulation' : i.comp);
+  const mots = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const trouves = mots.length ? items.filter(i => !cles.includes(i.cle) && mots.every(m => (i.titre + ' ' + i.comp).toLowerCase().includes(m))).slice(0, 8) : [];
+  return <div className="mc-activites" data-activites="1">
+    <h4 className="mc-sous-titre">Activités de simulation <span className="gr-note">({cles.length}/{MAX_CLES}, facultatif)</span></h4>
+    <p className="gr-note">Parcours guidé d’une simulation, défi ou exercices à faire en plus (ou à la place) des documents. Ils sont corrigés automatiquement et comptés après la création du devoir.</p>
+    {cles.length > 0 && <ul className="mc-cles">{cles.map(c => <li key={c} data-activite={c}><span><b>{par.get(c) ? nom(par.get(c)) : 'Activité'}</b> · {par.get(c)?.titre || c}</span>
+      <button onClick={() => setCles(cles.filter(x => x !== c))} className="mc-lien mc-rouge" aria-label={`Retirer ${par.get(c)?.titre || c}`}>Retirer</button></li>)}</ul>}
+    {cles.length < MAX_CLES && <input value={q} onChange={e => setQ(e.target.value)} className="mc-champ" placeholder="Chercher une simulation, un défi ou un exercice (mot du titre, ANA, REA…)" aria-label="Chercher une activité" data-chercher-activite="1"/>}
+    {trouves.length > 0 && <ul className="mc-cles mc-trouves">{trouves.map(i => <li key={i.cle}><span><b>{nom(i)}</b> · {i.titre}</span>
+      <button onClick={() => { setCles([...cles, i.cle]); setQ(''); }} className="mc-lien" data-ajouter-activite={i.cle}><Pic n="plus"/>Ajouter</button></li>)}</ul>}
+  </div>;
+}
+
+export function FicheDevoir({ classe, idInitial, retour }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
-  const [f, setF] = useState({ titre: '', consigne: '', echeance: '', toute: true, choisis: [] }), [modifie, setModifie] = useState(false);
+  const [f, setF] = useState({ titre: '', consigne: '', echeance: '', toute: true, choisis: [], cles: [] }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(''), [info, setInfo] = useState('');
   const charger = useCallback(async (cle = id) => {
@@ -134,7 +155,7 @@ function FicheDevoir({ classe, idInitial, retour }) {
     if (idInitial) COURS.detail(idInitial).then(d => {
       if (!vivant || !d) return;
       setDetail(d);
-      setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [] });
+      setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [], cles: d.cles || [] });
       if (d.publie_le) setOnglet('travaux');
     }).catch(e => { if (vivant) setErreur(message(e)); });
     return () => { vivant = false; };
@@ -152,6 +173,7 @@ function FicheDevoir({ classe, idInitial, retour }) {
     let cle = id;
     if (!cle) { cle = await COURS.creer(classe.id, f.titre.trim(), f.consigne, ech, c); setId(cle); }
     else await COURS.modifier(cle, f.titre.trim(), f.consigne, ech, c);
+    await COURS.cles(cle, f.cles);
     setModifie(false);
     await charger(cle);
     return cle;
@@ -162,7 +184,7 @@ function FicheDevoir({ classe, idInitial, retour }) {
   const retirerDoc = x => { if (window.confirm(`Retirer « ${x.titre} » du devoir ?${x.mode === 'copie' ? ' Les copies déjà commencées restent dans les comptes des élèves.' : ''}`)) agir(async () => { await COURS.docRetirer(x.id); await charger(); }); };
   const monter = (i, sens) => agir(async () => { const ids = detail.docs.map(x => x.id); const j = i + sens; [ids[i], ids[j]] = [ids[j], ids[i]]; await COURS.docOrdre(id, ids); await charger(); });
   const publier = () => agir(async () => {
-    if (!publiable(f.consigne, detail?.docs)) throw new Error('Ajoutez une consigne ou au moins un document avant de publier.');
+    if (!publiable(f.consigne, detail?.docs, f.cles)) throw new Error('Ajoutez une consigne, un document ou une activité avant de publier.');
     const cle = await sauver(); if (!cle) return;
     await COURS.publier(cle, true); await charger(cle); setOnglet('travaux');
   }, 'Devoir publié : les élèves concernés le voient.');
@@ -229,6 +251,7 @@ function FicheDevoir({ classe, idInitial, retour }) {
       </li>)}</ul>
       {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
+      <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)}/>
 
       <div className="mc-barre-actions">
         <button onClick={enregistrer} disabled={occupe} className="mc-bouton" data-enregistrer="1">{modifie ? 'Enregistrer' : 'Enregistré'}</button>
