@@ -660,8 +660,14 @@ export function SimulationElectrisation() {
     return (
       <svg viewBox={`0 0 ${FW} ${FH}`} style={{ width: '100%', display: 'block', background: '#fafaf9', borderRadius: 8 }} role="img"
         aria-label={`Frottement d’une tige ${TIGES[frot.tige].nom} avec un tissu : ${nFr} électron${nFr > 1 ? 's' : ''} transféré${nFr > 1 ? 's' : ''}`}>
+        <defs><pattern id="el-laine" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#fde68a"/><path d="M0 7 q3.5 -5 7 0 t7 0" fill="none" stroke="#f59e0b" strokeWidth="1.6" opacity="0.4"/><path d="M0 13 q3.5 -5 7 0 t7 0" fill="none" stroke="#f59e0b" strokeWidth="1.2" opacity="0.3"/></pattern>
+          <linearGradient id="el-reflet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.75"/><stop offset="0.35" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.22"/></linearGradient>
+          <linearGradient id="el-table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e7d5b3"/><stop offset="1" stopColor="#c9b48a"/></linearGradient></defs>
+        <rect x="0" y="0" width={FW} height={FH} fill="#f1f5f9"/><rect x="30" y="246" width={FW - 60} height="0" fill="none"/>
         <rect x="50" y="30" width="540" height="84" rx="22" fill={TIGES[frot.tige].couleur} stroke="#0f172a" strokeWidth="1.5" opacity="0.55"/>
-        <rect x="50" y="150" width="540" height="84" rx="10" fill="#fef3c7" stroke="#0f172a" strokeWidth="1.5" strokeDasharray="6 3" opacity="0.8"/>
+        <rect x="50" y="30" width="540" height="84" rx="22" fill="url(#el-reflet)"/>
+        <rect x="64" y="38" width="512" height="9" rx="4.5" fill="#fff" opacity="0.45"/>
+        <rect x="50" y="150" width="540" height="84" rx="10" fill="url(#el-laine)" stroke="#0f172a" strokeWidth="1.5" strokeDasharray="6 3" opacity="0.85"/>
         <text x="58" y="24" fontSize="23" fontWeight="700" fill="#0f172a">Tige {TIGES[frot.tige].nom}</text>
         <text x="58" y="145" fontSize="23" fontWeight="700" fill="#0f172a">Tissu (laine)</text>
         <text x="582" y="24" textAnchor="end" fontSize="23" fontWeight="800" fill={cache.bilan ? '#64748b' : tf > 0 ? ROUGE : tf < 0 ? BLEU : '#0f172a'}>{cache.bilan ? 'q = ?' : `q = ${chg(tf)}`}</text>
