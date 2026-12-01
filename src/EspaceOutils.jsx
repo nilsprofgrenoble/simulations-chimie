@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { API } from "./grapheurClasse";
+import { estProf, useSession } from "./serveur";
 import { demanderOuverture, IDS_OUTILS } from "./ouvertureFenetre";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2, BORDURE } from "./theme";
 
@@ -45,7 +46,7 @@ function depuis(date) {
 }
 
 export function EspaceOutils({ naviguer, fermer }) {
-  const docs = useDocuments();
+  const docs = useDocuments(), prof = estProf(useSession());
   const ouvrir = (outil, id) => { if (id) demanderOuverture(id); fermer(); naviguer(IDS_OUTILS[outil], undefined, false, true); };
   const recents = docs ? docs.slice(0, 6) : null;
   return (
@@ -97,11 +98,15 @@ export function EspaceOutils({ naviguer, fermer }) {
         })}
       </ul>}
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${BORDURE}` }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${BORDURE}` }}>
         <button onClick={() => { fermer(); naviguer(326); }} data-espace-tous
           style={{ padding: '8px 14px', minHeight: 40, borderRadius: 999, border: `2px solid ${BORDURE}`, background: 'white', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 800, color: TEXTE }}>
           📂 Tous mes documents
         </button>
+        {prof && <button onClick={() => { fermer(); naviguer(327); }} data-espace-classe
+          style={{ padding: '8px 14px', minHeight: 40, borderRadius: 999, border: `2px solid ${BORDURE}`, background: 'white', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 800, color: TEXTE }}>
+          🏫 Ma classe
+        </button>}
         <span style={{ fontSize: 12, color: TEXTE2 }}>Échap pour fermer</span>
       </div>
     </div>

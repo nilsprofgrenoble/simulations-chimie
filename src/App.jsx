@@ -310,6 +310,7 @@ const SimulationGrapheur = paresseux(() => import("./simulations/Grapheur"), "Si
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
 const SimulationMesDocuments = paresseux(() => import("./simulations/MesDocuments"), "SimulationMesDocuments");
+const SimulationMaClasse = paresseux(() => import("./simulations/MaClasse"), "SimulationMaClasse");
 
 // ============================================================
 //  MENU — modifiez les noms et icônes ici
@@ -696,6 +697,8 @@ const SIMULATIONS = [
   { id:325, label:"Traitement de texte", niveau:"COMPTE", icon:"📝", color:"#7c3aed", component: SimulationTexte },
   // Mes documents (devoirs à faire / rendus, fenêtres partagées, accès aux trois outils) : outil hors menu, ouvert par son lien (?sim=326), réservé à l'administrateur pour l'instant
   { id:326, label:"Mes documents", niveau:"COMPTE", icon:"📂", color:"#6366f1", component: SimulationMesDocuments },
+  // Ma classe (devoirs à la Classroom : documents en lecture seule / une copie par élève / modifiable par tous) : professeurs, ?sim=327, réservé à l'administrateur pour l'instant
+  { id:327, label:"Ma classe", niveau:"COMPTE", icon:"🏫", color:"#4f46e5", component: SimulationMaClasse },
   { id:146, label:"Tensioactifs : de la structure à la CMC", niveau:"BTS", icon:"🫧", color:"#0369a1", component: SimulationTensioactifs },
   { id:220, label:"Charge d’un tensioactif selon le pH", niveau:"BTS", icon:"⚡", color:"#7c3aed", component: SimulationChargeTensioactifs },
   { id:221, label:"Sens de l’émulsion et épaississement", niveau:"BTS", icon:"🥣", color:"#0ea5e9", component: SimulationSensEmulsion },

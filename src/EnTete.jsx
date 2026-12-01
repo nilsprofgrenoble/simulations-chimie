@@ -182,7 +182,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
         {!large && <span style={{ flex: 1 }}/>}
 
         <span style={{ alignSelf: 'center', display: 'flex', gap: 8, alignItems: 'center' }}>
-          {espace && <BoutonEspace ouvert={ouvert === 'espace'} surOutil={[124, 324, 325, 326].includes(activeId)} large={large} onClick={() => setOuvert(o => o === 'espace' ? null : 'espace')} />}
+          {espace && <BoutonEspace ouvert={ouvert === 'espace'} surOutil={[124, 324, 325, 326, 327].includes(activeId)} large={large} onClick={() => setOuvert(o => o === 'espace' ? null : 'espace')} />}
           {large && <button onClick={() => setOuvert(o => o === 'code' ? null : 'code')} aria-expanded={ouvert === 'code'} title="Retrouver un exercice avec son code"
             style={{ padding: '6px 12px', borderRadius: 999, border: `2px solid ${BORD}`, background: ouvert === 'code' ? '#f1f5f9' : 'white', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: TXT, fontFamily: 'inherit' }}>Code</button>}
           {iconeCompte}
