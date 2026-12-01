@@ -63,7 +63,7 @@ export function SchemaElectro({ mode, x, deltaEmV = 100, lentMsg = null, dyn = n
         {/* Potentiel de Nernst sous le bécher */}
         <text x="160" y="295" textAnchor="middle" fontSize="12"
           fill={undef || lentMsg ? "#c0392b" : "#1a7a3a"} fontWeight={undef || lentMsg ? "bold" : "normal"}>
-          {lentMsg ? `⚠ ${lentMsg}` : undef ? "⚠ Potentiel E mal défini !" : "E ="}
+          {lentMsg ? `⚠ ${lentMsg}` : undef ? <><Pic n="warn"/>Potentiel E mal défini !</> : "E ="}
         </text>
         {!undef && !lentMsg && (
           <text x="160" y="312" textAnchor="middle" fontSize="11" fill="#1a7a3a">
@@ -868,7 +868,7 @@ function DefiElectro({ plotlyReady }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button onClick={() => nouveau(campagneLecture)} style={styleBouton(defi.type === "lecture", "#2a9d8f")}><Pic n="chartup"/>Lire les courbes</button>
-          <button onClick={() => nouveau(campagneProtocole)} style={styleBouton(defi.type === "protocole", "#6a4c93")}>🛠️ Choisir la méthode</button>
+          <button onClick={() => nouveau(campagneProtocole)} style={styleBouton(defi.type === "protocole", "#6a4c93")}><Pic n="wrench"/> Choisir la méthode</button>
         </div>
         <div style={styleBoite}>{enonce}</div>
         <VueElectro key={defi.type + (defi.x || defi.cle)} plotlyReady={plotlyReady} e={e} set={set} opts={vueOpts}/>
@@ -885,14 +885,14 @@ function DefiElectro({ plotlyReady }) {
               {q.choix ? (
                 <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                   {q.choix.map((c, k) => <button key={k} onClick={() => maj(d => ({ choix: { ...d.choix, [q.id]: k } }))} style={{ ...styleBouton(defi.choix[q.id] === k, "#0ea5e9"), padding: "4px 9px", fontSize: 13, textAlign: "left" }}>{c}</button>)}
-                  {defi.verifie && <span>{ok ? "✅" : "❌"}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               ) : (
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <input value={defi.reps[q.id] || ""} placeholder="?" aria-label={`Réponse ${i + 1}`} onChange={ev => { const v = ev.target.value; maj(d => ({ reps: { ...d.reps, [q.id]: v } })); }}
                     style={{ fontSize: 14, padding: "4px 8px", border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
                   <span style={{ fontSize: 14, color: KIT.txt2 }}>{q.u}</span>
-                  {defi.verifie && <span>{ok ? "✅" : "❌"}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               )}
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.choix ? q.choix[q.vrai] : `${q.aff} ${q.u || ""}`}</div>}

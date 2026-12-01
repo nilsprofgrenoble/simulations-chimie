@@ -75,7 +75,7 @@ function EquationEditable({ reaction, coefs, setCoefs }) {
           <tr style={{ borderTop: '1px solid #e2e8f0' }}><td style={{ padding: '2px 10px 2px 0' }}>charge électrique</td><td style={{ padding: '2px 10px' }}>{bil.qG}</td><td style={{ padding: '2px 10px' }}>{bil.qD}</td>
             <td style={{ fontWeight: 800, color: bil.qG === bil.qD ? VERT : ORANGE }}>{bil.qG === bil.qD ? '✓' : '≠'}</td></tr>
         </tbody></table>
-      <div style={{ fontWeight: 700, color: bil.equilibree ? VERT : ORANGE, fontSize: 14 }}>{bil.equilibree ? '✅ Équation équilibrée (atomes et charge).' : '⚠️ Pas encore équilibrée : modifiez les coefficients.'}</div>
+      <div style={{ fontWeight: 700, color: bil.equilibree ? VERT : ORANGE, fontSize: 14 }}>{bil.equilibree ? <><Pic n="ok"/>Équation équilibrée (atomes et charge).</> : <><Pic n="warn"/>Pas encore équilibrée : modifiez les coefficients.</>}</div>
     </div>);
 }
 
@@ -129,7 +129,7 @@ function VoletDefi({ defi, setDefi, changerType, coefs, setCoefs, xy, setXy }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'famille' && <>
         <div style={txt}><Pic n="target"/>Un élément du tableau a pour numéro atomique <strong>Z = {e.Z}</strong>. Sa configuration est <strong>{configTxt(e.Z)}</strong> : il a <strong>{valence(e.Z)}</strong> électron{valence(e.Z) > 1 ? 's' : ''} de valence et se trouve en période {e.periode}.</div>
         {q('Dans quelle colonne du tableau se trouve-t-il ?')}{choix('col', [[1, 'colonne 1'], [2, 'colonne 2'], [17, 'colonne 17'], [18, 'colonne 18']])}
@@ -151,7 +151,7 @@ function VoletDefi({ defi, setDefi, changerType, coefs, setCoefs, xy, setXy }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: '#15803d', fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'famille' && <>Z = {e.Z} : {configTxt(e.Z)}, {valence(e.Z)} électron{valence(e.Z) > 1 ? 's' : ''} de valence → colonne <strong>{e.colonne}</strong> ({symFam[e.famille]}), il forme {e.colonne === 18 ? 'aucun ion (couche de valence déjà stable : duet pour l’hélium, octet pour les autres)' : <>l’ion <strong>{IONS_FAM[e.colonne].replace('X', e.sym)}</strong></>}. C’est <strong>{e.nom}</strong>.</>}

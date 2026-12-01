@@ -423,7 +423,7 @@ function VoletDefi({ onValide }) {
       </div>
       <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => { setVerifie(true); onValide(tous); }}>✓ Vérifier</button>
       <div style={{ marginTop: 8, fontSize: 14, color: KIT.txt }}>
-        {verifie ? (tous ? "🎉 Trois réponses exactes : ce fluide n’a plus de secret pour toi." : `Score : ${Object.values(justes).filter(Boolean).length} / 3. Relance un nouveau fluide pour retenter.`)
+        {verifie ? (tous ? <><Pic n="party"/>Trois réponses exactes : ce fluide n’a plus de secret pour toi.</> : `Score : ${Object.values(justes).filter(Boolean).length} / 3. Relance un nouveau fluide pour retenter.`)
           : "Réponds aux trois questions, puis vérifie."}
       </div>
     </div>

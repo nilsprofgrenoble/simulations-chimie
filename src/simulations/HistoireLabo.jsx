@@ -122,7 +122,7 @@ function ActionLibre({ e, onAgir, onIdees }) {
         <button type="submit" data-libre-ok disabled={!txt.trim()} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: ENCRE, color: '#fff', fontWeight: 700, cursor: txt.trim() ? 'pointer' : 'default', opacity: txt.trim() ? 1 : 0.5, font: 'inherit' }}>Faire</button>
       </div>
       {msg && <div role="alert" data-libre-msg style={{ marginTop: 8, color: C.ambre, fontSize: 14, lineHeight: 1.5 }}>{msg}</div>}
-      {!e.f.idees && <div style={{ fontSize: 13, marginTop: 8 }}><button type="button" data-idees onClick={onIdees} style={{ background: 'none', border: 'none', padding: 0, color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>💡 Je ne sais pas quoi lancer : faire le point (5 min)</button></div>}
+      {!e.f.idees && <div style={{ fontSize: 13, marginTop: 8 }}><button type="button" data-idees onClick={onIdees} style={{ background: 'none', border: 'none', padding: 0, color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}><Pic n="bulb"/> Je ne sais pas quoi lancer : faire le point (5 min)</button></div>}
     </form>);
 }
 
@@ -140,7 +140,7 @@ function Calcul({ e, sc, onEtat, onCalculette }) {
         <button type="submit" disabled={!saisie.trim()} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: ENCRE, color: '#fff', fontWeight: 700, cursor: saisie.trim() ? 'pointer' : 'default', opacity: saisie.trim() ? 1 : 0.5, font: 'inherit' }}>Valider</button>
       </div>
       {message && <div role="alert" style={{ marginTop: 8, color: C.ambre, fontSize: 14, lineHeight: 1.5 }}>❌ Pas tout à fait. {message}<br /><span style={{ color: C.doux }}>(Chaque erreur te coûte 5 minutes.)</span></div>}
-      <div style={{ fontSize: 12.5, marginTop: 8 }}><button type="button" data-ouvrir-calculette onClick={onCalculette} style={{ background: 'none', border: 'none', padding: 0, color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>🧮 Ouvrir la calculette de formulation (CPV, CPVC, λ, extrait sec…)</button></div>
+      <div style={{ fontSize: 12.5, marginTop: 8 }}><button type="button" data-ouvrir-calculette onClick={onCalculette} style={{ background: 'none', border: 'none', padding: 0, color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}><Pic n="abacus"/> Ouvrir la calculette de formulation (CPV, CPVC, λ, extrait sec…)</button></div>
     </form>);
 }
 
@@ -176,7 +176,7 @@ export function SimulationHistoireLabo() {
     <div className="lab-cahier" style={cadre} data-labo="intro"><style>{STYLE}</style><div className="lab-spirale" aria-hidden="true" />
       <div className="lab-photo" style={{ '--rot': '-0.7deg', marginTop: 6 }}><Affiche /></div>
       <div style={{ fontSize: 12.5, letterSpacing: 2, color: C.accent, fontFamily: 'ui-monospace,monospace', marginTop: 14 }}>BTS MÉTIERS DE LA CHIMIE · HISTOIRE À CHOIX</div>
-      <h2 className="lab-titre" style={{ margin: '8px 0 14px', fontSize: 'clamp(26px,5.5vw,36px)', color: '#b91c1c' }}>🧪 Une journée au laboratoire</h2>
+      <h2 className="lab-titre" style={{ margin: '8px 0 14px', fontSize: 'clamp(26px,5.5vw,36px)', color: '#b91c1c' }}><Pic n="testtube"/> Une journée au laboratoire</h2>
       <p style={{ lineHeight: 1.65, fontSize: 17, maxWidth: 740 }}>
         Tu es technicien·ne dans un laboratoire de R&amp;D de peintures. Aujourd'hui, de 8 h à 18 h : remplacer la résine d'une base de peinture blanche, corriger un défaut de fabrication et contrôler la qualité de la nouvelle formule, avec des collègues à qui déléguer les analyses, une responsable à prévenir quand il le faut et une cliente au téléphone à 15 h.
       </p>
@@ -277,7 +277,7 @@ export function SimulationHistoireLabo() {
                 <span aria-label={lib} title={lib} style={{ fontSize: 18 }}>{ic}</span>
                 <div><b>{b.comp}</b> · {b.titre} <span style={{ color: col, fontWeight: 700 }}>({lib})</span><div style={{ color: C.doux }}>{b.texte}</div></div>
               </div>); })}</div>
-            <button type="button" data-ouvrir-fiche onClick={() => setFicheOuverte(o => !o)} style={{ marginTop: 14, marginRight: 10, padding: '10px 18px', borderRadius: 10, border: `2px solid ${C.encre}`, background: '#fff', color: C.encre, fontWeight: 800, cursor: 'pointer', font: 'inherit' }}>📄 Éditer ma fiche d'auto-évaluation (modèle CCF4)</button>
+            <button type="button" data-ouvrir-fiche onClick={() => setFicheOuverte(o => !o)} style={{ marginTop: 14, marginRight: 10, padding: '10px 18px', borderRadius: 10, border: `2px solid ${C.encre}`, background: '#fff', color: C.encre, fontWeight: 800, cursor: 'pointer', font: 'inherit' }}><Pic n="file"/> Éditer ma fiche d'auto-évaluation (modèle CCF4)</button>
             {ficheOuverte && <FicheCcf e={e} onFermer={() => setFicheOuverte(false)} />}
             <button type="button" data-rejouer onClick={recommencer} style={{ marginTop: 14, padding: '10px 18px', borderRadius: 10, border: `2px solid ${C.accent}`, background: C.accentFond, color: C.accent, fontWeight: 800, cursor: 'pointer', font: 'inherit' }}>↺ Rejouer une journée (autre stratégie ?)</button>
             {boiteFins}
@@ -289,7 +289,7 @@ export function SimulationHistoireLabo() {
           {!fin && st.length > 0 && (
             <div className="lab-postit" style={{ '--pc': '#fff3a8', '--rot': '1deg', padding: '10px 16px' }} data-attentes>
               <div style={{ fontWeight: 800, marginBottom: 4 }}>En cours</div>
-              {st.map(x => <div key={x.cle} style={{ fontSize: 13.5, color: x.etat === 'pret' ? C.vert : C.doux, lineHeight: 1.6 }}>{x.etat === 'pret' ? '📄 Résultat prêt : ' : '⏳ '}{x.label}{x.etat === 'cours' ? ` (vers ${hhmm(x.pret)})` : ''}</div>)}
+              {st.map(x => <div key={x.cle} style={{ fontSize: 13.5, color: x.etat === 'pret' ? C.vert : C.doux, lineHeight: 1.6 }}>{x.etat === 'pret' ? <><Pic n="file"/>Résultat prêt : </> : <><Pic n="stopwatch"/></>}{x.label}{x.etat === 'cours' ? ` (vers ${hhmm(x.pret)})` : ''}</div>)}
             </div>)}
           {carnet}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '4px 0 0' }} data-dossier-boutons-bas>

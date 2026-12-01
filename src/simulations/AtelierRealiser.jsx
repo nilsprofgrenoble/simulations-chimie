@@ -84,7 +84,7 @@ function ExerciceRea({ id, titre, detail, entete, navigation }) {
       {detail && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10 }}>Tu calcules : {avecIndices(detail)}.</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         {navigation}
-        <button onClick={() => charger(choix)} style={stylePetitBouton(false)}>🎲 Autres valeurs</button>
+        <button onClick={() => charger(choix)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Autres valeurs</button>
       </div>
       <div style={{ maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ ...styleBoite, fontSize: 14.5, color: KIT.txt, lineHeight: 1.65 }}>{txtVec(avecIndices(exo.intro))}</div>

@@ -50,7 +50,7 @@ function MesurePriseHuile({ poudre, onResultat }) {
         <button onClick={conclure} style={stylePetitBouton(true, ORANGE_GUIDE)}>C'est le point final</button>
         <button onClick={() => { setHuile(0); setMsg(null); }} style={stylePetitBouton(false)}>↺ Recommencer</button>
       </div>
-      {msg && <div style={{ fontSize: 13.5, fontWeight: 700, color: msg.ok ? '#15803d' : '#b91c1c', marginTop: 6 }}>{msg.ok ? '✅ ' : '❌ '}{msg.t}</div>}
+      {msg && <div style={{ fontSize: 13.5, fontWeight: 700, color: msg.ok ? '#15803d' : '#b91c1c', marginTop: 6 }}>{msg.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{msg.t}</div>}
     </div>
   );
 }
@@ -441,7 +441,7 @@ export function SimulationPeinture({ plotlyReady }) {
           <strong> {defi.tApp} °C</strong>. Bonus : utilisez le moins de coalescent possible (COV minimal). Modifiez les masses dans le cadre « Formule ».</div>
         <IndiceDefi cache={C.every(c => c.ok)}>Reprends les critères un par un : λ = CPV / CPVC (règle les pulvérulents), extrait sec, COV (coalescent), TMFF (le coalescent abaisse la température minimale de formation du film), et dispersant (matière active en % des pulvérulents).</IndiceDefi>
         <SuiviDefiDirect cle={`${SIM_ID}:defi.principal`} reussi={C.every(c => c.ok)} />
-        {C.map((c, k) => <div key={k} style={{ fontSize: 14, color: KIT.txt }}>{c.ok ? '✅' : '❌'} {c.t}</div>)}
+        {C.map((c, k) => <div key={k} style={{ fontSize: 14, color: KIT.txt }}>{c.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {c.t}</div>)}
         {C.every(c => c.ok) && <div style={{ fontSize: 14, fontWeight: 700, color: '#15803d' }}>Cahier des charges respecté ! Pouvez-vous encore réduire le DPnB ?</div>}
         <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Une autre température d'application</button>
       </div>

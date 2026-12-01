@@ -225,12 +225,12 @@ export function SimulationCaracPile() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}><span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Source :</span>
         {Object.entries(PILES).map(([k, [n]]) => <button key={k} onClick={() => { setPile(k); setPts([]); }} style={stylePetitBouton(pile === k, '#0b4f94')}>{n}</button>)}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-        <button onClick={() => setK(k => ({ ...k, ferme: !k.ferme }))} style={styleBouton(true, '#334155')}>{K.ferme ? '🔓 Ouvrir l’interrupteur K' : '🔒 Fermer l’interrupteur K'}</button>
+        <button onClick={() => setK(k => ({ ...k, ferme: !k.ferme }))} style={styleBouton(true, '#334155')}>{K.ferme ? '🔓 Ouvrir l’interrupteur K' : <><Pic n="lock"/>Fermer l’interrupteur K</>}</button>
         <label style={{ fontSize: 13.5, fontWeight: 600 }}>Boîte à décades R : <strong>{Rd} Ω</strong>
           <input type="range" min={0} max={DECADES.length - 1} step={1} value={K.d} aria-label="Résistance R de la boîte à décades" onChange={e => setK(k => ({ ...k, d: +e.target.value }))} style={{ width: 200, verticalAlign: 'middle', marginLeft: 6 }}/></label></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
         <button onClick={noter} style={styleBouton(true, '#16a34a')}><Pic n="plus"/>Noter cette mesure</button>
-        <button onClick={() => { setPile('plate'); setPts(TP.map(p => [p[0], p[1]])); }} style={styleBouton(false)}>📂 Charger les mesures du TP (pile plate)</button>
+        <button onClick={() => { setPile('plate'); setPts(TP.map(p => [p[0], p[1]])); }} style={styleBouton(false)}><Pic n="folder"/> Charger les mesures du TP (pile plate)</button>
         <button onClick={() => setPts([])} style={styleBouton(false)}><Pic n="trash"/>Effacer</button></div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, marginTop: 8, alignItems: 'start' }}>
         <div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 13 }}>

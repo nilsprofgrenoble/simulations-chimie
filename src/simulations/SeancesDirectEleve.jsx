@@ -6,6 +6,7 @@ import { sousThemesDe, dansSousTheme } from '../sousThemes';
 import { exosDuChapitre } from '../chapitre';
 import { tousLesExercices } from './Entrainement';
 import { mesBilans, mesConseils, messageBilan, conseilFait, cibleConseil } from './direct';
+import { Pic } from "../Pictos";
 
 // Bouton d'un conseil : mène directement au prochain exercice du sous-thème pas encore réussi ;
 // s'ils sont tous réussis, à un exercice à refaire ; sans exercice, au parcours guidé (la simulation du chapitre)
@@ -43,12 +44,12 @@ export function SeancesDirectEleve({ lignes, naviguer }) {
   const total = d.bilans.reduce((n, b) => n + b.etoiles, 0);
   return (
     <section data-seances-direct style={{ textAlign: 'left', border: '1.5px solid #e2e8f0', borderRadius: 14, padding: '12px 14px', margin: '12px 0', background: '#fff' }}>
-      <h3 style={{ margin: '0 0 6px', fontSize: 17 }}>🎯 Mes séances en direct</h3>
+      <h3 style={{ margin: '0 0 6px', fontSize: 17 }}><Pic n="target"/> Mes séances en direct</h3>
       {d.bilans.length > 0 && <div style={{ color: '#475569', fontSize: 14, marginBottom: 6 }}>{total} étoile{total > 1 ? 's' : ''} gagnée{total > 1 ? 's' : ''} en classe.</div>}
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {d.bilans.slice(0, 3).map(b => (
           <li key={b.seance_id} style={{ fontSize: 14.5 }}>
-            <b>{b.titre}</b> · {b.etoiles > 0 ? <Etoiles n={b.etoiles} /> : '🌱'} <span style={{ color: '#475569' }}>{b.nb_justes} réussie{b.nb_justes > 1 ? 's' : ''} sur {b.nb_questions} · {messageBilan(b)}</span>
+            <b>{b.titre}</b> · {b.etoiles > 0 ? <Etoiles n={b.etoiles} /> : <><Pic n="sprout"/></>} <span style={{ color: '#475569' }}>{b.nb_justes} réussie{b.nb_justes > 1 ? 's' : ''} sur {b.nb_questions} · {messageBilan(b)}</span>
           </li>))}
       </ul>
       {conseils.length > 0 && (

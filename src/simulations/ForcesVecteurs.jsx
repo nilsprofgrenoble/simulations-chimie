@@ -265,7 +265,7 @@ function VoletDefi({ defi, setDefi, changerType, vec }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{lireProgression()[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{lireProgression()[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'lire' && <><div style={txt}><Pic n="target"/>{sc.titre}. Le vecteur représente la force <Fn a={sc.auteur} r={sc.receveur}/>. À l’échelle <strong>1 cm ↔ {defi.echelle} N</strong>, quelle est son intensité ?</div>{saisie}</>}
       {defi.type === 'tracer' && <div style={txt}><Pic n="target"/>{sc.titre}. Trace le vecteur de la force <Fn a={sc.auteur} r={sc.receveur}/> : intensité <strong>{fr(defi.F, 0)} N</strong>, direction et sens :{' '}
         <strong>{caracteristiques(...Object.values(dxdy(1, defi.ang)), 1).direction}, {caracteristiques(...Object.values(dxdy(1, defi.ang)), 1).sens}</strong>. Échelle : <strong>1 cm ↔ {defi.echelle} N</strong>, point d’application : {sc.pointTxt}.</div>}
@@ -281,7 +281,7 @@ function VoletDefi({ defi, setDefi, changerType, vec }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: '#15803d', fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'lire' && <>La flèche mesure {fr(defi.L, 1)} cm et 1 cm représente {defi.echelle} N : F = {fr(defi.L, 1)} × {defi.echelle} = <strong>{fr(defi.F, 0)} N</strong>.</>}

@@ -171,7 +171,7 @@ export function JouleExplore({ ti, setTi }) {
         <div style={{ display: 'flex', gap: 6 }}>
           {L.joue
             ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
-            : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#b91c1c')}>{L.fin ? '↻ Rejouer' : '🔥 Chauffer'}</button>}
+            : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#b91c1c')}>{L.fin ? '↻ Rejouer' : <><Pic n="flame"/>Chauffer</>}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Temps écoulé : {nbf(minutes, 1)} min sur {dt} min (accéléré)</span>

@@ -201,7 +201,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       <Equation r={r}/>
       {defi.type === 'limitant' && <>
         <div style={txt}><Pic n="target"/>Voici le mélange de départ. Trouvez le <strong>réactif limitant</strong>, puis la quantité du <strong>réactif en excès</strong> qui reste à la fin (transformation totale).</div>
@@ -226,7 +226,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {!ok && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {defi.verifie && <div style={{ marginTop: 8, fontSize: 14 }}>
-        {lignes.map(([o, t], k) => <div key={k} style={{ color: o ? VERT : '#b91c1c', fontWeight: 600 }}>{o ? '✅' : '❌'} {t}</div>)}
+        {lignes.map(([o, t], k) => <div key={k} style={{ color: o ? VERT : '#b91c1c', fontWeight: 600 }}>{o ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'limitant'

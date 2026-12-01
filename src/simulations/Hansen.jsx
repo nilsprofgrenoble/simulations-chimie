@@ -349,7 +349,7 @@ export function Simulation4({ plotlyReady }) {
             <LigneMesure nom="Dernier solvant présent dans le film" valeur={s0.nom} couleur={s0.color}/>
             <LigneMesure nom="Son RED vis-à-vis de la nitrocellulose" valeur={`${fmt(r, 2)} : ${r < 1 ? 'vrai solvant' : 'non-solvant'}`} couleur={r < 1 ? '#15803d' : '#b91c1c'}/>
             <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 6, color: r < 1 ? '#15803d' : '#b91c1c' }}>
-              {r < 1 ? '✅ La nitrocellulose reste dissoute jusqu’à la fin du séchage.' : '⚠️ En fin de séchage, il ne reste qu’un non-solvant : la nitrocellulose risque de précipiter avant que le film soit formé.'}</div>
+              {r < 1 ? <><Pic n="ok"/>La nitrocellulose reste dissoute jusqu’à la fin du séchage.</> : <><Pic n="warn"/>En fin de séchage, il ne reste qu’un non-solvant : la nitrocellulose risque de précipiter avant que le film soit formé.</>}</div>
             {dernier.ecart < 2 && <div style={{ fontSize: 12.5, color: '#b45309', marginTop: 4 }}>Le solvant suivant n'est que {fmt(dernier.ecart, 1)} fois plus volatil : dans un mélange réel, l'ordre d'évaporation de deux solvants aussi proches n'est pas certain.</div>}
             <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Sur la projection δp–δh, chaque trait relie le mélange à l’un de ses solvants : pendant le séchage, la composition évolue vers le moins volatil.</div>
           </>;
@@ -420,7 +420,7 @@ export function Simulation4({ plotlyReady }) {
         <button onClick={() => { const C = criteresDefi(); setBilanDefi(C); noterDefi(C.every(c => c.ok)); }} style={styleBouton(true, '#16a34a')}>✓ Valider ma réponse</button>
         <SuiviDefi cle={`${SIM_ID}:defi.${sel ? 'selectif' : 'principal'}`} etat={sd} key={sel ? 's' : 'p'}/>
         {bilanDefi && <>
-          {bilanDefi.map((c, k) => <div key={k} style={{ fontSize: 14, color: KIT.txt }}>{c.ok ? '✅' : '❌'} {c.t}</div>)}
+          {bilanDefi.map((c, k) => <div key={k} style={{ fontSize: 14, color: KIT.txt }}>{c.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {c.t}</div>)}
           {bilanDefi.every(c => c.ok) && <div style={{ fontSize: 14, fontWeight: 700, color: '#15803d' }}>{sel ? 'Bravo ! Le modèle prévoit que le vernis part sans attaquer le PMMA. Il resterait à le vérifier sur une chute d’objet : le PMMA peut se fissurer ou blanchir sous contrainte même sans se dissoudre.' : 'Bravo ! Il resterait à vérifier au laboratoire la dissolution, le temps de séchage et l’aspect du film.'}</div>}
           {!sel && bilanDefi.every(c => c.ok) && etatExp && etatExp.melange.some(x => /Isopropanol/.test(x.s) && x.part > 0.5) && <div style={{ fontSize: 13.5, color: '#b45309', lineHeight: 1.5 }}><Pic n="warn"/>Le modèle accepte ce mélange parce qu’il place l’isopropanol juste dans la sphère. En pratique, l’isopropanol ne dissout pas seul la plupart des nitrocelluloses : un mélange aussi riche en isopropanol est à vérifier au laboratoire avant d’y croire.</div>}
         </>}

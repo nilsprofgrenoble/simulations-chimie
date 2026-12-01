@@ -4,6 +4,7 @@ import { NB } from "./Distillation";
 import { nbf, Seg, useEtroit, coordSvg, StyleAnim } from "./exploAnim";
 import * as M from "./modesTransfertModele";
 import { useHorloge } from "./PanneauSceneAnim";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  Exploration animée de la simulation 245 (travail ou transfert thermique : classer les phénomènes).
@@ -174,7 +175,7 @@ export function ModesTransfertExplore({ ti, setTi, indices }) {
       <div role="status" aria-live="polite" style={{ minHeight: 44, margin: '10px auto 0', maxWidth: 920, fontSize: 15, lineHeight: 1.5, fontWeight: ti.hyp !== '' ? 700 : 400, color: hypOK ? C.ok : hypKO ? C.mal : KIT.txt2 }}>{touche || ti.hyp !== '' ? message : 'Observe la situation, puis choisis le mode de transfert avec les boutons. Utilise « Situation suivante » pour en essayer d’autres.'}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', maxWidth: 920, margin: '10px auto 0' }}>
         <button type="button" onClick={suivante} style={styleBouton(true, '#0369a1')}>Situation suivante ▶</button>
-        <button type="button" onClick={hasard} style={styleBouton(false, '#475569')}>🎲 Au hasard</button>
+        <button type="button" onClick={hasard} style={styleBouton(false, '#475569')}><Pic n="puzzle"/> Au hasard</button>
         <span style={{ alignSelf: 'center', fontSize: 13.5, color: KIT.txt2 }}>Situation {idx + 1} sur {M.SITUATIONS.length}</span>
       </div>
       <div className="xa-ctrl" style={{ maxWidth: 920, margin: '10px auto 0', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>

@@ -261,7 +261,7 @@ export function SimulationDebitCharges() {
     <div>
       <Electrolyte actif={S.actif} ph={ph}/>
       <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button onClick={() => { setS(s => ({ actif: !s.actif })); setVu(v => ({ ...v, sol: true })); }} style={styleBouton(true, '#16a34a')}>{S.actif ? '⏹ Débrancher le générateur' : '🔌 Brancher le générateur'}</button>
+        <button onClick={() => { setS(s => ({ actif: !s.actif })); setVu(v => ({ ...v, sol: true })); }} style={styleBouton(true, '#16a34a')}>{S.actif ? '⏹ Débrancher le générateur' : <><Pic n="plug"/>Brancher le générateur</>}</button>
         <span style={{ fontSize: 14, color: KIT.txt }}>{S.actif ? 'Mouvement ordonné : cations vers la borne −, anions vers la borne +.' : 'Sans générateur : mouvement désordonné, pas de courant.'}</span></div>
     </div>);
   const atelierBat = (

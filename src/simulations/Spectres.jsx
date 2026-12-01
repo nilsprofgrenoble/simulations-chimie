@@ -131,7 +131,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'gaz' && <><div style={txt}><Pic n="target"/>Une lampe à décharge contient un <strong>gaz inconnu</strong>. Observez son spectre (en bas de la page, avec le curseur pour lire les longueurs d’onde), comparez-le au <strong>tableau des spectres</strong> et identifiez le gaz.</div>
         {choix(GAZ.map(g => [g.id, g.nom]))}</>}
       {defi.type === 'comparer' && <><div style={txt}><Pic n="target"/>Voici les spectres de deux étoiles. Laquelle a la <strong>température de surface la plus élevée</strong> ?</div>
@@ -149,7 +149,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {avecIndices(t)}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {avecIndices(t)}</div>)}
         {res.ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'gaz' && <>Le gaz est le <strong>{gaz(defi.g).nom.toLowerCase()}</strong> : ses raies sont à {gaz(defi.g).etiq.map(x => nm(x)).join(', ')}.</>}

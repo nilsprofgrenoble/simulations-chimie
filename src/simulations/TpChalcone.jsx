@@ -8,6 +8,7 @@ import { SimulationCcm, Plaque, Kofler } from "./Ccm";
 import { Depanneur } from "./Depanneur";
 import * as T from "./tpModele";
 import * as C from "./ccmModele";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  SIM 109 — TP DE LA CHALCONE (1G, chapitre 6) : une seule simulation, deux onglets dans l'ordre du TP
@@ -26,7 +27,7 @@ const MESSAGES = {
   tropDeSolvant: ['mal', 'Beaucoup trop d’éthanol : une grande partie de la chalcone reste dissoute à froid et le rendement s’effondre. Ajouter le solvant mL par mL.'],
   recristalliser: ['info', 'Une tache de réactif apparaît en CCM : le produit brut n’est pas pur, une recristallisation est utile.'],
 };
-const Etat = ({ n }) => <span aria-hidden="true" style={{ fontWeight: 800, color: n === 'ok' ? VERT : n === 'mal' ? ROUGE : ORANGE }}>{n === 'ok' ? '✓ ' : n === 'mal' ? '✗ ' : 'ℹ '}</span>;
+const Etat = ({ n }) => <span aria-hidden="true" style={{ fontWeight: 800, color: n === 'ok' ? VERT : n === 'mal' ? ROUGE : ORANGE }}>{n === 'ok' ? '✓ ' : n === 'mal' ? '✗ ' : <><Pic n="info"/></>}</span>;
 
 function PaillasseLibre() {
   const [p, setP] = useState(T.SCENARIOS.reussi.p);

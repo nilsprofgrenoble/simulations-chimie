@@ -245,7 +245,7 @@ function StationFormule({ e, onEtat }) {
         {conseils.map((c, i) => <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '8px 0' }}><Avatar pnj={sc.aide.pnj} e={e} taille={36} /><div style={{ flex: 1, background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 12, padding: '8px 12px', fontSize: 15, lineHeight: 1.5 }}>{avecIndices(c)}</div></div>)}
         {aide < 3 && <button type="button" data-aide-btn onClick={demander} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}>{aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} ce qu'il ferait`}</button>}
       </div>
-      <div style={{ fontWeight: 700, marginBottom: 10 }}>📝 Masses à peser pour environ 200 g (en g)</div>
+      <div style={{ fontWeight: 700, marginBottom: 10 }}><Pic n="pencil"/> Masses à peser pour environ 200 g (en g)</div>
       {prerempli && <div data-prerempli style={{ fontSize: 14, color: C.doux, margin: '-4px 0 10px' }}>Les cases sont pré-remplies d'après ta fiche de formulation (masse en g = pourcentage × 2). Tu peux tout modifier.</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: 8 }}>
         {CHAMPS_FORMULE.map(([k, nom]) => <label key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 15, background: '#fff', border: `1px solid ${C.bord}`, borderRadius: 10, padding: '6px 10px' }}>{nom}
@@ -293,7 +293,7 @@ function OrdiTitrage({ vals, setVals }) {
   return (<div data-ordi style={fenetre}>
     <button type="button" onClick={() => setOuvert(!ouvert)} aria-expanded={ouvert} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '8px 12px', background: '#1e293b', color: '#e2e8f0', border: 'none', font: 'inherit', fontSize: 14.5, cursor: 'pointer' }}>
       <span aria-hidden="true" style={{ display: 'inline-flex', gap: 5 }}>{['#f87171', '#fbbf24', '#4ade80'].map(k => <i key={k} style={{ width: 10, height: 10, borderRadius: 99, background: k, display: 'block' }} />)}</span>
-      <span style={{ flex: 1 }}>💻 Ordinateur : simuler mon titrage</span><span>{ouvert ? '▾' : '▸'}</span></button>
+      <span style={{ flex: 1 }}><Pic n="laptop"/> Ordinateur : simuler mon titrage</span><span>{ouvert ? '▾' : '▸'}</span></button>
     {ouvert && <div style={{ padding: '12px 14px' }}>
       <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>R–COOH + HO⁻ → R–COO⁻ + H₂O (un groupe COOH consomme un ion hydroxyde). Entre ta prise d'essai et les données de la fiche : l'ordinateur trace l'évolution des quantités de matière pendant le titrage. À toi de calculer le volume à l'équivalence puis de le vérifier sur la courbe.</div>
       <div style={{ fontSize: 13.5, color: C.doux, margin: '6px 0 10px' }}>La simulation suppose que la fiche technique est exacte pour ce lot : c'est précisément ce que ton titrage réel doit vérifier.</div>
@@ -302,7 +302,7 @@ function OrdiTitrage({ vals, setVals }) {
       <label style={{ display: 'grid', gap: 3, fontSize: 13.5, margin: '12px 0 4px' }}>Mon calcul : volume de soude à l'équivalence prévu (mL)
         <input data-ordi-pred value={loc.pred} inputMode="decimal" autoComplete="off" aria-label="Volume à l'équivalence prévu" onChange={ev => setLoc({ ...loc, pred: ev.target.value })} style={{ font: 'inherit', fontSize: 16, padding: '6px 9px', borderRadius: 8, border: `1.5px solid ${C.bleu}` }} /></label>
       <div style={{ fontSize: 13, color: C.doux }}>Calcule d'abord n(COOH) à partir de ta masse, puis le volume de soude qui lui correspond, et vérifie avec la courbe.</div>
-      {pred != null && veq > 0 && <div data-ordi-verdict style={{ margin: '6px 0', fontSize: 14.5 }}>{Math.abs(pred - veq) <= 0.03 * veq ? '✅ Ton volume prévu coïncide avec la simulation.' : '❌ Ton volume prévu ne coïncide pas avec la simulation : reprends ton calcul de n(COOH), puis de V.'}</div>}
+      {pred != null && veq > 0 && <div data-ordi-verdict style={{ margin: '6px 0', fontSize: 14.5 }}>{Math.abs(pred - veq) <= 0.03 * veq ? <><Pic n="ok"/>Ton volume prévu coïncide avec la simulation.</> : <><Pic n="ko"/>Ton volume prévu ne coïncide pas avec la simulation : reprends ton calcul de n(COOH), puis de V.</>}</div>}
       {alertes.map((a, i) => <div key={i} role="alert" style={{ background: '#fff7ed', border: '1px solid #f5d98a', borderRadius: 8, padding: '6px 10px', fontSize: 14, margin: '4px 0' }}>⚠️ {a}</div>)}
       <label style={{ display: 'block', fontSize: 14, margin: '10px 0 2px' }}>Soude versée : <b>V = {nf(v, 2)} mL</b>
         <input type="range" min={0} max={vmax} step={vmax / 200} value={v} onChange={ev => setV(parseFloat(ev.target.value))} aria-label="Volume de soude versé" style={{ width: '100%' }} /></label>
@@ -338,7 +338,7 @@ function StationPlan({ e, sc, onEtat }) {
       </div>}
       {P.materiel && <div data-materiel style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 8, margin: '0 0 12px' }}>{P.materiel.map(([k, v]) => <div key={k} style={{ background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 10, padding: '8px 12px' }}><div style={{ fontSize: 13.5, color: C.doux }}>{k}</div><div style={{ fontSize: 17, fontWeight: 700 }}>{v}</div></div>)}</div>}
       {P.ordi && <OrdiTitrage vals={vals} setVals={setVals} />}
-      <div style={{ fontWeight: 700, marginBottom: 6 }}>🧪 Ma préparation</div>
+      <div style={{ fontWeight: 700, marginBottom: 6 }}><Pic n="testtube"/> Ma préparation</div>
       <ul style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 14, color: C.doux, lineHeight: 1.5 }}>{P.infos.map((t, i) => <li key={i}>{t}</li>)}</ul>
       <div style={{ display: 'grid', gap: 10 }}>{P.champs.map(c => (
         <label key={c.id} style={{ display: 'grid', gap: 4, fontSize: 15 }}>
@@ -346,7 +346,7 @@ function StationPlan({ e, sc, onEtat }) {
           <input type="text" inputMode="decimal" autoComplete="off" value={vals[c.id]} data-champ={c.id} onChange={x => { setVals(v => ({ ...v, [c.id]: x.target.value })); setMsg(''); }} style={{ font: 'inherit', fontSize: 17, padding: '9px 12px', borderRadius: 10, border: `1.5px solid ${C.bord}`, background: '#fff', width: '100%', maxWidth: 220, boxSizing: 'border-box' }} />
         </label>))}
       </div>
-      {ap && <div data-apercu style={{ marginTop: 12, overflowX: 'auto' }}><div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 4 }}>📋 Récapitulatif de ta préparation <span style={{ fontWeight: 400, color: C.doux }}>(calculé à partir de tes valeurs)</span></div><table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%', maxWidth: 480 }}><thead><tr>{ap.cols.map(h => <th key={h} style={{ textAlign: 'left', padding: '4px 8px', borderBottom: `1.5px solid ${C.bord}` }}>{h}</th>)}</tr></thead><tbody>{ap.lignes.map((l, i) => <tr key={i}>{l.map((x, j) => <td key={j} style={{ padding: '3px 8px', borderBottom: `1px solid ${C.bord}` }}>{x}</td>)}</tr>)}</tbody></table></div>}
+      {ap && <div data-apercu style={{ marginTop: 12, overflowX: 'auto' }}><div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 4 }}><Pic n="clipboard"/> Récapitulatif de ta préparation <span style={{ fontWeight: 400, color: C.doux }}>(calculé à partir de tes valeurs)</span></div><table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%', maxWidth: 480 }}><thead><tr>{ap.cols.map(h => <th key={h} style={{ textAlign: 'left', padding: '4px 8px', borderBottom: `1.5px solid ${C.bord}` }}>{h}</th>)}</tr></thead><tbody>{ap.lignes.map((l, i) => <tr key={i}>{l.map((x, j) => <td key={j} style={{ padding: '3px 8px', borderBottom: `1px solid ${C.bord}` }}>{x}</td>)}</tr>)}</tbody></table></div>}
       {msg && <div role="alert" data-plan-msg style={{ marginTop: 10, background: '#fff1f0', border: '1px solid #f3b7b0', borderRadius: 10, padding: '8px 12px', fontSize: 14.5 }}>{msg}</div>}
       <button type="button" className="pc-btn" style={{ marginTop: 12 }} disabled={!complet} onClick={valider}>Préparer et mesurer{dur ? ` (${dur} min)` : ''}</button>
     </div>);
@@ -522,7 +522,7 @@ function Paillasse({ e, s, choix, onChoix }) {
   return (<div data-paillasse>
     {derniere && <div data-derniere role="status" style={{ fontSize: 14, color: C.doux, background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 10, padding: '7px 12px', marginBottom: 10 }}>📓 Dernière note : {derniere}</div>}
     {reprise && <button type="button" data-reprise onClick={() => onChoix(reprise)} className="pc-btn" style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 10 }}>▶ {reprise.t}</button>}
-    {conseil && <button type="button" data-conseil onClick={() => onChoix(conseil)} style={{ font: 'inherit', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', marginBottom: 10, borderRadius: 14, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}><span aria-hidden="true" style={{ fontSize: 22 }}>💬</span><span><b>Perdu·e, ou un doute ?</b> Demander conseil à un collègue ou à Mme Dubreuil</span></button>}
+    {conseil && <button type="button" data-conseil onClick={() => onChoix(conseil)} style={{ font: 'inherit', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', marginBottom: 10, borderRadius: 14, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}><span aria-hidden="true" style={{ fontSize: 22 }}><Pic n="chat"/></span><span><b>Perdu·e, ou un doute ?</b> Demander conseil à un collègue ou à Mme Dubreuil</span></button>}
     {pause && <button type="button" data-pause onClick={() => onChoix(pause)} style={{ font: 'inherit', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', marginBottom: 10, borderRadius: 14, border: `1.5px solid ${C.bord}`, background: '#fff', color: C.encre, cursor: 'pointer' }}><span aria-hidden="true" style={{ fontSize: 22 }}>☕</span><span><b>Prendre une pause de 10 minutes</b><span style={{ display: 'block', fontSize: 13.5, color: C.doux }}>Les appareils continuent de tourner pendant ce temps.</span></span></button>}
     <div style={{ background: 'linear-gradient(180deg,#e9eef3 0%,#dde5ec 100%)', borderRadius: 16, padding: '12px 8px 0', border: `1px solid ${C.bord}` }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(104px,1fr))', gap: 4 }}>
@@ -553,7 +553,7 @@ function FicheCorrection({ e }) {
   const fmt = v => v == null ? '—' : nf(v, Math.abs(v) < 10 ? 2 : 1);
   return (<section data-impression data-fiche-correction>
     <h4 style={{ margin: '20px 0 8px', fontSize: 17 }}>Fiche de correction{nom ? ` · ${nom}` : ''}</h4>
-    <button type="button" className="pc-btn pc-noprint" data-imprimer onClick={ev => imprimerFiche(ev.currentTarget.closest('[data-impression]'))} style={{ marginBottom: 12 }}>🖨️ Imprimer la fiche (ou l'enregistrer en PDF)</button>
+    <button type="button" className="pc-btn pc-noprint" data-imprimer onClick={ev => imprimerFiche(ev.currentTarget.closest('[data-impression]'))} style={{ marginBottom: 12 }}><Pic n="printer"/> Imprimer la fiche (ou l'enregistrer en PDF)</button>
     {ficheFormule(e) && (() => { const F = ficheFormule(e); return (<div style={{ border: `1px solid ${C.bord}`, borderLeft: `5px solid ${F.refus || F.aide ? C.ambre : C.vert}`, borderRadius: 10, padding: '10px 12px', margin: '8px 0', fontSize: 14.5, lineHeight: 1.5, breakInside: 'avoid', background: '#fff' }}>
       <div style={{ fontWeight: 700 }}>La formule du contretype ({F.tentatives} relecture{F.tentatives > 1 ? 's' : ''} par Mme Dubreuil{F.aide ? ', formule de départ donnée par un collègue' : ''})</div>
       <table style={{ width: '100%', borderCollapse: 'collapse', margin: '6px 0', fontSize: 14 }}><thead><tr style={{ textAlign: 'left', color: C.doux }}><th>Constituant</th><th>Ta formule</th><th>Référence</th></tr></thead>{F.lignes.map(([nomL, a, b, why]) => <tbody key={nomL} style={{ breakInside: 'avoid' }}><tr style={{ borderTop: `1px solid ${C.bord}` }}><td><b>{nomL}</b></td><td>{nf(a, 1)} g</td><td>{nf(b, 1)} g</td></tr><tr><td colSpan={3} style={{ color: C.doux, paddingBottom: 4 }}>{why}</td></tr></tbody>)}</table></div>); })()}
@@ -700,7 +700,7 @@ const CONSIGNES = [
 ];
 function ConsignesDubreuil() {
   return (<details data-consignes style={{ marginTop: 20, border: `1.5px dashed ${C.bord}`, borderRadius: 14, padding: '10px 14px', background: C.fond }}>
-    <summary style={{ cursor: 'pointer', fontWeight: 700, color: C.encre }}>📋 Consignes de Mme Dubreuil</summary>
+    <summary style={{ cursor: 'pointer', fontWeight: 700, color: C.encre }}><Pic n="clipboard"/> Consignes de Mme Dubreuil</summary>
     <div style={{ marginTop: 8 }}>{CONSIGNES.map(([k, v]) => <p key={k} style={{ margin: '8px 0', fontSize: 14.5, lineHeight: 1.55 }}><b>{k}.</b> {v}</p>)}</div>
   </details>);
 }
@@ -720,7 +720,7 @@ function FicheFormulation({ e, setEtat }) {
     <div style={{ fontSize: 14, color: C.doux, margin: '8px 0' }}>Note ici les pourcentages massiques au fur et à mesure que tu les trouves. Cette fiche est un bloc-notes : rien n'y est corrigé.</div>
     <table style={{ borderCollapse: 'collapse', fontSize: 15, width: '100%', maxWidth: 480 }}>
       <thead><tr><th style={{ textAlign: 'left', padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}>Constituant</th><th style={{ textAlign: 'right', padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}>% massique</th></tr></thead>
-      <tbody>{CONSTITUANTS_FICHE.flatMap(([id, nom]) => [<tr key={id}><td style={{ padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}><label htmlFor={`fp-${id}`}>{nom}</label> <button type="button" data-ampoule={id} aria-label={`Un conseil pour ${nom}`} aria-expanded={ampoule === id} onClick={() => setAmpoule(ampoule === id ? null : id)} style={{ background: ampoule === id ? '#fef3c7' : 'none', border: 'none', cursor: 'pointer', fontSize: 17, borderRadius: 8 }}>💡</button></td>
+      <tbody>{CONSTITUANTS_FICHE.flatMap(([id, nom]) => [<tr key={id}><td style={{ padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}><label htmlFor={`fp-${id}`}>{nom}</label> <button type="button" data-ampoule={id} aria-label={`Un conseil pour ${nom}`} aria-expanded={ampoule === id} onClick={() => setAmpoule(ampoule === id ? null : id)} style={{ background: ampoule === id ? '#fef3c7' : 'none', border: 'none', cursor: 'pointer', fontSize: 17, borderRadius: 8 }}><Pic n="bulb"/></button></td>
         <td style={{ padding: 2, border: `1px solid ${C.bord}`, background: '#fff', textAlign: 'right' }}><input id={`fp-${id}`} data-fp={id} inputMode="decimal" autoComplete="off" value={val[id] ?? ''} placeholder="?" onChange={ev => setEtat({ ...e, fichePct: { ...val, [id]: ev.target.value } })} style={{ width: 90, textAlign: 'right', font: 'inherit', padding: '6px 8px', border: `1px solid ${C.bord}`, borderRadius: 8 }} /></td></tr>,
         ...(ampoule === id ? [<tr key={id + 'a'}><td colSpan={2} data-ampoule-texte style={{ padding: '6px 10px', border: `1px solid ${C.bord}`, background: '#fffbeb', fontSize: 14, lineHeight: 1.5 }}>💡 {AMPOULES[id]}{(id === 'eth' || (id === 'coc' && e.fait.esLu)) && ['hub', 'formule'].includes(e.scene) && <div><button type="button" className="pc-btn2" data-pas-a-pas={id} onClick={() => setEtat(choisir(e, { vers: id === 'eth' ? 'eth1' : 'es_calc3', duree: 0 }))} style={{ marginTop: 6 }}>Faire ce calcul pas à pas</button></div>}</td></tr>] : [])])}
         <tr><td style={{ padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff', fontWeight: 700 }}>Total</td><td style={{ padding: '4px 10px', border: `1px solid ${C.bord}`, background: '#fff', textAlign: 'right' }}>{saisis.length ? `${nf(somme, 2)} %` : '100 %'}</td></tr></tbody>
@@ -751,7 +751,7 @@ export function SimulationHistoirePercutafeine() {
     <div style={cadre} data-percu="intro"><style>{STYLE}</style>
       <div style={{ background: 'linear-gradient(135deg,#0f4c5c,#0b2f3a)', color: '#fff', borderRadius: 16, padding: 'clamp(16px,4vw,28px)', marginBottom: 16 }}>
         <div style={{ fontSize: 12.5, letterSpacing: 2, color: '#7ef0d4', fontFamily: 'ui-monospace,monospace' }}>BTS MÉTIERS DE LA CHIMIE · HISTOIRE À CHOIX</div>
-        <h2 style={{ margin: '8px 0 10px', fontSize: 'clamp(26px,6vw,38px)', color: '#fff', lineHeight: 1.15 }}>🧴 Contre-typer la Percutaféine</h2>
+        <h2 style={{ margin: '8px 0 10px', fontSize: 'clamp(26px,6vw,38px)', color: '#fff', lineHeight: 1.15 }}><Pic n="bottle"/> Contre-typer la Percutaféine</h2>
         <p style={{ margin: 0, lineHeight: 1.6, maxWidth: 640, color: '#d7eef2' }}>Tu es technicien·ne de R&amp;D. Pendant une journée de TP (8 h – 17 h), tu retrouves la formule d'un gel à la caféine, tu en fabriques 200 g, puis tu contrôles sa qualité.</p>
       </div>
       <div className="pc-grille" style={{ marginBottom: 14 }}>
@@ -792,7 +792,7 @@ export function SimulationHistoirePercutafeine() {
         {e.f.corrige && <div data-corrige role="status" style={{ background: '#fef3c7', border: '1px solid #f5d98a', borderRadius: 12, padding: '9px 13px', fontSize: 14.5, margin: '8px 0' }}>🤝 {e.f.corrige}</div>}
         <Dialogue sc={sc} paragraphes={paragraphes} p={p} e={e} lecture={lecture}>
         {sc.fiches && <FichesPercutafeine ids={e.scene === 'docs' ? docsDe(e) : sc.fiches} ouvert={e.scene === 'docs'} />}
-        {!fin && !['hub', 'docs', 'intro', 'intro2'].includes(e.scene) && (() => { const autres = docsDe(e).filter(d => !(sc.fiches || []).includes(d)); return autres.length ? <details data-dossier style={{ margin: '12px 0', background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 12, padding: '8px 14px' }}><summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}>📄 Dossier du TP : notice, fiches techniques, modes opératoires</summary><FichesPercutafeine ids={autres} /></details> : null; })()}
+        {!fin && !['hub', 'docs', 'intro', 'intro2'].includes(e.scene) && (() => { const autres = docsDe(e).filter(d => !(sc.fiches || []).includes(d)); return autres.length ? <details data-dossier style={{ margin: '12px 0', background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 12, padding: '8px 14px' }}><summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}><Pic n="file"/> Dossier du TP : notice, fiches techniques, modes opératoires</summary><FichesPercutafeine ids={autres} /></details> : null; })()}
         {sc.formule && <div data-relation style={{ margin: '12px 0', background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 12, padding: '8px 12px', overflowX: 'auto' }}>{FORMULES[sc.formule]}</div>}
         {sc.video && <figure data-video style={{ margin: '12px 0' }}><video controls playsInline preload="metadata" aria-label={sc.video.legende} src={`${import.meta.env.BASE_URL}${sc.video.src}`} style={{ width: '100%', maxWidth: 520, maxHeight: '60vh', display: 'block', margin: '0 auto', borderRadius: 14, background: '#0f2430', boxShadow: '0 6px 18px rgba(0,0,0,.2)' }} /><figcaption style={{ fontSize: 13, color: C.doux, textAlign: 'center', marginTop: 6 }}>{sc.video.legende}</figcaption></figure>}
         {vis.map((v, i) => <Visuel key={i} v={v} />)}

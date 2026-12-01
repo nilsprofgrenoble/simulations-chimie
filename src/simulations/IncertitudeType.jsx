@@ -195,7 +195,7 @@ export function SimulationIncertitudeType() {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           <button onClick={() => setK(1)} style={stylePetitBouton(k === 1, COULEUR)}>± u</button>
           <button onClick={() => setK(2)} style={stylePetitBouton(k === 2, COULEUR)}>± 2u</button>
-          <button onClick={() => setGraine(g => g + 1)} style={stylePetitBouton(false)}>🎲 Refaire</button>
+          <button onClick={() => setGraine(g => g + 1)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Refaire</button>
         </div>) : null}
     </div>);
   const reglages = (

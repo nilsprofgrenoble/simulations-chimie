@@ -236,10 +236,10 @@ function VoletDefi({ defi, setDefi, changerType }) {
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {Object.entries(TITRES_DEFIS).map(([t, l]) =>
-          <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}
+          <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}
       </div>
       {defi.type === 'frottement' && <>
-        {titre('🎯 Défi : les charges après frottement')}
+        {titre(<><Pic n="target"/>Défi : les charges après frottement</>)}
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.55 }}>
           Une tige <strong>{TIGES[defi.tige].nom}</strong> vient d’être frottée avec un tissu. Observez sur le dessin les électrons qui ont changé de corps
           (au départ, chaque corps compte 8 charges + et 8 charges −). Donnez la charge de la tige et celle du tissu, en unités de e (avec le signe).</div>
@@ -248,7 +248,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         </div>
       </>}
       {defi.type === 'interaction' && <>
-        {titre('🎯 Défi : quel est le signe de la tige ?')}
+        {titre(<><Pic n="target"/>Défi : quel est le signe de la tige ?</>)}
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.55 }}>
           Une paille chargée <strong>{defi.paille > 0 ? 'positivement' : 'négativement'}</strong> peut rouler sur deux barres de verre. On en approche une tige frottée dont on ne connaît pas la charge
           (charges cachées). Rapprochez la tige avec le curseur et observez la paille. Quel est le signe de la charge de la tige ?</div>
@@ -258,7 +258,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {choix('mvt', [['gagne', 'gagné'], ['perdu', 'perdu']])}
       </>}
       {defi.type === 'influence' && <>
-        {titre('🎯 Défi : prédire les quatre étapes')}
+        {titre(<><Pic n="target"/>Défi : prédire les quatre étapes</>)}
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.55 }}>
           Une tige frottée <strong>chargée {s > 0 ? 'positivement' : 'négativement'}</strong> est approchée d’une boule d’aluminium neutre suspendue à un fil, puis mise en contact avec elle,
           puis écartée. <em>Prédisez</em> avant de regarder : l’expérience ne s’affiche qu’après votre réponse.</div>
@@ -272,7 +272,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {choix('q4', [['attr', 's’attirent'], ['rep', 'se repoussent'], ['aucune', 'n’interagissent pas']])}
       </>}
       {defi.type === 'electroscope' && <>
-        {titre('🎯 Défi : les feuilles de l’électroscope')}
+        {titre(<><Pic n="target"/>Défi : les feuilles de l’électroscope</>)}
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.55 }}>
           On approche d’un électroscope neutre une tige frottée <strong>chargée {s > 0 ? 'positivement' : 'négativement'}</strong> (sans contact). Puis on touche la sphère avec la tige et on l’éloigne.
           Enfin, on approche de l’électroscope une tige de <strong>signe opposé</strong>. <em>Prédisez avant de regarder.</em></div>

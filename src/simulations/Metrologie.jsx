@@ -377,7 +377,7 @@ export function SimulationMetrologie() {
         Erreur systématique{SCENARIOS[scId].biaisTxt ? ` : ${SCENARIOS[scId].biaisTxt}` : ' (aucune pour cette mesure)'}</label>
       <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 14, color: KIT.txt, marginBottom: 8 }}>
         <input type="checkbox" checked={abOn} onChange={e => setAbOn(e.target.checked)}/> Un groupe a un incident ({SCENARIOS[scId].aberrante.cause})</label>
-      <button onClick={() => setTirage(t => t + 1)} style={styleBouton(false)}>🎲 Une autre classe</button>
+      <button onClick={() => setTirage(t => t + 1)} style={styleBouton(false)}><Pic n="puzzle"/> Une autre classe</button>
     </>
   );
   // ── Exploration : les résultats de ma classe ──
@@ -448,7 +448,7 @@ export function SimulationMetrologie() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={defi.reps[q.id] || ''} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const v = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.aff}</div>}
             </div>

@@ -67,7 +67,7 @@ function GrapheLecture({ g, reticule, marques }) {
 }
 
 const Verdict = ({ ok, children }) => (
-  <div role="status" style={{ fontSize: 14, marginTop: 6, fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? '✅ ' : '❌ '}{children}</div>
+  <div role="status" style={{ fontSize: 14, marginTop: 6, fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{children}</div>
 );
 const Correction = ({ children }) => (
   <div style={{ fontSize: 13.5, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', color: KIT.txt }}>{children}</div>
@@ -157,7 +157,7 @@ export function ExerciceGraphique({ id, entete, navigation }) {
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         {navigation}
-        <button onClick={() => charger(choix)} style={stylePetitBouton(false)}>🎲 Nouveau graphique</button>
+        <button onClick={() => charger(choix)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouveau graphique</button>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10 }}>Compétence travaillée : <b>S’approprier</b> — identifier grandeurs, unités et échelles, lire des valeurs (parfois dans une autre unité que celle de l’axe), interpréter l’allure d’une courbe.</div>
       <div className="atg-l1">

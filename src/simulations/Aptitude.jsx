@@ -545,7 +545,7 @@ export function SimulationAptitude() {
                 {montrerComparaison && Object.keys(FORMULES).filter(k => k !== formuleActive).map(k => {
                   const zk = tousZ[k][i], ck = categorie(zk);
                   if ((k === 'iso' && !passe('iso')) || zCache) return <td key={k} style={cellule}>{k === 'iso' ? '?' : fmt(zk, 2)}</td>;
-                  return <td key={k} style={{ ...cellule, color: ck.color }}>{fmt(zk, 2)}{ck.cle !== c.cle && <span title="classement différent"> ⚠</span>}</td>;
+                  return <td key={k} style={{ ...cellule, color: ck.color }}>{fmt(zk, 2)}{ck.cle !== c.cle && <span title="classement différent"> <Pic n="warn"/></span>}</td>;
                 })}
               </tr>
             );
@@ -554,7 +554,7 @@ export function SimulationAptitude() {
       </table>
       {enGuide && etape === idx('classer') && <div style={{ marginTop: 6 }}>
         <button onClick={() => setClassesVerif(true)} style={stylePetitBouton(true, '#16a34a')}>Vérifier le classement</button>
-        {classesVerif && <span style={{ marginLeft: 8 }}>{classesOk ? '✅ Classement juste' : '❌ Au moins un laboratoire est mal classé'}</span>}
+        {classesVerif && <span style={{ marginLeft: 8 }}>{classesOk ? <><Pic n="ok"/>Classement juste</> : <><Pic n="ko"/>Au moins un laboratoire est mal classé</>}</span>}
       </div>}
       {montrerComparaison && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}><Pic n="warn"/>: le classement change avec cette formule. Seuils de la norme ISO : |z| ≤ 2 satisfaisant (le document « Repères pour la formation » classe z = 2 exactement en « discutable »).</div>}
     </div>
@@ -565,7 +565,7 @@ export function SimulationAptitude() {
         {listeAlertes.map((a, k) => (
           <div key={k} style={{ fontSize: 13.5, lineHeight: 1.5, marginBottom: 6, padding: '6px 8px', borderRadius: 6,
             background: a.niveau === 'fort' ? '#fee2e2' : a.niveau === 'moyen' ? '#fef3c7' : '#f1f5f9', color: KIT.txt }}>
-            {a.niveau === 'fort' ? '⚠️ ' : a.niveau === 'moyen' ? '⚠️ ' : 'ℹ️ '}{a.t}</div>
+            {a.niveau === 'fort' ? <><Pic n="warn"/></> : a.niveau === 'moyen' ? <><Pic n="warn"/></> : <><Pic n="info"/></>}{a.t}</div>
         ))}
         {enGuide && vu('suivi') && <div style={{ marginTop: 8, ...cadre('suivi') }}><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Suivi d'un laboratoire : z-score sur six campagnes</div><VueSuivi/></div>}
       </Section>
@@ -590,7 +590,7 @@ export function SimulationAptitude() {
           <button onClick={() => setXptMode('consensus')} style={stylePetitBouton(xptMode === 'consensus', '#0b4f94')}>x_pt : consensus (médiane)</button>
         </div>
       </>}
-      <button onClick={() => setTirage(t => t + 1)} style={styleBouton(false)}>🎲 Une autre campagne</button>
+      <button onClick={() => setTirage(t => t + 1)} style={styleBouton(false)}><Pic n="puzzle"/> Une autre campagne</button>
     </>
   ) : jeuActif === 'reperes' ? (
     <>
@@ -643,7 +643,7 @@ export function SimulationAptitude() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const val = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: val } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.aff}</div>}
             </div>

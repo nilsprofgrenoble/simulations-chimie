@@ -185,7 +185,7 @@ export function Simulation5({ naviguer }) {
       texte: <>La régulation TOR utilise deux <strong>seuils</strong> de hauteur : le seuil haut (à ne pas dépasser : le haut du réservoir, 36 m) et le
         seuil bas (le fond du réservoir, 30 m). Les courbes et les réglages sont apparus. Au départ, les seuils sont réglés sur 31 et 33 m : le
         réservoir est mal utilisé. Réglez le seuil bas sur <strong>30 m</strong> et le seuil haut sur <strong>36 m</strong>, et regardez les courbes changer.</>,
-      tache: { type: 'action', ok: seuilsOk, consigne: `Seuil bas : ${fmt(hBas, 1)} m ${Math.abs(hBas - 30) < 0.05 ? '✅' : '⬜'}   Seuil haut : ${fmt(hHaut, 1)} m ${Math.abs(hHaut - 36) < 0.05 ? '✅' : '⬜'}` } },
+      tache: { type: 'action', ok: seuilsOk, consigne: `Seuil bas : ${fmt(hBas, 1)} m ${Math.abs(hBas - 30) < 0.05 ? <><Pic n="ok"/></> : '⬜'}   Seuil haut : ${fmt(hHaut, 1)} m ${Math.abs(hHaut - 36) < 0.05 ? <><Pic n="ok"/></> : '⬜'}` } },
     { titre: 'Le débit de la pompe', focus: ['pompe'], retenirTitre: 'À RETENIR : LA RÉGULATION TOUT-OU-RIEN', retenir: <FicheTOR/>,
       texte: <>Lisez la courbe verte du débit de la pompe (en bas) : quand la pompe tourne, elle fonctionne à son débit maximal.</>,
       tache: { type: 'num', q: <>Débit maximal de la pompe Q<sub>v,pompe,MAX</sub></>, unite: 'm³/h', vrai: Qmax, tol: 0.02,
@@ -444,7 +444,7 @@ export function Simulation5({ naviguer }) {
                   onChange={x => { const v = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 120 }}/>
                 <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Valeur attendue : {sci(q.vrai)} {q.unite}</div>}
             </div>
@@ -462,12 +462,12 @@ export function Simulation5({ naviguer }) {
         <IndiceDefi cache={!!(defi.valide && defi.valide.medaille)}>Augmentez K<sub>p</sub> pour réduire l’écart, puis diminuez T<sub>i</sub> pour que l’écart statique disparaisse plus vite, sans faire osciller le niveau.</IndiceDefi>
         <div><button onClick={() => {
           const sain = sim.perdu <= 20 && sim.penurie <= 1, e = sim.ecartMax;
-          const medaille = !sain || e == null ? null : e <= 0.2 ? '🥇 or' : e <= 0.3 ? '🥈 argent' : e <= 0.5 ? '🥉 bronze' : null;
+          const medaille = !sain || e == null ? null : e <= 0.2 ? <><Pic n="medal"/>or</> : e <= 0.3 ? <><Pic n="medal"/>argent</> : e <= 0.5 ? '🥉 bronze' : null;
           noterDefi(!!medaille);
           setDefi(d => ({ ...d, valide: { ecart: e, sain, medaille, meilleure: d.valide && d.valide.ecart != null ? Math.min(d.valide.meilleure ?? 9, e) : e } }));
         }} style={styleBouton(true, '#16a34a')}>✓ Valider mon réglage</button></div>
         {defi.valide && <div style={{ fontSize: 14.5, fontWeight: 700, color: defi.valide.medaille ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>
-          {!defi.valide.sain ? '❌ Le réservoir déborde ou se vide : ce réglage n’est pas acceptable.'
+          {!defi.valide.sain ? <><Pic n="ko"/>Le réservoir déborde ou se vide : ce réglage n’est pas acceptable.</>
             : defi.valide.medaille ? `✅ Médaille ${defi.valide.medaille} : écart maximal de ${fmt(defi.valide.ecart, 2)} m.${defi.valide.medaille.includes('or') ? ' Bravo ! 🎉' : ' Pouvez-vous faire mieux ?'}`
               : `❌ Écart maximal de ${fmt(defi.valide.ecart, 2)} m : c’est trop. Essayez d’augmenter Kp, ou de réduire Ti… sans faire osciller.`}
           {defi.valide.meilleure != null && <div style={{ fontSize: 13, fontWeight: 400, color: KIT.txt2 }}>Votre meilleur écart sur ce défi : {fmt(defi.valide.meilleure, 2)} m</div>}

@@ -332,7 +332,7 @@ export function SimulationDosageEtalonnage() {
     { id: 'gamme', titre: 'Concevoir la gamme', focus: ['gamme'],
       texte: <>Dans le cadre « Ma gamme », la gamme affichée n'est qu'un point de départ : à vous de choisir le nombre d'étalons et le volume prélevé pour chacun (changez au moins une valeur). Les vérifications s'affichent en direct : il faut
         encadrer les {fmt(cInjAtt, 2)} mg/L attendus, de préférence vers le milieu de la gamme.</>,
-      tache: { type: 'action', ok: verif.valide && gammeChoisie, consigne: !gammeChoisie ? 'Construisez votre gamme : changez au moins un volume ou le nombre d’étalons.' : verif.valide ? '✅ Gamme valide' : 'Corrigez la gamme jusqu’à ce que toutes les vérifications passent.' } },
+      tache: { type: 'action', ok: verif.valide && gammeChoisie, consigne: !gammeChoisie ? 'Construisez votre gamme : changez au moins un volume ou le nombre d’étalons.' : verif.valide ? <><Pic n="ok"/>Gamme valide</> : 'Corrigez la gamme jusqu’à ce que toutes les vérifications passent.' } },
     { id: 'repetitions', titre: 'Les répétitions', focus: ['gamme'],
       retenirTitre: 'À RETENIR : PRÉPARER LA GAMME D’ÉTALONS',
       retenir: <>
@@ -349,7 +349,7 @@ export function SimulationDosageEtalonnage() {
         {puces(<>Deux injections de la <strong>même fiole</strong> ne mesurent que la <strong>répétabilité de l’injection</strong> : l’erreur de préparation est commune.</>, <>Des <strong>fioles indépendantes</strong> contiennent toutes les sources de variabilité (préparation et mesure) : indispensables pour valider la linéarité.</>)}
       </>,
       texte: <>Cliquez sur « Préparer et mesurer (même fiole injectée deux fois) », comme dans l'activité du collègue.</>,
-      tache: { type: 'action', ok: !!mes.injection, consigne: mes.injection ? '✅ Gamme mesurée' : 'Mesurez la gamme.' } },
+      tache: { type: 'action', ok: !!mes.injection, consigne: mes.injection ? <><Pic n="ok"/>Gamme mesurée</> : 'Mesurez la gamme.' } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : L’ORDRE DE GRANDEUR ATTENDU',
       retenir: <>
@@ -387,7 +387,7 @@ export function SimulationDosageEtalonnage() {
       texte: <>Le test de Fisher compare les écarts à la droite à la dispersion des répétitions. Si F &gt; F<sub>critique</sub>, les écarts à la droite sont trop grands
         pour être dus au hasard : la linéarité est rejetée. Mesurez maintenant la gamme avec « deux fioles indépendantes », et comparez les deux tests.
         Dans l'activité du collègue (une fiole injectée deux fois), on trouve F = 13,9 pour F<sub>critique</sub> = 4,53.</>,
-      tache: { type: 'action', ok: !!mes.injection && !!mes.fioles, consigne: mes.fioles ? '✅ Les deux modes sont mesurés' : 'Mesurez aussi avec deux fioles indépendantes.' } },
+      tache: { type: 'action', ok: !!mes.injection && !!mes.fioles, consigne: mes.fioles ? <><Pic n="ok"/>Les deux modes sont mesurés</> : 'Mesurez aussi avec deux fioles indépendantes.' } },
     { id: 'fisherSens', titre: 'Que vaut le test ?', focus: ['stats'],
       texte: <>Comparez le test de Fisher dans les deux cas (boutons « Afficher » au-dessus de l'exploitation).</>,
       tache: { type: 'qcm', q: 'Pourquoi le test n’est-il valable qu’avec des fioles indépendantes ?',
@@ -400,7 +400,7 @@ export function SimulationDosageEtalonnage() {
         {puces(<>Si F &gt; F<sub>critique</sub>, les écarts à la droite sont trop grands pour être dus au hasard : la linéarité est rejetée (risque de 5 %).</>, <>Le test n’est valable qu’avec des <strong>fioles indépendantes</strong> : avec la même fiole, il rejette à tort.</>)}
       </>,
       texte: <>Dans le cadre « L'échantillon de crème », choisissez la dilution B (la plus précise, étape 5), puis cliquez sur « Préparer et injecter l'échantillon » (deux injections).</>,
-      tache: { type: 'action', ok: !!mes.ech, consigne: mes.ech ? '✅ Échantillon mesuré' : 'Mesurez l’échantillon.' } },
+      tache: { type: 'action', ok: !!mes.ech, consigne: mes.ech ? <><Pic n="ok"/>Échantillon mesuré</> : 'Mesurez l’échantillon.' } },
     { id: 'cEch', titre: 'La concentration injectée', focus: ['stats'],
       texte: <>On utilise la droite : C = frac(A − b|a), avec A la moyenne des deux injections{echMoy != null ? ` (${fmt(echMoy, 2)})` : ''}{reg ? `, et a = ${fmt(reg.a, 3)}, b = ${fmt(reg.b, 3)} (droite d'étalonnage, lue dans « Exploitation »)` : ''}.</>,
       tache: { type: 'num', q: 'Concentration de caféine dans la solution injectée', unite: 'mg/L', vrai: cInj ?? NaN, tol: 0.01, affiche: v => fmt(v, 3),
@@ -499,11 +499,11 @@ export function SimulationDosageEtalonnage() {
           </table>
         </div>
         <div style={{ marginTop: 8 }}>
-          {verif.L.map((l, k) => <div key={k} style={{ fontSize: 13.5, color: KIT.txt, marginBottom: 3 }}>{l.ok === true ? '✅' : l.ok === false ? '❌' : 'ℹ️'} {!passe('cInj') && l.t.startsWith("L'échantillon attendu") ? l.t.replace(/\([^)]*mg\/L\)/, '(? mg/L)') : l.t}</div>)}
+          {verif.L.map((l, k) => <div key={k} style={{ fontSize: 13.5, color: KIT.txt, marginBottom: 3 }}>{l.ok === true ? <><Pic n="ok"/></> : l.ok === false ? <><Pic n="ko"/></> : <><Pic n="info"/></>} {!passe('cInj') && l.t.startsWith("L'échantillon attendu") ? l.t.replace(/\([^)]*mg\/L\)/, '(? mg/L)') : l.t}</div>)}
         </div>
         {vu('mesurer') && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
           <button onClick={() => mesurer('injection')} disabled={!verif.valide} style={{ ...styleBouton(verif.valide, '#2563eb'), opacity: verif.valide ? 1 : 0.5 }}><Pic n="testtube"/>Préparer et mesurer (même fiole mesurée deux fois)</button>
-          {vu('fisher') && <button onClick={() => mesurer('fioles')} disabled={!verif.valide} style={{ ...styleBouton(verif.valide, '#7c3aed'), opacity: verif.valide ? 1 : 0.5 }}>🧪🧪 Préparer et mesurer (deux fioles indépendantes)</button>}
+          {vu('fisher') && <button onClick={() => mesurer('fioles')} disabled={!verif.valide} style={{ ...styleBouton(verif.valide, '#7c3aed'), opacity: verif.valide ? 1 : 0.5 }}><Pic n="testtube"/><Pic n="testtube"/> Préparer et mesurer (deux fioles indépendantes)</button>}
         </div>}
         {!verif.valide && vu('mesurer') && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Corrigez la gamme pour pouvoir la préparer.</div>}
       </Section>
@@ -562,7 +562,7 @@ export function SimulationDosageEtalonnage() {
             </ul></div>}
         </div>}
         {!enGuide && !enDefi && <div style={{ marginTop: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={exporterPDF} disabled={pdfEnCours} style={styleBouton(true, '#0b4f94')}>{pdfEnCours ? '⏳ Création du PDF…' : '📄 Exporter le rapport (PDF)'}</button>
+          <button onClick={exporterPDF} disabled={pdfEnCours} style={styleBouton(true, '#0b4f94')}>{pdfEnCours ? <><Pic n="stopwatch"/>Création du PDF…</> : <><Pic n="file"/>Exporter le rapport (PDF)</>}</button>
           {pdfErreur && <span style={{ fontSize: 12.5, color: '#b91c1c' }}>{pdfErreur}</span>}</div>}
       </Section>
     </div>
@@ -636,10 +636,10 @@ export function SimulationDosageEtalonnage() {
         const okCalc = proche(lireNombre(defi.rep), pourcent, 0.02);
         const couvre = verif.cMin <= 0.02 * CREME.m * 10 && verif.cMax >= 0.06 * CREME.m * 10;
         return <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.55, background: 'white', border: `1px solid ${KIT.bord}`, borderRadius: 6, padding: '6px 8px' }}>
-          {okCalc ? '✅' : '❌'} Calcul : votre gamme et votre mesure donnent {fmt(pourcent, 2)} %.<br/>
-          {Math.abs(pourcent - defi.teneur) / defi.teneur <= 0.05 ? '✅' : '⚠️'} Teneur réelle : {fmt(defi.teneur, 1)} % (écart de {fmt(Math.abs(pourcent - defi.teneur) / defi.teneur * 100, 1)} %).<br/>
-          {couvre ? '✅ Votre gamme couvre toute la plage possible.' : '⚠️ Votre gamme ne couvre pas toute la plage possible (de 0,47 à 1,40 mg/L) : avec une autre crème, vous auriez dû extrapoler.'}<br/>
-          {mes.actif === 'fioles' ? '✅ Répétitions indépendantes : le test de Fisher est interprétable.' : '⚠️ Répétitions sur la même fiole : le test de Fisher n’est pas fiable.'}
+          {okCalc ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} Calcul : votre gamme et votre mesure donnent {fmt(pourcent, 2)} %.<br/>
+          {Math.abs(pourcent - defi.teneur) / defi.teneur <= 0.05 ? <><Pic n="ok"/></> : <><Pic n="warn"/></>} Teneur réelle : {fmt(defi.teneur, 1)} % (écart de {fmt(Math.abs(pourcent - defi.teneur) / defi.teneur * 100, 1)} %).<br/>
+          {couvre ? <><Pic n="ok"/>Votre gamme couvre toute la plage possible.</> : <><Pic n="warn"/>Votre gamme ne couvre pas toute la plage possible (de 0,47 à 1,40 mg/L) : avec une autre crème, vous auriez dû extrapoler.</>}<br/>
+          {mes.actif === 'fioles' ? <><Pic n="ok"/>Répétitions indépendantes : le test de Fisher est interprétable.</> : <><Pic n="warn"/>Répétitions sur la même fiole : le test de Fisher n’est pas fiable.</>}
         </div>;
       })()}
       <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Une autre crème</button>

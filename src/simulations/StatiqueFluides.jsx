@@ -293,7 +293,7 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const val = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [qu.id]: val } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{qu.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff} {qu.unite}</div>}
               {!ok && qu.indice && <IndiceDefi>{qu.indice}</IndiceDefi>}
@@ -472,7 +472,7 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
 
       {/* ── RÉCIPIENT INCONNU ── */}
       {vu('inconnu') && <Apparait style={{ ...styleBoite, ...cadre('cuve') }}>
-        <Section titre={<>Récipient inconnu : quelle est la hauteur d'eau ? {!enGuide && <span style={{ fontWeight: 400, color: '#b45309' }}>(⚠ à n’ouvrir qu’après le défi : l’ouvrir peut révéler ses réponses)</span>}</>}
+        <Section titre={<>Récipient inconnu : quelle est la hauteur d'eau ? {!enGuide && <span style={{ fontWeight: 400, color: '#b45309' }}>(<Pic n="warn"/> à n’ouvrir qu’après le défi : l’ouvrir peut révéler ses réponses)</span>}</>}
           ouvert={recipOuv || enGuide} onBascule={() => setRecipOuv(o => !o)}>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <div style={{ flex: '1 1 250px', maxWidth: 330 }}>{schemaCuve}</div>
@@ -484,7 +484,7 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               <button onClick={() => setZCm(HC_CM)} style={stylePetitBouton(false, '#0369a1')}>⬇ Placer au fond</button>
-              {!enGuide && <button onClick={() => setRevele(r => !r)} style={stylePetitBouton(revele, '#64748b')}>{revele ? '🙈 Cacher le niveau' : '👁 Révéler le niveau'}</button>}
+              {!enGuide && <button onClick={() => setRevele(r => !r)} style={stylePetitBouton(revele, '#64748b')}>{revele ? '🙈 Cacher le niveau' : <><Pic n="eye"/>Révéler le niveau</>}</button>}
               {!enGuide && <button onClick={() => { setHinc(Math.round((0.15 + Math.random() * 0.4) * 100) / 100); setRevele(false); setZCm(0); }} style={stylePetitBouton(false, '#64748b')}><Pic n="refresh"/>Autre récipient</button>}
             </div>
             {(!enGuide || passe('lireP')) && <div style={{ fontSize: 13.5, color: TXT, lineHeight: 1.6 }}>

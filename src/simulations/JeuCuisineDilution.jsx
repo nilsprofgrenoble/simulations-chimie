@@ -4,6 +4,7 @@ import { LaboScene, STYLE_LABO } from "./LaboScene";
 import { chapitresDuJeu, allerChapitre } from "../chapitres";
 import { jeuDebut, jeuScore } from "./jeuxScores";
 import { Frac, avecIndices } from "../commun";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  SIM 291 : URGENCE AU LABO — DILUTIONS (jeu, 2GT → 1G). Scénario : le ballon de réaction sous la paillasse s'emballe ; avant l'explosion,
@@ -63,10 +64,10 @@ export function SimulationCuisineDilution({ naviguer }) {
     <div style={{ maxWidth: 940, margin: '0 auto', color: C.texte, fontFamily: 'Inter, system-ui, sans-serif', textAlign: 'left' }}>
       <style>{STYLE}</style>
       <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-        <h1 style={{ margin: 0, font: `800 28px ${TITRE}`, color: C.bleu }}>🧪 Urgence au labo</h1>
+        <h1 style={{ margin: 0, font: `800 28px ${TITRE}`, color: C.bleu }}><Pic n="testtube"/> Urgence au labo</h1>
         <span style={{ color: C.doux, fontSize: 14.5 }}>Dilutions sous pression</span>
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {chap && naviguer && <button type="button" className="ul-btn" onClick={() => allerChapitre(naviguer, chap.id)}>📚 Chapitre et exercices</button>}
+          {chap && naviguer && <button type="button" className="ul-btn" onClick={() => allerChapitre(naviguer, chap.id)}><Pic n="book"/> Chapitre et exercices</button>}
           {ecran && <button type="button" className="ul-btn" onClick={() => setEcran(null)}>← Missions</button>}
         </span>
       </header>
@@ -182,7 +183,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="ul-grand" onClick={() => setPhase('jeu')}>{detente ? 'Commencer ▶' : 'Démarrer le compte à rebours ▶'}</button>
-            <button type="button" className="ul-btn" onClick={ouvrirCalculatrice}>🧮 Calculatrice</button>
+            <button type="button" className="ul-btn" onClick={ouvrirCalculatrice}><Pic n="abacus"/> Calculatrice</button>
           </div>
         </section>
       </div>);
@@ -195,7 +196,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
         {scene}
         <section className="ul-pop" style={{ ...carte, marginTop: 10, borderColor: gagne ? '#16a34a' : '#dc2626' }}>
           <div style={{ font: `800 22px ${TITRE}`, color: gagne ? '#14532d' : '#991b1b' }}>
-            {gagne ? '✅ Réaction maîtrisée !' : '💥 Pas assez de solutions…'} {gagne && !detente && <span style={{ color: C.ambre }}>{'★'.repeat(et)}{'☆'.repeat(3 - et)}</span>}
+            {gagne ? <><Pic n="ok"/>Réaction maîtrisée !</> : <><Pic n="boom"/>Pas assez de solutions…</>} {gagne && !detente && <span style={{ color: C.ambre }}>{'★'.repeat(et)}{'☆'.repeat(3 - et)}</span>}
           </div>
           <p style={{ fontSize: 16, margin: '8px 0' }}>{ok} solution{ok > 1 ? 's' : ''} réussie{ok > 1 ? 's' : ''} sur {cmds.length}{!detente && gagne ? <> · il restait {mmss(reste)}</> : null}.</p>
           <div style={{ background: '#eef5fc', borderRadius: 14, padding: '10px 14px', fontSize: 14.5, lineHeight: 1.65 }}>
@@ -220,7 +221,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', margin: '10px 0 8px', fontSize: 14.5 }}>
         <b>Mission {service.id} · {service.nom}</b>
         <span style={{ color: C.doux }}>Solution {i + 1} / {cmds.length}</span>
-        <button type="button" className="ul-btn" style={{ marginLeft: 'auto', minHeight: 38 }} onClick={ouvrirCalculatrice}>🧮 Calculatrice</button>
+        <button type="button" className="ul-btn" style={{ marginLeft: 'auto', minHeight: 38 }} onClick={ouvrirCalculatrice}><Pic n="abacus"/> Calculatrice</button>
       </div>
 
       {/* bon de commande */}
@@ -251,7 +252,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
               </div>);
           })}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
-            <button type="button" className="ul-grand" disabled={!complet} onClick={servir}>Verser dans le ballon 🧪</button>
+            <button type="button" className="ul-grand" disabled={!complet} onClick={servir}>Verser dans le ballon <Pic n="testtube"/></button>
             {etapes.length < service.etapesMax && <button type="button" className="ul-btn" onClick={() => setEtapes(es => [...es, { p: null, f: null }])}>＋ Ajouter une étape (dilution en deux temps)</button>}
             <button type="button" className="ul-btn" disabled={indices >= 2} onClick={() => { setIndices(n => n + 1); if (!detente) perdre(COUT_INDICE); }} style={{ marginLeft: 'auto' }}>💡 Indice{detente ? '' : ` (−${COUT_INDICE} s)`}</button>
           </div>
@@ -266,7 +267,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
           </div>}
         </section>)}
 
-      {phase === 'verse' && <div aria-live="polite" className="ul-pop" style={{ ...carte, borderColor: '#16a34a', background: '#ecfdf3', fontWeight: 800 }}>🧪 Tu verses la solution dans le ballon…</div>}
+      {phase === 'verse' && <div aria-live="polite" className="ul-pop" style={{ ...carte, borderColor: '#16a34a', background: '#ecfdf3', fontWeight: 800 }}><Pic n="testtube"/> Tu verses la solution dans le ballon…</div>}
 
       {phase === 'ok' && !boom && (
         <section className="ul-pop" aria-live="polite" style={{ ...carte, background: '#ecfdf3', borderColor: '#16a34a' }}>
@@ -278,7 +279,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
 
       {(phase === 'rate' || (boom && phase !== 'fin')) && (
         <section className="ul-pop" aria-live="polite" style={{ ...carte, background: '#fef2f2', borderColor: C.rouge }}>
-          <div style={{ fontWeight: 800, fontSize: 18, color: '#991b1b' }}>{boom ? '💥 Le ballon a explosé… trop tard !' : '😕 Solution ratée'}</div>
+          <div style={{ fontWeight: 800, fontSize: 18, color: '#991b1b' }}>{boom ? <><Pic n="boom"/>Le ballon a explosé… trop tard !</> : '😕 Solution ratée'}</div>
           {sol && <>
             <p style={{ margin: '6px 0 0', fontSize: 14.5 }}>Une préparation possible :</p>
             <Recap cmd={cmd} etapes={sol} />

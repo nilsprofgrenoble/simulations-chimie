@@ -310,7 +310,7 @@ export function SimulationTitragePotentiometrique() {
         {(enDefi) && <button onClick={declarer} style={styleBouton(true, ORANGE_GUIDE)}><Pic n="target"/>C’est l’équivalence !</button>}
         <button onClick={nouveauDosage} style={styleBouton(false)}>↺ Nouveau dosage</button>
       </div>
-      {declare && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? '✅ ' : '❌ '}{avecIndices(declare.msg)}</div>}
+      {declare && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{avecIndices(declare.msg)}</div>}
     </div>);
   const mesures = (
     <div style={styleBoite}>

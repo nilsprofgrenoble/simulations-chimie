@@ -3,6 +3,7 @@ import { KIT, styleBouton, styleBoite } from "../commun";
 import { useSession, estProf } from "../serveur";
 import { JEUX_VISIBLES, JEUX_PUBLICS } from "./jeuxVisibles";
 import { Emo } from "../Pictos";
+import { Pic } from "../Pictos";
 
 // Les jeux « hors menu ».
 // Côté professeur : cartes avec lien direct. Côté élève : champ « code du jeu » (le code est donné par le professeur).
@@ -24,7 +25,7 @@ function JeuxProfCartes({ naviguer, liste }) {
   };
   return (
     <details data-jeux style={{ ...styleBoite, margin: '10px 0' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 800 }}>🎮 Jeux</summary>
+      <summary style={{ cursor: 'pointer', fontWeight: 800 }}><Pic n="gamepad"/> Jeux</summary>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 10, marginTop: 10 }}>
         {liste.map(j => (
           <div key={j.id} style={{ border: `1px solid ${'#d9d2c3'}`, borderRadius: 10, padding: '10px 12px', background: '#fff' }}>
@@ -83,7 +84,7 @@ function JeuxCodeChamp({ naviguer }) {
   };
   return (
     <form data-code-jeu onSubmit={valider} style={{ ...styleBoite, fontSize: 13.5, margin: '8px 0', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      <span>🎮 Ton professeur t'a donné un <b>code de jeu</b> ?</span>
+      <span><Pic n="gamepad"/> Ton professeur t'a donné un <b>code de jeu</b> ?</span>
       <input value={saisie} onChange={ev => { setSaisie(ev.target.value); setRate(false); }} aria-label="Code du jeu" placeholder="CODE" autoCapitalize="characters" autoComplete="off"
         style={{ width: 110, padding: '5px 8px', border: '1.5px solid #cbd5e1', borderRadius: 8, fontFamily: 'ui-monospace,monospace', textTransform: 'uppercase' }} />
       <button type="submit" disabled={!saisie.trim()} style={styleBouton(false, '#0b4f94')}>Jouer ▶</button>

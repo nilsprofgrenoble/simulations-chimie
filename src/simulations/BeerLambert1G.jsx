@@ -417,8 +417,8 @@ export function BeerLambert1G() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {mode !== 'explore' && <button onClick={() => setSpectreVu(s => ({ ...s, [cuve === 'eau' && blanc ? 'eauBlanc' : cuve]: true }))} style={styleBouton(true, '#0284c7')}><Pic n="chartup"/>Mesurer le spectre</button>}
         <button onClick={() => { if (mode === 'explore' || cuve === 'eau') setBlanc(true); }} disabled={mode !== 'explore' && cuve !== 'eau'}
-          style={{ ...styleBouton(blanc, '#334155'), opacity: mode !== 'explore' && cuve !== 'eau' ? 0.5 : 1 }}>{blanc ? '✅ Blanc fait' : '⚪ Calibrer (faire le blanc)'}</button>
-        {mode !== 'explore' && vu('mesures') && <button onClick={mesurerA} disabled={!blanc} style={{ ...styleBouton(blanc, '#16a34a'), opacity: blanc ? 1 : 0.5 }}>📏 Mesurer A</button>}
+          style={{ ...styleBouton(blanc, '#334155'), opacity: mode !== 'explore' && cuve !== 'eau' ? 0.5 : 1 }}>{blanc ? <><Pic n="ok"/>Blanc fait</> : '⚪ Calibrer (faire le blanc)'}</button>
+        {mode !== 'explore' && vu('mesures') && <button onClick={mesurerA} disabled={!blanc} style={{ ...styleBouton(blanc, '#16a34a'), opacity: blanc ? 1 : 0.5 }}><Pic n="burette"/> Mesurer A</button>}
       </div>
       {mode !== 'explore' && cuve !== 'eau' && !blanc && <div style={{ fontSize: 13, color: '#b45309', marginBottom: 6 }}>Le blanc se fait avec la cuve d'eau distillée.</div>}
       <Curseur nom="Longueur d'onde λ (ou cliquez sur le spectre)" valeur={lambda} onChange={mode === 'explore' ? setLambda : changerLambda} min={LAMBDA_MIN} max={LAMBDA_MAX} pas={1} unite="nm" couleur="#c2410c"/>
@@ -490,7 +490,7 @@ export function BeerLambert1G() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={defi.reps[q.id] || ''} placeholder="?" aria-label={`Réponse ${kk + 1}`} onChange={x => { const v = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
-                <span style={{ fontSize: 13, color: KIT.txt2 }}>{E.unite}</span>{defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                <span style={{ fontSize: 13, color: KIT.txt2 }}>{E.unite}</span>{defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>{q.vrai == null ? 'Mesurez d’abord la gamme et X, puis modélisez.' : `Réponse attendue : ${fmt(q.vrai, 3)} ${E.unite}`}</div>}
             </div>

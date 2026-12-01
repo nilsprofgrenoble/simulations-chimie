@@ -16,7 +16,7 @@ const NB = ' ';
 const T = s => (typeof s === 'string'
   ? avecIndices(s.replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NB}`).replace(/(\d) (?=[A-Za-zµ°%€Ωθ²³]|h\b)/g, `$1${NB}`).replace(/ ([:;?!])/g, `${NB}$1`))
   : s);
-const Verdict = ({ ok, children }) => <div role="status" style={{ fontSize: 14, marginTop: 8, fontWeight: 700, color: ok ? VERT : ROUGE }}>{ok ? '✅ ' : '❌ '}{children}</div>;
+const Verdict = ({ ok, children }) => <div role="status" style={{ fontSize: 14, marginTop: 8, fontWeight: 700, color: ok ? VERT : ROUGE }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{children}</div>;
 const Expl = ({ ok, children }) => <div style={{ fontSize: 13.5, marginTop: 3, marginLeft: 4, color: ok == null ? KIT.txt : ok ? '#166534' : '#991b1b', lineHeight: 1.5 }}>{children}</div>;
 const choix = etat => ({
   ...styleBouton(etat === 'sel', '#0ea5e9'), textAlign: 'left', padding: '6px 10px', fontWeight: 600, lineHeight: 1.45,
@@ -62,7 +62,7 @@ export function SituationCarte({ def }) {
           </div>
         )}
         <Visuel schema={ex.schema} revele={reussi || ex.etapes.every(e => chk[e.id] && (ok(e) || vu[e.id]))}/>
-        <div style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}>🎲 Nouvelle version</button></div>
+        <div style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelle version</button></div>
       </div>
       {ex.etapes.filter((_, i) => i <= etp).map((e, i) => {
         const bon = ok(e, i), corrigee = chk[e.id], voir = vu[e.id];
@@ -82,7 +82,7 @@ export function SituationCarte({ def }) {
                         onChange={x => { const v = x.target.value; setRep(r => ({ ...r, [e.id]: { ...(r[e.id] || {}), [c.id]: v } })); setChk(k => ({ ...k, [e.id]: false })); }}
                         style={{ width: 90, fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}` }}/>
                       <span style={{ fontSize: 14, color: KIT.txt2 }}>{T(c.u)}</span>
-                      {corrigee && <span style={{ fontWeight: 700, color: bonChamp ? VERT : ROUGE }}>{bonChamp ? '✅' : '❌'}</span>}
+                      {corrigee && <span style={{ fontWeight: 700, color: bonChamp ? VERT : ROUGE }}>{bonChamp ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                       {corrigee && !bonChamp && voir && <span style={{ fontSize: 13, color: '#075985' }}>→ {Number(c.vrai).toLocaleString('fr-FR', { maximumFractionDigits: c.u === '' ? 0 : 2 })} {c.u}</span>}
                     </div>);
                 })}

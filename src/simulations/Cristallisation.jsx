@@ -262,7 +262,7 @@ export function Simulation7() {
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const val = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [qu.id]: val } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{qu.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff} {qu.unite}</div>}
             </div>
@@ -367,7 +367,7 @@ export function Simulation7() {
         <Chips items={[['Sel total', `${mSolute} g`, '#334155'], ['Dissous', dissVisible && !evapMasque ? `${mDissoute.toFixed(1)} g` : '?', '#0e7490'], ['Cristaux', bil(mCristaux, x => x.toFixed(1) + ' g'), '#b45309'],
           [`s à ${T} °C`, dissVisible ? `${fmt(sT, 1)} g` : '?', '#0e7490'], ['Solution', dissVisible ? `${fmt(conc, 1)} g / 100 g` : '?', '#334155']]}/>
         <div role="status" style={{ marginTop: 10, padding: '8px 12px', borderRadius: 10, background: sature ? '#fff7ed' : '#f0fdf4', border: `1.5px solid ${sature ? '#ea580c' : '#16a34a'}`, fontSize: 14, fontWeight: 700, color: sature ? '#c2410c' : '#15803d' }}>
-          {sature ? '⚠ Solution saturée : les cristaux se déposent' : '✓ Solution insaturée : tout le sel est dissous'}
+          {sature ? <><Pic n="warn"/>Solution saturée : les cristaux se déposent</> : '✓ Solution insaturée : tout le sel est dissous'}
         </div>
         {bilanVisible && !evapMasque && <div style={{ marginTop: 10 }}>
           <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 4 }}>Répartition du sel :</div>
