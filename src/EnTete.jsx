@@ -8,6 +8,7 @@ import { JEUX_CATALOGUE } from "./simulations/jeuxCatalogue";
 import { SaisieCode } from "./SaisieCode";
 import { useSimsValidees, PastilleFaite } from "./simsValidees";
 import { EspaceOutils, BoutonEspace } from "./EspaceOutils";
+import { estEleve } from "./serveur";
 
 // ============================================================
 //  EN-TÊTE DU SITE : toujours visible, même quand on fait défiler la page.
@@ -21,6 +22,7 @@ const TXT = TEXTE, TXT2 = TEXTE2, BORD = BORDURE, VERT = ACCENT;
 export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, session }) {
   const [ouvert, setOuvert] = useState(null);        // clé du menu déroulé (grand écran) ou 'mobile'
   const [accordeon, setAccordeon] = useState(null);  // niveau déplié dans le menu mobile
+  const [selSims, setSelSims] = useState(null);       // niveau choisi dans le grand menu « Simulations » (null : celui de la page affichée)
   const [rubriquesOuvertes, setRubriquesOuvertes] = useState({});  // « niveau|rubrique » → true/false (choix de l'utilisateur) ; sinon dépliée seulement si elle contient la simulation affichée
   const [large, setLarge] = useState(() => window.innerWidth >= 1000);
   const ref = useRef(null);
@@ -158,7 +160,14 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
     </button>
   );
 
-  const menuOuvert = menus.find(m => m.key === ouvert);
+  // Trois entrées au lieu d'une dizaine : « Simulations » (tous les niveaux, la compétence, les jeux), « Mes outils » (comptes connectés), « Mes devoirs » (élèves)
+  const menusSims = menus.filter(m => m.key !== 'OUTILS');
+  const menuOutils = menus.find(m => m.key === 'OUTILS');
+  const simActif = menusSims.some(m => m.key === niveauActif);
+  const cleSims = menusSims.some(m => m.key === selSims) ? selSims : (menusSims.some(m => m.key === niveauActif) ? niveauActif : menusSims[0]?.key);
+  const menuSimsChoisi = menusSims.find(m => m.key === cleSims);
+  const eleve = estEleve(session);
+  const menuOuvert = ouvert === 'SIMS' ? null : menus.find(m => m.key === ouvert);
   const panneau = { position: 'absolute', left: 0, right: 0, top: '100%', background: 'white', borderBottom: `1px solid ${BORD}`,
     maxHeight: `calc(100vh - ${HAUTEUR_ENTETE}px)`, overflowY: 'auto', textAlign: 'left' };
 
@@ -171,13 +180,16 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
           <LogoPaillasse taille={38} avecTexte={large || window.innerWidth >= 380}/>
         </a>
 
-        {large && <nav aria-label="Niveaux" style={{ display: 'flex', alignItems: 'flex-end', gap: 2, flex: 1, minWidth: 0 }}>
-          {menus.map(m => (
-            <button key={m.key} onClick={() => setOuvert(o => o === m.key ? null : m.key)} aria-expanded={ouvert === m.key} aria-haspopup="true"
-              style={bouton(niveauActif === m.key, ouvert === m.key)}>
-              <AvecPicto texte={m.label}/><span aria-hidden="true" style={{ fontSize: 10 }}>{ouvert === m.key ? '▲' : '▼'}</span>
-            </button>
-          ))}
+        {large && <nav aria-label="Navigation principale" style={{ display: 'flex', alignItems: 'flex-end', gap: 2, flex: 1, minWidth: 0 }}>
+          {menusSims.length > 0 && <button onClick={() => setOuvert(o => o === 'SIMS' ? null : 'SIMS')} aria-expanded={ouvert === 'SIMS'} aria-haspopup="true" data-menu-simulations
+            style={bouton(simActif, ouvert === 'SIMS')}>
+            Simulations<span aria-hidden="true" style={{ fontSize: 10 }}>{ouvert === 'SIMS' ? '▲' : '▼'}</span>
+          </button>}
+          {menuOutils && <button onClick={() => setOuvert(o => o === 'OUTILS' ? null : 'OUTILS')} aria-expanded={ouvert === 'OUTILS'} aria-haspopup="true" data-menu-outils
+            style={bouton(niveauActif === 'OUTILS', ouvert === 'OUTILS')}>
+            Mes outils<span aria-hidden="true" style={{ fontSize: 10 }}>{ouvert === 'OUTILS' ? '▲' : '▼'}</span>
+          </button>}
+          {eleve && <button onClick={() => aller(39)} data-menu-devoirs style={bouton(activeId === 39, false)}>Mes devoirs</button>}
         </nav>}
         {!large && <span style={{ flex: 1 }}/>}
 
@@ -197,6 +209,28 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
           )}
         </span>
       </div>
+
+      {large && ouvert === 'SIMS' && menuSimsChoisi && (
+        <div style={panneau} role="region" aria-label="Simulations" data-panneau-simulations>
+          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '14px 16px 18px', boxSizing: 'border-box', display: 'flex', gap: 22, alignItems: 'flex-start' }}>
+            <div role="tablist" aria-label="Niveau" style={{ flex: '0 0 190px', display: 'flex', flexDirection: 'column', gap: 4, borderRight: `1px solid ${BORD}`, paddingRight: 14 }}>
+              {menusSims.map(m => (
+                <div key={m.key}>
+                  {m.key === 'COMP' && <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 0.5, color: TXT2, margin: '10px 4px 4px' }}>AUTREMENT</div>}
+                  <button role="tab" aria-selected={m.key === cleSims} onClick={() => setSelSims(m.key)} data-niveau-menu={m.key}
+                    style={{ display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === cleSims ? 800 : 600,
+                      background: m.key === cleSims ? ACCENT_CLAIR : 'transparent', color: TXT, borderLeft: `4px solid ${m.key === cleSims ? VERT : 'transparent'}` }}>
+                    <AvecPicto texte={m.label}/>
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px 22px' }}>
+              {groupesRepliables(menuSimsChoisi)}
+            </div>
+          </div>
+        </div>
+      )}
 
       {large && menuOuvert && (
         <div style={panneau} role="region" aria-label={menuOuvert.label.replace(/^[^\p{L}\p{N}]+/u, '')}>
@@ -224,6 +258,8 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
             <div style={{ padding: '6px 10px 12px' }}><SaisieCode compact simulations={simulations} onCode={(id, ex) => { setOuvert(null); naviguer(id, ex, false, true); }} /></div>
             <button onClick={() => aller(0)} style={{ display: 'flex', width: '100%', padding: '10px', border: 'none', background: activeId === 0 ? ACCENT_CLAIR : 'transparent',
               borderRadius: 8, fontSize: 15, fontWeight: 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}><Pic n="home"/>Accueil</button>
+            {eleve && <button onClick={() => aller(39)} data-menu-devoirs style={{ display: 'flex', width: '100%', padding: '11px 10px', border: 'none', borderTop: `1px solid ${BORD}`, background: activeId === 39 ? ACCENT_CLAIR : 'transparent',
+              fontSize: 15.5, fontWeight: 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>Mes devoirs</button>}
             {menus.map(m => (
               <div key={m.key} style={{ borderTop: `1px solid ${BORD}` }}>
                 <button onClick={() => setAccordeon(a => a === m.key ? null : m.key)} aria-expanded={accordeon === m.key}

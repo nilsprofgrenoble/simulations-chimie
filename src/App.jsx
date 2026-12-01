@@ -751,7 +751,7 @@ const MENUS_ENTETE = [
   { key: "BTS", label: "Post-bac" },
   { key: "COMP", label: "Travail par compétence" },
   { key: "JEUX", label: "🎮 Jeux" },
-  { key: "OUTILS", label: "🛠️ Outils" },
+  { key: "OUTILS", label: "Mes outils" },
 ];
 // Tant que les jeux ne sont pas aboutis, seul l'administrateur (professeur admin) les voit : menu, cartes, liens directs. Les autres ne voient rien.
 import { JEUX_VISIBLES, JEUX_PUBLICS } from "./simulations/jeuxVisibles";
