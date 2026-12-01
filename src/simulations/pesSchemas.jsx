@@ -10,6 +10,7 @@ import { avecIndices } from '../commun';
 import * as M from './pesModele';
 import { COLP, trajetAvecFrottement, geomScene, GX0, GG, GTOP, RB, YSOL } from './pesOutils';
 
+import { DefsMeca } from './MecaDecor';
 const NB = ' ';
 const virg = (x, d = 1) => Number(x).toFixed(d).replace('.', ',').replace('-', '−');
 
@@ -97,9 +98,11 @@ export function SceneProjectile({ p, t = null, trajet = 'complete', vecs = [], c
   const finK = largK.reduce((a, b) => a + b, 14);
   return (
     <svg viewBox="0 0 400 300" style={stl} role="img" aria-label={aria || 'Scène : une balle est lancée depuis un point situé à l’altitude h au-dessus du sol ; sa trajectoire est tracée dans un repère orthonormé.'}>
-      {/* sol, support de lancement (la balle est posée dessus : sa base touche le dessus du bloc) */}
+      <DefsMeca/><rect x="0" y="0" width="400" height="262" fill="url(#mc-ciel)"/>
+      <g fill="#fff" opacity="0.85"><ellipse cx="300" cy="40" rx="30" ry="9"/><ellipse cx="318" cy="34" rx="18" ry="8"/></g>
+      <rect x="0" y={YSOL} width="400" height={262 - YSOL} fill="url(#mc-herbe)" opacity="0.4"/>
       <line x1="40" y1={YSOL} x2="396" y2={YSOL} stroke={COLP.gris} strokeWidth="2.2" strokeLinecap="round"/>
-      {p.h > 0 && <rect x="44" y={py(p.h) + RB} width={GX0 + RB - 44} height={Math.max(0, YSOL - py(p.h) - RB)} fill="#e2e8f0" stroke={COLP.gris} strokeWidth="1.6"/>}
+      {p.h > 0 && <g><rect x="44" y={py(p.h) + RB} width={GX0 + RB - 44} height={Math.max(0, YSOL - py(p.h) - RB)} fill="url(#mc-bois)" stroke="#78350f" strokeWidth="1.6"/></g>}
       {/* axes */}
       <Fl x1={36} y1={GG + 18} x2={36} y2={GTOP - 6} c={COLP.gris} w={1.6} tete={7} demi={3}/>
       <Fl x1={36} y1={GG + 18} x2={372} y2={GG + 18} c={COLP.gris} w={1.6} tete={7} demi={3}/>
@@ -120,7 +123,8 @@ export function SceneProjectile({ p, t = null, trajet = 'complete', vecs = [], c
       {comp && (() => { const dx = sh.has('v0') ? v0v.x * kv : v.x * kv, dy = sh.has('v0') ? -v0v.y * kv : -v.y * kv;
         return <g><line x1={bx} y1={by} x2={bx + dx} y2={by} stroke={COLP.gris} strokeWidth="1.8" strokeDasharray="4 4"/><line x1={bx + dx} y1={by} x2={bx + dx} y2={by + dy} stroke={COLP.gris} strokeWidth="1.8" strokeDasharray="4 4"/>
           <Sc x={bx + dx / 2} y={by + (dy < 0 ? 22 : -8)} l="v" i="x" a="middle" c={COLP.gris}/><Sc x={bx + dx + 8} y={by + dy / 2 + 5} l="v" i="y" c={COLP.gris}/></g>; })()}
-      <circle cx={bx} cy={by} r={RB} fill="#fde68a" stroke={COLP.txt} strokeWidth="1.8"/>
+      <ellipse cx={bx + 2} cy={Math.min(by + RB + 1, YSOL + 3)} rx={RB * 0.9} ry="2.4" fill="#0f172a" opacity="0.18"/>
+      <circle cx={bx} cy={by} r={RB} fill="url(#mc-balle)" stroke={COLP.txt} strokeWidth="1.8"/>
       {/* clé des échelles, séparée du dessin */}
       <line x1="10" y1="262" x2="390" y2="262" stroke={COLP.clair} strokeWidth="1"/>
       {cles.map(([k, L, txt, c, dash], j) => { const x0 = debK[j]; return <g key={k}><Fl x1={x0} y1={284} x2={x0 + L} y2={284} c={c} dash={dash}/><Lg x={x0 + L + 8} y={291} s={17} c={c} segs={[{ v: k }, ' ' + txt]}/></g>; })}
