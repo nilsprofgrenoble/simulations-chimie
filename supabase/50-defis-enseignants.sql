@@ -43,7 +43,7 @@ begin
   if exists (select 1 from public.devoirs d where public.prof_de_classe(d.classe_id))
      or exists (select 1 from public.cours_devoirs d where public.prof_de_classe(d.classe_id) and d.publie_le is not null and coalesce(array_length(d.cles, 1), 0) > 0)
     then faits := array_append(faits, 'devoir_sim'::text); end if;
-  if exists (select 1 from public.eleves e join public.activites a on a.user_id = e.user_id where public.prof_de_classe(e.classe_id)) then faits := array_append(faits, 'eleve_connecte'::text); end if;
+  if exists (select 1 from public.eleves e join public.activites a on a.user_id = e.user_id where public.prof_de_classe(e.classe_id)) then faits := array_append(faits, 'eleve_connecte'::text); faits := array_append(faits, 'imprimer_fiches'::text); end if; -- un élève connecté a forcément reçu ses identifiants : « imprimer les fiches » est alors validé (les mots de passe ne se réaffichent pas)
   if exists (select 1 from public.direct_seances s where s.prof_id = moi and not s.preparee) then faits := array_append(faits, 'direct_lance'::text); end if;
 
   if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and btrim(coalesce(c.etablissement, '')) <> '') then faits := array_append(faits, 'classement_public'::text); end if;
