@@ -6,7 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { KIT, stylePetitBouton } from './commun';
 import { NIVEAUX_CHAPITRES } from './chapitres';
-import { itemsDuType, niveauxDuType, chapitresDuNiveauType, filtrer, difficultesDuType, enseignementsDuNiveauType, enseignementDe, ENSEIGNEMENTS, nomChapitre, contexteMemorise } from './parcoursCommun';
+import { cheminMenu, itemsDuNoeud, itemsDuType, niveauxDuType, chapitresDuNiveauType, filtrer, difficultesDuType, enseignementsDuNiveauType, enseignementDe, ENSEIGNEMENTS, nomChapitre, contexteMemorise } from './parcoursCommun';
 import { SEL_VIDE } from './selectionParcours';
 import { sousThemesDe, dansSousTheme } from './sousThemes';
 import { IllustrationType } from './IllustrationsTypes';
@@ -18,11 +18,12 @@ export function FilAriane({ code, couleur, types, chapitres, sel, setSel, dansEx
   const t = types.find(x => x.id === sel.type), ch = chapitres.find(c => c.id === sel.ch);
   const etapes = [{ l: code, v: { ...SEL_VIDE } }];
   if (t) etapes.push({ l: t.nom, v: { type: t.id, niv: '', ens: '', ch: '', st: '', ex: '' } });
+  if (t && t.menu && sel.st) cheminMenu(t.menu, sel.st).forEach(n => etapes.push({ l: n.nom, v: { type: t.id, niv: '', ens: '', ch: '', st: n.id, ex: '' } }));
   const ens = (ENSEIGNEMENTS[sel.niv] || []).find(e => e.key === sel.ens);
   if (t && sel.niv) etapes.push({ l: niveauLabel(sel.niv), v: { type: t.id, niv: sel.niv, ens: '', ch: '', st: '', ex: '' } });
   if (t && ens) etapes.push({ l: ens.label, v: { type: t.id, niv: sel.niv, ens: ens.key, ch: '', st: '', ex: '' } });
   if (t && ch) etapes.push({ l: nomChapitre(ch), v: { type: t.id, niv: sel.niv, ens: sel.ens, ch: ch.id, ex: '' } });
-  const st = ch && sel.st ? sousThemesDe(ch.id).find(x => x.id === sel.st) : null;
+  const st = ch && sel.st && !(t && t.menu) ? sousThemesDe(ch.id).find(x => x.id === sel.st) : null;
   if (t && ch && st) etapes.push({ l: st.nom, v: { type: t.id, niv: sel.niv, ens: sel.ens, ch: ch.id, st: st.id, ex: '' } });
   const dernier = dansExercice ? etapes.length : etapes.length - 1;   // dans un exercice, toutes les étapes sont cliquables
   return (
@@ -108,11 +109,6 @@ function regrouper(liste, chapitres, niv, ens) {
   })).filter(g => g.items.length);
 }
 
-// Regroupement par rubrique (types sans niveau : « Convertir des unités ») : l'élève repère d'un coup d'œil la conversion ou le chapitre qu'il cherche
-function regrouperThemes(liste, themes) {
-  return themes.map(t => ({ cle: t.id, titre: t.nom, items: liste.filter(i => i.theme === t.id) })).filter(g => g.items.length);
-}
-
 // Titre d'une étape : bien visible, numéroté (« 1. Ton niveau »), avec une mention discrète « facultatif »
 function Etape({ n, titre, facultatif, couleur }) {
   return (
@@ -122,14 +118,47 @@ function Etape({ n, titre, facultatif, couleur }) {
     </h3>);
 }
 
+// ── Écran 2 bis : un type à menu déroulant (« Convertir des unités ») : type de conversion, puis grandeur, puis exercice ──
+const STYLE_SELECT = { width: '100%', boxSizing: 'border-box', minHeight: 50, padding: '0 12px', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', color: KIT.txt, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 8 };
+const libelle = n => (n.ex ? `${n.nom} (${n.ex})` : n.nom);
+function EcranMenu({ couleur, type, items, prog, sel, setSel, ouvrir }) {
+  const chemin = cheminMenu(type.menu, sel.st), haut = chemin[0] || null, bas = chemin[1] || null;
+  const liste = sel.st ? itemsDuNoeud(items, type.id, type.menu, sel.st) : [];
+  const groupes = haut && haut.sous && !bas ? haut.sous.map(f => ({ cle: f.id, titre: f.nom, items: liste.filter(i => i.theme === f.id) })).filter(g => g.items.length) : null;
+  const choisir = st => setSel({ ...sel, st, ex: '' });
+  return (
+    <div style={{ maxWidth: 760 }}>
+      <style>{CSS_LIGNES}</style>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, justifyContent: 'space-between' }}>
+        <p style={{ margin: '0 0 6px', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>{type.but}</p>
+        <IllustrationType id={type.id} couleur={couleur} className="pc-ill-petit" />
+      </div>
+      <Etape n={1} titre="Quel type de conversion ?" couleur={couleur} />
+      <select aria-label="Type de conversion" data-menu-type value={haut ? haut.id : ''} onChange={e => choisir(e.target.value)} style={STYLE_SELECT}>
+        <option value="">Choisis un type de conversion…</option>
+        {type.menu.map(n => <option key={n.id} value={n.id}>{libelle(n)}</option>)}
+      </select>
+      {haut && haut.sous && <>
+        <Etape n={2} titre="Quelle grandeur ?" couleur={couleur} />
+        <select aria-label="Grandeur" data-menu-grandeur value={bas ? bas.id : haut.id} onChange={e => choisir(e.target.value)} style={STYLE_SELECT}>
+          <option value={haut.id}>Toutes les grandeurs</option>
+          {haut.sous.map(n => <option key={n.id} value={n.id}>{libelle(n)}</option>)}
+        </select></>}
+      {haut && <>
+        <Etape n={haut.sous ? 3 : 2} titre="Ton exercice" couleur={couleur} />
+        <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes} /></>}
+    </div>);
+}
+
 // ── Écran 2 : un type choisi ──
 function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir }) {
+  if (type.menu) return <EcranMenu couleur={couleur} type={type} items={items} prog={prog} sel={sel} setSel={setSel} ouvrir={ouvrir} />;
   const parNiveau = type.filtre === 'niveau';
   const liste = filtrer(items, sel);
   const niveaux = parNiveau ? niveauxDuType(items, type.id) : [];
   const enss = parNiveau && sel.niv ? enseignementsDuNiveauType(items, type.id, sel.niv) : [];
   const chs = parNiveau && sel.niv ? chapitresDuNiveauType(items, type.id, sel.niv, sel.ens) : [];
-  const groupes = parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : type.themes ? regrouperThemes(liste, type.themes) : null;
+  const groupes = parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : null;
   const chapExos = sel.ch ? filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens, ch: sel.ch }) : [];
   const themes = sel.ch ? sousThemesDe(sel.ch).map(st => ({ st, its: chapExos.filter(i => dansSousTheme(i.cle, st)) })).filter(x => x.its.length) : [];
   const attendThemeChoix = themes.length > 0 && !sel.st;   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices

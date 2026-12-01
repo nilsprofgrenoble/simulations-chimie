@@ -6,20 +6,26 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { CHAPITRES } from '../chapitres.js';
 
-// Rubriques de l'écran « Convertir des unités » : l'élève y trouve la conversion précise qu'il veut travailler (ou le chapitre, par le nom de la rubrique)
-export const THEMES_UNITES = [
-  { id: 'debit-vol', nom: 'Transport des fluides : débits volumiques (vers m³·s⁻¹)' },
-  { id: 'debit-mass', nom: 'Transport des fluides : débits massiques (vers kg·s⁻¹)' },
-  { id: 'masse-vol', nom: 'Masse volumique et concentration massique (vers kg·m⁻³)' },
-  { id: 'vitesse', nom: 'Vitesses' },
-  { id: 'energie', nom: 'Énergie : capacité thermique, puissance' },
-  { id: 'bases', nom: 'Les bases : durées, préfixes, L, mL et m³' },
-  { id: 'melange', nom: 'Au hasard, ou avec des conversions cachées dans un calcul' },
+// Menu de l'écran « Convertir des unités » : l'élève choisit dans un menu déroulant le type de conversion, puis (pour les grandeurs composées) la grandeur.
+// Chaque feuille (sans « sous ») regroupe les exercices dont le champ « theme » porte son identifiant (voir AtelierRealiserBanque.jsx).
+export const MENU_UNITES = [
+  { id: 'simple', nom: 'Changement d’unité simple', ex: 'min → s, cm → m, kPa → Pa' },
+  { id: 'puissances', nom: 'Unités au carré ou au cube', ex: 'cm² → m², L → m³' },
+  { id: 'prefixes', nom: 'Préfixes et puissances de 10', ex: 'k, m, µ, n…' },
+  { id: 'grandeurs', nom: 'Grandeurs composées', ex: 'L/h, g/mL…', sous: [
+    { id: 'debit-vol', nom: 'Débits volumiques', ex: 'L/h → m³/s' },
+    { id: 'debit-mass', nom: 'Débits massiques', ex: 'kg/h → kg/s' },
+    { id: 'masse-vol', nom: 'Masse volumique, concentration', ex: 'g/mL → kg/m³' },
+    { id: 'vitesse', nom: 'Vitesses', ex: 'km/h → m/s' },
+    { id: 'energie', nom: 'Capacité thermique, puissance', ex: 'kJ/min → W' },
+    { id: 'hasard', nom: 'Une conversion tirée au hasard', ex: '' },
+  ] },
+  { id: 'cache', nom: 'Conversions cachées dans un calcul', ex: '' },
 ];
 
 // Les types, dans l'ordre conseillé. « filtre: niveau » : le type contient beaucoup d'exercices rattachés à un chapitre du programme.
 export const TYPES_REA = [
-  { id: 'unites', nom: 'Convertir des unités', but: 'Choisis ce que tu veux travailler : L/h en m³/s, g/mL en kg/m³, km/h en m/s, mL en L…', themes: THEMES_UNITES },
+  { id: 'unites', nom: 'Convertir des unités', but: 'Choisis le type de conversion que tu veux travailler (L/h en m³/s, cm en m, préfixes…), puis ton exercice.', menu: MENU_UNITES },
   { id: 'chiffres', nom: 'Chiffres significatifs et arrondi', but: 'Combien de chiffres garder dans un résultat, et comment arrondir.' },
   { id: 'calculatrice', nom: 'Utiliser la calculatrice', but: 'Saisir une expression, utiliser log, exp et racine.' },
   { id: 'isoler', nom: 'Isoler une grandeur', but: 'Transformer une formule pour calculer la grandeur cherchée.' },

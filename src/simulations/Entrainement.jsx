@@ -8,7 +8,7 @@ import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
 import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
 import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
 import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
-import { exosDuChapitre, exosAuDela, exosCalcul, prochainExercice, avancementChapitre } from "../chapitre";
+import { exosDuChapitre, exosAuDela, exosCalcul, exosReaDuChapitre, prochainExercice, avancementChapitre } from "../chapitre";
 import { estAuDela } from "../auDela";
 import { repartir } from "../sousThemes";
 import { NIVEAUX_CHAPITRES, CHAPITRES, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
@@ -301,6 +301,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
   const admin = !!useSession()?.profil?.admin;
   const { themes, autres } = repartir(exosChap, c.id);
   const auDela = exosAuDela(exos, c);
+  const exosRea = exosReaDuChapitre(exos, c);   // calculs et conversions d'unités propres à ce chapitre
   const boutonSim = id => <button key={id} data-sim={id} className="en-sim" onClick={() => naviguer(id)}>{nomsSim[id] || `Simulation ${id}`}{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true">▶</span>}</button>;
   const [stOuvert, setStOuvert] = useState(null);
   const themeOuvert = themes.find(t => t.st.id === stOuvert) || null;
@@ -369,6 +370,11 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
             {autres.length ? listesCompetences(autres) : listesCompetences(exosChap)}
           </details>
         : listesCompetences(exosChap)}
+      {exosRea.length > 0 && <section data-realiser-chapitre style={{ margin: '14px 0 6px' }}>
+        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 4px', fontFamily: TITRE_B }}>Réaliser : les calculs de ce chapitre</div>
+        <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px' }}>Pour t’entraîner sur les conversions d’unités et les calculs de ce chapitre ({nbFaits(exosRea)} / {exosRea.length} réussis).</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{exosRea.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
+      </section>}
       {auDela.length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
         <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>🚀 Pour aller plus loin : au-delà du programme ({auDela.length})</summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>Ces exercices dépassent le programme de ton niveau. Ils ne comptent pas dans l’avancement du chapitre : ils sont là si tu veux aller plus loin.</div>
@@ -410,7 +416,7 @@ export function SimulationChapitre({ naviguer }) {
           <h2 style={{ margin: '4px 0 0', color: ROSE, fontFamily: TITRE_B, fontSize: 28, lineHeight: 1.2 }}>{niveau?.label} · {c.label}</h2>
           <p style={{ color: KIT.txt2, fontSize: 14, lineHeight: 1.55, margin: '6px 0 0' }}>
             Tout ce qu’il faut pour ce chapitre : les <b>simulations</b> pour comprendre et expérimenter, puis des <b>exercices</b> pour t’entraîner, rangés par thème
-            (<b>s’approprier → analyser → valider</b>). Les exercices de calcul (<b>réaliser</b>) sont en bas de page.
+            (<b>s’approprier → analyser → valider</b>). Les exercices de calcul (<b>réaliser</b>) du chapitre sont juste après.
           </p>
           {c && BANQUE_DIRECT[c.id] && session?.profil?.admin && (
             <div data-questions-direct style={{ margin: '10px 0', padding: '10px 14px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>

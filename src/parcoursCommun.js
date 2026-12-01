@@ -52,6 +52,25 @@ export function difficultesDuType(items, sel, type) {
   return Object.keys(type.difficulte || {}).map(d => ({ dif: d, n: base.filter(i => String(i.dif) === d).length }));
 }
 
+// Menu déroulant d'un type (ex. « Convertir des unités ») : arbre de nœuds { id, nom, ex?, sous? } ; les feuilles regroupent les exercices dont le champ « theme » vaut leur id.
+export const noeudsMenu = menu => (menu || []).flatMap(n => [n, ...noeudsMenu(n.sous)]);
+export const feuillesMenu = n => (n.sous && n.sous.length ? n.sous.flatMap(feuillesMenu) : [n]);
+// Chemin de la racine au nœud : [nœud de premier niveau, …, nœud]
+export function cheminMenu(menu, id) {
+  for (const n of menu || []) {
+    if (n.id === id) return [n];
+    const c = cheminMenu(n.sous, id);
+    if (c.length) return [n, ...c];
+  }
+  return [];
+}
+// Exercices d'un nœud du menu (tous ceux de ses feuilles)
+export const itemsDuNoeud = (items, type, menu, id) => {
+  const n = noeudsMenu(menu).find(x => x.id === id);
+  const ids = n ? feuillesMenu(n).map(f => f.id) : [];
+  return itemsDuType(items, type).filter(i => ids.includes(i.theme));
+};
+
 // Sélection valide : un type connu, un chapitre qui existe et qui appartient au niveau choisi, une difficulté connue.
 // Une arrivée directe sur un exercice (lien, devoir, page d'un chapitre) reconstitue le fil d'Ariane.
 export function sanitiser(s, items, types) {
@@ -62,14 +81,16 @@ export function sanitiser(s, items, types) {
   const ensOk = niv && (ENSEIGNEMENTS[niv] || []).some(e => e.key === s.ens) ? s.ens : '';
   const chOk = ch && niv && ch.niveau === niv && (!ensOk || enseignementDe(ch) === ensOk) ? ch.id : '';
   const st = chOk && (s.st === 'tous' || sousThemesDe(chOk).some(x => x.id === s.st)) ? s.st : '';
+  const stMenu = def && def.menu && noeudsMenu(def.menu).some(n => n.id === s.st) ? s.st : '';   // rubrique du menu déroulant (types sans niveau)
   const dif = def && def.difficulte && def.difficulte[s.dif] ? String(s.dif) : '';
   const it = items.find(i => i.id === s.ex);
   if (it) {
     const filtre = types.find(t => t.id === it.type).filtre;
     const c = it.chapitres.includes(chOk) ? CHAPITRES.find(x => x.id === chOk) : CHAPITRES.find(x => it.chapitres.includes(x.id));
-    return { type: it.type, niv: filtre && c ? c.niveau : '', ens: filtre && c ? enseignementDe(c) : '', ch: filtre && c ? c.id : '', st: '', dif: '', ex: it.id };
+    const defIt = types.find(t => t.id === it.type);
+    return { type: it.type, niv: filtre && c ? c.niveau : '', ens: filtre && c ? enseignementDe(c) : '', ch: filtre && c ? c.id : '', st: defIt.menu && noeudsMenu(defIt.menu).some(n => n.id === it.theme) ? it.theme : '', dif: '', ex: it.id };
   }
-  return { type, niv, ens: ensOk, ch: chOk, st, dif, ex: '' };
+  return { type, niv, ens: ensOk, ch: chOk, st: st || stMenu, dif, ex: '' };
 }
 
 // Niveau et enseignement choisis dans « Je m'entraîne » (mémorisés sur l'appareil) : les parcours par compétence les reprennent, l'élève n'a plus à les redonner

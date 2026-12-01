@@ -27,6 +27,14 @@ export const exosAuDela = (exos, chap) => {
   return audela.length ? exos.filter(e => cleDans(e.cle, audela)) : [];
 };
 export const exosCalcul = exos => exos.filter(e => e.comp === 'REA');
+// Exercices de calcul (REA) rattachés au chapitre par leur thème (ex. conversions de débits pour « Transport des fluides ») : mis en évidence sur la page du chapitre,
+// à la différence des autres exercices de calcul (exosCalcul), valables pour tous les chapitres
+export const exosReaDuChapitre = (exos, chap) => {
+  const c = Array.isArray(chap) ? { domaines: chap } : (chap || {});
+  if (!c.domaines?.length) return [];
+  const hors = c.hors || [];
+  return exos.filter(e => e.comp === 'REA' && c.domaines.includes(e.domaine) && !cleDans(e.cle, hors));
+};
 
 // exosChap : exercices du chapitre ; etoilesDe(cle) → 0 (pas réussi) à 3
 // Renvoie { exo, raison: 'nouveau' | 'ameliorer', etoiles } ou null si tout est à 3 étoiles (ou chapitre vide)
