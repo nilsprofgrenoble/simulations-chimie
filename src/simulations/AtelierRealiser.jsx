@@ -3,7 +3,7 @@ import { CHAPITRES } from "../chapitres";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, indicesProfond, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
 import { SEL_VIDE, lireSelection, ecrireSelection } from "../selectionParcours";
-import { sanitiser } from "../parcoursCommun";
+import { sanitiser, itemsDuNoeud } from "../parcoursCommun";
 import { TYPES_REA, construireItems, filtrer } from "./realiserParcours";
 import { useSuivi } from "../suivi";
 import { txtVec } from "./FigureVecteurs";
@@ -115,7 +115,8 @@ export function SimulationAtelierRealiser() {
       </div>);
   }
   const it = items.find(i => i.id === sel.ex);
-  const liste = filtrer(items, { type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st });
+  const defType = TYPES_REA.find(t => t.id === it.type);
+  const liste = defType.menu && sel.st ? itemsDuNoeud(items, it.type, defType.menu, sel.st) : filtrer(items, { type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st });
   const pos = liste.findIndex(i => i.id === it.id);
   const aller = i => setSel({ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: liste[i].id });
   const navigation = (
