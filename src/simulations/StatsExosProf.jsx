@@ -1,8 +1,9 @@
 import { useState, useMemo } from "react";
 import { CHAPITRES } from "../chapitres";
 import { exosDuChapitre, exosReaDuChapitre } from "../chapitre";
-import { AvecPicto, Pic } from "../Pictos";
-import { formatDuree } from "./Compte";
+import { AvecPicto, Pic, sansEmoji } from "../Pictos";
+import { formatDuree, formatDate } from "./Compte";
+import { tempsParSimulation, MODES } from "../suivi";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  STATISTIQUES DES EXERCICES (suivi professeur) : chapitre → exercices du chapitre → élèves d'un exercice.
@@ -59,6 +60,18 @@ const CSS = `
   .se-plus > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 700; color: #0b4f94; }
   .se-bas { margin: 14px 2px 4px; font-size: 13.5px; color: #4a5b73; }
   .se-lien { background: none; border: 0; padding: 0; color: #0b4f94; font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; }
+  .se-bascule { display: inline-flex; gap: 0; border: 2px solid #0b4f94; border-radius: 999px; overflow: hidden; margin: 0 0 12px; }
+  .se-bascule button { min-height: 40px; padding: 0 16px; border: 0; background: #fff; color: #0b4f94; font: 800 14px Inter, system-ui, sans-serif; cursor: pointer; }
+  .se-bascule button[aria-pressed="true"] { background: #0b4f94; color: #fff; }
+  .se-defile { overflow-x: auto; background: #fff; border: 1px solid #e3eaf3; border-radius: 18px; padding: 8px; }
+  .se-grille { border-collapse: separate; border-spacing: 3px; font-size: 12.5px; }
+  .se-grille th { font-weight: 700; color: #4a5b73; vertical-align: bottom; max-width: 88px; min-width: 64px; line-height: 1.25; padding: 0 2px 4px; text-align: center; }
+  .se-grille th.id, .se-grille td.id { position: sticky; left: 0; background: #fff; text-align: left; white-space: nowrap; font-weight: 800; color: #0f172a; z-index: 1; padding: 0 8px 0 4px; }
+  .se-grille td button { display: block; width: 100%; min-width: 64px; height: 30px; border: 0; border-radius: 7px; cursor: pointer; }
+  .se-grille td button:focus-visible { outline: 3px solid #0b4f94; }
+  .se-sim { margin: 0; }
+  .se-mini { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #e8eef6; margin-top: 8px; }
+  .se-mini i { display: block; height: 100%; }
   .se-seuil { margin: 16px 2px 6px; font: 800 13px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #4a5b73; }
 `;
 
@@ -79,7 +92,7 @@ function Legende() {
 // exos : catalogue des exercices ; chapitresEnCours : identifiants des chapitres en cours de la classe
 // naviguer(atelier, exercice) : ouvre l'exercice (pour le reprendre en classe) ; onDevoir(preset) : ouvre le devoir pré-rempli
 export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], naviguer, onDevoir }) {
-  const [chap, setChap] = useState(null), [ouvert, setOuvert] = useState(null), [tous, setTous] = useState(false);
+  const [chap, setChap] = useState(null), [ouvert, setOuvert] = useState(null), [tous, setTous] = useState(false), [vue, setVue] = useState('cartes');
   const N = eleves.length;
 
   const chapitres = useMemo(() => CHAPITRES.map(c => {
@@ -102,6 +115,14 @@ export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], n
 
   const actifs = chapitres.filter(x => x.travaillesL.length || x.enCours).sort((p, q) => (q.enCours - p.enCours) || (q.nbActifs - p.nbActifs));
   const sans = chapitres.length - actifs.length;
+  // Grille élèves × chapitres : par élève et par chapitre, part de réussite sur les exercices qu'il a travaillés dans ce chapitre
+  const caseGrille = (x, uid) => {
+    const p = x.travaillesL.map(l => l.par.find(q => q.uid === uid)?.s).filter(s => s && s !== 'rien');
+    if (!p.length) return ['rien', 'pas abordé'];
+    const ok = p.filter(s => s === 'ok').length, corr = p.filter(s => s === 'corr').length;
+    const e = ok / p.length >= 0.7 ? 'ok' : corr > p.length - ok - corr ? 'corr' : 'essai';
+    return [e, `${ok} réussi${ok > 1 ? 's' : ''} sur ${p.length} exercice${p.length > 1 ? 's' : ''} travaillé${p.length > 1 ? 's' : ''}`];
+  };
 
   if (!N) return <div className="se"><style>{CSS}</style><p className="se-intro">Cette classe n’a pas encore d’élèves : les résultats apparaîtront ici dès que des comptes auront travaillé.</p></div>;
 
@@ -161,6 +182,23 @@ export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], n
     <div className="se" data-stats-chapitres>
       <style>{CSS}</style>
       <p className="se-intro">Où en est la classe, chapitre par chapitre ({pluriel(N, 'élève', 'élèves')}). Touchez un chapitre pour voir ses exercices, du plus difficile au plus facile.</p>
+      <div className="se-bascule" role="group" aria-label="Présentation">
+        <button type="button" aria-pressed={vue === 'cartes'} onClick={() => setVue('cartes')}>Par chapitre</button>
+        <button type="button" aria-pressed={vue === 'grille'} onClick={() => setVue('grille')}>Carte de la classe</button>
+      </div>
+      {vue === 'grille' && actifs.length > 0 ? (<>
+        <div className="se-legende" aria-label="Légende">{[['ok', 'maîtrisé'], ['essai', 'en difficulté'], ['corr', 'a vu la correction'], ['rien', 'pas abordé']].map(([k, n]) => <span key={k} style={{ '--c': COUL[k] }}>{n}</span>)}</div>
+        <div className="se-defile">
+          <table className="se-grille" data-carte-classe>
+            <thead><tr><th className="id" scope="col"><span className="se-petit">Élève</span></th>{actifs.map(x => <th key={x.c.id} scope="col" title={sansEmoji(x.c.label)}>{sansEmoji(x.c.label).slice(0, 34)}{sansEmoji(x.c.label).length > 34 ? '…' : ''}</th>)}</tr></thead>
+            <tbody>{eleves.map(e => (
+              <tr key={e.user_id}><td className="id">{e.identifiant}</td>
+                {actifs.map(x => { const [k, txt] = caseGrille(x, e.user_id); return <td key={x.c.id}><button type="button" style={{ background: COUL[k] }} aria-label={`${e.identifiant}, ${sansEmoji(x.c.label)} : ${NOM[k]}. ${txt}`} title={`${e.identifiant} : ${txt}`} onClick={() => { setVue('cartes'); setChap(x.c.id); }} /></td>; })}
+              </tr>))}</tbody>
+          </table>
+        </div>
+        <p className="se-bas">« Maîtrisé » : au moins 70 % des exercices travaillés du chapitre réussis sans voir la correction. Touchez une case pour ouvrir le chapitre.</p>
+      </>) : (<>
       <Legende />
       {actifs.length === 0 && <div className="se-carte se-petit">Aucun exercice n’a encore été travaillé par cette classe. Les résultats apparaîtront ici dès que les élèves s’entraîneront.</div>}
       <div className="se-liste">
@@ -174,7 +212,90 @@ export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], n
               : 'Pas encore travaillé par la classe'}</div>
           </button>))}
       </div>
+      </>)}
       {sans > 0 && <p className="se-bas">{pluriel(sans, 'autre chapitre', 'autres chapitres')} du catalogue sans activité de la classe.</p>}
       <p className="se-bas"><Pic n="info" /> Les résultats viennent du navigateur des élèves : c’est une aide à la décision, pas une mesure exacte. « % réussi » = part des élèves qui ont réussi, sur l’ensemble des exercices travaillés du chapitre (pas abordé compris).</p>
+    </div>);
+}
+
+// ─── Temps passé sur les simulations : une carte par simulation, barre guidé / exploration / défi ───
+// lignes : lignes de suivi de la classe ; eleves : comptes de la classe
+const COUL_MODE = { guide: '#0b4f94', explore: '#2cc4ae', defi: '#f5a31a' };
+export function StatsSimsProf({ eleves, lignes }) {
+  const N = eleves.length;
+  const t = useMemo(() => tempsParSimulation(lignes), [lignes]);
+  const parEleve = useMemo(() => eleves.map(e => {
+    const l = tempsParSimulation(lignes.filter(x => x.user_id === e.user_id)), som = k => l.reduce((s, a) => s + a[k], 0);
+    return { id: e.identifiant, total: som('total'), ...Object.fromEntries(MODES.map(([k]) => [k, som(k)])) };
+  }).sort((p, q) => q.total - p.total), [eleves, lignes]);
+  const max = Math.max(1, ...t.map(a => a.total));
+  const legende = <div className="se-legende" aria-label="Légende">{MODES.map(([k, l]) => <span key={k} style={{ '--c': COUL_MODE[k] }}>{l}</span>)}</div>;
+  const barre = (a, ech) => (
+    <div className="se-mini" style={{ width: `${Math.max(4, 100 * a.total / ech)}%` }} role="img" aria-label={MODES.map(([k, l]) => `${l} ${formatDuree(a[k])}`).join(', ')}>
+      {MODES.map(([k]) => a[k] > 0 && <i key={k} style={{ width: `${100 * a[k] / (a.total || 1)}%`, background: COUL_MODE[k] }} />)}
+    </div>);
+  return (
+    <div className="se" data-stats-sims>
+      <style>{CSS}</style>
+      <p className="se-intro">Temps actif de la classe ({pluriel(N, 'élève', 'élèves')}) sur chaque simulation, par mode. La longueur de la barre est proportionnelle au temps ; la plus longue est la simulation la plus utilisée.</p>
+      {legende}
+      {t.length === 0 ? <div className="se-carte se-petit">Aucun temps enregistré pour le moment.</div> : (
+        <div className="se-liste">
+          {t.map(a => {
+            const eleveurs = new Set(lignes.filter(l => l.cle === `sim:${a.id}` || String(l.cle).startsWith(`sim:${a.id}:`)).map(l => l.user_id)).size;
+            return (
+              <div key={a.id} className="se-carte se-sim">
+                <div className="se-titre"><span>{a.nom}</span><span className="se-petit"><b>{formatDuree(a.total)}</b> au total</span></div>
+                {barre(a, max)}
+                <div className="se-petit">{MODES.filter(([k]) => a[k] > 0).map(([k, l]) => `${l} ${formatDuree(a[k])}`).join(' · ')}{eleveurs ? ` · ${pluriel(eleveurs, 'élève', 'élèves')}` : ''}</div>
+              </div>);
+          })}
+        </div>)}
+      <div className="se-seuil">Par élève</div>
+      <div className="se-liste">
+        {parEleve.map(p => (
+          <div key={p.id} className="se-carte se-sim">
+            <div className="se-titre"><span>{p.id}</span><span className="se-petit"><b>{p.total ? formatDuree(p.total) : '—'}</b></span></div>
+            {p.total > 0 && <>{barre(p, parEleve[0].total || 1)}<div className="se-petit">{MODES.filter(([k]) => p[k] > 0).map(([k, l]) => `${l} ${formatDuree(p[k])}`).join(' · ')}</div></>}
+          </div>))}
+      </div>
+    </div>);
+}
+
+// ─── Défis des simulations : une carte par défi, un carré par élève ───
+// defis : { cle, titre } ; parEleveDefis : Map user_id → Map clé de défi → bilan
+export function StatsDefisProf({ eleves, parEleveDefis, defis }) {
+  const [ouvert, setOuvert] = useState(null);
+  const N = eleves.length;
+  const L = useMemo(() => defis.map(d => {
+    const par = eleves.map(e => { const a = parEleveDefis.get(e.user_id)?.get(d.cle); return { uid: e.user_id, id: e.identifiant, a, s: etatDe(a) }; });
+    const n = { ok: 0, essai: 0, corr: 0, rien: 0 }; par.forEach(p => { n[p.s]++; });
+    const faits = par.map(p => p.a).filter(Boolean);
+    return { ...d, par, n, travailles: N - n.rien, essaisMoy: faits.length ? faits.reduce((t, a) => t + a.essais, 0) / faits.length : 0, tempsMed: mediane(faits.map(a => a.duree)) };
+  }), [defis, eleves, parEleveDefis, N]);
+  const actifs = L.filter(l => l.travailles).sort((p, q) => (p.n.ok / p.travailles) - (q.n.ok / q.travailles) || q.travailles - p.travailles);
+  const jamais = L.length - actifs.length;
+  const noms = { ok: 'réussi', essai: 'a essayé', corr: 'a vu la solution', rien: 'pas abordé' };
+  return (
+    <div className="se" data-stats-defis>
+      <style>{CSS}</style>
+      <p className="se-intro">Défis des simulations, du moins réussi au plus réussi. « A vu la solution » : l’élève a affiché la solution après un échec. Un carré par élève de la classe ({N}).</p>
+      <div className="se-legende" aria-label="Légende">{ETATS.map(([k, , c]) => <span key={k} style={{ '--c': c }}>{noms[k]}</span>)}</div>
+      {actifs.length === 0 && <div className="se-carte se-petit">Aucun défi n’a encore été tenté par cette classe.</div>}
+      <div className="se-liste">
+        {actifs.map(l => (
+          <div key={l.cle} className="se-carte">
+            <div className="se-titre"><span>{l.titre}</span></div>
+            <div className="se-cases" role="img" aria-label={`Un carré par élève : ${ETATS.map(([k]) => `${l.n[k]} ${noms[k]}`).join(', ')}`}>
+              {[...l.par].sort((p, q) => ETATS.findIndex(e => e[0] === p.s) - ETATS.findIndex(e => e[0] === q.s)).map(p => <i key={p.uid} style={{ background: COUL[p.s] }} title={`${p.id} : ${noms[p.s]}`} />)}
+            </div>
+            <div className="se-petit">{ETATS.filter(([k]) => l.n[k]).map(([k]) => `${l.n[k]} ${noms[k]}`).join(' · ')}</div>
+            <div className="se-actions"><button type="button" className="se-bouton" aria-expanded={ouvert === l.cle} onClick={() => setOuvert(ouvert === l.cle ? null : l.cle)}>{ouvert === l.cle ? 'Masquer les élèves' : 'Voir les élèves'}</button></div>
+            {ouvert === l.cle && (
+              <div className="se-eleves">{l.par.filter(p => p.a).map(p => (
+                <div key={p.uid}><b>{p.id}</b> · {noms[p.s]} · {pluriel(p.a.essais, 'essai', 'essais')} · {formatDuree(p.a.duree)} · {formatDate(p.a.derniere)}</div>))}</div>)}
+          </div>))}
+      </div>
+      {jamais > 0 && <p className="se-bas">{pluriel(jamais, 'défi pas encore tenté', 'défis pas encore tentés')} par la classe.</p>}
     </div>);
 }
