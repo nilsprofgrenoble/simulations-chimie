@@ -4,6 +4,8 @@ import { nomsSim } from "../suivi";
 import { cheminSimulation } from "../slugs";
 import "./APropos.css";
 import "./PourEnseignants.css";
+import imgDirect from "../assets/direct-en-une-minute.webp";
+import imgDirectFixe from "../assets/direct-en-une-minute-fixe.webp";
 
 // ====================================================
 //  PAGE 105 — POUR LES ENSEIGNANTS (hors menu : ouverte depuis le pied de page et l'accueil ; adresse propre /sim/105-pour-les-enseignants/)
@@ -67,6 +69,18 @@ export function SimulationPourEnseignants({ naviguer }) {
           </a>
         ))}
       </nav>
+
+      <div className="ap-titre-section"><h2>Questions en direct : une séance en une minute</h2></div>
+      <section className="pe-direct" aria-label="Questions en direct">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
+          <img src={imgDirect} width="720" height="608" loading="lazy" alt="Séance de questions en direct : le professeur ouvre une question, la projection montre peu à peu le nombre de réponses, puis la correction, puis le top 5 de la séance." />
+        </picture>
+        <div>
+          <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec les pseudos choisis par les élèves.</p>
+          <p>Vous voulez l’essayer sans élèves ? Dans votre compte enseignant, ouvrez « Mes classes », puis « Questions en direct », et cliquez sur <b>« Essayer sans élèves »</b> : douze élèves fictifs répondent, rien n’est enregistré.</p>
+        </div>
+      </section>
 
       <div className="ap-titre-section" id="pe-suivi"><h2>Pour suivre vos classes (facultatif)</h2></div>
       <div className="ap-grille">
