@@ -37,41 +37,41 @@ begin
   if not public.est_prof() then return jsonb_build_object('faits', '[]'::jsonb, 'bonus', 0); end if;
   faits := faits || coalesce((select array_agg(action) from public.prof_evenements where prof_id = moi), '{}');
 
-  if exists (select 1 from public.classes c where public.prof_de_classe(c.id)) then faits := faits || 'classe_creee'; end if;
-  if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and coalesce(array_length(c.chapitres, 1), 0) > 0) then faits := faits || 'chapitre'; end if;
+  if exists (select 1 from public.classes c where public.prof_de_classe(c.id)) then faits := array_append(faits, 'classe_creee'::text); end if;
+  if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and coalesce(array_length(c.chapitres, 1), 0) > 0) then faits := array_append(faits, 'chapitre'::text); end if;
 
   if exists (select 1 from public.devoirs d where public.prof_de_classe(d.classe_id))
      or exists (select 1 from public.cours_devoirs d where public.prof_de_classe(d.classe_id) and d.publie_le is not null and coalesce(array_length(d.cles, 1), 0) > 0)
-    then faits := faits || 'devoir_sim'; end if;
-  if exists (select 1 from public.eleves e join public.activites a on a.user_id = e.user_id where public.prof_de_classe(e.classe_id)) then faits := faits || 'eleve_connecte'; end if;
-  if exists (select 1 from public.direct_seances s where s.prof_id = moi and not s.preparee) then faits := faits || 'direct_lance'; end if;
+    then faits := array_append(faits, 'devoir_sim'::text); end if;
+  if exists (select 1 from public.eleves e join public.activites a on a.user_id = e.user_id where public.prof_de_classe(e.classe_id)) then faits := array_append(faits, 'eleve_connecte'::text); end if;
+  if exists (select 1 from public.direct_seances s where s.prof_id = moi and not s.preparee) then faits := array_append(faits, 'direct_lance'::text); end if;
 
-  if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and btrim(coalesce(c.etablissement, '')) <> '') then faits := faits || 'classement_public'; end if;
-  if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and c.vie_classe) then faits := faits || 'vie_classe'; end if;
+  if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and btrim(coalesce(c.etablissement, '')) <> '') then faits := array_append(faits, 'classement_public'::text); end if;
+  if exists (select 1 from public.classes c where public.prof_de_classe(c.id) and c.vie_classe) then faits := array_append(faits, 'vie_classe'::text); end if;
   if exists (
     select 1 from public.classes c where public.prof_de_classe(c.id)
       and (select count(*) from public.pseudos p where p.classe_id = c.id and p.visible and not p.exclu)
           >= least(5, greatest(1, ceil((select count(*) from public.eleves e where e.classe_id = c.id) / 2.0)))
-  ) then faits := faits || 'pseudos_classe'; end if;
+  ) then faits := array_append(faits, 'pseudos_classe'::text); end if;
   if exists (
     select 1 from public.classes c where public.prof_de_classe(c.id)
       and (select count(*) from public.eleves e where e.classe_id = c.id) > 0
       and 2 * (select count(distinct e.user_id) from public.eleves e join public.activites a on a.user_id = e.user_id
                where e.classe_id = c.id and a.maj > now() - interval '30 days')
           >= (select count(*) from public.eleves e where e.classe_id = c.id)
-  ) then faits := faits || 'classe_active'; end if;
+  ) then faits := array_append(faits, 'classe_active'::text); end if;
 
   if exists (select 1 from public.cours_devoirs d where public.prof_de_classe(d.classe_id) and d.publie_le is not null
-             and exists (select 1 from public.cours_devoir_docs x where x.devoir = d.id and x.mode = 'copie')) then faits := faits || 'tp_rendre'; end if;
+             and exists (select 1 from public.cours_devoir_docs x where x.devoir = d.id and x.mode = 'copie')) then faits := array_append(faits, 'tp_rendre'::text); end if;
   if exists (select 1 from public.cours_devoirs d join public.cours_devoir_docs x on x.devoir = d.id
-             where public.prof_de_classe(d.classe_id) and x.outil = 'texte' and x.mode = 'copie') then faits := faits || 'compte_rendu'; end if;
+             where public.prof_de_classe(d.classe_id) and x.outil = 'texte' and x.mode = 'copie') then faits := array_append(faits, 'compte_rendu'::text); end if;
   if exists (select 1 from public.cours_rendus r join public.cours_devoirs d on d.id = r.devoir
-             where public.prof_de_classe(d.classe_id) and r.retour_le is not null) then faits := faits || 'retour'; end if;
-  if exists (select 1 from public.cours_groupes g join public.cours_devoirs d on d.id = g.devoir where public.prof_de_classe(d.classe_id)) then faits := faits || 'groupes'; end if;
+             where public.prof_de_classe(d.classe_id) and r.retour_le is not null) then faits := array_append(faits, 'retour'::text); end if;
+  if exists (select 1 from public.cours_groupes g join public.cours_devoirs d on d.id = g.devoir where public.prof_de_classe(d.classe_id)) then faits := array_append(faits, 'groupes'::text); end if;
   if exists (select 1 from public.cours_devoirs d join public.cours_devoir_docs x on x.devoir = d.id
-             where public.prof_de_classe(d.classe_id) and x.outil in ('tableur', 'grapheur')) then faits := faits || 'devoir_donnees'; end if;
-  if exists (select 1 from public.cours_devoirs d where public.prof_de_classe(d.classe_id) and d.publie_le is not null and coalesce(array_length(d.cibles, 1), 0) > 0) then faits := faits || 'devoir_cible'; end if;
-  if exists (select 1 from public.classes_profs cp join public.classes c on c.id = cp.classe_id where c.prof_id = moi and cp.prof_id <> moi) then faits := faits || 'collegue'; end if;
+             where public.prof_de_classe(d.classe_id) and x.outil in ('tableur', 'grapheur')) then faits := array_append(faits, 'devoir_donnees'::text); end if;
+  if exists (select 1 from public.cours_devoirs d where public.prof_de_classe(d.classe_id) and d.publie_le is not null and coalesce(array_length(d.cibles, 1), 0) > 0) then faits := array_append(faits, 'devoir_cible'::text); end if;
+  if exists (select 1 from public.classes_profs cp join public.classes c on c.id = cp.classe_id where c.prof_id = moi and cp.prof_id <> moi) then faits := array_append(faits, 'collegue'::text); end if;
 
   select coalesce(sum(least(40, n)), 0) into bonus from (
     select count(distinct p.user_id) as n
