@@ -155,7 +155,8 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
   };
   const tailleTitre = t => (t.length > 26 ? 8.5 : t.length > 16 ? 10 : 12);   // titre d'axe long : police réduite pour rester dans le cadre
   const coulTitre = cs => (cs.length === 1 && courbes.length > 1 ? cs[0].couleur : '#0f172a');
-  const resume = `Graphique ${gid + 1} : ${courbes.map(c => `${nomAxe(c.c)}${c.axe === 'd' ? ' (axe de droite)' : ''}`).join(' ; ')} en fonction de ${nomAxe(courbes[0].cx)}.${modele ? ' Une courbe modèle est tracée.' : ''}${supModeles && supModeles.length ? ` ${supModeles.length} autre${supModeles.length > 1 ? 's' : ''} modèle${supModeles.length > 1 ? 's' : ''} sont tracés.` : ''}${inter ? ` Le point d’intersection des deux modèles est repéré en x = ${ecrire(inter.x, 4)}.` : ''}`;
+  const nomsX = [...new Set(courbes.map(c => nomAxe(c.cx)))].join(' ; ');   // une seule abscisse le plus souvent ; sinon celles de chaque courbe
+  const resume = `Graphique ${gid + 1} : ${courbes.map(c => `${nomAxe(c.c)}${c.axe === 'd' ? ' (axe de droite)' : ''}`).join(' ; ')} en fonction de ${nomsX}.${modele ? ' Une courbe modèle est tracée.' : ''}${supModeles && supModeles.length ? ` ${supModeles.length} autre${supModeles.length > 1 ? 's' : ''} modèle${supModeles.length > 1 ? 's' : ''} sont tracés.` : ''}${inter ? ` Le point d’intersection des deux modèles est repéré en x = ${ecrire(inter.x, 4)}.` : ''}`;
   const xmin = ax.inv(ax.lo), xmax = ax.inv(ax.hi);
   const pxb = v => (!isFinite(v) ? null : (logx && v <= 0 ? ML : px(v)));
   const bandeG = bornes && principale && bornes.active ? (pxb(bornes.lo) ?? ML) : null, bandeD = bornes && principale && bornes.active ? (pxb(bornes.hi) ?? (W - MRd)) : null;
@@ -183,7 +184,7 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
       <line x1={ML} x2={W - MRd} y1={H - MB} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       {ay2 && <line x1={W - MRd} x2={W - MRd} y1={MT} y2={H - MB} stroke={coulTitre(droite)} strokeWidth="1.5"/>}
-      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{titreX || nomAxe(courbes[0].cx)}{logx ? ' — échelle log' : ''}</text>
+      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{titreX || nomsX}{logx ? ' — échelle log' : ''}</text>
       <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre((titreY || nomsAxe(gauche)) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{titreY || nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
       {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(titreD || nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{titreD || nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
@@ -503,10 +504,11 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
   const echanger = (ki, retirerAncienne) => maj(e => {
     const l = e.courbes || [], c = l[ki]; if (!c) return {};
     const msP = [{ modele: e.modele, bmin: e.bmin || '', bmax: e.bmax || '' }, ...(e.sup || [])].filter(t => t.modele && t.modele !== 'aucun');   // les modèles suivent leur courbe
-    const ancienne = { iy: e.iy, place: 'd', mode: e.modeP || 'nuage', pts: e.ptsP ?? true, ms: msP };
-    const reste = l.map((x, a) => (a === ki ? ancienne : x)).filter((x, a) => !(retirerAncienne && a === ki));
+    const nouvelIx = Number.isInteger(c.ix) ? c.ix : e.ix;   // la courbe modélisée garde sa propre abscisse ; les courbes qui suivaient l'ancienne abscisse la gardent explicitement
+    const ancienne = { iy: e.iy, place: 'd', mode: e.modeP || 'nuage', pts: e.ptsP ?? true, ms: msP, ...(nouvelIx !== e.ix ? { ix: e.ix } : {}) };
+    const reste = l.map((x, a) => (a === ki ? ancienne : (nouvelIx !== e.ix && !Number.isInteger(x.ix) ? { ...x, ix: e.ix } : x))).filter((x, a) => !(retirerAncienne && a === ki));
     const [m1, ...autres] = c.ms || [];
-    return { iy: c.iy, iu: -1, yEch: '', modeP: c.mode || 'nuage', ptsP: c.pts ?? true, modele: m1 ? m1.modele : 'aucun', bmin: m1 ? m1.bmin || '' : '', bmax: m1 ? m1.bmax || '' : '', sup: autres, iA: undefined, iB: undefined, courbes: reste };
+    return { ix: nouvelIx, iy: c.iy, iu: -1, yEch: '', modeP: c.mode || 'nuage', ptsP: c.pts ?? true, modele: m1 ? m1.modele : 'aucun', bmin: m1 ? m1.bmin || '' : '', bmax: m1 ? m1.bmax || '' : '', sup: autres, iA: undefined, iB: undefined, courbes: reste };
   });
   return (
     <div className="gr-courbes">
@@ -523,7 +525,12 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
         <span className="gr-pastille" style={{ background: coul(c.ki + 1) }} aria-hidden="true"/>
         <label className="gr-courbe-champ">Courbe
           <select aria-label={`Grandeur tracée, courbe ajoutée ${c.ki + 1}`} value={c.iy} onChange={ev => setCourbe(c.ki, { iy: Number(ev.target.value) })}>
-            {colonnes.map((k, j) => j !== ix && <option key={j} value={j}>{k.nom || `colonne ${j + 1}`}</option>)}</select></label>
+            {colonnes.map((k, j) => j !== (c.ixc ?? ix) && <option key={j} value={j}>{k.nom || `colonne ${j + 1}`}</option>)}</select></label>
+        <label className="gr-courbe-champ">Abscisse
+          <select aria-label={`Abscisse de la courbe ajoutée ${c.ki + 1}`} data-abscisse-courbe={c.ki} value={Number.isInteger(c.ix) ? c.ix : ''} onChange={ev => setCourbe(c.ki, { ix: ev.target.value === '' ? undefined : Number(ev.target.value), ms: (c.ms || []).map(t => ({ ...t, bmin: '', bmax: '' })) })}
+            title="Par défaut, la même abscisse que la courbe principale ; choisissez une autre colonne si cette courbe a ses propres valeurs de x (autres instants de mesure, par exemple)">
+            <option value="">comme la courbe principale ({avecIndices(colonnes[ix].nom)})</option>
+            {colonnes.map((k, j) => j !== c.iy && j !== ix && <option key={j} value={j}>{k.nom || `colonne ${j + 1}`}</option>)}</select></label>
         <label className="gr-courbe-champ">Placée sur
           <select aria-label={`Emplacement de la courbe ajoutée ${c.ki + 1}`} value={c.place || 'g'} onChange={ev => setCourbe(c.ki, { place: ev.target.value })}>
             {PLACES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
@@ -535,7 +542,7 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
         <button onClick={() => echanger(c.ki, false)} aria-label={`Modéliser la courbe ajoutée ${c.ki + 1}`} style={stylePetitBouton(false, '#7c3aed')} title="Cette courbe devient la courbe principale : réticule, tangente et modèles s’appliquent à elle">📐 Modéliser cette courbe</button>
         <button onClick={() => maj(e => ({ courbes: (e.courbes || []).filter((_, a) => a !== c.ki) }))} aria-label={`Retirer la courbe ajoutée ${c.ki + 1}`} className="gr-sup" title="Retirer cette courbe">✕</button>
         {c.mo && (() => {
-          const mc = modCourbes.find(q => q.ki === c.ki), cc = colonnes[c.iy], cxx = colonnes[ix], couleur = coul(c.ki + 1), ms = c.ms || [];
+          const mc = modCourbes.find(q => q.ki === c.ki), cc = colonnes[c.iy], cxx = colonnes[c.ixc ?? ix], couleur = coul(c.ki + 1), ms = c.ms || [];
           const majM = (j, patch) => setCourbe(c.ki, { ms: ms.map((t, a) => (a === j ? { ...t, ...patch } : t)) });
           return <div className="gr-carte-modele" style={{ borderLeftColor: couleur, flexBasis: '100%' }} data-modele-courbe-panneau={c.ki}>
             <div className="gr-titre-bloc" style={{ color: couleur }}>Modèles de la courbe « {cc ? cc.nom : '?'} » <span className="gr-note">(indépendants de ceux de la courbe principale)</span></div>
@@ -668,9 +675,11 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
 
   // courbes : la principale (porte le modèle) et celles que l'on a ajoutées ; chacune sur un axe de gauche ou de droite, ou dans un graphique en dessous
   const modeP = etat.modeP || 'nuage', ptsP = etat.ptsP ?? true;
-  const ajoutees = (etat.courbes || []).map((c, ki) => ({ ...c, ki })).filter(c => c.iy >= 0 && c.iy < nc && c.iy !== ix);
+  // une courbe ajoutée peut avoir sa propre abscisse (c.ix) : par exemple deux cinétiques A = f(t) mesurées à des instants différents
+  const ixDe = c => (Number.isInteger(c.ix) && c.ix >= 0 && c.ix < nc ? c.ix : ix);
+  const ajoutees = (etat.courbes || []).map((c, ki) => ({ ...c, ki, ixc: ixDe(c) })).filter(c => c.iy >= 0 && c.iy < nc && c.iy !== c.ixc);
   const courbePrincipale = { key: 'p', s, c: cy, cx, couleur: COULEURS_COURBES[0], forme: 0, mode: modeP, pts: ptsP, axe: 'g', principale: true };
-  const courbesSup0 = ajoutees.map(c => ({ key: `s${c.ki}`, s: serieDe(valeurs, ix, c.iy, -1), c: colonnes[c.iy], cx, couleur: COULEURS_COURBES[(c.ki + 1) % COULEURS_COURBES.length], forme: (c.ki + 1) % 4,
+  const courbesSup0 = ajoutees.map(c => ({ key: `s${c.ki}`, s: serieDe(valeurs, c.ixc, c.iy, -1), c: colonnes[c.iy], cx: colonnes[c.ixc], couleur: COULEURS_COURBES[(c.ki + 1) % COULEURS_COURBES.length], forme: (c.ki + 1) % 4,
     mode: c.mode || 'nuage', pts: c.pts ?? true, axe: c.place === 'd' ? 'd' : 'g', place: c.place || 'g' }));
   // un modèle par courbe ajoutée (indépendant de celui de la courbe principale), sur sa propre plage de points
   const modCourbes = ajoutees.map((c, k) => ({ ki: c.ki, items: (c.ms || []).map(t => {
@@ -816,6 +825,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         <p><strong>Grandeurs prêtes à l’emploi</strong> : le menu « + Grandeur prête à l’emploi… » crée une colonne calculée à partir de l’ordonnée et de l’abscisse du graphique : dérivée, dérivée seconde, intégrale, somme cumulée, écart à la moyenne, lissages (moyenne glissante, Savitzky-Golay, médiane), inverse. Vous pouvez aussi écrire vous-même ces fonctions dans une formule, arguments séparés par « ; » : <code>deriv(z ; t)</code>, <code>deriv2(z ; t)</code>, <code>integ(U*I ; t)</code>, <code>cumul(y)</code>, <code>lisse(y ; 5)</code> (moyenne glissante sur 5 points), <code>savgol(y ; t ; 7)</code> (Savitzky-Golay : parabole locale sur 7 points), <code>mediane(y ; 3)</code> (filtre médian), <code>moy(y)</code>, <code>somme(y)</code>, <code>ecart(y)</code> (écart-type), <code>min(y)</code>, <code>max(y)</code>. Exemple : <code>y - moy(y)</code>.</p>
         <p><strong>Graphique</strong> : « Réticule » donne les coordonnées d’un point ; un premier clic pose le point A, un second le point B, et l’outil donne les écarts Δx et Δy entre A et B. « Tangente » trace la tangente au modèle (ou aux points voisins s’il n’y a pas de modèle). Pour afficher des barres d’incertitude, mettez les incertitudes dans une colonne et choisissez-la sous le tableau.</p>
         <p><strong>Courbes et affichage</strong> : choisissez pour chaque courbe sa représentation (nuage de points, segments, courbe lissée, histogramme). Avec « + Ajouter une courbe », tracez une autre grandeur du tableau : sur le même graphique (axe de gauche ou de droite) ou dans un graphique placé en dessous.</p>
+        <p><strong>Plusieurs abscisses</strong> : pour comparer deux expériences mesurées à des instants différents (deux colonnes t, deux colonnes A), tracez la première, ajoutez une courbe puis, sur sa ligne, choisissez la liste « Abscisse » : elle prend alors ses propres valeurs de x.</p>
         <p><strong>Modélisation</strong> : ce bloc se replie. Vous pouvez y limiter le calcul du modèle à une plage de x (par exemple la zone où la relation est linéaire).</p>
       </div>}
 
@@ -845,7 +855,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
               {colonnes.some(c => /lisse|savgol|mediane/.test(c.formule || '')) && <div className="gr-note">Lissage : il réduit le bruit mais déforme la courbe (pics aplatis, extrémités moins fiables) et les points lissés ne sont plus indépendants. Pour déterminer un paramètre ou une incertitude, ajustez le modèle sur les mesures brutes ; le lissage sert surtout à repérer une forme ou à dériver. Le nombre de points de la fenêtre se modifie dans la formule.</div>}
               {colonnes.some(c => /integ|cumul/.test(c.formule || '')) && <div className="gr-note">Intégrale : méthode des trapèzes à partir du plus petit x, avec la valeur 0 au départ (la constante d’intégration est choisie nulle). La somme cumulée suit l’ordre des lignes.</div>}
               {nc > 2 && <div className="gr-choix-axes">
-                <label>Abscisse : <select value={ix} onChange={ev => maj(e => ({ ix: Number(ev.target.value), bmin: '', bmax: '', sup: (e.sup || []).map(x => ({ ...x, bmin: '', bmax: '' })), courbes: (e.courbes || []).map(x => ({ ...x, ms: (x.ms || []).map(t => ({ ...t, bmin: '', bmax: '' })) })) }))}>{optionsCol(false)}</select></label>
+                <label>Abscisse : <select value={ix} onChange={ev => maj(e => ({ ix: Number(ev.target.value), bmin: '', bmax: '', sup: (e.sup || []).map(x => ({ ...x, bmin: '', bmax: '' })), courbes: (e.courbes || []).map(x => (Number.isInteger(x.ix) ? x : { ...x, ms: (x.ms || []).map(t => ({ ...t, bmin: '', bmax: '' })) })) }))}>{optionsCol(false)}</select></label>
                 <label>Ordonnée : <select value={iy} onChange={ev => {
                   const v = Number(ev.target.value), ki = (etat.courbes || []).findIndex(c => c.iy === v);
                   if (ki < 0) maj(() => ({ iy: v }));
