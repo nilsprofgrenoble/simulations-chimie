@@ -24,6 +24,10 @@ export default {
       refs: ['37:prevoir:cvb-ana-lambda', '37:prevoir:cvb-ana-noeuds', '77:plausible:cvb-val-harmonique', '34:cvb-sapp-fondamental', '36:cvb-modes'] },
     { id: 'son-corde', nom: 'Hauteur, timbre et instruments à cordes', capacite: 'Expliquer le principe des instruments de musique à corde ; caractériser un son par sa hauteur et son timbre ; identifier l’influence de la longueur, de la tension et de la masse linéique sur le fondamental.',
       refs: ['37:prevoir:cvb-ana-fine', '37:prevoir:cvb-ana-timbre', '77:plausible:cvb-val-doigt', '34:cvb-sapp-longueur', '36:cvb-longueur'] },
+    { id: 'modes-propres-air', nom: 'Colonne d’air : nœuds, ventres et fréquences des modes propres', capacite: 'Interpréter les modes propres d’une colonne d’air (tuyau ouvert, tuyau fermé à une extrémité) à l’aide du modèle des ondes stationnaires ; établir et exploiter la relation entre la longueur du tuyau et la fréquence de ses modes propres.',
+      refs: ['37:prevoir:tuy-ana-extremites', '37:prevoir:tuy-ana-quart', '37:prevoir:tuy-ana-impairs', '77:plausible:tuy-val-rang2', '34:tuy-sapp-ouvert', '36:tuy-modes'] },
+    { id: 'son-tuyau', nom: 'Instruments à vent : hauteur, timbre et longueur du tuyau', capacite: 'Expliquer le principe des instruments de musique à vent ; caractériser un son par sa hauteur et son timbre ; relier la longueur d’un tuyau, son type (ouvert ou fermé) et la hauteur du son.',
+      refs: ['37:prevoir:tuy-ana-octave', '77:plausible:tuy-val-longueur', '34:tuy-sapp-ferme', '36:tuy-longueur'] },
   ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',

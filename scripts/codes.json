@@ -3289,5 +3289,17 @@
  "77:plausible:cvb-val-harmonique": "VAL838",
  "77:plausible:cvb-val-doigt": "VAL839",
  "36:cvb-modes": "REA264",
- "36:cvb-longueur": "REA265"
+ "36:cvb-longueur": "REA265",
+ "34:tuy-sapp-ouvert.0": "SAPP739",
+ "34:tuy-sapp-ouvert.1": "SAPP740",
+ "34:tuy-sapp-ferme.0": "SAPP741",
+ "34:tuy-sapp-ferme.1": "SAPP742",
+ "37:prevoir:tuy-ana-extremites": "ANA1450",
+ "37:prevoir:tuy-ana-quart": "ANA1451",
+ "37:prevoir:tuy-ana-impairs": "ANA1452",
+ "37:prevoir:tuy-ana-octave": "ANA1453",
+ "77:plausible:tuy-val-rang2": "VAL840",
+ "77:plausible:tuy-val-longueur": "VAL841",
+ "36:tuy-modes": "REA266",
+ "36:tuy-longueur": "REA267"
 }

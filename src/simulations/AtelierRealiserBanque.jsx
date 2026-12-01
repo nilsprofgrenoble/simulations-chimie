@@ -2922,6 +2922,43 @@ function genCvbLongueur() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['L = frac(v|2 × f₁) pour le fondamental.', 'f₁ est inversement proportionnelle à L ; f_n = n × f₁.'] };
 }
+function genTuyModes() {
+  const ouvert = Math.random() < 0.5, Lcm = ouvert ? tire([50, 60, 85, 100]) : tire([25, 34, 50, 85]), L = Lcm / 100, v = 340, h = ouvert ? tire([2, 3, 4]) : tire([3, 5]);
+  const f1 = ouvert ? v / (2 * L) : v / (4 * L), lam = ouvert ? 2 * L / h : 4 * L / h, g = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0), c = ouvert ? 2 : 4;
+  const intro = `Un tuyau ${ouvert ? 'ouvert aux deux bouts' : 'fermé à une extrémité'}, de longueur ${Lcm}${NB}cm, est rempli d’air où le son se propage à la célérité v = ${v}${NB}m/s.`;
+  const q1 = { id: 't0', type: 'num', q: <>Quelle est la <b>fréquence f₁</b> du mode fondamental, en Hz ?</>, unite: 'Hz', vrai: f1, tolRel: 0.03, csMin: 2,
+    aide: ouvert ? 'f₁ = frac(v|2L), avec L en mètres.' : 'f₁ = frac(v|4L), avec L en mètres.',
+    pieges: [[ouvert ? v / (4 * L) : v / (2 * L), ouvert ? 'Vous avez utilisé 4L, valable pour un tuyau fermé : ici le tuyau est ouvert aux deux bouts.' : 'Vous avez utilisé 2L, valable pour un tuyau ouvert : ici le tuyau est fermé à une extrémité (4L).'], [v / L, 'Vous avez oublié le facteur au dénominateur : f₁ = frac(v|' + c + 'L).'], [v / (c * Lcm), 'Vous avez gardé L en centimètres : convertissez-la en mètres.']],
+    expl: <>f₁ = <Frac haut={<>{v}{NB}m/s</>} bas={<>{c} × {g(L)}{NB}m</>} /> = <b>{g0(f1)}{NB}Hz</b>.</> };
+  const q2 = { id: 't1', type: 'num', q: <>Quelle est la <b>longueur d’onde λ</b> du mode de rang {h}, en m ?</>, unite: 'm', vrai: lam, tolRel: 0.03, csMin: 2,
+    aide: `Pour ce tuyau : λ = frac(${c}L|h), avec L en mètres et h = ${h}.`,
+    pieges: [[c * L, 'Vous avez donné la longueur d’onde du fondamental : divisez par le rang h du mode.'], [ouvert ? 4 * L / h : 2 * L / h, ouvert ? 'Vous avez utilisé 4L, valable pour un tuyau fermé.' : 'Vous avez utilisé 2L, valable pour un tuyau ouvert : ici c’est 4L.'], [c * Lcm / h, 'Vous avez gardé L en centimètres : le résultat est demandé en mètres.']],
+    expl: <>λ = <Frac haut={<>{c} × {g(L)}{NB}m</>} bas={<>{h}</>} /> = <b>{g(lam)}{NB}m</b>.</> };
+  const q3 = { id: 't2', type: 'num', q: <>Quelle est la <b>fréquence</b> du mode de rang {h}, en Hz ?</>, unite: 'Hz', vrai: h * f1, tolRel: 0.03, csMin: 2,
+    aide: 'f_h = h × f₁ (ou f = frac(v|λ) avec la longueur d’onde du mode).',
+    pieges: [[f1, 'Vous avez donné la fréquence du fondamental : le mode de rang h est h fois plus aigu.'], [f1 / h, 'Vous avez divisé par h : f_h = h × f₁.'], [(h + 1) * f1, 'Vous avez utilisé le rang suivant : ici le rang est ' + h + '.']],
+    expl: <>f<sub>{h}</sub> = {h} × f₁ = {h} × {g0(f1)}{NB}Hz = <b>{g0(h * f1)}{NB}Hz</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ouvert ? ['f₁ = frac(v|2L) ; f_h = h × f₁ (tous les rangs).', 'λ_h = frac(2L|h).'] : ['f₁ = frac(v|4L) ; f_h = h × f₁ (h impair).', 'λ_h = frac(4L|h).'] };
+}
+function genTuyLongueur() {
+  const v = 340, f = tire([85, 100, 170, 250, 340]), L = v / (4 * f), Lcm = L * 100, g = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
+  const intro = `On veut fabriquer un tuyau fermé à une extrémité dont le mode fondamental a pour fréquence f₁ = ${f}${NB}Hz. La célérité du son dans l’air est v = ${v}${NB}m/s.`;
+  const q1 = { id: 'u0', type: 'num', q: <>Quelle <b>longueur de tuyau</b> faut-il, en cm ?</>, unite: 'cm', vrai: Lcm, tolRel: 0.03, csMin: 2,
+    aide: 'f₁ = frac(v|4L), donc L = frac(v|4 × f₁) ; convertissez ensuite en centimètres.',
+    pieges: [[v / (2 * f) * 100, 'Vous avez utilisé 2L, valable pour un tuyau ouvert : ici le tuyau est fermé à une extrémité.'], [L, 'Vous avez gardé le résultat en mètres : il est demandé en centimètres.'], [v / f * 100, 'Il manque un facteur 4 au dénominateur : L = frac(v|4 × f₁).']],
+    expl: <>L = <Frac haut={<>{v}{NB}m/s</>} bas={<>4 × {f}{NB}Hz</>} /> = {g(L)}{NB}m = <b>{g0(Lcm)}{NB}cm</b>.</> };
+  const q2 = { id: 'u1', type: 'num', q: <>Un tuyau <b>ouvert aux deux bouts</b> de même longueur a un fondamental de quelle fréquence, en Hz ?</>, unite: 'Hz', vrai: 2 * f, tolRel: 0.03, csMin: 2,
+    aide: 'Ouvert : f₁ = frac(v|2L) ; fermé : f₁ = frac(v|4L).',
+    pieges: [[f, 'Vous avez gardé la fréquence du tuyau fermé : à longueur égale, le tuyau ouvert est une octave plus haut.'], [f / 2, 'Vous avez divisé par 2 : le tuyau ouvert a un fondamental plus aigu que le tuyau fermé.'], [4 * f, 'Vous avez multiplié par 4 : le rapport est 2 (λ₁ = 2L au lieu de 4L).']],
+    expl: <>f₁ (ouvert) = <Frac haut={<>v</>} bas={<>2L</>} /> = 2 × <Frac haut={<>v</>} bas={<>4L</>} /> = 2 × {f}{NB}Hz = <b>{g0(2 * f)}{NB}Hz</b>.</> };
+  const q3 = { id: 'u2', type: 'num', q: <>Quelle est la fréquence du <b>mode de rang 3</b> du tuyau fermé, en Hz ?</>, unite: 'Hz', vrai: 3 * f, tolRel: 0.03, csMin: 2,
+    aide: 'f_h = h × f₁ avec h impair.',
+    pieges: [[2 * f, 'Le rang 2 n’existe pas dans un tuyau fermé : le mode suivant est celui de rang 3.'], [f / 3, 'Vous avez divisé par 3 : le mode de rang 3 est plus aigu que le fondamental.']],
+    expl: <>f₃ = 3 × f₁ = 3 × {f}{NB}Hz = <b>{g0(3 * f)}{NB}Hz</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['L = frac(v|4 × f₁) pour un tuyau fermé.', 'À longueur égale, le tuyau fermé sonne une octave plus bas que le tuyau ouvert.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7422,6 +7459,8 @@ export const FAMILLES = [
   { id: 'osr-qualite', groupe: 'Formules', titre: 'Facteur de qualité et largeur de bande d’une résonance (terminale STL)', gen: genOsrQualite, domaine: 'Oscillations forcées et résonance' },
   { id: 'ost-noeuds', groupe: 'Formules', titre: 'Onde stationnaire : distance entre nœuds, longueur d’onde et célérité (terminale STL)', gen: genOstNoeuds, domaine: 'Ondes stationnaires' },
   { id: 'ost-frequence', groupe: 'Formules', titre: 'Onde stationnaire : longueur d’onde, fréquence et distance entre nœuds (terminale STL)', gen: genOstFrequence, domaine: 'Ondes stationnaires' },
+  { id: 'tuy-modes', groupe: 'Formules', titre: 'Colonne d’air : fréquence et longueur d’onde des modes d’un tuyau (terminale STL)', gen: genTuyModes, domaine: 'Colonne d’air' },
+  { id: 'tuy-longueur', groupe: 'Formules', titre: 'Colonne d’air : longueur d’un tuyau fermé pour une note, ouvert ou fermé (terminale STL)', gen: genTuyLongueur, domaine: 'Colonne d’air' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
