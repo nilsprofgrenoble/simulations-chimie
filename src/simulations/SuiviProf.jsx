@@ -363,15 +363,7 @@ export function SimulationSuiviProf({ naviguer }) {
   });
 
   const sansCorrection = (id, oui) => { setErreur(''); Promise.resolve(COURS.sansCorrection(id, oui)).then(() => setVersionTP(v => v + 1)).catch(e => setErreur(e.message)); };
-  // « Y aller » des défis : un onglet, l'aperçu élève, la création de classe, une simulation ou l'essai des questions en direct
-  const allerDefi = cible => {
-    setParcours(false);
-    if (cible === 'apercu') setApercu(true);
-    else if (cible === 'nouvelle-classe') setFormClasse(true);
-    else if (cible === 'simulations') naviguer(1);
-    else if (cible === 'direct-essai') { try { window.sessionStorage.setItem('direct-essai-auto', '1'); } catch { /* sans mémoire : on ouvre simplement l'onglet */ } ouvrir('direct'); }
-    else if (cible.startsWith('onglet:')) { setFicheTP(null); ouvrir(cible.slice(7)); }
-  };
+
   const ouvrirDevoirs = (o, idTP) => { if (o === 'devoirs' && idTP) { setFicheTP({ id: idTP }); } else if (o === 'devoirs') { setFicheTP(null); } ouvrir(o); };
 
   const ongletsListe = [
@@ -433,7 +425,7 @@ export function SimulationSuiviProf({ naviguer }) {
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '10px 2px' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
       {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} /></div>}
-      {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onAller={allerDefi} onFermer={() => setParcours(false)} />}</div>}
+      {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} />}</div>}
 
 
       {invite && !classes.length && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}>👋 <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
@@ -481,7 +473,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps par simulation</button>
             </div>)}
 
-          {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onAller={allerDefi} onParcours={() => setParcours(true)} />}
+          {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 
