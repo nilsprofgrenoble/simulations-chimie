@@ -18,7 +18,7 @@ import { imageNiveau } from "../imagesNiveaux";
 export function Anneau({ frac, n, mont, sombre, neutre }) {
   const r = 50, c = 2 * Math.PI * r;
   const image = sombre ? null : imageNiveau(n);       // sur fond sombre, on garde l'ancien anneau (les aquarelles sont faites pour le blanc)
-  const taille = image ? (neutre ? 120 : 148) : (neutre ? 96 : 128);
+  const taille = image ? (neutre ? 176 : 208) : (neutre ? 96 : 128);
   const piste = <circle cx="60" cy="60" r={r} fill={sombre || neutre ? 'none' : 'rgba(255,255,255,.55)'} stroke={sombre ? 'rgba(255,255,255,.28)' : neutre ? '#e3eaf3' : '#cfe0dc'} strokeWidth="9" />;
   const progression = <circle cx="60" cy="60" r={r} fill="none" stroke="#f5a31a" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 60 60)"
     strokeDasharray={c} strokeDashoffset={mont ? c * (1 - Math.max(0.04, frac)) : c} style={{ transition: 'stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)' }} />;

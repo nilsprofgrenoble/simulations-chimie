@@ -84,7 +84,7 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
       {ruban && (
         <div className="ee-ruban" role="status" data-ruban-palier>
           {imageNiveau(niveau.n)
-            ? <img src={imageNiveau(niveau.n)} alt="" width="72" height="72" style={{ flex: 'none', mixBlendMode: 'multiply' }} />
+            ? <img src={imageNiveau(niveau.n)} alt="" width="104" height="104" style={{ flex: 'none', mixBlendMode: 'multiply' }} />
             : <Pic n="party" t={24}/>}
           <span style={{ flex: 1 }}>Nouveau palier : tu es maintenant <b>{niveau.titre}</b> !</span>
           <button className="ee-lien" onClick={fermerRuban}>Super</button></div>)}
