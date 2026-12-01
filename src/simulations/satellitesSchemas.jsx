@@ -12,6 +12,7 @@ import { positionEllipse, ellipse } from './satellitesModele';
 import { indicesProfond } from '../commun';
 
 export const COL = { F: '#b45309', a: '#b91c1c', v: '#15803d', u: '#0369a1', gris: '#64748b', clair: '#cbd5e1', txt: '#0f172a', astre: '#dbeafe', rouge: '#b91c1c', orange: '#b45309', vert: '#15803d', bleu: '#0369a1' };
+import { DefsMeca } from './MecaDecor';
 const stl = { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: 'white', borderRadius: 8 };
 const stlCarte = { width: '100%', maxWidth: 320, height: 'auto', display: 'block', margin: '0 auto 6px', background: 'white', borderRadius: 8 };
 const HALO = { stroke: '#fff', strokeWidth: 3.5, paintOrder: 'stroke' };
@@ -129,14 +130,18 @@ export function SceneOrbite({ astre, r, theta = 1.05, montre = {}, sansOrbite = 
   const petit = rpAff < 36;
   return (
     <svg viewBox={`0 0 400 ${H}`} style={stl} role="img" aria-label={aria}>
-      {orbite && <circle cx={CX} cy={CY} r={RO} fill="none" stroke={COL.gris} strokeWidth="1.8" strokeDasharray="5 5"/>}
-      <circle cx={CX} cy={CY} r={rpAff} fill={COL.astre} stroke={COL.gris} strokeWidth="2"/>
+      <DefsMeca/><defs><radialGradient id="sat-reflet" cx="0.32" cy="0.28" r="0.8"><stop offset="0" stopColor="#fff" stopOpacity="0.5"/><stop offset="0.5" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.35"/></radialGradient></defs>
+      <rect x="0" y="0" width="400" height="250" fill="url(#mc-espace)"/>
+      <g fill="#6366f1" opacity="0.35">{[[30, 30], [90, 225], [150, 20], [350, 40], [372, 150], [40, 150], [330, 232], [250, 18], [210, 238]].map(([a, b], q) => <circle key={q} cx={a} cy={b} r={q % 3 ? 1.3 : 2}/>)}</g>
+      {orbite && <circle cx={CX} cy={CY} r={RO} fill="none" stroke="#6366f1" strokeWidth="1.8" strokeDasharray="5 5" opacity="0.8"/>}
+      <circle cx={CX} cy={CY} r={rpAff * 1.12} fill="#bae6fd" opacity="0.35"/>
+      <circle cx={CX} cy={CY} r={rpAff} fill={COL.astre} stroke={COL.gris} strokeWidth="2"/><circle cx={CX} cy={CY} r={rpAff} fill="url(#sat-reflet)"/>
       <circle cx={CX} cy={CY} r="2.6" fill={COL.txt}/>
       {nomAstre && (!petit ? <Tx x={CX} y={orbite && s < -0.3 ? CY - 14 : CY + 28} a="middle" s={18} c={COL.txt}>{astre.Nom}</Tx> : rotation ? <Tx x={CX} y={CY + rpAff + 12 + 26} a="middle" s={18} c={COL.txt}>{astre.Nom}</Tx> : <Tx x={CX + rpAff + 6} y={CY + 6} s={18} c={COL.txt}>{astre.Nom}</Tx>)}
       {rotation && <ArcRot cx={CX} cy={CY} ra={rpAff + 12}/>}
       {sol != null && <g><line x1={CX} y1={CY} x2={orbite ? CX + RO * Math.cos(sol) : gx} y2={orbite ? CY - RO * Math.sin(sol) : gy} stroke={COL.gris} strokeWidth="1.5" strokeDasharray="2 4" strokeLinecap="round"/>
         <rect x={gx - 4.5} y={gy - 4.5} width="9" height="9" fill="#fff" stroke={COL.txt} strokeWidth="2" transform={`rotate(45 ${gx} ${gy})`}/></g>}
-      {orbite && <g><circle cx={Sx} cy={Sy} r="4" fill={COL.txt} stroke="#fff" strokeWidth="1.5"/></g>}
+      {orbite && <g transform={`rotate(${(Math.atan2(ut[1], ut[0]) * 180 / Math.PI).toFixed(1)} ${Sx} ${Sy})`}><rect x={Sx - 14} y={Sy - 2.5} width="9" height="5" rx="1" fill="#38bdf8" stroke={COL.txt} strokeWidth="1"/><rect x={Sx + 5} y={Sy - 2.5} width="9" height="5" rx="1" fill="#38bdf8" stroke={COL.txt} strokeWidth="1"/><circle cx={Sx} cy={Sy} r="4.6" fill="#e2e8f0" stroke={COL.txt} strokeWidth="1.6"/></g>}
       {els}
       <line x1="0" y1="250" x2="400" y2="250" stroke={COL.clair} strokeWidth="1.5"/>
       <rect x="0" y="251" width="400" height={H - 251} fill="#f8fafc"/>
@@ -165,14 +170,17 @@ export function SceneEllipse({ e, secteurs = [], fSat = null, aria }) {
   const sat = fSat != null ? positionEllipse(e, fSat) : null;
   return (
     <svg viewBox="0 0 400 360" style={stl} role="img" aria-label={aria}>
+      <DefsMeca/><defs><radialGradient id="sat-reflet" cx="0.32" cy="0.28" r="0.8"><stop offset="0" stopColor="#fff" stopOpacity="0.5"/><stop offset="0.5" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.35"/></radialGradient></defs>
+      <rect x="0" y="0" width="400" height="360" fill="url(#mc-espace)"/>
+      <g fill="#6366f1" opacity="0.35">{[[30, 30], [90, 225], [150, 20], [350, 40], [372, 150], [40, 150], [330, 232], [250, 18], [210, 238]].map(([a, b], q) => <circle key={q} cx={a} cy={b} r={q % 3 ? 1.3 : 2}/>)}</g>
       <defs>
         <pattern id="kep-hach" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e0f2fe"/><line x1="0" y1="0" x2="0" y2="7" stroke={COL.bleu} strokeWidth="1.6"/></pattern>
         <pattern id="kep-pts" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ffedd5"/><circle cx="4" cy="4" r="1.6" fill={COL.orange}/></pattern>
       </defs>
       <path d={chemin} fill="none" stroke={COL.gris} strokeWidth="1.8" strokeDasharray="5 5"/>
       {secteurs.map(sect)}
-      <circle cx={X(0)} cy={Y(0)} r="9" fill={COL.astre} stroke={COL.gris} strokeWidth="2"/><circle cx={X(0)} cy={Y(0)} r="2.4" fill={COL.txt}/>
-      {sat && <circle cx={X(sat.x)} cy={Y(sat.y)} r="4.5" fill={COL.txt} stroke="#fff" strokeWidth="1.5"/>}
+      <circle cx={X(0)} cy={Y(0)} r="9" fill={COL.astre} stroke={COL.gris} strokeWidth="2"/><circle cx={X(0)} cy={Y(0)} r="9" fill="url(#sat-reflet)"/><circle cx={X(0)} cy={Y(0)} r="2.4" fill={COL.txt}/>
+      {sat && <circle cx={X(sat.x)} cy={Y(sat.y)} r="5" fill="#e2e8f0" stroke={COL.txt} strokeWidth="1.8"/>}
       {/* noms directement sur le dessin : astre central et trajectoire du satellite, du côté où il n'y a pas de secteur */}
       {(() => {
         const dirs = secteurs.map(q => { const m = positionEllipse(e, (q.f1 + q.f2) / 2); return Math.atan2(m.y, m.x); });   // directions (repère mathématique) des secteurs vus du foyer

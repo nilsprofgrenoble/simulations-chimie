@@ -69,9 +69,15 @@ export function SceneCondensateur({ d = 2, haut = '+', signes = false, lignes = 
   return (
     <svg viewBox={`0 ${YC - DMAX * K / 2 - 56} 400 ${DMAX * K + 120}`} role="img" aria-label={aria} style={stl}>
       <defs><clipPath id="cpl-clip"><rect x="0" y={YC - DMAX * K / 2 - 56} width="400" height={DMAX * K + 120}/></clipPath></defs>
+      <defs><linearGradient id="cpl-fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#e2e8f0"/></linearGradient>
+        <linearGradient id="cpl-plq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e2e8f0"/><stop offset="0.5" stopColor="#94a3b8"/><stop offset="1" stopColor="#64748b"/></linearGradient>
+        <linearGradient id="cpl-champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={haut === '+' ? '#fecaca' : '#bfdbfe'}/><stop offset="1" stopColor={haut === '+' ? '#bfdbfe' : '#fecaca'}/></linearGradient></defs>
+      <rect x="0" y={YC - DMAX * K / 2 - 56} width="400" height={DMAX * K + 120} fill="url(#cpl-fond)"/>
+      {signes && <rect x={X0} y={yH} width={LCM * K} height={yB - yH} fill="url(#cpl-champ)" opacity="0.35"/>}
       {/* plaques */}
-      <rect x={X0} y={yH - 8} width={LCM * K} height="8" rx="2" fill={COUL.plaque} stroke={COUL.txt} strokeWidth="1.8"/>
-      <rect x={X0} y={yB} width={LCM * K} height="8" rx="2" fill={COUL.plaque} stroke={COUL.txt} strokeWidth="1.8"/>
+      <rect x={X0} y={yH - 8} width={LCM * K} height="8" rx="2" fill="url(#cpl-plq)" stroke={COUL.txt} strokeWidth="1.8"/>
+      <rect x={X0} y={yB} width={LCM * K} height="8" rx="2" fill="url(#cpl-plq)" stroke={COUL.txt} strokeWidth="1.8"/>
+      <rect x={X0 + 6} y={yH - 6} width={LCM * K - 12} height="2" rx="1" fill="#fff" opacity="0.5"/><rect x={X0 + 6} y={yB + 2} width={LCM * K - 12} height="2" rx="1" fill="#fff" opacity="0.5"/>
       {signes && <g><SignePlaque x={X0 + 232} y={yH - 26} plus={haut === '+'}/><SignePlaque x={X0 + 232} y={yB + 26} plus={haut !== '+'}/></g>}
       {/* distance d */}
       <line x1="44" y1={yH} x2="44" y2={yB} stroke={COUL.gris} strokeWidth="1.6" strokeLinecap="round"/>
