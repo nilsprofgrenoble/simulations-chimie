@@ -52,6 +52,33 @@ export const API = {
   devoirEcheance: (id, echeance) => appel('grapheur_devoir_echeance', { p_id: id, p_echeance: echeance }),
   listeEleve: (eleve, outil = 'grapheur') => appel('grapheur_liste_eleve', { p_eleve: eleve, p_outil: outil }),
 };
+
+// « Ma classe » à la Classroom (supabase/43-classe-devoirs.sql) : devoirs à plusieurs documents, un mode par document
+//   mode 'lecture' (document du professeur, toujours à jour, lecture seule) · 'copie' (une copie par élève) · 'commun' (un document modifié par tous)
+//   cibles : null = toute la classe, sinon liste d'élèves (user_id)
+export const COURS = {
+  eleves: classe => appel('cours_eleves_classe', { p_classe: classe }),
+  devoirs: classe => appel('cours_devoirs_prof', { p_classe: classe }),
+  detail: id => appel('cours_devoir_detail', { p_id: id }),
+  creer: (classe, titre, consigne = '', echeance = null, cibles = null) => appel('cours_devoir_creer', { p_classe: classe, p_titre: titre, p_consigne: consigne, p_echeance: echeance, p_cibles: cibles }),
+  modifier: (id, titre, consigne, echeance, cibles) => appel('cours_devoir_modifier', { p_id: id, p_titre: titre, p_consigne: consigne, p_echeance: echeance, p_cibles: cibles }),
+  publier: (id, publier = true) => appel('cours_devoir_publier', { p_id: id, p_publier: publier }),
+  supprimer: id => appel('cours_devoir_supprimer', { p_id: id }),
+  docAjouter: (devoir, source, mode) => appel('cours_doc_ajouter', { p_devoir: devoir, p_source: source, p_mode: mode }),
+  docMode: (doc, mode) => appel('cours_doc_mode', { p_doc: doc, p_mode: mode }),
+  docRetirer: doc => appel('cours_doc_retirer', { p_doc: doc }),
+  docOrdre: (devoir, ids) => appel('cours_doc_ordre', { p_devoir: devoir, p_ids: ids }),
+  retour: (devoir, eleve, retour, niveau, renvoyer = false) => appel('cours_retour', { p_devoir: devoir, p_eleve: eleve, p_retour: retour, p_niveau: niveau, p_renvoyer: renvoyer }),
+  // élève
+  mesDevoirs: () => appel('cours_devoirs_eleve'),
+  ouvrir: doc => appel('cours_doc_ouvrir', { p_doc: doc }),
+  rendre: (devoir, rendre = true) => appel('cours_rendre', { p_devoir: devoir, p_rendre: rendre }),
+};
+export const MODES = {
+  lecture: { nom: 'Lecture seule', court: 'Lire', aide: 'Les élèves consultent votre document, toujours à jour, sans pouvoir le modifier.' },
+  copie: { nom: 'Une copie par élève', court: 'Ma copie', aide: 'Chaque élève reçoit sa propre copie, qu’il complète puis rend.' },
+  commun: { nom: 'Modifiable par tous', court: 'Document commun', aide: 'Un seul document que tous les élèves choisis modifient ensemble.' },
+};
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const TAILLE_MAX = 150000;
 export const NOM_OUTIL = { grapheur: 'grapheur', tableur: 'tableur', texte: 'document' };   // pour les messages (« Mon document »)
