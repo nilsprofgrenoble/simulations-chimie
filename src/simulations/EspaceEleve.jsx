@@ -21,38 +21,34 @@ import { Pic, Emo } from "../Pictos";
 //  Quatre onglets : Aujourd'hui · Mes progrès · Ma classe · Mon compte.
 // ═══════════════════════════════════════════════════════════════════════════
 const css = `
-  .ee-profil { border-radius: 28px; padding: 26px; background: #0b4f94; color: #fff; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; text-align: left; }
-  .ee-profil .ee-etiq { font: 700 13px Inter, system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #cfe3f7; }
-  .ee-profil .ee-nom { font: 800 clamp(28px, 6vw, 40px)/1.1 Outfit, Inter, sans-serif; letter-spacing: -.02em; margin: 4px 0 10px; color: #fff; }
-  .ee-barre { height: 12px; border-radius: 8px; background: rgba(255,255,255,.28); overflow: hidden; max-width: 420px; }
+  .ee-profil { border-radius: 18px; padding: 18px 22px; background: #fff; border: 1px solid #e3eaf3; color: #0c1a2e; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; text-align: left; }
+  .ee-profil .ee-etiq { font: 700 12px Inter, system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #64748b; }
+  .ee-profil .ee-nom { font: 800 clamp(22px, 4.5vw, 28px)/1.15 Outfit, Inter, sans-serif; letter-spacing: -.01em; margin: 2px 0 8px; color: #0c1a2e; }
+  .ee-barre { height: 10px; border-radius: 8px; background: #e8eef5; overflow: hidden; max-width: 420px; }
   .ee-barre > i { display: block; height: 100%; border-radius: 8px; background: #f5a31a; transition: width 1.1s cubic-bezier(.2,.8,.2,1); }
-  .ee-cta { border: none; border-radius: 14px; padding: 13px 22px; font: inherit; font-weight: 800; font-size: 15.5px; cursor: pointer; color: #3a2500; background: #f5a31a; }
+  .ee-cta { border: none; border-radius: 12px; padding: 11px 20px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; color: #3a2500; background: #f5a31a; }
   .ee-cta:hover { background: #ffb83d; }
-  .ee-lien { border: none; border-radius: 14px; padding: 12px 20px; font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; color: #3a2500; background: #f5a31a; }
-  .ee-lien:hover { background: #ffb83d; }
-  .ee-tuile { flex: 1 1 120px; border-radius: 22px; padding: 16px 14px; text-align: left; }
-  .ee-tuile:nth-child(1) { background: #f5a31a; color: #3a2500; }
-  .ee-tuile:nth-child(2) { background: #2cc4ae; color: #04352d; }
-  .ee-tuile:nth-child(3) { background: #5b4bdb; color: #fff; }
-  .ee-tuile b { display: block; font: 800 40px/1 Outfit, Inter, sans-serif; letter-spacing: -.03em; margin-top: 4px; }
+  .ee-lien { border: 1px solid #d5dfeb; border-radius: 12px; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 14.5px; cursor: pointer; color: #0c1a2e; background: #fff; }
+  .ee-lien:hover { border-color: #0b4f94; }
+  .ee-tuile { flex: 1 1 120px; border-radius: 18px; padding: 14px 16px; text-align: left; background: #fff; border: 1px solid #e3eaf3; color: #4a5b73; }
+  .ee-tuile b { display: block; font: 800 34px/1 Outfit, Inter, sans-serif; letter-spacing: -.02em; margin-top: 4px; color: #0b4f94; }
   .ee-tuile span { font-size: 14px; font-weight: 700; }
-  .ee-h { margin: 26px 0 10px; font: 800 24px Outfit, Inter, sans-serif; letter-spacing: -.01em; color: #0c1a2e; text-align: left; }
-  .ee-ruban { margin-bottom: 12px; padding: 14px 18px; border-radius: 22px; background: #f5a31a; color: #3a2500; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; }
-  .ee-ruban .ee-lien { background: #fff; }
-  .ee-repli { background: ${FOND_BLOC}; border: 1px solid #d5dfeb; border-radius: 22px; padding: 0 20px; text-align: left; }
-  .ee-repli > summary { list-style: none; cursor: pointer; padding: 16px 0; font: 800 19px Outfit, Inter, sans-serif; color: #0c1a2e; display: flex; align-items: center; gap: 10px; }
+  .ee-h { margin: 22px 0 8px; font: 800 20px Outfit, Inter, sans-serif; letter-spacing: -.01em; color: #0c1a2e; text-align: left; }
+  .ee-ruban { margin-bottom: 12px; padding: 12px 16px; border-radius: 16px; background: #fff4dd; border: 1px solid #f5d9a0; color: #5c3300; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; }
+  .ee-repli { background: #fff; border: 1px solid #e3eaf3; border-radius: 18px; padding: 0 20px; text-align: left; }
+  .ee-repli > summary { list-style: none; cursor: pointer; padding: 14px 0; font: 800 17px Outfit, Inter, sans-serif; color: #0c1a2e; display: flex; align-items: center; gap: 10px; }
   .ee-repli > summary::-webkit-details-marker { display: none; }
   .ee-repli > summary::after { content: '▾'; margin-left: auto; color: ${TEXTE2}; transition: transform .2s; }
   .ee-repli[open] > summary::after { transform: rotate(180deg); }
   .ee-repli[open] { padding-bottom: 16px; }
-  .ee-onglets { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; }
-  .ee-onglet { border: 2px solid #cbd5e1; background: #fff; color: #0c1a2e; border-radius: 999px; min-height: 44px; padding: 8px 18px; font: 800 15px Inter, system-ui, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-  .ee-onglet:hover { border-color: #0b4f94; }
-  .ee-onglet[aria-selected="true"] { background: #f5a31a; border-color: #f5a31a; color: #3a2500; }
-  .ee-onglet:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
-  .ee-panneau { margin-top: 14px; display: flex; flex-direction: column; gap: 18px; text-align: left; }
+  .ee-onglets { display: flex; gap: 4px 26px; flex-wrap: wrap; margin: 14px 0 4px; border-bottom: 1px solid #d5dfeb; }
+  .ee-onglet { border: 0; background: transparent; color: #4a5b73; padding: 10px 2px 12px; margin-bottom: -1px; border-bottom: 3px solid transparent; font: 700 15.5px Inter, system-ui, sans-serif; cursor: pointer; }
+  .ee-onglet:hover { color: #0c1a2e; }
+  .ee-onglet[aria-selected="true"] { color: #0c1a2e; border-bottom-color: #0b4f94; font-weight: 800; }
+  .ee-onglet:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; border-radius: 6px; }
+  .ee-panneau { margin-top: 14px; display: flex; flex-direction: column; gap: 16px; text-align: left; }
   .ee-panneau > section, .ee-panneau > div { margin-top: 0; }
-  @media (max-width: 480px) { .ee-onglet { padding: 8px 14px; font-size: 14px; } }
+  @media (max-width: 480px) { .ee-onglets { gap: 2px 18px; } .ee-onglet { font-size: 14.5px; } }
   @media (prefers-reduced-motion: reduce) { .ee-barre > i { transition: none; } }
 `;
 
@@ -90,16 +86,16 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
           <button className="ee-lien" onClick={fermerRuban}>Super</button></div>)}
       <div className="ee-profil">
         {etape === 0
-          ? <div aria-hidden="true" style={{ width: 96, height: 96, borderRadius: '50%', background: 'rgba(255,255,255,.16)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-              <Pic n="star" t={36}/><span style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>Bienvenue</span></div>
-          : <Anneau frac={niveau.frac} n={niveau.n} mont={mont} sombre />}
+          ? <div aria-hidden="true" style={{ width: 84, height: 84, borderRadius: '50%', background: '#eef4fb', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+              <Pic n="star" t={30}/><span style={{ fontSize: 12, fontWeight: 800, color: '#0b4f94' }}>Bienvenue</span></div>
+          : <Anneau frac={niveau.frac} n={niveau.n} mont={mont} neutre />}
         <div style={{ flex: 1, minWidth: 230 }}>
           <div className="ee-etiq">Mon profil</div>
           {etape > 0 && <div data-nom-niveau className="ee-nom"><Emo e={icone}/> {nom}</div>}
           {etape === 0 && <div className="ee-nom" style={{ fontSize: 26 }}>Réalise tes exercices, franchis les paliers et augmente ton niveau !</div>}
           <div className="ee-barre" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(frac * 100)} aria-label="Progression vers le niveau suivant">
             <i style={{ width: mont ? `${frac ? Math.max(4, frac * 100) : 0}%` : '0%' }} /></div>
-          <div style={{ fontSize: 15, color: '#fff', margin: '10px 0 0', lineHeight: 1.5 }}>{texte}</div>
+          <div style={{ fontSize: 15, color: '#4a5b73', margin: '10px 0 0', lineHeight: 1.5 }}>{texte}</div>
           {etape === 0 && (
             <div style={{ marginTop: 12, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               {prochaines.length > 1
@@ -174,19 +170,12 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
       <div className="ee-onglets" role="tablist" aria-label="Mon espace" onKeyDown={clavier}>
         {onglets.map(o => (
           <button key={o.id} id={`ee-onglet-${o.id}`} type="button" role="tab" className="ee-onglet" aria-selected={actif === o.id} aria-controls={`ee-panneau-${o.id}`}
-            tabIndex={actif === o.id ? 0 : -1} onClick={() => setOnglet(o.id)}><Emo e={o.icone}/>{o.label}</button>))}
+            tabIndex={actif === o.id ? 0 : -1} onClick={() => setOnglet(o.id)}>{o.label}</button>))}
       </div>
 
       <div className="ee-panneau" id={`ee-panneau-${actif}`} role="tabpanel" aria-labelledby={`ee-onglet-${actif}`}>
         {actif === 'aujourdhui' && (
           <>
-            {etape > 0 && (
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button className="ee-lien" onClick={() => naviguer(prochaine ? Number(prochaine.sim) : 0)}>Simulations →</button>
-                <button className="ee-lien" onClick={() => naviguer(38)}>Compétences →</button>
-              </div>)}
-            {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
-            {fiches}
             <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
@@ -201,6 +190,13 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
                 </section>)}
               </>)
               : <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={tpListe} pasAPas max={2} />}
+            {etape > 0 && (
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <button className="ee-lien" onClick={() => naviguer(prochaine ? Number(prochaine.sim) : 0)}>Simulations →</button>
+                <button className="ee-lien" onClick={() => naviguer(38)}>Compétences →</button>
+              </div>)}
+            {fiches}
+            {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
             <Carnet lignes={lignes} naviguer={naviguer} parties={{ hero: false, vide: false, revoir: true, revoirToujours: etape === 0, revoirMax: 2, objectifs: false, competences: false, badges: false, regularite: false }} />
           </>)}
 

@@ -195,19 +195,19 @@ function TuileFiches({ naviguer }) {
   const themes = new Map();
   sims.forEach(id => { const c = chapitresDeSim(id)[0]; if (c) themes.set(c.id, { label: c.label.replace(/^[^\p{L}\p{N}]+/u, ''), n: (themes.get(c.id)?.n || 0) + 1 }); });
   return (
-    <button data-tuile-fiches onClick={() => naviguer(103)} style={{ display: 'flex', alignItems: 'center', gap: 16, width: '100%', textAlign: 'left', margin: 0, padding: '20px 22px', borderRadius: 22,
-      border: 0, background: '#2cc4ae', cursor: 'pointer', color: '#04352d' }}>
-      <Pic n="cards" t={44} style={{ flex: 'none' }}/>
+    <button data-tuile-fiches onClick={() => naviguer(103)} style={{ display: 'flex', alignItems: 'center', gap: 16, width: '100%', textAlign: 'left', margin: 0, padding: '16px 18px', borderRadius: 18,
+      border: '1px solid #e3eaf3', background: '#fff', cursor: 'pointer', color: '#0c1a2e' }}>
+      <Pic n="cards" t={34} style={{ flex: 'none' }}/>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <b style={{ display: 'block', fontSize: 21, fontFamily: "'Outfit', sans-serif", color: '#04352d' }}>Mes fiches de révision{n ? ` · ${n} fiche${n > 1 ? 's' : ''}` : ''}</b>
-        <span style={{ display: 'block', fontSize: 14.5, color: '#04352d', lineHeight: 1.45, marginTop: 2 }}>
+        <b style={{ display: 'block', fontSize: 18, fontFamily: "'Outfit', sans-serif", color: '#0c1a2e' }}>Mes fiches de révision{n ? ` · ${n} fiche${n > 1 ? 's' : ''}` : ''}</b>
+        <span style={{ display: 'block', fontSize: 14, color: '#4a5b73', lineHeight: 1.45, marginTop: 2 }}>
           {n ? 'Relis les points à retenir de chaque simulation, et imprime un livret par thème pour réviser.' : 'Termine un parcours guidé (ou réussis un défi) : la fiche de la simulation se range ici, prête à réviser et à imprimer.'}
         </span>
         {n > 0 && <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-          {[...themes.values()].map((t, i) => <span key={i} style={{ background: 'rgba(255,255,255,.4)', borderRadius: 99, padding: '2px 10px', fontSize: 12.5, color: '#04352d', fontWeight: 700 }}>{t.label} · {t.n}</span>)}
+          {[...themes.values()].map((t, i) => <span key={i} style={{ background: '#f1f5f9', borderRadius: 99, padding: '2px 10px', fontSize: 12.5, color: '#0c1a2e', fontWeight: 700 }}>{t.label} · {t.n}</span>)}
         </span>}
       </span>
-      <span style={{ background: '#04352d', color: '#fff', borderRadius: 14, padding: '10px 16px', fontWeight: 800, fontSize: 14, whiteSpace: 'nowrap' }}>Ouvrir ▶</span>
+      <span style={{ background: '#fff', color: '#0b4f94', border: '1px solid #d5dfeb', borderRadius: 12, padding: '8px 14px', fontWeight: 800, fontSize: 14, whiteSpace: 'nowrap' }}>Ouvrir ▶</span>
     </button>);
 }
 
