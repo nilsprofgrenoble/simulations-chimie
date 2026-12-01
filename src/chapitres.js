@@ -132,6 +132,11 @@ export const MAX_CHAPITRES = 3;
 export const ID_CHAPITRE = /^[a-z0-9]+(-[a-z0-9]+)*$/;      // identique à la règle du serveur (supabase/07)
 
 export const chapitreDe = id => CHAPITRES.find(c => c.id === id) || null;
+// Titre affiché en tête de la page d'un chapitre : « 1G spé PC · Suivi de l’évolution d’un système… »
+export function titreChapitre(id) {
+  const c = chapitreDe(id), n = c && NIVEAUX_CHAPITRES.find(x => x.key === c.niveau);
+  return c ? `${n ? n.label + ' · ' : ''}${(c.label || '').replace(/^[^\p{L}\p{N}]+/u, '')}` : null;
+}
 // Identifiants enregistrés → chapitres connus (un identifiant inconnu, par exemple retiré du site, est ignoré)
 export const chapitresDe = ids => (ids || []).map(chapitreDe).filter(Boolean);
 export const chapitresDuNiveau = niveau => CHAPITRES.filter(c => c.niveau === niveau);

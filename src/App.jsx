@@ -7,7 +7,7 @@ import { Pic, Emo, PictosSprite } from "./Pictos";
 import { ToastRecompense } from "./ToastRecompense";
 import { BandeauDirect } from "./simulations/BandeauDirect";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
-import { chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU } from "./chapitres";
+import { chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
 import { EN_RECOLTE, finRecolte, capturerFigure, envoyerFigure } from "./fiches";
 import { SuiviTemps, nomsSim, simsCachees } from "./suivi";
 import { niveauxSim } from "./lectureSonore";
@@ -1041,9 +1041,9 @@ export default function App() {
             maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box",
           }}>
             <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 18, background: `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}><Emo e={active.icon} t={34}/></span>
-            <h1 style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
+            <h1 style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
-                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : 'Se connecter') : active.label}
+                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}
               </span>
             </h1>
             {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 82) && (
