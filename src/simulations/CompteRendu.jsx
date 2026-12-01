@@ -126,6 +126,7 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   }), [ouvert, basculer, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
 
   return <Ctx.Provider value={valeur}>
+    <BandeauEssai sourceId={sourceId}/>
     {children}
     <style>{CSS}</style>
     {cible.id
@@ -314,6 +315,17 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
   </Cadre>;
 }
 
+// Tableur d'exemple ouvert par « Essayer comme un élève » : un bouton pour revenir à la création du devoir
+function BandeauEssai({ sourceId }) {
+  const essai = lireJson('cr-essai-v1', null);
+  if (!essai || essai.tab !== sourceId) return null;
+  const retour = () => { const u = new URL(window.location.href); u.searchParams.set('sim', '40'); u.searchParams.delete('ex'); window.location.assign(u.toString()); };
+  return <div className="cr-essai" role="note" data-cr-essai>
+    <span><Pic n="eye"/><b>Mode essai</b> : voici ce que voit un élève. Rien de ce que tu fais ici n’est envoyé à tes classes.</span>
+    <button type="button" onClick={retour} data-cr-retour-devoir>← Revenir à la création du devoir</button>
+  </div>;
+}
+
 // Volet encore vide : les trois gestes, en images
 const Geste = ({ n, titre, texte, children }) => <li className="cr-geste"><span className="cr-geste-img" aria-hidden="true">{children}</span><span><b>{n}. {titre}</b><br/><span className="cr-note">{texte}</span></span></li>;
 function Gestes() {
@@ -423,6 +435,8 @@ const CSS = `
   .cr-toast .cr-toast-x { background: transparent; padding: 4px; }
   .cr-toast-err { background: #7a1f1f; }
   .cr-boutons { display: inline-flex; align-items: stretch; position: relative; }
+  .cr-essai { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: #eef4fb; border: 1px solid #b8d3f1; color: #0c1a2e; font: 14px/1.45 Inter, system-ui, sans-serif; text-align: left; }
+  .cr-essai button { border: 0; border-radius: 10px; padding: 8px 14px; font: 800 14px Inter, sans-serif; background: #0b4f94; color: #fff; cursor: pointer; min-height: 38px; }
   .cr-bulle { position: absolute; top: calc(100% + 10px); left: 0; z-index: 950; width: 250px; background: #0c1a2e; color: #fff; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font: 500 13.5px/1.4 Inter, system-ui, sans-serif; text-align: left; box-shadow: 0 10px 28px rgba(15,23,42,.28); }
   .cr-bulle::before { content: ''; position: absolute; top: -6px; left: 28px; width: 12px; height: 12px; background: #0c1a2e; transform: rotate(45deg); }
   .cr-bulle b { font: 800 14px Outfit, Inter, sans-serif; }
@@ -439,5 +453,5 @@ const CSS = `
   .cr-nb { font-size: 11.5px; font-weight: 800; background: #0b4f94; color: #fff; border-radius: 99px; padding: 0 6px; margin-left: 2px; }
   .cr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .cr-flash { animation: none; } }
-  @media print { .cr-tiroir, .cr-toast { display: none !important; } html.cr-pousse body { padding-right: 0; } }
+  @media print { .cr-essai, .cr-tiroir, .cr-toast { display: none !important; } html.cr-pousse body { padding-right: 0; } }
 `;

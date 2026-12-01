@@ -146,7 +146,12 @@ export function FicheDevoir({ classe, idInitial, retour }) {
     const idDoc = await API.creer(`Compte rendu · ${(f.titre || 'TP').slice(0, 60)}`, trame(titres), 'texte');
     await COURS.docAjouter(cle, idDoc, 'copie'); await charger(cle);
   }, 'Compte rendu ajouté : chaque élève reçoit sa copie.');
-  const essayer = () => { if (modifie && !window.confirm('Des modifications du devoir ne sont pas enregistrées. Ouvrir l’essai quand même ?')) return; agir(async () => { await lancerEssai(); }, ''); };
+  const essayer = () => agir(async () => {
+    const cle = (id && !modifie) ? id : await sauver();   // on enregistre d'abord le devoir, pour le retrouver au retour
+    if (!cle) return;
+    try { window.sessionStorage.setItem('retour-devoir', JSON.stringify({ classe: classe.id, devoir: cle })); } catch { /* sans mémoire : retour à la liste */ }
+    await lancerEssai();
+  }, '');
   const verrou = x => !!x.commun || (detail?.eleves || []).some(e => e.copies && e.copies[x.id]);
   return <div className="mc-fiche" data-fiche-devoir={id || 'nouveau'}>
     <div className="mc-fiche-haut">
