@@ -15,6 +15,7 @@ import { CadreDevoir } from "./DevoirsClasse";
 import { EtatEnregistrement } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Texte.css";
+import { Emo, Pic } from '../Pictos';
 
 // ====================================================
 //  TRAITEMENT DE TEXTE (page 325 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -240,20 +241,20 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Menu nom="Affichage" icone="👁" aide="Plein écran, zoom">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
           <Titre t="Zoom"/>
-          <Item ic="🔍" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
-          <Item ic="🔍" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
+          <Item ic="🔍+" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
+          <Item ic="🔍−" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
         </Menu>
         <span className="tb-espace"/>
-        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}>{plein ? '⤡' : '⛶'} <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
+        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.</span>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du traitement de texte" aria-label="Aide">?</button>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
       <div className="mo-barre-format" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
-        <Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}>↶</Bt>
-        <Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}>↷</Bt>
+        <Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt>
+        <Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt>
         <span className="tb-sep"/>
         <select aria-label="Style du paragraphe" value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
           {STYLES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
@@ -267,7 +268,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte">
           <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => commande('foreColor', c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
         </Menu>
-        <Menu compact nom={<span style={{ background: '#fef08a', padding: '0 5px', borderRadius: 3 }}>🖍</span>} aide="Surlignage">
+        <Menu compact nom={<span className="tb-surligne"><Pic n="highlighter"/></span>} aide="Surlignage">
           <div className="tb-pastilles tx-pal" role="group" aria-label="Surlignage">{COULEURS_SURLIGNE.map(([n, c]) => <button type="button" key={n} onClick={() => commande('hiliteColor', c)} aria-label={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} title={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' : c }}/>)}</div>
         </Menu>
         <span className="tb-sep"/>
@@ -276,7 +277,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Liste à puces" on={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} actif={barre.t === 'ul'}>• Liste</Bt>
         <Bt titre="Liste numérotée" on={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} actif={barre.t === 'ol'}>1. Liste</Bt>
         <span className="tb-sep"/>
-        <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}>✕ Format</Bt>
+        <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}><Pic n="x"/> Format</Bt>
       </div>
       </div>
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
@@ -323,8 +324,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
       </div>
-      {trop && <div className="gr-avert" role="alert">⚠ Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
-      {msg && <div className="gr-avert" role="alert">⚠ {msg}</div>}
+      {trop && <div className="gr-avert" role="alert"><Pic n="warn"/> Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
+      {msg && <div className="gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
       {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
     </div>
   );

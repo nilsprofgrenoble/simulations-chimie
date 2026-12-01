@@ -5,6 +5,7 @@ import { etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton } from "../commun";
 import { statutDevoir, LIBELLE_STATUT, COULEUR_STATUT, enRetard, dateHeure, resumeSuivi, actifMaintenant, filtrerSuivi, FILTRES_SUIVI, copieVoisine } from "../devoirsClasse";
 import "./Grapheur.css";
+import { Emo, Pic } from '../Pictos';
 
 // ====================================================
 //  DEVOIRS : ce que voient l'élève et le professeur autour d'une copie (supabase/37-devoirs.sql ; états : src/devoirs.js)
@@ -40,23 +41,23 @@ export function BandeauDevoir({ meta, statut }) {
   const agir = async rendre => { setErreur(''); setOccupe(true); try { await API.devoirRendre(meta.id, rendre); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
   const repondu = d.retour_le && d.rendu_le && new Date(d.retour_le) >= new Date(d.rendu_le);
   return <div className="gr-devoir" data-devoir-eleve="1" role="region" aria-label="Devoir">
-    <div className="gr-devoir-ligne"><b>📝 Devoir : {meta.titre}</b> <PastilleStatut ligne={ligne}/>{d.echeance && <span className="gr-note">À rendre pour le {dateHeure(d.echeance)}</span>}</div>
+    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> Devoir : {meta.titre}</b> <PastilleStatut ligne={ligne}/>{d.echeance && <span className="gr-note">À rendre pour le {dateHeure(d.echeance)}</span>}</div>
     {d.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{d.consigne}</div>}
     {(d.retour || d.niveau) && <div className="gr-devoir-retour" role="status">
       <b>Retour de votre professeur{d.niveau ? ` : ${d.niveau}` : ''}</b>{d.retour_le ? <span className="gr-note"> ({dateHeure(d.retour_le)})</span> : null}
       {d.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{d.retour}</div>}
       {st === 'renvoye' && <div><b>Votre copie vous est renvoyée pour correction :</b> modifiez-la puis rendez-la de nouveau.</div>}
     </div>}
-    {d.remarques && d.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b>💬 Remarques de votre professeur sur votre copie ({d.remarques.length})</b><ListeRemarques remarques={d.remarques}/></div>}
+    {d.remarques && d.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b><Pic n="chat"/> Remarques de votre professeur sur votre copie ({d.remarques.length})</b><ListeRemarques remarques={d.remarques}/></div>}
     <div className="gr-ligne-btn">
       {d.rendu_le
         ? <>
-          <span className="gr-note">✔ Rendu le {dateHeure(d.rendu_le)} : la copie est en lecture seule.</span>
-          {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}>↩ Annuler le rendu et modifier</button>}
+          <span className="gr-note"><Pic n="ok"/> Rendu le {dateHeure(d.rendu_le)} : la copie est en lecture seule.</span>
+          {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
         </>
         : <button disabled={occupe || !pret} onClick={() => { if (window.confirm('Rendre cette copie ? Elle sera en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{pret ? '📤 Rendre ma copie' : 'Enregistrement en cours…'}</button>}
     </div>
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
 }
 
@@ -73,31 +74,31 @@ export function BandeauCours({ meta, statut }) {
   const agir = async v => { setErreur(''); setOccupe(true); try { await COURS.rendre(c.devoir, v); setFait({ base: c.rendu_le || null, v }); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
   const mode = MODES[c.mode];
   return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="Devoir">
-    <div className="gr-devoir-ligne"><b>📝 Devoir : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
+    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> Devoir : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
       {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}</div>
     {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
-    {mode && <div className="gr-note">{c.mode === 'copie' ? '👤 Ceci est votre copie : complétez-la puis rendez le devoir.' : c.mode === 'commun' ? '👥 Document commun : tous les élèves concernés le modifient ensemble.' : mode.aide}</div>}
+    {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le devoir.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
     {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
       <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
       {c.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{c.retour}</div>}
       {st === 'renvoye' && <div><b>Le devoir vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
     </div>}
-    {c.remarques && c.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b>💬 Remarques de votre professeur sur votre copie ({c.remarques.length})</b><ListeRemarques remarques={c.remarques}/></div>}
+    {c.remarques && c.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b><Pic n="chat"/> Remarques de votre professeur sur votre copie ({c.remarques.length})</b><ListeRemarques remarques={c.remarques}/></div>}
     {eleve && <div className="gr-ligne-btn">
       {rendu
         ? <>
-          <span className="gr-note">✔ Devoir rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
-          {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}>↩ Annuler le rendu et modifier</button>}
+          <span className="gr-note"><Pic n="ok"/> Devoir rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
+          {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
         </>
         : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? '📤 Rendre le devoir' : 'Enregistrement en cours…'}</button>}
     </div>}
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
 }
 // Élève : document que le professeur propose « en lecture seule » (toujours la dernière version)
 export function BandeauLecture({ meta }) {
   return <div className="gr-devoir" data-lecture-seule="1" role="region" aria-label="Document en lecture seule">
-    <div className="gr-devoir-ligne"><b>👁 {meta.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: '#475569', color: '#475569' }}>Lecture seule</span></div>
+    <div className="gr-devoir-ligne"><b><Pic n="eye"/> {meta.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: '#475569', color: '#475569' }}>Lecture seule</span></div>
     <div className="gr-note">Document proposé par {meta.proprietaire} : vous pouvez le lire, pas le modifier. Il se met à jour tout seul si votre professeur le change.</div>
   </div>;
 }
@@ -132,11 +133,11 @@ export function RetourProf({ copie, devoir, surChangement }) {
     try { await API.remarqueRetirer(copie, id); surChangement && surChangement(); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); }
   };
   return <div className="gr-devoir" data-retour-prof="1" role="region" aria-label="Retour sur la copie">
-    <div className="gr-devoir-ligne"><b>📝 Devoir</b> <PastilleStatut ligne={ligne}/>{devoir.rendu_le && <span className="gr-note">rendu le {dateHeure(devoir.rendu_le)}</span>}{devoir.echeance && <span className="gr-note">date limite : {dateHeure(devoir.echeance)}</span>}</div>
+    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> Devoir</b> <PastilleStatut ligne={ligne}/>{devoir.rendu_le && <span className="gr-note">rendu le {dateHeure(devoir.rendu_le)}</span>}{devoir.echeance && <span className="gr-note">date limite : {dateHeure(devoir.echeance)}</span>}</div>
     <label className="gr-courbe-champ" style={{ display: 'block' }}>Commentaire pour l’élève
       <textarea className="gr-in" rows={3} maxLength={1000} value={retour} onChange={ev => setRetour(ev.target.value)} style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'inherit' }}/></label>
     <div className="gr-remarque-saisie" data-remarque-saisie="1">
-      <b>💬 Remarques sur la copie</b>
+      <b><Pic n="chat"/> Remarques sur la copie</b>
       <ListeRemarques remarques={devoir.remarques} retirer={retirerRemarque}/>
       <div className="gr-ligne-btn">
         <input className="gr-in" aria-label="Où ? (cellule, question, paragraphe…)" value={ancre} maxLength={40} onChange={ev => setAncre(ev.target.value)} placeholder="Où ? ex. B3, question 2" style={{ width: '11em' }}/>
@@ -146,11 +147,11 @@ export function RetourProf({ copie, devoir, surChangement }) {
     </div>
     <div className="gr-ligne-btn">
       <label className="gr-courbe-champ">Niveau / note <input className="gr-in" value={niveau} maxLength={20} onChange={ev => setNiveau(ev.target.value)} placeholder="ex. B, 14/20" style={{ width: '8em' }}/></label>
-      <button disabled={occupe} onClick={() => envoyer(false)} style={stylePetitBouton(true, '#15803d')}>✔ Enregistrer le retour</button>
-      <button disabled={occupe} onClick={() => envoyer(true)} style={stylePetitBouton(false, '#b45309')} title="La copie est rouverte à l’élève, avec votre commentaire">↩ Renvoyer pour correction</button>
+      <button disabled={occupe} onClick={() => envoyer(false)} style={stylePetitBouton(true, '#15803d')}><Pic n="ok"/> Enregistrer le retour</button>
+      <button disabled={occupe} onClick={() => envoyer(true)} style={stylePetitBouton(false, '#b45309')} title="La copie est rouverte à l’élève, avec votre commentaire"><Pic n="undo"/> Renvoyer pour correction</button>
     </div>
-    {msg && <div className="gr-statut" role="status">✔ {msg}</div>}
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    {msg && <div className="gr-statut" role="status"><Pic n="ok"/> {msg}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
 }
 
@@ -170,7 +171,7 @@ export function SuiviDevoir({ modele, outil, surChangement }) {
   const aller = sens => { const c = copieVoisine(visibles, ouvert, sens); if (c) setOuvert(c); };
   return <div className="gr-suivi-devoir" data-suivi-devoir="1">
     <div className="gr-note">{lignes.length} élève{lignes.length > 1 ? 's' : ''} : {r.rendu + r.corrige} rendu{r.rendu + r.corrige > 1 ? 's' : ''}, {r.en_cours} en cours, {r.ouvert} copie{r.ouvert > 1 ? 's' : ''} prise{r.ouvert > 1 ? 's' : ''} sans modification, {r.absent} pas commencé{r.absent > 1 ? 's' : ''}{r.renvoye ? `, ${r.renvoye} renvoyé${r.renvoye > 1 ? 's' : ''}` : ''}.
-      <button onClick={() => { charger(); surChangement && surChangement(); }} style={{ ...stylePetitBouton(false, '#475569'), marginLeft: 8 }}>↻ Actualiser</button>
+      <button onClick={() => { charger(); surChangement && surChangement(); }} style={{ ...stylePetitBouton(false, '#475569'), marginLeft: 8 }}><Pic n="refresh"/> Actualiser</button>
       <label className="gr-note" style={{ marginLeft: 8 }}><input type="checkbox" checked={direct} onChange={ev => setDirect(ev.target.checked)}/> suivi en direct (toutes les 10 s)</label>
       <select value={filtre} onChange={ev => setFiltre(ev.target.value)} className="gr-select" aria-label="Filtrer les élèves" style={{ marginLeft: 8 }}>
         {Object.entries(FILTRES_SUIVI).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -194,6 +195,6 @@ export function SuiviDevoir({ modele, outil, surChangement }) {
     {ouverte && <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}>
       <Visionneuse key={ouverte.copie} id={ouverte.copie} identifiant={ouverte.identifiant} outil={outil} surRetour={charger}/>
     </Suspense>}
-    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
 }

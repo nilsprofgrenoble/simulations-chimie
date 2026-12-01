@@ -1,0 +1,51 @@
+/* Habillage commun Tableur / Grapheur / Texte / Mes documents : mêmes couleurs, arrondis et pictogrammes que l'accueil du site */
+.tb-menus, .mo-barre-format { background: #f6f9fc; border: 1px solid #d5dfeb; border-radius: 16px; padding: 6px 8px; }
+.tb-menu-btn { color: #0c1a2e; border-radius: 10px; font-weight: 700; gap: 7px; }
+.tb-menu-btn:hover, .tb-menu-btn[aria-expanded="true"] { background: #e3eef9; }
+.tb-menu-ic { display: inline-flex; color: #0b4f94; }
+.tb-menu-ic .ic, .tb-ic .ic, .tb-bt .ic, .tb-action .ic, .tb-plein-btn .ic, .tb-pb .ic { width: 1.2em; height: 1.2em; margin: 0; vertical-align: 0; }
+.tb-menu-pan { border: 1px solid #d5dfeb; border-radius: 16px; box-shadow: 0 14px 34px rgba(12, 26, 46, .16); }
+.tb-menu-titre { color: #3d4d63; }
+.tb-item { color: #0c1a2e; border-radius: 10px; }
+.tb-item:hover:not(:disabled) { background: #eef4fb; }
+.tb-ic { color: #0b4f94; display: inline-flex; justify-content: center; }
+.tb-item kbd { background: #eef3f9; border-color: #d5dfeb; color: #3d4d63; }
+.tb-menu-btn:focus-visible, .tb-bt:focus-visible, .tb-item:focus-visible, .tb-action:focus-visible, .tb-pb:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
+/* boutons d'action : le principal plein, le second en contour */
+.tb-action { display: inline-flex; align-items: center; gap: 7px; background: #0b4f94; border-radius: 12px; font-weight: 800; min-height: 38px; padding: 7px 14px; }
+.tb-action:hover { background: #093f78; }
+.tb-action2 { background: #fff; color: #0b4f94; border: 2px solid #0b4f94; padding: 5px 12px; }
+.tb-action2:hover { background: #eef4fb; }
+.tb-bt { border-radius: 10px; color: #0c1a2e; }
+.tb-bt:hover:not(:disabled) { background: #e3eef9; }
+.tb-bt:disabled { color: #9aa9bd; }
+.tb-bt-on { background: #e3eef9; border-color: #b9d3ee; color: #0b4f94; }
+.tb-plein-btn { border: 2px solid #d5dfeb !important; border-radius: 12px !important; }
+.tb-plein-btn:hover { background: #eef4fb !important; border-color: #0b4f94 !important; }
+.tb-zoom { border: 2px solid #d5dfeb; border-radius: 12px; }
+.tb-surligne { display: inline-flex; background: #fde9a8; border-radius: 6px; padding: 2px 5px; }
+/* boutons d'onglets du tableur */
+.tb-pb { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 700; color: #0c1a2e; background: #fff; border: 2px solid #d5dfeb; border-radius: 10px; padding: 4px 10px; min-height: 32px; cursor: pointer; }
+.tb-pb:hover:not(:disabled) { border-color: #0b4f94; background: #eef4fb; }
+.tb-pb-rouge { color: #b42318; border-color: #f5c2bd; }
+.tb-pb-rouge:hover:not(:disabled) { border-color: #b42318; background: #fef3f2; }
+.tb-onglet { border-color: #d5dfeb; background: #f6f9fc; color: #0c1a2e; border-radius: 0 0 10px 10px; font-weight: 600; }
+.tb-onglet:hover { background: #e3eef9; }
+.tb-onglet-actif { color: #0c1a2e; border-color: #0b4f94; box-shadow: inset 0 -3px 0 #f5a31a; }
+.tb-onglet-plus { display: inline-flex; align-items: center; color: #0b4f94; }
+.tb-onglet-plus .ic { width: 1.1em; height: 1.1em; margin: 0; }
+/* messages */
+.gr-avert .ic, .gr-statut .ic, .tb-avert .ic, .tb-toast .ic, .gr-note .ic, .gr-devoir .ic { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .3em; }
+.gr-fichier .ic, .gr-devoir-ligne .ic { margin-right: .3em; }
+.gr-devoir { border: 1px solid #b9d3ee; border-left: 5px solid #0b4f94; background: #f4f8fd; border-radius: 16px; padding: 10px 14px; }
+.gr-devoir-retour { border-radius: 12px; }
+/* Mes documents */
+.md-titre { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: 800 clamp(26px, 3.4vw, 34px)/1.1 'Outfit', sans-serif; letter-spacing: -.02em; color: #0c1a2e; }
+.md-titre .ic { width: 1.1em; height: 1.1em; margin: 0; padding: 8px; box-sizing: content-box; border-radius: 16px; background: #f5a31a; color: #14304f; --ia: #fff; }
+.gr-titre-bloc { display: flex; align-items: center; gap: 8px; font: 800 19px 'Outfit', sans-serif; letter-spacing: -.01em; color: #0c1a2e; margin: 14px 0 8px; }
+.gr-titre-bloc .ic { width: 1.1em; height: 1.1em; margin: 0; color: #0b4f94; }
+.gr-doc-ligne { border: 1px solid #d5dfeb; border-radius: 16px; padding: 10px 14px; gap: 6px 12px; }
+.gr-doc-ligne:hover { border-color: #b9d3ee; box-shadow: 0 6px 18px rgba(12, 26, 46, .07); }
+.gr-doc-icone { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #fdecc8; color: #14304f; --ia: #fff; font-size: 1em; }
+.gr-doc-icone .ic { width: 21px; height: 21px; margin: 0; }
+.gr-doc-ligne button .ic, .gr-ligne-btn button .ic, .gr-titre-bloc + .gr-ligne-btn .ic { width: 1.15em; height: 1.15em; margin: 0; vertical-align: 0; }

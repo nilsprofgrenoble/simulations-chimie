@@ -17,6 +17,7 @@ import { SVG_MAX } from "./texteDoc";
 import { Menu, Item, Titre } from "./menusOutils";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
+import { Emo, Pic } from '../Pictos';
 
 // ====================================================
 //  GRAPHEUR DE MESURES (page 124 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -345,7 +346,7 @@ function Tableau({ colonnes, lignes, valeurs, erreurs, editable, onCellule, onEn
                 ? <div className="gr-entete">
                   <div className="gr-entete-l">
                     <input aria-label={`Nom de la colonne ${j + 1}`} value={c.nom} onChange={e => onEntete(j, { nom: e.target.value })} className="gr-in gr-in-nom"/>
-                    {colonnes.length > 2 && <button onClick={() => onSupprimerColonne(j)} aria-label={`Supprimer la colonne ${c.nom || j + 1}`} className="gr-sup" title="Supprimer cette colonne">✕</button>}
+                    {colonnes.length > 2 && <button onClick={() => onSupprimerColonne(j)} aria-label={`Supprimer la colonne ${c.nom || j + 1}`} className="gr-sup" title="Supprimer cette colonne"><Pic n="x"/></button>}
                   </div>
                   <input aria-label={`Unité de la colonne ${j + 1}`} value={c.unite} placeholder="unité" onChange={e => onEntete(j, { unite: e.target.value })} className="gr-in gr-in-unite"/>
                   {c.formule !== undefined && <input aria-label={`Formule de la colonne ${c.nom || j + 1}`} value={c.formule} placeholder="formule, ex. ln(U)" onChange={e => onEntete(j, { formule: e.target.value })} className={`gr-in gr-in-formule${erreurs[j] ? ' gr-invalide' : ''}`} spellCheck={false}/>}
@@ -365,7 +366,7 @@ function Tableau({ colonnes, lignes, valeurs, erreurs, editable, onCellule, onEn
                   : <input inputMode="decimal" aria-label={`${c.nom || 'colonne ' + (j + 1)}, ligne ${i + 1}`} value={l[j] ?? ''} onChange={e => onCellule(i, j, e.target.value)}
                     className={`gr-in gr-in-cel${(l[j] ?? '') !== '' && !isFinite(lireNombre(l[j])) ? ' gr-invalide' : ''}`}/>}
             </td>)}
-            {editable && <td className="gr-td-sup"><button onClick={() => onSupprimer(i)} aria-label={`Supprimer la ligne ${i + 1}`} className="gr-sup" title="Supprimer cette ligne">✕</button></td>}
+            {editable && <td className="gr-td-sup"><button onClick={() => onSupprimer(i)} aria-label={`Supprimer la ligne ${i + 1}`} className="gr-sup" title="Supprimer cette ligne"><Pic n="x"/></button></td>}
           </tr>)}
         </tbody>
       </table>
@@ -432,7 +433,7 @@ function Import({ onUtiliser, accueil = false }) {
       <textarea id="gr-coller" value={texte} onChange={e => { setTexte(e.target.value); analyser(e.target.value); }} rows={accueil ? 9 : 4} autoFocus={accueil} className="gr-zone-texte"
         placeholder={'C (mmol/L)\tA\n0,05\t0,112\n0,10\t0,218'} spellCheck={false}/>
       <div className="gr-ligne-btn">
-        <label className="gr-fichier">📂 Charger un fichier (.csv, .txt, .xlsx)
+        <label className="gr-fichier"><Pic n="folder"/> Charger un fichier (.csv, .txt, .xlsx)
           <input type="file" accept=".csv,.txt,.tsv,.xlsx,.xlsm,.ods,text/plain,text/csv" onChange={fichier} aria-label="Choisir un fichier de données"/></label>
         {noteFichier && <span className="gr-note">{noteFichier}</span>}
       </div>
@@ -440,10 +441,10 @@ function Import({ onUtiliser, accueil = false }) {
       {lu && lu.ok && <div className="gr-apercu" data-apercu-import="1">
         <div className="gr-note">J’ai reconnu : séparateur « {lu.nomSeparateur} » ; décimale : {lu.decimale === 'aucune' ? 'entiers' : lu.decimale} ; {lu.entete ? 'première ligne = noms des colonnes' : 'pas de ligne de noms'} ;
           {' '}{lu.lignes.length} ligne{lu.lignes.length > 1 ? 's' : ''} × {lu.colonnes.length} colonne{lu.colonnes.length > 1 ? 's' : ''}.</div>
-        {lu.avertissements.map((a, i) => <div key={i} className="gr-avert">⚠ {a}</div>)}
+        {lu.avertissements.map((a, i) => <div key={i} className="gr-avert"><Pic n="warn"/> {a}</div>)}
         <Tableau colonnes={lu.colonnes} lignes={lu.brutes.slice(0, 6)} editable={false}/>
         {lu.lignes.length > 6 && <div className="gr-note">… et {lu.lignes.length - 6} autre(s) ligne(s).</div>}
-        <button onClick={() => { onUtiliser(lu); setTexte(''); setLu(null); }} style={styleBouton(true, '#16a34a')}>✓ Utiliser ces données</button>
+        <button onClick={() => { onUtiliser(lu); setTexte(''); setLu(null); }} style={styleBouton(true, '#16a34a')}><Pic n="ok"/> Utiliser ces données</button>
       </div>}
     </div>
   );
@@ -519,7 +520,7 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
           <select aria-label="Représentation de la courbe principale" value={modeP} onChange={ev => maj(() => ({ modeP: ev.target.value }))}>{optsMode}</select></label>
         {avecPoints(modeP) && <label className="gr-case"><input type="checkbox" checked={ptsP} onChange={ev => maj(() => ({ ptsP: ev.target.checked }))}/> points visibles</label>}
         <span className="gr-note">courbe modélisée</span>
-        {courbes.length > 0 && <button onClick={() => echanger(courbes[0].ki, true)} aria-label="Retirer la courbe principale" className="gr-sup" title="Retirer cette courbe : la première courbe ajoutée devient la courbe modélisée">✕</button>}
+        {courbes.length > 0 && <button onClick={() => echanger(courbes[0].ki, true)} aria-label="Retirer la courbe principale" className="gr-sup" title="Retirer cette courbe : la première courbe ajoutée devient la courbe modélisée"><Pic n="x"/></button>}
       </div>
       {courbes.map(c => <div className="gr-courbe-ligne" key={c.ki}>
         <span className="gr-pastille" style={{ background: coul(c.ki + 1) }} aria-hidden="true"/>
@@ -538,9 +539,9 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
           <select aria-label={`Représentation de la courbe ajoutée ${c.ki + 1}`} value={c.mode || 'nuage'} onChange={ev => setCourbe(c.ki, { mode: ev.target.value })}>{optsMode}</select></label>
         {avecPoints(c.mode || 'nuage') && <label className="gr-case"><input type="checkbox" checked={c.pts ?? true} onChange={ev => setCourbe(c.ki, { pts: ev.target.checked })}/> points visibles</label>}
         <button onClick={() => setCourbe(c.ki, { mo: !c.mo })} aria-expanded={!!c.mo} aria-label={`Modèles de la courbe ajoutée ${c.ki + 1}`} data-modele-courbe-bouton={c.ki} style={stylePetitBouton(!!c.mo || (c.ms || []).length > 0, coul(c.ki + 1))}
-          title="Ajuster des modèles (droite, parabole, exponentielle…) sur cette courbe, en même temps que sur la courbe principale">📈 Modèle{(c.ms || []).length ? ` (${c.ms.length})` : ''}</button>
-        <button onClick={() => echanger(c.ki, false)} aria-label={`Modéliser la courbe ajoutée ${c.ki + 1}`} style={stylePetitBouton(false, '#7c3aed')} title="Cette courbe devient la courbe principale : réticule, tangente et modèles s’appliquent à elle">📐 Modéliser cette courbe</button>
-        <button onClick={() => maj(e => ({ courbes: (e.courbes || []).filter((_, a) => a !== c.ki) }))} aria-label={`Retirer la courbe ajoutée ${c.ki + 1}`} className="gr-sup" title="Retirer cette courbe">✕</button>
+          title="Ajuster des modèles (droite, parabole, exponentielle…) sur cette courbe, en même temps que sur la courbe principale"><Pic n="chartup"/> Modèle{(c.ms || []).length ? ` (${c.ms.length})` : ''}</button>
+        <button onClick={() => echanger(c.ki, false)} aria-label={`Modéliser la courbe ajoutée ${c.ki + 1}`} style={stylePetitBouton(false, '#7c3aed')} title="Cette courbe devient la courbe principale : réticule, tangente et modèles s’appliquent à elle"><Pic n="ruler"/> Modéliser cette courbe</button>
+        <button onClick={() => maj(e => ({ courbes: (e.courbes || []).filter((_, a) => a !== c.ki) }))} aria-label={`Retirer la courbe ajoutée ${c.ki + 1}`} className="gr-sup" title="Retirer cette courbe"><Pic n="x"/></button>
         {c.mo && (() => {
           const mc = modCourbes.find(q => q.ki === c.ki), cc = colonnes[c.iy], cxx = colonnes[c.ixc ?? ix], couleur = coul(c.ki + 1), ms = c.ms || [];
           const majM = (j, patch) => setCourbe(c.ki, { ms: ms.map((t, a) => (a === j ? { ...t, ...patch } : t)) });
@@ -552,7 +553,7 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
               return <div key={j} className="gr-carte-modele" style={{ borderLeftColor: couleur }} data-modele-courbe-item={`${c.ki}-${j}`}>
                 <div className="gr-modeles" role="group" aria-label={`Courbe ajoutée ${c.ki + 1}, modèle ${j + 1} : choix`}>
                   {MODELES.filter(([q]) => q !== 'aucun').map(([q, nom]) => <button key={q} onClick={() => majM(j, { modele: q })} aria-pressed={t.modele === q} style={stylePetitBouton(t.modele === q, couleur)}>{nom}</button>)}
-                  <button onClick={() => setCourbe(c.ki, { ms: ms.filter((_, a) => a !== j) })} aria-label={`Retirer le modèle ${j + 1} de la courbe ajoutée ${c.ki + 1}`} className="gr-sup" title="Retirer ce modèle">✕</button></div>
+                  <button onClick={() => setCourbe(c.ki, { ms: ms.filter((_, a) => a !== j) })} aria-label={`Retirer le modèle ${j + 1} de la courbe ajoutée ${c.ki + 1}`} className="gr-sup" title="Retirer ce modèle"><Pic n="x"/></button></div>
                 <div className="gr-ligne-btn">
                   <label>de {cxx.nom}{NBSP}={NBSP}<input inputMode="decimal" aria-label={`Courbe ajoutée ${c.ki + 1}, modèle ${j + 1} : borne inférieure de ${cxx.nom}`} value={t.bmin ?? ''} placeholder="début" onChange={ev => majM(j, { bmin: ev.target.value })} className="gr-in" style={{ width: 90 }}/></label>
                   <label>à {cxx.nom}{NBSP}={NBSP}<input inputMode="decimal" aria-label={`Courbe ajoutée ${c.ki + 1}, modèle ${j + 1} : borne supérieure de ${cxx.nom}`} value={t.bmax ?? ''} placeholder="fin" onChange={ev => majM(j, { bmax: ev.target.value })} className="gr-in" style={{ width: 90 }}/></label>
@@ -560,7 +561,7 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
                   <button onClick={() => majM(j, { bmin: '', bmax: '' })} style={stylePetitBouton(false, GRIS)}>Tous les points</button>
                 </div>
                 {it && it.m ? <PanneauResultat id={t.modele} modele={it.m} cx={cxx} cy={cc} titre={`Résultat — ${cc.nom}, modèle ${j + 1}`} couleur={couleur}/>
-                  : <div className="gr-avert">⚠ Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
+                  : <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
               </div>;
             })}
             <div className="gr-ligne-btn"><button disabled={ms.length >= NB_MODELES_SUP + 1} onClick={() => setCourbe(c.ki, { ms: [...ms, { modele: 'affine', bmin: '', bmax: '' }] })} style={stylePetitBouton(false, couleur)}>+ Ajouter un modèle</button></div>
@@ -605,12 +606,12 @@ export function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, c
         <label>entre <select value={iA} aria-label="Premier modèle" onChange={ev => { const a = Number(ev.target.value); onChoix(a, a === iB ? eligibles.find(k => k !== a) : iB); }}>{eligibles.map(k => <option key={k} value={k}>{noms(k)}</option>)}</select></label>
         <label>et <select value={iB} aria-label="Second modèle" onChange={ev => { const b = Number(ev.target.value); onChoix(b === iA ? eligibles.find(k => k !== b) : iA, b); }}>{eligibles.map(k => <option key={k} value={k}>{noms(k)}</option>)}</select></label>
       </div>
-      {croisement && croisement.parallele && <div className="gr-avert">⚠ Les deux droites sont parallèles : elles ne se coupent pas.</div>}
+      {croisement && croisement.parallele && <div className="gr-avert"><Pic n="warn"/> Les deux droites sont parallèles : elles ne se coupent pas.</div>}
       {croisement && !croisement.parallele && <>
         <LigneMesure nom={`${cx.nom}* (abscisse)`} valeur={ecrireAvecIncertitude(croisement.x, croisement.ux, cx.unite)} couleur="#0f172a"/>
         <LigneMesure nom={`${cy.nom}* (ordonnée)`} valeur={ecrireAvecIncertitude(croisement.y, croisement.uy, cy.unite)} couleur="#0f172a"/>
         <div className="gr-note">Incertitudes-types u (niveau de confiance d’environ 68 %). Une incertitude élargie U = 2u correspond à environ 95 % si les écarts suivent une loi normale.</div>
-        {alertes.map((t, k) => <div key={k} className="gr-avert">⚠ {t}</div>)}
+        {alertes.map((t, k) => <div key={k} className="gr-avert"><Pic n="warn"/> {t}</div>)}
         <details className="gr-hyp">
           <summary>Hypothèses du calcul</summary>
           <ul className="gr-note">
@@ -810,14 +811,14 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <Item t="Axe y en logarithme" coche={!!etat.logy} onClick={() => maj(() => ({ logy: !etat.logy }))}/>
         </Menu>
         <span className="tb-espace"/>
-        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}>{plein ? '⤡' : '⛶'} <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
-        {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)">↶</button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)">↷</button></>}
+        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
+        {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Insère le graphique dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
+        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Insère le graphique dans le traitement de texte"><Pic n="file"/> <span className="tb-lib">Rapport</span></button>
         <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>
       </div>
       {ouvert.import && <div style={{ ...styleBoite, marginBottom: 10 }}>
-        <button className="gr-bascule" aria-expanded="true" onClick={() => setOuvert(o => ({ ...o, import: false }))}><span>Importer ou coller des données</span><span aria-hidden="true">✕ Fermer</span></button>
+        <button className="gr-bascule" aria-expanded="true" onClick={() => setOuvert(o => ({ ...o, import: false }))}><span>Importer ou coller des données</span><span aria-hidden="true"><Pic n="x"/> Fermer</span></button>
         <Import onUtiliser={utiliserDonnees}/>
       </div>}
       {ouvert.aide && <div className="gr-aide">
@@ -839,7 +840,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <pre>{'t (s)\tU (V)\n0\t5,02\n10\t3,04\n20\t1,83'}</pre>
           Vous pouvez aussi tracer directement dans le tableur du site : sélectionnez vos colonnes puis bouton « 📊 Graphique » (avec modélisation).
         </div>
-        <div className="gr-ligne-btn"><button onClick={() => setManuel(true)} style={stylePetitBouton(false, '#475569')}>✎ Saisir les valeurs à la main</button></div>
+        <div className="gr-ligne-btn"><button onClick={() => setManuel(true)} style={stylePetitBouton(false, '#475569')}><Pic n="pencil"/> Saisir les valeurs à la main</button></div>
       </div> :
       <div className="gr-l2">
         <div className="gr-col">
@@ -877,7 +878,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                 lecture={g === 0 && lec ? { y0: yEch, x0: lec.x0 } : null} onPoser={poser} onSurvol={setSurvol}/>)}
             </div>
             <div className="gr-barre-outils">
-              <button onClick={() => choisirOutil('reticule')} aria-pressed={outil === 'reticule'} style={stylePetitBouton(outil === 'reticule', GRIS)}>✛ Réticule</button>
+              <button onClick={() => choisirOutil('reticule')} aria-pressed={outil === 'reticule'} style={stylePetitBouton(outil === 'reticule', GRIS)}><Pic n="target"/> Réticule</button>
               <button onClick={() => choisirOutil('tangente')} aria-pressed={outil === 'tangente'} style={stylePetitBouton(outil === 'tangente', VIOLET)}>⟋ Tangente</button>
               <label className="gr-case"><input type="checkbox" checked={!!etat.logx} onChange={ev => maj(() => ({ logx: ev.target.checked }))}/> x en log</label>
               <label className="gr-case"><input type="checkbox" checked={!!etat.logy} onChange={ev => maj(() => ({ logy: ev.target.checked }))}/> y en log</label>
@@ -917,7 +918,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                 {MODELES.map(([k, nom]) => <button key={k} onClick={() => maj(() => ({ modele: k }))} aria-pressed={id === k} style={stylePetitBouton(id === k, ORANGE)}>{nom}</button>)}
               </div>
               {id === 'aucun' && s.x.length > 0 && <div className="gr-note">Regardez d’abord le nuage de points : quelle forme dessinent-ils ? Puis choisissez un modèle, en vous appuyant sur la physique.</div>}
-              {id !== 'aucun' && s.x.length > 0 && !m && <div className="gr-avert">⚠ Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[id] + 1} au minimum{plage.active ? ' dans la plage choisie' : ''}), ou ils ne permettent pas ce calcul (par exemple tous les x sont égaux).</div>}
+              {id !== 'aucun' && s.x.length > 0 && !m && <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[id] + 1} au minimum{plage.active ? ' dans la plage choisie' : ''}), ou ils ne permettent pas ce calcul (par exemple tous les x sont égaux).</div>}
               {id !== 'aucun' && <div className="gr-bornes">
                 <div className="gr-titre-bloc">Bornes du modèle (plage de {cx.nom} utilisée pour l’ajustement)</div>
                 <div className="gr-bornes-champs">
@@ -926,7 +927,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                   {cx.unite && <span className="gr-note">{cx.unite}</span>}
                 </div>
                 <div className="gr-ligne-btn">
-                  <button onClick={() => choisirBornes(null)} aria-pressed={outil === 'bornes' && cibleBornes === null} style={stylePetitBouton(outil === 'bornes' && cibleBornes === null, ORANGE)}>↔ Choisir sur le graphique</button>
+                  <button onClick={() => choisirBornes(null)} aria-pressed={outil === 'bornes' && cibleBornes === null} style={stylePetitBouton(outil === 'bornes' && cibleBornes === null, ORANGE)}><Pic n="hresize"/> Choisir sur le graphique</button>
                   <button onClick={() => { setAttenteBorne(null); maj(() => ({ bmin: '', bmax: '' })); }} style={stylePetitBouton(false, GRIS)}>Tous les points</button>
                 </div>
                 {outil === 'bornes' && cibleBornes === null && <div className="gr-lecture-outil" aria-live="polite">Cliquez sur le graphique pour la première borne, puis pour la seconde{attenteBorne != null ? ' (première borne posée)' : ''}.</div>}
@@ -945,7 +946,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                     <label htmlFor="gr-yech" className="gr-label">Lecture sur le modèle : valeur mesurée de {cy.nom}{cy.unite ? ` (${cy.unite})` : ''}</label>
                     <input id="gr-yech" inputMode="decimal" value={etat.yEch} onChange={ev => maj(() => ({ yEch: ev.target.value }))} placeholder="ex. 0,536" className="gr-in gr-in-cel"/>
                     {lec && <div className="gr-eq" data-lecture-resultat="1">{cx.nom}{NBSP}={NBSP}{ecrireAvecIncertitude(lec.x0, lec.u, cx.unite)}</div>}
-                    {etat.yEch && !isFinite(yEch) && <div className="gr-avert">⚠ Ce n’est pas un nombre.</div>}
+                    {etat.yEch && !isFinite(yEch) && <div className="gr-avert"><Pic n="warn"/> Ce n’est pas un nombre.</div>}
                   </div>}
                 </>}
                 {onglet === 'ecarts' && <>
@@ -970,14 +971,14 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                       {cx.unite && <span className="gr-note">{cx.unite}</span>}
                     </div>
                     <div className="gr-ligne-btn">
-                      <button onClick={() => choisirBornes(k)} aria-pressed={outil === 'bornes' && cibleBornes === k} style={stylePetitBouton(outil === 'bornes' && cibleBornes === k, c)}>↔ Choisir sur le graphique</button>
+                      <button onClick={() => choisirBornes(k)} aria-pressed={outil === 'bornes' && cibleBornes === k} style={stylePetitBouton(outil === 'bornes' && cibleBornes === k, c)}><Pic n="hresize"/> Choisir sur le graphique</button>
                       <button onClick={() => { if (cibleBornes === k) setAttenteBorne(null); majSup(k, { bmin: '', bmax: '' }); }} style={stylePetitBouton(false, GRIS)}>Tous les points</button>
-                      <button onClick={() => retirerModele(k)} style={stylePetitBouton(false, '#b91c1c')}>🗑 Retirer ce modèle</button>
+                      <button onClick={() => retirerModele(k)} style={stylePetitBouton(false, '#b91c1c')}><Pic n="trash"/> Retirer ce modèle</button>
                     </div>
                     {outil === 'bornes' && cibleBornes === k && <div className="gr-lecture-outil" aria-live="polite">Cliquez sur le graphique pour la première borne du modèle {k + 2}, puis pour la seconde{attenteBorne != null ? ' (première borne posée)' : ''}.</div>}
                     <div className="gr-note">{t.pl.sous.x.length} point{t.pl.sous.x.length > 1 ? 's' : ''} sur {s.x.length} servent à ce modèle.</div>
                     {t.m ? <PanneauResultat id={t.modele} modele={t.m} cx={cx} cy={cy} titre={`Résultat du modèle ${k + 2}`} couleur={c}/>
-                      : <div className="gr-avert">⚠ Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
+                      : <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
                   </div>;
                 })}
                 {supCalc.length < NB_MODELES_SUP && <div className="gr-ligne-btn"><button onClick={ajouterModele} style={stylePetitBouton(false, '#0891b2')}>+ Ajouter un modèle sur une autre plage</button></div>}

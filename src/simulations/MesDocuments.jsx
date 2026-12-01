@@ -3,8 +3,10 @@ import { getSession, estEleve, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { enRetard, dateHeure, etatDevoirEleve } from "../devoirsClasse";
-import { stylePetitBouton, cardStyle } from "../commun";
+import { cardStyle } from "../commun";
 import "./Grapheur.css";
+import "./interfaceModerne.css";
+import { Pic } from '../Pictos';
 
 // ====================================================
 //  MES DOCUMENTS : un seul endroit pour retrouver ses devoirs et ses fenêtres (grapheur, tableur, texte).
@@ -12,7 +14,7 @@ import "./Grapheur.css";
 //  • Professeur : ses documents rangés en dossiers ; les devoirs et le suivi des élèves se font dans « Ma classe ».
 //  Hypothèse : les devoirs et fenêtres sont lus dans les mêmes tables que les outils (pas de doublon) ; un script SQL manquant masque simplement la rubrique concernée.
 // ====================================================
-const OUTILS = ['grapheur', 'tableur', 'texte'], ICONE = { grapheur: '📈', tableur: '🧮', texte: '📝' };
+const OUTILS = ['grapheur', 'tableur', 'texte'], ICONE = { grapheur: 'chartup', tableur: 'calc', texte: 'pencil' };
 const parEcheance = (a, b) => (a.echeance ? new Date(a.echeance).getTime() : Infinity) - (b.echeance ? new Date(b.echeance).getTime() : Infinity);
 const LIBELLE = { afaire: 'À faire', renvoye: 'Renvoyé pour correction', rendu: 'Rendu', corrige: 'Corrigé' };
 const COULEUR = { afaire: '#b45309', renvoye: '#b91c1c', rendu: '#15803d', corrige: '#0f766e' };
@@ -33,25 +35,29 @@ async function chargerProf() {
   await Promise.all(OUTILS.map(async o => { documents.push(...await documentsDe(o)); }));
   return { documents, dossiers: await dossiersDe() };
 }
+// Boutons du site : fond blanc et contour fin, plein bleu quand ils sont actifs, rouge pour supprimer
+const petitBouton = (actif, c) => { const rouge = c === '#b91c1c', col = rouge ? '#b42318' : '#0b4f94';
+  return { padding: '7px 14px', minHeight: 38, borderRadius: 12, cursor: 'pointer', fontWeight: 700, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 7,
+    border: `2px solid ${actif ? col : rouge ? '#f5c2bd' : '#d5dfeb'}`, background: actif ? col : '#fff', color: actif ? '#fff' : rouge ? '#b42318' : '#0c1a2e' }; };
 const parMaj = (a, b) => new Date(b.maj) - new Date(a.maj);
 function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers }) {
   const [choix, setChoix] = useState(null);   // document dont le choix de dossier est ouvert
   if (!docs.length) return <p className="gr-note">{vide}</p>;
   const peutRanger = f => f.moi_proprio && onDeplacer && dossiers;
   return <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
-    <span className="gr-doc-icone" aria-hidden="true">{ICONE[f.outil]}</span>
+    <span className="gr-doc-icone" aria-hidden="true"><Pic n={ICONE[f.outil]}/></span>
     <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
-    <button onClick={() => aller(f.outil, f.id)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir</button>
-    {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={stylePetitBouton(false, '#475569')}>✎ Renommer</button>}
-    {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={stylePetitBouton(false, '#b91c1c')}>🚪 Quitter</button>}
-    {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={stylePetitBouton(choix === f.id, '#475569')}>📁 Déplacer</button>}
-    {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer</button>}
+    <button onClick={() => aller(f.outil, f.id)} style={petitBouton(false, '#6366f1')}>Ouvrir</button>
+    {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={petitBouton(false, '#475569')}><Pic n="pencil"/>Renommer</button>}
+    {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={petitBouton(false, '#b91c1c')}><Pic n="ko"/>Quitter</button>}
+    {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={petitBouton(choix === f.id, '#475569')}><Pic n="folder"/>Déplacer</button>}
+    {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={petitBouton(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button>}
     {choix === f.id && peutRanger(f) && <div style={{ flexBasis: '100%' }} className="gr-ranger-choix" data-choix-dossier={f.id} role="group" aria-label={`Choisir le dossier de ${f.titre}`}>
       <div className="gr-note">Déplacer vers :</div>
       <div className="gr-ligne-btn">
-        <button disabled={!f.dossier} onClick={() => { setChoix(null); onDeplacer(f, null); }} style={stylePetitBouton(!f.dossier, '#475569')}>📂 Mes documents (racine)</button>
-        {arbreDossiers(dossiers).map(d => <button key={d.id} disabled={f.dossier === d.id} onClick={() => { setChoix(null); onDeplacer(f, d.id); }} data-vers-dossier={d.id} style={{ ...stylePetitBouton(f.dossier === d.id, '#475569'), marginLeft: d.niv * 14 }}>📁 {d.nom}</button>)}
-        {onCreerDossier && <button onClick={() => { setChoix(null); onCreerDossier(null, id => onDeplacer(f, id)); }} data-nouveau-dossier-pour={f.id} style={stylePetitBouton(false, '#15803d')}>＋ Nouveau dossier…</button>}
+        <button disabled={!f.dossier} onClick={() => { setChoix(null); onDeplacer(f, null); }} style={petitBouton(!f.dossier, '#475569')}><Pic n="home"/>Mes documents (racine)</button>
+        {arbreDossiers(dossiers).map(d => <button key={d.id} disabled={f.dossier === d.id} onClick={() => { setChoix(null); onDeplacer(f, d.id); }} data-vers-dossier={d.id} style={{ ...petitBouton(f.dossier === d.id, '#475569'), marginLeft: d.niv * 14 }}><Pic n="folder"/>{d.nom}</button>)}
+        {onCreerDossier && <button onClick={() => { setChoix(null); onCreerDossier(null, id => onDeplacer(f, id)); }} data-nouveau-dossier-pour={f.id} style={petitBouton(false, '#15803d')}><Pic n="plus"/>Nouveau dossier…</button>}
       </div>
     </div>}</li>)}</ul>;
 }
@@ -74,17 +80,17 @@ function DocumentsRanges({ docs, dossiers, vide, actions }) {
   const surligne = id => survol === id ? { outline: '3px dashed #6366f1', outlineOffset: 2 } : undefined;
   return <div data-dossiers="1">
     <nav className="gr-fil" aria-label="Dossier courant">
-      <button onClick={() => setCourant(null)} {...cible(null)} style={{ ...stylePetitBouton(ici === null, '#475569'), ...surligne(null) }} data-fil="racine">📂 Mes documents</button>
-      {chemin.map(d => <span key={d.id}> › <button onClick={() => setCourant(d.id)} {...cible(d.id)} style={{ ...stylePetitBouton(d.id === ici, '#475569'), ...surligne(d.id) }}>{d.nom}</button></span>)}
-      {chemin.length < 3 && <button onClick={() => actions.creerDossier(ici, setCourant)} style={{ ...stylePetitBouton(false, '#15803d'), marginLeft: 8 }} data-nouveau-dossier="1">＋ Nouveau dossier</button>}
+      <button onClick={() => setCourant(null)} {...cible(null)} style={{ ...petitBouton(ici === null, '#475569'), ...surligne(null) }} data-fil="racine"><Pic n="home"/>Mes documents</button>
+      {chemin.map(d => <span key={d.id}> › <button onClick={() => setCourant(d.id)} {...cible(d.id)} style={{ ...petitBouton(d.id === ici, '#475569'), ...surligne(d.id) }}>{d.nom}</button></span>)}
+      {chemin.length < 3 && <button onClick={() => actions.creerDossier(ici, setCourant)} style={{ ...petitBouton(false, '#15803d'), marginLeft: 8 }} data-nouveau-dossier="1"><Pic n="plus"/>Nouveau dossier</button>}
     </nav>
-    {visibles.length + sous.length > 0 && <p className="gr-note">Astuce : « 📁 Déplacer » range un document ; sur ordinateur, vous pouvez aussi le glisser sur un dossier.</p>}
+    {visibles.length + sous.length > 0 && <p className="gr-note">Astuce : « Déplacer » range un document ; sur ordinateur, vous pouvez aussi le glisser sur un dossier.</p>}
     {sous.length > 0 && <ul className="gr-doc-liste" data-sous-dossiers="1">{sous.map(d => <li key={d.id} className="gr-doc-ligne" data-dossier={d.id} {...cible(d.id)} style={surligne(d.id)}>
-      <span className="gr-doc-icone" aria-hidden="true">📁</span>
+      <span className="gr-doc-icone" aria-hidden="true"><Pic n="folder"/></span>
       <span className="gr-doc-titre"><b>{d.nom}</b> <span className="gr-note">{nb(d.id)} document{nb(d.id) > 1 ? 's' : ''}{dossiers.filter(x => x.parent === d.id).length ? ` · ${dossiers.filter(x => x.parent === d.id).length} sous-dossier(s)` : ''}</span></span>
-      <button onClick={() => setCourant(d.id)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir</button>
-      <button onClick={() => actions.renommerDossier(d)} aria-label={`Renommer le dossier ${d.nom}`} style={stylePetitBouton(false, '#475569')}>✎ Renommer</button>
-      <button onClick={() => actions.supprimerDossier(d)} aria-label={`Supprimer le dossier ${d.nom}`} title="Supprime le dossier, pas les documents" style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer</button></li>)}</ul>}
+      <button onClick={() => setCourant(d.id)} style={petitBouton(false, '#6366f1')}>Ouvrir</button>
+      <button onClick={() => actions.renommerDossier(d)} aria-label={`Renommer le dossier ${d.nom}`} style={petitBouton(false, '#475569')}><Pic n="pencil"/>Renommer</button>
+      <button onClick={() => actions.supprimerDossier(d)} aria-label={`Supprimer le dossier ${d.nom}`} title="Supprime le dossier, pas les documents" style={petitBouton(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button></li>)}</ul>}
     <ListeDocuments docs={visibles} dossiers={dossiers} onSupprimer={actions.supprimer} onRenommer={actions.renommer} onDeplacer={actions.deplacer} onCreerDossier={actions.creerDossier} vide={sous.length ? 'Aucun document directement ici.' : ici ? 'Ce dossier est vide : rangez-y un document avec la liste « Racine » de sa ligne.' : vide}/>
   </div>;
 }
@@ -112,7 +118,7 @@ function CarteDevoir({ d, onRecharger }) {
     setOccupe(false);
   };
   return <li className="gr-doc-ligne gr-devoir-carte" data-devoir-cours={d.id} style={{ flexWrap: 'wrap' }}>
-    <span className="gr-doc-icone" aria-hidden="true">📝</span>
+    <span className="gr-doc-icone" aria-hidden="true"><Pic n="clipboard"/></span>
     <span className="gr-doc-titre"><b>{d.titre}</b> <span className="gr-note">{d.auteur ? `${d.auteur}` : ''}</span>
       {d.echeance && <span className="gr-note" style={{ color: retard ? '#b91c1c' : undefined }}> · à rendre pour le {dateHeure(d.echeance)}{retard ? ' (en retard)' : ''}</span>}
       {d.niveau && <span className="gr-note"> · {d.niveau}</span>}</span>
@@ -120,16 +126,16 @@ function CarteDevoir({ d, onRecharger }) {
     <div style={{ flexBasis: '100%' }}>
       {d.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{d.consigne}</div>}
       {docs.length > 0 && <ul className="gr-doc-liste" data-docs-devoir="1">{docs.map(x => <li key={x.id} className="gr-doc-ligne" data-doc-devoir={x.id}>
-        <span className="gr-doc-icone" aria-hidden="true">{ICONE[x.outil]}</span>
+        <span className="gr-doc-icone" aria-hidden="true"><Pic n={ICONE[x.outil]}/></span>
         <span className="gr-doc-titre"><b>{x.titre}</b> <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span></span>
-        <button disabled={occupe} onClick={() => ouvrir(x)} style={stylePetitBouton(!d.rendu_le && !(x.mode === 'copie' && x.commence), '#6366f1')}>{x.mode === 'lecture' ? '👁 Lire' : x.mode === 'commun' ? '👥 Ouvrir' : x.commence ? '✎ Ma copie' : 'Commencer'}</button></li>)}</ul>}
+        <button disabled={occupe} onClick={() => ouvrir(x)} style={petitBouton(!d.rendu_le && !(x.mode === 'copie' && x.commence), '#6366f1')}>{x.mode === 'lecture' ? <><Pic n="eye"/>Lire</> : x.mode === 'commun' ? <><Pic n="users"/>Ouvrir</> : x.commence ? <><Pic n="pencil"/>Ma copie</> : 'Commencer'}</button></li>)}</ul>}
       {(d.retour || d.niveau) && <div className="gr-devoir-retour" role="status"><b>Retour de votre professeur{d.niveau ? ` : ${d.niveau}` : ''}</b>{d.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{d.retour}</div>}{st === 'renvoye' && <div><b>Le devoir vous est renvoyé pour correction.</b></div>}</div>}
       <div className="gr-ligne-btn">
         {d.rendu_le
-          ? <>{!repondu && <button disabled={occupe} onClick={() => rendre(false)} data-annuler-rendu="1" style={stylePetitBouton(false, '#475569')}>↩ Annuler le rendu</button>}</>
-          : <button disabled={occupe} onClick={() => rendre(true)} data-rendre="1" style={stylePetitBouton(true, '#15803d')}>{avecCopie ? '📤 Rendre le devoir' : '✔ Marquer comme fait'}</button>}
+          ? <>{!repondu && <button disabled={occupe} onClick={() => rendre(false)} data-annuler-rendu="1" style={petitBouton(false, '#475569')}><Pic n="undo"/>Annuler le rendu</button>}</>
+          : <button disabled={occupe} onClick={() => rendre(true)} data-rendre="1" style={petitBouton(true, '#15803d')}>{avecCopie ? <><Pic n="ok"/>Rendre le devoir</> : <><Pic n="ok"/>Marquer comme fait</>}</button>}
       </div>
-      {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+      {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
     </div>
   </li>;
 }
@@ -213,24 +219,24 @@ export function SimulationMesDocuments() {
   const mesDocs = data.documents.filter(f => f.moi_proprio).sort(parMaj), partages = data.documents.filter(f => !f.moi_proprio).sort(parMaj);
   return (
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
-      <h2 style={{ margin: '0 0 8px' }}>📂 Mes documents</h2>
+      <h2 className="md-titre"><Pic n="folder" t={28}/> Mes documents</h2>
       {eleve && <>
-        <h3 className="gr-titre-bloc">📝 À faire {coursAFaire.length > 0 && <span className="gr-note">({coursAFaire.length})</span>}</h3>
-        {coursAFaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment. 🎉</p> : <ul className="gr-doc-liste" data-afaire="1">{coursAFaire.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul>}
-        {coursRendus.length > 0 && <><h3 className="gr-titre-bloc">✔ Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
-        <h3 className="gr-titre-bloc">📁 Mes documents</h3>
-        {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+        <h3 className="gr-titre-bloc"><Pic n="clipboard"/> À faire {coursAFaire.length > 0 && <span className="gr-note">({coursAFaire.length})</span>}</h3>
+        {coursAFaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment.</p> : <ul className="gr-doc-liste" data-afaire="1">{coursAFaire.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul>}
+        {coursRendus.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="ok"/> Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
+        <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
+        {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/>}
-        {partages.length > 0 && <><h3 className="gr-titre-bloc">👥 Partagés avec moi</h3><ListeDocuments docs={partages} onQuitter={quitter} vide=""/></>}
+        {partages.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="users"/> Partagés avec moi</h3><ListeDocuments docs={partages} onQuitter={quitter} vide=""/></>}
         <h3 className="gr-titre-bloc">Ouvrir un outil</h3>
-        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={stylePetitBouton(false, '#475569')}>{ICONE[o]} {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
-        <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « 🗑 Supprimer » retire définitivement un de vos documents.</p>
+        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={petitBouton(false, '#475569')}><Pic n={ICONE[o]}/> {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
+        <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « Supprimer » retire définitivement un de vos documents.</p>
       </>}
       {prof && <>
-        <h3 className="gr-titre-bloc">📁 Mes documents</h3>
-        {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+        <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
+        {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
-        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={stylePetitBouton(false, '#475569')}>{ICONE[o]} {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
+        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={petitBouton(false, '#475569')}><Pic n={ICONE[o]}/> {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
       </>}
     </div>
   );

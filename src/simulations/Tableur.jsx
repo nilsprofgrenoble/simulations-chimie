@@ -27,6 +27,7 @@ import { CadreDevoir } from "./DevoirsClasse";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Tableur.css";
+import { Emo, Pic } from '../Pictos';
 
 // ====================================================
 //  TABLEUR (page 324 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -106,16 +107,16 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
   const barreOnglets = <div className="tb-onglets" role="tablist" aria-label="Onglets du classeur">
     <div className="tb-onglets-liste">
       {liste.map(x => <button key={x.id} role="tab" aria-selected={x.id === actifId} className={'tb-onglet' + (x.id === actifId ? ' tb-onglet-actif' : '')} onClick={() => { setMsgOnglet(''); setChoix(x.id); }} title={x.nom}>{x.nom}</button>)}
-      <button className="tb-onglet tb-onglet-plus" onClick={surOnglet.ajouter} aria-label="Ajouter un onglet" title="Ajouter un onglet">＋</button>
+      <button className="tb-onglet tb-onglet-plus" onClick={surOnglet.ajouter} aria-label="Ajouter un onglet" title="Ajouter un onglet"><Pic n="plus"/></button>
     </div>
     <div className="tb-onglets-actions">
-      <button onClick={surOnglet.renommer} style={stylePetitBouton(false, '#475569')} title="Renommer l’onglet affiché">✎ Renommer</button>
-      <button onClick={surOnglet.dupliquer} style={stylePetitBouton(false, '#475569')} title="Dupliquer l’onglet affiché">⧉ Dupliquer</button>
-      <button onClick={() => surOnglet.deplacer(-1)} disabled={cl.ordre[0] === actifId} style={stylePetitBouton(false, '#475569')} aria-label="Déplacer l’onglet à gauche" title="Déplacer à gauche">◀</button>
-      <button onClick={() => surOnglet.deplacer(1)} disabled={cl.ordre[cl.ordre.length - 1] === actifId} style={stylePetitBouton(false, '#475569')} aria-label="Déplacer l’onglet à droite" title="Déplacer à droite">▶</button>
-      <button onClick={surOnglet.supprimer} disabled={cl.ordre.length <= 1} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer l’onglet affiché">🗑 Supprimer</button>
+      <button onClick={surOnglet.renommer} className="tb-pb" title="Renommer l’onglet affiché"><Pic n="pencil"/>Renommer</button>
+      <button onClick={surOnglet.dupliquer} className="tb-pb" title="Dupliquer l’onglet affiché"><Pic n="cards"/>Dupliquer</button>
+      <button onClick={() => surOnglet.deplacer(-1)} disabled={cl.ordre[0] === actifId} className="tb-pb" aria-label="Déplacer l’onglet à gauche" title="Déplacer à gauche"><Pic n="chevron" style={{ transform: 'rotate(90deg)', margin: 0 }}/></button>
+      <button onClick={() => surOnglet.deplacer(1)} disabled={cl.ordre[cl.ordre.length - 1] === actifId} className="tb-pb" aria-label="Déplacer l’onglet à droite" title="Déplacer à droite"><Pic n="chevron" style={{ transform: 'rotate(-90deg)', margin: 0 }}/></button>
+      <button onClick={surOnglet.supprimer} disabled={cl.ordre.length <= 1} className="tb-pb tb-pb-rouge" title="Supprimer l’onglet affiché"><Pic n="trash"/>Supprimer</button>
     </div>
-    {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}>⚠ {msgOnglet}</div>}
+    {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}><Pic n="warn"/>{msgOnglet}</div>}
   </div>;
   return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} h={h} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)} etape={h.etape}
     liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
@@ -618,8 +619,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={basculerPlein}/>
           {plein && <Item t="Masquer les outils de mise en forme" coche={sansOutils} onClick={() => setSansOutils(v => !v)}/>}
           <Titre t="Zoom"/>
-          <Item ic="🔍" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
-          <Item ic="🔍" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
+          <Item ic="🔍+" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
+          <Item ic="🔍−" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
           <Titre t="Chiffres significatifs affichés"/>
           {[0, 2, 3, 4, 5, 6].map(n => <Item key={n} t={n === 0 ? 'Automatique' : `${n} chiffres significatifs`} coche={cs === n} onClick={() => setEtat(e => ({ ...e, cs: n }))}/>)}
@@ -627,11 +628,11 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           {[['Étroite', 60], ['Normale', 0], ['Large', 160], ['Très large', 240]].map(([t, v]) => <Item key={t} ic="↔" t={t} onClick={() => poserLargeur(colsSelection(), v)}/>)}
         </Menu>
         <span className="tb-espace"/>
-        {plein && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}>↶</Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}>↷</Bt></>}
-        <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}>{plein ? '⤡' : '⛶'} <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
+        {plein && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt></>}
+        <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
-        <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)">📊 <span className="tb-lib">Graphique</span></button>
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde le tableau (ou la zone sélectionnée) pour l’insérer dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
+        <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
+        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde le tableau (ou la zone sélectionnée) pour l’insérer dans le traitement de texte"><Pic n="file"/> <span className="tb-lib">Rapport</span></button>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
@@ -674,11 +675,11 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <Bt titre="Moins de décimales" on={() => decimales(-1)}>,0←</Bt>
         <Bt titre="Plus de décimales" on={() => decimales(1)}>,00→</Bt>
         <span className="tb-sep"/>
-        <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}>▦ Tableau</Bt>
-        <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}>✕ Format</Bt>
+        <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}><Pic n="table"/> Tableau</Bt>
+        <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}><Pic n="x"/> Format</Bt>
       </div>
       <div className="tb-ancre"><aside className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '')} aria-label="Panneau latéral">
-        {(panneau || gEdite || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); fermerEditeur(); setToast(null); }}>✕</button>}
+        {(panneau || gEdite || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); fermerEditeur(); setToast(null); }}><Pic n="x"/></button>}
       {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
         <div className="gr-ligne-btn"><input className="gr-in" aria-label="Chercher une fonction" placeholder="Chercher (ex. moyenne, si, racine)…" value={fnFiltre} onChange={ev => setFnFiltre(ev.target.value)} style={{ flex: '1 1 14em' }}/>
           <span className="gr-note">Cliquez sur une fonction pour l’écrire dans la cellule sélectionnée.</span></div>
@@ -694,13 +695,13 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
             {Array.from({ length: z.c2 - z.c1 + 1 }, (_, i) => z.c1 + i).map(c => <option key={c} value={c}>{nomColonne(c)}</option>)}</select></label>
           <label className="gr-courbe-champ">Ordre <select className="gr-select" value={triDecroit ? 'desc' : 'asc'} onChange={ev => setTriDecroit(ev.target.value === 'desc')} aria-label="Ordre du tri"><option value="asc">Croissant (A→Z, 1→9)</option><option value="desc">Décroissant (Z→A, 9→1)</option></select></label>
           <label className="gr-note"><input type="checkbox" checked={triEnt} onChange={ev => setTriEnt(ev.target.checked)}/> la première ligne est un en-tête (elle reste en place)</label>
-          <button type="button" onClick={appliquerTri} style={stylePetitBouton(true, '#7c3aed')}>↕ Trier</button>
+          <button type="button" onClick={appliquerTri} style={stylePetitBouton(true, '#7c3aed')}><Pic n="sort"/>Trier</button>
           <button type="button" onClick={() => setPanneau(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button>
         </div>
         <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
       </div>; })()}
       {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}/>}
-      {toast && <div className="tb-toast" role="status"><span>✔ {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer">✕</button></div>}
+      {toast && <div className="tb-toast" role="status"><span><Pic n="ok"/> {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer"><Pic n="x"/></button></div>}
       </aside></div>
       <div className="tb-formule">
         <span className="tb-adresse" aria-label="Cellule sélectionnée">{selTexte}</span>
@@ -709,7 +710,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
-        {plein && <button type="button" className={'tb-bt' + (sansOutils ? ' tb-bt-on' : '')} onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher la barre de mise en forme" aria-label="Masquer la mise en forme">🎨</button>}
+        {plein && <button type="button" className={'tb-bt' + (sansOutils ? ' tb-bt-on' : '')} onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher la barre de mise en forme" aria-label="Masquer la mise en forme"><Pic n="palette"/></button>}
       </div>
       {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
         <p className="gr-note">Fichier {impo.format} : {impo.feuilles.length} feuille{impo.feuilles.length > 1 ? 's' : ''}.</p>
@@ -780,8 +781,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       </div>
       {barreOnglets}
       <div className="tb-etat" aria-live="polite">
-        {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}>⚠ {msg} (cliquer pour fermer)</span>
-          : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer">✔ {note}</span>
+        {msg ? <span className="tb-avert" role="alert" onClick={() => setMsg('')}><Pic n="warn"/> {msg} (cliquer pour fermer)</span>
+          : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer"><Pic n="ok"/> {note}</span>
           : rSel?.e ? <span className="tb-avert"><b>{rSel.e}</b> — {rSel.d}</span> : null}
       </div>
       <p className="gr-note tb-pied">{cellulesUtilisees(cells)} cellule{cellulesUtilisees(cells) > 1 ? 's' : ''} remplie{cellulesUtilisees(cells) > 1 ? 's' : ''} · {nl} lignes × {nc} colonnes</p>
