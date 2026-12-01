@@ -63,7 +63,7 @@ function SceneGuide({ sc, aria }) {
       <SceneSolubilite solide={sc.so} m={sc.m} mEau={sc.mEau} T={T} setT={regler} etroit={etroit} touche={touche || jeu} svgRef={svgRef} aria={aria} phase={phase}
         dir={L.joue ? sc.dir : null} lecture={sc.lecture} pointEtat={sc.pointEtat} regions={sc.regions} becher={sc.becher}/>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
-        {sc.dir && <button type="button" onClick={L.joue ? () => L.setJoue(false) : L.demarrer} style={{ ...styleBouton(true, sc.dir === 'froid' ? BLEU : '#b45309'), minHeight: 44 }}>{L.joue ? '⏸ Pause' : L.fin ? '↻ Rejouer' : sc.dir === 'froid' ? '▶ Refroidir' : '▶ Chauffer'}</button>}
+        {sc.dir && <button type="button" onClick={L.joue ? () => L.setJoue(false) : L.demarrer} style={{ ...styleBouton(true, sc.dir === 'froid' ? BLEU : '#b45309'), minHeight: 44 }}>{L.joue ? <><Pic n="pause"/>Pause</> : L.fin ? '↻ Rejouer' : sc.dir === 'froid' ? <><Pic n="play"/>Refroidir</> : <><Pic n="play"/>Chauffer</>}</button>}
         <span style={{ fontSize: 13.5, color: KIT.txt2, flex: '1 1 200px', lineHeight: 1.45 }}>{sc.dir ? 'Faites glisser la poignée rouge sur l’axe des températures, ou lancez le balayage : regardez le bécher et le point sur la courbe.' : 'Faites glisser la poignée rouge sur l’axe des températures pour lire la courbe.'}</span>
       </div>
     </div>);

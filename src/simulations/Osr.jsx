@@ -69,7 +69,7 @@ function PanneauReso({ cfg, onEvent, f0 = f0Scene, Qfixe = null, complet = false
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 2 }}>Curseur à droite : amortissement plus faible.</div>
       </div>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-        {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+        {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
           : <button type="button" onClick={() => { L.demarrer(); }} style={styleBouton(true, VIOLET)}>↻ Redémarrer à partir du repos</button>}
       </div>
       {complet && <Chips items={[['Amplitude permanente', `${nbs(A, 1)} cm`, '#0369a1'], ['Fréquence de résonance', `${nbs(M.fRes(f0, Q), 2)} Hz`, VIOLET], ['Largeur de bande Δf', `${nbs(b.df, 2)} Hz`, '#15803d'], ['Q', nbs(M.Qmesure(f0, Q), 1), '#334155']]}/>}

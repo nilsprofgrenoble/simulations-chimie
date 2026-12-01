@@ -582,7 +582,7 @@ export function SimulationBouilloire() {
   const boutonsRun = (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
       <button onClick={lancer} disabled={enMarche} style={{ ...stylePetitBouton(true, '#15803d'), opacity: enMarche ? 0.5 : 1 }}>▶ Lancer</button>
-      <button onClick={allerFin} disabled={fini} style={{ ...stylePetitBouton(false), opacity: fini ? 0.45 : 1 }}>⏩ Résultat immédiat</button>
+      <button onClick={allerFin} disabled={fini} style={{ ...stylePetitBouton(false), opacity: fini ? 0.45 : 1 }}><Pic n="fast"/>Résultat immédiat</button>
       <span style={{ fontSize: 12.5, color: KIT.txt2 }}>vitesse :</span>
       {[1, 10, 50].map(v => <button key={v} onClick={() => setVitesse(v)} style={stylePetitBouton(vitesse === v, '#334155')}>×{v}</button>)}
     </div>);

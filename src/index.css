@@ -40,6 +40,9 @@ body {
   background: white;
 }
 
+/* Les boutons et champs reprennent la police du site (par défaut le navigateur impose Arial) */
+button, select, input, textarea { font-family: inherit; }
+
 #root {
   width: 100%;
   max-width: 100%;

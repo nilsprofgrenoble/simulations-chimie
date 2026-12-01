@@ -8,6 +8,9 @@
 import { ICONES_PSEUDOS, EMOJIS_PSEUDOS } from './pictosPseudos.js';
 const C = (t) => t; // (lisibilité) marqueur de contenu SVG
 const ICONES_BASE = {
+  pause: C('<rect class="a" x="5.5" y="4.5" width="4.4" height="15" rx="1.3"/><rect class="a" x="14.1" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="5.5" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="14.1" y="4.5" width="4.4" height="15" rx="1.3"/>'),
+  play: C('<path class="a" d="M7 4.5l12 7.5-12 7.5z"/><path d="M7 4.5l12 7.5-12 7.5z"/>'),
+  next: C('<path class="a" d="M5 5.5l10 6.5-10 6.5z"/><path d="M5 5.5l10 6.5-10 6.5zM19 5v14"/>'),
   compass: C('<circle cx="12" cy="12" r="9"/><path class="a" d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/>'),
   search: C('<circle class="a" cx="10.5" cy="10.5" r="6.5"/><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
   target: C('<circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
@@ -125,6 +128,7 @@ const ICONES = { ...ICONES_PSEUDOS, ...ICONES_BASE };
 // Emoji → pictogramme. Les emojis absents de cette table restent affichés tels quels (migration progressive).
 const EMOJIS = {
   ...EMOJIS_PSEUDOS,
+  '⏸': 'pause', '⏵': 'play', '▶': 'play', '⏭': 'next',
   '⚗': 'flask', '🧪': 'testtube', '💊': 'pill', '⚡': 'bolt', '🔵': 'drop', '⚙': 'gear', '📈': 'chartup', '❄': 'snow', '💡': 'bulb', '📊': 'bars',
   '🌈': 'spectrum', '📐': 'ruler', '💉': 'syringe', '🔥': 'flame', '🧲': 'magnet', '🎨': 'palette', '📡': 'signal', '🎯': 'target', '🚰': 'tap',
   '🌊': 'wave', '⚖': 'scale', '💦': 'drops', '🧊': 'cube', '🧱': 'bricks', '🫖': 'kettle', '⏱': 'stopwatch', '📉': 'chartdown', '🔬': 'microscope',

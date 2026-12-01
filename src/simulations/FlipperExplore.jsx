@@ -3,6 +3,7 @@ import { KIT, styleBouton, stylePetitBouton, styleBoite, Section, Curseur } from
 import { NB } from "./Distillation";
 import { trajet, imageA, FPS, G, X_LANCEUR, X_PIED, D_MAX, V_MAX, recul } from "./flipperTrajet";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  Exploration animée de la simulation 263 (flipper).
 //  On TIRE la bille en arrière contre le ressort et on la lâche ; on tire le haut de la rampe pour changer h et α.
@@ -238,7 +239,7 @@ export function FlipperExplore() {
       <div className="flx-ctrl" style={{ maxWidth: 920, margin: '0 auto' }}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {joue
-            ? <button type="button" onClick={() => setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+            ? <button type="button" onClick={() => setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
             : <button type="button" onClick={demarrer} disabled={p.v0 <= 0} style={styleBouton(true, '#0369a1')}>{fin ? '↻ Rejouer' : '▶ Tirer'}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>

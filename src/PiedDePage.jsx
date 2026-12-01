@@ -24,7 +24,7 @@ export function PiedDePage({ naviguer, energyUrl }) {
         <button type="button" onClick={() => ecrireAuAuteur('Paillasse virtuelle — message')} style={lien}>Contact</button>
         <button type="button" onClick={ouvrirSignalement} style={lien}><Pic n="flag"/>Signaler un problème</button>
         <a href="?sim=38" onClick={aller(38)} style={lien}>S’entraîner</a>
-        <a href="?sim=104" onClick={aller(104)} style={lien}>🏅 Classement</a>
+        <a href="?sim=104" onClick={aller(104)} style={lien}><Pic n="medal"/>Classement</a>
         <a href="?sim=39" onClick={aller(39)} style={lien}>Mon compte</a>
         <a href={energyUrl} style={lien}>Energy@School ↗</a>
         <a href="?sim=47" onClick={aller(47)} style={lien}>Données personnelles</a>

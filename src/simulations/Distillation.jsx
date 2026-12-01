@@ -564,7 +564,7 @@ export function SimulationDistillation({ naviguer }) {
       </div>
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 8 }}>{N === 0 ? 'N = 0 : distillation simple (pas de colonne).' : N === Infinity ? 'N = ∞ : colonne infiniment haute.' : `N = ${N} : distillation fractionnée (${N} plateau${N > 1 ? 'x' : ''}).`}</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button onClick={() => { if (f >= fFin - 1e-9) setF(0); setMarche(v => !v); }} style={styleBouton(true, marche ? '#b45309' : '#16a34a')}>{marche ? '⏸ Pause' : '▶ Chauffer'}</button>
+        <button onClick={() => { if (f >= fFin - 1e-9) setF(0); setMarche(v => !v); }} style={styleBouton(true, marche ? '#b45309' : '#16a34a')}>{marche ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Chauffer</>}</button>
         <button onClick={() => { setMarche(false); setF(0); }} style={styleBouton(false)}>↺ Recommencer</button>
         <label style={{ fontSize: 12.5, color: KIT.txt2, display: 'flex', alignItems: 'center', gap: 4 }}><input type="checkbox" checked={anim} onChange={e => setAnim(e.target.checked)}/> animer</label>
       </div>

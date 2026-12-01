@@ -214,7 +214,7 @@ export function SimulationCinetiqueThermoBTS() {
         <label style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Temps de réaction : {formatTemps(t)}
           <input type="range" min={0} max={1000} step={1} value={curs} onChange={e => { setLect(false); setCurs(+e.target.value); }} aria-label="Temps de réaction (échelle logarithmique)" style={{ width: '100%' }} /></label>
         {mode === 'explore' && <div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>Lance la lecture : le temps défile de la milliseconde au jour et tu vois la composition évoluer (réactif, produit 1,2, produit 1,4).
-          <div style={{ marginTop: 6 }}><button onClick={() => { if (lect) setLect(false); else if (reduitMouvement()) setCurs(1000); else { if (curs >= 1000) setCurs(0); setLect(true); } }} style={stylePetitBouton(lect, KIT.accent || C14)}>{lect ? '⏸ Pause' : '▶ Rejouer la réaction'}</button></div></div>}
+          <div style={{ marginTop: 6 }}><button onClick={() => { if (lect) setLect(false); else if (reduitMouvement()) setCurs(1000); else { if (curs >= 1000) setCurs(0); setLect(true); } }} style={stylePetitBouton(lect, KIT.accent || C14)}>{lect ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Rejouer la réaction</>}</button></div></div>}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <button onClick={() => regler(0, 10)} style={stylePetitBouton(false, C12)}>Cinétique (0 °C, 10 s)</button>
           <button onClick={() => regler(40, 10800)} style={stylePetitBouton(false, C14)}>Thermodynamique (40 °C, 3 h)</button>

@@ -12,6 +12,7 @@ import { Reglages, Segment, BarreAction } from "./FluoUI";
 import { stylePrincipal, styleSecondaire } from "./fluoStyles";
 import { KIT, Section } from "../commun";
 
+import { Pic } from "../Pictos";
 const NB = ' ';
 const fr2 = v => v.toFixed(2).replace('.', ',').replace('-', '−');
 const nm = l => `${Math.round(l)}${NB}nm`;
@@ -322,13 +323,13 @@ export function VueDispositif({ guide = null }) {
         return guide ? <div>{reg}</div> : <Section titre={`Échantillon et appareil : ${D.CONDITIONS[cond].court} · fentes ${fente}${NB}nm`} ouvert={ouvReg} onBascule={() => setOuvReg(o => !o)}><div style={{ padding: '0 10px 8px' }}>{reg}</div></Section>; })()}
       <BarreAction>
         {comptage ? <>
-          <button onClick={() => setLecture(l => !l)} aria-pressed={lecture} style={stylePrincipal(lecture)}>{lecture ? '⏸ Pause' : '▶ Un photon à la fois'}</button>
+          <button onClick={() => setLecture(l => !l)} aria-pressed={lecture} style={stylePrincipal(lecture)}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Un photon à la fois</>}</button>
           <div role="group" aria-label="Envoyer des photons d’un coup" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 13, color: KIT.txt2 }}>d’un coup :</span>
             <div style={{ display: 'flex', border: '1.5px solid #16a34a', borderRadius: 10, overflow: 'hidden' }}>
               {[1, 100, 1000, 10000, ...(mode === 'ex' ? [100000] : [])].map((k, i) => <button key={k} onClick={() => envoyer(k)} style={{ minHeight: 38, padding: '4px 9px', border: 'none', borderLeft: i ? '1px solid #bbf7d0' : 'none', background: '#f0fdf4', color: '#166534', fontWeight: 700, fontSize: 13.5, cursor: 'pointer' }}>{k === 1 ? '1' : `× ${k.toLocaleString('fr-FR')}`}</button>)}</div></div>
           <button onClick={() => { setLecture(false); setCompte(COMPTE0); }} style={styleSecondaire}>Effacer</button></>
-          : <><button onClick={() => { if (scan) { setScan(false); setEnPause(true); } else if (enPause) { setEnPause(false); setScan(true); } else enregistrer(); }} aria-pressed={scan} style={stylePrincipal(scan)}>{scan ? '⏸ Pause' : enPause ? '▶ Reprendre' : '▶ Enregistrer le spectre'}</button>
+          : <><button onClick={() => { if (scan) { setScan(false); setEnPause(true); } else if (enPause) { setEnPause(false); setScan(true); } else enregistrer(); }} aria-pressed={scan} style={stylePrincipal(scan)}>{scan ? <><Pic n="pause"/>Pause</> : enPause ? <><Pic n="play"/>Reprendre</> : <><Pic n="play"/>Enregistrer le spectre</>}</button>
           <button onClick={() => enregistrer()} style={styleSecondaire}>↺ Recommencer</button></>}
       </BarreAction>
     </div>

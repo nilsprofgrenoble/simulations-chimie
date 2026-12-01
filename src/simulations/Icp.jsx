@@ -59,7 +59,7 @@ export function SimulationIcp() {
   // ---------- parcours ----------
   const ETAPES = [
     { id: 'torche', titre: 'Un plasma d’argon : une source très chaude', focus: ['scene', 'curseur'],
-      texte: <>Une flamme ne suffit pas pour exciter tous les éléments. En <strong>ICP</strong>, de l’argon circule dans une <strong>torche</strong> entourée d’une bobine parcourue par un courant à haute fréquence : le gaz devient un <strong>plasma</strong>. Regardez la torche (⏸ pour arrêter, curseur pour avancer ou reculer).</>,
+      texte: <>Une flamme ne suffit pas pour exciter tous les éléments. En <strong>ICP</strong>, de l’argon circule dans une <strong>torche</strong> entourée d’une bobine parcourue par un courant à haute fréquence : le gaz devient un <strong>plasma</strong>. Regardez la torche (<Pic n="pause"/>pour arrêter, curseur pour avancer ou reculer).</>,
       tache: { type: 'qcm', q: 'Un plasma d’argon est…', ...QCM.torche,
         expl: 'Le courant haute fréquence de la bobine ionise l’argon : on obtient un gaz ionisé (un plasma) entretenu à plusieurs milliers de kelvins, bien plus chaud qu’une flamme (environ 2 500 K).', indice: 'Regardez les couleurs de la torche : de quoi est faite la zone chaude entre les spires de la bobine ?' } },
     { id: 'trajet', titre: 'Le trajet de l’échantillon', focus: ['scene', 'curseur'],
@@ -142,7 +142,7 @@ export function SimulationIcp() {
     <select id={id} value={val} onChange={onCh} style={selectStyle}>{options.map(o => <option key={o.id} value={o.id}>{o.nom}</option>)}</select></div>);
   const barreAnim = (<div style={{ marginTop: 6 }}>
     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-      <button onClick={() => setAnim(a => !a)} aria-pressed={!anim} style={stylePetitBouton(!anim, '#334155')}>{anim ? '⏸ Pause' : '▶ Lecture'}</button>
+      <button onClick={() => setAnim(a => !a)} aria-pressed={!anim} style={stylePetitBouton(!anim, '#334155')}>{anim ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
       <label htmlFor="ic-p" style={{ ...libelle, margin: 0 }}>Avancement</label>
     </div>
     <input id="ic-p" type="range" min="0" max="100" step="1" value={Math.round(p * 100)} onChange={ev => { setAnim(false); setP(parseInt(ev.target.value, 10) / 100); }} aria-label="Avancement de l’animation" style={{ width: '100%', accentColor: '#be185d' }}/>

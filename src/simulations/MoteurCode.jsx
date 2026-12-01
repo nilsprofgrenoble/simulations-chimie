@@ -318,7 +318,7 @@ export function SimulationMoteurCode({ naviguer }) {
     <div style={{ ...styleBoite, ...cadre('figure') }}>
       <Moteur coils={coils} thDeg={thDeg} cible={null} onBobine={null}/>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
-        <button onClick={lecture} disabled={!res} style={styleBouton(true, P.current.play ? '#dc2626' : '#16a34a')}>{P.current.play ? '⏸' : '▶'}</button>
+        <button onClick={lecture} disabled={!res} style={styleBouton(true, P.current.play ? '#dc2626' : '#16a34a')}>{P.current.play ? <Pic n="pause" style={{ marginRight: 0 }}/> : <Pic n="play" style={{ marginRight: 0 }}/>}</button>
         <input type="range" min="0" max="1" step="0.002" value={res ? tp / res.dureeTot : 0} onChange={e => curseurTemps(parseFloat(e.target.value))}
           aria-label="Position dans le temps" disabled={!res} style={{ flex: 1, accentColor: '#b45309' }}/>
       </div>

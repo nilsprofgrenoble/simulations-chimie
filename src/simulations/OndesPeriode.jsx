@@ -109,7 +109,7 @@ function Scene({ P, vis, identifiant }) {
         <div style={{ ...legende, marginTop: 10 }}>Mouvement du point rouge <span style={{ color: ROUGE }}>M₁</span>{vis.bleu ? <> et du point bleu <span style={{ color: BLEU }}>M₂</span></> : null} : <span style={{ color: KIT.txt2 }}>y en fonction de t</span></div>
         <GrapheTemps P={P} t={t} bleu={vis.bleu} aideT={vis.aideT}/></>}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
-        <button onClick={() => setLecture(l => !l)} aria-pressed={lecture} style={stylePetitBouton(lecture, '#334155')}>{lecture ? '⏸ Pause' : '▶ Lecture'}</button>
+        <button onClick={() => setLecture(l => !l)} aria-pressed={lecture} style={stylePetitBouton(lecture, '#334155')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
         <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>t = {sec(t)}{NB}s</span>
       </div>
       {vis.curseurT && <div style={{ marginTop: 6 }}><Curseur nom="Instant t (arrêt sur image)" valeur={Math.round(t * 100) / 100} onChange={v => { setLecture(false); setT(v); }} min={0} max={M.T_FEN} pas={0.01} unite="s" decimales={2} couleur="#475569"/></div>}

@@ -510,7 +510,7 @@ function VueMicroscopique({ expl, b }) {
       <canvas ref={refCanvas} width={W_MICRO} height={H_MICRO}
         style={{ width: "100%", maxWidth: 420, background: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 10 }} />
       <button style={{ ...stylePetitBouton(false), position: "absolute", top: 8, right: 8 }}
-        onClick={() => setTourne(t => !t)}>{tourne ? "⏸ Pause" : "▶ Lancer"}</button>
+        onClick={() => setTourne(t => !t)}>{tourne ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lancer</>}</button>
       <button style={{ ...stylePetitBouton(false), position: "absolute", top: 8, right: 86 }}
         onClick={() => { tourneRef.current = false; setTourne(false); init(); }}>↺</button>
     </div>

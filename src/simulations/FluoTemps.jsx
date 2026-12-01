@@ -11,6 +11,7 @@ import { KIT } from "../commun";
 import { Reglages, Segment, BarreAction } from "./FluoUI";
 import { stylePrincipal, styleSecondaire } from "./fluoStyles";
 
+import { Pic } from "../Pictos";
 const NB = ' ';
 const COL = { abs: '#7c3aed', fluo: '#15803d', phos: '#b91c1c', cis: '#c2410c', nr: '#64748b' };
 const LT0 = -15, LT1 = 3, DUREE = 14000, PAS_LT = 0.25;            // DUREE : durée si rien ne se passait ; l'animation ralentit (jusqu'à ×7) quand des molécules changent de niveau            // l'affichage avance par quarts de décade (environ 3 fois par seconde)
@@ -287,7 +288,7 @@ export function VueTemps({ lt0, molFixe, onLt }) {
     </Reglages>}
     {reel ? <VueReel key={mol.id} mol={mol}/> : <>
     <BarreAction>
-      <button onClick={lancer} aria-pressed={joue} style={stylePrincipal(joue)}>{joue ? '⏸ Pause' : lt > LT0 + 0.01 && lt < LT1 - 0.01 ? '▶ Reprendre' : '▶ Lancer le flash'}</button>
+      <button onClick={lancer} aria-pressed={joue} style={stylePrincipal(joue)}>{joue ? <><Pic n="pause"/>Pause</> : lt > LT0 + 0.01 && lt < LT1 - 0.01 ? <><Pic n="play"/>Reprendre</> : <><Pic n="play"/>Lancer le flash</>}</button>
       <button onClick={() => { setJoue(false); setInvite(true); pos.current = LT0; setLt(LT0); }} disabled={lt <= LT0 + 0.01 && !joue} style={{ ...styleSecondaire, opacity: lt <= LT0 + 0.01 && !joue ? 0.4 : 1 }}>↺ Revenir au début</button>
       <span style={{ marginLeft: 'auto', fontSize: 15, fontWeight: 700, color: KIT.txt, fontVariantNumeric: 'tabular-nums', minWidth: '9.5em', textAlign: 'right' }}>t = {txtT(lt)}</span>
     </BarreAction>

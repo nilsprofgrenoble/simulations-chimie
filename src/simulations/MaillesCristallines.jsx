@@ -413,7 +413,7 @@ export function SimulationMailles() {
       <Vue3D sph={sc.sph} seg={contact ? sc.seg : null} vue={vue} setVue={setVue} echelle={echelle} surlig={surlig} parts={parts}
         titre={`Maille ${atelier === 'maille' ? sc.st.nom + ' du ' + sc.e.nom : atelier === 'sites' ? 'du ' + sc.h.nom : 'de ' + sc.c.formule}`}/>
  {enExplore && <div style={{ marginTop: 6, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button onClick={() => { if (reduitMouvement()) setVue(o => ({ ...o, yaw: o.yaw + 45 })); else setTourne(t => !t); }} style={stylePetitBouton(tourne, '#0369a1')}>{tourne ? '⏸ Arrêter la rotation' : '↻ Faire tourner la maille'}</button>
+        <button onClick={() => { if (reduitMouvement()) setVue(o => ({ ...o, yaw: o.yaw + 45 })); else setTourne(t => !t); }} style={stylePetitBouton(tourne, '#0369a1')}>{tourne ? <><Pic n="pause"/>Arrêter la rotation</> : '↻ Faire tourner la maille'}</button>
         <span style={{ fontSize: 12.5, color: KIT.txt2 }}>Tu peux aussi la faire tourner avec le doigt ou la souris.</span></div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8, marginTop: 8 }}>
         <Curseur nom="Rotation" val={vue.yaw} min={-180} max={180} pas={1} set={v => setVue(o => ({ ...o, yaw: v }))} unite="°" fmt={v => String(Math.round(v))}/>

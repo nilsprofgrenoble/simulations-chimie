@@ -4,6 +4,7 @@ import { NB } from "./Distillation";
 import { nbf, Seg, useEtroit, useLecture, coordSvg, StyleAnim } from "./exploAnim";
 import * as M from "./jouleModele";
 
+import { Pic } from "../Pictos";
 // ====================================================
 //  Exploration animée de la simulation 232 (effet Joule).
 //  Un circuit vivant : des charges circulent (plus vite quand I augmente), le résistor rougeoie et dégage des ondes de chaleur,
@@ -169,7 +170,7 @@ export function JouleExplore({ ti, setTi }) {
       <div className="xa-ctrl lect" style={{ maxWidth: 920, margin: '10px auto 0' }}>
         <div style={{ display: 'flex', gap: 6 }}>
           {L.joue
-            ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+            ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
             : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#b91c1c')}>{L.fin ? '↻ Rejouer' : '🔥 Chauffer'}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>

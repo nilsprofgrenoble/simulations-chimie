@@ -239,7 +239,7 @@ export function SimulationInterfTG() {
   const aide = { fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 };
   const OPT_F = [10, 16, 20, 25, 40], OPT_S = [3, 4, 5, 6, 8, 10, 12];
   const optF = f => `${f} Hz (λ = ${nbf(M.lambdaCm(f), 1)} cm)`;
-  const boutonPause = (anim, setAnim) => <button type="button" onClick={() => setAnim(a => !a)} style={{ ...stylePetitBouton(false), marginTop: 6 }} aria-pressed={!anim}>{anim ? '⏸ Pause' : '▶ Lecture'}</button>;
+  const boutonPause = (anim, setAnim) => <button type="button" onClick={() => setAnim(a => !a)} style={{ ...stylePetitBouton(false), marginTop: 6 }} aria-pressed={!anim}>{anim ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>;
 
   // ---------- scène du parcours guidé ----------
   const vueG = i === 1 || des('tester') ? 'amplitude' : 'ondes';

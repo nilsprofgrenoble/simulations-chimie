@@ -334,8 +334,8 @@ export function Simulation5({ naviguer }) {
     <>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
         <button onClick={() => { if (!lecture) setTCur(0); setLecture(l => !l); }} style={styleBouton(true, lecture ? '#d97706' : '#2563eb')}>
-          {lecture ? '⏸ Pause' : '▶ Rejouer dans le temps'}</button>
-        <button onClick={() => { setLecture(false); setTCur(null); }} style={styleBouton(false)}>⏭ Voir la fin</button>
+          {lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Rejouer dans le temps</>}</button>
+        <button onClick={() => { setLecture(false); setTCur(null); }} style={styleBouton(false)}><Pic n="next"/>Voir la fin</button>
       </div>
       {rev.regul && (
         <div style={{ marginBottom: 10 }}>

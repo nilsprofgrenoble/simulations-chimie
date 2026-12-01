@@ -5,6 +5,7 @@ import * as X from "./frxTirages";
 import { styleBouton, KIT } from "../commun";
 import { TexteReserve } from './TexteReserve';
 
+import { Pic } from "../Pictos";
 const R = { K: 24, L: 50, M: 76 }, CX = 170, CY = 118;
 const pt = (r, deg) => [CX + r * Math.cos(deg * Math.PI / 180), CY - r * Math.sin(deg * Math.PI / 180)];
 const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
@@ -86,7 +87,7 @@ export function CommandesTirages({ tir }) {
     <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 6 }}>Les atomes défilent un par un : « × 10 » dure une dizaine de secondes. Au-delà (× 1000), ils sont groupés et seul le bilan s’affiche.</div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {[1, 10, 100, 1000].map(b)}
-      <button onClick={tir.basculeLecture} disabled={tir.plein} aria-pressed={tir.lecture} style={styleBouton(tir.lecture, '#16a34a')}>{tir.lecture ? '⏸ Pause' : '▶ Lecture'}</button>
+      <button onClick={tir.basculeLecture} disabled={tir.plein} aria-pressed={tir.lecture} style={styleBouton(tir.lecture, '#16a34a')}>{tir.lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
       <button onClick={() => tir.rejouer()} disabled={occupe} style={{ ...styleBouton(false), opacity: occupe ? 0.5 : 1 }}>↻ Rejouer</button>
       <button onClick={tir.effacer} style={styleBouton(false)}>Effacer</button>
     </div>

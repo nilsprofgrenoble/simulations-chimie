@@ -203,7 +203,7 @@ function BancExplore({ propsBanc, setP }) {
         {[['boucle', 'Lumière en boucle'], ['pas', 'Rayon par rayon']].map(([v, l]) => <button key={v} type="button" onClick={() => changerVue(v)} aria-pressed={vue === v} style={{ ...stylePetitBouton(vue === v, '#0369a1'), minHeight: 40 }}>{l}</button>)}
       </div>
       <div style={{ marginTop: 6, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" onClick={() => (L.joue ? L.setJoue(false) : L.fin ? L.demarrer() : L.setJoue(true))} style={{ ...styleBouton(true, L.joue ? '#475569' : '#0369a1'), minHeight: 40 }}>{L.joue ? '⏸ Pause' : L.fin ? '↻ Rejouer' : '▶ Lecture'}</button>
+        <button type="button" onClick={() => (L.joue ? L.setJoue(false) : L.fin ? L.demarrer() : L.setJoue(true))} style={{ ...styleBouton(true, L.joue ? '#475569' : '#0369a1'), minHeight: 40 }}>{L.joue ? <><Pic n="pause"/>Pause</> : L.fin ? '↻ Rejouer' : <><Pic n="play"/>Lecture</>}</button>
         {[[1, '×1'], [0.5, '×½'], [0.25, '×¼']].map(([v, l]) => <button key={v} type="button" onClick={() => L.setVit(v)} aria-pressed={L.vit === v} aria-label={`Vitesse ${l}`} style={{ ...stylePetitBouton(L.vit === v, '#0369a1'), minHeight: 40, minWidth: 44 }}>{l}</button>)}
       </div>
       {pas && (

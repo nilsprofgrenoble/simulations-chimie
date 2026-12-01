@@ -65,7 +65,7 @@ function PanneauEnergie({ cfg, onEvent, complet = false }) {
       {g && <div style={{ ...styleBoite, padding: 6, marginTop: 10, maxWidth: 520, marginLeft: 'auto', marginRight: 'auto' }}><GrapheEnergie S={S} t={tm} tFin={tFin} montrer={g} etroit={etroit}/></div>}
       {complet ? <BarreLecture L={{ ...L, demarrer: lacher }} tFin={tFin} libelle="▶ Lâcher"/> : (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}>⏸ Pause</button>
+          {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
             : <button type="button" onClick={lacher} style={styleBouton(true, VIOLET)}>{L.fin ? '↻ Rejouer' : '▶ Lâcher le chariot'}</button>}
         </div>)}
       {(cfg.ctrlZ || complet) && <div style={{ marginTop: 10, maxWidth: 520 }}>

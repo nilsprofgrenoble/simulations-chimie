@@ -61,7 +61,7 @@ function SceneGuide({ sc, aria }) {
       <StyleAnim/>
       <ScenePrecipitation sel={sc.sel} lc1={sc.lc1} lc2={sc.lc2} f={f} ph={ph} etroit={etroit} svgRef={svgRef} aria={aria} solo={!!sc.solo}/>
       {sc.verser && <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={L.joue ? () => L.setJoue(false) : L.demarrer} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>{L.joue ? '⏸ Pause' : L.fin ? '↻ Rejouer' : '▶ Verser'}</button>
+        <button type="button" onClick={L.joue ? () => L.setJoue(false) : L.demarrer} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>{L.joue ? <><Pic n="pause"/>Pause</> : L.fin ? '↻ Rejouer' : <><Pic n="play"/>Verser</>}</button>
         <span style={{ fontSize: 13.5, color: KIT.txt2, flex: '1 1 200px', lineHeight: 1.45 }}>On verse les deux solutions l’une sur l’autre : suivez les ions et la jauge <Frac haut={<>Qr</>} bas={<>Ks</>} />.</span>
       </div>}
     </div>);

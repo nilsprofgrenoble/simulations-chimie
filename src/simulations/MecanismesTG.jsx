@@ -80,7 +80,7 @@ function PanneauChocs({ avecTemp = true, avecEff = true, actif = true }) {
         {avecEff && <div>Chocs efficaces : <strong>{nb1(eff / FENETRE)}</strong>{NB}par{NB}seconde, soit <strong>{part}{NB}%</strong> des chocs</div>}
         <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Moyenne sur les {FENETRE}{NB}dernières secondes du modèle ; elle fluctue un peu, comme toute statistique.</div>
       </div>
-      <div><button type="button" onClick={() => setPause(p => !p)} style={stylePetitBouton(false)}>{pause ? '▶ Reprendre le mouvement' : '⏸ Pause'}</button></div>
+      <div><button type="button" onClick={() => setPause(p => !p)} style={stylePetitBouton(false)}>{pause ? <><Pic n="play"/>Reprendre le mouvement</> : <><Pic n="pause"/>Pause</>}</button></div>
     </div>);
 }
 

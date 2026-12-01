@@ -58,7 +58,7 @@ function SceneGuide({ sc, aria }) {
       <SceneHydroxydes cations={sc.cations} ph={ph} setPh={regler} etroit={etroit} touche={touche || jeu} svgRef={svgRef} aria={aria} phase={phase} soude={L.joue}
         barres={sc.barres !== false} fenetre={!!sc.fenetre} chiffres unSeul={!!sc.unSeul}/>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={L.joue ? () => L.setJoue(false) : L.demarrer} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>{L.joue ? '⏸ Pause' : L.fin ? '↻ Rejouer' : '▶ Ajouter la soude'}</button>
+        <button type="button" onClick={L.joue ? () => L.setJoue(false) : L.demarrer} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>{L.joue ? <><Pic n="pause"/>Pause</> : L.fin ? '↻ Rejouer' : <><Pic n="play"/>Ajouter la soude</>}</button>
         <span style={{ fontSize: 13.5, color: KIT.txt2, flex: '1 1 200px', lineHeight: 1.45 }}>Faites glisser la poignée rouge sur l’axe de pH, ou ajoutez la soude : regardez les ions et les grains d’hydroxyde.</span>
       </div>
     </div>);

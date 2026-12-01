@@ -523,7 +523,7 @@ export function SimulationVitesseDebit({ naviguer }) {
               aria-label="Débit volumique" style={{ accentColor: '#0e7490', width: '100%' }}/>
           </div>
           {vu('paquet') && <div className={ap} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button onClick={() => setAnim(a => !a)} style={stylePetitBouton(false, '#334155')}>{anim ? '⏸ Pause' : '▶ Animer'}</button>
+            <button onClick={() => setAnim(a => !a)} style={stylePetitBouton(false, '#334155')}>{anim ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Animer</>}</button>
             <button onClick={() => setVit(1)} style={stylePetitBouton(vit === 1, '#0369a1')}>Temps réel</button>
             <button onClick={() => setVit(0.4)} style={stylePetitBouton(vit === 0.4, '#0369a1')}>Ralenti</button>
           </div>}

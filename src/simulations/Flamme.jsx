@@ -56,7 +56,7 @@ export function SimulationFlamme() {
   // ---------- parcours ----------
   const ETAPES = [
     { id: 'trajet', titre: 'De la solution à la flamme', focus: ['scene', 'curseur'],
-      texte: <>Pour analyser une solution, on l’aspire : elle est <strong>pulvérisée en gouttelettes</strong> qui entrent dans la flamme. Suivez une goutte de chlorure de sodium dissous (⏸ pour arrêter, curseur pour avancer ou reculer).</>,
+      texte: <>Pour analyser une solution, on l’aspire : elle est <strong>pulvérisée en gouttelettes</strong> qui entrent dans la flamme. Suivez une goutte de chlorure de sodium dissous (<Pic n="pause"/>pour arrêter, curseur pour avancer ou reculer).</>,
       tache: { type: 'qcm', q: 'Après évaporation du solvant (désolvatation), il reste…', ...QCM.desolv,
         expl: 'Le solvant s’évapore : la goutte rétrécit et laisse un petit grain solide du sel dissous. Ce grain fond et se vaporise ensuite plus haut dans la flamme.', indice: 'Regardez la taille de la goutte quand elle monte dans la flamme, puis ce qui reste à la fin de l’étape 2.' } },
     { id: 'atomi', titre: 'La flamme fabrique des atomes libres', focus: ['scene', 'curseur'],
@@ -145,7 +145,7 @@ export function SimulationFlamme() {
     <select id={id} value={val} onChange={onCh} style={selectStyle}>{vide && <option value="">{vide}</option>}{options.map(o => <option key={o.id} value={o.id}>{o.nom}</option>)}</select></div>);
   const barreAnim = (<div style={{ marginTop: 6 }}>
     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-      <button onClick={() => setAnim(a => !a)} aria-pressed={!anim} style={stylePetitBouton(!anim, '#334155')}>{anim ? '⏸ Pause' : '▶ Lecture'}</button>
+      <button onClick={() => setAnim(a => !a)} aria-pressed={!anim} style={stylePetitBouton(!anim, '#334155')}>{anim ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
       <label htmlFor="fm-p" style={{ ...libelle, margin: 0 }}>Avancement</label>
     </div>
     <input id="fm-p" type="range" min="0" max="100" step="1" value={Math.round(p * 100)} onChange={ev => { setAnim(false); setP(parseInt(ev.target.value, 10) / 100); }} aria-label="Avancement de l’animation" style={{ width: '100%', accentColor: '#d97706' }}/>
