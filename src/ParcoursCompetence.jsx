@@ -108,6 +108,11 @@ function regrouper(liste, chapitres, niv, ens) {
   })).filter(g => g.items.length);
 }
 
+// Regroupement par rubrique (types sans niveau : « Convertir des unités ») : l'élève repère d'un coup d'œil la conversion ou le chapitre qu'il cherche
+function regrouperThemes(liste, themes) {
+  return themes.map(t => ({ cle: t.id, titre: t.nom, items: liste.filter(i => i.theme === t.id) })).filter(g => g.items.length);
+}
+
 // Titre d'une étape : bien visible, numéroté (« 1. Ton niveau »), avec une mention discrète « facultatif »
 function Etape({ n, titre, facultatif, couleur }) {
   return (
@@ -124,7 +129,7 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
   const niveaux = parNiveau ? niveauxDuType(items, type.id) : [];
   const enss = parNiveau && sel.niv ? enseignementsDuNiveauType(items, type.id, sel.niv) : [];
   const chs = parNiveau && sel.niv ? chapitresDuNiveauType(items, type.id, sel.niv, sel.ens) : [];
-  const groupes = parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : null;
+  const groupes = parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : type.themes ? regrouperThemes(liste, type.themes) : null;
   const chapExos = sel.ch ? filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens, ch: sel.ch }) : [];
   const themes = sel.ch ? sousThemesDe(sel.ch).map(st => ({ st, its: chapExos.filter(i => dansSousTheme(i.cle, st)) })).filter(x => x.its.length) : [];
   const attendThemeChoix = themes.length > 0 && !sel.st;   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices

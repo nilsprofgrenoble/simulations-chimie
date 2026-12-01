@@ -3251,5 +3251,17 @@
  "77:plausible:osr-val-frequence": "VAL834",
  "77:plausible:osr-val-q": "VAL835",
  "36:osr-qualite": "REA246",
- "36:osr-propre": "REA247"
+ "36:osr-propre": "REA247",
+ "36:conv-ls-m3s": "REA248",
+ "36:conv-lmin-m3s": "REA249",
+ "36:conv-lh-m3s": "REA250",
+ "36:conv-m3h-m3s": "REA251",
+ "36:conv-m3h-ls": "REA252",
+ "36:conv-kgh-kgs": "REA253",
+ "36:conv-th-kgs": "REA254",
+ "36:conv-gml-kgm3": "REA255",
+ "36:conv-gl-kgm3": "REA256",
+ "36:conv-mgl-kgm3": "REA257",
+ "36:conv-jgk-jkgk": "REA258",
+ "36:conv-kjmin-w": "REA259"
 }

@@ -197,12 +197,11 @@ const PUISS = [
   { de: 'cm²', vers: 'm²', k: 1e-4, base: '(10⁻² m)²', rel: '1 cm = 10⁻² m, donc 1 cm² = (10⁻² m)² = 10⁻⁴ m²', faux: [-2, -1, -6] },
   { de: 'mm²', vers: 'm²', k: 1e-6, base: '(10⁻³ m)²', rel: '1 mm = 10⁻³ m, donc 1 mm² = (10⁻³ m)² = 10⁻⁶ m²', faux: [-3, -9, -4] },
   { de: 'm²', vers: 'cm²', k: 1e4, base: '(10² cm)²', rel: '1 m = 10² cm, donc 1 m² = (10² cm)² = 10⁴ cm²', faux: [2, 3, 6] },
-  { de: 'cm³', vers: 'm³', k: 1e-6, base: '(10⁻² m)³', rel: '1 cm = 10⁻² m, donc 1 cm³ = (10⁻² m)³ = 10⁻⁶ m³', faux: [-2, -3, -9] },
-  { de: 'mm³', vers: 'm³', k: 1e-9, base: '(10⁻³ m)³', rel: '1 mm = 10⁻³ m, donc 1 mm³ = (10⁻³ m)³ = 10⁻⁹ m³', faux: [-3, -6, -12] },
   { de: 'dm³', vers: 'm³', k: 1e-3, base: '(10⁻¹ m)³', rel: '1 dm = 10⁻¹ m, donc 1 dm³ = (10⁻¹ m)³ = 10⁻³ m³ (c’est aussi 1 L)', faux: [-1, -2, -6] },
   { de: 'L', vers: 'm³', k: 1e-3, base: '1 L = 1 dm³', rel: '1 L = 1 dm³ = 10⁻³ m³', faux: [-1, -2, -6] },
-  { de: 'mL', vers: 'm³', k: 1e-6, base: '1 mL = 1 cm³', rel: '1 mL = 1 cm³ = 10⁻⁶ m³', faux: [-3, -9, -4] },
-  { de: 'km²', vers: 'm²', k: 1e6, base: '(10³ m)²', rel: '1 km = 10³ m, donc 1 km² = (10³ m)² = 10⁶ m²', faux: [3, 9, 4] },
+  { de: 'mL', vers: 'm³', k: 1e-6, base: '1 mL = 10⁻³ L', rel: '1 mL = 10⁻³ L et 1 L = 10⁻³ m³, donc 1 mL = 10⁻⁶ m³', faux: [-3, -9, -4] },
+  { de: 'm³', vers: 'L', k: 1e3, base: '1 m³ = 1000 L', rel: '1 m³ = 1000 L (un cube de 1 m de côté contient 1000 cubes de 1 dm de côté, soit 1000 litres)', faux: [-3, 6, 2] },
+  { de: 'L', vers: 'mL', k: 1e3, base: '1 L = 1000 mL', rel: '1 L = 1000 mL', faux: [-3, 6, 2] },
 ];
 function genPuissances() {
   const it = tire(PUISS), e = Math.round(Math.log10(it.k));
@@ -218,24 +217,30 @@ function genPuissances() {
     pieges: [[Math.PI * d * d / 4 * 1e-3, 'Vous avez converti après avoir élevé au carré : 1 mm² = 10⁻⁶ m², pas 10⁻³ m².']],
     expl: <>D’abord d en mètres :<Ch cs={2} nom="d" facteurs={[{ num: [nombre(d, 'mm', 2)], den: [] }, facteurK('mm', 'm', 1e-3, 'num')]}/>Puis S = {avecIndices('frac(π × d²|4)')} = π × <Frac haut={`(${nb(d * 1e-3, 2)} m)²`} bas="4"/> = <b>{avecU(S, 'm²')}</b>. (En mm² : S = {nb(Math.PI * d * d / 4)} mm², et 1 mm² = 10⁻⁶ m².)</> };
   return { intro: 'Unités au carré ou au cube : la puissance s’applique aussi au facteur de conversion.', questions: [q1, q2, q3],
-    retenir: ['1 cm² = (10⁻² m)² = 10⁻⁴ m² ; 1 mm² = 10⁻⁶ m².', '1 L = 1 dm³ = 10⁻³ m³ ; 1 mL = 1 cm³ = 10⁻⁶ m³.', 'Convertir les longueurs en m avant de calculer une aire ou un volume.'] };
+    retenir: ['1 cm² = (10⁻² m)² = 10⁻⁴ m² ; 1 mm² = 10⁻⁶ m².', '1 m³ = 1000 L ; 1 L = 1000 mL ; donc 1 L = 10⁻³ m³ et 1 mL = 10⁻⁶ m³.', 'Convertir les longueurs en m avant de calculer une aire ou un volume.'] };
 }
 
 // ──────────────────────── Famille 4 : unités composées ────────────────────────
 // num/den : [[unité de départ, unité d'arrivée, k]] avec 1 unité de départ = k unités d'arrivée
 const COMPOSEES = [
-  { de: 'L·h⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['h', 's', 3600]], v: () => alea(100, 2000, 3) },
-  { de: 'L·min⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['min', 's', 60]], v: () => alea(5, 150, 3) },
-  { de: 'm³·h⁻¹', vers: 'L·s⁻¹', num: [['m³', 'L', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
-  { de: 'km·h⁻¹', vers: 'm·s⁻¹', num: [['km', 'm', 1e3]], den: [['h', 's', 3600]], v: () => alea(10, 130, 3) },
-  { de: 'kg·h⁻¹', vers: 'kg·s⁻¹', num: [], fixeN: ['kg'], den: [['h', 's', 3600]], v: () => alea(50, 900, 3) },
-  { de: 'g·cm⁻³', vers: 'kg·m⁻³', num: [['g', 'kg', 1e-3]], den: [['cm³', 'm³', 1e-6]], v: () => alea(0.6, 1.9, 3) },
-  { de: 'g·mL⁻¹', vers: 'kg·m⁻³', num: [['g', 'kg', 1e-3]], den: [['mL', 'm³', 1e-6]], v: () => alea(0.6, 1.9, 3) },
-  { de: 'mg·L⁻¹', vers: 'kg·m⁻³', num: [['mg', 'kg', 1e-6]], den: [['L', 'm³', 1e-3]], v: () => alea(5, 80, 2) },
-  { de: 'J·g⁻¹·K⁻¹', vers: 'J·kg⁻¹·K⁻¹', num: [], fixeN: ['J'], fixeD: ['K'], den: [['g', 'kg', 1e-3]], v: () => alea(0.4, 4.5, 3) },
-  { de: 'kJ·min⁻¹', vers: 'W', note: ' (1 J·s⁻¹ = 1 W)', num: [['kJ', 'J', 1e3]], den: [['min', 's', 60]], v: () => alea(5, 300, 3) },
-  { de: 'cm³·min⁻¹', vers: 'm³·s⁻¹', num: [['cm³', 'm³', 1e-6]], den: [['min', 's', 60]], v: () => alea(10, 900, 3) },
+  // id : identifiant de la conversion ; theme : rubrique de l'écran « Convertir des unités » ; domaine : chapitre du programme (pour la page d'un chapitre)
+  { id: 'ls-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·s⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [], fixeD: ['s'], v: () => alea(0.2, 25, 3) },
+  { id: 'lmin-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·min⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['min', 's', 60]], v: () => alea(5, 150, 3) },
+  { id: 'lh-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·h⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['h', 's', 3600]], v: () => alea(100, 2000, 3) },
+  { id: 'm3h-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'm³·h⁻¹', vers: 'm³·s⁻¹', num: [], fixeN: ['m³'], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
+  { id: 'm3h-ls', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'm³·h⁻¹', vers: 'L·s⁻¹', num: [['m³', 'L', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
+  { id: 'kgh-kgs', theme: 'debit-mass', domaine: 'Transport des fluides', pourquoi: 'débit massique', de: 'kg·h⁻¹', vers: 'kg·s⁻¹', num: [], fixeN: ['kg'], den: [['h', 's', 3600]], v: () => alea(50, 900, 3) },
+  { id: 'th-kgs', theme: 'debit-mass', domaine: 'Transport des fluides', pourquoi: 'débit massique', de: 't·h⁻¹', vers: 'kg·s⁻¹', num: [['t', 'kg', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 30, 3) },
+  { id: 'gml-kgm3', theme: 'masse-vol', pourquoi: 'masse volumique', de: 'g·mL⁻¹', vers: 'kg·m⁻³', num: [['g', 'kg', 1e-3]], den: [['mL', 'm³', 1e-6]], v: () => alea(0.6, 1.9, 3) },
+  { id: 'gl-kgm3', theme: 'masse-vol', pourquoi: 'concentration massique', de: 'g·L⁻¹', vers: 'kg·m⁻³', num: [['g', 'kg', 1e-3]], den: [['L', 'm³', 1e-3]], v: () => alea(2, 90, 3) },
+  { id: 'mgl-kgm3', theme: 'masse-vol', pourquoi: 'concentration massique', de: 'mg·L⁻¹', vers: 'kg·m⁻³', num: [['mg', 'kg', 1e-6]], den: [['L', 'm³', 1e-3]], v: () => alea(5, 80, 2) },
+  { id: 'kmh-ms', de: 'km·h⁻¹', vers: 'm·s⁻¹', num: [['km', 'm', 1e3]], den: [['h', 's', 3600]], v: () => alea(10, 130, 3) },
+  { id: 'jgk-jkgk', theme: 'energie', pourquoi: 'capacité thermique massique', de: 'J·g⁻¹·K⁻¹', vers: 'J·kg⁻¹·K⁻¹', num: [], fixeN: ['J'], fixeD: ['K'], den: [['g', 'kg', 1e-3]], v: () => alea(0.4, 4.5, 3) },
+  { id: 'kjmin-w', theme: 'energie', pourquoi: 'puissance', de: 'kJ·min⁻¹', vers: 'W', note: ' (1 J·s⁻¹ = 1 W)', num: [['kJ', 'J', 1e3]], den: [['min', 's', 60]], v: () => alea(5, 300, 3) },
 ];
+// Chaque conversion marquée d'un thème devient aussi un exercice à part, que l'élève choisit dans la liste (« L·h⁻¹ en m³·s⁻¹ »).
+// Les unités peu utilisées au lycée (cm³, g·cm⁻³) ne figurent plus ici : on parle en L, mL et m³.
+export const CONVERSIONS_CHOISIES = COMPOSEES.filter(c => c.theme);
 // Chaîne de conversion d'une unité composée ; retour = vrai : de l'unité d'arrivée vers l'unité de départ
 function chaineComp(it, v, cs, retour = false) {
   const i = retour ? 1 : 0;
@@ -252,8 +257,8 @@ function chaineJSX(v, it) {
   return <>{nb(v)} {it.de} = {nb(v)}{fact.map((f, i) => <span key={i}> × {f}</span>)}</>;
 }
 const facteur = it => it.num.reduce((p, [, , k]) => p * k, 1) / it.den.reduce((p, [, , k]) => p * k, 1);
-function genComposees() {
-  const it = tire(COMPOSEES), k = facteur(it);
+function genComposees(choisie) {
+  const it = choisie || tire(COMPOSEES), k = facteur(it);
   const q1 = { id: 'c0', type: 'num', q: <>Combien vaut <b>1{NB}{it.de}</b> exprimé en {it.vers} ?</>, unite: it.vers, vrai: k, csMin: 3, tolRel: 0.006,
     aide: 'Traitez chaque unité séparément : l’unité du numérateur et celle du dénominateur. Une unité au dénominateur donne un facteur inversé.',
     expl: <>Une fraction égale à 1 par unité à changer :<Ch facteurs={chaineComp(it, 1, 3)}/>Donc 1 {it.de} = <b>{avecU(k, it.vers)}</b>{it.note || ''}.</> };
@@ -266,7 +271,7 @@ function genComposees() {
     aide: `Vous savez que 1 ${it.de} = ${nb(k)} ${it.vers}. Pour revenir en arrière, il faut diviser.`,
     expl: <>1 {it.de} = {nb(k)} {it.vers}. Pour revenir en arrière, on utilise les fractions inverses :<Ch facteurs={chaineComp(it, w, 3, true)}/>{it.note ? <>Soit <b>{avecU(vrai3, it.de)}</b>.</> : null}</> };
   return { intro: 'Unités composées : traitez chaque unité l’une après l’autre avec des fractions égales à 1.', questions: [q1, q2, q3],
-    retenir: ['Multiplier par des fractions égales à 1 : frac(10⁻³ m³|1 L).', 'Une unité au dénominateur : le facteur est inversé.', '1 L·h⁻¹ ≈ 2,78 × 10⁻⁷ m³·s⁻¹ ; 1 g·cm⁻³ = 1000 kg·m⁻³.'] };
+    retenir: ['Multiplier par des fractions égales à 1 : frac(10⁻³ m³|1 L).', 'Une unité au dénominateur : le facteur est inversé.', choisie ? `1 ${it.de} = ${nb(k, 3)} ${it.vers}${it.note ? ' (' + it.note.replace(/[() ]/g, ' ').trim() + ')' : ''}.` : '1 L·h⁻¹ ≈ 2,78 × 10⁻⁷ m³·s⁻¹ ; 1 g·mL⁻¹ = 1000 kg·m⁻³.'] };
 }
 
 // ──────────────────────── Famille 5 : calculs avec conversions cachées ────────────────────────
@@ -289,10 +294,10 @@ function genMixte() {
           { id: 'm2', type: 'num', q: <>Vitesse v = <Frac haut={<>Q<sub>V</sub></>} bas={<>S</>} /></>, unite: 'm·s⁻¹', vrai: v, csMin: 3, aide: 'Utilisez S et Q_V en unités SI.', expl: <>v = <Frac haut={nb(Qv)} bas={nb(S)}/> = <b>{avecU(v, 'm·s⁻¹')}</b>.</> },
         ] }; },
     () => { const h = alea(5, 90, 2), rho = alea(0.8, 1.3, 3), dP = rho * 1e3 * 9.81 * h * 1e-2;
-      return { intro: <>Un liquide de masse volumique <b>ρ = {nb(rho)}{NB}g·cm⁻³</b> remplit un récipient sur une hauteur <b>h = {nb(h, 2)}{NB}cm</b>. On cherche la surpression ΔP = ρ·g·h au fond, en <b>hPa</b> (g = 9,81{NB}N·kg⁻¹).</>,
+      return { intro: <>Un liquide de masse volumique <b>ρ = {nb(rho)}{NB}g·mL⁻¹</b> remplit un récipient sur une hauteur <b>h = {nb(h, 2)}{NB}cm</b>. On cherche la surpression ΔP = ρ·g·h au fond, en <b>hPa</b> (g = 9,81{NB}N·kg⁻¹).</>,
         questions: [
           { id: 'm0', type: 'num', q: <>h en m</>, unite: 'm', vrai: h * 1e-2, csMin: 2, aide: '1 cm = 10⁻² m.', expl: <><Ch cs={2} nom="h" facteurs={[{ num: [nombre(h, 'cm', 2)], den: [] }, facteurK('cm', 'm', 1e-2, 'num')]}/></> },
-          { id: 'm1', type: 'num', q: <>ρ en kg·m⁻³</>, unite: 'kg·m⁻³', vrai: rho * 1e3, csMin: 3, aide: '1 g·cm⁻³ = 1000 kg·m⁻³.', expl: <><Ch nom="ρ" facteurs={[{ num: [nombre(rho, 'g', 3)], den: [{ u: 'cm³' }] }, facteurK('g', 'kg', 1e-3, 'num'), facteurK('cm³', 'm³', 1e-6, 'den')]}/></> },
+          { id: 'm1', type: 'num', q: <>ρ en kg·m⁻³</>, unite: 'kg·m⁻³', vrai: rho * 1e3, csMin: 3, aide: '1 g·mL⁻¹ = 1000 kg·m⁻³.', expl: <><Ch nom="ρ" facteurs={[{ num: [nombre(rho, 'g', 3)], den: [{ u: 'mL' }] }, facteurK('g', 'kg', 1e-3, 'num'), facteurK('mL', 'm³', 1e-6, 'den')]}/></> },
           { id: 'm2', type: 'num', q: <>ΔP en hPa</>, unite: 'hPa', vrai: dP / 100, csMin: 3, aide: 'Calculez d’abord ΔP en Pa (unités SI), puis convertissez : 1 hPa = 100 Pa.',
             pieges: [[dP, 'Vous avez donné le résultat en Pa : la question demande des hPa (1 hPa = 100 Pa).']], expl: <>ΔP = {nb(rho * 1e3)} × 9,81 × {nb(h * 1e-2, 2)} = {nb(dP)} Pa. Puis, avec 1 hPa = 100 Pa :<Ch nom="ΔP" facteurs={[{ num: [nombre(dP, 'Pa', 3)], den: [] }, facteurK('Pa', 'hPa', 1e-2, 'num')]}/></> },
         ] }; },
@@ -7509,12 +7514,14 @@ export const FAMILLES = [
   { id: 'brn-calcul', groupe: 'Formules', titre: 'Transferts de H⁺ : électrons de valence, doublets, doublets non liants et charge dans une équation acide-base (TG)', gen: genTransfertsHTG, domaine: 'Transferts de H⁺ : acides carboxyliques, amines et leurs formes conjuguées' },
   { id: 'itt-calcul', groupe: 'Formules', titre: 'Test 3ITT : régénération en % (M1), viscosité cible et temps de régénération (M2), pente de la viscosité (M3) (BTS)', gen: genTroisITTBTS, domaine: 'Rhéologie' },
   { id: 'rhc-calcul', groupe: 'Formules', titre: 'Rhéogramme : viscosité dynamique à partir de τ et γ̇, rapport de viscosités, perte de viscosité (thixotropie) et viscosité cinématique (BTS)', gen: genRheoCourbesBTS, domaine: 'Rhéologie' },
-  { id: 'vitesses', groupe: 'Unités', titre: 'Vitesses : km·h⁻¹ et m·s⁻¹ (seconde)', gen: genVitesses, domaine: 'Mouvement et vitesse' },
-  { id: 'simple', groupe: 'Unités', titre: 'Changement d’unité simple', gen: genSimple },
-  { id: 'prefixes', groupe: 'Unités', titre: 'Préfixes et puissances de 10', gen: genPrefixes },
-  { id: 'puissances', groupe: 'Unités', titre: 'Unités au carré, au cube (cm², mm³, L)', gen: genPuissances },
-  { id: 'composees', groupe: 'Unités', titre: 'Unités composées (L·h⁻¹, g·cm⁻³…)', gen: genComposees },
-  { id: 'mixte', groupe: 'Unités', titre: 'Calcul avec conversions cachées', gen: () => { const e = genMixte(); return { ...e, retenir: RETENIR_MIXTE }; } },
+  { id: 'vitesses', groupe: 'Unités', theme: 'vitesse', titre: 'Vitesses : km·h⁻¹ et m·s⁻¹ (seconde)', gen: genVitesses, domaine: 'Mouvement et vitesse' },
+  { id: 'simple', groupe: 'Unités', theme: 'bases', titre: 'Changement d’unité simple', gen: genSimple },
+  { id: 'prefixes', groupe: 'Unités', theme: 'bases', titre: 'Préfixes et puissances de 10', gen: genPrefixes },
+  { id: 'puissances', groupe: 'Unités', theme: 'bases', titre: 'Unités au carré, au cube (cm², mm², L, m³)', gen: genPuissances },
+  // Les conversions les plus demandées, une par une : l'élève choisit exactement celle qu'il veut travailler (« L·h⁻¹ en m³·s⁻¹ »)
+  ...CONVERSIONS_CHOISIES.map(c => ({ id: `conv-${c.id}`, groupe: 'Unités', theme: c.theme, domaine: c.domaine, titre: `${c.de} en ${c.vers} : ${c.pourquoi}`, gen: () => genComposees(c) })),
+  { id: 'composees', groupe: 'Unités', theme: 'melange', titre: 'Unités composées : une conversion tirée au hasard', gen: () => genComposees() },
+  { id: 'mixte', groupe: 'Unités', theme: 'melange', titre: 'Calcul avec conversions cachées', gen: () => { const e = genMixte(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
   { id: 'temps-reponse', groupe: 'Graphiques et capteurs', titre: 'Temps de réponse à 5 % d’un capteur', gen: genTemps, domaine: 'Transmission de signaux numériques' },
