@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { KIT, styleBoite, Curseur, LigneMesure, Section } from "../commun";
 import { NB } from "./Distillation";
+import { DefsMeca } from "./MecaDecor";
 import * as M from "./chutePlaneModele";
 import { COL, nbf, useEtroit, useLecture, coordSvg, StyleAnim, DefsAnim, BarreLecture, Chips, Seg } from "./exploAnim";
 
@@ -58,8 +59,10 @@ export function ChutePlaneExplore({ ex, setEx }) {
       </div>
       <svg ref={svgRef} className="xa-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>
         <DefsAnim/>
-        <rect width={W} height={H} fill="#f8fafc"/><rect x="0" y="0" width={W} height={GY} fill="#eef2ff" opacity="0.6"/>
-        <rect x="0" y={GY} width={W} height={H - GY} fill="#e2e8f0"/><line x1="0" y1={GY} x2={W} y2={GY} stroke="#475569" strokeWidth="3"/>
+        <DefsMeca/><rect width={W} height={H} fill="#f8fafc"/><rect x="0" y="0" width={W} height={GY} fill="url(#mc-ciel)"/>
+        <g fill="#fff" opacity="0.85"><ellipse cx={W * 0.62} cy={GY * 0.22} rx="46" ry="13"/><ellipse cx={W * 0.62 + 26} cy={GY * 0.22 - 8} rx="28" ry="11"/><ellipse cx={W * 0.86} cy={GY * 0.45} rx="38" ry="11"/></g>
+        <rect x="0" y={GY} width={W} height={H - GY} fill="url(#mc-herbe)" opacity="0.4"/><line x1="0" y1={GY} x2={W} y2={GY} stroke="#475569" strokeWidth="3"/>
+        <rect x={OX - 20} y={GY - 6} width="40" height="12" rx="4" fill="url(#mc-bois)" stroke="#78350f" strokeWidth="1.8"/>
         {Array.from({ length: Math.floor((W - OX) / KS / 5) + 1 }, (_, k) => k * 5).map(k => <g key={k}><line x1={OX + k * KS} y1={GY} x2={OX + k * KS} y2={GY + 9} stroke="#475569" strokeWidth="2"/>{k % 10 === 0 && <text x={OX + k * KS} y={GY + 12 + 15 * Fm * 0.85} textAnchor="middle" fontSize={13 * Fm * 0.95} fontWeight="700" fill="#475569">{k} m</text>}</g>)}
         {/* trajectoire prévue (pointillés), sommet et portée */}
         <polyline points={ptsPrev} fill="none" stroke="#94a3b8" strokeWidth="3" strokeDasharray="8 7"/>
@@ -73,7 +76,7 @@ export function ChutePlaneExplore({ ex, setEx }) {
           <line x1={bx} y1={by} x2={bx} y2={by - vyy * KW} stroke="#c2410c" strokeWidth="4" strokeDasharray="7 5"/>
           {vn > 0.4 && <g><line x1={bx} y1={by} x2={bx + vxx * KW - 14 * vxx / vn} y2={by - vyy * KW + 14 * vyy / vn} stroke="#0b4f94" strokeWidth="6"/><polygon points={`${bx + vxx * KW},${by - vyy * KW} ${bx + vxx * KW - 18 * vxx / vn - 7 * vyy / vn},${by - vyy * KW + 18 * vyy / vn - 7 * vxx / vn} ${bx + vxx * KW - 18 * vxx / vn + 7 * vyy / vn},${by - vyy * KW + 18 * vyy / vn + 7 * vxx / vn}`} fill="#0b4f94"/></g>}
         </g>}
-        <circle cx={jeu ? bx : OX} cy={jeu ? by : GY} r={m < 1 ? 7 : m > 1 ? 12 : 9.5} fill="#dbeafe" stroke="#0b4f94" strokeWidth="3.5" filter="url(#xa-ombre)"/>
+        <circle cx={jeu ? bx : OX} cy={jeu ? by : GY} r={m < 1 ? 7 : m > 1 ? 12 : 9.5} fill="url(#mc-balle)" stroke="#0b4f94" strokeWidth="3.5" filter="url(#xa-ombre)"/>
         {/* accélération g (repère fixe) */}
         <g><line x1={W - 40} y1={30} x2={W - 40} y2={30 + 4 * M.G - 12} stroke="#6d28d9" strokeWidth="5"/><polygon points={`${W - 40},${30 + 4 * M.G + 2} ${W - 48},${30 + 4 * M.G - 12} ${W - 32},${30 + 4 * M.G - 12}`} fill="#6d28d9"/>
           <text x={W - 56} y={52} textAnchor="end" fontSize={15 * Fm} fontWeight="800" fill="#6d28d9">a = g</text><text x={W - 56} y={52 + 17 * Fm} textAnchor="end" fontSize={13 * Fm} fontWeight="700" fill="#6d28d9">(0 ; −g)</text></g>
