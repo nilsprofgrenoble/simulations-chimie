@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { envoyerSignalement, envoyerCapture } from "./serveur";
+import { envoyerSignalement, envoyerCapture, useSession, estProf } from "./serveur";
+import { noterEvenement } from "./defisProfServeur";
 import { MOTIFS, NOMS_MODES, contexteActuel, reduireImage } from "./signalement";
 import { KIT, styleBouton } from "./commun";
 import { Pic } from "./Pictos";
@@ -14,6 +15,7 @@ const CLE_LIMITE = 'signalements-envoyes', MAX_PAR_HEURE = 5;
 const envoyesRecemment = () => { try { return (JSON.parse(window.localStorage.getItem(CLE_LIMITE) || '[]')).filter(t => Date.now() - t < 3600000); } catch { return []; } };
 
 export function SignalerProbleme({ activeId, titre }) {
+  const sess = useSession();
   const [ouvert, setOuvert] = useState(false), [ctx, setCtx] = useState(null);
   const [motif, setMotif] = useState(''), [message, setMessage] = useState('');
   const [capture, setCapture] = useState(null), [apercu, setApercu] = useState('');     // image réduite + son aperçu
@@ -52,6 +54,7 @@ export function SignalerProbleme({ activeId, titre }) {
       if (capture) { try { chemin = await envoyerCapture(capture); } catch { /* le signalement part quand même, sans l’image */ } }
       await envoyerSignalement({ motif, message: message.trim() || null, ...ctx, capture: chemin });
       try { window.localStorage.setItem(CLE_LIMITE, JSON.stringify([...envoyesRecemment(), Date.now()])); } catch { /* stockage indisponible */ }
+      if (estProf(sess)) noterEvenement('signalement');
       setEtat('fait');
     } catch (e) { setEtat('saisie'); setErreur(e?.message || 'Envoi impossible pour le moment. Réessaie dans un instant.'); }
   };

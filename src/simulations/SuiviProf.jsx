@@ -9,6 +9,8 @@ import { estSimulation, estDefi, etiquettesDefis, tempsParSimulation, MODES } fr
 import { tousLesExercices } from "./Entrainement";
 import { DevoirsProf } from "./DevoirsProf";
 import { QuestionsDirectProf } from "./QuestionsDirectProf";
+import { CarteDefis, MonParcours, RubanPalier } from "./DefisProf";
+import { useDefisProf, noterEvenement } from "../defisProfServeur";
 import { AReprendreProf } from "./AReprendreProf";
 import { chapitresDe } from "../chapitres";
 import { SyntheseProf } from "./SyntheseProf";
@@ -51,6 +53,7 @@ function telecharger(nom, texte) {
 }
 // Fiches à imprimer : une par élève (identifiant + mot de passe + QR code qui ouvre la connexion avec l'identifiant rempli), à découper et distribuer
 async function imprimerFiches(classe, comptes) {
+  noterEvenement('imprimer_fiches');
   const w = window.open('', '_blank');        // ouvert tout de suite (avant l'attente) pour ne pas être bloqué par le navigateur
   if (!w) { alert('Le navigateur a bloqué la fenêtre d’impression : autorisez les fenêtres surgissantes pour ce site, puis recommencez.'); return; }
   const base = window.location.origin + import.meta.env.BASE_URL;
@@ -242,6 +245,13 @@ export function SimulationSuiviProf({ naviguer }) {
   // met à jour la liste des exercices valides du classement public (supabase/14-classement-durci.sql) : sans bruit, une fois par visite
   useEffect(() => { if (prof) synchroniserClesValides([...exos.map(e => e.cle), ...defis.map(d => d.cle)]); }, [prof, exos, defis]);
 
+  // Défis et paliers de l'enseignant (supabase/50) : silencieux si le serveur ne sait pas répondre
+  const [parcours, setParcours] = useState(false);
+  const { etat: defisProf, recharger: rechargerDefis } = useDefisProf(prof);
+  useEffect(() => { if (prof && apercu) noterEvenement('voir_eleve'); }, [prof, apercu]);
+  useEffect(() => { if (prof && onglet === 'reprendre') noterEvenement('a_reprendre'); }, [prof, onglet]);
+  useEffect(() => { if (prof && onglet === 'synthese') rechargerDefis(); }, [prof, onglet, classeId, rechargerDefis]);
+
   if (!prof) {
     return (
       <div style={{ ...cardStyle, maxWidth: 700, margin: '0 auto' }}>
@@ -351,6 +361,15 @@ export function SimulationSuiviProf({ naviguer }) {
   });
 
   const sansCorrection = (id, oui) => { setErreur(''); Promise.resolve(COURS.sansCorrection(id, oui)).then(() => setVersionTP(v => v + 1)).catch(e => setErreur(e.message)); };
+  // « Y aller » des défis : un onglet, l'aperçu élève, la création de classe, une simulation ou l'essai des questions en direct
+  const allerDefi = cible => {
+    setParcours(false);
+    if (cible === 'apercu') setApercu(true);
+    else if (cible === 'nouvelle-classe') setFormClasse(true);
+    else if (cible === 'simulations') naviguer(1);
+    else if (cible === 'direct-essai') { try { window.sessionStorage.setItem('direct-essai-auto', '1'); } catch { /* sans mémoire : on ouvre simplement l'onglet */ } ouvrir('direct'); }
+    else if (cible.startsWith('onglet:')) { setFicheTP(null); ouvrir(cible.slice(7)); }
+  };
   const ouvrirDevoirs = (o, idTP) => { if (o === 'devoirs' && idTP) { setFicheTP({ id: idTP }); } else if (o === 'devoirs') { setFicheTP(null); } ouvrir(o); };
 
   const ongletsListe = [
@@ -403,6 +422,7 @@ export function SimulationSuiviProf({ naviguer }) {
           <div className="sp-menu-liste">
             {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
+            {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
           </div>
         </details>
@@ -411,6 +431,7 @@ export function SimulationSuiviProf({ naviguer }) {
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '10px 2px' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
       {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} /></div>}
+      {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onAller={allerDefi} onFermer={() => setParcours(false)} />}</div>}
 
 
       {invite && !classes.length && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}>👋 <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
@@ -458,6 +479,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps par simulation</button>
             </div>)}
 
+          {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onAller={allerDefi} onParcours={() => setParcours(true)} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 

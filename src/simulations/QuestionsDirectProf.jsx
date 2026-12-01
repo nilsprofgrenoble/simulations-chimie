@@ -13,6 +13,7 @@ import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { creerApiEssai, ELEVES_FICTIFS, questionsEssai } from "./directEssai";
 import { RubanEtapes, CarteAvantLancer, BandeauEssai } from "./DirectRuban";
 import { etapeDirect, marquerDejaLance } from "./directEtapes";
+import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
 
@@ -455,7 +456,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
     else { setQuestions([]); marquerDejaLance(); }
   });
   const rechargerBrouillons = async () => { try { setBrouillons(await A.seancesPreparees(classeId)); } catch { /* liste conservée */ } };
-  const preparer = () => agir(async () => { const s = await A.creerSeance(classeId, titre.trim() || 'Séance', true); setSeance(s); setQuestions([]); setApercus(new Set()); });
+  const preparer = () => agir(async () => {
+    if (!essai) noterEvenement('direct_prepare');
+    const s = await A.creerSeance(classeId, titre.trim() || 'Séance', true); setSeance(s); setQuestions([]); setApercus(new Set()); });
   const ouvrirBrouillon = b => agir(async () => { const qs = await A.questionsDe(b.id); setSeance(b); setQuestions(qs); setApercus(new Set()); setFocusId(null); });
   const quitterBrouillon = () => agir(async () => { setSeance(null); setQuestions([]); await rechargerBrouillons(); });
   const lancerBrouillon = b => agir(async () => {
@@ -478,6 +481,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
     if (!window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
       await A.terminerSeance(seance.id);
+      if (!essai) noterEvenement('direct_classement');
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
       setFinal({ lignes: lignes || [] }); setProjection(false);
     });
@@ -611,6 +615,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
 
 // Point d'entrée : séance réelle, ou séance d'essai (élèves fictifs, rien d'enregistré) choisie depuis la carte « Avant votre première séance »
 export function QuestionsDirectProf({ classe, eleves, chapitre }) {
-  const [essai, setEssai] = useState(false);
-  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? ELEVES_FICTIFS : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={setEssai} />;
+  // « Y aller » du défi « Essayer sans élèves » : l'essai démarre directement
+  const [essai, setEssai] = useState(() => { try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
+  const regler = v => { if (v) noterEvenement('direct_essai'); setEssai(v); };
+  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? ELEVES_FICTIFS : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} />;
 }
