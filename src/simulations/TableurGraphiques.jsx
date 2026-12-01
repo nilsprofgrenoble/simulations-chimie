@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { useState, useRef } from 'react';
 import { Graphique, PanneauResultat, PanneauIntersection, HypothesesModele, Residus } from './Grapheur';
-import { TYPES_GRAPHIQUE, MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
+import { MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
 import { ecrire, ecrireAvecIncertitude } from './grapheurModele';
 import { Pic } from '../Pictos';
 
@@ -145,8 +145,11 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
       {onglet === 'configurer' && <div className="tb-ge-corps">
         {!calc.vide && calc.cx && <p className="tb-ge-resume" data-resume="1">Ce graphique montre <b>{calc.series.filter(c => c.cy).map(c => nomAxe(c.cy)).join(' et ') || '…'}</b> en fonction de <b>{nomAxe(calc.cx)}</b>.</p>}
         {calc.vide && <p className="gr-avert">Commencez par choisir vos données : cliquez sur « Choisir dans le tableau », puis sélectionnez une colonne.</p>}
-        <label className="tb-ge-champ">Type de graphique
-          <select className="gr-select" value={g.type || 'nuage'} onChange={e => maj({ type: e.target.value })}>{TYPES_GRAPHIQUE.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+        <div className="tb-ge-champ" data-relier="1"><span><b>Relier les points ?</b> <span className="gr-note">· aspect du tracé</span></span>
+          <span className="tb-ge-seg" role="group" aria-label="Type de graphique">
+            {[['nuage', 'Points seuls'], ['segments', 'Segments'], ['lissee', 'Courbe lissée'], ['histogramme', 'Colonnes']].map(([k, t]) =>
+              <button key={k} type="button" aria-pressed={(g.type || 'nuage') === k} className={(g.type || 'nuage') === k ? 'tb-actif' : ''} onClick={() => maj({ type: k })}>{t}</button>)}
+          </span></div>
         <div className="tb-ge-champ"><span><b>Axe horizontal (abscisse)</b> <span className="gr-note">· la grandeur que l’on fait varier (temps, volume versé…)</span></span>
           <ChampPlage valeur={g.px} label="Plage de l’axe X" actif={choix === 'x'} onChange={v => maj({ px: v })} onChoisir={() => setChoix(choix === 'x' ? null : 'x')}/></div>
         <div className="tb-ge-champ"><span><b>Axe vertical (ordonnée)</b> <span className="gr-note">· la ou les grandeurs mesurées</span></span>

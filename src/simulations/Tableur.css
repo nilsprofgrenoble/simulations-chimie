@@ -167,3 +167,17 @@
 .tb-ge-resume { margin: 0; padding: 8px 10px; border-radius: 10px; background: #eef4fb; border: 1px solid #b9d3ee; color: #0c1a2e; font-size: 13px; }
 .tb-ge-plage button.tb-ge-choisir { display: inline-flex; align-items: center; gap: 5px; border-color: #0b4f94; color: #0b4f94; }
 .tb-ge-plage button.tb-ge-choisir.tb-actif { background: #0b4f94; color: #fff; }
+.tb-ge-seg { display: flex; flex-wrap: wrap; gap: 4px; font-weight: 400; }
+.tb-ge-seg button { flex: 1 1 auto; padding: 6px 10px; border-radius: 999px; border: 1.5px solid #b9d3ee; background: #fff; color: #0b4f94; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+.tb-ge-seg button.tb-actif { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+/* saisie d'une formule : calque coloré derrière le champ (voir ChampColore) */
+.tb-cc { position: relative; display: block; }
+.tb-cc-barre { flex: 1; min-width: 0; display: flex; }
+.tb-cc-barre > input { flex: 1; min-width: 0; }
+.tb-cc-cel { position: absolute; inset: 0; z-index: 4; min-width: 150px; }
+.tb-cc-cel > input.tb-saisie { position: absolute; }
+.tb-cc-m { position: absolute !important; inset: 0; z-index: 0; display: flex !important; align-items: center; overflow: hidden; white-space: pre; pointer-events: none; background: #fff; width: auto !important; height: auto !important; box-sizing: border-box; }
+.tb-cc-barre .tb-cc-m { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+.tb-cc-i { position: relative; z-index: 1; background: transparent !important; color: transparent !important; caret-color: #0f172a; }
+.tb-cc-cel > input.tb-cc-i { position: absolute; }
+.tb-cc-i::selection { background: rgba(26, 122, 191, .28); color: transparent; }

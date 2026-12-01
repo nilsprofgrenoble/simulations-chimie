@@ -190,3 +190,8 @@
 /* Mes documents : dossiers */
 .gr-fil { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 8px; }
 .gr-doc-ranger { font-size: 12px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; max-width: 150px; }
+.gr-valeurs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 6px; font-size: 14px; color: #3d4d63; }
+.gr-valeur b { font-family: monospace; white-space: nowrap; }
+.gr-btn-inc { padding: 4px 11px; border-radius: 999px; border: 1.5px solid #b9d3ee; background: #eef4fb; color: #0b4f94; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+.gr-btn-inc:hover { background: #e3eef9; }
+.gr-inc { margin-top: 6px; }
