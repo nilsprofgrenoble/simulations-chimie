@@ -26,3 +26,9 @@
 .pe-deux { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .pe-compte { grid-template-columns: minmax(0, 1fr); padding: 26px 22px; } }
 @media (max-width: 480px) { .pe-compte { border-radius: 22px; } }
+
+/* Animation « Questions en direct » : capture de l'essai guidé */
+.pe-direct { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 26px; align-items: center; background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 22px; }
+.pe-direct img { width: 100%; height: auto; display: block; border: 1px solid #d5dfeb; border-radius: 16px; }
+.pe-direct p { margin: 0 0 12px; color: #3d4d63; font-size: 16px; line-height: 1.6; }
+@media (max-width: 900px) { .pe-direct { grid-template-columns: minmax(0, 1fr); padding: 16px; border-radius: 22px; } }
