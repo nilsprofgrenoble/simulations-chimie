@@ -60,6 +60,10 @@ function ChoixMode({ mode, setMode, nom, verrou }) {
 
 // ── Fiche d'un devoir : préparation + travaux des élèves ───────────────────
 // ── Activités de simulation du devoir (devoir mixte) : parcours guidé, défis, exercices ─────────────
+function Pastille({ etat }) {
+  return <span className="mc-pastille" style={{ color: COULEUR_ETAT[etat], borderColor: COULEUR_ETAT[etat] }}>{LIBELLE_ETAT[etat]}</span>;
+}
+
 const MAX_CLES = 30;
 function ChoixActivites({ cles, setCles }) {
   const [q, setQ] = useState('');
