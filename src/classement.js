@@ -21,7 +21,9 @@ export const LAMES = [
 ];
 
 export const libelleScore = (lame, n) => `${n} ${n > 1 ? lame.unite[1] : lame.unite[0]}`;
-export const medaille = rang => (rang === 1 ? '🥇' : rang === 2 ? '🥈' : rang === 3 ? '🥉' : null);
+// Médaille d'un rang : { nom, couleur } (le pictogramme « medal » prend la couleur d'accent), null au-delà du 3e
+export const MEDAILLES = [{ nom: 'or', couleur: '#f5b301' }, { nom: 'argent', couleur: '#b4bfcb' }, { nom: 'bronze', couleur: '#cd7f32' }];
+export const medaille = rang => (rang >= 1 && rang <= 3 ? MEDAILLES[rang - 1] : null);
 
 // Une ligne du classement est-elle celle de l'élève connecté ? moi = { adj, nom, classe, etab } (ou null)
 export const estMoi = (ligne, moi) => !!moi && ligne.adj === moi.adj && ligne.nom === moi.nom && ligne.classe === moi.classe && ligne.etab === (moi.etab || '').trim();

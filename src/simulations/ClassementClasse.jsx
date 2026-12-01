@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { rest, useSession } from "../serveur";
 import { LAMES, libelleScore, medaille, lignesDe, jourLundi, estMoiClasse } from "../classement";
 import { pseudo, pseudoValide } from "../classe";
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « CLASSEMENT DE LA CLASSE » (espace élève, onglet « Ma classe ») : le même calcul que le classement public, mais visible
@@ -25,7 +25,7 @@ const css = `
   .cc-ligne { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
   .cc-ligne:last-child { border-bottom: none; }
   .cc-ligne.cc-moi { background: #eff6ff; box-shadow: inset 4px 0 0 #0b4f94; }
-  .cc-rang { font: 800 18px Outfit, Inter, sans-serif; color: #475569; text-align: center; }
+  .cc-rang { font: 800 18px Outfit, Inter, sans-serif; color: #475569; display: flex; justify-content: center; }
   .cc-pseudo { font-weight: 800; overflow-wrap: anywhere; }
   .cc-toi { margin-left: 6px; font-size: 11.5px; background: #0b4f94; color: #fff; border-radius: 999px; padding: 2px 8px; vertical-align: 2px; }
   .cc-score { font-weight: 800; text-align: right; color: var(--c); white-space: nowrap; }
@@ -74,7 +74,7 @@ export function ClassementClasse({ apercu = false, rafraichir = 0 }) {
       <div className="cc-lames" role="group" aria-label="Choisir un classement">
         {lames.map(l => (
           <button key={l.code} type="button" className="cc-lame" style={{ '--c': l.couleur }} aria-pressed={l.code === lame.code} onClick={() => { setCode(l.code); setTout(false); }}>
-            <span aria-hidden="true">{l.icone}</span>{l.titre}
+            <span aria-hidden="true"><Emo e={l.icone}/></span>{l.titre}
           </button>))}
       </div>
       <p className="cc-regle">{lame.sous}{lame.code === 'semaine' && lundi ? ` (depuis lundi ${lundi})` : ''}</p>
@@ -86,7 +86,7 @@ export function ClassementClasse({ apercu = false, rafraichir = 0 }) {
               const p = pseudo(l.adj, l.nom), m = estMoiClasse(l, moi), med = medaille(l.rang);
               return (
                 <li key={`${l.adj}|${l.nom}`} className={`cc-ligne${m ? ' cc-moi' : ''}`}>
-                  <span className="cc-rang" aria-label={`Rang ${l.rang}`}>{med || l.rang}</span>
+                  <span className="cc-rang" aria-label={`Rang ${l.rang}`}>{med ? <Pic n="medal" t={26} style={{ '--ia': med.couleur }}/> : l.rang}</span>
                   <span className="cc-pseudo"><span aria-hidden="true">{p.icone}</span> {p.texte}{m && <b className="cc-toi">toi</b>}</span>
                   <span className="cc-score">{libelleScore(lame, l.score)}</span>
                 </li>);
