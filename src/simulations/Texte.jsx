@@ -5,7 +5,6 @@ import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
-import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg } from "./texteDoc";
 import { reduireImage } from "./texteImage";
@@ -331,17 +330,17 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   );
 }
 
-function TexteLocal({ eleve, prof, onOuvrir }) {
+function TexteLocal({ eleve, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, videDoc());
   const statut = useSauvegardePrincipal(etat, eleve, 'texte');
-  return <TexteCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="texte" etatCourant={etat}/> : eleve ? <>
+  return <TexteCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="texte"/>
-    <BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/>
   </> : null}/>;
 }
 function TextePartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/><BarreModeles outil="texte" etatCourant={etat} onOuvrir={onOuvrir}/></>;
+  useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
+  const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
   return <CadreDevoir meta={meta} statut={statut} outil="texte"><TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
 }
@@ -351,5 +350,5 @@ export function SimulationTexte() {
   useEffect(() => { effacerOuverture(); }, []);
   const { id, ouvrir, indispo } = useDocumentCourant('texte', connecte, demande, CLE_OUTIL, videDoc);
   if (connecte && !indispo) return id ? <TextePartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
-  return <TexteLocal eleve={eleve} prof={prof} onOuvrir={ouvrir}/>;
+  return <TexteLocal eleve={eleve} onOuvrir={ouvrir}/>;
 }
