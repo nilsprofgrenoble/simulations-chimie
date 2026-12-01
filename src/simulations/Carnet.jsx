@@ -7,6 +7,7 @@ import { etiquettesDefis } from "../suivi";
 import { Etoiles } from "../commun";
 import { ACCENT } from "../theme";
 import { Pic, Emo } from "../Pictos";
+import { imageNiveau } from "../imagesNiveaux";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « MON CARNET » : l'espace élève (étoiles, niveau, compétences, badges, prochains objectifs).
@@ -14,15 +15,9 @@ import { Pic, Emo } from "../Pictos";
 // ═══════════════════════════════════════════════════════════════════════════
 
 
-// Illustrations aquarellées des niveaux : un fichier « niveau-NN.webp » par niveau dans src/assets/niveaux/.
-// Un niveau sans fichier garde l'anneau avec son numéro : on peut donc ajouter les images au fur et à mesure.
-const IMAGES_NIVEAU = Object.fromEntries(
-  Object.entries(import.meta.glob('../assets/niveaux/niveau-*.webp', { eager: true, query: '?url', import: 'default' }))
-    .map(([chemin, url]) => [Number(chemin.match(/niveau-(\d+)\.webp$/)[1]), url]));
-
 export function Anneau({ frac, n, mont, sombre, neutre }) {
   const r = 50, c = 2 * Math.PI * r;
-  const image = sombre ? null : IMAGES_NIVEAU[n];       // sur fond sombre, on garde l'ancien anneau (les aquarelles sont faites pour le blanc)
+  const image = sombre ? null : imageNiveau(n);       // sur fond sombre, on garde l'ancien anneau (les aquarelles sont faites pour le blanc)
   const taille = image ? (neutre ? 120 : 148) : (neutre ? 96 : 128);
   const piste = <circle cx="60" cy="60" r={r} fill={sombre || neutre ? 'none' : 'rgba(255,255,255,.55)'} stroke={sombre ? 'rgba(255,255,255,.28)' : neutre ? '#e3eaf3' : '#cfe0dc'} strokeWidth="9" />;
   const progression = <circle cx="60" cy="60" r={r} fill="none" stroke="#f5a31a" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 60 60)"
