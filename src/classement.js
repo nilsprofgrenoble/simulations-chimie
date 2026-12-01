@@ -26,6 +26,10 @@ export const medaille = rang => (rang === 1 ? '🥇' : rang === 2 ? '🥈' : ran
 // Une ligne du classement est-elle celle de l'élève connecté ? moi = { adj, nom, classe, etab } (ou null)
 export const estMoi = (ligne, moi) => !!moi && ligne.adj === moi.adj && ligne.nom === moi.nom && ligne.classe === moi.classe && ligne.etab === (moi.etab || '').trim();
 
+// Classement de la classe (supabase/48) : les lignes n'ont ni établissement ni classe ; les pseudos sont uniques dans une classe.
+// moi = { adj, nom, visible } : seul un élève qui a coché « Montrer mon pseudo dans ma classe » apparaît.
+export const estMoiClasse = (ligne, moi) => !!moi && !!moi.visible && ligne.adj === moi.adj && ligne.nom === moi.nom;
+
 // Lignes d'une lame, telles que renvoyées par le serveur (jamais plus de 30), tableau vide si rien
 export const lignesDe = (donnees, code) => (Array.isArray(donnees?.lames?.[code]) ? donnees.lames[code] : []);
 

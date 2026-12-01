@@ -202,7 +202,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
-  const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
+  const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5), [exosTous, setExosTous] = useState(false);
   useEffect(() => {
     let vivant = true;
@@ -224,6 +224,8 @@ export function SimulationSuiviProf({ naviguer }) {
     try { const sites = await rest('classes?select=id,site'); c = c.map(x => ({ ...x, site: sites.find(t => t.id === x.id)?.site || 'paillasse' })); setSiteDispo(true); } catch { setSiteDispo(false); }
     // « établissement » de la classe (supabase/13-classement.sql) : lecture facultative
     try { const et = await rest('classes?select=id,etablissement'); c = c.map(x => ({ ...x, etablissement: et.find(t => t.id === x.id)?.etablissement || '' })); setEtabDispo(true); } catch { setEtabDispo(false); }
+    // « classement_classe » (supabase/48-classement-de-classe.sql) : ouvert par défaut ; lecture facultative
+    try { const cc = await rest('classes?select=id,classement_classe'); c = c.map(x => ({ ...x, classement_classe: cc.find(t => t.id === x.id)?.classement_classe !== false })); setClassDispo(true); } catch { setClassDispo(false); }
     setClasses(c);
     setClasseId(cur => choisir || (c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
   }, []);
@@ -287,6 +289,11 @@ export function SimulationSuiviProf({ naviguer }) {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { vie_classe: actif } });
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, vie_classe: actif } : c)));
     setMsg(actif ? 'Vie de classe activée : les élèves voient l’objectif collectif et les prouesses.' : 'Vie de classe désactivée.');
+  });
+  const basculerClassement = actif => proteger(async () => {
+    await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { classement_classe: actif } });
+    setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, classement_classe: actif } : c)));
+    setMsg(actif ? 'Classement de la classe ouvert : seuls les élèves de la classe le voient.' : 'Classement de la classe fermé.');
   });
   const enregistrerEtab = etablissement => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { etablissement: etablissement || null } });
@@ -481,6 +488,7 @@ export function SimulationSuiviProf({ naviguer }) {
                     {past('sp-eleves', 'users', 'Comptes élèves', `${eleves.length} élève${eleves.length > 1 ? 's' : ''}`)}
                     {chapDispo && past('sp-chapitres', 'book', 'Chapitre en cours', nbChap ? `${nbChap} choisi${nbChap > 1 ? 's' : ''}` : 'Aucun : liste complète', nbChap ? 'ok' : '')}
                     {vieDispo && past('sp-vie', 'trophy', 'Vie de classe', classe.vie_classe ? 'Activée' : 'Désactivée', classe.vie_classe ? 'ok' : '')}
+                    {classDispo && past('sp-classement', 'trophy', 'Classement de la classe', classe.classement_classe ? 'Ouvert' : 'Fermé', classe.classement_classe ? 'ok' : '')}
                     {etabDispo && past('sp-etab', 'medal', 'Classement public', etab ? `Ouvert · ${etab}` : 'Fermé : établissement à indiquer', etab ? 'ok' : 'att')}
                     {siteDispo && (energy || (classe.site && classe.site !== 'paillasse')) && past('sp-site', 'globe', 'Site des élèves', site)}
                     {past('sp-partage', 'link', 'Partage', 'Collègues de la classe')}
@@ -525,6 +533,12 @@ export function SimulationSuiviProf({ naviguer }) {
                     </label>
                   ) : (
                     <div className="sp-opt desactive"><span><b>Pas encore disponible</b><small>À activer en exécutant <code>supabase/05-vie-de-classe.sql</code> dans Supabase (SQL Editor → Run).</small></span></div>
+                  )}
+                  {classDispo && (
+                    <label className="sp-opt" id="sp-classement">
+                      <input type="checkbox" checked={!!classe.classement_classe} disabled={occupe} onChange={e => basculerClassement(e.target.checked)} />
+                      <span><b>{classe.classement_classe ? 'Classement de la classe ouvert' : 'Classement de la classe fermé'}</b><small>Ouvert par défaut, sans rien à régler. Seuls les élèves de « {classe.nom} » (et vous) le voient, et seulement ceux qui ont choisi de montrer leur pseudo dans la classe. Décochez pour le fermer.</small></span>
+                    </label>
                   )}
                 </div>
 
