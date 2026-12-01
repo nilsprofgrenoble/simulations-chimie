@@ -29,6 +29,7 @@ const FracSvg = ({ x, y, num, den, s = 17, c = COL.encre }) => {
     <text x={x} y={y + s + 1} fontSize={s} fontWeight={700} fill={c} textAnchor="middle">{den}</text></g>);
 };
 
+import { DefsMeca } from './MecaDecor';
 const PX = 9, CX = 205, FLOOR = 338, MUR_G = 124, MUR_D = 286, VBH = 358;      // px par cm, axe de la cuve, fond, parois intérieures, hauteur du viewBox
 const COUL_LIQ = { huile: '#fde68a', eau: '#bfdbfe', mer: '#a5d8f3', sale: '#c7e0f4', inconnu: '#fef3c7' };
 const REFS = [0.5, 1, 2, 5, 10, 20, 50, 100];
@@ -69,8 +70,13 @@ export function SceneArchimede({ fl, ob, V, mode = 'tenu', f = 1, dHaut = 3, fil
   if (labObjet) labs.push({ l: ob.lab, y: yC, x1: Math.max(34, 30), x2: xG - 2 });
   return (
     <svg viewBox={`0 0 440 ${VBH}`} role="img" aria-label={aria} style={{ ...stl, border: 'none' }}>
+      <DefsMeca/><defs><linearGradient id="arc-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.35"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.28"/></linearGradient>
+        <linearGradient id="arc-cube" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.5"/><stop offset="0.5" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.3"/></linearGradient></defs>
+      <rect x="0" y="0" width="440" height={VBH} fill="url(#mc-mur)"/>
+      <rect x={MUR_G - 14} y={FLOOR + 4} width={MUR_D - MUR_G + 28} height={VBH - FLOOR - 4} rx="3" fill="url(#mc-bois)" stroke="#78350f" strokeWidth="1.5"/>
       {/* liquide et cuve */}
       <rect x={MUR_G} y={ySurf} width={MUR_D - MUR_G} height={FLOOR - ySurf} fill={COUL_LIQ[fl.id] || COUL_LIQ.inconnu} fillOpacity={0.85}/>
+      <rect x={MUR_G} y={ySurf} width={MUR_D - MUR_G} height={FLOOR - ySurf} fill="url(#arc-prof)"/>
       <line x1={MUR_G} y1={ySurf} x2={MUR_D} y2={ySurf} stroke={COL.bleu} strokeWidth={2.2}/>
       {niveauInit && Vim > 0 && <g><line x1={MUR_G} y1={FLOOR - M.niveau(0) * PX} x2={MUR_D + 12} y2={FLOOR - M.niveau(0) * PX} stroke={COL.gris} strokeWidth={1.8} strokeDasharray="6 4"/>
         <Tx x={MUR_D + 16} y={FLOOR - M.niveau(0) * PX + 6} s={19} c={COL.gris} halo={false}>niveau sans</Tx><Tx x={MUR_D + 16} y={FLOOR - M.niveau(0) * PX + 25} s={19} c={COL.gris} halo={false}>l’objet</Tx></g>}
@@ -96,6 +102,7 @@ export function SceneArchimede({ fl, ob, V, mode = 'tenu', f = 1, dHaut = 3, fil
         <Tx x={8} y={Math.max(yTB + 22, yHook + 4)} s={19} halo={false}>fil</Tx><line x1={38} y1={Math.max(yTB + 17, yHook - 1)} x2={CX - 3} y2={Math.max(yTB + 17, yHook - 1)} stroke={COL.gris} strokeWidth={1.4}/></g>}
       {/* cube */}
       <rect x={xG} y={yT} width={aPx} height={aPx} fill={ob.coul} stroke={COL.encre} strokeWidth={2.6}/>
+      <rect x={xG} y={yT} width={aPx} height={aPx} fill="url(#arc-cube)"/>
       {/* flèches de pression (part due au fluide) */}
       {pressions && <g>
         {[0.2, 0.5, 0.8].map(q => <Fl key={'h' + q} x1={xG + q * aPx} y1={yT} x2={xG + q * aPx} y2={yT + kp * Math.max(dTop, 0.8)} c={COL.bleu} w={2.4} tete={8}/>)}

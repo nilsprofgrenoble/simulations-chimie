@@ -7,6 +7,7 @@ import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FEau, FPenteB, FMethodeH, FVases } from "./FluidesSchemas";
 
+import { DefsMeca } from "./MecaDecor";
 const SIM_ID = 26;
 declarerDefis(SIM_ID, [['principal', 'Étalonner un manomètre et trouver la hauteur']]);
 
@@ -337,32 +338,35 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
       <rect x={x} y={y} width="112" height="76" rx="8" fill="#1e293b"/>
       <rect x={x + 8} y={y + 8} width="96" height="38" rx="4" fill="#bbf7d0"/>
       <text x={x + 14} y={y + 35} textAnchor="start" fontSize="24" fontFamily="monospace" fontWeight="700" fill="#064e3b">{valeur}</text>
-      <text x={x + 100} y={y + 40} textAnchor="end" fontSize="9" fill="#064e3b">hPa</text>
-      <text x={x + 56} y={y + 66} textAnchor="middle" fontSize="10" fill="#cbd5e1">manomètre</text>
+      <text x={x + 100} y={y + 40} textAnchor="end" fontSize="12" fill="#064e3b">hPa</text>
+      <text x={x + 56} y={y + 66} textAnchor="middle" fontSize="13" fill="#cbd5e1">manomètre</text>
     </g>
   );
   const PX = 7;                                          // éprouvette : 7 px par cm
   const yEau = 100, yTip = yEau + hCm * PX;
   const schemaEprouvette = (
     <svg viewBox="0 0 330 400" style={{ width: '100%', maxWidth: 330, display: 'block' }} role="img" aria-label="Éprouvette d'eau et embout du manomètre">
-      <rect x="166" y={yEau} width="68" height={380 - yEau} fill={COUL[fluide]}/>
+      <DefsMeca/><defs><linearGradient id="sf-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.3"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.28"/></linearGradient></defs>
+      <rect x="0" y="0" width="330" height="400" rx="8" fill="url(#mc-mur)"/>
+      <rect x="140" y="382" width="120" height="18" rx="3" fill="url(#mc-bois)" stroke="#78350f" strokeWidth="1.5"/>
+      <rect x="166" y={yEau} width="68" height={380 - yEau} fill={COUL[fluide]}/><rect x="166" y={yEau} width="68" height={380 - yEau} fill="url(#sf-prof)"/><rect x="171" y="70" width="6" height="305" rx="3" fill="#fff" opacity="0.55"/>
       <path d="M165,65 V380 H235 V65" fill="none" stroke="#475569" strokeWidth="2.5"/>
       <line x1="165" y1={yEau} x2="235" y2={yEau} stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4,3"/>
-      <text x="170" y={yEau + 13} fontSize="9.5" fill="#0284c7">surface</text>
+      <text x="170" y={yEau + 13} fontSize="13" fill="#0284c7">surface</text>
       {/* règle des profondeurs */}
       {Array.from({ length: 9 }, (_, i) => i * 5).map(d => (
         <g key={d}>
           <line x1="236" y1={yEau + d * PX} x2={d % 10 === 0 ? 248 : 243} y2={yEau + d * PX} stroke="#64748b" strokeWidth="1"/>
-          {d % 10 === 0 && <text x="252" y={yEau + d * PX + 4} fontSize="11" fill="#334155">{d}</text>}
+          {d % 10 === 0 && <text x="252" y={yEau + d * PX + 4} fontSize="13" fill="#334155">{d}</text>}
         </g>
       ))}
-      <text x="290" y="96" fontSize="11" fill="#334155" textAnchor="middle">h (cm)</text>
+      <text x="290" y="96" fontSize="13" fill="#334155" textAnchor="middle">h (cm)</text>
       {/* tube de la sonde */}
       <path d={`M120,${52} H200 V${yTip}`} fill="none" stroke="#64748b" strokeWidth="4" strokeLinejoin="round"/>
       <circle cx="200" cy={yTip} r="5.5" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5"/>
       {hCm > 0 && <>
-        <line x1="200" y1={yTip} x2="250" y2={yTip} stroke="#f59e0b" strokeWidth="1.2" strokeDasharray="3,2"/>
-        <text x="262" y={yTip + 15} fontSize="12" fontWeight="700" fill="#b45309">{fmt(hCm, 1)} cm</text>
+        <line x1="200" y1={yTip} x2="274" y2={yTip} stroke="#f59e0b" strokeWidth="1.2" strokeDasharray="3,2"/>
+        <text x="276" y={yTip + 15} fontSize="12" fontWeight="700" fill="#b45309" stroke="#fff" strokeWidth="3" paintOrder="stroke">{fmt(hCm, 1)} cm</text>
       </>}
       <Manometre valeur={pLue}/>
     </svg>
@@ -371,23 +375,25 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
   const yNiveau = yFond - Hinc * 100 * PXC;
   const schemaCuve = (
     <svg viewBox="0 0 330 400" style={{ width: '100%', maxWidth: 330, display: 'block' }} role="img" aria-label="Récipient opaque et embout du manomètre">
+      <DefsMeca/><defs><linearGradient id="sf-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.3"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.28"/></linearGradient></defs>
+      <rect x="0" y="0" width="330" height="400" rx="8" fill="url(#mc-mur)"/>
       <rect x="150" y={yRim} width="100" height={yFond - yRim} fill={niveauVisible ? '#f8fafc' : '#cbd5e1'}/>
       {niveauVisible && <>
-        <rect x="150" y={yNiveau} width="100" height={yFond - yNiveau} fill={COUL[fluide]}/>
+        <rect x="150" y={yNiveau} width="100" height={yFond - yNiveau} fill={COUL[fluide]}/><rect x="150" y={yNiveau} width="100" height={yFond - yNiveau} fill="url(#sf-prof)"/>
         <line x1="150" y1={yNiveau} x2="250" y2={yNiveau} stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4,3"/>
         <text x="200" y={yNiveau - 5} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0284c7">H = {fmt(Hinc * 100, 0)} cm</text>
       </>}
       {!niveauVisible && <text x="200" y={(yRim + yFond) / 2} textAnchor="middle" fontSize="38" fontWeight="700" fill="#94a3b8">?</text>}
       <path d={`M149,${yRim - 8} V${yFond} H251 V${yRim - 8}`} fill="none" stroke="#475569" strokeWidth="2.5"/>
-      <text x="200" y={yFond + 18} textAnchor="middle" fontSize="10.5" fill="#475569">récipient opaque</text>
+      <text x="200" y={yFond + 18} textAnchor="middle" fontSize="13" fill="#475569">récipient opaque</text>
       {Array.from({ length: 7 }, (_, i) => i * 10).map(z => (
         <g key={z}>
           <line x1="252" y1={yRim + z * PXC} x2="262" y2={yRim + z * PXC} stroke="#64748b" strokeWidth="1"/>
-          <text x="266" y={yRim + z * PXC + 4} fontSize="10.5" fill="#334155">{z}</text>
+          <text x="266" y={yRim + z * PXC + 4} fontSize="13" fill="#334155">{z}</text>
         </g>
       ))}
-      <text x="296" y={yRim - 28} fontSize="10.5" fill="#334155" textAnchor="middle">z (cm)</text>
-      <text x="296" y={yRim - 17} fontSize="9" fill="#64748b" textAnchor="middle">sous le bord</text>
+      <text x="296" y={yRim - 28} fontSize="13" fill="#334155" textAnchor="middle">z (cm)</text>
+      <text x="296" y={yRim - 17} fontSize="12" fill="#64748b" textAnchor="middle">sous le bord</text>
       <path d={`M120,52 H200 V${yTipC}`} fill="none" stroke="#64748b" strokeWidth="4" strokeLinejoin="round"/>
       <circle cx="200" cy={yTipC} r="5.5" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5"/>
       <Manometre valeur={pLueInc}/>

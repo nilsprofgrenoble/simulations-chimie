@@ -6,6 +6,7 @@ import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FMesure, FDebit, FFractions, FConvDebit, FBilanDebit, FDensite, FUnitesRho, FDeuxVoies, FProportion, FMemeVolume, FHypoDebit } from "./DebitsSchemas";
 
+import { DefsMeca } from "./MecaDecor";
 const SIM_ID = 27;
 declarerDefis(SIM_ID, [['principal', 'Débits et masse volumique']]);
 
@@ -652,41 +653,46 @@ export function SimulationDebits({ naviguer }) {
   const schema = (
     <svg viewBox="0 0 620 345" style={{ width: '100%', maxWidth: 620, display: 'block' }} role="img" aria-label="Tuyau, robinet, cuve sur une balance et chronomètre">
       <style>{`@keyframes dbCoule { to { stroke-dashoffset: -32; } } .db-flux { animation: dbCoule 0.45s linear infinite; }`}</style>
+      <DefsMeca/><defs><linearGradient id="db-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.3"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.25"/></linearGradient>
+        <linearGradient id="db-inox" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#e2e8f0"/><stop offset="0.5" stopColor="#f8fafc"/><stop offset="1" stopColor="#94a3b8"/></linearGradient></defs>
+      <rect x="0" y="0" width="620" height="345" rx="8" fill="url(#mc-mur)"/>
+      <rect x="0" y={basCuve + 50} width="620" height={345 - basCuve - 50} fill="url(#mc-bois)" opacity="0.9"/><line x1="0" y1={basCuve + 50} x2="620" y2={basCuve + 50} stroke="#78350f" strokeWidth="2"/>
       {/* tuyau et robinet */}
       <path d="M10,53 H212 V112" fill="none" stroke="#475569" strokeWidth="26" strokeLinejoin="round"/>
       <path d="M10,53 H212 V112" fill="none" stroke="#cbd5e1" strokeWidth="21" strokeLinejoin="round"/>
+      <path d="M10,49 H208 V112" fill="none" stroke="#fff" strokeWidth="4" strokeLinejoin="round" opacity="0.6"/>
       <rect x="96" y="32" width="30" height="42" rx="4" fill="#64748b" stroke="#334155" strokeWidth="1.5"/>
       <g transform={`rotate(${angleRobinet} 111 32)`}>
         <line x1="111" y1="32" x2="111" y2="6" stroke="#b45309" strokeWidth="4" strokeLinecap="round"/>
         <circle cx="111" cy="6" r="5" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5"/>
       </g>
-      <text x="14" y="30" fontSize="11" fill="#475569">tuyau</text>
-      <text x="136" y="30" fontSize="11" fill="#475569">robinet</text>
+      <text x="14" y="30" fontSize="14" fontWeight="700" fill="#334155" stroke="#fff" strokeWidth="3" paintOrder="stroke">tuyau</text>
+      <text x="136" y="30" fontSize="14" fontWeight="700" fill="#334155" stroke="#fff" strokeWidth="3" paintOrder="stroke">robinet</text>
       {/* filet de fluide */}
       {run.ouvert && <line className="db-flux" x1="212" y1="112" x2="212" y2={Math.max(yNiv, 118)} stroke={coulF} strokeWidth={3 + ouv * 0.5} strokeDasharray="14 6" strokeLinecap="round"/>}
       {/* cuve */}
-      <rect x="150" y={yNiv} width="124" height={basCuve - yNiv} fill={coulF} fillOpacity="0.55"/>
+      <rect x="150" y={yNiv} width="124" height={basCuve - yNiv} fill={coulF} fillOpacity="0.55"/><rect x="150" y={yNiv} width="124" height={basCuve - yNiv} fill="url(#db-prof)"/>
       {run.V > 0 && <line x1="150" y1={yNiv} x2="274" y2={yNiv} stroke={coulF === '#f1f5f9' ? '#94a3b8' : coulF} strokeWidth="1.5"/>}
       <path d={`M150,${hautCuve - 6} V${basCuve} H274 V${hautCuve - 6}`} fill="none" stroke="#475569" strokeWidth="3"/>
       {Array.from({ length: 16 }, (_, i) => i * 10).map(L => (
         <g key={L}>
           <line x1="274" y1={basCuve - L * pxL} x2={L % 50 === 0 ? 262 : 268} y2={basCuve - L * pxL} stroke="#475569" strokeWidth="1"/>
-          {L % 50 === 0 && L > 0 && <text x="279" y={basCuve - L * pxL + 3.5} fontSize="10.5" fill="#334155">{L}</text>}
+          {L % 50 === 0 && L > 0 && <text x="279" y={basCuve - L * pxL + 3.5} fontSize="12.5" fill="#334155">{L}</text>}
         </g>
       ))}
-      <text x="296" y={hautCuve - 12} fontSize="10.5" fill="#334155" textAnchor="middle">V (L)</text>
-      <text x="150" y={hautCuve - 12} fontSize="11" fill="#475569">cuve</text>
+      <text x="296" y={hautCuve - 12} fontSize="13" fontWeight="700" fill="#334155" textAnchor="middle">V (L)</text>
+      <text x="150" y={hautCuve - 12} fontSize="14" fontWeight="700" fill="#334155" stroke="#fff" strokeWidth="3" paintOrder="stroke">cuve</text>
       {/* balance */}
       <rect x="140" y={basCuve} width="144" height="8" fill="#475569"/>
-      <rect x="130" y={basCuve + 8} width="164" height="42" rx="6" fill="#1e293b"/>
+      <rect x="130" y={basCuve + 8} width="164" height="42" rx="6" fill="#1e293b" stroke="#0f172a" strokeWidth="2"/><rect x="134" y={basCuve + 10} width="156" height="4" rx="2" fill="#fff" opacity="0.15"/>
       <rect x="148" y={basCuve + 14} width="128" height="24" rx="3" fill="#bbf7d0"/>
       <text x="270" y={basCuve + 32} textAnchor="end" fontSize="17" fontFamily="monospace" fontWeight="700" fill="#064e3b">{dec4(mAff)} kg</text>
-      <text x="212" y={basCuve + 64} textAnchor="middle" fontSize="11" fill="#475569">balance</text>
+      <text x="212" y={basCuve + 64} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff" stroke="#78350f" strokeWidth="3" paintOrder="stroke">balance</text>
       {/* chronomètre */}
       <rect x="378" y="112" width="220" height="92" rx="12" fill="#1e293b"/>
       <rect x="390" y="124" width="196" height="46" rx="4" fill="#bbf7d0"/>
       <text x="578" y="158" textAnchor="end" fontSize="31" fontFamily="monospace" fontWeight="700" fill="#064e3b">{mmss(run.t)}</text>
-      <text x="488" y="190" textAnchor="middle" fontSize="11" fill="#cbd5e1">chronomètre (min:s)</text>
+      <text x="488" y="190" textAnchor="middle" fontSize="13" fill="#cbd5e1">chronomètre (min:s)</text>
       {run.plein && <text x="212" y="140" textAnchor="middle" fontSize="12" fontWeight="700" fill="#b91c1c">cuve pleine</text>}
     </svg>
   );
