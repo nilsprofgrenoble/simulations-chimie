@@ -5,10 +5,12 @@
 //
 // Cadre physique (affiché dans « Hypothèses de travail » de la simulation) :
 // - le milieu (eau + polymère hors réseau) est traité newtonien, de viscosité η_inf ;
-// - la viscosité supplémentaire vient d'un réseau transitoire de liaisons entre
-//   modifications hydrophobes (liaisons « auto-associantes », lâches) pour un HASE ;
-// - pour un HEUR, les liaisons gant-latex (associatives, fortes) résistent au
-//   cisaillement : viscosité quasi constante (léger amollissement aux très hauts γ̇) ;
+// - la viscosité supplémentaire vient d'un réseau transitoire de liaisons physiques entre
+//   modifications hydrophobes (gants) et particules de latex (liaisons « associatives »)
+//   ou entre elles (liaisons « auto-associantes ») ; pour un HASE, ce réseau casse sous
+//   cisaillement et se reforme lentement (propriété de CE produit, d'après sa fiche) ;
+// - pour un HEUR (Coapur), les liaisons gant-latex se reforment aussitôt : viscosité
+//   quasi constante (léger amollissement aux très hauts γ̇) ;
 // - la cinétique du réseau est dλ/dt = (1-λ)/τ_récup - k·γ̇·λ : les liaisons cassent
 //   vite sous cisaillement et se reforment lentement. La rhéofluidification ET la
 //   thixotropie (hystérésis, régénération partielle au test 3ITT) émergent de cette
@@ -252,132 +254,6 @@ export function mulberry32(graine) {
   };
 }
 
-// Types de groupes hydrophobes :
-// - 'gant' : interagit avec les particules de latex (liaison associative, forte) ET avec un
-//   autre gant (liaison auto-associante, lâche) ;
-// - 'crochet' : s'associe uniquement avec un autre crochet (jamais les particules de latex ; convention du TP).
-export const TYPES_GROUPE = {
-  gant: { avecParticule: true, avecMemeType: true, force: 'forte (difficile à défaire)' },
-  crochet: { avecParticule: false, avecMemeType: true, force: 'lâche (facile à défaire)' },
-};
-
-export function construireScene({
-  famille = 'hase',
-  L = 900,
-  H = 430,
-  gonflement = 1,   // ASE : 0 = chaîne repliée (pH acide), 1 = chaîne gonflée (pH 8-9)
-} = {}) {
-  // Layout volontairement DÉTERMINISTE (aucun tirage aléatoire) : trois chaînes
-  // horizontales bien séparées, une par rangée, et les particules regroupées à
-  // droite. Objectif : une scène lisible même en petit format (téléphone).
-  const chaines = [];
-  // Amplitude d'ondulation : fixe pour HASE/HEUR ; pour l'ASE, la chaîne se
-  // déploie quand la neutralisation la gonfle (fraction ionisée croissante).
-  const ampl = famille === 'ase' ? 4 + 18 * Math.min(1, Math.max(0, gonflement)) : 16;
-  const yRanges = [80, 200, 320];
-  const phases = [0.7, 2.1, 3.6];
-  for (let c = 0; c < 3; c++) {
-    const points = [];
-    for (let i = 0; i <= 14; i++) {
-      points.push({
-        x: 30 + i * 30,
-        y: yRanges[c] + ampl * Math.sin(i * 1.05 + phases[c]),
-      });
-    }
-    const groupes = [];
-    if (famille === 'hase' || famille === 'heur') {
-      // Convention du TP (TPF4) : le Thixol 53 L (HASE) est dessiné avec des crochets
-      // (liaisons auto-associantes seulement) ; le Coapur 3025 (HEUR) avec des gants
-      // (liaisons associatives avec les particules de latex, et auto-associantes entre gants).
-      const type = famille === 'hase' ? 'crochet' : 'gant';
-      for (const i of [4, 8, 12]) {
-        groupes.push({ i, x: points[i].x, y: points[i].y, type });
-      }
-    }
-    chaines.push({ points, groupes });
-  }
-  const particules = [
-    { x: 600, y: 110, r: 26, nom: 'latex' },
-    { x: 610, y: 310, r: 24, nom: 'latex' },
-    { x: 640, y: 240, r: 23, nom: 'latex' },
-    { x: 530, y: 215, r: 22, nom: 'latex' },
-  ];
-  // Paires candidates, précalculées une fois (stables quand on bouge le curseur).
-  const pairesAuto = [];
-  const pairesAssoc = [];
-  if (famille === 'hase' || famille === 'heur') {
-    const groupes = chaines.flatMap((ch) => ch.groupes.map((g) => ({ ...g, chaine: ch })));
-    for (let i = 0; i < groupes.length; i++) {
-      for (let j = i + 1; j < groupes.length; j++) {
-        const a = groupes[i];
-        const b = groupes[j];
-        if (a.chaine === b.chaine) continue;
-        if (a.type === 'crochet' || b.type === 'crochet') continue;
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 200) pairesAuto.push({ a, b, d });
-      }
-      if (groupes[i].type === 'gant') {
-        for (const part of particules) {
-          const d = Math.hypot(groupes[i].x - part.x, groupes[i].y - part.y);
-          if (d < 260) pairesAssoc.push({ g: groupes[i], part, d });
-        }
-      }
-    }
-  }
-  // Crochets : uniquement entre crochets (jamais les particules, jamais les gants).
-  const crochets = chaines.flatMap((ch) => ch.groupes.filter((g) => g.type === 'crochet'));
-  const pairesCrochet = [];
-  for (let i = 0; i < crochets.length; i++) {
-    for (let j = i + 1; j < crochets.length; j++) {
-      if (chaines.some((ch) => ch.groupes.includes(crochets[i]) && ch.groupes.includes(crochets[j]))) continue; // jamais sur la même chaîne
-      const d = Math.hypot(crochets[i].x - crochets[j].x, crochets[i].y - crochets[j].y);
-      if (d < 200) pairesCrochet.push({ a: crochets[i], b: crochets[j], d });
-    }
-  }
-  // Les liaisons de plus courte portée résistent le plus longtemps : on trie par distance.
-  for (const liste of [pairesAuto, pairesAssoc, pairesCrochet]) liste.sort((u, v) => u.d - v.d);
-  return { famille, chaines, particules, pairesAuto, pairesAssoc, pairesCrochet, L, H };
-}
-
-// Liaisons actives à l'instant donné. Les liaisons cassées le sont toujours dans le
-// même ordre (celles de plus courte portée résistent le plus longtemps) : le
-// mouvement du curseur est lisible, sans saut aléatoire d'une image à l'autre.
-export function majLiaisons(scene, { gamma = 0.1, lambda = 1, doseForte = false } = {}) {
-  const fam = scene.famille;
-  if (fam === 'ase') return { auto: [], assoc: [], crochet: [], nAuto: 0, nAssoc: 0, nCrochet: 0 };
-  const auto = [];
-  const assoc = [];
-  const crochet = [];
-  if (fam === 'hase') {
-    // HASE du TP (crochets) : réseau auto-associé seul, piloté par λ (casse sous cisaillement).
-    const nC = Math.round(scene.pairesCrochet.length * Math.min(1, Math.max(0, lambda)));
-    for (let i = 0; i < nC; i++) crochet.push(scene.pairesCrochet[i]);
-  } else if (fam === 'heur') {
-    // Liaisons gant-latex maintenues : seules une petite fraction lâche aux
-    // très hauts gradients (modèle η_HEUR : fraction tenue = 1 - ε·γ/(γ+γ_d)).
-    const p = PARAMS.heur;
-    const tenue = 1 - p.epsilon * (gamma / (gamma + p.gammaDemi));
-    const nAssoc = Math.round(scene.pairesAssoc.length * tenue);
-    for (let i = 0; i < nAssoc; i++) assoc.push(scene.pairesAssoc[i]);
-    // Liaisons auto-associantes : absentes à dose normale, réseau λ à dose forte.
-    const nAuto = doseForte
-      ? Math.round(scene.pairesAuto.length * Math.min(1, Math.max(0, lambda)))
-      : 0;
-    for (let i = 0; i < nAuto; i++) auto.push(scene.pairesAuto[i]);
-  }
-  return {
-    auto,
-    assoc,
-    crochet,
-    nAuto: auto.length,
-    nAssoc: assoc.length,
-    nCrochet: crochet.length,
-    nAutoTotal: scene.pairesAuto.length,
-    nAssocTotal: scene.pairesAssoc.length,
-    nCrochetTotal: scene.pairesCrochet.length,
-  };
-}
-
 // --- Tirages aléatoires pour le défi et la banque ---
 
 export const FAMILLES_DEFI = ['ase', 'hase', 'heur'];
@@ -494,17 +370,18 @@ export function questionsDefi(fiche) {
   const bonneFamille = familles.indexOf(fiche.famille === 'ase' ? 'Un ASE' : fiche.famille === 'hase' ? 'Un HASE' : 'Un HEUR');
   const profils = ['Newtonien', 'Rhéofluidifiant (pseudoplastique)', 'Rhéoépaississant (dilatant)'];
   const bonProfil = profils.indexOf(profilFiche(fiche));
-  // Convention de dessin du TP : ASE sans groupe hydrophobe ; HASE = crochets (auto-association seulement) ;
-  // HEUR = gants (latex + auto-association). Une seule bonne réponse par famille.
-  const reponses = {
-    ase: 'Aucune : pas de modification hydrophobe sur ce polymère',
-    hase: 'Liaisons auto-associantes uniquement (entre groupes hydrophobes, lâches), jamais avec le latex',
-    heur: 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)',
-  };
+  // Un ASE n'a pas de groupe hydrophobe ; HASE et HEUR s'associent au latex et entre eux. Une seule bonne réponse.
   const liaisons = {
-    bonne: reponses[fiche.famille],
-    autres: [...Object.keys(reponses).filter((f) => f !== fiche.famille).map((f) => reponses[f]),
-      'Aucune interaction : le polymère est purement hydrosoluble et inerte'],
+    bonne: fiche.famille === 'ase'
+      ? 'Aucune : pas de modification hydrophobe sur ce polymère'
+      : 'Liaisons associatives avec les particules de latex et auto-associantes entre groupes hydrophobes',
+    autres: [
+      fiche.famille === 'ase'
+        ? 'Liaisons associatives avec les particules de latex et auto-associantes entre groupes hydrophobes'
+        : 'Aucune : pas de modification hydrophobe sur ce polymère',
+      'Liaisons associatives avec les pigments (TiO₂, CaCO₃), sans passer par le latex',
+      'Aucune interaction : le polymère est purement hydrosoluble et inerte',
+    ],
   };
   const q1 = tourner(familles, bonneFamille, fiche.permut);
   const q2 = tourner(profils, bonProfil, fiche.permut + 1);
@@ -514,22 +391,23 @@ export function questionsDefi(fiche) {
     q1: { q: `À quelle famille appartient « ${fiche.nom} » ?`, options: q1.options, bonne: q1.bonne },
     q2: { q: 'Quel profil de viscosité η(γ̇) attendre en régime permanent ?', options: q2.options, bonne: q2.bonne },
     q3: { q: 'Calculer le rapport η(1 s⁻¹) / η(100 s⁻¹) à partir du tableau de mesures.', vrai: fiche.rapportReponse },
-    q4: { q: 'Dans la convention du TP (gants et crochets), quelles liaisons ce polymère peut-il former dans une peinture (latex, pigments, charges) ?', options: q4.options, bonne: q4.bonne },
+    q4: { q: 'Quelles liaisons physiques ce polymère peut-il former dans une peinture (latex, pigments, charges) ?', options: q4.options, bonne: q4.bonne },
   };
 }
 
-// Fractions de liaisons en place (0 à 1), pour le dessin de la scène.
-//  - crochet : liaisons crochet-crochet du HASE, pilotées par λ ;
-//  - assoc   : liaisons gant-latex du HEUR, quasi maintenues (comme η_HEUR) ;
-//  - auto    : liaisons gant-gant du HEUR, seulement à dose forte, pilotées par λ.
+// Fractions de liaisons en place (0 à 1), pour le dessin de la scène. Les groupes hydrophobes (gants) de HASE et de HEUR
+// peuvent s'accrocher à une particule de latex (assoc) ou à un autre gant (auto) :
+//  - HASE : les deux types de liaisons suivent λ (elles cassent sous cisaillement et se reforment lentement) ;
+//  - HEUR : liaisons gant-latex quasi maintenues (comme η_HEUR : elles se reforment aussitôt) ;
+//           liaisons gant-gant seulement à dose forte, pilotées par λ.
 export function fractionsLiaisons(famille, { gamma = 0.1, lambda = 1, doseForte = false, pH = 8.5 } = {}) {
   const l = Math.min(1, Math.max(0, lambda));
-  if (famille === 'hase') return { crochet: l * facteurPHHASE(pH), assoc: 0, auto: 0 };
+  if (famille === 'hase') { const f = l * facteurPHHASE(pH); return { assoc: f, auto: f }; }
   if (famille === 'heur') {
     const p = PARAMS.heur;
-    return { crochet: 0, assoc: 1 - p.epsilon * (gamma / (gamma + p.gammaDemi)), auto: doseForte ? l : 0 };
+    return { assoc: 1 - p.epsilon * (gamma / (gamma + p.gammaDemi)), auto: doseForte ? l : 0 };
   }
-  return { crochet: 0, assoc: 0, auto: 0 };
+  return { assoc: 0, auto: 0 };
 }
 
 // ============================================================================

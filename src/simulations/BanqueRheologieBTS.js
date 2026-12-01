@@ -16,7 +16,7 @@ const nb = (x, d = 0) => Number(x).toLocaleString('fr-FR', { minimumFractionDigi
 const SANS_UNITE = '(sans unité)';
 
 const aideFamilles = 'ASE = Alkali Swellable Emulsion (pas de modification hydrophobe) ; HASE = Hydrophobically modified ASE ; HEUR = Hydrophobically modified Ethoxylated URethane (polyuréthane).';
-const aideGants = 'Relis la légende du TP : le gant attrape une balle (particule de latex, le liant) ou un autre gant ; le crochet ne s’accroche qu’à un autre crochet.';
+const aideGants = 'Relis la légende du TP : le gant (groupe hydrophobe) attrape une balle (particule de latex, le liant) ou un autre gant.';
 
 export const EXERCICES = [
   {
@@ -70,9 +70,9 @@ export const EXERCICES = [
     },
   },
   {
-    id: 'rheo-gant-crochet', domaine: DOM, niveau: 2, titre: 'Gant ou crochet : les liaisons d’un épaississant associatif',
+    id: 'rheo-gant-crochet', domaine: DOM, niveau: 2, titre: 'Les gants : avec quoi s’associe un épaississant associatif ?',
     construire: () => ({
-      enonce: 'Un épaississant associatif est un polymère hydrosoluble portant des modifications hydrophobes. Dans la légende du TP, certaines sont dessinées comme des gants de baseball, d’autres comme des crochets.',
+      enonce: 'Un épaississant associatif est un polymère hydrosoluble portant des modifications hydrophobes. Dans la légende du TP, elles sont dessinées comme des gants de baseball.',
       etapes: [
         { id: 'associative', titre: 'Liaison gant-latex', q: 'Comment nomme-t-on la liaison entre un groupe hydrophobe de type gant et une particule de latex (le liant) ?', aide: aideGants,
           o: [
@@ -81,23 +81,23 @@ export const EXERCICES = [
             V('Une liaison associative', 'Exact : comme un gant qui attrape une balle. Elle est forte et difficile à défaire.'),
             F('Une liaison hydrogène', 'Les liaisons hydrogène sont des interactions polaires, différentes des interactions hydrophobes.'),
           ] },
-        { id: 'crochet', titre: 'Le crochet', q: 'Un groupe hydrophobe de type crochet peut-il interagir avec une particule de latex ?', aide: aideGants,
+        { id: 'pigment', titre: 'Le pigment', q: 'Un groupe hydrophobe peut-il s’accrocher à une particule de TiO₂, dont la surface est couverte de dispersant ?', aide: aideGants,
           o: [
+            F('Oui : c’est la liaison associative principale', 'Les groupes hydrophobes vont surtout vers le latex : la surface du pigment est couverte de dispersant.'),
             F('Oui, mais seulement à pH 8-9', 'Le pH ne change pas la nature des groupes hydrophobes.'),
-            F('Oui : c’est une liaison associative', 'Seuls les gants lient une particule de latex (liaison associative).'),
-            V('Non : il ne s’associe qu’avec un autre groupe de même type', 'Exact : dans la convention du TP, les crochets ne s’attrapent qu’entre eux, jamais les particules de latex.'),
-            F('Non, il ne peut s’associer avec rien du tout', 'Il peut s’associer avec un autre crochet.'),
+            V('Peu : le dispersant couvre sa surface', 'Exact : le dispersant s’accroche au pigment ; les groupes hydrophobes vont surtout vers le latex.'),
+            F('Non, ils ne peuvent s’associer avec rien du tout', 'Ils s’associent aux particules de latex et à d’autres groupes hydrophobes.'),
           ] },
-        { id: 'force', titre: 'Résistance au cisaillement', q: 'Quelle liaison est la plus facile à défaire quand le gradient de vitesse augmente ?',
+        { id: 'force', titre: 'Résistance au cisaillement', q: 'En général, quelle liaison est la plus facile à défaire quand le gradient de vitesse augmente ?',
           aide: 'Relis la légende : liaisons lâches ou liaisons fortes ?',
           o: [
-            F('Une liaison associative (gant-latex)', 'Elle est forte et difficile à défaire.'),
+            F('Une liaison associative (gant-latex)', 'Un gant accroché à une particule de latex se détache moins facilement.'),
             F('Aucune ne cède : les liaisons sont permanentes', 'Toutes ces liaisons sont transitoires : c’est ce qui rend la viscosité réversible.'),
-            V('Une liaison auto-associante (deux crochets, ou deux gants)', 'Exact : ces interactions sont lâches, elles cèdent au cisaillement.'),
+            V('Une liaison auto-associante (deux gants)', 'Exact : ces interactions sont plus lâches, elles cèdent plus facilement au cisaillement.'),
             F('Les deux cèdent aussi facilement', 'La légende distingue des interactions lâches et des interactions fortes.'),
           ] },
       ],
-      retenir: ['Liaison associative = hydrophobe-particule de latex (forte). Liaison auto-associante = hydrophobe-hydrophobe (lâche).', 'Dans la convention du TP, le crochet ne touche jamais une particule de latex.', 'Les pigments (TiO₂, CaCO₃) ne sont pas concernés : c’est le dispersant qui s’y accroche.'],
+      retenir: ['Liaison associative = groupe hydrophobe + particule de latex. Liaison auto-associante = groupe hydrophobe + groupe hydrophobe, en général plus lâche.', 'Les pigments (TiO₂, CaCO₃) ne sont pas concernés : c’est le dispersant qui s’y accroche.'],
     }),
   },
   {
@@ -123,7 +123,7 @@ export const EXERCICES = [
             type: 'saisie',
             champs: [{ id: 'rapport', lib: 'frac(η(1 s⁻¹)|η(100 s⁻¹))', u: SANS_UNITE, vrai: r, tol: 0.05 }],
             expl: `${nb(e1)} / ${nb(e2)} = ${nb(r, 1)} : la viscosité est divisée par environ ${nb(r, 0)} quand le gradient est multiplié par 100.` },
-          { id: 'consequence', titre: 'Conséquence', q: 'Pourquoi le Thixol 53 L limite-t-il la sédimentation en pot ?', aide: 'Que devient le réseau de liaisons auto-associantes à très bas gradient ?',
+          { id: 'consequence', titre: 'Conséquence', q: 'Pourquoi le Thixol 53 L limite-t-il la sédimentation en pot ?', aide: 'Que devient le réseau de liaisons hydrophobes à très bas gradient ?',
             o: [
               F('Il gonfle au contact des charges et forme un gel permanent', 'Le gonflement par neutralisation concerne l’ASE ; notre HASE épaissit surtout par interactions hydrophobes.'),
               V('À bas gradient, le réseau est intact : la viscosité est forte et la charge ne descend pas', 'Exact : les liaisons hydrophobes lâches se reforment au repos et maintiennent une forte viscosité.'),
@@ -178,11 +178,11 @@ export const EXERCICES = [
           { id: 'regen', titre: 'Régénération', q: 'Calculer le pourcentage de régénération de la viscosité à la fin du test (η finale / η initiale × 100).', aide: 'Applique la définition avec les deux valeurs mesurées.',
             type: 'saisie', champs: [{ id: 'reg', lib: 'Régénération', u: '%', vrai: reg, tol: 0.05 }],
             expl: `(${nb(etaFin)} / ${nb(etaRef)}) × 100 = ${nb(reg, 1)} %.` },
-          { id: 'pourquoi', titre: 'Interprétation', q: 'Pourquoi la viscosité ne retrouve-t-elle pas 100 % à la fin du test ?', aide: 'Que font les liaisons auto-associantes juste après le cisaillement ?',
+          { id: 'pourquoi', titre: 'Interprétation', q: 'Pourquoi la viscosité ne retrouve-t-elle pas 100 % à la fin du test ?', aide: 'Que font les liaisons hydrophobes (gant-latex, gant-gant) juste après le cisaillement ?',
             o: [
               F('L’eau s’est évaporée pendant le test', 'Le test dure 2 minutes : pas d’évaporation notable.'),
               F('Le polymère s’est dégradé chimiquement', 'Aucune réaction chimique : les liaisons sont physiques et réversibles.'),
-              V('Les liaisons auto-associantes se reforment lentement : le réseau n’est pas encore reconstruit', 'Exact : cassées au cisaillement, elles mettent du temps (de l’ordre de la minute) à se réassocier.'),
+              V('Les liaisons hydrophobes se reforment lentement : le réseau n’est pas encore reconstruit', 'Exact : cassées au cisaillement, elles mettent du temps (de l’ordre de la minute) à se réassocier.'),
               F('Le rhéomètre s’est décalé de zéro', 'Le test impose γ̇ et mesure η : c’est le comportement de la peinture, pas un artefact.'),
             ] },
           { id: 'heur', titre: 'Et le Coapur ?', q: 'Ce même test sur une peinture épaissie au Coapur 3025 (HEUR, dose normale) donnerait :', aide: 'La structure du Coapur à dose normale dépend-elle du gradient ?',

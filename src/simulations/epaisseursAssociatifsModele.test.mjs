@@ -8,7 +8,7 @@ import {
   etaStatioHASE, etaHEUR, etaASE, fractionIonisee,
   etaStatio, etaInstantane,
   simulerRappe, hysteresisMoyenne, simuler3ITT,
-  construireScene, fractionsLiaisons, majLiaisons, mulberry32,
+  fractionsLiaisons, mulberry32,
   tirerFicheTDS, etaStatioFiche, profilFiche, questionsDefi, arrondiSig, GAMMAS_MESURES,
 } from './epaisseursAssociatifsModele.js';
 
@@ -113,75 +113,6 @@ ok(simuler3ITT({ famille: 'ase' }).regeneration > 99.9, 'ASE : pas de thixotropi
 ok(ittHASE.points.every((p) => Number.isFinite(p.eta) && Number.isFinite(p.lambda)), '3ITT sans NaN');
 procheVal(ittHASE.points[ittHASE.points.length - 1].t, 120, 0.1, 'durée totale 3ITT');
 
-// ---------- 4. Scène moléculaire (layout déterministe, lisible en petit format) ----------
-
-const sceneHASE = construireScene({ famille: 'hase' });
-ok(sceneHASE.L === 900 && sceneHASE.H === 430, 'scène 900×430');
-ok(sceneHASE.chaines.length === 3, '3 chaînes');
-ok(sceneHASE.chaines.every((c) => c.points.length === 15), 'chaînes de 15 points');
-const groupesHASE = sceneHASE.chaines.flatMap((c) => c.groupes);
-ok(groupesHASE.length === 9, '9 groupes hydrophobes HASE');
-ok(groupesHASE.filter((g) => g.type === 'crochet').length === 9, 'HASE du TP : 9 crochets, aucun gant');
-ok(groupesHASE.filter((g) => g.type === 'gant').length === 0, 'HASE : pas de gant');
-const sceneHEUR0 = construireScene({ famille: 'heur' });
-ok(sceneHEUR0.chaines.flatMap((c) => c.groupes).every((g) => g.type === 'gant'), 'HEUR du TP : 9 gants');
-ok(sceneHASE.particules.length === 4, '4 particules');
-ok(sceneHASE.pairesAssoc.length === 0 && sceneHASE.pairesAuto.length === 0, 'HASE : ni gant-particule ni gant-gant');
-ok(sceneHASE.pairesCrochet.length > 0, `paires crochet-crochet entre chaînes différentes (obtenu ${sceneHASE.pairesCrochet.length})`);
-ok(sceneHASE.pairesCrochet.every((p) => p.a.y !== undefined && p.d < 200), 'portées < 200');
-// Déterminisme : deux constructions donnent exactement la même scène, graine ignorée.
-const sceneHASEbis = construireScene({ famille: 'hase', graine: 999 });
-ok(JSON.stringify(sceneHASE) === JSON.stringify(sceneHASEbis), 'layout déterministe (la graine est ignorée)');
-// Tous les points et particules tiennent dans le cadre (aucune chaîne coupée au bord).
-for (const ch of sceneHASE.chaines) {
-  for (const pt of ch.points) {
-    ok(pt.x >= 0 && pt.x <= sceneHASE.L && pt.y >= 0 && pt.y <= sceneHASE.H, 'points dans le cadre');
-  }
-}
-for (const p of sceneHASE.particules) {
-  ok(p.x - p.r >= 0 && p.x + p.r <= sceneHASE.L && p.y - p.r >= 0 && p.y + p.r <= sceneHASE.H, `particule ${p.nom} dans le cadre`);
-}
-// Chaque particule est attrapable par au moins un gant (sinon elle ne sert à rien).
-for (const p of sceneHASE.particules) {
-  ok(sceneHEUR0.chaines.flatMap((c) => c.groupes).some((g) => g.type === 'gant' && Math.hypot(g.x - p.x, g.y - p.y) < 260), `particule ${p.nom} attrapable par un gant`);
-}
-// Toute paire candidate annoncée apparaît bien dans la scène (aucun élément fantôme).
-for (const paire of sceneHEUR0.pairesAssoc) {
-  ok(sceneHEUR0.particules.includes(paire.part), 'particule de la paire réellement dans la scène');
-}
-
-const sceneASE = construireScene({ famille: 'ase' });
-ok(sceneASE.chaines.every((c) => c.groupes.length === 0), 'ASE : aucun groupe hydrophobe');
-ok(majLiaisons(sceneASE).nAuto === 0 && majLiaisons(sceneASE).nAssoc === 0, 'ASE : aucune liaison');
-// Une chaîne d'ASE neutralisée ondule nettement plus qu'une chaîne acide repliée.
-const amplitudeOndulation = (scene) => {
-  const y0s = [80, 200, 320];
-  let max = 0;
-  scene.chaines.forEach((c, ci) => c.points.forEach((pt) => { max = Math.max(max, Math.abs(pt.y - y0s[ci])); }));
-  return max;
-};
-ok(amplitudeOndulation(construireScene({ famille: 'ase', gonflement: 1 })) > amplitudeOndulation(construireScene({ famille: 'ase', gonflement: 0.2 })) + 5,
-  'ASE gonflée : chaînes nettement plus déployées que repliées');
-
-// Liaisons actives proportionnelles à λ (HASE) et maintenues (HEUR).
-const liaisonsPleines = majLiaisons(sceneHASE, { gamma: 0.01, lambda: 1 });
-ok(liaisonsPleines.nCrochet === liaisonsPleines.nCrochetTotal, 'λ=1 : toutes les liaisons crochet-crochet actives');
-ok(liaisonsPleines.nAssoc === 0 && liaisonsPleines.nAuto === 0, 'HASE du TP : seules des liaisons crochet-crochet');
-const liaisonsBasses = majLiaisons(sceneHASE, { gamma: 100, lambda: 0.1 });
-ok(liaisonsBasses.nCrochet === Math.round(0.1 * liaisonsBasses.nCrochetTotal), 'λ=0,1 : 10 % des liaisons crochet');
-ok(liaisonsBasses.nCrochet < liaisonsPleines.nCrochet, 'le cisaillement réduit le réseau');
-ok(majLiaisons(sceneHASE, { gamma: 10000, lambda: 0 }).nCrochet === 0, 'λ=0 : plus aucune liaison');
-
-const sceneHEUR = construireScene({ famille: 'heur' });
-ok(sceneHEUR.pairesCrochet.length === 0, 'HEUR : aucun crochet');
-ok(sceneHEUR.pairesAuto.length === 14, `HEUR : 14 paires gant-gant candidates (obtenu ${sceneHEUR.pairesAuto.length})`);
-ok(sceneHEUR.pairesAssoc.length === 8, `HEUR : 8 paires gant-particule candidates (obtenu ${sceneHEUR.pairesAssoc.length})`);
-const tenues = majLiaisons(sceneHEUR, { gamma: 10000 });
-ok(tenues.nAssoc >= Math.round(0.9 * tenues.nAssocTotal), 'HEUR à 10 000 s⁻¹ : ≥ 90 % des liaisons gant-particule tenues');
-ok(tenues.nAuto === 0, 'HEUR dose normale : pas de liaisons auto');
-const tenuesForte = majLiaisons(sceneHEUR, { gamma: 10000, lambda: 1, doseForte: true });
-ok(tenuesForte.nAuto > 0, 'HEUR dose forte : liaisons auto présentes');
-
 // ---------- 5. Défi : 100 tirages aléatoires ----------
 
 const positionsQ4 = new Set();
@@ -200,11 +131,9 @@ for (let i = 0; i < 100; i++) {
   ok(new Set(q.q4.options).size === 4, `tirage ${i} : options q4 distinctes`);
   const attenduFam = { ase: 'Un ASE', hase: 'Un HASE', heur: 'Un HEUR' }[fiche.famille];
   ok(q.q1.options[q.q1.bonne] === attenduFam, `tirage ${i} : q1 bonne réponse désignée correctement`);
-  const attendu = {
-    ase: 'Aucune : pas de modification hydrophobe sur ce polymère',
-    hase: 'Liaisons auto-associantes uniquement (entre groupes hydrophobes, lâches), jamais avec le latex',
-    heur: 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)',
-  }[fiche.famille];
+  const attendu = fiche.famille === 'ase'
+    ? 'Aucune : pas de modification hydrophobe sur ce polymère'
+    : 'Liaisons associatives avec les particules de latex et auto-associantes entre groupes hydrophobes';
   ok(q.q4.options[q.q4.bonne] === attendu, `tirage ${i} : q4 bonne réponse désignée correctement`);
   positionsQ4.add(q.q4.bonne);
   positionsQ1.add(q.q1.bonne);
@@ -239,13 +168,13 @@ ok(profilFiche({ ...ficheRheo, famille: 'heur' }) === 'Rhéofluidifiant (pseudop
 {
   const f1 = fractionsLiaisons('hase', { gamma: 0.1, lambda: 1 });
   const f2 = fractionsLiaisons('hase', { gamma: 2000, lambda: 0.01 });
-  ok(f1.crochet === 1 && f2.crochet === 0.01 && f1.assoc === 0, 'HASE : crochets pilotés par λ, jamais de gant');
+  ok(f1.assoc === 1 && f1.auto === 1 && f2.assoc === 0.01 && f2.auto === 0.01, 'HASE : liaisons gant-latex et gant-gant pilotées par λ');
   const h1 = fractionsLiaisons('heur', { gamma: 0.1, lambda: 1 });
   const h2 = fractionsLiaisons('heur', { gamma: 10000, lambda: 1 });
   ok(h1.assoc > 0.99 && h2.assoc > 0.9 && h2.assoc < h1.assoc, 'HEUR : liaisons gant-particule quasi maintenues');
   ok(h1.auto === 0 && fractionsLiaisons('heur', { lambda: 0.5, doseForte: true }).auto === 0.5, 'HEUR : auto-associations seulement à dose forte');
   const a = fractionsLiaisons('ase');
-  ok(a.crochet === 0 && a.assoc === 0 && a.auto === 0, 'ASE : aucune liaison');
+  ok(a.assoc === 0 && a.auto === 0, 'ASE : aucune liaison');
 }
 
 // ---------- 6. Atelier du formulateur ----------
@@ -294,8 +223,8 @@ ok(profilFiche({ ...ficheRheo, famille: 'heur' }) === 'Rhéofluidifiant (pseudop
   procheVal(etaStatio('hase', 1, {}), etaStatio('hase', 1, { pH: 8.5 }), 1e-12, 'HASE : pH par défaut = 8,5');
   ok(etaStatio('hase', 0.1, { pH: 3 }) < PARAMS.hase.etaInf * 2, 'HASE à pH 3 : viscosité proche de celle du milieu');
   ok(etaInstantane('hase', 1, 1, { pH: 3 }) < etaInstantane('hase', 1, 1, { pH: 8.5 }) / 5, 'HASE instantané à pH 3 beaucoup plus faible');
-  ok(fractionsLiaisons('hase', { lambda: 1, pH: 3 }).crochet < 0.05, 'HASE à pH 3 : presque aucun crochet');
-  procheVal(fractionsLiaisons('hase', { lambda: 0.7 }).crochet, 0.7, 1e-9, 'HASE à pH 8,5 : crochets = λ');
+  ok(fractionsLiaisons('hase', { lambda: 1, pH: 3 }).assoc < 0.05, 'HASE à pH 3 : presque aucune liaison');
+  procheVal(fractionsLiaisons('hase', { lambda: 0.7 }).assoc, 0.7, 1e-9, 'HASE à pH 8,5 : liaisons = λ');
   procheVal(etaStatio('heur', 1, { pH: 3 }), etaStatio('heur', 1, { pH: 8.5 }), 1e-12, 'HEUR indépendant du pH');
 }
 
