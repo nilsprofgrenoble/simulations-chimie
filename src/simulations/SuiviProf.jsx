@@ -195,6 +195,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const sess = useSession();
   const prof = estProf(sess);
   const [classes, setClasses] = useState([]), [classeId, setClasseId] = useState('');
+  const [classesLues, setClassesLues] = useState(false);   // vrai dès que le serveur a répondu : évite d'afficher « Aucune classe » / le guide de bienvenue pendant le chargement
   const [eleves, setEleves] = useState([]), [lignes, setLignes] = useState([]);
   // « Donner en devoir » (bouton en haut d'une simulation) dépose un devoir à pré-remplir : on ouvre directement l'onglet Devoirs
   const [presetInit] = useState(() => { try { const v = window.sessionStorage.getItem('devoir-preset'); window.sessionStorage.removeItem('devoir-preset'); return v ? JSON.parse(v) : null; } catch { return null; } });
@@ -230,7 +231,7 @@ export function SimulationSuiviProf({ naviguer }) {
     try { const et = await rest('classes?select=id,etablissement'); c = c.map(x => ({ ...x, etablissement: et.find(t => t.id === x.id)?.etablissement || '' })); setEtabDispo(true); } catch { setEtabDispo(false); }
     // « classement_classe » (supabase/48-classement-de-classe.sql) : ouvert par défaut ; lecture facultative
     try { const cc = await rest('classes?select=id,classement_classe'); c = c.map(x => ({ ...x, classement_classe: cc.find(t => t.id === x.id)?.classement_classe !== false })); setClassDispo(true); } catch { setClassDispo(false); }
-    setClasses(c);
+    setClasses(c); setClassesLues(true);
     setClasseId(cur => choisir || (!cur && retourInit && c.some(x => x.id === retourInit.classe) ? retourInit.classe : c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
   }, [retourInit]);
   const chargerClasse = useCallback(async id => {
@@ -241,7 +242,7 @@ export function SimulationSuiviProf({ naviguer }) {
   }, []);
   const proteger = useCallback(async f => { setErreur(''); setOccupe(true); try { await f(); } catch (e) { setErreur(e.message); } setOccupe(false); }, []);
 
-  useEffect(() => { if (prof) proteger(() => chargerClasses()); }, [prof, proteger, chargerClasses]);
+  useEffect(() => { if (prof) proteger(() => chargerClasses().finally(() => setClassesLues(true))); }, [prof, proteger, chargerClasses]);
   useEffect(() => { if (prof) proteger(() => chargerClasse(classeId)); }, [prof, classeId, proteger, chargerClasse]);
   // met à jour la liste des exercices valides du classement public (supabase/14-classement-durci.sql) : sans bruit, une fois par visite
   useEffect(() => { if (prof) synchroniserClesValides([...exos.map(e => e.cle), ...defis.map(d => d.cle)]); }, [prof, exos, defis]);
@@ -391,7 +392,7 @@ export function SimulationSuiviProf({ naviguer }) {
       <style>{css}</style>
       <div className="sp-tete-page" aria-label="Classe">
         <select className="sp-select" aria-label="Classe" value={classeId} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
-          {!classes.length && <option value="">Aucune classe</option>}
+          {!classes.length && <option value="">{classesLues ? 'Aucune classe' : 'Chargement…'}</option>}
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>
         <details className="sp-menu" data-menu-classe>
@@ -411,12 +412,12 @@ export function SimulationSuiviProf({ naviguer }) {
       {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} />}</div>}
 
 
-      {invite && !classes.length && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
-      {!invite && !classes.length && !occupe && <p data-bienvenue style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Mettons en route votre première classe : donnez-lui un nom, c’est tout ce qu’il faut pour commencer.</p>}
-      {!invite && !classes.length && <GuideProf ouvertParDefaut />}
+      {invite && !classes.length && classesLues && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
+      {!invite && !classes.length && classesLues && !occupe && <p data-bienvenue style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Mettons en route votre première classe : donnez-lui un nom, c’est tout ce qu’il faut pour commencer.</p>}
+      {!invite && !classes.length && classesLues && <GuideProf ouvertParDefaut />}
 
 
-      {!invite && (formClasse || (!classes.length && !occupe)) && (
+      {!invite && (formClasse || (!classes.length && classesLues && !occupe)) && (
         <form onSubmit={creerClasse} style={{ ...styleBoite, margin: '14px 0 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <label style={{ fontSize: 13, fontWeight: 700 }}>Nom de la classe<br />
             <input value={nc.nom} onChange={e => setNc({ ...nc, nom: e.target.value, prefixe: prefixeSaisi ? nc.prefixe : prefixeDe(e.target.value) })} placeholder="TSTL 1" style={champ} aria-label="Nom de la classe" /></label>
