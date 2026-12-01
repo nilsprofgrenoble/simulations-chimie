@@ -92,3 +92,5 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
   .mc-doc-actions { margin-left: 0; }
   .mc-carte-haut { flex-direction: column; gap: 2px; }
 }
+.mc-actions-carte { display: flex; gap: 6px; justify-content: flex-end; margin-top: 2px; }
+.mc-bouton.mc-rouge { border-color: #fecaca; }
