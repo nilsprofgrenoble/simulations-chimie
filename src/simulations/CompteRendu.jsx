@@ -120,10 +120,10 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   }, [cible.id, cible.chargement, dest, choisie, outil, sourceId, ouvert, basculer, montrer]);
   const ajouterRef = useRef(ajouter); useEffect(() => { ajouterRef.current = ajouter; });
   const valeur = useMemo(() => ({
-    ouvert, basculer, nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
+    ouvert, basculer, outil, nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
     ajouter: x => ajouterRef.current(x),
     verifier: fn => { verifRef.current = fn; },   // l'outil d'origine fournit de quoi vérifier et refaire ses figures
-  }), [ouvert, basculer, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
+  }), [ouvert, basculer, outil, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
 
   return <Ctx.Provider value={valeur}>
     <BandeauEssai sourceId={sourceId}/>
@@ -344,10 +344,12 @@ function Gestes() {
 
 // Bulle d'accueil : une seule fois, sous le bouton « Au compte rendu »
 const CLE_BULLE = 'cr-bulle-v1';
-function Bulle({ fermer }) {
+function Bulle({ fermer, outil }) {
   return <div className="cr-bulle" role="note" data-cr-bulle>
     <b>Nouveau : ton compte rendu</b>
-    <span>Sélectionne tes cases (ou clique sur ton graphique), puis clique ici : ça s’ajoute à ton compte rendu, tu restes dans ton tableur.</span>
+    {outil === 'grapheur'
+      ? <span>Clique ici pour ajouter ton graphique à ton compte rendu. Ton tableau de mesures a son propre bouton « Ce tableau au compte rendu ». Tu restes dans ton grapheur.</span>
+      : <span>Sélectionne tes cases (ou clique sur ton graphique), puis clique ici : ça s’ajoute à ton compte rendu, tu restes dans ton tableur.</span>}
     <button type="button" onClick={fermer} data-cr-bulle-ok>J’ai compris</button>
   </div>;
 }
@@ -360,7 +362,7 @@ export function BoutonsCompteRendu({ onAjouter, titre }) {
   if (!cr) return null;
   const bulle = cr.aCR && cr.pret && !cr.lecture && !cr.ouvert && !vue;
   return <span className="cr-boutons" data-cr-boutons>
-    {bulle && <Bulle fermer={fermerBulle}/>}
+    {bulle && <Bulle fermer={fermerBulle} outil={cr.outil}/>}
     <button type="button" className="cr-bt-ajouter" onClick={() => { fermerBulle(); onAjouter(); }} disabled={cr.lecture} title={cr.lecture ? 'Compte rendu en lecture seule (devoir rendu)' : titre} data-cr-ajouter>
       <Pic n="plus"/><span className="tb-lib">Au compte rendu</span></button>
     <button type="button" className={'cr-bt-volet' + (cr.ouvert ? ' cr-on' : '')} onClick={() => { fermerBulle(); cr.basculer(); }} aria-pressed={cr.ouvert} title={cr.ouvert ? 'Fermer le volet du compte rendu' : 'Voir mon compte rendu'} data-cr-volet>
@@ -437,6 +439,8 @@ const CSS = `
   .cr-boutons { display: inline-flex; align-items: stretch; position: relative; }
   .cr-essai { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: #eef4fb; border: 1px solid #b8d3f1; color: #0c1a2e; font: 14px/1.45 Inter, system-ui, sans-serif; text-align: left; }
   .cr-essai button { border: 0; border-radius: 10px; padding: 8px 14px; font: 800 14px Inter, sans-serif; background: #0b4f94; color: #fff; cursor: pointer; min-height: 38px; }
+  .cr-bt-tab { border: 1px solid #f5a31a; background: #fff4dd; color: #5c3300; border-radius: 10px; padding: 6px 12px; font: 700 13.5px Inter, system-ui, sans-serif; cursor: pointer; min-height: 36px; }
+  .cr-bt-tab:disabled { opacity: .55; cursor: default; }
   .cr-bulle { position: absolute; top: calc(100% + 10px); left: 0; z-index: 950; width: 250px; background: #0c1a2e; color: #fff; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font: 500 13.5px/1.4 Inter, system-ui, sans-serif; text-align: left; box-shadow: 0 10px 28px rgba(15,23,42,.28); }
   .cr-bulle::before { content: ''; position: absolute; top: -6px; left: 28px; width: 12px; height: 12px; background: #0c1a2e; transform: rotate(45deg); }
   .cr-bulle b { font: 800 14px Outfit, Inter, sans-serif; }

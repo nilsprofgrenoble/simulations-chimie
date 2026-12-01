@@ -779,9 +779,25 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
     if (!q.ok) { setNoteRapport('Impossible de garder le graphique (stockage du navigateur indisponible).'); return; }
     demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le graphique à la fin du document
   };
+  // Tableau de mesures → compte rendu (valeurs calculées incluses, lignes vides ignorées)
+  const rowsTableau = () => {
+    const ent = colonnes.map(c => (c.unite ? `${c.nom} (${c.unite})` : c.nom));
+    const corps = lignesCompletes.map(l => l.map(x => (x === '' || !Number.isFinite(Number(x)) ? '' : ecrire(Number(x), 6)))).filter(l => l.some(x => x !== ''));
+    return [ent, ...corps];
+  };
+  const tableauVersRapport = () => {
+    const rows = rowsTableau();
+    if (rows.length < 2) { setNoteRapport('Le tableau est vide : il n’y a rien à ajouter au compte rendu.'); return; }
+    if (rows.length > 60 || rows[0].length > 12) { setNoteRapport('Un tableau du compte rendu est limité à 59 mesures et 12 colonnes : retirez des lignes ou des colonnes.'); return; }
+    setNoteRapport(''); cr.ajouter({ f: { k: 'tab', rows, ent: true }, src: { g: 't', e: empreinte(JSON.stringify(rows)) }, nom: 'Tableau de mesures' });
+  };
   useEffect(() => {
     if (!cr) return;
-    cr.verifier(src => src.o !== 'grapheur' ? null : { e: empreinte(JSON.stringify(etat)), fabriquer: () => { const c = compacterSvg(svgCourant()); return c && c.length <= SVG_MAX ? { k: 'img', svg: c } : null; } });
+    cr.verifier(src => {
+      if (src.o !== 'grapheur') return null;
+      if (src.g === 't') { const rows = rowsTableau(); return rows.length < 2 || rows.length > 60 ? null : { e: empreinte(JSON.stringify(rows)), fabriquer: () => ({ k: 'tab', rows, ent: true }) }; }
+      return { e: empreinte(JSON.stringify(etat)), fabriquer: () => { const c = compacterSvg(svgCourant()); return c && c.length <= SVG_MAX ? { k: 'img', svg: c } : null; } };
+    });
   });
   const nomFichier = ext => `grapheur-${cy?.nom || 'y'}-${cx?.nom || 'x'}.${ext}`.replace(/[^\w.-]+/g, '_');
   const ajouterColonne = calculee => maj(e => {
@@ -847,7 +863,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
-        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter ce graphique à mon compte rendu, sans quitter le grapheur"/>
+        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter ce graphique à mon compte rendu, sans quitter le grapheur (le tableau de mesures a son propre bouton)"/>
           : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>}
         <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>
       </div>
@@ -881,6 +897,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <div style={styleBoite}>
             <details open className="gr-details-tab">
               <summary className="gr-titre-bloc">Tableau de mesures ({s.x.length} point{s.x.length > 1 ? 's' : ''} exploitable{s.x.length > 1 ? 's' : ''})</summary>
+              {cr && <div className="gr-ligne-btn"><button type="button" className="cr-bt-tab" onClick={tableauVersRapport} disabled={cr.lecture} data-cr-tableau-grapheur title="Ajouter ce tableau de mesures à mon compte rendu, sans quitter le grapheur">＋ Ce tableau au compte rendu</button></div>}
               <Tableau colonnes={colonnes} lignes={lignes} valeurs={valeurs} erreurs={erreurs} editable
                 onCellule={(i, j, v) => maj(e => ({ lignes: e.lignes.map((r, a) => (a === i ? r.map((c, b) => (b === j ? v : c)) : r)) }))}
                 onEntete={(j, p) => maj(e => ({ colonnes: e.colonnes.map((c, a) => (a === j ? { ...c, ...p } : c)) }))}
