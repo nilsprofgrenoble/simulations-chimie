@@ -44,6 +44,39 @@ try {
     const f = R.FAMILLES.find(x => x.id === id);
     for (let t = 0; t < 600; t++) { const e = f.gen(); const T = [txt(e.intro), ...e.questions.map(q => txt(q.q) + txt(q.aide))].join(' '); ok(!/cm³|mm³|g·cm⁻³|km²/.test(T), `${id} : unité peu utilisée affichée : ${T.match(/cm³|mm³|g·cm⁻³|km²/)}`); }
   }
+  // conversions cachées : chaque exercice est rattaché à un chapitre ; la loi de la statique est recalculée à part depuis le texte AFFICHÉ
+  const SUP = { '⁰': 0, '¹': 1, '²': 2, '³': 3 };
+  for (const id of ['mixte', 'cache-statique', 'cache-thermique']) {
+    const f = R.FAMILLES.find(x => x.id === id);
+    ok(f && f.domaine, `${id} est rattaché à un chapitre`);
+    for (let t = 0; t < 500; t++) {
+      const e = f.gen(), T = txt(e.intro).replace(/[\u00a0\u202f\u2009]/g, ' ');
+      for (const q of e.questions) {
+        ok(Number.isFinite(q.vrai) && q.vrai !== 0, `${id} : réponse attendue valide`);
+        ok(R.verifier(q, String(Number(q.vrai.toPrecision(4)))).ok === true, `${id} : la bonne réponse est refusée`);
+        for (const [v] of q.pieges || []) ok(Math.abs(v - q.vrai) > Math.abs(q.vrai) * 0.012, `${id} : un piège (${v}) est trop proche de la réponse ${q.vrai}`);
+      }
+      if (id === 'cache-statique' && /surpression/.test(T)) {
+        const m = T.match(/ρ = ([\d,]+) g·mL⁻¹.*h = ([\d,]+) cm/); ok(m, `texte de la surpression non reconnu : ${T}`);
+        const [rho, h] = [m[1], m[2]].map(x => Number(x.replace(',', '.'))), attendu = rho * 1000 * 9.81 * h / 100 / 100;
+        ok(Math.abs(e.questions[2].vrai - attendu) / attendu < 5e-3, `surpression : ${e.questions[2].vrai} au lieu de ${attendu}`);
+      } else if (id === 'cache-statique') {
+        const m = T.match(/ρ = ([\d,]+) g·mL⁻¹.*zA = ([\d,]+) m et zB = (\d+) cm.*PA = ([\d,]+) (bar|kPa|hPa)/);
+        ok(m, `texte de la statique non reconnu : ${T}`);
+        const [rho, zA, zB, pa] = [m[1], m[2], m[3], m[4]].map(x => Number(x.replace(',', '.'))), f2 = { bar: 1e5, kPa: 1e3, hPa: 1e2 }[m[5]];
+        const attendu = (pa * f2 + rho * 1000 * 9.81 * (zA - zB / 100)) / f2;
+        ok(Math.abs(e.questions[2].vrai - attendu) / attendu < 5e-3, `statique : ${e.questions[2].vrai} au lieu de ${attendu} (${T})`);
+        ok(e.questions[2].unite === m[5], 'la réponse est demandée dans l’unité de P_A');
+        ok(e.questions[2].vrai > pa, 'la pression augmente avec la profondeur');
+      }
+    }
+  }
+  const chap = P.construireItems(R.FAMILLES);
+  const ch = id => chap.find(i => i.id === id).chapitres;
+  ok(ch('mixte').includes('tstl-fluides') && !ch('mixte').includes('1g-fluide'), 'débit et vitesse : TSTL Transport des fluides');
+  ok(ch('cache-statique').includes('tstl-fluides') && ch('cache-statique').includes('1g-fluide'), 'statique : TSTL Transport des fluides et 1G Fluide au repos');
+  ok(ch('cache-thermique').includes('tstl-thermique'), 'puissance thermique : TSTL Transferts thermiques');
+  n += 3;
   // parcours : toutes les conversions sont rangées dans le menu déroulant du type « unités »
   const items = P.construireItems(R.FAMILLES);
   const unites = P.itemsDuType(items, 'unites');
@@ -51,7 +84,7 @@ try {
   ok(unites.every(i => feuilles.includes(i.theme)), `chaque exercice du type « unités » est rangé dans une feuille du menu : ${unites.filter(i => !feuilles.includes(i.theme)).map(i => i.id)}`);
   ok(feuilles.every(f => unites.some(i => i.theme === f)), 'chaque feuille du menu contient au moins un exercice');
   ok(N.itemsDuNoeud(items, 'unites', menu, 'debit-vol').map(i => i.id).join() === 'conv-ls-m3s,conv-lmin-m3s,conv-lh-m3s,conv-m3h-m3s,conv-m3h-ls', 'débits volumiques');
-  ok(N.itemsDuNoeud(items, 'unites', menu, 'grandeurs').length === unites.length - 4, 'grandeurs composées : tout sauf simple, puissances, préfixes, calculs cachés');
+  ok(N.itemsDuNoeud(items, 'unites', menu, 'grandeurs').length === unites.length - 3 - 3, 'grandeurs composées : tout sauf simple, puissances, préfixes et les 3 calculs à conversions cachées');
   assert.deepEqual(N.cheminMenu(menu, 'debit-vol').map(x => x.id), ['grandeurs', 'debit-vol']);
   const lh = items.find(i => i.id === 'conv-lh-m3s');
   ok(lh.titre === 'L·h⁻¹ en m³·s⁻¹' && lh.detail === 'débit volumique', `titre lisible : ${lh.titre} / ${lh.detail}`);

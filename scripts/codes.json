@@ -3263,5 +3263,7 @@
  "36:conv-gl-kgm3": "REA256",
  "36:conv-mgl-kgm3": "REA257",
  "36:conv-jgk-jkgk": "REA258",
- "36:conv-kjmin-w": "REA259"
+ "36:conv-kjmin-w": "REA259",
+ "36:cache-statique": "REA260",
+ "36:cache-thermique": "REA261"
 }

@@ -275,8 +275,7 @@ function genComposees(choisie) {
 }
 
 // ──────────────────────── Famille 5 : calculs avec conversions cachées ────────────────────────
-function genMixte() {
-  return tire([
+const CAS_CACHES = [
     () => { const Q = alea(5, 80, 3), rho = alea(0.7, 1.6, 3);
       const Qv = Q * 1e-3 / 60, r = rho * 1e3, Qm = Qv * r;
       return { intro: <>Un liquide de masse volumique <b>ρ = {nb(rho)}{NB}g·mL⁻¹</b> s’écoule avec un débit volumique <b>Q<sub>V</sub> = {nb(Q)}{NB}L·min⁻¹</b>. On cherche le débit massique Q<sub>m</sub> = ρ × Q<sub>V</sub> en kg·s⁻¹.</>,
@@ -308,9 +307,39 @@ function genMixte() {
           { id: 'm1', type: 'num', q: <>c<sub>p</sub> en J·kg⁻¹·K⁻¹</>, unite: 'J·kg⁻¹·K⁻¹', vrai: cp * 1e3, csMin: 3, aide: '1 g = 10⁻³ kg : la masse est au dénominateur, donc le nombre est multiplié par 1000.', expl: <><Ch nom="c_p" facteurs={[{ num: [nombre(cp, 'J', 3)], den: [{ u: 'g' }, { u: 'K' }] }, facteurK('g', 'kg', 1e-3, 'den')]}/></> },
           { id: 'm2', type: 'num', q: <>Puissance P</>, unite: 'W', vrai: P, csMin: 3, aide: 'Multipliez les trois grandeurs exprimées en unités SI.', expl: <>P = {nb(Qh / 3600)} × {nb(cp * 1e3)} × {nb(dT, 2)} = <b>{avecU(P, 'W')}</b>.</> },
         ] }; },
-  ])()
-    ;
+];
+// Un exercice par situation et par chapitre (une conversion cachée n'a de sens que dans un calcul précis)
+const genMixte = () => tire([CAS_CACHES[0], CAS_CACHES[1]])();          // Transport des fluides : débit massique, vitesse dans une conduite
+const genCacheStatique = () => tire([casStatiquePB, CAS_CACHES[2]])();   // Statique des fluides : pression
+const genCacheThermique = () => CAS_CACHES[3]();                         // Transferts thermiques : puissance échangée par un fluide
+
+// Loi de la statique des fluides P_B = P_A + ρ·g·(z_A − z_B) : P_A en bar, kPa ou hPa, ρ en g·mL⁻¹, altitudes en m et en cm (conversions cachées)
+function casStatiquePB() {
+  const U = tire([
+    { u: 'bar', f: 1e5, v: () => tire([1.2, 1.5, 2.0, 2.5, 3.0]), ctx: 'Un réservoir fermé contient un liquide sous une pression de gaz' },
+    { u: 'kPa', f: 1e3, v: () => tire([120, 150, 180, 220, 250]), ctx: 'Un réservoir fermé contient un liquide sous une pression de gaz' },
+    { u: 'hPa', f: 1e2, v: () => tire([1013, 1005, 1020, 990]), ctx: 'Un réservoir ouvert à l’air libre contient un liquide' },
+  ]);
+  const pa = U.v(), rho = tire([0.92, 1.03, 1.10, 1.20, 1.26]), zA = tire([1.2, 1.5, 1.8, 2.2, 2.5]), zBcm = tire([20, 35, 40, 50, 60]);
+  const dz = zA - zBcm / 100, rSI = rho * 1e3, dPa = rSI * 9.81 * dz, PBpa = pa * U.f + dPa, PB = PBpa / U.f;
+  const k = (x, cs = 3) => nb(x, cs), fpa = String(pa).replace('.', ',');   // P_A : valeur écrite telle quelle (1,5 ; 150 ; 1013)
+  return { intro: <>{U.ctx} (masse volumique <b>ρ = {k(rho)}{NB}g·mL⁻¹</b>). Le point A est sur la surface libre, le point B plus bas ; les altitudes sont repérées depuis le fond : <b>z<sub>A</sub> = {k(zA)}{NB}m</b> et <b>z<sub>B</sub> = {zBcm}{NB}cm</b>. La pression en A vaut <b>P<sub>A</sub> = {fpa}{NB}{U.u}</b>. Avec g = 9,81{NB}N·kg⁻¹, la loi de la statique des fluides donne P<sub>B</sub> = P<sub>A</sub> + ρ·g·(z<sub>A</sub> − z<sub>B</sub>). On cherche P<sub>B</sub> en <b>{U.u}</b>.</>,
+    questions: [
+      { id: 's0', type: 'num', q: <>ρ en kg·m⁻³</>, unite: 'kg·m⁻³', vrai: rSI, csMin: 3, aide: '1 g·mL⁻¹ = 1000 kg·m⁻³ (1 g = 10⁻³ kg et 1 mL = 10⁻⁶ m³).',
+        expl: <><Ch nom="ρ" facteurs={[{ num: [nombre(rho, 'g', 3)], den: [{ u: 'mL' }] }, facteurK('g', 'kg', 1e-3, 'num'), facteurK('mL', 'm³', 1e-6, 'den')]}/></> },
+      { id: 's1', type: 'num', q: <>z<sub>A</sub> − z<sub>B</sub> en m</>, unite: 'm', vrai: dz, csMin: 3, aide: 'Convertissez z_B en mètres (1 cm = 10⁻² m), puis faites la différence.',
+        expl: <>z<sub>B</sub> en mètres :<Ch cs={2} nom="z_B" facteurs={[{ num: [nombre(zBcm, 'cm', 2)], den: [] }, facteurK('cm', 'm', 1e-2, 'num')]}/>z<sub>A</sub> − z<sub>B</sub> = {k(zA)} − {k(zBcm / 100, 2)} = <b>{avecU(dz, 'm')}</b>.</> },
+      { id: 's2', type: 'num', q: <>P<sub>B</sub> en {U.u}</>, unite: U.u, vrai: PB, csMin: 3,
+        aide: `P_A et ρ·g·(z_A − z_B) doivent être dans la même unité avant d’être additionnés : convertissez P_A en pascals (1 ${U.u} = ${nb(U.f)} Pa), puis le résultat en ${U.u}.`,
+        pieges: [
+          [pa + dPa, `Vous avez additionné P_A (en ${U.u}) et ρ·g·Δz (en Pa) : convertissez tout dans la même unité.`],
+          [pa + rho * 9.81 * dz / U.f, 'Vous avez oublié de convertir ρ : 1 g·mL⁻¹ = 1000 kg·m⁻³.'],
+          [pa - dPa / U.f, 'Le point B est plus bas que A : la pression augmente avec la profondeur, il faut ajouter ρ·g·Δz.'],
+        ],
+        expl: <>Tout en pascals : P<sub>A</sub> = {fpa} {U.u} = {nb(pa * U.f)} Pa, et ρ·g·(z<sub>A</sub> − z<sub>B</sub>) = {nb(rSI)} × 9,81 × {k(dz)} = {nb(dPa)} Pa. Donc P<sub>B</sub> = {nb(pa * U.f)} + {nb(dPa)} = {nb(PBpa)} Pa. Puis, avec 1 {U.u} = {nb(U.f)} Pa :<Ch nom="P_B" facteurs={[{ num: [nombre(PBpa, 'Pa', 3)], den: [] }, facteurK('Pa', U.u, 1 / U.f, 'num')]}/>Soit <b>P<sub>B</sub> = {avecU(PB, U.u)}</b>.</> },
+    ] };
 }
+
 const RETENIR_MIXTE = ['Convertir chaque donnée en unités SI avant de calculer.', 'Garder les valeurs non arrondies entre deux étapes.', 'Vérifier l’unité du résultat avant de l’écrire.'];
 
 // ──────────────────────── Famille 6 : isoler une grandeur ────────────────────────
@@ -7521,7 +7550,10 @@ export const FAMILLES = [
   // Les conversions les plus demandées, une par une : l'élève choisit exactement celle qu'il veut travailler (« L·h⁻¹ en m³·s⁻¹ »)
   ...CONVERSIONS_CHOISIES.map(c => ({ id: `conv-${c.id}`, groupe: 'Unités', theme: c.theme, domaine: c.domaine, titre: `${c.de} en ${c.vers} : ${c.pourquoi}`, gen: () => genComposees(c) })),
   { id: 'composees', groupe: 'Unités', theme: 'hasard', titre: 'Unités composées : une conversion tirée au hasard', gen: () => genComposees() },
-  { id: 'mixte', groupe: 'Unités', theme: 'cache', titre: 'Calcul avec conversions cachées', gen: () => { const e = genMixte(); return { ...e, retenir: RETENIR_MIXTE }; } },
+  // Conversions cachées dans un calcul : une famille par situation, chacune rattachée à un chapitre (REA9 reste le débit et la vitesse)
+  { id: 'mixte', groupe: 'Unités', theme: 'cache', domaine: 'Transport des fluides', titre: 'Débit massique et vitesse dans une conduite : conversions cachées', gen: () => { const e = genMixte(); return { ...e, retenir: RETENIR_MIXTE }; } },
+  { id: 'cache-statique', groupe: 'Unités', theme: 'cache', domaine: 'Transport des fluides', titre: 'Pression dans un liquide au repos : PB = PA + ρ·g·(zA − zB), conversions cachées', gen: () => { const e = genCacheStatique(); return { ...e, retenir: RETENIR_MIXTE }; } },
+  { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
   { id: 'temps-reponse', groupe: 'Graphiques et capteurs', titre: 'Temps de réponse à 5 % d’un capteur', gen: genTemps, domaine: 'Transmission de signaux numériques' },

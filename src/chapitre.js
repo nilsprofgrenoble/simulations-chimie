@@ -17,7 +17,7 @@ export const ORDRE_COMP = ["S'APP", 'ANA', 'REA', 'VAL'];
 export const cleDans = (cle, liste) => liste.some(r => cle === r || cle.startsWith(`${r}.`));
 export const exosDuChapitre = (exos, chap) => {
   const c = Array.isArray(chap) ? { domaines: chap } : (chap || {});
-  if (!c.domaines?.length) return [];
+  if (!c.domaines?.length && !(c.ajouts || []).length) return [];
   const hors = c.hors || [], ajouts = c.ajouts || [], audela = c.audela || [];
   return exos.filter(e => e.comp !== 'REA' && !cleDans(e.cle, hors) && !cleDans(e.cle, audela) && (c.domaines.includes(e.domaine) || cleDans(e.cle, ajouts)));
 };
@@ -31,9 +31,9 @@ export const exosCalcul = exos => exos.filter(e => e.comp === 'REA');
 // à la différence des autres exercices de calcul (exosCalcul), valables pour tous les chapitres
 export const exosReaDuChapitre = (exos, chap) => {
   const c = Array.isArray(chap) ? { domaines: chap } : (chap || {});
-  if (!c.domaines?.length) return [];
-  const hors = c.hors || [];
-  return exos.filter(e => e.comp === 'REA' && c.domaines.includes(e.domaine) && !cleDans(e.cle, hors));
+  if (!c.domaines?.length && !(c.ajouts || []).length) return [];
+  const hors = c.hors || [], ajouts = c.ajouts || [];
+  return exos.filter(e => e.comp === 'REA' && !cleDans(e.cle, hors) && ((c.domaines || []).includes(e.domaine) || cleDans(e.cle, ajouts)));
 };
 
 // exosChap : exercices du chapitre ; etoilesDe(cle) → 0 (pas réussi) à 3
