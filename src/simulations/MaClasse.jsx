@@ -63,6 +63,7 @@ function ListeDevoirs({ classe, ouvrir }) {
           <span className="mc-carte-meta">
             {d.echeance ? <span style={{ color: retard && !brouillon ? '#b91c1c' : undefined }}><Pic n="calendar"/>{dateHeure(d.echeance)}</span> : <span>Sans date limite</span>}
             <span>· {d.toute_classe ? 'toute la classe' : `${d.eleves} élève${d.eleves > 1 ? 's' : ''}`}</span>
+            {!brouillon && typeof d.commences === 'number' && <span data-commences="1" title="Élèves qui ont ouvert au moins un document du devoir">· commencé par {d.commences}/{d.eleves}</span>}
             {d.corriges > 0 && <span>· {d.corriges} corrigé{d.corriges > 1 ? 's' : ''}</span>}
           </span>
           {d.docs.length > 0 && <span className="mc-carte-docs">{d.docs.map(x => <span key={x.id} className="mc-mini-doc" title={MODES[x.mode].nom}><Pic n={ICONE[x.outil]}/> {x.titre} <span aria-hidden="true"><Pic n={ICONE_MODE[x.mode]}/></span></span>)}</span>}
