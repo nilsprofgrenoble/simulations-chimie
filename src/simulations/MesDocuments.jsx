@@ -8,8 +8,8 @@ import "./Grapheur.css";
 
 // ====================================================
 //  MES DOCUMENTS : un seul endroit pour retrouver ses devoirs et ses fenêtres (grapheur, tableur, texte).
-//  • Élève : « À faire » (devoirs pas encore rendus, par date limite), « Rendus », fenêtres partagées avec des camarades, accès à « Mon grapheur / tableur / texte ».
-//  • Professeur : ses devoirs déposés (par outil) avec le nombre de copies rendues ; le suivi détaillé se fait dans l'outil.
+//  • Élève : « À faire » et « Rendus » (devoirs de « Ma classe »), fenêtres partagées avec des camarades, accès à « Mon grapheur / tableur / texte ».
+//  • Professeur : ses documents rangés en dossiers ; les devoirs et le suivi des élèves se font dans « Ma classe ».
 //  Hypothèse : les devoirs et fenêtres sont lus dans les mêmes tables que les outils (pas de doublon) ; un script SQL manquant masque simplement la rubrique concernée.
 // ====================================================
 const OUTILS = ['grapheur', 'tableur', 'texte'], ICONE = { grapheur: '📈', tableur: '🧮', texte: '📝' };
@@ -24,21 +24,14 @@ const dossiersDe = () => API.dossiers().then(d => d || []).catch(() => null);
 // Devoirs de « Ma classe » (script SQL 43) : liste vide si le script n'est pas installé
 const coursDe = () => COURS.mesDevoirs().then(d => (Array.isArray(d) ? d : [])).catch(() => []);
 async function chargerEleve() {
-  const devoirs = [], documents = [];
-  await Promise.all(OUTILS.map(async o => {
-    const m = await API.modelesRecus(o).catch(() => []);
-    for (const d of m || []) devoirs.push({ ...d, outil: o });
-    documents.push(...await documentsDe(o));
-  }));
-  return { devoirs, documents, dossiers: await dossiersDe(), cours: await coursDe() };
+  const documents = [];
+  await Promise.all(OUTILS.map(async o => { documents.push(...await documentsDe(o)); }));
+  return { documents, dossiers: await dossiersDe(), cours: await coursDe() };
 }
 async function chargerProf() {
-  const devoirs = [], documents = [];
-  await Promise.all(OUTILS.map(async o => {
-    for (const d of (await API.modelesProf(o).catch(() => [])) || []) devoirs.push({ ...d, outil: o });
-    documents.push(...await documentsDe(o));
-  }));
-  return { devoirs, documents, dossiers: await dossiersDe() };
+  const documents = [];
+  await Promise.all(OUTILS.map(async o => { documents.push(...await documentsDe(o)); }));
+  return { documents, dossiers: await dossiersDe() };
 }
 const parMaj = (a, b) => new Date(b.maj) - new Date(a.maj);
 function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers }) {
@@ -96,17 +89,6 @@ function DocumentsRanges({ docs, dossiers, vide, actions }) {
   </div>;
 }
 
-function LigneDevoir({ d }) {
-  const st = etatDevoirEleve(d), retard = enRetard(d) && st !== 'corrige';
-  return <li className="gr-doc-ligne" data-devoir-doc={d.id}>
-    <span className="gr-doc-icone" aria-hidden="true">{ICONE[d.outil]}</span>
-    <span className="gr-doc-titre"><b>{d.titre}</b> <span className="gr-note">{NOM_OUTIL[d.outil]}{d.auteur ? ` · ${d.auteur}` : ''}</span>
-      {d.echeance && <span className="gr-note" style={{ color: retard ? '#b91c1c' : undefined }}> · à rendre pour le {dateHeure(d.echeance)}{retard ? ' (en retard)' : ''}</span>}
-      {d.niveau && <span className="gr-note"> · {d.niveau}</span>}</span>
-    <span className="gr-etat-devoir" style={{ borderColor: COULEUR[st], color: COULEUR[st] }}>{LIBELLE[st]}</span>
-    <button onClick={() => aller(d.outil, d.copie)} style={stylePetitBouton(st === 'afaire' || st === 'renvoye', '#6366f1')}>{d.copie ? 'Ouvrir' : 'Commencer'}</button>
-  </li>;
-}
 
 // Un devoir de « Ma classe » : consigne, documents (lire / ma copie / document commun), retour du professeur, bouton pour rendre
 function CarteDevoir({ d, onRecharger }) {
@@ -228,16 +210,14 @@ export function SimulationMesDocuments() {
   const cours = data.cours || [];
   const coursAFaire = cours.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
   const coursRendus = cours.filter(d => ['rendu', 'corrige'].includes(etatDevoirEleve(d))).sort((a, b) => new Date(b.rendu_le) - new Date(a.rendu_le));
-  const afaire = data.devoirs.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
   const mesDocs = data.documents.filter(f => f.moi_proprio).sort(parMaj), partages = data.documents.filter(f => !f.moi_proprio).sort(parMaj);
-  const rendus = data.devoirs.filter(d => ['rendu', 'corrige'].includes(etatDevoirEleve(d))).sort((a, b) => new Date(b.rendu_le) - new Date(a.rendu_le));
   return (
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
       <h2 style={{ margin: '0 0 8px' }}>📂 Mes documents</h2>
       {eleve && <>
-        <h3 className="gr-titre-bloc">📝 À faire {afaire.length + coursAFaire.length > 0 && <span className="gr-note">({afaire.length + coursAFaire.length})</span>}</h3>
-        {afaire.length + coursAFaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment. 🎉</p> : <ul className="gr-doc-liste" data-afaire="1">{coursAFaire.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}{afaire.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul>}
-        {rendus.length + coursRendus.length > 0 && <><h3 className="gr-titre-bloc">✔ Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}{rendus.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul></>}
+        <h3 className="gr-titre-bloc">📝 À faire {coursAFaire.length > 0 && <span className="gr-note">({coursAFaire.length})</span>}</h3>
+        {coursAFaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment. 🎉</p> : <ul className="gr-doc-liste" data-afaire="1">{coursAFaire.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul>}
+        {coursRendus.length > 0 && <><h3 className="gr-titre-bloc">✔ Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
         <h3 className="gr-titre-bloc">📁 Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/>}
@@ -251,13 +231,6 @@ export function SimulationMesDocuments() {
         {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
         <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={stylePetitBouton(false, '#475569')}>{ICONE[o]} {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
-        <h3 className="gr-titre-bloc">📤 Mes devoirs déposés</h3>
-        {data.devoirs.length === 0 ? <p className="gr-note">Aucun devoir déposé pour le moment. Construisez un document dans un outil puis « Déposer comme modèle ».</p> :
-          <ul className="gr-doc-liste" data-devoirs-prof="1">{data.devoirs.sort((a, b) => new Date(b.cree_le) - new Date(a.cree_le)).map(d => <li key={d.id} className="gr-doc-ligne">
-            <span className="gr-doc-icone" aria-hidden="true">{ICONE[d.outil]}</span>
-            <span className="gr-doc-titre"><b>{d.titre}</b> <span className="gr-note">{d.classe_nom} · {d.rendus} rendu{d.rendus > 1 ? 's' : ''} sur {d.eleves} élève{d.eleves > 1 ? 's' : ''}{d.echeance ? ` · à rendre pour le ${dateHeure(d.echeance)}` : ''}</span></span>
-            <button onClick={() => aller(d.outil, null)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir le suivi</button></li>)}</ul>}
-        <p className="gr-note">« Ouvrir le suivi » vous amène dans l’outil : « Modèles pour mes classes » → « Suivi des élèves ».</p>
       </>}
     </div>
   );

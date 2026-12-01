@@ -9,7 +9,6 @@ import { imprimerPage, enteteImpression, tableHtml, MSG_FENETRE_BLOQUEE, echappe
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
-import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
@@ -34,30 +33,8 @@ const COULEURS_MODELES = ['#0891b2', '#7c3aed', '#be185d'];   // modèles 2, 3 e
 const NB_MODELES_SUP = 3;
 const COULEURS_COURBES = [BLEU, '#0f766e', '#be185d', '#a16207', '#4338ca'];   // courbe principale, puis les courbes ajoutées
 
-// Exemples (mesures fictives, bruit réaliste) pour essayer l'outil
-const EXEMPLES = {
-  beer: { nom: 'Étalonnage au spectrophotomètre (loi de Beer-Lambert)', colonnes: [{ nom: 'C', unite: 'mmol/L' }, { nom: 'A', unite: '' }],
-    lignes: [['0,050', '0,112'], ['0,100', '0,218'], ['0,200', '0,447'], ['0,300', '0,655'], ['0,400', '0,884']], modele: 'proportionnel' },
-  condo: { nom: 'Décharge d’un condensateur (avec une colonne calculée ln U)', colonnes: [{ nom: 't', unite: 's' }, { nom: 'U', unite: 'V' }, { nom: 'lnU', unite: '', formule: 'ln(U)' }],
-    lignes: [['0,0', '6,00'], ['0,5', '3,62'], ['1,0', '2,16'], ['1,5', '1,29'], ['2,0', '0,82'], ['2,5', '0,52'], ['3,0', '0,27'], ['3,5', '0,16'], ['4,0', '0,13']], modele: 'exponentielle' },
-  chute: { nom: 'Chute libre (position en fonction du temps)', colonnes: [{ nom: 't', unite: 's' }, { nom: 'z', unite: 'm' }],
-    lignes: [['0,1', '0,045'], ['0,2', '0,201'], ['0,3', '0,452'], ['0,4', '0,775'], ['0,5', '1,223'], ['0,6', '1,767']], modele: 'parabole' },
-  titrage: { nom: 'Titrage pH-métrique et conductimétrique (deux courbes, deux axes)', colonnes: [{ nom: 'V', unite: 'mL' }, { nom: 'pH', unite: '' }, { nom: 'σ', unite: 'mS/cm' }],
-    lignes: [['0', '1,00', '42,6'], ['2', '1,18', '30,5'], ['4', '1,37', '21,9'], ['6', '1,60', '15,4'], ['8', '1,95', '10,3'], ['9', '2,28', '8,2'], ['9,5', '2,59', '7,2'],
-      ['10', '7,00', '6,3'], ['10,5', '11,39', '6,8'], ['11', '11,68', '7,2'], ['12', '11,96', '8,0'], ['14', '12,22', '9,4']], modele: 'aucun',
-    courbes: [{ iy: 2, place: 'd', mode: 'segments', pts: true }], modeP: 'segments' },
-  titrage2: { nom: 'Titrage conductimétrique : conductivité corrigée de la dilution et deux droites', colonnes: [{ nom: 'V', unite: 'mL' }, { nom: 'σ', unite: 'mS/cm' }, { nom: 'σcorr', unite: 'mS/cm', formule: 'σ*(20+V)/20' }],
-    lignes: [['0', '5,99'], ['2', '4,93'], ['4', '3,99'], ['6', '3,22'], ['8', '2,54'], ['9', '2,30'], ['10', '2,11'], ['11', '2,27'], ['12', '2,46'], ['14', '2,83'], ['16', '3,18'], ['18', '3,48'], ['20', '3,72']],
-    modele: 'affine', iy: 2, bmin: '0', bmax: '8', sup: [{ modele: 'affine', bmin: '12', bmax: '20' }] },
-  titrage3: { nom: 'Dosage conductimétrique : σ et σ corrigée de la dilution, chacune avec ses deux droites', colonnes: [{ nom: 'V', unite: 'mL' }, { nom: 'σ', unite: 'mS/cm' }, { nom: 'σcorr', unite: 'mS/cm', formule: 'σ*(20+V)/20' }],
-    lignes: [['0', '5,99'], ['2', '4,93'], ['4', '3,99'], ['6', '3,22'], ['8', '2,54'], ['9', '2,30'], ['10', '2,11'], ['11', '2,27'], ['12', '2,46'], ['14', '2,83'], ['16', '3,18'], ['18', '3,48'], ['20', '3,72']],
-    modele: 'affine', iy: 1, bmin: '0', bmax: '8', sup: [{ modele: 'affine', bmin: '12', bmax: '20' }],
-    courbes: [{ iy: 2, place: 'g', mode: 'nuage', pts: true, mo: true, ms: [{ modele: 'affine', bmin: '0', bmax: '8' }, { modele: 'affine', bmin: '12', bmax: '20' }] }] },
-};
-// Les exemples ne sont plus proposés aux utilisateurs ; ils restent pour les essais automatiques (clé « paillasse-exemples » dans le navigateur)
-const EXEMPLES_VISIBLES = (() => { try { return window.localStorage.getItem('paillasse-exemples') === '1'; } catch { return false; } })();
 const VIDE = { colonnes: [{ nom: 'x', unite: '' }, { nom: 'y', unite: '' }], lignes: Array.from({ length: 6 }, () => ['', '']), modele: 'aucun' };
-const DEPART = EXEMPLES_VISIBLES ? EXEMPLES.beer : VIDE;   // départ : données vides (sauf mode test)
+const DEPART = VIDE;   // départ : données vides
 const MODELES = [['aucun', 'Aucun modèle'], ['proportionnel', 'Proportionnel'], ['affine', 'Affine'], ['parabole', 'Parabole'], ['exponentielle', 'Exponentielle'], ['exponentielle-asymptote', 'Expo. avec asymptote']];
 
 const nomAxe = c => c.unite ? `${c.nom} (${c.unite})` : c.nom;
@@ -771,7 +748,6 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
     return { colonnes: [...e.colonnes, calculee ? { nom, unite: '', formule: '' } : { nom, unite: '' }], lignes: e.lignes.map(l => [...l, '']) };
   });
   const supprimerColonne = j => maj(e => ({ colonnes: e.colonnes.filter((_, a) => a !== j), lignes: e.lignes.map(l => l.filter((_, a) => a !== j)), ix: 0, iy: Math.min(1, e.colonnes.length - 2), iu: -1, modele: 'aucun', courbes: [], bmin: '', bmax: '', sup: [] }));
-  const charger = ex => maj(() => departDe(ex));
   const utiliserDonnees = lu => { setOuvert(o => ({ ...o, import: false })); setManuel(true); maj(() => ({ colonnes: lu.colonnes, lignes: lu.brutes, ix: 0, iy: Math.min(1, lu.colonnes.length - 1), iu: -1, modele: 'aucun', yEch: '', logx: false, logy: false, courbes: [], bmin: '', bmax: '', sup: [] })); };
   const donneesVides = !lignes.some(r => r.some(x => String(x ?? '').trim() !== ''));
   const nouvellesDonnees = () => { if (!donneesVides && !window.confirm('Effacer le tableau et le graphique actuels pour repartir de données vides ? (Vous pourrez annuler avec « ↶ Annuler ».)')) return; setManuel(false); setOuvert(o => ({ ...o, import: false })); maj(() => departDe(VIDE)); };
@@ -808,7 +784,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
     <div className={'gr-racine' + (plein ? ' mo-plein' : '')} ref={racineRef} style={{ ...cardStyle, textAlign: 'left' }} onKeyDown={ev => surToucheHistorique(h, ev)}>
       <div className="mo-entete">{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></div>
       <div className="tb-menus" role="menubar" aria-label="Menus du grapheur">
-        <Menu nom="Fichier" icone="📁" aide="Importer des données, enregistrer, imprimer, exemples">
+        <Menu nom="Fichier" icone="📁" aide="Importer des données, enregistrer, imprimer">
           <Item ic="📂" t="Coller des données ou charger un fichier…" onClick={() => setOuvert(o => ({ ...o, import: true }))}/>
           <Item ic="☐" t="Nouvelles données (tout effacer)" onClick={nouvellesDonnees}/>
           <Titre t="Enregistrer et exporter"/>
@@ -817,8 +793,6 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <Item ic="⧉" t="Copier pour un tableur" onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }}/>
           <Item ic="🖼" t="Image du graphique (PNG)" onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))}/>
           <Item ic="🖨" t="Imprimer le rapport (graphique, résultats, tableau)" onClick={imprimerRapport}/>
-          {EXEMPLES_VISIBLES && <><Titre t="Exemples (mode test)"/>
-          {Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => charger(EXEMPLES[k])}/>)}</>}
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, échelles logarithmiques">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
@@ -1009,18 +983,18 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
 }
 
 // Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte (« Mon grapheur », visible de son professeur)
-function GrapheurLocal({ eleve, prof, onOuvrir }) {
+function GrapheurLocal({ eleve, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(DEPART));
   const statut = useSauvegardePrincipal(etat, eleve);
-  return <GrapheurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="grapheur" etatCourant={etat}/> : eleve ? <>
+  return <GrapheurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>
-    <BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/>
   </> : null}/>;
 }
 // Fenêtre partagée : état gardé sur le serveur, modifié à plusieurs
 function GrapheurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/><BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
+  useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
+  const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du grapheur…' : 'Ce grapheur n’est pas disponible.'}</div></div>;
   return <CadreDevoir meta={meta} statut={statut} outil="grapheur"><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
 }
@@ -1030,5 +1004,5 @@ export function SimulationGrapheur() {
   useEffect(() => { effacerOuverture(); }, []);
   const { id, ouvrir, indispo } = useDocumentCourant('grapheur', connecte, demande, CLE_OUTIL, () => departDe(DEPART));
   if (connecte && !indispo) return id ? <GrapheurPartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
-  return <GrapheurLocal eleve={eleve} prof={prof} onOuvrir={ouvrir}/>;
+  return <GrapheurLocal eleve={eleve} onOuvrir={ouvrir}/>;
 }

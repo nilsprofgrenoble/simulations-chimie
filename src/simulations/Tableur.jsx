@@ -7,7 +7,6 @@ import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
-import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, API } from "../grapheurClasse";
 import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre, notationScientifique,
@@ -62,36 +61,6 @@ function Deroulant({ etiquette, titre, children }) {
 const Pastilles = ({ couleurs, onChoix, titre }) => <div className="tb-pastilles" role="group" aria-label={titre}>
   {couleurs.map(c => <button type="button" key={c} className="tb-pastille" style={{ background: c }} aria-label={`${titre} ${c}`} title={c} onClick={() => onChoix(c)}/>)}
 </div>;
-
-const cel = (...ts) => ts;   // lisibilité des exemples
-function depuisExemple(lignes, nl = 30, nc = 8, entetes = []) {
-  const c = {}, f = {};
-  lignes.forEach((r, l) => r.forEach((t, k) => { if (t !== '' && t !== undefined) c[adresse(k, l)] = t; }));
-  for (const [c1, l1, c2, l2] of entetes) for (let l = l1; l <= l2; l++) for (let k = c1; k <= c2; k++) f[adresse(k, l)] = l === l1 ? { b: 1, bg: '#dbeafe', al: 'c', bd: 'hbgd' } : { bd: 'hbgd' };
-  return { c, f, nl, nc, cs: 0 };
-}
-const EXEMPLES_VISIBLES = (() => { try { return window.localStorage.getItem('paillasse-exemples') === '1'; } catch { return false; } })();   // exemples cachés aux utilisateurs, gardés pour les essais automatiques
-const EXEMPLES = {
-  etalonnage: { nom: 'Étalonnage : régression, modèle et écarts', etat: () => depuisExemple([
-    cel('C (mmol/L)', 'A', 'A modèle', 'Écart', '', 'Régression linéaire', ''),
-    cel('0,050', '0,112', '=$G$2*A2+$G$3', '=B2-C2', '', 'pente', '=PENTE(B2:B6;A2:A6)'),
-    cel('0,100', '0,218', '=$G$2*A3+$G$3', '=B3-C3', '', 'ordonnée à l’origine', '=ORDONNEE(B2:B6;A2:A6)'),
-    cel('0,200', '0,447', '=$G$2*A4+$G$3', '=B4-C4', '', 'R²', '=COEFDETERM(B2:B6;A2:A6)'),
-    cel('0,300', '0,655', '=$G$2*A5+$G$3', '=B5-C5', '', 'écart-type des écarts', '=ECARTYPE(D2:D6)'),
-    cel('0,400', '0,884', '=$G$2*A6+$G$3', '=B6-C6'),
-  ], 30, 8, [[0, 0, 3, 5]]) },
-  repetees: { nom: 'Mesures répétées : moyenne, écart-type, incertitude de type A', etat: () => depuisExemple([
-    cel('V (mL)', '', 'Grandeur', 'Valeur'),
-    cel('10,02', '', 'moyenne', '=MOYENNE(A2:A9)'),
-    cel('10,05', '', 'écart-type expérimental s', '=ECARTYPE(A2:A9)'),
-    cel('9,98', '', 'nombre de mesures n', '=NB(A2:A9)'),
-    cel('10,03', '', 'u(moyenne) = s/√n', '=D3/RACINE(D4)'),
-    cel('10,01', '', 'plus petite / plus grande', '=MIN(A2:A9)', '=MAX(A2:A9)'),
-    cel('10,04', '', 'Hypothèses : mesures indépendantes, faites dans les mêmes conditions, dispersion due au seul hasard (incertitude de type A).'),
-    cel('9,99'),
-    cel('10,02'),
-  ], 30, 8, [[0, 0, 0, 8], [2, 0, 4, 5]]) },
-};
 
 // ── Aides de saisie ────────────────────────────────────────────────────────────────────────────
 
@@ -622,12 +591,10 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
       <div className="mo-entete">{entete}</div>
       <div className="tb-menus" role="menubar" aria-label="Menus du tableur">
-        <Menu nom="Fichier" icone="📁" aide="Importer, exporter, imprimer, exemples">
+        <Menu nom="Fichier" icone="📁" aide="Importer, exporter, imprimer">
           <Item ic="📂" t={occupeImport ? 'Lecture du fichier…' : 'Importer un fichier (Excel, LibreOffice, CSV)…'} off={occupeImport} onClick={() => fichierRef.current && fichierRef.current.click()}/>
           <Item ic="⬇" t="Télécharger en CSV" onClick={telechargerCSV}/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
-          {EXEMPLES_VISIBLES && <Titre t="Exemples (mode test)"/>}
-          {EXEMPLES_VISIBLES && Object.entries(EXEMPLES).map(([k, ex]) => <Item key={k} ic="▤" t={ex.nom} onClick={() => { setEtat(() => EXEMPLES[k].etat()); setSel({ c: 0, l: 0 }); setAncre({ c: 0, l: 0 }); }}/>)}
           <Titre t="Cet onglet"/>
           <Item ic="🗑" t="Vider cet onglet" onClick={toutEffacer}/>
         </Menu>
@@ -811,17 +778,17 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
 }
 
 // Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte
-function TableurLocal({ eleve, prof, onOuvrir }) {
+function TableurLocal({ eleve, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, vide());
   const statut = useSauvegardePrincipal(etat, eleve, 'tableur');
-  return <TableurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={prof ? <BarreModeles outil="tableur" etatCourant={etat}/> : eleve ? <>
+  return <TableurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="tableur"/>
-    <BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/>
   </> : null}/>;
 }
 function TableurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
-  const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/><BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
+  useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
+  const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
   return <CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
 }
@@ -831,5 +798,5 @@ export function SimulationTableur() {
   useEffect(() => { effacerOuverture(); }, []);
   const { id, ouvrir, indispo } = useDocumentCourant('tableur', connecte, demande, CLE_OUTIL, vide);
   if (connecte && !indispo) return id ? <TableurPartage key={id} id={id} onOuvrir={ouvrir}/> : <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Ouverture de votre document…</div></div>;
-  return <TableurLocal eleve={eleve} prof={prof} onOuvrir={ouvrir}/>;
+  return <TableurLocal eleve={eleve} onOuvrir={ouvrir}/>;
 }
