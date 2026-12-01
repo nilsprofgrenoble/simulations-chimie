@@ -5,8 +5,9 @@
 //  la touche d'accent se change avec la variable CSS --ia.
 //  Pour ajouter une icône : ajouter une entrée dans ICONES (viewBox 24×24, classe "a" = remplissage d'accent) et, si besoin, dans EMOJIS.
 // ═══════════════════════════════════════════════════════════════════════════
+import { ICONES_PSEUDOS, EMOJIS_PSEUDOS } from './pictosPseudos.js';
 const C = (t) => t; // (lisibilité) marqueur de contenu SVG
-const ICONES = {
+const ICONES_BASE = {
   compass: C('<circle cx="12" cy="12" r="9"/><path class="a" d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/>'),
   search: C('<circle class="a" cx="10.5" cy="10.5" r="6.5"/><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'),
   target: C('<circle cx="12" cy="12" r="9"/><circle class="a" cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
@@ -119,8 +120,11 @@ const ICONES = {
   chat: C('<path class="a" d="M4 5h16v11H9l-5 4z"/><path d="M4 5h16v11H9l-5 4z"/>'),
   empty: C('<circle cx="12" cy="12" r="9" opacity=".45"/>'),
 };
+// + les pictogrammes des pseudos (src/pictosPseudos.js)
+const ICONES = { ...ICONES_PSEUDOS, ...ICONES_BASE };
 // Emoji → pictogramme. Les emojis absents de cette table restent affichés tels quels (migration progressive).
 const EMOJIS = {
+  ...EMOJIS_PSEUDOS,
   '⚗': 'flask', '🧪': 'testtube', '💊': 'pill', '⚡': 'bolt', '🔵': 'drop', '⚙': 'gear', '📈': 'chartup', '❄': 'snow', '💡': 'bulb', '📊': 'bars',
   '🌈': 'spectrum', '📐': 'ruler', '💉': 'syringe', '🔥': 'flame', '🧲': 'magnet', '🎨': 'palette', '📡': 'signal', '🎯': 'target', '🚰': 'tap',
   '🌊': 'wave', '⚖': 'scale', '💦': 'drops', '🧊': 'cube', '🧱': 'bricks', '🫖': 'kettle', '⏱': 'stopwatch', '📉': 'chartdown', '🔬': 'microscope',

@@ -1,4 +1,4 @@
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 import { useState, useEffect } from "react";
 import { rest, useSession } from "../serveur";
 import { pseudo, pseudoValide, propositions } from "../classe";
@@ -104,7 +104,7 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
       {etab && !monPseudo && <p className="mp-sous" style={{ marginBottom: 6 }}>Ensuite, tu pourras cocher « Apparaître dans le classement public » juste en dessous.</p>}
       <ChoixDomaine valeur={domaine} disabled={occupe && !apercu} onChange={d => { setDomaine(d); setIdees(propositions(4, Math.random, [], d)); }} />
       <div className="mp-idees">
-        {idees.map(([a, n]) => { const p = pseudo(a, n); return <button key={`${a}-${n}`} type="button" className="mp-idee" disabled={occupe && !apercu} onClick={() => choisir(a, n)}><span aria-hidden="true">{p.icone}</span> {p.texte}</button>; })}
+        {idees.map(([a, n]) => { const p = pseudo(a, n); return <button key={`${a}-${n}`} type="button" className="mp-idee" disabled={occupe && !apercu} onClick={() => choisir(a, n)}><span aria-hidden="true"><Emo e={p.icone}/></span>{p.texte}</button>; })}
       </div>
       <button type="button" className="mp-lien" onClick={() => setIdees(propositions(4, Math.random, [], domaine))}><Pic n="puzzle"/>D’autres idées</button>
       {monPseudo && <>{' · '}<button type="button" className="mp-lien" onClick={() => setChange(false)}>Garder mon pseudo</button></>}
@@ -118,7 +118,7 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
       {!monPseudo || change ? choixPseudo : (
         <>
           <div className="mp-pseudo">
-            <span className="mp-ico" aria-hidden="true">{monPseudo.icone}</span>
+            <span className="mp-ico" aria-hidden="true" style={{ '--ia': '#fff' }}><Emo e={monPseudo.icone} t={30}/></span>
             <b>{monPseudo.texte}</b>
             <button type="button" className="mp-lien" onClick={() => { setIdees(propositions(4, Math.random, [], domaine)); setChange(true); }}>Changer</button>
           </div>
