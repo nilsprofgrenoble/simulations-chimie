@@ -995,10 +995,12 @@ export default function App() {
       if (id !== 82) { u.searchParams.delete('chap'); u.searchParams.delete('depuis'); }
       if (extra && extra.chap) { u.searchParams.set('chap', extra.chap); if (extra.depuis) u.searchParams.set('depuis', extra.depuis); else u.searchParams.delete('depuis'); }
       if (duDevoir) u.searchParams.set('devoir', '1'); else u.searchParams.delete('devoir');
-      if (id !== activeId && !EN_RECOLTE) window.history.pushState(null, '', u.toString());
+      // d'un chapitre à un autre : même page (82) mais autre adresse → étape d'historique et page rechargée
+      const autreChap = id === 82 && activeId === 82 && u.searchParams.get('chap') !== new URL(window.location.href).searchParams.get('chap');
+      if ((id !== activeId || autreChap) && !EN_RECOLTE) window.history.pushState(null, '', u.toString());
       else window.history.replaceState(null, '', u.toString());
     } catch { /* adresse non modifiable */ }
-    if (viaCode) setOuvertureCode(n => n + 1);
+    if (viaCode || (id === 82 && activeId === 82)) setOuvertureCode(n => n + 1);
     setActiveId(id);
   }
 
