@@ -10,8 +10,8 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, Curseur, LigneMesure, ARetenir, fmt, lireNombre, proche, IndiceDefi } from "../commun";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
-import { FGantsCrochets, FViscosite, FEcoulement, F3ITT, FASE, FCombinaison } from "./EpaissSchemas";
-import { SceneMoleculaire, ProfilVitesse, LegendeScene, IconeGant, IconeCrochet, IconeParticule, IconePigment } from "./EpaisseursScene";
+import { FGants, FViscosite, FEcoulement, F3ITT, FASE, FCombinaison } from "./EpaissSchemas";
+import { SceneMoleculaire, ProfilVitesse, LegendeScene, IconeGant, IconeParticule, IconePigment } from "./EpaisseursScene";
 import {
   PARAMS, ZONES, zoneDeGradient,
   lambdaStatio, cinetiqueReseau, etaStatio, etaInstantane,
@@ -183,16 +183,15 @@ function AtelierMotifs({ montages, setMontages }) {
 }
 
 // ---------------------------------------------------------------------------
-// Panneau « gants et crochets » : qui peut interagir avec qui ?
+// Panneau « les gants » (groupes hydrophobes) : qui peut s’accrocher à qui ?
 // ---------------------------------------------------------------------------
 
 function PanneauLiaisons() {
   const [groupe, setGroupe] = useState(null);
   const textes = {
-    gant: "Le gant peut attraper une particule de latex, le liant (liaison associative, forte, difficile à défaire) OU un autre gant (liaison auto-associante, lâche, facile à défaire). Il ne s’accroche pas aux pigments.",
-    crochet: "Le crochet ne s’accroche qu’à un autre crochet (liaison auto-associante, lâche). Dans la convention du TP, il n’a aucune prise sur une particule de latex.",
-    particule: "Une particule de latex (le liant) se fait attraper par les gants (liaison associative). Dans la convention du TP, un crochet n’a aucune prise sur elle.",
-    pigment: "Le pigment (TiO₂) et les charges comme le CaCO₃ ont une surface hydrophile, couverte par le dispersant : c’est lui qui s’accroche au pigment. Les groupes hydrophobes de l’épaississant ne s’y accrochent pas : ils vont vers le latex.",
+    gant: "Un gant est un groupe hydrophobe de l’épaississant (HASE ou HEUR). Il peut s’accrocher à une particule de latex, le liant (liaison associative), ou à un autre groupe hydrophobe (liaison auto-associante). Ces liaisons physiques sont réversibles. Il ne s’accroche pas, en général, aux pigments.",
+    particule: "Une particule de latex (le liant) a une surface hydrophobe : les gants s’y accrochent (liaison associative). Elle offre de nombreux points d’accroche, c’est pourquoi elle joue un rôle central dans le réseau d’un épaississant associatif. Sans latex, l’épaississant seul épaissit peu.",
+    pigment: "Le pigment (TiO₂) et les charges comme le CaCO₃ ont une surface hydrophile, couverte par le dispersant : c’est lui qui s’accroche au pigment. Les groupes hydrophobes de l’épaississant vont surtout vers le latex.",
   };
   const carte = (titre, icone, cle) => (
     <button type="button" aria-pressed={groupe === cle} onClick={() => setGroupe(cle)} style={{
@@ -206,16 +205,15 @@ function PanneauLiaisons() {
   return (
     <div style={{ ...styleBoite, marginTop: 10 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "stretch" }}>
-        {carte("Gant de baseball", <IconeGant />, "gant")}
-        {carte("Crochet", <IconeCrochet />, "crochet")}
+        {carte("Gant : groupe hydrophobe", <IconeGant />, "gant")}
         {carte("Particule de latex (liant)", <IconeParticule />, "particule")}
         {carte("Pigment (TiO₂)", <IconePigment />, "pigment")}
       </div>
       <div style={{ marginTop: 8, padding: 8, background: "#eff6ff", borderRadius: 8, fontSize: 13.5, color: KIT.txt }}>
-        {groupe ? textes[groupe] : "Tape un groupe hydrophobe, une particule de latex ou un pigment pour voir avec quoi il peut interagir."}
+        {groupe ? textes[groupe] : "Tape un gant, une particule de latex ou un pigment pour voir qui peut s’accrocher à qui."}
       </div>
       <div style={{ marginTop: 6, fontSize: 12, color: KIT.txt2 }}>
-        Convention du TP : elle simplifie une réalité plus nuancée (voir les hypothèses de travail en fin de parcours).
+        Dessin schématique : un gant représente un groupe hydrophobe (une chaîne en porte plusieurs ; voir les hypothèses de travail en fin de parcours).
       </div>
     </div>
   );
@@ -695,7 +693,7 @@ function VoletDefi({ onValide }) {
   const indices = {
     q1: "Repère les mots d’architecture : « alcali-gonflable », « acrylique associatif », « polyuréthane ». Le profil annoncé (« newtonien », « pseudoplastique ») décrit le produit, pas sa famille.",
     q2: "Compare les deux viscosités du tableau : une viscosité qui ne change pas quand γ̇ augmente est celle d’un produit newtonien ; une viscosité qui baisse nettement, celle d’un produit rhéofluidifiant.",
-    q4: "Un polymère sans modification hydrophobe ne peut faire aucune liaison associative. Dans la convention du TP : le gant tient le latex et s’accroche aussi aux autres gants ; le crochet ne s’accroche qu’à un autre crochet.",
+    q4: "Un polymère sans modification hydrophobe ne peut faire aucune liaison associative. Les groupes hydrophobes (HASE, HEUR) s’accrochent au latex et entre eux ; le pigment porte son dispersant.",
   };
   const blocQcm = (cle, q) => (
     <div style={{ marginBottom: 14 }}>
@@ -775,7 +773,7 @@ function Hypotheses() {
   return (
     <ul style={{ margin: "6px 0", paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li>Milieu (eau + polymère hors réseau) traité newtonien : η<sub>inf</sub> = {fmt(PARAMS.hase.etaInf, 0)} mPa·s.</li>
-      <li>Notre Thixol 53 L (HASE) : tout le réseau auto-associé est résumé dans un paramètre de structure λ,
+      <li>Notre Thixol 53 L (HASE) : tout le réseau de liaisons (gant-latex et gant-gant) est résumé dans un paramètre de structure λ,
         avec dλ/dt = (1 − λ)/τ − k·γ̇·λ (cassage rapide, reformation lente : τ = {fmt(PARAMS.hase.tauRec, 0)} s).
         La rhéofluidification et la thixotropie sortent de cette seule équation.</li>
       <li>Le HASE est lui aussi alcali-gonflable : livré à pH acide (pH 3 pour le Thixol), il épaissit à pH 8-9 (fiche). Son effet est multiplié par la fraction ionisée relative à pH 8,5,
@@ -792,13 +790,14 @@ function Hypotheses() {
         (environ 9 000 et 1 500 mPa·s pour le Thixol). Le modèle en reprend l’ordre de grandeur
         (environ 11 000 mPa·s à 1 s⁻¹ et 1 500 mPa·s à 100 s⁻¹) et le rapport de 6 à 7. La conversion tr/min → s⁻¹
         dépend du mobile et de la géométrie : ce n’est pas une équivalence exacte, la courbe n’est pas un ajustement des mesures.</li>
-      <li>Gants et crochets : c’est la convention de dessin du TP. Le Thixol (HASE) est dessiné avec des crochets (liaisons auto-associantes seulement),
-        le Coapur (HEUR) avec des gants (liaisons associatives avec les particules de latex, auto-associantes entre gants).
-        En réalité, les groupes hydrophobes du HASE s’adsorbent eux aussi sur le latex : interdire cette liaison aux crochets est une simplification pédagogique.</li>
-      <li>Le liant (bleu) est un latex : une dispersion aqueuse (on dit aussi émulsion) de très petites particules de polymère. Les groupes hydrophobes d’un HEUR s’adsorbent sur ces particules, et s’associent aussi entre eux (micelles « en fleur » à forte concentration) :
+      <li>Gants : un gant est un groupe hydrophobe. Dans un HASE comme dans un HEUR, ces groupes s’accrochent à une particule de latex (liaison associative) ou à un autre groupe hydrophobe (liaison auto-associante).
+        Les deux familles diffèrent par l’architecture (HASE : chaîne acrylique ionisable portant des groupes répartis le long de la chaîne ; HEUR : chaîne polyéthoxylée non ionique avec un groupe à chaque bout)
+        et, dans ce modèle, par la cinétique du réseau, lue sur les fiches de nos deux produits. Dessin simplifié : on place les gants aux bouts des chaînes pour les deux familles, et l’on dessine des gants qui s’accrochent entre eux (toujours pour le HASE, à dose forte pour le HEUR).
+        Une liaison gant-gant est supposée plus lâche qu’une liaison gant-latex : c’est une tendance générale, pas une règle.</li>
+      <li>Le liant (bleu) est un latex : une dispersion aqueuse (on dit aussi émulsion) de très petites particules de polymère. Les groupes hydrophobes d’un HASE ou d’un HEUR s’adsorbent sur ces particules, et s’associent aussi entre eux (micelles « en fleur » à forte concentration) :
         ce sont ces liaisons qui forment le réseau. Sans latex, un HEUR seul dans l’eau n’épaissit que faiblement : c’est le latex qui multiplie les points d’accroche.
-        Dans la scène du HEUR, les particules de latex sont dessinées plus grosses que dans les autres scènes, pour qu’on voie les gants, et en petit nombre ; dans les autres scènes, le latex est un simple décor, hors échelle.</li>
-      <li>Pigments et charges (TiO₂, CaCO₃, en rouge) : leur surface est hydrophile et couverte de dispersant, qui s’y accroche. Ils ne sont pas des partenaires des groupes hydrophobes de l’épaississant dans ce modèle ; ils donnent surtout à la peinture sa viscosité de base et son pouvoir couvrant. La scène du HEUR les entoure de pointillés pour figurer le dispersant (non détaillé). Certaines charges font exception (les faces du talc sont naturellement hydrophobes) : le modèle les ignore.</li>
+        Dans les scènes du HASE et du HEUR, les particules de latex sont dessinées plus grosses et en petit nombre, pour qu’on voie les gants ; dans la scène de l’ASE, le latex est un simple décor, hors échelle.</li>
+      <li>Pigments et charges (TiO₂, CaCO₃, en rouge) : leur surface est hydrophile et couverte de dispersant, qui s’y accroche. Ils ne sont pas des partenaires des groupes hydrophobes de l’épaississant dans ce modèle ; ils donnent surtout à la peinture sa viscosité de base et son pouvoir couvrant. Les scènes du HASE et du HEUR les entourent de pointillés pour figurer le dispersant (non détaillé). Certaines charges font exception (les faces du talc sont naturellement hydrophobes) : le modèle les ignore.</li>
       <li>Courbe d’écoulement : τ = η × γ̇ avec η la viscosité en régime permanent du modèle (axes linéaires).</li>
       <li>Atelier du formulateur : les effets du Thixol et du Coapur sont supposés s’additionner (les fiches disent seulement qu’ils se combinent bien)
         et proportionnels aux doses. Les courbes de référence correspondent à {fmt(DOSES_REF.thixol, 1)} % de Thixol et {fmt(DOSES_REF.coapur, 1)} % de Coapur secs sur la formule ;
@@ -812,7 +811,7 @@ function Hypotheses() {
       <li>Rampe : chaque gradient est maintenu 0,8 s. Test 3ITT : 20 s à 1 s⁻¹, 20 s à 256 s⁻¹, 80 s à 1 s⁻¹.</li>
       <li>Agitation thermique (mouvement brownien) : les particules de latex et les pigments bougent au hasard autour de leur position, de façon schématique (ce n’est pas une simulation physique).
         Elle existe à tout gradient et n’est pas liée à l’écoulement : la scène moléculaire ne représente pas le sens ni la vitesse du cisaillement, seulement l’état des liaisons. Le gradient de vitesse est illustré à part, par le schéma de deux plaques (la longueur des flèches grandit avec γ̇ en échelle comprimée : seule la tendance est exacte).
-        Les chaînes d’épaississant, les gants et les crochets ne sont pas animés. Le bouton permet d’arrêter l’animation.</li>
+        Les chaînes d’épaississant et les gants ne sont pas animés. Le bouton permet d’arrêter l’animation.</li>
       <li>Vue « eau » : quelques centaines de billes représentent l’eau (il y en a des milliards de milliards dans un pot, et une molécule est environ 300 fois plus petite qu’une particule de latex). Une bille est dite « liée » si elle est dans la bande ambrée autour d’une chaîne.
         Pour l’ASE, la bande s’élargit quand les chaînes se chargent et gonflent : c’est l’augmentation du volume hydrodynamique. Pour le Thixol et le Coapur, la bande représente l’eau piégée dans le réseau, proportionnelle à la fraction de liaisons en place ; c’est une image qualitative, pas un calcul de volume réel.
         Le lien « moins d’eau libre = viscosité plus élevée » est qualitatif (en rhéologie, on parle de fraction volumique effective) ; le pourcentage affiché est un comptage de billes, pas une mesure.</li>
@@ -827,13 +826,12 @@ function Hypotheses() {
 const RETENIR_ESSENTIEL = (
   <>
     <div>« HASE » et « HEUR » sont des familles chimiques. Les profils ci-dessous sont ceux de nos deux produits : pour une autre référence, on lit sa fiche technique.</div>
-    <div><Pic n="hand"/> Liaison associative = gant + particule de latex : forte, difficile à défaire.</div>
-    <div>🪝 Liaison auto-associante = gant + gant ou crochet + crochet : lâche, facile à défaire.
-      Dans la convention du TP, le crochet ne touche jamais une particule de latex.</div>
-    <div>Notre Thixol 53 L (HASE) : surtout des liaisons auto-associantes → η forte à bas gradient,
+    <div><Pic n="hand"/> Liaison associative = gant (groupe hydrophobe) + particule de latex.</div>
+    <div>Liaison auto-associante = gant + gant, en général plus lâche. Le pigment, lui, porte son dispersant.</div>
+    <div>Notre Thixol 53 L (HASE) : réseau de liaisons gant-latex et gant-gant, cassé par le cisaillement et reformé lentement → η forte à bas gradient,
       effondrée à haut gradient, thixotrope.</div>
     <div>Notre Coapur 3025 (HEUR) : liaisons gant-latex tenues → η quasi constante (fluide newtonien : courbe d’écoulement en droite),
-      pas thixotrope à dose normale ; à forte dose, des liaisons auto-associantes le rendent un peu thixotrope.</div>
+      pas thixotrope à dose normale ; à forte dose, des liaisons gant-gant le rendent un peu thixotrope.</div>
     <div>Thixol 53 L pour le bas gradient (pot, mur frais), Coapur 3025 pour le haut gradient (application) : les deux se combinent.</div>
     <div>ASE : pas de modification hydrophobe → épaissit par gonflement après neutralisation (pH 8-9).</div>
   </>
@@ -901,28 +899,27 @@ export function SimulationEpaisseursAssociatifs() {
       },
     },
     {
-      titre: "Gants et crochets",
-      texte: "Les modifications hydrophobes sont dessinées de deux façons dans le TP : comme des gants de baseball " +
-        "ou comme des crochets. Touche chacun dans le panneau pour voir avec quoi il peut interagir, puis réponds.",
+      titre: "Les gants",
+      texte: "Les modifications hydrophobes d’un épaississant associatif sont dessinées comme des gants de baseball. " +
+        "Touche chaque élément du panneau pour voir qui peut s’accrocher à qui, puis réponds.",
       tache: {
         type: "qcm",
-        q: "Un groupe hydrophobe de type crochet peut-il interagir avec une particule de latex ?",
-        options: ["Oui : c’est une liaison associative", "Non : il ne s’associe qu’avec un autre groupe hydrophobe", "Oui, mais seulement à pH 8-9", "Non, il ne peut s’associer avec rien du tout"],
-        bonne: 1,
-        indice: "Teste le gant, le crochet, la particule de latex et le pigment dans le panneau : qui peut attraper qui ?",
-        expl: <>Le crochet ne s’accroche qu’à un autre crochet : ces interactions sont lâches et faciles à défaire.
-          Seuls les gants attrapent les particules de latex (liaison associative, forte). Les pigments, eux, portent leur dispersant.</>,
+        q: "Avec quoi un groupe hydrophobe d’un épaississant associatif peut-il s’associer dans une peinture ?",
+        options: ["Uniquement avec les molécules d’eau", "Avec les pigments (TiO₂), à la place du dispersant", "Avec les particules de latex et avec d’autres groupes hydrophobes", "Avec rien : les groupes hydrophobes sont inertes"],
+        bonne: 2,
+        indice: "Teste le gant, la particule de latex et le pigment dans le panneau : qui peut s’accrocher à qui ?",
+        expl: <>Les groupes hydrophobes fuient l’eau : ils s’accrochent à la surface hydrophobe du latex (liaison associative) ou se regroupent entre eux (liaison auto-associante).
+          Les pigments, eux, portent leur dispersant.</>,
       },
     },
     {
       titre: "Monter le gradient",
-      retenirTitre: "À RETENIR : GANTS ET CROCHETS",
+      retenirTitre: "À RETENIR : LES GANTS",
       retenir: <>
-        <FGantsCrochets/>
-        {puces(<>Un <strong>gant</strong> (modification hydrophobe) peut attraper une <strong>particule de latex</strong> (le liant) : liaison <strong>associative</strong>, forte.</>, <>Gants et crochets peuvent aussi s’accrocher <strong>entre eux</strong> : liaisons <strong>auto-associantes</strong>, lâches et faciles à défaire.</>, <>Un crochet n’a <strong>aucune prise</strong> sur une particule de latex (convention du TP).</>, <>Le <strong>pigment</strong> (TiO₂) n’est pas concerné : c’est le <strong>dispersant</strong> qui s’y accroche.</>)}
+        <FGants/>
+        {puces(<>Un <strong>gant</strong> (modification hydrophobe) peut s’accrocher à une <strong>particule de latex</strong> (le liant) : liaison <strong>associative</strong>.</>, <>Deux gants peuvent aussi s’accrocher <strong>entre eux</strong> : liaison <strong>auto-associante</strong>, en général plus lâche.</>, <>Le <strong>pigment</strong> (TiO₂) n’est pas concerné : c’est le <strong>dispersant</strong> qui s’y accroche.</>)}
       </>,
-      texte: "Voici un zoom sur la peinture. Le Thixol 53 L (HASE) est dessiné avec des crochets : deux crochets s’accrochent comme deux maillons. " +
-        "Le Coapur 3025 (HEUR) est dessiné avec des gants : un gant tient une particule de latex comme un gant de baseball tient une balle. " +
+      texte: "Voici un zoom sur la peinture. Les gants sont les groupes hydrophobes de l’épaississant : un gant tient une particule de latex comme un gant de baseball tient une balle, ou s’accroche à un autre gant. " +
         "Le compteur sous le dessin donne le nombre de liaisons en place. Clique sur « À l’application » (ou monte le curseur au-delà de 1 000 s⁻¹) et regarde ce qui se passe pour chaque produit.",
       tache: {
         type: "action",
@@ -943,7 +940,7 @@ export function SimulationEpaisseursAssociatifs() {
         options: ["Le Coapur 3025 (HEUR)", "Le Thixol 53 L (HASE)", "Les deux également", "Aucun des deux"],
         bonne: 1,
         indice: "Descends le curseur γ̇ sous 0,1 s⁻¹ et compare les viscosités affichées pour chacun des deux produits.",
-        expl: <>À bas gradient, les liaisons entre crochets du Thixol sont toutes en place : la résistance à l’écoulement est forte.
+        expl: <>À bas gradient, les liaisons hydrophobes du Thixol (gant-latex et gant-gant) sont toutes en place : la résistance à l’écoulement est forte.
           Sa fiche l’annonce : « prevents settling and sagging ». Le Coapur offre une viscosité moyenne : il n’est pas fait pour ça.</>,
       },
     },
@@ -1004,7 +1001,7 @@ export function SimulationEpaisseursAssociatifs() {
         options: ["Le Coapur 3025 (HEUR)", "Le Thixol 53 L (HASE)", "Les deux", "Aucun des deux"],
         bonne: 1,
         indice: "Sur la rampe, la descente est-elle superposée à la montée ? Qui doit reformer des liaisons, et à quelle vitesse ?",
-        expl: <>Les liaisons auto-associantes du Thixol cassent à haut gradient et mettent du temps à se reformer :
+        expl: <>Les liaisons hydrophobes du Thixol (gant-latex et gant-gant) cassent à haut gradient et mettent du temps à se reformer :
           la viscosité revient lentement, c’est la thixotropie. La structure du Coapur ne dépend pas du gradient :
           aucune raison d’être thixotrope.</>,
       },

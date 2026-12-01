@@ -2,9 +2,9 @@
 // Principe : UNE image lisible. Les objets sont gros, mélangés dans la même boîte, et la liaison se VOIT :
 //   - HEUR (Coapur) : des chaînes à gants aux deux bouts ; un gant tient une « balle » (particule de latex, le liant) ;
 //     les pigments et charges (TiO₂, CaCO₃, talc) restent passifs : ils portent leur dispersant ;
-//   - HASE (Thixol) : des chaînes à crochets ; deux crochets s’accrochent comme deux maillons ;
+//   - HASE (Thixol) : mêmes gants (groupes hydrophobes), répartis le long de la chaîne ; ils tiennent le latex ou s’accrochent entre eux ;
 //   - ASE : chaîne sans groupe hydrophobe, qui se déploie (charges –) quand on neutralise.
-// Quand le cisaillement casse une liaison, le gant s’éloigne de la particule de latex ou les crochets se séparent.
+// Quand le cisaillement casse une liaison, le gant s’éloigne de la particule de latex ou de l’autre gant.
 // Codes couleurs du séchage de peinture : pigments et charges en rouge, liant (latex) en bleu.
 // Dessin schématique : tailles, nombres et positions sont indicatifs.
 
@@ -19,13 +19,12 @@ const COUL = {
   liant: "#4aa3d8", liantBord: "#2b6ea3",
   chaine: "#475569",
   gant: "#b45309", gantBord: "#7c2d12",
-  crochet: "#7c3aed",
   moins: "#0f766e",
 };
 
 // ---------------------------------------------------------------- géométrie
 
-const S = 1.25; // agrandissement des icônes (gants, crochets) pour rester lisibles sur téléphone
+const S = 1.25; // agrandissement des icônes (gants) pour rester lisibles sur téléphone
 const rad = (d) => d * Math.PI / 180;
 const unit = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / d, y: (b.y - a.y) / d }; };
 const angleDeg = (u) => Math.atan2(u.y, u.x) * 180 / Math.PI;
@@ -116,15 +115,6 @@ function Gant({ x, y, a, ouvert = false }) {
   );
 }
 
-function Crochet({ x, y, a }) {
-  return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${S})`}>
-      <path d="M0,0 L5,0" stroke={COUL.crochet} strokeWidth="4" strokeLinecap="round" fill="none" />
-      <path d="M19.8,-6.9 A9,9 0 1 0 19.8,6.9" stroke={COUL.crochet} strokeWidth="4.2" strokeLinecap="round" fill="none" />
-    </g>
-  );
-}
-
 // Particule de pigment ou de charge (rouge), ou particule de latex (bleue, celle que tiennent les gants du HEUR).
 // « dispersant » : liseré en pointillés autour d’un pigment (le dispersant, qui s’accroche à sa surface, n’est pas détaillé).
 const Particule = ({ p, latex = false, dispersant = false }) => {
@@ -162,9 +152,13 @@ const PAIRES_AUTO = [
 ];
 const ORDRE_AUTO = [0, 2, 1];
 
-function sceneHEUR({ fAssoc, fAuto, doseForte = false }) {
+// Scène « chaînes entre particules de latex » : les gants (groupes hydrophobes) tiennent une particule de latex ou s’accrochent entre eux.
+// HEUR : liaisons gant-gant seulement à dose forte. HASE : toujours (les groupes d’un HASE, répartis le long de la chaîne, s’associent entre eux
+// en plus du latex) ; on dessine les gants aux bouts des chaînes pour simplifier.
+function sceneLatex({ famille, fAssoc, fAuto, doseForte = false }) {
+  const hase = famille === "hase";
   const gants = [];
-  const chaines = [];
+  const chemins = [];
   CHAINES_HEUR.forEach(([i, j], k) => {
     const A = PART_HEUR[i], B = PART_HEUR[j];
     const u = unit(A, B);
@@ -178,10 +172,11 @@ function sceneHEUR({ fAssoc, fAuto, doseForte = false }) {
     const pb = { x: B.x - u.x * db, y: B.y - u.y * db };
     gants.push({ ...pa, a: angleDeg(u) + 180, tient: tenuA, part: A, type: "assoc" });
     gants.push({ ...pb, a: angleDeg(u), tient: tenuB, part: B, type: "assoc" });
-    chaines.push([pa, pb]);
+    chemins.push([pa, pb]);
   });
+  const chaines = chemins;
   let nbAuto = 0;
-  if (doseForte) {
+  if (hase || doseForte) {
     const nbPaires = Math.round(PAIRES_AUTO.length * fAuto);
     PAIRES_AUTO.forEach((pr, k) => {
       const ok = ORDRE_AUTO.indexOf(k) < nbPaires;
@@ -197,50 +192,29 @@ function sceneHEUR({ fAssoc, fAuto, doseForte = false }) {
   }
   const compte = {
     assoc: [gants.filter((g) => g.type === "assoc" && g.tient).length, gants.filter((g) => g.type === "assoc").length],
-    auto: [nbAuto, doseForte ? PAIRES_AUTO.length : 0],
+    auto: [nbAuto, hase || doseForte ? PAIRES_AUTO.length : 0],
   };
   return { gants, chaines, compte };
-}
-
-// ---------------------------------------------------------------- HASE : chaînes à crochets
-
-const X_AB = [120, 300, 480], X_BC = [210, 390, 560];
-// Paires de crochets (axe vertical), dans l’ordre de rupture (réparti dans l’image).
-const PAIRES_HASE = [
-  { x: 120, haut: "A", bas: "B", ym: 115 }, { x: 390, haut: "B", bas: "C", ym: 225 },
-  { x: 300, haut: "A", bas: "B", ym: 115 }, { x: 560, haut: "B", bas: "C", ym: 225 },
-  { x: 480, haut: "A", bas: "B", ym: 115 }, { x: 210, haut: "B", bas: "C", ym: 225 },
-];
-const Y_RANG = { A: 60, B: 170, C: 280 };
-
-function sceneHASE({ fCrochet }) {
-  const nIntact = Math.round(PAIRES_HASE.length * fCrochet);
-  const attaches = { A: [], B: [], C: [] };
-  const crochets = [];
-  PAIRES_HASE.forEach((p, k) => {
-    const h = (k < nIntact ? 18.5 : 40) * S;
-    const pa = { x: p.x, y: p.ym - h }, pb = { x: p.x, y: p.ym + h };
-    attaches[p.haut].push(pa); attaches[p.bas].push(pb);
-    crochets.push({ ...pa, a: 90, tient: k < nIntact }, { ...pb, a: -90, tient: k < nIntact });
-  });
-  const chaines = ["A", "B", "C"].map((c) => {
-    const pts = attaches[c].sort((u, v) => u.x - v.x);
-    const base = [{ x: 18, y: Y_RANG[c] }, ...pts, { x: W - 15, y: Y_RANG[c] }];
-    return onduler(base, 8, 70);
-  });
-  return { crochets, chaines, compte: { crochet: [nIntact, PAIRES_HASE.length] } };
 }
 
 // Quand le pH baisse, chaque chaîne se replie sur place : celle du haut vers la gauche, celle du milieu vers le centre, celle du bas vers la droite.
 const debutChaine = (k, longueur) => (k === 0 ? 40 : k === 1 ? (W - longueur) / 2 : W - 40 - longueur);
 
-// HASE en milieu acide (non neutralisé) : comme un ASE, la chaîne est repliée en pelote ; les groupes hydrophobes sont enfouis, pas de crochets.
+// HASE en milieu acide (non neutralisé) : comme un ASE, la chaîne est repliée en pelote ; les groupes hydrophobes sont enfouis, pas de gant.
+// Chaque chaîne se replie sur son milieu, puis se déploie quand le pH monte (f : 0 = pelote serrée, 1 = chaîne tendue).
 const SEUIL_PELOTE = 0.5;
 function sceneHASEPelote({ f }) {
-  const longueur = 90 + 430 * f, amp = 11;
-  return ["A", "B", "C"].map((c, k) => {
+  return CHAINES_HEUR.map(([i, j], k) => {
+    const A = PART_HEUR[i], B = PART_HEUR[j];
+    const u = unit(A, B), n = { x: -u.y, y: u.x };
+    const long = Math.hypot(B.x - A.x, B.y - A.y) - A.r - B.r - 2 * 12;
+    const L = long * (0.3 + 0.7 * f), amp = 11 * (0.55 + 0.45 * f);
+    const M = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
     const pts = [];
-    for (let i = 0; i <= 20; i++) pts.push({ x: debutChaine(k, longueur) + (i / 20) * longueur, y: Y_RANG[c] + amp * Math.sin(i * 1.3 + k * 1.7) * (0.55 + 0.45 * f) });
+    for (let m = 0; m <= 20; m++) {
+      const t = (m / 20 - 0.5) * L, w = amp * Math.sin(m * 1.3 + k * 1.7);
+      pts.push({ x: M.x + u.x * t + n.x * w, y: M.y + u.y * t + n.y * w });
+    }
     return pts;
   });
 }
@@ -320,9 +294,26 @@ function DecorAnime({ decor, famille, actif }) {
   return (
     <>
       {liant.map((g, i) => <circle key={"l" + i} cx={g.x} cy={g.y} r={g.r} fill={COUL.liant} stroke={COUL.liantBord} strokeWidth="1.2" opacity="0.9" />)}
-      {charges.map(({ c, dx, dy }, i) => <g key={"c" + i} transform={`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`}><Particule p={c} dispersant={famille === "heur"} /></g>)}
+      {charges.map(({ c, dx, dy }, i) => <g key={"c" + i} transform={`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`}><Particule p={c} dispersant={famille !== "ase"} /></g>)}
     </>
   );
+}
+
+// Charges – (groupes acides ionisés) sur les chaînes d’un HASE neutralisé : deux par chaîne à pH d’emploi, moins quand le pH baisse.
+function moinsSurChaines(chaines, ion) {
+  const out = [];
+  chaines.forEach((c, k) => {
+    const pts = echantillonner(c, 10);
+    if (pts.length < 14) return;      // chaîne trop courte : pas de place pour une charge sans recouvrir un gant
+    const nb = Math.round(2 * ion);
+    for (let m = 0; m < nb; m++) {
+      const i = Math.min(pts.length - 2, Math.max(1, Math.floor(pts.length * (m === 0 ? 0.3 : 0.72))));
+      const a = pts[i - 1], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const sens = (k + m) % 2 ? 1 : -1;
+      out.push({ x: pts[i].x - (b.y - a.y) / len * 15 * sens, y: pts[i].y + (b.x - a.x) / len * 15 * sens });
+    }
+  });
+  return out;
 }
 
 // Billes d’eau (hors échelle) : une bille par case d’une grille irrégulière, positions fixes.
@@ -359,20 +350,13 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
   const decor = useMemo(() => {
     let obst = [];
     let charges = [];
-    if (famille === "hase") {
+    if (famille === "hase" || famille === "heur") {
       for (const f of [1, 0]) {
-        const s = sceneHASE({ fCrochet: f });
-        s.chaines.forEach((c) => { obst = obst.concat(obstacleChaine(c, 14)); });
-        s.crochets.forEach((c) => obst.push({ x: c.x, y: c.y, r: 42 }));
-      }
-      sceneHASEPelote({ f: SEUIL_PELOTE }).forEach((c) => { obst = obst.concat(obstacleChaine(c, 18)); });
-      charges = placer(4, [21, 18, 20, 19], obst, 11, { x0: 20, x1: W - 20, y0: 12, y1: H - 12 });
-    } else if (famille === "heur") {
-      for (const f of [1, 0]) {
-        const s = sceneHEUR({ fAssoc: f, fAuto: f, doseForte: true });
+        const s = sceneLatex({ famille, fAssoc: f, fAuto: f, doseForte: true });
         s.chaines.forEach((c) => { obst = obst.concat(obstacleChaine(c, 14)); });
         s.gants.forEach((g) => obst.push({ x: g.x, y: g.y, r: 44 }));
       }
+      sceneHASEPelote({ f: SEUIL_PELOTE }).forEach((c) => { obst = obst.concat(obstacleChaine(c, 18)); });
       PART_HEUR.forEach((p) => obst.push({ x: p.x, y: p.y, r: p.r + 6 }));
       // Pigments et charges : passifs (ils portent leur dispersant), placés à l’écart des chaînes et des gants.
       charges = placer(2, [21, 21], obst, 23, { x0: 20, x1: W - 20, y0: 12, y1: H - 12 }).map((c, i) => ({ ...c, nom: i ? "CaCO₃" : "TiO₂" }));
@@ -381,8 +365,8 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
       s.chaines.forEach((c) => { obst = obst.concat(obstacleChaine(c, 22)); });
       charges = placer(4, [22, 20, 21, 19], obst, 5, { x0: 20, x1: W - 20, y0: 12, y1: H - 12 });
     }
-    // Scène du HEUR : le latex, ce sont les grosses particules bleues tenues par les gants ; pas de petit latex en décor.
-    const liant = famille === "heur" ? [] : placer(11, [9, 10, 8, 9], [...obst, ...charges.map((c) => ({ ...c, r: c.r + 4 }))], 77);
+    // Scènes du HEUR et du HASE : le latex, ce sont les grosses particules bleues tenues par les gants ; pas de petit latex en décor.
+    const liant = famille !== "ase" ? [] : placer(11, [9, 10, 8, 9], [...obst, ...charges.map((c) => ({ ...c, r: c.r + 4 }))], 77);
     return { charges, liant };
   }, [famille]);
 
@@ -404,21 +388,11 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
         {chaines.map((c, i) => <path key={i} d={courbe(c)} fill="none" stroke={COUL.chaine} strokeWidth="3.5" strokeLinecap="round" />)}
       </g>
     );
-    compte = <>pH trop bas : le polymère n’est pas neutralisé, la chaîne est repliée en pelote et ses groupes hydrophobes sont enfouis : <b>aucun crochet</b>, pas de réseau.</>;
-  } else if (famille === "hase") {
-    const s = sceneHASE({ fCrochet: fr.crochet });
-    lignes = s.chaines; rayonEau = 4 + 14 * fr.crochet;
-    dessin = (
-      <g>
-        {halo(s.chaines, rayonEau)}
-        {s.chaines.map((c, i) => <path key={i} d={courbe(c)} fill="none" stroke={COUL.chaine} strokeWidth="3.5" strokeLinecap="round" />)}
-        {s.crochets.map((c, i) => <Crochet key={i} x={c.x} y={c.y} a={c.a} />)}
-      </g>
-    );
-    compte = <>Crochets accrochés : <b>{s.compte.crochet[0]}</b> paires sur {s.compte.crochet[1]}</>;
-  } else if (famille === "heur") {
-    const s = sceneHEUR({ fAssoc: fr.assoc, fAuto: fr.auto, doseForte });
-    lignes = s.chaines.map((c) => onduler(c, 7, 55)); rayonEau = 4 + 14 * fr.assoc;
+    compte = <>pH trop bas : le polymère n’est pas neutralisé, la chaîne est repliée en pelote et ses groupes hydrophobes sont enfouis : <b>aucun gant disponible</b>, pas de réseau.</>;
+  } else if (famille === "heur" || famille === "hase") {
+    const s = sceneLatex({ famille, fAssoc: fr.assoc, fAuto: fr.auto, doseForte });
+    const chemins = s.chaines.map((c) => onduler(c, 7, 55));
+    lignes = chemins; rayonEau = 4 + 14 * fr.assoc;
     dessin = (
       <g>
         {halo(lignes, rayonEau)}
@@ -426,11 +400,14 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
           <line key={"b" + i} x1={g.x + 29 * S * Math.cos(rad(g.a))} y1={g.y + 29 * S * Math.sin(rad(g.a))}
             x2={g.part.x} y2={g.part.y} stroke="#0f172a" strokeWidth="2.5" strokeDasharray="5 4" />
         ))}
-        {s.chaines.map((c, i) => <path key={i} d={courbe(onduler(c, 7, 55))} fill="none" stroke={COUL.chaine} strokeWidth="3.5" strokeLinecap="round" />)}
+        {chemins.map((c, i) => <path key={i} d={courbe(c)} fill="none" stroke={COUL.chaine} strokeWidth="3.5" strokeLinecap="round" />)}
+        {famille === "hase" && moinsSurChaines(chemins, ion).map((m, i) => (
+          <g key={"m" + i}><circle cx={m.x} cy={m.y} r="6.5" fill={COUL.moins} /><rect x={m.x - 3.5} y={m.y - 0.9} width="7" height="1.8" fill="#fff" /></g>
+        ))}
       </g>
     );
     compte = <>Gants accrochés à une particule de latex : <b>{s.compte.assoc[0]}</b> sur {s.compte.assoc[1]}
-      {doseForte && <> · gants accrochés entre eux : <b>{s.compte.auto[0]}</b> paire{s.compte.auto[0] > 1 ? "s" : ""} sur {s.compte.auto[1]}</>}</>;
+      {(doseForte || famille === "hase") && <> · gants accrochés entre eux : <b>{s.compte.auto[0]}</b> paire{s.compte.auto[0] > 1 ? "s" : ""} sur {s.compte.auto[1]}</>}</>;
     dessin = <>{dessin}{s.gants.map((g, i) => <Gant key={"g" + i} x={g.x} y={g.y} a={g.a} ouvert={!g.tient} />)}</>;
   } else {
     const s = sceneASE({ ion });
@@ -467,7 +444,7 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
         {eau && <EauAnimee billes={billes} actif={agitation} />}
         <DecorAnime decor={decor} famille={famille} actif={agitation} />
         {dessin}
-        {famille === "heur" && PART_HEUR.map((p, i) => <Particule key={"l" + i} p={p} latex />)}
+        {famille !== "ase" && PART_HEUR.map((p, i) => <Particule key={"l" + i} p={p} latex />)}
       </svg>
       <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6 }}>{compte}</div>
       {famille === "heur" && doseForte && (
@@ -546,15 +523,13 @@ export function LegendeScene({ famille }) {
       {item(<circle cx="14" cy="0" r="10" fill={COUL.charge} stroke={COUL.chargeBord} strokeWidth="1.5" />, famille === "heur" ? "pigment ou charge (rouge), couvert de son dispersant (pointillés)" : "pigment ou charge (rouge)")}
       {item(<circle cx="14" cy="0" r={famille === "heur" ? 10 : 7} fill={COUL.liant} stroke={COUL.liantBord} strokeWidth="1.2" />, "liant : particule de latex dans l’eau (bleu)")}
       {item(<path d="M0,0 C8,-8 16,8 32,0" stroke={COUL.chaine} strokeWidth="3.5" fill="none" strokeLinecap="round" />, "chaîne d’épaississant")}
-      {famille === "heur" && item(<Gant x={0} y={0} a={0} />, "gant : tient une particule de latex (liaison associative, forte)")}
-      {famille === "hase" && item(<Crochet x={0} y={0} a={0} />, "crochet : s’accroche à un autre crochet (liaison auto-associante, lâche)")}
-      {famille === "ase" && item(<g><circle cx="14" cy="0" r="6.5" fill={COUL.moins} /><rect x="10.5" y="-0.9" width="7" height="1.8" fill="#fff" /></g>, "charge – après neutralisation : les chaînes se repoussent")}
+      {famille !== "ase" && item(<Gant x={0} y={0} a={0} />, "gant : groupe hydrophobe, qui tient une particule de latex ou un autre gant")}
+      {famille !== "heur" && item(<g><circle cx="14" cy="0" r="6.5" fill={COUL.moins} /><rect x="10.5" y="-0.9" width="7" height="1.8" fill="#fff" /></g>, "charge – après neutralisation : les chaînes se repoussent")}
     </div>
   );
 }
 
-// Icônes agrandies pour le panneau « gants et crochets ».
+// Icônes agrandies pour le panneau « groupes hydrophobes ».
 export const IconeGant = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Gant x={0} y={0} a={0} /></svg>;
-export const IconeCrochet = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><g transform="scale(1.4) translate(0 0)"><Crochet x={0} y={0} a={0} /></g></svg>;
 export const IconeParticule = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Particule p={{ x: 22, y: 0, r: 22, nom: "latex" }} latex /></svg>;
 export const IconePigment = () => <svg width="90" height="52" viewBox="-6 -26 62 52" aria-hidden="true"><Particule p={{ x: 22, y: 0, r: 19, nom: "TiO₂" }} dispersant /></svg>;
