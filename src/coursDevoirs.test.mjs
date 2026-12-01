@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { etatEleve, resumeEleves, etatCopie, cibles, publiable, filtrer } from './coursDevoirs.js';
+const t0 = '2026-12-01T08:00:00Z', t1 = '2026-12-01T09:00:00Z';
+assert.equal(etatEleve({ copies: {} }), 'afaire');
+assert.equal(etatEleve({ copies: { a: { version: 1 } } }), 'ouvert');
+assert.equal(etatEleve({ copies: { a: { version: 1 }, b: { version: 3 } } }), 'en_cours');
+assert.equal(etatEleve({ rendu_le: t0, copies: {} }), 'rendu');
+assert.equal(etatEleve({ rendu_le: t0, retour_le: t1, copies: {} }), 'corrige');
+assert.equal(etatEleve({ rendu_le: t1, retour_le: t0, copies: {} }), 'rendu', 'rendu de nouveau après un retour : à corriger');
+assert.equal(etatEleve({ retour_le: t0, copies: { a: { version: 4 } } }), 'renvoye');
+const r = resumeEleves([{ copies: {} }, { rendu_le: t0 }, { rendu_le: t0, retour_le: t1 }]);
+assert.deepEqual([r.afaire, r.rendu, r.corrige], [1, 1, 1]);
+assert.equal(etatCopie(null), 'aucune'); assert.equal(etatCopie({ version: 1 }), 'intacte'); assert.equal(etatCopie({ version: 2 }), 'modifiee');
+assert.equal(cibles(true, ['x']), null); assert.deepEqual(cibles(false, ['x', 'x', 'y']), ['x', 'y']);
+assert.ok(!publiable(' ', [])); assert.ok(publiable('Lire', [])); assert.ok(publiable('', [{}]));
+assert.equal(filtrer([{ rendu_le: t0 }, { copies: {} }, { rendu_le: t0, retour_le: t1 }], 'corriger').length, 1);
+assert.equal(filtrer([{ rendu_le: t0 }, { copies: {} }, { retour_le: t0 }], 'pasrendu').length, 2);
+console.log('coursDevoirs : OK');
