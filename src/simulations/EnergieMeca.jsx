@@ -8,6 +8,7 @@ import { FDef, FConserv, FPerte, FBilan } from "./EnergieMecaSchemas";
 import { nbf, tire, useLecture, Fl, TV, puces, ROUGE, VERT, BLEU, ORANGE, NOIR, GRIS } from "./Travail";
 import * as M from "./energieModele";
 
+import { DefsMeca } from "./MecaDecor";
 const SIM_ID = 107;
 declarerDefis(SIM_ID, [['frott', 'Retrouver la force de frottement'], ['vitesse', 'Vitesse au point bas avec frottement']]);
 
@@ -37,10 +38,13 @@ function ScenePiste({ T, idx, f, forces, vitesse }) {
   return (
     <svg viewBox="0 0 600 250" style={{ width: '100%', display: 'block', background: '#f8fafc', borderRadius: 8 }} role="img"
       aria-label={`Bille de 0,200 kilogramme sur une piste en forme de cuvette, lâchée sans vitesse à ${nbf(T.z0, 2)} mètre au-dessus du point bas${forces ? ' ; forces : poids, réaction, frottement' : ''}`}>
-      <line x1="20" y1={SOL} x2="580" y2={SOL} stroke="#94a3b8" strokeDasharray="4 4"/><text x="24" y={SOL - 6} fontSize="21" fill={GRIS}>z = 0</text>
-      <path d={chemin} fill="none" stroke={NOIR} strokeWidth="4"/>
+      <DefsMeca/><rect x="0" y="0" width="600" height="250" fill="url(#mc-ciel)"/>
+      <path d={`${chemin} L${X(1.15)},250 L${X(-1.15)},250 Z`} fill="url(#mc-sol)"/>
+      <path d={chemin} fill="none" stroke="#e7e5e4" strokeWidth="9" strokeLinecap="round"/>
+      <path d={chemin} fill="none" stroke="#44403c" strokeWidth="3" strokeLinecap="round"/>
+      <line x1="20" y1={SOL} x2="580" y2={SOL} stroke="#475569" strokeDasharray="4 4"/><text x="24" y={SOL - 6} fontSize="21" fontWeight="700" fill="#334155" stroke="#f0f9ff" strokeWidth="4" paintOrder="stroke">z = 0</text>
       <line x1={X(1.15)} y1={Y(T.z0)} x2={X(-1.15)} y2={Y(T.z0)} stroke={BLEU} strokeDasharray="5 4" opacity="0.6"/><text x={X(-1.12)} y={Y(T.z0) - 4} fontSize="21" fill={BLEU} stroke="#f8fafc" strokeWidth="5" paintOrder="stroke">hauteur de départ</text>
-      <circle cx={bx} cy={by} r="9" fill="#fde68a" stroke={NOIR} strokeWidth="2"/>
+      <ellipse cx={bx} cy={by + 9} rx="8" ry="2.5" fill="#0f172a" opacity="0.3"/><circle cx={bx} cy={by} r="10" fill="url(#mc-balle)" stroke={NOIR} strokeWidth="2"/>
       {forces && <g>
         <Fl x1={bx} y1={by} x2={bx} y2={by + 42} c={ROUGE}/><TV s={21} x={bx + 6} y={by + 50} c={ROUGE} halo>P</TV>
         {f > 0 && p.s > 0 && <g><Fl x1={bx} y1={by} x2={bx - ux * (18 + f * 90)} y2={by - uy * (18 + f * 90)} c={ORANGE}/><TV s={21} x={bx - ux * (18 + f * 90) - 4} y={by - uy * (18 + f * 90) - 8} c={ORANGE} halo>f</TV></g>}
@@ -58,7 +62,8 @@ function Barres({ T, idx, m, montrer }) {
       aria-label={`Énergies : ${lignes.map(l => `${l[0]} ${nbf(l[1], 2)} joule`).join(', ')}`}>
       {lignes.map(([nom, e, c], i) => <g key={nom}>
         <text x="8" y={34 + i * 40} fontSize="22" fontWeight="700" fill={c}>{nom === 'Epp' ? 'E' : 'E'}<tspan fontSize="20" dy="5">{nom === 'Epp' ? 'pp' : nom[1]}</tspan></text>
-        <rect x="76" y={10 + i * 40} width={L(e)} height="28" fill={c} opacity="0.85"/>
+        <rect x="76" y={10 + i * 40} width={w} height="28" rx="6" fill="#f1f5f9"/>
+        <rect x="76" y={10 + i * 40} width={Math.max(2, L(e))} height="28" rx="6" fill={c} opacity="0.9"/>
         <text x={76 + L(e) + 8} y={32 + i * 40} fontSize="21" fontWeight="700" fill={NOIR}>{nbf(e, 2)} J</text></g>)}
     </svg>);
 }

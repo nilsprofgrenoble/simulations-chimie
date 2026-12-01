@@ -5,6 +5,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { fr, simuler, forcesSurCaisse, FORCES_CANDIDATES, BILANS, PREVOIR } from "./forcesModele";
 import { Schema, Fl, T, TV, TL, GRIS, BLEU, NOIR } from "./Travail";
 import { Pic } from "../Pictos";
+import { DefsMeca, FondCiel, CaisseBois } from "./MecaDecor";
 
 // ====================================================
 //  SIM 60 — PRINCIPE D'INERTIE (2GT, « Mouvement et interactions »)
@@ -74,13 +75,15 @@ function Scene({ P, sim, t, vis = TOUT, contact = false }) {
     return { e, x0, y0, dx, dy, lx, ly };
   });
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Caisse de ${P.m} kg à la date ${fr(t, 1)} s, vitesse ${fr(v, 2)} m/s`} style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
-      <line x1="10" y1={BAS} x2={W - 10} y2={BAS} stroke="#64748b" strokeWidth="3"/>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Caisse de ${P.m} kg à la date ${fr(t, 1)} s, vitesse ${fr(v, 2)} m/s`} style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#f8fafc', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
+      <DefsMeca/><FondCiel W={W} H={H} ySol={BAS} epaisseur={16} nuages={false}/>
       {ticks.map(m => Math.abs(px(m) - cx) < 24 ? null : <g key={m}><line x1={px(m)} y1={BAS} x2={px(m)} y2={BAS + 8} stroke="#64748b" strokeWidth="2"/><text x={px(m)} y={BAS + 24} textAnchor="middle" fontSize="13" fill="#475569">{m} m</text></g>)}
+      <rect x="6" y={BAS + 80} width={W - 12} height="62" rx="8" fill="#e2e8f0"/>
       {points.map(p => <circle key={p.s} cx={px(p.x)} cy={BAS + 105} r={p.s <= t + 1e-9 ? 4.5 : 2.5} fill={p.s <= t + 1e-9 ? '#0f172a' : '#cbd5e1'}/>)}
       <text x="10" y={BAS + 131} fontSize="14" fill="#475569">Chronophotographie : un point toutes les 0,5 s</text>
-      <rect x={cx - 36} y={CY - 25} width="72" height="50" fill="#e3c99b" stroke="#7c5a2b" strokeWidth="2.5"/>
-      <text x={cx - 42} y={CY + 4} textAnchor="end" fontSize="14" fontWeight="700" fill="#5b4220">{P.m} kg</text>
+      {Math.abs(v) > 0.2 && [-14, 0, 14].map((d, j) => <line key={j} x1={cx - Math.sign(v) * 38} y1={CY + d} x2={cx - Math.sign(v) * (46 + Math.min(34, Math.abs(v) * 9) * (1 - Math.abs(j - 1) * 0.3))} y2={CY + d} stroke="#64748b" strokeWidth="3" strokeLinecap="round" opacity="0.55"/>)}
+      <CaisseBois x={cx - 36} y={CY - 25} w={72} h={50}/>
+      <text x={cx - 42} y={CY + 4} textAnchor="end" fontSize="14" fontWeight="700" fill="#1e293b" stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{P.m} kg</text>
       {fleches.map(({ e, x0, y0, dx, dy }) => <Fleche key={e.id} x={x0} y={y0} dx={dx} dy={dy} couleur={COUL[e.id]}/>)}
       <circle cx={cx} cy={CY} r="3.5" fill="#0f172a"/>
       {fleches.filter(a => Math.hypot(a.dx, a.dy) >= 2).map(({ e, lx, ly }) => <TV key={e.id} x={lx} y={ly} c={COUL[e.id]} s={17} halo>{LETTRE[e.id]}</TV>)}
