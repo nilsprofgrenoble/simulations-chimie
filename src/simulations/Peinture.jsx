@@ -405,7 +405,7 @@ export function SimulationPeinture({ plotlyReady }) {
         <AnimationSechageTest progress={progres} T={T} tmff={pSech.tmff} lambda={pSech.lambda} hasCoalescence={!sansCoalescent}/>
         {progres >= 1 && T >= pSech.tmff && isFinite(pSech.lambda) && <SchemasFilmSec lambda={pSech.lambda}/>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-          <button onClick={lancerSechage} style={styleBouton(true, '#2563eb')}>▶ Lancer le séchage</button>
+          <button onClick={lancerSechage} style={styleBouton(true, '#2563eb')}><Pic n="play"/> Lancer le séchage</button>
           <label style={{ display: 'flex', gap: 6, fontSize: 14, color: KIT.txt }}><input type="checkbox" checked={sansCoalescent} onChange={e => setSansCoalescent(e.target.checked)}/> sans coalescent (DPnB = 0)</label>
         </div>
         <Curseur nom="Température de séchage T" valeur={T} onChange={setT} min={0} max={30} pas={1} unite="°C" couleur="#0f766e"/>

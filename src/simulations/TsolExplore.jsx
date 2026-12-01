@@ -5,6 +5,7 @@ import * as M from "./tsolModele";
 import { SceneSolubilite } from "./TsolScene";
 import { useEtroit, useLecture, StyleAnim, BarreLecture, Chips, COL } from "./exploAnim";
 import { usePhase, reduitMouvement } from "./hookHorloge";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  Exploration animée de la simulation 312 : on choisit un solide, une masse d'eau et une masse de solide, puis on règle la température (poignée sur l'axe) ou on lance un balayage (chauffer de 10 à 90 °C, refroidir de 90 à 10 °C).
@@ -33,7 +34,7 @@ export function TsolExplore({ ex, setEx, ouv, setOuv, menu }) {
   const sel = (id, lab, v, onChange, opts) => (<div style={{ minWidth: 0 }}>
     <label htmlFor={id} style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>{lab}</label>
     <select id={id} value={v} onChange={onChange} style={menu}>{opts}</select></div>);
-  const libelle = ex.dir === 'froid' ? '▶ Refroidir de 90 à 10 °C' : '▶ Chauffer de 10 à 90 °C';
+  const libelle = ex.dir === 'froid' ? <><Pic n="play"/>Refroidir de 90 à 10 °C</> : <><Pic n="play"/>Chauffer de 10 à 90 °C</>;
   return (
     <div ref={boite}>
       <StyleAnim/>

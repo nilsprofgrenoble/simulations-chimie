@@ -51,7 +51,7 @@ export function CarteTP({ d, naviguer, par, lignes }) {
           <div key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: fait ? 0.7 : 1 }}>
             <span aria-label={fait ? 'fait' : 'à faire'}><Pic n={fait ? 'ok' : 'empty'}/></span>
             <span style={{ flex: 1, textDecoration: fait ? 'line-through' : 'none' }}>{it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : it.comp} ·</b> {it.titre}</> : <i>Activité introuvable</i>}</span>
-            {it && !fait && <button className="dv-btn" onClick={() => (it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim))}>Y aller ▶</button>}
+            {it && !fait && <button className="dv-btn" onClick={() => (it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim))}>Y aller <Pic n="play"/></button>}
           </div>); })}
       </div>}
       <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" className="dv-btn">{fini ? 'Voir le TP' : 'Ouvrir le TP'} ▶</button>

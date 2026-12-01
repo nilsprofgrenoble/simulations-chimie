@@ -629,7 +629,7 @@ export function SimulationRheoCourbes() {
   const dernier = etapes.length - 1;
   const finParcours = !!(guide.reussies && guide.reussies[dernier - 1]) || guide.etape >= dernier;
   const fin = guide.etape >= dernier
-    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration ▶</button>
+    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration <Pic n="play"/></button>
     : null;
 
   const panneauGuide = () => {

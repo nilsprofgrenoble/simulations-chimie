@@ -4,7 +4,7 @@ import { LaboScene, STYLE_LABO } from "./LaboScene";
 import { chapitresDuJeu, allerChapitre } from "../chapitres";
 import { jeuDebut, jeuScore } from "./jeuxScores";
 import { Frac, avecIndices } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 
 // ====================================================
 //  SIM 291 : URGENCE AU LABO — DILUTIONS (jeu, 2GT → 1G). Scénario : le ballon de réaction sous la paillasse s'emballe ; avant l'explosion,
@@ -75,7 +75,7 @@ export function SimulationCuisineDilution({ naviguer }) {
         <div>
           <LaboScene etat="calme" u={0.05} temp={35} stock="1,0" />
           <p style={{ margin: '12px 0 10px', fontSize: 15.5, lineHeight: 1.6 }}>
-            Une réaction s'emballe dans le ballon, <b>sous la paillasse</b> ! Pour la calmer, il faut préparer en urgence des solutions d'<b>inhibiteur</b> de concentrations précises, par dilution de la solution mère S₀. Pour chaque demande, choisis la <b>pipette jaugée</b> (prélèvement) et la <b>fiole jaugée</b> (dilution jusqu'au trait). Chaque solution réussie refroidit le ballon et te fait gagner du temps. Tu peux utiliser la <b>calculatrice</b> (bouton 🧮 en bas de l'écran).
+            Une réaction s'emballe dans le ballon, <b>sous la paillasse</b> ! Pour la calmer, il faut préparer en urgence des solutions d'<b>inhibiteur</b> de concentrations précises, par dilution de la solution mère S₀. Pour chaque demande, choisis la <b>pipette jaugée</b> (prélèvement) et la <b>fiole jaugée</b> (dilution jusqu'au trait). Chaque solution réussie refroidit le ballon et te fait gagner du temps. Tu peux utiliser la <b>calculatrice</b> (bouton <Pic n="calc"/> en bas de l'écran).
           </p>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px', fontSize: 15 }}>
             <input type="checkbox" checked={detente} onChange={ev => setDetente(ev.target.checked)} style={{ width: 20, height: 20 }} />
@@ -84,10 +84,10 @@ export function SimulationCuisineDilution({ naviguer }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 12 }}>
             {SERVICES.map(s => (
               <section key={s.id} aria-label={`Mission ${s.id}`} style={{ ...carte, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ font: `800 18px ${TITRE}`, color: C.bleu }}>{s.icone} Mission {s.id} · {s.nom}</div>
+                <div style={{ font: `800 18px ${TITRE}`, color: C.bleu }}><Emo e={s.icone}/> Mission {s.id} · {s.nom}</div>
                 <div style={{ fontSize: 14, color: C.doux, lineHeight: 1.45, flex: 1 }}>{s.nb} solutions à préparer, en {s.etapesTxt}. {!detente && <>Temps : {mmss(s.temps)}.</>}</div>
                 <div style={{ fontSize: 13.5, color: C.ambreTxt, fontWeight: 700 }}>{rec[s.id] ? <>Meilleur résultat : {'★'.repeat(rec[s.id])}{'☆'.repeat(3 - rec[s.id])}</> : 'Pas encore tentée'}</div>
-                <button type="button" className="ul-grand" onClick={() => setEcran({ service: s, graine: GRAINE_JOUR() + Math.floor(Math.random() * 1000) })}>Lancer la mission ▶</button>
+                <button type="button" className="ul-grand" onClick={() => setEcran({ service: s, graine: GRAINE_JOUR() + Math.floor(Math.random() * 1000) })}>Lancer la mission <Pic n="play"/></button>
               </section>))}
           </div>
           <details style={{ ...carte, marginTop: 12, padding: '8px 16px' }}>
@@ -176,7 +176,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
       <div>
         {scene}
         <section className="ul-pop" style={{ ...carte, marginTop: 10 }}>
-          <div style={{ font: `800 20px ${TITRE}`, color: C.bleu }}>{service.icone} Mission {service.id} · {service.nom}</div>
+          <div style={{ font: `800 20px ${TITRE}`, color: C.bleu }}><Emo e={service.icone}/> Mission {service.id} · {service.nom}</div>
           <p style={{ fontSize: 15.5, lineHeight: 1.6, margin: '6px 0' }}>{service.histoire}</p>
           <p style={{ fontSize: 14.5, color: C.doux, margin: '0 0 10px', lineHeight: 1.5 }}>
             {cmds.length} solutions à préparer ({seuil} au minimum pour maîtriser la réaction). {detente ? 'Mode détente : pas de compte à rebours.' : <>Tu disposes de <b>{mmss(service.temps)}</b> ; chaque solution réussie ajoute {BONUS_REUSSITE} s, chaque erreur en retire {PENALITE_ECHEC}, chaque indice {COUT_INDICE}.</>}
@@ -271,7 +271,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
 
       {phase === 'ok' && !boom && (
         <section className="ul-pop" aria-live="polite" style={{ ...carte, background: '#ecfdf3', borderColor: '#16a34a' }}>
-          <div style={{ fontWeight: 800, fontSize: 18, color: '#14532d' }}>✅ Solution conforme ! Le ballon refroidit{detente ? '' : <span style={{ color: C.ambreTxt }}> (+{BONUS_REUSSITE} s)</span>}</div>
+          <div style={{ fontWeight: 800, fontSize: 18, color: '#14532d' }}><Pic n="ok"/> Solution conforme ! Le ballon refroidit{detente ? '' : <span style={{ color: C.ambreTxt }}> (+{BONUS_REUSSITE} s)</span>}</div>
           <Recap cmd={cmd} etapes={etapes} />
           <div style={{ display: 'flex', gap: 16, marginTop: 10 }}><Fiole V={cmd.Vt} conc={cmd.Ct} titre="Demandée" /><Fiole V={cmd.Vt} conc={msg.C} titre="Obtenue" /></div>
           <button type="button" className="ul-grand" style={{ marginTop: 12 }} onClick={() => suivant(true)}>{i + 1 >= cmds.length ? 'Voir le bilan ▶' : 'Solution suivante ▶'}</button>
@@ -279,7 +279,7 @@ function Mission({ service, graine, detente, onFin, onMenu }) {
 
       {(phase === 'rate' || (boom && phase !== 'fin')) && (
         <section className="ul-pop" aria-live="polite" style={{ ...carte, background: '#fef2f2', borderColor: C.rouge }}>
-          <div style={{ fontWeight: 800, fontSize: 18, color: '#991b1b' }}>{boom ? <><Pic n="boom"/>Le ballon a explosé… trop tard !</> : '😕 Solution ratée'}</div>
+          <div style={{ fontWeight: 800, fontSize: 18, color: '#991b1b' }}>{boom ? <><Pic n="boom"/>Le ballon a explosé… trop tard !</> : <><Pic n="chat"/>Solution ratée</>}</div>
           {sol && <>
             <p style={{ margin: '6px 0 0', fontSize: 14.5 }}>Une préparation possible :</p>
             <Recap cmd={cmd} etapes={sol} />

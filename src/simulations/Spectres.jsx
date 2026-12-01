@@ -4,7 +4,7 @@ import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suiv
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, avecIndices, IndiceDefi } from "../commun";
 import { fr, courbeCorps, intensiteCorps, lambdaMax, tempDepuisLmax, rgbLambda, css, couleurCorps, couleurVue, courbeCorpsTerre, ETOILES, GAZ, gaz, couleurLampe, raieProche } from "./spectresModele";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheSpectre, FicheCorps, FicheWien, FicheRaies, FicheIdentifier, FicheBilanSpec } from "./SpectresFiches";
 
 // ====================================================
@@ -321,7 +321,7 @@ export function SimulationSpectres() {
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['chaud', '🔥 Corps chaud'], ['decharge', '💡 Lampe à décharge'], ['etoiles', '⭐ Étoiles']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>
+        {[['chaud', '🔥 Corps chaud'], ['decharge', '💡 Lampe à décharge'], ['etoiles', '⭐ Étoiles']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>
       {atelier === 'chaud' ? ChaudPanel : atelier === 'decharge' ? DechargePanel : EtoilePanel}
     </div>);
   const aEssayer = (

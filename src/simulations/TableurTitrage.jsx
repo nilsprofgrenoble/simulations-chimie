@@ -47,7 +47,7 @@ export default function TableurTitrage({ pts, titre = 'Titrage du Synthalen K', 
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" style={bt(false)} aria-label="Point précédent" onClick={() => aller(-1)}>◀</button>
         <input type="range" min={0} max={Math.max(0, visibles.length - 1)} step={1} value={idx} aria-label="Déplacer le curseur sur les points" onChange={ev => setCurseur(visibles[parseInt(ev.target.value, 10)].k)} style={{ flex: 1, minWidth: 120 }} />
-        <button type="button" style={bt(false)} aria-label="Point suivant" onClick={() => aller(1)}>▶</button>
+        <button type="button" style={bt(false)} aria-label="Point suivant" onClick={() => aller(1)}><Pic n="play"/></button>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button type="button" data-zoom style={bt(false)} onClick={zoomer}><Pic n="search"/> Zoomer autour du curseur</button>

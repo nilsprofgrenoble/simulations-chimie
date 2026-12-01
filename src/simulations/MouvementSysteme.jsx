@@ -1,7 +1,7 @@
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
 import { useState, Children, Fragment, cloneElement, isValidElement } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, Vec, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, lireProgression, fmt, sci, IndiceDefi } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, Emo, AvecPicto } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { FicheConstruireDv, FicheDvForce, FicheInertie, FicheMasse, FichePlusieursForces, FichePasDt, FicheEuler, FicheVetDv, FicheLune } from "./MouvementSystemeFiches";
 
@@ -570,7 +570,7 @@ export function SimulationMouvementSysteme() {
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
       <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Système</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {ORDRE.map(id => <button key={id} onClick={() => choisir(id)} style={stylePetitBouton(sc.id === id, VIOLET)}>{SCEN[id].icone} {SCEN[id].label}</button>)}</div>
+        {ORDRE.map(id => <button key={id} onClick={() => choisir(id)} style={stylePetitBouton(sc.id === id, VIOLET)}><Emo e={SCEN[id].icone}/> {SCEN[id].label}</button>)}</div>
       <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Pas de calcul Δt</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {EF.map((f, q) => <button key={q} onClick={() => maj({ ef: q })} style={stylePetitBouton(sc.ef === q, '#0ea5e9')}>{vir(nb(f * S.tau * S.U.Tf))} {S.U.Tu}</button>)}</div>
@@ -582,7 +582,7 @@ export function SimulationMouvementSysteme() {
       {!enDefi && <>
         <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Mouvement étudié</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-          {ORDRE.map(id => <button key={id} onClick={() => choisir(id)} style={stylePetitBouton(sc.id === id, VIOLET)}>{SCEN[id].icone} {SCEN[id].label}</button>)}</div>
+          {ORDRE.map(id => <button key={id} onClick={() => choisir(id)} style={stylePetitBouton(sc.id === id, VIOLET)}><Emo e={SCEN[id].icone}/> {SCEN[id].label}</button>)}</div>
         {paramsUI.includes('m') && <Curseur nom="Masse m" valeur={sc.m} onChange={v => maj({ m: v })} min={eff.id === 'chute' || eff.id === 'vertical' || eff.id === 'biais' ? 0.05 : eff.id === 'plan' ? 0.1 : 0.2}
           max={eff.id === 'mobile' || eff.id === 'plan' ? 1 : 0.5} pas={eff.id === 'chute' || eff.id === 'vertical' || eff.id === 'biais' ? 0.05 : 0.1} unite="kg" decimales={2} couleur={VIOLET}/>}
         {paramsUI.includes('F') && <Curseur nom="Force du fil F" valeur={sc.F} onChange={v => maj({ F: v })} min={0} max={1} pas={0.1} unite="N" decimales={1} couleur={VIOLET}/>}
@@ -602,7 +602,7 @@ export function SimulationMouvementSysteme() {
       {idxDeep(<div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Construction de Δv_[i] = v_[i+k] − v_[i−k] <span style={{ fontWeight: 400 }}>(étape {eff.etape} sur 3)</span></div>)}
       <div style={{ display: 'flex', gap: 6 }}>
         <button onClick={() => maj({ etape: Math.max(0, eff.etape - 1) })} style={stylePetitBouton(false, '#334155')}>◀</button>
-        <button onClick={() => maj({ etape: Math.min(3, eff.etape + 1) })} style={stylePetitBouton(true, '#334155')}>▶</button>
+        <button onClick={() => maj({ etape: Math.min(3, eff.etape + 1) })} style={stylePetitBouton(true, '#334155')}><Pic n="play"/></button>
         <button onClick={() => maj({ etape: 0 })} style={stylePetitBouton(false, '#334155')}>effacer</button>
       </div>
       {idxDeep(<div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>1 : on place v_[i+k] en A_[i] ; 2 : on ajoute −v_[i−k] à la suite ; 3 : Δv_[i] relie A_[i] à l’extrémité.</div>)}
@@ -640,7 +640,7 @@ export function SimulationMouvementSysteme() {
   const onglets = (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '4px 0 10px' }}>
       {[['chrono', '📸 Chronophotographie : Δv et forces'], ['euler', '🧮 Prédire le mouvement (Euler)']].map(([c, l]) =>
-        <button key={c} onClick={() => setTab(c)} style={stylePetitBouton(tab === c, '#334155')}>{l}</button>)}
+        <button key={c} onClick={() => setTab(c)} style={stylePetitBouton(tab === c, '#334155')}><AvecPicto texte={l}/></button>)}
     </div>);
 
   const hypotheses = (

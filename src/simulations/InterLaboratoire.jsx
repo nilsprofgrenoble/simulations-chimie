@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { FicheDispersion, FicheSeuils, FicheCompat, FicheEcriture, FicheJustesse } from "./InterLaboratoireFiches";
 import { Frac, cardStyle, fmt, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, ORANGE_GUIDE, avecIndices, IndiceDefi, Formule, FormuleEnLigne, OngletExercices } from "../commun";
 const vf = x => String(x).replace('.', ',');
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 
 const SIM_ID = 9;
 declarerDefis(SIM_ID, [['principal', 'Interpréter une étude interlaboratoire (Cochran, Grubbs)']]);
@@ -304,14 +304,14 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
             <button onClick={()=>{setMode("auto"); genererDonnees();}}
               style={{padding:"6px 16px",borderRadius:6,border:"none",
                 background:"#c0392b",color:"white",cursor:"pointer",fontWeight:600}}>
-              🎲 Générer aléatoirement
+              <Pic n="puzzle"/>Générer aléatoirement
             </button>
             <button onClick={()=>{setMode("manuel"); setDonnees(null); setEtape("config");
               setLabosActifs([]); setLabosEliminésC([]); setLabosEliminésG([]);
               setLabosDouteuxC([]); setLabosDouteuxG([]);}}
               style={{padding:"6px 16px",borderRadius:6,border:"1px solid #c0392b",
                 background:"white",color:"#c0392b",cursor:"pointer",fontWeight:600}}>
-              ✏️ Saisie manuelle
+              <Pic n="pencil"/>Saisie manuelle
             </button>
           </div>
         </div>
@@ -435,7 +435,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
           return (
             <div style={cardStyle}>
               <div style={{fontWeight:700,color:"#c0392b",fontSize:15,marginBottom:10}}>
-                🔬 Test de Cochran — Itération {iterCochran+1}
+                <Pic n="microscope"/>Test de Cochran — Itération {iterCochran+1}
               </div>
 
               {/* Formule et calcul */}
@@ -460,7 +460,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                 <div style={{background:"#f0f4ff",border:"1px solid #2a6099",
                   borderRadius:6,padding:"12px 14px",marginBottom:12}}>
                   <div style={{fontWeight:600,color:"#2a6099",marginBottom:8}}>
-                    🤔 Question : Si un laboratoire devait être éliminé par le test de Cochran, lequel serait-ce ?
+                    <Pic n="chat"/>Question : Si un laboratoire devait être éliminé par le test de Cochran, lequel serait-ce ?
                   </div>
                   <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
                     {labosActifs.map(i=>(
@@ -486,7 +486,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                       background:feedback.correct?"#f0fff4":"#fff5f5",
                       border:`1px solid ${feedback.correct?"#2a9d8f":"#e63946"}`,
                       fontSize:12,color:feedback.correct?"#2a9d8f":"#e63946"}}>
-                      {feedback.msg}
+                      <AvecPicto texte={feedback.msg}/>
                     </div>
                   )}
                   {/* Bouton continuer après réponse */}
@@ -506,17 +506,17 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                 <div style={{marginBottom:12}} data-actions={etape==="cochran" ? "1" : "0"}>
                   {!crit ? (
                     <div style={{padding:"8px 12px",borderRadius:6,background:"#f5f5f5",fontSize:13}}>
-                      ⚠ Pas de valeur critique disponible pour ces paramètres.
+                      <Pic n="warn"/>Pas de valeur critique disponible pour ces paramètres.
                     </div>
                   ) : C <= crit.p5 ? (
                     <div style={{padding:"8px 12px",borderRadius:6,
                       background:"#f0fff4",border:"1px solid #2a9d8f",fontSize:13,color:"#2a9d8f",fontWeight:600}}>
-                      ✅ C = {vf(C)} ≤ C₅% = {vf(crit.p5)} → Aucun laboratoire rejeté. Test terminé !
+                      <Pic n="ok"/>C = {vf(C)} ≤ C₅% = {vf(crit.p5)} → Aucun laboratoire rejeté. Test terminé !
                     </div>
                   ) : C > crit.p1 ? (
                     <div style={{padding:"8px 12px",borderRadius:6,
                       background:"#fff5f5",border:"1px solid #e63946",fontSize:13,color:"#e63946",fontWeight:600}}>
-                      ❌ C = {vf(C)} &gt; C₁% = {vf(crit.p1)} → Le Labo {idxMax+1} est <strong>aberrant</strong> : il est écarté.
+                      <Pic n="ko"/>C = {vf(C)} &gt; C₁% = {vf(crit.p1)} → Le Labo {idxMax+1} est <strong>aberrant</strong> : il est écarté.
                       <button onClick={()=>{
                         const newActifs = labosActifs.filter(i=>i!==idxMax);
                         setLabosActifs(newActifs);
@@ -533,7 +533,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                   ) : (
                     <div style={{padding:"8px 12px",borderRadius:6,
                       background:"#fff8f0",border:"1px solid #e9a824",fontSize:13,color:"#e9a824",fontWeight:600}}>
-                      ⚠ C₅% = {vf(crit.p5)} &lt; C = {vf(C)} ≤ C₁% = {vf(crit.p1)} → Le Labo {idxMax+1} est <strong>isolé</strong> (douteux) : la norme le signale mais le <strong>conserve</strong>.
+                      <Pic n="warn"/>C₅% = {vf(crit.p5)} &lt; C = {vf(C)} ≤ C₁% = {vf(crit.p1)} → Le Labo {idxMax+1} est <strong>isolé</strong> (douteux) : la norme le signale mais le <strong>conserve</strong>.
                       <div style={{marginTop:8,display:"flex",gap:8,flexWrap:"wrap"}}>
                       <button onClick={()=>{
                         if (!labosDouteuxC.includes(idxMax)) setLabosDouteuxC([...labosDouteuxC, idxMax]);
@@ -583,7 +583,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
           return (
             <div style={cardStyle}>
               <div style={{fontWeight:700,color:"#2a6099",fontSize:15,marginBottom:10}}>
-                📊 Test de Grubbs — Itération {iterGrubbs+1}
+                <Pic n="bars"/>Test de Grubbs — Itération {iterGrubbs+1}
               </div>
 
               <div style={{background:"#f0f4ff",border:"1px solid #2a609933",borderRadius:6,
@@ -611,7 +611,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                 <div style={{background:"#f0fff4",border:"1px solid #2a9d8f",
                   borderRadius:6,padding:"12px 14px",marginBottom:12}}>
                   <div style={{fontWeight:600,color:"#2a9d8f",marginBottom:8}}>
-                    🤔 Question : Si un laboratoire devait être éliminé par le test de Grubbs, lequel serait-ce ?
+                    <Pic n="chat"/>Question : Si un laboratoire devait être éliminé par le test de Grubbs, lequel serait-ce ?
                     <span style={{fontSize:11,color:"#888",marginLeft:6}}>
                       (regardez les courbes Gauss — lequel s'écarte le plus de ȳ = {vf(ybar)} ?)
                     </span>
@@ -640,7 +640,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                       background:feedback.correct?"#f0fff4":"#fff5f5",
                       border:`1px solid ${feedback.correct?"#2a9d8f":"#e63946"}`,
                       fontSize:12,color:feedback.correct?"#2a9d8f":"#e63946"}}>
-                      {feedback.msg}
+                      <AvecPicto texte={feedback.msg}/>
                     </div>
                   )}
                   {feedback && (
@@ -659,17 +659,17 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                 <div data-actions={etape==="grubbs" ? "1" : "0"}>
                   {!crit ? (
                     <div style={{padding:"8px 12px",borderRadius:6,background:"#f5f5f5"}}>
-                      ⚠ Pas de valeur critique disponible.
+                      <Pic n="warn"/>Pas de valeur critique disponible.
                     </div>
                   ) : G <= crit.p5 ? (
                     <div style={{padding:"8px 12px",borderRadius:6,
                       background:"#f0fff4",border:"1px solid #2a9d8f",fontSize:13,color:"#2a9d8f",fontWeight:600}}>
-                      ✅ G = {vf(G)} ≤ G₅% = {vf(crit.p5)} → Aucun laboratoire rejeté. Test terminé !
+                      <Pic n="ok"/>G = {vf(G)} ≤ G₅% = {vf(crit.p5)} → Aucun laboratoire rejeté. Test terminé !
                     </div>
                   ) : G > crit.p1 ? (
                     <div style={{padding:"8px 12px",borderRadius:6,
                       background:"#fff5f5",border:"1px solid #e63946",fontSize:13,color:"#e63946",fontWeight:600}}>
-                      ❌ G = {vf(G)} &gt; G₁% = {vf(crit.p1)} → Le Labo {idxSusp+1} est <strong>aberrant</strong> : il est écarté.
+                      <Pic n="ko"/>G = {vf(G)} &gt; G₁% = {vf(crit.p1)} → Le Labo {idxSusp+1} est <strong>aberrant</strong> : il est écarté.
                       <button onClick={()=>{
                         const newActifs = labosActifs.filter(i=>i!==idxSusp);
                         setLabosActifs(newActifs);
@@ -686,7 +686,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
                   ) : (
                     <div style={{padding:"8px 12px",borderRadius:6,
                       background:"#fff8f0",border:"1px solid #e9a824",fontSize:13,color:"#e9a824",fontWeight:600}}>
-                      ⚠ G₅% = {vf(crit.p5)} &lt; G = {vf(G)} ≤ G₁% = {vf(crit.p1)} → Le Labo {idxSusp+1} est <strong>isolé</strong> (douteux) : la norme le signale mais le <strong>conserve</strong>.
+                      <Pic n="warn"/>G₅% = {vf(crit.p5)} &lt; G = {vf(G)} ≤ G₁% = {vf(crit.p1)} → Le Labo {idxSusp+1} est <strong>isolé</strong> (douteux) : la norme le signale mais le <strong>conserve</strong>.
                       <div style={{marginTop:8,display:"flex",gap:8,flexWrap:"wrap"}}>
                       <button onClick={()=>{
                         if (!labosDouteuxG.includes(idxSusp)) setLabosDouteuxG([...labosDouteuxG, idxSusp]);
@@ -732,7 +732,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
           return (
             <div style={cardStyle}>
               <div style={{fontWeight:700,color:"#2a9d8f",fontSize:15,marginBottom:12}}>
-                ✅ Résultats finaux — {k} laboratoires retenus
+                <Pic n="ok"/>Résultats finaux — {k} laboratoires retenus
               </div>
               <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
                 {[
@@ -755,7 +755,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
 
               {(labosEliminésC.length + labosEliminésG.length) > 2*p/9 && (
                 <div style={{marginTop:10,padding:"6px 10px",borderRadius:6,background:"#fff8f0",border:"1px solid #e9a824",fontSize:12,color:"#92400e"}}>
-                  ⚠ Plus de 2/9 des laboratoires ont été écartés : la norme invite alors à s'interroger sur l'étude elle-même (méthode mal décrite, échantillon instable…), plutôt qu'à poursuivre le calcul.
+                  <Pic n="warn"/>Plus de 2/9 des laboratoires ont été écartés : la norme invite alors à s'interroger sur l'étude elle-même (méthode mal décrite, échantillon instable…), plutôt qu'à poursuivre le calcul.
                 </div>
               )}
               {/* Résumé labos */}
@@ -773,7 +773,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
               }}
                 style={{marginTop:12,padding:"6px 16px",borderRadius:6,border:"none",
                   background:"#c0392b",color:"white",cursor:"pointer",fontWeight:600}}>
-                🔄 Nouvelle étude
+                <Pic n="refresh"/>Nouvelle étude
               </button>
             </div>
           );
@@ -835,7 +835,7 @@ export function ManualInput({p, n, cible, onValidate}) {
           style={{padding:"4px 12px", borderRadius:5, border:`1px solid #c0392b`,
             background:inputMode==="paste"?"#c0392b":"white",
             color:inputMode==="paste"?"white":"#c0392b", cursor:"pointer"}}>
-          📋 Coller depuis tableur
+          <Pic n="clipboard"/>Coller depuis tableur
         </button>
       </div>
 
@@ -876,7 +876,7 @@ export function ManualInput({p, n, cible, onValidate}) {
           <button onClick={valider}
             style={{marginTop:12, padding:"6px 16px", borderRadius:6, border:"none",
               background:"#c0392b", color:"white", cursor:"pointer", fontWeight:600}}>
-            ✅ Valider les données →
+            <Pic n="ok"/>Valider les données →
           </button>
         </div>
       )}
@@ -923,7 +923,7 @@ export function ManualInput({p, n, cible, onValidate}) {
           <button onClick={valider}
             style={{marginTop:12, padding:"6px 16px", borderRadius:6, border:"none",
               background:"#c0392b", color:"white", cursor:"pointer", fontWeight:600}}>
-            ✅ Valider les données →
+            <Pic n="ok"/>Valider les données →
           </button>
         </div>
       )}
@@ -947,7 +947,7 @@ export function ManualInput({p, n, cible, onValidate}) {
           {pasteError && (
             <div style={{color:"#e63946", fontSize:12, padding:"4px 8px",
               background:"#fff5f5", borderRadius:4, border:"1px solid #ffcccc"}}>
-              ⚠ {pasteError}
+              <Pic n="warn"/>{pasteError}
             </div>
           )}
           <button onClick={()=>{
@@ -972,7 +972,7 @@ export function ManualInput({p, n, cible, onValidate}) {
             style={{padding:"6px 16px", borderRadius:6, border:"none",
               background:"#c0392b", color:"white", cursor:"pointer", fontWeight:600,
               alignSelf:"flex-start"}}>
-            ✅ Importer les données →
+            <Pic n="ok"/>Importer les données →
           </button>
         </div>
       )}
@@ -1169,7 +1169,7 @@ function TableauEssais({ data, unite, stats, ecartes = [], isoles = [], focus = 
   return (
     <div style={{ overflowX: 'auto', ...(focus ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3, borderRadius: 6 } : {}) }}>
       <table style={{ borderCollapse: 'collapse', minWidth: '100%' }}>
-        <thead><tr><th style={h}>Laboratoire</th>{data.map((_, i) => <th key={i} style={{ ...h, color: ecartes.includes(i) ? '#94a3b8' : isoles.includes(i) ? '#b45309' : COUL[i % COUL.length] }}>{i + 1}{ecartes.includes(i) ? ' ✕' : isoles.includes(i) ? ' ⚠' : ''}</th>)}</tr></thead>
+        <thead><tr><th style={h}>Laboratoire</th>{data.map((_, i) => <th key={i} style={{ ...h, color: ecartes.includes(i) ? '#94a3b8' : isoles.includes(i) ? '#b45309' : COUL[i % COUL.length] }}>{i + 1}{ecartes.includes(i) ? <> <Pic n="x"/></> : isoles.includes(i) ? <> <Pic n="warn"/></> : ''}</th>)}</tr></thead>
         <tbody>
           {Array.from({ length: n }, (_, j) => <tr key={j}><td style={h}>Essai {j + 1}</td>{data.map((col, i) => <td key={i} style={{ ...c, opacity: ecartes.includes(i) ? 0.45 : 1 }}>{fmt(col[j], 2)}</td>)}</tr>)}
           {stats && <>

@@ -50,7 +50,7 @@ const TableauIR = ({ lignes, surligne = [] }) => (
         <tbody>{lignes.map(r => {
           const on = surligne.includes(r.id);
           return (<tr key={r.id} style={on ? { background: '#fff7ed', outline: `2px solid ${COL.orange}` } : undefined}>
-            <td style={cel()}>{on && <span aria-hidden="true">▶ </span>}<strong>{r.liaison}</strong> {r.groupe}</td>
+            <td style={cel()}>{on && <span aria-hidden="true"><Pic n="play"/> </span>}<strong>{r.liaison}</strong> {r.groupe}</td>
             <td style={cel()}><strong style={{ whiteSpace: 'nowrap' }}>{r.min}{NB}–{NB}{r.max}</strong><br/>{r.inten}, {r.allure}</td></tr>);
         })}</tbody>
       </table>

@@ -14,6 +14,7 @@ import {
   PARAMS, trajectoireFilm, etatFilmA, simulerPot, etatPotA, jourPeauRapide,
   evaluerFormule, respecteCahier, PLAGE_SICCATIF, CAHIERS_DEFI,
 } from "./lasureModele";
+import { Pic } from "../Pictos";
 
 const SIM_ID = 101;
 const CLE = "lasure-v1";
@@ -72,7 +73,7 @@ function CommandeTemps({ b, jours = false }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         {!b.reduit && (
           <button type="button" onClick={b.lecture} style={stylePetitBouton(b.joue, "#f5a31a")} aria-label={b.joue ? "Pause" : "Lecture"}>
-            {b.joue ? "❚❚ Pause" : "▶ Lecture"}
+            {b.joue ? "❚❚ Pause" : <><Pic n="play"/>Lecture</>}
           </button>
         )}
         <div style={{ fontWeight: 800, fontSize: 18, color: KIT.txt }}>Temps écoulé : {formatTemps(t)}</div>
@@ -496,7 +497,7 @@ export function SimulationLasure() {
   const dernier = etapes.length - 1;
   const finParcours = !!(guide.reussies && guide.reussies[dernier]);
   const fin = finParcours
-    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration ▶</button>
+    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration <Pic n="play"/></button>
     : null;
 
   // Panneau de gauche selon l’étape : on n’introduit un élément que lorsqu’une étape s’en sert.

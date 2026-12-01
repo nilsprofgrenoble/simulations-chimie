@@ -276,7 +276,7 @@ export const RhoLigne = ({ d }) => (
 export const AlerteRho = () => (
   <div style={{ display: 'flex', gap: 10, alignItems: 'center', background: '#fef2f2', border: '2px solid #dc2626', borderRadius: 8,
     padding: '6px 10px', fontSize: 13.5, color: '#7f1d1d', lineHeight: 1.5 }}>
-    <span style={{ fontSize: 26 }} aria-hidden="true">☠️</span>
+    <span style={{ fontSize: 26 }} aria-hidden="true"><Pic n="warn"/></span>
     <div><strong>Danger unités !</strong> Dans ce module, la masse volumique s’exprime <strong>toujours en kg·m⁻³</strong> (unité SI), avant tout calcul. Jamais en g·cm⁻³, ni en kg·L⁻¹.</div>
   </div>
 );
@@ -757,7 +757,7 @@ export function SimulationDebits({ naviguer }) {
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {run.ouvert
                 ? <button onClick={fermer} style={stylePetitBouton(true, '#dc2626')}><Pic n="pause"/>Fermer le robinet</button>
-                : <button onClick={ouvrir} disabled={!peutOuvrir} style={{ ...stylePetitBouton(true, '#16a34a'), opacity: peutOuvrir ? 1 : 0.45 }}>▶ Ouvrir le robinet</button>}
+                : <button onClick={ouvrir} disabled={!peutOuvrir} style={{ ...stylePetitBouton(true, '#16a34a'), opacity: peutOuvrir ? 1 : 0.45 }}><Pic n="play"/> Ouvrir le robinet</button>}
               <button onClick={tarer} style={stylePetitBouton(false, '#334155')}><Pic n="scale"/>Tarer</button>
               {dep('tarer') && <button className="db-apparait" onClick={vider} style={stylePetitBouton(false, '#64748b')}>↺ Vider la cuve, chrono à zéro</button>}
             </div>

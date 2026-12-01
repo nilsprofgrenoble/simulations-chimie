@@ -171,7 +171,7 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
       <main style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '8px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {corrigee && (
           <div className="dir-monte" style={{ textAlign: 'center', padding: '4px 0 2px' }}>
-            <div className="dir-pop" aria-hidden="true" style={{ fontSize: 54, lineHeight: 1 }}>{q.juste ? <><Pic n="party"/></> : q.juste === false ? <><Pic n="dumbbell"/></> : '👀'}</div>
+            <div className="dir-pop" aria-hidden="true" style={{ fontSize: 54, lineHeight: 1 }}>{q.juste ? <><Pic n="party"/></> : q.juste === false ? <><Pic n="dumbbell"/></> : <><Pic n="eye"/></>}</div>
             <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>{q.juste ? 'Bravo, c’est juste !' : q.juste === false ? 'Pas tout à fait' : 'Pas de réponse cette fois'}</div>
             {q.juste === false && <div style={{ opacity: .92, fontSize: 16, marginTop: 2 }}>Regarde la correction : c’est comme ça qu’on progresse.</div>}
           </div>)}

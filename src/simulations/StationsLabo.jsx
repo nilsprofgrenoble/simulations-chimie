@@ -331,7 +331,7 @@ export function StationVisco({ e, onEtat, onValider, choix }) {
   return (
     <div data-station="visco" style={{ marginTop: 14, background: '#f1f5f9', border: '2px solid #94a3b8', borderRadius: 10, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontWeight: 800, color: '#0f172a' }}>
-        <span>🧪 Essai d'ajout · {tout ? `tout le lot (${Math.round(base)} g)` : 'prise d\'essai de 50 g'}</span>
+        <span><Pic n="testtube"/>Essai d'ajout · {tout ? `tout le lot (${Math.round(base)} g)` : 'prise d\'essai de 50 g'}</span>
         <span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{max - es.length} essai{max - es.length > 1 ? 's' : ''} possible{max - es.length > 1 ? 's' : ''} · {DUREE_VISCO} min chacun</span>
       </div>
       <div style={{ margin: '10px 0 4px', fontSize: 14, color: DOUX }}>Masse de {v.additif === 'coapur' ? 'Coapur' : 'Thixol'} à peser (produit tel que livré), en grammes :</div>

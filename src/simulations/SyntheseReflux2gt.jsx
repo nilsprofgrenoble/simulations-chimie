@@ -323,7 +323,7 @@ export function SimulationSyntheseReflux() {
       {ex.ech2 && <label style={check}><input type="checkbox" checked={ex.co} onChange={() => setEx(s => ({ ...s, co: !s.co }))} style={{ width: 20, height: 20 }} />co-dépôt des deux échantillons</label>}
     </Section>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
-      <button onClick={lancer} disabled={ex.anim} style={styleBouton(true, '#0369a1')}>▶ Lancer la migration</button>
+      <button onClick={lancer} disabled={ex.anim} style={styleBouton(true, '#0369a1')}><Pic n="play"/> Lancer la migration</button>
       <button onClick={() => setEx(s => ({ ...s, avance: 0, anim: false }))} style={styleBouton(false)}><Pic n="refresh" />Recommencer</button>
     </div>
     <Curseur nom="Durée de la migration" valeur={Math.round(ex.avance * 20 * 10) / 10} onChange={v => setEx(s => ({ ...s, avance: v / 20, anim: false }))} min={0} max={20} pas={0.5} unite="min" decimales={1} couleur="#0369a1" />

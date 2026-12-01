@@ -3,6 +3,7 @@ import { styleBouton, KIT } from "../commun";
 import * as M from "./flammeModele";
 import { MAX_UNITES } from "./flammeHook";
 import { TexteReserve } from './TexteReserve';
+import { Pic } from "../Pictos";
 
 const NB = ' ';
 const fmtProba = v => { const p = 100 * v; return (p >= 10 ? String(Math.round(p)) : p >= 1 ? p.toFixed(1).replace('.', ',') : p === 0 ? '0' : p.toPrecision(2).replace('.', ',')) + NB + '%'; };
@@ -22,7 +23,7 @@ export function PanneauScenariosFlamme({ t, etat, courant, demo, prog, tir }) {
       {lignes.map(([nom, suite], i) => { const on = courant === i, choisi = demo?.sc === i; return (
         <button role="listitem" key={i} className={`fm-sc${on ? ' on' : ''}`} onClick={() => tir.jouerScenario(i)} aria-label={`Voir le scénario ${i + 1} : ${nom}, ${suite}`}
           style={{ display: 'grid', gridTemplateColumns: '22px minmax(0, 1fr) 52px 54px', gap: 4, alignItems: 'center', width: '100%', textAlign: 'left', cursor: 'pointer', padding: '6px 6px', margin: 0, borderTop: 'none', borderRight: 'none', borderBottom: `1px dashed ${KIT.bord}`, borderLeft: on ? '5px solid #d97706' : '5px solid transparent', background: on ? '#fef3c7' : 'transparent', fontSize: 13.5, lineHeight: 1.3, color: KIT.txt, fontFamily: 'inherit', outline: choisi ? '2px solid #d97706' : 'none', outlineOffset: -2 }}>
-          <span aria-hidden="true" style={{ fontWeight: 700 }}>{on ? '◄' : '▶'}</span>
+          <span aria-hidden="true" style={{ fontWeight: 700 }}>{on ? '◄' : <><Pic n="play"/></>}</span>
           <span><strong>{i + 1}.</strong> {nom} <span style={{ color: KIT.txt2 }}>→ {suite}</span></span>
           <span style={{ textAlign: 'right', fontFamily: 'monospace' }} title="probabilité prévue">{fmtProba(pr[i])}</span>
           <span style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }} title="obtenus">{obs[i]}</span>

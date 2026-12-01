@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { fmt, lireNombre, KIT, styleBoite, stylePetitBouton, Section, LigneMesure, FormuleEnLigne } from "../commun";
+import { Pic } from "../Pictos";
 
 // ============================================================
 //  PARAMÈTRES DE SOLUBILITÉ DE HANSEN — exploration libre
@@ -319,7 +320,7 @@ export function HansenExploration({ plotlyReady, initial = {}, onEtat }) {
         <div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt }}>L'espace de Hansen</div>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {[['deux', 'Les deux'], ['3d', 'Sphère 3D'], ['2d', 'Projection δp–δh']].map(([k, n]) => <button key={k} onClick={() => setVue(k)} style={stylePetitBouton(vue === k, '#334155')}>{n}</button>)}
-          <button onClick={() => setNoms(v => !v)} style={stylePetitBouton(!noms, '#334155')} title="Afficher ou masquer les noms des solvants">🏷️ {noms ? 'Masquer les noms' : 'Afficher les noms'}</button>
+          <button onClick={() => setNoms(v => !v)} style={stylePetitBouton(!noms, '#334155')} title="Afficher ou masquer les noms des solvants"><Pic n="tag"/> {noms ? 'Masquer les noms' : 'Afficher les noms'}</button>
         </div>
       </div>
       {!window.Plotly && <div style={{ fontSize: 13.5, color: KIT.txt2, padding: 20, textAlign: 'center' }}>Chargement des graphiques…</div>}
@@ -420,7 +421,7 @@ export function HansenExploration({ plotlyReady, initial = {}, onEtat }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
         <div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt }}>Banque de solvants <span style={{ fontWeight: 400, fontSize: 13, color: KIT.txt2 }}>({cochesListe.length} coché{cochesListe.length > 1 ? 's' : ''} sur {Object.keys(SOLVANTS).length})</span></div>
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="🔎 Rechercher" aria-label="Rechercher un solvant" style={{ ...champ, width: 150 }}/>
+          <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="Rechercher" aria-label="Rechercher un solvant" style={{ ...champ, width: 150 }}/>
           <button onClick={() => setCoches(new Set(Object.keys(SOLVANTS)))} style={stylePetitBouton(false)}>Tout cocher</button>
           <button onClick={() => setCoches(new Set())} style={stylePetitBouton(false)}>Tout décocher</button>
         </div>

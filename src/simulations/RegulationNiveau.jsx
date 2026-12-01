@@ -424,7 +424,7 @@ export function Simulation5({ naviguer }) {
   const voletDefi = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => nouveauDefi('ville')} style={styleBouton(defi?.type === 'ville', '#0ea5e9')}>🏙️ Une nouvelle ville (TOR)</button>
+        <button onClick={() => nouveauDefi('ville')} style={styleBouton(defi?.type === 'ville', '#0ea5e9')}><Pic n="city"/> Une nouvelle ville (TOR)</button>
         <button onClick={() => nouveauDefi('pi')} style={styleBouton(defi?.type === 'pi', '#0ea5e9')}>🎛️ Régler le PI</button>
       </div>
       {!defi && <div style={{ fontSize: 14, color: KIT.txt2 }}>Choisissez un défi.</div>}
@@ -457,19 +457,19 @@ export function Simulation5({ naviguer }) {
           La pompe est maintenant à vitesse variable, régulée en <strong>PI</strong>. La consommation suit une <strong>journée type</strong>
           (pics le matin et le soir, {defi.moy} m³/h en moyenne) et la mesure du niveau a <strong>1 h de retard</strong>.
           Mission : après les 72 premières heures, garder le niveau le plus près possible de la consigne (33 m), sans débordement
-          ni pénurie. Réglez K<sub>p</sub> et T<sub>i</sub>, puis validez. 🥉 écart maximal sous 0,5 m · 🥈 sous 0,3 m · 🥇 sous 0,2 m.
+          ni pénurie. Réglez K<sub>p</sub> et T<sub>i</sub>, puis validez. <Pic n="medal"/>écart maximal sous 0,5 m · <Pic n="medal"/>sous 0,3 m · <Pic n="medal"/>sous 0,2 m.
         </div>
         <IndiceDefi cache={!!(defi.valide && defi.valide.medaille)}>Augmentez K<sub>p</sub> pour réduire l’écart, puis diminuez T<sub>i</sub> pour que l’écart statique disparaisse plus vite, sans faire osciller le niveau.</IndiceDefi>
         <div><button onClick={() => {
           const sain = sim.perdu <= 20 && sim.penurie <= 1, e = sim.ecartMax;
-          const medaille = !sain || e == null ? null : e <= 0.2 ? <><Pic n="medal"/>or</> : e <= 0.3 ? <><Pic n="medal"/>argent</> : e <= 0.5 ? '🥉 bronze' : null;
+          const medaille = !sain || e == null ? null : e <= 0.2 ? <><Pic n="medal"/>or</> : e <= 0.3 ? <><Pic n="medal"/>argent</> : e <= 0.5 ? <><Pic n="medal"/>bronze</> : null;
           noterDefi(!!medaille);
           setDefi(d => ({ ...d, valide: { ecart: e, sain, medaille, meilleure: d.valide && d.valide.ecart != null ? Math.min(d.valide.meilleure ?? 9, e) : e } }));
         }} style={styleBouton(true, '#16a34a')}>✓ Valider mon réglage</button></div>
         {defi.valide && <div style={{ fontSize: 14.5, fontWeight: 700, color: defi.valide.medaille ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>
           {!defi.valide.sain ? <><Pic n="ko"/>Le réservoir déborde ou se vide : ce réglage n’est pas acceptable.</>
-            : defi.valide.medaille ? `✅ Médaille ${defi.valide.medaille} : écart maximal de ${fmt(defi.valide.ecart, 2)} m.${defi.valide.medaille.includes('or') ? ' Bravo ! 🎉' : ' Pouvez-vous faire mieux ?'}`
-              : `❌ Écart maximal de ${fmt(defi.valide.ecart, 2)} m : c’est trop. Essayez d’augmenter Kp, ou de réduire Ti… sans faire osciller.`}
+            : defi.valide.medaille ? <><Pic n="ok"/>Médaille {defi.valide.medaille} : écart maximal de {fmt(defi.valide.ecart, 2)} m.{defi.valide.medaille.includes('or') ? <> Bravo ! <Pic n="party"/></> : ' Pouvez-vous faire mieux ?'}</>
+              : <><Pic n="ko"/>Écart maximal de {fmt(defi.valide.ecart, 2)} m : c’est trop. Essayez d’augmenter Kp, ou de réduire Ti… sans faire osciller.</>}
           {defi.valide.meilleure != null && <div style={{ fontSize: 13, fontWeight: 400, color: KIT.txt2 }}>Votre meilleur écart sur ce défi : {fmt(defi.valide.meilleure, 2)} m</div>}
         </div>}
       </>}

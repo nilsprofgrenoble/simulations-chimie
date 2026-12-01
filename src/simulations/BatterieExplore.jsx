@@ -126,7 +126,7 @@ export function BatterieExplore({ ti, setTi }) {
         <div style={{ display: 'flex', gap: 6 }}>
           {L.joue
             ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
-            : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#0369a1')}>{L.fin ? '↻ Rejouer' : '▶ Décharger'}</button>}
+            : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#0369a1')}>{L.fin ? '↻ Rejouer' : <><Pic n="play"/>Décharger</>}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Temps écoulé : {nbf(tH, 1)} h sur {nbf(dtH, 1)} h (accéléré)</span>

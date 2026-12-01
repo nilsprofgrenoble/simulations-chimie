@@ -2,7 +2,7 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { NIVEAUX, MATERIAUX, LASERS, indice, nomCouleur, teinteLambda, tracer, reglageInitial, segmentMiroir, sommetsBloc, etoiles } from "./laserMazeModele";
 import { chapitresDuJeu, allerChapitre } from "../chapitres";
 import { jeuDebut, jeuScore } from "./jeuxScores";
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 
 // ====================================================
 //  SIM 290 : LASER MAZE (jeu, 2GT → 1G). Oriente miroirs, lame de verre et prisme pour envoyer le laser sur la cible.
@@ -56,7 +56,7 @@ export function SimulationLaserMaze({ naviguer }) {
       <nav aria-label="Niveaux" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
         {NIVEAUX.map((n, i) => (
           <button key={n.id} type="button" className="lm-btn" aria-label={`Niveau ${n.id} : ${n.titre}, ${sauv[n.id] || 0} étoile${(sauv[n.id] || 0) > 1 ? 's' : ''} sur 3`} aria-pressed={i === idx} aria-current={i === idx ? 'step' : undefined} onClick={() => setIdx(i)}>
-            <span aria-hidden="true">{n.icone}</span> <span>{n.id}<span className="lm-titre">. {n.titre}</span></span> <span aria-hidden="true" style={{ color: i === idx ? '#ffd88a' : C.ambre }}>{'★'.repeat(sauv[n.id] || 0)}{'☆'.repeat(3 - (sauv[n.id] || 0))}</span>
+            <span aria-hidden="true"><Emo e={n.icone}/></span> <span>{n.id}<span className="lm-titre">. {n.titre}</span></span> <span aria-hidden="true" style={{ color: i === idx ? '#ffd88a' : C.ambre }}>{'★'.repeat(sauv[n.id] || 0)}{'☆'.repeat(3 - (sauv[n.id] || 0))}</span>
           </button>))}
       </nav>
       <Niveau key={niv.id} niv={niv} onGagne={gagne} dernier={idx === NIVEAUX.length - 1} onSuivant={() => setIdx(i => Math.min(i + 1, NIVEAUX.length - 1))} />
@@ -244,7 +244,7 @@ function Niveau({ niv, onGagne, onSuivant, dernier }) {
         {tr.atteint && gain && (
           <g className="lm-gagne" aria-hidden="true" style={{ pointerEvents: 'none' }}>
             <rect x="240" y="14" width="320" height="48" rx="24" fill="#dcfce7" stroke="#16a34a" strokeWidth="2.5" />
-            <text x="400" y="46" textAnchor="middle" fontSize="23" fontWeight="800" fill="#14532d">🎯 Cible touchée !</text>
+            <text x="400" y="46" textAnchor="middle" fontSize="23" fontWeight="800" fill="#14532d">Cible touchée !</text>
           </g>)}
       </svg>
 
@@ -253,7 +253,7 @@ function Niveau({ niv, onGagne, onSuivant, dernier }) {
           <div className="lm-gagne" style={{ margin: '10px 0', padding: '12px 16px', borderRadius: 20, background: '#ecfdf3', border: '1.5px solid #16a34a' }}>
             <div style={{ fontWeight: 800, fontSize: 18, fontFamily: TITRE, color: '#14532d' }}><Pic n="target"/> Cible touchée ! <span style={{ color: C.ambre }}>{'★'.repeat(gain.e)}{'☆'.repeat(3 - gain.e)}</span></div>
             <div style={{ fontSize: 14, color: '#166534', margin: '2px 0 8px' }}>En {gain.g} réglage{gain.g > 1 ? 's' : ''} (3 étoiles à {niv.par} réglages ou moins).</div>
-            {!dernier && <button type="button" className="lm-suite" onClick={onSuivant}>Niveau suivant ▶</button>}
+            {!dernier && <button type="button" className="lm-suite" onClick={onSuivant}>Niveau suivant <Pic n="play"/></button>}
             {dernier && <span style={{ fontSize: 15, fontWeight: 700 }}>Dernier niveau : bravo, tu maîtrises la lumière ! <Pic n="party"/></span>}
           </div>)}
       </div>
@@ -267,7 +267,7 @@ function Niveau({ niv, onGagne, onSuivant, dernier }) {
                 {LASERS.map(l => <button key={l.lambda} type="button" className="lm-btn" aria-pressed={reglage.lambda === l.lambda} onClick={() => couleur(l.lambda)}><span aria-hidden="true" style={{ color: reglage.lambda === l.lambda ? '#fff' : teinteLambda(l.lambda) }}>●</span> {l.nom} · {l.lambda} nm</button>)}
               </div>
             </div>)}
-          {niv.source.blanc && <div style={{ fontSize: 13.5, color: C.doux, marginBottom: 8, lineHeight: 1.45 }}>⚪ Lumière blanche : un mélange de couleurs de 430 nm (violet) à 670 nm (rouge), ici représenté par 7 rayons.</div>}
+          {niv.source.blanc && <div style={{ fontSize: 13.5, color: C.doux, marginBottom: 8, lineHeight: 1.45 }}><Pic n="ring"/> Lumière blanche : un mélange de couleurs de 430 nm (violet) à 670 nm (rouge), ici représenté par 7 rayons.</div>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
             {elements.map(e => <button key={e.id} type="button" className="lm-btn" aria-pressed={sel === e.id} onClick={() => setSel(e.id)}>{e.nom}</button>)}
           </div>

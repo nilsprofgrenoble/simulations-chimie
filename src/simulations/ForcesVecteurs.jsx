@@ -4,7 +4,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
 import { G, ASTRES, astre, gravite, forceGrav, fr, sci, PX_CM, ECHELLES, caracteristiques, conforme } from "./forcesModele";
 import { DefsMeca, FondCiel, CaisseBois, Pousseur, Patineur } from './MecaDecor';
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { Schema, Fl, T, TV, GRIS, NOIR } from "./Travail";
 
@@ -595,7 +595,7 @@ export function SimulationForcesVecteurs() {
     <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Atelier :</span>
       {[['vecteur', '➡️ Le vecteur force'], ['recip', '🔁 Actions réciproques'], ['poids', '🌍 Poids et gravitation']].map(([k, l]) =>
-        <button key={k} onClick={() => { setAtelier(k); if (k === 'vecteur') setVec(v => ({ ...v, verrou: false, lecture: null, L: v.L || 3 })); }} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}
+        <button key={k} onClick={() => { setAtelier(k); if (k === 'vecteur') setVec(v => ({ ...v, verrou: false, lecture: null, L: v.L || 3 })); }} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}
     </div>);
 
   return (

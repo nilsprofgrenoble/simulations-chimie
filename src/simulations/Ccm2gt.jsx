@@ -329,7 +329,7 @@ export function SimulationCcm() {
           {ex.sit === 'arome' && ech2Actif && <option value="e2">échantillon 1 + échantillon 2</option>}{aRef.map(r => <option key={r} value={r}>échantillon 1 + {M.ESPECES[r].nom}</option>)}</select></label>
     </Section>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0' }}>
-      <button onClick={lancer} disabled={ex.anim} style={styleBouton(true, '#0369a1')}>▶ Lancer la migration</button>
+      <button onClick={lancer} disabled={ex.anim} style={styleBouton(true, '#0369a1')}><Pic n="play"/> Lancer la migration</button>
       <button onClick={() => setEx(s => ({ ...s, avance: 0, anim: false }))} style={styleBouton(false)}><Pic n="refresh" />Recommencer</button>
       {S.uv && <button onClick={() => setEx(s => ({ ...s, uv: !s.uv }))} aria-pressed={ex.uv} style={styleBouton(ex.uv, '#6d28d9')}>{ex.uv ? 'Éteindre la lampe UV' : 'Allumer la lampe UV'}</button>}
     </div>

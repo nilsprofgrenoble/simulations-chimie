@@ -48,7 +48,7 @@ function FicheSim({ g, couleur, coche, bascule, naviguer }) {
           <span className="fiche-ecran-chap">{g.libNiv} · {g.chapLabel}</span>
           <span className="fiche-ecran-nom">{g.nom}</span>
         </span>
-        <span aria-hidden="true" style={{ fontSize: 18 }}>❤️</span>
+        <span aria-hidden="true" style={{ fontSize: 18 }}><Pic n="heart"/></span>
       </label>
       {ouvert
         ? <div className="fiche-ecran-corps">{corps}</div>
@@ -58,7 +58,7 @@ function FicheSim({ g, couleur, coche, bascule, naviguer }) {
           </div>}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '0 14px 10px' }}>
         <button type="button" data-fiche-bascule aria-expanded={ouvert} onClick={() => setOuvert(o => !o)} style={{ background: 'none', border: 'none', color: '#0b4f94', fontWeight: 700, fontSize: 13, cursor: 'pointer', padding: 0 }}>{ouvert ? 'Replier ▲' : `Lire les ${g.L.length} points ▼`}</button>
-        <button type="button" onClick={() => naviguer(g.sim)} style={{ background: 'none', border: 'none', color: couleur, fontWeight: 700, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Revoir la simulation ▶</button>
+        <button type="button" onClick={() => naviguer(g.sim)} style={{ background: 'none', border: 'none', color: couleur, fontWeight: 700, fontSize: 13, cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Revoir la simulation <Pic n="play"/></button>
       </div>
     </article>);
 }
@@ -264,7 +264,7 @@ export function SimulationFiches({ naviguer }) {
           <b>Espace enseignant</b> : consultez et imprimez les fiches de toutes les simulations, sans refaire les parcours. Choisissez un niveau, un chapitre, ou tout : le chargement se fait en arrière-plan (quelques secondes par chapitre, quelques minutes pour tout) et reste sur cet appareil ; il n’a aucun effet sur le suivi des élèves.
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
             {chargeConsult
-              ? <span>🔎 Chargement des fiches… {chargeConsult.i} / {chargeConsult.n} simulations</span>
+              ? <span><Pic n="search"/> Chargement des fiches… {chargeConsult.i} / {chargeConsult.n} simulations</span>
               : <>
                   <span style={{ fontWeight: 700 }}>Charger :</span>
                   {NIVEAUX_CHAPITRES.map(n => <button key={n.key} type="button" data-charger-niveau={n.key} onClick={() => lancerConsult(simsDuNiveau(n.key))} style={stylePetitBouton(false)}>{n.label}</button>)}
@@ -281,7 +281,7 @@ export function SimulationFiches({ naviguer }) {
       {eleve && (
         <div data-recolte style={{ margin: '0 0 12px', fontSize: 13.5, color: KIT.txt2, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           {recolte && recolte !== 'fini'
-            ? <span>🔎 Je retrouve tes fiches dans les simulations déjà faites… {recolte.n ? `(${Math.min(recolte.i + 1, recolte.n)} / ${recolte.n})` : ''}</span>
+            ? <span><Pic n="search"/>Je retrouve tes fiches dans les simulations déjà faites… {recolte.n ? `(${Math.min(recolte.i + 1, recolte.n)} / ${recolte.n})` : ''}</span>
             : <><span>Il manque la fiche d’une simulation que tu as terminée ?</span>
               <button type="button" onClick={lancerRecolte} style={{ background: 'none', border: 'none', color: '#0b4f94', textDecoration: 'underline', cursor: 'pointer', fontSize: 13.5, padding: 0 }}>Retrouver mes fiches</button></>}
         </div>)}
@@ -335,7 +335,7 @@ export function SimulationFiches({ naviguer }) {
                   ? <div data-a-debloquer style={{ margin: '0 0 10px', padding: '8px 12px', borderRadius: 12, background: '#fff8eb', border: '1px dashed #e0b25f', fontSize: 13.5, color: KIT.txt }}>
                       <b>Ton livret n’est pas complet.</b> Enchaîne ces simulations jusqu’au bilan (ou réussis leur défi) pour débloquer leurs fiches :
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-                        {aDebloquer.map(id => <button key={id} type="button" onClick={() => naviguer(id)} style={{ ...stylePetitBouton(false), borderStyle: 'dashed', color: '#92400e' }}>🔒 {nomsSim[id] || `Simulation ${id}`} ▶</button>)}
+                        {aDebloquer.map(id => <button key={id} type="button" onClick={() => naviguer(id)} style={{ ...stylePetitBouton(false), borderStyle: 'dashed', color: '#92400e' }}><Pic n="lock"/>{nomsSim[id] || `Simulation ${id}`} ▶</button>)}
                       </div>
                     </div>
                   : <div style={{ margin: '0 0 10px', fontSize: 13.5, color: '#166534' }}><Pic n="ok"/> Livret complet pour ce thème : tu peux l’imprimer.</div>}

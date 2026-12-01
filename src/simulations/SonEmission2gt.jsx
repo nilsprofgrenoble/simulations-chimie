@@ -213,7 +213,7 @@ export function SimulationSonEmission2gt() {
     switch (idE) {
       case 'vibre': return boite('Des objets qui vibrent', <>
         <DiapasonAnime vibre={vibre}/>
-        <div style={{ marginTop: 8, textAlign: 'center' }}><button onClick={() => setVibre(v => !v)} style={styleBouton(true, vibre ? '#475569' : '#0369a1')}>{vibre ? '✋ Poser un doigt sur le diapason' : '🔨 Frapper le diapason'}</button></div></>, cadre('scene'));
+        <div style={{ marginTop: 8, textAlign: 'center' }}><button onClick={() => setVibre(v => !v)} style={styleBouton(true, vibre ? '#475569' : '#0369a1')}>{vibre ? <><Pic n="hand"/>Poser un doigt sur le diapason</> : <><Pic n="wrench"/>Frapper le diapason</>}</button></div></>, cadre('scene'));
       case 'proche': return boite('Des particules d’air', <AirAnime/>, cadre('scene'));
       case 'caisse': return boite('Une corde seule, puis avec une caisse', <CaisseAnime/>, cadre('scene'));
       case 'vide': return boite('Un réveil sous une cloche', <>

@@ -4,7 +4,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, Frac, fmt, lireProgression, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 import { FicheReciproques, FicheGravitationUniverselle, FicheLoiDistance, FicheCoulomb, FicheBilanInteractions } from "./DeuxCorpsFiches";
 
 // ====================================================
@@ -485,12 +485,12 @@ export function SimulationDeuxCorps() {
         <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Interaction gravitationnelle</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
           {Object.entries(CAS).filter(([, c]) => c.type === 'grav').map(([k, c]) =>
-            <button key={k} onClick={() => choisirCas(k)} style={stylePetitBouton(cas === k, '#3f6212')}>{c.icone} {c.nom}</button>)}
+            <button key={k} onClick={() => choisirCas(k)} style={stylePetitBouton(cas === k, '#3f6212')}><Emo e={c.icone}/> {c.nom}</button>)}
         </div>
         <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Interaction électrostatique</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
           {Object.entries(CAS).filter(([, c]) => c.type === 'elec').map(([k, c]) =>
-            <button key={k} onClick={() => choisirCas(k)} style={stylePetitBouton(cas === k, '#7c3aed')}>{c.icone} {c.nom}</button>)}
+            <button key={k} onClick={() => choisirCas(k)} style={stylePetitBouton(cas === k, '#7c3aed')}><Emo e={c.icone}/> {c.nom}</button>)}
         </div>
         {Object.entries(C.ch).filter(([, s]) => !s.fixe).map(([k, s]) =>
           <Curseur key={k} nom={k === 'd' ? 'Distance d entre les centres' : k.startsWith('m') ? `Masse de ${k === 'mA' ? C.A : C.B}` : `Charge de ${k === 'qA' ? C.A : C.B}`}

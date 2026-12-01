@@ -29,10 +29,10 @@ function JeuxProfCartes({ naviguer, liste }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 10, marginTop: 10 }}>
         {liste.map(j => (
           <div key={j.id} style={{ border: `1px solid ${'#d9d2c3'}`, borderRadius: 10, padding: '10px 12px', background: '#fff' }}>
-            <div style={{ fontWeight: 800 }}>{j.icone} {j.nom} <span style={{ fontWeight: 500, fontSize: 12, color: KIT.txt2 }}>· {j.niveau}</span></div>
+            <div style={{ fontWeight: 800 }}><Emo e={j.icone}/> {j.nom} <span style={{ fontWeight: 500, fontSize: 12, color: KIT.txt2 }}>· {j.niveau}</span></div>
             <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5, margin: '4px 0 8px' }}>{j.texte}</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-              <button onClick={() => naviguer(j.id)} style={styleBouton(true, '#0b4f94')}>Ouvrir ▶</button>
+              <button onClick={() => naviguer(j.id)} style={styleBouton(true, '#0b4f94')}>Ouvrir <Pic n="play"/></button>
               <button onClick={() => copier(j)} style={styleBouton(false, '#475569')}>{copie === j.id ? 'Lien copié ✓' : 'Copier le lien élève'}</button>
             </div>
             <div style={{ fontSize: 12, color: KIT.txt2, marginTop: 6 }}>Code à donner aux élèves : <b style={{ fontFamily: 'ui-monospace,monospace' }}>{j.code}</b></div>
@@ -70,7 +70,7 @@ function JeuxPublicsCartes({ naviguer }) {
           </div>
           <div style={{ fontSize: 14.5, lineHeight: 1.55, color: '#e6f0fb' }}>{j.texte}</div>
           <button type="button" onClick={() => naviguer(j.id)}
-            style={{ minHeight: 50, padding: '0 22px', border: 'none', borderRadius: 999, background: '#f5a31a', color: '#1b2b3a', font: "800 16px Inter, system-ui, sans-serif", cursor: 'pointer', alignSelf: 'stretch' }}>Jouer ▶</button>
+            style={{ minHeight: 50, padding: '0 22px', border: 'none', borderRadius: 999, background: '#f5a31a', color: '#1b2b3a', font: "800 16px Inter, system-ui, sans-serif", cursor: 'pointer', alignSelf: 'stretch' }}>Jouer <Pic n="play"/></button>
         </section>))}
     </div>);
 }
@@ -87,7 +87,7 @@ function JeuxCodeChamp({ naviguer }) {
       <span><Pic n="gamepad"/> Ton professeur t'a donné un <b>code de jeu</b> ?</span>
       <input value={saisie} onChange={ev => { setSaisie(ev.target.value); setRate(false); }} aria-label="Code du jeu" placeholder="CODE" autoCapitalize="characters" autoComplete="off"
         style={{ width: 110, padding: '5px 8px', border: '1.5px solid #cbd5e1', borderRadius: 8, fontFamily: 'ui-monospace,monospace', textTransform: 'uppercase' }} />
-      <button type="submit" disabled={!saisie.trim()} style={styleBouton(false, '#0b4f94')}>Jouer ▶</button>
+      <button type="submit" disabled={!saisie.trim()} style={styleBouton(false, '#0b4f94')}>Jouer <Pic n="play"/></button>
       {rate && <span role="alert" style={{ color: '#b45309' }}>Code inconnu.</span>}
     </form>);
 }

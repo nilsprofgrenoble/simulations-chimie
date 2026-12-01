@@ -3,7 +3,7 @@ import { nouveauDefiLugol } from "./tiragesAnciens";
 import { useState, useEffect, useRef } from "react";
 import { Formule, cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, IndiceDefi, OngletExercices } from "../commun";
 import { V_BURETTE, seuilVisible, couleurSolution, ContexteBanc, SchemaBurette, OutilTitrageGeneral } from "./titrageCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { M_I2, ETIQUETTE, modeleLugol, erlenLugol } from "./titrageDirectModele";
 import { FichePrecis, FicheEquivalence, FicheRelation, FicheChaine, FicheConforme } from "./TitrageDirectFiches";
 
@@ -259,7 +259,7 @@ export function Simulation2() {
   const commandes = (
     <>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? '⏹ Fermer le robinet' : '▶ Ouvrir le robinet'}</button>
+        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? <><Pic n="stop"/>Fermer le robinet</> : <><Pic n="play"/>Ouvrir le robinet</>}</button>
         <button onClick={() => verser(1)} style={styleBouton(false)}>+ 1 mL</button>
         <button onClick={() => verser(0.1)} style={styleBouton(false)}>+ 0,1 mL</button>
         <button onClick={() => verser(0.05)} style={styleBouton(false)}><Pic n="drop"/>1 goutte</button>
@@ -298,8 +298,8 @@ export function Simulation2() {
   const voletDefi = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => nouveauDefi('autre')} style={styleBouton(defi?.type === 'autre', '#0ea5e9')}>🏷️ Le Lugol d'un autre fabricant</button>
-        <button onClick={() => nouveauDefi('controle')} style={styleBouton(defi?.type === 'controle', '#0ea5e9')}>🏭 Contrôle qualité</button>
+        <button onClick={() => nouveauDefi('autre')} style={styleBouton(defi?.type === 'autre', '#0ea5e9')}><Pic n="tag"/> Le Lugol d'un autre fabricant</button>
+        <button onClick={() => nouveauDefi('controle')} style={styleBouton(defi?.type === 'controle', '#0ea5e9')}><Pic n="factory"/> Contrôle qualité</button>
       </div>
       {defi && <>
         <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 }}>
@@ -374,7 +374,7 @@ export function Simulation2() {
       {mode === 'explore' && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {[['general', '📋 Titrage pour toute réaction'], ['banc', '🧪 Exemple du dosage du diiode par le thiosulfate']].map(([k, n]) =>
-            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#e63946')}>{n}</button>)}
+            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#e63946')}><AvecPicto texte={n}/></button>)}
         </div>
       )}
       {mode === 'explore' && onglet === 'general' && <OutilTitrageGeneral/>}

@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef } from "react";
 import { Field, TabBtn, cardStyle, fmt, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, ORANGE_GUIDE, avecIndices, FormuleEnLigne, IndiceDefi, OngletExercices } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheRoleEI, FicheUnEtalon, FicheDilution, FicheRapports, FichePourcentage, FicheLimitesEI, FicheNI, FicheK, FicheCorrection, FicheChoix } from "./EtalonInterneFiches";
 
 const SIM_ID = 13;
@@ -1010,7 +1010,7 @@ function ExplorationEtalonnage({ plotlyReady }) {
               background:methode===k?bg:'var(--color-background-secondary)',
               color:methode===k?txt:'var(--color-text-secondary)',
               transition:'all 0.15s'}}>
-            <div>{l}</div>
+            <div><AvecPicto texte={l}/></div>
             <div style={{fontSize:11,fontWeight:400,marginTop:3,opacity:0.8}}>{desc}</div>
           </button>
         ))}

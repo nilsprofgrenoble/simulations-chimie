@@ -297,10 +297,10 @@ export function Simulation6({ naviguer }) {
         <div>
           <GraphePF c={consigne} Kp={Kp} Qmax={Qmax} Qp={Qp} eq={eq} showPuisage={vu('equilibre')} showRegul={vu('regulateur')} showPoint={vu('point')} showXp={!enGuide} valXp={true}/>
           {eq.cas === 'vide' && vu('point') && <div style={{ marginTop: 6, fontSize: 13.5, color: '#9a3412', background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 6, padding: '5px 8px', lineHeight: 1.5 }}>
-            ⚠ Les deux courbes se coupent sous le fond du réservoir (H = {fmt(eq.Hth, 1)} m) : <strong>il n'y a pas de point de fonctionnement dans le réservoir, qui se vide</strong>. À H = 30 m, le régulateur ne
+            <Pic n="warn"/>Les deux courbes se coupent sous le fond du réservoir (H = {fmt(eq.Hth, 1)} m) : <strong>il n'y a pas de point de fonctionnement dans le réservoir, qui se vide</strong>. À H = 30 m, le régulateur ne
             demande que {fmt(eq.QpMax, 0)} m³/h, moins que le puisage ({fmt(Qp, 0)} m³/h). Il faut augmenter K<sub>p</sub> ou diminuer le puisage.</div>}
           {eq.cas === 'sature' && vu('point') && <div style={{ marginTop: 6, fontSize: 13.5, color: '#9a3412', background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 6, padding: '5px 8px', lineHeight: 1.5 }}>
-            ⚠ Le débit de puisage ({fmt(Qp, 0)} m³/h) atteint ou dépasse le débit maximal de la pompe ({fmt(Qmax, 0)} m³/h) : <strong>aucun équilibre n'est possible</strong>, le réservoir se vide.</div>}
+            <Pic n="warn"/>Le débit de puisage ({fmt(Qp, 0)} m³/h) atteint ou dépasse le débit maximal de la pompe ({fmt(Qmax, 0)} m³/h) : <strong>aucun équilibre n'est possible</strong>, le réservoir se vide.</div>}
         </div>
       </div>
       <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>

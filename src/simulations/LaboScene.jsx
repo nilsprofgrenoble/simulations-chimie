@@ -1,4 +1,5 @@
 import { teinte } from "./cuisineDilutionModele";
+import { Pic } from "../Pictos";
 
 // Scène de labo (SVG animé, tons clairs) du jeu « Urgence au labo » (sim 291).
 // Le ballon de réaction est dans le meuble sous la paillasse ; il chauffe d'autant plus que le temps restant diminue (u de 0 à 1).
@@ -172,7 +173,7 @@ export function LaboScene({ u = 0, etat = 'calme', temp = 35, temps = '', stock 
           {verse && <path className="lb-debit" d="M602 242Q562 242 546 254" fill="none" stroke="#38a3e8" strokeWidth="5" strokeLinecap="round" />}
         </g>
 
-        {delta != null && verse && <text x={FX} y="290" textAnchor="middle" fontSize="26" fontWeight="800" fill="#0369a1" className="lb-etoile" stroke="#fff" strokeWidth="5" paintOrder="stroke">❄️ −{delta} °C</text>}
+        {delta != null && verse && <text x={FX} y="290" textAnchor="middle" fontSize="26" fontWeight="800" fill="#0369a1" className="lb-etoile" stroke="#fff" strokeWidth="5" paintOrder="stroke">−{delta} °C</text>}
         {sauve && [0, 1, 2, 3].map(k => <text key={k} className="lb-etoile" x={FX - 50 + k * 30} y={310} fontSize="24" style={{ animationDelay: `${k * 0.2}s` }}>✨</text>)}
       </g>
       {boom && <rect width="800" height="420" fill="#fff" className="lb-flash" style={{ pointerEvents: 'none' }} />}

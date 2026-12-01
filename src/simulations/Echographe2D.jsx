@@ -370,7 +370,7 @@ export function SimulationEchographe2D() {
         {calOn ? 'Calipers : tirez les ✕ jaunes (le plus proche du doigt se déplace).' : "Cliquez sur l'image pour orienter la sonde et tirer dans cette direction."}
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '10px 0 6px' }}>
-        <button style={stylePetitBouton(auto, '#0284c7')} onClick={lancer}>▶ Balayage complet</button>
+        <button style={stylePetitBouton(auto, '#0284c7')} onClick={lancer}><Pic n="play"/> Balayage complet</button>
         <button style={stylePetitBouton(false)} onClick={() => tirSimple()}>Tir simple</button>
         <button style={stylePetitBouton(false)} onClick={effacer}>↺ Effacer l'image</button>
         <button style={stylePetitBouton(calOn, '#b45309')} onClick={() => setCalOn(!calOn)}>Calipers</button>

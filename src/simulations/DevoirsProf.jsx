@@ -21,7 +21,7 @@ const COULEURS = { retard: '#b91c1c', urgent: '#c2410c', ok: '#15803d', aucune: 
 
 // Filtres de la liste : « tous », un chapitre du menu (ses simulations, ses défis et les exercices de son thème), un thème
 // d'exercices, les calculs (REA, sans thème), les défis ou les simulations
-const FILTRES_SPECIAUX = [['reussir', '🧮 Calculs (REA, tous thèmes)'], ['defis', '🎯 Défis des simulations'], ['sims', '🧪 Toutes les simulations']];
+const FILTRES_SPECIAUX = [['reussir', 'Calculs (REA, tous thèmes)'], ['defis', 'Défis des simulations'], ['sims', 'Toutes les simulations']];
 const garde = (theme, i) => {
   if (theme === 'tous') return true;
   if (theme === 'reussir') return i.comp === 'REA';
@@ -162,7 +162,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
             <option value="tous">Tout le catalogue</option>
             {NIVEAUX_CHAPITRES.map(n => (
               <optgroup key={n.key} label={`Chapitres ${n.label}`}>
-                {chapitresDuNiveau(n.key).map(c => <option key={c.id} value={`chap:${c.id}`}>{classe.chapitres?.includes(c.id) ? '📘 ' : ''}{c.label}{classe.chapitres?.includes(c.id) ? ' (chapitre en cours)' : ''}</option>)}
+                {chapitresDuNiveau(n.key).map(c => <option key={c.id} value={`chap:${c.id}`}>{classe.chapitres?.includes(c.id) ? '★ ' : ''}{c.label}{classe.chapitres?.includes(c.id) ? ' (chapitre en cours)' : ''}</option>)}
               </optgroup>))}
             <optgroup label="Thèmes d’exercices">
               {ORDRE_DOMAINES.map(d => <option key={d} value={d}>{d}</option>)}
@@ -213,7 +213,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
         return (
           <div key={d.id} className="dp-rang" data-devoir-sim-prof={d.id}>
             <div className="dp-haut">
-              <b className="dp-titre">{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · 👥 ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
+              <b className="dp-titre">{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · <Pic n="users"/> ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
               <Etiquette type="sim" court />
               <span style={{ flex: 1 }} />
               <button onClick={() => supprimer(d)} disabled={occupe} className="dp-discret" aria-label={`Supprimer le devoir ${d.titre}`}>Supprimer</button>

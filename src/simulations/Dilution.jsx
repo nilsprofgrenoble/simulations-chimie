@@ -4,7 +4,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, avecIndices, indicesProfond, IndiceDefi } from "../commun";
 import { Fiole } from "./solutionsVue";
 import { fr, TM, concFille, ECHELLE, PIPETTES, FIOLES, T_DAKIN, teinte } from "./solutionsModele";
-import { Pic } from "../Pictos";
+import { Pic, sansEmoji } from "../Pictos";
 import { nouveauDefiDilution as nouveauDefi, MYSTERES_DILUTION as MYSTERES } from "./tiragesAnciens";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { pointsSurFil } from "./elecOutils";
@@ -33,7 +33,7 @@ const fv = (x) => (Number.isInteger(x) ? String(x) : fr(x, 1));
 
 // ---------- scène : dilution ----------
 const SEL = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
-const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l, off]) => <option key={k} value={k} disabled={!!off}>{l}</option>)}</select></label>;
+const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l, off]) => <option key={k} value={k} disabled={!!off}>{sansEmoji(l)}</option>)}</select></label>;
 function SceneDilution({ D, anim = null }) {
   const tf = concFille(TM, D.Vm, D.Vf), F = D.Vm > 0 ? D.Vf / D.Vm : Infinity, m = TM * D.Vm;      // g/L × mL = mg
   // rejeu (exploration) : 0–2,4 s on verse la solution mère, 2,4–6,4 s on ajoute de l'eau jusqu'au trait de jauge, puis pause

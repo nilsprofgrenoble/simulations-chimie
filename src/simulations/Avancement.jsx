@@ -2,7 +2,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { useState, useEffect, useMemo, useRef } from "react";
 import { cardStyle, fmt, sci, lireNombre, proche, CarteParcours, Cadre, useEtatPersistant, KIT, styleBouton,
   stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, FormuleEnLigne, PanneauHypotheses, IndiceDefi, OngletExercices } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheQuantite, FicheTableau, FicheLimitant, FicheEtatFinal, FicheVolumeMolaire, FicheEcarts } from "./AvancementFiches";
 
 const SIM_ID = 1;
@@ -643,7 +643,7 @@ export function Simulation1() {
       {mode === 'explore' && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {[['manip', '🧪 La manip du volume molaire'], ['tableau', '📋 Tableau d’avancement (toute réaction)']].map(([k, n]) =>
-            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#2a9d8f')}>{n}</button>)}
+            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#2a9d8f')}><AvecPicto texte={n}/></button>)}
         </div>
       )}
       {mode === 'explore' && onglet === 'tableau' && <OutilGeneral/>}

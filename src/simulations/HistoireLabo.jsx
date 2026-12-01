@@ -9,7 +9,7 @@ import { StationBanc, StationCourbe, StationHuile, StationCpg, StationFormule, S
 import FicheCcf from "./FicheCcf";
 import { ScenePlanche, Affiche, Equipe, Instrument, Avatar, STYLE_VISUELS } from "./LaboVisuels";
 
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto, Emo } from "../Pictos";
 // ====================================================
 //  SIM 81 : UNE JOURNÉE AU LABO (BTS Métiers de la Chimie), histoire à choix d'après le sujet de CCF4. Hors menu : ?sim=81.
 //  Toute la logique est dans laboJournee.js, les dessins dans LaboVisuels.jsx ; ce composant assemble l'affichage.
@@ -49,7 +49,7 @@ function BarreHeure({ t }) {
   return (
     <div style={{ marginBottom: 12 }} aria-label={`Il est ${hhmm(t)}`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4, gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-block', transform: 'rotate(-2deg)', border: `2.5px solid ${retard ? C.rouge : ENCRE}`, borderRadius: 6, padding: '0 10px', fontWeight: 700, fontSize: 22, whiteSpace: 'nowrap', color: retard ? C.rouge : ENCRE, letterSpacing: 1 }} data-heure>🕗 {hhmm(t)}</span>
+        <span style={{ display: 'inline-block', transform: 'rotate(-2deg)', border: `2.5px solid ${retard ? C.rouge : ENCRE}`, borderRadius: 6, padding: '0 10px', fontWeight: 700, fontSize: 22, whiteSpace: 'nowrap', color: retard ? C.rouge : ENCRE, letterSpacing: 1 }} data-heure><Pic n="clock"/>{hhmm(t)}</span>
         <span style={{ fontSize: 12.5, color: C.doux }}>Appel client 15 h · Rapport avant 17 h 30</span>
       </div>
       <div style={{ position: 'relative', height: 12, background: '#e8e2d2', borderRadius: 6, border: '1px solid #cfc6b0' }}>
@@ -103,7 +103,7 @@ function Dialogue({ texte, pnj, lecture, moi, children }) {
 function ChoixLecture({ lecture, onChange }) {
   return (
     <div role="group" aria-label="Vitesse de lecture" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: 13.5, margin: '0 0 12px', color: C.doux }}>
-      <span>📖 Lecture :</span>
+      <span><Pic n="book"/> Lecture :</span>
       {LECTURES.map(([id, nom]) => (
         <button key={id} type="button" data-lecture={id} aria-pressed={lecture === id} onClick={() => onChange(id)}
           style={{ padding: '2px 10px', borderRadius: 99, border: `1.5px solid ${lecture === id ? ENCRE : '#b8c4d6'}`, background: lecture === id ? ENCRE : '#fff', color: lecture === id ? '#fff' : ENCRE, cursor: 'pointer', font: 'inherit', fontSize: 13.5 }}>{nom}</button>))}
@@ -116,7 +116,7 @@ function ActionLibre({ e, onAgir, onIdees }) {
   const soumettre = ev => { ev.preventDefault(); const r = agirLibre(e, txt); if (r.ok) { setTxt(''); setMsg(''); onAgir(r.etat); } else setMsg(r.message); };
   return (
     <form onSubmit={soumettre} data-action-libre style={{ margin: '14px 0 6px', background: '#fff9d6', border: '1.5px dashed #c9b86a', borderRadius: 6, padding: '12px 14px' }}>
-      <label style={{ fontWeight: 700, display: 'block', marginBottom: 6 }}>🗣 Que fais-tu maintenant ?</label>
+      <label style={{ fontWeight: 700, display: 'block', marginBottom: 6 }}><Pic n="chat"/> Que fais-tu maintenant ?</label>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <input data-libre value={txt} onChange={ev => setTxt(ev.target.value)} autoComplete="off" placeholder="Écris ce que tu fais, avec tes mots…" style={{ flex: '1 1 220px', fontSize: 16, padding: '7px 10px', border: `1.5px solid ${ENCRE}`, borderRadius: 6, background: '#fff', fontFamily: 'inherit' }} />
         <button type="submit" data-libre-ok disabled={!txt.trim()} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: ENCRE, color: '#fff', fontWeight: 700, cursor: txt.trim() ? 'pointer' : 'default', opacity: txt.trim() ? 1 : 0.5, font: 'inherit' }}>Faire</button>
@@ -132,14 +132,14 @@ function Calcul({ e, sc, onEtat, onCalculette }) {
   const soumettre = ev => { ev.preventDefault(); const r = valider(e, saisie); onEtat(r.etat); if (!r.juste) setMessage(r.message || ''); };
   return (
     <form onSubmit={soumettre} style={{ marginTop: 14, background: '#fff9d6', border: '1.5px dashed #c9b86a', borderRadius: 6, padding: '12px 14px' }} data-calcul>
-      <div style={{ fontWeight: 700, marginBottom: 6 }}>🧮 {sc.calcul.q}</div>
+      <div style={{ fontWeight: 700, marginBottom: 6 }}><Pic n="abacus"/> {sc.calcul.q}</div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <input value={saisie} onChange={ev => setSaisie(ev.target.value)} inputMode="decimal" autoComplete="off" aria-label="Ta réponse" placeholder="?"
           style={{ width: 130, fontSize: 18, padding: '6px 10px', border: 'none', borderBottom: `2px solid ${ENCRE}`, background: 'transparent', color: ENCRE, borderRadius: 0, fontFamily: 'inherit' }} />
         <span style={{ color: C.doux }}>{sc.calcul.unite}</span>
         <button type="submit" disabled={!saisie.trim()} style={{ padding: '8px 16px', borderRadius: 8, border: 'none', background: ENCRE, color: '#fff', fontWeight: 700, cursor: saisie.trim() ? 'pointer' : 'default', opacity: saisie.trim() ? 1 : 0.5, font: 'inherit' }}>Valider</button>
       </div>
-      {message && <div role="alert" style={{ marginTop: 8, color: C.ambre, fontSize: 14, lineHeight: 1.5 }}>❌ Pas tout à fait. {message}<br /><span style={{ color: C.doux }}>(Chaque erreur te coûte 5 minutes.)</span></div>}
+      {message && <div role="alert" style={{ marginTop: 8, color: C.ambre, fontSize: 14, lineHeight: 1.5 }}><Pic n="ko"/> Pas tout à fait. {message}<br /><span style={{ color: C.doux }}>(Chaque erreur te coûte 5 minutes.)</span></div>}
       <div style={{ fontSize: 12.5, marginTop: 8 }}><button type="button" data-ouvrir-calculette onClick={onCalculette} style={{ background: 'none', border: 'none', padding: 0, color: C.accent, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}><Pic n="abacus"/> Ouvrir la calculette de formulation (CPV, CPVC, λ, extrait sec…)</button></div>
     </form>);
 }
@@ -199,7 +199,7 @@ export function SimulationHistoireLabo() {
             </button>))}
         </div>
       </fieldset>
-      <button type="button" data-commencer onClick={() => setEtat(etatInitial(joueur.prenom, joueur.avatar))} style={{ padding: '10px 22px', borderRadius: 4, border: `2px solid ${ENCRE}`, background: '#fff', color: ENCRE, fontWeight: 700, fontSize: 18, boxShadow: '3px 3px 0 ' + ENCRE, cursor: 'pointer', font: 'inherit' }}>▶ Commencer la journée</button>
+      <button type="button" data-commencer onClick={() => setEtat(etatInitial(joueur.prenom, joueur.avatar))} style={{ padding: '10px 22px', borderRadius: 4, border: `2px solid ${ENCRE}`, background: '#fff', color: ENCRE, fontWeight: 700, fontSize: 18, boxShadow: '3px 3px 0 ' + ENCRE, cursor: 'pointer', font: 'inherit' }}><Pic n="play"/> Commencer la journée</button>
       {boiteFins}
       <div style={{ fontSize: 12.5, color: C.doux, marginTop: 14 }}>Scénario fictif d'après le sujet de CCF4 (Lycée Argouges, 2025). Les mesures déléguées aux collègues sont des données de scénario.</div>
     </div>);
@@ -215,7 +215,7 @@ export function SimulationHistoireLabo() {
 
   const carnet = (
     <div style={{ background: 'rgba(255,255,255,.85)', border: '1.5px dashed #9bb0c9', borderRadius: 6, padding: '10px 14px' }} data-carnet>
-      <button type="button" onClick={() => setCarnetOuvert(o => !o)} aria-expanded={carnetOuvert} style={{ background: 'none', border: 'none', font: 'inherit', fontWeight: 800, cursor: 'pointer', padding: 0, color: C.encre }}>📒 Cahier de laboratoire ({e.carnet.length}) {carnetOuvert ? '▾' : '▸'}</button>
+      <button type="button" onClick={() => setCarnetOuvert(o => !o)} aria-expanded={carnetOuvert} style={{ background: 'none', border: 'none', font: 'inherit', fontWeight: 800, cursor: 'pointer', padding: 0, color: C.encre }}><Pic n="book"/> Cahier de laboratoire ({e.carnet.length}) {carnetOuvert ? '▾' : '▸'}</button>
       {carnetOuvert && (e.carnet.length ? <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontFamily: HAND, fontSize: 14.5, lineHeight: 1.55, color: C.doux }}>{e.carnet.map((l, i) => <li key={i}>{l}</li>)}</ul> : <div style={{ fontSize: 13.5, color: C.doux, marginTop: 6 }}>Rien de noté pour l'instant.</div>)}
     </div>);
 
@@ -225,7 +225,7 @@ export function SimulationHistoireLabo() {
       {pn(e) && <div data-joueur-nom style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 6px', fontWeight: 700, color: C.doux }}><Avatar id={avatarDe(e)} taille={30} /><span>{pn(e)}</span></div>}
       <BarreHeure t={Math.min(e.t, T_FIN)} />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 10px' }} data-dossier-boutons>
-        {[['docs', '📁 Dossier'], ['calc', '🧮 Calculette']].map(([id, nom]) => <button key={id} type="button" data-dossier-bouton={id} onClick={() => setDossier(id)} style={{ padding: '4px 12px', borderRadius: 8, border: `1.5px solid ${ENCRE}`, background: '#fff', color: ENCRE, fontWeight: 700, cursor: 'pointer', font: 'inherit', fontSize: 14 }}>{nom}</button>)}
+        {[['docs', '📁 Dossier'], ['calc', '🧮 Calculette']].map(([id, nom]) => <button key={id} type="button" data-dossier-bouton={id} onClick={() => setDossier(id)} style={{ padding: '4px 12px', borderRadius: 8, border: `1.5px solid ${ENCRE}`, background: '#fff', color: ENCRE, fontWeight: 700, cursor: 'pointer', font: 'inherit', fontSize: 14 }}><AvecPicto texte={nom}/></button>)}
       </div>
       {dossier && <Dossier e={e} onglet={dossier} onChange={setDossier} onFermer={() => setDossier(null)} />}
       <ChoixLecture lecture={lecture} onChange={setLecture} />
@@ -265,16 +265,16 @@ export function SimulationHistoireLabo() {
 
           {!sc.calcul && !sc.station && choix.filter(c => !c.masque || e.f.idees).map((c, i) => (
             <button key={i} type="button" className="lab-choix lab-ligne" style={{ animationDelay: `${i * 0.1}s` }} data-choix={i} onClick={() => avancer(c)}>
-              {c.t}{c.d && <div style={{ fontSize: 12.5, color: C.doux, marginTop: 2 }}>{c.d}</div>}
+              <AvecPicto texte={c.t}/>{c.d && <div style={{ fontSize: 12.5, color: C.doux, marginTop: 2 }}>{c.d}</div>}
             </button>))}
 
           {fin && (<>
             <h4 style={{ margin: '18px 0 6px' }}>Résumé de tes choix</h4>
-            <ul data-resume style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.55 }}>{resume(e).map((t, i) => <li key={i}>{t}</li>)}</ul>
+            <ul data-resume style={{ margin: 0, paddingLeft: 20, fontSize: 14.5, lineHeight: 1.55 }}>{resume(e).map((t, i) => <li key={i}><AvecPicto texte={t}/></li>)}</ul>
             <h4 style={{ margin: '18px 0 6px' }}>Bilan de ta journée par compétence</h4>
             <div data-bilan>{bilan(e).map(b => { const [ic, col, lib] = NIVEAUX[b.niveau]; return (
               <div key={b.comp} style={{ display: 'flex', gap: 10, padding: '7px 0', borderTop: `1px solid ${C.bord}`, fontSize: 14, lineHeight: 1.5 }}>
-                <span aria-label={lib} title={lib} style={{ fontSize: 18 }}>{ic}</span>
+                <span aria-label={lib} title={lib} style={{ fontSize: 18 }}><Emo e={ic}/></span>
                 <div><b>{b.comp}</b> · {b.titre} <span style={{ color: col, fontWeight: 700 }}>({lib})</span><div style={{ color: C.doux }}>{b.texte}</div></div>
               </div>); })}</div>
             <button type="button" data-ouvrir-fiche onClick={() => setFicheOuverte(o => !o)} style={{ marginTop: 14, marginRight: 10, padding: '10px 18px', borderRadius: 10, border: `2px solid ${C.encre}`, background: '#fff', color: C.encre, fontWeight: 800, cursor: 'pointer', font: 'inherit' }}><Pic n="file"/> Éditer ma fiche d'auto-évaluation (modèle CCF4)</button>
@@ -293,7 +293,7 @@ export function SimulationHistoireLabo() {
             </div>)}
           {carnet}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '4px 0 0' }} data-dossier-boutons-bas>
-          {[['docs', '📁 Dossier'], ['calc', '🧮 Calculette']].map(([id, nom]) => <button key={id} type="button" data-dossier-bouton-bas={id} onClick={() => setDossier(id)} style={{ padding: '4px 12px', borderRadius: 8, border: `1.5px solid ${ENCRE}`, background: '#fff', color: ENCRE, fontWeight: 700, cursor: 'pointer', font: 'inherit', fontSize: 14 }}>{nom}</button>)}
+          {[['docs', '📁 Dossier'], ['calc', '🧮 Calculette']].map(([id, nom]) => <button key={id} type="button" data-dossier-bouton-bas={id} onClick={() => setDossier(id)} style={{ padding: '4px 12px', borderRadius: 8, border: `1.5px solid ${ENCRE}`, background: '#fff', color: ENCRE, fontWeight: 700, cursor: 'pointer', font: 'inherit', fontSize: 14 }}><AvecPicto texte={nom}/></button>)}
       </div>
           {!fin && <div style={{ fontSize: 12.5, color: C.doux }}>Ta partie est enregistrée sur cet appareil. <button type="button" onClick={() => { if (window.confirm('Abandonner cette journée et recommencer ?')) recommencer(); }} style={{ background: 'none', border: 'none', color: C.doux, textDecoration: 'underline', cursor: 'pointer', font: 'inherit', fontSize: 12.5 }}>Recommencer</button></div>}
         </div>

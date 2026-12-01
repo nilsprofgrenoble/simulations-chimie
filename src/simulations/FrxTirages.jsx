@@ -122,7 +122,7 @@ export function TableScenarios({ etat, params, el, courant, demo, prog, tir }) {
       {lignes.map(([nom, suite], i) => { const on = courant === i, choisi = demo?.sc === i, ok = possible(i); return (
         <button role="listitem" key={i} className={`fx-sc${on ? ' on' : ''}`} onClick={() => tir.jouerScenario(i)} disabled={!ok} aria-label={`Voir le scénario ${i + 1} : ${nom}, ${suite}`}
           style={{ display: 'grid', gridTemplateColumns: '22px minmax(0, 1fr) 48px 40px', gap: 4, alignItems: 'center', width: '100%', textAlign: 'left', cursor: ok ? 'pointer' : 'not-allowed', opacity: ok ? 1 : 0.45, padding: '5px 6px', margin: 0, borderTop: 'none', borderRight: 'none', borderBottom: `1px dashed ${KIT.bord}`, borderLeft: on ? '5px solid #7c3aed' : '5px solid transparent', background: on ? '#ede9fe' : 'transparent', fontSize: 13.5, lineHeight: 1.3, color: KIT.txt, fontFamily: 'inherit', outline: choisi ? '2px solid #7c3aed' : 'none', outlineOffset: -2 }}>
-          <span aria-hidden="true" style={{ fontWeight: 700 }}>{on ? '◄' : '▶'}</span>
+          <span aria-hidden="true" style={{ fontWeight: 700 }}>{on ? '◄' : <><Pic n="play"/></>}</span>
           <span><strong>{i + 1}.</strong> {nom} <span style={{ color: KIT.txt2 }}>→ {suite}</span>{!ok && ' (impossible : énergie trop faible)'}</span>
           <span style={{ textAlign: 'right', fontFamily: 'monospace' }} title="probabilité prévue">{frp(pr[i])}</span>
           <span style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }} title="atomes obtenus">{obs[i]}</span>

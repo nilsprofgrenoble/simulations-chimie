@@ -301,7 +301,7 @@ export function SimulationTitragePotentiometrique() {
   const commandes = (
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? '⏹ Fermer le robinet' : '▶ Ouvrir le robinet'}</button>
+        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? <><Pic n="stop"/>Fermer le robinet</> : <><Pic n="play"/>Ouvrir le robinet</>}</button>
         <button onClick={() => verser(1)} style={styleBouton(false)}>+ 1 mL</button>
         <button onClick={() => verser(0.1)} style={styleBouton(false)}>+ 0,1 mL</button>
         <button onClick={() => verser(M.V_GOUTTE)} style={styleBouton(false)}><Pic n="drop"/>1 goutte</button>

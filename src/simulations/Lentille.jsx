@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, avecIndices, IndiceDefi } from "../commun";
 import { fr, tracer, foyer, geometrie, PX_CM } from "./optiqueModele";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { CouchePhotons, useHorloge, Commandes, Poignee, T_BOUCLE } from "./lentilleMinceAnim";
 import { StyleAnim } from "./exploAnim";
 import { FicheRefLentille, FicheFoyer, FicheMince, FicheDependF, FicheBanc, FicheBilanLent } from "./LentilleFiches";
@@ -312,7 +312,7 @@ export function SimulationLentille() {
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['lentille', '🔍 Trajet dans la lentille'], ['banc', '📏 Banc d’optique']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>
+        {[['lentille', '🔍 Trajet dans la lentille'], ['banc', '📏 Banc d’optique']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>
       {atelier === 'lentille' ? lentillePanel : bancPanel}
     </div>);
   const aEssayer = (

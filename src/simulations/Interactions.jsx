@@ -41,7 +41,7 @@ function TablePont() {
   const lignes = [['l’attaquant A', 'l’amidon Ultratech (U) au niveau haut'], ['l’attaquant B', 'l’amidon Novation (N) au niveau haut'], ['sans A ni B', 'U et N au niveau bas'], ['A et B ensemble', 'U et N tous deux au niveau haut'], ['buts par match', 'note du jury sur 10'], ['l’équipe', 'la vinaigrette']];
   return (
     <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 13.5 }}>
-      <thead><tr style={{ color: KIT.txt2, fontSize: 13 }}><th style={{ textAlign: 'left', padding: '2px 4px' }}>⚽ Football</th><th style={{ textAlign: 'left', padding: '2px 4px' }}><Pic n="testtube"/> Chimie</th></tr></thead>
+      <thead><tr style={{ color: KIT.txt2, fontSize: 13 }}><th style={{ textAlign: 'left', padding: '2px 4px' }}><Pic n="ball"/> Football</th><th style={{ textAlign: 'left', padding: '2px 4px' }}><Pic n="testtube"/> Chimie</th></tr></thead>
       <tbody>{lignes.map(([a, b]) => <tr key={a} style={{ borderTop: `1px dashed ${KIT.bord}` }}><td style={{ padding: '3px 4px', fontWeight: 700 }}>{a}</td><td style={{ padding: '3px 4px' }}>{b}</td></tr>)}</tbody>
     </table>);
 }

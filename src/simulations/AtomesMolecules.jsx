@@ -471,11 +471,11 @@ export function SimulationAtomesMolecules() {
     <div>
       <Planche agite={agiteT} rendu={rendu} mol={molEff} atomes={atomes} analyse={analyse} onAtome={cliquerAtome} onDeplacer={deplacer} titre={`Schéma de ${moleculeDe(molEff.id).formule}`}/>
       {rendu === 'electrons' && <div style={{ marginTop: 4, fontSize: 12.5, color: KIT.txt2 }}>● Chaque point est un électron de valence. Dans un ovale, deux électrons sont <strong>appariés</strong> en doublet. Dans une liaison, l’électron <span style={{ color: COR_A, fontWeight: 700 }}>orange</span> vient d’un atome et l’électron <span style={{ color: COR_B, fontWeight: 700 }}>bleu</span> de l’autre.</div>}
-      <div style={{ marginTop: 6, fontSize: 14, lineHeight: 1.5 }}>{verdictMol}{dernierMsg && !analyse.ok && <div style={{ color: KIT.txt, marginTop: 2 }}>💬 {dernierMsg}</div>}</div>
+      <div style={{ marginTop: 6, fontSize: 14, lineHeight: 1.5 }}>{verdictMol}{dernierMsg && !analyse.ok && <div style={{ color: KIT.txt, marginTop: 2 }}><Pic n="chat"/> {dernierMsg}</div>}</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
         <button onClick={() => changerLP(1)} disabled={mol.sel === null} style={{ ...stylePetitBouton(false, '#334155'), opacity: mol.sel === null ? 0.5 : 1 }}>＋ doublet non liant</button>
         <button onClick={() => changerLP(-1)} disabled={mol.sel === null} style={{ ...stylePetitBouton(false, '#334155'), opacity: mol.sel === null ? 0.5 : 1 }}>− doublet non liant</button>
-        <button onClick={effacer} style={stylePetitBouton(false, '#334155')}>🧹 Tout effacer</button>
+        <button onClick={effacer} style={stylePetitBouton(false, '#334155')}><Pic n="wrench"/> Tout effacer</button>
         <button onClick={ranger} style={stylePetitBouton(false, '#334155')}><Pic n="ruler"/> Ranger le schéma</button>
         <button onClick={() => setRendu(r => (r === 'electrons' ? 'tirets' : 'electrons'))} style={stylePetitBouton(false, '#475569')} aria-label="Changer de représentation">{rendu === 'electrons' ? '● Électrons → voir les tirets' : '— Tirets → voir les électrons'}</button>
         {enExplore && <button onClick={autoDoublets} style={stylePetitBouton(false, '#4338ca')}><Pic n="star"/> Placer les doublets non liants pour moi</button>}

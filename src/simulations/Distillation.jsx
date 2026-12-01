@@ -374,7 +374,7 @@ export function SimulationDistillation({ naviguer }) {
           <li>La composition de la première vapeur se lit <strong>à l’horizontale</strong>, sur la <strong>courbe de rosée</strong> : plus riche en éthanol que le liquide, mais <strong>jamais pure</strong>.</li>
         </ul>
       </>,
-      texte: <>On chauffe jusqu’à avoir distillé 10 % de la quantité de matière. Appuyez sur « ▶ Chauffer » dans le panneau de réglages, ou cliquez ci-dessous. Surveillez la température du ballon et la composition du distillat instantané.</>,
+      texte: <>On chauffe jusqu’à avoir distillé 10 % de la quantité de matière. Appuyez sur « <Pic n="play"/> Chauffer » dans le panneau de réglages, ou cliquez ci-dessous. Surveillez la température du ballon et la composition du distillat instantané.</>,
       tache: { type: 'action', ok: reglageEW && N === 0 && f >= 0.09, label: 'Distiller 10 %', faire: () => { regler('ew', 0.04, 0); setTimeout(() => setF(0.1), 0); }, consigne: reglageEW && N === 0 && f >= 0.09 ? null : 'Chauffez jusqu’à 10 % de quantité distillée' } },
     { id: 'evolution', titre: 'Que se passe-t-il au fil de la distillation ?', focus: ['courbes'],
       texte: <>Comparez les valeurs au départ et maintenant (courbes d’évolution et mesures). Le ballon s’appauvrit en éthanol, et on continue d’y prélever de la vapeur.</>,

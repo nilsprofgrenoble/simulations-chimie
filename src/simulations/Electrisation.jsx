@@ -3,7 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, Curseur, LigneMesure, lireProgression, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { puces } from "./Travail";
 import { FCharge, FBilanFrott, FInteraction, FDecharge, FRepartition, FBilanInfl, FElectroscope, FBilanElec } from "./ElecSchemas";
 
@@ -887,7 +887,7 @@ export function SimulationElectrisation() {
           </div></>}
         <Curseur nom="Distance entre la boule et la tige" valeur={infl.d} onChange={v => setInfl(i => ({ ...i, d: v }))} min={1} max={12} pas={1} unite="cm" couleur={VIOLET}/>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button onClick={() => setInfl(i => ({ ...i, d: 1, Q: sBo * Q_CONTACT }))} style={styleBouton(true, VERT)}>✋ Toucher la boule avec la tige</button>
+          <button onClick={() => setInfl(i => ({ ...i, d: 1, Q: sBo * Q_CONTACT }))} style={styleBouton(true, VERT)}><Pic n="hand"/> Toucher la boule avec la tige</button>
           <button onClick={() => setInfl(i => ({ ...i, Q: 0 }))} style={styleBouton(false)}>↺ Décharger la boule</button>
         </div>
         <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6 }}>Décharger : on touche la boule avec la main, ses charges en excès s’écoulent vers le sol.</div>
@@ -900,7 +900,7 @@ export function SimulationElectrisation() {
           </div></>}
         <Curseur nom="Distance entre la sphère et la tige" valeur={ele.d} onChange={v => setEle(i => ({ ...i, d: v }))} min={1} max={12} pas={1} unite="cm" couleur={VIOLET}/>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button onClick={() => setEle(i => ({ ...i, d: 1, Q: sEl * Q_ELE }))} style={styleBouton(true, VERT)}>✋ Toucher la sphère avec la tige</button>
+          <button onClick={() => setEle(i => ({ ...i, d: 1, Q: sEl * Q_ELE }))} style={styleBouton(true, VERT)}><Pic n="hand"/> Toucher la sphère avec la tige</button>
           <button onClick={() => setEle(i => ({ ...i, Q: 0 }))} style={styleBouton(false)}>↺ Décharger l’électroscope</button>
         </div>
         <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6 }}>Décharger : on touche la sphère avec la main, les charges en excès s’écoulent vers le sol.</div>
@@ -999,7 +999,7 @@ export function SimulationElectrisation() {
   const onglets = (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '4px 0 10px' }}>
       {[['frottement', '🧤 Frottement'], ['interaction', '↔️ Interaction (exp. B et C)'], ['influence', '⚪ Influence et contact (exp. A)'], ['electroscope', '🔬 Électroscope']].map(([k, l]) =>
-        <button key={k} onClick={() => setTab(k)} style={stylePetitBouton(tab === k, '#334155')}>{l}</button>)}
+        <button key={k} onClick={() => setTab(k)} style={stylePetitBouton(tab === k, '#334155')}><AvecPicto texte={l}/></button>)}
     </div>);
 
   return (

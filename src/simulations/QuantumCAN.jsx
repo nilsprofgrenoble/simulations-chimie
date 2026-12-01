@@ -565,13 +565,13 @@ export function SimulationCAN({ plotlyReady }) {
               style={{ padding: '12px 24px', borderRadius: 10, border: 'none',
                 cursor: 'pointer', fontWeight: 700, fontSize: 14,
                 background: '#2a9d8f', color: 'white' }}>
-              📊 Données du TP (CTN et résistance de 10 kΩ)
+              <Pic n="bars"/>Données du TP (CTN et résistance de 10 kΩ)
             </button>
             <button onClick={choisirPerso}
               style={{ padding: '12px 24px', borderRadius: 10, border: 'none',
                 cursor: 'pointer', fontWeight: 700, fontSize: 14,
                 background: '#0ea5e9', color: 'white' }}>
-              📋 Utiliser mes données expérimentales
+              <Pic n="clipboard"/>Utiliser mes données expérimentales
             </button>
           </div>
         </div>
@@ -603,7 +603,7 @@ export function SimulationCAN({ plotlyReady }) {
               placeholder={"T (°C)\tUr (V)\n22\t2,37\n25\t2,57\n..."}
             />
             <div style={{ fontSize: 12, color: valide ? '#15803d' : '#dc2626', marginTop: 6, fontWeight: 600 }}>
-              {valide ? `✓ ${pts.length} points chargés` : `⚠ Saisissez au moins ${ordre + 2} points`}
+              {valide ? `✓ ${pts.length} points chargés` : <><Pic n="warn"/>Saisissez au moins {ordre + 2} points</>}
             </div>
             {valide && !etapeDonnees && (
               <button onClick={() => setEtapeDonnees(true)} style={stepBtnStyle()}>
@@ -710,7 +710,7 @@ export function SimulationCAN({ plotlyReady }) {
             </label>
             {showQuant && (urMax - urMin) / quantum > 80 && (
               <div style={{ fontSize: 11, color: '#b45309', marginTop: 6 }}>
-                ⚠ Trop de niveaux pour être visibles sur cette courbe — réduisez le nombre de bits.
+                <Pic n="warn"/>Trop de niveaux pour être visibles sur cette courbe — réduisez le nombre de bits.
               </div>
             )}
                 </div>
@@ -768,7 +768,7 @@ export function SimulationCAN({ plotlyReady }) {
             <div style={{ ...boxStyle, fontFamily: 'monospace', fontSize: 13, ...cadre('table') }}>
               {urCur + quantum > urMax + 1e-9 && (
                 <div style={{ fontSize: 12, color: '#b45309', fontFamily: 'sans-serif', marginBottom: 6, lineHeight: 1.4 }}>
-                  ⚠ Le niveau suivant du CAN dépasse la plage mesurée : ΔT est calculé en extrapolant le modèle.
+                  <Pic n="warn"/>Le niveau suivant du CAN dépasse la plage mesurée : ΔT est calculé en extrapolant le modèle.
                 </div>
               )}
               {[

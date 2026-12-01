@@ -518,7 +518,7 @@ export function SimulationAptitude() {
           : vue === 'henry' && vu('henry') && v.length >= 3 ? <><VueHenry v={v} unite={D.unite} dec={D.dec}/><ExplicationHenry v={v} unite={D.unite} dec={D.dec}/></>
             : <VueResultats v={visibles} centre={calc.centre} disp={formuleActive === 'exclu' ? NaN : calc.disp} unite={D.unite} dec={D.dec}
               montrerLoi={tous && (montrerZ || !enGuide)} surligne={enGuide && jeuActif === 'parcours' && etape >= idx('z') ? iLab : -1} legendeCentre={legendeCentre}/>}
-      {!tous && <div style={{ marginTop: 8 }}><button onClick={() => setEnArrivee(true)} disabled={enArrivee} style={{ ...styleBouton(!enArrivee, '#16a34a'), opacity: enArrivee ? 0.6 : 1 }}>{enArrivee ? 'Réception…' : '▶ Recevoir les résultats'}</button></div>}
+      {!tous && <div style={{ marginTop: 8 }}><button onClick={() => setEnArrivee(true)} disabled={enArrivee} style={{ ...styleBouton(!enArrivee, '#16a34a'), opacity: enArrivee ? 0.6 : 1 }}>{enArrivee ? 'Réception…' : <><Pic n="play"/>Recevoir les résultats</>}</button></div>}
       {vue === 'resultats' && tous && formuleActive === 'exclu' && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Avec la formule « labo exclu », chaque laboratoire a sa propre référence : il n'y a pas une seule courbe à tracer.</div>}
     </div>
   );

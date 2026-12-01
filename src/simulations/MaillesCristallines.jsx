@@ -7,7 +7,7 @@ import { ECHANTILLONS, POS, STRUCT, METAUX_PAR_STRUCT, compacite, masseVol, ferm
 import { fr } from "./elecModele";
 import { BLEU, VERMILLON, VIOLET, VERT, alea } from "./elecOutils";
 import { Curseur, VoletDefiGen } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { puces } from "./Travail";
 import { FReseau, FComptage, FContact, FCompacite, FBilanM, FSites, FTaille, FNaCl, FBilanIon } from "./MaillesSchemas";
 
@@ -100,7 +100,7 @@ function TableDenombrement({ lignes, especes, noms, surlig, setSurlig, unite = '
           {especes.map((e, i) => lignes.some(l => l.esp === i) && <tr key={`t${i}`} style={{ borderTop: `1.5px solid ${KIT.bord}` }}>
             <td style={{ ...cell, textAlign: 'left', fontWeight: 700 }} colSpan={3}>Total{especes.length > 1 ? ` ${e.nom}` : ''} par maille</td><td style={{ ...cell, fontWeight: 800, color: VERT }}>{nb(tot(i))}</td></tr>)}
         </tbody></table>
-      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>👆 Cliquez sur une ligne pour repérer ces positions sur la maille.</div>
+      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}><Pic n="pointer"/> Cliquez sur une ligne pour repérer ces positions sur la maille.</div>
     </div>);
 }
 
@@ -371,7 +371,7 @@ export function SimulationMailles() {
     return <div>
       {ligne('Hôte', <>{h.nom}, structure {STRUCT[t].nom}, a = {fr(a, 4)} nm, R = {STRUCT[t].formR} = <strong>{fr(R, 4)} nm</strong>.</>)}
       {ligne(`Site ${NOM_SITE[site]}`, <>{nb(nSites)} par maille ; rayon maximal r = {f} = {site === 'oct' ? `${fr(a, 4)} / 2 − ${fr(R, 4)}` : `${fr(a, 4)} × ${t === 'F' ? '√3' : '√5'} / 4 − ${fr(R, 4)}`} = <strong>{fr(rs, 4)} nm</strong>, soit {fr(rs / R, 3)} R.</>)}
-      {ins && ligne('Atome inséré', <>{INSERES[ins].nom}, r = {fr(rIns, 3)} nm {rIns <= rs + 1e-9 ? <strong style={{ color: VERT }}>≤ {fr(rs, 4)} nm : il se loge sans déformation ✅</strong> : <strong style={{ color: '#b91c1c' }}>&gt; {fr(rs, 4)} nm (rapport {fr(rIns / rs, 2)}) : il déforme la maille ❌</strong>}.</>)}
+      {ins && ligne('Atome inséré', <>{INSERES[ins].nom}, r = {fr(rIns, 3)} nm {rIns <= rs + 1e-9 ? <strong style={{ color: VERT }}>≤ {fr(rs, 4)} nm : il se loge sans déformation <Pic n="ok"/></strong> : <strong style={{ color: '#b91c1c' }}>&gt; {fr(rs, 4)} nm (rapport {fr(rIns / rs, 2)}) : il déforme la maille <Pic n="ko"/></strong>}.</>)}
       {ins && <div style={{ overflowX: 'auto', marginTop: 8 }}><table style={{ borderCollapse: 'collapse', background: 'white', fontSize: 13 }}>
         <thead><tr>{['Hôte', 'Site octaédrique : r (nm)', `r(${ins}) / r du site`, 'Site tétraédrique : r (nm)', `r(${ins}) / r du site`].map(x => <th key={x} style={{ padding: '3px 8px', textAlign: 'right', color: KIT.txt2, borderBottom: `1px solid ${KIT.bord}` }}>{x}</th>)}</tr></thead>
         <tbody>{Object.entries(HOTES).map(([k, hh]) => { const Rh = STRUCT[hh.type].R(hh.a), ri = INSERES[ins].r, cell = { padding: '2px 8px', textAlign: 'right' };
@@ -388,7 +388,7 @@ export function SimulationMailles() {
     </div>; })();
 
   const lignesTab = sc.lignes;
-  const selecteur = (liste, val, set, couleur) => liste.map(([k, l]) => <button key={k} onClick={() => { set(k); setSurlig(null); }} style={stylePetitBouton(val === k, couleur)}>{l}</button>);
+  const selecteur = (liste, val, set, couleur) => liste.map(([k, l]) => <button key={k} onClick={() => { set(k); setSurlig(null); }} style={stylePetitBouton(val === k, couleur)}><AvecPicto texte={l}/></button>);
   const planche = (
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>

@@ -83,7 +83,7 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
       <label className="gr-courbe-champ">Mes documents
         <select aria-label={`Ouvrir un autre ${nom}`} value={courant || ''} onChange={ev => ev.target.value && onOuvrir(ev.target.value)} className="gr-select">
           {!moi && courant && <option value={courant}>{titre || '…'}</option>}
-          {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.devoir ? ' (devoir)' : ''}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}{x.membres.length ? ' 👥' : ''}</option>)}
+          {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.devoir ? ' (devoir)' : ''}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}{x.membres.length ? ' (partagé)' : ''}</option>)}
         </select></label>
       <button disabled={occupe} onClick={nouveau} style={stylePetitBouton(false, '#15803d')} title={`Créer un nouveau ${nom} vide (l’actuel reste enregistré)`}><Pic n="plus"/> Nouveau</button>
       {courant && <button disabled={occupe || !etatCourant} onClick={dupliquer} style={stylePetitBouton(false, '#475569')} title="Créer une copie de ce document, à modifier sans toucher à l’original"><Pic n="cards"/> Dupliquer</button>}

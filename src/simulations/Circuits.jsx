@@ -5,7 +5,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { fr, serie, derivation } from "./elecModele";
 import { BLEU, VERMILLON, VIOLET, GRIS, alea, usePhase } from "./elecOutils";
 import { Curseur, VoletDefiGen, Fil, Resistor, Pile, Mesure } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheBoucle, FicheAmpere, FicheTension, FicheMailles, FicheNoeud, FicheBilanCirc } from "./CircuitsFiches";
 
 // ====================================================
@@ -207,7 +207,7 @@ export function SimulationCircuits() {
     <div style={styleBoite}>
       {!enDefi && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Circuit :</span>
-        {[['serie', '➿ En série'], ['derivation', '🔀 En dérivation']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}
+        {[['serie', '➿ En série'], ['derivation', '🔀 En dérivation']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}
         <button onClick={() => setAnim(a => !a)} style={stylePetitBouton(!anim, '#334155')}>{anim ? <><Pic n="pause"/>Figer les charges</> : <><Pic n="play"/>Animer</>}</button>
         {(atelier === 'serie' ? [[0, 'aucune maille'], [1, 'maille']] : [[0, 'aucune maille'], [1, 'maille 1'], [2, 'maille 2']]).map(([k, l]) => <button key={k} onClick={() => setC(c => ({ ...c, maille: k }))} style={stylePetitBouton((C.maille || 0) === k, VIOLET)}>{l}</button>)}
         <button onClick={() => setC(c => ({ ...c, mesures: !c.mesures }))} style={stylePetitBouton(C.mesures, '#334155')}>{C.mesures ? 'Cacher' : 'Afficher'} les mesures</button></div>}

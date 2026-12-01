@@ -6,7 +6,7 @@ import { fr, chauffe, C_EAU } from "./elecModele";
 import { BLEU, VERMILLON, alea, usePhase, pointsSurFil } from "./elecOutils";
 import { reduitMouvement } from "./hookHorloge";
 import { Curseur, VoletDefiGen, Graphe } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, sansEmoji } from "../Pictos";
 import { SchemaChaine, SchemaUI, SchemaJoule, SchemaRendement, SchemaCalo, SchemaBilan } from "./PuissanceJouleSchemas";
 
 // ====================================================
@@ -53,7 +53,7 @@ function Bilan({ Pe, rho, utile, pertes }) {
 }
 const GRIS_T = '#475569';
 const SEL = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
-const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>;
+const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{sansEmoji(l)}</option>)}</select></label>;
 
 // ---------- défis ----------
 function nouveauDefi(type) {

@@ -357,7 +357,7 @@ export function SimulationRMN() {
     <div style={styleBoite}>
       {barre}
       {!defiSpectre && <Formule m={m} sel={sel} onSel={setSel} cacher={false}/>}
-      <div style={{ fontSize: 13, color: KIT.txt2, margin: '2px 0 6px' }}>👆 Cliquez sur un signal du spectre ou sur un groupe de la formule pour l’agrandir.</div>
+      <div style={{ fontSize: 13, color: KIT.txt2, margin: '2px 0 6px' }}><Pic n="pointer"/> Cliquez sur un signal du spectre ou sur un groupe de la formule pour l’agrandir.</div>
       <Spectre m={m} nu0={nu0} d2o={d2o} sel={sel} onSel={setSel} integ={integ} cacher={defiSpectre} titre={`Spectre RMN du proton ${defiSpectre ? 'du composé inconnu' : 'de ' + m.nom}`}/>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
         <button onClick={() => setInteg(v => !v)} style={stylePetitBouton(integ, VERMILLON)}>{integ ? '✓ ' : ''}Courbe d’intégration</button>

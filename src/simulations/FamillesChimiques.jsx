@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { element, ELEMENTS, FAMILLES, HORS_LISTE, ionProbable, etatEntite, configTxt, valence, ionTxt, sub,
   REACTIONS, PRECIPITES, bilanEquation, composeIonique, formuleIonique, nomIonique, CATIONS, ANIONS } from "./atomesModele";
 import { SchemaAtome, TableauPeriodique, COULEURS_FAMILLE } from "./atomesVue";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheColonnes, FicheFamilles, FicheEquilibrer, FicheIonique, FicheArgent } from "./FamillesFiches";
 
 // ====================================================
@@ -337,7 +337,7 @@ export function SimulationFamillesChimiques() {
     <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
       <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Atelier :</span>
       {[['tableau', '🧩 Tableau périodique'], ['eau', '💧 Réactions dans l’eau'], ['ionique', '🧂 Solides ioniques'], ['halogene', '🧪 Test à l’ion argent']].map(([k, l]) =>
-        <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}
+        <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}
     </div>);
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>

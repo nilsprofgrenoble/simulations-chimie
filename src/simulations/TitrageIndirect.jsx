@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, PanneauHypotheses, IndiceDefi, OngletExercices } from "../commun";
 import { Formule } from "./Avancement";
 import { V_BURETTE, seuilVisible, couleurSolution, ContexteBanc, SchemaBurette } from "./titrageCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { puces } from "./Travail";
 import { FPrincipeRetour, FLimitant, FChaineN, FTableau, FOxRed, FEquivalence, FMethode, FPlusMoins, FLimites } from "./TitrageRetourSchemas";
 
@@ -415,7 +415,7 @@ export function SimulationTitrageIndirect() {
   const commandes = (
     <>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? '⏹ Fermer le robinet' : '▶ Ouvrir le robinet'}</button>
+        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? <><Pic n="stop"/>Fermer le robinet</> : <><Pic n="play"/>Ouvrir le robinet</>}</button>
         <button onClick={() => verser(1)} style={styleBouton(false)}>+ 1 mL</button>
         <button onClick={() => verser(0.1)} style={styleBouton(false)}>+ 0,1 mL</button>
         <button onClick={() => verser(0.05)} style={styleBouton(false)}><Pic n="drop"/>1 goutte</button>
@@ -458,8 +458,8 @@ export function SimulationTitrageIndirect() {
   const voletDefi = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => nouveauDefi('mystere')} style={styleBouton(defi?.type === 'mystere', '#0ea5e9')}>❓ Gélule mystère</button>
-        <button onClick={() => nouveauDefi('qualite')} style={styleBouton(defi?.type === 'qualite', '#0ea5e9')}>🏭 Contrôle qualité</button>
+        <button onClick={() => nouveauDefi('mystere')} style={styleBouton(defi?.type === 'mystere', '#0ea5e9')}><Pic n="help"/> Gélule mystère</button>
+        <button onClick={() => nouveauDefi('qualite')} style={styleBouton(defi?.type === 'qualite', '#0ea5e9')}><Pic n="factory"/> Contrôle qualité</button>
       </div>
       {defi && <>
         <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 }}>
@@ -524,7 +524,7 @@ export function SimulationTitrageIndirect() {
       {mode === 'explore' && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {[['general', '📋 Titrage en retour pour toute réaction'], ['banc', '🧪 Exemple du dosage de la vitamine C d’une gélule']].map(([k, n]) =>
-            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#e63946')}>{n}</button>)}
+            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#e63946')}><AvecPicto texte={n}/></button>)}
         </div>
       )}
       {mode === 'explore' && onglet === 'general' && <OutilTitrageRetour/>}

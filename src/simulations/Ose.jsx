@@ -66,7 +66,7 @@ function PanneauEnergie({ cfg, onEvent, complet = false }) {
       {complet ? <BarreLecture L={{ ...L, demarrer: lacher }} tFin={tFin} libelle="▶ Lâcher"/> : (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
           {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
-            : <button type="button" onClick={lacher} style={styleBouton(true, VIOLET)}>{L.fin ? '↻ Rejouer' : '▶ Lâcher le chariot'}</button>}
+            : <button type="button" onClick={lacher} style={styleBouton(true, VIOLET)}>{L.fin ? '↻ Rejouer' : <><Pic n="play"/>Lâcher le chariot</>}</button>}
         </div>)}
       {(cfg.ctrlZ || complet) && <div style={{ marginTop: 10, maxWidth: 520 }}>
         <label htmlFor="ose-z" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 2 }}>Frottements : {etiquetteZ(zeta)}</label>

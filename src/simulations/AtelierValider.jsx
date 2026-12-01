@@ -140,7 +140,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
           {!aide[e.id] && !(c && r.ok) && <button onClick={() => setAide(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Coup de pouce</button>}
           {c && !v && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
-          {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante ▶</button>}
+          {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
         </div>
       </div>);
   };
@@ -179,7 +179,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
           </ARetenir>)}
         {fini && (duDevoir && naviguer
           ? <button onClick={() => naviguer(39)} style={{ ...styleBouton(true, '#334155'), alignSelf: 'flex-start' }}>↩ Retour à mon devoir</button>
-          : <button onClick={suivantExo} style={{ ...styleBouton(true, '#334155'), alignSelf: 'flex-start' }}>Exercice suivant ▶</button>)}
+          : <button onClick={suivantExo} style={{ ...styleBouton(true, '#334155'), alignSelf: 'flex-start' }}>Exercice suivant <Pic n="play"/></button>)}
       </div>
     </div>
   );
@@ -212,7 +212,7 @@ export function SimulationAtelierValider({ naviguer }) {
     <>
       <button onClick={() => setSel({ ...ctx, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
       {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
-      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}>▶</button>}
+      {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}><Pic n="play"/></button>}
       {liste.length > 1 && <button onClick={hasard} aria-label="Exercice au hasard" style={stylePetitBouton(false)}><Pic n="puzzle"/></button>}
     </>);
   const exo = FAMILLES.find(f => f.id === item.fam).liste.find(x => x.id === item.brut);
