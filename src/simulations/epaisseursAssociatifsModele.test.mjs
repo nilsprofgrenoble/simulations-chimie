@@ -202,7 +202,7 @@ for (let i = 0; i < 100; i++) {
   ok(q.q1.options[q.q1.bonne] === attenduFam, `tirage ${i} : q1 bonne réponse désignée correctement`);
   const attendu = fiche.famille === 'ase'
     ? 'Aucune : pas de modification hydrophobe sur ce polymère'
-    : 'Liaisons associatives avec les particules (fortes) et auto-associantes entre groupes (lâches)';
+    : 'Liaisons associatives avec les particules de latex (fortes) et auto-associantes entre groupes (lâches)';
   ok(q.q4.options[q.q4.bonne] === attendu, `tirage ${i} : q4 bonne réponse désignée correctement`);
   positionsQ4.add(q.q4.bonne);
   positionsQ1.add(q.q1.bonne);
