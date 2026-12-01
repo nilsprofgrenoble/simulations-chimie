@@ -3,10 +3,14 @@
 import * as M from './extractionAcideBaseModele';
 
 const COL = { bleu: '#0369a1', orange: '#c2410c', vert: '#15803d', rouge: '#b91c1c', violet: '#7e22ce', gris: '#475569', encre: '#0f172a', eau: '#bae6fd', eauB: '#0284c7', org: '#fef3c7', orgB: '#d97706' };
-const base = { width: '100%', maxWidth: 440, margin: '0 auto', display: 'block', background: 'white', borderRadius: 8, border: '1px solid #d5dfeb', height: 'auto' };
+const base = { width: '100%', maxWidth: 440, margin: '0 auto', display: 'block', background: 'linear-gradient(#f8fafc, #e2e8f0)', borderRadius: 8, border: '1px solid #d5dfeb', height: 'auto' };
 const virg = (x, d = 1) => Number(x).toFixed(d).replace('.', ',');
 const points = (n, x0, y0, w, h, graine = 0) => Array.from({ length: n }, (_, i) => ({ x: x0 + 10 + (((i + graine) * 0.6180339) % 1) * (w - 20), y: y0 + 9 + (((i + graine) * 0.7548777 + 0.21) % 1) * (h - 18) }));
 
+const DefsVerre = () => <defs>
+  <linearGradient id="vv-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.4"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.14"/></linearGradient>
+  <linearGradient id="vv-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9c98f"/><stop offset="1" stopColor="#b98b4a"/></linearGradient></defs>;
+const Etagere = ({ x, y, w }) => <g><rect x={x} y={y} width={w} height="9" rx="3" fill="url(#vv-bois)" stroke="#7c5a2a" strokeWidth="0.8"/><ellipse cx={x + w / 2} cy={y} rx={w / 2 - 6} ry="3" fill="#0f172a" opacity="0.15"/></g>;
 // Marque d'une espèce : cercle noir = forme neutre de l'acide ou de la base ; cercle orange = ion ; carré gris = composé neutre ; losange violet = base B.
 export function Marque({ forme, x, y }) {
   if (forme === 'N') return <rect x={x - 4.5} y={y - 4.5} width="9" height="9" fill="#94a3b8" stroke={COL.gris} strokeWidth="1.5"/>;
@@ -26,10 +30,14 @@ export function SceneAmpoule({ groupes = [], pH = null, titre = '' }) {
     <svg viewBox={`0 0 400 ${haut}`} style={base} role="img"
       aria-label={`Ampoule à deux phases non miscibles : solvant organique en haut, eau en bas. ${titre} ${pH !== null ? `pH de la phase aqueuse : ${virg(pH, 1)}. ` : ''}${groupes.map(g => `${g.nom} : ${g.org} dans l’organique et ${g.aq} dans l’eau.`).join(' ')}`}>
       {titre && <text x="200" y="24" textAnchor="middle" fontSize="17" fontWeight="800" fill={COL.encre}>{titre}</text>}
+      <DefsVerre/><Etagere x={x0 - 12} y={yB} w={w + 24}/>
       <rect x={x0} y={yO} width={w} height={yE - yO} fill={COL.org}/>
       <rect x={x0} y={yE} width={w} height={yB - yE} fill={COL.eau}/>
+      <rect x={x0} y={yE} width={w} height={yB - yE} fill="url(#vv-prof)"/>
+      <rect x={x0} y={yO} width={w} height={yE - yO} fill="url(#vv-prof)" opacity="0.4"/>
       <line x1={x0} y1={yE} x2={x0 + w} y2={yE} stroke={COL.eauB} strokeWidth="2" strokeDasharray="6 4"/>
       <rect x={x0} y={yO} width={w} height={yB - yO} fill="none" stroke={COL.gris} strokeWidth="3.5" rx="4"/>
+      <rect x={x0 + 8} y={yO + 8} width="6" height={yB - yO - 24} rx="3" fill="#fff" opacity="0.55"/>
       <text x={x0 - 8} y={yO + 36} textAnchor="end" fontSize="16" fontWeight="700" fill={COL.orange}>organique</text>
       <text x={x0 - 8} y={yE + 36} textAnchor="end" fontSize="16" fontWeight="700" fill={COL.bleu}>eau</text>
       {groupes.map((g, k) => (<g key={k}>

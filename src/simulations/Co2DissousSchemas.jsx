@@ -3,7 +3,7 @@
 import * as M from './co2DissousModele';
 
 const COL = { bleu: '#0369a1', orange: '#c2410c', vert: '#15803d', rouge: '#b91c1c', gris: '#475569', encre: '#0f172a', eau: '#bae6fd', eauB: '#0284c7', gaz: '#f1f5f9' };
-const base = { width: '100%', maxWidth: 440, margin: '0 auto', display: 'block', background: 'white', borderRadius: 8, border: '1px solid #d5dfeb', height: 'auto' };
+const base = { width: '100%', maxWidth: 440, margin: '0 auto', display: 'block', background: 'linear-gradient(#f8fafc, #e2e8f0)', borderRadius: 8, border: '1px solid #d5dfeb', height: 'auto' };
 const virg = (x, d = 1) => Number(x).toFixed(d).replace('.', ',');
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const nbKPa = P => P >= 10 ? virg(P, 0) : P >= 1 ? virg(P, 1) : virg(P, P < 0.1 ? 2 : 2);
@@ -11,6 +11,10 @@ const nbKPa = P => P >= 10 ? virg(P, 0) : P >= 1 ? virg(P, 1) : virg(P, P < 0.1 
 // points répartis de façon régulière (suite de Kronecker) dans un rectangle
 const points = (n, x0, y0, w, h, graine = 0) => Array.from({ length: n }, (_, i) => ({ x: x0 + 10 + (((i + graine) * 0.6180339) % 1) * (w - 20), y: y0 + 9 + (((i + graine) * 0.7548777 + 0.21) % 1) * (h - 18) }));
 
+const DefsVerre = () => <defs>
+  <linearGradient id="vv-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.4"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.14"/></linearGradient>
+  <linearGradient id="vv-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9c98f"/><stop offset="1" stopColor="#b98b4a"/></linearGradient></defs>;
+const Etagere = ({ x, y, w }) => <g><rect x={x} y={y} width={w} height="9" rx="3" fill="url(#vv-bois)" stroke="#7c5a2a" strokeWidth="0.8"/><ellipse cx={x + w / 2} cy={y} rx={w / 2 - 6} ry="3" fill="#0f172a" opacity="0.15"/></g>;
 // ═════════ Scène : flacons fermés (gaz au-dessus d'une eau) ═════════
 //  flacons : [{ P, c (mmol/L, pour le nombre de molécules dissoutes), ions (0 à 14, nombre d'ions HCO₃⁻ dessinés), titre, lignes: [{ texte, couleur }] }]
 export function SceneCO2({ flacons }) {
@@ -24,8 +28,12 @@ export function SceneCO2({ flacons }) {
         return (<g key={k}>
           {!petit && <text x={cx} y={f.T ? 17 : 24} textAnchor="middle" fontSize="16" fontWeight="800" fill={COL.encre}>P(CO₂) = {nbKPa(f.P)} kPa</text>}
           {!petit && f.T && <text x={cx} y="34" textAnchor="middle" fontSize="16" fontWeight="800" fill={COL.orange}>{f.T} °C</text>}
+          <DefsVerre/><Etagere x={x0 - 8} y={yB} w={w + 16}/>
           <rect x={x0} y={yH} width={w} height={yL - yH} fill={COL.gaz}/>
           <path d={`M ${x0} ${yL} H ${x0 + w} V ${yB - 12} q 0 12 -12 12 H ${x0 + 12} q -12 0 -12 -12 Z`} fill={COL.eau}/>
+          <path d={`M ${x0} ${yL} H ${x0 + w} V ${yB - 12} q 0 12 -12 12 H ${x0 + 12} q -12 0 -12 -12 Z`} fill="url(#vv-prof)"/>
+          <line x1={x0} y1={yL} x2={x0 + w} y2={yL} stroke="#fff" strokeWidth="2" opacity="0.8"/>
+          <rect x={x0 + 6} y={yH + 8} width="5" height={yB - yH - 26} rx="2.5" fill="#fff" opacity="0.55"/>
           <path d={`M ${x0} ${yH} V ${yB - 12} q 0 12 12 12 H ${x0 + w - 12} q 12 0 12 -12 V ${yH}`} fill="none" stroke={COL.gris} strokeWidth="3.5" strokeLinecap="round"/>
           <line x1={x0 - 4} y1={yH} x2={x0 + w + 4} y2={yH} stroke={COL.gris} strokeWidth="5" strokeLinecap="round"/>
           {points(nG, x0, yH, w, yL - yH).map((p, i) => <circle key={`g${i}`} cx={p.x} cy={p.y} r="4.5" fill={COL.encre}/>)}

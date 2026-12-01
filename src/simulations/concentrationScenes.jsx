@@ -4,7 +4,7 @@
 //  Les particules sont des points bleus : leur nombre est celui de la quantité de soluté, leur serrage rend la concentration visible.
 // ====================================================
 const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b', clair: '#e2e8f0', encre: '#0f172a', eau: '#dbeafe' };
-const stl = { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: 'white', borderRadius: 8, border: '1px solid #d5dfeb' };
+const stl = { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: 'linear-gradient(#f8fafc, #e2e8f0)', borderRadius: 8, border: '1px solid #d5dfeb' };
 const alea = i => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };   // pseudo-aléa déterministe (pas de saut d’un rendu à l’autre)
 
 // ---------- verrerie (dessinée dans un repère local : base en (0, 0), le verre monte vers les y négatifs) ----------
@@ -36,14 +36,23 @@ function pointsDans(n, { x0, x1, y0, y1, demi = null, graine = 0 }) {
 }
 const Points = ({ pts, r = 3.8, fill = COL.bleu, op = 0.9 }) => pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={r} fill={fill} opacity={op} />);
 
+const DefsConc = () => <defs>
+  <linearGradient id="cc-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.4"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.3"/></linearGradient>
+  <linearGradient id="cc-verre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0.85"/><stop offset="0.35" stopColor="#fff" stopOpacity="0.1"/><stop offset="1" stopColor="#64748b" stopOpacity="0.25"/></linearGradient>
+  <linearGradient id="cc-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9c98f"/><stop offset="1" stopColor="#b98b4a"/></linearGradient></defs>;
 // ---------- bécher dessiné « en grand » (liquide à la hauteur donnée, particules réparties dans le liquide) ----------
 function BecherGrand({ cx, base = 170, w = 130, H = 130, niveau, n, graine = 0, couleur = COL.eau }) {
   const hL = Math.max(4, niveau * H), yL = base - hL;
   const pts = pointsDans(n, { x0: cx - w / 2 + 8, x1: cx + w / 2 - 8, y0: yL + 8, y1: base - 8, graine });
   return (
     <g>
+      <DefsConc/>
+      <rect x={cx - w / 2 - 14} y={base} width={w + 28} height="9" rx="3" fill="url(#cc-bois)" stroke="#7c5a2a" strokeWidth="0.8"/>
       <rect x={cx - w / 2} y={yL} width={w} height={hL} fill={couleur} opacity="0.9" />
+      <rect x={cx - w / 2} y={yL} width={w} height={hL} fill="url(#cc-prof)" />
+      <line x1={cx - w / 2} y1={yL} x2={cx + w / 2} y2={yL} stroke="#fff" strokeWidth="2" opacity="0.8"/>
       <Points pts={pts} />
+      <rect x={cx - w / 2 + 6} y={base - H + 10} width="7" height={H - 20} rx="3.5" fill="#fff" opacity="0.55"/>
       <path d={`M${cx - w / 2},${base - H} L${cx - w / 2},${base - 3} Q${cx - w / 2},${base} ${cx - w / 2 + 3},${base} L${cx + w / 2 - 3},${base} Q${cx + w / 2},${base} ${cx + w / 2},${base - 3} L${cx + w / 2},${base - H}`}
         fill="none" stroke="#64748b" strokeWidth="2.5" />
     </g>);
@@ -89,6 +98,8 @@ function FioleGrande({ cx, base = 200, k = 1.05, niveau, n, graine = 0, idc, sol
     <g transform={`translate(${cx},${base}) scale(${k})`}>
       <defs><clipPath id={idc}><path d={CHEMIN_FIOLE} /></clipPath></defs>
       {niveau > 0 && <rect x="-60" y={yL} width="120" height={-yL + 2} fill={COL.eau} opacity="0.95" clipPath={`url(#${idc})`} />}
+      {niveau > 0 && <rect x="-60" y={yL} width="120" height={-yL + 2} fill="url(#cc-prof)" clipPath={`url(#${idc})`} />}
+      <DefsConc/><path d="M-30,-70 Q-34,-50 -30,-24" fill="none" stroke="#fff" strokeWidth={5 / k} strokeLinecap="round" opacity="0.6"/>
       {soluteSolide && <path d="M-26,-4 Q0,-22 26,-4 Z" fill="#f8fafc" stroke={COL.gris} />}
       <Points pts={pts} r={3.4 / k} />
       <path d={CHEMIN_FIOLE} fill="none" stroke="#64748b" strokeWidth={2.5 / k} />

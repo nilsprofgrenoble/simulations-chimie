@@ -66,14 +66,27 @@ export function SceneAtomes({ e }) {
 export function SceneBalance({ nom, masse, couleur = '#e2e8f0', liquide = false, aria }) {
   return (
     <svg viewBox="0 0 480 214" style={stl} role="img" aria-label={aria || `Balance : ${nom}, masse ${masse}.`}>
-      <rect x="120" y="150" width="240" height="40" rx="8" fill="#cbd5e1" stroke="#94a3b8" />
-      <rect x="196" y="158" width="88" height="24" rx="4" fill="#0f172a" />
-      <text x="240" y="177" fontSize="19" fontWeight="700" textAnchor="middle" fill="#86efac" style={{ fontFamily: 'monospace' }}>{masse}</text>
-      <ellipse cx="240" cy="144" rx="78" ry="8" fill="#94a3b8" />
+      <defs>
+        <linearGradient id="qb-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#e2e8f0"/></linearGradient>
+        <linearGradient id="qb-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9c98f"/><stop offset="1" stopColor="#b98b4a"/></linearGradient>
+        <linearGradient id="qb-corps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e2e8f0"/><stop offset="1" stopColor="#94a3b8"/></linearGradient>
+        <linearGradient id="qb-plat" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#64748b"/><stop offset="0.4" stopColor="#e2e8f0"/><stop offset="1" stopColor="#64748b"/></linearGradient>
+        <radialGradient id="qb-tas" cx="0.4" cy="0.25" r="0.9"><stop offset="0" stopColor="#fff"/><stop offset="1" stopColor={couleur}/></radialGradient>
+        <linearGradient id="qb-verre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0.8"/><stop offset="0.3" stopColor="#fff" stopOpacity="0.15"/><stop offset="1" stopColor="#94a3b8" stopOpacity="0.35"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="480" height="214" fill="url(#qb-mur)"/>
+      <rect x="0" y="186" width="480" height="28" fill="url(#qb-bois)"/><rect x="0" y="186" width="480" height="3" fill="#7c5a2a" opacity="0.45"/>
+      <ellipse cx="240" cy="192" rx="140" ry="6" fill="#0f172a" opacity="0.2"/>
+      <rect x="110" y="146" width="260" height="42" rx="10" fill="url(#qb-corps)" stroke="#64748b" strokeWidth="1.5"/>
+      <rect x="196" y="156" width="88" height="24" rx="4" fill="#0f172a" stroke="#334155" strokeWidth="1.5"/>
+      <text x="240" y="175" fontSize="19" fontWeight="700" textAnchor="middle" fill="#86efac" style={{ fontFamily: 'monospace' }}>{masse}</text>
+      <circle cx="140" cy="167" r="7" fill="#cbd5e1" stroke="#64748b"/><circle cx="340" cy="167" r="7" fill="#fca5a5" stroke="#991b1b"/>
+      <ellipse cx="240" cy="144" rx="80" ry="9" fill="url(#qb-plat)" stroke="#475569"/>
       {liquide
-        ? <g><path d="M200,70 L206,134 Q240,142 274,134 L280,70 Z" fill="#f1f5f9" stroke="#64748b" strokeWidth="2" /><path d="M203,96 L206,134 Q240,142 274,134 L277,96 Z" fill={couleur} opacity="0.75" /></g>
-        : <g><path d="M184,134 Q240,100 296,134 Z" fill="#f1f5f9" stroke="#64748b" strokeWidth="2" /><path d="M204,128 Q240,76 276,128 Z" fill={couleur} stroke="#475569" /></g>}
-      <text x="240" y="40" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>{nom}</text>
+        ? <g><path d="M200,70 L206,134 Q240,144 274,134 L280,70 Z" fill="#f1f5f9" fillOpacity="0.6" stroke="#64748b" strokeWidth="2" /><path d="M203,96 L206,134 Q240,144 274,134 L277,96 Z" fill={couleur} opacity="0.8" /><path d="M203,96 Q240,102 277,96" fill="none" stroke="#fff" strokeWidth="2" opacity="0.8"/><path d="M206,76 L210,130 L216,130 L212,76Z" fill="url(#qb-verre)"/></g>
+        : <g><path d="M178,134 Q240,104 302,134 Z" fill="#f1f5f9" fillOpacity="0.7" stroke="#64748b" strokeWidth="2" /><path d="M204,130 Q240,70 276,130 Z" fill="url(#qb-tas)" stroke="#475569" />
+          {[0, 1, 2, 3, 4, 5, 6].map(k => <circle key={k} cx={190 + k * 17 + (k % 2) * 3} cy={131 - (k % 3) * 1.5} r="1.8" fill={couleur} stroke="#64748b" strokeWidth="0.6"/>)}</g>}
+      <text x="240" y="38" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>{nom}</text>
     </svg>);
 }
 
