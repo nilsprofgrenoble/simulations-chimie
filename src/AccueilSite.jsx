@@ -17,6 +17,12 @@ const CHAPITRES = TOUS_CHAPITRES.map(c => ({ ...c, sims: c.sims.filter(id => !SI
 const lien = { all: 'unset', cursor: 'pointer', color: ACCENT, fontWeight: 700, textDecoration: 'underline' };
 
 import { SaisieCode } from "./SaisieCode";
+import simGif from "./assets/accueil/sim.gif";
+import simJpg from "./assets/accueil/sim.jpg";
+import outilGif from "./assets/accueil/outil.gif";
+import outilJpg from "./assets/accueil/outil.jpg";
+import classeGif from "./assets/accueil/classe.gif";
+import classeJpg from "./assets/accueil/classe.jpg";
 import { InstallerAppli } from "./InstallerAppli";
 
 // Niveau mémorisé sur l'appareil : celui déjà consulté sur l'accueil, sinon celui choisi dans « Je m'entraîne »
@@ -115,6 +121,38 @@ function NiveauxParNiveau({ onStart, niveaux, classes, sansEmoji }) {
   );
 }
 
+
+// Les trois « pièces » du site : simuler, exploiter ses mesures, travailler en classe. Les captures sont animées (image fixe si l'appareil réduit les animations).
+function Pieces({ onStart, profil }) {
+  const eleve = profil?.role === 'eleve', prof = profil?.role === 'prof';
+  const compte = () => onStart(39);
+  const cartes = [
+    { cle: 'sim', titre: 'Simuler', sous: 'Comprendre en manipulant', gif: simGif, jpg: simJpg, alt: 'Animation : une simulation de titrage, parcours guidé puis exploration libre et défi',
+      texte: 'Manipuler, se tromper, recommencer : simulations, exercices et fiches de la seconde au post-bac.', ouvert: true,
+      actions: [{ t: 'Choisir mon niveau', f: () => document.getElementById('titre-niveaux')?.scrollIntoView({ behavior: 'smooth' }) }] },
+    { cle: 'outil', titre: 'Exploiter ses mesures', sous: 'Tableur · grapheur · texte', gif: outilGif, jpg: outilJpg, alt: 'Animation : des données dans le tableur, le graphique, puis deux modèles et leur intersection',
+      texte: 'Saisir ses mesures, tracer et modéliser, rédiger son compte rendu avec ses graphiques.', ouvert: !!profil,
+      actions: profil ? [{ t: 'Tableur', f: () => onStart(324) }, { t: 'Grapheur', f: () => onStart(124) }, { t: 'Texte', f: () => onStart(325) }] : [{ t: 'Créer un compte pour l’essayer', f: compte }] },
+    { cle: 'classe', titre: 'Travailler en classe', sous: 'Devoirs, parcours et retours', gif: classeGif, jpg: classeJpg, alt: 'Animation : un devoir dans Ma classe, suivi des travaux puis formation des groupes',
+      texte: 'Recevoir ses devoirs (TP à compléter, parcours guidés, exercices), les faire seul ou en binôme, lire le retour de l’enseignant.', ouvert: !!profil,
+      actions: eleve ? [{ t: 'Mes devoirs', f: () => onStart(39) }] : prof ? [{ t: 'Mon espace enseignant', f: () => onStart(40) }] : [{ t: 'Créer un compte pour l’essayer', f: compte }] },
+  ];
+  return (
+    <section className="ab-pieces" aria-label="Ce que permet le site">
+      {cartes.map(c => (
+        <div key={c.cle} className={`ab-piece${c.ouvert ? '' : ' ab-piece-compte'}`} data-piece={c.cle}>
+          <div className="ab-cap"><img className="ab-anim" src={c.gif} alt={c.alt} loading="lazy"/><img className="ab-fixe" src={c.jpg} alt={c.alt} loading="lazy"/></div>
+          <span className={c.cle === 'sim' ? 'ab-pill' : 'ab-pill ab-pill-clair'}>{c.cle === 'sim' ? 'Ouvert à tous' : profil ? 'Disponible' : 'Avec un compte'}</span>
+          <h2>{c.titre}</h2>
+          <div className="ab-piece-sous">{c.sous}</div>
+          <p>{c.texte}</p>
+          <span className="ab-piece-actions">{c.actions.map(a => <button key={a.t} type="button" className="ab-bouton" onClick={a.f}>{a.t}</button>)}</span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }) {
   const profil = session?.profil;
   const niveaux = { '2GT': 'Seconde', '1G': 'Première spé PC', TG: 'Terminale spé PC', TSTL: 'Terminale STL', BTS: 'Post-bac (BTS MDC / IUT)' };
@@ -127,11 +165,13 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
       {/* Présentation + code d'un exercice */}
       <section className="ab-hero" aria-label="Présentation">
         <div>
-          <h1><span className="ab-etiquette">Paillasse virtuelle</span>Manipuler, se tromper, <mark>recommencer.</mark></h1>
-          <p className="ab-lead">La paillasse du labo, sans la verrerie. Des simulations de chimie et de physique pour la Seconde, la Première spé PC, la Terminale spé PC, la Terminale STL et le post-bac (BTS Métiers de la chimie, IUT) : parcours guidés, exploration libre, défis et exercices par compétence.</p>
+          <h1><span className="ab-etiquette">Paillasse virtuelle</span>Simuler, exploiter, <mark>partager.</mark></h1>
+          <p className="ab-lead">La paillasse du labo, sans la verrerie : des simulations pour comprendre, des outils pour exploiter ses mesures, une classe pour recevoir et rendre ses devoirs. De la Seconde au post-bac (BTS Métiers de la chimie, IUT).</p>
         </div>
         <div className="ab-code"><SaisieCode onCode={onCode} simulations={simulations} sombre /></div>
       </section>
+
+      <Pieces onStart={onStart} profil={profil} />
 
       {/* Compte : visible d'emblée tant qu'on n'est pas connecté, pour qu'on comprenne vite qu'il existe et à quoi il sert (il reste facultatif) */}
       {!profil && (

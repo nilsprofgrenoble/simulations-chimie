@@ -6,6 +6,7 @@ import { trierPourEleve } from "../devoirs";
 import { PROFIL_PAR_ETAPES, etapeEleve, badgesVisibles, prochaineSimulation, prochainesSimulations } from "../profil";
 import { Carnet, Anneau } from "./Carnet";
 import { DevoirsEleve, useDevoirs } from "./DevoirsEleve";
+import { DevoirsTP } from "./DevoirsTP";
 import { VieDeClasse } from "./VieDeClasse";
 import { MonPseudo } from "./MonPseudo";
 import { CarteClassement } from "./CarteClassement";
@@ -138,6 +139,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
   // Ancien affichage (PROFIL_PAR_ETAPES = false dans src/profil.js)
   if (!PROFIL_PAR_ETAPES) {
     return (<>
+      <DevoirsTP naviguer={naviguer} apercu={apercu ? [] : undefined} />
       <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} />
       <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
       <Carnet lignes={lignes} naviguer={naviguer} />
@@ -185,6 +187,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
             {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
             {fiches}
             <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
+            <DevoirsTP naviguer={naviguer} apercu={apercu ? [] : undefined} />
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
               ? (aDesDevoirs && (
