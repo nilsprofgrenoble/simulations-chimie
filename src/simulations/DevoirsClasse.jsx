@@ -77,6 +77,7 @@ export function BandeauCours({ meta, statut }) {
     <div className="gr-devoir-ligne"><b><Pic n="pencil"/> Devoir : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
       {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}</div>
     {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
+    {c.mode === 'copie' && c.groupe && c.groupe.length > 0 && <div className="gr-note" data-groupe-eleve="1"><Pic n="users"/> Vous travaillez en groupe avec : <b>{c.groupe.join(', ')}</b>. La copie, le rendu et le retour sont communs.</div>}
     {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le devoir.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
     {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
       <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
