@@ -12,7 +12,8 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
-import { deposerFigure } from "../passerelle";
+import { deposerFigure, demanderInsertionAuto } from "../passerelle";
+import { aller as allerOutil } from "../ouvertureFenetre";
 import { SVG_MAX } from "./texteDoc";
 import { Menu, Item, Titre } from "./menusOutils";
 import { BarreHistorique } from "../HistoriqueBarre";
@@ -753,13 +754,21 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
       styleSup: 'body{background:#fff} .gr-resultat{border:0;box-shadow:none;background:#fff}' });
     if (!ok) window.alert(MSG_FENETRE_BLOQUEE);
   };
+  // Imprimer le graphique seul (sans résultats ni tableau)
+  const imprimerGraphique = () => {
+    const racineEl = racineRef.current; if (!racineEl) return;
+    const graphes = [...racineEl.querySelectorAll('svg[data-gr-graphe]')].map(svg => `<div class="imp-graphique">${new XMLSerializer().serializeToString(svg)}</div>`).join('');
+    if (!graphes) return;
+    if (!imprimerPage({ titre: 'Graphique', corps: `${enteteImpression('Graphique')}${graphes}` })) window.alert(MSG_FENETRE_BLOQUEE);
+  };
   // Graphique → figure à insérer dans le traitement de texte (passerelle.js)
   const versRapport = () => {
     const svg = racineRef.current && racineRef.current.querySelector('svg[data-gr-graphe]'); if (!svg) { setNoteRapport('Aucun graphique à envoyer.'); return; }
     const texte = new XMLSerializer().serializeToString(svg);
     if (texte.length > SVG_MAX) { setNoteRapport('Ce graphique est trop détaillé pour être inséré dans le texte : utilisez « Image du graphique (PNG) ».'); return; }
     const q = deposerFigure({ k: 'img', svg: texte }, `Graphique ${cy?.nom || 'y'} = f(${cx?.nom || 'x'})`);
-    setNoteRapport(q.ok ? 'Graphique gardé pour le rapport : dans le traitement de texte, bouton « 📎 Tableau / graphique ».' : 'Impossible de garder le graphique (stockage du navigateur indisponible).');
+    if (!q.ok) { setNoteRapport('Impossible de garder le graphique (stockage du navigateur indisponible).'); return; }
+    demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le graphique à la fin du document
   };
   const nomFichier = ext => `grapheur-${cy?.nom || 'y'}-${cx?.nom || 'x'}.${ext}`.replace(/[^\w.-]+/g, '_');
   const ajouterColonne = calculee => maj(e => {
@@ -812,6 +821,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <Item ic="⬇" t="CSV (international : , et point)" onClick={() => telecharger(nomFichier('csv'), versCSV(colonnes, lignesCompletes, false), 'text/csv;charset=utf-8')}/>
           <Item ic="⧉" t="Copier pour un tableur" onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }}/>
           <Item ic="🖼" t="Image du graphique (PNG)" onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))}/>
+          <Item ic="🖨" t="Imprimer le graphique seul" onClick={imprimerGraphique}/>
           <Item ic="🖨" t="Imprimer le rapport (graphique, résultats, tableau)" onClick={imprimerRapport}/>
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, échelles logarithmiques">
@@ -824,7 +834,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Insère le graphique dans le traitement de texte"><Pic n="file"/> <span className="tb-lib">Rapport</span></button>
+        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>
         <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>
       </div>
       {ouvert.import && <div style={{ ...styleBoite, marginBottom: 10 }}>

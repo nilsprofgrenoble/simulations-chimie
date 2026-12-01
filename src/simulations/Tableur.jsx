@@ -17,8 +17,8 @@ import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from ".
 import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
 import * as K from "./tableurClasseur";
-import { deposerFigure } from "../passerelle";
-import { ObjetGraphique, EditeurGraphique } from "./TableurGraphiques";
+import { deposerFigure, demanderInsertionAuto } from "../passerelle";
+import { ObjetGraphique, EditeurGraphique, lignesResultats } from "./TableurGraphiques";
 import { referencesFormule, cellulesCitees } from "./tableurRefs";
 import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, versGrapheur as donneesGrapheur, colonneDe, SERIES_MAX } from "./tableurGraphiques";
 import { SVG_MAX } from "./texteDoc";
@@ -458,7 +458,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`);
     if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le rapport (stockage du navigateur indisponible).'); return; }
     setMsg(''); setNote('');
-    setToast({ texte: `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)} gardé pour le rapport. Dans le traitement de texte : menu Insertion › « Tableau du tableur ou graphique du grapheur ».`, action: { label: '📝 Ouvrir le traitement de texte', fn: () => allerOutil('texte', null) } });
+    demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le tableau à la fin du document
   };
   // ── Graphiques posés sur la feuille (comme dans Google Sheets) ; données et calculs : tableurGraphiques.js ──
   const graphiques = useMemo(() => etat.gx || [], [etat.gx]);
@@ -534,7 +534,16 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       if (texte.length > SVG_MAX) { setMsg('Ce graphique est trop détaillé pour être inséré dans le texte.'); return; }
       const q = deposerFigure({ k: 'img', svg: texte }, g.titre || `Graphique ${calc.series.filter(x => x.cy).map(x => x.cy.nom).join(', ')} = f(${calc.cx.nom})`);
       if (!q.ok) { setMsg('Impossible de garder le graphique (stockage du navigateur indisponible).'); return; }
-      setToast({ texte: 'Graphique gardé pour le rapport. Dans le traitement de texte : menu Insertion › « Tableau du tableur ou graphique du grapheur ».', action: { label: '📝 Ouvrir le traitement de texte', fn: () => allerOutil('texte', null) } });
+      demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le graphique à la fin du document
+      return;
+    }
+    if (action === 'imprimer') {
+      const svg = racine.current && racine.current.querySelector(`[data-tb-graphique="${g.id}"] svg`);
+      if (!svg) return;
+      const titre = g.titre || 'Graphique';
+      const lignes = lignesResultats(g, calc).map(l => `<div style="color:${l.couleur};${l.fort ? 'font-weight:700' : ''}">${echapper(l.texte)}</div>`).join('');
+      const ok = imprimerPage({ titre, corps: `${enteteImpression(titre)}<div class="imp-graphique">${new XMLSerializer().serializeToString(svg)}</div><div class="imp-bloc imp-note">${lignes}</div>` });
+      if (!ok) setMsg(MSG_FENETRE_BLOQUEE);
       return;
     }
     if (action === 'grapheur') {
@@ -662,7 +671,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde le tableau (ou la zone sélectionnée) pour l’insérer dans le traitement de texte"><Pic n="file"/> <span className="tb-lib">Rapport</span></button>
+        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
