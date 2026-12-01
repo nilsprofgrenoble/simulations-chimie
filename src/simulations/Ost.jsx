@@ -4,7 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./ostModele";
 import { SceneCorde, CourbeCorde, JaugeCorde } from "./OstScene";
-import { SvgProgStatCarte, SvgSuperpCarte, SvgNoeudVentreCarte, SvgDistanceCarte, SvgFrequencesCarte, SvgMilieuLimiteCarte } from "./OstSchemas";
+import { SvgProgStatCarte, SvgSuperpCarte, SvgDistanceCarte, SvgFrequencesCarte, SvgMilieuLimiteCarte } from "./OstSchemas";
 import { Chips, Seg, useLecture, useEtroit, StyleAnim, nbf } from "./exploAnim";
 
 // ====================================================
@@ -119,16 +119,13 @@ export function SimulationOst() {
       tache: { type: 'qcm', q: 'Un point de la corde situé sur un nœud…', options: ['bouge avec la plus grande amplitude de toute la corde', 'bouge, mais moins vite que les points voisins', 'ne bouge jamais, quel que soit l’instant', 'ne bouge qu’à certains instants de la période'], bonne: 2,
         expl: 'En un nœud, l’onde incidente et l’onde réfléchie se compensent à chaque instant : le point reste immobile. L’amplitude y est nulle.', indice: 'Regardez la corde pendant quelques secondes : un des points marqués N bouge-t-il ?' } },
     { id: 'distance', titre: 'Distance entre deux nœuds',
-      retenirTitre: 'À retenir : nœuds et ventres', retenir: <><SvgNoeudVentreCarte/><ul style={ULS}>
-        <li>Un <strong>nœud</strong> est un point qui ne vibre jamais ; un <strong>ventre</strong> est un point de vibration maximale.</li>
-        <li>Entre deux nœuds consécutifs : un <strong>fuseau</strong>.</li></ul></>,
       texte: <>L’accolade <strong style={{ color: '#ea580c' }}>λ</strong> repère la <strong>longueur d’onde</strong> : la distance au bout de laquelle le motif se répète. L’accolade <strong style={{ color: BLEU }}>d</strong> repère la distance entre deux nœuds consécutifs. Comparez-les sur l’écran.</>,
       tache: { type: 'qcm', q: 'Quelle relation y a-t-il entre la distance d de deux nœuds consécutifs et la longueur d’onde λ ?', options: ['d vaut exactement la longueur d’onde λ', 'd vaut la moitié de la longueur d’onde λ', 'd vaut le double de la longueur d’onde λ', 'd vaut le quart de la longueur d’onde λ, environ'], bonne: 1,
         expl: 'Un fuseau (de nœud à nœud) est une demi-longueur d’onde : d = frac(λ|2). Deux fuseaux consécutifs font une longueur d’onde.', indice: 'Combien de distances d mettez-vous bout à bout pour couvrir la longueur d’onde λ ?' } },
     { id: 'calcul', titre: 'Calculer une longueur d’onde',
-      retenirTitre: 'À retenir : distance entre deux nœuds', retenir: <><SvgDistanceCarte/><ul style={ULS}>
-        <li>Deux <strong>nœuds</strong> consécutifs, ou deux <strong>ventres</strong> consécutifs, sont distants d’une <strong>demi-longueur d’onde</strong>.</li>
-        <li><strong>d = <Frac haut={<>λ</>} bas={<>2</>} /></strong>, donc λ = 2d.</li></ul></>,
+      retenirTitre: 'À retenir : nœuds, ventres et longueur d’onde', retenir: <><SvgDistanceCarte/><ul style={ULS}>
+        <li>Un <strong>nœud</strong> ne vibre jamais, un <strong>ventre</strong> vibre au maximum ; entre deux nœuds consécutifs : un <strong>fuseau</strong>.</li>
+        <li>Deux nœuds (ou deux ventres) consécutifs sont distants d’une demi-longueur d’onde : <strong>d = <Frac haut={<>λ</>} bas={<>2</>} /></strong>.</li></ul></>,
       texte: <>On observe une autre corde en résonance : la distance entre deux nœuds consécutifs est <strong>d = 0,45 m</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la longueur d’onde λ de l’onde stationnaire sur cette corde ?', unite: 'm', vrai: 0.9, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['Entre deux nœuds consécutifs, il y a une demi-longueur d’onde : d = frac(λ|2).', 'λ = 2 × d = 2 × 0,45 m = 0,90 m.'],
