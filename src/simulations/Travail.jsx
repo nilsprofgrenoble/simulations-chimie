@@ -8,6 +8,7 @@ import * as M from "./travailModele";
 import { nouveauDefiFrottTravail, nouveauDefiArretTravail } from "./tiragesAnciens";
 import { SEc, SMoteur, SAngle, SPoids, STheoreme, SFrott } from "./TravailSchemas";
 
+import { DefsMeca, FondCiel, ChariotDessin } from "./MecaDecor";
 const SIM_ID = 106;
 declarerDefis(SIM_ID, [['frott', 'Trouver la force de frottement'], ['arret', 'Prévoir la distance d’arrêt']]);
 
@@ -52,13 +53,13 @@ function SceneTire({ p, pos, force }) {
   const L = 28 + p.F * 6, ang = p.theta * M.RAD, fx = L * Math.cos(ang), fy = -L * Math.sin(ang);
   const lv = Math.min(110, 18 * v);
   return (
-    <svg viewBox="0 0 600 200" style={{ width: '100%', display: 'block', background: '#f8fafc', borderRadius: 8 }} role="img"
+    <svg viewBox="0 0 600 200" style={{ width: '100%', display: 'block', background: '#bfdbfe', borderRadius: 8 }} role="img"
       aria-label={`Chariot de masse ${nbf(p.m, 1)} kilogrammes sur un rail horizontal entre les points A et B distants de ${nbf(p.AB, 1)} mètres${force && p.F > 0 ? `, tiré par une force de ${nbf(p.F, 0)} newtons faisant un angle de ${nbf(p.theta, 0)} degrés avec le déplacement` : ''}`}>
-      <line x1="20" y1={hautSol} x2="580" y2={hautSol} stroke={GRIS} strokeWidth="3"/>
-      {[[W0 + 30, 'A'], [W1 - 30, 'B']].map(([x, n]) => <g key={n}><line x1={x} y1="60" x2={x} y2={hautSol} stroke="#94a3b8" strokeDasharray="4 4"/><text x={x} y="175" textAnchor="middle" fontSize="21" fontWeight="700" fill={NOIR}>{n}</text></g>)}
+      <DefsMeca/><FondCiel W={600} H={200} ySol={hautSol} epaisseur={50} bas="#78716c" nuages={false}/>
+      <g stroke="#57534e" strokeWidth="2" opacity="0.7">{Array.from({ length: 28 }, (_, i) => <line key={i} x1={20 + i * 20} y1={hautSol} x2={14 + i * 20} y2={hautSol + 10}/>)}</g>
+      {[[W0 + 30, 'A'], [W1 - 30, 'B']].map(([x, n]) => <g key={n}><rect x={x - 2} y="60" width="4" height={hautSol - 60} fill="#475569" opacity="0.6"/><path d={`M${x + 2} 60 l30 8 l-30 8 Z`} fill={n === 'A' ? '#16a34a' : '#dc2626'}/><text x={x} y="178" textAnchor="middle" fontSize="21" fontWeight="800" fill="#fff" stroke="#292524" strokeWidth="4" paintOrder="stroke">{n}</text></g>)}
       <g>
-        <rect x={cx - 34} y={hautSol - 44} width="68" height="28" rx="4" fill="#fde68a" stroke={NOIR} strokeWidth="2"/>
-        <circle cx={cx - 20} cy={hautSol - 8} r="8" fill="#475569"/><circle cx={cx + 20} cy={hautSol - 8} r="8" fill="#475569"/>
+        <ChariotDessin cx={cx} yb={hautSol} d={cx}/>
         {v > 0.05 && <g><line x1={cx} y1={hautSol - 62} x2={cx + lv} y2={hautSol - 62} stroke={VERT} strokeWidth="4"/><polygon points={`${cx + lv + 9},${hautSol - 62} ${cx + lv - 2},${hautSol - 68} ${cx + lv - 2},${hautSol - 56}`} fill={VERT}/>
           <TV x={cx + lv + 14} y={hautSol - 55} s={19} c={VERT} halo>v</TV></g>}
         {force && p.F > 0 && <g><line x1={cx} y1={hautSol - 30} x2={cx + fx} y2={hautSol - 30 + fy} stroke={ROUGE} strokeWidth="4"/>
@@ -92,15 +93,17 @@ function ScenePlan({ alpha, pos, a, flechesPRF, f, m }) {
   return (
     <svg viewBox="0 0 600 300" style={{ width: '100%', display: 'block', background: '#f8fafc', borderRadius: 8 }} role="img"
       aria-label={`Mobile sur un plan incliné de ${nbf(alpha, 0)} degrés muni de deux barrières lumineuses E et F distantes de 1,00 mètre${flechesPRF ? ' ; forces : poids, réaction du support' + (f > 0 ? ', frottement' : '') : ''}`}>
-      <polygon points={`${xA},${yA} ${xB},${yB} ${xB},${yA}`} fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/>
-      <line x1={xA} y1={yA} x2={xB} y2={yB} stroke={NOIR} strokeWidth="4"/>
+      <DefsMeca/><rect x="0" y="0" width="600" height="300" fill="url(#mc-ciel)"/><rect x="0" y={yB} width="600" height={Math.min(300 - yB, 38)} fill="url(#mc-sol)"/><rect x="0" y={yB + 38} width="600" height={Math.max(0, 262 - yB)} fill="#f1f5f9"/>
+      <polygon points={`${xA},${yA} ${xB},${yB} ${xB},${yA}`} fill="#d6b27c" stroke="#7c5a2b" strokeWidth="2"/>
+      <line x1={xA} y1={yA} x2={xB} y2={yB} stroke="#44403c" strokeWidth="5" strokeLinecap="round"/>
       <line x1={xB} y1={yB} x2={xB - 90} y2={yB} stroke={GRIS} strokeWidth="1.5" strokeDasharray="4 3"/><path d={`M${xB - 70},${yB} A70,70 0 0 1 ${xB - 70 * Math.cos(ang)},${yB - 70 * Math.sin(ang)}`} fill="none" stroke={GRIS} strokeWidth="2"/>
       {[[S_E, 'E'], [sMax, 'F']].map(([s, n]) => { const [gx, gy] = pt(s); return <g key={n}>
         <line x1={gx - nx * 8} y1={gy - ny * 8} x2={gx - nx * 40} y2={gy - ny * 40} stroke={ORANGE} strokeWidth="3"/><line x1={gx} y1={gy} x2={gx - nx * 10} y2={gy - ny * 10} stroke={ORANGE} strokeWidth="3"/>
         <text x={gx - nx * 52 - 6} y={gy - ny * 52 + 2} fontSize="21" fontWeight="700" fill={ORANGE}>{n}</text></g>; })}
       <g transform={`rotate(${alpha} ${cx} ${cy})`}>
-        <rect x={cx - 22} y={cy - 8} width="44" height="16" rx="3" fill="#fde68a" stroke={NOIR} strokeWidth="2"/>
-        <rect x={cx - 3} y={cy - 16} width="6" height="9" fill={NOIR}/></g>
+        <rect x={cx - 22} y={cy - 14} width="44" height="16" rx="3" fill="url(#mc-bois)" stroke="#7c5a2b" strokeWidth="2"/>
+        <rect x={cx - 3} y={cy - 21} width="6" height="9" fill={NOIR}/>
+        {[-14, 14].map(d => <g key={d}><circle cx={cx + d} cy={cy + 3} r="5.5" fill="#334155" stroke={NOIR} strokeWidth="1.2"/><circle cx={cx + d} cy={cy + 3} r="1.6" fill="#cbd5e1"/></g>)}</g>
       {forces}
       <text x={xB - 100} y={yB - 6} fontSize="20" fontWeight="700" fill={GRIS}>α</text>
     </svg>);

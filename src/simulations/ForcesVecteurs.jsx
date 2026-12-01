@@ -3,6 +3,7 @@ import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suiv
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
 import { G, ASTRES, astre, gravite, forceGrav, fr, sci, PX_CM, ECHELLES, caracteristiques, conforme } from "./forcesModele";
+import { DefsMeca, FondCiel, CaisseBois, Pousseur, Patineur } from './MecaDecor';
 import { Pic } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { Schema, Fl, T, TV, GRIS, NOIR } from "./Travail";
@@ -42,11 +43,8 @@ const SCENES = {
 const TRAIT = { stroke: '#0f172a', strokeWidth: 4, strokeLinecap: 'round', fill: 'none' };
 // Les schémas sont dessinés pour que l'auteur touche réellement le receveur au point d'application.
 function Decor({ id }) {
-  if (id === 'caisse') return <g><line x1="20" y1="262" x2="540" y2="262" stroke="#64748b" strokeWidth="3"/>
-    <rect x="270" y="150" width="110" height="112" fill="#e3c99b" stroke="#7c5a2b" strokeWidth="3"/>
-    <g {...TRAIT}><circle cx="207" cy="126" r="14" fill="#fde68a"/><line x1="205" y1="142" x2="188" y2="205"/><line x1="188" y1="205" x2="212" y2="262"/><line x1="188" y1="205" x2="160" y2="262"/>
-      <line x1="203" y1="152" x2="270" y2="198"/><line x1="200" y1="160" x2="270" y2="208"/></g></g>;
-  if (id === 'ballon') return <g><line x1="20" y1="262" x2="540" y2="262" stroke="#64748b" strokeWidth="3"/>
+  if (id === 'caisse') return <g><CaisseBois x={270} y={150} w={110} h={112}/><Pousseur ySol={262} hx={207} xm={270} ym={203}/></g>;
+  if (id === 'ballon') return <g>
     <circle cx="230" cy="238" r="24" fill="#fff" stroke="#0f172a" strokeWidth="2.5"/>
     <polygon points="230,227 240,234 236,246 224,246 220,234" fill="#0f172a"/>
     <g stroke="#0f172a" strokeWidth="2" strokeLinecap="round"><line x1="230" y1="227" x2="230" y2="215"/><line x1="240" y1="234" x2="251" y2="229"/><line x1="236" y1="246" x2="243" y2="256"/><line x1="224" y1="246" x2="217" y2="256"/><line x1="220" y1="234" x2="209" y2="229"/></g>
@@ -95,7 +93,10 @@ function PlancheForce({ scene, vec, setVec, editable, echelle, fantome, aide = t
     <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${sc.titre}. Vecteur force de ${vec.L} cm à l’échelle 1 cm pour ${echelle} N`}
       style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10, touchAction: 'none', userSelect: 'none' }}
       onPointerMove={e => { if (drag.current && editable) mettre(e); }} onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}>
-      {lignes}
+      <DefsMeca/>
+      {scene !== 'clou' && <FondCiel W={W} H={H} ySol={262} epaisseur={H - 262} bas="#78716c"/>}
+      {scene === 'clou' && <rect x="0" y="0" width={W} height={H} fill="#f1f5f9"/>}
+      <g opacity="0.45">{lignes}</g>
       <Decor id={scene}/>
       <text x="10" y="20" fontSize="18" fontWeight="700" fill="#334155">Échelle : 1 cm ↔ {echelle} N</text>
       <g stroke="#334155" strokeWidth="2"><line x1="10" y1="34" x2={10 + PX_CM} y2="34"/><line x1="10" y1="29" x2="10" y2="39"/><line x1={10 + PX_CM} y1="29" x2={10 + PX_CM} y2="39"/></g>
@@ -106,7 +107,7 @@ function PlancheForce({ scene, vec, setVec, editable, echelle, fantome, aide = t
       <circle cx={pt.x} cy={pt.y} r="5" fill="#0f172a"/>
       {editable && <circle cx={pt.x + dx} cy={pt.y + dy} r="13" fill="#fff" fillOpacity="0.35" stroke={FORCE} strokeWidth="2.5" strokeDasharray="4 3" style={{ cursor: 'grab' }}
         onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = true; }}/>}
-      {F === 0 && aide && <text x={W / 2} y={H - 12} textAnchor="middle" fontSize="17" fill="#64748b">Glissez la pointe de la flèche pour tracer la force.</text>}
+      {F === 0 && aide && <text x={W / 2} y={H - 12} textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff" stroke="#44403c" strokeWidth="3" paintOrder="stroke">Glissez la pointe de la flèche pour tracer la force.</text>}
     </svg>);
 }
 
@@ -155,15 +156,13 @@ function Reciproques({ scene, F, mA, mB, montrer, masqueA = false, anim = null }
   const C = { x: 280, y: 124 }, L = F / 80 * PX_CM;
   const sA = 0.85 + (mA - 40) / 200, sB = 0.85 + (mB - 40) / 200;
   const u = anim ? Math.max(0, Math.min(1, (anim.t - 0.8) / 2.6)) : 0, K = 120, dA = -K * u * mB / (mA + mB), dB = K * u * mA / (mA + mB), sepa = u > 0.04;
-  const bonhomme = (x0, s, nom, m, dx = 0) => {
-    const x = x0 + dx, sol = 200, ph = sol - 50 * s, ts = sol - 95 * s;   // hanches, épaules
-    return <g {...TRAIT}><circle cx={x} cy={ts - 16 * s} r={13 * s} fill="#fde68a"/><line x1={x} y1={ts - 3 * s} x2={x} y2={ph}/>
-      <line x1={x} y1={ph} x2={x - 16 * s} y2={sol}/><line x1={x} y1={ph} x2={x + 16 * s} y2={sol}/><line x1={x} y1={ts + 2} x2={C.x + dx} y2={C.y}/>
-      <text x={x} y={sol + 22} textAnchor="middle" fontSize="17" fontWeight="700" fill="#0f172a" stroke="none">{nom} ({m} kg)</text></g>;
-  };
+  const bonhomme = (x0, s, nom, m, dx = 0) => <Patineur key={nom} x={x0 + dx} ySol={200} s={s} couleur={nom === 'A' ? '#dc2626' : '#2563eb'} sens={nom === 'A' ? 1 : -1} mx={C.x + dx} my={C.y} nom={`${nom} (${m} kg)`}/>;
   return (
-    <svg viewBox={`0 0 ${W} 232`} width="100%" role="img" aria-label="Deux patineurs en contact : A pousse B" style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
-      <line x1="10" y1="200" x2="550" y2="200" stroke="#94a3b8" strokeWidth="3"/>
+    <svg viewBox={`0 0 ${W} 232`} width="100%" role="img" aria-label="Deux patineurs en contact : A pousse B" style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#eff6ff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
+      <DefsMeca/>
+      <rect x="0" y="0" width={W} height="232" fill="#eff6ff"/><rect x="0" y="0" width={W} height="200" fill="url(#mc-ciel)" opacity="0.55"/>
+      <rect x="0" y="200" width={W} height="32" fill="#e0f2fe"/><line x1="0" y1="200" x2={W} y2="200" stroke="#7dd3fc" strokeWidth="3"/>
+      <g stroke="#bae6fd" strokeWidth="1.5"><path d="M30 214 L190 214"/><path d="M260 220 L430 220"/><path d="M420 212 L530 212"/></g>
       {bonhomme(205, sA, "A", mA, dA)}{bonhomme(355, sB, "B", mB, dB)}
       {!sepa && <circle cx={C.x} cy={C.y} r="5" fill="#0f172a"/>}
       {anim && sepa && <text x="10" y="62" fontSize="15" fill="#0f766e" fontWeight="700">Même force sur chacun, mais le plus léger va plus vite.</text>}

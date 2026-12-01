@@ -7,6 +7,7 @@ import { Schema, Fl, T, TV, TL, GRIS, BLEU, NOIR } from "./Travail";
 import { chute, vApprox, gDe, GRAV, N_PTS, SITUATIONS } from "./chuteModele";
 import { Pic } from "../Pictos";
 import { nouveauDefiChuteLibre as nouveauDefi } from "./tiragesAnciens";
+import { DefsMeca } from "./MecaDecor";
 
 // ====================================================
 //  SIM 140 — CHUTE LIBRE : VARIATION DU VECTEUR VITESSE ET FORCE (2GT, « Principe d'inertie »)
@@ -46,18 +47,22 @@ function Scene({ d, vis, k: kProp = N_PTS - 1, sel = 3, anim = null }) {
   const vsel = sel >= 1 && sel + 1 <= k ? vApprox(d, sel) : null;
   return (
     <svg viewBox={`0 0 360 ${H}`} role="img" aria-label="Chronophotographie d’une balle en chute libre : positions successives à intervalles de temps réguliers, sur un axe vertical gradué en mètres" style={{ width: '100%', maxWidth: 440, display: 'block', margin: '0 auto', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
+      <DefsMeca/>
+      <rect x="0" y="0" width="360" height={bas + 4} fill="url(#mc-ciel)"/>
+      <rect x="0" y={bas + 4} width="360" height={H - bas - 4} fill="url(#mc-herbe)"/><line x1="0" y1={bas + 4} x2="360" y2={bas + 4} stroke="#166534" strokeWidth="2"/>
+      <rect x="44" y={top - 6} width="250" height={bas - top + 10} rx="4" fill="#fff" opacity="0.35"/>
       <line x1="44" y1={top - 6} x2="44" y2={bas + 4} stroke={GRIS} strokeWidth="2"/><polygon points={`44,${top - 12} 39,${top - 2} 49,${top - 2}`} fill={GRIS}/>
       {ticks.map(y => <g key={y}><line x1="38" y1={Y(y)} x2="44" y2={Y(y)} stroke={GRIS} strokeWidth="2"/><text x="34" y={Y(y) + 5} fontSize="14" fill={GRIS} textAnchor="end">{fr(y, pas < 1 ? 1 : 0)}</text></g>)}
       {pts.map(i => <text key={'t' + i} x={X(i)} y="22" fontSize="13" fontWeight="700" fill={NOIR} textAnchor="middle">{fr(d.t[i], d.tau < 0.15 ? 2 : 1)}</text>)}
       <polyline points={pts.map(i => `${X(i)},${Y(d.y[i])}`).join(' ')} fill="none" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4"/>
       {vs.map(i => { const v = vApprox(d, i); return Math.abs(v * sv) < 3 ? null : <Fl key={'v' + i} x1={X(i)} y1={Y(d.y[i])} x2={X(i)} y2={Y(d.y[i]) - v * sv} c={BLEU} w={3.5}/>; })}
-      {pts.map(i => <circle key={i} cx={X(i)} cy={Y(d.y[i])} r="6" fill={i === 0 ? '#fde68a' : '#fff'} stroke={NOIR} strokeWidth="2.2"/>)}
+      {pts.map(i => <circle key={i} cx={X(i)} cy={Y(d.y[i])} r="6.5" fill={i === 0 ? 'url(#mc-balle-p)' : 'url(#mc-balle)'} stroke={NOIR} strokeWidth="1.8"/>)}
       {vis.vec && vsel !== null && (Math.abs(vsel) < 0.05
         ? <g><TV x={X(sel) + 12} y={Y(d.y[sel]) - 6} c={BLEU} s={18} halo>v</TV><text x={X(sel) + 30} y={Y(d.y[sel]) - 6} fontSize="16" fontWeight="800" fill={BLEU} stroke="#fff" strokeWidth="3" paintOrder="stroke">= 0</text></g>
         : <TV x={X(sel) + 8} y={Y(d.y[sel]) - vsel * sv / 2 + 5} c={BLEU} s={18} halo>v</TV>)}
       {anim && (() => { const tm = (d.N - 1) * d.tau, tt = Math.min(anim.t, tm), yb = d.v0 * tt - 0.5 * d.g * tt * tt, vb = d.v0 - d.g * tt, xb = 86 + tt / d.tau * 29;
-        return <g><circle cx={xb} cy={Y(yb)} r="9" fill="#f59e0b" stroke={NOIR} strokeWidth="2.2"/>{Math.abs(vb * sv) > 3 && <Fl x1={xb + (xb > 300 ? -15 : 15)} y1={Y(yb)} x2={xb + (xb > 300 ? -15 : 15)} y2={Y(yb) - vb * sv} c="#0369a1" w={3}/>}</g>; })()}
-      <text x="180" y={H - 8} fontSize="13" fill={GRIS} textAnchor="middle">dates t en secondes (en haut) · hauteur y en mètres</text>
+        return <g><ellipse cx={xb} cy={bas + 12} rx={9 - Math.min(5, Math.max(0, (Y(yb) - top) / (bas - top)) * 0)} ry="3" fill="#052e16" opacity="0.35"/><circle cx={xb} cy={Y(yb)} r="10" fill="url(#mc-balle)" stroke={NOIR} strokeWidth="2"/>{Math.abs(vb * sv) > 3 && <Fl x1={xb + (xb > 300 ? -15 : 15)} y1={Y(yb)} x2={xb + (xb > 300 ? -15 : 15)} y2={Y(yb) - vb * sv} c="#0369a1" w={3}/>}</g>; })()}
+      <text x="180" y={H - 8} fontSize="13" fontWeight="700" fill="#fff" stroke="#14532d" strokeWidth="3" paintOrder="stroke" textAnchor="middle">dates t en secondes (en haut) · hauteur y en mètres</text>
     </svg>);
 }
 
