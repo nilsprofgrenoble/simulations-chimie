@@ -335,7 +335,7 @@ const CLE_BULLE = 'cr-bulle-v1';
 function Bulle({ fermer }) {
   return <div className="cr-bulle" role="note" data-cr-bulle>
     <b>Nouveau : ton compte rendu</b>
-    <span>Ajoute ton tableau ou ton graphique à ton compte rendu en un clic. Tu restes ici.</span>
+    <span>Sélectionne tes cases (ou clique sur ton graphique), puis clique ici : ça s’ajoute à ton compte rendu, tu restes dans ton tableur.</span>
     <button type="button" onClick={fermer} data-cr-bulle-ok>J’ai compris</button>
   </div>;
 }
@@ -366,7 +366,7 @@ const CSS = `
   .cr-titre { font: 800 17px Outfit, Inter, sans-serif; display: inline-flex; align-items: center; gap: 4px; margin-right: auto; }
   .cr-icone { border: 0; background: transparent; padding: 6px; border-radius: 8px; cursor: pointer; color: #4a5b73; min-width: 36px; min-height: 36px; }
   @media (hover: hover) { .cr-icone:hover { background: #f1f5f9; } .cr-partie-titre:not(:disabled):hover { background: #eef4fb; } .cr-choix li button:hover { background: #eef4fb; } }
-  .cr-ecrire { border: 1px solid #d5dfeb; background: #fff; border-radius: 10px; padding: 6px 11px; font: 700 13.5px Inter, sans-serif; color: #0b4f94; cursor: pointer; min-height: 36px; }
+  .cr-ecrire { border: 0; background: #0b4f94; border-radius: 10px; padding: 7px 13px; font: 800 14px Inter, sans-serif; color: #fff; cursor: pointer; min-height: 38px; display: inline-flex; align-items: center; gap: 4px; }
   .cr-corps { overflow-y: auto; padding: 12px 14px 18px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
   .cr-doc { display: flex; flex-direction: column; gap: 1px; }
   .cr-note { color: #64748b; font-size: 12.5px; }
