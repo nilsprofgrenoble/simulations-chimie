@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useState, useEffect } from "react";
 import { KIT, styleBouton, stylePetitBouton } from "../commun";
-import { PALIERS, DEFIS, BONUS_NOBEL, etoilesProf, palierProf, prochainDefi, avanceeProf, defisDuPalier } from "../defisProfModele";
+import { PALIERS, DEFIS, BONUS_NOBEL, BONUS_CADRE, etoilesProf, palierProf, prochainDefi, avanceeProf, defisDuPalier } from "../defisProfModele";
 import { imagePalierProf } from "../imagesPaliersProf";
 import { noterEvenement } from "../defisProfServeur";
 
@@ -21,9 +21,15 @@ export function NoterEvenement({ action }) {
   return null;
 }
 
-function Aquarelle({ n, taille }) {
+function Aquarelle({ n, taille, bonus = 0 }) {
   const src = imagePalierProf(n);
-  return src ? <img src={src} alt="" width={taille} height={taille} style={{ flex: 'none', mixBlendMode: 'multiply' }} /> : null;
+  if (!src) return null;
+  const dore = bonus >= BONUS_CADRE;
+  const img = <img src={src} alt="" width={taille} height={taille} style={{ display: 'block', mixBlendMode: 'multiply' }} />;
+  // Bonus élèves : cadre doré (récompense discrète, jamais nécessaire pour progresser)
+  return dore
+    ? <span data-cadre-dore title="Vos élèves sont engagés : cadre doré" style={{ flex: 'none', display: 'block', borderRadius: '50%', padding: 3, background: 'conic-gradient(#f5c542, #fff3c4, #e0a210, #fff3c4, #f5c542)', boxShadow: '0 0 0 1px #e0a21088' }}><span style={{ display: 'block', borderRadius: '50%', background: '#fff', overflow: 'hidden' }}>{img}</span></span>
+    : <span style={{ flex: 'none', display: 'block' }}>{img}</span>;
 }
 
 export function CarteDefis({ defis, onAller, onParcours }) {
@@ -33,7 +39,7 @@ export function CarteDefis({ defis, onAller, onParcours }) {
   const n = palierProf(faits, bonus), palier = PALIERS[n - 1], av = avanceeProf(faits, bonus);
   return (
     <section data-carte-defis aria-label="Prochain défi" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 12px', padding: '12px 16px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 14 }}>
-      <Aquarelle n={n} taille={96} />
+      <Aquarelle n={n} taille={96} bonus={bonus} />
       <div style={{ flex: '1 1 280px', minWidth: 0 }}>
         <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours · {palier.nom}</div>
         <div style={{ fontSize: 15.5, fontWeight: 800, color: KIT.txt, margin: '2px 0' }}>Prochain défi : {suivant.titre}</div>
@@ -54,7 +60,7 @@ export function MonParcours({ defis, onAller, onFermer }) {
     <section data-mon-parcours aria-label="Mon parcours" style={{ margin: '0 0 14px', padding: '14px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 16 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <Aquarelle n={n} taille={128} />
+          <Aquarelle n={n} taille={128} bonus={bonus} />
           <div>
             <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: KIT.txt }}>{PALIERS[n - 1].nom}</div>
@@ -73,7 +79,7 @@ export function MonParcours({ defis, onAller, onFermer }) {
               {ici && <span style={{ fontSize: 12, fontWeight: 800, color: '#fff', background: ACCENT, borderRadius: 10, padding: '1px 8px' }}>Vous êtes ici</span>}
               <span style={{ fontSize: 13, color: GRIS }}>{p.devise}{p.seuil ? ` · dès ${p.seuil} étoiles` : ''}</span>
             </div>
-            {p.n === 6 && <p style={{ margin: '2px 0 4px', fontSize: 13.5, color: GRIS }}>Il se débloque quand vous avez atteint le palier 5 <b>et</b> que vos élèves sont engagés : <b>{bonus}</b> point{bonus > 1 ? 's' : ''} sur {BONUS_NOBEL} (1 point par élève actif ce mois-ci qui apparaît par son pseudo dans le classement de sa classe, 40 au plus par classe).</p>}
+            {p.n === 6 && <p style={{ margin: '2px 0 4px', fontSize: 13.5, color: GRIS }}>Il se débloque quand vous avez atteint le palier 5 <b>et</b> que vos élèves sont engagés : <b>{bonus}</b> point{bonus > 1 ? 's' : ''} sur {BONUS_NOBEL} (1 point par élève actif ce mois-ci qui apparaît par son pseudo dans le classement de sa classe, 40 au plus par classe). Dès {BONUS_CADRE} points, votre illustration reçoit un cadre doré.</p>}
             <ul style={{ listStyle: 'none', margin: '4px 0 0', padding: 0, display: 'grid', gap: 4 }}>
               {liste.map(d => (
                 <li key={d.cle} data-defi={d.cle} data-fait={f.has(d.cle) ? '1' : '0'} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', fontSize: 14.5, color: f.has(d.cle) ? GRIS : KIT.txt }}>
@@ -98,7 +104,7 @@ export function RubanPalier({ defis }) {
   if (n <= vu) return null;
   return (
     <div data-ruban-palier-prof role="status" style={{ display: 'flex', gap: 14, alignItems: 'center', margin: '0 0 12px', padding: '8px 16px', background: '#fff3dc', border: '1px solid #f3d27a', borderRadius: 14, color: '#5a3a00', fontSize: 15 }}>
-      <Aquarelle n={n} taille={104} />
+      <Aquarelle n={n} taille={104} bonus={defis.bonus} />
       <span style={{ flex: 1 }}>Nouveau palier : vous êtes maintenant <b>{PALIERS[n - 1].nom}</b> !</span>
       <button type="button" onClick={() => { ecrire('defis-palier-vu', String(n)); setVu(n); }} style={styleBouton(false, '#5a3a00')}>Super</button>
     </div>);

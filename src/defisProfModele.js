@@ -14,6 +14,7 @@ export const PALIERS = [
   { n: 6, nom: 'Nobel de la paillasse', seuil: null, devise: 'Honorifique : le palier 5 et des élèves engagés' },
 ];
 export const BONUS_NOBEL = 20;
+export const BONUS_CADRE = 10; // cadre doré autour de l'aquarelle dès 10 points d'élèves engagés
 export const BONUS_MAX_PAR_CLASSE = 40;
 
 // aller : où mène le bouton « Y aller » (interprété par SuiviProf) ; aide : une phrase pour savoir quoi faire
