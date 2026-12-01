@@ -12,7 +12,7 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { BarreModeles } from "./ModelesClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
-import { BandeauDevoir } from "./DevoirsClasse";
+import { CadreDevoir } from "./DevoirsClasse";
 import { deposerFigure } from "../passerelle";
 import { SVG_MAX } from "./texteDoc";
 import { Menu, Item, Titre } from "./menusOutils";
@@ -1022,7 +1022,7 @@ function GrapheurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
   const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/><BarreModeles outil="grapheur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du grapheur…' : 'Ce grapheur n’est pas disponible.'}</div></div>;
-  return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
+  return <CadreDevoir meta={meta} statut={statut} outil="grapheur"><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
 }
 export function SimulationGrapheur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;

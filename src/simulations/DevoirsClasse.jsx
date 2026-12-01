@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
-import { API } from "../grapheurClasse";
+import { API, COURS, MODES } from "../grapheurClasse";
+import { useSession, estEleve } from "../serveur";
+import { etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton } from "../commun";
 import { statutDevoir, LIBELLE_STATUT, COULEUR_STATUT, enRetard, dateHeure, resumeSuivi, actifMaintenant, filtrerSuivi, FILTRES_SUIVI, copieVoisine } from "../devoirsClasse";
 import "./Grapheur.css";
@@ -56,6 +58,56 @@ export function BandeauDevoir({ meta, statut }) {
     </div>
     {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
   </div>;
+}
+
+// Élève : bandeau d'un document d'un devoir de « Ma classe » (supabase/43-classe-devoirs.sql). meta.cours : consigne, date limite, rendu, retour, remarques.
+// Le rendu concerne tout le devoir (tous ses documents) ; il fige les copies, pas le document commun.
+const ETAT_COURS = { afaire: ['À faire', '#b45309'], renvoye: ['Renvoyé pour correction', '#b91c1c'], rendu: ['Rendu', '#15803d'], corrige: ['Corrigé', '#0f766e'] };
+export function BandeauCours({ meta, statut }) {
+  const c = meta.cours, eleve = estEleve(useSession());
+  const [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState(''), [fait, setFait] = useState(null);
+  const rendu = fait && fait.base === (c.rendu_le || null) ? (fait.v ? 'en cours' : null) : c.rendu_le;   // l'action est affichée tout de suite ; dès que le serveur répond autre chose, il prend le relais
+  const ligne = { rendu_le: rendu, retour_le: c.retour_le, echeance: c.echeance };
+  const st = etatDevoirEleve(ligne), [libelle, couleur] = ETAT_COURS[st], retard = enRetard(ligne) && st !== 'corrige';
+  const repondu = c.retour_le && c.rendu_le && new Date(c.retour_le) >= new Date(c.rendu_le);
+  const agir = async v => { setErreur(''); setOccupe(true); try { await COURS.rendre(c.devoir, v); setFait({ base: c.rendu_le || null, v }); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
+  const mode = MODES[c.mode];
+  return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="Devoir">
+    <div className="gr-devoir-ligne"><b>📝 Devoir : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
+      {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}</div>
+    {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
+    {mode && <div className="gr-note">{c.mode === 'copie' ? '👤 Ceci est votre copie : complétez-la puis rendez le devoir.' : c.mode === 'commun' ? '👥 Document commun : tous les élèves concernés le modifient ensemble.' : mode.aide}</div>}
+    {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
+      <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
+      {c.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{c.retour}</div>}
+      {st === 'renvoye' && <div><b>Le devoir vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
+    </div>}
+    {c.remarques && c.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b>💬 Remarques de votre professeur sur votre copie ({c.remarques.length})</b><ListeRemarques remarques={c.remarques}/></div>}
+    {eleve && <div className="gr-ligne-btn">
+      {rendu
+        ? <>
+          <span className="gr-note">✔ Devoir rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
+          {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}>↩ Annuler le rendu et modifier</button>}
+        </>
+        : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? '📤 Rendre le devoir' : 'Enregistrement en cours…'}</button>}
+    </div>}
+    {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+  </div>;
+}
+// Élève : document que le professeur propose « en lecture seule » (toujours la dernière version)
+export function BandeauLecture({ meta }) {
+  return <div className="gr-devoir" data-lecture-seule="1" role="region" aria-label="Document en lecture seule">
+    <div className="gr-devoir-ligne"><b>👁 {meta.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: '#475569', color: '#475569' }}>Lecture seule</span></div>
+    <div className="gr-note">Document proposé par {meta.proprietaire} : vous pouvez le lire, pas le modifier. Il se met à jour tout seul si votre professeur le change.</div>
+  </div>;
+}
+// Enveloppe commune des trois outils : bandeaux (ancien devoir, devoir de « Ma classe », lecture seule) + contenu figé quand il doit l'être
+export function CadreDevoir({ meta, statut, outil, children }) {
+  const c = meta ? meta.cours : null, lecture = !!(meta && meta.lecture_seule), idDoc = meta ? meta.id : null;
+  const fige = !!(meta && meta.devoir && meta.devoir.rendu_le) || lecture || !!(c && c.mode === 'copie' && c.rendu_le);
+  // un document en lecture seule n'est pas « mon dernier document » : au prochain passage l'outil rouvre le mien
+  useEffect(() => { if (lecture && idDoc && outil) { try { if (window.localStorage.getItem(`doc-courant-${outil}-v1`) === idDoc) window.localStorage.removeItem(`doc-courant-${outil}-v1`); } catch { /* stockage indisponible */ } } }, [lecture, idDoc, outil]);
+  return <><BandeauDevoir meta={meta} statut={statut}/>{c && <BandeauCours meta={meta} statut={statut}/>}{lecture && <BandeauLecture meta={meta}/>}<div inert={fige}>{children}</div></>;
 }
 
 // Professeur : retour sur une copie (affiché au-dessus de la copie dans la vue professeur)

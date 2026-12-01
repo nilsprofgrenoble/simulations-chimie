@@ -24,7 +24,7 @@ import { graphiqueDepuisSelection, calculerGraphique, versGrapheur as donneesGra
 import { SVG_MAX } from "./texteDoc";
 import { ecrire as ecrireNb } from "./grapheurModele";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
-import { BandeauDevoir } from "./DevoirsClasse";
+import { CadreDevoir } from "./DevoirsClasse";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Tableur.css";
@@ -823,7 +823,7 @@ function TableurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
   const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/><BarreModeles outil="tableur" etatCourant={etat} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
-  return <><BandeauDevoir meta={meta} statut={statut}/><div inert={!!(meta && meta.devoir && meta.devoir.rendu_le)}><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></div></>;
+  return <CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
 }
 export function SimulationTableur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;

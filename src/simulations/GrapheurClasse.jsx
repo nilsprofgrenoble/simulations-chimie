@@ -48,7 +48,7 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
   useEffect(() => { if (courant && aFocaliser === courant && champNom.current) { aFocaliser = null; champNom.current.focus(); champNom.current.select(); } }, [courant, meta]);
   if (liste === null) return null;   // script SQL pas encore exécuté ou hors ligne : l'outil reste utilisable en local
   const moi = liste.find(x => x.id === courant);
-  const devoir = !!(meta && meta.devoir);
+  const devoir = !!(meta && (meta.devoir || meta.cours || meta.lecture_seule));   // copie de devoir ou document en lecture seule : ni renommer, ni partager, ni supprimer
   const peutRenommer = !!(meta && meta.moi_proprio && !devoir);
   const titre = brouillon ?? (surcharge && meta && surcharge.base === meta.titre ? surcharge.t : null) ?? (meta && meta.titre) ?? '';   // le nom tapé reste affiché tant que le serveur n'a pas renvoyé le nouveau
   const action = async f => { setMsg(''); setOccupe(true); try { await f(); } catch (e) { setMsg(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
@@ -89,7 +89,7 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
       {courant && eleve && !devoir && <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')} title="Travailler à plusieurs, en direct, avec des camarades de la classe">{moi && moi.membres.length ? '👥 Camarades' : '👥 Partager'}</button>}
       {courant && <button onClick={() => setVersions(v => !v)} aria-expanded={versions} style={stylePetitBouton(versions, '#7c3aed')} title="Revenir à une version précédente">🕘 Versions</button>}
       {courant && moi && moi.moi_proprio && !devoir && <button disabled={occupe} onClick={supprimer} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer ce document">🗑 Supprimer</button>}
-      {courant && versions && <PanneauVersions id={courant} statut={statut} rendu={!!(meta && meta.devoir && meta.devoir.rendu_le)} nom={nom}/>}
+      {courant && versions && <PanneauVersions id={courant} statut={statut} rendu={!!(meta && ((meta.devoir && meta.devoir.rendu_le) || (meta.cours && meta.cours.mode === 'copie' && meta.cours.rendu_le)))} nom={nom}/>}
       {courant && panneau && eleve && <div className="gr-panneau-partage">
         {moi && <p className="gr-note">Participants : {[moi.proprietaire, ...moi.membres].join(', ')}.{moi.moi_proprio ? ' Vous êtes propriétaire.' : ' Vous avez été invité(e) par ' + moi.proprietaire + '.'}</p>}
         <p className="gr-note">Les camarades invités modifient ce {nom} avec vous, en direct. Votre professeur peut aussi consulter vos documents.</p>

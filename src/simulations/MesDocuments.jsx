@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { getSession, estEleve, estProf, useSession } from "../serveur";
-import { API, NOM_OUTIL } from "../grapheurClasse";
+import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { enRetard, dateHeure, etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton, cardStyle } from "../commun";
@@ -21,6 +21,8 @@ const COULEUR = { afaire: '#b45309', renvoye: '#b91c1c', rendu: '#15803d', corri
 const documentsDe = async o => ((await API.documents(o).catch(() => [])) || []).filter(f => !f.devoir).map(f => ({ ...f, outil: o }));
 // Dossiers : null si le script SQL n'est pas installé (les documents s'affichent alors à plat, comme avant)
 const dossiersDe = () => API.dossiers().then(d => d || []).catch(() => null);
+// Devoirs de « Ma classe » (script SQL 43) : liste vide si le script n'est pas installé
+const coursDe = () => COURS.mesDevoirs().then(d => (Array.isArray(d) ? d : [])).catch(() => []);
 async function chargerEleve() {
   const devoirs = [], documents = [];
   await Promise.all(OUTILS.map(async o => {
@@ -28,7 +30,7 @@ async function chargerEleve() {
     for (const d of m || []) devoirs.push({ ...d, outil: o });
     documents.push(...await documentsDe(o));
   }));
-  return { devoirs, documents, dossiers: await dossiersDe() };
+  return { devoirs, documents, dossiers: await dossiersDe(), cours: await coursDe() };
 }
 async function chargerProf() {
   const devoirs = [], documents = [];
@@ -93,6 +95,50 @@ function LigneDevoir({ d }) {
   </li>;
 }
 
+// Un devoir de « Ma classe » : consigne, documents (lire / ma copie / document commun), retour du professeur, bouton pour rendre
+function CarteDevoir({ d, onRecharger }) {
+  const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false);
+  const st = etatDevoirEleve(d), retard = enRetard(d) && st !== 'corrige';
+  const docs = d.docs || [], avecCopie = docs.some(x => x.mode !== 'lecture');
+  const repondu = d.retour_le && d.rendu_le && new Date(d.retour_le) >= new Date(d.rendu_le);
+  const ouvrir = async x => {
+    setErreur(''); setOccupe(true);
+    try {
+      const r = await COURS.ouvrir(x.id);
+      if (r && r.espace) { aller(x.outil, r.espace); return; }
+      setErreur('Ce document n’est plus disponible : votre professeur l’a retiré.');
+    } catch (e) { setErreur(e.message || 'Impossible d’ouvrir ce document pour le moment.'); }
+    setOccupe(false);
+  };
+  const rendre = async v => {
+    if (v && !window.confirm(avecCopie ? 'Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).' : 'Marquer ce devoir comme fait ?')) return;
+    setErreur(''); setOccupe(true);
+    try { await COURS.rendre(d.id, v); await onRecharger(); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); }
+    setOccupe(false);
+  };
+  return <li className="gr-doc-ligne gr-devoir-carte" data-devoir-cours={d.id} style={{ flexWrap: 'wrap' }}>
+    <span className="gr-doc-icone" aria-hidden="true">📝</span>
+    <span className="gr-doc-titre"><b>{d.titre}</b> <span className="gr-note">{d.auteur ? `${d.auteur}` : ''}</span>
+      {d.echeance && <span className="gr-note" style={{ color: retard ? '#b91c1c' : undefined }}> · à rendre pour le {dateHeure(d.echeance)}{retard ? ' (en retard)' : ''}</span>}
+      {d.niveau && <span className="gr-note"> · {d.niveau}</span>}</span>
+    <span className="gr-etat-devoir" style={{ borderColor: COULEUR[st], color: COULEUR[st] }}>{LIBELLE[st]}</span>
+    <div style={{ flexBasis: '100%' }}>
+      {d.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{d.consigne}</div>}
+      {docs.length > 0 && <ul className="gr-doc-liste" data-docs-devoir="1">{docs.map(x => <li key={x.id} className="gr-doc-ligne" data-doc-devoir={x.id}>
+        <span className="gr-doc-icone" aria-hidden="true">{ICONE[x.outil]}</span>
+        <span className="gr-doc-titre"><b>{x.titre}</b> <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span></span>
+        <button disabled={occupe} onClick={() => ouvrir(x)} style={stylePetitBouton(!d.rendu_le && !(x.mode === 'copie' && x.commence), '#6366f1')}>{x.mode === 'lecture' ? '👁 Lire' : x.mode === 'commun' ? '👥 Ouvrir' : x.commence ? '✎ Ma copie' : 'Commencer'}</button></li>)}</ul>}
+      {(d.retour || d.niveau) && <div className="gr-devoir-retour" role="status"><b>Retour de votre professeur{d.niveau ? ` : ${d.niveau}` : ''}</b>{d.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{d.retour}</div>}{st === 'renvoye' && <div><b>Le devoir vous est renvoyé pour correction.</b></div>}</div>}
+      <div className="gr-ligne-btn">
+        {d.rendu_le
+          ? <>{!repondu && <button disabled={occupe} onClick={() => rendre(false)} data-annuler-rendu="1" style={stylePetitBouton(false, '#475569')}>↩ Annuler le rendu</button>}</>
+          : <button disabled={occupe} onClick={() => rendre(true)} data-rendre="1" style={stylePetitBouton(true, '#15803d')}>{avecCopie ? '📤 Rendre le devoir' : '✔ Marquer comme fait'}</button>}
+      </div>
+      {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
+    </div>
+  </li>;
+}
+
 export function SimulationMesDocuments() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);
   const [data, setData] = useState(undefined), [erreur, setErreur] = useState('');
@@ -154,6 +200,7 @@ export function SimulationMesDocuments() {
     try { await API.deplacer(f.id, dossier); setData(d => ({ ...d, documents: d.documents.map(x => x.id === f.id ? { ...x, dossier } : x) })); }
     catch { setErreur('Le document n’a pas pu être déplacé : réessayez dans un instant.'); }
   };
+  const recharger = async () => { const c = await coursDe(); setData(d => ({ ...d, cours: c })); };
   useEffect(() => {
     let vivant = true;
     if (!eleve && !prof) return undefined;
@@ -165,6 +212,9 @@ export function SimulationMesDocuments() {
   if (data === null) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-avert">Vos documents ne sont pas disponibles pour le moment.</div></div>;
   const actions = { creerDossier, renommerDossier, supprimerDossier, deplacer, supprimer, renommer };
   const rangement = data.dossiers != null;
+  const cours = data.cours || [];
+  const coursAFaire = cours.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
+  const coursRendus = cours.filter(d => ['rendu', 'corrige'].includes(etatDevoirEleve(d))).sort((a, b) => new Date(b.rendu_le) - new Date(a.rendu_le));
   const afaire = data.devoirs.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
   const mesDocs = data.documents.filter(f => f.moi_proprio).sort(parMaj), partages = data.documents.filter(f => !f.moi_proprio).sort(parMaj);
   const rendus = data.devoirs.filter(d => ['rendu', 'corrige'].includes(etatDevoirEleve(d))).sort((a, b) => new Date(b.rendu_le) - new Date(a.rendu_le));
@@ -172,9 +222,9 @@ export function SimulationMesDocuments() {
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
       <h2 style={{ margin: '0 0 8px' }}>📂 Mes documents</h2>
       {eleve && <>
-        <h3 className="gr-titre-bloc">📝 À faire {afaire.length > 0 && <span className="gr-note">({afaire.length})</span>}</h3>
-        {afaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment. 🎉</p> : <ul className="gr-doc-liste" data-afaire="1">{afaire.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul>}
-        {rendus.length > 0 && <><h3 className="gr-titre-bloc">✔ Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{rendus.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul></>}
+        <h3 className="gr-titre-bloc">📝 À faire {afaire.length + coursAFaire.length > 0 && <span className="gr-note">({afaire.length + coursAFaire.length})</span>}</h3>
+        {afaire.length + coursAFaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment. 🎉</p> : <ul className="gr-doc-liste" data-afaire="1">{coursAFaire.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}{afaire.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul>}
+        {rendus.length + coursRendus.length > 0 && <><h3 className="gr-titre-bloc">✔ Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}{rendus.map(d => <LigneDevoir key={d.id} d={d}/>)}</ul></>}
         <h3 className="gr-titre-bloc">📁 Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert">⚠ {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/>}

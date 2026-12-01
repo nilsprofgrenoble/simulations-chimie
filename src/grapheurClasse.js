@@ -103,7 +103,7 @@ export function useSauvegardePrincipal(etat, actif, outil = 'grapheur') {
 // ── Une fenêtre partagée : état local + synchronisation avec le serveur ──
 export function useEspacePartage(id) {
   const [etat, setEtatBrut] = useState(null), [meta, setMeta] = useState(null), [statut, setStatut] = useState('chargement');
-  const r = useRef({ base: null, local: null, version: 0, sale: false, envoi: false, timer: null, vivant: true });
+  const r = useRef({ base: null, local: null, version: 0, sale: false, envoi: false, timer: null, vivant: true, lecture: false });
   const adopter = useCallback((rep, fusion) => {
     const s = r.current;
     if (fusion) s.local = fusionner(s.base, s.local, rep.etat); else s.local = rep.etat;
@@ -135,7 +135,7 @@ export function useEspacePartage(id) {
         const rep = await API.lire(id);
         if (arret) return;
         if (!rep) { setStatut('inaccessible'); return; }
-        s.base = rep.etat; s.local = rep.etat; s.version = rep.version; s.sale = false;
+        s.base = rep.etat; s.local = rep.etat; s.version = rep.version; s.sale = false; s.lecture = !!rep.lecture_seule;
         setEtatBrut(rep.etat); setMeta(rep); setStatut('ok');
       } catch { if (!arret) setStatut('hors-ligne'); }
     };
@@ -157,7 +157,7 @@ export function useEspacePartage(id) {
 
   const setEtat = useCallback(f => {
     const s = r.current;
-    if (s.local === null) return;
+    if (s.local === null || s.lecture) return;   // document en lecture seule : rien n'est jamais écrit
     s.local = typeof f === 'function' ? f(s.local) : f; s.sale = true;
     setEtatBrut(s.local); setStatut('envoi'); planifier();
   }, [planifier]);
