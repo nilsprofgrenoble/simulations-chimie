@@ -12,7 +12,7 @@ import { estEleve } from "./serveur";
 
 // ============================================================
 //  EN-TÊTE DU SITE : toujours visible, même quand on fait défiler la page.
-//  Logo (retour à l'accueil) · menus par niveau · travail par compétence · mon compte.
+//  Logo (retour à l'accueil) · Simulations (par niveau) · S'entraîner · mon compte.
 //  Sur écran étroit, les menus se regroupent derrière un bouton « Menu ».
 // ============================================================
 export const HAUTEUR_ENTETE = 60;
@@ -161,14 +161,23 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
     </button>
   );
 
-  // Trois entrées au lieu d'une dizaine : « Simulations » (tous les niveaux, la compétence, les jeux), « Mes outils » (comptes connectés), « Mes devoirs » (élèves)
-  const menusSims = menus.filter(m => m.key !== 'OUTILS');
+  // Quatre entrées : « Simulations » (les niveaux), « S'entraîner » (exercices par compétence et jeux), « Mes outils » (comptes connectés), « Mes devoirs » (élèves)
+  const menusSims = menus.filter(m => !['OUTILS', 'COMP', 'JEUX'].includes(m.key));
   const menuOutils = menus.find(m => m.key === 'OUTILS');
+  // « S'entraîner » : les exercices par compétence (dont « Je m'entraîne ! », en premier) et les jeux. Ce ne sont pas des simulations : menu à part.
+  const menuComp = menus.find(m => m.key === 'COMP'), menuJeux = menus.find(m => m.key === 'JEUX');
+  const simsComp = menuComp?.groupes.flatMap(g => g.sims || []) || [];
+  const menuEntrainer = (menuComp || menuJeux) ? { key: 'ENTR', label: "S'entraîner", groupes: [
+    ...(simsComp.some(x => x.id === 38) ? [{ label: 'Réviser un chapitre', sims: simsComp.filter(x => x.id === 38) }] : []),
+    ...(simsComp.some(x => x.id !== 38) ? [{ label: 'Travailler une compétence', sims: simsComp.filter(x => x.id !== 38) }] : []),
+    ...(menuJeux ? menuJeux.groupes.map(g => ({ ...g, label: 'Jouer' })) : []),
+  ] } : null;
+  const entrainerActif = niveauActif === 'COMP' || [81, 113, 290, 291].includes(activeId);   // les jeux (liste JEUX_IDS d'App.jsx) sont rangés dans « S'entraîner »
   const simActif = menusSims.some(m => m.key === niveauActif);
   const cleSims = menusSims.some(m => m.key === selSims) ? selSims : (menusSims.some(m => m.key === niveauActif) ? niveauActif : menusSims[0]?.key);
   const menuSimsChoisi = menusSims.find(m => m.key === cleSims);
   const eleve = estEleve(session);
-  const menuOuvert = ouvert === 'SIMS' ? null : menus.find(m => m.key === ouvert);
+  const menuOuvert = ouvert === 'SIMS' ? null : [...menus, menuEntrainer].find(m => m && m.key === ouvert);
   const panneau = { position: 'absolute', left: 0, right: 0, top: '100%', background: 'white', borderBottom: `1px solid ${BORD}`,
     maxHeight: `calc(100vh - ${HAUTEUR_ENTETE}px)`, overflowY: 'auto', textAlign: 'left' };
 
@@ -185,6 +194,10 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
           {menusSims.length > 0 && <button onClick={() => setOuvert(o => o === 'SIMS' ? null : 'SIMS')} aria-expanded={ouvert === 'SIMS'} aria-haspopup="true" data-menu-simulations
             style={bouton(simActif, ouvert === 'SIMS')}>
             Simulations<span aria-hidden="true" style={{ fontSize: 10 }}>{ouvert === 'SIMS' ? '▲' : '▼'}</span>
+          </button>}
+          {menuEntrainer && <button onClick={() => setOuvert(o => o === 'ENTR' ? null : 'ENTR')} aria-expanded={ouvert === 'ENTR'} aria-haspopup="true" data-menu-entrainer
+            style={bouton(entrainerActif, ouvert === 'ENTR')}>
+            S’entraîner<span aria-hidden="true" style={{ fontSize: 10 }}>{ouvert === 'ENTR' ? '▲' : '▼'}</span>
           </button>}
           {menuOutils && <button onClick={() => setOuvert(o => o === 'OUTILS' ? null : 'OUTILS')} aria-expanded={ouvert === 'OUTILS'} aria-haspopup="true" data-menu-outils
             style={bouton(niveauActif === 'OUTILS', ouvert === 'OUTILS')}>
@@ -217,7 +230,6 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
             <div role="tablist" aria-label="Niveau" style={{ flex: '0 0 190px', display: 'flex', flexDirection: 'column', gap: 4, borderRight: `1px solid ${BORD}`, paddingRight: 14 }}>
               {menusSims.map(m => (
                 <div key={m.key}>
-                  {m.key === 'COMP' && <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 0.5, color: TXT2, margin: '10px 4px 4px' }}>AUTREMENT</div>}
                   <button role="tab" aria-selected={m.key === cleSims} onClick={() => setSelSims(m.key)} data-niveau-menu={m.key}
                     style={{ display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === cleSims ? 800 : 600,
                       background: m.key === cleSims ? ACCENT_CLAIR : 'transparent', color: TXT, borderLeft: `4px solid ${m.key === cleSims ? VERT : 'transparent'}` }}>
@@ -281,6 +293,16 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
                     </div>
                   ))}
                 </div>}
+              </div>
+            )}
+            {menuEntrainer && (
+              <div style={{ borderTop: `1px solid ${BORD}` }}>
+                <button onClick={() => setAccordeon(a => a === 'ENTR' ? null : 'ENTR')} aria-expanded={accordeon === 'ENTR'} data-menu-entrainer
+                  style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '11px 10px', border: 'none', background: 'transparent',
+                    fontSize: 15.5, fontWeight: entrainerActif ? 800 : 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+                  <span>S’entraîner</span><span aria-hidden="true">{accordeon === 'ENTR' ? '▲' : '▼'}</span>
+                </button>
+                {accordeon === 'ENTR' && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8 }}>{groupesRepliables(menuEntrainer)}</div>}
               </div>
             )}
             {menuOutils && (
