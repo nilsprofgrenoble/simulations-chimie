@@ -1,7 +1,10 @@
 // Fabrique les aperçus animés des cartes de simulation des pages de chapitre (src/assets/apercus/sim-<n>.gif + sim-<n>.jpg, format 16/10).
-// Principe : on ouvre l'exploration libre de la simulation, on rejoue une petite manipulation (curseur, bouton) et on photographie le schéma.
-// Usage : (serveur de développement ou de prévisualisation lancé)  BASE=http://localhost:5174/ node scripts/apercus.cjs [n ...]
-// Pour ajouter une simulation : une entrée dans CONFIG (schéma à photographier, manipulation, zone utile), puis relancer le script pour ce numéro.
+// Principe : on ouvre l'exploration libre de la simulation, on repère son schéma (svg ou canvas), on le met en mouvement (bouton d'action, curseur
+// balayé d'avant en arrière) et on photographie le schéma image par image.
+// Usage : (serveur de développement lancé)  BASE=http://localhost:5174/ node scripts/apercus.cjs [n ...]
+//   sans numéro : toutes les simulations des chapitres qui n'ont pas encore d'aperçu ;  FORCE=1 : refaire aussi celles qui en ont un
+//   TRAVAILLEUR=i/N : ne traite que la i-ième part sur N (pour lancer plusieurs navigateurs en parallèle)
+// Réglage au cas par cas : une entrée dans CONFIG (étiquette du schéma, zone à garder, bouton, curseur, nombre d'images...).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -12,59 +15,172 @@ const BASE = process.env.BASE || 'http://localhost:5174/';
 const SORTIE = path.join(__dirname, '..', 'src', 'assets', 'apercus');
 const L = 360, H = 225;   // taille finale (16/10)
 
-// svg : début de l'étiquette accessible du schéma ; zone : partie du schéma à garder (en pixels, depuis son coin haut-gauche) ;
-// action(page) : manipulation lancée avant la prise de vue ; etape(page, i, n) : réglage appliqué à chaque image
+// Réglages particuliers. svg : début de l'étiquette accessible du schéma ; zone : partie du schéma à garder (pixels, depuis son coin haut-gauche) ;
+// bouton : texte du bouton à presser (expression régulière) ; curseur : étiquette du curseur à balayer (ou false pour n'en balayer aucun) ;
+// n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
-  26: { svg: "Éprouvette d'eau", fps: 10, n: 30,
-    etape: (p, i, n) => reglerCurseur(p, "Profondeur de l'embout", Math.min(1, Math.max(0, (i - 3) / (n - 9))) * 40) },
-  27: { svg: 'Tuyau, robinet', fps: 8, n: 32,
-    action: async p => { await p.getByRole('button', { name: '×10', exact: true }).first().click(); await p.getByRole('button', { name: /Ouvrir le robinet/ }).first().click(); } },
-  28: { svg: 'Tuyau à deux sections', fps: 8, n: 30, zone: { x: 70, y: 45, w: 500, h: 190 },
-    action: async p => { await p.getByRole('button', { name: /Lâcher un paquet/ }).first().click(); } },
-  17: { svg: 'Circuit hydraulique', fps: 8, n: 24, zone: { x: 150, y: 90, w: 700, h: 246 } },
+  26: { svg: "Éprouvette d'eau", fps: 10, n: 30, curseur: "Profondeur de l'embout", balayage: 'montee' },
+  27: { svg: 'Tuyau, robinet', fps: 8, n: 32, bouton: /^×10$/, bouton2: /Ouvrir le robinet/, curseur: false },
+  28: { svg: 'Tuyau à deux sections', fps: 8, n: 30, zone: { x: 70, y: 45, w: 500, h: 190 }, bouton: /Lâcher un paquet/, curseur: false },
+  12: { svg: 'Schéma de l’appareil', attente: 1500 },
+  93: { svg: 'Mécanisme de la voie 1' },
+  94: { svg: 'Composition du mélange' },
+  137: { svg: 'Représentation de Cram', attenteScene: 1500 },
+  154: { svg: 'Schéma de Lewis' },
+  197: { svg: 'Plaque de CCM' },
+  78: { zone: { x: 0, y: 0, w: 966, h: 560 } },
+  314: { svg: 'Polychromateur', curseur: false, sansCommande: true },
+  17: { svg: 'Circuit hydraulique', fps: 8, n: 24, zone: { x: 150, y: 90, w: 700, h: 246 }, curseur: false },
 };
 
+// Chapitres : toutes les simulations (y compris « pour aller plus loin »), dans l'ordre du fichier
+function simulationsDesChapitres() {
+  const s = fs.readFileSync(path.join(__dirname, '..', 'src', 'chapitres.js'), 'utf8');
+  const ids = [];
+  for (const m of s.matchAll(/sims(?:Audela)?: \[([^\]]*)\]/g)) m[1].split(',').map(x => x.trim()).filter(x => /^\d+$/.test(x)).forEach(x => { if (!ids.includes(x)) ids.push(x); });
+  return ids;
+}
+
+const TABLETTE = /^(Parcours guidé|Exploration libre|Défi|Exercices|Fiche|🔒 Fiche|Partager|Code|Se connecter|Connexion|Menu|Contact|Précédent|Suivant|◀ Précédent|Suivant ▶|Indice|✓ Vérifier|Vérifier)/;
+const BOUTON_ACTION = /^(▶|►|⏵|Lancer|Démarrer|Lire|Jouer|Ouvrir|Lâcher|Émettre|Envoyer|Allumer|Tirer|Verser|Chauffer|Simuler|Mesurer|Activer)/i;
+
 // Règle un curseur « range » comme le ferait un utilisateur (React écoute l'événement « input »)
-async function reglerCurseur(p, etiquette, valeur) {
-  await p.locator(`input[type=range][aria-label="${etiquette}"]`).first().evaluate((el, v) => {
+async function reglerCurseur(el, ratio) {
+  await el.evaluate((e, r) => {
+    const min = Number(e.min || 0), max = Number(e.max || 100), step = Number(e.step || 1);
+    let v = min + (max - min) * r; v = Math.round(v / step) * step;
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-    set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
-  }, valeur);
+    set.call(e, String(Math.min(max, Math.max(min, v)))); e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+  }, ratio);
+}
+
+// Repère le schéma à photographier : le plus grand svg / canvas visible hors bandeau, de préférence nommé (aria-label)
+async function trouverSchema(p, etiquette) {
+  return p.evaluate(et => {
+    document.querySelectorAll('[data-apercu]').forEach(e => e.removeAttribute('data-apercu'));
+    const vus = [...document.querySelectorAll('svg, canvas')].map((e, i) => {
+      if (e.closest('header, nav, footer, button, summary, [data-sans-apercu]')) return null;
+      const r = e.getBoundingClientRect(), st = getComputedStyle(e);
+      if (st.display === 'none' || st.visibility === 'hidden' || r.width < 200 || r.height < 110 || r.width > 2500 || r.height > 2500 || r.top + scrollY < 0) return null;
+      const nom = e.getAttribute('aria-label') || '';
+      if (et && !nom.startsWith(et)) return null;
+      const score = Math.min(r.width, 900) * Math.min(r.height, 700) + (nom ? 60000 : 0) + (e.tagName === 'CANVAS' ? 20000 : 0) - (r.top + scrollY) * 20;
+      return { i, score, nom, tag: e.tagName };
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
+    if (!vus.length) return null;
+    const e = document.querySelectorAll('svg, canvas')[vus[0].i];
+    e.setAttribute('data-apercu', '1'); return vus[0];
+  }, etiquette || '');
+}
+
+async function fabriquer(b, id) {
+  const c = CONFIG[id] || {};
+  const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1.5 }); const p = await ctx.newPage();
+  const compte = { id, source: '', curseur: false, bouton: false };
+  try {
+    await p.goto(BASE + '?sim=' + id, { timeout: 30000 }); await p.waitForTimeout(1300);
+    const expl = p.getByRole('button', { name: /Exploration libre/ });
+    if (!c.sansExploration) { await expl.first().waitFor({ timeout: 20000 }).catch(() => {}); if (await expl.count()) { await expl.first().click(); await p.waitForTimeout(1100); } }
+    await p.evaluate(() => document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e).position; if (s === 'fixed' || s === 'sticky') e.style.visibility = 'hidden'; }));
+    // le schéma peut mettre du temps à apparaître (chargement des modules, scène 3D) : on réessaie un moment
+    let sch = null;
+    for (let k = 0; k < 10 && !sch; k++) { sch = await trouverSchema(p, c.svg); if (!sch) await p.waitForTimeout(800); }
+    if (c.attenteScene) await p.waitForTimeout(c.attenteScene);
+    let cible = null;
+    if (sch) { cible = p.locator('[data-apercu="1"]').first(); compte.source = sch.tag.toLowerCase(); }
+    if (cible) { await cible.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500); }
+    // boutons d'action (jamais ceux de la barre d'onglets) : on presse le premier
+    for (const re of [c.bouton, c.bouton2 || (c.bouton ? null : BOUTON_ACTION)].filter(Boolean)) {
+      const bts = p.locator('button:visible').filter({ hasText: re });
+      const n = await bts.count();
+      for (let k = 0; k < n; k++) {
+        const t = (await bts.nth(k).innerText()).trim();
+        if (TABLETTE.test(t) && !(c.bouton && c.bouton.test(t))) continue;
+        const url = p.url();
+        await bts.nth(k).click({ timeout: 2000 }).catch(() => {});
+        if (p.url() !== url) { await p.goBack(); await p.waitForTimeout(800); }
+        compte.bouton = t.slice(0, 20); break;
+      }
+    }
+    await p.waitForTimeout(c.attente || 400);
+    if (cible) { await cible.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(300); }   // l'action a pu faire défiler la page
+    // curseur à balayer : celui qui est le plus près du schéma
+    let curseur = null;
+    if (c.curseur !== false) {
+      const rs = p.locator('input[type=range]:visible');
+      const nr = await rs.count();
+      if (c.curseur) curseur = p.locator(`input[type=range][aria-label="${c.curseur}"]`).first();
+      else if (nr && cible) {
+        const bb = await cible.boundingBox(); let meilleur = 1e9;
+        for (let k = 0; k < nr; k++) { const r = await rs.nth(k).boundingBox(); if (!r) continue; const d = Math.abs(r.y - (bb.y + bb.height)) + Math.abs(r.x - bb.x) * 0.2; if (d < meilleur) { meilleur = d; curseur = rs.nth(k); } }
+      } else if (nr) curseur = rs.first();
+      compte.curseur = !!curseur;
+    }
+    // sans curseur : on fait défiler les choix d'une liste déroulante, ou on enchaîne les boutons à bascule les plus proches du schéma
+    let choix = null;
+    if (!curseur && c.curseur !== false && !c.sansCommande && cible) {
+      const bb = await cible.boundingBox();
+      const proche = async loc => { let m = null, dmin = 1e9; const nn = await loc.count(); for (let k = 0; k < nn; k++) { const r = await loc.nth(k).boundingBox(); if (!r) continue; const d = Math.abs(r.y - (bb.y + bb.height / 2)) + Math.abs(r.x - bb.x) * 0.1; if (d < dmin && d < 1500) { dmin = d; m = k; } } return m; };
+      const sel = p.locator('select:visible'); const ks = await proche(sel);
+      if (ks !== null) { const opts = await sel.nth(ks).locator('option').evaluateAll(os => os.map(o => o.value)); if (opts.length > 1) { const pas = Math.max(1, Math.floor(opts.length / 4)); choix = { type: 'select', el: sel.nth(ks), valeurs: opts.filter((_, k) => k % pas === 0).slice(0, 4) }; } }
+      if (!choix) {
+        const tg = p.locator('button[aria-pressed]:visible'); const nt = await tg.count();
+        const bons = []; for (let k = 0; k < nt; k++) { const t = (await tg.nth(k).innerText()).trim(); if (!TABLETTE.test(t) && !/Effacer|Réinitialiser|Vider|Supprimer|Quitter/i.test(t)) bons.push(k); }
+        if (bons.length > 1) choix = { type: 'boutons', el: bons.slice(0, 4).map(k => tg.nth(k)) };
+      }
+      compte.choix = choix ? choix.type : false;
+    }
+    // zone photographiée : le schéma, sinon le haut du panneau de l'exploration
+    let clip;
+    if (cible) {
+      const bb = await cible.boundingBox(), z = c.zone || { x: 0, y: 0, w: bb.width, h: bb.height };
+      // zoneLibre : la zone peut déborder du schéma (dessins qui dépassent de leur cadre)
+      let w = c.zoneLibre ? z.w : Math.min(z.w, bb.width - z.x), h = c.zoneLibre ? z.h : Math.min(z.h, bb.height - z.y), x = bb.x + z.x, y = bb.y + z.y;
+      if (!c.zone && w / h > 3.6) { const w2 = h * 2.6; x += (w - w2) / 2; w = w2; }   // schéma très large : on garde la partie centrale
+      if (!c.zone && h > 760) { h = 760; }
+      clip = { x, y, width: w, height: h };
+    } else {
+      // pas de schéma : on photographie le haut du panneau de l'exploration (sous la barre d'onglets), de façon à ce que le texte reste lisible
+      compte.source = 'panneau';
+      const tb = await expl.first().boundingBox().catch(() => null);
+      clip = { x: 45, y: (tb ? tb.y + tb.height : 200) + 12, width: 760, height: 475 };
+    }
+    clip.y = Math.max(0, clip.y); clip.height = Math.min(clip.height, 900 - clip.y);
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'apercu-'));
+    const n = c.n || 20, fps = c.fps || 8, debut = Date.now();
+    for (let i = 0; i < n; i++) {
+      if (curseur) {
+        const t = i / n, ratio = c.balayage === 'montee' ? Math.min(1, Math.max(0, (i - 3) / (n - 9))) : 0.2 + 0.6 * (1 - Math.abs(2 * t - 1));   // aller-retour : la boucle est continue
+        await reglerCurseur(curseur, ratio).catch(() => {});
+      }
+      if (choix) {
+        const k = Math.floor(i * (choix.type === 'select' ? choix.valeurs.length : choix.el.length) / n);
+        if (i === 0 || Math.floor((i - 1) * (choix.type === 'select' ? choix.valeurs.length : choix.el.length) / n) !== k) {
+          if (choix.type === 'select') await choix.el.selectOption(choix.valeurs[k]).catch(() => {}); else await choix.el[k].click({ timeout: 1500 }).catch(() => {});
+          await p.waitForTimeout(150);
+        }
+      }
+      await p.screenshot({ path: path.join(tmp, `f${String(i).padStart(3, '0')}.png`), clip });
+      await p.waitForTimeout(Math.max(0, (1000 / fps) * (i + 1) - (Date.now() - debut)));
+    }
+    const fond = execFileSync('convert', [path.join(tmp, 'f000.png'), '-format', '%[hex:p{3,3}]', 'info:']).toString().trim().slice(0, 6);
+    const vf = `scale=${L}:${H}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${L}:${H}:(ow-iw)/2:(oh-ih)/2:color=0x${fond}`;
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(fps), '-i', path.join(tmp, 'f%03d.png'),
+      '-vf', `${vf},split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, '-loop', '0', path.join(SORTIE, `sim-${id}.gif`)]);
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(tmp, `f${String(Math.floor(n * 0.6)).padStart(3, '0')}.png`), '-vf', vf, '-q:v', '4', path.join(SORTIE, `sim-${id}.jpg`)]);
+    compte.ko = Math.round(fs.statSync(path.join(SORTIE, `sim-${id}.gif`)).size / 1024);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  } catch (e) { compte.erreur = String(e).split('\n')[0].slice(0, 160); }
+  await ctx.close();
+  return compte;
 }
 
 (async () => {
-  const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(CONFIG);
   fs.mkdirSync(SORTIE, { recursive: true });
+  let ids = process.argv.slice(2);
+  if (!ids.length) ids = simulationsDesChapitres().filter(id => process.env.FORCE || !fs.existsSync(path.join(SORTIE, `sim-${id}.gif`)));
+  if (process.env.TRAVAILLEUR) { const [i, n] = process.env.TRAVAILLEUR.split('/').map(Number); ids = ids.filter((_, k) => k % n === i); }
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
-  for (const id of ids) {
-    const c = CONFIG[id]; if (!c) { console.log('Pas de configuration pour', id); continue; }
-    const ctx = await b.newContext({ viewport: { width: 1100, height: 760 }, deviceScaleFactor: 1.5 }); const p = await ctx.newPage();
-    await p.goto(BASE + '?sim=' + id); await p.waitForTimeout(1200);
-    await p.getByRole('button', { name: /Exploration libre/ }).first().click(); await p.waitForTimeout(1000);
-    // pas de bandeau ni de boutons flottants sur les images
-    await p.evaluate(() => document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e).position; if (s === 'fixed' || s === 'sticky') e.style.visibility = 'hidden'; }));
-    const svg = p.locator(`svg[aria-label^="${c.svg}"]`).first();
-    await svg.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(400);
-    if (c.action) await c.action(p);
-    await p.waitForTimeout(300);
-    const bb = await svg.boundingBox(), z = c.zone || { x: 0, y: 0, w: bb.width, h: bb.height };
-    const clip = { x: bb.x + z.x, y: bb.y + z.y, width: Math.min(z.w, bb.width - z.x), height: Math.min(z.h, bb.height - z.y) };
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'apercu-'));
-    const debut = Date.now();
-    for (let i = 0; i < c.n; i++) {
-      if (c.etape) await c.etape(p, i, c.n);
-      await p.screenshot({ path: path.join(tmp, `f${String(i).padStart(3, '0')}.png`), clip });
-      await p.waitForTimeout(Math.max(0, (1000 / c.fps) * (i + 1) - (Date.now() - debut)));
-    }
-    // couleur du fond : le coin de la première image (le schéma est posé sur une carte unie)
-    const fond = execFileSync('convert', [path.join(tmp, 'f000.png'), '-format', '%[hex:p{3,3}]', 'info:']).toString().trim().slice(0, 6);
-    const vf = `scale=${L}:${H}:force_original_aspect_ratio=decrease:flags=lanczos,pad=${L}:${H}:(ow-iw)/2:(oh-ih)/2:color=0x${fond}`;
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(c.fps), '-i', path.join(tmp, 'f%03d.png'),
-      '-vf', `${vf},split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, '-loop', '0', path.join(SORTIE, `sim-${id}.gif`)]);
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(tmp, `f${String(Math.floor(c.n * 0.6)).padStart(3, '0')}.png`), '-vf', vf, '-q:v', '4', path.join(SORTIE, `sim-${id}.jpg`)]);
-    console.log(`sim ${id} : ${Math.round(fs.statSync(path.join(SORTIE, `sim-${id}.gif`)).size / 1024)} Ko (gif), ${Math.round(fs.statSync(path.join(SORTIE, `sim-${id}.jpg`)).size / 1024)} Ko (jpg)`);
-    fs.rmSync(tmp, { recursive: true, force: true });
-    await ctx.close();
-  }
+  for (const id of ids) console.log(JSON.stringify(await fabriquer(b, id)));
   await b.close();
 })();

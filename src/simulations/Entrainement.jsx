@@ -138,16 +138,6 @@ const CSS_EN = `
   .en-simcarte-img .fixe { display:none; }
   @media (prefers-reduced-motion:reduce) { .en-simcarte-img .anim { display:none; } .en-simcarte-img .fixe { display:block; } }
   .en-simcarte-nom { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; font:800 14.5px/1.3 Outfit,Inter,sans-serif; color:var(--bleu); }
-  .en-comps { display:grid; grid-template-columns:1fr; gap:12px; margin:12px 0; }
-  @media (min-width:720px) { .en-comps { grid-template-columns:1fr 1fr; } }
-  .en-comp { display:flex; flex-direction:column; gap:10px; padding:16px; border:2px solid var(--bord); border-top:6px solid var(--c); border-radius:22px; background:#fff; }
-  .en-comp-tete { display:flex; align-items:center; gap:12px; }
-  .en-comp-num { flex:none; width:40px; height:40px; border-radius:50%; background:var(--c); color:#fff; display:flex; align-items:center; justify-content:center; font:800 18px Outfit,Inter,sans-serif; }
-  .en-comp-nom { font:800 18px Outfit,Inter,sans-serif; color:var(--c); }
-  .en-comp-nom small { margin-left:8px; font:700 12px Inter,system-ui,sans-serif; color:var(--txt2); }
-  .en-comp-stat { font-size:12.5px; color:var(--txt2); }
-  .en-comp-but { margin:0; font-size:13.5px; line-height:1.5; color:var(--txt2); }
-  .en-cta { min-height:48px; padding:0 18px; border:none; border-radius:999px; background:var(--c); color:#fff; font:800 15px Inter,system-ui,sans-serif; cursor:pointer; }
   .en-chips { display:flex; gap:8px; overflow-x:auto; padding:2px 4px 8px; margin:0 -4px; }
   .en-chip { flex:none; min-height:40px; padding:0 14px; border-radius:999px; border:2px solid var(--bord); background:#fff; color:var(--txt); font:700 13.5px Inter,system-ui,sans-serif; white-space:nowrap; cursor:pointer; }
   .en-chip[aria-pressed="true"] { background:var(--bleu); border-color:var(--bleu); color:#fff; }
@@ -268,7 +258,7 @@ function CarteSousTheme({ st, exos, etoilesDe, onChoisir }) {
 }
 
 // Illustration de chaque compétence (celles de l'écran des types d'exercices)
-const ILLUSTRATION_COMPETENCE = { "S'APP": 'donnees', ANA: 'probleme', VAL: 'plausible' };
+const ILLUSTRATION_COMPETENCE = { "S'APP": 'donnees', ANA: 'probleme', REA: 'calcul', VAL: 'plausible' };
 
 // Un sous-thème choisi : on annonce les compétences qu'on peut y travailler, l'élève en choisit une (rien ne se lance sans son choix)
 function ChoixCompetence({ theme, etoilesDe, nbFaits, ouvrir, retour, listes }) {
@@ -567,28 +557,21 @@ export function SimulationEntrainement({ naviguer }) {
 
           {modeValide === 'competence' && (
             <section data-autres>
-              <p className="en-sous" style={{ fontSize: 14 }}>Une compétence à la fois{niveau !== 'tous' ? ` (niveau ${nomNiveau})` : ''}. L’ordre conseillé : 1 → 2 → 3 → 4.</p>
-              <div className="en-comps">
-                {COMPETENCES.map((c, i) => {
+              <p className="en-sous" style={{ fontSize: 14 }}>Une compétence à la fois{niveau !== 'tous' ? ` (niveau ${nomNiveau})` : ''}. L’ordre conseillé : S’APP → ANA → REA → VAL.</p>
+              <ListeIllustree data-comps>
+                {COMPETENCES.map(c => {
                   const mes = exosN.filter(e => e.comp === c.code), nb = nbFaits(mes);
                   return (
-                    <div key={c.code} data-comp={c.code} className="en-comp" style={{ '--c': c.couleur, opacity: c.dispo ? 1 : 0.65 }}>
-                      <div className="en-comp-tete">
-                        <span className="en-comp-num" aria-hidden="true">{i + 1}</span>
-                        <div>
-                          <div className="en-comp-nom">{c.nom}<small>{c.code}</small></div>
-                          <div className="en-comp-stat">{nb} exercice{nb > 1 ? 's' : ''} réussi{nb > 1 ? 's' : ''} sur {mes.length}</div>
-                        </div>
-                      </div>
-                      <span className="en-barre"><span style={{ width: `${mes.length ? 100 * nb / mes.length : 0}%`, background: c.couleur }} /></span>
-                      <p className="en-comp-but">{c.but}</p>
-                      {c.types && <p className="en-comp-but" style={{ fontSize: 13 }}>{c.types}</p>}
-                      {c.dispo
-                        ? c.ateliers.map(a => <button key={a.id} type="button" className="en-cta" onClick={() => naviguer(a.id)}>{a.nom} ▶</button>)
-                        : <div style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}><Pic n="warn"/>Bientôt</div>}
-                    </div>);
+                    <LigneIllustree key={c.code} data-comp={c.code} couleur={c.couleur} fait={mes.length > 0 && nb === mes.length}
+                      titre={`${c.code} · ${c.nom}`} texte={<>{c.but}{c.types && <><br />{c.types}</>}</>}
+                      pied={c.dispo ? <>
+                        <span>{nb} exercice{nb > 1 ? 's' : ''} réussi{nb > 1 ? 's' : ''} sur {mes.length}</span>
+                        <span className="en-barre" aria-hidden="true" style={{ width: 90 }}><span style={{ width: `${mes.length ? 100 * nb / mes.length : 0}%`, background: c.couleur }} /></span>
+                      </> : <span>Bientôt</span>}
+                      vignette={<IllustrationType id={ILLUSTRATION_COMPETENCE[c.code]} couleur={c.couleur} />}
+                      onClick={() => { if (c.dispo) naviguer(c.ateliers[0].id); }} />);
                 })}
-              </div>
+              </ListeIllustree>
 
               <details className="en-tous">
                 <summary>Voir tous les exercices{niveau !== 'tous' ? ' de mon niveau' : ''} ({exosN.length})</summary>
