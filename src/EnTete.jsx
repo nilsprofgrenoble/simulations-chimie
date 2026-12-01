@@ -22,6 +22,7 @@ const TXT = TEXTE, TXT2 = TEXTE2, BORD = BORDURE, VERT = ACCENT;
 export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, session }) {
   const [ouvert, setOuvert] = useState(null);        // clé du menu déroulé (grand écran) ou 'mobile'
   const [accordeon, setAccordeon] = useState(null);  // niveau déplié dans le menu mobile
+  const [niveauMobile, setNiveauMobile] = useState(null);   // niveau déplié dans « Simulations » (menu mobile)
   const [selSims, setSelSims] = useState(null);       // niveau choisi dans le grand menu « Simulations » (null : celui de la page affichée)
   const [rubriquesOuvertes, setRubriquesOuvertes] = useState({});  // « niveau|rubrique » → true/false (choix de l'utilisateur) ; sinon dépliée seulement si elle contient la simulation affichée
   const [large, setLarge] = useState(() => window.innerWidth >= 1000);
@@ -194,9 +195,9 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
         {!large && <span style={{ flex: 1 }}/>}
 
         <span style={{ alignSelf: 'center', display: 'flex', gap: 8, alignItems: 'center' }}>
-          {espace && profil?.role === 'prof' && <button onClick={() => naviguer(327)} aria-label="Ma classe : devoirs et travaux des élèves" title="Ma classe : devoirs et travaux des élèves" data-bouton-classe
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: large ? '6px 13px' : '6px 9px', minHeight: 36, borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, border: `2px solid ${activeId === 327 ? ACCENT : BORD}`, background: activeId === 327 ? ACCENT_CLAIR : 'white', color: TXT, flexShrink: 0 }}><span aria-hidden="true">🏫</span>{large && 'Ma classe'}</button>}
-          {espace && <BoutonEspace ouvert={ouvert === 'espace'} surOutil={[124, 324, 325, 326, 327].includes(activeId)} large={large} onClick={() => setOuvert(o => o === 'espace' ? null : 'espace')} />}
+          {profil?.role === 'prof' && <button onClick={() => naviguer(327)} aria-label="Mes classes : devoirs et travaux des élèves" title="Mes classes : devoirs et travaux des élèves" data-bouton-classe
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: large ? '6px 13px' : '6px 9px', minHeight: 36, borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, border: `2px solid ${activeId === 327 ? ACCENT : BORD}`, background: activeId === 327 ? ACCENT_CLAIR : 'white', color: TXT, flexShrink: 0 }}><span aria-hidden="true">🏫</span>{large && 'Mes classes'}</button>}
+          {espace && <BoutonEspace ouvert={ouvert === 'espace'} surOutil={[124, 324, 325, 326].includes(activeId)} large={large} onClick={() => setOuvert(o => o === 'espace' ? null : 'espace')} />}
           {large && <button onClick={() => setOuvert(o => o === 'code' ? null : 'code')} aria-expanded={ouvert === 'code'} title="Retrouver un exercice avec son code"
             style={{ padding: '6px 12px', borderRadius: 999, border: `2px solid ${BORD}`, background: ouvert === 'code' ? '#f1f5f9' : 'white', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: TXT, fontFamily: 'inherit' }}>Code</button>}
           {iconeCompte}
@@ -260,17 +261,38 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
               borderRadius: 8, fontSize: 15, fontWeight: 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}><Pic n="home"/>Accueil</button>
             {eleve && <button onClick={() => aller(39)} data-menu-devoirs style={{ display: 'flex', width: '100%', padding: '11px 10px', border: 'none', borderTop: `1px solid ${BORD}`, background: activeId === 39 ? ACCENT_CLAIR : 'transparent',
               fontSize: 15.5, fontWeight: 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>Mes devoirs</button>}
-            {menus.map(m => (
-              <div key={m.key} style={{ borderTop: `1px solid ${BORD}` }}>
-                <button onClick={() => setAccordeon(a => a === m.key ? null : m.key)} aria-expanded={accordeon === m.key}
+            {menusSims.length > 0 && (
+              <div style={{ borderTop: `1px solid ${BORD}` }}>
+                <button onClick={() => setAccordeon(a => a === 'SIMS' ? null : 'SIMS')} aria-expanded={accordeon === 'SIMS'} data-menu-simulations
                   style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '11px 10px', border: 'none', background: 'transparent',
-                    fontSize: 15.5, fontWeight: niveauActif === m.key ? 800 : 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
-                    textDecoration: niveauActif === m.key ? 'underline' : 'none', textDecorationThickness: 3, textUnderlineOffset: 4 }}>
-                  <span><AvecPicto texte={m.label}/></span><span aria-hidden="true">{accordeon === m.key ? '▲' : '▼'}</span>
+                    fontSize: 15.5, fontWeight: simActif ? 800 : 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+                  <span>Simulations</span><span aria-hidden="true">{accordeon === 'SIMS' ? '▲' : '▼'}</span>
                 </button>
-                {accordeon === m.key && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8 }}>{groupesRepliables(m)}</div>}
+                {accordeon === 'SIMS' && <div style={{ paddingLeft: 10, paddingBottom: 6 }}>
+                  {menusSims.map(m => (
+                    <div key={m.key} style={{ borderTop: `1px solid ${BORD}` }}>
+                      <button onClick={() => setNiveauMobile(a => a === m.key ? null : m.key)} aria-expanded={niveauMobile === m.key} data-niveau-menu={m.key}
+                        style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '10px 10px', border: 'none', background: 'transparent',
+                          fontSize: 15, fontWeight: niveauActif === m.key ? 800 : 600, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
+                          textDecoration: niveauActif === m.key ? 'underline' : 'none', textDecorationThickness: 3, textUnderlineOffset: 4 }}>
+                        <span><AvecPicto texte={m.label}/></span><span aria-hidden="true">{niveauMobile === m.key ? '▲' : '▼'}</span>
+                      </button>
+                      {niveauMobile === m.key && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8 }}>{groupesRepliables(m)}</div>}
+                    </div>
+                  ))}
+                </div>}
               </div>
-            ))}
+            )}
+            {menuOutils && (
+              <div style={{ borderTop: `1px solid ${BORD}` }}>
+                <button onClick={() => setAccordeon(a => a === 'OUTILS' ? null : 'OUTILS')} aria-expanded={accordeon === 'OUTILS'} data-menu-outils
+                  style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '11px 10px', border: 'none', background: 'transparent',
+                    fontSize: 15.5, fontWeight: niveauActif === 'OUTILS' ? 800 : 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
+                  <span>Mes outils</span><span aria-hidden="true">{accordeon === 'OUTILS' ? '▲' : '▼'}</span>
+                </button>
+                {accordeon === 'OUTILS' && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8 }}>{groupesRepliables(menuOutils)}</div>}
+              </div>
+            )}
           </div>
         </div>
       )}
