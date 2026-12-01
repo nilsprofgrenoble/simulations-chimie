@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, ORANGE_GUIDE, Frac, FormuleEnLigne, avecIndices, fmt, lireNombre, proche } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { puces } from "./Travail";
 import { FCaracteristique, FPont, FCAN, FHysteresis, FChaine } from "./ChaineSchemas";
 
@@ -385,7 +385,7 @@ export function Simulation8({ plotlyReady }) {
           },
           {
             x:0.5, y:-0.35, xref:'paper', yref:'paper',
-            text: montreQuantum ? `⚡ Quantum = ${fmt(quantum, canInput==="Ur"?4:1)} ${canUnite}/pas` : '',
+            text: montreQuantum ? `Quantum = ${fmt(quantum, canInput==="Ur"?4:1)} ${canUnite}/pas` : '',
             showarrow:false, font:{size:12, color:'#2a9d8f'}, xanchor:'center'
           },
         ]
@@ -478,7 +478,7 @@ export function Simulation8({ plotlyReady }) {
       cursor:"pointer", background:activeBlock===key?color+'18':'white',
       transition:"all 0.2s", textAlign:"center", userSelect:"none", width:"100%", ...cadre(key),
     }}>
-      <div style={{fontWeight:600,fontSize:13}}>{title}</div>
+      <div style={{fontWeight:600,fontSize:13}}><AvecPicto texte={title}/></div>
       <div style={{fontSize:11,color:"#888"}}>{sub}</div>
       <div style={{fontSize:12,color,fontWeight:600}}>{val}</div>
     </div>
@@ -522,7 +522,7 @@ export function Simulation8({ plotlyReady }) {
             {blockBtn("can","#2a6099","🔢 CAN Arduino",`${bits} bits (0 à ${Nmax})`,vN)}
             <div style={{fontSize:22,color:"#333"}}>↓</div>
             {blockBtn("arduino","#2a9d8f","🤖 Traitement","algorithme phares",
-              pharesOn?(ledOn?"Sortie 8 : HIGH 💡":"Sortie 8 : LOW"):"inactif")}
+              pharesOn?(ledOn?<>Sortie 8 : HIGH <Pic n="bulb"/></>:"Sortie 8 : LOW"):"inactif")}
             <button onClick={()=>setPharesOn(v=>!v)}
               style={{marginTop:6, padding:"4px 12px", borderRadius:6,
                 border:"none", cursor:"pointer", fontWeight:600, fontSize:12,
@@ -643,12 +643,12 @@ export function Simulation8({ plotlyReady }) {
                 border:`1px solid ${ledOn?"#f4a261":"#ddd"}`,
                 fontSize:12, fontWeight:600, color:ledOn?"#e65100":"#888"}}>
                 {!pharesOn
-                  ? `⏸ Phares non activés — N=${N}`
-                  : `${ledOn ? <><Pic n="bulb"/>Phares ALLUMÉS</> : '🌑 Phares ÉTEINTS'} — ${N < algoN1
+                  ? <><Pic n="pause"/>Phares non activés — N={N}</>
+                  : <>{ledOn ? <><Pic n="bulb"/>Phares ALLUMÉS</> : <><Pic n="moon"/>Phares ÉTEINTS</>} — {N < algoN1
                     ? `N=${N} < ${algoN1}`
                     : N > algoN2
                       ? `N=${N} > ${algoN2}`
-                      : `N=${N} est entre ${algoN1} et ${algoN2} : l'état précédent est conservé`}`}
+                      : `N=${N} est entre ${algoN1} et ${algoN2} : l'état précédent est conservé`}</>}
               </div>
             </div>
           )}

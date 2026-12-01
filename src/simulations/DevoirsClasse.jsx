@@ -5,7 +5,7 @@ import { etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton } from "../commun";
 import { statutDevoir, LIBELLE_STATUT, COULEUR_STATUT, enRetard, dateHeure, resumeSuivi, actifMaintenant, filtrerSuivi, FILTRES_SUIVI, copieVoisine } from "../devoirsClasse";
 import "./Grapheur.css";
-import { Emo, Pic } from '../Pictos';
+import { Emo, Pic } from "../Pictos";
 
 // ====================================================
 //  DEVOIRS : ce que voient l'élève et le professeur autour d'une copie (supabase/37-devoirs.sql ; états : src/devoirs.js)
@@ -55,7 +55,7 @@ export function BandeauDevoir({ meta, statut }) {
           <span className="gr-note"><Pic n="ok"/> Rendu le {dateHeure(d.rendu_le)} : la copie est en lecture seule.</span>
           {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
         </>
-        : <button disabled={occupe || !pret} onClick={() => { if (window.confirm('Rendre cette copie ? Elle sera en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{pret ? '📤 Rendre ma copie' : 'Enregistrement en cours…'}</button>}
+        : <button disabled={occupe || !pret} onClick={() => { if (window.confirm('Rendre cette copie ? Elle sera en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{pret ? <><Pic n="upload"/>Rendre ma copie</> : 'Enregistrement en cours…'}</button>}
     </div>
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
@@ -91,7 +91,7 @@ export function BandeauCours({ meta, statut }) {
           <span className="gr-note"><Pic n="ok"/> Devoir rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
           {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
         </>
-        : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? '📤 Rendre le devoir' : 'Enregistrement en cours…'}</button>}
+        : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? <><Pic n="upload"/>Rendre le devoir</> : 'Enregistrement en cours…'}</button>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
@@ -191,7 +191,7 @@ export function SuiviDevoir({ modele, outil, surChangement }) {
     {ouverte && <div className="gr-ligne-btn" data-navigation-copies="1">
       <button onClick={() => aller(-1)} disabled={!copieVoisine(visibles, ouvert, -1)} style={stylePetitBouton(false, '#475569')}>◀ Élève précédent</button>
       <b>{ouverte.identifiant}</b>
-      <button onClick={() => aller(1)} disabled={!copieVoisine(visibles, ouvert, 1)} style={stylePetitBouton(false, '#475569')}>Élève suivant ▶</button>
+      <button onClick={() => aller(1)} disabled={!copieVoisine(visibles, ouvert, 1)} style={stylePetitBouton(false, '#475569')}>Élève suivant <Pic n="play"/></button>
       <span className="gr-note">({FILTRES_SUIVI[filtre]})</span></div>}
     {ouverte && <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}>
       <Visionneuse key={ouverte.copie} id={ouverte.copie} identifiant={ouverte.identifiant} outil={outil} surRetour={charger}/>

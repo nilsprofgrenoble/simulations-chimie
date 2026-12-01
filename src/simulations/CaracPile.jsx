@@ -5,7 +5,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { fr, lampeI, regression } from "./elecModele";
 import { BLEU, VERMILLON, VIOLET, alea, usePhase } from "./elecOutils";
 import { Curseur, VoletDefiGen, Graphe, Fil, Mesure } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { SchemaCarac, SchemaPente, SchemaModele, SchemaJouleP, SchemaUsee } from "./CaracPileSchemas";
 
 // ====================================================
@@ -225,7 +225,7 @@ export function SimulationCaracPile() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}><span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Source :</span>
         {Object.entries(PILES).map(([k, [n]]) => <button key={k} onClick={() => { setPile(k); setPts([]); }} style={stylePetitBouton(pile === k, '#0b4f94')}>{n}</button>)}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-        <button onClick={() => setK(k => ({ ...k, ferme: !k.ferme }))} style={styleBouton(true, '#334155')}>{K.ferme ? '🔓 Ouvrir l’interrupteur K' : <><Pic n="lock"/>Fermer l’interrupteur K</>}</button>
+        <button onClick={() => setK(k => ({ ...k, ferme: !k.ferme }))} style={styleBouton(true, '#334155')}>{K.ferme ? <><Pic n="lock"/>Ouvrir l’interrupteur K</> : <><Pic n="lock"/>Fermer l’interrupteur K</>}</button>
         <label style={{ fontSize: 13.5, fontWeight: 600 }}>Boîte à décades R : <strong>{Rd} Ω</strong>
           <input type="range" min={0} max={DECADES.length - 1} step={1} value={K.d} aria-label="Résistance R de la boîte à décades" onChange={e => setK(k => ({ ...k, d: +e.target.value }))} style={{ width: 200, verticalAlign: 'middle', marginLeft: 6 }}/></label></div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
@@ -279,7 +279,7 @@ export function SimulationCaracPile() {
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['tp', '📏 Mesurer la caractéristique'], ['modele', '🧩 Le modèle source + r'], ['lire', '👓 Lire une caractéristique']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>
+        {[['tp', '📏 Mesurer la caractéristique'], ['modele', '🧩 Le modèle source + r'], ['lire', '👓 Lire une caractéristique']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>
       {atelier === 'tp' && atelierTP}{atelier === 'modele' && atelierModele}{atelier === 'lire' && atelierLire}
     </div>);
   const aEssayer = (

@@ -1115,7 +1115,7 @@ export function SimulationEpaisseursAssociatifs() {
   const dernier = etapes.length - 1;
   const finParcours = !!(guide.reussies && guide.reussies[dernier]);
   const fin = finParcours
-    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration ▶</button>
+    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration <Pic n="play"/></button>
     : null;
   const regenReussie = !!(guide.reussies && guide.reussies[8]);
 

@@ -4,7 +4,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
 import { Fiole } from "./solutionsVue";
 import { fr, SOLUTES, soluteDe, concentration, massePeser, dissolution, teinte } from "./solutionsModele";
-import { Pic } from "../Pictos";
+import { Pic, sansEmoji } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { FicheVocab, FicheConc, FicheTriangle, FicheProtocole, FicheSolub } from "./DissolutionFiches";
 
@@ -26,7 +26,7 @@ const VERT = '#15803d', ORANGE = '#b45309';
 const alea = l => l[Math.floor(Math.random() * l.length)];
 const VOLUMES = [50, 100, 200, 250, 500];
 const SEL = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
-const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>;
+const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{sansEmoji(l)}</option>)}</select></label>;
 const DEFAUT = { sol: 'KMnO4', V: 250, m: 0.1 };
 
 function Dissolution({ P, anim = null }) {
@@ -48,7 +48,7 @@ function Dissolution({ P, anim = null }) {
         <text x="248" y="184" fontSize="14.5" fontWeight="800" fill="#0f766e">t = m / V = {fr(d.dissous, 2)} / {fr(P.V / 1000, 3)} = {fr(t, t < 1 ? 2 : 1)} g/L</text>
         <text x="248" y="212" fontSize="13" fill={KIT.txt2}>Solubilité à 20 °C : environ {s.sol} g/L</text>
         <text x="248" y="232" fontSize="13" fill={KIT.txt2}>→ au plus {fr(d.max, 1)} g dissous dans {P.V} mL</text>
-        {d.sature && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>⚠ Saturée : {fr(d.solide, 1)} g restent solides</text>}
+        {d.sature && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>Saturée : {fr(d.solide, 1)} g restent solides</text>}
         {!d.sature && P.m > 0 && <text x="248" y="262" fontSize="14" fontWeight="700" fill={VERT}>✓ Tout le solide est dissous</text>}
       </g>
       <text x="548" y="292" textAnchor="end" fontSize="10.5" fill="#64748b">le nombre de points n’est pas à l’échelle</text>

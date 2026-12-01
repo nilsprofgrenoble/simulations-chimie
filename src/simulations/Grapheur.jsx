@@ -21,7 +21,7 @@ import { SVG_MAX } from "./texteDoc";
 import { Menu, Item, Titre } from "./menusOutils";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
-import { Emo, Pic } from '../Pictos';
+import { Emo, Pic, AvecPicto } from "../Pictos";
 
 // ====================================================
 //  GRAPHEUR DE MESURES (page 124 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -972,7 +972,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
               {m && <div className="gr-resultats">
                 <div className="gr-modeles" role="group" aria-label="Affichage">
                   {[['resultat', 'Résultat'], ['ecarts', 'Écarts'], ['hypotheses', 'Hypothèses'], ['comparer', 'Comparer']].map(([k, nom]) =>
-                    <button key={k} onClick={() => setOnglet(k)} aria-pressed={onglet === k} style={stylePetitBouton(onglet === k, '#1a7abf')}>{nom}</button>)}
+                    <button key={k} onClick={() => setOnglet(k)} aria-pressed={onglet === k} style={stylePetitBouton(onglet === k, '#1a7abf')}><AvecPicto texte={nom}/></button>)}
                 </div>
                 {onglet === 'resultat' && <>
                   <PanneauResultat id={id} modele={m} cx={cx} cy={cy}/>

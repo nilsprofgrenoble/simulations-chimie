@@ -317,7 +317,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
             <select value={niv} onChange={e => filtrer(() => setNiv(e.target.value))} style={champ} aria-label="Filtrer par difficulté"><option value="">Toutes</option>{[1, 2, 3].map(n => <option key={n} value={String(n)}>{NIVEAUX_Q[n]}</option>)}</select>
           </label>
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Type de question
-            <select value={genre} onChange={e => filtrer(() => setGenre(e.target.value))} style={champ} aria-label="Filtrer par type de question"><option value="">Toutes</option><option value="quali">💬 Qualitatives seulement (rythme rapide)</option><option value="calcul">🧮 Avec calcul seulement</option></select>
+            <select value={genre} onChange={e => filtrer(() => setGenre(e.target.value))} style={champ} aria-label="Filtrer par type de question"><option value="">Toutes</option><option value="quali">Qualitatives seulement (rythme rapide)</option><option value="calcul">Avec calcul seulement</option></select>
           </label>
         </div>
         <div data-barre-banque style={{ position: 'sticky', top: 0, zIndex: 2, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '8px 12px', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>

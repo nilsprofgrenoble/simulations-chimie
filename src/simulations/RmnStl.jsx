@@ -325,7 +325,7 @@ export function SimulationRmnStl() {
     <div style={styleBoite}>
       {barre}
       {!inconnu && <Formule m={m} sel={sel} onSel={onSel} cacher={!libre} libre={libre}/>}
-      {libre && <div style={{ fontSize: 13, color: KIT.txt2, margin: '2px 0 6px' }}>👆 Cliquez sur un signal du spectre ou sur un groupe de la formule pour l’agrandir.</div>}
+      {libre && <div style={{ fontSize: 13, color: KIT.txt2, margin: '2px 0 6px' }}><Pic n="pointer"/> Cliquez sur un signal du spectre ou sur un groupe de la formule pour l’agrandir.</div>}
       <Spectre m={m} sel={sel} onSel={onSel} integ={integ} cacher={!libre} libre={libre} titre={`Spectre RMN du proton ${inconnu ? 'du composé inconnu' : 'de ' + m.nom}`}/>
       {enExplore && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
         <button onClick={() => setIntegE(v => !v)} style={stylePetitBouton(integE, VERMILLON)}>{integE ? '✓ ' : ''}Courbe d’intégration</button></div>}

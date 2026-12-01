@@ -325,11 +325,11 @@ export function Simulation7() {
         <div style={{display:"flex", gap:8, flexWrap:"wrap"}}>
           <TabBtn active={typeCr==="refroidissement"} color="#0096c7"
             onClick={()=>setTypeCr("refroidissement")}>
-            🧊 Par refroidissement
+            <Pic n="cube"/>Par refroidissement
           </TabBtn>
           <TabBtn active={typeCr==="evaporation"} color="#e9a824"
             onClick={()=>setTypeCr("evaporation")}>
-            💨 Par évaporation
+            <Pic n="bubbles"/>Par évaporation
           </TabBtn>
         </div>
         <div style={{fontSize:12.5, color:"#556", marginTop:6}}>Refroidir : la température baisse. Évaporer : la température est fixe, l’eau diminue.</div>

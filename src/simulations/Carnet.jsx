@@ -125,7 +125,7 @@ export function Carnet({ lignes, naviguer, parties }) {
         <div style={{ marginTop: 14, padding: 16, borderRadius: 16, background: '#fff7ed', border: '1px solid #fed7aa', textAlign: 'center' }}>
           <div style={{ fontSize: 17, fontWeight: 800, color: '#9a3412' }}>Ton carnet est encore vide. Ça va changer vite !</div>
           <div style={{ fontSize: 14, color: '#7c2d12', margin: '6px 0 12px' }}>Réussis un exercice pour gagner ta première étoile ★</div>
-          <button className="cn-btn" onClick={() => naviguer(38)}>Commencer à m’entraîner ▶</button>
+          <button className="cn-btn" onClick={() => naviguer(38)}>Commencer à m’entraîner <Pic n="play"/></button>
         </div>)}
 
       {/* ── À revoir aujourd'hui (révision espacée, voir ../revision.js) ── */}
@@ -155,7 +155,7 @@ export function Carnet({ lignes, naviguer, parties }) {
                       <div style={{ fontSize: 13.5, color: '#475569', flex: 1 }}>{raisonRevision(statut)}</div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                         <Etoiles n={A.d(item.cle).etoiles} taille={17} />
-                        <button className="cn-btn" onClick={() => ouvrir(item)}>Revoir ▶</button>
+                        <button className="cn-btn" onClick={() => ouvrir(item)}>Revoir <Pic n="play"/></button>
                       </div>
                     </div>); })}
               </div>
@@ -179,7 +179,7 @@ export function Carnet({ lignes, naviguer, parties }) {
                     <div style={{ fontSize: 13.5, color: '#475569', flex: 1 }}>{o.texte}</div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                       <Etoiles n={A.d(o.item.cle).etoiles} taille={17} />
-                      <button className="cn-btn" onClick={() => ouvrir(o.item)}>Y aller ▶</button>
+                      <button className="cn-btn" onClick={() => ouvrir(o.item)}>Y aller <Pic n="play"/></button>
                     </div>
                   </div>); })}
             </div>)}

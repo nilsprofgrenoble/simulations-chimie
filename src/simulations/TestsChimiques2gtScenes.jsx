@@ -5,6 +5,7 @@
 import { KIT } from "../commun";
 import * as M from "./testsChimiques2gtModele";
 import { COL } from "./testsChimiques2gtCouleurs";
+import { Pic } from "../Pictos";
 
 const stl = (max = 480) => ({ width: '100%', maxWidth: max, height: 'auto', display: 'block', margin: '0 auto', background: 'white', borderRadius: 10 });
 const verre = { fill: 'none', stroke: '#475569', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
@@ -254,7 +255,7 @@ export function SceneBilan() {
 export function Precautions({ children, titre = 'Précautions' }) {
   return (
     <div role="note" style={{ background: '#fff7ed', border: `1.5px solid ${COL.orange}`, borderRadius: 12, padding: '8px 10px', margin: '8px 0', fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>
-      <div style={{ fontWeight: 800, color: COL.orange, marginBottom: 2 }}>⚠ {titre}</div>
+      <div style={{ fontWeight: 800, color: COL.orange, marginBottom: 2 }}><Pic n="warn"/>{titre}</div>
       {children}
     </div>);
 }

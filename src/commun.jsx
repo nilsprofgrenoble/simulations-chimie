@@ -1,7 +1,7 @@
 import { Children, Fragment, cloneElement, isValidElement, useId, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { compter } from "./stats";
-import { Pic } from "./Pictos";
+import { Pic, AvecPicto } from "./Pictos";
 import { chapitresDeSim, ouvrirExercicesDeSim, ouvrirFiches } from "./chapitres";
 import { OngletFiche } from "./FicheOnglet";
 import { noterFiche, EN_RECOLTE, EN_CONSULT, envoyerRecolte, estTermine, marquerTermine, noterProgres, capturerFigure, noterFigure, aFigure } from "./fiches";
@@ -465,8 +465,8 @@ export function CarteParcours({ etapes, etat, setEtat, fin }) {
       {tache && tache.type === 'action' && (
         <div>
           {tache.bloque ? <div style={{ fontSize: 14, color: '#b45309' }}>{tache.bloque}</div>
-            : tache.label && !tache.ok && <button data-faire="1" onClick={tache.faire} disabled={!!tache.attente} style={btn(true)}>{tache.label}</button>}
-          {tache.consigne && <div data-lecture="1" style={{ fontSize: 14, fontWeight: 700, color: TXT, marginTop: 6, whiteSpace: 'pre-wrap' }}>{avecIndices(tache.consigne)}</div>}
+            : tache.label && !tache.ok && <button data-faire="1" onClick={tache.faire} disabled={!!tache.attente} style={btn(true)}><AvecPicto texte={tache.label}/></button>}
+          {tache.consigne && <div data-lecture="1" style={{ fontSize: 14, fontWeight: 700, color: TXT, marginTop: 6, whiteSpace: 'pre-wrap' }}>{typeof tache.consigne === 'string' ? <AvecPicto texte={tache.consigne} rendu={avecIndices}/> : avecIndices(tache.consigne)}</div>}
           {tache.attente && <div style={{ fontSize: 14, color: TXT2, marginTop: 6 }}>{tache.attente}</div>}
           {tache.ok && <div style={{ fontSize: 14, color: '#15803d', fontWeight: 700, marginTop: 6 }}><Pic n="ok"/>C'est fait !</div>}
         </div>
@@ -600,10 +600,10 @@ export function ARetenir({ titre = 'À RETENIR', children, sansFiche = false, ti
       {repliable
         ? <button type="button" data-retenir-bascule="1" aria-expanded={ouvertCarte} onClick={() => setOuvertCarte(o => !o)}
             style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: 0, marginBottom: replie ? 0 : 4, cursor: 'pointer', textAlign: 'left', font: 'inherit', fontSize: 14, fontWeight: 800, color: '#be123c', letterSpacing: 0.4 }}>
-            <span>{titre} ❤️</span>
+            <span>{titre} <Pic n="heart"/></span>
             <span style={{ whiteSpace: 'nowrap', fontSize: 12, fontWeight: 700, color: '#0b4f94', letterSpacing: 0 }}>{ouvertCarte ? 'Replier ▲' : 'Déplier ▼'}</span>
           </button>
-        : <div style={{ fontWeight: 800, fontSize: 14, color: '#be123c', letterSpacing: 0.4, marginBottom: 4 }}>{titre} ❤️</div>}
+        : <div style={{ fontWeight: 800, fontSize: 14, color: '#be123c', letterSpacing: 0.4, marginBottom: 4 }}>{titre} <Pic n="heart"/></div>}
       <div ref={contenu} hidden={replie} style={{ fontSize: 15, lineHeight: 1.6, ...(replie ? { display: 'none' } : {}) }} onClick={e => { const sv = e.target.closest && e.target.closest('svg[role="img"]'); if (sv && contenu.current && contenu.current.contains(sv)) setZoom(sv.outerHTML); }}>{indicesProfond(children)}</div>
       {!EN_RECOLTE && !replie && <div data-zoom-indice="1" style={{ fontSize: 12, color: '#475569', textAlign: 'right', marginTop: 2 }}>🔍 Touche le schéma pour l’agrandir</div>}
       {zoom && createPortal(
@@ -822,7 +822,7 @@ export function Section({ titre, ouvert, onBascule, children }) {
         style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           padding: '9px 12px', background: 'none', border: 'none', cursor: 'pointer',
           fontWeight: 700, fontSize: 15.5, color: KIT.txt, textAlign: 'left' }}>
-        <span>{titre}</span><span style={{ fontSize: 11, color: KIT.txt2 }}>{ouvert ? '▲' : '▼'}</span>
+        <span><AvecPicto texte={titre}/></span><span style={{ fontSize: 11, color: KIT.txt2 }}>{ouvert ? '▲' : '▼'}</span>
       </button>
       {ouvert && <div style={{ padding: '0 12px 12px' }}>{children}</div>}
     </div>

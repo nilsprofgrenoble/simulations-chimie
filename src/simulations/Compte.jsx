@@ -207,7 +207,7 @@ function TuileFiches({ naviguer }) {
           {[...themes.values()].map((t, i) => <span key={i} style={{ background: '#f1f5f9', borderRadius: 99, padding: '2px 10px', fontSize: 12.5, color: '#0c1a2e', fontWeight: 700 }}>{t.label} · {t.n}</span>)}
         </span>}
       </span>
-      <span style={{ background: '#fff', color: '#0b4f94', border: '1px solid #d5dfeb', borderRadius: 12, padding: '8px 14px', fontWeight: 800, fontSize: 14, whiteSpace: 'nowrap' }}>Ouvrir ▶</span>
+      <span style={{ background: '#fff', color: '#0b4f94', border: '1px solid #d5dfeb', borderRadius: 12, padding: '8px 14px', fontWeight: 800, fontSize: 14, whiteSpace: 'nowrap' }}>Ouvrir <Pic n="play"/></span>
     </button>);
 }
 

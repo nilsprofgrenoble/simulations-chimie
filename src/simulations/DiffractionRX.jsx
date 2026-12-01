@@ -9,7 +9,7 @@ import { puces } from "./Travail";
 import { FBragg, FExtinctions, FRapports, FModele, FDensite } from "./DrxSchemas";
 import { BLEU, VERMILLON, VIOLET, GRIS, VERT, alea } from "./elecOutils";
 import { Curseur, VoletDefiGen } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 
 // ====================================================
@@ -269,7 +269,7 @@ export function SimulationDiffractionRX() {
         <ul style={{ margin: '4px 0', paddingLeft: 18, lineHeight: 1.55 }}>
           <li><strong>cubique simple</strong> : tous les (hkl) → N = 1 (100), 2 (110), 3 (111), 4 (200), 5 (210), 6 (211), <strong>8</strong> (220), 9… : <strong>il n’y a pas de N = 7</strong> (aucun triplet d’entiers n’a h² + k² + l² = 7) ;</li>
           <li><strong>cubique centré</strong> : h + k + l pair → N = 2 (110), 4 (200), 6 (211), 8 (220), 10 (310), 12 (222), <strong>14 (321)</strong>… soit, après division par N₁ = 2 : 1, 2, 3, 4, 5, 6, <strong>7</strong>…</li></ul>
-        Avec les 6 premiers pics, les deux modèles donnent un a constant (celui du cubique simple est √2 fois plus petit) : les rapports 1, 2, 3, 4, 5, 6 sont identiques. C’est le <strong>7ᵉ pic</strong> qui tranche : son rapport {avecIndices('frac(sin²θ|sin²θ₁)')} vaut 7,00. Le tableau (modèle cubique simple) affiche ⚠️ sur ce pic.</>,
+        Avec les 6 premiers pics, les deux modèles donnent un a constant (celui du cubique simple est √2 fois plus petit) : les rapports 1, 2, 3, 4, 5, 6 sont identiques. C’est le <strong>7ᵉ pic</strong> qui tranche : son rapport {avecIndices('frac(sin²θ|sin²θ₁)')} vaut 7,00. Le tableau (modèle cubique simple) affiche <Pic n="warn"/> sur ce pic.</>,
       tache: { type: 'qcm', q: 'Le 7ᵉ pic a un rapport égal à 7. Pourquoi cela exclut-il le cubique simple ?', options: ['N = 7 n’existe pas en cubique simple (la liste saute de 6 à 8), alors qu’il existe en cubique centré (rapport 14 / 2)', 'Il est trop intense', 'Il dépasse 2θ = 90°', 'Le cubique simple n’a que 6 pics'], bonne: 0,
         expl: 'Aucune somme de trois carrés d’entiers ne vaut 7 : en cubique simple il y a un « trou » entre N = 6 et N = 8. En cubique centré, N = 14 (plans 321, h + k + l = 6 pair) existe bien et frac(14|2) = 7.', indice: "Le rapport frac(sin²θ|sin²θ₁) est égal à frac(N|N₁), avec N = h² + k² + l². Quelles valeurs de N sont possibles en cubique simple ? En cubique centré ?" } },
     { id: 'parametre', titre: 'Le paramètre de maille', depart: () => voir('drx', 'W', 'I'),
@@ -341,7 +341,7 @@ export function SimulationDiffractionRX() {
       {cacheNom && <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 6 }}>Échantillon inconnu</div>}
       <Diffractogramme liste={liste} pts={pts} releves={releves} onClic={basculer} titre={`Diffractogramme ${cacheNom ? 'de l’échantillon inconnu' : 'du ' + ech.nom}`}/>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-        <span style={{ fontSize: 13, color: KIT.txt2 }}>👆 Cliquez sur un pic pour relever sa position (un second clic l’efface).</span>
+        <span style={{ fontSize: 13, color: KIT.txt2 }}><Pic n="pointer"/> Cliquez sur un pic pour relever sa position (un second clic l’efface).</span>
         {enExplore && <button onClick={() => setRel(r => ({ ...r, [cleRel]: liste.map(p => r2(p.dt)) }))} style={stylePetitBouton(false, '#334155')}>Relever tous les pics</button>}
         {releves.length > 0 && <button onClick={() => setRel(r => ({ ...r, [cleRel]: [] }))} style={stylePetitBouton(false, '#334155')}><Pic n="trash"/>Effacer les relevés</button>}</div>
       <div style={{ marginTop: 10, padding: '8px 10px', border: `1px solid ${KIT.bord}`, borderRadius: 8 }}>
@@ -358,7 +358,7 @@ export function SimulationDiffractionRX() {
               const loin = l && Math.abs(l.Nest - l.N) > 0.15;
               return <tr key={dt} style={{ background: i % 2 ? '#f8fafc' : 'white' }}>
                 <td style={cell}>{i + 1}</td><td style={cell}>{fr(dt, 2)}</td><td style={cell}>{fr(th, 3)}</td><td style={cell}>{fr(s2, 4)}</td><td style={cell}>{fr(s2 / s21, 3)}</td>
-                {l && <><td style={cell}>{fr(l.Nest, 2)}</td><td style={{ ...cell, fontWeight: 700, color: loin ? '#b91c1c' : KIT.txt }}>{l.N}{loin ? ' ⚠️' : ''}</td><td style={cell}>{l.hkl}</td><td style={{ ...cell, fontWeight: 700 }}>{fr(l.a, 4)}</td></>}</tr>; })}</tbody></table></div>
+                {l && <><td style={cell}>{fr(l.Nest, 2)}</td><td style={{ ...cell, fontWeight: 700, color: loin ? '#b91c1c' : KIT.txt }}>{l.N}{loin ? <> <Pic n="warn"/></> : ''}</td><td style={cell}>{l.hkl}</td><td style={{ ...cell, fontWeight: 700 }}>{fr(l.a, 4)}</td></>}</tr>; })}</tbody></table></div>
       {idx && idx.lignes.length >= 2 && (() => {
         const interdit = idx.lignes.findIndex(l => Math.abs(l.Nest - l.N) > 0.15), li = interdit >= 0 ? idx.lignes[interdit] : null;
         const P = Npermis(modele), avant = li ? [...P].reverse().find(n => n < li.Nest) : null, apres = li ? P.find(n => n > li.Nest) : null;
@@ -374,7 +374,7 @@ export function SimulationDiffractionRX() {
       {idx && idx.lignes.length >= 2 && !cacheNom && !etapeDensite && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, lineHeight: 1.6 }}>
         <strong>Contrôle par la masse volumique</strong> : une maille {STRUCTURES[modele].nomF} contient {STRUCTURES[modele].n} motif(s) {ech.formule} (M = {fr(ech.M, 2)} g/mol), donc{' '}
         <F>ρ = {STRUCTURES[modele].n} × {avecIndices('frac(M|N_A × a³)')} = <strong>{fr(masseVolumique(STRUCTURES[modele].n, ech.M, idx.moy), 2)} g/cm³</strong></F> ; tables : {fr(ech.rho, 2)} g/cm³
-        {proche(masseVolumique(STRUCTURES[modele].n, ech.M, idx.moy), ech.rho, 0.03) ? ' ✅ accord.' : ' ❌ désaccord : ce modèle ne convient pas.'}</div>}
+        {proche(masseVolumique(STRUCTURES[modele].n, ech.M, idx.moy), ech.rho, 0.03) ? <> <Pic n="ok"/>accord.</> : <> <Pic n="ko"/>désaccord : ce modèle ne convient pas.</>}</div>}
     </div>);
   const atelierBragg = (
     <div>
@@ -386,7 +386,7 @@ export function SimulationDiffractionRX() {
         <Curseur nom="Distance d entre plans" val={B.d} min={0.1} max={0.4} pas={0.005} set={v => setB(b => ({ ...b, d: v }))} unite=" nm" fmt={v => fr(v, 3)}/></div>
       <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6, lineHeight: 1.6 }}>
         δ = 2 d sin θ = 2 × {fr(B.d, 3)} × sin({fr(B.th, 1)}°) = <strong>{fr(2 * B.d * Math.sin(rad(B.th)), 4)} nm</strong>, soit {avecIndices('frac(δ|λ)')} = <strong>{fr(dl, 2)}</strong> →{' '}
-        {Math.round(dl) >= 1 && Math.abs(dl - Math.round(dl)) < 0.04 ? <strong style={{ color: VERT }}>interférences constructives : pic de diffraction (ordre {Math.round(dl)}) ✅</strong>
+        {Math.round(dl) >= 1 && Math.abs(dl - Math.round(dl)) < 0.04 ? <strong style={{ color: VERT }}>interférences constructives : pic de diffraction (ordre {Math.round(dl)}) <Pic n="ok"/></strong>
           : Math.abs(dl - Math.round(dl)) > 0.4 ? <strong style={{ color: '#b91c1c' }}>interférences destructives : rien au détecteur</strong> : <span>ondes partiellement décalées : intensité faible</span>}</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
         {[1, 2].map(n => { const s = n * LAMBDA / (2 * B.d); return s < 1 && <button key={n} onClick={() => setB(b => ({ ...b, th: Math.round(deg(Math.asin(s)) * 10) / 10 }))} style={stylePetitBouton(false, '#334155')}>Aller à l’angle de Bragg (ordre {n} : θ = {fr(deg(Math.asin(s)), 1)}°)</button>; })}</div>
@@ -395,7 +395,7 @@ export function SimulationDiffractionRX() {
     <div style={styleBoite}>
       {!(enDefi && defi.type === 'inconnu') && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['drx', '📈 Diffractogramme'], ['bragg', '📐 Loi de Bragg']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>}
+        {[['drx', '📈 Diffractogramme'], ['bragg', '📐 Loi de Bragg']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>}
       {atelier === 'bragg' && !(enDefi && defi.type === 'inconnu') ? atelierBragg : atelierDRX}
     </div>);
   const aEssayer = (
@@ -432,7 +432,7 @@ export function SimulationDiffractionRX() {
       <div style={{ fontSize: 14, color: KIT.txt2, marginBottom: 10, lineHeight: 1.55 }}>
         Comment sait-on que le tungstène est cubique centré et le cuivre cubique à faces centrées ? En les éclairant aux <strong>rayons X</strong> : la position des pics du <strong>diffractogramme</strong> révèle la structure et le <strong>paramètre de maille</strong>.</div>
       {enExplore && <div style={{ ...styleBoite, marginBottom: 10, fontSize: 14, color: KIT.txt, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <span>👋 <strong>Première fois ici ?</strong> Cette simulation suppose de connaître la méthode (loi de Bragg, indices de Miller, extinctions, rapports). Le parcours guidé la construit pas à pas : commencez par lui.</span>
+        <span><Pic n="hand"/> <strong>Première fois ici ?</strong> Cette simulation suppose de connaître la méthode (loi de Bragg, indices de Miller, extinctions, rapports). Le parcours guidé la construit pas à pas : commencez par lui.</span>
         <button onClick={() => changerMode('guide')} style={styleBouton(true, '#1d4ed8')}><Pic n="compass"/>Commencer le parcours guidé</button></div>}
       <div className={`drx-l1${mode !== 'explore' ? ' cote' : ''}`}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

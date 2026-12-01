@@ -9,7 +9,7 @@ import { useEtatPersistant, Formule, avecIndices } from "../commun";
 import { Avatar as AvatarVisuel, STYLE_VISUELS } from './LaboVisuels';
 import { CLE_ETAT, CLE_FINS, FINS, PNJ, SCENES, T_FIN, T_MIDI, T_PAUSE, NB_AVATARS, avatarDe, pn, CHAMPS_FORMULE, etatInitial, texteDe, choixDe, visuelsDe, choisir, valider, estFin, peutRevenir, revenirHub, horloge, duree, nf, statutBg, resume, bilan, validerFormule, cliquerPiece, ajouterBase, mesurerPhCom, validerPh, observationsDe, resultatsVus, demanderAide, niveauAide, textesAide, noterObs, pointsRheo, ajusteRheo, MODELES_RHEO, validerRheo, ficheCorrection, ficheFormule, peutSuspendre, suspendre, cpgModele, CPG_LIM, cpgSimFin, chronologie, consequences, fiche, validerPlan, nombre, donneesTitr, GRANDEUR_TITR, phReel, docsDe } from "./percutafeineJeu";
 
-import { Pic } from "../Pictos";
+import { Pic, Emo, AvecPicto } from "../Pictos";
 // ====================================================
 //  SIM 113 : CONTRE-TYPAGE DE LA PERCUTAFÉINE (BTS Métiers de la Chimie), histoire à choix d'après le TP / CCF4. Hors menu : ?sim=113.
 //  Toute la logique est dans percutafeineJeu.js ; ce composant assemble l'affichage (scènes, stations, instruments dessinés).
@@ -208,7 +208,7 @@ function BlocAideCalcul({ e, sc, onEtat }) {
   const aide = niveauAide(e), conseils = textesAide(e), pnjAide = PNJ[sc.aide.pnj];
   return (<div data-aide style={{ marginBottom: 12 }}>
     {conseils.map((c, i) => <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '8px 0' }}><Avatar pnj={sc.aide.pnj} e={e} taille={36} /><div style={{ flex: 1, background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 12, padding: '8px 12px', fontSize: 15, lineHeight: 1.5 }}>{avecIndices(c)}</div></div>)}
-    {aide < 3 && <button type="button" data-aide-btn onClick={() => onEtat(demanderAide(e))} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}>{aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} comment poser le calcul`}</button>}
+    {aide < 3 && <button type="button" data-aide-btn onClick={() => onEtat(demanderAide(e))} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}><AvecPicto texte={aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} comment poser le calcul`}/></button>}
   </div>);
 }
 function Calcul({ e, sc, onEtat }) {
@@ -217,7 +217,7 @@ function Calcul({ e, sc, onEtat }) {
   return (
     <form onSubmit={soumettre} data-calcul className="pc-inst" style={inst}>
       {sc.aide && <BlocAideCalcul e={e} sc={sc} onEtat={onEtat} />}
-      <div style={{ fontWeight: 700, marginBottom: 10 }}>🧮 {avecIndices(sc.calcul.q)}</div>
+      <div style={{ fontWeight: 700, marginBottom: 10 }}><Pic n="abacus"/> {avecIndices(sc.calcul.q)}</div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <input value={saisie} onChange={ev => setSaisie(ev.target.value)} inputMode="decimal" autoComplete="off" aria-label="Ta réponse" placeholder="?" style={{ width: 130, fontSize: 18, padding: '7px 11px', border: `1.5px solid ${C.bleu}`, borderRadius: 10, fontFamily: 'inherit', background: '#fff' }} />
         <span style={{ color: C.doux }}>{sc.calcul.unite}</span>
@@ -243,7 +243,7 @@ function StationFormule({ e, onEtat }) {
     <form onSubmit={verifier} data-formule className="pc-inst" style={inst}>
       <div data-aide style={{ marginBottom: 10 }}>
         {conseils.map((c, i) => <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '8px 0' }}><Avatar pnj={sc.aide.pnj} e={e} taille={36} /><div style={{ flex: 1, background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 12, padding: '8px 12px', fontSize: 15, lineHeight: 1.5 }}>{avecIndices(c)}</div></div>)}
-        {aide < 3 && <button type="button" data-aide-btn onClick={demander} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}>{aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} ce qu'il ferait`}</button>}
+        {aide < 3 && <button type="button" data-aide-btn onClick={demander} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}><AvecPicto texte={aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} ce qu'il ferait`}/></button>}
       </div>
       <div style={{ fontWeight: 700, marginBottom: 10 }}><Pic n="pencil"/> Masses à peser pour environ 200 g (en g)</div>
       {prerempli && <div data-prerempli style={{ fontSize: 14, color: C.doux, margin: '-4px 0 10px' }}>Les cases sont pré-remplies d'après ta fiche de formulation (masse en g = pourcentage × 2). Tu peux tout modifier.</div>}
@@ -303,7 +303,7 @@ function OrdiTitrage({ vals, setVals }) {
         <input data-ordi-pred value={loc.pred} inputMode="decimal" autoComplete="off" aria-label="Volume à l'équivalence prévu" onChange={ev => setLoc({ ...loc, pred: ev.target.value })} style={{ font: 'inherit', fontSize: 16, padding: '6px 9px', borderRadius: 8, border: `1.5px solid ${C.bleu}` }} /></label>
       <div style={{ fontSize: 13, color: C.doux }}>Calcule d'abord n(COOH) à partir de ta masse, puis le volume de soude qui lui correspond, et vérifie avec la courbe.</div>
       {pred != null && veq > 0 && <div data-ordi-verdict style={{ margin: '6px 0', fontSize: 14.5 }}>{Math.abs(pred - veq) <= 0.03 * veq ? <><Pic n="ok"/>Ton volume prévu coïncide avec la simulation.</> : <><Pic n="ko"/>Ton volume prévu ne coïncide pas avec la simulation : reprends ton calcul de n(COOH), puis de V.</>}</div>}
-      {alertes.map((a, i) => <div key={i} role="alert" style={{ background: '#fff7ed', border: '1px solid #f5d98a', borderRadius: 8, padding: '6px 10px', fontSize: 14, margin: '4px 0' }}>⚠️ {a}</div>)}
+      {alertes.map((a, i) => <div key={i} role="alert" style={{ background: '#fff7ed', border: '1px solid #f5d98a', borderRadius: 8, padding: '6px 10px', fontSize: 14, margin: '4px 0' }}><Pic n="warn"/> {a}</div>)}
       <label style={{ display: 'block', fontSize: 14, margin: '10px 0 2px' }}>Soude versée : <b>V = {nf(v, 2)} mL</b>
         <input type="range" min={0} max={vmax} step={vmax / 200} value={v} onChange={ev => setV(parseFloat(ev.target.value))} aria-label="Volume de soude versé" style={{ width: '100%' }} /></label>
       <div style={{ fontSize: 12.5, color: C.doux }}>Quantités de matière (échelle arbitraire) en fonction du volume de soude versé : lis le volume à l'équivalence sur la courbe.</div>
@@ -334,9 +334,9 @@ function StationPlan({ e, sc, onEtat }) {
     <div data-plan className="pc-inst" style={inst}>
       {sc.aide && <div data-aide style={{ marginBottom: 12 }}>
         {conseils.map((c, i) => <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '8px 0' }}><Avatar pnj={sc.aide.pnj} e={e} taille={36} /><div style={{ flex: 1, background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 12, padding: '8px 12px', fontSize: 15, lineHeight: 1.5 }}>{avecIndices(c)}</div></div>)}
-        {aide < 3 && <button type="button" data-aide-btn onClick={demander} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}>{aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} ce qu'${sc.aide.pnj === 'ines' ? 'elle' : 'il'} ferait`}<span style={{ color: C.doux }}> ({aide === 2 ? 5 : 3} min)</span></button>}
+        {aide < 3 && <button type="button" data-aide-btn onClick={demander} style={{ font: 'inherit', fontSize: 14.5, padding: '7px 14px', borderRadius: 99, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}><AvecPicto texte={aide === 0 ? `💬 Demander conseil à ${pnjAide.nom}` : aide === 1 ? `💬 Demander plus de précisions à ${pnjAide.nom}` : `💬 Demander à ${pnjAide.nom} ce qu'${sc.aide.pnj === 'ines' ? 'elle' : 'il'} ferait`}/><span style={{ color: C.doux }}> ({aide === 2 ? 5 : 3} min)</span></button>}
       </div>}
-      {P.materiel && <div data-materiel style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 8, margin: '0 0 12px' }}>{P.materiel.map(([k, v]) => <div key={k} style={{ background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 10, padding: '8px 12px' }}><div style={{ fontSize: 13.5, color: C.doux }}>{k}</div><div style={{ fontSize: 17, fontWeight: 700 }}>{v}</div></div>)}</div>}
+      {P.materiel && <div data-materiel style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 8, margin: '0 0 12px' }}>{P.materiel.map(([k, v]) => <div key={k} style={{ background: '#fff', border: `1.5px solid ${C.bord}`, borderRadius: 10, padding: '8px 12px' }}><div style={{ fontSize: 13.5, color: C.doux }}><AvecPicto texte={k}/></div><div style={{ fontSize: 17, fontWeight: 700 }}>{v}</div></div>)}</div>}
       {P.ordi && <OrdiTitrage vals={vals} setVals={setVals} />}
       <div style={{ fontWeight: 700, marginBottom: 6 }}><Pic n="testtube"/> Ma préparation</div>
       <ul style={{ margin: '0 0 12px', paddingLeft: 18, fontSize: 14, color: C.doux, lineHeight: 1.5 }}>{P.infos.map((t, i) => <li key={i}>{t}</li>)}</ul>
@@ -453,7 +453,7 @@ function StationObs({ e, onEtat }) {
   const bascule = id => setSel(x => x.includes(id) ? x.filter(i => i !== id) : [...x, id]);
   return (
     <div data-obs className="pc-inst" style={inst}>
-      <div style={{ fontWeight: 700, marginBottom: 10 }}>📓 Qu'as-tu observé ? (coche ce que tu notes dans ton cahier)</div>
+      <div style={{ fontWeight: 700, marginBottom: 10 }}><Pic n="book"/> Qu'as-tu observé ? (coche ce que tu notes dans ton cahier)</div>
       {observationsDe(e).map(([id, t]) => <label key={id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '7px 4px', fontSize: 15.5, cursor: 'pointer' }}><input type="checkbox" checked={sel.includes(id)} onChange={() => bascule(id)} style={{ marginTop: 4, width: 18, height: 18 }} />{t}</label>)}
       <button type="button" className="pc-btn" style={{ marginTop: 10 }} onClick={() => onEtat(noterObs(e, sel))}>Noter dans mon cahier (5 min)</button>
     </div>);
@@ -520,10 +520,10 @@ function Paillasse({ e, s, choix, onChoix }) {
   const etuveActive = !!s.es && e.bg.es > e.t, etuveFinie = !!s.es && !etuveActive, gelActif = !!s.gel && e.bg.gel > e.t;
   const derniere = e.carnet && e.carnet.length ? e.carnet[e.carnet.length - 1] : null;
   return (<div data-paillasse>
-    {derniere && <div data-derniere role="status" style={{ fontSize: 14, color: C.doux, background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 10, padding: '7px 12px', marginBottom: 10 }}>📓 Dernière note : {derniere}</div>}
-    {reprise && <button type="button" data-reprise onClick={() => onChoix(reprise)} className="pc-btn" style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 10 }}>▶ {reprise.t}</button>}
+    {derniere && <div data-derniere role="status" style={{ fontSize: 14, color: C.doux, background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 10, padding: '7px 12px', marginBottom: 10 }}><Pic n="book"/>Dernière note : {derniere}</div>}
+    {reprise && <button type="button" data-reprise onClick={() => onChoix(reprise)} className="pc-btn" style={{ display: 'block', width: '100%', textAlign: 'left', marginBottom: 10 }}><Pic n="play"/> {reprise.t}</button>}
     {conseil && <button type="button" data-conseil onClick={() => onChoix(conseil)} style={{ font: 'inherit', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', marginBottom: 10, borderRadius: 14, border: `1.5px solid ${C.accent}`, background: '#fff', color: C.accent, cursor: 'pointer' }}><span aria-hidden="true" style={{ fontSize: 22 }}><Pic n="chat"/></span><span><b>Perdu·e, ou un doute ?</b> Demander conseil à un collègue ou à Mme Dubreuil</span></button>}
-    {pause && <button type="button" data-pause onClick={() => onChoix(pause)} style={{ font: 'inherit', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', marginBottom: 10, borderRadius: 14, border: `1.5px solid ${C.bord}`, background: '#fff', color: C.encre, cursor: 'pointer' }}><span aria-hidden="true" style={{ fontSize: 22 }}>☕</span><span><b>Prendre une pause de 10 minutes</b><span style={{ display: 'block', fontSize: 13.5, color: C.doux }}>Les appareils continuent de tourner pendant ce temps.</span></span></button>}
+    {pause && <button type="button" data-pause onClick={() => onChoix(pause)} style={{ font: 'inherit', fontSize: 15, display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '10px 14px', marginBottom: 10, borderRadius: 14, border: `1.5px solid ${C.bord}`, background: '#fff', color: C.encre, cursor: 'pointer' }}><span aria-hidden="true" style={{ fontSize: 22 }}><Pic n="kettle"/></span><span><b>Prendre une pause de 10 minutes</b><span style={{ display: 'block', fontSize: 13.5, color: C.doux }}>Les appareils continuent de tourner pendant ce temps.</span></span></button>}
     <div style={{ background: 'linear-gradient(180deg,#e9eef3 0%,#dde5ec 100%)', borderRadius: 16, padding: '12px 8px 0', border: `1px solid ${C.bord}` }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(104px,1fr))', gap: 4 }}>
         {POSTES.map(p => { const actif = (p.id === 'etuve' && etuveActive) || (p.id === 'formulation' && gelActif), fini = (p.id === 'etuve' && etuveFinie);
@@ -536,7 +536,7 @@ function Paillasse({ e, s, choix, onChoix }) {
       <div aria-hidden="true" style={{ height: 14, margin: '4px -8px 0', borderRadius: '0 0 16px 16px', background: 'repeating-linear-gradient(90deg,#8a6a4c 0 22px,#7d5f43 22px 24px)', borderTop: '3px solid #5d452f' }} />
     </div>
     <div className="pc-grille" style={{ marginTop: 12 }}>{(parPoste[actuel] || []).map(({ c, i }) => (
-      <button key={i} type="button" className="pc-tache" data-choix={i} data-bloque={c.bloque ? 'oui' : undefined} disabled={!!c.bloque} aria-disabled={!!c.bloque} style={c.bloque ? { opacity: .55, filter: 'grayscale(1)', cursor: 'not-allowed' } : undefined} onClick={() => !c.bloque && onChoix(c)}><span style={{ fontSize: 26, lineHeight: 1 }} aria-hidden="true">{ICONES[c.vers] || '▪️'}</span><span><b style={{ fontSize: 16 }}>{c.t}</b>{c.bloque ? <span style={{ display: 'block', fontSize: 13.5, color: C.doux, marginTop: 3, lineHeight: 1.4 }}>🔒 {c.bloque}</span> : c.d && <span style={{ display: 'block', fontSize: 13.5, color: C.doux, marginTop: 3, lineHeight: 1.4 }}>{c.d}</span>}</span></button>))}
+      <button key={i} type="button" className="pc-tache" data-choix={i} data-bloque={c.bloque ? 'oui' : undefined} disabled={!!c.bloque} aria-disabled={!!c.bloque} style={c.bloque ? { opacity: .55, filter: 'grayscale(1)', cursor: 'not-allowed' } : undefined} onClick={() => !c.bloque && onChoix(c)}><span style={{ fontSize: 26, lineHeight: 1 }} aria-hidden="true"><Emo e={ICONES[c.vers] || '▪️'}/></span><span><b style={{ fontSize: 16 }}>{c.t}</b>{c.bloque ? <span style={{ display: 'block', fontSize: 13.5, color: C.doux, marginTop: 3, lineHeight: 1.4 }}><Pic n="lock"/> {c.bloque}</span> : c.d && <span style={{ display: 'block', fontSize: 13.5, color: C.doux, marginTop: 3, lineHeight: 1.4 }}>{c.d}</span>}</span></button>))}
       {!actuel && <div style={{ color: C.doux, fontSize: 14.5 }}>Choisis un poste de travail.</div>}{actuel && !(parPoste[actuel] || []).length && <div style={{ color: C.doux, fontSize: 14.5 }}>Rien à faire à ce poste pour l'instant.</div>}</div>
   </div>);
 }
@@ -560,14 +560,14 @@ function FicheCorrection({ e }) {
     <div style={{ fontWeight: 700, margin: '8px 0 6px' }}>Les calculs de la journée</div>
     {!L.length && <div style={{ color: C.doux }}>Aucun calcul saisi pendant cette partie.</div>}
     {L.map((c, i) => (<div key={c.id + i} style={{ border: `1px solid ${C.bord}`, borderLeft: `5px solid ${c.juste ? C.vert : C.ambre}`, borderRadius: 10, padding: '10px 12px', margin: '8px 0', fontSize: 14.5, lineHeight: 1.5, breakInside: 'avoid', background: '#fff' }}>
-      <div style={{ fontWeight: 700 }}>{i + 1}. {c.titre}{c.juste ? ' ✅' : c.solution ? ' · solution donnée par un collègue' : ' · corrigé avec l\'aide d\'un collègue'}</div>
+      <div style={{ fontWeight: 700 }}>{i + 1}. {c.titre}{c.juste ? <> <Pic n="ok"/></> : c.solution ? ' · solution donnée par un collègue' : ' · corrigé avec l\'aide d\'un collègue'}</div>
       <div style={{ color: C.doux, whiteSpace: 'pre-line' }}>{avecIndices(c.donnees)}</div>
       <div><b>Question :</b> {avecIndices(c.q)}</div>
       <div><b>Ta réponse :</b> {c.saisies.map(fmt).join(' puis ')} · <b>Valeur attendue :</b> {c.attendu}</div>
       <div><b>Démarche :</b><ul style={{ margin: '2px 0 0', paddingLeft: 20 }}>{c.demarche.map((d, k) => <li key={k}>{avecIndices(d)}</li>)}</ul></div>
     </div>))}
     <div style={{ fontWeight: 700, margin: '14px 0 6px' }}>Bilan par compétence</div>
-    {bilan(e).map(b => { const [ic, col, lib] = NIVEAUX[b.niveau]; return <div key={b.comp} style={{ margin: '6px 0', fontSize: 14.5, lineHeight: 1.5, breakInside: 'avoid' }}>{ic} <b>{b.comp}</b> · {b.titre} <span style={{ color: col, fontWeight: 700 }}>({lib})</span><div style={{ color: C.doux }}>{b.texte}</div></div>; })}
+    {bilan(e).map(b => { const [ic, col, lib] = NIVEAUX[b.niveau]; return <div key={b.comp} style={{ margin: '6px 0', fontSize: 14.5, lineHeight: 1.5, breakInside: 'avoid' }}><Emo e={ic}/> <b>{b.comp}</b> · {b.titre} <span style={{ color: col, fontWeight: 700 }}>({lib})</span><div style={{ color: C.doux }}>{b.texte}</div></div>; })}
   </section>);
 }
 
@@ -610,7 +610,7 @@ function RevoirResultats({ e }) {
   if (!ids.length) return null;
   const e2 = id ? { ...e, scene: id } : null, sc = id ? SCENES[id] : null;
   return (<details data-resultats style={{ marginTop: 12, border: `1.5px dashed ${C.bord}`, borderRadius: 14, padding: '10px 14px', background: C.fond }}>
-    <summary style={{ cursor: 'pointer', fontWeight: 700 }}>📂 Revoir mes résultats ({ids.length})</summary>
+    <summary style={{ cursor: 'pointer', fontWeight: 700 }}><Pic n="folder"/> Revoir mes résultats ({ids.length})</summary>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '10px 0' }}>{ids.map(i => <button key={i} type="button" data-revoir={i} aria-pressed={id === i} onClick={() => setId(id === i ? null : i)} style={{ font: 'inherit', fontSize: 13.5, padding: '5px 11px', borderRadius: 99, border: `1.5px solid ${id === i ? C.accent : C.bord}`, background: id === i ? '#e6f4f1' : '#fff', cursor: 'pointer' }}>{SCENES[i].titre}</button>)}</div>
     {sc && <div data-revoir-contenu style={{ borderTop: `1px solid ${C.bord}`, paddingTop: 6 }}>
       {String(texteDe(e2)).split('\n').filter(l => l.trim()).map((l, k) => <p key={k} style={{ margin: '6px 0', lineHeight: 1.55, fontSize: 15 }}>{avecIndices(l)}</p>)}
@@ -623,7 +623,7 @@ function BarreTemps({ t }) {
   const pct = x => `${Math.min(100, x / T_FIN * 100)}%`, fin = t > T_FIN * 0.85;
   return (
     <div style={{ marginBottom: 14, background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 14, padding: '10px 14px' }} aria-label={`${horloge(t)}, il reste ${duree(Math.max(0, T_FIN - t))}`}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}><b style={{ fontSize: 16 }}>🕐 {horloge(Math.min(t, T_FIN))}</b><span style={{ fontSize: 14, color: fin ? C.rouge : C.doux, fontWeight: fin ? 700 : 400 }}>Reste {duree(Math.max(0, T_FIN - t))}</span></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}><b style={{ fontSize: 16 }}><Pic n="clock"/> {horloge(Math.min(t, T_FIN))}</b><span style={{ fontSize: 14, color: fin ? C.rouge : C.doux, fontWeight: fin ? 700 : 400 }}>Reste {duree(Math.max(0, T_FIN - t))}</span></div>
       <div style={{ position: 'relative', height: 10, background: '#dbe4ee', borderRadius: 6 }}>
         <div style={{ width: pct(t), height: '100%', background: fin ? C.rouge : C.accent, borderRadius: 6, transition: 'width .4s' }} />
         <div style={{ position: 'absolute', left: pct(T_MIDI), top: -3, width: `${T_PAUSE / T_FIN * 100}%`, height: 16, borderRadius: 2, background: C.ambre, opacity: .7 }} title="Pause déjeuner" />
@@ -638,7 +638,7 @@ function Instruments({ e, s }) {
   const carte = (icone, nom, fin, dureeMax, txt) => {
     const r = Math.max(0, fin - e.t), p = Math.max(0, Math.min(1, 1 - r / dureeMax));
     return <div key={nom} style={{ background: r > 0 ? '#fff7ed' : '#ecfdf3', border: `1.5px solid ${r > 0 ? '#fdba74' : '#86d9a5'}`, borderRadius: 14, padding: '10px 14px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 700, fontSize: 15 }}><span>{icone} {nom}</span><span style={{ color: r > 0 ? C.ambre : C.vert }}>{r > 0 ? `encore ${duree(r)}` : 'terminé'}</span></div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontWeight: 700, fontSize: 15 }}><span><Emo e={icone}/> {nom}</span><span style={{ color: r > 0 ? C.ambre : C.vert }}>{r > 0 ? `encore ${duree(r)}` : 'terminé'}</span></div>
       <div style={{ height: 7, background: 'rgba(0,0,0,.08)', borderRadius: 4, margin: '8px 0 5px', overflow: 'hidden' }}><div style={{ width: `${p * 100}%`, height: '100%', background: r > 0 ? '#f59e0b' : '#22c55e', transition: 'width .4s' }} /></div>
       <div style={{ fontSize: 13, color: C.doux }}>{txt}</div></div>; };
   return <div data-attentes className="pc-grille" style={{ margin: '4px 0 14px' }}>
@@ -654,7 +654,7 @@ const PAUSE = 8;
 const estReplique = l => l.startsWith('«') || /^[A-ZÉÈÀ][\w'’ éèêàùçî-]* : «/.test(l);
 function ChoixLecture({ lecture, onChange }) {
   return (<div role="group" aria-label="Vitesse de lecture" style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', fontSize: 13, margin: '8px 0 0', color: C.doux }}>
-    <span>📖</span>
+    <span><Pic n="book"/></span>
     {LECTURES.map(([id, nom]) => <button key={id} type="button" data-lecture={id} aria-pressed={lecture === id} onClick={() => onChange(id)} style={{ padding: '1px 10px', borderRadius: 99, border: `1.5px solid ${lecture === id ? C.encre : '#b8c4d6'}`, background: lecture === id ? C.encre : '#fff', color: lecture === id ? '#fff' : C.encre, cursor: 'pointer', font: 'inherit', fontSize: 13 }}>{nom}</button>)}
   </div>);
 }
@@ -693,7 +693,7 @@ const lireTeneur = x => { const v = Number(String(x ?? '').replace(',', '.').tri
 const CONSIGNES = [
   ['Ta mission', 'Une cliente veut un gel équivalent à la Percutaféine (gel à la caféine, surcharges adipeuses localisées). Tu dois retrouver la formule du gel commercial, fabriquer environ 200 g d\'un contretype, puis contrôler sa qualité : caféine, éthanol, viscosité.'],
   ['Ta journée', 'De 8 h à 17 h, avec une heure de pause à midi (tu peux la prendre plus tôt si tu n\'as rien à faire). L\'étuve et le ballon chauffent pendant que tu fais autre chose : organise-toi pour ne pas attendre devant. Les appareils sont fragiles, et une analyse qui ne donne pas ce qu\'on attend se discute.'],
-  ['La fiche de formulation', 'Tous les constituants y sont listés, mais aucune teneur n\'est connue. Note-y les pourcentages massiques au fur et à mesure (bloc-notes en bas de l\'écran). Les ampoules 💡 te donnent une piste pour chaque constituant.'],
+  ['La fiche de formulation', 'Tous les constituants y sont listés, mais aucune teneur n\'est connue. Note-y les pourcentages massiques au fur et à mesure (bloc-notes en bas de l\'écran). Les ampoules <Pic n="bulb"/> te donnent une piste pour chaque constituant.'],
   ['La validation de la formule', 'Avant de fabriquer, je relis ta formule : elle doit être cohérente avec tes mesures et les fiches techniques, à quelques incertitudes près. Rien ne t\'impose de suivre le parcours que je propose : les scénarios sont une aide, pas une obligation.'],
   ['Le contrôle du contretype', 'Caféine, éthanol et viscosité du gel fabriqué, comparés à ceux du gel commercial. Si un résultat sort de la tolérance, on cherche la cause avant de conclure.'],
   ['Le compte rendu', 'Le cahier de laboratoire garde la trace de tes opérations ; il faut aussi y consacrer du temps pour rédiger le rapport de fin de journée.'],
@@ -716,13 +716,13 @@ function FicheFormulation({ e, setEtat }) {
   const [ampoule, setAmpoule] = useState(null);
   const val = e.fichePct || {}, nombres = CONSTITUANTS_FICHE.map(([id]) => lireTeneur(val[id])), saisis = nombres.filter(x => x !== null), somme = saisis.reduce((a, b) => a + b, 0);
   return (<details data-fichepct style={{ marginTop: 20, border: `1.5px dashed ${C.bord}`, borderRadius: 14, padding: '10px 14px', background: C.fond }}>
-    <summary style={{ cursor: 'pointer', fontWeight: 700, color: C.encre }}>🧪 Fiche de formulation de Mme Dubreuil{saisis.length ? ` (${saisis.length} sur ${CONSTITUANTS_FICHE.length} notés)` : ' (à compléter)'}</summary>
+    <summary style={{ cursor: 'pointer', fontWeight: 700, color: C.encre }}><Pic n="testtube"/>Fiche de formulation de Mme Dubreuil{saisis.length ? ` (${saisis.length} sur ${CONSTITUANTS_FICHE.length} notés)` : ' (à compléter)'}</summary>
     <div style={{ fontSize: 14, color: C.doux, margin: '8px 0' }}>Note ici les pourcentages massiques au fur et à mesure que tu les trouves. Cette fiche est un bloc-notes : rien n'y est corrigé.</div>
     <table style={{ borderCollapse: 'collapse', fontSize: 15, width: '100%', maxWidth: 480 }}>
       <thead><tr><th style={{ textAlign: 'left', padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}>Constituant</th><th style={{ textAlign: 'right', padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}>% massique</th></tr></thead>
       <tbody>{CONSTITUANTS_FICHE.flatMap(([id, nom]) => [<tr key={id}><td style={{ padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff' }}><label htmlFor={`fp-${id}`}>{nom}</label> <button type="button" data-ampoule={id} aria-label={`Un conseil pour ${nom}`} aria-expanded={ampoule === id} onClick={() => setAmpoule(ampoule === id ? null : id)} style={{ background: ampoule === id ? '#fef3c7' : 'none', border: 'none', cursor: 'pointer', fontSize: 17, borderRadius: 8 }}><Pic n="bulb"/></button></td>
         <td style={{ padding: 2, border: `1px solid ${C.bord}`, background: '#fff', textAlign: 'right' }}><input id={`fp-${id}`} data-fp={id} inputMode="decimal" autoComplete="off" value={val[id] ?? ''} placeholder="?" onChange={ev => setEtat({ ...e, fichePct: { ...val, [id]: ev.target.value } })} style={{ width: 90, textAlign: 'right', font: 'inherit', padding: '6px 8px', border: `1px solid ${C.bord}`, borderRadius: 8 }} /></td></tr>,
-        ...(ampoule === id ? [<tr key={id + 'a'}><td colSpan={2} data-ampoule-texte style={{ padding: '6px 10px', border: `1px solid ${C.bord}`, background: '#fffbeb', fontSize: 14, lineHeight: 1.5 }}>💡 {AMPOULES[id]}{(id === 'eth' || (id === 'coc' && e.fait.esLu)) && ['hub', 'formule'].includes(e.scene) && <div><button type="button" className="pc-btn2" data-pas-a-pas={id} onClick={() => setEtat(choisir(e, { vers: id === 'eth' ? 'eth1' : 'es_calc3', duree: 0 }))} style={{ marginTop: 6 }}>Faire ce calcul pas à pas</button></div>}</td></tr>] : [])])}
+        ...(ampoule === id ? [<tr key={id + 'a'}><td colSpan={2} data-ampoule-texte style={{ padding: '6px 10px', border: `1px solid ${C.bord}`, background: '#fffbeb', fontSize: 14, lineHeight: 1.5 }}><Pic n="bulb"/>{AMPOULES[id]}{(id === 'eth' || (id === 'coc' && e.fait.esLu)) && ['hub', 'formule'].includes(e.scene) && <div><button type="button" className="pc-btn2" data-pas-a-pas={id} onClick={() => setEtat(choisir(e, { vers: id === 'eth' ? 'eth1' : 'es_calc3', duree: 0 }))} style={{ marginTop: 6 }}>Faire ce calcul pas à pas</button></div>}</td></tr>] : [])])}
         <tr><td style={{ padding: '4px 8px', border: `1px solid ${C.bord}`, background: '#fff', fontWeight: 700 }}>Total</td><td style={{ padding: '4px 10px', border: `1px solid ${C.bord}`, background: '#fff', textAlign: 'right' }}>{saisis.length ? `${nf(somme, 2)} %` : '100 %'}</td></tr></tbody>
     </table>
   </details>);
@@ -755,7 +755,7 @@ export function SimulationHistoirePercutafeine() {
         <p style={{ margin: 0, lineHeight: 1.6, maxWidth: 640, color: '#d7eef2' }}>Tu es technicien·ne de R&amp;D. Pendant une journée de TP (8 h – 17 h), tu retrouves la formule d'un gel à la caféine, tu en fabriques 200 g, puis tu contrôles sa qualité.</p>
       </div>
       <div className="pc-grille" style={{ marginBottom: 14 }}>
-        {[['⏱️', 'Environ 1 h', 'Tu joues seul·e, sur une journée de TP simulée. Ta partie est sauvegardée : tu peux t\'arrêter et reprendre.'], ['🔥', 'Le temps compte', "L'étuve et le ballon chauffent pendant que tu travailles."], ['🧮', 'Calculs et choix libres', 'Aucune alerte : tes choix ont des conséquences que tu verras plus loin.'], ['🏁', `${FINS.length} fins possibles`, 'Selon tes choix, tes résultats et ton organisation.']].map(([ic, t, d]) => <div key={t} style={{ display: 'flex', gap: 12, background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 14, padding: '11px 14px' }}><span style={{ fontSize: 24 }}>{ic}</span><div><b>{t}</b><div style={{ fontSize: 14, color: C.doux }}>{d}</div></div></div>)}
+        {[['⏱️', 'Environ 1 h', 'Tu joues seul·e, sur une journée de TP simulée. Ta partie est sauvegardée : tu peux t\'arrêter et reprendre.'], ['🔥', 'Le temps compte', "L'étuve et le ballon chauffent pendant que tu travailles."], ['🧮', 'Calculs et choix libres', 'Aucune alerte : tes choix ont des conséquences que tu verras plus loin.'], ['🏁', `${FINS.length} fins possibles`, 'Selon tes choix, tes résultats et ton organisation.']].map(([ic, t, d]) => <div key={t} style={{ display: 'flex', gap: 12, background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 14, padding: '11px 14px' }}><span style={{ fontSize: 24 }}><Emo e={ic}/></span><div><b>{t}</b><div style={{ fontSize: 14, color: C.doux }}>{d}</div></div></div>)}
       </div>
       <fieldset data-joueur style={{ border: `1.5px dashed ${C.bord}`, borderRadius: 12, padding: '10px 14px', margin: '0 0 16px', maxWidth: 560 }}>
         <legend style={{ fontWeight: 800, padding: '0 6px' }}>Qui es-tu ?</legend>
@@ -789,7 +789,7 @@ export function SimulationHistoirePercutafeine() {
         {fin && <div style={{ marginTop: 10, borderRadius: 14, padding: '14px 18px', background: TONS[sc.fin.ton] + '14', border: `1.5px solid ${TONS[sc.fin.ton]}55` }}><div style={{ fontSize: 12, letterSpacing: 1.5, color: TONS[sc.fin.ton], fontWeight: 700 }}>FIN DU TP</div>
           <h3 ref={refTitre} tabIndex={-1} data-titre style={{ margin: '2px 0 0', fontSize: 'clamp(22px,5vw,28px)', outline: 'none', color: TONS[sc.fin.ton] }}>{sc.titre}</h3></div>}
         {!fin && <h3 ref={refTitre} tabIndex={-1} data-titre style={{ margin: '10px 0 6px', fontSize: 'clamp(21px,4.5vw,26px)', outline: 'none', color: C.encre }}>{sc.titre}</h3>}
-        {e.f.corrige && <div data-corrige role="status" style={{ background: '#fef3c7', border: '1px solid #f5d98a', borderRadius: 12, padding: '9px 13px', fontSize: 14.5, margin: '8px 0' }}>🤝 {e.f.corrige}</div>}
+        {e.f.corrige && <div data-corrige role="status" style={{ background: '#fef3c7', border: '1px solid #f5d98a', borderRadius: 12, padding: '9px 13px', fontSize: 14.5, margin: '8px 0' }}><Pic n="users"/> {e.f.corrige}</div>}
         <Dialogue sc={sc} paragraphes={paragraphes} p={p} e={e} lecture={lecture}>
         {sc.fiches && <FichesPercutafeine ids={e.scene === 'docs' ? docsDe(e) : sc.fiches} ouvert={e.scene === 'docs'} />}
         {!fin && !['hub', 'docs', 'intro', 'intro2'].includes(e.scene) && (() => { const autres = docsDe(e).filter(d => !(sc.fiches || []).includes(d)); return autres.length ? <details data-dossier style={{ margin: '12px 0', background: C.fond, border: `1px solid ${C.bord}`, borderRadius: 12, padding: '8px 14px' }}><summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15 }}><Pic n="file"/> Dossier du TP : notice, fiches techniques, modes opératoires</summary><FichesPercutafeine ids={autres} /></details> : null; })()}
@@ -822,7 +822,7 @@ export function SimulationHistoirePercutafeine() {
           <h4 style={{ margin: '20px 0 8px', fontSize: 17 }}>Bilan par compétence</h4>
           <div data-bilan className="pc-grille">{bilan(e).map(b => { const [ic, col, lib] = NIVEAUX[b.niveau]; return (
             <div key={b.comp} style={{ display: 'flex', gap: 10, padding: '10px 12px', border: `1px solid ${C.bord}`, borderLeft: `5px solid ${col}`, borderRadius: 12, fontSize: 14.5, lineHeight: 1.5, background: '#fff' }}>
-              <span aria-label={lib} title={lib} style={{ fontSize: 20 }}>{ic}</span>
+              <span aria-label={lib} title={lib} style={{ fontSize: 20 }}><Emo e={ic}/></span>
               <div><b>{b.comp}</b> · {b.titre} <span style={{ color: col, fontWeight: 700 }}>({lib})</span><div style={{ color: C.doux }}>{b.texte}</div></div>
             </div>); })}</div>
           <FicheCorrection e={e} />
@@ -836,7 +836,7 @@ export function SimulationHistoirePercutafeine() {
       {!fin && <ConsignesDubreuil />}
       {!fin && <FicheFormulation e={e} setEtat={setEtat} />}
       <div data-carnet style={{ marginTop: 20, border: `1.5px dashed ${C.bord}`, borderRadius: 14, padding: '10px 14px', background: C.fond }}>
-        <button type="button" onClick={() => setCarnetOuvert(o => !o)} aria-expanded={carnetOuvert} style={{ background: 'none', border: 'none', font: 'inherit', fontWeight: 700, cursor: 'pointer', padding: 0, color: C.encre }}>📓 Cahier de laboratoire ({e.carnet.length}) {carnetOuvert ? '▾' : '▸'}</button>
+        <button type="button" onClick={() => setCarnetOuvert(o => !o)} aria-expanded={carnetOuvert} style={{ background: 'none', border: 'none', font: 'inherit', fontWeight: 700, cursor: 'pointer', padding: 0, color: C.encre }}><Pic n="book"/> Cahier de laboratoire ({e.carnet.length}) {carnetOuvert ? '▾' : '▸'}</button>
         {carnetOuvert && (e.carnet.length ? <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: 14, lineHeight: 1.6, color: C.doux }}>{e.carnet.map((l, i) => <li key={i}>{l}</li>)}</ul> : <div style={{ fontSize: 14, color: C.doux, marginTop: 6 }}>Rien de noté pour l'instant.</div>)}
       </div>
       {!fin && <RevoirResultats e={e} />}

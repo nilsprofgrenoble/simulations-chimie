@@ -148,7 +148,7 @@ export function ClassesAdmin({ occupe, proteger, setMsg, onChange }) {
   const parProf = (classes || []).reduce((m, c) => { (m[c.prof_nom] = m[c.prof_nom] || []).push(c); return m; }, {});
   return (
     <details data-classes-admin open={ouvert} onToggle={e => setOuvert(e.currentTarget.open)} style={{ ...styleBoite, margin: '8px 0' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 700, color: KIT.txt }}>🌐 Site des classes de tous les professeurs <span style={{ fontWeight: 500, color: KIT.txt2, fontSize: 13 }}>(administrateur)</span></summary>
+      <summary style={{ cursor: 'pointer', fontWeight: 700, color: KIT.txt }}><Pic n="globe"/> Site des classes de tous les professeurs <span style={{ fontWeight: 500, color: KIT.txt2, fontSize: 13 }}>(administrateur)</span></summary>
       {!classes && <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 8 }}>Chargement…</div>}
       {classes && !classes.length && <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 8 }}>Aucune classe pour l’instant.</div>}
       {classes && Object.entries(parProf).map(([prof, liste]) => (

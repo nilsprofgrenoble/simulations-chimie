@@ -259,7 +259,7 @@ function Visu({ a, p, couleurs, hover, setHover, lancement, onLancer, nonRetenu,
   return (
     <div ref={cont}>
       <div style={bar}>
-        <button onClick={onLancer} style={styleBouton(true, '#0d6e6e')}>▶ Injecter</button>
+        <button onClick={onLancer} style={styleBouton(true, '#0d6e6e')}><Pic n="play"/> Injecter</button>
         <button onClick={() => { if (frac >= 1) { setFrac(0); setLecture(true); } else setLecture(l => !l); }} style={styleBouton(false)} aria-label={enCours ? 'Pause' : 'Lecture'}>{enCours ? <Pic n="pause" style={{ marginRight: 0 }}/> : <Pic n="play" style={{ marginRight: 0 }}/>}</button>
         <button onClick={() => { setLecture(false); setFrac(1); }} style={styleBouton(false)} title="Aller à la fin de l’analyse"><Pic n="next" style={{ marginRight: 0 }}/></button>
         <input type="range" min={0} max={1} step={0.002} value={frac} aria-label="Temps écoulé depuis l’injection"
@@ -902,7 +902,7 @@ export function SimulationCLHP() {
   const visuel = (
     <div style={{ ...styleBoite, background: 'white', ...cadre('viz') }}>
       {a.nonElues.length > 0 && <div style={{ fontSize: 13.5, color: '#9a3412', background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
-        ⚠ {a.nonElues.map(m => m.nom).join(', ')} : ne sort pas de la colonne pendant l’analyse simulée (plus de {Math.round(p.tg + 300 * a.col.tm)} min). Augmentez le pourcentage final d’acétonitrile.</div>}
+        <Pic n="warn"/>{a.nonElues.map(m => m.nom).join(', ')} : ne sort pas de la colonne pendant l’analyse simulée (plus de {Math.round(p.tg + 300 * a.col.tm)} min). Augmentez le pourcentage final d’acétonitrile.</div>}
       {nbPics === 0 ? <div style={{ padding: '2rem', textAlign: 'center', fontSize: 14, color: KIT.txt2 }}>{a.nonElues.length ? 'Aucun composé ne sort de la colonne.' : 'Sélectionnez au moins un composé pour afficher le chromatogramme.'}</div>
         : masque ? <div style={{ padding: '2rem 1rem', textAlign: 'center', fontSize: 14, color: KIT.txt2, lineHeight: 1.6 }}><Pic n="lock"/>Le chromatogramme sera affiché après votre vérification : prédisez d’abord l’ordre de sortie.</div>
         : <Visu a={a} p={pEff} couleurs={couleurs} hover={hover} setHover={setHover} lancement={lancement} onLancer={() => setLancement(n => n + 1)}

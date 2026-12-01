@@ -88,7 +88,7 @@ function Barres({ lignes, u, uLong, zones, legZones, masque }) {
       </svg>
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4, lineHeight: 1.5 }}>Pointillés : le <strong>solde</strong> (initial − final), <span style={{ color: '#dc2626', fontWeight: 700 }}>rouge à gauche</span> quand le mélange fait perdre de la stabilité, <span style={{ color: '#16a34a', fontWeight: 700 }}>vert à droite</span> quand il en fait gagner.</div>
       <div style={{ minHeight: 26, margin: '4px 0 2px', padding: '4px 8px', borderRadius: 6, background: tip ? '#f1f5f9' : 'transparent', fontSize: 13.5, color: KIT.txt }}>
-        {tip || <span style={{ color: KIT.txt2 }}>👆 Passez la souris sur une barre (ou touchez-la) pour lire sa valeur, arrondie.</span>}</div>
+        {tip || <span style={{ color: KIT.txt2 }}><Pic n="pointer"/> Passez la souris sur une barre (ou touchez-la) pour lire sa valeur, arrondie.</span>}</div>
       {!masque && <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Zones du solde : {legZones}</div>}
     </div>);
 }
@@ -455,7 +455,7 @@ export function SimulationSolubilite({ naviguer }) {
         </svg>
         <div style={{ minHeight: 26, margin: '2px 0 6px', padding: '4px 8px', borderRadius: 6, background: pt ? '#f1f5f9' : 'transparent', fontSize: 13.5, color: KIT.txt }}>
           {pt ? <><strong>{nomEsp(pt).replace(/ \(.*\)/, '')}</strong> : part polaire des interactions entre molécules ≈ <strong>{Math.round(partPolaire(pt) * 100)} %</strong> (dipôles {Math.round(ESPECES[pt].dp ** 2 / (ESPECES[pt].dd ** 2 + ESPECES[pt].dp ** 2 + ESPECES[pt].dh ** 2) * 100)} % + liaisons H {Math.round(ESPECES[pt].dh ** 2 / (ESPECES[pt].dd ** 2 + ESPECES[pt].dp ** 2 + ESPECES[pt].dh ** 2) * 100)} %)</>
-            : <span style={{ color: KIT.txt2 }}>👆 Passez la souris sur un point gris (ou touchez-le) : le nom de l’espèce et sa part polaire s’affichent ici.</span>}</div>
+            : <span style={{ color: KIT.txt2 }}><Pic n="pointer"/> Passez la souris sur un point gris (ou touchez-le) : le nom de l’espèce et sa part polaire s’affichent ici.</span>}</div>
         <div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.5 }}>Une substance n’est pas simplement « polaire » ou « apolaire » : on la place ici selon la part des interactions entre ses molécules (sa cohésion) due aux dipôles permanents et aux liaisons H. Deux espèces proches sur l’échelle ont des chances de se mélanger ; mais l’échelle ne suffit pas : le bilan tient aussi compte de la taille des molécules et des partenaires de liaison H.</div>
       </div>);
   })();
@@ -476,7 +476,7 @@ export function SimulationSolubilite({ naviguer }) {
         <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}><Pic n="quark"/> État initial : A et B séparés</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <PaireSVG a={solv} b={solv} titre="A…A" sous={`${nomEsp(solv).replace(/ \(.*\)/, '')} seul`} actif={inter} onSurvol={survol}/><PaireSVG a={sol} b={sol} titre="B…B" sous={`${nomEsp(sol).replace(/ \(.*\)/, '')} seul`} actif={inter} onSurvol={survol}/></div></div>
-        <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}>🔸 État final envisagé : A et B mélangés</div>
+        <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}><Pic n="diamond"/> État final envisagé : A et B mélangés</div>
           <PaireSVG a={solv} b={sol} titre="A…B" sous={liquide ? 'les deux liquides mélangés' : 'soluté B entouré de solvant A'} actif={inter} onSurvol={survol}/>
           {legendeInter([['h', '- - -', 'liaison hydrogène', 'un H lié à O (ou N), δ+, pointe vers un doublet non liant d’un O (ou N) voisin, δ−, dans l’alignement de la liaison O–H.'],
             ['p', '· · ·', 'dipôle–dipôle', 'la charge partielle δ+ d’une molécule face à la charge δ− de l’autre.'],
@@ -490,7 +490,7 @@ export function SimulationSolubilite({ naviguer }) {
     <div onClick={effacer} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
       <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}><Pic n="quark"/> État initial : le cristal, et le solvant seul</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><CristalSVG/><PaireSVG a={solv} b={solv} titre="A…A" sous={`${nomEsp(solv).replace(/ \(.*\)/, '')} seul`} actif={inter} onSurvol={survol}/></div></div>
-      <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}>🔸 État final envisagé : les ions entourés de solvant</div>
+      <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}><Pic n="diamond"/> État final envisagé : les ions entourés de solvant</div>
         <SolvateSVG solv={solv} actif={inter} onSurvol={survol}/>
         {legendeInter([['i', '· · ·', 'ion–dipôle', 'l’ion attire l’extrémité de charge opposée des molécules de solvant (Na⁺ attire un O, δ−, par un de ses doublets non liants).'],
           ['h', '- - -', 'liaison hydrogène', 'Cl⁻ attire un H lié à O (δ+) ; seuls les solvants qui ont des H liés à O peuvent le faire.'],

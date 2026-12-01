@@ -111,7 +111,7 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                 <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.2fr', gap: 8, marginTop: 6, alignItems: 'start' }}>
                   <span><span style={etiq}><Pic n="stopwatch"/> Temps</span><br /><b style={{ fontSize: 15 }}>{x.temps ? formatDuree(x.temps) : '—'}</b></span>
                   <span><span style={etiq}><Pic n="pin"/> Devoirs</span><br /><b style={{ fontSize: 15, color: x.devTotal && x.devFaits === x.devTotal ? VERT : '#0c1a2e' }}>{x.devTotal ? `${x.devFaits} / ${x.devTotal}` : '—'}</b></span>
-                  <span><span style={etiq}>🕒 Activité</span><br /><b style={{ fontSize: 15 }}>{texteJours(x.j)}</b></span>
+                  <span><span style={etiq}><Pic n="clock"/> Activité</span><br /><b style={{ fontSize: 15 }}>{texteJours(x.j)}</b></span>
                 </span>
               </button>
 
@@ -125,7 +125,7 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                     <span>Essais : <b>{x.exosL.reduce((t, a) => t + a.essais, 0)}</b></span>
                     <span>Corrections vues : <b>{x.exosL.reduce((t, a) => t + a.vues, 0)}</b></span>
                   </div>
-                  <div style={{ fontWeight: 800, fontFamily: 'Outfit, Inter, sans-serif', fontSize: 16, margin: '10px 0 4px' }}>⏱ Où est passé le temps ({x.temps ? formatDuree(x.temps) : '—'})</div>
+                  <div style={{ fontWeight: 800, fontFamily: 'Outfit, Inter, sans-serif', fontSize: 16, margin: '10px 0 4px' }}><Pic n="stopwatch"/> Où est passé le temps ({x.temps ? formatDuree(x.temps) : '—'})</div>
                   {!x.temps ? <i style={{ color: KIT.txt2, fontSize: 13.5 }}>Aucune activité enregistrée.</i> : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {x.sims.map(m => (
@@ -147,14 +147,14 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                     </div>)}
                   {x.signaux.suspect && (
                     <div role="note" style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 12, background: '#fef2f2', border: '1px solid #fecaca', fontSize: 13.5 }}>
-                      ⚠️ <b>À vérifier</b> (un signal, pas une preuve) :{x.signaux.inconnus >= 5 ? ` ${x.signaux.inconnus} exercices réussis absents du catalogue actuel` : ''}{x.signaux.inconnus >= 5 && x.signaux.rapides >= 10 ? ' ;' : ''}{x.signaux.rapides >= 10 ? ` ${x.signaux.rapides} exercices réussis en moins de 10 secondes` : ''}.
+                      <Pic n="warn"/><b>À vérifier</b> (un signal, pas une preuve) :{x.signaux.inconnus >= 5 ? ` ${x.signaux.inconnus} exercices réussis absents du catalogue actuel` : ''}{x.signaux.inconnus >= 5 && x.signaux.rapides >= 10 ? ' ;' : ''}{x.signaux.rapides >= 10 ? ` ${x.signaux.rapides} exercices réussis en moins de 10 secondes` : ''}.
                     </div>)}
                   {classement && (() => {
                     const c = classement.get(x.e.user_id);
                     return (
                       <div data-classement-eleve style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: `1px solid ${KIT.bord}`, fontSize: 13.5, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                         <span><Pic n="medal"/> <b>Classement public</b> : {!c ? 'pas de pseudo choisi' : !c.classement ? 'n’apparaît pas (choix de l’élève)' : c.exclu ? 'retiré par vous' : 'apparaît'}</span>
-                        {c?.classement && !c.exclu && <button onClick={() => retirer(x.e.user_id, true)} style={stylePetitBouton(false, '#b91c1c')}>🚫 Retirer du classement</button>}
+                        {c?.classement && !c.exclu && <button onClick={() => retirer(x.e.user_id, true)} style={stylePetitBouton(false, '#b91c1c')}><Pic n="ko"/> Retirer du classement</button>}
                         {c?.classement && c.exclu && <button onClick={() => retirer(x.e.user_id, false)} style={stylePetitBouton(false, '#15803d')}><Pic n="medal"/> Remettre dans le classement</button>}
                       </div>);
                   })()}

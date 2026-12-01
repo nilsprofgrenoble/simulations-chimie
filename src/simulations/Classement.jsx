@@ -176,7 +176,7 @@ export function SimulationClassement({ naviguer, accueil = false }) {
               ? <p>Ton professeur t’a retiré du classement. Parles-en avec lui si tu penses que c’est une erreur.</p>
               : !statut.pseudo
                 ? (<><p><b>Tu n’es pas encore dans le classement.</b> Choisis d’abord un pseudo (tiré d’une liste, jamais ton nom), puis tu pourras apparaître ici.</p>
-                    <button type="button" className="cl-bouton" onClick={versMonEspace}>Choisir mon pseudo ▶</button></>)
+                    <button type="button" className="cl-bouton" onClick={versMonEspace}>Choisir mon pseudo <Pic n="play"/></button></>)
                 : !confirme
                   ? (<><p><b>Tu n’es pas dans le classement.</b> Veux-tu y apparaître ?</p>
                       <button type="button" className="cl-bouton" onClick={() => setConfirme(true)}>Apparaître dans le classement</button></>)

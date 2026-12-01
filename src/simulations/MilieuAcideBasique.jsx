@@ -298,7 +298,7 @@ export function SimulationMilieuAcideBasique() {
         <div style={aide}>Parcourez les étapes de la méthode : l’espèce ajoutée à chaque étape est entourée en orange.</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <button type="button" disabled={iStade <= 0} onClick={() => majEx({ stade: iStade - 1 })} style={{ ...styleBouton(false), minHeight: 42, opacity: iStade <= 0 ? 0.5 : 1 }}>◀ Étape précédente</button>
-          <button type="button" disabled={iStade >= listeStades.length - 1} onClick={() => majEx({ stade: iStade + 1 })} style={{ ...styleBouton(true, '#0369a1'), minHeight: 42, opacity: iStade >= listeStades.length - 1 ? 0.5 : 1 }}>Étape suivante ▶</button>
+          <button type="button" disabled={iStade >= listeStades.length - 1} onClick={() => majEx({ stade: iStade + 1 })} style={{ ...styleBouton(true, '#0369a1'), minHeight: 42, opacity: iStade >= listeStades.length - 1 ? 0.5 : 1 }}>Étape suivante <Pic n="play"/></button>
         </div>
       </> : <>
         <SelectGen nom="Transformation" valeur={ex.rid} onChange={v => majEx({ rid: v })} options={M.REACTIONS.map(t => [t.id, `${t.titre} (${LIB_MILIEU[t.milieu]})`])}/>

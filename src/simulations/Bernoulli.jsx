@@ -1428,7 +1428,7 @@ export function SimulationBernoulli({ plotlyReady }) {
   if (r.v < 0.1) avertissements.push(<>v = {bernFmt(r.v, 2)} m·s⁻¹ : écoulement très lent, en dehors du domaine usuel des installations.</>);
   const blocAvertissements = avertissements.length > 0 && (
     <div role="status" style={{ margin: '8px 0', padding: '6px 9px', background: '#fffbeb', border: '1px solid #f59e0b', borderRadius: 6, fontSize: 12, color: '#78350f', lineHeight: 1.5 }}>
-      {avertissements.map((a, i) => <div key={i}>⚠️ {a}</div>)}
+      {avertissements.map((a, i) => <div key={i}><Pic n="warn"/> {a}</div>)}
     </div>
   );
   const hypPertes = (
@@ -1752,7 +1752,7 @@ export function SimulationBernoulli({ plotlyReady }) {
           style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
             padding: '9px 12px', background: 'none', border: 'none', cursor: verrou ? 'default' : 'pointer',
             fontWeight: 700, fontSize: 14, color: TXT, textAlign: 'left' }}>
-          <span>{fait ? <><Pic n="ok"/></> : verrou ? <><Pic n="lock"/></> : '▶'} {kk}. {et.titre}</span>
+          <span>{fait ? <><Pic n="ok"/></> : verrou ? <><Pic n="lock"/></> : <><Pic n="play"/></>} {kk}. {et.titre}</span>
           {!verrou && <span style={{ fontSize: 11, color: TXT2 }}>{ouvert ? '▲' : '▼'}</span>}
         </button>
         {verrou && (
@@ -1861,7 +1861,7 @@ export function SimulationBernoulli({ plotlyReady }) {
       {termine && (
         <div style={{ fontSize: 13, fontWeight: 700, color: '#15803d', background: '#f0fdf4',
           border: '1px solid #86efac', borderRadius: 8, padding: '7px 10px', marginBottom: 8 }}>
-          🎉 Exercice terminé ! Le bilan en image est affiché à côté du schéma.
+          <Pic n="party"/>Exercice terminé ! Le bilan en image est affiché à côté du schéma.
         </div>
       )}
       {termine && section('enonce', 'Énoncé', enonce)}

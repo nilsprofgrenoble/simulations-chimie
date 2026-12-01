@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, Formule, FormuleEnLigne, lireNombre } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import * as C from "./couleurModele";
 import * as M from "./cielabModele";
 import { QCM } from "./cielabQcm";
@@ -311,10 +311,10 @@ export function SimulationCielab({ plotlyReady }) {
   const vueEx = (
     <div style={styleBoite}>
       <div role="group" aria-label="Choix de la vue" style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-        {[['2d', '🎨 Plan 2D'], ['3d', '🧊 Vue 3D']].map(([k, n]) => <button key={k} onClick={() => setEx(x => ({ ...x, vue: k }))} aria-pressed={ex.vue === k} style={{ ...stylePetitBouton(ex.vue === k, '#0e7490'), minHeight: 46, flex: 1, fontSize: 15 }}>{n}</button>)}
+        {[['2d', '🎨 Plan 2D'], ['3d', '🧊 Vue 3D']].map(([k, n]) => <button key={k} onClick={() => setEx(x => ({ ...x, vue: k }))} aria-pressed={ex.vue === k} style={{ ...stylePetitBouton(ex.vue === k, '#0e7490'), minHeight: 46, flex: 1, fontSize: 15 }}><AvecPicto texte={n}/></button>)}
       </div>
       {ex.vue === '3d' && <div role="group" aria-label="Échelle de la vue 3D" style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-        {[['entier', '🌐 Tout l’espace'], ['proche', '🔍 Zoom sur la cible']].map(([k, n]) => <button key={k} onClick={() => setEx(x => ({ ...x, vue3d: k }))} aria-pressed={ex.vue3d === k} style={{ ...stylePetitBouton(ex.vue3d === k, '#7c3aed'), minHeight: 42, flex: 1, fontSize: 14 }}>{n}</button>)}
+        {[['entier', '🌐 Tout l’espace'], ['proche', '🔍 Zoom sur la cible']].map(([k, n]) => <button key={k} onClick={() => setEx(x => ({ ...x, vue3d: k }))} aria-pressed={ex.vue3d === k} style={{ ...stylePetitBouton(ex.vue3d === k, '#7c3aed'), minHeight: 42, flex: 1, fontSize: 14 }}><AvecPicto texte={n}/></button>)}
       </div>}
       {ex.vue === '2d'
         ? <SvgPlanAB lfond={lf} zoom={planLarge ? null : { centre: ex.cible, demi: 7 }} repere={planLarge && !coordLch} axesLch={!planLarge && coordLch}

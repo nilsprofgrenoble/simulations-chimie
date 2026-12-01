@@ -529,7 +529,7 @@ export function SimulationVitesseDebit({ naviguer }) {
           </div>}
         </div>
         {vu('paquet') && <div className={ap} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-          <button onClick={lacher} style={stylePetitBouton(true, '#0f172a')}>⚫ Lâcher un paquet de points</button>
+          <button onClick={lacher} style={stylePetitBouton(true, '#0f172a')}><Pic n="dot"/> Lâcher un paquet de points</button>
           <button onClick={effacer} disabled={!paquetActif} style={{ ...stylePetitBouton(false, '#64748b'), opacity: paquetActif ? 1 : 0.45 }}>Effacer les points</button>
           <span style={{ fontSize: 12.5, color: TXT2 }}>Les points marquent un « paquet » de fluide : suivez comment il s’étire ou s’amincit.</span>
         </div>}

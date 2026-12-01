@@ -4,7 +4,7 @@ import { Formule, cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEta
   stylePetitBouton, styleBoite, Section, LigneMesure, ORANGE_GUIDE, IndiceDefi, OngletExercices } from "../commun";
 import { regression, rng, gauss, RISQUE_FISHER } from "./etalonnageModele";
 import { exporterRapportPDF } from "./etalonnagePDF";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { puces } from "./Travail";
 import { FGamme, FRepet, FOrdreGrandeur, FDroite, FResidus, FFisher, FInversion, FRemontee, FLimites } from "./DosageSchemas";
 
@@ -674,7 +674,7 @@ export function SimulationDosageEtalonnage() {
       </div>
       {mode === 'explore' && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Données :</span>
-        {[['simu', '🧪 Simuler une gamme'], ['exemple', '📋 Exemples réels'], ['mes', '✏️ Mes données de TP']].map(([k, n]) => <button key={k} onClick={() => choisirSource(k)} style={stylePetitBouton(source === k, '#0b4f94')}>{n}</button>)}
+        {[['simu', '🧪 Simuler une gamme'], ['exemple', '📋 Exemples réels'], ['mes', '✏️ Mes données de TP']].map(([k, n]) => <button key={k} onClick={() => choisirSource(k)} style={stylePetitBouton(source === k, '#0b4f94')}><AvecPicto texte={n}/></button>)}
       </div>}
       {ext ? <>
         <div className="de-l1">

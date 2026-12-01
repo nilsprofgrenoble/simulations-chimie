@@ -2,7 +2,7 @@ import { useSignalerMode, modeOuverture } from "../suivi";
 import { useState, useEffect, useMemo } from "react";
 import { cardStyle, fmt, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton,
   stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, Frac, OngletExercices } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 
 // ====================================================
 // MESURE ET INCERTITUDES (1re spé PC)
@@ -320,7 +320,7 @@ export function SimulationMetrologie() {
           : <Histogramme valeurs={visibles} largeur={largeur} exclues={exclues} titre={`${sc.court} (${sc.unite})`} sansStats={enGuide && etape <= idx('moyenne')}/>}
       <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
         {(enGuide || mode === 'explore') && !tous && <button onClick={() => setEnArrivee(true)} disabled={enArrivee} style={{ ...styleBouton(!enArrivee, '#16a34a'), opacity: enArrivee ? 0.6 : 1 }}>
-          {enArrivee ? 'Réception…' : '▶ Recevoir les résultats'}</button>}
+          {enArrivee ? 'Réception…' : <><Pic n="play"/>Recevoir les résultats</>}</button>}
         {(vue === 'histo' || !vu('ecarts')) && vu('histo') && <>
           <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Largeur des barres :</span>
           {sc.largeurs.map((w, k) => <button key={k} onClick={() => choisirLargeur(k)} style={stylePetitBouton(largeurK === k, '#334155')}>{fmt(w, w < 0.1 ? 2 : w < 1 ? 1 : 0)} {sc.unite}</button>)}
@@ -490,7 +490,7 @@ export function SimulationMetrologie() {
       {mode === 'explore' && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {[['classe', '🎲 Simuler une classe'], ['ma', '📊 Les résultats de ma classe']].map(([k, n]) =>
-            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#0b4f94')}>{n}</button>)}
+            <button key={k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, '#0b4f94')}><AvecPicto texte={n}/></button>)}
         </div>
       )}
       {mode === 'explore' && onglet === 'ma' && maClasse}

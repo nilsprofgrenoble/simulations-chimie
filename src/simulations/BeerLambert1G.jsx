@@ -2,7 +2,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { useState, useEffect } from "react";
 import { Formule, cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton,
   stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, PanneauHypotheses, IndiceDefi, OngletExercices } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheCouleurs, FicheDroite, FicheLineaire, FicheEtalonnage, FichePurete, FicheBilan } from "./BeerLambert1GFiches";
 import { L_CUVE, M_CUSO4, LAMBDA_MIN, LAMBDA_MAX, ESPECES, epsilon, absorbance, couleurCuve, regression } from "./beerLambert1GModele";
 
@@ -417,7 +417,7 @@ export function BeerLambert1G() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {mode !== 'explore' && <button onClick={() => setSpectreVu(s => ({ ...s, [cuve === 'eau' && blanc ? 'eauBlanc' : cuve]: true }))} style={styleBouton(true, '#0284c7')}><Pic n="chartup"/>Mesurer le spectre</button>}
         <button onClick={() => { if (mode === 'explore' || cuve === 'eau') setBlanc(true); }} disabled={mode !== 'explore' && cuve !== 'eau'}
-          style={{ ...styleBouton(blanc, '#334155'), opacity: mode !== 'explore' && cuve !== 'eau' ? 0.5 : 1 }}>{blanc ? <><Pic n="ok"/>Blanc fait</> : '⚪ Calibrer (faire le blanc)'}</button>
+          style={{ ...styleBouton(blanc, '#334155'), opacity: mode !== 'explore' && cuve !== 'eau' ? 0.5 : 1 }}>{blanc ? <><Pic n="ok"/>Blanc fait</> : <><Pic n="ring"/>Calibrer (faire le blanc)</>}</button>
         {mode !== 'explore' && vu('mesures') && <button onClick={mesurerA} disabled={!blanc} style={{ ...styleBouton(blanc, '#16a34a'), opacity: blanc ? 1 : 0.5 }}><Pic n="burette"/> Mesurer A</button>}
       </div>
       {mode !== 'explore' && cuve !== 'eau' && !blanc && <div style={{ fontSize: 13, color: '#b45309', marginBottom: 6 }}>Le blanc se fait avec la cuve d'eau distillée.</div>}
@@ -536,7 +536,7 @@ export function BeerLambert1G() {
       {mode === 'explore' && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
           {[['spectro', '🌈 Le spectrophotomètre'], ['etalonnage', '📐 Courbe d’étalonnage de mes mesures']].map(([kk, n]) =>
-            <button key={kk} onClick={() => setOnglet(kk)} style={stylePetitBouton(onglet === kk, '#1a7abf')}>{n}</button>)}
+            <button key={kk} onClick={() => setOnglet(kk)} style={stylePetitBouton(onglet === kk, '#1a7abf')}><AvecPicto texte={n}/></button>)}
         </div>
       )}
       {mode === 'explore' && onglet === 'etalonnage' && <OutilEtalonnage/>}

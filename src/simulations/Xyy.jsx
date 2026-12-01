@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, FormuleEnLigne, lireNombre } from "../commun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import * as C from "./couleurModele";
 import * as M from "./xyyModele";
 import { QCM } from "./xyyQcm";
@@ -179,7 +179,7 @@ export function SimulationXyy() {
       {(sc === 'locus' || sc === 'gamut') && curs('xy-gl', `Longueur d’onde : ${n0(vie.lam)} nm`, vie.lam, 400, 700, 5, setV('lam'), 'De 400 nm (violet) à 700 nm (rouge).')}
       {sc === 'pourpres' && curs('xy-gp', `Position sur la droite : ${n0(vie.w * 100)} %`, vie.w, 0, 1, 0.01, setV('w'), '0 % : extrémité violette ; 100 % : extrémité rouge.')}
       {sc === 'blanc' && curs('xy-gb', `Pureté de la lumière bleue : ${n0(vie.pur * 100)} %`, vie.pur, 0, 1, 0.01, setV('pur'), '100 % : lumière bleue seule ; 0 % : blanc.')}
-      {(sc === 'illum' || sc === 'illum2') && <><div style={libelle}>Blanc de référence</div><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[['D65', '☀️ D65 : lumière du jour'], ['A', '💡 A : lampe à incandescence']].map(([id, l]) => <button key={id} onClick={() => setVie(v => ({ ...v, ill: id }))} aria-pressed={vie.ill === id} style={stylePetitBouton(vie.ill === id, '#7c3aed')}>{l}</button>)}</div></>}
+      {(sc === 'illum' || sc === 'illum2') && <><div style={libelle}>Blanc de référence</div><div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[['D65', '☀️ D65 : lumière du jour'], ['A', '💡 A : lampe à incandescence']].map(([id, l]) => <button key={id} onClick={() => setVie(v => ({ ...v, ill: id }))} aria-pressed={vie.ill === id} style={stylePetitBouton(vie.ill === id, '#7c3aed')}><AvecPicto texte={l}/></button>)}</div></>}
     </div>) : null;
 
   // ---------- défis ----------

@@ -156,7 +156,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
       {!(chk[k] && okEtape[k]) && <button onClick={() => { corriger(k, true); setVu(v => ({ ...v, [k]: true })); }}
         style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
       {(k === 'sel' || k === 'tab') && !indice[k] && <button onClick={() => setIndice(x => ({ ...x, [k]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Indice</button>}
-      {(okEtape[k] || vu[k]) && chk[k] && i === etp && i < stages.length - 1 && <button onClick={() => setEtp(e => e + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante ▶</button>}
+      {(okEtape[k] || vu[k]) && chk[k] && i === etp && i < stages.length - 1 && <button onClick={() => setEtp(e => e + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
     </div>
   );
   const titreEtape = (n, t) => <div style={styleQuestion('#0ea5e9')}>{n}. {t}</div>;

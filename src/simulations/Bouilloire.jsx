@@ -177,7 +177,7 @@ function Schema({ u, s, T, t, fini, enrichi, flux }) {
       <text x={(xa + xb) / 2} y="27" fontSize="16" fontWeight="700" fill="#fde68a" textAnchor="middle" fontFamily="monospace">θ = {t1(T)} °C</text>
       {/* chronomètre */}
       <rect x="352" y="6" width="112" height="44" rx="6" fill="white" stroke="#0f172a" strokeWidth="1.5"/>
-      <text x="408" y="26" fontSize="16" fontWeight="700" fill="#0f172a" textAnchor="middle" fontFamily="monospace">⏱ {dec(t, 1)} s</text>
+      <text x="408" y="26" fontSize="16" fontWeight="700" fill="#0f172a" textAnchor="middle" fontFamily="monospace">{dec(t, 1)} s</text>
       <text x="408" y="43" fontSize="10.5" fill={fini ? '#15803d' : '#334155'} textAnchor="middle">{fini ? 'arrêté' : `arrêt à ${t1(u.T0 - u.drop)} °C`}</text>
     </svg>
   );
@@ -581,7 +581,7 @@ export function SimulationBouilloire() {
   const lignesEffets = useMemo(() => (montrer.effets ? tableEffets(p) : []), [cle, montrer.effets]);  // eslint-disable-line react-hooks/exhaustive-deps
   const boutonsRun = (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-      <button onClick={lancer} disabled={enMarche} style={{ ...stylePetitBouton(true, '#15803d'), opacity: enMarche ? 0.5 : 1 }}>▶ Lancer</button>
+      <button onClick={lancer} disabled={enMarche} style={{ ...stylePetitBouton(true, '#15803d'), opacity: enMarche ? 0.5 : 1 }}><Pic n="play"/> Lancer</button>
       <button onClick={allerFin} disabled={fini} style={{ ...stylePetitBouton(false), opacity: fini ? 0.45 : 1 }}><Pic n="fast"/>Résultat immédiat</button>
       <span style={{ fontSize: 12.5, color: KIT.txt2 }}>vitesse :</span>
       {[1, 10, 50].map(v => <button key={v} onClick={() => setVitesse(v)} style={stylePetitBouton(vitesse === v, '#334155')}>×{v}</button>)}

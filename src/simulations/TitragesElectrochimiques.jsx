@@ -63,7 +63,7 @@ export function SchemaElectro({ mode, x, deltaEmV = 100, lentMsg = null, dyn = n
         {/* Potentiel de Nernst sous le bécher */}
         <text x="160" y="295" textAnchor="middle" fontSize="12"
           fill={undef || lentMsg ? "#c0392b" : "#1a7a3a"} fontWeight={undef || lentMsg ? "bold" : "normal"}>
-          {lentMsg ? `⚠ ${lentMsg}` : undef ? <><Pic n="warn"/>Potentiel E mal défini !</> : "E ="}
+          {lentMsg ? <>{lentMsg}</> : undef ? <>Potentiel E mal défini !</> : "E ="}
         </text>
         {!undef && !lentMsg && (
           <text x="160" y="312" textAnchor="middle" fontSize="11" fill="#1a7a3a">

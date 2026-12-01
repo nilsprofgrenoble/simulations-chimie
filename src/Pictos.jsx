@@ -121,6 +121,27 @@ const ICONES_BASE = {
   table: C('<rect class="a" x="3" y="4" width="18" height="16" rx="2"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>'),
   x: C('<path d="M6 6l12 12M18 6L6 18"/>'),
   chat: C('<path class="a" d="M4 5h16v11H9l-5 4z"/><path d="M4 5h16v11H9l-5 4z"/>'),
+  stop: C('<rect class="a" x="6" y="6" width="12" height="12" rx="2"/><rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  pointer: C('<path class="a" d="M6 3l13 7-5.5 1.8L11 17.5z"/><path d="M6 3l13 7-5.5 1.8L11 17.5zM13.5 11.8L18 19"/>'),
+  clock: C('<circle class="a" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  tag: C('<path class="a" d="M3.5 4.5h8l9 9-8 8-9-9z"/><path d="M3.5 4.5h8l9 9-8 8-9-9z"/><circle cx="8" cy="9" r="1.2"/>'),
+  factory: C('<path class="a" d="M3 20V10l6 4v-4l6 4V6h4v14z" opacity=".6"/><path d="M3 20V10l6 4v-4l6 4V6h4v14zM3 20h16"/>'),
+  sun: C('<circle class="a" cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'),
+  city: C('<rect class="a" x="9" y="4" width="6" height="16" opacity=".6"/><path d="M3 20v-10h6M9 20V4h6v16M15 20v-7h6v7M2 20h20M11.5 8h1M11.5 12h1"/>'),
+  truck: C('<rect class="a" x="2.5" y="6" width="11" height="9" rx="1.5"/><path d="M2.5 15V7.5A1.5 1.5 0 0 1 4 6h8a1.5 1.5 0 0 1 1.5 1.5V15M13.5 9.5h4l3 3.5v2h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'),
+  plane: C('<path class="a" d="M21 4L3 11l6 2.5L11 20l3-5z"/><path d="M21 4L3 11l6 2.5L11 20l3-5zM9 13.5L21 4"/>'),
+  box: C('<path class="a" d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'),
+  ball: C('<circle class="a" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M3.5 9.5c4 1 13 1 17 0M3.5 14.5c4-1 13-1 17 0M12 3c-2.5 4-2.5 14 0 18"/>'),
+  upload: C('<path class="a" d="M4 15h16v4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4M12 14.5v-11M8 7.5l4-4 4 4"/>'),
+  menu: C('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  minus: C('<path d="M5 12h14"/>'),
+  help: C('<circle class="a" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".7" fill="currentColor"/>'),
+  heart: C('<path class="a" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'),
+  branch: C('<path d="M4 12h6c3 0 4-5 10-5M10 12c3 0 4 5 10 5"/><circle class="a" cx="4" cy="12" r="1.8"/><circle cx="4" cy="12" r="1.8"/>'),
+  shield: C('<path class="a" d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'),
+  mountain: C('<path class="a" d="M3 20l6-11 4 6 2-3 6 8z" opacity=".6"/><path d="M3 20l6-11 4 6 2-3 6 8z"/>'),
+  bell: C('<path class="a" d="M6 17v-6a6 6 0 0 1 12 0v6z"/><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),
+  headphones: C('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect class="a" x="3" y="14" width="4" height="6" rx="1.5"/><rect class="a" x="17" y="14" width="4" height="6" rx="1.5"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),
   empty: C('<circle cx="12" cy="12" r="9" opacity=".45"/>'),
 };
 // + les pictogrammes des pseudos (src/pictosPseudos.js)
@@ -128,6 +149,9 @@ const ICONES = { ...ICONES_PSEUDOS, ...ICONES_BASE };
 // Emoji → pictogramme. Les emojis absents de cette table restent affichés tels quels (migration progressive).
 const EMOJIS = {
   ...EMOJIS_PSEUDOS,
+  '❤': 'heart', '♥': 'heart', '🔀': 'branch', '🏹': 'arrow', '🛡': 'shield', '🛟': 'ring', '⛓': 'link', '⛰': 'mountain', '🛝': 'ruler', '🕹': 'gamepad', '🍯': 'drop', '🩺': 'wave', '🩻': 'wave', '🤿': 'gauge', '🔔': 'bell', '🥚': 'bricks', '🎧': 'headphones', '🎣': 'wave', '🪂': 'down', '🥣': 'drops', '📶': 'bars', '➿': 'refresh', '⬇': 'down', '➖': 'minus',
+  '🪵': 'tree', '🏕': 'bottle', '🥃': 'flask',
+  '⏹': 'stop', '🛑': 'stop', '👆': 'pointer', '🕐': 'clock', '🕒': 'clock', '🕗': 'clock', '🏷': 'tag', '🏭': 'factory', '☀': 'sun', '🌤': 'sun', '🌆': 'city', '🏙': 'city', '🚛': 'truck', '✈': 'plane', '🚆': 'wagon', '📦': 'box', '⚽': 'ball', '🏀': 'ball', '🎾': 'ball', '🏑': 'ball', '📤': 'upload', '☰': 'menu', '➖': 'minus', '❓': 'help', '☾': 'moon', '🌑': 'moon', '📍': 'pin', '🌐': 'globe', '👀': 'eye', '👓': 'eye', '👋': 'hand', '✋': 'hand', '🧑': 'user', '👤': 'user', '🧍': 'user', '👩': 'user', '👧': 'user', '👦': 'user', '🔸': 'diamond', '🥉': 'medal', '✦': 'star', '✖': 'x', '❚': 'pause', '➜': 'arrow', '🔨': 'wrench', '🚫': 'ko', '🔓': 'lock', '🔢': 'abacus', '🤖': 'gear', '☕': 'kettle', '📸': 'image', '🎞': 'image', '🏁': 'flag', '📖': 'book', '📓': 'book', '📒': 'book', '🗣': 'chat', '🤔': 'chat', '😕': 'chat', '🏫': 'temple', '☠': 'warn', '🧹': 'wrench',
   '⏸': 'pause', '⏵': 'play', '▶': 'play', '⏭': 'next',
   '⚗': 'flask', '🧪': 'testtube', '💊': 'pill', '⚡': 'bolt', '🔵': 'drop', '⚙': 'gear', '📈': 'chartup', '❄': 'snow', '💡': 'bulb', '📊': 'bars',
   '🌈': 'spectrum', '📐': 'ruler', '💉': 'syringe', '🔥': 'flame', '🧲': 'magnet', '🎨': 'palette', '📡': 'signal', '🎯': 'target', '🚰': 'tap',
@@ -162,10 +186,13 @@ export function Emo({ e, t, style }) {
   const nom = EMOJIS[normaliser(e)];
   return nom ? <Pic n={nom} t={t} style={style}/> : <>{e}</>;
 }
+// Texte sans emoji en tête (pour les <option> d'une liste déroulante, qui ne peuvent pas contenir de dessin).
+export const sansEmoji = (t) => String(t).replace(/^[^\p{L}\p{N}\s]+\s+/u, '');
 export const nomPicto = (e) => EMOJIS[normaliser(e)] || null;
 
 // Texte commençant par un emoji (ex. libellé de chapitre « ⚛️ Modéliser… ») : l'emoji connu devient un pictogramme.
-export function AvecPicto({ texte }) {
+export function AvecPicto({ texte, rendu }) {      // rendu : fonction optionnelle appliquée au texte (ex. mise en indices)
   const m = /^([^\p{L}\p{N}\s]+)\s+([\s\S]+)$/u.exec(texte || '');
-  return m && nomPicto(m[1]) ? <><Pic n={nomPicto(m[1])}/>{m[2]}</> : <>{texte}</>;
+  const f = (t) => (rendu ? rendu(t) : t);
+  return m && nomPicto(m[1]) ? <><Pic n={nomPicto(m[1])}/>{f(m[2])}</> : <>{f(texte)}</>;
 }

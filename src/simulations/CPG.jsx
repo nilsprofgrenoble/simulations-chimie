@@ -255,7 +255,7 @@ function Visu({ a, p, couleurs, hover, setHover, lancement, onLancer, anonyme })
   return (
     <div ref={cont}>
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={onLancer} style={styleBouton(true, VERT)}>▶ Injecter</button>
+        <button onClick={onLancer} style={styleBouton(true, VERT)}><Pic n="play"/> Injecter</button>
         <button onClick={() => { if (frac >= 1) { setFrac(0); setLecture(true); } else setLecture(l => !l); }} style={styleBouton(false)} aria-label={enCours ? 'Pause' : 'Lecture'}>{enCours ? <Pic n="pause" style={{ marginRight: 0 }}/> : <Pic n="play" style={{ marginRight: 0 }}/>}</button>
         <button onClick={() => { setLecture(false); setFrac(1); }} style={styleBouton(false)} title="Aller à la fin de l’analyse"><Pic n="next" style={{ marginRight: 0 }}/></button>
         <input type="range" min={0} max={1} step={0.001} value={frac} aria-label="Temps écoulé depuis l’injection"
@@ -805,9 +805,9 @@ export function SimulationCPG() {
   const visuel = (
     <div style={{ ...styleBoite, background: 'white', ...cadre('viz') }}>
       {a.nonElues.length > 0 && <div style={{ fontSize: 13.5, color: '#9a3412', background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
-        ⚠ {a.nonElues.map(m => m.nom).join(', ')} : ne sort pas de la colonne en moins de 200 min. Chauffez le four ou programmez une montée en température.</div>}
+        <Pic n="warn"/>{a.nonElues.map(m => m.nom).join(', ')} : ne sort pas de la colonne en moins de 200 min. Chauffez le four ou programmez une montée en température.</div>}
       {surcharge && !masque && <div style={{ fontSize: 13.5, color: '#9a3412', background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }}>
-        ⚠ Colonne saturée : trop de matière est entrée dans la colonne (environ {v(Math.max(...a.pics.map(m => m.masse)), 1)} µg par composé, pour une capacité de l’ordre de {v(a.cap, 1)} µg). Les pics se déforment (front avant étalé). Augmentez le rapport de division ou diminuez le volume injecté.</div>}
+        <Pic n="warn"/>Colonne saturée : trop de matière est entrée dans la colonne (environ {v(Math.max(...a.pics.map(m => m.masse)), 1)} µg par composé, pour une capacité de l’ordre de {v(a.cap, 1)} µg). Les pics se déforment (front avant étalé). Augmentez le rapport de division ou diminuez le volume injecté.</div>}
       {nbPics === 0 ? <div style={{ padding: '2rem', textAlign: 'center', fontSize: 14, color: KIT.txt2 }}>{a.nonElues.length ? 'Aucun composé ne sort de la colonne.' : 'Choisissez au moins un composé pour l’échantillon.'}</div>
         : masque ? <div style={{ padding: '2rem 1rem', textAlign: 'center', fontSize: 14, color: KIT.txt2, lineHeight: 1.6 }}><Pic n="lock"/>Le chromatogramme sera affiché après votre vérification : prédisez d’abord l’ordre de sortie.</div>
         : <Visu a={a} p={pEff} couleurs={couleurs} hover={hover} setHover={setHover} lancement={lancement} onLancer={injecter} anonyme={anonyme}/>}

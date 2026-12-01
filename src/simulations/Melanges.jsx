@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ARetenir, ExempleResolu, lireProgression, avecIndices, IndiceDefi } from "../commun";
 import { fr, LIQUIDES, COLORANTS, miscible, goutte, D_HUILE, SHA, shaEau, D_EAU } from "./solutionsModele";
-import { Pic } from "../Pictos";
+import { Pic, sansEmoji } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { FicheMisc, FicheRho, FicheSuperpose, FicheMelange, FicheSha, FicheBilanMel } from "./MelangesFiches";
 
@@ -25,7 +25,7 @@ const VERT = '#15803d', ORANGE = '#b45309';
 const COUL_LIQ = { eau: '#93c5fd', huile: '#fcd34d', alcool: '#e2e8f0' };
 const COUL_COL = { bleu: '#0072b2', rouge: '#d55e00' };
 const SEL = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
-const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>;
+const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{sansEmoji(l)}</option>)}</select></label>;
 const alea = l => l[Math.floor(Math.random() * l.length)];
 const nom = id => LIQUIDES[id].nom;
 
@@ -88,7 +88,7 @@ function Becher({ Ve, Va, masque, anim = null }) {
         <text x="262" y="116">Densité du mélange eau-alcool :</text>
         <text x="262" y="138" fontSize="15" fontWeight="800" fill="#0f766e">d = ({fr(Ve, 1)} × 1,0 + {fr(Va, 1)} × 0,8) / {fr(Vt, 1)} = {fr(g.dm, 3)}</text>
         <text x="262" y="162">Densité de l’huile : <tspan fontWeight="800">{fr(D_HUILE, 1)}</tspan></text>
-        {!masque && <text x="262" y="196" fontSize="15" fontWeight="800" fill={g.etat === 'suspendue' ? VERT : ORANGE}>{g.etat === 'suspendue' ? '✅ Goutte suspendue : d(mélange) = d(huile)' : g.etat === 'flotte' ? 'L’huile flotte : d(mélange) > d(huile)' : 'L’huile coule : d(mélange) < d(huile)'}</text>}
+        {!masque && <text x="262" y="196" fontSize="15" fontWeight="800" fill={g.etat === 'suspendue' ? VERT : ORANGE}>{g.etat === 'suspendue' ? 'Goutte suspendue : d(mélange) = d(huile)' : g.etat === 'flotte' ? 'L’huile flotte : d(mélange) > d(huile)' : 'L’huile coule : d(mélange) < d(huile)'}</text>}
         {!masque && g.etat === 'flotte' && <text x="262" y="216" fontSize="12.5" fill={KIT.txt2}>Trop d’eau : ajoutez de l’alcool.</text>}
         {!masque && g.etat === 'coule' && <text x="262" y="216" fontSize="12.5" fill={KIT.txt2}>Trop d’alcool : ajoutez de l’eau.</text>}
       </g>

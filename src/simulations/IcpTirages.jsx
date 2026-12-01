@@ -2,6 +2,7 @@
 import { styleBouton, KIT } from "../commun";
 import * as M from "./icpModele";
 import { TexteReserve } from './TexteReserve';
+import { Pic } from "../Pictos";
 
 const NB = ' ';
 const fmtProba = v => { const p = 100 * v; return (p >= 10 ? String(Math.round(p)) : p >= 1 ? p.toFixed(1).replace('.', ',') : p === 0 ? '0' : p.toPrecision(2).replace('.', ',')) + NB + '%'; };
@@ -15,7 +16,7 @@ export function PanneauScenariosIcp({ T, etat, courant, demo, prog, tir }) {
       {M.ECH.map((s, i) => { const r = M.raie(s), on = courant === i, choisi = demo?.sc === i; return (
         <button role="listitem" key={s} className={`ic-sc${on ? ' on' : ''}`} onClick={() => tir.jouerScenario(i)} aria-label={`Voir le scénario ${i + 1} : photon de ${r.nom}, ${Math.round(r.lam)} nanomètres`}
           style={{ display: 'grid', gridTemplateColumns: '22px minmax(0, 1fr) 52px 54px', gap: 4, alignItems: 'center', width: '100%', textAlign: 'left', cursor: 'pointer', padding: '5px 6px', margin: 0, borderTop: 'none', borderRight: 'none', borderBottom: `1px dashed ${KIT.bord}`, borderLeft: on ? '4px solid #be185d' : '4px solid transparent', background: on ? '#fce7f3' : choisi ? '#f1f5f9' : 'transparent', fontSize: 13.5, color: KIT.txt, fontFamily: 'inherit' }}>
-          <span aria-hidden="true" style={{ fontWeight: 700 }}>{on ? '◄' : '▶'}</span>
+          <span aria-hidden="true" style={{ fontWeight: 700 }}>{on ? '◄' : <><Pic n="play"/></>}</span>
           <span><strong>{i + 1}.</strong> {r.nom} <span style={{ color: KIT.txt2 }}>({Math.round(r.lam)}{NB}nm)</span></span>
           <span style={{ textAlign: 'right', fontFamily: 'monospace' }} title="probabilité prévue">{fmtProba(M.partRelative(s, T))}</span>
           <span style={{ textAlign: 'right', fontFamily: 'monospace', fontWeight: 700 }} title="obtenus">{etat.par[s] ?? 0}</span>

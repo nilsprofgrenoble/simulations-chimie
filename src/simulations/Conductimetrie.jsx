@@ -50,7 +50,7 @@ const EncartGrotthuss = () => {
   const p = { margin: '0 0 8px', fontSize: 15, lineHeight: 1.55, color: KIT.txt };
   return (<>
     <button type="button" data-grotthuss="1" onClick={() => setOuvert(true)} style={{ marginTop: 8, minHeight: 42, padding: '8px 14px', borderRadius: 10, border: '2px solid #7aa6d6', background: '#eaf2fb', color: '#0b4f94', fontWeight: 700, fontSize: 14.5, cursor: 'pointer', textAlign: 'left' }}>
-      🔍 Pourquoi λ(H₃O⁺) est-il si grand ?
+      <Pic n="search"/>Pourquoi λ(H₃O⁺) est-il si grand ?
     </button>
     {ouvert && createPortal(
       <div role="dialog" aria-modal="true" aria-label="Pourquoi λ(H₃O⁺) est-il si grand ?" onClick={e => { if (e.target === e.currentTarget) setOuvert(false); }} style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'rgba(15,23,42,0.7)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 8, overflowY: 'auto' }}>

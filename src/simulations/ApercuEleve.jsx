@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { catalogueDevoirs as catalogue } from "./catalogue";
 import { EspaceEleve } from "./EspaceEleve";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { rest, toutLire } from "../serveur";
 import { chapitresDe } from "../chapitres";
 
@@ -117,7 +117,7 @@ export function ApercuEleve({ naviguer, onFermer, classe, eleves = [], eleveInit
           </div>)}
         {source === 'fictif' ? (<>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0 4px' }}>
-            {PROFILS.map(x => <button key={x.id} onClick={() => setProfil(x.id)} style={stylePetitBouton(profil === x.id, '#1f7a72')}>{x.nom}</button>)}
+            {PROFILS.map(x => <button key={x.id} onClick={() => setProfil(x.id)} style={stylePetitBouton(profil === x.id, '#1f7a72')}><AvecPicto texte={x.nom}/></button>)}
           </div>
           <div style={{ fontSize: 13, color: KIT.txt2 }}>{p.aide} La vie de classe est montrée comme si elle était activée ; les boutons « Y aller » ouvrent les vrais exercices (rien n’est enregistré pour vous).{!reelPossible && ' Pour voir un vrai élève, la classe doit avoir au moins un élève.'}</div>
         </>) : (<>

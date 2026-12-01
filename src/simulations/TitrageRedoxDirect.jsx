@@ -251,7 +251,7 @@ export function SimulationTitrageRedoxDirect() {
   const commandes = (
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? '⏹ Fermer le robinet' : '▶ Ouvrir le robinet'}</button>
+        <button onClick={() => { setDeclare(null); setOuvert(o => !o); }} style={styleBouton(true, ouvert ? '#dc2626' : '#16a34a')}>{ouvert ? <><Pic n="stop"/>Fermer le robinet</> : <><Pic n="play"/>Ouvrir le robinet</>}</button>
         <button onClick={() => verser(1)} style={styleBouton(false)}>+ 1 mL</button>
         <button onClick={() => verser(0.1)} style={styleBouton(false)}>+ 0,1 mL</button>
         <button onClick={() => verser(M.V_GOUTTE)} style={styleBouton(false)}><Pic n="drop"/>1 goutte</button>
@@ -327,7 +327,7 @@ export function SimulationTitrageRedoxDirect() {
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : doser une eau oxygénée</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Un désinfectant du commerce, dont la concentration c<sub>0</sub> en eau oxygénée est cachée, a été <strong>dilué 10 fois</strong>. Vous dosez <strong>V<sub>A</sub> = 10,0 mL</strong> de la solution diluée avec du permanganate à <strong>c<sub>B</sub> = {fmtC(defi.cB)}</strong>, en milieu acide. <strong>1.</strong> Repérez l’équivalence goutte à goutte. <strong>2.</strong> Calculez c<sub>0</sub>, avec 3 chiffres significatifs.</div>
         <IndiceDefi cache={false}>n(MnO₄⁻) = c<sub>B</sub> × V<sub>E</sub> (mmol, avec V<sub>E</sub> en mL) ; n(H₂O₂) = 5/2 × n(MnO₄⁻) ; c<sub>A</sub> = {avecIndices('frac(n(H₂O₂)|V_A)')} ; c<sub>0</sub> = 10 × c<sub>A</sub>.</IndiceDefi>
-        <div style={{ ...lbl, margin: '8px 0 0', fontWeight: 700, color: defi.Vmes != null ? '#15803d' : KIT.txt2 }}>{defi.Vmes != null ? `✅ Équivalence repérée : V_E = ${fmt(defi.Vmes, 2)} mL` : 'Équivalence pas encore repérée (utilisez les commandes sous le schéma).'}</div>
+        <div style={{ ...lbl, margin: '8px 0 0', fontWeight: 700, color: defi.Vmes != null ? '#15803d' : KIT.txt2 }}>{defi.Vmes != null ? <><Pic n="ok"/>Équivalence repérée : V_E = {fmt(defi.Vmes, 2)} mL</> : 'Équivalence pas encore repérée (utilisez les commandes sous le schéma).'}</div>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : calculer à partir de V<sub>E</sub></div>
         <div style={{ ...lbl, marginBottom: 8 }}>On dose <strong>V<sub>A</sub> = {fmt(defi.VA, 1)} mL</strong> d’une eau oxygénée diluée <strong>{defi.dil} fois</strong> avec du permanganate à <strong>c<sub>B</sub> = {fmtC(defi.cB)}</strong>, en milieu acide. La teinte rose persiste après avoir versé <strong>V<sub>E</sub> = {fmt(defi.Ve, 1)} mL</strong>. Quel est le <strong>titre massique</strong> de l’eau oxygénée du commerce, en g/L (3 chiffres significatifs) ? On donne M(H₂O₂) = 34,0 g/mol.</div>

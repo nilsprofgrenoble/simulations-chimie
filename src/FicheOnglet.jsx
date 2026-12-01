@@ -47,7 +47,7 @@ function FenetreFiche({ simId, debloquee, onFermer, onParcours }) {
         {cartes !== null && cartes.length > 0 && !debloquee && (
           <div>
             <p style={{ margin: '10px 0 6px', fontSize: 14.5, color: '#0f172a', lineHeight: 1.5 }}>
-              🔒 Cette fiche se débloque quand tu <b>termines le parcours guidé</b> (ou réussis le défi). Elle contient {cartes.length} point{cartes.length > 1 ? 's' : ''} à retenir :
+              <Pic n="lock"/>Cette fiche se débloque quand tu <b>termines le parcours guidé</b> (ou réussis le défi). Elle contient {cartes.length} point{cartes.length > 1 ? 's' : ''} à retenir :
             </p>
             <ol style={{ margin: '0 0 12px', paddingLeft: 22, color: '#334155', fontSize: 14.5, lineHeight: 1.6 }}>
               {cartes.map(c => <li key={c.cle}>{c.etape || 'À retenir'}</li>)}
@@ -91,7 +91,7 @@ export function OngletFiche({ simId, styleBouton }) {
   return (
     <>
       <button onClick={() => setOuverte(true)} data-onglet-fiche title={debloquee ? 'La fiche de révision de cette simulation' : 'Fiche de révision : se débloque quand tu termines le parcours guidé'}
-        style={styleBouton}>{debloquee ? <Pic n="clipboard"/> : '🔒 '}Fiche</button>
+        style={styleBouton}>{debloquee ? <Pic n="clipboard"/> : <Pic n="lock"/>}Fiche</button>
       {ouverte && <FenetreFiche simId={simId} debloquee={debloquee} onFermer={() => setOuverte(false)} onParcours={() => { setOuverte(false); versParcours(); }} />}
     </>);
 }

@@ -331,7 +331,7 @@ export function SimulationMecanismesTG() {
         <select value={ex.meca} onChange={e => setEx({ ...ex, meca: e.target.value, k: 0 })} style={menu}>{M.MECANISMES.map(m => <option key={m.id} value={m.id}>{m.titre}</option>)}</select></label>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <button type="button" onClick={() => setEx(s => ({ ...s, k: Math.max(0, s.k - 1) }))} disabled={ex.k === 0} style={{ ...stylePetitBouton(false), minHeight: 40, opacity: ex.k === 0 ? 0.5 : 1 }}>◀ Acte précédent</button>
-        <button type="button" onClick={() => setEx(s => ({ ...s, k: Math.min(mecaEx.actes.length - 1, s.k + 1) }))} disabled={ex.k >= mecaEx.actes.length - 1} style={{ ...stylePetitBouton(true, '#0284c7'), minHeight: 40, opacity: ex.k >= mecaEx.actes.length - 1 ? 0.5 : 1 }}>Acte suivant ▶</button>
+        <button type="button" onClick={() => setEx(s => ({ ...s, k: Math.min(mecaEx.actes.length - 1, s.k + 1) }))} disabled={ex.k >= mecaEx.actes.length - 1} style={{ ...stylePetitBouton(true, '#0284c7'), minHeight: 40, opacity: ex.k >= mecaEx.actes.length - 1 ? 0.5 : 1 }}>Acte suivant <Pic n="play"/></button>
         <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Acte {Math.min(ex.k, mecaEx.actes.length - 1) + 1} sur {mecaEx.actes.length}</span>
       </div>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: KIT.txt, minHeight: 40 }}><input type="checkbox" checked={ex.fleches} onChange={e => setEx({ ...ex, fleches: e.target.checked })}/> Montrer les flèches courbes</label>

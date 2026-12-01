@@ -5,7 +5,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { fr, ctn, ldr, lampeI, fonctionnementLampe, regression } from "./elecModele";
 import { BLEU, VERMILLON, VIOLET, alea, usePhase } from "./elecOutils";
 import { Curseur, VoletDefiGen, Fil, Pile, Mesure, Graphe } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheCaract, FicheOhm, FicheLampe, FicheFonct, FicheEtalon, FicheBilanOhm } from "./LoiOhmFiches";
 
 // ====================================================
@@ -143,7 +143,7 @@ export function SimulationLoiOhm() {
     { id: 'loi', titre: 'La loi d’Ohm : U = R × I', depart: () => voir('ohm', { inconnu: false, R: 100, U: 6 }),
       retenirTitre: 'À RETENIR : LA CARACTÉRISTIQUE',
       retenir: <FicheCaract/>,
-      texte: <>Le coefficient de proportionnalité est la résistance : <strong>U = R × I</strong> (loi d’Ohm), avec U en <strong>volts</strong>, I en <strong>ampères</strong>, R en <strong>ohms</strong>. Donc R = {avecIndices('frac(U|I)')}. ⚠️ Pensez à convertir les mA en A !
+      texte: <>Le coefficient de proportionnalité est la résistance : <strong>U = R × I</strong> (loi d’Ohm), avec U en <strong>volts</strong>, I en <strong>ampères</strong>, R en <strong>ohms</strong>. Donc R = {avecIndices('frac(U|I)')}. <Pic n="warn"/>Pensez à convertir les mA en A !
         <ExempleResolu>U = 6,0 V et I = 60 mA = 0,060 A : R = {avecIndices('frac(U|I)')} = {avecIndices('frac(6,0|0,060)')} = <strong>100 Ω</strong>.</ExempleResolu></>,
       tache: { type: 'num', q: 'On mesure U = 9,0 V et I = 45 mA. Quelle est la résistance R (en Ω) ?', unite: 'Ω', vrai: 200, tol: 0.02, affiche: x => String(x), pieges: [[0.2, 'Tu as oublié de convertir : I = 45 mA = 0,045 A.'], [5, 'Tu as divisé à l’envers. La résistance est R = frac(U|I) : on divise la tension U par l’intensité I.'], [9 * 45, 'Tu as multiplié. La résistance est R = frac(U|I) : on divise U par I (avec I en ampères).']],
         calcul: () => [
@@ -288,7 +288,7 @@ plt.show()`;
   const atelierCapteur = (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}><span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Capteur :</span>
-        {[['ctn', '🌡️ thermistance (température)'], ['ldr', '☀️ photorésistance (lumière)']].map(([k, l]) => <button key={k} onClick={() => setK(o => ({ ...o, cap: k }))} style={stylePetitBouton(K.cap === k, '#7b2d8e')}>{l}</button>)}</div>
+        {[['ctn', '🌡️ thermistance (température)'], ['ldr', '☀️ photorésistance (lumière)']].map(([k, l]) => <button key={k} onClick={() => setK(o => ({ ...o, cap: k }))} style={stylePetitBouton(K.cap === k, '#7b2d8e')}><AvecPicto texte={l}/></button>)}</div>
       <Montage dip={K.cap} U={E_CAPTEUR} I={IK} ph={ph} th={K.th} lux={K.lux}/>
       <div style={{ marginTop: 8 }}>{K.cap === 'ctn'
         ? <Curseur nom="Température θ" val={K.th} min={0} max={80} pas={5} set={v => setK(k => ({ ...k, th: v }))} unite=" °C"/>
@@ -322,7 +322,7 @@ plt.show()`;
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['ohm', '📏 Résistor et loi d’Ohm'], ['dipoles', '💡 Résistor ou lampe ?'], ['capteur', '🌡️ Capteurs résistifs'], ['fonct', '🎯 Point de fonctionnement']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>
+        {[['ohm', '📏 Résistor et loi d’Ohm'], ['dipoles', '💡 Résistor ou lampe ?'], ['capteur', '🌡️ Capteurs résistifs'], ['fonct', '🎯 Point de fonctionnement']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>
       {atelier === 'ohm' && atelierOhm}{atelier === 'dipoles' && atelierDip}{atelier === 'capteur' && atelierCapteur}{atelier === 'fonct' && atelierFonct}
     </div>);
   const aEssayer = (

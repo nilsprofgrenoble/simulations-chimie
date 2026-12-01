@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useCallback } from "react";
 import { KIT, styleBoite, Section, Curseur } from "../commun";
 import { trajet, M_EAU, T0 } from "./formesTrajet";
 import { COL, nbf, J, imageA, Seg, useEtroit, useLecture, coordSvg, StyleAnim, DefsAnim, GrapheTemps, BarreLecture, Chips } from "./exploAnim";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  Exploration animée de la simulation 244 (formes d'énergie stockée).
@@ -167,7 +168,7 @@ export function FormesExplore() {
       </div>}
 
       <div role="status" aria-live="polite" style={{ minHeight: 44, margin: '10px auto 0', maxWidth: 920, fontSize: 15, lineHeight: 1.5, fontWeight: L.fin ? 700 : 400, color: L.fin ? '#15803d' : KIT.txt2 }}>{message}</div>
-      <BarreLecture L={L} tFin={tr.tFin} libelle={p.sit === 'chute' ? '▶ Lâcher' : p.sit === 'glisse' ? '▶ Lancer' : '▶ Chauffer'}/>
+      <BarreLecture L={L} tFin={tr.tFin} libelle={p.sit === 'chute' ? <><Pic n="play"/>Lâcher</> : p.sit === 'glisse' ? <><Pic n="play"/>Lancer</> : <><Pic n="play"/>Chauffer</>}/>
       <div className="xa-ctrl" style={{ maxWidth: 920, margin: '10px auto 0', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
         {p.sit === 'chute' && <Seg label="Masse de la bille" valeur={p.m} onChange={v => regler({ m: v })} options={[[0.2, '0,2 kg'], [0.5, '0,5 kg'], [1, '1 kg']]}/>}
         {p.sit === 'glisse' && <Seg label="Masse du bloc" valeur={p.m} onChange={v => regler({ m: v })} options={[[1, '1 kg'], [2, '2 kg'], [3, '3 kg']]}/>}

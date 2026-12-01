@@ -245,7 +245,7 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
           ))}
           {organeInfo && (
             <text x="210" y="300" textAnchor="middle" fontSize="11" fill={ORANGE_GUIDE} fontWeight="700">
-              ℹ {FICHES[organeInfo].titre} — voir la fiche sous le schéma
+              {FICHES[organeInfo].titre} — voir la fiche sous le schéma
             </text>
           )}
           {montrerEnergies && <>
@@ -264,7 +264,7 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
       {/* Fiche de l'organe survolé ou cliqué (reformulation du cours) */}
       {organeInfo && (
         <div style={{ marginTop: 8, padding: '8px 12px', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 10 }}>
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginBottom: 2 }}>ℹ {FICHES[organeInfo].titre}</div>
+          <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginBottom: 2 }}><Pic n="info"/> {FICHES[organeInfo].titre}</div>
           <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.55 }}>{avecIndices(FICHES[organeInfo].texte)}</div>
         </div>
       )}
@@ -320,7 +320,7 @@ function Commandes({ machine, tc, tf, w, set }) {
       <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
         {['pac', 'frigo'].map(k => (
           <button key={k} onClick={() => set('machine', k)} style={stylePetitBouton(machine === k, k === 'pac' ? '#dc2626' : '#0284c7')}>
-            {k === 'pac' ? '♨ Pompe à chaleur' : '❄ Machine frigorifique'}
+            {k === 'pac' ? <><Pic n="steam"/>Pompe à chaleur</> : <><Pic n="snow"/>Machine frigorifique</>}
           </button>
         ))}
       </div>

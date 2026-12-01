@@ -4,6 +4,7 @@ import * as C from "./combustionModele";
 import { COL, COL_LIAISON, COL_ATOME, bornes, ESPECES, moleculeDe, nbm } from "./combustionDessin";
 import { KIT } from "../commun";
 import { Fleche } from "./combustionFleche";
+import { Emo } from "../Pictos";
 
 const NB = ' ';
 const W = 340;
@@ -157,7 +158,7 @@ export function SceneCorps() {
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
       {CORPS.map(([e, n, d]) => (
         <div key={n} style={{ background: 'white', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '8px 10px', display: 'flex', gap: 8, alignItems: 'center' }}>
-          <span style={{ fontSize: 26 }} aria-hidden="true">{e}</span>
+          <span style={{ fontSize: 26 }} aria-hidden="true"><Emo e={e}/></span>
           <span style={{ fontSize: 14, lineHeight: 1.35, color: KIT.txt }}><strong>{n}</strong><br /><span style={{ color: KIT.txt2 }}>{d}</span></span>
         </div>))}
     </div>);

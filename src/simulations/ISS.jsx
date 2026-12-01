@@ -3,7 +3,7 @@ import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suiv
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, avecIndices, IndiceDefi } from "../commun";
 import { fr, R_KM, gAlt, G0, vOrb, periode, typeOrbite, depart, pas, trajectoire } from "./issModele";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { Schema, Fl, T, TV, TL, GRIS, NOIR } from "./Travail";
 
 // ====================================================
@@ -389,7 +389,7 @@ export function SimulationISS() {
         {montreVit && <label style={{ fontSize: 13.5, fontWeight: 600, display: 'block' }}>Vitesse de lancement : <strong>{fr(v, 2)} km/s</strong>
           <input type="range" min="0" max={vMax} step="0.01" value={Math.min(v, vMax)} aria-label="Vitesse" onChange={e => { setV(+e.target.value); arreter(); }} style={{ width: '100%' }}/></label>}</div>}
       {montreLancer && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-        <button onClick={lancer} style={styleBouton(true, '#16a34a')}>▶ Lancer</button><button onClick={arreter} style={styleBouton(false)}>⏹ Remettre</button>
+        <button onClick={lancer} style={styleBouton(true, '#16a34a')}><Pic n="play"/> Lancer</button><button onClick={arreter} style={styleBouton(false)}><Pic n="stop"/> Remettre</button>
         <span style={{ fontSize: 14, color: KIT.txt }}>{enDefi && defi.type === 'orbite' ? '' : montreRes && <>Résultat : <strong>{tyo.type === 'circulaire' ? 'orbite circulaire' : tyo.type === 'impact' ? 'retombe sur la Terre' : tyo.type === 'ellipse' ? 'orbite allongée (ellipse)' : 'quitte la Terre'}</strong></>}</span></div>}
       {(!enGuide || etapeId !== 'question') && <div style={{ marginTop: 4, fontSize: 14.5, color: KIT.txt, lineHeight: 1.6 }}>À {h} km : g = <strong>{fr(gAlt(h), 2)} N/kg</strong> (au sol {fr(G0, 2)} N/kg)
         {!enGuide && !(enDefi && defi.type === 'orbite') && <> · vitesse d’une orbite circulaire : <strong>{km(vOrb(h))}</strong> · un tour : <strong>{fr(periode(h) / 60, 0)} min</strong></>}</div>}
@@ -406,14 +406,14 @@ export function SimulationISS() {
           <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2, fontWeight: 400 }}>Lâchée sans vitesse, ou lancée vers la droite.</span>
           <select value={cab.lance ? 'lancee' : 'lachee'} onChange={e => setCab(c => ({ ...c, lance: e.target.value === 'lancee', t: 0, enCours: false }))} aria-label="Balle" style={sel}><option value="lachee">lâchée</option><option value="lancee">lancée vers la droite</option></select></label></div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-        <button onClick={experience} style={styleBouton(true, '#16a34a')}>▶ Lancer l’expérience</button><button onClick={remettre} style={styleBouton(false)}>↺ Remettre</button>
+        <button onClick={experience} style={styleBouton(true, '#16a34a')}><Pic n="play"/> Lancer l’expérience</button><button onClick={remettre} style={styleBouton(false)}>↺ Remettre</button>
         {montreVue && <button onClick={() => { setVueCabine(v => !v); marque('vue'); }} style={stylePetitBouton(vueCabine, '#7c3aed')}>{vueCabine ? '☑' : '☐'} vue depuis la cabine (référentiel de la cabine)</button>}</div>
     </div>);
   const planche = (
     <div style={styleBoite}>
       {enExplore && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['orbite', '🌍 L’orbite (canon de Newton)'], ['cabine', '🧑‍🚀 Dans la cabine']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>}
+        {[['orbite', '🌍 L’orbite (canon de Newton)'], ['cabine', '🧑‍🚀 Dans la cabine']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>}
       {atelier === 'orbite' ? OrbitePanel : CabinePanel}
     </div>);
   const aEssayer = (

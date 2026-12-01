@@ -1096,7 +1096,7 @@ export function PeintureExploration({ plotlyReady }) {
             <button onClick={()=>setShowFormules(true)}
               title="Afficher les formules"
               style={{background:'none',border:'none',cursor:'pointer',fontSize:15,
-                color:'#a855f7',padding:0}}>❓</button>
+                color:'#a855f7',padding:0}}><Pic n="help"/></button>
           </div>
 
           {/* ES */}
@@ -1132,7 +1132,7 @@ export function PeintureExploration({ plotlyReady }) {
       <div style={{background:aspectBg,border:`1.5px solid ${aspectColor}`,
         borderRadius:12,padding:'12px 16px',marginBottom:14}}>
         <div style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-          <div style={{fontSize:32}}>{props.aspect==='brillant'?'✨':props.aspect==='mat'?'🪨':'🔆'}</div>
+          <div style={{fontSize:32}}><Pic n={props.aspect==='brillant'?'star':props.aspect==='mat'?'cube':'sun'} t={32}/></div>
           <div style={{flex:1}}>
             <div style={{fontWeight:700,fontSize:15,color:aspectColor}}>
               Film {props.aspect.toUpperCase()} — λ = {props.lambda}
@@ -1181,7 +1181,7 @@ export function PeintureExploration({ plotlyReady }) {
               cursor:'pointer',color:'var(--color-text-secondary)'}}>
               <input type="checkbox" checked={showRayons}
                 onChange={e=>setShowRayons(e.target.checked)}/>
-              ☀️ Tracer les rayons lumineux
+              <Pic n="sun"/>Tracer les rayons lumineux
             </label>
           )}
           {Math.round(progress*100) < 100 && showRayons && setShowRayons(false)}
@@ -1233,7 +1233,7 @@ export function PeintureExploration({ plotlyReady }) {
             L'agent de coalescence abaisse temporairement la TMFF, puis s'évapore : c'est un COV.
           </div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:6}}>
-            <button onClick={() => { setProgFilm(0); setAnimFilm(true); }} style={{padding:'6px 16px',borderRadius:8,border:'none',cursor:'pointer',fontSize:12,fontWeight:600,background:'#2563eb',color:'white'}}>▶ Lancer le séchage</button>
+            <button onClick={() => { setProgFilm(0); setAnimFilm(true); }} style={{padding:'6px 16px',borderRadius:8,border:'none',cursor:'pointer',fontSize:12,fontWeight:600,background:'#2563eb',color:'white'}}><Pic n="play"/> Lancer le séchage</button>
           </div>
           {isFinite(tmffPeinture)
             ? <>
@@ -1244,7 +1244,7 @@ export function PeintureExploration({ plotlyReady }) {
               </>
             : <div style={{fontSize:13,color:'#b45309'}}>Renseignez la TMFF de la résine dans sa fiche <Pic n="search"/>.</div>}
           <Curseur nom="Température d'application T" valeur={T} onChange={setT} min={0} max={35} pas={1} unite="°C" couleur="#0f766e"/>
-          <LigneMesure nom="TMFF de la résine (fiche 🔍 du liant)" valeur={isFinite(tmffResine) ? `${fmt(tmffResine, 0)} °C` : '—'}/>
+          <LigneMesure nom="TMFF de la résine (fiche du liant)" valeur={isFinite(tmffResine) ? `${fmt(tmffResine, 0)} °C` : '—'}/>
           <LigneMesure nom="Agent de coalescence / polymère sec" valeur={`${fmt(pctCoal, 1)} %`}/>
           <LigneMesure nom="TMFF estimée de la peinture" valeur={!isFinite(tmffPeinture) ? '—' : tmffPeinture < 0 ? 'inférieure à 0 °C' : `${fmt(tmffPeinture, 0)} °C`} couleur={T >= tmffPeinture ? '#15803d' : '#b91c1c'}/>
           <LigneMesure nom="COV (agents de coalescence, par litre de peinture)" valeur={isFinite(COV) ? `${fmt(COV, 0)} g/L` : `non calculable (densité manquante : ${densiteManquante.join(', ')})`} couleur={COV < 30 ? '#15803d' : '#b45309'}/>
@@ -1253,7 +1253,7 @@ export function PeintureExploration({ plotlyReady }) {
           <Curseur nom="Hypothèse : abaissement de la TMFF par % de coalescent" valeur={efficacite} onChange={setEfficacite} min={0.5} max={5} pas={0.5} unite="°C" decimales={1} couleur="#7c3aed"/>
           <div style={{fontSize:12,color:KIT.txt2,lineHeight:1.5}}>
             Hypothèses : l'abaissement de la TMFF est supposé proportionnel à la teneur en coalescent (en % du polymère sec) ; l'efficacité réelle dépend du couple
-            résine-coalescent et se mesure au banc TMFF (ISO 2115). Seuls les additifs cochés « agent de coalescence » dans leur fiche 🔍 sont comptés dans les COV.
+            résine-coalescent et se mesure au banc TMFF (ISO 2115). Seuls les additifs cochés « agent de coalescence » dans leur fiche <Pic n="search"/> sont comptés dans les COV.
             Avec plusieurs liants, on prend la moyenne de leurs TMFF pondérée par leur masse sèche.
           </div>
         </Section>

@@ -4,7 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { fr, E_CHARGE, deriveVitesse } from "./elecModele";
 import { BLEU, VERMILLON, GRIS, alea, usePhase } from "./elecOutils";
 import { Curseur, VoletDefiGen, Fil } from "./elecCommun";
-import { Pic } from "../Pictos";
+import { Pic, AvecPicto } from "../Pictos";
 import { FicheMetal, FicheSolution, FicheDebit, FicheElectrons, FicheBatterie, FicheVitesse } from "./DebitChargesFiches";
 
 // ====================================================
@@ -261,7 +261,7 @@ export function SimulationDebitCharges() {
     <div>
       <Electrolyte actif={S.actif} ph={ph}/>
       <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button onClick={() => { setS(s => ({ actif: !s.actif })); setVu(v => ({ ...v, sol: true })); }} style={styleBouton(true, '#16a34a')}>{S.actif ? '⏹ Débrancher le générateur' : <><Pic n="plug"/>Brancher le générateur</>}</button>
+        <button onClick={() => { setS(s => ({ actif: !s.actif })); setVu(v => ({ ...v, sol: true })); }} style={styleBouton(true, '#16a34a')}>{S.actif ? <><Pic n="stop"/>Débrancher le générateur</> : <><Pic n="plug"/>Brancher le générateur</>}</button>
         <span style={{ fontSize: 14, color: KIT.txt }}>{S.actif ? 'Mouvement ordonné : cations vers la borne −, anions vers la borne +.' : 'Sans générateur : mouvement désordonné, pas de courant.'}</span></div>
     </div>);
   const atelierBat = (
@@ -282,7 +282,7 @@ export function SimulationDebitCharges() {
     <div style={styleBoite}>
       {!enGuide && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['fil', '🧵 Un fil de cuivre'], ['solution', '🧪 Une solution ionique'], ['batterie', '🔋 Une batterie']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}>{l}</button>)}</div>}
+        {[['fil', '🧵 Un fil de cuivre'], ['solution', '🧪 Une solution ionique'], ['batterie', '🔋 Une batterie']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>}
       {atelier === 'fil' && atelierFil}{atelier === 'solution' && atelierSol}{atelier === 'batterie' && atelierBat}
     </div>);
   const aEssayer = (

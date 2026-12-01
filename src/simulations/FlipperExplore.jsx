@@ -240,7 +240,7 @@ export function FlipperExplore() {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {joue
             ? <button type="button" onClick={() => setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
-            : <button type="button" onClick={demarrer} disabled={p.v0 <= 0} style={styleBouton(true, '#0369a1')}>{fin ? '↻ Rejouer' : '▶ Tirer'}</button>}
+            : <button type="button" onClick={demarrer} disabled={p.v0 <= 0} style={styleBouton(true, '#0369a1')}>{fin ? '↻ Rejouer' : <><Pic n="play"/>Tirer</>}</button>}
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Instant : {nbf(t, 2)} s</span>

@@ -3,7 +3,7 @@ import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suiv
 import { Frac, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, ARetenir, Formule, ExempleResolu, Curseur, lireProgression, IndiceDefi, avecIndices } from "../commun";
 import { scene, ORDRE_SCENES, echantillonner, caracteriser, ecartPoint, ecartAttendu, meilleurDt, norme, angle } from "./mvtRefModele";
-import { Pic } from "../Pictos";
+import { Pic, Emo } from "../Pictos";
 import { FicheTrajectoire, FicheEcarts, FicheRef, FicheVitesse } from "./MouvementReferentielFiches";
 
 // ====================================================
@@ -43,19 +43,19 @@ function initScene(id, extra = {}) {
   };
 }
 const AFF0 = { v: false, ve: false, dv: false, org: false, sys: true };
-const ICO_OBJ = { bille: '🔵', colis: '📦', avion: '✈️', A: '🚛', B: '🚗' };
-const ICO_FRAME = { wagon: { mobile: '🚃' }, avion: { mobile: '✈️' }, deux: { A: '🚛', B: '🚗' }, freinage: { mobile: '🚆' } };
-const icoF = (S, fid) => (ICO_FRAME[S.id] || {})[fid] ?? (fid === 'sol' ? '📍' : '');
-// Les émojis 🚛 et 🚗 regardent vers la gauche : on les retourne pour que l'avant soit à droite (sens de la marche, x croissant)
-const REGARDE_A_GAUCHE = ['🚛', '🚗'];
-function IcoSvg({ x, y, ico, size, anchor = 'middle', sens = 1 }) {      // sens : +1 le mobile va vers la droite, −1 vers la gauche
+const ICO_OBJ = { bille: 'dot', colis: 'box', avion: 'plane', A: 'truck', B: 'car' };
+const ICO_FRAME = { wagon: { mobile: 'wagon' }, avion: { mobile: 'plane' }, deux: { A: 'truck', B: 'car' }, freinage: { mobile: 'wagon' } };
+const icoF = (S, fid) => (ICO_FRAME[S.id] || {})[fid] ?? (fid === 'sol' ? 'pin' : '');
+// Pictogrammes dessinés dans le SVG ; le camion et la voiture sont dessinés face à droite (sens de la marche, x croissant) : on les retourne si le mobile va vers la gauche
+const FACE_A_DROITE = ['truck', 'car', 'plane', 'wagon'];
+function IcoSvg({ x, y, ico, size, sens = 1 }) {      // sens : +1 le mobile va vers la droite, −1 vers la gauche
   if (!ico) return null;
-  return REGARDE_A_GAUCHE.includes(ico) && sens >= 0
-    ? <text transform={`translate(${x},${y}) scale(-1,1)`} textAnchor={anchor} fontSize={size}>{ico}</text>
-    : <text x={x} y={y} textAnchor={anchor} fontSize={size}>{ico}</text>;
+  const t = +size;
+  return <use href={`#i-${ico}`} className="ic" x={-t / 2} y={-t * 0.85} width={t} height={t}
+    transform={`translate(${x},${y})${FACE_A_DROITE.includes(ico) && sens < 0 ? ' scale(-1,1)' : ''}`} style={{ color: '#334155' }}/>;
 }
 function IcoTxt({ ico }) {
-  return REGARDE_A_GAUCHE.includes(ico) ? <span style={{ display: 'inline-block', transform: 'scaleX(-1)' }}>{ico}</span> : <>{ico}</>;
+  return ico ? <Pic n={ico}/> : null;
 }
 const maj1 = t => t.charAt(0).toUpperCase() + t.slice(1);
 const N_CORE = 7;      // les 7 premières étapes du parcours (affichage simple) ; les suivantes : « pour aller plus loin »
@@ -245,7 +245,7 @@ function VoletDefi({ defi, setDefi, changerType, dtChoisi }) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'vitesse' && <>
-        <div style={txt}><Pic n="target"/>Deux véhicules roulent en ligne droite à vitesse constante dans le référentiel de la route : <strong>A est le camion <IcoTxt ico="🚛"/></strong> et <strong>B est la voiture <IcoTxt ico="🚗"/></strong> (leurs vitesses sont inconnues).
+        <div style={txt}><Pic n="target"/>Deux véhicules roulent en ligne droite à vitesse constante dans le référentiel de la route : <strong>A est le camion <IcoTxt ico="truck"/></strong> et <strong>B est la voiture <IcoTxt ico="car"/></strong> (leurs vitesses sont inconnues).
           On cherche <strong>la vitesse de B vue depuis A</strong> : comme si on était assis dans le camion, qu’on se considère immobile et qu’on regarde la voiture.</div>
         <div style={txt}><strong>Valeur algébrique :</strong> on choisit un sens positif, <strong>vers la droite</strong>. Un véhicule qui va vers la droite a une vitesse positive ; vers la gauche, une vitesse <strong>négative</strong>. Le signe indique donc le sens.</div>
         <div style={txt}><strong>Comment faire :</strong> dans « Réglages », appuyez sur <strong>A</strong> puis sur <strong>B</strong> (« Mesures pour ») et lisez dans le tableau « Mesures » la <em>vitesse algébrique</em> de chacun, dans le référentiel de la route. Calculez ensuite v<Ind>B/A</Ind> = v<Ind>B</Ind> − v<Ind>A</Ind>.</div>
@@ -511,11 +511,11 @@ export function SimulationMouvementReferentiel() {
   const panneaux = (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 10px', marginBottom: 8, fontSize: 14.5, lineHeight: 1.55, color: KIT.txt }}>
-        <strong>{S.icone} {S.titre}.</strong> {legende}
+        <strong><Emo e={S.icone}/> {S.titre}.</strong> {legende}
         <div style={{ marginTop: 4 }}>On suit : {visObjs.map((o, k) => <span key={o.id} style={{ marginRight: 10, whiteSpace: 'nowrap' }}>{k > 0 && ' '}<span style={{ fontSize: 18, color: o.col }}>{ICO_OBJ[o.id] ? <IcoTxt ico={ICO_OBJ[o.id]}/> : '●'}</span> <strong>{o.nom}</strong></span>)}
           {' '}· <span style={{ whiteSpace: 'nowrap' }}>{S.frames.length > 1 ? 'Référentiel affiché : ' : 'Référentiel : '}<strong>{frames.map(f => S.frames.find(x => x.id === f).nom).join(' et ')}</strong></span></div>
       </div>
-      <div style={{ marginBottom: 8 }}><button onClick={() => { setAnim(0); setAnimKey(k => k + 1); }} style={styleBouton(true, '#4338ca')}>▶ Revoir le mouvement, photo après photo</button></div>
+      <div style={{ marginBottom: 8 }}><button onClick={() => { setAnim(0); setAnimKey(k => k + 1); }} style={styleBouton(true, '#4338ca')}><Pic n="play"/> Revoir le mouvement, photo après photo</button></div>
       <div className="mr-pan">
         {frames.map((fid, k) => <div key={fid + k}>
           <Panneau S={S} fid={fid} data={data[k]} visObjs={visObjs} aff={aff} i={i} sv={sv} sel={sel} jusqua={jusqua} simple={compact} titre={`Vu depuis ${S.frames.find(f => f.id === fid).nom}`}/>
@@ -572,7 +572,7 @@ export function SimulationMouvementReferentiel() {
       {!enDefi && <>
         <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Situation</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-          {ORDRE_SCENES.map(id => { const Sc = scene(id); return <button key={id} onClick={() => go(id)} style={stylePetitBouton(ex.scene === id, VIOLET)}>{Sc.icone} {Sc.court}</button>; })}</div>
+          {ORDRE_SCENES.map(id => { const Sc = scene(id); return <button key={id} onClick={() => go(id)} style={stylePetitBouton(ex.scene === id, VIOLET)}><Emo e={Sc.icone}/> {Sc.court}</button>; })}</div>
         {S.id === 'deux' && <>
           <Curseur nom="Vitesse de A (route)" valeur={ex.vA} onChange={x => maj({ vA: x })} min={-30} max={30} pas={5} unite="m/s" couleur="#c2410c"/>
           <Curseur nom="Vitesse de B (route)" valeur={ex.vB} onChange={x => maj({ vB: x })} min={-30} max={30} pas={5} unite="m/s" couleur={BLEU}/></>}
@@ -611,7 +611,7 @@ export function SimulationMouvementReferentiel() {
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 8 }}>Réglages</div>
       {etiq('1. Choisissez une situation')}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-        {ORDRE_SCENES.filter(id => !scene(id).pourAllerPlusLoin).map(id => { const Sc = scene(id); return <button key={id} onClick={() => go(id)} style={stylePetitBouton(ex.scene === id, VIOLET)}>{Sc.icone} {Sc.court}</button>; })}</div>
+        {ORDRE_SCENES.filter(id => !scene(id).pourAllerPlusLoin).map(id => { const Sc = scene(id); return <button key={id} onClick={() => go(id)} style={stylePetitBouton(ex.scene === id, VIOLET)}><Emo e={Sc.icone}/> {Sc.court}</button>; })}</div>
       {S.id === 'deux' && <>
         <Curseur nom="Vitesse du véhicule A" valeur={ex.vA} onChange={x => maj({ vA: x })} min={-30} max={30} pas={5} unite="m/s" couleur="#c2410c"/>
         <Curseur nom="Vitesse du véhicule B" valeur={ex.vB} onChange={x => maj({ vB: x })} min={-30} max={30} pas={5} unite="m/s" couleur={BLEU}/></>}
@@ -636,7 +636,7 @@ export function SimulationMouvementReferentiel() {
     </div>) : null;
   const observation = (
     <div style={{ ...styleBoite, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>👀 Ce que l’on observe</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="eye"/> Ce que l’on observe</div>
       {frames.map(fid => visObjs.map(o => { const c = caracteriser(S, fid, o.id), nomFr = S.frames.find(f => f.id === fid).nom;
         return <div key={fid + o.id} style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.55, marginBottom: 4 }}>
           Vu depuis {nomFr}, {o.nom} {c.traj === 'immobile' ? <strong>ne bouge pas</strong> : <><strong>{PHR_TRAJ[c.traj]}</strong>, <strong>{PHR_MVT[c.mvt]}</strong></>}.</div>; }))}
@@ -672,7 +672,7 @@ export function SimulationMouvementReferentiel() {
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
       <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Bille dans le wagon : appuyez sur ▶, puis choisissez « Dans le wagon ». La bille tombe-t-elle de la même façon ?</li>
+        <li>Bille dans le wagon : appuyez sur <Pic n="play"/>, puis choisissez « Dans le wagon ». La bille tombe-t-elle de la même façon ?</li>
         <li>Colis et avion : regardez depuis le sol, puis depuis l’avion. Où est l’avion quand le colis arrive près du sol ?</li>
         <li>Deux véhicules : placez-vous « dans le véhicule A ». Comment B vous semble-t-il se déplacer ?</li>
         <li>Bâton : suivez un bout, puis le centre. Lequel a la trajectoire la plus simple ?</li>

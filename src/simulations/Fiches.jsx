@@ -1,5 +1,6 @@
 // Documents du dossier de la journée au labo : fiches techniques, formule de référence, fiche de fabrication.
 // Reproductions simplifiées sur le modèle des vraies fiches ; les valeurs servent le scénario (données fictives).
+import { Pic } from '../Pictos';
 const SANS = "Arial,'Helvetica Neue',Helvetica,sans-serif";
 
 const FICHES = {};
@@ -26,7 +27,7 @@ const FAB = [['1', 'Dans la cuve, introduire 70 % de l\'eau, le Foamex et le Coa
 export function Feuille({ entete, titre, sous, edition, ouvert = true, children }) {
   return (
     <details open={ouvert} className="fiche-doc" style={{ background: '#fff', color: '#1f2937', fontFamily: SANS, fontSize: 13.5, lineHeight: 1.45, border: '1px solid #cfd6df', boxShadow: '0 2px 8px rgba(0,0,0,.18)', margin: '14px 0', borderRadius: 2 }}>
-      <summary style={{ cursor: 'pointer', padding: '8px 12px', background: '#eef2f6', fontWeight: 700, fontSize: 13, color: '#334155' }}>📄 {entete} · {titre}</summary>
+      <summary style={{ cursor: 'pointer', padding: '8px 12px', background: '#eef2f6', fontWeight: 700, fontSize: 13, color: '#334155' }}><Pic n="file"/>{entete} · {titre}</summary>
       <div style={{ padding: '14px 16px 12px', overflowX: 'auto' }}>
         <div style={{ borderBottom: '3px solid #1e3a8a', paddingBottom: 6, marginBottom: 10 }}>
           <div style={{ fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', color: '#64748b' }}>{entete}{edition ? ` · ${edition}` : ''}</div>
@@ -68,7 +69,7 @@ export default function Fiches({ ids, ouvert = true }) {
     const r = REELLES[id];
     if (r) return (
       <details key={id} open={ouvert} className="fiche-doc" style={{ background: '#fff', color: '#1f2937', fontFamily: SANS, border: '1px solid #cfd6df', boxShadow: '0 2px 8px rgba(0,0,0,.18)', margin: '14px 0', borderRadius: 2 }}>
-        <summary style={{ cursor: 'pointer', padding: '8px 12px', background: '#eef2f6', fontWeight: 700, fontSize: 13, color: '#334155' }}>📄 Fiche technique · {r.titre} <span style={{ fontWeight: 400, color: '#64748b' }}>({r.source})</span></summary>
+        <summary style={{ cursor: 'pointer', padding: '8px 12px', background: '#eef2f6', fontWeight: 700, fontSize: 13, color: '#334155' }}><Pic n="file"/>Fiche technique · {r.titre} <span style={{ fontWeight: 400, color: '#64748b' }}>({r.source})</span></summary>
         <div style={{ padding: 8, display: 'grid', gap: 8 }}>
           {r.pages.map((pg, i) => (
             <a key={pg} href={url(pg)} target="_blank" rel="noreferrer" title="Ouvrir la page en grand" style={{ display: 'block' }}>

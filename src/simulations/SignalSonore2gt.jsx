@@ -345,7 +345,7 @@ export function SimulationSignalSonore2gt() {
     <Curseur nom="Amplitude du signal" valeur={ex.A} onChange={v => setE({ A: Number(v.toFixed(2)) })} min={0.1} max={1.4} pas={0.1} unite="V" decimales={1} couleur="#b45309"/>
     {aide('La période règle la hauteur du son, la forme règle le timbre, l’amplitude règle la force.')}
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-      <button onClick={ecouter} disabled={!jouable && !son.joue} aria-pressed={son.joue} style={{ ...styleBouton(son.joue, '#15803d'), opacity: !jouable && !son.joue ? 0.5 : 1 }}>{son.joue ? '⏹ Arrêter le son' : <><Pic n="wave"/>Écouter</>}</button>
+      <button onClick={ecouter} disabled={!jouable && !son.joue} aria-pressed={son.joue} style={{ ...styleBouton(son.joue, '#15803d'), opacity: !jouable && !son.joue ? 0.5 : 1 }}>{son.joue ? <><Pic n="stop"/>Arrêter le son</> : <><Pic n="wave"/>Écouter</>}</button>
       <span style={{ fontSize: 13, color: KIT.txt2 }}>{son.erreur || (!jouable ? (ex.cache ? 'Ce son n’est pas joué par la simulation pour cette valeur.' : dom === 'infrason' ? 'Infrason : on ne l’entendrait pas.' : dom === 'ultrason' ? 'Ultrason : on ne l’entendrait pas.' : 'Son trop grave ou trop aigu pour le haut-parleur de la simulation (100 Hz à 8 kHz).') : 'Volume modéré : baissez celui de l’appareil si besoin.')}</span>
     </div>
     <Section titre={`Échelle de temps : ${ex.base === 'auto' ? 'automatique' : `${nbl(baseE)} ms par carreau`}`} ouvert={!!ex.ouv.base} onBascule={() => ouvrir('base')}>

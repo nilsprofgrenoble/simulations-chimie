@@ -310,7 +310,7 @@ export function SimulationMoteurCode({ naviguer }) {
       <div style={{ fontSize: 12, color: KIT.txt2, margin: '4px 0 8px' }}>La séquence est répétée jusqu’à {N_PAS} pas. Cliquez sur une case pour alimenter ou éteindre la bobine à ce pas.</div>
       <Curseur nom={<>Délai delay(D) entre deux pas</>} valeur={delai} onChange={setDelai} min={0.5} max={12} pas={0.5} unite="ms" decimales={1} couleur="#b45309"/>
       <Curseur nom="Charge (couple résistant, % du couple d’une bobine)" valeur={charge} onChange={v => !enDefi && setCharge(v)} min={0} max={40} pas={5} unite="%" decimales={0} couleur="#7c3aed"/>
-      <button onClick={() => executer()} style={styleBouton(true, '#16a34a')}>▶ Exécuter</button>
+      <button onClick={() => executer()} style={styleBouton(true, '#16a34a')}><Pic n="play"/> Exécuter</button>
       {stale && res && <span style={{ marginLeft: 8, fontSize: 13, color: '#b45309', fontWeight: 700 }}>Réglages modifiés : exécutez à nouveau.</span>}
     </div>);
 

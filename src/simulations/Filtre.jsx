@@ -75,7 +75,7 @@ function SceneGuide({ sc, pts, setPts, aria }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Aller à :</span>
           {FREQS_RAPIDES.map(([v, l]) => <button key={v} type="button" onClick={() => regler(v)} aria-pressed={Math.abs(fe / v - 1) < 0.02} style={{ ...stylePetitBouton(Math.abs(fe / v - 1) < 0.02, '#dc2626'), minHeight: 40 }}>{l}</button>)}
-          <button type="button" onClick={relever} style={{ ...styleBouton(true, '#0f766e'), minHeight: 44 }}>📍 Relever ce point</button>
+          <button type="button" onClick={relever} style={{ ...styleBouton(true, '#0f766e'), minHeight: 44 }}><Pic n="pin"/> Relever ce point</button>
           {sc.tracer && <button type="button" onClick={L.demarrer} style={{ ...styleBouton(false, '#0f766e'), minHeight: 44 }}>↻ Retracer la courbe</button>}
         </div>
         {triees.length > 0 && <div style={{ marginTop: 8, overflowX: 'auto' }}>

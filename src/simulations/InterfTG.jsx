@@ -50,7 +50,7 @@ function FlechesM({ pt, setPt, retablir }) {
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 4 }}>Déplacez M en le faisant glisser sur la cuve, ou avec les flèches (pas de 0,5{NB}cm).</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" aria-label="M vers la gauche" onClick={() => bouge(-0.5, 0)} style={b}>◀</button>
-        <button type="button" aria-label="M vers la droite" onClick={() => bouge(0.5, 0)} style={b}>▶</button>
+        <button type="button" aria-label="M vers la droite" onClick={() => bouge(0.5, 0)} style={b}><Pic n="play"/></button>
         <button type="button" aria-label="M vers le haut" onClick={() => bouge(0, 0.5)} style={b}>▲</button>
         <button type="button" aria-label="M vers le bas" onClick={() => bouge(0, -0.5)} style={b}>▼</button>
         <button type="button" onClick={retablir} style={stylePetitBouton(false)}><Pic n="refresh"/>Rétablir M</button>
