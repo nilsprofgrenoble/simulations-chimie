@@ -90,7 +90,7 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
               <Pic n="star" t={30}/><span style={{ fontSize: 12, fontWeight: 800, color: '#0b4f94' }}>Bienvenue</span></div>
           : <Anneau frac={niveau.frac} n={niveau.n} mont={mont} neutre />}
         <div style={{ flex: 1, minWidth: 230 }}>
-          <div className="ee-etiq">Mon profil</div>
+          <div className="ee-etiq">Mon niveau</div>
           {etape > 0 && <div data-nom-niveau className="ee-nom"><Emo e={icone}/> {nom}</div>}
           {etape === 0 && <div className="ee-nom" style={{ fontSize: 26 }}>Réalise tes exercices, franchis les paliers et augmente ton niveau !</div>}
           <div className="ee-barre" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(frac * 100)} aria-label="Progression vers le niveau suivant">

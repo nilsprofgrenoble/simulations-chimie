@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Pic } from '../Pictos';
 import { catalogueDevoirs } from "./catalogue";
-import { getSession, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
@@ -20,65 +19,8 @@ import "./MaClasse.css";
 const Visionneuse = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.Visionneuse })));
 const OUTILS = ['tableur', 'texte', 'grapheur'], ICONE = { grapheur: 'chartup', tableur: 'calc', texte: 'pencil' };
 const ICONE_MODE = { lecture: 'eye', copie: 'user', commun: 'users' };
-const CLE_CLASSE = 'ma-classe-courante-v1';
-const lireCle = () => { try { return localStorage.getItem(CLE_CLASSE); } catch { return null; } };
-const ecrireCle = v => { try { localStorage.setItem(CLE_CLASSE, v); } catch { /* stockage indisponible */ } };
 const message = e => (e && e.message) || 'Action impossible pour le moment : réessayez dans un instant.';
 
-function Pastille({ etat }) {
-  return <span className="mc-pastille" style={{ color: COULEUR_ETAT[etat], borderColor: COULEUR_ETAT[etat] }}>{LIBELLE_ETAT[etat]}</span>;
-}
-
-// ── Liste des devoirs d'une classe ─────────────────────────────────────────
-function ListeDevoirs({ classe, ouvrir }) {
-  const [devoirs, setDevoirs] = useState(undefined), [erreur, setErreur] = useState('');
-  const supprimer = async d => {
-    if (!window.confirm(`Supprimer le devoir « ${d.titre} » ? Les copies des élèves restent dans leurs comptes, mais le devoir disparaît.`)) return;
-    setErreur('');
-    try { await COURS.supprimer(d.id); setDevoirs(l => (l || []).filter(x => x.id !== d.id)); } catch (e) { setErreur(message(e)); }
-  };
-  useEffect(() => {
-    let vivant = true;
-    COURS.devoirs(classe.id).then(d => { if (vivant) { setDevoirs(d || []); setErreur(''); } }).catch(e => { if (vivant) { setDevoirs([]); setErreur(message(e)); } });
-    return () => { vivant = false; };
-  }, [classe.id]);
-  return <div data-liste-devoirs="1">
-    <div className="mc-entete-liste">
-      <h3 style={{ margin: 0 }}>{classe.nom}</h3>
-      <button onClick={() => ouvrir(null)} className="mc-bouton-principal" data-nouveau-devoir="1"><Pic n="plus"/>Nouveau devoir</button>
-    </div>
-    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
-    {devoirs === undefined && <div className="gr-note">Chargement…</div>}
-    {devoirs && devoirs.length === 0 && !erreur && <div className="mc-vide">
-      <p><b>Aucun devoir pour cette classe.</b></p>
-      <p className="gr-note">« Nouveau devoir » : donnez un titre et une consigne, ajoutez des documents de « Mes documents » en choisissant pour chacun « lecture seule », « une copie par élève » ou « modifiable par tous », puis publiez.</p>
-    </div>}
-    {devoirs && devoirs.length > 0 && <ul className="mc-cartes">{devoirs.map(d => {
-      const brouillon = !d.publie_le, retard = d.echeance && new Date(d.echeance) < new Date();
-      return <li key={d.id}>
-        <button className={`mc-carte${brouillon ? ' mc-brouillon' : ''}`} onClick={() => ouvrir(d.id)} data-devoir={d.id}>
-          <span className="mc-carte-haut">
-            <b className="mc-carte-titre">{d.titre}</b>
-            {brouillon ? <span className="mc-etiquette">Brouillon</span> : <span className="mc-compteur" title="Rendus / élèves concernés">{d.rendus}/{d.eleves} rendu{d.rendus > 1 ? 's' : ''}</span>}
-          </span>
-          <span className="mc-carte-meta">
-            {d.echeance ? <span style={{ color: retard && !brouillon ? '#b91c1c' : undefined }}><Pic n="calendar"/>{dateHeure(d.echeance)}</span> : <span>Sans date limite</span>}
-            <span>· {d.toute_classe ? 'toute la classe' : `${d.eleves} élève${d.eleves > 1 ? 's' : ''}`}</span>
-            {!brouillon && typeof d.commences === 'number' && <span data-commences="1" title="Élèves qui ont ouvert au moins un document du devoir">· commencé par {d.commences}/{d.eleves}</span>}
-            {d.corriges > 0 && <span>· {d.corriges} corrigé{d.corriges > 1 ? 's' : ''}</span>}
-          </span>
-          {d.docs.length > 0 && <span className="mc-carte-docs">{d.docs.map(x => <span key={x.id} className="mc-mini-doc" title={MODES[x.mode].nom}><Pic n={ICONE[x.outil]}/> {x.titre} <span aria-hidden="true"><Pic n={ICONE_MODE[x.mode]}/></span></span>)}</span>}
-        </button>
-        <div className="mc-actions-carte">
-          <button onClick={() => ouvrir(d.id)} className="mc-lien" data-modifier-devoir={d.id}><Pic n="pencil"/>Modifier</button>
-          <button onClick={() => supprimer(d)} className="mc-lien mc-rouge" data-supprimer-carte={d.id} aria-label={`Supprimer le devoir ${d.titre}`}><Pic n="trash"/>Supprimer</button>
-        </div>
-      </li>;
-    })}</ul>}
-  </div>;
-}
-
-// ── Choisir un document à ajouter (mes documents, tous outils) ────────────
 function ChoixDocument({ dejaLa, ajouter, fermer }) {
   const [docs, setDocs] = useState(undefined), [mode, setMode] = useState('copie'), [filtre, setFiltre] = useState('');
   useEffect(() => {
@@ -403,34 +345,5 @@ function FormRetour({ devoir, eleve, fermer, apres, tous = [] }) {
       <button onClick={fermer} className="mc-lien">Annuler</button>
     </div>
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
-  </div>;
-}
-
-// ── Page ───────────────────────────────────────────────────────────────────
-export function SimulationMaClasse() {
-  const session = useSession(), prof = estProf(session);
-  const [classes, setClasses] = useState(undefined), [classeId, setClasseId] = useState(lireCle()), [vue, setVue] = useState(null);   // vue : null (liste) | { id } (fiche)
-  const [cle, setCle] = useState(0);
-  useEffect(() => {
-    let vivant = true;
-    if (!prof) return undefined;
-    API.mesClasses().then(c => { if (vivant) setClasses(c || []); }).catch(() => { if (vivant) setClasses(null); });
-    return () => { vivant = false; };
-  }, [prof]);
-  if (!getSession() || !prof) return <div className="gr-racine mc-racine"><div className="gr-vide">« Ma classe » est réservé aux professeurs connectés.</div></div>;
-  if (classes === undefined) return <div className="gr-racine mc-racine"><div className="gr-vide">Chargement…</div></div>;
-  if (classes === null) return <div className="gr-racine mc-racine"><div className="gr-avert">Vos classes ne sont pas disponibles pour le moment.</div></div>;
-  if (classes.length === 0) return <div className="gr-racine mc-racine"><div className="gr-vide">Aucune classe : créez d’abord une classe dans votre espace professeur.</div></div>;
-  const classe = classes.find(c => c.id === classeId) || classes[0];
-  const choisir = c => { setClasseId(c.id); ecrireCle(c.id); setVue(null); };
-  return <div className="gr-racine mc-racine" data-ma-classe="1">
-    <h2 className="mc-titre-page"><Pic n="board" t={26}/> Ma classe</h2>
-    <div className="mc-cadre">
-      <nav className="mc-classes" aria-label="Mes classes">{classes.map(c => <button key={c.id} onClick={() => choisir(c)} className={c.id === classe.id ? 'mc-classe-active' : ''} aria-current={c.id === classe.id ? 'page' : undefined} data-classe={c.id}>{c.nom}</button>)}</nav>
-      <main className="mc-centre">
-        {vue ? <FicheDevoir key={`${classe.id}:${vue.id || 'nouveau'}`} classe={classe} idInitial={vue.id} retour={() => { setVue(null); setCle(k => k + 1); }}/>
-          : <ListeDevoirs key={`${classe.id}:${cle}`} classe={classe} ouvrir={id => setVue({ id })}/>}
-      </main>
-    </div>
   </div>;
 }

@@ -310,7 +310,6 @@ const SimulationGrapheur = paresseux(() => import("./simulations/Grapheur"), "Si
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
 const SimulationMesDocuments = paresseux(() => import("./simulations/MesDocuments"), "SimulationMesDocuments");
-const SimulationMaClasse = paresseux(() => import("./simulations/MaClasse"), "SimulationMaClasse");
 
 // ============================================================
 //  MENU — modifiez les noms et icônes ici
@@ -697,8 +696,6 @@ const SIMULATIONS = [
   { id:325, label:"Traitement de texte", niveau:"COMPTE", icon:"📝", color:"#7c3aed", component: SimulationTexte },
   // Mes documents (devoirs à faire / rendus, fenêtres partagées, accès aux trois outils) : outil hors menu, ouvert par son lien (?sim=326), réservé à l'administrateur pour l'instant
   { id:326, label:"Mes documents", niveau:"COMPTE", icon:"📂", color:"#6366f1", component: SimulationMesDocuments },
-  // Ma classe (devoirs à la Classroom : documents en lecture seule / une copie par élève / modifiable par tous) : professeurs, ?sim=327, réservé à l'administrateur pour l'instant
-  { id:327, label:"Ma classe", niveau:"COMPTE", icon:"🏫", color:"#4f46e5", component: SimulationMaClasse },
   { id:146, label:"Tensioactifs : de la structure à la CMC", niveau:"BTS", icon:"🫧", color:"#0369a1", component: SimulationTensioactifs },
   { id:220, label:"Charge d’un tensioactif selon le pH", niveau:"BTS", icon:"⚡", color:"#7c3aed", component: SimulationChargeTensioactifs },
   { id:221, label:"Sens de l’émulsion et épaississement", niveau:"BTS", icon:"🥣", color:"#0ea5e9", component: SimulationSensEmulsion },
@@ -758,7 +755,7 @@ import { JEUX_VISIBLES, JEUX_PUBLICS } from "./simulations/jeuxVisibles";
 const JEUX_IDS = [81, 113, 290, 291];   // jeux : visibles seulement selon jeuxVisibles.js ; affichage immersif (sans en-tête ni pied de page), sauf les jeux clairs ci-dessous
 const JEUX_CLAIRS = [290, 291];   // jeux « aux couleurs du site » : page ordinaire (en-tête, calculatrice, pied de page), pas de décor sombre
 // Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur, 325 : Traitement de texte).
-import { OUTILS_BROUILLON, OUTILS_COMPTES, OUTILS_PROFS } from "./brouillons";
+import { OUTILS_BROUILLON, OUTILS_COMPTES } from "./brouillons";
 const OUTILS_ADMIN_IDS = OUTILS_BROUILLON;
 const FONDS_JEUX = {
   79: "radial-gradient(ellipse at 50% 0%, #1b2a5c 0%, #070d24 55%, #03060f 100%)",
@@ -876,8 +873,7 @@ export default function App() {
   const sessionSb = useSession();
   const jeuxOuverts = JEUX_VISIBLES || !!sessionSb?.profil?.admin;
   const adminConnecte = !!sessionSb?.profil?.admin;
-  const profConnecte = sessionSb?.profil?.role === 'prof';
-  const outilOuvert = id => OUTILS_COMPTES.includes(id) || (profConnecte && OUTILS_PROFS.includes(id));   // outils ouverts à ce compte (brouillons.js)
+  const outilOuvert = id => OUTILS_COMPTES.includes(id);   // outils ouverts à ce compte (brouillons.js)
   const compteConnecte = !!sessionSb?.profil;   // élève ou enseignant connecté : accès aux outils ouverts aux comptes (brouillons.js)
   const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) ? 0 : activeIdBrut;
   const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte || compteConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
