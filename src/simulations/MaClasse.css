@@ -123,3 +123,11 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 
 .mc-cr-aide { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin: 8px 0 4px; padding: 10px 14px; border-radius: 14px; background: #f8fafc; border: 1px solid #e3eaf3; }
 .mc-cr-dire { display: flex; gap: 6px; align-items: flex-start; flex: 1 1 320px; font-size: 13.5px; color: #1e293b; }
+
+.mc-code { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font: 700 11.5px Inter, sans-serif; letter-spacing: .3px; vertical-align: middle; }
+.mc-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+.mc-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-puce { border: 1px solid #d5dfeb; background: #fff; border-radius: 99px; padding: 6px 12px; font: 700 13px Inter, sans-serif; color: #0c1a2e; cursor: pointer; min-height: 34px; }
+.mc-puce-on { background: #0c1a2e; color: #fff; border-color: #0c1a2e; }
+.mc-select { width: auto; max-width: 100%; min-width: 0; padding: 6px 10px; font-size: 13.5px; }
+.mc-activites input[data-chercher-activite] { width: 100%; box-sizing: border-box; }
