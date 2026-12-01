@@ -7,6 +7,7 @@
 import { TV } from './Travail';
 import { COL, nbf, nbm, K, KS, COUL_F, CENTRE } from './newtonOutils';
 
+import { DefsMeca } from './MecaDecor';
 const stl = { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto 6px', background: 'white', borderRadius: 8 };
 // carte « À retenir » : légèrement plus large que son cadre (marges de 10 px reprises) pour que les textes restent lisibles sur téléphone
 const stlCarte = { ...stl, width: 'calc(100% + 20px)', maxWidth: 440, margin: '0 -10px 6px' };
@@ -74,26 +75,38 @@ const Coupure = ({ x, y, dx, dy, c }) => {
 function Decor({ kind, charge }) {
   if (kind === 'rail') return (
     <g>
-      <rect x="10" y="158" width="380" height="8" rx="2" fill="#94a3b8"/><line x1="10" y1="166" x2="390" y2="166" stroke="#475569" strokeWidth="1.5"/>
-      <rect x="148" y="112" width="104" height="38" rx="5" fill="#fde68a" stroke="#0f172a" strokeWidth="2"/>
-      <circle cx="170" cy="152" r="7" fill="#334155" stroke="#0f172a" strokeWidth="1.5"/><circle cx="230" cy="152" r="7" fill="#334155" stroke="#0f172a" strokeWidth="1.5"/>
+      <rect x="0" y="166" width="400" height="140" fill="#e7dcc0"/>
+      <rect x="0" y="166" width="400" height="6" fill="url(#mc-herbe)"/>
+      {Array.from({ length: 19 }, (_, q) => <rect key={q} x={14 + q * 21} y="160" width="9" height="6" fill="#78350f" opacity="0.8"/>)}
+      <rect x="10" y="156" width="380" height="5" rx="2" fill="#94a3b8" stroke="#475569" strokeWidth="1.2"/>
+      <rect x="148" y="112" width="104" height="38" rx="6" fill="url(#mc-bois)" stroke="#0f172a" strokeWidth="2"/>
+      <rect x="156" y="119" width="88" height="14" rx="3" fill="#e0f2fe" opacity="0.8" stroke="#475569" strokeWidth="1"/>
+      {[170, 230].map(x => <g key={x}><circle cx={x} cy="150" r="8" fill="#334155" stroke="#0f172a" strokeWidth="1.6"/><circle cx={x} cy="150" r="2.6" fill="#cbd5e1"/></g>)}
       {charge && <g><rect x="150" y="80" width="64" height="32" rx="3" fill="#94a3b8" stroke="#0f172a" strokeWidth="2"/><text x="182" y="102" fontSize="17" fontWeight="700" textAnchor="middle" fill="#0f172a">charge</text></g>}
     </g>);
   if (kind === 'fil') return (
     <g>
-      <rect x="120" y="4" width="160" height="10" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5"/>
-      {[130, 150, 170, 190, 210, 230, 250, 270].map(x => <line key={x} x1={x} y1="4" x2={x - 8} y2="-2" stroke="#475569" strokeWidth="1.5"/>)}
+      <rect x="0" y="0" width="400" height="270" fill="url(#mc-mur)"/>
+      <rect x="110" y="0" width="180" height="14" fill="#94a3b8" stroke="#475569" strokeWidth="1.5"/>
+      {[120, 140, 160, 180, 200, 220, 240, 260, 280].map(x => <line key={x} x1={x} y1="14" x2={x - 8} y2="8" stroke="#475569" strokeWidth="1.3"/>)}
+      <circle cx="200" cy="14" r="4" fill="#475569"/>
       <line x1="200" y1="14" x2="200" y2="108" stroke="#334155" strokeWidth="2.2"/>
-      <rect x="176" y="108" width="48" height="44" rx="4" fill="#fde68a" stroke="#0f172a" strokeWidth="2"/>
+      <rect x="176" y="108" width="48" height="44" rx="5" fill="url(#mc-bois)" stroke="#0f172a" strokeWidth="2"/>
     </g>);
   if (kind === 'cabine') return (
     <g>
-      <rect x="140" y="0" width="120" height="8" fill="#cbd5e1" stroke="#475569" strokeWidth="1.5"/>
-      <line x1="200" y1="8" x2="200" y2="98" stroke="#334155" strokeWidth="2.5"/>
-      <rect x="150" y="98" width="100" height="74" rx="5" fill="#e0f2fe" stroke="#0f172a" strokeWidth="2"/>
+      <rect x="0" y="0" width="400" height="270" fill="url(#mc-mur)"/>
+      <rect x="112" y="0" width="176" height="270" fill="#cbd5e1" opacity="0.45"/>
+      {[118, 282].map(x => <line key={x} x1={x} y1="0" x2={x} y2="270" stroke="#64748b" strokeWidth="4"/>)}
+      <rect x="130" y="0" width="140" height="10" fill="#94a3b8" stroke="#475569" strokeWidth="1.5"/>
+      <line x1="200" y1="10" x2="200" y2="98" stroke="#334155" strokeWidth="2.5"/>
+      <rect x="150" y="98" width="100" height="74" rx="6" fill="#e0f2fe" stroke="#0f172a" strokeWidth="2"/>
+      <rect x="160" y="108" width="36" height="54" rx="2" fill="#bae6fd" stroke="#475569" strokeWidth="1.2"/><rect x="204" y="108" width="36" height="54" rx="2" fill="#bae6fd" stroke="#475569" strokeWidth="1.2"/>
     </g>);
   return (   // parachutiste : voile, suspentes, silhouette
     <g>
+      <rect x="0" y="0" width="400" height="270" fill="url(#mc-ciel)"/>
+      <g fill="#fff" opacity="0.9"><ellipse cx="60" cy="50" rx="34" ry="12"/><ellipse cx="82" cy="42" rx="22" ry="10"/><ellipse cx="335" cy="150" rx="38" ry="12"/><ellipse cx="312" cy="142" rx="22" ry="9"/></g>
       <path d="M 140 84 Q 200 18 260 84 Q 230 70 200 84 Q 170 70 140 84 Z" fill="#fecaca" stroke="#0f172a" strokeWidth="2"/>
       <line x1="140" y1="84" x2="196" y2="118" stroke="#334155" strokeWidth="1.5"/><line x1="260" y1="84" x2="204" y2="118" stroke="#334155" strokeWidth="1.5"/><line x1="200" y1="84" x2="200" y2="118" stroke="#334155" strokeWidth="1.5"/>
       <circle cx="200" cy="124" r="7" fill="#fde68a" stroke="#0f172a" strokeWidth="1.8"/><rect x="193" y="131" width="14" height="26" rx="4" fill="#0369a1" stroke="#0f172a" strokeWidth="1.8"/>
@@ -143,6 +156,7 @@ export function SceneNewton({ kind, forces = [], valeursDe = [], charge = false,
   const cand = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000], N0 = cand.find(c => c * k >= 22) || 1000;
   return (
     <svg viewBox={`0 0 400 ${H}`} style={stl} role="img" aria-label={aria || `Scène : ${SCEN_TXT[kind]}.`}>
+      <DefsMeca/><rect x="0" y="0" width="400" height={H} fill={kind === 'rail' ? 'url(#mc-ciel)' : '#f8fafc'}/>
       <Decor kind={kind} charge={charge}/>
       {fil && <g><line {...fil} stroke="#334155" strokeWidth="2.2"/><circle cx={fil.x2} cy={fil.y2} r="4" fill="#334155"/></g>}
       {fl}

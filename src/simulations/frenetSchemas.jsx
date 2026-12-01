@@ -8,6 +8,7 @@
 import { repere } from './frenetModele';
 import { indicesProfond } from '../commun';
 
+import { DefsMeca } from './MecaDecor';
 const COL = { bleu: '#0369a1', vert: '#15803d', rouge: '#b91c1c', orange: '#b45309', gris: '#64748b', txt: '#0f172a', clair: '#cbd5e1' };
 
 // ---------- outils de dessin ----------
@@ -66,7 +67,12 @@ export function SceneFrenet({ theta, v, R, at, montre, echV = 26, echA = 14, ari
   const lignes = [montre.vit && ['v', barV, COL.vert, '= 1 m/s (vitesse)'], (montre.acc || montre.comp) && !sansEchA && ['a', barA, COL.rouge, '= 2 m/s² (accélération)']].filter(Boolean);
   return (
     <svg viewBox="0 0 400 335" role="img" aria-label={aria} style={{ width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: '#fff', borderRadius: 8 }}>
-      <circle cx={cx} cy={cy} r={Rp} fill="none" stroke={COL.gris} strokeWidth="2.5"/>
+      <DefsMeca/><rect x="0" y="0" width="400" height="335" fill="url(#mc-ciel)"/>
+      <circle cx={cx} cy={cy} r={Rp + 18} fill="#4d7c0f" opacity="0.18"/>
+      <circle cx={cx} cy={cy} r={Rp + 16} fill="url(#mc-herbe)" opacity="0.55"/>
+      <circle cx={cx} cy={cy} r={Rp - 16} fill="#86efac" opacity="0.5"/>
+      <circle cx={cx} cy={cy} r={Rp} fill="none" stroke="#94a3b8" strokeWidth="30"/>
+      <circle cx={cx} cy={cy} r={Rp} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="10 8" opacity="0.9"/>
       <line x1={cx} y1={cy} x2={Mx} y2={My} stroke={COL.gris} strokeWidth="1.5" strokeDasharray="2 4"/>
       <circle cx={cx} cy={cy} r="3.5" fill={COL.txt}/><Tx x={cx - 26} y={cy + 7} s={20} w={600}>O</Tx>
       {/* sens du mouvement : petite flèche circulaire en haut à droite */}
@@ -98,9 +104,10 @@ export function SceneFrenet({ theta, v, R, at, montre, echV = 26, echA = 14, ari
         <polyline points={`${Mx + ut[0] * Lat},${My + ut[1] * Lat} ${Mx + aVec[0] * echA},${My + aVec[1] * echA} ${Mx + un[0] * Lan},${My + un[1] * Lan}`} fill="none" stroke={COL.gris} strokeWidth="1.5" strokeDasharray="3 4"/>)}
       {montre.acc && (Math.hypot(...aVec) * echA > 4) && <g>
         <Fleche x1={Mx} y1={My} x2={Mx + aVec[0] * echA} y2={My + aVec[1] * echA} c={COL.rouge} w={5}/>
-        <Etiq bx={Mx + aVec[0] * echA} by={My + aVec[1] * echA} dx={aVec[0]} dy={aVec[1]} l="a" c={COL.rouge} s={23} decal={26} lat={montre.comp ? 8 : 0}/>
+        <Etiq bx={Mx + aVec[0] * echA} by={My + aVec[1] * echA} dx={aVec[0]} dy={aVec[1]} l="a" c={COL.rouge} s={23} decal={26} lat={montre.comp ? 8 : -26}/>
       </g>}
-      <circle cx={Mx} cy={My} r="7" fill={COL.txt} stroke="#fff" strokeWidth="2"/>
+      <circle cx={Mx + 3} cy={My + 4} r="8" fill="#0f172a" opacity="0.2"/>
+      <circle cx={Mx} cy={My} r="8" fill="url(#mc-balle)" stroke={COL.txt} strokeWidth="2"/>
       <Tx x={Mx + c * 24 - (6 - 6 * Math.max(-1, Math.min(1, c / 0.3)))} y={My - s * 24 + 8} s={23}>M</Tx>
       {/* légendes : rayon, échelles */}
       <Tx x={388} y={28} s={21} w={700} ancre="end" halo={false}>{legende || `R = ${String(R.toFixed(1)).replace('.', ',')} m`}</Tx>

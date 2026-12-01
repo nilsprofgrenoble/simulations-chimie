@@ -9,6 +9,10 @@ export const DefsMeca = () => (
     <radialGradient id="mc-balle" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#fef3c7"/><stop offset="0.45" stopColor="#fbbf24"/><stop offset="1" stopColor="#b45309"/></radialGradient>
     <radialGradient id="mc-balle-p" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#ffffff"/><stop offset="1" stopColor="#fde68a"/></radialGradient>
     <linearGradient id="mc-herbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4ade80"/><stop offset="1" stopColor="#15803d"/></linearGradient>
+    <radialGradient id="mc-terre" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stopColor="#7dd3fc"/><stop offset="0.6" stopColor="#0284c7"/><stop offset="1" stopColor="#075985"/></radialGradient>
+    <linearGradient id="mc-espace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0e7ff"/><stop offset="1" stopColor="#f5f3ff"/></linearGradient>
+    <radialGradient id="mc-metal" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#ffffff"/><stop offset="0.4" stopColor="#cbd5e1"/><stop offset="1" stopColor="#475569"/></radialGradient>
+    <linearGradient id="mc-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f1f5f9"/><stop offset="1" stopColor="#dbe4ee"/></linearGradient>
     <radialGradient id="mc-ombre"><stop offset="0" stopColor="#0f172a" stopOpacity="0.35"/><stop offset="1" stopColor="#0f172a" stopOpacity="0"/></radialGradient>
   </defs>);
 // Fond : ciel jusqu'à la ligne du sol `ySol`, bande de sol, puis (facultatif) zone neutre pour une chronophotographie.
@@ -89,5 +93,15 @@ export function ChariotDessin({ cx, yb, w = 68, d = 0 }) {
       <rect x={cx - w / 2} y={yb - r - 28} width={w} height="26" rx="5" fill="url(#mc-bois)" stroke="#7c5a2b" strokeWidth="2"/>
       <rect x={cx - w / 2 + 4} y={yb - r - 24} width={w - 8} height="6" rx="2" fill="#fff" opacity="0.45"/>
       {roue(cx - w / 2 + 14)}{roue(cx + w / 2 - 14)}
+    </g>);
+}
+// Globe terrestre dessiné (océans, continents stylisés, halo d'atmosphère) ; r = rayon du globe en px.
+export function GlobeTerre({ cx, cy, r }) {
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r * 1.18} fill="#bae6fd" opacity="0.5"/>
+      <circle cx={cx} cy={cy} r={r} fill="url(#mc-terre)" stroke="#075985" strokeWidth="1.5"/>
+      <g fill="#4ade80" opacity="0.9"><path d={`M${cx - r * 0.5} ${cy - r * 0.3} q${r * 0.3} ${-r * 0.35} ${r * 0.55} ${-r * 0.05} q${-r * 0.1} ${r * 0.35} ${-r * 0.35} ${r * 0.4} q${-r * 0.2} ${-r * 0.05} ${-r * 0.2} ${-r * 0.35}Z`}/>
+        <path d={`M${cx + r * 0.15} ${cy + r * 0.2} q${r * 0.35} ${-r * 0.1} ${r * 0.45} ${r * 0.15} q${-r * 0.1} ${r * 0.3} ${-r * 0.35} ${r * 0.3} q${-r * 0.2} ${-r * 0.15} ${-r * 0.1} ${-r * 0.45}Z`}/></g>
     </g>);
 }

@@ -7,6 +7,7 @@ import { nbf, tire, puces, ROUGE, VERT, BLEU, ORANGE, NOIR, GRIS } from "./Trava
 import * as M from "./pointageModele";
 import { FEchelle, FVitesse, FEnergies, FBilanP, FCompat, FChaine } from "./PointageSchemas";
 
+import { DefsMeca } from "./MecaDecor";
 const SIM_ID = 108;
 declarerDefis(SIM_ID, [['perte', 'Mesurer la perte d’énergie mécanique']]);
 
@@ -47,14 +48,20 @@ function FilmVirtuel({ i, points, onPoint, avecEtalon = true }) {
   return (
     <svg viewBox="0 0 600 400" onClick={clic} style={{ width: '100%', display: 'block', background: '#f8fafc', borderRadius: 8, cursor: onPoint ? 'crosshair' : 'default', touchAction: 'manipulation' }} role="img"
       aria-label={`Image ${i + 1} d’un film d’un pendule de 60 centimètres ; un étalon de 50 centimètres mesure 200 pixels${onPoint ? ' ; cliquez au centre de la boule pour la pointer' : ''}`}>
-      <line x1="230" y1={py0} x2="370" y2={py0} stroke={NOIR} strokeWidth="5"/>
-      <line x1={px0} y1={py0} x2={bx} y2={by} stroke={GRIS} strokeWidth="2"/>
-      <circle cx={bx} cy={by} r="15" fill="#fde68a" stroke={NOIR} strokeWidth="2"/>
-      {avecEtalon && <g><line x1={PX.etalon[0][0]} y1={PX.etalon[0][1]} x2={PX.etalon[1][0]} y2={PX.etalon[1][1]} stroke={ORANGE} strokeWidth="4"/>
+      <DefsMeca/><rect x="0" y="0" width="600" height="400" fill="url(#mc-mur)"/>
+      <g stroke="#cbd5e1" strokeWidth="1" opacity="0.7">{[100, 200, 300, 400, 500].map(x => <line key={x} x1={x} y1="0" x2={x} y2="400"/>)}{[100, 200, 300].map(y => <line key={y} x1="0" y1={y} x2="600" y2={y}/>)}</g>
+      <rect x="226" y={py0 - 9} width="148" height="14" rx="3" fill="#64748b" stroke={NOIR} strokeWidth="2"/><rect x="226" y={py0 - 9} width="148" height="4" rx="2" fill="#fff" opacity="0.4"/>
+      {[240, 360].map(x => <circle key={x} cx={x} cy={py0 - 2} r="3.5" fill="#cbd5e1" stroke="#334155" strokeWidth="1"/>)}
+      <ellipse cx={bx + 14} cy={by + 12} rx="15" ry="13" fill="#0f172a" opacity="0.12"/>
+      <line x1={px0} y1={py0} x2={bx} y2={by} stroke="#334155" strokeWidth="2"/>
+      <circle cx={px0} cy={py0} r="4.5" fill="#94a3b8" stroke={NOIR} strokeWidth="1.5"/>
+      <circle cx={bx} cy={by} r="15" fill="url(#mc-metal)" stroke={NOIR} strokeWidth="2"/>
+      {avecEtalon && <g><rect x={PX.etalon[0][0]} y={PX.etalon[0][1] - 9} width={PX.etalon[1][0] - PX.etalon[0][0]} height="18" rx="2" fill="#fef08a" stroke={ORANGE} strokeWidth="2"/>
+        {Array.from({ length: 11 }, (_, q) => <line key={q} x1={PX.etalon[0][0] + q * (PX.etalon[1][0] - PX.etalon[0][0]) / 10} y1={PX.etalon[0][1] - 9} x2={PX.etalon[0][0] + q * (PX.etalon[1][0] - PX.etalon[0][0]) / 10} y2={PX.etalon[0][1] - (q % 5 ? 3 : 1)} stroke={ORANGE} strokeWidth="1.5"/>)}
         <line x1={PX.etalon[0][0]} y1="362" x2={PX.etalon[0][0]} y2="382" stroke={ORANGE} strokeWidth="3"/><line x1={PX.etalon[1][0]} y1="362" x2={PX.etalon[1][0]} y2="382" stroke={ORANGE} strokeWidth="3"/>
         <text x="160" y="358" textAnchor="middle" fontSize="22" fontWeight="700" fill={ORANGE}>étalon : 0,50 m</text></g>}
       {points.map((p, k) => p && <g key={k} stroke={ROUGE} strokeWidth="2"><line x1={p.px - 6} y1={p.py - 6} x2={p.px + 6} y2={p.py + 6}/><line x1={p.px - 6} y1={p.py + 6} x2={p.px + 6} y2={p.py - 6}/></g>)}
-      <text x="12" y="28" fontSize="22" fontWeight="700" fill={NOIR}>image n° {i + 1} · t = {nbf(i * TAU, 3)} s</text>
+      <text x="12" y="24" fontSize="21" fontWeight="700" fill={NOIR} stroke="#fff" strokeWidth="4" paintOrder="stroke">image n° {i + 1} · t = {nbf(i * TAU, 3)} s</text>
     </svg>);
 }
 const REF_FILM = M.filmPendule({ L: L_PEND, theta0: 35, tau: TAU, n: 48, amort: 0 });

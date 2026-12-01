@@ -11,6 +11,7 @@ import { FicheConstruireDv, FicheDvForce, FicheInertie, FicheMasse, FichePlusieu
 //  variation Δv = v_(i+k) − v_(i−k), relation approchée ΣF ≈ m·Δv/Δt ; méthode d'Euler pour prédire le mouvement.
 // ====================================================
 
+import { DefsMeca, GlobeTerre } from "./MecaDecor";
 const SIM = 52;
 // indices entre crochets : A_[i−1], v_[i+k] … (avecIndices ne gère pas les indices contenant « + »)
 const RE_VECT = /((?<![\p{L}])(?:Δv|ΣF|v)(?:_\[[^\]]*\])?)/u;
@@ -466,11 +467,13 @@ export function SimulationMouvementSysteme() {
     return (
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: '#fafaf9', borderRadius: 8 }} role="img"
         aria-label={`Chronophotographie : ${SCEN[eff.id].label}`}>
-        {S.terre && <g><circle cx={X(0)} cy={Y(0)} r={RL * g.s} fill="none" stroke="#cbd5e1" strokeDasharray="4 4"/><circle cx={X(0)} cy={Y(0)} r="11" fill="#38bdf8" stroke="#0369a1" strokeWidth="1.5"/>
-          <text x={X(0)} y={Y(0) + 26} textAnchor="middle" fontSize="21" fontWeight="700" fill="#0369a1">Terre</text></g>}
+        <DefsMeca/><rect x="0" y="0" width={W} height={H} fill={S.terre ? 'url(#mc-espace)' : 'url(#mc-ciel)'}/>
+        {S.terre && <g fill="#6366f1" opacity="0.35">{[[40, 50], [120, 380], [210, 30], [330, 400], [470, 60], [580, 140], [600, 330], [60, 260], [540, 410]].map(([a, b], q) => <circle key={q} cx={a} cy={b} r={q % 3 ? 1.4 : 2.2}/>)}</g>}
+        {S.terre && <g><circle cx={X(0)} cy={Y(0)} r={RL * g.s} fill="none" stroke="#6366f1" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.7"/><GlobeTerre cx={X(0)} cy={Y(0)} r={16}/>
+          <text x={X(0)} y={Y(0) + 38} textAnchor="middle" fontSize="21" fontWeight="700" fill="#075985" stroke="#fff" strokeWidth="4" paintOrder="stroke">Terre</text></g>}
         {(() => { let lx = -1e9, ly = -1e9; return A.pts.map((p, j) => { const px = X(p.x), py = Y(p.y); if (j > 0 && Math.hypot(px - lx, py - ly) < 36) return null; lx = px; ly = py; return <text key={`l${j}`} x={X(p.x) - 12} y={Y(p.y) - 7} textAnchor="end" fontSize="22" fill={GRIS}>A<tspan fontSize="17" dy="3">{j}</tspan></text>; }); })()}
         {A.pts.map((p, j) => croix(X(p.x), Y(p.y), `c${j}`, j === i - k || j === i || j === i + k))}
-        {uA !== null && (() => { const e = S.exact(uA * (S.N - 1) * S.tau); return <circle cx={X(e.x)} cy={Y(e.y)} r="10" fill="#f59e0b" fillOpacity="0.9" stroke={NOIR} strokeWidth="2.2"/>; })()}
+        {uA !== null && (() => { const e = S.exact(uA * (S.N - 1) * S.tau); return <circle cx={X(e.x)} cy={Y(e.y)} r="11" fill="url(#mc-balle)" stroke={NOIR} strokeWidth="2"/>; })()}
         {/* flèches vitesse */}
         {aff.v && !figee && A.v.map((v, j) => v && <Fleche key={`v${j}`} x1={X(A.pts[j].x) + dec(10)[0]} y1={Y(A.pts[j].y) + dec(10)[1]}
           x2={X(A.pts[j].x) + dec(10)[0] + v.x * kv} y2={Y(A.pts[j].y) + dec(10)[1] - v.y * kv} col={VERT} w={j === i - k || j === i + k ? 3 : 2} op={pas > 0 && j !== i - k && j !== i + k ? 0.35 : 1}/>)}
@@ -498,7 +501,7 @@ export function SimulationMouvementSysteme() {
           <Fleche x1={0} y1={0} x2={60} y2={0} col={VERT} w={2.6}/><text x="68" y="6" fontSize="20" fill={NOIR}>{nb(vn)} {S.U.Vu} (v et Δv)</text>
           <Fleche x1={0} y1={30} x2={60} y2={30} col={NOIR} w={2.6}/><text x="68" y="36" fontSize="20" fill={NOIR}>{nb(fn)} {S.U.Fu} (forces)</text>
         </g>
-        <text x={W - 10} y="20" textAnchor="end" fontSize="22" fontWeight="700" fill={NOIR}>{SCEN[eff.id].label} : τ = {nb(S.tau * S.U.Tf)} {S.U.Tu}</text>
+        <text x={W - 10} y="20" textAnchor="end" fontSize="22" fontWeight="700" fill={NOIR} stroke="#fff" strokeWidth="4" paintOrder="stroke">{SCEN[eff.id].label} : τ = {nb(S.tau * S.U.Tf)} {S.U.Tu}</text>
         {figee && <text x={W / 2} y={H - 14} textAnchor="middle" fontSize="23" fontWeight="700" fill={GRIS}>Prédisez avant de regarder.</text>}
       </svg>);
   })();
