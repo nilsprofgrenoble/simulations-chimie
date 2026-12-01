@@ -51,7 +51,7 @@ export const incertitudeTypeA = v => ecartTypeExp(v) / Math.sqrt(v.length);
 // Modèle affine y = a·x + b. s_r = √(Σ résidus² / (n − 2)) ; u(a) = s_r/√Sxx ; u(b) = s_r·√(1/n + x̄²/Sxx)
 export function regressionAffine(x, y) {
   const n = x.length;
-  if (n < 3) return null;
+  if (n < 2) return null;   // deux points suffisent : la droite passe exactement par eux (sans incertitude estimable)
   const xb = moyenne(x), yb = moyenne(y);
   let sxx = 0, sxy = 0, syy = 0;
   for (let i = 0; i < n; i++) { sxx += (x[i] - xb) ** 2; sxy += (x[i] - xb) * (y[i] - yb); syy += (y[i] - yb) ** 2; }
@@ -59,9 +59,9 @@ export function regressionAffine(x, y) {
   const a = sxy / sxx, b = yb - a * xb;
   const residus = y.map((yi, i) => yi - (a * x[i] + b));
   const ssr = residus.reduce((s, r) => s + r * r, 0);
-  const sr = Math.sqrt(ssr / (n - 2));
+  const sr = n > 2 ? Math.sqrt(ssr / (n - 2)) : NaN;   // avec 2 points : aucun degré de liberté, donc ni s, ni u(a), ni u(b)
   return { type: 'affine', n, a, b, ua: sr / Math.sqrt(sxx), ub: sr * Math.sqrt(1 / n + xb * xb / sxx),
-    sr, r2: syy > 0 ? 1 - ssr / syy : NaN, residus, xb, yb, sxx, ddl: n - 2 };
+    sr, r2: n > 2 && syy > 0 ? 1 - ssr / syy : NaN, residus, xb, yb, sxx, ddl: n - 2 };
 }
 
 // Modèle proportionnel y = k·x (par l'origine). k = Σxy/Σx² ; s_r = √(Σ résidus² / (n − 1)) ; u(k) = s_r/√Σx²
@@ -191,6 +191,8 @@ export function diagnostics(x, y, modele) {
   if (!modele) return [];
   const L = [];
   const prop = modele.type === 'proportionnel';
+  if (modele.n === 2 && !prop) L.push({ id: 'points', statut: 'doute', titre: 'Assez de points pour ce modèle',
+    texte: 'Avec 2 points seulement, la droite passe exactement par eux : le grapheur ne peut estimer ni l’écart-type, ni les incertitudes sur a et b, et R² n’a pas de sens. Utile pour une estimation rapide ; pour un résultat avec incertitude, il faut au moins 3 points (mieux : 5 ou plus).' });
   L.push({ id: 'independance', statut: 'info', titre: 'Mesures indépendantes',
     texte: 'Chaque mesure est supposée ne pas dépendre des précédentes. Le grapheur ne peut pas le vérifier : c’est une question de manipulation (même solution mesurée plusieurs fois ? cuve rincée ?).' });
   const c = testCourbure(x, y);

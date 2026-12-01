@@ -305,6 +305,8 @@ export function ajuster(id, x, y) {
   if (id === 'exponentielle-asymptote') return regressionExponentielle(x, y, true);
   return null;
 }
+// Nombre minimal de points pour que l'ajustement soit calculable (2 points suffisent pour une droite, sans incertitude)
+export const MIN_POINTS = { proportionnel: 2, affine: 2, parabole: 4, exponentielle: 3, 'exponentielle-asymptote': 4 };
 export const NB_PARAMETRES = { proportionnel: 1, affine: 2, parabole: 3, exponentielle: 2, 'exponentielle-asymptote': 3 };
 
 // ── 3. Échelle logarithmique, dérivée ───────────────────────────────────────────────────────────

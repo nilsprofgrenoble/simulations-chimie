@@ -6,7 +6,7 @@ import {
   versCSV, versTexteTableur, echelle,
 } from "./grapheurModele";
 import { imprimerPage, enteteImpression, tableHtml, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
-import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
+import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, MIN_POINTS, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
@@ -293,7 +293,8 @@ export function PanneauResultat({ id, modele, cx, cy, titre = 'Résultat de l’
     <div className="gr-resultat" data-resultat="1">
       <div className="gr-titre-bloc" style={{ color: couleur }}>{titre}</div>
       <div className="gr-eq">{eq}</div>
-      {liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={couleur}/>)}
+      {liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={modele.ddl === 0 ? `${ecrire(p.val)}${p.unite ? NBSP + p.unite : ''}` : ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={couleur}/>)}
+      {modele.ddl === 0 && <div className="gr-avert" data-deux-points="1"><Pic n="warn"/> 2 points seulement : la droite passe exactement par eux, donc le grapheur ne peut estimer aucune incertitude (il en faut au moins 3).</div>}
       <LigneMesure nom="s (écart-type des écarts)" valeur={`${ecrire(modele.sr, 2)}${cy.unite ? NBSP + cy.unite : ''}`}/>
       {id !== 'proportionnel' && isFinite(modele.r2) && <LigneMesure nom="R²" valeur={ecrire(modele.r2, 5)}/>}
       <div className="gr-note">Les valeurs après « ± » sont des incertitudes-types u. Un R² proche de 1 ne prouve pas que le modèle convient : regardez les écarts.</div>
@@ -561,7 +562,7 @@ function PanneauCourbes({ colonnes, ix, cy, modeP, ptsP, courbes, maj, candidate
                   <button onClick={() => majM(j, { bmin: '', bmax: '' })} style={stylePetitBouton(false, GRIS)}>Tous les points</button>
                 </div>
                 {it && it.m ? <PanneauResultat id={t.modele} modele={it.m} cx={cxx} cy={cc} titre={`Résultat — ${cc.nom}, modèle ${j + 1}`} couleur={couleur}/>
-                  : <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
+                  : <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({MIN_POINTS[t.modele]} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
               </div>;
             })}
             <div className="gr-ligne-btn"><button disabled={ms.length >= NB_MODELES_SUP + 1} onClick={() => setCourbe(c.ki, { ms: [...ms, { modele: 'affine', bmin: '', bmax: '' }] })} style={stylePetitBouton(false, couleur)}>+ Ajouter un modèle</button></div>
@@ -918,7 +919,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                 {MODELES.map(([k, nom]) => <button key={k} onClick={() => maj(() => ({ modele: k }))} aria-pressed={id === k} style={stylePetitBouton(id === k, ORANGE)}>{nom}</button>)}
               </div>
               {id === 'aucun' && s.x.length > 0 && <div className="gr-note">Regardez d’abord le nuage de points : quelle forme dessinent-ils ? Puis choisissez un modèle, en vous appuyant sur la physique.</div>}
-              {id !== 'aucun' && s.x.length > 0 && !m && <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[id] + 1} au minimum{plage.active ? ' dans la plage choisie' : ''}), ou ils ne permettent pas ce calcul (par exemple tous les x sont égaux).</div>}
+              {id !== 'aucun' && s.x.length > 0 && !m && <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({MIN_POINTS[id]} au minimum{plage.active ? ' dans la plage choisie' : ''}), ou ils ne permettent pas ce calcul (par exemple tous les x sont égaux).</div>}
               {id !== 'aucun' && <div className="gr-bornes">
                 <div className="gr-titre-bloc">Bornes du modèle (plage de {cx.nom} utilisée pour l’ajustement)</div>
                 <div className="gr-bornes-champs">
@@ -978,7 +979,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                     {outil === 'bornes' && cibleBornes === k && <div className="gr-lecture-outil" aria-live="polite">Cliquez sur le graphique pour la première borne du modèle {k + 2}, puis pour la seconde{attenteBorne != null ? ' (première borne posée)' : ''}.</div>}
                     <div className="gr-note">{t.pl.sous.x.length} point{t.pl.sous.x.length > 1 ? 's' : ''} sur {s.x.length} servent à ce modèle.</div>
                     {t.m ? <PanneauResultat id={t.modele} modele={t.m} cx={cx} cy={cy} titre={`Résultat du modèle ${k + 2}`} couleur={c}/>
-                      : <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({NB_PARAMETRES[t.modele] + 1} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
+                      : <div className="gr-avert"><Pic n="warn"/> Impossible d’ajuster ce modèle : pas assez de points ({MIN_POINTS[t.modele]} au minimum) dans cette plage, ou ils ne permettent pas le calcul.</div>}
                   </div>;
                 })}
                 {supCalc.length < NB_MODELES_SUP && <div className="gr-ligne-btn"><button onClick={ajouterModele} style={stylePetitBouton(false, '#0891b2')}>+ Ajouter un modèle sur une autre plage</button></div>}

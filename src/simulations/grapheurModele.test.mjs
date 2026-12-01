@@ -134,4 +134,13 @@ for (const type of ['affine', 'proportionnel']) {
   ok(e.min === 0 && e.max >= 0.884 && e.graduations.length >= 4 && e.graduations.length <= 9, 'échelle : ' + JSON.stringify(e));
 }
 
+// Deux points suffisent pour une droite (demande de Nils, 01/12/2026) : paramètres exacts, mais ni écart-type ni incertitudes
+{
+  const m = regressionAffine([1, 3], [2, 8]);
+  ok(m && Math.abs(m.a - 3) < 1e-12 && Math.abs(m.b + 1) < 1e-12 && m.ddl === 0, 'droite par 2 points : a = 3, b = −1');
+  ok(Number.isNaN(m.sr) && Number.isNaN(m.ua) && Number.isNaN(m.ub) && Number.isNaN(m.r2), '2 points : ni s, ni u(a), u(b), ni R²');
+  ok(regressionAffine([2, 2], [1, 5]) === null && regressionAffine([1], [1]) === null, 'deux x égaux ou un seul point : pas de droite');
+  ok(diagnostics([1, 3], [2, 8], m).some(d => d.id === 'points' && d.statut === 'doute'), '2 points : diagnostic « pas assez de points »');
+}
+
 console.log(`grapheurModele : ${nb} vérifications réussies`);
