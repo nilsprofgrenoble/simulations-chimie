@@ -7,6 +7,7 @@ import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FDebitVS, FSectionTuyau, FConserv, FMasseVD, FHypoVD } from "./VitesseSchemas";
 
+import { DefsMeca } from "./MecaDecor";
 const FCons = <Formule><msub><mi>Q</mi><mi>v</mi></msub><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><msub><mi>v</mi><mn>2</mn></msub><msub><mi>S</mi><mn>2</mn></msub></Formule>;
 
 const SIM_ID = 28;
@@ -132,23 +133,29 @@ function Tuyau({ qv, D1, D2, coul, animer, vit, cmd }) {
   return (
     <svg viewBox="0 0 760 200" style={{ width: '100%', display: 'block' }} role="img" aria-label="Tuyau à deux sections et tranches de fluide">
       <defs><clipPath id="vd-clip"><path d={contour}/></clipPath></defs>
+      <DefsMeca/><defs><linearGradient id="vd-tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.55"/><stop offset="0.3" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.2"/></linearGradient></defs>
+      <rect x="0" y="0" width="760" height="200" rx="8" fill="url(#mc-mur)"/>
+      <rect x={X0 - 12} y={CY - rayon(X0) - 8} width="12" height={2 * rayon(X0) + 16} rx="3" fill="#64748b" stroke="#334155" strokeWidth="1.5"/>
+      <rect x={X1} y={CY - rayon(X1) - 8} width="12" height={2 * rayon(X1) + 16} rx="3" fill="#64748b" stroke="#334155" strokeWidth="1.5"/>
+      <path d={contour} fill="#f8fafc" opacity="0.8"/>
       <g clipPath="url(#vd-clip)">
         <rect x={X0} y="0" width={X1 - X0} height="200" fill={fond} fillOpacity="0.2"/>
         <path ref={gBandes} fill={fond} fillOpacity="0.4"/>
       </g>
       <path ref={gLignes} fill="none" stroke="#1e293b" strokeOpacity="0.28" strokeWidth="1"/>
+      <path d={contour} fill="url(#vd-tube)"/>
       <path d={contour} fill="none" stroke="#475569" strokeWidth="4" strokeLinejoin="round"/>
       {Array.from({ length: NPAQ * NC * NRANG }, (_, i) => (
         <circle key={i} ref={el => { pts.current[i] = el; }} r="2.6" cx="0" cy="0" fill="#0f172a" stroke="white" strokeWidth="0.8" visibility="hidden"/>))}
-      <text x={X0} y="22" fontSize="12" fill="#334155">écoulement →</text>
-      <text x={X1} y="22" fontSize="12" fill="#334155" textAnchor="end">Q<tspan fontSize="9" dy="3">v</tspan><tspan dy="-3"> = {sig(qv * 1000, 2)} L·s⁻¹</tspan></text>
+      <text x={X0} y="24" fontSize="15" fontWeight="700" fill="#334155">écoulement →</text>
+      <text x={X1} y="24" fontSize="15" fontWeight="700" fill="#334155" textAnchor="end">Q<tspan fontSize="11" dy="3">v</tspan><tspan dy="-3"> = {sig(qv * 1000, 2)} L·s⁻¹</tspan></text>
       {cotes.map(([x, D, k]) => (
         <g key={k}>
           <line x1={x} x2={x} y1={CY - rayon(x)} y2={CY + rayon(x)} stroke="#dc2626" strokeWidth="1.5" strokeDasharray="4 3"/>
           <text x={x} y={CY + rayon(x) + 20} textAnchor="middle" fontSize="13" fontWeight="700" fill="#b91c1c">section {k}</text>
-          <text x={x} y={CY + rayon(x) + 36} textAnchor="middle" fontSize="12.5" fill="#334155">D<tspan fontSize="9" dy="3">{k}</tspan><tspan dy="-3"> = {D} mm</tspan></text>
+          <text x={x} y={CY + rayon(x) + 36} textAnchor="middle" fontSize="14" fill="#334155">D<tspan fontSize="11" dy="3">{k}</tspan><tspan dy="-3"> = {D} mm</tspan></text>
         </g>))}
-      <text x={X0} y="193" fontSize="11" fill="#64748b">Chaque bande = fluide qui traverse une section en 1 s (volume identique partout). Schéma non à l’échelle : diamètres agrandis.</text>
+      <text x={X0} y="193" fontSize="12" fill="#475569">Chaque bande = fluide qui traverse une section en 1 s (volume identique partout). Schéma non à l’échelle : diamètres agrandis.</text>
     </svg>
   );
 }

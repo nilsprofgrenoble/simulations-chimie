@@ -149,6 +149,10 @@ export function SceneCourse({ lanes, d, t = 4, titre = true }) {
   const dtMax = Math.max(...dts.filter(isFinite), 1e-9), H = 56 + lanes.length * 82;
   return (
     <svg viewBox={`0 0 480 ${H}`} style={stl} role="img" aria-label={`Course de sons sur ${M.longueur(d)} : ${lanes.map(l => l.nom).join(', ')}. Un chronomètre est placé à l’arrivée de chaque tube. La scène est au ralenti.`}>
+      <defs><linearGradient id="se-verre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.7"/><stop offset="0.45" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.15"/></linearGradient>
+        <linearGradient id="se-fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#e2e8f0"/></linearGradient>
+        <radialGradient id="se-bille" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#fff7ed"/><stop offset="0.5" stopColor="#fb923c"/><stop offset="1" stopColor="#9a3412"/></radialGradient></defs>
+      <rect x="0" y="0" width="480" height={H} fill="url(#se-fond)"/>
       {titre && <text x="240" y="28" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>Même distance : {M.longueur(d)} (au ralenti)</text>}
       {lanes.map((l, i) => {
         const y0 = 56 + i * 82, fini = !isFinite(dts[i]);
@@ -157,9 +161,11 @@ export function SceneCourse({ lanes, d, t = 4, titre = true }) {
         return <g key={l.id}>
           <text x="10" y={y0 + 24} fontSize="18" fontWeight="700" fill={COL.encre}>{l.Nom || l.nom}</text>
           <rect x="108" y={y0 + 4} width="342" height="26" rx="13" fill={l.fond} stroke={l.trait} strokeWidth="2"/>
-          <rect x="88" y={y0 + 6} width="18" height="22" rx="3" fill="#334155"/>
+          <rect x="108" y={y0 + 4} width="342" height="26" rx="13" fill="url(#se-verre)"/>
+          <rect x="78" y={y0 + 2} width="28" height="30" rx="4" fill="#334155" stroke="#0f172a" strokeWidth="1.5"/><circle cx="92" cy={y0 + 17} r="8" fill="#64748b" stroke="#0f172a" strokeWidth="1.2"/><circle cx="92" cy={y0 + 17} r="3" fill="#cbd5e1"/>
+          <rect x="452" y={y0 + 6} width="14" height="22" rx="3" fill="#475569" stroke="#0f172a" strokeWidth="1.2"/>
           {fini ? <text x="280" y={y0 + 23} fontSize="18" textAnchor="middle" fill={COL.rouge} fontWeight="700">rien ne se propage</text>
-            : <><circle cx={x} cy={y0 + 17} r="10" fill={COL.orange} stroke="#7c2d12" strokeWidth="2"/>
+            : <><circle cx={x} cy={y0 + 17} r="10" fill="url(#se-bille)" stroke="#7c2d12" strokeWidth="2"/>
               {pos > 0.03 && !arrive && <path d={arc(x - 8, y0 + 17, 16, 150, 210)} fill="none" stroke={COL.orange} strokeWidth="3" strokeLinecap="round"/>}</>}
           <text x="450" y={y0 + 52} fontSize="18" fontWeight="700" textAnchor="end" fill={arrive ? COL.vert : COL.gris} style={{ fontFamily: 'monospace' }}>
             chrono : {fini ? '—' : M.duree(tChrono, 2)}</text>
