@@ -41,17 +41,26 @@ async function chargerProf() {
   return { devoirs, documents, dossiers: await dossiersDe() };
 }
 const parMaj = (a, b) => new Date(b.maj) - new Date(a.maj);
-function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, dossiers }) {
+function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers }) {
+  const [choix, setChoix] = useState(null);   // document dont le choix de dossier est ouvert
   if (!docs.length) return <p className="gr-note">{vide}</p>;
-  return <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne" data-document={f.id}>
+  const peutRanger = f => f.moi_proprio && onDeplacer && dossiers;
+  return <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
     <span className="gr-doc-icone" aria-hidden="true">{ICONE[f.outil]}</span>
     <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
     <button onClick={() => aller(f.outil, f.id)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir</button>
     {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={stylePetitBouton(false, '#475569')}>✎ Renommer</button>}
     {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={stylePetitBouton(false, '#b91c1c')}>🚪 Quitter</button>}
-    {f.moi_proprio && onDeplacer && dossiers && dossiers.length > 0 && <select value={f.dossier || ''} onChange={e => onDeplacer(f, e.target.value || null)} aria-label={`Ranger ${f.titre} dans un dossier`} title="Ranger dans un dossier" className="gr-doc-ranger">
-      <option value="">📂 Racine</option>{arbreDossiers(dossiers).map(d => <option key={d.id} value={d.id}>{'\u00a0\u00a0'.repeat(d.niv)}📁 {d.nom}</option>)}</select>}
-    {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer</button>}</li>)}</ul>;
+    {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={stylePetitBouton(choix === f.id, '#475569')}>📁 Déplacer</button>}
+    {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer</button>}
+    {choix === f.id && peutRanger(f) && <div style={{ flexBasis: '100%' }} className="gr-ranger-choix" data-choix-dossier={f.id} role="group" aria-label={`Choisir le dossier de ${f.titre}`}>
+      <div className="gr-note">Déplacer vers :</div>
+      <div className="gr-ligne-btn">
+        <button disabled={!f.dossier} onClick={() => { setChoix(null); onDeplacer(f, null); }} style={stylePetitBouton(!f.dossier, '#475569')}>📂 Mes documents (racine)</button>
+        {arbreDossiers(dossiers).map(d => <button key={d.id} disabled={f.dossier === d.id} onClick={() => { setChoix(null); onDeplacer(f, d.id); }} data-vers-dossier={d.id} style={{ ...stylePetitBouton(f.dossier === d.id, '#475569'), marginLeft: d.niv * 14 }}>📁 {d.nom}</button>)}
+        {onCreerDossier && <button onClick={() => { setChoix(null); onCreerDossier(null, id => onDeplacer(f, id)); }} data-nouveau-dossier-pour={f.id} style={stylePetitBouton(false, '#15803d')}>＋ Nouveau dossier…</button>}
+      </div>
+    </div>}</li>)}</ul>;
 }
 
 // Dossiers : arbre à plat (avec le niveau) et chemin d'un dossier ; 3 niveaux au plus
@@ -67,19 +76,23 @@ function DocumentsRanges({ docs, dossiers, vide, actions }) {
   const dansDossier = f => (existe(f.dossier) ? f.dossier : null);
   const visibles = docs.filter(f => dansDossier(f) === ici);
   const nb = id => docs.filter(f => dansDossier(f) === id).length;
+  const [survol, setSurvol] = useState(undefined);   // dossier (ou null = racine) au-dessus duquel on glisse un document
+  const cible = id => ({ onDragOver: e => { e.preventDefault(); setSurvol(id); }, onDragLeave: () => setSurvol(v => v === id ? undefined : v), onDrop: e => { e.preventDefault(); setSurvol(undefined); const doc = e.dataTransfer.getData('text/plain'); if (doc) actions.deplacer({ id: doc }, id); } });
+  const surligne = id => survol === id ? { outline: '3px dashed #6366f1', outlineOffset: 2 } : undefined;
   return <div data-dossiers="1">
     <nav className="gr-fil" aria-label="Dossier courant">
-      <button onClick={() => setCourant(null)} style={stylePetitBouton(ici === null, '#475569')} data-fil="racine">📂 Mes documents</button>
-      {chemin.map(d => <span key={d.id}> › <button onClick={() => setCourant(d.id)} style={stylePetitBouton(d.id === ici, '#475569')}>{d.nom}</button></span>)}
+      <button onClick={() => setCourant(null)} {...cible(null)} style={{ ...stylePetitBouton(ici === null, '#475569'), ...surligne(null) }} data-fil="racine">📂 Mes documents</button>
+      {chemin.map(d => <span key={d.id}> › <button onClick={() => setCourant(d.id)} {...cible(d.id)} style={{ ...stylePetitBouton(d.id === ici, '#475569'), ...surligne(d.id) }}>{d.nom}</button></span>)}
       {chemin.length < 3 && <button onClick={() => actions.creerDossier(ici, setCourant)} style={{ ...stylePetitBouton(false, '#15803d'), marginLeft: 8 }} data-nouveau-dossier="1">＋ Nouveau dossier</button>}
     </nav>
-    {sous.length > 0 && <ul className="gr-doc-liste" data-sous-dossiers="1">{sous.map(d => <li key={d.id} className="gr-doc-ligne" data-dossier={d.id}>
+    {visibles.length + sous.length > 0 && <p className="gr-note">Astuce : « 📁 Déplacer » range un document ; sur ordinateur, vous pouvez aussi le glisser sur un dossier.</p>}
+    {sous.length > 0 && <ul className="gr-doc-liste" data-sous-dossiers="1">{sous.map(d => <li key={d.id} className="gr-doc-ligne" data-dossier={d.id} {...cible(d.id)} style={surligne(d.id)}>
       <span className="gr-doc-icone" aria-hidden="true">📁</span>
       <span className="gr-doc-titre"><b>{d.nom}</b> <span className="gr-note">{nb(d.id)} document{nb(d.id) > 1 ? 's' : ''}{dossiers.filter(x => x.parent === d.id).length ? ` · ${dossiers.filter(x => x.parent === d.id).length} sous-dossier(s)` : ''}</span></span>
       <button onClick={() => setCourant(d.id)} style={stylePetitBouton(false, '#6366f1')}>Ouvrir</button>
       <button onClick={() => actions.renommerDossier(d)} aria-label={`Renommer le dossier ${d.nom}`} style={stylePetitBouton(false, '#475569')}>✎ Renommer</button>
       <button onClick={() => actions.supprimerDossier(d)} aria-label={`Supprimer le dossier ${d.nom}`} title="Supprime le dossier, pas les documents" style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer</button></li>)}</ul>}
-    <ListeDocuments docs={visibles} dossiers={dossiers} onSupprimer={actions.supprimer} onRenommer={actions.renommer} onDeplacer={actions.deplacer} vide={sous.length ? 'Aucun document directement ici.' : ici ? 'Ce dossier est vide : rangez-y un document avec la liste « Racine » de sa ligne.' : vide}/>
+    <ListeDocuments docs={visibles} dossiers={dossiers} onSupprimer={actions.supprimer} onRenommer={actions.renommer} onDeplacer={actions.deplacer} onCreerDossier={actions.creerDossier} vide={sous.length ? 'Aucun document directement ici.' : ici ? 'Ce dossier est vide : rangez-y un document avec la liste « Racine » de sa ligne.' : vide}/>
   </div>;
 }
 
