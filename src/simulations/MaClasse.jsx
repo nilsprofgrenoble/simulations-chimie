@@ -183,6 +183,7 @@ function FicheDevoir({ classe, idInitial, retour }) {
       <button role="tab" aria-selected={onglet === 'devoir'} onClick={() => setOnglet('devoir')} className={onglet === 'devoir' ? 'mc-onglet-actif' : ''}>Devoir</button>
       <button role="tab" aria-selected={onglet === 'travaux'} onClick={() => setOnglet('travaux')} className={onglet === 'travaux' ? 'mc-onglet-actif' : ''} data-onglet-travaux="1">
         Travaux des élèves{detail?.eleves ? ` (${resumeEleves(detail.eleves).rendu + resumeEleves(detail.eleves).corrige}/${detail.eleves.length})` : ''}</button>
+      {publie && docs.some(x => x.mode === 'copie') && <button role="tab" aria-selected={onglet === 'groupes'} onClick={() => setOnglet('groupes')} className={onglet === 'groupes' ? 'mc-onglet-actif' : ''} data-onglet-groupes="1">Groupes</button>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
     {info && <div className="gr-statut" role="status"><Pic n="ok"/>{info}</div>}
@@ -239,6 +240,71 @@ function FicheDevoir({ classe, idInitial, retour }) {
     </div>}
 
     {onglet === 'travaux' && detail && <Travaux detail={detail} recharger={() => charger()}/>}
+    {onglet === 'groupes' && detail && <Groupes detail={detail} classe={classe} recharger={() => charger()}/>}
+  </div>;
+}
+
+
+function lettreGroupe(eleves, g) {
+  const ids = [...new Set(eleves.filter(e => e.groupe).map(e => e.groupe))].sort();
+  return String.fromCharCode(65 + Math.max(0, ids.indexOf(g)) % 26);
+}
+
+// ── Groupes : binômes / trinômes d'un devoir (une copie, un rendu, un retour par groupe) ───
+function Groupes({ detail, classe, recharger }) {
+  const depart = () => Object.fromEntries(detail.eleves.map(e => [e.eleve, e.groupe ? lettreGroupe(detail.eleves, e.groupe) : '']));
+  const [aff, setAff] = useState(depart), [gardes, setGardes] = useState({}), [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState(''), [info, setInfo] = useState('');
+  const [autres, setAutres] = useState(null), [source, setSource] = useState('');
+  const copies = detail.docs.filter(x => x.mode === 'copie');
+  const lettres = [...new Set(Object.values(aff).filter(Boolean))].sort();
+  const avecCopie = e => !!e.copies && copies.some(x => e.copies[x.id] && e.copies[x.id].version > 1);
+  const groupes = lettres.map(l => detail.eleves.filter(e => aff[e.eleve] === l));
+  const conflits = groupes.map((m, i) => ({ l: lettres[i], m: m.filter(avecCopie) })).filter(c => c.m.length > 1);
+  const trop = groupes.some(m => m.length > 5), seuls = groupes.some(m => m.length < 2);
+  useEffect(() => { COURS.devoirs(classe.id).then(l => setAutres(l.filter(d => d.id !== detail.id))).catch(() => setAutres([])); }, [classe.id, detail.id]);
+  const choisirGarde = (l, eleve) => setGardes(g => ({ ...g, [l]: eleve }));
+  const reprendre = async () => {
+    setErreur(''); setInfo('');
+    try {
+      const d = await COURS.detail(source), noms = new Map(d.eleves.map(e => [e.eleve, e.groupe]));
+      const lettresSrc = [...new Set(d.eleves.filter(e => e.groupe).map(e => e.groupe))].sort();
+      const nouv = {}; for (const e of detail.eleves) { const g = noms.get(e.eleve); nouv[e.eleve] = g ? String.fromCharCode(65 + lettresSrc.indexOf(g) % 26) : ''; }
+      setAff(nouv); setInfo('Groupes repris : vérifiez puis enregistrez.');
+    } catch (e) { setErreur(message(e)); }
+  };
+  const enregistrer = async () => {
+    setOccupe(true); setErreur(''); setInfo('');
+    try {
+      const gs = groupes.filter(m => m.length >= 2).map(m => m.map(e => e.eleve));
+      const gd = conflits.map(c => gardes[c.l] || [...c.m].sort((a, b) => Math.max(...Object.values(b.copies || {}).map(x => +new Date(x.maj))) - Math.max(...Object.values(a.copies || {}).map(x => +new Date(x.maj))))[0].eleve);
+      const r = await COURS.groupes(detail.id, gs, gd);
+      setInfo(`Groupes enregistrés (${r.groupes})${r.copies_fusionnees ? ` · ${r.copies_fusionnees} copie${r.copies_fusionnees > 1 ? 's' : ''} fusionnée${r.copies_fusionnees > 1 ? 's' : ''}` : ''}.`);
+      await recharger();
+    } catch (e) { setErreur(message(e)); } finally { setOccupe(false); }
+  };
+  const options = ['', ...Array.from({ length: Math.min(26, Math.ceil(detail.eleves.length / 2) + 1) }, (_, i) => String.fromCharCode(65 + i))];
+  return <div className="mc-groupes" data-groupes="1">
+    <p className="gr-note">Formez des binômes ou trinômes (2 à 5 élèves) : chaque groupe partage <b>une seule copie</b>, un rendu et un retour. Vous pouvez modifier les groupes à tout moment, même après la publication.</p>
+    {autres && autres.length > 0 && <div className="gr-ligne-btn">
+      <select value={source} onChange={e => setSource(e.target.value)} className="gr-select" aria-label="Autre devoir" data-source-groupes="1"><option value="">Reprendre les groupes d’un autre devoir…</option>{autres.map(d => <option key={d.id} value={d.id}>{d.titre}</option>)}</select>
+      <button onClick={reprendre} disabled={!source} className="mc-bouton" data-reprendre-groupes="1">Reprendre</button>
+    </div>}
+    <div className="mc-tableau"><table><thead><tr><th>Élève</th><th>Groupe</th><th>Copie déjà commencée</th></tr></thead>
+      <tbody>{detail.eleves.map(e => <tr key={e.eleve} data-groupe-ligne={e.identifiant}>
+        <td><b>{e.identifiant}</b></td>
+        <td><select value={aff[e.eleve] || ''} onChange={ev => setAff(a => ({ ...a, [e.eleve]: ev.target.value }))} className="gr-select" aria-label={`Groupe de ${e.identifiant}`} disabled={!!e.rendu_le}>
+          {options.map(o => <option key={o} value={o}>{o ? `Groupe ${o}` : 'Seul'}</option>)}</select>{e.rendu_le && <span className="gr-note"> a rendu</span>}</td>
+        <td>{avecCopie(e) ? 'oui' : <span className="gr-note">—</span>}</td>
+      </tr>)}</tbody></table></div>
+    {conflits.map(c => <div key={c.l} className="mc-retour" data-conflit-groupe={c.l}>
+      <b>Groupe {c.l} : plusieurs copies sont déjà commencées. Laquelle garder ?</b>
+      <div className="gr-note">Les autres restent consultables par le groupe (dans « Mes documents »), mais ne seront plus rendues.</div>
+      {c.m.map(e => <label key={e.eleve}><input type="radio" name={`garde-${c.l}`} checked={(gardes[c.l] || c.m[0].eleve) === e.eleve} onChange={() => choisirGarde(c.l, e.eleve)}/> Copie de {e.identifiant}</label>)}
+    </div>)}
+    {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
+    {info && <div className="gr-statut" role="status"><Pic n="ok"/>{info}</div>}
+    {(trop || seuls) && <div className="gr-avert" role="alert"><Pic n="warn"/>{trop ? 'Un groupe compte 5 élèves au plus.' : 'Un groupe doit compter au moins 2 élèves (les élèves seuls : choisissez « Seul »).'}</div>}
+    <div className="gr-ligne-btn"><button onClick={enregistrer} disabled={occupe || trop || seuls} className="mc-bouton-principal" data-enregistrer-groupes="1">Enregistrer les groupes</button></div>
   </div>;
 }
 
@@ -266,7 +332,7 @@ function Travaux({ detail, recharger }) {
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
           return <tr key={e.eleve} data-ligne-eleve={e.identifiant}>
-            <td><b>{e.identifiant}</b></td>
+            <td><b>{e.identifiant}</b>{e.groupe && <span className="mc-groupe-pastille" data-groupe-lettre={lettreGroupe(detail.eleves, e.groupe)} title="Travaille en groupe"> · groupe {lettreGroupe(detail.eleves, e.groupe)}</span>}</td>
             <td><Pastille etat={st}/>{retard && <span className="mc-retard"> en retard</span>}{e.rendu_le && <div className="gr-note">rendu le {dateHeure(e.rendu_le)}</div>}</td>
             {copies.map(x => {
               const c = e.copies && e.copies[x.id], ec = etatCopie(c), actif = vue && vue.copie === c?.id;
@@ -280,7 +346,7 @@ function Travaux({ detail, recharger }) {
         })}</tbody>
       </table>
     </div>
-    {retourDe && <FormRetour key={retourDe} devoir={detail.id} eleve={detail.eleves.find(e => e.eleve === retourDe)} fermer={() => setRetourDe(null)} apres={recharger}/>}
+    {retourDe && <FormRetour key={retourDe} devoir={detail.id} eleve={detail.eleves.find(e => e.eleve === retourDe)} tous={detail.eleves} fermer={() => setRetourDe(null)} apres={recharger}/>}
     {vue && ouverte && <div className="mc-visionneuse">
       <div className="gr-ligne-btn"><b>Copie de {vue.identifiant}</b><button onClick={() => setRetourDe(vue.eleve)} className="mc-lien">Faire un retour</button><button onClick={() => setVue(null)} className="mc-lien">Fermer</button></div>
       <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}><Visionneuse key={vue.copie} id={vue.copie} identifiant={vue.identifiant} outil={vue.outil} surRetour={recharger}/></Suspense>
@@ -288,17 +354,25 @@ function Travaux({ detail, recharger }) {
   </div>;
 }
 
-function FormRetour({ devoir, eleve, fermer, apres }) {
+function FormRetour({ devoir, eleve, fermer, apres, tous = [] }) {
+  const camarades = eleve.groupe ? tous.filter(m => m.groupe === eleve.groupe && m.eleve !== eleve.eleve) : [];
+  const [niveaux, setNiveaux] = useState(() => Object.fromEntries(camarades.map(m => [m.eleve, m.niveau || eleve.niveau || ''])));
   const [texte, setTexte] = useState(eleve.retour || ''), [niveau, setNiveau] = useState(eleve.niveau || ''), [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
   const envoyer = async renvoyer => {
     setOccupe(true); setErreur('');
-    try { await COURS.retour(devoir, eleve.eleve, texte, niveau, renvoyer); await apres(); fermer(); } catch (e) { setErreur(message(e)); } finally { setOccupe(false); }
+    try {
+      await COURS.retour(devoir, eleve.eleve, texte, niveau, renvoyer);
+      for (const m of camarades) { const n = (niveaux[m.eleve] ?? niveau).trim(); if (n !== niveau.trim()) await COURS.niveau(devoir, m.eleve, n); }
+      await apres(); fermer();
+    } catch (e) { setErreur(message(e)); } finally { setOccupe(false); }
   };
   return <div className="mc-retour" data-form-retour={eleve.identifiant}>
-    <b>Retour pour {eleve.identifiant}</b>
+    <b>Retour pour {eleve.identifiant}{camarades.length > 0 && <> et son groupe ({camarades.map(m => m.identifiant).join(', ')})</>}</b>
+    {camarades.length > 0 && <div className="gr-note">Le commentaire est commun au groupe ; vous pouvez ajuster le niveau de chacun.</div>}
     <textarea value={texte} onChange={e => setTexte(e.target.value)} maxLength={1000} rows={3} className="mc-champ" placeholder="Commentaire pour l’élève…" aria-label="Commentaire"/>
     <div className="gr-ligne-btn">
       <label>Niveau <input value={niveau} onChange={e => setNiveau(e.target.value)} maxLength={20} className="mc-champ mc-niveau" placeholder="A, 14/20…" aria-label="Niveau"/></label>
+      {camarades.map(m => <label key={m.eleve}>Niveau de {m.identifiant} <input value={niveaux[m.eleve] ?? ''} onChange={e => setNiveaux(v => ({ ...v, [m.eleve]: e.target.value }))} maxLength={20} className="mc-champ mc-niveau" placeholder={niveau || 'A, 14/20…'} aria-label={`Niveau de ${m.identifiant}`} data-niveau-camarade={m.identifiant}/></label>)}
       <button onClick={() => envoyer(false)} disabled={occupe} className="mc-bouton-principal" data-envoyer-retour="1">Envoyer le retour</button>
       <button onClick={() => envoyer(true)} disabled={occupe} className="mc-bouton" title="L’élève peut de nouveau modifier ses copies puis rendre">Renvoyer pour correction</button>
       <button onClick={fermer} className="mc-lien">Annuler</button>

@@ -69,6 +69,8 @@ export const COURS = {
   docRetirer: doc => appel('cours_doc_retirer', { p_doc: doc }),
   docOrdre: (devoir, ids) => appel('cours_doc_ordre', { p_devoir: devoir, p_ids: ids }),
   retour: (devoir, eleve, retour, niveau, renvoyer = false) => appel('cours_retour', { p_devoir: devoir, p_eleve: eleve, p_retour: retour, p_niveau: niveau, p_renvoyer: renvoyer }),
+  groupes: (devoir, groupes, gardes = []) => appel('cours_groupes_definir', { p_devoir: devoir, p_groupes: groupes, p_gardes: gardes }),
+  niveau: (devoir, eleve, niveau) => appel('cours_niveau', { p_devoir: devoir, p_eleve: eleve, p_niveau: niveau }),
   // élève
   mesDevoirs: () => appel('cours_devoirs_eleve'),
   ouvrir: doc => appel('cours_doc_ouvrir', { p_doc: doc }),
