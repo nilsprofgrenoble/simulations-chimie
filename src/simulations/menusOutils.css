@@ -52,3 +52,8 @@
   .tb-plein .tb-menus > *, .mo-plein .tb-menus > * { flex: none; }
   .tb-plein .tb-espace, .mo-plein .tb-espace { display: none; }
 }
+
+/* Bouton « Plein écran » toujours visible dans la barre de menus ; en grand écran, on ne garde que l'essentiel (pas de pied de page ni de notes) */
+.tb-plein-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1 !important; background: #fff !important; font-weight: 600; white-space: nowrap; }
+.tb-plein-btn:hover { background: #e2e8f0 !important; }
+.mo-plein .tb-pied, .tb-plein .tb-pied, .mo-plein .gr-bas, .tb-plein .gr-bas { display: none; }

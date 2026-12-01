@@ -134,7 +134,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   const [panneau, setPanneau] = useState(null), [triCol, setTriCol] = useState(0), [triDecroit, setTriDecroit] = useState(false), [triEnt, setTriEnt] = useState(true), [fnFiltre, setFnFiltre] = useState('');
   const [redim, setRedim] = useState(null);   // { c, w } pendant le glissement de la poignée d'une colonne
   const barreRef = useRef(null);
-  const basculerPlein = () => { if (!plein && window.matchMedia('(max-width: 560px)').matches) setSansOutils(true); setPlein(!plein); };   // sur téléphone, on entre en plein écran sans la barre de mise en forme
+  const basculerPlein = () => { if (!plein) setSansOutils(true); setPlein(!plein); };   // en grand écran : la feuille seule (les outils de mise en forme se rouvrent avec 🎨)   // sur téléphone, on entre en plein écran sans la barre de mise en forme
   const zoom = useZoom('zoom-tableur-v1');
   const session = useSession(), connecte = estEleve(session) || estProf(session);
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
@@ -143,6 +143,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
   const plage = useMemo(() => etendrePlage(fusions, bornesPlage(ancre, sel)), [fusions, ancre, sel]);
   const largeurs = useMemo(() => etat.w || {}, [etat.w]), gel = !!etat.g;
   const largeurDe = c => (redim && redim.c === c ? redim.w : Number.isFinite(largeurs[c]) ? Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, largeurs[c])) : null);
+  const finDebord = {};   // par ligne : { de, a } = colonne du texte qui déborde et dernière colonne qu'il recouvre (le quadrillage n'est pas tracé sous le texte)
   const styleLargeur = c => { const w = largeurDe(c); return w ? { width: w, minWidth: w, maxWidth: w, boxSizing: 'border-box' } : undefined; };
   const discret = f => (etape ? etape(f) : f());   // action ponctuelle : une étape à part dans « annuler »
   const poserLargeur = (cols, px) => discret(() => setEtat(e => { const w = { ...(e.w || {}) }; for (const c of cols) { if (px) w[c] = px; else delete w[c]; } return { ...e, w }; }));
@@ -627,6 +628,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         </Menu>
         <span className="tb-espace"/>
         {plein && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}>↶</Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}>↷</Bt></>}
+        <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}>{plein ? '⤡' : '⛶'} <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)">📊 <span className="tb-lib">Graphique</span></button>
         <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Garde le tableau (ou la zone sélectionnée) pour l’insérer dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
@@ -707,7 +709,6 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
-        <button type="button" className={'tb-bt' + (plein ? ' tb-bt-on' : '')} onClick={basculerPlein} aria-pressed={plein} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'} title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Agrandir la feuille sur tout l’écran'}>{plein ? '⤡' : '⛶'}</button>
         {plein && <button type="button" className={'tb-bt' + (sansOutils ? ' tb-bt-on' : '')} onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher la barre de mise en forme" aria-label="Masquer la mise en forme">🎨</button>}
       </div>
       {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
@@ -752,8 +753,19 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
                 // un trait commun à deux cellules voisines n'est dessiné qu'une fois (sinon il paraît deux fois plus épais)
                 const bdVu = fo?.bd ? [...fo.bd].filter(k => !(k === 'h' && l > 0 && formats[adresse(c, l - 1)]?.bd?.includes('b')) && !(k === 'g' && c > 0 && formats[adresse(c - 1, l)]?.bd?.includes('d'))).join('') : '';
                 const styleTd = { ...(fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : null), ...(zf ? { minWidth: 0, maxWidth: 'none', width: 'auto' } : styleLargeur(c)) };
-                const styleSpan = fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null) } : undefined;
-                return <td key={c} role="gridcell" {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={styleTd} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
+                // le texte d'une cellule déborde sur les cellules vides à sa droite (comme dans un tableur classique) ; il est coupé devant la première cellule remplie
+                let debord = 0;
+                if (!zf && !enEdition && r && !r.e && typeof r.v !== 'number' && !(fo && fo.r) && (!fo || !fo.al || fo.al === 'g') && texteDe(a, r) !== '') {
+                  for (let k = c + 1; k < nc && !estCouverte(fusions, k, l) && !fusionDe(fusions, k, l) && !cells[adresse(k, l)] && !formats[adresse(k, l)]?.bg; k++) debord += largeurDe(k) || 100;
+                }
+                if (debord > 0) {   // largeur estimée du texte : les colonnes qu'il recouvre vraiment perdent leur trait vertical
+                  const besoin = texteDe(a, r).length * 7.8 + 12, propre = largeurDe(c) || 100;
+                  if (besoin > propre) { let k = c, cumul = propre; while (cumul < besoin && k + 1 < nc && cumul < propre + debord) { k++; cumul += largeurDe(k) || 100; } finDebord[l] = { de: c, a: k }; }
+                }
+                const sousDebord = finDebord[l] && c >= finDebord[l].de && c < finDebord[l].a;   // quadrillage vertical masqué sous le texte qui déborde
+                const styleDebord = debord > 0 ? { width: (largeurDe(c) || 100) + debord - 12, pointerEvents: 'none' } : null;
+                const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null), ...styleDebord } : undefined;
+                return <td key={c} role="gridcell" {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(debord > 0 ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
                     ? <input ref={editRef} className="tb-saisie" value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
@@ -772,7 +784,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
           : note ? <span className="gr-note" role="status" onClick={() => setNote('')} title="Cliquer pour fermer">✔ {note}</span>
           : rSel?.e ? <span className="tb-avert"><b>{rSel.e}</b> — {rSel.d}</span> : null}
       </div>
-      <p className="gr-note">{cellulesUtilisees(cells)} cellule{cellulesUtilisees(cells) > 1 ? 's' : ''} remplie{cellulesUtilisees(cells) > 1 ? 's' : ''} · {nl} lignes × {nc} colonnes</p>
+      <p className="gr-note tb-pied">{cellulesUtilisees(cells)} cellule{cellulesUtilisees(cells) > 1 ? 's' : ''} remplie{cellulesUtilisees(cells) > 1 ? 's' : ''} · {nl} lignes × {nc} colonnes</p>
     </div>
   );
 }

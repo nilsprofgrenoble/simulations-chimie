@@ -810,6 +810,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <Item t="Axe y en logarithme" coche={!!etat.logy} onClick={() => maj(() => ({ logy: !etat.logy }))}/>
         </Menu>
         <span className="tb-espace"/>
+        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}>{plein ? '⤡' : '⛶'} <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)">↶</button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)">↷</button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
         <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Insère le graphique dans le traitement de texte">📄 <span className="tb-lib">Rapport</span></button>
@@ -987,7 +988,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           </div>
         </div>
       </div>}
-      {!entete && <p className="gr-bas">Vos données restent sur cet appareil : rien n’est envoyé sur Internet.</p>}
+      {!entete && <p className="gr-bas tb-pied">Vos données restent sur cet appareil : rien n’est envoyé sur Internet.</p>}
     </div>
   );
 }
