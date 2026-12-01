@@ -201,8 +201,10 @@ export function SimulationSuiviProf({ naviguer }) {
   const [presetInit] = useState(() => { try { const v = window.sessionStorage.getItem('devoir-preset'); window.sessionStorage.removeItem('devoir-preset'); return v ? JSON.parse(v) : null; } catch { return null; } });
   // Bouton « Questions en direct » d'une page de chapitre : on arrive directement sur l'onglet, banque du chapitre ouverte
   const [directInit] = useState(() => { try { const v = window.sessionStorage.getItem('direct-preset'); window.sessionStorage.removeItem('direct-preset'); return v || null; } catch { return null; } });
-  const [onglet, setOnglet] = useState(presetInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [ouvert, setOuvert] = useState(null);
-  const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
+  // retour depuis « Essayer comme un élève » : on rouvre la classe et le devoir en préparation
+  const [retourInit] = useState(() => { try { const v = window.sessionStorage.getItem('retour-devoir'); window.sessionStorage.removeItem('retour-devoir'); return v ? JSON.parse(v) : null; } catch { return null; } });
+  const [onglet, setOnglet] = useState(presetInit || retourInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [ouvert, setOuvert] = useState(null);
+  const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
@@ -230,8 +232,8 @@ export function SimulationSuiviProf({ naviguer }) {
     // « classement_classe » (supabase/48-classement-de-classe.sql) : ouvert par défaut ; lecture facultative
     try { const cc = await rest('classes?select=id,classement_classe'); c = c.map(x => ({ ...x, classement_classe: cc.find(t => t.id === x.id)?.classement_classe !== false })); setClassDispo(true); } catch { setClassDispo(false); }
     setClasses(c);
-    setClasseId(cur => choisir || (c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
-  }, []);
+    setClasseId(cur => choisir || (!cur && retourInit && c.some(x => x.id === retourInit.classe) ? retourInit.classe : c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
+  }, [retourInit]);
   const chargerClasse = useCallback(async id => {
     if (!id) { setEleves([]); setLignes([]); return; }
     const el = await rest(`eleves?select=user_id,identifiant&classe_id=eq.${id}&order=identifiant`);
