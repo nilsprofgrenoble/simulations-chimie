@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { rest, useSession } from "../serveur";
 import { pseudo, pseudoValide, propositions } from "../classe";
 import { Emo } from "../Pictos";
+import { Pic } from "../Pictos";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « PSEUDO RAPIDE » : sur l'écran d'une séance en direct (attente, fin de séance), l'élève choisit son pseudo (liste fixe) et décide
@@ -53,7 +54,7 @@ export function PseudoRapide({ onChange }) {
   const lien = { border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 800, color: BLEU, textDecoration: 'underline', cursor: 'pointer', fontSize: 14 };
   return (
     <section data-pseudo-rapide aria-label="Mon pseudo et le top 5" style={{ background: '#fff', color: '#0f172a', borderRadius: 20, padding: '14px 16px', textAlign: 'left', boxShadow: '0 6px 22px rgba(0,0,0,.25)', width: '100%', maxWidth: 400, boxSizing: 'border-box' }}>
-      <div style={{ fontWeight: 800, fontSize: 16, color: BLEU, marginBottom: 6 }}>🏆 Le top 5 de la classe</div>
+      <div style={{ fontWeight: 800, fontSize: 16, color: BLEU, marginBottom: 6 }}><Pic n="trophy"/> Le top 5 de la classe</div>
       {!monPseudo || change ? (
         <>
           <div style={{ fontSize: 14.5, marginBottom: 8 }}>{monPseudo ? 'Choisis un autre pseudo' : 'Choisis ton pseudo pour pouvoir apparaître au top 5'} (tiré d’une liste, jamais ton nom) :</div>

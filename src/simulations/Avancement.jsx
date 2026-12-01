@@ -323,7 +323,7 @@ export function Simulation1() {
     { id: 'manip', titre: 'L’expérience', focus: ['erlen'],
       texte: <>L'éprouvette retournée est remplie d'eau : le gaz formé va chasser l'eau, c'est un recueil par <strong>déplacement d'eau</strong>.
         Versez les 50 mL d'acide, puis introduisez le ruban et rebouchez aussitôt.</>,
-      tache: { type: 'action', ok: phase === 'reaction', consigne: phase === 'vide' ? 'Étape 1 : verser l’acide' : phase === 'acide' ? 'Étape 2 : introduire le ruban' : '✅ La réaction a démarré' } },
+      tache: { type: 'action', ok: phase === 'reaction', consigne: phase === 'vide' ? 'Étape 1 : verser l’acide' : phase === 'acide' ? 'Étape 2 : introduire le ruban' : <><Pic n="ok"/>La réaction a démarré</> } },
     { id: 'lecture', titre: 'Lire le volume de gaz', focus: ['eprouvette'],
       texte: <>Attendez que le ruban ait complètement disparu, <strong>et que le volume ne bouge plus</strong>. Lisez ensuite le volume de
         gaz dans le zoom de l'éprouvette (graduations de 1 mL).</>,
@@ -501,7 +501,7 @@ export function Simulation1() {
         </thead>
         <tbody>
           <tr><td style={cell}>état initial : x = 0</td>{ligneSaisie('init', vraiInit)}
-            <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, init: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>{tab.verif.init && <span> {initOk ? '✅' : '❌'}</span>}</td></tr>
+            <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, init: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>{tab.verif.init && <span> {initOk ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}</td></tr>
           {vu('tabCours') && <tr><td style={cell}>en cours : x</td>
             {tab.cours.map((s, k) => (
               <td key={k} style={cell}>
@@ -511,10 +511,10 @@ export function Simulation1() {
                 </select>
               </td>
             ))}
-            <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, cours: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>{tab.verif.cours && <span> {coursOk ? '✅' : '❌'}</span>}</td></tr>}
+            <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, cours: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>{tab.verif.cours && <span> {coursOk ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}</td></tr>}
           {vu('tabFin') && <tr><td style={cell}>état final : x<sub>f</sub> = <input value={tab.xf} aria-label="x_f" onChange={e => { const v = e.target.value; setTab(x => ({ ...x, xf: v, verif: { ...x.verif, fin: false } })); }}
             style={{ ...inpT(tab.verif.fin ? okVal(tab.xf, n1Aff) : undefined), width: 80 }}/></td>{ligneSaisie('fin', vraiFin)}
-            <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, fin: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>{tab.verif.fin && <span> {finOk ? '✅' : '❌'}</span>}</td></tr>}
+            <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, fin: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>{tab.verif.fin && <span> {finOk ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}</td></tr>}
         </tbody>
       </table>
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Quantités en mol ; écriture scientifique acceptée (4,5e-3). Une case verte est juste, une case rouge est à revoir.</div>
@@ -579,7 +579,7 @@ export function Simulation1() {
   const voletDefi = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => nouveauDefi('prevoir')} style={styleBouton(defi?.type === 'prevoir', '#0ea5e9')}>🔮 Prévoir le volume</button>
+        <button onClick={() => nouveauDefi('prevoir')} style={styleBouton(defi?.type === 'prevoir', '#0ea5e9')}><Pic n="diamond"/> Prévoir le volume</button>
         <button onClick={() => nouveauDefi('deborder')} style={styleBouton(defi?.type === 'deborder', '#0ea5e9')}><Pic n="wave"/>Ne pas déborder</button>
         <button onClick={() => nouveauDefi('limitant')} style={styleBouton(defi?.type === 'limitant', '#0ea5e9')}><Pic n="scale"/>Qui est limitant ?</button>
       </div>
@@ -596,7 +596,7 @@ export function Simulation1() {
                   onChange={x => { const v = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 120 }}/>
                 <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.texte ? (q.vrai === 'Mg' ? 'Mg' : 'H+') : `${sci(q.vrai)} ${q.unite}`}</div>}
             </div>

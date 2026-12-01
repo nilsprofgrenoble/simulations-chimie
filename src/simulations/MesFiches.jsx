@@ -285,7 +285,7 @@ export function SimulationFiches({ naviguer }) {
             : <><span>Il manque la fiche d’une simulation que tu as terminée ?</span>
               <button type="button" onClick={lancerRecolte} style={{ background: 'none', border: 'none', color: '#0b4f94', textDecoration: 'underline', cursor: 'pointer', fontSize: 13.5, padding: 0 }}>Retrouver mes fiches</button></>}
         </div>)}
-      {relecture && !(recolte && recolte !== 'fini') && <div style={{ margin: '0 0 12px', fontSize: 13.5, color: KIT.txt2 }}>🔎 Je prépare tes nouvelles fiches…</div>}
+      {relecture && !(recolte && recolte !== 'fini') && <div style={{ margin: '0 0 12px', fontSize: 13.5, color: KIT.txt2 }}><Pic n="search"/> Je prépare tes nouvelles fiches…</div>}
       {eleve && bilanRecolte && recolte === 'fini' && (() => {
         const sans = bilanRecolte.filter(b => !groupes.some(g => g.sim === b.sim));
         return sans.length ? (
@@ -298,7 +298,7 @@ export function SimulationFiches({ naviguer }) {
       })()}
       {groupes.length === 0 ? (
         <div style={{ padding: '22px 18px', borderRadius: 16, background: '#f1f6fb', border: '1px dashed #9fb8d4', textAlign: 'center', color: KIT.txt }}>
-          <div style={{ fontSize: 34 }} aria-hidden="true">📇</div>
+          <div style={{ fontSize: 34 }} aria-hidden="true"><Pic n="cards"/></div>
           <div style={{ fontWeight: 800, fontSize: 17, margin: '4px 0' }}>Ta collection est vide pour l’instant</div>
           <div style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Termine un parcours guidé jusqu’au bilan : la fiche de la simulation se range ici toute seule.</div>
         </div>) : (
@@ -338,7 +338,7 @@ export function SimulationFiches({ naviguer }) {
                         {aDebloquer.map(id => <button key={id} type="button" onClick={() => naviguer(id)} style={{ ...stylePetitBouton(false), borderStyle: 'dashed', color: '#92400e' }}>🔒 {nomsSim[id] || `Simulation ${id}`} ▶</button>)}
                       </div>
                     </div>
-                  : <div style={{ margin: '0 0 10px', fontSize: 13.5, color: '#166534' }}>✅ Livret complet pour ce thème : tu peux l’imprimer.</div>}
+                  : <div style={{ margin: '0 0 10px', fontSize: 13.5, color: '#166534' }}><Pic n="ok"/> Livret complet pour ce thème : tu peux l’imprimer.</div>}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 12, alignItems: 'start' }}>
                   {ordreDuThème(c).map(g => <FicheSim key={g.sim} g={g} couleur={COULEUR[g.niv] || COULEUR.autre} coche={choisies.has(g.sim)} bascule={() => bascule(g.sim)} naviguer={naviguer} />)}
                 </div>

@@ -142,7 +142,7 @@ export function SimulationTitrageIndirectJavel() {
         indice: 'Un titrage repose sur une réaction d’équation connue et unique. Que dit l’énoncé de l’oxydation du thiosulfate par ClO⁻ ?' } },
     { id: 'forme', titre: 'Former du diiode', focus: ['erlen'],
       texte: <>On transforme ClO⁻ en une espèce que l’on sait doser : le <strong>diiode I₂</strong>. On ajoute dans l’erlenmeyer un <strong>grand excès d’iodure de potassium</strong> (I⁻) et un peu d’acide. La réaction est totale : <strong>ClO⁻ + 2 I⁻ + 2 H⁺ → I₂ + Cl⁻ + H₂O</strong>. Le diiode colore la solution en <strong>brun</strong>. Cliquez sur « Ajouter l’iodure et l’acide » sous le schéma.</>,
-      tache: { type: 'action', ok: iode >= 1, consigne: iode >= 1 ? '✅ Diiode formé : la solution est brune' : 'Cliquez sur « Ajouter l’iodure et l’acide ».' } },
+      tache: { type: 'action', ok: iode >= 1, consigne: iode >= 1 ? <><Pic n="ok"/>Diiode formé : la solution est brune</> : 'Cliquez sur « Ajouter l’iodure et l’acide ».' } },
     { id: 'excess', titre: 'Pourquoi un excès d’iodure ?', focus: ['erlen'],
       retenirTitre: 'À retenir : un titrage indirect et sa première réaction', retenir: <><SvgPrincipeCarte/><Ul><li><strong>Titrage indirect</strong> : on transforme d’abord l’espèce à doser en une autre (ici I₂ : <strong>ClO⁻ + 2 I⁻ + 2 H⁺ → I₂ + Cl⁻ + H₂O</strong>, 1 ClO⁻ donne 1 I₂), puis on dose celle-ci avec une réaction de titrage fiable.</li></Ul></> ,
       texte: <>D’après l’équation, <strong>1 ClO⁻ donne 1 I₂</strong>. On a introduit l’iodure en <strong>grand excès</strong> (10 mL à 0,50 mol/L, bien plus que les 2 I⁻ nécessaires par ClO⁻).</>,
@@ -161,7 +161,7 @@ export function SimulationTitrageIndirectJavel() {
       tache: { type: 'action', ok: V >= 14 && V <= 15.8, consigne: V >= 14 && V <= 15.8 ? `✅ ${fmt(V, 1)} mL versés : la solution est jaune pâle` : V > 15.8 ? 'Vous avez trop versé : cliquez sur « Nouveau dosage » et recommencez, en vous arrêtant vers 15 mL.' : `Versé : ${fmt(V, 2)} mL (objectif : jaune pâle, vers 15 mL)` } },
     { id: 'amidon', titre: 'L’empois d’amidon', focus: ['erlen'],
       texte: <>Il reste peu de diiode : la teinte jaune pâle devient difficile à repérer. On ajoute alors quelques gouttes d’<strong>empois d’amidon</strong>, qui forme avec le diiode un complexe <strong>bleu-noir très intense</strong>. Cliquez sur « Ajouter l’empois d’amidon » sous le schéma.</>,
-      tache: { type: 'action', ok: amidon && V >= 14, consigne: amidon && V >= 14 ? '✅ Empois d’amidon ajouté : la solution est bleu-noir' : 'Cliquez sur « Ajouter l’empois d’amidon » (la solution doit être jaune pâle).' } },
+      tache: { type: 'action', ok: amidon && V >= 14, consigne: amidon && V >= 14 ? <><Pic n="ok"/>Empois d’amidon ajouté : la solution est bleu-noir</> : 'Cliquez sur « Ajouter l’empois d’amidon » (la solution doit être jaune pâle).' } },
     { id: 'equiv', titre: 'Repérer l’équivalence', focus: ['burette', 'erlen'],
       texte: <>Finissez <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL ≈ 1 graduation du zoom). La solution est bleu-noir tant qu’il reste du diiode ; à l’<strong>équivalence</strong>, tout le diiode est consommé et <strong>le bleu disparaît</strong>. Dès que la solution devient incolore, cliquez sur « C’est l’équivalence ! ».</>,
       tache: { type: 'action', ok: mes.Ve != null, consigne: mes.Ve != null ? `✅ V_E = ${fmt(mes.Ve, 2)} mL` : `Versé : ${fmt(V, 2)} mL` } },
@@ -215,7 +215,7 @@ export function SimulationTitrageIndirectJavel() {
     etiqBurette={['Na₂S₂O₃ (thiosulfate)', `c = ${fmtC(s.cB)}`]} etiqErlen={etiqErlen} hl={id => enGuide && (ETAPES[Math.min(etape, ETAPES.length - 1)].focus || []).includes(id)}/>;
   const commandeForme = enGuide && idE === 'forme' && (
     <div className="tix-fondu" style={styleBoite}>
-      <button onClick={former} disabled={forme || iode >= 1} style={styleBouton(true, '#7c3aed')}>{iode >= 1 ? '✅ Iodure et acide ajoutés' : 'Ajouter l’iodure et l’acide'}</button>
+      <button onClick={former} disabled={forme || iode >= 1} style={styleBouton(true, '#7c3aed')}>{iode >= 1 ? <><Pic n="ok"/>Iodure et acide ajoutés</> : 'Ajouter l’iodure et l’acide'}</button>
     </div>);
   const commandes = (
     <div style={styleBoite}>
@@ -226,11 +226,11 @@ export function SimulationTitrageIndirectJavel() {
         <button onClick={() => verser(M.V_GOUTTE)} style={styleBouton(false)}><Pic n="drop"/>1 goutte</button>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {(!enGuide || vu('amidon')) && <button onClick={() => { setDeclare(null); setAmidon(true); }} disabled={amidon} style={styleBouton(false)}>{amidon ? '✅ Amidon ajouté' : 'Ajouter l’empois d’amidon'}</button>}
+        {(!enGuide || vu('amidon')) && <button onClick={() => { setDeclare(null); setAmidon(true); }} disabled={amidon} style={styleBouton(false)}>{amidon ? <><Pic n="ok"/>Amidon ajouté</> : 'Ajouter l’empois d’amidon'}</button>}
         {(!enGuide || vu('equiv')) && <button onClick={() => declarer(enDefi ? 'defi' : 'autre')} style={styleBouton(true, ORANGE_GUIDE)}><Pic n="target"/>C’est l’équivalence !</button>}
         <button onClick={nouveauDosage} style={styleBouton(false)}>↺ Nouveau dosage</button>
       </div>
-      {declare && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? '✅ ' : '❌ '}{avecIndices(declare.msg)}</div>}
+      {declare && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{avecIndices(declare.msg)}</div>}
     </div>);
   const mesures = (
     <div style={styleBoite}>

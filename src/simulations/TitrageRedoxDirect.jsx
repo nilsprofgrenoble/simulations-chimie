@@ -239,7 +239,7 @@ export function SimulationTitrageRedoxDirect() {
       </div>
       <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <button onClick={() => setSit(o => ({ ...o, verif: true }))} style={styleBouton(true, '#15803d')}>Vérifier le tableau</button>
-        {sit.verif && <span style={{ fontSize: 14, fontWeight: 700, color: situationsOk(sit) ? '#15803d' : '#b91c1c' }}>{situationsOk(sit) ? '✅ Tableau juste' : '❌ Une case est à revoir (entourée en rouge)'}</span>}
+        {sit.verif && <span style={{ fontSize: 14, fontWeight: 700, color: situationsOk(sit) ? '#15803d' : '#b91c1c' }}>{situationsOk(sit) ? <><Pic n="ok"/>Tableau juste</> : <><Pic n="ko"/>Une case est à revoir (entourée en rouge)</>}</span>}
       </div>
     </div>);
 
@@ -262,7 +262,7 @@ export function SimulationTitrageRedoxDirect() {
           : <button onClick={() => declarer(enDefi ? 'defi' : 'autre')} style={styleBouton(true, ORANGE_GUIDE)}><Pic n="target"/>C’est l’équivalence !</button>}
         <button onClick={nouveauDosage} style={styleBouton(false)}>↺ Nouveau dosage</button>
       </div>
-      {declare && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? '✅ ' : '❌ '}{avecIndices(declare.msg)}</div>}
+      {declare && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{avecIndices(declare.msg)}</div>}
     </div>);
   const mesures = (
     <div style={styleBoite}>

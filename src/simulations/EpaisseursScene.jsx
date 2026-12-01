@@ -488,7 +488,7 @@ export function SceneMoleculaire({ famille, gamma = 0.1, lambda = 1, doseForte =
         </div>
       )}
       {avecEau && <button type="button" aria-pressed={eau} onClick={() => setEau(!eau)} style={{ ...stylePetitBouton(eau, "#b45309"), marginTop: 6, marginRight: 8 }}>
-        {eau ? "💧 Cacher l’eau" : "💧 Voir l’eau et le volume hydrodynamique"}
+        {eau ? <><Pic n="drop"/>Cacher l’eau</> : <><Pic n="drop"/>Voir l’eau et le volume hydrodynamique</>}
       </button>}
       <button type="button" aria-pressed={agitation} onClick={() => setAgitation(!agitation)} style={{ ...stylePetitBouton(agitation, "#0369a1"), marginTop: 6 }}>
         {agitation ? <><Pic n="pause"/>Arrêter l’agitation thermique</> : <><Pic n="play"/>Agitation thermique (mouvement brownien)</>}

@@ -7,6 +7,7 @@ import { ACCENT, ACCENT_CLAIR } from "../theme";
 import { estSimulation, estDefi, tempsParSimulation } from "../suivi";
 import { rest, getSession } from "../serveur";
 import { signauxSuspects } from "../classement";
+import { Pic } from "../Pictos";
 
 const GrapheurEleveProf = lazy(() => import('./GrapheurEleveProf'));   // chargé seulement quand le professeur ouvre le grapheur d'un élève
 
@@ -104,12 +105,12 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                   <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{x.e.identifiant}</span>
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: s.c }}>● {s.t}</span>
-                  {x.signaux.suspect && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}>⚠️ résultats à vérifier</span>}
+                  {x.signaux.suspect && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
                   <span aria-hidden style={{ marginLeft: 'auto', color: KIT.txt2, fontSize: 13 }}>{ouv ? '▲' : '▼'}</span>
                 </span>
                 <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.2fr', gap: 8, marginTop: 6, alignItems: 'start' }}>
-                  <span><span style={etiq}>⏱ Temps</span><br /><b style={{ fontSize: 15 }}>{x.temps ? formatDuree(x.temps) : '—'}</b></span>
-                  <span><span style={etiq}>📌 Devoirs</span><br /><b style={{ fontSize: 15, color: x.devTotal && x.devFaits === x.devTotal ? VERT : '#0c1a2e' }}>{x.devTotal ? `${x.devFaits} / ${x.devTotal}` : '—'}</b></span>
+                  <span><span style={etiq}><Pic n="stopwatch"/> Temps</span><br /><b style={{ fontSize: 15 }}>{x.temps ? formatDuree(x.temps) : '—'}</b></span>
+                  <span><span style={etiq}><Pic n="pin"/> Devoirs</span><br /><b style={{ fontSize: 15, color: x.devTotal && x.devFaits === x.devTotal ? VERT : '#0c1a2e' }}>{x.devTotal ? `${x.devFaits} / ${x.devTotal}` : '—'}</b></span>
                   <span><span style={etiq}>🕒 Activité</span><br /><b style={{ fontSize: 15 }}>{texteJours(x.j)}</b></span>
                 </span>
               </button>
@@ -129,18 +130,18 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                       {x.sims.map(m => (
                         <div key={m.id} style={{ display: 'flex', gap: '2px 10px', flexWrap: 'wrap', alignItems: 'baseline', fontSize: 13.5 }}>
-                          <span style={{ flex: '1 1 200px' }}>🧪 <b>{m.nom}</b></span>
+                          <span style={{ flex: '1 1 200px' }}><Pic n="testtube"/> <b>{m.nom}</b></span>
                           <span style={{ whiteSpace: 'nowrap' }}><b>{formatDuree(m.total)}</b>{[['guidé', m.guide], ['exploration', m.explore], ['défi', m.defi]].filter(([, v]) => v > 0).map(([l, v]) => ` · ${l} ${formatDuree(v)}`).join('')}</span>
                         </div>))}
-                      {x.tExo > 0 && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 13.5 }}><span style={{ flex: '1 1 200px' }}>🏋️ <b>Exercices « Je m’entraîne »</b></span><b>{formatDuree(x.tExo)}</b></div>}
-                      {x.tDefi > 0 && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 13.5 }}><span style={{ flex: '1 1 200px' }}>🎯 <b>Défis des simulations</b></span><b>{formatDuree(x.tDefi)}</b></div>}
+                      {x.tExo > 0 && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 13.5 }}><span style={{ flex: '1 1 200px' }}><Pic n="dumbbell"/> <b>Exercices « Je m’entraîne »</b></span><b>{formatDuree(x.tExo)}</b></div>}
+                      {x.tDefi > 0 && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 13.5 }}><span style={{ flex: '1 1 200px' }}><Pic n="target"/> <b>Défis des simulations</b></span><b>{formatDuree(x.tDefi)}</b></div>}
                     </div>)}
                   <div style={{ fontWeight: 800, fontFamily: 'Outfit, Inter, sans-serif', fontSize: 16, margin: '12px 0 4px' }}>Exercices et défis</div>
                   {!x.detail.length ? <i style={{ color: KIT.txt2, fontSize: 13.5 }}>Aucun exercice ni défi travaillé.</i> : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...x.detail].sort((a, b) => (b.derniere || '').localeCompare(a.derniere || '')).map(a => (
                         <div key={a.cle} style={{ display: 'flex', gap: '2px 10px', flexWrap: 'wrap', alignItems: 'baseline', fontSize: 13 }}>
-                          <span style={{ flex: '1 1 220px' }}>{a.reussi ? '✅' : '⬜'} <b>{etq[a.cle]?.comp}</b> {etq[a.cle]?.titre || a.cle}</span>
+                          <span style={{ flex: '1 1 220px' }}>{a.reussi ? <><Pic n="ok"/></> : '⬜'} <b>{etq[a.cle]?.comp}</b> {etq[a.cle]?.titre || a.cle}</span>
                           <span style={{ color: KIT.txt2, whiteSpace: 'nowrap' }}>{a.essais} essai{a.essais > 1 ? 's' : ''} · {formatDuree(a.duree)} · {formatDate(a.derniere)}</span>
                         </div>))}
                     </div>)}
@@ -152,21 +153,21 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                     const c = classement.get(x.e.user_id);
                     return (
                       <div data-classement-eleve style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 12, background: '#f8fafc', border: `1px solid ${KIT.bord}`, fontSize: 13.5, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                        <span>🏅 <b>Classement public</b> : {!c ? 'pas de pseudo choisi' : !c.classement ? 'n’apparaît pas (choix de l’élève)' : c.exclu ? 'retiré par vous' : 'apparaît'}</span>
+                        <span><Pic n="medal"/> <b>Classement public</b> : {!c ? 'pas de pseudo choisi' : !c.classement ? 'n’apparaît pas (choix de l’élève)' : c.exclu ? 'retiré par vous' : 'apparaît'}</span>
                         {c?.classement && !c.exclu && <button onClick={() => retirer(x.e.user_id, true)} style={stylePetitBouton(false, '#b91c1c')}>🚫 Retirer du classement</button>}
-                        {c?.classement && c.exclu && <button onClick={() => retirer(x.e.user_id, false)} style={stylePetitBouton(false, '#15803d')}>🏅 Remettre dans le classement</button>}
+                        {c?.classement && c.exclu && <button onClick={() => retirer(x.e.user_id, false)} style={stylePetitBouton(false, '#15803d')}><Pic n="medal"/> Remettre dans le classement</button>}
                       </div>);
                   })()}
                   {msgClassement && <div role="alert" style={{ color: '#b91c1c', fontSize: 13, marginTop: 6 }}>{msgClassement}</div>}
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-                    {onApercu && <button onClick={() => onApercu(x.e.user_id)} style={stylePetitBouton(false, '#1f7a72')}>👁 Voir comme cet élève</button>}
+                    {onApercu && <button onClick={() => onApercu(x.e.user_id)} style={stylePetitBouton(false, '#1f7a72')}><Pic n="eye"/> Voir comme cet élève</button>}
                     {admin && <>
-                    <button onClick={() => setVue(g => (g === `grapheur:${x.e.user_id}` ? null : `grapheur:${x.e.user_id}`))} aria-expanded={vue === `grapheur:${x.e.user_id}`} style={stylePetitBouton(vue === `grapheur:${x.e.user_id}`, '#1a7abf')}>📈 Grapheur de l’élève</button>
-                    <button onClick={() => setVue(g => (g === `tableur:${x.e.user_id}` ? null : `tableur:${x.e.user_id}`))} aria-expanded={vue === `tableur:${x.e.user_id}`} style={stylePetitBouton(vue === `tableur:${x.e.user_id}`, '#15803d')}>🧮 Tableur de l’élève</button>
-                    <button onClick={() => setVue(g => (g === `texte:${x.e.user_id}` ? null : `texte:${x.e.user_id}`))} aria-expanded={vue === `texte:${x.e.user_id}`} style={stylePetitBouton(vue === `texte:${x.e.user_id}`, '#7c3aed')}>📝 Document de l’élève</button>
+                    <button onClick={() => setVue(g => (g === `grapheur:${x.e.user_id}` ? null : `grapheur:${x.e.user_id}`))} aria-expanded={vue === `grapheur:${x.e.user_id}`} style={stylePetitBouton(vue === `grapheur:${x.e.user_id}`, '#1a7abf')}><Pic n="chartup"/> Grapheur de l’élève</button>
+                    <button onClick={() => setVue(g => (g === `tableur:${x.e.user_id}` ? null : `tableur:${x.e.user_id}`))} aria-expanded={vue === `tableur:${x.e.user_id}`} style={stylePetitBouton(vue === `tableur:${x.e.user_id}`, '#15803d')}><Pic n="abacus"/> Tableur de l’élève</button>
+                    <button onClick={() => setVue(g => (g === `texte:${x.e.user_id}` ? null : `texte:${x.e.user_id}`))} aria-expanded={vue === `texte:${x.e.user_id}`} style={stylePetitBouton(vue === `texte:${x.e.user_id}`, '#7c3aed')}><Pic n="pencil"/> Document de l’élève</button>
                     </>}
-                    <button onClick={() => onReinitialiser(x.e.identifiant)} style={stylePetitBouton(false, '#475569')}>🔑 Nouveau mot de passe</button>
-                    {proprio && <button onClick={() => onSupprimer(x.e.identifiant)} style={stylePetitBouton(false, '#b91c1c')}>🗑 Supprimer le compte</button>}
+                    <button onClick={() => onReinitialiser(x.e.identifiant)} style={stylePetitBouton(false, '#475569')}><Pic n="key"/> Nouveau mot de passe</button>
+                    {proprio && <button onClick={() => onSupprimer(x.e.identifiant)} style={stylePetitBouton(false, '#b91c1c')}><Pic n="trash"/> Supprimer le compte</button>}
                   </div>
                   {admin && vue && vue.endsWith(`:${x.e.user_id}`) && <div style={{ marginTop: 10 }}><Suspense fallback={<div style={{ fontSize: 13.5 }}>Chargement…</div>}><GrapheurEleveProf key={vue} eleve={x.e.user_id} identifiant={x.e.identifiant} outil={vue.split(':')[0]}/></Suspense></div>}
                 </div>)}

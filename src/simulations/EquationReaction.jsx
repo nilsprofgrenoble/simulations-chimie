@@ -33,7 +33,7 @@ const boite = (titre, corps, extra = {}) => (
     {corps}
   </div>);
 const renvoi = <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>↓ La question de cette étape est juste en dessous.</div>;
-const Indice = ({ children }) => <details style={{ marginTop: 8, fontSize: 14, color: KIT.txt }}><summary style={{ cursor: 'pointer', fontWeight: 700, color: '#92400e' }}>💡 Indice</summary><div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '6px 8px', marginTop: 4 }}>{children}</div></details>;
+const Indice = ({ children }) => <details style={{ marginTop: 8, fontSize: 14, color: KIT.txt }}><summary style={{ cursor: 'pointer', fontWeight: 700, color: '#92400e' }}><Pic n="bulb"/> Indice</summary><div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '6px 8px', marginTop: 4 }}>{children}</div></details>;
 
 // Indice en deux temps : d'abord un coup de pouce, puis (sur demande) l'aide complète
 const IndiceGradue = ({ niveaux }) => {
@@ -41,11 +41,11 @@ const IndiceGradue = ({ niveaux }) => {
   const bouton = { cursor: 'pointer', fontWeight: 700, color: '#92400e', background: 'none', border: 'none', padding: 0, fontSize: 14, textAlign: 'left' };
   return (
     <div style={{ marginTop: 8, fontSize: 14, color: KIT.txt }}>
-      {n === 0 && <button type="button" style={bouton} onClick={() => setN(1)}>💡 Indice</button>}
+      {n === 0 && <button type="button" style={bouton} onClick={() => setN(1)}><Pic n="bulb"/> Indice</button>}
       {n > 0 && <div style={{ background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '6px 8px' }}>
         {niveaux.slice(0, n).map((t, i) => <div key={i} style={{ marginTop: i ? 6 : 0 }}><strong>Indice {i + 1} : </strong>{t}</div>)}
       </div>}
-      {n > 0 && n < niveaux.length && <button type="button" style={{ ...bouton, marginTop: 6 }} onClick={() => setN(n + 1)}>💡 Un indice de plus</button>}
+      {n > 0 && n < niveaux.length && <button type="button" style={{ ...bouton, marginTop: 6 }} onClick={() => setN(n + 1)}><Pic n="bulb"/> Un indice de plus</button>}
     </div>);
 };
 
@@ -309,7 +309,7 @@ export function SimulationEquationReaction() {
   const scEx = (<>
     <Equilibreur r={rEx} coefs={ex.coefs} setCoefs={setCoefsEx} editables={ex.coefs.map((_, i) => i)} verdict grises={rEx.spect || []} legende={rEx.id !== 'dba'} note={rEx.loin ? 'pour aller plus loin : molécules trop grandes pour être dessinées atome par atome' : null} />
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
-      <button onClick={() => setCoefsEx(() => bonEx)} style={stylePetitBouton(false, '#4338ca')}>✨ Ajuster pour moi</button>
+      <button onClick={() => setCoefsEx(() => bonEx)} style={stylePetitBouton(false, '#4338ca')}><Pic n="star"/> Ajuster pour moi</button>
       <button onClick={() => setCoefsEx(() => initCoefs(rEx))} style={stylePetitBouton(false, '#334155')}><Pic n="refresh" />Tout remettre à 1</button>
     </div>
   </>);

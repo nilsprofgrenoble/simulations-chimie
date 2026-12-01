@@ -404,7 +404,7 @@ export function SimulationVitesseDebit({ naviguer }) {
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const val = x.target.value; setDefi(df => ({ ...df, verifie: false, corr: false, reps: { ...df.reps, [qu.id]: val } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 130 }}/>
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{qu.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff} {qu.unite}</div>}
               {!ok && qu.indice && <IndiceDefi key={`${qu.id}-${defi.a}-${defi.b}-${defi.q}-${defi.u}-${defi.fl}`}>{avecIndices(qu.indice)}</IndiceDefi>}

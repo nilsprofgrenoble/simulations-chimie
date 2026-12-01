@@ -4,6 +4,7 @@ import { essaiBanc, indiceBanc, INDICES_BANC, essaiCourbe, indiceCourbe, INDICES
 import { proprietes } from "./Peinture";
 import { Instrument } from "./LaboVisuels";
 import { essaiVisco, ESSAIS_VISCO, DUREE_VISCO, M_ESSAI, HS_MIN, HS_MAX, BAS_MAX, prop as propLabo, mEch as mEchLabo, verifierCov, demanderFormuleCov, methodeCpg, methodeChoisie, choisirMethode, IS_OPTIONS, T_INJECTEUR, T_DETECTEUR, FOURS, inesEnPause, PAUSE_FIN, hhmm } from "./laboJournee";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  Stations immersives de la journée au labo (écrans dédiés, paramètres cachés).
@@ -37,7 +38,7 @@ export function StationBanc({ e, onEtat, onValider, choixDose }) {
   return (
     <div data-station="banc" style={{ marginTop: 14, background: '#f1f5f9', border: '2px solid #94a3b8', borderRadius: 10, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontWeight: 800, color: '#0f172a' }}>
-        <span>🌡️ Banc à gradient de température</span><span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{restant} essai{restant > 1 ? 's' : ''} possible{restant > 1 ? 's' : ''} · {DUREE_ESSAI} min chacun</span>
+        <span><Pic n="thermo"/> Banc à gradient de température</span><span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{restant} essai{restant > 1 ? 's' : ''} possible{restant > 1 ? 's' : ''} · {DUREE_ESSAI} min chacun</span>
       </div>
       <div style={{ margin: '10px 0 4px', fontSize: 14, color: DOUX }}>Masse de DPnB à tester (pour 331 g de peinture) :</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -58,7 +59,7 @@ export function StationBanc({ e, onEtat, onValider, choixDose }) {
             <td style={{ color: x.cov >= COV_MAX ? ROUGE : VERT, fontWeight: 700 }}>{nf(x.cov, 0)}</td></tr>))}</tbody>
         </table>)}
       <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" data-indice disabled={indices >= INDICES_BANC.length} onClick={() => onEtat(indiceBanc(e))} style={bouton(indices < INDICES_BANC.length)}>💡 Demander conseil à Karim (+5 min)</button>
+        <button type="button" data-indice disabled={indices >= INDICES_BANC.length} onClick={() => onEtat(indiceBanc(e))} style={bouton(indices < INDICES_BANC.length)}><Pic n="bulb"/> Demander conseil à Karim (+5 min)</button>
         <span style={{ fontSize: 12.5, color: DOUX }}>Objectif : TMFF ≤ {TMFF_MAX} °C et COV &lt; {COV_MAX} g/L.</span>
       </div>
       {indices > 0 && <div data-conseils style={{ marginTop: 8, fontSize: 14.5, lineHeight: 1.5 }}>{INDICES_BANC.slice(0, indices).map((t, i) => <div key={i} style={{ marginTop: 4 }}>{t}</div>)}</div>}
@@ -95,7 +96,7 @@ export function StationCourbe({ e, onEtat, onValider, choixDose }) {
   return (
     <div data-station="courbe" style={{ marginTop: 14, background: '#f1f5f9', border: '2px solid #94a3b8', borderRadius: 10, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontWeight: 800, color: '#0f172a' }}>
-        <span>🧪 Courbe de défloculation du Coadis BR3</span><span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{restant} ajout{restant > 1 ? 's' : ''} possible{restant > 1 ? 's' : ''} · {COURBE_DUREE} min chacun</span>
+        <span><Pic n="testtube"/> Courbe de défloculation du Coadis BR3</span><span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{restant} ajout{restant > 1 ? 's' : ''} possible{restant > 1 ? 's' : ''} · {COURBE_DUREE} min chacun</span>
       </div>
       <div style={{ fontSize: 13.5, color: DOUX, margin: '4px 0 8px' }}>250 g de poudres (50 % TiO₂, 50 % CaCO₃). Dose de matière active en % de la masse de poudres, et masse de Coadis BR3 à peser (extrait sec 40 %).</div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -109,7 +110,7 @@ export function StationCourbe({ e, onEtat, onValider, choixDose }) {
             {p.v258 == null ? <td colSpan={2} style={{ color: ROUGE }}>hors gamme : trop visqueux pour être mesuré</td> : <><td>{p.v258}</td><td>{p.v129}</td></>}</tr>))}</tbody>
         </table></>}
       <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" data-indice disabled={indices >= INDICES_COURBE.length} onClick={() => onEtat(indiceCourbe(e))} style={bouton(indices < INDICES_COURBE.length)}>💡 Demander conseil à Karim (+5 min)</button>
+        <button type="button" data-indice disabled={indices >= INDICES_COURBE.length} onClick={() => onEtat(indiceCourbe(e))} style={bouton(indices < INDICES_COURBE.length)}><Pic n="bulb"/> Demander conseil à Karim (+5 min)</button>
       </div>
       {indices > 0 && <div data-conseils style={{ marginTop: 8, fontSize: 14.5, lineHeight: 1.5 }}>{INDICES_COURBE.slice(0, indices).map((t, i) => <div key={i} style={{ marginTop: 4 }}>{t}</div>)}</div>}
       <div style={{ marginTop: 14, borderTop: '1.5px dashed #94a3b8', paddingTop: 10 }}>
@@ -136,7 +137,7 @@ export function StationHuile({ e, onEtat, onValider, choixFin }) {
   return (
     <div data-station="huile" style={{ marginTop: 14, background: '#f1f5f9', border: '2px solid #94a3b8', borderRadius: 10, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, fontWeight: 800, color: '#0f172a' }}>
-        <span>🥄 Prise d'huile à la spatule</span><span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{restant} détermination{restant > 1 ? 's' : ''} possible{restant > 1 ? 's' : ''} · {HUILE_DUREE} min chacune</span>
+        <span><Pic n="spatula"/> Prise d'huile à la spatule</span><span style={{ fontWeight: 600, color: DOUX, fontSize: 14 }}>{restant} détermination{restant > 1 ? 's' : ''} possible{restant > 1 ? 's' : ''} · {HUILE_DUREE} min chacune</span>
       </div>
       <div role="group" aria-label="Poudre" style={{ display: 'flex', gap: 6, margin: '10px 0' }}>
         {Object.entries(POUDRES_HUILE).map(([k, nom]) => <button key={k} type="button" data-poudre={k} aria-pressed={poudre === k} onClick={() => { setPoudre(k); setMsg(null); }} style={{ ...bouton(true), background: poudre === k ? ENCRE : '#fff', color: poudre === k ? '#fff' : ENCRE }}>{nom}</button>)}
@@ -153,7 +154,7 @@ export function StationHuile({ e, onEtat, onValider, choixFin }) {
         <button type="button" data-final onClick={conclure} disabled={restant <= 0} style={{ ...bouton(restant > 0), background: restant > 0 ? '#fef3c7' : '#eef0f4' }}>C'est le point final</button>
         <button type="button" onClick={vider} style={bouton(true)}>↺ Poudre neuve</button>
       </div>
-      {msg && <div role="status" data-msg style={{ marginTop: 8, fontWeight: 700, color: msg.ok ? VERT : ROUGE, lineHeight: 1.5 }}>{msg.ok ? '✅ ' : '❌ '}{msg.t}</div>}
+      {msg && <div role="status" data-msg style={{ marginTop: 8, fontWeight: 700, color: msg.ok ? VERT : ROUGE, lineHeight: 1.5 }}>{msg.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{msg.t}</div>}
       <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 12, fontSize: 14 }}>
         <thead><tr style={{ textAlign: 'left', color: DOUX }}><th>Poudre</th><th>Déterminations valides</th><th>Prise d'huile retenue</th></tr></thead>
         <tbody>{[['TiO₂', T], ['CaCO₃ léger', C]].map(([nom, r]) => <tr key={nom} style={{ borderTop: '1px solid #cbd5e1' }}><td>{nom}</td><td>{r ? r.n : 0}</td><td data-retenue>{r ? `${nf(r.ph, 1)} g/100 g` : '—'}</td></tr>)}</tbody>
@@ -203,7 +204,7 @@ export function StationCpg({ e, onEtat, onValider, choixConcl }) {
   const soumettreCov = ev => { ev.preventDefault(); const v = parseFloat(String(saisieCov).replace(',', '.')); const r = verifierCov(e, v); onEtat(r.etat); setMsgCov(r.juste ? '' : (r.etat.f.covCalc ? 'Trois essais : la valeur est affichée ci-dessous, retiens la méthode.' : 'Ce n\'est pas ce que je trouve. Vérifie les unités, la masse réellement pesée, le volume et la masse volumique.')); };
   return (
     <div data-station="cpg" style={{ marginTop: 14, background: '#f1f5f9', border: '2px solid #94a3b8', borderRadius: 10, padding: '12px 14px' }}>
-      <div style={{ fontWeight: 800, color: '#0f172a' }}>🧫 Dosage du DPnB par CPG-FID, avec étalon interne</div>
+      <div style={{ fontWeight: 800, color: '#0f172a' }}><Pic n="petri"/> Dosage du DPnB par CPG-FID, avec étalon interne</div>
       <div style={{ fontSize: 13.5, color: DOUX, margin: '4px 0 8px' }}>Étalons : DPnB dans le solvant, avec l'étalon interne à {fr(C_IS)} mg/mL. Échantillon : environ 1 g de peinture pesé exactement, complété à 10,0 mL au solvant avec le même étalon interne. Durée d'une injection : selon le programme du four (2 à 8 min).</div>
       <ol data-deroule style={{ fontSize: 13.5, color: DOUX, margin: '0 0 8px', paddingLeft: 20, lineHeight: 1.5 }}><li>Étalonner : injecter plusieurs solutions de concentration connue en DPnB (avec le même étalon interne), pour tracer la droite d'étalonnage.</li><li>Préparer et injecter l'échantillon de peinture.</li><li>Lire sur la droite la concentration c du DPnB dans la solution injectée.</li><li>Calculer le COV de la peinture (g de DPnB par litre de peinture) à partir de c.</li><li>Conclure pour le rapport, avec l'incertitude.</li></ol>
       <div style={{ fontWeight: 700, margin: '6px 0 4px' }}>0. Méthode <span style={{ fontWeight: 400, color: DOUX }}>(mise en équilibre du chromatographe : 10 min)</span></div>
@@ -276,7 +277,7 @@ export function StationFormule({ e, onValider }) {
   const icone = ok => ok === true ? ['✔', VERT] : ok === false ? ['✖', ROUGE] : ['➜', AMBRE];
   return (
     <div data-formule style={{ margin: '14px 0', background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 8, padding: '12px 14px' }}>
-      <div style={{ fontWeight: 800, marginBottom: 8 }}>📝 Feuille de pesée</div>
+      <div style={{ fontWeight: 800, marginBottom: 8 }}><Pic n="pencil"/> Feuille de pesée</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 10 }}>
         {LIGNES_FORMULE.filter(([k]) => k !== 'dpnb' || dpnbVisible).map(([k, nom, u]) => (
           <label key={k} style={{ fontSize: 13.5 }}>{nom}

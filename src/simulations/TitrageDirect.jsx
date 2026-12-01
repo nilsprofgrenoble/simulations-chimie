@@ -221,7 +221,7 @@ export function Simulation2() {
         </label>
       ))}
       <button onClick={() => setLeg(x => ({ ...x, verif: true }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier</button>
-      {leg.verif && <span style={{ marginLeft: 8 }}>{legOk(leg) ? '✅ Schéma complété' : '❌ Une légende est à revoir'}</span>}
+      {leg.verif && <span style={{ marginLeft: 8 }}>{legOk(leg) ? <><Pic n="ok"/>Schéma complété</> : <><Pic n="ko"/>Une légende est à revoir</>}</span>}
     </div>
   );
   const COLS = [['avant', <>V<sub>B</sub> &lt; V<sub>B,e</sub></>], ['a', <>V<sub>B</sub> = V<sub>B,e</sub>{mes.Vrapide != null ? ` ≈ ${fmt(mes.Vrapide, 1)} mL` : ''}</>], ['apres', <>V<sub>B</sub> &gt; V<sub>B,e</sub></>]];
@@ -248,7 +248,7 @@ export function Simulation2() {
       </table>
       <div style={{ marginTop: 6 }}>
         <button onClick={() => setSit(x => ({ ...x, verif: true }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier le tableau</button>
-        {sit.verif && <span style={{ marginLeft: 8 }}>{situationsOk(sit) ? '✅ Tableau juste' : '❌ Une case est à revoir'}</span>}
+        {sit.verif && <span style={{ marginLeft: 8 }}>{situationsOk(sit) ? <><Pic n="ok"/>Tableau juste</> : <><Pic n="ko"/>Une case est à revoir</>}</span>}
       </div>
     </div>
   );
@@ -269,9 +269,9 @@ export function Simulation2() {
           ? <button onClick={decolore} style={styleBouton(true, ORANGE_GUIDE)}><Pic n="target"/>La solution est décolorée</button>
           : <button onClick={declarer} style={styleBouton(true, ORANGE_GUIDE)}><Pic n="target"/>C'est l'équivalence !</button>}
         <button onClick={nouveauTitrage} style={styleBouton(false)}>↺ Nouveau titrage</button>
-        {vu('precis') && <button onClick={() => setThiodene(a => !a)} style={styleBouton(thiodene, '#4338ca')}>{thiodene ? 'Thiodène ajouté' : '🧪 Ajouter le thiodène'}</button>}
+        {vu('precis') && <button onClick={() => setThiodene(a => !a)} style={styleBouton(thiodene, '#4338ca')}>{thiodene ? 'Thiodène ajouté' : <><Pic n="testtube"/>Ajouter le thiodène</>}</button>}
       </div>
-      {declare && <div style={{ fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? '✅ ' : '❌ '}{declare.msg}</div>}
+      {declare && <div style={{ fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{declare.msg}</div>}
       {mode === 'explore' && <div style={{ marginTop: 8 }}>
         <Curseur nom="Diiode du Lugol (masse pour 100 mL)" valeur={tExp} onChange={setTExp} min={0.2} max={2} pas={0.05} unite="g" decimales={2} couleur="#e63946"/>
         <Curseur nom="Volume de Lugol prélevé V_A" valeur={VAExp} onChange={setVAExp} min={2} max={20} pas={1} unite="mL" couleur="#e63946"/>
@@ -322,7 +322,7 @@ export function Simulation2() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={defi.reps[q.id] || ''} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const v = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 120 }}/>
-                <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>{defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>{defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.id === 'conf' ? (Math.abs(defi.t - 1) <= 0.05 ? 'oui' : 'non') : `${q.id === 'c' ? sci(vrai, 3) : fmt(vrai, 3)} ${q.unite}`}</div>}
             </div>

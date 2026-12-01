@@ -134,7 +134,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'verdict' && <>
         <div style={txt}><Pic n="target"/>{solide
           ? <>On met <strong>{nomEsp(defi.b)}</strong> (soluté B) dans <strong>{nomEsp(defi.a)}</strong> (solvant A). Se dissout-il ?</>
@@ -154,7 +154,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         <button onClick={() => changerType(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau tirage</button>
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
-      {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>{res.lignes.map(([ok, t], i) => <div key={i} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+      {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>{res.lignes.map(([ok, t], i) => <div key={i} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: '#15803d', fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'verdict' && <>Réponse du modèle : <strong>{(solide ? ETIQ_SOL : ETIQ_LIQ)[bilan(defi.a, defi.b).classe]}</strong> (perte totale : {nb(bilan(defi.a, defi.b).total)} {unite(bilan(defi.a, defi.b))}).</>}
@@ -344,7 +344,7 @@ export function SimulationSolubilite({ naviguer }) {
   const choix = !enDefi && (
     <div style={{ ...styleBoite, ...cadre('choix') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Choisir les deux espèces</div>
-      {(sel.solv === 'ccl4' || sel.sol === 'ccl4') && <div style={{ fontSize: 13, color: '#b45309', lineHeight: 1.45, marginBottom: 6 }}>⚠ Le tétrachlorométhane est toxique (foie, cancérogène suspecté) et destructeur de la couche d’ozone : il est interdit dans les établissements scolaires. Il figure ici seulement parce qu’il est un solvant apolaire de référence dans les tables.</div>}
+      {(sel.solv === 'ccl4' || sel.sol === 'ccl4') && <div style={{ fontSize: 13, color: '#b45309', lineHeight: 1.45, marginBottom: 6 }}><Pic n="warn"/> Le tétrachlorométhane est toxique (foie, cancérogène suspecté) et destructeur de la couche d’ozone : il est interdit dans les établissements scolaires. Il figure ici seulement parce qu’il est un solvant apolaire de référence dans les tables.</div>}
       <label style={{ display: 'block', fontSize: 13, color: '#0284c7', fontWeight: 700, margin: '2px 0 4px' }}>Espèce A — un liquide
         <select value={sel.solv} aria-label="Espèce A" onChange={e => choisir({ solv: e.target.value })} style={{ display: 'block', width: '100%', minHeight: 42, fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, marginTop: 3 }}>
           {ORDRE_LIQ.map(i => <option key={i} value={i}>{ESPECES[i].nom}{i === 'ccl4' ? ' ⚠' : ''}</option>)}
@@ -360,7 +360,7 @@ export function SimulationSolubilite({ naviguer }) {
   const notion = (
     <div style={{ ...styleBoite, ...cadre('notion'), background: liquide ? '#f0f9ff' : '#fdf4ff', fontSize: 14, color: KIT.txt, lineHeight: 1.55 }}>
       {liquide
-        ? <>💧💧 <strong>Deux liquides : question de miscibilité.</strong> Obtient-on une seule phase (liquides <strong>miscibles</strong>) ou deux phases superposées (<strong>non miscibles</strong>) ? A et B jouent le même rôle : aucun n’est « le soluté ».</>
+        ? <><Pic n="drop"/><Pic n="drop"/> <strong>Deux liquides : question de miscibilité.</strong> Obtient-on une seule phase (liquides <strong>miscibles</strong>) ou deux phases superposées (<strong>non miscibles</strong>) ? A et B jouent le même rôle : aucun n’est « le soluté ».</>
         : <><Pic n="salt"/><strong>Un solide dans un liquide : question de solubilité.</strong> Le liquide A est le <strong>solvant</strong>, le solide B est le <strong>soluté</strong>. Le soluté se dissout-il ? Il existe une quantité maximale dissoute par litre de solvant : la <strong>solubilité</strong> (en g/L).</>}
       <details style={{ marginTop: 4, fontSize: 13.5 }}><summary style={{ cursor: 'pointer', color: KIT.txt2, fontWeight: 600 }}>Miscibilité ou solubilité : quelle différence ?</summary>
         <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
@@ -473,7 +473,7 @@ export function SimulationSolubilite({ naviguer }) {
   const paires = b && !ion && (
     <div onClick={effacer}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
-        <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}>🔹 État initial : A et B séparés</div>
+        <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}><Pic n="quark"/> État initial : A et B séparés</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             <PaireSVG a={solv} b={solv} titre="A…A" sous={`${nomEsp(solv).replace(/ \(.*\)/, '')} seul`} actif={inter} onSurvol={survol}/><PaireSVG a={sol} b={sol} titre="B…B" sous={`${nomEsp(sol).replace(/ \(.*\)/, '')} seul`} actif={inter} onSurvol={survol}/></div></div>
         <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}>🔸 État final envisagé : A et B mélangés</div>
@@ -488,7 +488,7 @@ export function SimulationSolubilite({ naviguer }) {
 
   const pairesIon = b && ion && (
     <div onClick={effacer} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
-      <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}>🔹 État initial : le cristal, et le solvant seul</div>
+      <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}><Pic n="quark"/> État initial : le cristal, et le solvant seul</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><CristalSVG/><PaireSVG a={solv} b={solv} titre="A…A" sous={`${nomEsp(solv).replace(/ \(.*\)/, '')} seul`} actif={inter} onSurvol={survol}/></div></div>
       <div><div style={{ fontSize: 13, fontWeight: 700, color: '#475569', marginBottom: 3 }}>🔸 État final envisagé : les ions entourés de solvant</div>
         <SolvateSVG solv={solv} actif={inter} onSurvol={survol}/>

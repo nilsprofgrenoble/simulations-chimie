@@ -656,14 +656,14 @@ export function SimulationEchangeur() {
               {q.choix ? (
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                   {q.choix.map((c, i) => <button key={c} onClick={() => setRep(q.id, i)} style={stylePetitBouton(defi.reps[q.id] === i, '#0ea5e9')}>{c}</button>)}
-                  {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <input value={defi.reps[q.id] || ''} placeholder="?" aria-label={`Réponse au défi ${k + 1}`} onChange={e => setRep(q.id, e.target.value)}
                     style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 130 }}/>
                   <span style={{ fontSize: 14, color: KIT.txt2 }}>{q.u}</span>
-                  {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               )}
               {defi.verifie && (

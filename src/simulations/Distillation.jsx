@@ -481,7 +481,7 @@ export function SimulationDistillation({ naviguer }) {
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={e => { const v = e.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [qu.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 120 }}/>
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{qu.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff}{qu.unite ? NB + qu.unite : ''}</div>}
             </div>);
@@ -490,7 +490,7 @@ export function SimulationDistillation({ naviguer }) {
           const rep = defi.reps[qu.id], ok = rep === qu.bonne;
           return (
             <div key={qu.id} style={{ borderLeft: `3px solid ${defi.verifie ? (ok ? '#16a34a' : '#dc2626') : KIT.bord}`, paddingLeft: 8 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 4}. {qu.q} {defi.verifie && (ok ? '✅' : '❌')}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 4}. {qu.q} {defi.verifie && (ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>)}</div>
               {INDICE_Q[qu.id] && <IndiceDefi cache={defi.verifie && ok}>{INDICE_Q[qu.id]}</IndiceDefi>}
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {['A', 'B', 'az'].map(o => <button key={o} onClick={() => setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [qu.id]: o } }))} style={stylePetitBouton(rep === o, '#0ea5e9')}>{noms[o]}</button>)}

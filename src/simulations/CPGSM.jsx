@@ -506,7 +506,7 @@ export function SimulationCPGSM() {
   const voletDefi = enDefi && (
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => lancer(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => lancer(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'inconnu' && <>
         <div style={txtD}><Pic n="target"/>Cliquez sur le pic <strong>{lettreCible}</strong> et lisez son spectre (la bibliothèque est désactivée). De quel composé s’agit-il ?</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -531,7 +531,7 @@ export function SimulationCPGSM() {
         <button onClick={() => lancer(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau tirage</button>
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
-      {res && <div style={{ marginTop: 8, fontSize: 14, color: res.ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{res.ok ? '✅' : '❌'} {res.ligne}{res.ok && <div style={{ fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
+      {res && <div style={{ marginTop: 8, fontSize: 14, color: res.ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{res.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {res.ligne}{res.ok && <div style={{ fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'inconnu' && <>Pic {lettreCible} : <strong>{PAR_ID[defi.cible].nom}</strong> — ion moléculaire m/z {ionMoleculaire(defi.cible).mz} ({v(ionMoleculaire(defi.cible).rel, 0)} %), pic de base m/z {picBase(defi.cible)}.</>}
         {defi.type === 'coelution' && <>{defi.mols.map(id => { const inten = mz => (SPECTRES[id].pics.find(q => q[0] === mz) || [0, 0])[1]; const cand = ionsDispo.map(mz => [mz, selectivite(a, mz, id)]); const bons = cand.filter(q => q[1] >= 0.9).sort((x, y) => inten(y[0]) - inten(x[0])); const best = bons[0] || cand.sort((x, y) => y[1] - x[1])[0]; return <div key={id}>{PAR_ID[id].nom} : m/z {best[0]} ({Math.round(100 * best[1])} % de cet ion vient de lui).</div>; })}</>}

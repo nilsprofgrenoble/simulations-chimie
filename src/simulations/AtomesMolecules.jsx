@@ -224,7 +224,7 @@ function VoletDefi({ defi, setDefi, changerType, ion, analyse, planche }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'ion' && <div style={txt}><Pic n="target"/>Voici un atome de <strong>{E.nom}</strong> ({E.sym}, Z = {E.Z}). Avec les boutons « + électron » et « − électron », transforme-le en <strong>ion stable</strong> (couche de valence pleine), puis clique sur « Vérifier ».</div>}
       {defi.type === 'config' && <>
         <div style={txt}><Pic n="target"/>Soit l’ion <strong>{ionTxt(E.sym, defi.q)}</strong> ({E.nom}, Z = {E.Z}). Utilise le tableau périodique pour t’aider, puis réponds.</div>
@@ -244,7 +244,7 @@ function VoletDefi({ defi, setDefi, changerType, ion, analyse, planche }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: '#15803d', fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'ion' && (() => { const p = ionProbable(defi.Z), Ei = etatEntite(defi.Z, defi.Z - p.q);
@@ -476,9 +476,9 @@ export function SimulationAtomesMolecules() {
         <button onClick={() => changerLP(1)} disabled={mol.sel === null} style={{ ...stylePetitBouton(false, '#334155'), opacity: mol.sel === null ? 0.5 : 1 }}>＋ doublet non liant</button>
         <button onClick={() => changerLP(-1)} disabled={mol.sel === null} style={{ ...stylePetitBouton(false, '#334155'), opacity: mol.sel === null ? 0.5 : 1 }}>− doublet non liant</button>
         <button onClick={effacer} style={stylePetitBouton(false, '#334155')}>🧹 Tout effacer</button>
-        <button onClick={ranger} style={stylePetitBouton(false, '#334155')}>📐 Ranger le schéma</button>
+        <button onClick={ranger} style={stylePetitBouton(false, '#334155')}><Pic n="ruler"/> Ranger le schéma</button>
         <button onClick={() => setRendu(r => (r === 'electrons' ? 'tirets' : 'electrons'))} style={stylePetitBouton(false, '#475569')} aria-label="Changer de représentation">{rendu === 'electrons' ? '● Électrons → voir les tirets' : '— Tirets → voir les électrons'}</button>
-        {enExplore && <button onClick={autoDoublets} style={stylePetitBouton(false, '#4338ca')}>✨ Placer les doublets non liants pour moi</button>}
+        {enExplore && <button onClick={autoDoublets} style={stylePetitBouton(false, '#4338ca')}><Pic n="star"/> Placer les doublets non liants pour moi</button>}
         {enExplore && <div style={{ flexBasis: '100%' }}><div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>Agitation : les atomes bougent un peu autour de leur place, mais les liaisons restent en place (la molécule n’est pas figée).</div><Commandes L={LA}/></div>}
         <span style={{ fontSize: 13, color: KIT.txt2 }}>{selA ? `Atome sélectionné : ${selA.sym}` : 'Cliquez sur un atome pour le sélectionner (glissez-le pour le déplacer).'}</span>
       </div>

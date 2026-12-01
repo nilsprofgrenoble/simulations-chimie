@@ -542,7 +542,7 @@ export function SimulationDoppler({ naviguer, tg = false }) {
         <button onClick={() => setRelance(r => r + 1)} style={stylePetitBouton(false, '#475569')}><Pic n="refresh"/>Recommencer</button>
       </div>
       {(mode === 'explore' || (enGuide && deja('rapport'))) && <div role="group" aria-label="Écouter le son" style={{ marginTop: 10, background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 10, padding: '8px 10px' }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>🔊 Écouter la source (une sirène à deux notes)</div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}><Pic n="wave"/> Écouter la source (une sirène à deux notes)</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {[['em', 'Dans le véhicule (émetteur)'], ['A', 'Récepteur A (devant)'], ['B', 'Récepteur B (derrière)'], ['C', 'Récepteur C (au passage)']].map(([k, l]) => <button key={k} onClick={() => setEcoute(e => e === k ? null : k)} aria-pressed={ecoute === k} style={stylePetitBouton(ecoute === k, '#b45309')}>{l}</button>)}
           {ecoute && <button onClick={() => setEcoute(null)} style={stylePetitBouton(false, '#475569')}>■ Arrêter</button>}

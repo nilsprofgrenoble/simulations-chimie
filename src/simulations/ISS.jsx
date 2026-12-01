@@ -141,7 +141,7 @@ function VoletDefi({ defi, setDefi, changerType, v }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'poids' && <><div style={txt}><Pic n="target"/>Un astronaute de <strong>{defi.m} kg</strong> est à l’altitude de <strong>{defi.h} km</strong>. Lisez la valeur de <strong>g</strong> à cette altitude dans la simulation, puis calculez son <strong>poids</strong> (la force exercée par la Terre).</div>
         <label style={{ fontSize: 14, fontWeight: 600 }}>P = <input value={defi.reps.v || ''} onChange={e => rep('v', e.target.value)} inputMode="decimal" aria-label="Votre réponse" style={{ width: 90, padding: '5px 8px', fontSize: 15, border: `1.5px solid ${KIT.bord}`, borderRadius: 6 }}/> N</label></>}
       {defi.type === 'cabine' && <><div style={txt}><Pic n="target"/>On lâche une balle, sans lui donner de vitesse, <strong>{TXT_CTX[defi.c]}</strong>. Par rapport à la cabine, la balle…</div>
@@ -157,7 +157,7 @@ function VoletDefi({ defi, setDefi, changerType, v }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {avecIndices(t)}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {avecIndices(t)}</div>)}
         {res.ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'poids' && <>g({defi.h} km) ≈ {fr(gAlt(defi.h), 2)} N/kg, donc P = m × g = {defi.m} × {fr(gAlt(defi.h), 2)} = <strong>{fr(defi.m * gAlt(defi.h), 0)} N</strong>.</>}

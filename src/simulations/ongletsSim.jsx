@@ -8,7 +8,7 @@ export function OngletsVue({ onglets, actif, onChange }) {
     <div role="tablist" aria-label="Représentation de la réaction" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {onglets.map(([id, nom]) => (
         <button key={id} role="tab" aria-selected={actif === id} onClick={() => onChange(id)}
-          style={{ ...stylePetitBouton(actif === id, '#0f172a'), fontSize: 14, padding: '7px 12px' }}>{id === '3d' ? '🧊 ' : ''}{nom}</button>))}
+          style={{ ...stylePetitBouton(actif === id, '#0f172a'), fontSize: 14, padding: '7px 12px' }}>{id === '3d' ? <><Pic n="cube"/></> : ''}{nom}</button>))}
     </div>);
 }
 

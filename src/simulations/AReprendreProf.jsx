@@ -16,11 +16,11 @@ export function AReprendreProf({ eleves, lignes, naviguer, onDevoir }) {
   const items = useMemo(() => catalogue(), []);
   const idDe = useMemo(() => new Map(eleves.map(e => [e.identifiant, e.user_id])), [eleves]);
   const R = useMemo(() => aReprendreEnClasse(eleves, lignes, items, jours), [eleves, lignes, items, jours]);
-  const puce = (n, fond, texte) => n > 0 && <span style={{ background: fond, color: texte, borderRadius: 999, padding: '2px 10px', fontSize: 12.5, fontWeight: 700 }}>{texte === '#991b1b' ? '🛑' : texte === '#854d0e' ? '👀' : '🔁'} {n}</span>;
+  const puce = (n, fond, texte) => n > 0 && <span style={{ background: fond, color: texte, borderRadius: 999, padding: '2px 10px', fontSize: 12.5, fontWeight: 700 }}>{texte === '#991b1b' ? '🛑' : texte === '#854d0e' ? '👀' : <><Pic n="refresh"/></>} {n}</span>;
   return (
     <div>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
-        <b style={{ color: KIT.txt }}>🔁 Les exercices à reprendre en début de séance</b>
+        <b style={{ color: KIT.txt }}><Pic n="refresh"/> Les exercices à reprendre en début de séance</b>
         <select value={jours ?? ''} onChange={e => setJours(e.target.value === '' ? null : Number(e.target.value))} aria-label="Période"
           style={{ padding: '6px 9px', fontSize: 14, borderRadius: 12, border: `1px solid ${KIT.bord}` }}>
           {PERIODES.map(([v, n]) => <option key={n} value={v ?? ''}>{n}</option>)}

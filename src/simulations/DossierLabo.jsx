@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import Fiches from "./Fiches";
 import { formule, docsVus, nf, NOMS_DOCS, FORMULE_REF } from "./laboJournee";
 import { proprietes } from "./Peinture";
+import { Pic } from "../Pictos";
 
 // Dossier de la journée : documents déjà consultés + calculette de formulation simplifiée, accessibles à tout moment.
 const C = { doux: '#5b6472', bord: '#d9d2c3', accent: '#0f766e', encre: '#1e3a8a', rouge: '#b91c1c', vert: '#15803d' };
@@ -52,9 +53,9 @@ export default function Dossier({ e, onglet, onChange, onFermer }) {
     <div role="dialog" aria-modal="true" aria-label="Dossier de la journée" data-dossier style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(15,23,32,.6)', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', padding: 'clamp(8px,3vw,28px)', overflowY: 'auto' }} onClick={ev => { if (ev.target === ev.currentTarget) onFermer(); }}>
       <div ref={ref} tabIndex={-1} style={{ background: '#fffef9', color: '#1f2937', borderRadius: 10, width: 'min(100%,860px)', padding: 'clamp(12px,3vw,20px)', boxShadow: '0 16px 40px rgba(0,0,0,.5)', outline: 'none', fontFamily: "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-          <b style={{ fontSize: 18, marginRight: 'auto' }}>📁 Dossier</b>
+          <b style={{ fontSize: 18, marginRight: 'auto' }}><Pic n="folder"/> Dossier</b>
           <button type="button" data-onglet="docs" style={tab('docs')} onClick={() => onChange('docs')}>Documents ({ordre.length})</button>
-          <button type="button" data-onglet="calc" style={tab('calc')} onClick={() => onChange('calc')}>🧮 Calculette</button>
+          <button type="button" data-onglet="calc" style={tab('calc')} onClick={() => onChange('calc')}><Pic n="abacus"/> Calculette</button>
           <button type="button" data-fermer onClick={onFermer} aria-label="Fermer le dossier" style={{ ...tab('x'), background: '#fff', color: C.encre }}>✕ Fermer</button>
         </div>
         {onglet === 'calc' ? <Calculette e={e} /> : <Fiches ids={ordre} ouvert={false} />}

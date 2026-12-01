@@ -89,9 +89,9 @@ function Protocole({ P, proto, setProto }) {
       </svg>
       <div style={{ fontSize: 13.5, fontWeight: 700, margin: '8px 0 4px', color: KIT.txt }}>Cliquez sur la <em>prochaine</em> étape du protocole :</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {ORDRE_BOUTONS.map(k => { const fait = k <= n; return <button key={k} onClick={() => clic(k)} style={{ ...stylePetitBouton(false, '#0b4f94'), textAlign: 'left', background: fait ? '#dcfce7' : 'white', borderColor: fait ? '#16a34a' : KIT.bord, fontWeight: 600 }}>{fait ? '✅ ' : ''}{PROTO[k - 1].txt}</button>; })}
+        {ORDRE_BOUTONS.map(k => { const fait = k <= n; return <button key={k} onClick={() => clic(k)} style={{ ...stylePetitBouton(false, '#0b4f94'), textAlign: 'left', background: fait ? '#dcfce7' : 'white', borderColor: fait ? '#16a34a' : KIT.bord, fontWeight: 600 }}>{fait ? <><Pic n="ok"/></> : ''}{PROTO[k - 1].txt}</button>; })}
       </div>
-      {proto.msg && <div style={{ marginTop: 6, fontSize: 14, fontWeight: 600, color: proto.msg.ok ? VERT : '#b91c1c', lineHeight: 1.5 }}>{proto.msg.ok ? '✅ ' : '❌ '}{proto.msg.t}</div>}
+      {proto.msg && <div style={{ marginTop: 6, fontSize: 14, fontWeight: 600, color: proto.msg.ok ? VERT : '#b91c1c', lineHeight: 1.5 }}>{proto.msg.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{proto.msg.t}</div>}
       {n === 6 && <div style={{ marginTop: 6, fontSize: 14, color: VERT, fontWeight: 700 }}><Pic n="party"/>Solution prête : {fr(t, 2)} g/L ({P.V} mL).</div>}
       <button onClick={() => setProto({ n: 0, msg: null, err: 0 })} style={{ ...styleBouton(false), marginTop: 6 }}><Pic n="refresh"/>Recommencer</button>
     </div>);
@@ -127,7 +127,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'masse' && <><div style={txt}><Pic n="target"/>On veut préparer <strong>{defi.V} mL</strong> d’une solution de {s.nom} ({s.court}) de concentration en masse <strong>{fr(defi.t, defi.t < 1 ? 2 : 0)} g/L</strong>. Quelle masse de soluté faut-il peser ?</div>{champ('g')}</>}
       {defi.type === 'conc' && <><div style={txt}><Pic n="target"/>On dissout <strong>{fr(defi.m, 3)} g</strong> de {s.nom} ({s.court}) dans de l’eau, pour obtenir <strong>{defi.V} mL</strong> de solution. Quelle est sa concentration en masse ?</div>{champ('g/L')}</>}
       {defi.type === 'sature' && <><div style={txt}><Pic n="target"/>On introduit <strong>{fr(defi.m, 1)} g</strong> de {s.nom} ({s.court}) dans une fiole de <strong>{defi.V} mL</strong> d’eau. Solubilité à 20 °C : environ <strong>{s.sol} g/L</strong>.</div>
@@ -143,7 +143,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'masse' && <>m = t × V = {fr(defi.t, defi.t < 1 ? 2 : 0)} × {fr(defi.V / 1000, 3)} = <strong>{fr(defi.m, 3)} g</strong>.</>}

@@ -84,7 +84,7 @@ export function ComptesProf({ occupe, proteger, setMsg }) {
 
   return (
     <details data-comptes-prof open={ouvert} onToggle={e => setOuvert(e.currentTarget.open)} style={{ ...styleBoite, margin: '8px 0' }}>
-      <summary style={{ cursor: 'pointer', fontWeight: 700, color: KIT.txt }}>👩‍🏫 Gérer les professeurs <span style={{ fontWeight: 500, color: KIT.txt2, fontSize: 13 }}>(administrateur)</span></summary>
+      <summary style={{ cursor: 'pointer', fontWeight: 700, color: KIT.txt }}><Pic n="board"/> Gérer les professeurs <span style={{ fontWeight: 500, color: KIT.txt2, fontSize: 13 }}>(administrateur)</span></summary>
       <form onSubmit={creer} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
         <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="adresse du collègue" style={{ ...champ, minWidth: 240 }} aria-label="Adresse email du nouveau professeur" />
         <input value={nom} onChange={e => setNom(e.target.value)} placeholder="nom affiché (ex. Marie Dupont)" style={{ ...champ, minWidth: 220 }} aria-label="Nom du nouveau professeur" maxLength={60} />
@@ -118,7 +118,7 @@ export function ComptesProf({ occupe, proteger, setMsg }) {
                       <select value={roleDe(p)} onChange={e => changerRole(p, e.target.value)} disabled={occupe} style={champ} aria-label={`Rôle de ${p.nom}`}>
                         {ROLES.map(([id, libelle]) => <option key={id} value={id}>{libelle}</option>)}
                       </select>
-                      <button type="button" onClick={() => nouveauMotDePasse(p)} disabled={occupe} style={{ ...styleBouton(false, '#475569'), fontSize: 13 }}>🔑 Nouveau mot de passe</button>
+                      <button type="button" onClick={() => nouveauMotDePasse(p)} disabled={occupe} style={{ ...styleBouton(false, '#475569'), fontSize: 13 }}><Pic n="key"/> Nouveau mot de passe</button>
                       <button type="button" onClick={() => supprimer(p)} disabled={occupe || p.admin} title={p.admin ? 'Retirez d’abord le rôle d’administrateur' : ''} style={{ ...styleBouton(false, '#b91c1c'), fontSize: 13 }}>Supprimer</button>
                     </>}
               </div>);

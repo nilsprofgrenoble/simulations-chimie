@@ -243,7 +243,7 @@ function VoletDefi({ defi, setDefi, changerType, dtChoisi }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'vitesse' && <>
         <div style={txt}><Pic n="target"/>Deux véhicules roulent en ligne droite à vitesse constante dans le référentiel de la route : <strong>A est le camion <IcoTxt ico="🚛"/></strong> et <strong>B est la voiture <IcoTxt ico="🚗"/></strong> (leurs vitesses sont inconnues).
           On cherche <strong>la vitesse de B vue depuis A</strong> : comme si on était assis dans le camion, qu’on se considère immobile et qu’on regarde la voiture.</div>
@@ -274,7 +274,7 @@ function VoletDefi({ defi, setDefi, changerType, dtChoisi }) {
         {!reussi && !solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: '#15803d', fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'vitesse' && <>v<Ind>B/A</Ind> = v<Ind>B</Ind> − v<Ind>A</Ind> = ({vir(defi.vB)}) − ({vir(defi.vA)}) = <strong>{vir(defi.vB - defi.vA)} m/s</strong>.<br/>
@@ -720,7 +720,7 @@ export function SimulationMouvementReferentiel() {
         : 'Une chronophotographie : la position d’un mobile, relevée à intervalles de temps égaux Δt. Choisissez une situation, puis un référentiel (le point de vue d’un observateur). On peut afficher le vecteur vitesse, sa variation Δv et comparer deux référentiels.'}</div>
       {mode === 'explore' && <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Affichage :</span>
-        <button onClick={() => setSimple(true)} style={stylePetitBouton(simple, '#16a34a')}>🙂 Simple</button>
+        <button onClick={() => setSimple(true)} style={stylePetitBouton(simple, '#16a34a')}><Pic n="user"/> Simple</button>
         <button onClick={() => setSimple(false)} style={stylePetitBouton(!simple, '#334155')}><Pic n="microscope"/>Complet (Δt, mesures, Δv…)</button></div>}
       <div className={`mr-l1${mode !== 'explore' ? ' cote' : ''}`}>
         <div>

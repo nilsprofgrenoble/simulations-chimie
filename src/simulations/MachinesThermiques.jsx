@@ -651,7 +651,7 @@ export function SimulationMachinesThermiques() {
                     onChange={e => setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: e.target.value } }))}
                     style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 130 }} />
                   <span style={{ fontSize: 14, color: KIT.txt2 }}>{q.unite}</span>
-                  {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               )}
               {defi.verifie && !ok && q.type === 'num' && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : <strong>{q.affiche(q.vrai)} {q.unite}</strong> — {avecIndices(q.detail)}</div>}

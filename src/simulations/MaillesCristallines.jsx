@@ -375,7 +375,7 @@ export function SimulationMailles() {
       {ins && <div style={{ overflowX: 'auto', marginTop: 8 }}><table style={{ borderCollapse: 'collapse', background: 'white', fontSize: 13 }}>
         <thead><tr>{['Hôte', 'Site octaédrique : r (nm)', `r(${ins}) / r du site`, 'Site tétraédrique : r (nm)', `r(${ins}) / r du site`].map(x => <th key={x} style={{ padding: '3px 8px', textAlign: 'right', color: KIT.txt2, borderBottom: `1px solid ${KIT.bord}` }}>{x}</th>)}</tr></thead>
         <tbody>{Object.entries(HOTES).map(([k, hh]) => { const Rh = STRUCT[hh.type].R(hh.a), ri = INSERES[ins].r, cell = { padding: '2px 8px', textAlign: 'right' };
-          const duo = r => [<td key="r" style={cell}>{fr(r, 4)}</td>, <td key="q" style={{ ...cell, fontWeight: 700, color: ri <= r ? VERT : '#b91c1c' }}>{fr(ri / r, 2)} {ri <= r ? '✅' : '❌'}</td>];
+          const duo = r => [<td key="r" style={cell}>{fr(r, 4)}</td>, <td key="q" style={{ ...cell, fontWeight: 700, color: ri <= r ? VERT : '#b91c1c' }}>{fr(ri / r, 2)} {ri <= r ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</td>];
           return <tr key={k} style={{ background: k === hote ? '#f0f9ff' : 'white' }}><td style={cell}>{hh.nom}</td>{duo(rSite(hh.type, 'oct', hh.a, Rh))}{duo(rSite(hh.type, 'tet', hh.a, Rh))}</tr>; })}</tbody></table>
         <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Rapport ≤ 1 : l’atome se loge sans déformation. Plus il dépasse 1, plus la maille est déformée.</div></div>}
     </div>; })();
@@ -383,7 +383,7 @@ export function SimulationMailles() {
     return <div>
       {ligne('Composition', <>{nb(nombreIons(c, 0))} {c.an.nom} + {nb(Z)} {c.cat.nom} par maille : Z = <strong>{Z}</strong> unité(s) {c.formule}.</>)}
       {ligne('Contact', <>cation et anion voisins se touchent le long de {c.contact} : <strong>{c.rel}</strong>. Avec r₊ + r₋ = {fr(c.cat.r, 3)} + {fr(c.an.r, 3)} = {fr(s, 3)} nm, on prévoit a = {fr(aCalc, 4)} nm (mesuré : {fr(a, 4)} nm, écart {fr(Math.abs(aCalc - a) / a * 100, 1)} %).</>)}
-      {ligne('Coordinence', <>{c.coord} anions autour de chaque cation. Rapport r₊ / r₋ = {fr(c.cat.r, 3)} / {fr(c.an.r, 3)} = <strong>{fr(q, 2)}</strong> → coordinence prévue : {prev} {prev === c.coord ? '✅' : '❌'}.</>)}
+      {ligne('Coordinence', <>{c.coord} anions autour de chaque cation. Rapport r₊ / r₋ = {fr(c.cat.r, 3)} / {fr(c.an.r, 3)} = <strong>{fr(q, 2)}</strong> → coordinence prévue : {prev} {prev === c.coord ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}.</>)}
       {ligne('Masse volumique', <>ρ = Z M / (N<sub>A</sub> a³) = {Z} × {fr(c.M, 2)} / (6,022 × 10²³ × ({fr(a, 4)} × 10⁻⁷)³) = <strong>{fr(rho, 2)} g/cm³</strong> ; tables : {fr(c.rho, 2)} g/cm³.</>)}
     </div>; })();
 

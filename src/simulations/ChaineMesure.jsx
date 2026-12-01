@@ -268,7 +268,7 @@ export function Simulation8({ plotlyReady }) {
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const val = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: val } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{q.unite}</span>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               <IndiceDefi cache={ok}>{avecIndices(q.indice)}</IndiceDefi>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.aff} {q.unite}</div>}
@@ -464,7 +464,7 @@ export function Simulation8({ plotlyReady }) {
         padding:"2px 5px", borderRadius:4,
         transition:"all 0.3s"
       }}>
-        {ledOn ? "💡ON" : "OFF"}
+        {ledOn ? <><Pic n="bulb"/>ON</> : "OFF"}
       </div>
     </div>
   );
@@ -529,7 +529,7 @@ export function Simulation8({ plotlyReady }) {
                 width:"100%",
                 background: pharesOn ? "#f4a261" : "#eee",
                 color: pharesOn ? "white" : "#333"}}>
-              {pharesOn ? "🔦 Phares activés" : "🔦 Activer phares"}
+              {pharesOn ? <><Pic n="torch"/>Phares activés</> : <><Pic n="torch"/>Activer phares</>}
             </button>
           </div>
         </div>
@@ -644,7 +644,7 @@ export function Simulation8({ plotlyReady }) {
                 fontSize:12, fontWeight:600, color:ledOn?"#e65100":"#888"}}>
                 {!pharesOn
                   ? `⏸ Phares non activés — N=${N}`
-                  : `${ledOn ? '💡 Phares ALLUMÉS' : '🌑 Phares ÉTEINTS'} — ${N < algoN1
+                  : `${ledOn ? <><Pic n="bulb"/>Phares ALLUMÉS</> : '🌑 Phares ÉTEINTS'} — ${N < algoN1
                     ? `N=${N} < ${algoN1}`
                     : N > algoN2
                       ? `N=${N} > ${algoN2}`

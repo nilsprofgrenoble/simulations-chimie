@@ -8,6 +8,7 @@ import { FigureDirect } from "./DirectFigures";
 import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe } from "./direct";
 import { ClassementDirect } from "./ClassementDirect";
 import { PseudoRapide } from "./PseudoRapide";
+import { Pic } from "../Pictos";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -170,7 +171,7 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
       <main style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch', padding: '8px 14px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
         {corrigee && (
           <div className="dir-monte" style={{ textAlign: 'center', padding: '4px 0 2px' }}>
-            <div className="dir-pop" aria-hidden="true" style={{ fontSize: 54, lineHeight: 1 }}>{q.juste ? '🎉' : q.juste === false ? '💪' : '👀'}</div>
+            <div className="dir-pop" aria-hidden="true" style={{ fontSize: 54, lineHeight: 1 }}>{q.juste ? <><Pic n="party"/></> : q.juste === false ? <><Pic n="dumbbell"/></> : '👀'}</div>
             <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>{q.juste ? 'Bravo, c’est juste !' : q.juste === false ? 'Pas tout à fait' : 'Pas de réponse cette fois'}</div>
             {q.juste === false && <div style={{ opacity: .92, fontSize: 16, marginTop: 2 }}>Regarde la correction : c’est comme ça qu’on progresse.</div>}
           </div>)}
@@ -269,7 +270,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
           <button type="button" onClick={onFermer} style={{ ...styleBouton(false, GRIS), padding: '6px 14px', fontSize: 14 }}>Fermer</button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', color: '#fff', marginBottom: 8 }}>
-          {bilan.etoiles > 0 ? <span style={{ fontSize: 34 }}><Etoiles n={bilan.etoiles} /></span> : <span style={{ fontSize: 34 }} aria-hidden="true">🌱</span>}
+          {bilan.etoiles > 0 ? <span style={{ fontSize: 34 }}><Etoiles n={bilan.etoiles} /></span> : <span style={{ fontSize: 34 }} aria-hidden="true"><Pic n="sprout"/></span>}
           <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
             <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
         </div>

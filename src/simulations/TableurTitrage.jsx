@@ -2,6 +2,7 @@
 // Même esprit que le Grapheur du site (échelles rondes, réticule), sans importer tout l'outil : les données du titrage sont fournies.
 import { useState, useMemo } from 'react';
 import { echelle } from './grapheurModele';
+import { Pic } from "../Pictos";
 
 const fr = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—');
 const FOND = '#0f2430', TRAIT = '#6b8794', TEXTE = '#9fc3d1';
@@ -49,7 +50,7 @@ export default function TableurTitrage({ pts, titre = 'Titrage du Synthalen K', 
         <button type="button" style={bt(false)} aria-label="Point suivant" onClick={() => aller(1)}>▶</button>
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-        <button type="button" data-zoom style={bt(false)} onClick={zoomer}>🔍 Zoomer autour du curseur</button>
+        <button type="button" data-zoom style={bt(false)} onClick={zoomer}><Pic n="search"/> Zoomer autour du curseur</button>
         {zoom && <button type="button" style={bt(false)} onClick={() => setZoom(null)}>Tout voir</button>}
         {repererMax && onglet === 'derivee' && <button type="button" data-max style={bt(false)} onClick={maximum}>Aller au maximum (comme MAX dans un tableur)</button>}
       </div>
@@ -60,6 +61,6 @@ export default function TableurTitrage({ pts, titre = 'Titrage du Synthalen K', 
         <thead><tr style={{ position: 'sticky', top: 0, background: '#16384a' }}>{['V (mL)', ordonnee, 'V moyen (mL)', `d${ordonnee}/dV`].map(c => <th key={c} style={{ padding: '5px 8px', textAlign: 'right', color: TEXTE, fontWeight: 600 }}>{c}</th>)}</tr></thead>
         <tbody>{lignes.map((l, k) => <tr key={k} style={{ borderTop: '1px solid #1c3a48' }}>
           <td style={{ padding: '3px 8px', textAlign: 'right' }}>{fr(l.v, 2)}</td><td style={{ padding: '3px 8px', textAlign: 'right' }}>{fr(l.y, dec)}</td><td style={{ padding: '3px 8px', textAlign: 'right', color: '#93c5fd' }}>{l.vm !== undefined ? fr(l.vm, 3) : ''}</td><td style={{ padding: '3px 8px', textAlign: 'right', color: '#93c5fd' }}>{l.d !== undefined ? fr(l.d, decDer) : ''}</td></tr>)}</tbody></table></div>}
-    {onglet === 'tableau' && <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}><button type="button" style={bt(false)} onClick={copier}>📋 Copier le tableau (pour un tableur)</button>{copie && <span style={{ fontSize: 13, color: '#7ef0d4' }}>Copié.</span>}<span style={{ fontSize: 12.5, color: TEXTE }}>La dérivée est calculée entre deux points successifs et placée au volume moyen.</span></div>}
+    {onglet === 'tableau' && <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}><button type="button" style={bt(false)} onClick={copier}><Pic n="clipboard"/> Copier le tableau (pour un tableur)</button>{copie && <span style={{ fontSize: 13, color: '#7ef0d4' }}>Copié.</span>}<span style={{ fontSize: 12.5, color: TEXTE }}>La dérivée est calculée entre deux points successifs et placée au volume moyen.</span></div>}
   </figure>);
 }

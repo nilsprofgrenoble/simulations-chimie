@@ -129,7 +129,7 @@ function VoletDefi({ defi, setDefi, changerType, D }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'volume' && <><div style={txt}><Pic n="target"/>On dispose de la solution mère à <strong>0,40 g/L</strong>. On veut <strong>{defi.Vf} mL</strong> de solution fille à <strong>{fg(defi.tf)} g/L</strong>. Quel volume de solution mère faut-il prélever ?</div>
         <label style={{ fontSize: 14, fontWeight: 600 }}>Réponse : <input value={defi.reps.v || ''} onChange={e => rep('v', e.target.value)} inputMode="decimal" aria-label="Volume à prélever" style={{ width: 90, padding: '5px 8px', fontSize: 15, border: `1.5px solid ${KIT.bord}`, borderRadius: 6 }}/> mL</label></>}
       {defi.type === 'regler' && <div style={txt}><Pic n="target"/>Préparez, à partir de la solution mère à 0,40 g/L, une solution fille à <strong>{fg(defi.tf)} g/L</strong> : choisissez la <strong>fiole</strong> et la <strong>pipette jaugée</strong> (boutons ci-dessous), puis cliquez sur « Vérifier ».</div>}
@@ -147,7 +147,7 @@ function VoletDefi({ defi, setDefi, changerType, D }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {avecIndices(t)}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {avecIndices(t)}</div>)}
         {res.ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'volume' && indicesProfond(<>F = t_m / t_f = 0,40 / {fg(defi.tf)} = {fr(TM / defi.tf, 0)}. V_m = V_f / F = {defi.Vf} / {fr(TM / defi.tf, 0)} = <strong>{fv(defi.Vm)} mL</strong>.</>)}

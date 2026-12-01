@@ -1068,7 +1068,7 @@ export function PeintureExploration({ plotlyReady }) {
                   <td style={{padding:'3px 5px',whiteSpace:'nowrap'}}>
                     <button onClick={()=>setCarteOuverte(i)}
                       title="Carte d'identité"
-                      style={{background:'none',border:'none',cursor:'pointer',fontSize:14,padding:'0 3px'}}>🔍</button>
+                      style={{background:'none',border:'none',cursor:'pointer',fontSize:14,padding:'0 3px'}}><Pic n="search"/></button>
                     <button onClick={()=>supprimerMP(i)}
                       style={{background:'none',border:'none',cursor:'pointer',fontSize:12,
                         color:'#dc2626',padding:'0 3px'}}>✕</button>
@@ -1242,14 +1242,14 @@ export function PeintureExploration({ plotlyReady }) {
                   hasLiant={mps.some(m=>m.role==='Liant'&&(m.masse||0)>0)} hasCoalescence={coalescents.length>0}/>
                 {progFilm >= 1 && T >= tmffPeinture && isFinite(lambda) && <SchemasFilmSec lambda={lambda}/>}
               </>
-            : <div style={{fontSize:13,color:'#b45309'}}>Renseignez la TMFF de la résine dans sa fiche 🔍.</div>}
+            : <div style={{fontSize:13,color:'#b45309'}}>Renseignez la TMFF de la résine dans sa fiche <Pic n="search"/>.</div>}
           <Curseur nom="Température d'application T" valeur={T} onChange={setT} min={0} max={35} pas={1} unite="°C" couleur="#0f766e"/>
           <LigneMesure nom="TMFF de la résine (fiche 🔍 du liant)" valeur={isFinite(tmffResine) ? `${fmt(tmffResine, 0)} °C` : '—'}/>
           <LigneMesure nom="Agent de coalescence / polymère sec" valeur={`${fmt(pctCoal, 1)} %`}/>
           <LigneMesure nom="TMFF estimée de la peinture" valeur={!isFinite(tmffPeinture) ? '—' : tmffPeinture < 0 ? 'inférieure à 0 °C' : `${fmt(tmffPeinture, 0)} °C`} couleur={T >= tmffPeinture ? '#15803d' : '#b91c1c'}/>
           <LigneMesure nom="COV (agents de coalescence, par litre de peinture)" valeur={isFinite(COV) ? `${fmt(COV, 0)} g/L` : `non calculable (densité manquante : ${densiteManquante.join(', ')})`} couleur={COV < 30 ? '#15803d' : '#b45309'}/>
           <div style={{fontSize:13,fontWeight:700,marginTop:6,color:T >= tmffPeinture ? '#15803d' : '#b91c1c'}}>
-            {!isFinite(tmffPeinture) ? '' : T >= tmffPeinture ? '✅ À cette température, le film se forme.' : '❌ À cette température, les particules ne fusionnent pas : film fissuré ou poudreux.'}</div>
+            {!isFinite(tmffPeinture) ? '' : T >= tmffPeinture ? <><Pic n="ok"/>À cette température, le film se forme.</> : <><Pic n="ko"/>À cette température, les particules ne fusionnent pas : film fissuré ou poudreux.</>}</div>
           <Curseur nom="Hypothèse : abaissement de la TMFF par % de coalescent" valeur={efficacite} onChange={setEfficacite} min={0.5} max={5} pas={0.5} unite="°C" decimales={1} couleur="#7c3aed"/>
           <div style={{fontSize:12,color:KIT.txt2,lineHeight:1.5}}>
             Hypothèses : l'abaissement de la TMFF est supposé proportionnel à la teneur en coalescent (en % du polymère sec) ; l'efficacité réelle dépend du couple

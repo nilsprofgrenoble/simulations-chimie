@@ -260,9 +260,9 @@ export function SimulationDiffractionRX() {
         <FModele/>
         {puces(<>Un modèle est bon si tous les N estimés sont <strong>permis</strong> et si a est le <strong>même pour tous les pics</strong>.</>, <>Le 7ᵉ pic départage cubique simple et cubique centré.</>)}
       </>,
-      texte: <>Choisissez un modèle sous le tableau. Chaque modèle impose une liste de valeurs de N permises. Le simulateur calcule N estimé = ({avecIndices('frac(sin²θ|sin²θ₁)')}) × N₁ et le compare aux valeurs permises : <strong>un ⚠️ signale un pic dont le N estimé n’est permis par aucun plan du modèle</strong>. Il calcule ensuite
+      texte: <>Choisissez un modèle sous le tableau. Chaque modèle impose une liste de valeurs de N permises. Le simulateur calcule N estimé = ({avecIndices('frac(sin²θ|sin²θ₁)')}) × N₁ et le compare aux valeurs permises : <strong>un <Pic n="warn"/> signale un pic dont le N estimé n’est permis par aucun plan du modèle</strong>. Il calcule ensuite
         <Formule>a = λ √{avecIndices('frac(N|2 sin θ)')}</Formule>
-        pour chaque pic. Le bon modèle est celui où <strong>tous les N estimés sont permis</strong> (aucun ⚠️) et où <strong>a est le même pour tous les pics</strong>. Testez le modèle cubique simple : regardez le 7ᵉ pic du tungstène.</>,
+        pour chaque pic. Le bon modèle est celui où <strong>tous les N estimés sont permis</strong> (aucun <Pic n="warn"/>) et où <strong>a est le même pour tous les pics</strong>. Testez le modèle cubique simple : regardez le 7ᵉ pic du tungstène.</>,
       tache: { type: 'action', ok: enGuide && cle === 'W' && modele === 'I' && !!idx && idx.constant && idx.lignes.length >= nW, consigne: 'Trouvez le modèle pour lequel a est constant (avec tous les pics relevés).' } },
     { id: 'cs', titre: 'Cubique simple ou cubique centré ?', depart: () => voir('drx', 'W', 'P'),
       texte: <>Rappel : N = h² + k² + l² avec h, k, l entiers, et les plans qui existent dépendent du réseau (étape « extinctions ») :

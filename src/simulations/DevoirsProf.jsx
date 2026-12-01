@@ -229,7 +229,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
                   <tbody>{s.parEleve.map(x => (
                     <tr key={x.eleve.user_id} style={{ borderTop: `1px solid ${KIT.bord}` }}>
                       <td style={{ padding: '4px 8px', whiteSpace: 'nowrap' }}>{x.eleve.identifiant}</td>
-                      {x.faits.map((f, i) => <td key={i} style={{ padding: '4px 8px', textAlign: 'center' }}>{f ? '✅' : '·'}</td>)}
+                      {x.faits.map((f, i) => <td key={i} style={{ padding: '4px 8px', textAlign: 'center' }}>{f ? <><Pic n="ok"/></> : '·'}</td>)}
                       <td style={{ padding: '4px 8px', textAlign: 'center', fontWeight: 700, color: x.termine ? '#15803d' : KIT.txt }}>{x.nb}/{x.total}</td>
                     </tr>))}</tbody>
                 </table>

@@ -188,24 +188,24 @@ function VoletDefi({ defi, setDefi, changerType }) {
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {Object.entries(TITRES_DEFIS).map(([t, l]) =>
-          <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}
+          <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}
       </div>
       {defi.type === 'force' && <>
-        {titre('🎯 Défi : quelle force agit sur le mobile ?')}
+        {titre(<><Pic n="target"/>Défi : quelle force agit sur le mobile ?</>)}
         <div style={txt}>Un mobile auto-porteur de masse <strong>m = {vir(defi.m.toFixed(2))} kg</strong> glisse sur une table horizontale (frottements négligeables). Un fil exerce sur lui une <strong>force horizontale constante</strong>{' '}
           qu’on ne connaît pas (elle est cachée). Étudiez la chronophotographie : choisissez un point, lisez ‖Δv‖ et Δt dans le tableau, puis donnez la norme et le sens de la force.</div>
         {saisie('F', 'N', 'Norme de la force :')}
         {q('Sens de la force')}{choix('sens', sens)}
       </>}
       {defi.type === 'delta' && <>
-        {titre('🎯 Défi : prédire Δv avant de voir')}
+        {titre(<><Pic n="target"/>Défi : prédire Δv avant de voir</>)}
         <div style={txt}>Un mobile auto-porteur de masse <strong>m = {vir(defi.m.toFixed(2))} kg</strong> est tiré par un fil avec une force horizontale constante de norme <strong>{vir(Math.abs(defi.F).toFixed(1))} N</strong>,
           <strong> {defi.F > 0 ? 'vers la droite' : 'vers la gauche'}</strong>. Quelle variation de vitesse subit-il pendant Δt = 0,40 s ? Le mouvement ne s’affiche qu’après votre réponse.</div>
         {saisie('dv', 'm/s', 'Norme de Δv :')}
         {q('Sens de Δv')}{choix('sens', sens)}
       </>}
       {defi.type === 'masse' && <>
-        {titre('🎯 Défi : le rôle de la masse')}
+        {titre(<><Pic n="target"/>Défi : le rôle de la masse</>)}
         <div style={txt}>Deux mobiles auto-porteurs, de masses <strong>m₁ = {vir(defi.m1.toFixed(2))} kg</strong> et <strong>m₂ = {vir(defi.m2.toFixed(2))} kg</strong>, sont tirés avec la même force
           de <strong>{vir(defi.F.toFixed(1))} N</strong> pendant la même durée. Passez de l’un à l’autre avec les boutons, comparez ‖Δv‖ au même point, puis répondez.</div>
         <div style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
@@ -222,7 +222,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {!reussi && !solution && <button onClick={voirSolution} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], i) => <div key={i} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {t}</div>)}
+        {res.lignes.map(([ok, t], i) => <div key={i} style={{ color: ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {t}</div>)}
         {res.ok && <div style={{ color: '#15803d', fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'force' && <>ΣF ≈ m·‖Δv‖/Δt = {vir(defi.m.toFixed(2))} × ‖Δv‖ / Δt = <strong>{vir(Math.abs(defi.F).toFixed(1))} N</strong>, dans le sens de Δv : {defi.F > 0 ? 'vers la droite' : 'vers la gauche'}.</>}

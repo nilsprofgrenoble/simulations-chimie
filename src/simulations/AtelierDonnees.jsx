@@ -210,7 +210,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
                   <input aria-label={`Valeur de ${t.aff}`} placeholder="valeur" value={r.val ?? ''} onChange={x => { const v = x.target.value; setRep(q => ({ ...q, tab: { ...q.tab, [id]: { ...q.tab[id], val: v } } })); setChk(c => ({ ...c, tab: false })); }}
                     style={{ width: 90, fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}` }}/>
                   <span style={{ fontSize: 14, color: KIT.txt2 }}>{t.use.u}</span>
-                  {chk.tab && <span style={{ fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? '✅' : '❌'}</span>}
+                  {chk.tab && <span style={{ fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                   {chk.tab && !ok && vu.tab && <span style={{ fontSize: 13, color: '#075985' }}>→ {etiquette(t)} = {nb(t.use.val)} {t.use.u}</span>}
                 </div>);
             })}
@@ -231,7 +231,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
                 <input aria-label={d.nom} placeholder="?" value={(rep.der || {})[d.id] ?? ''} onChange={x => { const v = x.target.value; setRep(q => ({ ...q, der: { ...q.der, [d.id]: v } })); setChk(c => ({ ...c, der: false })); }}
                   style={{ width: 100, fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}` }}/>
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{d.u}</span>
-                {chk.der && <span style={{ fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? '✅' : '❌'}</span>}
+                {chk.der && <span style={{ fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 {chk.der && !ok && vu.der && <span style={{ fontSize: 13, color: '#075985' }}>→ {avecIndices(d.expr)} = {nb(d.val)} {d.u}</span>}
               </div>);
           })}
@@ -268,7 +268,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         {navigation}
-        <button onClick={() => charger(choix.id, choix.q)} style={stylePetitBouton(false)}>🎲 Nouvelles valeurs</button>
+        <button onClick={() => charger(choix.id, choix.q)} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelles valeurs</button>
       </div>
       <BandeauCompetence nom="S’approprier" aide="Comprendre la question, trier les données, associer chaque donnée à la grandeur de la formule, et choisir la bonne unité." couleur="#0369a1"/>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

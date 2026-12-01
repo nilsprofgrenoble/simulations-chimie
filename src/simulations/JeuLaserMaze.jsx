@@ -2,6 +2,7 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { NIVEAUX, MATERIAUX, LASERS, indice, nomCouleur, teinteLambda, tracer, reglageInitial, segmentMiroir, sommetsBloc, etoiles } from "./laserMazeModele";
 import { chapitresDuJeu, allerChapitre } from "../chapitres";
 import { jeuDebut, jeuScore } from "./jeuxScores";
+import { Pic } from "../Pictos";
 
 // ====================================================
 //  SIM 290 : LASER MAZE (jeu, 2GT → 1G). Oriente miroirs, lame de verre et prisme pour envoyer le laser sur la cible.
@@ -45,10 +46,10 @@ export function SimulationLaserMaze({ naviguer }) {
     <div style={{ maxWidth: 940, margin: '0 auto', color: C.texte, fontFamily: 'Inter, system-ui, sans-serif', textAlign: 'left' }}>
       <style>{STYLE}</style>
       <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-        <h1 style={{ margin: 0, font: `800 28px ${TITRE}`, color: C.bleu }}>🔦 Laser Maze</h1>
+        <h1 style={{ margin: 0, font: `800 28px ${TITRE}`, color: C.bleu }}><Pic n="torch"/> Laser Maze</h1>
         <span style={{ color: C.doux, fontSize: 14.5 }}>Fais toucher la cible par le laser</span>
         <span style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          {chap && naviguer && <button type="button" className="lm-btn" onClick={() => allerChapitre(naviguer, chap.id)}>📚 Chapitre et exercices</button>}
+          {chap && naviguer && <button type="button" className="lm-btn" onClick={() => allerChapitre(naviguer, chap.id)}><Pic n="book"/> Chapitre et exercices</button>}
           <span style={{ fontWeight: 800, color: C.ambreTxt, background: '#fff3d6', borderRadius: 999, padding: '6px 14px' }} aria-label={`${total} étoiles sur ${NIVEAUX.length * 3}`}>★ {total} / {NIVEAUX.length * 3}</span>
         </span>
       </header>
@@ -250,10 +251,10 @@ function Niveau({ niv, onGagne, onSuivant, dernier }) {
       <div aria-live="polite" style={{ minHeight: 4 }}>
         {tr.atteint && gain && (
           <div className="lm-gagne" style={{ margin: '10px 0', padding: '12px 16px', borderRadius: 20, background: '#ecfdf3', border: '1.5px solid #16a34a' }}>
-            <div style={{ fontWeight: 800, fontSize: 18, fontFamily: TITRE, color: '#14532d' }}>🎯 Cible touchée ! <span style={{ color: C.ambre }}>{'★'.repeat(gain.e)}{'☆'.repeat(3 - gain.e)}</span></div>
+            <div style={{ fontWeight: 800, fontSize: 18, fontFamily: TITRE, color: '#14532d' }}><Pic n="target"/> Cible touchée ! <span style={{ color: C.ambre }}>{'★'.repeat(gain.e)}{'☆'.repeat(3 - gain.e)}</span></div>
             <div style={{ fontSize: 14, color: '#166534', margin: '2px 0 8px' }}>En {gain.g} réglage{gain.g > 1 ? 's' : ''} (3 étoiles à {niv.par} réglages ou moins).</div>
             {!dernier && <button type="button" className="lm-suite" onClick={onSuivant}>Niveau suivant ▶</button>}
-            {dernier && <span style={{ fontSize: 15, fontWeight: 700 }}>Dernier niveau : bravo, tu maîtrises la lumière ! 🎉</span>}
+            {dernier && <span style={{ fontSize: 15, fontWeight: 700 }}>Dernier niveau : bravo, tu maîtrises la lumière ! <Pic n="party"/></span>}
           </div>)}
       </div>
 
@@ -290,7 +291,7 @@ function Niveau({ niv, onGagne, onSuivant, dernier }) {
 
         <section aria-label="Rapporteur" style={carte}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <b style={{ fontFamily: TITRE, fontSize: 16 }}>📐 Rapporteur</b>
+            <b style={{ fontFamily: TITRE, fontSize: 16 }}><Pic n="ruler"/> Rapporteur</b>
             <button type="button" className="lm-btn" style={{ marginLeft: 'auto', minHeight: 32, fontSize: 13 }} aria-pressed={angles} onClick={() => setAngles(a => !a)}>{angles ? 'Angles affichés' : 'Angles masqués'}</button>
           </div>
           {angles && colore && <div style={{ fontSize: 14, marginBottom: 4 }}>Rayon suivi : <b style={{ color: teinteLambda(tr.lambdaSuivi) }}>{nomCouleur(tr.lambdaSuivi)} ({tr.lambdaSuivi} nm)</b></div>}

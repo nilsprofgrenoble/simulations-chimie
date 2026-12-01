@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ficheCcf, pn } from "./laboJournee";
+import { Pic } from "../Pictos";
 
 // Fiche d'auto-évaluation au format des CCF4 : compétences, capacités, commentaires, niveau d'acquisition (A à D). Pas de note ni de pondération.
 // Produite par la simulation : elle s'imprime ou s'enregistre en PDF, rien n'est transmis.
@@ -37,7 +38,7 @@ export default function FicheCcf({ e, onFermer }) {
       </div>
       <p style={{ fontSize: 11.5, color: '#475569', marginTop: 8 }}>Retour qualitatif établi par la simulation à partir de tes choix et de tes résultats : il ne remplace pas l'évaluation d'un CCF et n'est transmis à personne.</p>
       <div className="fiche-pas-imprimer" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-        <button type="button" data-imprimer-fiche onClick={() => window.print()} style={{ padding: '8px 14px', borderRadius: 8, border: '2px solid #1e3a8a', background: '#fff', color: '#1e3a8a', fontWeight: 700, cursor: 'pointer', font: 'inherit' }}>🖨️ Imprimer / enregistrer en PDF</button>
+        <button type="button" data-imprimer-fiche onClick={() => window.print()} style={{ padding: '8px 14px', borderRadius: 8, border: '2px solid #1e3a8a', background: '#fff', color: '#1e3a8a', fontWeight: 700, cursor: 'pointer', font: 'inherit' }}><Pic n="printer"/> Imprimer / enregistrer en PDF</button>
         <button type="button" onClick={onFermer} style={{ padding: '8px 14px', borderRadius: 8, border: '2px solid #94a3b8', background: '#fff', color: '#475569', cursor: 'pointer', font: 'inherit' }}>Fermer</button>
       </div>
     </div>);

@@ -718,7 +718,7 @@ export function SimulationOptimiserSynthese() {
                       border: `1.5px solid ${df.reps[q.id] === i ? '#0284c7' : KIT.bord}`,
                       background: df.reps[q.id] === i ? '#e0f2fe' : 'white', color: KIT.txt }}>{o}</button>
                 ))}
-                {df.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {df.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -726,7 +726,7 @@ export function SimulationOptimiserSynthese() {
                   onChange={e => setDf(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: e.target.value } }))}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 130 }} />
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{q.unite}</span>
-                {df.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {df.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
             )}
             {df.verifie && !ok && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 3 }}>

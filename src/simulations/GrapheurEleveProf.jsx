@@ -44,9 +44,9 @@ export function Visionneuse({ id, identifiant, outil, surRetour }) {
     <Corps etat={etat} setEtat={manipuler} entete={<>
       {meta?.devoir && <RetourProf key={id} copie={id} devoir={meta.devoir} surChangement={() => { lire(); surRetour && surRetour(); }}/>}
       <div className="gr-suivi" data-suivi-prof="1">
-        <span>👁 <b>{meta?.principal ? `Mon ${nom}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
+        <span><Pic n="eye"/> <b>{meta?.principal ? `Mon ${nom}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
         {suivre
-          ? <span>🔄 suivi en direct (toutes les 5 s)</span>
+          ? <span><Pic n="refresh"/> suivi en direct (toutes les 5 s)</span>
           : <button onClick={reprendre} style={stylePetitBouton(true, '#1f7a72')}><Pic n="refresh"/> Revenir à la fenêtre de l’élève</button>}
         {!suivre && <span>Vous manipulez une copie : rien n’est enregistré chez l’élève.</span>}
         {erreur && <span role="alert"><Pic n="warn"/> connexion perdue</span>}

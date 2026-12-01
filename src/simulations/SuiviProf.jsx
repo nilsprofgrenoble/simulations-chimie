@@ -85,7 +85,7 @@ function Comptes({ classe, comptes, onFermer }) {
       </tbody></table>
       {!!echecs.length && <div style={{ color: '#b91c1c', fontSize: 13, marginBottom: 6 }}>Certains comptes n’ont pas pu être créés : relancez l’ajout d’élèves pour compléter.</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => imprimerFiches(classe, comptes)} style={styleBouton(true, '#16a34a')}>🖨️ Imprimer les fiches</button>
+        <button onClick={() => imprimerFiches(classe, comptes)} style={styleBouton(true, '#16a34a')}><Pic n="printer"/> Imprimer les fiches</button>
         <button onClick={copier} style={styleBouton(false, '#475569')}><Pic n="clipboard"/>Copier (tableur)</button>
         <button onClick={onFermer} style={styleBouton(false, '#475569')}>J’ai noté les mots de passe, fermer</button>
       </div>
@@ -176,7 +176,7 @@ const css = `
 function TrajectoireProf() {
   return (
     <div data-trajectoire-prof style={{ ...styleBoite, margin: '10px 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-      <span style={{ fontWeight: 800 }}>📝 Trajectoire</span>
+      <span style={{ fontWeight: 800 }}><Pic n="pencil"/> Trajectoire</span>
       <span style={{ fontSize: 13.5, color: '#475569', flex: '1 1 260px' }}>Corriger vos copies par compétences et générer des fiches de remédiation liées aux exercices du site.</span>
       <a href={`${import.meta.env.BASE_URL}trajectoire.html`} style={{ ...styleBouton(true, '#be185d'), textDecoration: 'none', display: 'inline-block' }}>Ouvrir Trajectoire</a>
     </div>);
@@ -186,7 +186,7 @@ function TrajectoireProf() {
 function FichesProf({ naviguer }) {
   return (
     <div data-fiches-prof style={{ ...styleBoite, margin: '10px 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-      <span style={{ fontWeight: 800 }}>📇 Fiches de révision</span>
+      <span style={{ fontWeight: 800 }}><Pic n="cards"/> Fiches de révision</span>
       <span style={{ fontSize: 13.5, color: '#475569', flex: '1 1 260px' }}>Consulter et imprimer les fiches de toutes les simulations.</span>
       <button onClick={() => naviguer(103)} style={styleBouton(true, '#be185d')}>Ouvrir les fiches</button>
     </div>);
@@ -630,7 +630,7 @@ export function SimulationSuiviProf({ naviguer }) {
                     {ouvert === x.cle && (
                       <tr><td colSpan={6} style={{ padding: '4px 8px 10px 24px', background: ACCENT_CLAIR }}>
                         <table style={{ borderCollapse: 'collapse', fontSize: 13 }}><tbody>{x.qui.map(({ id, a }) => (
-                          <tr key={id}><td style={td}>{a.reussi ? '✅' : '⬜'}</td><td style={td}><b>{id}</b></td>
+                          <tr key={id}><td style={td}>{a.reussi ? <><Pic n="ok"/></> : '⬜'}</td><td style={td}><b>{id}</b></td>
                             <td style={td}>{a.essais} essai{a.essais > 1 ? 's' : ''}</td><td style={td}>{a.vues ? 'solution vue' : ''}</td>
                             <td style={td}>{formatDuree(a.duree)}</td><td style={td}>{formatDate(a.derniere)}</td></tr>))}</tbody></table>
                       </td></tr>)}

@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Mol2D, FlecheCourbe } from "./MecaVue2D";
 import { atomes2D, doublets2D, VACANCE2D } from "./mecaModele";
 import { KIT, styleBouton, stylePetitBouton } from "../commun";
+import { Pic } from "../Pictos";
 
 const milieu = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
 const polaire = (c, r, deg) => [c[0] + r * Math.cos(deg * Math.PI / 180), c[1] + r * Math.sin(deg * Math.PI / 180)];
@@ -109,7 +110,7 @@ export function DessinFleches({ etape, setEtape, onReussite }) {
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
           {fleches.map((f, i) => (
             <li key={i}>De <strong>{cible(f.src).nom}</strong> vers <strong>{cible(f.dst).nom}</strong>
-              {verifie && <span style={{ color: analyses[i].ok ? '#15803d' : '#b91c1c' }}> — {analyses[i].ok ? '✅' : '❌'} {analyses[i].msg}</span>}
+              {verifie && <span style={{ color: analyses[i].ok ? '#15803d' : '#b91c1c' }}> — {analyses[i].ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {analyses[i].msg}</span>}
             </li>))}
         </ul>)}
       {verifie && !tousBons && analyses.every(a => a.ok) && <div style={{ fontSize: 13.5, color: '#b45309' }}>Il manque encore {sc.nbAttendu - fleches.length} flèche{sc.nbAttendu - fleches.length > 1 ? 's' : ''}.</div>}

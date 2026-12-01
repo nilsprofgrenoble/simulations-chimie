@@ -462,14 +462,14 @@ function DefiIEpH({ plotlyReady }) {
               {q.choix ? (
                 <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                   {q.choix.map((c, k) => <button key={k} onClick={() => maj(d => ({ choix: { ...d.choix, [q.id]: k } }))} style={{ ...styleBouton(defi.choix[q.id] === k, "#0ea5e9"), padding: "4px 9px", fontSize: 13, textAlign: "left" }}>{c}</button>)}
-                  {defi.verifie && <span>{ok ? "✅" : "❌"}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               ) : (
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <input value={defi.reps[q.id] || ""} placeholder="?" aria-label={`Réponse ${i + 1}`} onChange={ev => { const v = ev.target.value; maj(d => ({ reps: { ...d.reps, [q.id]: v } })); }}
                     style={{ fontSize: 14, padding: "4px 8px", border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
                   <span style={{ fontSize: 14, color: KIT.txt2 }}>{q.u}</span>
-                  {defi.verifie && <span>{ok ? "✅" : "❌"}</span>}
+                  {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               )}
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.choix ? q.choix[q.vrai] : `${q.aff} ${q.u || ""}`}</div>}

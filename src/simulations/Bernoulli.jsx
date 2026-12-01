@@ -443,7 +443,7 @@ export function SimulationBernoulli({ plotlyReady }) {
         La relation de Bernoulli apparaît en haut de la page ; chaque terme y est encore un « ? » : on les déterminera un par un.
         Touchez ou survolez un terme de pression, un terme d'altitude et un terme de vitesse dans la relation : il s'allume sur le schéma.
         </>,
-      tache: { type: 'action', ok: vusP && vusZ && vusV, consigne: `${vusP ? '✅' : '⬜'} pression   ${vusZ ? '✅' : '⬜'} altitude   ${vusV ? '✅' : '⬜'} vitesse` } },
+      tache: { type: 'action', ok: vusP && vusZ && vusV, consigne: `${vusP ? <><Pic n="ok"/></> : '⬜'} pression   ${vusZ ? <><Pic n="ok"/></> : '⬜'} altitude   ${vusV ? <><Pic n="ok"/></> : '⬜'} vitesse` } },
     { titre: 'Le point A', survol: ['p', 'vA'], entoure: ['pA', 'zA', 'vA'],
       texte: <>Le point A est à la surface du réservoir A : la pression y vaut P<sub>atm</sub> (réservoir ouvert), et on prend
         cette surface comme origine des altitudes (z<sub>A</sub> = 0). Les deux premiers termes de la relation sont maintenant renseignés.</>,
@@ -1711,7 +1711,7 @@ export function SimulationBernoulli({ plotlyReady }) {
                 style={{ ...btn(!!aides[e.id], '#d97706'), padding: '2px 8px', fontSize: 11 }}><Pic n="bulb"/>Indice</button>
             )}
             {verifs[kk] && !reveles[kk] && (
-              <span style={{ fontSize: 13, fontWeight: 700 }}>{champOk(e) ? '✅' : '❌'}</span>
+              <span style={{ fontSize: 13, fontWeight: 700 }}>{champOk(e) ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>
             )}
           </div>
           {verifs[kk] && !reveles[kk] && !champOk(e) && diagnostic(e) && (
@@ -1752,7 +1752,7 @@ export function SimulationBernoulli({ plotlyReady }) {
           style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8,
             padding: '9px 12px', background: 'none', border: 'none', cursor: verrou ? 'default' : 'pointer',
             fontWeight: 700, fontSize: 14, color: TXT, textAlign: 'left' }}>
-          <span>{fait ? '✅' : verrou ? '🔒' : '▶'} {kk}. {et.titre}</span>
+          <span>{fait ? <><Pic n="ok"/></> : verrou ? <><Pic n="lock"/></> : '▶'} {kk}. {et.titre}</span>
           {!verrou && <span style={{ fontSize: 11, color: TXT2 }}>{ouvert ? '▲' : '▼'}</span>}
         </button>
         {verrou && (
@@ -1948,7 +1948,7 @@ export function SimulationBernoulli({ plotlyReady }) {
                   Correction de l'exercice {bernCode(ex)} ({nvI.nom})
                 </h3>
                 <span className="bern-sans-impression" style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={() => window.print()} style={petitBtn(false)}>🖨️ Imprimer</button>
+                  <button onClick={() => window.print()} style={petitBtn(false)}><Pic n="printer"/> Imprimer</button>
                   <button onClick={() => setExoCorr(null)} style={petitBtn(true)}>Fermer</button>
                 </span>
               </div>

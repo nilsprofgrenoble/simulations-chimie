@@ -279,7 +279,7 @@ export function SimulationRefractometre({ naviguer }) {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={rep} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={ev => { const v = ev.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [qu.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 120 }}/>
-                {defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff}</div>}
             </div>);
@@ -324,8 +324,8 @@ export function SimulationRefractometre({ naviguer }) {
           <Curseur nom={<>x : fraction molaire en éthanol de l’échantillon</>} valeur={x} onChange={v => setX(Math.round(v * 100) / 100)} min={0} max={1} pas={0.01} decimales={2} couleur="#0891b2"/>
         </>)}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={() => setGoutte(g => !g)} style={stylePetitBouton(goutte, '#0891b2')}>{goutte ? '💧 échantillon déposé' : '💧 déposer la goutte'}</button>
-        <button onClick={() => setComp(c => !c)} style={stylePetitBouton(comp, '#7c3aed')}>{comp ? '🌈 compensateur actif' : '🌈 compensateur inactif'}</button>
+        <button onClick={() => setGoutte(g => !g)} style={stylePetitBouton(goutte, '#0891b2')}>{goutte ? <><Pic n="drop"/>échantillon déposé</> : <><Pic n="drop"/>déposer la goutte</>}</button>
+        <button onClick={() => setComp(c => !c)} style={stylePetitBouton(comp, '#7c3aed')}>{comp ? <><Pic n="spectrum"/>compensateur actif</> : <><Pic n="spectrum"/>compensateur inactif</>}</button>
       </div>
       <Curseur nom="Molette : indice sous le repère" valeur={nR} onChange={tourne} min={1.330} max={1.370} pas={0.0001} decimales={4} couleur="#ea580c"/>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>

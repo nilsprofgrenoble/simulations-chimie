@@ -155,7 +155,7 @@ function LigneExo({ e, prog, etoiles, ouvrir, montrerTheme }) {
     <button type="button" className="en-exo" data-cle={e.cle} data-fait={fait || undefined} onClick={() => ouvrir(e)}>
       <span className="en-exo-corps">
         <span className="en-exo-tete"><span className="en-pastille" style={{ background: c.couleur }}>{e.comp}</span>{montrerTheme && <span className="en-exo-theme">{e.domaine}</span>}</span>
-        <span className="en-exo-titre">{e.titre}{estAuDela(e.cle) && <span data-au-dela style={{ marginLeft: 8, padding: '0 6px', borderRadius: 6, background: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}>🚀 Au-delà du programme</span>}</span>
+        <span className="en-exo-titre">{e.titre}{estAuDela(e.cle) && <span data-au-dela style={{ marginLeft: 8, padding: '0 6px', borderRadius: 6, background: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}><Pic n="rocket"/> Au-delà du programme</span>}</span>
       </span>
       <span className="en-exo-etat">{etoiles[e.cle] ? <Etoiles n={etoiles[e.cle]} /> : fait ? <PastilleFaite taille={24} /> : <Pic n="empty" t={24} style={{ margin: 0 }} />}</span>
     </button>);
@@ -342,7 +342,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
         <div key={id} data-jeu-chapitre={id} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px', padding: '12px 14px', borderRadius: 20, border: `1.5px solid ${j.couleur}`, background: '#fff8ec' }}>
           <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: 16, background: j.couleur, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{j.icone}</span>
           <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: '#92400e', letterSpacing: 0.5 }}>🎮 JOUER POUR S’ENTRAÎNER</div>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: '#92400e', letterSpacing: 0.5 }}><Pic n="gamepad"/> JOUER POUR S’ENTRAÎNER</div>
             <div style={{ fontWeight: 800, color: KIT.txt, fontSize: 16, fontFamily: TITRE_B }}>{j.nom}</div>
             <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.45 }}>{j.accroche} <i>({j.savoir})</i></div>
           </div>

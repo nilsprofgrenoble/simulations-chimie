@@ -111,7 +111,7 @@ function Sha({ s, setS }) {
       <div style={{ overflowX: 'auto', marginTop: 6 }}><table style={{ borderCollapse: 'collapse', width: '100%' }}>
         <thead><tr>{['Constituant', 'V (mL)', '% vol.', 'OMS', 'd', 'masse (g)', '% masse'].map((h, k) => <th key={h} style={{ ...c, textAlign: k === 0 ? 'left' : 'right', fontSize: 12, color: KIT.txt2 }}>{h}</th>)}</tr></thead>
         <tbody>{lignes.map((l, k) => <tr key={l.id}><td style={{ ...c, textAlign: 'left', fontWeight: 600 }}>{l.nom}</td><td style={c}>{fr(l.V, 1)}</td><td style={c}>{fr(l.V, 1)} %</td><td style={c}>{fr(l.pct, 1)} %</td><td style={c}>{fr(l.d, 2)}</td><td style={c}>{fr(masses[k], 2)}</td><td style={c}>{mtot > 0 ? fr(100 * masses[k] / mtot, 1) : '—'} %</td></tr>)}</tbody></table></div>
-      <div style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: ok ? VERT : ORANGE }}>{ok ? '✅ Composition conforme à la recette de l’OMS.' : eau < 0 ? '⚠ Les volumes dépassent 100 mL.' : 'Pas encore conforme : comparez la colonne « % vol. » à la colonne « OMS ».'}</div>
+      <div style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: ok ? VERT : ORANGE }}>{ok ? <><Pic n="ok"/>Composition conforme à la recette de l’OMS.</> : eau < 0 ? <><Pic n="warn"/>Les volumes dépassent 100 mL.</> : 'Pas encore conforme : comparez la colonne « % vol. » à la colonne « OMS ».'}</div>
     </div>);
 }
 const shaOk = s => Math.abs(s.e - 85) <= 0.5 && Math.abs(s.h - 4) <= 0.2 && Math.abs(s.g - 1.5) <= 0.1 && 100 - s.e - s.h - s.g >= 0;
@@ -143,7 +143,7 @@ function VoletDefi({ defi, setDefi, changerType, G }) {
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'tubes' && <><div style={txt}><Pic n="target"/>On mélange <strong>{nom(defi.l1)}</strong> et <strong>{nom(defi.l2)}</strong> dans un tube à essais (volumes comparables, huile végétale).</div>
         {q('Le mélange obtenu est…')}{choix('hom', [[true, 'homogène (miscibles)'], [false, 'hétérogène (non miscibles)']])}
         {q(`Le colorant « ${COLORANTS[defi.col].nom} » est-il soluble dans ${defi.solv === 'huile' ? 'l’huile' : defi.solv === 'eau' ? 'l’eau' : 'l’alcool'} ?`)}{choix('sol', [[true, 'oui, soluble'], [false, 'non, insoluble']])}</>}
@@ -159,7 +159,7 @@ function VoletDefi({ defi, setDefi, changerType, G }) {
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
       {res && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14 }}>
-        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? '✅' : '❌'} {avecIndices(t)}</div>)}
+        {res.lignes.map(([ok, t], k) => <div key={k} style={{ color: ok ? VERT : '#b91c1c', fontWeight: 600 }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {avecIndices(t)}</div>)}
         {res.ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'tubes' && <>{nom(defi.l1)} et {nom(defi.l2)} : {miscible(defi.l1, defi.l2) ? 'miscibles, mélange homogène' : 'non miscibles, mélange hétérogène'}. Le {COLORANTS[defi.col].nom} {COLORANTS[defi.col].soluble[defi.solv] ? 'est soluble' : 'n’est pas soluble'} dans {defi.solv === 'huile' ? 'l’huile' : defi.solv === 'eau' ? 'l’eau' : 'l’alcool'}.</>}

@@ -645,7 +645,7 @@ export function SimulationCPG() {
   const voletDefi = enDefi && (
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => lancer(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? '✅ ' : ''}{l}</button>)}</div>
+        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => lancer(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'ordre' && <>
         <div style={txtD}><Pic n="target"/>Méthode : {conditions}. Cliquez les composés <strong>dans l’ordre où ils sortent</strong>. Le chromatogramme apparaît après la vérification.</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{ids.map(id => {
@@ -679,7 +679,7 @@ export function SimulationCPG() {
         <button onClick={() => lancer(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau tirage</button>
         {!reussi && !defi.solution && <button onClick={() => { suivi.vue(); setDefi(d => ({ ...d, solution: true })); }} style={{ background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer', padding: 0, fontSize: 13 }}>voir la solution</button>}
       </div>
-      {res && <div style={{ marginTop: 8, fontSize: 14, color: res.ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{res.ok ? '✅' : '❌'} {res.ligne}{res.ok && <div style={{ fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
+      {res && <div style={{ marginTop: 8, fontSize: 14, color: res.ok ? '#15803d' : '#b91c1c', fontWeight: 600 }}>{res.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} {res.ligne}{res.ok && <div style={{ fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'ordre' && <>Ordre de sortie : <strong>{a.pics.map(m => m.nom).join(' → ')}</strong>.</>}
         {defi.type === 'identifier' && <>{a.pics.map((m, i) => <span key={m.id}>Pic {LETTRES[i]} ({TR} = {v(m.tr, 3)} min) : <strong>{m.nom}</strong>{i < a.pics.length - 1 ? ' ; ' : '.'} </span>)}</>}
@@ -717,7 +717,7 @@ export function SimulationCPG() {
           {a.res.map((r, i) => { const c = classeRs(r.R); return (
             <div key={i} style={{ background: 'white', borderRadius: 8, padding: '5px 10px', fontSize: 13, border: `1.5px solid ${COUL_RS[c]}` }}>
               <span style={{ color: KIT.txt2 }}>{r.de.nom} / {r.a.nom} : </span>
-              <strong style={{ color: COUL_RS[c] }}>R<Ind>s</Ind> = {r.R > 20 ? '> 20' : v(r.R)} {c === 'ok' ? '✓' : c === 'lim' ? '⚠' : '✗'}</strong></div>); })}</div>}
+              <strong style={{ color: COUL_RS[c] }}>R<Ind>s</Ind> = {r.R > 20 ? '> 20' : v(r.R)} {c === 'ok' ? '✓' : c === 'lim' ? <><Pic n="warn"/></> : '✗'}</strong></div>); })}</div>}
         <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6 }}>R<Ind>s</Ind> = 1,18 (t<Ind>R2</Ind> − t<Ind>R1</Ind>) / (W<Ind>½,1</Ind> + W<Ind>½,2</Ind>) : <span style={{ color: COUL_RS.ok }}>✓ ≥ 1,5</span> séparés · <span style={{ color: COUL_RS.lim }}><Pic n="warn"/>1,0 à 1,5</span> partiellement · <span style={{ color: COUL_RS.non }}>✗ &lt; 1,0</span> superposés.</div>
       </Section>
     </div>);

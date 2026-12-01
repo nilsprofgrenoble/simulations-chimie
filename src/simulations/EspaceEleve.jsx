@@ -71,7 +71,7 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
   const [mont, setMont] = useState(false);
   useEffect(() => { const t = setTimeout(() => setMont(true), 80); return () => clearTimeout(t); }, []);
   const { niveau } = A;
-  const nom = etape === 0 ? 'Bienvenue' : niveau.titre, icone = etape === 0 ? '🌠' : iconeNiveau(niveau.n);
+  const nom = etape === 0 ? 'Bienvenue' : niveau.titre, icone = etape === 0 ? <><Pic n="star"/></> : iconeNiveau(niveau.n);
   const suivant = titreNiveau(niveau.n + 1);
   const [ruban, fermerRuban] = useNouveauPalier(`${niveau.n}`, etape > 0 && !apercu);
   const titreSim = prochaine ? (nomsSim[prochaine.sim] || `Simulation ${prochaine.sim}`) : null;

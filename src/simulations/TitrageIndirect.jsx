@@ -376,7 +376,7 @@ export function SimulationTitrageIndirect() {
     <td key={k} style={cell}><input value={tab[cle][k]} aria-label={`${cle} case ${k + 1}`} onChange={e => { const v = e.target.value; setTab(x => ({ ...x, [cle]: x[cle].map((y, j) => (j === k ? v : y)), verif: { ...x.verif, [cle]: false } })); }}
       style={bord(tab.verif[cle] ? okVal(tab[cle][k], vrais[k]) : undefined)}/></td>));
   const btnVerif = cle => <td style={cell}><button onClick={() => setTab(x => ({ ...x, verif: { ...x.verif, [cle]: true } }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier la ligne</button>
-    {tab.verif[cle] && <span> {(cle === 'init' ? initOk : cle === 'cours' ? coursOk : finOk) ? '✅' : '❌'}</span>}</td>;
+    {tab.verif[cle] && <span> {(cle === 'init' ? initOk : cle === 'cours' ? coursOk : finOk) ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}</td>;
   const tableau = (
     <div style={{ overflowX: 'auto' }}>
       <table style={{ borderCollapse: 'collapse', background: 'white', width: '100%' }}>
@@ -407,7 +407,7 @@ export function SimulationTitrageIndirect() {
     <div>
       {sel('l1', 'Repère 1')}{sel('l2', 'Repère 2')}{sel('l3', 'Repère 3')}{sel('titrant', 'Titrant')}
       <button onClick={() => setLeg(x => ({ ...x, verif: true }))} style={stylePetitBouton(true, '#16a34a')}>Vérifier</button>
-      {leg.verif && <span style={{ marginLeft: 8 }}>{legOk ? '✅ Montage légendé' : '❌ Une légende est à revoir'}</span>}
+      {leg.verif && <span style={{ marginLeft: 8 }}>{legOk ? <><Pic n="ok"/>Montage légendé</> : <><Pic n="ko"/>Une légende est à revoir</>}</span>}
     </div>
   );
 
@@ -423,9 +423,9 @@ export function SimulationTitrageIndirect() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         <button onClick={declarer} style={styleBouton(true, ORANGE_GUIDE)}><Pic n="target"/>C'est l'équivalence !</button>
         <button onClick={nouveauTitrage} style={styleBouton(false)}>↺ Nouveau titrage</button>
-        {vu('amidon') && <button onClick={() => setAmidon(a => !a)} style={styleBouton(amidon, '#4338ca')}>{amidon ? 'Empois d’amidon ajouté' : '🧪 Ajouter l’empois d’amidon'}</button>}
+        {vu('amidon') && <button onClick={() => setAmidon(a => !a)} style={styleBouton(amidon, '#4338ca')}>{amidon ? 'Empois d’amidon ajouté' : <><Pic n="testtube"/>Ajouter l’empois d’amidon</>}</button>}
       </div>
-      {declare && <div style={{ fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? '✅ ' : '❌ '}{declare.msg}</div>}
+      {declare && <div style={{ fontSize: 14, fontWeight: 700, color: declare.ok ? '#15803d' : '#b91c1c', lineHeight: 1.5 }}>{declare.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{declare.msg}</div>}
       {mode === 'explore' && <div style={{ marginTop: 8 }}>
         <Curseur nom="Masse de vitamine C dans la gélule" valeur={mExp} onChange={setMExp} min={0} max={60} pas={1} unite="mg" couleur="#e63946"/>
         <Curseur nom="Attente de S₀ à la lumière avant le titrage" valeur={attExp} onChange={setAttExp} min={0} max={10} pas={0.5} unite="h" decimales={1} couleur="#e63946"/>
@@ -481,7 +481,7 @@ export function SimulationTitrageIndirect() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <input value={defi.reps[q.id] || ''} placeholder="?" aria-label={`Réponse ${k + 1}`} onChange={x => { const v = x.target.value; setDefi(d => ({ ...d, verifie: false, reps: { ...d.reps, [q.id]: v } })); }}
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
-                <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>{defi.verifie && <span>{ok ? '✅' : '❌'}</span>}
+                <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>{defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
               {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.id === 'm' ? `${fmt(vraiM, 1)} mg` : (Math.abs(defi.m - 30) <= 3 ? 'oui' : 'non')}</div>}
             </div>

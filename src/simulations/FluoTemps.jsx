@@ -222,7 +222,7 @@ function VueReel({ mol }) {
   const bandes = []; h.forEach((e, i) => { if (e.l && i < NS - 1) bandes.push(<rect key={i} x={x(i)} y="34" width={x(i + 1) - x(i) + 0.6} height="14" fill="#a78bfa"/>); });
   return (<div>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 }}>
-      <button onClick={bascule} aria-pressed={!lampe} style={stylePrincipal(false, lampe ? '#7c3aed' : '#16a34a')}>{lampe ? '⏹ Arrêter l’excitation' : '💡 Rallumer la lampe'}</button>
+      <button onClick={bascule} aria-pressed={!lampe} style={stylePrincipal(false, lampe ? '#7c3aed' : '#16a34a')}>{lampe ? '⏹ Arrêter l’excitation' : <><Pic n="bulb"/>Rallumer la lampe</>}</button>
       <span style={{ fontSize: 13.5, color: KIT.txt2 }}>Vitesse réelle : une seconde à l’écran dure une seconde.</span></div>
     <div role="status" aria-live="off" style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.45, marginBottom: 8, minHeight: '6.2em' }}>
       {lampe ? <>La lampe UV éclaire en continu : on voit la lampe et la lueur de fluorescence, qui est émise {B ? 'en même temps que' : 'tant que dure'} l’excitation{B ? ', avec une lueur de phosphorescence qui se met en place en une seconde environ' : ''}. Cliquez sur « Arrêter l’excitation ».</>

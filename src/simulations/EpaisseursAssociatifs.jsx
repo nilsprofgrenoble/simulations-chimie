@@ -758,7 +758,7 @@ function VoletDefi({ onValide }) {
       </div>
       <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => { setVerifie(true); onValide(toutesJustes); }}>✓ Vérifier</button>
       <div style={{ marginTop: 8, fontSize: 14, color: KIT.txt }}>
-        {verifie ? (toutesJustes ? "🎉 Quatre réponses exactes : cette fiche n’a plus de secret pour toi."
+        {verifie ? (toutesJustes ? <><Pic n="party"/>Quatre réponses exactes : cette fiche n’a plus de secret pour toi.</>
           : `Score : ${[justes.q1, justes.q2, justes.q3, justes.q4].filter(Boolean).length} / 4. Relance de nouvelles données pour retenter.`)
           : "Réponds aux quatre questions, puis vérifie."}
       </div>
@@ -827,7 +827,7 @@ function Hypotheses() {
 const RETENIR_ESSENTIEL = (
   <>
     <div>« HASE » et « HEUR » sont des familles chimiques. Les profils ci-dessous sont ceux de nos deux produits : pour une autre référence, on lit sa fiche technique.</div>
-    <div>🧤 Liaison associative = gant + particule de latex : forte, difficile à défaire.</div>
+    <div><Pic n="hand"/> Liaison associative = gant + particule de latex : forte, difficile à défaire.</div>
     <div>🪝 Liaison auto-associante = gant + gant ou crochet + crochet : lâche, facile à défaire.
       Dans la convention du TP, le crochet ne touche jamais une particule de latex.</div>
     <div>Notre Thixol 53 L (HASE) : surtout des liaisons auto-associantes → η forte à bas gradient,
