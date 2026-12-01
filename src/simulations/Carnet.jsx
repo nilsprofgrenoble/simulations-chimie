@@ -14,13 +14,34 @@ import { Pic, Emo } from "../Pictos";
 // ═══════════════════════════════════════════════════════════════════════════
 
 
+// Illustrations aquarellées des niveaux : un fichier « niveau-NN.webp » par niveau dans src/assets/niveaux/.
+// Un niveau sans fichier garde l'anneau avec son numéro : on peut donc ajouter les images au fur et à mesure.
+const IMAGES_NIVEAU = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/niveaux/niveau-*.webp', { eager: true, query: '?url', import: 'default' }))
+    .map(([chemin, url]) => [Number(chemin.match(/niveau-(\d+)\.webp$/)[1]), url]));
+
 export function Anneau({ frac, n, mont, sombre, neutre }) {
   const r = 50, c = 2 * Math.PI * r;
+  const image = sombre ? null : IMAGES_NIVEAU[n];       // sur fond sombre, on garde l'ancien anneau (les aquarelles sont faites pour le blanc)
+  const taille = image ? (neutre ? 120 : 148) : (neutre ? 96 : 128);
+  const piste = <circle cx="60" cy="60" r={r} fill={sombre || neutre ? 'none' : 'rgba(255,255,255,.55)'} stroke={sombre ? 'rgba(255,255,255,.28)' : neutre ? '#e3eaf3' : '#cfe0dc'} strokeWidth="9" />;
+  const progression = <circle cx="60" cy="60" r={r} fill="none" stroke="#f5a31a" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 60 60)"
+    strokeDasharray={c} strokeDashoffset={mont ? c * (1 - Math.max(0.04, frac)) : c} style={{ transition: 'stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)' }} />;
+  if (image) {
+    // l'aquarelle (fond blanc) se fond dans la page grâce au mode « produit » : le blanc disparaît, seuls les pigments restent
+    return (
+      <svg viewBox="0 0 120 120" width={taille} height={taille} role="img" aria-label={`Niveau ${n}`} style={{ flex: 'none', overflow: 'visible' }}>
+        {piste}
+        <image href={image} x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMid meet" style={{ mixBlendMode: 'multiply' }} />
+        {progression}
+        <circle cx="100" cy="100" r="14" fill="#0c1a2e" stroke="#fff" strokeWidth="3" />
+        <text x="100" y="105.500" textAnchor="middle" fontSize="15" fontWeight="800" fill="#fff" fontFamily="Outfit, Inter, sans-serif">{n}</text>
+      </svg>);
+  }
   return (
-    <svg viewBox="0 0 120 120" width={neutre ? 96 : 128} height={neutre ? 96 : 128} role="img" aria-label={`Niveau ${n}`} style={{ flex: 'none' }}>
-      <circle cx="60" cy="60" r={r} fill={sombre || neutre ? 'none' : 'rgba(255,255,255,.55)'} stroke={sombre ? 'rgba(255,255,255,.28)' : neutre ? '#e3eaf3' : '#cfe0dc'} strokeWidth="9" />
-      <circle cx="60" cy="60" r={r} fill="none" stroke="#f5a31a" strokeWidth="9" strokeLinecap="round" transform="rotate(-90 60 60)"
-        strokeDasharray={c} strokeDashoffset={mont ? c * (1 - Math.max(0.04, frac)) : c} style={{ transition: 'stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)' }} />
+    <svg viewBox="0 0 120 120" width={taille} height={taille} role="img" aria-label={`Niveau ${n}`} style={{ flex: 'none' }}>
+      {piste}
+      {progression}
       <text x="60" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill={sombre ? '#cfe3f7' : neutre ? '#64748b' : '#3a746e'} letterSpacing="2">NIVEAU</text>
       <text x="60" y="80" textAnchor="middle" fontSize="38" fontWeight="800" fill={sombre ? '#fff' : neutre ? '#0c1a2e' : '#134e4a'} fontFamily="Outfit, Inter, sans-serif">{n}</text>
     </svg>);
