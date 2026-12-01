@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo, useCallback, Fragment, lazy, Suspense } from "react";
+import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from "react";
 import { JeuxProf } from "./JeuxEscape";
 
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { useSession, estProf, deconnexion, rest, toutLire, fonctionComptes } from "../serveur";
-import { agreger, etiquettes, formatDuree, formatDate, TableauTempsSimulations, MotDePasse } from "./Compte";
+import { agreger, etiquettes, MotDePasse } from "./Compte";
 import { ACCENT, ACCENT_CLAIR } from "../theme";
 import { estSimulation, estDefi, etiquettesDefis, tempsParSimulation, MODES } from "../suivi";
 import { tousLesExercices } from "./Entrainement";
@@ -12,7 +12,7 @@ import { QuestionsDirectProf } from "./QuestionsDirectProf";
 import { CarteDefis, MonParcours, RubanPalier } from "./DefisProf";
 import { useDefisProf, noterEvenement } from "../defisProfServeur";
 import { AReprendreProf } from "./AReprendreProf";
-import { StatsExosProf } from "./StatsExosProf";
+import { StatsExosProf, StatsSimsProf, StatsDefisProf } from "./StatsExosProf";
 import { chapitresDe } from "../chapitres";
 import { SyntheseProf } from "./SyntheseProf";
 import { ChapitreClasse } from "./ChapitreClasse";
@@ -34,10 +34,8 @@ const ROSE = ACCENT;   // une seule couleur d'action sur tout le site (voir ../t
 const DETAILS = ['exos', 'defis', 'sims'];
 // « TSTL 1 » → « tstl1 » (2 à 12 lettres minuscules ou chiffres, sans accent ni espace)
 const prefixeDe = nom => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
-const th = { padding: '5px 8px', textAlign: 'left', color: KIT.txt2, fontWeight: 700, whiteSpace: 'nowrap' };
 const td = { padding: '5px 8px', verticalAlign: 'top' };
 const champ = { padding: '7px 9px', fontSize: 14, borderRadius: 12, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box' };
-const mediane = t => { if (!t.length) return 0; const s = [...t].sort((a, b) => a - b), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const echapperHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Case de tableur : une valeur qui commence par = + - @ serait exécutée comme une formule par Excel ou LibreOffice
 // (les clés d'exercices sont écrites par le navigateur de l'élève : on ne leur fait pas confiance).
@@ -204,7 +202,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [directInit] = useState(() => { try { const v = window.sessionStorage.getItem('direct-preset'); window.sessionStorage.removeItem('direct-preset'); return v || null; } catch { return null; } });
   // retour depuis « Essayer comme un élève » : on rouvre la classe et le devoir en préparation
   const [retourInit] = useState(() => { try { const v = window.sessionStorage.getItem('retour-devoir'); window.sessionStorage.removeItem('retour-devoir'); return v ? JSON.parse(v) : null; } catch { return null; } });
-  const [onglet, setOnglet] = useState(presetInit || retourInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [ouvert, setOuvert] = useState(null);
+  const [onglet, setOnglet] = useState(presetInit || retourInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
@@ -347,15 +345,6 @@ export function SimulationSuiviProf({ naviguer }) {
     telecharger(`suivi-${classe.prefixe}.csv`, [en, ...rows].map(r => r.map(csvCase).join(';')).join('\n'));
   };
 
-  // Vue par défi de simulation
-  const parDefi = defis.map(x => {
-    const lignesX = eleves.map(e => parEleveDefis.get(e.user_id).get(x.cle)).filter(Boolean);
-    return { ...x, travailles: lignesX.length, reussis: lignesX.filter(a => a.reussi).length,
-      essaisMoy: lignesX.length ? lignesX.reduce((t, a) => t + a.essais, 0) / lignesX.length : 0,
-      vues: lignesX.filter(a => a.vues > 0).length, tempsMed: mediane(lignesX.map(a => a.duree)),
-      qui: eleves.map(e => ({ id: e.identifiant, a: parEleveDefis.get(e.user_id).get(x.cle) })).filter(o => o.a) };
-  });
-
   const sansCorrection = (id, oui) => { setErreur(''); Promise.resolve(COURS.sansCorrection(id, oui)).then(() => setVersionTP(v => v + 1)).catch(e => setErreur(e.message)); };
 
   const ouvrirDevoirs = (o, idTP) => { if (o === 'devoirs' && idTP) { setFicheTP({ id: idTP }); } else if (o === 'devoirs') { setFicheTP(null); } ouvrir(o); };
@@ -464,7 +453,7 @@ export function SimulationSuiviProf({ naviguer }) {
               Afficher :
               <button onClick={() => ouvrir('exos')} style={stylePetitBouton(onglet === 'exos', '#475569')}>Exercices par chapitre</button>
               <button onClick={() => ouvrir('defis')} style={stylePetitBouton(onglet === 'defis', '#475569')}>Défis des simulations</button>
-              <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps par simulation</button>
+              <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps sur les simulations</button>
             </div>)}
 
           {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} />}
@@ -592,46 +581,8 @@ export function SimulationSuiviProf({ naviguer }) {
 
           {onglet === 'compte' && carteCompte}
 
-          {onglet === 'sims' && (
-            <div>
-              <p style={{ fontSize: 13.5, color: KIT.txt2, margin: '4px 0 8px' }}>Temps actif cumulé de la classe ({eleves.length} élèves) sur chaque simulation, par mode. Cliquez sur un élève ci-dessous pour son détail.</p>
-              <TableauTempsSimulations lignes={lignes} />
-              <h4 style={{ margin: '14px 0 6px' }}>Par élève</h4>
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ borderCollapse: 'collapse', fontSize: 13.5, width: '100%' }}>
-                  <thead><tr><th style={th}>Identifiant</th><th style={th}>Total</th>{MODES.map(([k, l]) => <th key={k} style={th}>{l}</th>)}</tr></thead>
-                  <tbody>{eleves.map(e => {
-                    const t = tempsParSimulation(lignes.filter(l => l.user_id === e.user_id)), som = k => t.reduce((x, a) => x + a[k], 0);
-                    return (<tr key={e.user_id} style={{ borderTop: `1px solid ${KIT.bord}` }}><td style={td}><b>{e.identifiant}</b></td><td style={td}>{formatDuree(som('total'))}</td>
-                      {MODES.map(([k]) => <td key={k} style={td}>{som(k) ? formatDuree(som(k)) : '—'}</td>)}</tr>);
-                  })}</tbody>
-                </table>
-              </div>
-            </div>)}
-
-          {onglet === 'defis' && (
-            <div style={{ overflowX: 'auto' }}>
-              <p style={{ fontSize: 13.5, color: KIT.txt2, margin: '4px 0 8px' }}>Défis des simulations : essais = clics sur « Vérifier » ; « solution vue » = l’élève a affiché la solution après un échec. Cliquez sur un défi pour voir chaque élève.</p>
-              <table style={{ borderCollapse: 'collapse', fontSize: 13.5, width: '100%' }}>
-                <thead><tr><th style={th}>Défi</th><th style={th}>Réussi par</th><th style={th}>Tenté par</th><th style={th}>Essais (moyenne)</th><th style={th}>Ont vu la solution</th><th style={th}>Temps (médiane)</th></tr></thead>
-                <tbody>{parDefi.map(x => (
-                  <Fragment key={x.cle}>
-                    <tr style={{ borderTop: `1px solid ${KIT.bord}`, opacity: x.travailles ? 1 : 0.5, cursor: x.travailles ? 'pointer' : 'default', background: ouvert === x.cle ? ACCENT_CLAIR : 'transparent' }}
-                      onClick={() => x.travailles && setOuvert(ouvert === x.cle ? null : x.cle)}>
-                      <td style={td}>{x.titre}</td><td style={td}>{x.reussis} / {eleves.length}</td><td style={td}>{x.travailles}</td>
-                      <td style={td}>{x.travailles ? x.essaisMoy.toFixed(1).replace('.', ',') : '—'}</td><td style={td}>{x.travailles ? x.vues : '—'}</td>
-                      <td style={td}>{x.travailles ? formatDuree(x.tempsMed) : '—'}</td></tr>
-                    {ouvert === x.cle && (
-                      <tr><td colSpan={6} style={{ padding: '4px 8px 10px 24px', background: ACCENT_CLAIR }}>
-                        <table style={{ borderCollapse: 'collapse', fontSize: 13 }}><tbody>{x.qui.map(({ id, a }) => (
-                          <tr key={id}><td style={td}>{a.reussi ? <><Pic n="ok"/></> : '⬜'}</td><td style={td}><b>{id}</b></td>
-                            <td style={td}>{a.essais} essai{a.essais > 1 ? 's' : ''}</td><td style={td}>{a.vues ? 'solution vue' : ''}</td>
-                            <td style={td}>{formatDuree(a.duree)}</td><td style={td}>{formatDate(a.derniere)}</td></tr>))}</tbody></table>
-                      </td></tr>)}
-                  </Fragment>))}</tbody>
-              </table>
-              {!defis.length && <div style={{ color: KIT.txt2, padding: 8 }}>Aucune simulation n’a encore de défi suivi.</div>}
-            </div>)}
+          {onglet === 'sims' && <StatsSimsProf key={classe.id} eleves={eleves} lignes={lignes} />}
+          {onglet === 'defis' && <StatsDefisProf key={classe.id} eleves={eleves} parEleveDefis={parEleveDefis} defis={defis} />}
 
           {onglet === 'exos' && <StatsExosProf key={classe.id} eleves={eleves} parEleve={parEleve} exos={exos} chapitresEnCours={classe.chapitres || []} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           </div>
