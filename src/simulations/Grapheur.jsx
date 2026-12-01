@@ -289,15 +289,24 @@ function parametres(id, m, cx, cy) {
 }
 export function PanneauResultat({ id, modele, cx, cy, titre = 'Résultat de l’ajustement', couleur = ORANGE }) {
   const { eq, liste } = parametres(id, modele, cx, cy);
+  const [inc, setInc] = useState(false);   // incertitudes masquées par défaut : vue allégée
+  const valeur = p => `${ecrire(p.val)}${p.unite ? NBSP + p.unite : ''}`;
   return (
     <div className="gr-resultat" data-resultat="1">
       <div className="gr-titre-bloc" style={{ color: couleur }}>{titre}</div>
       <div className="gr-eq">{eq}</div>
-      {liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={modele.ddl === 0 ? `${ecrire(p.val)}${p.unite ? NBSP + p.unite : ''}` : ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={couleur}/>)}
-      {modele.ddl === 0 && <div className="gr-avert" data-deux-points="1"><Pic n="warn"/> 2 points seulement : la droite passe exactement par eux, donc le grapheur ne peut estimer aucune incertitude (il en faut au moins 3).</div>}
-      <LigneMesure nom="s (écart-type des écarts)" valeur={`${ecrire(modele.sr, 2)}${cy.unite ? NBSP + cy.unite : ''}`}/>
-      {id !== 'proportionnel' && isFinite(modele.r2) && <LigneMesure nom="R²" valeur={ecrire(modele.r2, 5)}/>}
-      <div className="gr-note">Les valeurs après « ± » sont des incertitudes-types u. Un R² proche de 1 ne prouve pas que le modèle convient : regardez les écarts.</div>
+      <div className="gr-valeurs" data-valeurs="1">
+        {liste.map(p => <span key={p.nom} className="gr-valeur"><span className="gr-valeur-nom">{avecIndices(p.nom)}</span> = <b style={{ color: couleur }}>{valeur(p)}</b></span>)}
+        {id !== 'proportionnel' && isFinite(modele.r2) && <span className="gr-valeur"><span className="gr-valeur-nom">R²</span> = <b>{ecrire(modele.r2, 5)}</b></span>}
+      </div>
+      <button type="button" className="gr-btn-inc" data-incertitudes-bouton="1" aria-expanded={inc} onClick={() => setInc(v => !v)}>{inc ? 'Masquer les incertitudes' : 'Afficher les incertitudes'}</button>
+      {inc && <div className="gr-inc" data-incertitudes="1">
+        {modele.ddl === 0
+          ? <div className="gr-avert" data-deux-points="1"><Pic n="warn"/> 2 points seulement : la droite passe exactement par eux, donc le grapheur ne peut estimer aucune incertitude (il en faut au moins 3).</div>
+          : liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={couleur}/>)}
+        <LigneMesure nom="s (écart-type des écarts)" valeur={`${ecrire(modele.sr, 2)}${cy.unite ? NBSP + cy.unite : ''}`}/>
+        <div className="gr-note">Les valeurs après « ± » sont des incertitudes-types u. Un R² proche de 1 ne prouve pas que le modèle convient : regardez les écarts.</div>
+      </div>}
     </div>
   );
 }

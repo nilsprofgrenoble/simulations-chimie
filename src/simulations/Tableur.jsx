@@ -736,13 +736,12 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       <div className="tb-formule">
         <span className="tb-adresse" aria-label="Cellule sélectionnée">{selTexte}</span>
         <span className="tb-fx" aria-hidden="true">fx</span>
-        <input ref={barreRef} className="gr-in tb-champ" aria-label="Contenu de la cellule" value={contenuBarre} spellCheck={false} autoComplete="off"
+        <ChampColore inputRef={barreRef} classe="gr-in tb-champ" cadre="tb-cc-barre" texte={contenuBarre} refs={refs} aria-label="Contenu de la cellule" value={contenuBarre} spellCheck={false} autoComplete="off"
           onFocus={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l), 'barre'); }}
           onChange={ev => setEdit(e => ({ ...(e || { c: sel.c, l: sel.l }), texte: ev.target.value, source: e?.source || 'barre' }))}
           onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === 'Tab' || ev.key === 'Escape') clavierEdition(ev); }}/>
         {plein && <button type="button" className={'tb-bt' + (sansOutils ? ' tb-bt-on' : '')} onClick={() => setSansOutils(v => !v)} aria-pressed={sansOutils} title="Masquer ou afficher la barre de mise en forme" aria-label="Masquer la mise en forme"><Pic n="palette"/></button>}
       </div>
-      {edit && refs.length > 0 && <FormuleColoree texte={edit.texte} refs={refs}/>}
       {impo && <div className="gr-panneau-partage" role="dialog" aria-label="Importer le fichier">
         <p className="gr-note">Fichier {impo.format} : {impo.feuilles.length} feuille{impo.feuilles.length > 1 ? 's' : ''}.</p>
         <div className="gr-ligne-btn">
@@ -801,7 +800,7 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
                 return <td key={c} role="gridcell" {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(debord > 0 ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
-                    ? <input ref={editRef} className="tb-saisie" value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
+                    ? <ChampColore inputRef={editRef} classe="tb-saisie" cadre="tb-cc-cel" texte={edit.texte} refs={refs} value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
                         onBlur={() => { const e = editCourant.current; if (e && e.c === c && e.l === l && e.source === 'cellule') valider(e.texte, c, l); }}/>
                     : <span style={styleSpan}>{texteDe(a, r)}</span>}
                   {derniere && <span className="tb-poignee" onMouseDown={ev => { ev.stopPropagation(); ev.preventDefault(); rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); }} title="Tirer pour recopier"/>}
@@ -847,14 +846,29 @@ export function SimulationTableur() {
   return <TableurLocal eleve={eleve} onOuvrir={ouvrir}/>;
 }
 
-// Formule en cours de saisie, avec chaque référence écrite de la couleur de ses cellules sur la feuille
-function FormuleColoree({ texte, refs }) {
-  const seg = []; let p = 0;
-  [...refs].sort((a, b) => a.debut - b.debut).forEach((r, k) => {
-    if (r.debut > p) seg.push(<span key={'t' + k}>{texte.slice(p, r.debut)}</span>);
-    seg.push(<span key={k} style={{ color: r.couleur, fontWeight: 800 }}>{texte.slice(r.debut, r.fin)}</span>);
-    p = r.fin;
-  });
-  if (p < texte.length) seg.push(<span key="fin">{texte.slice(p)}</span>);
-  return <div className="tb-formule-coul" aria-hidden="true">{seg}</div>;
+// Champ de saisie d'une formule dont chaque référence (B2, A1:A10…) est écrite de la couleur de ses cellules sur la feuille :
+// un calque coloré est posé derrière le champ, dont le texte devient transparent (le curseur et la sélection restent ceux du champ).
+function ChampColore({ inputRef, classe, cadre, texte, refs, ...props }) {
+  const miroir = useRef(null);
+  const interne = useRef(null);
+  const ref = inputRef || interne;
+  const colore = refs && refs.length > 0 && typeof texte === 'string';
+  const sync = () => { if (miroir.current && ref.current) miroir.current.scrollLeft = ref.current.scrollLeft; };
+  useEffect(sync);
+  let seg = null;
+  if (colore) {
+    seg = []; let p = 0;
+    [...refs].sort((a, b) => a.debut - b.debut).forEach((r, k) => {
+      if (r.debut > p) seg.push(<span key={'t' + k}>{texte.slice(p, r.debut)}</span>);
+      seg.push(<span key={k} style={{ color: r.couleur, fontWeight: 800 }}>{texte.slice(r.debut, r.fin)}</span>);
+      p = r.fin;
+    });
+    if (p < texte.length) seg.push(<span key="fin">{texte.slice(p)}</span>);
+  }
+  return (
+    <span className={'tb-cc ' + cadre}>
+      {colore && <span ref={miroir} className={classe + ' tb-cc-m'} aria-hidden="true" data-formule-coloree="1">{seg}</span>}
+      <input ref={ref} className={classe + (colore ? ' tb-cc-i' : '')} {...props} onScroll={sync} onKeyUp={e => { sync(); if (props.onKeyUp) props.onKeyUp(e); }} onSelect={sync}/>
+    </span>
+  );
 }
