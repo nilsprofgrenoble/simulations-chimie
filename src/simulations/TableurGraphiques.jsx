@@ -36,7 +36,8 @@ function resumeModele(id, m) {
   if (id === 'exponentielle') return `A = ${e(m.A)} ; k = ${e(m.k)}`;
   return `y₀ = ${e(m.y0)} ; A = ${e(m.A)} ; k = ${e(m.k)}`;
 }
-function lignesResultats(g, calc) {
+// eslint-disable-next-line react-refresh/only-export-components
+export function lignesResultats(g, calc) {
   if (g.res === false) return [];
   const L = [];
   calc.series.forEach(sr => sr.modeles.forEach(t => { if (t.m) L.push({ couleur: sr.axe === 'd' ? sr.couleur : t.couleur, texte: `${sr.cy ? sr.cy.nom : ''} — ${NOM_MODELE[t.id] || t.id} : ${resumeModele(t.id, t.m)}` }); }));
@@ -102,7 +103,8 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
           <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
-          <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte" aria-label="Envoyer au rapport"><Pic n="file"/></button>
+          <button type="button" onClick={() => onAction('rapport')} title="Ouvrir le traitement de texte et y placer ce graphique" aria-label="Dans mon rapport"><Pic n="file"/></button>
+          <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>
           <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>
           <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique"><Pic n="trash"/></button>
         </div>
@@ -210,7 +212,8 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
       </div>}
 
       <div className="tb-tracer-btn tb-ge-actions">
-        <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte"><Pic n="file"/> Rapport</button>
+        <button type="button" onClick={() => onAction('rapport')} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> Dans mon rapport</button>
+        <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)"><Pic n="printer"/> Imprimer</button>
         <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur"><Pic n="arrow"/> Grapheur</button>
         <button type="button" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
       </div>

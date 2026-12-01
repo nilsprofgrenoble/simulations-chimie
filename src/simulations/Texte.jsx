@@ -8,7 +8,8 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg } from "./texteDoc";
 import { reduireImage } from "./texteImage";
-import { lireFigures, retirerFigure } from "../passerelle";
+import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
+import { aller as allerOutil } from "../ouvertureFenetre";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
@@ -52,7 +53,7 @@ const AIDE = [
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
   'Le texte collé depuis un autre logiciel est collé sans sa mise en forme (texte simple).',
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Ω Symboles » insère lettres grecques, flèches, ± × ° et unités courantes.',
-  '« ▦ Tableau » crée un tableau simple à saisir ici (✎ pour le modifier ensuite) ; « 🖼 Image » importe une photo ou un schéma (réduit automatiquement) ; « 📎 Tableau / graphique » reprend un tableau du Tableur ou une courbe du Grapheur.',
+  '« ▦ Tableau » crée un tableau simple à saisir ici (✎ pour le modifier ensuite) ; « 🖼 Image » importe une photo ou un schéma (réduit automatiquement) ; la barre « Insérer » (sous la mise en forme) ajoute un tableau, une image, des symboles, ou un graphique / tableau venu du tableur ou du grapheur : dans ces outils, bouton « Dans mon rapport » (il ouvre ce document et y place la figure).',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
 ];
@@ -78,7 +79,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
   useMoletteZoom(cadre, zoom);
-  const [msg, setMsg] = useState(''), [aide, setAide] = useState(false), [plein, setPlein] = useState(false);
+  const [msg, setMsg] = useState(''), [ok, setOk] = useState(''), [aide, setAide] = useState(false), [plein, setPlein] = useState(false);
   const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]);
   const docRef = useRef(doc);
   useLayoutEffect(() => { docRef.current = doc; }, [doc]);
@@ -180,6 +181,16 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (JSON.stringify(suivant).length > TAILLE_MAX) { setMsg('Cet ajout rendrait le document trop volumineux pour être enregistré : retirez une image ou un tableau, ou prenez-en un plus petit.'); return false; }
     setMsg(''); h.etape(() => setEtat(suivant)); return true;
   };
+  // arrivée par « Insérer dans mon rapport » (tableur, grapheur) : la figure déposée est posée à la fin du document, une seule fois
+  const autoFait = useRef(false);
+  useEffect(() => {
+    if (autoFait.current) return;
+    const id = lireInsertionAuto(); if (!id) return;
+    autoFait.current = true; effacerInsertionAuto();
+    const x = lireFigures().find(y => y.id === id); if (!x) return;
+    if (poserFigure(x.f, null, null)) { setMsg(''); setOk(x.f.k === 'img' ? 'Le graphique a été ajouté à la fin de votre document. Vous pouvez écrire autour, ou le retirer avec la croix.' : 'Le tableau a été ajouté à la fin de votre document. Vous pouvez écrire autour, ou le retirer avec la croix.'); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const curseurCible = () => { const b = blocsChoisis(), d = b[b.length - 1]; return d ? d.getAttribute('data-id') : null; };
   const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '' }));
   const modifierTableau = id => {
@@ -236,7 +247,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="Ω" t="Symboles et unités" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))}/>
           <Item ic="▦" t="Tableau à saisir ici" onClick={ouvrirTableau}/>
           <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
-          <Item ic="📎" t="Tableau du tableur ou graphique du grapheur" onClick={ouvrirFigures}/>
+          <Item ic="📎" t="Graphique ou tableau du tableur / grapheur" onClick={ouvrirFigures}/>
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, zoom">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
@@ -279,6 +290,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <span className="tb-sep"/>
         <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}><Pic n="x"/> Format</Bt>
       </div>
+      <div className="tx-inserer-barre" role="toolbar" aria-label="Insérer dans le document" data-barre-inserer="1" onMouseDown={ev => ev.preventDefault()}>
+        <span className="tx-inserer-titre">Insérer</span>
+        <button type="button" onClick={() => { setOutilIns(null); ouvrirFigures(); }} className={'tx-ins-bt tx-ins-fort' + (panneau ? ' tx-on' : '')} data-ins-figures="1" title="Un graphique ou un tableau préparé dans le tableur ou le grapheur"><Pic n="chartup"/> Graphique ou tableau du tableur</button>
+        <button type="button" onClick={ouvrirTableau} className="tx-ins-bt" title="Un tableau à remplir ici"><Pic n="table"/> Tableau</button>
+        <button type="button" onClick={ouvrirImage} className="tx-ins-bt" title="Une photo ou un schéma de votre appareil"><Pic n="image"/> Image</button>
+        <button type="button" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} className={'tx-ins-bt' + (outilIns === 'symboles' ? ' tx-on' : '')} title="Lettres grecques, unités, flèches…">Ω Symboles</button>
+      </div>
       </div>
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
         {SYMBOLES.map(([nom, liste]) => <div key={nom} className="tx-symboles-ligne"><span className="gr-note">{nom}</span>
@@ -309,15 +327,23 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <button onClick={validerImage} style={btn(true, '#7c3aed')}>Insérer ici</button>
           <button onClick={() => setOutilIns(null)} style={btn(false, '#475569')}>Annuler</button></div>
       </div>}
-      {panneau && <div className="tx-inserer" data-inserer-figure="1" role="region" aria-label="Insérer une figure">
-        {panneau.liste.length === 0 && <p className="gr-note" style={{ margin: 0 }}>Rien à insérer pour le moment. Dans le <b>tableur</b> : sélectionnez des cellules puis « 📄 Vers le rapport ». Dans le <b>grapheur</b> : « Enregistrer, copier, imprimer » puis « 📄 Graphique vers le rapport ». Revenez ici ensuite (même appareil).</p>}
-        {panneau.liste.map(x => <div key={x.id} className="tx-inserer-ligne">
-          {x.f.k === 'img' ? <img src={urlSvg(x.f.svg)} alt="Aperçu du graphique"/> : <span className="gr-note">Tableau {x.f.rows.length} × {Math.max(...x.f.rows.map(r => r.length))}</span>}
-          <span><b>{x.nom}</b></span>
+      {panneau && <div className="tx-inserer" data-inserer-figure="1" role="region" aria-label="Insérer un graphique ou un tableau">
+        <div className="tx-inserer-titre-bloc">Vos graphiques et tableaux prêts à insérer <span className="gr-note">· cliquez sur « Insérer » : ils se placent après le paragraphe où se trouve votre curseur (ou à la fin).</span></div>
+        {panneau.liste.length === 0 && <div className="tx-vide-fig" data-fig-vide="1">
+          <p className="gr-note" style={{ margin: 0 }}>Rien n’est prêt pour le moment. Préparez-le dans un autre outil, puis revenez ici :</p>
+          <div className="gr-ligne-btn">
+            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('tableur', null)}><Pic n="table"/> Aller au tableur (bouton « Dans mon rapport »)</button>
+            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('grapheur', null)}><Pic n="chartup"/> Aller au grapheur (bouton « Dans mon rapport »)</button>
+          </div>
+        </div>}
+        {panneau.liste.map(x => <div key={x.id} className="tx-inserer-ligne tx-carte-fig">
+          {x.f.k === 'img' ? <img src={urlSvg(x.f.svg)} alt="Aperçu du graphique"/> : <span className="gr-note tx-mini-tab">Tableau {x.f.rows.length} × {Math.max(...x.f.rows.map(r => r.length))}</span>}
+          <span className="tx-nom-fig"><b>{x.nom}</b></span>
           <input className="gr-in" aria-label="Légende (facultatif)" placeholder="Légende (facultatif)" maxLength={120} value={panneau.legs[x.id] || ''} onChange={ev => setPanneau(p => ({ ...p, legs: { ...p.legs, [x.id]: ev.target.value } }))} style={{ minWidth: 160 }}/>
-          <button onClick={() => insererFigure(x)} style={btn(true, '#7c3aed')}>Insérer ici</button>
-          <button onClick={() => { retirerFigure(x.id); setPanneau(p => ({ ...p, liste: p.liste.filter(y => y.id !== x.id) })); }} style={btn(false, '#b91c1c')}>Retirer de la liste</button>
+          <button onClick={() => insererFigure(x)} style={btn(true, '#0b4f94')}>Insérer</button>
+          <button onClick={() => { retirerFigure(x.id); setPanneau(p => ({ ...p, liste: p.liste.filter(y => y.id !== x.id) })); }} style={btn(false, '#b91c1c')} title="Retirer de cette liste (le graphique reste dans le tableur)">Retirer</button>
         </div>)}
+        <div className="gr-ligne-btn"><button onClick={() => setPanneau(null)} style={btn(false, '#475569')}>Fermer</button></div>
       </div>}
       <div className="tx-page-cadre" ref={cadre}>
         <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
@@ -325,6 +351,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
       </div>
       {trop && <div className="gr-avert" role="alert"><Pic n="warn"/> Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
+      {ok && <div className="gr-note tx-ok" role="status" data-insere="1"><Pic n="ok"/> {ok} <button type="button" onClick={() => setOk('')} aria-label="Fermer le message"><Pic n="x"/></button></div>}
       {msg && <div className="gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
       {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
     </div>

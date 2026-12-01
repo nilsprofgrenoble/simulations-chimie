@@ -51,3 +51,16 @@
 .tx-grille .gr-in { width: 110px; }
 .tx-fig-mod { position: absolute; top: 2px; right: 30px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; line-height: 1; color: #1d4ed8; padding: 0; }
 @media print { .tx-fig-mod { display: none; } }
+/* barre « Insérer » */
+.tx-inserer-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; margin: 6px 0 0; background: #eef4fb; border: 1px solid #d5dfeb; border-radius: 12px; }
+.tx-inserer-titre { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 13px; color: #0c1a2e; margin-right: 4px; }
+.tx-ins-bt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #b9d3ee; background: #fff; color: #0b4f94; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+.tx-ins-bt:hover { background: #e3eef9; }
+.tx-ins-fort { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+.tx-ins-fort:hover { background: #093f78; }
+.tx-ins-bt.tx-on { outline: 2px solid #f5a31a; }
+.tx-inserer-titre-bloc { font-weight: 800; color: #0c1a2e; font-size: 14px; }
+.tx-carte-fig { align-items: center; padding: 8px; border: 1px solid #d5dfeb; border-radius: 12px; background: #fff; }
+.tx-carte-fig img { max-height: 90px; max-width: 160px; border: 1px solid #e5edf5; border-radius: 8px; }
+.tx-ok { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: #e8f6ee; border: 1px solid #a7dcbc; color: #14532d; }
+.tx-ok button { margin-left: auto; border: 0; background: none; cursor: pointer; color: inherit; }
