@@ -413,7 +413,7 @@ export function SimulationChapitre({ naviguer }) {
             Tout ce qu’il faut pour ce chapitre : les <b>simulations</b> pour comprendre et expérimenter, puis des <b>exercices</b> pour t’entraîner, rangés par thème
             (<b>s’approprier → analyser → valider</b>). Les exercices de calcul (<b>réaliser</b>) du chapitre sont juste après.
           </p>
-          {c && BANQUE_DIRECT[c.id] && session?.profil?.admin && (
+          {c && BANQUE_DIRECT[c.id] && session?.profil?.role === 'prof' && (
             <div data-questions-direct style={{ margin: '10px 0', padding: '10px 14px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={{ flex: '1 1 260px', fontSize: 14, color: KIT.txt }}><b>Questions en direct</b> : {BANQUE_DIRECT[c.id].questions.length} questions courtes prêtes pour ce chapitre, à poser à la classe et à projeter.</span>
               <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>

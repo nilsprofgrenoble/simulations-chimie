@@ -256,7 +256,7 @@ export function SimulationSuiviProf({ naviguer }) {
   }
 
   const classe = classes.find(c => c.id === classeId);
-  const admin = !!sess.profil.admin, energy = !!sess.profil.energy;   // energy : accès à Energy@School (accordé par l'administrateur)
+  const energy = !!sess.profil.energy;   // energy : accès à Energy@School (accordé par l'administrateur)
   const invite = !!sess.profil.invite;   // compte invité (supabase/16-profs-invites.sql) : ni création de classe, ni création de comptes élèves
   const moiId = sess.user?.id, proprio = !classe?.prof_id || !moiId || classe.prof_id === moiId;   // co-professeur : ni suppression, ni partage (09-partage-classe.sql)
   // exercices « je m'entraîne » seuls (pour les compteurs), et exercices + défis des simulations (pour le détail et l'export)
@@ -441,7 +441,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button key={o.id} id={`sp-onglet-${o.id}`} type="button" role="tab" className="sp-onglet" aria-selected={actif === o.id} aria-controls="sp-panneau"
                 tabIndex={actif === o.id ? 0 : -1} onClick={() => choisirOnglet(o.id)}><Pic n={o.icone}/>{o.label}</button>))}
           </div>
-                    {onglet === 'direct' && admin && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} />}
+                    {onglet === 'direct' && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} />}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>
@@ -463,7 +463,7 @@ export function SimulationSuiviProf({ naviguer }) {
                 barre={<div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[['tous', 'Tous'], ['sim', 'Simulations'], ['tp', 'TP à rendre']].map(([v, n]) => (
                   <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => setFiltreDev(v)} className="sp-filtre">{n}</button>))}
-                {admin && <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct className="sp-filtre" >Question en direct</button>}
+                <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct className="sp-filtre">Question en direct</button>
                 </div>} />
             </>)}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
