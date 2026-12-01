@@ -48,10 +48,21 @@ export function SvgBecher({ plaque = null, depot = null, gaz = false, avant, apr
   const x0 = 150 - largeurLame / 2;
   return (
     <svg viewBox="0 0 300 236" width="100%" role="img" aria-label={titre || `Bécher contenant une solution${plaque ? ` et une lame de ${plaque}` : ''}`} style={{ ...cadreSvg, maxWidth: 400 }}>
-      {legendeHaut && <text x="150" y="19" fontSize="14" fontWeight="700" textAnchor="middle" fill={COL.encre}>{legendeHaut}</text>}
+      <defs>
+        <linearGradient id="rb-mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#e2e8f0"/></linearGradient>
+        <linearGradient id="rb-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9c98f"/><stop offset="1" stopColor="#b98b4a"/></linearGradient>
+        <linearGradient id="rb-prof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.35"/><stop offset="1" stopColor="#0c4a6e" stopOpacity="0.28"/></linearGradient>
+        <linearGradient id="rb-lame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0.45"/><stop offset="0.45" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.3"/></linearGradient>
+      </defs>
+      <rect x="0" y="0" width="300" height="236" fill="url(#rb-mur)"/>
+      <rect x="20" y="192" width="260" height="44" fill="url(#rb-bois)"/><rect x="20" y="192" width="260" height="3" fill="#7c5a2a" opacity="0.5"/>
+      <ellipse cx="150" cy="196" rx="94" ry="5" fill="#0f172a" opacity="0.18"/>
+      {legendeHaut && <text x="150" y="21" fontSize="15" fontWeight="700" textAnchor="middle" fill={COL.encre} stroke="#fff" strokeWidth="3" paintOrder="stroke">{legendeHaut}</text>}
       <rect x="62" y="92" width="176" height="98" rx="4" fill={liquide} stroke="none"/>
+      <rect x="62" y="92" width="176" height="98" rx="4" fill="url(#rb-prof)"/>
       {plaque && <g>
         <rect x={x0} y="34" width={largeurLame} height="130" rx="2" fill={METAL[plaque]} stroke="#475569" strokeWidth="1"/>
+        <rect x={x0} y="34" width={largeurLame} height="130" rx="2" fill="url(#rb-lame)"/>
         {depot && <rect x={x0 - 0.5} y="92" width={largeurLame + 1} height="72" rx="2" fill={DEPOT[depot]} fillOpacity={Math.min(0.95, t * 1.2)} stroke={depot === 'Ag' ? '#94a3b8' : 'none'} strokeOpacity={t}/>}
         {depot === 'Cu' && t > 0.15 && Array.from({ length: Math.round(8 * t) }, (_, k) => <circle key={k} cx={x0 + (k % 2 ? largeurLame + 3 : -3)} cy={100 + k * 8} r={2.4 + (k % 3)} fill={DEPOT[depot]}/>)}
         {depot === 'Ag' && t > 0.15 && Array.from({ length: Math.round(8 * t) }, (_, k) => { const cx = x0 + (k % 2 ? largeurLame + 4 : -4), cy = 100 + k * 8, r = 3.5 + (k % 3); return <polygon key={k} points={`${cx},${cy - r} ${cx + r},${cy + r * 0.8} ${cx - r * 0.9},${cy + r * 0.6}`} fill="#9aa4b2" stroke="#475569" strokeWidth="0.8"/>; })}
@@ -59,8 +70,9 @@ export function SvgBecher({ plaque = null, depot = null, gaz = false, avant, apr
       {gaz && Array.from({ length: Math.round(9 * t) }, (_, k) => <circle key={k} cx={x0 + (k % 2 ? largeurLame + 7 + (k % 3) * 4 : -7 - (k % 3) * 4)} cy={150 - k * 9} r={3 + (k % 3)} fill="white" fillOpacity="0.85" stroke="#64748b" strokeWidth="1"/>)}
       {goutte && t < 0.99 && <g><path d="M150 40 q-6 11 0 15 q6 -4 0 -15z" fill={avant === '#8e2a9e' ? '#8e2a9e' : '#f0b04e'} stroke="#475569" strokeWidth="1"/></g>}
       <path d="M60 52 V186 q0 8 8 8 H232 q8 0 8 -8 V52" fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round"/>
-      <line x1="62" y1="92" x2="238" y2="92" stroke="#475569" strokeWidth="1" strokeDasharray="4 3" opacity="0.5"/>
-      {legendeBas && <text x="150" y="222" fontSize="13.5" fontWeight="700" textAnchor="middle" fill={COL.encre}>{legendeBas}</text>}
+      <line x1="62" y1="92" x2="238" y2="92" stroke="#fff" strokeWidth="2" opacity="0.7"/>
+      <rect x="70" y="58" width="6" height="120" rx="3" fill="#fff" opacity="0.55"/><rect x="224" y="70" width="3" height="90" rx="1.5" fill="#fff" opacity="0.35"/>
+      {legendeBas && <text x="150" y="223" fontSize="14.5" fontWeight="700" textAnchor="middle" fill={COL.encre} stroke="#f3e7cc" strokeWidth="3" paintOrder="stroke">{legendeBas}</text>}
     </svg>);
 }
 
