@@ -3277,5 +3277,17 @@
  "77:plausible:ost-val-distance": "VAL836",
  "77:plausible:ost-val-progresse": "VAL837",
  "36:ost-noeuds": "REA262",
- "36:ost-frequence": "REA263"
+ "36:ost-frequence": "REA263",
+ "34:cvb-sapp-fondamental.0": "SAPP735",
+ "34:cvb-sapp-fondamental.1": "SAPP736",
+ "34:cvb-sapp-longueur.0": "SAPP737",
+ "34:cvb-sapp-longueur.1": "SAPP738",
+ "37:prevoir:cvb-ana-lambda": "ANA1446",
+ "37:prevoir:cvb-ana-noeuds": "ANA1447",
+ "37:prevoir:cvb-ana-fine": "ANA1448",
+ "37:prevoir:cvb-ana-timbre": "ANA1449",
+ "77:plausible:cvb-val-harmonique": "VAL838",
+ "77:plausible:cvb-val-doigt": "VAL839",
+ "36:cvb-modes": "REA264",
+ "36:cvb-longueur": "REA265"
 }

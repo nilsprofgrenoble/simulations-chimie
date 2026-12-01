@@ -1,4 +1,5 @@
 import { OstCorde, OstRepere } from './OstSchemas.jsx';
+import { CvbCorde, CvbSpectre } from './CvbSchemas.jsx';
 import { MontageRM, MontageBik } from './MousseMontagesDessin';
 // Schémas neutres pour exercices d'analyse : on dessine la situation (objets, montage, noms), jamais une valeur, un résultat ni un sens à trouver.
 // Chaque composant est appelé par Visuel() avec les champs du schéma de l'exercice : { type: 'mobile', objet: 'chariot', … }.
@@ -790,5 +791,5 @@ export const DESSINS_LOT10 = {
   plaques: Plaques, blocTransparent: BlocTransparent, bruleurBecher: BruleurBecher, soleilTerre: SoleilTerre, looping: Looping, balance: Balance, reflux: Reflux,
   chuteLibre: ChuteLibre, projection: Projection, eprouvette: Eprouvette, piston: Piston, niveaux: Niveaux, comptageRadio: ComptageRadio, sonMicro: SonMicro,
   polarimetre: Polarimetre, capteurBain: CapteurBain,
-  ostCorde: OstCorde, ostRepere: OstRepere, osrExcite: OsrExcite, osrCourbe: OsrCourbe, oseChariot: OseChariot, oseLC: OseLC, oscRessort: OscRessort, oscRegle: OscRegle, oscPiston: OscPiston, oscAiguille: OscAiguille, oscRLC: OscRLC,
+  cvbCorde: CvbCorde, cvbSpectre: CvbSpectre, ostCorde: OstCorde, ostRepere: OstRepere, osrExcite: OsrExcite, osrCourbe: OsrCourbe, oseChariot: OseChariot, oseLC: OseLC, oscRessort: OscRessort, oscRegle: OscRegle, oscPiston: OscPiston, oscAiguille: OscAiguille, oscRLC: OscRLC,
 };
