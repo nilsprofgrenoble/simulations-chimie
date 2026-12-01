@@ -245,6 +245,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
         </Menu>
         <span className="tb-espace"/>
+        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}>{plein ? '⤡' : '⛶'} <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.</span>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du traitement de texte" aria-label="Aide">?</button>
@@ -276,7 +277,6 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Liste numérotée" on={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} actif={barre.t === 'ol'}>1. Liste</Bt>
         <span className="tb-sep"/>
         <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}>✕ Format</Bt>
-        <Bt titre={plein ? 'Quitter le plein écran (Échap)' : 'Plein écran'} on={() => setPlein(p => !p)} actif={plein}>{plein ? '⤡' : '⛶'}</Bt>
       </div>
       </div>
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
