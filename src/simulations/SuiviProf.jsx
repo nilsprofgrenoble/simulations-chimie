@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, Fragment } from "react";
+import { useState, useEffect, useMemo, useCallback, Fragment, lazy, Suspense } from "react";
 import { JeuxProf } from "./JeuxEscape";
 
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
@@ -22,6 +22,10 @@ import { ApercuEleve } from "./ApercuEleve";
 import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
 import { Pic } from "../Pictos";
 import { ElevesProf } from "./ElevesProf";
+import { COURS } from "../grapheurClasse";
+
+// La fiche d'un devoir de TP (documents, élèves, travaux, groupes) vient de l'ancienne page « Ma classe » : elle est chargée à la demande
+const FicheDevoirTP = lazy(() => import("./MaClasse").then(m => ({ default: m.FicheDevoir })));
 
 const ROSE = ACCENT;   // une seule couleur d'action sur tout le site (voir ../theme.js)
 const DETAILS = ['exos', 'defis', 'sims'];
@@ -145,9 +149,9 @@ const css = `
 `;
 
 const AIDES = {
-  synthese: 'Le point sur la classe : qui a travaillé cette semaine, ce qui a été le plus raté, les élèves à relancer.',
+  synthese: 'Ce qui vous attend : copies à corriger, devoirs en cours, élèves à relancer. Le point sur la classe : qui a travaillé cette semaine, ce qui a été le plus raté, les élèves à relancer.',
   reprendre: 'Les exercices que plusieurs élèves ont ratés : de quoi préparer une reprise en classe, ou un devoir ciblé.',
-  devoirs: 'Donnez un devoir (une liste d’exercices et de simulations avec une date limite) et suivez qui l’a fait.',
+  devoirs: 'Tous les devoirs de la classe au même endroit : les devoirs de simulation (corrigés automatiquement) et les TP à rendre (corrigés par vous), chacun avec son étiquette.',
   direct: 'Posez une question à la classe (QCM ou réponse numérique) : les élèves connectés répondent sur leur téléphone ou leur ordinateur, vous voyez les réponses arriver et vous projetez le résultat sans les noms. En essai : réservé à l’administrateur.',
   eleves: 'Un élève par ligne : ses résultats, ses séances, et les actions sur son compte (mot de passe perdu, suppression).',
   stats: 'Les chiffres détaillés : par exercice, par défi de simulation, et le temps passé sur chaque simulation.',
@@ -186,10 +190,17 @@ export function SimulationSuiviProf({ naviguer }) {
   // Bouton « Questions en direct » d'une page de chapitre : on arrive directement sur l'onglet, banque du chapitre ouverte
   const [directInit] = useState(() => { try { const v = window.sessionStorage.getItem('direct-preset'); window.sessionStorage.removeItem('direct-preset'); return v || null; } catch { return null; } });
   const [onglet, setOnglet] = useState(presetInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [ouvert, setOuvert] = useState(null);
+  const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5), [exosTous, setExosTous] = useState(false);
+  useEffect(() => {
+    let vivant = true;
+    if (!prof || !classeId) return undefined;
+    Promise.resolve(COURS.devoirs(classeId)).then(d => { if (vivant) setTpDevoirs(Array.isArray(d) ? d : []); }).catch(() => { if (vivant) setTpDevoirs([]); });   // serveur sans les devoirs de TP : on n'affiche rien
+    return () => { vivant = false; };
+  }, [prof, classeId, versionTP]);
   const etq = useMemo(() => etiquettes(), []), exos = useMemo(() => tousLesExercices(), []), defis = useMemo(() => etiquettesDefis(), []);
 
   const chargerClasses = useCallback(async (choisir) => {
@@ -323,16 +334,17 @@ export function SimulationSuiviProf({ naviguer }) {
       qui: eleves.map(e => ({ id: e.identifiant, a: parEleveDefis.get(e.user_id).get(x.cle) })).filter(o => o.a) };
   });
 
+  const ouvrirDevoirs = (o, idTP) => { if (o === 'devoirs' && idTP) { setFicheTP({ id: idTP }); } else if (o === 'devoirs') { setFicheTP(null); } ouvrir(o); };
+
   const ongletsListe = [
-    { id: 'synthese', label: 'Vue d’ensemble', icone: 'home' },
+    { id: 'synthese', label: 'Accueil', icone: 'home' },
     { id: 'devoirs', label: 'Devoirs', icone: 'pin' },
-    ...(admin ? [{ id: 'direct', label: 'Questions en direct', icone: 'bulb' }] : []),
     { id: 'eleves', label: `Élèves (${eleves.length})`, icone: 'users' },
     { id: 'stats', label: 'Statistiques', icone: 'chartup' },
-    { id: 'reglages', label: 'Réglages de la classe', icone: 'gear' },
-    { id: 'compte', label: 'Mon compte', icone: 'user' },
+    { id: 'reglages', label: 'Réglages', icone: 'gear' },
   ];
-  const actif = DETAILS.includes(onglet) ? 'stats' : onglet === 'reprendre' ? 'synthese' : onglet;
+  // « Questions en direct » se lance depuis Devoirs, « Mon compte » depuis le menu à côté du nom : leurs onglets ne sont plus dans la barre
+  const actif = DETAILS.includes(onglet) ? 'stats' : onglet === 'reprendre' ? 'synthese' : onglet === 'direct' ? 'devoirs' : onglet === 'compte' ? 'reglages' : onglet;
   const choisirOnglet = id => ouvrir(id === 'stats' ? (DETAILS.includes(onglet) ? onglet : 'exos') : id);
   const clavier = e => {
     const k = ongletsListe.findIndex(o => o.id === actif), pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -366,7 +378,7 @@ export function SimulationSuiviProf({ naviguer }) {
       <style>{css}</style>
       <section className="sp-hero" aria-label="Espace professeur">
         <div className="sp-etiq">Espace professeur</div>
-        <h2>Suivi de mes classes</h2>
+        <h2>Mes élèves, mes devoirs</h2>
         <div className="sp-ligne">
           <select className="sp-select" aria-label="Classe" value={classeId} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
             {!classes.length && <option value="">Aucune classe</option>}
@@ -374,6 +386,7 @@ export function SimulationSuiviProf({ naviguer }) {
           </select>
           {!invite && <button className="sp-cta" onClick={() => setFormClasse(v => !v)} disabled={occupe}>＋ Nouvelle classe</button>}
           <button className="sp-sec" onClick={() => setApercu(true)}><Pic n="eye"/>Voir comme un élève</button>
+          <button className="sp-sec" onClick={() => { setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
         </div>
       </section>
 
@@ -432,8 +445,17 @@ export function SimulationSuiviProf({ naviguer }) {
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
-          {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrir} onApercu={() => setApercu(true)} />}
-          {onglet === 'devoirs' && <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} />}
+          {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} />}
+          {onglet === 'devoirs' && (ficheTP
+            ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
+            : <>
+              <div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '0 0 10px' }}>
+                {[['tous', 'Tous'], ['sim', 'Simulations'], ['tp', 'TP à rendre']].map(([v, n]) => (
+                  <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => setFiltreDev(v)} style={stylePetitBouton(filtreDev === v, '#475569')}>{n}</button>))}
+                {admin && <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct style={{ ...stylePetitBouton(false, '#0b4f94'), marginLeft: 'auto' }}><Pic n="bulb"/>Question en direct</button>}
+              </div>
+              <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} tp={tpDevoirs} ouvrirTP={id => setFicheTP({ id })} filtre={filtreDev} />
+            </>)}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}
 

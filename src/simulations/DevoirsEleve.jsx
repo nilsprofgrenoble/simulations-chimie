@@ -6,6 +6,8 @@ import { trierPourEleve, infoEcheance, finEcheance, estCleSim, detailSim, SEUIL_
 import { etapesDevoir, fenetreEtapes } from "../profil";
 import { ACCENT } from "../theme";
 import { Pic } from "../Pictos";
+import { CarteTP, Etiquette, useDevoirsTP } from "./DevoirsTP";
+import { etatDevoirEleve } from "../devoirsClasse";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « À FAIRE POUR LA CLASSE » (tout en haut de l'espace élève) : les devoirs assignés par le professeur.
@@ -33,6 +35,7 @@ function CarteDevoir({ d, a, par, naviguer, maintenant, lignes }) {
     <div className="dv-carte" style={{ borderLeft: `5px solid ${a.termine ? '#16a34a' : ton.bord}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ fontWeight: 800, fontSize: 16, color: '#0f172a', flex: 1, minWidth: 160 }}><Pic n={a.termine ? 'party' : 'pin'}/>{d.titre}</div>
+        <Etiquette type="sim" court />
         <span className="dv-puce" style={{ background: ton.fond, border: `1px solid ${ton.bord}`, color: ton.texte }}>
           {fin ? `${fin.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ` : ''}{info.texte}</span>
       </div>
@@ -75,6 +78,7 @@ function CarteDevoirPasAPas({ d, a, par, naviguer, maintenant, lignes }) {
     <div className="dv-carte" data-pas-a-pas style={{ borderLeft: `5px solid ${a.termine ? '#16a34a' : ton.bord}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <div style={{ fontWeight: 800, fontSize: 16, color: '#0f172a', flex: 1, minWidth: 160 }}><Pic n={a.termine ? 'party' : 'pin'}/>{d.titre}</div>
+        <Etiquette type="sim" court />
         <span className="dv-puce" style={{ background: ton.fond, border: `1px solid ${ton.bord}`, color: ton.texte }}>
           {fin ? `${fin.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })} · ` : ''}{info.texte}</span>
       </div>
@@ -110,17 +114,34 @@ export function useDevoirs(devoirsApercu) {
 }
 
 // devoirsListe : devoirs déjà chargés par le parent (sinon la liste est lue ici) ; pasAPas : affichage par étapes (profil par étapes)
-export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, pasAPas = false, max = Infinity }) {
+// tp : devoirs de TP déjà chargés par le parent (sinon lus ici) : ils sont mêlés aux devoirs de simulation, triés par échéance, avec une étiquette qui dit la nature de chaque devoir.
+// sansSim : n'affiche que les devoirs de TP (élève qui n'a pas encore fait sa première simulation).
+export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp: tpListe, tpApercu, pasAPas = false, max = Infinity, sansSim = false }) {
   const lus = useDevoirs(devoirsListe ? [] : devoirsApercu);
+  const tpLus = useDevoirsTP(tpListe ? [] : tpApercu);
   const devoirs = devoirsListe ?? lus;
+  const tp = useMemo(() => tpListe ?? tpLus ?? [], [tpListe, tpLus]);
   const Carte = pasAPas ? CarteDevoirPasAPas : CarteDevoir;
   const par = useMemo(() => new Map(catalogueDevoirs().map(i => [i.cle, i])), []);
   const maintenant = useMemo(() => new Date(), []);
-  const liste = useMemo(() => trierPourEleve(devoirs || [], lignes || []), [devoirs, lignes]);
+  const listeSim = useMemo(() => (sansSim ? [] : trierPourEleve(devoirs || [], lignes || [])), [devoirs, lignes, sansSim]);
+  // Liste unique : rang (à faire avec échéance, à faire sans échéance, terminés), puis échéance, puis création
+  const liste = useMemo(() => {
+    const ms = x => (x ? new Date(x).getTime() : 0);
+    const tous = [
+      ...listeSim.map(({ d, a }) => ({ nature: 'sim', d, a, fini: a.termine, fin: finEcheance(d.echeance) || 0, cree: ms(d.cree_le) })),
+      ...tp.map(d => ({ nature: 'tp', d, fini: ['rendu', 'corrige'].includes(etatDevoirEleve(d)), fin: d.echeance ? new Date(d.echeance).getTime() : 0, cree: ms(d.cree_le) })),
+    ];
+    const rang = x => (x.fini ? 3 : x.fin ? 0 : 1);
+    return tous.sort((x, y) => rang(x) - rang(y) || x.fin - y.fin || y.cree - x.cree);
+  }, [listeSim, tp]);
   if (!liste.length) return null;
-  const ouverts = liste.filter(x => !x.a.termine), finis = liste.filter(x => x.a.termine).slice(0, 5);
+  const ouverts = liste.filter(x => !x.fini), finis = liste.filter(x => x.fini).slice(0, 5);
+  const rendre = x => (x.nature === 'tp'
+    ? <CarteTP key={`tp${x.d.id}`} d={x.d} naviguer={naviguer} par={par} lignes={lignes} />
+    : <Carte key={x.d.id} d={x.d} a={x.a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} />);
   return (
-    <section className="dv" aria-label="À faire pour la classe">
+    <section className="dv" aria-label="Mes devoirs" data-devoirs-unifies>
       <style>{`
         .dv { margin: 12px 0 6px; }
         .dv h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0f172a; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
@@ -132,17 +153,17 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, pa
         .dv-btn { cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: #3a2500; border: none; border-radius: 12px; padding: 8px 14px; background: #f5a31a; }
         @media (prefers-reduced-motion: reduce) { .dv *, .dv *::before, .dv *::after { transition: none !important; } }
       `}</style>
-      {ouverts.length > 0 && <h3 style={{ font: '800 24px Outfit, Inter, sans-serif', letterSpacing: '-.01em', color: '#0c1a2e', margin: '26px 0 10px' }}><Pic n="pin"/>{pasAPas ? 'Ma classe : à faire' : 'À faire pour la classe'} <small>{ouverts.length} devoir{ouverts.length > 1 ? 's' : ''} de ton professeur</small></h3>}
-      {ouverts.slice(0, max).map(({ d, a }) => <Carte key={d.id} d={d} a={a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} />)}
+      {ouverts.length > 0 && <h3 style={{ font: '800 24px Outfit, Inter, sans-serif', letterSpacing: '-.01em', color: '#0c1a2e', margin: '26px 0 10px' }}><Pic n="pin"/>{pasAPas ? 'Mes devoirs' : 'À faire pour la classe'} <small>{ouverts.length} devoir{ouverts.length > 1 ? 's' : ''} de ton professeur</small></h3>}
+      {ouverts.slice(0, max).map(rendre)}
       {ouverts.length > max && (
         <details data-autres-devoirs style={{ marginBottom: 8 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#334155', fontSize: 14.5 }}>Voir les {ouverts.length - max} autre{ouverts.length - max > 1 ? 's' : ''} devoir{ouverts.length - max > 1 ? 's' : ''}</summary>
-          <div style={{ marginTop: 8 }}>{ouverts.slice(max).map(({ d, a }) => <Carte key={d.id} d={d} a={a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} />)}</div>
+          <div style={{ marginTop: 8 }}>{ouverts.slice(max).map(rendre)}</div>
         </details>)}
       {finis.length > 0 && (
         <details style={{ marginBottom: 6 }} open={ouverts.length === 0}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#166534', fontSize: 14.5 }}><Pic n="ok"/>Devoirs terminés ({finis.length})</summary>
-          <div style={{ marginTop: 8 }}>{finis.map(({ d, a }) => <Carte key={d.id} d={d} a={a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} />)}</div>
+          <div style={{ marginTop: 8 }}>{finis.map(rendre)}</div>
         </details>)}
     </section>);
 }

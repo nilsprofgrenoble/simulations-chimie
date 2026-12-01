@@ -7,6 +7,8 @@ import { catalogueDevoirs } from "./catalogue";
 import { NIVEAUX_CHAPITRES, chapitresDuNiveau, chapitreDe } from "../chapitres";
 import { MAX_EXOS, SEUIL_GUIDE_S, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn } from "../devoirs";
 import { Pic } from "../Pictos";
+import { Etiquette } from "./DevoirsTP";
+import { dateHeure } from "../devoirsClasse";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -35,7 +37,9 @@ const nomComp = i => (i.comp === 'DÉFI' ? 'Défi' : i.comp === 'SIM' ? 'Simulat
 const noteSim = i => (defisDeSim(i.sim).length ? ' (parcours guidé + un défi réussi)' : ' (parcours guidé seulement : le site ne suit pas le défi de cette simulation)');
 
 // preset (facultatif) : { titre, cles, eleves } pour pré-remplir le formulaire, par exemple depuis « À reprendre »
-export function DevoirsProf({ classe, eleves, lignes, preset }) {
+// tp / ouvrirTP / filtre (facultatifs) : les devoirs de TP de la classe sont mêlés à ceux de simulation dans une seule liste, triée par échéance, chacun avec son étiquette ;
+// ouvrirTP(id) ouvre la fiche d'un devoir de TP (id null : nouveau) ; filtre : 'tous' | 'sim' | 'tp'.
+export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous' }) {
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
   const [theme, setTheme] = useState(preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous');
@@ -79,15 +83,42 @@ export function DevoirsProf({ classe, eleves, lignes, preset }) {
     return <div style={{ ...styleBoite, fontSize: 14 }}><Pic n="pin"/><b>Devoirs</b> : disponibles après avoir exécuté <code>supabase/06-devoirs.sql</code> dans Supabase (SQL Editor → Run). Mode d’emploi dans <code>supabase/LISEZ-MOI.md</code>.</div>;
   }
   const maintenant = new Date();
+  const carteTP = d => {
+    const brouillon = !d.publie_le, retard = d.echeance && new Date(d.echeance) < maintenant;
+    const sa = Array.isArray(d.cles) && d.cles.length && !brouillon ? suiviClasse({ cles: d.cles, cree_le: d.cree_le }, eleves, lignes) : null;   // activités de simulation d'un devoir mixte
+    return (
+      <div key={`tp${d.id}`} data-devoir-tp-prof={d.id} style={{ ...styleBoite, marginBottom: 10, borderLeft: '5px solid #f5a31a' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <b style={{ flex: 1, minWidth: 160, color: KIT.txt }}><Pic n="pin"/>{d.titre}</b>
+          <Etiquette type="tp" court />
+          {brouillon ? <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Brouillon</span>
+            : <span style={{ fontSize: 13.5 }}><b>{d.rendus}</b> / {d.eleves} rendu{d.rendus > 1 ? 's' : ''}{d.corriges > 0 ? ` · ${d.corriges} corrigé${d.corriges > 1 ? 's' : ''}` : ''}</span>}
+          <span style={{ fontSize: 13, fontWeight: 700, color: retard && !brouillon ? COULEURS.retard : COULEURS.aucune }}>{d.echeance ? dateHeure(d.echeance) : 'Sans date limite'}</span>
+          {Array.isArray(d.cles) && d.cles.length > 0 && <span data-activites-prof style={{ fontSize: 13 }}>{sa ? <><b>{sa.termines}</b> / {sa.effectif} ont fait les {d.cles.length} activité{d.cles.length > 1 ? 's' : ''}</> : `${d.cles.length} activité${d.cles.length > 1 ? 's' : ''} de simulation`}</span>}
+          <button onClick={() => ouvrirTP(d.id)} data-ouvrir-devoir-tp={d.id} style={{ ...styleBouton(false, '#0b4f94'), fontSize: 12.5 }}><Pic n="pencil"/>Ouvrir</button>
+        </div>
+      </div>);
+  };
+  // Liste unique : échéances proches d'abord, devoirs sans date à la suite
+  const ech = x => { const e = x.d.echeance; return e ? (x.nature === 'sim' ? (finEcheance(e) || new Date(e)).getTime() : new Date(e).getTime()) : Infinity; };
+  const liste = [
+    ...(filtre !== 'tp' ? (devoirs || []).map(d => ({ nature: 'sim', d })) : []),
+    ...(filtre !== 'sim' ? (tp || []).map(d => ({ nature: 'tp', d })) : []),
+  ].sort((a, b) => (ech(a) === ech(b) ? 0 : ech(a) < ech(b) ? -1 : 1));
   return (
     <div>
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '6px 0' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '6px 0' }}><Pic n="ok"/>{msg}</div>}
 
-      <button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => setOuvert(o => !o)}
-        style={{ ...styleBouton(true, '#0b4f94'), width: '100%', justifyContent: 'space-between', display: 'flex', alignItems: 'center', padding: '12px 16px', fontSize: 15, marginBottom: 10 }}>
-        <span><Pic n="plus"/>Paramétrer un nouveau devoir</span><span aria-hidden="true">{ouvert ? '▲' : '▼'}</span>
-      </button>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+        <button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => setOuvert(o => !o)} data-nouveau-sim="1"
+          style={{ ...styleBouton(true, '#0b4f94'), flex: '1 1 260px', justifyContent: 'space-between', display: 'flex', alignItems: 'center', padding: '12px 16px', fontSize: 15 }}>
+          <span><Pic n="plus"/>{ouvrirTP ? 'Nouveau devoir de simulation' : 'Paramétrer un nouveau devoir'}</span><span aria-hidden="true">{ouvert ? '▲' : '▼'}</span>
+        </button>
+        {ouvrirTP && <button type="button" onClick={() => ouvrirTP(null)} data-nouveau-tp="1"
+          style={{ ...styleBouton(true, '#c77700'), flex: '1 1 260px', display: 'flex', alignItems: 'center', padding: '12px 16px', fontSize: 15 }}>
+          <span><Pic n="plus"/>Nouveau TP à rendre</span></button>}
+      </div>
       {ouvert && <form id="form-devoir" onSubmit={creer} style={{ ...styleBoite, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
         <div style={{ fontWeight: 800, color: KIT.txt }}>Nouveau devoir pour « {classe.nom} »</div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -147,13 +178,15 @@ export function DevoirsProf({ classe, eleves, lignes, preset }) {
 
       <h3 style={{ margin: '6px 0 8px', color: KIT.txt }}>Devoirs de la classe</h3>
       {devoirs === null && <div style={{ color: KIT.txt2 }}>Chargement…</div>}
-      {devoirs && devoirs.length === 0 && <div style={{ ...styleBoite, fontSize: 14 }}>Aucun devoir pour cette classe pour l’instant.</div>}
-      {(devoirs || []).map(d => {
+      {devoirs && liste.length === 0 && <div style={{ ...styleBoite, fontSize: 14 }}>{filtre === 'tous' ? 'Aucun devoir pour cette classe pour l’instant.' : 'Aucun devoir de ce type pour cette classe.'}</div>}
+      {liste.map(({ nature, d }) => {
+        if (nature === 'tp') return carteTP(d);
         const s = suiviClasse(d, eleves, lignes), fin = finEcheance(d.echeance), info = infoEcheance(d.echeance, maintenant, false);
         return (
           <div key={d.id} style={{ ...styleBoite, marginBottom: 10 }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               <b style={{ flex: 1, minWidth: 160, color: KIT.txt }}><Pic n="pin"/>{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · 👥 ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
+              {ouvrirTP && <Etiquette type="sim" court />}
               <span style={{ fontSize: 13, fontWeight: 700, color: COULEURS[info.ton] }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span>
               <span style={{ fontSize: 13.5 }}><b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</span>
               <button onClick={() => supprimer(d)} disabled={occupe} style={{ ...styleBouton(false, '#b91c1c'), fontSize: 12.5 }}><Pic n="trash"/>Supprimer</button>

@@ -24,7 +24,7 @@ export function etatCopie(c) { return !c ? 'aucune' : (c.version || 1) > 1 ? 'mo
 // Cibles : null = toute la classe ; sinon la liste (au moins un élève)
 export function cibles(touteClasse, choisis) { return touteClasse ? null : [...new Set(choisis)]; }
 // Le devoir peut-il être publié ? (même règle que le serveur : une consigne ou au moins un document)
-export function publiable(consigne, docs) { return (consigne || '').trim() !== '' || (docs || []).length > 0; }
+export function publiable(consigne, docs, cles) { return (consigne || '').trim() !== '' || (docs || []).length > 0 || (cles || []).length > 0; }
 // Filtres du tableau des élèves
 export const FILTRES = { tous: 'Tous', corriger: 'À corriger', pasrendu: 'Pas encore rendus' };
 export function filtrer(eleves, f) {

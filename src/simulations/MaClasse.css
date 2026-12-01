@@ -105,3 +105,8 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-bouton.mc-rouge:hover { border-color: #b42318; background: #fef3f2; }
 .mc-groupes { display: flex; flex-direction: column; gap: 12px; }
 .mc-groupe-pastille { color: #0b6b4f; font-size: 12.5px; font-weight: 600; }
+
+.mc-activites { margin-top: 18px; }
+.mc-cles { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mc-cles li { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #eef4fb; border: 1px solid #c9d8ea; border-radius: 12px; padding: 7px 12px; font-size: 14px; }
+.mc-trouves li { background: #fff; }

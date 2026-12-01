@@ -670,7 +670,7 @@ const SIMULATIONS = [
     component: SimulationEntrainement },
     // Pages hors menu (niveau « COMPTE ») : connexion et suivi, ouvertes par les boutons « Mon compte » et « Suivi professeur »
   { id:39, label:"Mon compte", niveau:"COMPTE", icon:"👧👦", color:"#25628f", component: SimulationCompte },
-  { id:40, label:"Suivi professeur", niveau:"COMPTE", icon:"📊", color:"#25628f", component: SimulationSuiviProf },
+  { id:40, label:"Mes classes", niveau:"COMPTE", icon:"📊", color:"#25628f", component: SimulationSuiviProf },
   // Page hors menu : à propos et contact (ouverte depuis le bas du menu et le pied de page)
   { id:47, label:"À propos et contact", niveau:"COMPTE", icon:"ℹ️", color:"#475569", component: SimulationAPropos },
   // Page « Pour les enseignants » (présentation sans jargon, pour les collègues) : hors menu, ouverte depuis le pied de page et l'accueil

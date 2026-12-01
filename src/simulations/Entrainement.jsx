@@ -506,7 +506,7 @@ export function SimulationEntrainement({ naviguer }) {
           : estProf(sess) ? <><Pic n="users"/><span>Connecté : <b>{sess.profil.nom}</b> (professeur : rien n’est enregistré quand vous faites les exercices).</span></>
             : <span>Sans compte, ta progression reste sur cet appareil. Avec le compte donné par ton professeur, elle te suit partout.</span>}
         <button type="button" className="en-lien" onClick={() => naviguer(39)}>{sess?.profil ? 'Mon compte' : 'Se connecter'}</button>
-        {estProf(sess) && <button type="button" className="en-lien plein" onClick={() => naviguer(40)}><Pic n="bars"/>Suivi professeur</button>}
+        {estProf(sess) && <button type="button" className="en-lien plein" onClick={() => naviguer(40)}><Pic n="bars"/>Mes classes</button>}
       </div>
 
       <details className="en-aide">
