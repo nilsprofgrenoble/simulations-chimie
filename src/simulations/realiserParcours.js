@@ -6,9 +6,20 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { CHAPITRES } from '../chapitres.js';
 
+// Rubriques de l'écran « Convertir des unités » : l'élève y trouve la conversion précise qu'il veut travailler (ou le chapitre, par le nom de la rubrique)
+export const THEMES_UNITES = [
+  { id: 'debit-vol', nom: 'Transport des fluides : débits volumiques (vers m³·s⁻¹)' },
+  { id: 'debit-mass', nom: 'Transport des fluides : débits massiques (vers kg·s⁻¹)' },
+  { id: 'masse-vol', nom: 'Masse volumique et concentration massique (vers kg·m⁻³)' },
+  { id: 'vitesse', nom: 'Vitesses' },
+  { id: 'energie', nom: 'Énergie : capacité thermique, puissance' },
+  { id: 'bases', nom: 'Les bases : durées, préfixes, L, mL et m³' },
+  { id: 'melange', nom: 'Au hasard, ou avec des conversions cachées dans un calcul' },
+];
+
 // Les types, dans l'ordre conseillé. « filtre: niveau » : le type contient beaucoup d'exercices rattachés à un chapitre du programme.
 export const TYPES_REA = [
-  { id: 'unites', nom: 'Convertir des unités', but: 'km/h en m/s, mm en m, cm³ en L… sans se tromper.' },
+  { id: 'unites', nom: 'Convertir des unités', but: 'Choisis ce que tu veux travailler : L/h en m³/s, g/mL en kg/m³, km/h en m/s, mL en L…', themes: THEMES_UNITES },
   { id: 'chiffres', nom: 'Chiffres significatifs et arrondi', but: 'Combien de chiffres garder dans un résultat, et comment arrondir.' },
   { id: 'calculatrice', nom: 'Utiliser la calculatrice', but: 'Saisir une expression, utiliser log, exp et racine.' },
   { id: 'isoler', nom: 'Isoler une grandeur', but: 'Transformer une formule pour calculer la grandeur cherchée.' },
@@ -23,7 +34,7 @@ const TYPE_PAR_ID = {
   cs: 'chiffres', fonctions: 'calculatrice', calculatrice: 'calculatrice', isoler: 'isoler',
   'vecteur-somme': 'vecteurs', 'vecteur-difference': 'vecteurs', 'trace-courbe': 'courbe',
 };
-export const typeDe = f => TYPE_PAR_ID[f.id] || 'calcul';
+export const typeDe = f => TYPE_PAR_ID[f.id] || (f.id.startsWith('conv-') ? 'unites' : 'calcul');
 
 // « Titrage direct du diiode : équivalence, concentration (1re spé) » → titre « Titrage direct du diiode », détail « équivalence, concentration »
 const TAG_NIVEAU = /\s*\((?:2GT|1G|1re spé|TG|TSTL|terminale STL|BTS|seconde)\)\s*$/;
@@ -36,12 +47,12 @@ export function titreCourt(titre) {
 // Une entrée par famille d'exercices : { id, cle, type, titre, detail, niveaux: ['1G'], chapitres: ['1g-champ'] }
 // Ordre des exercices transversaux : du plus simple au plus complexe (les exercices de chapitre gardent l'ordre de la banque, après eux)
 const ORDRE_TRANSVERSAL = ['simple', 'prefixes', 'puissances', 'composees', 'vitesses', 'mixte'];
-const rang = id => { const i = ORDRE_TRANSVERSAL.indexOf(id); return i < 0 ? 1000 : i; };
+const rang = id => { const i = ORDRE_TRANSVERSAL.indexOf(id); return i >= 0 ? i : id.startsWith('conv-') ? 100 : 1000; };
 export function construireItems(familles) {
   return [...familles].sort((a, b) => rang(a.id) - rang(b.id)).map(f => {
     const chs = f.domaine ? CHAPITRES.filter(c => c.domaines.includes(f.domaine)) : [];
     const { court, detail } = titreCourt(f.titre);
-    return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id) };
+    return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id), theme: f.theme || '' };
   });
 }
 

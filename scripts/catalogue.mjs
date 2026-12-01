@@ -190,7 +190,7 @@ const TACHES_MOTS = [[/carbone asymétrique|C\*|chiral/i, 'carbone asymétrique'
   [/pente|coefficient directeur|ordonnée à l’origine/i, 'pente et ordonnée à l’origine'], [/tracer/i, 'tracer une courbe']]
 function tachesDe(e, titre, description) {
   const m = e.cle.split(':'), cle = e.atelier === 34 || e.atelier === 35 ? e.atelier : e.atelier === 36 ? `36:${m[1]}` : `${e.atelier}:${m[1]}`
-  const f = TACHES_FAMILLE[cle]
+  const f = TACHES_FAMILLE[cle] || (cle.startsWith('36:conv-') ? () => ['conversion d’unités'] : undefined)   // conversions proposées une par une (« L·h⁻¹ en m³·s⁻¹ »)
   const base = f ? f(m[2] || m[1] || '') : []
   const mots = TACHES_MOTS.filter(([re]) => re.test(`${titre} ${description}`)).map(([, t]) => t)
   return [...new Set([...base, ...mots])]
