@@ -30,6 +30,11 @@ function Pastille({ etat }) {
 // ── Liste des devoirs d'une classe ─────────────────────────────────────────
 function ListeDevoirs({ classe, ouvrir }) {
   const [devoirs, setDevoirs] = useState(undefined), [erreur, setErreur] = useState('');
+  const supprimer = async d => {
+    if (!window.confirm(`Supprimer le devoir « ${d.titre} » ? Les copies des élèves restent dans leurs comptes, mais le devoir disparaît.`)) return;
+    setErreur('');
+    try { await COURS.supprimer(d.id); setDevoirs(l => (l || []).filter(x => x.id !== d.id)); } catch (e) { setErreur(message(e)); }
+  };
   useEffect(() => {
     let vivant = true;
     COURS.devoirs(classe.id).then(d => { if (vivant) { setDevoirs(d || []); setErreur(''); } }).catch(e => { if (vivant) { setDevoirs([]); setErreur(message(e)); } });
@@ -61,6 +66,10 @@ function ListeDevoirs({ classe, ouvrir }) {
           </span>
           {d.docs.length > 0 && <span className="mc-carte-docs">{d.docs.map(x => <span key={x.id} className="mc-mini-doc" title={MODES[x.mode].nom}>{ICONE[x.outil]} {x.titre} <span aria-hidden="true">{ICONE_MODE[x.mode]}</span></span>)}</span>}
         </button>
+        <div className="mc-actions-carte">
+          <button onClick={() => ouvrir(d.id)} className="mc-lien" data-modifier-devoir={d.id}>✎ Modifier</button>
+          <button onClick={() => supprimer(d)} className="mc-lien mc-rouge" data-supprimer-carte={d.id} aria-label={`Supprimer le devoir ${d.titre}`}>🗑 Supprimer</button>
+        </div>
       </li>;
     })}</ul>}
   </div>;
@@ -165,6 +174,8 @@ function FicheDevoir({ classe, idInitial, retour }) {
     <div className="mc-fiche-haut">
       <button onClick={quitter} className="mc-lien" data-retour-classe="1">← {classe.nom}</button>
       <span className={publie ? 'mc-etat-publie' : 'mc-etiquette'}>{publie ? `Publié le ${dateHeure(detail.publie_le)}` : 'Brouillon'}</span>
+      <span style={{ flex: 1 }}/>
+      {id && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1">🗑 Supprimer ce devoir</button>}
     </div>
     {id && <div className="mc-onglets" role="tablist">
       <button role="tab" aria-selected={onglet === 'devoir'} onClick={() => setOnglet('devoir')} className={onglet === 'devoir' ? 'mc-onglet-actif' : ''}>Devoir</button>
@@ -222,7 +233,6 @@ function FicheDevoir({ classe, idInitial, retour }) {
         {publie && modifie && <span className="gr-note">Les élèves verront les changements dès l’enregistrement.</span>}
         <span style={{ flex: 1 }}/>
         {publie && <button onClick={depublier} disabled={occupe} className="mc-lien">Repasser en brouillon</button>}
-        {id && <button onClick={supprimer} disabled={occupe} className="mc-lien mc-rouge" data-supprimer-devoir="1">Supprimer le devoir</button>}
       </div>
     </div>}
 
