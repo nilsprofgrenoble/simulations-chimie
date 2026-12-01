@@ -15,6 +15,12 @@ export default {
     { id: 'facteur-qualite', nom: 'Largeur de bande, facteur de qualité et amortissement', capacite: 'Déterminer la largeur de bande et le facteur de qualité d’une résonance ; relier qualitativement Q à l’amortissement.',
       refs: ['37:prevoir:osr-ana-amortissement', '37:prevoir:osr-ana-qualite', '77:plausible:osr-val-q', '34:osr-sapp-qualite', '36:osr-qualite'] },
   ],
+  'tstl-ondes-stationnaires': [
+    { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',
+      refs: ['37:prevoir:ost-ana-nature', '37:prevoir:ost-ana-absorbeur', '37:prevoir:ost-ana-noeud', '77:plausible:ost-val-progresse'] },
+    { id: 'distance-noeuds', nom: 'Longueur d’onde et distance entre deux nœuds', capacite: 'Établir la relation entre la longueur d’onde et la distance entre deux nœuds ou deux ventres.',
+      refs: ['37:prevoir:ost-ana-doubler', '77:plausible:ost-val-distance', '34:ost-sapp-distance', '34:ost-sapp-celerite', '36:ost-noeuds', '36:ost-frequence'] },
+  ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',
       refs: ['37:prevoir:ksq-ana-expression', '34:ksq-sapp-solubilite'] },

@@ -3265,5 +3265,17 @@
  "36:conv-jgk-jkgk": "REA258",
  "36:conv-kjmin-w": "REA259",
  "36:cache-statique": "REA260",
- "36:cache-thermique": "REA261"
+ "36:cache-thermique": "REA261",
+ "34:ost-sapp-distance.0": "SAPP731",
+ "34:ost-sapp-distance.1": "SAPP732",
+ "34:ost-sapp-celerite.0": "SAPP733",
+ "34:ost-sapp-celerite.1": "SAPP734",
+ "37:prevoir:ost-ana-nature": "ANA1442",
+ "37:prevoir:ost-ana-absorbeur": "ANA1443",
+ "37:prevoir:ost-ana-doubler": "ANA1444",
+ "37:prevoir:ost-ana-noeud": "ANA1445",
+ "77:plausible:ost-val-distance": "VAL836",
+ "77:plausible:ost-val-progresse": "VAL837",
+ "36:ost-noeuds": "REA262",
+ "36:ost-frequence": "REA263"
 }
