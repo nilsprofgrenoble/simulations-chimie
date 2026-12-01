@@ -3,6 +3,7 @@ import { Pic } from '../Pictos';
 import { catalogueDevoirs } from "./catalogue";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
+import { trame, TRAME } from "../compteRendu";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
 import { etatEleve, LIBELLE_ETAT, COULEUR_ETAT, resumeEleves, etatCopie, cibles, publiable, FILTRES, filtrer } from "../coursDevoirs";
 import "./Grapheur.css";
@@ -136,6 +137,14 @@ export function FicheDevoir({ classe, idInitial, retour }) {
   const quitter = () => { if (!modifie || window.confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) retour(); };
 
   const publie = !!detail?.publie_le, docs = detail?.docs || [];
+  const crDoc = docs.find(x => x.outil === 'texte' && x.mode !== 'lecture');   // le document Texte complété par les élèves sert de compte rendu
+  const [partiesCR, setPartiesCR] = useState(TRAME.join(', '));
+  const ajouterCR = () => agir(async () => {
+    const cle = await sauver(); if (!cle) return;
+    const titres = partiesCR.split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
+    const idDoc = await API.creer(`Compte rendu · ${(f.titre || 'TP').slice(0, 60)}`, trame(titres), 'texte');
+    await COURS.docAjouter(cle, idDoc, 'copie'); await charger(cle);
+  }, 'Compte rendu ajouté : chaque élève reçoit sa copie.');
   const verrou = x => !!x.commun || (detail?.eleves || []).some(e => e.copies && e.copies[x.id]);
   return <div className="mc-fiche" data-fiche-devoir={id || 'nouveau'}>
     <div className="mc-fiche-haut">
@@ -182,7 +191,7 @@ export function FicheDevoir({ classe, idInitial, retour }) {
       <ul className="mc-docs">{docs.map((x, i) => <li key={x.id} className="mc-doc" data-doc={x.id}>
         <div className="mc-doc-haut">
           <span aria-hidden="true" className="mc-doc-icone"><Pic n={ICONE[x.outil]}/></span>
-          <b className="mc-doc-titre">{x.titre}</b>
+          <b className="mc-doc-titre">{x.titre}</b>{x === crDoc && <span className="mc-cr-badge" data-cr-badge>Compte rendu</span>}
           <span className="gr-note">{NOM_OUTIL[x.outil]}{!x.source_existe ? ' · document d’origine supprimé (version enregistrée)' : ''}</span>
           <span className="mc-doc-actions">
             {(x.commun || x.source) && <button onClick={() => aller(x.outil, x.commun || x.source)} className="mc-lien" title={x.commun ? 'Ouvrir le document commun (celui que modifient les élèves)' : 'Ouvrir et modifier mon document'}>Ouvrir{x.commun ? ' le commun' : ''}</button>}
@@ -193,6 +202,16 @@ export function FicheDevoir({ classe, idInitial, retour }) {
         </div>
         <ChoixMode mode={x.mode} setMode={m => changerMode(x, m)} nom={`mode-${x.id}`} verrou={verrou(x)}/>
       </li>)}</ul>
+      {crDoc
+        ? <p className="gr-note mc-cr-note" data-cr-prevu><Pic n="file"/>Vos élèves complètent « {crDoc.titre} » : depuis le tableur et le grapheur, ils y ajoutent leurs tableaux et graphiques en un clic, dans les parties du document (ses titres). {crDoc.mode === 'copie' ? 'Chacun a sa copie.' : 'Le document est commun.'}</p>
+        : docs.length < 10 && <div className="mc-cr-carte" data-cr-proposer>
+          <div><b>Compte rendu à compléter</b> <span className="gr-note">· conseillé pour un TP</span></div>
+          <p className="gr-note">Chaque élève reçoit sa copie. Depuis le tableur et le grapheur, il y ajoute ses tableaux et graphiques en un clic, rangés dans ces parties :</p>
+          <div className="mc-cr-ligne">
+            <input value={partiesCR} onChange={e => setPartiesCR(e.target.value)} aria-label="Parties du compte rendu, séparées par des virgules" data-cr-parties/>
+            <button onClick={ajouterCR} disabled={occupe || !partiesCR.trim()} className="mc-bouton" data-cr-ajouter-devoir><Pic n="plus"/>Ajouter le compte rendu</button>
+          </div>
+        </div>}
       {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
       <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)}/>

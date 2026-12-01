@@ -13,6 +13,20 @@
 const egal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const objet = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 
+// Liste d'identifiants uniques (ordre des paragraphes d'un texte, des onglets d'un classeur) : on garde l'ordre de l'autre,
+// on retire ce que l'un des deux a supprimé, et on replace mes ajouts juste après le paragraphe qui les précède chez moi.
+const listeIds = x => Array.isArray(x) && x.every(v => typeof v === 'string') && new Set(x).size === x.length;
+function fusionOrdre(base, local, distant) {
+  const B = new Set(base), L = new Set(local), D = new Set(distant);
+  const res = distant.filter(x => L.has(x) || !B.has(x));   // retire ce que j'ai supprimé (ce que l'autre a supprimé est déjà absent)
+  local.forEach((x, i) => {
+    if (B.has(x) || D.has(x)) return;   // pas un ajout de ma part
+    let k = i - 1; while (k >= 0 && !res.includes(local[k])) k--;
+    res.splice(k < 0 ? 0 : res.indexOf(local[k]) + 1, 0, x);
+  });
+  return res;
+}
+
 export function fusionner(base, local, distant) {
   if (egal(local, base)) return distant;      // je n'ai rien changé ici : je prends la version de l'autre
   if (egal(distant, base)) return local;      // l'autre n'a rien changé ici
@@ -20,7 +34,8 @@ export function fusionner(base, local, distant) {
   if (objet(local) && objet(distant)) {
     const b = objet(base) ? base : {}, sortie = {};
     for (const k of new Set([...Object.keys(local), ...Object.keys(distant)])) {
-      const v = fusionner(b[k], local[k], distant[k]);
+      const v = k === 'ordre' && listeIds(b[k]) && listeIds(local[k]) && listeIds(distant[k]) && !egal(local[k], b[k]) && !egal(distant[k], b[k])
+        ? fusionOrdre(b[k], local[k], distant[k]) : fusionner(b[k], local[k], distant[k]);
       if (v !== undefined) sortie[k] = v;
     }
     return sortie;

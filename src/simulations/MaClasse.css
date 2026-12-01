@@ -112,3 +112,11 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-trouves li { background: #fff; }
 .mc-sans { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px; padding: 10px 14px; border-radius: 14px; background: #f5f8fc; cursor: pointer; font-size: 14.5px; }
 .mc-sans input { margin-top: 3px; width: 18px; height: 18px; accent-color: #0b4f94; flex: none; }
+
+/* Compte rendu d'un TP (tiroir « Mon compte rendu » côté élève, CompteRendu.jsx) */
+.mc-cr-badge { margin-left: 8px; font: 700 11.5px Inter, sans-serif; color: #8a4b00; background: #fff4dd; border-radius: 99px; padding: 2px 9px; }
+.mc-cr-note { display: flex; gap: 6px; align-items: flex-start; margin: 6px 0 10px; }
+.mc-cr-carte { border: 1px dashed #d5dfeb; border-radius: 14px; padding: 12px 14px; margin: 8px 0 10px; display: flex; flex-direction: column; gap: 6px; background: #fbfdff; }
+.mc-cr-carte p { margin: 0; }
+.mc-cr-ligne { display: flex; gap: 8px; flex-wrap: wrap; }
+.mc-cr-ligne input { flex: 1 1 260px; min-width: 0; border: 1px solid #d5dfeb; border-radius: 10px; padding: 8px 10px; font: inherit; }

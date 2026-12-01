@@ -12,6 +12,9 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
+import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
+import { useCompteRendu } from "./compteRenduContexte";
+import { empreinte, compacterSvg } from "../compteRendu";
 import { deposerFigure, demanderInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
 import { SVG_MAX } from "./texteDoc";
@@ -762,14 +765,24 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
     if (!imprimerPage({ titre: 'Graphique', corps: `${enteteImpression('Graphique')}${graphes}` })) window.alert(MSG_FENETRE_BLOQUEE);
   };
   // Graphique → figure à insérer dans le traitement de texte (passerelle.js)
+  const cr = useCompteRendu();
+  const svgCourant = () => { const svg = racineRef.current && racineRef.current.querySelector('svg[data-gr-graphe]'); return svg ? new XMLSerializer().serializeToString(svg) : ''; };
   const versRapport = () => {
-    const svg = racineRef.current && racineRef.current.querySelector('svg[data-gr-graphe]'); if (!svg) { setNoteRapport('Aucun graphique à envoyer.'); return; }
-    const texte = new XMLSerializer().serializeToString(svg);
+    const texte = svgCourant(); if (!texte) { setNoteRapport('Aucun graphique à envoyer.'); return; }
+    if (cr) {
+      const c = compacterSvg(texte);
+      if (c.length > SVG_MAX) { setNoteRapport('Ce graphique est trop détaillé pour le compte rendu : utilisez « Image du graphique (PNG) ».'); return; }
+      setNoteRapport(''); cr.ajouter({ f: { k: 'img', svg: c }, src: { g: 'g', e: empreinte(JSON.stringify(etat)) }, nom: `${cy?.nom || 'y'} = f(${cx?.nom || 'x'})` }); return;
+    }
     if (texte.length > SVG_MAX) { setNoteRapport('Ce graphique est trop détaillé pour être inséré dans le texte : utilisez « Image du graphique (PNG) ».'); return; }
     const q = deposerFigure({ k: 'img', svg: texte }, `Graphique ${cy?.nom || 'y'} = f(${cx?.nom || 'x'})`);
     if (!q.ok) { setNoteRapport('Impossible de garder le graphique (stockage du navigateur indisponible).'); return; }
     demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le graphique à la fin du document
   };
+  useEffect(() => {
+    if (!cr) return;
+    cr.verifier(src => src.o !== 'grapheur' ? null : { e: empreinte(JSON.stringify(etat)), fabriquer: () => { const c = compacterSvg(svgCourant()); return c && c.length <= SVG_MAX ? { k: 'img', svg: c } : null; } });
+  });
   const nomFichier = ext => `grapheur-${cy?.nom || 'y'}-${cx?.nom || 'x'}.${ext}`.replace(/[^\w.-]+/g, '_');
   const ajouterColonne = calculee => maj(e => {
     const pris = new Set(e.colonnes.map(c => c.nom));
@@ -834,7 +847,8 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>
+        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter ce graphique à mon compte rendu, sans quitter le grapheur"/>
+          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>}
         <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>
       </div>
       {ouvert.import && <div style={{ ...styleBoite, marginBottom: 10 }}>
@@ -1028,7 +1042,7 @@ function GrapheurPartage({ id, onOuvrir }) {
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du grapheur…' : 'Ce grapheur n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="grapheur"><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
+  return <CompteRenduProvider meta={meta} sourceId={id} outil="grapheur"><CadreDevoir meta={meta} statut={statut} outil="grapheur"><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir></CompteRenduProvider>;
 }
 export function SimulationGrapheur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;

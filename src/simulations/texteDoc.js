@@ -17,7 +17,20 @@ export const BLOCS_MAX = 800;
 export const SVG_MAX = 90000;
 export const PHOTO_MAX = 70000;   // taille maximale (caractères) d'une image importée, après réduction
 const RE_PHOTO = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
+// Origine d'une figure ajoutée depuis le tableur ou le grapheur (compteRendu.js) : { o: outil, d: document, s: onglet, z: zone, g: graphique, e: empreinte des données }
+const ID_SUR = /^[\w:-]{1,60}$/;
+function srcSure(x) {
+  if (!x || typeof x !== 'object' || !['tableur', 'grapheur'].includes(x.o) || !ID_SUR.test(String(x.d || ''))) return null;
+  const s = { o: x.o, d: String(x.d) };
+  for (const k of ['s', 'z', 'g', 'e']) if (x[k] != null && ID_SUR.test(String(x[k]))) s[k] = String(x[k]);
+  return s;
+}
 export function figSure(f) {
+  const r = figSure0(f);
+  if (r && f.src) { const s = srcSure(f.src); if (s) r.src = s; }
+  return r;
+}
+function figSure0(f) {
   if (!f || typeof f !== 'object') return null;
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
   if (f.k === 'tab' && Array.isArray(f.rows)) {

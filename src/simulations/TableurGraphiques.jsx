@@ -6,6 +6,7 @@
 //    écarts, hypothèses, intersection de deux droites (dosage conductimétrique).
 //  Données et calculs : tableurGraphiques.js (testé). Dessin : Graphique du grapheur (mêmes conventions).
 // ════════════════════════════════════════════════════════════════════════════
+import { useCompteRendu } from "./compteRenduContexte";
 import { useState, useRef } from 'react';
 import { Graphique, PanneauResultat, PanneauIntersection, HypothesesModele, Residus } from './Grapheur';
 import { MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
@@ -48,6 +49,7 @@ export function lignesResultats(g, calc) {
 
 // ── Le graphique sur la feuille ─────────────────────────────────────────────────────────────
 export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChoisir, onGeo, onModifier, onAction, onPoser }) {
+  const cr = useCompteRendu();
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
   const x = geo ? geo.x : g.x, y = geo ? geo.y : g.y, w = geo ? geo.w : g.w, h = geo ? geo.h : g.h;
@@ -103,7 +105,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
           <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
-          <button type="button" onClick={() => onAction('rapport')} title="Ouvrir le traitement de texte et y placer ce graphique" aria-label="Dans mon rapport"><Pic n="file"/></button>
+          <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir le traitement de texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Dans mon rapport'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
           <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>
           <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>
           <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique"><Pic n="trash"/></button>
@@ -126,6 +128,7 @@ function ChampPlage({ valeur, onChange, onChoisir, actif, label }) {
 }
 
 export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, setBornesCible, onAction }) {
+  const cr = useCompteRendu();
   const [onglet, setOnglet] = useState('configurer');
   const majSerie = (k, p) => maj(e => ({ s: e.s.map((x, j) => (j === k ? { ...x, ...p } : x)) }));
   const majModele = (k, j, p) => maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).map((m, b) => (b === j ? { ...m, ...p } : m)) } : x)) }));
@@ -212,7 +215,7 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
       </div>}
 
       <div className="tb-tracer-btn tb-ge-actions">
-        <button type="button" onClick={() => onAction('rapport')} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> Dans mon rapport</button>
+        <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> {cr ? 'Au compte rendu' : 'Dans mon rapport'}</button>
         <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)"><Pic n="printer"/> Imprimer</button>
         <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur"><Pic n="arrow"/> Grapheur</button>
         <button type="button" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>

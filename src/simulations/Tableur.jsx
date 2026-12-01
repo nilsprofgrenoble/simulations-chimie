@@ -25,6 +25,9 @@ import { SVG_MAX } from "./texteDoc";
 import { ecrire as ecrireNb } from "./grapheurModele";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
+import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
+import { useCompteRendu } from "./compteRenduContexte";
+import { empreinte, compacterSvg } from "../compteRendu";
 import { BarreHistorique } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Tableur.css";
@@ -119,11 +122,11 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     </div>
     {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}><Pic n="warn"/>{msgOnglet}</div>}
   </div>;
-  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} h={h} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)} etape={h.etape}
+  return <div onKeyDown={ev => surToucheHistorique(h, ev)}><FeuilleCorps key={actifId} ongletId={actifId} h={h} etat={vue} setEtat={setVue} entete={<>{entete}<BarreHistorique h={h} statut={statutSauvegarde}/></>} classeur={classeur} courant={cleFeuille(cl.o[actifId].nom)} etape={h.etape}
     liste={liste} note={note} setNote={setNote} barreOnglets={barreOnglets} importerClasseur={importerClasseur} classeurVide={K.estVideClasseur(cl)}/></div>;
 }
 
-function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
+function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null, classeur, courant, liste, note, setNote, barreOnglets, importerClasseur, classeurVide }) {
   const cells = useMemo(() => etat.c || {}, [etat.c]);
   const nl = Math.min(LIGNES_MAX, Math.max(1, etat.nl || 30)), nc = Math.min(COLONNES_MAX, Math.max(1, etat.nc || 8)), cs = etat.cs || 0;
   const formats = useMemo(() => etat.f || {}, [etat.f]);
@@ -448,14 +451,23 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (!m) continue; c2 = Math.max(c2, indiceColonne(m[1])); l2 = Math.max(l2, Number(m[2]) - 1); }
     return c2 < 0 ? null : { c1: 0, l1: 0, c2, l2 };
   };
-  const versRapport = () => {
-    const p = zoneUtile(), rows = [];
-    if (!p) { setMsg('Le tableau est vide : il n’y a rien à envoyer au rapport.'); return; }
-    if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
+  // Zone → lignes d'un tableau de texte (la première ligne est un en-tête si elle ne contient que du texte)
+  const lignesZone = p => {
+    const rows = [];
     for (let l = p.l1; l <= p.l2; l++) { const r = []; for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, l); r.push(res[a] ? texteDe(a, res[a]) : ''); } rows.push(r); }
     let ent = rows.length > 1;
     for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, p.l1); if (brut(c, p.l1) === '' || typeof res[a]?.v === 'number' || res[a]?.e) ent = false; }
-    const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`);
+    return { rows, ent };
+  };
+  const cr = useCompteRendu();
+  const versRapport = () => {
+    const p = zoneUtile();
+    if (!p) { setMsg(cr ? 'Le tableau est vide : il n’y a rien à ajouter au compte rendu.' : 'Le tableau est vide : il n’y a rien à envoyer au rapport.'); return; }
+    if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
+    const { rows, ent } = lignesZone(p), z = `${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`;
+    const nom = ent ? `Tableau : ${rows[0].filter(Boolean).join(', ')}` : `Tableau ${z}`;
+    if (cr) { setMsg(''); cr.ajouter({ f: { k: 'tab', rows, ent }, src: { s: ongletId, z, e: empreinte(JSON.stringify(rows)) }, nom }); return; }
+    const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${z}`);
     if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le rapport (stockage du navigateur indisponible).'); return; }
     setMsg(''); setNote('');
     demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le tableau à la fin du document
@@ -519,6 +531,27 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
     else { const a = attenteBorne.current; attenteBorne.current = null; ecrireB(ecrireNb(Math.min(a, xv), 4), ecrireNb(Math.max(a, xv), 4)); setBornesG(null); }
   };
   useEffect(() => { attenteBorne.current = null; }, [bornesG]);
+  // Empreinte des données d'un graphique (sans sa position sur la feuille) : sert au tiroir du compte rendu pour proposer « Mettre à jour »
+  const empreinteGraphique = g => { const c = calcs[g.id]; return empreinte(JSON.stringify([{ ...g, x: 0, y: 0 }, c && !c.vide ? c.series.map(sr => [sr.cy && sr.cy.nom, sr.s.x, sr.s.y]) : null])); };
+  const svgGraphique = id => { const el = racine.current && racine.current.querySelector(`[data-tb-graphique="${id}"] svg`); const t = el ? new XMLSerializer().serializeToString(el) : ''; return t ? compacterSvg(t) : ''; };
+  useEffect(() => {
+    if (!cr) return;
+    cr.verifier(src => {
+      if (src.o !== 'tableur' || src.s !== ongletId) return null;   // autre onglet : on ne sait pas
+      if (src.z) {
+        const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(src.z); if (!m) return null;
+        const p = { c1: indiceColonne(m[1]), l1: Number(m[2]) - 1, c2: indiceColonne(m[3]), l2: Number(m[4]) - 1 };
+        const t = lignesZone(p);
+        return { e: empreinte(JSON.stringify(t.rows)), fabriquer: () => ({ k: 'tab', rows: t.rows, ent: t.ent }) };
+      }
+      if (src.g) {
+        const g = graphiques.find(x => x.id === src.g); if (!g) return { absent: true };
+        if (calcs[g.id]?.vide) return null;
+        return { e: empreinteGraphique(g), fabriquer: () => { const svg = svgGraphique(g.id); return svg && svg.length <= SVG_MAX ? { k: 'img', svg } : null; } };
+      }
+      return null;
+    });
+  });
   const actionGraphique = async (g, action) => {
     const calc = calcs[g.id];
     if (action === 'supprimer') {
@@ -532,7 +565,9 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
       const texte = svg ? new XMLSerializer().serializeToString(svg) : '';
       if (!texte) return;
       if (texte.length > SVG_MAX) { setMsg('Ce graphique est trop détaillé pour être inséré dans le texte.'); return; }
-      const q = deposerFigure({ k: 'img', svg: texte }, g.titre || `Graphique ${calc.series.filter(x => x.cy).map(x => x.cy.nom).join(', ')} = f(${calc.cx.nom})`);
+      const nomG = g.titre || `${calc.series.filter(x => x.cy).map(x => x.cy.nom).join(', ')} = f(${calc.cx.nom})`;
+      if (cr) { cr.ajouter({ f: { k: 'img', svg: compacterSvg(texte) }, src: { s: ongletId, g: g.id, e: empreinteGraphique(g) }, nom: nomG }); return; }
+      const q = deposerFigure({ k: 'img', svg: texte }, g.titre || `Graphique ${nomG}`);
       if (!q.ok) { setMsg('Impossible de garder le graphique (stockage du navigateur indisponible).'); return; }
       demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le graphique à la fin du document
       return;
@@ -671,7 +706,8 @@ function FeuilleCorps({ h, etat, setEtat, etape = null, entete = null, classeur,
         <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
-        <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>
+        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter la zone sélectionnée (ou tout le tableau) à mon compte rendu, sans quitter le tableur"/>
+          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>}
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
@@ -844,7 +880,7 @@ function TableurPartage({ id, onOuvrir }) {
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir>;
+  return <CompteRenduProvider meta={meta} sourceId={id} outil="tableur"><CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir></CompteRenduProvider>;
 }
 export function SimulationTableur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
