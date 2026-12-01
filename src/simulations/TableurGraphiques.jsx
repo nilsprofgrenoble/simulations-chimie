@@ -10,6 +10,7 @@ import { useState, useRef } from 'react';
 import { Graphique, PanneauResultat, PanneauIntersection, HypothesesModele, Residus } from './Grapheur';
 import { TYPES_GRAPHIQUE, MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
 import { ecrire, ecrireAvecIncertitude } from './grapheurModele';
+import { Pic } from '../Pictos';
 
 const nomAxe = c => (c.unite ? `${c.nom} (${c.unite})` : c.nom);
 const SYMBOLES = ['●', '■', '◆', '▲'];
@@ -100,10 +101,10 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
       {res.length > 0 && <div className="tb-graph-res">{res.map((r, k) => <div key={k} style={{ color: r.couleur, fontWeight: r.fort ? 700 : 400 }}>{r.texte}</div>)}</div>}
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
-          <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique">✎ Modifier</button>
-          <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte" aria-label="Envoyer au rapport">📄</button>
-          <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur">↗</button>
-          <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique">🗑</button>
+          <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
+          <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte" aria-label="Envoyer au rapport"><Pic n="file"/></button>
+          <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>
+          <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique"><Pic n="trash"/></button>
         </div>
         <span className="tb-graph-poignee tb-graph-p-l" onPointerDown={ev => debut(ev, 'l')} aria-hidden="true"/>
         <span className="tb-graph-poignee tb-graph-p-h" onPointerDown={ev => debut(ev, 'h')} aria-hidden="true"/>
@@ -133,12 +134,12 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
   const eligiblesI = calc.eligibles.map(c => tousI.findIndex(t => t.cle === c));
   return (
     <div className="tb-ge" data-editeur-graphique="1">
-      <strong className="tb-ge-titre">📊 Éditeur de graphique</strong>
+      <strong className="tb-ge-titre"><Pic n="chartup"/> Éditeur de graphique</strong>
       <div className="tb-ge-onglets" role="tablist">
         {[['configurer', 'Configurer'], ['personnaliser', 'Personnaliser'], ['modeliser', `Modéliser${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
           <button key={k} type="button" role="tab" aria-selected={onglet === k} className={onglet === k ? 'tb-ge-on' : ''} onClick={() => setOnglet(k)}>{t}</button>)}
       </div>
-      {choix && <p className="tb-tracer-guide" role="status">👉 Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
+      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
         <button type="button" onClick={() => setChoix(null)}>Annuler</button></p>}
 
       {onglet === 'configurer' && <div className="tb-ge-corps">
@@ -152,7 +153,7 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
             <span className="tb-ge-nom">{nomSerie(c)}{c.cy && <span className="gr-note"> · {c.s.x.length} point{c.s.x.length > 1 ? 's' : ''}</span>}</span>
             <ChampPlage valeur={sr.p} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)}/>
             <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">axe de gauche</option><option value="d">axe de droite</option></select>
-            <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série">✕</button>
+            <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série"><Pic n="x"/></button>
           </div>; })}
           {(g.s || []).length < SERIES_MAX && <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Ajouter une série (sélection dans le tableau)</button>}
         </div>
@@ -180,14 +181,14 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
           {sr.modeles.map(t => { const j = t.j, cible = `${k}:${j}`, m = (g.s[k].ms || [])[j]; return <div key={j} className="tb-ge-modele" data-modele={cible} style={{ borderLeft: `4px solid ${sr.axe === 'd' ? sr.couleur : t.couleur}` }}>
             <div className="tb-ge-plage">
               <select className="gr-select" value={m.modele} onChange={e => majModele(k, j, { modele: e.target.value })} aria-label={`Modèle ${j + 1} de ${sr.cy.nom}`}>{MODELES_GRAPHIQUE.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
-              <button type="button" className="tb-ge-x" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle">✕</button>
+              <button type="button" className="tb-ge-x" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle"><Pic n="x"/></button>
             </div>
             <div className="tb-ge-plage">points de {calc.cx.nom} =
               <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
               <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/>
-              <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Cliquer deux fois sur le graphique : début puis fin de la plage">📍 Sur le graphique</button>
+              <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Cliquer deux fois sur le graphique : début puis fin de la plage"><Pic n="pin"/> Sur le graphique</button>
             </div>
-            {bornesCible === cible && <p className="tb-tracer-guide">👉 Cliquez sur le graphique au <b>début</b> puis à la <b>fin</b> de la zone de points à modéliser.</p>}
+            {bornesCible === cible && <p className="tb-tracer-guide"><Pic n="arrow"/> Cliquez sur le graphique au <b>début</b> puis à la <b>fin</b> de la zone de points à modéliser.</p>}
             <p className="gr-note">{t.pl.active ? `${t.pl.sous.x.length} point${t.pl.sous.x.length > 1 ? 's' : ''} sur ${sr.s.x.length} utilisés.` : `Tous les points (${sr.s.x.length}) sont utilisés. Laissez vide pour tout prendre.`}</p>
             {t.m ? <>
               <PanneauResultat id={t.id} modele={t.m} cx={calc.cx} cy={sr.cy} titre={`Résultat — modèle ${j + 1}`} couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
@@ -204,9 +205,9 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
       </div>}
 
       <div className="tb-tracer-btn tb-ge-actions">
-        <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte">📄 Rapport</button>
-        <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur">↗ Grapheur</button>
-        <button type="button" onClick={() => onAction('supprimer')}>🗑 Supprimer</button>
+        <button type="button" onClick={() => onAction('rapport')} title="Garder le graphique pour l’insérer dans le traitement de texte"><Pic n="file"/> Rapport</button>
+        <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur"><Pic n="arrow"/> Grapheur</button>
+        <button type="button" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
       </div>
     </div>
   );

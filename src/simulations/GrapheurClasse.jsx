@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { getSession, estEleve } from "../serveur";
 import { API, texteStatut, TAILLE_MAX, NOM_OUTIL } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
+import { Pic } from '../Pictos';
 
 // Historique des versions d'une fenêtre partagée : liste des états précédents (une sauvegarde au plus toutes les 10 min) et restauration
 function PanneauVersions({ id, statut, rendu, nom }) {
@@ -23,7 +24,7 @@ function PanneauVersions({ id, statut, rendu, nom }) {
     {liste && liste.length > 0 && <ul className="gr-remarques">{liste.map(v => <li key={v.id}>
       <b className="gr-remarque-ancre">{new Date(v.cree_le).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</b>
       <span className="gr-note">{v.auteur ? `avant une modification de ${v.auteur} · ` : ''}{Math.max(1, Math.round(v.taille / 1024))} Ko</span>
-      <button disabled={occupe || !!bloque} title={bloque} onClick={() => restaurer(v)} style={{ ...stylePetitBouton(false, '#7c3aed'), marginLeft: 'auto' }}>↺ Restaurer</button>
+      <button disabled={occupe || !!bloque} title={bloque} onClick={() => restaurer(v)} style={{ ...stylePetitBouton(false, '#7c3aed'), marginLeft: 'auto' }}><Pic n="refresh"/> Restaurer</button>
     </li>)}</ul>}
     {msg && <div className="gr-statut" role="status">{msg}</div>}
   </div>;
@@ -84,11 +85,11 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
           {!moi && courant && <option value={courant}>{titre || '…'}</option>}
           {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.devoir ? ' (devoir)' : ''}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}{x.membres.length ? ' 👥' : ''}</option>)}
         </select></label>
-      <button disabled={occupe} onClick={nouveau} style={stylePetitBouton(false, '#15803d')} title={`Créer un nouveau ${nom} vide (l’actuel reste enregistré)`}>➕ Nouveau</button>
-      {courant && <button disabled={occupe || !etatCourant} onClick={dupliquer} style={stylePetitBouton(false, '#475569')} title="Créer une copie de ce document, à modifier sans toucher à l’original">⧉ Dupliquer</button>}
+      <button disabled={occupe} onClick={nouveau} style={stylePetitBouton(false, '#15803d')} title={`Créer un nouveau ${nom} vide (l’actuel reste enregistré)`}><Pic n="plus"/> Nouveau</button>
+      {courant && <button disabled={occupe || !etatCourant} onClick={dupliquer} style={stylePetitBouton(false, '#475569')} title="Créer une copie de ce document, à modifier sans toucher à l’original"><Pic n="cards"/> Dupliquer</button>}
       {courant && eleve && !devoir && <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')} title="Travailler à plusieurs, en direct, avec des camarades de la classe">{moi && moi.membres.length ? '👥 Camarades' : '👥 Partager'}</button>}
-      {courant && <button onClick={() => setVersions(v => !v)} aria-expanded={versions} style={stylePetitBouton(versions, '#7c3aed')} title="Revenir à une version précédente">🕘 Versions</button>}
-      {courant && moi && moi.moi_proprio && !devoir && <button disabled={occupe} onClick={supprimer} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer ce document">🗑 Supprimer</button>}
+      {courant && <button onClick={() => setVersions(v => !v)} aria-expanded={versions} style={stylePetitBouton(versions, '#7c3aed')} title="Revenir à une version précédente"><Pic n="stopwatch"/> Versions</button>}
+      {courant && moi && moi.moi_proprio && !devoir && <button disabled={occupe} onClick={supprimer} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer ce document"><Pic n="trash"/> Supprimer</button>}
       {courant && versions && <PanneauVersions id={courant} statut={statut} rendu={!!(meta && ((meta.devoir && meta.devoir.rendu_le) || (meta.cours && meta.cours.mode === 'copie' && meta.cours.rendu_le)))} nom={nom}/>}
       {courant && panneau && eleve && <div className="gr-panneau-partage">
         {moi && <p className="gr-note">Participants : {[moi.proprietaire, ...moi.membres].join(', ')}.{moi.moi_proprio ? ' Vous êtes propriétaire.' : ' Vous avez été invité(e) par ' + moi.proprietaire + '.'}</p>}
@@ -105,7 +106,7 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
         {moi && !moi.moi_proprio && <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => action(async () => { await API.retirer(courant); onOuvrir(null); await charger(); })} style={stylePetitBouton(false, '#b45309')}>Quitter ce document</button></div>}
         <p className="gr-note">Si deux personnes modifient la même cellule au même moment, la modification la plus récente est gardée.</p>
       </div>}
-      {msg && <div className="gr-avert" role="alert" style={{ flexBasis: '100%' }}>⚠ {msg}</div>}
+      {msg && <div className="gr-avert" role="alert" style={{ flexBasis: '100%' }}><Pic n="warn"/> {msg}</div>}
       {courant && statut === 'inaccessible' && <div className="gr-avert" style={{ flexBasis: '100%' }}>Vous n’avez plus accès à ce document. <button onClick={() => onOuvrir(null)} style={stylePetitBouton(true, '#1a7abf')}>Ouvrir mon dernier document</button></div>}
       <p className="gr-note" style={{ flexBasis: '100%', margin: 0 }}>Enregistrement automatique dans votre compte : vous retrouvez vos documents sur tous vos appareils.</p>
     </div>

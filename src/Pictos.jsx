@@ -99,6 +99,24 @@ const ICONES = {
   cards: C('<rect class="a" x="4" y="9" width="16" height="11" rx="2"/><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M7 6h10M9 3h6"/>'),
   pencil: C('<path class="a" d="M4 20l1-4 11-11 3 3L8 19z"/><path d="M4 20l1-4 11-11 3 3L8 19zM14 7l3 3"/>'),
   petri: C('<ellipse class="a" cx="12" cy="14" rx="9" ry="4" opacity=".7"/><path d="M3 10v4c0 2.2 4 4 9 4s9-1.8 9-4v-4"/><ellipse cx="12" cy="10" rx="9" ry="4"/><circle cx="9" cy="14" r="1"/><circle cx="14" cy="15" r="1"/>'),
+  folder: C('<path class="a" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),
+  printer: C('<path class="a" d="M6 14h12v6H6z"/><path d="M6 9V4h12v5M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2"/><path d="M6 14h12v6H6z"/>'),
+  image: C('<rect class="a" x="3" y="4" width="18" height="16" rx="2.5"/><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),
+  expand: C('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  shrink: C('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
+  undo: C('<path d="M4 9h11a5 5 0 010 10H9"/><path d="M8 5L4 9l4 4"/>'),
+  redo: C('<path d="M20 9H9a5 5 0 000 10h6"/><path d="M16 5l4 4-4 4"/>'),
+  zoomin: C('<circle class="a" cx="10.5" cy="10.5" r="6.5"/><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/>'),
+  zoomout: C('<circle class="a" cx="10.5" cy="10.5" r="6.5"/><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5"/>'),
+  paperclip: C('<path d="M20 11l-8.5 8.5a5 5 0 01-7-7L13 4a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L14 7"/>'),
+  highlighter: C('<path class="a" d="M5 19l1-4 9-9 3 3-9 9z"/><path d="M5 19l1-4 9-9 3 3-9 9zM3 21h8"/>'),
+  file: C('<path class="a" d="M6 3h8l5 5v13H6z"/><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/>'),
+  sort: C('<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>'),
+  down: C('<path d="M12 4v16M6 14l6 6 6-6"/>'),
+  hresize: C('<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'),
+  table: C('<rect class="a" x="3" y="4" width="18" height="16" rx="2"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>'),
+  x: C('<path d="M6 6l12 12M18 6L6 18"/>'),
+  chat: C('<path class="a" d="M4 5h16v11H9l-5 4z"/><path d="M4 5h16v11H9l-5 4z"/>'),
   empty: C('<circle cx="12" cy="12" r="9" opacity=".45"/>'),
 };
 // Emoji → pictogramme. Les emojis absents de cette table restent affichés tels quels (migration progressive).
@@ -114,6 +132,7 @@ const EMOJIS = {
   '🐉': 'flame', '🦉': 'book', '👑': 'crown', '⏳': 'stopwatch', '⬆': 'chartup', '🧗': 'rocket', '🚧': 'warn', '🚩': 'flag', '🐞': 'flag', '📅': 'calendar', '🧠': 'bulb', '🔁': 'refresh',
   '🪐': 'globe', '🫲': 'hand', '🫱': 'hand', '🤏': 'hand', '🧫': 'petri', '☢': 'atom', '🔊': 'wave', '🎢': 'chartup', '🎡': 'gear', '🛗': 'bars', '🎈': 'gauge', '🫧': 'drops', '🪞': 'diamond', '🎲': 'puzzle', '🎭': 'user', '✏': 'pencil', '🌟': 'star', '✨': 'star', '🌠': 'star', '💪': 'dumbbell', '💎': 'diamond', '📇': 'cards', '🔎': 'search', '⬜': 'empty', '👥': 'users',
   '🗑': 'trash', '➕': 'plus', '👁': 'eye', '🌳': 'tree', '🏅': 'medal', '👩‍🏫': 'board', '🧑‍🏫': 'board', '✉': 'mail', '🤝': 'users', '★': 'star', '🎮': 'gamepad', '🛠': 'wrench',
+  '📁': 'folder', '📂': 'folder', '🖨': 'printer', '🖼': 'image', '⛶': 'expand', '⤡': 'shrink', '↶': 'undo', '↷': 'redo', '↩': 'undo', '📎': 'paperclip', '🖍': 'highlighter', '📄': 'file', '↕': 'sort', '↧': 'down', '↓': 'down', '↦': 'arrow', '→': 'arrow', '↔': 'hresize', '▦': 'table', '✕': 'x', '✎': 'pencil', '＋': 'plus', '↻': 'refresh', '✔': 'ok', '✓': 'ok', '📝': 'pencil', '💬': 'chat', '☐': 'file', '🔍+': 'zoomin', '🔍−': 'zoomout', '🖥': 'laptop',
 };
 const normaliser = (e) => String(e).replace(/️/g, '');
 

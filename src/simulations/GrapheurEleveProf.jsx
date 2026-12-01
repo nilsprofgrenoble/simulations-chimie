@@ -5,6 +5,7 @@ import { TableurCorps } from "./Tableur";
 import { TexteCorps } from "./Texte";
 import { stylePetitBouton } from "../commun";
 import { RetourProf } from "./DevoirsClasse";
+import { Pic } from '../Pictos';
 
 // ====================================================
 //  VUE PROFESSEUR : la fenêtre de calcul d'un élève (lecture seule).
@@ -46,9 +47,9 @@ export function Visionneuse({ id, identifiant, outil, surRetour }) {
         <span>👁 <b>{meta?.principal ? `Mon ${nom}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>
         {suivre
           ? <span>🔄 suivi en direct (toutes les 5 s)</span>
-          : <button onClick={reprendre} style={stylePetitBouton(true, '#1f7a72')}>↺ Revenir à la fenêtre de l’élève</button>}
+          : <button onClick={reprendre} style={stylePetitBouton(true, '#1f7a72')}><Pic n="refresh"/> Revenir à la fenêtre de l’élève</button>}
         {!suivre && <span>Vous manipulez une copie : rien n’est enregistré chez l’élève.</span>}
-        {erreur && <span role="alert">⚠ connexion perdue</span>}
+        {erreur && <span role="alert"><Pic n="warn"/> connexion perdue</span>}
         <span className="gr-note">{identifiant}</span>
       </div></>}/>
   );
