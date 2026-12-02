@@ -48,6 +48,7 @@ import { POL_SAPP } from './polExos.js';
 import { LCD_SAPP } from './lcdExos.js';
 import { DOP_SAPP } from './dopExos.js';
 import { CAP_SAPP } from './capExos.js';
+import { PAS_SAPP } from './pasExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5693,7 +5694,7 @@ export const ENONCES = [
   ...ATT_SAPP,
   ...NUM_SAPP,
   ...POR_SAPP,
-  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP,
+  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

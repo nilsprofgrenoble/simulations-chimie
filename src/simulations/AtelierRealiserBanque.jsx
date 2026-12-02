@@ -3561,6 +3561,43 @@ function genCapRap() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['La capacité varie comme 1 / d² : d divisé par 2, capacité multipliée par 4.', 'Réduire λ ou augmenter ON diminue d et augmente la capacité.'] };
 }
+function genPasAngle() {
+  const lam = tire([450, 500, 550, 600, 650, 700]), pp = tire([1.4, 1.5, 1.6, 1.7, 1.8, 1.9]), D = tire([10, 15, 20, 25, 30]), vp = String(pp).replace('.', ',');
+  const s = lam / 1000 / pp, th = Math.asin(s) * 180 / Math.PI, d = 2 * D * Math.tan(Math.asin(s));
+  const intro = `Un laser de longueur d’onde λ = ${lam}${NB}nm éclaire un disque dont les pistes ont un pas p = ${vp}${NB}µm. L’écran est placé à D = ${D}${NB}cm du disque. Valeurs fictives.`;
+  const q1 = { id: 'a0', type: 'num', q: <>Quel est l’<b>angle θ</b> de la première tache (ordre 1), en degrés ?</>, unite: '°', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'sin θ = λ / p, avec λ et p dans la même unité (µm) ; puis arcsin.',
+    pieges: [[s, 'C’est sin θ : il faut calculer l’arcsin.'], [Math.atan(s) * 180 / Math.PI, 'Vous avez utilisé arctan : c’est sin θ qui vaut λ / p.']],
+    expl: <>sin θ = <Frac haut={<>{FM.nbf(lam / 1000, 3)}</>} bas={<>{vp}</>} /> = {FM.nbf(s, 3)}, donc θ = <b>{FM.nbf(th, 1)}{NB}°</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Quel est l’<b>écart d</b> entre les deux taches d’ordre +1 et −1 sur l’écran, en cm ?</>, unite: 'cm', vrai: d, tolRel: 0.03, csMin: 2,
+    aide: 'Chaque tache est à D tan θ de l’axe : d = 2 D tan θ.',
+    pieges: [[d / 2, 'Vous avez donné la distance d’une tache à l’axe : d sépare les deux taches ±1.'], [2 * D * s, 'Il faut tan θ et non sin θ pour la position sur l’écran.']],
+    expl: <>tan θ = {FM.nbf(Math.tan(Math.asin(s)), 3)} ; d = 2 × {D} × tan θ = <b>{FM.nbf(d, 1)}{NB}cm</b>.</> };
+  const ops = ['les taches s’écartent', 'les taches se rapprochent', 'les taches ne bougent pas'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'a2', type: 'qcm', q: <>On remplace le disque par un disque de <b>pas plus petit</b>, avec le même laser. Que deviennent les taches ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Regardez comment θ dépend de p dans sin θ = λ / p.',
+    expl: <>p est au dénominateur : un pas plus petit donne un angle plus grand, donc des taches plus écartées.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Les pistes forment un réseau : sin θ = λ / p pour l’ordre 1 ; la tache est à D tan θ de l’axe.', 'Pas plus petit ou λ plus grande : taches plus écartées.'] };
+}
+function genPasMesure() {
+  const lam = tire([450, 500, 550, 600, 650, 700]), pp = tire([1.4, 1.5, 1.6, 1.7, 1.8, 1.9]), D = tire([10, 15, 20, 25, 30]);
+  const d = Math.round(2 * D * Math.tan(Math.asin(lam / 1000 / pp)) * 2) / 2, vd = String(d).replace('.', ',');
+  const th = Math.atan(d / 2 / D) * 180 / Math.PI, p = lam / 1000 / Math.sin(Math.atan(d / 2 / D));
+  const intro = `Un laser de longueur d’onde λ = ${lam}${NB}nm éclaire un disque. Sur un écran placé à D = ${D}${NB}cm, les deux taches d’ordre ±1 sont séparées de d = ${vd}${NB}cm. Valeurs fictives.`;
+  const q1 = { id: 'm0', type: 'num', q: <>Quel est l’<b>angle θ</b> de la première tache, en degrés ?</>, unite: '°', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'Chaque tache est à d / 2 de l’axe : tan θ = frac(d / 2|D), puis arctan.',
+    pieges: [[Math.atan(d / D) * 180 / Math.PI, 'Vous avez utilisé d au lieu de d / 2 : chaque tache est à d / 2 de l’axe.'], [d / 2 / D, 'C’est tan θ : il faut calculer l’arctan.']],
+    expl: <>tan θ = <Frac haut={<>{FM.nbf(d / 2, 2)}</>} bas={<>{D}</>} /> = {FM.nbf(d / 2 / D, 3)}, donc θ = <b>{FM.nbf(th, 1)}{NB}°</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>Quel est le <b>pas p</b> des pistes, en µm ?</>, unite: 'µm', vrai: p, tolRel: 0.03, csMin: 2,
+    aide: 'p = λ / sin θ, avec λ converti en µm.',
+    pieges: [[p * 1000, 'Le résultat est en nm : convertissez en µm.'], [lam / 1000 / Math.sin(Math.atan(d / D)), 'Vous avez utilisé d au lieu de d / 2 pour l’angle.']],
+    expl: <>sin θ = {FM.nbf(Math.sin(Math.atan(d / 2 / D)), 3)} ; p = {FM.nbf(lam / 1000, 3)}{NB}µm / sin θ = <b>{FM.nbf(p, 2)}{NB}µm</b>.</> };
+  const ops = ['l’ordre 3 n’existe pas si 3 λ / p dépasse 1', 'l’ordre 3 existe toujours', 'l’ordre 3 existe seulement pour le bleu'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'm2', type: 'qcm', q: <>Pourquoi ne voit-on pas toujours les taches d’ordre 3 ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Un ordre m est possible si sin θm = m λ / p reste inférieur à 1.',
+    expl: <>sin θ3 = 3 λ / p ne peut pas dépasser 1 : si 3 λ / p est supérieur à 1, l’ordre 3 n’existe pas.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['tan θ = (d / 2) / D, puis p = λ / sin θ.', 'Un ordre m n’existe que si m λ / p est inférieur à 1.'] };
+}
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
   const intro = `Un afficheur à cristaux liquides est éclairé par l’arrière. L’axe de son polariseur est à ${th}° (angle mesuré depuis la verticale) et celui de son analyseur à ${A}°. Sans tension, la cellule de cristal liquide fait tourner la direction de polarisation de 90°.`;
@@ -8166,6 +8203,8 @@ export const FAMILLES = [
   { id: 'dop-bits', groupe: 'Formules', titre: 'Disque optique : lire des bits sur une piste (terminale STL)', gen: genDopBits, domaine: 'Lire un disque optique' },
   { id: 'cap-diam', groupe: 'Formules', titre: 'Disque optique : diamètre de la tache et ouverture numérique (terminale STL)', gen: genCapD, domaine: 'Capacité d’un disque optique' },
   { id: 'cap-rap', groupe: 'Formules', titre: 'Disque optique : comparer la capacité de deux supports (terminale STL)', gen: genCapRap, domaine: 'Capacité d’un disque optique' },
+  { id: 'pas-angle', groupe: 'Formules', titre: 'Disque optique : angle et écart des taches d’un réseau (terminale STL)', gen: genPasAngle, domaine: 'Pas d’un disque optique' },
+  { id: 'pas-mesure', groupe: 'Formules', titre: 'Disque optique : mesurer le pas des pistes (terminale STL)', gen: genPasMesure, domaine: 'Pas d’un disque optique' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
