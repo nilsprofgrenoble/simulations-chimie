@@ -67,6 +67,12 @@ export const FIGURES_DIRECT = [
   ['ternaire-dilution', 'Diagramme ternaire (huile, eau, mélange actif) : point P sur le côté huile-eau'],
   ['titrage-agcl', 'Courbe σ = f(V) du titrage KCl par AgNO₃ : deux droites qui se coupent à 16,0 mL'],
   ['titrage-acide-faible', 'Courbe pH = f(V) d’un acide faible : équivalence repérée à 18,4 mL'],
+  ['fleche-echelle', 'Force représentée par une flèche de 3,0 cm, échelle 1 cm ↔ 2,0 N'],
+  ['reflexion-miroir', 'Réflexion sur un miroir plan : i = 35°, angle réfléchi inconnu'],
+  ['deplacement-mm', 'Déplacement M → M′ : MM′ = 0,60 m, Δt = 0,20 s'],
+  ['multimetre-ma', 'Multimètre sur le calibre mA, affichage 250'],
+  ['histogrammes-ab', 'Deux histogrammes de même moyenne : série A étroite, série B large'],
+  ['huile-eau', 'Bécher huile (0,92 g·mL⁻¹) sur eau (1,00 g·mL⁻¹)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];

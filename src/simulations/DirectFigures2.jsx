@@ -601,6 +601,89 @@ function TitrageAcideFaible() {
     </Cadre>);
 }
 
+// ── Force représentée par une flèche, échelle des forces ────────────────────
+function FlecheEchelle() {
+  return (
+    <Cadre hauteur={220} titre="Une caisse sur laquelle s’exerce une force représentée par une flèche de 3,0 centimètres. L’échelle des forces est indiquée : 1 centimètre représente 2,0 newtons. La valeur de la force est inconnue.">
+      <line x1="20" y1="170" x2="420" y2="170" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <rect x="40" y="108" width="62" height="62" rx="4" fill="#d6b98c" stroke={MUR} strokeWidth="3" />
+      <Fleche x1={102} y1={139} x2={252} y2={139} c={COTE} l={13} /><Texte x={177} y={124} c={COTE} gras taille={16}>F = ?</Texte>
+      <line x1="102" y1="152" x2="102" y2="168" stroke="#94a3b8" strokeWidth="1.5" /><line x1="252" y1="152" x2="252" y2="168" stroke="#94a3b8" strokeWidth="1.5" />
+      <Fleche x1={102} y1={160} x2={252} y2={160} double l={6} c={GRIS} /><Texte x={177} y={192} c={GRIS} gras taille={14}>3,0 cm</Texte>
+      <rect x="290" y="56" width="120" height="60" rx="10" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
+      <Texte x={350} y={78} gras taille={14}>échelle</Texte>
+      <Fleche x1={335} y1={92} x2={385} y2={92} double l={5} c={COTE} /><Texte x={350} y={110} gras taille={14} c={COTE}>1 cm ↔ 2,0 N</Texte>
+    </Cadre>);
+}
+
+// ── Réflexion sur un miroir plan ───────────────────────────────────────────
+function ReflexionMiroir() {
+  const O = [220, 170], L = 140, a = 35 * Math.PI / 180;
+  const A = [O[0] - L * Math.sin(a), O[1] - L * Math.cos(a)], B = [O[0] + L * Math.sin(a), O[1] - L * Math.cos(a)];
+  const arc = (r, sg) => `M${O[0] + sg * r * Math.sin(a)},${O[1] - r * Math.cos(a)} A${r},${r} 0 0 ${sg > 0 ? 0 : 1} ${O[0]},${O[1] - r}`;
+  return (
+    <Cadre hauteur={230} titre="Un rayon lumineux arrive sur un miroir plan. La normale au miroir est tracée en pointillés. L’angle d’incidence, mesuré depuis la normale, vaut 35 degrés. Le rayon réfléchi repart de l’autre côté de la normale ; l’angle de réflexion est inconnu.">
+      <line x1="60" y1={O[1]} x2="380" y2={O[1]} stroke={MUR} strokeWidth="5" strokeLinecap="round" />
+      {[...Array(14)].map((_, k) => <line key={k} x1={72 + k * 23} y1={O[1] + 2} x2={62 + k * 23} y2={O[1] + 16} stroke="#94a3b8" strokeWidth="2.5" />)}
+      <line x1={O[0]} y1={O[1]} x2={O[0]} y2="22" stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 5" /><Texte x={O[0] + 8} y={26} anchor="start" c={GRIS} taille={13}>normale</Texte>
+      <Fleche x1={A[0]} y1={A[1]} x2={O[0] - 6 * Math.sin(a)} y2={O[1] - 6 * Math.cos(a)} c="#d97706" l={12} />
+      <Fleche x1={O[0] + 6 * Math.sin(a)} y1={O[1] - 6 * Math.cos(a)} x2={B[0]} y2={B[1]} c="#d97706" l={12} />
+      <path d={arc(62, -1)} fill="none" stroke={COTE} strokeWidth="2.5" /><Texte x={150} y={112} anchor="end" c={COTE} gras taille={15}>i = 35°</Texte>
+      <path d={arc(62, 1)} fill="none" stroke={BLEU} strokeWidth="2.5" /><Texte x={290} y={112} anchor="start" c={BLEU} gras taille={15}>r = ?</Texte>
+    </Cadre>);
+}
+
+// ── Déplacement MM′ pendant Δt ─────────────────────────────────────────────
+function DeplacementMM() {
+  return (
+    <Cadre hauteur={200} titre="Un point mobile passe de la position M à la position M prime pendant une durée Δt égale à 0,20 seconde. La distance entre M et M prime vaut 0,60 mètre.">
+      <path d="M30,150 Q130,60 230,110 T410,70" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeDasharray="7 6" />
+      <circle cx="120" cy="87" r="8" fill={COTE} stroke="#fff" strokeWidth="2" /><Texte x={120} y={116} gras taille={17}>M</Texte>
+      <circle cx="290" cy="105" r="8" fill={COTE} stroke="#fff" strokeWidth="2" /><Texte x={296} y={136} gras taille={17}>M′</Texte>
+      <Fleche x1={128} y1={88} x2={282} y2={103} c={VERT} l={10} /><Texte x={200} y={66} c={VERT} gras taille={15}>MM′ = 0,60 m</Texte>
+      <Texte x={220} y={176} c={GRIS} gras taille={15}>durée du trajet : Δt = 0,20 s</Texte>
+    </Cadre>);
+}
+
+// ── Multimètre en calibre mA ───────────────────────────────────────────────
+function MultimetreMa() {
+  const cal = [['A', -60], ['mA', -20], ['µA', 20], ['V', 60]];
+  return (
+    <Cadre hauteur={280} titre="Un multimètre dont le sélecteur est placé sur le calibre mA (milliampères). L’écran affiche 250.">
+      <rect x="130" y="16" width="180" height="250" rx="22" fill="#fbbf24" stroke={MUR} strokeWidth="4" />
+      <rect x="150" y="34" width="140" height="62" rx="8" fill="#d1fae5" stroke={MUR} strokeWidth="3" /><text x="276" y="82" textAnchor="end" fontSize="46" fontWeight="800" fontFamily="ui-monospace, Menlo, monospace" fill="#0f172a">250</text>
+      <circle cx="220" cy="180" r="48" fill="#1e293b" stroke={MUR} strokeWidth="3" />
+      {cal.map(([l, d]) => { const r = d * Math.PI / 180 - Math.PI / 2, x = 220 + 68 * Math.cos(r), y = 180 + 68 * Math.sin(r), act = l === 'mA'; return <g key={l}><Texte x={x} y={y + 5} gras={act} c={act ? COTE : '#334155'} taille={act ? 17 : 14}>{l}</Texte></g>; })}
+      <line x1="220" y1="180" x2={220 + 36 * Math.cos(-20 * Math.PI / 180 - Math.PI / 2)} y2={180 + 36 * Math.sin(-20 * Math.PI / 180 - Math.PI / 2)} stroke="#f8fafc" strokeWidth="6" strokeLinecap="round" /><circle cx="220" cy="180" r="9" fill="#f8fafc" />
+      <circle cx="184" cy="250" r="7" fill="#0f172a" /><circle cx="256" cy="250" r="7" fill={COTE} />
+    </Cadre>);
+}
+
+// ── Deux histogrammes de même moyenne ──────────────────────────────────────
+function HistogrammesAB() {
+  const barres = (x0, haut, pas = 22) => haut.map((h, k) => <rect key={k} x={x0 + k * pas} y={170 - h} width={pas - 2} height={h} fill="#93c5fd" stroke="#1d4ed8" strokeWidth="2" />);
+  return (
+    <Cadre hauteur={240} titre="Deux histogrammes de séries de mesures qui ont la même moyenne. Celui de la série A est étroit, resserré autour de la moyenne. Celui de la série B est large, plus étalé.">
+      <Texte x={110} y={26} gras taille={17}>série A</Texte><Texte x={330} y={26} gras taille={17}>série B</Texte>
+      <line x1="30" y1="170" x2="200" y2="170" stroke={MUR} strokeWidth="3" strokeLinecap="round" /><line x1="250" y1="170" x2="420" y2="170" stroke={MUR} strokeWidth="3" strokeLinecap="round" />
+      {barres(82, [30, 100, 30])}{barres(250, [10, 20, 34, 46, 52, 46, 34, 20, 10], 19)}
+      <line x1="115" y1="40" x2="115" y2="186" stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" /><line x1="335" y1="40" x2="335" y2="186" stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" />
+      <Texte x={115} y={208} c={COTE} gras taille={14}>moyenne</Texte><Texte x={335} y={208} c={COTE} gras taille={14}>moyenne</Texte>
+    </Cadre>);
+}
+
+// ── Huile et eau dans un bécher ────────────────────────────────────────────
+function HuileEau() {
+  return (
+    <Cadre hauteur={250} titre="Un bécher contient de l’huile et de l’eau, qui ne se mélangent pas : on voit deux couches. L’huile, de masse volumique 0,92 gramme par millilitre, est au-dessus de l’eau, de masse volumique 1,00 gramme par millilitre.">
+      <path d="M130,30 L140,220 L300,220 L310,30" fill="none" stroke={MUR} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M137,120 L140,214 L300,214 L303,120 Z" fill="#bfdbfe" /><path d="M132,50 L137,120 L303,120 L308,50 Z" fill="#fde68a" />
+      <line x1="136" y1="120" x2="304" y2="120" stroke="#92400e" strokeWidth="2" strokeDasharray="5 4" />
+      <Texte x={320} y={88} anchor="start" gras c="#92400e" taille={15}>huile</Texte><Texte x={320} y={106} anchor="start" c={GRIS} taille={12}>0,92 g·mL⁻¹</Texte>
+      <Texte x={320} y={168} anchor="start" gras c="#1d4ed8" taille={15}>eau</Texte><Texte x={320} y={186} anchor="start" c={GRIS} taille={12}>1,00 g·mL⁻¹</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -611,4 +694,5 @@ export const DESSINS_2 = {
   'cisaillement-plaques': CisaillementPlaques, 'boucle-rheologie': BoucleRheologie, 'courbe-reflectance': CourbeReflectance, 'trajectoire-parabole': TrajectoireParabole, 'spectres-sources': SpectresSources,
   'etalonnage-spectro': EtalonnageSpectro, 'etalonnage-kcl': EtalonnageKcl, 'etalonnage-sigma': EtalonnageSigma, 'courbe-integration': CourbeIntegration, 'chromatogramme-ei': ChromatogrammeEi, 'spectre-masse': SpectreMasse,
   'courbe-defloculation': CourbeDefloculation, 'ternaire-dilution': TernaireDilution, 'titrage-agcl': TitrageAgCl, 'titrage-acide-faible': TitrageAcideFaible,
+  'fleche-echelle': FlecheEchelle, 'reflexion-miroir': ReflexionMiroir, 'deplacement-mm': DeplacementMM, 'multimetre-ma': MultimetreMa, 'histogrammes-ab': HistogrammesAB, 'huile-eau': HuileEau,
 };
