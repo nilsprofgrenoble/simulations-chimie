@@ -104,7 +104,7 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
     if (!cible.id && !cible.chargement) { basculer(true); montrer({ erreur: true, texte: 'Crée d’abord ton compte rendu (dans le volet qui vient de s’ouvrir).' }); return false; }
     if (!a || !a.etat) { montrer({ erreur: true, texte: 'Ton compte rendu s’ouvre encore : réessaie dans un instant.' }); return false; }
     if (a.lecture) { basculer(true); montrer({ erreur: true, texte: 'Ce compte rendu est en lecture seule (devoir rendu) : il ne peut plus être modifié.' }); return false; }
-    const fig = figSure({ ...f, leg: (nom || '').slice(0, 120), src: { ...src, o: outil, d: sourceId } });
+    const fig = figSure({ ...f, leg: (nom || '').slice(0, 120), src: { ...src, o: outil, d: sourceId, t: Date.now() } });
     if (!fig) { montrer({ erreur: true, texte: 'Il n’y a rien à ajouter : la zone choisie est vide.' }); return false; }
     const d = choisie && CR.destValide(a.etat, dest) ? dest : CR.partieConseillee(a.etat, fig.k);
     const essai = CR.insererFigure(a.etat, d, fig);
@@ -127,6 +127,7 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
 
   return <Ctx.Provider value={valeur}>
     <BandeauEssai sourceId={sourceId}/>
+    <RetourRapport sourceId={sourceId}/>
     {children}
     <style>{CSS}</style>
     {cible.id
@@ -210,7 +211,8 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
   useEffect(() => { if (statut === 'inaccessible') choisir(null); }, [statut, choisir]);
   const destOk = !etat ? CR.FIN : choisie && CR.destValide(etat, dest) ? dest : CR.partieConseillee(etat, 'tab');
   // vérification des figures venues de ce document (tout de suite, puis toutes les 2 s, quand le volet est ouvert)
-  const [perimees, setPerimees] = useState({});
+  const [perimees, setPerimees] = useState({}), acquitte = useRef(false), lectureRef = useRef(lecture);
+  useEffect(() => { lectureRef.current = lecture; }, [lecture]);
   useEffect(() => {
     if (!visible || !etat) return undefined;
     const calc = () => {
@@ -220,6 +222,11 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
         if (!s || s.d !== sourceId) continue;
         try { const v = fn(s); if (v && !v.absent && v.e !== s.e) out[id] = v; } catch { /* ignorée */ }
       }
+      // rien à mettre à jour : on note « vérifié maintenant » sur les figures de ce document (une seule fois par visite), pour que le compte rendu ne signale pas de changement déjà vérifié
+      if (fn && !Object.keys(out).length && !acquitte.current && !lectureRef.current) {
+        const vieux = etat.ordre.filter(id => { const bl = etat.b[id], s = bl && bl.t === 'fig' && bl.f && bl.f.src; return s && s.d === sourceId && Date.now() - (Number(s.t) || 0) > 30000; });
+        if (vieux.length) { acquitte.current = true; setEtat(doc => vieux.reduce((d, id) => { const f = d.b[id] && d.b[id].f; return f && f.src ? CR.majFigure(d, id, { ...f, src: { ...f.src, t: Date.now() } }) : d; }, doc)); }
+      }
       setPerimees(p => { const k = o => Object.keys(o).map(x => x + o[x].e).join('|'); return k(p) === k(out) ? p : out; });
     };
     const t0 = setTimeout(calc, 0), t = setInterval(calc, 2000);
@@ -228,7 +235,7 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
   const majUne = (bid, v) => {
     const f = v.fabriquer && v.fabriquer(); if (!f) return;
     const ancien = etat.b[bid] && etat.b[bid].f;
-    const n = figSure({ ...f, leg: ancien?.leg || '', src: { ...ancien.src, e: v.e } });
+    const n = figSure({ ...f, leg: ancien?.leg || '', src: { ...ancien.src, e: v.e, t: Date.now() } });
     if (n) setEtat(doc => CR.majFigure(doc, bid, n));
   };
   const toutMettreAJour = () => Object.entries(perimees).forEach(([bid, v]) => majUne(bid, v));
@@ -316,6 +323,20 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
 }
 
 // Tableur d'exemple ouvert par « Essayer comme un élève » : un bouton pour revenir à la création du devoir
+// Arrivé ici depuis le lien « Ouvrir le tableur d'origine » d'un compte rendu : un bouton ramène au compte rendu
+function RetourRapport({ sourceId }) {
+  const [, forcer] = useState(0);
+  const r = lireJson('retour-rapport-v1', null);
+  if (!r || !r.id || r.id === sourceId || Date.now() - (r.t || 0) > 3 * 3600e3) return null;
+  const oublier = () => { try { window.localStorage.removeItem('retour-rapport-v1'); } catch { /* rien */ } forcer(n => n + 1); };
+  const retour = () => { oublier(); aller('texte', r.id); };
+  return <div className="cr-essai cr-retour-rapport" role="note" data-cr-retour-rapport>
+    <span><Pic n="pencil"/>Vous êtes venu depuis votre compte rendu{r.titre ? ` « ${r.titre} »` : ''}.</span>
+    <button type="button" onClick={retour} data-cr-retour-rapport-bt>← Revenir au compte rendu</button>
+    <button type="button" onClick={oublier} aria-label="Fermer ce rappel" className="cr-retour-x">×</button>
+  </div>;
+}
+
 function BandeauEssai({ sourceId }) {
   const essai = lireJson('cr-essai-v1', null);
   if (!essai || essai.tab !== sourceId) return null;
@@ -457,5 +478,6 @@ const CSS = `
   .cr-nb { font-size: 11.5px; font-weight: 800; background: #0b4f94; color: #fff; border-radius: 99px; padding: 0 6px; margin-left: 2px; }
   .cr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .cr-flash { animation: none; } }
+  .cr-retour-rapport .cr-retour-x { background: transparent; color: #475569; min-height: 32px; padding: 4px 10px; font-size: 18px; }
   @media print { .cr-essai, .cr-tiroir, .cr-toast { display: none !important; } html.cr-pousse body { padding-right: 0; } }
 `;

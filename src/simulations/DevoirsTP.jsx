@@ -32,6 +32,14 @@ export function Etiquette({ type, court = false }) {
   );
 }
 
+// Adresse directe d'une activité (pour l'ouvrir dans un nouvel onglet)
+function urlActivite(it) {
+  const u = new URL(window.location.href);
+  ['ex', 'chap', 'depuis', 'type', 'niv', 'ens', 'ch', 'st', 'dif'].forEach(k => u.searchParams.delete(k));
+  u.searchParams.set('sim', String(it.atelier || it.sim));
+  if (it.atelier && it.ex) u.searchParams.set('ex', it.ex);
+  return u.toString();
+}
 export function CarteTP({ d, naviguer, par, lignes }) {
   const st = etatDevoirEleve(d), retard = enRetard(d), fini = st === 'rendu' || st === 'corrige';
   const cles = Array.isArray(d.cles) ? d.cles : [], a = cles.length && par ? avancement({ cles, cree_le: d.cree_le }, lignes || []) : null;
@@ -51,8 +59,9 @@ export function CarteTP({ d, naviguer, par, lignes }) {
           <div key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: fait ? 0.7 : 1 }}>
             <span aria-label={fait ? 'fait' : 'à faire'}><Pic n={fait ? 'ok' : 'empty'}/></span>
             <span style={{ flex: 1, textDecoration: fait ? 'line-through' : 'none' }}>{it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : it.comp} ·</b> {it.titre}</> : <i>Activité introuvable</i>}</span>
-            {it && !fait && <button className="dv-btn" onClick={() => (it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim))}>Y aller <Pic n="play"/></button>}
+            {it && !fait && <a className="dv-btn" href={urlActivite(it)} target="_blank" rel="noopener noreferrer" data-ouvrir-activite style={{ textDecoration: 'none', display: 'inline-block' }}>{it.atelier ? 'Faire l’exercice' : 'Ouvrir la simulation'} ↗</a>}
           </div>); })}
+      {cles.some((c, i) => par.get(c) && !a.faits[i]) && <div style={{ fontSize: 12.5, color: '#64748b' }}>Les activités s’ouvrent dans un nouvel onglet : tu peux revenir ici pour continuer ton TP.</div>}
       </div>}
       <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" className="dv-btn">{fini ? 'Voir le TP' : 'Ouvrir le TP'} ▶</button>
     </div>
