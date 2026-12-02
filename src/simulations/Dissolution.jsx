@@ -34,22 +34,25 @@ function Dissolution({ P, anim = null }) {
   // rejeu (exploration) : le solide du fond se dissout peu à peu, les points se répandent et la couleur se renforce
   const f0 = anim ? Math.min(1, anim.t / 4.5) : 1, f = 1 - (1 - f0) * (1 - f0);
   const ptsFin = P.m <= 0 ? 0 : Math.round(60 + 160 * Math.pow(d.dissous / d.max, 0.3)), pts = Math.round(ptsFin * f);
-  const solFin = d.sature ? Math.min(1, 0.3 + d.solide / d.max) : 0, solide = anim && P.m > 0 ? solFin + (Math.max(solFin, 0.5) - solFin) * (1 - f) : solFin;
+  // masse dissoute, concentration et solide restant suivent le rejeu : dissous + restant = masse introduite à chaque instant
+  const mAff = d.dissous * f, tAff = t * f, reste = Math.max(0, P.m - mAff);
+  const solide = reste > 1e-9 ? Math.min(1, 0.3 + reste / Math.max(d.max, 1e-9)) : 0;
   return (
     <svg viewBox="0 0 560 300" width="100%" role="img" aria-label={`Fiole de ${P.V} mL contenant ${fr(P.m, 2)} g de ${s.nom}`} style={{ display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
-      <Fiole cx={122} niveau={1} couleur={s.couleur} alpha={teinte(s.id === 'KMnO4' ? t * f : t * f / 40)} pts={pts} solide={solide} volume={P.V} id="d" pale couleurPts={s.point}/>
+      <Fiole cx={122} niveau={1} couleur={s.couleur} alpha={teinte(s.id === 'KMnO4' ? tAff : tAff / 40)} pts={pts} solide={solide} volume={P.V} id="d" pale couleurPts={s.point}/>
       <g fontSize="14" fill="#0f172a">
         <text x="248" y="36" fontWeight="800">Soluté : {s.court}</text><text x="248" y="54" fontSize="12.5" fill={KIT.txt2}>{s.nom}</text>
         <text x="248" y="76">Solvant : eau</text>
         <text x="248" y="96">Solution : {s.court} dans l’eau</text>
         <line x1="248" y1="108" x2="540" y2="108" stroke={KIT.bord} strokeWidth="1.5"/>
-        <text x="248" y="128">masse dissoute m = <tspan fontWeight="800">{fr(d.dissous, 2)} g</tspan></text>
+        <text x="248" y="128">masse dissoute m = <tspan fontWeight="800">{fr(mAff, 2)} g</tspan></text>
         <text x="248" y="152">volume V = <tspan fontWeight="800">{P.V} mL</tspan> = {fr(P.V / 1000, 3)} L</text>
-        <text x="248" y="184" fontSize="14.5" fontWeight="800" fill="#0f766e">t = m / V = {fr(d.dissous, 2)} / {fr(P.V / 1000, 3)} = {fr(t, t < 1 ? 2 : 1)} g/L</text>
+        <text x="248" y="184" fontSize="14.5" fontWeight="800" fill="#0f766e">t = m / V = {fr(mAff, 2)} / {fr(P.V / 1000, 3)} = {fr(tAff, tAff < 1 ? 2 : 1)} g/L</text>
         <text x="248" y="212" fontSize="13" fill={KIT.txt2}>Solubilité à 20 °C : environ {s.sol} g/L</text>
         <text x="248" y="232" fontSize="13" fill={KIT.txt2}>→ au plus {fr(d.max, 1)} g dissous dans {P.V} mL</text>
-        {d.sature && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>Saturée : {fr(d.solide, 1)} g restent solides</text>}
-        {!d.sature && P.m > 0 && <text x="248" y="262" fontSize="14" fontWeight="700" fill={VERT}>✓ Tout le solide est dissous</text>}
+        {anim && f < 1 && P.m > 0 && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>Solide restant au fond : {fr(reste, 1)} g</text>}
+        {!(anim && f < 1) && d.sature && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>Saturée : {fr(d.solide, 1)} g restent solides</text>}
+        {!(anim && f < 1) && !d.sature && P.m > 0 && <text x="248" y="262" fontSize="14" fontWeight="700" fill={VERT}>✓ Tout le solide est dissous</text>}
       </g>
       <text x="548" y="292" textAnchor="end" fontSize="10.5" fill="#64748b">le nombre de points n’est pas à l’échelle</text>
     </svg>);
