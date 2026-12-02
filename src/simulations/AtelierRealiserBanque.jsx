@@ -1,4 +1,5 @@
 import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
+import * as M_CV from './chimieVerteModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
@@ -3672,6 +3673,39 @@ function genEdpRend() {
     expl: <>Une partie des électrons réduit autre chose que l’ion métallique (par exemple H⁺ en H₂) : moins de métal se dépose.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['R = m obtenue / m théorique × 100, toujours inférieur ou égal à 100 %.', 'La masse théorique se calcule avec Q = I × Δt, n(e⁻) = Q / F, n(M) = n(e⁻) / z.'] };
+}
+function genCvUA() {
+  const v = M_CV.VOIES[tire(['acide', 'chlorure', 'anhydride', 'elim'])], mP = M_CV.masseProduit(v), mR = M_CV.masseReactifs(v), UA = mP / mR * 100, m0 = tire([5, 8, 10, 12, 15, 20]);
+  const fm = x => FM.nbf(x, 2), liste = v.reactifs.map(([k]) => `${M_CV.ESPECES[k].nom} (${fm(M_CV.ESPECES[k].M)}${NB}g/mol)`).join(' et ');
+  const intro = `On envisage la synthèse de ${M_CV.ESPECES[v.produit].nom} (M = ${fm(mP)}${NB}g/mol) selon l’équation ${M_CV.equation(v)} (coefficients tous égaux à 1). Réactifs : ${liste}. On vise ${m0}${NB}g de produit.`;
+  const q1 = { id: 'c0', type: 'num', q: <>Quelle est l’<b>utilisation atomique</b> de cette voie, en % ?</>, unite: '%', vrai: UA, tolRel: 0.03, csMin: 3,
+    aide: 'UA = M(produit voulu) / somme des M(réactifs) × 100 ; seuls les réactifs comptent au dénominateur.',
+    pieges: [[mR / mP * 100, 'Le rapport est inversé : UA ne dépasse pas 100 %.'], [mP / mR, 'Exprimez UA en pourcentage (× 100).']],
+    expl: <>UA = {fm(mP)} / {fm(mR)} × 100 = <b>{FM.nbf(UA, 1)}{NB}%</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Quelle masse totale de <b>réactifs</b> faut-il engager pour obtenir {m0}{NB}g de produit, si le rendement vaut 100 % ?</>, unite: 'g', vrai: m0 * mR / mP, tolRel: 0.03, csMin: 3,
+    aide: 'm(réactifs) = m(produit) × somme des M(réactifs) / M(produit).',
+    pieges: [[m0, 'Les réactifs pèsent plus que le produit : une partie de leurs atomes finit dans le sous-produit.'], [m0 * mP / mR, 'Le rapport est inversé : il faut plus de réactifs que de produit.']],
+    expl: <>m = {m0} × {fm(mR)} / {fm(mP)} = <b>{FM.nbf(m0 * mR / mP, 1)}{NB}g</b>.</> };
+  const ops = ['elle se lit sur l’équation, sans le rendement', 'elle se mesure en pesant le produit obtenu', 'elle dépend du catalyseur utilisé'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'c2', type: 'qcm', q: <>Pourquoi l’utilisation atomique est-elle différente du rendement ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Se lit-elle sur l’équation ou sur une pesée ?',
+    expl: <>UA se calcule avec les masses molaires de l’équation ajustée ; le rendement compare la masse obtenue à la masse théorique et se mesure en pesant.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['UA = M(produit voulu) / somme des M(réactifs) × 100, lue sur l’équation ajustée.', 'UA ne dépend pas du rendement, qui se mesure en pesant.'] };
+}
+function genCvDechets() {
+  const v = M_CV.VOIES[tire(['acide', 'chlorure', 'anhydride'])], R = tire([55, 60, 65, 70, 75, 80, 90]), m0 = tire([5, 8, 10, 12, 15, 20]), mP = M_CV.masseProduit(v), mR = M_CV.masseReactifs(v);
+  const th = m0 * mR / mP, engage = th / (R / 100), dech = engage - m0, fm = x => FM.nbf(x, 2);
+  const intro = `Voie : ${M_CV.equation(v)} (coefficients tous égaux à 1). Somme des masses molaires des réactifs : ${fm(mR)}${NB}g/mol ; produit voulu : ${fm(mP)}${NB}g/mol. On veut ${m0}${NB}g de produit voulu avec un rendement de ${R}${NB}%.`;
+  const q1 = { id: 'd0', type: 'num', q: <>Quelle masse totale de <b>réactifs</b> faut-il engager, en g ?</>, unite: 'g', vrai: engage, tolRel: 0.03, csMin: 3,
+    aide: 'Masse théorique de réactifs = m × somme des M / M(produit) ; divisez par R / 100.',
+    pieges: [[th, 'Vous n’avez pas tenu compte du rendement : divisez par R / 100.'], [th * R / 100, 'Un rendement inférieur à 100 % exige plus de réactifs : divisez par R / 100, ne multipliez pas.']].filter(([x]) => Math.abs(x - engage) / engage > 0.025),
+    expl: <>m théorique = {m0} × {fm(mR)} / {fm(mP)} = {FM.nbf(th, 1)}{NB}g ; avec R = {R}{NB}% : {FM.nbf(th, 1)} / {R / 100} = <b>{FM.nbf(engage, 1)}{NB}g</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle masse de <b>déchets</b> (tout ce qui n’est pas le produit voulu) obtient-on, en g ?</>, unite: 'g', vrai: dech, tolRel: 0.03, csMin: 3,
+    aide: 'Déchets = masse de réactifs engagée − masse de produit voulu (conservation de la masse).',
+    pieges: [[engage, 'Retirez la masse de produit voulu : seuls les déchets sont demandés.'], [th - m0, 'Cette valeur suppose un rendement de 100 % : utilisez la masse de réactifs engagée avec R.']].filter(([x]) => Math.abs(x - dech) / dech > 0.025),
+    expl: <>Déchets = {FM.nbf(engage, 1)} − {m0} = <b>{FM.nbf(dech, 1)}{NB}g</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['Déchets = masse de réactifs engagée − masse de produit voulu.', 'Un rendement faible augmente la masse de réactifs à engager, donc les déchets.'] };
 }
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
@@ -8283,6 +8317,8 @@ export const FAMILLES = [
   { id: 'elt-seuil', groupe: 'Formules', titre: 'Électrolyse : tension seuil (terminale STL)', gen: genEltSeuil, domaine: 'Électrolyse : tension seuil et produits' },
   { id: 'elt-gaz', groupe: 'Formules', titre: 'Électrolyse de l’eau : volumes et quantités de gaz (terminale STL)', gen: genEltGaz, domaine: 'Électrolyse : tension seuil et produits' },
   { id: 'edp-masse', groupe: 'Formules', titre: 'Électrodéposition : de l’intensité à la masse théorique (terminale STL)', gen: genEdpMasse, domaine: 'Électrodéposition : électricité et rendement' },
+  { id: 'cv-ua', groupe: 'Formules', titre: 'Chimie verte : calculer une utilisation atomique (première STL)', gen: genCvUA, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
+  { id: 'cv-dechets', groupe: 'Formules', titre: 'Chimie verte : masse de réactifs et de déchets (première STL)', gen: genCvDechets, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
   { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },

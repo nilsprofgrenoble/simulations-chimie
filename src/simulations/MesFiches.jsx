@@ -15,7 +15,7 @@ import { Pic } from "../Pictos";
 //  la collection des cartes « À retenir » débloquées, rangées par chapitre puis par simulation, à relire pour réviser
 //  et à imprimer (sélection de cartes → feuille A4 sobre, deux colonnes). Les cartes viennent de src/fiches.js.
 // ═════════════════════════════════════════════════════════════════════════
-const COULEUR = { '2GT': '#2f8f5b', '1G': '#2563a8', TSTL: '#c2761a', BTS: '#7c4bb0', autre: '#64748b' };
+const COULEUR = { '2GT': '#2f8f5b', '1G': '#2563a8', '1STL': '#4d8f1f', TSTL: '#c2761a', BTS: '#7c4bb0', autre: '#64748b' };
 const TITRE_B = "'Outfit', 'Inter', sans-serif";
 
 // Les cartes de la page, relues quand une carte est ajoutée ou qu'une synchronisation apporte celles du compte

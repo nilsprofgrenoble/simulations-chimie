@@ -42,7 +42,7 @@ if (fs.existsSync(fichier)) {
   }
 }
 
-const ordre = ['2GT', '1G', 'TG', 'TSTL', 'BTS'];
+const ordre = ['2GT', '1G', '1STL', 'TG', 'TSTL', 'BTS'];
 const rang = n => { const i = ordre.indexOf(n.split(' ')[0]); return i < 0 ? 9 : i; };
 const cles = [...cases.keys()].sort((p, q) => {
   const [n1, c1, k1] = p.split('|'), [n2, c2, k2] = q.split('|');

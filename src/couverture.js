@@ -146,6 +146,22 @@ export const COUVERTURE = [
     { th: 'Systèmes et procédés', t: 'Évaporation et cristallisation', e: 'ok', chap: 'tstl-cristallisation' },
   ] },
 
+  // ───────────────── Première STL : SPCL (sciences physiques et chimiques en laboratoire) ─────────────────
+  // Programme : annexe 4 (spe645annexe422). Les simulations déjà existantes d'autres niveaux ne sont pas comptées tant que Nils n'a pas validé leur adéquation à la première STL.
+  { id: '1STL-SPCL', niveau: '1STL', label: 'SPCL', parties: [
+    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'avenir' },
+    { th: 'Chimie et développement durable', t: 'Sécurité : règles, EPI, pictogrammes, phrases H et P, FDS, règlement CLP', e: 'avenir' },
+    { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'partiel', chap: 'stl1-synthese-environnement', reste: 'recyclage et mode d’élimination d’une espèce chimique' },
+    { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'avenir' },
+    { th: 'Chimie et développement durable', t: 'Réactions de synthèse : types, sites nucléophiles et électrophiles, hydrogène labile, alcools', e: 'avenir' },
+    { th: 'Chimie et développement durable', t: 'Analyses : tests d’identification, spectroscopies UV-visible et IR, Beer-Lambert, dosages', e: 'avenir' },
+    { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'avenir' },
+    { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'avenir' },
+    { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'avenir' },
+    { th: 'Instrumentation', t: 'Instruments de mesure, chaîne de mesure, CAN, étalonnage', e: 'avenir' },
+    { th: 'Instrumentation', t: 'Chaîne de mesure en tout ou rien, régulation de température', e: 'avenir' },
+  ] },
+
   // ───────────────── Terminale STL : PCM (physique-chimie et mathématiques) ─────────────────
   { id: 'TSTL-PCM', niveau: 'TSTL', label: 'PCM', parties: [
     { th: MESURE, t: 'Incertitudes de type A et B, sources d’erreurs, justesse et fidélité', e: 'partiel', chap: 'tstl-mesure', reste: 'incertitude de type B, sources d’erreurs, incertitudes composées, justesse et fidélité' },

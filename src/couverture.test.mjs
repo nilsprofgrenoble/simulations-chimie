@@ -34,7 +34,7 @@ for (const c of COUVERTURE) {
 }
 
 // Un chapitre existant doit apparaître dans au moins une partie (sinon la couverture l'ignore)
-for (const n of ['2GT', '1G', 'TG', 'TSTL']) {
+for (const n of ['2GT', '1G', '1STL', 'TG', 'TSTL']) {
   const utilises = new Set(couverturesDuNiveau(n).flatMap(c => c.parties.map(p => p.chap)).filter(Boolean));
   for (const ch of CHAPITRES.filter(x => x.niveau === n)) if (!utilises.has(ch.id)) ko(`${n} : le chapitre « ${ch.id} » n'est rattaché à aucune partie du programme (couverture.js)`);
 }

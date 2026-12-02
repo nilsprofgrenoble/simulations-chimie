@@ -297,6 +297,7 @@ const SimulationCap = paresseux(() => import("./simulations/Cap"), "SimulationCa
 const SimulationPas = paresseux(() => import("./simulations/Pas"), "SimulationPas");
 const SimulationElt = paresseux(() => import("./simulations/Elt"), "SimulationElt");
 const SimulationEdp = paresseux(() => import("./simulations/Edp"), "SimulationEdp");
+const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -790,6 +791,7 @@ const SIMULATIONS = [
   { id:348, label:"Pas d’un disque optique", niveau:"TSTL", icon:"💿", color:"#0f766e", component: SimulationPas },
   { id:350, label:"Électrolyse : tension seuil et produits", niveau:"TSTL", icon:"⚡", color:"#b45309", component: SimulationElt },
   { id:351, label:"Électrodéposition : électricité et rendement", niveau:"TSTL", icon:"🪙", color:"#0f766e", component: SimulationEdp },
+  { id:353, label:"Chimie verte : économie d’atomes et choix d’un procédé", niveau:"1STL", icon:"🌿", color:"#15803d", component: SimulationChimieVerte },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
@@ -798,6 +800,7 @@ SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau;
 const MENUS_ENTETE = [
   { key: "2GT", label: "2GT" },
   { key: "1G", label: "1G" },
+  { key: "1STL", label: "1STL" },
   { key: "TG", label: "TG" },
   { key: "TSTL", label: "TSTL" },
   { key: "BTS", label: "Post-bac" },

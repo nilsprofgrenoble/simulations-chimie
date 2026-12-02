@@ -23,8 +23,9 @@
 .ab-puces button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
 .ab-t2gt { --ab-fond: #f5a31a; --ab-ink: #3a2500; grid-column: span 5; }
 .ab-t1g { --ab-fond: #2cc4ae; --ab-ink: #04352d; grid-column: span 7; }
+.ab-t1stl { --ab-fond: #8fd14f; --ab-ink: #14300a; grid-column: span 7; }
 .ab-ttg { --ab-fond: #f26b5b; --ab-ink: #3b0d08; grid-column: span 5; }
-.ab-ttstl { --ab-fond: #2563eb; --ab-ink: #ffffff; grid-column: span 7; }
+.ab-ttstl { --ab-fond: #2563eb; --ab-ink: #ffffff; grid-column: span 12; }
 .ab-tbts { --ab-fond: #5b4bdb; --ab-ink: #ffffff; grid-column: span 12; }
 .ab-une { grid-column: span 12; background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 26px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: center; }
 .ab-une .ab-ico { width: 72px; height: 72px; border-radius: 20px; background: #f5a31a; display: grid; place-items: center; }
@@ -52,7 +53,7 @@
   .ab-piste::-webkit-scrollbar { display: none; }
   .ab-piste > .ab-niv { box-sizing: border-box; flex: 0 0 88%; scroll-snap-align: start; grid-column: auto; }
   .ab-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .ab-t2gt, .ab-t1g, .ab-ttg, .ab-ttstl, .ab-tbts, .ab-carte { grid-column: span 12; }
+  .ab-t2gt, .ab-t1g, .ab-t1stl, .ab-ttg, .ab-ttstl, .ab-tbts, .ab-carte { grid-column: span 12; }
   .ab-une { grid-template-columns: minmax(0, 1fr); }
   .ab-une .ab-ico { width: 56px; height: 56px; }
 }
