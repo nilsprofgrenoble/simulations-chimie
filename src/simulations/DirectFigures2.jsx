@@ -544,6 +544,63 @@ function SpectreMasse() {
     </Cadre>);
 }
 
+// ── Courbe de défloculation d'un pigment ───────────────────────────────────
+function CourbeDefloculation() {
+  const X = t => 70 + t * 300, Y = v => 190 - v * 150;
+  const pts = []; for (let t = 0.02; t <= 0.95; t += 0.03) pts.push(`${X(t).toFixed(1)},${Y(0.18 + 1.6 * (t - 0.8 * 0.5) ** 2 / 0.6).toFixed(1)}`);
+  const xm = X(0.4);
+  return (
+    <Cadre hauteur={250} titre="Courbe de défloculation d’un pigment : la viscosité de la pâte diminue quand on ajoute du dispersant, passe par un minimum pour 0,80 gramme de dispersant pour 100 grammes de pigment, puis remonte.">
+      <Axes x0={70} x1={420} y0={200} y1={20} />
+      <polyline points={pts.join(' ')} fill="none" stroke={BLEU} strokeWidth="4" strokeLinejoin="round" />
+      <line x1={xm} y1="200" x2={xm} y2={Y(0.18)} stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" /><circle cx={xm} cy={Y(0.18)} r="6" fill={COTE} stroke="#fff" strokeWidth="2" />
+      <Texte x={xm} y="222" c={COTE} gras taille={14}>0,80</Texte>
+      <Texte x={245} y={244} c={GRIS} taille={13}>dispersant (g pour 100 g de pigment)</Texte><Texte x={76} y={14} anchor="start" c={GRIS} taille={13}>viscosité</Texte>
+    </Cadre>);
+}
+
+// ── Diagramme ternaire : huile, eau, mélange actif ─────────────────────────
+function TernaireDilution() {
+  const H = [220, 30], E = [60, 200], A = [380, 200];
+  return (
+    <Cadre hauteur={250} titre="Diagramme ternaire dont les trois sommets sont l’eau en bas à gauche, le mélange actif en bas à droite et l’huile en haut. Un point P représente un mélange d’huile et d’eau sans mélange actif ; il est sur le côté entre les sommets huile et eau.">
+      <polygon points={`${H} ${E} ${A}`.replace(/,/g, ',')} fill="#f8fafc" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <Texte x={H[0]} y={H[1] - 10} gras taille={16}>huile</Texte><Texte x={E[0] - 8} y={E[1] + 28} gras taille={16}>eau</Texte><Texte x={A[0] + 4} y={A[1] + 28} gras taille={16}>mélange actif</Texte>
+      <circle cx={E[0] + (H[0] - E[0]) * 0.5} cy={E[1] + (H[1] - E[1]) * 0.5} r="8" fill={COTE} stroke="#fff" strokeWidth="2" />
+      <Texte x={E[0] + (H[0] - E[0]) * 0.5 - 18} y={E[1] + (H[1] - E[1]) * 0.5 + 6} anchor="end" c={COTE} gras taille={17}>P</Texte>
+    </Cadre>);
+}
+
+// ── Titrage conductimétrique d'un chlorure par les ions argent ─────────────
+function TitrageAgCl() {
+  const X = v => 70 + v * 10, Y = s => 200 - s;
+  return (
+    <Cadre hauteur={270} titre="Courbe de la conductivité σ en fonction du volume V de nitrate d’argent versé, pour le titrage d’une solution de chlorure de potassium. La courbe est formée de deux droites : la première, presque horizontale et légèrement décroissante, la seconde croissante ; elles se coupent à V égal 16,0 millilitres.">
+      <Axes x0={70} x1={420} y0={200} y1={20} />
+      <polyline points={`${X(0)},${Y(92)} ${X(16)},${Y(84)} ${X(30)},${Y(168)}`} fill="none" stroke={BLEU} strokeWidth="4" strokeLinejoin="round" />
+      <line x1={X(16)} y1="200" x2={X(16)} y2={Y(84)} stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" /><circle cx={X(16)} cy={Y(84)} r="6" fill={COTE} stroke="#fff" strokeWidth="2" />
+      <Texte x={X(16)} y="240" c={COTE} gras taille={14}>V_E = 16,0 mL</Texte>
+      {[0, 10, 20, 30].map(v => <g key={v}><line x1={X(v)} y1="200" x2={X(v)} y2="205" stroke={MUR} strokeWidth="2" /><Texte x={X(v)} y={220} c={GRIS} taille={13}>{v}</Texte></g>)}
+      <Texte x={365} y={236} c={GRIS} taille={13}>V (mL)</Texte><Texte x={76} y={14} anchor="start" c={GRIS} taille={13}>σ</Texte>
+    </Cadre>);
+}
+
+// ── Courbe de titrage d'un acide faible : équivalence repérée ──────────────
+function TitrageAcideFaible() {
+  const X = v => 70 + v * 10, Y = ph => 200 - (ph - 2) * 14;
+  const pts = []; for (let v = 0.5; v <= 30; v += 0.5) { const f = v / 18.4; const ph = f < 0.97 ? 4.8 + Math.log10(f / (1 - f)) : (f < 1.03 ? 4.8 + 1.5 + (f - 0.97) * 100 : 12 - 1 / (1 + (f - 1.03) * 12)); pts.push(`${X(v).toFixed(1)},${Y(Math.min(12.5, Math.max(2.4, ph))).toFixed(1)}`); }
+  return (
+    <Cadre hauteur={260} titre="Courbe de titrage pH en fonction du volume de soude versé pour un acide faible : le pH monte lentement, puis saute autour de l’équivalence, repérée à V_E = 18,4 millilitres.">
+      <Axes x0={70} x1={420} y0={200} y1={20} />
+      <polyline points={pts.join(' ')} fill="none" stroke={BLEU} strokeWidth="4" strokeLinejoin="round" />
+      <line x1={X(18.4)} y1="20" x2={X(18.4)} y2="200" stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" />
+      <Texte x={X(18.4) + 8} y={44} anchor="start" c={COTE} gras taille={14}>V_E = 18,4 mL</Texte>
+      {[0, 10, 20, 30].map(v => <g key={v}><line x1={X(v)} y1="200" x2={X(v)} y2="205" stroke={MUR} strokeWidth="2" /><Texte x={X(v)} y={220} c={GRIS} taille={13}>{v}</Texte></g>)}
+      {[4, 8, 12].map(p => <g key={p}><line x1="63" y1={Y(p)} x2="70" y2={Y(p)} stroke={MUR} strokeWidth="2" /><Texte x={58} y={Y(p) + 5} anchor="end" c={GRIS} taille={13}>{p}</Texte></g>)}
+      <Texte x={245} y={246} c={GRIS} taille={13}>V soude (mL)</Texte><Texte x={76} y={14} anchor="start" c={GRIS} taille={13}>pH</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -553,4 +610,5 @@ export const DESSINS_2 = {
   'spectre-emission': SpectreEmission, 'spectre-absorption': SpectreAbsorption, 'filtres-jaune-cyan': FiltresJauneCyan,
   'cisaillement-plaques': CisaillementPlaques, 'boucle-rheologie': BoucleRheologie, 'courbe-reflectance': CourbeReflectance, 'trajectoire-parabole': TrajectoireParabole, 'spectres-sources': SpectresSources,
   'etalonnage-spectro': EtalonnageSpectro, 'etalonnage-kcl': EtalonnageKcl, 'etalonnage-sigma': EtalonnageSigma, 'courbe-integration': CourbeIntegration, 'chromatogramme-ei': ChromatogrammeEi, 'spectre-masse': SpectreMasse,
+  'courbe-defloculation': CourbeDefloculation, 'ternaire-dilution': TernaireDilution, 'titrage-agcl': TitrageAgCl, 'titrage-acide-faible': TitrageAcideFaible,
 };
