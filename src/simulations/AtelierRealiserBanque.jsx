@@ -3,6 +3,7 @@ import * as M_CV from './chimieVerteModele.js';
 import * as M_TYR from './typeReactionModele.js';
 import * as M_ALC from './alcoolsModele.js';
 import * as M_ACI from './aciditeModele.js';
+import * as M_ETQ from './etiquetteModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
@@ -3727,6 +3728,50 @@ function genTyrH2() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['n = m / M ; une mole de H₂ s’ajoute par mole de liaison double hydrogénée.', 'V = n × Vm pour un gaz.'] };
 }
+function genEtqTri() {
+  const pool = Object.keys(M_ETQ.PRODUITS).filter(k => M_ETQ.PRODUITS[k].etat !== 'gaz comprimé');
+  let ks, a1, a2, a3;
+  do {
+    ks = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+    a1 = ks.filter(k => M_ETQ.aPicto(k, 'GHS02')).length; a2 = ks.filter(k => M_ETQ.gants(k)).length; a3 = new Set(ks.flatMap(k => M_ETQ.PRODUITS[k].pictos)).size;
+  } while (a1 < 1 || a1 > 4 || a2 < 1 || a2 > 4 || a3 < 3 || new Set([a1, a2, a3]).size < 3);
+  const ligne = k => `${M_ETQ.PRODUITS[k].nom} : ${M_ETQ.PRODUITS[k].pictos.length ? M_ETQ.PRODUITS[k].pictos.map(g => M_ETQ.PICTOS[g].nom.toLowerCase()).join(', ') : 'aucun pictogramme'} ; conseil P280 ${M_ETQ.gants(k) ? 'présent' : 'absent'}`;
+  const intro = `Six flacons arrivent au laboratoire. Voici, pour chacun, les pictogrammes de l’étiquette et la présence du conseil P280 (gants, vêtements et protection des yeux) :${NB}${ks.map(ligne).join(' ; ')}.`;
+  const q1 = { id: 't0', type: 'num', q: <>Combien de flacons portent le pictogramme <b>flamme</b> (inflammable) ?</>, unite: 'flacons', vrai: a1, tolRel: 0, aide: 'Comptez les flacons dont la liste contient « flamme » (et pas « flamme sur un cercle »).',
+    pieges: [[ks.filter(k => M_ETQ.aPicto(k, 'GHS02') || M_ETQ.aPicto(k, 'GHS03')).length, 'La « flamme sur un cercle » signale un comburant, pas un inflammable.']], expl: <>On compte les flacons dont la liste contient « flamme » : <b>{a1}</b>.</> };
+  const q2 = { id: 't1', type: 'num', q: <>Combien de flacons exigent le <b>port de gants</b> (conseil P280) ?</>, unite: 'flacons', vrai: a2, tolRel: 0, aide: 'Comptez les flacons pour lesquels le conseil P280 est « présent ».',
+    pieges: [[6 - a2, 'Vous avez compté les flacons où P280 est absent.']], expl: <>P280 est présent sur <b>{a2}</b> flacons.</> };
+  const q3 = { id: 't2', type: 'num', q: <>Combien de pictogrammes <b>différents</b> faut-il savoir lire pour comprendre ces six étiquettes ?</>, unite: 'pictogrammes', vrai: a3, tolRel: 0, aide: 'Listez chaque symbole une seule fois, même s’il apparaît sur plusieurs flacons.',
+    pieges: [[ks.reduce((t, k) => t + M_ETQ.PRODUITS[k].pictos.length, 0), 'Vous avez compté tous les pictogrammes, y compris les répétitions.']], expl: <>En comptant chaque symbole une seule fois : <b>{a3}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Un pictogramme = un danger ; un même produit peut en porter plusieurs.', 'P280 : gants, vêtements de protection, protection des yeux ou du visage.'] };
+}
+function genEtqArmoires() {
+  const oxy = Math.random() < 0.5;
+  const prod = oxy ? { inf: ['ethanol', 'acetone', 'cyclohexane', 'methanol'], aut: ['kmno4', 'agno3'] } : { inf: ['ethanol', 'acetone', 'cyclohexane'], aut: ['hcl', 'ethac', 'citrique', 'soude'] };
+  let ks, paires, ninf;
+  for (;;) {
+    const a = [...prod.inf].sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2)), b = [...prod.aut].sort(() => Math.random() - 0.5).slice(0, 5 - a.length);
+    ks = [...a, ...b].sort(() => Math.random() - 0.5);
+    if (ks.length !== 5 || (!oxy && !ks.includes('soude'))) continue;
+    paires = 0; for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (M_ETQ.incompat(ks[i], ks[j])) paires++;
+    ninf = ks.filter(k => M_ETQ.aPicto(k, 'GHS02')).length;
+    if (paires && paires !== ninf && (oxy ? ks.some(k => M_ETQ.aPicto(k, 'GHS03')) : ks.some(k => M_ETQ.PRODUITS[k].nature === 'acide'))) break;
+  }
+  const nat = k => M_ETQ.PRODUITS[k].nature ? `, ${M_ETQ.PRODUITS[k].nature}` : '';
+  const ligne = k => `${M_ETQ.PRODUITS[k].nom} (${M_ETQ.PRODUITS[k].pictos.map(g => M_ETQ.PICTOS[g].court).join(', ')}${nat(k)})`;
+  const intro = `On range cinq flacons dans les armoires du laboratoire : ${ks.map(ligne).join(' ; ')}. Deux règles de séparation : un comburant ne se range pas avec un inflammable ; un acide ne se range pas avec une base.`;
+  const q1 = { id: 'a0', type: 'num', q: <>Combien de <b>paires de flacons</b> ne peuvent pas être rangées ensemble ?</>, unite: 'paires', vrai: paires, tolRel: 0, aide: 'Pour chaque flacon comburant (ou acide), comptez les flacons inflammables (ou basiques) avec lesquels il ne se range pas.',
+    pieges: [[ninf, 'Vous avez compté les flacons inflammables, pas les paires incompatibles.'], [5 * 4 / 2, 'Ce sont toutes les paires possibles : seules certaines sont interdites.']], expl: <>On compte une paire pour chaque couple (comburant, inflammable) ou (acide, base) : <b>{paires}</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Combien de flacons portent le pictogramme <b>flamme</b> (inflammable) ?</>, unite: 'flacons', vrai: ninf, tolRel: 0, aide: 'Cherchez « inflammable » dans la liste de chaque flacon.',
+    pieges: [[paires, 'Vous avez donné le nombre de paires incompatibles.']], expl: <>Flacons inflammables : <b>{ninf}</b>.</> };
+  const ops = oxy ? ['un comburant aggrave l’incendie d’un produit inflammable', 'un acide et une base réagissent violemment ensemble', 'un produit toxique doit rester sous clef'] : ['un acide et une base réagissent violemment ensemble', 'un comburant aggrave l’incendie d’un produit inflammable', 'un produit toxique doit rester sous clef'];
+  const ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'a2', type: 'qcm', q: <>Pourquoi faut-il séparer ces paires de flacons ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: oxy ? 'Repérez les pictogrammes « flamme sur un cercle » et « flamme ».' : 'Repérez l’acide et la base dans la liste.', expl: <>{ops[0][0].toUpperCase() + ops[0].slice(1)}.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Séparer : comburant et inflammable ; acide et base.', 'Un même pictogramme ne suffit pas à autoriser un rangement commun.'] };
+}
+
 function genTyrProduit() {
   const r = tire(['a1', 'a2', 'a3']), Rr = M_TYR.REACTIONS[r], a = Rr.reactifs[0], b = Rr.produits[0], Ma = Math.round(M_TYR.masseM(a) * 100) / 100, Mb = Math.round(M_TYR.masseM(b) * 100) / 100;
   const m0 = Math.round(tire([2.1, 4.2, 8.4, 12.6, 21.0]) * (r === 'a1' ? 1 : r === 'a2' ? 1.05 : 2.1) * 100) / 100, R = tire([70, 75, 80, 85, 90, 95]), th = m0 / Ma * Mb, fm = x => FM.nbf(x, 2);
@@ -8409,6 +8454,8 @@ export const FAMILLES = [
   { id: 'alc-formule', groupe: 'Formules', titre: 'Déshydratation d’un alcool : formule, alcènes possibles et eau formée (première STL)', gen: genAlcFormule, domaine: 'Réactivité des alcools' },
   { id: 'alc-masse', groupe: 'Formules', titre: 'Déshydratation d’un alcool : masse d’alcène et rendement (première STL)', gen: genAlcMasse, domaine: 'Réactivité des alcools' },
   { id: 'aci-soude', groupe: 'Formules', titre: 'Neutraliser un acide carboxylique : quantité et volume de base (première STL)', gen: genAciSoude, domaine: 'Hydrogène labile et acidité' },
+  { id: 'etq-tri', groupe: 'Formules', titre: 'Étiquettes de six flacons : compter pictogrammes et gants (première STL)', gen: genEtqTri, domaine: 'Lire une étiquette CLP' },
+  { id: 'etq-armoires', groupe: 'Formules', titre: 'Ranger cinq flacons : paires à séparer (première STL)', gen: genEtqArmoires, domaine: 'Lire une étiquette CLP' },
   { id: 'aci-ethanol', groupe: 'Formules', titre: 'Acide carboxylique et ion éthanolate : masse d’éthanol formé (première STL)', gen: genAciEthanol, domaine: 'Hydrogène labile et acidité' },
   { id: 'tyr-produit', groupe: 'Formules', titre: 'Hydrogénation : masse de produit et rendement (première STL)', gen: genTyrProduit, domaine: 'Quel type de réaction, et où ça réagit ?' },
   { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },

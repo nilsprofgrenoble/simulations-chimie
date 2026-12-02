@@ -31,6 +31,7 @@ const CONFIG = {
   354: { svg: 'Réaction', curseurN: 0 },
   355: { svg: 'Réaction', curseurN: 0 },
   356: { svg: 'Schéma', curseurN: 0 },
+  360: { region: { x: 235, y: 345, w: 630, h: 394 }, curseur: false, n: 20, fps: 4, attente: 600 },
   347: { svg: 'Un objectif focalise un laser', curseurN: 0 },
   346: { svg: 'Coupe d’une piste de disque', curseurN: 0 },
   341: { svg: 'Un objet devant un miroir sphérique concave', curseurN: 0, sansExploration: false },
