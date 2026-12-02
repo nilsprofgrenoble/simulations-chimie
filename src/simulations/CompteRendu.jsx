@@ -183,7 +183,7 @@ function ChoixDocument({ choisir, actuel }) {
   if (!ouvert) return <button className="cr-lien" onClick={() => setOuvert(true)} data-cr-changer>{actuel ? 'Changer de compte rendu' : 'Choisir un de mes documents'}</button>;
   return <div className="cr-choix" data-cr-choix>
     {liste === null && <p className="cr-note">Chargement…</p>}
-    {liste && liste.length === 0 && <p className="cr-note">Aucun document du traitement de texte.</p>}
+    {liste && liste.length === 0 && <p className="cr-note">Aucun document Texte.</p>}
     {liste && liste.length > 0 && <ul>{liste.slice(0, 12).map(d => <li key={d.id}>
       <button onClick={() => choisir(d.id)} aria-current={d.id === actuel ? 'true' : undefined}>{d.titre}{d.devoir ? ' · devoir' : ''}{d.id === actuel ? ' · actuel' : ''}</button></li>)}</ul>}
     <div className="cr-ligne"><button className="cr-lien" onClick={() => choisir(null)}>Revenir au choix automatique</button><button className="cr-lien" onClick={() => setOuvert(false)}>Fermer</button></div>
@@ -266,12 +266,12 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
     setDest(r.ids[0]); setNouvelle('');
   };
   const nbPerimees = Object.keys(perimees).length;
-  const entete = <button className="cr-ecrire" onClick={() => aller('texte', id)} title="Ouvrir ce compte rendu dans le traitement de texte (mise en page, rédaction longue)" data-cr-ouvrir><Pic n="pencil"/>Rédiger</button>;
+  const entete = <button className="cr-ecrire" onClick={() => aller('texte', id)} title="Ouvrir ce compte rendu dans l’outil Texte (mise en page, rédaction longue)" data-cr-ouvrir><Pic n="pencil"/>Rédiger</button>;
 
   return <Cadre large={large} fermer={fermer} entete={entete}>
     <div className="cr-doc" data-cr-doc={id}>
       <b>{meta?.titre || 'Compte rendu'}</b>
-      <span className="cr-note">{cible.raison === 'devoir' ? `Compte rendu du TP « ${cible.devoir} »` : cible.sansCR ? `Pas de compte rendu prévu pour « ${cible.sansCR} » : tes ajouts vont ici` : 'Ton document du traitement de texte'} · {STATUT[statut] || ''}</span>
+      <span className="cr-note">{cible.raison === 'devoir' ? `Compte rendu du TP « ${cible.devoir} »` : cible.sansCR ? `Pas de compte rendu prévu pour « ${cible.sansCR} » : tes ajouts vont ici` : 'Ton document du Texte'} · {STATUT[statut] || ''}</span>
     </div>
     {lecture && <div className="cr-bandeau" role="status" data-cr-lecture><Pic n="lock"/>Devoir rendu : ce compte rendu est en lecture seule.</div>}
     {!lecture && nbPerimees > 0 && <div className="cr-bandeau cr-bandeau-maj" role="status" data-cr-perimees>
@@ -324,10 +324,11 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
 
 // Tableur d'exemple ouvert par « Essayer comme un élève » : un bouton pour revenir à la création du devoir
 // Arrivé ici depuis le lien « Ouvrir le tableur d'origine » d'un compte rendu : un bouton ramène au compte rendu
+const maintenant = () => Date.now();
 function RetourRapport({ sourceId }) {
   const [, forcer] = useState(0);
   const r = lireJson('retour-rapport-v1', null);
-  if (!r || !r.id || r.id === sourceId || Date.now() - (r.t || 0) > 3 * 3600e3) return null;
+  if (!r || !r.id || r.id === sourceId || maintenant() - (r.t || 0) > 3 * 3600e3) return null;
   const oublier = () => { try { window.localStorage.removeItem('retour-rapport-v1'); } catch { /* rien */ } forcer(n => n + 1); };
   const retour = () => { oublier(); aller('texte', r.id); };
   return <div className="cr-essai cr-retour-rapport" role="note" data-cr-retour-rapport>

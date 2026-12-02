@@ -7,6 +7,8 @@ import { cardStyle } from "../commun";
 import "./Grapheur.css";
 import "./interfaceModerne.css";
 import { Pic } from '../Pictos';
+import { IconeFichier } from "../IconeFichier";
+import { typeDe, nomType } from "../typesFichier";
 
 // ====================================================
 //  MES DOCUMENTS : un seul endroit pour retrouver ses devoirs et ses fenêtres (grapheur, tableur, texte).
@@ -45,8 +47,8 @@ function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDepl
   if (!docs.length) return <p className="gr-note">{vide}</p>;
   const peutRanger = f => f.moi_proprio && onDeplacer && dossiers;
   return <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
-    <span className="gr-doc-icone" aria-hidden="true"><Pic n={ICONE[f.outil]}/></span>
-    <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
+    <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={30}/></span>
+    <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
     <button onClick={() => aller(f.outil, f.id)} style={petitBouton(false, '#6366f1')}>Ouvrir</button>
     {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={petitBouton(false, '#475569')}><Pic n="pencil"/>Renommer</button>}
     {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={petitBouton(false, '#b91c1c')}><Pic n="ko"/>Quitter</button>}
@@ -129,8 +131,8 @@ function CarteDevoir({ d, onRecharger }) {
     <div style={{ flexBasis: '100%' }}>
       {d.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{d.consigne}</div>}
       {docs.length > 0 && <ul className="gr-doc-liste" data-docs-devoir="1">{(mesures && compte ? docs.slice().sort((a, b) => numero(a) - numero(b)) : docs).map(x => <li key={x.id} className="gr-doc-ligne" data-doc-devoir={x.id}>
-        <span className="gr-doc-icone" aria-hidden="true"><Pic n={ICONE[x.outil]}/></span>
-        <span className="gr-doc-titre">{numero(x) > 0 && <span className="gr-etape" data-etape={numero(x)}>{numero(x)}</span>}<b>{x.titre}</b>{x.outil === 'texte' && x.mode !== 'lecture' && <span className="gr-etiquette-cr" data-etiquette-cr>Compte rendu</span>} <span className="gr-note">{NOM_OUTIL[x.outil]} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span>
+        <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(x.outil, x.mode !== 'lecture')} t={30}/></span>
+        <span className="gr-doc-titre">{numero(x) > 0 && <span className="gr-etape" data-etape={numero(x)}>{numero(x)}</span>}<b>{x.titre}</b>{x.outil === 'texte' && x.mode !== 'lecture' && <span className="gr-etiquette-cr" data-etiquette-cr>Compte rendu</span>} <span className="gr-note">{nomType(x.outil, x.mode !== 'lecture')} · {MODES[x.mode] ? MODES[x.mode].nom : x.mode}</span>
           {numero(x) === 1 && <span className="gr-note" style={{ display: 'block' }}>Fais d’abord tes mesures ici.</span>}
           {numero(x) === 2 && <span className="gr-note" style={{ display: 'block' }}>Tes tableaux et graphiques s’y ajoutent depuis tes mesures (bouton « Au compte rendu »).</span>}</span>
         <button disabled={occupe} onClick={() => ouvrir(x)} style={petitBouton(!d.rendu_le && !(x.mode === 'copie' && x.commence), '#6366f1')}>{x.mode === 'lecture' ? <><Pic n="eye"/>Lire</> : x.mode === 'commun' ? <><Pic n="users"/>Ouvrir</> : x.commence ? <><Pic n="pencil"/>Ma copie</> : 'Commencer'}</button></li>)}</ul>}
@@ -224,11 +226,10 @@ export function SimulationMesDocuments() {
   const mesDocs = data.documents.filter(f => f.moi_proprio).sort(parMaj), partages = data.documents.filter(f => !f.moi_proprio).sort(parMaj);
   return (
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
-      <h2 className="md-titre"><Pic n="folder" t={28}/> Mes documents</h2>
       <div className="md-nouveau" role="group" aria-label="Créer un nouveau document" data-nouveau-document>
-        <b>Nouveau document :</b>
-        {[['tableur', 'Tableur', 'calc'], ['texte', 'Texte', 'pencil'], ['grapheur', 'Grapheur', 'chartup']].map(([o, n, ic]) => (
-          <button key={o} type="button" className="md-nouveau-bt" data-nouveau-type={o} onClick={() => { try { window.sessionStorage.setItem('nouveau-doc-v1', o); } catch { /* sans mémorisation : l'outil ouvre le dernier document */ } aller(o); }}><Pic n={ic}/>{n}</button>))}
+        <b>Nouveau :</b>
+        {[['tableur', 'Tableur'], ['texte', 'Texte'], ['grapheur', 'Grapheur']].map(([o, n]) => (
+          <button key={o} type="button" className="md-nouveau-bt" data-nouveau-type={o} onClick={() => { try { window.sessionStorage.setItem('nouveau-doc-v1', o); } catch { /* sans mémorisation : l'outil ouvre le dernier document */ } aller(o); }}><IconeFichier type={o} t={26}/>{n}</button>))}
       </div>
       {eleve && <>
         <h3 className="gr-titre-bloc"><Pic n="clipboard"/> À faire {coursAFaire.length > 0 && <span className="gr-note">({coursAFaire.length})</span>}</h3>
@@ -236,17 +237,13 @@ export function SimulationMesDocuments() {
         {coursRendus.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="ok"/> Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
         <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil ci-dessous, il en crée un automatiquement."/>}
+        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/>}
         {partages.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="users"/> Partagés avec moi</h3><ListeDocuments docs={partages} onQuitter={quitter} vide=""/></>}
-        <h3 className="gr-titre-bloc">Ouvrir un outil</h3>
-        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={petitBouton(false, '#475569')}><Pic n={ICONE[o]}/> {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
         <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « Supprimer » retire définitivement un de vos documents.</p>
       </>}
       {prof && <>
-        <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
-        <div className="gr-ligne-btn">{OUTILS.map(o => <button key={o} onClick={() => aller(o, null)} style={petitBouton(false, '#475569')}><Pic n={ICONE[o]}/> {NOM_OUTIL[o][0].toUpperCase() + NOM_OUTIL[o].slice(1)}</button>)}</div>
       </>}
     </div>
   );

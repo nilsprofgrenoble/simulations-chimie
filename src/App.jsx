@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { IconeFichier } from "./IconeFichier";
 import { resteDuNiveau } from "./couverture";
 import { compter } from "./stats";
 import { BandeauContexte } from "./commun";
@@ -696,11 +697,11 @@ const SIMULATIONS = [
   { id:290, label:"Laser Maze (jeu, optique géométrique)", niveau:"COMPTE", icon:"🔦", color:"#0b4f94", component: SimulationLaserMaze },
   { id:291, label:"Urgence au labo : dilutions (jeu)", niveau:"COMPTE", icon:"🧪", color:"#c2410c", component: SimulationCuisineDilution },
   // Grapheur (tableau → nuage de points → modèle → écarts → hypothèses) : outil hors menu, ouvert par son lien (?sim=124), en attendant la relecture de Nils
-  { id:124, label:"Grapheur de mesures", niveau:"COMPTE", icon:"📈", color:"#1d4ed8", component: SimulationGrapheur },
+  { id:124, label:"Grapheur", niveau:"COMPTE", icon:"📈", color:"#1d4ed8", component: SimulationGrapheur },
   // Tableur (cellules, formules, recopie, envoi vers le grapheur) : outil hors menu, ouvert par son lien (?sim=324), réservé à l'administrateur pour l'instant
   { id:324, label:"Tableur", niveau:"COMPTE", icon:"🧮", color:"#15803d", component: SimulationTableur },
   // Traitement de texte (titres, gras, listes, couleurs, impression) : outil hors menu, ouvert par son lien (?sim=325), réservé à l'administrateur pour l'instant
-  { id:325, label:"Traitement de texte", niveau:"COMPTE", icon:"📝", color:"#7c3aed", component: SimulationTexte },
+  { id:325, label:"Texte", niveau:"COMPTE", icon:"📝", color:"#7c3aed", component: SimulationTexte },
   // Mes documents (devoirs à faire / rendus, fenêtres partagées, accès aux trois outils) : outil hors menu, ouvert par son lien (?sim=326), réservé à l'administrateur pour l'instant
   { id:326, label:"Mes documents", niveau:"COMPTE", icon:"📂", color:"#6366f1", component: SimulationMesDocuments },
   { id:146, label:"Tensioactifs : de la structure à la CMC", niveau:"BTS", icon:"🫧", color:"#0369a1", component: SimulationTensioactifs },
@@ -1053,7 +1054,7 @@ export default function App() {
             ...styles.topBar,
             maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box",
           }}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 18, background: `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}><Emo e={active.icon} t={34}/></span>
+            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 18, background: [124, 324, 325].includes(activeId) ? 'transparent' : `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}>{({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId] ? <IconeFichier type={({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId]} t={44}/> : <Emo e={active.icon} t={34}/>}</span>
             <h1 style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
                 {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}

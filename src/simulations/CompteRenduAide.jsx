@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { API, COURS, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { Pic } from "../Pictos";
+import { IconeFichier } from "../IconeFichier";
+import { typeDe, nomType } from "../typesFichier";
 
 // ═════════════════════════════════════════════════════════════════
 //  Aides à la prise en main du compte rendu :
@@ -102,12 +104,13 @@ export function NavigationTP({ meta }) {
     <style>{CSS}</style>
     <span className="cra-nav-titre">Documents du TP</span>
     {tri.map((x, i) => <button key={x.id} type="button" className={'cra-nav-doc' + (courant(x) ? ' cra-nav-ici' : '')} aria-current={courant(x) ? 'page' : undefined} disabled={occupe || courant(x)} onClick={() => aller_(x)} data-nav-doc={x.id}>
-      <span className="cra-nav-n">{i + 1}</span><Pic n={ICONE[x.outil]}/>{x.titre}<span className="cra-nav-outil">{NOM_OUTIL[x.outil]}{x.mode === 'lecture' ? ' · lecture' : ''}</span>{courant(x) && <span className="cra-nav-ici-txt">vous êtes ici</span>}</button>)}
+      <span className="cra-nav-n">{i + 1}</span><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={22}/>{x.titre}<span className="cra-nav-outil">{nomType(x.outil, x.outil === 'texte' && x.mode !== 'lecture').toLowerCase() === String(x.titre).trim().toLowerCase() ? '' : nomType(x.outil, x.outil === 'texte' && x.mode !== 'lecture')}{x.mode === 'lecture' ? ' · lecture' : ''}</span>{courant(x) && <span className="cra-nav-ici-txt">vous êtes ici</span>}</button>)}
     {err && <span className="cra-err" role="alert">{err}</span>}
   </nav>;
 }
 
 // Compte rendu : signale que les données d'où viennent des figures ont changé depuis leur ajout (un camarade a modifié le tableur, par exemple)
+const maintenant = () => Date.now();
 export function AlerteDonnees({ etat, titreCR, docId }) {
   const [maj, setMaj] = useState({}), [vus, setVus] = useState({});
   const sources = useMemo(() => {
@@ -132,7 +135,7 @@ export function AlerteDonnees({ etat, titreCR, docId }) {
   const touches = sources.filter(x => maj[x.d] && maj[x.d].maj > x.t + 20000 && vus[x.d] !== maj[x.d].maj);
   if (!touches.length) return null;
   const ouvrir = x => {
-    try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: docId, titre: titreCR || '', t: Date.now() })); window.localStorage.setItem('cr-ouvert-v1', 'true'); } catch { /* sans retour proposé */ }
+    try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: docId, titre: titreCR || '', t: maintenant() })); window.localStorage.setItem('cr-ouvert-v1', 'true'); } catch { /* sans retour proposé */ }
     aller(x.o, x.d);
   };
   return <div className="cra-alerte" role="status" data-alerte-donnees>

@@ -74,26 +74,26 @@ export function BandeauCours({ meta, statut }) {
   const repondu = c.retour_le && c.rendu_le && new Date(c.retour_le) >= new Date(c.rendu_le);
   const agir = async v => { setErreur(''); setOccupe(true); try { await COURS.rendre(c.devoir, v); setFait({ base: c.rendu_le || null, v }); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
   const mode = MODES[c.mode];
-  return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="Devoir">
-    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> Devoir : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
+  return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="TP">
+    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> TP : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
       {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}</div>
     {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
     {eleve && <NavigationTP meta={meta}/>}
     {c.mode === 'copie' && c.groupe && c.groupe.length > 0 && <div className="gr-note" data-groupe-eleve="1"><Pic n="users"/> Vous travaillez en groupe avec : <b>{c.groupe.join(', ')}</b>. La copie, le rendu et le retour sont communs.</div>}
-    {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le devoir.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
+    {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le TP.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
     {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
       <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
       {c.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{c.retour}</div>}
-      {st === 'renvoye' && <div><b>Le devoir vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
+      {st === 'renvoye' && <div><b>Le TP vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
     </div>}
     {c.remarques && c.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b><Pic n="chat"/> Remarques de votre professeur sur votre copie ({c.remarques.length})</b><ListeRemarques remarques={c.remarques}/></div>}
     {eleve && <div className="gr-ligne-btn">
       {rendu
         ? <>
-          <span className="gr-note"><Pic n="ok"/> Devoir rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
+          <span className="gr-note"><Pic n="ok"/> TP rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
           {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
         </>
-        : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? <><Pic n="upload"/>Rendre le devoir</> : 'Enregistrement en cours…'}</button>}
+        : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? <><Pic n="upload"/>Rendre le TP</> : 'Enregistrement en cours…'}</button>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;

@@ -54,7 +54,7 @@ const AIDE = [
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
   'Le texte collé depuis un autre logiciel est collé sans sa mise en forme (texte simple).',
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Ω Symboles » insère lettres grecques, flèches, ± × ° et unités courantes.',
-  '« ▦ Tableau » crée un tableau simple à saisir ici (✎ pour le modifier ensuite) ; « 🖼 Image » importe une photo ou un schéma (réduit automatiquement) ; la barre « Insérer » (sous la mise en forme) ajoute un tableau, une image, des symboles, ou un graphique / tableau venu du tableur ou du grapheur : dans ces outils, bouton « Dans mon rapport » (il ouvre ce document et y place la figure).',
+  '« ▦ Tableau » crée un tableau simple à saisir ici (✎ pour le modifier ensuite) ; « 🖼 Image » importe une photo ou un schéma (réduit automatiquement) ; la barre « Insérer » (sous la mise en forme) ajoute un tableau, une image, des symboles, ou un graphique / tableau venu du tableur ou du grapheur : dans ces outils, bouton « Au compte rendu » (il ouvre ce document et y place la figure).',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
 ];
@@ -238,7 +238,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     <div className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
       <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
       <div className="tx-sticky">
-      <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du traitement de texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
+      <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
         <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
           <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')}/>
@@ -263,7 +263,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.</span>
-        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du traitement de texte" aria-label="Aide">?</button>
+        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du texte" aria-label="Aide">?</button>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
       <div className="mo-barre-format" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
@@ -335,8 +335,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         {panneau.liste.length === 0 && <div className="tx-vide-fig" data-fig-vide="1">
           <p className="gr-note" style={{ margin: 0 }}>Rien n’est prêt pour le moment. Préparez-le dans un autre outil, puis revenez ici :</p>
           <div className="gr-ligne-btn">
-            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('tableur', null)}><Pic n="table"/> Aller au tableur (bouton « Dans mon rapport »)</button>
-            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('grapheur', null)}><Pic n="chartup"/> Aller au grapheur (bouton « Dans mon rapport »)</button>
+            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('tableur', null)}><Pic n="table"/> Aller au tableur (bouton « Au compte rendu »)</button>
+            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('grapheur', null)}><Pic n="chartup"/> Aller au grapheur (bouton « Au compte rendu »)</button>
           </div>
         </div>}
         {panneau.liste.map(x => <div key={x.id} className="tx-inserer-ligne tx-carte-fig">
