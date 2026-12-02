@@ -554,7 +554,6 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
     : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaireBarre = cq?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(cq, 'ouverte') } : null;
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
-  const premiereAProjeter = () => { const f = questions.find(x => x.etat === 'ouverte') || questions.find(x => x.etat === 'prete') || questions[0]; if (f) { setFocusId(f.id); setProjection(true); } };
   return (
     <div data-direct>
       {essai && <BandeauEssai onQuitter={() => onEssai(false)} />}
@@ -574,7 +573,6 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
                 <button type="button" data-lancer-brouillon onClick={() => lancerBrouillon(seance)} disabled={occupe || !questions.length} style={styleBouton(true, VERT)}>Lancer la séance</button>
               </>
             : <>
-                {questions.length > 0 && <button type="button" data-projeter-seance onClick={premiereAProjeter} style={styleBouton(true, ACCENT)}><Pic n="eye"/>Projeter la séance</button>}
                 <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
                 <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
               </>}
@@ -607,7 +605,6 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
                 {!brouillon && q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
                 {!brouillon && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
                 {!brouillon && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
-                {!brouillon && <button type="button" onClick={() => { setFocusId(q.id); setProjection(true); }} style={stylePetitBouton(true, ACCENT)}><Pic n="eye"/>Projeter</button>}
                 {q.etat !== 'prete' && focus?.id !== q.id && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
                 {q.etat === 'prete' && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>

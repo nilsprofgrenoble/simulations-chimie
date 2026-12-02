@@ -12,12 +12,9 @@ for (const q of qs) { assert.equal(q.type, 'qcm'); assert.ok(!q.figure); assert.
 const q = etat => ({ etat });
 assert.equal(etapeDirect(null, []), 0);
 assert.equal(etapeDirect({}, []), 1);
-assert.equal(etapeDirect({}, [q('prete'), q('prete')]), 2);
-assert.equal(etapeDirect({}, [q('ouverte'), q('prete')]), 2);
-assert.equal(etapeDirect({}, [q('fermee'), q('prete')]), 3);
-assert.equal(etapeDirect({}, [q('corrigee'), q('prete')]), 2);
-assert.equal(etapeDirect({}, [q('corrigee'), q('corrigee')]), 4);
-assert.equal(ETAPES_DIRECT.length, 5);
+for (const etats of [['prete', 'prete'], ['ouverte', 'prete'], ['fermee', 'prete'], ['corrigee', 'prete'], ['corrigee', 'ouverte']]) assert.equal(etapeDirect({}, etats.map(q)), 2, etats.join('+'));
+assert.equal(etapeDirect({}, [q('corrigee'), q('corrigee')]), 3);
+assert.equal(ETAPES_DIRECT.length, 4);
 
 // barre d'action : question en cours, rang, question à enchaîner
 const Q = (id, etat) => ({ id, etat });
