@@ -879,6 +879,80 @@ function ChauffageEau() {
     </Cadre>);
 }
 
+// ── Conduite : diamètre et vitesse ─────────────────────────────────────────
+function ConduiteDebit() {
+  return (
+    <Cadre hauteur={200} titre="Une conduite horizontale de diamètre intérieur 50 millimètres dans laquelle l’eau circule vers la droite à 1,5 mètre par seconde. Le débit volumique est inconnu.">
+      <rect x="40" y="70" width="360" height="70" fill={EAU} /><line x1="40" y1="70" x2="400" y2="70" stroke={MUR} strokeWidth="6" strokeLinecap="round" /><line x1="40" y1="140" x2="400" y2="140" stroke={MUR} strokeWidth="6" strokeLinecap="round" />
+      <Fleche x1={70} y1={105} x2={170} y2={105} c={BLEU} l={12} /><Texte x={120} y={92} c={BLEU} gras taille={16}>v = 1,5 m·s⁻¹</Texte>
+      <Fleche x1={300} y1={70} x2={300} y2={140} double c={COTE} l={7} /><Texte x={312} y={110} anchor="start" c={COTE} gras taille={16}>d = 50 mm</Texte>
+      <Texte x={220} y={180} c={COTE} gras taille={17}>q_V = ?</Texte>
+    </Cadre>);
+}
+
+// ── Pont diviseur de tension ───────────────────────────────────────────────
+function PontDiviseur() {
+  return (
+    <Cadre hauteur={260} titre="Pont diviseur de tension : une tension d’entrée Ue de 5,0 volts est appliquée à deux résistors en série, R1 de 10 kilohms puis R2 de 4,0 kilohms. La tension de sortie Us est prise aux bornes de R2 et est inconnue.">
+      <path d="M130,30 L130,50 M130,90 L130,130 M130,170 L130,226" fill="none" stroke={MUR} strokeWidth="3.5" />
+      <rect x="104" y="50" width="52" height="40" fill="#fff" stroke={MUR} strokeWidth="3.5" /><Texte x={170} y={76} anchor="start" gras taille={16}>R₁ = 10 kΩ</Texte>
+      <rect x="104" y="130" width="52" height="40" fill="#fff" stroke={MUR} strokeWidth="3.5" /><Texte x={170} y={156} anchor="start" gras taille={16}>R₂ = 4,0 kΩ</Texte>
+      <line x1="96" y1="30" x2="130" y2="30" stroke={MUR} strokeWidth="3" /><line x1="96" y1="226" x2="130" y2="226" stroke={MUR} strokeWidth="3" />
+      <Fleche x1={96} y1={34} x2={96} y2={222} double c={BLEU} l={8} /><Texte x={88} y={132} anchor="end" c={BLEU} gras taille={14}>Ue = 5,0 V</Texte>
+      <line x1="130" y1="110" x2="320" y2="110" stroke={MUR} strokeWidth="3" strokeDasharray="1 0" /><line x1="130" y1="226" x2="320" y2="226" stroke={MUR} strokeWidth="3" />
+      <circle cx="130" cy="110" r="4.5" fill={MUR} />
+      <Fleche x1={320} y1={114} x2={320} y2={222} double c={COTE} l={8} /><Texte x={332} y={174} anchor="start" c={COTE} gras taille={16}>Us = ?</Texte>
+    </Cadre>);
+}
+
+// ── Capteur de température : deux points de la caractéristique ─────────────
+function CaracteristiqueCapteur() {
+  const X = t => 80 + (t - 10) * 8, Y = u => 200 - (u - 1.0) * 190;
+  return (
+    <Cadre hauteur={250} titre="Caractéristique d’un capteur de température : tension de sortie en fonction de la température. Deux points mesurés : 1,20 volt à 20 degrés Celsius et 1,80 volt à 50 degrés Celsius, reliés par une droite.">
+      <Axes x0={80} x1={420} y0={200} y1={20} />
+      <line x1={X(14)} y1={Y(1.08)} x2={X(54)} y2={Y(1.88)} stroke={BLEU} strokeWidth="4" strokeLinecap="round" />
+      {[[20, 1.2], [50, 1.8]].map(([t, u]) => <g key={t}><line x1={X(t)} y1={Y(u)} x2={X(t)} y2="200" stroke={COTE} strokeWidth="2" strokeDasharray="5 4" /><line x1="80" y1={Y(u)} x2={X(t)} y2={Y(u)} stroke={COTE} strokeWidth="2" strokeDasharray="5 4" /><circle cx={X(t)} cy={Y(u)} r="6" fill={COTE} stroke="#fff" strokeWidth="2" /><Texte x={X(t)} y={218} c={COTE} gras taille={14}>{t} °C</Texte><Texte x={74} y={Y(u) + 5} anchor="end" c={COTE} gras taille={14}>{String(u.toFixed(2)).replace('.', ',')}</Texte></g>)}
+      <Texte x={250} y={244} c={GRIS} taille={13}>température (°C)</Texte><Texte x={86} y={14} anchor="start" c={GRIS} taille={13}>U (V)</Texte>
+    </Cadre>);
+}
+
+// ── Lunette astronomique : symboles seulement ──────────────────────────────
+function LunetteSymboles() {
+  return (
+    <Cadre hauteur={200} titre="Schéma d’une lunette astronomique réglée pour un astre à l’infini : un objectif de distance focale f1 prime à gauche et un oculaire de distance focale f2 prime à droite, sur le même axe optique.">
+      <line x1="20" y1="100" x2="420" y2="100" stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 4" />
+      <path d="M100,26 L100,174" stroke={MUR} strokeWidth="4" /><path d="M90,44 L100,24 L110,44 M90,156 L100,176 L110,156" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M330,60 L330,140" stroke={MUR} strokeWidth="4" /><path d="M321,76 L330,58 L339,76 M321,124 L330,142 L339,124" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
+      <Texte x={100} y={196} gras taille={15}>objectif (f₁′)</Texte><Texte x={330} y={166} gras taille={15}>oculaire (f₂′)</Texte>
+      <Fleche x1={20} y1={70} x2={80} y2={70} c="#d97706" l={10} /><Texte x={52} y={58} c="#b45309" taille={13}>astre à l’infini</Texte>
+    </Cadre>);
+}
+
+// ── Masse accrochée à un ressort horizontal ────────────────────────────────
+function RessortHorizontal() {
+  const zig = []; for (let k = 0; k <= 10; k++) zig.push(`${60 + k * 17},${k === 0 || k === 10 ? 110 : 110 + (k % 2 ? -14 : 14)}`);
+  return (
+    <Cadre hauteur={220} titre="Une masse accrochée à un ressort de raideur k, posée sur un support horizontal. O est la position d’équilibre ; l’élongation x se mesure à partir de O, vers la droite.">
+      <line x1="40" y1="140" x2="420" y2="140" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <rect x="40" y="60" width="14" height="80" fill="#94a3b8" stroke={MUR} strokeWidth="3" />
+      <polyline points={zig.join(' ')} fill="none" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" /><Texte x={150} y={80} c={COTE} gras taille={16}>ressort : k</Texte>
+      <rect x="230" y="86" width="60" height="54" rx="6" fill="#c7d2fe" stroke={MUR} strokeWidth="3" /><Texte x={260} y={118} gras taille={17}>m</Texte>
+      <line x1="230" y1="150" x2="230" y2="196" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={230} y={214} gras c={GRIS} taille={15}>O</Texte>
+      <Fleche x1={230} y1={176} x2={310} y2={176} c={BLEU} l={10} /><Texte x={272} y={170} c={BLEU} gras taille={15}>x</Texte>
+    </Cadre>);
+}
+
+// ── Circuit LC ─────────────────────────────────────────────────────────────
+function CircuitLc() {
+  return (
+    <Cadre hauteur={220} titre="Circuit LC : une bobine d’inductance 0,10 henry et un condensateur de capacité 10 microfarads montés en boucle.">
+      <path d="M90,60 L130,60 M250,60 L330,60 L330,100 M330,140 L330,180 L90,180 L90,60" fill="none" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <path d="M130,60 q10,-26 20,0 q10,-26 20,0 q10,-26 20,0 q10,-26 20,0 q10,-26 20,0 q10,-26 20,0" fill="none" stroke={MUR} strokeWidth="4" /><Texte x={190} y={30} c={COTE} gras taille={16}>L = 0,10 H</Texte>
+      <line x1="310" y1="100" x2="350" y2="100" stroke={MUR} strokeWidth="5" /><line x1="310" y1="140" x2="350" y2="140" stroke={MUR} strokeWidth="5" /><Texte x={206} y={206} c={COTE} gras taille={16}>C = 10 µF</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -893,4 +967,5 @@ export const DESSINS_2 = {
   'vitre-pression': VitrePression, 'plongeur-10m': Plongeur10, 'coulomb-charges': CoulombCharges, 'gravitation-masses': GravitationMasses, 'pile-resistance-interne': PileResistanceInterne,
   'travail-valise': TravailValise, 'piste-skieur': PisteSkieur, 'ccm-3-6': Ccm36, 'caisse-frottement': CaisseFrottement,
   'chariot-force': ChariotForce, 'chute-hauteur': ChuteHauteur, 'circuit-rc-valeurs': CircuitRcValeurs, 'condensateur-charge': CondensateurCharge, 'gaz-piston': GazPiston, 'lunette-afocale': LunetteAfocale, 'chauffage-eau': ChauffageEau,
+  'conduite-debit': ConduiteDebit, 'pont-diviseur': PontDiviseur, 'caracteristique-capteur': CaracteristiqueCapteur, 'lunette-symboles': LunetteSymboles, 'ressort-horizontal': RessortHorizontal, 'circuit-lc': CircuitLc,
 };
