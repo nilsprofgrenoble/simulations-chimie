@@ -6,10 +6,13 @@ import { decouperTexte } from "./directCalculs";
 //    H_2O  ·  SO_4^{2-}  ·  Fe^3+  ·  10^-3  ·  \frac{a}{b} (vraie fraction)  ·  \vec{F} (flèche au-dessus)
 //  Les retours à la ligne sont conservés. Aucun HTML n'est interprété (le texte vient du professeur, mais reste du texte).
 // ═══════════════════════════════════════════════════════════════════════════
+// Espaces insécables : un « = », un « : » ou un « ? » ne reste jamais seul en début ou en fin de ligne (« Z =\n11 » est illisible au tableau)
+const collerSignes = t => t.replace(/ ([=≈<>≤≥:;?!%])/g, '\u00a0$1').replace(/([=≈<>≤≥]) /g, '$1\u00a0');
+
 export function TexteDirect({ t, style }) {
   return (
     <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', ...style }}>
-      {decouperTexte(String(t ?? '')).map((p, i) => {
+      {decouperTexte(collerSignes(String(t ?? ''))).map((p, i) => {
         if (p.k === 'sub') return <sub key={i} style={{ lineHeight: 0 }}>{p.v}</sub>;
         if (p.k === 'sup') return <sup key={i} style={{ lineHeight: 0 }}>{p.v}</sup>;
         if (p.k === 'vec') return (
