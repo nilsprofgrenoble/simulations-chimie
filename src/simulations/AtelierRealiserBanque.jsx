@@ -3490,6 +3490,43 @@ function genResOeil() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['Le télescope sépare si α ≥ 1,22 λ / D ; l’œil, derrière, doit encore voir : G α ≥ ε.', 'À D égal, une longueur d’onde plus grande donne une moins bonne résolution.'] };
 }
+function genLcdPixel() {
+  const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
+  const intro = `Un afficheur à cristaux liquides est éclairé par l’arrière. L’axe de son polariseur est à ${th}° (angle mesuré depuis la verticale) et celui de son analyseur à ${A}°. Sans tension, la cellule de cristal liquide fait tourner la direction de polarisation de 90°.`;
+  const q1 = { id: 'l0', type: 'num', q: <>Quelle est la <b>direction de polarisation</b> de la lumière à la sortie de la cellule, sans tension, en degrés (entre 0° et 180°) ?</>, unite: '°', vrai: sortie, tolRel: 0.02, csMin: 2,
+    aide: 'La direction de polarisation après le polariseur est celle de son axe ; la cellule la fait tourner de 90° (retirez 180° si le résultat dépasse 180°).',
+    pieges: [[th, 'Vous avez oublié la rotation de 90° dans la cellule : c’est la direction à la sortie du polariseur.'], [(th + 45) % 180, 'La rotation dans la cellule est de 90°, pas de 45°.']],
+    expl: <>Sortie du polariseur : {th}°. La cellule tourne de 90° : {th} + 90 {th + 90 >= 180 ? '− 180 ' : ''}= <b>{sortie}{NB}°</b>.</> };
+  const q2 = { id: 'l1', type: 'num', q: <>Quel angle doit avoir l’<b>axe de l’analyseur</b> pour que la zone <b>sans tension</b> soit <b>sombre</b>, en degrés (entre 0° et 180°) ?</>, unite: '°', vrai: th, tolRel: 0.02, csMin: 2,
+    aide: 'La zone est sombre si la lumière qui sort de la cellule est perpendiculaire à l’axe de l’analyseur : ajoutez ou retirez 90° à la direction de sortie.',
+    pieges: [[sortie, 'Avec cet angle, l’axe de l’analyseur est parallèle à la lumière qui sort de la cellule : elle passe et la zone est claire.'], [(th + 45) % 180, 'Il faut 90° d’écart avec la direction de sortie de la cellule, pas 45°.']],
+    expl: <>Sortie de la cellule : {sortie}°. Pour l’extinction, l’analyseur est perpendiculaire : {sortie} {sortie >= 90 ? '− 90' : '+ 90'} = <b>{th}{NB}°</b> : il est parallèle au polariseur.</> };
+  const q3 = { id: 'l2', type: 'qcm', q: <>Avec l’analyseur à <b>{A}°</b>, comment apparaît la zone <b>sans tension</b> ?</>, options: ['claire', 'sombre', 'à moitié éclairée'], bonne: croises ? 0 : 1, aide: 'Comparez la direction de sortie de la cellule avec l’axe de l’analyseur.',
+    expl: croises ? <>La lumière sort de la cellule à {sortie}°, parallèle à l’axe de l’analyseur ({A}°) : elle passe, la zone est claire.</> : <>La lumière sort de la cellule à {sortie}°, perpendiculaire à l’axe de l’analyseur ({A}°) : elle est éteinte, la zone est sombre.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Sans tension, la cellule tourne la polarisation de 90° ; sous tension, elle ne la tourne plus.', 'Filtres croisés : zone claire sans tension, sombre sous tension. Filtres parallèles : c’est l’inverse.'] };
+}
+function genLcdSeg() {
+  const NS = { 0: 6, 1: 2, 2: 5, 3: 5, 4: 4, 5: 5, 7: 3 }, CH = Object.keys(NS).map(Number);
+  let d1, d2;
+  do { d1 = tire(CH); d2 = tire(CH); } while (NS[d1] === NS[d2] || NS[d1] + NS[d2] === 7);
+  const n1 = NS[d1], n2 = NS[d2], tot = n1 + n2;
+  const intro = `Un afficheur à deux chiffres, chacun à sept segments, écrit « ${d1} ${d2} ». Les filtres sont croisés : un segment est sombre quand il est sous tension. Le chiffre 7 s’écrit avec trois segments.`;
+  const q1 = { id: 'g0', type: 'num', q: <>Combien de segments faut-il mettre <b>sous tension</b> pour écrire le chiffre <b>{d1}</b> ?</>, unite: 'segments', vrai: n1, tolRel: 0.02, csMin: 1,
+    aide: 'Dessinez le chiffre sur sept segments (haut, milieu, bas, et les quatre côtés) et comptez les segments sombres.',
+    pieges: [[7 - n1, 'C’est le nombre de segments qui restent sans tension.'], [7, 'Ce sont tous les segments de l’afficheur : seuls ceux du chiffre sont sous tension.']],
+    expl: <>Le chiffre {d1} se dessine avec <b>{n1}{NB}segments</b> : ce sont ceux qu’on met sous tension.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Combien de segments sont <b>sous tension</b> en tout, pour les deux chiffres « {d1} {d2} » ?</>, unite: 'segments', vrai: tot, tolRel: 0.02, csMin: 1,
+    aide: 'Additionnez le nombre de segments de chaque chiffre.',
+    pieges: [[n1, 'Vous n’avez compté que le premier chiffre.'], [2 * n1, 'Vous avez compté deux fois le premier chiffre : le second est « ' + d2 + ' ».']],
+    expl: <>{d1} : {n1} segments ; {d2} : {n2} segments ; total <b>{tot}{NB}segments</b>.</> };
+  const q3 = { id: 'g2', type: 'num', q: <>Combien de segments restent <b>sans tension</b> (donc clairs) sur l’ensemble de l’afficheur ?</>, unite: 'segments', vrai: 14 - tot, tolRel: 0.02, csMin: 1,
+    aide: 'Il y a 14 segments en tout (2 chiffres × 7) : retirez ceux qui sont sous tension.',
+    pieges: [[tot, 'C’est le nombre de segments sous tension, pas ceux qui sont sans tension.'], [7 - n1, 'Vous n’avez regardé que le premier chiffre.']],
+    expl: <>14 − {tot} = <b>{14 - tot}{NB}segments</b> restent sans tension.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Chaque segment est une zone avec ses propres électrodes : le mettre sous tension le rend sombre (filtres croisés).', 'On écrit un chiffre en mettant sous tension exactement les segments qui le forment.'] };
+}
 function genPolExt() {
   const th = tire([20, 35, 50, 65, 110, 125, 140, 155]), ext = (th + 90) % 180, A0 = (ext - tire([30, 45, 60, 75, 100]) + 180) % 180, rot = (ext - A0 + 180) % 180;
   const intro = `Une lumière est polarisée rectilignement dans la direction θ = ${th}° (angle mesuré depuis la verticale). Elle arrive sur un analyseur dont l’axe est d’abord à ${A0}°.`;
@@ -8052,6 +8089,8 @@ export const FAMILLES = [
   { id: 'res-oeil', groupe: 'Formules', titre: 'Télescope et œil : plus petit écart séparable et grossissement minimal (terminale STL)', gen: genResOeil, domaine: 'Résolution d’un télescope' },
   { id: 'pol-ext', groupe: 'Formules', titre: 'Polariseur et analyseur : angle d’extinction et rotation de l’analyseur (terminale STL)', gen: genPolExt, domaine: 'Polariseur et analyseur' },
   { id: 'pol-malus', groupe: 'Formules', titre: 'Loi de Malus : intensité transmise par un analyseur (pour aller plus loin, terminale STL)', gen: genPolMalus, domaine: 'Polariseur et analyseur' },
+  { id: 'lcd-pixel', groupe: 'Formules', titre: 'Afficheur à cristaux liquides : un point clair ou sombre (terminale STL)', gen: genLcdPixel, domaine: 'Afficheur à cristaux liquides' },
+  { id: 'lcd-seg', groupe: 'Formules', titre: 'Afficheur à cristaux liquides : segments sous tension (terminale STL)', gen: genLcdSeg, domaine: 'Afficheur à cristaux liquides' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

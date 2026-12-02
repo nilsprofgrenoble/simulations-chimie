@@ -3481,5 +3481,17 @@
  "77:plausible:pol-val-soleil": "VAL870",
  "77:plausible:pol-val-paralleles": "VAL871",
  "36:pol-ext": "REA296",
- "36:pol-malus": "REA297"
+ "36:pol-malus": "REA297",
+ "34:lcd-sapp-rotation.0": "SAPP803",
+ "34:lcd-sapp-rotation.1": "SAPP804",
+ "34:lcd-sapp-segments.0": "SAPP805",
+ "34:lcd-sapp-segments.1": "SAPP806",
+ "37:prevoir:lcd-ana-helice": "ANA1514",
+ "37:prevoir:lcd-ana-tension": "ANA1515",
+ "37:prevoir:lcd-ana-sans-tension": "ANA1516",
+ "37:prevoir:lcd-ana-paralleles": "ANA1517",
+ "77:plausible:lcd-val-sans": "VAL872",
+ "77:plausible:lcd-val-lampe": "VAL873",
+ "36:lcd-pixel": "REA298",
+ "36:lcd-seg": "REA299"
 }
