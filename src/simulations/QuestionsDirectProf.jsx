@@ -10,7 +10,7 @@ import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
-import { creerApiEssai, ELEVES_FICTIFS, CHAPITRE_ESSAI, IDENTIFIANTS_ESSAI } from "./directEssai";
+import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, TAILLES_CLASSE_ESSAI, CHAPITRE_ESSAI } from "./directEssai";
 import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction, BravoEssai } from "./DirectRuban";
 import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
@@ -282,13 +282,13 @@ function FormQuestion({ onAjouter, occupe }) {
 
 // ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
 const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
-function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, limiteIds }) {
+function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
   const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null);
   const B0 = BANQUE_DIRECT[chap];
   if (!B0) return null;
-  const B = limiteIds ? { ...B0, questions: B0.questions.filter(q => limiteIds.includes(q.id)) } : B0;   // séance d'essai : quelques questions seulement
+  const B = B0;
   const deja = bq => dejaPresentes.has(bq.enonce);
   const capTheme = Object.fromEntries(B.capacites.map(c => [c[0], c[2]]));
   const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv) && (!genre || (genre === 'calcul') === (q.type === 'num')));
@@ -309,9 +309,8 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, limit
       <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16 }}><Pic n="book"/>Piocher dans la banque de questions</summary>
       <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
         <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les questions avec calcul (<Pic n="abacus"/>, bordure orange) prennent plus de temps : filtrez « Qualitatives seulement » pour garder un rythme vif. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
-        {limiteIds && <p data-note-essai style={{ margin: 0, padding: '8px 12px', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 10, color: '#78350f', fontSize: 14, lineHeight: 1.5 }}><b>Pour l’essai seulement</b> : la banque est réduite à trois questions de 2GT sur un seul thème. Dans une vraie séance, vous avez accès à <b>tous les niveaux et tous les thèmes</b> (2GT, Première, Terminale, STL, BTS), avec recherche et filtres.</p>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          {chapitres.length > 1 && !limiteIds && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); setGenre(''); })} />}
+          {chapitres.length > 1 && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); setGenre(''); })} />}
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Sous-thème
             <select value={theme} onChange={e => filtrer(() => setTheme(e.target.value))} style={champ} aria-label="Filtrer par sous-thème"><option value="">Tous les sous-thèmes</option>{B.themes.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
@@ -387,8 +386,8 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
     </section>);
 }
 
-function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai }) {
-  const A = useMemo(() => (essai ? creerApiEssai() : API_REEL), [essai]);
+function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, setNbFictifs }) {
+  const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
@@ -515,7 +514,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   if (!seance) {
     return (
       <>
-      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} />}
+      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} nb={nbFictifs} />}
       {essai && <RubanEtapes etape={essaiFini ? ETAPES_FINIES : 0} sansAide={essaiFini} />}
       {essai && essaiFini && <BravoEssai onVraie={() => onEssai(false)} onRefaire={() => setEssaiFini(false)} libelle={publicEssai?.libVraie} texte={publicEssai?.texteBravo} />}
       {!essai && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} />}
@@ -524,6 +523,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Seuls les élèves connectés à leur compte peuvent répondre.</p>
         {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
         <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
+        {essai && <label data-taille-classe style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Taille de la classe fictive
+          <select value={nbFictifs} onChange={e => setNbFictifs(Number(e.target.value))} style={champ} aria-label="Nombre d’élèves fictifs">{TAILLES_CLASSE_ESSAI.map(n => <option key={n} value={n}>{n} élèves</option>)}</select>
+        </label>}
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer maintenant</button>
@@ -558,7 +560,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
   return (
     <div data-direct>
-      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} />}
+      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} nb={nbFictifs} />}
       {!brouillon && <RubanEtapes etape={etapeDirect(seance, questions)} sansAide={!!point} />}
       {point && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={eleves.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setProjection(true); }} occupe={occupe} />}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -616,7 +618,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
-      <BanqueDirect chapitreInitial={essai ? CHAPITRE_ESSAI : chapitre} limiteIds={essai ? IDENTIFIANTS_ESSAI : undefined} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+      <BanqueDirect chapitreInitial={essai ? CHAPITRE_ESSAI : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
       {final && createPortal(
         <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
@@ -639,5 +641,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic }) {
   // « Y aller » du défi « Essayer sans élèves » : l'essai démarre directement
   const [essai, setEssai] = useState(() => { if (essaiPublic) return true; try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
   const regler = v => { if (essaiPublic && !v) { essaiPublic.sortir(); return; } if (v && !essaiPublic) noterEvenement('direct_essai'); setEssai(v); };
-  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? ELEVES_FICTIFS : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} />;
+  const [nbFictifs, setNbFictifs] = useState(NB_ELEVES_ESSAI);   // taille de la classe fictive (réglable avant de lancer l'essai)
+  const fictifs = useMemo(() => elevesFictifs(nbFictifs), [nbFictifs]);
+  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} setNbFictifs={setNbFictifs} />;
 }

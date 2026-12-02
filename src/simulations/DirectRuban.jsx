@@ -69,7 +69,7 @@ export function CarteAvantLancer({ onEssai, occupe }) {
         <li>Une séance se déroule en quatre temps : <b>Lancer, Choisir, Questions</b> (pour chacune : ouvrir, fermer les réponses, corriger) et <b>Terminer</b>.</li>
       </ul>
       <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(!fait, ACCENT)}>{fait ? 'Refaire l’essai' : 'Essayer sans élèves (2 minutes)'}</button></div>
-      <small style={{ color: GRIS }}>Une séance fictive avec 12 élèves imaginaires : vous utilisez les vrais boutons, rien n’est enregistré.</small>
+      <small style={{ color: GRIS }}>Une séance fictive avec une classe imaginaire (30 élèves, réglable) : vous utilisez les vrais boutons, rien n’est enregistré.</small>
     </div>);
 }
 
@@ -88,10 +88,10 @@ export function BravoEssai({ onVraie, onRefaire, libelle, texte }) {
     </div>);
 }
 
-export function BandeauEssai({ onQuitter, libelle }) {
+export function BandeauEssai({ onQuitter, libelle, nb = 30 }) {
   return (
     <div data-bandeau-essai role="status" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 10px', padding: '8px 14px', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 12, color: '#78350f', fontSize: 14 }}>
-      <span><b>Séance d’essai</b> : 12 élèves fictifs répondent peu à peu. Suivez le ruban ci-dessous ; rien n’est enregistré.</span>
+      <span><b>Séance d’essai</b> : {nb} élèves fictifs répondent peu à peu. Suivez le ruban ci-dessous ; rien n’est enregistré.</span>
       <button type="button" data-quitter-essai onClick={onQuitter} style={styleBouton(false, '#78350f')}>{libelle || 'Quitter l’essai'}</button>
     </div>);
 }
