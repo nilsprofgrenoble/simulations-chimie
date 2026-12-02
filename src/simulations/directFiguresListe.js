@@ -95,6 +95,10 @@ export const FIGURES_DIRECT = [
   ['lunette-symboles', 'Lunette astronomique : objectif f₁′ et oculaire f₂′ (sans valeurs)'],
   ['ressort-horizontal', 'Masse m au bout d’un ressort k, position d’équilibre O, élongation x'],
   ['circuit-lc', 'Circuit LC : L = 0,10 H, C = 10 µF'],
+  ['ccm-3-6b', 'Plaque de CCM : tache à 3,6 cm, front à 6,0 cm (Rf inconnu)'],
+  ['maille-cfc', 'Maille cubique à faces centrées : atomes aux sommets et au centre des faces, arête a'],
+  ['chromato-resolution', 'CLHP : deux pics (4,00 et 4,60 min, largeurs 0,40 et 0,50 min), Rs inconnue'],
+  ['goutte-young', 'Goutte sur un solide : γSV = 40, γSL = 16, γLV = 30 mN·m⁻¹, angle θ inconnu'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
