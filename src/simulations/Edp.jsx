@@ -5,7 +5,7 @@ import { Pic } from "../Pictos";
 import * as M from "./edpModele";
 import { SceneDepot } from "./EdpScene";
 import { SvgChargeCarte, SvgBilanCarte, SvgRendementCarte } from "./EdpSchemas";
-import { Chips, Seg, useEtroit } from "./exploAnim";
+import { Chips, Seg, useEtroit, useLecture } from "./exploAnim";
 
 // ====================================================
 // SIM 351 — « Électrodéposition : quantité d’électricité et rendement » (terminale STL, SPCL, Chimie et développement durable : aspects macroscopiques de l’électrolyse).
@@ -21,23 +21,33 @@ const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const lbl = { fontSize: 14, color: KIT.txt, lineHeight: 1.5 };
 const nbs = (v, d = 0) => v.toFixed(d).replace('.', ',');
 const DEF = {
-  depot: { metal: 'ag', I: 1.5, t: 20, frac: 0.6, noms: false }, demi: { metal: 'ni', I: 2, t: 20, frac: 0.5, noms: true }, charge: { metal: 'ni', I: 2, t: 10, frac: 0.4, noms: true },
+  depot: { metal: 'ag', I: 2, t: 20, frac: 0.6, noms: false, temps: true }, demi: { metal: 'ni', I: 2, t: 20, frac: 0.5, noms: true }, charge: { metal: 'ni', I: 2, t: 10, frac: 0.4, noms: true },
   ne: { metal: 'ni', I: 2, t: 20, frac: 0.5, noms: true, lectureT: false }, bilan: { metal: 'ni', I: 2, t: 20, frac: 0.5, noms: true }, masse: { metal: 'ag', I: 1.5, t: 20, frac: 0.7, noms: true },
-  pertes: { metal: 'zn', I: 3, t: 15, frac: 0.5, noms: true, parasite: true }, rendement: { metal: 'zn', I: 3, t: 15, frac: 0.5, noms: true }, fin: { metal: 'ag', I: 2, t: 20, frac: 0.6, noms: true },
+  pertes: { metal: 'zn', I: 3, t: 15, frac: 0.5, noms: true, parasite: true, temps: true }, rendement: { metal: 'zn', I: 3, t: 15, frac: 0.5, noms: true }, fin: { metal: 'ag', I: 2, t: 20, frac: 0.6, noms: true },
 };
+
+const T_MAX = 60, ECH = 5;                                        // minutes simulées ; 1 s d’écran = 5 min
 
 function PanneauEdp({ cfg, complet = false }) {
   const racine = useRef(null), etroit = useEtroit(racine, 560);
-  const [metal, setMetal] = useState(cfg.metal), [I, setI] = useState(cfg.I), [t, setT] = useState(cfg.t), [R, setR] = useState(90);
-  const S = M.METAUX[metal], th = M.mTheo(metal, I, t), obt = th * (complet ? R : 100) / 100;
+  const [metal, setMetal] = useState(cfg.metal), [I, setI] = useState(cfg.I), [R, setR] = useState(90);
+  const avecTemps = complet || !!cfg.temps;
+  const L = useLecture(T_MAX / ECH, avecTemps);
+  const S = M.METAUX[metal], t = avecTemps ? Math.max(0, L.t * ECH) : cfg.t, th = M.mTheo(metal, I, t), obt = th * (complet ? R : 100) / 100;
   return (
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
-      <SceneDepot metal={metal} I={I} tmin={t} frac={complet ? obt / 7 : cfg.frac} parasite={complet ? R < 99 : !!cfg.parasite} etroit={etroit} noms={complet || !!cfg.noms} lectureT={complet || cfg.lectureT !== false}
-        aria={`Une cuve d’électrodéposition contenant une solution de ${S.sel}. Un générateur impose ${nbs(I, 1)} A pendant ${t} minutes et le métal se dépose sur la cathode.`}/>
+      <SceneDepot metal={metal} I={I} tmin={Math.round(t)} frac={avecTemps ? obt / 3 : cfg.frac} parasite={complet ? R < 99 : !!cfg.parasite} anim={!avecTemps || L.joue} etroit={etroit} noms={complet || !!cfg.noms} lectureT={complet || cfg.lectureT !== false} sens={complet || !!cfg.temps}
+        aria={`Une cuve d’électrodéposition contenant une solution de ${S.sel}. Un générateur impose ${nbs(I, 1)} A pendant ${Math.round(t)} minutes et le métal se dépose sur la cathode.`}/>
+      {avecTemps && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
+        {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
+          : <button type="button" onClick={L.demarrer} style={styleBouton(true, '#0369a1')}>{L.fin ? '↻ Rejouer' : '▶ Lancer'}</button>}
+        <label style={{ flex: '1 1 200px', minWidth: 0 }}><span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Durée écoulée : {nbs(t, 0)} min</span>
+          <input type="range" min={0} max={T_MAX / ECH} step={0.05} value={Math.min(L.t, T_MAX / ECH)} aria-label="Durée écoulée" onChange={e => { L.setJoue(false); L.setT(Number(e.target.value)); }} style={{ width: '100%', minHeight: 32, accentColor: MARINE }}/></label>
+        <Seg label="" valeur={L.vit} onChange={L.setVit} options={[[1, '×1'], [2, '×2'], [4, '×4']]}/>
+      </div>}
       {complet && <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>
-        <div><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Métal déposé</div><Seg label="" valeur={metal} onChange={setMetal} options={M.IDS.map(i => [i, M.METAUX[i].nom])}/></div>
+        <div><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Métal déposé</div><Seg label="" valeur={metal} onChange={v => { setMetal(v); L.reset(); }} options={M.IDS.map(i => [i, M.METAUX[i].nom])}/></div>
         <div><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Intensité I</div><Seg label="" valeur={I} onChange={setI} options={[1, 2, 3, 4].map(v => [v, `${v} A`])}/></div>
-        <div><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Durée Δt</div><Seg label="" valeur={t} onChange={setT} options={[10, 20, 30, 45].map(v => [v, `${v} min`])}/></div>
         <div style={{ minWidth: 200, flex: '1 1 220px' }}>
           <label htmlFor="edp-r" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 2 }}><span>Part du courant utile au dépôt</span><span style={{ color: MARINE }}>{R} %</span></label>
           <input id="edp-r" type="range" min={60} max={100} step={1} value={R} onChange={e => setR(Number(e.target.value))} style={{ width: '100%', height: 36, accentColor: MARINE, touchAction: 'pan-y' }}/>
