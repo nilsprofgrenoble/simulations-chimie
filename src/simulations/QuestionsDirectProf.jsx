@@ -517,7 +517,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     const s = await A.creerSeance(classeId, titre.trim() || 'Séance', false, avecCode); setSeance(s); setQuestions([]);   // essai compris : l'étape « Choisir » se fait pour de vrai
     if (!essai) marquerDejaLance();
   });
-  // Séance express : un chapitre, un clic → séance nommée d'après le chapitre, 8 questions variées déjà rangées, prête à ouvrir
+  // Séance express : un chapitre, un clic → séance nommée d'après le chapitre, 5 questions variées déjà rangées, prête à ouvrir
   const lancerExpress = () => agir(async () => {
     const B = BANQUE_DIRECT[chapExpress]; if (!B) return;
     if (!essai) noterEvenement('direct_express');

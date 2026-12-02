@@ -76,7 +76,7 @@ export function SimulationPourEnseignants({ naviguer }) {
       <section className="pe-direct" aria-label="Questions en direct">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
-          <img src={imgDirect} width="720" height="608" loading="lazy" alt="Séance de questions en direct : le professeur ouvre une question, la projection montre peu à peu le nombre de réponses, puis la correction, puis le top 5 de la séance." />
+          <img src={imgDirect} width="720" height="660" loading="lazy" alt="Séance de questions en direct : l’écran du professeur, la question ouverte aux élèves, la projection au tableau, la correction, puis le top 5 de la séance." />
         </picture>
         <div>
           <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec les pseudos choisis par les élèves.</p>
