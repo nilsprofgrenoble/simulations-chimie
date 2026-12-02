@@ -7,7 +7,7 @@ import { decouperTexte } from "./directCalculs";
 //  Les retours à la ligne sont conservés. Aucun HTML n'est interprété (le texte vient du professeur, mais reste du texte).
 // ═══════════════════════════════════════════════════════════════════════════
 // Espaces insécables : un « = », un « : » ou un « ? » ne reste jamais seul en début ou en fin de ligne (« Z =\n11 » est illisible au tableau)
-const collerSignes = t => t.replace(/ ([=≈<>≤≥:;?!%])/g, '\u00a0$1').replace(/([=≈<>≤≥]) /g, '$1\u00a0');
+const collerSignes = t => t.replace(/ ([=≈<>≤≥:;?!%»])/g, '\u00a0$1').replace(/([=≈<>≤≥«]) /g, '$1\u00a0');
 
 export function TexteDirect({ t, style }) {
   return (

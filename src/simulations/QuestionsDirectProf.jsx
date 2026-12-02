@@ -16,7 +16,7 @@ import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction, BravoEssai } from "./DirectRuban";
 import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
-import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
+import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite } from "./direct";
 import { CarteCode, BadgeCode } from "./CodeDirect";
 
@@ -35,21 +35,34 @@ const ETATS = { prete: ['Prête', '#475569', '#e2e8f0'], ouverte: ['Ouverte', '#
 const messageErreur = e => (/direct_(seances|questions|reponses)|PGRST20|404/.test(e?.message || '') ? 'Cette fonction n’est pas encore installée sur le serveur (script supabase/26-questions-direct.sql).' : (e?.message || 'Erreur'));
 
 // ── Histogramme d'un QCM (même rendu sur l'écran du professeur et à la projection) ──
+// Lettre de réponse dans un carré de couleur, comme sur le téléphone de l'élève
+function PastilleLettre({ i, taille, couleur = COULEURS_LETTRES[i % COULEURS_LETTRES.length] }) {
+  return <span style={{ width: taille, height: taille, borderRadius: taille * 0.28, background: couleur, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: taille * 0.56, lineHeight: 1, justifySelf: 'center', flex: 'none' }}>{LETTRES[i]}</span>;
+}
+
 function Histo({ q, comptes, total, marquer, gros }) {
   const max = Math.max(1, ...comptes);
   return (
-    <div role="list" aria-label="Répartition des réponses" style={{ display: 'grid', gap: gros ? 14 : 8 }}>
+    <div role="list" aria-label="Répartition des réponses" style={{ display: 'grid', gap: gros ? 'clamp(6px, 1.2vh, 12px)' : 8 }}>
       {q.choix.map((c, i) => {
         const bon = marquer && i === q.bonne;
+        // Avant la correction : chaque barre a la couleur de sa lettre. Après : la bonne en vert, les autres en gris.
+        const teinte = bon ? VERT : marquer ? '#94a3b8' : COULEURS_LETTRES[i % COULEURS_LETTRES.length];
+        const barre = <div style={{ flex: 1, minWidth: 0, height: gros ? 'clamp(22px, 3.4vh, 34px)' : 16, background: '#f1f5f9', borderRadius: 8 }}><div style={{ height: '100%', width: `${(comptes[i] / (gros ? Math.max(1, total) : max)) * 100}%`, minWidth: comptes[i] ? 6 : 0, background: teinte, borderRadius: 8, transition: 'width .4s' }} /></div>;
+        const nombre = <span style={{ fontWeight: 800, fontSize: gros ? 'clamp(18px, min(2.2vw, 3.8vh), 30px)' : 14, flex: 'none', whiteSpace: 'nowrap', minWidth: gros ? '5.6em' : 80, textAlign: 'right' }}>{comptes[i]}{total ? ` (${Math.round((100 * comptes[i]) / total)} %)` : ''}</span>;
+        // Au tableau : une ligne par réponse (lettre, texte, barre, nombre) pour que tout tienne sur l'écran avec la correction
+        if (gros) return (
+          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr) minmax(0, 1.25fr) auto', gap: 'clamp(10px, 1.4vw, 18px)', alignItems: 'center', padding: 'clamp(2px, 0.6vh, 6px) 12px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
+            <PastilleLettre i={i} taille={44} couleur={teinte} />
+            <div style={{ fontSize: 'clamp(18px, min(2.2vw, 3.8vh), 30px)', lineHeight: 1.2 }}><TexteDirect t={c} />{bon && <b style={{ display: 'block', color: VERT, fontSize: '0.75em' }}>✓ Bonne réponse</b>}</div>
+            {barre}{nombre}
+          </div>);
         return (
-          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: `${gros ? 56 : 34}px 1fr`, gap: 10, alignItems: 'center', padding: gros ? '8px 10px' : '4px 6px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
-            <b style={{ fontSize: gros ? 34 : 18, textAlign: 'center', color: bon ? VERT : GRIS }}>{LETTRES[i]}</b>
+          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '34px 1fr', gap: 10, alignItems: 'center', padding: '4px 6px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
+            <PastilleLettre i={i} taille={26} couleur={teinte} />
             <div>
-              <div style={{ fontSize: gros ? 26 : 15, marginBottom: 4 }}><TexteDirect t={c} />{bon && <b style={{ color: VERT, marginLeft: 12, fontSize: gros ? 24 : 13.5 }}>✓ Bonne réponse</b>}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ flex: 1, minWidth: 0 }}><div style={{ height: gros ? 30 : 16, width: `${(comptes[i] / max) * 100}%`, minWidth: comptes[i] ? 6 : 0, background: bon ? VERT : ACCENT, borderRadius: 8, transition: 'width .4s' }} /></div>
-                <span style={{ fontWeight: 800, fontSize: gros ? 26 : 14, flex: 'none', whiteSpace: 'nowrap', minWidth: gros ? 150 : 80 }}>{comptes[i]}{total ? ` (${Math.round((100 * comptes[i]) / total)} %)` : ''}</span>
-              </div>
+              <div style={{ fontSize: 15, marginBottom: 4 }}><TexteDirect t={c} />{bon && <b style={{ color: VERT, marginLeft: 12, fontSize: 13.5 }}>✓ Bonne réponse</b>}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{barre}{nombre}</div>
             </div>
           </div>);
       })}
@@ -99,6 +112,22 @@ function bip() {
   try { const C = window.AudioContext || window.webkitAudioContext, c = new C(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = 0.15; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.5); setTimeout(() => c.close(), 800); } catch { /* son indisponible : sans importance */ }
 }
 
+// Réponses du QCM au tableau. Couleur de chaque lettre = celle du téléphone de l'élève.
+// Sans schéma : grille 2 × 2 si les réponses sont courtes, sinon une colonne. Avec schéma : une colonne compacte sous le schéma.
+function ChoixProjection({ q, colonne }) {
+  const grille = !colonne && q.choix.length === 4 && q.choix.every(c => String(c).length <= 34 && !String(c).includes('\n'));
+  return (
+    <div data-choix-projection={colonne ? 'colonne' : grille ? 'grille' : 'liste'} style={{ display: 'grid', gridTemplateColumns: grille ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: colonne ? 'clamp(6px, 1vh, 12px)' : 'clamp(10px, 1.4vw, 18px)' }}>
+      {q.choix.map((c, i) => {
+        const coul = COULEURS_LETTRES[i % COULEURS_LETTRES.length];
+        return (
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: colonne ? 12 : 'clamp(12px, 1.4vw, 20px)', lineHeight: 1.25, fontSize: colonne ? 'clamp(17px, min(2vw, 3.6vh), 28px)' : 'clamp(20px, min(3vw, 4.8vh), 40px)', padding: colonne ? 'clamp(4px, 0.8vh, 10px) 12px' : grille ? 'clamp(10px, 1.8vh, 20px) 18px' : '8px 16px', border: `3px solid ${coul}40`, borderRadius: colonne ? 14 : 18, background: `linear-gradient(90deg, ${coul}14, #ffffff 60%)` }}>
+            <PastilleLettre i={i} taille={colonne ? 36 : 56} /><span style={{ minWidth: 0 }}><TexteDirect t={c} /></span>
+          </div>);
+      })}
+    </div>);
+}
+
 // ── Projection : plein écran, anonyme ──
 function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur, onDonnee, code }) {
   const [masque, setMasque] = useState(false), [maintenant, setMaintenant] = useState(() => Date.now());
@@ -140,28 +169,23 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
           const contenu = <><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</>;
           const reserve = restant !== null ? 'clamp(120px, 16vw, 260px)' : 0;
           return q.figure
-            ? <div style={{ fontSize: 'clamp(22px, 2.7vw, 40px)', fontWeight: 800, lineHeight: 1.3, paddingRight: reserve }}>{contenu}</div>
-            : <CarteEnonce taille="clamp(24px, min(3.6vw, 6.2vh), 52px)" droite={reserve}>{contenu}</CarteEnonce>;
+            ? <div style={{ fontSize: 'clamp(20px, min(2.7vw, 4.3vh), 40px)', fontWeight: 800, lineHeight: 1.28, paddingRight: reserve }}>{contenu}</div>
+            : <CarteEnonce taille={resultats ? 'clamp(22px, min(2.8vw, 4.8vh), 44px)' : 'clamp(24px, min(3.6vw, 6.2vh), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
         })()}
-        {q.figure && <FigureDirect cle={q.figure} largeurMax={620} />}
+        {/* Avec un schéma : les réponses vont sous le schéma (colonne de droite), là où il reste de la place */}
+        {q.figure && <div style={{ display: 'grid', gap: 'clamp(10px, 1.6vh, 18px)' }}><FigureDirect cle={q.figure} largeurMax={620} />{q.type === 'qcm' && !resultats && <ChoixProjection q={q} colonne />}</div>}
       </div>
-      {q.type === 'qcm' && !resultats && (
-        <div style={{ display: 'grid', gap: 14 }}>
-          {q.choix.map((c, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, lineHeight: 1.3, fontSize: q.figure ? 'clamp(20px, 2.4vw, 32px)' : 'clamp(20px, min(3vw, 4.8vh), 40px)', padding: '8px 16px', border: '3px solid #cbd5e1', borderRadius: 18 }}>
-              <b style={{ color: ACCENT, fontSize: '1.2em', textAlign: 'center' }}>{LETTRES[i]}</b><span><TexteDirect t={c} /></span>
-            </div>))}
-        </div>)}
+      {q.type === 'qcm' && !resultats && !q.figure && <ChoixProjection q={q} />}
       {q.type === 'num' && !resultats && <CaseReponse unite={q.unite} />}
       {q.etat === 'ouverte' && (
         <div aria-live="polite">
           <div style={{ fontSize: 'clamp(24px, 3vw, 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
           <div style={{ height: 22, background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
         </div>)}
-      {resultats && q.type === 'qcm' && <Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros />}
+      {resultats && q.type === 'qcm' && <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(1.5vw, 2.6vh), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div>}
+      {resultats && q.type === 'num' && <div style={{ fontSize: 'clamp(15px, min(1.5vw, 2.6vh), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>}
       {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
-      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', background: '#f1f5f9', borderRadius: 16, padding: '16px 22px' }}><CorrectionDirect t={q.explication} /></div>}
-      {resultats && <div style={{ fontSize: 'clamp(18px, 2vw, 26px)', color: GRIS }}>{n} réponse{n > 1 ? 's' : ''}</div>}
+      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(17px, min(2.4vw, 3.5vh), 32px)', lineHeight: 1.35, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(6px, 1.2vh, 16px) 22px' }}><CorrectionDirect t={q.explication} /></div>}
       {masque
         ? <button type="button" onClick={() => setMasque(false)} aria-label="Afficher les commandes" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 3001, ...styleBouton(false, GRIS), opacity: 0.6, padding: '6px 12px' }}>⋯</button>
         : (
