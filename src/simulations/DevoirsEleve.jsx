@@ -1,4 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
+import { useRetourOnglet } from "../retourOnglet";
 import { useState, useEffect, useMemo } from "react";
 import { rest } from "../serveur";
 import { catalogueDevoirs } from "./catalogue";
@@ -101,15 +102,16 @@ function CarteDevoirPasAPas({ d, a, par, naviguer, maintenant, lignes }) {
 // devoirsApercu : liste fictive (aperçu élève du professeur) : rien n'est lu sur le serveur.
 // Les devoirs de l'élève (null pendant le chargement) ; devoirsApercu : liste fictive, rien n'est lu sur le serveur
 export function useDevoirs(devoirsApercu) {
-  const [devoirs, setDevoirs] = useState(devoirsApercu ?? null);
+  const [devoirs, setDevoirs] = useState(devoirsApercu ?? null), [relire, setRelire] = useState(0);
   useEffect(() => {
     if (devoirsApercu) return undefined;
     let vivant = true;
     rest('devoirs?select=id,titre,cles,echeance,cree_le&order=cree_le.desc')
       .then(d => { if (vivant) setDevoirs(Array.isArray(d) ? d : []); })
-      .catch(() => { if (vivant) setDevoirs([]); });          // SQL pas encore appliqué, réseau coupé… : on n'affiche rien
+      .catch(() => { if (vivant) setDevoirs(l => l ?? []); });          // SQL pas encore appliqué, réseau coupé… : on n'affiche rien
     return () => { vivant = false; };
-  }, [devoirsApercu]);
+  }, [devoirsApercu, relire]);
+  useRetourOnglet(() => setRelire(n => n + 1), !devoirsApercu);
   return devoirs;
 }
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { COURS } from "../grapheurClasse";
 import { dateHeure, enRetard, etatDevoirEleve } from "../devoirsClasse";
 import { Pic } from "../Pictos";
+import { useRetourOnglet } from "../retourOnglet";
 import { avancement } from "../devoirs";
 
 // Devoirs de TP (documents à compléter, copies, travail en binôme) donnés depuis « Mes classes ».
@@ -11,13 +12,14 @@ export const LIBELLE_TP = { afaire: 'À faire', renvoye: 'Renvoyé pour correcti
 
 // Les devoirs de TP de l'élève (null pendant le chargement) ; apercu : liste fictive (aperçu du professeur)
 export function useDevoirsTP(apercu) {
-  const [liste, setListe] = useState(apercu ?? null);
+  const [liste, setListe] = useState(apercu ?? null), [relire, setRelire] = useState(0);
   useEffect(() => {
     if (apercu) return undefined;
     let vivant = true;
-    Promise.resolve(COURS.mesDevoirs()).then(d => { if (vivant) setListe(Array.isArray(d) ? d : []); }).catch(() => { if (vivant) setListe([]); });
+    Promise.resolve(COURS.mesDevoirs()).then(d => { if (vivant) setListe(Array.isArray(d) ? d : []); }).catch(() => { if (vivant) setListe(l => l ?? []); });
     return () => { vivant = false; };
-  }, [apercu]);
+  }, [apercu, relire]);
+  useRetourOnglet(() => setRelire(n => n + 1), !apercu);
   return liste;
 }
 
