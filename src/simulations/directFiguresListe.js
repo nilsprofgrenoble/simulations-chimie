@@ -104,6 +104,10 @@ export const FIGURES_DIRECT = [
   ['looping-chariot', 'Looping de rayon R, chariot lâché d’une hauteur h (sans valeurs)'],
   ['evaporateur-bilan', 'Évaporateur : 2 000 kg·h⁻¹ à 8 % en entrée, sortie à 20 %, débits inconnus'],
   ['solubilite-nh4cl', 'Solubilité NH₄Cl : 37,2 g à 20 °C, 45,8 g à 40 °C, 55,2 g à 60 °C'],
+  ['stokes-goutte', 'Goutte d’huile r = 5,0 µm (900 kg·m⁻³) dans l’eau (1 000 kg·m⁻³, 1,0×10⁻³ Pa·s), vitesse inconnue'],
+  ['coalescence-8', 'Huit gouttes de 2,0 µm fusionnent en une goutte de diamètre inconnu'],
+  ['film-humide-sec', 'Film humide de 120 µm, extrait sec volumique 45 %, épaisseur sèche inconnue'],
+  ['source-distance', 'Source ponctuelle, observateur à la distance d puis 2d'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
