@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { API, COURS, MODES } from "../grapheurClasse";
+import { avertissementsRendu } from "../controleRendu";
 import { useSession, estEleve } from "../serveur";
 import { etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton } from "../commun";
@@ -73,9 +74,24 @@ export function BandeauCours({ meta, statut }) {
   const st = etatDevoirEleve(ligne), [libelle, couleur] = ETAT_COURS[st], retard = enRetard(ligne) && st !== 'corrige';
   const repondu = c.retour_le && c.rendu_le && new Date(c.retour_le) >= new Date(c.rendu_le);
   const agir = async v => { setErreur(''); setOccupe(true); try { await COURS.rendre(c.devoir, v); setFait({ base: c.rendu_le || null, v }); } catch (e) { setErreur(e.message || 'Action impossible pour le moment.'); } setOccupe(false); };
+  // Avant de rendre : on regarde le compte rendu (figures, texte, données modifiées) et on prévient l'élève, sans l'empêcher de rendre
+  const [controle, setControle] = useState(null);   // null | 'cours' (vérification) | { avert: [...] }
+  const preparerRendu = async () => {
+    setErreur(''); setControle('cours');
+    try {
+      const liste = await COURS.mesDevoirs();
+      const dv = (Array.isArray(liste) ? liste : []).find(x => x.id === c.devoir);
+      const cr = dv && (dv.docs || []).find(x => x.outil === 'texte' && x.mode !== 'lecture' && x.copie);
+      if (!cr) { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); return; }
+      const lu = await API.lire(cr.copie);
+      const maj = {};
+      for (const o of ['tableur', 'grapheur']) for (const d of ((await API.documents(o).catch(() => [])) || [])) maj[d.id] = { maj: Date.parse(d.maj), titre: d.titre };
+      setControle({ avert: avertissementsRendu(lu && lu.etat, maj) });
+    } catch { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }
+  };
   const mode = MODES[c.mode];
   return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="TP">
-    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> TP : {c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
+    <div className="gr-devoir-ligne"><b><Pic n="pencil"/> {/^TP\b/i.test(c.titre) ? '' : 'TP : '}{c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
       {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}</div>
     {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
     {eleve && <NavigationTP meta={meta}/>}
@@ -93,7 +109,17 @@ export function BandeauCours({ meta, statut }) {
           <span className="gr-note"><Pic n="ok"/> TP rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
           {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
         </>
-        : <button disabled={occupe || statut !== 'ok'} onClick={() => { if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }} style={stylePetitBouton(true, '#15803d')}>{statut === 'ok' ? <><Pic n="upload"/>Rendre le TP</> : 'Enregistrement en cours…'}</button>}
+        : controle && controle !== 'cours'
+          ? <div className="gr-controle-rendu" role="alertdialog" aria-label="Avant de rendre le TP" data-controle-rendu>
+            {controle.avert.length === 0
+              ? <div><b><Pic n="ok"/> Tout semble en ordre.</b> Rendre le TP ? Vos copies passeront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).</div>
+              : <div><b><Pic n="warn"/> Avant de rendre, vérifiez :</b><ul>{controle.avert.map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul></div>}
+            <div className="gr-ligne-btn">
+              <button type="button" disabled={occupe} onClick={() => { setControle(null); agir(true); }} style={stylePetitBouton(controle.avert.length === 0, controle.avert.length ? '#b45309' : '#15803d')} data-rendre-confirme>{controle.avert.length ? 'Rendre quand même' : 'Oui, rendre le TP'}</button>
+              <button type="button" onClick={() => setControle(null)} style={stylePetitBouton(controle.avert.length > 0, '#0b4f94')} data-rendre-annule>{controle.avert.length ? 'Je corrige d’abord' : 'Pas encore'}</button>
+            </div>
+          </div>
+          : <button disabled={occupe || statut !== 'ok' || controle === 'cours'} onClick={preparerRendu} data-rendre-tp style={stylePetitBouton(true, '#15803d')}>{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre le TP</>}</button>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;

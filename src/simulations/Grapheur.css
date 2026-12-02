@@ -203,3 +203,7 @@
 .md-nouveau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; font: 14px/1.4 Inter, system-ui, sans-serif; color: #0c1a2e; }
 .md-nouveau-bt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid #15803d; background: #fff; color: #15803d; font: 800 14px Inter, sans-serif; cursor: pointer; }
 .md-nouveau-bt:hover { background: #f0fdf4; }
+
+.gr-controle-rendu { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; background: #fffbeb; border: 1.5px solid #f5a31a; color: #3a2500; font: 14px/1.45 Inter, system-ui, sans-serif; }
+.gr-controle-rendu ul { margin: 6px 0 0 20px; padding: 0; }
+.gr-controle-rendu li { margin: 3px 0; }
