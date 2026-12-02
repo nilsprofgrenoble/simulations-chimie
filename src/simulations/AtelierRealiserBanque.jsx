@@ -3311,6 +3311,41 @@ function genNumRetard() {
   filtrer([q1, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['v = frac(d|τ) avec τ en secondes ; dans un câble, v < c.', 'Le retard est proportionnel à la longueur du câble.'] };
 }
+function genPorAccord() {
+  const L = tire([180, 220, 270, 330, 390]), Cp = tire([100, 120, 150, 180, 220]), fs = tire([700, 810, 900, 1000, 1100]);
+  const f0 = RFC_PORF0(L, Cp), Cs = 1 / (4 * Math.PI * Math.PI * fs * fs * 1e6 * L * 1e-6) * 1e12;
+  const intro = `Un récepteur radio utilise un circuit RLC série dont la bobine a pour inductance L = ${L} µH. Le condensateur réglé à C = ${Cp} pF accorde le circuit sur une station.`;
+  const q1 = { id: 'a0', type: 'num', q: <>Calculez la <b>fréquence d’accord f<sub>0</sub></b>, en kHz (3 chiffres significatifs).</>, unite: 'kHz', vrai: f0, tolRel: 0.02, csMin: 3,
+    aide: 'f0 = frac(1|2π √(LC)) avec L en H et C en F (1 µH = 10⁻⁶ H ; 1 pF = 10⁻¹² F).',
+    pieges: [[f0 * 2 * Math.PI, 'Vous avez oublié de diviser par 2π : 1 / √(LC) est une pulsation (rad/s).'], [f0 * 1000, 'C’est la valeur en Hz : on demande des kHz (÷ 1 000).']],
+    expl: <>f<sub>0</sub> = <Frac haut={<>1</>} bas={<>2π √(LC)</>} /> = <b>{FM.nbf(f0, 0)}{NB}kHz</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Quelle <b>capacité</b> faut-il régler pour accorder le circuit sur une station à {fs} kHz, en pF (3 chiffres significatifs) ?</>, unite: 'pF', vrai: Cs, tolRel: 0.03, csMin: 3,
+    aide: 'C = frac(1|4π² f² L) : f en Hz, L en H, puis C en pF.',
+    pieges: [[Cs * 2 * Math.PI, 'Il manque un facteur 2π de trop ou en moins : C = 1 / (4π² f² L).'], [Cs / 1000, 'Vérifiez les puissances de 10 : C en farads vaut 10⁻¹², d’où des pF.']],
+    expl: <>C = <Frac haut={<>1</>} bas={<>4π² f² L</>} /> = <b>{FM.nbf(Cs, 0)}{NB}pF</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['f0 = frac(1|2π √(LC)) ; C = frac(1|4π² f² L) pour accorder sur la fréquence f.', 'Plus C est petit, plus f0 est grand.'] };
+}
+function genPorSelectivite() {
+  const f0 = tire([810, 900, 1008, 1215]), Q = tire([50, 80, 100, 150]), ecart = tire([15, 20, 25, 30]), fm = tire([2.5, 3, 4]), fb = f0 + ecart;
+  const x = fb / f0 - f0 / fb, h = 1 / Math.sqrt(1 + Q * Q * x * x), df = f0 / Q, Qmax = f0 / (2 * fm);
+  const intro = `Un circuit accordé sur la station f0 = ${f0} kHz a un facteur de qualité Q = ${Q}. Une station voisine émet à ${fb} kHz. Le message de la station reçue va jusqu’à f(m) = ${FM.nbf(fm, 1)} kHz (le signal modulé en amplitude occupe donc 2 f(m)).`;
+  const q1 = { id: 's0', type: 'num', q: <>Quelle est la <b>bande passante</b> du circuit, en kHz (2 chiffres significatifs) ?</>, unite: 'kHz', vrai: df, tolRel: 0.04, csMin: 2,
+    aide: 'Δf = frac(f0|Q).',
+    pieges: [[f0 * Q, 'Vous avez multiplié f0 par Q : la bande est f0 divisée par Q.'], [df * 1000, 'C’est la valeur en Hz : on demande des kHz.']],
+    expl: <>Δf = <Frac haut={<>f<sub>0</sub></>} bas={<>Q</>} /> = <Frac haut={<>{f0}</>} bas={<>{Q}</>} /> = <b>{FM.nbf(df, 1)}{NB}kHz</b>.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Quel est le rapport <b>H</b> entre l’amplitude de la station voisine et celle de la station reçue (2 chiffres significatifs) ?</>, unite: '', vrai: h, tolRel: 0.05, csMin: 2,
+    aide: 'H = frac(1|√(1 + Q² x²)) avec x = frac(f|f0) − frac(f0|f) et f la fréquence de la voisine (cinq décimales pour x).',
+    pieges: [[1 / (1 + Q * Q * x * x), 'Il manque la racine carrée au dénominateur.'], [1 / (Q * Math.abs(x)), 'Vous avez oublié le « 1 + » sous la racine.']],
+    expl: <>x = {FM.nbf(x, 4)} ; H = <Frac haut={<>1</>} bas={<>√(1 + {Q}² × {FM.nbf(x, 4)}²)</>} /> = <b>{FM.nbf(h, 2)}</b>.</> };
+  const q3 = { id: 's2', type: 'num', q: <>Quelle valeur <b>maximale de Q</b> garde la bande passante au moins égale à la largeur du signal (2 chiffres significatifs) ?</>, unite: '', vrai: Qmax, tolRel: 0.03, csMin: 2,
+    aide: 'Δf = f0 / Q ≥ 2 f(m), donc Q ≤ f0 / (2 f(m)).',
+    pieges: [[f0 / fm, 'Vous avez oublié le facteur 2 : la largeur du signal est 2 f(m).'], [f0 / (4 * fm), 'Vous avez pris 4 f(m) : la largeur du signal est 2 f(m).']],
+    expl: <>Q ≤ <Frac haut={<>f<sub>0</sub></>} bas={<>2 f<sub>m</sub></>} /> = <Frac haut={<>{f0}</>} bas={<>2 × {FM.nbf(fm, 1)}</>} /> = <b>{FM.nbf(Qmax, 0)}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Δf = frac(f0|Q) ; plus Q est grand, plus la bande est étroite.', 'Il faut Δf ≥ 2 f(m) pour ne pas déformer le message.'] };
+}
+const RFC_PORF0 = (L, Cp) => 1 / (2 * Math.PI * Math.sqrt(L * 1e-6 * Cp * 1e-12)) / 1e3;
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7831,6 +7866,8 @@ export const FAMILLES = [
   { id: 'att-guide', groupe: 'Formules', titre: 'Câble : atténuation, atténuation linéique et câbles en série (terminale STL)', gen: genAttGuide, domaine: 'Atténuation : propagation libre et guidée' },
   { id: 'num-debit', groupe: 'Formules', titre: 'Fichier et débit : nombre de bits, durée du transfert et débit minimal (terminale STL)', gen: genNumDebit, domaine: 'Signal numérique et débit binaire' },
   { id: 'num-retard', groupe: 'Formules', titre: 'Impulsion dans un câble : célérité, rapport à c et retard (terminale STL)', gen: genNumRetard, domaine: 'Signal numérique et débit binaire' },
+  { id: 'por-accord', groupe: 'Formules', titre: 'Circuit accordé : fréquence d’accord et capacité pour une station (terminale STL)', gen: genPorAccord, domaine: 'Porteuse et sélection d’une station' },
+  { id: 'por-selectivite', groupe: 'Formules', titre: 'Sélectivité : bande passante, station voisine et facteur de qualité maximal (terminale STL)', gen: genPorSelectivite, domaine: 'Porteuse et sélection d’une station' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
