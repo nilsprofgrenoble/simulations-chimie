@@ -7,8 +7,11 @@
 import { BANQUE_DIRECT, versQuestion } from './directBanque.js';
 import { estJuste } from './directCalculs.js';
 
-export const NB_ELEVES_ESSAI = 12;
-export const ELEVES_FICTIFS = Array.from({ length: NB_ELEVES_ESSAI }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `eleve${String(i + 1).padStart(2, '0')}` }));
+// Taille de la classe fictive : par défaut une vraie classe (30) ; l'enseignant la règle avant de lancer (un enseignant de 36 élèves doit retrouver sa situation)
+export const NB_ELEVES_ESSAI = 30;
+export const TAILLES_CLASSE_ESSAI = [12, 24, 30, 36];
+export const elevesFictifs = (n = NB_ELEVES_ESSAI) => Array.from({ length: n }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `eleve${String(i + 1).padStart(2, '0')}` }));
+export const ELEVES_FICTIFS = elevesFictifs();
 
 // Trois questions qualitatives faciles (banque 2GT), sans schéma ni calcul : de quoi parcourir tout le déroulé en 2 minutes.
 // L'enseignant les pioche lui-même à l'étape « Choisir » : la banque de l'essai est limitée à ces trois questions.
@@ -22,18 +25,22 @@ export const questionsEssai = () => {
 // Pseudos fictifs du classement final (indices dans les listes du site) ; l'élève n° 3 reste « Élève anonyme », comme en vrai quand le pseudo n'est pas visible
 const PSEUDOS = [[0, 0], [5, 5], null, [9, 9], [11, 11], [19, 19], [3, 7], [7, 2], [2, 12], [13, 4], [6, 15], [8, 1]];
 
-export function creerApiEssai({ alea = Math.random } = {}) {
+// Pseudos des 12 premiers élèves : choisis à la main ; au-delà : tirés à pas fixe dans les listes du site (156 adjectifs, 164 noms)
+const pseudoFictif = i => (i < PSEUDOS.length ? PSEUDOS[i] : [(i * 13 + 7) % 150, (i * 17 + 11) % 160]);
+
+export function creerApiEssai({ alea = Math.random, nb = NB_ELEVES_ESSAI } = {}) {
+  const eleves = elevesFictifs(nb);
   let seance = null, ordreMaj = 1;
   const questions = [], reponses = new Map(), minuteurs = new Map();
   const horloge = () => ordreMaj++;
   const copie = q => ({ ...q });
   const arreterQuestion = qid => { (minuteurs.get(qid) || []).forEach(clearTimeout); minuteurs.delete(qid); };
 
-  // Les élèves fictifs répondent entre 0,6 s et 7 s après l'ouverture ; environ 2 sur 3 donnent la bonne réponse
+  // Les élèves fictifs (30 par défaut) répondent entre 0,6 s et 7 s après l'ouverture ; environ 2 sur 3 donnent la bonne réponse
   const lancerReponses = q => {
     const deja = reponses.get(q.id) || [];
     reponses.set(q.id, deja);
-    const reste = ELEVES_FICTIFS.filter(e => !deja.some(r => r.user_id === e.user_id));
+    const reste = eleves.filter(e => !deja.some(r => r.user_id === e.user_id));
     const probaJuste = 0.55 + alea() * 0.25;
     arreterQuestion(q.id);
     minuteurs.set(q.id, reste.map(e => setTimeout(() => {
@@ -73,7 +80,7 @@ export function creerApiEssai({ alea = Math.random } = {}) {
     reponsesDe: async qid => (reponses.get(qid) || []).map(({ user_id, choix, valeur, maj }) => ({ user_id, choix, valeur, maj })),
     // Même forme que la fonction du serveur : rang, pseudo (adj, nom), nombre de bonnes réponses, temps cumulé sur les bonnes réponses
     classementDe: async () => {
-      const lignes = ELEVES_FICTIFS.map((e, i) => {
+      const lignes = eleves.map((e, i) => {
         let nb_justes = 0, temps = 0, nb_questions = 0;
         for (const q of questions) {
           const r = (reponses.get(q.id) || []).find(x => x.user_id === e.user_id);
@@ -83,7 +90,7 @@ export function creerApiEssai({ alea = Math.random } = {}) {
         }
         return { i, nb_justes, nb_questions, temps: Math.round(temps * 10) / 10 };
       }).filter(l => l.nb_questions > 0).sort((a, b) => b.nb_justes - a.nb_justes || a.temps - b.temps).slice(0, 5);
-      return lignes.map((l, k) => ({ rang: k + 1, adj: PSEUDOS[l.i] ? PSEUDOS[l.i][0] : null, nom: PSEUDOS[l.i] ? PSEUDOS[l.i][1] : null, nb_justes: l.nb_justes, nb_questions: questions.length, temps: l.temps }));
+      return lignes.map((l, k) => ({ rang: k + 1, adj: pseudoFictif(l.i) ? pseudoFictif(l.i)[0] : null, nom: pseudoFictif(l.i) ? pseudoFictif(l.i)[1] : null, nb_justes: l.nb_justes, nb_questions: questions.length, temps: l.temps }));
     },
     arreter: () => { for (const qid of [...minuteurs.keys()]) arreterQuestion(qid); },
   };

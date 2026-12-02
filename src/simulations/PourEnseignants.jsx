@@ -80,7 +80,7 @@ export function SimulationPourEnseignants({ naviguer }) {
         </picture>
         <div>
           <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec les pseudos choisis par les élèves.</p>
-          <p>Pour une vraie séance, vos élèves se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours). <b>Pour voir comment ça se passe, essayez tout de suite, sans compte :</b> douze élèves fictifs répondent, rien n’est enregistré.</p>
+          <p>Pour une vraie séance, vos élèves se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours). <b>Pour voir comment ça se passe, essayez tout de suite, sans compte :</b> une classe fictive (la taille de la vôtre, au choix) répond, rien n’est enregistré.</p>
           <a className="ap-bouton" {...lienEssai}>Essayer une séance (2 minutes)</a>
         </div>
       </section>

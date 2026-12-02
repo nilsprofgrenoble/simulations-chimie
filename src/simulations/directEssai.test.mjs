@@ -1,6 +1,6 @@
 // Test de la séance d'essai des questions en direct : node src/simulations/directEssai.test.mjs
 import assert from 'node:assert/strict';
-import { creerApiEssai, questionsEssai, ELEVES_FICTIFS, NB_ELEVES_ESSAI } from './directEssai.js';
+import { creerApiEssai, questionsEssai, ELEVES_FICTIFS, NB_ELEVES_ESSAI, elevesFictifs, TAILLES_CLASSE_ESSAI } from './directEssai.js';
 import { etapeDirect, pointDeSeance, consigneBarre, ETAPES_DIRECT } from './directEtapes.js';
 
 // les trois questions d'essai existent, sont des QCM sans schéma et ont une bonne réponse valide
@@ -53,4 +53,18 @@ await api.terminerSeance(s.id);
 assert.equal(await api.seanceActive(), null);
 assert.equal(ELEVES_FICTIFS.length, NB_ELEVES_ESSAI);
 api.arreter();
+
+// taille de classe réglable : 36 élèves répondent tous, les pseudos du classement restent dans les listes du site (156 adjectifs, 164 noms)
+assert.deepEqual(TAILLES_CLASSE_ESSAI, [12, 24, 30, 36]);
+assert.equal(NB_ELEVES_ESSAI, 30);
+assert.equal(elevesFictifs(36).length, 36); assert.equal(new Set(elevesFictifs(36).map(e => e.identifiant)).size, 36);
+const grande = creerApiEssai({ alea: () => 0.3, nb: 36 });
+const sg = await grande.creerSeance('c', 'Grande classe');
+await grande.ajouterQuestion(sg.id, { ...qs[0], ordre: 1 });
+const [qg] = await grande.questionsDe(sg.id);
+await grande.majQuestion(qg.id, { etat: 'ouverte' });
+await new Promise(r => setTimeout(r, 3500));
+assert.equal((await grande.reponsesDe(qg.id)).length, 36);
+for (const l of await grande.classementDe(sg.id)) assert.ok(l.adj === null || (l.adj >= 0 && l.adj < 156 && l.nom >= 0 && l.nom < 164));
+grande.arreter();
 console.log('directEssai : OK');
