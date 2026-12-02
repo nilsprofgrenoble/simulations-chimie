@@ -9,6 +9,8 @@ import { Pic } from "../Pictos";
 //  Règles et hypothèses : voir ../reprise.js.
 // ═══════════════════════════════════════════════════════════════════════════
 const ROSE = '#0b4f94';
+// Titre de devoir limité à 80 caractères, coupé sur un mot
+const titreCourt = t => (t.length <= 80 ? t : `${t.slice(0, 79).replace(/\s+\S*$/, '')}…`);
 const PERIODES = [[7, '7 derniers jours'], [30, '30 derniers jours'], [null, 'Toute l’année']];
 
 export function AReprendreProf({ eleves, lignes, naviguer, onDevoir }) {
@@ -45,7 +47,7 @@ export function AReprendreProf({ eleves, lignes, naviguer, onDevoir }) {
             {puce(qui.bloque.length, '#fee2e2', '#991b1b')}{puce(qui.correction.length, '#fef9c3', '#854d0e')}{puce(qui.essais.length, '#e0e7ff', '#3730a3')}
           </div>
           {onDevoir && (
-            <button onClick={() => onDevoir({ titre: `À retravailler : ${item.titre}`.slice(0, 80), cles: [item.cle], eleves: [...qui.bloque, ...qui.correction, ...qui.essais].map(x => idDe.get(x)).filter(Boolean) })}
+            <button data-donner-reprise onClick={() => onDevoir({ titre: titreCourt(`À retravailler : ${item.titre}`), cles: [item.cle], eleves: [...qui.bloque, ...qui.correction, ...qui.essais].map(x => idDe.get(x)).filter(Boolean) })}
               style={{ cursor: 'pointer', font: 'inherit', fontSize: 13, fontWeight: 700, padding: '5px 11px', borderRadius: 8, border: `1px solid ${ROSE}`, background: '#eaf2fb', color: ROSE, margin: '2px 0 6px' }}>
               <Pic n="pin"/>Donner cet exercice en devoir à ces {nbDiff} élèves
             </button>)}
