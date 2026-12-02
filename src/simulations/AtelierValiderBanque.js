@@ -31,6 +31,7 @@ import { TUY_VAL } from './tuyExos.js';
 import { RAY_VAL } from './rayExos.js';
 import { PHM_VAL } from './phmExos.js';
 import { ECL_VAL } from './eclExos.js';
+import { OEM_VAL } from './oemExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5261,6 +5262,7 @@ export const PLAUSIBLES = [
   ...RAY_VAL,
   ...PHM_VAL,
   ...ECL_VAL,
+  ...OEM_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

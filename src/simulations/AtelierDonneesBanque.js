@@ -33,6 +33,7 @@ import { TUY_SAPP } from './tuyExos.js';
 import { RAY_SAPP } from './rayExos.js';
 import { PHM_SAPP } from './phmExos.js';
 import { ECL_SAPP } from './eclExos.js';
+import { OEM_SAPP } from './oemExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5671,6 +5672,7 @@ export const ENONCES = [
   ...RAY_SAPP,
   ...PHM_SAPP,
   ...ECL_SAPP,
+  ...OEM_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,
