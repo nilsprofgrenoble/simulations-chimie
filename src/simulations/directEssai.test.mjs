@@ -7,7 +7,7 @@ import { etapeDirect, pointDeSeance, consigneBarre, ETAPES_DIRECT } from './dire
 // les trois questions d'essai existent, sont des QCM sans schéma et ont une bonne réponse valide
 const qs = questionsEssai();
 // tout autre chapitre : de 1 à 3 questions de ce chapitre
-for (const id of Object.keys(BANQUE_DIRECT)) { const l = questionsEssai(id); assert.ok(l.length >= 1 && l.length <= 3, id); }
+for (const id of Object.keys(BANQUE_DIRECT)) { const l = questionsEssai(id); assert.equal(l.length, 3, id); assert.equal(new Set(l.map(q => q.enonce)).size, 3, 'doublon ' + id); assert.deepEqual(l.map(q => q.id), questionsEssai(id).map(q => q.id), 'déterministe ' + id); }
 assert.equal(qs.length, 3);
 for (const q of qs) { assert.equal(q.type, 'qcm'); assert.ok(!q.figure); assert.ok(q.bonne >= 0 && q.bonne < q.choix.length); assert.ok(q.explication); }
 
