@@ -14,16 +14,38 @@ export const NB_ELEVES_ESSAI = 30;
 export const elevesFictifs = (n = NB_ELEVES_ESSAI) => Array.from({ length: n }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `Élève ${i + 1}` }));
 export const ELEVES_FICTIFS = elevesFictifs();
 
-// Trois questions par essai. Chapitre par défaut : trois questions qualitatives faciles choisies à la main (2GT), sans schéma ni calcul.
-// Autre chapitre (celui de l'enseignant) : les trois premières de la sélection express (qualitatives d'abord, de la plus facile à la plus difficile).
+// Trois questions par essai, toujours les mêmes pour un chapitre donné (vitrine : l'enseignant doit voir le meilleur de « son » chapitre).
+// Chapitre par défaut : trois questions qualitatives faciles choisies à la main (2GT), sans schéma ni calcul.
+// Autre chapitre : sélection déterministe, uniquement des QCM (rythme vif) : 1) une question facile et courte ; 2) une question
+// avec schéma si le chapitre en a ; 3) une question de niveau moyen. Trois capacités différentes dans la mesure du possible.
 export const CHAPITRE_ESSAI = '2gt-microscopique';
 export const IDENTIFIANTS_ESSAI = ['g2m-entite', 'g2m-molecule', 'ql-g2m-mole'];
 export const NB_QUESTIONS_ESSAI = 3;
+// Identifiants imposés pour certains chapitres (quand la sélection automatique ne convient pas) : { chapitre: [id, id, id] }
+export const VITRINES = {};
+export function selectionEssai(B) {
+  if (!B || !Array.isArray(B.questions)) return [];
+  const qcm = B.questions.filter(q => q.type === 'qcm');
+  const par = (a, b) => (a.enonce.length - b.enonce.length) || (a.id < b.id ? -1 : 1);
+  const choix = [];
+  const prendre = (liste, capsPrises = new Set(choix.map(q => q.cap))) => {
+    const l = liste.filter(q => !choix.some(c => c === q || c.enonce === q.enonce));
+    const q = l.find(x => !capsPrises.has(x.cap)) || l[0];
+    if (q) choix.push(q);
+  };
+  const longueurOk = q => q.enonce.length <= 230;
+  prendre(qcm.filter(q => (q.niv || 1) === 1 && !q.figure && longueurOk(q)).sort(par));
+  prendre(qcm.filter(q => q.figure && (q.niv || 1) <= 2).sort((a, b) => ((a.niv || 1) - (b.niv || 1)) || par(a, b)));
+  prendre(qcm.filter(q => (q.niv || 1) === 2 && !q.figure && longueurOk(q)).sort(par));
+  if (choix.length < NB_QUESTIONS_ESSAI) prendre(qcm.filter(longueurOk).sort(par));
+  if (choix.length < NB_QUESTIONS_ESSAI) prendre(qcm.sort(par));
+  if (choix.length < NB_QUESTIONS_ESSAI) for (const q of selectionExpress(B, { n: NB_QUESTIONS_ESSAI })) if (choix.length < NB_QUESTIONS_ESSAI && !choix.includes(q)) choix.push(q);
+  return choix.slice(0, NB_QUESTIONS_ESSAI).map((q, i) => [q, i]).sort((a, b) => ((a[0].niv || 1) - (b[0].niv || 1)) || a[1] - b[1]).map(x => x[0]);
+}
 export const questionsEssai = (chapitre = CHAPITRE_ESSAI) => {
   const B = BANQUE_DIRECT[chapitre] || BANQUE_DIRECT[CHAPITRE_ESSAI];
-  const choisies = chapitre === CHAPITRE_ESSAI || !BANQUE_DIRECT[chapitre]
-    ? IDENTIFIANTS_ESSAI.map(id => B.questions.find(q => q.id === id)).filter(Boolean)
-    : selectionExpress(B, { n: NB_QUESTIONS_ESSAI });
+  const ids = chapitre === CHAPITRE_ESSAI || !BANQUE_DIRECT[chapitre] ? IDENTIFIANTS_ESSAI : VITRINES[chapitre];
+  const choisies = ids ? ids.map(id => B.questions.find(q => q.id === id)).filter(Boolean) : selectionEssai(B);
   return choisies.map(q => versQuestion(q));
 };
 

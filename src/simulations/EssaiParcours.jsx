@@ -10,6 +10,7 @@
 import { useEffect } from "react";
 import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
+import { BANQUE_DIRECT } from "./directBanque";
 
 const ACCENT = '#0b4f94', GRIS = '#475569', VERT = '#15803d';
 const titreStyle = { fontFamily: "'Outfit', sans-serif", fontWeight: 800, letterSpacing: '-0.01em', color: '#0c1a2e', margin: 0, lineHeight: 1.2 };
@@ -85,6 +86,37 @@ export function ConseilEssai({ etat, derniere }) {
 }
 
 // Fin de l'essai : bravo, puis comment faire avec sa classe. `prof` : déjà inscrit (l'étape « compte » est faite).
+// Ce que contient réellement la banque (chiffres calculés, jamais écrits à la main)
+function statsBanque() {
+  let n = 0, calculs = 0, figures = 0; const niv = { 1: 0, 2: 0, 3: 0 };
+  const chapitres = Object.values(BANQUE_DIRECT);
+  for (const c of chapitres) for (const q of c.questions) { n++; if (q.type === 'num') calculs++; if (q.figure) figures++; niv[q.niv || 1]++; }
+  return { n, calculs, figures, niv, nbChap: chapitres.length };
+}
+const espace = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+export function ApercuBanque() {
+  const { n, calculs, niv, nbChap } = statsBanque();
+  const pc = x => Math.round(100 * x / n);
+  const barre = (parts) => (
+    <div role="img" aria-label={parts.map(p => `${p.lib} : ${p.pc} %`).join(', ')} style={{ display: 'flex', height: 12, borderRadius: 8, overflow: 'hidden', background: '#e2e8f0' }}>
+      {parts.map(p => <span key={p.lib} style={{ width: `${p.pc}%`, background: p.c }} />)}
+    </div>);
+  const legende = parts => <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 14px', marginTop: 6, fontSize: 13.5, color: KIT.txt }}>{parts.map(p => <span key={p.lib}><b style={{ color: p.c }}>{p.pc}&nbsp;%</b> {p.lib}</span>)}</div>;
+  const type = [{ lib: 'questions qualitatives', pc: pc(n - calculs), c: '#0b4f94' }, { lib: 'calculs courts', pc: 100 - pc(n - calculs), c: '#b45309' }];
+  const diff = [{ lib: 'faciles', pc: pc(niv[1]), c: '#15803d' }, { lib: 'moyennes', pc: pc(niv[2]), c: '#0b4f94' }, { lib: 'difficiles', pc: 100 - pc(niv[1]) - pc(niv[2]), c: '#7c3aed' }];
+  return (
+    <div data-apercu-banque style={{ display: 'grid', gap: 12, padding: '14px 16px', background: '#fff', border: '1px solid #bbf7d0', borderRadius: 16 }}>
+      <div>
+        <div style={{ ...titreStyle, fontSize: 17 }}>Ces 3 questions ne sont qu’un aperçu</div>
+        <p style={{ margin: '4px 0 0', fontSize: 14.5, color: KIT.txt, lineHeight: 1.5 }}>La banque compte <b>{espace(n)} questions</b> dans <b>{nbChap} chapitres</b>, de la seconde au BTS. Elles sont rattachées une à une aux capacités exigibles du programme : <b>aucune capacité n’est laissée de côté</b>.</p>
+      </div>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+        <div><div style={{ fontSize: 13.5, fontWeight: 700, color: GRIS, marginBottom: 5 }}>Qualitatif ou calcul</div>{barre(type)}{legende(type)}</div>
+        <div><div style={{ fontSize: 13.5, fontWeight: 700, color: GRIS, marginBottom: 5 }}>Facile, moyen ou difficile</div>{barre(diff)}{legende(diff)}</div>
+      </div>
+      <p style={{ margin: 0, fontSize: 14, color: GRIS, lineHeight: 1.5 }}>Pour chaque chapitre, vous filtrez par sous-thème, par type (qualitatif ou calcul) et par difficulté, ou vous laissez la séance express choisir 5 questions pour vous. Plusieurs questions s’appuient sur un schéma.</p>
+    </div>);
+}
 export function FinEssai({ prof, nbExpress, onVraie, libVraie, onRefaire, chapitre }) {
   useEffect(() => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* sans défilement */ } }, []);
   return (
@@ -96,6 +128,7 @@ export function FinEssai({ prof, nbExpress, onVraie, libVraie, onRefaire, chapit
           <p style={{ margin: '4px 0 0', fontSize: 15.5, color: KIT.txt }}>Avec vos élèves, c’est exactement la même chose. Pour le faire en classe&nbsp;:</p>
         </div>
       </div>
+      <ApercuBanque />
       <EtapesIllustrees numerotees etapes={[
         { icone: 'userplus', titre: prof ? 'Votre compte est prêt' : 'Créez votre compte', texte: prof ? 'Vous êtes connecté comme enseignant.' : 'Deux minutes, avec votre adresse académique. Gratuit.', fait: prof },
         { icone: 'book', titre: chapitre ? 'Votre chapitre est retenu' : 'Choisissez un chapitre', texte: chapitre ? `«\u00a0${chapitre}\u00a0»\u00a0: ${nbExpress} questions prêtes, de la plus facile à la plus difficile.` : `${nbExpress} questions sont prêtes, de la plus facile à la plus difficile.` },
