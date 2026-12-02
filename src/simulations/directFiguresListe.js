@@ -82,6 +82,13 @@ export const FIGURES_DIRECT = [
   ['piste-skieur', 'Skieur : Em = 12 000 J en haut, 9 500 J en bas (travail inconnu)'],
   ['ccm-3-6', 'Plaque de CCM : tache à 3,0 cm, front à 6,0 cm (Rf inconnu)'],
   ['caisse-frottement', 'Caisse qui glisse sur 5,0 m, frottement de 12 N'],
+  ['chariot-force', 'Chariot de 3,0 kg poussé par une force résultante de 12 N (accélération inconnue)'],
+  ['chute-hauteur', 'Bille lâchée de 1,8 m (vitesse à l’arrivée inconnue)'],
+  ['circuit-rc-valeurs', 'Circuit RC : R = 10 kΩ, C = 100 µF (τ inconnu)'],
+  ['condensateur-charge', 'Condensateur 470 µF sous 5,0 V (charge inconnue)'],
+  ['gaz-piston', 'Gaz dans un cylindre : P = 1,0×10⁵ Pa, V = 2,0 L, T = 300 K'],
+  ['lunette-afocale', 'Lunette : objectif 900 mm, oculaire 25 mm (grossissement inconnu)'],
+  ['chauffage-eau', 'Eau de 0,50 kg chauffée de 20 °C à 60 °C (Q inconnu)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
