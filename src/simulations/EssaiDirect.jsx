@@ -1,30 +1,33 @@
 import { QuestionsDirectProf } from "./QuestionsDirectProf";
 import { useSession } from "../serveur";
-import { KIT } from "../commun";
+import { demanderPremiereSeance } from "./directEtapes";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  PAGE 349 — ESSAI PUBLIC DES « QUESTIONS EN DIRECT » (hors menu, ouverte à tous, sans compte).
-//  Un collègue découvre le déroulé complet avec la VRAIE interface (classe fictive, rien n'est envoyé ni enregistré).
-//  À la fin, on lui propose de créer son compte enseignant (ou de rejoindre ses classes s'il est déjà connecté).
+//  Scénario visé : un collègue essaie seul, chez lui, avec une classe imaginaire ; ça lui plaît ;
+//  il crée son compte (2 minutes) et revient directement à la préparation de sa séance avec code.
+//  L'accueil, le bandeau, les conseils et la fin de l'essai sont dans EssaiParcours.jsx.
 // ═══════════════════════════════════════════════════════════════════════════
 const CLASSE_ESSAI = { id: 'essai', nom: 'Classe d’essai' };
 
 export function SimulationEssaiDirect({ naviguer }) {
   const sess = useSession();
   const prof = sess?.profil?.role === 'prof';
+  // « Faire avec ma classe » : un enseignant déjà inscrit va droit à sa séance avec code ;
+  // sinon il crée son compte, et la page « Mon compte » le ramène ensuite à cette séance (voir demanderPremiereSeance)
+  const versVraie = () => { demanderPremiereSeance(); naviguer(prof ? 40 : 39); };
   const essaiPublic = {
-    sortir: () => naviguer(prof ? 40 : 39),
-    libQuitter: prof ? 'Retour à mes classes' : 'Créer mon compte enseignant',
-    libVraie: prof ? 'Ouvrir mes classes' : 'Créer mon compte enseignant',
-    texteBravo: prof
-      ? 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Pour une vraie séance : « Mes classes », onglet Devoirs, « Question en direct ». Vos élèves se connectent avec leur identifiant, ou, sans compte, avec le code de la séance (case « Ouvrir aussi avec un code », ou « Séance avec code » dans « Mon compte et outils »).'
-      : 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Pour la faire avec votre classe : créez votre compte enseignant (2 minutes, adresse académique), puis lancez une « Séance avec code » : vos élèves tapent le code sur leur téléphone et répondent sans compte, comme les élèves fictifs de l’essai. Pour leur donner étoiles et conseils, ajoutez ensuite votre classe et remettez à chaque élève son identifiant.',
+    prof,
+    sortir: () => naviguer(105),
+    libQuitter: 'Quitter l’essai',
+    versVraie,
+    libVraie: prof ? 'Préparer ma séance avec code' : 'Créer mon compte et préparer ma séance',
+    autre: prof
+      ? { texte: 'Déjà prêt\u00a0?', lib: 'Préparer une vraie séance', fn: versVraie }
+      : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie },
   };
   return (
     <div style={{ maxWidth: 900, margin: '0 auto' }}>
-      <p style={{ margin: '0 0 12px', color: KIT.txt, fontSize: 15.5, lineHeight: 1.55 }}>
-        Une séance complète avec <b>une classe fictive</b> (30 élèves), sans compte et sans rien enregistrer : vous posez une question, les réponses arrivent, vous projetez, vous corrigez, puis le classement s’affiche.
-      </p>
       <QuestionsDirectProf classe={CLASSE_ESSAI} eleves={[]} essaiPublic={essaiPublic} />
     </div>
   );

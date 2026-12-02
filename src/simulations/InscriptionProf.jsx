@@ -18,7 +18,7 @@ const etiquette = { fontSize: 14, fontWeight: 700, color: TEXTE };
 const titre = { margin: '0 0 6px', fontSize: 19, fontWeight: 800, color: TEXTE, fontFamily: "'Outfit', sans-serif" };
 
 // Formulaire « Je suis enseignant·e : créer mon compte »
-export function InscriptionProf() {
+export function InscriptionProf({ depuisEssai = false }) {
   const [nom, setNom] = useState(''), [email, setEmail] = useState(''), [piege, setPiege] = useState('');
   const [msg, setMsg] = useState(''), [attente, setAttente] = useState(false), [envoye, setEnvoye] = useState('');
   const valider = async e => {
@@ -36,6 +36,7 @@ export function InscriptionProf() {
         <p style={{ margin: '0 0 8px', fontSize: 14.5, color: TEXTE2, lineHeight: 1.6 }}>
           Si l’adresse <b>{envoye}</b> est correcte, un mail vient de vous être envoyé. Cliquez sur le lien qu’il contient pour choisir votre mot de passe : vous serez alors connecté·e.
         </p>
+        {depuisEssai && <p data-meme-appareil style={{ margin: '0 0 8px', fontSize: 14.5, color: TEXTE, lineHeight: 1.6 }}><b>Ouvrez le lien sur cet appareil, dans ce navigateur</b> : une fois votre mot de passe choisi, vous arriverez directement à la préparation de votre séance.</p>}
         <p style={{ margin: 0, fontSize: 13.5, color: TEXTE2, lineHeight: 1.6 }}>
           Rien après quelques minutes ? Regardez les courriers indésirables. Le lien ne sert qu’une fois et expire au bout d’un moment : en cas de souci, refaites simplement la demande.
         </p>
@@ -44,11 +45,13 @@ export function InscriptionProf() {
   }
   return (
     <section style={LAME} aria-labelledby="titre-prof">
-      <h2 id="titre-prof" style={titre}><Pic n="board"/>Vous êtes enseignant·e ?</h2>
-      <p style={{ margin: '0 0 12px', fontSize: 14.5, color: TEXTE2, lineHeight: 1.6 }}>
+      <h2 id="titre-prof" style={depuisEssai ? { ...titre, fontSize: 24 } : titre}><Pic n={depuisEssai ? 'userplus' : 'board'}/>{depuisEssai ? 'Créez votre compte enseignant' : 'Vous êtes enseignant·e ?'}</h2>
+      {depuisEssai ? <p style={{ margin: '0 0 12px', fontSize: 15, color: TEXTE2, lineHeight: 1.6 }}>
+        Deux minutes et c’est gratuit : votre nom et votre <b>adresse académique</b> (prenom.nom@ac-…fr), puis un lien par mail pour choisir votre mot de passe. Ensuite, vous revenez directement à la préparation de votre séance.
+      </p> : <p style={{ margin: '0 0 12px', fontSize: 14.5, color: TEXTE2, lineHeight: 1.6 }}>
         Créez gratuitement votre compte avec votre <b>adresse académique</b> (prenom.nom@ac-…fr) : classes, comptes élèves, devoirs et suivi de la progression.
         Vous recevez un mail avec un lien pour choisir votre mot de passe. Déjà inscrit·e et mot de passe oublié ? Utilisez le même formulaire.
-      </p>
+      </p>}
       <form onSubmit={valider} style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 460 }}>
         <label style={etiquette}>Prénom et nom
           <input value={nom} onChange={e => setNom(e.target.value)} autoComplete="name" maxLength={60} style={champ} />

@@ -2,7 +2,7 @@
 //  AIDE PAS À PAS des « Questions en direct » (suivi professeur) :
 //   • RubanEtapes : cinq étapes discrètes, celle en cours est surlignée avec une phrase d'aide (masquable, mémorisé sur l'appareil) ;
 //   • CarteAvantLancer : ce qu'il faut savoir avant la première séance, avec le bouton « Essayer sans élèves » ;
-//   • BandeauEssai : rappel permanent que la séance d'essai est fictive.
+//   (accueil, bandeau, conseils et fin de l'essai : EssaiParcours.jsx)
 // ═══════════════════════════════════════════════════════════════════════════
 import { useState } from "react";
 import { KIT, styleBouton } from "../commun";
@@ -69,29 +69,6 @@ export function CarteAvantLancer({ onEssai, occupe }) {
         <li>Une séance se déroule en quatre temps : <b>Lancer, Choisir, Questions</b> (pour chacune : ouvrir, fermer les réponses, corriger) et <b>Terminer</b>.</li>
       </ul>
       <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(!fait, ACCENT)}>{fait ? 'Refaire l’essai' : 'Essayer sans élèves (2 minutes)'}</button></div>
-      <small style={{ color: GRIS }}>Une séance fictive avec une classe imaginaire (30 élèves, réglable) : vous utilisez les vrais boutons, rien n’est enregistré.</small>
-    </div>);
-}
-
-export function BravoEssai({ onVraie, onRefaire, libelle, texte }) {
-  return (
-    <div data-bravo-essai role="status" style={{ display: 'grid', gap: 10, maxWidth: 640, margin: '8px 0', padding: '16px 18px', background: '#f0fdf4', border: '2px solid #86efac', borderRadius: 14 }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <span aria-hidden="true" style={{ flex: 'none', width: 38, height: 38, borderRadius: '50%', background: '#15803d', color: '#fff', fontSize: 22, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
-        <b style={{ fontSize: 18, color: '#14532d' }}>Bravo, vous avez fait le tour !</b>
-      </div>
-      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: KIT.txt }}>{texte || 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Vous êtes prêt pour une vraie séance avec votre classe : les mêmes boutons, avec vos élèves à la place des élèves fictifs.'}</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" data-vraie-seance onClick={onVraie} style={styleBouton(true, '#15803d')}>{libelle || 'Lancer une vraie séance'}</button>
-        <button type="button" data-refaire-essai onClick={onRefaire} style={styleBouton(false, GRIS)}>Refaire l’essai</button>
-      </div>
-    </div>);
-}
-
-export function BandeauEssai({ onQuitter, libelle, nb = 30 }) {
-  return (
-    <div data-bandeau-essai role="status" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 10px', padding: '8px 14px', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 12, color: '#78350f', fontSize: 14 }}>
-      <span><b>Séance d’essai</b> : {nb} élèves fictifs répondent peu à peu. Suivez le ruban ci-dessous ; rien n’est enregistré.</span>
-      <button type="button" data-quitter-essai onClick={onQuitter} style={styleBouton(false, '#78350f')}>{libelle || 'Quitter l’essai'}</button>
+      <small style={{ color: GRIS }}>Une séance fictive avec une classe imaginaire (30 élèves) : vous utilisez les vrais boutons, rien n’est enregistré.</small>
     </div>);
 }
