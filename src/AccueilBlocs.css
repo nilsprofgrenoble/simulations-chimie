@@ -118,3 +118,15 @@
 @media (max-width: 900px) { .ab-pieces { grid-template-columns: minmax(0, 1fr); } }
 
 .ab-lead-prof { margin: 12px 0 0; font: 600 15.5px/1.5 Inter, system-ui, sans-serif; color: #3d4d63; max-width: 46ch; }
+
+/* Premiers pas : entrées visibles pour les nouveaux enseignants et les élèves avec un code */
+.ab-entrees { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin: 6px 0 18px; }
+.ab-entrees:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.ab-entree { border-radius: 28px; padding: 24px 26px; min-width: 0; border: 2px solid transparent; }
+.ab-entree-prof { background: #fff6e0; border-color: #f2b84b; }
+.ab-entree-eleve { background: #e4f1fb; border-color: #8fbfe8; }
+.ab-entree-etiquette { display: inline-block; font: 800 12.5px Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #0b4f94; background: #fff; border-radius: 999px; padding: 4px 12px; margin-bottom: 10px; }
+.ab-entree h2 { font: 800 24px/1.2 'Outfit', sans-serif; margin: 0 0 6px; color: #0c1a2e; }
+.ab-entree p { margin: 0 0 14px; color: #3d4d63; font-size: 15.5px; line-height: 1.55; max-width: 52ch; }
+@media (max-width: 900px) { .ab-entrees { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .ab-entree { border-radius: 22px; padding: 18px; } .ab-entree h2 { font-size: 21px; } .ab-entree .ab-bouton { flex: 1 1 100%; } }

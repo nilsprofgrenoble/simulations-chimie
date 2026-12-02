@@ -41,12 +41,13 @@ const noteSim = i => (defisDeSim(i.sim).length ? ' (parcours guidé + un défi r
 // ouvrirTP(id) ouvre la fiche d'un devoir de TP (id null : nouveau) ; filtre : 'tous' | 'sim' | 'tp'.
 // api (facultatif) : autre source des devoirs, avec les mêmes réponses (essai public des devoirs, voir devoirsEssai.js) : { lire, creer, supprimer }
 // suiviOuvert : « Voir qui a fait quoi » déplié d'office
+// simple : version allégée pour l'essai public (activités déjà choisies et affichées en liste, « pour qui » en une ligne, pas de bouton d'ouverture)
 const API_SERVEUR = {
   lire: classeId => lireDevoirs(classeId),
   creer: corps => rest('devoirs', { method: 'POST', corps }),
   supprimer: id => rest(`devoirs?id=eq.${id}`, { method: 'DELETE' }),
 };
-export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false }) {
+export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false, simple = false }) {
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(preset?.echeance || ''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
   const [theme, setTheme] = useState(preset?.theme || (preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous'));
@@ -143,7 +144,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
         .dp-discret:hover { color: #0c1a2e; }
         .dp-sans { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 1px 9px; }
       `}</style>
-      <div className="dp-barre">
+      {!simple && <div className="dp-barre">
         {typeof barre === 'function' ? barre(() => setOuvert(false)) : barre}
         {ouvrirTP
           ? <details className="dp-nouveau" data-nouveau-devoir>
@@ -154,7 +155,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
             </div>
           </details>
           : <button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => setOuvert(o => !o)} data-nouveau-sim="1" style={{ ...styleBouton(true, '#0b4f94'), marginLeft: 'auto' }}><Pic n="plus"/>Paramétrer un nouveau devoir</button>}
-      </div>
+      </div>}
       {ouvert && <form id="form-devoir" onSubmit={creer} style={{ ...styleBoite, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
         <div style={{ fontWeight: 800, color: KIT.txt }}>Nouveau devoir pour « {classe.nom} »</div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
@@ -163,6 +164,12 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
           <label style={{ fontSize: 13, fontWeight: 700 }}>Date limite (facultative)<br />
             <input type="date" value={echeance} onChange={e => setEcheance(e.target.value)} style={champ} aria-label="Date limite" /></label>
         </div>
+        {simple ? <div data-activites-simple>
+          <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Ce que les élèves devront faire ({choix.length} activité{choix.length > 1 ? "s" : ""})</div>
+          <ol style={{ margin: 0, padding: '8px 12px 8px 30px', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff', display: 'grid', gap: 4, fontSize: 14 }}>
+            {choix.map(c => { const i = par.get(c); return i ? <li key={c}><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}</li> : null; })}
+          </ol>
+        </div> : <>
         <div style={{ fontSize: 13, fontWeight: 700 }}>Exercices, défis et simulations ({choix.length} / {MAX_EXOS} choisis)</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <select value={theme} onChange={e => setTheme(e.target.value)} aria-label="Thème" style={{ ...champ, flex: '0 1 380px' }}>
@@ -195,6 +202,11 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
             </label>); })}
         </div>
         {choix.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2 }}>Choisis : {choix.map(c => par.get(c)?.titre || c).join(' · ')}</div>}
+        </>}
+        {simple ? <>
+          <div data-pour-qui-simple style={{ fontSize: 14 }}>Pour : <b>{certains && cible ? `${visés.length} élèves choisis` : `toute la classe (${eleves.length})`}</b></div>
+          <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b>.</div>
+        </> : <>
         <div style={{ fontSize: 13, fontWeight: 700 }}>Pour qui ?</div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 14 }}>
           <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="radio" name="pour-qui" checked={!certains} onChange={() => setCertains(false)} style={{ accentColor: '#0b4f94' }} />Toute la classe ({eleves.length})</label>
@@ -209,6 +221,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
               </label>); })}
           </div>)}
         <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b> (un exercice réussi avant doit donc être refait : pratique pour des révisions). Une <b>simulation</b> compte comme <b>faite</b> après au moins {SEUIL_GUIDE_S / 60} minutes en parcours guidé <b>et</b> un défi réussi quand le site suit les défis de la simulation (c’est le cas de certaines seulement ; pour les autres, le parcours guidé seul est vérifié) : c’est mesuré dans le navigateur de l’élève, donc une aide à l’organisation et non une preuve.</div>
+        </>}
         <div><button type="submit" data-creer-devoir style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || choix.length === 0 || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
       </form>}
 
@@ -228,7 +241,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
             <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</div>
             <details style={{ marginTop: 6 }} open={suiviOuvert || undefined} data-suivi-devoir>
               <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>Voir qui a fait quoi</summary>
-              <div style={{ overflowX: 'auto', marginTop: 6 }}>
+              <div style={{ overflowX: 'auto', marginTop: 6, ...(simple ? { maxHeight: 280, overflowY: 'auto' } : {}) }}>
                 <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>
                   <thead><tr><th style={{ padding: '4px 8px', textAlign: 'left', color: KIT.txt2 }}>Élève</th>
                     {d.cles.map((c, i) => <th key={c} title={par.get(c)?.titre || c} style={{ padding: '4px 8px', color: KIT.txt2 }}>{i + 1}</th>)}
