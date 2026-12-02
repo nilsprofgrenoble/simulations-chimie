@@ -36,7 +36,9 @@ function Dissolution({ P, anim = null }) {
   const ptsFin = P.m <= 0 ? 0 : Math.round(60 + 160 * Math.pow(d.dissous / d.max, 0.3)), pts = Math.round(ptsFin * f);
   // masse dissoute, concentration et solide restant suivent le rejeu : dissous + restant = masse introduite à chaque instant
   const mAff = d.dissous * f, tAff = t * f, reste = Math.max(0, P.m - mAff);
-  const solide = reste > 1e-9 ? Math.min(1, 0.3 + reste / Math.max(d.max, 1e-9)) : 0;
+  // tas de solide : taille de départ (tout est introduit) → taille finale (0 si tout se dissout), évolution continue
+  const taille = g => (g > 1e-9 ? Math.min(1, 0.3 + g / Math.max(d.max, 1e-9)) : 0);
+  const solFin = taille(d.solide), solide = P.m > 0 ? solFin + (taille(P.m) - solFin) * (1 - f) : 0;
   return (
     <svg viewBox="0 0 560 300" width="100%" role="img" aria-label={`Fiole de ${P.V} mL contenant ${fr(P.m, 2)} g de ${s.nom}`} style={{ display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
       <Fiole cx={122} niveau={1} couleur={s.couleur} alpha={teinte(s.id === 'KMnO4' ? tAff : tAff / 40)} pts={pts} solide={solide} volume={P.V} id="d" pale couleurPts={s.point}/>
