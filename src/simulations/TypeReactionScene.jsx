@@ -67,9 +67,9 @@ export function SceneReaction({ reaction, modele = M0, etroit = false, anim = tr
   const fl = (x1, y1, x2, y2, dc, c, key, delai) => {
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, cx = mx + (-dy / L) * dc, cy = my + (dx / L) * dc;
     const ex = x2 - cx, ey = y2 - cy, El = Math.hypot(ex, ey) || 1, ux = ex / El, uy = ey / El, tx = x2 - ux * 2, ty = y2 - uy * 2;
-    return <g key={key}><path d={`M${x1} ${y1} Q${cx} ${cy} ${tx} ${ty}`} fill="none" stroke={c} strokeWidth="2.6" strokeLinecap="round" pathLength="1" strokeDasharray="1">
+    return <g key={key}><path d={`M${x1} ${y1} Q${cx} ${cy} ${tx} ${ty}`} fill="none" stroke={c} strokeWidth="2.6" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset={anim ? 1 : 0}>
       {anim && <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.1s" begin={`${delai}s`} fill="freeze"/>}</path>
-      <polygon points={`${x2},${y2} ${x2 - ux * 10 - uy * 5},${y2 - uy * 10 + ux * 5} ${x2 - ux * 10 + uy * 5},${y2 - uy * 10 - ux * 5}`} fill={c}>{anim && <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin={`${delai + 0.9}s`} fill="freeze"/>}</polygon></g>;
+      <polygon points={`${x2},${y2} ${x2 - ux * 10 - uy * 5},${y2 - uy * 10 + ux * 5} ${x2 - ux * 10 + uy * 5},${y2 - uy * 10 - ux * 5}`} fill={c} opacity={anim ? 0 : 1}>{anim && <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin={`${delai + 0.9}s`} fill="freeze"/>}</polygon></g>;
   };
   const arcs = [];
   const ext = ([k, i, dx = 0, dy = 0, j]) => { const [x, y] = pt(k, i); if (j === undefined) return [x + dx, y + dy]; const [x2, y2] = pt(k, j); return [(x + x2) / 2 + dx, (y + y2) / 2 + dy]; };
