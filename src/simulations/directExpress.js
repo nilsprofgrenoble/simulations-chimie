@@ -1,8 +1,8 @@
-// « Séance express » : à partir d'un chapitre, 8 questions prêtes à ouvrir, sans rien choisir.
+// « Séance express » : à partir d’un chapitre, 5 questions prêtes à ouvrir, sans rien choisir.
 // Principe : questions qualitatives d'abord (rythme vif, lisibles au tableau), une par capacité du programme à tour de rôle
 // (on balaie le chapitre au lieu de s'attarder sur un point), puis rangées de la plus facile à la plus difficile.
 // Fonction pure : l'aléa est injecté pour les tests.
-export const NB_EXPRESS = 8;
+export const NB_EXPRESS = 5;
 
 export function selectionExpress(chapitre, { n = NB_EXPRESS, deja = new Set(), hasard = Math.random } = {}) {
   if (!chapitre || !Array.isArray(chapitre.questions)) return [];
