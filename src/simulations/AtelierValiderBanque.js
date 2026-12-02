@@ -28,6 +28,7 @@ import { OSR_VAL } from './osrExos.js';
 import { OST_VAL } from './ostExos.js';
 import { CVB_VAL } from './cvbExos.js';
 import { TUY_VAL } from './tuyExos.js';
+import { RAY_VAL } from './rayExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5255,6 +5256,7 @@ export const PLAUSIBLES = [
   ...OST_VAL,
   ...CVB_VAL,
   ...TUY_VAL,
+  ...RAY_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

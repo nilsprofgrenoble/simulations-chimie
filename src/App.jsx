@@ -275,6 +275,7 @@ const SimulationOsr = paresseux(() => import("./simulations/Osr"), "SimulationOs
 const SimulationOst = paresseux(() => import("./simulations/Ost"), "SimulationOst");
 const SimulationCvb = paresseux(() => import("./simulations/Cvb"), "SimulationCvb");
 const SimulationTuy = paresseux(() => import("./simulations/Tuy"), "SimulationTuy");
+const SimulationRay = paresseux(() => import("./simulations/Ray"), "SimulationRay");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -742,6 +743,7 @@ const SIMULATIONS = [
   { id:327, label:"Onde stationnaire : l’onde qui va et l’onde qui revient", niveau:"TSTL", icon:"🪢", color:"#0369a1", component: SimulationOst },
   { id:328, label:"Corde vibrante : modes propres", niveau:"TSTL", icon:"🎸", color:"#0369a1", component: SimulationCvb },
   { id:329, label:"Colonne d’air : tuyau ouvert, tuyau fermé", niveau:"TSTL", icon:"🎺", color:"#0f766e", component: SimulationTuy },
+  { id:330, label:"Rayonnement d’un corps : température, loi de Wien et loi de Stefan", niveau:"TSTL", icon:"🌡️", color:"#b45309", component: SimulationRay },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

@@ -2959,6 +2959,44 @@ function genTuyLongueur() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['L = frac(v|4 × f₁) pour un tuyau fermé.', 'À longueur égale, le tuyau fermé sonne une octave plus bas que le tuyau ouvert.'] };
 }
+
+function genRayWien() {
+  const theta = tire([127, 177, 227, 277, 327, 377, 427, 527, 627, 727, 827, 927, 1127, 1227, 1527, 1727, 2027, 2327]), Tk = theta + 273, lam = 2.898e-3 / Tk * 1e6, g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
+  const intro = `Un corps chaud est porté à la température θ = ${theta}${NB}°C. Constante de la loi de Wien : B = 2,898×10⁻³${NB}m·K.`;
+  const q1 = { id: 'w0', type: 'num', q: <>Quelle est sa <b>température T en kelvins</b> ?</>, unite: 'K', vrai: Tk, tolRel: 0.006, csMin: 2,
+    aide: 'T (K) = θ (°C) + 273.',
+    pieges: [[theta, 'Vous avez gardé la température en degrés Celsius : la loi de Wien demande des kelvins.'], ...(theta > 273 ? [[theta - 273, 'Vous avez retiré 273 au lieu de l’ajouter : pour passer des °C aux K, on ajoute 273.']] : [])],
+    expl: <>T = θ + 273 = {theta} + 273 = <b>{g0(Tk)}{NB}K</b>.</> };
+  const q2 = { id: 'w1', type: 'num', q: <>Quelle est la longueur d’onde <b>λmax</b> du maximum de son spectre d’émission, en µm ?</>, unite: 'µm', vrai: lam, tolRel: 0.03, csMin: 2,
+    aide: 'λmax = frac(B|T), avec T en kelvins ; convertissez ensuite en micromètres (1 µm = 10⁻⁶ m).',
+    pieges: [[2.898e-3 / theta * 1e6, 'Vous avez utilisé la température en °C : la loi de Wien demande des kelvins (T = θ + 273).'], [2.898e-3 / Tk, 'Vous avez gardé le résultat en mètres : il est demandé en micromètres.'], [2.898e-3 * Tk * 1e3, 'Vous avez multiplié B par T : c’est le produit λmax × T qui vaut B.']],
+    expl: <>λmax = <Frac haut={<>2,898×10⁻³{NB}m·K</>} bas={<>{g0(Tk)}{NB}K</>} /> = {g2(lam * 1e-6 * 1e6)}×10⁻⁶{NB}m = <b>{lam < 10 ? g2(lam) : g1(lam)}{NB}µm</b>.</> };
+  const q3 = { id: 'w2', type: 'num', q: <>On chauffe ce corps jusqu’à une température <b>deux fois plus grande</b> (en kelvins). Quelle est alors <b>λmax</b>, en µm ?</>, unite: 'µm', vrai: lam / 2, tolRel: 0.03, csMin: 2,
+    aide: 'λmax est inversement proportionnelle à T : si T double, λmax est divisée par 2.',
+    pieges: [[lam * 2, 'Vous avez multiplié λmax par 2 : quand T augmente, λmax diminue.'], [lam, 'λmax ne reste pas la même : elle varie comme l’inverse de T.'], [lam / 4, 'Vous avez divisé par 4 : λmax est inversement proportionnelle à T (et non à T²).']],
+    expl: <>λmax × T est constant : T doublée, λmax divisée par 2, soit <b>{g2(lam / 2)}{NB}µm</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['λmax × T = 2,898×10⁻³ m·K, avec T en kelvins (T = θ + 273).', 'Plus T est grande, plus λmax est petite.'] };
+}
+function genRayStefan() {
+  const Tk = tire([500, 600, 800, 1000, 1200]), S = tire([0.1, 0.2, 0.5, 1.5, 2]), eps = tire([0.6, 0.8, 0.9]), sg = 5.67e-8;
+  const M0 = eps * sg * Math.pow(Tk, 4), P = M0 * S, g0 = x => FM.nbf(x, 0), g2 = x => FM.nbf(x, 2);
+  const intro = `Une plaque de surface S = ${g2(S)}${NB}m² et d’émissivité ε = ${g2(eps)} est portée à la température T = ${Tk}${NB}K. Constante de Stefan : σ = 5,67×10⁻⁸${NB}W·m⁻²·K⁻⁴.`;
+  const q1 = { id: 's0', type: 'num', q: <>Quelle <b>puissance</b> rayonne-t-elle <b>par mètre carré</b> de surface (ε σ T⁴), en W/m² ?</>, unite: 'W/m²', vrai: M0, tolRel: 0.03, csMin: 2,
+    aide: 'ε σ T⁴, avec T en kelvins ; T⁴ = T × T × T × T.',
+    pieges: [[M0 * S, 'Vous avez multiplié par la surface : on demande la puissance par mètre carré.'], [M0 / eps, 'Vous avez oublié l’émissivité ε.'], [eps * sg * Tk * Tk, 'Vous avez utilisé T² au lieu de T⁴.']],
+    expl: <>ε σ T⁴ = {g2(eps)} × 5,67×10⁻⁸ × {Tk}⁴ = <b>{g0(M0)}{NB}W/m²</b>.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Quelle est la <b>puissance 𝒫</b> rayonnée par toute la plaque, en W ?</>, unite: 'W', vrai: P, tolRel: 0.03, csMin: 2,
+    aide: '𝒫 = ε σ S T⁴.',
+    pieges: [[M0, 'Vous avez oublié la surface S : 𝒫 = ε σ S T⁴.'], [P / eps, 'Vous avez oublié l’émissivité ε.'], [eps * sg * S * Math.pow(Tk - 273, 4), 'Vous avez utilisé la température en °C : T doit être en kelvins.']],
+    expl: <>𝒫 = ε σ S T⁴ = {g2(eps)} × 5,67×10⁻⁸ × {g2(S)} × {Tk}⁴ = <b>{g0(P)}{NB}W</b>.</> };
+  const q3 = { id: 's2', type: 'num', q: <>Quelle serait la puissance rayonnée si la température était <b>multipliée par 2</b> (S et ε inchangées), en W ?</>, unite: 'W', vrai: 16 * P, tolRel: 0.03, csMin: 2,
+    aide: '𝒫 est proportionnelle à T⁴ : (2T)⁴ = 2⁴ × T⁴.',
+    pieges: [[2 * P, 'Vous avez multiplié par 2 : 𝒫 varie comme T⁴, donc par 2⁴.'], [4 * P, 'Vous avez multiplié par 4 : 𝒫 varie comme T⁴ (et non T²).'], [8 * P, 'Vous avez multiplié par 8 : 𝒫 varie comme T⁴ (et non T³).']],
+    expl: <>(2T)⁴ = 16 T⁴ : 𝒫 est multipliée par 16, soit <b>{g0(16 * P)}{NB}W</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['𝒫 = ε σ S T⁴ (T en kelvins).', 'Si T double, 𝒫 est multipliée par 16.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7461,6 +7499,8 @@ export const FAMILLES = [
   { id: 'ost-frequence', groupe: 'Formules', titre: 'Onde stationnaire : longueur d’onde, fréquence et distance entre nœuds (terminale STL)', gen: genOstFrequence, domaine: 'Ondes stationnaires' },
   { id: 'tuy-modes', groupe: 'Formules', titre: 'Colonne d’air : fréquence et longueur d’onde des modes d’un tuyau (terminale STL)', gen: genTuyModes, domaine: 'Colonne d’air' },
   { id: 'tuy-longueur', groupe: 'Formules', titre: 'Colonne d’air : longueur d’un tuyau fermé pour une note, ouvert ou fermé (terminale STL)', gen: genTuyLongueur, domaine: 'Colonne d’air' },
+  { id: 'ray-wien', groupe: 'Formules', titre: 'Rayonnement d’un corps : température en kelvins et maximum d’émission, loi de Wien (terminale STL)', gen: genRayWien, domaine: 'Rayonnement d’un corps' },
+  { id: 'ray-stefan', groupe: 'Formules', titre: 'Rayonnement d’un corps : puissance rayonnée, loi de Stefan (terminale STL)', gen: genRayStefan, domaine: 'Rayonnement d’un corps' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
