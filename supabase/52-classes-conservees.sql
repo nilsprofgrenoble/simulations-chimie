@@ -42,4 +42,14 @@ drop trigger if exists classes_conservee_controle on public.classes;
 create trigger classes_conservee_controle before update of conservee_purge on public.classes
   for each row execute function public.classes_conservee_controle();
 
+-- Classe sur deux ans (BTS…) : cochée par le professeur, à la création ou dans les réglages.
+-- Effet (appliqué par la purge, étape 2) : la classe est conservée automatiquement à sa PREMIÈRE purge
+-- (classe créée depuis le 1er juillet de l'année précédant la purge), puis purgée normalement à la fin du cycle.
+alter table public.classes add column if not exists deux_ans boolean not null default false;
+grant update (deux_ans) on public.classes to authenticated;      -- la règle « classes_renommage » limite aux professeurs de la classe
+
+-- Classe d'essai épargnée pour toujours (ex. classe « Enseignant » de l'administrateur). Aucun droit de modification pour les professeurs.
+alter table public.classes add column if not exists jamais_purgee boolean not null default false;
+update public.classes c set jamais_purgee = true from public.professeurs p where p.user_id = c.prof_id and p.admin and c.nom = 'Enseignant';
+
 select 'classes.conservee_purge' as ok, public.prochaine_purge() as prochaine_purge;

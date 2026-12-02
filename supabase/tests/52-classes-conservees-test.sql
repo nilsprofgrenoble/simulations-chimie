@@ -50,5 +50,20 @@ begin
   exception when others then rap := rap || 'OK élève refusé' || E'\n'; end;
   reset role;
 
+  -- « classe sur deux ans » : le professeur la coche ; « jamais_purgee » lui reste interdit ; l'élève n'a aucun effet
+  perform set_config('request.jwt.claims', json_build_object('sub', P, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  update public.classes set deux_ans = true where id = C;
+  begin update public.classes set jamais_purgee = true where id = C; rap := rap || 'FAIL prof modifie jamais_purgee' || E'\n';
+  exception when others then rap := rap || 'OK jamais_purgee interdit au prof' || E'\n'; end;
+  reset role;
+  rap := rap || case when (select deux_ans from public.classes where id = C) then 'OK prof coche deux ans' else 'FAIL deux ans' end || E'\n';
+  perform set_config('request.jwt.claims', json_build_object('sub', E1, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  begin update public.classes set deux_ans = false where id = C; get diagnostics n = row_count;
+    rap := rap || case when n = 0 then 'OK élève sans effet sur deux ans' else 'FAIL élève modifie deux ans' end || E'\n';
+  exception when others then rap := rap || 'OK élève refusé sur deux ans' || E'\n'; end;
+  reset role;
+
   raise exception E'BILAN (tout est annulé)\n%', rap;
 end $$;

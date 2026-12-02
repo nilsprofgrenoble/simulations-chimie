@@ -4,7 +4,8 @@
 --  Prérequis : 52-classes-conservees.sql.
 --
 --  Règles proposées (à valider par Nils avant d'écrire la vraie fonction de suppression) :
---   • sont supprimés : les comptes élèves (auth.users) des classes NON conservées pour la prochaine purge ;
+--   • sont supprimés : les comptes élèves (auth.users) des classes NON épargnées pour la prochaine purge
+--     (épargnées : conservées par le professeur, classe d'essai, créées depuis le 1er juillet, ou sur deux ans à leur 1re purge) ;
 --     la suppression du compte efface en cascade : eleves, activites, etats_parcours, pseudos, questions en direct,
 --     Energy@School, jeux, copies rendues, documents et dossiers de l'élève, ET les sessions de connexion (adresses IP) ;
 --   • restent : les classes (vides), les devoirs et documents des professeurs, les comptes professeurs ;
@@ -12,12 +13,18 @@
 -- ════════════════════════════════════════════════════════════════════════════
 
 with an as (select extract(year from public.prochaine_purge())::int a),
-cible as (select e.user_id, c.site from public.eleves e join public.classes c on c.id = e.classe_id, an where c.conservee_purge is distinct from an.a),
-garde as (select e.user_id from public.eleves e join public.classes c on c.id = e.classe_id, an where c.conservee_purge = an.a)
+-- classe épargnée : conservée par le professeur pour cette purge, classe d'essai, créée depuis le 1er juillet,
+-- ou « classe sur deux ans » à sa première purge (créée depuis le 1er juillet de l'année précédente)
+epargnee as (select c.id from public.classes c, an
+             where c.conservee_purge = an.a or c.jamais_purgee
+                or (c.cree_le at time zone 'Europe/Paris')::date >= make_date(an.a, 7, 1)
+                or (c.deux_ans and (c.cree_le at time zone 'Europe/Paris')::date >= make_date(an.a - 1, 7, 1))),
+cible as (select e.user_id, c.site from public.eleves e join public.classes c on c.id = e.classe_id where c.id not in (select id from epargnee)),
+garde as (select e.user_id from public.eleves e where e.classe_id in (select id from epargnee))
 select jsonb_build_object(
   'prochaine_purge',           (select public.prochaine_purge()),
   'classes_total',             (select count(*) from public.classes),
-  'classes_conservees',        (select count(*) from public.classes, an where conservee_purge = an.a),
+  'classes_epargnees',         (select count(*) from epargnee),
   'eleves_total',              (select count(*) from public.eleves),
   'eleves_a_supprimer',        (select count(*) from cible),
   'dont_paillasse',            (select count(*) from cible where coalesce(site, 'paillasse') = 'paillasse'),
