@@ -55,6 +55,12 @@ export default {
     { id: 'incertitude-concentration', nom: 'Incertitude sur la concentration : lecture, répétabilité et conformité', capacite: 'Évaluer des incertitudes de type A et de type B, les propager au résultat et comparer à une valeur de référence.',
       refs: ['37:prevoir:rfc-ana-graduation', '77:plausible:rfc-val-incertitude', '34:rfc-sapp-dosage', '34:rfc-sapp-etalons', '36:rfc-dosage', '36:rfc-conforme'] },
   ],
+  'tstl-ondes-transmission': [
+    { id: 'libre-guide-cause', nom: 'Propagation libre ou guidée : chaîne de transmission et causes d’atténuation', capacite: 'Distinguer propagation libre et propagation guidée ; identifier la principale cause d’atténuation (divergence, absorption).',
+      refs: ['37:prevoir:att-ana-distance', '37:prevoir:att-ana-cause', '34:att-sapp-libre'] },
+    { id: 'attenuation-db', nom: 'Atténuation en décibels et atténuation linéique', capacite: 'Calculer une atténuation en décibels (puissances, amplitudes) et une atténuation linéique ; exploiter l’additivité des décibels.',
+      refs: ['37:prevoir:att-ana-serie', '37:prevoir:att-ana-amplitude', '77:plausible:att-val-signe', '77:plausible:att-val-double', '34:att-sapp-db'] },
+  ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',
       refs: ['37:prevoir:ost-ana-nature', '37:prevoir:ost-ana-absorbeur', '37:prevoir:ost-ana-noeud', '77:plausible:ost-val-progresse'] },

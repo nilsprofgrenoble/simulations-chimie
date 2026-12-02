@@ -3385,5 +3385,17 @@
  "77:plausible:rfc-val-oubli-b": "VAL854",
  "77:plausible:rfc-val-incertitude": "VAL855",
  "36:rfc-dosage": "REA280",
- "36:rfc-conforme": "REA281"
+ "36:rfc-conforme": "REA281",
+ "34:att-sapp-libre.0": "SAPP771",
+ "34:att-sapp-libre.1": "SAPP772",
+ "34:att-sapp-db.0": "SAPP773",
+ "34:att-sapp-db.1": "SAPP774",
+ "37:prevoir:att-ana-distance": "ANA1482",
+ "37:prevoir:att-ana-serie": "ANA1483",
+ "37:prevoir:att-ana-cause": "ANA1484",
+ "37:prevoir:att-ana-amplitude": "ANA1485",
+ "77:plausible:att-val-signe": "VAL856",
+ "77:plausible:att-val-double": "VAL857",
+ "36:att-libre": "REA282",
+ "36:att-guide": "REA283"
 }
