@@ -3525,6 +3525,42 @@ function genDopBits() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['Un bit « 1 » correspond à un changement de niveau (bord de creux) ; un bit « 0 » à l’absence de changement.', 'Le signal faible vient de l’interférence destructive des deux faisceaux au bord d’un creux.'] };
 }
+function genCapD() {
+  const lam = tire([440, 450, 480, 500, 520, 550, 600, 650, 680, 700, 750]), ON = tire([0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]), vn = String(ON).replace('.', ','), d = 1.22 * lam / ON / 1000;
+  const dm = tire([0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2]), vd = String(dm).replace('.', ','), ONm = 1.22 * lam / 1000 / dm;
+  const intro = `Un laser de longueur d’onde λ = ${lam}${NB}nm dans le vide est focalisé sur la piste d’un disque par un objectif d’ouverture numérique ON = ${vn}. Valeurs fictives.`;
+  const q1 = { id: 'c0', type: 'num', q: <>Quel est le <b>diamètre d de la tache</b> centrale, en µm ?</>, unite: 'µm', vrai: d, tolRel: 0.03, csMin: 2,
+    aide: 'Le diamètre de la tache de diffraction est d = 1,22 λ / ON, avec λ en nm : convertissez en µm à la fin.',
+    pieges: [[d * 1000, 'Le résultat est en nm : convertissez en µm (1 µm = 1000 nm).'], [d / 1.22, 'Il manque le facteur 1,22 : d = 1,22 λ / ON.']],
+    expl: <>d = 1,22 × {lam}{NB}nm / {vn} = <b>{FM.nbf(d, 2)}{NB}µm</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>La tache ne doit pas dépasser <b>{vd}{NB}µm</b>. Quelle <b>ouverture numérique minimale</b> faut-il avec ce laser ?</>, unite: '', vrai: ONm, tolRel: 0.03, csMin: 2,
+    aide: 'On veut d ≤ d maximal, donc ON ≥ 1,22 λ / d maximal : λ et d dans la même unité (µm).',
+    pieges: [[1 / ONm, 'Vous avez inversé le rapport : ON = 1,22 λ / d.'], [ONm / 1.22, 'Il manque le facteur 1,22.']],
+    expl: <>ON ≥ 1,22 × {FM.nbf(lam / 1000, 3)}{NB}µm / {vd}{NB}µm = <b>{FM.nbf(ONm, 2)}</b>.</> };
+  const ops = ['la tache devient plus petite', 'la tache devient plus grande', 'la tache ne change pas'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'c2', type: 'qcm', q: <>On remplace le laser par un laser de longueur d’onde <b>plus courte</b>, sans changer l’objectif. Que devient la tache ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Regardez comment d dépend de λ dans d = 1,22 λ / ON.',
+    expl: <>d est proportionnelle à λ : une longueur d’onde plus courte donne une tache plus petite.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Un objectif donne une tache de diffraction de diamètre d = 1,22 λ / ON, pas un point.', 'Pour lire une piste à la fois, il faut d ≤ pas : ON ≥ 1,22 λ / pas.'] };
+}
+function genCapRap() {
+  const lA = tire([600, 650, 700, 750]), oA = tire([0.4, 0.45, 0.5, 0.55]), lB = tire([440, 450, 480, 500]), oB = tire([0.6, 0.65, 0.7, 0.75, 0.8]);
+  const dA = 1.22 * lA / oA / 1000, dB = 1.22 * lB / oB / 1000, rap = (dA / dB) ** 2, vA = String(oA).replace('.', ','), vB = String(oB).replace('.', ',');
+  const intro = `Le support A est lu avec un laser de ${lA}${NB}nm et un objectif d’ouverture numérique ${vA} ; le support B avec un laser de ${lB}${NB}nm et un objectif d’ouverture numérique ${vB}. La capacité varie comme 1 / d², d étant le diamètre de la tache. Valeurs fictives.`;
+  const q1 = { id: 'r0', type: 'num', q: <>Quel est le <b>diamètre de la tache du support A</b>, en µm ?</>, unite: 'µm', vrai: dA, tolRel: 0.03, csMin: 2,
+    aide: 'd = 1,22 λ / ON, avec λ en nm puis conversion en µm.',
+    pieges: [[dA * 1000, 'Le résultat est en nm : convertissez en µm.'], [dB, 'C’est la tache du support B : utilisez les données du support A.']],
+    expl: <>dA = 1,22 × {lA}{NB}nm / {vA} = <b>{FM.nbf(dA, 2)}{NB}µm</b>.</> };
+  const q2 = { id: 'r1', type: 'num', q: <>Combien de fois la <b>capacité de B</b> est-elle supérieure à celle de A ?</>, unite: '', vrai: rap, tolRel: 0.04, csMin: 2,
+    aide: 'Calculez dA et dB, puis CB / CA = frac(dA|dB) au carré.',
+    pieges: [[dA / dB, 'Il faut élever le rapport des diamètres au carré.'], [1 / rap, 'Rapport inversé : B a la plus petite tache, donc la plus grande capacité.']],
+    expl: <>dA = {FM.nbf(dA, 2)}{NB}µm et dB = {FM.nbf(dB, 2)}{NB}µm ; CB / CA = (dA / dB)² = <b>{FM.nbf(rap, 1)}</b>.</> };
+  const ops = ['le support B', 'le support A', 'les deux ont la même capacité'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'r2', type: 'qcm', q: <>Quel support a la <b>plus grande capacité</b> ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Le support à la plus petite tache stocke le plus.',
+    expl: <>La tache de B est plus petite que celle de A : la capacité, proportionnelle à 1 / d², est plus grande pour B.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['La capacité varie comme 1 / d² : d divisé par 2, capacité multipliée par 4.', 'Réduire λ ou augmenter ON diminue d et augmente la capacité.'] };
+}
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
   const intro = `Un afficheur à cristaux liquides est éclairé par l’arrière. L’axe de son polariseur est à ${th}° (angle mesuré depuis la verticale) et celui de son analyseur à ${A}°. Sans tension, la cellule de cristal liquide fait tourner la direction de polarisation de 90°.`;
@@ -8128,6 +8164,8 @@ export const FAMILLES = [
   { id: 'lcd-seg', groupe: 'Formules', titre: 'Afficheur à cristaux liquides : segments sous tension (terminale STL)', gen: genLcdSeg, domaine: 'Afficheur à cristaux liquides' },
   { id: 'dop-prof', groupe: 'Formules', titre: 'Disque optique : longueur d’onde dans le milieu et profondeur d’un creux (terminale STL)', gen: genDopProf, domaine: 'Lire un disque optique' },
   { id: 'dop-bits', groupe: 'Formules', titre: 'Disque optique : lire des bits sur une piste (terminale STL)', gen: genDopBits, domaine: 'Lire un disque optique' },
+  { id: 'cap-diam', groupe: 'Formules', titre: 'Disque optique : diamètre de la tache et ouverture numérique (terminale STL)', gen: genCapD, domaine: 'Capacité d’un disque optique' },
+  { id: 'cap-rap', groupe: 'Formules', titre: 'Disque optique : comparer la capacité de deux supports (terminale STL)', gen: genCapRap, domaine: 'Capacité d’un disque optique' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
