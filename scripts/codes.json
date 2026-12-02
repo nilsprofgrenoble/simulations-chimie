@@ -3433,5 +3433,17 @@
  "77:plausible:fib-val-on": "VAL862",
  "77:plausible:fib-val-debit": "VAL863",
  "36:fib-ouverture": "REA288",
- "36:fib-debit": "REA289"
+ "36:fib-debit": "REA289",
+ "34:mir-sapp-focale.0": "SAPP787",
+ "34:mir-sapp-focale.1": "SAPP788",
+ "34:mir-sapp-champ.0": "SAPP789",
+ "34:mir-sapp-champ.1": "SAPP790",
+ "37:prevoir:mir-ana-plan": "ANA1498",
+ "37:prevoir:mir-ana-nature": "ANA1499",
+ "37:prevoir:mir-ana-foyer": "ANA1500",
+ "37:prevoir:mir-ana-infini": "ANA1501",
+ "77:plausible:mir-val-focale": "VAL864",
+ "77:plausible:mir-val-image": "VAL865",
+ "36:mir-focale": "REA290",
+ "36:mir-plan": "REA291"
 }

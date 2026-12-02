@@ -287,6 +287,7 @@ const SimulationAtt = paresseux(() => import("./simulations/Att"), "SimulationAt
 const SimulationNum = paresseux(() => import("./simulations/Num"), "SimulationNum");
 const SimulationPor = paresseux(() => import("./simulations/Por"), "SimulationPor");
 const SimulationFib = paresseux(() => import("./simulations/Fib"), "SimulationFib");
+const SimulationMir = paresseux(() => import("./simulations/Mir"), "SimulationMir");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -765,6 +766,7 @@ const SIMULATIONS = [
   { id:338, label:"Signal numérique et débit binaire", niveau:"TSTL", icon:"💾", color:"#4338ca", component: SimulationNum },
   { id:339, label:"Porteuse et sélection d’une station", niveau:"TSTL", icon:"📻", color:"#6d28d9", component: SimulationPor },
   { id:340, label:"Fibre optique : guidage et élargissement temporel", niveau:"TSTL", icon:"🔦", color:"#0369a1", component: SimulationFib },
+  { id:341, label:"Miroirs plan et sphérique concave", niveau:"TSTL", icon:"🪞", color:"#0369a1", component: SimulationMir },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

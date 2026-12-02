@@ -91,6 +91,12 @@ export default {
     { id: 'son-tuyau', nom: 'Instruments à vent : hauteur, timbre et longueur du tuyau', capacite: 'Expliquer le principe des instruments de musique à vent ; caractériser un son par sa hauteur et son timbre ; relier la longueur d’un tuyau, son type (ouvert ou fermé) et la hauteur du son.',
       refs: ['37:prevoir:tuy-ana-octave', '77:plausible:tuy-val-longueur', '34:tuy-sapp-ferme', '36:tuy-longueur'] },
   ],
+  'tstl-ondes-telescope': [
+    { id: 'miroir-plan', nom: 'Miroir plan : loi de la réflexion, image et champ de vision', capacite: 'Appliquer la loi de la réflexion ; construire l’image d’un objet par un miroir plan et déterminer un champ de vision.',
+      refs: ['37:prevoir:mir-ana-plan', '77:plausible:mir-val-image', '34:mir-sapp-champ', '36:mir-plan'] },
+    { id: 'miroir-concave', nom: 'Miroir sphérique concave : foyer, rayons particuliers et nature de l’image', capacite: 'Définir le foyer d’un miroir concave (f′ = R / 2) ; construire l’image avec les rayons particuliers ; caractériser l’image ; image d’un objet à l’infini.',
+      refs: ['37:prevoir:mir-ana-nature', '37:prevoir:mir-ana-foyer', '37:prevoir:mir-ana-infini', '77:plausible:mir-val-focale', '34:mir-sapp-focale', '36:mir-focale'] },
+  ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',
       refs: ['37:prevoir:ksq-ana-expression', '34:ksq-sapp-solubilite'] },
