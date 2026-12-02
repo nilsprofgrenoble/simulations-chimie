@@ -3346,6 +3346,44 @@ function genPorSelectivite() {
   return { intro, questions: [q1, q2, q3], retenir: ['Δf = frac(f0|Q) ; plus Q est grand, plus la bande est étroite.', 'Il faut Δf ≥ 2 f(m) pour ne pas déformer le message.'] };
 }
 const RFC_PORF0 = (L, Cp) => 1 / (2 * Math.PI * Math.sqrt(L * 1e-6 * Cp * 1e-12)) / 1e3;
+function genFibOuverture() {
+  const nc = tire([1.46, 1.48, 1.50, 1.52, 1.55]), ec = tire([0.01, 0.015, 0.02, 0.03, 0.04]), ng = Math.round((nc - ec) * 1000) / 1000;
+  const on = Math.sqrt(nc * nc - ng * ng), am = Math.asin(on) * 180 / Math.PI, tl = Math.asin(ng / nc) * 180 / Math.PI;
+  const intro = `Une fibre optique à saut d’indice a un cœur d’indice n(c) = ${FM.nbf(nc, 3)} et une gaine d’indice n(g) = ${FM.nbf(ng, 3)}. Elle est utilisée avec de la lumière entrant depuis l’air (indice 1).`;
+  const q1 = { id: 'o0', type: 'num', q: <>Calculez l’<b>ouverture numérique</b> O.N. (3 chiffres significatifs).</>, unite: '', vrai: on, tolRel: 0.02, csMin: 3,
+    aide: 'O.N. = √(n(c)² − n(g)²), sans unité.',
+    pieges: [[on * on, 'Vous avez oublié la racine carrée : O.N. = √(n(c)² − n(g)²).'], [nc - ng, 'Vous avez fait la différence des indices : il faut la différence des carrés, sous une racine.']],
+    expl: <>O.N. = √({FM.nbf(nc, 3)}² − {FM.nbf(ng, 3)}²) = <b>{FM.nbf(on, 3)}</b>.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Quel est l’<b>angle d’acceptance</b> α(max) à l’entrée, en degrés (3 chiffres significatifs) ?</>, unite: '°', vrai: am, tolRel: 0.03, csMin: 3,
+    aide: 'α(max) = arcsin(O.N.), la calculatrice étant réglée en degrés.',
+    pieges: [[on, 'C’est l’ouverture numérique : il reste à prendre l’arc sinus pour obtenir l’angle.'], [tl, 'C’est l’angle limite à l’interface cœur et gaine : l’angle d’acceptance est mesuré à l’entrée, par rapport à l’axe.']],
+    expl: <>α(max) = arcsin({FM.nbf(on, 3)}) = <b>{FM.nbf(am, 1)}{NB}°</b>.</> };
+  const q3 = { id: 'o2', type: 'num', q: <>Quel est l’<b>angle limite</b> θ(l) à l’interface cœur et gaine, en degrés (3 chiffres significatifs) ?</>, unite: '°', vrai: tl, tolRel: 0.01, csMin: 3,
+    aide: 'θ(l) = arcsin(n(g) / n(c)), mesuré par rapport à la normale à l’interface.',
+    pieges: [[am, 'C’est l’angle d’acceptance à l’entrée : l’angle limite vaut arcsin(n(g) / n(c)).'], [90 - tl, 'C’est l’angle avec l’axe de la fibre : θ(l) est mesuré avec la normale, il vaut 90° moins cette valeur.']],
+    expl: <>θ(l) = arcsin(<Frac haut={<>{FM.nbf(ng, 3)}</>} bas={<>{FM.nbf(nc, 3)}</>} />) = <b>{FM.nbf(tl, 1)}{NB}°</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['O.N. = √(n(c)² − n(g)²) = sin α(max).', 'Guidage si l’incidence sur la gaine dépasse θ(l) = arcsin(n(g) / n(c)).'] };
+}
+function genFibDebit() {
+  const nc = tire([1.46, 1.48, 1.50, 1.52]), ec = tire([0.01, 0.015, 0.02, 0.03]), ng = Math.round((nc - ec) * 1000) / 1000, L = tire([0.5, 1, 2, 3, 5, 8]) * 1000, D0 = tire([20, 40, 50, 80]);
+  const dt = L * nc * (nc - ng) / (3e8 * ng), Dm = 1 / dt / 1e6, Lmax = (1 / (D0 * 1e6)) / (dt / L);
+  const intro = `Dans une fibre à saut d’indice de longueur L = ${FM.nbf(L / 1000, 1)} km, le cœur a pour indice n(c) = ${FM.nbf(nc, 3)} et la gaine n(g) = ${FM.nbf(ng, 3)}. On envoie une impulsion lumineuse par bit ; c = 3,00 × 10⁸ m/s.`;
+  const q1 = { id: 'd0', type: 'num', q: <>Calculez l’<b>élargissement temporel</b> Δt d’une impulsion, en ns (3 chiffres significatifs).</>, unite: 'ns', vrai: dt * 1e9, tolRel: 0.03, csMin: 3,
+    aide: 'Δt = frac(L n(c) (n(c) − n(g))|c n(g)) avec L en m ; le résultat est en secondes puis en ns.',
+    pieges: [[dt * 1e6, 'Il y a une erreur de puissance de 10 : 1 s = 10⁹ ns.'], [dt * 1e9 * ng / nc, 'Vous avez oublié de diviser par n(g) (ou de multiplier par n(c)) : relisez la formule.']],
+    expl: <>Δt = <Frac haut={<>{FM.nbf(L, 0)} × {FM.nbf(nc, 3)} × {FM.nbf(nc - ng, 3)}</>} bas={<>3,00 × 10⁸ × {FM.nbf(ng, 3)}</>} /> = <b>{FM.nbf(dt * 1e9, 0)}{NB}ns</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quel est le <b>débit maximal</b> D(max) = 1 / Δt, en Mbit/s (3 chiffres significatifs) ?</>, unite: 'Mbit/s', vrai: Dm, tolRel: 0.03, csMin: 3,
+    aide: 'D(max) = 1 / Δt avec Δt en secondes ; 1 Mbit/s = 10⁶ bit/s.',
+    pieges: [[Dm * 1e6, 'C’est la valeur en bit/s : on demande des Mbit/s (÷ 10⁶).'], [Dm * 1e3, 'Il y a une erreur de puissance de 10 : 1 / (1 ns) = 10⁹ bit/s = 10³ Mbit/s.']],
+    expl: <>D(max) = <Frac haut={<>1</>} bas={<>{FM.nbf(dt * 1e9, 0)} × 10⁻⁹</>} /> = <b>{FM.nbf(Dm, 2)}{NB}Mbit/s</b>.</> };
+  const q3 = { id: 'd2', type: 'num', q: <>On veut transmettre <b>{D0} Mbit/s</b>. Quelle <b>longueur maximale</b> de cette fibre convient, en m (2 chiffres significatifs) ?</>, unite: 'm', vrai: Lmax, tolRel: 0.04, csMin: 2,
+    aide: 'Δt est proportionnel à L : il faut Δt ≤ 1 / D, donc L ≤ L(0) × (1 / D) / Δt(0), avec le résultat de la première question pour L(0).',
+    pieges: [[Lmax / 1000, 'Il y a une erreur de puissance de 10 : la longueur est ici en mètres.'], [L * D0 / Dm, 'Vous avez inversé le rapport entre le débit visé et le débit maximal actuel.']],
+    expl: <>Δt(max) = <Frac haut={<>1</>} bas={<>{D0} × 10⁶</>} /> = {FM.nbf(1e9 / (D0 * 1e6), 0)}{NB}ns, donc L = {FM.nbf(L, 0)} × <Frac haut={<>{FM.nbf(1e9 / (D0 * 1e6), 0)}</>} bas={<>{FM.nbf(dt * 1e9, 0)}</>} /> = <b>{FM.nbf(Lmax, 0)}{NB}m</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Δt = frac(L n(c) (n(c) − n(g))|c n(g)), proportionnel à L.', 'D(max) ≈ 1 / Δt : plus la fibre est longue, plus le débit maximal baisse.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7868,6 +7906,8 @@ export const FAMILLES = [
   { id: 'num-retard', groupe: 'Formules', titre: 'Impulsion dans un câble : célérité, rapport à c et retard (terminale STL)', gen: genNumRetard, domaine: 'Signal numérique et débit binaire' },
   { id: 'por-accord', groupe: 'Formules', titre: 'Circuit accordé : fréquence d’accord et capacité pour une station (terminale STL)', gen: genPorAccord, domaine: 'Porteuse et sélection d’une station' },
   { id: 'por-selectivite', groupe: 'Formules', titre: 'Sélectivité : bande passante, station voisine et facteur de qualité maximal (terminale STL)', gen: genPorSelectivite, domaine: 'Porteuse et sélection d’une station' },
+  { id: 'fib-ouverture', groupe: 'Formules', titre: 'Fibre optique : ouverture numérique, angle d’acceptance et angle limite (terminale STL)', gen: genFibOuverture, domaine: 'Fibre optique : guidage et élargissement temporel' },
+  { id: 'fib-debit', groupe: 'Formules', titre: 'Fibre optique : élargissement des impulsions, débit maximal et longueur limite (terminale STL)', gen: genFibDebit, domaine: 'Fibre optique : guidage et élargissement temporel' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

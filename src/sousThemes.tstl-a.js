@@ -72,6 +72,10 @@ export default {
       refs: ['37:prevoir:por-ana-accord', '77:plausible:por-val-accord', '34:por-sapp-accord', '36:por-accord'] },
     { id: 'selectivite', nom: 'Sélectivité : facteur de qualité et bande passante', capacite: 'Exploiter le facteur de qualité et la bande passante d’un filtre passe-bande pour séparer des stations.',
       refs: ['37:prevoir:por-ana-bande', '37:prevoir:por-ana-voisine', '77:plausible:por-val-bande', '34:por-sapp-bande', '36:por-selectivite'] },
+    { id: 'fibre-guidage', nom: 'Fibre optique : guidage et ouverture numérique', capacite: 'Expliquer le guidage de la lumière dans une fibre optique ; calculer l’ouverture numérique et l’angle d’acceptance.',
+      refs: ['37:prevoir:fib-ana-condition', '37:prevoir:fib-ana-on', '77:plausible:fib-val-on', '34:fib-sapp-on', '36:fib-ouverture'] },
+    { id: 'fibre-elargissement', nom: 'Fibre optique : élargissement des impulsions et débit', capacite: 'Relier l’élargissement temporel des impulsions dans une fibre à sa longueur et au débit maximal.',
+      refs: ['37:prevoir:fib-ana-elarg', '37:prevoir:fib-ana-rayon', '77:plausible:fib-val-debit', '34:fib-sapp-debit', '36:fib-debit'] },
   ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',
