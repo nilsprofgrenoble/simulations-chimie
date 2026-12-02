@@ -6,27 +6,29 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { BANQUE_DIRECT, versQuestion } from './directBanque.js';
 import { estJuste } from './directCalculs.js';
+import { selectionExpress } from './directExpress.js';
 
 // Taille de la classe fictive : une vraie classe (30)
 export const NB_ELEVES_ESSAI = 30;
 
-export const elevesFictifs = (n = NB_ELEVES_ESSAI) => Array.from({ length: n }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `eleve${String(i + 1).padStart(2, '0')}` }));
+export const elevesFictifs = (n = NB_ELEVES_ESSAI) => Array.from({ length: n }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `Élève ${i + 1}` }));
 export const ELEVES_FICTIFS = elevesFictifs();
 
-// Trois questions qualitatives faciles (banque 2GT), sans schéma ni calcul : de quoi parcourir tout le déroulé en 2 minutes.
-// L'enseignant les pioche lui-même à l'étape « Choisir » : la banque de l'essai est limitée à ces trois questions.
+// Trois questions par essai. Chapitre par défaut : trois questions qualitatives faciles choisies à la main (2GT), sans schéma ni calcul.
+// Autre chapitre (celui de l'enseignant) : les trois premières de la sélection express (qualitatives d'abord, de la plus facile à la plus difficile).
 export const CHAPITRE_ESSAI = '2gt-microscopique';
 export const IDENTIFIANTS_ESSAI = ['g2m-entite', 'g2m-molecule', 'ql-g2m-mole'];
-export const questionsEssai = () => {
-  const B = BANQUE_DIRECT[CHAPITRE_ESSAI];
-  return IDENTIFIANTS_ESSAI.map(id => B.questions.find(q => q.id === id)).filter(Boolean).map(q => versQuestion(q));
+export const NB_QUESTIONS_ESSAI = 3;
+export const questionsEssai = (chapitre = CHAPITRE_ESSAI) => {
+  const B = BANQUE_DIRECT[chapitre] || BANQUE_DIRECT[CHAPITRE_ESSAI];
+  const choisies = chapitre === CHAPITRE_ESSAI || !BANQUE_DIRECT[chapitre]
+    ? IDENTIFIANTS_ESSAI.map(id => B.questions.find(q => q.id === id)).filter(Boolean)
+    : selectionExpress(B, { n: NB_QUESTIONS_ESSAI });
+  return choisies.map(q => versQuestion(q));
 };
 
-// Pseudos fictifs du classement final (indices dans les listes du site) ; l'élève n° 3 reste « Élève anonyme », comme en vrai quand le pseudo n'est pas visible
-const PSEUDOS = [[0, 0], [5, 5], null, [9, 9], [11, 11], [19, 19], [3, 7], [7, 2], [2, 12], [13, 4], [6, 15], [8, 1]];
-
-// Pseudos des 12 premiers élèves : choisis à la main ; au-delà : tirés à pas fixe dans les listes du site (156 adjectifs, 164 noms)
-const pseudoFictif = i => (i < PSEUDOS.length ? PSEUDOS[i] : [(i * 13 + 7) % 150, (i * 17 + 11) % 160]);
+// L'élève 1, c'est l'enseignant : il répond lui-même sur le téléphone dessiné à côté du tableau. Les autres répondent seuls.
+export const ID_VOUS = 'essai-1';
 
 export function creerApiEssai({ alea = Math.random, nb = NB_ELEVES_ESSAI } = {}) {
   const eleves = elevesFictifs(nb);
@@ -36,11 +38,11 @@ export function creerApiEssai({ alea = Math.random, nb = NB_ELEVES_ESSAI } = {})
   const copie = q => ({ ...q });
   const arreterQuestion = qid => { (minuteurs.get(qid) || []).forEach(clearTimeout); minuteurs.delete(qid); };
 
-  // Les élèves fictifs (30 par défaut) répondent entre 0,6 s et 7 s après l'ouverture ; environ 2 sur 3 donnent la bonne réponse
+  // Les élèves fictifs (29 + l'enseignant) répondent entre 0,6 s et 7 s après l'ouverture ; environ 2 sur 3 donnent la bonne réponse
   const lancerReponses = q => {
     const deja = reponses.get(q.id) || [];
     reponses.set(q.id, deja);
-    const reste = eleves.filter(e => !deja.some(r => r.user_id === e.user_id));
+    const reste = eleves.filter(e => e.user_id !== ID_VOUS && !deja.some(r => r.user_id === e.user_id));
     const probaJuste = 0.55 + alea() * 0.25;
     arreterQuestion(q.id);
     minuteurs.set(q.id, reste.map(e => setTimeout(() => {
@@ -72,25 +74,40 @@ export function creerApiEssai({ alea = Math.random, nb = NB_ELEVES_ESSAI } = {})
     majQuestion: async (id, corps) => {
       const q = questions.find(x => x.id === id); if (!q) throw new Error('Question introuvable');
       Object.assign(q, corps, { maj: horloge() });
-      if (corps.etat === 'ouverte') lancerReponses(q);
+      if (corps.etat === 'ouverte') { q.ouverte_a = Date.now(); lancerReponses(q); }
       if (corps.etat === 'fermee' || corps.etat === 'corrigee') arreterQuestion(q.id);
       return copie(q);
     },
     supprimerQuestion: async id => { const i = questions.findIndex(x => x.id === id); if (i >= 0) { arreterQuestion(id); questions.splice(i, 1); } },
+    // Réponse de l'élève 1 (l'enseignant, sur le téléphone dessiné) : comme un vrai élève, il peut changer d'avis tant que la question est ouverte
+    repondreVous: async (qid, rep) => {
+      const q = questions.find(x => x.id === qid); if (!q || q.etat !== 'ouverte') return false;
+      const l = reponses.get(qid) || []; reponses.set(qid, l);
+      const i = l.findIndex(r => r.user_id === ID_VOUS), t0 = q.ouverte_a ? (Date.now() - q.ouverte_a) / 1000 : 5;
+      const row = { user_id: ID_VOUS, maj: horloge(), t: Math.max(0.5, t0), choix: rep.choix ?? null, valeur: rep.valeur ?? null };
+      if (i >= 0) l[i] = row; else l.push(row);
+      return true;
+    },
     reponsesDe: async qid => (reponses.get(qid) || []).map(({ user_id, choix, valeur, maj }) => ({ user_id, choix, valeur, maj })),
-    // Même forme que la fonction du serveur : rang, pseudo (adj, nom), nombre de bonnes réponses, temps cumulé sur les bonnes réponses
+    // Même forme que la fonction du serveur pour une séance avec code : rang, numéro (« Élève 7 »), bonnes réponses, temps cumulé sur les bonnes réponses
     classementDe: async () => {
       const lignes = eleves.map((e, i) => {
-        let nb_justes = 0, temps = 0, nb_questions = 0;
+        let nb_justes = 0, temps = 0, nb = 0;
         for (const q of questions) {
           const r = (reponses.get(q.id) || []).find(x => x.user_id === e.user_id);
           if (!r) continue;
-          nb_questions += 1;
+          nb += 1;
           if (estJuste(q, r)) { nb_justes += 1; temps += r.t || 0; }
         }
-        return { i, nb_justes, nb_questions, temps: Math.round(temps * 10) / 10 };
-      }).filter(l => l.nb_questions > 0).sort((a, b) => b.nb_justes - a.nb_justes || a.temps - b.temps).slice(0, 5);
-      return lignes.map((l, k) => ({ rang: k + 1, adj: pseudoFictif(l.i) ? pseudoFictif(l.i)[0] : null, nom: pseudoFictif(l.i) ? pseudoFictif(l.i)[1] : null, nb_justes: l.nb_justes, nb_questions: questions.length, temps: l.temps }));
+        return { numero: i + 1, nb_justes, nb, temps: Math.round(temps * 10) / 10 };
+      }).filter(l => l.nb > 0).sort((a, b) => b.nb_justes - a.nb_justes || a.temps - b.temps).slice(0, 5);
+      return lignes.map((l, k) => ({ rang: k + 1, numero: l.numero, nb_justes: l.nb_justes, nb_questions: questions.length, temps: l.temps }));
+    },
+    // Bilan de l'élève 1 (l'enseignant), comme l'écran de fin d'un élève
+    bilanVous: () => {
+      let nb_repondues = 0, nb_justes = 0;
+      for (const q of questions) { const r = (reponses.get(q.id) || []).find(x => x.user_id === ID_VOUS); if (r) { nb_repondues += 1; if (estJuste(q, r)) nb_justes += 1; } }
+      return { numero: 1, nb_repondues, nb_justes, nb_questions: questions.length };
     },
     arreter: () => { for (const qid of [...minuteurs.keys()]) arreterQuestion(qid); },
   };
