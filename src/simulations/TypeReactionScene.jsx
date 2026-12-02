@@ -86,12 +86,12 @@ export function SceneReaction({ reaction, modele = M0, etroit = false, anim = tr
   }
   const sg = (x, y, s, key) => <text key={key} x={x} y={y + 7} textAnchor="middle" fontSize="22" fontWeight="800" fill={GRIS}>{s}</text>;
   const P = place.__; const flecheCentre = !etroit
-    ? <g><line x1={P.xa0} x2={P.xa1 - 6} y1={P.cy} y2={P.cy} stroke={GRIS} strokeWidth="3" strokeLinecap="round"/><polygon points={`${P.xa1},${P.cy} ${P.xa1 - 11},${P.cy - 6} ${P.xa1 - 11},${P.cy + 6}`} fill={GRIS}/>{R.cat && <text x={(P.xa0 + P.xa1) / 2} y={P.cy - 12} textAnchor="middle" fontSize="13" fill={GRIS}>{R.cat}</text>}</g>
-    : <g><line x1={W / 2} x2={W / 2} y1={P.yf - 18} y2={P.yf + 20} stroke={GRIS} strokeWidth="3" strokeLinecap="round"/><polygon points={`${W / 2},${P.yf + 28} ${W / 2 - 6},${P.yf + 17} ${W / 2 + 6},${P.yf + 17}`} fill={GRIS}/>{R.cat && <text x={W / 2 + 14} y={P.yf + 6} fontSize="12.5" fill={GRIS}>{R.cat}</text>}</g>;
+    ? <g><line x1={P.xa0} x2={P.xa1 - 6} y1={P.cy} y2={P.cy} stroke={GRIS} strokeWidth="3" strokeLinecap="round"/><polygon points={`${P.xa1},${P.cy} ${P.xa1 - 11},${P.cy - 6} ${P.xa1 - 11},${P.cy + 6}`} fill={GRIS}/>{R.double && <polygon points={`${P.xa0 - 6},${P.cy} ${P.xa0 + 5},${P.cy - 6} ${P.xa0 + 5},${P.cy + 6}`} fill={GRIS}/>}{R.cat && <text x={(P.xa0 + P.xa1) / 2} y={P.cy - 12} textAnchor="middle" fontSize="13" fill={GRIS}>{R.cat}</text>}</g>
+    : <g><line x1={W / 2} x2={W / 2} y1={P.yf - 18} y2={P.yf + 20} stroke={GRIS} strokeWidth="3" strokeLinecap="round"/><polygon points={`${W / 2},${P.yf + 28} ${W / 2 - 6},${P.yf + 17} ${W / 2 + 6},${P.yf + 17}`} fill={GRIS}/>{R.double && <polygon points={`${W / 2},${P.yf - 26} ${W / 2 - 6},${P.yf - 15} ${W / 2 + 6},${P.yf - 15}`} fill={GRIS}/>}{R.cat && <text x={W / 2 + 14} y={P.yf + 6} fontSize="12.5" fill={GRIS}>{R.cat}</text>}</g>;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ background: '#f8fafc', display: 'block', width: '100%', maxWidth: etroit ? 380 : 760, margin: '0 auto', overflow: 'hidden' }}>
-      {noms && <text x={14} y={24} fontSize={etroit ? 12.5 : 14} fontWeight="700" fill={GRIS}>{R.reactifs.map(k => M.MOLS[k].nom).join(' + ')}</text>}
+      {noms && <text x={14} y={24} fontSize={etroit ? 12.5 : 14} fontWeight="700" fill={GRIS}>{R.reactifs.map(k => M.MOLS[k].nom).join(` ${R.sep || '+'} `)}</text>}
       {R.reactifs.map(dessineMol)}{R.produits.map(dessineMol)}
-      {P.plus.map(([x, y], i) => sg(x, y, '+', `p${i}`))}{!seul && flecheCentre}{marques}{arcs}
+      {P.plus.map(([x, y], i) => sg(x, y, R.sep || '+', `p${i}`))}{!seul && flecheCentre}{marques}{arcs}
     </svg>);
 }

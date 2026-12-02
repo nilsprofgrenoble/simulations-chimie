@@ -2,6 +2,7 @@ import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
 import * as M_CV from './chimieVerteModele.js';
 import * as M_TYR from './typeReactionModele.js';
 import * as M_ALC from './alcoolsModele.js';
+import * as M_ACI from './aciditeModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
@@ -3769,6 +3770,28 @@ function genAlcMasse() {
   const q3 = { id: 'm2', type: 'qcm', q: <>Que dire de l’acide sulfurique H₂SO₄ utilisé ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Figure-t-il dans le bilan ?', expl: <>H⁺ est consommé puis régénéré : l’acide est un catalyseur, absent du bilan.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['m(alcène) = n(alcool) × M(alcène) ; m obtenue = m théorique × R / 100.', 'Un catalyseur ne figure pas dans le bilan.'] };
+}
+function genAciSoude() {
+  const Ma = Math.round(M_ACI.masseM('propac') * 100) / 100, n0 = tire([0.02, 0.03, 0.04, 0.05, 0.06]), m0 = Math.round(n0 * Ma * 100) / 100, C = tire([0.25, 0.50, 1.00]), fm = x => FM.nbf(x, 2), V = n0 / C * 1000;
+  const intro = `On neutralise ${fm(m0)}${NB}g d’acide propanoïque CH₃CH₂COOH (M = ${fm(Ma)}${NB}g/mol, pKa voisin de 5) par une solution d’ions hydroxyde de concentration ${fm(C)}${NB}mol/L : CH₃CH₂COOH + HO⁻ → CH₃CH₂COO⁻ + H₂O (coefficients égaux à 1).`;
+  const q1 = { id: 's0', type: 'num', q: <>Quelle <b>quantité d’acide</b> a-t-on, en mol ?</>, unite: 'mol', vrai: n0, tolRel: 0.03, csMin: 2, aide: 'n = m / M.',
+    pieges: [[m0 * Ma, 'n = m / M, et non m × M.']].filter(([x]) => Math.abs(x - n0) / n0 > 0.025), expl: <>n = {fm(m0)} / {fm(Ma)} = <b>{FM.nbf(n0, 3)}{NB}mol</b>.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Quel <b>volume de solution d’ions hydroxyde</b> faut-il verser, en mL ?</>, unite: 'mL', vrai: V, tolRel: 0.03, csMin: 2, aide: 'n(HO⁻) = n(acide) ; V = n / C, à convertir en mL.',
+    pieges: [[n0 / C, 'Le résultat est en litres : convertissez en mL (× 1000).'], [n0 * C * 1000, 'V = n / C, et non n × C.']].filter(([x]) => Math.abs(x - V) / V > 0.025), expl: <>V = {FM.nbf(n0, 3)} / {fm(C)} = {FM.nbf(n0 / C, 3)}{NB}L = <b>{FM.nbf(V, 1)}{NB}mL</b>.</> };
+  const ops = ['l’ion hydroxyde est une base dont l’acide conjugué (eau, pKa 14) a un pKa supérieur à celui de l’acide', 'l’eau est une meilleure base que l’ion hydroxyde', 'l’ion hydroxyde est un acide plus fort que l’acide propanoïque'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 's2', type: 'qcm', q: <>Pourquoi la réaction est-elle quasi totale ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Comparez le pKa de l’acide (≈ 5) à celui de l’acide conjugué de la base.', expl: <>Un acide réagit presque totalement avec une base dont l’acide conjugué a un pKa nettement plus grand.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['n = m / M ; V = n / C.', 'Acide + base : réaction quasi totale si le pKa de l’acide est nettement inférieur à celui de l’acide conjugué de la base.'] };
+}
+function genAciEthanol() {
+  const Ma = Math.round(M_ACI.masseM('ethac') * 100) / 100, Me = Math.round(M_ACI.masseM('ethanolH') * 100) / 100, n0 = tire([0.02, 0.04, 0.05, 0.08, 0.10]), m0 = Math.round(n0 * Ma * 100) / 100, fm = x => FM.nbf(x, 2), th = n0 * Me;
+  const intro = `On fait réagir ${fm(m0)}${NB}g d’acide éthanoïque (M = ${fm(Ma)}${NB}g/mol) avec des ions éthanolate en excès : CH₃COOH + CH₃CH₂O⁻ → CH₃COO⁻ + CH₃CH₂OH (coefficients égaux à 1). Masse molaire de l’éthanol : ${fm(Me)}${NB}g/mol.`;
+  const q1 = { id: 'e0', type: 'num', q: <>Quelle <b>masse d’éthanol</b> se forme, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 2, aide: 'n(éthanol) = n(acide) = m / M ; m = n × M(éthanol).',
+    pieges: [[m0 * Ma / Me, 'Le rapport est inversé : M(éthanol) au numérateur.'], [m0, 'C’est la masse d’acide : il faut passer par la quantité de matière.']].filter(([x]) => Math.abs(x - th) / th > 0.025), expl: <>n = {fm(m0)} / {fm(Ma)} = {FM.nbf(n0, 3)}{NB}mol ; m = {FM.nbf(n0, 3)} × {fm(Me)} = <b>{FM.nbf(th, 2)}{NB}g</b>.</> };
+  const ops = ['l’acide carboxylique (pKa voisin de 5) est plus acide que l’éthanol (pKa voisin de 16)', 'l’éthanol est plus acide que l’acide carboxylique', 'les deux ont le même pKa'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q2 = { id: 'e1', type: 'qcm', q: <>Pourquoi le transfert de H⁺ se fait-il de l’acide vers l’ion éthanolate ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Comparez les pKa : l’acide le plus fort cède H⁺.', expl: <>L’acide carboxylique, plus acide (pKa plus petit), cède H⁺ à la base de l’éthanol.</> };
+  filtrer([q1]);
+  return { intro, questions: [q1, q2], retenir: ['m(éthanol) = n(acide) × M(éthanol).', 'L’acide le plus fort (pKa le plus petit) cède H⁺.'] };
 }
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
@@ -8385,6 +8408,8 @@ export const FAMILLES = [
   { id: 'tyr-h2', groupe: 'Formules', titre: 'Hydrogénation : quantité et volume de dihydrogène (première STL)', gen: genTyrH2, domaine: 'Quel type de réaction, et où ça réagit ?' },
   { id: 'alc-formule', groupe: 'Formules', titre: 'Déshydratation d’un alcool : formule, alcènes possibles et eau formée (première STL)', gen: genAlcFormule, domaine: 'Réactivité des alcools' },
   { id: 'alc-masse', groupe: 'Formules', titre: 'Déshydratation d’un alcool : masse d’alcène et rendement (première STL)', gen: genAlcMasse, domaine: 'Réactivité des alcools' },
+  { id: 'aci-soude', groupe: 'Formules', titre: 'Neutraliser un acide carboxylique : quantité et volume de base (première STL)', gen: genAciSoude, domaine: 'Hydrogène labile et acidité' },
+  { id: 'aci-ethanol', groupe: 'Formules', titre: 'Acide carboxylique et ion éthanolate : masse d’éthanol formé (première STL)', gen: genAciEthanol, domaine: 'Hydrogène labile et acidité' },
   { id: 'tyr-produit', groupe: 'Formules', titre: 'Hydrogénation : masse de produit et rendement (première STL)', gen: genTyrProduit, domaine: 'Quel type de réaction, et où ça réagit ?' },
   { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },

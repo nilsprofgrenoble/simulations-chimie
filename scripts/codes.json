@@ -3589,5 +3589,17 @@
  "77:plausible:alc-val-formule": "VAL888",
  "77:plausible:alc-val-intermediaire": "VAL889",
  "36:alc-formule": "REA314",
- "36:alc-masse": "REA315"
+ "36:alc-masse": "REA315",
+ "34:aci-sapp-soude.0": "SAPP839",
+ "34:aci-sapp-soude.1": "SAPP840",
+ "34:aci-sapp-alcoolate.0": "SAPP841",
+ "34:aci-sapp-alcoolate.1": "SAPP842",
+ "37:prevoir:aci-ana-labile": "ANA1550",
+ "37:prevoir:aci-ana-compare": "ANA1551",
+ "37:prevoir:aci-ana-meso": "ANA1552",
+ "37:prevoir:aci-ana-base": "ANA1553",
+ "77:plausible:aci-val-labile": "VAL890",
+ "77:plausible:aci-val-meso": "VAL891",
+ "36:aci-soude": "REA316",
+ "36:aci-ethanol": "REA317"
 }

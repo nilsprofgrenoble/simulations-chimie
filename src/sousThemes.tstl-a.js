@@ -386,6 +386,12 @@ export default {
       refs: ['37:prevoir:alc-ana-formule', '37:prevoir:alc-ana-cbeta', '77:plausible:alc-val-formule', '34:alc-sapp-alcene', '36:alc-formule', '36:alc-masse'] },
     { id: 'alc-mecanisme', nom: 'Mécanisme d’une transformation d’un alcool, équation et catalyseur', capacite: 'Interpréter un mécanisme réactionnel fourni pour la transformation d’un alcool et écrire l’équation de la réaction correspondante ; repérer un catalyseur dans une transformation donnée.',
       refs: ['37:prevoir:alc-ana-cat', '37:prevoir:alc-ana-hbr', '77:plausible:alc-val-intermediaire', '34:alc-sapp-hbr'] },
+    { id: 'aci-labile', nom: 'Hydrogène labile d’un alcool et d’un acide carboxylique', capacite: 'Identifier l’atome d’hydrogène labile dans les alcools et les acides carboxyliques.',
+      refs: ['37:prevoir:aci-ana-labile', '77:plausible:aci-val-labile'] },
+    { id: 'aci-acidite', nom: 'Comparer les acidités par la mésomérie de la base conjuguée', capacite: 'Comparer l’acidité d’un alcool et d’un acide carboxylique en raisonnant sur la stabilisation des bases conjuguées par mésomérie.',
+      refs: ['37:prevoir:aci-ana-compare', '37:prevoir:aci-ana-meso', '77:plausible:aci-val-meso', '34:aci-sapp-alcoolate', '36:aci-ethanol'] },
+    { id: 'aci-mecanisme', nom: 'Mécanisme d’un acide carboxylique avec une base (flèches courbes)', capacite: 'Représenter par des mouvements de doublets d’électrons le mécanisme d’une réaction d’un acide carboxylique avec l’ion hydroxyde ou un ion alcoolate.',
+      refs: ['37:prevoir:aci-ana-base', '34:aci-sapp-soude', '36:aci-soude'] },
   ],
   'tstl-electrolyse': [
     { id: 'elt-electrodes', nom: 'Anode, cathode et produits de l’électrolyse', capacite: 'Identifier l’anode et la cathode d’un électrolyseur, écrire les réactions aux électrodes et prévoir les produits formés (gaz, dépôt métallique) ; relier volumes de gaz et quantités de matière pour l’électrolyse de l’eau.',
