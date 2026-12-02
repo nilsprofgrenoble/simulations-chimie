@@ -3,28 +3,8 @@
 //  Règles : le schéma n'indique JAMAIS la réponse (ni niveaux de piézomètres, ni valeur cherchée) ; données du texte reprises, inconnue notée « ? ».
 //  Style commun : eau bleu clair, parois gris foncé, cotes en orange, texte ≥ 14 px dans une boîte de 440 px (lisible au tableau).
 // ════════════════════════════════════════════════════════════════════════════
-const EAU = '#cfe6fb', MUR = '#334155', TXT = '#0f172a', COTE = '#c2410c', GRIS = '#64748b';
-
-function Texte({ x, y, children, anchor = 'middle', c = TXT, taille = 15, gras = false }) {
-  return <text x={x} y={y} textAnchor={anchor} fontSize={taille} fontWeight={gras ? 700 : 500} fill={c} style={{ fontFamily: 'inherit' }}>{children}</text>;
-}
-// Flèche (simple ou double) : tête dessinée à la main, pour ne pas dépendre d'identifiants de marqueurs partagés
-function Fleche({ x1, y1, x2, y2, c = COTE, double = false, l = 9 }) {
-  const a = Math.atan2(y2 - y1, x2 - x1), t = (x, y, ang) => `${x},${y} ${x - l * Math.cos(ang - 0.4)},${y - l * Math.sin(ang - 0.4)} ${x - l * Math.cos(ang + 0.4)},${y - l * Math.sin(ang + 0.4)}`;
-  return (
-    <g stroke={c} fill={c} strokeWidth="2.5" strokeLinecap="round">
-      <line x1={double ? x1 + l * 0.7 * Math.cos(a) : x1} y1={double ? y1 + l * 0.7 * Math.sin(a) : y1} x2={x2 - l * 0.7 * Math.cos(a)} y2={y2 - l * 0.7 * Math.sin(a)} />
-      <polygon points={t(x2, y2, a)} stroke="none" />
-      {double && <polygon points={t(x1, y1, a + Math.PI)} stroke="none" />}
-    </g>);
-}
-const Point = ({ x, y }) => <circle cx={x} cy={y} r="5.5" fill={COTE} stroke="#fff" strokeWidth="1.5" />;
-const Paroi = ({ d }) => <path d={d} fill="none" stroke={MUR} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />;
-const Cadre = ({ largeur = 440, hauteur = 240, titre, children }) => (
-  <svg viewBox={`0 0 ${largeur} ${hauteur}`} role="img" aria-label={titre} style={{ width: '100%', height: 'auto', display: 'block' }}>
-    <title>{titre}</title>{children}
-  </svg>);
-
+import { EAU, MUR, TXT, COTE, GRIS, Texte, Fleche, Point, Paroi, Cadre } from './figuresCommun';
+import { DESSINS_2 } from './DirectFigures2';
 function Venturi() {
   return (
     <Cadre hauteur={230} titre="Tube de Venturi horizontal : conduite large, rétrécissement (col), puis élargissement. Points 1 (entrée), 2 (col) et 3 (sortie). L’eau circule de gauche à droite.">
@@ -380,7 +360,7 @@ function SpectreRmnEster() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster };
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster, ...DESSINS_2 };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 export function FigureDirect({ cle, largeurMax = 460, style }) {

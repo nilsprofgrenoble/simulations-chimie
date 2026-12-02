@@ -26,6 +26,18 @@ export const FIGURES_DIRECT = [
   ['profil-deux-voies', 'Profil énergétique à deux voies : produit 1,2 (barrière basse) et produit 1,4 (plus stable)'],
   ['spectre-rmn-ester', 'Spectre RMN ¹H : quadruplet 4,1 ppm (2 H), singulet 2,0 ppm (3 H), triplet 1,2 ppm (3 H)'],
   ['spectre-ir', 'Spectre infrarouge : bande large, bande fine vers 1710, bande vers 1250'],
+  ['ccm-plaque', 'Plaque de CCM : ligne de dépôt, tache à 2,0 cm, front à 8,0 cm'],
+  ['ccm-comparaison', 'Plaque de CCM : deux dépôts (naturelle, synthétisée), taches à la même hauteur'],
+  ['palier-ebullition', 'Courbe de chauffage T(t) : montée puis palier à 100 °C'],
+  ['reflux-montage', 'Montage de chauffage à reflux (tuyaux d’eau A en haut, B en bas)'],
+  ['graphe-x-t', 'Graphique x(t) : points (2,0 s ; 4,0 m) et (6,0 s ; 12 m)'],
+  ['distribution-diacide', 'Diagramme de distribution d’un diacide H₂A (pH de 0 à 7)'],
+  ['xy-chromaticite', 'Diagramme de chromaticité xy : contour gradué, blanc W, couleur C'],
+  ['champ-lignes', 'Lignes de champ de deux charges opposées, points A, B, C'],
+  ['champ-proton', 'Proton entre deux plaques chargées, champ E vers la droite'],
+  ['pendule-hauteur', 'Pendule lâché d’une hauteur h (animé)'],
+  ['seringue', 'Seringue : 60 mL puis 20 mL, particules (P₂ inconnue)'],
+  ['caracteristique-ui', 'Caractéristique U = f(I) d’une source : points et droite'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
