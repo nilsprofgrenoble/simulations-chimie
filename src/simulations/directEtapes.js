@@ -1,6 +1,6 @@
 // Étapes d'une séance en direct (ruban d'aide de DirectRuban.jsx)
 export const ETAPES_DIRECT = [
-  ['Lancer', 'Donnez un nom à la séance et lancez-la. Les élèves se connectent avec leur compte sur leur téléphone.'],
+  ['Lancer', 'Donnez un nom à la séance et lancez-la. Les élèves se connectent sur leur téléphone avec l’identifiant que vous leur avez remis.'],
   ['Choisir', 'Piochez des questions dans la banque du chapitre (« Tout sélectionner », puis « Ajouter la sélection »).'],
   ['Questions', 'Pour chaque question : ouvrir aux élèves, fermer les réponses, afficher la correction. Le gros bouton de la barre vous guide.'],
   ['Terminer', 'Après la dernière question : « Terminer et montrer le classement » (le top 5, avec les pseudos).'],

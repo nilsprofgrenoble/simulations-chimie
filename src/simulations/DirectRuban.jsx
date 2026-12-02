@@ -64,7 +64,7 @@ export function CarteAvantLancer({ onEssai, occupe }) {
       <b style={{ fontSize: 15.5 }}>Avant votre première séance</b>
       {fait && <div style={{ fontSize: 14.5 }}>{coche} : vous avez déjà fait le tour avec la séance fictive.</div>}
       <ul style={{ margin: 0, paddingLeft: 20, color: KIT.txt, fontSize: 14.5, lineHeight: 1.6 }}>
-        <li>Les élèves répondent <b>sur leur téléphone ou ordinateur, connectés à leur compte</b> (onglet « Élèves » : « Imprimer les fiches » donne identifiants et QR codes).</li>
+        <li>Les élèves répondent <b>sur leur téléphone ou ordinateur, connectés avec l’identifiant que vous leur remettez</b> (onglet « Élèves » : « Imprimer les fiches » donne identifiants et QR codes ; deux minutes en début de cours).</li>
         <li>Vous gardez <b>cet écran</b> (qui a répondu, nominativement) et vous <b>projetez</b> la question avec le bouton « Projeter » : la projection est anonyme.</li>
         <li>Une séance se déroule en quatre temps : <b>Lancer, Choisir, Questions</b> (pour chacune : ouvrir, fermer les réponses, corriger) et <b>Terminer</b>.</li>
       </ul>
