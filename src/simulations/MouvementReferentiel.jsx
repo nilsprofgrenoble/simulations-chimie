@@ -298,11 +298,15 @@ export function SimulationMouvementReferentiel() {
   const [ex, setEx] = useState(() => ({ ...initScene('wagon'), aff: AFF0, bruit: false }));
   const [hypoOuv, setHypoOuv] = useState(false);
   const [simple, setSimple] = useState(true);       // affichage simple (par défaut) ou complet
-  const [anim, setAnim] = useState(null);           // « revoir le mouvement » : avancement continu, en nombre de photos (0 … n, valeur décimale)
+  const [anim, setAnim] = useState(() => (mode === 'explore' ? 0 : null));  // « revoir le mouvement » : avancement continu, en nombre de photos (0 … n, valeur décimale) ; démarre tout seul en exploration
   const [animKey, setAnimKey] = useState(0);        // relance l'animation si on rappuie sur le bouton
+  const [aLance, setALance] = useState(mode === 'explore');  // le mouvement a déjà été lancé au moins une fois (le bouton devient « Rejouer »)
   const enGuide = mode === 'guide', enDefi = mode === 'defi' && !!defi;
-  const maj = patch => { setAnim(null); setEx(e => ({ ...e, ...patch })); };
-  const go = (id, extra = {}, over = {}) => { setAnim(null); setEx(e => ({ ...e, ...initScene(id, extra), aff: AFF0, bruit: false, ...over })); };
+  const rejoue = () => { setALance(true); setAnim(0); setAnimKey(k => k + 1); };
+  // en exploration, un changement de situation, de vitesse ou de point de vue relance le mouvement (au lieu de l'interrompre)
+  const CLES_REJEU = ['vA', 'vB', 'fG', 'fD', 'cmp', 'dtIdx'];
+  const maj = patch => { if (mode === 'explore' && CLES_REJEU.some(k => k in patch)) rejoue(); else setAnim(null); setEx(e => ({ ...e, ...patch })); };
+  const go = (id, extra = {}, over = {}) => { if (mode === 'explore') rejoue(); else setAnim(null); setEx(e => ({ ...e, ...initScene(id, extra), aff: AFF0, bruit: false, ...over })); };
   const majAff = patch => setEx(e => ({ ...e, aff: { ...e.aff, ...patch } }));
 
   const eff = enDefi ? { ...ex, ...etatDefi(defi), ...(defi.type === 'vitesse' ? { obj: ex.obj } : {}), dtIdx: ex.dtIdx, i: ex.i, aff: defi.type === 'dt' ? { ...ex.aff, ve: true } : ex.aff } : ex;
@@ -355,7 +359,7 @@ export function SimulationMouvementReferentiel() {
   const okDtAvion = sceneEst('avion', ex.bruit && dt === meilleurA.dt);
   const ETAPES = [
     { id: 'trajectoire', titre: 'Où passe le mobile ? La trajectoire', focus: ['scene'], depart: () => go('deux', { vA: 20, vB: 25 }, { cmp: false, vis: ['A'], obj: 'A', dtIdx: 1 }),
-      texte: <>Un mobile est photographié à intervalles de temps réguliers : <strong>chaque point est une photo</strong>. Le chemin que suivent les points s’appelle la <strong>trajectoire</strong> : une ligne droite (on dit <em>rectiligne</em>) ou une <em>courbe</em>. Le bouton ▶ « Revoir le mouvement » montre les photos une à une.
+      texte: <>Un mobile est photographié à intervalles de temps réguliers : <strong>chaque point est une photo</strong>. Le chemin que suivent les points s’appelle la <strong>trajectoire</strong> : une ligne droite (on dit <em>rectiligne</em>) ou une <em>courbe</em>. Le bouton ▶ « Lancer le mouvement » montre les photos une à une.
         <ExempleResolu>Le camion, vu de la route : les points sont <strong>alignés</strong>. La trajectoire est donc une ligne droite (rectiligne).
           {bouton('Voir le camion', () => go('deux', { vA: 20, vB: 25 }, { cmp: false, vis: ['A'], obj: 'A', dtIdx: 1 }))}</ExempleResolu>
         À vous : une bille est lâchée dans un wagon qui roule ; on la regarde depuis le quai. {bouton('Voir la bille (depuis le quai)', () => go('wagon', {}, { cmp: false, vis: ['bille'] }))}</>,
@@ -503,24 +507,26 @@ export function SimulationMouvementReferentiel() {
 
   // ════════════════ DÉFIS ════════════════
   function lancer(type) { const d = nouveauDefi(type); setDefi(d); setEx(e => ({ ...e, ...etatDefi(d), aff: { ...AFF0, v: true, ve: type === 'dt' }, bruit: type === 'dt', i: 4 })); }
-  function changerMode(md) { setMode(md); if (md === 'defi') lancer(defi ? defi.type : 'vitesse'); else setEx(e => ({ ...e, bruit: false })); }
+  function changerMode(md) { setMode(md); if (md === 'explore') rejoue(); if (md === 'defi') lancer(defi ? defi.type : 'vitesse'); else setEx(e => ({ ...e, bruit: false })); }
 
   // ════════════════ PANNEAUX ════════════════
   const nomF = id => S.frames.find(f => f.id === id).court;
   const legende = enDefi && defi.type === 'vitesse' ? 'Deux véhicules roulent en ligne droite à vitesse constante dans le référentiel de la route (leurs vitesses sont à trouver).' : S.legende;
   const panneaux = (
-    <div style={{ ...styleBoite, ...cadre('scene') }}>
+    <div className="mr-scene" style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 10px', marginBottom: 8, fontSize: 14.5, lineHeight: 1.55, color: KIT.txt }}>
         <strong><Emo e={S.icone}/> {S.titre}.</strong> {legende}
         <div style={{ marginTop: 4 }}>On suit : {visObjs.map((o, k) => <span key={o.id} style={{ marginRight: 10, whiteSpace: 'nowrap' }}>{k > 0 && ' '}<span style={{ fontSize: 18, color: o.col }}>{ICO_OBJ[o.id] ? <IcoTxt ico={ICO_OBJ[o.id]}/> : '●'}</span> <strong>{o.nom}</strong></span>)}
           {' '}· <span style={{ whiteSpace: 'nowrap' }}>{S.frames.length > 1 ? 'Référentiel affiché : ' : 'Référentiel : '}<strong>{frames.map(f => S.frames.find(x => x.id === f).nom).join(' et ')}</strong></span></div>
       </div>
-      <div style={{ marginBottom: 8 }}><button onClick={() => { setAnim(0); setAnimKey(k => k + 1); }} style={styleBouton(true, '#4338ca')}><Pic n="play"/> Revoir le mouvement, photo après photo</button></div>
+      <div className="mr-colle">
+      <div style={{ marginBottom: 8 }}><button onClick={rejoue} style={styleBouton(true, '#4338ca')}>{aLance ? <><Pic n="refresh"/> Rejouer le mouvement</> : <><Pic n="play"/> Lancer le mouvement</>}</button></div>
       <div className="mr-pan">
         {frames.map((fid, k) => <div key={fid + k}>
           <Panneau S={S} fid={fid} data={data[k]} visObjs={visObjs} aff={aff} i={i} sv={sv} sel={sel} jusqua={jusqua} simple={compact} titre={`Vu depuis ${S.frames.find(f => f.id === fid).nom}`}/>
           {aff.dv && <div style={{ marginTop: 6 }}><Construction E={data[k][sel]} i={i} titre={`Δv au point M${i} (${nomF(fid)})`}/></div>}
         </div>)}
+      </div>
       </div>
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
         {aff.v && <><span style={{ color: VERT, fontWeight: 700 }}>→</span> vitesse approchée v<Ind>i</Ind> ≈ M<Ind>i</Ind>M<Ind>i+1</Ind>/Δt · </>}
@@ -672,7 +678,7 @@ export function SimulationMouvementReferentiel() {
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
       <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Bille dans le wagon : appuyez sur <Pic n="play"/>, puis choisissez « Dans le wagon ». La bille tombe-t-elle de la même façon ?</li>
+        <li>Bille dans le wagon : regardez le mouvement (bouton « Rejouer » pour le revoir), puis choisissez « Dans le wagon ». La bille tombe-t-elle de la même façon ?</li>
         <li>Colis et avion : regardez depuis le sol, puis depuis l’avion. Où est l’avion quand le colis arrive près du sol ?</li>
         <li>Deux véhicules : placez-vous « dans le véhicule A ». Comment B vous semble-t-il se déplacer ?</li>
         <li>Bâton : suivez un bout, puis le centre. Lequel a la trajectoire la plus simple ?</li>
@@ -708,15 +714,22 @@ export function SimulationMouvementReferentiel() {
         .mr-pri.pile { grid-template-columns: minmax(0, 1fr); }
         .mr-pan { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
         @media (max-width: 900px) { .mr-l1.cote, .mr-pri { grid-template-columns: minmax(0, 1fr); } }
+        /* téléphone, affichage simple : le dessin reste visible en haut de l'écran pendant qu'on règle la situation */
+        @media (max-width: 900px) {
+          .mr-pri.mr-collant { display: block; }
+          .mr-pri.mr-collant .mr-scene { display: contents; }
+          .mr-pri.mr-collant .mr-scene > * + *, .mr-pri.mr-collant .mr-reg { margin-top: 12px; }
+          .mr-pri.mr-collant .mr-colle { position: sticky; top: 0; z-index: 20; background: #fff; padding: 6px 0 6px; margin-top: 12px; box-shadow: 0 8px 8px -8px rgba(15, 23, 42, .4); }
+        }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Référentiel et mouvement : décrire un mouvement</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 14, color: KIT.txt2, marginBottom: 10, lineHeight: 1.55 }}>{enGuide && compact
-        ? 'Un mobile est photographié à intervalles de temps réguliers : chaque point est une photo. Appuyez sur ▶ pour voir le mouvement se construire.'
+        ? 'Un mobile est photographié à intervalles de temps réguliers : chaque point est une photo. Appuyez sur « Lancer le mouvement » pour le voir se construire.'
         : compact
-        ? 'Un mobile est photographié à intervalles de temps réguliers : chaque point est une photo. Choisissez une situation et l’endroit d’où on observe, puis appuyez sur ▶ pour voir le mouvement se construire.'
+        ? 'Un mobile est photographié à intervalles de temps réguliers : chaque point est une photo. Choisissez une situation et l’endroit d’où on observe : le mouvement se rejoue tout seul. Le bouton « Rejouer » permet de le revoir.'
         : 'Une chronophotographie : la position d’un mobile, relevée à intervalles de temps égaux Δt. Choisissez une situation, puis un référentiel (le point de vue d’un observateur). On peut afficher le vecteur vitesse, sa variation Δv et comparer deux référentiels.'}</div>
       {mode === 'explore' && <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Affichage :</span>
@@ -726,9 +739,9 @@ export function SimulationMouvementReferentiel() {
         <div>
           {enDefi && <div style={{ ...styleBoite, marginBottom: 12 }}>
             <VoletDefi defi={defi} setDefi={setDefi} dtChoisi={dt} changerType={t => { const d = nouveauDefi(t); setDefi(d); setEx(e => ({ ...e, ...etatDefi(d), aff: { ...AFF0, v: true, ve: t === 'dt' }, bruit: t === 'dt', i: 4 })); }}/></div>}
-          <div className={`mr-pri${mode !== 'explore' ? ' pile' : ''}`}>
+          <div className={`mr-pri${mode !== 'explore' ? ' pile' : ''}${mode === 'explore' && compact && !eff.cmp ? ' mr-collant' : ''}`}>
             {panneaux}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{enGuide && compact ? reglagesGuide : compact ? <>{reglagesSimples}{observation}</> : <>{reglages}{mesures}</>}</div>
+            <div className="mr-reg" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{enGuide && compact ? reglagesGuide : compact ? <>{reglagesSimples}{observation}</> : <>{reglages}{mesures}</>}</div>
           </div>
         </div>
         {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/> : enDefi ? panneauHypo : null}
