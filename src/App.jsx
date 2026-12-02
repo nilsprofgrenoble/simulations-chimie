@@ -336,6 +336,7 @@ const SimulationSuiviProf = paresseux(() => import("./simulations/SuiviProf"), "
 const SimulationEssaiDirect = paresseux(() => import("./simulations/EssaiDirect"), "SimulationEssaiDirect");
 const SimulationEssaiDevoirs = paresseux(() => import("./simulations/EssaiDevoirs"), "SimulationEssaiDevoirs");
 const SimulationEssaiTP = paresseux(() => import("./simulations/EssaiTP"), "SimulationEssaiTP");
+const SimulationEssaiClasse = paresseux(() => import("./simulations/EssaiClasse"), "SimulationEssaiClasse");
 const SimulationRejoindreDirect = paresseux(() => import("./simulations/RejoindreDirect"), "SimulationRejoindreDirect");
 const SimulationHistoireLabo = paresseux(() => import("./simulations/HistoireLabo"), "SimulationHistoireLabo");
 const SimulationHistoirePercutafeine = paresseux(() => import("./simulations/HistoirePercutafeine"), "SimulationHistoirePercutafeine");
@@ -713,6 +714,7 @@ const SIMULATIONS = [
   // Essai public des devoirs (classe fictive, sans compte) : hors menu, ouvert depuis la page « Pour les enseignants »
   { id:357, label:"Essayer les devoirs", niveau:"COMPTE", icon:"📌", color:"#0b4f94", component: SimulationEssaiDevoirs },
   { id:358, label:"Essayer un TP à rendre", niveau:"COMPTE", icon:"🧪", color:"#0b4f94", component: SimulationEssaiTP },
+  { id:359, label:"Essayer de créer une classe", niveau:"COMPTE", icon:"👥", color:"#0b4f94", component: SimulationEssaiClasse },
   { id:352, label:"Rejoindre une séance de questions en direct", niveau:"COMPTE", icon:"🙋", color:"#0b4f94", component: SimulationRejoindreDirect },
   { id:105, label:"Pour les enseignants", niveau:"COMPTE", icon:"🧑‍🏫", color:"#0b4f94", component: SimulationPourEnseignants },
   // Page hors menu : le modèle de la simulation 53 en détail (équations, valeurs, couples testés) ; ouverte depuis la simulation 53
@@ -1116,7 +1118,7 @@ export default function App() {
                 {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}
               </span>
             </h1>
-            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 82) && (
+            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir onClick={() => {
                 // Tableur, Texte, Grapheur : on donne un TP (le document ouvert est proposé), pas une « simulation »
                 if (activeId === 124 || activeId === 324 || activeId === 325) {
@@ -1149,10 +1151,10 @@ export default function App() {
                 {/* Le fichier App.css du modèle Vite centre tout le texte (#root) : on rétablit l'alignement
                     à gauche pour les simulations ; la page d'accueil garde sa mise en page centrée. */}
                 <BandeauContexte key={`b${activeId}`} id={activeId} contexte={CONTEXTES[activeId]} couleur={active.color} />
-                {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358) && <SuiviTemps simId={activeId} />}
-                {estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}
+                {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359) && <SuiviTemps simId={activeId} />}
+                {estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}
                 <div id="zone-simulation"><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
-                {activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 ? <ModeParDefaut simId={activeId} cibleId="zone-simulation" /> : null}
+                {activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 ? <ModeParDefaut simId={activeId} cibleId="zone-simulation" /> : null}
               </div>}
         </div>
         <ToastRecompense naviguer={naviguer} />

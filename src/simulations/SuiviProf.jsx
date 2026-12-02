@@ -92,23 +92,26 @@ async function imprimerFiches(classe, comptes) {
   w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
 }
 
-function Comptes({ classe, comptes, onFermer, onSuite }) {
+// integre : dans une page (essai public) au lieu d'une fenêtre qui recouvre l'écran ; surImprimer : remplace l'impression réelle
+export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, surImprimer = null }) {
   const avecMdp = comptes.filter(c => c.mot_de_passe), echecs = comptes.filter(c => c.erreur);
   const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => `${c.identifiant}\t${c.mot_de_passe}`).join('\n'));
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(12,26,46,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
-    <div role="dialog" aria-modal="true" aria-label="Mots de passe des élèves" style={{ ...styleBoite, border: '2px solid #f59e0b', background: '#fffbeb', maxWidth: 560, width: '100%', maxHeight: '88vh', overflowY: 'auto', margin: 0 }}>
+    <div style={integre ? undefined : { position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(12,26,46,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+    <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Mots de passe des élèves" style={{ ...styleBoite, border: '2px solid #f59e0b', background: '#fffbeb', maxWidth: 560, width: '100%', ...(integre ? {} : { maxHeight: '88vh', overflowY: 'auto' }), margin: 0 }}>
       {onSuite && <ol data-assistant-classe style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', margin: '0 0 10px', padding: 0, fontSize: 13.5, fontWeight: 700 }}>
         {[['✓ Classe créée', '#166534'], ['2 · Distribuer les fiches', '#92400e'], ['3 · Première séance', '#475569']].map(([t, c]) => <li key={t} style={{ color: c }}>{t}{t[0] !== '3' ? ' ›' : ''}</li>)}
       </ol>}
       <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 6 }}><Pic n="warn"/>Mots de passe affichés une seule fois : imprimez ou copiez-les maintenant.</div>
-      <table style={{ borderCollapse: 'collapse', fontSize: 14, marginBottom: 8 }}><tbody>
+      <div style={integre ? { maxHeight: 230, overflowY: 'auto', marginBottom: 8 } : undefined} tabIndex={integre ? 0 : undefined}>
+      <table style={{ borderCollapse: 'collapse', fontSize: 14, marginBottom: integre ? 0 : 8 }}><tbody>
         {comptes.map(c => <tr key={c.identifiant}><td style={td}><b>{c.identifiant}</b></td>
           <td style={{ ...td, fontFamily: 'monospace' }}>{c.mot_de_passe || <span style={{ color: '#b91c1c' }}><Pic n="ko"/>{c.erreur}</span>}</td></tr>)}
       </tbody></table>
+      </div>
       {!!echecs.length && <div style={{ color: '#b91c1c', fontSize: 13, marginBottom: 6 }}>Certains comptes n’ont pas pu être créés : relancez l’ajout d’élèves pour compléter.</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => imprimerFiches(classe, comptes)} style={styleBouton(true, '#16a34a')}><Pic n="printer"/> Imprimer les fiches</button>
+        <button onClick={() => (surImprimer || imprimerFiches)(classe, comptes)} data-imprimer-fiches style={styleBouton(true, '#16a34a')}><Pic n="printer"/> Imprimer les fiches</button>
         <button onClick={copier} style={styleBouton(false, '#475569')}><Pic n="clipboard"/>Copier (tableur)</button>
         <button onClick={onFermer} style={styleBouton(false, '#475569')}>J’ai noté les mots de passe, fermer</button>
       </div>
