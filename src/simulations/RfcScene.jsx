@@ -25,7 +25,7 @@ export function SceneRfc({ nVrai, nBouton, onBouton = null, etroit = false, T = 
     const n = n0 + k * 0.0005, y = cy - (n - nBouton) * K;
     if (y < cy - r - 2 || y > cy + r + 2) continue;
     const gros = Math.abs(Math.round(n / 0.001) * 0.001 - n) < 1e-7;
-    ticks.push(<g key={k}><line x1={sx} x2={sx + (gros ? 26 : 14)} y1={y} y2={y} stroke="#334155" strokeWidth={gros ? 2 : 1.4}/>{gros && <text x={sx + 32} y={y + 4.5} fontSize={fs} fill="#334155">{n.toFixed(4).replace('.', ',')}</text>}</g>);
+    ticks.push(<g key={k}><line x1={sx} x2={sx + (gros ? 26 : 14)} y1={y} y2={y} stroke="#334155" strokeWidth={gros ? 2 : 1.4}/>{gros && <text x={sx + 32} y={y + 4.5} fontSize={fs} fill="#334155" paintOrder="stroke" stroke="#fff" strokeWidth="6">{n.toFixed(4).replace('.', ',')}</text>}</g>);
   }
   const demarrer = e => { if (!onBouton) return; e.currentTarget.setPointerCapture(e.pointerId); const p = coordSvg(svgRef.current, e); dep.current = { y: p.Y, n: nBouton }; };
   const deplacer = e => { if (!onBouton || !dep.current || !e.buttons) return; const p = coordSvg(svgRef.current, e); onBouton(Math.max(1.32, Math.min(1.40, Math.round((dep.current.n + (p.Y - dep.current.y) / K) * 1e4) / 1e4))); };
@@ -54,8 +54,8 @@ export function SceneRfc({ nVrai, nBouton, onBouton = null, etroit = false, T = 
       {pointe && alignee && <text x={cx} y={cy + r + 26} textAnchor="middle" fontSize={fl} fontWeight="800" fill="#15803d">limite sur le réticule</text>}
       {/* échelle de lecture */}
       <rect x={sx - 10} y={cy - r} width={sw} height={2 * r} rx="10" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.4"/>
-      <g clipPath={`url(#${idc}e)`}>{ticks}</g>
       <line x1={sx - 14} x2={sx + sw - 18} y1={cy} y2={cy} stroke="#dc2626" strokeWidth="2.4"/>
+      <g clipPath={`url(#${idc}e)`}>{ticks}</g>
       <polygon points={`${sx - 22},${cy - 8} ${sx - 22},${cy + 8} ${sx - 8},${cy}`} fill="#dc2626"/>
       <text x={sx - 10 + sw / 2} y={cy - r - 12} textAnchor="middle" fontSize={fl} fontWeight="800" fill="#334155">échelle : indice n</text>
       <g transform={`translate(${sx - 10} ${cy + r + 10})`}>

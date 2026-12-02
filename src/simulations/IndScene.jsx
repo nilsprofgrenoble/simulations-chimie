@@ -70,7 +70,7 @@ export function SceneInd({ mode = 'refraction', nVrai, i, t = 0, etroit = false,
       <line x1={xO} x2={xO} y1={yO - Rg - 4} y2={yO + Rg + 4} stroke="#334155" strokeWidth="1.6" strokeDasharray="6 5"/>
       <path d={traits.join('')} stroke="#64748b" strokeWidth="1" fill="none"/>
       {etiq}
-      <circle cx={xO} cy={yO} r="4.5" fill="#0f172a"/><text x={xO - 9} y={yO - 8} textAnchor="end" fontSize={fl} fontWeight="800" fill="#0f172a">O</text>
+      <circle cx={xO} cy={yO} r="4.5" fill="#0f172a"/><text x={xO - 9} y={yO + 18} textAnchor="end" fontSize={fl} fontWeight="800" fill="#0f172a">O</text>
       <text x={xO + 6} y={yO - Rg - 24 + (etroit ? 8 : 0)} fontSize={fs + 1} fill="#334155">normale</text>
       {rayon(S, [xO, yO], nInc, 1, 'inc')}
       {rayon([xO, yO], Pref, nRef, opRef, 'ref')}

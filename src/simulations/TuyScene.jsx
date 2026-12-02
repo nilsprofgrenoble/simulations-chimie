@@ -45,13 +45,13 @@ export function SceneTuyau({ type = 'ouvert', L, h = 1, t, etroit = false, reper
       {/* haut-parleur */}
       <g filter="url(#tuy-ombre)"><rect x={hp + 14} y={yc - 20} width="22" height="40" rx="4" fill="#475569"/><polygon points={`${hp + 14},${yc - 20} ${hp},${yc - 30} ${hp},${yc + 30} ${hp + 14},${yc + 20}`} fill="#94a3b8" stroke="#475569" strokeWidth="1.5"/></g>
       <text x={hp + 20} y={yc + 50 * F} textAnchor="middle" fontSize={11.5 * F} fontWeight="700" fill="#334155">haut-parleur</text>
-      <text x={x0 + 12} y={yc + g.h + 24 * F} fontSize={11.5 * F} fontWeight="700" fill="#334155" textAnchor="start">{type === 'ferme' ? 'extrémité fermée' : 'extrémité ouverte'}</text>
       <text x={xe + 6} y={yc - g.h - 14} fontSize={11.5 * F} fontWeight="700" fill="#334155" textAnchor="start">extrémité ouverte</text>
       <line x1={xe} x2={xe} y1={yc - g.h} y2={yc + g.h} stroke="#94a3b8" strokeWidth="1.6" strokeDasharray="4 4"/>
       <g><circle cx={x0 + 4} cy={g.H - 12 * F} r={3.2} fill={COUL.orange}/><text x={x0 + 12} y={g.H - 8 * F} fontSize={10.5 * F} fill={COUL.gris}>particules repères (orange) : elles montrent comment l’air se déplace</text></g>
       {/* repères nœuds et ventres */}
       {nds.map((xm, i) => <g key={`n${i}`}><line x1={x0 + xm * ech} x2={x0 + xm * ech} y1={yc + g.h + 8} y2={g.yBad - 12} stroke={COUL.noeud} strokeWidth="1.5" strokeDasharray="3 4"/><Pastille x={x0 + xm * ech} y={g.yBad} lettre="N" fond={COUL.noeud} F={F}/></g>)}
       {vts.map((xm, i) => <g key={`v${i}`}><line x1={x0 + xm * ech} x2={x0 + xm * ech} y1={yc + g.h + 8} y2={g.yBad - 12} stroke={COUL.ventre} strokeWidth="1.5" strokeDasharray="3 4"/><Pastille x={x0 + xm * ech} y={g.yBad} lettre="V" fond={COUL.ventre} F={F}/></g>)}
+      <text x={x0 + 12} y={yc + g.h + 24 * F} fontSize={11.5 * F} fontWeight="700" fill="#334155" textAnchor="start" paintOrder="stroke" stroke="#f1f7fb" strokeWidth="5">{type === 'ferme' ? 'extrémité fermée' : 'extrémité ouverte'}</text>
       {/* règle graduée */}
       <g filter="url(#tuy-ombre)"><rect x={x0 - 12} y={g.yReg} width={g.x1 - x0 + 24} height={22 * F} rx="3" fill="#e7c48e" stroke="#8a5a28" strokeWidth="1.4"/></g>
       {gr.map(k => { const X = x0 + ech * k / 100; return <g key={k}><line x1={X} x2={X} y1={g.yReg} y2={g.yReg + 8} stroke="#5b3a14" strokeWidth="1.2"/><text x={X} y={g.yReg + 19 * F} textAnchor="middle" fontSize={10.5 * F} fill="#5b3a14" fontWeight="700">{k}</text></g>; })}

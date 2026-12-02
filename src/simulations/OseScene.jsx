@@ -61,7 +61,7 @@ export function SceneChariot({ x, zeta = 0, c = 0, vitesse = 0, afficheAmort = t
       <g className="xa-poignee" role="slider" tabIndex={interactif ? 0 : -1} aria-label="Chariot : tirez-le vers la gauche ou vers la droite, puis lâchez" aria-valuemin={-95} aria-valuemax={95} aria-valuenow={Math.round(x * 100)}
         onPointerDown={ev => { if (!interactif) return; setDrag(true); ev.currentTarget.setPointerCapture(ev.pointerId); mv(ev); }} onPointerMove={mv} onPointerUp={fin} onPointerCancel={fin} onKeyDown={cle} style={{ cursor: interactif ? 'grab' : 'default', outline: 'none' }}>
         {interactif && <rect x={cx - 50} y="90" width="100" height="76" rx="12" fill="transparent"/>}
-        {interactif && indice && !drag && <rect x={cx - 44} y="100" width="88" height="58" rx="10" fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4"/>}
+        {interactif && indice && !drag && <rect x={cx - 44} y="100" width="88" height="58" rx="10" fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4">{Math.abs(x) < 0.02 && <animate attributeName="stroke-opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>}</rect>}
         <rect x={gauche} y="106" width="76" height="46" rx="8" fill="url(#ose-chariot)" stroke="#075985" strokeWidth="2"/>
         <circle cx={cx - 22} cy="156" r="6" fill="#334155"/><circle cx={cx + 22} cy="156" r="6" fill="#334155"/>
         <text x={cx} y="137" textAnchor="middle" fontSize="22" fontWeight="700" fontStyle="italic" fill="#fff">m</text>

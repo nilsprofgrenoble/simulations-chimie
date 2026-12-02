@@ -24,6 +24,6 @@ export function ScenePas({ lam, p, D, etroit = false, montreD = true, montreOrdr
       <text x={(x0 + xe) / 2} y={H - 10} textAnchor="middle" fontSize={fs} fontWeight="800" fill={VERT} {...HALO}>D = {M.fr(D, 0)} cm</text>
       {montreD && mmax >= 1 && (() => { const bx = xe + (etroit ? 68 : 100); return <g><line x1={bx} x2={bx} y1={Y(1)} y2={Y(-1)} stroke={ROUGE} strokeWidth="2.4"/><line x1={bx - 5} x2={bx + 5} y1={Y(1)} y2={Y(1)} stroke={ROUGE} strokeWidth="2"/><line x1={bx - 5} x2={bx + 5} y1={Y(-1)} y2={Y(-1)} stroke={ROUGE} strokeWidth="2"/>
         <text x={bx} y={Y(1) - 9} textAnchor="middle" fontSize={fs} fontWeight="800" fill={ROUGE} {...HALO}>d = {M.fr(M.espacement(lam, p, D), 1)} cm</text></g>; })()}
-      <text x={14} y={cy + 18} fontSize={fs} fontWeight="700" fill={GRIS} {...HALO}>λ = {lam} nm</text>
+      <text x={14} y={44} fontSize={fs} fontWeight="700" fill={GRIS} {...HALO}>λ = {lam} nm</text>
     </svg>);
 }

@@ -56,7 +56,7 @@ export function SceneRessort({ x, zeta = 0, afficheAmort = true, interactif = tr
       <g className="xa-poignee" role="slider" tabIndex={interactif ? 0 : -1} aria-label="Masse : tirez-la vers le haut ou vers le bas, puis lâchez" aria-valuemin={-95} aria-valuemax={95} aria-valuenow={Math.round(x * 100)}
         onPointerDown={ev => { if (!interactif) return; setDrag(true); ev.currentTarget.setPointerCapture(ev.pointerId); mv(ev); }} onPointerMove={mv} onPointerUp={fin} onPointerCancel={fin} onKeyDown={cle} style={{ cursor: interactif ? 'grab' : 'default', outline: 'none' }}>
         {interactif && <rect x={XM - 52} y={yc - 34} width="104" height="68" rx="12" fill="transparent"/>}
-        {interactif && indice && !drag && <rect x={XM - 44} y={yc - 26} width="88" height="52" rx="10" fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4"/>}
+        {interactif && indice && !drag && <rect x={XM - 44} y={yc - 26} width="88" height="52" rx="10" fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4">{Math.abs(x) < 0.02 && <animate attributeName="stroke-opacity" values="1;0.25;1" dur="1.6s" repeatCount="indefinite"/>}</rect>}
         <rect x={XM - 36} y={yc - 22} width="72" height="44" rx="8" fill="url(#osl-masse)" stroke="#075985" strokeWidth="2"/>
         <text x={XM} y={yc + 8} textAnchor="middle" fontSize="24" fontWeight="700" fontStyle="italic" fill="#fff">m</text>
       </g>
