@@ -530,18 +530,20 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} nb={nbFictifs} />}
       {essai && <RubanEtapes etape={essaiFini ? ETAPES_FINIES : 0} sansAide={essaiFini} />}
       {essai && essaiFini && <BravoEssai onVraie={() => onEssai(false)} onRefaire={() => setEssaiFini(false)} libelle={publicEssai?.libVraie} texte={publicEssai?.texteBravo} />}
+      {!(essai && essaiFini) && (
+    <div data-express style={{ display: 'grid', gap: 8, padding: 12, background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 14 }}>
+      <b style={{ fontSize: 16 }}>Séance express en un clic</b>
+      <span style={{ color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Choisissez votre chapitre : {NB_EXPRESS} questions variées (une par point du programme, de la plus facile à la plus difficile) sont prêtes à ouvrir. Vous pourrez les modifier ensuite.</span>
+      <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
+      <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer la séance express ({NB_EXPRESS} questions)</button>
+    </div>
+      )}
       {!essai && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} />}
       {!(essai && essaiFini) && <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
         <b style={{ fontSize: 17 }}>{essai ? 'Séance d’essai avec des élèves fictifs' : `Poser des questions en direct à « ${classe.nom} »`}</b>
         <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Seuls les élèves connectés à leur compte peuvent répondre.</p>
         {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
-        <div data-express style={{ display: 'grid', gap: 8, padding: 12, background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 14 }}>
-          <b style={{ fontSize: 16 }}>Séance express en un clic</b>
-          <span style={{ color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Choisissez votre chapitre : {NB_EXPRESS} questions variées (une par point du programme, de la plus facile à la plus difficile) sont prêtes à ouvrir. Vous pourrez les modifier ensuite.</span>
-          <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
-          <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer la séance express ({NB_EXPRESS} questions)</button>
-        </div>
-        <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Ou composez-la vous-même : nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
+        <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Ou composez-la vous-même. Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
         {essai && <label data-taille-classe style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Taille de la classe fictive
           <select value={nbFictifs} onChange={e => setNbFictifs(Number(e.target.value))} style={champ} aria-label="Nombre d’élèves fictifs">{TAILLES_CLASSE_ESSAI.map(n => <option key={n} value={n}>{n} élèves</option>)}</select>
         </label>}

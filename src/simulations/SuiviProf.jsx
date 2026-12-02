@@ -71,12 +71,15 @@ async function imprimerFiches(classe, comptes) {
   w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
 }
 
-function Comptes({ classe, comptes, onFermer }) {
+function Comptes({ classe, comptes, onFermer, onSuite }) {
   const avecMdp = comptes.filter(c => c.mot_de_passe), echecs = comptes.filter(c => c.erreur);
   const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => `${c.identifiant}\t${c.mot_de_passe}`).join('\n'));
   return (
     <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(12,26,46,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
     <div role="dialog" aria-modal="true" aria-label="Mots de passe des élèves" style={{ ...styleBoite, border: '2px solid #f59e0b', background: '#fffbeb', maxWidth: 560, width: '100%', maxHeight: '88vh', overflowY: 'auto', margin: 0 }}>
+      {onSuite && <ol data-assistant-classe style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', margin: '0 0 10px', padding: 0, fontSize: 13.5, fontWeight: 700 }}>
+        {[['✓ Classe créée', '#166534'], ['2 · Distribuer les fiches', '#92400e'], ['3 · Première séance', '#475569']].map(([t, c]) => <li key={t} style={{ color: c }}>{t}{t[0] !== '3' ? ' ›' : ''}</li>)}
+      </ol>}
       <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 6 }}><Pic n="warn"/>Mots de passe affichés une seule fois : imprimez ou copiez-les maintenant.</div>
       <table style={{ borderCollapse: 'collapse', fontSize: 14, marginBottom: 8 }}><tbody>
         {comptes.map(c => <tr key={c.identifiant}><td style={td}><b>{c.identifiant}</b></td>
@@ -88,6 +91,11 @@ function Comptes({ classe, comptes, onFermer }) {
         <button onClick={copier} style={styleBouton(false, '#475569')}><Pic n="clipboard"/>Copier (tableur)</button>
         <button onClick={onFermer} style={styleBouton(false, '#475569')}>J’ai noté les mots de passe, fermer</button>
       </div>
+      {onSuite && <div data-suite-premiere-classe style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #fde68a' }}>
+        <div style={{ fontWeight: 800, color: '#14532d', marginBottom: 4 }}>Étape suivante : votre première séance</div>
+        <div style={{ fontSize: 13.5, color: '#92400e', marginBottom: 8 }}>Choisissez votre chapitre : 8 questions prêtes à poser en direct, sans rien préparer. Les élèves répondent avec le téléphone et l’identifiant de leur fiche.</div>
+        <button onClick={onSuite} style={styleBouton(true, '#0b4f94')}>Lancer ma première séance express</button>
+      </div>}
       <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #fde68a', fontSize: 13.5, color: '#92400e' }}>
         <div style={{ fontWeight: 700, marginBottom: 6 }}><Pic n="book"/>À distribuer avec les fiches : le guide de prise en main pour les élèves</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><BoutonsGuideEleve taille="petit" /></div>
@@ -284,7 +292,7 @@ export function SimulationSuiviProf({ naviguer }) {
     e.preventDefault();
     proteger(async () => {
       const r = await fonctionComptes('creer_classe', { nom: nc.nom, prefixe: nc.prefixe, nombre: Number(nc.nombre), ...(energy ? { site: nc.site } : {}) });
-      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }); setPrefixeSaisi(false);
+      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }); setPrefixeSaisi(false);
     });
   };
   const ajouter = () => proteger(async () => {
@@ -410,7 +418,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '10px 2px' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
-      {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} /></div>}
+      {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} onSuite={comptes.premiere ? () => { noterEvenement('assistant_suite_express'); setComptes(null); ouvrir('direct'); } : undefined} /></div>}
       {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} />}</div>}
 
 
