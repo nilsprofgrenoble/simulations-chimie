@@ -3301,5 +3301,17 @@
  "77:plausible:tuy-val-rang2": "VAL840",
  "77:plausible:tuy-val-longueur": "VAL841",
  "36:tuy-modes": "REA266",
- "36:tuy-longueur": "REA267"
+ "36:tuy-longueur": "REA267",
+ "34:ray-sapp-wien.0": "SAPP743",
+ "34:ray-sapp-wien.1": "SAPP744",
+ "34:ray-sapp-stefan.0": "SAPP745",
+ "34:ray-sapp-stefan.1": "SAPP746",
+ "37:prevoir:ray-ana-deplace": "ANA1454",
+ "37:prevoir:ray-ana-rouge": "ANA1455",
+ "37:prevoir:ray-ana-stefan": "ANA1456",
+ "37:prevoir:ray-ana-emissivite": "ANA1457",
+ "77:plausible:ray-val-celsius": "VAL842",
+ "77:plausible:ray-val-doublement": "VAL843",
+ "36:ray-wien": "REA268",
+ "36:ray-stefan": "REA269"
 }

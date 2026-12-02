@@ -30,7 +30,7 @@ export const CVB_ANA = [
       F('aucune : les deux cordes ont le même fondamental car L est la même', 'f₁ dépend aussi de la célérité v, qui diffère d’une corde à l’autre.'),
       F('les deux ont le même fondamental, seul le timbre change', 'Le fondamental change : c’est lui qui donne la hauteur du son.'),
     ] },
-  { id: 'cvb-ana-timbre', schema: { type: 'cvbSpectre', deux: true }, domaine: DOM, titre: 'Même note, instruments différents',
+  { id: 'cvb-ana-timbre', schema: { type: 'cvbSpectre', deux: true }, domaine: DOM, titre: 'Même note jouée sur deux cordes',
     enonce: 'Deux instruments à cordes jouent la même note. Les spectres de leurs sons ont le même premier pic (le fondamental) mais des harmoniques d’amplitudes différentes.', q: 'Que peut-on dire de ces deux sons ?', options: [
       F('ils ont des hauteurs différentes et le même timbre', 'Le fondamental est le même : la hauteur est la même. Ce sont les harmoniques qui diffèrent.'),
       F('ils ont des hauteurs différentes et des timbres différents', 'La hauteur est donnée par le fondamental, qui est identique ici.'),

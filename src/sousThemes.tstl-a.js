@@ -15,6 +15,12 @@ export default {
     { id: 'facteur-qualite', nom: 'Largeur de bande, facteur de qualité et amortissement', capacite: 'Déterminer la largeur de bande et le facteur de qualité d’une résonance ; relier qualitativement Q à l’amortissement.',
       refs: ['37:prevoir:osr-ana-amortissement', '37:prevoir:osr-ana-qualite', '77:plausible:osr-val-q', '34:osr-sapp-qualite', '36:osr-qualite'] },
   ],
+  'tstl-ondes-rayonnement': [
+    { id: 'rayonnement-wien', nom: 'Loi de Wien : température et maximum d’émission', capacite: 'Exploiter la loi de Wien pour expliquer l’influence de la température sur le rayonnement d’un corps ; exploiter un spectre d’émission pour déterminer une température.',
+      refs: ['37:prevoir:ray-ana-deplace', '37:prevoir:ray-ana-rouge', '77:plausible:ray-val-celsius', '34:ray-sapp-wien', '36:ray-wien'] },
+    { id: 'rayonnement-stefan', nom: 'Loi de Stefan : puissance rayonnée et température', capacite: 'Exploiter la loi de Stefan pour expliquer l’influence de la température sur le rayonnement d’un corps.',
+      refs: ['37:prevoir:ray-ana-stefan', '37:prevoir:ray-ana-emissivite', '77:plausible:ray-val-doublement', '34:ray-sapp-stefan', '36:ray-stefan'] },
+  ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',
       refs: ['37:prevoir:ost-ana-nature', '37:prevoir:ost-ana-absorbeur', '37:prevoir:ost-ana-noeud', '77:plausible:ost-val-progresse'] },
