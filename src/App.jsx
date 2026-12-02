@@ -1055,10 +1055,15 @@ export default function App() {
             </h1>
             {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir onClick={() => {
+                // Tableur, Texte, Grapheur : on donne un TP (le document ouvert est proposé), pas une « simulation »
+                if (activeId === 124 || activeId === 324 || activeId === 325) {
+                  try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); window.sessionStorage.setItem('tp-nouveau-v1', JSON.stringify(d || {})); } catch { /* sans mémorisation : TP vide */ }
+                  naviguer(40); return;
+                }
                 try { window.sessionStorage.setItem('devoir-preset', JSON.stringify({ titre: active.label, cles: [`sim:${activeId}`], eleves: [] })); } catch { /* sans mémorisation, le formulaire s'ouvre vide */ }
                 naviguer(40);
               }} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
-                <Pic n="pin"/>Donner en devoir
+                <Pic n="pin"/>{activeId === 124 || activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
             <button onClick={partager} style={{
               display:"flex", alignItems:"center", gap:6,

@@ -203,8 +203,10 @@ export function SimulationSuiviProf({ naviguer }) {
   const [directInit] = useState(() => { try { const v = window.sessionStorage.getItem('direct-preset'); window.sessionStorage.removeItem('direct-preset'); return v || null; } catch { return null; } });
   // retour depuis « Essayer comme un élève » : on rouvre la classe et le devoir en préparation
   const [retourInit] = useState(() => { try { const v = window.sessionStorage.getItem('retour-devoir'); window.sessionStorage.removeItem('retour-devoir'); return v ? JSON.parse(v) : null; } catch { return null; } });
-  const [onglet, setOnglet] = useState(presetInit || retourInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
-  const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
+  // « Donner en TP » depuis un tableur / texte / grapheur : nouveau TP avec ce document proposé
+  const [tpInit] = useState(() => { try { const v = window.sessionStorage.getItem('tp-nouveau-v1'); window.sessionStorage.removeItem('tp-nouveau-v1'); return v ? JSON.parse(v) : null; } catch { return null; } });
+  const [onglet, setOnglet] = useState(presetInit || retourInit || tpInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
+  const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : tpInit ? { id: null, doc: tpInit.id ? tpInit : null } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
@@ -464,12 +466,12 @@ export function SimulationSuiviProf({ naviguer }) {
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
           {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection} />}
           {onglet === 'devoirs' && (ficheTP
-            ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
+            ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} docInitial={ficheTP.doc} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
             : <>
               <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} tp={tpDevoirs} ouvrirTP={id => setFicheTP({ id })} filtre={filtreDev} sansCorrection={sansCorrection}
-                barre={<div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                barre={fermer => <div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[['tous', 'Tous'], ['sim', 'Simulations'], ['tp', 'TP à rendre']].map(([v, n]) => (
-                  <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => setFiltreDev(v)} className="sp-filtre">{n}</button>))}
+                  <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => { setFiltreDev(v); fermer(); }} className="sp-filtre">{n}</button>))}
                 <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct className="sp-filtre">Question en direct</button>
                 </div>} />
             </>)}

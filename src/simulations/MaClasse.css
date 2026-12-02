@@ -131,3 +131,5 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-puce-on { background: #0c1a2e; color: #fff; border-color: #0c1a2e; }
 .mc-select { width: auto; max-width: 100%; min-width: 0; padding: 6px 10px; font-size: 13.5px; }
 .mc-activites input[data-chercher-activite] { width: 100%; box-sizing: border-box; }
+
+.mc-doc-propose { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 10px 0; padding: 12px 14px; border: 1.5px solid #f5a31a; background: #fffbeb; border-radius: 14px; font: 14px/1.4 Inter, system-ui, sans-serif; color: #0c1a2e; }

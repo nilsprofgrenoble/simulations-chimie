@@ -131,6 +131,12 @@ export function useEspacePartage(id) {
   }, [id, adopter]);
   const planifier = useCallback(() => { clearTimeout(r.current.timer); r.current.timer = setTimeout(pousser, 600); }, [pousser]);
 
+  // le document ouvert est mémorisé le temps de la page : le bouton « Donner en devoir » du professeur sait ainsi lequel proposer
+  useEffect(() => {
+    if (!meta || !meta.id || !meta.moi_proprio) return undefined;
+    try { window.sessionStorage.setItem('doc-ouvert-v1', JSON.stringify({ id: meta.id, titre: meta.titre || '' })); } catch { /* rien */ }
+    return () => { try { window.sessionStorage.removeItem('doc-ouvert-v1'); } catch { /* rien */ } };
+  }, [meta && meta.id, meta && meta.titre, meta && meta.moi_proprio]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const s = r.current; s.vivant = true;
     let arret = false;

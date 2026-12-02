@@ -199,3 +199,7 @@
 .gr-etape { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #0b4f94; color: #fff; font: 800 12.5px Inter, sans-serif; margin-right: 8px; vertical-align: 1px; }
 
 .gr-etiquette-cr { margin-left: 8px; font: 700 11.5px Inter, sans-serif; color: #8a4b00; background: #fff4dd; border-radius: 99px; padding: 2px 9px; vertical-align: 1px; }
+
+.md-nouveau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; font: 14px/1.4 Inter, system-ui, sans-serif; color: #0c1a2e; }
+.md-nouveau-bt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 12px; border: 1.5px solid #15803d; background: #fff; color: #15803d; font: 800 14px Inter, sans-serif; cursor: pointer; }
+.md-nouveau-bt:hover { background: #f0fdf4; }
