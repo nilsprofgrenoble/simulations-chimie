@@ -110,7 +110,7 @@ function ScenesDefi({ n, nb, setNb, aria }) {
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
       <StyleAnim/>
       <SceneRfc nVrai={n} nBouton={nb} onBouton={setNb} etroit={etroit} aria={aria} pointe={false}/>
-      <div style={{ marginTop: 8, maxWidth: 520 }}><Curseur id="rfc-bd" label="Bouton de réglage : indice lu" min={Math.round((nVrai - 0.0038) * 1e4) / 1e4} max={Math.round((nVrai + 0.0038) * 1e4) / 1e4} step={0.0001} val={nb} onChange={setNb} fmt={x => x.toFixed(4).replace('.', ',')}/></div>
+      <div style={{ marginTop: 8, maxWidth: 520 }}><Curseur id="rfc-bd" label="Bouton de réglage : indice lu" min={1.32} max={1.38} step={0.0001} val={nb} onChange={setNb} fmt={x => x.toFixed(4).replace('.', ',')}/></div>
     </div>);
 }
 
