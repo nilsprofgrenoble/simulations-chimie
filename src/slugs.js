@@ -10,7 +10,7 @@ import { SIMS_BROUILLON } from './brouillons.js';
 // 113 : jeu Percutaféine (accès par code ou lien direct, voir src/simulations/jeuxVisibles.js) ; jeux et outils en préparation : voir src/brouillons.js.
 // 352 : « Rejoindre une séance » des questions en direct, servie à l'adresse courte /direct/ (page statique copiée au build, voir vite.config.js).
 export const ID_REJOINDRE_DIRECT = 352;
-export const SANS_ADRESSE_PROPRE = new Set([39, 40, 82, 103, 113, 349, 357, ID_REJOINDRE_DIRECT, ...SIMS_BROUILLON]);
+export const SANS_ADRESSE_PROPRE = new Set([39, 40, 82, 103, 113, 349, 357, 358, ID_REJOINDRE_DIRECT, ...SIMS_BROUILLON]);
 
 export const aAdressePropre = id => Number.isInteger(id) && id > 0 && !SANS_ADRESSE_PROPRE.has(id);
 

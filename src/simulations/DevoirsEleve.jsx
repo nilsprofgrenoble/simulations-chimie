@@ -118,7 +118,7 @@ export function useDevoirs(devoirsApercu) {
 // devoirsListe : devoirs déjà chargés par le parent (sinon la liste est lue ici) ; pasAPas : affichage par étapes (profil par étapes)
 // tp : devoirs de TP déjà chargés par le parent (sinon lus ici) : ils sont mêlés aux devoirs de simulation, triés par échéance, avec une étiquette qui dit la nature de chaque devoir.
 // sansSim : n'affiche que les devoirs de TP (élève qui n'a pas encore fait sa première simulation).
-export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp: tpListe, tpApercu, pasAPas = false, max = Infinity, sansSim = false }) {
+export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp: tpListe, tpApercu, pasAPas = false, max = Infinity, sansSim = false, ouvrirTP = null }) {
   const lus = useDevoirs(devoirsListe ? [] : devoirsApercu);
   const tpLus = useDevoirsTP(tpListe ? [] : tpApercu);
   const devoirs = devoirsListe ?? lus;
@@ -140,7 +140,7 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp
   if (!liste.length) return null;
   const ouverts = liste.filter(x => !x.fini), finis = liste.filter(x => x.fini).slice(0, 5);
   const rendre = x => (x.nature === 'tp'
-    ? <CarteTP key={`tp${x.d.id}`} d={x.d} naviguer={naviguer} par={par} lignes={lignes} />
+    ? <CarteTP key={`tp${x.d.id}`} d={x.d} naviguer={naviguer} par={par} lignes={lignes} ouvrir={ouvrirTP} />
     : <Carte key={x.d.id} d={x.d} a={x.a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} />);
   return (
     <section className="dv" aria-label="Mes devoirs" data-devoirs-unifies>

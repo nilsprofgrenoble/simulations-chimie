@@ -5,7 +5,7 @@ import { trame } from "../compteRendu";
 // Essai « comme un élève » pour le professeur : un tableur d'exemple et son compte rendu, dans ses documents (sans compte élève).
 export const lire = (cle, def) => { try { const v = JSON.parse(window.localStorage.getItem(cle) || 'null'); return v ?? def; } catch { return def; } };
 export const ecrire = (cle, v) => { try { window.localStorage.setItem(cle, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
-const MESURES = [[0, 2.9], [2, 3.4], [4, 3.8], [6, 4.2], [8, 4.5], [10, 4.9], [12, 5.5], [14, 6.6], [15, 8.1], [16, 10.6], [18, 11.4], [20, 11.8]];
+const MESURES = [[0, 2.9], [2, 3.9], [4, 4.3], [6, 4.6], [8, 4.8], [10, 5.1], [12, 5.4], [14, 5.9], [14.5, 6.2], [15, 8.6], [15.5, 11.0], [16, 11.3], [18, 11.8], [20, 12.0]];
 function classeurExemple() {
   const c = { A1: 'V (mL)', B1: 'pH' };
   MESURES.forEach(([v, ph], i) => { c['A' + (i + 2)] = String(v).replace('.', ','); c['B' + (i + 2)] = String(ph).replace('.', ','); });

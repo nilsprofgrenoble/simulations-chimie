@@ -51,11 +51,13 @@ function documentAReprendre(docs) {
   const aFaire = (docs || []).filter(x => x.mode !== 'lecture').sort((a, b) => (RANG_OUTIL[a.outil] ?? 2) - (RANG_OUTIL[b.outil] ?? 2));
   return aFaire.find(x => !x.commence) || aFaire[aFaire.length - 1] || (docs || [])[0] || null;
 }
-export function CarteTP({ d, naviguer, par, lignes }) {
+// ouvrir : remplace l'ouverture réelle d'un document (essai public du TP, page 358)
+export function CarteTP({ d, naviguer, par, lignes, ouvrir = null }) {
   const st = etatDevoirEleve(d), retard = enRetard(d), fini = st === 'rendu' || st === 'corrige';
   const [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
   const docs = Array.isArray(d.docs) ? d.docs : [], suite = documentAReprendre(docs), commence = docs.some(x => x.mode !== 'lecture' && x.commence);
   const ouvrirDoc = async x => {
+    if (ouvrir) { ouvrir(x); return; }
     setErreur(''); setOccupe(true);
     try { const r = await COURS.ouvrir(x.id); if (r && r.espace) { aller(x.outil, r.espace); return; } setErreur('Ce document n’est plus disponible.'); }
     catch (e) { setErreur(e.message || 'Impossible d’ouvrir ce document pour le moment.'); }
