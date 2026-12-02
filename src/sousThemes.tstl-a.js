@@ -96,6 +96,10 @@ export default {
       refs: ['37:prevoir:mir-ana-plan', '77:plausible:mir-val-image', '34:mir-sapp-champ', '36:mir-plan'] },
     { id: 'miroir-concave', nom: 'Miroir sphérique concave : foyer, rayons particuliers et nature de l’image', capacite: 'Définir le foyer d’un miroir concave (f′ = R / 2) ; construire l’image avec les rayons particuliers ; caractériser l’image ; image d’un objet à l’infini.',
       refs: ['37:prevoir:mir-ana-nature', '37:prevoir:mir-ana-foyer', '37:prevoir:mir-ana-infini', '77:plausible:mir-val-focale', '34:mir-sapp-focale', '36:mir-focale'] },
+    { id: 'telescope-newton', nom: 'Télescope de Newton : modèle optique et image intermédiaire', capacite: 'Modéliser un télescope de Newton (objectif miroir, miroir plan, oculaire) ; déterminer la position et la taille de l’image intermédiaire.',
+      refs: ['37:prevoir:tel-ana-plan', '37:prevoir:tel-ana-image', '77:plausible:tel-val-mise', '34:tel-sapp-map', '36:tel-map'] },
+    { id: 'telescope-grossissement', nom: 'Télescope : mise au point, grossissement et choix d’un oculaire', capacite: 'Régler un télescope pour une image à l’infini ; exploiter G = f1′/f2′ ; choisir un oculaire sur documentation.',
+      refs: ['37:prevoir:tel-ana-oculaire', '37:prevoir:tel-ana-mise', '77:plausible:tel-val-grossi', '34:tel-sapp-grossi', '36:tel-grossi'] },
   ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',

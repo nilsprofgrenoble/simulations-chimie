@@ -40,6 +40,7 @@ import { NUM_ANA } from './numExos.js';
 import { POR_ANA } from './porExos.js';
 import { FIB_ANA } from './fibExos.js';
 import { MIR_ANA } from './mirExos.js';
+import { TEL_ANA } from './telExos.js';
 import { CLP_ANA } from './chutePlaneExos.js';
 import { NWR_ANA } from './newtonRectExos.js';
 import { MTR_ANA } from './modesTransfertExos.js';
@@ -7384,7 +7385,7 @@ export const PREVOIR = [
   ...ATT_ANA,
   ...NUM_ANA,
   ...POR_ANA,
-  ...FIB_ANA, ...MIR_ANA,
+  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,

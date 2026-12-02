@@ -3445,5 +3445,17 @@
  "77:plausible:mir-val-focale": "VAL864",
  "77:plausible:mir-val-image": "VAL865",
  "36:mir-focale": "REA290",
- "36:mir-plan": "REA291"
+ "36:mir-plan": "REA291",
+ "34:tel-sapp-grossi.0": "SAPP791",
+ "34:tel-sapp-grossi.1": "SAPP792",
+ "34:tel-sapp-map.0": "SAPP793",
+ "34:tel-sapp-map.1": "SAPP794",
+ "37:prevoir:tel-ana-plan": "ANA1502",
+ "37:prevoir:tel-ana-image": "ANA1503",
+ "37:prevoir:tel-ana-oculaire": "ANA1504",
+ "37:prevoir:tel-ana-mise": "ANA1505",
+ "77:plausible:tel-val-grossi": "VAL866",
+ "77:plausible:tel-val-mise": "VAL867",
+ "36:tel-grossi": "REA292",
+ "36:tel-map": "REA293"
 }

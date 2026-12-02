@@ -40,6 +40,7 @@ import { NUM_VAL } from './numExos.js';
 import { POR_VAL } from './porExos.js';
 import { FIB_VAL } from './fibExos.js';
 import { MIR_VAL } from './mirExos.js';
+import { TEL_VAL } from './telExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5277,7 +5278,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,
