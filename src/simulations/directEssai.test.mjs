@@ -1,10 +1,13 @@
 // Test de la séance d'essai des questions en direct : node src/simulations/directEssai.test.mjs
 import assert from 'node:assert/strict';
 import { creerApiEssai, questionsEssai, ELEVES_FICTIFS, NB_ELEVES_ESSAI, elevesFictifs } from './directEssai.js';
+import { BANQUE_DIRECT } from './directBanque.js';
 import { etapeDirect, pointDeSeance, consigneBarre, ETAPES_DIRECT } from './directEtapes.js';
 
 // les trois questions d'essai existent, sont des QCM sans schéma et ont une bonne réponse valide
 const qs = questionsEssai();
+// tout autre chapitre : de 1 à 3 questions de ce chapitre
+for (const id of Object.keys(BANQUE_DIRECT)) { const l = questionsEssai(id); assert.ok(l.length >= 1 && l.length <= 3, id); }
 assert.equal(qs.length, 3);
 for (const q of qs) { assert.equal(q.type, 'qcm'); assert.ok(!q.figure); assert.ok(q.bonne >= 0 && q.bonne < q.choix.length); assert.ok(q.explication); }
 
@@ -43,7 +46,9 @@ await api.majQuestion(liste[0].id, { etat: 'ouverte' });
 assert.equal((await api.reponsesDe(liste[0].id)).length, 0, 'personne n’a répondu à l’instant de l’ouverture');
 await new Promise(r => setTimeout(r, 3500));
 const reps = await api.reponsesDe(liste[0].id);
-assert.equal(reps.length, NB_ELEVES_ESSAI);
+assert.equal(reps.length, NB_ELEVES_ESSAI - 1, 'tous sauf l’élève 1 (l’enseignant)');
+assert.ok(await api.repondreVous(liste[0].id, { choix: liste[0].bonne }));
+assert.equal((await api.reponsesDe(liste[0].id)).length, NB_ELEVES_ESSAI);
 assert.ok(reps.every(r => r.choix === liste[0].bonne));
 await api.majQuestion(liste[0].id, { etat: 'fermee' });
 assert.equal((await api.questionsDe(s.id))[0].etat, 'fermee');
@@ -52,9 +57,10 @@ assert.equal(top.length, 5); assert.equal(top[0].rang, 1); assert.equal(top[0].n
 await api.terminerSeance(s.id);
 assert.equal(await api.seanceActive(), null);
 assert.equal(ELEVES_FICTIFS.length, NB_ELEVES_ESSAI);
+assert.equal(api.bilanVous().nb_justes, 1);
 api.arreter();
 
-// taille de classe réglable : 36 élèves répondent tous, les pseudos du classement restent dans les listes du site (156 adjectifs, 164 noms)
+// taille de classe réglable : 36 élèves (35 répondent seuls), classement en « Élève N » comme une séance avec code
 assert.equal(NB_ELEVES_ESSAI, 30);
 assert.equal(elevesFictifs(36).length, 36); assert.equal(new Set(elevesFictifs(36).map(e => e.identifiant)).size, 36);
 const grande = creerApiEssai({ alea: () => 0.3, nb: 36 });
@@ -63,7 +69,8 @@ await grande.ajouterQuestion(sg.id, { ...qs[0], ordre: 1 });
 const [qg] = await grande.questionsDe(sg.id);
 await grande.majQuestion(qg.id, { etat: 'ouverte' });
 await new Promise(r => setTimeout(r, 3500));
-assert.equal((await grande.reponsesDe(qg.id)).length, 36);
-for (const l of await grande.classementDe(sg.id)) assert.ok(l.adj === null || (l.adj >= 0 && l.adj < 156 && l.nom >= 0 && l.nom < 164));
+assert.equal((await grande.reponsesDe(qg.id)).length, 35);
+for (const l of await grande.classementDe(sg.id)) assert.ok(l.numero >= 2 && l.numero <= 36);
+assert.equal(ELEVES_FICTIFS[11].identifiant, 'Élève 12');
 grande.arreter();
 console.log('directEssai : OK');

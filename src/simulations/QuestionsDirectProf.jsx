@@ -15,7 +15,8 @@ import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI, question
 import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { RubanEtapes, CarteAvantLancer, BarreAction } from "./DirectRuban";
 import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
-import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
+import { SceneEssai } from "./EssaiScene";
+import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite } from "./direct";
@@ -44,18 +45,18 @@ function PastilleLettre({ i, taille, couleur = COULEURS_LETTRES[i % COULEURS_LET
 function Histo({ q, comptes, total, marquer, gros }) {
   const max = Math.max(1, ...comptes);
   return (
-    <div role="list" aria-label="Répartition des réponses" style={{ display: 'grid', gap: gros ? 'clamp(6px, 1.2vh, 12px)' : 8 }}>
+    <div role="list" aria-label="Répartition des réponses" style={{ display: 'grid', gap: gros ? 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 12px)' : 8 }}>
       {q.choix.map((c, i) => {
         const bon = marquer && i === q.bonne;
         // Avant la correction : chaque barre a la couleur de sa lettre. Après : la bonne en vert, les autres en gris.
         const teinte = bon ? VERT : marquer ? '#94a3b8' : COULEURS_LETTRES[i % COULEURS_LETTRES.length];
-        const barre = <div style={{ flex: 1, minWidth: 0, height: gros ? 'clamp(22px, 3.4vh, 34px)' : 16, background: '#f1f5f9', borderRadius: 8 }}><div style={{ height: '100%', width: `${(comptes[i] / (gros ? Math.max(1, total) : max)) * 100}%`, minWidth: comptes[i] ? 6 : 0, background: teinte, borderRadius: 8, transition: 'width .4s' }} /></div>;
-        const nombre = <span style={{ fontWeight: 800, fontSize: gros ? 'clamp(18px, min(2.2vw, 3.8vh), 30px)' : 14, flex: 'none', whiteSpace: 'nowrap', minWidth: gros ? '5.6em' : 80, textAlign: 'right' }}>{comptes[i]}{total ? ` (${Math.round((100 * comptes[i]) / total)} %)` : ''}</span>;
+        const barre = <div style={{ flex: 1, minWidth: 0, height: gros ? 'clamp(22px, calc(3.4 * var(--ph, 1vh)), 34px)' : 16, background: '#f1f5f9', borderRadius: 8 }}><div style={{ height: '100%', width: `${(comptes[i] / (gros ? Math.max(1, total) : max)) * 100}%`, minWidth: comptes[i] ? 6 : 0, background: teinte, borderRadius: 8, transition: 'width .4s' }} /></div>;
+        const nombre = <span style={{ fontWeight: 800, fontSize: gros ? 'clamp(18px, min(calc(2.2 * var(--pw, 1vw)), calc(3.8 * var(--ph, 1vh))), 30px)' : 14, flex: 'none', whiteSpace: 'nowrap', minWidth: gros ? '5.6em' : 80, textAlign: 'right' }}>{comptes[i]}{total ? ` (${Math.round((100 * comptes[i]) / total)} %)` : ''}</span>;
         // Au tableau : une ligne par réponse (lettre, texte, barre, nombre) pour que tout tienne sur l'écran avec la correction
         if (gros) return (
-          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr) minmax(0, 1.25fr) auto', gap: 'clamp(10px, 1.4vw, 18px)', alignItems: 'center', padding: 'clamp(2px, 0.6vh, 6px) 12px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
+          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr) minmax(0, 1.25fr) auto', gap: 'clamp(10px, calc(1.4 * var(--pw, 1vw)), 18px)', alignItems: 'center', padding: 'clamp(2px, calc(0.6 * var(--ph, 1vh)), 6px) 12px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
             <PastilleLettre i={i} taille={44} couleur={teinte} />
-            <div style={{ fontSize: 'clamp(18px, min(2.2vw, 3.8vh), 30px)', lineHeight: 1.2 }}><TexteDirect t={c} />{bon && <b style={{ display: 'block', color: VERT, fontSize: '0.75em' }}>✓ Bonne réponse</b>}</div>
+            <div style={{ fontSize: 'clamp(18px, min(calc(2.2 * var(--pw, 1vw)), calc(3.8 * var(--ph, 1vh))), 30px)', lineHeight: 1.2 }}><TexteDirect t={c} />{bon && <b style={{ display: 'block', color: VERT, fontSize: '0.75em' }}>✓ Bonne réponse</b>}</div>
             {barre}{nombre}
           </div>);
         return (
@@ -118,11 +119,11 @@ function bip() {
 function ChoixProjection({ q, colonne }) {
   const grille = !colonne && q.choix.length === 4 && q.choix.every(c => String(c).length <= 34 && !String(c).includes('\n'));
   return (
-    <div data-choix-projection={colonne ? 'colonne' : grille ? 'grille' : 'liste'} style={{ display: 'grid', gridTemplateColumns: grille ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: colonne ? 'clamp(6px, 1vh, 12px)' : 'clamp(10px, 1.4vw, 18px)' }}>
+    <div data-choix-projection={colonne ? 'colonne' : grille ? 'grille' : 'liste'} style={{ display: 'grid', gridTemplateColumns: grille ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: colonne ? 'clamp(6px, calc(1 * var(--ph, 1vh)), 12px)' : 'clamp(10px, calc(1.4 * var(--pw, 1vw)), 18px)' }}>
       {q.choix.map((c, i) => {
         const coul = COULEURS_LETTRES[i % COULEURS_LETTRES.length];
         return (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: colonne ? 12 : 'clamp(12px, 1.4vw, 20px)', lineHeight: 1.25, fontSize: colonne ? 'clamp(17px, min(2vw, 3.6vh), 28px)' : 'clamp(20px, min(3vw, 4.8vh), 40px)', padding: colonne ? 'clamp(4px, 0.8vh, 10px) 12px' : grille ? 'clamp(10px, 1.8vh, 20px) 18px' : '8px 16px', border: `3px solid ${coul}40`, borderRadius: colonne ? 14 : 18, background: `linear-gradient(90deg, ${coul}14, #ffffff 60%)` }}>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: colonne ? 12 : 'clamp(12px, calc(1.4 * var(--pw, 1vw)), 20px)', lineHeight: 1.25, fontSize: colonne ? 'clamp(17px, min(calc(2 * var(--pw, 1vw)), calc(3.6 * var(--ph, 1vh))), 28px)' : 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 40px)', padding: colonne ? 'clamp(4px, calc(0.8 * var(--ph, 1vh)), 10px) 12px' : grille ? 'clamp(10px, calc(1.8 * var(--ph, 1vh)), 20px) 18px' : '8px 16px', border: `3px solid ${coul}40`, borderRadius: colonne ? 14 : 18, background: `linear-gradient(90deg, ${coul}14, #ffffff 60%)` }}>
             <PastilleLettre i={i} taille={colonne ? 36 : 56} /><span style={{ minWidth: 0 }}><TexteDirect t={c} /></span>
           </div>);
       })}
@@ -130,7 +131,8 @@ function ChoixProjection({ q, colonne }) {
 }
 
 // ── Projection : plein écran, anonyme ──
-function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur, onDonnee, code }) {
+// `integre` : la même projection, posée dans la page (écran d'essai, ramené à l'échelle) ; `sansCommandes` : les boutons sont ailleurs (téléphone).
+function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur, onDonnee, code, integre, sansCommandes }) {
   const [masque, setMasque] = useState(false), [maintenant, setMaintenant] = useState(() => Date.now());
   const { duree, debut, auto, onFin, reglage } = minuteur;
   const actif = q.etat === 'ouverte' && duree > 0 && !!debut;
@@ -143,6 +145,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   }, [restant, q.id, debut, auto, onFin]);
   // Clavier (télécommande de présentation comprise) : → ou PageSuivante ou Espace = étape suivante ; ← ou PagePrécédente = question précédente ; C = masquer les commandes ; Échap = quitter
   useEffect(() => {
+    if (integre) return undefined;
     const f = e => {
       if (e.target?.closest?.('input, textarea, select')) return;
       const bouton = !!e.target?.closest?.('button');
@@ -153,57 +156,60 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
       else if ((e.key === 'f' || e.key === 'F') && onDonnee) onDonnee();
     };
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
-  }, [onFermer, occupe, avancer, onPrec, onDonnee]);
+  }, [onFermer, occupe, avancer, onPrec, onDonnee, integre]);
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 2.4vh, 28px)' }}>
+  const ecran = (
+    <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Projection de la question" data-projection={integre ? 'integree' : 'plein-ecran'} style={{ ...(integre ? { position: 'relative', height: '100%' } : { position: 'fixed', inset: 0, zIndex: 100000 }), background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}>
       {code && <><BadgeCode code={code} /><div aria-hidden="true" style={{ height: 30, flex: 'none' }} /></>}
-      {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, 1.8vw, 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
+      {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, calc(1.8 * var(--pw, 1vw)), 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
       {restant !== null && (
         <div data-compte-a-rebours aria-live="off" style={{ position: 'fixed', top: 14, right: 18, zIndex: 3001, textAlign: 'right' }}>
-          <div style={{ fontSize: 'clamp(34px, 5vw, 72px)', fontWeight: 900, lineHeight: 1, color: restant <= 10 ? '#b91c1c' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{restant === 0 ? 'Temps écoulé' : horloge(restant)}</div>
-          <div style={{ marginTop: 6, width: 'clamp(120px, 14vw, 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
+          <div style={{ fontSize: 'clamp(34px, calc(5 * var(--pw, 1vw)), 72px)', fontWeight: 900, lineHeight: 1, color: restant <= 10 ? '#b91c1c' : '#0f172a', fontVariantNumeric: 'tabular-nums' }}>{restant === 0 ? 'Temps écoulé' : horloge(restant)}</div>
+          <div style={{ marginTop: 6, width: 'clamp(120px, calc(14 * var(--pw, 1vw)), 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
         </div>)}
-      <div style={{ display: 'grid', marginTop: 'auto', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, 2.4vw, 36px)', alignItems: 'start' }}>
+      <div style={{ display: 'grid', marginTop: 'auto', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, calc(2.4 * var(--pw, 1vw)), 36px)', alignItems: 'start' }}>
         {(() => {
           const contenu = <><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</>;
-          const reserve = restant !== null ? 'clamp(120px, 16vw, 260px)' : 0;
+          const reserve = restant !== null ? 'clamp(120px, calc(16 * var(--pw, 1vw)), 260px)' : 0;
           return q.figure
-            ? <div style={{ fontSize: 'clamp(20px, min(2.7vw, 4.3vh), 40px)', fontWeight: 800, lineHeight: 1.28, paddingRight: reserve }}>{contenu}</div>
-            : <CarteEnonce taille={resultats ? 'clamp(22px, min(2.8vw, 4.8vh), 44px)' : 'clamp(24px, min(3.6vw, 6.2vh), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
+            ? <div style={{ fontSize: 'clamp(20px, min(calc(2.7 * var(--pw, 1vw)), calc(4.3 * var(--ph, 1vh))), 40px)', fontWeight: 800, lineHeight: 1.28, paddingRight: reserve }}>{contenu}</div>
+            : <CarteEnonce taille={resultats ? 'clamp(22px, min(calc(2.8 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 44px)' : 'clamp(24px, min(calc(3.6 * var(--pw, 1vw)), calc(6.2 * var(--ph, 1vh))), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
         })()}
         {/* Avec un schéma : les réponses vont sous le schéma (colonne de droite), là où il reste de la place */}
-        {q.figure && <div style={{ display: 'grid', gap: 'clamp(10px, 1.6vh, 18px)' }}><FigureDirect cle={q.figure} largeurMax={620} />{q.type === 'qcm' && !resultats && <ChoixProjection q={q} colonne />}</div>}
+        {q.figure && <div style={{ display: 'grid', gap: 'clamp(10px, calc(1.6 * var(--ph, 1vh)), 18px)' }}><FigureDirect cle={q.figure} largeurMax={620} />{q.type === 'qcm' && !resultats && <ChoixProjection q={q} colonne />}</div>}
       </div>
       {q.type === 'qcm' && !resultats && !q.figure && <ChoixProjection q={q} />}
       {q.type === 'num' && !resultats && <CaseReponse unite={q.unite} />}
       {q.etat === 'ouverte' && (
         <div aria-live="polite">
-          <div style={{ fontSize: 'clamp(24px, 3vw, 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
+          <div style={{ fontSize: 'clamp(24px, calc(3 * var(--pw, 1vw)), 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
           <div style={{ height: 22, background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
         </div>)}
-      {resultats && q.type === 'qcm' && <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(1.5vw, 2.6vh), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div>}
-      {resultats && q.type === 'num' && <div style={{ fontSize: 'clamp(15px, min(1.5vw, 2.6vh), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>}
+      {resultats && q.type === 'qcm' && <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div>}
+      {resultats && q.type === 'num' && <div style={{ fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>}
       {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
-      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(17px, min(2.4vw, 3.5vh), 32px)', lineHeight: 1.35, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(6px, 1.2vh, 16px) 22px' }}><CorrectionDirect t={q.explication} /></div>}
-      {masque
+      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(17px, min(calc(2.4 * var(--pw, 1vw)), calc(3.5 * var(--ph, 1vh))), 32px)', lineHeight: 1.35, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 16px) 22px' }}><CorrectionDirect t={q.explication} /></div>}
+      {sansCommandes ? null : masque
         ? <button type="button" onClick={() => setMasque(false)} aria-label="Afficher les commandes" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 3001, ...styleBouton(false, GRIS), opacity: 0.6, padding: '6px 12px' }}>⋯</button>
         : (
           <div data-commandes-projection style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto', padding: '10px 0 6px', borderTop: '1px solid #e2e8f0', position: 'sticky', bottom: 0, background: '#fff', zIndex: 2 }}>
             <button type="button" onClick={onPrec} disabled={!onPrec} aria-label="Question précédente (flèche gauche)" style={styleBouton(false, GRIS)}>←</button>
             <span style={{ fontWeight: 800, color: GRIS }}>Question {index + 1} / {total}</span>
-            {avancer && <button type="button" onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
+            {avancer && <button type="button" data-action-principale={integre ? true : undefined} className={integre ? 'essai-a-cliquer' : undefined} onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
             {reglage}
             {onDonnee && q.donnee && q.etat !== 'corrigee' && <button type="button" onClick={onDonnee} disabled={occupe} style={styleBouton(!!q.donnee_visible, ACCENT)}>{q.donnee_visible ? 'Masquer la formule (F)' : 'Montrer la formule (F)'}</button>}
             {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
             <button type="button" onClick={onSuiv} disabled={!onSuiv} aria-label="Question suivante sans changer d’état" style={styleBouton(false, GRIS)}>→</button>
-            <span style={{ flex: 1 }} />
-            <button type="button" onClick={() => setMasque(true)} style={styleBouton(false, GRIS)}>Masquer (C)</button>
-            <button type="button" onClick={() => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); } catch { /* plein écran refusé */ } }} style={styleBouton(false, GRIS)}>Plein écran</button>
-            <button type="button" onClick={onFermer} style={styleBouton(false, GRIS)}>Quitter (Échap)</button>
+            {!integre && <>
+              <span style={{ flex: 1 }} />
+              <button type="button" onClick={() => setMasque(true)} style={styleBouton(false, GRIS)}>Masquer (C)</button>
+              <button type="button" onClick={() => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); } catch { /* plein écran refusé */ } }} style={styleBouton(false, GRIS)}>Plein écran</button>
+              <button type="button" onClick={onFermer} style={styleBouton(false, GRIS)}>Quitter (Échap)</button>
+            </>}
           </div>)}
-    </div>, document.body);
+    </div>);
+  return integre ? ecran : createPortal(ecran, document.body);
 }
 
 // ── Aperçu de la question et de son corrigé (écran du professeur seulement, à ne pas projeter) ──
@@ -422,6 +428,10 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
     </section>);
 }
 
+const MEMO_CHAPITRE = 'direct-chapitre';   // chapitre choisi à l'essai : proposé d'office pour la vraie séance
+// Pendant l'essai, les boutons flottants (« Un problème ? », « Calculatrice ») cacheraient le téléphone et le tableau
+const STYLE_ESSAI = '[data-signaler],[data-calculatrice-bouton]{display:none!important}@keyframes essaiHalo{0%,100%{box-shadow:0 0 0 0 rgba(21,128,61,.55)}50%{box-shadow:0 0 0 10px rgba(21,128,61,0)}}.essai-a-cliquer:not(:disabled){animation:essaiHalo 1.6s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.essai-a-cliquer{animation:none!important}}';
+
 function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs }) {
   const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
@@ -434,7 +444,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const occupeRef = useRef(false), questionsRef = useRef([]);
   const [titre, setTitre] = useState(() => `Séance du ${new Date().toLocaleDateString('fr-FR')}`);
   const [expressFait, setExpressFait] = useState(false);
-  const [chapExpress, setChapExpress] = useState(() => (BANQUE_DIRECT[chapitre] ? chapitre : CHAPITRE_ESSAI));
+  const [chapExpress, setChapExpress] = useState(() => (BANQUE_DIRECT[chapitre] ? chapitre : BANQUE_DIRECT[lireMemo(MEMO_CHAPITRE)] ? lireMemo(MEMO_CHAPITRE) : CHAPITRE_ESSAI));
+  const [mesReponses, setMesReponses] = useState({}), [vusTel, setVusTel] = useState(() => new Set());   // essai : réponses de l'élève 1 (l'enseignant) et corrections déjà lues sur son téléphone
   const classeId = classe.id;
   const sansClasse = !essai && !classeId;            // séance avec code, sans classe (supabase/51) : élèves sans compte uniquement
   const [avecCode, setAvecCode] = useState(sansClasse);
@@ -521,17 +532,22 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const lancerExpress = () => agir(async () => {
     const B = BANQUE_DIRECT[chapExpress]; if (!B) return;
     if (!essai) noterEvenement('direct_express');
+    ecrireMemo(MEMO_CHAPITRE, chapExpress);
     const s = await A.creerSeance(classeId, B.titre, false, avecCode); const rows = [];
     for (const [i, bq] of selectionExpress(B).entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
     if (!essai) marquerDejaLance();
     setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null); setExpressFait(true);
   });
   // Essai : trois questions faciles, déjà prêtes ; la séance démarre aussitôt
+  // Essai : trois questions du chapitre choisi ; la première est déjà au tableau
   const commencerEssai = () => agir(async () => {
-    const s = await A.creerSeance(classeId, 'Séance d’essai', false, false); const rows = [];
-    for (const [i, q] of questionsEssai().entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 }));
-    setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null);
+    ecrireMemo(MEMO_CHAPITRE, chapExpress);
+    const s = await A.creerSeance(classeId, BANQUE_DIRECT[chapExpress]?.titre || 'Séance d’essai', false, false); const rows = [];
+    for (const [i, q] of questionsEssai(chapExpress).entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 }));
+    setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(rows[0]?.id || null); setMesReponses({}); setVusTel(new Set());
+    try { document.querySelector('[data-bandeau-essai]')?.scrollIntoView?.({ block: 'start' }); } catch { /* sans défilement */ }
   });
+  const repondreVous = (q, rep) => agir(async () => { if (await A.repondreVous(q.id, rep)) { setMesReponses(m => ({ ...m, [q.id]: rep })); setReponses({ qid: q.id, rows: await A.reponsesDe(q.id) }); } });
   const rechargerBrouillons = async () => { try { setBrouillons(await A.seancesPreparees(classeId)); } catch { /* liste conservée */ } };
   const preparer = () => agir(async () => {
     if (!essai) noterEvenement('direct_prepare');
@@ -555,7 +571,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   });
   const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const terminerEtClasser = () => {
-    if (!window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
+    if (!essai && !window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
       await A.terminerSeance(seance.id);
       if (essai) marquerEssaiFait(); else noterEvenement('direct_classement');
@@ -581,11 +597,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   if (seance === undefined) return <p style={{ color: GRIS }}>Chargement…</p>;
   if (!seance && essai) {
     // Essai : un accueil (ce qui va se passer, un bouton), puis à la fin le bravo et le chemin vers une vraie séance
-    if (essaiFini) return <FinEssai prof={publicEssai ? publicEssai.prof : true} nbExpress={NB_EXPRESS} onVraie={publicEssai ? publicEssai.versVraie : () => onEssai(false)} libVraie={publicEssai?.libVraie || 'Préparer ma vraie séance'} onRefaire={() => setEssaiFini(false)} />;
+    if (essaiFini) return <><style>{STYLE_ESSAI}</style><FinEssai chapitre={BANQUE_DIRECT[chapExpress]?.titre} prof={publicEssai ? publicEssai.prof : true} nbExpress={NB_EXPRESS} onVraie={publicEssai ? publicEssai.versVraie : () => onEssai(false)} libVraie={publicEssai?.libVraie || 'Préparer ma vraie séance'} onRefaire={() => setEssaiFini(false)} /></>;
     return (
       <>
+        <style>{STYLE_ESSAI}</style>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
-        <AccueilEssai nbQuestions={questionsEssai().length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
+        <AccueilEssai choixChapitre={<ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />} nbQuestions={questionsEssai(chapExpress).length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
       </>);
   }
   if (!seance) {
@@ -654,6 +671,23 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaireBarre = cq?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(cq, 'ouverte') } : null;
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
+  const minuteurObj = q => ({ duree, auto, debut: depart.qid === q.id ? depart.debut : 0, onFin: () => { if (q.etat === 'ouverte') changer(q, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> });
+  if (essai) {
+    const qs = focus || cq;
+    return (
+      <div data-direct>
+        <style>{STYLE_ESSAI}</style>
+        <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />
+        <ConseilEssai etat={final ? 'fin' : qs?.etat} derniere={!suivante} large />
+        {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
+        <SceneEssai titre={seance.titre} q={qs} occupe={occupe} reponses={reponses} final={final}
+          bilan={final ? A.bilanVous() : null} onFinir={fermerFinal}
+          avancer={avancer} secondaire={secondaire}
+          ma={qs ? mesReponses[qs.id] : null} onRepondre={repondreVous}
+          vu={qs ? vusTel.has(qs.id) : false} onContinuerTel={() => qs && setVusTel(v => new Set(v).add(qs.id))}
+          tableau={sansCommandes => qs && <Projection integre sansCommandes={sansCommandes} onDonnee={() => basculerDonnee(qs)} q={qs} index={questions.indexOf(qs)} total={questions.length} reponses={reponses} nbEleves={tous.length} onFermer={() => {}} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={minuteurObj(qs)} />} />
+      </div>);
+  }
   return (
     <div data-direct>
       {essai && <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />}
@@ -725,12 +759,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <FormQuestion onAjouter={ajouter} occupe={occupe} />
       </details>}
       {final && createPortal(
-        <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
+        <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
           <div style={{ maxWidth: 900, width: '100%', margin: '0 auto' }}>
-            <div style={{ fontSize: 'clamp(20px, 2.2vw, 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Fin de la séance : voici ce que verrait la classe' : 'Séance terminée : bravo à toute la classe !'}</div>
+            <div style={{ fontSize: 'clamp(20px, calc(2.2 * var(--pw, 1vw)), 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Fin de la séance : voici ce que verrait la classe' : 'Séance terminée : bravo à toute la classe !'}</div>
             {final.lignes.length > 0
               ? <ClassementDirect lignes={final.lignes} gros />
-              : <p style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
+              : <p style={{ fontSize: 'clamp(20px, calc(2.4 * var(--pw, 1vw)), 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
           </div>
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>
         </div>, document.body)}

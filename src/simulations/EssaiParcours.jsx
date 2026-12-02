@@ -35,18 +35,22 @@ export function EtapesIllustrees({ etapes, numerotees = false }) {
 const grosBouton = (couleur = ACCENT) => ({ ...styleBouton(true, couleur), fontSize: 17.5, padding: '14px 26px', borderRadius: 14, display: 'inline-flex', alignItems: 'center', gap: 8 });
 const lien = { background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 'inherit', fontFamily: 'inherit', cursor: 'pointer', textDecoration: 'underline' };
 
-export function AccueilEssai({ nbQuestions, nbEleves, onCommencer, occupe, autre }) {
+export function AccueilEssai({ nbQuestions, nbEleves, onCommencer, occupe, autre, choixChapitre }) {
   return (
     <section data-accueil-essai style={{ display: 'grid', gap: 18, padding: 'clamp(16px, 3vw, 28px)', background: 'linear-gradient(160deg, #eaf2fb 0%, #f8fafc 60%)', border: `1px solid ${KIT.bord}`, borderRadius: 22 }}>
       <div>
         <h2 style={{ ...titreStyle, fontSize: 'clamp(22px, 3.2vw, 30px)' }}>Une séance en direct, comme en classe</h2>
-        <p style={{ margin: '8px 0 0', fontSize: 16, color: KIT.txt, lineHeight: 1.55, maxWidth: 640 }}>Vous êtes le professeur, une classe imaginaire de {nbEleves} élèves répond. {nbQuestions} questions, deux minutes, sans compte&nbsp;: rien n’est enregistré.</p>
+        <p style={{ margin: '8px 0 0', fontSize: 16, color: KIT.txt, lineHeight: 1.55, maxWidth: 660 }}>Vous êtes le professeur, une classe imaginaire de {nbEleves} élèves répond… et vous êtes aussi l’un d’eux. {nbQuestions} questions de votre chapitre, deux minutes, sans compte&nbsp;: rien n’est enregistré.</p>
       </div>
       <EtapesIllustrees etapes={[
         { icone: 'projector', titre: 'Vous projetez la question', texte: 'Au tableau, sans aucun nom d’élève.' },
         { icone: 'phone', titre: 'Les élèves répondent', texte: 'Sur leur téléphone ou un ordinateur, en quelques secondes.' },
         { icone: 'bars', titre: 'Vous corrigez ensemble', texte: 'La répartition des réponses, la correction, puis le top 5.' },
       ]} />
+      {choixChapitre && <div data-chapitre-essai style={{ display: 'grid', gap: 6, maxWidth: 660 }}>
+        <b style={{ fontSize: 15.5, color: KIT.txt }}>Votre chapitre</b>
+        {choixChapitre}
+      </div>}
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" data-commencer-essai onClick={onCommencer} disabled={occupe} style={{ ...grosBouton(), flex: '1 1 240px', maxWidth: 340, justifyContent: 'center' }}><Pic n="play" style={{ '--ia': '#ffc857' }} />Commencer l’essai</button>
         {autre && <span style={{ fontSize: 14.5, color: GRIS }}>{autre.texte} <button type="button" data-autre-essai onClick={autre.fn} style={lien}>{autre.lib}</button></span>}
@@ -62,24 +66,26 @@ export function BandeauEssai({ nbEleves, onQuitter, libQuitter = 'Quitter l’es
     </div>);
 }
 
-// Une phrase pour comprendre ce qu'on voit, selon l'état de la question (pendant l'essai seulement)
+// Une phrase pour savoir quoi faire, selon le moment de la question (pendant l'essai seulement)
+const g = t => `«\u00a0${t}\u00a0»`;
 const CONSEILS = {
-  prete: 'En classe, cette question serait au tableau. Pour voir ce que voient les élèves\u00a0: «\u00a0Projeter\u00a0», ou «\u00a0Voir l’écran d’un élève\u00a0» sous la question.',
-  ouverte: 'Les réponses arrivent. Sous la barre, vous voyez qui a répondu\u00a0: cet écran est le vôtre, gardez-le pour vous et projetez avec «\u00a0Projeter\u00a0».',
-  fermee: 'Plus personne ne peut répondre. La correction s’affichera aussi sur le téléphone de chaque élève.',
-  corrigee: 'Chaque élève voit s’il a juste. Enchaînez avec la question suivante.',
+  prete: `La question est au tableau, mais les élèves ne peuvent pas encore répondre. Cliquez sur ${g('Ouvrir aux élèves')}.`,
+  ouverte: `Les réponses arrivent. Répondez vous aussi sur le téléphone de l’élève 1, puis cliquez sur ${g('Fermer les réponses')}.`,
+  fermee: `Plus personne ne peut répondre. ${g('Afficher la correction')} montre la répartition et la bonne réponse, au tableau et sur chaque téléphone.`,
+  corrigee: `Chaque élève voit sur son téléphone s’il a juste. Continuez avec ${g('Question suivante')}.`,
+  fin: 'Au tableau, le top 5 de la séance (des numéros, jamais de noms). Sur son téléphone, chaque élève voit son propre bilan.',
 };
 export function ConseilEssai({ etat, derniere }) {
-  const t = etat === 'corrigee' && derniere ? 'C’était la dernière question : terminez pour afficher le top 5 de la classe.' : CONSEILS[etat];
+  const t = etat === 'corrigee' && derniere ? `C’était la dernière question. ${g('Terminer et montrer le classement')} affiche le top 5.` : CONSEILS[etat];
   if (!t) return null;
   return (
-    <p data-conseil-essai style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '0 0 10px', padding: '10px 14px', background: '#eaf2fb', borderRadius: 12, fontSize: 14.5, lineHeight: 1.5, color: KIT.txt }}>
+    <p data-conseil-essai aria-live="polite" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '0 0 12px', padding: '12px 16px', background: '#eaf2fb', borderRadius: 14, fontSize: 15.5, lineHeight: 1.5, color: KIT.txt, fontWeight: 600 }}>
       <span style={{ color: ACCENT, flex: 'none', marginTop: 1 }}><Pic n="bulb" t={22} /></span><span>{t}</span>
     </p>);
 }
 
 // Fin de l'essai : bravo, puis comment faire avec sa classe. `prof` : déjà inscrit (l'étape « compte » est faite).
-export function FinEssai({ prof, nbExpress, onVraie, libVraie, onRefaire }) {
+export function FinEssai({ prof, nbExpress, onVraie, libVraie, onRefaire, chapitre }) {
   useEffect(() => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* sans défilement */ } }, []);
   return (
     <section data-bravo-essai role="status" style={{ display: 'grid', gap: 18, padding: 'clamp(16px, 3vw, 28px)', background: 'linear-gradient(160deg, #f0fdf4 0%, #f8fafc 65%)', border: '2px solid #86efac', borderRadius: 22 }}>
@@ -92,7 +98,7 @@ export function FinEssai({ prof, nbExpress, onVraie, libVraie, onRefaire }) {
       </div>
       <EtapesIllustrees numerotees etapes={[
         { icone: 'userplus', titre: prof ? 'Votre compte est prêt' : 'Créez votre compte', texte: prof ? 'Vous êtes connecté comme enseignant.' : 'Deux minutes, avec votre adresse académique. Gratuit.', fait: prof },
-        { icone: 'book', titre: 'Choisissez un chapitre', texte: `${nbExpress} questions sont prêtes, de la plus facile à la plus difficile.` },
+        { icone: 'book', titre: chapitre ? 'Votre chapitre est retenu' : 'Choisissez un chapitre', texte: chapitre ? `«\u00a0${chapitre}\u00a0»\u00a0: ${nbExpress} questions prêtes, de la plus facile à la plus difficile.` : `${nbExpress} questions sont prêtes, de la plus facile à la plus difficile.` },
         { icone: 'qr', titre: 'Affichez le code', texte: 'Vos élèves le tapent sur leur téléphone, sans compte ni mot de passe.' },
       ]} />
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
