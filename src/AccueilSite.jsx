@@ -167,6 +167,7 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
         <div>
           <h1><span className="ab-etiquette">Paillasse virtuelle</span>Simuler, exploiter, <mark>partager.</mark></h1>
           <p className="ab-lead">La paillasse du labo, sans la verrerie : des simulations pour comprendre, des outils pour exploiter ses mesures, une classe pour recevoir et rendre ses devoirs. De la Seconde au post-bac (BTS Métiers de la chimie, IUT).</p>
+          {!profil && <p className="ab-lead-prof" data-essai-direct-accueil>Enseignant·e ? <button type="button" onClick={() => onStart(349)} style={lien}>Essayez une séance de questions en direct en 2 minutes, sans compte.</button></p>}
         </div>
         <div className="ab-code"><SaisieCode onCode={onCode} simulations={simulations} sombre /></div>
       </section>
@@ -192,7 +193,8 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
                 <h3>Enseignant·es</h3>
                 <p>Créez gratuitement votre compte avec votre adresse académique : classes et comptes élèves en quelques clics, devoirs, suivi de la progression et des exercices ratés.</p>
                 <span className="ab-compte-actions">
-                  <button type="button" className="ab-bouton" onClick={() => onStart(39)}>Créer mon compte enseignant</button>
+                  <button type="button" className="ab-bouton" onClick={() => onStart(349)}>Essayer les questions en direct</button>
+                  <button type="button" className="ab-bouton ab-bouton-clair" onClick={() => onStart(39)}>Créer mon compte enseignant</button>
                   <button type="button" className="ab-bouton ab-bouton-clair" onClick={() => onStart(105)}>Voir ce que ça permet</button>
                 </span>
               </div>

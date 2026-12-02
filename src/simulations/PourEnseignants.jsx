@@ -28,6 +28,8 @@ export function SimulationPourEnseignants({ naviguer }) {
   const lien = id => ({ href: cheminSimulation(id, nomsSim[id] || '', base), onClick: e => { e.preventDefault(); naviguer(id); } });
   // page « Mon compte » (n° 39) : on y trouve la connexion et l'inscription libre des enseignants
   const lienCompte = { href: `${base}?sim=39`, onClick: e => { e.preventDefault(); naviguer(39); } };
+  // essai public des Questions en direct (n° 349, sans adresse propre : comme « Mon compte », on passe par ?sim=)
+  const lienEssai = { href: `${base}?sim=349`, onClick: e => { e.preventDefault(); naviguer(349); } };
   return (
     <div className="ap">
 
@@ -54,8 +56,8 @@ export function SimulationPourEnseignants({ naviguer }) {
         </section>
         <section className="ap-carte">
           <span className="pe-num" aria-hidden="true">3</span>
-          <h3>Aucun compte pour les élèves</h3>
-          <p>Un élève peut travailler sans rien créer : sa progression est mémorisée sur son appareil. Le compte est facultatif et sert à retrouver son travail d’un appareil à l’autre.</p>
+          <h3>Pas de compte pour s’entraîner</h3>
+          <p>Un élève peut faire les simulations et les exercices sans rien créer : sa progression est mémorisée sur son appareil. Un compte (un identifiant que vous lui donnez, sans nom ni adresse mail) ne sert que pour les devoirs, le suivi de classe et les Questions en direct.</p>
         </section>
       </div>
 
@@ -78,7 +80,8 @@ export function SimulationPourEnseignants({ naviguer }) {
         </picture>
         <div>
           <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec les pseudos choisis par les élèves.</p>
-          <p>Vous voulez l’essayer sans élèves ? Dans votre compte enseignant, ouvrez « Mes classes », puis « Questions en direct », et cliquez sur <b>« Essayer sans élèves »</b> : douze élèves fictifs répondent, rien n’est enregistré.</p>
+          <p>Pour une vraie séance, vos élèves se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours). <b>Pour voir comment ça se passe, essayez tout de suite, sans compte :</b> douze élèves fictifs répondent, rien n’est enregistré.</p>
+          <a className="ap-bouton" {...lienEssai}>Essayer une séance (2 minutes)</a>
         </div>
       </section>
 

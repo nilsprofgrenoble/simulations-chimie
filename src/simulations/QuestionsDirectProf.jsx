@@ -387,7 +387,7 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
     </section>);
 }
 
-function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
+function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai }) {
   const A = useMemo(() => (essai ? creerApiEssai() : API_REEL), [essai]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
@@ -515,9 +515,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
   if (!seance) {
     return (
       <>
-      {essai && <BandeauEssai onQuitter={() => onEssai(false)} />}
+      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} />}
       {essai && <RubanEtapes etape={essaiFini ? ETAPES_FINIES : 0} sansAide={essaiFini} />}
-      {essai && essaiFini && <BravoEssai onVraie={() => onEssai(false)} onRefaire={() => setEssaiFini(false)} />}
+      {essai && essaiFini && <BravoEssai onVraie={() => onEssai(false)} onRefaire={() => setEssaiFini(false)} libelle={publicEssai?.libVraie} texte={publicEssai?.texteBravo} />}
       {!essai && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} />}
       {!(essai && essaiFini) && <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
         <b style={{ fontSize: 17 }}>{essai ? 'Séance d’essai avec des élèves fictifs' : `Poser des questions en direct à « ${classe.nom} »`}</b>
@@ -558,7 +558,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
   return (
     <div data-direct>
-      {essai && <BandeauEssai onQuitter={() => onEssai(false)} />}
+      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} />}
       {!brouillon && <RubanEtapes etape={etapeDirect(seance, questions)} sansAide={!!point} />}
       {point && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={eleves.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setProjection(true); }} occupe={occupe} />}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -634,9 +634,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
 }
 
 // Point d'entrée : séance réelle, ou séance d'essai (élèves fictifs, rien d'enregistré) choisie depuis la carte « Avant votre première séance »
-export function QuestionsDirectProf({ classe, eleves, chapitre }) {
+export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic }) {
+  // essaiPublic : page ouverte à tous (sans compte) : la séance d'essai est la seule possible ; « quitter » et « vraie séance » mènent ailleurs (voir EssaiDirect.jsx)
   // « Y aller » du défi « Essayer sans élèves » : l'essai démarre directement
-  const [essai, setEssai] = useState(() => { try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
-  const regler = v => { if (v) noterEvenement('direct_essai'); setEssai(v); };
-  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? ELEVES_FICTIFS : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} />;
+  const [essai, setEssai] = useState(() => { if (essaiPublic) return true; try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
+  const regler = v => { if (essaiPublic && !v) { essaiPublic.sortir(); return; } if (v && !essaiPublic) noterEvenement('direct_essai'); setEssai(v); };
+  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? ELEVES_FICTIFS : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} />;
 }

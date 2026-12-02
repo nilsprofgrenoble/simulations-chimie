@@ -73,25 +73,25 @@ export function CarteAvantLancer({ onEssai, occupe }) {
     </div>);
 }
 
-export function BravoEssai({ onVraie, onRefaire }) {
+export function BravoEssai({ onVraie, onRefaire, libelle, texte }) {
   return (
     <div data-bravo-essai role="status" style={{ display: 'grid', gap: 10, maxWidth: 640, margin: '8px 0', padding: '16px 18px', background: '#f0fdf4', border: '2px solid #86efac', borderRadius: 14 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <span aria-hidden="true" style={{ flex: 'none', width: 38, height: 38, borderRadius: '50%', background: '#15803d', color: '#fff', fontSize: 22, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
         <b style={{ fontSize: 18, color: '#14532d' }}>Bravo, vous avez fait le tour !</b>
       </div>
-      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: KIT.txt }}>Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Vous êtes prêt pour une vraie séance avec votre classe : les mêmes boutons, avec vos élèves à la place des élèves fictifs.</p>
+      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: KIT.txt }}>{texte || 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Vous êtes prêt pour une vraie séance avec votre classe : les mêmes boutons, avec vos élèves à la place des élèves fictifs.'}</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" data-vraie-seance onClick={onVraie} style={styleBouton(true, '#15803d')}>Lancer une vraie séance</button>
+        <button type="button" data-vraie-seance onClick={onVraie} style={styleBouton(true, '#15803d')}>{libelle || 'Lancer une vraie séance'}</button>
         <button type="button" data-refaire-essai onClick={onRefaire} style={styleBouton(false, GRIS)}>Refaire l’essai</button>
       </div>
     </div>);
 }
 
-export function BandeauEssai({ onQuitter }) {
+export function BandeauEssai({ onQuitter, libelle }) {
   return (
     <div data-bandeau-essai role="status" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', margin: '0 0 10px', padding: '8px 14px', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 12, color: '#78350f', fontSize: 14 }}>
       <span><b>Séance d’essai</b> : 12 élèves fictifs répondent peu à peu. Suivez le ruban ci-dessous ; rien n’est enregistré.</span>
-      <button type="button" data-quitter-essai onClick={onQuitter} style={styleBouton(false, '#78350f')}>Quitter l’essai</button>
+      <button type="button" data-quitter-essai onClick={onQuitter} style={styleBouton(false, '#78350f')}>{libelle || 'Quitter l’essai'}</button>
     </div>);
 }
