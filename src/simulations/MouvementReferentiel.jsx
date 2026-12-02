@@ -298,6 +298,7 @@ export function SimulationMouvementReferentiel() {
   const [ex, setEx] = useState(() => ({ ...initScene('wagon'), aff: AFF0, bruit: false }));
   const [hypoOuv, setHypoOuv] = useState(false);
   const [simple, setSimple] = useState(true);       // affichage simple (par défaut) ou complet
+  const [legOuv, setLegOuv] = useState(() => typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 901px)').matches);  // énoncé de la situation : déplié sur ordinateur, replié sur téléphone (exploration simple)
   const [anim, setAnim] = useState(() => (mode === 'explore' ? 0 : null));  // « revoir le mouvement » : avancement continu, en nombre de photos (0 … n, valeur décimale) ; démarre tout seul en exploration
   const [animKey, setAnimKey] = useState(0);        // relance l'animation si on rappuie sur le bouton
   const [aLance, setALance] = useState(mode === 'explore');  // le mouvement a déjà été lancé au moins une fois (le bouton devient « Rejouer »)
@@ -511,11 +512,13 @@ export function SimulationMouvementReferentiel() {
 
   // ════════════════ PANNEAUX ════════════════
   const nomF = id => S.frames.find(f => f.id === id).court;
+  const legendeRepliable = mode === 'explore' && compact;
   const legende = enDefi && defi.type === 'vitesse' ? 'Deux véhicules roulent en ligne droite à vitesse constante dans le référentiel de la route (leurs vitesses sont à trouver).' : S.legende;
   const panneaux = (
     <div className="mr-scene" style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: 8, padding: '8px 10px', marginBottom: 8, fontSize: 14.5, lineHeight: 1.55, color: KIT.txt }}>
-        <strong><Emo e={S.icone}/> {S.titre}.</strong> {legende}
+        <strong><Emo e={S.icone}/> {S.titre}.</strong> {(!legendeRepliable || legOuv) && legende}
+        {legendeRepliable && <div><button onClick={() => setLegOuv(o => !o)} aria-expanded={legOuv} style={{ background: 'none', border: 'none', color: '#4338ca', fontWeight: 700, fontSize: 14, cursor: 'pointer', padding: '6px 0 2px', textDecoration: 'underline' }}>{legOuv ? 'Masquer l’énoncé' : 'Voir l’énoncé de la situation'}</button></div>}
         <div style={{ marginTop: 4 }}>On suit : {visObjs.map((o, k) => <span key={o.id} style={{ marginRight: 10, whiteSpace: 'nowrap' }}>{k > 0 && ' '}<span style={{ fontSize: 18, color: o.col }}>{ICO_OBJ[o.id] ? <IcoTxt ico={ICO_OBJ[o.id]}/> : '●'}</span> <strong>{o.nom}</strong></span>)}
           {' '}· <span style={{ whiteSpace: 'nowrap' }}>{S.frames.length > 1 ? 'Référentiel affiché : ' : 'Référentiel : '}<strong>{frames.map(f => S.frames.find(x => x.id === f).nom).join(' et ')}</strong></span></div>
       </div>
@@ -714,6 +717,7 @@ export function SimulationMouvementReferentiel() {
         .mr-pri.pile { grid-template-columns: minmax(0, 1fr); }
         .mr-pan { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
         @media (max-width: 900px) { .mr-l1.cote, .mr-pri { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 600px) { .mr-det { display: none; } }
         /* téléphone, affichage simple : le dessin reste visible en haut de l'écran pendant qu'on règle la situation */
         @media (max-width: 900px) {
           .mr-pri.mr-collant { display: block; }
@@ -734,7 +738,7 @@ export function SimulationMouvementReferentiel() {
       {mode === 'explore' && <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 10 }}>
         <span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Affichage :</span>
         <button onClick={() => setSimple(true)} style={stylePetitBouton(simple, '#16a34a')}><Pic n="user"/> Simple</button>
-        <button onClick={() => setSimple(false)} style={stylePetitBouton(!simple, '#334155')}><Pic n="microscope"/>Complet (Δt, mesures, Δv…)</button></div>}
+        <button onClick={() => setSimple(false)} style={stylePetitBouton(!simple, '#334155')}><Pic n="microscope"/>Complet<span className="mr-det"> (Δt, mesures, Δv…)</span></button></div>}
       <div className={`mr-l1${mode !== 'explore' ? ' cote' : ''}`}>
         <div>
           {enDefi && <div style={{ ...styleBoite, marginBottom: 12 }}>
