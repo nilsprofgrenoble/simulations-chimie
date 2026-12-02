@@ -310,6 +310,9 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     window.addEventListener('mousemove', bouge); window.addEventListener('mousedown', demarre);
     return () => { window.removeEventListener('mousemove', bouge); window.removeEventListener('mousedown', demarre); clearInterval(minuteur); };
   }, []);
+  // Écran tactile : pas de glisser pour sélectionner une zone → bouton « Étendre la sélection » (touchez la 1re case, activez, touchez la dernière)
+  const [modeZone, setModeZone] = useState(false);
+  const [tactile] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 760));
   const surMousedown = (ev, c, l) => {
     if (ev.button !== 0) return;
     setSelG(null);
@@ -318,7 +321,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (finit) { ev.preventDefault(); setEdit(e => ({ ...e, texte: e.texte + adresse(c, l) })); return; }   // on pointe une cellule dans la formule
       valider(edit.texte, edit.c, edit.l);
     }
-    if (ev.shiftKey) setSel({ c, l });
+    if (ev.shiftKey || (modeZone && ancre)) setSel({ c, l });   // Maj, ou « Étendre » activé au doigt : la case touchée devient le coin opposé de la zone
     else if (ev.ctrlKey || ev.metaKey) { setPlus(p => [...p, plage]); setSel({ c, l }); setAncre({ c, l }); glisse.current = true; }   // Ctrl : on ajoute une plage à la sélection
     else { if (plus.length) setPlus([]); setSel({ c, l }); setAncre({ c, l }); glisse.current = true; }
     racine.current?.focus();
@@ -733,6 +736,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
+        {tactile && <button type="button" className={'tb-action' + (modeZone ? ' tb-action-on' : '')} aria-pressed={modeZone} onClick={() => setModeZone(m => !m)} data-etendre-selection title="Pour sélectionner plusieurs cases au doigt : touchez la première case, activez ce bouton, puis touchez la dernière case"><Pic n="table"/> <span className="tb-lib">{modeZone ? 'Touchez la dernière case' : 'Étendre la sélection'}</span></button>}
         {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter le graphique sélectionné, ou la zone sélectionnée (ou tout le tableau), à mon compte rendu, sans quitter le tableur"/>
           : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre l’outil Texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Au compte rendu</span></button>}
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
