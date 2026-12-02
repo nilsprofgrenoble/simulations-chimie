@@ -35,6 +35,17 @@ const ROSE = ACCENT;   // une seule couleur d'action sur tout le site (voir ../t
 const DETAILS = ['exos', 'defis', 'sims'];
 // « TSTL 1 » → « tstl1 » (2 à 12 lettres minuscules ou chiffres, sans accent ni espace)
 const prefixeDe = nom => nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+// Purge annuelle des comptes élèves (supabase/52-classes-conservees.sql) : chaque 1er septembre, à partir de 2027.
+// Même calcul que public.prochaine_purge() côté serveur (heure de Paris).
+function prochainePurge(maintenant = new Date()) {
+  const [a, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(maintenant).split('-').map(Number);
+  return Math.max(2027, m < 9 ? a : a + 1);
+}
+// Période où l'on rappelle la purge sur l'accueil de « Mes classes » : du 15 juin au 31 août
+function periodeRappelPurge(maintenant = new Date()) {
+  const [, m, j] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(maintenant).split('-').map(Number);
+  return (m === 6 && j >= 15) || m === 7 || m === 8;
+}
 const td = { padding: '5px 8px', verticalAlign: 'top' };
 const champ = { padding: '7px 9px', fontSize: 14, borderRadius: 12, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box' };
 const echapperHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -200,6 +211,42 @@ function FichesProf({ naviguer }) {
     </div>);
 }
 
+// Fin d'année : conserver la classe une année de plus (sinon ses comptes élèves sont supprimés le 1er septembre)
+function ConserverClasse({ classe, classes, an, occupe, onConserver, naviguer }) {
+  const oui = classe.conservee_purge === an;
+  const restantes = classes.filter(c => c.conservee_purge !== an);
+  return (
+    <section className="sp-carte" id="sp-conserver" data-conserver-classe>
+      <div className="sp-tete"><span className="sp-puce"><Pic n="calendar"/></span><div>
+        <h3>Fin d’année : garder la classe ?</h3>
+        <p className="sp-sous">Le <b>1er septembre {an}</b>, les comptes élèves de toutes les classes et leurs données (résultats, copies, documents) sont supprimés, sauf dans les classes que vous conservez. Vos devoirs et vos documents d’enseignant ne sont jamais supprimés.</p>
+      </div></div>
+      <div style={{ padding: '12px 14px', borderRadius: 14, background: oui ? '#e6f4f1' : '#f5f8fc', fontSize: 14.5, lineHeight: 1.5 }}>
+        {oui
+          ? <p style={{ margin: 0 }}><Pic n="ok"/> <b>« {classe.nom} » est conservée</b> : ses élèves garderont leur compte et leurs résultats à la rentrée {an}. À renouveler l’an prochain si vous les suivez encore.</p>
+          : <p style={{ margin: 0 }}><b>« {classe.nom} » n’est pas conservée</b> : ses comptes élèves seront supprimés le 1er septembre {an}. Conservez-la si vous suivez ces élèves l’an prochain (par exemple de 1re en Terminale).</p>}
+        <div className="sp-actions" style={{ marginTop: 10 }}>
+          {oui
+            ? <button type="button" data-ne-plus-conserver onClick={() => onConserver([classe.id], false)} disabled={occupe} style={styleBouton(false, '#475569')}>Ne plus conserver cette classe</button>
+            : <button type="button" data-conserver onClick={() => onConserver([classe.id], true)} disabled={occupe} style={styleBouton(true, ROSE)}><Pic n="ok"/>Conserver cette classe une année de plus</button>}
+          {restantes.length > 1 && <button type="button" data-tout-conserver onClick={() => onConserver(restantes.map(c => c.id), true)} disabled={occupe} style={styleBouton(false, '#475569')}>Tout conserver ({restantes.length} classes)</button>}
+        </div>
+      </div>
+      <p className="sp-sous" style={{ margin: '8px 0 0', fontSize: 13 }}>Le choix vaut pour une rentrée seulement. Un courriel vous le rappellera en juin et fin août. <button type="button" onClick={() => naviguer(47)} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }}>Données personnelles</button></p>
+    </section>);
+}
+
+// Rappel sur l'accueil de « Mes classes », du 15 juin au 31 août
+function RappelPurge({ classes, an, onReglages }) {
+  const non = classes.filter(c => c.conservee_purge !== an);
+  return (
+    <div data-rappel-purge style={{ ...styleBoite, margin: '0 0 12px', border: '2px solid #b45309', background: '#fffaf0' }}>
+      <b style={{ fontWeight: 800, fontSize: 16 }}><Pic n="calendar"/> Le 1er septembre {an}, les comptes élèves seront supprimés</b>
+      <p style={{ margin: '6px 0 8px', fontSize: 14.5 }}>Classes non conservées : {non.map(c => c.nom).join(' · ')}. Si vous suivez certains de ces élèves l’an prochain, conservez leur classe.</p>
+      <button type="button" onClick={onReglages} style={styleBouton(true, ROSE)}>Choisir les classes à conserver</button>
+    </div>);
+}
+
 export function SimulationSuiviProf({ naviguer }) {
   const sess = useSession();
   const prof = estProf(sess);
@@ -218,6 +265,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : tpInit ? { id: null, doc: tpInit.id ? tpInit : null } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
+  const [conservDispo, setConservDispo] = useState(false);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse' }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
@@ -242,6 +290,8 @@ export function SimulationSuiviProf({ naviguer }) {
     try { const et = await rest('classes?select=id,etablissement'); c = c.map(x => ({ ...x, etablissement: et.find(t => t.id === x.id)?.etablissement || '' })); setEtabDispo(true); } catch { setEtabDispo(false); }
     // « classement_classe » (supabase/48-classement-de-classe.sql) : ouvert par défaut ; lecture facultative
     try { const cc = await rest('classes?select=id,classement_classe'); c = c.map(x => ({ ...x, classement_classe: cc.find(t => t.id === x.id)?.classement_classe !== false })); setClassDispo(true); } catch { setClassDispo(false); }
+    // « conservee_purge » (supabase/52-classes-conservees.sql) : lecture facultative
+    try { const cp = await rest('classes?select=id,conservee_purge'); c = c.map(x => ({ ...x, conservee_purge: cp.find(t => t.id === x.id)?.conservee_purge ?? null })); setConservDispo(true); } catch { setConservDispo(false); }
     setClasses(c); setClassesLues(true);
     setClasseId(cur => choisir || (!cur && retourInit && c.some(x => x.id === retourInit.classe) ? retourInit.classe : c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
   }, [retourInit]);
@@ -332,6 +382,15 @@ export function SimulationSuiviProf({ naviguer }) {
     await rest(`classes?id=in.(${ids.join(',')})`, { method: 'PATCH', corps: { etablissement } });
     setClasses(cs => cs.map(c => (ids.includes(c.id) ? { ...c, etablissement } : c)));
     setMsg(`Classement ouvert${ids.length > 1 ? ` pour ${ids.length} classes` : ''} : « ${etablissement} ». Chaque élève choisit maintenant son pseudo et coche, s’il le souhaite, « Apparaître dans le classement public » (onglet « Ma classe » de son espace).`);
+  });
+  const anPurge = prochainePurge();
+  const conserver = (ids, oui) => proteger(async () => {
+    if (!ids.length) return;
+    await rest(`classes?id=in.(${ids.join(',')})`, { method: 'PATCH', corps: { conservee_purge: oui ? anPurge : null } });
+    setClasses(cs => cs.map(c => (ids.includes(c.id) ? { ...c, conservee_purge: oui ? anPurge : null } : c)));
+    setMsg(oui
+      ? (ids.length > 1 ? `${ids.length} classes conservées : leurs comptes élèves ne seront pas supprimés le 1er septembre ${anPurge}.` : `« ${classes.find(c => c.id === ids[0])?.nom} » est conservée : ses comptes élèves ne seront pas supprimés le 1er septembre ${anPurge}.`)
+      : `« ${classes.find(c => c.id === ids[0])?.nom} » n’est plus conservée : ses comptes élèves seront supprimés le 1er septembre ${anPurge}.`);
   });
   const choisirSite = site => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { site } });
@@ -488,6 +547,8 @@ export function SimulationSuiviProf({ naviguer }) {
             </div>)}
 
           {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} />}
+          {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => c.conservee_purge !== anPurge) && (
+            <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 
@@ -522,6 +583,7 @@ export function SimulationSuiviProf({ naviguer }) {
                     {etabDispo && past('sp-etab', 'medal', 'Classement public', etab ? `Ouvert · ${etab}` : 'Fermé : établissement à indiquer', etab ? 'ok' : 'att')}
                     {siteDispo && (energy || (classe.site && classe.site !== 'paillasse')) && past('sp-site', 'globe', 'Site des élèves', site)}
                     {past('sp-partage', 'link', 'Partage', 'Collègues de la classe')}
+                    {conservDispo && past('sp-conserver', 'calendar', `Rentrée ${anPurge}`, classe.conservee_purge === anPurge ? 'Classe conservée' : `Comptes supprimés le 1er sept.`, classe.conservee_purge === anPurge ? 'ok' : '')}
                   </div>);
               })()}
 
@@ -599,6 +661,9 @@ export function SimulationSuiviProf({ naviguer }) {
                 </div></div>
                 <PartageClasse classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={async () => { setClasseId(''); await chargerClasses(); }} />
               </section>
+
+              {conservDispo && (
+                <ConserverClasse classe={classe} classes={classes} an={anPurge} occupe={occupe} onConserver={conserver} naviguer={naviguer} />)}
 
               {proprio && (
                 <section className="sp-carte sp-danger">
