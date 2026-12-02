@@ -39,10 +39,17 @@ const noteSim = i => (defisDeSim(i.sim).length ? ' (parcours guidé + un défi r
 // preset (facultatif) : { titre, cles, eleves } pour pré-remplir le formulaire, par exemple depuis « À reprendre »
 // tp / ouvrirTP / filtre (facultatifs) : les devoirs de TP de la classe sont mêlés à ceux de simulation dans une seule liste, triée par échéance, chacun avec son étiquette ;
 // ouvrirTP(id) ouvre la fiche d'un devoir de TP (id null : nouveau) ; filtre : 'tous' | 'sim' | 'tp'.
-export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous', barre, sansCorrection }) {
+// api (facultatif) : autre source des devoirs, avec les mêmes réponses (essai public des devoirs, voir devoirsEssai.js) : { lire, creer, supprimer }
+// suiviOuvert : « Voir qui a fait quoi » déplié d'office
+const API_SERVEUR = {
+  lire: classeId => lireDevoirs(classeId),
+  creer: corps => rest('devoirs', { method: 'POST', corps }),
+  supprimer: id => rest(`devoirs?id=eq.${id}`, { method: 'DELETE' }),
+};
+export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false }) {
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
-  const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
-  const [theme, setTheme] = useState(preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous');
+  const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(preset?.echeance || ''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
+  const [theme, setTheme] = useState(preset?.theme || (preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous'));
   const [certains, setCertains] = useState(!!preset?.eleves?.length), [visés, setVisés] = useState(preset?.eleves || []);
   const [ouvert, setOuvert] = useState(!!preset), [erreur, setErreur] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false), [version, setVersion] = useState(0);
   const items = useMemo(() => catalogueDevoirs(), []);
@@ -50,9 +57,9 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
 
   useEffect(() => {
     let vivant = true;
-    lireDevoirs(classe.id).then(r => { if (vivant) { setDevoirs(r.liste); setDispo(r.dispo); setCible(r.cible); if (r.erreur) setErreur(r.erreur); } });
+    api.lire(classe.id).then(r => { if (vivant) { setDevoirs(r.liste); setDispo(r.dispo); setCible(r.cible); if (r.erreur) setErreur(r.erreur); } });
     return () => { vivant = false; };
-  }, [classe.id, version]);
+  }, [classe.id, version, api]);
 
   const proteger = useCallback(async f => { setErreur(''); setMsg(''); setOccupe(true); try { await f(); } catch (e) { setErreur(e.message); } setOccupe(false); }, []);
   const filtres = useMemo(() => {
@@ -69,14 +76,14 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
     e.preventDefault();
     const cibles = certains && cible ? visés : null;
     proteger(async () => {
-      await rest('devoirs', { method: 'POST', corps: { classe_id: classe.id, titre: titre.trim(), cles: choix, echeance: echeance || null, ...(cibles ? { eleves: cibles } : {}) } });
+      await api.creer({ classe_id: classe.id, titre: titre.trim(), cles: choix, echeance: echeance || null, ...(cibles ? { eleves: cibles } : {}) });
       setTitre(''); setEcheance(''); setChoix([]); setRecherche(''); setCertains(false); setVisés([]); setOuvert(false);
       setMsg(cibles ? `Devoir créé : ${cibles.length} élève${cibles.length > 1 ? 's le voient' : ' le voit'} dès la prochaine visite.` : 'Devoir créé : les élèves de la classe le voient dès leur prochaine visite.'); setVersion(v => v + 1);
     });
   };
   const supprimer = d => {
     if (!window.confirm(`Supprimer le devoir « ${d.titre} » ? Les élèves ne le verront plus (leurs résultats d’exercices ne sont pas touchés).`)) return;
-    proteger(async () => { await rest(`devoirs?id=eq.${d.id}`, { method: 'DELETE' }); setMsg('Devoir supprimé.'); setVersion(v => v + 1); });
+    proteger(async () => { await api.supprimer(d.id); setMsg('Devoir supprimé.'); setVersion(v => v + 1); });
   };
 
   if (!dispo) {
@@ -202,7 +209,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
               </label>); })}
           </div>)}
         <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b> (un exercice réussi avant doit donc être refait : pratique pour des révisions). Une <b>simulation</b> compte comme <b>faite</b> après au moins {SEUIL_GUIDE_S / 60} minutes en parcours guidé <b>et</b> un défi réussi quand le site suit les défis de la simulation (c’est le cas de certaines seulement ; pour les autres, le parcours guidé seul est vérifié) : c’est mesuré dans le navigateur de l’élève, donc une aide à l’organisation et non une preuve.</div>
-        <div><button type="submit" style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || choix.length === 0 || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
+        <div><button type="submit" data-creer-devoir style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || choix.length === 0 || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
       </form>}
 
       {devoirs === null && <div style={{ color: KIT.txt2 }}>Chargement…</div>}
@@ -219,7 +226,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
               <button onClick={() => supprimer(d)} disabled={occupe} className="dp-discret" aria-label={`Supprimer le devoir ${d.titre}`}>Supprimer</button>
             </div>
             <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</div>
-            <details style={{ marginTop: 6 }}>
+            <details style={{ marginTop: 6 }} open={suiviOuvert || undefined} data-suivi-devoir>
               <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>Voir qui a fait quoi</summary>
               <div style={{ overflowX: 'auto', marginTop: 6 }}>
                 <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>

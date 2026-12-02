@@ -30,6 +30,8 @@ export function SimulationPourEnseignants({ naviguer }) {
   const lienCompte = { href: `${base}?sim=39`, onClick: e => { e.preventDefault(); naviguer(39); } };
   // essai public des Questions en direct (n° 349, sans adresse propre : comme « Mon compte », on passe par ?sim=)
   const lienEssai = { href: `${base}?sim=349`, onClick: e => { e.preventDefault(); naviguer(349); } };
+  // essai public des devoirs (n° 357, même principe)
+  const lienEssaiDevoirs = { href: `${base}?sim=357`, onClick: e => { e.preventDefault(); naviguer(357); } };
   return (
     <div className="ap">
 
@@ -38,6 +40,7 @@ export function SimulationPourEnseignants({ naviguer }) {
         <h1 id="pe-titre">Vos élèves manipulent, <mark>vous gardez la main.</mark></h1>
         <p>La Paillasse virtuelle est un site gratuit de simulations de chimie et de physique, conçu par un professeur pour ses classes. Pour l’essayer : <b>un lien, une simulation, trente secondes.</b> Pas d’inscription, pas d’installation, rien à configurer.</p>
         <a className="ap-bouton" data-essai-hero {...lienEssai}>Essayer une séance en direct (2 min)</a>
+        <a className="ap-bouton" data-essai-devoirs-hero {...lienEssaiDevoirs}>Essayer les devoirs (2 min)</a>
         <a className="ap-bouton" {...lien(2)}>Essayer une simulation</a>
         <a className="ap-bouton" {...lienCompte}>Créer mon compte enseignant</a>
         <a className="ap-bouton" href={`${base}trajectoire.html`}>Corriger avec Trajectoire</a>
@@ -95,6 +98,7 @@ export function SimulationPourEnseignants({ naviguer }) {
         <section className="ap-carte">
           <h3>Des devoirs en un clic</h3>
           <p>Un bouton « Donner en devoir » apparaît en haut des simulations : vous composez une liste d’exercices et de simulations avec une date limite, et vous voyez qui l’a fait.</p>
+          <p><a className="ap-bouton" data-essai-devoirs-lien {...lienEssaiDevoirs}>Essayer avec une classe imaginaire (2 min)</a></p>
         </section>
         <section className="ap-carte">
           <h3>Ce qui a été raté</h3>
