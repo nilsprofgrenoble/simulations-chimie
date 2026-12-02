@@ -52,6 +52,17 @@ export const FIGURES_DIRECT = [
   ['spectre-emission', 'Spectre d’émission : quatre raies colorées sur fond noir'],
   ['spectre-absorption', 'Spectre d’absorption : quatre raies noires sur fond continu'],
   ['filtres-jaune-cyan', 'Lumière blanche : filtre jaune puis filtre cyan (couleur finale inconnue)'],
+  ['cisaillement-plaques', 'Fluide cisaillé entre deux plaques : e = 2,0 mm, v = 0,50 m·s⁻¹ (animé)'],
+  ['boucle-rheologie', 'Courbe d’écoulement aller et retour (boucle de thixotropie)'],
+  ['courbe-reflectance', 'Réflectance faible puis élevée de 600 à 700 nm'],
+  ['trajectoire-parabole', 'Trajectoire parabolique d’un projectile, sommet S'],
+  ['spectres-sources', 'Spectre continu (incandescence) et spectre de raies (tube fluorescent)'],
+  ['etalonnage-spectro', 'Droite A = f(c) : A = 0,315 mesurée, concentration à lire'],
+  ['etalonnage-kcl', 'Droite σ = f(c) du KCl : σ = 21,0 mS·m⁻¹ mesurée, c à lire'],
+  ['etalonnage-sigma', 'Droite σ = f(c) : σ = 120 mS·m⁻¹ mesurée, c à lire'],
+  ['courbe-integration', 'Courbe d’intégration RMN : paliers de 2,0, 3,0 et 1,0 cm'],
+  ['chromatogramme-ei', 'Chromatogramme : composé X et étalon interne (aires A_X, A_ei)'],
+  ['spectre-masse', 'Spectre de masse : pic moléculaire à m/z = 78 et fragments'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];

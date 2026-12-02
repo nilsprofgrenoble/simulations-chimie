@@ -418,6 +418,132 @@ function FiltresJauneCyan() {
     </Cadre>);
 }
 
+// ── Cisaillement entre deux plaques (animé) ────────────────────────────────
+function CisaillementPlaques() {
+  return (
+    <Cadre hauteur={230} titre="Un fluide est cisaillé entre deux plaques horizontales distantes de e = 2,0 millimètres. La plaque du haut avance vers la droite à la vitesse v = 0,50 mètre par seconde ; la plaque du bas est immobile. Le gradient de vitesse est inconnu.">
+      <style>{`@keyframes dfa-cis { 0%,100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } } .dfa-cis { animation: dfa-cis 2.4s ease-in-out infinite; } ${CSS_ANIM}`}</style>
+      <rect x="70" y="92" width="300" height="56" fill="#fde68a" opacity="0.65" />
+      {[0, 1, 2, 3].map(k => <Fleche key={k} x1={110 + k * 70} y1={100 + (3 - k) * 0 + 0} x2={110 + k * 70 + 14 + k * 11} y2={100} c="#b45309" l={7} />)}
+      <rect x="70" y="148" width="300" height="16" fill="#94a3b8" stroke={MUR} strokeWidth="2.5" /><Texte x={220} y={190} c={GRIS} taille={14}>plaque fixe</Texte>
+      <g className="dfa dfa-cis"><rect x="70" y="76" width="300" height="16" fill="#cbd5e1" stroke={MUR} strokeWidth="2.5" /><Fleche x1={236} y1={62} x2={330} y2={62} c={COTE} /><Texte x={284} y={50} c={COTE} gras taille={15}>v = 0,50 m·s⁻¹</Texte></g>
+      <Fleche x1={58} y1={92} x2={58} y2={148} double l={7} /><Texte x={30} y={116} c={COTE} gras taille={15}>e =</Texte><Texte x={30} y={136} c={COTE} gras taille={15}>2,0 mm</Texte>
+      <Texte x={386} y={125} anchor="start" gras c={COTE} taille={15}>γ̇ = ?</Texte>
+    </Cadre>);
+}
+
+// ── Boucle d'hystérésis rhéologique ────────────────────────────────────────
+function BoucleRheologie() {
+  const aller = 'M60,200 C120,120 200,70 380,44', retour = 'M380,44 C250,76 150,148 60,200';
+  return (
+    <Cadre hauteur={250} titre="Courbe d’écoulement : contrainte de cisaillement en fonction du gradient de vitesse. Le gradient est d’abord augmenté, courbe aller, puis diminué, courbe retour. La courbe retour passe en dessous de la courbe aller.">
+      <Axes x0={60} x1={410} y0={200} y1={20} />
+      <Texte x={236} y={236} c={GRIS} taille={14}>gradient de vitesse γ̇</Texte><Texte x={24} y={116} c={GRIS} taille={14}>τ</Texte>
+      <path d={aller} fill="none" stroke={BLEU} strokeWidth="4" strokeLinecap="round" /><path d={retour} fill="none" stroke={ROUGE} strokeWidth="4" strokeLinecap="round" />
+      <Fleche x1={160} y1={104} x2={196} y2={80} c={BLEU} l={9} /><Fleche x1={250} y1={102} x2={206} y2={122} c={ROUGE} l={9} />
+      <Texte x={190} y={64} c={BLEU} gras taille={15}>aller</Texte><Texte x={290} y={126} c={ROUGE} gras taille={15}>retour</Texte>
+    </Cadre>);
+}
+
+// ── Courbe de réflectance ──────────────────────────────────────────────────
+function CourbeReflectance() {
+  const X = l => 70 + (l - 400) * (330 / 300), Y = r => 200 - r * 170;
+  const pts = []; for (let l = 400; l <= 700; l += 5) { const r = 0.08 + 0.82 / (1 + Math.exp(-(l - 590) / 12)); pts.push(`${X(l).toFixed(1)},${Y(r).toFixed(1)}`); }
+  return (
+    <Cadre hauteur={250} titre="Courbe de réflectance d’un objet en fonction de la longueur d’onde, de 400 à 700 nanomètres : la réflectance est faible jusque vers 580 nanomètres, puis devient élevée entre 600 et 700 nanomètres.">
+      <Axes x0={70} x1={410} y0={200} y1={20} />
+      {[400, 500, 600, 700].map(l => <g key={l}><line x1={X(l)} y1="200" x2={X(l)} y2="207" stroke={MUR} strokeWidth="2" /><Texte x={X(l)} y={224} c={GRIS} taille={13}>{l}</Texte></g>)}
+      {[0, 0.5, 1].map(r => <g key={r}><line x1="63" y1={Y(r)} x2="70" y2={Y(r)} stroke={MUR} strokeWidth="2" /><Texte x={58} y={Y(r) + 5} anchor="end" c={GRIS} taille={13}>{String(r).replace('.', ',')}</Texte></g>)}
+      <polyline points={pts.join(' ')} fill="none" stroke={COTE} strokeWidth="4" strokeLinejoin="round" />
+      <Texte x={240} y={246} c={GRIS} taille={13}>λ (nm)</Texte><Texte x={70} y={12} anchor="start" c={GRIS} taille={13}>réflectance</Texte>
+    </Cadre>);
+}
+
+// ── Trajectoire parabolique (projectile lancé obliquement) ─────────────────
+function TrajectoireParabole() {
+  return (
+    <Cadre hauteur={230} titre="Trajectoire parabolique d’un projectile lancé obliquement depuis le sol, au point O. Le point S est le sommet de la trajectoire, son point le plus haut. Le projectile retombe au sol à droite.">
+      <line x1="20" y1="190" x2="420" y2="190" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <path d="M60,190 Q220,-10 380,190" fill="none" stroke="#94a3b8" strokeWidth="3" strokeDasharray="8 6" />
+      <circle cx="60" cy="190" r="6" fill={MUR} /><Texte x={60} y={212} gras>O</Texte>
+      <circle cx="220" cy="90" r="9" fill="#f59e0b" stroke={MUR} strokeWidth="2.5" /><Texte x={220} y={68} gras taille={17}>S</Texte>
+      <line x1="220" y1="99" x2="220" y2="190" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 4" />
+    </Cadre>);
+}
+
+// ── Spectres de deux sources (continu, raies) ──────────────────────────────
+function SpectresSources() {
+  const bandes = []; for (let l = 380; l < 750; l += 2) bandes.push(<rect key={l} x={XL(l)} y="30" width="2.6" height="46" fill={couleurLambda(l)} />);
+  return (
+    <Cadre hauteur={250} titre="Deux spectres alignés sur la même échelle de longueurs d’onde. En haut, la lampe à incandescence : un spectre continu, du violet au rouge. En bas, le tube fluorescent : un fond noir avec quelques raies colorées.">
+      <Texte x={30} y={22} anchor="start" gras taille={14}>lampe à incandescence</Texte>{bandes}<rect x="30" y="30" width="380" height="46" fill="none" stroke={MUR} strokeWidth="2.5" />
+      <Texte x={30} y={112} anchor="start" gras taille={14}>tube fluorescent</Texte>
+      <rect x="30" y="120" width="380" height="46" fill="#0f172a" />{[405, 436, 546, 578, 611].map(l => <rect key={l} x={XL(l) - 1.8} y="120" width="3.6" height="46" fill={couleurLambda(l)} />)}<rect x="30" y="120" width="380" height="46" fill="none" stroke={MUR} strokeWidth="2.5" />
+      {[400, 500, 600, 700].map(l => <g key={l}><line x1={XL(l)} y1="166" x2={XL(l)} y2="174" stroke={MUR} strokeWidth="2" /><Texte x={XL(l)} y={192} c={GRIS} taille={13}>{l}</Texte></g>)}
+      <Texte x={220} y={216} c={GRIS} taille={13}>λ (nm)</Texte>
+    </Cadre>);
+}
+
+// ── Droites d'étalonnage (paramétrées) ─────────────────────────────────────
+function Etalonnage({ pente, yMesure, xMax, yMax, xTicks, yTicks, xLab, yLab, xFmt, yFmt, yMesureTxt, titre }) {
+  const X = x => 80 + (x / xMax) * 310, Y = y => 190 - (y / yMax) * 160;
+  const xm = yMesure / pente;
+  return (
+    <Cadre hauteur={250} titre={titre}>
+      <Axes x0={80} x1={410} y0={190} y1={20} />
+      {xTicks.map(x => <g key={x}><line x1={X(x)} y1="190" x2={X(x)} y2="197" stroke={MUR} strokeWidth="2" /><Texte x={X(x)} y={214} c={GRIS} taille={13}>{xFmt(x)}</Texte></g>)}
+      {yTicks.map(y => <g key={y}><line x1="73" y1={Y(y)} x2="80" y2={Y(y)} stroke={MUR} strokeWidth="2" /><Texte x={68} y={Y(y) + 5} anchor="end" c={GRIS} taille={13}>{yFmt(y)}</Texte></g>)}
+      <line x1={X(0)} y1={Y(0)} x2={X(xMax)} y2={Y(pente * xMax)} stroke={BLEU} strokeWidth="4" strokeLinecap="round" />
+      <line x1={X(0)} y1={Y(yMesure)} x2={X(xm)} y2={Y(yMesure)} stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" /><line x1={X(xm)} y1={Y(yMesure)} x2={X(xm)} y2="190" stroke={COTE} strokeWidth="2.5" strokeDasharray="6 5" />
+      <circle cx={X(xm)} cy={Y(yMesure)} r="6" fill={COTE} stroke="#fff" strokeWidth="2" />
+      <Texte x={88} y={Y(yMesure) - 8} anchor="start" c={COTE} gras taille={14}>{yMesureTxt}</Texte><Texte x={X(xm) + 10} y="176" anchor="start" c={COTE} gras taille={16}>c = ?</Texte>
+      <Texte x={245} y={240} c={GRIS} taille={13}>{xLab}</Texte><Texte x={84} y={12} anchor="start" c={GRIS} taille={13}>{yLab}</Texte>
+    </Cadre>);
+}
+const virg = v => String(v).replace('.', ',');
+const EtalonnageSpectro = () => <Etalonnage pente={4200} yMesure={0.315} xMax={2.4e-4} yMax={1.05} xTicks={[0, 1e-4, 2e-4]} yTicks={[0, 0.5, 1]} xLab="c (mol·L⁻¹)" yLab="A" xFmt={x => x === 0 ? '0' : `${x / 1e-4}×10⁻⁴`} yFmt={virg} yMesureTxt="A = 0,315" titre="Droite d’étalonnage d’un colorant : l’absorbance A est proportionnelle à la concentration c, de 0 à 1 environ. Une solution a une absorbance mesurée de 0,315 ; sa concentration est à lire." />;
+const EtalonnageKcl = () => <Etalonnage pente={15} yMesure={21} xMax={2.2} yMax={34} xTicks={[0, 1, 2]} yTicks={[0, 10, 20, 30]} xLab="c (mmol·L⁻¹)" yLab="σ (mS·m⁻¹)" xFmt={String} yFmt={String} yMesureTxt="σ = 21,0" titre="Droite d’étalonnage de solutions de chlorure de potassium : la conductivité σ est proportionnelle à la concentration c. La solution inconnue a une conductivité de 21,0 millisiemens par mètre ; sa concentration est à lire." />;
+const EtalonnageSigma = () => <Etalonnage pente={10.6} yMesure={120} xMax={15} yMax={170} xTicks={[0, 5, 10, 15]} yTicks={[0, 50, 100, 150]} xLab="c (mmol·L⁻¹)" yLab="σ (mS·m⁻¹)" xFmt={String} yFmt={String} yMesureTxt="σ = 120" titre="Droite d’étalonnage : la conductivité σ est proportionnelle à la concentration c. Une solution a une conductivité de 120 millisiemens par mètre ; sa concentration est à lire." />;
+
+// ── Courbe d'intégration RMN (trois paliers) ───────────────────────────────
+function CourbeIntegration() {
+  const u = 28, base = 200, paliers = [[70, 130, 2.0], [190, 250, 3.0], [310, 370, 1.0]];
+  let h = 0; const d = [`M40,${base}`]; const cotes = [];
+  paliers.forEach(([a, b, hp], k) => { d.push(`L${a},${base - h * u}`); const h2 = h + hp; d.push(`L${b},${base - h2 * u}`); cotes.push(<g key={k}><line x1={b + 8} y1={base - h * u} x2={b + 8} y2={base - h2 * u} stroke={COTE} strokeWidth="2.5" /><line x1={b + 3} y1={base - h * u} x2={b + 13} y2={base - h * u} stroke={COTE} strokeWidth="2" /><line x1={b + 3} y1={base - h2 * u} x2={b + 13} y2={base - h2 * u} stroke={COTE} strokeWidth="2" /><Texte x={b + 18} y={base - (h + hp / 2) * u + 5} anchor="start" c={COTE} gras taille={14}>{String(hp.toFixed(1)).replace('.', ',')} cm</Texte></g>); h = h2; });
+  d.push(`L410,${base - h * u}`);
+  return (
+    <Cadre hauteur={250} titre="Courbe d’intégration d’un spectre RMN : trois paliers successifs de hauteurs 2,0 centimètres, 3,0 centimètres et 1,0 centimètre.">
+      <path d={d.join(' ')} fill="none" stroke={BLEU} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      <line x1="40" y1={base} x2="410" y2={base} stroke={MUR} strokeWidth="3" strokeLinecap="round" /><Texte x={225} y={226} c={GRIS} taille={13}>δ (ppm)</Texte>
+      {cotes}
+    </Cadre>);
+}
+
+// ── Chromatogramme avec étalon interne ─────────────────────────────────────
+function ChromatogrammeEi() {
+  const pic = (c, hau, l) => { const pts = []; for (let x = c - 40; x <= c + 40; x += 2) pts.push(`${x},${(190 - hau * Math.exp(-((x - c) ** 2) / (2 * l * l))).toFixed(1)}`); return pts.join(' '); };
+  return (
+    <Cadre hauteur={240} titre="Chromatogramme avec deux pics : le composé X, plus petit, et l’étalon interne, plus grand. Les aires de pics sont notées A X et A ei.">
+      <polyline points={`40,190 ${pic(150, 70, 11)} 200,190 ${pic(300, 87.5, 11)} 360,190 410,190`} fill="none" stroke={BLEU} strokeWidth="3.5" strokeLinejoin="round" />
+      <line x1="40" y1="190" x2="410" y2="190" stroke={MUR} strokeWidth="3" strokeLinecap="round" /><Texte x={225} y={218} c={GRIS} taille={13}>temps de rétention</Texte>
+      <Texte x={150} y={96} gras c={COTE} taille={15}>X (A_X)</Texte><Texte x={300} y={78} gras c={COTE} taille={15}>étalon interne (A_ei)</Texte>
+    </Cadre>);
+}
+
+// ── Spectre de masse ───────────────────────────────────────────────────────
+function SpectreMasse() {
+  const X = m => 40 + (m - 30) * (370 / 60);
+  const pics = [[39, 11], [50, 17], [51, 20], [52, 18], [77, 22], [78, 100], [79, 7]];
+  return (
+    <Cadre hauteur={250} titre="Spectre de masse : abondance relative en fonction du rapport m sur z. Le pic le plus intense est à m/z = 78, repéré comme pic moléculaire M plus point ; d’autres pics plus petits se trouvent à des valeurs inférieures.">
+      <line x1="36" y1="200" x2="410" y2="200" stroke={MUR} strokeWidth="3" strokeLinecap="round" /><line x1="36" y1="200" x2="36" y2="24" stroke={MUR} strokeWidth="3" strokeLinecap="round" />
+      {pics.map(([m, a]) => <line key={m} x1={X(m)} y1="200" x2={X(m)} y2={200 - a * 1.6} stroke={m === 78 ? COTE : BLEU} strokeWidth={m === 78 ? 5 : 4} />)}
+      <Texte x={X(78)} y={32} c={COTE} gras taille={15}>M⁺• (m/z = 78)</Texte>
+      {[40, 50, 60, 70, 80, 90].map(m => <g key={m}><line x1={X(m)} y1="200" x2={X(m)} y2="207" stroke={MUR} strokeWidth="2" /><Texte x={X(m)} y={224} c={GRIS} taille={13}>{m}</Texte></g>)}
+      <Texte x={225} y={244} c={GRIS} taille={13}>m/z</Texte><Texte x={20} y={20} anchor="start" c={GRIS} taille={13}>abondance relative</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -425,4 +551,6 @@ export const DESSINS_2 = {
   'lancer-horizontal': LancerHorizontal, 'mouvement-circulaire': MouvementCirculaire, 'jet-torricelli': JetTorricelli, 'young-schema': YoungSchema, 'diffraction-fente': DiffractionFente,
   'effet-photoelectrique': EffetPhotoelectrique, 'formule-topologique': FormuleTopologique, 'premier-principe': PremierPrincipe, 'lentille-conjug': LentilleConjug, 'niveaux-energie': NiveauxEnergie,
   'spectre-emission': SpectreEmission, 'spectre-absorption': SpectreAbsorption, 'filtres-jaune-cyan': FiltresJauneCyan,
+  'cisaillement-plaques': CisaillementPlaques, 'boucle-rheologie': BoucleRheologie, 'courbe-reflectance': CourbeReflectance, 'trajectoire-parabole': TrajectoireParabole, 'spectres-sources': SpectresSources,
+  'etalonnage-spectro': EtalonnageSpectro, 'etalonnage-kcl': EtalonnageKcl, 'etalonnage-sigma': EtalonnageSigma, 'courbe-integration': CourbeIntegration, 'chromatogramme-ei': ChromatogrammeEi, 'spectre-masse': SpectreMasse,
 };
