@@ -3458,6 +3458,38 @@ function genTelMap() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['A1B1 est dans le plan focal du miroir : A1B1 = f1′ θ0.', 'Mise au point : SH + HO = f1′ + f2′ ; l’image définitive est alors à l’infini.'] };
 }
+function genResTheta() {
+  const D = tire([10, 15, 20, 25, 30, 40]), lam = tire([450, 550, 650]), al = tire([2, 3, 4, 5]), Dm = D / 100, th = 1.22 * lam * 1e-9 / Dm * 1e6, Dmin = 1.22 * lam * 1e-9 / (al * 1e-6) * 100;
+  const sep = al >= th;
+  const intro = `Un télescope a un miroir de diamètre D = ${D} cm. Il observe en lumière de longueur d’onde λ = ${lam} nm deux étoiles de même éclat, séparées par un angle α = ${al} µrad.`;
+  const q1 = { id: 'r0', type: 'num', q: <>Quel est le <b>rayon angulaire θ</b> de la tache de diffraction, en µrad (2 chiffres significatifs) ?</>, unite: 'µrad', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'θ = 1,22 λ / D, avec λ et D en mètres.',
+    pieges: [[th / 1.22, 'Vous avez oublié le facteur 1,22 : θ = 1,22 λ / D.'], [th / 100, 'Vérifiez la conversion de D en mètres (1 cm = 10⁻² m).']],
+    expl: <>θ = 1,22 <Frac haut={<>λ</>} bas={<>D</>} /> = 1,22 × {lam} × 10⁻⁹ / {FM.nbf(Dm, 2)} = <b>{FM.nbf(th, 1)}{NB}µrad</b>.</> };
+  const q2 = { id: 'r1', type: 'qcm', q: <>Le télescope sépare-t-il les deux étoiles ?</>, options: ['Oui : α ≥ θ', 'Non : α < θ'], bonne: sep ? 0 : 1, aide: 'Comparez α au rayon angulaire θ de la tache de diffraction.',
+    expl: <>Séparées si α ≥ θ. Ici α = {al}{NB}µrad et θ = {FM.nbf(th, 1)}{NB}µrad : {sep ? 'les étoiles sont séparées' : 'les taches se confondent'}.</> };
+  const q3 = { id: 'r2', type: 'num', q: <>Quel est le <b>diamètre minimal</b> du miroir pour séparer ces deux étoiles, en cm (2 chiffres significatifs) ?</>, unite: 'cm', vrai: Dmin, tolRel: 0.03, csMin: 2,
+    aide: 'Condition limite : α = 1,22 λ / D, donc D = 1,22 λ / α.',
+    pieges: [[Dmin / 1.22, 'Vous avez oublié le facteur 1,22.'], [Dmin / 100, 'Le résultat est demandé en centimètres : 1 m = 100 cm.']],
+    expl: <>D = 1,22 λ / α = 1,22 × {lam} × 10⁻⁹ / ({al} × 10⁻⁶) = {FM.nbf(Dmin / 100, 2)}{NB}m = <b>{FM.nbf(Dmin, 1)}{NB}cm</b>.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['θ = 1,22 λ / D ; deux astres sont séparés si α ≥ θ.', 'Pour séparer des astres plus proches, il faut un miroir de plus grand diamètre.'] };
+}
+function genResOeil() {
+  const al = tire([2, 4, 5, 6, 10]), D = tire([10, 15, 20, 30]), lam = tire([550, 650, 2200]), Dm = D / 100, th = 1.22 * lam * 1e-9 / Dm * 1e6, G = 300 / al, eps = 300;
+  const lamTxt = lam > 1000 ? `${(lam / 1000).toString().replace('.', ',')} µm` : `${lam} nm`;
+  const intro = `Deux étoiles sont séparées par un angle α = ${al} µrad. On les observe avec un télescope de diamètre D = ${D} cm, en lumière de longueur d’onde λ = ${lamTxt}. Le pouvoir séparateur de l’œil est ε = 3 × 10⁻⁴ rad.`;
+  const q1 = { id: 'o0', type: 'num', q: <>Quel est le <b>plus petit écart angulaire</b> que le télescope sépare, en µrad (2 chiffres significatifs) ?</>, unite: 'µrad', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'θ = 1,22 λ / D, avec λ et D en mètres.',
+    pieges: [[th / 1.22, 'Vous avez oublié le facteur 1,22.'], [th * 1000, 'Vérifiez la conversion : 1 µrad = 10⁻⁶ rad.']],
+    expl: <>θ = 1,22 λ / D = 1,22 × {lam} × 10⁻⁹ / {FM.nbf(Dm, 2)} = <b>{FM.nbf(th, 1)}{NB}µrad</b>.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Quel <b>grossissement minimal</b> faut-il pour que l’œil sépare les deux étoiles (2 chiffres significatifs) ?</>, unite: '', vrai: G, tolRel: 0.03, csMin: 2,
+    aide: 'L’œil sépare si G α ≥ ε, donc G ≥ ε / α, avec ε et α dans la même unité.',
+    pieges: [[al / eps, 'Vous avez inversé le rapport : G = ε / α.'], [G * 1000, 'Convertissez : ε = 300 µrad et α en µrad.']],
+    expl: <>G ≥ <Frac haut={<>ε</>} bas={<>α</>} /> = 300 / {al} = <b>{FM.nbf(G, 1)}</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['Le télescope sépare si α ≥ 1,22 λ / D ; l’œil, derrière, doit encore voir : G α ≥ ε.', 'À D égal, une longueur d’onde plus grande donne une moins bonne résolution.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7986,6 +8018,8 @@ export const FAMILLES = [
   { id: 'mir-plan', groupe: 'Formules', titre: 'Miroir plan : image de l’œil, champ de vision et largeur du miroir (terminale STL)', gen: genMirPlan, domaine: 'Miroirs plan et sphérique concave' },
   { id: 'tel-grossi', groupe: 'Formules', titre: 'Télescope : grossissement, angle apparent et diamètre du faisceau de sortie (terminale STL)', gen: genTelGrossi, domaine: 'Le télescope de Newton' },
   { id: 'tel-map', groupe: 'Formules', titre: 'Télescope de Newton : position de l’image intermédiaire, mise au point et taille (terminale STL)', gen: genTelMap, domaine: 'Le télescope de Newton' },
+  { id: 'res-theta', groupe: 'Formules', titre: 'Télescope : tache de diffraction, séparation de deux étoiles et diamètre minimal (terminale STL)', gen: genResTheta, domaine: 'Résolution d’un télescope' },
+  { id: 'res-oeil', groupe: 'Formules', titre: 'Télescope et œil : plus petit écart séparable et grossissement minimal (terminale STL)', gen: genResOeil, domaine: 'Résolution d’un télescope' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

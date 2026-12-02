@@ -3457,5 +3457,17 @@
  "77:plausible:tel-val-grossi": "VAL866",
  "77:plausible:tel-val-mise": "VAL867",
  "36:tel-grossi": "REA292",
- "36:tel-map": "REA293"
+ "36:tel-map": "REA293",
+ "34:res-sapp-theta.0": "SAPP795",
+ "34:res-sapp-theta.1": "SAPP796",
+ "34:res-sapp-oeil.0": "SAPP797",
+ "34:res-sapp-oeil.1": "SAPP798",
+ "37:prevoir:res-ana-tache": "ANA1506",
+ "37:prevoir:res-ana-diametre": "ANA1507",
+ "37:prevoir:res-ana-separation": "ANA1508",
+ "37:prevoir:res-ana-infrarouge": "ANA1509",
+ "77:plausible:res-val-theta": "VAL868",
+ "77:plausible:res-val-oeil": "VAL869",
+ "36:res-theta": "REA294",
+ "36:res-oeil": "REA295"
 }
