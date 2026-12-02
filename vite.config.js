@@ -83,6 +83,9 @@ function securite(env) {
         mkdirSync(dossier, { recursive: true })
         writeFileSync(join(dossier, 'index.html'), pageDeSimulation(indexHtml, s))
       }
+      // Adresse courte des élèves sans compte : /direct/ (et /direct/?code=…) ouvre « Rejoindre une séance » (page 352)
+      mkdirSync(join(sortie, 'direct'), { recursive: true })
+      writeFileSync(join(sortie, 'direct', 'index.html'), indexHtml.replace(/<title>[\s\S]*?<\/title>/, () => '<title>Rejoindre une séance · Paillasse virtuelle</title>').replace('<head>', () => '<head>\n    <meta name="robots" content="noindex" />'))
       console.log(`${pages().length} pages statiques de simulations générées (sans adresse propre : ${[...SANS_ADRESSE_PROPRE].join(', ')}).`)
     },
   }

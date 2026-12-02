@@ -8,7 +8,9 @@ import { SIMS_BROUILLON } from './brouillons.js';
 // Simulations SANS adresse propre : elles restent sur « ?sim=N » (pages de compte, du professeur, ou qui ne montrent rien sans paramètre).
 // 39 Mon compte, 40 Suivi professeur, 82 Page d'un chapitre (&chap=…), 103 Mes fiches. Toutes sont en « noindex ».
 // 113 : jeu Percutaféine (accès par code ou lien direct, voir src/simulations/jeuxVisibles.js) ; jeux et outils en préparation : voir src/brouillons.js.
-export const SANS_ADRESSE_PROPRE = new Set([39, 40, 82, 103, 113, 349, ...SIMS_BROUILLON]);
+// 352 : « Rejoindre une séance » des questions en direct, servie à l'adresse courte /direct/ (page statique copiée au build, voir vite.config.js).
+export const ID_REJOINDRE_DIRECT = 352;
+export const SANS_ADRESSE_PROPRE = new Set([39, 40, 82, 103, 113, 349, ID_REJOINDRE_DIRECT, ...SIMS_BROUILLON]);
 
 export const aAdressePropre = id => Number.isInteger(id) && id > 0 && !SANS_ADRESSE_PROPRE.has(id);
 
@@ -40,6 +42,7 @@ export const cheminSimulation = (id, label, base = '/') => `${base}sim/${slugSim
 export function idDepuisChemin(chemin, base = '/') {
   const reste = String(chemin || '');
   if (!reste.startsWith(base)) return null;
+  if (/^direct\/?$/.test(reste.slice(base.length))) return ID_REJOINDRE_DIRECT;
   const m = reste.slice(base.length).match(/^sim\/(\d+)(?:-[^/]*)?\/?$/);
   return m ? Number(m[1]) : null;
 }

@@ -134,6 +134,15 @@ export async function lireCapture(chemin) {
   return r.blob();
 }
 export const supprimerCapture = chemin => appeler(`${URL_SB}/storage/v1/object/signalements/${chemin}`, { method: 'DELETE' });
+// Fonctions ouvertes à tous, même sans compte (questions en direct avec un code, supabase/51) : seule la clé publique est envoyée.
+export async function rpcPublic(nom, corps) {
+  let r;
+  try { r = await fetch(`${URL_SB}/rest/v1/rpc/${nom}`, { method: 'POST', headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) }); }
+  catch { throw new ErreurServeur('Serveur injoignable : vérifie ta connexion internet.', 0); }
+  if (!r.ok) throw new ErreurServeur(await messageDe(r), r.status);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
 export async function lireClassementPublic() {
   let r;
   try { r = await fetch(`${URL_SB}/rest/v1/rpc/classement_public`, { method: 'POST', headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: '{}' }); }
