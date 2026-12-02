@@ -6,6 +6,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useState } from "react";
 import { KIT, styleBouton } from "../commun";
+import { Pic } from "../Pictos";
 import { ETAPES_DIRECT, lireMemo, ecrireMemo, dejaLance, consigneBarre } from "./directEtapes";
 
 const ACCENT = '#0b4f94', GRIS = '#475569';
@@ -47,7 +48,7 @@ export function BarreAction({ q, rang, total, nbRep, nbEleves, suivante, action,
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
-        <button type="button" data-projeter-barre onClick={onProjeter} style={styleBouton(false, ACCENT)}>Projeter</button>
+        <button type="button" data-projeter-barre onClick={onProjeter} style={styleBouton(false, ACCENT)}><Pic n="eye"/>Projeter</button>
         <button type="button" data-action-principale onClick={action.fn} disabled={occupe} style={{ ...styleBouton(true, action.couleur), fontSize: 17, padding: '12px 22px' }}>{action.lib}</button>
       </div>
     </div>);
@@ -62,7 +63,7 @@ export function CarteAvantLancer({ onEssai, occupe }) {
       <ul style={{ margin: 0, paddingLeft: 20, color: KIT.txt, fontSize: 14.5, lineHeight: 1.6 }}>
         <li>Les élèves répondent <b>sur leur téléphone ou ordinateur, connectés à leur compte</b> (onglet « Élèves » : « Imprimer les fiches » donne identifiants et QR codes).</li>
         <li>Vous gardez <b>cet écran</b> (qui a répondu, nominativement) et vous <b>projetez</b> la question avec le bouton « Projeter » : la projection est anonyme.</li>
-        <li>Une séance se déroule en cinq temps : <b>Lancer, Choisir, Poser, Corriger, Terminer</b>.</li>
+        <li>Une séance se déroule en quatre temps : <b>Lancer, Choisir, Questions</b> (pour chacune : ouvrir, fermer les réponses, corriger) et <b>Terminer</b>.</li>
       </ul>
       <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(true, ACCENT)}>Essayer sans élèves (2 minutes)</button></div>
       <small style={{ color: GRIS }}>Une séance fictive avec 12 élèves imaginaires : vous utilisez les vrais boutons, rien n’est enregistré.</small>

@@ -2,19 +2,16 @@
 export const ETAPES_DIRECT = [
   ['Lancer', 'Donnez un nom à la séance et lancez-la. Les élèves se connectent avec leur compte sur leur téléphone.'],
   ['Choisir', 'Piochez des questions dans la banque du chapitre (« Tout sélectionner », puis « Ajouter la sélection »).'],
-  ['Poser', 'Cliquez « Ouvrir aux élèves » : la question apparaît sur leurs téléphones. « Projeter » l’affiche au tableau, sans les noms.'],
-  ['Corriger', 'Quand tout le monde a répondu : « Fermer les réponses », puis « Afficher la correction ».'],
+  ['Questions', 'Pour chaque question : ouvrir aux élèves, fermer les réponses, afficher la correction. Le gros bouton de la barre vous guide.'],
   ['Terminer', 'Après la dernière question : « Terminer et montrer le classement » (le top 5, avec les pseudos).'],
 ];
 
-// Étape en cours (0 à 4) d'après l'état de la séance : sert au surlignage du ruban
+// Étape en cours (0 à 3) d'après l'état de la séance : sert au surlignage du ruban
 export function etapeDirect(seance, questions) {
   if (!seance) return 0;
   if (!questions.length) return 1;
-  if (questions.some(q => q.etat === 'ouverte')) return 2;
-  if (questions.some(q => q.etat === 'fermee')) return 3;
-  if (questions.every(q => q.etat === 'corrigee')) return 4;
-  return 2;
+  if (questions.every(q => q.etat === 'corrigee')) return 3;
+  return 2;   // « Questions » : ouvrir, fermer, corriger, pour chacune
 }
 
 // Où en est-on ? La question « en cours » (celle qu'on regarde, sinon l'ouverte, sinon la première pas encore corrigée),
