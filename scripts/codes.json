@@ -3469,5 +3469,17 @@
  "77:plausible:res-val-theta": "VAL868",
  "77:plausible:res-val-oeil": "VAL869",
  "36:res-theta": "REA294",
- "36:res-oeil": "REA295"
+ "36:res-oeil": "REA295",
+ "34:pol-sapp-extinction.0": "SAPP799",
+ "34:pol-sapp-extinction.1": "SAPP800",
+ "34:pol-sapp-malus.0": "SAPP801",
+ "34:pol-sapp-malus.1": "SAPP802",
+ "37:prevoir:pol-ana-naturelle": "ANA1510",
+ "37:prevoir:pol-ana-paralleles": "ANA1511",
+ "37:prevoir:pol-ana-croises": "ANA1512",
+ "37:prevoir:pol-ana-analyseur": "ANA1513",
+ "77:plausible:pol-val-soleil": "VAL870",
+ "77:plausible:pol-val-paralleles": "VAL871",
+ "36:pol-ext": "REA296",
+ "36:pol-malus": "REA297"
 }
