@@ -3541,5 +3541,17 @@
  "77:plausible:elt-val-polarite": "VAL880",
  "77:plausible:elt-val-seuil": "VAL881",
  "36:elt-seuil": "REA306",
- "36:elt-gaz": "REA307"
+ "36:elt-gaz": "REA307",
+ "34:edp-sapp-masse.0": "SAPP823",
+ "34:edp-sapp-masse.1": "SAPP824",
+ "34:edp-sapp-rend.0": "SAPP825",
+ "34:edp-sapp-rend.1": "SAPP826",
+ "37:prevoir:edp-ana-objet": "ANA1534",
+ "37:prevoir:edp-ana-duree": "ANA1535",
+ "37:prevoir:edp-ana-z": "ANA1536",
+ "37:prevoir:edp-ana-rend": "ANA1537",
+ "77:plausible:edp-val-minutes": "VAL882",
+ "77:plausible:edp-val-rend": "VAL883",
+ "36:edp-masse": "REA308",
+ "36:edp-rend": "REA309"
 }
