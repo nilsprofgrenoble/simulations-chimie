@@ -67,7 +67,8 @@ function Pastille({ etat }) {
 }
 
 const MAX_CLES = 30;
-export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
+// essai (page 358) : faux serveur (cours), parties propres à un vrai compte masquées, rafraichir = relire le devoir, Vue = affichage d'une copie
+export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COURS, essai = false, rafraichir = 0, Vue = null }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
   const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${docInitial.titre}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
@@ -75,23 +76,24 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
   const charger = useCallback(async (cle = id) => {
     if (!cle) return;
     try {
-      const d = await COURS.detail(cle);
+      const d = await cours.detail(cle);
       if (!d) { setErreur('Ce devoir n’existe plus.'); return; }
       setDetail(d);
       return d;
     } catch (e) { setErreur(message(e)); }
-  }, [id]);
+  }, [id, cours]);
   useEffect(() => {
     let vivant = true;
-    COURS.eleves(classe.id).then(l => { if (vivant) setEleves(l || []); }).catch(() => { if (vivant) setEleves([]); });
-    if (idInitial) COURS.detail(idInitial).then(d => {
+    cours.eleves(classe.id).then(l => { if (vivant) setEleves(l || []); }).catch(() => { if (vivant) setEleves([]); });
+    if (idInitial) cours.detail(idInitial).then(d => {
       if (!vivant || !d) return;
       setDetail(d);
       setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [], cles: d.cles || [], sans: !!d.sans_correction });
       if (d.publie_le) setOnglet('travaux');
     }).catch(e => { if (vivant) setErreur(message(e)); });
     return () => { vivant = false; };
-  }, [classe.id, idInitial]);
+  }, [classe.id, idInitial, cours]);
+  useEffect(() => { if (rafraichir) charger(); }, [rafraichir, charger]);
   const maj = (k, v) => { setF(x => ({ ...x, [k]: v })); setModifie(true); };
   const agir = async (fn, ok) => {
     setErreur(''); setInfo(''); setOccupe(true);
@@ -103,26 +105,26 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
     if (!f.toute && f.choisis.length === 0) { setErreur('Cochez au moins un élève (ou choisissez « toute la classe »).'); return null; }
     const c = cibles(f.toute, f.choisis), ech = depuisChampDate(f.echeance);
     let cle = id;
-    if (!cle) { cle = await COURS.creer(classe.id, f.titre.trim(), f.consigne, ech, c); setId(cle); }
-    else await COURS.modifier(cle, f.titre.trim(), f.consigne, ech, c);
-    await COURS.cles(cle, f.cles);
-    await COURS.sansCorrection(cle, f.sans);
+    if (!cle) { cle = await cours.creer(classe.id, f.titre.trim(), f.consigne, ech, c); setId(cle); }
+    else await cours.modifier(cle, f.titre.trim(), f.consigne, ech, c);
+    await cours.cles(cle, f.cles);
+    await cours.sansCorrection(cle, f.sans);
     setModifie(false);
     await charger(cle);
     return cle;
   };
   const enregistrer = () => agir(sauver, 'Enregistré.');
-  const ajouter = (doc, mode) => agir(async () => { const cle = await sauver(); if (!cle) return; await COURS.docAjouter(cle, doc.id, mode); setChoix(false); await charger(cle); }, `« ${doc.titre} » ajouté.`);
-  const changerMode = (x, mode) => agir(async () => { await COURS.docMode(x.id, mode); await charger(); });
-  const retirerDoc = x => { if (window.confirm(`Retirer « ${x.titre} » du devoir ?${x.mode === 'copie' ? ' Les copies déjà commencées restent dans les comptes des élèves.' : ''}`)) agir(async () => { await COURS.docRetirer(x.id); await charger(); }); };
-  const monter = (i, sens) => agir(async () => { const ids = detail.docs.map(x => x.id); const j = i + sens; [ids[i], ids[j]] = [ids[j], ids[i]]; await COURS.docOrdre(id, ids); await charger(); });
+  const ajouter = (doc, mode) => agir(async () => { const cle = await sauver(); if (!cle) return; await cours.docAjouter(cle, doc.id, mode); setChoix(false); await charger(cle); }, `« ${doc.titre} » ajouté.`);
+  const changerMode = (x, mode) => agir(async () => { await cours.docMode(x.id, mode); await charger(); });
+  const retirerDoc = x => { if (window.confirm(`Retirer « ${x.titre} » du devoir ?${x.mode === 'copie' ? ' Les copies déjà commencées restent dans les comptes des élèves.' : ''}`)) agir(async () => { await cours.docRetirer(x.id); await charger(); }); };
+  const monter = (i, sens) => agir(async () => { const ids = detail.docs.map(x => x.id); const j = i + sens; [ids[i], ids[j]] = [ids[j], ids[i]]; await cours.docOrdre(id, ids); await charger(); });
   const publier = () => agir(async () => {
     if (!publiable(f.consigne, detail?.docs, f.cles)) throw new Error('Ajoutez une consigne, un document ou une activité avant de publier.');
     const cle = await sauver(); if (!cle) return;
-    await COURS.publier(cle, true); await charger(cle); setOnglet('travaux');
+    await cours.publier(cle, true); await charger(cle); setOnglet('travaux');
   }, 'Devoir publié : les élèves concernés le voient.');
-  const depublier = () => agir(async () => { await COURS.publier(id, false); await charger(); setOnglet('devoir'); }, 'Le devoir est redevenu un brouillon (les élèves ne le voient plus).');
-  const supprimer = () => { if (window.confirm(`Supprimer le devoir « ${f.titre} » ? Les copies des élèves restent dans leurs comptes, mais le devoir disparaît.`)) agir(async () => { await COURS.supprimer(id); retour(); }); };
+  const depublier = () => agir(async () => { await cours.publier(id, false); await charger(); setOnglet('devoir'); }, 'Le devoir est redevenu un brouillon (les élèves ne le voient plus).');
+  const supprimer = () => { if (window.confirm(`Supprimer le devoir « ${f.titre} » ? Les copies des élèves restent dans leurs comptes, mais le devoir disparaît.`)) agir(async () => { await cours.supprimer(id); retour(); }); };
   const quitter = () => { if (!modifie || window.confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) retour(); };
 
   const publie = !!detail?.publie_le, docs = detail?.docs || [];
@@ -132,7 +134,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
     const cle = await sauver(); if (!cle) return;
     const titres = partiesCR.split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
     const idDoc = await API.creer(`Compte rendu · ${(f.titre || 'TP').slice(0, 60)}`, trame(titres), 'texte');
-    await COURS.docAjouter(cle, idDoc, 'copie'); await charger(cle);
+    await cours.docAjouter(cle, idDoc, 'copie'); await charger(cle);
   }, 'Compte rendu ajouté : chaque élève reçoit sa copie.');
   const essayer = () => agir(async () => {
     const cle = (id && !modifie) ? id : await sauver();   // on enregistre d'abord le devoir, pour le retrouver au retour
@@ -150,16 +152,16 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
   ];
   return <div className="mc-fiche" data-fiche-devoir={id || 'nouveau'}>
     <div className="mc-fiche-haut">
-      <button onClick={quitter} className="mc-lien" data-retour-classe="1"><Pic n="chevron" style={{ transform: 'rotate(90deg)' }}/>{classe.nom}</button>
+      {!essai && <button onClick={quitter} className="mc-lien" data-retour-classe="1"><Pic n="chevron" style={{ transform: 'rotate(90deg)' }}/>{classe.nom}</button>}
       <span className={publie ? 'mc-etat-publie' : 'mc-etiquette'}>{publie ? `Publié le ${dateHeure(detail.publie_le)}` : 'Brouillon'}</span>
       <span style={{ flex: 1 }}/>
-      {id && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1"><Pic n="trash"/>Supprimer ce devoir</button>}
+      {id && !essai && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1"><Pic n="trash"/>Supprimer ce devoir</button>}
     </div>
     {id && <div className="mc-onglets" role="tablist">
       <button role="tab" aria-selected={onglet === 'devoir'} onClick={() => setOnglet('devoir')} className={onglet === 'devoir' ? 'mc-onglet-actif' : ''}>Devoir</button>
       <button role="tab" aria-selected={onglet === 'travaux'} onClick={() => setOnglet('travaux')} className={onglet === 'travaux' ? 'mc-onglet-actif' : ''} data-onglet-travaux="1">
         Travaux des élèves{detail?.eleves ? ` (${resumeEleves(detail.eleves).rendu + resumeEleves(detail.eleves).corrige}/${detail.eleves.length})` : ''}</button>
-      {publie && docs.some(x => x.mode === 'copie') && <button role="tab" aria-selected={onglet === 'groupes'} onClick={() => setOnglet('groupes')} className={onglet === 'groupes' ? 'mc-onglet-actif' : ''} data-onglet-groupes="1">Groupes</button>}
+      {publie && !essai && docs.some(x => x.mode === 'copie') && <button role="tab" aria-selected={onglet === 'groupes'} onClick={() => setOnglet('groupes')} className={onglet === 'groupes' ? 'mc-onglet-actif' : ''} data-onglet-groupes="1">Groupes</button>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
     {info && <div className="gr-statut" role="status"><Pic n="ok"/>{info}</div>}
@@ -189,7 +191,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
             onChange={ev => maj('choisis', ev.target.checked ? [...f.choisis, e.eleve] : f.choisis.filter(x => x !== e.eleve))}/> {e.identifiant}</label>)}</div>}
       </div>}
 
-      <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>
+      {!essai && <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>}
       </section>
       <section className="mc-etape" data-etape-devoir="2" aria-labelledby="mc-e2">
       <h3 className="mc-etape-titre" id="mc-e2"><span className="mc-etape-n" aria-hidden="true">2</span>Documents des élèves <span className="mc-compte-docs">{docs.length}/10</span></h3>
@@ -200,12 +202,12 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
           <span aria-hidden="true" className="mc-doc-icone"><IconeFichier type={typeDe(x.outil, x === crDoc)} t={32}/></span>
           <b className="mc-doc-titre">{x.titre}</b>{x === crDoc && <span className="mc-cr-badge" data-cr-badge>Compte rendu</span>}
           <span className="gr-note">{NOM_OUTIL[x.outil]}{!x.source_existe ? ' · document d’origine supprimé (version enregistrée)' : ''}</span>
-          <span className="mc-doc-actions">
+          {!essai && <span className="mc-doc-actions">
             {(x.commun || x.source) && <button onClick={() => aller(x.outil, x.commun || x.source)} className="mc-lien" title={x.commun ? 'Ouvrir le document commun (celui que modifient les élèves)' : 'Ouvrir et modifier mon document'}>Ouvrir{x.commun ? ' le commun' : ''}</button>}
             <button onClick={() => monter(i, -1)} disabled={i === 0 || occupe} className="mc-lien" aria-label={`Monter ${x.titre}`}><Pic n="chevron" style={{ transform: 'rotate(180deg)', margin: 0 }}/></button>
             <button onClick={() => monter(i, 1)} disabled={i === docs.length - 1 || occupe} className="mc-lien" aria-label={`Descendre ${x.titre}`}><Pic n="chevron" style={{ transform: 'rotate(0deg)', margin: 0 }}/></button>
             <button onClick={() => retirerDoc(x)} className="mc-lien mc-rouge" aria-label={`Retirer ${x.titre}`}>Retirer</button>
-          </span>
+          </span>}
         </div>
         <ChoixMode mode={x.mode} setMode={m => changerMode(x, m)} nom={`mode-${x.id}`} verrou={verrou(x)}/>
       </li>)}</ul>
@@ -221,20 +223,20 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
         </div>}
       {(crDoc || docs.length < 10) && <div className="mc-cr-aide" data-cr-aide>
         <div className="mc-cr-dire" data-cr-dire><Pic n="chat"/><span><b>À dire aux élèves :</b> « Faites vos mesures dans le tableur, puis cliquez sur <i>Au compte rendu</i>. »</span></div>
-        <button onClick={essayer} disabled={occupe} className="mc-bouton" data-cr-essayer title="Ouvre un tableur d’exemple et un compte rendu d’essai, dans tes documents"><Pic n="eye"/>Essayer comme un élève</button>
+        {!essai && <button onClick={essayer} disabled={occupe} className="mc-bouton" data-cr-essayer title="Ouvre un tableur d’exemple et un compte rendu d’essai, dans tes documents"><Pic n="eye"/>Essayer comme un élève</button>}
       </div>}
       {docInitial && docInitial.id && !docs.some(x => x.source === docInitial.id) && <div className="mc-doc-propose" data-doc-propose>
         <b>Document que vous venez de quitter : « {docInitial.titre || 'Sans titre'} »</b>
         <ChoixMode mode={modeDoc} setMode={setModeDoc} nom="mode-propose"/>
         <button onClick={() => ajouter({ id: docInitial.id, titre: docInitial.titre || 'Sans titre' }, modeDoc)} disabled={occupe} className="mc-bouton-principal" data-ajouter-propose>Ajouter ce document au TP</button>
       </div>}
-      {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
+      {docs.length < 10 && !choix && !essai && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
       </section>
-      <section className="mc-etape" data-etape-devoir="3" aria-labelledby="mc-e3">
+      {!essai && <section className="mc-etape" data-etape-devoir="3" aria-labelledby="mc-e3">
       <h3 className="mc-etape-titre" id="mc-e3"><span className="mc-etape-n" aria-hidden="true">3</span>Activités de simulation <span className="gr-note">(facultatif)</span></h3>
       <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)} max={MAX_CLES}/>
-      </section>
+      </section>}
       {!publie && <div className="mc-pret" data-pret-publier role="status" aria-label="Prêt à publier ?">
         <b>Prêt à publier ?</b>
         <ul>{controles.map(c => <li key={c.cle} className={c.ok ? 'mc-pret-ok' : 'mc-pret-non'} data-pret={c.cle} data-ok={c.ok ? '1' : '0'}><span aria-hidden="true">{c.ok ? '✓' : '!'}</span> {c.texte}</li>)}</ul>
@@ -245,11 +247,11 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
         {!publie && <button onClick={publier} disabled={occupe} className="mc-bouton-principal" data-publier="1">Publier pour les élèves</button>}
         {publie && modifie && <span className="gr-note">Les élèves verront les changements dès l’enregistrement.</span>}
         <span style={{ flex: 1 }}/>
-        {publie && <button onClick={depublier} disabled={occupe} className="mc-lien">Repasser en brouillon</button>}
+        {publie && !essai && <button onClick={depublier} disabled={occupe} className="mc-lien">Repasser en brouillon</button>}
       </div>
     </div>}
 
-    {onglet === 'travaux' && detail && <Travaux detail={detail} recharger={() => charger()}/>}
+    {onglet === 'travaux' && detail && <Travaux detail={detail} recharger={() => charger()} cours={cours} Vue={Vue}/>}
     {onglet === 'groupes' && detail && <Groupes detail={detail} classe={classe} recharger={() => charger()}/>}
   </div>;
 }
@@ -319,7 +321,7 @@ function Groupes({ detail, classe, recharger }) {
 }
 
 // ── Travaux des élèves : tableau élève × document, copie ouverte, retour ───
-function Travaux({ detail, recharger }) {
+function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
   const [filtre, setFiltre] = useState('tous'), [vue, setVue] = useState(null), [retourDe, setRetourDe] = useState(null);
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) recharger(); }, 15000); return () => clearInterval(t); }, [recharger]);
   const copies = detail.docs.filter(x => x.mode === 'copie'), autres = detail.docs.filter(x => x.mode !== 'copie');
@@ -356,23 +358,23 @@ function Travaux({ detail, recharger }) {
         })}</tbody>
       </table>
     </div>
-    {retourDe && <FormRetour key={retourDe} devoir={detail.id} eleve={detail.eleves.find(e => e.eleve === retourDe)} tous={detail.eleves} fermer={() => setRetourDe(null)} apres={recharger}/>}
+    {retourDe && <FormRetour key={retourDe} cours={cours} devoir={detail.id} eleve={detail.eleves.find(e => e.eleve === retourDe)} tous={detail.eleves} fermer={() => setRetourDe(null)} apres={recharger}/>}
     {vue && ouverte && <div className="mc-visionneuse">
       <div className="gr-ligne-btn"><b>Copie de {vue.identifiant}</b><button onClick={() => setRetourDe(vue.eleve)} className="mc-lien">Faire un retour</button><button onClick={() => setVue(null)} className="mc-lien">Fermer</button></div>
-      <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}><Visionneuse key={vue.copie} id={vue.copie} identifiant={vue.identifiant} outil={vue.outil} surRetour={recharger}/></Suspense>
+      {Vue ? <Vue key={vue.copie} id={vue.copie} identifiant={vue.identifiant} outil={vue.outil}/> : <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}><Visionneuse key={vue.copie} id={vue.copie} identifiant={vue.identifiant} outil={vue.outil} surRetour={recharger}/></Suspense>}
     </div>}
   </div>;
 }
 
-function FormRetour({ devoir, eleve, fermer, apres, tous = [] }) {
+function FormRetour({ devoir, eleve, fermer, apres, tous = [], cours = COURS }) {
   const camarades = eleve.groupe ? tous.filter(m => m.groupe === eleve.groupe && m.eleve !== eleve.eleve) : [];
   const [niveaux, setNiveaux] = useState(() => Object.fromEntries(camarades.map(m => [m.eleve, m.niveau || eleve.niveau || ''])));
   const [texte, setTexte] = useState(eleve.retour || ''), [niveau, setNiveau] = useState(eleve.niveau || ''), [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
   const envoyer = async renvoyer => {
     setOccupe(true); setErreur('');
     try {
-      await COURS.retour(devoir, eleve.eleve, texte, niveau, renvoyer);
-      for (const m of camarades) { const n = (niveaux[m.eleve] ?? niveau).trim(); if (n !== niveau.trim()) await COURS.niveau(devoir, m.eleve, n); }
+      await cours.retour(devoir, eleve.eleve, texte, niveau, renvoyer);
+      for (const m of camarades) { const n = (niveaux[m.eleve] ?? niveau).trim(); if (n !== niveau.trim()) await cours.niveau(devoir, m.eleve, n); }
       await apres(); fermer();
     } catch (e) { setErreur(message(e)); } finally { setOccupe(false); }
   };
