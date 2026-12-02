@@ -24,6 +24,7 @@ const CONFIG = {
   343: { svg: 'Deux astres ponctuels', curseurN: 1 },
   344: { svg: 'Une lampe envoie', curseurN: 1 },
   345: { svg: 'Coupe d’un point', curseurN: 1 },
+  346: { svg: 'Coupe d’une piste de disque', curseurN: 0 },
   341: { svg: 'Un objet devant un miroir sphérique concave', curseurN: 0, sansExploration: false },
   340: { svg: 'Coupe d’une fibre', curseurN: 0 },
   339: { svg: 'Cinq stations', curseurN: 2 },
