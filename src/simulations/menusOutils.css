@@ -57,3 +57,4 @@
 .tb-plein-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #cbd5e1 !important; background: #fff !important; font-weight: 600; white-space: nowrap; }
 .tb-plein-btn:hover { background: #e2e8f0 !important; }
 .mo-plein .tb-pied, .tb-plein .tb-pied, .mo-plein .gr-bas, .tb-plein .gr-bas { display: none; }
+.tb-action.tb-action-on { background: #0b4f94; color: #fff; border-color: #0b4f94; }
