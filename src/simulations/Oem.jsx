@@ -51,7 +51,7 @@ function Curseur({ id, label, min, max, step, val, onChange, fmt }) {
 }
 
 function PanneauOem({ cfg, complet = false }) {
-  const [logL, setLogL] = useState(cfg.logL ?? -6.26), [n, setN] = useState(cfg.n ?? 1);
+  const [logL, setLogL] = useState(cfg.logL ?? -6.26), [n, setN] = useState(cfg.n ?? 1.5);
   const racine = useRef(null), etroit = useEtroit(racine, 560), lec = useLecture(1e6, true);
   const ctl = complet || cfg.ctl, chips = complet ? ['L', 'f', 'E', 'dom'] : (cfg.chips || []);
   const partie = complet ? 'tout' : (cfg.partie || 'tout');
