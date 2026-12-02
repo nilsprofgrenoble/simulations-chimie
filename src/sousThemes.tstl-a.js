@@ -382,6 +382,10 @@ export default {
       refs: ['37:prevoir:tyr-ana-nuc', '77:plausible:tyr-val-site'] },
     { id: 'tyr-hydrogenation', nom: 'Hydrogénation d’un alcène, d’un aldéhyde ou d’une cétone', capacite: 'Écrire l’équation d’une réaction d’hydrogénation et calculer les quantités mises en jeu.',
       refs: ['37:prevoir:tyr-ana-h2', '34:tyr-sapp-h2', '34:tyr-sapp-produit', '36:tyr-h2', '36:tyr-produit'] },
+    { id: 'alc-deshydratation', nom: 'Déshydratation d’un alcool : formule des produits', capacite: 'Déterminer la formule des produits résultant de la déshydratation d’un alcool.',
+      refs: ['37:prevoir:alc-ana-formule', '37:prevoir:alc-ana-cbeta', '77:plausible:alc-val-formule', '34:alc-sapp-alcene', '36:alc-formule', '36:alc-masse'] },
+    { id: 'alc-mecanisme', nom: 'Mécanisme d’une transformation d’un alcool, équation et catalyseur', capacite: 'Interpréter un mécanisme réactionnel fourni pour la transformation d’un alcool et écrire l’équation de la réaction correspondante ; repérer un catalyseur dans une transformation donnée.',
+      refs: ['37:prevoir:alc-ana-cat', '37:prevoir:alc-ana-hbr', '77:plausible:alc-val-intermediaire', '34:alc-sapp-hbr'] },
   ],
   'tstl-electrolyse': [
     { id: 'elt-electrodes', nom: 'Anode, cathode et produits de l’électrolyse', capacite: 'Identifier l’anode et la cathode d’un électrolyseur, écrire les réactions aux électrodes et prévoir les produits formés (gaz, dépôt métallique) ; relier volumes de gaz et quantités de matière pour l’électrolyse de l’eau.',

@@ -299,6 +299,7 @@ const SimulationPas = paresseux(() => import("./simulations/Pas"), "SimulationPa
 const SimulationElt = paresseux(() => import("./simulations/Elt"), "SimulationElt");
 const SimulationEdp = paresseux(() => import("./simulations/Edp"), "SimulationEdp");
 const SimulationTypeReaction = paresseux(() => import("./simulations/TypeReaction"), "SimulationTypeReaction");
+const SimulationAlcools = paresseux(() => import("./simulations/Alcools"), "SimulationAlcools");
 const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
@@ -795,6 +796,7 @@ const SIMULATIONS = [
   { id:351, label:"Électrodéposition : électricité et rendement", niveau:"TSTL", icon:"🪙", color:"#0f766e", component: SimulationEdp },
   { id:353, label:"Chimie verte : économie d’atomes et choix d’un procédé", niveau:"1STL", icon:"🌿", color:"#15803d", component: SimulationChimieVerte },
   { id:354, label:"Quel type de réaction, et où ça réagit ?", niveau:"1STL", icon:"🔬", color:"#6d28d9", component: SimulationTypeReaction },
+  { id:355, label:"Réactivité des alcools", niveau:"1STL", icon:"⚗️", color:"#b45309", component: SimulationAlcools },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

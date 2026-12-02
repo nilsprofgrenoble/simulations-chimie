@@ -3577,5 +3577,17 @@
  "77:plausible:tyr-val-subst": "VAL886",
  "77:plausible:tyr-val-site": "VAL887",
  "36:tyr-h2": "REA312",
- "36:tyr-produit": "REA313"
+ "36:tyr-produit": "REA313",
+ "34:alc-sapp-alcene.0": "SAPP835",
+ "34:alc-sapp-alcene.1": "SAPP836",
+ "34:alc-sapp-hbr.0": "SAPP837",
+ "34:alc-sapp-hbr.1": "SAPP838",
+ "37:prevoir:alc-ana-formule": "ANA1546",
+ "37:prevoir:alc-ana-cbeta": "ANA1547",
+ "37:prevoir:alc-ana-cat": "ANA1548",
+ "37:prevoir:alc-ana-hbr": "ANA1549",
+ "77:plausible:alc-val-formule": "VAL888",
+ "77:plausible:alc-val-intermediaire": "VAL889",
+ "36:alc-formule": "REA314",
+ "36:alc-masse": "REA315"
 }
