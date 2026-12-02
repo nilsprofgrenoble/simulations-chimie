@@ -3373,5 +3373,17 @@
  "77:plausible:ind-val-inverse": "VAL852",
  "77:plausible:ind-val-incertitude": "VAL853",
  "36:ind-refraction": "REA278",
- "36:ind-compat": "REA279"
+ "36:ind-compat": "REA279",
+ "34:rfc-sapp-dosage.0": "SAPP767",
+ "34:rfc-sapp-dosage.1": "SAPP768",
+ "34:rfc-sapp-etalons.0": "SAPP769",
+ "34:rfc-sapp-etalons.1": "SAPP770",
+ "37:prevoir:rfc-ana-doublement": "ANA1478",
+ "37:prevoir:rfc-ana-graduation": "ANA1479",
+ "37:prevoir:rfc-ana-extrapolation": "ANA1480",
+ "37:prevoir:rfc-ana-temperature": "ANA1481",
+ "77:plausible:rfc-val-oubli-b": "VAL854",
+ "77:plausible:rfc-val-incertitude": "VAL855",
+ "36:rfc-dosage": "REA280",
+ "36:rfc-conforme": "REA281"
 }
