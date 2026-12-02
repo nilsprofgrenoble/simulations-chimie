@@ -225,6 +225,11 @@ export function SimulationMesDocuments() {
   return (
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
       <h2 className="md-titre"><Pic n="folder" t={28}/> Mes documents</h2>
+      <div className="md-nouveau" role="group" aria-label="Créer un nouveau document" data-nouveau-document>
+        <b>Nouveau document :</b>
+        {[['tableur', 'Tableur', 'calc'], ['texte', 'Texte', 'pencil'], ['grapheur', 'Grapheur', 'chartup']].map(([o, n, ic]) => (
+          <button key={o} type="button" className="md-nouveau-bt" data-nouveau-type={o} onClick={() => { try { window.sessionStorage.setItem('nouveau-doc-v1', o); } catch { /* sans mémorisation : l'outil ouvre le dernier document */ } aller(o); }}><Pic n={ic}/>{n}</button>))}
+      </div>
       {eleve && <>
         <h3 className="gr-titre-bloc"><Pic n="clipboard"/> À faire {coursAFaire.length > 0 && <span className="gr-note">({coursAFaire.length})</span>}</h3>
         {coursAFaire.length === 0 ? <p className="gr-note">Rien à rendre pour le moment.</p> : <ul className="gr-doc-liste" data-afaire="1">{coursAFaire.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul>}

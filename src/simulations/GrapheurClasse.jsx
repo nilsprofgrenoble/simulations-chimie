@@ -47,6 +47,12 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
   }, [charger, courant]);
   useEffect(() => { if (panneau && eleve) API.camarades().then(setCamarades).catch(() => setCamarades([])); }, [panneau, eleve]);
   useEffect(() => { if (courant && aFocaliser === courant && champNom.current) { aFocaliser = null; champNom.current.focus(); champNom.current.select(); } }, [courant, meta]);
+  // « Nouveau document » depuis Mes documents : l'outil s'ouvre et crée tout de suite un document vide du bon type
+  useEffect(() => {
+    if (liste === null || !etatVide) return;
+    try { if (window.sessionStorage.getItem('nouveau-doc-v1') !== outil) return; window.sessionStorage.removeItem('nouveau-doc-v1'); } catch { return; }
+    API.creer('Sans titre', etatVide, outil).then(id => { aFocaliser = id; charger(); onOuvrir(id); }).catch(() => { /* l'outil reste utilisable avec le document en cours */ });
+  }, [liste]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (liste === null) return null;   // script SQL pas encore exécuté ou hors ligne : l'outil reste utilisable en local
   const moi = liste.find(x => x.id === courant);
   const devoir = !!(meta && (meta.devoir || meta.cours || meta.lecture_seule));   // copie de devoir ou document en lecture seule : ni renommer, ni partager, ni supprimer

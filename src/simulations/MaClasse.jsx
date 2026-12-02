@@ -65,11 +65,11 @@ function Pastille({ etat }) {
 }
 
 const MAX_CLES = 30;
-export function FicheDevoir({ classe, idInitial, retour }) {
+export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
-  const [f, setF] = useState({ titre: '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
+  const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${docInitial.titre}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
-  const [erreur, setErreur] = useState(''), [info, setInfo] = useState('');
+  const [erreur, setErreur] = useState(''), [info, setInfo] = useState(''), [modeDoc, setModeDoc] = useState('copie');
   const charger = useCallback(async (cle = id) => {
     if (!cle) return;
     try {
@@ -208,6 +208,11 @@ export function FicheDevoir({ classe, idInitial, retour }) {
       {(crDoc || docs.length < 10) && <div className="mc-cr-aide" data-cr-aide>
         <div className="mc-cr-dire" data-cr-dire><Pic n="chat"/><span><b>À dire aux élèves :</b> « Faites vos mesures dans le tableur, puis cliquez sur <i>Au compte rendu</i>. »</span></div>
         <button onClick={essayer} disabled={occupe} className="mc-bouton" data-cr-essayer title="Ouvre un tableur d’exemple et un compte rendu d’essai, dans tes documents"><Pic n="eye"/>Essayer comme un élève</button>
+      </div>}
+      {docInitial && docInitial.id && !docs.some(x => x.source === docInitial.id) && <div className="mc-doc-propose" data-doc-propose>
+        <b>Document que vous venez de quitter : « {docInitial.titre || 'Sans titre'} »</b>
+        <ChoixMode mode={modeDoc} setMode={setModeDoc} nom="mode-propose"/>
+        <button onClick={() => ajouter({ id: docInitial.id, titre: docInitial.titre || 'Sans titre' }, modeDoc)} disabled={occupe} className="mc-bouton-principal" data-ajouter-propose>Ajouter ce document au TP</button>
       </div>}
       {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}

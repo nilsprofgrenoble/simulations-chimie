@@ -137,7 +137,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
         .dp-sans { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 1px 9px; }
       `}</style>
       <div className="dp-barre">
-        {barre}
+        {typeof barre === 'function' ? barre(() => setOuvert(false)) : barre}
         {ouvrirTP
           ? <details className="dp-nouveau" data-nouveau-devoir>
             <summary><Pic n="plus"/>Nouveau devoir ▾</summary>
