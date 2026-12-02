@@ -3035,6 +3035,46 @@ function genPhmEclairement() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Eén = frac(φén|S) en W/m² ; Elum = Eén × K × V(λ) en lux.', 'Le rapport Elum / Eén dépend de la longueur d’onde : il est nul dans l’infrarouge.'] };
 }
+function genEclEta() {
+  let phi, Pw, h, phi2, eta, P2, E;
+  do { [phi, Pw] = tire([[810, 9.5], [470, 40], [1050, 15], [250, 5], [1520, 20], [330, 25], [600, 8], [1800, 24]]); h = tire([100, 250, 500, 1000]); phi2 = tire([400, 700, 900, 1300, 2000].filter(x => x !== phi)); eta = phi / Pw; P2 = phi2 / eta; E = Pw * h / 1000; }
+  while ([[eta, P2], [eta, E], [P2, E]].some(([u, v]) => Math.abs(u / v - 1) < 0.06));
+  const g0 = x => FM.nbf(x, 0), g1 = x => FM.nbf(x, 1), gp = x => FM.nbf(x, x % 1 ? 1 : 0);
+  const intro = `La documentation d’une lampe indique : flux lumineux ${phi}${NB}lm, puissance électrique ${gp(Pw)}${NB}W.`;
+  const q1 = { id: 'a0', type: 'num', q: <>Quelle est son <b>efficacité lumineuse</b> ηlum, en lm/W ?</>, unite: 'lm/W', vrai: eta, tolRel: 0.03, csMin: 2,
+    aide: 'ηlum = frac(φlum|Pélec).',
+    pieges: [[Pw / phi, 'Vous avez inversé le rapport : c’est le flux lumineux divisé par la puissance électrique.'], [phi * Pw, 'Vous avez multiplié le flux par la puissance : il faut les diviser.']],
+    expl: <>ηlum = <Frac haut={<>φlum</>} bas={<>Pélec</>} /> = <Frac haut={<>{phi}{NB}lm</>} bas={<>{gp(Pw)}{NB}W</>} /> = <b>{g1(eta)}{NB}lm/W</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Quelle <b>puissance électrique</b> faut-il à une lampe de même efficacité pour obtenir <b>{phi2}{NB}lm</b>, en W ?</>, unite: 'W', vrai: P2, tolRel: 0.03, csMin: 2,
+    aide: 'Pélec = frac(φlum|ηlum).',
+    pieges: [[phi2 * eta, 'Vous avez multiplié le flux par l’efficacité : la puissance cherchée est le flux divisé par l’efficacité.'], [Pw * phi2 / phi * phi2 / phi, 'Vous avez appliqué deux fois le rapport des flux.']],
+    expl: <>Pélec = <Frac haut={<>φlum</>} bas={<>ηlum</>} /> = <Frac haut={<>{phi2}{NB}lm</>} bas={<>{g1(eta)}{NB}lm/W</>} /> = <b>{g1(P2)}{NB}W</b>.</> };
+  const q3 = { id: 'a2', type: 'num', q: <>La lampe de la documentation reste allumée <b>{h}{NB}h</b>. Quelle <b>énergie électrique</b> consomme-t-elle, en kWh ?</>, unite: 'kWh', vrai: E, tolRel: 0.03, csMin: 2,
+    aide: 'E = Pélec × durée ; 1 kWh = 1 000 Wh.',
+    pieges: [[Pw * h, 'Vous avez gardé le résultat en Wh : il est demandé en kWh (1 kWh = 1 000 Wh).'], [phi * h / 1000, 'Vous avez utilisé le flux lumineux : l’énergie consommée se calcule avec la puissance électrique.']],
+    expl: <>E = Pélec × durée = {gp(Pw)}{NB}W × {h}{NB}h = {g0(Pw * h)}{NB}Wh = <b>{FM.nbf(E, E < 1 ? 2 : 1)}{NB}kWh</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['ηlum = frac(φlum|Pélec), en lm/W.', 'À flux égal, plus ηlum est grande, moins la lampe consomme.'] };
+}
+function genEclComparer() {
+  const [eA, eB] = tire([[12, 100], [20, 100], [12, 60], [20, 80], [60, 100]]), phi = tire([600, 1000, 1200, 1500]), h = tire([200, 500, 1000, 2000]);
+  const PA = phi / eA, PB = phi / eB, dE = (PA - PB) * h / 1000, g1 = x => FM.nbf(x, 1), g0 = x => FM.nbf(x, 0);
+  const intro = `Deux lampes produisent le même flux lumineux, ${phi}${NB}lm. La lampe A a une efficacité lumineuse de ${eA}${NB}lm/W, la lampe B de ${eB}${NB}lm/W. Elles restent allumées ${h}${NB}h.`;
+  const q1 = { id: 'c0', type: 'num', q: <>Quelle <b>puissance électrique</b> consomme la lampe A, en W ?</>, unite: 'W', vrai: PA, tolRel: 0.03, csMin: 2,
+    aide: 'Pélec = frac(φlum|ηlum).',
+    pieges: [[phi * eA, 'Vous avez multiplié le flux par l’efficacité : il faut diviser.'], [PB, 'Vous avez calculé la puissance de la lampe B : on demande celle de la lampe A.']],
+    expl: <>PA = <Frac haut={<>{phi}{NB}lm</>} bas={<>{eA}{NB}lm/W</>} /> = <b>{g1(PA)}{NB}W</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Quelle <b>puissance électrique</b> consomme la lampe B, en W ?</>, unite: 'W', vrai: PB, tolRel: 0.03, csMin: 2,
+    aide: 'Pélec = frac(φlum|ηlum).',
+    pieges: [[phi * eB, 'Vous avez multiplié le flux par l’efficacité : il faut diviser.'], [PA, 'Vous avez calculé la puissance de la lampe A : on demande celle de la lampe B.']],
+    expl: <>PB = <Frac haut={<>{phi}{NB}lm</>} bas={<>{eB}{NB}lm/W</>} /> = <b>{g1(PB)}{NB}W</b>.</> };
+  const q3 = { id: 'c2', type: 'num', q: <>Quelle <b>énergie électrique</b> économise-t-on, en kWh, en choisissant la lampe B plutôt que la lampe A ?</>, unite: 'kWh', vrai: dE, tolRel: 0.03, csMin: 2,
+    aide: 'Différence des deux puissances, multipliée par la durée ; 1 kWh = 1 000 Wh.',
+    pieges: [[(PA - PB) * h, 'Vous avez gardé le résultat en Wh : il est demandé en kWh.'], [PA * h / 1000, 'Vous avez calculé l’énergie de la lampe A seule : on demande l’économie, c’est-à-dire la différence.']],
+    expl: <>(PA − PB) × durée = ({g1(PA)} − {g1(PB)}){NB}W × {h}{NB}h = {g0((PA - PB) * h)}{NB}Wh = <b>{FM.nbf(dE, dE < 1 ? 2 : 1)}{NB}kWh</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Pélec = frac(φlum|ηlum) : à flux égal, une efficacité plus grande donne une puissance plus petite.', 'Énergie (kWh) = puissance (kW) × durée (h).'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7541,6 +7581,8 @@ export const FAMILLES = [
   { id: 'ray-stefan', groupe: 'Formules', titre: 'Rayonnement d’un corps : puissance rayonnée, loi de Stefan (terminale STL)', gen: genRayStefan, domaine: 'Rayonnement d’un corps' },
   { id: 'phm-flux', groupe: 'Formules', titre: 'Grandeurs photométriques : flux lumineux et éclairement lumineux d’une lampe monochromatique (terminale STL)', gen: genPhmFlux, domaine: 'Grandeurs photométriques' },
   { id: 'phm-eclairement', groupe: 'Formules', titre: 'Grandeurs photométriques : éclairements énergétique et lumineux (terminale STL)', gen: genPhmEclairement, domaine: 'Grandeurs photométriques' },
+  { id: 'ecl-eta', groupe: 'Formules', titre: 'Sources d’éclairage : efficacité lumineuse, puissance et énergie consommée (terminale STL)', gen: genEclEta, domaine: 'Sources d’éclairage' },
+  { id: 'ecl-comparer', groupe: 'Formules', titre: 'Sources d’éclairage : comparer deux lampes de même flux lumineux (terminale STL)', gen: genEclComparer, domaine: 'Sources d’éclairage' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
