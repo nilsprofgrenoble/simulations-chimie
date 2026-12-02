@@ -29,6 +29,7 @@ const CONFIG = {
   351: { svg: 'Une cuve d’électrodéposition', curseurN: 0 },
   353: { svg: 'Bilan de masse', curseurN: 0 },
   354: { svg: 'Réaction', curseurN: 0 },
+  355: { svg: 'Réaction', curseurN: 0 },
   347: { svg: 'Un objectif focalise un laser', curseurN: 0 },
   346: { svg: 'Coupe d’une piste de disque', curseurN: 0 },
   341: { svg: 'Un objet devant un miroir sphérique concave', curseurN: 0, sansExploration: false },

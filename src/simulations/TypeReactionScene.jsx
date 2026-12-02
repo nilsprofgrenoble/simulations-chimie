@@ -1,9 +1,9 @@
-import * as M from "./typeReactionModele";
+import * as M0 from "./typeReactionModele"; // la scène sert aussi à la simulation 355 (prop modele)
 
 // Scène de la simulation 354 : une réaction en formules topologiques. Liaisons cassées (rouge, tirets) et formées (vert), sites δ+ / δ−, flèches courbes de doublet (substitution et acide-base).
 // Les doublets non liants sont dessinés par un trait collé à l’atome ; une charge est dans un petit cercle.
 const GRIS = '#475569', ROUGE = '#dc2626', VERT = '#15803d', BLEU = '#0369a1', ORANGE = '#c2410c', VIOLET = '#6d28d9', NOIR = '#1e293b';
-const bbox = k => { const a = M.MOLS[k].atoms; const xs = a.map(p => p[1]), ys = a.map(p => p[2]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
+const bboxDe = (mols, k) => { const a = mols[k].atoms; const xs = a.map(p => p[1]), ys = a.map(p => p[2]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; };
 const estLab = p => p[0] !== 'C';
 const txt = p => (p[3] && p[3].lab) || p[0];
 // direction des liaisons d’un atome (angles en degrés, y vers le bas)
@@ -15,21 +15,22 @@ function anglesLP(m, i, n) {
   for (let k = 0; k < n; k++) { let best = null, bs = -1; for (const c of cand) { const s = Math.min(...[...oc, ...res].map(d => ecart(c, d)), 180); if (s > bs) { bs = s; best = c; } } res.push(best); }
   return res;
 }
-export function SceneReaction({ reaction, etroit = false, anim = true, liaisons = false, sites = false, fleches = false, noms = true, aria }) {
-  const R = M.REACTIONS[reaction], W = etroit ? 360 : 800;
-  const ks = [...R.reactifs, ...R.produits];
+export function SceneReaction({ reaction, modele = M0, etroit = false, anim = true, liaisons = false, sites = false, fleches = false, noms = true, aria }) {
+  const M = modele, bbox = k => bboxDe(M.MOLS, k);
+  const R = { cassees: {}, formees: {}, ...M.REACTIONS[reaction] }, W = etroit ? 360 : 800;
+  const ks = [...R.reactifs, ...R.produits], seul = R.produits.length === 0;
   const largeurs = k => bbox(k).x1 - bbox(k).x0 + 1.4;
   const somme = l => l.reduce((s, k) => s + largeurs(k), 0);
   let S, H, place = {}, y0r, y0p;
   if (!etroit) {
-    const nPlus = R.reactifs.length - 1 + R.produits.length - 1, S1 = (W - 150 - 34 * nPlus - 40) / (somme(R.reactifs) + somme(R.produits));
+    const nPlus = R.reactifs.length - 1 + Math.max(0, R.produits.length - 1), S1 = (W - 150 - 34 * nPlus - 40) / (somme(R.reactifs) + somme(R.produits));
     S = Math.min(46, S1); const hm = Math.max(...ks.map(k => bbox(k).y1 - bbox(k).y0)); H = Math.max(230, hm * S + 150); const cy = H / 2 + 8;
-    let x = 20; const poser = (l, plus) => l.forEach((k, i) => { const b = bbox(k); place[k] = { ox: x + 0.7 * S - b.x0 * S, oy: cy - ((b.y0 + b.y1) / 2) * S }; x += largeurs(k) * S; if (i < l.length - 1) { plus.push([x + 17, cy]); x += 34; } });
+    let x = seul ? (W - (somme(R.reactifs) * S + 34 * (R.reactifs.length - 1))) / 2 : 20; const poser = (l, plus) => l.forEach((k, i) => { const b = bbox(k); place[k] = { ox: x + 0.7 * S - b.x0 * S, oy: cy - ((b.y0 + b.y1) / 2) * S }; x += largeurs(k) * S; if (i < l.length - 1) { plus.push([x + 17, cy]); x += 34; } });
     const plus = []; poser(R.reactifs, plus); const xa0 = x + 12; x += 150 - 12 + 12; poser(R.produits, plus); place.__ = { plus, xa0, xa1: xa0 + 100, cy };
   } else {
-    const nr = R.reactifs.length - 1, np = R.produits.length - 1, Sr = (W - 20 - 30 * nr) / somme(R.reactifs), Sp = (W - 20 - 30 * np) / somme(R.produits);
-    S = Math.min(34, Sr, Sp); const hr = Math.max(...R.reactifs.map(k => bbox(k).y1 - bbox(k).y0)), hp = Math.max(...R.produits.map(k => bbox(k).y1 - bbox(k).y0));
-    y0r = 70 + (hr * S) / 2 + 14; const yf = y0r + (hr * S) / 2 + 46; y0p = yf + 50 + (hp * S) / 2; H = y0p + (hp * S) / 2 + 48;
+    const nr = R.reactifs.length - 1, np = Math.max(0, R.produits.length - 1), Sr = (W - 20 - 30 * nr) / somme(R.reactifs), Sp = seul ? 99 : (W - 20 - 30 * np) / somme(R.produits);
+    S = Math.min(34, Sr, Sp); const hr = Math.max(...R.reactifs.map(k => bbox(k).y1 - bbox(k).y0)), hp = Math.max(0, ...R.produits.map(k => bbox(k).y1 - bbox(k).y0));
+    y0r = (seul ? 40 : 70) + (hr * S) / 2 + 14; const yf = y0r + (hr * S) / 2 + 46; y0p = yf + 50 + (hp * S) / 2; H = seul ? y0r + (hr * S) / 2 + 40 : y0p + (hp * S) / 2 + 48;
     const plus = []; const ligne = (l, cy) => { const tot = somme(l) * S + 30 * (l.length - 1); let x = (W - tot) / 2; l.forEach((k, i) => { const b = bbox(k); place[k] = { ox: x + 0.7 * S - b.x0 * S, oy: cy - ((b.y0 + b.y1) / 2) * S }; x += largeurs(k) * S; if (i < l.length - 1) { plus.push([x + 15, cy]); x += 30; } }); };
     ligne(R.reactifs, y0r); ligne(R.produits, y0p); place.__ = { plus, yf, cy: y0r };
   }
@@ -46,11 +47,11 @@ export function SceneReaction({ reaction, etroit = false, anim = true, liaisons 
     });
     m.atoms.forEach((p, i) => {
       const [x, y] = pt(k, i), o = p[3] || {}; if (!estLab(p) && !o.q) return;
-      const t = txt(p), fs = etroit ? 13 : 15;
-      el.push(<text key={`t${i}`} x={x} y={y + 5} textAnchor="middle" fontSize={fs} fontWeight="800" fill={NOIR} stroke="#fff" strokeWidth="4" paintOrder="stroke">{t}</text>);
+      const t = txt(p), fs = etroit ? 13 : 15; const sansLettre = p[0] === 'C' && !o.lab;
+      if (!sansLettre) el.push(<text key={`t${i}`} x={x} y={y + 5} textAnchor="middle" fontSize={fs} fontWeight="800" fill={NOIR} stroke="#fff" strokeWidth="4" paintOrder="stroke">{t}</text>);
       if (o.lp) anglesLP(m, i, o.lp).forEach((a, j) => { const r = o.pos === 'ion' ? (t.length > 1 ? 15 : 14) : 14, dx = o.pos === 'ion' && t.length > 1 ? 4 : 0, cx = x + dx + Math.cos((a * Math.PI) / 180) * r, cy = y + Math.sin((a * Math.PI) / 180) * r, tx = -Math.sin((a * Math.PI) / 180) * 4.2, ty = Math.cos((a * Math.PI) / 180) * 4.2;
         el.push(<line key={`l${i}${j}`} x1={cx - tx} y1={cy - ty} x2={cx + tx} y2={cy + ty} stroke={NOIR} strokeWidth="2.2" strokeLinecap="round"/>); });
-      if (o.q) { const cx = x + (t.length > 1 ? 18 : 14), cy = y - 15; el.push(<g key={`q${i}`}><circle cx={cx} cy={cy} r="6.5" fill="#fff" stroke={NOIR} strokeWidth="1.4"/><line x1={cx - 3.2} x2={cx + 3.2} y1={cy} y2={cy} stroke={NOIR} strokeWidth="1.6" strokeLinecap="round"/></g>); }
+      if (o.q) { const cx = x + (sansLettre ? 11 : t.length > 1 ? 18 : 14), cy = y - (sansLettre ? 12 : 15); el.push(<g key={`q${i}`}><circle cx={cx} cy={cy} r="6.5" fill="#fff" stroke={NOIR} strokeWidth="1.4"/><line x1={cx - 3.2} x2={cx + 3.2} y1={cy} y2={cy} stroke={NOIR} strokeWidth="1.6" strokeLinecap="round"/>{o.q > 0 && <line x1={cx} x2={cx} y1={cy - 3.2} y2={cy + 3.2} stroke={NOIR} strokeWidth="1.6" strokeLinecap="round"/>}</g>); }
     });
     return <g key={k}>{el}</g>;
   };
@@ -71,6 +72,8 @@ export function SceneReaction({ reaction, etroit = false, anim = true, liaisons 
       <polygon points={`${x2},${y2} ${x2 - ux * 10 - uy * 5},${y2 - uy * 10 + ux * 5} ${x2 - ux * 10 + uy * 5},${y2 - uy * 10 - ux * 5}`} fill={c}>{anim && <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin={`${delai + 0.9}s`} fill="freeze"/>}</polygon></g>;
   };
   const arcs = [];
+  const ext = ([k, i, dx = 0, dy = 0, j]) => { const [x, y] = pt(k, i); if (j === undefined) return [x + dx, y + dy]; const [x2, y2] = pt(k, j); return [(x + x2) / 2 + dx, (y + y2) / 2 + dy]; };
+  if (fleches && R.fleches) R.fleches.forEach((f, n) => { const [xa, ya] = ext(f.de), [xb, yb] = ext(f.a); arcs.push(fl(xa, ya, xb, yb, f.dc ?? -30, VIOLET, `g${n}`, 0.2 + 0.8 * n)); });
   if (fleches && (R.type === 'sub' || R.type === 'ab')) {
     const [kn, inn] = R.nuc, [xn, yn] = pt(kn, inn);
     if (R.type === 'sub') {
@@ -89,6 +92,6 @@ export function SceneReaction({ reaction, etroit = false, anim = true, liaisons 
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ background: '#f8fafc', display: 'block', width: '100%', maxWidth: etroit ? 380 : 760, margin: '0 auto', overflow: 'hidden' }}>
       {noms && <text x={14} y={24} fontSize={etroit ? 12.5 : 14} fontWeight="700" fill={GRIS}>{R.reactifs.map(k => M.MOLS[k].nom).join(' + ')}</text>}
       {R.reactifs.map(dessineMol)}{R.produits.map(dessineMol)}
-      {P.plus.map(([x, y], i) => sg(x, y, '+', `p${i}`))}{flecheCentre}{marques}{arcs}
+      {P.plus.map(([x, y], i) => sg(x, y, '+', `p${i}`))}{!seul && flecheCentre}{marques}{arcs}
     </svg>);
 }

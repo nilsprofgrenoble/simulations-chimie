@@ -1,6 +1,7 @@
 import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
 import * as M_CV from './chimieVerteModele.js';
 import * as M_TYR from './typeReactionModele.js';
+import * as M_ALC from './alcoolsModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
@@ -3739,6 +3740,35 @@ function genTyrProduit() {
     expl: <>m = {FM.nbf(th, 2)} × {R / 100} = <b>{FM.nbf(th * R / 100, 2)}{NB}g</b>.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['m(produit) = n × M(produit), avec n = m(réactif) / M(réactif).', 'm obtenue = m théorique × R / 100.'] };
+}
+function genAlcFormule() {
+  const a = tire(['propan2ol', 'pentanol', 'cyclohexanol', 'mbuoh']), A = M_ALC.ALCOOLS[a], Ma = Math.round(M_ALC.masseM(a) * 100) / 100, n0 = tire([0.05, 0.08, 0.10, 0.12, 0.15, 0.20]), m0 = Math.round(n0 * Ma * 100) / 100, fm = x => FM.nbf(x, 2), MH2O = 18.02;
+  const f = M_ALC.brute(M_ALC.formuleAlcene(a));
+  const intro = `On déshydrate ${fm(m0)}${NB}g de ${M_ALC.MOLS[a].nom} (${M_ALC.brute(M_ALC.MOLS[a].f)}, M = ${fm(Ma)}${NB}g/mol) en milieu acide (H₂SO₄), avec une transformation supposée totale. On ne distingue pas les stéréoisomères Z et E.`;
+  const opts = M_ALC.optsFormule(a), ordre = opts.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const q1 = { id: 'f0', type: 'qcm', q: <>Quelle est la <b>formule brute de l’alcène</b> formé ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(opts.indexOf(f)), aide: 'Alcène = alcool − H₂O.', expl: <>On retire H₂O à {M_ALC.brute(M_ALC.MOLS[a].f)} : <b>{f}</b>.</> };
+  const nn = [1, 2, 3, 0], ord2 = nn.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const q2 = { id: 'f1', type: 'qcm', q: <>Combien d’<b>alcènes de constitutions différentes</b> peut-on obtenir ?</>, options: ord2.map(i => String(nn[i])), bonne: ord2.indexOf(nn.indexOf(A.n)), aide: 'Les carbones voisins de celui qui porte OH sont-ils tous équivalents ?', expl: <>{A.n === 1 ? 'Un seul' : 'Deux'} : {A.why}.</> };
+  const q3 = { id: 'f2', type: 'num', q: <>Quelle <b>masse d’eau</b> se forme, en g ?</>, unite: 'g', vrai: n0 * MH2O, tolRel: 0.03, csMin: 2, aide: 'Une mole d’eau se forme par mole d’alcool : m(eau) = n × M(eau), avec M(eau) = 18,02 g/mol.',
+    pieges: [[m0, 'C’est la masse d’alcool : il faut calculer n(alcool) puis n × M(eau).']].filter(([x]) => Math.abs(x - n0 * MH2O) / (n0 * MH2O) > 0.025),
+    expl: <>n(alcool) = {fm(m0)} / {fm(Ma)} = {FM.nbf(n0, 2)}{NB}mol ; n(eau) = n ; m = {FM.nbf(n0, 2)} × 18,02 = <b>{FM.nbf(n0 * MH2O, 2)}{NB}g</b>.</> };
+  filtrer([q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Alcène = alcool − H₂O.', 'Plusieurs carbones voisins différents : plusieurs alcènes possibles.'] };
+}
+function genAlcMasse() {
+  const a = tire(['propan2ol', 'pentanol', 'cyclohexanol', 'mbuoh']), b = { propan2ol: 'propene', pentanol: 'pent2ene', cyclohexanol: 'cyclohexene', mbuoh: 'mbut2ene' }[a], Ma = Math.round(M_ALC.masseM(a) * 100) / 100, Mb = Math.round(M_ALC.masseM(b) * 100) / 100;
+  const n0 = tire([0.05, 0.08, 0.10, 0.12, 0.15, 0.20]), m0 = Math.round(n0 * Ma * 100) / 100, R = tire([55, 60, 65, 70, 75, 80]), th = m0 / Ma * Mb, fm = x => FM.nbf(x, 2);
+  const intro = `On déshydrate ${fm(m0)}${NB}g de ${M_ALC.MOLS[a].nom} (M = ${fm(Ma)}${NB}g/mol) en ${M_ALC.MOLS[b].nom} (M = ${fm(Mb)}${NB}g/mol) : alcool → alcène + H₂O (coefficients égaux à 1). Rendement de la synthèse : ${R}${NB}%.`;
+  const q1 = { id: 'm0', type: 'num', q: <>Quelle est la <b>masse théorique</b> d’alcène, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 3, aide: 'n(alcool) = m / M ; m(alcène) = n × M(alcène).',
+    pieges: [[m0 * Ma / Mb, 'Le rapport est inversé : M(alcène) au numérateur.']].filter(([x]) => Math.abs(x - th) / th > 0.025),
+    expl: <>m = {fm(m0)} × {fm(Mb)} / {fm(Ma)} = <b>{FM.nbf(th, 2)}{NB}g</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>Quelle masse d’alcène obtient-on avec ce rendement, en g ?</>, unite: 'g', vrai: th * R / 100, tolRel: 0.03, csMin: 3, aide: 'm obtenue = m théorique × R / 100.',
+    pieges: [[th, 'Il faut multiplier la masse théorique par R / 100.']].filter(([x]) => Math.abs(x - th * R / 100) / (th * R / 100) > 0.025),
+    expl: <>m = {FM.nbf(th, 2)} × {R / 100} = <b>{FM.nbf(th * R / 100, 2)}{NB}g</b>.</> };
+  const ops = ['il ne figure pas dans le bilan : c’est un catalyseur', 'il est consommé comme réactif', 'il est un produit de la réaction'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'm2', type: 'qcm', q: <>Que dire de l’acide sulfurique H₂SO₄ utilisé ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Figure-t-il dans le bilan ?', expl: <>H⁺ est consommé puis régénéré : l’acide est un catalyseur, absent du bilan.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['m(alcène) = n(alcool) × M(alcène) ; m obtenue = m théorique × R / 100.', 'Un catalyseur ne figure pas dans le bilan.'] };
 }
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
@@ -8353,6 +8383,8 @@ export const FAMILLES = [
   { id: 'cv-ua', groupe: 'Formules', titre: 'Chimie verte : calculer une utilisation atomique (première STL)', gen: genCvUA, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
   { id: 'cv-dechets', groupe: 'Formules', titre: 'Chimie verte : masse de réactifs et de déchets (première STL)', gen: genCvDechets, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
   { id: 'tyr-h2', groupe: 'Formules', titre: 'Hydrogénation : quantité et volume de dihydrogène (première STL)', gen: genTyrH2, domaine: 'Quel type de réaction, et où ça réagit ?' },
+  { id: 'alc-formule', groupe: 'Formules', titre: 'Déshydratation d’un alcool : formule, alcènes possibles et eau formée (première STL)', gen: genAlcFormule, domaine: 'Réactivité des alcools' },
+  { id: 'alc-masse', groupe: 'Formules', titre: 'Déshydratation d’un alcool : masse d’alcène et rendement (première STL)', gen: genAlcMasse, domaine: 'Réactivité des alcools' },
   { id: 'tyr-produit', groupe: 'Formules', titre: 'Hydrogénation : masse de produit et rendement (première STL)', gen: genTyrProduit, domaine: 'Quel type de réaction, et où ça réagit ?' },
   { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
