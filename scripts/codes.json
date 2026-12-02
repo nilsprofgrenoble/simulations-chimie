@@ -3505,5 +3505,17 @@
  "77:plausible:dop-val-profondeur": "VAL874",
  "77:plausible:dop-val-vide": "VAL875",
  "36:dop-prof": "REA300",
- "36:dop-bits": "REA301"
+ "36:dop-bits": "REA301",
+ "34:cap-sapp-tache.0": "SAPP811",
+ "34:cap-sapp-tache.1": "SAPP812",
+ "34:cap-sapp-capacite.0": "SAPP813",
+ "34:cap-sapp-capacite.1": "SAPP814",
+ "37:prevoir:cap-ana-tache": "ANA1522",
+ "37:prevoir:cap-ana-on": "ANA1523",
+ "37:prevoir:cap-ana-lambda": "ANA1524",
+ "37:prevoir:cap-ana-capacite": "ANA1525",
+ "77:plausible:cap-val-laser": "VAL876",
+ "77:plausible:cap-val-on": "VAL877",
+ "36:cap-diam": "REA302",
+ "36:cap-rap": "REA303"
 }
