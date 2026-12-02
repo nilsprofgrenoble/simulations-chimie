@@ -20,9 +20,9 @@ export const BONUS_MAX_PAR_CLASSE = 40;
 // aide : la marche à suivre (où cliquer), volontairement sans bouton « Y aller » : l'enseignant apprend ainsi où se trouve la fonction
 export const DEFIS = [
   { cle: 'compte', palier: 1, titre: 'Créer mon compte enseignant', aide: 'C’est fait : bienvenue !' },
-  { cle: 'voir_eleve', palier: 1, titre: 'Voir le site comme un élève', aide: '« Plus d’actions » (en haut à droite) → « Voir comme un élève ».' },
+  { cle: 'voir_eleve', palier: 1, titre: 'Voir le site comme un élève', aide: '« Mon compte et outils » (sous le choix de la classe) → « Voir comme un élève ».' },
   { cle: 'ouvrir_sim', palier: 1, titre: 'Ouvrir une simulation de mon niveau', aide: 'Depuis l’accueil du site, choisissez votre niveau puis une simulation : le bouton « Donner en devoir » apparaît en haut.' },
-  { cle: 'classe_creee', palier: 2, titre: 'Créer ma première classe', aide: '« Plus d’actions » → « Nouvelle classe » : un nom, un préfixe, un nombre d’élèves. Les comptes sont créés d’un coup.' },
+  { cle: 'classe_creee', palier: 2, titre: 'Créer ma première classe', aide: '« Mon compte et outils » → « Nouvelle classe » : un nom, un préfixe, un nombre d’élèves. Les comptes sont créés d’un coup.' },
   { cle: 'imprimer_fiches', palier: 2, titre: 'Imprimer les fiches de connexion', aide: 'Les fiches s’impriment juste après la création d’une classe ou l’ajout d’élèves, quand les mots de passe s’affichent (une seule fois) : bouton « Imprimer les fiches ». Si des élèves de vos classes se sont déjà connectés, ce défi est validé automatiquement.' },
   { cle: 'chapitre', palier: 2, titre: 'Choisir le chapitre en cours', aide: 'Onglet « Réglages » → « Chapitre en cours » : les élèves le voient en tête de leur entraînement.' },
   { cle: 'devoir_sim', palier: 3, titre: 'Donner un premier devoir de simulation', aide: 'Onglet « Devoirs » → « Nouveau devoir ».' },
