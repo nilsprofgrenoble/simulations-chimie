@@ -115,3 +115,5 @@
 .ab-pill-clair { background: #fff4de; color: #8a4b00; }
 @media (prefers-reduced-motion: reduce) { .ab-cap .ab-anim { display: none; } .ab-cap .ab-fixe { display: block; } }
 @media (max-width: 900px) { .ab-pieces { grid-template-columns: minmax(0, 1fr); } }
+
+.ab-lead-prof { margin: 12px 0 0; font: 600 15.5px/1.5 Inter, system-ui, sans-serif; color: #3d4d63; max-width: 46ch; }
