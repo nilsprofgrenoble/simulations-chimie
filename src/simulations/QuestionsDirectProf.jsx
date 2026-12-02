@@ -10,7 +10,7 @@ import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
-import { creerApiEssai, ELEVES_FICTIFS, questionsEssai } from "./directEssai";
+import { creerApiEssai, ELEVES_FICTIFS, CHAPITRE_ESSAI, IDENTIFIANTS_ESSAI } from "./directEssai";
 import { RubanEtapes, CarteAvantLancer, BandeauEssai } from "./DirectRuban";
 import { etapeDirect, marquerDejaLance } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
@@ -282,12 +282,13 @@ function FormQuestion({ onAjouter, occupe }) {
 
 // ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
 const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
-function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
+function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, limiteIds }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
   const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null);
-  const B = BANQUE_DIRECT[chap];
-  if (!B) return null;
+  const B0 = BANQUE_DIRECT[chap];
+  if (!B0) return null;
+  const B = limiteIds ? { ...B0, questions: B0.questions.filter(q => limiteIds.includes(q.id)) } : B0;   // séance d'essai : quelques questions seulement
   const deja = bq => dejaPresentes.has(bq.enonce);
   const capTheme = Object.fromEntries(B.capacites.map(c => [c[0], c[2]]));
   const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv) && (!genre || (genre === 'calcul') === (q.type === 'num')));
@@ -309,7 +310,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
       <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
         <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les questions avec calcul (<Pic n="abacus"/>, bordure orange) prennent plus de temps : filtrez « Qualitatives seulement » pour garder un rythme vif. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          {chapitres.length > 1 && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); setGenre(''); })} />}
+          {chapitres.length > 1 && !limiteIds && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); setGenre(''); })} />}
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Sous-thème
             <select value={theme} onChange={e => filtrer(() => setTheme(e.target.value))} style={champ} aria-label="Filtrer par sous-thème"><option value="">Tous les sous-thèmes</option>{B.themes.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           </label>
@@ -451,9 +452,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
   const basculerDonnee = q => agir(async () => { remplacer(await A.majQuestion(q.id, { donnee_visible: !q.donnee_visible })); });
   const remplacer = row => setQuestions(qs => qs.map(q => (q.id === row.id ? row : q)));
   const lancer = () => agir(async () => {
-    const s = await A.creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s);
-    if (essai) { const rows = []; for (const [i, q] of questionsEssai().entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 })); setQuestions(rows); }   // essai : trois questions prêtes à ouvrir
-    else { setQuestions([]); marquerDejaLance(); }
+    const s = await A.creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]);   // essai compris : l'étape « Choisir » se fait pour de vrai
+    if (!essai) marquerDejaLance();
   });
   const rechargerBrouillons = async () => { try { setBrouillons(await A.seancesPreparees(classeId)); } catch { /* liste conservée */ } };
   const preparer = () => agir(async () => {
@@ -596,7 +596,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
-      <BanqueDirect chapitreInitial={chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+      <BanqueDirect chapitreInitial={essai ? CHAPITRE_ESSAI : chapitre} limiteIds={essai ? IDENTIFIANTS_ESSAI : undefined} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
       {final && createPortal(
         <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>

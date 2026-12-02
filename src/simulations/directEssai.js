@@ -11,9 +11,11 @@ export const NB_ELEVES_ESSAI = 12;
 export const ELEVES_FICTIFS = Array.from({ length: NB_ELEVES_ESSAI }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `eleve${String(i + 1).padStart(2, '0')}` }));
 
 // Trois questions qualitatives faciles (banque 2GT), sans schéma ni calcul : de quoi parcourir tout le déroulé en 2 minutes.
-const IDENTIFIANTS_ESSAI = ['g2m-entite', 'g2m-molecule', 'ql-g2m-mole'];
+// L'enseignant les pioche lui-même à l'étape « Choisir » : la banque de l'essai est limitée à ces trois questions.
+export const CHAPITRE_ESSAI = '2gt-microscopique';
+export const IDENTIFIANTS_ESSAI = ['g2m-entite', 'g2m-molecule', 'ql-g2m-mole'];
 export const questionsEssai = () => {
-  const B = BANQUE_DIRECT['2gt-microscopique'];
+  const B = BANQUE_DIRECT[CHAPITRE_ESSAI];
   return IDENTIFIANTS_ESSAI.map(id => B.questions.find(q => q.id === id)).filter(Boolean).map(q => versQuestion(q));
 };
 
