@@ -3490,6 +3490,41 @@ function genResOeil() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['Le télescope sépare si α ≥ 1,22 λ / D ; l’œil, derrière, doit encore voir : G α ≥ ε.', 'À D égal, une longueur d’onde plus grande donne une moins bonne résolution.'] };
 }
+function genDopProf() {
+  const lam = tire([440, 450, 480, 500, 520, 550, 600, 650, 680, 700, 750]), n = tire([1.4, 1.45, 1.5, 1.6, 1.65]), lamM = lam / n, pp = lam / (4 * n), vn = String(n).replace('.', ',');
+  const intro = `Un laser de longueur d’onde λ = ${lam}${NB}nm dans le vide éclaire un disque optique dont le milieu transparent a pour indice n = ${vn}. Les creux sont gravés pour que les deux faisceaux réfléchis (plat et creux) soient en opposition de phase. Valeurs fictives.`;
+  const q1 = { id: 'd0', type: 'num', q: <>Quelle est la <b>longueur d’onde λm dans le milieu</b>, en nm ?</>, unite: 'nm', vrai: lamM, tolRel: 0.03, csMin: 2,
+    aide: 'Dans un milieu d’indice n, la longueur d’onde est divisée par n : λm = frac(λ|n).',
+    pieges: [[lam, 'C’est la longueur d’onde dans le vide : elle est plus courte dans le milieu.'], [lam * n, 'Il faut diviser par n, pas multiplier.']],
+    expl: <>λm = <Frac haut={<>{lam}</>} bas={<>{vn}</>} /> = <b>{FM.nbf(lamM, 0)}{NB}nm</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle <b>profondeur p</b> faut-il donner aux creux, en nm ?</>, unite: 'nm', vrai: pp, tolRel: 0.03, csMin: 2,
+    aide: 'La différence de chemin est 2p ; pour l’opposition de phase, 2p = λm / 2.',
+    pieges: [[lam / 4, 'Vous avez utilisé la longueur d’onde dans le vide : il faut λm = λ / n.'], [lamM / 2, 'Il faut 2p = λm / 2 : p = λm / 4, pas λm / 2.']],
+    expl: <>2p = λm / 2, donc p = λm / 4 = {FM.nbf(lamM, 0)} / 4 = <b>{FM.nbf(pp, 0)}{NB}nm</b>.</> };
+  const ops = ['interférence constructive : signal fort', 'interférence destructive : signal faible', 'aucune interférence'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'd2', type: 'qcm', q: <>Si l’on gravait des creux <b>deux fois plus profonds</b> (p = λm / 2), que se passerait-il au bord d’un creux ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Calculez la différence de chemin 2p et comparez-la à λm.',
+    expl: <>Avec p = λm / 2, la différence de chemin vaut 2p = λm : les faisceaux sont en phase, l’interférence est constructive et le signal reste fort.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Dans le milieu, λm = λ / n ; la différence de chemin des deux faisceaux est 2p.', 'Opposition de phase : 2p = λm / 2, donc p = λ / (4 n).'] };
+}
+function genDopBits() {
+  let niv, t, c;
+  do { niv = Array.from({ length: 7 }, () => (Math.random() < 0.5 ? 1 : 0)); t = niv.slice(1).filter((v, i) => v !== niv[i]).length; c = niv.reduce((a, b) => a + b, 0); } while (t < 2 || t > 4 || c === t || c === 6 - t || c === 0);
+  const z = 6 - t, mots = niv.map(v => (v ? 'creux' : 'plat')).join(', ');
+  const intro = `Un spot laser lit une piste de sept cases successives, de gauche à droite : ${mots}. Entre deux cases voisines, le détecteur lit un bit « 1 » si le niveau change (le spot est sur un bord, interférence destructive), et « 0 » sinon. Cela fait 6 bits.`;
+  const q1 = { id: 'b0', type: 'num', q: <>Combien de bits « 1 » lit-on ?</>, unite: '', vrai: t, tolRel: 0.02, csMin: 1,
+    aide: 'Comptez les passages d’un plat à un creux et d’un creux à un plat.',
+    pieges: [[c, 'Vous avez compté les cases creux : un bit 1 correspond à un changement de niveau.'], [z, 'C’est le nombre de bits « 0 » : cherchez les changements de niveau.']],
+    expl: <>Il y a <b>{t}</b> changements de niveau dans {mots}, donc {t} bits « 1 ».</> };
+  const q2 = { id: 'b1', type: 'num', q: <>Combien de bits « 0 » lit-on ?</>, unite: '', vrai: z, tolRel: 0.02, csMin: 1,
+    aide: 'Il y a 6 bits en tout : retirez les bits « 1 ».',
+    pieges: [[t, 'C’est le nombre de bits « 1 » : retirez-les des 6 bits.'], [c, 'Vous avez compté les cases creux : ce n’est pas le nombre de bits « 0 ».']],
+    expl: <>6 bits − {t} bits « 1 » = <b>{z}</b> bits « 0 ».</> };
+  const q3 = { id: 'b2', type: 'qcm', q: <>Le signal reçu est <b>faible</b> quand le spot est :</>, options: ['sur un bord de creux', 'entièrement sur un plat', 'entièrement sur un creux'], bonne: 0, aide: 'Il faut deux faisceaux qui interfèrent de façon destructive.',
+    expl: <>Sur un bord, une moitié du faisceau est réfléchie sur un plat et l’autre au fond d’un creux : l’interférence destructive donne un signal faible.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Un bit « 1 » correspond à un changement de niveau (bord de creux) ; un bit « 0 » à l’absence de changement.', 'Le signal faible vient de l’interférence destructive des deux faisceaux au bord d’un creux.'] };
+}
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
   const intro = `Un afficheur à cristaux liquides est éclairé par l’arrière. L’axe de son polariseur est à ${th}° (angle mesuré depuis la verticale) et celui de son analyseur à ${A}°. Sans tension, la cellule de cristal liquide fait tourner la direction de polarisation de 90°.`;
@@ -8091,6 +8126,8 @@ export const FAMILLES = [
   { id: 'pol-malus', groupe: 'Formules', titre: 'Loi de Malus : intensité transmise par un analyseur (pour aller plus loin, terminale STL)', gen: genPolMalus, domaine: 'Polariseur et analyseur' },
   { id: 'lcd-pixel', groupe: 'Formules', titre: 'Afficheur à cristaux liquides : un point clair ou sombre (terminale STL)', gen: genLcdPixel, domaine: 'Afficheur à cristaux liquides' },
   { id: 'lcd-seg', groupe: 'Formules', titre: 'Afficheur à cristaux liquides : segments sous tension (terminale STL)', gen: genLcdSeg, domaine: 'Afficheur à cristaux liquides' },
+  { id: 'dop-prof', groupe: 'Formules', titre: 'Disque optique : longueur d’onde dans le milieu et profondeur d’un creux (terminale STL)', gen: genDopProf, domaine: 'Lire un disque optique' },
+  { id: 'dop-bits', groupe: 'Formules', titre: 'Disque optique : lire des bits sur une piste (terminale STL)', gen: genDopBits, domaine: 'Lire un disque optique' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

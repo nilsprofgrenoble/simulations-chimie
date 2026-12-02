@@ -3493,5 +3493,17 @@
  "77:plausible:lcd-val-sans": "VAL872",
  "77:plausible:lcd-val-lampe": "VAL873",
  "36:lcd-pixel": "REA298",
- "36:lcd-seg": "REA299"
+ "36:lcd-seg": "REA299",
+ "34:dop-sapp-profondeur.0": "SAPP807",
+ "34:dop-sapp-profondeur.1": "SAPP808",
+ "34:dop-sapp-retard.0": "SAPP809",
+ "34:dop-sapp-retard.1": "SAPP810",
+ "37:prevoir:dop-ana-stockage": "ANA1518",
+ "37:prevoir:dop-ana-retard": "ANA1519",
+ "37:prevoir:dop-ana-destructive": "ANA1520",
+ "37:prevoir:dop-ana-longueur": "ANA1521",
+ "77:plausible:dop-val-profondeur": "VAL874",
+ "77:plausible:dop-val-vide": "VAL875",
+ "36:dop-prof": "REA300",
+ "36:dop-bits": "REA301"
 }
