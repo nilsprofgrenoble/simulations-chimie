@@ -28,11 +28,10 @@ function QrCode({ code, taille }) {
   return <div aria-label="QR code pour rejoindre la séance" role="img" style={{ width: taille, height: taille, flex: 'none', background: '#fff' }} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
-// Plein écran à projeter : le code en très grand
-function CodeEnGrand({ code, nb, onFermer }) {
-  useEffect(() => { const f = e => { if (e.key === 'Escape') onFermer(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [onFermer]);
-  return createPortal(
-    <div data-code-grand role="dialog" aria-modal="true" aria-label="Code de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100002, background: '#fff', color: '#0f172a', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'clamp(12px, 3vh, 36px)', padding: 24, boxSizing: 'border-box', textAlign: 'center' }}>
+// Le code en très grand (adresse, code, QR code, élèves arrivés) : premier écran de la projection, ou plein écran seul
+export function CodeContenu({ code, nb }) {
+  return (
+    <div data-code-grand-contenu style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 'clamp(12px, 3vh, 36px)', flex: 1 }}>
       <div style={{ fontSize: 'clamp(22px, 3vw, 44px)', fontWeight: 700, color: GRIS }}>Sur ton téléphone, va sur</div>
       <div style={{ fontSize: 'clamp(30px, 5vw, 76px)', fontWeight: 900, color: ACCENT }}>{ADRESSE_REJOINDRE}</div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(20px, 5vw, 80px)', flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -43,6 +42,15 @@ function CodeEnGrand({ code, nb, onFermer }) {
         <QrCode code={code} taille="clamp(180px, 26vh, 320px)" />
       </div>
       <div style={{ fontSize: 'clamp(18px, 2vw, 30px)', color: GRIS }}>{nb === 0 ? 'En attente des élèves…' : `${nb} élève${nb > 1 ? 's' : ''} sans compte connecté${nb > 1 ? 's' : ''}`}</div>
+    </div>);
+}
+
+// Plein écran à projeter : le code en très grand
+function CodeEnGrand({ code, nb, onFermer }) {
+  useEffect(() => { const f = e => { if (e.key === 'Escape') onFermer(); }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [onFermer]);
+  return createPortal(
+    <div data-code-grand role="dialog" aria-modal="true" aria-label="Code de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100002, background: '#fff', color: '#0f172a', display: 'flex', flexDirection: 'column', padding: 24, boxSizing: 'border-box' }}>
+      <CodeContenu code={code} nb={nb} />
       <button type="button" onClick={onFermer} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>Fermer (Échap)</button>
     </div>, document.body);
 }

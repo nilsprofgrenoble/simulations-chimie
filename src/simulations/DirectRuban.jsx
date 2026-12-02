@@ -48,7 +48,7 @@ export function BarreAction({ q, rang, total, nbRep, nbEleves, suivante, action,
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
-        <button type="button" data-projeter-barre onClick={onProjeter} style={styleBouton(false, ACCENT)}><Pic n="eye"/>Projeter</button>
+        <button type="button" data-projeter-barre onClick={onProjeter} style={styleBouton(false, ACCENT)}><Pic n="projector"/>Au tableau</button>
         <button type="button" data-action-principale onClick={action.fn} disabled={occupe} style={{ ...styleBouton(true, action.couleur), fontSize: 17, padding: '12px 22px' }}>{action.lib}</button>
       </div>
     </div>);
@@ -65,7 +65,7 @@ export function CarteAvantLancer({ onEssai, occupe }) {
       {fait && <div style={{ fontSize: 14.5 }}>{coche} : vous avez déjà fait le tour avec la séance fictive.</div>}
       <ul style={{ margin: 0, paddingLeft: 20, color: KIT.txt, fontSize: 14.5, lineHeight: 1.6 }}>
         <li>Les élèves répondent <b>sur leur téléphone ou ordinateur, connectés avec l’identifiant que vous leur remettez</b> (onglet « Élèves » : « Imprimer les fiches » donne identifiants et QR codes ; deux minutes en début de cours).</li>
-        <li>Vous gardez <b>cet écran</b> (qui a répondu, nominativement) et vous <b>projetez</b> la question avec le bouton « Projeter » : la projection est anonyme.</li>
+        <li>Vous gardez <b>cet écran</b> (qui a répondu, nominativement) et vous <b>projetez</b> la question avec le bouton « Passer au tableau » : la projection est anonyme.</li>
         <li>Une séance se déroule en quatre temps : <b>Lancer, Choisir, Questions</b> (pour chacune : ouvrir, fermer les réponses, corriger) et <b>Terminer</b>.</li>
       </ul>
       <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(!fait, ACCENT)}>{fait ? 'Refaire l’essai' : 'Essayer sans élèves (2 minutes)'}</button></div>

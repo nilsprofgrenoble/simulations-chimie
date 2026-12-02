@@ -13,14 +13,14 @@ import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI, questionsEssai } from "./directEssai";
 import { selectionExpress, NB_EXPRESS } from "./directExpress";
-import { RubanEtapes, CarteAvantLancer, BarreAction } from "./DirectRuban";
+import { CarteAvantLancer, BarreAction } from "./DirectRuban";
 import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
 import { SceneEssai } from "./EssaiScene";
-import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
+import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
-  seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite } from "./direct";
-import { CarteCode, BadgeCode } from "./CodeDirect";
+  seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, codeLisible } from "./direct";
+import { CarteCode, BadgeCode, CodeContenu } from "./CodeDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « QUESTIONS EN DIRECT » du suivi professeur (supabase/26-questions-direct.sql).
@@ -132,7 +132,7 @@ function ChoixProjection({ q, colonne }) {
 
 // ── Projection : plein écran, anonyme ──
 // `integre` : la même projection, posée dans la page (écran d'essai, ramené à l'échelle) ; `sansCommandes` : les boutons sont ailleurs (téléphone).
-function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur, onDonnee, code, integre, sansCommandes }) {
+function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, avancer, secondaire, onPrec, onSuiv, minuteur, onDonnee, code, integre, sansCommandes, diapoCode }) {
   const [masque, setMasque] = useState(false), [maintenant, setMaintenant] = useState(() => Date.now());
   const { duree, debut, auto, onFin, reglage } = minuteur;
   const actif = q.etat === 'ouverte' && duree > 0 && !!debut;
@@ -161,6 +161,9 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
   const ecran = (
     <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Projection de la question" data-projection={integre ? 'integree' : 'plein-ecran'} style={{ ...(integre ? { position: 'relative', height: '100%' } : { position: 'fixed', inset: 0, zIndex: 100000 }), background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}>
+      {/* Premier écran de la séance avec code : le code en grand, le temps que la classe le tape */}
+      {diapoCode && <CodeContenu code={diapoCode.code} nb={diapoCode.nb} />}
+      {!diapoCode && <>
       {code && <><BadgeCode code={code} /><div aria-hidden="true" style={{ height: 30, flex: 'none' }} /></>}
       {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, calc(1.8 * var(--pw, 1vw)), 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
       {restant !== null && (
@@ -190,14 +193,15 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
       {resultats && q.type === 'num' && <div style={{ fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>}
       {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
       {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(17px, min(calc(2.4 * var(--pw, 1vw)), calc(3.5 * var(--ph, 1vh))), 32px)', lineHeight: 1.35, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 16px) 22px' }}><CorrectionDirect t={q.explication} /></div>}
+      </>}
       {sansCommandes ? null : masque
         ? <button type="button" onClick={() => setMasque(false)} aria-label="Afficher les commandes" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 3001, ...styleBouton(false, GRIS), opacity: 0.6, padding: '6px 12px' }}>⋯</button>
         : (
           <div data-commandes-projection style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 'auto', padding: '10px 0 6px', borderTop: '1px solid #e2e8f0', position: 'sticky', bottom: 0, background: '#fff', zIndex: 2 }}>
             <button type="button" onClick={onPrec} disabled={!onPrec} aria-label="Question précédente (flèche gauche)" style={styleBouton(false, GRIS)}>←</button>
-            <span style={{ fontWeight: 800, color: GRIS }}>Question {index + 1} / {total}</span>
+            <span style={{ fontWeight: 800, color: GRIS }}>{diapoCode ? 'Code de la séance' : `Question ${index + 1} / ${total}`}</span>
             {avancer && <button type="button" data-action-principale={integre ? true : undefined} className={integre ? 'essai-a-cliquer' : undefined} onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '10px 22px' }}>{avancer.lib}</button>}
-            {reglage}
+            {!diapoCode && reglage}
             {onDonnee && q.donnee && q.etat !== 'corrigee' && <button type="button" onClick={onDonnee} disabled={occupe} style={styleBouton(!!q.donnee_visible, ACCENT)}>{q.donnee_visible ? 'Masquer la formule (F)' : 'Montrer la formule (F)'}</button>}
             {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
             <button type="button" onClick={onSuiv} disabled={!onSuiv} aria-label="Question suivante sans changer d’état" style={styleBouton(false, GRIS)}>→</button>
@@ -417,7 +421,7 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
         <b style={{ fontSize: 17 }}>{repondus.length} / {eleves.length} ont répondu</b>
         {onDonnee && q.donnee && q.etat !== 'corrigee' && <button type="button" onClick={onDonnee} disabled={occupe} style={styleBouton(!!q.donnee_visible, ACCENT)}>{q.donnee_visible ? 'Masquer la formule aux élèves' : 'Montrer la formule aux élèves'}</button>}
-        <small style={{ color: '#b45309', fontWeight: 700 }}>Écran du professeur : ne pas projeter cette page (utilisez « Projeter »)</small>
+        <small style={{ color: '#b45309', fontWeight: 700 }}>Écran du professeur : ne pas projeter cette page (utilisez « Au tableau »)</small>
       </div>
       {q.type === 'qcm' ? <div style={{ margin: '10px 0' }}><Histo q={q} comptes={repartitionQcm(reponses, q.choix.length)} total={repondus.length} marquer /></div>
         : <div style={{ margin: '10px 0' }}><PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer /></div>}
@@ -432,11 +436,35 @@ const MEMO_CHAPITRE = 'direct-chapitre';   // chapitre choisi à l'essai : propo
 // Pendant l'essai, les boutons flottants (« Un problème ? », « Calculatrice ») cacheraient le téléphone et le tableau
 const STYLE_ESSAI = '[data-signaler],[data-calculatrice-bouton]{display:none!important}@keyframes essaiHalo{0%,100%{box-shadow:0 0 0 0 rgba(21,128,61,.55)}50%{box-shadow:0 0 0 10px rgba(21,128,61,0)}}.essai-a-cliquer:not(:disabled){animation:essaiHalo 1.6s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.essai-a-cliquer{animation:none!important}}';
 
+// Séance lancée, pas encore commencée : une seule action, passer au tableau
+function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
+  return (
+    <section data-carte-tableau style={{ margin: '10px 0', padding: 'clamp(16px, 3vw, 24px)', background: 'linear-gradient(160deg, #eaf2fb 0%, #ffffff 70%)', border: `2px solid ${ACCENT}`, borderRadius: 20, display: 'grid', gap: 14 }}>
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <span aria-hidden="true" style={{ flex: 'none', width: 56, height: 56, borderRadius: 16, background: '#fff', border: `1px solid ${KIT.bord}`, color: ACCENT, display: 'grid', placeItems: 'center' }}><Pic n="projector" t={34} /></span>
+        <div>
+          <div style={{ fontSize: 13.5, color: GRIS, fontWeight: 700 }}><Pic n="pin" />{titre}</div>
+          <h3 style={{ margin: '2px 0 0', fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(20px, 3vw, 25px)', color: '#0c1a2e' }}>Votre séance est prête&nbsp;: passez au tableau</h3>
+        </div>
+      </div>
+      <ol style={{ margin: 0, paddingLeft: 22, fontSize: 15, lineHeight: 1.6, color: KIT.txt }}>
+        {code
+          ? <li>Le <b>code s’affiche en grand</b>{classeNom ? ` (pour les élèves sans identifiant ; ceux de « ${classeNom} » se connectent comme d’habitude)` : ''}. Vos élèves le tapent sur leur téléphone.</li>
+          : <li>Vos élèves de « {classeNom} » se connectent avec leur identifiant.</li>}
+        <li>Quand la classe est prête, <b>ouvrez la question 1</b>&nbsp;: tout se pilote ensuite depuis le tableau, avec les boutons sous la question.</li>
+      </ol>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" data-passer-tableau onClick={onTableau} disabled={occupe} style={{ ...styleBouton(true, ACCENT), fontSize: 18, padding: '14px 28px', borderRadius: 14, display: 'inline-flex', alignItems: 'center', gap: 10 }}><Pic n="projector" t={24} style={{ '--ia': '#ffc857' }} />Passer au tableau</button>
+        {code && <span data-code-resume style={{ fontSize: 15, color: GRIS }}>Code <b style={{ color: '#0f172a', fontSize: 19, letterSpacing: '0.05em' }}>{codeLisible(code)}</b> · {nb === 0 ? 'aucun élève encore' : `${nb} élève${nb > 1 ? 's' : ''} arrivé${nb > 1 ? 's' : ''}`}</span>}
+      </div>
+    </section>);
+}
+
 function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs }) {
   const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
-  const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
+  const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false), [diapoCode, setDiapoCode] = useState(false);
   const [essaiFini, setEssaiFini] = useState(false);   // essai mené jusqu'au bout : message de félicitations à la place du lancement
   const [final, setFinal] = useState(null);   // écran de fin : classement projeté une fois la séance terminée
   const [brouillons, setBrouillons] = useState([]), [apercus, setApercus] = useState(() => new Set());
@@ -671,6 +699,9 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaireBarre = cq?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(cq, 'ouverte') } : null;
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
+  const pasCommence = !brouillon && questions.length > 0 && questions.every(x => x.etat === 'prete');
+  // « Passer au tableau » : la projection s'ouvre sur le code (séance avec code), puis la question 1 ; sans code, directement la question 1
+  const passerAuTableau = () => { setFocusId(questions[0].id); setDiapoCode(codeActif); setProjection(true); };
   const minuteurObj = q => ({ duree, auto, debut: depart.qid === q.id ? depart.debut : 0, onFin: () => { if (q.etat === 'ouverte') changer(q, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> });
   if (essai) {
     const qs = focus || cq;
@@ -691,12 +722,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   return (
     <div data-direct>
       {essai && <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />}
-      {/* Le code d'abord : c'est la première chose à projeter */}
-      {codeActif && seance.code && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
-      {!brouillon && !essai && <RubanEtapes etape={etapeDirect(seance, questions)} sansAide={!!point} />}
-      {point && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setProjection(true); }} occupe={occupe} />}
-      {essai && point && <ConseilEssai etat={cq.etat} derniere={!sv} />}
-      {!essai && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+      {!brouillon && <style>{'[data-signaler],[data-calculatrice-bouton]{display:none!important}'}</style>}
+      {/* Séance lancée, rien d'ouvert encore : une seule chose à faire, passer au tableau (le code d'abord, puis la question 1) */}
+      {pasCommence && <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={invites.length} classeNom={sansClasse ? null : classe.nom} onTableau={passerAuTableau} occupe={occupe} />}
+      {codeActif && seance.code && !pasCommence && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
+      {point && !pasCommence && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setDiapoCode(false); setProjection(true); }} occupe={occupe} />}
+      {brouillon && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         {brouillon
           ? <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <input aria-label="Nom de la séance" defaultValue={seance.titre} maxLength={80} onBlur={e => { const v = e.target.value.trim(); if (v && v !== seance.titre) reglerSeance({ titre: v }); }} style={{ ...champ, fontWeight: 800, fontSize: 16 }} />
@@ -709,17 +740,11 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
                 <button type="button" onClick={quitterBrouillon} disabled={occupe} style={styleBouton(false, GRIS)}>Enregistrer et fermer</button>
                 <button type="button" data-lancer-brouillon onClick={() => lancerBrouillon(seance)} disabled={occupe || !questions.length} style={styleBouton(true, VERT)}>Lancer la séance</button>
               </>
-            : <>
-                <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
-                <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
-              </>}
+            : null}
         </span>
       </div>}
       {brouillon && <p data-mode-preparation style={{ margin: '8px 0 0', padding: '8px 12px', background: '#fef3c7', borderRadius: 10, fontSize: 14, color: '#78350f' }}><b>Séance en préparation</b> : les élèves ne la voient pas. Tout est enregistré automatiquement ; relisez chaque question avec « Voir la réponse et le corrigé », puis lancez la séance en classe.</p>}
       {!brouillon && !essai && !sansClasse && !codeActif && <p style={{ margin: '6px 0 0', fontSize: 13.5 }}><button type="button" data-ajouter-code onClick={ajouterCode} disabled={occupe} style={stylePetitBouton(false, ACCENT)}>Des élèves sans identifiant ? Ajouter un code</button></p>}
-      {!brouillon && !essai && <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>{sansClasse ? 'Les élèves qui ont tapé le code voient la question dès que vous l’ouvrez.' : `Les élèves de « ${classe.nom} » connectés${codeActif ? ' et ceux qui ont tapé le code' : ''} voient la question dès que vous l’ouvrez.`} Une question corrigée ne peut plus changer.</p>}
-      {!brouillon && !essai && <p data-astuce-telephone style={{ margin: '4px 0 0', color: GRIS, fontSize: 13.5 }}><b>Astuce :</b> ouvrez cette page sur votre téléphone (même compte) : vous y voyez en direct <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez aussi y ouvrir, fermer et corriger.</p>}
-      {!brouillon && !essai && <div style={{ margin: '8px 0 0' }}><ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /></div>}
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
 
       <ol style={{ listStyle: 'none', padding: 0, margin: '12px 0', display: 'grid', gap: 8 }}>
@@ -739,10 +764,6 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
                   <button type="button" onClick={() => deplacer(q, -1)} disabled={occupe || i === 0 || questions[i - 1]?.etat !== 'prete'} aria-label="Monter la question" style={stylePetitBouton(false, GRIS)}>↑</button>
                   <button type="button" onClick={() => deplacer(q, 1)} disabled={occupe || i === questions.length - 1} aria-label="Descendre la question" style={stylePetitBouton(false, GRIS)}>↓</button>
                 </>}
-                {!brouillon && !essai && q.etat === 'prete' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Ouvrir aux élèves</button>}
-                {!brouillon && !essai && q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
-                {!brouillon && !essai && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
-                {!brouillon && !essai && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
                 {q.etat !== 'prete' && focus?.id !== q.id && !essai && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
                 {q.etat === 'prete' && !essai && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>
@@ -758,6 +779,22 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <BanqueDirect chapitreInitial={expressFait ? chapExpress : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
         <FormQuestion onAjouter={ajouter} occupe={occupe} />
       </details>}
+      {!brouillon && (
+        <section data-fin-seance style={{ margin: '18px 0 0', padding: '14px 16px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#fff', display: 'grid', gap: 10 }}>
+          <b style={{ fontSize: 15.5 }}>Fin de la séance</b>
+          <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
+            <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
+          </span>
+          <details data-aide-seance>
+            <summary style={{ cursor: 'pointer', fontWeight: 700, color: ACCENT, fontSize: 14 }}>Conseils pendant la séance</summary>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 20, color: GRIS, fontSize: 13.5, lineHeight: 1.55 }}>
+              <li>{sansClasse ? 'Les élèves qui ont tapé le code voient la question dès que vous l’ouvrez.' : `Les élèves de « ${classe.nom} » connectés${codeActif ? ' et ceux qui ont tapé le code' : ''} voient la question dès que vous l’ouvrez.`} Une question corrigée ne peut plus changer.</li>
+              <li data-astuce-telephone>Ouvrez aussi cette page sur votre téléphone (même compte)&nbsp;: vous y voyez <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez y ouvrir, fermer et corriger.</li>
+              <li>Au tableau&nbsp;: flèche → ou espace pour l’étape suivante (une télécommande de présentation marche aussi), C pour masquer les boutons, Échap pour revenir ici. Le minuteur se règle sous la question.</li>
+            </ul>
+          </details>
+        </section>)}
       {final && createPortal(
         <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
           <div style={{ maxWidth: 900, width: '100%', margin: '0 auto' }}>
@@ -769,7 +806,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>
         </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
-      {projection && focus && <Projection onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeActif ? seance.code : null} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
+      {projection && focus && <Projection diapoCode={diapoCode && codeActif ? { code: seance.code, nb: invites.length } : null} onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={tous.length} code={codeActif ? seance.code : null} onFermer={() => { setProjection(false); setDiapoCode(false); }} occupe={occupe} avancer={diapoCode && codeActif ? { lib: focus.etat === 'prete' ? `Ouvrir la question ${idx + 1}` : `Revenir à la question ${idx + 1}`, couleur: focus.etat === 'prete' ? VERT : ACCENT, fn: () => { setDiapoCode(false); if (focus.etat === 'prete') changer(focus, 'ouverte'); } } : avancer} secondaire={diapoCode ? null : secondaire} onPrec={diapoCode ? null : precedente ? () => setFocusId(precedente.id) : codeActif ? () => setDiapoCode(true) : null} onSuiv={diapoCode ? () => setDiapoCode(false) : suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
     </div>);
 }
 
