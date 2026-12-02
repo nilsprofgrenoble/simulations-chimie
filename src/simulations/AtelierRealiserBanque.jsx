@@ -3384,6 +3384,44 @@ function genFibDebit() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Δt = frac(L n(c) (n(c) − n(g))|c n(g)), proportionnel à L.', 'D(max) ≈ 1 / Δt : plus la fibre est longue, plus le débit maximal baisse.'] };
 }
+function genMirFocale() {
+  const R = tire([24, 32, 36, 44, 48, 56, 64, 72]), f = R / 2, th = tire([4, 6, 8, 9, 12]), D = tire([8, 10, 12]);
+  const intro = `Un miroir sphérique concave a un rayon de courbure R = ${R} cm et un diamètre de ${D} cm. Il est pointé vers un astre lointain, de diamètre apparent θ = ${th} mrad.`;
+  const am = f * 10 * th / 1000;
+  const q1 = { id: 'm0', type: 'num', q: <>Quelle est la <b>distance focale</b> f′ du miroir, en cm (3 chiffres significatifs) ?</>, unite: 'cm', vrai: f, tolRel: 0.02, csMin: 3,
+    aide: 'Le foyer F est au milieu de CS : f′ = frac(R|2).',
+    pieges: [[R, 'C’est le rayon de courbure : le foyer est au milieu de CS, donc f′ = R / 2.'], [2 * R, 'Vous avez doublé au lieu de diviser par 2 : f′ = R / 2.']],
+    expl: <>f′ = <Frac haut={<>R</>} bas={<>2</>} /> = <Frac haut={<>{R}</>} bas={<>2</>} /> = <b>{FM.nbf(f, 1)}{NB}cm</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>À quelle <b>distance du sommet</b> se forme l’image de l’astre, en cm (3 chiffres significatifs) ?</>, unite: 'cm', vrai: f, tolRel: 0.02, csMin: 3,
+    aide: 'Un objet à l’infini a son image dans le plan focal : SA′ = f′.',
+    pieges: [[R, 'C’est la position de l’image d’un objet placé en C : pour un objet à l’infini, l’image est au foyer.'], [f / 10, 'Il y a une erreur de puissance de 10 : la distance est en cm.']],
+    expl: <>Pour un objet à l’infini, l’image se forme au foyer : SA′ = f′ = <b>{FM.nbf(f, 1)}{NB}cm</b>.</> };
+  const q3 = { id: 'm2', type: 'num', q: <>Quelle est la <b>taille de l’image</b> de l’astre, en mm (2 chiffres significatifs) ?</>, unite: 'mm', vrai: am, tolRel: 0.04, csMin: 2,
+    aide: 'A′B′ = f′ × θ, avec θ en rad (1 mrad = 10⁻³ rad) et f′ en mm.',
+    pieges: [[am * 1000, 'Vous avez gardé θ en mrad : il faut le convertir en radians (÷ 1 000).'], [am / 10, 'Vous avez gardé f′ en cm : il faut la convertir en mm avant de multiplier.']],
+    expl: <>A′B′ = f′ θ = {FM.nbf(f * 10, 0)} mm × {th} × 10⁻³ = <b>{FM.nbf(am, 2)}{NB}mm</b>.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Le foyer d’un miroir concave est au milieu de CS : f′ = R / 2.', 'L’image d’un objet à l’infini se forme dans le plan focal : A′B′ = f′ θ.'] };
+}
+function genMirPlan() {
+  const w = tire([24, 36, 48, 60]), d = tire([40, 50, 60, 80]), e = tire([250, 300, 350]), L = tire([100, 120, 150, 180]);
+  const champ = w * (e + d) / d / 100, wMin = L * d / (e + d);
+  const intro = `Un observateur dont les yeux sont à ${d} cm d’un miroir plan se tient devant un mur opposé situé à ${e} cm du miroir (le mur est derrière l’observateur). Le miroir mesure ${w} cm de large.`;
+  const q1 = { id: 'p0', type: 'num', q: <>Quelle est la <b>distance</b> entre l’œil de l’observateur et l’image de son œil, en cm (3 chiffres significatifs) ?</>, unite: 'cm', vrai: 2 * d, tolRel: 0.02, csMin: 2,
+    aide: 'L’image est le symétrique de l’objet : elle est à la même distance du miroir, de l’autre côté.',
+    pieges: [[d, 'C’est la distance de l’œil au miroir : l’image est aussi à d derrière le miroir, donc EE′ = 2 d.'], [d + e, 'Le mur n’intervient pas dans la distance entre l’œil et son image.']],
+    expl: <>EE′ = 2 d = 2 × {d} = <b>{2 * d}{NB}cm</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Quelle <b>largeur de mur</b> l’observateur voit-il dans le miroir, en m (3 chiffres significatifs) ?</>, unite: 'm', vrai: champ, tolRel: 0.03, csMin: 3,
+    aide: 'Largeur vue = frac(w (e + d)|d), avec w, e et d dans la même unité.',
+    pieges: [[w * e / d / 100, 'Vous avez pris e au lieu de e + d : l’image de l’œil est à d derrière le miroir, donc à e + d du mur.'], [w * (e - d) / d / 100, 'Le mur est du même côté que l’observateur : la distance utile est celle de l’image de l’œil au mur, e + d, et non e − d.']],
+    expl: <>L = <Frac haut={<>w (e + d)</>} bas={<>d</>} /> = <Frac haut={<>{w} × {e + d}</>} bas={<>{d}</>} /> = <b>{FM.nbf(champ * 100, 0)}{NB}cm</b>, soit {FM.nbf(champ, 2)} m.</> };
+  const q3 = { id: 'p2', type: 'num', q: <>Quelle <b>largeur de miroir</b> faut-il pour voir {FM.nbf(L / 100, 2)} m de mur, en cm (2 chiffres significatifs) ?</>, unite: 'cm', vrai: wMin, tolRel: 0.04, csMin: 2,
+    aide: 'On isole w dans L = frac(w (e + d)|d) : w = frac(L d|e + d).',
+    pieges: [[L * (e + d) / d, 'Vous avez inversé le rapport : w = L d / (e + d).'], [L * d / e, 'Il faut diviser par e + d, non par e.']],
+    expl: <>w = <Frac haut={<>L d</>} bas={<>e + d</>} /> = <Frac haut={<>{L} × {d}</>} bas={<>{e + d}</>} /> = <b>{FM.nbf(wMin, 0)}{NB}cm</b>.</> };
+  filtrer([q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['L’image d’un objet par un miroir plan est son symétrique : virtuelle, à la même distance derrière le miroir.', 'Largeur de mur vue = frac(w (e + d)|d).'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7908,6 +7946,8 @@ export const FAMILLES = [
   { id: 'por-selectivite', groupe: 'Formules', titre: 'Sélectivité : bande passante, station voisine et facteur de qualité maximal (terminale STL)', gen: genPorSelectivite, domaine: 'Porteuse et sélection d’une station' },
   { id: 'fib-ouverture', groupe: 'Formules', titre: 'Fibre optique : ouverture numérique, angle d’acceptance et angle limite (terminale STL)', gen: genFibOuverture, domaine: 'Fibre optique : guidage et élargissement temporel' },
   { id: 'fib-debit', groupe: 'Formules', titre: 'Fibre optique : élargissement des impulsions, débit maximal et longueur limite (terminale STL)', gen: genFibDebit, domaine: 'Fibre optique : guidage et élargissement temporel' },
+  { id: 'mir-focale', groupe: 'Formules', titre: 'Miroir concave : distance focale, position et taille de l’image d’un astre (terminale STL)', gen: genMirFocale, domaine: 'Miroirs plan et sphérique concave' },
+  { id: 'mir-plan', groupe: 'Formules', titre: 'Miroir plan : image de l’œil, champ de vision et largeur du miroir (terminale STL)', gen: genMirPlan, domaine: 'Miroirs plan et sphérique concave' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

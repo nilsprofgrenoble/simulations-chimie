@@ -20,6 +20,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  341: { svg: 'Un objet devant un miroir sphérique concave', curseurN: 0, sansExploration: false },
   340: { svg: 'Coupe d’une fibre', curseurN: 0 },
   339: { svg: 'Cinq stations', curseurN: 2 },
   338: { svg: 'Un fichier de', curseurN: 0 },
