@@ -50,7 +50,7 @@ function Curseur({ id, label, min, max, step, val, onChange, fmt }) {
 // ---------- scène, spectre et commandes ----------
 function PanneauMono({ cfg, onEvent, complet = false, vFixe, onVals, spectreSeul = false }) {
   const [kind, setKind] = useState(cfg.kind ?? 'modes'), [L, setL] = useState(cfg.L ?? 60), [T, setT] = useState(cfg.T ?? M.REGLAGES.T), [cid, setCid] = useState(cfg.c ?? 'moyenne');
-  const [n, setN] = useState(cfg.n ?? 1), [p, setP] = useState(cfg.p ?? 0.5), [rep, setRep] = useState(false);
+  const [n, setN] = useState(cfg.n ?? 1), [p, setP] = useState(cfg.p ?? 0.5), [rep, setRep] = useState(true);
   const racine = useRef(null), etroit = useEtroit(racine, 560), lec = useLecture(1e6, true);
   const ctl = complet ? { n: true, L: true, T: true, c: true, p: true } : (cfg.ctl || {}), kd = complet ? kind : (cfg.kind ?? 'modes');
   const mu = M.CORDES.find(c => c.id === cid).mu, v = vFixe ?? M.celerite(T, mu), Lm = L / 100, f1 = M.f1De(Lm, v), fn = n * f1;

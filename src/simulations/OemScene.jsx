@@ -58,8 +58,8 @@ export function SceneOem({ logL = -6.3, n = 1, t = 0, etroit = false, partie = '
       {crochet(xb, lamPx / n, wy + 56, lab || 'λ')}
       {[(wx0 + xi) / 2, (xi + wx1) / 2].map((x, i) => <g key={i}><line x1={x} x2={x} y1={yc - A - 8} y2={yc + A + 8} stroke="#94a3b8" strokeDasharray="3 3"/><circle cx={x} cy={yOnde(x)} r="8" fill="#fde047" stroke="#0f172a" strokeWidth="2.2"/></g>)}
       {etroit
-        ? <g><text x={(wx0 + wx1) / 2} y={wy + wh - 52} textAnchor="middle" fontSize="13" fill="#475569">les deux points oscillent au même rythme :</text><text x={(wx0 + wx1) / 2} y={wy + wh - 34} textAnchor="middle" fontSize="13" fill="#475569">la fréquence ne change pas</text></g>
-        : <text x={(wx0 + wx1) / 2} y={wy + wh - 30} textAnchor="middle" fontSize="13" fill="#475569">les deux points oscillent au même rythme : la fréquence ne change pas</text>}
+        ? <g><text x={(wx0 + wx1) / 2} y={wy + wh - 52} textAnchor="middle" fontSize="13" fill="#475569" paintOrder="stroke" stroke="#eef3f8" strokeWidth="6">les deux points oscillent au même rythme :</text><text x={(wx0 + wx1) / 2} y={wy + wh - 34} textAnchor="middle" fontSize="13" fill="#475569" paintOrder="stroke" stroke="#eef3f8" strokeWidth="6">la fréquence ne change pas</text></g>
+        : <text x={(wx0 + wx1) / 2} y={wy + wh - 30} textAnchor="middle" fontSize="13" fill="#475569" paintOrder="stroke" stroke="#eef3f8" strokeWidth="6">les deux points oscillent au même rythme : la fréquence ne change pas</text>}
     </g>);
   const H = partie === 'spectre' ? (etroit ? 372 : g.hs) : partie === 'milieu' ? wh + 16 : g.H;
   const vy = partie === 'milieu' ? -wy + 8 : 0;
