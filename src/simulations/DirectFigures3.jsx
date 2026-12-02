@@ -84,4 +84,58 @@ function SolubiliteNh4cl() {
     </Cadre>);
 }
 
-export const DESSINS_3 = { 'pile-zn-ag': PileZnAg, 'reservoir-regulation': ReservoirRegulation, 'looping-chariot': LoopingChariot, 'evaporateur-bilan': EvaporateurBilan, 'solubilite-nh4cl': SolubiliteNh4cl };
+// ── Goutte d'huile dans l'eau (loi de Stokes) ───────────────────────────────
+function StokesGoutte() {
+  return (
+    <Cadre hauteur={250} titre="Une goutte d’huile de rayon 5,0 micromètres et de masse volumique 900 kilogrammes par mètre cube, dans de l’eau de masse volumique 1 000 kilogrammes par mètre cube et de viscosité 1,0×10⁻³ pascal-seconde. La vitesse de la goutte est inconnue.">
+      <rect x="30" y="20" width="380" height="210" rx="10" fill={EAU} stroke={MUR} strokeWidth="3" />
+      <circle cx="120" cy="125" r="34" fill="#fde68a" stroke="#a16207" strokeWidth="3" /><Texte x={120} y={108} gras taille={14}>huile</Texte>
+      <line x1="120" y1="125" x2="154" y2="125" stroke={COTE} strokeWidth="2.5" /><Texte x={122} y={178} c={COTE} gras taille={14}>r = 5,0 µm</Texte>
+      <Texte x={190} y={70} anchor="start" gras taille={14}>goutte : ρ = 900 kg·m⁻³</Texte>
+      <Texte x={190} y={110} anchor="start" gras taille={14}>eau : ρ = 1 000 kg·m⁻³</Texte>
+      <Texte x={190} y={134} anchor="start" gras taille={14}>η = 1,0×10⁻³ Pa·s</Texte>
+      <Texte x={190} y={186} anchor="start" gras taille={15} c={COTE}>vitesse de la goutte : v = ?</Texte>
+    </Cadre>);
+}
+
+// ── Coalescence de huit gouttes ──────────────────────────────────────────────
+function Coalescence8() {
+  const g = [0, 1, 2, 3].flatMap(i => [[40 + 40 * i, 80], [40 + 40 * i, 120]]);
+  return (
+    <Cadre hauteur={230} titre="Huit gouttes identiques de diamètre 2,0 micromètres fusionnent en une seule goutte, dont le diamètre est inconnu. Le volume total d’huile est conservé.">
+      {g.map(([x, y], k) => <circle key={k} cx={x} cy={y} r="18" fill="#fde68a" stroke="#a16207" strokeWidth="2.5" />)}
+      <Texte x={95} y={196} gras taille={14}>8 gouttes, d = 2,0 µm</Texte>
+      <Fleche x1={192} y1={110} x2={262} y2={110} c={COTE} /><Texte x={227} y={94} c={COTE} gras taille={14}>fusion</Texte>
+      <circle cx="355" cy="110" r="36" fill="#fde68a" stroke="#a16207" strokeWidth="3" />
+      <Texte x={355} y={196} gras taille={14}>1 goutte, d = ?</Texte>
+    </Cadre>);
+}
+
+// ── Film humide / film sec ───────────────────────────────────────────────────
+function FilmHumideSec() {
+  return (
+    <Cadre hauteur={256} titre="Un film de peinture humide d’épaisseur 120 micromètres posé sur un support. Après séchage, le film sec a une épaisseur inconnue. L’extrait sec volumique du produit est de 45 %.">
+      <rect x="30" y="170" width="380" height="30" fill="#cbd5e1" stroke={MUR} strokeWidth="3" /><Texte x={220} y={191} c={GRIS} taille={14}>support</Texte>
+      <rect x="40" y="95" width="150" height="75" fill="#bfdbfe" stroke={BLEU} strokeWidth="3" /><Texte x={115} y={138} gras taille={14}>film humide</Texte>
+      <Fleche x1={22} y1={96} x2={22} y2={168} double /><Texte x={30} y={70} anchor="start" gras taille={14} c={COTE}>120 µm</Texte>
+      <Fleche x1={205} y1={132} x2={250} y2={132} c={COTE} /><Texte x={228} y={118} c={COTE} gras taille={14}>séchage</Texte>
+      <rect x="265" y="134" width="150" height="36" fill="#bfdbfe" stroke={BLEU} strokeWidth="3" /><Texte x={340} y={122} gras taille={14}>film sec</Texte><Texte x={220} y={246} c={GRIS} taille={13}>schéma non à l’échelle</Texte>
+      <Texte x={340} y={230} gras taille={14} c={COTE}>épaisseur sèche : ?</Texte>
+      <Texte x={115} y={230} gras taille={14}>extrait sec volumique 45 %</Texte>
+    </Cadre>);
+}
+
+// ── Source ponctuelle : deux distances ───────────────────────────────────────
+function SourceDistance() {
+  return (
+    <Cadre hauteur={230} titre="Une source ponctuelle émet dans toutes les directions. On compare deux positions de l’observateur : l’une à la distance d de la source, l’autre à la distance 2d. Les rayons divergent en s’éloignant.">
+      {[-10, -5, 0, 5, 10].map(a => { const r = a * Math.PI / 180; return <line key={a} x1="50" y1="90" x2={50 + 360 * Math.cos(r)} y2={90 + 360 * Math.sin(r)} stroke="#fbbf24" strokeWidth="2" opacity="0.7" />; })}
+      <circle cx="50" cy="90" r="12" fill="#f59e0b" stroke={MUR} strokeWidth="3" /><Texte x={50} y={126} gras taille={14}>source</Texte>
+      <line x1="200" y1="62" x2="200" y2="118" stroke={MUR} strokeWidth="5" /><line x1="350" y1="62" x2="350" y2="118" stroke={MUR} strokeWidth="5" />
+      <Texte x={200} y={50} gras taille={14}>position 1</Texte><Texte x={350} y={50} gras taille={14}>position 2</Texte>
+      <Fleche x1={52} y1={170} x2={198} y2={170} double /><Texte x={125} y={162} gras c={COTE}>d</Texte>
+      <Fleche x1={52} y1={208} x2={348} y2={208} double /><Texte x={200} y={200} gras c={COTE}>2d</Texte>
+    </Cadre>);
+}
+
+export const DESSINS_3 = { 'pile-zn-ag': PileZnAg, 'reservoir-regulation': ReservoirRegulation, 'looping-chariot': LoopingChariot, 'evaporateur-bilan': EvaporateurBilan, 'solubilite-nh4cl': SolubiliteNh4cl, 'stokes-goutte': StokesGoutte, 'coalescence-8': Coalescence8, 'film-humide-sec': FilmHumideSec, 'source-distance': SourceDistance };
