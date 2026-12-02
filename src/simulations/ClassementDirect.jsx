@@ -4,7 +4,7 @@ import { Pic, Emo } from '../Pictos';
 import { medaille } from '../classement';
 
 // Élève sans compte (séance avec code, supabase/51) : son numéro, « Élève 7 »
-const nomClassement = l => (l.numero ? { texte: `Élève ${l.numero}`, icone: '🙂' } : l.adj === null || l.adj === undefined ? { texte: 'Élève anonyme', icone: '🙂' } : pseudo(l.adj, l.nom));
+const nomClassement = l => (l.numero ? { texte: `Élève ${l.numero}`, pic: 'user' } : l.adj === null || l.adj === undefined ? { texte: 'Élève anonyme', pic: 'user' } : pseudo(l.adj, l.nom));
 
 export function ClassementDirect({ lignes, gros = false, titre = 'Le top 5 de la séance' }) {
   if (!lignes?.length) return null;
@@ -18,7 +18,7 @@ export function ClassementDirect({ lignes, gros = false, titre = 'Le top 5 de la
           return (
             <li key={l.rang} style={{ display: 'flex', alignItems: 'center', gap: gros ? 18 : 10, fontSize: gros ? 'clamp(22px, 3vw, 40px)' : 15.5, fontWeight: l.rang <= 3 ? 800 : 600, background: l.rang === 1 ? '#fef3c7' : '#f1f5f9', borderRadius: 12, padding: gros ? '10px 20px' : '6px 12px' }}>
               <span aria-label={`Rang ${l.rang}`} style={{ width: gros ? 64 : 28, textAlign: 'center' }}>{medaille(l.rang) ? <Pic n="medal" t={gros ? 44 : 24} style={{ '--ia': medaille(l.rang).couleur }}/> : l.rang}</span>
-              <span style={{ flex: 1 }}><Emo e={n.icone}/>{n.texte}</span>
+              <span style={{ flex: 1 }}>{n.pic ? <Pic n={n.pic}/> : <Emo e={n.icone}/>}{n.texte}</span>
               <span style={{ color: '#475569', fontWeight: 600, textAlign: 'right' }}>{l.nb_justes} / {l.nb_questions}{typeof l.temps === 'number' && l.temps > 0 && <span style={{ display: 'block', fontSize: gros ? '0.62em' : 12.5, fontWeight: 500 }}><Pic n="stopwatch"/> {String(Math.round(l.temps * 10) / 10).replace('.', ',')} s</span>}</span>
             </li>);
         })}

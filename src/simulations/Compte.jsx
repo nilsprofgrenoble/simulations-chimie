@@ -11,6 +11,7 @@ import { BoutonMail } from "../contact";
 import { ACCENT, TEXTE, TEXTE2, LAME } from "../theme";
 import { Pic } from "../Pictos";
 import { InscriptionProf, BienvenueProf, INSCRIPTION_PROF_VISIBLE } from "./InscriptionProf";
+import { premiereSeanceDemandee } from "./directEtapes";
 
 const ROSE = '#0b4f94';
 
@@ -52,7 +53,7 @@ function ContactEnseignant() {
   );
 }
 
-function Connexion() {
+function Connexion({ sansInscription = false }) {
   // Les fiches imprimées ont un QR code qui ouvre cette page avec l'identifiant déjà rempli (?id=…) : il ne reste que le mot de passe
   const idUrl = (() => { try { const v = new URLSearchParams(window.location.search).get('id') || ''; return /^[A-Za-z0-9._@-]{1,64}$/.test(v) ? v : ''; } catch { return ''; } })();
   const [id, setId] = useState(idUrl), [mdp, setMdp] = useState(''), [garder, setGarder] = useState(false);
@@ -69,8 +70,8 @@ function Connexion() {
         <section style={{ background: '#0b4f94', borderRadius: 28, padding: 26, textAlign: 'left' }} aria-labelledby="titre-connexion">
           <h2 id="titre-connexion" style={{ margin: '0 0 14px', fontSize: 26, fontWeight: 800, color: '#ffffff', fontFamily: "'Outfit', sans-serif" }}>Me connecter</h2>
           <form onSubmit={valider} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <label style={{ fontSize: 14, fontWeight: 700, color: '#ffffff' }}>Identifiant <span style={{ fontWeight: 500, color: '#d3e3f6' }}>(donné par ton professeur)</span>
-              <input value={id} onChange={e => setId(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="tstl1-07" autoFocus={!idUrl} style={{ ...champ, marginTop: 4 }} aria-label="Identifiant" />
+            <label style={{ fontSize: 14, fontWeight: 700, color: '#ffffff' }}>{sansInscription ? 'Adresse académique' : <>Identifiant <span style={{ fontWeight: 500, color: '#d3e3f6' }}>(donné par ton professeur)</span></>}
+              <input value={id} onChange={e => setId(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder={sansInscription ? "prenom.nom@ac-grenoble.fr" : "tstl1-07"} autoFocus={!idUrl && !sansInscription} style={{ ...champ, marginTop: 4 }} aria-label="Identifiant" />
             </label>
             <label style={{ fontSize: 14, fontWeight: 700, color: '#ffffff' }}>Mot de passe
               <input type="password" value={mdp} onChange={e => setMdp(e.target.value)} autoComplete="current-password" autoFocus={!!idUrl} style={{ ...champ, marginTop: 4 }} aria-label="Mot de passe" />
@@ -80,13 +81,13 @@ function Connexion() {
               <span>Rester connecté sur cet appareil <b>(appareil personnel uniquement, jamais sur un ordinateur partagé du lycée)</b></span>
             </label>
             {msg && <div role="alert" style={{ color: '#ffd9d9', fontSize: 14, fontWeight: 700 }}><Pic n="ko"/>{msg}</div>}
-            <div style={{ fontSize: 13, color: '#d3e3f6' }}>Mot de passe oublié ? Demande à ton professeur : il peut t’en donner un nouveau en quelques secondes.</div>
+            <div style={{ fontSize: 13, color: '#d3e3f6' }}>{sansInscription ? 'Mot de passe oublié ? Remplissez le formulaire de création ci-dessus : vous recevrez un lien pour en choisir un nouveau.' : 'Mot de passe oublié ? Demande à ton professeur : il peut t’en donner un nouveau en quelques secondes.'}</div>
             <button type="submit" disabled={inactif} style={{ padding: '14px 22px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 16, fontFamily: 'inherit', color: inactif ? '#e3edf8' : '#3a2500',
               background: inactif ? '#5f88b5' : '#f5a31a', cursor: inactif ? 'default' : 'pointer' }}>{attente ? 'Connexion…' : 'Me connecter'}</button>
           </form>
         </section>
 
-        <section style={LAME} aria-labelledby="titre-pourquoi">
+        {!sansInscription && <section style={LAME} aria-labelledby="titre-pourquoi">
           <h2 id="titre-pourquoi" style={{ margin: '0 0 6px', fontSize: 21, fontWeight: 800, color: TEXTE, fontFamily: "'Outfit', sans-serif" }}>Gardez la trace de tout ce que vous réussissez</h2>
           <p style={{ margin: '0 0 10px', fontSize: 14.5, color: TEXTE2, lineHeight: 1.6 }}>
             Avec un compte, ta progression te suit d’un ordinateur à l’autre (chez toi, au lycée). Tu n’as pas besoin de compte pour t’entraîner :
@@ -97,17 +98,17 @@ function Connexion() {
             <li><span aria-hidden="true"><Pic n="tree"/></span> <b>Des paliers par compétence</b> : de Découverte à Expert·e</li>
             <li><span aria-hidden="true"><Pic n="medal"/></span> <b>Des niveaux et des badges</b> : 20 niveaux, de Novice à Légende éternelle de la paillasse</li>
           </ul>
-        </section>
+        </section>}
       </div>
 
-      {INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}
+      {sansInscription ? null : INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}
 
-      <section style={{ ...LAME, fontSize: 13, color: TEXTE2, lineHeight: 1.65 }} aria-labelledby="titre-donnees">
+      {!sansInscription && <section style={{ ...LAME, fontSize: 13, color: TEXTE2, lineHeight: 1.65 }} aria-labelledby="titre-donnees">
         <h2 id="titre-donnees" style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: TEXTE, fontFamily: "'Outfit', sans-serif" }}>Ce qui est enregistré quand tu es connecté·e</h2>
         Pour chaque exercice : la date, le temps passé actif sur la page, le nombre de fois où tu as cliqué sur « Corriger », le nombre de corrections consultées et si tu as réussi.
         Pour les défis des simulations : la même chose (essais = clics sur « Vérifier », solutions consultées, réussite). Sur le reste des simulations : seulement le temps passé, par simulation et par mode (parcours guidé, exploration libre, défi). Rien d’autre : ni ton nom, ni ton adresse, ni ce que tu écris dans les réponses.
         Ces données sont visibles de toi et de ton professeur, servent à t’aider à progresser, ne sont pas notées, et sont supprimées à la fin de l’année scolaire.
-      </section>
+      </section>}
     </div>
   );
 }
@@ -230,13 +231,22 @@ function ReglagesEleve({ sess }) {
 
 export function SimulationCompte({ naviguer }) {
   const sess = useSession();
+  const depuisEssai = INSCRIPTION_PROF_VISIBLE && premiereSeanceDemandee();
   return (
     <div style={{ ...(sess?.profil && !estEleve(sess) ? cardStyle : {}), maxWidth: sess?.profil ? 900 : 940, margin: '0 auto' }}>
       {!sess?.profil && getLienAuth() && <BienvenueProf />}
-      {!sess?.profil && <Connexion />}
+      {/* Venu de l'essai des questions en direct : la création du compte enseignant passe en premier */}
+      {!sess?.profil && depuisEssai && <div style={{ display: 'grid', gap: 20, marginBottom: 20 }}><InscriptionProf depuisEssai /><h2 style={{ margin: '6px 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà un compte enseignant ? Connectez-vous</h2></div>}
+      {!sess?.profil && <Connexion sansInscription={depuisEssai} />}
       {estEleve(sess) && <MesResultats naviguer={naviguer} reglages={<ReglagesEleve sess={sess} />} />}
       {estProf(sess) && (
         <>
+          {depuisEssai && (
+            <div data-compte-pret style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px', padding: '14px 16px', background: '#f0fdf4', border: '2px solid #86efac', borderRadius: 16 }}>
+              <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: 14, background: '#fff', color: '#0b4f94', display: 'grid', placeItems: 'center' }}><Pic n="qr" t={30}/></span>
+              <span style={{ flex: '1 1 240px', fontSize: 15, lineHeight: 1.5 }}><b>Votre compte est prêt.</b> Choisissez un chapitre et lancez votre séance : vos élèves rejoignent avec le code, sans compte.</span>
+              <button type="button" data-premiere-seance onClick={() => naviguer(40)} style={{ ...styleBouton(true, '#15803d'), fontSize: 16, padding: '11px 20px' }}>Préparer ma séance</button>
+            </div>)}
           <p style={{ fontSize: 15, color: KIT.txt }}>Connecté : <b>{sess.profil.nom}</b> (professeur)</p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button onClick={() => naviguer(40)} style={styleBouton(true, ROSE)}><Pic n="bars"/>Mes classes</button>

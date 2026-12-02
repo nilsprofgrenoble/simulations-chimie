@@ -1,6 +1,6 @@
 // Test de la séance d'essai des questions en direct : node src/simulations/directEssai.test.mjs
 import assert from 'node:assert/strict';
-import { creerApiEssai, questionsEssai, ELEVES_FICTIFS, NB_ELEVES_ESSAI, elevesFictifs, TAILLES_CLASSE_ESSAI } from './directEssai.js';
+import { creerApiEssai, questionsEssai, ELEVES_FICTIFS, NB_ELEVES_ESSAI, elevesFictifs } from './directEssai.js';
 import { etapeDirect, pointDeSeance, consigneBarre, ETAPES_DIRECT } from './directEtapes.js';
 
 // les trois questions d'essai existent, sont des QCM sans schéma et ont une bonne réponse valide
@@ -55,7 +55,6 @@ assert.equal(ELEVES_FICTIFS.length, NB_ELEVES_ESSAI);
 api.arreter();
 
 // taille de classe réglable : 36 élèves répondent tous, les pseudos du classement restent dans les listes du site (156 adjectifs, 164 noms)
-assert.deepEqual(TAILLES_CLASSE_ESSAI, [12, 24, 30, 36]);
 assert.equal(NB_ELEVES_ESSAI, 30);
 assert.equal(elevesFictifs(36).length, 36); assert.equal(new Set(elevesFictifs(36).map(e => e.identifiant)).size, 36);
 const grande = creerApiEssai({ alea: () => 0.3, nb: 36 });

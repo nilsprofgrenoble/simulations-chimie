@@ -7,9 +7,9 @@
 import { BANQUE_DIRECT, versQuestion } from './directBanque.js';
 import { estJuste } from './directCalculs.js';
 
-// Taille de la classe fictive : par défaut une vraie classe (30) ; l'enseignant la règle avant de lancer (un enseignant de 36 élèves doit retrouver sa situation)
+// Taille de la classe fictive : une vraie classe (30)
 export const NB_ELEVES_ESSAI = 30;
-export const TAILLES_CLASSE_ESSAI = [12, 24, 30, 36];
+
 export const elevesFictifs = (n = NB_ELEVES_ESSAI) => Array.from({ length: n }, (_, i) => ({ user_id: `essai-${i + 1}`, identifiant: `eleve${String(i + 1).padStart(2, '0')}` }));
 export const ELEVES_FICTIFS = elevesFictifs();
 

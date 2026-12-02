@@ -11,9 +11,10 @@ import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
-import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI } from "./directEssai";
+import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI, questionsEssai } from "./directEssai";
 import { selectionExpress, NB_EXPRESS } from "./directExpress";
-import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction, BravoEssai } from "./DirectRuban";
+import { RubanEtapes, CarteAvantLancer, BarreAction } from "./DirectRuban";
+import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
 import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
@@ -525,6 +526,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     if (!essai) marquerDejaLance();
     setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null); setExpressFait(true);
   });
+  // Essai : trois questions faciles, déjà prêtes ; la séance démarre aussitôt
+  const commencerEssai = () => agir(async () => {
+    const s = await A.creerSeance(classeId, 'Séance d’essai', false, false); const rows = [];
+    for (const [i, q] of questionsEssai().entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 }));
+    setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null);
+  });
   const rechargerBrouillons = async () => { try { setBrouillons(await A.seancesPreparees(classeId)); } catch { /* liste conservée */ } };
   const preparer = () => agir(async () => {
     if (!essai) noterEvenement('direct_prepare');
@@ -572,41 +579,58 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const supprimer = q => { if (!window.confirm('Supprimer cette question ?')) return; agir(async () => { await A.supprimerQuestion(q.id); setQuestions(qs => qs.filter(x => x.id !== q.id)); }); };
 
   if (seance === undefined) return <p style={{ color: GRIS }}>Chargement…</p>;
-  if (!seance) {
+  if (!seance && essai) {
+    // Essai : un accueil (ce qui va se passer, un bouton), puis à la fin le bravo et le chemin vers une vraie séance
+    if (essaiFini) return <FinEssai prof={publicEssai ? publicEssai.prof : true} nbExpress={NB_EXPRESS} onVraie={publicEssai ? publicEssai.versVraie : () => onEssai(false)} libVraie={publicEssai?.libVraie || 'Préparer ma vraie séance'} onRefaire={() => setEssaiFini(false)} />;
     return (
       <>
-      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} nb={nbFictifs} />}
-      {essai && <RubanEtapes etape={essaiFini ? ETAPES_FINIES : 0} sansAide={essaiFini} />}
-      {essai && essaiFini && <BravoEssai onVraie={() => onEssai(false)} onRefaire={() => setEssaiFini(false)} libelle={publicEssai?.libVraie} texte={publicEssai?.texteBravo} />}
-      {!(essai && essaiFini) && (
-    <div data-express style={{ display: 'grid', gap: 8, padding: 12, background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 14 }}>
-      <b style={{ fontSize: 16 }}>Séance express en un clic</b>
-      <span style={{ color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Choisissez votre chapitre : {NB_EXPRESS} questions variées (une par point du programme, de la plus facile à la plus difficile) sont prêtes à ouvrir. Vous pourrez les modifier ensuite.</span>
-      <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
-      <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer la séance express ({NB_EXPRESS} questions)</button>
-    </div>
-      )}
-      {!essai && !sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} />}
-      {!(essai && essaiFini) && <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
-        <b style={{ fontSize: 17 }}>{essai ? 'Séance d’essai avec des élèves fictifs' : sansClasse ? 'Séance avec code, sans compte élève' : `Poser des questions en direct à « ${classe.nom} »`}</b>
-        {sansClasse
-          ? <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une. Au lancement, un <b>code à 6 chiffres</b> s’affiche : les élèves le tapent sur <b>paillasse-virtuelle.fr/direct</b> et répondent, sans compte ni mot de passe. Ils apparaissent comme « Élève 1 », « Élève 2 »… : aucun nom n’est demandé, et tout est effacé une heure après la séance. Sans compte, pas d’étoiles ni de bilan personnel : pour cela, créez une classe.</p>
-          : <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Les élèves se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours).</p>}
-        {!essai && !sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, lineHeight: 1.45, cursor: 'pointer' }}>
+        {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
+        <AccueilEssai nbQuestions={questionsEssai().length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
+      </>);
+  }
+  if (!seance) {
+    const B = BANQUE_DIRECT[chapExpress];
+    const nbChoisies = B ? Math.min(NB_EXPRESS, B.questions.length) : 0;
+    return (
+      <>
+      {!sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} />}
+      <section data-express style={{ display: 'grid', gap: 14, maxWidth: 760, padding: 'clamp(14px, 2.6vw, 22px)', background: '#fff', border: `2px solid ${ACCENT}`, borderRadius: 18 }}>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+          <span aria-hidden="true" style={{ flex: 'none', width: 52, height: 52, borderRadius: 15, background: '#eaf2fb', color: ACCENT, display: 'grid', placeItems: 'center' }}><Pic n={sansClasse ? 'qr' : 'direct'} t={32} /></span>
+          <div>
+            <h3 style={{ margin: 0, fontFamily: "'Outfit', sans-serif", fontSize: 21, color: '#0c1a2e' }}>{sansClasse ? 'Séance avec code' : `Séance avec « ${classe.nom} »`}</h3>
+            <p style={{ margin: '2px 0 0', fontSize: 14.5, color: GRIS, lineHeight: 1.45 }}>{sansClasse ? 'Vos élèves rejoignent avec un code à 6 chiffres, sans compte ni mot de passe.' : 'Vos élèves répondent connectés avec leur identifiant.'}</p>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gap: 6 }}>
+          <b style={{ fontSize: 15 }}>Choisissez le chapitre</b>
+          <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
+          <span data-express-explication style={{ color: GRIS, fontSize: 14, lineHeight: 1.45 }}>{nbChoisies < (B?.questions.length || 0) ? `Nous retenons ${nbChoisies} de ces questions` : `Les ${nbChoisies} questions sont retenues`}, une par point du programme, de la plus facile à la plus difficile. Vous pourrez en retirer ou en ajouter.</span>
+        </div>
+        {!sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, lineHeight: 1.45, cursor: 'pointer' }}>
           <input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, accentColor: ACCENT, flex: 'none' }} />
           <span><b>Ouvrir aussi avec un code</b> : les élèves qui n’ont pas leur identifiant rejoignent sans compte (« Élève 7 », sans étoiles ni bilan).</span>
         </label>}
-        {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
-        <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Ou composez-la vous-même. Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer maintenant</button>
-          {!essai && <button type="button" data-preparer onClick={preparer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Préparer sans lancer</button>}
+        <div style={{ display: 'grid', gap: 6 }}>
+          <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur || !nbChoisies} style={{ ...styleBouton(true, ACCENT), fontSize: 17, padding: '13px 22px', borderRadius: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Pic n="play" />Lancer la séance ({nbChoisies} questions)</button>
+          {sansClasse && <span style={{ fontSize: 13.5, color: GRIS, textAlign: 'center' }}>Le code s’affiche dès le lancement : projetez-le, vos élèves le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
         </div>
-        {!essai && <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions (avec leur corrigé) depuis chez vous, puis vous la lancez en classe en un clic.</p>}
-      </div>}
-      {!essai && <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />}
-      {!essai && !sansClasse && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} />}
+        <details data-composer style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 10 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Ou composer la séance moi-même</summary>
+          <div data-direct style={{ display: 'grid', gap: 10, marginTop: 10 }}>
+            <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14 }}>Vous partez d’une séance vide et vous piochez dans la banque, ou vous écrivez vos questions (QCM ou réponse numérique).</p>
+            <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Lancer une séance vide</button>
+              <button type="button" data-preparer onClick={preparer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Préparer sans lancer</button>
+            </div>
+            <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions depuis chez vous, puis vous la lancez en classe en un clic.</p>
+          </div>
+        </details>
+      </section>
+      <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
+      {!sansClasse && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} />}
       </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
@@ -632,10 +656,13 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
   return (
     <div data-direct>
-      {essai && <BandeauEssai onQuitter={() => onEssai(false)} libelle={publicEssai?.libQuitter} nb={nbFictifs} />}
-      {!brouillon && <RubanEtapes etape={etapeDirect(seance, questions)} sansAide={!!point} />}
+      {essai && <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />}
+      {/* Le code d'abord : c'est la première chose à projeter */}
+      {codeActif && seance.code && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
+      {!brouillon && !essai && <RubanEtapes etape={etapeDirect(seance, questions)} sansAide={!!point} />}
       {point && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setProjection(true); }} occupe={occupe} />}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+      {essai && point && <ConseilEssai etat={cq.etat} derniere={!sv} />}
+      {!essai && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         {brouillon
           ? <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <input aria-label="Nom de la séance" defaultValue={seance.titre} maxLength={80} onBlur={e => { const v = e.target.value.trim(); if (v && v !== seance.titre) reglerSeance({ titre: v }); }} style={{ ...champ, fontWeight: 800, fontSize: 16 }} />
@@ -653,13 +680,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
                 <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
               </>}
         </span>
-      </div>
+      </div>}
       {brouillon && <p data-mode-preparation style={{ margin: '8px 0 0', padding: '8px 12px', background: '#fef3c7', borderRadius: 10, fontSize: 14, color: '#78350f' }}><b>Séance en préparation</b> : les élèves ne la voient pas. Tout est enregistré automatiquement ; relisez chaque question avec « Voir la réponse et le corrigé », puis lancez la séance en classe.</p>}
-      {codeActif && seance.code && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
       {!brouillon && !essai && !sansClasse && !codeActif && <p style={{ margin: '6px 0 0', fontSize: 13.5 }}><button type="button" data-ajouter-code onClick={ajouterCode} disabled={occupe} style={stylePetitBouton(false, ACCENT)}>Des élèves sans identifiant ? Ajouter un code</button></p>}
-      {!brouillon && <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>{sansClasse ? 'Les élèves qui ont tapé le code voient la question dès que vous l’ouvrez.' : `Les élèves de « ${classe.nom} » connectés${codeActif ? ' et ceux qui ont tapé le code' : ''} voient la question dès que vous l’ouvrez.`} Une question corrigée ne peut plus changer.</p>}
-      {!brouillon && <p data-astuce-telephone style={{ margin: '4px 0 0', color: GRIS, fontSize: 13.5 }}><b>Astuce :</b> ouvrez cette page sur votre téléphone (même compte) : vous y voyez en direct <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez aussi y ouvrir, fermer et corriger.</p>}
-      {!brouillon && <div style={{ margin: '8px 0 0' }}><ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /></div>}
+      {!brouillon && !essai && <p style={{ margin: '6px 0 0', color: GRIS, fontSize: 13.5 }}>{sansClasse ? 'Les élèves qui ont tapé le code voient la question dès que vous l’ouvrez.' : `Les élèves de « ${classe.nom} » connectés${codeActif ? ' et ceux qui ont tapé le code' : ''} voient la question dès que vous l’ouvrez.`} Une question corrigée ne peut plus changer.</p>}
+      {!brouillon && !essai && <p data-astuce-telephone style={{ margin: '4px 0 0', color: GRIS, fontSize: 13.5 }}><b>Astuce :</b> ouvrez cette page sur votre téléphone (même compte) : vous y voyez en direct <b>qui a répondu</b> pendant que la projection reste anonyme, et vous pouvez aussi y ouvrir, fermer et corriger.</p>}
+      {!brouillon && !essai && <div style={{ margin: '8px 0 0' }}><ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /></div>}
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
 
       <ol style={{ listStyle: 'none', padding: 0, margin: '12px 0', display: 'grid', gap: 8 }}>
@@ -673,18 +699,18 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
                 <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
-                <button type="button" data-apercu-eleve onClick={() => setVueEleve({ liste: questions, i })} style={stylePetitBouton(false, ACCENT)}>Voir comme les élèves</button>
+                <button type="button" data-apercu-eleve onClick={() => setVueEleve({ liste: questions, i })} style={stylePetitBouton(false, ACCENT)}><Pic n="phone"/>{essai ? 'Voir l’écran d’un élève' : 'Voir comme les élèves'}</button>
                 <button type="button" data-apercu onClick={() => basculerApercu(q.id)} aria-expanded={apercus.has(q.id)} style={stylePetitBouton(false, GRIS)}>{apercus.has(q.id) ? 'Masquer la réponse' : 'Voir la réponse et le corrigé'}</button>
-                {q.etat === 'prete' && <>
+                {q.etat === 'prete' && !essai && <>
                   <button type="button" onClick={() => deplacer(q, -1)} disabled={occupe || i === 0 || questions[i - 1]?.etat !== 'prete'} aria-label="Monter la question" style={stylePetitBouton(false, GRIS)}>↑</button>
                   <button type="button" onClick={() => deplacer(q, 1)} disabled={occupe || i === questions.length - 1} aria-label="Descendre la question" style={stylePetitBouton(false, GRIS)}>↓</button>
                 </>}
-                {!brouillon && q.etat === 'prete' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Ouvrir aux élèves</button>}
-                {!brouillon && q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
-                {!brouillon && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
-                {!brouillon && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
-                {q.etat !== 'prete' && focus?.id !== q.id && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
-                {q.etat === 'prete' && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
+                {!brouillon && !essai && q.etat === 'prete' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Ouvrir aux élèves</button>}
+                {!brouillon && !essai && q.etat === 'ouverte' && <button type="button" onClick={() => changer(q, 'fermee')} disabled={occupe} style={stylePetitBouton(true, '#c2410c')}>Fermer les réponses</button>}
+                {!brouillon && !essai && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'corrigee')} disabled={occupe} style={stylePetitBouton(true, VERT)}>Afficher la correction</button>}
+                {!brouillon && !essai && q.etat === 'fermee' && <button type="button" onClick={() => changer(q, 'ouverte')} disabled={occupe} style={stylePetitBouton(false, GRIS)}>Rouvrir</button>}
+                {q.etat !== 'prete' && focus?.id !== q.id && !essai && <button type="button" onClick={() => setFocusId(q.id)} style={stylePetitBouton(false, GRIS)}>Voir les réponses</button>}
+                {q.etat === 'prete' && !essai && <button type="button" onClick={() => supprimer(q)} disabled={occupe} style={stylePetitBouton(false, '#b91c1c')}>Supprimer</button>}
               </div>
               {apercus.has(q.id) && <ApercuQuestion q={q} />}
               {focus?.id === q.id && q.etat !== 'prete' && <Pilotage q={q} reponses={reponses} eleves={tous} onDonnee={() => basculerDonnee(q)} occupe={occupe} />}
@@ -692,12 +718,16 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
-      <BanqueDirect chapitreInitial={essai || expressFait ? chapExpress : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
-      <FormQuestion onAjouter={ajouter} occupe={occupe} />
+      {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
+      {!essai && <details data-ajouter-questions open={!questions.length || undefined} style={{ margin: '4px 0 0' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
+        <BanqueDirect chapitreInitial={expressFait ? chapExpress : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+        <FormQuestion onAjouter={ajouter} occupe={occupe} />
+      </details>}
       {final && createPortal(
         <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
           <div style={{ maxWidth: 900, width: '100%', margin: '0 auto' }}>
-            <div style={{ fontSize: 'clamp(20px, 2.2vw, 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Bravo, vous avez mené une séance complète, du début à la fin !' : 'Séance terminée : bravo à toute la classe !'}</div>
+            <div style={{ fontSize: 'clamp(20px, 2.2vw, 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Fin de la séance : voici ce que verrait la classe' : 'Séance terminée : bravo à toute la classe !'}</div>
             {final.lignes.length > 0
               ? <ClassementDirect lignes={final.lignes} gros />
               : <p style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}

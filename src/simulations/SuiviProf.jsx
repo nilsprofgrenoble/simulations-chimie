@@ -24,6 +24,7 @@ import { ComptesProf, ClassesAdmin, SignalementsAdmin } from "./ComptesProf";
 import { ApercuEleve } from "./ApercuEleve";
 import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
 import { Pic } from "../Pictos";
+import { premiereSeanceDemandee, oublierPremiereSeance } from "./directEtapes";
 import { ElevesProf } from "./ElevesProf";
 import { COURS } from "../grapheurClasse";
 
@@ -259,7 +260,9 @@ export function SimulationSuiviProf({ naviguer }) {
 
   // Défis et paliers de l'enseignant (supabase/50) : silencieux si le serveur ne sait pas répondre
   const [parcours, setParcours] = useState(false);
-  const [seanceCode, setSeanceCode] = useState(false);   // séance avec code, sans classe (supabase/51) : élèves sans compte
+  // séance avec code, sans classe (supabase/51) : élèves sans compte. Ouverte d'emblée quand on arrive de l'essai (« préparer ma séance »)
+  const [seanceCode, setSeanceCode] = useState(() => premiereSeanceDemandee());
+  useEffect(() => { if (seanceCode) oublierPremiereSeance(); }, [seanceCode]);
   const { etat: defisProf, recharger: rechargerDefis } = useDefisProf(prof);
   useEffect(() => { if (prof && apercu) noterEvenement('voir_eleve'); }, [prof, apercu]);
   useEffect(() => { if (prof && onglet === 'reprendre') noterEvenement('a_reprendre'); }, [prof, onglet]);
@@ -422,26 +425,27 @@ export function SimulationSuiviProf({ naviguer }) {
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
       {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} onSuite={comptes.premiere ? () => { noterEvenement('assistant_suite_express'); setComptes(null); ouvrir('direct'); } : undefined} /></div>}
       {seanceCode && (
-        <section data-seance-code style={{ ...styleBoite, margin: '12px 0 0' }}>
+        <section data-seance-code style={{ margin: '12px 0 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
-            <b style={{ fontSize: 17 }}>Questions en direct avec un code</b>
+            <b style={{ fontSize: 17 }}>Questions en direct</b>
             <button type="button" onClick={() => setSeanceCode(false)} style={stylePetitBouton(false, KIT.txt)}>Fermer</button>
           </div>
           <QuestionsDirectProf classe={{ id: null, nom: 'Séance avec code' }} eleves={[]} />
         </section>)}
       {!seanceCode && classesLues && !classes.length && <div data-proposer-code style={{ ...styleBoite, margin: '12px 0 0', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', border: '2px solid #0b4f94' }}>
-        <span style={{ flex: '1 1 280px', fontSize: 15, lineHeight: 1.5 }}><b>Envie d’essayer tout de suite avec vos élèves ?</b> Lancez une séance de questions en direct avec un code : ils répondent sur leur téléphone, sans compte ni classe à créer.</span>
+        <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: 14, background: '#eaf2fb', color: '#0b4f94', display: 'grid', placeItems: 'center' }}><Pic n="qr" t={30}/></span>
+        <span style={{ flex: '1 1 240px', fontSize: 15, lineHeight: 1.5 }}><b>Envie d’essayer tout de suite avec vos élèves ?</b> Lancez une séance de questions en direct avec un code : ils répondent sur leur téléphone, sans compte ni classe à créer.</span>
         <button type="button" data-seance-code onClick={() => setSeanceCode(true)} style={styleBouton(true, '#0b4f94')}>Séance avec code</button>
       </div>}
       {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} />}</div>}
 
 
       {invite && !classes.length && classesLues && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
-      {!invite && !classes.length && classesLues && !occupe && <p data-bienvenue style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Mettons en route votre première classe : donnez-lui un nom, c’est tout ce qu’il faut pour commencer.</p>}
-      {!invite && !classes.length && classesLues && <GuideProf ouvertParDefaut />}
+      {!seanceCode && !invite && !classes.length && classesLues && !occupe && <p data-bienvenue style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Mettons en route votre première classe : donnez-lui un nom, c’est tout ce qu’il faut pour commencer.</p>}
+      {!seanceCode && !invite && !classes.length && classesLues && <GuideProf ouvertParDefaut />}
 
 
-      {!invite && (formClasse || (!classes.length && classesLues && !occupe)) && (
+      {!invite && (formClasse || (!seanceCode && !classes.length && classesLues && !occupe)) && (
         <form onSubmit={creerClasse} style={{ ...styleBoite, margin: '14px 0 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <label style={{ fontSize: 13, fontWeight: 700 }}>Nom de la classe<br />
             <input value={nc.nom} onChange={e => setNc({ ...nc, nom: e.target.value, prefixe: prefixeSaisi ? nc.prefixe : prefixeDe(e.target.value) })} placeholder="TSTL 1" style={champ} aria-label="Nom de la classe" /></label>

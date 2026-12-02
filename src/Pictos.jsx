@@ -142,12 +142,20 @@ const ICONES_BASE = {
   mountain: C('<path class="a" d="M3 20l6-11 4 6 2-3 6 8z" opacity=".6"/><path d="M3 20l6-11 4 6 2-3 6 8z"/>'),
   bell: C('<path class="a" d="M6 17v-6a6 6 0 0 1 12 0v6z"/><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>'),
   headphones: C('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect class="a" x="3" y="14" width="4" height="6" rx="1.5"/><rect class="a" x="17" y="14" width="4" height="6" rx="1.5"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'),
+  // ── Questions en direct (parcours enseignant)
+  direct: C('<rect class="a" x="3" y="3.5" width="18" height="12.5" rx="2"/><rect x="3" y="3.5" width="18" height="12.5" rx="2"/><path d="M10 7.9a2.1 2.1 0 1 1 2.7 2c-.5.2-.7.6-.7 1.2v.4M9 20.5l3-4.5 3 4.5"/><circle cx="12" cy="13.6" r=".9" fill="currentColor" stroke="none"/>'),
+  check: C('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  phone: C('<rect class="a" x="6.5" y="2.5" width="11" height="19" rx="2.6"/><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/>'),
+  projector: C('<rect class="a" x="2.5" y="9.5" width="19" height="8.5" rx="2.5"/><rect x="2.5" y="9.5" width="19" height="8.5" rx="2.5"/><circle cx="16" cy="13.75" r="2.4"/><path d="M6 13.75h4M6 18v2M18 18v2M13 7.2l-1-3M16 7.2V3.8M19 7.2l1-3"/>'),
+  qr: C('<rect class="a" x="4" y="4" width="5.5" height="5.5" rx="1"/><rect class="a" x="14.5" y="4" width="5.5" height="5.5" rx="1"/><rect class="a" x="4" y="14.5" width="5.5" height="5.5" rx="1"/><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><path d="M14 14h2.5v2.5M20.5 14v2M14 20.5h2M18.5 18.5h2v2"/>'),
+  userplus: C('<circle class="a" cx="10" cy="8" r="3.8"/><circle cx="10" cy="8" r="3.8"/><path d="M2.8 20.5c0-4.1 3.2-6.7 7.2-6.7s7.2 2.6 7.2 6.7M19 6.5v6M16 9.5h6"/>'),
   empty: C('<circle cx="12" cy="12" r="9" opacity=".45"/>'),
 };
 // + les pictogrammes des pseudos (src/pictosPseudos.js)
 const ICONES = { ...ICONES_PSEUDOS, ...ICONES_BASE };
 // Emoji → pictogramme. Les emojis absents de cette table restent affichés tels quels (migration progressive).
 const EMOJIS = {
+  '🙋': 'direct',
   ...EMOJIS_PSEUDOS,
   '❤': 'heart', '♥': 'heart', '🔀': 'branch', '🏹': 'arrow', '🛡': 'shield', '🛟': 'ring', '⛓': 'link', '⛰': 'mountain', '🛝': 'ruler', '🕹': 'gamepad', '🍯': 'drop', '🩺': 'wave', '🩻': 'wave', '🤿': 'gauge', '🔔': 'bell', '🥚': 'bricks', '🎧': 'headphones', '🎣': 'wave', '🪂': 'down', '🥣': 'drops', '📶': 'bars', '➿': 'refresh', '⬇': 'down', '➖': 'minus',
   '🪵': 'tree', '🏕': 'bottle', '🥃': 'flask',

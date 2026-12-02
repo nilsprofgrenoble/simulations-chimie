@@ -41,3 +41,11 @@ export const marquerDejaLance = () => ecrireMemo('direct-deja-lance', '1');
 export const dejaLance = () => lireMemo('direct-deja-lance') === '1';
 export const marquerEssaiFait = () => ecrireMemo('direct-essai-fait', '1');
 export const essaiFait = () => lireMemo('direct-essai-fait') === '1';
+
+// Après l'essai public : « Créer mon compte et préparer ma séance ». La demande survit au lien du mail
+// (nouvel onglet, même navigateur) ; elle expire au bout de deux jours. « Mes classes » ouvre alors directement
+// la séance avec code, et « Mon compte » propose d'y aller dès que le compte est créé.
+const CLE_PREMIERE = 'direct-premiere-seance';
+export const demanderPremiereSeance = () => ecrireMemo(CLE_PREMIERE, String(Date.now()));
+export const premiereSeanceDemandee = () => { const t = Number(lireMemo(CLE_PREMIERE)); return t > 0 && Date.now() - t < 2 * 24 * 3600 * 1000; };
+export const oublierPremiereSeance = () => ecrireMemo(CLE_PREMIERE, null);
