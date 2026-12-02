@@ -32,6 +32,8 @@ export function SimulationPourEnseignants({ naviguer }) {
   const lienEssai = { href: `${base}?sim=349`, onClick: e => { e.preventDefault(); naviguer(349); } };
   // essai public des devoirs (n° 357, même principe)
   const lienEssaiDevoirs = { href: `${base}?sim=357`, onClick: e => { e.preventDefault(); naviguer(357); } };
+  // essai public « créer sa classe » (n° 359)
+  const lienEssaiClasse = { href: `${base}?sim=359`, onClick: e => { e.preventDefault(); naviguer(359); } };
   // essai public du TP à rendre (n° 358)
   const lienEssaiTP = { href: `${base}?sim=358`, onClick: e => { e.preventDefault(); naviguer(358); } };
   return (
@@ -97,6 +99,7 @@ export function SimulationPourEnseignants({ naviguer }) {
         <section className="ap-carte">
           <h3>Vos classes, vos élèves</h3>
           <p>Vous créez une classe, le site fabrique les comptes élèves, et vous imprimez des fiches à distribuer (identifiant, mot de passe et QR code de connexion).</p>
+          <p><a className="ap-bouton" data-essai-classe-lien {...lienEssaiClasse}>Créer une classe imaginaire (2 min)</a></p>
         </section>
         <section className="ap-carte">
           <h3>Des devoirs en un clic</h3>
