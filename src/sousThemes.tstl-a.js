@@ -66,6 +66,12 @@ export default {
       refs: ['37:prevoir:num-ana-bruit'] },
     { id: 'retard-celerite', nom: 'Retard d’une impulsion et célérité', capacite: 'Exploiter la relation entre la longueur d’un câble, le retard d’une impulsion et la célérité.',
       refs: ['37:prevoir:num-ana-retard', '77:plausible:num-val-celerite', '34:num-sapp-retard', '36:num-retard'] },
+    { id: 'porteuse-modulation', nom: 'Porteuse et modulation d’amplitude', capacite: 'Expliquer le rôle d’une onde porteuse dans la transmission d’une information.',
+      refs: ['37:prevoir:por-ana-modul'] },
+    { id: 'circuit-accorde', nom: 'Circuit accordé : fréquence d’accord et capacité', capacite: 'Déterminer la fréquence d’accord d’un circuit RLC série et choisir ses composants pour sélectionner une station.',
+      refs: ['37:prevoir:por-ana-accord', '77:plausible:por-val-accord', '34:por-sapp-accord', '36:por-accord'] },
+    { id: 'selectivite', nom: 'Sélectivité : facteur de qualité et bande passante', capacite: 'Exploiter le facteur de qualité et la bande passante d’un filtre passe-bande pour séparer des stations.',
+      refs: ['37:prevoir:por-ana-bande', '37:prevoir:por-ana-voisine', '77:plausible:por-val-bande', '34:por-sapp-bande', '36:por-selectivite'] },
   ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',

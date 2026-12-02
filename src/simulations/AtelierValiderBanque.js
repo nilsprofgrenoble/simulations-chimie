@@ -37,6 +37,7 @@ import { IND_VAL } from './indExos.js';
 import { RFC_VAL } from './rfcExos.js';
 import { ATT_VAL } from './attExos.js';
 import { NUM_VAL } from './numExos.js';
+import { POR_VAL } from './porExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5273,6 +5274,7 @@ export const PLAUSIBLES = [
   ...RFC_VAL,
   ...ATT_VAL,
   ...NUM_VAL,
+  ...POR_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

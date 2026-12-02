@@ -3409,5 +3409,17 @@
  "77:plausible:num-val-octet": "VAL858",
  "77:plausible:num-val-celerite": "VAL859",
  "36:num-debit": "REA284",
- "36:num-retard": "REA285"
+ "36:num-retard": "REA285",
+ "34:por-sapp-accord.0": "SAPP779",
+ "34:por-sapp-accord.1": "SAPP780",
+ "34:por-sapp-bande.0": "SAPP781",
+ "34:por-sapp-bande.1": "SAPP782",
+ "37:prevoir:por-ana-modul": "ANA1490",
+ "37:prevoir:por-ana-accord": "ANA1491",
+ "37:prevoir:por-ana-bande": "ANA1492",
+ "37:prevoir:por-ana-voisine": "ANA1493",
+ "77:plausible:por-val-accord": "VAL860",
+ "77:plausible:por-val-bande": "VAL861",
+ "36:por-accord": "REA286",
+ "36:por-selectivite": "REA287"
 }
