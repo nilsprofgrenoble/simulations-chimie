@@ -35,6 +35,7 @@ import { OEM_ANA } from './oemExos.js';
 import { RFL_ANA } from './rflExos.js';
 import { IND_ANA } from './indExos.js';
 import { RFC_ANA } from './rfcExos.js';
+import { ATT_ANA } from './attExos.js';
 import { CLP_ANA } from './chutePlaneExos.js';
 import { NWR_ANA } from './newtonRectExos.js';
 import { MTR_ANA } from './modesTransfertExos.js';
@@ -7376,6 +7377,7 @@ export const PREVOIR = [
   ...RFL_ANA,
   ...IND_ANA,
   ...RFC_ANA,
+  ...ATT_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,

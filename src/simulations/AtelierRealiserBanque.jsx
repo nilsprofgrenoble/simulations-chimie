@@ -3236,6 +3236,44 @@ function genRfcConforme() {
   filtrer([q1, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['z = frac(∣c − c(réf)∣|√(u(c)² + u(réf)²)) ; conforme si z ≤ 2 (convention).', 'Un écart plus grand que 2 fois √(u(c)² + u(réf)²) est significatif.'] };
 }
+function genAttLibre() {
+  const P = tire([1.5, 2, 3, 5, 8]), d = tire([15, 25, 40, 60, 90, 150]), S = tire([2, 4, 5, 8]);
+  const I = P / (4 * Math.PI * d * d) * 1e6, Pr = I * S * 1e-4 * 1e3, A = 10 * Math.log10(4 * Math.PI * d * d / (S * 1e-4));
+  const intro = `Un émetteur de puissance P = ${FM.nbf(P, 1)} W rayonne une onde sphérique dans l’air, supposé non absorbant. Un récepteur de surface S = ${S} cm² est placé à d = ${d} m de l’émetteur.`;
+  const q1 = { id: 'l0', type: 'num', q: <>Calculez la <b>puissance surfacique I</b> au niveau du récepteur, en µW/m² (3 chiffres significatifs).</>, unite: 'µW/m²', vrai: I, tolRel: 0.02, csMin: 3,
+    aide: 'I = frac(P|4π d²) : la puissance se répartit sur une sphère de rayon d (aire 4π d²).',
+    pieges: [[I / 1e6, 'C’est la valeur en W/m² : on demande des µW/m² (× 10⁶).'], [P / (4 * Math.PI * d) * 1e6, 'Vous avez oublié de mettre d au carré dans l’aire de la sphère.']],
+    expl: <>I = <Frac haut={<>P</>} bas={<>4π d²</>} /> = <Frac haut={<>{FM.nbf(P, 1)}</>} bas={<>4π × {d}²</>} /> = <b>{FM.nbf(I, I < 10 ? 2 : 1)}{NB}µW/m²</b>.</> };
+  const q2 = { id: 'l1', type: 'num', q: <>Quelle <b>puissance</b> le récepteur reçoit-il, en nW (3 chiffres significatifs) ?</>, unite: 'nW', vrai: Pr, tolRel: 0.02, csMin: 3,
+    aide: 'P reçue = I × S, avec S convertie en m² (1 cm² = 10⁻⁴ m²).',
+    pieges: [[I * S, 'Vous n’avez pas converti S en m² : 1 cm² = 10⁻⁴ m².'], [Pr / 1000, 'C’est la valeur en µW : on demande des nW (× 1000).']],
+    expl: <>P<sub>r</sub> = I × S = {FM.nbf(I, 2)} × 10⁻⁶ × {S} × 10⁻⁴ = <b>{FM.nbf(Pr, Pr < 10 ? 2 : 1)}{NB}nW</b>.</> };
+  const q3 = { id: 'l2', type: 'num', q: <>Quelle est l’<b>atténuation</b> A = 10 log(P / P<sub>r</sub>) entre l’émetteur et le récepteur, en dB (3 chiffres significatifs) ?</>, unite: 'dB', vrai: A, tolRel: 0.02, csMin: 3,
+    aide: 'A = 10 log(frac(P|P reçue)) avec les deux puissances dans la même unité (W).',
+    pieges: [[A / 10, 'Vous avez oublié le facteur 10 devant le logarithme.'], [A * 2, 'Vous avez utilisé 20 log : ce facteur est réservé aux amplitudes.']],
+    expl: <>A = 10 log(<Frac haut={<>{FM.nbf(P, 1)}</>} bas={<>{FM.nbf(Pr * 1e-9, 2)}</>} />) = <b>{FM.nbf(A, 1)}{NB}dB</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['I = frac(P|4π d²) : en libre, la puissance se répartit sur une sphère ; elle est divisée par 4 quand d double.', 'A = 10 log(frac(Pe|Ps)) en dB ; P reçue = I × S.'] };
+}
+function genAttGuide() {
+  const r = tire([4, 5, 8, 10, 16, 20, 25, 40, 50, 100]), Pe = tire([2, 5, 8, 10, 20]), L = tire([0.4, 0.5, 0.8, 1.2, 2, 2.5]);
+  const A = 10 * Math.log10(r), al = A / L, Ps = Pe / r, k = tire([2, 3]), Ps2 = Pe * Math.pow(10, -k * A / 10);
+  const intro = `Un signal de puissance ${Pe} mW entre dans un câble de ${FM.nbf(L, 1)} km de long ; il en ressort avec la puissance ${FM.nbf(Ps, Ps < 1 ? 2 : 1)} mW.`;
+  const q1 = { id: 'g0', type: 'num', q: <>Calculez l’<b>atténuation</b> A du câble, en dB (3 chiffres significatifs).</>, unite: 'dB', vrai: A, tolRel: 0.02, csMin: 3,
+    aide: 'A = 10 log(frac(Pe|Ps)) : puissance d’entrée au numérateur, donc A est positive.',
+    pieges: [[-A, 'Le rapport est inversé : la puissance d’entrée est au numérateur.'], [A * 2, 'Vous avez utilisé 20 log : ce facteur est réservé aux amplitudes.']],
+    expl: <>A = 10 log(<Frac haut={<>{Pe}</>} bas={<>{FM.nbf(Ps, Ps < 1 ? 2 : 1)}</>} />) = 10 log {FM.nbf(r, 0)} = <b>{FM.nbf(A, 1)}{NB}dB</b>.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Quelle est l’<b>atténuation linéique</b> α du câble, en dB/km (3 chiffres significatifs) ?</>, unite: 'dB/km', vrai: al, tolRel: 0.02, csMin: 3,
+    aide: 'α = frac(A|L) avec L en km.',
+    pieges: [[A * L, 'Vous avez multiplié A par L : l’atténuation linéique est un quotient.'], [al / 1000, 'Vous avez converti en dB/m : on demande des dB/km.']],
+    expl: <>α = <Frac haut={<>A</>} bas={<>L</>} /> = <Frac haut={<>{FM.nbf(A, 1)}</>} bas={<>{FM.nbf(L, 1)}</>} /> = <b>{FM.nbf(al, 1)}{NB}dB/km</b>.</> };
+  const q3 = { id: 'g2', type: 'num', q: <>On met bout à bout {k} câbles identiques, le premier recevant {Pe} mW. Quelle puissance sort du dernier, en mW (2 chiffres significatifs) ?</>, unite: 'mW', vrai: Ps2, tolRel: 0.03, csMin: 2,
+    aide: 'Les atténuations en dB s’additionnent : A total = nombre de câbles × A, puis P sortie = Pe × 10 puissance (−A total / 10).',
+    pieges: [[Ps, 'C’est la sortie d’un seul câble : il faut en traverser plusieurs.'], [Pe / (r * k), 'Vous avez divisé le rapport par k : les rapports de puissance se multiplient (les dB s’additionnent).']],
+    expl: <>A<sub>tot</sub> = {k} × {FM.nbf(A, 1)} = {FM.nbf(k * A, 1)} dB, donc P<sub>s</sub> = {Pe} × 10<sup>−{FM.nbf(k * A / 10, 2)}</sup> = <b>{FM.nbf(Ps2, Ps2 < 1 ? 3 : 2)}{NB}mW</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['A = 10 log(frac(Pe|Ps)) ; α = frac(A|L) en dB/km.', 'Les atténuations en dB s’additionnent ; A = α L en propagation guidée.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7752,6 +7790,8 @@ export const FAMILLES = [
   { id: 'ind-compat', groupe: 'Formules', titre: 'Deux mesures d’un indice : score z et compatibilité (terminale STL)', gen: genIndCompat, domaine: 'Mesure d’un indice de réfraction et incertitude' },
   { id: 'rfc-dosage', groupe: 'Formules', titre: 'Réfractométrie : concentration, incertitude de lecture et incertitude sur c (terminale STL)', gen: genRfcDosage, domaine: 'Réfractométrie et concentration' },
   { id: 'rfc-conforme', groupe: 'Formules', titre: 'Solution conforme à son étiquette : score z et écart maximal (terminale STL)', gen: genRfcConforme, domaine: 'Réfractométrie et concentration' },
+  { id: 'att-libre', groupe: 'Formules', titre: 'Propagation libre : puissance surfacique, puissance reçue et atténuation (terminale STL)', gen: genAttLibre, domaine: 'Atténuation : propagation libre et guidée' },
+  { id: 'att-guide', groupe: 'Formules', titre: 'Câble : atténuation, atténuation linéique et câbles en série (terminale STL)', gen: genAttGuide, domaine: 'Atténuation : propagation libre et guidée' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
