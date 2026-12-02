@@ -3565,5 +3565,17 @@
  "77:plausible:cv-val-ua120": "VAL884",
  "77:plausible:cv-val-confusion": "VAL885",
  "36:cv-ua": "REA310",
- "36:cv-dechets": "REA311"
+ "36:cv-dechets": "REA311",
+ "34:tyr-sapp-h2.0": "SAPP831",
+ "34:tyr-sapp-h2.1": "SAPP832",
+ "34:tyr-sapp-produit.0": "SAPP833",
+ "34:tyr-sapp-produit.1": "SAPP834",
+ "37:prevoir:tyr-ana-addition": "ANA1542",
+ "37:prevoir:tyr-ana-elim": "ANA1543",
+ "37:prevoir:tyr-ana-nuc": "ANA1544",
+ "37:prevoir:tyr-ana-h2": "ANA1545",
+ "77:plausible:tyr-val-subst": "VAL886",
+ "77:plausible:tyr-val-site": "VAL887",
+ "36:tyr-h2": "REA312",
+ "36:tyr-produit": "REA313"
 }

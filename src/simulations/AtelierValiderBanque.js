@@ -50,6 +50,7 @@ import { PAS_VAL } from './pasExos.js';
 import { ELT_VAL } from './eltExos.js';
 import { EDP_VAL } from './edpExos.js';
 import { CV_VAL } from './chimieVerteExos.js';
+import { TYR_VAL } from './tyrExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5287,7 +5288,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,
