@@ -23,6 +23,7 @@ import { PasSchema } from './PasSchemas.jsx';
 import { EltSchema } from './EltSchemas.jsx';
 import { EdpSchema } from './EdpSchemas.jsx';
 import { CvSchema } from './ChimieVerteSchemas.jsx';
+import { TyrSchema } from './TypeReactionSchemas.jsx';
 import { MontageRM, MontageBik } from './MousseMontagesDessin';
 // Schémas neutres pour exercices d'analyse : on dessine la situation (objets, montage, noms), jamais une valeur, un résultat ni un sens à trouver.
 // Chaque composant est appelé par Visuel() avec les champs du schéma de l'exercice : { type: 'mobile', objet: 'chariot', … }.
@@ -814,5 +815,5 @@ export const DESSINS_LOT10 = {
   plaques: Plaques, blocTransparent: BlocTransparent, bruleurBecher: BruleurBecher, soleilTerre: SoleilTerre, looping: Looping, balance: Balance, reflux: Reflux,
   chuteLibre: ChuteLibre, projection: Projection, eprouvette: Eprouvette, piston: Piston, niveaux: Niveaux, comptageRadio: ComptageRadio, sonMicro: SonMicro,
   polarimetre: Polarimetre, capteurBain: CapteurBain,
-  rayCourbe: RayCourbe, phmMur: PhmMur, eclLampes: EclLampes, oemSchema: OemSchema, rflSchema: RflSchema, indSchema: IndSchema, rfcSchema: RfcSchema, attSchema: AttSchema, numSchema: NumSchema, porSchema: PorSchema, fibSchema: FibSchema, mirSchema: MirSchema, telSchema: TelSchema, resSchema: ResSchema, polSchema: PolSchema, lcdSchema: LcdSchema, dopSchema: DopSchema, capSchema: CapSchema, pasSchema: PasSchema, eltSchema: EltSchema, edpSchema: EdpSchema, cvSchema: CvSchema, tuyTube: TuyTube, cvbCorde: CvbCorde, cvbSpectre: CvbSpectre, ostCorde: OstCorde, ostRepere: OstRepere, osrExcite: OsrExcite, osrCourbe: OsrCourbe, oseChariot: OseChariot, oseLC: OseLC, oscRessort: OscRessort, oscRegle: OscRegle, oscPiston: OscPiston, oscAiguille: OscAiguille, oscRLC: OscRLC,
+  rayCourbe: RayCourbe, phmMur: PhmMur, eclLampes: EclLampes, oemSchema: OemSchema, rflSchema: RflSchema, indSchema: IndSchema, rfcSchema: RfcSchema, attSchema: AttSchema, numSchema: NumSchema, porSchema: PorSchema, fibSchema: FibSchema, mirSchema: MirSchema, telSchema: TelSchema, resSchema: ResSchema, polSchema: PolSchema, lcdSchema: LcdSchema, dopSchema: DopSchema, capSchema: CapSchema, pasSchema: PasSchema, eltSchema: EltSchema, edpSchema: EdpSchema, cvSchema: CvSchema, tyrSchema: TyrSchema, tuyTube: TuyTube, cvbCorde: CvbCorde, cvbSpectre: CvbSpectre, ostCorde: OstCorde, ostRepere: OstRepere, osrExcite: OsrExcite, osrCourbe: OsrCourbe, oseChariot: OseChariot, oseLC: OseLC, oscRessort: OscRessort, oscRegle: OscRegle, oscPiston: OscPiston, oscAiguille: OscAiguille, oscRLC: OscRLC,
 };

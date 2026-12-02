@@ -1,5 +1,6 @@
 import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
 import * as M_CV from './chimieVerteModele.js';
+import * as M_TYR from './typeReactionModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
@@ -3706,6 +3707,38 @@ function genCvDechets() {
     expl: <>Déchets = {FM.nbf(engage, 1)} − {m0} = <b>{FM.nbf(dech, 1)}{NB}g</b>.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['Déchets = masse de réactifs engagée − masse de produit voulu.', 'Un rendement faible augmente la masse de réactifs à engager, donc les déchets.'] };
+}
+function genTyrH2() {
+  const r = tire(['a1', 'a2', 'a3']), Rr = M_TYR.REACTIONS[r], a = Rr.reactifs[0], Ma = Math.round(M_TYR.masseM(a) * 100) / 100, m0 = Math.round(tire([2.1, 4.2, 8.4, 12.6, 21.0]) * (r === 'a1' ? 1 : r === 'a2' ? 1.05 : 2.1) * 100) / 100, Vm = tire([24.0, 24.5, 25.0]);
+  const n = m0 / Ma, fm = x => FM.nbf(x, 2);
+  const intro = `On hydrogène ${M_TYR.MOLS[a].nom} (${M_TYR.MOLS[a].sd}) selon ${M_TYR.equation(r)}, avec un catalyseur Pd/C ; une mole de H₂ est consommée par mole de réactif. On part de ${fm(m0)}${NB}g ; M = ${fm(Ma)}${NB}g/mol ; volume molaire des gaz : ${FM.nbf(Vm, 1)}${NB}L/mol.`;
+  const q1 = { id: 'h0', type: 'num', q: <>Quelle <b>quantité de H₂</b> faut-il, en mol ?</>, unite: 'mol', vrai: n, tolRel: 0.03, csMin: 3,
+    aide: 'n(réactif) = m / M ; le coefficient de H₂ est 1.',
+    pieges: [[m0 * Ma, 'n = m / M, et non m × M.'], [n * 2, 'Une seule mole de H₂ par mole de réactif.']].filter(([x]) => Math.abs(x - n) / n > 0.025),
+    expl: <>n = {fm(m0)} / {fm(Ma)} = <b>{FM.nbf(n, 3)}{NB}mol</b> ; n(H₂) = n.</> };
+  const q2 = { id: 'h1', type: 'num', q: <>Quel <b>volume de H₂</b> gazeux faut-il, en L ?</>, unite: 'L', vrai: n * Vm, tolRel: 0.03, csMin: 3,
+    aide: 'V = n × Vm.',
+    pieges: [[n / Vm, 'V = n × Vm, et non n / Vm.']].filter(([x]) => Math.abs(x - n * Vm) / (n * Vm) > 0.025),
+    expl: <>V = {FM.nbf(n, 3)} × {FM.nbf(Vm, 1)} = <b>{FM.nbf(n * Vm, 2)}{NB}L</b>.</> };
+  const ops = ['il n’apparaît pas dans l’équation : c’est un catalyseur', 'il est consommé comme réactif', 'il fixe le volume de gaz'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'h2', type: 'qcm', q: <>Que dire du palladium sur charbon (Pd/C) ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Figure-t-il dans l’équation ?', expl: <>Un catalyseur accélère la réaction, n’est pas consommé et ne figure pas dans l’équation.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['n = m / M ; une mole de H₂ s’ajoute par mole de liaison double hydrogénée.', 'V = n × Vm pour un gaz.'] };
+}
+function genTyrProduit() {
+  const r = tire(['a1', 'a2', 'a3']), Rr = M_TYR.REACTIONS[r], a = Rr.reactifs[0], b = Rr.produits[0], Ma = Math.round(M_TYR.masseM(a) * 100) / 100, Mb = Math.round(M_TYR.masseM(b) * 100) / 100;
+  const m0 = Math.round(tire([2.1, 4.2, 8.4, 12.6, 21.0]) * (r === 'a1' ? 1 : r === 'a2' ? 1.05 : 2.1) * 100) / 100, R = tire([70, 75, 80, 85, 90, 95]), th = m0 / Ma * Mb, fm = x => FM.nbf(x, 2);
+  const intro = `On hydrogène ${fm(m0)}${NB}g de ${M_TYR.MOLS[a].nom} (M = ${fm(Ma)}${NB}g/mol) en ${M_TYR.MOLS[b].nom} (M = ${fm(Mb)}${NB}g/mol) : ${M_TYR.equation(r)} (coefficients tous égaux à 1). Rendement de la synthèse : ${R}${NB}%.`;
+  const q1 = { id: 'p0', type: 'num', q: <>Quelle est la <b>masse théorique</b> de produit, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 3,
+    aide: 'm(produit) = m(réactif) × M(produit) / M(réactif).',
+    pieges: [[m0 * Ma / Mb, 'Le rapport est inversé : M(produit) au numérateur.']].filter(([x]) => Math.abs(x - th) / th > 0.025),
+    expl: <>m = {fm(m0)} × {fm(Mb)} / {fm(Ma)} = <b>{FM.nbf(th, 2)}{NB}g</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Quelle masse de produit obtient-on avec ce rendement, en g ?</>, unite: 'g', vrai: th * R / 100, tolRel: 0.03, csMin: 3,
+    aide: 'm obtenue = m théorique × R / 100.',
+    pieges: [[th, 'Il faut multiplier la masse théorique par R / 100.'], [th / (R / 100), 'Un rendement inférieur à 100 % diminue la masse obtenue : multipliez par R / 100.']].filter(([x]) => Math.abs(x - th * R / 100) / (th * R / 100) > 0.025),
+    expl: <>m = {FM.nbf(th, 2)} × {R / 100} = <b>{FM.nbf(th * R / 100, 2)}{NB}g</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['m(produit) = n × M(produit), avec n = m(réactif) / M(réactif).', 'm obtenue = m théorique × R / 100.'] };
 }
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
@@ -8319,6 +8352,8 @@ export const FAMILLES = [
   { id: 'edp-masse', groupe: 'Formules', titre: 'Électrodéposition : de l’intensité à la masse théorique (terminale STL)', gen: genEdpMasse, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cv-ua', groupe: 'Formules', titre: 'Chimie verte : calculer une utilisation atomique (première STL)', gen: genCvUA, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
   { id: 'cv-dechets', groupe: 'Formules', titre: 'Chimie verte : masse de réactifs et de déchets (première STL)', gen: genCvDechets, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
+  { id: 'tyr-h2', groupe: 'Formules', titre: 'Hydrogénation : quantité et volume de dihydrogène (première STL)', gen: genTyrH2, domaine: 'Quel type de réaction, et où ça réagit ?' },
+  { id: 'tyr-produit', groupe: 'Formules', titre: 'Hydrogénation : masse de produit et rendement (première STL)', gen: genTyrProduit, domaine: 'Quel type de réaction, et où ça réagit ?' },
   { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },

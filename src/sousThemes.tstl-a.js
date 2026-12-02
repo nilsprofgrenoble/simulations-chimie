@@ -375,6 +375,14 @@ export default {
     { id: 'cv-ua', nom: 'Utilisation atomique d’une voie de synthèse', capacite: 'Calculer l’utilisation atomique d’une synthèse à partir de l’équation, la distinguer du rendement et comparer des procédés.',
       refs: ['37:prevoir:cv-ana-addition', '37:prevoir:cv-ana-lourd', '37:prevoir:cv-ana-rend', '37:prevoir:cv-ana-dechets', '77:plausible:cv-val-ua120', '77:plausible:cv-val-confusion', '34:cv-sapp-ua', '34:cv-sapp-masse', '36:cv-ua', '36:cv-dechets'] },
   ],
+  'stl1-reactions-synthese': [
+    { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',
+      refs: ['37:prevoir:tyr-ana-addition', '37:prevoir:tyr-ana-elim', '77:plausible:tyr-val-subst'] },
+    { id: 'tyr-sites', nom: 'Sites nucléophiles et électrophiles', capacite: 'Identifier les sites électrophiles et nucléophiles des différents réactifs pour une synthèse donnée.',
+      refs: ['37:prevoir:tyr-ana-nuc', '77:plausible:tyr-val-site'] },
+    { id: 'tyr-hydrogenation', nom: 'Hydrogénation d’un alcène, d’un aldéhyde ou d’une cétone', capacite: 'Écrire l’équation d’une réaction d’hydrogénation et calculer les quantités mises en jeu.',
+      refs: ['37:prevoir:tyr-ana-h2', '34:tyr-sapp-h2', '34:tyr-sapp-produit', '36:tyr-h2', '36:tyr-produit'] },
+  ],
   'tstl-electrolyse': [
     { id: 'elt-electrodes', nom: 'Anode, cathode et produits de l’électrolyse', capacite: 'Identifier l’anode et la cathode d’un électrolyseur, écrire les réactions aux électrodes et prévoir les produits formés (gaz, dépôt métallique) ; relier volumes de gaz et quantités de matière pour l’électrolyse de l’eau.',
       refs: ['37:prevoir:elt-ana-forcee', '37:prevoir:elt-ana-electrodes', '37:prevoir:elt-ana-gaz', '77:plausible:elt-val-polarite', '34:elt-sapp-gaz', '36:elt-gaz'] },
