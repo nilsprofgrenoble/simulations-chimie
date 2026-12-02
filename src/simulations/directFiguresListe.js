@@ -73,6 +73,15 @@ export const FIGURES_DIRECT = [
   ['multimetre-ma', 'Multimètre sur le calibre mA, affichage 250'],
   ['histogrammes-ab', 'Deux histogrammes de même moyenne : série A étroite, série B large'],
   ['huile-eau', 'Bécher huile (0,92 g·mL⁻¹) sur eau (1,00 g·mL⁻¹)'],
+  ['vitre-pression', 'Vitre carrée de 0,50 m de côté, air à 1,0×10⁵ Pa, force inconnue'],
+  ['plongeur-10m', 'Plongeur à 10 m de profondeur (pression relative inconnue)'],
+  ['coulomb-charges', 'Deux charges 2,0 µC et 3,0 µC distantes de 0,30 m (force inconnue)'],
+  ['gravitation-masses', 'Deux masses 5,0 kg et 10 kg distantes de 1,0 m (force inconnue)'],
+  ['pile-resistance-interne', 'Pile réelle E = 4,5 V, r = 1,5 Ω, I = 0,40 A (tension U inconnue)'],
+  ['travail-valise', 'Valise tirée sur 20 m par une force de 50 N inclinée de 60°'],
+  ['piste-skieur', 'Skieur : Em = 12 000 J en haut, 9 500 J en bas (travail inconnu)'],
+  ['ccm-3-6', 'Plaque de CCM : tache à 3,0 cm, front à 6,0 cm (Rf inconnu)'],
+  ['caisse-frottement', 'Caisse qui glisse sur 5,0 m, frottement de 12 N'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];

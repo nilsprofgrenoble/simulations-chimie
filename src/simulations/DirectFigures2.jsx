@@ -684,6 +684,116 @@ function HuileEau() {
     </Cadre>);
 }
 
+// ── Force pressante sur une vitre ──────────────────────────────────────────
+function VitrePression() {
+  return (
+    <Cadre hauteur={230} titre="Une vitre carrée de 0,50 mètre de côté, vue en perspective. L’air exerce sur elle une pression de 1,0 fois 10 puissance 5 pascals ; la force pressante, perpendiculaire à la vitre, est inconnue.">
+      <polygon points="190,40 330,20 330,160 190,180" fill="#bae6fd" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" opacity="0.9" />
+      {[[100, 70], [100, 110], [100, 150]].map(([x, y], k) => <Fleche key={k} x1={x} y1={y} x2={x + 74} y2={y - 8} c="#64748b" l={10} />)}
+      <Texte x={78} y={196} c={GRIS} gras taille={14}>air : P = 1,0×10⁵ Pa</Texte>
+      <Fleche x1={240} y1={100} x2={314} y2={92} c={COTE} l={12} /><Texte x={380} y={90} c={COTE} gras taille={16}>F = ?</Texte>
+      <Fleche x1={190} y1={196} x2={330} y2={176} double l={6} c={GRIS} /><Texte x={290} y={212} c={GRIS} gras taille={14}>côté : 0,50 m</Texte>
+    </Cadre>);
+}
+
+// ── Plongeur à 10 m ────────────────────────────────────────────────────────
+function Plongeur10() {
+  return (
+    <Cadre hauteur={260} titre="Un plongeur est à 10 mètres de profondeur sous la surface de l’eau. L’eau a une masse volumique de 1 000 kilogrammes par mètre cube. La pression relative qu’il subit est inconnue.">
+      <rect x="40" y="50" width="360" height="190" fill={EAU} /><path d="M40,50 q22.5,-8 45,0 t45,0 t45,0 t45,0 t45,0 t45,0 t45,0 t45,0" fill="none" stroke="#0b4f94" strokeWidth="3" />
+      <Texte x={70} y={38} c={GRIS} taille={14} anchor="start">air</Texte>
+      <circle cx="260" cy="200" r="13" fill="#fcd34d" stroke={MUR} strokeWidth="2.5" /><rect x="248" y="212" width="24" height="18" rx="6" fill="#1e293b" /><Texte x={300} y={206} anchor="start" gras taille={15}>plongeur</Texte>
+      <line x1="110" y1="50" x2="236" y2="50" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 4" />
+      <Fleche x1={110} y1={50} x2={110} y2={200} double /><Texte x={118} y={132} anchor="start" c={COTE} gras taille={17}>h = 10 m</Texte>
+      <Texte x={330} y={150} c={COTE} gras taille={15}>P − P_atm = ?</Texte>
+    </Cadre>);
+}
+
+// ── Deux charges ponctuelles ───────────────────────────────────────────────
+function CoulombCharges() {
+  return (
+    <Cadre hauteur={190} titre="Deux charges électriques ponctuelles, q1 égale à 2,0 microcoulombs et q2 égale à 3,0 microcoulombs, sont distantes de 0,30 mètre. La force électrostatique entre elles est inconnue.">
+      <circle cx="110" cy="80" r="22" fill="#fecaca" stroke={ROUGE} strokeWidth="3" /><Texte x={110} y={88} c={ROUGE} gras taille={24}>+</Texte><Texte x={110} y={124} gras taille={15}>q₁ = 2,0×10⁻⁶ C</Texte>
+      <circle cx="330" cy="80" r="22" fill="#fecaca" stroke={ROUGE} strokeWidth="3" /><Texte x={330} y={88} c={ROUGE} gras taille={24}>+</Texte><Texte x={330} y={124} gras taille={15}>q₂ = 3,0×10⁻⁶ C</Texte>
+      <Fleche x1={140} y1={80} x2={300} y2={80} double c={GRIS} /><Texte x={220} y={66} c={COTE} gras taille={16}>d = 0,30 m</Texte><Texte x={220} y={160} c={COTE} gras taille={16}>F = ?</Texte>
+    </Cadre>);
+}
+
+// ── Deux masses ────────────────────────────────────────────────────────────
+function GravitationMasses() {
+  return (
+    <Cadre hauteur={190} titre="Deux objets de masses 5,0 kilogrammes et 10 kilogrammes sont distants de 1,0 mètre. La force gravitationnelle entre eux est inconnue.">
+      <circle cx="120" cy="80" r="32" fill="#cbd5e1" stroke={MUR} strokeWidth="3" /><Texte x={120} y={86} gras taille={15}>5,0 kg</Texte>
+      <circle cx="320" cy="80" r="42" fill="#cbd5e1" stroke={MUR} strokeWidth="3" /><Texte x={320} y={86} gras taille={16}>10 kg</Texte>
+      <Fleche x1={152} y1={140} x2={278} y2={140} double c={GRIS} /><Texte x={215} y={162} c={COTE} gras taille={16}>d = 1,0 m</Texte><Texte x={215} y={72} c={COTE} gras taille={16}>F = ?</Texte>
+    </Cadre>);
+}
+
+// ── Pile réelle : f.é.m. et résistance interne ─────────────────────────────
+function PileResistanceInterne() {
+  return (
+    <Cadre hauteur={240} titre="Modèle d’une pile réelle : une source idéale de force électromotrice E égale à 4,5 volts en série avec une résistance interne r égale à 1,5 ohm. La pile débite un courant I de 0,40 ampère dans un appareil. La tension U aux bornes de la pile est inconnue.">
+      <rect x="40" y="40" width="190" height="130" rx="14" fill="#f8fafc" stroke={GRIS} strokeWidth="2.5" strokeDasharray="7 5" /><Texte x={135} y={32} c={GRIS} gras taille={14}>pile réelle</Texte>
+      <line x1="40" y1="105" x2="70" y2="105" stroke={MUR} strokeWidth="3.5" /><line x1="70" y1="85" x2="70" y2="125" stroke={MUR} strokeWidth="4" /><line x1="84" y1="95" x2="84" y2="115" stroke={MUR} strokeWidth="9" /><line x1="84" y1="105" x2="112" y2="105" stroke={MUR} strokeWidth="3.5" />
+      <Texte x={78} y={150} c={VERT} gras taille={15}>E = 4,5 V</Texte>
+      <rect x="112" y="93" width="70" height="24" fill="#fff" stroke={MUR} strokeWidth="3.5" /><line x1="182" y1="105" x2="230" y2="105" stroke={MUR} strokeWidth="3.5" /><Texte x={147} y={82} c={GRIS} gras taille={15}>r = 1,5 Ω</Texte>
+      <path d="M230,105 L300,105 L300,205 L40,205 L40,105" fill="none" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <rect x="266" y="125" width="68" height="48" rx="10" fill="#fef3c7" stroke={MUR} strokeWidth="3.5" /><Texte x={300} y={154} gras taille={13}>appareil</Texte>
+      <Fleche x1={240} y1={192} x2={190} y2={192} c={COTE} l={9} /><Texte x={215} y={224} c={COTE} gras taille={15}>I = 0,40 A</Texte>
+      <Fleche x1={352} y1={105} x2={352} y2={160} double l={7} c={BLEU} /><Texte x={364} y={138} anchor="start" c={BLEU} gras taille={16}>U = ?</Texte>
+    </Cadre>);
+}
+
+// ── Valise tirée par une force inclinée ────────────────────────────────────
+function TravailValise() {
+  const a = 60 * Math.PI / 180;
+  return (
+    <Cadre hauteur={230} titre="Une valise est tirée sur 20 mètres le long du sol horizontal par une force de 50 newtons qui fait un angle de 60 degrés avec l’horizontale. Le travail de la force est inconnu.">
+      <line x1="20" y1="170" x2="420" y2="170" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <rect x="60" y="120" width="70" height="50" rx="6" fill="#c7d2fe" stroke={MUR} strokeWidth="3" /><rect x="86" y="108" width="18" height="12" rx="3" fill="none" stroke={MUR} strokeWidth="3" />
+      <Fleche x1={130} y1={140} x2={130 + 110 * Math.cos(a)} y2={140 - 110 * Math.sin(a)} c={COTE} l={11} /><Texte x={200} y={56} anchor="start" c={COTE} gras taille={16}>F = 50 N</Texte>
+      <line x1="130" y1="140" x2="240" y2="140" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" /><path d="M170,140 A40,40 0 0 0 150,105" fill="none" stroke={BLEU} strokeWidth="2.5" /><Texte x={176} y={128} anchor="start" c={BLEU} gras taille={15}>60°</Texte>
+      <Fleche x1={96} y1={198} x2={380} y2={198} double c={GRIS} /><Texte x={238} y={220} c={GRIS} gras taille={15}>déplacement : 20 m</Texte>
+    </Cadre>);
+}
+
+// ── Skieur : énergie mécanique en haut et en bas ───────────────────────────
+function PisteSkieur() {
+  return (
+    <Cadre hauteur={240} titre="Une piste de ski en pente. Le skieur a une énergie mécanique de 12 000 joules en haut de la piste et de 9 500 joules en bas. Le travail des forces non conservatives est inconnu.">
+      <polygon points="30,60 400,200 30,200" fill="#e0f2fe" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <circle cx="64" cy="48" r="11" fill="#f59e0b" stroke={MUR} strokeWidth="2.5" /><Texte x={170} y={52} anchor="start" c={VERT} gras taille={15}>haut : Em = 12 000 J</Texte>
+      <circle cx="356" cy="188" r="11" fill="#f59e0b" stroke={MUR} strokeWidth="2.5" /><Texte x={410} y={226} anchor="end" c={ROUGE} gras taille={15}>bas : Em = 9 500 J</Texte>
+      <Texte x={290} y={112} c={COTE} gras taille={15}>W(non conservatives) = ?</Texte>
+    </Cadre>);
+}
+
+// ── CCM : tache à 3,0 cm, front à 6,0 cm ───────────────────────────────────
+function Ccm36() {
+  return (
+    <Cadre hauteur={280} titre="Plaque de chromatographie sur couche mince après élution. Le front du solvant est à 6,0 centimètres de la ligne de dépôt ; une tache est à 3,0 centimètres de la ligne de dépôt.">
+      <rect x="150" y="30" width="140" height="220" rx="6" fill="#f8fafc" stroke={MUR} strokeWidth="3" />
+      <line x1="150" y1="226" x2="290" y2="226" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={220} anchor="start" c={GRIS} taille={13}>dépôt</Texte>
+      <line x1="150" y1="76" x2="290" y2="76" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={70} anchor="start" c={GRIS} taille={13}>front</Texte>
+      <ellipse cx="220" cy="151" rx="15" ry="11" fill="#f59e0b" stroke="#b45309" strokeWidth="2" /><Texte x={245} y={156} anchor="start" gras taille={13} c="#b45309">tache</Texte>
+      <Fleche x1={120} y1={226} x2={120} y2={151} double l={6} /><Texte x={112} y={194} anchor="end" c={COTE} gras taille={14}>3,0 cm</Texte>
+      <Fleche x1={330} y1={226} x2={330} y2={76} double l={6} /><Texte x={340} y={156} anchor="start" c={COTE} gras taille={14}>6,0 cm</Texte>
+      <Texte x={220} y={272} c={COTE} gras taille={16}>Rf = ?</Texte>
+    </Cadre>);
+}
+
+// ── Caisse qui glisse avec frottement ──────────────────────────────────────
+function CaisseFrottement() {
+  return (
+    <Cadre hauteur={210} titre="Une caisse glisse vers la droite sur 5,0 mètres sur un sol rugueux. La force de frottement, constante, vaut 12 newtons et s’oppose au mouvement, donc dirigée vers la gauche.">
+      <rect x="30" y="160" width="380" height="16" fill="#d6b98c" stroke={MUR} strokeWidth="3" />
+      <rect x="150" y="106" width="64" height="54" rx="5" fill="#fde68a" stroke={MUR} strokeWidth="3" />
+      <Fleche x1={150} y1={150} x2={96} y2={150} c={ROUGE} l={10} /><Texte x={118} y={134} c={ROUGE} gras taille={15}>f = 12 N</Texte>
+      <Fleche x1={224} y1={134} x2={294} y2={134} c={GRIS} l={10} /><Texte x={224} y={120} anchor="start" c={GRIS} gras taille={13}>mouvement</Texte>
+      <Fleche x1={150} y1={192} x2={380} y2={192} double c={GRIS} /><Texte x={265} y={208} c={COTE} gras taille={15}>5,0 m</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -695,4 +805,6 @@ export const DESSINS_2 = {
   'etalonnage-spectro': EtalonnageSpectro, 'etalonnage-kcl': EtalonnageKcl, 'etalonnage-sigma': EtalonnageSigma, 'courbe-integration': CourbeIntegration, 'chromatogramme-ei': ChromatogrammeEi, 'spectre-masse': SpectreMasse,
   'courbe-defloculation': CourbeDefloculation, 'ternaire-dilution': TernaireDilution, 'titrage-agcl': TitrageAgCl, 'titrage-acide-faible': TitrageAcideFaible,
   'fleche-echelle': FlecheEchelle, 'reflexion-miroir': ReflexionMiroir, 'deplacement-mm': DeplacementMM, 'multimetre-ma': MultimetreMa, 'histogrammes-ab': HistogrammesAB, 'huile-eau': HuileEau,
+  'vitre-pression': VitrePression, 'plongeur-10m': Plongeur10, 'coulomb-charges': CoulombCharges, 'gravitation-masses': GravitationMasses, 'pile-resistance-interne': PileResistanceInterne,
+  'travail-valise': TravailValise, 'piste-skieur': PisteSkieur, 'ccm-3-6': Ccm36, 'caisse-frottement': CaisseFrottement,
 };
