@@ -3553,5 +3553,17 @@
  "77:plausible:edp-val-minutes": "VAL882",
  "77:plausible:edp-val-rend": "VAL883",
  "36:edp-masse": "REA308",
- "36:edp-rend": "REA309"
+ "36:edp-rend": "REA309",
+ "34:cv-sapp-ua.0": "SAPP827",
+ "34:cv-sapp-ua.1": "SAPP828",
+ "34:cv-sapp-masse.0": "SAPP829",
+ "34:cv-sapp-masse.1": "SAPP830",
+ "37:prevoir:cv-ana-addition": "ANA1538",
+ "37:prevoir:cv-ana-lourd": "ANA1539",
+ "37:prevoir:cv-ana-rend": "ANA1540",
+ "37:prevoir:cv-ana-dechets": "ANA1541",
+ "77:plausible:cv-val-ua120": "VAL884",
+ "77:plausible:cv-val-confusion": "VAL885",
+ "36:cv-ua": "REA310",
+ "36:cv-dechets": "REA311"
 }

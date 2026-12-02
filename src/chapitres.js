@@ -17,7 +17,7 @@
 //  Règle : un chapitre = une partie du programme du niveau, pas une simulation ; une nouvelle simulation rejoint le chapitre existant du programme.
 // ═══════════════════════════════════════════════════════════════════════════
 export const NIVEAUX_CHAPITRES = [
-  { key: '2GT', label: '2GT' }, { key: '1G', label: '1G spé PC' }, { key: 'TG', label: 'TG spé PC' }, { key: 'TSTL', label: 'TSTL' }, { key: 'BTS', label: 'Post-bac (BTS MDC / IUT)' },
+  { key: '2GT', label: '2GT' }, { key: '1G', label: '1G spé PC' }, { key: '1STL', label: '1STL' }, { key: 'TG', label: 'TG spé PC' }, { key: 'TSTL', label: 'TSTL' }, { key: 'BTS', label: 'Post-bac (BTS MDC / IUT)' },
 ];
 
 // Champ facultatif « simsAudela » d'un chapitre : ids de simulations (déjà dans « sims ») rangées dans un bloc replié « Pour aller plus loin » du menu et de la page du chapitre (illustrations supplémentaires d'un même point du programme).
@@ -105,6 +105,7 @@ export const CHAPITRES = [
   { id: 'tstl-oxydoreduction', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '🔋 Oxydo-réduction : potentiel et titrages', sims: [292, 293, 294, 295, 297, 298], domaines: ['Potentiel et relation de Nernst', 'Sens d’évolution en oxydo-réduction', 'Équations en milieu acide ou basique', 'Titrage redox direct', 'Titrage potentiométrique', 'Titrage indirect'] },
   { id: 'tstl-spectroscopies', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '🌈 Spectroscopies : analyser un spectre', sims: [306, 307, 308], domaines: ['RMN du proton : attribuer et identifier', 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage'] },
   { id: 'tstl-solubilite', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '🧊 Solubilité : Ks, précipitation et température', sims: [309, 311, 312], domaines: ['Ks, quotient de réaction et solubilité', 'Précipitation des hydroxydes et pH', 'Solubilité, température et recristallisation'] },
+  { id: 'stl1-synthese-environnement', niveau: '1STL', rubrique: 'SPCL · Chimie et développement durable', label: '🌿 Synthèses chimiques et environnement', sims: [353], domaines: ['Chimie verte : économie d’atomes et choix d’un procédé'] },
   { id: 'tstl-electrolyse', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '⚡ Électrolyse et électrosynthèse', sims: [350, 351], domaines: ['Électrolyse : tension seuil et produits', 'Électrodéposition : électricité et rendement'] },
   { id: 'tstl-synthese-organique', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '⚗️ Synthèse organique : mécanismes et optimisation', sims: [86, 92, 90, 318, 319, 320], domaines: ['Synthèse organique', 'Mécanismes réactionnels', 'Optimiser une synthèse', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'] },
 
