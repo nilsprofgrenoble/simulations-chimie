@@ -63,6 +63,10 @@ export const FIGURES_DIRECT = [
   ['courbe-integration', 'Courbe d’intégration RMN : paliers de 2,0, 3,0 et 1,0 cm'],
   ['chromatogramme-ei', 'Chromatogramme : composé X et étalon interne (aires A_X, A_ei)'],
   ['spectre-masse', 'Spectre de masse : pic moléculaire à m/z = 78 et fragments'],
+  ['courbe-defloculation', 'Courbe de défloculation : minimum de viscosité à 0,80 g de dispersant pour 100 g'],
+  ['ternaire-dilution', 'Diagramme ternaire (huile, eau, mélange actif) : point P sur le côté huile-eau'],
+  ['titrage-agcl', 'Courbe σ = f(V) du titrage KCl par AgNO₃ : deux droites qui se coupent à 16,0 mL'],
+  ['titrage-acide-faible', 'Courbe pH = f(V) d’un acide faible : équivalence repérée à 18,4 mL'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
