@@ -44,6 +44,7 @@ import { FIB_SAPP } from './fibExos.js';
 import { MIR_SAPP } from './mirExos.js';
 import { TEL_SAPP } from './telExos.js';
 import { RES_SAPP } from './resExos.js';
+import { POL_SAPP } from './polExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5689,7 +5690,7 @@ export const ENONCES = [
   ...ATT_SAPP,
   ...NUM_SAPP,
   ...POR_SAPP,
-  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP,
+  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

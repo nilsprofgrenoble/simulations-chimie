@@ -105,6 +105,14 @@ export default {
     { id: 'resolution-separation', nom: 'Critère de séparation de deux astres et choix d’un instrument', capacite: 'Appliquer le critère de séparation de deux sources ponctuelles ; choisir un instrument (diamètre, longueur d’onde, grossissement) pour séparer deux astres.',
       refs: ['37:prevoir:res-ana-separation', '37:prevoir:res-ana-infrarouge', '77:plausible:res-val-oeil', '34:res-sapp-oeil', '36:res-oeil'] },
   ],
+  'tstl-ondes-stockage': [
+    { id: 'pol-lumiere', nom: 'Lumière naturelle, lumière polarisée et polariseur', capacite: 'Associer la direction de polarisation au champ électrique ; prévoir l’effet d’un polariseur sur une lumière naturelle ; citer des exemples de lumière partiellement polarisée.',
+      refs: ['37:prevoir:pol-ana-naturelle', '37:prevoir:pol-ana-analyseur', '77:plausible:pol-val-soleil'] },
+    { id: 'pol-analyseur', nom: 'Analyseur : lumière inchangée, atténuée ou éteinte', capacite: 'Prévoir l’effet d’un polariseur sur une onde polarisée rectilignement (axes parallèles, perpendiculaires, intermédiaires) ; produire et analyser une lumière polarisée.',
+      refs: ['37:prevoir:pol-ana-paralleles', '37:prevoir:pol-ana-croises', '77:plausible:pol-val-paralleles', '34:pol-sapp-extinction', '36:pol-ext'] },
+    { id: 'pol-malus', nom: '★ Pour aller plus loin : loi de Malus', capacite: 'Pour aller plus loin (hors programme) : exploiter I = I₀ cos² φ pour une lumière polarisée.',
+      refs: ['34:pol-sapp-malus', '36:pol-malus'] },
+  ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',
       refs: ['37:prevoir:ksq-ana-expression', '34:ksq-sapp-solubilite'] },

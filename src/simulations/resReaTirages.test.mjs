@@ -14,7 +14,7 @@ try {
       const ex = fam.gen(), qs = ex.questions;
       assert.ok(qs.length >= 2, id + ' : trop peu de questions après filtre');
       for (const q of qs) {
-        if (q.type === 'qcm') { assert.ok(q.options.length === 2 && (q.bonne === 0 || q.bonne === 1)); continue; }
+        if (q.type === 'qcm') { assert.ok(q.options.length >= 2 && q.bonne >= 0 && q.bonne < q.options.length); continue; }
         assert.ok(!/[_÷^]/.test(texte(q.q) + ex.intro), id + ' caractères interdits');
         assert.ok(texte(q.expl).length > 20);
         assert.ok(q.vrai > 0 && isFinite(q.vrai), id + ' valeur non valide : ' + q.vrai);

@@ -3490,6 +3490,36 @@ function genResOeil() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['Le télescope sépare si α ≥ 1,22 λ / D ; l’œil, derrière, doit encore voir : G α ≥ ε.', 'À D égal, une longueur d’onde plus grande donne une moins bonne résolution.'] };
 }
+function genPolExt() {
+  const th = tire([20, 35, 50, 65, 110, 125, 140, 155]), ext = (th + 90) % 180, A0 = (ext - tire([30, 45, 60, 75, 100]) + 180) % 180, rot = (ext - A0 + 180) % 180;
+  const intro = `Une lumière est polarisée rectilignement dans la direction θ = ${th}° (angle mesuré depuis la verticale). Elle arrive sur un analyseur dont l’axe est d’abord à ${A0}°.`;
+  const q1 = { id: 'e0', type: 'num', q: <>Quel angle doit avoir l’<b>axe de l’analyseur</b> pour <b>éteindre</b> la lumière, en degrés (entre 0° et 180°) ?</>, unite: '°', vrai: ext, tolRel: 0.02, csMin: 2,
+    aide: 'Pour l’extinction, l’axe de l’analyseur est perpendiculaire à la direction de polarisation : ajoutez ou retirez 90°, pour rester entre 0° et 180°.',
+    pieges: [[th, 'Avec cet angle, les axes sont parallèles : toute la lumière passe.'], [180 - th, 'Ce n’est pas la direction perpendiculaire : il faut ajouter ou retirer 90° à θ.']],
+    expl: <>L’extinction demande des axes perpendiculaires : θ {th < 90 ? '+' : '−'} 90° = <b>{ext}{NB}°</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: null, unite: '°', vrai: rot, tolRel: 0.02, csMin: 2, aide: 'Rotation = angle d’extinction − angle actuel (en ajoutant 180° si le résultat est négatif).',
+    pieges: [[ext, 'C’est l’angle final de l’axe, pas la rotation à effectuer depuis la position de départ.'], [A0, 'C’est la position de départ de l’axe.']],
+    expl: <>Rotation = {ext} − {A0} {ext - A0 < 0 ? '+ 180 ' : ''}= <b>{rot}{NB}°</b>.</> };
+  q2.q = <>De combien de degrés faut-il <b>tourner l’analyseur</b> (dans le sens des aiguilles d’une montre), depuis {A0}°, pour éteindre la lumière ?</>;
+  const q3 = { id: 'e2', type: 'qcm', q: <>Si l’analyseur est placé à <b>{th}°</b>, que devient la lumière ?</>, options: ['elle passe sans changement', 'elle est atténuée', 'elle est éteinte'], bonne: 0, aide: 'Comparez l’axe de l’analyseur à la direction de polarisation de la lumière.',
+    expl: <>Axe de l’analyseur = direction de polarisation ({th}°) : axes parallèles, la lumière passe sans changement.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Axes parallèles : la lumière passe sans changement ; axes perpendiculaires : extinction.', 'Pour éteindre une lumière polarisée, on place l’analyseur à 90° de sa direction de polarisation.'] };
+}
+function genPolMalus() {
+  const th = tire([0, 10, 20]), phi = tire([20, 30, 40, 50, 60, 70]), A = th + phi, I0 = tire([40, 60, 80, 100]), r = Math.cos(phi * Math.PI / 180) ** 2, It = I0 * r;
+  const intro = `Pour aller plus loin (loi de Malus). Une lumière polarisée rectilignement dans la direction ${th}°, de puissance ${I0} mW, arrive sur un analyseur dont l’axe est à ${A}°.`;
+  const q1 = { id: 'm0', type: 'num', q: <>Quel est l’<b>angle φ</b> entre la direction de polarisation et l’axe de l’analyseur, en degrés ?</>, unite: '°', vrai: phi, tolRel: 0.02, csMin: 2,
+    aide: 'φ = axe de l’analyseur − direction de polarisation.',
+    pieges: [[A, 'C’est l’angle de l’axe de l’analyseur, pas l’écart avec la polarisation.'], [90 - phi, 'C’est le complément de φ : l’angle demandé est la différence des deux directions.']],
+    expl: <>φ est l’écart entre les deux directions : φ = {A} − {th} = <b>{phi}{NB}°</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>Quelle <b>puissance</b> l’analyseur laisse-t-il passer, en mW (2 chiffres significatifs) ? Loi de Malus : I = I0 cos² φ.</>, unite: 'mW', vrai: It, tolRel: 0.03, csMin: 2,
+    aide: 'Calculez cos φ avec la calculatrice en degrés, élevez au carré, multipliez par I0.',
+    pieges: [[I0 * Math.cos(phi * Math.PI / 180), 'Il manque le carré : I = I0 cos² φ.'], [I0 * Math.sin(phi * Math.PI / 180) ** 2, 'Vous avez pris sin² : la loi est en cos² φ.']],
+    expl: <>I = I0 cos² φ = {I0} × cos² {phi}° = <b>{FM.nbf(It, 1)}{NB}mW</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['Pour aller plus loin : I = I0 cos² φ (loi de Malus), hors programme de la classe de terminale STL.', 'φ = 0° : toute la lumière passe ; φ = 90° : extinction.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -8020,6 +8050,8 @@ export const FAMILLES = [
   { id: 'tel-map', groupe: 'Formules', titre: 'Télescope de Newton : position de l’image intermédiaire, mise au point et taille (terminale STL)', gen: genTelMap, domaine: 'Le télescope de Newton' },
   { id: 'res-theta', groupe: 'Formules', titre: 'Télescope : tache de diffraction, séparation de deux étoiles et diamètre minimal (terminale STL)', gen: genResTheta, domaine: 'Résolution d’un télescope' },
   { id: 'res-oeil', groupe: 'Formules', titre: 'Télescope et œil : plus petit écart séparable et grossissement minimal (terminale STL)', gen: genResOeil, domaine: 'Résolution d’un télescope' },
+  { id: 'pol-ext', groupe: 'Formules', titre: 'Polariseur et analyseur : angle d’extinction et rotation de l’analyseur (terminale STL)', gen: genPolExt, domaine: 'Polariseur et analyseur' },
+  { id: 'pol-malus', groupe: 'Formules', titre: 'Loi de Malus : intensité transmise par un analyseur (pour aller plus loin, terminale STL)', gen: genPolMalus, domaine: 'Polariseur et analyseur' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
