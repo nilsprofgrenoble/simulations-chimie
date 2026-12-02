@@ -39,19 +39,35 @@ export function SimulationPourEnseignants({ naviguer }) {
   return (
     <div className="ap">
 
+      {/* 1 · En-tête : une phrase, deux voies (sans compte / avec un compte) */}
       <section className="pe-hero" aria-labelledby="pe-titre">
         <span className="ap-etiquette">Pour les enseignants</span>
         <h1 id="pe-titre">Vos élèves manipulent, <mark>vous gardez la main.</mark></h1>
         <p>La Paillasse virtuelle est un site gratuit de simulations de chimie et de physique, conçu par un professeur pour ses classes. Pour l’essayer : <b>un lien, une simulation, trente secondes.</b> Pas d’inscription, pas d’installation, rien à configurer.</p>
-        <a className="ap-bouton" data-essai-hero {...lienEssai}>Essayer une séance en direct (2 min)</a>
-        <a className="ap-bouton" data-essai-devoirs-hero {...lienEssaiDevoirs}>Essayer les devoirs (2 min)</a>
-        <a className="ap-bouton" data-essai-tp-hero {...lienEssaiTP}>Essayer un TP à rendre (3 min)</a>
-        <a className="ap-bouton" {...lien(2)}>Essayer une simulation</a>
-        <a className="ap-bouton" {...lienCompte}>Créer mon compte enseignant</a>
-        <a className="ap-bouton" href={`${base}trajectoire.html`}>Corriger avec Trajectoire</a>
+        <div className="pe-voies">
+          <section className="pe-voie" aria-labelledby="pe-voie-1">
+            <span className="pe-voie-etiq">Sans compte · dès demain</span>
+            <h2 id="pe-voie-1">Simulations, exercices et questions en direct</h2>
+            <p>Vos élèves travaillent avec un lien ou un code, sur leur téléphone ou l’ordinateur de la salle.</p>
+            <div className="pe-actions">
+              <a className="ap-bouton" data-essai-hero {...lienEssai}>Essayer une séance en direct (2 min)</a>
+              <a className="ap-bouton pe-sec" {...lien(2)}>Essayer une simulation</a>
+            </div>
+          </section>
+          <section className="pe-voie pe-voie-compte" aria-labelledby="pe-voie-2">
+            <span className="pe-voie-etiq">Avec un compte · gratuit</span>
+            <h2 id="pe-voie-2">Classes, devoirs, TP et suivi</h2>
+            <p>Vous créez vos classes, vous donnez du travail et vous voyez qui l’a fait.</p>
+            <div className="pe-actions">
+              <a className="ap-bouton" href="#avec-classe" data-voir-classe>Voir ce qu’on fait avec une classe</a>
+              <a className="ap-bouton pe-sec" {...lienCompte}>Créer mon compte enseignant</a>
+            </div>
+          </section>
+        </div>
       </section>
 
-      <div className="ap-titre-section"><h2>En classe, c’est simple</h2></div>
+      {/* 2 · Sans compte */}
+      <div className="ap-titre-section" id="sans-compte"><h2>Sans compte : en classe, c’est simple</h2></div>
       <div className="ap-grille">
         <section className="ap-carte">
           <span className="pe-num" aria-hidden="true">1</span>
@@ -66,9 +82,26 @@ export function SimulationPourEnseignants({ naviguer }) {
         <section className="ap-carte">
           <span className="pe-num" aria-hidden="true">3</span>
           <h3>Pas de compte pour s’entraîner</h3>
-          <p>Un élève peut faire les simulations et les exercices sans rien créer : sa progression est mémorisée sur son appareil. Un compte (un identifiant que vous lui donnez, sans nom ni adresse mail) ne sert que pour les devoirs, le suivi de classe et les Questions en direct.</p>
+          <p>Un élève peut faire les simulations et les exercices sans rien créer : sa progression est mémorisée sur son appareil. Un compte (un identifiant que vous lui donnez, sans nom ni adresse mail) ne sert que pour les devoirs, le suivi de classe et les Questions en direct avec étoiles.</p>
         </section>
       </div>
+
+      <section className="pe-direct" aria-labelledby="pe-direct-titre">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
+          <img src={imgDirect} width="880" height="608" loading="lazy" alt="Séance de questions en direct : l’écran du professeur, la question ouverte aux élèves, la projection au tableau, la correction, puis le top 5 de la séance." />
+        </picture>
+        <div>
+          <h2 id="pe-direct-titre">Questions en direct : une séance en une minute</h2>
+          <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec des numéros (« Élève 7 ») ou le pseudo choisi par les élèves qui ont un compte.</p>
+          <ul className="pe-liste">
+            <li><b>Avec un code</b> affiché au tableau : le plus rapide, rien à préparer, pas de compte.</li>
+            <li><b>Avec leur identifiant</b> (une fiche à imprimer, deux minutes en début de cours) : les élèves gagnent des étoiles et des conseils.</li>
+          </ul>
+          <a className="ap-bouton" {...lienEssai}>Essayer une séance (2 minutes)</a>
+          <small className="pe-note">Vous choisissez votre chapitre, une classe fictive de 30 élèves répond (et vous êtes l’un d’eux) : rien n’est enregistré.</small>
+        </div>
+      </section>
 
       <div className="ap-titre-section"><h2>Un exemple par niveau</h2></div>
       <nav className="pe-niveaux" aria-label="Exemples de simulations">
@@ -81,41 +114,35 @@ export function SimulationPourEnseignants({ naviguer }) {
         ))}
       </nav>
 
-      <div className="ap-titre-section"><h2>Questions en direct : une séance en une minute</h2></div>
-      <section className="pe-direct" aria-label="Questions en direct">
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
-          <img src={imgDirect} width="880" height="608" loading="lazy" alt="Séance de questions en direct : l’écran du professeur, la question ouverte aux élèves, la projection au tableau, la correction, puis le top 5 de la séance." />
-        </picture>
-        <div>
-          <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec des numéros (« Élève 7 ») ou, pour les élèves qui ont un compte, le pseudo qu’ils ont choisi.</p>
-          <p>Pour une vraie séance, deux façons : vos élèves répondent <b>sans compte, avec un code</b> affiché au tableau (le plus rapide, rien à préparer), ou se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours) pour gagner étoiles et conseils. <b>Pour voir comment ça se passe, essayez tout de suite, sans compte :</b> vous choisissez votre chapitre, une classe fictive de 30 élèves répond (et vous êtes l’un d’eux), rien n’est enregistré.</p>
-          <a className="ap-bouton" {...lienEssai}>Essayer une séance (2 minutes)</a>
-        </div>
-      </section>
-
-      <div className="ap-titre-section" id="pe-suivi"><h2>Pour suivre vos classes (facultatif)</h2></div>
-      <div className="ap-grille">
-        <section className="ap-carte">
-          <h3>Vos classes, vos élèves</h3>
-          <p>Vous créez une classe, le site fabrique les comptes élèves, et vous imprimez des fiches à distribuer (identifiant, mot de passe et QR code de connexion).</p>
-          <p><a className="ap-bouton" data-essai-classe-lien {...lienEssaiClasse}>Créer une classe imaginaire (2 min)</a></p>
-        </section>
-        <section className="ap-carte">
-          <h3>Des devoirs en un clic</h3>
-          <p>Un bouton « Donner en devoir » apparaît en haut des simulations : vous composez une liste d’exercices et de simulations avec une date limite, et vous voyez qui l’a fait.</p>
-          <p><a className="ap-bouton" data-essai-devoirs-lien {...lienEssaiDevoirs}>Essayer avec une classe imaginaire (2 min)</a></p>
-        </section>
-        <section className="ap-carte">
-          <h3>Des TP à rendre</h3>
+      {/* 3 · Avec une classe : un parcours, chaque étape a son essai de 2 minutes */}
+      <div className="ap-titre-section" id="avec-classe"><h2>Avec une classe : essayez chaque étape en 2 minutes</h2></div>
+      <p className="pe-intro">Chaque essai ouvre le vrai site avec une classe imaginaire de 30 élèves : rien n’est créé, rien n’est enregistré, pas besoin de compte.</p>
+      <ol className="pe-parcours" aria-label="Les étapes avec une classe">
+        <li className="ap-carte">
+          <span className="pe-num" aria-hidden="true">1</span>
+          <h3>Créer sa classe</h3>
+          <p>Le site fabrique les comptes élèves (un identifiant, aucun nom) et vous imprimez des fiches à distribuer, avec mot de passe et QR code de connexion.</p>
+          <a className="ap-bouton" data-essai-classe-lien {...lienEssaiClasse}>Essayer (2 min)</a>
+        </li>
+        <li className="ap-carte">
+          <span className="pe-num" aria-hidden="true">2</span>
+          <h3>Donner un devoir, voir qui l’a fait</h3>
+          <p>Un bouton « Donner en devoir » apparaît en haut des simulations : une liste d’exercices et de simulations, une date limite. Le suivi montre qui a travaillé, les exercices ratés par plusieurs élèves (de quoi préparer une reprise) et les élèves à relancer.</p>
+          <a className="ap-bouton" data-essai-devoirs-lien {...lienEssaiDevoirs}>Essayer (2 min)</a>
+        </li>
+        <li className="ap-carte">
+          <span className="pe-num" aria-hidden="true">3</span>
+          <h3>Donner un TP à rendre</h3>
           <p>Un tableur pour les mesures et un compte rendu à compléter, une copie par élève (ou par binôme). L’élève y ajoute ses courbes en un clic et rend ; vous corrigez copie par copie, avec un commentaire et un niveau.</p>
-          <p><a className="ap-bouton" data-essai-tp-lien {...lienEssaiTP}>Essayer un TP à rendre (3 min)</a></p>
-        </section>
-        <section className="ap-carte">
-          <h3>Ce qui a été raté</h3>
-          <p>Le suivi montre qui a travaillé cette semaine, les exercices que plusieurs élèves ont ratés (de quoi préparer une reprise en classe) et les élèves à relancer.</p>
-        </section>
-      </div>
+          <a className="ap-bouton" data-essai-tp-lien {...lienEssaiTP}>Essayer (3 min)</a>
+        </li>
+        <li className="ap-carte">
+          <span className="pe-num" aria-hidden="true">4</span>
+          <h3>Corriger par compétences</h3>
+          <p>Trajectoire est un outil à part pour corriger vos copies par compétences et générer des fiches de remédiation liées aux exercices du site.</p>
+          <a className="ap-bouton pe-sec" href={`${base}trajectoire.html`}>Découvrir Trajectoire</a>
+        </li>
+      </ol>
 
       <section className="pe-compte" id="pe-compte" aria-labelledby="pe-compte-titre">
         <div>
