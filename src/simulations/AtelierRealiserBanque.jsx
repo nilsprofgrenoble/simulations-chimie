@@ -3598,6 +3598,42 @@ function genPasMesure() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['tan θ = (d / 2) / D, puis p = λ / sin θ.', 'Un ordre m n’existe que si m λ / p est inférieur à 1.'] };
 }
+function genEltSeuil() {
+  const [cp, Ec] = tire([['Cu²⁺/Cu', 0.34], ['Ag⁺/Ag', 0.80], ['Hg²⁺/Hg', 0.85], ['Ni²⁺/Ni', -0.26], ['Zn²⁺/Zn', -0.76]]);
+  const seuil = Math.round((1.23 - Ec) * 100) / 100, U = Math.round((seuil + tire([0.3, 0.4, 0.5, 0.7, 1.0])) * 100) / 100, exces = Math.round((U - seuil) * 100) / 100;
+  const vEc = FM.nbf(Ec, 2), vU = FM.nbf(U, 2);
+  const intro = `On électrolyse une solution entre deux électrodes inertes. À l’anode, l’eau est oxydée : E°(O₂/H₂O) = 1,23${NB}V. À la cathode, le couple ${cp} est réduit : E° = ${vEc}${NB}V. Le générateur impose une tension U = ${vU}${NB}V. Valeurs fictives.`;
+  const q1 = { id: 'e0', type: 'num', q: <>Quelle est la <b>tension seuil</b> de cette électrolyse, en V ?</>, unite: 'V', vrai: seuil, tolRel: 0.03, csMin: 2,
+    aide: 'U seuil = E(anode) − E(cathode) : l’anode est l’électrode au potentiel le plus élevé.',
+    pieges: [[Math.round((1.23 + Ec) * 100) / 100, 'Il faut soustraire les potentiels, pas les additionner.'], [Math.abs(Ec), 'C’est le potentiel du couple de la cathode : U seuil = E(anode) − E(cathode).']],
+    expl: <>U seuil = 1,23 − ({vEc}) = <b>{FM.nbf(seuil, 2)}{NB}V</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: <>De combien la tension U du générateur <b>dépasse-t-elle la tension seuil</b>, en V ?</>, unite: 'V', vrai: exces, tolRel: 0.03, csMin: 2,
+    aide: 'Calculez d’abord la tension seuil, puis soustrayez-la de U.',
+    pieges: [[U, 'C’est la tension du générateur : il faut en retrancher la tension seuil.'], [seuil, 'C’est la tension seuil : il faut calculer U − U seuil.']],
+    expl: <>U − U seuil = {vU} − {FM.nbf(seuil, 2)} = <b>{FM.nbf(exces, 2)}{NB}V</b>.</> };
+  const ops = ['aucun courant ne circule', 'la réaction démarre mais très lentement', 'la réaction a lieu dans l’autre sens'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'e2', type: 'qcm', q: <>On règle le générateur sur une tension <b>inférieure</b> à la tension seuil. Que se passe-t-il ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'La tension seuil est la tension minimale pour que la réaction forcée démarre.',
+    expl: <>Sous la tension seuil, la transformation forcée ne démarre pas : l’intensité est nulle.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['U seuil = E(anode) − E(cathode) ; sous le seuil, pas de courant.', 'Plus le potentiel du couple réduit à la cathode est élevé, plus la tension seuil est faible.'] };
+}
+function genEltGaz() {
+  const vH = tire([24, 30, 36, 40, 44, 48, 54, 60, 66, 72, 80, 90]), Vm = tire([24, 25]), vO = vH / 2, nO = vO / Vm, nH = vH / Vm;
+  const intro = `On électrolyse de l’eau acidifiée. On recueille ${vH}${NB}mL de dihydrogène à la cathode ; les gaz sont à la même température et à la même pression, avec un volume molaire Vm = ${Vm}${NB}L/mol. Valeurs fictives.`;
+  const q1 = { id: 'g0', type: 'num', q: <>Quel <b>volume de dioxygène</b> s’est formé à l’anode, en mL ?</>, unite: 'mL', vrai: vO, tolRel: 0.03, csMin: 2,
+    aide: 'Le bilan 2 H₂O = 2 H₂ + O₂ donne deux fois plus de H₂ que de O₂.',
+    pieges: [[vH, 'Il se forme deux fois moins de O₂ que de H₂, pas autant.'], [vH * 2, 'Vous avez doublé : c’est H₂ qui est le plus abondant.']],
+    expl: <>n(H₂) = 2 n(O₂), donc V(O₂) = V(H₂) / 2 = {vH} / 2 = <b>{FM.nbf(vO, 1)}{NB}mL</b>.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Quelle <b>quantité de dioxygène</b> s’est formée, en mmol ?</>, unite: 'mmol', vrai: nO, tolRel: 0.03, csMin: 2,
+    aide: 'n = V / Vm : un volume en mL divisé par Vm en L/mol donne des mmol.',
+    pieges: [[nH, 'C’est la quantité de dihydrogène : il se forme deux fois moins de O₂.'], [nO / 1000, 'Le résultat est en mol : convertissez en mmol.']],
+    expl: <>V(O₂) = {FM.nbf(vO, 1)}{NB}mL ; n(O₂) = {FM.nbf(vO, 1)} / {Vm} = <b>{FM.nbf(nO, 2)}{NB}mmol</b>.</> };
+  const ops = ['à la cathode (borne −)', 'à l’anode (borne +)', 'aux deux électrodes'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'g2', type: 'qcm', q: <>Où se dégage le <b>dihydrogène</b> ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'H⁺ est réduit : la réduction a lieu à la cathode.',
+    expl: <>2 H⁺ + 2 e⁻ = H₂ est une réduction : elle a lieu à la cathode, reliée à la borne −.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Bilan 2 H₂O = 2 H₂ + O₂ : V(H₂) = 2 V(O₂) à même T et même P.', 'H₂ à la cathode (−), O₂ à l’anode (+).'] };
+}
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
   const intro = `Un afficheur à cristaux liquides est éclairé par l’arrière. L’axe de son polariseur est à ${th}° (angle mesuré depuis la verticale) et celui de son analyseur à ${A}°. Sans tension, la cellule de cristal liquide fait tourner la direction de polarisation de 90°.`;
@@ -8205,6 +8241,8 @@ export const FAMILLES = [
   { id: 'cap-rap', groupe: 'Formules', titre: 'Disque optique : comparer la capacité de deux supports (terminale STL)', gen: genCapRap, domaine: 'Capacité d’un disque optique' },
   { id: 'pas-angle', groupe: 'Formules', titre: 'Disque optique : angle et écart des taches d’un réseau (terminale STL)', gen: genPasAngle, domaine: 'Pas d’un disque optique' },
   { id: 'pas-mesure', groupe: 'Formules', titre: 'Disque optique : mesurer le pas des pistes (terminale STL)', gen: genPasMesure, domaine: 'Pas d’un disque optique' },
+  { id: 'elt-seuil', groupe: 'Formules', titre: 'Électrolyse : tension seuil (terminale STL)', gen: genEltSeuil, domaine: 'Électrolyse : tension seuil et produits' },
+  { id: 'elt-gaz', groupe: 'Formules', titre: 'Électrolyse de l’eau : volumes et quantités de gaz (terminale STL)', gen: genEltGaz, domaine: 'Électrolyse : tension seuil et produits' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

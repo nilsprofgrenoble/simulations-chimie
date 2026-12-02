@@ -47,6 +47,7 @@ import { LCD_VAL } from './lcdExos.js';
 import { DOP_VAL } from './dopExos.js';
 import { CAP_VAL } from './capExos.js';
 import { PAS_VAL } from './pasExos.js';
+import { ELT_VAL } from './eltExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5284,7 +5285,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,
