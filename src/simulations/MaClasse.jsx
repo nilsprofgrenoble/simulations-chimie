@@ -141,6 +141,13 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
     await lancerEssai();
   }, '');
   const verrou = x => !!x.commun || (detail?.eleves || []).some(e => e.copies && e.copies[x.id]);
+  // « Prêt à publier ? » : ce qu'il faut avoir vérifié avant d'envoyer le devoir aux élèves
+  const controles = [
+    { cle: 'titre', ok: !!f.titre.trim(), texte: f.titre.trim() ? 'Le devoir a un titre' : 'Donnez un titre au devoir' },
+    { cle: 'contenu', ok: docs.length > 0 || f.cles.length > 0 || !!f.consigne.trim(), texte: docs.length > 0 || f.cles.length > 0 ? `${docs.length} document${docs.length > 1 ? 's' : ''} · ${f.cles.length} activité${f.cles.length > 1 ? 's' : ''} de simulation` : f.consigne.trim() ? 'Une consigne, sans document ni activité' : 'Ajoutez une consigne, un document ou une activité' },
+    { cle: 'eleves', ok: f.toute ? !(eleves && eleves.length === 0) : f.choisis.length > 0, texte: f.toute ? `Pour toute la classe${eleves ? ` (${eleves.length})` : ''}` : f.choisis.length > 0 ? `Pour ${f.choisis.length} élève${f.choisis.length > 1 ? 's' : ''}` : 'Cochez au moins un élève' },
+    { cle: 'date', ok: true, texte: f.echeance ? 'Date limite fixée' : 'Pas de date limite (facultative)' },
+  ];
   return <div className="mc-fiche" data-fiche-devoir={id || 'nouveau'}>
     <div className="mc-fiche-haut">
       <button onClick={quitter} className="mc-lien" data-retour-classe="1"><Pic n="chevron" style={{ transform: 'rotate(90deg)' }}/>{classe.nom}</button>
@@ -158,6 +165,8 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
     {info && <div className="gr-statut" role="status"><Pic n="ok"/>{info}</div>}
 
     {onglet === 'devoir' && <div className="mc-prep">
+      <section className="mc-etape" data-etape-devoir="1" aria-labelledby="mc-e1">
+      <h3 className="mc-etape-titre" id="mc-e1"><span className="mc-etape-n" aria-hidden="true">1</span>Consigne, date et élèves</h3>
       <label className="mc-etiquette-champ">Titre
         <input value={f.titre} onChange={e => maj('titre', e.target.value)} maxLength={120} className="mc-champ mc-titre" placeholder="Ex. : TP titrage — exploitation" data-champ-titre="1"/></label>
       <label className="mc-etiquette-champ"><span>Consigne <span className="gr-note">(facultative)</span></span>
@@ -181,7 +190,9 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
       </div>}
 
       <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>
-      <h4 className="mc-sous-titre mc-sous-titre-docs">Documents du devoir <span className="mc-compte-docs">{docs.length}/10</span></h4>
+      </section>
+      <section className="mc-etape" data-etape-devoir="2" aria-labelledby="mc-e2">
+      <h3 className="mc-etape-titre" id="mc-e2"><span className="mc-etape-n" aria-hidden="true">2</span>Documents des élèves <span className="mc-compte-docs">{docs.length}/10</span></h3>
       {docs.length === 0 && <p className="gr-note">Aucun document : le devoir peut n’être qu’une consigne, ou contenir jusqu’à 10 documents de « Mes documents ».</p>}
       <ul className="mc-docs">{docs.map((x, i) => <li key={x.id} className="mc-doc" data-doc={x.id}>
         <div className="mc-doc-haut">
@@ -219,9 +230,17 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
       </div>}
       {docs.length < 10 && !choix && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
       {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
+      </section>
+      <section className="mc-etape" data-etape-devoir="3" aria-labelledby="mc-e3">
+      <h3 className="mc-etape-titre" id="mc-e3"><span className="mc-etape-n" aria-hidden="true">3</span>Activités de simulation <span className="gr-note">(facultatif)</span></h3>
       <ChoixActivites cles={f.cles} setCles={c => maj('cles', c)} max={MAX_CLES}/>
+      </section>
+      {!publie && <div className="mc-pret" data-pret-publier role="status" aria-label="Prêt à publier ?">
+        <b>Prêt à publier ?</b>
+        <ul>{controles.map(c => <li key={c.cle} className={c.ok ? 'mc-pret-ok' : 'mc-pret-non'} data-pret={c.cle} data-ok={c.ok ? '1' : '0'}><span aria-hidden="true">{c.ok ? '✓' : '!'}</span> {c.texte}</li>)}</ul>
+      </div>}
 
-      <div className="mc-barre-actions">
+      <div className="mc-barre-actions mc-barre-collee">
         <button onClick={enregistrer} disabled={occupe} className="mc-bouton" data-enregistrer="1">{modifie ? 'Enregistrer' : 'Enregistré'}</button>
         {!publie && <button onClick={publier} disabled={occupe} className="mc-bouton-principal" data-publier="1">Publier pour les élèves</button>}
         {publie && modifie && <span className="gr-note">Les élèves verront les changements dès l’enregistrement.</span>}
