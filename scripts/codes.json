@@ -3337,5 +3337,17 @@
  "77:plausible:ecl-val-eta": "VAL846",
  "77:plausible:ecl-val-tc": "VAL847",
  "36:ecl-eta": "REA272",
- "36:ecl-comparer": "REA273"
+ "36:ecl-comparer": "REA273",
+ "34:oem-sapp-photon.0": "SAPP755",
+ "34:oem-sapp-photon.1": "SAPP756",
+ "34:oem-sapp-indice.0": "SAPP757",
+ "34:oem-sapp-indice.1": "SAPP758",
+ "37:prevoir:oem-ana-photon": "ANA1466",
+ "37:prevoir:oem-ana-domaines": "ANA1467",
+ "37:prevoir:oem-ana-indice": "ANA1468",
+ "37:prevoir:oem-ana-milieu": "ANA1469",
+ "77:plausible:oem-val-ev": "VAL848",
+ "77:plausible:oem-val-lambda": "VAL849",
+ "36:oem-photon": "REA274",
+ "36:oem-indice": "REA275"
 }

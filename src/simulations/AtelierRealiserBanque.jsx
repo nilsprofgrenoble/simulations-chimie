@@ -3075,6 +3075,45 @@ function genEclComparer() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Pélec = frac(φlum|ηlum) : à flux égal, une efficacité plus grande donne une puissance plus petite.', 'Énergie (kWh) = puissance (kW) × durée (h).'] };
 }
+function genOemPhoton() {
+  const lam = tire([20, 30, 50, 70, 90, 150, 200, 300, 400, 450, 600, 800, 900, 1200, 1500, 2000]);
+  const f = 3.00e8 / (lam * 1e-9) / 1e12, EJ = 6.63e-34 * 3.00e8 / (lam * 1e-9), E = EJ / 1.60e-19, ion = E >= 10;
+  const g = x => FM.nbf(x, x >= 100 ? 0 : x >= 10 ? 1 : 2), gf = x => FM.nbf(x, x >= 100 ? 0 : 1);
+  const intro = `Un rayonnement a une longueur d’onde dans le vide λ = ${lam}${NB}nm. Données : c = 3,00×10⁸${NB}m/s ; h = 6,63×10⁻³⁴${NB}J·s ; 1${NB}eV = 1,60×10⁻¹⁹${NB}J ; seuil d’ionisation de la matière : environ 10${NB}eV.`;
+  const q1 = { id: 'o0', type: 'num', q: <>Quelle est la <b>fréquence</b> de ce rayonnement, en THz ?</>, unite: 'THz', vrai: f, tolRel: 0.03, csMin: 2,
+    aide: 'f = frac(c|λ), avec λ en mètres.',
+    pieges: [[f * 1e12, 'Vous avez gardé le résultat en Hz : il est demandé en THz (1 THz = 10¹² Hz).'], [3.00e8 * lam * 1e-9 / 1e12, 'Vous avez multiplié c par λ : la fréquence est c divisée par λ.']],
+    expl: <>f = <Frac haut={<>c</>} bas={<>λ</>} /> = <Frac haut={<>3,00×10⁸{NB}m/s</>} bas={<>{lam}×10⁻⁹{NB}m</>} /> = <b>{gf(f)}{NB}THz</b>.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Quelle est l’<b>énergie d’un photon</b> de ce rayonnement, en eV ?</>, unite: 'eV', vrai: E, tolRel: 0.03, csMin: 2,
+    aide: 'E = frac(h c|λ) en joules, puis division par 1,60×10⁻¹⁹ pour obtenir des eV.',
+    pieges: [[EJ, 'Vous avez donné l’énergie en joules : il est demandé en électronvolts (1 eV = 1,60×10⁻¹⁹ J).'], [6.63e-34 * 3.00e8 / lam / 1.60e-19, 'Vous avez gardé λ en nanomètres : il faut la convertir en mètres.']],
+    expl: <>E = <Frac haut={<>h c</>} bas={<>λ</>} /> = <Frac haut={<>6,63×10⁻³⁴ × 3,00×10⁸</>} bas={<>{lam}×10⁻⁹</>} /> = {FM.nbf(EJ * 1e19, 2)}×10⁻¹⁹{NB}J = <b>{g(E)}{NB}eV</b>.</> };
+  const opts = ['Oui : E dépasse le seuil d’ionisation de 10 eV', 'Non : E est inférieure au seuil d’ionisation de 10 eV'];
+  const q3 = { id: 'o2', type: 'qcm', q: <>Ce rayonnement est-il <b>ionisant</b> ?</>, options: opts, bonne: ion ? 0 : 1,
+    aide: 'Comparez l’énergie d’un photon au seuil d’ionisation, environ 10 eV.',
+    expl: <>E ≈ {g(E)}{NB}eV, {ion ? 'supérieure' : 'inférieure'} au seuil d’environ 10{NB}eV : le rayonnement {ion ? 'est ionisant' : 'n’est pas ionisant'}.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['f = frac(c|λ) et E = h f = frac(h c|λ) : λ petite, f et E grandes.', 'Un rayonnement est ionisant si l’énergie de ses photons dépasse environ 10 eV.'] };
+}
+function genOemIndice() {
+  const [nom, n] = tire([['de l’eau', 1.33], ['du verre', 1.5], ['du saphir', 1.77], ['du diamant', 2.42]]), l0 = tire([450, 500, 600, 650, 700]);
+  const v = 3.00 / n, lm = l0 / n, f = 3.00e5 / l0, g2 = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
+  const intro = `Une lumière de longueur d’onde λ0 = ${l0}${NB}nm dans le vide traverse un morceau ${nom}, milieu transparent d’indice n = ${FM.nbf(n, 2)}. Donnée : c = 3,00×10⁸${NB}m/s.`;
+  const q1 = { id: 'n0', type: 'num', q: <>Quelle est la <b>célérité</b> de la lumière dans ce milieu, en 10⁸ m/s ?</>, unite: '×10⁸ m/s', vrai: v, tolRel: 0.03, csMin: 2,
+    aide: 'n = frac(c|v), donc v = frac(c|n).',
+    pieges: [[3.00 * n, 'Vous avez multiplié c par n : la célérité dans le milieu est c divisée par n.']],
+    expl: <>v = <Frac haut={<>c</>} bas={<>n</>} /> = <Frac haut={<>3,00×10⁸{NB}m/s</>} bas={<>{FM.nbf(n, 2)}</>} /> = <b>{g2(v)}×10⁸{NB}m/s</b>.</> };
+  const q2 = { id: 'n1', type: 'num', q: <>Quelle est sa <b>longueur d’onde</b> dans ce milieu, en nm ?</>, unite: 'nm', vrai: lm, tolRel: 0.03, csMin: 2,
+    aide: 'λ = frac(λ0|n).',
+    pieges: [[l0 * n, 'Vous avez multiplié λ0 par n au lieu de diviser : la longueur d’onde diminue dans un milieu d’indice supérieur à 1.']],
+    expl: <>λ = <Frac haut={<>λ0</>} bas={<>n</>} /> = <Frac haut={<>{l0}{NB}nm</>} bas={<>{FM.nbf(n, 2)}</>} /> = <b>{g0(lm)}{NB}nm</b>.</> };
+  const q3 = { id: 'n2', type: 'num', q: <>Quelle est la <b>fréquence</b> de cette lumière dans le milieu, en THz ?</>, unite: 'THz', vrai: f, tolRel: 0.03, csMin: 2,
+    aide: 'La fréquence est fixée par la source : elle ne change pas à l’entrée dans le milieu. Calculez-la dans le vide.',
+    pieges: [[f * n, 'Vous avez utilisé la longueur d’onde dans le milieu avec c : la fréquence ne change pas, elle se calcule avec λ0 et c.'], [f / n, 'Vous avez divisé la fréquence par n : elle reste inchangée.']],
+    expl: <>f = <Frac haut={<>c</>} bas={<>λ0</>} /> = <Frac haut={<>3,00×10⁸{NB}m/s</>} bas={<>{l0}×10⁻⁹{NB}m</>} /> = <b>{g0(f)}{NB}THz</b>, la même dans le vide et dans le milieu.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['n = frac(c|v) ; λ = frac(λ0|n) ; la fréquence est inchangée.', 'Dans un milieu d’indice n > 1, la célérité et la longueur d’onde diminuent.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7583,6 +7622,8 @@ export const FAMILLES = [
   { id: 'phm-eclairement', groupe: 'Formules', titre: 'Grandeurs photométriques : éclairements énergétique et lumineux (terminale STL)', gen: genPhmEclairement, domaine: 'Grandeurs photométriques' },
   { id: 'ecl-eta', groupe: 'Formules', titre: 'Sources d’éclairage : efficacité lumineuse, puissance et énergie consommée (terminale STL)', gen: genEclEta, domaine: 'Sources d’éclairage' },
   { id: 'ecl-comparer', groupe: 'Formules', titre: 'Sources d’éclairage : comparer deux lampes de même flux lumineux (terminale STL)', gen: genEclComparer, domaine: 'Sources d’éclairage' },
+  { id: 'oem-photon', groupe: 'Formules', titre: 'Spectre électromagnétique : fréquence, énergie d’un photon et caractère ionisant (terminale STL)', gen: genOemPhoton, domaine: 'Spectre électromagnétique et rayonnement' },
+  { id: 'oem-indice', groupe: 'Formules', titre: 'Milieu transparent : célérité, longueur d’onde et fréquence (terminale STL)', gen: genOemIndice, domaine: 'Spectre électromagnétique et rayonnement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
