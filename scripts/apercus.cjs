@@ -21,6 +21,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
   342: { svg: 'Télescope de Newton', curseurN: 2 },
+  343: { svg: 'Deux astres ponctuels', curseurN: 1 },
   341: { svg: 'Un objet devant un miroir sphérique concave', curseurN: 0, sansExploration: false },
   340: { svg: 'Coupe d’une fibre', curseurN: 0 },
   339: { svg: 'Cinq stations', curseurN: 2 },

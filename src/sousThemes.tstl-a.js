@@ -100,6 +100,10 @@ export default {
       refs: ['37:prevoir:tel-ana-plan', '37:prevoir:tel-ana-image', '77:plausible:tel-val-mise', '34:tel-sapp-map', '36:tel-map'] },
     { id: 'telescope-grossissement', nom: 'Télescope : mise au point, grossissement et choix d’un oculaire', capacite: 'Régler un télescope pour une image à l’infini ; exploiter G = f1′/f2′ ; choisir un oculaire sur documentation.',
       refs: ['37:prevoir:tel-ana-oculaire', '37:prevoir:tel-ana-mise', '77:plausible:tel-val-grossi', '34:tel-sapp-grossi', '36:tel-grossi'] },
+    { id: 'resolution-diffraction', nom: 'Diffraction par l’ouverture d’un télescope : θ = 1,22 λ / D', capacite: 'Exploiter la relation θ = 1,22 λ / D pour la tache de diffraction d’un astre ponctuel et discuter l’influence du diamètre et de la longueur d’onde.',
+      refs: ['37:prevoir:res-ana-tache', '37:prevoir:res-ana-diametre', '77:plausible:res-val-theta', '34:res-sapp-theta', '36:res-theta'] },
+    { id: 'resolution-separation', nom: 'Critère de séparation de deux astres et choix d’un instrument', capacite: 'Appliquer le critère de séparation de deux sources ponctuelles ; choisir un instrument (diamètre, longueur d’onde, grossissement) pour séparer deux astres.',
+      refs: ['37:prevoir:res-ana-separation', '37:prevoir:res-ana-infrarouge', '77:plausible:res-val-oeil', '34:res-sapp-oeil', '36:res-oeil'] },
   ],
   'tstl-solubilite': [
     { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un sel peu soluble et exprimer la constante Ks.',

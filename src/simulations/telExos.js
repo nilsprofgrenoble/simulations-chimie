@@ -21,7 +21,7 @@ export const TEL_ANA = [
       F('sur la surface du miroir plan, au point où le faisceau est dévié', 'Le miroir plan est placé avant le foyer : le faisceau le traverse encore convergent, l’image se forme au-delà.'),
       F('à l’infini, car l’astre est très éloigné de l’observateur', 'C’est l’image définitive, donnée par l’oculaire, qui est à l’infini ; l’image intermédiaire est au foyer du miroir.'),
     ] },
-  { id: 'tel-ana-oculaire', schema: { type: 'telSchema', type2: 'oculaire' }, domaine: DOM, titre: 'Changer d’oculaire',
+  { id: 'tel-ana-oculaire', schema: { type: 'telSchema', type2: 'oculaire' }, domaine: DOM, titre: 'Oculaire plus court sur un télescope',
     enonce: 'On remplace l’oculaire d’un télescope par un oculaire de distance focale plus courte, puis on refait la mise au point.', q: 'Que deviennent le grossissement et la luminosité de l’image ?', options: [
       F('le grossissement diminue et l’image est plus claire', 'G = f₁′ / f₂′ : si f₂′ diminue, G augmente.'),
       F('le grossissement augmente et l’image est plus claire', 'Le faisceau qui sort de l’oculaire est plus étroit (D / G) : l’image est plus sombre.'),
