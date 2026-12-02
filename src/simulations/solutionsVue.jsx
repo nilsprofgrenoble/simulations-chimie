@@ -34,7 +34,7 @@ export function Fiole({ cx = 150, niveau, couleur, alpha, pts, solide, bouchon, 
       <g clipPath={`url(#cl${id})`}>
         {niveau > 0 && <rect x={cx - 110} y={ys} width="220" height={BAS - ys + 4} fill={couleur || '#93c5fd'} opacity={couleur ? op : 0.2}/>}
         {niveau > 0 && <line x1={cx - 110} y1={ys} x2={cx + 110} y2={ys} stroke={couleur || '#60a5fa'} strokeWidth="2" opacity="0.7"/>}
-        {solide > 0 && <path d={`M ${cx - 62} ${BAS - 1} Q ${cx - 30} ${BAS - 14 - 22 * solide} ${cx} ${BAS - 18 - 26 * solide} Q ${cx + 30} ${BAS - 14 - 22 * solide} ${cx + 62} ${BAS - 1} Z`} fill={col} stroke="#0f172a" strokeWidth="1.2"/>}
+        {solide > 0.002 && <path d={`M ${cx - 62} ${BAS - 1} Q ${cx - 30} ${BAS - 14 * Math.min(1, solide / 0.3) - 22 * solide} ${cx} ${BAS - 18 * Math.min(1, solide / 0.3) - 26 * solide} Q ${cx + 30} ${BAS - 14 * Math.min(1, solide / 0.3) - 22 * solide} ${cx + 62} ${BAS - 1} Z`} fill={col} stroke="#0f172a" strokeWidth="1.2"/>}
         {points.map(([x, y], k) => <circle key={k} cx={x} cy={y} r="3.1" fill={col} stroke="#fff" strokeWidth="0.8"/>)}
       </g>
       <path d={contour(cx)} fill={`url(#vr${id})`} stroke="#0f172a" strokeWidth="3" strokeLinejoin="round"/>
