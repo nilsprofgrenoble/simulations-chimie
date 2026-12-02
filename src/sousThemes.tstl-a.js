@@ -20,6 +20,10 @@ export default {
       refs: ['37:prevoir:ray-ana-deplace', '37:prevoir:ray-ana-rouge', '77:plausible:ray-val-celsius', '34:ray-sapp-wien', '36:ray-wien'] },
     { id: 'rayonnement-stefan', nom: 'Loi de Stefan : puissance rayonnée et température', capacite: 'Exploiter la loi de Stefan pour expliquer l’influence de la température sur le rayonnement d’un corps.',
       refs: ['37:prevoir:ray-ana-stefan', '37:prevoir:ray-ana-emissivite', '77:plausible:ray-val-doublement', '34:ray-sapp-stefan', '36:ray-stefan'] },
+    { id: 'photometrie-grandeurs', nom: 'Grandeurs énergétiques et photométriques : sensibilité de l’œil', capacite: 'Distinguer les grandeurs énergétiques (flux en W, éclairement en W·m⁻²) et photométriques (flux en lm, éclairement en lux) ; associer les grandeurs photométriques à la sensibilité de l’œil.',
+      refs: ['37:prevoir:phm-ana-meme', '37:prevoir:phm-ana-ir', '37:prevoir:phm-ana-nuit', '77:plausible:phm-val-ir', '34:phm-sapp-energetique', '36:phm-eclairement'] },
+    { id: 'photometrie-flux', nom: 'Flux lumineux et éclairement lumineux : φlum = φén × K × V(λ)', capacite: 'Associer les grandeurs photométriques à la sensibilité de l’œil : calculer un flux lumineux et un éclairement lumineux à partir de V(λ).',
+      refs: ['37:prevoir:phm-ana-surface', '77:plausible:phm-val-lux', '34:phm-sapp-flux', '36:phm-flux'] },
   ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',

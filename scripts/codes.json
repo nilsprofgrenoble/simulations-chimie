@@ -3313,5 +3313,17 @@
  "77:plausible:ray-val-celsius": "VAL842",
  "77:plausible:ray-val-doublement": "VAL843",
  "36:ray-wien": "REA268",
- "36:ray-stefan": "REA269"
+ "36:ray-stefan": "REA269",
+ "34:phm-sapp-flux.0": "SAPP747",
+ "34:phm-sapp-flux.1": "SAPP748",
+ "34:phm-sapp-energetique.0": "SAPP749",
+ "34:phm-sapp-energetique.1": "SAPP750",
+ "37:prevoir:phm-ana-meme": "ANA1458",
+ "37:prevoir:phm-ana-ir": "ANA1459",
+ "37:prevoir:phm-ana-surface": "ANA1460",
+ "37:prevoir:phm-ana-nuit": "ANA1461",
+ "77:plausible:phm-val-ir": "VAL844",
+ "77:plausible:phm-val-lux": "VAL845",
+ "36:phm-flux": "REA270",
+ "36:phm-eclairement": "REA271"
 }
