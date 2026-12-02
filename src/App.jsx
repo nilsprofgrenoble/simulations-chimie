@@ -296,6 +296,7 @@ const SimulationDop = paresseux(() => import("./simulations/Dop"), "SimulationDo
 const SimulationCap = paresseux(() => import("./simulations/Cap"), "SimulationCap");
 const SimulationPas = paresseux(() => import("./simulations/Pas"), "SimulationPas");
 const SimulationElt = paresseux(() => import("./simulations/Elt"), "SimulationElt");
+const SimulationEdp = paresseux(() => import("./simulations/Edp"), "SimulationEdp");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -786,6 +787,7 @@ const SIMULATIONS = [
   { id:347, label:"Capacité d’un disque optique", niveau:"TSTL", icon:"🔬", color:"#0369a1", component: SimulationCap },
   { id:348, label:"Pas d’un disque optique", niveau:"TSTL", icon:"💿", color:"#0f766e", component: SimulationPas },
   { id:350, label:"Électrolyse : tension seuil et produits", niveau:"TSTL", icon:"⚡", color:"#b45309", component: SimulationElt },
+  { id:351, label:"Électrodéposition : électricité et rendement", niveau:"TSTL", icon:"🪙", color:"#0f766e", component: SimulationEdp },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

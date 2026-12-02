@@ -376,6 +376,10 @@ export default {
       refs: ['37:prevoir:elt-ana-forcee', '37:prevoir:elt-ana-electrodes', '37:prevoir:elt-ana-gaz', '77:plausible:elt-val-polarite', '34:elt-sapp-gaz', '36:elt-gaz'] },
     { id: 'elt-seuil', nom: 'Tension seuil d’une électrolyse', capacite: 'Calculer la tension minimale à appliquer à un électrolyseur à partir des potentiels standard des couples en jeu : U seuil = E(anode) − E(cathode).',
       refs: ['37:prevoir:elt-ana-seuil', '77:plausible:elt-val-seuil', '34:elt-sapp-seuil', '36:elt-seuil'] },
+    { id: 'edp-charge', nom: 'Quantité d’électricité et masse de métal déposée', capacite: 'Relier la quantité d’électricité Q = I Δt à la quantité d’électrons (Q = n(e⁻) F), puis à la quantité de matière et à la masse de métal déposée à la cathode.',
+      refs: ['37:prevoir:edp-ana-objet', '37:prevoir:edp-ana-duree', '37:prevoir:edp-ana-z', '77:plausible:edp-val-minutes', '34:edp-sapp-masse', '36:edp-masse'] },
+    { id: 'edp-rendement', nom: 'Rendement d’une électrodéposition', capacite: 'Calculer le rendement d’une électrolyse en comparant la masse obtenue à la masse théorique et en interpréter un écart.',
+      refs: ['37:prevoir:edp-ana-rend', '77:plausible:edp-val-rend', '34:edp-sapp-rend', '36:edp-rend'] },
   ],
   'tstl-oxydoreduction': [
     { id: 'nrn-esh', nom: 'Électrode de référence : tension à vide et potentiel d’un couple', capacite: 'Définir l’électrode standard à hydrogène comme demi-pile de référence et interpréter la tension à vide d’une pile comme le potentiel du couple étudié.',

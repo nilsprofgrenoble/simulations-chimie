@@ -3634,6 +3634,45 @@ function genEltGaz() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['Bilan 2 H₂O = 2 H₂ + O₂ : V(H₂) = 2 V(O₂) à même T et même P.', 'H₂ à la cathode (−), O₂ à l’anode (+).'] };
 }
+function genEdpMasse() {
+  const [nom, sym, Mm, z] = tire([['l’argent', 'Ag', 107.9, 1], ['le nickel', 'Ni', 58.7, 2], ['le zinc', 'Zn', 65.4, 2], ['l’étain', 'Sn', 118.7, 2]]);
+  const I = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0]), tm = tire([10, 15, 20, 25, 30, 40, 45]), Q = I * tm * 60, ne = Q / 96500, nM = ne / z, m = nM * Mm;
+  const vI = String(I).replace('.', ',');
+  const intro = `On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) à la cathode d’une cuve d’électrolyse, avec une intensité constante I = ${vI}${NB}A pendant Δt = ${tm}${NB}min. Constante de Faraday F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
+  const q1 = { id: 'd0', type: 'num', q: <>Quelle <b>quantité d’électricité</b> Q a traversé la cuve, en C ?</>, unite: 'C', vrai: Q, tolRel: 0.03, csMin: 2,
+    aide: 'Q = I × Δt, avec Δt en secondes.',
+    pieges: [[I * tm, 'Δt doit être en secondes : convertissez les minutes.'], [Q / 60, 'Vous avez divisé par 60 au lieu de multiplier : 1 min = 60 s.']],
+    expl: <>Δt = {tm}{NB}min = {tm * 60}{NB}s ; Q = {vI} × {tm * 60} = <b>{FM.nbf(Q, 0)}{NB}C</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle <b>quantité d’électrons</b> a été échangée, en mmol ?</>, unite: 'mmol', vrai: ne * 1000, tolRel: 0.03, csMin: 2,
+    aide: 'n(e⁻) = Q / F ; un résultat en mol se multiplie par 1 000 pour obtenir des mmol.',
+    pieges: [[ne, 'Le résultat est en mol : convertissez en mmol.'], [Q * 96500 / 1000, 'Il faut diviser Q par F, pas les multiplier.']],
+    expl: <>n(e⁻) = {FM.nbf(Q, 0)} / 96{NB}500 = {FM.nbf(ne, 4)}{NB}mol = <b>{FM.nbf(ne * 1000, 2)}{NB}mmol</b>.</> };
+  const q3 = { id: 'd2', type: 'num', q: <>Quelle est la <b>masse théorique</b> de métal déposé, en g ?</>, unite: 'g', vrai: m, tolRel: 0.03, csMin: 2,
+    aide: 'n(M) = n(e⁻) / z, puis m = n(M) × M.',
+    pieges: [[ne * Mm, 'Vous avez oublié de diviser par z : chaque atome consomme z électrons.'], [nM * Mm * z * z, 'Il faut diviser par z, pas multiplier.']].filter(([v]) => Math.abs(v - m) / m > 0.025),
+    expl: <>n({sym}) = {FM.nbf(ne * 1000, 2)} / {z} = {FM.nbf(nM * 1000, 2)}{NB}mmol ; m = {FM.nbf(nM, 5)} × {String(Mm).replace('.', ',')} = <b>{FM.nbf(m, 2)}{NB}g</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Q = I × Δt (en s) ; n(e⁻) = Q / F ; n(M) = n(e⁻) / z ; m = n(M) × M.', 'Cette masse est la masse théorique : le maximum que le courant permet de déposer.'] };
+}
+function genEdpRend() {
+  const [nom, sym, Mm, z] = tire([['l’argent', 'Ag', 107.9, 1], ['le nickel', 'Ni', 58.7, 2], ['le zinc', 'Zn', 65.4, 2], ['l’étain', 'Sn', 118.7, 2]]);
+  const I = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0]), tm = tire([10, 15, 20, 25, 30, 40, 45]), th = I * tm * 60 / 96500 / z * Mm, R0 = tire([72, 76, 80, 84, 88, 91, 95]), mo = Math.round(th * R0 / 100 * 100) / 100, R = mo / th * 100;
+  const vI = String(I).replace('.', ',');
+  const intro = `On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) avec une intensité constante I = ${vI}${NB}A pendant ${tm}${NB}min. On pèse ${String(mo).replace('.', ',')}${NB}g de dépôt. F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
+  const q1 = { id: 'r0', type: 'num', q: <>Quelle est la <b>masse théorique</b> de métal, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'Q = I × Δt (en s) ; n(e⁻) = Q / F ; n(M) = n(e⁻) / z ; m = n(M) × M.',
+    pieges: [[th / 60, 'Δt doit être en secondes.'], [th * z, 'Il faut diviser par z : chaque atome consomme z électrons.']].filter(([v]) => Math.abs(v - th) / th > 0.025),
+    expl: <>Q = {vI} × {tm * 60} = {FM.nbf(I * tm * 60, 0)}{NB}C ; n({sym}) = Q / (z F) = {FM.nbf(I * tm * 60 / 96500 / z * 1000, 2)}{NB}mmol ; m = <b>{FM.nbf(th, 2)}{NB}g</b>.</> };
+  const q2 = { id: 'r1', type: 'num', q: <>Quel est le <b>rendement</b> du dépôt, en % ?</>, unite: '%', vrai: R, tolRel: 0.03, csMin: 2,
+    aide: 'R = m obtenue / m théorique × 100.',
+    pieges: [[th / mo * 100, 'R = m obtenue / m théorique, et non l’inverse : un rendement ne dépasse pas 100 %.'], [R / 100, 'Exprimez le rendement en pourcentage (× 100).']],
+    expl: <>R = {String(mo).replace('.', ',')} / {FM.nbf(th, 2)} × 100 = <b>{FM.nbf(R, 1)}{NB}%</b>.</> };
+  const ops = ['une partie du courant sert à une autre réaction à la cathode', 'la constante de Faraday dépend de la durée', 'les électrons disparaissent dans la solution'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'r2', type: 'qcm', q: <>Quelle est la cause la plus probable d’un <b>rendement inférieur à 100 %</b> ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Pensez aux bulles de gaz qui peuvent se former à la cathode.',
+    expl: <>Une partie des électrons réduit autre chose que l’ion métallique (par exemple H⁺ en H₂) : moins de métal se dépose.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['R = m obtenue / m théorique × 100, toujours inférieur ou égal à 100 %.', 'La masse théorique se calcule avec Q = I × Δt, n(e⁻) = Q / F, n(M) = n(e⁻) / z.'] };
+}
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
   const intro = `Un afficheur à cristaux liquides est éclairé par l’arrière. L’axe de son polariseur est à ${th}° (angle mesuré depuis la verticale) et celui de son analyseur à ${A}°. Sans tension, la cellule de cristal liquide fait tourner la direction de polarisation de 90°.`;
@@ -8243,6 +8282,8 @@ export const FAMILLES = [
   { id: 'pas-mesure', groupe: 'Formules', titre: 'Disque optique : mesurer le pas des pistes (terminale STL)', gen: genPasMesure, domaine: 'Pas d’un disque optique' },
   { id: 'elt-seuil', groupe: 'Formules', titre: 'Électrolyse : tension seuil (terminale STL)', gen: genEltSeuil, domaine: 'Électrolyse : tension seuil et produits' },
   { id: 'elt-gaz', groupe: 'Formules', titre: 'Électrolyse de l’eau : volumes et quantités de gaz (terminale STL)', gen: genEltGaz, domaine: 'Électrolyse : tension seuil et produits' },
+  { id: 'edp-masse', groupe: 'Formules', titre: 'Électrodéposition : de l’intensité à la masse théorique (terminale STL)', gen: genEdpMasse, domaine: 'Électrodéposition : électricité et rendement' },
+  { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
