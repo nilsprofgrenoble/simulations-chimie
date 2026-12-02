@@ -5,6 +5,7 @@ import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
 import { LETTRES, ecrireNombre } from "./direct";
 import { Panneau } from "./BandeauDirect";
+import { CarteEnonce, CaseReponse } from "./EcranEnonce";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « Voir comme les élèves » : aperçu d'une question telle qu'elle apparaîtra (écran du professeur seulement, rien n'est envoyé).
@@ -31,7 +32,9 @@ function VueTableau({ q, corrigee, formule }) {
   return (
     <div data-apercu-tableau style={{ width: LARGEUR_TABLEAU, minHeight: 720, boxSizing: 'border-box', background: '#fff', color: '#0f172a', padding: '56px 64px', display: 'flex', flexDirection: 'column', gap: 28, justifyContent: 'center' }}>
       <div style={{ display: 'grid', gridTemplateColumns: q.figure ? '1fr 1fr' : '1fr', gap: 36, alignItems: 'start' }}>
-        <div style={{ fontSize: gros, fontWeight: 800, lineHeight: 1.3 }}><TexteDirect t={q.enonce} />{donnee && <DonneeDirect t={q.donnee} />}</div>
+        {q.figure
+          ? <div style={{ fontSize: gros, fontWeight: 800, lineHeight: 1.3 }}><TexteDirect t={q.enonce} />{donnee && <DonneeDirect t={q.donnee} />}</div>
+          : <CarteEnonce taille={gros}><TexteDirect t={q.enonce} />{donnee && <DonneeDirect t={q.donnee} />}</CarteEnonce>}
         {q.figure && <FigureDirect cle={q.figure} largeurMax={620} />}
       </div>
       {q.type === 'qcm' && (
@@ -39,13 +42,13 @@ function VueTableau({ q, corrigee, formule }) {
           {q.choix.map((c, i) => {
             const bonne = corrigee && i === q.bonne;
             return (
-              <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, fontSize: choix, padding: '10px 16px', border: `3px solid ${bonne ? VERT : '#cbd5e1'}`, background: bonne ? '#dcfce7' : '#fff', borderRadius: 18 }}>
+              <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, lineHeight: 1.3, fontSize: choix, padding: '10px 16px', border: `3px solid ${bonne ? VERT : '#cbd5e1'}`, background: bonne ? '#dcfce7' : '#fff', borderRadius: 18 }}>
                 <b style={{ color: bonne ? VERT : ACCENT, fontSize: '1.2em', textAlign: 'center' }}>{LETTRES[i]}</b><span><TexteDirect t={c} />{bonne ? ' ✓' : ''}</span>
               </div>);
           })}
         </div>)}
-      {q.type === 'num' && !corrigee && <p style={{ fontSize: 38, color: GRIS, margin: 0 }}>Réponds sur ton téléphone ou ton ordinateur{q.unite ? <> (en <b>{q.unite}</b>)</> : ''}.</p>}
-      {q.type === 'num' && corrigee && <p style={{ fontSize: 38, margin: 0, fontWeight: 800, color: VERT }}>Réponse attendue : {ecrireNombre(q.attendue)}{q.unite ? ` ${q.unite}` : ''}</p>}
+      {q.type === 'num' && !corrigee && <CaseReponse unite={q.unite} taille={40} />}
+      {q.type === 'num' && corrigee && <p data-reponse-attendue style={{ fontSize: 40, margin: 0, fontWeight: 800, color: VERT, background: '#dcfce7', border: `4px solid ${VERT}`, borderRadius: 22, padding: '14px 26px', alignSelf: 'flex-start' }}>Réponse attendue : {ecrireNombre(q.attendue)}{q.unite ? ` ${q.unite}` : ''} ✓</p>}
       {corrigee && q.explication && <div style={{ fontSize: 30, background: '#f1f5f9', borderRadius: 16, padding: '16px 22px' }}><CorrectionDirect t={q.explication} /></div>}
     </div>);
 }

@@ -6,6 +6,7 @@ import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
 import { ClassementDirect } from "./ClassementDirect";
 import { FigureDirect } from "./DirectFigures";
+import { CarteEnonce, CaseReponse } from "./EcranEnonce";
 import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
@@ -125,7 +126,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 28 }}>
+    <div role="dialog" aria-modal="true" aria-label="Projection de la question" style={{ position: 'fixed', inset: 0, zIndex: 100000, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, 2.4vh, 28px)' }}>
       {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, 1.8vw, 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
       {restant !== null && (
         <div data-compte-a-rebours aria-live="off" style={{ position: 'fixed', top: 14, right: 18, zIndex: 3001, textAlign: 'right' }}>
@@ -133,17 +134,23 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
           <div style={{ marginTop: 6, width: 'clamp(120px, 14vw, 220px)', height: 10, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden', marginLeft: 'auto' }}><div style={{ height: '100%', width: `${(100 * restant) / duree}%`, background: restant <= 10 ? '#b91c1c' : ACCENT, transition: 'width .25s linear' }} /></div>
         </div>)}
       <div style={{ display: 'grid', marginTop: 'auto', gridTemplateColumns: q.figure ? 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))' : '1fr', gap: 'clamp(16px, 2.4vw, 36px)', alignItems: 'start' }}>
-        <div style={{ fontSize: q.figure ? 'clamp(22px, 2.7vw, 40px)' : 'clamp(26px, 3.6vw, 52px)', fontWeight: 800, lineHeight: 1.3, paddingRight: restant !== null ? 'clamp(120px, 16vw, 260px)' : 0 }}><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</div>
+        {(() => {
+          const contenu = <><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</>;
+          const reserve = restant !== null ? 'clamp(120px, 16vw, 260px)' : 0;
+          return q.figure
+            ? <div style={{ fontSize: 'clamp(22px, 2.7vw, 40px)', fontWeight: 800, lineHeight: 1.3, paddingRight: reserve }}>{contenu}</div>
+            : <CarteEnonce taille="clamp(24px, min(3.6vw, 6.2vh), 52px)" droite={reserve}>{contenu}</CarteEnonce>;
+        })()}
         {q.figure && <FigureDirect cle={q.figure} largeurMax={620} />}
       </div>
       {q.type === 'qcm' && !resultats && (
         <div style={{ display: 'grid', gap: 14 }}>
           {q.choix.map((c, i) => (
-            <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, fontSize: q.figure ? 'clamp(20px, 2.4vw, 32px)' : 'clamp(22px, 3vw, 40px)', padding: '10px 16px', border: '3px solid #cbd5e1', borderRadius: 18 }}>
+            <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center', gap: 12, lineHeight: 1.3, fontSize: q.figure ? 'clamp(20px, 2.4vw, 32px)' : 'clamp(20px, min(3vw, 4.8vh), 40px)', padding: '8px 16px', border: '3px solid #cbd5e1', borderRadius: 18 }}>
               <b style={{ color: ACCENT, fontSize: '1.2em', textAlign: 'center' }}>{LETTRES[i]}</b><span><TexteDirect t={c} /></span>
             </div>))}
         </div>)}
-      {q.type === 'num' && !resultats && <p style={{ fontSize: 'clamp(22px, 3vw, 40px)', color: GRIS, margin: 0 }}>Réponds sur ton téléphone ou ton ordinateur{q.unite ? <> (en <b>{q.unite}</b>)</> : ''}.</p>}
+      {q.type === 'num' && !resultats && <CaseReponse unite={q.unite} />}
       {q.etat === 'ouverte' && (
         <div aria-live="polite">
           <div style={{ fontSize: 'clamp(24px, 3vw, 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
