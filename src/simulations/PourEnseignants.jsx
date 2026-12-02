@@ -37,6 +37,7 @@ export function SimulationPourEnseignants({ naviguer }) {
         <span className="ap-etiquette">Pour les enseignants</span>
         <h1 id="pe-titre">Vos élèves manipulent, <mark>vous gardez la main.</mark></h1>
         <p>La Paillasse virtuelle est un site gratuit de simulations de chimie et de physique, conçu par un professeur pour ses classes. Pour l’essayer : <b>un lien, une simulation, trente secondes.</b> Pas d’inscription, pas d’installation, rien à configurer.</p>
+        <a className="ap-bouton" data-essai-hero {...lienEssai}>Essayer une séance en direct (2 min)</a>
         <a className="ap-bouton" {...lien(2)}>Essayer une simulation</a>
         <a className="ap-bouton" {...lienCompte}>Créer mon compte enseignant</a>
         <a className="ap-bouton" href={`${base}trajectoire.html`}>Corriger avec Trajectoire</a>
@@ -76,11 +77,11 @@ export function SimulationPourEnseignants({ naviguer }) {
       <section className="pe-direct" aria-label="Questions en direct">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
-          <img src={imgDirect} width="720" height="660" loading="lazy" alt="Séance de questions en direct : l’écran du professeur, la question ouverte aux élèves, la projection au tableau, la correction, puis le top 5 de la séance." />
+          <img src={imgDirect} width="880" height="608" loading="lazy" alt="Séance de questions en direct : l’écran du professeur, la question ouverte aux élèves, la projection au tableau, la correction, puis le top 5 de la séance." />
         </picture>
         <div>
-          <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec les pseudos choisis par les élèves.</p>
-          <p>Pour une vraie séance, deux façons : vos élèves répondent <b>sans compte, avec un code</b> affiché au tableau (le plus rapide, rien à préparer), ou se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours) pour gagner étoiles et conseils. <b>Pour voir comment ça se passe, essayez tout de suite, sans compte :</b> une classe fictive de 30 élèves répond, rien n’est enregistré.</p>
+          <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec des numéros (« Élève 7 ») ou, pour les élèves qui ont un compte, le pseudo qu’ils ont choisi.</p>
+          <p>Pour une vraie séance, deux façons : vos élèves répondent <b>sans compte, avec un code</b> affiché au tableau (le plus rapide, rien à préparer), ou se connectent avec l’identifiant que vous leur remettez (une fiche à imprimer, deux minutes en début de cours) pour gagner étoiles et conseils. <b>Pour voir comment ça se passe, essayez tout de suite, sans compte :</b> vous choisissez votre chapitre, une classe fictive de 30 élèves répond (et vous êtes l’un d’eux), rien n’est enregistré.</p>
           <a className="ap-bouton" {...lienEssai}>Essayer une séance (2 minutes)</a>
         </div>
       </section>
