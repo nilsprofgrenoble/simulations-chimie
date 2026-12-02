@@ -794,6 +794,91 @@ function CaisseFrottement() {
     </Cadre>);
 }
 
+// ── Chariot poussé par une force résultante ────────────────────────────────
+function ChariotForce() {
+  return (
+    <Cadre hauteur={190} titre="Un chariot de masse 3,0 kilogrammes sur un rail horizontal sans frottement. Une force résultante de 12 newtons s’exerce sur lui, vers la droite. Son accélération est inconnue.">
+      <line x1="20" y1="140" x2="420" y2="140" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <rect x="110" y="86" width="104" height="44" rx="6" fill="#bfdbfe" stroke={MUR} strokeWidth="3" /><circle cx="134" cy="134" r="9" fill="#94a3b8" stroke={MUR} strokeWidth="2.5" /><circle cx="190" cy="134" r="9" fill="#94a3b8" stroke={MUR} strokeWidth="2.5" />
+      <Texte x={162} y={114} gras taille={16}>m = 3,0 kg</Texte>
+      <Fleche x1={214} y1={108} x2={330} y2={108} c={COTE} l={12} /><Texte x={284} y={92} c={COTE} gras taille={16}>ΣF = 12 N</Texte>
+      <Texte x={110} y={170} anchor="start" c={BLEU} gras taille={16}>a = ?</Texte>
+    </Cadre>);
+}
+
+// ── Bille lâchée d'une hauteur h ───────────────────────────────────────────
+function ChuteHauteur() {
+  return (
+    <Cadre hauteur={260} titre="Une bille est lâchée sans vitesse initiale d’une hauteur h égale à 1,8 mètre au-dessus du sol. Sa vitesse en arrivant au sol est inconnue.">
+      <line x1="40" y1="230" x2="400" y2="230" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <circle cx="220" cy="46" r="13" fill="#f59e0b" stroke={MUR} strokeWidth="2.5" /><Texte x={250} y={42} anchor="start" c={GRIS} taille={14}>lâchée, v₀ = 0</Texte>
+      <line x1="220" y1="62" x2="220" y2="214" stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 5" />
+      <circle cx="220" cy="217" r="9" fill="#fcd34d" stroke={MUR} strokeWidth="2" opacity="0.7" /><Fleche x1={300} y1={150} x2={300} y2={210} c={COTE} l={10} /><Texte x={312} y={186} anchor="start" c={COTE} gras taille={16}>v = ?</Texte>
+      <Fleche x1={150} y1={46} x2={150} y2={230} double c={COTE} /><Texte x={140} y={146} anchor="end" c={COTE} gras taille={16}>h = 1,8 m</Texte>
+    </Cadre>);
+}
+
+// ── Circuit RC ─────────────────────────────────────────────────────────────
+function CircuitRcValeurs() {
+  return (
+    <Cadre hauteur={230} titre="Circuit RC : un générateur, un interrupteur, un résistor de résistance 10 kilohms et un condensateur de capacité 100 microfarads, en série. La constante de temps est inconnue.">
+      <path d="M70,60 L130,60 M210,60 L300,60 L300,110 M300,150 L300,190 L70,190 L70,130 M70,92 L70,60" fill="none" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <circle cx="70" cy="111" r="20" fill="#fff" stroke={MUR} strokeWidth="3.5" /><Texte x={70} y={118} gras taille={20}>G</Texte>
+      <rect x="130" y="46" width="80" height="28" fill="#fff" stroke={MUR} strokeWidth="3.5" /><Texte x={170} y={36} c={COTE} gras taille={16}>R = 10 kΩ</Texte>
+      <line x1="280" y1="110" x2="320" y2="110" stroke={MUR} strokeWidth="5" /><line x1="280" y1="150" x2="320" y2="150" stroke={MUR} strokeWidth="5" /><Texte x={334} y={136} anchor="start" c={COTE} gras taille={16}>C = 100 µF</Texte>
+      <Texte x={200} y={214} c={BLEU} gras taille={16}>τ = ?</Texte>
+    </Cadre>);
+}
+
+// ── Condensateur chargé sous une tension ───────────────────────────────────
+function CondensateurCharge() {
+  return (
+    <Cadre hauteur={220} titre="Un condensateur de capacité 470 microfarads est relié à un générateur qui lui impose une tension de 5,0 volts. La charge portée par une armature est inconnue.">
+      <path d="M60,60 L180,60 M260,60 L380,60 L380,170 L260,170 M180,170 L60,170 L60,60" fill="none" stroke="none" />
+      <path d="M60,70 L190,70 M250,70 L380,70 L380,160 L250,160 M190,160 L60,160 L60,70" fill="none" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <line x1="190" y1="50" x2="190" y2="90" stroke={MUR} strokeWidth="6" /><line x1="250" y1="50" x2="250" y2="90" stroke={MUR} strokeWidth="6" />
+      <Texte x={220} y={36} c={COTE} gras taille={16}>C = 470 µF</Texte>
+      <Texte x={190} y={110} c={ROUGE} gras taille={20}>+q</Texte><Texte x={250} y={110} c={BLEU} gras taille={20}>−q</Texte>
+      <Fleche x1={60} y1={86} x2={60} y2={148} double c={BLEU} l={7} /><Texte x={72} y={124} anchor="start" c={BLEU} gras taille={16}>u = 5,0 V</Texte>
+      <Texte x={220} y={206} c={COTE} gras taille={16}>q = ?</Texte>
+    </Cadre>);
+}
+
+// ── Gaz dans un cylindre à piston ──────────────────────────────────────────
+function GazPiston() {
+  return (
+    <Cadre hauteur={230} titre="Un gaz est enfermé dans un cylindre fermé par un piston mobile. Sa pression est de 1,0 fois 10 puissance 5 pascals, son volume de 2,0 litres et sa température de 300 kelvins. La quantité de matière est inconnue.">
+      <rect x="110" y="70" width="190" height="110" fill="#e0f2fe" /><path d="M110,50 L110,180 L300,180 L300,50" fill="none" stroke={MUR} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="104" y="58" width="202" height="14" rx="3" fill="#94a3b8" stroke={MUR} strokeWidth="3" /><line x1="205" y1="58" x2="205" y2="24" stroke={MUR} strokeWidth="5" strokeLinecap="round" />
+      {[[140, 110], [200, 130], [250, 100], [170, 150], [270, 150], [230, 125]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r="6" fill="#60a5fa" stroke="#1d4ed8" strokeWidth="1.5" />)}
+      <Texte x={205} y={202} gras taille={16}>gaz : P = 1,0×10⁵ Pa · V = 2,0 L · T = 300 K</Texte><Texte x={370} y={118} c={COTE} gras taille={16}>n = ?</Texte>
+    </Cadre>);
+}
+
+// ── Lunette afocale : objectif et oculaire ─────────────────────────────────
+function LunetteAfocale() {
+  return (
+    <Cadre hauteur={220} titre="Schéma d’une lunette astronomique : un objectif de distance focale 900 millimètres, à gauche, et un oculaire de distance focale 25 millimètres, à droite, sur le même axe. Le grossissement est inconnu.">
+      <line x1="20" y1="100" x2="420" y2="100" stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 4" />
+      <path d="M90,30 L90,170" stroke={MUR} strokeWidth="4" /><path d="M80,48 L90,28 L100,48 M80,152 L90,172 L100,152" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
+      <path d="M350,64 L350,136" stroke={MUR} strokeWidth="4" /><path d="M341,80 L350,62 L359,80 M341,120 L350,138 L359,120" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
+      <Texte x={90} y={198} gras taille={15}>objectif</Texte><Texte x={90} y={216} c={COTE} gras taille={14}>f₁ = 900 mm</Texte>
+      <Texte x={350} y={162} gras taille={15}>oculaire</Texte><Texte x={350} y={180} c={COTE} gras taille={14}>f₂ = 25 mm</Texte>
+      <Texte x={220} y={80} c={BLEU} gras taille={17}>G = ?</Texte>
+    </Cadre>);
+}
+
+// ── Chauffage d'une masse d'eau ────────────────────────────────────────────
+function ChauffageEau() {
+  const beche = (x, c, t) => <g><path d={`M${x},60 L${x + 6},170 L${x + 96},170 L${x + 102},60`} fill="none" stroke={MUR} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><path d={`M${x + 3},96 L${x + 6},166 L${x + 96},166 L${x + 99},96 Z`} fill={c} /><Texte x={x + 51} y={44} gras taille={16}>{t}</Texte></g>;
+  return (
+    <Cadre hauteur={220} titre="Une masse d’eau de 0,50 kilogramme est chauffée : sa température passe de 20 degrés Celsius à 60 degrés Celsius. Le transfert thermique reçu est inconnu.">
+      {beche(50, '#bfdbfe', '20 °C')}{beche(280, '#fecaca', '60 °C')}
+      <Texte x={101} y={196} c={GRIS} taille={14}>m = 0,50 kg d’eau</Texte><Texte x={331} y={196} c={GRIS} taille={14}>m = 0,50 kg d’eau</Texte>
+      <Fleche x1={170} y1={112} x2={268} y2={112} c={COTE} l={12} /><Texte x={219} y={98} c={COTE} gras taille={16}>Q = ?</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -807,4 +892,5 @@ export const DESSINS_2 = {
   'fleche-echelle': FlecheEchelle, 'reflexion-miroir': ReflexionMiroir, 'deplacement-mm': DeplacementMM, 'multimetre-ma': MultimetreMa, 'histogrammes-ab': HistogrammesAB, 'huile-eau': HuileEau,
   'vitre-pression': VitrePression, 'plongeur-10m': Plongeur10, 'coulomb-charges': CoulombCharges, 'gravitation-masses': GravitationMasses, 'pile-resistance-interne': PileResistanceInterne,
   'travail-valise': TravailValise, 'piste-skieur': PisteSkieur, 'ccm-3-6': Ccm36, 'caisse-frottement': CaisseFrottement,
+  'chariot-force': ChariotForce, 'chute-hauteur': ChuteHauteur, 'circuit-rc-valeurs': CircuitRcValeurs, 'condensateur-charge': CondensateurCharge, 'gaz-piston': GazPiston, 'lunette-afocale': LunetteAfocale, 'chauffage-eau': ChauffageEau,
 };
