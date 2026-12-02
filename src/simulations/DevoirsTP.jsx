@@ -5,6 +5,9 @@ import { dateHeure, enRetard, etatDevoirEleve } from "../devoirsClasse";
 import { Pic } from "../Pictos";
 import { useRetourOnglet } from "../retourOnglet";
 import { avancement } from "../devoirs";
+import { aller } from "../ouvertureFenetre";
+import { IconeFichier } from "../IconeFichier";
+import { typeDe, nomType } from "../typesFichier";
 
 // Devoirs de TP (documents à compléter, copies, travail en binôme) donnés depuis « Mes classes ».
 // Ils s'affichent dans la même liste « À faire » que les devoirs de simulation (voir DevoirsEleve) ; l'ouverture et le rendu se font dans « Mes documents ».
@@ -42,8 +45,22 @@ function urlActivite(it) {
   if (it.atelier && it.ex) u.searchParams.set('ex', it.ex);
   return u.toString();
 }
+// Document à ouvrir en premier quand l'élève reprend son TP : les mesures d'abord, puis le compte rendu
+const RANG_OUTIL = { tableur: 0, grapheur: 0, texte: 1 };
+function documentAReprendre(docs) {
+  const aFaire = (docs || []).filter(x => x.mode !== 'lecture').sort((a, b) => (RANG_OUTIL[a.outil] ?? 2) - (RANG_OUTIL[b.outil] ?? 2));
+  return aFaire.find(x => !x.commence) || aFaire[aFaire.length - 1] || (docs || [])[0] || null;
+}
 export function CarteTP({ d, naviguer, par, lignes }) {
   const st = etatDevoirEleve(d), retard = enRetard(d), fini = st === 'rendu' || st === 'corrige';
+  const [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
+  const docs = Array.isArray(d.docs) ? d.docs : [], suite = documentAReprendre(docs), commence = docs.some(x => x.mode !== 'lecture' && x.commence);
+  const ouvrirDoc = async x => {
+    setErreur(''); setOccupe(true);
+    try { const r = await COURS.ouvrir(x.id); if (r && r.espace) { aller(x.outil, r.espace); return; } setErreur('Ce document n’est plus disponible.'); }
+    catch (e) { setErreur(e.message || 'Impossible d’ouvrir ce document pour le moment.'); }
+    setOccupe(false);
+  };
   const cles = Array.isArray(d.cles) ? d.cles : [], a = cles.length && par ? avancement({ cles, cree_le: d.cree_le }, lignes || []) : null;
   return (
     <div className="dv-carte" data-devoir-tp="1" style={{ borderLeft: `5px solid ${fini ? '#16a34a' : retard ? '#fca5a5' : '#f5a31a'}` }}>
@@ -65,7 +82,17 @@ export function CarteTP({ d, naviguer, par, lignes }) {
           </div>); })}
       {cles.some((c, i) => par.get(c) && !a.faits[i]) && <div style={{ fontSize: 12.5, color: '#64748b' }}>Les activités s’ouvrent dans un nouvel onglet : tu peux revenir ici pour continuer ton TP.</div>}
       </div>}
-      <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" className="dv-btn">{fini ? 'Voir le TP' : 'Ouvrir le TP'} ▶</button>
+      {docs.length > 0 && <div data-docs-tp style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '4px 0 10px' }}>
+        {docs.map(x => <button key={x.id} type="button" disabled={occupe} onClick={() => ouvrirDoc(x)} data-ouvrir-doc-tp={x.id} className="dv-doc"><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={24}/><span>{x.titre}<small>{nomType(x.outil, x.outil === 'texte' && x.mode !== 'lecture')}{x.mode === 'lecture' ? ' · à lire' : ''}</small></span></button>)}
+      </div>}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        {suite && !fini
+          ? <button type="button" disabled={occupe} onClick={() => ouvrirDoc(suite)} data-ouvrir-tp="1" className="dv-btn dv-btn-gros">{commence ? 'Reprendre mon TP' : 'Commencer mon TP'} ▶</button>
+          : <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" className="dv-btn dv-btn-gros">{fini ? 'Voir le TP' : 'Ouvrir le TP'} ▶</button>}
+        {suite && !fini && <span className="dv-suite" data-suite-tp>Ouvre : {suite.titre}</span>}
+        <button type="button" onClick={() => naviguer(326)} className="dv-lien" data-tous-docs>Tous mes documents</button>
+      </div>
+      {erreur && <div role="alert" style={{ color: '#b91c1c', fontSize: 13.5, marginTop: 6 }}>{erreur}</div>}
     </div>
   );
 }
