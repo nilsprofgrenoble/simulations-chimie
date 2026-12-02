@@ -8,13 +8,14 @@ export const ESPECES = {
   eau: { nom: 'eau', f: 'H₂O', M: 18.02 }, chlorure: { nom: 'chlorure de butanoyle', f: 'C₄H₇ClO', M: 106.55 }, hcl: { nom: 'chlorure d’hydrogène', f: 'HCl', M: 36.46 },
   anhydride: { nom: 'anhydride butanoïque', f: 'C₈H₁₄O₃', M: 158.20 }, ethene: { nom: 'éthène', f: 'C₂H₄', M: 28.05 }, h2: { nom: 'dihydrogène', f: 'H₂', M: 2.02 }, ethane: { nom: 'éthane', f: 'C₂H₆', M: 30.07 },
 };
+// rend : rendement typique INDICATIF (ordre de grandeur, %) proposé en exploration ; 67 % = limite d’équilibre de l’estérification d’un alcool primaire en proportions équimolaires.
 // type : ce que le programme appelle substitution, addition, élimination ; produit : espèce voulue ; reactifs/sousProduits : [clé, coefficient]
 export const VOIES = {
-  acide: { id: 'acide', nom: 'Estérification directe', type: 'substitution', reactifs: [['acide', 1], ['ethanol', 1]], produit: 'ester', sous: [['eau', 1]], cat: 'H₂SO₄ (catalyseur)' },
-  chlorure: { id: 'chlorure', nom: 'Par le chlorure d’acyle', type: 'substitution', reactifs: [['chlorure', 1], ['ethanol', 1]], produit: 'ester', sous: [['hcl', 1]], cat: '' },
-  anhydride: { id: 'anhydride', nom: 'Par l’anhydride d’acide', type: 'substitution', reactifs: [['anhydride', 1], ['ethanol', 1]], produit: 'ester', sous: [['acide', 1]], cat: '' },
-  hydrog: { id: 'hydrog', nom: 'Hydrogénation d’un alcène', type: 'addition', reactifs: [['ethene', 1], ['h2', 1]], produit: 'ethane', sous: [], cat: 'Pd/C (catalyseur)' },
-  elim: { id: 'elim', nom: 'Déshydratation d’un alcool', type: 'élimination', reactifs: [['ethanol', 1]], produit: 'ethene', sous: [['eau', 1]], cat: 'H₂SO₄ (catalyseur)' },
+  acide: { id: 'acide', nom: 'Estérification directe', type: 'substitution', reactifs: [['acide', 1], ['ethanol', 1]], produit: 'ester', sous: [['eau', 1]], cat: 'H₂SO₄ (catalyseur)', rend: 67 },
+  chlorure: { id: 'chlorure', nom: 'Par le chlorure d’acyle', type: 'substitution', reactifs: [['chlorure', 1], ['ethanol', 1]], produit: 'ester', sous: [['hcl', 1]], cat: '', rend: 90 },
+  anhydride: { id: 'anhydride', nom: 'Par l’anhydride d’acide', type: 'substitution', reactifs: [['anhydride', 1], ['ethanol', 1]], produit: 'ester', sous: [['acide', 1]], cat: '', rend: 85 },
+  hydrog: { id: 'hydrog', nom: 'Hydrogénation d’un alcène', type: 'addition', reactifs: [['ethene', 1], ['h2', 1]], produit: 'ethane', sous: [], cat: 'Pd/C (catalyseur)', rend: 95 },
+  elim: { id: 'elim', nom: 'Déshydratation d’un alcool', type: 'élimination', reactifs: [['ethanol', 1]], produit: 'ethene', sous: [['eau', 1]], cat: 'H₂SO₄ (catalyseur)', rend: 80 },
 };
 export const IDS = ['acide', 'chlorure', 'anhydride', 'hydrog', 'elim'];
 export const masseReactifs = v => v.reactifs.reduce((s, [k, n]) => s + n * ESPECES[k].M, 0);
