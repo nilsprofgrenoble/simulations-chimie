@@ -13,6 +13,7 @@ import { ACIDES as AAM, ORDRE as AAM_ORDRE } from "./aminoAcidesModele";
 import { IONS as CDT_I } from "./conductimetrieModele";
 import * as ACF from "./acideFaibleModele";
 import * as IND from "./indModele.js";
+import * as RFC from "./rfcModele.js";
 import * as QM from "./quantiteMatiereModele";
 import * as QM2 from "./quantiteMatiere2gtModele";
 import * as SS2 from "./signalSonore2gtModele";
@@ -3198,6 +3199,42 @@ function genIndCompat() {
     expl: <>|n₁ − n₂|<sub>max</sub> = 2 √({sg2(u1)}² + {sg2(u2)}²) = <b>{sg2(emax)}</b>.</> };
   filtrer([q1, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['z = frac(∣n₁ − n₂∣|√(u₁² + u₂²)) ; compatibles si z ≤ 2 (convention).', 'Un écart plus grand que 2 fois √(u₁² + u₂²) est significatif : chercher une erreur systématique.'] };
+}
+function genRfcDosage() {
+  const c0 = 8 + Math.floor(Math.random() * 85), g = tire([0.001, 0.0005]), n = RFC.lireN(RFC.nSol(c0), g), c = RFC.concentration(n), un = RFC.uB(g), uc = RFC.uConc(un), gd = g === 0.001 ? 3 : 4;
+  const intro = `La droite d’étalonnage d’un réfractomètre, avec des solutions de chlorure de sodium à 20 °C, est n = a·c + b, avec a = 1,45 × 10⁻⁴ L/g et b = 1,3330 (c en g/L). L’échelle de l’appareil est graduée tous les ${FM.nbf(g, gd)} et lue à une demi-graduation près (loi rectangulaire). Pour un échantillon, la limite clair / sombre étant sur le réticule, on lit l’indice n = ${FM.nbf(n, 4)}.`;
+  const q1 = { id: 'r0', type: 'num', q: <>Calculez la <b>concentration c</b> de l’échantillon, en g/L (3 chiffres significatifs).</>, unite: 'g/L', vrai: c, tolRel: 0.02, csMin: 3,
+    aide: 'c = frac(n − b|a) : retranchez l’indice de l’eau pure b, puis divisez par la pente a.',
+    pieges: [[n / RFC.A, 'Vous avez oublié de retrancher b : la droite ne passe pas par l’origine.'], [(n - RFC.B) * RFC.A, 'Vous avez multiplié par la pente : il faut diviser n − b par a.']],
+    expl: <>c = <Frac haut={<>n − b</>} bas={<>a</>} /> = <Frac haut={<>{FM.nbf(n, 4)} − 1,3330</>} bas={<>1,45 × 10⁻⁴</>} /> = <b>{FM.nbf(c, 1)}{NB}g/L</b>.</> };
+  const q2 = { id: 'r1', type: 'num', q: <>Quelle est l’<b>incertitude-type u(n)</b> sur la lecture, en 10⁻⁴ (2 chiffres significatifs) ?</>, unite: '10⁻⁴', vrai: un * 1e4, tolRel: 0.03, csMin: 2,
+    aide: 'a_lecture = demi-graduation ; loi rectangulaire : u(n) = frac(a_lecture|√3).',
+    pieges: [[g / 2 * 1e4, 'C’est la demi-graduation seule : il faut la diviser par √3 (loi rectangulaire).'], [g / Math.sqrt(3) * 1e4, 'Vous avez pris la graduation entière : la demi-graduation vaut la moitié du pas.']],
+    expl: <>a_lecture = {FM.nbf(g / 2, gd + 1)}, donc u(n) = <Frac haut={<>{FM.nbf(g / 2, gd + 1)}</>} bas={<>√3</>} /> = <b>{FM.nbf(un * 1e4, 2)} × 10⁻⁴</b>.</> };
+  const q3 = { id: 'r2', type: 'num', q: <>Quelle est l’<b>incertitude-type u(c)</b> sur la concentration, en g/L (2 chiffres significatifs) ?</>, unite: 'g/L', vrai: uc, tolRel: 0.04, csMin: 2,
+    aide: 'u(c) = frac(u(n)|a), avec a en L/g.',
+    pieges: [[un * RFC.A, 'Vous avez multiplié u(n) par a : l’incertitude sur c est u(n) divisée par a.'], [un * 1e4, 'Vous avez gardé u(n) en 10⁻⁴ sans diviser par la pente.']],
+    expl: <>u(c) = <Frac haut={<>u(n)</>} bas={<>a</>} /> = <Frac haut={<>{FM.nbf(un * 1e4, 2)} × 10⁻⁴</>} bas={<>1,45 × 10⁻⁴</>} /> = <b>{FM.nbf(uc, 2)}{NB}g/L</b>. Résultat : c = {FM.nbf(c, 1)} ± {sg2(uc)} g/L.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['c = frac(n − b|a) ; la droite d’étalonnage ne passe pas par l’origine (b = indice du solvant).', 'u(n) = frac(demi-graduation|√3), puis u(c) = frac(u(n)|a).'] };
+}
+function genRfcConforme() {
+  const d = RFC.tirageDefiConforme(), uc = d.u, c = d.c, z = RFC.zScore(c, uc, d.cRef, d.uRef), ok = z <= 2, s = Math.hypot(uc, d.uRef), emax = 2 * s;
+  if (z < 0.25) return genRfcConforme();
+  const intro = `Un flacon de solution de chlorure de sodium porte l’étiquette de référence : ${FM.nbf(d.cRef, 1)} ± ${FM.nbf(d.uRef, 1)} g/L. Une mesure au réfractomètre donne c = ${FM.nbf(c, 1)} ± ${FM.nbf(uc, 1)} g/L (incertitudes-types).`;
+  const q1 = { id: 'k0', type: 'num', q: <>Calculez le <b>score z</b> = |c − c<sub>réf</sub>| / √(u(c)² + u<sub>réf</sub>²) (2 chiffres significatifs).</>, unite: '', vrai: z, tolRel: 0.05, csMin: 2,
+    aide: 'z = frac(∣c − c(réf)∣|√(u(c)² + u(réf)²)) : calculez l’écart, puis la racine de la somme des carrés des incertitudes.',
+    pieges: [[Math.abs(c - d.cRef), 'C’est l’écart seul : il faut le diviser par √(u(c)² + u(réf)²).'], [Math.abs(c - d.cRef) / (uc + d.uRef), 'Vous avez additionné les incertitudes : on additionne leurs carrés, puis on prend la racine.']],
+    expl: <>z = <Frac haut={<>|{FM.nbf(c, 1)} − {FM.nbf(d.cRef, 1)}|</>} bas={<>√({FM.nbf(uc, 1)}² + {FM.nbf(d.uRef, 1)}²)</>} /> = <Frac haut={<>{FM.nbf(Math.abs(c - d.cRef), 1)}</>} bas={<>{FM.nbf(s, 3)}</>} /> = <b>{FM.nbf(z, 2)}</b>.</> };
+  const q2 = { id: 'k1', type: 'qcm', q: <>La solution est-elle <b>conforme</b> à son étiquette ?</>, options: ['Oui : z est inférieur ou égal à 2', 'Non : z est supérieur à 2'], bonne: ok ? 0 : 1,
+    aide: 'Convention : conforme (compatible) si z ≤ 2.',
+    expl: <>z = {FM.nbf(z, 2)} est {ok ? 'inférieur ou égal' : 'supérieur'} à 2 : {ok ? 'l’écart s’explique par les incertitudes, la solution est conforme' : 'l’écart est trop grand devant les incertitudes : la solution n’est pas conforme (erreur de préparation ou erreur systématique à chercher)'}.</> };
+  const q3 = { id: 'k2', type: 'num', q: <>Quel <b>écart maximal</b> |c − c<sub>réf</sub>| serait encore compatible avec ces incertitudes (z = 2), en g/L ? (2 chiffres significatifs)</>, unite: 'g/L', vrai: emax, tolRel: 0.05, csMin: 2,
+    aide: 'À la limite, z = 2 : |c − c(réf)| = 2 √(u(c)² + u(réf)²).',
+    pieges: [[s, 'Il manque le facteur 2 : à la limite z = 2.'], [2 * (uc + d.uRef), 'Vous avez additionné les incertitudes : utilisez la racine de la somme des carrés.']],
+    expl: <>|c − c<sub>réf</sub>|<sub>max</sub> = 2 √({FM.nbf(uc, 1)}² + {FM.nbf(d.uRef, 1)}²) = <b>{sg2(emax)}{NB}g/L</b>.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['z = frac(∣c − c(réf)∣|√(u(c)² + u(réf)²)) ; conforme si z ≤ 2 (convention).', 'Un écart plus grand que 2 fois √(u(c)² + u(réf)²) est significatif.'] };
 }
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
@@ -7713,6 +7750,8 @@ export const FAMILLES = [
   { id: 'rfl-totale', groupe: 'Formules', titre: 'Réflexion totale : angle limite et indice limite du second milieu (terminale STL)', gen: genRflTotale, domaine: 'Réflexion totale et angle limite' },
   { id: 'ind-refraction', groupe: 'Formules', titre: 'Indice par réfraction : valeur, incertitude de lecture et incertitude sur n (terminale STL)', gen: genIndRefraction, domaine: 'Mesure d’un indice de réfraction et incertitude' },
   { id: 'ind-compat', groupe: 'Formules', titre: 'Deux mesures d’un indice : score z et compatibilité (terminale STL)', gen: genIndCompat, domaine: 'Mesure d’un indice de réfraction et incertitude' },
+  { id: 'rfc-dosage', groupe: 'Formules', titre: 'Réfractométrie : concentration, incertitude de lecture et incertitude sur c (terminale STL)', gen: genRfcDosage, domaine: 'Réfractométrie et concentration' },
+  { id: 'rfc-conforme', groupe: 'Formules', titre: 'Solution conforme à son étiquette : score z et écart maximal (terminale STL)', gen: genRfcConforme, domaine: 'Réfractométrie et concentration' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

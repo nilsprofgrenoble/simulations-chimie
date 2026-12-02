@@ -48,6 +48,12 @@ export default {
       refs: ['37:prevoir:ind-ana-incidence', '37:prevoir:ind-ana-demi', '77:plausible:ind-val-incertitude', '34:ind-sapp-refraction', '34:ind-sapp-limite', '36:ind-refraction'] },
     { id: 'compatibilite-z', nom: 'Comparer deux résultats de mesure : score z et compatibilité', capacite: 'Comparer deux résultats de mesure à l’aide de leurs incertitudes (score z).',
       refs: ['37:prevoir:ind-ana-z', '36:ind-compat'] },
+    { id: 'refractometre-lecture', nom: 'Réfractomètre : lire l’indice d’un échantillon', capacite: 'Mesurer l’indice de réfraction d’un échantillon avec un réfractomètre.',
+      refs: ['37:prevoir:rfc-ana-doublement', '34:rfc-sapp-dosage'] },
+    { id: 'etalonnage-dosage', nom: 'Étalonnage et dosage par réfractométrie : droite d’étalonnage et concentration', capacite: 'Déterminer une concentration à l’aide d’une droite d’étalonnage.',
+      refs: ['37:prevoir:rfc-ana-extrapolation', '37:prevoir:rfc-ana-temperature', '77:plausible:rfc-val-oubli-b', '34:rfc-sapp-dosage', '34:rfc-sapp-etalons', '36:rfc-dosage'] },
+    { id: 'incertitude-concentration', nom: 'Incertitude sur la concentration : lecture, répétabilité et conformité', capacite: 'Évaluer des incertitudes de type A et de type B, les propager au résultat et comparer à une valeur de référence.',
+      refs: ['37:prevoir:rfc-ana-graduation', '77:plausible:rfc-val-incertitude', '34:rfc-sapp-dosage', '34:rfc-sapp-etalons', '36:rfc-dosage', '36:rfc-conforme'] },
   ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',
