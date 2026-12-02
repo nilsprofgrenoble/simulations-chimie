@@ -301,6 +301,7 @@ const SimulationEdp = paresseux(() => import("./simulations/Edp"), "SimulationEd
 const SimulationTypeReaction = paresseux(() => import("./simulations/TypeReaction"), "SimulationTypeReaction");
 const SimulationAlcools = paresseux(() => import("./simulations/Alcools"), "SimulationAlcools");
 const SimulationAcidite = paresseux(() => import("./simulations/Acidite"), "SimulationAcidite");
+const SimulationEtiquette = paresseux(() => import("./simulations/Etiquette"), "SimulationEtiquette");
 const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
@@ -806,6 +807,7 @@ const SIMULATIONS = [
   { id:354, label:"Quel type de réaction, et où ça réagit ?", niveau:"1STL", icon:"🔬", color:"#6d28d9", component: SimulationTypeReaction },
   { id:355, label:"Réactivité des alcools", niveau:"1STL", icon:"⚗️", color:"#b45309", component: SimulationAlcools },
   { id:356, label:"Hydrogène labile et acidité", niveau:"1STL", icon:"🧪", color:"#6d28d9", component: SimulationAcidite },
+  { id:360, label:"Lire une étiquette CLP", niveau:"1STL", icon:"⚠️", color:"#b91c1c", component: SimulationEtiquette },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

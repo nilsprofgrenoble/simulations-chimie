@@ -371,6 +371,12 @@ export default {
     { id: 'flipper', nom: 'Flipper : vitesse d’éjection minimale', capacite: 'Exploiter la conservation de l’énergie mécanique pour déterminer la hauteur atteinte et la vitesse minimale pour atteindre le haut d’une rampe ; utiliser la variation de l’énergie mécanique pour tenir compte du travail d’une force de frottement constante.',
       refs: ['34:flp-sapp-hauteur', '34:flp-sapp-vmin', '37:prevoir:flp-ana-masse', '37:prevoir:flp-ana-vitesse', '37:prevoir:flp-ana-angle', '37:prevoir:flp-ana-frott', '77:plausible:flp-val-hauteur', '77:plausible:flp-val-vmin'] },
   ],
+  'stl1-securite': [
+    { id: 'etq-lire', nom: 'Lire les pictogrammes, les mentions de danger (H) et les conseils de prudence (P)', capacite: 'Analyser et respecter les consignes de sécurité données à l’aide des pictogrammes de sécurité et des phrases H et P.',
+      refs: ['37:prevoir:etq-ana-picto', '37:prevoir:etq-ana-h', '37:prevoir:etq-ana-p', '77:plausible:etq-val-picto', '34:etq-sapp-impression', '34:etq-sapp-gants', '36:etq-tri'] },
+    { id: 'etq-stockage', nom: 'Exploiter une étiquette CLP : propriétés et stockage', capacite: 'Exploiter une étiquette conforme au règlement CLP pour en tirer des informations sur les propriétés et le stockage d’une substance chimique.',
+      refs: ['37:prevoir:etq-ana-stock', '77:plausible:etq-val-stock', '36:etq-armoires'] },
+  ],
   'stl1-synthese-environnement': [
     { id: 'cv-ua', nom: 'Utilisation atomique d’une voie de synthèse', capacite: 'Calculer l’utilisation atomique d’une synthèse à partir de l’équation, la distinguer du rendement et comparer des procédés.',
       refs: ['37:prevoir:cv-ana-addition', '37:prevoir:cv-ana-lourd', '37:prevoir:cv-ana-rend', '37:prevoir:cv-ana-dechets', '77:plausible:cv-val-ua120', '77:plausible:cv-val-confusion', '34:cv-sapp-ua', '34:cv-sapp-masse', '36:cv-ua', '36:cv-dechets'] },
