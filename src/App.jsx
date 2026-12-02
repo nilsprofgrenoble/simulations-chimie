@@ -294,6 +294,7 @@ const SimulationPol = paresseux(() => import("./simulations/Pol"), "SimulationPo
 const SimulationLcd = paresseux(() => import("./simulations/Lcd"), "SimulationLcd");
 const SimulationDop = paresseux(() => import("./simulations/Dop"), "SimulationDop");
 const SimulationCap = paresseux(() => import("./simulations/Cap"), "SimulationCap");
+const SimulationPas = paresseux(() => import("./simulations/Pas"), "SimulationPas");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -779,6 +780,7 @@ const SIMULATIONS = [
   { id:345, label:"Afficheur à cristaux liquides", niveau:"TSTL", icon:"🔢", color:"#7c3aed", component: SimulationLcd },
   { id:346, label:"Lire un disque optique", niveau:"TSTL", icon:"💿", color:"#0f766e", component: SimulationDop },
   { id:347, label:"Capacité d’un disque optique", niveau:"TSTL", icon:"🔬", color:"#0369a1", component: SimulationCap },
+  { id:348, label:"Pas d’un disque optique", niveau:"TSTL", icon:"💿", color:"#0f766e", component: SimulationPas },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

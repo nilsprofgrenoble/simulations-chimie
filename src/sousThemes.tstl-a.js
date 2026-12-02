@@ -126,6 +126,8 @@ export default {
       refs: ['37:prevoir:cap-ana-tache', '37:prevoir:cap-ana-on', '37:prevoir:cap-ana-lambda', '77:plausible:cap-val-laser', '77:plausible:cap-val-on', '34:cap-sapp-tache', '36:cap-diam'] },
     { id: 'cap-capacite', nom: 'Taille de la tache et capacité d’un disque', capacite: 'Expliquer comment la taille de la tache limite la capacité d’un support optique (pas des pistes, capacité proportionnelle à 1 / d²) et comparer deux supports.',
       refs: ['37:prevoir:cap-ana-capacite', '34:cap-sapp-capacite', '36:cap-rap'] },
+    { id: 'pas-reseau', nom: 'Le disque comme réseau : angle et pas des pistes', capacite: 'Exploiter la diffraction par un réseau (sin θ = m λ / p) pour relier l’écart des taches sur un écran au pas des pistes d’un disque optique.',
+      refs: ['37:prevoir:pas-ana-reseau', '37:prevoir:pas-ana-lambda', '37:prevoir:pas-ana-pas', '37:prevoir:pas-ana-distance', '77:plausible:pas-val-pas', '77:plausible:pas-val-tangente', '34:pas-sapp-pas', '34:pas-sapp-ecart', '36:pas-angle', '36:pas-mesure'] },
     { id: 'pol-malus', nom: '★ Pour aller plus loin : loi de Malus', capacite: 'Pour aller plus loin (hors programme) : exploiter I = I₀ cos² φ pour une lumière polarisée.',
       refs: ['34:pol-sapp-malus', '36:pol-malus'] },
   ],

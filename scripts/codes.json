@@ -3517,5 +3517,17 @@
  "77:plausible:cap-val-laser": "VAL876",
  "77:plausible:cap-val-on": "VAL877",
  "36:cap-diam": "REA302",
- "36:cap-rap": "REA303"
+ "36:cap-rap": "REA303",
+ "34:pas-sapp-pas.0": "SAPP815",
+ "34:pas-sapp-pas.1": "SAPP816",
+ "34:pas-sapp-ecart.0": "SAPP817",
+ "34:pas-sapp-ecart.1": "SAPP818",
+ "37:prevoir:pas-ana-reseau": "ANA1526",
+ "37:prevoir:pas-ana-lambda": "ANA1527",
+ "37:prevoir:pas-ana-pas": "ANA1528",
+ "37:prevoir:pas-ana-distance": "ANA1529",
+ "77:plausible:pas-val-pas": "VAL878",
+ "77:plausible:pas-val-tangente": "VAL879",
+ "36:pas-angle": "REA304",
+ "36:pas-mesure": "REA305"
 }
