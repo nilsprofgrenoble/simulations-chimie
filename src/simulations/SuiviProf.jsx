@@ -103,11 +103,11 @@ const css = `
   .sp-tete-page { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
   .sp-select { appearance: none; -webkit-appearance: none; border: 1px solid #d5dfeb; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230c1a2e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; padding: 8px 36px 8px 16px; font: 800 18px Outfit, Inter, system-ui, sans-serif; color: #0c1a2e; max-width: 100%; cursor: pointer; }
   .sp-select:hover { border-color: #0b4f94; }
-  .sp-menu { position: relative; margin-left: auto; height: 38px; }
-  .sp-menu > summary { list-style: none; cursor: pointer; border: 1px solid #d5dfeb; background: #fff; border-radius: 999px; height: 38px; box-sizing: border-box; padding: 0 16px; font: 700 14px Inter, system-ui, sans-serif; color: #0c1a2e; display: inline-flex; align-items: center; gap: 6px; }
+  .sp-menu { position: relative; margin-left: auto; height: 40px; }
+  .sp-menu > summary { list-style: none; cursor: pointer; border: 2px solid #0b4f94; background: #eef4fb; border-radius: 999px; height: 40px; box-sizing: border-box; padding: 0 16px; font: 800 15px Inter, system-ui, sans-serif; color: #0b4f94; display: inline-flex; align-items: center; gap: 8px; }
   .sp-menu > summary::-webkit-details-marker { display: none; }
-  .sp-menu > summary:hover { border-color: #0b4f94; }
-  .sp-menu[open] > summary { border-color: #0b4f94; }
+  .sp-menu > summary:hover { background: #e1ecf8; }
+  .sp-menu[open] > summary { background: #0b4f94; color: #fff; }
   .sp-menu-liste { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 230px; background: #fff; border: 1px solid #d5dfeb; border-radius: 16px; padding: 6px; box-shadow: 0 10px 30px rgba(12,26,46,.12); display: flex; flex-direction: column; }
   .sp-menu-liste button { text-align: left; border: 0; background: transparent; border-radius: 10px; padding: 10px 12px; font: 600 14.5px Inter, system-ui, sans-serif; color: #0c1a2e; cursor: pointer; display: flex; align-items: center; gap: 8px; }
   .sp-menu-liste button:hover { background: #eef4fb; }
@@ -166,7 +166,7 @@ const css = `
   .sp-sec { border: 1px solid #d5dfeb; border-radius: 12px; padding: 10px 16px; font: 700 14.5px Inter, system-ui, sans-serif; cursor: pointer; color: #0c1a2e; background: #fff; }
   .sp-sec:hover { border-color: #0b4f94; }
   .sp-cta:focus-visible, .sp-sec:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
-  @media (max-width: 480px) { .sp-onglets { gap: 2px 18px; } .sp-onglet { font-size: 14.5px; } .sp-menu { margin-left: 0; } }
+  @media (max-width: 480px) { .sp-onglets { gap: 2px 18px; } .sp-onglet { font-size: 14.5px; } .sp-menu { margin-left: 0; } .sp-menu-liste { right: auto; left: 0; min-width: min(250px, calc(100vw - 32px)); } }
 `;
 
 
@@ -398,7 +398,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>
         <details className="sp-menu" data-menu-classe>
-          <summary>Plus d’actions ▾</summary>
+          <summary><Pic n="user"/>Mon compte et outils <span aria-hidden="true">▾</span></summary>
           <div className="sp-menu-liste">
             {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
@@ -440,7 +440,8 @@ export function SimulationSuiviProf({ naviguer }) {
         </form>)}
 
 
-      {!classe && <>{carteMonCompte}<FichesProf naviguer={naviguer} /><TrajectoireProf /><JeuxProf naviguer={naviguer} /></>}
+      {!classe && !classesLues && <p data-chargement-classes role="status" style={{ color: KIT.txt2, fontSize: 16, margin: '18px 2px' }}>Chargement de vos classes…</p>}
+      {!classe && classesLues && <>{carteMonCompte}<FichesProf naviguer={naviguer} /><TrajectoireProf /><JeuxProf naviguer={naviguer} /></>}
 
       {classe && (
         <>

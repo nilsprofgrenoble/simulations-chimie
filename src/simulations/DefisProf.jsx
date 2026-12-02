@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  DÉFIS DES ENSEIGNANTS (suivi professeur) :
 //   • CarteDefis : une petite carte discrète « Prochain défi » avec sa marche à suivre (masquable, mémorisé sur l'appareil) ;
-//   • MonParcours : la liste complète des six paliers et des défis (menu « Plus d'actions ») ;
+//   • MonParcours : la liste complète des six paliers et des défis (menu « Mon compte et outils ») ;
 //   • RubanPalier : bandeau unique, à la première visite après un changement de palier (comme chez les élèves).
 //  Logique : ../defisProfModele.js ; lecture et événements : ../defisProfServeur.js.
 // ═══════════════════════════════════════════════════════════════════════════
