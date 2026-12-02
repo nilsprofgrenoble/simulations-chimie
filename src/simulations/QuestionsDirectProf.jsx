@@ -11,6 +11,7 @@ import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, TAILLES_CLASSE_ESSAI, CHAPITRE_ESSAI } from "./directEssai";
+import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction, BravoEssai } from "./DirectRuban";
 import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
@@ -327,7 +328,8 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
             Tout sélectionner ({ajoutables.length})
           </label>
           <span style={{ color: GRIS, fontSize: 13.5 }}>{visibles.length} question{visibles.length > 1 ? 's' : ''} affichée{visibles.length > 1 ? 's' : ''} sur {B.questions.length}</span>
-          <button type="button" disabled={occupe || !aAjouter.length} onClick={() => ajouter(aAjouter)} style={{ ...styleBouton(true, ACCENT), marginLeft: 'auto' }}>Ajouter la sélection ({aAjouter.length})</button>
+          <button type="button" data-ajout-express disabled={occupe || !ajoutables.length} onClick={() => ajouter(selectionExpress(B0, { deja: dejaPresentes }))} style={{ ...styleBouton(false, ACCENT), marginLeft: 'auto' }}>+ {NB_EXPRESS} questions variées</button>
+          <button type="button" disabled={occupe || !aAjouter.length} onClick={() => ajouter(aAjouter)} style={styleBouton(true, ACCENT)}>Ajouter la sélection ({aAjouter.length})</button>
         </div>
         {msg && <div role="status" style={{ color: msg.includes('ajout') ? VERT : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
         <b style={{ fontSize: 15 }}>{B.niveau} · {B.rubrique} · {B.titre}</b>
@@ -397,6 +399,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const [duree, setDuree] = useState(0), [auto, setAuto] = useState(false), [depart, setDepart] = useState({ qid: null, debut: 0 });   // minuteur : durée (s), fermeture automatique, instant d'ouverture vu par cet appareil
   const occupeRef = useRef(false), questionsRef = useRef([]);
   const [titre, setTitre] = useState(() => `Séance du ${new Date().toLocaleDateString('fr-FR')}`);
+  const [expressFait, setExpressFait] = useState(false);
+  const [chapExpress, setChapExpress] = useState(() => (BANQUE_DIRECT[chapitre] ? chapitre : CHAPITRE_ESSAI));
   const classeId = classe.id;
 
   const agir = useCallback(async f => { setErreur(''); setOccupe(true); occupeRef.current = true; try { return await f(); } catch (e) { setErreur(messageErreur(e)); return false; } finally { occupeRef.current = false; setOccupe(false); } }, []);
@@ -464,6 +468,15 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     const s = await A.creerSeance(classeId, titre.trim() || 'Séance'); setSeance(s); setQuestions([]);   // essai compris : l'étape « Choisir » se fait pour de vrai
     if (!essai) marquerDejaLance();
   });
+  // Séance express : un chapitre, un clic → séance nommée d'après le chapitre, 8 questions variées déjà rangées, prête à ouvrir
+  const lancerExpress = () => agir(async () => {
+    const B = BANQUE_DIRECT[chapExpress]; if (!B) return;
+    if (!essai) noterEvenement('direct_express');
+    const s = await A.creerSeance(classeId, B.titre); const rows = [];
+    for (const [i, bq] of selectionExpress(B).entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
+    if (!essai) marquerDejaLance();
+    setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null); setExpressFait(true);
+  });
   const rechargerBrouillons = async () => { try { setBrouillons(await A.seancesPreparees(classeId)); } catch { /* liste conservée */ } };
   const preparer = () => agir(async () => {
     if (!essai) noterEvenement('direct_prepare');
@@ -522,7 +535,13 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <b style={{ fontSize: 17 }}>{essai ? 'Séance d’essai avec des élèves fictifs' : `Poser des questions en direct à « ${classe.nom} »`}</b>
         <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Seuls les élèves connectés à leur compte peuvent répondre.</p>
         {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
-        <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
+        <div data-express style={{ display: 'grid', gap: 8, padding: 12, background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 14 }}>
+          <b style={{ fontSize: 16 }}>Séance express en un clic</b>
+          <span style={{ color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Choisissez votre chapitre : {NB_EXPRESS} questions variées (une par point du programme, de la plus facile à la plus difficile) sont prêtes à ouvrir. Vous pourrez les modifier ensuite.</span>
+          <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
+          <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer la séance express ({NB_EXPRESS} questions)</button>
+        </div>
+        <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Ou composez-la vous-même : nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
         {essai && <label data-taille-classe style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Taille de la classe fictive
           <select value={nbFictifs} onChange={e => setNbFictifs(Number(e.target.value))} style={champ} aria-label="Nombre d’élèves fictifs">{TAILLES_CLASSE_ESSAI.map(n => <option key={n} value={n}>{n} élèves</option>)}</select>
         </label>}
@@ -618,7 +637,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         })}
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
-      <BanqueDirect chapitreInitial={essai ? CHAPITRE_ESSAI : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+      <BanqueDirect chapitreInitial={essai || expressFait ? chapExpress : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
       <FormQuestion onAjouter={ajouter} occupe={occupe} />
       {final && createPortal(
         <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
