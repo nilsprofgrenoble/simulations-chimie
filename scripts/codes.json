@@ -3421,5 +3421,17 @@
  "77:plausible:por-val-accord": "VAL860",
  "77:plausible:por-val-bande": "VAL861",
  "36:por-accord": "REA286",
- "36:por-selectivite": "REA287"
+ "36:por-selectivite": "REA287",
+ "34:fib-sapp-on.0": "SAPP783",
+ "34:fib-sapp-on.1": "SAPP784",
+ "34:fib-sapp-debit.0": "SAPP785",
+ "34:fib-sapp-debit.1": "SAPP786",
+ "37:prevoir:fib-ana-condition": "ANA1494",
+ "37:prevoir:fib-ana-on": "ANA1495",
+ "37:prevoir:fib-ana-elarg": "ANA1496",
+ "37:prevoir:fib-ana-rayon": "ANA1497",
+ "77:plausible:fib-val-on": "VAL862",
+ "77:plausible:fib-val-debit": "VAL863",
+ "36:fib-ouverture": "REA288",
+ "36:fib-debit": "REA289"
 }
