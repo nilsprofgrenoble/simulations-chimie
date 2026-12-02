@@ -1,7 +1,7 @@
 // Test de la séance d'essai des questions en direct : node src/simulations/directEssai.test.mjs
 import assert from 'node:assert/strict';
 import { creerApiEssai, questionsEssai, ELEVES_FICTIFS, NB_ELEVES_ESSAI } from './directEssai.js';
-import { etapeDirect, ETAPES_DIRECT } from './directEtapes.js';
+import { etapeDirect, pointDeSeance, consigneBarre, ETAPES_DIRECT } from './directEtapes.js';
 
 // les trois questions d'essai existent, sont des QCM sans schéma et ont une bonne réponse valide
 const qs = questionsEssai();
@@ -18,6 +18,22 @@ assert.equal(etapeDirect({}, [q('fermee'), q('prete')]), 3);
 assert.equal(etapeDirect({}, [q('corrigee'), q('prete')]), 2);
 assert.equal(etapeDirect({}, [q('corrigee'), q('corrigee')]), 4);
 assert.equal(ETAPES_DIRECT.length, 5);
+
+// barre d'action : question en cours, rang, question à enchaîner
+const Q = (id, etat) => ({ id, etat });
+assert.equal(pointDeSeance([], null), null);
+let pt = pointDeSeance([Q('a', 'prete'), Q('b', 'prete')], null);
+assert.equal(pt.courante.id, 'a'); assert.equal(pt.rang, 0); assert.equal(pt.suivante, null);
+pt = pointDeSeance([Q('a', 'corrigee'), Q('b', 'prete'), Q('c', 'prete')], 'a');
+assert.equal(pt.courante.id, 'a'); assert.equal(pt.suivante.id, 'b', 'après la correction : la question suivante');
+pt = pointDeSeance([Q('a', 'corrigee'), Q('b', 'corrigee')], 'b');
+assert.equal(pt.suivante, null, 'dernière question corrigée : il reste à terminer');
+pt = pointDeSeance([Q('a', 'corrigee'), Q('b', 'ouverte')], null);
+assert.equal(pt.courante.id, 'b', 'sans focus : la question ouverte');
+pt = pointDeSeance([Q('a', 'corrigee'), Q('b', 'corrigee')], null);
+assert.equal(pt.courante.id, 'b', 'tout corrigé : la dernière');
+for (const e of ['prete', 'ouverte', 'fermee', 'corrigee']) assert.ok(consigneBarre({ q: Q('x', e), nbRep: 3, nbEleves: 12, suivante: null }).length > 20);
+assert.match(consigneBarre({ q: Q('x', 'ouverte'), nbRep: 12, nbEleves: 12, suivante: null }), /Tout le monde a répondu/);
 
 // parcours complet avec un faux serveur : les élèves fictifs répondent, le classement est cohérent
 const api = creerApiEssai({ alea: () => 0.3 });   // 0,3 < proba de réussite : tout le monde répond juste

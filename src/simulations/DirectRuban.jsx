@@ -6,11 +6,11 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useState } from "react";
 import { KIT, styleBouton } from "../commun";
-import { ETAPES_DIRECT, lireMemo, ecrireMemo, dejaLance } from "./directEtapes";
+import { ETAPES_DIRECT, lireMemo, ecrireMemo, dejaLance, consigneBarre } from "./directEtapes";
 
 const ACCENT = '#0b4f94', GRIS = '#475569';
 
-export function RubanEtapes({ etape }) {
+export function RubanEtapes({ etape, sansAide }) {
   const [masque, setMasque] = useState(() => lireMemo('direct-ruban-masque') === '1');
   const regler = m => { setMasque(m); ecrireMemo('direct-ruban-masque', m ? '1' : null); };
   if (masque) return <p style={{ margin: '6px 0' }}><button type="button" data-ruban-afficher onClick={() => regler(false)} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Afficher l’aide pas à pas</button></p>;
@@ -27,7 +27,29 @@ export function RubanEtapes({ etape }) {
         })}
         <li style={{ marginLeft: 'auto' }}><button type="button" data-ruban-masquer onClick={() => regler(true)} style={{ background: 'none', border: 0, padding: 0, color: GRIS, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Masquer</button></li>
       </ol>
-      <p data-ruban-aide style={{ margin: '8px 0 0', fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}><b>{ETAPES_DIRECT[etape][0]} :</b> {ETAPES_DIRECT[etape][1]}</p>
+      {!sansAide && <p data-ruban-aide style={{ margin: '8px 0 0', fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}><b>{ETAPES_DIRECT[etape][0]} :</b> {ETAPES_DIRECT[etape][1]}</p>}
+    </div>);
+}
+
+// ─── BARRE D'ACTION : toujours visible en haut pendant la séance ; dit où on en est et propose UN seul bouton, le bon ───
+const ETATS_BARRE = { prete: ['Prête', '#475569', '#e2e8f0'], ouverte: ['Ouverte aux élèves', '#14532d', '#bbf7d0'], fermee: ['Réponses fermées', '#7c2d12', '#fed7aa'], corrigee: ['Corrigée', '#1e3a8a', '#bfdbfe'] };
+export function BarreAction({ q, rang, total, nbRep, nbEleves, suivante, action, secondaire, onProjeter, occupe }) {
+  const [lib, fg, bg] = ETATS_BARRE[q.etat];
+  return (
+    <div data-barre-action role="region" aria-label="Prochaine étape" style={{ position: 'sticky', top: 0, zIndex: 5, margin: '8px 0', padding: '12px 16px', background: '#fff', border: `2px solid ${ACCENT}`, borderRadius: 14, boxShadow: '0 4px 14px rgba(15,23,42,0.12)', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+      <div style={{ flex: '1 1 280px', minWidth: 0 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <b style={{ fontSize: 17 }}>Question {rang + 1} sur {total}</b>
+          <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
+          {q.etat === 'ouverte' && <b data-compteur-reponses style={{ fontSize: 15, color: ACCENT }}>{nbRep} / {nbEleves} ont répondu</b>}
+        </div>
+        <p data-consigne style={{ margin: '4px 0 0', fontSize: 14.5, color: KIT.txt, lineHeight: 1.45 }}>{consigneBarre({ q, nbRep, nbEleves, suivante })}</p>
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
+        <button type="button" data-projeter-barre onClick={onProjeter} style={styleBouton(false, ACCENT)}>Projeter</button>
+        <button type="button" data-action-principale onClick={action.fn} disabled={occupe} style={{ ...styleBouton(true, action.couleur), fontSize: 17, padding: '12px 22px' }}>{action.lib}</button>
+      </div>
     </div>);
 }
 

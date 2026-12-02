@@ -17,6 +17,26 @@ export function etapeDirect(seance, questions) {
   return 2;
 }
 
+// Où en est-on ? La question « en cours » (celle qu'on regarde, sinon l'ouverte, sinon la première pas encore corrigée),
+// son rang, et la question à enchaîner une fois celle-ci corrigée (null après la dernière : il reste à terminer la séance).
+export function pointDeSeance(questions, focusId) {
+  if (!questions.length) return null;
+  const reste = questions.filter(q => q.etat !== 'corrigee');
+  const courante = questions.find(q => q.id === focusId) || questions.find(q => q.etat === 'ouverte') || reste[0] || questions[questions.length - 1];
+  const rang = questions.indexOf(courante);
+  const suivante = courante.etat === 'corrigee'
+    ? (questions.slice(rang + 1).find(q => q.etat !== 'corrigee') || reste.find(q => q.id !== courante.id) || null)
+    : null;
+  return { courante, rang, total: questions.length, suivante };
+}
+
+// Phrase de la barre d'action : où on en est, en mots simples
+export function consigneBarre({ q, nbRep, nbEleves, suivante }) {
+  if (q.etat === 'prete') return 'Les élèves ne la voient pas encore. Ouvrez-la : elle s’affiche sur leurs téléphones.';
+  if (q.etat === 'ouverte') return nbRep >= nbEleves && nbEleves > 0 ? 'Tout le monde a répondu. Vous pouvez fermer les réponses.' : 'Les élèves répondent. Fermez les réponses quand vous voulez passer à la correction.';
+  if (q.etat === 'fermee') return 'Les réponses sont fermées. Affichez la correction : les élèves voient la bonne réponse.';
+  return suivante ? 'La correction est affichée aux élèves. Passez à la question suivante.' : 'C’était la dernière question. Terminez la séance pour voir le classement.';
+}
 // Mémoire de l'appareil (sans elle, l'aide reste simplement visible)
 export const lireMemo = cle => { try { return window.localStorage.getItem(cle); } catch { return null; } };
 export const ecrireMemo = (cle, v) => { try { if (v === null) window.localStorage.removeItem(cle); else window.localStorage.setItem(cle, v); } catch { /* sans mémorisation */ } };

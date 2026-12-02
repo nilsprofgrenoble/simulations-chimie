@@ -11,8 +11,8 @@ import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { creerApiEssai, ELEVES_FICTIFS, CHAPITRE_ESSAI, IDENTIFIANTS_ESSAI } from "./directEssai";
-import { RubanEtapes, CarteAvantLancer, BandeauEssai } from "./DirectRuban";
-import { etapeDirect, marquerDejaLance } from "./directEtapes";
+import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction } from "./DirectRuban";
+import { etapeDirect, pointDeSeance, marquerDejaLance } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
@@ -414,6 +414,14 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
   }, [classeId, A]);
 
   const ouverte = questions.find(q => q.etat === 'ouverte') || null;
+  // Quand on passe à une autre question, la carte vient se placer sous la barre d'action
+  const dernierFocus = useRef(null);
+  useEffect(() => {
+    if (!focusId || dernierFocus.current === focusId) return;
+    dernierFocus.current = focusId;
+    const el = document.getElementById(`question-${focusId}`);
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [focusId]);
   const focus = questions.find(q => q.id === focusId) || ouverte || null;
   const focusIdReel = focus?.id, focusEtat = focus?.etat;
   const reponses = repBrutes.qid === focusIdReel ? repBrutes.rows : [];     // jamais les réponses d'une autre question
@@ -535,11 +543,23 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
     : suivante ? { lib: 'Question suivante', couleur: ACCENT, fn: () => setFocusId(suivante.id) }
     : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
   const secondaire = focus?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(focus, 'ouverte') } : null;
+  // Barre d'action : la prochaine étape, une seule, calculée sur la question en cours
+  const point = brouillon ? null : pointDeSeance(questions, focusId);
+  const cq = point?.courante, sv = point?.suivante;
+  const action = !point ? null
+    : cq.etat === 'prete' ? { lib: 'Ouvrir aux élèves', couleur: VERT, fn: () => changer(cq, 'ouverte') }
+    : cq.etat === 'ouverte' ? { lib: 'Fermer les réponses', couleur: '#c2410c', fn: () => changer(cq, 'fermee') }
+    : cq.etat === 'fermee' ? { lib: 'Afficher la correction', couleur: VERT, fn: () => changer(cq, 'corrigee') }
+    : sv ? { lib: `Question suivante : l’ouvrir (${questions.indexOf(sv) + 1}/${point.total})`, couleur: VERT, fn: () => (sv.etat === 'prete' ? changer(sv, 'ouverte') : setFocusId(sv.id)) }
+    : { lib: 'Terminer et montrer le classement', couleur: VERT, fn: terminerEtClasser };
+  const secondaireBarre = cq?.etat === 'fermee' ? { lib: 'Rouvrir', fn: () => changer(cq, 'ouverte') } : null;
+  const toutCorrige = questions.length > 0 && questions.every(x => x.etat === 'corrigee');
   const premiereAProjeter = () => { const f = questions.find(x => x.etat === 'ouverte') || questions.find(x => x.etat === 'prete') || questions[0]; if (f) { setFocusId(f.id); setProjection(true); } };
   return (
     <div data-direct>
       {essai && <BandeauEssai onQuitter={() => onEssai(false)} />}
-      {!brouillon && <RubanEtapes etape={etapeDirect(seance, questions)} />}
+      {!brouillon && <RubanEtapes etape={etapeDirect(seance, questions)} sansAide={!!point} />}
+      {point && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={eleves.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setProjection(true); }} occupe={occupe} />}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         {brouillon
           ? <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -555,7 +575,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
               </>
             : <>
                 {questions.length > 0 && <button type="button" data-projeter-seance onClick={premiereAProjeter} style={styleBouton(true, ACCENT)}><Pic n="eye"/>Projeter la séance</button>}
-                <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(true, VERT)}>Terminer et montrer le classement</button>
+                <button type="button" data-terminer-classement onClick={terminerEtClasser} disabled={occupe || !questions.length} style={styleBouton(toutCorrige, VERT)}>Terminer et montrer le classement</button>
                 <button type="button" onClick={terminer} disabled={occupe} style={styleBouton(false, '#b91c1c')}>Terminer sans classement</button>
               </>}
         </span>
@@ -570,7 +590,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
         {questions.map((q, i) => {
           const [lib, fg, bg] = ETATS[q.etat];
           return (
-            <li key={q.id} style={{ ...styleBoite, padding: '10px 14px', border: focus?.id === q.id ? `2px solid ${ACCENT}` : `1px solid ${KIT.bord}` }}>
+            <li key={q.id} id={`question-${q.id}`} style={{ ...styleBoite, scrollMarginTop: 120, padding: '10px 14px', border: focus?.id === q.id ? `2px solid ${ACCENT}` : `1px solid ${KIT.bord}` }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <b>{i + 1}.</b>
                 <div style={{ flex: '1 1 260px', minWidth: 0 }}><TexteDirect t={q.enonce} />{q.donnee && <div style={{ fontSize: 13, color: '#1d4ed8' }}>Formule : <TexteDirect t={q.donnee} /> <i>({q.donnee_visible || q.etat === 'corrigee' ? 'visible par les élèves' : 'masquée'})</i></div>}<div style={{ fontSize: 13, color: GRIS, marginTop: 2 }}>{q.type === 'num' ? <><Pic n="abacus"/>Calcul · </> : <><Pic n="chat"/>Qualitative · </>}{q.figure ? 'Avec schéma · ' : ''}{q.type === 'qcm' ? `QCM · ${q.choix.length} propositions` : `Numérique · attendue ${ecrireNombre(q.attendue)}${q.unite ? ` ${q.unite}` : ''} ± ${ecrireNombre(q.tol_rel * 100)} %`}</div></div>
