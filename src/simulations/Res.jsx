@@ -5,7 +5,7 @@ import { Pic } from "../Pictos";
 import * as M from "./resModele";
 import { SceneResolution } from "./ResScene";
 import { SvgDiffractionCarte, SvgRayleighCarte, SvgInteretCarte } from "./ResSchemas";
-import { Chips, Seg, useLecture, useEtroit, StyleAnim } from "./exploAnim";
+import { Chips, Seg, useEtroit, StyleAnim } from "./exploAnim";
 
 // ====================================================
 // SIM 343 — « Résolution d’un télescope : diffraction et diamètre de l’objectif » (terminale STL, SPCL, Ondes, séquence 15 : le télescope).
@@ -40,18 +40,15 @@ function Curseur({ id, label, min, max, step, val, onChange, fmt }) {
 const lamTxt = l => l >= 1000 ? `${nbs(l / 1000, 1)}${NB}µm` : `${l}${NB}nm`;
 
 function PanneauRes({ cfg, complet = false }) {
-  const racine = useRef(null), etroit = useEtroit(racine, 560), lec = useLecture(1e6, true);
+  const racine = useRef(null), etroit = useEtroit(racine, 560);
   const [D, setD] = useState(cfg.D ?? 0.2), [lam, setLam] = useState(cfg.lam ?? 550), [al, setAl] = useState(cfg.al ?? 5e-6);
   const th = M.thetaRes(lam, D), r = M.rapport(al, lam, D), st = M.statut(al, lam, D);
   const items = complet ? [['θ = 1,22 λ / D', `${nbs(th * 1e6, 1)}${NB}µrad`, '#15803d'], ['Écart α', `${nbs(al * 1e6, 1)}${NB}µrad`, '#be123c'], ['α / θ', nbs(r, 2), '#c2410c'], ['Verdict', st === 'separes' ? 'séparées' : st === 'limite' ? 'limite' : 'confondues', st === 'separes' ? '#15803d' : st === 'limite' ? '#b45309' : '#dc2626'], ['G minimal pour l’œil', nbs(M.gMin(al), 0), '#0369a1'], ['D minimal pour séparer', `${nbs(M.Dmin(al, lam) * 100, 1)}${NB}cm`, '#0369a1']] : [];
   return (
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
       <StyleAnim/>
-      <SceneResolution D={D} lam={lam} alpha={al} t={lec.t} etroit={etroit} onAlpha={complet || cfg.drag ? setAl : null} montreCotes={complet || cfg.cotes !== false} montreStatut={complet || cfg.statut !== false}
+      <SceneResolution D={D} lam={lam} alpha={al} etroit={etroit} onAlpha={complet || cfg.drag ? setAl : null} montreCotes={complet || cfg.cotes !== false} montreStatut={complet || cfg.statut !== false}
         aria="Deux astres ponctuels vus à travers l’ouverture circulaire d’un télescope : chaque astre donne une tache de diffraction ; la courbe noire est la somme des deux intensités, et la bande sombre montre ce que l’on observe."/>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
-        {lec.joue ? <button type="button" onClick={() => lec.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button> : <button type="button" onClick={() => lec.setJoue(true)} style={styleBouton(true, ROUGE)}>▶ Lecture</button>}
-      </div>
       {complet && <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>
         <div><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Longueur d’onde λ</div><Seg label="" valeur={lam} onChange={setLam} options={M.LAMBDAS.map(v => [v, lamTxt(v)])}/></div>
         <Curseur id="res-D" label="Diamètre du miroir D" min={5} max={100} step={1} val={Math.round(D * 100)} onChange={v => setD(v / 100)} fmt={x => `${x}${NB}cm`}/>
@@ -69,7 +66,7 @@ export function SimulationRes() {
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('dmin');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false });
-  const racineD = useRef(null), etroitD = useEtroit(racineD, 560), lecD = useLecture(1e6, true);
+  const racineD = useRef(null), etroitD = useEtroit(racineD, 560);
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
   const idx = enGuide ? Math.min(guide.etape, IDS.length - 1) : -1, idE = IDS[Math.max(idx, 0)];
 
@@ -160,7 +157,7 @@ export function SimulationRes() {
       return (<div>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : diamètre minimal</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Deux étoiles de même éclat sont séparées par <strong>α = {nbs(d.al, 1)}{NB}µrad</strong>. On observe en lumière de longueur d’onde <strong>{d.lam}{NB}nm</strong>. Quel est le <strong>diamètre minimal</strong> du miroir pour les séparer, en cm ?</div>
-        <div ref={racineD}><StyleAnim/><SceneResolution D={d.D / 100} lam={d.lam} alpha={d.al * 1e-6} t={lecD.t} etroit={etroitD} montreCotes={false} montreStatut={false} aria="Deux étoiles voisines vues à travers un télescope : deux taches de diffraction à la limite de séparation."/></div>
+        <div ref={racineD}><StyleAnim/><SceneResolution D={d.D / 100} lam={d.lam} alpha={d.al * 1e-6} etroit={etroitD} montreCotes={false} montreStatut={false} aria="Deux étoiles voisines vues à travers un télescope : deux taches de diffraction à la limite de séparation."/></div>
         {champ('D', 'cm')}
         <IndiceDefi cache={false}>À la limite de séparation, α = θ = 1,22 λ / D, donc D = 1,22 λ / α (λ en m, α en rad).</IndiceDefi>
         {boutonsDefi(verifierA, 'dmin')}
@@ -171,7 +168,7 @@ export function SimulationRes() {
     return (<div>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : écart angulaire minimal</div>
       <div style={{ ...lbl, marginBottom: 8 }}>Un télescope a un miroir de diamètre <strong>D = {nbs(d.D * 100, 0)}{NB}cm</strong> et observe en lumière de longueur d’onde <strong>{lamTxt(d.lam)}</strong>. Quel est le <strong>plus petit écart angulaire</strong> entre deux étoiles qu’il peut séparer, en µrad ? (2 chiffres significatifs)</div>
-      <div ref={racineD}><StyleAnim/><SceneResolution D={d.D} lam={d.lam} alpha={d.al * 1e-6} t={lecD.t} etroit={etroitD} montreCotes={false} montreStatut={false} aria="Deux étoiles voisines vues à travers un télescope, à la limite de séparation."/></div>
+      <div ref={racineD}><StyleAnim/><SceneResolution D={d.D} lam={d.lam} alpha={d.al * 1e-6} etroit={etroitD} montreCotes={false} montreStatut={false} aria="Deux étoiles voisines vues à travers un télescope, à la limite de séparation."/></div>
       {champ('α', 'µrad')}
       <IndiceDefi cache={false}>Le plus petit écart séparable est θ = 1,22 λ / D (λ et D en mètres).</IndiceDefi>
       {boutonsDefi(verifierB, 'amin')}
