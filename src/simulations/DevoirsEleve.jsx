@@ -152,6 +152,12 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp
         .dv-puce { border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; white-space: nowrap; }
         .dv-barre { height: 9px; border-radius: 6px; background: #e2e8f0; overflow: hidden; margin-top: 10px; }
         .dv-barre > i { display: block; height: 100%; border-radius: 6px; transition: width 1s cubic-bezier(.2,.8,.2,1); }
+        .dv-btn-gros { font-size: 15px; padding: 11px 20px; }
+        .dv-doc { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #cfdcec; background: #fff; border-radius: 12px; padding: 6px 12px 6px 8px; cursor: pointer; font: 700 14px Inter, system-ui, sans-serif; color: #0c1a2e; text-align: left; min-height: 44px; }
+        .dv-doc small { display: block; font: 500 12px Inter, sans-serif; color: #64748b; }
+        .dv-doc:hover:not(:disabled) { background: #eef4fb; border-color: #0b4f94; }
+        .dv-suite { font-size: 13px; color: #64748b; }
+        .dv-lien { border: 0; background: none; color: #0b4f94; font: 700 13.5px Inter, sans-serif; cursor: pointer; text-decoration: underline; padding: 6px 4px; }
         .dv-btn { cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; color: #3a2500; border: none; border-radius: 12px; padding: 8px 14px; background: #f5a31a; }
         @media (prefers-reduced-motion: reduce) { .dv *, .dv *::before, .dv *::after { transition: none !important; } }
       `}</style>
