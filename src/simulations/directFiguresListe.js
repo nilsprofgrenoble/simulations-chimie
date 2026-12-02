@@ -89,6 +89,12 @@ export const FIGURES_DIRECT = [
   ['gaz-piston', 'Gaz dans un cylindre : P = 1,0×10⁵ Pa, V = 2,0 L, T = 300 K'],
   ['lunette-afocale', 'Lunette : objectif 900 mm, oculaire 25 mm (grossissement inconnu)'],
   ['chauffage-eau', 'Eau de 0,50 kg chauffée de 20 °C à 60 °C (Q inconnu)'],
+  ['conduite-debit', 'Conduite de 50 mm de diamètre, eau à 1,5 m·s⁻¹ (débit inconnu)'],
+  ['pont-diviseur', 'Pont diviseur : Ue = 5,0 V, R₁ = 10 kΩ, R₂ = 4,0 kΩ (Us inconnue)'],
+  ['caracteristique-capteur', 'Capteur : 1,20 V à 20 °C et 1,80 V à 50 °C, droite entre les deux'],
+  ['lunette-symboles', 'Lunette astronomique : objectif f₁′ et oculaire f₂′ (sans valeurs)'],
+  ['ressort-horizontal', 'Masse m au bout d’un ressort k, position d’équilibre O, élongation x'],
+  ['circuit-lc', 'Circuit LC : L = 0,10 H, C = 10 µF'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
