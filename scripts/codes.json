@@ -3349,5 +3349,17 @@
  "77:plausible:oem-val-ev": "VAL848",
  "77:plausible:oem-val-lambda": "VAL849",
  "36:oem-photon": "REA274",
- "36:oem-indice": "REA275"
+ "36:oem-indice": "REA275",
+ "34:rfl-sapp-snell.0": "SAPP759",
+ "34:rfl-sapp-snell.1": "SAPP760",
+ "34:rfl-sapp-limite.0": "SAPP761",
+ "34:rfl-sapp-limite.1": "SAPP762",
+ "37:prevoir:rfl-ana-rapproche": "ANA1470",
+ "37:prevoir:rfl-ana-existence": "ANA1471",
+ "37:prevoir:rfl-ana-conditions": "ANA1472",
+ "37:prevoir:rfl-ana-piege": "ANA1473",
+ "77:plausible:rfl-val-arcsin": "VAL850",
+ "77:plausible:rfl-val-snell": "VAL851",
+ "36:rfl-refraction": "REA276",
+ "36:rfl-totale": "REA277"
 }

@@ -35,6 +35,14 @@ export default {
     { id: 'photometrie-flux', nom: 'Flux lumineux et éclairement lumineux : φlum = φén × K × V(λ)', capacite: 'Associer les grandeurs photométriques à la sensibilité de l’œil : calculer un flux lumineux et un éclairement lumineux à partir de V(λ).',
       refs: ['37:prevoir:phm-ana-surface', '77:plausible:phm-val-lux', '34:phm-sapp-flux', '36:phm-flux'] },
   ],
+  'tstl-ondes-refraction': [
+    { id: 'snell-reflexion', nom: 'Lois de Snell-Descartes : réflexion et réfraction', capacite: 'Citer et exploiter les lois de Snell-Descartes.',
+      refs: ['37:prevoir:rfl-ana-rapproche', '77:plausible:rfl-val-snell', '34:rfl-sapp-snell', '36:rfl-refraction'] },
+    { id: 'refraction-limite', nom: 'Réfraction limite : angle de réfraction maximal vers un milieu plus réfringent', capacite: 'Établir et exploiter la relation entre l’angle de réfraction limite et les indices des milieux.',
+      refs: ['37:prevoir:rfl-ana-existence', '34:rfl-sapp-snell', '36:rfl-refraction'] },
+    { id: 'reflexion-totale', nom: 'Réflexion totale : angle limite d’incidence et conditions', capacite: 'Établir et exploiter les conditions de réflexion totale.',
+      refs: ['37:prevoir:rfl-ana-conditions', '37:prevoir:rfl-ana-piege', '77:plausible:rfl-val-arcsin', '34:rfl-sapp-limite', '36:rfl-totale'] },
+  ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',
       refs: ['37:prevoir:ost-ana-nature', '37:prevoir:ost-ana-absorbeur', '37:prevoir:ost-ana-noeud', '77:plausible:ost-val-progresse'] },

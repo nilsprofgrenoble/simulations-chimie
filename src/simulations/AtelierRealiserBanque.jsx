@@ -3114,6 +3114,48 @@ function genOemIndice() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['n = frac(c|v) ; λ = frac(λ0|n) ; la fréquence est inchangée.', 'Dans un milieu d’indice n > 1, la célérité et la longueur d’onde diminuent.'] };
 }
+const RFL_MIL_VERS = [[1.00, 1.33, 'de l’air', 'dans l’eau'], [1.00, 1.47, 'de l’air', 'dans le glycérol'], [1.00, 1.62, 'de l’air', 'dans du verre flint'], [1.33, 1.52, 'de l’eau', 'dans du verre'], [1.33, 2.42, 'de l’eau', 'dans du diamant'], [1.47, 1.62, 'du glycérol', 'dans du verre flint']];
+const RFL_MIL_DEPUIS = [[1.62, 1.00, 'du verre flint', 'l’air'], [1.52, 1.00, 'du verre', 'l’air'], [2.42, 1.00, 'du diamant', 'l’air'], [1.33, 1.00, 'de l’eau', 'l’air'], [1.47, 1.33, 'du glycérol', 'l’eau'], [1.62, 1.33, 'du verre flint', 'l’eau'], [2.42, 1.33, 'du diamant', 'l’eau']];
+function genRflRefraction() {
+  const [n1, n2, m1, m2] = tire(RFL_MIL_VERS), i = tire([20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70]), R = Math.PI / 180;
+  const r = Math.asin(n1 * Math.sin(i * R) / n2) / R, rl = Math.asin(n1 / n2) / R, g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2);
+  const intro = `Un rayon lumineux passe ${m1} (indice n = ${g2(n1)}) ${m2} (indice n′ = ${g2(n2)}), à travers une surface plane. L’angle d’incidence est i = ${i}${NB}°.`;
+  const q1 = { id: 'r0', type: 'num', q: <>Quel est l’<b>angle de réfraction</b> r, en degrés ?</>, unite: '°', vrai: r, tolRel: 0.03, csMin: 2,
+    aide: 'n sin i = n′ sin r : calculez sin r, puis l’angle avec la touche arcsin (mode degrés).',
+    pieges: [[Math.sin(r * R), 'Vous avez donné sin r : il faut en déduire l’angle avec arcsin.'], [i * n1 / n2, 'Vous avez appliqué la loi aux angles : elle relie les sinus des angles, pas les angles.']],
+    expl: <>sin r = <Frac haut={<>n sin i</>} bas={<>n′</>} /> = <Frac haut={<>{g2(n1)} × sin {i}°</>} bas={<>{g2(n2)}</>} /> = {FM.nbf(Math.sin(r * R), 3)}, donc r = <b>{g1(r)}{NB}°</b>.</> };
+  const ordre = tire([[0, 1, 2], [1, 0, 2], [2, 1, 0], [1, 2, 0], [0, 2, 1], [2, 0, 1]]), base = ['Il se rapproche de la normale (r < i)', 'Il s’éloigne de la normale (r > i)', 'Il n’est pas dévié (r = i)'];
+  const opts = ordre.map(k => base[k]);
+  const q2 = { id: 'r1', type: 'qcm', q: <>Le rayon réfracté se <b>rapproche-t-il ou s’éloigne-t-il</b> de la normale ?</>, options: opts, bonne: ordre.indexOf(n2 > n1 ? 0 : 1),
+    aide: 'Comparez les indices n et n′ : la lumière va-t-elle vers un milieu plus ou moins réfringent ?',
+    expl: <>n′ = {g2(n2)} est supérieur à n = {g2(n1)} : sin r = sin i × n/n′ est plus petit que sin i, donc r = {g1(r)}{NB}° est inférieur à i = {i}{NB}° : le rayon se rapproche de la normale.</> };
+  const q3 = { id: 'r2', type: 'num', q: <>Quel est l’<b>angle de réfraction limite</b> r<sub>lim</sub> (incidence rasante, i = 90°), en degrés ?</>, unite: '°', vrai: rl, tolRel: 0.03, csMin: 2,
+    aide: 'Pour i = 90°, sin i = 1 : r lim = arcsin(frac(n|n′)).',
+    pieges: [[Math.sin(rl * R), 'Vous avez donné sin r lim : il faut en déduire l’angle avec arcsin.'], [r, 'Vous avez gardé l’angle de réfraction pour l’incidence de l’énoncé : la réfraction limite correspond à i = 90°.']],
+    expl: <>r<sub>lim</sub> = arcsin(<Frac haut={<>n</>} bas={<>n′</>} />) = arcsin(<Frac haut={<>{g2(n1)}</>} bas={<>{g2(n2)}</>} />) = <b>{g1(rl)}{NB}°</b>.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['n sin i = n′ sin r ; vers un milieu plus réfringent (n < n′), le rayon se rapproche de la normale.', 'Pour n < n′, r ne dépasse jamais r lim = arcsin(frac(n|n′)) (atteint pour i = 90°).'] };
+}
+function genRflTotale() {
+  const [n1, n2, m1, m2] = tire(RFL_MIL_DEPUIS), R = Math.PI / 180, lim = Math.asin(n2 / n1) / R;
+  const sens = tire([-1, 1]), i = Math.round(Math.max(15, Math.min(80, lim + sens * tire([5, 8, 12, 15])))), tot = i > lim, nmax = n1 * Math.sin(i * R);
+  const g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2);
+  const intro = `Un rayon lumineux se propage dans ${m1} (indice n = ${g2(n1)}) et arrive sur la surface plane qui le sépare de ${m2} (indice n′ = ${g2(n2)}). L’angle d’incidence est i = ${i}${NB}°.`;
+  const q1 = { id: 't0', type: 'num', q: <>Quel est l’<b>angle limite</b> d’incidence i<sub>lim</sub>, en degrés ?</>, unite: '°', vrai: lim, tolRel: 0.03, csMin: 2,
+    aide: 'i lim = arcsin(frac(n′|n)), avec n′ l’indice du milieu où la lumière sort.',
+    pieges: [[Math.asin(Math.min(1, n1 / n2)) / R, 'Vous avez inversé le rapport : c’est n′ sur n, avec n l’indice du milieu d’où vient la lumière.'], [Math.sin(lim * R), 'Vous avez donné sin i lim : il faut en déduire l’angle avec arcsin.']],
+    expl: <>i<sub>lim</sub> = arcsin(<Frac haut={<>n′</>} bas={<>n</>} />) = arcsin(<Frac haut={<>{g2(n2)}</>} bas={<>{g2(n1)}</>} />) = <b>{g1(lim)}{NB}°</b>.</> };
+  const opts = ['Oui, un rayon réfracté existe', 'Non : la lumière est totalement réfléchie'];
+  const q2 = { id: 't1', type: 'qcm', q: <>Pour i = {i}{NB}°, existe-t-il un <b>rayon réfracté</b> ?</>, options: opts, bonne: tot ? 1 : 0,
+    aide: 'Comparez l’angle d’incidence à l’angle limite : la réflexion totale apparaît au-delà.',
+    expl: <>i = {i}{NB}° est {tot ? 'supérieur' : 'inférieur'} à i<sub>lim</sub> = {g1(lim)}{NB}° : {tot ? 'il n’y a plus de rayon réfracté, la lumière est totalement réfléchie' : 'il existe un rayon réfracté et la réflexion n’est pas totale'}.</> };
+  const q3 = { id: 't2', type: 'num', q: <>On remplace le second milieu par un milieu d’indice n′ réglable. Quelle est la <b>valeur maximale de n′</b> pour que la lumière soit totalement réfléchie sous l’incidence i = {i}{NB}° ?</>, unite: '', vrai: nmax, tolRel: 0.03, csMin: 3,
+    aide: 'À la limite, n sin i = n′ × sin 90° = n′ : n′ max = n sin i.',
+    pieges: [[n1 / Math.sin(i * R), 'Vous avez divisé par sin i : à la limite, n′ = n sin i.'], [n2, 'C’est l’indice du second milieu de l’énoncé ; on cherche la valeur limite de n′ pour l’angle i donné.']],
+    expl: <>n′<sub>max</sub> = n sin i = {g2(n1)} × sin {i}° = <b>{g2(nmax)}</b>. Au-delà de cette valeur, un rayon réfracté existe.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['i lim = arcsin(frac(n′|n)) n’existe que si n > n′ ; au-delà de i lim, il n’y a plus de rayon réfracté.', 'À la limite de la réflexion totale : n sin i = n′.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7624,6 +7666,8 @@ export const FAMILLES = [
   { id: 'ecl-comparer', groupe: 'Formules', titre: 'Sources d’éclairage : comparer deux lampes de même flux lumineux (terminale STL)', gen: genEclComparer, domaine: 'Sources d’éclairage' },
   { id: 'oem-photon', groupe: 'Formules', titre: 'Spectre électromagnétique : fréquence, énergie d’un photon et caractère ionisant (terminale STL)', gen: genOemPhoton, domaine: 'Spectre électromagnétique et rayonnement' },
   { id: 'oem-indice', groupe: 'Formules', titre: 'Milieu transparent : célérité, longueur d’onde et fréquence (terminale STL)', gen: genOemIndice, domaine: 'Spectre électromagnétique et rayonnement' },
+  { id: 'rfl-refraction', groupe: 'Formules', titre: 'Réfraction : angle de réfraction et angle de réfraction limite (terminale STL)', gen: genRflRefraction, domaine: 'Réflexion totale et angle limite' },
+  { id: 'rfl-totale', groupe: 'Formules', titre: 'Réflexion totale : angle limite et indice limite du second milieu (terminale STL)', gen: genRflTotale, domaine: 'Réflexion totale et angle limite' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
