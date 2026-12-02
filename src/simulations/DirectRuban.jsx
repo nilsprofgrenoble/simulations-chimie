@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
-import { ETAPES_DIRECT, lireMemo, ecrireMemo, dejaLance, consigneBarre } from "./directEtapes";
+import { ETAPES_DIRECT, lireMemo, ecrireMemo, dejaLance, essaiFait, consigneBarre } from "./directEtapes";
 
 const ACCENT = '#0b4f94', GRIS = '#475569';
 
@@ -28,7 +28,7 @@ export function RubanEtapes({ etape, sansAide }) {
         })}
         <li style={{ marginLeft: 'auto' }}><button type="button" data-ruban-masquer onClick={() => regler(true)} style={{ background: 'none', border: 0, padding: 0, color: GRIS, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Masquer</button></li>
       </ol>
-      {!sansAide && <p data-ruban-aide style={{ margin: '8px 0 0', fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}><b>{ETAPES_DIRECT[etape][0]} :</b> {ETAPES_DIRECT[etape][1]}</p>}
+      {!sansAide && etape < ETAPES_DIRECT.length && <p data-ruban-aide style={{ margin: '8px 0 0', fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}><b>{ETAPES_DIRECT[etape][0]} :</b> {ETAPES_DIRECT[etape][1]}</p>}
     </div>);
 }
 
@@ -56,17 +56,35 @@ export function BarreAction({ q, rang, total, nbRep, nbEleves, suivante, action,
 
 export function CarteAvantLancer({ onEssai, occupe }) {
   // Une fois une vraie séance lancée, la carte se réduit à un lien discret
-  if (dejaLance()) return <p style={{ margin: '0 0 10px', fontSize: 13.5, color: GRIS }}>Envie de revoir le déroulé ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Essayer sans élèves</button></p>;
+  const fait = essaiFait();
+  const coche = <span data-essai-fait style={{ color: '#15803d', fontWeight: 800 }}>✓ Essai terminé</span>;
+  if (dejaLance()) return <p style={{ margin: '0 0 10px', fontSize: 13.5, color: GRIS }}>{fait ? <>{coche}. Envie de le refaire ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Refaire l’essai</button></> : <>Envie de revoir le déroulé ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Essayer sans élèves</button></>}</p>;
   return (
     <div data-avant-lancer style={{ display: 'grid', gap: 8, maxWidth: 640, margin: '0 0 12px', padding: '12px 16px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc' }}>
       <b style={{ fontSize: 15.5 }}>Avant votre première séance</b>
+      {fait && <div style={{ fontSize: 14.5 }}>{coche} : vous avez déjà fait le tour avec la séance fictive.</div>}
       <ul style={{ margin: 0, paddingLeft: 20, color: KIT.txt, fontSize: 14.5, lineHeight: 1.6 }}>
         <li>Les élèves répondent <b>sur leur téléphone ou ordinateur, connectés à leur compte</b> (onglet « Élèves » : « Imprimer les fiches » donne identifiants et QR codes).</li>
         <li>Vous gardez <b>cet écran</b> (qui a répondu, nominativement) et vous <b>projetez</b> la question avec le bouton « Projeter » : la projection est anonyme.</li>
         <li>Une séance se déroule en quatre temps : <b>Lancer, Choisir, Questions</b> (pour chacune : ouvrir, fermer les réponses, corriger) et <b>Terminer</b>.</li>
       </ul>
-      <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(true, ACCENT)}>Essayer sans élèves (2 minutes)</button></div>
+      <div><button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={styleBouton(!fait, ACCENT)}>{fait ? 'Refaire l’essai' : 'Essayer sans élèves (2 minutes)'}</button></div>
       <small style={{ color: GRIS }}>Une séance fictive avec 12 élèves imaginaires : vous utilisez les vrais boutons, rien n’est enregistré.</small>
+    </div>);
+}
+
+export function BravoEssai({ onVraie, onRefaire }) {
+  return (
+    <div data-bravo-essai role="status" style={{ display: 'grid', gap: 10, maxWidth: 640, margin: '8px 0', padding: '16px 18px', background: '#f0fdf4', border: '2px solid #86efac', borderRadius: 14 }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <span aria-hidden="true" style={{ flex: 'none', width: 38, height: 38, borderRadius: '50%', background: '#15803d', color: '#fff', fontSize: 22, fontWeight: 800, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>✓</span>
+        <b style={{ fontSize: 18, color: '#14532d' }}>Bravo, vous avez fait le tour !</b>
+      </div>
+      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.5, color: KIT.txt }}>Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Vous êtes prêt pour une vraie séance avec votre classe : les mêmes boutons, avec vos élèves à la place des élèves fictifs.</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" data-vraie-seance onClick={onVraie} style={styleBouton(true, '#15803d')}>Lancer une vraie séance</button>
+        <button type="button" data-refaire-essai onClick={onRefaire} style={styleBouton(false, GRIS)}>Refaire l’essai</button>
+      </div>
     </div>);
 }
 

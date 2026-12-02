@@ -39,3 +39,5 @@ export const lireMemo = cle => { try { return window.localStorage.getItem(cle); 
 export const ecrireMemo = (cle, v) => { try { if (v === null) window.localStorage.removeItem(cle); else window.localStorage.setItem(cle, v); } catch { /* sans mémorisation */ } };
 export const marquerDejaLance = () => ecrireMemo('direct-deja-lance', '1');
 export const dejaLance = () => lireMemo('direct-deja-lance') === '1';
+export const marquerEssaiFait = () => ecrireMemo('direct-essai-fait', '1');
+export const essaiFait = () => lireMemo('direct-essai-fait') === '1';

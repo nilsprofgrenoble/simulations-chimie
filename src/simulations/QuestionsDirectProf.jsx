@@ -11,8 +11,8 @@ import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { creerApiEssai, ELEVES_FICTIFS, CHAPITRE_ESSAI, IDENTIFIANTS_ESSAI } from "./directEssai";
-import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction } from "./DirectRuban";
-import { etapeDirect, pointDeSeance, marquerDejaLance } from "./directEtapes";
+import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction, BravoEssai } from "./DirectRuban";
+import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
   seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe } from "./direct";
@@ -26,7 +26,7 @@ import { LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartit
 // ═══════════════════════════════════════════════════════════════════════════
 // L'API du serveur, regroupée pour pouvoir la remplacer par celle de la séance d'essai (directEssai.js)
 const API_REEL = { seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe };
-const ACCENT = '#0b4f94', VERT = '#15803d', GRIS = '#475569';
+const ACCENT = '#0b4f94', VERT = '#15803d', GRIS = '#475569', ETAPES_FINIES = 4;   // ruban entièrement coché
 const champ = { padding: '8px 10px', fontSize: 14.5, borderRadius: 12, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box', font: 'inherit' };
 const ETATS = { prete: ['Prête', '#475569', '#e2e8f0'], ouverte: ['Ouverte', '#14532d', '#bbf7d0'], fermee: ['Fermée', '#7c2d12', '#fed7aa'], corrigee: ['Corrigée', '#1e3a8a', '#bfdbfe'] };
 const messageErreur = e => (/direct_(seances|questions|reponses)|PGRST20|404/.test(e?.message || '') ? 'Cette fonction n’est pas encore installée sur le serveur (script supabase/26-questions-direct.sql).' : (e?.message || 'Erreur'));
@@ -392,6 +392,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
   const [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [projection, setProjection] = useState(false);
+  const [essaiFini, setEssaiFini] = useState(false);   // essai mené jusqu'au bout : message de félicitations à la place du lancement
   const [final, setFinal] = useState(null);   // écran de fin : classement projeté une fois la séance terminée
   const [brouillons, setBrouillons] = useState([]), [apercus, setApercus] = useState(() => new Set());
   const [duree, setDuree] = useState(0), [auto, setAuto] = useState(false), [depart, setDepart] = useState({ qid: null, debut: 0 });   // minuteur : durée (s), fermeture automatique, instant d'ouverture vu par cet appareil
@@ -485,17 +486,17 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
     const [a, b] = [await A.majQuestion(q.id, { ordre: o2 }), await A.majQuestion(v.id, { ordre: o1 })];
     setQuestions(qs => qs.map(x => (x.id === a.id ? a : x.id === b.id ? b : x)).sort((x, y) => x.ordre - y.ordre));
   });
-  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await A.terminerSeance(seance.id); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const terminerEtClasser = () => {
     if (!window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
       await A.terminerSeance(seance.id);
-      if (!essai) noterEvenement('direct_classement');
+      if (essai) marquerEssaiFait(); else noterEvenement('direct_classement');
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
       setFinal({ lignes: lignes || [] }); setProjection(false);
     });
   };
-  const fermerFinal = () => { setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
+  const fermerFinal = () => { if (essai) setEssaiFini(true); setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
   const ajouter = q => agir(async () => { const row = await A.ajouterQuestion(seance.id, { ...q, ordre: Math.max(0, ...questions.map(x => x.ordre)) + 1 }); setQuestions(qs => [...qs, row]); return true; });
   const ajouterBanque = liste => agir(async () => {
     let ordre = Math.max(0, ...questions.map(x => x.ordre)); const rows = [];
@@ -515,9 +516,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
     return (
       <>
       {essai && <BandeauEssai onQuitter={() => onEssai(false)} />}
-      {essai && <RubanEtapes etape={0} />}
+      {essai && <RubanEtapes etape={essaiFini ? ETAPES_FINIES : 0} sansAide={essaiFini} />}
+      {essai && essaiFini && <BravoEssai onVraie={() => onEssai(false)} onRefaire={() => setEssaiFini(false)} />}
       {!essai && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} />}
-      <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
+      {!(essai && essaiFini) && <div data-direct style={{ ...styleBoite, display: 'grid', gap: 10, maxWidth: 640 }}>
         <b style={{ fontSize: 17 }}>{essai ? 'Séance d’essai avec des élèves fictifs' : `Poser des questions en direct à « ${classe.nom} »`}</b>
         <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14.5 }}>Vous préparez des questions (QCM ou réponse numérique), puis vous les ouvrez une par une : la question apparaît sur le téléphone ou l’ordinateur des élèves connectés, et vous voyez les réponses arriver. Seuls les élèves connectés à leur compte peuvent répondre.</p>
         {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
@@ -528,7 +530,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
           {!essai && <button type="button" data-preparer onClick={preparer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Préparer sans lancer</button>}
         </div>
         {!essai && <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions (avec leur corrigé) depuis chez vous, puis vous la lancez en classe en un clic.</p>}
-      </div>
+      </div>}
       {!essai && <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />}
       {!essai && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} />}
       </>);
@@ -619,12 +621,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai }) {
       {final && createPortal(
         <div data-fin-classement role="dialog" aria-modal="true" aria-label="Classement de la séance" style={{ position: 'fixed', inset: 0, zIndex: 100001, background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, 5vh, 72px) clamp(24px, 5vw, 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
           <div style={{ maxWidth: 900, width: '100%', margin: '0 auto' }}>
-            <div style={{ fontSize: 'clamp(20px, 2.2vw, 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>Séance terminée : bravo à toute la classe !</div>
+            <div style={{ fontSize: 'clamp(20px, 2.2vw, 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Bravo, vous avez mené une séance complète, du début à la fin !' : 'Séance terminée : bravo à toute la classe !'}</div>
             {final.lignes.length > 0
               ? <ClassementDirect lignes={final.lignes} gros />
               : <p style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
           </div>
-          <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>Fermer et revenir au bilan</button>
+          <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>
         </div>, document.body)}
       {vueEleve && <ApercuEleveDirect liste={questions} debut={vueEleve.i} onFermer={() => setVueEleve(null)} />}
       {projection && focus && <Projection onDonnee={() => basculerDonnee(focus)} q={focus} index={idx} total={questions.length} reponses={reponses} nbEleves={eleves.length} onFermer={() => setProjection(false)} occupe={occupe} avancer={avancer} secondaire={secondaire} onPrec={precedente ? () => setFocusId(precedente.id) : null} onSuiv={suivante ? () => setFocusId(suivante.id) : null} minuteur={{ duree, auto, debut: depart.qid === focus.id ? depart.debut : 0, onFin: () => { if (focus.etat === 'ouverte') changer(focus, 'fermee'); }, reglage: <ReglageMinuteur duree={duree} setDuree={setDuree} auto={auto} setAuto={setAuto} /> }} />}
