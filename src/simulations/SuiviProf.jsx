@@ -467,7 +467,8 @@ export function SimulationSuiviProf({ naviguer }) {
 
 
       {!classe && !classesLues && <p data-chargement-classes role="status" style={{ color: KIT.txt2, fontSize: 16, margin: '18px 2px' }}>Chargement de vos classes…</p>}
-      {!classe && classesLues && <>{carteMonCompte}<FichesProf naviguer={naviguer} /><TrajectoireProf /><JeuxProf naviguer={naviguer} /></>}
+      {/* Pendant une séance avec code, rien d'autre sur la page */}
+      {!classe && classesLues && !seanceCode && <>{carteMonCompte}<FichesProf naviguer={naviguer} /><TrajectoireProf /><JeuxProf naviguer={naviguer} /></>}
 
       {classe && (
         <>
