@@ -3601,5 +3601,17 @@
  "77:plausible:aci-val-labile": "VAL890",
  "77:plausible:aci-val-meso": "VAL891",
  "36:aci-soude": "REA316",
- "36:aci-ethanol": "REA317"
+ "36:aci-ethanol": "REA317",
+ "34:etq-sapp-impression.0": "SAPP843",
+ "34:etq-sapp-impression.1": "SAPP844",
+ "34:etq-sapp-gants.0": "SAPP845",
+ "34:etq-sapp-gants.1": "SAPP846",
+ "37:prevoir:etq-ana-picto": "ANA1554",
+ "37:prevoir:etq-ana-h": "ANA1555",
+ "37:prevoir:etq-ana-p": "ANA1556",
+ "37:prevoir:etq-ana-stock": "ANA1557",
+ "77:plausible:etq-val-picto": "VAL892",
+ "77:plausible:etq-val-stock": "VAL893",
+ "36:etq-tri": "REA318",
+ "36:etq-armoires": "REA319"
 }
