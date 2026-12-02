@@ -1,3 +1,4 @@
+import { IconeFichier } from "./IconeFichier";
 import { useEffect, useState } from "react";
 import { API } from "./grapheurClasse";
 import { estProf, useSession } from "./serveur";
@@ -64,7 +65,7 @@ export function EspaceOutils({ naviguer, fermer }) {
                 background: 'white', border: `2px solid ${o.fond}`, borderRadius: 14, color: TEXTE }}
               onMouseEnter={e => { e.currentTarget.style.borderColor = o.couleur; e.currentTarget.style.background = o.fond; }}
               onMouseLeave={e => { e.currentTarget.style.borderColor = o.fond; e.currentTarget.style.background = 'white'; }}>
-              <span aria-hidden="true" style={{ flexShrink: 0, width: 42, height: 42, borderRadius: 12, background: o.fond, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 22 }}>{o.icone}</span>
+              <span aria-hidden="true" style={{ flexShrink: 0, width: 42, height: 42, borderRadius: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><IconeFichier type={o.cle} t={40}/></span>
               <span style={{ minWidth: 0, flex: 1 }}>
                 <span style={{ display: 'block', fontSize: 16, fontWeight: 800 }}>{o.nom}</span>
                 <span style={{ display: 'block', fontSize: 12.5, color: TEXTE2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -87,7 +88,7 @@ export function EspaceOutils({ naviguer, fermer }) {
               <button onClick={() => ouvrir(f.outil, f.id)} data-espace-doc={f.id}
                 style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 0, width: '100%', minHeight: 44, padding: '6px 8px', border: 'none', borderRadius: 10, background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left', color: TEXTE }}
                 onMouseEnter={e => { e.currentTarget.style.background = '#f1f5f9'; }} onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
-                <span aria-hidden="true" style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 8, background: o.fond, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>{o.icone}</span>
+                <span aria-hidden="true" style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><IconeFichier type={o.cle} t={28}/></span>
                 <span style={{ minWidth: 0, flex: '1 1 220px', fontSize: 14.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.titre}</span>
                 <span style={{ flexShrink: 0, fontSize: 12.5, color: TEXTE2, marginLeft: 'auto' }}>
                   {o.nom}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`} · {depuis(f.maj)}

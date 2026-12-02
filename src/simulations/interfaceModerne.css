@@ -46,6 +46,6 @@
 .gr-titre-bloc .ic { width: 1.1em; height: 1.1em; margin: 0; color: #0b4f94; }
 .gr-doc-ligne { border: 1px solid #d5dfeb; border-radius: 16px; padding: 10px 14px; gap: 6px 12px; }
 .gr-doc-ligne:hover { border-color: #b9d3ee; box-shadow: 0 6px 18px rgba(12, 26, 46, .07); }
-.gr-doc-icone { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #fdecc8; color: #14304f; --ia: #fff; font-size: 1em; }
+.gr-doc-icone { display: inline-grid; place-items: center; width: 38px; height: 38px; font-size: 1em; }
 .gr-doc-icone .ic { width: 21px; height: 21px; margin: 0; }
 .gr-doc-ligne button .ic, .gr-ligne-btn button .ic, .gr-titre-bloc + .gr-ligne-btn .ic { width: 1.15em; height: 1.15em; margin: 0; vertical-align: 0; }

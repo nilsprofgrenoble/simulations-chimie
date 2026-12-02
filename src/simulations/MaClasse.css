@@ -57,7 +57,7 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-docs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .mc-doc { border: 1px solid #d5dfeb; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .mc-doc-haut { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.mc-doc-icone { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #fdecc8; color: #14304f; --ia: #fff; }
+.mc-doc-icone { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; }
 .mc-doc-icone .ic { width: 20px; height: 20px; }
 .mc-doc-titre { font-size: 15px; }
 .mc-doc-actions { margin-left: auto; display: flex; gap: 2px; flex-wrap: wrap; }

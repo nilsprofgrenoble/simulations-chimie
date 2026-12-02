@@ -105,7 +105,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
           <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
-          <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir le traitement de texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Dans mon rapport'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
+          <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir l’outil Texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Au compte rendu'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
           <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>
           <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>
           <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique"><Pic n="trash"/></button>
@@ -215,7 +215,7 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
       </div>}
 
       <div className="tb-tracer-btn tb-ge-actions">
-        <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> {cr ? 'Au compte rendu' : 'Dans mon rapport'}</button>
+        <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> {cr ? 'Au compte rendu' : 'Au compte rendu'}</button>
         <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)"><Pic n="printer"/> Imprimer</button>
         <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur"><Pic n="arrow"/> Grapheur</button>
         <button type="button" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>

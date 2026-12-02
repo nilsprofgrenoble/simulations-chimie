@@ -489,13 +489,13 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const gSel = cr && selG ? graphiques.find(x => x.id === selG) : null;
     if (gSel) { actionGraphique(gSel, 'rapport'); return; }   // un graphique est sélectionné : c'est lui qu'on ajoute
     const p = zoneUtile();
-    if (!p) { setMsg(cr ? 'Le tableau est vide : il n’y a rien à ajouter au compte rendu.' : 'Le tableau est vide : il n’y a rien à envoyer au rapport.'); return; }
+    if (!p) { setMsg(cr ? 'Le tableau est vide : il n’y a rien à ajouter au compte rendu.' : 'Le tableau est vide : il n’y a rien à envoyer au compte rendu.'); return; }
     if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
     const { rows, ent } = lignesZone(p), z = `${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`;
     const nom = ent ? `Tableau : ${rows[0].filter(Boolean).join(', ')}` : `Tableau ${z}`;
     if (cr) { setMsg(''); cr.ajouter({ f: { k: 'tab', rows, ent }, src: { s: ongletId, z, e: empreinte(JSON.stringify(rows)) }, nom }); return; }
     const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${z}`);
-    if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le rapport (stockage du navigateur indisponible).'); return; }
+    if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le compte rendu (stockage du navigateur indisponible).'); return; }
     setMsg(''); setNote('');
     demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le tableau à la fin du document
   };
@@ -734,7 +734,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
         {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter le graphique sélectionné, ou la zone sélectionnée (ou tout le tableau), à mon compte rendu, sans quitter le tableur"/>
-          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>}
+          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre l’outil Texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Au compte rendu</span></button>}
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
@@ -749,7 +749,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
         <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
-        <p><strong>Rapport</strong> : sélectionnez une zone puis bouton « Rapport » ; dans le traitement de texte, « Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
+        <p><strong>Compte rendu</strong> : sélectionnez une zone puis bouton « Au compte rendu » ; dans l’outil Texte, « Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
         <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « Graphique ». Pour des colonnes qui ne se touchent pas, cliquez sur la lettre de la première colonne puis, en gardant la touche Ctrl enfoncée, sur celles des autres (la première sert d’abscisse). Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
       </div>}
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>

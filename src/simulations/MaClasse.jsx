@@ -5,6 +5,8 @@ import { aller } from "../ouvertureFenetre";
 import { trame, TRAME } from "../compteRendu";
 import { lancerEssai } from "./compteRenduEssai";
 import ChoixActivites from "./ChoixActivites";
+import { IconeFichier } from "../IconeFichier";
+import { typeDe, nomType } from "../typesFichier";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
 import { etatEleve, LIBELLE_ETAT, COULEUR_ETAT, resumeEleves, etatCopie, cibles, publiable, FILTRES, filtrer } from "../coursDevoirs";
 import "./Grapheur.css";
@@ -41,7 +43,7 @@ function ChoixDocument({ dejaLa, ajouter, fermer }) {
     <ul className="mc-choix-liste">{visibles.map(f => {
       const pris = dejaLa.includes(f.id);
       return <li key={f.id}><button disabled={pris} onClick={() => ajouter(f, mode)} data-choisir={f.id}>
-        <span aria-hidden="true"><Pic n={ICONE[f.outil]}/></span> <b>{f.titre}</b> <span className="gr-note">{NOM_OUTIL[f.outil]} · {new Date(f.maj).toLocaleDateString('fr-FR')}{pris ? ' · déjà dans le devoir' : ''}</span>
+        <span aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span> <b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)} · {new Date(f.maj).toLocaleDateString('fr-FR')}{pris ? ' · déjà dans le devoir' : ''}</span>
       </button></li>;
     })}</ul>
   </div>;
@@ -184,7 +186,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
       <ul className="mc-docs">{docs.map((x, i) => <li key={x.id} className="mc-doc" data-doc={x.id}>
         <div className="mc-doc-haut">
           <span className="mc-doc-n" aria-hidden="true">{i + 1}</span>
-          <span aria-hidden="true" className="mc-doc-icone"><Pic n={ICONE[x.outil]}/></span>
+          <span aria-hidden="true" className="mc-doc-icone"><IconeFichier type={typeDe(x.outil, x === crDoc)} t={32}/></span>
           <b className="mc-doc-titre">{x.titre}</b>{x === crDoc && <span className="mc-cr-badge" data-cr-badge>Compte rendu</span>}
           <span className="gr-note">{NOM_OUTIL[x.outil]}{!x.source_existe ? ' · document d’origine supprimé (version enregistrée)' : ''}</span>
           <span className="mc-doc-actions">
@@ -317,7 +319,7 @@ function Travaux({ detail, recharger }) {
     {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}><Pic n={ICONE_MODE[x.mode]}/> {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => aller(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
     <div className="mc-tableau" role="region" aria-label="Travaux des élèves" tabIndex={0}>
       <table>
-        <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><Pic n={ICONE[x.outil]}/> {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>
+        <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={20}/> {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
           return <tr key={e.eleve} data-ligne-eleve={e.identifiant}>

@@ -851,7 +851,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
           <Item ic="⧉" t="Copier pour un tableur" onClick={() => { try { navigator.clipboard.writeText(versTexteTableur(colonnes, lignesCompletes)); } catch { /* copie impossible */ } }}/>
           <Item ic="🖼" t="Image du graphique (PNG)" onClick={() => telechargerPNG([...racineRef.current.querySelectorAll('svg[data-gr-graphe]')], nomFichier('png'))}/>
           <Item ic="🖨" t="Imprimer le graphique seul" onClick={imprimerGraphique}/>
-          <Item ic="🖨" t="Imprimer le rapport (graphique, résultats, tableau)" onClick={imprimerRapport}/>
+          <Item ic="🖨" t="Imprimer (graphique, résultats, tableau)" onClick={imprimerRapport}/>
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, échelles logarithmiques">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
@@ -864,7 +864,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
         {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter ce graphique à mon compte rendu, sans quitter le grapheur (le tableau de mesures a son propre bouton)"/>
-          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre le traitement de texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Dans mon rapport</span></button>}
+          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre l’outil Texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Au compte rendu</span></button>}
         <button type="button" className={'tb-bt' + (ouvert.aide ? ' tb-bt-on' : '')} aria-expanded={ouvert.aide} onClick={() => setOuvert(o => ({ ...o, aide: !o.aide }))} title="Aide du grapheur" aria-label="Aide">?</button>
       </div>
       {ouvert.import && <div style={{ ...styleBoite, marginBottom: 10 }}>
