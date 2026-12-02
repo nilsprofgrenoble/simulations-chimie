@@ -4,7 +4,7 @@
 //  Règle d'or : le schéma montre la situation et les données de l'énoncé, jamais la réponse.
 //  Animations : discrètes (classe « dfa »), coupées si le système demande moins de mouvement.
 // ═══════════════════════════════════════════════════════════════════════════
-import { MUR, TXT, COTE, GRIS, EAU, Texte, Fleche, Cadre, CSS_ANIM } from './figuresCommun';
+import { MUR, TXT, COTE, GRIS, EAU, Texte, Fleche, Paroi, Cadre, CSS_ANIM } from './figuresCommun';
 
 const BLEU = '#2563eb', VERT = '#16a34a', VIOLET = '#7c3aed', ROUGE = '#dc2626';
 const Rond = ({ x, y, lettre }) => <g><circle cx={x} cy={y} r="13" fill="#fff" stroke={MUR} strokeWidth="2.5" /><Texte x={x} y={y + 5.5} gras taille={15}>{lettre}</Texte></g>;
@@ -168,19 +168,6 @@ function ChampLignes() {
     </Cadre>);
 }
 
-// ── Proton entre deux plaques chargées ──────────────────────────────────────
-function ChampProton() {
-  return (
-    <Cadre hauteur={240} titre="Deux plaques parallèles verticales : la plaque de gauche est chargée positivement, celle de droite négativement. Entre elles, un champ électrostatique uniforme E dirigé vers la droite. Un proton, de charge positive, est placé au milieu.">
-      <rect x="92" y="28" width="12" height="184" rx="3" fill="#fecaca" stroke={ROUGE} strokeWidth="2.5" /><rect x="336" y="28" width="12" height="184" rx="3" fill="#bfdbfe" stroke={BLEU} strokeWidth="2.5" />
-      {[48, 84, 120, 156, 192].map(y => <g key={y}><Texte x={78} y={y + 6} c={ROUGE} gras taille={20}>+</Texte><Texte x={362} y={y + 6} c={BLEU} gras taille={22}>−</Texte></g>)}
-      {[50, 85, 155, 190].map(y => <Fleche key={y} x1={116} y1={y} x2={324} y2={y} c="#64748b" l={10} />)}
-      <Texte x={220} y={72} gras c="#475569">E</Texte>
-      <circle cx="220" cy="120" r="17" fill="#fecaca" stroke={ROUGE} strokeWidth="3" /><Texte x={220} y={128} taille={22} gras c={ROUGE}>+</Texte>
-      <Texte x={246} y={126} anchor="start" c={TXT} taille={14}>proton</Texte>
-    </Cadre>);
-}
-
 // ── Pendule lâché d'une hauteur h ───────────────────────────────────────────
 function PenduleHauteur() {
   const O = [220, 28], L = 190, th = 40 * Math.PI / 180, bx = O[0] - L * Math.sin(th), by = O[1] + L * Math.cos(th), bas = O[1] + L;
@@ -232,8 +219,210 @@ function CaracteristiqueUI() {
     </Cadre>);
 }
 
+// ── Lancer horizontal depuis une table (animé) ──────────────────────────────
+function LancerHorizontal() {
+  const chemin = 'M150,100 Q265,100 380,230';
+  return (
+    <Cadre hauteur={290} titre="Une bille quitte le bord d’une table de hauteur h = 0,80 mètre avec une vitesse horizontale v₀ = 4,0 mètres par seconde, puis tombe sur le sol en suivant une trajectoire courbe. La distance horizontale parcourue, la portée, est inconnue.">
+      <style>{`@keyframes dfa-lancer { from { offset-distance: 0%; } to { offset-distance: 100%; } } .dfa-l { offset-path: path("${chemin}"); offset-distance: 0%; animation: dfa-lancer 2.2s ease-in infinite; } ${CSS_ANIM}`}</style>
+      <line x1="20" y1="230" x2="420" y2="230" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <rect x="40" y="104" width="112" height="10" rx="2" fill="#d6b98c" stroke={MUR} strokeWidth="2.5" /><rect x="48" y="114" width="9" height="116" fill="#d6b98c" stroke={MUR} strokeWidth="2" /><rect x="135" y="114" width="9" height="116" fill="#d6b98c" stroke={MUR} strokeWidth="2" />
+      <path d={chemin} fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeDasharray="7 6" />
+      <circle className="dfa dfa-l" cx="0" cy="0" r="9" fill="#f59e0b" stroke={MUR} strokeWidth="2.5" />
+      <Fleche x1={160} y1={84} x2={214} y2={84} c={COTE} /><Texte x={218} y={76} anchor="start" c={COTE} gras taille={14}>v₀ = 4,0 m·s⁻¹</Texte>
+      <Fleche x1={30} y1={114} x2={30} y2={230} double /><Texte x={100} y={176} gras taille={13} c={COTE}>h = 0,80 m</Texte>
+      <Fleche x1={150} y1={254} x2={380} y2={254} double /><Texte x={265} y={276} gras c={COTE}>portée d = ?</Texte>
+    </Cadre>);
+}
+
+// ── Mouvement circulaire : repère de Frenet ─────────────────────────────────
+function MouvementCirculaire() {
+  const C = [220, 140], R = 100, a = -40 * Math.PI / 180, M = [C[0] + R * Math.cos(a), C[1] + R * Math.sin(a)];
+  const t = [-Math.sin(a), Math.cos(a)], n = [-Math.cos(a), -Math.sin(a)];
+  const bout = (v, k) => [M[0] + v[0] * k, M[1] + v[1] * k];
+  const vt = bout(t, 78), tt = bout(t, 46), nn = bout(n, 34);
+  return (
+    <Cadre hauteur={280} titre="Un point M décrit un cercle de centre O et de rayon R. Au point M sont représentés le vecteur vitesse, tangent au cercle, et les deux vecteurs du repère de Frenet : u t, tangent à la trajectoire, et u n, perpendiculaire à la trajectoire et dirigé vers le centre du cercle.">
+      <circle cx={C[0]} cy={C[1]} r={R} fill="none" stroke="#94a3b8" strokeWidth="2.5" />
+      <line x1={C[0]} y1={C[1]} x2={M[0]} y2={M[1]} stroke={GRIS} strokeWidth="2" strokeDasharray="6 5" /><circle cx={C[0]} cy={C[1]} r="4" fill={MUR} /><Texte x={C[0] - 4} y={C[1] + 22} gras>O</Texte>
+      <Texte x={(C[0] + M[0]) / 2 + 12} y={(C[1] + M[1]) / 2 + 26} anchor="start" c={GRIS} gras taille={16}>R</Texte>
+      <Fleche x1={M[0]} y1={M[1]} x2={vt[0]} y2={vt[1]} c={COTE} /><Texte x={vt[0] + 12} y={vt[1] + 6} anchor="start" c={COTE} gras taille={17}>v</Texte>
+      <Fleche x1={M[0]} y1={M[1]} x2={tt[0]} y2={tt[1]} c={BLEU} l={8} /><Texte x={tt[0] + 6} y={tt[1] - 14} anchor="start" c={BLEU} gras taille={15}>uₜ</Texte>
+      <Fleche x1={M[0]} y1={M[1]} x2={nn[0]} y2={nn[1]} c={VERT} l={8} /><Texte x={nn[0] - 8} y={nn[1] - 4} anchor="end" c={VERT} gras taille={15}>uₙ</Texte>
+      <circle cx={M[0]} cy={M[1]} r="7" fill={COTE} stroke="#fff" strokeWidth="2" /><Texte x={M[0] + 14} y={M[1] - 8} anchor="start" gras>M</Texte>
+    </Cadre>);
+}
+
+// ── Particule chargée entre deux plaques (proton ou électron) ──────────────
+function Plaques({ signe, nom }) {
+  const pos = signe > 0;
+  return (
+    <Cadre hauteur={240} titre={`Deux plaques parallèles verticales : celle de gauche est chargée positivement, celle de droite négativement. Entre elles, un champ électrique uniforme E dirigé vers la droite. Un ${nom}, de charge ${pos ? 'positive' : 'négative'}, est placé au milieu.`}>
+      <rect x="92" y="28" width="12" height="184" rx="3" fill="#fecaca" stroke={ROUGE} strokeWidth="2.5" /><rect x="336" y="28" width="12" height="184" rx="3" fill="#bfdbfe" stroke={BLEU} strokeWidth="2.5" />
+      {[48, 84, 120, 156, 192].map(y => <g key={y}><Texte x={78} y={y + 6} c={ROUGE} gras taille={20}>+</Texte><Texte x={362} y={y + 6} c={BLEU} gras taille={22}>−</Texte></g>)}
+      {[50, 85, 155, 190].map(y => <Fleche key={y} x1={116} y1={y} x2={324} y2={y} c="#64748b" l={10} />)}
+      <Texte x={220} y={72} gras c="#475569">E</Texte>
+      <circle cx="220" cy="120" r="17" fill={pos ? '#fecaca' : '#bfdbfe'} stroke={pos ? ROUGE : BLEU} strokeWidth="3" /><Texte x={220} y={129} taille={24} gras c={pos ? ROUGE : BLEU}>{pos ? '+' : '−'}</Texte>
+      <Texte x={246} y={126} anchor="start" c={TXT} taille={14}>{nom}</Texte>
+    </Cadre>);
+}
+const ChampProton = () => <Plaques signe={1} nom="proton" />;
+const ChampElectron = () => <Plaques signe={-1} nom="électron" />;
+
+// ── Réservoir qui se vide par un orifice (animé) ───────────────────────────
+function JetTorricelli() {
+  return (
+    <Cadre hauteur={270} titre="Un grand réservoir ouvert, rempli d’eau, se vide par un petit orifice percé dans sa paroi latérale, à la profondeur h sous la surface libre. Un jet d’eau sort horizontalement puis retombe vers le sol.">
+      <style>{`@keyframes dfa-jet { to { stroke-dashoffset: -36; } } .dfa-j { animation: dfa-jet 0.9s linear infinite; } ${CSS_ANIM}`}</style>
+      <line x1="20" y1="242" x2="420" y2="242" stroke={MUR} strokeWidth="4" strokeLinecap="round" />
+      <rect x="62" y="64" width="158" height="164" fill={EAU} />
+      <path d="M62,64 q19.75,-7 39.5,0 t39.5,0 t39.5,0 t39.5,0" fill="none" stroke="#0b4f94" strokeWidth="2.5" />
+      <Paroi d="M62,30 L62,228 L220,228 L220,30" />
+      <path d="M220,150 Q300,150 372,242" fill="none" stroke="#60a5fa" strokeWidth="7" strokeLinecap="round" strokeDasharray="22 14" className="dfa dfa-j" />
+      <circle cx="220" cy="150" r="5" fill={COTE} stroke="#fff" strokeWidth="1.5" />
+      <line x1="220" y1="64" x2="262" y2="64" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><line x1="220" y1="150" x2="262" y2="150" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" />
+      <Fleche x1={254} y1={64} x2={254} y2={150} double /><Texte x={268} y={113} anchor="start" c={COTE} gras taille={18}>h</Texte>
+      <Texte x={338} y={170} anchor="start" c={TXT} gras>v = ?</Texte>
+      <Texte x={141} y={46} c={GRIS} taille={13}>air libre (P atm)</Texte>
+    </Cadre>);
+}
+
+// ── Dispositif des fentes de Young ─────────────────────────────────────────
+function YoungSchema() {
+  const raies = []; for (let y = 34; y < 230; y += 3) raies.push(<rect key={y} x="372" y={y} width="22" height="3.2" fill="#dc2626" opacity={Math.cos(Math.PI * (y - 130) / 32) ** 2} />);
+  return (
+    <Cadre hauteur={270} titre="Dispositif des fentes de Young : un faisceau laser éclaire deux fentes distantes de b. Sur un écran placé à la distance D des fentes apparaissent des franges brillantes et sombres alternées ; l’interfrange i est la distance entre les centres de deux franges brillantes voisines.">
+      <Fleche x1={16} y1={130} x2={92} y2={130} c="#ef4444" /><Texte x={56} y={116} c="#ef4444" taille={14} gras>laser</Texte>
+      <path d="M140,118 L372,40 M140,118 L372,220 M140,142 L372,40 M140,142 L372,220" stroke="#fca5a5" strokeWidth="1.5" opacity="0.8" />
+      <rect x="136" y="30" width="8" height="82" fill={MUR} /><rect x="136" y="124" width="8" height="12" fill={MUR} /><rect x="136" y="148" width="8" height="82" fill={MUR} />
+      <rect x="368" y="30" width="30" height="200" fill="#0f172a" opacity="0.07" />{raies}
+      <line x1="368" y1="30" x2="368" y2="230" stroke={MUR} strokeWidth="3" />
+      <Fleche x1={118} y1={118} x2={118} y2={142} double l={6} /><Texte x={108} y={134} anchor="end" c={COTE} gras taille={16}>b</Texte>
+      <Fleche x1={140} y1={248} x2={368} y2={248} double /><Texte x={254} y={266} c={COTE} gras taille={16}>D</Texte>
+      <Fleche x1={414} y1={130} x2={414} y2={162} double l={6} /><Texte x={424} y={152} anchor="start" c={COTE} gras taille={16}>i</Texte>
+    </Cadre>);
+}
+
+// ── Diffraction par une fente ──────────────────────────────────────────────
+function DiffractionFente() {
+  const prof = []; for (let y = -70; y <= 70; y += 2) { const u = y / 24, sinc = Math.abs(u) < 1e-6 ? 1 : (Math.sin(Math.PI * u) / (Math.PI * u)) ** 2; prof.push(`${(350 + 60 * sinc).toFixed(1)},${(130 + y).toFixed(1)}`); }
+  return (
+    <Cadre hauteur={260} titre="Diffraction d’un faisceau laser par une fente de largeur a. Le faisceau s’élargit après la fente ; sur l’écran, la tache centrale a une largeur L ; elle est vue depuis la fente sous un angle θ de part et d’autre de l’axe.">
+      <Fleche x1={14} y1={130} x2={84} y2={130} c="#ef4444" /><Texte x={50} y={116} c="#ef4444" taille={14} gras>laser</Texte>
+      <rect x="116" y="30" width="8" height="84" fill={MUR} /><rect x="116" y="146" width="8" height="84" fill={MUR} />
+      <path d="M124,126 L350,60 L350,200 L124,134 Z" fill="#fecaca" opacity="0.7" />
+      <line x1="124" y1="130" x2="350" y2="130" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5 4" />
+      <path d="M170,130 A46,46 0 0 0 164,108" fill="none" stroke={COTE} strokeWidth="2.5" /><Texte x={182} y={112} c={COTE} gras taille={16}>θ</Texte>
+      <line x1="350" y1="20" x2="350" y2="240" stroke={MUR} strokeWidth="3" />
+      <polyline points={prof.join(' ')} fill="none" stroke="#dc2626" strokeWidth="2.5" />
+      <Fleche x1={338} y1={60} x2={338} y2={200} double l={7} /><Texte x={328} y={112} anchor="end" c={COTE} gras taille={16}>L</Texte>
+      <Fleche x1={104} y1={116} x2={104} y2={144} double l={6} /><Texte x={96} y={134} anchor="end" c={COTE} gras taille={16}>a</Texte>
+    </Cadre>);
+}
+
+// ── Effet photoélectrique (animé) ──────────────────────────────────────────
+function EffetPhotoelectrique() {
+  const onde = (x, y, k) => <path key={k} className="dfa dfa-ph" d={`M${x},${y} q6,-8 12,0 t12,0 t12,0 t12,0`} fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" style={{ animationDelay: `${k * 0.45}s` }} />;
+  return (
+    <Cadre hauteur={250} titre="Une lumière de fréquence ν, représentée par des photons, éclaire une plaque métallique. On cherche à savoir si des électrons sont arrachés au métal.">
+      <style>{`@keyframes dfa-ph { 0% { transform: translate(0,0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(86px,58px); opacity: 0.2; } } .dfa-ph { animation: dfa-ph 1.8s ease-in infinite; } ${CSS_ANIM}`}</style>
+      <rect x="150" y="172" width="240" height="40" rx="5" fill="#94a3b8" stroke={MUR} strokeWidth="3" /><Texte x={270} y={198} c="#fff" gras>plaque métallique</Texte>
+      {[[40, 30, 0], [70, 58, 1], [110, 20, 2]].map(([x, y, k]) => onde(x, y, k))}
+      <Texte x={56} y={118} anchor="start" c="#b45309" gras taille={16}>lumière de fréquence ν</Texte>
+      <Texte x={270} y={146} c={GRIS} taille={15}>des électrons e⁻ sont-ils éjectés ?</Texte>
+    </Cadre>);
+}
+
+// ── Formule topologique ────────────────────────────────────────────────────
+function FormuleTopologique() {
+  return (
+    <Cadre hauteur={200} titre="Formule topologique d’une molécule : une ligne brisée en zigzag de cinq segments, terminée à droite par un groupe OH.">
+      <polyline points="40,150 100,110 160,150 220,110 280,150 340,110" fill="none" stroke={MUR} strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
+      <line x1="340" y1="110" x2="372" y2="86" stroke={MUR} strokeWidth="4.5" strokeLinecap="round" /><Texte x={392} y={90} gras taille={24}>OH</Texte>
+      <Texte x={200} y={186} c={GRIS} taille={14}>formule topologique</Texte>
+    </Cadre>);
+}
+
+// ── Premier principe : travail et transfert thermique ──────────────────────
+function PremierPrincipe() {
+  return (
+    <Cadre hauteur={220} titre="Un système, un gaz, représenté par un rectangle. Il reçoit un travail W égal à plus 200 joules, flèche entrante à gauche, et cède un transfert thermique Q de 50 joules, flèche sortante à droite. La variation d’énergie interne ΔU est inconnue.">
+      <rect x="150" y="50" width="140" height="110" rx="14" fill="#e0f2fe" stroke={MUR} strokeWidth="3.5" /><Texte x={220} y={96} gras taille={17}>gaz</Texte><Texte x={220} y={128} gras c={COTE} taille={17}>ΔU = ?</Texte>
+      <Fleche x1={30} y1={105} x2={142} y2={105} c={VERT} l={12} /><Texte x={86} y={88} c={VERT} gras taille={16}>W = +200 J</Texte><Texte x={86} y={130} c={GRIS} taille={13}>travail reçu</Texte>
+      <Fleche x1={298} y1={105} x2={410} y2={105} c={ROUGE} l={12} /><Texte x={354} y={88} c={ROUGE} gras taille={16}>Q cédé : 50 J</Texte><Texte x={354} y={130} c={GRIS} taille={13}>transfert thermique</Texte>
+    </Cadre>);
+}
+
+// ── Lentille convergente : objet à 30 cm ───────────────────────────────────
+function LentilleConjug() {
+  const k = 5.5, O = 230, ax = 130;
+  return (
+    <Cadre hauteur={260} titre="Lentille mince convergente de distance focale 10 centimètres. Un objet AB est placé à 30 centimètres devant la lentille, sur l’axe optique. La position de l’image est inconnue.">
+      <line x1="20" y1={ax} x2="425" y2={ax} stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 4" />
+      <path d={`M${O},30 L${O},230`} stroke={MUR} strokeWidth="3.5" /><path d={`M${O - 9},46 L${O},28 L${O + 9},46 M${O - 9},214 L${O},232 L${O + 9},214`} fill="none" stroke={MUR} strokeWidth="3.5" strokeLinejoin="round" />
+      <Fleche x1={O - 30 * k} y1={ax} x2={O - 30 * k} y2={ax - 56} c={COTE} /><Texte x={O - 30 * k} y={ax + 20} gras>A</Texte><Texte x={O - 30 * k} y={ax - 66} gras>B</Texte>
+      {[[-10, 'F', 0], [10, 'F′', 0], [0, 'O', 14]].map(([d, l, dx]) => <g key={l}><circle cx={O + d * k} cy={ax} r="4.5" fill={MUR} /><Texte x={O + d * k + dx} y={ax + 20} gras>{l}</Texte></g>)}
+      <Fleche x1={O} y1={196} x2={O - 30 * k} y2={196} double /><Texte x={O - 15 * k} y={190} c={COTE} gras taille={14}>OA = −30 cm</Texte>
+      <Fleche x1={O} y1={216} x2={O + 10 * k} y2={216} double l={7} /><Texte x={O + 10 * k + 8} y={221} anchor="start" c={COTE} gras taille={14}>f′ = 10 cm</Texte>
+      <Texte x={O + 105} y={90} gras c={COTE}>OA′ = ?</Texte>
+      <Texte x={220} y={250} c={GRIS} taille={12}>schéma non à l’échelle verticalement</Texte>
+    </Cadre>);
+}
+
+// ── Niveaux d'énergie d'un atome : émission d'un photon ────────────────────
+function NiveauxEnergie() {
+  return (
+    <Cadre hauteur={250} titre="Diagramme de deux niveaux d’énergie d’un atome : un niveau à moins 1,5 électronvolt et un niveau plus bas à moins 3,4 électronvolts. L’atome passe du niveau supérieur au niveau inférieur en émettant un photon de longueur d’onde inconnue.">
+      <style>{`@keyframes dfa-photon { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } } .dfa-pho { animation: dfa-photon 1.4s ease-in-out infinite; } ${CSS_ANIM}`}</style>
+      <line x1="60" y1="24" x2="60" y2="226" stroke={MUR} strokeWidth="3" /><Texte x={66} y={20} anchor="start" c={GRIS} taille={13}>E (eV)</Texte>
+      <line x1="60" y1="70" x2="250" y2="70" stroke={MUR} strokeWidth="4" strokeLinecap="round" /><Texte x={258} y={76} anchor="start" gras>−1,5 eV</Texte>
+      <line x1="60" y1="180" x2="250" y2="180" stroke={MUR} strokeWidth="4" strokeLinecap="round" /><Texte x={258} y={186} anchor="start" gras>−3,4 eV</Texte>
+      <Fleche x1={110} y1={74} x2={110} y2={176} c={VERT} l={11} /><Texte x={120} y={168} anchor="start" c={VERT} gras taille={14}>transition</Texte>
+      <path className="dfa dfa-pho" d="M150,82 q8,-12 16,0 t16,0 t16,0 t16,0 t16,0 t16,0" fill="none" stroke="#f59e0b" strokeWidth="3.5" strokeLinecap="round" transform="rotate(32 150 82)" />
+      <Texte x={300} y={134} anchor="start" c="#b45309" gras>photon émis : λ = ?</Texte>
+    </Cadre>);
+}
+
+// ── Spectres de raies (émission, absorption) ───────────────────────────────
+const couleurLambda = l => {
+  let r = 0, g = 0, b = 0;
+  if (l >= 380 && l < 440) { r = -(l - 440) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; } else if (l < 510) { g = 1; b = -(l - 510) / 20; } else if (l < 580) { r = (l - 510) / 70; g = 1; } else if (l < 645) { r = 1; g = -(l - 645) / 65; } else if (l <= 750) { r = 1; }
+  const f = l < 420 ? 0.35 + 0.65 * (l - 380) / 40 : l > 700 ? 0.35 + 0.65 * (750 - l) / 50 : 1;
+  return `rgb(${Math.round(255 * r * f)},${Math.round(255 * g * f)},${Math.round(255 * b * f)})`;
+};
+const XL = l => 30 + (l - 380) * (380 / 370);
+const RAIES_H = [410, 434, 486, 656];
+function SpectreRaies({ absorption }) {
+  const bandes = []; for (let l = 380; l < 750; l += 2) bandes.push(<rect key={l} x={XL(l)} y="30" width="2.6" height="96" fill={couleurLambda(l)} />);
+  return (
+    <Cadre hauteur={190} titre={absorption ? 'Spectre d’absorption : un fond coloré continu, du violet au rouge, traversé par quatre fines raies noires.' : 'Spectre d’émission : un fond noir sur lequel apparaissent quatre fines raies colorées, une violette, une bleue, une bleu-vert et une rouge.'}>
+      {absorption ? <>{bandes}{RAIES_H.map(l => <rect key={l} x={XL(l) - 1.6} y="30" width="3.4" height="96" fill="#0f172a" />)}</>
+        : <><rect x="30" y="30" width="380" height="96" fill="#0f172a" />{RAIES_H.map(l => <rect key={l} x={XL(l) - 1.8} y="30" width="3.6" height="96" fill={couleurLambda(l)} />)}</>}
+      <rect x="30" y="30" width="380" height="96" fill="none" stroke={MUR} strokeWidth="2.5" />
+      {[400, 500, 600, 700].map(l => <g key={l}><line x1={XL(l)} y1="126" x2={XL(l)} y2="134" stroke={MUR} strokeWidth="2" /><Texte x={XL(l)} y={152} c={GRIS} taille={13}>{l}</Texte></g>)}
+      <Texte x={225} y={178} c={GRIS} taille={13}>λ (nm)</Texte>
+    </Cadre>);
+}
+const SpectreEmission = () => <SpectreRaies absorption={false} />;
+const SpectreAbsorption = () => <SpectreRaies absorption />;
+
+// ── Lumière blanche à travers deux filtres ─────────────────────────────────
+function FiltresJauneCyan() {
+  return (
+    <Cadre hauteur={220} titre="De la lumière blanche traverse successivement un filtre jaune puis un filtre cyan. Après le premier filtre, le faisceau est jaune ; la couleur du faisceau qui sort du second filtre est inconnue.">
+      <rect x="20" y="85" width="105" height="40" fill="#fff" stroke={MUR} strokeWidth="3" /><Texte x={72} y={110} gras taille={15}>blanche</Texte>
+      <rect x="135" y="55" width="22" height="100" rx="3" fill="#fde047" stroke={MUR} strokeWidth="3" /><Texte x={146} y={178} gras taille={14}>filtre</Texte><Texte x={146} y={196} gras taille={14}>jaune</Texte>
+      <rect x="157" y="85" width="85" height="40" fill="#fef08a" stroke={MUR} strokeWidth="3" /><Texte x={200} y={110} gras taille={15}>jaune</Texte>
+      <rect x="252" y="55" width="22" height="100" rx="3" fill="#67e8f9" stroke={MUR} strokeWidth="3" /><Texte x={263} y={178} gras taille={14}>filtre</Texte><Texte x={263} y={196} gras taille={14}>cyan</Texte>
+      <rect x="274" y="85" width="100" height="40" fill="#f1f5f9" stroke={MUR} strokeWidth="3" strokeDasharray="7 5" /><Texte x={324} y={113} gras taille={22} c={COTE}>?</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
-  'champ-lignes': ChampLignes, 'champ-proton': ChampProton, 'pendule-hauteur': PenduleHauteur, seringue: Seringue, 'caracteristique-ui': CaracteristiqueUI,
+  'champ-lignes': ChampLignes, 'champ-proton': ChampProton, 'champ-electron': ChampElectron, 'pendule-hauteur': PenduleHauteur, seringue: Seringue, 'caracteristique-ui': CaracteristiqueUI,
+  'lancer-horizontal': LancerHorizontal, 'mouvement-circulaire': MouvementCirculaire, 'jet-torricelli': JetTorricelli, 'young-schema': YoungSchema, 'diffraction-fente': DiffractionFente,
+  'effet-photoelectrique': EffetPhotoelectrique, 'formule-topologique': FormuleTopologique, 'premier-principe': PremierPrincipe, 'lentille-conjug': LentilleConjug, 'niveaux-energie': NiveauxEnergie,
+  'spectre-emission': SpectreEmission, 'spectre-absorption': SpectreAbsorption, 'filtres-jaune-cyan': FiltresJauneCyan,
 };
