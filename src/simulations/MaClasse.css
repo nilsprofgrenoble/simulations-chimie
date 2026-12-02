@@ -140,3 +140,19 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-doc { background: #fff; border: 1.5px solid #9fc2e8; border-left: 6px solid #0b4f94; box-shadow: 0 2px 8px rgba(11, 79, 148, .10); }
 .mc-doc-titre { font-size: 16.5px; color: #0c1a2e; }
 .mc-doc-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0b4f94; color: #fff; font: 800 13.5px Inter, sans-serif; flex-shrink: 0; }
+
+/* Création d'un TP en trois étapes */
+.mc-etape { border: 1.5px solid #d5dfeb; border-radius: 18px; background: #fff; padding: 14px 16px 16px; margin: 0 0 14px; display: flex; flex-direction: column; gap: 10px; }
+.mc-etape-titre { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font: 800 18px/1.2 Outfit, Inter, sans-serif; color: #0c1a2e; flex-wrap: wrap; }
+.mc-etape-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #0b4f94; color: #fff; font: 800 15px Inter, sans-serif; flex-shrink: 0; }
+.mc-etape .mc-sous-titre-docs { margin: 0; }
+.mc-pret { border: 1.5px dashed #9fc2e8; border-radius: 16px; background: #f4f8fd; padding: 12px 16px; margin: 0 0 12px; font: 14px/1.45 Inter, system-ui, sans-serif; color: #0c1a2e; }
+.mc-pret ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.mc-pret li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font: 800 12px Inter, sans-serif; margin-right: 4px; }
+.mc-pret-ok span { background: #dcfce7; color: #15803d; }
+.mc-pret-non { color: #92400e; font-weight: 700; }
+.mc-pret-non span { background: #fde68a; color: #92400e; }
+.mc-barre-collee { position: sticky; bottom: 0; z-index: 5; background: rgba(255,255,255,.96); backdrop-filter: blur(4px); border-top: 1px solid #d5dfeb; padding: 10px 4px; margin: 0 -4px; }
+.mc-barre-collee { justify-content: center; }
+.mc-barre-collee > span[style] { display: none; }
+@media (max-width: 760px) { .mc-barre-collee { bottom: 54px; } }
