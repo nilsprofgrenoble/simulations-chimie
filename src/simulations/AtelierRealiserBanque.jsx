@@ -2997,6 +2997,44 @@ function genRayStefan() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['𝒫 = ε σ S T⁴ (T en kelvins).', 'Si T double, 𝒫 est multipliée par 16.'] };
 }
+function genPhmFlux() {
+  const [lam, v] = tire([[450, 0.038], [500, 0.32], [520, 0.71], [580, 0.87], [600, 0.63], [650, 0.11]]), phi = tire([0.5, 1, 2, 3, 5]), S = tire([0.2, 0.5, 0.8, 1.5, 2]), K = 683;
+  const phlum = phi * K * v, E = phlum / S, g0 = x => FM.nbf(x, 0), g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2), gv = x => FM.nbf(x, x < 0.1 ? 3 : 2);
+  const intro = `Une lampe monochromatique de longueur d’onde ${lam}${NB}nm envoie un flux énergétique φén = ${g1(phi)}${NB}W sur une surface perpendiculaire de S = ${g2(S)}${NB}m². En vision de jour, K = 683${NB}lm/W et l’efficacité lumineuse relative à cette longueur d’onde est V(λ) = ${gv(v)}.`;
+  const q1 = { id: 'f0', type: 'num', q: <>Quel est le <b>flux lumineux</b> φlum de la lampe, en lm ?</>, unite: 'lm', vrai: phlum, tolRel: 0.03, csMin: 2,
+    aide: 'φlum = φén × K × V(λ).',
+    pieges: [[phi * K, 'Vous avez oublié V(λ) : φlum = φén × K × V(λ).'], [phi * v, 'Vous avez oublié K = 683 lm/W : sans lui, on ne passe pas des watts aux lumens.'], [phi * 1700 * v, 'K = 1 700 lm/W vaut pour la vision de nuit : ici, on est de jour (683 lm/W).']],
+    expl: <>φlum = φén × K × V(λ) = {g1(phi)} × 683 × {gv(v)} = <b>{g0(phlum)}{NB}lm</b>.</> };
+  const q2 = { id: 'f1', type: 'num', q: <>Quel est l’<b>éclairement lumineux</b> de la surface, en lux ?</>, unite: 'lux', vrai: E, tolRel: 0.03, csMin: 2,
+    aide: 'Elum = frac(φlum|S), avec 1 lux = 1 lm/m².',
+    pieges: [[phlum * S, 'Vous avez multiplié le flux lumineux par la surface : l’éclairement est le flux divisé par la surface.'], [phi / S, 'Vous avez calculé l’éclairement énergétique (en W/m²) : on demande l’éclairement lumineux, en lux.'], [phlum, 'Vous avez donné le flux lumineux : il faut le diviser par la surface pour obtenir l’éclairement.']],
+    expl: <>Elum = <Frac haut={<>φlum</>} bas={<>S</>} /> = <Frac haut={<>{g0(phlum)}{NB}lm</>} bas={<>{g2(S)}{NB}m²</>} /> = <b>{g0(E)}{NB}lux</b>.</> };
+  const q3 = { id: 'f2', type: 'num', q: <>Pour obtenir un flux lumineux de <b>500 lm</b> avec cette lampe, quel <b>flux énergétique</b> faut-il, en W ?</>, unite: 'W', vrai: 500 / (K * v), tolRel: 0.03, csMin: 2,
+    aide: 'φén = frac(φlum|K × V(λ)).',
+    pieges: [[500 / K, 'Vous avez oublié V(λ) : φén = frac(φlum|K × V(λ)).'], [500 * K * v, 'Vous avez multiplié au lieu de diviser : il faut isoler φén dans φlum = φén × K × V(λ).'], [500 / v, 'Vous avez oublié K = 683 lm/W.']],
+    expl: <>φén = <Frac haut={<>500{NB}lm</>} bas={<>683{NB}lm/W × {gv(v)}</>} /> = <b>{g2(500 / (K * v))}{NB}W</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['φlum = φén × K × V(λ), avec K = 683 lm/W de jour.', 'Elum = frac(φlum|S), en lux (lm/m²).'] };
+}
+function genPhmEclairement() {
+  const [lam, v] = tire([[450, 0.038], [500, 0.32], [520, 0.71], [580, 0.87], [600, 0.63], [650, 0.11]]), phi = tire([1, 2, 4, 6]), S = tire([0.25, 0.4, 0.8, 1.6]), K = 683;
+  const Een = phi / S, Elum = Een * K * v, eff = K * v, g0 = x => FM.nbf(x, 0), g2 = x => FM.nbf(x, 2), gv = x => FM.nbf(x, x < 0.1 ? 3 : 2);
+  const intro = `Une lampe monochromatique de longueur d’onde ${lam}${NB}nm envoie un flux énergétique φén = ${FM.nbf(phi, 1)}${NB}W sur une surface perpendiculaire de S = ${g2(S)}${NB}m². En vision de jour, K = 683${NB}lm/W et V(λ) = ${gv(v)} à cette longueur d’onde.`;
+  const q1 = { id: 'e0', type: 'num', q: <>Quel est l’<b>éclairement énergétique</b> Eén de la surface, en W/m² ?</>, unite: 'W/m²', vrai: Een, tolRel: 0.03, csMin: 2,
+    aide: 'Eén = frac(φén|S).',
+    pieges: [[phi * S, 'Vous avez multiplié le flux par la surface : l’éclairement est le flux divisé par la surface.'], [S / phi, 'Vous avez inversé le rapport : c’est φén divisé par S.']],
+    expl: <>Eén = <Frac haut={<>φén</>} bas={<>S</>} /> = <Frac haut={<>{FM.nbf(phi, 1)}{NB}W</>} bas={<>{g2(S)}{NB}m²</>} /> = <b>{g2(Een)}{NB}W/m²</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: <>Quel est l’<b>éclairement lumineux</b> Elum de la surface, en lux ?</>, unite: 'lux', vrai: Elum, tolRel: 0.03, csMin: 2,
+    aide: 'Elum = Eén × K × V(λ).',
+    pieges: [[Een * K, 'Vous avez oublié V(λ) : Elum = Eén × K × V(λ).'], [Een * v, 'Vous avez oublié K = 683 lm/W.'], [Een * 1700 * v, 'K = 1 700 lm/W vaut pour la vision de nuit : ici, on est de jour.']],
+    expl: <>Elum = Eén × K × V(λ) = {g2(Een)} × 683 × {gv(v)} = <b>{g0(Elum)}{NB}lux</b>.</> };
+  const q3 = { id: 'e2', type: 'num', q: <>Quel est le rapport <b>Elum / Eén</b>, en lm/W ?</>, unite: 'lm/W', vrai: eff, tolRel: 0.03, csMin: 2,
+    aide: 'Elum / Eén = K × V(λ).',
+    pieges: [[K, 'Vous avez oublié V(λ) : le rapport vaut K × V(λ).'], [v, 'Vous avez oublié K = 683 lm/W.'], [Elum, 'Vous avez donné Elum : on demande le rapport Elum / Eén.']],
+    expl: <>Elum / Eén = K × V(λ) = 683 × {gv(v)} = <b>{g0(eff)}{NB}lm/W</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Eén = frac(φén|S) en W/m² ; Elum = Eén × K × V(λ) en lux.', 'Le rapport Elum / Eén dépend de la longueur d’onde : il est nul dans l’infrarouge.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7501,6 +7539,8 @@ export const FAMILLES = [
   { id: 'tuy-longueur', groupe: 'Formules', titre: 'Colonne d’air : longueur d’un tuyau fermé pour une note, ouvert ou fermé (terminale STL)', gen: genTuyLongueur, domaine: 'Colonne d’air' },
   { id: 'ray-wien', groupe: 'Formules', titre: 'Rayonnement d’un corps : température en kelvins et maximum d’émission, loi de Wien (terminale STL)', gen: genRayWien, domaine: 'Rayonnement d’un corps' },
   { id: 'ray-stefan', groupe: 'Formules', titre: 'Rayonnement d’un corps : puissance rayonnée, loi de Stefan (terminale STL)', gen: genRayStefan, domaine: 'Rayonnement d’un corps' },
+  { id: 'phm-flux', groupe: 'Formules', titre: 'Grandeurs photométriques : flux lumineux et éclairement lumineux d’une lampe monochromatique (terminale STL)', gen: genPhmFlux, domaine: 'Grandeurs photométriques' },
+  { id: 'phm-eclairement', groupe: 'Formules', titre: 'Grandeurs photométriques : éclairements énergétique et lumineux (terminale STL)', gen: genPhmEclairement, domaine: 'Grandeurs photométriques' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

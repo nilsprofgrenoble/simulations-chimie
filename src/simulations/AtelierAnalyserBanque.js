@@ -29,6 +29,7 @@ import { OST_ANA } from './ostExos.js';
 import { CVB_ANA } from './cvbExos.js';
 import { TUY_ANA } from './tuyExos.js';
 import { RAY_ANA } from './rayExos.js';
+import { PHM_ANA } from './phmExos.js';
 import { CLP_ANA } from './chutePlaneExos.js';
 import { NWR_ANA } from './newtonRectExos.js';
 import { MTR_ANA } from './modesTransfertExos.js';
@@ -7364,6 +7365,7 @@ export const PREVOIR = [
   ...CVB_ANA,
   ...TUY_ANA,
   ...RAY_ANA,
+  ...PHM_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,
