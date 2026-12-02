@@ -52,6 +52,8 @@ function Curseur({ id, label, min, max, step, val, onChange, fmt }) {
 function PanneauLcd({ cfg, complet = false }) {
   const racine = useRef(null), etroit = useEtroit(racine, 560), lec = useLecture(1e6, true);
   const [tens, setTens] = useState(cfg.tens ?? false), [aP, setAP] = useState(cfg.aP ?? 0), [aA, setAA] = useState(cfg.aA ?? 90), [seg, setSeg] = useState([]);
+  const touche = useRef(false);
+  useEffect(() => { if (!complet || cfg.bouton === false || (cfg.tens ?? false)) return undefined; const id = setInterval(() => { if (!touche.current) setTens(v => !v); }, 3200); return () => clearInterval(id); }, [complet]); // eslint-disable-line react-hooks/exhaustive-deps
   const s = useProgressif(tens ? 1 : 0);
   const sans = M.chaine({ angleP: aP, angleA: aA, rot: 90 }), inverse = sans.I < 0.25;
   const bascule = k => setSeg(v => (v.includes(k) ? v.filter(x => x !== k) : [...v, k]));
@@ -74,7 +76,7 @@ function PanneauLcd({ cfg, complet = false }) {
         aria="Coupe d’un point d’afficheur : un rétroéclairage, un polariseur, une cellule de cristal liquide entre deux électrodes, un analyseur et un écran ; les petits traits jaunes montrent la direction de polarisation de la lumière ; les bâtonnets violets sont les molécules du cristal liquide."/>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 10 }}>
         {lec.joue ? <button type="button" onClick={() => lec.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button> : <button type="button" onClick={() => lec.setJoue(true)} style={styleBouton(true, BLEU)}>▶ Lecture</button>}
-        {(complet || cfg.bouton) && <button type="button" aria-pressed={tens} onClick={() => setTens(v => !v)} style={{ ...styleBouton(true, tens ? VIOLET : '#475569'), minHeight: 44 }}>{tens ? 'Tension appliquée : retirer' : 'Appliquer la tension'}</button>}
+        {(complet || cfg.bouton) && <button type="button" aria-pressed={tens} onClick={() => { touche.current = true; setTens(v => !v); }} style={{ ...styleBouton(true, tens ? VIOLET : '#475569'), minHeight: 44 }}>{tens ? 'Tension appliquée : retirer' : 'Appliquer la tension'}</button>}
       </div>
       {complet && <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>
         <Curseur id="lcd-ap" label="Axe du polariseur" min={0} max={179} step={1} val={Math.round(aP)} onChange={setAP} fmt={x => `${x}°`}/>
