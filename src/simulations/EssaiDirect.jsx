@@ -23,7 +23,7 @@ export function SimulationEssaiDirect({ naviguer }) {
   return (
     <div style={{ maxWidth: 900, margin: '0 auto' }}>
       <p style={{ margin: '0 0 12px', color: KIT.txt, fontSize: 15.5, lineHeight: 1.55 }}>
-        Une séance complète avec <b>une classe fictive</b> (30 élèves par défaut ; vous pouvez choisir 12, 24 ou 36 avant de lancer), sans compte et sans rien enregistrer : vous posez une question, les réponses arrivent, vous projetez, vous corrigez, puis le classement s’affiche.
+        Une séance complète avec <b>une classe fictive</b> (30 élèves), sans compte et sans rien enregistrer : vous posez une question, les réponses arrivent, vous projetez, vous corrigez, puis le classement s’affiche.
       </p>
       <QuestionsDirectProf classe={CLASSE_ESSAI} eleves={[]} essaiPublic={essaiPublic} />
     </div>

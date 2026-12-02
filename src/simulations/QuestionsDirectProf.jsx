@@ -11,7 +11,7 @@ import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
-import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, TAILLES_CLASSE_ESSAI, CHAPITRE_ESSAI } from "./directEssai";
+import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI } from "./directEssai";
 import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { RubanEtapes, CarteAvantLancer, BandeauEssai, BarreAction, BravoEssai } from "./DirectRuban";
 import { etapeDirect, pointDeSeance, marquerDejaLance, marquerEssaiFait } from "./directEtapes";
@@ -397,7 +397,7 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
     </section>);
 }
 
-function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, setNbFictifs }) {
+function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs }) {
   const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
@@ -574,9 +574,6 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         </label>}
         {BANQUE_DIRECT[chapitre] && <p style={{ margin: 0, fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Lancez une séance : la banque « {BANQUE_DIRECT[chapitre].titre} » ({BANQUE_DIRECT[chapitre].questions.length} questions) s’ouvrira juste en dessous.</p>}
         <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Ou composez-la vous-même. Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
-        {essai && <label data-taille-classe style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Taille de la classe fictive
-          <select value={nbFictifs} onChange={e => setNbFictifs(Number(e.target.value))} style={champ} aria-label="Nombre d’élèves fictifs">{TAILLES_CLASSE_ESSAI.map(n => <option key={n} value={n}>{n} élèves</option>)}</select>
-        </label>}
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(true, ACCENT)}>Lancer maintenant</button>
@@ -694,7 +691,7 @@ export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic }) {
   // « Y aller » du défi « Essayer sans élèves » : l'essai démarre directement
   const [essai, setEssai] = useState(() => { if (essaiPublic) return true; try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
   const regler = v => { if (essaiPublic && !v) { essaiPublic.sortir(); return; } if (v && !essaiPublic) noterEvenement('direct_essai'); setEssai(v); };
-  const [nbFictifs, setNbFictifs] = useState(NB_ELEVES_ESSAI);   // taille de la classe fictive (réglable avant de lancer l'essai)
+  const nbFictifs = NB_ELEVES_ESSAI;   // taille de la classe fictive (réglable avant de lancer l'essai)
   const fictifs = useMemo(() => elevesFictifs(nbFictifs), [nbFictifs]);
-  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} setNbFictifs={setNbFictifs} />;
+  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} />;
 }
