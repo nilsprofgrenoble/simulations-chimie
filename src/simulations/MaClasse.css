@@ -133,3 +133,10 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-activites input[data-chercher-activite] { width: 100%; box-sizing: border-box; }
 
 .mc-doc-propose { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 10px 0; padding: 12px 14px; border: 1.5px solid #f5a31a; background: #fffbeb; border-radius: 14px; font: 14px/1.4 Inter, system-ui, sans-serif; color: #0c1a2e; }
+
+/* Documents du devoir : bien visibles au moment de la conception */
+.mc-sous-titre-docs { display: flex; align-items: center; gap: 8px; font-size: 17px; color: #0c1a2e; margin: 14px 0 6px; }
+.mc-compte-docs { font: 800 12.5px Inter, sans-serif; background: #0b4f94; color: #fff; border-radius: 99px; padding: 2px 10px; }
+.mc-doc { background: #fff; border: 1.5px solid #9fc2e8; border-left: 6px solid #0b4f94; box-shadow: 0 2px 8px rgba(11, 79, 148, .10); }
+.mc-doc-titre { font-size: 16.5px; color: #0c1a2e; }
+.mc-doc-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0b4f94; color: #fff; font: 800 13.5px Inter, sans-serif; flex-shrink: 0; }

@@ -179,10 +179,11 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour }) {
       </div>}
 
       <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>
-      <h4 className="mc-sous-titre">Documents <span className="gr-note">({docs.length}/10)</span></h4>
+      <h4 className="mc-sous-titre mc-sous-titre-docs">Documents du devoir <span className="mc-compte-docs">{docs.length}/10</span></h4>
       {docs.length === 0 && <p className="gr-note">Aucun document : le devoir peut n’être qu’une consigne, ou contenir jusqu’à 10 documents de « Mes documents ».</p>}
       <ul className="mc-docs">{docs.map((x, i) => <li key={x.id} className="mc-doc" data-doc={x.id}>
         <div className="mc-doc-haut">
+          <span className="mc-doc-n" aria-hidden="true">{i + 1}</span>
           <span aria-hidden="true" className="mc-doc-icone"><Pic n={ICONE[x.outil]}/></span>
           <b className="mc-doc-titre">{x.titre}</b>{x === crDoc && <span className="mc-cr-badge" data-cr-badge>Compte rendu</span>}
           <span className="gr-note">{NOM_OUTIL[x.outil]}{!x.source_existe ? ' · document d’origine supprimé (version enregistrée)' : ''}</span>

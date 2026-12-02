@@ -13,7 +13,7 @@ import { aller as allerOutil } from "../ouvertureFenetre";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
-import { BandeauMesures } from "./CompteRenduAide";
+import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
 import { EtatEnregistrement } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Texte.css";
@@ -217,7 +217,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const insererSymbole = t => { racine.current.focus(); document.execCommand('insertText', false, t); pousser(); };
   const surClicPage = ev => {   // croix d'une figure
     const srcBt = ev.target.closest && ev.target.closest('.tx-fig-src');
-    if (srcBt) { allerOutil(srcBt.getAttribute('data-src-outil'), srcBt.getAttribute('data-src-doc')); return; }
+    if (srcBt) { try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); if (d && d.id) window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ ...d, t: Date.now() })); } catch { /* sans retour proposé */ } allerOutil(srcBt.getAttribute('data-src-outil'), srcBt.getAttribute('data-src-doc')); return; }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
     if (mod) { const bl = mod.closest('[data-id]'); if (bl) modifierTableau(bl.getAttribute('data-id')); return; }
     const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
@@ -373,7 +373,7 @@ function TextePartage({ id, onOuvrir }) {
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="texte"><><BandeauMesures meta={meta}/><TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></></CadreDevoir>;
+  return <CadreDevoir meta={meta} statut={statut} outil="texte"><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></></CadreDevoir>;
 }
 export function SimulationTexte() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;

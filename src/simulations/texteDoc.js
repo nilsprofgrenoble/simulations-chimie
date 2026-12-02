@@ -22,7 +22,7 @@ const ID_SUR = /^[\w:-]{1,60}$/;
 function srcSure(x) {
   if (!x || typeof x !== 'object' || !['tableur', 'grapheur'].includes(x.o) || !ID_SUR.test(String(x.d || ''))) return null;
   const s = { o: x.o, d: String(x.d) };
-  for (const k of ['s', 'z', 'g', 'e']) if (x[k] != null && ID_SUR.test(String(x[k]))) s[k] = String(x[k]);
+  for (const k of ['s', 'z', 'g', 'e', 't']) if (x[k] != null && ID_SUR.test(String(x[k]))) s[k] = String(x[k]);
   return s;
 }
 export function figSure(f) {

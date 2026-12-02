@@ -286,6 +286,30 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     window.addEventListener('mouseup', fin);
     return () => window.removeEventListener('mouseup', fin);
   }, [ancre, sel, recopier]);
+  // Sélection à la souris : si le pointeur touche le bas (ou le haut) de l'écran, ou sort de la feuille, la page puis la feuille défilent toutes seules
+  useEffect(() => {
+    let pos = null, minuteur = null, feuille = null;
+    const bouge = ev => { pos = { x: ev.clientX, y: ev.clientY }; };
+    const defilable = el => { while (el && el !== document.body && el !== document.documentElement) { const cs = getComputedStyle(el); if ((el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(cs.overflowY)) || (el.scrollWidth > el.clientWidth + 2 && /(auto|scroll)/.test(cs.overflowX))) return el; el = el.parentElement; } return null; };
+    const tic = () => {
+      if (!glisse.current || !pos) return;
+      const marge = 56, h = window.innerHeight, w = window.innerWidth, pas = d => Math.max(6, Math.min(28, Math.round(d / 2)));
+      if (pos.y > h - marge) window.scrollBy(0, pas(pos.y - (h - marge)));
+      else if (pos.y < marge) window.scrollBy(0, -pas(marge - pos.y));
+      let x = Math.min(Math.max(pos.x, 2), w - 2), y = Math.min(Math.max(pos.y, 2), h - 2);
+      if (feuille && feuille.isConnected) {   // la feuille a sa propre barre de défilement : on la fait avancer tant que le pointeur est près ou au-delà de son bord
+        const r = feuille.getBoundingClientRect();
+        if (pos.y > r.bottom - 24) feuille.scrollTop += pas(pos.y - (r.bottom - 24)); else if (pos.y < r.top + 24) feuille.scrollTop -= pas(r.top + 24 - pos.y);
+        if (pos.x > r.right - 24) feuille.scrollLeft += pas(pos.x - (r.right - 24)); else if (pos.x < r.left + 24) feuille.scrollLeft -= pas(r.left + 24 - pos.x);
+        x = Math.min(Math.max(x, r.left + 30), r.right - 6); y = Math.min(Math.max(y, r.top + 30), r.bottom - 6);   // la case visée reste dans la feuille
+      }
+      const el = document.elementFromPoint(x, y), zone = el && el.closest && el.closest('td[data-tl]');
+      if (zone && !rempRef.current) setSel(s => { const c = Number(zone.getAttribute('data-tc')), l = Number(zone.getAttribute('data-tl')); return s && s.c === c && s.l === l ? s : { c, l }; });
+    };
+    const demarre = ev => { const td = ev.target && ev.target.closest && ev.target.closest('td[data-tl]'); if (!td) return; feuille = defilable(td.parentElement); if (!minuteur) minuteur = setInterval(tic, 40); };
+    window.addEventListener('mousemove', bouge); window.addEventListener('mousedown', demarre);
+    return () => { window.removeEventListener('mousemove', bouge); window.removeEventListener('mousedown', demarre); clearInterval(minuteur); };
+  }, []);
   const surMousedown = (ev, c, l) => {
     if (ev.button !== 0) return;
     setSelG(null);
@@ -845,7 +869,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
                 const sousDebord = finDebord[l] && c >= finDebord[l].de && c < finDebord[l].a;   // quadrillage vertical masqué sous le texte qui déborde
                 const styleDebord = debord > 0 ? { width: (largeurDe(c) || 100) + debord - 12, pointerEvents: 'none' } : null;
                 const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null), ...styleDebord } : undefined;
-                return <td key={c} role="gridcell" {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(debord > 0 ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
+                return <td key={c} role="gridcell" data-tc={c} data-tl={l} {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(debord > 0 ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
                     ? <ChampColore inputRef={editRef} classe="tb-saisie" cadre="tb-cc-cel" texte={edit.texte} refs={refs} value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}

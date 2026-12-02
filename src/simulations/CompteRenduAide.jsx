@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { COURS, NOM_OUTIL } from "../grapheurClasse";
+import { useEffect, useMemo, useState } from "react";
+import { API, COURS, NOM_OUTIL } from "../grapheurClasse";
 import { aller } from "../ouvertureFenetre";
 import { Pic } from "../Pictos";
 
@@ -50,6 +50,12 @@ export function BandeauMesures({ meta }) {
 }
 
 const CSS = `
+  .cra-alerte { margin: 6px 0 8px; font: 14px/1.4 Inter, system-ui, sans-serif; }
+  .cra-alerte-l { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-radius: 14px; background: #fff7e6; border: 1.5px solid #f5a31a; color: #3a2500; }
+  .cra-alerte-l > span { flex: 1; min-width: 220px; }
+  .cra-alerte-l button { border: 0; border-radius: 10px; padding: 8px 14px; font: 800 14px Inter, sans-serif; background: #f5a31a; color: #3a2500; cursor: pointer; min-height: 38px; }
+  .cra-alerte-l .cra-alerte-plus { background: transparent; color: #475569; border: 1px solid #cbd5e1; }
+  @media print { .cra-alerte { display: none !important; } }
   .cra-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 4px; font: 14px/1.4 Inter, system-ui, sans-serif; }
   .cra-nav-titre { font-weight: 800; color: #475569; margin-right: 4px; }
   .cra-nav-doc { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #b8d3f1; background: #fff; color: #0c1a2e; border-radius: 12px; padding: 6px 12px; font: 700 13.5px Inter, sans-serif; cursor: pointer; min-height: 38px; }
@@ -99,4 +105,42 @@ export function NavigationTP({ meta }) {
       <span className="cra-nav-n">{i + 1}</span><Pic n={ICONE[x.outil]}/>{x.titre}<span className="cra-nav-outil">{NOM_OUTIL[x.outil]}{x.mode === 'lecture' ? ' · lecture' : ''}</span>{courant(x) && <span className="cra-nav-ici-txt">vous êtes ici</span>}</button>)}
     {err && <span className="cra-err" role="alert">{err}</span>}
   </nav>;
+}
+
+// Compte rendu : signale que les données d'où viennent des figures ont changé depuis leur ajout (un camarade a modifié le tableur, par exemple)
+export function AlerteDonnees({ etat, titreCR, docId }) {
+  const [maj, setMaj] = useState({}), [vus, setVus] = useState({});
+  const sources = useMemo(() => {
+    const m = new Map();
+    for (const id of (etat && etat.ordre) || []) {
+      const bl = etat.b[id], s = bl && bl.t === 'fig' && bl.f && bl.f.src;
+      if (!s || !s.d || !s.t) continue;
+      const e = m.get(s.d) || { d: s.d, o: s.o, t: Infinity, n: 0 };
+      e.t = Math.min(e.t, Number(s.t)); e.n += 1; m.set(s.d, e);
+    }
+    return [...m.values()];
+  }, [etat]);
+  const outils = sources.map(x => x.o).sort().join(',');
+  useEffect(() => {
+    if (!outils) return undefined;
+    let vivant = true;
+    const lire = () => { if (document.hidden) return; Promise.all(outils.split(',').filter((o, i, a) => a.indexOf(o) === i).map(o => Promise.resolve(API.documents(o)).then(l => l || []).catch(() => []))).then(t => {
+      if (!vivant) return; const m = {}; for (const l of t) for (const d of l) m[d.id] = { maj: Date.parse(d.maj), titre: d.titre }; setMaj(m); }); };
+    lire(); const t = setInterval(lire, 12000);
+    return () => { vivant = false; clearInterval(t); };
+  }, [outils]);
+  const touches = sources.filter(x => maj[x.d] && maj[x.d].maj > x.t + 20000 && vus[x.d] !== maj[x.d].maj);
+  if (!touches.length) return null;
+  const ouvrir = x => {
+    try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: docId, titre: titreCR || '', t: Date.now() })); window.localStorage.setItem('cr-ouvert-v1', 'true'); } catch { /* sans retour proposé */ }
+    aller(x.o, x.d);
+  };
+  return <div className="cra-alerte" role="status" data-alerte-donnees>
+    <style>{CSS}</style>
+    {touches.map(x => <div key={x.d} className="cra-alerte-l">
+      <span><Pic n="refresh"/><b>Les données de « {maj[x.d].titre} » ont changé</b> depuis l’ajout de {x.n > 1 ? `vos ${x.n} figures` : 'votre figure'} : elles ne sont peut-être plus à jour.</span>
+      <button type="button" onClick={() => ouvrir(x)} data-alerte-ouvrir>Vérifier et mettre à jour</button>
+      <button type="button" className="cra-alerte-plus" onClick={() => setVus(v => ({ ...v, [x.d]: maj[x.d].maj }))}>Plus tard</button>
+    </div>)}
+  </div>;
 }
