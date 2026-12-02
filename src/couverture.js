@@ -133,7 +133,7 @@ export const COUVERTURE = [
     { th: 'Ondes', t: 'La lunette astronomique', e: 'ok', chap: 'tstl-ondes-observer' },
     { th: 'Ondes', t: 'Miroirs et télescope', e: 'ok', chap: 'tstl-ondes-telescope' },
     { th: 'Ondes', t: 'Transmettre l’information : câble, ondes en champ libre, fibre optique', e: 'ok', chap: 'tstl-ondes-transmission' },
-    { th: 'Ondes', t: 'Stocker, lire et afficher l’information : supports optiques, cristaux liquides', e: 'avenir' },
+    { th: 'Ondes', t: 'Stocker, lire et afficher l’information : supports optiques, cristaux liquides', e: 'ok', chap: 'tstl-ondes-stockage' },
     { th: 'Systèmes et procédés', t: 'Chaîne d’informations : capteur, conditionneur, convertisseur analogique-numérique', e: 'ok', chap: 'tstl-signaux' },
     { th: 'Systèmes et procédés', t: 'Filtrage et amplification de tension', e: 'ok', chap: 'tstl-signaux' },
     { th: 'Systèmes et procédés', t: 'Contrôle d’un système : champ magnétique, moteur pas à pas', e: 'ok', chap: 'tstl-controle' },
