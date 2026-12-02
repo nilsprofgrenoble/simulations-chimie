@@ -309,6 +309,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, limit
       <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 16 }}><Pic n="book"/>Piocher dans la banque de questions</summary>
       <div style={{ display: 'grid', gap: 10, marginTop: 10 }}>
         <p style={{ margin: 0, color: GRIS, fontSize: 13.5, lineHeight: 1.5 }}>Questions courtes, lisibles au tableau, rangées par capacité exigible du programme. Les questions avec calcul (<Pic n="abacus"/>, bordure orange) prennent plus de temps : filtrez « Qualitatives seulement » pour garder un rythme vif. Les propositions sont mélangées à l’ajout. Dépliez « Voir le corrigé » pour vérifier avant d’ajouter.</p>
+        {limiteIds && <p data-note-essai style={{ margin: 0, padding: '8px 12px', background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 10, color: '#78350f', fontSize: 14, lineHeight: 1.5 }}><b>Pour l’essai seulement</b> : la banque est réduite à trois questions de 2GT sur un seul thème. Dans une vraie séance, vous avez accès à <b>tous les niveaux et tous les thèmes</b> (2GT, Première, Terminale, STL, BTS), avec recherche et filtres.</p>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {chapitres.length > 1 && !limiteIds && <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chap} onChoisir={id => filtrer(() => { setChap(id); setTheme(''); setNiv(''); setGenre(''); })} />}
           <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Sous-thème
