@@ -38,6 +38,20 @@ export const FIGURES_DIRECT = [
   ['pendule-hauteur', 'Pendule lâché d’une hauteur h (animé)'],
   ['seringue', 'Seringue : 60 mL puis 20 mL, particules (P₂ inconnue)'],
   ['caracteristique-ui', 'Caractéristique U = f(I) d’une source : points et droite'],
+  ['champ-electron', 'Électron entre deux plaques chargées, champ E vers la droite'],
+  ['lancer-horizontal', 'Lancer horizontal depuis une table : v₀ = 4,0 m·s⁻¹, h = 0,80 m, portée inconnue (animé)'],
+  ['mouvement-circulaire', 'Mouvement circulaire : rayon R, vitesse, repère de Frenet au point M'],
+  ['jet-torricelli', 'Réservoir ouvert qui se vide par un orifice à la profondeur h (animé)'],
+  ['young-schema', 'Fentes de Young : laser, fentes b, écran à D, interfrange i'],
+  ['diffraction-fente', 'Diffraction par une fente a : angle θ, tache centrale de largeur L'],
+  ['effet-photoelectrique', 'Lumière de fréquence ν sur une plaque métallique (animé)'],
+  ['formule-topologique', 'Formule topologique en zigzag terminée par OH'],
+  ['premier-principe', 'Gaz qui reçoit W = +200 J et cède Q = 50 J (ΔU inconnu)'],
+  ['lentille-conjug', 'Lentille f′ = 10 cm, objet AB à 30 cm (image inconnue)'],
+  ['niveaux-energie', 'Deux niveaux d’énergie (−1,5 eV et −3,4 eV), photon émis'],
+  ['spectre-emission', 'Spectre d’émission : quatre raies colorées sur fond noir'],
+  ['spectre-absorption', 'Spectre d’absorption : quatre raies noires sur fond continu'],
+  ['filtres-jaune-cyan', 'Lumière blanche : filtre jaune puis filtre cyan (couleur finale inconnue)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
