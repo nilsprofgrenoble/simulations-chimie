@@ -33,19 +33,20 @@ const UAFormule = () => (
 
 function PanneauCV({ cfg, complet = false }) {
   const racine = useRef(null), etroit = useEtroit(racine, 560);
-  const [voie, setVoie] = useState(cfg.voie), [R, setR] = useState(cfg.R ?? 100), [rejeu, setRejeu] = useState(0);
+  const [voie, setVoie] = useState(cfg.voie), [R, setR] = useState(complet ? M.VOIES[cfg.voie].rend : (cfg.R ?? 100)), [rejeu, setRejeu] = useState(0);
   const v = M.VOIES[voie], total = M.reactifsPour(v, 10, R), dech = total - 10;
   return (
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
       <SceneBilanMasse key={`${voie}-${rejeu}`} onLancer={() => setRejeu(r => r + 1)} voie={voie} R={R} etroit={etroit} jUA={complet || cfg.jUA} jR={complet || cfg.jR} noms={complet || !!cfg.ctrlVoie || cfg.noms !== false}
         aria={`Bilan de masse de la voie « ${v.nom} » : ${M.equation(v)}. Pour obtenir 10 g de produit voulu, on engage ${nbs(total, 1)} g de réactifs ; ${nbs(dech, 1)} g finissent en sous-produits ou en pertes.`}/>
       {(complet || cfg.ctrlVoie) && <div style={{ marginTop: 10 }}><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Voie de synthèse</div>
-        <Seg label="" valeur={voie} onChange={x => { setVoie(x); setRejeu(r => r + 1); }} options={(complet ? M.IDS : ['acide', 'chlorure', 'anhydride']).map(i => [i, NOMS_COURTS[i]])}/></div>}
+        <Seg label="" valeur={voie} onChange={x => { setVoie(x); if (complet) setR(M.VOIES[x].rend); setRejeu(r => r + 1); }} options={(complet ? M.IDS : ['acide', 'chlorure', 'anhydride']).map(i => [i, NOMS_COURTS[i]])}/></div>}
       {(complet || cfg.ctrlR) && <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>
         <div style={{ minWidth: 200, flex: '1 1 240px' }}>
           <label htmlFor="cv-r" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 2 }}><span>Rendement R de la synthèse</span><span style={{ color: VERT }}>{R} %</span></label>
           <input id="cv-r" type="range" min={50} max={100} step={1} value={R} onChange={e => setR(Number(e.target.value))} style={{ width: '100%', height: 36, accentColor: VERT, touchAction: 'pan-y' }}/>
-          <div style={{ fontSize: 13, color: KIT.txt2 }}>Le rendement compare la masse obtenue à la masse théorique : il se mesure en pesant.</div></div>
+          <div style={{ fontSize: 13, color: KIT.txt2 }}>Le rendement compare la masse obtenue à la masse théorique : il se mesure en pesant.{complet && <> Rendement typique de cette voie : environ <strong>{v.rend} %</strong> (ordre de grandeur).</>}</div></div>
+        {complet && <button type="button" onClick={() => { setR(v.rend); setRejeu(r => r + 1); }} style={stylePetitBouton(R === v.rend, VERT)}>Rendement typique</button>}
         <button type="button" onClick={() => setRejeu(r => r + 1)} style={stylePetitBouton(false)}><Pic n="refresh"/>Rejouer</button>
       </div>}
       {(complet || cfg.chips) && <Chips items={[['UA', `${nbs(M.UA(v), 1)} %`, VERT], ['réactifs engagés', `${nbs(total, 1)} g`, '#0369a1'], ['déchets (pour 10 g)', `${nbs(dech, 1)} g`, '#c2410c']]}/>}
@@ -168,6 +169,7 @@ export function SimulationChimieVerte() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Utilisation atomique</strong> : UA = M(produit voulu) / somme des M(réactifs) × 100, avec les coefficients de l’équation ajustée ; catalyseurs et solvants n’y figurent pas. Les masses molaires sont arrondies à 0,01 g/mol.</li>
       <li><strong>Bilan de masse de la scène</strong> : on suppose que, pour un rendement R, la masse de réactifs engagée est celle d’une réaction totale divisée par R ; la matière non transformée ou perdue est représentée par les billes jaunes et n’est pas détaillée. Pour 10 g de produit voulu : m(réactifs) = 10 × somme des M / M(produit) / R.</li>
+      <li><strong>Rendements typiques</strong> : les valeurs proposées en exploration (estérification directe 67 %, chlorure d’acyle 90 %, anhydride 85 %, hydrogénation 95 %, déshydratation 80 %) sont des ordres de grandeur indicatifs, pas des mesures ; le rendement réel dépend des conditions. 67 % correspond à la limite d’équilibre de l’estérification d’un alcool primaire avec des proportions équimolaires.</li>
       <li><strong>Déchets</strong> : on appelle ici « déchets » tout ce qui n’est pas le produit voulu (sous-produits et pertes). Un sous-produit sans danger (l’eau) reste compté dans UA ; UA ne mesure pas la toxicité.</li>
       <li><strong>Un bon procédé</strong> se juge sur l’ensemble des principes (énergie, solvant, matières premières, sécurité) : UA est un critère parmi d’autres.</li>
       <li><strong>Valeurs</strong> : rendements, protocoles et procédés des exercices sont fictifs ; les équations d’estérification, d’hydrogénation et de déshydratation sont réelles.</li>
