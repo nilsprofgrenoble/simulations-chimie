@@ -3325,5 +3325,17 @@
  "77:plausible:phm-val-ir": "VAL844",
  "77:plausible:phm-val-lux": "VAL845",
  "36:phm-flux": "REA270",
- "36:phm-eclairement": "REA271"
+ "36:phm-eclairement": "REA271",
+ "34:ecl-sapp-eta.0": "SAPP751",
+ "34:ecl-sapp-eta.1": "SAPP752",
+ "34:ecl-sapp-couleur.0": "SAPP753",
+ "34:ecl-sapp-couleur.1": "SAPP754",
+ "37:prevoir:ecl-ana-filament": "ANA1462",
+ "37:prevoir:ecl-ana-temp": "ANA1463",
+ "37:prevoir:ecl-ana-tc": "ANA1464",
+ "37:prevoir:ecl-ana-doc": "ANA1465",
+ "77:plausible:ecl-val-eta": "VAL846",
+ "77:plausible:ecl-val-tc": "VAL847",
+ "36:ecl-eta": "REA272",
+ "36:ecl-comparer": "REA273"
 }

@@ -277,6 +277,7 @@ const SimulationCvb = paresseux(() => import("./simulations/Cvb"), "SimulationCv
 const SimulationTuy = paresseux(() => import("./simulations/Tuy"), "SimulationTuy");
 const SimulationRay = paresseux(() => import("./simulations/Ray"), "SimulationRay");
 const SimulationPhm = paresseux(() => import("./simulations/Phm"), "SimulationPhm");
+const SimulationEcl = paresseux(() => import("./simulations/Ecl"), "SimulationEcl");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -746,6 +747,7 @@ const SIMULATIONS = [
   { id:329, label:"Colonne d’air : tuyau ouvert, tuyau fermé", niveau:"TSTL", icon:"🎺", color:"#0f766e", component: SimulationTuy },
   { id:330, label:"Rayonnement d’un corps : température, loi de Wien et loi de Stefan", niveau:"TSTL", icon:"🌡️", color:"#b45309", component: SimulationRay },
   { id:331, label:"Grandeurs photométriques : l’œil, le lumen et le lux", niveau:"TSTL", icon:"💡", color:"#a16207", component: SimulationPhm },
+  { id:332, label:"Sources d’éclairage : efficacité lumineuse et température de couleur", niveau:"TSTL", icon:"🔆", color:"#a16207", component: SimulationEcl },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
