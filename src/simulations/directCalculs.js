@@ -2,6 +2,8 @@
 //  QUESTIONS EN DIRECT : calculs purs (aucune dépendance), testés dans direct.test.mjs. L'accès au serveur est dans direct.js.
 // ═══════════════════════════════════════════════════════════════════════════
 export const LETTRES = ['A', 'B', 'C', 'D', 'E', 'F'];
+// Une couleur par lettre, la même sur le téléphone de l'élève et au tableau : « la réponse orange » se repère d'un coup d'œil.
+export const COULEURS_LETTRES = ['#2563eb', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5'];
 export const TOLERANCE_DEFAUT_PCT = 2;
 
 // ── Lecture d'un nombre saisi par un élève : 1,5 · 1.5 · -3 · 1,5e-3 · 1,5×10^-3 · 1,5x10-3 ──

@@ -5,7 +5,7 @@ import { rest } from "../serveur";
 import { BoutonConseil } from "./SeancesDirectEleve";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
-import { LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe } from "./direct";
+import { LETTRES, COULEURS_LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe } from "./direct";
 import { ClassementDirect } from "./ClassementDirect";
 import { PseudoRapide } from "./PseudoRapide";
 import { Pic } from "../Pictos";
@@ -20,7 +20,6 @@ import { Pic } from "../Pictos";
 const ACCENT = '#0b4f94', VERT = '#15803d', GRIS = '#475569';
 
 // Couleurs des lettres (jamais vert ni rouge : ils sont réservés à la correction) et animations (désactivées si l'élève a demandé moins de mouvement).
-const COULEURS_LETTRES = ['#2563eb', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5'];
 const STYLE_ANIM = `
 @keyframes dirPouls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 @keyframes dirMonte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
