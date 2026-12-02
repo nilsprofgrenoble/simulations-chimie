@@ -768,19 +768,22 @@ function PisteSkieur() {
     </Cadre>);
 }
 
-// ── CCM : tache à 3,0 cm, front à 6,0 cm ───────────────────────────────────
-function Ccm36() {
+// ── CCM : tache et front à des distances données ───────────────────────────
+function CcmCotes({ tache, front }) {
+  const f = v => String(v.toFixed(1)).replace('.', ','), yT = 226 - tache * 25, yF = 226 - front * 25;
   return (
-    <Cadre hauteur={280} titre="Plaque de chromatographie sur couche mince après élution. Le front du solvant est à 6,0 centimètres de la ligne de dépôt ; une tache est à 3,0 centimètres de la ligne de dépôt.">
+    <Cadre hauteur={280} titre={`Plaque de chromatographie sur couche mince après élution. Le front du solvant est à ${f(front)} centimètres de la ligne de dépôt ; une tache est à ${f(tache)} centimètres de la ligne de dépôt.`}>
       <rect x="150" y="30" width="140" height="220" rx="6" fill="#f8fafc" stroke={MUR} strokeWidth="3" />
       <line x1="150" y1="226" x2="290" y2="226" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={220} anchor="start" c={GRIS} taille={13}>dépôt</Texte>
-      <line x1="150" y1="76" x2="290" y2="76" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={70} anchor="start" c={GRIS} taille={13}>front</Texte>
-      <ellipse cx="220" cy="151" rx="15" ry="11" fill="#f59e0b" stroke="#b45309" strokeWidth="2" /><Texte x={245} y={156} anchor="start" gras taille={13} c="#b45309">tache</Texte>
-      <Fleche x1={120} y1={226} x2={120} y2={151} double l={6} /><Texte x={112} y={194} anchor="end" c={COTE} gras taille={14}>3,0 cm</Texte>
-      <Fleche x1={330} y1={226} x2={330} y2={76} double l={6} /><Texte x={340} y={156} anchor="start" c={COTE} gras taille={14}>6,0 cm</Texte>
+      <line x1="150" y1={yF} x2="290" y2={yF} stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={yF - 6} anchor="start" c={GRIS} taille={13}>front</Texte>
+      <ellipse cx="220" cy={yT} rx="15" ry="11" fill="#f59e0b" stroke="#b45309" strokeWidth="2" /><Texte x={245} y={yT + 5} anchor="start" gras taille={13} c="#b45309">tache</Texte>
+      <Fleche x1={120} y1={226} x2={120} y2={yT} double l={6} /><Texte x={112} y={(226 + yT) / 2 + 5} anchor="end" c={COTE} gras taille={14}>{f(tache)} cm</Texte>
+      <Fleche x1={330} y1={226} x2={330} y2={yF} double l={6} /><Texte x={340} y={(226 + yF) / 2 + 5} anchor="start" c={COTE} gras taille={14}>{f(front)} cm</Texte>
       <Texte x={220} y={272} c={COTE} gras taille={16}>Rf = ?</Texte>
     </Cadre>);
 }
+const Ccm36 = () => <CcmCotes tache={3.0} front={6.0} />;
+const Ccm366 = () => <CcmCotes tache={3.6} front={6.0} />;
 
 // ── Caisse qui glisse avec frottement ──────────────────────────────────────
 function CaisseFrottement() {
@@ -953,6 +956,56 @@ function CircuitLc() {
     </Cadre>);
 }
 
+// ── Maille cubique à faces centrées ────────────────────────────────────────
+function MailleCfc() {
+  const a = 150, dx = 64, dy = -46, X0 = 90, Y0 = 210;
+  const P = (x, y, z) => [X0 + x * a + z * dx, Y0 - y * a + z * dy];
+  const sommets = []; for (const x of [0, 1]) for (const y of [0, 1]) for (const z of [0, 1]) sommets.push(P(x, y, z));
+  const faces = [P(0.5, 0.5, 0), P(0.5, 0.5, 1), P(0, 0.5, 0.5), P(1, 0.5, 0.5), P(0.5, 0, 0.5), P(0.5, 1, 0.5)];
+  const arete = (p, q, c = MUR, d) => <line key={`${p}-${q}`} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={c} strokeWidth="3" strokeDasharray={d} />;
+  const A = P(0, 0, 0), B = P(1, 0, 0), C = P(1, 1, 0), D = P(0, 1, 0), E = P(0, 0, 1), F = P(1, 0, 1), G = P(1, 1, 1), H = P(0, 1, 1);
+  return (
+    <Cadre hauteur={270} titre="Maille cubique à faces centrées d’un cristal métallique, de paramètre de maille a : un atome à chacun des 8 sommets du cube et un atome au centre de chacune des 6 faces.">
+      {[[A, B], [B, C], [C, D], [D, A], [A, E], [B, F], [C, G], [D, H], [E, F], [F, G], [G, H], [H, E]].map(([p, q]) => arete(p, q))}
+      {faces.map((p, k) => <circle key={`f${k}`} cx={p[0]} cy={p[1]} r="15" fill="#fde68a" stroke="#b45309" strokeWidth="2.5" />)}
+      {sommets.map((p, k) => <circle key={`s${k}`} cx={p[0]} cy={p[1]} r="12" fill="#93c5fd" stroke="#1d4ed8" strokeWidth="2.5" />)}
+      <Fleche x1={A[0]} y1={A[1] + 22} x2={B[0]} y2={B[1] + 22} double c={COTE} l={7} /><Texte x={(A[0] + B[0]) / 2} y={A[1] + 46} c={COTE} gras taille={18}>a</Texte>
+      <Texte x={326} y={80} anchor="start" c="#1d4ed8" gras taille={13}>● sommet</Texte><Texte x={326} y={100} anchor="start" c="#b45309" gras taille={13}>● centre de face</Texte>
+    </Cadre>);
+}
+
+// ── Chromatogramme CLHP : deux pics voisins ────────────────────────────────
+function ChromatoResolution() {
+  const X = t => 60 + (t - 3.2) * 150, base = 190;
+  const pic = (t0, w, h) => { const sg = w / 4, pts = []; for (let t = t0 - w * 0.95; t <= t0 + w * 0.95; t += 0.01) pts.push(`${X(t).toFixed(1)},${(base - h * Math.exp(-((t - t0) ** 2) / (2 * sg * sg))).toFixed(1)}`); return pts; };
+  return (
+    <Cadre hauteur={250} titre="Chromatogramme de deux pics voisins : le premier à un temps de rétention de 4,00 minutes avec une largeur à la base de 0,40 minute, le second à 4,60 minutes avec une largeur à la base de 0,50 minute.">
+      <line x1="40" y1={base} x2="420" y2={base} stroke={MUR} strokeWidth="3" strokeLinecap="round" />
+      <polyline points={pic(4.0, 0.4, 100).join(' ')} fill="none" stroke={BLEU} strokeWidth="3.5" /><polyline points={pic(4.6, 0.5, 80).join(' ')} fill="none" stroke={ROUGE} strokeWidth="3.5" />
+      <line x1={X(4.0)} y1={base} x2={X(4.0)} y2={base + 16} stroke={BLEU} strokeWidth="2" /><line x1={X(4.6)} y1={base} x2={X(4.6)} y2={base + 16} stroke={ROUGE} strokeWidth="2" />
+      <Texte x={X(4.0)} y={base + 32} c={BLEU} gras taille={14}>t₁ = 4,00</Texte><Texte x={X(4.6)} y={base + 32} c={ROUGE} gras taille={14}>t₂ = 4,60</Texte>
+      <Fleche x1={X(3.8)} y1={base - 14} x2={X(4.2)} y2={base - 14} double c={BLEU} l={5} /><Texte x={X(3.8) - 4} y={base - 22} anchor="end" c={BLEU} gras taille={13}>w₁ = 0,40</Texte>
+      <Fleche x1={X(4.35)} y1={base - 4} x2={X(4.85)} y2={base - 4} double c={ROUGE} l={5} /><Texte x={X(4.85) + 6} y={base - 28} anchor="start" c={ROUGE} gras taille={13}>w₂ = 0,50</Texte>
+      <Texte x={230} y={246} c={GRIS} taille={13}>temps (min)</Texte><Texte x={230} y={26} c={COTE} gras taille={16}>Rs = ?</Texte>
+    </Cadre>);
+}
+
+// ── Goutte sur un solide : loi de Young ────────────────────────────────────
+function GouttYoung() {
+  const O = [260, 170];
+  return (
+    <Cadre hauteur={240} titre="Une goutte de liquide posée sur un solide, vue de côté. Au point de contact entre le solide, le liquide et la vapeur, trois tensions interfaciales : γSV de 40 millinewtons par mètre, γSL de 16 et γLV de 30. L’angle de contact θ est à déterminer.">
+      <rect x="40" y="170" width="380" height="50" fill="#e2e8f0" stroke={MUR} strokeWidth="3" /><Texte x={90} y={202} c={GRIS} taille={14}>solide</Texte>
+      <path d={`M${O[0]},170 Q${O[0] + 80},${170 - 60} ${O[0] + 150},170 Z`} fill="#bfdbfe" stroke="#1d4ed8" strokeWidth="3" />
+      <circle cx={O[0]} cy={O[1]} r="5.5" fill={COTE} stroke="#fff" strokeWidth="2" />
+      <Fleche x1={O[0]} y1={O[1]} x2={O[0] - 80} y2={O[1]} c={GRIS} l={10} /><Texte x={O[0] - 80} y={O[1] - 16} anchor="start" c={GRIS} gras taille={14}>γSV = 40</Texte>
+      <Fleche x1={O[0]} y1={O[1]} x2={O[0] + 60} y2={O[1]} c={VERT} l={10} /><Texte x={O[0] + 40} y={O[1] + 22} anchor="start" c={VERT} gras taille={14}>γSL = 16</Texte>
+      <Fleche x1={O[0]} y1={O[1]} x2={O[0] + 64} y2={O[1] - 48} c={COTE} l={10} /><Texte x={O[0] + 72} y={O[1] - 56} anchor="start" c={COTE} gras taille={14}>γLV = 30</Texte>
+      <path d={`M${O[0] + 30},${O[1]} A30,30 0 0 0 ${O[0] + 24},${O[1] - 18}`} fill="none" stroke={BLEU} strokeWidth="2.5" /><Texte x={O[0] + 36} y={O[1] - 8} anchor="start" c={BLEU} gras taille={15}>θ = ?</Texte>
+      <Texte x={110} y={64} c={GRIS} taille={13}>en mN·m⁻¹</Texte>
+    </Cadre>);
+}
+
 export const DESSINS_2 = {
   'ccm-plaque': CcmPlaque, 'ccm-comparaison': CcmComparaison, 'palier-ebullition': PalierEbullition, 'reflux-montage': RefluxMontage,
   'graphe-x-t': GrapheXT, 'distribution-diacide': DistributionDiacide, 'xy-chromaticite': XyChromaticite,
@@ -968,4 +1021,5 @@ export const DESSINS_2 = {
   'travail-valise': TravailValise, 'piste-skieur': PisteSkieur, 'ccm-3-6': Ccm36, 'caisse-frottement': CaisseFrottement,
   'chariot-force': ChariotForce, 'chute-hauteur': ChuteHauteur, 'circuit-rc-valeurs': CircuitRcValeurs, 'condensateur-charge': CondensateurCharge, 'gaz-piston': GazPiston, 'lunette-afocale': LunetteAfocale, 'chauffage-eau': ChauffageEau,
   'conduite-debit': ConduiteDebit, 'pont-diviseur': PontDiviseur, 'caracteristique-capteur': CaracteristiqueCapteur, 'lunette-symboles': LunetteSymboles, 'ressort-horizontal': RessortHorizontal, 'circuit-lc': CircuitLc,
+  'ccm-3-6b': Ccm366, 'maille-cfc': MailleCfc, 'chromato-resolution': ChromatoResolution, 'goutte-young': GouttYoung,
 };
