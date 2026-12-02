@@ -17,8 +17,8 @@ export function SimulationEssaiDirect({ naviguer }) {
     libQuitter: prof ? 'Retour à mes classes' : 'Créer mon compte enseignant',
     libVraie: prof ? 'Ouvrir mes classes' : 'Créer mon compte enseignant',
     texteBravo: prof
-      ? 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Pour une vraie séance : « Mes classes », onglet Devoirs, « Question en direct ». Vos élèves se connectent avec leur identifiant.'
-      : 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Pour la faire avec votre classe : créez votre compte enseignant (2 minutes, adresse académique), ajoutez votre classe et remettez à chaque élève son identifiant. Les élèves se connectent sur leur téléphone et répondent comme les élèves fictifs de l’essai.',
+      ? 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Pour une vraie séance : « Mes classes », onglet Devoirs, « Question en direct ». Vos élèves se connectent avec leur identifiant, ou, sans compte, avec le code de la séance (case « Ouvrir aussi avec un code », ou « Séance avec code » dans « Mon compte et outils »).'
+      : 'Vous venez de mener une séance complète, de « Lancer » à « Terminer ». Pour la faire avec votre classe : créez votre compte enseignant (2 minutes, adresse académique), puis lancez une « Séance avec code » : vos élèves tapent le code sur leur téléphone et répondent sans compte, comme les élèves fictifs de l’essai. Pour leur donner étoiles et conseils, ajoutez ensuite votre classe et remettez à chaque élève son identifiant.',
   };
   return (
     <div style={{ maxWidth: 900, margin: '0 auto' }}>

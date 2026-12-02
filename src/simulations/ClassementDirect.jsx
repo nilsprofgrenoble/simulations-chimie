@@ -3,7 +3,8 @@ import { pseudo } from '../classe';
 import { Pic, Emo } from '../Pictos';
 import { medaille } from '../classement';
 
-const nomClassement = l => (l.adj === null || l.adj === undefined ? { texte: 'Élève anonyme', icone: '🙂' } : pseudo(l.adj, l.nom));
+// Élève sans compte (séance avec code, supabase/51) : son numéro, « Élève 7 »
+const nomClassement = l => (l.numero ? { texte: `Élève ${l.numero}`, icone: '🙂' } : l.adj === null || l.adj === undefined ? { texte: 'Élève anonyme', icone: '🙂' } : pseudo(l.adj, l.nom));
 
 export function ClassementDirect({ lignes, gros = false, titre = 'Le top 5 de la séance' }) {
   if (!lignes?.length) return null;

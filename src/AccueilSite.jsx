@@ -168,6 +168,7 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
           <h1><span className="ab-etiquette">Paillasse virtuelle</span>Simuler, exploiter, <mark>partager.</mark></h1>
           <p className="ab-lead">La paillasse du labo, sans la verrerie : des simulations pour comprendre, des outils pour exploiter ses mesures, une classe pour recevoir et rendre ses devoirs. De la Seconde au post-bac (BTS Métiers de la chimie, IUT).</p>
           {!profil && <p className="ab-lead-prof" data-essai-direct-accueil>Enseignant·e ? <button type="button" onClick={() => onStart(349)} style={lien}>Essayez une séance de questions en direct en 2 minutes, sans compte.</button></p>}
+          {!profil?.role || profil.role !== 'prof' ? <p className="ab-lead-prof" data-rejoindre-accueil>Élève, ton professeur affiche un code ? <button type="button" onClick={() => onStart(352)} style={lien}>Rejoindre la séance</button></p> : null}
         </div>
         <div className="ab-code"><SaisieCode onCode={onCode} simulations={simulations} sombre /></div>
       </section>

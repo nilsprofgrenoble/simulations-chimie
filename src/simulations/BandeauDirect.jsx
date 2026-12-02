@@ -43,6 +43,7 @@ function useVerrou(actif) {
   }, [actif]);
 }
 
+export const STYLE_ANIM_DIRECT = STYLE_ANIM;
 const COUCHE = simule => simule
   ? { position: 'relative', flex: 1, minHeight: 0, width: '100%' }
   : { position: 'fixed', inset: 0, height: '100dvh', zIndex: 2500 };
@@ -128,13 +129,13 @@ export function BandeauDirect({ naviguer }) {
 
 // Écran de la question sur le téléphone de l'élève : plein écran, immersif (rien de l'appli derrière).
 // `simule` (aperçu du professeur) : fonction appelée à la place de l'envoi au serveur ; l'écran remplit alors le cadre du téléphone simulé.
-export function Panneau({ q, rafraichir, onFermer, onMasquer, simule }) {
+export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn }) {
   const [saisie, setSaisie] = useState(''), [msg, setMsg] = useState(''), [envoi, setEnvoi] = useState(false);
   useVerrou(!simule);
   const envoyer = async rep => {
     if (simule) { simule(rep); return; }
     setMsg(''); setEnvoi(true);
-    try { await repondre(q.id, rep); navigator.vibrate?.(25); await rafraichir(); }
+    try { await (repondreFn || repondre)(q.id, rep); navigator.vibrate?.(25); await rafraichir(); }
     catch (e) { setMsg(e?.message || 'Réponse non envoyée, réessaie.'); }
     setEnvoi(false);
   };
