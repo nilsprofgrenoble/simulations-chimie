@@ -38,6 +38,7 @@ import { RFL_SAPP } from './rflExos.js';
 import { IND_SAPP } from './indExos.js';
 import { RFC_SAPP } from './rfcExos.js';
 import { ATT_SAPP } from './attExos.js';
+import { NUM_SAPP } from './numExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5681,6 +5682,7 @@ export const ENONCES = [
   ...IND_SAPP,
   ...RFC_SAPP,
   ...ATT_SAPP,
+  ...NUM_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

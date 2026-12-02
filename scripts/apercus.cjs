@@ -20,6 +20,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  338: { svg: 'Un fichier de', curseurN: 0 },
   15: { region: { x: 75, y: 295, w: 430, h: 290 }, curseur: false },
   71: { region: { x: 50, y: 305, w: 690, h: 430 }, curseurN: 0 },
   99: { region: { x: 50, y: 458, w: 560, h: 230 }, curseurN: 0, balayage: 'montee' },

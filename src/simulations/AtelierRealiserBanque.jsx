@@ -3274,6 +3274,43 @@ function genAttGuide() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['A = 10 log(frac(Pe|Ps)) ; α = frac(A|L) en dB/km.', 'Les atténuations en dB s’additionnent ; A = α L en propagation guidée.'] };
 }
+function genNumDebit() {
+  const Mo = tire([24, 36, 45, 72, 90, 150, 240]), D = tire([8, 12, 16, 24, 36, 40, 60]), T2 = tire([10, 15, 20, 30, 40]);
+  const N = Mo * 8, T = N / D, Dm = N / T2;
+  const intro = `Un fichier de ${Mo} Mo (1 Mo = 10⁶ octets) est transféré par un canal dont le débit est ${D} Mbit/s.`;
+  const q1 = { id: 'n0', type: 'num', q: <>Quel est le <b>nombre de bits</b> du fichier, en Mbit (3 chiffres significatifs) ?</>, unite: 'Mbit', vrai: N, tolRel: 0.02, csMin: 3,
+    aide: 'N = 8 × nombre d’octets : un octet contient 8 bits.',
+    pieges: [[Mo, 'C’est le nombre d’octets : il faut le multiplier par 8.'], [Mo / 8, 'Vous avez divisé par 8 : il y a plus de bits que d’octets.']],
+    expl: <>N = 8 × {Mo} = <b>{FM.nbf(N, 0)}{NB}Mbit</b>.</> };
+  const q2 = { id: 'n1', type: 'num', q: <>Quelle est la <b>durée du transfert</b>, en s (2 chiffres significatifs) ?</>, unite: 's', vrai: T, tolRel: 0.03, csMin: 2,
+    aide: 'Δt = frac(N|D) avec N en bits et D en bit/s : gardez Mbit et Mbit/s.',
+    pieges: [[Mo / D, 'Vous n’avez pas converti les octets en bits : divisez N en bits par le débit.'], [T * 8, 'Vous avez multiplié par 8 deux fois : une seule conversion suffit.']],
+    expl: <>Δt = <Frac haut={<>N</>} bas={<>D</>} /> = <Frac haut={<>{FM.nbf(N, 0)}</>} bas={<>{D}</>} /> = <b>{FM.nbf(T, T < 10 ? 1 : 0)}{NB}s</b>.</> };
+  const q3 = { id: 'n2', type: 'num', q: <>Quel <b>débit minimal</b> faut-il pour recevoir ce fichier en {T2} s, en Mbit/s (2 chiffres significatifs) ?</>, unite: 'Mbit/s', vrai: Dm, tolRel: 0.03, csMin: 2,
+    aide: 'D = frac(N|Δt) avec N en Mbit et Δt en s.',
+    pieges: [[Mo / T2, 'Vous avez oublié de convertir les octets en bits.'], [Dm * 8, 'Vous avez multiplié deux fois par 8.']],
+    expl: <>D = <Frac haut={<>N</>} bas={<>Δt</>} /> = <Frac haut={<>{FM.nbf(N, 0)}</>} bas={<>{T2}</>} /> = <b>{FM.nbf(Dm, Dm < 10 ? 1 : 0)}{NB}Mbit/s</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['1 octet = 8 bits : convertir la taille en bits avant de calculer.', 'D = frac(N|Δt) ; Δt = frac(N|D) : à taille fixée, un débit plus grand donne une durée plus courte.'] };
+}
+function genNumRetard() {
+  const v = tire([1.9, 2.0, 2.1, 2.2, 2.3]), d = tire([90, 130, 170, 220, 280, 350]), tau = d / (v * 1e8) * 1e6, d2 = tire([1.5, 2.5, 4]) * 1000, tau2 = d2 / (v * 1e8) * 1e6, r = v / 3.0;
+  const intro = `Une impulsion envoyée dans un câble de ${d} m arrive à l’autre extrémité avec un retard de ${FM.nbf(tau, 2)} µs. La célérité de la lumière dans le vide est c = 3,00 × 10⁸ m/s.`;
+  const q1 = { id: 'v0', type: 'num', q: <>Quelle est la <b>célérité</b> de l’impulsion dans le câble, en 10⁸ m/s (2 chiffres significatifs) ?</>, unite: '10⁸ m/s', vrai: v, tolRel: 0.03, csMin: 2,
+    aide: 'v = frac(d|τ) avec d en m et τ en s : 1 µs = 10⁻⁶ s.',
+    pieges: [[d / tau / 1e8, 'Vous avez gardé τ en µs : il faut le convertir en secondes.'], [tau * 1e6 / d / 1e8, 'Vous avez calculé τ / d : v est le quotient d / τ.']],
+    expl: <>v = <Frac haut={<>d</>} bas={<>τ</>} /> = <Frac haut={<>{d}</>} bas={<>{FM.nbf(tau, 2)} × 10⁻⁶</>} /> = <b>{FM.nbf(v, 1)} × 10⁸{NB}m/s</b>.</> };
+  const q2 = { id: 'v1', type: 'num', q: <>Quel est le rapport <b>v / c</b> (2 chiffres significatifs) ?</>, unite: '', vrai: r, tolRel: 0.03, csMin: 2,
+    aide: 'Divisez la célérité dans le câble par c = 3,00 × 10⁸ m/s.',
+    pieges: [[1 / r, 'Vous avez calculé c / v : v / c est inférieur à 1.']],
+    expl: <>v / c = <Frac haut={<>{FM.nbf(v, 1)}</>} bas={<>3,00</>} /> = <b>{FM.nbf(r, 2)}</b>.</> };
+  const q3 = { id: 'v2', type: 'num', q: <>Quel serait le <b>retard</b> dans un câble du même type de {FM.nbf(d2 / 1000, 1)} km, en µs (2 chiffres significatifs) ?</>, unite: 'µs', vrai: tau2, tolRel: 0.03, csMin: 2,
+    aide: 'τ = frac(d|v) avec d en m : le retard est proportionnel à la longueur.',
+    pieges: [[tau2 / 1000, 'Il y a une erreur de puissance de 10 : d doit être en mètres.'], [tau2 * 1000, 'Il y a une erreur de puissance de 10 sur le résultat : attention aux conversions.']],
+    expl: <>τ = <Frac haut={<>d</>} bas={<>v</>} /> = <Frac haut={<>{FM.nbf(d2, 0)}</>} bas={<>{FM.nbf(v, 1)} × 10⁸</>} /> = <b>{FM.nbf(tau2, 1)}{NB}µs</b>.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['v = frac(d|τ) avec τ en secondes ; dans un câble, v < c.', 'Le retard est proportionnel à la longueur du câble.'] };
+}
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
@@ -7792,6 +7829,8 @@ export const FAMILLES = [
   { id: 'rfc-conforme', groupe: 'Formules', titre: 'Solution conforme à son étiquette : score z et écart maximal (terminale STL)', gen: genRfcConforme, domaine: 'Réfractométrie et concentration' },
   { id: 'att-libre', groupe: 'Formules', titre: 'Propagation libre : puissance surfacique, puissance reçue et atténuation (terminale STL)', gen: genAttLibre, domaine: 'Atténuation : propagation libre et guidée' },
   { id: 'att-guide', groupe: 'Formules', titre: 'Câble : atténuation, atténuation linéique et câbles en série (terminale STL)', gen: genAttGuide, domaine: 'Atténuation : propagation libre et guidée' },
+  { id: 'num-debit', groupe: 'Formules', titre: 'Fichier et débit : nombre de bits, durée du transfert et débit minimal (terminale STL)', gen: genNumDebit, domaine: 'Signal numérique et débit binaire' },
+  { id: 'num-retard', groupe: 'Formules', titre: 'Impulsion dans un câble : célérité, rapport à c et retard (terminale STL)', gen: genNumRetard, domaine: 'Signal numérique et débit binaire' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },
