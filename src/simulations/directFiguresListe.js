@@ -99,6 +99,11 @@ export const FIGURES_DIRECT = [
   ['maille-cfc', 'Maille cubique à faces centrées : atomes aux sommets et au centre des faces, arête a'],
   ['chromato-resolution', 'CLHP : deux pics (4,00 et 4,60 min, largeurs 0,40 et 0,50 min), Rs inconnue'],
   ['goutte-young', 'Goutte sur un solide : γSV = 40, γSL = 16, γLV = 30 mN·m⁻¹, angle θ inconnu'],
+  ['pile-zn-ag', 'Pile Zn/Zn²⁺ et Ag/Ag⁺ : pont salin, lampe, sans polarité ni sens indiqués'],
+  ['reservoir-regulation', 'Réservoir régulé : vanne d’arrivée, capteur de niveau, régulateur, soutirage'],
+  ['looping-chariot', 'Looping de rayon R, chariot lâché d’une hauteur h (sans valeurs)'],
+  ['evaporateur-bilan', 'Évaporateur : 2 000 kg·h⁻¹ à 8 % en entrée, sortie à 20 %, débits inconnus'],
+  ['solubilite-nh4cl', 'Solubilité NH₄Cl : 37,2 g à 20 °C, 45,8 g à 40 °C, 55,2 g à 60 °C'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
