@@ -183,11 +183,11 @@ function SceneDevoirs({ chapitre, items, onFin }) {
   const nbDiff = EN_DIFFICULTE.length;
 
   const consignes = {
-    donner: { texte: <>Le devoir est déjà prérempli : 3 activités de {g(titreChap)}, à rendre dans 3 jours. Changez ce que vous voulez, puis cliquez sur {g('Créer le devoir')} en bas du formulaire.</> },
+    donner: { texte: <>Le devoir est prêt : 3 activités de {g(titreChap)}, à rendre dans 3 jours. Il ne reste qu’à cliquer sur {g('Créer le devoir')}.</> },
     donne: { texte: <>C’est fait : le devoir est arrivé dans {g('Mes devoirs')} de chaque élève (à droite, le téléphone de l’élève {NUM_SUIVI}). Ils le feront chez eux ou en classe.</>, action: { lib: <>Deux jours plus tard <Pic n="next" /></>, fn: deuxJours } },
     suivi: { texte: <>Deux jours ont passé : <b>{suivi?.termines} élèves sur {suivi?.effectif}</b> ont tout fait. Dépliez {g('Voir qui a fait quoi')} : une ligne par élève, une colonne par activité. Rien n’est à ramasser, tout se corrige seul.</>, action: { lib: <>Voir ce qui coince <Pic n="next" /></>, fn: () => setEtape('reprendre') } },
     reprendre: { texte: <>Le site a repéré l’exercice qui a posé problème à plusieurs élèves, et lesquels. Cliquez sur {g(`Donner cet exercice en devoir à ces ${nbDiff} élèves`)}.</> },
-    rattrapage: { texte: <>Seuls les {nbDiff} élèves concernés recevront ce devoir (ils sont déjà cochés). Cliquez sur {g('Créer le devoir')}.</> },
+    rattrapage: { texte: <>Seuls les {nbDiff} élèves concernés recevront ce devoir. Cliquez sur {g('Créer le devoir')}.</> },
     termine: { texte: <>L’élève {NUM_SUIVI} a reçu son devoir de rattrapage ; les {NB_ELEVES_ESSAI_DEVOIRS - nbDiff} élèves qui avaient réussi ne voient rien de nouveau.</>, action: { lib: 'Terminer l’essai', fn: onFin, couleur: VERT } },
   };
   const halo = etape === 'donner' || etape === 'rattrapage' ? 'ed-halo-creer' : etape === 'suivi' ? 'ed-halo-suivi' : etape === 'reprendre' ? 'ed-halo-reprise' : '';
@@ -205,7 +205,7 @@ function SceneDevoirs({ chapitre, items, onFin }) {
           {etape === 'reprendre'
             ? <AReprendreProf eleves={ELEVES_ESSAI_DEVOIRS} lignes={lignes} naviguer={rienNeSOuvre} onDevoir={p => { setPresetRattrapage({ ...p, echeance: dansNJours(1), theme: `chap:${chapitre}` }); setVue(v => v + 1); setEtape('rattrapage'); }} />
             : <DevoirsProf key={vue} classe={classe} eleves={ELEVES_ESSAI_DEVOIRS} lignes={lignes} api={apiVue}
-                preset={etape === 'donner' ? preset : etape === 'rattrapage' ? presetRattrapage : undefined} suiviOuvert={false} />}
+                preset={etape === 'donner' ? preset : etape === 'rattrapage' ? presetRattrapage : undefined} suiviOuvert={false} simple />}
         </div>
       </div>
     </div>);
