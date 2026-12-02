@@ -284,6 +284,7 @@ const SimulationRfl = paresseux(() => import("./simulations/Rfl"), "SimulationRf
 const SimulationInd = paresseux(() => import("./simulations/Ind"), "SimulationInd");
 const SimulationRfc = paresseux(() => import("./simulations/Rfc"), "SimulationRfc");
 const SimulationAtt = paresseux(() => import("./simulations/Att"), "SimulationAtt");
+const SimulationNum = paresseux(() => import("./simulations/Num"), "SimulationNum");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
@@ -759,6 +760,7 @@ const SIMULATIONS = [
   { id:335, label:"Mesurer un indice : réfraction, angle limite et incertitude", niveau:"TSTL", icon:"📐", color:"#0e7490", component: SimulationInd },
   { id:336, label:"Réfractométrie : indice et concentration", niveau:"TSTL", icon:"🧪", color:"#0f766e", component: SimulationRfc },
   { id:337, label:"Propagation libre ou guidée : atténuation", niveau:"TSTL", icon:"📡", color:"#be123c", component: SimulationAtt },
+  { id:338, label:"Signal numérique et débit binaire", niveau:"TSTL", icon:"💾", color:"#4338ca", component: SimulationNum },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

@@ -60,6 +60,12 @@ export default {
       refs: ['37:prevoir:att-ana-distance', '37:prevoir:att-ana-cause', '34:att-sapp-libre'] },
     { id: 'attenuation-db', nom: 'Atténuation en décibels et atténuation linéique', capacite: 'Calculer une atténuation en décibels (puissances, amplitudes) et une atténuation linéique ; exploiter l’additivité des décibels.',
       refs: ['37:prevoir:att-ana-serie', '37:prevoir:att-ana-amplitude', '77:plausible:att-val-signe', '77:plausible:att-val-double', '34:att-sapp-db'] },
+    { id: 'debit-binaire', nom: 'Bits, octets et débit binaire d’un transfert', capacite: 'Coder une information en bits ; calculer un débit binaire et la durée d’un transfert.',
+      refs: ['37:prevoir:num-ana-octets', '37:prevoir:num-ana-debit', '77:plausible:num-val-octet', '34:num-sapp-debit', '36:num-debit'] },
+    { id: 'numerique-bruit', nom: 'Signal numérique : seuil, bruit et régénération', capacite: 'Expliquer l’intérêt d’un signal numérique pour la transmission de l’information.',
+      refs: ['37:prevoir:num-ana-bruit'] },
+    { id: 'retard-celerite', nom: 'Retard d’une impulsion et célérité', capacite: 'Exploiter la relation entre la longueur d’un câble, le retard d’une impulsion et la célérité.',
+      refs: ['37:prevoir:num-ana-retard', '77:plausible:num-val-celerite', '34:num-sapp-retard', '36:num-retard'] },
   ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',

@@ -3397,5 +3397,17 @@
  "77:plausible:att-val-signe": "VAL856",
  "77:plausible:att-val-double": "VAL857",
  "36:att-libre": "REA282",
- "36:att-guide": "REA283"
+ "36:att-guide": "REA283",
+ "34:num-sapp-debit.0": "SAPP775",
+ "34:num-sapp-debit.1": "SAPP776",
+ "34:num-sapp-retard.0": "SAPP777",
+ "34:num-sapp-retard.1": "SAPP778",
+ "37:prevoir:num-ana-octets": "ANA1486",
+ "37:prevoir:num-ana-debit": "ANA1487",
+ "37:prevoir:num-ana-bruit": "ANA1488",
+ "37:prevoir:num-ana-retard": "ANA1489",
+ "77:plausible:num-val-octet": "VAL858",
+ "77:plausible:num-val-celerite": "VAL859",
+ "36:num-debit": "REA284",
+ "36:num-retard": "REA285"
 }
