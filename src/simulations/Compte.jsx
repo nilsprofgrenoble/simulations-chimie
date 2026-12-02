@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRetourOnglet } from "../retourOnglet";
 import { cardStyle, KIT, styleBouton, styleBoite } from "../commun";
 import { useSession, estEleve, estProf, connexion, deconnexion, toutLire, changerMotDePasse, getLienAuth } from "../serveur";
 import { listerFiches, simsTerminees } from "../fiches";
@@ -132,9 +133,9 @@ export function MotDePasse() {
 
 function MesResultats({ naviguer, reglages }) {
   const [lignes, setLignes] = useState(null), [erreur, setErreur] = useState('');
-  useEffect(() => {
-    toutLire('activites?select=cle,reussi,essais,corrections_vues,duree_s,debut,maj&order=debut.desc').then(setLignes).catch(e => setErreur(e.message));
-  }, []);
+  const lire = useCallback(() => toutLire('activites?select=cle,reussi,essais,corrections_vues,duree_s,debut,maj&order=debut.desc').then(setLignes).catch(e => setErreur(e.message)), []);
+  useEffect(() => { lire(); }, [lire]);
+  useRetourOnglet(lire);   // retour d'une activité ouverte dans un autre onglet : la liste des devoirs se met à jour
   if (erreur) return <div style={{ color: '#b91c1c' }}><Pic n="ko"/>{erreur}</div>;
   if (!lignes) return <div style={{ color: KIT.txt2 }}>Chargement…</div>;
   const ag = [...agreger(lignes.filter(l => !estSimulation(l.cle))).values()], etq = etiquettes();
