@@ -42,6 +42,12 @@ export default {
       refs: ['37:prevoir:rfl-ana-existence', '34:rfl-sapp-snell', '36:rfl-refraction'] },
     { id: 'reflexion-totale', nom: 'Réflexion totale : angle limite d’incidence et conditions', capacite: 'Établir et exploiter les conditions de réflexion totale.',
       refs: ['37:prevoir:rfl-ana-conditions', '37:prevoir:rfl-ana-piege', '77:plausible:rfl-val-arcsin', '34:rfl-sapp-limite', '36:rfl-totale'] },
+    { id: 'indice-mesure', nom: 'Mesurer un indice de réfraction : par réfraction et par l’angle limite', capacite: 'Mesurer l’indice de réfraction d’un milieu transparent par réfraction et par l’angle limite.',
+      refs: ['37:prevoir:ind-ana-systematique', '77:plausible:ind-val-inverse', '34:ind-sapp-refraction', '34:ind-sapp-limite', '36:ind-refraction'] },
+    { id: 'incertitude-lecture', nom: 'Incertitude de lecture (type B) et incertitude sur l’indice', capacite: 'Évaluer une incertitude de type B et la propager jusqu’au résultat.',
+      refs: ['37:prevoir:ind-ana-incidence', '37:prevoir:ind-ana-demi', '77:plausible:ind-val-incertitude', '34:ind-sapp-refraction', '34:ind-sapp-limite', '36:ind-refraction'] },
+    { id: 'compatibilite-z', nom: 'Comparer deux résultats de mesure : score z et compatibilité', capacite: 'Comparer deux résultats de mesure à l’aide de leurs incertitudes (score z).',
+      refs: ['37:prevoir:ind-ana-z', '36:ind-compat'] },
   ],
   'tstl-ondes-stationnaires': [
     { id: 'onde-stationnaire', nom: 'Onde stationnaire ou progressive : superposition de deux ondes', capacite: 'Distinguer une onde stationnaire d’une onde progressive et l’interpréter comme la superposition de deux ondes progressives (milieu limité, nœuds et ventres).',

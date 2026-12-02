@@ -12,6 +12,7 @@ import { genTroisITTBTS } from "./Itt3Realiser";
 import { ACIDES as AAM, ORDRE as AAM_ORDRE } from "./aminoAcidesModele";
 import { IONS as CDT_I } from "./conductimetrieModele";
 import * as ACF from "./acideFaibleModele";
+import * as IND from "./indModele.js";
 import * as QM from "./quantiteMatiereModele";
 import * as QM2 from "./quantiteMatiere2gtModele";
 import * as SS2 from "./signalSonore2gtModele";
@@ -3155,6 +3156,48 @@ function genRflTotale() {
     expl: <>n′<sub>max</sub> = n sin i = {g2(n1)} × sin {i}° = <b>{g2(nmax)}</b>. Au-delà de cette valeur, un rayon réfracté existe.</> };
   filtrer([q1, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['i lim = arcsin(frac(n′|n)) n’existe que si n > n′ ; au-delà de i lim, il n’y a plus de rayon réfracté.', 'À la limite de la réflexion totale : n sin i = n′.'] };
+}
+const IND_N = [1.36, 1.41, 1.44, 1.49, 1.53, 1.57, 1.61];
+const sg2 = x => Number(x.toPrecision(2)).toString().replace('.', ',');
+function genIndRefraction() {
+  const nv = tire(IND_N), i = tire([35, 40, 45, 50, 55, 60, 65]), g = tire([1, 0.5]), R = Math.PI / 180;
+  const rLu = IND.lire(IND.refraction(1, nv, i), g), n = IND.nRefraction(i, rLu), ua = IND.uAngle(g / 2), un = IND.uRefraction(i, rLu, ua, ua), rel = un / n;
+  const gtxt = g === 1 ? 'degré' : 'demi-degré', dr = g === 1 ? 0 : 1, rt = FM.nbf(rLu, dr);
+  const intro = `Un faisceau laser arrive de l’air sur la face plane d’un hémicylindre transparent d’indice n inconnu, posé sur un rapporteur gradué au ${gtxt}. On lit l’angle d’incidence i = ${i}${NB}° (dans l’air) et l’angle de réfraction r = ${rt}${NB}° (dans le milieu). Chaque angle est lu à une demi-graduation près (loi rectangulaire, incertitude de type B).`;
+  const q1 = { id: 'i0', type: 'num', q: <>Calculez l’<b>indice n</b> du milieu (3 chiffres significatifs).</>, unite: '', vrai: n, tolRel: 0.01, csMin: 3,
+    aide: 'Dans l’air, n = 1 : n sin i = sin r × n milieu, donc n = frac(sin i|sin r) (calculatrice en degrés).',
+    pieges: [[1 / n, 'Vous avez inversé le rapport : le sinus de l’angle dans l’air est au numérateur.'], [i / rLu, 'Vous avez divisé les angles : la loi relie les sinus des angles.']],
+    expl: <>n = <Frac haut={<>sin i</>} bas={<>sin r</>} /> = <Frac haut={<>sin {i}°</>} bas={<>sin {rt}°</>} /> = <b>{FM.nbf(n, 3)}</b>.</> };
+  const q2 = { id: 'i1', type: 'num', q: <>Quelle est l’<b>incertitude-type u</b> sur la lecture d’un angle, en degrés (2 chiffres significatifs) ?</>, unite: '°', vrai: ua, tolRel: 0.03, csMin: 2,
+    aide: 'a = demi-graduation ; loi rectangulaire : u = frac(a|√3).',
+    pieges: [[g / 2, 'C’est la demi-graduation a : il faut la diviser par √3 (loi rectangulaire).'], [g / Math.sqrt(3), 'Vous avez pris la graduation entière : a est la demi-graduation.'], [ua * R, 'Vous avez converti en radians : la question demande l’incertitude en degrés.']],
+    expl: <>a = {FM.nbf(g / 2, g === 1 ? 1 : 2)}{NB}°, donc u = <Frac haut={<>a</>} bas={<>√3</>} /> = <b>{FM.nbf(ua, 2)}{NB}°</b>.</> };
+  const q3 = { id: 'i2', type: 'num', q: <>Quelle est l’<b>incertitude-type u(n)</b> sur l’indice (2 chiffres significatifs) ? On prend u(i) = u(r) = u, converties en radians pour la propagation.</>, unite: '', vrai: un, tolRel: 0.06, csMin: 2,
+    aide: 'frac(u(n)|n) = √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²), angles u en radians ; puis u(n) = n × frac(u(n)|n).',
+    pieges: [[rel, 'C’est l’incertitude relative u(n)/n : il faut la multiplier par n.'], [ua, 'C’est l’incertitude sur un angle (en degrés), pas sur l’indice.'], [n * Math.sqrt(2) * ua * R, 'Vous avez remplacé les tangentes par 1 : l’effet d’une erreur d’angle dépend de tan i et de tan r.']],
+    expl: <>u en radians : {FM.nbf(ua * R, 4)}. <Frac haut={<>u(n)</>} bas={<>n</>} /> = √((<Frac haut={<>{FM.nbf(ua * R, 4)}</>} bas={<>tan {i}°</>} />)² + (<Frac haut={<>{FM.nbf(ua * R, 4)}</>} bas={<>tan {rt}°</>} />)²) = {FM.nbf(rel, 4)}, donc u(n) = {FM.nbf(n, 3)} × {FM.nbf(rel, 4)} = <b>{sg2(un)}</b>. Résultat : n = {FM.nbf(n, 3)} ± {sg2(un)}.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['n = frac(sin i|sin r) pour une lumière qui passe de l’air dans le milieu ; angles lus depuis la normale.', 'u = frac(a|√3) avec a la demi-graduation ; u(n) se déduit des incertitudes des angles par somme quadratique.'] };
+}
+function genIndCompat() {
+  const d = IND.tirageDefiCompat(), n1 = Math.round(d.m1.n * 1000) / 1000, n2 = Math.round(d.m2.n * 1000) / 1000, u1 = Number(d.m1.u.toPrecision(2)), u2 = Number(d.m2.u.toPrecision(2));
+  const ecart = Math.abs(n1 - n2), s = Math.sqrt(u1 * u1 + u2 * u2), z = ecart / s, ok = z <= 2, emax = 2 * s;
+  if (z < 0.25) return genIndCompat();
+  const intro = `Un même hémicylindre transparent est étudié par deux méthodes. Réfraction : n₁ = ${FM.nbf(n1, 3)} ± ${sg2(u1)}. Angle limite : n₂ = ${FM.nbf(n2, 3)} ± ${sg2(u2)} (incertitudes-types).`;
+  const q1 = { id: 'c0', type: 'num', q: <>Calculez le <b>score z</b> = |n₁ − n₂| / √(u₁² + u₂²) (2 chiffres significatifs).</>, unite: '', vrai: z, tolRel: 0.05, csMin: 2,
+    aide: 'z = frac(∣n₁ − n₂∣|√(u₁² + u₂²)) : calculez l’écart, puis la racine de la somme des carrés des incertitudes.',
+    pieges: [[ecart, 'C’est l’écart seul : il faut le diviser par √(u₁² + u₂²).'], [ecart / (u1 + u2), 'Vous avez additionné les incertitudes : on additionne leurs carrés, puis on prend la racine.']],
+    expl: <>z = <Frac haut={<>|{FM.nbf(n1, 3)} − {FM.nbf(n2, 3)}|</>} bas={<>√({sg2(u1)}² + {sg2(u2)}²)</>} /> = <Frac haut={<>{FM.nbf(ecart, 3)}</>} bas={<>{FM.nbf(s, 4)}</>} /> = <b>{FM.nbf(z, 2)}</b>.</> };
+  const opts = ['Oui : z est inférieur ou égal à 2', 'Non : z est supérieur à 2'];
+  const q2 = { id: 'c1', type: 'qcm', q: <>Les deux résultats sont-ils <b>compatibles</b> ?</>, options: opts, bonne: ok ? 0 : 1,
+    aide: 'Convention : compatibles si z ≤ 2.',
+    expl: <>z = {FM.nbf(z, 2)} est {ok ? 'inférieur ou égal' : 'supérieur'} à 2 : {ok ? 'l’écart s’explique par les incertitudes, les résultats sont compatibles' : 'l’écart est trop grand devant les incertitudes, les résultats ne sont pas compatibles (suspecter une erreur systématique)'}.</> };
+  const q3 = { id: 'c2', type: 'num', q: <>Quel <b>écart maximal</b> |n₁ − n₂| serait encore compatible avec ces incertitudes (z = 2) ? (2 chiffres significatifs)</>, unite: '', vrai: emax, tolRel: 0.05, csMin: 2,
+    aide: 'À la limite, z = 2 : |n₁ − n₂| = 2 √(u₁² + u₂²).',
+    pieges: [[s, 'Il manque le facteur 2 : à la limite z = 2.'], [2 * (u1 + u2), 'Vous avez additionné les incertitudes : utilisez la racine de la somme des carrés.']],
+    expl: <>|n₁ − n₂|<sub>max</sub> = 2 √({sg2(u1)}² + {sg2(u2)}²) = <b>{sg2(emax)}</b>.</> };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['z = frac(∣n₁ − n₂∣|√(u₁² + u₂²)) ; compatibles si z ≤ 2 (convention).', 'Un écart plus grand que 2 fois √(u₁² + u₂²) est significatif : chercher une erreur systématique.'] };
 }
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
@@ -7668,6 +7711,8 @@ export const FAMILLES = [
   { id: 'oem-indice', groupe: 'Formules', titre: 'Milieu transparent : célérité, longueur d’onde et fréquence (terminale STL)', gen: genOemIndice, domaine: 'Spectre électromagnétique et rayonnement' },
   { id: 'rfl-refraction', groupe: 'Formules', titre: 'Réfraction : angle de réfraction et angle de réfraction limite (terminale STL)', gen: genRflRefraction, domaine: 'Réflexion totale et angle limite' },
   { id: 'rfl-totale', groupe: 'Formules', titre: 'Réflexion totale : angle limite et indice limite du second milieu (terminale STL)', gen: genRflTotale, domaine: 'Réflexion totale et angle limite' },
+  { id: 'ind-refraction', groupe: 'Formules', titre: 'Indice par réfraction : valeur, incertitude de lecture et incertitude sur n (terminale STL)', gen: genIndRefraction, domaine: 'Mesure d’un indice de réfraction et incertitude' },
+  { id: 'ind-compat', groupe: 'Formules', titre: 'Deux mesures d’un indice : score z et compatibilité (terminale STL)', gen: genIndCompat, domaine: 'Mesure d’un indice de réfraction et incertitude' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },
   { id: 'osr-propre', groupe: 'Formules', titre: 'Fréquence de résonance d’un oscillateur peu amorti et largeur de bande (terminale STL)', gen: genOsrPropre, domaine: 'Oscillations forcées et résonance' },

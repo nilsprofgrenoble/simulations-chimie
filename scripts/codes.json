@@ -3361,5 +3361,17 @@
  "77:plausible:rfl-val-arcsin": "VAL850",
  "77:plausible:rfl-val-snell": "VAL851",
  "36:rfl-refraction": "REA276",
- "36:rfl-totale": "REA277"
+ "36:rfl-totale": "REA277",
+ "34:ind-sapp-refraction.0": "SAPP763",
+ "34:ind-sapp-refraction.1": "SAPP764",
+ "34:ind-sapp-limite.0": "SAPP765",
+ "34:ind-sapp-limite.1": "SAPP766",
+ "37:prevoir:ind-ana-incidence": "ANA1474",
+ "37:prevoir:ind-ana-demi": "ANA1475",
+ "37:prevoir:ind-ana-systematique": "ANA1476",
+ "37:prevoir:ind-ana-z": "ANA1477",
+ "77:plausible:ind-val-inverse": "VAL852",
+ "77:plausible:ind-val-incertitude": "VAL853",
+ "36:ind-refraction": "REA278",
+ "36:ind-compat": "REA279"
 }
