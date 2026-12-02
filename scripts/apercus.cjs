@@ -25,6 +25,7 @@ const CONFIG = {
   344: { svg: 'Une lampe envoie', curseurN: 1 },
   345: { svg: 'Coupe d’un point', curseurN: 1 },
   348: { svg: 'Un laser éclaire un disque', curseurN: 0 },
+  350: { svg: 'Un électrolyseur', curseurN: 0 },
   347: { svg: 'Un objectif focalise un laser', curseurN: 0 },
   346: { svg: 'Coupe d’une piste de disque', curseurN: 0 },
   341: { svg: 'Un objet devant un miroir sphérique concave', curseurN: 0, sansExploration: false },

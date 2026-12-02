@@ -3529,5 +3529,17 @@
  "77:plausible:pas-val-pas": "VAL878",
  "77:plausible:pas-val-tangente": "VAL879",
  "36:pas-angle": "REA304",
- "36:pas-mesure": "REA305"
+ "36:pas-mesure": "REA305",
+ "34:elt-sapp-seuil.0": "SAPP819",
+ "34:elt-sapp-seuil.1": "SAPP820",
+ "34:elt-sapp-gaz.0": "SAPP821",
+ "34:elt-sapp-gaz.1": "SAPP822",
+ "37:prevoir:elt-ana-forcee": "ANA1530",
+ "37:prevoir:elt-ana-electrodes": "ANA1531",
+ "37:prevoir:elt-ana-seuil": "ANA1532",
+ "37:prevoir:elt-ana-gaz": "ANA1533",
+ "77:plausible:elt-val-polarite": "VAL880",
+ "77:plausible:elt-val-seuil": "VAL881",
+ "36:elt-seuil": "REA306",
+ "36:elt-gaz": "REA307"
 }
