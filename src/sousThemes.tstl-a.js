@@ -409,6 +409,14 @@ export default {
     { id: 'vproc-choix', nom: 'Choisir un procédé selon ses impacts', capacite: 'Appliquer les principes de la chimie verte pour choisir parmi différents procédés de synthèse ou d’analyse (impacts environnemental, économique et social).',
       refs: ['37:prevoir:vproc-ana-hierarchie', '37:prevoir:vproc-ana-petit', '37:prevoir:vproc-ana-sale', '37:prevoir:vproc-ana-analyse', '77:plausible:vproc-val-co2', '77:plausible:vproc-val-toujours', '77:plausible:vproc-val-spectro', '34:vproc-sapp-solvant', '34:vproc-sapp-analyse'] },
   ],
+  'stl1-instruments': [
+    { id: 'eta1-principe', nom: 'Étalonner avec des étalons', capacite: 'Mettre en œuvre une mesure par étalonnage : étalons de valeur connue, relation entre la sortie et l’entrée, mesure à l’équilibre.',
+      refs: ['37:prevoir:eta1-ana-etalon', '37:prevoir:eta1-ana-plusieurs', '37:prevoir:eta1-ana-equilibre'] },
+    { id: 'eta1-courbe', nom: 'Tracer et exploiter une courbe d’étalonnage', capacite: 'Tracer et exploiter une courbe d’étalonnage ; valider l’étalonnage en comparant les écarts aux étalons à l’incertitude-type.',
+      refs: ['77:plausible:eta1-val-inverse', '77:plausible:eta1-val-valide', '34:eta1-sapp-ph', '34:eta1-sapp-ecart', '36:eta1-calcul'] },
+    { id: 'eta1-gamme', nom: 'Vérifier que la gamme d’étalonnage est adaptée', capacite: 'Vérifier que le choix de la gamme d’étalonnage est adapté à la mesure réalisée.',
+      refs: ['37:prevoir:eta1-ana-gamme', '77:plausible:eta1-val-extrapol'] },
+  ],
   'stl1-chaine-mesure': [
     { id: 'capt-entree-sortie', nom: 'Grandeurs d’entrée et de sortie d’un capteur', capacite: 'Identifier les grandeurs d’entrée et de sortie d’un capteur.',
       refs: ['37:prevoir:capt-ana-entree'] },

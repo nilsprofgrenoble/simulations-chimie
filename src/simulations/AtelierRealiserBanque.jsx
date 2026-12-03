@@ -2608,6 +2608,30 @@ function genAmpDecalage() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Us = A × Ue + Vdc : la tension continue décale tout le signal.', 'Pour que tout le signal tienne dans la plage, Vdc − A × Ue,max ≥ 0 et Vdc + A × Ue,max ≤ 5 V.'] };
 }
+// Sim 373 (1STL) : étalonnage d'un pH-mètre avec trois tampons : pH d'un échantillon par le modèle, écart à un étalon, incertitude-type sur le pH
+function genEta1Calcul() {
+  const a = tire([-55.0, -56.0, -57.0, -58.0]), b = tire([395, 400, 405, 410]);
+  const d7 = tire([-9, -7, 7, 9]), u7 = Math.round(a * 7 + b + d7);
+  let ph; do { ph = Math.round((4.3 + Math.random() * 5.4) * 10) / 10; } while (Math.abs(ph - 7) < 0.4);
+  const u = Math.round(a * ph + b), uU = tire([1, 2]);
+  const phc = (u - b) / a, ph7 = (u7 - b) / a, er = Math.abs(7 - ph7), uph = uU / Math.abs(a);
+  const g2 = v => FM.nbf(v, 2), g0 = v => FM.nbf(v, 0);
+  const intro = `Un pH-mètre est étalonné avec trois solutions tampons de pH 4,00 ; 7,00 et 10,00. Le tableur modélise la tension de l’électrode par U = a × pH + b, avec a = ${g0(a)}${NB}mV par unité de pH et b = ${b}${NB}mV. Pour le tampon de pH 7,00, la tension notée était ${g0(u7)}${NB}mV. Dans un échantillon, l’électrode délivre U = ${g0(u)}${NB}mV, avec une incertitude-type u(U) = ${uU}${NB}mV.`;
+  const q1 = { id: 'e0', type: 'num', q: <>Quel est le <b>pH de l’échantillon</b> d’après le modèle ?</>, unite: '', vrai: phc, tolRel: 0.02, csMin: 2,
+    aide: <>pH = <Frac haut={<>U − b</>} bas={<>a</>} /> (a est négatif : le pH augmente quand U diminue).</>,
+    pieges: [[u / a, 'Vous avez oublié l’ordonnée à l’origine b : pH = frac(U − b|a).'], [(u + b) / a, 'Erreur de signe : on retranche b à U.']],
+    expl: <>pH = <Frac haut={<>{g0(u)} − {b}</>} bas={<>{g0(a)}</>} /> = <b>{g2(phc)}</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: <>Quel <b>écart</b> ER le modèle donne-t-il pour le tampon de pH 7,00 ?</>, unite: '', vrai: er, tolRel: 0.08, csMin: 1,
+    aide: <>pH calculé = <Frac haut={<>U₇ − b</>} bas={<>a</>} />, puis ER = |7,00 − pH calculé|.</>,
+    pieges: [[ph7, 'C’est le pH calculé pour le tampon : il faut encore faire la différence avec 7,00.'], [Math.abs(d7), 'Vous avez donné l’écart en millivolts : il faut l’exprimer en unités de pH.']],
+    expl: <>pH calculé = <Frac haut={<>{g0(u7)} − {b}</>} bas={<>{g0(a)}</>} /> = {g2(ph7)} ; ER = |7,00 − {g2(ph7)}| = <b>{g2(er)}</b>.</> };
+  const q3 = { id: 'e2', type: 'num', q: <>Quelle est l’<b>incertitude-type u(pH)</b> due à la mesure de tension ?</>, unite: '', vrai: uph, tolRel: 0.06, csMin: 2,
+    aide: <>u(pH) = <Frac haut={<>u(U)</>} bas={<>|a|</>} /> (sensibilité en valeur absolue).</>,
+    pieges: [[uU * Math.abs(a), 'Vous avez multiplié : il faut diviser u(U) par la sensibilité.'], [-uph, 'Une incertitude-type est toujours positive : prenez la valeur absolue de a.']],
+    expl: <>u(pH) = <Frac haut={<>{uU}</>} bas={<>{g0(Math.abs(a))}</>} /> = <b>{FM.nbf(uph, 3)}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Modèle de l’étalonnage : U = a × pH + b ; pour une mesure, pH = frac(U − b|a).', 'On valide l’étalonnage en comparant les écarts aux tampons à l’incertitude-type.', 'u(pH) = frac(u(U)|sensibilité), avec la sensibilité en valeur absolue.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -8531,6 +8555,7 @@ export const FAMILLES = [
   { id: 'amp-gain', groupe: 'Formules', titre: 'Amplificateur : tension de sortie et plage du CAN (terminale STL)', gen: genAmpGain, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
+  { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },
   { id: 'biot-ee', groupe: 'Formules', titre: 'Mélange d’énantiomères : excès énantiomérique et pouvoir rotatoire (terminale STL)', gen: genBiotEE, domaine: 'Pouvoir rotatoire et loi de Biot' },
   { id: 'meso-formelle', groupe: 'Formules', titre: 'Charge formelle et octet d’un atome dans une écriture de Lewis (terminale STL)', gen: genMesoFormelle, domaine: 'Mésomérie' },

@@ -309,6 +309,7 @@ const SimulationDechets = paresseux(() => import("./simulations/Dechets"), "Simu
 const SimulationProcede = paresseux(() => import("./simulations/Procede"), "SimulationProcede");
 const SimulationExtractionSolv = paresseux(() => import("./simulations/ExtractionSolv"), "SimulationExtractionSolv");
 const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "SimulationCapteur");
+const SimulationHygro = paresseux(() => import("./simulations/Hygro"), "SimulationHygro");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
 const SimulationRecrist = paresseux(() => import("./simulations/Recrist"), "SimulationRecrist");
 const SimulationCcmPur = paresseux(() => import("./simulations/CcmPur"), "SimulationCcmPur");
@@ -833,6 +834,7 @@ const SIMULATIONS = [
   { id:376, label:"Loi de vitesse : ordre 0, ordre 1 et temps de demi-réaction", niveau:"TSTL", icon:"⏱️", color:"#0369a1", component: SimulationLoiVitesse },
   { id:377, label:"Suivi cinétique : déterminer l’ordre et la constante de vitesse", niveau:"TSTL", icon:"📉", color:"#1d4ed8", component: SimulationSuiviCinetique },
   { id:372, label:"Mesurer avec un capteur : caractéristique et sensibilité", niveau:"1STL", icon:"🌡️", color:"#0369a1", component: SimulationCapteur },
+  { id:373, label:"Étalonner un capteur : courbe d’étalonnage et gamme adaptée", niveau:"1STL", icon:"🎯", color:"#0369a1", component: SimulationHygro },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
