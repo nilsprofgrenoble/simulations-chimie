@@ -181,3 +181,4 @@
 .tb-cc-i { position: relative; z-index: 1; background: transparent !important; color: transparent !important; caret-color: #0f172a; }
 .tb-cc-cel > input.tb-cc-i { position: absolute; }
 .tb-cc-i::selection { background: rgba(26, 122, 191, .28); color: transparent; }
+.tb-graph-outils button.tb-actif { background: #15803d; color: #fff; border-color: #15803d; outline: none; }

@@ -6,6 +6,7 @@ import {
   versCSV, versTexteTableur, echelle,
 } from "./grapheurModele";
 import { imprimerPage, enteteImpression, tableHtml, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
+import { methodeTangentes, ecartPenteB } from "../methodeTangentes.js";
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, MIN_POINTS, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -79,7 +80,30 @@ function Marque({ forme, x, y, couleur, plein = true, r = 4 }) {
   return <circle cx={x} cy={y} r={r} fill={f} stroke={st} strokeWidth={sw}/>;
 }
 
-export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe }) {
+// Panneau de la méthode des tangentes (partagé avec le tableur)
+export function PanneauTangentes({ tgs, ecartB, cx, cy, logs, onRecommencer }) {
+  const NB = '\u00A0';
+  return <div className="gr-lecture-outil" aria-live="polite" data-panneau-tangentes="1">
+    {logs ? 'Les tangentes ne sont pas tracées en échelle logarithmique : décochez « en log ».'
+      : !tgs ? 'Étape 1 : touchez un point de la courbe, d’un côté du saut de ' + cy.nom + ' : la tangente en ce point est tracée.'
+      : !tgs.B ? <>Étape 2 : touchez maintenant un point de l’autre côté du saut. La deuxième tangente sera <b>parallèle</b> à la première (pente{NB}={NB}{ecrire(tgs.p, 4)}).</>
+      : <>
+        <div>Les deux tangentes (violettes) sont parallèles. La droite verte pointillée est à égale distance des deux.</div>
+        {tgs.eq ? <div className="gr-mesure" data-resultat-tangentes="1"><b>{cx.nom}<sub>éq</sub>{NB}={NB}{ecrire(tgs.eq.x, 4)}{cx.unite ? NB + cx.unite : ''}</b> ; {cy.nom}{NB}={NB}{ecrire(tgs.eq.y, 4)}{cy.unite ? NB + cy.unite : ''}</div>
+          : <div className="gr-avert">⚠ La droite verte ne coupe pas la courbe entre les deux points : choisissez deux points de part et d’autre du saut.</div>}
+        {ecartB != null && ecartB > 0.35 && <div className="gr-avert" data-avert-tangentes="1">⚠ La deuxième tangente ne semble pas toucher la courbe : en B, la courbe a une pente différente. Touchez un autre point de ce côté, jusqu’à ce que la droite violette effleure la courbe.</div>}
+        <div className="gr-note">Un nouveau toucher déplace le point B.</div>
+        <details className="gr-hyp"><summary>Hypothèses de la méthode</summary><ul className="gr-note">
+          <li>C’est une méthode graphique : le résultat dépend du choix des points A et B. Pour estimer l’incertitude, refaites la construction avec d’autres points.</li>
+          <li>La pente de la première tangente est calculée avec le point touché et ses deux voisins : elle est sensible au bruit de mesure.</li>
+          <li>On suppose la courbe à peu près symétrique de part et d’autre de l’équivalence ; sinon la droite verte coupe la courbe à côté du vrai point d’équivalence.</li>
+          <li>L’équivalence est lue sur la ligne brisée qui joint les points de mesure (interpolation linéaire entre deux points voisins).</li></ul></details>
+      </>}
+    {tgs && <div><button onClick={onRecommencer} style={stylePetitBouton(false, GRIS)}>↺ Recommencer</button></div>}
+  </div>;
+}
+
+export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, tgs, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe }) {
   const ref = useRef(null);
   const W = largeur || W0, H = hauteur || H0;   // dimensions : par défaut celles du grapheur ; le tableur passe la taille réelle (écritures de taille fixe)
   const logG = !!logy;                                     // l'échelle logarithmique en y ne concerne que l'axe de gauche
@@ -131,7 +155,7 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
   // courbes lissées (calculées une fois, pour le tracé et pour « suivre la courbe »)
   const lisses = courbes.map((c, k) => (c.mode === 'lissee' ? courbeLissee(idxs[k].map(i => c.s.x[i]), idxs[k].map(i => c.s.y[i])) : null));
 
-  const actif = outil && (gid === 0 || outil === 'reticule' || outil === 'bornes');
+  const actif = outil && (gid === 0 || outil === 'reticule' || outil === 'bornes' || outil === 'tangentes');
   const lire = ev => {
     const el = ref.current; if (!el) return null;
     const r = el.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W, vy = (ev.clientY - r.top) / r.height * H;
@@ -206,6 +230,16 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
         <text x={px(inter.x) + 10} y={H - MB - 8} fontSize="11" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{inter.texte}</text></g>}
       {tang && principale && !logx && !logG && <line x1={px(xmin)} y1={borne(pyG(tang.y0 + tang.pente * (xmin - tang.x0)))} x2={px(xmax)} y2={borne(pyG(tang.y0 + tang.pente * (xmax - tang.x0)))}
         stroke={VIOLET} strokeWidth="2" strokeDasharray="6 4" clipPath={`url(#gr-zone-${gid})`}/>}
+      {tgs && principale && !logx && !logG && <g data-methode-tangentes="1">
+        {[[tgs.b1, '#7c3aed'], [tgs.b2, '#7c3aed'], [tgs.b, '#16a34a']].filter(([b]) => b != null).map(([b, c], k) =>
+          <line key={k} x1={px(xmin)} y1={borne(pyG(tgs.p * xmin + b))} x2={px(xmax)} y2={borne(pyG(tgs.p * xmax + b))} stroke={c} strokeWidth={k === 2 ? 2 : 1.8} strokeDasharray={k === 2 ? '2 4' : '6 4'} clipPath={`url(#gr-zone-${gid})`}/>)}
+        <circle cx={px(tgs.A.x)} cy={pyG(tgs.A.y)} r="6" fill="none" stroke="#7c3aed" strokeWidth="2.5"/>
+        {tgs.B && <circle cx={px(tgs.B.x)} cy={pyG(tgs.B.y)} r="6" fill="none" stroke="#7c3aed" strokeWidth="2.5"/>}
+        {tgs.eq && <g data-eq-tangentes="1">
+          <line x1={px(tgs.eq.x)} x2={px(tgs.eq.x)} y1={pyG(tgs.eq.y)} y2={H - MB} stroke="#16a34a" strokeWidth="1.8" strokeDasharray="4 4"/>
+          <circle cx={px(tgs.eq.x)} cy={pyG(tgs.eq.y)} r="6" fill="white" fillOpacity="0.7" stroke="#16a34a" strokeWidth="2.4"/>
+          <text x={px(tgs.eq.x) + 9} y={H - MB - 8} fontSize="11" fontWeight="800" fill="#166534" stroke="white" strokeWidth="3" paintOrder="stroke">{`${principale.cx ? principale.cx.nom : 'x'}éq = ${ecrire(tgs.eq.x, 4)}`}</text></g>}
+      </g>}
       {tang && principale && <circle cx={px(tang.x0)} cy={pyG(tang.y0)} r="6" fill="none" stroke={VIOLET} strokeWidth="2.5"/>}
       {lecture && principale && isFinite(lecture.y0) && lecture.y0 >= ay.inv(ay.lo) && lecture.y0 <= ay.inv(ay.hi) && <g>
         <line x1={ML} x2={lecture.x0 != null ? px(lecture.x0) : W - MRd} y1={pyG(lecture.y0)} y2={pyG(lecture.y0)} stroke={VERT} strokeWidth="1.8" strokeDasharray="5 4"/>
@@ -645,7 +679,7 @@ export function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, c
 export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null }) {
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const [outil, setOutil] = useState(null);
-  const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
+  const [tgBrut, setTg] = useState(null), [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
   const [aimant, setAimant] = useState(true), [noteRapport, setNoteRapport] = useState('');
   const [onglet, setOnglet] = useState('resultat');
   const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true }), [plein, setPlein] = useState(false), [manuel, setManuel] = useState(false);
@@ -687,6 +721,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   // le réticule et la tangente n'ont de sens que pour les axes et le modèle avec lesquels ils ont été posés
   const cle = `${ix}|${iy}|${id}|${!!etat.logx}|${!!etat.logy}`;
   const ret = retBrut && retBrut.cle === cle ? retBrut : null, tang = tangBrut && tangBrut.cle === cle ? tangBrut : null;
+  const tgs = tgBrut && tgBrut.cle === cle ? methodeTangentes(s.x, s.y, tgBrut.iA, tgBrut.iB) : null, ecartB = ecartPenteB(tgs);
 
   // courbes : la principale (porte le modèle) et celles que l'on a ajoutées ; chacune sur un axe de gauche ou de droite, ou dans un graphique en dessous
   const modeP = etat.modeP || 'nuage', ptsP = etat.ptsP ?? true;
@@ -720,6 +755,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
       const base = r && r.cle === cle && r.graphe === pt.graphe ? r : null;
       return !base || base.B ? { cle, graphe: pt.graphe, A: pt, B: null } : { ...base, B: pt };
     });
+    else if (outil === 'tangentes' && pt.graphe === 0 && pt.i != null) setTg(b => (b && b.cle === cle && b.iB == null && b.iA !== pt.i ? { ...b, iB: pt.i } : b && b.cle === cle && b.iB != null ? { ...b, iB: pt.i } : { cle, iA: pt.i, iB: null }));
     else if (outil === 'tangente' && pt.graphe === 0) {
       if (m) { const p = penteFonction(m.f, pt.x, (Math.max(...s.x) - Math.min(...s.x)) * 1e-4); if (p != null) setTang({ cle, x0: pt.x, y0: m.f(pt.x), pente: p, source: 'modèle' }); }
       else if (pt.i != null) { const p = penteLocale(s.x, s.y, pt.i); if (p != null) setTang({ cle, x0: s.x[pt.i], y0: s.y[pt.i], pente: p, source: 'points' }); }
@@ -736,7 +772,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const majSup = (k, patch) => maj(e => ({ sup: (e.sup || []).map((x, j) => (j === k ? { ...x, ...patch } : x)) }));
   const ajouterModele = () => maj(e => ((e.sup || []).length >= NB_MODELES_SUP ? {} : { sup: [...(e.sup || []), { modele: 'affine', bmin: '', bmax: '' }], modelOuvert: true }));
   const retirerModele = k => { if (cibleBornes === k) { setOutil(null); setCibleBornes(null); } maj(e => ({ sup: (e.sup || []).filter((_, j) => j !== k), iA: undefined, iB: undefined })); };
-  const choisirOutil = o => { setOutil(prev => (prev === o ? null : o)); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null); };
+  const choisirOutil = o => { setOutil(prev => (prev === o ? null : o)); setTg(null); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null); };
 
   const lignesCompletes = lignes.map((_, i) => colonnes.map((_c, j) => (Number.isFinite(valeurs[j][i]) ? String(valeurs[j][i]) : '')));
   // Page à imprimer : graphique(s), résultats affichés (modèles, intersection), tableau de mesures
@@ -925,12 +961,13 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
             <div className="gr-graphes">
               {graphes.map((cs, g) => <Graphique key={g} gid={g} courbes={cs} modele={g === 0 ? m : null} bornes={g === 0 ? { lo: plage.lo, hi: plage.hi, active: plage.active, dedans: dedansUnion } : null}
                 supModeles={g === 0 ? supDessin : null} inter={g === 0 ? interDessin : null}
-                logx={!!etat.logx} logy={g === 0 && !!etat.logy} xVals={xVals} outil={outil} aimant={aimant} ret={ret} survol={survol} tang={g === 0 ? tang : null}
+                logx={!!etat.logx} logy={g === 0 && !!etat.logy} xVals={xVals} outil={outil} aimant={aimant} ret={ret} survol={survol} tang={g === 0 ? tang : null} tgs={g === 0 ? tgs : null}
                 lecture={g === 0 && lec ? { y0: yEch, x0: lec.x0 } : null} onPoser={poser} onSurvol={setSurvol}/>)}
             </div>
             <div className="gr-barre-outils">
               <button onClick={() => choisirOutil('reticule')} aria-pressed={outil === 'reticule'} style={stylePetitBouton(outil === 'reticule', GRIS)}><Pic n="target"/> Réticule</button>
               <button onClick={() => choisirOutil('tangente')} aria-pressed={outil === 'tangente'} style={stylePetitBouton(outil === 'tangente', VIOLET)}>⟋ Tangente</button>
+              <button onClick={() => choisirOutil('tangentes')} aria-pressed={outil === 'tangentes'} data-outil-tangentes style={stylePetitBouton(outil === 'tangentes', VERT)} title="Méthode des tangentes pour trouver le point d’équivalence d’un titrage pH-métrique">⟋⟋ Méthode des tangentes</button>
               <label className="gr-case"><input type="checkbox" checked={!!etat.logx} onChange={ev => maj(() => ({ logx: ev.target.checked }))}/> x en log</label>
               <label className="gr-case"><input type="checkbox" checked={!!etat.logy} onChange={ev => maj(() => ({ logy: ev.target.checked }))}/> y en log</label>
               {outil === 'reticule' && <label className="gr-case"><input type="checkbox" checked={aimant} onChange={ev => setAimant(ev.target.checked)}/> suivre la courbe</label>}
@@ -950,6 +987,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                   <div className="gr-note">Un nouveau clic recommence une mesure.</div>
                 </>}
             </div>}
+            {outil === 'tangentes' && <PanneauTangentes tgs={tgs} ecartB={ecartB} cx={cx} cy={cy} logs={!!(etat.logx || etat.logy)} onRecommencer={() => setTg(null)}/>}
             {outil === 'tangente' && <div className="gr-lecture-outil" aria-live="polite">{(etat.logx || etat.logy)
               ? 'La tangente n’est pas tracée en échelle logarithmique : décochez « en log ».'
               : tang ? <>Tangente en {cx.nom}{NBSP}={NBSP}{ecrire(tang.x0, 4)} : pente{NBSP}={NBSP}{ecrire(tang.pente, 4)}{unitePente ? NBSP + unitePente : ''} <span className="gr-note">({tang.source === 'modèle' ? 'dérivée du modèle' : 'calculée avec le point et ses deux voisins'})</span></>
