@@ -4,6 +4,7 @@ import * as M_TYR from './typeReactionModele.js';
 import * as M_ALC from './alcoolsModele.js';
 import * as M_ACI from './aciditeModele.js';
 import * as M_ETQ from './etiquetteModele.js';
+import * as M_FDS from './fdsModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
@@ -3745,6 +3746,37 @@ function genEtqTri() {
     pieges: [[ks.reduce((t, k) => t + M_ETQ.PRODUITS[k].pictos.length, 0), 'Vous avez compté tous les pictogrammes, y compris les répétitions.']], expl: <>En comptant chaque symbole une seule fois : <b>{a3}</b>.</> };
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Un pictogramme = un danger ; un même produit peut en porter plusieurs.', 'P280 : gants, vêtements de protection, protection des yeux ou du visage.'] };
+}
+function genFdsVlep() {
+  const k = tire(M_FDS.VLEP_PRODUITS), [ppm8, mg8] = M_FDS.FDS[k].vlep.h8, [ppmC, mgC] = M_FDS.FDS[k].vlep.ct, f = tire([0.4, 0.5, 0.8, 1.25, 1.5, 2]);
+  const c = Math.round(mg8 * f * 10) / 10, pct = Math.round(c / mg8 * 1000) / 10, pp = Math.round(c * ppm8 / mg8 * 10) / 10, depasse = c > mg8;
+  const intro = `La FDS du ${M_FDS.nomF(k).toLowerCase()} donne, en rubrique 8, une VLEP sur 8 heures de ${ppm8}${NB}ppm (${mg8}${NB}mg/m³) et une VLEP à court terme de ${M_FDS.fmt(ppmC)}${NB}ppm (${M_FDS.fmt(mgC)}${NB}mg/m³). Dans un atelier, la concentration moyenne mesurée sur une journée de 8 heures est de ${String(c).replace('.', ',')}${NB}mg/m³.`;
+  const q1 = { id: 'v0', type: 'num', q: <>Quel pourcentage de la VLEP sur 8 heures la mesure représente-t-elle ?</>, unite: '%', vrai: pct, tolRel: 0.02, csMin: 2, aide: 'Comparez deux valeurs de même unité : la mesure en mg/m³ et la VLEP 8 h en mg/m³.',
+    pieges: [[Math.round(c / ppm8 * 1000) / 10, 'Vous avez comparé des mg/m³ à des ppm : utilisez la VLEP exprimée en mg/m³.'], [Math.round(c / mgC * 1000) / 10, 'Vous avez utilisé la limite à court terme : une moyenne sur 8 heures se compare à la VLEP 8 h.']], expl: <>Pourcentage = {String(c).replace('.', ',')} ÷ {mg8} × 100 = <b>{String(pct).replace('.', ',')} %</b>.</> };
+  const q2 = { id: 'v1', type: 'num', q: <>Exprimez la concentration mesurée en <b>ppm</b>, en utilisant les deux écritures de la VLEP 8 h données par la fiche.</>, unite: 'ppm', vrai: pp, tolRel: 0.02, csMin: 2, aide: 'La même limite s’écrit en ppm et en mg/m³ : les deux unités sont proportionnelles.',
+    pieges: [[c, 'Vous avez gardé la valeur en mg/m³ : il faut la convertir en ppm.']], expl: <>{ppm8} ppm correspondent à {mg8} mg/m³ : {String(c).replace('.', ',')} mg/m³ valent <b>{String(pp).replace('.', ',')} ppm</b>.</> };
+  const ops = depasse ? ['la VLEP 8 h est dépassée : il faut mieux ventiler ou travailler sous hotte', 'la VLEP 8 h est respectée, car la mesure est inférieure à la limite à court terme', 'la VLEP 8 h est respectée, car la valeur en mg/m³ dépasse celle en ppm'] : ['la VLEP 8 h est respectée', 'la VLEP 8 h est dépassée, car la mesure en mg/m³ est supérieure au nombre de ppm de la limite', 'on ne peut pas conclure : il faudrait la DL50'];
+  const ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'v2', type: 'qcm', q: <>Que conclure pour la moyenne sur 8 heures ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Comparez la mesure à la VLEP 8 h exprimée dans la même unité.', expl: <>{ops[0][0].toUpperCase() + ops[0].slice(1)}.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['VLEP 8 h : on compare une moyenne sur 8 heures, dans la même unité.', 'ppm et mg/m³ : même limite, deux unités proportionnelles.'] };
+}
+function genFdsDose() {
+  const [a, b] = [...M_FDS.COMPARABLES].sort(() => Math.random() - 0.5).slice(0, 2), m = tire([200, 250, 300, 350, 20, 25]), N = tire([5, 8, 10]);
+  const unite = m < 100 ? 'souris' : 'rat';
+  const D = M_FDS.FDS[a].dl50, Db = M_FDS.FDS[b].dl50, dose = Math.round(D * m / 1000 * 100) / 100, doseB = Math.round(Db * m / 1000 * 100) / 100, tot = Math.round(N * D * m / 1000 * 100) / 100;
+  const nbs = x => String(x).replace('.', ',');
+  const intro = `Les rubriques 11 de deux FDS donnent une toxicité par ingestion chez le ${unite} : DL50 = ${M_FDS.fmt(D)}${NB}mg/kg pour le ${M_FDS.nomF(a).toLowerCase()} et DL50 = ${M_FDS.fmt(Db)}${NB}mg/kg pour le ${M_FDS.nomF(b).toLowerCase()}. Un lot de ${N} ${unite}s pèsent chacun ${m}${NB}g.`;
+  const q1 = { id: 'd0', type: 'num', q: <>Quelle masse de <b>{M_FDS.nomF(a).toLowerCase()}</b> correspond à la DL50 pour un seul animal ?</>, unite: 'mg', vrai: dose, tolRel: 0.02, csMin: 2, aide: 'DL50 en mg par kg : convertissez d’abord la masse de l’animal en kilogrammes.',
+    pieges: [[Math.round(D * m * 100) / 100, 'Vous avez oublié de convertir la masse de l’animal en kilogrammes (÷ 1 000).'], [Math.round(D / m * 100) / 100, 'Vous avez divisé au lieu de multiplier : la masse de produit est proportionnelle à celle de l’animal.']], expl: <>m = {m} g = {nbs(m / 1000)} kg ; masse = {M_FDS.fmt(D)} × {nbs(m / 1000)} = <b>{nbs(dose)} mg</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle masse de <b>{M_FDS.nomF(a).toLowerCase()}</b> faut-il en tout pour atteindre la DL50 sur chacun des {N} animaux ?</>, unite: 'mg', vrai: tot, tolRel: 0.02, csMin: 2, aide: 'Multipliez la masse correspondant à un animal par le nombre d’animaux.',
+    pieges: [[dose, 'Vous avez donné la masse pour un seul animal.'], [Math.round(N * D * m * 100) / 100, 'Vous avez oublié de convertir la masse de l’animal en kilogrammes.']], expl: <>{N} × {nbs(dose)} = <b>{nbs(tot)} mg</b>.</> };
+  const plus = D < Db ? a : b, moins = D < Db ? b : a;
+  const ops = [`le ${M_FDS.nomF(plus).toLowerCase()}, car il suffit d’une plus petite masse (${nbs(Math.min(dose, doseB))} mg contre ${nbs(Math.max(dose, doseB))} mg)`, `le ${M_FDS.nomF(moins).toLowerCase()}, car sa DL50 est la plus grande`, 'les deux sont aussi toxiques, car l’animal est le même'];
+  const ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
+  const q3 = { id: 'd2', type: 'qcm', q: <>Lequel des deux produits est le plus toxique par ingestion ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'À animal identique, la plus petite masse qui suffit désigne le produit le plus toxique.', expl: <>{ops[0][0].toUpperCase() + ops[0].slice(1)}.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2, q3], retenir: ['DL50 en mg/kg : la masse de produit est proportionnelle à la masse de l’animal.', 'Plus la DL50 est petite, plus le produit est toxique.'] };
 }
 function genEtqArmoires() {
   const oxy = Math.random() < 0.5;
@@ -8455,6 +8487,8 @@ export const FAMILLES = [
   { id: 'alc-masse', groupe: 'Formules', titre: 'Déshydratation d’un alcool : masse d’alcène et rendement (première STL)', gen: genAlcMasse, domaine: 'Réactivité des alcools' },
   { id: 'aci-soude', groupe: 'Formules', titre: 'Neutraliser un acide carboxylique : quantité et volume de base (première STL)', gen: genAciSoude, domaine: 'Hydrogène labile et acidité' },
   { id: 'etq-tri', groupe: 'Formules', titre: 'Étiquettes de six flacons : compter pictogrammes et gants (première STL)', gen: genEtqTri, domaine: 'Lire une étiquette CLP' },
+  { id: 'fds-vlep', groupe: 'Formules', titre: 'Comparer une mesure d’air à la VLEP (première STL)', gen: genFdsVlep, domaine: 'La fiche de données de sécurité' },
+  { id: 'fds-dose', groupe: 'Formules', titre: 'DL50 : masse de produit pour un essai de toxicité (première STL)', gen: genFdsDose, domaine: 'La fiche de données de sécurité' },
   { id: 'etq-armoires', groupe: 'Formules', titre: 'Ranger cinq flacons : paires à séparer (première STL)', gen: genEtqArmoires, domaine: 'Lire une étiquette CLP' },
   { id: 'aci-ethanol', groupe: 'Formules', titre: 'Acide carboxylique et ion éthanolate : masse d’éthanol formé (première STL)', gen: genAciEthanol, domaine: 'Hydrogène labile et acidité' },
   { id: 'tyr-produit', groupe: 'Formules', titre: 'Hydrogénation : masse de produit et rendement (première STL)', gen: genTyrProduit, domaine: 'Quel type de réaction, et où ça réagit ?' },

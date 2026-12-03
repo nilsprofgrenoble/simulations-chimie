@@ -3613,5 +3613,19 @@
  "77:plausible:etq-val-picto": "VAL892",
  "77:plausible:etq-val-stock": "VAL893",
  "36:etq-tri": "REA318",
- "36:etq-armoires": "REA319"
+ "36:etq-armoires": "REA319",
+ "34:fds-sapp-vlep.0": "SAPP847",
+ "34:fds-sapp-vlep.1": "SAPP848",
+ "34:fds-sapp-dose.0": "SAPP849",
+ "34:fds-sapp-dose.1": "SAPP850",
+ "37:prevoir:fds-ana-rubrique": "ANA1558",
+ "37:prevoir:fds-ana-dl50": "ANA1559",
+ "37:prevoir:fds-ana-vlep": "ANA1560",
+ "37:prevoir:fds-ana-masse": "ANA1561",
+ "37:prevoir:fds-ana-eliminer": "ANA1562",
+ "77:plausible:fds-val-dl50": "VAL894",
+ "77:plausible:fds-val-vlep": "VAL895",
+ "77:plausible:fds-val-evier": "VAL896",
+ "36:fds-vlep": "REA320",
+ "36:fds-dose": "REA321"
 }

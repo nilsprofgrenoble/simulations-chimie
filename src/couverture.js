@@ -15,7 +15,7 @@
 //  chap = chapitre du menu qui la traite (si ok ou partiel), reste = ce qui manque (si partiel).
 //  Le BTS n'a pas de barre : son référentiel n'est pas décliné ici au même niveau de détail.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '2 décembre 2026';
+export const DATE_COUVERTURE = '3 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -150,7 +150,7 @@ export const COUVERTURE = [
   // Programme : annexe 4 (spe645annexe422). Les simulations déjà existantes d'autres niveaux ne sont pas comptées tant que Nils n'a pas validé leur adéquation à la première STL.
   { id: '1STL-SPCL', niveau: '1STL', label: 'SPCL', parties: [
     { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'avenir' },
-    { th: 'Chimie et développement durable', t: 'Sécurité : règles, EPI, pictogrammes, phrases H et P, FDS, règlement CLP', e: 'partiel', chap: 'stl1-securite', reste: 'fiche de données de sécurité et analyse d’un protocole (à venir)' },
+    { th: 'Chimie et développement durable', t: 'Sécurité : règles, EPI, pictogrammes, phrases H et P, FDS, règlement CLP', e: 'partiel', chap: 'stl1-securite', reste: 'analyse d’un protocole et équipements de protection (à venir)' },
     { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'partiel', chap: 'stl1-synthese-environnement', reste: 'recyclage et mode d’élimination d’une espèce chimique' },
     { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'avenir' },
     { th: 'Chimie et développement durable', t: 'Réactions de synthèse : types, sites nucléophiles et électrophiles, hydrogène labile, alcools', e: 'ok', chap: 'stl1-reactions-synthese' },
