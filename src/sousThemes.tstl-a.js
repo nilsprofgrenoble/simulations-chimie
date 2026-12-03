@@ -171,6 +171,16 @@ export default {
     { id: 'pile-duree', nom: 'Durée de fonctionnement et association en série', capacite: 'Calculer la durée de fonctionnement Δt = Q ÷ i d’une pile et prévoir l’effet de l’intensité ou d’une association en série.',
       refs: ['34:pilp-sapp-duree', '37:prevoir:pilp-ana-intensite', '77:plausible:pilp-val-duree'] },
   ],
+  'tstl-pcm-cinetique': [
+    { id: 'cin-loi', nom: 'Loi de vitesse, ordre et constante de vitesse', capacite: 'Relier la vitesse de disparition d’un réactif à sa concentration par une loi de vitesse d’ordre 0 ou 1 et donner l’unité de la constante de vitesse.',
+      refs: ['37:prevoir:loiv-ana-vitesse0', '37:prevoir:loiv-ana-unite'] },
+    { id: 'cin-ordre0', nom: 'Loi d’évolution d’ordre 0', capacite: 'Établir la loi d’évolution [A] = [A]₀ − k t de la concentration d’un réactif pour une réaction d’ordre 0.',
+      refs: ['34:loiv-sapp-ordre0', '36:loiv-ordre0'] },
+    { id: 'cin-ordre1', nom: 'Loi d’évolution d’ordre 1', capacite: 'Établir la loi d’évolution [A] = [A]₀ e^(−k t) de la concentration d’un réactif pour une réaction d’ordre 1.',
+      refs: ['37:prevoir:loiv-ana-courbe1', '77:plausible:loiv-val-conc1', '34:loiv-sapp-ordre1', '36:loiv-ordre1'] },
+    { id: 'cin-demi', nom: 'Temps de demi-réaction', capacite: 'Déterminer le temps de demi-réaction d’une réaction d’ordre 0 ou 1, et prévoir l’effet de la concentration initiale.',
+      refs: ['37:prevoir:loiv-ana-demi0', '77:plausible:loiv-val-demi0'] },
+  ],
   'tstl-pcm-radioactivite': [
     { id: 'rad-types', nom: 'Types de radioactivité et équations de désintégration', capacite: 'Définir les radioactivités α, β⁻, β⁺ et l’émission γ, et écrire l’équation d’une réaction nucléaire avec les lois de conservation du nombre de nucléons et de la charge.',
       refs: ['37:prevoir:rpm-ana-type'] },

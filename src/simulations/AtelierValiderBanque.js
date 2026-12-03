@@ -10,6 +10,7 @@ import { CEL_VAL } from './champElecExos.js';
 import { FVI_VAL } from './chuteVisqueuseExos.js';
 import { EUL_VAL } from './eulerChuteExos.js';
 import { PILP_VAL } from './pilePcmExos.js';
+import { LOIV_VAL } from './loiVitesseExos.js';
 import { RPM_VAL } from './radPcmExos.js';
 import { RMNS_VAL } from './rmnStlExos.js';
 import { UVS_VAL } from './uvirStlExos.js';
@@ -5264,6 +5265,7 @@ export const PLAUSIBLES = [
   ...EUL_VAL,
   ...PILP_VAL,
   ...RPM_VAL,
+  ...LOIV_VAL,
   ...RMNS_VAL,
   ...UVS_VAL,
   ...KSQ_VAL,

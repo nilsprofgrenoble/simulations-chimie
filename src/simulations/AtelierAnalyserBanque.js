@@ -10,6 +10,7 @@ import { CEL_ANA } from './champElecExos.js';
 import { FVI_ANA } from './chuteVisqueuseExos.js';
 import { EUL_ANA } from './eulerChuteExos.js';
 import { PILP_ANA } from './pilePcmExos.js';
+import { LOIV_ANA } from './loiVitesseExos.js';
 import { RPM_ANA } from './radPcmExos.js';
 import { RMNS_ANA } from './rmnStlExos.js';
 import { UVS_ANA } from './uvirStlExos.js';
@@ -7381,6 +7382,7 @@ export const PREVOIR = [
   ...EUL_ANA,
   ...PILP_ANA,
   ...RPM_ANA,
+  ...LOIV_ANA,
   ...RMNS_ANA,
   ...UVS_ANA,
   ...KSQ_ANA,

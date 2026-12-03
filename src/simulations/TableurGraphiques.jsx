@@ -11,6 +11,7 @@ import { useState, useRef } from 'react';
 import { Graphique, PanneauResultat, PanneauIntersection, HypothesesModele, Residus } from './Grapheur';
 import { MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
 import { ecrire, ecrireAvecIncertitude } from './grapheurModele';
+import { methodeTangentes, ecartPenteB } from '../methodeTangentes.js';
 import { Pic } from '../Pictos';
 
 const nomAxe = c => (c.unite ? `${c.nom} (${c.unite})` : c.nom);
@@ -52,16 +53,25 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
   const cr = useCompteRendu();
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
+  const [tg, setTg] = useState(null);   // méthode des tangentes : null = outil fermé ; { iA, iB } = points choisis (indices dans la 1re série)
   const x = geo ? geo.x : g.x, y = geo ? geo.y : g.y, w = geo ? geo.w : g.w, h = geo ? geo.h : g.h;
   const courbes = calc.vide ? [] : courbesDe(g, calc);
-  const legende = courbes.length > 1, res = lignesResultats(g, calc);
+  const legende = courbes.length > 1;
+  const s0 = courbes.length ? courbes[0].s : null, rtg = tg && s0 ? methodeTangentes(s0.x, s0.y, tg.iA, tg.iB) : null, ecB = ecartPenteB(rtg);
+  const nomX = calc.cx ? calc.cx.nom : 'x', uniteX = calc.cx && calc.cx.unite ? ' ' + calc.cx.unite : '';
+  const lignesTg = !tg ? [] : g.logx || g.logy ? [{ couleur: '#b45309', texte: 'Méthode des tangentes : décochez l’échelle logarithmique.' }]
+    : !rtg ? [{ couleur: '#7c3aed', texte: 'Méthode des tangentes : touchez un point de la courbe, d’un côté du saut.' }]
+    : !rtg.B ? [{ couleur: '#7c3aed', texte: 'Touchez maintenant un point de l’autre côté du saut (2e tangente parallèle).' }]
+    : [rtg.eq ? { couleur: '#166534', fort: true, texte: `Équivalence (tangentes) : ${nomX}éq = ${ecrire(rtg.eq.x, 4)}${uniteX}` } : { couleur: '#b45309', texte: 'La droite verte ne coupe pas la courbe : choisissez deux points de part et d’autre du saut.' },
+      ...(ecB != null && ecB > 0.35 ? [{ couleur: '#b45309', texte: '⚠ La 2e tangente ne touche pas la courbe : touchez un autre point de ce côté.' }] : [])];
+  const res = [...lignesResultats(g, calc), ...lignesTg];
   const hTitre = g.titre ? 26 : 0, hLeg = legende ? 20 : 0, hRes = res.length ? res.length * 16 + 6 : 0;
   const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes), wSvg = Math.max(160, w - 2);
   const debut = (ev, mode) => {
     if (ev.button !== undefined && ev.button !== 0) return;
     ev.stopPropagation();
     if (ev.pointerType === 'touch' && !choisi) { onChoisir(); return; }   // au doigt : le 1er appui sélectionne seulement (le défilement de la page reste possible)
-    if (bornes && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
+    if ((bornes || tg) && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
     onChoisir();
     glis.current = { mode, x0: ev.clientX, y0: ev.clientY, g0: { x: g.x, y: g.y, w: g.w, h: g.h }, bouge: false };
     try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch { /* rien */ }
@@ -98,13 +108,14 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
       {calc.vide ? <div className="tb-graph-vide" style={{ height: hSvg }}>{edite ? 'Choisissez les données dans l’éditeur, à droite : la plage de l’axe horizontal (X) et au moins une série.' : 'Graphique sans données : double-cliquez pour choisir les colonnes.'}</div>
         : <Graphique gid={gid} courbes={courbes} modele={null} bornes={null} supModeles={modelesGauche(calc)}
           inter={calc.inter && !calc.inter.parallele && isFinite(calc.inter.x) ? { x: calc.inter.x, y: calc.inter.y, texte: `${calc.cx.nom}* = ${ecrire(calc.inter.x, 4)}` } : null}
-          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={bornes ? 'bornes' : null} aimant={false}
-          onPoser={pt => onPoser && onPoser(pt.x)} onSurvol={() => {}} largeur={wSvg} hauteur={hSvg}
+          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={bornes ? 'bornes' : tg ? 'tangentes' : null} aimant={false} tgs={rtg}
+          onPoser={pt => { if (tg && !bornes) { if (pt.i != null && pt.cle === courbes[0].key) setTg(b => (b && b.iA != null ? (b.iA !== pt.i ? { ...b, iB: pt.i } : b) : { iA: pt.i, iB: null })); } else onPoser && onPoser(pt.x); }} onSurvol={() => {}} largeur={wSvg} hauteur={hSvg}
           titreX={g.tx || ''} titreY={g.ty || ''} classe="tb-graph-svg"/>}
       {res.length > 0 && <div className="tb-graph-res">{res.map((r, k) => <div key={k} style={{ color: r.couleur, fontWeight: r.fort ? 700 : 400 }}>{r.texte}</div>)}</div>}
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
           <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
+          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={!!tg} data-tangentes-graphique onClick={() => setTg(t => (t ? null : { iA: null, iB: null }))} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut" aria-label="Méthode des tangentes">⟋⟋</button>
           <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir l’outil Texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Au compte rendu'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
           <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>
           <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>

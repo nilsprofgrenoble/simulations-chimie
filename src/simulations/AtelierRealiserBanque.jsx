@@ -5402,6 +5402,54 @@ function genPileSerie() {
   return { intro, questions: [q1, q2, q3],
     retenir: ['En série : tensions additionnées, même charge Q traversant chaque pile.', 'Durée : Δt = frac(Q|i), inchangée par l’association en série.'] };
 }
+// Simulation 376 (TSTL PCM, cinétique) : lois [A](t) d'ordre 0 et d'ordre 1, temps de demi-réaction. Préfixe loiv-.
+const supCin = e => [...String(e)].map(c => ({ '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' })[c]).join('');
+const sciCin = (x, cs = 2) => { const [a, e] = Number(x).toExponential(cs - 1).split('e'); return `${a.replace('.', ',')}${NB}×${NB}10${supCin(Number(e))}`; };
+const decCin = (x, d) => Number(x).toFixed(d).replace('.', ',');
+function genLoiOrdre0() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  let c0, k, t, c, th, te;
+  do { c0 = tire([0.10, 0.15, 0.20, 0.25]); k = tire([2.0e-3, 2.5e-3, 4.0e-3, 5.0e-3]); t = tire([5, 10, 15, 20, 25]); c = c0 - k * t; th = c0 / (2 * k); te = c0 / k; }
+  while (c < 0.15 * c0 || Math.abs(t - th) / th < 0.15 || new Set([c, th, te].map(x => Number(x.toPrecision(2)))).size < 3);
+  const intro = `Une réaction A + autres réactifs (en excès) → produits est d’ordre 0 par rapport à A : v = k. Concentration initiale : [A]₀ = ${decCin(c0, 2)}${NB}mol/L ; constante de vitesse : k = ${sciCin(k)}${NB}mol·L⁻¹·min⁻¹. La température reste constante.`;
+  const q1 = { id: 'lo0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> au bout de <b>{t}{NB}min</b> (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c, tolRel: 0.03, csMin: 2,
+    aide: 'À l’ordre 0 : [A](t) = [A]₀ − k t.',
+    pieges: [[k * t, 'C’est la concentration de A disparu (k t) : il reste [A]₀ − k t.'], [c0 * Math.exp(-k * t), 'C’est la loi de l’ordre 1 ; ici l’ordre est 0 : [A] = [A]₀ − k t.'], [c0 - k, 'Il faut multiplier k par la durée t.']],
+    expl: <>[A] = [A]₀ − k t = {decCin(c0, 2)} − {sciCin(k)} × {t} = <b>{decCin(c, 3)}{NB}mol/L</b>.</> };
+  const q2 = { id: 'lo1', type: 'num', q: <>Quel est le <b>temps de demi-réaction t½</b> (en min, 2 chiffres significatifs) ?</>, unite: 'min', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'À l’ordre 0 : [A]₀ − k t½ = frac([A]₀|2), donc t½ = frac([A]₀|2k).',
+    pieges: [[te, 'C’est la durée d’épuisement ([A] = 0) : pour t½, on divise par 2k.'], [Math.LN2 / k, 'frac(ln 2|k) vaut pour l’ordre 1 ; à l’ordre 0, t½ = frac([A]₀|2k).']],
+    expl: <>t½ = <Frac haut={<>[A]₀</>} bas={<>2k</>} /> = <Frac haut={<>{decCin(c0, 2)}</>} bas={<>2 × {sciCin(k)}</>} /> = <b>{decCin(th, 0)}{NB}min</b>.</> };
+  const q3 = { id: 'lo2', type: 'num', q: <>À quelle date le modèle prévoit-il l’<b>épuisement</b> de A (en min, 2 chiffres significatifs) ?</>, unite: 'min', vrai: te, tolRel: 0.03, csMin: 2,
+    aide: '[A] = 0 quand [A]₀ − k t = 0, soit t = frac([A]₀|k).',
+    pieges: [[th, 'C’est t½ : il reste alors la moitié de A.'], [c0 * k, 'On divise [A]₀ par k : t = frac([A]₀|k).']],
+    expl: <>t = <Frac haut={<>[A]₀</>} bas={<>k</>} /> = <b>{decCin(te, 0)}{NB}min</b>, soit 2 t½.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3],
+    retenir: ['Ordre 0 : [A] = [A]₀ − k t (droite de pente −k) ; t½ = frac([A]₀|2k) ; épuisement à t = frac([A]₀|k).'] };
+}
+function genLoiOrdre1() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  let c0, k, t, f, c, th, tf;
+  do { c0 = tire([2.0e-5, 4.0e-5, 5.0e-5, 8.0e-5]); k = tire([0.020, 0.025, 0.040, 0.050]); t = tire([10, 20, 30, 45]); f = tire([0.10, 0.20, 0.25]); c = c0 * Math.exp(-k * t); th = Math.LN2 / k; tf = Math.log(1 / f) / k; }
+  while (Math.abs(k * t - Math.LN2) < 0.12 || Math.abs(tf - t) / t < 0.1 || new Set([c / c0, th, tf].map(x => Number(x.toPrecision(2)))).size < 3);
+  const intro = `Une réaction A + autres réactifs (en grand excès) → produits est d’ordre 1 par rapport à A : v = k [A]. Concentration initiale : [A]₀ = ${sciCin(c0)}${NB}mol/L ; constante de vitesse : k = ${decCin(k, 3)}${NB}min⁻¹. La température reste constante ; ln 2 = 0,693.`;
+  const q1 = { id: 'lp0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> au bout de <b>{t}{NB}min</b> (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c, tolRel: 0.04, csMin: 2,
+    aide: 'À l’ordre 1 : [A](t) = [A]₀ exp(−k t), avec k en min⁻¹ et t en min.',
+    pieges: [[c0 * (1 - Math.exp(-k * t)), 'C’est la concentration de A disparu : il reste [A]₀ exp(−k t).'], [c0 - k * t * c0, 'La décroissance est exponentielle, pas linéaire : [A] = [A]₀ exp(−k t).'], [c0 * Math.exp(-k), 'Dans l’exponentielle, il faut le produit k × t.']],
+    expl: <>k t = {decCin(k * t, 2)} ; [A] = {sciCin(c0)} × e<sup>−{decCin(k * t, 2)}</sup> = <b>{sciCin(c)}{NB}mol/L</b>.</> };
+  const q2 = { id: 'lp1', type: 'num', q: <>Quel est le <b>temps de demi-réaction t½</b> (en min, 2 chiffres significatifs) ?</>, unite: 'min', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'À l’ordre 1 : t½ = frac(ln 2|k), indépendant de [A]₀.',
+    pieges: [[1 / k, 'Il manque ln 2 : t½ = frac(ln 2|k).'], [k / Math.LN2, 'On divise ln 2 par k, pas l’inverse.']],
+    expl: <>t½ = <Frac haut={<>ln 2</>} bas={<>k</>} /> = <Frac haut={<>0,693</>} bas={<>{decCin(k, 3)}</>} /> = <b>{decCin(th, th < 100 ? 1 : 0)}{NB}min</b>.</> };
+  const q3 = { id: 'lp2', type: 'num', q: <>Au bout de quelle durée ne reste-t-il que <b>{Math.round(f * 100)}{NB}%</b> de A (en min, 2 chiffres significatifs) ?</>, unite: 'min', vrai: tf, tolRel: 0.04, csMin: 2,
+    aide: 'frac([A]|[A]₀) = exp(−k t) donne t = frac(ln(frac([A]₀|[A]))|k).',
+    pieges: [[Math.log(1 / f) * k, 'On divise ln(frac([A]₀|[A])) par k, on ne multiplie pas.'], [(1 - f) / k, 'La loi est exponentielle : t = frac(ln(frac([A]₀|[A]))|k).']],
+    expl: <>t = <Frac haut={<>ln(<Frac haut={<>1</>} bas={<>{decCin(f, 2)}</>} />)</>} bas={<>{decCin(k, 3)}</>} /> = <b>{decCin(tf, tf < 100 ? 1 : 0)}{NB}min</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3],
+    retenir: ['Ordre 1 : [A] = [A]₀ exp(−k t) ; t½ = frac(ln 2|k), indépendant de [A]₀ ; t = frac(ln(frac([A]₀|[A]))|k).'] };
+}
 function genRadLoi() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const fr = x => String(x).replace('.', ',');
@@ -8542,6 +8590,8 @@ export const FAMILLES = [
   { id: 'eul-lim', groupe: 'Formules', titre: 'Chute avec poussée d’Archimède : accélération initiale et vitesse limite (terminale STL)', gen: genEulLimite, domaine: 'Équation différentielle et méthode d’Euler' },
   { id: 'eul-pas', groupe: 'Formules', titre: 'Chute avec frottement : méthode d’Euler, deux pas (terminale STL)', gen: genEulPas, domaine: 'Équation différentielle et méthode d’Euler' },
   { id: 'rpm-loi', groupe: 'Formules', titre: 'Radioactivité : constante λ, noyaux restants et durée (terminale STL)', gen: genRadLoi, domaine: 'Radioactivité : désintégrations, loi de décroissance et activité' },
+  { id: 'loiv-ordre0', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 0, temps de demi-réaction et épuisement (terminale STL)', gen: genLoiOrdre0, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
+  { id: 'loiv-ordre1', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 1, temps de demi-réaction et durée (terminale STL)', gen: genLoiOrdre1, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'rpm-act', groupe: 'Formules', titre: 'Radioactivité : activité et comptage (terminale STL)', gen: genRadActivite, domaine: 'Radioactivité : désintégrations, loi de décroissance et activité' },
   { id: 'uv-energie', groupe: 'Formules', titre: 'Photon, longueur d’onde et énergie : E = h c / λ (terminale STL)', gen: genUvEnergie, domaine: 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage' },
   { id: 'uv-etalonnage', groupe: 'Formules', titre: 'Droite d’étalonnage : pente, concentration et masse (terminale STL)', gen: genUvEtalonnage, domaine: 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage' },
