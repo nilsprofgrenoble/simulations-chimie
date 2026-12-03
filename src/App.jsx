@@ -258,6 +258,7 @@ const SimulationNewtonRect = paresseux(() => import("./simulations/NewtonRect"),
 const SimulationChutePlane = paresseux(() => import("./simulations/ChutePlane"), "SimulationChutePlane");
 const SimulationPilePcm = paresseux(() => import("./simulations/PilePcm"), "SimulationPilePcm");
 const SimulationRadPcm = paresseux(() => import("./simulations/RadPcm"), "SimulationRadPcm");
+const SimulationLoiVitesse = paresseux(() => import("./simulations/LoiVitesse"), "SimulationLoiVitesse");
 const SimulationRmnStl = paresseux(() => import("./simulations/RmnStl"), "SimulationRmnStl");
 const SimulationUvVisibleStl = paresseux(() => import("./simulations/UvVisStl"), "SimulationUvVisibleStl");
 const SimulationIrStl = paresseux(() => import("./simulations/IrStl"), "SimulationIrStl");
@@ -827,6 +828,7 @@ const SIMULATIONS = [
   { id:368, label:"La CCM et la pureté d’un produit", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationCcmPur },
   { id:369, label:"Température de fusion et pureté", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationFusion },
   { id:370, label:"Rendement d’une synthèse : du produit brut au produit purifié", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationRdtPur },
+  { id:376, label:"Loi de vitesse : ordre 0, ordre 1 et temps de demi-réaction", niveau:"TSTL", icon:"⏱️", color:"#0369a1", component: SimulationLoiVitesse },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
