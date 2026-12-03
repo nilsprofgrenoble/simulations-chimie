@@ -159,6 +159,13 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   }, [onFermer, occupe, avancer, onPrec, onDonnee, integre]);
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
+  const avecChoixGauche = !!q.figure && q.type === 'qcm' && !resultats;
+  const histoQcm = q.type === 'qcm' ? <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div> : null;
+  const avancement = (
+    <div aria-live="polite">
+      <div style={{ fontSize: 'clamp(24px, calc(3 * var(--pw, 1vw)), 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
+      <div style={{ height: 22, background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
+    </div>);
   const ecran = (
     <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Projection de la question" data-projection={integre ? 'integree' : 'plein-ecran'} style={{ ...(integre ? { position: 'relative', height: '100%' } : { position: 'fixed', inset: 0, zIndex: 100000 }), background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}>
       {/* Premier écran de la séance avec code : le code en grand, le temps que la classe le tape */}
@@ -175,21 +182,21 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
         {(() => {
           const contenu = <><TexteDirect t={q.enonce} />{(q.donnee_visible || q.etat === 'corrigee') && <DonneeDirect t={q.donnee} />}</>;
           const reserve = restant !== null ? 'clamp(120px, calc(16 * var(--pw, 1vw)), 260px)' : 0;
+          // Avec un schéma : énoncé puis propositions dans la colonne de gauche ; le schéma garde toute la colonne de droite (décision de Nils, 03/12/2026)
           return q.figure
-            ? <div style={{ fontSize: 'clamp(20px, min(calc(2.7 * var(--pw, 1vw)), calc(4.3 * var(--ph, 1vh))), 40px)', fontWeight: 800, lineHeight: 1.28, paddingRight: reserve }}>{contenu}</div>
+            ? <div style={{ display: 'grid', gap: 'clamp(10px, calc(2 * var(--ph, 1vh)), 24px)', alignContent: 'start' }}>
+                <div style={{ fontSize: avecChoixGauche ? 'clamp(18px, min(calc(2.3 * var(--pw, 1vw)), calc(3.7 * var(--ph, 1vh))), 36px)' : 'clamp(20px, min(calc(2.7 * var(--pw, 1vw)), calc(4.3 * var(--ph, 1vh))), 40px)', fontWeight: 800, lineHeight: 1.25, paddingRight: reserve }}>{contenu}</div>
+                {avecChoixGauche && <ChoixProjection q={q} colonne />}
+              </div>
             : <CarteEnonce taille={resultats ? 'clamp(22px, min(calc(2.8 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 44px)' : 'clamp(24px, min(calc(3.6 * var(--pw, 1vw)), calc(6.2 * var(--ph, 1vh))), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
         })()}
-        {/* Avec un schéma : les réponses vont sous le schéma (colonne de droite), là où il reste de la place */}
-        {q.figure && <div style={{ display: 'grid', gap: 'clamp(10px, calc(1.6 * var(--ph, 1vh)), 18px)' }}><FigureDirect cle={q.figure} largeurMax={620} />{q.type === 'qcm' && !resultats && <ChoixProjection q={q} colonne />}</div>}
+        {/* Avec un schéma : le schéma dans la colonne de droite, puis « n / N ont répondu » en dessous */}
+        {q.figure && <div style={{ display: 'grid', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}><FigureDirect cle={q.figure} largeurMax={620} hauteurMax={resultats ? 'calc(34 * var(--ph, 1vh))' : 'calc(45 * var(--ph, 1vh))'} />{q.etat === 'ouverte' && avancement}</div>}
       </div>
       {q.type === 'qcm' && !resultats && !q.figure && <ChoixProjection q={q} />}
       {q.type === 'num' && !resultats && <CaseReponse unite={q.unite} />}
-      {q.etat === 'ouverte' && (
-        <div aria-live="polite">
-          <div style={{ fontSize: 'clamp(24px, calc(3 * var(--pw, 1vw)), 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
-          <div style={{ height: 22, background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
-        </div>)}
-      {resultats && q.type === 'qcm' && <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div>}
+      {q.etat === 'ouverte' && !q.figure && avancement}
+      {resultats && q.type === 'qcm' && histoQcm}
       {resultats && q.type === 'num' && <div style={{ fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>}
       {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
       {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(17px, min(calc(2.4 * var(--pw, 1vw)), calc(3.5 * var(--ph, 1vh))), 32px)', lineHeight: 1.35, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 16px) 22px' }}><CorrectionDirect t={q.explication} /></div>}

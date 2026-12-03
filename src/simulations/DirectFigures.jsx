@@ -366,8 +366,9 @@ function SpectreRmnEster() {
 const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster, ...DESSINS_2, ...DESSINS_3, ...DESSINS_4, ...DESSINS_5 };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
-export function FigureDirect({ cle, largeurMax = 460, style }) {
+// hauteurMax : plafond de hauteur du dessin (écran de projection : le schéma, l'énoncé et la ligne « ont répondu » doivent tenir ensemble)
+export function FigureDirect({ cle, largeurMax = 460, hauteurMax, style }) {
   const D = DESSINS[cle];
   if (!D) return null;
-  return <div data-figure-direct={cle} style={{ width: '100%', maxWidth: largeurMax, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 8, boxSizing: 'border-box', ...style }}><D /></div>;
+  return <div data-figure-direct={cle} style={{ width: '100%', maxWidth: largeurMax, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: 8, boxSizing: 'border-box', ...(hauteurMax ? { '--fig-hmax': hauteurMax } : null), ...style }}><D /></div>;
 }
