@@ -159,7 +159,7 @@ export const COUVERTURE = [
     { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'avenir' },
     { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'avenir' },
     { th: 'Instrumentation', t: 'Instruments de mesure : choix, notice, calibre, mesure par étalonnage', e: 'partiel', chap: 'stl1-instruments', reste: 'choisir un instrument (résolution, temps de réponse, étendue), exploiter une notice, incertitude-type d’un instrument gradué, jaugé ou à affichage numérique, changement de calibre' },
-    { th: 'Instrumentation', t: 'Chaîne de mesure : capteur, conditionneur, CAN', e: 'partiel', chap: 'stl1-chaine-mesure', reste: 'conditionneur (pont diviseur, ALI), temps de réponse, CAN (quantum, résolution)' },
+    { th: 'Instrumentation', t: 'Chaîne de mesure : capteur, conditionneur, CAN', e: 'partiel', chap: 'stl1-chaine-mesure', reste: 'montages à amplificateur opérationnel (amplificateur, sommateur, soustracteur) et filtrage' },
     { th: 'Instrumentation', t: 'Chaîne de mesure en tout ou rien, régulation de température', e: 'ok', chap: 'stl1-tout-ou-rien' },
   ] },
 

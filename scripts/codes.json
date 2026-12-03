@@ -3860,5 +3860,15 @@
  "34:rheo-pot-mur": "SAPP927",
  "37:prevoir:rheo-ana-bille": "ANA1645",
  "37:prevoir:rheo-ana-tendu-coulure": "ANA1646",
- "77:plausible:rheo-val-un-point": "VAL951"
+ "77:plausible:rheo-val-un-point": "VAL951",
+ "34:chm-sapp-resolution.0": "SAPP928",
+ "34:chm-sapp-resolution.1": "SAPP929",
+ "37:prevoir:chm-ana-conditionneur": "ANA1647",
+ "37:prevoir:chm-ana-pont": "ANA1648",
+ "37:prevoir:chm-ana-saturation": "ANA1649",
+ "37:prevoir:chm-ana-bits": "ANA1650",
+ "77:plausible:chm-val-quantum-12": "VAL952",
+ "77:plausible:chm-val-pas-de-saturation": "VAL953",
+ "77:plausible:chm-val-t90": "VAL954",
+ "36:chm1-calcul": "REA339"
 }

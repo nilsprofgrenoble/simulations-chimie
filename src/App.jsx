@@ -315,6 +315,7 @@ const SimulationExtractionSolv = paresseux(() => import("./simulations/Extractio
 const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "SimulationCapteur");
 const SimulationHygro = paresseux(() => import("./simulations/Hygro"), "SimulationHygro");
 const SimulationTor = paresseux(() => import("./simulations/Tor"), "SimulationTor");
+const SimulationChm = paresseux(() => import("./simulations/Chm"), "SimulationChm");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -848,6 +849,7 @@ const SIMULATIONS = [
   { id:373, label:"Étalonner un capteur : courbe d’étalonnage et gamme adaptée", niveau:"1STL", icon:"🎯", color:"#0369a1", component: SimulationHygro },
   { id:384, label:"Régulation d’un bain chauffé : procédé stable, point de fonctionnement et critères de performance", niveau:"TSTL", icon:"🌡️", color:"#0e7490", component: SimulationRegulBain },
   { id:371, label:"Mesurer et évaluer l’incertitude : séries de mesures, notice d’un appareil et compatibilité", niveau:"1STL", icon:"📏", color:"#0369a1", component: SimulationJfi },
+  { id:374, label:"La chaîne de mesure : conditionner et numériser", niveau:"1STL", icon:"📟", color:"#0369a1", component: SimulationChm },
   { id:375, label:"Chaîne de mesure en tout ou rien : alerte et régulation de température", niveau:"1STL", icon:"🌡️", color:"#0f766e", component: SimulationTor },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
