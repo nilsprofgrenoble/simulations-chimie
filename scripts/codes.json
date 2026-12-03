@@ -3651,5 +3651,16 @@
  "37:prevoir:dch-ana-oxydant": "ANA1572",
  "77:plausible:dch-val-dilue": "VAL900",
  "77:plausible:dch-val-solvant": "VAL901",
- "77:plausible:dch-val-sel": "VAL902"
+ "77:plausible:dch-val-sel": "VAL902",
+ "34:vproc-sapp-solvant.0": "SAPP859",
+ "34:vproc-sapp-solvant.1": "SAPP860",
+ "34:vproc-sapp-analyse.0": "SAPP861",
+ "34:vproc-sapp-analyse.1": "SAPP862",
+ "37:prevoir:vproc-ana-hierarchie": "ANA1573",
+ "37:prevoir:vproc-ana-petit": "ANA1574",
+ "37:prevoir:vproc-ana-sale": "ANA1575",
+ "37:prevoir:vproc-ana-analyse": "ANA1576",
+ "77:plausible:vproc-val-co2": "VAL903",
+ "77:plausible:vproc-val-toujours": "VAL904",
+ "77:plausible:vproc-val-spectro": "VAL905"
 }

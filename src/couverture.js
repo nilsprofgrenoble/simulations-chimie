@@ -151,7 +151,7 @@ export const COUVERTURE = [
   { id: '1STL-SPCL', niveau: '1STL', label: 'SPCL', parties: [
     { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'avenir' },
     { th: 'Chimie et développement durable', t: 'Sécurité : règles, EPI, pictogrammes, phrases H et P, FDS, règlement CLP', e: 'ok', chap: 'stl1-securite' },
-    { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'partiel', chap: 'stl1-synthese-environnement', reste: 'recyclage et valorisation des substances' },
+    { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'ok', chap: 'stl1-synthese-environnement' },
     { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'avenir' },
     { th: 'Chimie et développement durable', t: 'Réactions de synthèse : types, sites nucléophiles et électrophiles, hydrogène labile, alcools', e: 'ok', chap: 'stl1-reactions-synthese' },
     { th: 'Chimie et développement durable', t: 'Analyses : tests d’identification, spectroscopies UV-visible et IR, Beer-Lambert, dosages', e: 'avenir' },

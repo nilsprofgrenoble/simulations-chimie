@@ -394,6 +394,8 @@ export default {
       refs: ['37:prevoir:dch-ana-halo', '37:prevoir:dch-ana-acidebase', '37:prevoir:dch-ana-oxydant', '77:plausible:dch-val-solvant', '34:dch-sapp-conteneurs'] },
     { id: 'dch-evier', nom: 'Décider si un produit peut être rejeté à l’évier', capacite: 'Justifier, d’après les pictogrammes, les conseils P (P273, P501) et la rubrique 13 de la FDS, qu’un produit peut ou non être rejeté à l’évier.',
       refs: ['37:prevoir:dch-ana-evier', '37:prevoir:dch-ana-rubrique', '77:plausible:dch-val-dilue', '77:plausible:dch-val-sel', '34:dch-sapp-evier'] },
+    { id: 'vproc-choix', nom: 'Choisir un procédé selon ses impacts', capacite: 'Appliquer les principes de la chimie verte pour choisir parmi différents procédés de synthèse ou d’analyse (impacts environnemental, économique et social).',
+      refs: ['37:prevoir:vproc-ana-hierarchie', '37:prevoir:vproc-ana-petit', '37:prevoir:vproc-ana-sale', '37:prevoir:vproc-ana-analyse', '77:plausible:vproc-val-co2', '77:plausible:vproc-val-toujours', '77:plausible:vproc-val-spectro', '34:vproc-sapp-solvant', '34:vproc-sapp-analyse'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',

@@ -57,6 +57,7 @@ import { ETQ_ANA } from './etiquetteExos.js';
 import { FDS_ANA } from './fdsExos.js';
 import { PROT_ANA } from './protocoleExos.js';
 import { DCH_ANA } from './dechetsExos.js';
+import { VPROC_ANA } from './procedeExos.js';
 import { CLP_ANA } from './chutePlaneExos.js';
 import { NWR_ANA } from './newtonRectExos.js';
 import { MTR_ANA } from './modesTransfertExos.js';
@@ -7401,7 +7402,7 @@ export const PREVOIR = [
   ...ATT_ANA,
   ...NUM_ANA,
   ...POR_ANA,
-  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA,
+  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,
