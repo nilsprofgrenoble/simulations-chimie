@@ -3717,5 +3717,16 @@
  "37:prevoir:fusion-ana-melange": "ANA1596",
  "77:plausible:fusion-val-pur": "VAL918",
  "77:plausible:fusion-val-etale": "VAL919",
- "77:plausible:fusion-val-etalon": "VAL920"
+ "77:plausible:fusion-val-etalon": "VAL920",
+ "34:rdtpur-sapp-theorique.0": "SAPP883",
+ "34:rdtpur-sapp-theorique.1": "SAPP884",
+ "34:rdtpur-sapp-rendement.0": "SAPP885",
+ "34:rdtpur-sapp-rendement.1": "SAPP886",
+ "37:prevoir:rdtpur-ana-limitant": "ANA1597",
+ "37:prevoir:rdtpur-ana-cent": "ANA1598",
+ "37:prevoir:rdtpur-ana-purifie": "ANA1599",
+ "37:prevoir:rdtpur-ana-exces": "ANA1600",
+ "77:plausible:rdtpur-val-supe": "VAL921",
+ "77:plausible:rdtpur-val-purifie": "VAL922",
+ "77:plausible:rdtpur-val-theorique": "VAL923"
 }

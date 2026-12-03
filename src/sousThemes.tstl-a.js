@@ -418,6 +418,10 @@ export default {
       refs: ['37:prevoir:fusion-ana-etalon', '37:prevoir:fusion-ana-incertitude', '77:plausible:fusion-val-etalon', '34:fusion-sapp-correction'] },
     { id: 'fusion-purete', nom: 'Commenter la pureté à l’aide de la température de fusion', capacite: 'Commenter la pureté d’un produit à l’aide de sa température de fusion : effet d’une impureté, comparaison à la valeur tabulée, limites.',
       refs: ['37:prevoir:fusion-ana-impur', '37:prevoir:fusion-ana-melange', '77:plausible:fusion-val-pur', '77:plausible:fusion-val-etale', '34:fusion-sapp-ecart'] },
+    { id: 'rdtpur-calcul', nom: 'Réactif limitant, masse théorique et rendement', capacite: 'Déterminer le réactif limitant, la masse théorique de produit et le rendement d’une synthèse.',
+      refs: ['37:prevoir:rdtpur-ana-limitant', '37:prevoir:rdtpur-ana-exces', '77:plausible:rdtpur-val-theorique', '34:rdtpur-sapp-theorique', '34:rdtpur-sapp-rendement'] },
+    { id: 'rdtpur-interpreter', nom: 'Interpréter un rendement en produit purifié', capacite: 'Interpréter le rendement d’une synthèse : pertes à chaque étape, effet de la purification, rendement supérieur à 100 %.',
+      refs: ['37:prevoir:rdtpur-ana-cent', '37:prevoir:rdtpur-ana-purifie', '77:plausible:rdtpur-val-supe', '77:plausible:rdtpur-val-purifie'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',
