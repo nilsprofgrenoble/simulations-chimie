@@ -449,7 +449,7 @@ export function SimulationForcesVecteurs() {
         expl: 'P = m × g = 0,5 × 9,8 = 4,9 N.', indice: "Formule du poids : P = m × g, avec m en kg et g en N/kg." } },
     { id: 'poids2', titre: 'Le poids dépend de l’astre', depart: () => voirPoids('lune', 1, 0),
       texte: <>La masse (en kg) ne change pas d’un astre à l’autre, mais le <strong>poids</strong> change car g change : sur la Lune g ≈ 1,6 N/kg, sur Mars g ≈ 3,7 N/kg.
-        <ExempleResolu>Sur Mars, un objet de 1 kg pèse 1 × 3,7 = 3,7 N.</ExempleResolu>
+        <ExempleResolu>Sur Mars, un objet de 1 kg a un poids P = 1 × 3,7 = 3,7 N.</ExempleResolu>
         À vous : la Lune.</>,
       tache: { type: 'num', q: 'Quel est le poids d’un objet de 1 kg sur la Lune ? (g = 1,6 N/kg)', unite: 'N', vrai: 1.62, tol: 0.05, affiche: x => fr(x, 1),
         pieges: [[9.8, 'C’est g sur la Terre. Sur la Lune, il faut prendre g = 1,6 N/kg.'], [3.7, 'C’est g sur Mars. Sur la Lune, il faut prendre g = 1,6 N/kg.'], [1 / 1.6, 'On multiplie : P = m × g (et on ne divise pas la masse par g).']],

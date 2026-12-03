@@ -114,7 +114,7 @@ export const MAT2GT_ANA = [
       F('environ 250 m³', 'Un morceau d’un mélange ne peut pas dépasser le volume total (50 m³). On a multiplié par 5 au lieu de diviser.'),
     ] },
   { id: 'mat2gt-ana-comp-massique', domaine: PUR, titre: 'Le pourcentage de sel dans un mélange',
-    enonce: 'On mélange 30 g de sel fin et 70 g de sable. Le mélange pèse donc 100 g.', q: 'Quel est le pourcentage en masse de sel dans ce mélange ?', options: [
+    enonce: 'On mélange 30 g de sel fin et 70 g de sable. Le mélange a donc une masse de 100 g.', q: 'Quel est le pourcentage en masse de sel dans ce mélange ?', options: [
       V('30 %', 'Pourcentage en masse = frac(masse de sel|masse du mélange) = frac(30|100) = 0,30, soit 30 %.'),
       F('70 %', '70 % est le pourcentage de sable frac(70|100), pas celui du sel.'),
       F('43 %', '43 % vient de frac(30|70) : on a divisé par la masse de sable. Il faut diviser par la masse du mélange entier (100 g).'),
@@ -345,11 +345,11 @@ export const MAT2GT_VAL = [
   P({ id: 'mat2gt-val-rho-air', domaine: PUR, niveau: 2, titre: 'Un litre d’air sur la balance', plausible: false,
     enonce: 'Un élève pèse un ballon de 1,0 L rempli d’air et trouve que l’air qu’il contient a une masse de 1,2 kg.',
     reperes: [['Masse volumique de l’air', 'environ 1,2 g·L⁻¹'], ['Masse volumique de l’eau liquide', '1,0 kg·L⁻¹, soit 1 000 g·L⁻¹'], ['Comparaison', 'l’air est environ 800 fois moins dense que l’eau']],
-    ver: 'La masse volumique de l’air vaut environ 1,2 g·L⁻¹ : 1,0 L d’air pèse environ 1,2 g, et non 1,2 kg. Un litre d’air pèserait autant qu’un litre d’eau, ce qui est faux.',
+    ver: 'La masse volumique de l’air vaut environ 1,2 g·L⁻¹ : 1,0 L d’air a une masse d’environ 1,2 g, et non 1,2 kg. Un litre d’air aurait la même masse qu’un litre d’eau, ce qui est faux.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a écrit des kg au lieu de g : environ 1,2 g', '1,0 L d’air pèse environ 1,2 g : l’élève a pris le kilogramme pour le gramme, soit un facteur 1 000.'),
-      F('il a oublié que l’air est plus lourd que l’eau', 'L’air est bien moins dense que l’eau : 1 L d’eau pèse 1 kg, 1 L d’air seulement environ 1 g.'),
+      V('il a écrit des kg au lieu de g : environ 1,2 g', '1,0 L d’air a une masse d’environ 1,2 g : l’élève a pris le kilogramme pour le gramme, soit un facteur 1 000.'),
+      F('il a oublié que l’air est plus lourd que l’eau', 'L’air est bien moins dense que l’eau : 1 L d’eau a une masse de 1 kg, 1 L d’air d’environ 1 g seulement.'),
       F('il a oublié de retirer la masse du dioxygène', 'Le dioxygène fait partie de l’air : la masse mesurée concerne l’air entier, avec tous ses gaz.'),
     ] }),
   P({ id: 'mat2gt-val-teinte-hors', domaine: SOL, niveau: 2, titre: 'Plus foncé que la teinte la plus foncée', plausible: false,

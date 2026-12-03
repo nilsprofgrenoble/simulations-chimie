@@ -100,7 +100,7 @@ export function SimulationNoyauAtome() {
         expl: 'Atome : 1\u00a0cm × 100\u00a0000 = 100\u00a0000\u00a0cm = 1\u00a0000\u00a0m, soit 1\u00a0km.', indice: 'Multipliez 1\u00a0cm par 100\u00a0000, puis convertissez les centimètres en mètres en divisant par 100.' } },
     { id: 'masses', titre: 'Les masses des particules', focus: ['scene'],
       texte: <>Le noyau contient des <strong>protons</strong> et des <strong>neutrons</strong>, qu’on appelle les <strong>nucléons</strong>. Autour du noyau se trouvent les <strong>électrons</strong>. La scène donne leurs masses. Pour comparer deux masses, on fait aussi leur quotient.
-        <ExempleResolu>Une voiture de 1,2 × 10³{NB}kg et une balle de tennis de 6,0 × 10⁻²{NB}kg. Quotient : (1,2 × 10³) ÷ (6,0 × 10⁻²) = (1,2 ÷ 6,0) × 10⁵ = 0,20 × 10⁵ = 2,0 × 10⁴. La voiture pèse <strong>20{NB}000 fois</strong> plus.</ExempleResolu>
+        <ExempleResolu>Une voiture de 1,2 × 10³{NB}kg et une balle de tennis de 6,0 × 10⁻²{NB}kg. Quotient : (1,2 × 10³) ÷ (6,0 × 10⁻²) = (1,2 ÷ 6,0) × 10⁵ = 0,20 × 10⁵ = 2,0 × 10⁴. La masse de la voiture est <strong>20{NB}000 fois</strong> plus grande.</ExempleResolu>
         À vous : le proton et l’électron.</>,
       tache: { type: 'num', q: <>L’électron est environ combien de fois plus léger que le proton ? Écrivez un nombre entier.</>, carnet: 'Proton ÷ électron (nombre de fois)', unite: 'fois', vrai: M.RAPPORT_MASSES, tol: 0.05, affiche: v => nf(v),
         calcul: () => ['On divise la masse du proton par celle de l’électron : 1,67 × 10⁻²⁷ ÷ (9,11 × 10⁻³¹).', '(1,67 ÷ 9,11) × 10 puissance (−27 − (−31)) = 0,183 × 10⁴.', '0,183 × 10⁴ = 1,83 × 10³ : environ 1\u00a0800 fois (1\u00a0833).'],
@@ -112,13 +112,13 @@ export function SimulationNoyauAtome() {
           <li><strong>Phrase-clé : le noyau est 100{NB}000 fois plus petit que l’atome.</strong></li>
         </ul>{renvoi}</> },
     { id: 'masseatome', titre: 'Où est la masse de l’atome ?', focus: ['scene'],
-      texte: <>Le noyau contient A nucléons, chacun de masse 1,67 × 10⁻²⁷{NB}kg. La masse du noyau est donc <strong>m(noyau) ≈ A × 1,67 × 10⁻²⁷{NB}kg</strong>. Les électrons pèsent beaucoup moins : on compare la masse de l’atome, celle de son noyau et celle de ses électrons.
-        <ExempleResolu>Le carbone a A = 12 : m(noyau) ≈ 12 × 1,67 × 10⁻²⁷ = 20,0 × 10⁻²⁷ = 2,00 × 10⁻²⁶{NB}kg (estimation : on compte A nucléons). L’atome entier pèse 1,99 × 10⁻²⁶{NB}kg : <strong>presque la même masse</strong>. Ses 6 électrons ne pèsent que 6 × 9,11 × 10⁻³¹ = 5,47 × 10⁻³⁰{NB}kg.</ExempleResolu>
+      texte: <>Le noyau contient A nucléons, chacun de masse 1,67 × 10⁻²⁷{NB}kg. La masse du noyau est donc <strong>m(noyau) ≈ A × 1,67 × 10⁻²⁷{NB}kg</strong>. La masse des électrons est beaucoup plus petite : on compare la masse de l’atome, celle de son noyau et celle de ses électrons.
+        <ExempleResolu>Le carbone a A = 12 : m(noyau) ≈ 12 × 1,67 × 10⁻²⁷ = 20,0 × 10⁻²⁷ = 2,00 × 10⁻²⁶{NB}kg (estimation : on compte A nucléons). L’atome entier a une masse de 1,99 × 10⁻²⁶{NB}kg : <strong>presque la même masse</strong>. La masse de ses 6 électrons n’est que de 6 × 9,11 × 10⁻³¹ = 5,47 × 10⁻³⁰{NB}kg.</ExempleResolu>
         À vous : le noyau de sodium, avec A = 23 nucléons.</>,
       tache: { type: 'num', q: <>Quelle est la masse du noyau de sodium ? Écrivez le nombre qui multiplie 10⁻²⁶{NB}kg.</>, carnet: 'Masse du noyau de sodium', unite: '× 10⁻²⁶\u00a0kg', vrai: M.masseNoyau(23) / 1e-26, tol: 0.03, affiche: v => nbf(v, 2),
         calcul: () => ['m(noyau) ≈ A × 1,67 × 10⁻²⁷\u00a0kg avec A = 23.', '23 × 1,67 = 38,4, donc m = 38,4 × 10⁻²⁷\u00a0kg = 3,84 × 10⁻²⁶\u00a0kg.'],
         pieges: [[38.4, 'Vous avez calculé 38,4 × 10⁻²⁷\u00a0kg : il reste à écrire 38,4 × 10⁻²⁷ = 3,84 × 10⁻²⁶ pour avoir une puissance de 10 de −26.'], [0.384, 'Le décalage de la virgule est dans le mauvais sens : 38,4 × 10⁻²⁷ = 3,84 × 10⁻²⁶ et non 0,384 × 10⁻²⁶.'], [1.67, 'C’est la masse d’un seul nucléon : le noyau en contient 23.'], [2.3, 'Il faut multiplier le nombre de nucléons, 23, par la masse d’un nucléon, 1,67 × 10⁻²⁷\u00a0kg.']],
-        expl: 'm(noyau) ≈ 23 × 1,67 × 10⁻²⁷ = 38,4 × 10⁻²⁷ = 3,84 × 10⁻²⁶\u00a0kg. Les 11 électrons ajoutent environ 1 × 10⁻²⁹\u00a0kg, soit moins de 0,1\u00a0% : l’atome pèse presque autant que son noyau.', indice: 'Multipliez 23 par 1,67, puis écrivez le résultat avec 10⁻²⁶ : 38,4 × 10⁻²⁷ = 3,84 × 10⁻²⁶.' } },
+        expl: 'm(noyau) ≈ 23 × 1,67 × 10⁻²⁷ = 38,4 × 10⁻²⁷ = 3,84 × 10⁻²⁶\u00a0kg. Les 11 électrons ajoutent environ 1 × 10⁻²⁹\u00a0kg, soit moins de 0,1\u00a0% : l’atome a presque la même masse que son noyau.', indice: 'Multipliez 23 par 1,67, puis écrivez le résultat avec 10⁻²⁶ : 38,4 × 10⁻²⁷ = 3,84 × 10⁻²⁶.' } },
     { id: 'charges', titre: 'Les charges électriques', focus: ['scene'],
       texte: <>Les particules portent une <strong>charge électrique</strong>. La plus petite charge qu’on rencontre est la <strong>charge élémentaire</strong> e = 1,60 × 10⁻¹⁹{NB}C (le coulomb, C, est l’unité de charge). Le proton porte +e, l’électron −e, le neutron n’a pas de charge. La charge d’un noyau est la somme des charges de ses particules.
         <ExempleResolu>Un noyau de béryllium contient 4 protons et 5 neutrons. Les neutrons n’ont pas de charge : la charge est 4 × (+e) = +4e = 4 × 1,60 × 10⁻¹⁹ = <strong>6,40 × 10⁻¹⁹{NB}C</strong>.</ExempleResolu>
@@ -130,7 +130,7 @@ export function SimulationNoyauAtome() {
       retenirTitre: 'Les masses des particules',
       retenir: <><FicheMasses />
         <ul style={liste}>
-          <li><strong>Phrase-clé : un proton pèse environ autant que 1{NB}800 électrons.</strong></li>
+          <li><strong>Phrase-clé : la masse d’un proton est environ 1{NB}800 fois celle d’un électron.</strong></li>
         </ul>{renvoi}</> },
     { id: 'neutre', titre: 'Un atome est neutre', focus: ['scene'],
       texte: <>Un atome est <strong>électriquement neutre</strong> : sa charge totale est nulle. La charge positive du noyau est exactement compensée par la charge négative des électrons.
@@ -273,14 +273,14 @@ export function SimulationNoyauAtome() {
       <ul style={{ margin: 0, paddingLeft: 18 }}>
         <li style={lih}><strong>Un modèle simplifié</strong> : l’atome est représenté par un noyau central et un nuage d’électrons. Les électrons ne tournent pas sur des orbites comme des planètes, et les schémas ne sont jamais à l’échelle : le noyau y est dessiné bien trop grand.</li>
         <li style={lih}><strong>Ordres de grandeur</strong> : un atome mesure environ 10⁻¹⁰{NB}m (quelques dixièmes de nanomètre selon l’atome) et un noyau environ 10⁻¹⁵{NB}m. On compare des puissances de 10, pas des mesures précises.</li>
-        <li style={lih}><strong>Masses</strong> : proton et neutron sont pris de même masse, 1,67 × 10⁻²⁷{NB}kg (l’écart réel est de 0,1{NB}%). L’électron pèse 9,11 × 10⁻³¹{NB}kg. La masse d’un atome vaut donc A × 1,67 × 10⁻²⁷{NB}kg, à 1{NB}% près.</li>
+        <li style={lih}><strong>Masses</strong> : proton et neutron sont pris de même masse, 1,67 × 10⁻²⁷{NB}kg (l’écart réel est de 0,1{NB}%). La masse de l’électron est 9,11 × 10⁻³¹{NB}kg. La masse d’un atome vaut donc A × 1,67 × 10⁻²⁷{NB}kg, à 1{NB}% près.</li>
         <li style={lih}><strong>Charges</strong> : e = 1,60 × 10⁻¹⁹{NB}C ; un atome est neutre : autant de protons que d’électrons.</li>
         <li style={lih}><strong>Noyaux étudiés</strong> : les 18 premiers éléments (Z de 1 à 18), avec pour chacun le noyau le plus courant. Un même élément peut avoir d’autres noyaux (même Z, A différent) : c’est l’objet de la simulation sur la transformation nucléaire.</li>
       </ul>
       <details style={{ marginTop: 8 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 700, color: KIT.txt }}>Pour les curieux</summary>
         <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-          <li style={lih}><strong>Masse du noyau</strong> : en réalité, un noyau pèse un peu moins (environ 1{NB}%) que la somme des masses de ses nucléons. Cet écart est ignoré ici.</li>
+          <li style={lih}><strong>Masse du noyau</strong> : en réalité, un noyau a une masse un peu plus petite (environ 1{NB}%) que la somme des masses de ses nucléons. Cet écart est ignoré ici.</li>
           <li style={lih}><strong>Dessin du noyau</strong> : les protons et les neutrons y sont rangés au hasard ; leur vraie répartition n’est pas celle d’un tas de billes.</li>
         </ul>
       </details>

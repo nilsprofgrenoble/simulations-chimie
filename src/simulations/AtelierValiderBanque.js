@@ -360,7 +360,7 @@ export const PLAUSIBLES = [
   P({ id: 'poids-lune', domaine: 'Interactions et champs', niveau: 1, titre: 'Poids d’un astronaute sur la Lune', plausible: false,
     enonce: 'Un astronaute de masse m = 80 kg est sur la Lune, où g_Lune = 1,6 N·kg⁻¹. Un élève calcule son poids et trouve P = 1 280 N.',
     reperes: [['Poids', 'P = m × g'], ['g sur Terre', '9,8 N·kg⁻¹'], ['Poids de cet astronaute sur Terre', '≈ 780 N']],
-    ver: 'Sur la Terre, l’astronaute pèse environ 780 N. Sur la Lune, où g est 6 fois plus faible, il pèse environ 128 N. 1 280 N est bien plus que son poids sur Terre : c’est impossible.',
+    ver: 'Sur la Terre, l’astronaute a un poids d’environ 780 N. Sur la Lune, où g est 6 fois plus faible, son poids vaut environ 128 N. 1 280 N est bien plus que son poids sur Terre : c’est impossible.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
       V('g_Lune a été saisi comme 16 N·kg⁻¹ au lieu de 1,6', '80 × 16 = 1 280 N : c’est exactement le résultat de l’élève. Avec 1,6 N·kg⁻¹, on trouve 128 N.'),
@@ -520,7 +520,7 @@ export const PLAUSIBLES = [
   P({ id: 'frc-poids-pomme', domaine: 'Forces et principe d’inertie', niveau: 1, titre: 'Poids d’une pomme', plausible: false,
     enonce: 'Un élève calcule le poids d’une pomme de masse m = 150 g avec P = m × g, où g = 9,8 N·kg⁻¹. Il trouve P = 1 470 N.',
     reperes: [['Poids d’un élève de 60 kg', '≈ 600 N'], ['Poids d’une tablette de chocolat de 100 g', '≈ 1 N'], ['Dynamomètre de classe', 'gradué de 0 à 10 N']],
-    ver: '1 470 N, c’est plus que le poids de deux adultes ! Une pomme de 150 g pèse environ 1,5 N, comme une tablette de chocolat et demie.',
+    ver: '1 470 N, c’est plus que le poids de deux adultes ! Une pomme de 150 g a un poids d’environ 1,5 N, comme une tablette de chocolat et demie.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
       V('La masse est restée en grammes (150) au lieu d’être convertie en kg', '150 × 9,8 = 1 470 : c’est bien le résultat de l’élève. Avec m = 0,150 kg, on trouve P ≈ 1,5 N.'),
@@ -566,7 +566,7 @@ export const PLAUSIBLES = [
     options: [
       V('le nombre 790 est en kg·m⁻³ : l’unité écrite est fausse', '0,79 g·mL⁻¹ = 790 kg·m⁻³. Le nombre ne va qu’avec l’autre unité.'),
       F('l’élève a multiplié m par V au lieu de diviser m par V', '39,5 × 50 = 1 975 : ce n’est pas 790.'),
-      F('les 39,5 g sont faux : 50 mL d’éthanol devraient peser 790 g', '50 mL d’éthanol pèsent 50 × 0,79 ≈ 39,5 g : la pesée est correcte, seule l’unité écrite est fausse.'),
+      F('les 39,5 g sont faux : 50 mL d’éthanol devraient peser 790 g', '50 mL d’éthanol ont une masse de 50 × 0,79 ≈ 39,5 g : la pesée est correcte, seule l’unité écrite est fausse.'),
     ] }),
   P({ id: 'sol-dilution-val', domaine: 'Solutions et concentration', niveau: 1, titre: 'Une dilution d’une solution', plausible: false,
     enonce: 'On dilue 10 fois une solution de concentration en masse t = 20 g·L⁻¹. Un élève calcule t_fille = 20 × 10 et trouve 200 g·L⁻¹.',
@@ -1736,7 +1736,7 @@ export const PLAUSIBLES = [
     ver: 'La masse de l’atome est celle de ses 12 nucléons : 12 × 1,67×10⁻²⁷ = 2,0×10⁻²⁶ kg. Les électrons sont négligeables, et l’énergie de liaison du noyau (moins de 1 % de la masse) aussi. Le résultat est plausible.',
     q2: 'Quelle justification est correcte ?',
     options: [
-      V('12 nucléons × 1,67×10⁻²⁷ kg ≈ 2,0×10⁻²⁶ kg', 'Les électrons pèsent environ 2 000 fois moins : on les néglige, et la masse de l’atome est celle du noyau.'),
+      V('12 nucléons × 1,67×10⁻²⁷ kg ≈ 2,0×10⁻²⁶ kg', 'La masse des électrons est environ 2 000 fois plus petite : on les néglige, et la masse de l’atome est celle du noyau.'),
       F('il faut aussi ajouter 6 × 1,67×10⁻²⁷ kg pour les électrons', 'Les électrons sont des milliers de fois plus légers que les protons : on ne leur donne pas la masse d’un proton.'),
       F('la masse devrait être 6 × 1,67×10⁻²⁷ ≈ 1,0×10⁻²⁶ kg, car seuls les protons comptent', 'Les neutrons ont pratiquement la même masse que les protons : les 12 nucléons comptent, pas seulement les 6 protons.'),
     ] }),
@@ -4145,8 +4145,8 @@ export const PLAUSIBLES = [
 
   P({ id: 'mol1g-qte-val-mg', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 1, titre: 'Quantité de matière de calcaire dans 250 mg', plausible: false,
     enonce: 'Un élève veut connaître la quantité de matière de carbonate de calcium CaCO₃ (M = 100,1 g/mol) dans un échantillon de 250 mg. Il calcule n = frac(250|100,1) = 2,5 et annonce : « l’échantillon contient 2,5 mol de carbonate de calcium ».',
-    reperes: [['Une mole de CaCO₃', 'pèse environ 100 g'], ['Conversion', '1 g = 1000 mg'], ['Relation', 'n = frac(m|M) avec m en g et M en g/mol']],
-    ver: 'Une mole de CaCO₃ pèse environ 100 g, alors que l’échantillon ne pèse que 0,250 g : il contient bien moins d’une mole. L’élève a divisé 250 mg par M sans convertir en grammes ; n = frac(0,250|100,1) = 2,50 × 10⁻³ mol.',
+    reperes: [['Une mole de CaCO₃', 'masse d’environ 100 g'], ['Conversion', '1 g = 1000 mg'], ['Relation', 'n = frac(m|M) avec m en g et M en g/mol']],
+    ver: 'Une mole de CaCO₃ a une masse d’environ 100 g, alors que l’échantillon a une masse de 0,250 g seulement : il contient bien moins d’une mole. L’élève a divisé 250 mg par M sans convertir en grammes ; n = frac(0,250|100,1) = 2,50 × 10⁻³ mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
       V('il a oublié de convertir 250 mg en grammes', 'Sans conversion, le résultat est 1000 fois trop grand. Avec m = 0,250 g : n = frac(0,250|100,1) = 2,50 × 10⁻³ mol, soit 2,5 mmol.'),
@@ -4165,7 +4165,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-masse', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 2, titre: 'Masse de sel pour 0,10 mol de chlorure de sodium', plausible: false,
     enonce: 'On veut 0,10 mol de chlorure de sodium NaCl (M = 58,5 g/mol). Un élève calcule m = frac(n|M) = frac(0,10|58,5) = 0,0017 et annonce : « il faut peser 0,0017 g de sel ».',
-    reperes: [['Une mole de NaCl', 'pèse 58,5 g'], ['0,10 mol', 'c’est le dixième d’une mole'], ['Relation', 'm = n × M, en g avec M en g/mol']],
+    reperes: [['Une mole de NaCl', 'masse de 58,5 g'], ['0,10 mol', 'c’est le dixième d’une mole'], ['Relation', 'm = n × M, en g avec M en g/mol']],
     ver: '0,10 mol est le dixième d’une mole : il faut environ 5,9 g de sel, et non quelques milligrammes. L’élève a divisé n par M au lieu de les multiplier ; m = n × M = 0,10 × 58,5 = 5,9 g.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4231,7 +4231,7 @@ export const PLAUSIBLES = [
     q2: 'Quel raisonnement est correct ?',
     options: [
       V('Cohérent : n = 0,100 × 0,500 = 0,0500 mol, puis m = 0,0500 × 180,0 = 9,00 g', 'La solution à 0,100 mol/L contient 18,0 g/L de glucose ; 0,500 L en contiennent la moitié, soit 9,00 g.'),
-      F('Pas cohérent : il faut peser 18,0 g, car 0,100 mol de glucose pèsent 18,0 g au total', 'Cette masse correspond à un litre de solution ; pour 500 mL, la quantité de glucose est 0,0500 mol et non 0,100 mol.'),
+      F('Pas cohérent : il faut peser 18,0 g, car 0,100 mol de glucose ont une masse de 18,0 g au total', 'Cette masse correspond à un litre de solution ; pour 500 mL, la quantité de glucose est 0,0500 mol et non 0,100 mol.'),
       F('Pas cohérent : 9,00 g est trop peu pour dissoudre dans 500 mL de solution', 'Une masse de 9,00 g dans 0,500 L fait 18,0 g/L, très en dessous de la solubilité du glucose (de l’ordre de 900 g/L) : tout se dissout.'),
     ] }),
 
@@ -4993,9 +4993,9 @@ export const PLAUSIBLES = [
     ] }),
   // ───────────── Quantité de matière (2GT) : compter les entités et la mole
   P({ id: 'mol2gt-val-pates', domaine: 'Quantité de matière (2GT)', niveau: 1, titre: 'Combien de coquillettes dans 60 g ?', plausible: false,
-    enonce: 'Un élève veut compter les coquillettes d’un bol qui pèse 60 g. Une coquillette pèse 0,50 g. Il calcule 60 × 0,50 = 30 et annonce : « le bol contient 30 coquillettes ».',
-    reperes: [['Une coquillette', 'pèse 0,50 g'], ['Deux coquillettes', 'pèsent ensemble 1 g'], ['Relation', 'nombre d’objets = frac(masse du bol|masse d’un objet)']],
-    ver: '30 coquillettes pèseraient 30 × 0,50 = 15 g, pas 60 g : le résultat est trop petit. L’élève a multiplié au lieu de diviser ; frac(60|0,50) = 120 coquillettes.',
+    enonce: 'Un élève veut compter les coquillettes d’un bol de masse 60 g. Une coquillette a une masse de 0,50 g. Il calcule 60 × 0,50 = 30 et annonce : « le bol contient 30 coquillettes ».',
+    reperes: [['Une coquillette', 'masse : 0,50 g'], ['Deux coquillettes', 'masse totale : 1 g'], ['Relation', 'nombre d’objets = frac(masse du bol|masse d’un objet)']],
+    ver: '30 coquillettes auraient une masse de 30 × 0,50 = 15 g, pas 60 g : le résultat est trop petit. L’élève a multiplié au lieu de diviser ; frac(60|0,50) = 120 coquillettes.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
       V('il a multiplié les deux masses au lieu de les diviser', 'Pour compter des objets avec une balance, on divise la masse du bol par la masse d’un objet : frac(60|0,50) = 120.'),
@@ -5013,7 +5013,7 @@ export const PLAUSIBLES = [
       F('il a oublié que le cuivre est un solide et non un gaz', 'L’état physique ne change pas le nombre d’entités d’une mole : N = n × N_A pour tous les corps.'),
     ] }),
   P({ id: 'mol2gt-val-masse-molecule', domaine: 'Quantité de matière (2GT)', niveau: 2, titre: 'Masse d’une molécule de dioxyde de carbone', plausible: true,
-    enonce: 'Un élève calcule la masse d’une molécule de dioxyde de carbone CO₂ et annonce : « elle pèse 7,31 × 10⁻²⁶ kg ».',
+    enonce: 'Un élève calcule la masse d’une molécule de dioxyde de carbone CO₂ et annonce : « sa masse est 7,31 × 10⁻²⁶ kg ».',
     reperes: [['Atome de carbone', 'm(C) = 1,99 × 10⁻²⁶ kg'], ['Atome d’oxygène', 'm(O) = 2,66 × 10⁻²⁶ kg'], ['Formule brute', 'CO₂ = 1 atome C et 2 atomes O']],
     ver: 'La molécule contient 1 atome C et 2 atomes O : 1,99 × 10⁻²⁶ + 2 × 2,66 × 10⁻²⁶ = 1,99 × 10⁻²⁶ + 5,32 × 10⁻²⁶ = 7,31 × 10⁻²⁶ kg. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
@@ -5033,14 +5033,14 @@ export const PLAUSIBLES = [
       F('il a multiplié N par N_A au lieu de le diviser par N_A', 'Multiplier 1,67 × 10²¹ par N_A donnerait un nombre de l’ordre de 10⁴⁵ : ce n’est pas le résultat annoncé.'),
     ] }),
   P({ id: 'mol2gt-val-paquet', domaine: 'Quantité de matière (2GT)', niveau: 1, titre: 'Un paquet de 500 g de coquillettes', plausible: true,
-    enonce: 'Un paquet de coquillettes pèse 500 g. Une coquillette pèse 0,50 g. Un élève annonce : « le paquet contient environ 1000 coquillettes ».',
-    reperes: [['Une coquillette', 'pèse 0,50 g'], ['Deux coquillettes', 'pèsent ensemble 1 g'], ['Relation', 'nombre d’objets = frac(masse|masse d’un objet)']],
+    enonce: 'Un paquet de coquillettes a une masse de 500 g. Une coquillette a une masse de 0,50 g. Un élève annonce : « le paquet contient environ 1000 coquillettes ».',
+    reperes: [['Une coquillette', 'masse : 0,50 g'], ['Deux coquillettes', 'masse totale : 1 g'], ['Relation', 'nombre d’objets = frac(masse|masse d’un objet)']],
     ver: 'frac(500 g|0,50 g) = 1000 : comme il y a 2 coquillettes par gramme, 500 g en contiennent 1000. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
       V('cohérent : 2 coquillettes par gramme, donc 500 × 2 = 1000', 'C’est bien frac(500 g|0,50 g) = 1000 coquillettes.'),
-      F('pas cohérent : il y en aurait 250, car 500 × 0,50 = 250', 'On ne multiplie pas : 250 coquillettes ne pèseraient que 125 g.'),
-      F('pas cohérent : un tel paquet contient des millions de coquillettes', 'Des millions de coquillettes pèseraient des centaines de kilogrammes : ce n’est pas le cas pour 500 g.'),
+      F('pas cohérent : il y en aurait 250, car 500 × 0,50 = 250', 'On ne multiplie pas : 250 coquillettes n’auraient qu’une masse de 125 g.'),
+      F('pas cohérent : un tel paquet contient des millions de coquillettes', 'Des millions de coquillettes auraient une masse de plusieurs centaines de kilogrammes : ce n’est pas le cas pour 500 g.'),
     ] }),
   // ───────────── Signal sonore (2GT) : période et fréquence
   P({ id: 'son2gt-per-val-oubli-ms', domaine: 'Signal sonore : période et fréquence (2GT)', niveau: 1, titre: 'Fréquence d’un son de période 5 ms', plausible: false,

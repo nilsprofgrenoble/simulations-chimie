@@ -12,7 +12,7 @@ export const NOY2GT_ANA = [
   { id: 'noy2gt-ana-masse', domaine: DOM, titre: 'Ce que pèsent les électrons du sodium',
     enonce: 'Un atome de sodium contient 11 protons, 12 neutrons et 11 électrons. On compare la masse de l’atome entier à celle de son seul noyau.', q: 'De combien l’atome pèse-t-il plus que son noyau ?', options: [
       V('de moins de 0,1\u00a0% : presque rien', 'Un électron est environ 1\u00a0800 fois plus léger qu’un nucléon : les 11 électrons ajoutent environ 0,03\u00a0% à la masse du noyau (23 nucléons). L’atome pèse presque autant que son noyau.'),
-      F('d’environ 48\u00a0% : 11 particules de plus', 'On aurait frac(11|23) ≈ 48\u00a0% si un électron pesait autant qu’un nucléon. Or il pèse 1\u00a0800 fois moins : l’ajout est minuscule.'),
+      F('d’environ 48\u00a0% : 11 particules de plus', 'On aurait frac(11|23) ≈ 48\u00a0% si un électron avait la même masse qu’un nucléon. Or sa masse est 1\u00a0800 fois plus petite : l’ajout est minuscule.'),
       F('d’environ 1\u00a0800 fois : les électrons sont lourds', 'C’est le rapport inversé : un électron est 1\u00a0800 fois plus léger qu’un nucléon, et non plus lourd.'),
       F('de 100\u00a0000 fois : le nuage est immense', 'Le nombre 100\u00a0000 compare des tailles, pas des masses. Le nuage est grand, mais sa masse est minuscule.'),
     ] },
@@ -64,7 +64,7 @@ export const NOY2GT_VAL = [
     ver: 'frac(1,67|9,11) ≈ 0,183 et frac(10⁻²⁷|10⁻³¹) = 10⁴ : on obtient 0,183\u00a0×\u00a010⁴ ≈ 1,8\u00a0×\u00a010³. Le résultat est juste.',
     q2: 'Pourquoi ce résultat est-il vraisemblable ?',
     options: [
-      V('un électron est très léger devant un proton', 'Le proton pèse environ 10³ fois plus que l’électron : le quotient 1,8\u00a0×\u00a010³ est un grand nombre, comme on s’y attend.'),
+      V('un électron est très léger devant un proton', 'La masse du proton est environ 10³ fois plus grande que celle de l’électron : le quotient 1,8\u00a0×\u00a010³ est un grand nombre, comme on s’y attend.'),
       F('un électron et un proton ont des masses presque égales', 'C’est faux : l’électron est environ 1\u00a0800 fois plus léger. Cela ne justifie donc pas le résultat.'),
       F('le quotient de deux masses vaut toujours environ 1', 'Le quotient de deux masses peut être très grand ou très petit : ici les masses sont très différentes.'),
     ] }),
@@ -96,7 +96,7 @@ export const NOY2GT_VAL = [
     options: [
       V('ils sont 1\u00a0800 fois plus légers qu’un nucléon', 'Leur masse totale est négligeable devant celle des 16 nucléons : la masse de l’atome est presque celle de son noyau.'),
       F('les atomes d’oxygène n’ont pas d’électrons', 'L’atome neutre d’oxygène a 8 électrons : on les ignore parce qu’ils pèsent très peu.'),
-      F('les électrons sont dans le noyau avec les nucléons', 'Les électrons sont autour du noyau, dans le nuage. Ils pèsent très peu, c’est pourquoi on les ignore.'),
+      F('les électrons sont dans le noyau avec les nucléons', 'Les électrons sont autour du noyau, dans le nuage. Leur masse est très faible, c’est pourquoi on les ignore.'),
     ] }),
 ];
 
@@ -126,7 +126,7 @@ export const NOY2GT_SAPP = [
         raisons: { Z: 'Le nombre de protons ne suffit pas : la masse du noyau compte tous les nucléons.', e: 'La charge élémentaire sert pour une charge électrique, pas pour une masse.', t: 'La taille de l’atome ne sert pas pour calculer la masse du noyau.', el: 'Le nom de l’élément est déjà donné par le nombre de protons : il ne sert pas dans le calcul.' },
         cherche: { bonne: 'La masse du noyau (en kg)', faux: ['La charge du noyau (en coulombs)', 'Le nombre de neutrons du noyau', 'La taille du noyau (en m)'] },
         manque: null, solution: { txt: 'masse du noyau ≈ nombre de nucléons × masse d’un nucléon', val: p.A * 1.67e-27, u: 'kg' } };
-      return { tokens, derivees: [], texte: ['Un noyau ', de, T('el'), ' contient ', T('Z'), ' et ', T('N'), '. L’atome mesure environ ', T('t'), ' et un nucléon pèse ', T('m'), '. Combien le noyau contient-il de nucléons ?'], utiles: ['Z', 'N'],
+      return { tokens, derivees: [], texte: ['Un noyau ', de, T('el'), ' contient ', T('Z'), ' et ', T('N'), '. L’atome mesure environ ', T('t'), ' et un nucléon a une masse de ', T('m'), '. Combien le noyau contient-il de nucléons ?'], utiles: ['Z', 'N'],
         raisons: { m: 'La masse d’un nucléon sert pour une masse, pas pour compter des particules.', t: 'La taille de l’atome ne sert pas pour compter les nucléons.', el: 'Le nom de l’élément ne sert pas dans le calcul.' },
         cherche: { bonne: 'Le nombre de nucléons du noyau', faux: ['La masse du noyau (en kg)', 'La charge du noyau (en coulombs)', 'Le nombre d’électrons de l’atome neutre'] },
         manque: null, solution: { txt: 'nucléons = protons + neutrons', val: p.A, u: 'nucléons' } };
@@ -145,7 +145,7 @@ export const NOY2GT_SAPP = [
         m: tok('1,67 × 10⁻²⁷ kg', 'Masse d’un nucléon', 1.67e-27, 'kg'),
       };
       const raisons = { Z: 'Le nombre de protons ne change pas les tailles : l’agrandissement ne dépend que du rapport entre l’atome et son noyau.', m: 'La masse d’un nucléon ne sert pas pour agrandir des tailles.' };
-      const debut = ['Un atome contenant ', T('Z'), ' (un nucléon pèse ', T('m'), ') a une taille de ', T('atome'), ' ; son noyau mesure ', T('noyau'), '. On agrandit l’atome et son noyau avec le même facteur. '];
+      const debut = ['Un atome contenant ', T('Z'), ' (un nucléon a une masse de ', T('m'), ') a une taille de ', T('atome'), ' ; son noyau mesure ', T('noyau'), '. On agrandit l’atome et son noyau avec le même facteur. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'L’atome agrandi mesure ', T('D'), '. Quelle est la taille du noyau agrandi ?'], utiles: ['atome', 'noyau', 'D'], raisons,
         cherche: { bonne: 'La taille du noyau agrandi (en mm)', faux: ['Le facteur d’agrandissement exact (sans unité)', 'La masse du noyau agrandi (en kg)', 'La taille de l’atome non agrandi (en m)'] },
         manque: null, solution: { txt: 'taille du noyau agrandi = D × (frac(noyau|atome))', val: p.D * 1e-2, u: 'mm' } };

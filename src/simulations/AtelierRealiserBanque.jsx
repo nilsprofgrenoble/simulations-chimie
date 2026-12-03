@@ -1177,7 +1177,7 @@ function genSavon1G() {
     pieges: [[a3.Manion, 'Tu as oublié l’ion sodium : le savon est un sel, M(Na) = 23,0 g/mol s’ajoute.'], [a3.C * 12.0 + 2 * 16.0 + 23.0, 'Tu as oublié les atomes d’hydrogène : chacun compte pour 1,0 g/mol.'], [a3.C * 12.0 + a3.H * 1.0 + 16.0 + 23.0, 'Le groupe COO⁻ contient deux atomes d’oxygène, pas un seul.']],
     expl: <>M = {a3.C} × 12,0 + {a3.H} × 1,0 + 2 × 16,0 + 23,0 = <b>{avecU(M3, 'g/mol', 3)}</b>.</> };
   const [n4, nom4] = tire(SV.SERIE), a4 = SV.carboxylate(n4), m4 = tire([10.0, 20.0, 25.0, 50.0, 100.0]), nq = m4 / a4.M;
-  const q4 = { id: 'sv3', type: 'num', q: <>Un pain de savon pur est du sel de sodium de l’ion {nom4} (formule brute C<sub>{a4.C}</sub>H<sub>{a4.H}</sub>O<sub>2</sub>Na, M = {nb(a4.M, 3)}{NB}g/mol). Il pèse <b>{nb(m4, 3)}{NB}g</b>. Calculez la quantité de matière de savon qu’il contient, en <b>mol</b>.</>, unite: 'mol', vrai: nq, csMin: 3, tolRel: 0.01,
+  const q4 = { id: 'sv3', type: 'num', q: <>Un pain de savon pur est du sel de sodium de l’ion {nom4} (formule brute C<sub>{a4.C}</sub>H<sub>{a4.H}</sub>O<sub>2</sub>Na, M = {nb(a4.M, 3)}{NB}g/mol). Il a une masse de <b>{nb(m4, 3)}{NB}g</b>. Calculez la quantité de matière de savon qu’il contient, en <b>mol</b>.</>, unite: 'mol', vrai: nq, csMin: 3, tolRel: 0.01,
     aide: 'n = frac(m|M), avec m en g et M en g/mol.',
     pieges: [[a4.M / m4, 'Le rapport est inversé : n = frac(m|M).'], [m4 * a4.M, 'On divise la masse par la masse molaire, on ne la multiplie pas : n = frac(m|M).'], [m4 / a4.Manion, 'Tu as pris la masse molaire de l’ion seul : le savon est un sel de sodium, M = ' + nb(a4.M, 3) + ' g/mol.']],
     expl: <>n = {avecIndices('frac(m|M)')} = <Frac haut={<>{nb(m4, 3)}</>} bas={<>{nb(a4.M, 3)}</>} /> = <b>{avecU(nq, 'mol', 3)}</b>.</> };
@@ -2147,7 +2147,7 @@ function genSynthese2GT() {
   const q0 = { id: 's0', type: 'num', q: <>Pour la synthèse de l’arôme de banane, on mesure <b>{V0}{NB}mL</b> {l0.n}, de masse volumique <b>ρ = {RHO(l0)}{NB}g/mL</b>. Quelle est la masse de ce liquide, en grammes ?</>,
     unite: 'g', vrai: m0, csMin: 2, tolRel: 0.06,
     aide: 'Masse = masse volumique × volume : ρ × V. La masse volumique dit combien pèse 1 mL de liquide.',
-    pieges: [[V0 / l0.rho, 'On multiplie la masse volumique par le volume, on ne divise pas : 1 mL pèse ρ grammes, donc V mL pèsent ρ × V.'], [V0, 'C’est le volume : 1 mL ne pèse pas 1 g, il pèse ρ grammes.'], [l0.rho, 'C’est la masse de 1 mL seulement : multipliez par le nombre de millilitres.']],
+    pieges: [[V0 / l0.rho, 'On multiplie la masse volumique par le volume, on ne divise pas : 1 mL a une masse de ρ grammes, donc V mL ont une masse de ρ × V.'], [V0, 'C’est le volume : 1 mL n’a pas une masse de 1 g, mais de ρ grammes.'], [l0.rho, 'C’est la masse de 1 mL seulement : multipliez par le nombre de millilitres.']],
     expl: <>m = ρ × V = {nb(l0.rho, 3)} × {V0} = <b>{avecU(m0, 'g', 2)}</b>.</> };
   // q1 : volume pour une masse donnée
   const l1 = tire(SYN2GT_LIQ.slice(1)), m1 = tire([8.1, 10, 12, 16, 20, 25]), V1 = m1 / l1.rho;
@@ -7971,7 +7971,7 @@ function genQuantiteMatiere2GT() {
   const filtre = q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); return q; };
   // q1 : compter par la masse (le sac est donné en kg, l'objet en g)
   const o1 = QM2.objet(tire(Object.keys(OBJ2GT))), N1 = tire(OBJ2GT[o1.id]), kg1 = N1 * o1.m / 1000;
-  const q1 = filtre({ id: 'k0', type: 'num', q: <>Un sac contient <b>{nb(kg1, 2)}{NB}kg</b> de {o1.pluriel}. {o1.art === 'un' ? 'Un' : 'Une'} {o1.nom} pèse <b>{nb(o1.m, 2)}{NB}g</b>. Combien de {o1.pluriel} le sac contient-il ?</>, unite: o1.pluriel, vrai: N1, csMin: 1, tolRel: 0.01,
+  const q1 = filtre({ id: 'k0', type: 'num', q: <>Un sac contient <b>{nb(kg1, 2)}{NB}kg</b> de {o1.pluriel}. {o1.art === 'un' ? 'Un' : 'Une'} {o1.nom} a une masse de <b>{nb(o1.m, 2)}{NB}g</b>. Combien de {o1.pluriel} le sac contient-il ?</>, unite: o1.pluriel, vrai: N1, csMin: 1, tolRel: 0.01,
     aide: 'Mettez d’abord la masse du sac en grammes (1 kg = 1000 g). Le nombre d’objets est la masse du sac divisée par la masse d’un objet.',
     pieges: [[kg1 / o1.m, 'Vous n’avez pas converti les kilogrammes en grammes : 1 kg = 1000 g.'], [kg1 * 1000 * o1.m, 'Vous avez multiplié : pour compter des objets avec une balance, on divise la masse du sac par la masse d’un objet.']],
     expl: <>{nb(kg1, 2)} kg = {nb(kg1 * 1000, 4)} g ; N = <Frac haut={<>{nb(kg1 * 1000, 4)}</>} bas={<>{nb(o1.m, 2)}</>} /> = <b>{avecU(N1, o1.pluriel, 4)}</b>.</> });
@@ -7997,7 +7997,7 @@ function genQuantiteMatiere2GT() {
     expl: <>{QM2.lignesMasse(e4).map(([, k, ma]) => `${k} × ${nb(ma / 1e-26, 3)} × 10⁻²⁶`).join(' + ')} = <b>{ecr(m4, -26)}{NB}kg</b>.</> });
   // q5 : nombre d'entités dans un échantillon
   const e5 = QM2.entite(tire(['al', 'cu', 'fe', 'h2o', 'co2'])), g5 = tire([0.50, 1.0, 2.0, 5.0, 10]), me5 = QM2.masseEntite(e5), N5 = g5 / 1000 / me5, x5 = dec(N5), nom5 = e5.type === 'atome' ? 'atomes' : 'molécules';
-  const q5 = filtre({ id: 'k4', type: 'num', q: <>Un échantillon pur pèse <b>{nb(g5, 2)}{NB}g</b> ; chaque entité est {e5.type === 'atome' ? 'un ' : 'une '}{e5.nom} ({QM2.formuleTexte(e5)}), qui pèse <b>{ecr(me5 / Math.pow(10, dec(me5)), dec(me5))}{NB}kg</b>. Combien {nom5 === 'atomes' ? 'd’atomes' : 'de molécules'} l’échantillon contient-il ? Écrivez le nombre qui multiplie 10{sup(x5)}.</>, unite: `× 10${sup(x5)} ${nom5}`, vrai: N5 / Math.pow(10, x5), csMin: 2, tolRel: 0.05,
+  const q5 = filtre({ id: 'k4', type: 'num', q: <>Un échantillon pur a une masse de <b>{nb(g5, 2)}{NB}g</b> ; chaque entité est {e5.type === 'atome' ? 'un ' : 'une '}{e5.nom} ({QM2.formuleTexte(e5)}), de masse <b>{ecr(me5 / Math.pow(10, dec(me5)), dec(me5))}{NB}kg</b>. Combien {nom5 === 'atomes' ? 'd’atomes' : 'de molécules'} l’échantillon contient-il ? Écrivez le nombre qui multiplie 10{sup(x5)}.</>, unite: `× 10${sup(x5)} ${nom5}`, vrai: N5 / Math.pow(10, x5), csMin: 2, tolRel: 0.05,
     refus: 'Pas tout à fait. Vérifiez : (1) la masse en kg (1 g = 10⁻³ kg) ; (2) la division des nombres ; (3) la soustraction des puissances de 10. Gardez 3 chiffres significatifs pendant le calcul.',
     aide: 'Convertissez la masse de l’échantillon en kg (1 g = 10⁻³ kg), puis divisez-la par la masse d’une entité. Divisez les nombres, puis les puissances de 10 (on soustrait les nombres écrits en haut du 10).',
     pieges: [[me5 / (g5 / 1000) / Math.pow(10, x5), 'La division est à l’envers : on divise la masse de l’échantillon par la masse d’une entité.'], [g5 * me5 / Math.pow(10, x5), 'Vous avez multiplié : pour compter les entités avec une balance, on divise.']],
