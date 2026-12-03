@@ -17,7 +17,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { StyleAnim } from "./exploAnim";
 import { FicheSensSpontane, FicheCircuit, FicheBilanCycle, FicheSignes, FicheCOP, FicheEcart, FicheLimite, FichePlafond, FicheMethodeCOP } from "./MachinesThermiquesFiches";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, Formule, avecIndices, fmt, lireNombre, proche, IndiceDefi, Frac } from "../commun";
@@ -250,9 +251,9 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
           )}
           {montrerEnergies && <>
             <Fleche x1={14} y1={170} x2={46} y2={170} c="#2563eb" ep={eEpaiss(captee)} />
-            <text x="6" y="146" textAnchor="start" fontSize="10.5" fontWeight="700" fill="#1d4ed8">capte {fmt(captee, 1)} kW</text>
+            <text x="14" y="146" textAnchor="start" fontSize="10.5" fontWeight="700" fill="#1d4ed8">capte {fmt(captee, 1)} kW</text>
             <Fleche x1={374} y1={170} x2={406} y2={170} c="#dc2626" ep={eEpaiss(cedee)} />
-            <text x="414" y="146" textAnchor="end" fontSize="10.5" fontWeight="700" fill="#b91c1c">cède {fmt(cedee, 1)} kW</text>
+            <text x="406" y="146" textAnchor="end" fontSize="10.5" fontWeight="700" fill="#b91c1c">cède {fmt(cedee, 1)} kW</text>
             <Prise x={210} y={36} /><Fleche x1={210} y1={52} x2={210} y2={90} c="#9333ea" ep={eEpaiss(b.wElec)} />
             <text x="222" y="72" fontSize="10.5" fontWeight="700" fill="#7e22ce">W = {fmt(b.wElec, 1)} kW</text>
           </>}
@@ -273,7 +274,8 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
 }
 
 // ── Vue : courbe COP en fonction de la température de la source froide ─────
-function CourbeCop({ machine, tc, tfCourant, wElec }) {
+function CourbeCop({ machine, tc, tfCourant, wElec, onTf }) {
+  const refSvg = useRef(null);
   const tfs = Array.from({ length: 21 }, (_, i) => machine === 'pac' ? -5 + i : -8 + Math.round(i * 0.8));
   const pts = tfs.filter(t => tc - t >= 5).map(t => [t, copReel(machine, tc, t)]);
   const W = 340, H = 190, m = 34;
@@ -281,13 +283,19 @@ function CourbeCop({ machine, tc, tfCourant, wElec }) {
   const yCop = [...pts.map(p => p[1]), copReel(machine, tc, tfCourant)];
   const yMax = Math.max(...yCop) * 1.1;
   const y = c => H - m - (c / yMax) * (H - 2 * m);
+  const pas = MACHINES[machine].plaques.tf[2], tMin = pts[0][0], tMax = Math.min(pts[pts.length - 1][0], tc - 5);
+  const fixe = t => onTf && onTf('tf', Math.max(tMin, Math.min(tMax, Math.round(t / pas) * pas)));
+  const glisse = e => { const r = refSvg.current.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width * W; fixe(pts[0][0] + (px - m) / (W - 2 * m) * (pts[pts.length - 1][0] - pts[0][0])); };
+  const touche = e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); fixe(tfCourant + d * pas); } };
   const chemin = pts.map((p, i) => `${i ? 'L' : 'M'} ${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ');
   return (
     <div style={styleBoite}>
       <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 2 }}>
         COP « constructeur » en fonction de la température de la source froide (T<sub>c</sub> = {tc} °C)
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 560 }} role="img"
+      <div style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 2 }}>Glissez le point orange (ou utilisez les flèches du clavier) pour changer T<sub>f</sub>.</div>
+      <svg ref={refSvg} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: 560, touchAction: 'none' }} role="img"
+        onPointerMove={e => { if (e.buttons && onTf) glisse(e); }} onPointerDown={e => { if (onTf) { e.currentTarget.setPointerCapture?.(e.pointerId); glisse(e); } }}
         aria-label="Courbe du COP en fonction de la température de la source froide : le COP diminue quand la source froide est plus froide.">
         <line x1={m} y1={H - m} x2={W - m / 2} y2={H - m} stroke={KIT.bord} />
         <line x1={m} y1={m / 2} x2={m} y2={H - m} stroke={KIT.bord} />
@@ -296,8 +304,10 @@ function CourbeCop({ machine, tc, tfCourant, wElec }) {
         {pts.filter((_, i) => i % 4 === 0).map(p => <text key={p[0]} x={x(p[0])} y={H - m + 13} fontSize="9.5" textAnchor="middle" fill={KIT.txt2}>{p[0]} °C</text>)}
         {tc - tfCourant >= 5 && <>
           <line x1={x(tfCourant)} y1={m / 2} x2={x(tfCourant)} y2={y(copReel(machine, tc, tfCourant))} stroke={ORANGE_GUIDE} strokeDasharray="4 3" />
-          <circle cx={x(tfCourant)} cy={y(copReel(machine, tc, tfCourant))} r="5" fill={ORANGE_GUIDE} />
-          <text x={x(tfCourant)} y={y(copReel(machine, tc, tfCourant)) - 9} fontSize="10.5" textAnchor="middle" fill={KIT.txt} fontWeight="700">COP = {fmt(copReel(machine, tc, tfCourant), 1)}</text>
+          <g className="xa-poignee" tabIndex={0} role="slider" aria-label="Température de la source froide" aria-valuemin={tMin} aria-valuemax={tMax} aria-valuenow={tfCourant} aria-valuetext={`${tfCourant} °C`} onKeyDown={touche}>
+            <circle className="xa-anneau" cx={x(tfCourant)} cy={y(copReel(machine, tc, tfCourant))} r="16" fill="transparent" stroke="none"/>
+            <circle cx={x(tfCourant)} cy={y(copReel(machine, tc, tfCourant))} r="7" fill={ORANGE_GUIDE} stroke="white" strokeWidth="2" /></g>
+          <text x={x(tfCourant)} y={y(copReel(machine, tc, tfCourant)) - 20} fontSize="11" textAnchor="middle" fill={KIT.txt} fontWeight="700">COP = {fmt(copReel(machine, tc, tfCourant), 1)}</text>
         </>}
       </svg>
     </div>
@@ -526,7 +536,7 @@ const hypotheses = (
 );
 
 // ── Composant principal ─────────────────────────────────────────────────────
-const INDICE_Q = {"src": "Une machine prend de l’énergie à une source et en cède à l’autre. Que cherche-t-on à chauffer, ou à refroidir ?", "utile": "Énergie utile = COP × puissance électrique W.", "autre": "Premier principe sur un cycle : Q_c = Q_f + W (la machine reçoit W du réseau).", "max": "Efficacité maximale : T_c ÷ (T_c − T_f) pour une PAC, T_f ÷ (T_c − T_f) pour un groupe froid, avec les températures en kelvins.", "compar": "Le COP réel tient compte des imperfections de la machine : se compare-t-il au maximum idéal ?"};
+const INDICE_Q = {"src": "Une machine prend de l’énergie à une source et en cède à l’autre. Que cherche-t-on à chauffer, ou à refroidir ?", "utile": "Énergie utile = COP × puissance électrique W.", "autre": "Premier principe sur un cycle : Q_c = Q_f + W (la machine reçoit W du réseau).", "max": "Efficacité maximale : frac(T_c|T_c − T_f) pour une PAC, frac(T_f|T_c − T_f) pour un groupe froid, avec les températures en kelvins.", "compar": "Le COP réel tient compte des imperfections de la machine : se compare-t-il au maximum idéal ?"};
 export function SimulationMachinesThermiques() {
   const [mode, setMode] = useState(() => modeOuverture('mt-guide-v1'));
   useSignalerMode(mode);
@@ -595,7 +605,7 @@ export function SimulationMachinesThermiques() {
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <CourbeCop machine={expl.machine} tc={expl.tc} tfCourant={expl.tf} wElec={expl.w} />
+        <><StyleAnim/><CourbeCop machine={expl.machine} tc={expl.tc} tfCourant={expl.tf} wElec={expl.w} onTf={majExpl} /></>
         <div style={styleBoite}>
           <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
           <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
