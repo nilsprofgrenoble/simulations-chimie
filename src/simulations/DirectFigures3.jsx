@@ -7,23 +7,26 @@ import { MUR, COTE, GRIS, EAU, Texte, Fleche, Paroi, Cadre } from './figuresComm
 
 const BLEU = '#2563eb', VERT = '#16a34a';
 
-// ── Pile zinc-argent : montage sans polarité ni sens indiqués ────────────────
-function PileZnAg() {
+// ── Pile à deux béchers : montage sans polarité ni sens indiqués (Zn/Ag ou métaux quelconques) ──
+function PileDeuxBechers({ titre, gauche, droite, sousGauche, sousDroite, couleurs = ['#cbd5e1', '#e5e7eb'] }) {
   return (
-    <Cadre hauteur={260} titre="Pile composée de deux béchers reliés par un pont salin. À gauche, une lame de zinc dans une solution contenant des ions Zn²⁺ ; à droite, une lame d’argent dans une solution contenant des ions Ag⁺. Les deux lames sont reliées par un fil qui passe par une lampe. Aucun sens de circulation n’est indiqué.">
+    <Cadre hauteur={sousGauche ? 280 : 260} titre={titre}>
       <path d="M40,120 L40,230 L170,230 L170,120" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
       <path d="M270,120 L270,230 L400,230 L400,120" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
       <rect x="42" y="150" width="126" height="78" fill={EAU} /><rect x="272" y="150" width="126" height="78" fill={EAU} />
-      <rect x="92" y="62" width="16" height="140" rx="3" fill="#cbd5e1" stroke={MUR} strokeWidth="2.5" />
-      <rect x="322" y="62" width="16" height="140" rx="3" fill="#e5e7eb" stroke={MUR} strokeWidth="2.5" />
+      <rect x="92" y="62" width="16" height="140" rx="3" fill={couleurs[0]} stroke={MUR} strokeWidth="2.5" />
+      <rect x="322" y="62" width="16" height="140" rx="3" fill={couleurs[1]} stroke={MUR} strokeWidth="2.5" />
       <path d="M100,62 L100,38 L330,38 L330,62" fill="none" stroke={MUR} strokeWidth="3" />
       <circle cx="215" cy="38" r="17" fill="#fef9c3" stroke={MUR} strokeWidth="3" /><path d="M204,27 L226,49 M226,27 L204,49" stroke={MUR} strokeWidth="2.5" />
       <path d="M140,200 L140,118 Q140,106 152,106 L288,106 Q300,106 300,118 L300,200" fill="none" stroke="#a16207" strokeWidth="14" strokeLinecap="round" opacity="0.45" />
-      <Texte x={105} y={252} gras>Zn / Zn²⁺</Texte><Texte x={335} y={252} gras>Ag / Ag⁺</Texte>
+      <Texte x={105} y={252} gras>{gauche}</Texte><Texte x={335} y={252} gras>{droite}</Texte>
+      {sousGauche && <><Texte x={105} y={271} c={GRIS} taille={13}>{sousGauche}</Texte><Texte x={335} y={271} c={GRIS} taille={13}>{sousDroite}</Texte></>}
       <Texte x={220} y={98} c={GRIS} taille={14}>pont salin</Texte>
       <Texte x={215} y={16} c={GRIS} taille={14}>lampe</Texte>
     </Cadre>);
 }
+const PileZnAg = () => <PileDeuxBechers gauche="Zn / Zn²⁺" droite="Ag / Ag⁺" titre="Pile composée de deux béchers reliés par un pont salin. À gauche, une lame de zinc dans une solution contenant des ions Zn²⁺ ; à droite, une lame d’argent dans une solution contenant des ions Ag⁺. Les deux lames sont reliées par un fil qui passe par une lampe. Aucun sens de circulation n’est indiqué." />;
+const PileGenerique = () => <PileDeuxBechers gauche="métal M₁" droite="métal M₂" sousGauche="dans une solution de ses ions" sousDroite="dans une solution de ses ions" couleurs={['#cbd5e1', '#fcd9b6']} titre="Pile composée de deux béchers reliés par un pont salin. Chaque bécher contient une lame de métal (M1 à gauche, M2 à droite) plongée dans une solution des ions de ce métal. Les deux lames sont reliées par un fil qui passe par une lampe. Aucune polarité ni aucun sens de circulation n’est indiqué." />;
 
 // ── Réservoir régulé en niveau ───────────────────────────────────────────────
 function ReservoirRegulation() {
@@ -138,4 +141,4 @@ function SourceDistance() {
     </Cadre>);
 }
 
-export const DESSINS_3 = { 'pile-zn-ag': PileZnAg, 'reservoir-regulation': ReservoirRegulation, 'looping-chariot': LoopingChariot, 'evaporateur-bilan': EvaporateurBilan, 'solubilite-nh4cl': SolubiliteNh4cl, 'stokes-goutte': StokesGoutte, 'coalescence-8': Coalescence8, 'film-humide-sec': FilmHumideSec, 'source-distance': SourceDistance };
+export const DESSINS_3 = { 'pile-zn-ag': PileZnAg, 'pile-generique': PileGenerique, 'reservoir-regulation': ReservoirRegulation, 'looping-chariot': LoopingChariot, 'evaporateur-bilan': EvaporateurBilan, 'solubilite-nh4cl': SolubiliteNh4cl, 'stokes-goutte': StokesGoutte, 'coalescence-8': Coalescence8, 'film-humide-sec': FilmHumideSec, 'source-distance': SourceDistance };
