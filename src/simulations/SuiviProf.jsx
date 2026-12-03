@@ -214,6 +214,29 @@ function TrajectoireProf() {
 }
 
 // Accès des enseignants à toutes les fiches de révision (page « Mes fiches », espace enseignant)
+// Premiers pas d'un enseignant sans classe : les quatre essais publics (vrais écrans, classe imaginaire, rien n'est enregistré), plutôt qu'un guide en texte
+const ESSAIS_PROF = [
+  { id: 359, titre: 'Créer ma classe', texte: 'Les comptes élèves, les fiches de connexion et le QR code.', pic: 'users' },
+  { id: 357, titre: 'Donner un devoir', texte: 'Le donner, voir qui l’a fait, relancer les élèves en difficulté.', pic: 'pin' },
+  { id: 349, titre: 'Questions en direct', texte: 'Une séance projetée au tableau, réponses sur téléphone.', pic: 'chat' },
+  { id: 358, titre: 'TP à rendre', texte: 'Un compte rendu à compléter, la copie de l’élève, votre retour.', pic: 'book' },
+];
+function EssaisProf({ naviguer }) {
+  return (
+    <section data-essais-prof aria-label="Essayer avant de se lancer" style={{ margin: '14px 0 6px' }}>
+      <div style={{ fontWeight: 800, fontSize: 16.5, color: KIT.txt }}>Pas encore sûr·e ? Essayez d’abord, en 2 minutes</div>
+      <div className="sp-sous" style={{ margin: '2px 0 10px' }}>Une classe imaginaire, les vrais écrans, rien n’est enregistré.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
+        {ESSAIS_PROF.map(e => (
+          <div key={e.id} data-essai-prof={e.id} style={{ ...styleBoite, margin: 0, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
+            <b style={{ fontSize: 15.5 }}><Pic n={e.pic}/> {e.titre}</b>
+            <span style={{ fontSize: 13.5, color: '#475569', flex: 1 }}>{e.texte}</span>
+            <button type="button" onClick={() => naviguer(e.id)} style={styleBouton(false, '#0b4f94')}>Essayer</button>
+          </div>))}
+      </div>
+    </section>);
+}
+
 function FichesProf({ naviguer }) {
   return (
     <div data-fiches-prof style={{ ...styleBoite, margin: '10px 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -521,12 +544,11 @@ export function SimulationSuiviProf({ naviguer }) {
         <span style={{ flex: '1 1 240px', fontSize: 15, lineHeight: 1.5 }}><b>Envie d’essayer tout de suite avec vos élèves ?</b> Lancez une séance de questions en direct avec un code : ils répondent sur leur téléphone, sans compte ni classe à créer.</span>
         <button type="button" data-seance-code onClick={() => setSeanceCode(true)} style={styleBouton(true, '#0b4f94')}>Séance avec code</button>
       </div>}
-      {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} />}</div>}
+      {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} naviguer={naviguer} />}</div>}
 
 
       {invite && !classes.length && classesLues && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
       {!seanceCode && !invite && !classes.length && classesLues && !occupe && <p data-bienvenue style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Mettons en route votre première classe : donnez-lui un nom, c’est tout ce qu’il faut pour commencer.</p>}
-      {!seanceCode && !invite && !classes.length && classesLues && <GuideProf ouvertParDefaut />}
 
 
       {!invite && (formClasse || (!seanceCode && !classes.length && classesLues && !occupe)) && (
@@ -552,6 +574,7 @@ export function SimulationSuiviProf({ naviguer }) {
           <div style={{ fontSize: 12.5, color: KIT.txt2, flexBasis: '100%' }}>Les identifiants seront <b>{nc.prefixe || 'tstl1'}-01, {nc.prefixe || 'tstl1'}-02…</b> (préfixe : 2 à 12 lettres minuscules ou chiffres, sans espace ni accent).
             Aucun nom d’élève n’est saisi ici : gardez vous-même la correspondance identifiant ↔ élève.</div>
         </form>)}
+      {!seanceCode && !invite && !classes.length && classesLues && <><EssaisProf naviguer={naviguer} /><GuideProf /></>}
 
 
       {!classe && !classesLues && <p data-chargement-classes role="status" style={{ color: KIT.txt2, fontSize: 16, margin: '18px 2px' }}>Chargement de vos classes…</p>}
@@ -575,7 +598,7 @@ export function SimulationSuiviProf({ naviguer }) {
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps sur les simulations</button>
             </div>)}
 
-          {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} />}
+          {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} naviguer={naviguer} />}
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
