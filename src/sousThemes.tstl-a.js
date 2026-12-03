@@ -376,6 +376,12 @@ export default {
       refs: ['37:prevoir:etq-ana-picto', '37:prevoir:etq-ana-h', '37:prevoir:etq-ana-p', '77:plausible:etq-val-picto', '34:etq-sapp-impression', '34:etq-sapp-gants', '36:etq-tri'] },
     { id: 'etq-stockage', nom: 'Exploiter une étiquette CLP : propriétés et stockage', capacite: 'Exploiter une étiquette conforme au règlement CLP pour en tirer des informations sur les propriétés et le stockage d’une substance chimique.',
       refs: ['37:prevoir:etq-ana-stock', '77:plausible:etq-val-stock', '36:etq-armoires'] },
+    { id: 'fds-lire', nom: 'Retrouver une information dans une fiche de données de sécurité', capacite: 'Analyser et respecter les consignes de sécurité d’un protocole à l’aide de la fiche de données de sécurité.',
+      refs: ['37:prevoir:fds-ana-rubrique', '37:prevoir:fds-ana-eliminer', '77:plausible:fds-val-evier'] },
+    { id: 'fds-toxicite', nom: 'Relever sur une FDS les données de toxicité (DL50, CL50)', capacite: 'Relever sur une fiche de données de sécurité les données relatives à la toxicité des espèces chimiques.',
+      refs: ['37:prevoir:fds-ana-dl50', '37:prevoir:fds-ana-masse', '77:plausible:fds-val-dl50', '34:fds-sapp-dose', '36:fds-dose'] },
+    { id: 'fds-vlep', nom: 'Comparer une mesure dans l’air à la valeur limite d’exposition (VLEP)', capacite: 'Relever sur une fiche de données de sécurité les données relatives à la toxicité des espèces chimiques (valeurs limites d’exposition).',
+      refs: ['37:prevoir:fds-ana-vlep', '77:plausible:fds-val-vlep', '34:fds-sapp-vlep', '36:fds-vlep'] },
   ],
   'stl1-synthese-environnement': [
     { id: 'cv-ua', nom: 'Utilisation atomique d’une voie de synthèse', capacite: 'Calculer l’utilisation atomique d’une synthèse à partir de l’équation, la distinguer du rendement et comparer des procédés.',
