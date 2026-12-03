@@ -155,6 +155,22 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
     });
   };
 
+  // Boutons des niveaux disposés en pyramide (grand menu et menu du téléphone) : sel = niveau surligné, choisir(clé) au clic
+  const boutonsNiveaux = (sel, choisir) => (
+  disposerNiveaux(menusSims).map(({ m, large: pleine, intitules }) => intitules ? ['Voie technologique', 'Voie générale'].map(t => (
+                <div key={t} aria-hidden="true" style={{ textAlign: 'center', fontSize: 11.5, fontWeight: 700, color: TXT2, marginTop: 6, marginBottom: -2, whiteSpace: 'nowrap' }}>{t}</div>
+              )) : (
+                <button key={m.key} role="tab" aria-selected={m.key === sel} onClick={() => choisir(m.key)} data-niveau-menu={m.key}
+                  style={{ gridColumn: pleine ? '1 / -1' : 'auto', justifySelf: pleine ? 'center' : 'stretch', width: pleine ? 'calc(50% - 3px)' : '100%', minWidth: pleine ? 96 : 0,
+                    textAlign: 'center', padding: '10px 6px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === sel ? 800 : 600, whiteSpace: 'nowrap',
+                    background: m.key === sel ? ACCENT_CLAIR : 'white', color: TXT, border: `2px solid ${m.key === sel ? VERT : BORD}` }}
+                  onMouseEnter={e => { if (m.key !== cleSims) e.currentTarget.style.background = '#f1f5f9'; }}
+                  onMouseLeave={e => { if (m.key !== cleSims) e.currentTarget.style.background = 'white'; }}>
+                  <AvecPicto texte={m.label}/>
+                </button>
+              ))
+  );
+
   const bouton = (actif, ouvertM) => ({
     display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 12px', border: 'none', background: ouvertM ? '#f1f5f9' : 'transparent',
     borderBottom: `4px solid ${actif ? VERT : 'transparent'}`, borderRadius: '8px 8px 0 0', cursor: 'pointer', fontFamily: 'inherit',
@@ -244,18 +260,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '14px 16px 18px', boxSizing: 'border-box', display: 'flex', gap: 22, alignItems: 'flex-start' }}>
             {/* Niveaux disposés en « pyramide » (grand écran) : 2GT, puis 1STL | 1G, puis TSTL | TG, puis Post-bac — la voie technologique à gauche, la générale à droite */}
             <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ flex: '0 0 232px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, borderRight: `1px solid ${BORD}`, paddingRight: 14, alignContent: 'start' }}>
-              {disposerNiveaux(menusSims).map(({ m, large: pleine, intitules }) => intitules ? ['Voie technologique', 'Voie générale'].map(t => (
-                <div key={t} aria-hidden="true" style={{ textAlign: 'center', fontSize: 11.5, fontWeight: 700, color: TXT2, marginTop: 6, marginBottom: -2, whiteSpace: 'nowrap' }}>{t}</div>
-              )) : (
-                <button key={m.key} role="tab" aria-selected={m.key === cleSims} onClick={() => setSelSims(m.key)} data-niveau-menu={m.key}
-                  style={{ gridColumn: pleine ? '1 / -1' : 'auto', justifySelf: pleine ? 'center' : 'stretch', width: pleine ? 'calc(50% - 3px)' : '100%', minWidth: pleine ? 96 : 0,
-                    textAlign: 'center', padding: '10px 6px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === cleSims ? 800 : 600, whiteSpace: 'nowrap',
-                    background: m.key === cleSims ? ACCENT_CLAIR : 'white', color: TXT, border: `2px solid ${m.key === cleSims ? VERT : BORD}` }}
-                  onMouseEnter={e => { if (m.key !== cleSims) e.currentTarget.style.background = '#f1f5f9'; }}
-                  onMouseLeave={e => { if (m.key !== cleSims) e.currentTarget.style.background = 'white'; }}>
-                  <AvecPicto texte={m.label}/>
-                </button>
-              ))}
+              {boutonsNiveaux(cleSims, k => setSelSims(k))}
             </div>
             <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px 22px' }}>
               {groupesRepliables(menuSimsChoisi)}
@@ -299,18 +304,12 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
                     fontSize: 15.5, fontWeight: simActif ? 800 : 700, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
                   <span>Simulations</span><span aria-hidden="true">{accordeon === 'SIMS' ? '▲' : '▼'}</span>
                 </button>
-                {accordeon === 'SIMS' && <div style={{ paddingLeft: 10, paddingBottom: 6 }}>
-                  {menusSims.map(m => (
-                    <div key={m.key} style={{ borderTop: `1px solid ${BORD}` }}>
-                      <button onClick={() => setNiveauMobile(a => a === m.key ? null : m.key)} aria-expanded={niveauMobile === m.key} data-niveau-menu={m.key}
-                        style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', padding: '10px 10px', border: 'none', background: 'transparent',
-                          fontSize: 15, fontWeight: niveauActif === m.key ? 800 : 600, color: TXT, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
-                          textDecoration: niveauActif === m.key ? 'underline' : 'none', textDecorationThickness: 3, textUnderlineOffset: 4 }}>
-                        <span><AvecPicto texte={m.label}/></span><span aria-hidden="true">{niveauMobile === m.key ? '▲' : '▼'}</span>
-                      </button>
-                      {niveauMobile === m.key && <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 8 }}>{groupesRepliables(m)}</div>}
-                    </div>
-                  ))}
+                {accordeon === 'SIMS' && <div style={{ padding: '4px 4px 8px' }}>
+                  {/* même pyramide que sur grand écran ; les chapitres du niveau touché s'affichent en dessous (toucher à nouveau pour refermer) */}
+                  <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, maxWidth: 320, margin: '0 auto 8px' }}>
+                    {boutonsNiveaux(niveauMobile, k => setNiveauMobile(a => a === k ? null : k))}
+                  </div>
+                  {menusSims.filter(m => m.key === niveauMobile).map(m => <div key={m.key} style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6, borderTop: `1px solid ${BORD}` }}>{groupesRepliables(m)}</div>)}
                 </div>}
               </div>
             )}
