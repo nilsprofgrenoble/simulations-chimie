@@ -58,6 +58,7 @@ import { ACI_SAPP } from './aciditeExos.js';
 import { ETQ_SAPP } from './etiquetteExos.js';
 import { FDS_SAPP } from './fdsExos.js';
 import { PROT_SAPP } from './protocoleExos.js';
+import { DCH_SAPP } from './dechetsExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5703,7 +5704,7 @@ export const ENONCES = [
   ...ATT_SAPP,
   ...NUM_SAPP,
   ...POR_SAPP,
-  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP,
+  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

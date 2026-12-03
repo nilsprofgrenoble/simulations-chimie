@@ -3639,5 +3639,17 @@
  "37:prevoir:prot-ana-protocole": "ANA1567",
  "77:plausible:prot-val-lunettes": "VAL897",
  "77:plausible:prot-val-hotte": "VAL898",
- "77:plausible:prot-val-plaque": "VAL899"
+ "77:plausible:prot-val-plaque": "VAL899",
+ "34:dch-sapp-conteneurs.0": "SAPP855",
+ "34:dch-sapp-conteneurs.1": "SAPP856",
+ "34:dch-sapp-evier.0": "SAPP857",
+ "34:dch-sapp-evier.1": "SAPP858",
+ "37:prevoir:dch-ana-evier": "ANA1568",
+ "37:prevoir:dch-ana-halo": "ANA1569",
+ "37:prevoir:dch-ana-acidebase": "ANA1570",
+ "37:prevoir:dch-ana-rubrique": "ANA1571",
+ "37:prevoir:dch-ana-oxydant": "ANA1572",
+ "77:plausible:dch-val-dilue": "VAL900",
+ "77:plausible:dch-val-solvant": "VAL901",
+ "77:plausible:dch-val-sel": "VAL902"
 }

@@ -390,6 +390,10 @@ export default {
   'stl1-synthese-environnement': [
     { id: 'cv-ua', nom: 'Utilisation atomique d’une voie de synthèse', capacite: 'Calculer l’utilisation atomique d’une synthèse à partir de l’équation, la distinguer du rendement et comparer des procédés.',
       refs: ['37:prevoir:cv-ana-addition', '37:prevoir:cv-ana-lourd', '37:prevoir:cv-ana-rend', '37:prevoir:cv-ana-dechets', '77:plausible:cv-val-ua120', '77:plausible:cv-val-confusion', '34:cv-sapp-ua', '34:cv-sapp-masse', '36:cv-ua', '36:cv-dechets'] },
+    { id: 'dch-tri', nom: 'Choisir le conteneur d’un déchet de laboratoire', capacite: 'Identifier et justifier le mode d’élimination d’une espèce chimique d’après les données de sécurité (pictogrammes, mentions H et P, rubrique 13 de la FDS).',
+      refs: ['37:prevoir:dch-ana-halo', '37:prevoir:dch-ana-acidebase', '37:prevoir:dch-ana-oxydant', '77:plausible:dch-val-solvant', '34:dch-sapp-conteneurs'] },
+    { id: 'dch-evier', nom: 'Décider si un produit peut être rejeté à l’évier', capacite: 'Justifier, d’après les pictogrammes, les conseils P (P273, P501) et la rubrique 13 de la FDS, qu’un produit peut ou non être rejeté à l’évier.',
+      refs: ['37:prevoir:dch-ana-evier', '37:prevoir:dch-ana-rubrique', '77:plausible:dch-val-dilue', '77:plausible:dch-val-sel', '34:dch-sapp-evier'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',
