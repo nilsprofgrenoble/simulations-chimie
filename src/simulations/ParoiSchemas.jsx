@@ -9,6 +9,26 @@ const TE = ({ x, y, parts, a = 'start', c = ENCRE, w = 400 }) => (
   </text>);
 const T = ({ x, y, children, a = 'start', c = ENCRE, w = 400 }) => <text x={x} y={y} textAnchor={a} fontSize="12.5" fontWeight={w} fill={c}>{children}</text>;
 const Svg = ({ h, aria, children }) => <svg viewBox={`0 0 300 ${h}`} style={svgStyle} role="img" aria-label={aria}>{children}</svg>;
+
+// Texte avec indices (« R_th ») et vraies fractions : parts = textes et { h, b }. Largeur estimée par caractère.
+const morceaux = t => String(t).split(/(_[A-Za-zé,]+)/).filter(Boolean);
+const lgTxt = (t, f) => morceaux(t).reduce((a, m) => a + (m[0] === '_' ? m.length - 1 : m.length) * f * (m[0] === '_' ? 0.44 : 0.56), 0);
+const Sous = ({ t }) => morceaux(t).map((m, i) => m[0] === '_' ? <tspan key={i} fontSize="9.5" dy="3">{m.slice(1)}<tspan dy="-3"> </tspan></tspan> : <tspan key={i}>{m}</tspan>);
+const FT = ({ x, y, parts, a = 'middle', c = ENCRE, w = 400 }) => {
+  const f = 12.5, g = 11.5;
+  const lg = p => (typeof p === 'string' ? lgTxt(p, f) : Math.max(lgTxt(p.h, g), lgTxt(p.b, g)) + 8);
+  const tot = parts.reduce((t, p) => t + lg(p), 0);
+  const debut = a === 'middle' ? x - tot / 2 : a === 'end' ? x - tot : x;
+  const xs = parts.reduce((acc, p) => [...acc, acc[acc.length - 1] + lg(p)], [debut]);
+  return <g>{parts.map((p, i) => {
+    const l = lg(p), x0 = xs[i];
+    if (typeof p === 'string') return <text key={i} x={x0} y={y} fontSize={f} fontWeight={w} fill={c} xmlSpace="preserve" style={{ whiteSpace: 'pre' }}><Sous t={p}/></text>;
+    return (<g key={i} fill={c} fontWeight={w}>
+      <text x={x0 + l / 2} y={y - 10} textAnchor="middle" fontSize={g}><Sous t={p.h}/></text>
+      <line x1={x0 + 2} x2={x0 + l - 2} y1={y - 5} y2={y - 5} stroke={c} strokeWidth="1.3"/>
+      <text x={x0 + l / 2} y={y + 11} textAnchor="middle" fontSize={g}><Sous t={p.b}/></text></g>);
+  })}</g>;
+};
 const Lg = ({ x1, y1, x2, y2, c = ENCRE, w = 2, d }) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={w} strokeLinecap="round" strokeDasharray={d}/>;
 const Fleche = ({ x1, y1, x2, y2, c = GRIS, w = 2.6 }) => {
   const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
@@ -18,28 +38,30 @@ const Fleche = ({ x1, y1, x2, y2, c = GRIS, w = 2.6 }) => {
 const RB = '#e08e6b', LB = '#fcd34d', PL = '#d6d3d1';
 
 export const FResistance = () => (
-  <Svg h={218} aria="Résistance thermique d'une couche : une paroi deux fois plus épaisse a une résistance double, une paroi de surface double a une résistance moitié, un matériau de conductivité plus petite a une résistance plus grande">
-    <TE x={150} y={18} a="middle" w={800} parts={['R', '_th', ' = e ÷ (λ × S)']}/>
+  <Svg h={234} aria="Résistance thermique d'une couche : une paroi deux fois plus épaisse a une résistance double, une paroi de surface double a une résistance moitié, un matériau de conductivité plus petite a une résistance plus grande">
+    <FT x={150} y={24} w={800} parts={['R_th = ', { h: 'e', b: 'λ × S' }]}/>
+    <g transform="translate(0,16)">
     {[0, 1, 2].map(i => <rect key={i} x="8" y={30 + i * 56} width="284" height="50" rx="6" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1.4"/>)}
     <rect x="22" y="40" width="14" height="30" fill={RB} stroke={ENCRE} strokeWidth="1.6"/><Fleche x1={46} y1={55} x2={66} y2={55} c={GRIS} w={2}/><rect x="74" y="40" width="30" height="30" fill={RB} stroke={ENCRE} strokeWidth="1.6"/>
     <T x={122} y={52} w={800} c={ORANGE}>e × 2</T><TE x={122} y={69} c={GRIS} parts={['R', '_th', ' × 2']}/>
     <rect x="22" y="104" width="22" height="22" fill={RB} stroke={ENCRE} strokeWidth="1.6"/><Fleche x1={52} y1={115} x2={70} y2={115} c={GRIS} w={2}/><rect x="76" y="96" width="38" height="38" fill={RB} stroke={ENCRE} strokeWidth="1.6"/>
-    <T x={128} y={108} w={800} c={ORANGE}>S × 2</T><TE x={128} y={125} c={GRIS} parts={['R', '_th', ' ÷ 2']}/>
+    <T x={128} y={108} w={800} c={ORANGE}>S × 2</T><TE x={128} y={125} c={GRIS} parts={['R', '_th', ' divisée par 2']}/>
     <rect x="22" y="152" width="26" height="34" fill={RB} stroke={ENCRE} strokeWidth="1.6"/><Fleche x1={58} y1={169} x2={78} y2={169} c={GRIS} w={2}/><rect x="86" y="152" width="26" height="34" fill={LB} stroke={ENCRE} strokeWidth="1.6"/>
     <T x={126} y={164} w={800} c={ORANGE}>λ plus petit</T><TE x={126} y={181} c={GRIS} parts={['R', '_th', ' plus grande']}/>
     <T x={150} y={210} a="middle" c={VERT} w={800}>bien isoler : λ petit, e grand</T>
+    </g>
   </Svg>);
 
 export const FPuissance = () => (
-  <Svg h={200} aria="Un mur de résistance thermique 0,50 kelvin par watt entre une pièce à 18 degrés et l'extérieur à 3 degrés : une flèche orange va du chaud vers le froid et la puissance est l'écart de température divisé par la résistance, soit 30 watts">
+  <Svg h={212} aria="Un mur de résistance thermique 0,50 kelvin par watt entre une pièce à 18 degrés et l'extérieur à 3 degrés : une flèche orange va du chaud vers le froid et la puissance est l'écart de température divisé par la résistance, soit 30 watts">
     <TE x={150} y={18} a="middle" w={800} parts={['R', '_th', ' grande : P petite']}/>
     <rect x="8" y="30" width="76" height="62" rx="4" fill="#fecaca" stroke={ROUGE} strokeWidth="2"/><T x={46} y={56} a="middle" w={800}>intérieur</T><T x={46} y={76} a="middle" c={ROUGE} w={800}>18 °C</T>
     <rect x="112" y="30" width="76" height="62" fill={RB} stroke={ENCRE} strokeWidth="2"/><TE x={150} y={66} a="middle" w={800} parts={['R', '_th', ' = 0,50']}/>
     <rect x="216" y="30" width="76" height="62" rx="4" fill="#bfdbfe" stroke={BLEU} strokeWidth="2"/><T x={254} y={56} a="middle" w={800}>extérieur</T><T x={254} y={76} a="middle" c={BLEU} w={800}>3 °C</T>
     <Fleche x1={24} y1={120} x2={276} y2={120} c={ORANGE} w={3.4}/><T x={150} y={112} a="middle" c={ORANGE} w={800}>P : du chaud vers le froid</T>
-    <TE x={150} y={146} a="middle" w={800} parts={['P = ΔT ÷ R', '_th']}/>
-    <T x={150} y={166} a="middle">P = (18 − 3) ÷ 0,50 = 30 W</T>
-    <T x={150} y={188} a="middle" c={GRIS}>écart de température ÷ résistance</T>
+    <FT x={150} y={144} w={800} parts={['P = ', { h: 'ΔT', b: 'R_th' }]}/>
+    <FT x={150} y={177} parts={['P = ', { h: '18 − 3', b: '0,50' }, ' = 30 W']}/>
+    <T x={150} y={206} a="middle" c={GRIS}>écart de température sur résistance</T>
   </Svg>);
 
 export const FSerie = () => (
@@ -79,12 +101,12 @@ export const FOrdre = () => (
   </Svg>);
 
 export const FBilanParoi = () => {
-  const L = [['Matériau', ['λ petit : bon isolant']], ['Une couche', ['R', '_th', ' = e ÷ (λ × S)']], ['Plusieurs couches', ['R', '_th,global', ' = R₁ + R₂ + …']], ['Puissance', ['P = ΔT ÷ R', '_th,global']], ['Chute de température', ['ΔT', '_i', ' = R', '_i', ' × P']]];
+  const L = [['Matériau', ['λ petit : bon isolant']], ['Une couche', ['R_th = ', { h: 'e', b: 'λ × S' }]], ['Plusieurs couches', ['R_th,global = R₁ + R₂ + …']], ['Puissance', ['P = ', { h: 'ΔT', b: 'R_th,global' }]], ['Chute de température', ['ΔT_i = R_i × P']]];
   return (
-    <Svg h={232} aria="Bilan : la conductivité dit si le matériau isole, la résistance d'une couche est l'épaisseur divisée par la conductivité et la surface, les résistances des couches en série s'ajoutent, la puissance est l'écart de température divisé par la résistance globale, et la chute de température dans une couche est sa résistance fois la puissance">
+    <Svg h={320} aria="Bilan : la conductivité dit si le matériau isole, la résistance d'une couche est l'épaisseur divisée par la conductivité et la surface, les résistances des couches en série s'ajoutent, la puissance est l'écart de température divisé par la résistance globale, et la chute de température dans une couche est sa résistance fois la puissance">
       {L.map(([a, b], i) => <g key={a}>
-        <rect x="10" y={6 + i * 44} width="280" height="38" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.6"/>
-        <circle cx="30" cy={25 + i * 44} r="10" fill="#fff" stroke={ORANGE} strokeWidth="2"/><T x={30} y={30 + i * 44} a="middle" c={ORANGE} w={800}>{i + 1}</T>
-        <T x={48} y={23 + i * 44} w={800}>{a}</T><TE x={48} y={38 + i * 44} c={GRIS} parts={b}/></g>)}
+        <rect x="10" y={6 + i * 62} width="280" height="56" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.6"/>
+        <circle cx="30" cy={20 + i * 62} r="10" fill="#fff" stroke={ORANGE} strokeWidth="2"/><T x={30} y={25 + i * 62} a="middle" c={ORANGE} w={800}>{i + 1}</T>
+        <T x={48} y={22 + i * 62} w={800}>{a}</T><FT x={48} y={47 + i * 62} a="start" c={GRIS} parts={b}/></g>)}
     </Svg>);
 };
