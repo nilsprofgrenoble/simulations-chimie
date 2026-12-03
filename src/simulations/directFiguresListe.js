@@ -145,6 +145,22 @@ export const FIGURES_DIRECT = [
   ['goutte-etalee', 'Goutte qui s’étale en film : θ = 0°'],
   ['tout-ou-rien', 'Régulation tout ou rien entre 58 et 62 °C, état du chauffage (temps non gradué)'],
   ['carte-cosy', 'Carte 2D COSY : taches sur la diagonale et hors diagonale'],
+  ['montage-distillation', 'Montage de distillation simple : réfrigérant avec embout 1 (haut) et embout 2 (bas), sans sens'],
+  ['reseau-blanche', 'Réseau éclairé en lumière blanche : ordres 0 et ±1, couleurs non représentées'],
+  ['reseau-600', 'Réseau de 300 traits par mm éclairé à 600 nm : θ inconnu'],
+  ['echo-65', 'Échographie : sonde, aller-retour, Δt = 65 µs, profondeur inconnue'],
+  ['echo-104', 'Échographie : sonde, aller-retour, Δt = 104 µs, profondeur inconnue'],
+  ['microscope', 'Microscope : objet, objectif, oculaire, œil (sans rayons)'],
+  ['panneau-caracteristique', 'Caractéristique I(U) d’un panneau : points A, B, C non nommés'],
+  ['panneau-point', 'Caractéristique d’un panneau : point P à 17 V et 4,0 A (puissance inconnue)'],
+  ['paroi-20-moins5', 'Paroi entre 20 °C et −5 °C, Rth = 0,25 K·W⁻¹ (Φ inconnu)'],
+  ['echangeur-principe', 'Échangeur tubulaire : fluide chaud au centre, froid autour, paroi'],
+  ['echangeur-80-50', 'Échangeur : eau chaude de 80 à 50 °C, débit 0,50 kg·s⁻¹ (puissance inconnue)'],
+  ['moteur-pas', 'Moteur pas à pas : rotor aimanté, bobines A, B, C, D'],
+  ['moteur-pas-200', 'Moteur pas à pas de 200 pas par tour (angle d’un pas inconnu)'],
+  ['boussoles-aimant', 'Aimant droit et trois boussoles orientées'],
+  ['circuit-led', 'Sortie 5,0 V, résistance R inconnue, LED 2,0 V, I = 10 mA'],
+  ['signal-pwm', 'Tension rectangulaire 0/5,0 V, 40 % de la période (moyenne inconnue)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
