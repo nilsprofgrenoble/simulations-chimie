@@ -1,3 +1,4 @@
+import { ParoiExplore } from "./ParoiExplore";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
@@ -267,7 +268,7 @@ function questionsDefi(df) {
 }
 
 // ════════════════ SIMULATION ════════════════
-const INDICE_Q = {"Ri": "R_th = e ÷ (λ × S), avec e en mètres.", "Rt": "Les couches sont en série : additionnez leurs résistances.", "P": "P = (T_int − T_ext) ÷ R_th,global, pour la surface considérée.", "dT": "ΔT d’une couche = R_th de la couche × P.", "E": "Énergie = puissance × durée ; avec P en kW et la durée en h, on obtient des kWh.", "Rm": "R = e ÷ λ pour 1 m², avec e en mètres.", "Rp": "R = e ÷ λ pour 1 m², avec e en mètres.", "Rmin": "R de l’isolant = R cible − R de la maçonnerie − R du plâtre.", "emin": "e = R × λ, converti en centimètres.", "Rs": "Une seule couche de verre : R = e ÷ (λ × S), avec l’épaisseur totale.", "Rd": "Verre, lame d’air, verre : trois résistances en série.", "Ps": "P = ΔT ÷ R_th, pour la surface vitrée.", "Pd": "P = ΔT ÷ R_th, pour la surface vitrée."};
+const INDICE_Q = {"Ri": "R_th = frac(e|λ × S), avec e en mètres.", "Rt": "Les couches sont en série : additionnez leurs résistances.", "P": "P = frac(T_int − T_ext|R_th,global), pour la surface considérée.", "dT": "ΔT d’une couche = R_th de la couche × P.", "E": "Énergie = puissance × durée ; avec P en kW et la durée en h, on obtient des kWh.", "Rm": "R = frac(e|λ) pour 1 m², avec e en mètres.", "Rp": "R = frac(e|λ) pour 1 m², avec e en mètres.", "Rmin": "R de l’isolant = R cible − R de la maçonnerie − R du plâtre.", "emin": "e = R × λ, converti en centimètres.", "Rs": "Une seule couche de verre : R = frac(e|λ × S), avec l’épaisseur totale.", "Rd": "Verre, lame d’air, verre : trois résistances en série.", "Ps": "P = frac(ΔT|R_th), pour la surface vitrée.", "Pd": "P = frac(ΔT|R_th), pour la surface vitrée."};
 export function SimulationParoi() {
   const [mode, setMode] = useState(() => modeOuverture('paroi-guide-v1'));
   useSignalerMode(mode);
@@ -286,6 +287,7 @@ export function SimulationParoi() {
   const [preset, setPreset] = useState('mur');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [classeOuv, setClasseOuv] = useState(false);
+  const [calcOuv, setCalcOuv] = useState(false);
   const [eClasse, setEClasse] = useState(100);
   const [defi, setDefi] = useState(null);
   const [typeDefi, setTypeDefi] = useState('mur');
@@ -331,14 +333,14 @@ export function SimulationParoi() {
         calcul: () => ['Conversion de l’épaisseur en mètres : e = 20 cm = 0,20 m.',
           `R_th = frac(e|λ × S) = frac(0,20|0,25 × 1) = frac(0,20|0,25) = ${nf(A.Rb)} K·W⁻¹.`],
         pieges: [[20 / 0.25, 'e = 20 cm = 0,20 m : convertissez en mètres.'], [200 / 0.25, 'e doit être en m (0,20 m), pas en mm.'], [0.25 / 0.2, 'R_th = frac(e|λ·S) : on divise e par λ·S, pas l’inverse.']],
-        expl: 'R_th = frac(e|λ·S) = frac(0,20|0,25 × 1) = 0,80 K·W⁻¹.', indice: "R_th = e ÷ (λ × S), avec e en mètres." } },
+        expl: 'R_th = frac(e|λ·S) = frac(0,20|0,25 × 1) = 0,80 K·W⁻¹.', indice: "R_th = frac(e|λ × S), avec e en mètres." } },
     { id: 'P1', titre: 'La puissance thermique à travers la brique', focus: ['schema'],
       texte: <>La puissance thermique P qui traverse la paroi est d’autant plus grande que l’écart de température est grand et que la résistance est faible : Calculez-la pour le mur de brique seul (R<Sub c="th"/> trouvée à l’étape 3) :{FPuiT}</>,
       tache: { type: 'num', q: 'Puissance P', unite: 'W', vrai: A.P1, tol: 0.02, affiche: x => nf(x),
         calcul: () => ['Écart de température : T_int − T_ext = 20 − 0 = 20 °C (soit 20 K).',
           `P = frac(T_int − T_ext|R_th) = frac(20|${nf(A.Rb)}) = ${nf(A.P1)} W.`],
         pieges: [[20 * A.Rb, 'On divise : P = frac(ΔT|R_th) (plus R_th est grande, plus P est faible).']],
-        expl: 'P = frac(20|0,80) = 25 W : le mur laisse passer 25 J par seconde.', indice: "P = (T_int − T_ext) ÷ R_th, avec la résistance de la brique." } },
+        expl: 'P = frac(20|0,80) = 25 W : le mur laisse passer 25 J par seconde.', indice: "P = frac(T_int − T_ext|R_th), avec la résistance de la brique." } },
     { id: 'profil1', titre: 'La température à l’intérieur du mur', focus: ['graphe'],
       retenirTitre: 'La puissance thermique',
       retenir: <><FPuissance/>{FPui}{puces(<>La chaleur va du chaud vers le froid.</>, <>R<sub>th</sub> grande : P petite, le mur « freine » le transfert.</>, <>P en W (soit J·s⁻¹), R<sub>th</sub> en K·W⁻¹, ΔT en K ou en °C.</>)}</>,
@@ -356,7 +358,7 @@ export function SimulationParoi() {
         calcul: () => ['Conversion de l’épaisseur en mètres : e = 10 cm = 0,10 m.',
           `R_th = frac(e|λ × S) = frac(0,10|0,036 × 1) = frac(0,10|0,036) = ${nf(A.Rl)} K·W⁻¹.`],
         pieges: [[0.036 / 0.1, 'Fraction à l’envers : R_th = frac(e|λ·S), avec e = 0,10 m au numérateur.'], [10 / 0.036, 'e = 10 cm = 0,10 m : convertissez en mètres.'], [A.Rb, 'C’est la valeur de la brique : la laine de bois a une λ bien plus faible.']],
-        expl: `R_th = frac(0,10|0,036 × 1) ≈ ${nf(A.Rl)} K·W⁻¹ : ${nf(A.Rl / A.Rb, 2)} fois la résistance de la brique, pour la moitié de l’épaisseur.`, indice: "Même formule : R_th = e ÷ (λ × S)." } },
+        expl: `R_th = frac(0,10|0,036 × 1) ≈ ${nf(A.Rl)} K·W⁻¹ : ${nf(A.Rl / A.Rb, 2)} fois la résistance de la brique, pour la moitié de l’épaisseur.`, indice: "Même formule : R_th = frac(e|λ × S)." } },
     { id: 'serie', titre: 'Les résistances s’ajoutent', focus: ['donnees'],
       retenirTitre: 'Couches en série',
       retenir: <><FSerie/>{FSom}{puces(<>Couches traversées l’une après l’autre par la même puissance : leurs résistances s’ajoutent.</>, <>Ajouter une couche augmente R<sub>th,global</sub> et diminue la puissance perdue.</>)}</>,
@@ -442,8 +444,7 @@ export function SimulationParoi() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ ...styleBoite, ...cadre('schema'), ...cadre('donnees') }}>
         <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, marginBottom: 6 }}>La paroi</div>
-        <Schema sol={sol} anim={mode === 'explore'}/>
-        {mode === 'explore' && <div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45, marginTop: 4 }}>Les points orange représentent la chaleur qui traverse la paroi, du côté chaud vers le côté froid.</div>}
+        {mode === 'explore' ? <ParoiExplore sol={sol}/> : <Schema sol={sol}/>}
         <Legende sol={sol}/>
         {enGuide && <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>Données : T<Sub c="int"/> = {G.Ti} °C ; T<Sub c="ext"/> = {G.Te} °C ; S = {G.S} m².</div>}
         {enGuide && etape >= iEt('verif') && etape <= iEt('verif') && (
@@ -668,8 +669,7 @@ export function SimulationParoi() {
       {mode === 'explore' && <>
         <div style={{ marginBottom: 12 }}>{reglages}</div>
         <div style={{ ...styleBoite, marginBottom: 12 }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, marginBottom: 6 }}>Bilan et calculs</div>
-          {calculs}
+          <Section titre="Bilan et calculs" ouvert={calcOuv} onBascule={() => setCalcOuv(o => !o)}>{calculs}</Section>
         </div>
         <div className="par-l2">
           <div style={styleBoite}>
