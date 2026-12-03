@@ -85,7 +85,7 @@ export default {
     { id: 'choix', nom: 'Choisir un additif rhéologique', capacite: 'Expliquer le choix d’un additif rhéologique selon le comportement attendu.',
       refs: [...S('rheo-famille', 'rheo-pot-mur'), ...A('rheo-ana-choix-heur', 'rheo-ana-bille', 'rheo-ana-tendu-coulure'), ...VV('rheo-val-newtonien-sedim', 'rheo-val-un-point')] },
     { id: 'defloculation', nom: 'Dispersant : courbe de défloculation et flow point', capacite: 'Influence des agents dispersants ; courbe de défloculation et « flow point » : évaluer la dosologie optimale d’un dispersant à partir de sa courbe de défloculation.',
-      refs: [...A('disp-ana-optimum', 'rheo-ana-flow-point'), ...VV('rheo-val-defloc-optimum')] },
+      refs: [...A('disp-ana-optimum', 'rheo-ana-flow-point', 'rheo-ana-defloc-cote'), ...VV('rheo-val-defloc-optimum', 'rheo-val-defloc-premier')] },
   ],
 
   // ───────────────────────── S7 · Formulation : qu'est-ce qu'un milieu dispersé ? ─────────────────────────

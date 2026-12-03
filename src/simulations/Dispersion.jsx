@@ -1,13 +1,15 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./dispersionModele";
 import { QCM } from "./dispersionQcm";
+import * as DF from "./deflocModele";
+import { ParcoursDefloc, NB_ETAPES_DEFLOC, VoletDefloc, EnonceDefiDefloc } from "./DispersionDefloc";
 import { SvgMouillage, SvgDistribution, SvgMecanismes, SvgViscosite, SvgEmpatage, SvgCarteEtapes, SvgCarteChoix, SvgCarteBilanDisp } from "./DispersionSchemas";
 
 const SIM_ID = 225, CLE_GUIDE = 'dispersion-guide-v1';
-declarerDefis(SIM_ID, [['dosage', 'Calculer l’eau à peser quand le dispersant est liquide'], ['diagnostic', 'Diagnostiquer une suspension mal dispersée']]);
+declarerDefis(SIM_ID, [['dosage', 'Calculer l’eau à peser quand le dispersant est liquide'], ['diagnostic', 'Diagnostiquer une suspension mal dispersée'], ['defloc', 'Lire le flow point d’une courbe de défloculation']]);
 
 // ====================================================
 //  SIM 225 — MOUILLER, DISPERSER, STABILISER UNE SUSPENSION (BTS MDC, Formulation › Tensioactifs et émulsions ; fil rouge : l’empâtage d’une peinture)
@@ -36,10 +38,13 @@ export function SimulationDispersion() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
   useSignalerMode(mode);
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [guide2, setGuide2] = useEtatPersistant('dispersion-guide-p2', { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [parcBrut, setParc] = useEtatPersistant('dispersion-parcours-choix', 1);
+  const parc = parcBrut === 2 ? 2 : 1;
   const [vie, setVie] = useState({ m: 0, E: 0, x: 0, g: 0, dose: 0 });                                  // scène du parcours (mouillage : noir de carbone ; ensuite TiO₂)
   const [ex, setEx] = useState({ solide: 'tio2', m: 0.3, E: 0.5, x: 0, g: 0, dose: 0.1 });               // exploration
   const [ouv, setOuv] = useState({});
-  const [suiviD, noterD] = useCompteurDefi(), [suiviG, noterG] = useCompteurDefi();
+  const [suiviD, noterD] = useCompteurDefi(), [suiviG, noterG] = useCompteurDefi(), [suiviF, noterF] = useCompteurDefi();
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('dosage');
   const enGuide = mode === 'guide', enExplore = mode === 'explore', enDefi = mode === 'defi';
   const bascule = k => setOuv(o => ({ ...o, [k]: !o[k] }));
@@ -107,9 +112,9 @@ export function SimulationDispersion() {
         </ul></>,
       texte: <>La pâte d’empâtage contient <strong>{DOS.mP} g de pigment TiO₂</strong>. Le dispersant est dosé à <strong>{fr(DOS.pc, 2)} %</strong> de matière active sur la masse de pigment. Il est livré en solution à <strong>{DOS.ES} %</strong> de matière active (extrait sec) : la solution contient aussi de l’eau.</>,
       tache: { type: 'num', q: 'Masse de solution de dispersant à peser', unite: 'g', vrai: M.masseSolution(DOS.mP, DOS.pc, DOS.ES), tol: 0.03, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => [`Matière active nécessaire : ${fr(DOS.pc, 2)} % × ${DOS.mP} g = ${fr(M.masseActive(DOS.mP, DOS.pc), 2)} g.`, `La solution ne contient que ${DOS.ES} % de matière active : masse de solution = ${fr(M.masseActive(DOS.mP, DOS.pc), 2)} ÷ ${fr(DOS.ES / 100, 2)} = ${fr(M.masseSolution(DOS.mP, DOS.pc, DOS.ES), 2)} g.`],
+        calcul: () => [`Matière active nécessaire : ${fr(DOS.pc, 2)} % × ${DOS.mP} g = ${fr(M.masseActive(DOS.mP, DOS.pc), 2)} g.`, `La solution ne contient que ${DOS.ES} % de matière active : masse de solution = frac(${fr(M.masseActive(DOS.mP, DOS.pc), 2)}|${fr(DOS.ES / 100, 2)}) = ${fr(M.masseSolution(DOS.mP, DOS.pc, DOS.ES), 2)} g.`],
         pieges: [[M.masseActive(DOS.mP, DOS.pc), 'Vous avez calculé la masse de matière active : la solution n’en contient que 40 %, il faut peser davantage.'], [M.masseActive(DOS.mP, DOS.pc) * DOS.ES / 100, 'Vous avez multiplié par 40 % au lieu de diviser : la solution est plus diluée que la matière active.']],
-        expl: `Matière active : ${fr(M.masseActive(DOS.mP, DOS.pc), 2)} g ; solution à ${DOS.ES} % : ${fr(M.masseActive(DOS.mP, DOS.pc), 2)} ÷ ${fr(DOS.ES / 100, 2)} = ${fr(M.masseSolution(DOS.mP, DOS.pc, DOS.ES), 2)} g.`, indice: 'masse de solution = masse de matière active ÷ fraction de matière active de la solution.' } },
+        expl: `Matière active : ${fr(M.masseActive(DOS.mP, DOS.pc), 2)} g ; solution à ${DOS.ES} % : frac(${fr(M.masseActive(DOS.mP, DOS.pc), 2)}|${fr(DOS.ES / 100, 2)}) = ${fr(M.masseSolution(DOS.mP, DOS.pc, DOS.ES), 2)} g.`, indice: 'masse de solution = frac(masse de matière active|fraction de matière active de la solution).' } },
     { id: 'optimum-action', titre: 'Trouver le dosage optimal', focus: ['scene', 'curseur'],
       texte: <>On mesure la <strong>viscosité</strong> de la pâte d’empâtage : plus le dispersant éloigne les grains, plus la pâte est fluide. Réglez le dosage en dispersant actif (en % de la masse de pigment) pour obtenir la viscosité minimale.</>,
       tache: { type: 'action', ok: Math.abs(vie.dose - XOPT) <= 0.06, consigne: 'Placer le dosage à ± 0,06 % de l’optimum (viscosité minimale)' } },
@@ -182,12 +187,13 @@ export function SimulationDispersion() {
     </div>) : null;
 
   // ---------- défis ----------
-  const nouveauDefi = kind => setDefi(kind === 'dosage' ? { kind, ...M.tirageDosage(), rep: '', verifie: false } : { kind, ...M.tirageDiagnostic(), v: '', rem: '', verifie: false });
+  const nouveauDefi = kind => setDefi(kind === 'dosage' ? { kind, ...M.tirageDosage(), rep: '', verifie: false } : kind === 'defloc' ? { kind, ...DF.tirageDefloc(), rep: '', verifie: false } : { kind, ...M.tirageDiagnostic(), v: '', rem: '', verifie: false });
   const changerMode = md => { if (md === 'defi' && !defi) nouveauDefi(typeDefi); setMode(md); };
   const choisirDefi = tp => { setTypeDefi(tp); nouveauDefi(tp); };
   const verifier = () => {
     let ok;
     if (defi.kind === 'dosage') { const a = lireNombre(defi.rep); ok = isFinite(a) && Math.abs(a - defi.vrai) <= Math.max(0.05 * defi.vrai, 0.02); noterD(ok); }
+    else if (defi.kind === 'defloc') { ok = DF.reponseOk(defi, lireNombre(defi.rep)); noterF(ok); }
     else { ok = defi.v === defi.cas && defi.rem === defi.cas; noterG(ok); }
     setDefi(d => ({ ...d, verifie: true, ok }));
   };
@@ -201,13 +207,13 @@ export function SimulationDispersion() {
   const voletDefi = defi && (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {[['dosage', 'Doser le dispersant'], ['diagnostic', 'Diagnostiquer']].map(([tp, l]) => <button key={tp} onClick={() => choisirDefi(tp)} aria-pressed={defi.kind === tp} style={stylePetitBouton(defi.kind === tp, '#7c3aed')}>{l}</button>)}
+        {[['dosage', 'Doser le dispersant'], ['diagnostic', 'Diagnostiquer'], ['defloc', 'Flow point']].map(([tp, l]) => <button key={tp} onClick={() => choisirDefi(tp)} aria-pressed={defi.kind === tp} style={stylePetitBouton(defi.kind === tp, '#7c3aed')}>{l}</button>)}
       </div>
       {defi.kind === 'dosage' && <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : masse de solution de dispersant à peser</div>
         <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6, marginBottom: 6 }}>Une pâte d’empâtage contient <strong>{defi.mP} g de pigment</strong>. Le dispersant est dosé à <strong>{fr(defi.pc, 2)} %</strong> de matière active sur la masse de pigment. Il est livré en solution contenant <strong>{defi.ES} %</strong> de matière active. Quelle masse de solution faut-il peser ? Donnez le résultat avec 2 chiffres significatifs.</div>
         {champ('di-r', 'Solution à peser :', defi.rep, v => setDefi(d => ({ ...d, rep: v, verifie: false })), 'g')}
-        <IndiceDefi cache={false}>Matière active = % × masse de pigment. Masse de solution = matière active ÷ fraction de matière active de la solution (en divisant par {defi.ES} % = {fr(defi.ES / 100, 2)}). Tolérance : 5 %.</IndiceDefi>
+        <IndiceDefi cache={false}>Matière active = % × masse de pigment. Masse de solution = <Frac haut="matière active" bas="fraction de matière active de la solution"/> (en divisant par {defi.ES} % = {fr(defi.ES / 100, 2)}). Tolérance : 5 %.</IndiceDefi>
       </>}
       {defi.kind === 'diagnostic' && <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : diagnostiquer une suspension de {defi.solide.court}</div>
@@ -223,19 +229,27 @@ export function SimulationDispersion() {
           <option value="">Choisir…</option>{M.CAS.map(k => <option key={k} value={k}>{M.REMEDES[k]}</option>)}</select>
         <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Cherchez ce que les conditions ne comportent pas. Des agglomérats (second pic vers 10 à 20 µm) signalent un mouillage, une énergie ou un dispersant insuffisants ; un D50 trop élevé sans agglomérats signale un broyage manquant.</IndiceDefi></div>
       </>}
+      {defi.kind === 'defloc' && <>
+        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : lire le flow point d’une courbe de défloculation</div>
+        <EnonceDefiDefloc d={defi}/>
+        {champ('di-f', 'Dosologie optimale :', defi.rep, v => setDefi(d => ({ ...d, rep: v, verifie: false })), '% de dispersant sec')}
+        <IndiceDefi cache={false}>Le flow point est le minimum de la courbe : cherchez la plus petite viscosité du tableau et lisez la dose. Une réponse à 0,05 % près est acceptée.</IndiceDefi>
+      </>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button id="di-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
         <button onClick={() => nouveauDefi(defi.kind)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
       </div>
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
-        {defi.kind === 'dosage' && <>Matière active {fr(defi.active, 2)} g ; solution : {fr(defi.active, 2)} ÷ {fr(defi.ES / 100, 2)} = {fr(defi.vrai, 2)} g.</>}
+        {defi.kind === 'dosage' && <>Matière active {fr(defi.active, 2)} g ; solution : <Frac haut={fr(defi.active, 2)} bas={fr(defi.ES / 100, 2)}/> = {fr(defi.vrai, 2)} g.</>}
         {defi.kind === 'diagnostic' && <>{M.CAUSES[defi.cas]} : {M.REMEDES[defi.cas]}.</>}
+        {defi.kind === 'defloc' && <>Plus petite viscosité : {defi.etaMin} mPa·s, pour {fr(defi.vrai, 2)} % de dispersant sec : c’est le flow point (dosologie optimale). En production, on viserait un peu au-dessus, côté palier.</>}
       </div>}
     </div>);
 
   const finParcours = (
     <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      {parc === 1 && <button onClick={() => setParc(2)} style={styleBouton(true, '#16a34a')}>Parcours suivant : la courbe de défloculation <Pic n="play"/></button>}
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
       <button onClick={() => changerMode('defi')} style={styleBouton(true, '#7c3aed')}><Pic n="target"/>Défis</button>
     </span>);
@@ -273,7 +287,7 @@ export function SimulationDispersion() {
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mesures</div>
       <LigneMesure nom="D10 / D50 / D90" valeur={`${fr(M.diametre(qEx, 10), 2)} / ${fr(M.diametre(qEx, 50), 2)} / ${fr(M.diametre(qEx, 90), 2)} µm`} couleur={COL.violet}/>
-      <LigneMesure nom="Étendue (D90 − D10) ÷ D50" valeur={fr(M.etendue(qEx), 1)}/>
+      <LigneMesure nom={<>Étendue <Frac haut="D90 − D10" bas="D50"/></>} valeur={fr(M.etendue(qEx), 1)}/>
       <LigneMesure nom="Part de volume au-delà de 5 µm" valeur={pc(agEx)} couleur={agEx <= M.AGGLO_MAX ? COL.vert : COL.rouge}/>
       <LigneMesure nom={`Conformité (D50 ≤ ${fr(M.D50_SPEC, 1)} µm, agglomérats ≤ ${fr(M.AGGLO_MAX * 100, 0)} %)`} valeur={conforme ? 'conforme' : 'non conforme'} couleur={conforme ? COL.vert : COL.rouge}/>
       <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4, lineHeight: 1.5 }}>La courbe grise en tirets est la poudre brute (avant dispersion).</div>
@@ -311,6 +325,8 @@ export function SimulationDispersion() {
       <li><strong>Hors modèle</strong> : l’antimousse et la mousse formée par la forte agitation (selon le produit, l’antimousse s’ajoute dès l’empâtage ou à la dilution : voir la fiche technique ; voir aussi la simulation sur les mousses), la taille des cristallites de TiO₂ (0,2 à 0,3 µm : on décrit ici la poudre mal dispersée), l’effet de la température, du pH et de la salinité (voir la simulation précédente), la rhéologie complète de la pâte (la viscosité n’est donnée qu’en fonction du dosage). La granulométrie laser mesure un diamètre équivalent de sphère.</li>
       <li><strong>Volume, masse et nombre</strong> : un granulomètre laser mesure une distribution en <strong>volume</strong> (diamètre de la sphère de même volume). Elle est égale à la distribution massique si toutes les particules ont la même masse volumique (un seul pigment ici). Elle diffère beaucoup d’une distribution en <strong>nombre</strong> : le volume varie comme d³, donc quelques gros agglomérats pèsent lourd en volume alors qu’ils sont rares en nombre.</li>
       <li><strong>Spécifications</strong> : D50 ≤ 1,1 µm et moins de 12 % de volume au-delà de 5 µm sont des seuils illustratifs pour les défis, pas des normes.</li>
+      <li><strong>Courbe de défloculation (parcours 2)</strong> : le dispersant s’adsorbe sur les grains jusqu’à saturer leur surface (isotherme de Langmuir à forte affinité) ; au-delà, il reste libre dans l’eau. Les amas floculés piègent de l’eau : la fraction volumique maximale d’empilement φ<sub>m</sub> passe d’une valeur faible (grains floculés) à une valeur élevée (grains défloculés) quand la surface se recouvre. La viscosité suit la loi de Quemada : η = η<sub>L</sub> × (1 − <Frac haut="φ" bas={<>φ<sub>m</sub></>}/>)<sup>−2</sup>, où φ est la fraction volumique du solide et η<sub>L</sub> la viscosité de la phase liquide, que le dispersant libre augmente un peu (surdosage). Les doses de flow point (0,65 % pour le carbonate de calcium, 0,45 % pour le TiO₂), les extraits secs, la limite de pompage (1 000 mPa·s) et la limite du viscosimètre (20 000 mPa·s) sont des valeurs indicatives choisies pour l’exemple. La mesure est supposée faite à un seul bas gradient (Brookfield, 10 tr/min) ; la thixotropie et le seuil d’écoulement du coulis sont négligés.</li>
+      <li><strong>Vocabulaire</strong> : on suit le manuel de formulation du portail national (Éduscol) : le minimum de la courbe de défloculation s’appelle le flow point et donne la dosologie optimale. Dans l’industrie des peintures, « flow point » désigne aussi le résultat d’une autre méthode (méthode de Daniel : on ajoute à la spatule une solution de dispersant à une poudre jusqu’à ce que la pâte coule) ; elle cherche elle aussi la dose qui demande le moins de liquide.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={!!ouv.hypo} onBascule={() => bascule('hypo')}>{hypotheses}</Section></div>);
   const mesuresGuide = enGuide && lignesGuide.length > 0 && (
@@ -334,6 +350,10 @@ export function SimulationDispersion() {
           .di-ex > .di-reg { grid-column: 2; grid-row: 1 / span 2; }
         }
         @media (max-width: 900px) { .di-l1.cote { grid-template-columns: minmax(0, 1fr); } }
+        .dd-grille { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+        .dd-main { display: flex; flex-direction: column; gap: 12px; }
+        .dd-ex { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); margin: 8px 0; }
+        @media (min-width: 901px) { .dd-grille { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); } .dd-grille .dd-carte { order: 2; } .dd-grille .dd-main { order: 1; } .dd-ex { grid-template-columns: 1fr 1fr; } }
         @media (prefers-reduced-motion: no-preference) { .di-in { animation: di-fondu 0.35s ease-out; } @keyframes di-fondu { from { opacity: 0; } to { opacity: 1; } } }
         @media (prefers-reduced-motion: reduce) { .di-l1 *, .di-ex * { transition: none !important; } }
       `}</style>
@@ -341,8 +361,13 @@ export function SimulationDispersion() {
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Mouiller, disperser, stabiliser une suspension</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Pour obtenir une suspension homogène à partir de poudres (étape d’<strong>empâtage</strong> d’une peinture), on <strong>mouille</strong> (l’air part), on <strong>disperse</strong> (les amas cassent) et on <strong>stabilise</strong> avec un dispersant. Une <strong>distribution granulométrique</strong> permet de contrôler le résultat.</div>
-      {enGuide && <div className="di-l1 cote">
+      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Pour obtenir une suspension homogène à partir de poudres (étape d’<strong>empâtage</strong> d’une peinture), on <strong>mouille</strong> (l’air part), on <strong>disperse</strong> (les amas cassent) et on <strong>stabilise</strong> avec un dispersant. Une <strong>distribution granulométrique</strong> permet de contrôler le résultat. La <strong>courbe de défloculation</strong> donne la dose optimale de dispersant (parcours 2).</div>
+      {enGuide && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+        <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
+        {[[1, '1. Mouiller, disperser, stabiliser'], [2, '2. La courbe de défloculation']].map(([k, nom]) => <button key={k} type="button" aria-pressed={parc === k} onClick={() => setParc(k)} style={stylePetitBouton(parc === k, '#f5a31a')}>{nom}</button>)}
+      </div>}
+      {enGuide && parc === 2 && <ParcoursDefloc guide={guide2} setGuide={setGuide2} fin={finParcours}/>}
+      {enGuide && parc === 1 && <div className="di-l1 cote">
         <div className="di-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setEtatGuide} fin={finParcours}/></div>
         <div className="di-main">
           <div className="di-col">
@@ -352,7 +377,7 @@ export function SimulationDispersion() {
           </div>
         </div>
       </div>}
-      {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.kind}`} etat={defi.kind === 'dosage' ? suiviD : suiviG}/></div>}
+      {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.kind}`} etat={defi.kind === 'dosage' ? suiviD : defi.kind === 'defloc' ? suiviF : suiviG}/></div>}
       {enExplore && <>
         <div className="di-ex">
           {scenes}
@@ -360,10 +385,11 @@ export function SimulationDispersion() {
           {mesuresEx}
         </div>
         {sectionDosage}
+        <Section titre="Courbe de défloculation et flow point" ouvert={!!ouv.defloc} onBascule={() => bascule('defloc')}><VoletDefloc/></Section>
         <Section titre="À essayer" ouvert={!!ouv.essayer} onBascule={() => bascule('essayer')}>{aEssayer}</Section>
         <Section titre="À retenir" ouvert={!!ouv.retenir} onBascule={() => bascule('retenir')}>{retenirExplore}</Section>
       </>}
-      {(enExplore || enDefi || (enGuide && idE === 'bilan')) && <div style={{ marginTop: 4 }}>{panneauHypo}</div>}
+      {(enExplore || enDefi || (enGuide && parc === 1 && idE === 'bilan') || (enGuide && parc === 2 && guide2.etape >= NB_ETAPES_DEFLOC - 1)) && <div style={{ marginTop: 4 }}>{panneauHypo}</div>}
     </div>
   );
 }
