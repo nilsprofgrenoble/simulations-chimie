@@ -18,7 +18,7 @@ export function SimulationEssaiDirect({ naviguer }) {
   const versVraie = () => { demanderPremiereSeance(); naviguer(prof ? 40 : 39); };
   const essaiPublic = {
     prof,
-    sortir: () => naviguer(105),
+    sortir: () => naviguer(prof ? 40 : 105),
     libQuitter: 'Quitter l’essai',
     versVraie,
     libVraie: prof ? 'Préparer ma séance avec code' : 'Créer mon compte et préparer ma séance',

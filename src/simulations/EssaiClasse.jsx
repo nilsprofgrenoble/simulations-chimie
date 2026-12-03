@@ -273,7 +273,7 @@ export function SimulationEssaiClasse({ naviguer }) {
       {phase === 'accueil' && <AccueilClasse onCommencer={() => { setPartie(p => p + 1); setPhase('scene'); }}
         autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Ouvrir mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
       {phase === 'scene' && <>
-        <BandeauEssai nbEleves={NB_COMPTES_ESSAI} onQuitter={() => naviguer(105)} />
+        <BandeauEssai nbEleves={NB_COMPTES_ESSAI} onQuitter={() => naviguer(prof ? 40 : 105)} />
         <SceneClasse key={partie} onFin={() => setPhase('fin')} />
       </>}
       {phase === 'fin' && <FinClasse prof={prof} onVraie={versVraie} onRefaire={() => setPhase('accueil')} naviguer={naviguer} />}

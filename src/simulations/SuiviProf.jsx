@@ -221,10 +221,13 @@ const ESSAIS_PROF = [
   { id: 349, titre: 'Questions en direct', texte: 'Une séance projetée au tableau, réponses sur téléphone.', pic: 'chat' },
   { id: 358, titre: 'TP à rendre', texte: 'Un compte rendu à compléter, la copie de l’élève, votre retour.', pic: 'book' },
 ];
-function EssaisProf({ naviguer }) {
+function EssaisProf({ naviguer, onFermer }) {
   return (
     <section data-essais-prof aria-label="Essayer avant de se lancer" style={{ margin: '14px 0 6px' }}>
-      <div style={{ fontWeight: 800, fontSize: 16.5, color: KIT.txt }}>Pas encore sûr·e ? Essayez d’abord, en 2 minutes</div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
+        <div style={{ fontWeight: 800, fontSize: 16.5, color: KIT.txt }}>{onFermer ? 'Essayer sans rien enregistrer' : 'Pas encore sûr·e ? Essayez d’abord, en 2 minutes'}</div>
+        {onFermer && <button type="button" data-fermer-essais onClick={onFermer} style={stylePetitBouton(false, KIT.txt)}>Fermer</button>}
+      </div>
       <div className="sp-sous" style={{ margin: '2px 0 10px' }}>Une classe imaginaire, les vrais écrans, rien n’est enregistré.</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
         {ESSAIS_PROF.map(e => (
@@ -352,6 +355,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
   // Défis et paliers de l'enseignant (supabase/50) : silencieux si le serveur ne sait pas répondre
   const [parcours, setParcours] = useState(false);
+  const [essais, setEssais] = useState(false);
   // séance avec code, sans classe (supabase/51) : élèves sans compte. Ouverte d'emblée quand on arrive de l'essai (« préparer ma séance »)
   const [seanceCode, setSeanceCode] = useState(() => premiereSeanceDemandee());
   useEffect(() => { if (seanceCode) oublierPremiereSeance(); }, [seanceCode]);
@@ -522,6 +526,7 @@ export function SimulationSuiviProf({ naviguer }) {
             {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="chat"/>Séance avec code (élèves sans compte)</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
+            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer sans rien enregistrer</button>
             {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
           </div>
@@ -544,6 +549,7 @@ export function SimulationSuiviProf({ naviguer }) {
         <span style={{ flex: '1 1 240px', fontSize: 15, lineHeight: 1.5 }}><b>Envie d’essayer tout de suite avec vos élèves ?</b> Lancez une séance de questions en direct avec un code : ils répondent sur leur téléphone, sans compte ni classe à créer.</span>
         <button type="button" data-seance-code onClick={() => setSeanceCode(true)} style={styleBouton(true, '#0b4f94')}>Séance avec code</button>
       </div>}
+      {essais && classes.length > 0 && <EssaisProf naviguer={naviguer} onFermer={() => setEssais(false)} />}
       {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} naviguer={naviguer} />}</div>}
 
 

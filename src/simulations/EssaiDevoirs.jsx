@@ -276,7 +276,7 @@ export function SimulationEssaiDevoirs({ naviguer }) {
   const [phase, setPhase] = useState('accueil'), [partie, setPartie] = useState(0);
   const choisir = useCallback(id => { setChapitre(id); ecrireMemo(MEMO_CHAPITRE, id); }, []);
   const versVraie = () => naviguer(prof ? 40 : 39);
-  const quitter = () => naviguer(105);
+  const quitter = () => naviguer(prof ? 40 : 105);
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto' }} data-essai-devoirs>
       {phase === 'accueil' && <AccueilDevoirs choix={<ChoixChapitre valeur={chapitre} onChoisir={choisir} items={items} />} onCommencer={() => { setPartie(p => p + 1); setPhase('scene'); }}
