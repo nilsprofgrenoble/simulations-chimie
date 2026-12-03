@@ -18,6 +18,20 @@ import { estEleve } from "./serveur";
 export const HAUTEUR_ENTETE = 60;
 const TXT = TEXTE, TXT2 = TEXTE2, BORD = BORDURE, VERT = ACCENT;
 
+// Disposition des niveaux dans le grand menu « Simulations » : une ligne par année (2GT seule, puis Première, puis Terminale, puis Post-bac),
+// voie technologique à gauche et générale à droite. Un niveau absent de cette liste s'ajoute en bas, sur toute la largeur.
+const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1G'], ['TSTL', 'TG'], ['BTS']];
+function disposerNiveaux(menus) {
+  const parCle = Object.fromEntries(menus.map(m => [m.key, m])), places = new Set();
+  const cases = [];
+  LIGNES_NIVEAUX.forEach(ligne => {
+    const presents = ligne.filter(k => parCle[k]);
+    presents.forEach(k => { places.add(k); cases.push({ m: parCle[k], large: presents.length === 1 }); });
+  });
+  menus.filter(m => !places.has(m.key)).forEach(m => cases.push({ m, large: true }));
+  return cases;
+}
+
 // menus : [{ key, label, groupes: [{ label?, sims: [{ id, icon, label, desc? }] }] }]
 export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, session }) {
   const [ouvert, setOuvert] = useState(null);        // clé du menu déroulé (grand écran) ou 'mobile'
@@ -227,15 +241,17 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
       {large && ouvert === 'SIMS' && menuSimsChoisi && (
         <div style={panneau} role="region" aria-label="Simulations" data-panneau-simulations>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '14px 16px 18px', boxSizing: 'border-box', display: 'flex', gap: 22, alignItems: 'flex-start' }}>
-            <div role="tablist" aria-label="Niveau" style={{ flex: '0 0 190px', display: 'flex', flexDirection: 'column', gap: 4, borderRight: `1px solid ${BORD}`, paddingRight: 14 }}>
-              {menusSims.map(m => (
-                <div key={m.key}>
-                  <button role="tab" aria-selected={m.key === cleSims} onClick={() => setSelSims(m.key)} data-niveau-menu={m.key}
-                    style={{ display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', border: 'none', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === cleSims ? 800 : 600,
-                      background: m.key === cleSims ? ACCENT_CLAIR : 'transparent', color: TXT, borderLeft: `4px solid ${m.key === cleSims ? VERT : 'transparent'}` }}>
-                    <AvecPicto texte={m.label}/>
-                  </button>
-                </div>
+            {/* Niveaux disposés en « pyramide » (grand écran) : 2GT, puis 1STL | 1G, puis TSTL | TG, puis Post-bac — la voie technologique à gauche, la générale à droite */}
+            <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ flex: '0 0 210px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, borderRight: `1px solid ${BORD}`, paddingRight: 14, alignContent: 'start' }}>
+              {disposerNiveaux(menusSims).map(({ m, large: pleine }) => (
+                <button key={m.key} role="tab" aria-selected={m.key === cleSims} onClick={() => setSelSims(m.key)} data-niveau-menu={m.key}
+                  style={{ gridColumn: pleine ? '1 / -1' : 'auto', justifySelf: pleine ? 'center' : 'stretch', width: pleine ? 'calc(50% - 3px)' : '100%', minWidth: pleine ? 96 : 0,
+                    textAlign: 'center', padding: '10px 6px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === cleSims ? 800 : 600, whiteSpace: 'nowrap',
+                    background: m.key === cleSims ? ACCENT_CLAIR : 'white', color: TXT, border: `2px solid ${m.key === cleSims ? VERT : BORD}` }}
+                  onMouseEnter={e => { if (m.key !== cleSims) e.currentTarget.style.background = '#f1f5f9'; }}
+                  onMouseLeave={e => { if (m.key !== cleSims) e.currentTarget.style.background = 'white'; }}>
+                  <AvecPicto texte={m.label}/>
+                </button>
               ))}
             </div>
             <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px 22px' }}>
