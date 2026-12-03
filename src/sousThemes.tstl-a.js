@@ -410,6 +410,10 @@ export default {
       refs: ['37:prevoir:recrist-ana-solvant', '37:prevoir:recrist-ana-exces', '77:plausible:recrist-val-froid', '34:recrist-sapp-volume'] },
     { id: 'recrist-realiser', nom: 'Réaliser une recristallisation', capacite: 'Réaliser une recristallisation : refroidissement, filtration sous vide, lavage, séchage, rendement.',
       refs: ['37:prevoir:recrist-ana-rapide', '37:prevoir:recrist-ana-lavage', '77:plausible:recrist-val-tiede', '77:plausible:recrist-val-rendement', '34:recrist-sapp-rendement'] },
+    { id: 'ccmpur-principe', nom: 'Expliquer le principe de la CCM, mesurer un rapport frontal', capacite: 'Expliquer le principe de la chromatographie sur couche mince : phase stationnaire, éluant, migration, rapport frontal.',
+      refs: ['37:prevoir:ccmpur-ana-polaire', '37:prevoir:ccmpur-ana-eluant', '37:prevoir:ccmpur-ana-depot', '77:plausible:ccmpur-val-front', '34:ccmpur-sapp-rf', '34:ccmpur-sapp-plaque'] },
+    { id: 'ccmpur-purete', nom: 'Interpréter un chromatogramme, commenter la pureté', capacite: 'Interpréter les chromatogrammes d’une CCM et commenter la pureté d’un produit en la comparant à des références.',
+      refs: ['37:prevoir:ccmpur-ana-reference', '77:plausible:ccmpur-val-unique', '77:plausible:ccmpur-val-memerf'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',

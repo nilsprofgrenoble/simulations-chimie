@@ -63,6 +63,7 @@ import { VPROC_SAPP } from './procedeExos.js';
 import { EXTRSOLV_SAPP } from './extractionSolvExos.js';
 import { DSIMPLE_SAPP } from './distSimpleExos.js';
 import { RECRIST_SAPP } from './recristExos.js';
+import { CCMPUR_SAPP } from './ccmpurExos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5708,7 +5709,7 @@ export const ENONCES = [
   ...ATT_SAPP,
   ...NUM_SAPP,
   ...POR_SAPP,
-  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP, ...VPROC_SAPP, ...EXTRSOLV_SAPP, ...DSIMPLE_SAPP, ...RECRIST_SAPP,
+  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP, ...VPROC_SAPP, ...EXTRSOLV_SAPP, ...DSIMPLE_SAPP, ...RECRIST_SAPP, ...CCMPUR_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

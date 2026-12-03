@@ -3695,5 +3695,16 @@
  "37:prevoir:recrist-ana-lavage": "ANA1588",
  "77:plausible:recrist-val-tiede": "VAL912",
  "77:plausible:recrist-val-rendement": "VAL913",
- "77:plausible:recrist-val-froid": "VAL914"
+ "77:plausible:recrist-val-froid": "VAL914",
+ "34:ccmpur-sapp-rf.0": "SAPP875",
+ "34:ccmpur-sapp-rf.1": "SAPP876",
+ "34:ccmpur-sapp-plaque.0": "SAPP877",
+ "34:ccmpur-sapp-plaque.1": "SAPP878",
+ "37:prevoir:ccmpur-ana-polaire": "ANA1589",
+ "37:prevoir:ccmpur-ana-eluant": "ANA1590",
+ "37:prevoir:ccmpur-ana-depot": "ANA1591",
+ "37:prevoir:ccmpur-ana-reference": "ANA1592",
+ "77:plausible:ccmpur-val-unique": "VAL915",
+ "77:plausible:ccmpur-val-memerf": "VAL916",
+ "77:plausible:ccmpur-val-front": "VAL917"
 }
