@@ -5482,6 +5482,49 @@ function genLoiOrdre1() {
   return { intro, questions: [q1, q2, q3],
     retenir: ['Ordre 1 : [A] = [A]₀ exp(−k t) ; t½ = frac(ln 2|k), indépendant de [A]₀ ; t = frac(ln(frac([A]₀|[A]))|k).'] };
 }
+// Simulation 377 (TSTL PCM, suivi cinétique) : exploiter les mesures d'un suivi. Préfixe suivc-.
+function genSuiviOrdre1() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  let eps, A0, k, t1, A1, c1, kk, th;
+  do { eps = tire([2.0e4, 4.0e4, 8.0e4]); A0 = tire([0.85, 1.00, 1.20]); k = tire([0.025, 0.035, 0.050]); t1 = tire([10, 20, 30]); A1 = Math.round(A0 * Math.exp(-k * t1) * 1000) / 1000; c1 = A1 / eps; kk = Math.log(A0 / A1) / t1; th = Math.LN2 / kk; }
+  while (A1 < 0.1 || Math.abs(t1 - th) / th < 0.15);
+  const intro = `On suit au spectrophotomètre (cuve de 1,0 cm) la disparition d’une espèce colorée A, seule à absorber ; ε = ${sciCin(eps)}${NB}L·mol⁻¹·cm⁻¹. La réaction est d’ordre 1 par rapport à A. Absorbance au mélange : A₀ = ${decCin(A0, 3)} ; à t = ${t1}${NB}min : A = ${decCin(A1, 3)}.`;
+  const q1 = { id: 'so0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> à t = {t1}{NB}min (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c1, tolRel: 0.03, csMin: 2,
+    aide: 'Loi de Beer-Lambert : [A] = frac(A|ε ℓ).',
+    pieges: [[A1 * eps, 'On divise A par ε ℓ : [A] = frac(A|ε ℓ).'], [A0 / eps, 'C’est la concentration au mélange : prenez l’absorbance à t.']],
+    expl: <>[A] = <Frac haut={<>{decCin(A1, 3)}</>} bas={<>{sciCin(eps)} × 1,0</>} /> = <b>{sciCin(c1)}{NB}mol/L</b>.</> };
+  const q2 = { id: 'so1', type: 'num', q: <>Quelle est la <b>constante de vitesse k</b> (en min⁻¹, 2 chiffres significatifs) ?</>, unite: 'min⁻¹', vrai: kk, tolRel: 0.04, csMin: 2,
+    aide: 'Ordre 1 : ln(frac(A|A₀)) = −k t, car frac([A]|[A]₀) = frac(A|A₀).',
+    pieges: [[Math.log10(A0 / A1) / t1, 'Utilisez le logarithme népérien ln, pas log.'], [(A0 - A1) / t1, 'À l’ordre 1, on utilise ln(frac(A₀|A)), pas la différence des absorbances.'], [Math.log(A0 / A1), 'Divisez par la durée t.']],
+    expl: <>k = <Frac haut={<>ln(<Frac haut={<>{decCin(A0, 3)}</>} bas={<>{decCin(A1, 3)}</>} />)</>} bas={<>{t1}</>} /> = <b>{decCin(kk, 3)}{NB}min⁻¹</b>.</> };
+  const q3 = { id: 'so2', type: 'num', q: <>Quel est le <b>temps de demi-réaction t½</b> (en min, 2 chiffres significatifs) ?</>, unite: 'min', vrai: th, tolRel: 0.04, csMin: 2,
+    aide: 'Ordre 1 : t½ = frac(ln 2|k).',
+    pieges: [[1 / kk, 'Il manque ln 2 : t½ = frac(ln 2|k).'], [kk / Math.LN2, 'On divise ln 2 par k.']],
+    expl: <>t½ = <Frac haut={<>ln 2</>} bas={<>{decCin(kk, 3)}</>} /> = <b>{decCin(th, 1)}{NB}min</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['[A] = frac(A|ε ℓ) ; ordre 1 : k = frac(ln(frac(A₀|A))|t), sans avoir besoin de ε ; t½ = frac(ln 2|k).'] };
+}
+function genSuiviOrdre0() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  let c0, k, t1, c1, t2, c2, kk, th;
+  do { c0 = tire([40, 50, 60, 80]); k = tire([0.8, 1.2, 1.5, 2.0]); t1 = tire([10, 15]); c1 = c0 - k * t1; t2 = tire([20, 25]); c2 = c0 - k * t2; kk = k * 1e-6; th = c0 / (2 * k); }
+  while (c1 < 0.3 * c0 || c2 <= 0.1 * c0 || Math.abs(t2 - th) / th < 0.15);
+  const intro = `Lors du suivi d’une réaction d’ordre 0 par rapport à A, on mesure [A] = ${c0}${NB}µmol/L au mélange et [A] = ${decCin(c1, 1)}${NB}µmol/L à t = ${t1}${NB}min (1 µmol/L = 10⁻⁶ mol/L).`;
+  const q1 = { id: 'sz0', type: 'num', q: <>Quelle est la <b>constante de vitesse k</b> (en mol·L⁻¹·min⁻¹, 2 chiffres significatifs) ?</>, unite: 'mol·L⁻¹·min⁻¹', vrai: kk, tolRel: 0.03, csMin: 2,
+    aide: 'Ordre 0 : k = − pente = frac([A]₀ − [A]|t), puis conversion en mol/L.',
+    pieges: [[k, 'Convertissez les µmol/L en mol/L (× 10⁻⁶).'], [(c0 - c1) * 1e-6, 'Divisez la variation de concentration par la durée.'], [c1 / t1 * 1e-6, 'Utilisez la variation [A]₀ − [A], pas [A] seule.']],
+    expl: <>k = <Frac haut={<>{c0} − {decCin(c1, 1)}</>} bas={<>{t1}</>} /> µmol·L⁻¹·min⁻¹ = <b>{sciCin(kk)}{NB}mol·L⁻¹·min⁻¹</b>.</> };
+  const q2 = { id: 'sz1', type: 'num', q: <>Quel est le <b>temps de demi-réaction t½</b> (en min, 2 chiffres significatifs) ?</>, unite: 'min', vrai: th, tolRel: 0.03, csMin: 2,
+    aide: 'Ordre 0 : t½ = frac([A]₀|2k).',
+    pieges: [[Math.LN2 / k, 'frac(ln 2|k) vaut pour l’ordre 1.'], [c0 / k, 'C’est la durée d’épuisement : pour t½, divisez par 2k.']],
+    expl: <>t½ = <Frac haut={<>{c0}</>} bas={<>2 × {decCin(k, 1)}</>} /> = <b>{decCin(th, 1)}{NB}min</b>.</> };
+  const q3 = { id: 'sz2', type: 'num', q: <>Quelle concentration [A] le modèle prévoit-il à t = {t2}{NB}min (en µmol/L, 2 chiffres significatifs) ?</>, unite: 'µmol/L', vrai: c2, tolRel: 0.04, csMin: 2,
+    aide: 'Ordre 0 : [A] = [A]₀ − k t.',
+    pieges: [[c0 * Math.exp(-k * t2 / c0), 'C’est une loi exponentielle : à l’ordre 0, [A] = [A]₀ − k t.'], [k * t2, 'C’est la concentration disparue.']],
+    expl: <>[A] = {c0} − {decCin(k, 1)} × {t2} = <b>{decCin(c2, 1)}{NB}µmol/L</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Ordre 0 : k = − pente de [A](t), en mol·L⁻¹·min⁻¹ ; t½ = frac([A]₀|2k).'] };
+}
 function genRadLoi() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const fr = x => String(x).replace('.', ',');
@@ -8625,6 +8668,8 @@ export const FAMILLES = [
   { id: 'rpm-loi', groupe: 'Formules', titre: 'Radioactivité : constante λ, noyaux restants et durée (terminale STL)', gen: genRadLoi, domaine: 'Radioactivité : désintégrations, loi de décroissance et activité' },
   { id: 'loiv-ordre0', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 0, temps de demi-réaction et épuisement (terminale STL)', gen: genLoiOrdre0, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'loiv-ordre1', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 1, temps de demi-réaction et durée (terminale STL)', gen: genLoiOrdre1, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
+  { id: 'suivc-ordre1', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi spectrophotométrique d’ordre 1 (terminale STL)', gen: genSuiviOrdre1, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
+  { id: 'suivc-ordre0', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi d’ordre 0 (terminale STL)', gen: genSuiviOrdre0, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
   { id: 'rpm-act', groupe: 'Formules', titre: 'Radioactivité : activité et comptage (terminale STL)', gen: genRadActivite, domaine: 'Radioactivité : désintégrations, loi de décroissance et activité' },
   { id: 'uv-energie', groupe: 'Formules', titre: 'Photon, longueur d’onde et énergie : E = h c / λ (terminale STL)', gen: genUvEnergie, domaine: 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage' },
   { id: 'uv-etalonnage', groupe: 'Formules', titre: 'Droite d’étalonnage : pente, concentration et masse (terminale STL)', gen: genUvEtalonnage, domaine: 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage' },
