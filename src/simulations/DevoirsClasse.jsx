@@ -119,7 +119,8 @@ export function BandeauCours({ meta, statut }) {
               <button type="button" onClick={() => setControle(null)} style={stylePetitBouton(controle.avert.length > 0, '#0b4f94')} data-rendre-annule>{controle.avert.length ? 'Je corrige d’abord' : 'Pas encore'}</button>
             </div>
           </div>
-          : <button disabled={occupe || statut !== 'ok' || controle === 'cours'} onClick={preparerRendu} data-rendre-tp style={stylePetitBouton(true, '#15803d')}>{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre le TP</>}</button>}
+          : <button disabled={occupe || statut !== 'ok' || controle === 'cours'} onClick={preparerRendu} data-rendre-tp style={{ ...stylePetitBouton(true, '#15803d'), fontSize: 15, padding: '10px 20px', minHeight: 44, boxShadow: '0 2px 6px rgba(21,128,61,.35)' }}>{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre mon TP</>}</button>}
+      {!rendu && !controle && <span className="gr-note" data-rendre-aide>Quand tu as terminé, rends ton TP à ton professeur.</span>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;

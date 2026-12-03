@@ -53,6 +53,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
   const cr = useCompteRendu();
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
+  const [rt, setRt] = useState(false), [survol, setSurvol] = useState(null), [fixe, setFixe] = useState(null);   // réticule : lecture d'un point (survol à la souris, clic pour le garder)
   const [tg, setTg] = useState(false);   // méthode des tangentes : outil ouvert ou non (la construction elle-même est enregistrée dans le graphique : g.tg = { c: clé de la série, xa, xb })
   const x = geo ? geo.x : g.x, y = geo ? geo.y : g.y, w = geo ? geo.w : g.w, h = geo ? geo.h : g.h;
   const courbes = calc.vide ? [] : courbesDe(g, calc);
@@ -66,14 +67,17 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
     : !rtg.B ? (tg ? [{ couleur: '#7c3aed', texte: 'Touchez maintenant un point de l’autre côté du saut (2e tangente parallèle).' }] : [])
     : [rtg.eq ? { couleur: '#166534', fort: true, texte: `Équivalence (tangentes${courbes.length > 1 ? ', ' + nomSerieT : ''}) : ${nomX}éq = ${ecrire(rtg.eq.x, 4)}${uniteX}` } : { couleur: '#b45309', texte: 'La droite verte ne coupe pas la courbe : choisissez deux points de part et d’autre du saut.' },
       ...(tg && ecB != null && ecB > 0.35 ? [{ couleur: '#b45309', texte: '⚠ La 2e tangente ne touche pas la courbe : touchez un autre point de ce côté.' }] : [])];
-  const res = [...lignesResultats(g, calc), ...lignesTg];
+  const ptLu = rt ? (survol || fixe) : null;
+  const lignesRt = ptLu ? [{ couleur: '#334155', fort: true, texte: `Point lu : ${nomX} = ${ecrire(ptLu.x, 4)}${uniteX}, ${ptLu.nom || 'y'} = ${ecrire(ptLu.y, 4)}${ptLu.unite ? ' ' + ptLu.unite : ''}` }]
+    : rt ? [{ couleur: '#334155', texte: 'Réticule : passez la souris (ou touchez) sur la courbe ; un clic garde le point.' }] : [];
+  const res = [...lignesResultats(g, calc), ...lignesTg, ...lignesRt];
   const hTitre = g.titre ? 26 : 0, hLeg = legende ? 20 : 0, hRes = res.length ? res.length * 16 + 6 : 0;
   const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes), wSvg = Math.max(160, w - 2);
   const debut = (ev, mode) => {
     if (ev.button !== undefined && ev.button !== 0) return;
     ev.stopPropagation();
     if (ev.pointerType === 'touch' && !choisi) { onChoisir(); return; }   // au doigt : le 1er appui sélectionne seulement (le défilement de la page reste possible)
-    if ((bornes || tg) && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
+    if ((bornes || tg || rt) && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
     onChoisir();
     glis.current = { mode, x0: ev.clientX, y0: ev.clientY, g0: { x: g.x, y: g.y, w: g.w, h: g.h }, bouge: false };
     try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch { /* rien */ }
@@ -110,15 +114,16 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
       {calc.vide ? <div className="tb-graph-vide" style={{ height: hSvg }}>{edite ? 'Choisissez les données dans l’éditeur, à droite : la plage de l’axe horizontal (X) et au moins une série.' : 'Graphique sans données : double-cliquez pour choisir les colonnes.'}</div>
         : <Graphique gid={gid} courbes={courbes} modele={null} bornes={null} supModeles={modelesGauche(calc)}
           inter={calc.inter && !calc.inter.parallele && isFinite(calc.inter.x) ? { x: calc.inter.x, y: calc.inter.y, texte: `${calc.cx.nom}* = ${ecrire(calc.inter.x, 4)}` } : null}
-          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={bornes ? 'bornes' : tg ? 'tangentes' : null} aimant={false} tgs={rtg}
+          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={bornes ? 'bornes' : tg ? 'tangentes' : rt ? 'reticule' : null} aimant={rt && !tg} tgs={rtg} survol={ptLu ? { ...ptLu, graphe: gid } : null}
           onPoser={pt => { if (tg && !bornes) { if (pt.ck != null && pt.ci != null && courbes[pt.ck]) { const c = courbes[pt.ck], xp = c.s.x[pt.ci], b = g.tg && g.tg.c === c.key ? g.tg : null;
-              onGeo({ tg: b && b.xa != null ? (indexProche(c.s.x, b.xa) !== pt.ci ? { ...b, xb: xp } : b) : { c: c.key, xa: xp, xb: null } }); } } else onPoser && onPoser(pt.x); }} onSurvol={() => {}} largeur={wSvg} hauteur={hSvg}
+              onGeo({ tg: b && b.xa != null ? (indexProche(c.s.x, b.xa) !== pt.ci ? { ...b, xb: xp } : b) : { c: c.key, xa: xp, xb: null } }); } } else if (rt) setFixe({ x: pt.x, y: pt.y, nom: pt.nom, unite: pt.unite }); else onPoser && onPoser(pt.x); }} onSurvol={p => setSurvol(p ? { x: p.x, y: p.y, nom: p.nom, unite: p.unite } : null)} largeur={wSvg} hauteur={hSvg}
           titreX={g.tx || ''} titreY={g.ty || ''} classe="tb-graph-svg"/>}
       {res.length > 0 && <div className="tb-graph-res">{res.map((r, k) => <div key={k} style={{ color: r.couleur, fontWeight: r.fort ? 700 : 400 }}>{r.texte}</div>)}</div>}
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
           <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
-          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={tg} data-tangentes-graphique onClick={() => setTg(t => !t)} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut" aria-label="Méthode des tangentes">⟋⟋</button>
+          <button type="button" className={rt ? 'tb-actif' : ''} aria-pressed={rt} data-reticule-graphique onClick={() => { setRt(r => !r); setTg(false); setFixe(null); setSurvol(null); }} title="Réticule : lire les coordonnées d’un point de la courbe (par exemple le maximum de la dérivée)" aria-label="Réticule"><Pic n="target"/></button>
+          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={tg} data-tangentes-graphique onClick={() => { setTg(t => !t); setRt(false); }} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut" aria-label="Méthode des tangentes">⟋⟋</button>
           {g.tg && <button type="button" data-tangentes-effacer onClick={() => onGeo({ tg: null })} title="Effacer la construction des tangentes" aria-label="Effacer les tangentes">↺</button>}
           <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir l’outil Texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Au compte rendu'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
           <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>

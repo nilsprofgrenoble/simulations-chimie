@@ -303,11 +303,15 @@ export function SimulationSuiviProf({ naviguer }) {
   // Bouton « Questions en direct » d'une page de chapitre : on arrive directement sur l'onglet, banque du chapitre ouverte
   const [directInit] = useState(() => { try { const v = window.sessionStorage.getItem('direct-preset'); window.sessionStorage.removeItem('direct-preset'); return v || null; } catch { return null; } });
   // retour depuis « Essayer comme un élève » : on rouvre la classe et le devoir en préparation
-  const [retourInit] = useState(() => { try { const v = window.sessionStorage.getItem('retour-devoir'); window.sessionStorage.removeItem('retour-devoir'); return v ? JSON.parse(v) : null; } catch { return null; } });
+  const [retourInit] = useState(() => { try { const v = JSON.parse(window.sessionStorage.getItem('retour-devoir') || 'null'); return v && (!v.t || Date.now() - v.t < 6 * 3600e3) ? v : null; } catch { return null; } });
   // « Donner en TP » depuis un tableur / texte / grapheur : nouveau TP avec ce document proposé
   const [tpInit] = useState(() => { try { const v = window.sessionStorage.getItem('tp-nouveau-v1'); window.sessionStorage.removeItem('tp-nouveau-v1'); return v ? JSON.parse(v) : null; } catch { return null; } });
   const [onglet, setOnglet] = useState(presetInit || retourInit || tpInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : tpInit ? { id: null, doc: tpInit.id ? tpInit : null } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
+  const classeFiche = ficheTP && ficheTP.id ? classeId : '';
+  useEffect(() => {   // le devoir ouvert est mémorisé : après un rechargement de la page (ou « Essayer comme un élève »), on le retrouve
+    try { if (classeFiche) window.sessionStorage.setItem('retour-devoir', JSON.stringify({ classe: classeFiche, devoir: ficheTP.id, t: Date.now() })); else if (!(ficheTP && ficheTP.id)) window.sessionStorage.removeItem('retour-devoir'); } catch { /* sans mémoire */ }
+  }, [classeFiche, ficheTP]);
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [conservDispo, setConservDispo] = useState(false);
@@ -516,7 +520,7 @@ export function SimulationSuiviProf({ naviguer }) {
     <div className="sp">
       <style>{css}</style>
       <div className="sp-tete-page" aria-label="Classe">
-        <select className="sp-select" aria-label="Classe" value={classeId} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
+        <select className="sp-select" aria-label="Classe" value={classeId} disabled={onglet === 'devoirs' && !!ficheTP} title={onglet === 'devoirs' && ficheTP ? 'Pour changer de classe, fermez d’abord le devoir (bouton « Retour »).' : undefined} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
           {!classes.length && <option value="">{classesLues ? 'Aucune classe' : 'Chargement…'}</option>}
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>
@@ -615,7 +619,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {onglet === 'devoirs' && (ficheTP
             ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} docInitial={ficheTP.doc} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
             : <>
-              <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} tp={tpDevoirs} ouvrirTP={id => setFicheTP({ id })} filtre={filtreDev} sansCorrection={sansCorrection}
+              <DevoirsProf key={`${classe.id}|${(classe.chapitres || []).join()}|${preset ? JSON.stringify(preset) : ''}`} classe={classe} eleves={eleves} lignes={lignes} preset={preset} tp={tpDevoirs} ouvrirTP={id => setFicheTP({ id })} supprimerTP={d => { if (window.confirm(`Supprimer le devoir « ${d.titre} » ?${d.publie_le ? ' Il est publié : les élèves ne le verront plus.' : ''} Les copies des élèves restent dans leurs comptes.`)) proteger(async () => { await COURS.supprimer(d.id); setVersionTP(v => v + 1); setMsg('Devoir supprimé.'); }); }} filtre={filtreDev} sansCorrection={sansCorrection}
                 barre={fermer => <div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[['tous', 'Tous'], ['sim', 'Simulations'], ['tp', 'TP à rendre']].map(([v, n]) => (
                   <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => { setFiltreDev(v); fermer(); }} className="sp-filtre">{n}</button>))}

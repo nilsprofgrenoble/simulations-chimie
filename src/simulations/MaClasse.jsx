@@ -67,10 +67,12 @@ function Pastille({ etat }) {
 }
 
 const MAX_CLES = 30;
+// Nom court : on retire les préfixes déjà ajoutés (« TP · », « Compte rendu · », « Exemple · »…) pour que les titres ne s'allongent pas à chaque essai
+const titreCourt = t => { let x = String(t || '').trim(), avant; do { avant = x; x = x.replace(/^(TP|Compte rendu|Exemple|Copie)\s*[·:-]\s*/i, '').trim(); } while (x !== avant); return x; };
 // essai (page 358) : faux serveur (cours), parties propres à un vrai compte masquées, rafraichir = relire le devoir, Vue = affichage d'une copie
 export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COURS, essai = false, rafraichir = 0, Vue = null }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
-  const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${docInitial.titre}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
+  const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${titreCourt(docInitial.titre)}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(''), [info, setInfo] = useState(''), [modeDoc, setModeDoc] = useState('copie');
   const charger = useCallback(async (cle = id) => {
@@ -133,7 +135,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
   const ajouterCR = () => agir(async () => {
     const cle = await sauver(); if (!cle) return;
     const titres = partiesCR.split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
-    const idDoc = await API.creer(`Compte rendu · ${(f.titre || 'TP').slice(0, 60)}`, trame(titres), 'texte');
+    const idDoc = await API.creer(`Compte rendu · ${(titreCourt(f.titre) || 'TP').slice(0, 60)}`, trame(titres), 'texte');
     await cours.docAjouter(cle, idDoc, 'copie'); await charger(cle);
   }, 'Compte rendu ajouté : chaque élève reçoit sa copie.');
   const essayer = () => agir(async () => {
@@ -157,6 +159,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
       <span style={{ flex: 1 }}/>
       {id && !essai && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1"><Pic n="trash"/>Supprimer ce devoir</button>}
     </div>
+    {!essai && <p className="mc-classe-cible" data-classe-cible>Ce devoir sera donné à la classe <b>{classe.nom}</b>{!id ? ' (pour une autre classe : fermez cette page et changez de classe en haut)' : ''}.</p>}
     {id && <div className="mc-onglets" role="tablist">
       <button role="tab" aria-selected={onglet === 'devoir'} onClick={() => setOnglet('devoir')} className={onglet === 'devoir' ? 'mc-onglet-actif' : ''}>Devoir</button>
       <button role="tab" aria-selected={onglet === 'travaux'} onClick={() => setOnglet('travaux')} className={onglet === 'travaux' ? 'mc-onglet-actif' : ''} data-onglet-travaux="1">
@@ -322,12 +325,31 @@ function Groupes({ detail, classe, recharger }) {
 
 // ── Travaux des élèves : tableau élève × document, copie ouverte, retour ───
 function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
-  const [filtre, setFiltre] = useState('tous'), [vue, setVue] = useState(null), [retourDe, setRetourDe] = useState(null);
+  const [filtre, setFiltre] = useState('tous'), [vue, setVue] = useState(null), [retourDe, setRetourDe] = useState(null), [impr, setImpr] = useState('');
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) recharger(); }, 15000); return () => clearInterval(t); }, [recharger]);
   const copies = detail.docs.filter(x => x.mode === 'copie'), autres = detail.docs.filter(x => x.mode !== 'copie');
   const r = resumeEleves(detail.eleves), visibles = filtrer(detail.eleves, filtre);
   if (!detail.publie_le) return <div className="mc-vide"><p>Le devoir est encore un brouillon : publiez-le pour que les élèves le reçoivent.</p></div>;
   const ouverte = vue && detail.eleves.find(e => e.eleve === vue.eleve);
+  const docsCR = copies.filter(x => x.outil === 'texte' && x.mode !== 'lecture');
+  // Tous les comptes rendus de la liste affichée, dans un seul document : une page de départ par élève, prêt à imprimer ou à enregistrer en PDF
+  const imprimerTous = async () => {
+    setImpr('Préparation…');
+    try {
+      const [{ versHtml, assainirDoc }, { imprimerPage, enteteCompteRendu, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE }] = await Promise.all([import('./texteDoc'), import('../impression')]);
+      const pages = []; let style = '';
+      for (const e of visibles) for (const x of docsCR) {
+        const c = e.copies && e.copies[x.id]; if (!c) continue;
+        const rep = await API.lire(c.id); if (!rep || !rep.etat) continue;
+        const h = versHtml(assainirDoc(rep.etat), x.titre, { decouper: true }), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '';
+        style = style || /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
+        pages.push(`<section class="cr-copie">${enteteCompteRendu({ titre: titreCourt(x.titre) || 'Compte rendu', devoir: detail.titre, eleve: e.identifiant })}${corps}</section>`);
+      }
+      if (!pages.length) { setImpr('Aucun compte rendu à imprimer pour cette liste d’élèves.'); return; }
+      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: pages.join(''), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
+      setImpr(ok ? `${pages.length} compte${pages.length > 1 ? 's' : ''} rendu${pages.length > 1 ? 's' : ''} envoyé${pages.length > 1 ? 's' : ''} à l’impression.` : MSG_FENETRE_BLOQUEE);
+    } catch (err) { setImpr(message(err)); }
+  };
   return <div className="mc-travaux" data-travaux="1">
     <div className="mc-resume">
       <span><b>{r.rendu}</b> à corriger</span><span><b>{r.corrige}</b> corrigé{r.corrige > 1 ? 's' : ''}</span>
@@ -335,8 +357,10 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
       {r.renvoye > 0 && <span><b>{r.renvoye}</b> renvoyé{r.renvoye > 1 ? 's' : ''}</span>}
       <span style={{ flex: 1 }}/>
       <select value={filtre} onChange={e => setFiltre(e.target.value)} className="gr-select" aria-label="Filtrer les élèves">{Object.entries(FILTRES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      {docsCR.length > 0 && !Vue && <button onClick={imprimerTous} className="mc-lien" data-imprimer-tous title="Un seul document PDF ou papier avec le compte rendu de chaque élève de la liste, une page de départ par élève"><Pic n="printer"/>Imprimer les comptes rendus</button>}
       <button onClick={recharger} className="mc-lien"><Pic n="refresh"/>Actualiser</button>
     </div>
+    {impr && <p className="gr-note" role="status" data-impr-etat>{impr}</p>}
     {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}><Pic n={ICONE_MODE[x.mode]}/> {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => aller(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
     <div className="mc-tableau" role="region" aria-label="Travaux des élèves" tabIndex={0}>
       <table>
