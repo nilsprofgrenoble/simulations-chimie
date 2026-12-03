@@ -162,6 +162,12 @@ export default {
       refs: ['37:prevoir:uvs-ana-lambdamax', '77:plausible:uvs-val-etalonnage', '34:uvs-sapp-etalonnage'] },
   ],
   'tstl-pcm-oxydoreduction': [
+    { id: 'nox-calcul', nom: 'Calculer un nombre d’oxydation', capacite: 'Déterminer le nombre d’oxydation d’un élément dans une espèce inorganique (ion monoatomique, corps simple, composé).',
+      refs: ['37:prevoir:nox-ana-soufre', '77:plausible:nox-val-no2', '77:plausible:nox-val-clo4', '34:nox-sapp-tampon', '36:nox-calcul'] },
+    { id: 'nox-couple', nom: 'Oxydant, réducteur et électrons échangés', capacite: 'Identifier l’oxydant et le réducteur d’un couple ou d’une réaction à l’aide du nombre d’oxydation et relier le nombre d’électrons échangés à sa variation.',
+      refs: ['37:prevoir:nox-ana-oxydant', '37:prevoir:nox-ana-chrome', '37:prevoir:nox-ana-reduit'] },
+    { id: 'nox-equation', nom: 'Équation d’oxydo-réduction en milieu acide', capacite: 'Écrire une demi-équation électronique et l’équation d’une réaction d’oxydo-réduction en égalisant les électrons échangés.',
+      refs: ['34:nox-sapp-fer', '36:nox-equation'] },
     { id: 'pile-polarite', nom: 'Polarité, anode et cathode, sens des porteurs', capacite: 'Lire la polarité d’une pile avec un voltmètre, identifier anode et cathode et indiquer le sens de circulation des électrons et des ions.',
       refs: ['37:prevoir:pilp-ana-pole', '37:prevoir:pilp-ana-electrons', '37:prevoir:pilp-ana-pont'] },
     { id: 'pile-equation', nom: 'Équation de fonctionnement', capacite: 'Écrire l’équation de fonctionnement d’une pile à partir des demi-équations des couples.',

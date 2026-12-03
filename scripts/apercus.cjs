@@ -22,6 +22,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 const CONFIG = {
   342: { svg: 'Télescope de Newton', curseurN: 2 },
   377: { svg: 'Spectrophotomètre réglé', curseurN: 0 },
+  378: { svg: 'Bilan des n.o', curseur: false, bouton: /Rejouer le calcul/, n: 16, fps: 4, attente: 300 },
   343: { svg: 'Deux astres ponctuels', curseurN: 1 },
   344: { svg: 'Une lampe envoie', curseurN: 1 },
   345: { svg: 'Coupe d’un point', curseurN: 1 },

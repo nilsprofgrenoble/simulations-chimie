@@ -8,6 +8,7 @@ import * as M_FDS from './fdsModele.js';
 import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
+import * as M_NOX from './nombreOxydationModele.js';
 import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
@@ -5549,6 +5550,47 @@ function genSuiviOrdre0() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Ordre 0 : k = − pente de [A](t), en mol·L⁻¹·min⁻¹ ; t½ = frac([A]₀|2k).'] };
 }
+// Simulation 378 (TSTL PCM, nombre d'oxydation) : calculer des n.o, analyser une réaction d'oxydo-réduction. Préfixe nox-.
+function genNoCalcul() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const R = M_NOX.ROMAIN, sg = q => q > 0 ? `+${q}` : q < 0 ? `−${-q}` : '0';
+  let a, b; do { a = tire(M_NOX.POUR_DEFI_NO); b = tire(M_NOX.POUR_DEFI_NO); } while (a === b || M_NOX.ESPECES[a].x === M_NOX.ESPECES[b].x || M_NOX.no(M_NOX.ESPECES[a]) === M_NOX.no(M_NOX.ESPECES[b]));
+  const intro = `Dans un composé, l’hydrogène est à +I et l’oxygène à −II ; la somme des n.o des atomes est égale à la charge de l’espèce. Répondez par un nombre entier (par exemple −2 pour −II).`;
+  const qs = [a, b].map((id, i) => {
+    const sp = M_NOX.ESPECES[id], v = M_NOX.no(sp), L = M_NOX.bilanNo(sp), nx = sp.el[sp.x];
+    const autres = L.filter(l => l.el !== sp.x).reduce((s2, l) => s2 + l.n * l.no, 0);
+    const unSeul = L.filter(l => l.el !== sp.x).reduce((s2, l) => s2 + l.no, 0);
+    const q = { id: `nc${i}`, type: 'num', q: <>Quel est le <b>n.o de {sp.x}</b> dans {sp.f} ({sp.nom}) ?</>, unite: '', vrai: v, tolRel: 0, csMin: 1,
+      aide: `n.o(${sp.x})${nx > 1 ? ` × ${nx}` : ''} + (n.o des autres atomes) = charge de l’espèce.`,
+      pieges: [[-v, 'Vérifiez le signe : refaites la somme n.o(élément) + n.o des autres atomes = charge.'], [-autres / nx, `N’oubliez pas la charge de l’espèce (${sg(sp.q)}).`], [(sp.q - unSeul) / nx, 'Tenez compte des indices : chaque atome compte.']],
+      expl: <>{L.map(l => l.el === sp.x ? `${nx > 1 ? `${nx} × ` : ''}n.o(${sp.x})` : `${l.n > 1 ? `${l.n} × ` : ''}(${R(l.no)})`).join(' + ')} = {sg(sp.q)}, d’où <b>n.o({sp.x}) = {R(v)}</b>.</> };
+    return q;
+  });
+  filtrer(qs);
+  return { intro, questions: qs, retenir: ['Σ n.o des atomes = charge de l’espèce ; H : +I, O : −II (−I dans un peroxyde).'] };
+}
+function genNoEquation() {
+  // iodate (trois réponses égales à 5) et eau oxygénée (n.o de H₂O₂, exemple du cours) exclus
+  let T; do { T = M_NOX.tirageDefiReaction(); } while (T.r.id === 'iodate' || T.r.id === 'peroxyde');
+  const d1 = M_NOX.DEMI[T.r.d1], d2 = M_NOX.DEMI[T.r.d2], E = M_NOX.ESPECES, R = M_NOX.ROMAIN;
+  const ox = E[d1.ox].f, redc = E[d1.red].f, red = E[d2.red].f, el = E[d1.ox].x;
+  const noOx = M_NOX.no(E[d1.ox], el), noRc = M_NOX.no(E[d1.red], el), dn = (noOx - noRc) * E[d1.red].el[el];
+  const intro = `Réaction entre ${T.r.titre}. Couples : ${ox} / ${redc} et ${E[d2.ox].f} / ${red}. Demi-équations : ${M_NOX.ecrireDemi(T.r.d1, 'red').replace('⇄', '→')} et ${M_NOX.ecrireDemi(T.r.d2, 'ox')}. Répondez par des nombres entiers (−2 pour −II).`;
+  const q1 = { id: 'ne0', type: 'num', q: <>Quel est le <b>n.o de {el}</b> dans l’oxydant {ox} ?</>, unite: '', vrai: noOx, tolRel: 0, csMin: 1,
+    aide: 'H : +I ; O : −II ; somme des n.o = charge de l’espèce.',
+    pieges: [[-noOx, 'Vérifiez le signe.'], [noRc, `C’est le n.o de ${el} dans ${redc}, la forme réduite.`]],
+    expl: <>Dans {ox}, <b>n.o({el}) = {R(noOx)}</b>.</> };
+  const q2 = { id: 'ne1', type: 'num', q: <>Quel est le <b>n.o de {el}</b> dans {redc}, forme réduite de l’oxydant ?</>, unite: '', vrai: noRc, tolRel: 0, csMin: 1,
+    aide: 'Corps simple : 0 ; ion monoatomique : n.o = charge ; sinon Σ n.o = charge.',
+    pieges: [[noOx, `C’est le n.o dans ${ox}, l’oxydant.`], [-noRc, 'Vérifiez le signe.']],
+    expl: <>Dans {redc}, <b>n.o({el}) = {R(noRc)}</b> : le n.o diminue de {noOx - noRc}, d’où {dn}{NB}électrons captés par {d1.a > 1 ? `${d1.a} entités` : 'une entité'} {ox}.</> };
+  const q3 = { id: 'ne2', type: 'num', q: <>Quel est le <b>coefficient de {red}</b> dans l’équation de la réaction (plus petits nombres entiers) ?</>, unite: '', vrai: T.coefRed, tolRel: 0, csMin: 1,
+    aide: 'Multipliez les demi-équations pour que électrons captés = électrons cédés, additionnez, simplifiez H⁺ et H₂O.',
+    pieges: [[T.eq.G[d1.ox], `C’est le coefficient de ${ox}.`], [T.coefRed * 2, 'Simplifiez : coefficients les plus petits possibles.'], [d2.b, 'Il faut d’abord multiplier la demi-équation du réducteur pour égaliser les électrons.']],
+    expl: <>{M_NOX.ecrireEq(T.eq)} : coefficient de {red} = <b>{T.coefRed}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Oxydant : élément au n.o le plus élevé du couple ; électrons captés = variation du n.o × nombre d’atomes ; électrons captés = électrons cédés dans l’équation.'] };
+}
 function genRadLoi() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const fr = x => String(x).replace('.', ',');
@@ -8694,6 +8736,8 @@ export const FAMILLES = [
   { id: 'loiv-ordre0', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 0, temps de demi-réaction et épuisement (terminale STL)', gen: genLoiOrdre0, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'loiv-ordre1', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 1, temps de demi-réaction et durée (terminale STL)', gen: genLoiOrdre1, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'suivc-ordre1', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi spectrophotométrique d’ordre 1 (terminale STL)', gen: genSuiviOrdre1, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
+  { id: 'nox-calcul', groupe: 'Formules', titre: 'Oxydo-réduction : calculer des nombres d’oxydation (terminale STL)', gen: genNoCalcul, domaine: 'Oxydo-réduction : nombre d’oxydation' },
+  { id: 'nox-equation', groupe: 'Formules', titre: 'Oxydo-réduction : électrons échangés et équation (terminale STL)', gen: genNoEquation, domaine: 'Oxydo-réduction : nombre d’oxydation' },
   { id: 'suivc-ordre0', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi d’ordre 0 (terminale STL)', gen: genSuiviOrdre0, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
   { id: 'rpm-act', groupe: 'Formules', titre: 'Radioactivité : activité et comptage (terminale STL)', gen: genRadActivite, domaine: 'Radioactivité : désintégrations, loi de décroissance et activité' },
   { id: 'uv-energie', groupe: 'Formules', titre: 'Photon, longueur d’onde et énergie : E = h c / λ (terminale STL)', gen: genUvEnergie, domaine: 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage' },
