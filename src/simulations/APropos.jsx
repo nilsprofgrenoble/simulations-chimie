@@ -78,15 +78,54 @@ export function SimulationAPropos() {
             <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer" style={lienExt}>CC BY-NC-SA 4.0</a> :
             vous pouvez les consulter, les utiliser, les partager et les adapter, y compris en classe, à condition de citer l’auteur (Nils Aronssohn, lycée Argouges, Grenoble), de faire un lien vers paillasse-virtuelle.fr et vers la licence, d’indiquer vos modifications et de diffuser vos versions sous la même licence. L’usage commercial n’est pas autorisé. Les données de tiers citées ci-dessus (spectres MassBank notamment) restent soumises à leur propre licence.</p>
         </section>
-        <section className="ap-carte">
-          <h3>Données personnelles</h3>
-          <p>Le compte élève est facultatif : il enregistre seulement le temps passé sur les simulations et les résultats aux exercices, visibles de l’élève et de son professeur, non notés. Un élève peut, s’il le choisit (case à cocher, décochée par défaut, modifiable à tout moment), apparaître dans le classement public du site : seuls s’affichent alors un pseudo tiré d’une liste (jamais un nom), le nom de son établissement, le nom de sa classe et ses scores. De même, le classement propre à une classe n’est visible que des élèves de cette classe et de leur professeur, et seulement pour ceux qui ont choisi un pseudo et coché la case correspondante. Lors d’une séance de questions en direct, le classement projeté en fin de séance n’affiche que les pseudos choisis ; un élève sans pseudo y apparaît comme « Élève anonyme ».</p>
-          <p><strong>Durée de conservation.</strong> Chaque année, le <strong>1er septembre</strong> (à partir du 1er septembre 2027), les comptes élèves sont supprimés automatiquement avec toutes leurs données : résultats, progression, pseudo, documents et copies rendues, ainsi que l’adresse IP enregistrée par le service de connexion. Seule exception : les classes que leur professeur a choisi de conserver une année de plus, par exemple pour suivre les mêmes élèves de Première en Terminale ; ce choix se fait classe par classe dans « Mes classes » et doit être renouvelé chaque année. Sont aussi gardées automatiquement une seule fois : les classes créées depuis le 1er juillet (pour la rentrée) et, à leur première rentrée, les classes déclarées « sur deux ans » (BTS par exemple). Une classe dont les comptes ont été supprimés reste dans « Mes classes », vide, avec les devoirs de son professeur. Les professeurs sont prévenus par courriel en juin puis fin août. À tout moment, le professeur peut aussi supprimer un compte élève ou une classe entière (suppression définitive, qui efface les mêmes données). Les comptes et documents des enseignants ne sont pas concernés.</p>
-          <p>Pour une séance de questions en direct « avec code », l’élève n’a pas besoin de compte : il tape le code affiché par son professeur et reçoit simplement un numéro (« Élève 3 »), sans nom, sans pseudo, sans adresse. Ses réponses ne servent qu’à la séance (affichage des résultats et classement du moment) et sont effacées automatiquement une heure après la fin de la séance. Aucun bilan nominatif n’est conservé pour ces élèves.</p>
-          <p><strong>Adresses IP et hébergement.</strong> Le site ne s’en sert pas : il n’utilise ni cookie, ni publicité, ni suivi individuel, et ne charge aucune police ni bibliothèque extérieure (tout est hébergé sur le site lui-même). Comme sur tout site, les prestataires techniques voient l’adresse IP au moment de la connexion : les pages sont servies par GitHub Pages (GitHub, société américaine, dans ses journaux techniques) ; les comptes et les données des élèves sont dans une base hébergée à Paris (Supabase), dont le service de connexion enregistre l’adresse IP de chaque session ouverte (elle n’est visible ni des professeurs ni des élèves, et disparaît avec la suppression du compte). Le formulaire d’inscription des enseignants conserve l’adresse IP 48 heures au plus, pour limiter les abus. Le site n’utilise aucun service de statistiques de fréquentation. Les courriels d’inscription des enseignants sont envoyés par Brevo (France).</p>
-          <p>Le compte enseignant enregistre, pour proposer des défis d’appropriation du site (« Mon parcours »), la date de première réalisation de quelques actions (voir le site comme un élève, imprimer les fiches de connexion, essayer les questions en direct…). Ce journal ne contient aucune donnée d’élève et n’est consulté qu’en nombre, pour savoir quelles fonctions les enseignants utilisent.</p>
-        </section>
       </div>
+
+      <section className="ap-donnees">
+        <h3>Données personnelles</h3>
+        <ul className="ap-resume">
+          <li>Aucun nom ni adresse mail d’élève : un identifiant choisi par le professeur suffit, et le compte est facultatif.</li>
+          <li>Ni cookie, ni publicité, ni service de statistiques, ni police ou bibliothèque extérieure : tout est hébergé sur le site lui-même.</li>
+          <li>Les comptes élèves sont supprimés automatiquement chaque 1er septembre (à partir de 2027), sauf pour les classes que leur professeur choisit de conserver.</li>
+        </ul>
+        <div className="ap-donnees-grille">
+          <div>
+            <h4>Ce que le compte élève enregistre</h4>
+            <p>Le compte est facultatif. Il enregistre le temps passé sur les simulations et les résultats aux exercices, et, pour les TP, les documents de travail et les copies rendues. Ces données sont visibles de l’élève et de son professeur, et ne sont pas notées.</p>
+          </div>
+          <div>
+            <h4>Classements</h4>
+            <p>Un élève peut, s’il le choisit (case à cocher, décochée par défaut, modifiable à tout moment), apparaître dans le classement public du site : seuls s’affichent alors un pseudo tiré d’une liste (jamais un nom), le nom de son établissement, le nom de sa classe et ses scores.</p>
+            <p>Le classement propre à une classe n’est visible que des élèves de cette classe et de leur professeur, et seulement pour ceux qui ont choisi un pseudo et coché la case. Lors d’une séance de questions en direct, le classement projeté en fin de séance n’affiche que les pseudos choisis ; un élève sans pseudo y apparaît comme « Élève anonyme ».</p>
+          </div>
+          <div>
+            <h4>Durée de conservation</h4>
+            <p>Chaque année, le <strong>1er septembre</strong> (à partir du 1er septembre 2027), les comptes élèves sont supprimés automatiquement avec toutes leurs données : résultats, progression, pseudo, documents et copies rendues, ainsi que l’adresse IP enregistrée par le service de connexion. Les professeurs sont prévenus par courriel en juin puis fin août.</p>
+            <p>Une classe dont les comptes ont été supprimés reste dans « Mes classes », vide, avec les devoirs de son professeur. Les comptes et documents des enseignants ne sont pas concernés.</p>
+          </div>
+          <div>
+            <h4>Exceptions et suppression à la demande</h4>
+            <p>Un professeur peut conserver une classe une année de plus, par exemple pour suivre les mêmes élèves de Première en Terminale ; ce choix se fait classe par classe dans « Mes classes » et doit être renouvelé chaque année. Sont aussi gardées une seule fois : les classes créées depuis le 1er juillet (pour la rentrée) et, à leur première rentrée, les classes déclarées « sur deux ans » (BTS par exemple).</p>
+            <p>À tout moment, le professeur peut supprimer un compte élève ou une classe entière (suppression définitive, qui efface les mêmes données).</p>
+          </div>
+          <div>
+            <h4>Questions en direct, sans compte</h4>
+            <p>Pour une séance « avec code », l’élève n’a pas besoin de compte : il tape le code affiché par son professeur et reçoit simplement un numéro (« Élève 3 »), sans nom, sans pseudo, sans adresse. Ses réponses ne servent qu’à la séance (affichage des résultats et classement du moment) et sont effacées automatiquement une heure après la fin de la séance. Aucun bilan nominatif n’est conservé pour ces élèves.</p>
+          </div>
+          <div>
+            <h4>Adresses IP et hébergement</h4>
+            <p>Le site ne se sert pas des adresses IP, mais, comme sur tout site, les prestataires techniques les voient au moment de la connexion :</p>
+            <ul>
+              <li>les pages sont servies par GitHub Pages (GitHub, société américaine), qui les garde dans ses journaux techniques ;</li>
+              <li>les comptes et les données des élèves sont dans une base hébergée à Paris (Supabase), dont le service de connexion enregistre l’adresse IP de chaque session ouverte ; elle n’est visible ni des professeurs ni des élèves, et disparaît avec la suppression du compte ;</li>
+              <li>le formulaire d’inscription des enseignants conserve l’adresse IP 48 heures au plus, pour limiter les abus, et les courriels d’inscription sont envoyés par Brevo (France).</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Compte enseignant</h4>
+            <p>Le compte enseignant enregistre, pour proposer des défis d’appropriation du site (« Mon parcours »), la date de première réalisation de quelques actions (voir le site comme un élève, imprimer les fiches de connexion, essayer les questions en direct…). Ce journal ne contient aucune donnée d’élève et n’est consulté qu’en nombre, pour savoir quelles fonctions les enseignants utilisent.</p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

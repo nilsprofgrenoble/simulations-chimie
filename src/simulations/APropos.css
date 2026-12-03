@@ -23,3 +23,16 @@
   .ap-grille { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) { .ap-hero, .ap-pers, .ap-carte { border-radius: 22px; padding: 20px; } }
+
+/* Données personnelles : pleine largeur, blocs courts en deux colonnes sur ordinateur */
+.ap-donnees { background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 28px; margin-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+.ap-donnees h3 { font: 800 19px 'Outfit', sans-serif; margin: 0; color: #0c1a2e; }
+.ap-donnees h4 { font: 800 15.5px 'Outfit', sans-serif; margin: 0 0 6px; color: #0b4f94; }
+.ap-donnees p, .ap-donnees li { margin: 0; color: #3d4d63; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.ap-donnees p + p { margin-top: 8px; }
+.ap-donnees ul { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.ap-resume { background: #eef5fc; border-radius: 18px; padding: 16px 20px 16px 36px !important; margin: 0 !important; }
+.ap-donnees-grille { column-count: 2; column-gap: 40px; }
+.ap-donnees-grille > div { break-inside: avoid; margin-bottom: 22px; }
+@media (max-width: 900px) { .ap-donnees-grille { column-count: 1; } }
+@media (max-width: 480px) { .ap-donnees { border-radius: 22px; padding: 20px; } }
