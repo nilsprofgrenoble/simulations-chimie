@@ -6,7 +6,7 @@ import {
   versCSV, versTexteTableur, echelle,
 } from "./grapheurModele";
 import { imprimerPage, enteteImpression, tableHtml, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
-import { methodeTangentes, ecartPenteB } from "../methodeTangentes.js";
+import { construireTangentes, indexProche, ecartPenteB } from "../methodeTangentes.js";
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, MIN_POINTS, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
@@ -175,7 +175,9 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
     if (!pt) { const c0 = principale || gauche[0]; pt = { x, y: yG, axe: 'g', cle: c0.key, nom: c0.c.nom, unite: c0.c.unite, suit: false }; }
     let proche = null, d2 = Infinity;
     if (principale) idxs[courbes.indexOf(principale)].forEach(i => { const d = (px(principale.s.x[i]) - vx) ** 2 + (pyG(principale.s.y[i]) - vy) ** 2; if (d < d2) { d2 = d; proche = i; } });
-    return { ...pt, i: proche, xLibre: x, yLibre: yG };
+    let ck = null, ci = null, dg = Infinity;   // point de mesure le plus proche, toutes courbes confondues (méthode des tangentes)
+    courbes.forEach((c, k) => idxs[k].forEach(i => { const d = (px(c.s.x[i]) - vx) ** 2 + (pyc(c)(c.s.y[i]) - vy) ** 2; if (d < dg) { dg = d; ck = k; ci = i; } }));
+    return { ...pt, i: proche, ck, ci, xLibre: x, yLibre: yG };
   };
   const dans = x => x >= ax.inv(ax.lo) && x <= ax.inv(ax.hi);
   const nomsAxe = cs => {
@@ -230,16 +232,16 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
         <text x={px(inter.x) + 10} y={H - MB - 8} fontSize="11" fontWeight="800" fill="#0f172a" stroke="white" strokeWidth="3" paintOrder="stroke">{inter.texte}</text></g>}
       {tang && principale && !logx && !logG && <line x1={px(xmin)} y1={borne(pyG(tang.y0 + tang.pente * (xmin - tang.x0)))} x2={px(xmax)} y2={borne(pyG(tang.y0 + tang.pente * (xmax - tang.x0)))}
         stroke={VIOLET} strokeWidth="2" strokeDasharray="6 4" clipPath={`url(#gr-zone-${gid})`}/>}
-      {tgs && principale && !logx && !logG && <g data-methode-tangentes="1">
+      {tgs && courbes[tgs.k] && !logx && !logG && (() => { const pyT = pyc(courbes[tgs.k]); return <g data-methode-tangentes="1">
         {[[tgs.b1, '#7c3aed'], [tgs.b2, '#7c3aed'], [tgs.b, '#16a34a']].filter(([b]) => b != null).map(([b, c], k) =>
-          <line key={k} x1={px(xmin)} y1={borne(pyG(tgs.p * xmin + b))} x2={px(xmax)} y2={borne(pyG(tgs.p * xmax + b))} stroke={c} strokeWidth={k === 2 ? 2 : 1.8} strokeDasharray={k === 2 ? '2 4' : '6 4'} clipPath={`url(#gr-zone-${gid})`}/>)}
-        <circle cx={px(tgs.A.x)} cy={pyG(tgs.A.y)} r="6" fill="none" stroke="#7c3aed" strokeWidth="2.5"/>
-        {tgs.B && <circle cx={px(tgs.B.x)} cy={pyG(tgs.B.y)} r="6" fill="none" stroke="#7c3aed" strokeWidth="2.5"/>}
+          <line key={k} x1={px(xmin)} y1={borne(pyT(tgs.p * xmin + b))} x2={px(xmax)} y2={borne(pyT(tgs.p * xmax + b))} stroke={c} strokeWidth={k === 2 ? 2 : 1.8} strokeDasharray={k === 2 ? '2 4' : '6 4'} clipPath={`url(#gr-zone-${gid})`}/>)}
+        <circle cx={px(tgs.A.x)} cy={pyT(tgs.A.y)} r="6" fill="none" stroke="#7c3aed" strokeWidth="2.5"/>
+        {tgs.B && <circle cx={px(tgs.B.x)} cy={pyT(tgs.B.y)} r="6" fill="none" stroke="#7c3aed" strokeWidth="2.5"/>}
         {tgs.eq && <g data-eq-tangentes="1">
-          <line x1={px(tgs.eq.x)} x2={px(tgs.eq.x)} y1={pyG(tgs.eq.y)} y2={H - MB} stroke="#16a34a" strokeWidth="1.8" strokeDasharray="4 4"/>
-          <circle cx={px(tgs.eq.x)} cy={pyG(tgs.eq.y)} r="6" fill="white" fillOpacity="0.7" stroke="#16a34a" strokeWidth="2.4"/>
-          <text x={px(tgs.eq.x) + 9} y={H - MB - 8} fontSize="11" fontWeight="800" fill="#166534" stroke="white" strokeWidth="3" paintOrder="stroke">{`${principale.cx ? principale.cx.nom : 'x'}éq = ${ecrire(tgs.eq.x, 4)}`}</text></g>}
-      </g>}
+          <line x1={px(tgs.eq.x)} x2={px(tgs.eq.x)} y1={pyT(tgs.eq.y)} y2={H - MB} stroke="#16a34a" strokeWidth="1.8" strokeDasharray="4 4"/>
+          <circle cx={px(tgs.eq.x)} cy={pyT(tgs.eq.y)} r="6" fill="white" fillOpacity="0.7" stroke="#16a34a" strokeWidth="2.4"/>
+          <text x={px(tgs.eq.x) + 9} y={H - MB - 8} fontSize="11" fontWeight="800" fill="#166534" stroke="white" strokeWidth="3" paintOrder="stroke">{`${courbes[tgs.k].cx ? courbes[tgs.k].cx.nom : 'x'}éq = ${ecrire(tgs.eq.x, 4)}${courbes[tgs.k].cx && courbes[tgs.k].cx.unite ? ' ' + courbes[tgs.k].cx.unite : ''}`}</text></g>}
+      </g>; })()}
       {tang && principale && <circle cx={px(tang.x0)} cy={pyG(tang.y0)} r="6" fill="none" stroke={VIOLET} strokeWidth="2.5"/>}
       {lecture && principale && isFinite(lecture.y0) && lecture.y0 >= ay.inv(ay.lo) && lecture.y0 <= ay.inv(ay.hi) && <g>
         <line x1={ML} x2={lecture.x0 != null ? px(lecture.x0) : W - MRd} y1={pyG(lecture.y0)} y2={pyG(lecture.y0)} stroke={VERT} strokeWidth="1.8" strokeDasharray="5 4"/>
@@ -679,7 +681,7 @@ export function PanneauIntersection({ tous, iA, iB, eligibles, croisement, cx, c
 export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null }) {
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const [outil, setOutil] = useState(null);
-  const [tgBrut, setTg] = useState(null), [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
+  const [retBrut, setRet] = useState(null), [tangBrut, setTang] = useState(null), [survol, setSurvol] = useState(null);
   const [aimant, setAimant] = useState(true), [noteRapport, setNoteRapport] = useState('');
   const [onglet, setOnglet] = useState('resultat');
   const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true }), [plein, setPlein] = useState(false), [manuel, setManuel] = useState(false);
@@ -721,7 +723,9 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   // le réticule et la tangente n'ont de sens que pour les axes et le modèle avec lesquels ils ont été posés
   const cle = `${ix}|${iy}|${id}|${!!etat.logx}|${!!etat.logy}`;
   const ret = retBrut && retBrut.cle === cle ? retBrut : null, tang = tangBrut && tangBrut.cle === cle ? tangBrut : null;
-  const tgs = tgBrut && tgBrut.cle === cle ? methodeTangentes(s.x, s.y, tgBrut.iA, tgBrut.iB) : null, ecartB = ecartPenteB(tgs);
+  // La construction (abscisses des points A et B) est enregistrée dans le document : elle reste affichée et part avec le graphique dans le compte rendu
+  const cleTg = `${ix}|${iy}`, tgDoc = etat.tg && etat.tg.c === cleTg ? etat.tg : null;   // liée aux colonnes tracées, pas au modèle choisi
+  const tgs0 = tgDoc ? construireTangentes(s.x, s.y, tgDoc) : null, tgs = tgs0 ? { ...tgs0, k: 0 } : null, ecartB = ecartPenteB(tgs);
 
   // courbes : la principale (porte le modèle) et celles que l'on a ajoutées ; chacune sur un axe de gauche ou de droite, ou dans un graphique en dessous
   const modeP = etat.modeP || 'nuage', ptsP = etat.ptsP ?? true;
@@ -755,7 +759,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
       const base = r && r.cle === cle && r.graphe === pt.graphe ? r : null;
       return !base || base.B ? { cle, graphe: pt.graphe, A: pt, B: null } : { ...base, B: pt };
     });
-    else if (outil === 'tangentes' && pt.graphe === 0 && pt.i != null) setTg(b => (b && b.cle === cle && b.iB == null && b.iA !== pt.i ? { ...b, iB: pt.i } : b && b.cle === cle && b.iB != null ? { ...b, iB: pt.i } : { cle, iA: pt.i, iB: null }));
+    else if (outil === 'tangentes' && pt.graphe === 0 && pt.ck === 0 && pt.ci != null) maj(e => { const b = e.tg && e.tg.c === cleTg ? e.tg : null, xp = s.x[pt.ci]; return { tg: b && b.xa != null ? (indexProche(s.x, b.xa) !== pt.ci ? { ...b, xb: xp } : b) : { c: cleTg, xa: xp, xb: null } }; });
     else if (outil === 'tangente' && pt.graphe === 0) {
       if (m) { const p = penteFonction(m.f, pt.x, (Math.max(...s.x) - Math.min(...s.x)) * 1e-4); if (p != null) setTang({ cle, x0: pt.x, y0: m.f(pt.x), pente: p, source: 'modèle' }); }
       else if (pt.i != null) { const p = penteLocale(s.x, s.y, pt.i); if (p != null) setTang({ cle, x0: s.x[pt.i], y0: s.y[pt.i], pente: p, source: 'points' }); }
@@ -772,7 +776,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const majSup = (k, patch) => maj(e => ({ sup: (e.sup || []).map((x, j) => (j === k ? { ...x, ...patch } : x)) }));
   const ajouterModele = () => maj(e => ((e.sup || []).length >= NB_MODELES_SUP ? {} : { sup: [...(e.sup || []), { modele: 'affine', bmin: '', bmax: '' }], modelOuvert: true }));
   const retirerModele = k => { if (cibleBornes === k) { setOutil(null); setCibleBornes(null); } maj(e => ({ sup: (e.sup || []).filter((_, j) => j !== k), iA: undefined, iB: undefined })); };
-  const choisirOutil = o => { setOutil(prev => (prev === o ? null : o)); setTg(null); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null); };
+  const choisirOutil = o => { setOutil(prev => (prev === o ? null : o)); setRet(null); setTang(null); setSurvol(null); setAttenteBorne(null); };
 
   const lignesCompletes = lignes.map((_, i) => colonnes.map((_c, j) => (Number.isFinite(valeurs[j][i]) ? String(valeurs[j][i]) : '')));
   // Page à imprimer : graphique(s), résultats affichés (modèles, intersection), tableau de mesures
@@ -987,7 +991,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
                   <div className="gr-note">Un nouveau clic recommence une mesure.</div>
                 </>}
             </div>}
-            {outil === 'tangentes' && <PanneauTangentes tgs={tgs} ecartB={ecartB} cx={cx} cy={cy} logs={!!(etat.logx || etat.logy)} onRecommencer={() => setTg(null)}/>}
+            {outil === 'tangentes' && <PanneauTangentes tgs={tgs} ecartB={ecartB} cx={cx} cy={cy} logs={!!(etat.logx || etat.logy)} onRecommencer={() => maj(() => ({ tg: null }))}/>}
             {outil === 'tangente' && <div className="gr-lecture-outil" aria-live="polite">{(etat.logx || etat.logy)
               ? 'La tangente n’est pas tracée en échelle logarithmique : décochez « en log ».'
               : tang ? <>Tangente en {cx.nom}{NBSP}={NBSP}{ecrire(tang.x0, 4)} : pente{NBSP}={NBSP}{ecrire(tang.pente, 4)}{unitePente ? NBSP + unitePente : ''} <span className="gr-note">({tang.source === 'modèle' ? 'dérivée du modèle' : 'calculée avec le point et ses deux voisins'})</span></>

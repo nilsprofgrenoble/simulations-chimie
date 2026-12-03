@@ -37,3 +37,11 @@ test('écart de pente en B', () => {
   const loin = methodeTangentes(V, pH, V.indexOf(7), V.indexOf(10));
   assert.ok(ecartPenteB(loin) > 0.35);
 });
+import { construireTangentes, indexProche } from './methodeTangentes.js';
+test('construction enregistrée par abscisses', () => {
+  const r = construireTangentes(V, pH, { xa: 7.1, xb: 12.9 });
+  assert.ok(r && r.eq && Math.abs(r.eq.x - 10) < 0.2);
+  assert.equal(indexProche(V, 7.1), V.indexOf(7));
+  assert.equal(construireTangentes(V, pH, null), null);
+  assert.equal(construireTangentes(V, pH, { xa: 7, xb: null }).B, null);
+});
