@@ -219,6 +219,7 @@ const SimulationInstabilite = paresseux(() => import("./simulations/Instabilite"
 const SimulationHlb = paresseux(() => import("./simulations/Hlb"), "SimulationHlb");
 const SimulationSuspension = paresseux(() => import("./simulations/Suspension"), "SimulationSuspension");
 const SimulationDispersion = paresseux(() => import("./simulations/Dispersion"), "SimulationDispersion");
+const SimulationChoisirEpaississant = paresseux(() => import("./simulations/ChoisirEpaississant"), "SimulationChoisirEpaississant");
 const SimulationMousse = paresseux(() => import("./simulations/Mousse"), "SimulationMousse");
 const SimulationMouillage = paresseux(() => import("./simulations/Mouillage"), "SimulationMouillage");
 const SimulationMilieuxDisperses = paresseux(() => import("./simulations/MilieuxDisperses"), "SimulationMilieuxDisperses");
@@ -594,6 +595,7 @@ const SIMULATIONS = [
   { id:100, label:"Épaississants associatifs : ASE, HASE, HEUR", niveau:"BTS", icon:"🧴", color:"#1d4ed8", component: SimulationEpaisseursAssociatifs },
   { id:217, label:"Courbes d’écoulement et de viscosité : lire un rhéogramme", niveau:"BTS", icon:"📈", color:"#0f766e", component: SimulationRheoCourbes },
   { id:218, label:"Thixotropie : le test 3ITT", niveau:"BTS", icon:"⏱️", color:"#7c3aed", component: SimulationITT3 },
+  { id:397, label:"Choisir un épaississant : argile, cellulosique, acrylique, associatif", niveau:"BTS", icon:"🪣", color:"#0f766e", component: SimulationChoisirEpaississant },
   { id:101, label:"Lasure alkyde : séchage oxydant et peau en pot", niveau:"BTS", icon:"🪵", color:"#7c2d12", component: SimulationLasure },
   { id:102, label:"Nomenclature et groupes caractéristiques : nommer, identifier, dessiner", niveau:"1G", icon:"🧬", color:"#0f766e", component: SimulationNomenclatureOrganique },
   { id:86, label:"Synthèse organique : estérification, Dean-Stark et CCM", niveau:"TSTL", icon:"⚗️", color:"#9a3412",
