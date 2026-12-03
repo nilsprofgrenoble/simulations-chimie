@@ -5613,6 +5613,50 @@ function genNoEquation() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Oxydant : élément au n.o le plus élevé du couple ; électrons captés = variation du n.o × nombre d’atomes ; électrons captés = électrons cédés dans l’équation.'] };
 }
+// Simulation 379 (TSTL PCM, énergie chimique) : ΔH = m c ΔT et ΔH = m L. Préfixe ench-. Valeurs des tables arrondies.
+function genEnchChauffe() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
+  const CORPS = [['d’eau liquide', 4.18], ['d’éthanol liquide', 2.44], ['de cuivre', 0.385], ['de fer', 0.449], ['d’huile alimentaire', 2.0]];
+  let c0, m, Ti, Tf, Q, dH, T2;
+  do { c0 = tire(CORPS); m = tire([0.250, 0.500, 0.800, 1.20, 2.00]); Ti = tire([15, 18, 20, 22]); Tf = tire([40, 50, 60, 70]); Q = tire([5, 10, 15, 20, 30]); dH = m * c0[1] * (Tf - Ti); T2 = Ti + Q / (m * c0[1]); }
+  while ((c0[0].includes('éthanol') && T2 > 75) || (c0[0].includes('eau') && T2 > 95) || T2 > 300 || T2 - Ti < 1.5 || Math.abs(dH - T2) < 0.06 * T2);
+  const intro = `On chauffe, sans changement d’état et à pression constante, ${fr(m, m < 1 ? 3 : 2)}${NB}kg ${c0[0]} : capacité thermique massique c = ${fr(c0[1], c0[1] < 1 ? 3 : 2)}${NB}kJ·kg⁻¹·K⁻¹. On néglige les pertes.`;
+  const q1 = { id: 'ec0', type: 'num', q: <>Quelle énergie faut-il fournir pour passer de {Ti}{NB}°C à {Tf}{NB}°C (en kJ, 3 chiffres significatifs) ?</>, unite: 'kJ', vrai: dH, tolRel: 0.02, csMin: 3,
+    aide: 'ΔH = m · c · ΔT, avec ΔT = T(finale) − T(initiale) ; une variation de 1 °C vaut une variation de 1 K.',
+    pieges: [[m * c0[1] * Tf, 'ΔT = T(finale) − T(initiale), pas T(finale).'], [m * c0[1] * (Tf + 273.15 - Ti), 'Une variation de température a la même valeur en °C et en K.'], [dH * 1000, 'c est en kJ·kg⁻¹·K⁻¹ : le résultat est directement en kJ.']],
+    expl: <>ΔH = {fr(m, m < 1 ? 3 : 2)} × {fr(c0[1], c0[1] < 1 ? 3 : 2)} × ({Tf} − {Ti}) = <b>{fr(dH, dH < 10 ? 2 : 1)}{NB}kJ</b>.</> };
+  const q2 = { id: 'ec1', type: 'num', q: <>On repart de {Ti}{NB}°C et on fournit {Q}{NB}kJ. Quelle <b>température finale</b> atteint-on (en °C) ?</>, unite: '°C', vrai: T2, tolRel: 0.02, csMin: 2,
+    aide: 'ΔT = frac(ΔH|m · c), puis T(finale) = T(initiale) + ΔT.',
+    pieges: [[Q / (m * c0[1]), 'C’est la variation ΔT : ajoutez la température initiale.'], [Ti + Q * m / c0[1], 'ΔT = frac(ΔH|m · c) : on divise par le produit m · c.']],
+    expl: <>ΔT = <Frac haut={<>{Q}</>} bas={<>{fr(m, m < 1 ? 3 : 2)} × {fr(c0[1], c0[1] < 1 ? 3 : 2)}</>} /> = {fr(T2 - Ti, 1)}{NB}K, d’où T = {Ti} + {fr(T2 - Ti, 1)} = <b>{fr(T2, 1)}{NB}°C</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['Phase condensée sans changement d’état : ΔH = m · c · ΔT, avec m en kg et ΔT en K (ou en °C, c’est la même variation).'] };
+}
+function genEnchChangement() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
+  const CAS = [
+    { corps: 'l’éthanol', de: 'd’éthanol', ch: 'vaporisation', L: 840, T: 78, sgn: 1 }, { corps: 'l’éthanol', de: 'd’éthanol', ch: 'liquéfaction', L: 840, T: 78, sgn: -1 },
+    { corps: 'l’étain', de: 'd’étain', ch: 'fusion', L: 59, T: 232, sgn: 1 }, { corps: 'l’étain', de: 'd’étain', ch: 'solidification', L: 59, T: 232, sgn: -1 },
+    { corps: 'la paraffine', de: 'de paraffine', ch: 'fusion', L: 200, T: 28, sgn: 1 }, { corps: 'la paraffine', de: 'de paraffine', ch: 'solidification', L: 200, T: 28, sgn: -1 },
+    { corps: 'le cuivre', de: 'de cuivre', ch: 'fusion', L: 209, T: 1085, sgn: 1 },
+  ];
+  const k = tire(CAS), m = tire([0.150, 0.250, 0.400, 0.600, 1.50, 2.50]), Q = tire([20, 50, 80, 120]);
+  const Lnom = k.ch === 'vaporisation' || k.ch === 'liquéfaction' ? 'L(vaporisation)' : 'L(fusion)';
+  const dH = k.sgn * m * k.L, mQ = Q / k.L;
+  const intro = `Sous pression constante, ${fr(m, m < 1 ? 3 : 2)}${NB}kg ${k.de} subit une ${k.ch} à ${k.T}${NB}°C. Donnée : ${Lnom} = ${k.L}${NB}kJ·kg⁻¹.`;
+  const q1 = { id: 'el0', type: 'num', q: <>Quelle est la <b>variation d’enthalpie ΔH</b> de l’échantillon, avec son signe (en kJ) ?</>, unite: 'kJ', vrai: dH, tolRel: 0.02, csMin: 2,
+    aide: `ΔH = m · L pour un changement d’état qui demande de l’énergie ; signe − quand des interactions se forment (solidification, liquéfaction).`,
+    pieges: [[-dH, k.sgn > 0 ? `La ${k.ch} demande de l’énergie : ΔH > 0.` : `Pendant la ${k.ch}, des interactions se forment : le corps cède de l’énergie, ΔH < 0.`], [k.sgn * k.L / m, 'On multiplie la masse par L.'], [dH * 1000, 'L est en kJ·kg⁻¹ : le résultat est directement en kJ.']],
+    expl: <>ΔH = {k.sgn < 0 ? '−' : ''}{fr(m, m < 1 ? 3 : 2)} × {k.L} = <b>{fr(dH, Math.abs(dH) < 10 ? 2 : 1).replace('-', '−')}{NB}kJ</b> ({k.sgn > 0 ? 'énergie reçue' : 'énergie cédée'}).</> };
+  const q2 = { id: 'el1', type: 'num', q: <>Quelle masse {k.de} subit cette {k.ch} quand {Q}{NB}kJ sont échangés (en kg) ?</>, unite: 'kg', vrai: mQ, tolRel: 0.02, csMin: 2,
+    aide: 'm = frac(|ΔH||L).',
+    pieges: [[Q * k.L, 'On divise l’énergie par L.'], [mQ * 1000, 'La masse est demandée en kg.']],
+    expl: <>m = <Frac haut={<>{Q}</>} bas={<>{k.L}</>} /> = <b>{fr(mQ, mQ < 0.1 ? 4 : 3)}{NB}kg</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['Changement d’état : ΔH = m · L, à température constante ; ΔH > 0 pour la fusion et la vaporisation, ΔH < 0 pour la solidification et la liquéfaction.'] };
+}
 function genRadLoi() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const fr = x => String(x).replace('.', ',');
@@ -8759,6 +8803,8 @@ export const FAMILLES = [
   { id: 'loiv-ordre0', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 0, temps de demi-réaction et épuisement (terminale STL)', gen: genLoiOrdre0, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'loiv-ordre1', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 1, temps de demi-réaction et durée (terminale STL)', gen: genLoiOrdre1, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'suivc-ordre1', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi spectrophotométrique d’ordre 1 (terminale STL)', gen: genSuiviOrdre1, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
+  { id: 'ench-chauffe', groupe: 'Formules', titre: 'Énergie chimique : chauffer une phase condensée, ΔH = m c ΔT (terminale STL)', gen: genEnchChauffe, domaine: 'Énergie chimique : changements d’état et capacité thermique' },
+  { id: 'ench-changement', groupe: 'Formules', titre: 'Énergie chimique : enthalpie de changement d’état, ΔH = m L (terminale STL)', gen: genEnchChangement, domaine: 'Énergie chimique : changements d’état et capacité thermique' },
   { id: 'nox-calcul', groupe: 'Formules', titre: 'Oxydo-réduction : calculer des nombres d’oxydation (terminale STL)', gen: genNoCalcul, domaine: 'Oxydo-réduction : nombre d’oxydation' },
   { id: 'nox-equation', groupe: 'Formules', titre: 'Oxydo-réduction : électrons échangés et équation (terminale STL)', gen: genNoEquation, domaine: 'Oxydo-réduction : nombre d’oxydation' },
   { id: 'suivc-ordre0', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi d’ordre 0 (terminale STL)', gen: genSuiviOrdre0, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },

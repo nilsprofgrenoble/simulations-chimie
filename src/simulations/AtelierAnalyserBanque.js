@@ -12,6 +12,7 @@ import { EUL_ANA } from './eulerChuteExos.js';
 import { PILP_ANA } from './pilePcmExos.js';
 import { SUIVC_ANA } from './suiviCinetiqueExos.js';
 import { NOX_ANA } from './nombreOxydationExos.js';
+import { ENCH_ANA } from './etatEnthalpieExos.js';
 import { LOIV_ANA } from './loiVitesseExos.js';
 import { RPM_ANA } from './radPcmExos.js';
 import { RMNS_ANA } from './rmnStlExos.js';
@@ -7390,6 +7391,7 @@ export const PREVOIR = [
   ...LOIV_ANA,
   ...SUIVC_ANA,
   ...NOX_ANA,
+  ...ENCH_ANA,
   ...RMNS_ANA,
   ...UVS_ANA,
   ...KSQ_ANA,
