@@ -69,9 +69,9 @@ function Fut({ x, y, xc }) {
 // ---------- Dossier 1 ----------
 export function SolvantScene({ c, voie, onVoie, focus = [] }) {
   const racine = useRef(null), etroit = useEtroit(racine, 560);
-  const W = etroit ? 420 : 720, H = etroit ? 410 : 300;
-  const fut = etroit ? { x: 210, y: 62 } : { x: 110, y: 140 };
-  const pos = i => etroit ? { x: 70 + i * 140, y: 296 } : { x: 470, y: 58 + i * 92 };
+  const W = etroit ? 420 : 720, H = etroit ? 410 : 326;
+  const fut = etroit ? { x: 210, y: 62 } : { x: 110, y: 158 };
+  const pos = i => etroit ? { x: 70 + i * 140, y: 296 } : { x: 440, y: 58 + i * 100 };
   const fs = etroit ? 15.5 : 14;
   const R = M.toutes(c);
   return (
@@ -96,9 +96,9 @@ export function SolvantScene({ c, voie, onVoie, focus = [] }) {
             <text x={lx} y={ly + (etroit ? 19 : 18)} textAnchor={etroit ? 'middle' : 'start'} fontSize={fs - 1.5} fill="#334155">{r.possible ? (etroit ? COURT[v.id] : v.sous) : (etroit ? 'impossible' : `impossible au-delà de ${M.X_MAX} %`)}</text>
             <g className={onVoie && r.possible ? 'vp-zone' : undefined} role={onVoie && r.possible ? 'button' : undefined} tabIndex={onVoie && r.possible ? 0 : undefined} aria-label={onVoie && r.possible ? `Choisir : ${v.nom}` : undefined}
               onClick={onVoie && r.possible ? () => onVoie(v.id) : undefined} onKeyDown={onVoie && r.possible ? ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onVoie(v.id); } } : undefined}>
-              <rect className="vp-hit" x={etroit ? p.x - 66 : p.x - 58} y={etroit ? p.y - 62 : p.y - 46} width={etroit ? 132 : 250} height={etroit ? 176 : 92} rx="10" fill="transparent"/>
-              {focus.includes(v.id) && <rect className="vp-focus" x={etroit ? p.x - 66 : p.x - 58} y={etroit ? p.y - 62 : p.y - 46} width={etroit ? 132 : 250} height={etroit ? 176 : 92} rx="10" fill="none" stroke="#f59e0b" strokeWidth="3.5" strokeDasharray="8 5"/>}
-              {voie === v.id && r.possible && <rect x={etroit ? p.x - 66 : p.x - 58} y={etroit ? p.y - 62 : p.y - 46} width={etroit ? 132 : 250} height={etroit ? 176 : 92} rx="10" fill="none" stroke={COUL[v.id]} strokeWidth="3.5"/>}
+              <rect className="vp-hit" x={etroit ? p.x - 66 : p.x - 58} y={etroit ? p.y - 62 : p.y - 46} width={etroit ? 132 : 300} height={etroit ? 176 : 92} rx="10" fill="transparent"/>
+              {focus.includes(v.id) && <rect className="vp-focus" x={etroit ? p.x - 66 : p.x - 58} y={etroit ? p.y - 62 : p.y - 46} width={etroit ? 132 : 300} height={etroit ? 176 : 92} rx="10" fill="none" stroke="#f59e0b" strokeWidth="3.5" strokeDasharray="8 5"/>}
+              {voie === v.id && r.possible && <rect x={etroit ? p.x - 66 : p.x - 58} y={etroit ? p.y - 62 : p.y - 46} width={etroit ? 132 : 300} height={etroit ? 176 : 92} rx="10" fill="none" stroke={COUL[v.id]} strokeWidth="3.5"/>}
             </g>
           </g>);
         })}
