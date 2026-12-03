@@ -406,6 +406,10 @@ export default {
       refs: ['37:prevoir:dsimple-ana-premier', '37:prevoir:dsimple-ana-palier', '37:prevoir:dsimple-ana-ecart', '77:plausible:dsimple-val-constante'] },
     { id: 'dsimple-realiser', nom: 'Réaliser une distillation simple', capacite: 'Réaliser une distillation simple : montage, thermomètre, réfrigérant, arrêt du chauffage, lecture de la température.',
       refs: ['37:prevoir:dsimple-ana-eau', '77:plausible:dsimple-val-sec', '77:plausible:dsimple-val-bulbe', '34:dsimple-sapp-distillat', '34:dsimple-sapp-debit'] },
+    { id: 'recrist-principe', nom: 'Expliquer le principe d’une recristallisation, choisir le solvant', capacite: 'Expliquer le principe d’une recristallisation en justifiant le choix du solvant : solubilité en fonction de la température, impureté qui reste dissoute.',
+      refs: ['37:prevoir:recrist-ana-solvant', '37:prevoir:recrist-ana-exces', '77:plausible:recrist-val-froid', '34:recrist-sapp-volume'] },
+    { id: 'recrist-realiser', nom: 'Réaliser une recristallisation', capacite: 'Réaliser une recristallisation : refroidissement, filtration sous vide, lavage, séchage, rendement.',
+      refs: ['37:prevoir:recrist-ana-rapide', '37:prevoir:recrist-ana-lavage', '77:plausible:recrist-val-tiede', '77:plausible:recrist-val-rendement', '34:recrist-sapp-rendement'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',
