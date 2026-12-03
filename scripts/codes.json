@@ -3764,5 +3764,17 @@
  "77:plausible:suivc-val-court": "VAL929",
  "77:plausible:suivc-val-k": "VAL930",
  "36:suivc-ordre1": "REA325",
- "36:suivc-ordre0": "REA326"
+ "36:suivc-ordre0": "REA326",
+ "34:eta1-sapp-ph.0": "SAPP899",
+ "34:eta1-sapp-ph.1": "SAPP900",
+ "34:eta1-sapp-ecart.0": "SAPP901",
+ "34:eta1-sapp-ecart.1": "SAPP902",
+ "37:prevoir:eta1-ana-etalon": "ANA1613",
+ "37:prevoir:eta1-ana-gamme": "ANA1614",
+ "37:prevoir:eta1-ana-plusieurs": "ANA1615",
+ "37:prevoir:eta1-ana-equilibre": "ANA1616",
+ "77:plausible:eta1-val-extrapol": "VAL931",
+ "77:plausible:eta1-val-valide": "VAL932",
+ "77:plausible:eta1-val-inverse": "VAL933",
+ "36:eta1-calcul": "REA327"
 }
