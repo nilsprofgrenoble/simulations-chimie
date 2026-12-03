@@ -3846,5 +3846,9 @@
  "77:plausible:ondsi-val-puissance": "VAL946",
  "77:plausible:ondsi-val-ultrason": "VAL947",
  "36:ondsi-relations": "REA336",
- "36:ondsi-puissance": "REA337"
+ "36:ondsi-puissance": "REA337",
+ "34:rheo-pot-mur": "SAPP925",
+ "37:prevoir:rheo-ana-bille": "ANA1641",
+ "37:prevoir:rheo-ana-tendu-coulure": "ANA1642",
+ "77:plausible:rheo-val-un-point": "VAL948"
 }

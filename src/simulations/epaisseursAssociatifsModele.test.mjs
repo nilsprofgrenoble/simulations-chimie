@@ -11,6 +11,7 @@ import {
   fractionsLiaisons, mulberry32,
   tirerFicheTDS, etaStatioFiche, profilFiche, questionsDefi, arrondiSig, GAMMAS_MESURES,
 } from './epaisseursAssociatifsModele.js';
+import { POT_MUR, PRODUITS_POT_MUR, etaDoses, etaPeinture, lambdaApresAgitation, vitesseStokes, simulerBille, simulerMur, constanteTendu, glissementBande } from './epaisseursAssociatifsModele.js';
 
 let nVerifs = 0;
 function ok(cond, msg) { nVerifs++; assert.ok(cond, msg); }
@@ -226,6 +227,49 @@ ok(profilFiche({ ...ficheRheo, famille: 'heur' }) === 'Rhéofluidifiant (pseudop
   ok(fractionsLiaisons('hase', { lambda: 1, pH: 3 }).assoc < 0.05, 'HASE à pH 3 : presque aucune liaison');
   procheVal(fractionsLiaisons('hase', { lambda: 0.7 }).assoc, 0.7, 1e-9, 'HASE à pH 8,5 : liaisons = λ');
   procheVal(etaStatio('heur', 1, { pH: 3 }), etaStatio('heur', 1, { pH: 8.5 }), 1e-12, 'HEUR indépendant du pH');
+}
+
+
+// --- Du pot au mur ---
+{
+  // etaDoses en régime permanent = etaPeinture de l'atelier (même peinture).
+  for (const g of [0.1, 1, 30, 300]) {
+    const d = { thixol: 0.6, coapur: 1.2 };
+    procheVal(etaDoses(g, lambdaStatio(g, PARAMS.hase), d), etaPeinture(g, d), 1e-6, `etaDoses = etaPeinture à ${g} s⁻¹`);
+    procheVal(etaDoses(g, 0.3, d, true), etaPeinture(g, d), 1e-6, 'structure instantanée = régime permanent');
+  }
+  // Gels A et B : même viscosité à 100 s⁻¹ à 2 chiffres significatifs (1,5 Pa·s).
+  const eA = etaPeinture(100, PRODUITS_POT_MUR.gelA.doses), eB = etaPeinture(100, PRODUITS_POT_MUR.gelB.doses);
+  ok(Math.abs(eA - 1500) < 50 && Math.abs(eB - 1500) < 50, `gels A et B à 1,5 Pa·s : ${eA}, ${eB}`);
+  // Stokes : D = 2,0 mm, acier dans l'eau épaissie à 1,5 Pa·s -> 9,9 mm/s.
+  procheVal(vitesseStokes(1.5) * 1000, 9.87, 0.01, 'Stokes 1,5 Pa·s');
+  const bA = simulerBille({ doses: PRODUITS_POT_MUR.gelA.doses });
+  const bB = simulerBille({ doses: PRODUITS_POT_MUR.gelB.doses });
+  const bAg = simulerBille({ doses: PRODUITS_POT_MUR.gelA.doses, lambda0: lambdaApresAgitation() });
+  ok(bA.tChute > 5 * bB.tChute, `gel A bien plus lent que gel B : ${bA.tChute} / ${bB.tChute}`);
+  ok(bB.tChute > 9 && bB.tChute < 12, 'gel B : chute en 10 s environ');
+  ok(bAg.tChute < bA.tChute / 3, 'gel A agité : la bille tombe bien plus vite');
+  ok(bA.frames.every((f, i, a) => i === 0 || f.z >= a[i - 1].z - 1e-12), 'z croissant');
+  ok(bA.frames.every((f) => Number.isFinite(f.v) && f.v > 0 && f.lambda > 0 && f.lambda <= 1), 'valeurs finies');
+  ok(bA.frames[bA.frames.length - 1].z === POT_MUR.hauteurTube, 'la bille arrive au fond');
+  // Gel A : la vitesse augmente pendant la chute (la bille casse peu à peu le réseau).
+  ok(bA.frames[bA.frames.length - 2].v > bA.frames[1].v, 'gel A : la bille accélère');
+  // Gel A agité : la bille ralentit (le réseau se reforme).
+  ok(bAg.frames[bAg.frames.length - 2].v < bAg.frames[1].v, 'gel A agité : la bille ralentit');
+  // Mur.
+  procheVal(constanteTendu(), 0.2958, 0.001, 'constante du tendu');
+  procheVal(glissementBande(100e-6, 10), 1300 * 9.8 * 1e-8 * 5, 1e-12, 'glissement ρgh²I/2');
+  const mH = simulerMur({ doses: PRODUITS_POT_MUR.heur.doses });
+  const mF = simulerMur({ doses: PRODUITS_POT_MUR.formulee.doses });
+  const mFi = simulerMur({ doses: PRODUITS_POT_MUR.formulee.doses, instantane: true });
+  ok(!mH.okCoulure && mH.okTendu, 'Coapur seul : tend mais coule');
+  ok(mF.okCoulure && mF.okTendu, 'peinture formulée : tient et tend');
+  ok(mFi.okCoulure && !mFi.okTendu, 'sans thixotropie : tient mais garde ses traces');
+  ok(mF.frames.every((f, i, a) => i === 0 || f.eta >= a[i - 1].eta - 1e-6), 'formulée : η remonte au repos');
+  ok(mF.frames[0].eta < 0.2 * mF.frames[mF.frames.length - 1].eta, 'formulée : très fluide juste après le rouleau');
+  ok(mF.frames.every((f) => f.traces > 0 && f.traces <= 1 && Number.isFinite(f.I)), 'traces entre 0 et 1');
+  // Le compromis : plus de fluidité cumulée = plus de tendu ET plus de coulure.
+  ok(mH.I > mF.I && mFi.I < mF.I, 'ordre des fluidités cumulées');
 }
 
 console.log(`epaisseursAssociatifsModele.test.mjs : ${nVerifs} vérifications, 0 échec.`);

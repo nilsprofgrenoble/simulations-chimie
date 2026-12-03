@@ -83,7 +83,7 @@ export default {
     { id: 'additifs', nom: 'Comment agit un épaississant', capacite: 'Additifs rhéologiques : épaississants inorganiques, organiques (non associatifs, associatifs et associants). Expliquer le mode d’action des additifs rhéologiques.',
       refs: [...S('rheo-gant-crochet', 'rheo-thixol', 'rheo-coapur', 'rheo-ase', 'rheo-dose-forte'), ...A('rheo-ana-bentonite')] },
     { id: 'choix', nom: 'Choisir un additif rhéologique', capacite: 'Expliquer le choix d’un additif rhéologique selon le comportement attendu.',
-      refs: [...S('rheo-famille'), ...A('rheo-ana-choix-heur'), ...VV('rheo-val-newtonien-sedim')] },
+      refs: [...S('rheo-famille', 'rheo-pot-mur'), ...A('rheo-ana-choix-heur', 'rheo-ana-bille', 'rheo-ana-tendu-coulure'), ...VV('rheo-val-newtonien-sedim', 'rheo-val-un-point')] },
     { id: 'defloculation', nom: 'Dispersant : courbe de défloculation et flow point', capacite: 'Influence des agents dispersants ; courbe de défloculation et « flow point » : évaluer la dosologie optimale d’un dispersant à partir de sa courbe de défloculation.',
       refs: [...A('disp-ana-optimum', 'rheo-ana-flow-point'), ...VV('rheo-val-defloc-optimum')] },
   ],
