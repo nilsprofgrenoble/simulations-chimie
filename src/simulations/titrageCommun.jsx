@@ -160,7 +160,7 @@ export function OutilTitrageGeneral() {
   const [produits, setProduits] = useEtatPersistant('titrage-outil-produits', [{ f: 'Fe3+(aq)', a: 5 }, { f: 'Mn2+(aq)', a: 1 }]);
   const [VB, setVB] = useState(0);
   const nA0 = titre.mode === 'cV' ? titre.c * titre.V / 1000 : titre.mode === 'n' ? titre.n : titre.m / titre.M;
-  const Veq = nA0 * titrant.b / titre.a / Math.max(titrant.c, 1e-12) * 1000;       // mL
+  const Veq = nA0 * titrant.b / titre.a / Math.max(titrant.c, 1e-6) * 1000;       // mL
   const VBmax = Math.max(1, Math.ceil(Veq * 2));
   const quant = v => {
     const x = Math.min(titrant.c * v / 1000 / titrant.b, nA0 / titre.a);           // l'avancement suit le titrant tant qu'il reste du titré
@@ -187,17 +187,20 @@ export function OutilTitrageGeneral() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={styleBoite}>
         <div style={{ fontSize: 22, fontFamily: 'Georgia, serif', color: KIT.txt, textAlign: 'center', padding: '6px 0', overflowX: 'auto' }}>
-          {coef(titre.a)}<Formule texte={titre.f}/> + {coef(titrant.b)}<Formule texte={titrant.f}/> → {produits.map((p, k) => <span key={k}>{k > 0 && ' + '}{coef(p.a)}<Formule texte={p.f}/></span>)}
+          <span style={{ color: COUL_ESP[0] }}><b>{coef(titre.a)}</b><Formule texte={titre.f}/></span> + <span style={{ color: COUL_ESP[1] }}><b>{coef(titrant.b)}</b><Formule texte={titrant.f}/></span> → {produits.map((p, k) => <span key={k} style={{ color: COUL_ESP[2 + k] }}>{k > 0 && <span style={{ color: KIT.txt }}> + </span>}<b>{coef(p.a)}</b><Formule texte={p.f}/></span>)}
         </div>
+        <div data-legende-equation style={{ fontSize: 13.5, color: KIT.txt, textAlign: 'center', margin: '2px 0 4px' }}>Les <b>nombres en gras</b> sont les coefficients stœchiométriques ; chaque espèce garde sa couleur dans les graphiques ci-dessous.</div>
         <div style={{ fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Formules au clavier : MnO4- → MnO₄⁻, Fe2+ → Fe²⁺, S2O32- → S₂O₃²⁻. Les ions spectateurs (Na⁺, K⁺, SO₄²⁻…) peuvent être omis. Ici, seuls comptent les coefficients des deux espèces du titrage : l’équation complète (avec H⁺ et H₂O) n’est pas équilibrée par l’outil.</div>
       </div>
       <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
         <div style={styleBoite}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>Espèce titrée (dans l'erlenmeyer)</div>
+          <div style={{ fontWeight: 700, fontSize: 15, color: COUL_ESP[0], marginBottom: 2 }}>Espèce titrée (dans l'erlenmeyer)</div>
+          <div style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 3 }}>Coefficient stœchiométrique · formule</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
             <input type="number" min={1} max={20} value={titre.a} aria-label="Coefficient de l'espèce titrée" onChange={e => setTitre(t => ({ ...t, a: Math.max(1, parseInt(e.target.value, 10) || 1) }))} style={{ ...inp, width: 54 }}/>
             <input value={titre.f} aria-label="Formule de l'espèce titrée" onChange={e => setTitre(t => ({ ...t, f: e.target.value }))} style={{ ...inp, flex: 1 }}/>
           </div>
+          <div style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 3 }}>Ce que vous connaissez de l’espèce titrée :</div>
           <div style={{ display: 'flex', gap: 4, marginBottom: 6, flexWrap: 'wrap' }}>
             {[['cV', 'c et V'], ['n', 'n'], ['mM', 'm et M']].map(([k, t]) => <button key={k} onClick={() => setTitre(x => ({ ...x, mode: k }))} style={stylePetitBouton(titre.mode === k, '#e63946')}>{t}</button>)}
           </div>
@@ -206,14 +209,15 @@ export function OutilTitrageGeneral() {
           {titre.mode === 'mM' && <div style={{ fontSize: 13.5, color: KIT.txt2 }}>m = {num(titre.m, v => setTitre(t => ({ ...t, m: v })), 'Masse du titré', 70)} g ; M = {num(titre.M, v => setTitre(t => ({ ...t, M: v })), 'Masse molaire du titré', 70)} g/mol</div>}
         </div>
         <div style={styleBoite}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>Solution titrante (dans la burette)</div>
+          <div style={{ fontWeight: 700, fontSize: 15, color: COUL_ESP[1], marginBottom: 2 }}>Solution titrante (dans la burette)</div>
+          <div style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 3 }}>Coefficient stœchiométrique · formule</div>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 6 }}>
             <input type="number" min={1} max={20} value={titrant.b} aria-label="Coefficient du titrant" onChange={e => setTitrant(t => ({ ...t, b: Math.max(1, parseInt(e.target.value, 10) || 1) }))} style={{ ...inp, width: 54 }}/>
             <input value={titrant.f} aria-label="Formule du titrant" onChange={e => setTitrant(t => ({ ...t, f: e.target.value }))} style={{ ...inp, flex: 1 }}/>
           </div>
           <div style={{ fontSize: 13.5, color: KIT.txt2 }}>c = {num(titrant.c, v => setTitrant(t => ({ ...t, c: v })), 'Concentration du titrant')} mol/L</div>
           <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, margin: '10px 0 4px', display: 'flex', justifyContent: 'space-between' }}>
-            <span>Produits ({produits.length})</span>
+            <span>Produits ({produits.length}) <span style={{ fontWeight: 400, fontSize: 12.5, color: KIT.txt2 }}>· coefficient · formule</span></span>
             <span style={{ display: 'flex', gap: 4 }}>
               <button onClick={() => produits.length > 1 && setProduits(l => l.slice(0, -1))} style={stylePetitBouton(false)} aria-label="Retirer un produit">−</button>
               <button onClick={() => produits.length < 3 && setProduits(l => [...l, { f: '', a: 1 }])} style={stylePetitBouton(false)} aria-label="Ajouter un produit">+</button>
@@ -238,7 +242,7 @@ export function OutilTitrageGeneral() {
         <Curseur nom="Volume de titrant versé V" valeur={VB} onChange={setVB} min={0} max={VBmax} pas={VBmax / 200} unite="mL" decimales={2} couleur="#e63946"/>
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8 }}>
           Volume équivalent : <strong>V<sub>éq</sub> = {fmt(Veq, 2)} mL</strong> ; relation à l'équivalence : n(<Formule texte={titre.f}/>)<sub>initial</sub> / {titre.a} = n(<Formule texte={titrant.f}/>)<sub>versé</sub> / {titrant.b}.
-          {' '}{VB < Veq ? 'Avant l’équivalence : le titrant est le réactif limitant.' : VB > Veq ? 'Après l’équivalence : le titré est épuisé, le titrant s’accumule.' : 'À l’équivalence.'}
+          {' '}{Math.abs(VB - Veq) <= VBmax / 400 ? 'À l’équivalence : titrant et titré ont été introduits dans les proportions stœchiométriques, aucun n’est en excès.' : VB < Veq ? 'Avant l’équivalence : le titrant est le réactif limitant.' : 'Après l’équivalence : le titré est épuisé, le titrant s’accumule.'}
         </div>
           </div>
         </div>
@@ -266,7 +270,19 @@ export function OutilTitrageGeneral() {
             <text x="14" y={(h + H - b) / 2} fontSize="12.5" fontWeight="700" fill={KIT.txt} textAnchor="middle" transform={`rotate(-90 14 ${(h + H - b) / 2})`}>n (mol)</text>
           </svg>
         </div>
+        <div data-legende-courbes style={{ display: 'flex', gap: '4px 14px', flexWrap: 'wrap', fontSize: 13.5, color: KIT.txt, marginTop: 8 }}>
+          {especes.map((e, k) => <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span aria-hidden="true" style={{ width: 14, height: 4, borderRadius: 2, background: e.c, display: 'inline-block' }}/><Formule texte={e.f}/></span>)}
+        </div>
       </div>
+      <details data-hypotheses-titrage style={styleBoite}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 15, color: KIT.txt }}>Hypothèses de travail</summary>
+        <ul style={{ margin: '8px 0 0', paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
+          <li>La réaction du titrage est <b>unique, rapide et totale</b> : chaque ajout de titrant est consommé tout de suite, tant qu’il reste du titré.</li>
+          <li>Les quantités consommées et formées sont proportionnelles aux <b>coefficients stœchiométriques</b> de l’équation que vous écrivez ; vérifiez-la (conservation des éléments et de la charge) avant de la saisir.</li>
+          <li>Ici, seules les espèces du titrage sont suivies : les autres espèces de l’équation (H⁺, H₂O…) sont supposées en excès et ne sont pas tracées.</li>
+          <li>On trace des <b>quantités de matière</b> : le changement de volume en cours de titrage (dilution) n’intervient pas.</li>
+        </ul>
+      </details>
     </div>
   );
 }
