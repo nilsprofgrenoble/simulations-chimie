@@ -27,10 +27,10 @@ export function PiedDePage({ naviguer, energyUrl }) {
         <a href="?sim=39" onClick={aller(39)} style={lien}>Mon compte</a>
         <a href={energyUrl} style={lien}>Energy@School ↗</a>
         <a href="?sim=47" onClick={aller(47)} style={lien}>Données personnelles</a>
-        <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr" target="_blank" rel="noopener noreferrer" style={{ ...lien, color: ACCENT }}>Licence CC BY-NC-ND 4.0 ↗</a>
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer" style={{ ...lien, color: ACCENT }}>Licence CC BY-NC-SA 4.0 ↗</a>
       </nav>
       <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.5 }}>
-        © {new Date().getFullYear()} Nils Aronssohn · Paillasse virtuelle · reproduction et modification non autorisées
+        © {new Date().getFullYear()} Nils Aronssohn · Paillasse virtuelle · réutilisation et adaptation libres, avec citation, hors usage commercial
       </div>
     </footer>
   );
