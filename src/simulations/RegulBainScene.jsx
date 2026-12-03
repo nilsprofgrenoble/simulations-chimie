@@ -1,46 +1,59 @@
 // Scènes et graphiques de la simulation « Régulation d'un bain chauffé » (sim 384, TSTL SPCL, Systèmes et procédés).
-import { nbf, NB } from './regulBainModele';
+import { nbf, NB, PMAX } from './regulBainModele';
 
 const ENCRE = '#0f172a', GRIS = '#475569', BLEU = '#2563eb', ORANGE = '#ea580c', VERT = '#15803d', VIOLET = '#6d28d9', ROUGE = '#dc2626';
 const mix = (a, b, t) => Math.round(a + (b - a) * Math.max(0, Math.min(1, t)));
-const couleurEau = T => { const t = (T - 15) / 65; return `rgb(${mix(96, 239, t)},${mix(165, 68, t)},${mix(250, 68, t)})`; };
 
-// Le bain : bécher, résistance (rougeoie avec la commande), sonde, régulateur, pertes vers la pièce
+// Le bain : bécher en verre, eau colorée selon la température, résistance qui rougeoie avec la commande, sonde, régulateur.
+// Les flèches de pertes (rouge) ont une épaisseur proportionnelle à la puissance perdue k(T − Ta) ; la chauffe vaut Y × 2 W : à l'équilibre, les deux sont égales.
+const rampe = t => { const u = Math.max(0, Math.min(1, t)); return u < 0.5 ? [[147, 197, 253], [253, 230, 138], u * 2] : [[253, 230, 138], [251, 146, 60], (u - 0.5) * 2]; };
+const eau = T => { const [a, b, f] = rampe((T - 15) / 65); return `rgb(${mix(a[0], b[0], f)},${mix(a[1], b[1], f)},${mix(a[2], b[2], f)})`; };
 export function BainScene({ T = 20, m = 20, Y = 0, Ta = 20, k = 4, mode = 'p', c = null, aria }) {
-  const pertes = Math.max(0, Math.min(1, (T - Ta) / 50)) * (k / 4);
-  const bobine = Array.from({ length: 7 }, (_, i) => `${86 + i * 16},${i % 2 ? 168 : 182}`).join(' ');
+  const Pch = Y * PMAX / 100, Pp = Math.max(0, k * (T - Ta)), pn = Math.min(1, Pp / PMAX), ferme = k < 5;
+  const equilibre = Pch > 5 && Math.abs(Pch - Pp) <= 0.05 * Pch + 1;
+  const bobine = Array.from({ length: 8 }, (_, i) => `${78 + i * 12},${i % 2 ? 168 : 182}`).join(' ');
+  const lueur = Y / 100;
   return (
-    <svg viewBox="0 0 360 232" role="img" aria-label={aria || `Bain d’eau à ${nbf(T, 1)} degrés chauffé par une résistance à ${nbf(Y, 0)} pour cent de sa puissance, dans une pièce à ${nbf(Ta, 0)} degrés.`}
+    <svg viewBox="0 0 360 250" role="img" aria-label={aria || `Bain d’eau à ${nbf(T, 1)} degrés chauffé par une résistance à ${nbf(Y, 0)} pour cent de sa puissance, dans une pièce à ${nbf(Ta, 0)} degrés.`}
       style={{ width: '100%', maxWidth: 400, height: 'auto', display: 'block', margin: '0 auto' }}>
-      <rect x="4" y="6" width="352" height="222" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      <rect x="4" y="6" width="352" height="238" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
       <text x="16" y="26" fontSize="13" fontWeight="700" fill={GRIS}>pièce : {nbf(Ta, 0)}{NB}°C</text>
-      {/* bécher et eau */}
-      <rect x="74" y="74" width="112" height="116" rx="6" fill={couleurEau(T)} opacity="0.9"/>
-      <path d="M72 52 V188 Q72 196 80 196 H180 Q188 196 188 188 V52" fill="none" stroke={ENCRE} strokeWidth="3.2" strokeLinejoin="round"/>
-      <text x="130" y="116" textAnchor="middle" fontSize="17" fontWeight="800" fill="white" stroke={ENCRE} strokeWidth="0.6">{nbf(T, 1)}{NB}°C</text>
+      {/* bécher, eau, surface */}
+      <path d="M63 88 H177 V186 Q177 192 171 192 H69 Q63 192 63 186 Z" fill={eau(T)}/>
+      <path d="M63 88 Q78 83 92 88 T120 88 T148 88 T177 88" fill="none" stroke="white" strokeWidth="2" opacity="0.8"/>
+      <path d="M58 72 V188 Q58 198 68 198 H172 Q182 198 182 188 V72" fill="none" stroke="#64748b" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
+      {ferme ? <rect x="54" y="64" width="132" height="7" rx="3" fill="#94a3b8" stroke="#64748b" strokeWidth="1.4"/>
+        : [78, 120, 162].map(x => <g key={x} opacity={0.3 + 0.7 * pn}><path d={`M${x} 80 q-5 -7 0 -14 t0 -14`} fill="none" stroke={ROUGE} strokeWidth={1.6 + 2.2 * pn} strokeLinecap="round"/></g>)}
       {/* résistance chauffante */}
-      <polyline points={bobine} fill="none" stroke={ORANGE} strokeWidth={3 + 3 * Y / 100} strokeLinejoin="round" opacity={0.35 + 0.65 * Y / 100}/>
-      {Y > 5 && <text x="130" y="210" textAnchor="middle" fontSize="12.5" fill={ORANGE} fontWeight="700">chauffe : {nbf(Y * 2, 0)}{NB}W</text>}
-      {Y <= 5 && <text x="130" y="210" textAnchor="middle" fontSize="12.5" fill={GRIS}>résistance éteinte</text>}
-      {/* pertes */}
-      {[92, 120, 148].map(y => <g key={y} opacity={0.25 + 0.75 * pertes}><line x1="70" y1={y} x2={46 - 22 * pertes} y2={y} stroke={ROUGE} strokeWidth="2.4" strokeLinecap="round"/><polygon points={`${42 - 22 * pertes},${y} ${50 - 22 * pertes},${y - 5} ${50 - 22 * pertes},${y + 5}`} fill={ROUGE}/></g>)}
-      <text x="40" y="172" textAnchor="middle" fontSize="11.5" fill={ROUGE} fontWeight="700">pertes</text>
+      {Y > 3 && <polyline points={bobine} fill="none" stroke="#fb923c" strokeWidth={8 + 6 * lueur} strokeLinejoin="round" strokeLinecap="round" opacity={0.18 + 0.3 * lueur}/>}
+      <polyline points={bobine} fill="none" stroke={Y > 3 ? ORANGE : '#94a3b8'} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round"/>
+      {/* température de l'eau */}
+      <rect x="66" y="96" width="64" height="24" rx="8" fill="white" opacity="0.88"/>
+      <text x="98" y="113.5" textAnchor="middle" fontSize="15" fontWeight="800" fill={ENCRE}>{nbf(T, 1)}{NB}°C</text>
+      {/* pertes vers la pièce */}
+      {[104, 132, 160].map(y => <g key={y} opacity={0.3 + 0.7 * pn}><line x1="56" y1={y} x2={50 - 36 * pn} y2={y} stroke={ROUGE} strokeWidth={1.8 + 3.4 * pn} strokeLinecap="round"/><polygon points={`${46 - 36 * pn},${y} ${55 - 36 * pn},${y - 5 - 3 * pn} ${55 - 36 * pn},${y + 5 + 3 * pn}`} fill={ROUGE}/></g>)}
       {/* sonde */}
-      <rect x="150" y="40" width="7" height="104" rx="3" fill="#cbd5e1" stroke={GRIS} strokeWidth="1.6"/>
-      <circle cx="153.5" cy="146" r="6" fill={ORANGE} stroke={GRIS} strokeWidth="1.6"/>
-      <text x="142" y="24" fontSize="12" fill={GRIS} fontWeight="700">sonde</text>
+      <rect x="136" y="44" width="7" height="104" rx="3" fill="#e2e8f0" stroke={GRIS} strokeWidth="1.6"/>
+      <circle cx="139.5" cy="150" r="6.5" fill={eau(Math.max(T, 20) + 25)} stroke={GRIS} strokeWidth="1.6"/>
+      <text x="130" y="52" textAnchor="end" fontSize="12" fill={GRIS} fontWeight="700">sonde</text>
       {/* régulateur */}
-      <rect x="226" y="40" width="124" height="86" rx="10" fill="white" stroke={VIOLET} strokeWidth="2.8"/>
-      <text x="288" y="60" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={VIOLET}>Régulateur</text>
-      <text x="288" y="76" textAnchor="middle" fontSize="12" fill={GRIS}>{mode === 'tor' ? 'tout ou rien' : mode === 'pi' ? 'PI' : mode === 'manuel' ? 'commande manuelle' : 'P'}{c != null && mode !== 'manuel' ? ` · consigne ${nbf(c, 0)}${NB}°C` : ''}</text>
-      <text x="238" y="94" fontSize="12.5" fill={GRIS}>mesure {nbf(m, 1)}{NB}°C</text>
-      <rect x="238" y="102" width="100" height="14" rx="4" fill="#ede9fe"/><rect x="238" y="102" width={Y} height="14" rx="4" fill="#c4b5fd"/>
-      <text x="288" y="113.5" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#4c1d95">Y = {nbf(Y, 0)}{NB}%</text>
-      {/* fils */}
-      <polyline points="153.5,40 153.5,32 226,32 226,40" fill="none" stroke={GRIS} strokeWidth="2.2"/>
-      <polyline points="268,126 268,196 186,196 186,176 192,176" fill="none" stroke={ORANGE} strokeWidth="2.2"/>
-      <text x="274" y="150" fontSize="11.5" fill={VIOLET} fontWeight="700">commande Y</text>
-      <text x="274" y="165" fontSize="11.5" fill={GRIS}>→ résistance</text>
+      <rect x="214" y="38" width="136" height="92" rx="10" fill="white" stroke={VIOLET} strokeWidth="2.8"/>
+      <text x="282" y="58" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={VIOLET}>Régulateur</text>
+      <text x="282" y="75" textAnchor="middle" fontSize="12" fill={GRIS}>{mode === 'tor' ? 'tout ou rien' : mode === 'pi' ? 'PI' : mode === 'manuel' ? 'commande manuelle' : 'P'}{c != null && mode !== 'manuel' ? ` · consigne ${nbf(c, 0)}${NB}°C` : ''}</text>
+      <text x="282" y="93" textAnchor="middle" fontSize="12.5" fill={GRIS}>mesure {nbf(m, 1)}{NB}°C</text>
+      <rect x="232" y="102" width="100" height="16" rx="5" fill="#ede9fe"/><rect x="232" y="102" width={Y} height="16" rx="5" fill="#c4b5fd"/>
+      <text x="282" y="114.5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#4c1d95">Y = {nbf(Y, 0)}{NB}%</text>
+      {/* fils : mesure vers le régulateur, commande vers la résistance */}
+      <polyline points="139.5,44 139.5,30 232,30 232,36" fill="none" stroke={GRIS} strokeWidth="2.2" strokeLinejoin="round"/>
+      <polygon points="232,38 227,29 237,29" fill={GRIS}/>
+      <text x="186" y="24" textAnchor="middle" fontSize="11.5" fill={GRIS}>mesure</text>
+      <polyline points="282,130 282,175 168,175" fill="none" stroke={ORANGE} strokeWidth="2.2" strokeLinejoin="round"/>
+      <polygon points="162,175 172,170 172,180" fill={ORANGE}/>
+      <text x="274" y="153" textAnchor="end" fontSize="11.5" fill={VIOLET} fontWeight="700">commande Y</text>
+      {/* bilan de puissance */}
+      <text x="16" y="222" fontSize="12.5" fontWeight="700" fill={ORANGE}>chauffe : {nbf(Pch, 0)}{NB}W</text>
+      <text x="16" y="238" fontSize="12.5" fontWeight="700" fill={ROUGE}>pertes : {nbf(Pp, 0)}{NB}W</text>
+      {equilibre && <g><rect x="150" y="208" width="190" height="28" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="245" y="226" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="#166534">équilibre : chauffe = pertes</text></g>}
     </svg>);
 }
 
