@@ -4,6 +4,6 @@ import { CHAPITRES } from './chapitres';
 import { cleDans } from './chapitre';
 
 // Exercices au-delà du programme sans chapitre où les ranger (par exemple un exercice de calcul REA, proposé à tous les chapitres)
-const SANS_CHAPITRE = ['36:tens-klevens'];
+const SANS_CHAPITRE = [];
 const TOUTES = [...CHAPITRES.flatMap(c => c.audela || []), ...SANS_CHAPITRE];
 export const estAuDela = cle => cleDans(cle, TOUTES);
