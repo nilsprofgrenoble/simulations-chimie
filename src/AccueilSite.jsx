@@ -108,12 +108,15 @@ function NiveauxParNiveau({ onStart, niveaux, classes, sansEmoji }) {
               {n.key === 'BTS' && <p className="ab-precis">Référentiel du BTS Métiers de la chimie ; utilisable en IUT selon vos programmes locaux.</p>}
               <p className="ab-nb">{nb} simulation{nb > 1 ? 's' : ''} · {chaps.length} chapitre{chaps.length > 1 ? 's' : ''}</p>
               <BarresCouverture niveau={n.key} />
-              {n.key === 'BTS'
-                ? <RubriquesBTS chaps={chaps} sansEmoji={sansEmoji} onStart={onStart} />
-                : (
-                  <ul className="ab-puces">
-                    {chaps.map(c => <li key={c.id}><button type="button" onClick={() => onStart(c.sims[0])}>{sansEmoji(c.label)}</button></li>)}
-                  </ul>)}
+              <details className="ab-chaps">
+                <summary>Voir les {chaps.length} chapitre{chaps.length > 1 ? 's' : ''}</summary>
+                {n.key === 'BTS'
+                  ? <RubriquesBTS chaps={chaps} sansEmoji={sansEmoji} onStart={onStart} />
+                  : (
+                    <ul className="ab-puces">
+                      {chaps.map(c => <li key={c.id}><button type="button" onClick={() => onStart(c.sims[0])}>{sansEmoji(c.label)}</button></li>)}
+                    </ul>)}
+              </details>
               <ResteACouvrir niveau={n.key} />
             </section>
           );
