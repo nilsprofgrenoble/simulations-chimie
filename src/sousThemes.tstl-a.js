@@ -402,6 +402,10 @@ export default {
       refs: ['37:prevoir:extrsolv-ana-solvant', '37:prevoir:extrsolv-ana-miscible', '77:plausible:extrsolv-val-dissout'] },
     { id: 'extrsolv-realiser', nom: 'Réaliser une extraction par solvant et un séchage', capacite: 'Réaliser une extraction par solvant et un séchage : position des phases, soutirage, extractions successives, séchage de la phase organique.',
       refs: ['37:prevoir:extrsolv-ana-bas', '37:prevoir:extrsolv-ana-fraction', '77:plausible:extrsolv-val-haut', '77:plausible:extrsolv-val-fraction', '34:extrsolv-sapp-masse', '34:extrsolv-sapp-deux'] },
+    { id: 'dsimple-principe', nom: 'Expliquer le principe d’une distillation simple', capacite: 'Expliquer le principe d’une distillation simple : composé le plus volatil, température en tête, effet de l’écart des températures d’ébullition.',
+      refs: ['37:prevoir:dsimple-ana-premier', '37:prevoir:dsimple-ana-palier', '37:prevoir:dsimple-ana-ecart', '77:plausible:dsimple-val-constante'] },
+    { id: 'dsimple-realiser', nom: 'Réaliser une distillation simple', capacite: 'Réaliser une distillation simple : montage, thermomètre, réfrigérant, arrêt du chauffage, lecture de la température.',
+      refs: ['37:prevoir:dsimple-ana-eau', '77:plausible:dsimple-val-sec', '77:plausible:dsimple-val-bulbe', '34:dsimple-sapp-distillat', '34:dsimple-sapp-debit'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',

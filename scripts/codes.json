@@ -3673,5 +3673,16 @@
  "37:prevoir:extrsolv-ana-fraction": "ANA1580",
  "77:plausible:extrsolv-val-dissout": "VAL906",
  "77:plausible:extrsolv-val-haut": "VAL907",
- "77:plausible:extrsolv-val-fraction": "VAL908"
+ "77:plausible:extrsolv-val-fraction": "VAL908",
+ "34:dsimple-sapp-distillat.0": "SAPP867",
+ "34:dsimple-sapp-distillat.1": "SAPP868",
+ "34:dsimple-sapp-debit.0": "SAPP869",
+ "34:dsimple-sapp-debit.1": "SAPP870",
+ "37:prevoir:dsimple-ana-premier": "ANA1581",
+ "37:prevoir:dsimple-ana-palier": "ANA1582",
+ "37:prevoir:dsimple-ana-eau": "ANA1583",
+ "37:prevoir:dsimple-ana-ecart": "ANA1584",
+ "77:plausible:dsimple-val-constante": "VAL909",
+ "77:plausible:dsimple-val-sec": "VAL910",
+ "77:plausible:dsimple-val-bulbe": "VAL911"
 }
