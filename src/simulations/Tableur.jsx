@@ -292,7 +292,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const bouge = ev => { pos = { x: ev.clientX, y: ev.clientY }; };
     const defilable = el => { while (el && el !== document.body && el !== document.documentElement) { const cs = getComputedStyle(el); if ((el.scrollHeight > el.clientHeight + 2 && /(auto|scroll)/.test(cs.overflowY)) || (el.scrollWidth > el.clientWidth + 2 && /(auto|scroll)/.test(cs.overflowX))) return el; el = el.parentElement; } return null; };
     const tic = () => {
-      if (!glisse.current || !pos) return;
+      if ((!glisse.current && !rempRef.current) || !pos) return;
       const marge = 56, h = window.innerHeight, w = window.innerWidth, pas = d => Math.max(6, Math.min(28, Math.round(d / 2)));
       if (pos.y > h - marge) window.scrollBy(0, pas(pos.y - (h - marge)));
       else if (pos.y < marge) window.scrollBy(0, -pas(marge - pos.y));
@@ -304,11 +304,12 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         x = Math.min(Math.max(x, r.left + 30), r.right - 6); y = Math.min(Math.max(y, r.top + 30), r.bottom - 6);   // la case visée reste dans la feuille
       }
       const el = document.elementFromPoint(x, y), zone = el && el.closest && el.closest('td[data-tl]');
-      if (zone && !rempRef.current) setSel(s => { const c = Number(zone.getAttribute('data-tc')), l = Number(zone.getAttribute('data-tl')); return s && s.c === c && s.l === l ? s : { c, l }; });
+      if (zone && rempRef.current) { const c = Number(zone.getAttribute('data-tc')), l = Number(zone.getAttribute('data-tl')), cb = rempRef.current.cible; if (cb.c !== c || cb.l !== l) { rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); } }
+      else if (zone) setSel(s => { const c = Number(zone.getAttribute('data-tc')), l = Number(zone.getAttribute('data-tl')); return s && s.c === c && s.l === l ? s : { c, l }; });
     };
     const demarre = ev => { const td = ev.target && ev.target.closest && ev.target.closest('td[data-tl]'); if (!td) return; feuille = defilable(td.parentElement); if (!minuteur) minuteur = setInterval(tic, 40); };
-    window.addEventListener('mousemove', bouge); window.addEventListener('mousedown', demarre);
-    return () => { window.removeEventListener('mousemove', bouge); window.removeEventListener('mousedown', demarre); clearInterval(minuteur); };
+    window.addEventListener('mousemove', bouge); window.addEventListener('mousedown', demarre, true);
+    return () => { window.removeEventListener('mousemove', bouge); window.removeEventListener('mousedown', demarre, true); clearInterval(minuteur); };
   }, []);
   // Écran tactile : pas de glisser pour sélectionner une zone → bouton « Étendre la sélection » (touchez la 1re case, activez, touchez la dernière)
   const [modeZone, setModeZone] = useState(false);
@@ -613,6 +614,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     }
     if (action === 'grapheur') {
       const etatG = donneesGrapheur(g, calc);
+      if (cr && cr.sourceId) { try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: cr.sourceId, outil: 'tableur', titre: cr.titre || '', t: Date.now() })); } catch { /* rien */ } }   // pour le bouton « Retour au tableur » dans le grapheur
       try {
         if (connecte) { const id = await API.creer(`Graphique : ${etatG.colonnes.map(c => c.nom).join(', ').slice(0, 40)}`, etatG, 'grapheur'); allerOutil('grapheur', typeof id === 'string' ? id : null); return; }
         let existe = false; try { existe = window.localStorage.getItem(CLE_GRAPHEUR) !== null; } catch { /* rien */ }

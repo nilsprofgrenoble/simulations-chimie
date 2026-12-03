@@ -47,7 +47,7 @@ const API_SERVEUR = {
   creer: corps => rest('devoirs', { method: 'POST', corps }),
   supprimer: id => rest(`devoirs?id=eq.${id}`, { method: 'DELETE' }),
 };
-export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false, simple = false }) {
+export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supprimerTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false, simple = false }) {
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(preset?.echeance || ''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
   const [theme, setTheme] = useState(preset?.theme || (preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous'));
@@ -108,6 +108,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, filt
           <span style={{ flex: 1 }} />
           {sansCorrection && !brouillon && <button type="button" className="dp-discret" data-bascule-correction={d.id} onClick={() => sansCorrection(d.id, !d.sans_correction)}
             title={d.sans_correction ? 'Remettre ce devoir dans mes rappels' : 'Ce devoir sert de support : je ne le corrige pas'}>{d.sans_correction ? 'Me le rappeler' : 'Ne plus me le rappeler'}</button>}
+          {supprimerTP && <button type="button" className="dp-discret" data-supprimer-devoir-tp={d.id} onClick={() => supprimerTP(d)} title="Supprimer ce devoir (les copies des élèves restent dans leurs comptes)">Supprimer</button>}
           <button onClick={() => ouvrirTP(d.id)} data-ouvrir-devoir-tp={d.id} className="dp-lien">Ouvrir →</button>
         </div>
         <div className="dp-meta" style={retard && !brouillon && !d.sans_correction ? { color: COULEURS.retard } : undefined}>{infos.join(' · ')}</div>

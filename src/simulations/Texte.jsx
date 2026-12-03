@@ -10,7 +10,7 @@ import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSele
 import { reduireImage } from "./texteImage";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
-import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
+import { imprimerPage, enteteCompteRendu, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE } from "../impression";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
@@ -74,7 +74,7 @@ function IconeAlignement({ al }) {
 }
 
 // ── L'éditeur : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
-export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null }) {
+export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null }) {
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const racine = useRef(null), dernier = useRef('');
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false });
@@ -226,8 +226,9 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     h.etape(() => setEtat(ordre.length ? { ordre, b } : videDoc()));
   };
   const imprimer = () => {
-    const h = versHtml(assainirDoc(doc), 'Document'), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
-    setMsg(imprimerPage({ titre: 'Document', corps, styleSup: style.replace(/body\{[^}]*\}/, '') }) ? '' : MSG_FENETRE_BLOQUEE);
+    const titre = (infoImpression && infoImpression.titre) || 'Document';
+    const h = versHtml(assainirDoc(doc), titre, { decouper: true }), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
+    setMsg(imprimerPage({ titre, corps: `${enteteCompteRendu({ ...infoImpression, titre })}${corps}`, styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU }) ? '' : MSG_FENETRE_BLOQUEE);
   };
 
   const { mots, caracteres } = compter(doc);
@@ -368,12 +369,14 @@ function TexteLocal({ eleve, onOuvrir }) {
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="texte"/>
   </> : null}/>;
 }
+// Ce qui figure en en-tête du document imprimé : titre, devoir (s'il y en a un), auteur du document
+const infoPourImpression = meta => meta ? { titre: meta.titre, devoir: meta.cours && meta.cours.titre, eleve: meta.proprietaire } : null;
 function TextePartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="texte"><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre}/></></CadreDevoir>;
+  return <CadreDevoir meta={meta} statut={statut} outil="texte"><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)}/></></CadreDevoir>;
 }
 export function SimulationTexte() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;

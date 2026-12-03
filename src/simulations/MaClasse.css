@@ -156,3 +156,4 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-barre-collee { justify-content: center; }
 .mc-barre-collee > span[style] { display: none; }
 @media (max-width: 760px) { .mc-barre-collee { bottom: 54px; } }
+.mc-classe-cible { margin: 4px 0 10px; padding: 8px 12px; background: #eef4fb; border-left: 4px solid #0b4f94; border-radius: 8px; font-size: 14px; color: #17324d; }

@@ -25,6 +25,34 @@ const dateDuJour = () => new Date().toLocaleDateString('fr-FR');
 // En-tête « titre + nom / classe / date à compléter à la main »
 export const enteteImpression = titre => `<div class="imp-tete"><h1>${echapper(titre)}</h1><span class="imp-champs">Nom : ____________________ Classe : ________ Date : ${dateDuJour()}</span></div>`;
 
+// Logo (ordinateur portable + erlenmeyer + « Paillasse Virtuelle ») dessiné en SVG : s'imprime sans dépendre d'un fichier chargé à distance
+const LOGO_SVG = `<svg class="cr-logo" viewBox="0 0 270 100" role="img" aria-label="Paillasse Virtuelle" xmlns="http://www.w3.org/2000/svg">
+  <rect x="4" y="14" width="76" height="56" rx="7" fill="#fff" stroke="#0b4f94" stroke-width="6"/><path d="M0 76h86l-6 10H8z" fill="#0b4f94"/>
+  <path d="M34 22h16M37 22v16L24 60q-3 6 3 6h30q6 0 3-6L47 38V22" fill="none" stroke="#0b4f94" stroke-width="4" stroke-linejoin="round"/><path d="M30 52q8-4 14 0t13 0l4 8q3 6-3 6H27q-6 0-3-6z" fill="#f59e0b"/>
+  <rect x="86" y="6" width="9" height="9" fill="#0b4f94"/><rect x="100" y="0" width="9" height="9" fill="#f59e0b"/><rect x="100" y="16" width="9" height="9" fill="#f59e0b"/><rect x="88" y="26" width="9" height="9" fill="#0b4f94"/>
+  <text x="104" y="52" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#0b4f94">Paillasse</text><text x="106" y="86" font-family="Arial, sans-serif" font-size="32" fill="#0b4f94">Virtuelle</text></svg>`;
+// En-tête du compte rendu : logo, bandeau de couleur, titre du document, devoir, élève, classe, date.
+// infos = { titre, devoir, eleve, classe } ; chaque champ est facultatif.
+export function enteteCompteRendu({ titre, devoir, eleve, classe } = {}) {
+  const ligne = [['Devoir', devoir], ['Élève', eleve], ['Classe', classe]].filter(x => x[1]).map(([k, v]) => `<span><i>${k}</i> ${echapper(v)}</span>`).join('');
+  return `<div class="cr-tete">${LOGO_SVG}<div class="cr-tete-txt"><h1>${echapper(titre || 'Compte rendu')}</h1><div class="cr-infos">${ligne}<span><i>Imprimé le</i> ${dateDuJour()}</span></div></div></div>`;
+}
+// Style du compte rendu imprimé : marges à 0 (le navigateur n'écrit plus l'adresse, la date et « Document » en haut et en bas), l'espace est rendu par le corps de page.
+export const STYLE_COMPTE_RENDU = `
+  @page { size: A4; margin: 0; }
+  body { max-width: none; margin: 0; padding: 1.4cm 1.6cm; }
+  .cr-tete { display: flex; align-items: center; gap: 16px; border-top: 6px solid #0b4f94; border-bottom: 3px solid #f59e0b; background: #eef4fb; padding: 10px 14px; margin: -0.2cm 0 14px; border-radius: 0 0 10px 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cr-logo { height: 58px; width: auto; flex: none; }
+  .cr-tete-txt { flex: 1; min-width: 0; }
+  .cr-tete h1 { font-size: 19pt; margin: 0 0 4px; color: #0b4f94; line-height: 1.15; }
+  .cr-infos { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 10pt; color: #1e293b; }
+  .cr-infos i { font-style: normal; color: #64748b; margin-right: 4px; }
+  h2 { color: #0b4f94; border-bottom: 1.5px solid #f59e0b; padding-bottom: 2px; }
+  .cr-blocs { display: flex; gap: 10px; align-items: flex-start; justify-content: center; margin: 8px 0; }
+  .cr-blocs table.fig { margin: 0; }
+  table.fig th { background: #dbe7f5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+`;
+
 // html : le contenu de la page. avecStyleSite : reprend les feuilles de style du site (pour réutiliser les blocs « gr-… » du grapheur).
 // Renvoie false si le navigateur a bloqué l'ouverture de la fenêtre.
 export function imprimerPage({ titre, corps, styleSup = '', avecStyleSite = false }) {

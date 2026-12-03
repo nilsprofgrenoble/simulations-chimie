@@ -54,6 +54,8 @@ function useCible(meta, sourceId, eleve) {
           if (d) sansCR = d.titre;
         } catch { /* on retombe sur le document personnel */ }
       }
+      // Hors TP : on ne choisit pas un document Texte au hasard (« le plus récent » surprenait) : l'élève crée un compte rendu ou en choisit un.
+      if (!devoir) { if (vivant) setCible({ id: null, raison: 'aucun', horsTP: true }); return; }
       let id = null, raison = null;
       try { const c = window.localStorage.getItem('doc-courant-texte-v1'); if (c) { id = c; raison = 'courant'; } } catch { /* rien */ }
       if (!id) {
@@ -120,10 +122,10 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   }, [cible.id, cible.chargement, dest, choisie, outil, sourceId, ouvert, basculer, montrer]);
   const ajouterRef = useRef(ajouter); useEffect(() => { ajouterRef.current = ajouter; });
   const valeur = useMemo(() => ({
-    ouvert, basculer, outil, nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
+    ouvert, basculer, outil, sourceId, titre: meta?.titre || '', nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
     ajouter: x => ajouterRef.current(x),
     verifier: fn => { verifRef.current = fn; },   // l'outil d'origine fournit de quoi vérifier et refaire ses figures
-  }), [ouvert, basculer, outil, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
+  }), [ouvert, basculer, outil, sourceId, meta?.titre, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
 
   return <Ctx.Provider value={valeur}>
     <BandeauEssai sourceId={sourceId}/>
@@ -164,8 +166,11 @@ function SansCompteRendu({ cible, choisir }) {
   };
   return <div className="cr-vide" data-cr-vide>
     {cible.sansCR && <p className="cr-note">Ton professeur n’a pas prévu de compte rendu pour « {cible.sansCR} ».</p>}
-    <p><b>Tu n’as pas encore de compte rendu.</b></p>
-    <p className="cr-note">Il contiendra quatre parties (Objectif, Mesures, Exploitation, Conclusion) : tu y ajoutes tes tableaux et graphiques en un clic, puis tu rédiges.</p>
+    {cible.horsTP
+      ? <><p><b>Dans quel compte rendu veux-tu l’ajouter ?</b></p>
+        <p className="cr-note">Ce document n’est pas dans un TP. Crée un compte rendu (quatre parties : Objectif, Mesures, Exploitation, Conclusion) ou choisis un de tes documents Texte.</p></>
+      : <><p><b>Tu n’as pas encore de compte rendu.</b></p>
+        <p className="cr-note">Il contiendra quatre parties (Objectif, Mesures, Exploitation, Conclusion) : tu y ajoutes tes tableaux et graphiques en un clic, puis tu rédiges.</p></>}
     <button className="cr-principal" onClick={creer} disabled={occupe} data-cr-creer><Pic n="plus"/>Créer mon compte rendu</button>
     <ChoixDocument choisir={choisir} actuel={null}/>
     {err && <p className="cr-err" role="alert">{err}</p>}
@@ -330,10 +335,11 @@ function RetourRapport({ sourceId }) {
   const r = lireJson('retour-rapport-v1', null);
   if (!r || !r.id || r.id === sourceId || maintenant() - (r.t || 0) > 3 * 3600e3) return null;
   const oublier = () => { try { window.localStorage.removeItem('retour-rapport-v1'); } catch { /* rien */ } forcer(n => n + 1); };
-  const retour = () => { oublier(); aller('texte', r.id); };
+  const dest = r.outil || 'texte', nomDest = dest === 'tableur' ? 'tableur' : 'compte rendu';
+  const retour = () => { oublier(); aller(dest, r.id); };
   return <div className="cr-essai cr-retour-rapport" role="note" data-cr-retour-rapport>
-    <span><Pic n="pencil"/>Vous êtes venu depuis votre compte rendu{r.titre ? ` « ${r.titre} »` : ''}.</span>
-    <button type="button" onClick={retour} data-cr-retour-rapport-bt>← Revenir au compte rendu</button>
+    <span><Pic n="pencil"/>Vous êtes venu depuis votre {nomDest}{r.titre ? ` « ${r.titre} »` : ''}.</span>
+    <button type="button" onClick={retour} data-cr-retour-rapport-bt>{dest === 'tableur' ? '← Retour au tableur' : '← Revenir au compte rendu'}</button>
     <button type="button" onClick={oublier} aria-label="Fermer ce rappel" className="cr-retour-x">×</button>
   </div>;
 }
@@ -464,6 +470,7 @@ const CSS = `
   .cr-bt-tab { border: 1px solid #f5a31a; background: #fff4dd; color: #5c3300; border-radius: 10px; padding: 6px 12px; font: 700 13.5px Inter, system-ui, sans-serif; cursor: pointer; min-height: 36px; }
   .cr-bt-tab:disabled { opacity: .55; cursor: default; }
   .cr-bulle { position: absolute; top: calc(100% + 10px); left: 0; z-index: 950; width: 250px; background: #0c1a2e; color: #fff; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font: 500 13.5px/1.4 Inter, system-ui, sans-serif; text-align: left; box-shadow: 0 10px 28px rgba(15,23,42,.28); }
+  @media (max-width: 700px) { .cr-bulle { position: fixed; left: 12px; right: 12px; top: 72px; width: auto; } .cr-bulle::before { display: none; } }
   .cr-bulle::before { content: ''; position: absolute; top: -6px; left: 28px; width: 12px; height: 12px; background: #0c1a2e; transform: rotate(45deg); }
   .cr-bulle b { font: 800 14px Outfit, Inter, sans-serif; }
   .cr-bulle button { align-self: flex-start; border: 0; background: #f5a31a; color: #3a2500; border-radius: 9px; padding: 5px 11px; font: 800 13px Inter, sans-serif; cursor: pointer; }

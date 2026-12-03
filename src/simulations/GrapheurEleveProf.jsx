@@ -41,7 +41,7 @@ export function Visionneuse({ id, identifiant, outil, surRetour }) {
   const reprendre = () => { suivreRef.current = true; setSuivre(true); versionRef.current = -1; lire(true); };
   if (!etat) return <div className="gr-vide">{erreur ? 'Fenêtre indisponible.' : 'Chargement de la fenêtre de l’élève…'}</div>;
   return (
-    <Corps etat={etat} setEtat={manipuler} entete={<>
+    <Corps etat={etat} setEtat={manipuler} infoImpression={outil === 'texte' ? { titre: meta?.titre, devoir: meta?.devoir_titre || meta?.cours?.titre, eleve: meta?.proprietaire } : undefined} entete={<>
       {meta?.devoir && <RetourProf key={id} copie={id} devoir={meta.devoir} surChangement={() => { lire(); surRetour && surRetour(); }}/>}
       <div className="gr-suivi" data-suivi-prof="1">
         <span><Pic n="eye"/> <b>{meta?.principal ? `Mon ${nom}` : meta?.titre}</b> de {meta?.proprietaire}{meta?.membres?.length ? ` (avec ${meta.membres.join(', ')})` : ''} · modifiée {depuis(meta?.maj)} · lecture seule</span>

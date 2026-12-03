@@ -268,7 +268,9 @@ export function compter(e) {
   return { mots, caracteres: t.replace(/\n/g, '').length };
 }
 const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:1.5cm auto;color:#111}h1{font-size:20pt;margin:.6em 0 .3em}h2{font-size:16pt;margin:.6em 0 .3em}h3{font-size:13pt;margin:.6em 0 .3em}p{margin:.2em 0}ul,ol{margin:.2em 0;padding-left:1.6em}';
-export function versHtml(e, titre = 'Document') {
+// Nombre de blocs côte à côte pour un long tableau imprimé (jusqu'à 18 lignes : un seul bloc)
+export const blocsTableau = n => (n <= 18 ? 1 : n <= 36 ? 2 : n <= 80 ? 3 : 4);
+export function versHtml(e, titre = 'Document', { decouper = false } = {}) {
   if (!docValide(e)) return '';
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const al = { c: 'center', d: 'right', j: 'justify' };
@@ -280,7 +282,16 @@ export function versHtml(e, titre = 'Document') {
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="max-width:100%"></p>${leg}`;
       else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="max-width:100%"></p>${leg}`;
-      else corps += `<table class="fig">${f.rows.map((r, k) => `<tr>${r.map(c => `<${f.ent && k === 0 ? 'th' : 'td'}>${esc(c)}</${f.ent && k === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>${leg}`;
+      else {
+        const table = rows => `<table class="fig">${rows.map((r, k) => `<tr>${r.map(c => `<${f.ent && k === 0 ? 'th' : 'td'}>${esc(c)}</${f.ent && k === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>`;
+        const lignes = f.ent ? f.rows.slice(1) : f.rows, enteteTab = f.ent ? f.rows[0] : null, n = decouper ? blocsTableau(lignes.length) : 1;
+        if (n <= 1) corps += `${table(f.rows)}${leg}`;
+        else {   // long tableau : plusieurs blocs de colonnes côte à côte, l'en-tête est répété (la page n'est pas remplie par une seule colonne de chiffres)
+          const taille = Math.ceil(lignes.length / n), parts = [];
+          for (let i = 0; i < lignes.length; i += taille) { parts.push(table((enteteTab ? [enteteTab] : []).concat(lignes.slice(i, i + taille)))); }
+          corps += `<div class="cr-blocs">${parts.join('')}</div>${leg}`;
+        }
+      }
       return;
     }
     const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = bl.h || '<br>';
