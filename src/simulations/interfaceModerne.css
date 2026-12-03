@@ -49,3 +49,10 @@
 .gr-doc-icone { display: inline-grid; place-items: center; width: 38px; height: 38px; font-size: 1em; }
 .gr-doc-icone .ic { width: 21px; height: 21px; margin: 0; }
 .gr-doc-ligne button .ic, .gr-ligne-btn button .ic, .gr-titre-bloc + .gr-ligne-btn .ic { width: 1.15em; height: 1.15em; margin: 0; vertical-align: 0; }
+
+/* Mes documents : lignes plus compactes, sélection multiple */
+.md-ligne.gr-doc-ligne { padding: 6px 12px; gap: 4px 10px; border-radius: 12px; }
+.md-case { width: 18px; height: 18px; flex: none; accent-color: #0b4f94; cursor: pointer; }
+.md-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 0; margin: 0 0 6px; font-size: 14px; }
+.md-selection:empty { display: none; }
+.md-tout { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #334155; }
