@@ -2656,6 +2656,26 @@ function genTorCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Le seuil s’écrit dans l’unité de la grandeur comparée par le programme (°C, V ou nombre N).', 'Quantum : q = frac(pleine échelle|2ⁿ − 1) (convention retenue).', 'N = frac(U|q), arrondi à l’entier, avec U et q dans la même unité.'] };
 }
+// Sim 384 (TSTL) : bain chauffé régulé en P : gain statique du procédé, température et écart statique au point de fonctionnement
+function genRgbCalcul() {
+  const Pm = tire([200, 300, 400]), k = tire([4, 5]), Ta = tire([15, 20, 25]), c = tire([40, 45, 50, 55]), Kp = tire([5, 10, 20]);
+  const G = Pm / (100 * k), T = (Ta + G * Kp * c) / (1 + G * Kp), ES = c - T;
+  const intro = `Un bain d'eau est chauffé par une résistance de ${Pm}${NB}W maximum, commandée de 0 à 100${NB}% (commande Y). Il perd ${k}${NB}W par degré d'écart avec la pièce, qui est à ${Ta}${NB}°C. En régime permanent, sa température vaut T = Ta + G × Y, où G est le gain statique du bain. Il est régulé par un régulateur proportionnel (Y = Kp × (consigne − T)) avec Kp = ${Kp}${NB}%/°C et une consigne de ${c}${NB}°C.`;
+  const q1 = { id: 'g0', type: 'num', q: <>Quel est le <b>gain statique G</b> du bain, en °C par % de commande ?</>, unite: '°C/%', vrai: G, tolRel: 0.02, csMin: 2,
+    aide: <>À Y = 100 %, la puissance fournie est la puissance maximale : à l’équilibre, elle égale les pertes k × (T − Ta). G = <Frac haut={<>T − Ta</>} bas={<>100</>} />.</>,
+    pieges: [[Pm / k, 'Vous avez calculé l’écart de température pour 100 % de puissance : divisez-le par 100 pour avoir G par %.'], [k / Pm, 'Rapport à l’envers : G = frac(Pmax|100 × k).']],
+    expl: <>G = <Frac haut={<>{Pm}</>} bas={<>100 × {k}</>} /> = <b>{FM.nbf(G, 2)}{NB}°C/%</b>.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Quelle est la <b>température T</b> du bain au point de fonctionnement, en °C ?</>, unite: '°C', vrai: T, tolRel: 0.01, csMin: 3,
+    aide: <>T = Ta + G × Y et Y = Kp × (c − T) : T = <Frac haut={<>Ta + G × Kp × c</>} bas={<>1 + G × Kp</>} />.</>,
+    pieges: [[c, 'C’est la consigne : avec un régulateur P, la température n’atteint pas la consigne.']],
+    expl: <>T = <Frac haut={<>{Ta} + {FM.nbf(G, 2)} × {Kp} × {c}</>} bas={<>1 + {FM.nbf(G, 2)} × {Kp}</>} /> = <b>{FM.nbf(T, 1)}{NB}°C</b>.</> };
+  const q3 = { id: 'g2', type: 'num', q: <>Quel est l’<b>écart statique ES</b>, en °C ?</>, unite: '°C', vrai: ES, tolRel: 0.05, csMin: 2,
+    aide: <>ES = consigne − température au point de fonctionnement.</>,
+    pieges: [[T, 'C’est la température d’équilibre : ES = consigne − T.']],
+    expl: <>ES = {c} − {FM.nbf(T, 1)} = <b>{FM.nbf(ES, 1)}{NB}°C</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Procédé stable : T = Ta + G × Y en régime permanent.', 'Régulation P : T = frac(Ta + G × Kp × c|1 + G × Kp), ES = frac(c − Ta|1 + G × Kp) : il diminue quand Kp augmente, sans s’annuler.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -8704,6 +8724,7 @@ export const FAMILLES = [
   { id: 'amp-gain', groupe: 'Formules', titre: 'Amplificateur : tension de sortie et plage du CAN (terminale STL)', gen: genAmpGain, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
+  { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },

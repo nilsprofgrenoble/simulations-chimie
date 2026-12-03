@@ -72,6 +72,7 @@ import { RDTPUR_VAL } from './rdtpurExos.js';
 import { CAPT_VAL } from './capteurExos.js';
 import { ETA1_VAL } from './hygroExos.js';
 import { TOR1_VAL } from './torExos.js';
+import { RGB_VAL } from './regulBainExos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -5304,7 +5305,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...TOR1_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...TOR1_VAL, ...RGB_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

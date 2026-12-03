@@ -3824,5 +3824,15 @@
  "77:plausible:hess-val-coef": "VAL941",
  "77:plausible:hess-val-pc": "VAL942",
  "36:hess-calcul": "REA333",
- "36:hess-pc": "REA334"
+ "36:hess-pc": "REA334",
+ "34:rgb-sapp-commande.0": "SAPP919",
+ "34:rgb-sapp-commande.1": "SAPP920",
+ "37:prevoir:rgb-ana-stable": "ANA1633",
+ "37:prevoir:rgb-ana-gain": "ANA1634",
+ "37:prevoir:rgb-ana-perturbation": "ANA1635",
+ "37:prevoir:rgb-ana-critere": "ANA1636",
+ "77:plausible:rgb-val-pf": "VAL943",
+ "77:plausible:rgb-val-gain-infini": "VAL944",
+ "77:plausible:rgb-val-ti": "VAL945",
+ "36:rgb-calcul": "REA335"
 }

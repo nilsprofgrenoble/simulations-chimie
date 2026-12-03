@@ -269,6 +269,7 @@ export const EXOS_DE_SIM = {
   372: [/(^|\.)capt-/, /plausible\.capt-/],
   373: [/(^|\.)eta1-/, /plausible\.eta1-/],
   375: [/(^|\.)tor1-/, /plausible\.tor1-/],
+  384: [/(^|\.)rgb-/, /plausible\.rgb-/],
   308: [/uvs-ana-ir-ester$/, /uvs-ana-oxydation$/, /plausible\.uvs-val-ir$/],
   307: [/uvs-ana-energie$/, /uvs-ana-lambdamax$/, /plausible\.uvs-val-energie$/, /plausible\.uvs-val-etalonnage$/, /(^|\.)uvs-sapp-/],
   270: [/(^|\.)fvi-/, /plausible\.fvi-/, /(^|\.)eul-/, /plausible\.eul-/],
