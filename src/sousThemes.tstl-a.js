@@ -423,6 +423,16 @@ export default {
     { id: 'eta1-gamme', nom: 'Vérifier que la gamme d’étalonnage est adaptée', capacite: 'Vérifier que le choix de la gamme d’étalonnage est adapté à la mesure réalisée.',
       refs: ['37:prevoir:eta1-ana-gamme', '77:plausible:eta1-val-extrapol'] },
   ],
+  'stl1-tout-ou-rien': [
+    { id: 'tor1-chaine', nom: 'Décrire une chaîne de mesure en tout ou rien', capacite: 'Décrire une chaîne de mesure utilisée en tout ou rien et identifier des applications (alerte, détection, régulation).',
+      refs: ['37:prevoir:tor1-ana-etats'] },
+    { id: 'tor1-seuil', nom: 'Fixer un seuil dans le programme', capacite: 'Modifier une valeur dans un programme pour fixer le seuil d’une chaîne de mesure en tout ou rien.',
+      refs: ['77:plausible:tor1-val-unite', '34:tor1-sapp-seuil', '36:tor1-calcul'] },
+    { id: 'tor1-hysteresis', nom: 'Un seuil ou deux seuils : l’hystérésis', capacite: 'Tracer la caractéristique de transfert d’une chaîne en tout ou rien, avec ou sans hystérésis, et expliquer l’intérêt de deux seuils.',
+      refs: ['37:prevoir:tor1-ana-hysteresis', '77:plausible:tor1-val-claque', '77:plausible:tor1-val-seuils-inverses'] },
+    { id: 'tor1-regulation', nom: 'Réglages d’une régulation de température', capacite: 'Prévoir l’influence de la consigne, de l’écart des seuils et de la puissance de chauffe sur une régulation de température en tout ou rien.',
+      refs: ['37:prevoir:tor1-ana-puissance', '37:prevoir:tor1-ana-consigne', '34:tor1-sapp-montee'] },
+  ],
   'stl1-chaine-mesure': [
     { id: 'capt-entree-sortie', nom: 'Grandeurs d’entrée et de sortie d’un capteur', capacite: 'Identifier les grandeurs d’entrée et de sortie d’un capteur.',
       refs: ['37:prevoir:capt-ana-entree'] },

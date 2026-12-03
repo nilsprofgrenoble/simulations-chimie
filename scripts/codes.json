@@ -3788,5 +3788,17 @@
  "77:plausible:nox-val-no2": "VAL934",
  "77:plausible:nox-val-clo4": "VAL935",
  "36:nox-calcul": "REA328",
- "36:nox-equation": "REA329"
+ "36:nox-equation": "REA329",
+ "34:tor1-sapp-seuil.0": "SAPP907",
+ "34:tor1-sapp-seuil.1": "SAPP908",
+ "34:tor1-sapp-montee.0": "SAPP909",
+ "34:tor1-sapp-montee.1": "SAPP910",
+ "37:prevoir:tor1-ana-etats": "ANA1621",
+ "37:prevoir:tor1-ana-hysteresis": "ANA1622",
+ "37:prevoir:tor1-ana-puissance": "ANA1623",
+ "37:prevoir:tor1-ana-consigne": "ANA1624",
+ "77:plausible:tor1-val-seuils-inverses": "VAL936",
+ "77:plausible:tor1-val-claque": "VAL937",
+ "77:plausible:tor1-val-unite": "VAL938",
+ "36:tor1-calcul": "REA330"
 }

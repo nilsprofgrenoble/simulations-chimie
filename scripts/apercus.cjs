@@ -34,6 +34,7 @@ const CONFIG = {
   355: { svg: 'Réaction', curseurN: 0 },
   356: { svg: 'Schéma', curseurN: 0 },
   360: { region: { x: 235, y: 345, w: 630, h: 394 }, curseur: false, n: 20, fps: 4, attente: 600 },
+  375: { svg: 'Réfrigérateur', curseur: false, sansCommande: true, bouton: /Ouvrir la porte/, n: 32, fps: 4, attente: 700 },
   373: { svg: 'Banc d’étalonnage', curseur: false, sansCommande: true, clicZone: 5, n: 18, fps: 4, attente: 300 },
   372: { svg: 'Caractéristique du capteur', curseur: false, sansCommande: true, bouton: /Tracer automatiquement/, n: 24, fps: 4, attente: 200 },
   365: { svg: 'Ampoule à décanter', curseur: false, clicZone: 2, bouton: /Agiter/, n: 16, fps: 4, attente: 700 },

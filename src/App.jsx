@@ -311,6 +311,7 @@ const SimulationProcede = paresseux(() => import("./simulations/Procede"), "Simu
 const SimulationExtractionSolv = paresseux(() => import("./simulations/ExtractionSolv"), "SimulationExtractionSolv");
 const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "SimulationCapteur");
 const SimulationHygro = paresseux(() => import("./simulations/Hygro"), "SimulationHygro");
+const SimulationTor = paresseux(() => import("./simulations/Tor"), "SimulationTor");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
 const SimulationRecrist = paresseux(() => import("./simulations/Recrist"), "SimulationRecrist");
 const SimulationCcmPur = paresseux(() => import("./simulations/CcmPur"), "SimulationCcmPur");
@@ -837,6 +838,7 @@ const SIMULATIONS = [
   { id:378, label:"Nombre d’oxydation : oxydant, réducteur et électrons échangés", niveau:"TSTL", icon:"⚖️", color:"#6d28d9", component: SimulationNombreOxydation },
   { id:372, label:"Mesurer avec un capteur : caractéristique et sensibilité", niveau:"1STL", icon:"🌡️", color:"#0369a1", component: SimulationCapteur },
   { id:373, label:"Étalonner un capteur : courbe d’étalonnage et gamme adaptée", niveau:"1STL", icon:"🎯", color:"#0369a1", component: SimulationHygro },
+  { id:375, label:"Chaîne de mesure en tout ou rien : alerte et régulation de température", niveau:"1STL", icon:"🌡️", color:"#0f766e", component: SimulationTor },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
