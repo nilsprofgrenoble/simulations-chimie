@@ -2657,6 +2657,35 @@ function genTorCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Le seuil s’écrit dans l’unité de la grandeur comparée par le programme (°C, V ou nombre N).', 'Quantum : q = frac(pleine échelle|2ⁿ − 1) (convention retenue).', 'N = frac(U|q), arrondi à l’entier, avec U et q dans la même unité.'] };
 }
+// Sim 374 (1STL) : capteur résistif dans un pont diviseur (tension maximale), facteur d'amplification maximal sans saturation, résolution de la mesure
+function genChmCalcul() {
+  const cas = tire([
+    { app: 'un capteur de position à piste résistive (volet de ventilation)', g: 'course', u: 'mm', course: [50, 80, 100] },
+    { app: 'un capteur de déplacement à piste résistive (vérin de laboratoire)', g: 'course', u: 'mm', course: [40, 60, 120] },
+  ]);
+  let Rmin, Rmax, Rf, course, bits, Umax, Umin, Amax, A;
+  do {
+    Rmin = tire([20, 30]); Rmax = tire([150, 200, 250]); Rf = tire([47, 68, 100]); course = tire(cas.course); bits = tire([10, 12]);
+    Umax = Rmax / (Rmax + Rf); Umin = Rmin / (Rmin + Rf); Amax = 5 / Umax; A = Math.floor(Amax);
+  } while (A < 4 || Amax - A < 0.15);
+  const q = 5 / (2 ** bits - 1), s = A * (Umax - Umin) / course, res = q / s;   // s en V/mm, res en mm
+  const g1 = v => FM.nbf(v, 1), g2 = v => FM.nbf(v, 2), g3 = v => FM.nbf(v, 3);
+  const intro = `${cas.app[0].toUpperCase()}${cas.app.slice(1)} a une résistance qui varie linéairement de ${Rmin}${NB}Ω à ${Rmax}${NB}Ω sur une course de ${course}${NB}${cas.u}. Il est monté dans un pont diviseur de tension : un générateur de E = 1,00${NB}V alimente en série une résistance fixe Rf = ${Rf}${NB}Ω et le capteur, et la tension du pont est prise aux bornes du capteur. Un amplificateur, dont la sortie est limitée à 5${NB}V, est suivi d’un CAN de ${bits}${NB}bits et de pleine échelle 5${NB}V (quantum q = pleine échelle / (2ⁿ − 1)).`;
+  const q1 = { id: 'c0', type: 'num', q: <>Quelle est la <b>tension maximale</b> du pont (course maximale), en V ?</>, unite: 'V', vrai: Umax, tolRel: 0.01, csMin: 3,
+    aide: <>Us = E × <Frac haut={<>R</>} bas={<>R + Rf</>} /> avec R = {Rmax}{NB}Ω.</>,
+    pieges: [[1, 'La tension du pont est inférieure à E : une partie de E est aux bornes de Rf.'], [Rf / (Rmax + Rf), 'C’est la tension aux bornes de Rf : prenez la tension aux bornes du capteur, R au numérateur.']],
+    expl: <>Us max = 1,00 × <Frac haut={<>{Rmax}</>} bas={<>{Rmax} + {Rf}</>} /> = <b>{g3(Umax)}{NB}V</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Quel est le <b>facteur d’amplification maximal</b> qui évite la saturation (sortie ≤ 5 V) ?</>, unite: '', vrai: Amax, tolRel: 0.02, csMin: 2,
+    aide: <>A × Us max ≤ 5 V, donc A max = <Frac haut={<>5</>} bas={<>Us max</>} />.</>,
+    pieges: [[Umax / 5, 'Rapport à l’envers : A max = frac(5|Us max).'], [5, 'Vous avez pris Us max = 1 V : calculez d’abord la tension maximale du pont.']],
+    expl: <>A max = <Frac haut={<>5</>} bas={<>{g3(Umax)}</>} /> = <b>{g1(Amax)}</b>.</> };
+  const q3 = { id: 'c2', type: 'num', q: <>On règle A à la valeur entière {A}. Quelle est la <b>résolution</b> de la mesure, en {cas.u} ?</>, unite: cas.u, vrai: res, tolRel: 0.04, csMin: 2,
+    aide: <>Sensibilité moyenne s = <Frac haut={<>A × (Us max − Us min)</>} bas={<>course</>} />, puis résolution = <Frac haut={<>q</>} bas={<>s</>} />.</>,
+    pieges: [[res / 10, 'Vérifiez l’unité : la résolution est demandée en ' + cas.u + '.'], [q * 1000 / (s * 1000) * 1000, 'Vérifiez les unités : q et s doivent être dans la même unité de tension (V ou mV).']],
+    expl: <>Us min = 1,00 × <Frac haut={<>{Rmin}</>} bas={<>{Rmin} + {Rf}</>} /> = {g3(Umin)}{NB}V ; s = <Frac haut={<>{A} × ({g3(Umax)} − {g3(Umin)})</>} bas={<>{course}</>} /> = {g2(s * 1000)}{NB}mV/{cas.u} ; q = <Frac haut={<>5</>} bas={<>{2 ** bits - 1}</>} /> = {g2(q * 1000)}{NB}mV ; résolution = <Frac haut={<>{g2(q * 1000)}</>} bas={<>{g2(s * 1000)}</>} /> = <b>{FM.nbf(res, 3)}{NB}{cas.u}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Pont diviseur : Us = E × frac(R|R + Rf), tension aux bornes du capteur.', 'Sans saturation : A × Us max ≤ 5 V, donc A max = frac(5|Us max).', 'Résolution = frac(q|s), avec s = sensibilité moyenne de l’ensemble capteur et conditionneur.'] };
+}
 // Sim 384 (TSTL) : bain chauffé régulé en P : gain statique du procédé, température et écart statique au point de fonctionnement
 function genRgbCalcul() {
   const Pm = tire([200, 300, 400]), k = tire([4, 5]), Ta = tire([15, 20, 25]), c = tire([40, 45, 50, 55]), Kp = tire([5, 10, 20]);
@@ -8799,6 +8828,7 @@ export const FAMILLES = [
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
+  { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },
