@@ -305,6 +305,7 @@ const SimulationEtiquette = paresseux(() => import("./simulations/Etiquette"), "
 const SimulationFds = paresseux(() => import("./simulations/Fds"), "SimulationFds");
 const SimulationProtocole = paresseux(() => import("./simulations/Protocole"), "SimulationProtocole");
 const SimulationDechets = paresseux(() => import("./simulations/Dechets"), "SimulationDechets");
+const SimulationProcede = paresseux(() => import("./simulations/Procede"), "SimulationProcede");
 const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
@@ -814,6 +815,7 @@ const SIMULATIONS = [
   { id:361, label:"La fiche de données de sécurité", niveau:"1STL", icon:"📄", color:"#0369a1", component: SimulationFds },
   { id:362, label:"Analyser les consignes de sécurité d’un protocole", niveau:"1STL", icon:"🥽", color:"#0e7490", component: SimulationProtocole },
   { id:363, label:"Que faire d’un déchet ?", niveau:"1STL", icon:"♻️", color:"#15803d", component: SimulationDechets },
+  { id:364, label:"Quel procédé choisir ?", niveau:"1STL", icon:"⚖️", color:"#0f766e", component: SimulationProcede },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
