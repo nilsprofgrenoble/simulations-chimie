@@ -18,7 +18,7 @@ export function Fleche({ x1, y1, x2, y2, c = COTE, double = false, l = 9 }) {
 export const Point = ({ x, y }) => <circle cx={x} cy={y} r="5.5" fill={COTE} stroke="#fff" strokeWidth="1.5" />;
 export const Paroi = ({ d }) => <path d={d} fill="none" stroke={MUR} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />;
 export const Cadre = ({ largeur = 440, hauteur = 240, titre, children }) => (
-  <svg viewBox={`0 0 ${largeur} ${hauteur}`} role="img" aria-label={titre} style={{ width: '100%', height: 'auto', display: 'block' }}>
+  <svg viewBox={`0 0 ${largeur} ${hauteur}`} role="img" aria-label={titre} style={{ width: '100%', height: 'auto', display: 'block', maxHeight: 'var(--fig-hmax, none)' }}>
     <title>{titre}</title>{children}
   </svg>);
 
