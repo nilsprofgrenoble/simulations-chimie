@@ -3684,5 +3684,16 @@
  "37:prevoir:dsimple-ana-ecart": "ANA1584",
  "77:plausible:dsimple-val-constante": "VAL909",
  "77:plausible:dsimple-val-sec": "VAL910",
- "77:plausible:dsimple-val-bulbe": "VAL911"
+ "77:plausible:dsimple-val-bulbe": "VAL911",
+ "34:recrist-sapp-volume.0": "SAPP871",
+ "34:recrist-sapp-volume.1": "SAPP872",
+ "34:recrist-sapp-rendement.0": "SAPP873",
+ "34:recrist-sapp-rendement.1": "SAPP874",
+ "37:prevoir:recrist-ana-solvant": "ANA1585",
+ "37:prevoir:recrist-ana-exces": "ANA1586",
+ "37:prevoir:recrist-ana-rapide": "ANA1587",
+ "37:prevoir:recrist-ana-lavage": "ANA1588",
+ "77:plausible:recrist-val-tiede": "VAL912",
+ "77:plausible:recrist-val-rendement": "VAL913",
+ "77:plausible:recrist-val-froid": "VAL914"
 }
