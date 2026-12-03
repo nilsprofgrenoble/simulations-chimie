@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./resModele";
 import { SceneResolution } from "./ResScene";
@@ -77,54 +77,54 @@ export function SimulationRes() {
       tache: { type: 'qcm', q: 'Quelle image d’une étoile ponctuelle obtient-on avec un télescope parfait ?', options: ['une tache de diffraction, de rayon angulaire non nul', 'un point lumineux exactement ponctuel', 'une tache dont la taille ne dépend pas du télescope', 'plusieurs images alignées de l’étoile'], bonne: 0,
         expl: 'Même parfait, un télescope a une ouverture de taille finie : la diffraction étale l’image en une tache entourée d’anneaux.', indice: 'Pensez à la diffraction d’une onde lumineuse par un trou.' } },
     { id: 'theta', titre: 'Le rayon de la tache',
-      texte: <>Le rayon angulaire de la tache centrale est <strong>θ = 1,22 λ / D</strong>, avec λ la longueur d’onde (en m) et D le diamètre de l’ouverture (en m). Le télescope a un miroir de <strong>D = 0,20 m</strong> et on observe en lumière verte, <strong>λ = 550 nm</strong>.</>,
+      texte: <>Le rayon angulaire de la tache centrale est <strong>θ = {avecIndices('frac(1,22 λ|D)')}</strong>, avec λ la longueur d’onde (en m) et D le diamètre de l’ouverture (en m). Le télescope a un miroir de <strong>D = 0,20 m</strong> et on observe en lumière verte, <strong>λ = 550 nm</strong>.</>,
       tache: { type: 'num', q: 'Quel est le rayon angulaire θ de la tache, en µrad ? (2 chiffres significatifs)', unite: 'µrad', vrai: TH, tol: 0.03, affiche: v => nbs(v, 1), cs: 2, carnet: false,
-        calcul: () => ['θ = 1,22 × 550 × 10⁻⁹ / 0,20 en rad.', 'θ = 3,4 × 10⁻⁶ rad = 3,4 µrad.'],
+        calcul: () => ['θ = frac(1,22 × 550 × 10⁻⁹|0,20) en rad.', 'θ = 3,4 × 10⁻⁶ rad = 3,4 µrad.'],
         pieges: [[TH / 1.22, 'Vous avez oublié le facteur 1,22.'], [TH * 1000, 'Vérifiez la conversion : 1 µrad = 10⁻⁶ rad.']],
-        expl: 'θ = 1,22 λ / D = 1,22 × 550 × 10⁻⁹ / 0,20 = 3,4 × 10⁻⁶ rad = 3,4 µrad.', indice: 'Convertissez λ en mètres (1 nm = 10⁻⁹ m) avant de diviser par D.' } },
+        expl: 'θ = frac(1,22 λ|D) = frac(1,22 × 550 × 10⁻⁹|0,20) = 3,4 × 10⁻⁶ rad = 3,4 µrad.', indice: 'Convertissez λ en mètres (1 nm = 10⁻⁹ m) avant de diviser par D.' } },
     { id: 'double', titre: 'Doubler le diamètre',
       texte: <>On remplace le miroir par un miroir de <strong>diamètre deux fois plus grand</strong> (D = 0,40 m), toujours en lumière verte.</>,
       tache: { type: 'qcm', q: 'Que devient le rayon angulaire θ de la tache ?', options: ['il est divisé par 2', 'il est multiplié par 2', 'il est divisé par 4', 'il ne change pas'], bonne: 0,
-        expl: 'θ = 1,22 λ / D est inversement proportionnel à D : si D double, θ est divisé par 2 (1,7 µrad).', indice: 'D est au dénominateur dans θ = 1,22 λ / D.' } },
+        expl: 'θ = frac(1,22 λ|D) est inversement proportionnel à D : si D double, θ est divisé par 2 (1,7 µrad).', indice: 'D est au dénominateur dans θ = frac(1,22 λ|D).' } },
     { id: 'critere', titre: 'Séparer deux étoiles',
       retenirTitre: 'À retenir : diffraction par l’ouverture', retenir: <><SvgDiffractionCarte/><ul style={ULS}>
-        <li>Un astre ponctuel donne une <strong>tache de diffraction</strong>, de rayon angulaire <strong>θ = 1,22 λ / D</strong>.</li>
+        <li>Un astre ponctuel donne une <strong>tache de diffraction</strong>, de rayon angulaire <strong>θ = {avecIndices('frac(1,22 λ|D)')}</strong>.</li>
         <li>θ diminue quand D augmente ou quand λ diminue.</li></ul></>,
       texte: <>Deux étoiles de même éclat, séparées par l’angle <strong>α</strong>, donnent deux taches. Elles sont <strong>séparées</strong> si le centre d’une tache tombe au plus sur le premier minimum de l’autre, soit <strong>α ≥ θ</strong> (critère de Rayleigh). <strong>Glissez l’étoile 2</strong> pour voir. Le télescope a D = 0,20 m, λ = 550 nm (θ ≈ 3,4 µrad) ; deux étoiles sont séparées de <strong>α = 5,0 µrad</strong>.</>,
       tache: { type: 'qcm', q: 'Le télescope sépare-t-il les deux étoiles ?', options: ['oui, car α est supérieur à θ', 'non, car α est supérieur à θ', 'oui, car α est inférieur à θ', 'non, car les deux étoiles ont le même éclat'], bonne: 0,
         expl: 'α = 5,0 µrad ≥ θ = 3,4 µrad : les deux taches sont assez écartées, on voit deux étoiles.', indice: 'Comparez α au rayon θ de la tache.' } },
     { id: 'dmin', titre: 'Le diamètre minimal',
-      texte: <>Deux étoiles sont séparées par <strong>α = 2,0 µrad</strong>. On observe en lumière verte, <strong>λ = 550 nm</strong>. À la limite de séparation, α = θ = 1,22 λ / D.</>,
+      texte: <>Deux étoiles sont séparées par <strong>α = 2,0 µrad</strong>. On observe en lumière verte, <strong>λ = 550 nm</strong>. À la limite de séparation, α = θ = {avecIndices('frac(1,22 λ|D)')}.</>,
       tache: { type: 'num', q: 'Quel est le diamètre minimal D du miroir pour les séparer, en cm ? (2 chiffres significatifs)', unite: 'cm', vrai: DM, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['D = 1,22 λ / α = 1,22 × 550 × 10⁻⁹ / (2,0 × 10⁻⁶).', 'D = 0,34 m = 34 cm.'],
+        calcul: () => ['D = frac(1,22 λ|α) = frac(1,22 × 550 × 10⁻⁹|2,0 × 10⁻⁶).', 'D = 0,34 m = 34 cm.'],
         pieges: [[DM / 1.22, 'Vous avez oublié le facteur 1,22.'], [DM / 100, 'Le résultat est demandé en centimètres : 1 m = 100 cm.']],
-        expl: 'D = 1,22 λ / α = 1,22 × 550 × 10⁻⁹ / (2,0 × 10⁻⁶) = 0,34 m = 34 cm.', indice: 'Isolez D dans α = 1,22 λ / D.' } },
+        expl: 'D = frac(1,22 λ|α) = frac(1,22 × 550 × 10⁻⁹|2,0 × 10⁻⁶) = 0,34 m = 34 cm.', indice: 'Isolez D dans α = frac(1,22 λ|D).' } },
     { id: 'oeil', titre: 'Et l’œil derrière l’oculaire ?',
       retenirTitre: 'À retenir : séparer deux astres', retenir: <><SvgRayleighCarte/><ul style={ULS}>
         <li>Deux astres sont séparés si <strong>α ≥ θ</strong> (critère de Rayleigh).</li>
         <li>Pour séparer des astres plus proches, il faut un <strong>plus grand D</strong>.</li></ul></>,
       texte: <>Le télescope sépare les deux étoiles, mais l’<strong>œil</strong> doit encore les voir séparées : son pouvoir séparateur est <strong>ε = 3 × 10⁻⁴ rad</strong>, soit 300 µrad. Avec le grossissement G, l’angle devient G α et il faut <strong>G α ≥ ε</strong>. Deux étoiles sont séparées de <strong>α = 5,0 µrad</strong>.</>,
       tache: { type: 'num', q: 'Quel est le grossissement minimal G pour que l’œil les sépare ? (2 chiffres significatifs)', unite: '', vrai: GM, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['G ≥ ε / α = 300 µrad / 5,0 µrad.', 'G ≥ 60.'],
-        pieges: [[5 / 300, 'Vous avez inversé le rapport : G = ε / α.'], [300 - 5, 'Il faut le quotient de ε par α, non leur différence.']],
-        expl: 'G α ≥ ε donne G ≥ ε / α = 300 / 5,0 = 60.', indice: 'Mettez ε et α dans la même unité (µrad), puis divisez.' } },
+        calcul: () => ['G ≥ frac(ε|α) = 300 frac(µrad|5,0) µrad.', 'G ≥ 60.'],
+        pieges: [[5 / 300, 'Vous avez inversé le rapport : G = frac(ε|α).'], [300 - 5, 'Il faut le quotient de ε par α, non leur différence.']],
+        expl: 'G α ≥ ε donne G ≥ frac(ε|α) = frac(300|5,0) = 60.', indice: 'Mettez ε et α dans la même unité (µrad), puis divisez.' } },
     { id: 'ir', titre: 'Observer dans l’infrarouge',
       texte: <>On observe maintenant dans l’<strong>infrarouge proche</strong>, <strong>λ = 2,2 µm</strong>, avec le même miroir de <strong>D = 0,20 m</strong>.</>,
       tache: { type: 'num', q: 'Quel est le rayon angulaire θ de la tache, en µrad ? (2 chiffres significatifs)', unite: 'µrad', vrai: TIR, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['θ = 1,22 × 2,2 × 10⁻⁶ / 0,20.', 'θ = 1,3 × 10⁻⁵ rad = 13 µrad.'],
+        calcul: () => ['θ = frac(1,22 × 2,2 × 10⁻⁶|0,20).', 'θ = 1,3 × 10⁻⁵ rad = 13 µrad.'],
         pieges: [[TIR / 1000, 'Vérifiez la conversion : λ = 2,2 µm = 2,2 × 10⁻⁶ m.'], [TIR / 1.22, 'Vous avez oublié le facteur 1,22.']],
-        expl: 'θ = 1,22 λ / D = 1,22 × 2,2 × 10⁻⁶ / 0,20 = 1,3 × 10⁻⁵ rad = 13 µrad : quatre fois plus grand qu’en lumière verte.', indice: 'λ = 2,2 µm = 2,2 × 10⁻⁶ m.' } },
+        expl: 'θ = frac(1,22 λ|D) = frac(1,22 × 2,2 × 10⁻⁶|0,20) = 1,3 × 10⁻⁵ rad = 13 µrad : quatre fois plus grand qu’en lumière verte.', indice: 'λ = 2,2 µm = 2,2 × 10⁻⁶ m.' } },
     { id: 'grand', titre: 'Pourquoi de très grands miroirs ?',
       texte: <>Dans l’infrarouge, la tache est plus grande qu’en lumière visible. Pour garder la même résolution qu’en lumière verte (550 nm), il faut compenser en changeant le diamètre du miroir.</>,
       tache: { type: 'qcm', q: 'Pour λ = 2,2 µm, de combien faut-il multiplier D pour retrouver le même θ qu’à 550 nm ?', options: ['par 4', 'par 2', 'par 1,22', 'par 16'], bonne: 0,
-        expl: 'θ = 1,22 λ / D reste constant si D est multiplié comme λ : 2 200 / 550 = 4.', indice: 'θ ne change pas si D et λ sont multipliés par le même facteur.' } },
+        expl: 'θ = frac(1,22 λ|D) reste constant si D est multiplié comme λ : frac(2 200|550) = 4.', indice: 'θ ne change pas si D et λ sont multipliés par le même facteur.' } },
     { id: 'choix', titre: 'Choisir un instrument',
       texte: <>Un observateur dispose d’un télescope de <strong>diamètre 0,15 m</strong>. Il veut séparer deux étoiles distantes de <strong>α = 4,0 µrad</strong>, en lumière verte (<strong>λ = 550 nm</strong>).</>,
       tache: { type: 'qcm', q: 'Peut-il y arriver avec cet instrument ?', options: ['non : θ = 4,5 µrad est plus grand que α', 'oui : θ = 4,5 µrad est plus petit que α', 'oui : le grossissement peut compenser', 'non : il faut observer en infrarouge'], bonne: 0,
-        expl: 'θ = 1,22 × 550 × 10⁻⁹ / 0,15 = 4,5 µrad > α : les taches se confondent. Aucun oculaire n’y change rien : la limite vient de la diffraction.', indice: 'Calculez θ pour D = 0,15 m puis comparez à α.' } },
+        expl: 'θ = frac(1,22 × 550 × 10⁻⁹|0,15) = 4,5 µrad > α : les taches se confondent. Aucun oculaire n’y change rien : la limite vient de la diffraction.', indice: 'Calculez θ pour D = 0,15 m puis comparez à α.' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : miroir, longueur d’onde et œil', retenir: <><SvgInteretCarte/><ul style={ULS}>
-        <li>Le télescope sépare si <strong>α ≥ 1,22 λ / D</strong> ; l’œil, derrière, si <strong>G α ≥ ε</strong>.</li>
+        <li>Le télescope sépare si <strong>α ≥ {avecIndices('frac(1,22 λ|D)')}</strong> ; l’œil, derrière, si <strong>G α ≥ ε</strong>.</li>
         <li>Un grossissement ne fait pas mieux que la limite de diffraction.</li></ul></>,
       texte: <>Vous savez calculer le rayon de la tache de diffraction, appliquer le critère de séparation, trouver le diamètre minimal du miroir et le grossissement minimal pour l’œil, et expliquer pourquoi on construit de grands miroirs. Explorez ou relevez les défis.</>,
       tache: null },
@@ -159,7 +159,7 @@ export function SimulationRes() {
         <div style={{ ...lbl, marginBottom: 8 }}>Deux étoiles de même éclat sont séparées par <strong>α = {nbs(d.al, 1)}{NB}µrad</strong>. On observe en lumière de longueur d’onde <strong>{d.lam}{NB}nm</strong>. Quel est le <strong>diamètre minimal</strong> du miroir pour les séparer, en cm ?</div>
         <div ref={racineD}><StyleAnim/><SceneResolution D={d.D / 100} lam={d.lam} alpha={d.al * 1e-6} etroit={etroitD} montreCotes={false} montreStatut={false} aria="Deux étoiles voisines vues à travers un télescope : deux taches de diffraction à la limite de séparation."/></div>
         {champ('D', 'cm')}
-        <IndiceDefi cache={false}>À la limite de séparation, α = θ = 1,22 λ / D, donc D = 1,22 λ / α (λ en m, α en rad).</IndiceDefi>
+        <IndiceDefi cache={false}>À la limite de séparation, α = θ = 1,22 {avecIndices('frac(λ|D)')}, donc D = 1,22 {avecIndices('frac(λ|α)')} (λ en m, α en rad).</IndiceDefi>
         {boutonsDefi(verifierA, 'dmin')}
         {retour(defi.ok, `✓ Correct : D ≈ ${nbs(d.D, 1)} cm.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>D = 1,22 λ / α = 1,22 × {d.lam} × 10⁻⁹ / ({nbs(d.al, 1)} × 10⁻⁶) = <strong>{nbs(d.D, 1)}{NB}cm</strong>.</div>}
@@ -170,7 +170,7 @@ export function SimulationRes() {
       <div style={{ ...lbl, marginBottom: 8 }}>Un télescope a un miroir de diamètre <strong>D = {nbs(d.D * 100, 0)}{NB}cm</strong> et observe en lumière de longueur d’onde <strong>{lamTxt(d.lam)}</strong>. Quel est le <strong>plus petit écart angulaire</strong> entre deux étoiles qu’il peut séparer, en µrad ? (2 chiffres significatifs)</div>
       <div ref={racineD}><StyleAnim/><SceneResolution D={d.D} lam={d.lam} alpha={d.al * 1e-6} etroit={etroitD} montreCotes={false} montreStatut={false} aria="Deux étoiles voisines vues à travers un télescope, à la limite de séparation."/></div>
       {champ('α', 'µrad')}
-      <IndiceDefi cache={false}>Le plus petit écart séparable est θ = 1,22 λ / D (λ et D en mètres).</IndiceDefi>
+      <IndiceDefi cache={false}>Le plus petit écart séparable est θ = 1,22 {avecIndices('frac(λ|D)')} (λ et D en mètres).</IndiceDefi>
       {boutonsDefi(verifierB, 'amin')}
       {retour(defi.ok, `✓ Correct : α ≈ ${nbs(d.al, 1)} µrad.`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>θ = 1,22 λ / D = 1,22 × {d.lam} × 10⁻⁹ / {nbs(d.D, 2)} = <strong>{nbs(d.al, 1)}{NB}µrad</strong>.</div>}
@@ -179,7 +179,7 @@ export function SimulationRes() {
 
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Diffraction par une ouverture circulaire</strong> (modèle de la simulation 83) : sans obstruction centrale, lumière monochromatique, petits angles ; intensité d’une tache (2 J₁(v) / v)² avec v = π D sin θ / λ ; premier minimum à θ = 1,22 λ / D.</li>
+      <li><strong>Diffraction par une ouverture circulaire</strong> (modèle de la simulation 83) : sans obstruction centrale, lumière monochromatique, petits angles ; intensité d’une tache {avecIndices('(frac(2 J₁(v)|v))²')} avec v = π D sin {avecIndices('frac(θ|λ)')} ; premier minimum à θ = 1,22 {avecIndices('frac(λ|D)')}.</li>
       <li><strong>Deux astres indépendants</strong> de même éclat : les intensités s’ajoutent (pas d’interférences). Critère de Rayleigh : séparés si α ≥ θ ; au critère, le creux central vaut environ 74 % du maximum.</li>
       <li><strong>Instrument limité par la diffraction</strong> : miroir parfait, atmosphère ignorée. Dans la réalité, la turbulence limite souvent la résolution à partir d’un diamètre d’environ 10 à 20 cm pour un télescope au sol.</li>
       <li><strong>Œil</strong> : pouvoir séparateur ε = 3 × 10⁻⁴ rad (ordre de grandeur, sim 117) ; l’œil sépare si G α ≥ ε.</li>
@@ -198,7 +198,7 @@ export function SimulationRes() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Tache de diffraction : θ = 1,22 λ / D.</li>
+        <li>Tache de diffraction : θ = 1,22 {avecIndices('frac(λ|D)')}.</li>
         <li>Deux astres sont séparés si α ≥ θ (critère de Rayleigh).</li>
         <li>Plus D est grand et λ petite, meilleure est la résolution.</li>
         <li>L’œil sépare si G α ≥ ε, avec ε ≈ 3 × 10⁻⁴ rad.</li>

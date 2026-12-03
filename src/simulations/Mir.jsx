@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./mirModele";
 import { SceneReflexion, ScenePlan, SceneConcave, SceneChamp } from "./MirScene";
@@ -119,10 +119,10 @@ export function SimulationMir() {
       tache: { type: 'qcm', q: 'Après réflexion, un faisceau parallèle à l’axe optique est :', options: ['divergent : les rayons s’écartent', 'convergent : les rayons se croisent en un point de l’axe', 'toujours parallèle, mais renversé', 'absorbé par le miroir'], bonne: 1,
         expl: 'Le miroir concave est convergent : les rayons réfléchis se croisent en un point de l’axe, le foyer.', indice: 'Regardez où se croisent les rayons réfléchis sur la scène.' } },
     { id: 'foyer', titre: 'Le foyer et la distance focale',
-      texte: <>Le point où se croisent les rayons parallèles à l’axe est le <strong>foyer F</strong>. Il est au <strong>milieu du segment CS</strong> : la <strong>distance focale</strong> est <strong>f′ = SF = frac(R|2)</strong>, où R = CS est le rayon de courbure. Un miroir a pour rayon de courbure <strong>R = 56 cm</strong>.</>,
+      texte: <>Le point où se croisent les rayons parallèles à l’axe est le <strong>foyer F</strong>. Il est au <strong>milieu du segment CS</strong> : la <strong>distance focale</strong> est <strong>f′ = SF = {avecIndices('frac(R|2)')}</strong>, où R = CS est le rayon de courbure. Un miroir a pour rayon de courbure <strong>R = 56 cm</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la distance focale f′ du miroir, en cm ?', unite: 'cm', vrai: F0, tol: 0.01, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['F est au milieu de CS : f′ = frac(R|2).', 'f′ = frac(56|2) = 28 cm.'],
-        pieges: [[56, 'C’est le rayon de courbure : le foyer est au milieu de CS, donc f′ = R / 2.'], [112, 'Vous avez doublé au lieu de diviser par 2 : f′ = R / 2.']],
+        pieges: [[56, 'C’est le rayon de courbure : le foyer est au milieu de CS, donc f′ = frac(R|2).'], [112, 'Vous avez doublé au lieu de diviser par 2 : f′ = frac(R|2).']],
         expl: 'f′ = frac(R|2) = frac(56|2) = 28 cm.', indice: 'Le foyer est au milieu de CS : divisez R par 2.' } },
     { id: 'rayons', titre: 'Les rayons particuliers',
       texte: <>Pour construire l’image d’un objet AB, on trace des rayons <strong>faciles à suivre</strong> issus de B : <strong>(1)</strong> parallèle à l’axe, il est réfléchi <strong>vers F</strong> ; <strong>(2)</strong> passant par <strong>F</strong>, il est réfléchi <strong>parallèlement à l’axe</strong> ; <strong>(3)</strong> passant par <strong>C</strong>, il arrive perpendiculairement au miroir et <strong>revient sur lui-même</strong>. L’image B′ est à leur croisement. <strong>Glissez l’objet</strong> pour voir les trois rayons.</>,
@@ -130,7 +130,7 @@ export function SimulationMir() {
         expl: 'Un rayon passant par C arrive perpendiculairement au miroir (il suit un rayon de la sphère) : son angle d’incidence est nul, il revient sur lui-même.', indice: 'Un rayon de la sphère est perpendiculaire à sa surface : quel est alors l’angle d’incidence ?' } },
     { id: 'loin', titre: 'Objet loin du miroir',
       retenirTitre: 'À retenir : le miroir concave', retenir: <><SvgConcaveCarte/><ul style={ULS}>
-        <li>Le foyer F est au <strong>milieu de CS</strong> : <strong>f′ = R / 2</strong>.</li>
+        <li>Le foyer F est au <strong>milieu de CS</strong> : <strong>f′ = {avecIndices('frac(R|2)')}</strong>.</li>
         <li>Trois rayons suffisent : parallèle à l’axe → F ; par F → parallèle à l’axe ; par C → sur lui-même.</li></ul></>,
       texte: <>L’objet est maintenant à <strong>84 cm</strong> du miroir, c’est-à-dire <strong>au-delà du centre C</strong> (R = 56 cm). Construisez l’image avec les rayons, ou regardez la scène.</>,
       tache: { type: 'qcm', q: 'Quelle est l’image de l’objet ?', options: ['réelle, renversée et réduite', 'réelle, droite et agrandie', 'virtuelle, droite et agrandie', 'virtuelle, renversée et réduite'], bonne: 0,
@@ -190,7 +190,7 @@ export function SimulationMir() {
         <div style={{ ...lbl, marginBottom: 8 }}>Un faisceau de lumière parallèle à l’axe arrive sur un miroir concave. Les rayons réfléchis se croisent au foyer F. <strong>Lisez la position de F sur la règle</strong> (graduée en cm à partir du sommet S), puis donnez le <strong>rayon de courbure R</strong> du miroir, en cm. Le centre C n’est pas affiché.</div>
         <div ref={racineD}><StyleAnim/><SceneConcave R={d.R} p={d.R} t={lecD.t} etroit={etroitD} infini regle cacheC montreCotes={false} aria="Un miroir concave éclairé par un faisceau parallèle à l’axe, avec une règle graduée à partir du sommet pour lire la position du foyer."/></div>
         {champ('R', 'cm')}
-        <IndiceDefi cache={false}>Le foyer F est au milieu de CS : SF = f′ = R / 2, donc R = 2 × SF. Lisez SF sur la règle (graduations tous les 10 cm).</IndiceDefi>
+        <IndiceDefi cache={false}>Le foyer F est au milieu de CS : SF = f′ = {avecIndices('frac(R|2)')}, donc R = 2 × SF. Lisez SF sur la règle (graduations tous les 10 cm).</IndiceDefi>
         {boutonsDefi(verifierA, 'rayon')}
         {retour(defi.ok, `✓ Correct : R ≈ ${nbs(d.R, 0)} cm.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>Le foyer est à SF = {nbs(d.f, 0)} cm du sommet ; R = 2 × SF = <strong>{nbs(d.R, 0)}{NB}cm</strong>.</div>}
@@ -201,10 +201,10 @@ export function SimulationMir() {
       <div style={{ ...lbl, marginBottom: 8 }}>Un observateur a l’œil à <strong>{d.d}{NB}cm</strong> d’un miroir plan de <strong>{d.w}{NB}cm</strong> de large. Un mur est derrière lui, à <strong>{nbs(d.e, 1)}{NB}m</strong> du miroir. Quelle <strong>largeur de mur</strong> voit-il dans le miroir, en mètres ?</div>
       <div ref={racineD}><StyleAnim/><SceneChamp w={d.w} d={d.d} e={d.e} t={lecD.t} etroit={etroitD} montreResultat={false} aria="Vue de dessus : un observateur devant un miroir plan voit une partie d’un mur situé derrière lui."/></div>
       {champ('largeur', 'm')}
-      <IndiceDefi cache={false}>Construisez E′, image de l’œil, à d derrière le miroir. Les rayons réfléchis semblent partir de E′ : par Thalès, largeur = w × (e + d) / d, avec w, e et d dans la même unité.</IndiceDefi>
+      <IndiceDefi cache={false}>Construisez E′, image de l’œil, à d derrière le miroir. Les rayons réfléchis semblent partir de E′ : par Thalès, largeur = {avecIndices('frac(w × (e + d)|d)')}, avec w, e et d dans la même unité.</IndiceDefi>
       {boutonsDefi(verifierB, 'champ')}
       {retour(defi.ok, `✓ Correct : environ ${nbs(d.L, 2)} m.`)}
-      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>E′ est à {nbs(d.d / 100, 2)} m derrière le miroir, donc à {nbs(d.d / 100 + d.e, 2)} m du mur. Largeur = {nbs(d.w / 100, 2)} × frac({nbs(d.d / 100 + d.e, 2)}|{nbs(d.d / 100, 2)}) = <strong>{nbs(d.L, 2)}{NB}m</strong>.</div>}
+      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>E′ est à {nbs(d.d / 100, 2)} m derrière le miroir, donc à {nbs(d.d / 100 + d.e, 2)} m du mur. Largeur = {nbs(d.w / 100, 2)} × <Frac haut={<>{nbs(d.d / 100 + d.e, 2)}</>} bas={<>{nbs(d.d / 100, 2)}</>} /> = <strong>{nbs(d.L, 2)}{NB}m</strong>.</div>}
     </div>);
   })();
 
@@ -214,7 +214,7 @@ export function SimulationMir() {
       <li><strong>Miroir concave</strong> : on suppose les rayons peu inclinés sur l’axe et peu éloignés de lui (approximation de Gauss) ; les défauts d’un miroir sphérique réel (aberration sphérique) sont ignorés. Le dessin agrandit l’ouverture du miroir pour qu’on voie les rayons.</li>
       <li><strong>Constructions</strong> : l’image est tracée avec les rayons particuliers ; la position exacte est calculée par le programme pour le dessin, la relation de conjugaison n’est pas à connaître.</li>
       <li><strong>Objet à l’infini</strong> : A′B′ = f′ θ avec θ petit (en radians) ; sur le dessin, l’inclinaison du faisceau est exagérée.</li>
-      <li><strong>Champ de vision</strong> : œil réduit à un point, miroir plan fixé verticalement, mur parallèle au miroir et situé du même côté que l’observateur ; largeur vue = w (e + d) / d.</li>
+      <li><strong>Champ de vision</strong> : œil réduit à un point, miroir plan fixé verticalement, mur parallèle au miroir et situé du même côté que l’observateur ; largeur vue = w {avecIndices('frac(e + d|d)')}.</li>
       <li><strong>Défis</strong> : rayon de courbure accepté à 10 % près (lecture sur la règle) ; largeur de mur acceptée à 3 % près. Valeurs choisies pour la simulation : R de 30 à 76 cm, miroirs de 24 à 60 cm, mur de 2,0 à 3,5 m.</li>
     </ul>)}</Section></div>);
   const aEssayer = (
@@ -231,7 +231,7 @@ export function SimulationMir() {
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
         <li>Loi de la réflexion : r = i, mesurés avec la normale.</li>
         <li>Miroir plan : image symétrique, virtuelle, de même taille.</li>
-        <li>Miroir concave : F au milieu de CS, f′ = R / 2 ; l’image est réelle et renversée si l’objet est au-delà de F, virtuelle droite et agrandie entre F et S.</li>
+        <li>Miroir concave : F au milieu de CS, f′ = {avecIndices('frac(R|2)')} ; l’image est réelle et renversée si l’objet est au-delà de F, virtuelle droite et agrandie entre F et S.</li>
         <li>Objet à l’infini : image dans le plan focal, A′B′ = f′ θ.</li>
       </ul>)}
     </Section>);

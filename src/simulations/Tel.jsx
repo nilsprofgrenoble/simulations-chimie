@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./telModele";
 import { SceneNewton } from "./TelScene";
@@ -115,11 +115,11 @@ export function SimulationTel() {
       retenirTitre: 'À retenir : la mise au point', retenir: <><SvgMiseCarte/><ul style={ULS}>
         <li>Image à l’infini : A₁B₁ au <strong>foyer de l’oculaire</strong>.</li>
         <li>Cela s’écrit <strong>SH + HO = f₁′ + f₂′</strong>.</li></ul></>,
-      texte: <>L’œil voit l’image définitive sous l’angle <strong>θ′</strong>, au lieu de θ₀ à l’œil nu. Le <strong>grossissement</strong> est <strong>G = θ′ / θ₀</strong>. Avec l’image à l’infini, on montre que <strong>G = f₁′ / f₂′</strong> : comme pour une lunette, mais avec un miroir comme objectif. Avec f₁′ = 800 mm et f₂′ = 25 mm :</>,
+      texte: <>L’œil voit l’image définitive sous l’angle <strong>θ′</strong>, au lieu de θ₀ à l’œil nu. Le <strong>grossissement</strong> est <strong>G = {avecIndices('frac(θ′|θ₀)')}</strong>. Avec l’image à l’infini, on montre que <strong>G = {avecIndices('frac(f₁′|f₂′)')}</strong> : comme pour une lunette, mais avec un miroir comme objectif. Avec f₁′ = 800 mm et f₂′ = 25 mm :</>,
       tache: { type: 'num', q: 'Quel est le grossissement G ? (2 chiffres significatifs)', unite: '', vrai: G1, tol: 0.02, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['G = frac(f₁′|f₂′) = frac(800|25).', 'G = 32.'],
-        pieges: [[25 / 800, 'Vous avez inversé le rapport : G = f₁′ / f₂′.'], [800 - 25, 'Il faut le quotient des focales, non leur différence.']],
-        expl: 'G = f₁′ / f₂′ = 800 / 25 = 32.', indice: 'Divisez la grande focale (le miroir) par la petite (l’oculaire).' } },
+        pieges: [[25 / 800, 'Vous avez inversé le rapport : G = frac(f₁′|f₂′).'], [800 - 25, 'Il faut le quotient des focales, non leur différence.']],
+        expl: 'G = frac(f₁′|f₂′) = frac(800|25) = 32.', indice: 'Divisez la grande focale (le miroir) par la petite (l’oculaire).' } },
     { id: 'angle', titre: 'L’angle sous lequel on voit l’image',
       texte: <>Pour l’astre de diamètre apparent <strong>θ₀ = 2,0 mrad</strong>, le télescope de G = 32 donne une image définitive vue sous l’angle <strong>θ′ = G × θ₀</strong>.</>,
       tache: { type: 'num', q: 'Quel est l’angle θ′, en mrad ? (2 chiffres significatifs)', unite: 'mrad', vrai: TP, tol: 0.02, affiche: v => nbs(v, 0), cs: 2, carnet: false,
@@ -130,14 +130,14 @@ export function SimulationTel() {
       texte: <>On remplace l’oculaire par un oculaire de <strong>f₂′ = 10 mm</strong> (le miroir reste f₁′ = 800 mm) et on refait la mise au point : l’oculaire se rapproche de A₁B₁.</>,
       tache: { type: 'num', q: 'Quel est le nouveau grossissement G ? (2 chiffres significatifs)', unite: '', vrai: G2, tol: 0.02, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['G = frac(f₁′|f₂′) = frac(800|10).', 'G = 80.'],
-        pieges: [[32, 'C’est le grossissement avec l’oculaire de 25 mm : la focale a changé.'], [10 / 800, 'Vous avez inversé le rapport : G = f₁′ / f₂′.']],
-        expl: 'G = f₁′ / f₂′ = 800 / 10 = 80 : plus l’oculaire est court, plus G est grand.', indice: 'Divisez f₁′ par la nouvelle focale de l’oculaire.' } },
+        pieges: [[32, 'C’est le grossissement avec l’oculaire de 25 mm : la focale a changé.'], [10 / 800, 'Vous avez inversé le rapport : G = frac(f₁′|f₂′).']],
+        expl: 'G = frac(f₁′|f₂′) = frac(800|10) = 80 : plus l’oculaire est court, plus G est grand.', indice: 'Divisez f₁′ par la nouvelle focale de l’oculaire.' } },
     { id: 'pupille', titre: 'Le faisceau qui entre dans l’œil',
-      texte: <>Le miroir, de <strong>diamètre D = 200 mm</strong>, recueille un faisceau de lumière. À la sortie de l’oculaire, ce faisceau est <strong>G fois plus étroit</strong> : son diamètre (le <strong>cercle oculaire</strong>) vaut <strong>D / G</strong>. L’œil dans l’obscurité a une pupille d’environ 7 mm. Avec G = 80 :</>,
+      texte: <>Le miroir, de <strong>diamètre D = 200 mm</strong>, recueille un faisceau de lumière. À la sortie de l’oculaire, ce faisceau est <strong>G fois plus étroit</strong> : son diamètre (le <strong>cercle oculaire</strong>) vaut <strong>{avecIndices('frac(D|G)')}</strong>. L’œil dans l’obscurité a une pupille d’environ 7 mm. Avec G = 80 :</>,
       tache: { type: 'num', q: 'Quel est le diamètre du faisceau à la sortie de l’oculaire, en mm ? (2 chiffres significatifs)', unite: 'mm', vrai: PU, tol: 0.03, affiche: v => nbs(v, 1), cs: 2, carnet: false,
-        calcul: () => ['D / G = 200 / 80.', 'D / G = 2,5 mm.'],
+        calcul: () => ['frac(D|G) = frac(200|80).', 'frac(D|G) = 2,5 mm.'],
         pieges: [[200 * 80, 'Vous avez multiplié par G : le faisceau de sortie est plus étroit que le miroir.'], [200 / 10, 'Il faut diviser D par le grossissement G, non par f₂′.']],
-        expl: 'D / G = 200 / 80 = 2,5 mm, plus étroit que la pupille de l’œil (7 mm).', indice: 'Divisez le diamètre du miroir par le grossissement.' } },
+        expl: 'frac(D|G) = frac(200|80) = 2,5 mm, plus étroit que la pupille de l’œil (7 mm).', indice: 'Divisez le diamètre du miroir par le grossissement.' } },
     { id: 'eclat', titre: 'L’éclat de l’image',
       texte: <>La lumière recueillie par le miroir ne change pas quand on change d’oculaire. Mais avec un grossissement plus grand, l’image de la nébuleuse (un objet étendu) est <strong>plus grande</strong> : la même lumière est étalée sur une plus grande surface de la rétine.</>,
       tache: { type: 'qcm', q: 'Quand on passe d’un oculaire de 25 mm à un oculaire de 10 mm, l’image d’un objet étendu devient :', options: ['plus claire et plus petite', 'plus sombre et plus grande', 'plus sombre et plus petite', 'aussi claire, mais plus grande'], bonne: 1,
@@ -145,12 +145,12 @@ export function SimulationTel() {
     { id: 'choix', titre: 'Choisir un oculaire',
       texte: <>On veut observer des détails d’une planète avec un grossissement <strong>d’au moins 50</strong>, avec le miroir de <strong>f₁′ = 800 mm</strong>. La documentation propose des oculaires de 4 mm à 40 mm.</>,
       tache: { type: 'num', q: 'Quelle est la plus grande distance focale f₂′ d’oculaire qui convient, en mm ? (2 chiffres significatifs)', unite: 'mm', vrai: 16, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['G = f₁′ / f₂′ ≥ 50, donc f₂′ ≤ f₁′ / 50.', 'f₂′ ≤ 800 / 50 = 16 mm.'],
-        pieges: [[800 * 50, 'Vous avez multiplié : G = f₁′ / f₂′, donc f₂′ = f₁′ / G.'], [50, 'C’est le grossissement visé, non la focale de l’oculaire.']],
-        expl: 'f₂′ ≤ f₁′ / G = 800 / 50 = 16 mm : un oculaire plus court donne un grossissement plus grand.', indice: 'Isolez f₂′ dans G = f₁′ / f₂′.' } },
+        calcul: () => ['G = frac(f₁′|f₂′) ≥ 50, donc f₂′ ≤ frac(f₁′|50).', 'f₂′ ≤ frac(800|50) = 16 mm.'],
+        pieges: [[800 * 50, 'Vous avez multiplié : G = frac(f₁′|f₂′), donc f₂′ = frac(f₁′|G).'], [50, 'C’est le grossissement visé, non la focale de l’oculaire.']],
+        expl: 'f₂′ ≤ frac(f₁′|G) = frac(800|50) = 16 mm : un oculaire plus court donne un grossissement plus grand.', indice: 'Isolez f₂′ dans G = frac(f₁′|f₂′).' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : grossissement et compromis', retenir: <><SvgGrossissementCarte/><ul style={ULS}>
-        <li><strong>G = f₁′ / f₂′</strong> et θ′ = G θ₀.</li>
+        <li><strong>G = {avecIndices('frac(f₁′|f₂′)')}</strong> et θ′ = G θ₀.</li>
         <li>Plus G est grand, plus l’image est <strong>sombre</strong> et le <strong>champ petit</strong>.</li></ul></>,
       texte: <>Vous savez décrire un télescope de Newton, calculer l’image intermédiaire, régler la mise au point (SH + HO = f₁′ + f₂′), et choisir un oculaire pour un grossissement donné. Explorez ou relevez les défis.</>,
       tache: null },
@@ -196,10 +196,10 @@ export function SimulationTel() {
       <div style={{ ...lbl, marginBottom: 8 }}>Un télescope a un miroir de distance focale <strong>{d.f1}{NB}mm</strong>. On veut un grossissement de <strong>{d.G}</strong>. Quelle distance focale d’oculaire faut-il choisir, en mm ? (3 chiffres significatifs)</div>
       <div ref={racineD}><StyleAnim/><SceneNewton f1={d.f1} f2={d.f2} SH={d.f1 - 180} HO={M.HOnet(d.f1, d.f2, d.f1 - 180)} t={lecD.t} etroit={etroitD} montreCotes={false} montreEtat={false} aria="Un télescope de Newton dont il faut choisir l’oculaire."/></div>
       {champ('f₂′', 'mm')}
-      <IndiceDefi cache={false}>G = f₁′ / f₂′, donc f₂′ = f₁′ / G.</IndiceDefi>
+      <IndiceDefi cache={false}>G = {avecIndices('frac(f₁′|f₂′)')}, donc f₂′ = {avecIndices('frac(f₁′|G)')}.</IndiceDefi>
       {boutonsDefi(verifierB, 'oc')}
       {retour(defi.ok, `✓ Correct : f₂′ ≈ ${nbs(d.f2, 1)} mm.`)}
-      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>f₂′ = frac({d.f1}|{d.G}) = <strong>{nbs(d.f2, 1)}{NB}mm</strong>.</div>}
+      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>f₂′ = <Frac haut={<>{d.f1}</>} bas={<>{d.G}</>} /> = <strong>{nbs(d.f2, 1)}{NB}mm</strong>.</div>}
     </div>);
   })();
 
@@ -208,7 +208,7 @@ export function SimulationTel() {
       <li><strong>Optique géométrique</strong> : miroirs parfaits, oculaire modélisé par une lentille mince, approximation de Gauss, lumière monochromatique ; astre à l’infini, de petit diamètre apparent.</li>
       <li><strong>Schéma à l’échelle des distances</strong> : les distances de l’axe (SH, f₁′, HO) sont proportionnelles ; le faisceau, le miroir plan et l’oculaire sont dessinés plus gros qu’en réalité pour être lisibles ; l’obstruction du miroir plan est ignorée.</li>
       <li><strong>Mise au point</strong> : image définitive à l’infini (œil normal au repos) ; l’image intermédiaire A₁B₁ est au foyer de l’oculaire. SH + HO = f₁′ + f₂′ ; la tolérance de réglage est de 1 dioptrie en sortie.</li>
-      <li><strong>Grossissement</strong> : G = f₁′ / f₂′ = θ′ / θ₀ (petits angles). Le cercle oculaire D / G donne une idée de la lumière qui entre dans l’œil ; le champ n’est pas calculé.</li>
+      <li><strong>Grossissement</strong> : G = {avecIndices('frac(f₁′|f₂′) = frac(θ′|θ₀)')} (petits angles). Le cercle oculaire {avecIndices('frac(D|G)')} donne une idée de la lumière qui entre dans l’œil ; le champ n’est pas calculé.</li>
       <li><strong>Valeurs choisies pour la simulation</strong> : f₁′ de 600 à 1 000 mm, oculaires de 10 à 25 mm, miroir de 200 mm de diamètre, SH tel que A₁B₁ soit à 100 à 250 mm du miroir plan.</li>
       <li><strong>Défis</strong> : position HO acceptée à 2 % près ; focale de l’oculaire acceptée à 3 % près.</li>
     </ul>)}</Section></div>);
@@ -227,7 +227,7 @@ export function SimulationTel() {
         <li>Objectif : miroir concave ; miroir plan à 45° ; oculaire : lentille convergente.</li>
         <li>A₁B₁ dans le plan focal du miroir : A₁B₁ = f₁′ θ₀.</li>
         <li>Mise au point (image à l’infini) : SH + HO = f₁′ + f₂′.</li>
-        <li>G = f₁′ / f₂′ ; plus G est grand, plus l’image est sombre et le champ petit.</li>
+        <li>G = {avecIndices('frac(f₁′|f₂′)')} ; plus G est grand, plus l’image est sombre et le champ petit.</li>
       </ul>)}
     </Section>);
 

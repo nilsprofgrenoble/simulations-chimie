@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./fibModele";
 import { SceneFibre, SceneImpulsions } from "./FibScene";
@@ -87,11 +87,11 @@ export function SimulationFib() {
       tache: { type: 'qcm', q: 'Quelle relation entre les indices permet le guidage ?', options: ['n(c) < n(g)', 'n(c) > n(g)', 'n(c) = n(g)', 'les deux indices peuvent être quelconques'], bonne: 1,
         expl: 'Il faut n(c) > n(g) : le rayon va d’un milieu d’indice élevé (le cœur) vers un milieu d’indice plus faible (la gaine), condition de la réflexion totale.', indice: 'La réflexion totale se produit en allant vers le milieu d’indice le plus faible.' } },
     { id: 'limite', titre: 'L’angle limite à l’interface',
-      texte: <>Le rayon est réfléchi si son angle d’incidence sur la gaine dépasse l’<strong>angle limite</strong> <strong>θ<sub>l</sub> = arcsin(frac(n(g)|n(c)))</strong>. Fibre étudiée : <strong>n<sub>c</sub> = 1,480</strong> et <strong>n<sub>g</sub> = 1,460</strong>.</>,
+      texte: <>Le rayon est réfléchi si son angle d’incidence sur la gaine dépasse l’<strong>angle limite</strong> <strong>θ<sub>l</sub> = arcsin({avecIndices('frac(n(g)|n(c))')})</strong>. Fibre étudiée : <strong>n<sub>c</sub> = 1,480</strong> et <strong>n<sub>g</sub> = 1,460</strong>.</>,
       tache: { type: 'num', q: 'Quel est l’angle limite θ(l), en degrés ? (3 chiffres significatifs)', unite: '°', vrai: TL, tol: 0.01, affiche: v => nbs(v, 1), cs: 3, carnet: false,
         calcul: () => ['θ(l) = arcsin(frac(n(g)|n(c))) avec n(g) = 1,460 et n(c) = 1,480.', `θ(l) = arcsin(${nbs(NG / NC, 4)}) = ${nbs(TL, 1)}°.`],
-        pieges: [[90 - TL, 'C’est l’angle avec l’axe de la fibre : l’angle limite est mesuré avec la normale à l’interface.'], [Math.asin(NC / 1.5) * 180 / Math.PI, 'Vérifiez le quotient : c’est n(g) / n(c), inférieur à 1.']],
-        expl: `θ(l) = arcsin(frac(1,460|1,480)) = ${nbs(TL, 1)}°.`, indice: 'Calculez le quotient n(g) / n(c), puis prenez l’arc sinus, calculatrice en degrés.' } },
+        pieges: [[90 - TL, 'C’est l’angle avec l’axe de la fibre : l’angle limite est mesuré avec la normale à l’interface.'], [Math.asin(NC / 1.5) * 180 / Math.PI, 'Vérifiez le quotient : c’est frac(n(g)|n(c)), inférieur à 1.']],
+        expl: `θ(l) = arcsin(frac(1,460|1,480)) = ${nbs(TL, 1)}°.`, indice: 'Calculez le quotient frac(n(g)|n(c)), puis prenez l’arc sinus, calculatrice en degrés.' } },
     { id: 'entree', titre: 'À l’entrée : la réfraction',
       texte: <>À l’entrée, un rayon venu de l’air (indice 1) arrive avec l’angle <strong>α = 12°</strong> par rapport à l’axe. Il se <strong>réfracte</strong> dans le cœur (n<sub>c</sub> = 1,480) : <strong>sin α = n<sub>c</sub> sin r</strong>.</>,
       tache: { type: 'num', q: 'Quel est l’angle de réfraction r dans le cœur, en degrés ? (3 chiffres significatifs)', unite: '°', vrai: RR, tol: 0.02, affiche: v => nbs(v, 2), cs: 3, carnet: false,
@@ -125,27 +125,27 @@ export function SimulationFib() {
       tache: { type: 'qcm', q: 'Comment évolue la durée d’une impulsion quand on augmente la longueur de la fibre ?', options: ['elle diminue, car la lumière se resserre', 'elle augmente, car les écarts de trajets s’accumulent', 'elle ne change pas, la lumière va à la même vitesse', 'elle oscille avec la longueur de la fibre'], bonne: 1,
         expl: 'L’écart entre l’arrivée du rayon le plus court et celle du plus long s’accumule sur la distance : l’élargissement est proportionnel à la longueur.', indice: 'Plus on avance, plus l’écart entre les rayons se creuse.' } },
     { id: 'dt', titre: 'Calculer l’élargissement',
-      texte: <>Le rayon axial met <strong>t<sub>min</sub> = frac(L n(c)|c)</strong> ; le rayon le plus incliné (à l’angle limite) met <strong>t<sub>max</sub> = frac(L n(c)²|c n(g))</strong>. La différence vaut <strong>Δt = frac(L n(c) (n(c) − n(g))|c n(g))</strong>. Fibre : L = 2,0 km, n<sub>c</sub> = 1,480 ; n<sub>g</sub> = 1,460 ; c = 3,00 × 10⁸ m/s.</>,
+      texte: <>Le rayon axial met <strong>t<sub>min</sub> = {avecIndices('frac(L n(c)|c)')}</strong> ; le rayon le plus incliné (à l’angle limite) met <strong>t<sub>max</sub> = {avecIndices('frac(L n(c)²|c n(g))')}</strong>. La différence vaut <strong>Δt = {avecIndices('frac(L n(c) (n(c) − n(g))|c n(g))')}</strong>. Fibre : L = 2,0 km, n<sub>c</sub> = 1,480 ; n<sub>g</sub> = 1,460 ; c = 3,00 × 10⁸ m/s.</>,
       tache: { type: 'num', q: 'Quel est l’élargissement Δt, en ns ? (3 chiffres significatifs)', unite: 'ns', vrai: DT, tol: 0.03, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['Δt = frac(L n(c) (n(c) − n(g))|c n(g)) avec L = 2 000 m.', `Δt = frac(2 000 × 1,480 × 0,020|3,00 × 10⁸ × 1,460) = ${nbs(DT, 0)} ns.`],
         pieges: [[DT / 1000, 'Il y a une erreur de puissance de 10 : 1 s = 10⁹ ns.'], [DT * NG / NC, 'Vous avez oublié de diviser par n(g) (ou de multiplier par n(c)) : relisez la formule.']],
         expl: `Δt = frac(2 000 × 1,480 × 0,020|3,00 × 10⁸ × 1,460) = ${nbs(DT, 0)} ns.`, indice: 'Calculez n(c) − n(g), multipliez par L et n(c), puis divisez par c et n(g) ; convertissez en ns.' } },
     { id: 'debit', titre: 'Le débit maximal',
-      texte: <>Deux impulsions successives restent distinctes si l’<strong>intervalle entre bits</strong> T est plus grand que l’élargissement Δt. Le débit est <strong>D = frac(1|T)</strong>, donc <strong>D(max) ≈ frac(1|Δt)</strong>. Avec Δt = {nbs(DT, 0)} ns (fibre de 2,0 km) :</>,
+      texte: <>Deux impulsions successives restent distinctes si l’<strong>intervalle entre bits</strong> T est plus grand que l’élargissement Δt. Le débit est <strong>D = {avecIndices('frac(1|T)')}</strong>, donc <strong>D(max) ≈ {avecIndices('frac(1|Δt)')}</strong>. Avec Δt = {nbs(DT, 0)} ns (fibre de 2,0 km) :</>,
       tache: { type: 'num', q: 'Quel est le débit maximal D(max), en Mbit/s ? (3 chiffres significatifs)', unite: 'Mbit/s', vrai: DM, tol: 0.03, affiche: v => nbs(v, 2), cs: 3, carnet: false,
         calcul: () => ['D(max) = frac(1|Δt), Δt en secondes ; 1 Mbit/s = 10⁶ bit/s.', `D(max) = frac(1|${nbs(DT, 0)} × 10⁻⁹) = ${nbs(DM * 1e6, 0)} bit/s = ${nbs(DM, 2)} Mbit/s.`],
-        pieges: [[DM * 1e6, 'C’est la valeur en bit/s : on demande des Mbit/s (÷ 10⁶).'], [DM * 1e3, 'Il y a une erreur de puissance de 10 : 1 / (1 ns) = 10³ Mbit/s.']],
+        pieges: [[DM * 1e6, 'C’est la valeur en bit/s : on demande des Mbit/s (÷ 10⁶).'], [DM * 1e3, 'Il y a une erreur de puissance de 10 : frac(1|1 ns) = 10³ Mbit/s.']],
         expl: `D(max) = frac(1|${nbs(DT, 0)} × 10⁻⁹) = ${nbs(DM, 2)} Mbit/s.`, indice: 'Prenez l’inverse de Δt exprimé en secondes, puis divisez par 10⁶.' } },
     { id: 'longueur', titre: 'Quelle longueur pour quel débit ?',
-      texte: <>Δt est <strong>proportionnel à la longueur</strong> L : plus la fibre est longue, plus le débit maximal baisse. On veut transmettre <strong>50 Mbit/s</strong>, donc Δt(max) = 1 / D = 20 ns, avec la même fibre (Δt = {nbs(DT, 0)} ns pour 2,0 km).</>,
+      texte: <>Δt est <strong>proportionnel à la longueur</strong> L : plus la fibre est longue, plus le débit maximal baisse. On veut transmettre <strong>50 Mbit/s</strong>, donc Δt(max) = {avecIndices('frac(1|D)')} = 20 ns, avec la même fibre (Δt = {nbs(DT, 0)} ns pour 2,0 km).</>,
       tache: { type: 'num', q: 'Quelle longueur maximale de cette fibre convient, en m ? (2 chiffres significatifs)', unite: 'm', vrai: LM, tol: 0.04, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['Δt proportionnel à L : L = 2 000 × frac(20|' + nbs(DT, 0) + ').', `L = ${nbs(LM, 0)} m.`],
         pieges: [[2000 * DT / 20, 'Vous avez inversé le rapport : une durée plus petite exige une fibre plus courte.'], [LM / 1000, 'Il y a une erreur de puissance de 10 : la longueur est ici en mètres.']],
-        expl: `L = 2 000 × frac(20|${nbs(DT, 0)}) = ${nbs(LM, 0)} m.`, indice: 'Écrivez Δt / L = constante : L = L(0) × Δt(max) / Δt(0).' } },
+        expl: `L = 2 000 × frac(20|${nbs(DT, 0)}) = ${nbs(LM, 0)} m.`, indice: 'Écrivez frac(Δt|L) = constante : L = frac(L(0) × Δt(max)|Δt(0)).' } },
     { id: 'atten', titre: 'L’atténuation dans la fibre',
       retenirTitre: 'À retenir : élargissement et débit', retenir: <><SvgElargissementCarte/><ul style={ULS}>
         <li>Les rayons de trajets différents arrivent décalés : les impulsions s’<strong>élargissent</strong> de Δt, proportionnel à L.</li>
-        <li>Pour distinguer les bits, il faut T &gt; Δt : le débit maximal est <strong>D<sub>max</sub> ≈ 1 / Δt</strong>.</li></ul></>,
+        <li>Pour distinguer les bits, il faut T &gt; Δt : le débit maximal est <strong>D<sub>max</sub> ≈ {avecIndices('frac(1|Δt)')}</strong>.</li></ul></>,
       texte: <>La fibre atténue aussi la lumière, mais très peu : de l’ordre de <strong>0,25 dB/km</strong> pour la silice, bien moins qu’un câble électrique à haute fréquence. Une impulsion de <strong>2,5 mW</strong> traverse <strong>18 km</strong> de fibre. Rappel : <strong>A = α L</strong> et <strong>P<sub>s</sub> = P<sub>e</sub> × 10<sup>−A/10</sup></strong>.</>,
       tache: { type: 'num', q: 'Quelle puissance P(s) reste-t-il en sortie, en mW ? (2 chiffres significatifs)', unite: 'mW', vrai: PS, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['A = α L = 0,25 × 18 = 4,5 dB ; P(s) = P(e) × 10^(−A/10).', `P(s) = 2,5 × 10^(−0,45) = ${nbs(PS, 2)} mW.`],
@@ -201,10 +201,10 @@ export function SimulationFib() {
       <div style={{ ...lbl, marginBottom: 8 }}>Une fibre à saut d’indice de <strong>{nbs(d.L / 1000, 1)}{NB}km</strong> a un cœur d’indice <strong>{nbs(d.nc, 3)}</strong> et une gaine d’indice <strong>{nbs(d.ng, 3)}</strong> ; c = 3,00 × 10⁸ m/s. Quel est son <strong>débit maximal</strong> (une impulsion par bit), en Mbit/s ?</div>
       <div ref={racineD}><StyleAnim/><SceneImpulsions bits={BITS} T={2 * d.dt} dt={d.dt} t={lecD.t} etroit={etroitD} cache aria="Train d’impulsions à l’entrée et à la sortie de la fibre, les impulsions de sortie étant élargies."/></div>
       {champ('débit', 'Mbit/s')}
-      <IndiceDefi cache={false}>Δt = L n(c) (n(c) − n(g)) / (c n(g)) en secondes, puis D(max) = 1 / Δt en bit/s, à convertir en Mbit/s.</IndiceDefi>
+      <IndiceDefi cache={false}>Δt = L n(c) {avecIndices('frac(n(c) − n(g)|c n(g))')} en secondes, puis D(max) = {avecIndices('frac(1|Δt)')} en bit/s, à convertir en Mbit/s.</IndiceDefi>
       {boutonsDefi(verifierB, 'debit')}
       {retour(defi.ok, `✓ Correct : D(max) ≈ ${nbs(Dm, 2)} Mbit/s.`)}
-      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>Δt = frac({nbs(d.L, 0)} × {nbs(d.nc, 3)} × {nbs(d.nc - d.ng, 3)}|3,00 × 10⁸ × {nbs(d.ng, 3)}) = {nbs(d.dt * 1e9, 0)} ns ; D(max) = 1 / Δt = <strong>{nbs(Dm, 2)}{NB}Mbit/s</strong>.</div>}
+      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>Δt = <Frac haut={<>{nbs(d.L, 0)} × {nbs(d.nc, 3)} × {nbs(d.nc - d.ng, 3)}</>} bas={<>3,00 × 10⁸ × {nbs(d.ng, 3)}</>} /> = {nbs(d.dt * 1e9, 0)} ns ; D(max) = 1 / Δt = <strong>{nbs(Dm, 2)}{NB}Mbit/s</strong>.</div>}
     </div>);
   })();
 
@@ -213,7 +213,7 @@ export function SimulationFib() {
       <li><strong>Fibre à saut d’indice, multimode</strong> : indice constant dans le cœur (n<sub>c</sub>) et dans la gaine (n<sub>g</sub> &lt; n<sub>c</sub>) ; dessin en coupe avec un cœur très élargi, angles respectés. Les fibres monomodes et à gradient d’indice ne sont pas traitées.</li>
       <li><strong>Rayons</strong> : optique géométrique, rayons dans un plan contenant l’axe ; entrée depuis l’air (indice 1). Dispersion chromatique et pertes aux courbures ignorées.</li>
       <li><strong>Élargissement</strong> : Δt = t<sub>max</sub> − t<sub>min</sub> entre le rayon axial et le rayon à l’angle limite (dispersion intermodale), sans mélange de modes.</li>
-      <li><strong>Débit maximal</strong> : critère simple D<sub>max</sub> ≈ 1 / Δt (impulsions de durée T/2 ; en sortie, bits lus au centre de chaque intervalle avec un seuil à la moitié). Les critères des fibres réelles sont plus sévères ou plus souples selon le codage.</li>
+      <li><strong>Débit maximal</strong> : critère simple D<sub>max</sub> ≈ {avecIndices('frac(1|Δt)')} (impulsions de durée T/2 ; en sortie, bits lus au centre de chaque intervalle avec un seuil à la moitié). Les critères des fibres réelles sont plus sévères ou plus souples selon le codage.</li>
       <li><strong>Atténuation</strong> : A = α L avec α constante (0,25 dB/km choisi pour la simulation) ; elle ne limite pas le débit ici.</li>
       <li><strong>Défis</strong> : angle accepté à 4 % près ; débit accepté à 4 % près. Indices de 1,46 à 1,58, longueurs de 0,5 à 8 km, choisis pour la simulation.</li>
     </ul>)}</Section></div>);
@@ -229,9 +229,9 @@ export function SimulationFib() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Guidage par réflexion totale : n<sub>c</sub> &gt; n<sub>g</sub> et incidence sur la gaine supérieure à θ<sub>l</sub> = arcsin(n<sub>g</sub> / n<sub>c</sub>).</li>
+        <li>Guidage par réflexion totale : n<sub>c</sub> &gt; n<sub>g</sub> et incidence sur la gaine supérieure à θ<sub>l</sub> = arcsin({avecIndices('frac(n_g|n_c)')}).</li>
         <li>O.N. = √(n<sub>c</sub>² − n<sub>g</sub>²) = sin α<sub>max</sub> : angle d’acceptance.</li>
-        <li>Δt = L n<sub>c</sub> (n<sub>c</sub> − n<sub>g</sub>) / (c n<sub>g</sub>) ; D<sub>max</sub> ≈ 1 / Δt.</li>
+        <li>Δt = L n<sub>c</sub> {avecIndices('frac(n_c − n_g|c n_g)')} ; D<sub>max</sub> ≈ {avecIndices('frac(1|Δt)')}.</li>
       </ul>)}
     </Section>);
 

@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./capModele";
 import { SceneTache, ScenePistes } from "./CapScene";
@@ -87,52 +87,52 @@ export function SimulationCap() {
       tache: { type: 'qcm', q: 'Quel phénomène empêche de concentrer la lumière en un point ?', options: ['la diffraction par l’ouverture de l’objectif', 'la réfraction dans l’air', 'l’absorption par la piste', 'la réflexion sur le disque'], bonne: 0,
         expl: 'La lumière qui traverse l’ouverture circulaire de l’objectif se diffracte : elle donne une tache centrale entourée d’anneaux, et non un point.', indice: 'Pensez à ce qui se passe quand une onde traverse une petite ouverture.' } },
     { id: 'formule', titre: 'Le diamètre de la tache',
-      texte: <>Pour un objectif d’<strong>ouverture numérique ON</strong> et un laser de longueur d’onde <strong>λ</strong> (dans le vide), le diamètre de la tache centrale est <strong>d = 1,22 λ / ON</strong>. Le laser a ici <strong>λ = 500 nm</strong> et l’objectif a pour ouverture numérique <strong>ON = 0,6</strong>.</>,
+      texte: <>Pour un objectif d’<strong>ouverture numérique ON</strong> et un laser de longueur d’onde <strong>λ</strong> (dans le vide), le diamètre de la tache centrale est <strong>d = {avecIndices('frac(1,22 λ|ON)')}</strong>. Le laser a ici <strong>λ = 500 nm</strong> et l’objectif a pour ouverture numérique <strong>ON = 0,6</strong>.</>,
       tache: { type: 'num', q: 'Quel est le diamètre d de la tache, en µm (3 chiffres significatifs) ?', unite: 'µm', vrai: M.diametre(500, 0.6), tol: 0.03, affiche: v => nbs(v, 2), cs: 3, carnet: false,
-        calcul: () => ['d = 1,22 λ / ON = 1,22 × 500 nm / 0,6.', '≈ 1017 nm ≈ 1,02 µm.'],
+        calcul: () => ['d = frac(1,22 λ|ON) = frac(1,22 × 500 nm|0,6).', '≈ 1017 nm ≈ 1,02 µm.'],
         pieges: [[1017, 'Le résultat est en nm : convertissez en µm (1 µm = 1000 nm).'], [0.37, 'ON est au dénominateur : il faut diviser par ON, pas multiplier.']],
-        expl: 'd = 1,22 × 500 / 0,6 ≈ 1017 nm, soit environ 1,02 µm.', indice: 'Calculez 1,22 × 500 / 0,6, puis convertissez en micromètres.' } },
+        expl: 'd = frac(1,22 × 500|0,6) ≈ 1017 nm, soit environ 1,02 µm.', indice: 'Calculez frac(1,22 × 500|0,6), puis convertissez en micromètres.' } },
     { id: 'on', titre: 'Changer l’ouverture numérique',
       texte: <>Choisissez différentes valeurs de <strong>ON</strong> avec les boutons et regardez la taille de la tache dans le profil d’intensité (le laser reste le même). Comparez la largeur de la courbe pour ON = 0,4 et pour ON = 0,8.</>,
       tache: { type: 'qcm', q: 'Quand ON augmente, la tache centrale :', options: ['devient plus petite', 'devient plus grande', 'ne change pas', 'disparaît'], bonne: 0,
-        expl: 'ON est au dénominateur dans d = 1,22 λ / ON : plus ON est grande, plus la tache est petite.', indice: 'Comparez la largeur de la courbe pour ON = 0,4 et ON = 0,8.' } },
+        expl: 'ON est au dénominateur dans d = frac(1,22 λ|ON) : plus ON est grande, plus la tache est petite.', indice: 'Comparez la largeur de la courbe pour ON = 0,4 et ON = 0,8.' } },
     { id: 'lam', titre: 'Changer la longueur d’onde',
       texte: <>Gardez maintenant ON fixe et changez la <strong>longueur d’onde λ</strong> du laser (de 450 nm, bleu, à 700 nm, rouge). Observez la largeur de la tache.</>,
       tache: { type: 'qcm', q: 'Pour obtenir la plus petite tache avec le même objectif, on choisit un laser :', options: ['de longueur d’onde la plus courte', 'de longueur d’onde la plus longue', 'le plus puissant', 'le plus lumineux'], bonne: 0,
         expl: 'd est proportionnelle à λ : la plus petite tache s’obtient avec la plus courte longueur d’onde, donc le bleu.', indice: 'Comparez la largeur du profil à 450 nm et à 700 nm.' } },
     { id: 'pas', titre: 'Quelle ouverture numérique pour ces pistes ?',
       retenirTitre: 'À retenir : la tache de diffraction', retenir: <><SvgTacheCarte/><ul style={ULS}>
-        <li>Un objectif donne une <strong>tache</strong> de diamètre <strong>d = 1,22 λ / ON</strong>, pas un point.</li>
+        <li>Un objectif donne une <strong>tache</strong> de diamètre <strong>d = {avecIndices('frac(1,22 λ|ON)')}</strong>, pas un point.</li>
         <li>Tache plus petite : λ <strong>plus courte</strong> ou ON <strong>plus grande</strong>.</li></ul></>,
       texte: <>Pour lire une seule piste, il faut que la tache ne dépasse pas le <strong>pas</strong> des pistes : <strong>d ≤ pas</strong>. Les pistes sont séparées de <strong>1,6 µm</strong> et le laser a une longueur d’onde de <strong>650 nm</strong>.</>,
       tache: { type: 'num', q: 'Quelle ouverture numérique minimale faut-il (2 chiffres significatifs) ?', unite: '', vrai: 1.22 * 0.65 / 1.6, tol: 0.04, affiche: v => nbs(v, 2), cs: 2, carnet: false,
-        calcul: () => ['d ≤ pas, soit 1,22 λ / ON ≤ 1,6 µm.', 'ON ≥ 1,22 × 0,65 / 1,6 ≈ 0,50.'],
+        calcul: () => ['d ≤ pas, soit frac(1,22 λ|ON) ≤ 1,6 µm.', 'ON ≥ frac(1,22 × 0,65|1,6) ≈ 0,50.'],
         pieges: [[2.0, 'Vous avez inversé : ON = 1,22 λ / pas, avec λ et le pas dans la même unité.'], [0.41, 'Il manque le facteur 1,22.']],
-        expl: 'On veut d ≤ 1,6 µm : ON ≥ 1,22 × 0,65 / 1,6 ≈ 0,50.', indice: 'Mettez λ en µm (650 nm = 0,65 µm), puis ON = 1,22 λ / pas.' } },
+        expl: 'On veut d ≤ 1,6 µm : ON ≥ frac(1,22 × 0,65|1,6) ≈ 0,50.', indice: 'Mettez λ en µm (650 nm = 0,65 µm), puis ON = 1,22 λ / pas.' } },
     { id: 'capacite', titre: 'Plus la tache est petite, plus on stocke',
-      texte: <>Le <strong>pas</strong> des pistes et la <strong>longueur d’un bit</strong> sont de l’ordre de d. Deux supports sont lus avec des taches de diamètre différent : le support A avec <strong>d = 1,5 µm</strong>, le support B avec <strong>d = 1,0 µm</strong>. Le nombre de bits par unité de surface varie comme <strong>1 / d²</strong>.</>,
+      texte: <>Le <strong>pas</strong> des pistes et la <strong>longueur d’un bit</strong> sont de l’ordre de d. Deux supports sont lus avec des taches de diamètre différent : le support A avec <strong>d = 1,5 µm</strong>, le support B avec <strong>d = 1,0 µm</strong>. Le nombre de bits par unité de surface varie comme <strong>{avecIndices('frac(1|d²)')}</strong>.</>,
       tache: { type: 'num', q: 'Combien de fois la capacité de B est-elle supérieure à celle de A (3 chiffres significatifs) ?', unite: '', vrai: 2.25, tol: 0.03, affiche: v => nbs(v, 2), cs: 3, carnet: false,
-        calcul: () => ['Capacité ∝ 1 / d², donc CB / CA = (dA / dB)².', '(1,5 / 1,0)² = 2,25.'],
+        calcul: () => ['Capacité ∝ frac(1|d²), donc frac(CB|CA) = (frac(dA|dB))².', '(frac(1,5|1,0))² = 2,25.'],
         pieges: [[1.5, 'Il faut élever le rapport au carré : pas et longueur de bit diminuent tous les deux.'], [0.44, 'Rapport inversé : la tache de B est plus petite, donc sa capacité est plus grande.']],
-        expl: 'CB / CA = (dA / dB)² = (1,5 / 1,0)² = 2,25.', indice: 'Capacité ∝ 1 / d² : élevez dA / dB au carré.' } },
+        expl: 'frac(CB|CA) = (frac(dA|dB))² = (frac(1,5|1,0))² = 2,25.', indice: 'Capacité ∝ frac(1|d²) : élevez frac(dA|dB) au carré.' } },
     { id: 'comparer', titre: 'Comparer deux supports',
       retenirTitre: 'À retenir : pas et capacité', retenir: <><SvgCapaciteCarte/><ul style={ULS}>
         <li>Pour lire une piste à la fois : <strong>pas ≥ d</strong>.</li>
-        <li>La capacité varie comme <strong>1 / d²</strong> : d divisé par 2, capacité multipliée par 4.</li></ul></>,
+        <li>La capacité varie comme <strong>{avecIndices('frac(1|d²)')}</strong> : d divisé par 2, capacité multipliée par 4.</li></ul></>,
       texte: <>Le support <strong>A</strong> est lu avec <strong>λ = 600 nm</strong> et <strong>ON = 0,5</strong> ; le support <strong>B</strong> avec <strong>λ = 450 nm</strong> et <strong>ON = 0,7</strong>. Les deux profils sont tracés sur le même axe. Calculez les deux diamètres, puis comparez les capacités.</>,
       tache: { type: 'num', q: 'Combien de fois la capacité de B est-elle supérieure à celle de A (2 chiffres significatifs) ?', unite: '', vrai: M.capRel(600, 0.5, 450, 0.7), tol: 0.04, affiche: v => nbs(v, 1), cs: 2, carnet: false,
-        calcul: () => ['dA = 1,22 × 600 / 0,5 ≈ 1464 nm ; dB = 1,22 × 450 / 0,7 ≈ 784 nm.', '(dA / dB)² = (1,464 / 0,784)² ≈ 3,5.'],
+        calcul: () => ['dA = frac(1,22 × 600|0,5) ≈ 1464 nm ; dB = frac(1,22 × 450|0,7) ≈ 784 nm.', '(frac(dA|dB))² = (frac(1,464|0,784))² ≈ 3,5.'],
         pieges: [[1.9, 'Il faut élever le rapport des diamètres au carré.'], [0.29, 'Rapport inversé : B a la plus petite tache, donc la plus grande capacité.']],
-        expl: 'dA ≈ 1,46 µm, dB ≈ 0,78 µm : CB / CA = (dA / dB)² ≈ 3,5.', indice: 'Calculez dA et dB avec d = 1,22 λ / ON, puis (dA / dB)².' } },
+        expl: 'dA ≈ 1,46 µm, dB ≈ 0,78 µm : frac(CB|CA) = (frac(dA|dB))² ≈ 3,5.', indice: 'Calculez dA et dB avec d = frac(1,22 λ|ON), puis (frac(dA|dB))².' } },
     { id: 'leviers', titre: 'Comment augmenter la capacité ?',
       texte: <>Gardez le même laser. Avec les boutons, comparez le diamètre d pour ON = 0,4 et pour ON = 0,8 : ON est multipliée par 2.</>,
       tache: { type: 'qcm', q: 'Avec le même laser, si on double ON, la capacité du disque est multipliée par :', options: ['4', '2', '1', '8'], bonne: 0,
-        expl: 'Doubler ON divise d par 2, donc la capacité (∝ 1 / d²) est multipliée par 4.', indice: 'Que devient d quand ON double ? Puis appliquez 1 / d².' } },
+        expl: 'Doubler ON divise d par 2, donc la capacité (∝ frac(1|d²)) est multipliée par 4.', indice: 'Que devient d quand ON double ? Puis appliquez frac(1|d²).' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : augmenter la capacité', retenir: <><SvgLeviersCarte/><ul style={ULS}>
         <li>Réduire λ ou augmenter ON : <strong>d diminue</strong>.</li>
         <li>Plus la tache est petite, plus la <strong>capacité</strong> est grande.</li></ul></>,
-      texte: <>Vous savez expliquer pourquoi la lumière donne une tache de diamètre d = 1,22 λ / ON, et comment cette taille limite la capacité d’un disque. Explorez librement : essayez de réduire la tache au maximum.</>,
+      texte: <>Vous savez expliquer pourquoi la lumière donne une tache de diamètre d = {avecIndices('frac(1,22 λ|ON)')}, et comment cette taille limite la capacité d’un disque. Explorez librement : essayez de réduire la tache au maximum.</>,
       tache: null },
   ];
 
@@ -166,15 +166,15 @@ export function SimulationCap() {
       <IndiceDefi cache={false}>{diam ? 'd = 1,22 λ / ON : calculez avec λ en nm puis convertissez en µm.' : 'On veut 1,22 λ / ON ≤ d maximal, donc ON ≥ 1,22 λ / d (λ et d dans la même unité).'}</IndiceDefi>
       {boutonsDefi(defi.genre)}
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? `✓ Correct : ${diam ? `d ≈ ${nbs(d.rep, 2)} µm` : `ON ≈ ${nbs(d.rep, 2)}`}.` : `✗ ${defi.r.msg}`}</div>}
-      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{diam ? <>d = 1,22 × {d.lam} nm / {nbs(d.ON, 1)} ≈ <strong>{nbs(d.rep, 2)}{' '}µm</strong>.</> : <>ON ≥ 1,22 × {nbs(d.lam / 1000, 2)} µm / {nbs(d.dmax, 1)} µm ≈ <strong>{nbs(d.rep, 2)}</strong>.</>}</div>}
+      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{diam ? <>d = 1,22 × {d.lam} <Frac haut={<>nm</>} bas={<>{nbs(d.ON, 1)}</>} /> ≈ <strong>{nbs(d.rep, 2)}{' '}µm</strong>.</> : <>ON ≥ 1,22 × {nbs(d.lam / 1000, 2)} <Frac haut={<>µm</>} bas={<>{nbs(d.dmax, 1)}</>} /> µm ≈ <strong>{nbs(d.rep, 2)}</strong>.</>}</div>}
     </div>);
   })();
 
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Tache de diffraction</strong> : l’objectif est une ouverture circulaire éclairée par une onde plane ; la tache centrale (tache d’Airy) a pour diamètre d = 1,22 λ / ON (petits angles).</li>
+      <li><strong>Tache de diffraction</strong> : l’objectif est une ouverture circulaire éclairée par une onde plane ; la tache centrale (tache d’Airy) a pour diamètre d = 1,22 {avecIndices('frac(λ|ON)')} (petits angles).</li>
       <li><strong>Pas des pistes</strong> : pour ne lire qu’une piste à la fois, le pas doit être au moins égal à d. La longueur d’un bit est supposée de l’ordre de d.</li>
-      <li><strong>Capacité</strong> : proportionnelle au nombre de bits par unité de surface, donc à 1 / d² ; la comparaison est un rapport, sans valeur absolue en octets.</li>
+      <li><strong>Capacité</strong> : proportionnelle au nombre de bits par unité de surface, donc à {avecIndices('frac(1|d²)')} ; la comparaison est un rapport, sans valeur absolue en octets.</li>
       <li><strong>Longueur d’onde</strong> : prise dans le vide ; l’influence de l’indice du disque n’est pas traitée ici.</li>
       <li><strong>Valeurs</strong> : longueurs d’onde, ouvertures numériques et pas sont fictifs ; ils ne correspondent à aucun support réel.</li>
       <li><strong>Défis</strong> : valeur acceptée à 3 % près (4 % pour l’ouverture numérique).</li>
@@ -191,9 +191,9 @@ export function SimulationCap() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>La diffraction donne une tache de diamètre d = 1,22 λ / ON, pas un point.</li>
+        <li>La diffraction donne une tache de diamètre d = 1,22 {avecIndices('frac(λ|ON)')}, pas un point.</li>
         <li>Pour lire une piste à la fois : pas ≥ d.</li>
-        <li>Capacité ∝ 1 / d² : réduire λ ou augmenter ON augmente la capacité.</li>
+        <li>Capacité ∝ {avecIndices('frac(1|d²)')} : réduire λ ou augmenter ON augmente la capacité.</li>
       </ul>)}
     </Section>);
 

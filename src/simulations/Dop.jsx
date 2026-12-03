@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./dopModele";
 import { SceneInterf, SceneLecture } from "./DopScene";
@@ -91,11 +91,11 @@ export function SimulationDop() {
         pieges: [[100, 'Le faisceau descend puis remonte : l’aller-retour compte 2 fois p.'], [50, 'Il faut multiplier par 2 (aller-retour), pas diviser.']],
         expl: 'Le faisceau du creux fait un aller-retour supplémentaire : δ = 2p = 2 × 100 nm = 200 nm.', indice: 'Aller et retour : combien de fois la profondeur p ?' } },
     { id: 'longueur', titre: 'La longueur d’onde dans le milieu',
-      texte: <>Le laser émet une lumière de longueur d’onde <strong>λ = 600 nm dans le vide</strong>. Dans le milieu transparent du disque, d’indice <strong>n = 1,5</strong>, la lumière va moins vite : sa fréquence ne change pas, mais sa longueur d’onde <strong>diminue</strong>. On la note <strong>λm = λ / n</strong>.</>,
+      texte: <>Le laser émet une lumière de longueur d’onde <strong>λ = 600 nm dans le vide</strong>. Dans le milieu transparent du disque, d’indice <strong>n = 1,5</strong>, la lumière va moins vite : sa fréquence ne change pas, mais sa longueur d’onde <strong>diminue</strong>. On la note <strong>λm = {avecIndices('frac(λ|n)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la longueur d’onde λm dans le milieu, en nm ?', unite: 'nm', vrai: 400, tol: 0.03, affiche: v => nbs(v, 0), cs: 3, carnet: false,
-        calcul: () => ['λm = λ / n.', '600 / 1,5 = 400 nm.'],
+        calcul: () => ['λm = frac(λ|n).', 'frac(600|1,5) = 400 nm.'],
         pieges: [[600, 'C’est la longueur d’onde dans le vide : elle est plus courte dans le milieu.'], [900, 'Il faut diviser par n, pas multiplier.']],
-        expl: 'λm = λ / n = 600 / 1,5 = 400 nm.', indice: 'Divisez la longueur d’onde dans le vide par l’indice.' } },
+        expl: 'λm = frac(λ|n) = frac(600|1,5) = 400 nm.', indice: 'Divisez la longueur d’onde dans le vide par l’indice.' } },
     { id: 'constructive', titre: 'Quand les ondes sont en phase',
       texte: <>Ici λm = 400 nm. <strong>Glissez la poignée orange</strong> pour changer la profondeur p du creux et regardez les trois ondes. Quand le retard δ est égal à <strong>une longueur d’onde</strong> λm, l’onde orange est la copie exacte de l’onde bleue.</>,
       tache: { type: 'qcm', q: 'Si δ = λm, les deux ondes sont :', options: ['en phase : l’interférence est constructive', 'en opposition : l’interférence est destructive', 'de couleurs différentes', 'sans lien entre elles'], bonne: 0,
@@ -103,16 +103,16 @@ export function SimulationDop() {
     { id: 'destructive', titre: 'Quand les ondes s’opposent',
       texte: <>Maintenant, cherchez avec la poignée la profondeur pour laquelle l’onde orange est <strong>exactement inversée</strong> par rapport à l’onde bleue : quand l’une monte, l’autre descend. Lisez alors δ et λm dans les cases sous la scène.</>,
       tache: { type: 'qcm', q: 'Quand les ondes sont en opposition, δ est égal à :', options: ['une demi-longueur d’onde : λm / 2', 'une longueur d’onde : λm', 'deux longueurs d’onde : 2 λm', 'zéro'], bonne: 0,
-        expl: 'Un décalage d’une demi-longueur d’onde inverse l’onde. Les deux ondes se compensent : l’interférence est destructive et le signal est presque nul.', indice: 'Comparez la valeur de δ / λm quand les ondes sont inversées.' } },
+        expl: 'Un décalage d’une demi-longueur d’onde inverse l’onde. Les deux ondes se compensent : l’interférence est destructive et le signal est presque nul.', indice: 'Comparez la valeur de frac(δ|λm) quand les ondes sont inversées.' } },
     { id: 'profondeur', titre: 'Quelle profondeur pour le creux ?',
       retenirTitre: 'À retenir : deux faisceaux qui interfèrent', retenir: <><SvgInterfCarte/><ul style={ULS}>
         <li>Différence de chemin <strong>δ = λm</strong> : ondes en phase, interférence <strong>constructive</strong>, signal fort.</li>
-        <li><strong>δ = λm / 2</strong> : ondes en opposition, interférence <strong>destructive</strong>, signal faible.</li></ul></>,
-      texte: <>On veut une interférence <strong>destructive</strong> au bord d’un creux : il faut donc <strong>δ = 2p = λm / 2</strong>. Le laser a ici une longueur d’onde <strong>λ = 500 nm</strong> dans le vide, et le milieu a pour indice <strong>n = 1,6</strong>.</>,
+        <li><strong>δ = {avecIndices('frac(λm|2)')}</strong> : ondes en opposition, interférence <strong>destructive</strong>, signal faible.</li></ul></>,
+      texte: <>On veut une interférence <strong>destructive</strong> au bord d’un creux : il faut donc <strong>δ = 2p = {avecIndices('frac(λm|2)')}</strong>. Le laser a ici une longueur d’onde <strong>λ = 500 nm</strong> dans le vide, et le milieu a pour indice <strong>n = 1,6</strong>.</>,
       tache: { type: 'num', q: 'Quelle profondeur p donner aux creux, en nm (2 chiffres significatifs) ?', unite: 'nm', vrai: 500 / 6.4, tol: 0.04, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['λm = λ / n = 500 / 1,6 = 312,5 nm.', '2p = λm / 2, donc p = λm / 4 = 312,5 / 4 ≈ 78 nm.'],
-        pieges: [[125, 'Vous avez utilisé la longueur d’onde dans le vide : il faut λm = λ / n.'], [156, 'Il faut 2p = λm / 2, donc p = λm / 4 et non λm / 2.']],
-        expl: 'λm = 500 / 1,6 = 312,5 nm ; 2p = λm / 2 donc p = λm / 4 ≈ 78 nm.', indice: 'Commencez par λm, puis divisez par 4.' } },
+        calcul: () => ['λm = frac(λ|n) = frac(500|1,6) = 312,5 nm.', '2p = frac(λm|2), donc p = frac(λm|4) = frac(312,5|4) ≈ 78 nm.'],
+        pieges: [[125, 'Vous avez utilisé la longueur d’onde dans le vide : il faut λm = frac(λ|n).'], [156, 'Il faut 2p = frac(λm|2), donc p = frac(λm|4) et non frac(λm|2).']],
+        expl: 'λm = frac(500|1,6) = 312,5 nm ; 2p = frac(λm|2) donc p = frac(λm|4) ≈ 78 nm.', indice: 'Commencez par λm, puis divisez par 4.' } },
     { id: 'codage', titre: 'Lire des 0 et des 1',
       texte: <>Le spot avance le long de la piste. Quand il est <strong>entièrement sur un plat</strong> ou <strong>entièrement sur un creux</strong>, un seul faisceau est réfléchi : le signal est <strong>fort</strong> et on lit « 0 ». Quand il est <strong>sur un bord</strong>, les deux faisceaux interfèrent de façon destructive : le signal est <strong>faible</strong> et on lit « 1 ». (Convention de cette simulation.)</>,
       tache: { type: 'qcm', q: 'Que lit-on quand le spot passe d’un plat à un creux ?', options: ['un bit 1', 'un bit 0', 'rien', 'un bit qui dépend de la couleur'], bonne: 0,
@@ -128,8 +128,8 @@ export function SimulationDop() {
         expl: 'Il y a 4 changements de niveau entre les 7 cases (plat → creux, creux → plat, plat → creux, creux → plat) : 4 bits « 1 ».', indice: 'Comptez chaque passage d’un plat à un creux, ou d’un creux à un plat.' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : profondeur d’un creux', retenir: <><SvgProfondeurCarte/><ul style={ULS}>
-        <li>Dans le milieu, <strong>λm = λ / n</strong> ; le faisceau du creux fait un aller-retour : <strong>δ = 2p</strong>.</li>
-        <li>Interférence destructive : <strong>p = λm / 4 = λ / (4 n)</strong>.</li></ul></>,
+        <li>Dans le milieu, <strong>λm = {avecIndices('frac(λ|n)')}</strong> ; le faisceau du creux fait un aller-retour : <strong>δ = 2p</strong>.</li>
+        <li>Interférence destructive : <strong>p = {avecIndices('frac(λm|4)')} = {avecIndices('frac(λ|4 n)')}</strong>.</li></ul></>,
       texte: <>Vous savez expliquer comment des creux et des plats codent des 0 et des 1, et pourquoi la profondeur des creux est liée à la longueur d’onde dans le milieu. Explorez librement : que se passe-t-il si les creux ont une mauvaise profondeur ?</>,
       tache: null },
   ];
@@ -161,7 +161,7 @@ export function SimulationDop() {
         <div style={{ ...lbl, marginBottom: 8 }}>Un laser émet à <strong>{d.lam} nm</strong> dans le vide ; le milieu du disque a pour indice <strong>n = {nbs(d.n, 2)}</strong>. Quelle profondeur p faut-il graver pour que les deux faisceaux soient en <strong>opposition de phase</strong> au bord d’un creux ? (en nm, 2 chiffres significatifs). Vous pouvez glisser la poignée pour vérifier l’opposition des ondes.</div>
         <div ref={racineD}><StyleAnim/><SceneInterf lam={d.lam} n={d.n} p={defi.P} t={lecD.t} etroit={etroitD} onP={v => setDefi(x => ({ ...x, P: v }))} montreStatut={false} montreCote={false} aria="Coupe d’une piste : on peut changer la profondeur du creux et observer les deux ondes réfléchies et leur somme."/></div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, marginTop: 8 }}>p = <input value={defi.rep} aria-label="Profondeur p en nanomètres" inputMode="decimal" onKeyDown={e => e.key === 'Enter' && document.getElementById('dop-verif-b')?.click()} onChange={e => modifie({ rep: e.target.value })} style={{ width: 120, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : '#cbd5e1'}`, fontSize: 15 }}/> nm</label>
-        <IndiceDefi cache={false}>Calculez d’abord λm = λ / n, puis p = λm / 4 (car 2p = λm / 2).</IndiceDefi>
+        <IndiceDefi cache={false}>Calculez d’abord λm = {avecIndices('frac(λ|n)')}, puis p = {avecIndices('frac(λm|4)')} (car 2p = {avecIndices('frac(λm|2)')}).</IndiceDefi>
         {boutonsDefi(verifierA, 'prof')}
         {retour(defi.ok, `✓ Correct : p ≈ ${nbs(d.rep, 0)} nm.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>λm = {d.lam} / {nbs(d.n, 2)} ≈ {nbs(d.lam / d.n, 0)} nm ; p = λm / 4 ≈ <strong>{nbs(d.rep, 0)}{' '}nm</strong>.</div>}
@@ -186,7 +186,7 @@ export function SimulationDop() {
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Deux faisceaux de même amplitude</strong> : le spot est centré sur le bord du creux, une moitié sur le plat et l’autre au fond du creux ; lumière d’une seule couleur, incidence perpendiculaire à la piste.</li>
-      <li><strong>Différence de chemin</strong> δ = 2p (aller-retour dans le creux), mesurée dans le milieu d’indice n, où la longueur d’onde est λm = λ / n. On néglige tout déphasage supplémentaire à la réflexion.</li>
+      <li><strong>Différence de chemin</strong> δ = 2p (aller-retour dans le creux), mesurée dans le milieu d’indice n, où la longueur d’onde est λm = {avecIndices('frac(λ|n)')}. On néglige tout déphasage supplémentaire à la réflexion.</li>
       <li><strong>Codage de cette simulation</strong> : signal fort (un seul faisceau) = bit « 0 » ; signal faible au bord d’un creux (interférence destructive) = bit « 1 ». Un vrai lecteur utilise des règles de codage plus élaborées.</li>
       <li><strong>Schéma</strong> : la profondeur est dessinée très agrandie par rapport à la largeur du spot.</li>
       <li><strong>Valeurs</strong> : longueurs d’onde, indices et profondeurs sont fictifs ; ils ne correspondent à aucun disque réel.</li>
@@ -205,8 +205,8 @@ export function SimulationDop() {
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
         <li>Au bord d’un creux, deux faisceaux interfèrent : l’un réfléchi sur le plat, l’autre au fond du creux.</li>
-        <li>Différence de chemin δ = 2p ; longueur d’onde dans le milieu λm = λ / n.</li>
-        <li>Interférence destructive : 2p = λm / 2, donc p = λ / (4 n) ; signal faible = bit 1.</li>
+        <li>Différence de chemin δ = 2p ; longueur d’onde dans le milieu λm = {avecIndices('frac(λ|n)')}.</li>
+        <li>Interférence destructive : 2p = {avecIndices('frac(λm|2)')}, donc p = {avecIndices('frac(λ|4 n)')} ; signal faible = bit 1.</li>
       </ul>)}
     </Section>);
 

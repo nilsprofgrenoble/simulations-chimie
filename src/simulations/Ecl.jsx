@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./eclModele";
 import { SceneEclairage } from "./EclScene";
@@ -132,7 +132,7 @@ export function SimulationEcl() {
       retenirTitre: 'À retenir : le rayonnement utile pour l’œil', retenir: <><SvgUtileCarte/><ul style={ULS}>
         <li>L’œil n’utilise que la partie visible du rayonnement, pondérée par V(λ).</li>
         <li>Un filament peu chaud rayonne surtout de l’<strong>infrarouge</strong> : peu de lumière pour la puissance consommée.</li></ul></>,
-      texte: <>Une lampe se caractérise par son <strong>efficacité lumineuse</strong> : le flux lumineux produit par watt <strong>consommé</strong>, <strong>ηlum = φlum / Pélec</strong>, en <strong>lm·W⁻¹</strong>. Une lampe de bureau produit un flux lumineux de <strong>840 lm</strong> en consommant <strong>12 W</strong>.</>,
+      texte: <>Une lampe se caractérise par son <strong>efficacité lumineuse</strong> : le flux lumineux produit par watt <strong>consommé</strong>, <strong>ηlum = {avecIndices('frac(φlum|Pélec)')}</strong>, en <strong>lm·W⁻¹</strong>. Une lampe de bureau produit un flux lumineux de <strong>840 lm</strong> en consommant <strong>12 W</strong>.</>,
       tache: { type: 'num', q: 'Quelle est son efficacité lumineuse, en lm/W ?', unite: 'lm/W', vrai: 840 / 12, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['ηlum = frac(φlum|Pélec).', 'ηlum = frac(840 lm|12 W) = 70 lm·W⁻¹.'],
         pieges: [[12 / 840, 'Vous avez inversé le rapport : c’est le flux lumineux divisé par la puissance électrique.'], [840 * 12, 'Vous avez multiplié le flux par la puissance : il faut les diviser.']],
@@ -145,7 +145,7 @@ export function SimulationEcl() {
         expl: 'Pélec = frac(φlum|ηlum) = frac(1 200 lm|75 lm·W⁻¹) = 16 W.', indice: 'Isolez Pélec dans ηlum = frac(φlum|Pélec).' } },
     { id: 'econo', titre: 'Comparer deux technologies',
       retenirTitre: 'À retenir : l’efficacité lumineuse', retenir: <><SvgEfficaciteCarte/><ul style={ULS}>
-        <li><strong>ηlum = φlum / Pélec</strong>, en lm·W⁻¹ : le flux lumineux obtenu par watt consommé.</li>
+        <li><strong>ηlum = {avecIndices('frac(φlum|Pélec)')}</strong>, en lm·W⁻¹ : le flux lumineux obtenu par watt consommé.</li>
         <li>À flux lumineux égal, plus ηlum est grande, moins l’énergie consommée est grande.</li></ul></>,
       texte: <>Deux lampes produisent le même flux lumineux, <strong>1 200 lm</strong>. La lampe A a une efficacité lumineuse de <strong>12 lm/W</strong>, la lampe B de <strong>100 lm/W</strong>. B reste allumée pendant <strong>500 h</strong>.</>,
       tache: { type: 'num', q: 'Quelle énergie la lampe B consomme-t-elle pendant ces 500 h, en kWh ?', unite: 'kWh', vrai: 1200 / 100 * 500 / 1000, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
@@ -208,7 +208,7 @@ export function SimulationEcl() {
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : régler la puissance pour obtenir un flux lumineux</div>
         <div style={{ ...lbl, marginBottom: 8 }}>La documentation d’une lampe à {techno.nom} indique une efficacité lumineuse de <strong>{nbs(techno.eta)} lm/W</strong>. On veut obtenir un flux lumineux de <strong>{nbs(phi)} lm</strong>. Calculez la <strong>puissance électrique</strong> nécessaire, <strong>réglez-la</strong> avec le curseur, puis cliquez sur « Vérifier ».</div>
         <DefiPuiss key={defi.d.cle} d={defi.d} onVals={x => modifie({ P: x })}/>
-        <IndiceDefi cache={false}>ηlum = frac(φlum|Pélec), donc Pélec = frac(φlum|ηlum), avec φlum en lm et ηlum en lm·W⁻¹.</IndiceDefi>
+        <IndiceDefi cache={false}>ηlum = {avecIndices('frac(φlum|Pélec)')}, donc Pélec = {avecIndices('frac(φlum|ηlum)')}, avec φlum en lm et ηlum en lm·W⁻¹.</IndiceDefi>
         {boutons(verifierP, 'puissance')}
         {retour(defi.ok, `✓ Correct : ${nbs(defi.P, 1)} W donnent environ ${nbs(defi.P * techno.eta)} lm.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`Pélec = frac(φlum|ηlum) = frac(${nbs(phi)} lm|${nbs(techno.eta)} lm·W⁻¹) = `}<strong>{nbs(P, 1)} W</strong>. Votre réglage est {nbs(defi.P, 1)} W.</div>}
@@ -223,7 +223,7 @@ export function SimulationEcl() {
         <label htmlFor="ecl-saisie" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Efficacité lumineuse (lm/W)</label>
         <input id="ecl-saisie" type="text" inputMode="decimal" value={defi.saisie} onChange={e => modifie({ saisie: e.target.value })} placeholder="ex. 70" style={{ font: 'inherit', fontSize: 16, padding: '8px 10px', minHeight: 42, borderRadius: 10, border: `1px solid ${KIT.bord}`, width: '100%', boxSizing: 'border-box' }}/>
       </div>
-      <IndiceDefi cache={false}>ηlum = frac(φlum|Pélec) : repérez le flux lumineux (lm) et la puissance électrique (W). La température de couleur n’intervient pas.</IndiceDefi>
+      <IndiceDefi cache={false}>ηlum = {avecIndices('frac(φlum|Pélec)')} : repérez le flux lumineux (lm) et la puissance électrique (W). La température de couleur n’intervient pas.</IndiceDefi>
       {boutons(verifierE, 'efficacite')}
       {retour(defi.ok, `✓ Correct : ηlum ≈ ${nbs(eta, 0)} lm/W.`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`ηlum = frac(φlum|Pélec) = frac(${nbs(phi)} lm|${nbs(P, P % 1 ? 1 : 0)} W) = `}<strong>{nbs(eta, 0)} lm/W</strong>.</div>}
@@ -233,7 +233,7 @@ export function SimulationEcl() {
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Source</strong> : le filament est modélisé comme un corps noir à la température T (kelvins), tracé avec la loi de Planck (non exigible). La jauge « lumens par watt rayonné » est calculée avec la courbe V(λ) de l’œil de jour (K = 683 lm/W) : environ 15 lm/W à 2 800 K, 92 lm/W à 5 800 K, maximum d’environ 95 lm/W vers 6 600 K. C’est la limite de ce modèle de source à spectre continu et non un record pour une lampe.</li>
-      <li><strong>Puissance rayonnée et puissance consommée</strong> : la jauge ne donne que le rayonnement ; l’efficacité lumineuse d’une lampe réelle, ηlum = φlum / Pélec, est plus faible (pertes de chaleur, conversion électrique). Les photons dessinés sont une image symbolique.</li>
+      <li><strong>Puissance rayonnée et puissance consommée</strong> : la jauge ne donne que le rayonnement ; l’efficacité lumineuse d’une lampe réelle, ηlum = {avecIndices('frac(φlum|P)')}élec, est plus faible (pertes de chaleur, conversion électrique). Les photons dessinés sont une image symbolique.</li>
       <li><strong>Technologies de lampes</strong> (incandescence 12 lm/W, halogène 20, fluocompacte 60, LED 100) : ordres de grandeur annoncés pour comparer ; ils varient beaucoup d’un modèle à l’autre et ont évolué avec le temps.</li>
       <li><strong>Température de couleur</strong> : température du corps noir de couleur la plus proche ; classes usuelles, chaud (moins de 3 300 K), neutre (de 3 300 à 5 300 K), froid (plus de 5 300 K). Pour une lampe réelle (LED, fluocompacte), le spectre n’est pas celui d’un corps noir : le lien avec la loi de Wien est une approximation. La couleur affichée dépend de l’écran.</li>
       <li><strong>Calcul de l’énergie</strong> : puissance constante pendant la durée d’allumage.</li>
@@ -250,7 +250,7 @@ export function SimulationEcl() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Efficacité lumineuse : ηlum = φlum / Pélec, en lm·W⁻¹ ; à flux égal, une lampe plus efficace consomme moins.</li>
+        <li>Efficacité lumineuse : ηlum = {avecIndices('frac(φlum|P)')}élec, en lm·W⁻¹ ; à flux égal, une lampe plus efficace consomme moins.</li>
         <li>Un filament rayonne surtout de l’infrarouge : la partie utile pour l’œil est petite.</li>
         <li>La température de couleur (en K) décrit la couleur de la lumière : basse = chaude, élevée = froide.</li>
         <li>Une documentation de lampe donne le flux lumineux (lm), la puissance (W) et la température de couleur (K).</li>

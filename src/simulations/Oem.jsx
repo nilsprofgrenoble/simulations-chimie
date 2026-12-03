@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./oemModele";
 import { SceneOem } from "./OemScene";
@@ -116,7 +116,7 @@ export function SimulationOem() {
       tache: { type: 'qcm', q: 'Quel domaine est situé juste après le visible, du côté des longueurs d’onde plus courtes ?', options: ['l’infrarouge', 'les micro-ondes', 'l’ultraviolet', 'les rayons gamma'], bonne: 2,
         expl: 'Du côté des grandes longueurs d’onde, le visible est suivi de l’infrarouge ; du côté des petites, de l’ultraviolet, puis des rayons X et gamma.', indice: 'Placez le repère sur le visible, puis déplacez-le vers les longueurs d’onde plus petites.' } },
     { id: 'celerite', titre: 'Une même célérité dans le vide',
-      texte: <>Dans le vide, toutes les ondes électromagnétiques se propagent à la <strong>même célérité</strong> <strong>c ≈ 3,00×10⁸ m/s</strong>. Pour une onde de longueur d’onde λ et de fréquence f : <strong>λ = c / f</strong>. Une onde radio a une longueur d’onde de <strong>3,00 m</strong> dans le vide.</>,
+      texte: <>Dans le vide, toutes les ondes électromagnétiques se propagent à la <strong>même célérité</strong> <strong>c ≈ 3,00×10⁸ m/s</strong>. Pour une onde de longueur d’onde λ et de fréquence f : <strong>λ = {avecIndices('frac(c|f)')}</strong>. Une onde radio a une longueur d’onde de <strong>3,00 m</strong> dans le vide.</>,
       tache: { type: 'num', q: 'Quelle est sa fréquence, en MHz ?', unite: 'MHz', vrai: 100, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['f = frac(c|λ).', 'f = frac(3,00×10⁸ m/s|3,00 m) = 1,00×10⁸ Hz = 100 MHz.'],
         pieges: [[1e8, 'Vous avez gardé le résultat en Hz : il est demandé en MHz (1 MHz = 10⁶ Hz).'], [9e8, 'Vous avez multiplié c par λ : la fréquence est c divisée par λ.']],
@@ -142,7 +142,7 @@ export function SimulationOem() {
         expl: 'E = frac(3,98×10⁻¹⁹ J|1,60×10⁻¹⁹ J/eV) = 2,5 eV : c’est l’ordre de grandeur de l’énergie d’un photon visible.', indice: 'Divisez l’énergie en joules par 1,60×10⁻¹⁹ J.' } },
     { id: 'ionisant', titre: 'Rayonnement ionisant ?',
       retenirTitre: 'À retenir : le photon', retenir: <><SvgPhotonCarte/><ul style={ULS}>
-        <li><strong>E = h f = hc / λ</strong> : plus λ est petite, plus le photon est énergétique.</li>
+        <li><strong>E = h f = {avecIndices('frac(hc|λ)')}</strong> : plus λ est petite, plus le photon est énergétique.</li>
         <li>L’énergie se donne en joules ou en électronvolts (1 eV = 1,60×10⁻¹⁹ J).</li></ul></>,
       texte: <>Un rayonnement est <strong>ionisant</strong> si l’énergie de ses photons est supérieure à environ <strong>10 eV</strong> : il peut alors arracher des électrons à la matière. Déplacez le repère et regardez l’énergie des photons selon le domaine.</>,
       tache: { type: 'qcm', q: 'Lequel de ces rayonnements est ionisant ?', options: ['la lumière visible d’une lampe', 'les micro-ondes d’un four', 'les rayons X d’un appareil de radiographie', 'l’infrarouge d’un radiateur'], bonne: 2,
@@ -155,13 +155,13 @@ export function SimulationOem() {
       retenirTitre: 'À retenir : effets d’un rayonnement', retenir: <><SvgIonisantCarte/><ul style={ULS}>
         <li>Au-dessus d’environ 10 eV par photon, le rayonnement est <strong>ionisant</strong> et peut altérer les molécules du vivant.</li>
         <li>En dessous, il est non ionisant : l’absorption du rayonnement l’échauffe.</li></ul></>,
-      texte: <>Dans un milieu transparent, la lumière se propage moins vite que dans le vide. L’<strong>indice</strong> du milieu est <strong>n = c / v</strong>. Dans un verre, la lumière se propage à la célérité <strong>v = 2,00×10⁸ m/s</strong> (c = 3,00×10⁸ m/s).</>,
+      texte: <>Dans un milieu transparent, la lumière se propage moins vite que dans le vide. L’<strong>indice</strong> du milieu est <strong>n = {avecIndices('frac(c|v)')}</strong>. Dans un verre, la lumière se propage à la célérité <strong>v = 2,00×10⁸ m/s</strong> (c = 3,00×10⁸ m/s).</>,
       tache: { type: 'num', q: 'Quel est l’indice de ce verre ?', unite: '', vrai: 1.5, tol: 0.03, affiche: v => nbs(v, 2), cs: 3, carnet: false,
         calcul: () => ['n = frac(c|v).', 'n = frac(3,00×10⁸ m/s|2,00×10⁸ m/s) = 1,50.'],
-        pieges: [[2 / 3, 'Vous avez inversé le rapport : n = c / v, et n est supérieur à 1.'], [6, 'Vous avez multiplié c par v : l’indice est le rapport c / v.']],
+        pieges: [[2 / 3, 'Vous avez inversé le rapport : n = frac(c|v), et n est supérieur à 1.'], [6, 'Vous avez multiplié c par v : l’indice est le rapport frac(c|v).']],
         expl: 'n = frac(c|v) = frac(3,00×10⁸ m/s|2,00×10⁸ m/s) = 1,50. Un indice est sans unité et supérieur ou égal à 1.', indice: 'n = frac(c|v) : divisez la célérité dans le vide par celle dans le milieu.' } },
     { id: 'lambda', titre: 'Longueur d’onde dans un milieu',
-      texte: <>En entrant dans un milieu d’indice n, la longueur d’onde devient <strong>λ = λ0 / n</strong>, où λ0 est la longueur d’onde dans le vide. Une lumière de longueur d’onde <strong>λ0 = 600 nm</strong> dans le vide entre dans l’eau, d’indice <strong>n = 1,33</strong>.</>,
+      texte: <>En entrant dans un milieu d’indice n, la longueur d’onde devient <strong>λ = {avecIndices('frac(λ0|n)')}</strong>, où λ0 est la longueur d’onde dans le vide. Une lumière de longueur d’onde <strong>λ0 = 600 nm</strong> dans le vide entre dans l’eau, d’indice <strong>n = 1,33</strong>.</>,
       tache: { type: 'num', q: 'Quelle est sa longueur d’onde dans l’eau, en nm ?', unite: 'nm', vrai: 600 / 1.33, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['λ = frac(λ0|n).', 'λ = frac(600 nm|1,33) = 451 nm.'],
         pieges: [[600 * 1.33, 'Vous avez multiplié λ0 par n : la longueur d’onde diminue dans un milieu d’indice supérieur à 1.']],
@@ -172,7 +172,7 @@ export function SimulationOem() {
         expl: 'La fréquence est imposée par la source et ne change pas ; c’est la longueur d’onde qui diminue, car la célérité diminue : λ = frac(v|f).', indice: 'Comparez le rythme d’oscillation des deux points jaunes.' } },
     { id: 'bilan', titre: 'Classer par énergie',
       retenirTitre: 'À retenir : l’indice d’un milieu', retenir: <><SvgIndiceCarte/><ul style={ULS}>
-        <li><strong>n = c / v</strong> et <strong>λ = λ0 / n</strong> : célérité et longueur d’onde sont divisées par n.</li>
+        <li><strong>n = {avecIndices('frac(c|v)')}</strong> et <strong>λ = {avecIndices('frac(λ0|n)')}</strong> : célérité et longueur d’onde sont divisées par n.</li>
         <li>La <strong>fréquence</strong> ne change pas à l’entrée dans le milieu.</li></ul></>,
       texte: <>Les photons ont des énergies très différentes selon le domaine. Placez le repère successivement dans plusieurs domaines et comparez les énergies.</>,
       tache: { type: 'qcm', q: 'Quel classement des domaines par énergie croissante des photons est correct ?', options: ['rayons X, visible, infrarouge, ondes radio', 'ondes radio, infrarouge, visible, rayons X', 'ondes radio, visible, infrarouge, rayons X', 'infrarouge, ondes radio, rayons X, visible'], bonne: 1,
@@ -210,7 +210,7 @@ export function SimulationOem() {
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : régler la longueur d’onde pour obtenir un photon d’énergie donnée</div>
         <div style={{ ...lbl, marginBottom: 8 }}>On veut des photons d’énergie <strong>E = {nbs(eV, eV < 10 ? 1 : 0)}{NB}eV</strong>. Calculez la <strong>longueur d’onde dans le vide</strong> correspondante (h = 6,63×10⁻³⁴ J·s ; c = 3,00×10⁸ m/s ; 1 eV = 1,60×10⁻¹⁹ J), <strong>réglez-la</strong> avec le curseur ou le repère, puis cliquez sur « Vérifier ».</div>
         <DefiPhoton key={defi.d.cle} onVals={x => modifie({ l: x })}/>
-        <IndiceDefi cache={false}>E = frac(hc|λ), donc λ = frac(hc|E), avec E en joules (E en eV × 1,60×10⁻¹⁹) et λ en mètres.</IndiceDefi>
+        <IndiceDefi cache={false}>E = {avecIndices('frac(hc|λ)')}, donc λ = {avecIndices('frac(hc|E)')}, avec E en joules (E en eV × 1,60×10⁻¹⁹) et λ en mètres.</IndiceDefi>
         {boutons(verifierP, 'photon')}
         {retour(defi.ok, `✓ Correct : à ${M.nomEchelle(defi.l)}, les photons ont environ ${nbs(M.energieEV(defi.l), M.energieEV(defi.l) < 10 ? 1 : 0)} eV (${M.domaineDe(defi.l).nom}).`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`λ = frac(hc|E) = frac(6,63×10⁻³⁴ × 3,00×10⁸|${nbs(eV, eV < 10 ? 1 : 0)} × 1,60×10⁻¹⁹) ≈ `}<strong>{M.nomEchelle(lambda)}</strong> ({M.domaineDe(lambda).nom}). Votre réglage est {M.nomEchelle(defi.l)}.</div>}
@@ -222,7 +222,7 @@ export function SimulationOem() {
       <div style={{ ...lbl, marginBottom: 8 }}>Une lumière de longueur d’onde <strong>{l0}{NB}nm</strong> dans le vide a une longueur d’onde de <strong>{l}{NB}nm</strong> dans un milieu transparent. Calculez son indice, puis choisissez le milieu : eau (1,33), verre (1,50), saphir (1,77) ou diamant (2,42).</div>
       <DefiMilieu key={defi.d.cle} d={defi.d}/>
       <div style={{ marginTop: 8 }}><Seg label="Milieu" valeur={defi.choix ?? ''} onChange={v => modifie({ choix: v })} options={M.MILIEUX.map(m => [m.id, m.nom])}/></div>
-      <IndiceDefi cache={false}>n = frac(c|v) = frac(λ0|λ) : l’indice est le rapport de la longueur d’onde dans le vide à celle dans le milieu.</IndiceDefi>
+      <IndiceDefi cache={false}>n = {avecIndices('frac(c|v)')} = {avecIndices('frac(λ0|λ)')} : l’indice est le rapport de la longueur d’onde dans le vide à celle dans le milieu.</IndiceDefi>
       {boutons(verifierM, 'milieu')}
       {retour(defi.ok, `✓ Correct : n = ${nbs(l0 / l, 2)}, c’est ${milieu.nom === 'eau' ? 'de l’eau' : milieu.nom === 'verre' ? 'du verre' : milieu.nom === 'saphir' ? 'du saphir' : 'du diamant'}.`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`n = frac(λ0|λ) = frac(${l0} nm|${l} nm) = `}<strong>{nbs(l0 / l, 2)}</strong> : milieu <strong>{milieu.nom}</strong> (n = {nbs(milieu.n, 2)}).</div>}
@@ -250,10 +250,10 @@ export function SimulationOem() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Dans le vide, toutes les ondes électromagnétiques se propagent à c ≈ 3,00×10⁸ m/s : λ = c / f.</li>
+        <li>Dans le vide, toutes les ondes électromagnétiques se propagent à c ≈ 3,00×10⁸ m/s : λ = {avecIndices('frac(c|f)')}.</li>
         <li>On classe les ondes par longueur d’onde : radio, micro-ondes, infrarouge, visible, ultraviolet, X, gamma.</li>
-        <li>Un photon a l’énergie E = h f = hc / λ ; au-dessus d’environ 10 eV, le rayonnement est ionisant.</li>
-        <li>Dans un milieu d’indice n = c / v : λ = λ0 / n et la fréquence est inchangée.</li>
+        <li>Un photon a l’énergie E = h f = {avecIndices('frac(hc|λ)')} ; au-dessus d’environ 10 eV, le rayonnement est ionisant.</li>
+        <li>Dans un milieu d’indice n = {avecIndices('frac(c|v)')} : λ = {avecIndices('frac(λ0|n)')} et la fréquence est inchangée.</li>
       </ul>)}
     </Section>);
 

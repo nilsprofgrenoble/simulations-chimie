@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./eltModele";
 import { SceneElectro } from "./EltScene";
@@ -90,9 +90,9 @@ export function SimulationElt() {
     { id: 'volumes', titre: 'Combien de gaz ?',
       texte: <>Pour obtenir 4 e⁻ échangés, il faut former <strong>2 H₂</strong> à la cathode (2 × 2 e⁻) et <strong>1 O₂</strong> à l’anode. Le bilan est <strong>2 H₂O = 2 H₂ + O₂</strong>. À même température et même pression, des quantités égales de gaz occupent le même volume. On a recueilli <strong>30 mL</strong> de dihydrogène.</>,
       tache: { type: 'num', q: 'Quel volume de dioxygène a-t-on recueilli, en mL (2 chiffres significatifs) ?', unite: 'mL', vrai: 15, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['Bilan : n(H₂) = 2 n(O₂).', 'Même T et même P : V(O₂) = V(H₂) / 2 = 30 / 2 = 15 mL.'],
+        calcul: () => ['Bilan : n(H₂) = 2 n(O₂).', 'Même T et même P : V(O₂) = frac(V(H₂)|2) = frac(30|2) = 15 mL.'],
         pieges: [[60, 'Vous avez doublé : il se forme deux fois moins de O₂ que de H₂.'], [30, 'Il ne se forme pas autant de O₂ que de H₂ : le bilan donne 2 H₂ pour 1 O₂.']],
-        expl: 'n(H₂) = 2 n(O₂), donc V(O₂) = 30 / 2 = 15 mL.', indice: 'Combien de H₂ pour un O₂ dans le bilan 2 H₂O = 2 H₂ + O₂ ?' } },
+        expl: 'n(H₂) = 2 n(O₂), donc V(O₂) = frac(30|2) = 15 mL.', indice: 'Combien de H₂ pour un O₂ dans le bilan 2 H₂O = 2 H₂ + O₂ ?' } },
     { id: 'seuil0', titre: 'Le courant démarre-t-il toujours ?',
       texte: <>Augmentez la tension <strong>U</strong> du générateur à partir de 0, puis lancez le chronomètre : regardez l’ampèremètre et les éprouvettes. Il existe une tension <strong>minimale</strong>, appelée <strong>tension seuil</strong>, en dessous de laquelle rien ne se passe.</>,
       tache: { type: 'qcm', q: 'Quand U est inférieure à la tension seuil, l’intensité du courant est :', options: ['nulle', 'très grande', 'négative', 'égale à la tension seuil'], bonne: 0,
@@ -152,7 +152,7 @@ export function SimulationElt() {
       <div style={{ ...lbl, marginBottom: 8 }}>On électrolyse de l’eau acidifiée avec une intensité constante <strong>I = {nbs(d.I, 2)} A</strong>. On veut recueillir <strong>{d.vH2} mL</strong> de dihydrogène (volume molaire <strong>Vm = 24 L/mol</strong>, F = 96 500 C/mol). Quelle durée d’électrolyse faut-il, en minutes (3 chiffres significatifs) ?</div>
       <SceneDefi sys="eau" U={1.8}/>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, marginTop: 8 }}>Δt = <input value={defi.rep} aria-label="Durée en minutes" inputMode="decimal" onKeyDown={e => e.key === 'Enter' && document.getElementById('elt-verif')?.click()} onChange={e => modifie({ rep: e.target.value })} style={{ width: 120, padding: '5px 8px', fontSize: 15, borderRadius: 6, border: `1.5px solid ${KIT.bordure || '#cbd5e1'}` }}/> min</label>
-      <IndiceDefi cache={false}>n(H₂) = V / Vm (V en L) ; 2 H⁺ + 2 e⁻ = H₂ donne n(e⁻) = 2 n(H₂) ; Q = n(e⁻) × F ; Δt = Q / I (en s, puis en min).</IndiceDefi>
+      <IndiceDefi cache={false}>n(H₂) = {avecIndices('frac(V|Vm)')} (V en L) ; 2 H⁺ + 2 e⁻ = H₂ donne n(e⁻) = 2 n(H₂) ; Q = n(e⁻) × F ; Δt = {avecIndices('frac(Q|I)')} (en s, puis en min).</IndiceDefi>
       {boutonsDefi('duree')}
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? `✓ Correct : Δt ≈ ${nbs(d.rep, 1)} min.` : `✗ ${defi.r.msg}`}</div>}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>n(H₂) = {nbs(d.vH2 / 24, 2)} mmol ; n(e⁻) = {nbs(d.vH2 / 12, 2)} mmol ; Q = {nbs(d.vH2 / 12 * 96.5, 0)} C ; Δt = Q / I ≈ <strong>{nbs(d.rep, 1)}{' '}min</strong>.</div>}
@@ -169,7 +169,7 @@ export function SimulationElt() {
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? `✓ Correct : ${seuil ? `U seuil ≈ ${nbs(d.rep, 2)} V` : `n(O₂) ≈ ${(d.rep * 1000).toFixed(2).replace('.', ',')} × 10⁻³ mol`}.` : `✗ ${defi.r.msg}`}</div>}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{seuil
         ? <>U seuil = 1,23 − {nbs(M.SYSTEMES[d.id].E, 2)} = <strong>{nbs(d.rep, 2)}{' '}V</strong>.</>
-        : <>V(O₂) = {d.vH2} / 2 = {nbs(d.vH2 / 2, 1)} mL = {nbs(d.vH2 / 2000, 4)} L ; n = {nbs(d.vH2 / 2000, 4)} / {d.Vm} ≈ <strong>{(d.rep * 1000).toFixed(2).replace('.', ',')} × 10⁻³ mol</strong>.</>}</div>}
+        : <>V(O₂) = <Frac haut={<>{d.vH2}</>} bas={<>2</>} /> = {nbs(d.vH2 / 2, 1)} mL = {nbs(d.vH2 / 2000, 4)} L ; n = {nbs(d.vH2 / 2000, 4)} / {d.Vm} ≈ <strong>{(d.rep * 1000).toFixed(2).replace('.', ',')} × 10⁻³ mol</strong>.</>}</div>}
     </div>);
   })();
 
@@ -177,7 +177,7 @@ export function SimulationElt() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Électrodes inertes</strong> : elles ne participent pas à la réaction ; à l’anode, c’est toujours l’eau qui est oxydée en O₂ (les autres oxydations possibles ne sont pas traitées).</li>
       <li><strong>Tension seuil idéale</strong> : U seuil = E(anode) − E(cathode) avec les potentiels standard à 25 °C. En pratique, les <strong>surtensions</strong> aux électrodes (cinétique lente de certaines réactions, notamment O₂) rendent la tension minimale réelle plus élevée ; elles sont ignorées ici.</li>
-      <li><strong>Intensité et temps</strong> : I = (U − U seuil) / R, avec une résistance de cellule R = 5 Ω fictive, I = 0 sous le seuil ; la quantité formée est Q = I × Δt, n(e⁻) = Q / F (F = 96 500 C/mol). Le chronomètre est accéléré (1 s à l’écran = 2 min) ; en réalité la courbe I(U) dépend aussi des surtensions, que le modèle ignore.</li>
+      <li><strong>Intensité et temps</strong> : I = (U − U seuil) / R, avec une résistance de cellule R = 5 Ω fictive, I = 0 sous le seuil ; la quantité formée est Q = I × Δt, n(e⁻) = {avecIndices('frac(Q|F)')} (F = 96 500 C/mol). Le chronomètre est accéléré (1 s à l’écran = 2 min) ; en réalité la courbe I(U) dépend aussi des surtensions, que le modèle ignore.</li>
       <li><strong>Gaz</strong> : même température et même pression pour H₂ et O₂, volume molaire Vm = 24 L/mol (valeur à 20 °C, 1 atm environ) ; gaz non dissous, rendement faradique de 100 %.</li>
       <li><strong>Solutions</strong> : concentrations standard supposées (activités égales à 1) ; solutions et valeurs choisies pour la simulation.</li>
       <li><strong>Défis</strong> : valeur acceptée à 3 % près.</li>

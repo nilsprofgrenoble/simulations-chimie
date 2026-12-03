@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./polModele";
 import { ScenePol } from "./PolScene";
@@ -125,9 +125,9 @@ export function SimulationPol() {
     { id: 'malus', titre: '★ Pour aller plus loin : combien de lumière passe ?',
       texte: <><strong>Pour aller plus loin (hors programme).</strong> Entre 0° et 90°, l’intensité transmise suit la <strong>loi de Malus</strong> : <strong>I = I₀ cos² φ</strong>, avec φ l’angle entre la direction de polarisation et l’axe de l’analyseur. Faites glisser l’analyseur : plus φ est grand, plus l’écran s’assombrit. Calculez avec votre calculatrice en degrés (pour φ = 0° on trouve 100 %, pour φ = 90° on trouve 0 %).</>,
       tache: { type: 'num', q: 'Pour φ = 30°, quel pourcentage de I₀ est transmis ? (2 chiffres significatifs)', unite: '%', vrai: 100 * Math.cos(Math.PI / 6) ** 2, tol: 0.04, affiche: v => nbs(v, 0), cs: 2, carnet: false,
-        calcul: () => ['I / I₀ = cos² 30° = (0,866)².', 'I / I₀ = 0,75 soit 75 %.'],
-        pieges: [[25, 'Vous avez pris sin² : la loi est en cos² φ.'], [87, 'Il manque le carré : I / I₀ = cos² φ.']],
-        expl: 'I / I₀ = cos² 30° = 0,75 : 75 % de la lumière est transmise.', indice: 'Calculez cos 30°, puis élevez-le au carré.' } },
+        calcul: () => ['frac(I|I₀) = cos² 30° = (0,866)².', 'frac(I|I₀) = 0,75 soit 75 %.'],
+        pieges: [[25, 'Vous avez pris sin² : la loi est en cos² φ.'], [87, 'Il manque le carré : frac(I|I₀) = cos² φ.']],
+        expl: 'frac(I|I₀) = cos² 30° = 0,75 : 75 % de la lumière est transmise.', indice: 'Calculez cos 30°, puis élevez-le au carré.' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: '★ Pour aller plus loin : la loi de Malus', retenir: <><SvgMalusCarte/><ul style={ULS}>
         <li>Hors programme : <strong>I = I₀ cos² φ</strong> pour une lumière déjà polarisée.</li>
@@ -176,7 +176,7 @@ export function SimulationPol() {
       <div style={{ ...lbl, marginBottom: 8 }}>Une lumière polarisée à <strong>{d.th}°</strong> arrive sur un analyseur dont l’axe est à <strong>{d.A}°</strong>. Quel pourcentage de la lumière traverse l’analyseur ? (loi de Malus I = I₀ cos² φ, hors programme ; 2 chiffres significatifs)</div>
       <div ref={racineD}><StyleAnim/><ScenePol naturelle={false} thetaS={d.th} polariseur={false} angleP={0} analyseur angleA={d.A} t={lecD.t} etroit={etroitD} montreStatut={false} aria="Une lumière polarisée arrive sur un analyseur dont l’axe fait un angle avec sa direction de polarisation."/></div>
       {champ('I / I₀', '%')}
-      <IndiceDefi cache={false}>φ = angle entre la polarisation et l’axe de l’analyseur ; I / I₀ = cos² φ (calculatrice en degrés).</IndiceDefi>
+      <IndiceDefi cache={false}>φ = angle entre la polarisation et l’axe de l’analyseur ; {avecIndices('frac(I|I₀)')} = cos² φ (calculatrice en degrés).</IndiceDefi>
       {boutonsDefi(verifierB, 'malus')}
       {retour(defi.ok, `✓ Correct : ≈ ${nbs(d.I, 0)} %.`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>φ = {d.A} − {d.th} = {d.phi}° ; I / I₀ = cos² {d.phi}° = <strong>{nbs(d.I, 0)} %</strong>.</div>}

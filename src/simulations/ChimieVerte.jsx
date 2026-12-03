@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, FormuleEnLigne, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./chimieVerteModele";
 import { SceneBilanMasse } from "./ChimieVerteScene";
@@ -83,13 +83,13 @@ export function SimulationChimieVerte() {
       tache: { type: 'num', q: 'Quelle est l’utilisation atomique de l’estérification directe, en % (3 chiffres significatifs) ?', unite: '%', vrai: UA_AC, tol: 0.03, affiche: v => nbs(v, 1), cs: 3, carnet: false,
         calcul: () => ['Réactifs : 88,11 + 46,07 = 134,18 g/mol (l’eau est un sous-produit : elle ne compte pas).', 'UA = frac(116,16|134,18) × 100 ≈ 86,6 %.'],
         pieges: [[116.16 / (134.18 + 18.02) * 100, 'Au dénominateur, ne comptez que les réactifs, pas l’eau formée.'], [134.18 / 116.16 * 100, 'Le rapport est inversé : UA = M(produit) / somme des M(réactifs), et ne dépasse pas 100 %.'], [116.16 / 134.18, 'Exprimez UA en pourcentage : multipliez le rapport par 100.']],
-        expl: 'UA = 116,16 / (88,11 + 46,07) × 100 ≈ 86,6 % : environ 13 % de la masse des réactifs finit dans l’eau.', indice: 'Divisez la masse molaire de l’ester par la somme des masses molaires des deux réactifs, puis multipliez par 100.' } },
+        expl: 'UA = frac(116,16|88,11 + 46,07) × 100 ≈ 86,6 % : environ 13 % de la masse des réactifs finit dans l’eau.', indice: 'Divisez la masse molaire de l’ester par la somme des masses molaires des deux réactifs, puis multipliez par 100.' } },
     { id: 'compare', titre: 'Une autre voie vers le même ester', retenirTitre: 'À retenir : l’utilisation atomique', retenir: <><SvgUACarte/><ul style={ULS}><li>UA se lit sur l’<strong>équation ajustée</strong> : elle ne dépend pas du rendement.</li><li>UA est inférieure ou égale à 100 % ; 100 % si aucun sous-produit.</li></ul></>,
       texte: <>On peut fabriquer le même ester à partir de l’éthanol et de l’<strong>anhydride butanoïque</strong>, plus réactif : l’équation donne l’ester et un autre produit, l’acide butanoïque (88,11 g/mol). Données : M(anhydride butanoïque) = <strong>158,20 g/mol</strong> ; M(éthanol) = <strong>46,07 g/mol</strong> ; M(ester) = <strong>116,16 g/mol</strong> (coefficients tous égaux à 1).</>,
       tache: { type: 'num', q: 'Quelle est l’utilisation atomique de cette voie, en % (3 chiffres significatifs) ?', unite: '%', vrai: UA_AN, tol: 0.03, affiche: v => nbs(v, 1), cs: 3, carnet: false,
         calcul: () => ['Réactifs : 158,20 + 46,07 = 204,27 g/mol.', 'UA = frac(116,16|204,27) × 100 ≈ 56,9 %.'],
         pieges: [[116.16 / (204.27 + 88.11) * 100, 'L’acide butanoïque est un sous-produit : il ne compte pas dans la somme des réactifs.'], [204.27 / 116.16 * 100, 'Le rapport est inversé : UA ne dépasse pas 100 %.'], [UA_AC, 'Vous avez gardé les réactifs de la première voie : ici l’anhydride remplace l’acide.']],
-        expl: 'UA = 116,16 / 204,27 × 100 ≈ 56,9 % : beaucoup moins bonne que 86,6 %. Pour le même ester, près de la moitié de la masse des réactifs est perdue en sous-produit.', indice: 'Même démarche : M(ester) divisée par M(anhydride) + M(éthanol).' } },
+        expl: 'UA = frac(116,16|204,27) × 100 ≈ 56,9 % : beaucoup moins bonne que 86,6 %. Pour le même ester, près de la moitié de la masse des réactifs est perdue en sous-produit.', indice: 'Même démarche : M(ester) divisée par M(anhydride) + M(éthanol).' } },
     { id: 'ua-rend', titre: 'Et le rendement ?',
       texte: <>La scène affiche maintenant deux jauges. <strong>UA</strong> se lit sur l’équation. Le <strong>rendement R</strong> compare la masse obtenue à la masse théorique. Un nouveau curseur règle R : faites-le varier de 100 % à 60 %. Des billes jaunes, la matière perdue faute de rendement, apparaissent ; les billes orange, elles, sont toujours fixées par l’équation.</>,
       tache: { type: 'qcm', q: 'Quand le rendement R diminue, que devient l’utilisation atomique UA de cette voie ?', options: ['elle ne change pas', 'elle diminue comme R', 'elle augmente', 'elle devient nulle'], bonne: 0,
@@ -168,7 +168,7 @@ export function SimulationChimieVerte() {
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Utilisation atomique</strong> : UA = M(produit voulu) / somme des M(réactifs) × 100, avec les coefficients de l’équation ajustée ; catalyseurs et solvants n’y figurent pas. Les masses molaires sont arrondies à 0,01 g/mol.</li>
-      <li><strong>Bilan de masse de la scène</strong> : on suppose que, pour un rendement R, la masse de réactifs engagée est celle d’une réaction totale divisée par R ; la matière non transformée ou perdue est représentée par les billes jaunes et n’est pas détaillée. Pour 10 g de produit voulu : m(réactifs) = 10 × somme des M / M(produit) / R.</li>
+      <li><strong>Bilan de masse de la scène</strong> : on suppose que, pour un rendement R, la masse de réactifs engagée est celle d’une réaction totale divisée par R ; la matière non transformée ou perdue est représentée par les billes jaunes et n’est pas détaillée. Pour 10 g de produit voulu : m(réactifs) = {avecIndices('frac(10 × somme des M|M(produit) × R)')}.</li>
       <li><strong>Rendements typiques</strong> : les valeurs proposées en exploration (estérification directe 67 %, chlorure d’acyle 90 %, anhydride 85 %, hydrogénation 95 %, déshydratation 80 %) sont des ordres de grandeur indicatifs, pas des mesures ; le rendement réel dépend des conditions. 67 % correspond à la limite d’équilibre de l’estérification d’un alcool primaire avec des proportions équimolaires.</li>
       <li><strong>Déchets</strong> : on appelle ici « déchets » tout ce qui n’est pas le produit voulu (sous-produits et pertes). Un sous-produit sans danger (l’eau) reste compté dans UA ; UA ne mesure pas la toxicité.</li>
       <li><strong>Un bon procédé</strong> se juge sur l’ensemble des principes (énergie, solvant, matières premières, sécurité) : UA est un critère parmi d’autres.</li>
@@ -187,7 +187,7 @@ export function SimulationChimieVerte() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>UA = frac(M(produit voulu)|somme des M(réactifs)) × 100, lue sur l’équation ajustée.</li>
+        <li>UA = {avecIndices('frac(M(produit voulu)|somme des M(réactifs))')} × 100, lue sur l’équation ajustée.</li>
         <li>R = m obtenue / m théorique × 100 : se mesure en pesant, indépendante de UA.</li>
         <li>Addition : UA = 100 %. Substitution et élimination : UA &lt; 100 %.</li>
         <li>Un bon procédé cumule UA et R élevés, peu d’énergie, un solvant peu polluant, des matières renouvelables.</li>

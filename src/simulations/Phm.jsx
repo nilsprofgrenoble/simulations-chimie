@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./phmModele";
 import { ScenePhotometrie } from "./PhmScene";
@@ -125,9 +125,9 @@ export function SimulationPhm() {
 
   const ETAPES = [
     { id: 'energ', titre: 'Flux et éclairement énergétiques',
-      texte: <>Une lampe envoie un <strong>flux énergétique φén</strong> (la puissance qu’elle apporte), en <strong>watts</strong>, sur une surface d’aire S. L’<strong>éclairement énergétique</strong> est la puissance reçue par mètre carré : <strong>Eén = φén / S</strong>, en W·m⁻². Le curseur règle la surface.</>,
+      texte: <>Une lampe envoie un <strong>flux énergétique φén</strong> (la puissance qu’elle apporte), en <strong>watts</strong>, sur une surface d’aire S. L’<strong>éclairement énergétique</strong> est la puissance reçue par mètre carré : <strong>Eén = {avecIndices('frac(φén|S)')}</strong>, en W·m⁻². Le curseur règle la surface.</>,
       tache: { type: 'qcm', q: 'Le flux énergétique reste le même, mais la surface éclairée double. Que devient l’éclairement énergétique ?', options: ['il double', 'il est divisé par 2', 'il ne change pas', 'il est multiplié par 4'], bonne: 1,
-        expl: 'Eén = φén / S : à flux constant, une surface deux fois plus grande reçoit deux fois moins de puissance par mètre carré.', indice: 'Eén = φén / S : que devient une fraction quand son dénominateur double ?' } },
+        expl: 'Eén = frac(φén|S) : à flux constant, une surface deux fois plus grande reçoit deux fois moins de puissance par mètre carré.', indice: 'Eén = frac(φén|S) : que devient une fraction quand son dénominateur double ?' } },
     { id: 'energcalc', titre: 'Calculer un éclairement énergétique',
       texte: <>Une lampe verte envoie un flux énergétique <strong>φén = 3,0 W</strong> sur une surface <strong>S = 0,40 m²</strong>, perpendiculaire au faisceau.</>,
       tache: { type: 'num', q: 'Quel est l’éclairement énergétique Eén, en W·m⁻² ?', unite: 'W/m²', vrai: 3 / 0.4, tol: 0.03, affiche: v => nbs(v, 1), cs: 2, carnet: false,
@@ -165,7 +165,7 @@ export function SimulationPhm() {
       retenirTitre: 'À retenir : le flux lumineux', retenir: <><SvgFluxLumineuxCarte/><ul style={ULS}>
         <li>Le flux lumineux <strong>φlum = φén × K × V(λ)</strong> s’exprime en lumens.</li>
         <li>K = 683 lm/W de jour, 1 700 lm/W de nuit ; V(λ) se lit sur la courbe.</li></ul></>,
-      texte: <>L’<strong>éclairement lumineux</strong> est le flux lumineux reçu par mètre carré : <strong>Elum = φlum / S</strong>, en <strong>lux</strong> (1 lux = 1 lm·m⁻²). Une lampe envoie un flux lumineux <strong>φlum = 240 lm</strong> sur une surface <strong>S = 0,30 m²</strong>.</>,
+      texte: <>L’<strong>éclairement lumineux</strong> est le flux lumineux reçu par mètre carré : <strong>Elum = {avecIndices('frac(φlum|S)')}</strong>, en <strong>lux</strong> (1 lux = 1 lm·m⁻²). Une lampe envoie un flux lumineux <strong>φlum = 240 lm</strong> sur une surface <strong>S = 0,30 m²</strong>.</>,
       tache: { type: 'num', q: 'Quel est l’éclairement lumineux Elum, en lux ?', unite: 'lux', vrai: 240 / 0.3, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['Elum = frac(φlum|S).', 'Elum = frac(240 lm|0,30 m²) = 8,0×10² lx.'],
         pieges: [[240 * 0.3, 'Vous avez multiplié le flux par la surface : l’éclairement est le flux divisé par la surface.'], [240 / 683 / 0.3, 'Vous avez divisé par K : φlum est déjà un flux lumineux en lumens, K n’intervient plus.']],
@@ -177,7 +177,7 @@ export function SimulationPhm() {
     { id: 'bilan', titre: 'Égaler deux éclairements',
       texte: <>Deux lampes de couleurs différentes (A à 555 nm, B à 620 nm) éclairent chacune une surface identique. À puissance égale, la B paraît plus sombre. Vous pouvez augmenter la puissance de B avec le curseur.</>,
       tache: { type: 'qcm', q: 'Pour que les deux surfaces aient le même éclairement lumineux, que faut-il que les lampes aient en commun ?', options: ['la même puissance émise', 'la même longueur d’onde', 'le même flux lumineux', 'la même couleur'], bonne: 2,
-        expl: 'Le même flux lumineux (même φlum), donc la lampe la moins bien vue par l’œil, ici B, doit avoir un flux énergétique plus grand.', indice: 'L’éclairement lumineux est Elum = φlum / S : de quelle grandeur doivent-elles être égales pour une même surface S ?' } },
+        expl: 'Le même flux lumineux (même φlum), donc la lampe la moins bien vue par l’œil, ici B, doit avoir un flux énergétique plus grand.', indice: 'L’éclairement lumineux est Elum = frac(φlum|S) : de quelle grandeur doivent-elles être égales pour une même surface S ?' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : énergétique ou photométrique', retenir: <><SvgGrandeursCarte/><ul style={ULS}>
         <li><strong>Énergétiques</strong> (W, W·m⁻²) : sans l’œil ; <strong>photométriques</strong> (lm, lux) : avec la sensibilité de l’œil.</li>
@@ -215,7 +215,7 @@ export function SimulationPhm() {
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : égaler l’éclairement lumineux de deux lampes</div>
         <div style={{ ...lbl, marginBottom: 8 }}>La lampe A ({nbs(lA)} nm) a un flux énergétique de <strong>{nbs(pA, 1)} W</strong>. Réglez le <strong>flux énergétique de la lampe B</strong> ({nbs(lB)} nm) pour que les deux surfaces aient le <strong>même éclairement lumineux</strong> (de jour), puis cliquez sur « Vérifier ». Lisez V(λ) pour les deux longueurs d’onde sur la courbe.</div>
         <DefiEgaler key={defi.d.cle} d={defi.d} onVals={x => modifie({ pB: x })}/>
-        <IndiceDefi cache={false}>Les deux flux lumineux doivent être égaux : φén,A × K × V(λA) = φén,B × K × V(λB). K se simplifie : φén,B = φén,A × frac(V(λA)|V(λB)).</IndiceDefi>
+        <IndiceDefi cache={false}>Les deux flux lumineux doivent être égaux : φén,A × K × V(λA) = φén,B × K × V(λB). K se simplifie : φén,B = φén,A × {avecIndices('frac(V(λA)|V(λB))')}.</IndiceDefi>
         {boutons(verifierE, 'egaler')}
         {retour(defi.ok, `✓ Correct : avec ${nbs(defi.pB, 2)} W, les deux surfaces ont le même éclairement lumineux.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`On veut φlum,A = φlum,B, donc φén,B = φén,A × frac(V(${nbs(lA)} nm)|V(${nbs(lB)} nm)) = ${nbs(pA, 1)} × frac(${nbs(M.V(lA), 2)}|${nbs(M.V(lB), 2)}) = `}<strong>{nbs(pB, 2)} W</strong>. Votre réglage est {nbs(defi.pB, 2)} W.</div>}
@@ -263,7 +263,7 @@ export function SimulationPhm() {
         <li>Grandeurs énergétiques : flux en W, éclairement en W·m⁻² ; elles ne dépendent pas de l’œil.</li>
         <li>Grandeurs photométriques : flux en lm, éclairement en lux ; elles tiennent compte de la sensibilité de l’œil.</li>
         <li>φlum = φén × K × V(λ), avec K = 683 lm/W de jour et 1 700 lm/W de nuit.</li>
-        <li>L’éclairement est le flux divisé par la surface : Elum = φlum / S, Eén = φén / S.</li>
+        <li>L’éclairement est le flux divisé par la surface : Elum = {avecIndices('frac(φlum|S)')}, Eén = φé{avecIndices('frac(n|S)')}.</li>
         <li>Un rayonnement invisible peut apporter beaucoup d’énergie mais avoir un flux lumineux nul.</li>
       </ul>)}
     </Section>);

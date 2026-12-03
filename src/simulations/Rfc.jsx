@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./rfcModele";
 import { SceneRfc } from "./RfcScene";
@@ -144,46 +144,46 @@ export function SimulationRfc() {
       texte: <>On mesure l’indice de solutions de chlorure de sodium de concentration connue, à 20 °C : <strong>{tabEt}</strong>. Les points s’alignent sur une droite <strong>n = a·c + b</strong>, où b = <strong>{nbs(M.B, 4)}</strong> est l’indice de l’eau pure. La pente a se calcule avec deux points éloignés : <strong>20 g/L</strong> et <strong>100 g/L</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la pente a de la droite d’étalonnage, en 10⁻⁴ L/g ? (3 chiffres significatifs)', unite: '10⁻⁴ L/g', vrai: A4, tol: 0.02, affiche: v => nbs(v, 2), cs: 3, carnet: false,
         calcul: () => ['a = frac(n₂ − n₁|c₂ − c₁) avec les deux points choisis.', `a = frac(${nbs(M.ETALONS[5].n, 4)} − ${nbs(M.ETALONS[1].n, 4)}|100 − 20) = ${nbs(A4, 2)} × 10⁻⁴ L/g.`],
-        pieges: [[1 / A4, 'Vous avez inversé le quotient : la pente est Δn / Δc, pas Δc / Δn.'], [(M.ETALONS[5].n - M.ETALONS[1].n) / 100 * 1e4, 'Vous avez divisé par 100 au lieu de l’écart de concentration, 100 − 20 = 80.']],
+        pieges: [[1 / A4, 'Vous avez inversé le quotient : la pente est frac(Δn|Δc), pas frac(Δc|Δn).'], [(M.ETALONS[5].n - M.ETALONS[1].n) / 100 * 1e4, 'Vous avez divisé par 100 au lieu de l’écart de concentration, 100 − 20 = 80.']],
         expl: `a = frac(${nbs(M.ETALONS[5].n, 4)} − ${nbs(M.ETALONS[1].n, 4)}|100 − 20) = ${nbs(A4, 2)} × 10⁻⁴ L/g.`, indice: 'a = frac(Δn|Δc) : écart d’indice entre les deux étalons divisé par l’écart de concentration.' } },
     { id: 'conc', titre: 'Déduire la concentration',
-      texte: <>Un échantillon de concentration inconnue donne, avec la limite sur le réticule, <strong>n = {nbs(N_ECH, 4)}</strong>. Il suffit d’inverser la droite d’étalonnage : <strong>c = frac(n − b|a)</strong>, avec b = {nbs(M.B, 4)} et a = {nbs(A4, 2)} × 10⁻⁴ L/g.</>,
+      texte: <>Un échantillon de concentration inconnue donne, avec la limite sur le réticule, <strong>n = {nbs(N_ECH, 4)}</strong>. Il suffit d’inverser la droite d’étalonnage : <strong>c = {avecIndices('frac(n − b|a)')}</strong>, avec b = {nbs(M.B, 4)} et a = {nbs(A4, 2)} × 10⁻⁴ L/g.</>,
       tache: { type: 'num', q: 'Quelle est la concentration c de l’échantillon, en g/L ? (3 chiffres significatifs)', unite: 'g/L', vrai: C_ECH, tol: 0.02, affiche: v => nbs(v, 1), cs: 3, carnet: false,
         calcul: () => ['c = frac(n − b|a).', `c = frac(${nbs(N_ECH, 4)} − ${nbs(M.B, 4)}|${nbs(A4, 2)} × 10⁻⁴) = ${nbs(C_ECH, 1)} g/L.`],
         pieges: [[N_ECH / M.A, 'Vous avez oublié de retrancher b : la droite ne passe pas par l’origine.'], [(N_ECH - M.B) * M.A, 'Vous avez multiplié par la pente : il faut diviser n − b par a.']],
         expl: `c = frac(${nbs(N_ECH, 4)} − ${nbs(M.B, 4)}|${nbs(A4, 2)} × 10⁻⁴) = ${nbs(C_ECH, 1)} g/L.`, indice: 'Retranchez l’indice de l’eau pure, puis divisez par la pente (en L/g).' } },
     { id: 'typeb', titre: 'Incertitude de lecture sur n',
       retenirTitre: 'À retenir : étalonnage et dosage', retenir: <><SvgEtalonnageCarte/><ul style={ULS}>
-        <li>Les solutions étalons donnent une droite <strong>n = a·c + b</strong> ; on en déduit <strong>c = (n − b) / a</strong>.</li>
+        <li>Les solutions étalons donnent une droite <strong>n = a·c + b</strong> ; on en déduit <strong>c = {avecIndices('frac(n − b|a)')}</strong>.</li>
         <li>La relation n’est <strong>validée que dans la gamme étalonnée</strong>.</li></ul></>,
-      texte: <>L’échelle est graduée tous les <strong>0,0005</strong>. On lit n à une <strong>demi-graduation</strong> près : a_lecture = <strong>0,00025</strong> (loi rectangulaire, incertitude de <strong>type B</strong>) : <strong>u(n) = frac(a_lecture|√3)</strong>.</>,
+      texte: <>L’échelle est graduée tous les <strong>0,0005</strong>. On lit n à une <strong>demi-graduation</strong> près : a_lecture = <strong>0,00025</strong> (loi rectangulaire, incertitude de <strong>type B</strong>) : <strong>u(n) = {avecIndices('frac(a_lecture|√3)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u(n) sur la lecture, en 10⁻⁴ ? (2 chiffres significatifs)', unite: '10⁻⁴', vrai: UB * 1e4, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['u(n) = frac(demi-graduation|√3) avec demi-graduation = 0,00025.', `u(n) = frac(0,00025|1,732) = ${nbs(UB * 1e4, 2)} × 10⁻⁴.`],
         pieges: [[2.5, 'C’est la demi-graduation seule (2,5 × 10⁻⁴) : il faut la diviser par √3.'], [5 / Math.sqrt(3), 'Vous avez pris la graduation entière 0,0005 : la demi-graduation vaut 0,00025.']],
         expl: `u(n) = frac(0,00025|√3) = ${nbs(UB * 1e4, 2)} × 10⁻⁴.`, indice: 'La demi-graduation vaut 0,00025 ; on la divise par √3 (loi rectangulaire).' } },
     { id: 'uc', titre: 'Propager jusqu’à la concentration',
-      texte: <>La concentration se déduit de n par <strong>c = frac(n − b|a)</strong> : une erreur sur n se transmet divisée par la pente. Donc <strong>u(c) = frac(u(n)|a)</strong>, avec u(n) = {nbs(UB * 1e4, 2)} × 10⁻⁴ et a = {nbs(A4, 2)} × 10⁻⁴ L/g.</>,
+      texte: <>La concentration se déduit de n par <strong>c = {avecIndices('frac(n − b|a)')}</strong> : une erreur sur n se transmet divisée par la pente. Donc <strong>u(c) = {avecIndices('frac(u(n)|a)')}</strong>, avec u(n) = {nbs(UB * 1e4, 2)} × 10⁻⁴ et a = {nbs(A4, 2)} × 10⁻⁴ L/g.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u(c), en g/L ? (2 chiffres significatifs)', unite: 'g/L', vrai: UC_B, tol: 0.04, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['u(c) = frac(u(n)|a).', `u(c) = frac(${nbs(UB * 1e4, 2)} × 10⁻⁴|${nbs(A4, 2)} × 10⁻⁴) = ${nbs(UC_B, 2)} g/L.`],
         pieges: [[UB * M.A, 'Vous avez multiplié u(n) par a : l’incertitude sur c est u(n) divisée par a.'], [UB * 1e4, 'Vous avez gardé le nombre 1,44 (en 10⁻⁴) sans diviser par la pente.']],
         expl: `u(c) = frac(${nbs(UB * 1e4, 2)} × 10⁻⁴|${nbs(A4, 2)} × 10⁻⁴) = ${nbs(UC_B, 2)} g/L.`, indice: 'Les deux nombres sont en 10⁻⁴ : leur quotient donne directement u(c) en g/L.' } },
     { id: 'repet', titre: 'Répéter la mesure : type A',
-      texte: <>On dépose cinq fois le même échantillon et on lit n : <strong>{SERIE.map(x => nbs(x, 4)).join(' ; ')}</strong>. La moyenne est <strong>{nbs(MOY, 4)}</strong>, l’écart-type expérimental <strong>s = {nbs(S * 1e4, 2)} × 10⁻⁴</strong>. L’incertitude-type de la moyenne (<strong>type A</strong>) est <strong>u_A = frac(s|√N)</strong>, avec N = 5.</>,
+      texte: <>On dépose cinq fois le même échantillon et on lit n : <strong>{SERIE.map(x => nbs(x, 4)).join(' ; ')}</strong>. La moyenne est <strong>{nbs(MOY, 4)}</strong>, l’écart-type expérimental <strong>s = {nbs(S * 1e4, 2)} × 10⁻⁴</strong>. L’incertitude-type de la moyenne (<strong>type A</strong>) est <strong>u_A = {avecIndices('frac(s|√N)')}</strong>, avec N = 5.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u_A sur la moyenne, en 10⁻⁴ ? (2 chiffres significatifs)', unite: '10⁻⁴', vrai: UA * 1e4, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['u_A = frac(s|√N) avec N = 5.', `u_A = frac(${nbs(S * 1e4, 2)} × 10⁻⁴|2,236) = ${nbs(UA * 1e4, 2)} × 10⁻⁴.`],
         pieges: [[S * 1e4, 'C’est l’écart-type s : il faut le diviser par √N pour obtenir l’incertitude sur la moyenne.'], [S * 1e4 / 5, 'Vous avez divisé par N au lieu de √N.']],
         expl: `u_A = frac(${nbs(S * 1e4, 2)} × 10⁻⁴|√5) = ${nbs(UA * 1e4, 2)} × 10⁻⁴.`, indice: 'u_A = s divisé par la racine carrée de N, N étant le nombre de dépôts.' } },
     { id: 'combine', titre: 'Combiner les deux incertitudes',
-      texte: <>Les deux composantes sont indépendantes : <strong>u(n) = √(u_A² + u_B²)</strong> avec u_A = {nbs(UA * 1e4, 2)} × 10⁻⁴ et u_B = {nbs(UB * 1e4, 2)} × 10⁻⁴. Puis <strong>u(c) = frac(u(n)|a)</strong> avec a = {nbs(A4, 2)} × 10⁻⁴ L/g.</>,
+      texte: <>Les deux composantes sont indépendantes : <strong>u(n) = √(u_A² + u_B²)</strong> avec u_A = {nbs(UA * 1e4, 2)} × 10⁻⁴ et u_B = {nbs(UB * 1e4, 2)} × 10⁻⁴. Puis <strong>u(c) = {avecIndices('frac(u(n)|a)')}</strong> avec a = {nbs(A4, 2)} × 10⁻⁴ L/g.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u(c) sur la concentration, en g/L ? (2 chiffres significatifs)', unite: 'g/L', vrai: UC_TOT, tol: 0.04, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => [`u(n) = √(${nbs(UA * 1e4, 2)}² + ${nbs(UB * 1e4, 2)}²) × 10⁻⁴ = ${nbs(U_N * 1e4, 2)} × 10⁻⁴.`, `u(c) = frac(${nbs(U_N * 1e4, 2)} × 10⁻⁴|${nbs(A4, 2)} × 10⁻⁴) = ${nbs(UC_TOT, 2)} g/L.`],
         pieges: [[(UA + UB) / M.A, 'Vous avez additionné les incertitudes : on additionne leurs carrés, puis on prend la racine.'], [U_N * 1e4, 'Vous avez oublié de diviser par la pente.']],
         expl: `u(n) = ${nbs(U_N * 1e4, 2)} × 10⁻⁴, donc u(c) = ${nbs(UC_TOT, 2)} g/L. Résultat : c = ${nbs(C_ECH, 1)} ± ${sg2(UC_TOT)} g/L.`, indice: 'Combinez d’abord u_A et u_B en racine de somme de carrés, puis divisez par a.' } },
     { id: 'ref', titre: 'Comparer à la valeur de l’étiquette',
       retenirTitre: 'À retenir : composer les incertitudes', retenir: <><SvgIncertitudeCCarte/><ul style={ULS}>
-        <li>Lecture : type B, <strong>u = a / √3</strong> ; répétabilité : type A, <strong>u = s / √N</strong>.</li>
-        <li>Elles se composent en <strong>somme quadratique</strong>, puis <strong>u(c) = u(n) / a</strong>.</li></ul></>,
-      texte: <>Le flacon porte l’étiquette <strong>c_réf = {nbs(C_REF, 1)} ± {nbs(U_REF, 1)} g/L</strong>. Votre mesure : <strong>c = {nbs(C_ECH, 1)} ± {sg2(UC_TOT)} g/L</strong>. On calcule le score <strong>z = frac(∣c − c_réf∣|√(u(c)² + u_réf²))</strong>.</>,
+        <li>Lecture : type B, <strong>u = {avecIndices('frac(a|√3)')}</strong> ; répétabilité : type A, <strong>u = {avecIndices('frac(s|√N)')}</strong>.</li>
+        <li>Elles se composent en <strong>somme quadratique</strong>, puis <strong>u(c) = {avecIndices('frac(u(n)|a)')}</strong>.</li></ul></>,
+      texte: <>Le flacon porte l’étiquette <strong>c_réf = {nbs(C_REF, 1)} ± {nbs(U_REF, 1)} g/L</strong>. Votre mesure : <strong>c = {nbs(C_ECH, 1)} ± {sg2(UC_TOT)} g/L</strong>. On calcule le score <strong>z = {avecIndices('frac(∣c − c_réf∣|√(u(c)² + u_réf²))')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la valeur du score z ? (2 chiffres significatifs)', unite: '', vrai: M.zScore(Number(nbs(C_ECH, 1).replace(',', '.')), Number(sg2(UC_TOT).replace(',', '.')), C_REF, U_REF), tol: 0.06, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => [`z = frac(∣${nbs(C_ECH, 1)} − ${nbs(C_REF, 1)}∣|√(${sg2(UC_TOT)}² + ${nbs(U_REF, 1)}²)).`, `z = ${nbs(M.zScore(Number(nbs(C_ECH, 1).replace(',', '.')), Number(sg2(UC_TOT).replace(',', '.')), C_REF, U_REF), 2)}.`],
         pieges: [[Math.abs(C_ECH - C_REF), 'C’est l’écart seul : il faut le diviser par √(u(c)² + u_réf²).'], [Math.abs(C_ECH - C_REF) / (UC_TOT + U_REF), 'Vous avez additionné les incertitudes : on additionne leurs carrés, puis on prend la racine.']],
@@ -241,7 +241,7 @@ export function SimulationRfc() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14 }}>
           <label>c = {champ('c', 'Concentration c en g/L', bonC)} g/L</label><label>u(c) = {champ('u', 'Incertitude u(c) en g/L', bonU)} g/L</label>
         </div>
-        <IndiceDefi cache={false}>c = frac(n − b|a) ; u(n) = frac(demi-graduation|√3) puis u(c) = frac(u(n)|a).</IndiceDefi>
+        <IndiceDefi cache={false}>c = {avecIndices('frac(n − b|a)')} ; u(n) = {avecIndices('frac(demi-graduation|√3)')} puis u(c) = {avecIndices('frac(u(n)|a)')}.</IndiceDefi>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
           <button id="rfc-verif" onClick={verifierD} style={styleBouton(true, '#15803d')}>Vérifier</button>
           <button onClick={() => nouveauDefi('dosage')} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
@@ -262,7 +262,7 @@ export function SimulationRfc() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {[['oui', 'Conforme (z ≤ 2)'], ['non', 'Non conforme (z > 2)']].map(([k, l]) => <button key={k} onClick={() => modifie({ rep: k })} aria-pressed={defi.rep === k} style={stylePetitBouton(defi.rep === k, ROUGE)}>{l}</button>)}
       </div>
-      <IndiceDefi cache={false}>z = frac(∣c − c_réf∣|√(u(c)² + u_réf²)) : calculez l’écart, puis la racine de la somme des carrés des incertitudes.</IndiceDefi>
+      <IndiceDefi cache={false}>z = {avecIndices('frac(∣c − c_réf∣|√(u(c)² + u_réf²))')} : calculez l’écart, puis la racine de la somme des carrés des incertitudes.</IndiceDefi>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button onClick={verifierC} disabled={!defi.rep} style={{ ...styleBouton(true, '#15803d'), opacity: defi.rep ? 1 : 0.5 }}>Vérifier</button>
         <button onClick={() => nouveauDefi('conforme')} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
@@ -279,7 +279,7 @@ export function SimulationRfc() {
       <li><strong>Réfractomètre d’Abbe</strong> : la limite clair / sombre repère exactement l’angle limite ; la lecture est ramenée sur le réticule sans erreur de pointé, puis lue sur une échelle graduée tous les 0,0005, à une demi-graduation près.</li>
       <li><strong>Lecture (type B)</strong> : a = 0,00025, loi <strong>rectangulaire</strong> : u(n) = a / √3 ≈ 1,4 × 10⁻⁴ ; on suppose cette loi et ce pas de lecture.</li>
       <li><strong>Répétabilité (type A)</strong> : lectures indépendantes d’un même échantillon (re-dépôts), loi à peu près normale ; u_A = s / √N. Quand la dispersion des lectures vient surtout du pas de l’échelle, u_A et u_B décrivent en partie le même effet : on les compose ici par prudence.</li>
-      <li><strong>Propagation</strong> : c = (n − b) / a, donc u(c) = u(n) / a ; on néglige l’incertitude sur a et sur b (étalonnage supposé très bien connu), ce qui est optimiste.</li>
+      <li><strong>Propagation</strong> : c = {avecIndices('frac(n − b|a)')}, donc u(c) = u{avecIndices('frac(n|a)')} ; on néglige l’incertitude sur a et sur b (étalonnage supposé très bien connu), ce qui est optimiste.</li>
       <li><strong>Température</strong> : l’indice varie de −1,0 × 10⁻⁴ par kelvin (modèle) ; l’étalonnage est fait à 20 °C et le prisme est supposé à cette température, sauf dans l’étape et le curseur qui font varier T.</li>
       <li><strong>Score z</strong> : conforme / compatible si z ≤ 2, ce qui suppose des incertitudes-types bien évaluées et une loi à peu près normale (niveau de confiance voisin de 95 %) ; c’est une convention, pas une preuve.</li>
       <li><strong>Défis</strong> : on accepte la concentration à 3 % près (calculée à partir de votre lecture) et u(c) à 12 % près ; la limite doit être à moins de 0,0008 du réticule.</li>
@@ -296,8 +296,8 @@ export function SimulationRfc() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>La limite clair / sombre repère l’angle limite, donc l’indice ; la droite d’étalonnage n = a·c + b donne c = (n − b) / a, dans la gamme étalonnée seulement.</li>
-        <li>u(n) vient de la lecture (type B, a / √3) et de la répétabilité (type A, s / √N), composées en somme quadratique ; u(c) = u(n) / a.</li>
+        <li>La limite clair / sombre repère l’angle limite, donc l’indice ; la droite d’étalonnage n = a·c + b donne c = {avecIndices('frac(n − b|a)')}, dans la gamme étalonnée seulement.</li>
+        <li>u(n) vient de la lecture (type B, a / √3) et de la répétabilité (type A, s / √N), composées en somme quadratique ; u(c) = u{avecIndices('frac(n|a)')}.</li>
         <li>Un écart de température est une erreur systématique : la moyenne ne la corrige pas.</li>
       </ul>)}
     </Section>);
