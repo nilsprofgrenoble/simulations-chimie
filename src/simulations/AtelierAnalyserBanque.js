@@ -2402,7 +2402,7 @@ export const PREVOIR = [
       V('deux fois plus grande, car elle compense deux poids', 'La pile est immobile : la force de la table compense le poids de toute la pile, donc deux fois le poids d’un sac.'),
       F('identique : la table exerce toujours la même force', 'La force de la table s’adapte à ce qu’elle porte : elle compense le poids de la pile, qui a doublé.'),
       F('deux fois plus petite, car les sacs se partagent la table', 'Les sacs ne « partagent » pas la force : la table doit compenser tout le poids de la pile, qui est plus grand qu’avant.'),
-      F('quatre fois plus grande, car il y a deux sacs empilés', 'Le poids est proportionnel à la masse : deux sacs pèsent deux fois plus, pas quatre fois plus.'),
+      F('quatre fois plus grande, car il y a deux sacs empilés', 'Le poids est proportionnel à la masse : deux sacs ont un poids deux fois plus grand, pas quatre fois plus.'),
     ] },
   // ── Seconde : solutions, circuits, lumière, matière à l’échelle microscopique ──
   { id: 'sol-masse-double', domaine: 'Solutions et concentration', titre: 'Deux fois plus de sel',
@@ -4214,7 +4214,7 @@ export const PREVOIR = [
     ] },
   { id: 'mic-masse-noyau', domaine: 'Matière à l’échelle microscopique', titre: 'Où est la masse de l’atome ?',
     enonce: 'Un proton ou un neutron a une masse d’environ 1,7×10⁻²⁷ kg, un électron environ 9,1×10⁻³¹ kg (près de 2 000 fois moins).', q: 'La masse d’un atome est essentiellement concentrée…', options: [
-      V('dans le noyau', 'Protons et neutrons forment le noyau et pèsent environ 2 000 fois plus qu’un électron : la masse de l’atome est quasiment celle de son noyau.'),
+      V('dans le noyau', 'Protons et neutrons forment le noyau et ont une masse environ 2 000 fois plus grande que celle d’un électron : la masse de l’atome est quasiment celle de son noyau.'),
       F('dans le nuage électronique', 'Les électrons sont très légers : leur masse est négligeable devant celle du noyau.'),
       F('répartie à parts égales entre le noyau et les électrons', 'Les électrons sont près de 2 000 fois plus légers que les nucléons : la masse n’est pas partagée à égalité.'),
     ] },
@@ -7182,14 +7182,14 @@ export const PREVOIR = [
       F('dix fois celle de A, car 10²⁴ = 10 × 10²³', 'La puissance de 10 donne bien un facteur 10, mais il faut aussi comparer les nombres devant : 1,204 est 2,5 fois plus petit que 3,01. Au total : frac(10|2,5) = 4.'),
     ] },
   { id: 'mol2gt-meme-masse-atomes', domaine: 'Quantité de matière (2GT)', titre: 'Aluminium ou cuivre ?',
-    enonce: 'On pèse 10 g d’aluminium et 10 g de cuivre. Un atome d’aluminium pèse 4,48 × 10⁻²⁶ kg et un atome de cuivre 1,06 × 10⁻²⁵ kg. On rappelle N = frac(m|m_entité).', q: 'Le morceau qui contient le plus d’atomes est…', options: [
+    enonce: 'On pèse 10 g d’aluminium et 10 g de cuivre. Un atome d’aluminium a une masse de 4,48 × 10⁻²⁶ kg et un atome de cuivre 1,06 × 10⁻²⁵ kg. On rappelle N = frac(m|m_entité).', q: 'Le morceau qui contient le plus d’atomes est…', options: [
       V('l’aluminium : ses atomes sont plus légers', 'À masse égale, plus l’atome est léger, plus il y en a : le rapport est frac(1,06 × 10⁻²⁵|4,48 × 10⁻²⁶) ≈ 2,4, soit environ 2,4 fois plus d’atomes d’aluminium.'),
       F('le cuivre : ses atomes sont plus lourds, donc il y en a plus', 'C’est l’inverse : des atomes plus lourds sont moins nombreux pour une même masse (N = frac(m|m_entité)).'),
       F('aucun : 10 g contiennent toujours autant d’atomes, quel que soit le métal', 'C’est vrai pour une mole (6,02 × 10²³ atomes), pas pour une même masse : les atomes n’ont pas la même masse.'),
       F('le cuivre : 10⁻²⁵ est plus grand que 10⁻²⁶, donc N est plus grand', 'Une masse d’atome plus grande donne un nombre d’atomes plus petit : la masse d’un atome est au dénominateur de N = frac(m|m_entité).'),
     ] },
   { id: 'mol2gt-molecule-legere', domaine: 'Quantité de matière (2GT)', titre: 'Dihydrogène ou dioxygène ?',
-    enonce: 'On pèse 2,0 g de dihydrogène H₂ et 2,0 g de dioxygène O₂. Une molécule de H₂ pèse 3,34 × 10⁻²⁷ kg et une molécule de O₂ pèse 5,32 × 10⁻²⁶ kg.', q: 'Le gaz qui contient le plus de molécules est…', options: [
+    enonce: 'On pèse 2,0 g de dihydrogène H₂ et 2,0 g de dioxygène O₂. Une molécule de H₂ a une masse de 3,34 × 10⁻²⁷ kg et une molécule de O₂ une masse de 5,32 × 10⁻²⁶ kg.', q: 'Le gaz qui contient le plus de molécules est…', options: [
       V('le dihydrogène : environ 16 fois plus de molécules', 'Une molécule de H₂ est environ 16 fois plus légère (frac(5,32 × 10⁻²⁶|3,34 × 10⁻²⁷) ≈ 15,9) : pour une même masse, il y en a 16 fois plus.'),
       F('le dioxygène : sa molécule est plus lourde', 'Une molécule plus lourde est moins nombreuse pour une même masse : N = frac(m|m_entité).'),
       F('les deux autant : H₂ et O₂ ont chacune 2 atomes', 'Le nombre d’atomes par molécule ne suffit pas : c’est la masse d’une molécule qui compte, et celle de O₂ est bien plus grande.'),

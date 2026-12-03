@@ -84,15 +84,15 @@ export function SimulationQuantiteMatiere2gt() {
   const ETAPES = [
     { id: 'balance', titre: 'Compter avec une balance', focus: ['scene'],
       texte: <>Compter des objets un par un, c’est long. Une balance peut le faire à notre place : on pèse <strong>un seul objet</strong>, puis on pèse <strong>tout le tas</strong>. Chaque objet que l’on compte (ici une coquillette, une pâte en forme de coude) s’appelle une <strong>entité</strong>.
-        <ExempleResolu>Une coquillette pèse 0,50{NB}g. Un petit bol de coquillettes pèse 12{NB}g. Deux coquillettes pèsent 1{NB}g, donc 12{NB}g en contiennent 12 × 2 = 24. On trouve la même chose avec une division : 12{NB}g ÷ 0,50{NB}g = <strong>24 coquillettes</strong>. Les grammes se simplifient : il reste un nombre de coquillettes.</ExempleResolu>
+        <ExempleResolu>Une coquillette a une masse de 0,50{NB}g. Un petit bol de coquillettes a une masse de 12{NB}g. Deux coquillettes ont une masse de 1{NB}g, donc 12{NB}g en contiennent 12 × 2 = 24. On trouve la même chose avec une division : 12{NB}g ÷ 0,50{NB}g = <strong>24 coquillettes</strong>. Les grammes se simplifient : il reste un nombre de coquillettes.</ExempleResolu>
         À vous : on garde 0,50{NB}g par coquillette, mais le bol est plus grand. Il pèse <strong>45{NB}g</strong>.</>,
       tache: { type: 'num', q: 'Combien de coquillettes contient le grand bol ?', carnet: 'Nombre de coquillettes (bol de 45 g)', unite: 'coquillettes', vrai: 90, tol: 0.005, affiche: v => M.entier(v),
         calcul: () => ['Une coquillette pèse 0,50 g : le nombre de coquillettes est la masse du bol divisée par la masse d’une coquillette.', '45 g ÷ 0,50 g = 90 coquillettes.'],
         pieges: [[22.5, 'Vous avez multiplié (45 × 0,50 = 22,5). Pour trouver un nombre d’objets, on divise la masse du bol par la masse d’un objet.'], [0.0111, 'La division est à l’envers : on divise la masse du bol (45 g) par la masse d’une coquillette (0,50 g).']],
-        expl: '45 g ÷ 0,50 g = 90 coquillettes : on a compté sans compter.', indice: 'Deux coquillettes pèsent 1 g. Combien en faut-il pour faire 45 g ?' } },
+        expl: '45 g ÷ 0,50 g = 90 coquillettes : on a compté sans compter.', indice: 'Deux coquillettes ont une masse de 1 g. Combien en faut-il pour faire 45 g ?' } },
     { id: 'memeunite', titre: 'Attention aux unités', focus: ['scene'],
       texte: <>Pour diviser deux masses, elles doivent être dans la <strong>même unité</strong>. Rappel : <strong>1{NB}kg = 1000{NB}g</strong>.
-        <ExempleResolu>Un tas de perles de verre pèse 3{NB}kg ; une perle pèse 0,20{NB}g. On convertit : 3{NB}kg = 3000{NB}g. Puis 3000{NB}g ÷ 0,20{NB}g = <strong>15 000 perles</strong>.</ExempleResolu>
+        <ExempleResolu>Un tas de perles de verre a une masse de 3{NB}kg ; une perle a une masse de 0,20{NB}g. On convertit : 3{NB}kg = 3000{NB}g. Puis 3000{NB}g ÷ 0,20{NB}g = <strong>15 000 perles</strong>.</ExempleResolu>
         À vous : un tas de lentilles pèse <strong>1,2{NB}kg</strong> ; une lentille pèse <strong>0,050{NB}g</strong>.</>,
       tache: { type: 'num', q: 'Combien de lentilles contient le tas ?', carnet: 'Nombre de lentilles (1,2 kg)', unite: 'lentilles', vrai: 24000, tol: 0.01, affiche: v => M.entier(v),
         calcul: () => ['1,2 kg = 1200 g (car 1 kg = 1000 g).', 'Nombre de lentilles = 1200 g ÷ 0,050 g = 24 000 lentilles.'],
@@ -152,8 +152,8 @@ export function SimulationQuantiteMatiere2gt() {
         À vous : une goutte d’eau pèse <strong>0,050{NB}g</strong>. Il faudra sa masse en kg pour la suite.</>,
       tache: { type: 'qcm', ...QCM.conversion } },
     { id: 'nbechant', titre: 'Combien de molécules dans la goutte ?', focus: ['scene'],
-      texte: <>On a tout ce qu’il faut. Une molécule d’eau pèse <strong>2,99 × 10⁻²⁶{NB}kg</strong> (étape 7) et la goutte pèse <strong>5,0 × 10⁻⁵{NB}kg</strong> (étape 8). C’est la méthode de la balance, comme pour les coquillettes.{FN1}
-        <ExempleResolu>Un échantillon de dioxygène pèse 8,0 × 10⁻⁴{NB}kg ; une molécule O₂ pèse 5,32 × 10⁻²⁶{NB}kg. N = 8,0 × 10⁻⁴ ÷ (5,32 × 10⁻²⁶) = (8,0 ÷ 5,32) × (10⁻⁴ ÷ 10⁻²⁶) = <strong>1,50 × 10²² molécules</strong>. On divise les nombres, et on soustrait les puissances : −4 − (−26) = 22.</ExempleResolu>
+      texte: <>On a tout ce qu’il faut. Une molécule d’eau a une masse de <strong>2,99 × 10⁻²⁶{NB}kg</strong> (étape 7) et la goutte a une masse de <strong>5,0 × 10⁻⁵{NB}kg</strong> (étape 8). C’est la méthode de la balance, comme pour les coquillettes.{FN1}
+        <ExempleResolu>Un échantillon de dioxygène a une masse de 8,0 × 10⁻⁴{NB}kg ; une molécule O₂ a une masse de 5,32 × 10⁻²⁶{NB}kg. N = 8,0 × 10⁻⁴ ÷ (5,32 × 10⁻²⁶) = (8,0 ÷ 5,32) × (10⁻⁴ ÷ 10⁻²⁶) = <strong>1,50 × 10²² molécules</strong>. On divise les nombres, et on soustrait les puissances : −4 − (−26) = 22.</ExempleResolu>
         À vous : la goutte d’eau.</>,
       tache: { type: 'num', q: 'Combien de molécules d’eau la goutte contient-elle ? Écrivez le nombre qui multiplie 10²¹.', carnet: 'Nombre de molécules d’eau dans la goutte', unite: '× 10²¹ molécules', vrai: 1.672, tol: 0.02, affiche: v => nbf(v, 2),
         calcul: () => ['N = m ÷ m_entité, avec les deux masses en kg.', 'N = 5,0 × 10⁻⁵ ÷ (2,99 × 10⁻²⁶) = (5,0 ÷ 2,99) × (10⁻⁵ ÷ 10⁻²⁶).', '5,0 ÷ 2,99 = 1,67 et 10⁻⁵ ÷ 10⁻²⁶ = 10²¹ (car −5 − (−26) = 21). Donc N = 1,67 × 10²¹ molécules.'],
@@ -168,8 +168,8 @@ export function SimulationQuantiteMatiere2gt() {
         pieges: [[0.277, 'Le nombre est juste, mais l’unité demandée est « × 10⁻³ mol » : 0,277 × 10⁻² = 2,77 × 10⁻³.'], [3.6, 'La division est à l’envers : n = N ÷ N_A (le nombre d’entités en haut).'], [27.7, 'Vérifiez la puissance de 10 : 10²¹ ÷ 10²³ = 10⁻², donc 0,277 × 10⁻² = 2,77 × 10⁻³.']],
         expl: 'n = 1,67 × 10²¹ ÷ (6,02 × 10²³) = 2,77 × 10⁻³ mol.', indice: 'Divisez les nombres (1,67 ÷ 6,02), puis les puissances de 10 : 10²¹ ÷ 10²³ = 10⁻² (21 − 23 = −2). Terminez en écrivant le résultat avec 10⁻³.' } },
     { id: 'pas1g', titre: '★ Facultatif : un pas vers la Première', focus: ['scene'],
-      texte: <>Cette étape est facultative : pas de question, juste une curiosité qui servira en Première. Une mole de molécules d’eau pèse combien ? C’est 6,02 × 10²³ molécules, qui pèsent chacune 2,99 × 10⁻²⁶{NB}kg.
-        <ExempleResolu>6,02 × 10²³ × 2,99 × 10⁻²⁶ = 18,0 × 10⁻³{NB}kg = 0,0180{NB}kg = <strong>18,0{NB}g</strong>. Une mole d’eau pèse donc environ 18{NB}g : à peu près une cuillère à soupe d’eau.</ExempleResolu>
+      texte: <>Cette étape est facultative : pas de question, juste une curiosité qui servira en Première. Quelle est la masse d’une mole de molécules d’eau ? C’est 6,02 × 10²³ molécules, ayant chacune une masse de 2,99 × 10⁻²⁶{NB}kg.
+        <ExempleResolu>6,02 × 10²³ × 2,99 × 10⁻²⁶ = 18,0 × 10⁻³{NB}kg = 0,0180{NB}kg = <strong>18,0{NB}g</strong>. Une mole d’eau a donc une masse d’environ 18{NB}g : à peu près une cuillère à soupe d’eau.</ExempleResolu>
         En Première, cette « masse d’une mole » aura un nom et une notation, et permettra de passer directement de la masse à la quantité de matière. Retenez seulement l’idée : <strong>une mole a une masse, qui dépend de l’entité</strong>. En exploration, comparez l’eau avec l’aluminium ou le cuivre.</>,
       tache: null },
     { id: 'bilan', titre: 'Le bilan', focus: [],
@@ -207,11 +207,11 @@ export function SimulationQuantiteMatiere2gt() {
       </div>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{defiBalance ? 'Défi : combien d’objets dans le tas ?' : 'Défi : quelle quantité de matière dans l’échantillon ?'}</div>
       {defiBalance ? <>
-        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Un tas de {defi.o.pluriel} pèse <strong>{nb(defi.valeur, 3)}{NB}{defi.enKg ? 'kg' : 'g'}</strong>. {defi.o.art === 'un' ? 'Un' : 'Une'} {defi.o.nom} pèse <strong>{masseUneDefi}{NB}g</strong>. Combien de {defi.o.pluriel} y a-t-il dans le tas ? Donnez un nombre entier.</div>
+        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Un tas de {defi.o.pluriel} a une masse de <strong>{nb(defi.valeur, 3)}{NB}{defi.enKg ? 'kg' : 'g'}</strong>. {defi.o.art === 'un' ? 'Un' : 'Une'} {defi.o.nom} a une masse de <strong>{masseUneDefi}{NB}g</strong>. Combien de {defi.o.pluriel} y a-t-il dans le tas ? Donnez un nombre entier.</div>
         {champ(`Nombre de ${defi.o.pluriel}`, '')}
         <IndiceDefi cache={false}>Le nombre d’objets est la masse du tas divisée par la masse d’un objet : N = frac(m|m_entité). Mettez d’abord les deux masses dans la même unité (1 kg = 1000 g) : les grammes se simplifient.</IndiceDefi>
       </> : <>
-        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Un échantillon {de(defi.e.nom.replace(/^(atome|molécule|ion) (d’|de |du )?/, ''))}({M.formuleTexte(defi.e)}) pèse <strong>{nbf(defi.m, defi.m < 1 ? 2 : 1)}{NB}g</strong>. La masse d’{defi.e.type === 'molécule' ? 'une ' : 'un '}{defi.e.nom} est <strong>{sci(defi.mEnt, 3)}{NB}kg</strong>. Quelle est la quantité de matière <em>n</em> de l’échantillon ? On donne N<sub>A</sub> = 6,02 × 10²³ mol⁻¹. Donnez <em>n</em> en mol avec 2 chiffres significatifs (par exemple 0,019).</div>
+        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Un échantillon {de(defi.e.nom.replace(/^(atome|molécule|ion) (d’|de |du )?/, ''))}({M.formuleTexte(defi.e)}) a une masse de <strong>{nbf(defi.m, defi.m < 1 ? 2 : 1)}{NB}g</strong>. La masse d’{defi.e.type === 'molécule' ? 'une ' : 'un '}{defi.e.nom} est <strong>{sci(defi.mEnt, 3)}{NB}kg</strong>. Quelle est la quantité de matière <em>n</em> de l’échantillon ? On donne N<sub>A</sub> = 6,02 × 10²³ mol⁻¹. Donnez <em>n</em> en mol avec 2 chiffres significatifs (par exemple 0,019).</div>
         {champ('Quantité de matière n', 'mol')}
         <IndiceDefi cache={false}>Trois étapes : (1) convertir la masse en kg (1 g = 10⁻³ kg) ; (2) N = frac(m|m_entité) ; (3) n = frac(N|N_A). Gardez 3 chiffres significatifs dans les calculs intermédiaires et arrondissez seulement à la fin.</IndiceDefi>
       </>}

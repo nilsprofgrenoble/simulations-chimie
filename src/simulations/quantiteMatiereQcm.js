@@ -9,7 +9,7 @@ export const QCM = {
     indice: 'La mole sert à compter des entités, comme la douzaine sert à compter des œufs ou des melons : on compte des atomes de fer d’un côté, des molécules d’eau de l’autre.' },
   molaire: {
     q: 'Ces trois échantillons ont-ils la même masse ?',
-    options: ['non : les atomes n’ont pas tous la même masse', 'oui : même nombre d’atomes, donc même masse', 'oui : une mole pèse toujours 6,02 × 10²³ grammes'], bonne: 0,
+    options: ['non : les atomes n’ont pas tous la même masse', 'oui : même nombre d’atomes, donc même masse', 'oui : une mole a toujours une masse de 6,02 × 10²³ grammes'], bonne: 0,
     expl: 'Chaque échantillon contient le même nombre d’atomes (6,02 × 10²³), mais un atome de cuivre est plus lourd qu’un atome de carbone : la masse d’une mole dépend de l’espèce. C’est la masse molaire, notée M.',
     indice: 'Une boîte de 12 œufs et une boîte de 12 melons contiennent autant d’objets : ont-elles la même masse ?' },
   vmcommun: {

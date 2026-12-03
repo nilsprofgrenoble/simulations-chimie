@@ -344,3 +344,7 @@ Restent à faire ou à décider : repères des autres VAL qui donnent la règle 
 ## Lot 21 — Pilote UX/UI des pages d'exercices (28/11/2026)
 - Gabarit commun (commun.jsx) : question mise en avant (liseré), propositions lettrées A/B/C, retour en bandeau vert/rouge, pastille « compétence » dépliable, repères VAL repliables et neutres, boutons de navigation raccourcis (☰ ◀ ▶ 🎲, avec aria-label).
 - Appliqué à S'APP, VAL, ANA, REA. En attente de validation de Nils avant fusion.
+
+
+## Lot 22 — « pèse » → « a une masse de » en 2GT/1G (03/12/2026)
+- Phrases d'énoncés, repères, explications et pages de cours 2GT et 1G (quantité de matière, noyau et atome, matière 2GT, poids/masse) : « X pèse N g » devient « X a une masse de N g » ; pour les poids en newtons : « a un poids de… ». « On pèse un échantillon » (geste du TP) est conservé.

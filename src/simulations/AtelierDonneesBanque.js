@@ -552,12 +552,12 @@ export const ENONCES = [
       };
       const raisons = { th: 'La température ne change pas la quantité de matière de soluté à dissoudre dans ce modèle de solution idéale.', mF: 'La masse de la fiole vide ne sert pas : seule la masse de soluté compte.' };
       if (q === 0) return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)', { id: 'n', nom: 'Quantité de matière de soluté', expr: 'n = frac(m|M)', val: p.m / M, u: 'mol' }],
-        texte: ['Pour préparer une solution aqueuse de ', s.nom, ' ', f, ', on pèse ', T('m'), ' de solide ; sa masse molaire est ', T('M'), '. Le solide est dissous dans une fiole jaugée de ', T('V'), ', complétée jusqu’au trait de jauge. La fiole vide pèse ', T('mF'), ' et le laboratoire est à ', T('th'), '. Quelle est la concentration de la solution préparée ?'],
+        texte: ['Pour préparer une solution aqueuse de ', s.nom, ' ', f, ', on pèse ', T('m'), ' de solide ; sa masse molaire est ', T('M'), '. Le solide est dissous dans une fiole jaugée de ', T('V'), ', complétée jusqu’au trait de jauge. La fiole vide a une masse de ', T('mF'), ' et le laboratoire est à ', T('th'), '. Quelle est la concentration de la solution préparée ?'],
         utiles: ['m', 'M', 'V'], raisons,
         cherche: { bonne: 'La concentration c de la solution (en mol/L)', faux: ['La masse molaire du soluté (en g/mol)', 'La masse volumique de la solution (en g/L)', 'La quantité de matière d’eau dans la fiole (en mol)'] },
         manque: null, solution: { txt: 'c = frac(n|V), avec n = frac(m|M) et V converti en litres', val: p.m / M / (p.V / 1000), u: 'mol/L' } };
       return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)'],
-        texte: ['On veut préparer une solution aqueuse de ', s.nom, ' ', f, ' de concentration ', T('c'), ' dans une fiole jaugée de ', T('V'), '. La masse molaire du soluté est ', T('M'), ' ; la fiole vide pèse ', T('mF'), ' et le laboratoire est à ', T('th'), '. Quelle masse de solide faut-il peser ?'],
+        texte: ['On veut préparer une solution aqueuse de ', s.nom, ' ', f, ' de concentration ', T('c'), ' dans une fiole jaugée de ', T('V'), '. La masse molaire du soluté est ', T('M'), ' ; la fiole vide a une masse de ', T('mF'), ' et le laboratoire est à ', T('th'), '. Quelle masse de solide faut-il peser ?'],
         utiles: ['c', 'V', 'M'], raisons,
         cherche: { bonne: 'La masse m de solide à peser (en g)', faux: ['Le volume d’eau à ajouter dans la fiole (en mL)', 'La masse totale de la fiole remplie de solution (en g)', 'La masse volumique de la solution (en g/L)'] },
         manque: null, solution: { txt: 'm = n × M, avec n = c × V (V en litres)', val: p.c * (p.V / 1000) * M, u: 'g' } };
@@ -607,7 +607,7 @@ export const ENONCES = [
       };
       const raisons = { th: 'La température ne change pas la quantité de matière de soluté dans ce modèle de solution idéale.', mF: 'La masse de la fiole vide ne sert pas : seule la masse de soluté dissous compte.' };
       const c = p.m / M / (p.V / 1000);
-      const debut = ['On dissout ', T('m'), ' de ', s.nom, ' ', s.f, ' anhydre (solide ionique, de masse molaire ', T('M'), ') dans une fiole jaugée de ', T('V'), ', complétée jusqu’au trait de jauge. La fiole vide pèse ', T('mF'), ' et le laboratoire est à ', T('th'), '. '];
+      const debut = ['On dissout ', T('m'), ' de ', s.nom, ' ', s.f, ' anhydre (solide ionique, de masse molaire ', T('M'), ') dans une fiole jaugée de ', T('V'), ', complétée jusqu’au trait de jauge. La fiole vide a une masse de ', T('mF'), ' et le laboratoire est à ', T('th'), '. '];
       if (q === 0) return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)', { id: 'n', nom: 'Quantité de matière de soluté', expr: 'n = frac(m|M)', val: p.m / M, u: 'mol' }],
         texte: [...debut, 'Quelle est la concentration en soluté apporté de la solution ?'],
         utiles: ['m', 'M', 'V'], raisons,
@@ -4598,7 +4598,7 @@ export const ENONCES = [
         paquet: tok(`${p.paquet} ${o.pluriel}`, 'Nombre d’objets dans un paquet', p.paquet, 'objets'),
       };
       const raisons = { prix: 'Le prix du sac ne dit rien sur le nombre d’objets qu’il contient.' };
-      const debut = ['Un sac contient des ', o.pluriel, '. Il pèse ', T('mTot'), ' et ', o.art === 'un' ? 'un ' : 'une ', o.nom, ' pèse ', T('mObj'), '. Le sac est vendu ', T('prix'), '. '];
+      const debut = ['Un sac contient des ', o.pluriel, '. Il a une masse de ', T('mTot'), ' et ', o.art === 'un' ? 'un ' : 'une ', o.nom, ' a une masse de ', T('mObj'), '. Le sac est vendu ', T('prix'), '. '];
       const derivees = totG >= 1000 ? ['masse du sac en grammes : m (kg) × 1000'] : [];
       if (q === 0) return { tokens, derivees, texte: [...debut, 'Combien d’objets le sac contient-il ?'],
         utiles: ['mTot', 'mObj'], raisons,
