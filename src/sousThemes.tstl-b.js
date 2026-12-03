@@ -11,6 +11,8 @@ const ECHO = ['34:ondEcho', '37:prevoir:ech-aller-retour', '37:prevoir:ech-frequ
 
 export default {
   'tstl-regulation': [
+    { id: 'rgb-bain', nom: 'Bain chauffé : procédé stable, point de fonctionnement et performances', capacite: 'Exploiter la caractéristique statique d’un procédé stable et d’un régulateur P (point de fonctionnement, écart statique) ; comparer TOR, P et PI selon la précision, la rapidité et la stabilité.',
+      refs: ['37:prevoir:rgb-ana-stable', '37:prevoir:rgb-ana-gain', '37:prevoir:rgb-ana-perturbation', '37:prevoir:rgb-ana-critere', '77:plausible:rgb-val-pf', '77:plausible:rgb-val-gain-infini', '77:plausible:rgb-val-ti', '34:rgb-sapp-commande', '36:rgb-calcul'] },
     { id: 'boucle', nom: 'Les éléments d’une boucle de régulation', capacite: 'Identifier, nommer et connaître la fonction des éléments d’une boucle de régulation ; repérer les grandeurs réglée, réglante et perturbatrices.',
       refs: ['37:prevoir:reg-prev-grandeurs', '37:prevoir:reg-prev-boucle-comparateur', '37:prevoir:reg-prev-boucle-capteur', '77:plausible:reg-val-boucle-ouverte'] },
     { id: 'statique', nom: 'Caractéristique statique et point de fonctionnement', capacite: 'Exploiter la caractéristique statique d’un procédé stable pour déterminer le point de fonctionnement (commande nécessaire en régime permanent).',

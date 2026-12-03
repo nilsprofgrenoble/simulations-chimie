@@ -314,6 +314,7 @@ const SimulationExtractionSolv = paresseux(() => import("./simulations/Extractio
 const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "SimulationCapteur");
 const SimulationHygro = paresseux(() => import("./simulations/Hygro"), "SimulationHygro");
 const SimulationTor = paresseux(() => import("./simulations/Tor"), "SimulationTor");
+const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
 const SimulationRecrist = paresseux(() => import("./simulations/Recrist"), "SimulationRecrist");
 const SimulationCcmPur = paresseux(() => import("./simulations/CcmPur"), "SimulationCcmPur");
@@ -842,6 +843,7 @@ const SIMULATIONS = [
   { id:380, label:"Enthalpie standard de réaction : loi de Hess et pouvoir calorifique", niveau:"TSTL", icon:"🔥", color:"#c2410c", component: SimulationHess },
   { id:372, label:"Mesurer avec un capteur : caractéristique et sensibilité", niveau:"1STL", icon:"🌡️", color:"#0369a1", component: SimulationCapteur },
   { id:373, label:"Étalonner un capteur : courbe d’étalonnage et gamme adaptée", niveau:"1STL", icon:"🎯", color:"#0369a1", component: SimulationHygro },
+  { id:384, label:"Régulation d’un bain chauffé : procédé stable, point de fonctionnement et critères de performance", niveau:"TSTL", icon:"🌡️", color:"#0e7490", component: SimulationRegulBain },
   { id:375, label:"Chaîne de mesure en tout ou rien : alerte et régulation de température", niveau:"1STL", icon:"🌡️", color:"#0f766e", component: SimulationTor },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
