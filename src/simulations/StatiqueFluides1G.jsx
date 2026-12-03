@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as S from "./statiqueFluidesModele";
 import { QCM } from "./statiqueFluidesQcm";
@@ -107,9 +107,9 @@ export function SimulationStatiqueFluides1G() {
     { id: 'profondeur', titre: 'Retrouver la profondeur', focus: ['scene'],
       texte: <>Un plongeur lit <strong>1{NB}500{NB}hPa</strong> sur son manomètre (pression absolue) dans un lac d’eau douce (ρ = 1,00{NB}×{NB}10³{NB}kg·m⁻³, g = 9,81{NB}N·kg⁻¹). À la surface, P<sub>atm</sub> = 1{NB}013{NB}hPa. À quelle profondeur se trouve-t-il ?</>,
       tache: { type: 'num', q: 'Profondeur du plongeur', carnet: 'Profondeur pour P = 1 500 hPa', unite: 'm', vrai: S.profondeur(150000, S.PATM, 1000), tol: 0.01, affiche: v => nbs(v, 2), cs: 2,
-        calcul: () => ['P − P_atm = 1 500 − 1 013 = 487 hPa = 4,87 × 10⁴ Pa (la partie due à l’eau).', 'h = (P − P_atm) / (ρ·g) = 4,87 × 10⁴ ÷ (1,00 × 10³ × 9,81) = 4,96 m.'],
+        calcul: () => ['P − P_atm = 1 500 − 1 013 = 487 hPa = 4,87 × 10⁴ Pa (la partie due à l’eau).', 'h = frac(P − P_atm|ρ·g) = 4,87 × 10⁴ ÷ (1,00 × 10³ × 9,81) = 4,96 m.'],
         pieges: [[15.29, 'Il faut retrancher la pression de l’atmosphère : seule la différence P − P_atm est due à l’eau.'], [0.0496, 'Convertissez les hectopascals en pascals : 487 hPa = 4,87 × 10⁴ Pa.'], [496.4, 'Le résultat est demandé en m : 4,96 m ; n’oubliez pas de convertir les hPa en Pa.']],
-        expl: 'h = (P − P_atm) / (ρ·g) = (1 500 − 1 013) × 100 / (1,00 × 10³ × 9,81) = 4,96 m.', indice: 'Isolez h dans P = P_atm + ρ·g·h : h = (P − P_atm) / (ρ·g), avec des pressions en pascals.' },
+        expl: 'h = frac(P − P_atm|ρ·g) = frac((1 500 − 1 013) × 100|1,00 × 10³ × 9,81) = 4,96 m.', indice: 'Isolez h dans P = P_atm + ρ·g·h : h = frac(P − P_atm|ρ·g), avec des pressions en pascals.' },
       retenirTitre: 'Pression absolue ou relative',
       retenir: <>
         <SvgAbsolue/>{FABS}
@@ -154,11 +154,11 @@ export function SimulationStatiqueFluides1G() {
           <li><strong>Piège</strong> : l’atmosphère pousse aussi de l’autre côté ; convertir cm² en m².</li>
         </ul></> },
     { id: 'pente', titre: 'Exploiter la droite', focus: ['scene'],
-      texte: <>Les points du graphique sont alignés, à la précision du manomètre près : la relation est vérifiée. On lit P = {RELEVES[0].y}{NB}hPa à h = 0{NB}m et P = {milliers(RELEVES[4].y)}{NB}hPa à h = 4,00{NB}m. La pente de la droite, ΔP / Δh, est égale à ρ·g. Calculez la masse volumique ρ du liquide (g = 9,81{NB}N·kg⁻¹).</>,
+      texte: <>Les points du graphique sont alignés, à la précision du manomètre près : la relation est vérifiée. On lit P = {RELEVES[0].y}{NB}hPa à h = 0{NB}m et P = {milliers(RELEVES[4].y)}{NB}hPa à h = 4,00{NB}m. La pente de la droite, {avecIndices('frac(ΔP|Δh)')}, est égale à ρ·g. Calculez la masse volumique ρ du liquide (g = 9,81{NB}N·kg⁻¹).</>,
       tache: { type: 'num', q: 'Masse volumique du liquide', carnet: 'Masse volumique du liquide (pente)', unite: 'kg·m⁻³', vrai: RHO_PENTE, tol: 0.03, affiche: v => nbs(v, 0), cs: 3,
-        calcul: () => [`ΔP = ${milliers(RELEVES[4].y)} − ${RELEVES[0].y} = ${RELEVES[4].y - RELEVES[0].y} hPa = ${(RELEVES[4].y - RELEVES[0].y) * 100} Pa ; Δh = 4,00 m. Pente = ΔP / Δh = ${nbs((RELEVES[4].y - RELEVES[0].y) * 100 / 4, 0)} Pa·m⁻¹.`, `ρ = pente / g = ${nbs((RELEVES[4].y - RELEVES[0].y) * 100 / 4, 0)} ÷ 9,81 ≈ ${nbs(RHO_PENTE, 0)} kg·m⁻³. Hypothèse : liquide incompressible, donc pente constante.`],
+        calcul: () => [`ΔP = ${milliers(RELEVES[4].y)} − ${RELEVES[0].y} = ${RELEVES[4].y - RELEVES[0].y} hPa = ${(RELEVES[4].y - RELEVES[0].y) * 100} Pa ; Δh = 4,00 m. Pente = frac(ΔP|Δh) = ${nbs((RELEVES[4].y - RELEVES[0].y) * 100 / 4, 0)} Pa·m⁻¹.`, `ρ = pente / g = ${nbs((RELEVES[4].y - RELEVES[0].y) * 100 / 4, 0)} ÷ 9,81 ≈ ${nbs(RHO_PENTE, 0)} kg·m⁻³. Hypothèse : liquide incompressible, donc pente constante.`],
         pieges: [[(RELEVES[4].y - RELEVES[0].y) * 100 / 4, 'C’est la pente ρ·g (en Pa·m⁻¹) : il reste à la diviser par g pour obtenir ρ.'], [(RELEVES[4].y - RELEVES[0].y) / 4 / 9.81, 'Convertissez les hPa en Pa avant de diviser (1 hPa = 100 Pa).'], [RELEVES[4].y * 100 / (4 * 9.81), 'Il faut l’écart ΔP entre les deux points, pas la pression P elle-même : P comprend aussi l’atmosphère.']],
-        expl: `ρ = ΔP / (g·Δh) = ${(RELEVES[4].y - RELEVES[0].y) * 100} / (9,81 × 4,00) ≈ ${nbs(RHO_PENTE, 0)} kg·m⁻³.`, indice: 'ρ·g = ΔP / Δh avec ΔP en pascals (1 hPa = 100 Pa) et Δh en mètres. Divisez ensuite par g.' } },
+        expl: `ρ = frac(ΔP|g·Δh) = frac(${(RELEVES[4].y - RELEVES[0].y) * 100}|9,81 × 4,00) ≈ ${nbs(RHO_PENTE, 0)} kg·m⁻³.`, indice: 'ρ·g = frac(ΔP|Δh) avec ΔP en pascals (1 hPa = 100 Pa) et Δh en mètres. Divisez ensuite par g.' } },
     { id: 'limite', titre: 'Jusqu’où le modèle est-il valable ?', focus: ['scene'],
       texte: <>La relation fournie suppose que ρ et g sont les mêmes en A et en B. Les <strong>hypothèses du modèle</strong> sont rappelées ci-contre.</>,
       tache: { type: 'qcm', ...QCM.limite },
@@ -196,11 +196,11 @@ export function SimulationStatiqueFluides1G() {
       {defi.type === 'cuve' ? <>
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Une cuve ouverte à l’air libre contient du liquide ({defi.l.nom.toLowerCase()}, ρ = {defi.l.aff}{NB}kg·m⁻³ ; g = 9,81{NB}N·kg⁻¹). Une sonde posée au fond indique la pression absolue <strong>P = {milliers(defi.P)}{NB}hPa</strong> ; à la surface libre, P<sub>atm</sub> = 1{NB}013{NB}hPa. Quelle est la hauteur de liquide dans la cuve ? Donnez le résultat en mètres avec 3{NB}chiffres significatifs (marge acceptée : ± 3{NB}%).</div>
         {champ('Hauteur de liquide', 'm')}
-        <IndiceDefi cache={defi.verifie && defi.ok}>Seule la partie due au liquide dépend de la hauteur : P − P<sub>atm</sub> = ρ·g·h. Convertissez les hPa en Pa (1 hPa = 100 Pa), puis h = (P − P<sub>atm</sub>) / (ρ·g).</IndiceDefi>
+        <IndiceDefi cache={defi.verifie && defi.ok}>Seule la partie due au liquide dépend de la hauteur : P − P<sub>atm</sub> = ρ·g·h. Convertissez les hPa en Pa (1 hPa = 100 Pa), puis h = {avecIndices('frac(P − P_atm|ρ·g)')}.</IndiceDefi>
       </> : <>
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Une cuve ouverte contient un liquide inconnu. Une sonde relève la pression absolue <strong>P = {milliers(defi.P1)}{NB}hPa</strong> à la profondeur <strong>h = {nbs(defi.h1, 2)}{NB}m</strong>, puis <strong>P = {milliers(defi.P2)}{NB}hPa</strong> à <strong>h = {nbs(defi.h2, 2)}{NB}m</strong> (g = 9,81{NB}N·kg⁻¹). Quelle est la masse volumique du liquide ? Donnez le résultat en kg·m⁻³ avec 3{NB}chiffres significatifs (marge acceptée : ± 1,5{NB}%).</div>
         {champ('Masse volumique', 'kg·m⁻³')}
-        <IndiceDefi cache={defi.verifie && defi.ok}>Entre les deux relevés, la pression augmente de ΔP = ρ·g·Δh. Calculez ΔP (en Pa, 1 hPa = 100 Pa) et Δh (en m), puis ρ = ΔP / (g·Δh).</IndiceDefi>
+        <IndiceDefi cache={defi.verifie && defi.ok}>Entre les deux relevés, la pression augmente de ΔP = ρ·g·Δh. Calculez ΔP (en Pa, 1 hPa = 100 Pa) et Δh (en m), puis ρ = {avecIndices('frac(ΔP|g·Δh)')}.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button id="sf-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>

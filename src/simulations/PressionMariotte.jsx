@@ -2,7 +2,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { useState } from "react";
 import { EN_RECOLTE, EN_CONSULT } from "../fiches";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, indicesProfond } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, indicesProfond, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./pressionModele";
 import { QCM } from "./pressionQcm";
@@ -159,17 +159,17 @@ export function SimulationPressionMariotte() {
         </ul></Repliable>,
       texte: <>Les mesures sont compatibles avec <strong>P × V = constante</strong> (loi de Mariotte), pour une quantité de gaz et une température constantes. On bouche une seringue qui contient <strong>V₁ = 60{NB}mL</strong> d’air à <strong>P₁ = 1,5{NB}bar</strong>, puis on pousse le piston jusqu’à <strong>V₂ = 25{NB}mL</strong>. Hypothèses : température constante, pas de fuite, volume du tuyau négligé. Quelle est la pression finale P₂ ?</>,
       tache: { type: 'num', q: 'Pression finale P₂, en bar', carnet: 'P₂ après compression (60 → 25 mL)', unite: 'bar', vrai: 3.6, tol: 0.03, cs: 2, affiche: v => nbf(v, 1),
-        calcul: () => ['Loi de Mariotte : P₁ × V₁ = P₂ × V₂ (température et quantité de gaz constantes). Les volumes restent en mL, la pression en bar : pas de conversion.', 'P₂ = P₁ × V₁ / V₂ = 1,5 bar × 60 mL ÷ 25 mL = 3,6 bar (2 chiffres significatifs, comme les données).'],
-        pieges: [[0.625, 'Le rapport est inversé : P₂ = P₁ × V₁ / V₂. Quand on comprime, la pression augmente.'], [36.5, 'On ne soustrait pas les volumes : c’est le produit P × V qui est constant.'], [3600, 'On multiplie P₁ par V₁ puis on divise par V₂ : P₂ = P₁ × V₁ / V₂.']],
-        expl: 'P₂ = P₁ × V₁ / V₂ = 1,5 × 60 / 25 = 3,6 bar : le volume est divisé par 2,4, donc la pression est multipliée par 2,4.', indice: 'P₁ × V₁ = P₂ × V₂ : isolez P₂. Les unités de volume se simplifient, gardez des bar.' } },
+        calcul: () => ['Loi de Mariotte : P₁ × V₁ = P₂ × V₂ (température et quantité de gaz constantes). Les volumes restent en mL, la pression en bar : pas de conversion.', 'P₂ = frac(P₁ × V₁|V₂) = 1,5 bar × 60 mL ÷ 25 mL = 3,6 bar (2 chiffres significatifs, comme les données).'],
+        pieges: [[0.625, 'Le rapport est inversé : P₂ = frac(P₁ × V₁|V₂). Quand on comprime, la pression augmente.'], [36.5, 'On ne soustrait pas les volumes : c’est le produit P × V qui est constant.'], [3600, 'On multiplie P₁ par V₁ puis on divise par V₂ : P₂ = frac(P₁ × V₁|V₂).']],
+        expl: 'P₂ = frac(P₁ × V₁|V₂) = frac(1,5 × 60|25) = 3,6 bar : le volume est divisé par 2,4, donc la pression est multipliée par 2,4.', indice: 'P₁ × V₁ = P₂ × V₂ : isolez P₂. Les unités de volume se simplifient, gardez des bar.' } },
     { id: 'reel', titre: 'La canette', focus: ['scene'],
       retenirTitre: 'À retenir : utiliser la loi',
       retenir: <Repliable key="c5">
         <SvgUtiliser/>
         {FP2}
         <ul style={liste}>
-          <li><strong>On connaît P₁, V₁ et V₂ : P₂ = P₁ × V₁ / V₂.</strong> Même unité pour V₁ et V₂, même unité pour P₁ et P₂ : aucune conversion n’est nécessaire.</li>
-          <li>Exemple : 50{NB}mL à 1,0{NB}bar poussés à 25{NB}mL donnent P₂ = 1,0 × 50 / 25 = 2,0{NB}bar.</li>
+          <li><strong>On connaît P₁, V₁ et V₂ : P₂ = {avecIndices('frac(P₁ × V₁|V₂)')}.</strong> Même unité pour V₁ et V₂, même unité pour P₁ et P₂ : aucune conversion n’est nécessaire.</li>
+          <li>Exemple : 50{NB}mL à 1,0{NB}bar poussés à 25{NB}mL donnent P₂ = {avecIndices('frac(1,0 × 50|25)')} = 2,0{NB}bar.</li>
           <li><strong>Vérifier le sens</strong> : si le volume diminue, la pression doit augmenter. Un rapport inversé donne une pression plus faible : c’est faux.</li>
           <li>Hypothèses à écrire : température constante, pas de fuite de gaz.</li>
         </ul></Repliable>,
@@ -223,7 +223,7 @@ export function SimulationPressionMariotte() {
         {champ(defi.variante === 'force' ? 'Norme de la force' : 'Pression du gaz', defi.unite)}
         <IndiceDefi cache={false}>{defi.variante === 'force'
           ? <>La norme est F = P × S, avec P en pascals et S en mètres carrés. Conversions : 1 bar = 10⁵ Pa, 1 hPa = 100 Pa, 1 cm² = 10⁻⁴ m².</>
-          : <>Isolez P dans F = P × S : P = F / S, avec F en newtons et S en m² (1 cm² = 10⁻⁴ m²). Le résultat est en pascals : 1 hPa = 100 Pa.</>}</IndiceDefi>
+          : <>Isolez P dans F = P × S : P = {avecIndices('frac(F|S)')}, avec F en newtons et S en m² (1 cm² = 10⁻⁴ m²). Le résultat est en pascals : 1 hPa = 100 Pa.</>}</IndiceDefi>
       </> : <>
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>{defi.variante === 'P2'
           ? <>Une seringue bouchée contient <strong>V₁ = {defi.V1}{NB}mL</strong> d’air à <strong>P₁ = {nbf(defi.P1, 1)}{NB}bar</strong>. On déplace le piston jusqu’à <strong>V₂ = {defi.V2}{NB}mL</strong>, sans changer la température ni la quantité d’air. Quelle est la pression finale P₂ ? Donnez le résultat en bar avec 3{NB}chiffres significatifs (marge acceptée : ± 2{NB}%).</>
@@ -399,7 +399,7 @@ export function SimulationPressionMariotte() {
   const exGraphe = (<>
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 8 }}>
       {etiquette('Graphe', <select value={ex.graphe} onChange={x => setE({ graphe: x.target.value })} style={sel}>
-        <option value="PV">P en fonction de V</option><option value="PxV">Produit P × V en fonction de V</option><option value="PinvV">P en fonction de 1 / V</option></select>)}
+        <option value="PV">P en fonction de V</option><option value="PxV">Produit P × V en fonction de V</option><option value="PinvV">P en fonction de {avecIndices('frac(1|V)')}</option></select>)}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         <button onClick={noterEx} style={styleBouton(true, '#15803d')}>Noter la mesure</button>
         {ex.mes.length > 0 && <button onClick={() => setE({ mes: [] })} style={styleBouton(false, '#64748b')}>Effacer</button>}
@@ -412,7 +412,7 @@ export function SimulationPressionMariotte() {
   const aEssayer = (
     <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
       <li>Réglez V = 60 mL puis 30 mL : que devient la pression ? Et le produit P × V ?</li>
-      <li>Notez plusieurs mesures à 20 °C, avec la même quantité de gaz : les points suivent-ils la courbe bleue ? Choisissez le graphe « P en fonction de 1 / V » : quelle forme ont les points ?</li>
+      <li>Notez plusieurs mesures à 20 °C, avec la même quantité de gaz : les points suivent-ils la courbe bleue ? Choisissez le graphe « P en fonction de {avecIndices('frac(1|V)')} » : quelle forme ont les points ?</li>
       <li>Chauffez le gaz à 80 °C sans toucher au volume, puis notez une mesure : le produit P × V est-il resté le même ? Pourquoi la loi de Mariotte ne s’applique-t-elle plus ?</li>
       <li>Ajoutez des entités (quantité de gaz) à volume constant : que devient la pression ?</li>
       <li>Choisissez une surface de piston plus grande, à la même pression : que devient la force du gaz ? Et la pression ?</li>

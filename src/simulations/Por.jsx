@@ -192,7 +192,7 @@ export function SimulationPor() {
         <IndiceDefi cache={false}>À l’accord, f₀ = f de la station : C = {avecIndices('frac(1|4π² f² L)')}. Convertissez f en Hz et L en H, puis C (en F) en pF.</IndiceDefi>
         {boutonsDefi(verifierA, 'accord')}
         {retour(defi.ok, `✓ Correct : C ≈ ${nbs(d.C * 1e12, 0)} pF.`)}
-        {defi.verifie && !defi.ok && defi.corr && <div style={boite}>C = {avecIndices('frac(1|4π² × ({nbs(d.fs * 1e3, 0)})² × {nbs(d.L * 1e6, 0)} × 10⁻⁶)')} = <strong>{nbs(d.C * 1e12, 0)}{NB}pF</strong>.</div>}
+        {defi.verifie && !defi.ok && defi.corr && <div style={boite}>C = <Frac haut={<>1</>} bas={<>4π² × ({nbs(d.fs * 1e3, 0)})² × {nbs(d.L * 1e6, 0)} × 10⁻⁶</>} /> = <strong>{nbs(d.C * 1e12, 0)}{NB}pF</strong>.</div>}
       </div>);
     }
     return (<div>

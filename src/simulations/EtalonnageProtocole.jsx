@@ -57,25 +57,25 @@ export function SimulationEtalonnageProtocole() {
     { id: 'cellule', titre: 'La cellule de conductimétrie', focus: ['scene'],
       texte: <>Pour mesurer la conductivité d’une solution, on plonge dans cette solution une <strong>cellule</strong> formée de deux plaques parallèles de surface S, distantes de L, reliées à un conductimètre. Il affiche la <strong>conductance G</strong> de la solution comprise entre les plaques. La <strong>conductivité σ</strong> de la solution (en S·m⁻¹) s’en déduit grâce à la <strong>constante de cellule k</strong> : σ&nbsp;=&nbsp;k&nbsp;×&nbsp;G, avec k&nbsp;=&nbsp;L&nbsp;/&nbsp;S. Pour la cellule dessinée, S&nbsp;=&nbsp;2,0&nbsp;cm² et L&nbsp;=&nbsp;1,6&nbsp;cm.</>,
       tache: { type: 'num', q: 'Constante de cellule k', unite: 'm⁻¹', vrai: M.K, tol: 0.02, affiche: v => nbf(v, 0), cs: 2,
-        calcul: () => ['Conversions : L = 1,6 cm = 1,6×10⁻² m et S = 2,0 cm² = 2,0×10⁻⁴ m².', `k = L / S = ${nbf(1.6e-2, 4)} / ${nbf(2.0e-4, 4)} = ${nbf(M.K, 0)} m⁻¹.`],
-        pieges: [[0.8, 'Vous avez gardé les centimètres : 0,80 est en cm⁻¹. Pour avoir des m⁻¹, convertissez L en mètres et S en m² (1 cm² = 10⁻⁴ m²).'], [1.25, 'Vous avez calculé S / L : la constante de cellule est L / S.'], [0.008, 'Vous avez converti L en mètres mais pas S : 1 cm² = 10⁻⁴ m², pas 10⁻² m².'], [8000, 'Vous avez converti S en m² mais pas L : 1 cm = 10⁻² m.']],
-        expl: `k = L / S = 1,6×10⁻² m / 2,0×10⁻⁴ m² = ${nbf(M.K, 0)} m⁻¹.`,
-        indice: 'k = L / S : convertissez d’abord L en mètres (1 cm = 10⁻² m) et S en mètres carrés (1 cm² = 10⁻⁴ m²).' } },
+        calcul: () => ['Conversions : L = 1,6 cm = 1,6×10⁻² m et S = 2,0 cm² = 2,0×10⁻⁴ m².', `k = frac(L|S) = frac(${nbf(1.6e-2, 4)}|${nbf(2.0e-4, 4)}) = ${nbf(M.K, 0)} m⁻¹.`],
+        pieges: [[0.8, 'Vous avez gardé les centimètres : 0,80 est en cm⁻¹. Pour avoir des m⁻¹, convertissez L en mètres et S en m² (1 cm² = 10⁻⁴ m²).'], [1.25, 'Vous avez calculé frac(S|L) : la constante de cellule est frac(L|S).'], [0.008, 'Vous avez converti L en mètres mais pas S : 1 cm² = 10⁻⁴ m², pas 10⁻² m².'], [8000, 'Vous avez converti S en m² mais pas L : 1 cm = 10⁻² m.']],
+        expl: `k = frac(L|S) = 1,6×10⁻² frac(m|2,0×10⁻⁴) m² = ${nbf(M.K, 0)} m⁻¹.`,
+        indice: 'k = frac(L|S) : convertissez d’abord L en mètres (1 cm = 10⁻² m) et S en mètres carrés (1 cm² = 10⁻⁴ m²).' } },
     { id: 'droite', titre: 'G en fonction de la concentration', focus: ['scene'],
       retenirTitre: 'À retenir : G, σ et k',
       retenir: <>
         <SvgGSigmaKCarte/>
         <Ul>
-          <li>La conductance G (en S) dépend de la solution <strong>et</strong> de la cellule ; la conductivité σ (en S·m⁻¹) ne dépend que de la solution. Elles sont liées par la constante de cellule : <strong>G = σ / k</strong>, avec <strong>k = L / S</strong> en m⁻¹.</li>
+          <li>La conductance G (en S) dépend de la solution <strong>et</strong> de la cellule ; la conductivité σ (en S·m⁻¹) ne dépend que de la solution. Elles sont liées par la constante de cellule : <strong>G = {avecIndices('frac(σ|k)')}</strong>, avec <strong>k = {avecIndices('frac(L|S)')}</strong> en m⁻¹.</li>
           <li>Pour k, convertir L en mètres et S en m² : 1 cm⁻¹ = 100 m⁻¹.</li>
         </Ul></>,
       texte: <>On prépare plusieurs solutions de nitrate de sodium (Na⁺ + NO₃⁻) de concentrations c connues, et on mesure la conductance G de chacune avec la cellule précédente. Pour une solution diluée, la loi de Kohlrausch donne σ&nbsp;=&nbsp;(λ(Na⁺)&nbsp;+&nbsp;λ(NO₃⁻))&nbsp;×&nbsp;c, où λ est la conductivité ionique molaire de chaque ion, et G&nbsp;=&nbsp;σ&nbsp;/&nbsp;k.</>,
       tache: { type: 'qcm', q: 'Quelle est l’allure de la courbe G = f(c) pour ces solutions diluées ?', ...Q.droite,
-        expl: 'G = σ / k = (λ(Na⁺) + λ(NO₃⁻)) × c / k : G est proportionnelle à c. La courbe est une droite qui passe par l’origine (sans soluté, la solution ne conduit pas).',
-        indice: 'Écrivez G en fonction de c avec σ = Σ λ × c et G = σ / k : quelle fonction de c obtenez-vous ?' } },
+        expl: 'G = frac(σ|k) = frac((λ(Na⁺) + λ(NO₃⁻)) × c|k) : G est proportionnelle à c. La courbe est une droite qui passe par l’origine (sans soluté, la solution ne conduit pas).',
+        indice: 'Écrivez G en fonction de c avec σ = Σ λ × c et G = frac(σ|k) : quelle fonction de c obtenez-vous ?' } },
     { id: 'domaine', titre: 'Le domaine de validité', focus: ['scene'],
       retenirTitre: 'À retenir : la droite d’étalonnage',
-      retenir: <><SvgDroiteCarte/><Ul><li>Solution diluée (<strong>c ≤ 10 mmol/L</strong>) : <strong>G = a × c</strong>, droite passant par l’origine, a = (λ₊ + λ₋) / k. Au-delà de 10 mmol/L, la courbe réelle passe sous la droite.</li><li>Les <strong>étalons</strong> (concentrations connues) et la solution à doser doivent être dans ce domaine, mêmes conditions (cellule, soluté, température) ; on n’a pas besoin de connaître k ni les λ.</li></Ul></> ,
+      retenir: <><SvgDroiteCarte/><Ul><li>Solution diluée (<strong>c ≤ 10 mmol/L</strong>) : <strong>G = a × c</strong>, droite passant par l’origine, a = {avecIndices('frac(λ₊ + λ₋|k)')}. Au-delà de 10 mmol/L, la courbe réelle passe sous la droite.</li><li>Les <strong>étalons</strong> (concentrations connues) et la solution à doser doivent être dans ce domaine, mêmes conditions (cellule, soluté, température) ; on n’a pas besoin de connaître k ni les λ.</li></Ul></> ,
       texte: <>La loi de Kohlrausch n’est valable que pour des solutions <strong>diluées</strong> : elle s’applique si c&nbsp;≤&nbsp;1,0×10⁻²&nbsp;mol/L, soit 10&nbsp;mmol/L. Au-delà, les ions se gênent mutuellement : G augmente moins vite que c et la courbe passe sous la droite. On a préparé cinq étalons de nitrate de sodium aux concentrations 2,0 ; 5,0 ; 10 ; 20 et 50&nbsp;mmol/L.</>,
       tache: { type: 'qcm', q: 'Lesquels peut-on utiliser pour tracer la droite d’étalonnage ?', ...Q.domaine,
         expl: 'La droite G = a × c n’est valable que pour c ≤ 10 mmol/L : on garde les étalons à 2,0 ; 5,0 et 10 mmol/L. Ceux à 20 et 50 mmol/L sont hors du domaine de validité : leurs points seraient sous la droite.',
@@ -83,9 +83,9 @@ export function SimulationEtalonnageProtocole() {
     { id: 'preparer', titre: 'Préparer un étalon par dilution', focus: ['scene', 'reglage'],
       texte: <>Les étalons se préparent par <strong>dilution</strong> d’une solution mère M de nitrate de sodium à 1,00×10⁻¹&nbsp;mol/L (100&nbsp;mmol/L). On prélève à la pipette un volume V<sub>p</sub> de M, on le verse dans une fiole jaugée de 100,0&nbsp;mL, puis on complète avec de l’eau distillée jusqu’au trait de jauge. La quantité de matière prélevée se retrouve entière dans la fiole : c<sub>0</sub>&nbsp;×&nbsp;V<sub>p</sub>&nbsp;=&nbsp;c&nbsp;×&nbsp;V<sub>f</sub> (V<sub>f</sub> : volume de la fiole). Réglez V<sub>p</sub> à 4,00&nbsp;mL.</>,
       tache: { type: 'num', q: 'Concentration c de l’étalon obtenu avec V_p = 4,00 mL', unite: 'mmol/L', vrai: c4, tol: 0.02, affiche: v => nbf(v, 1), cs: 2,
-        calcul: () => ['La quantité de matière se conserve : c₀ × Vp = c × Vf, donc c = c₀ × Vp / Vf.', `c = 100 × 4,00 / 100,0 = ${nbf(c4, 1)} mmol/L.`],
-        pieges: [[2500, 'Vous avez calculé c₀ × Vf / Vp : la solution est diluée, elle est moins concentrée que la solution mère.'], [400, 'Il manque la division par le volume de la fiole Vf = 100,0 mL : c = c₀ × Vp / Vf.'], [0.04, 'Vous avez mélangé les unités : la concentration est demandée en mmol/L, comme c₀ = 100 mmol/L.']],
-        expl: `c = c₀ × Vp / Vf = 100 mmol/L × 4,00 mL / 100,0 mL = ${nbf(c4, 1)} mmol/L.`,
+        calcul: () => ['La quantité de matière se conserve : c₀ × Vp = c × Vf, donc c = frac(c₀ × Vp|Vf).', `c = frac(100 × 4,00|100,0) = ${nbf(c4, 1)} mmol/L.`],
+        pieges: [[2500, 'Vous avez calculé frac(c₀ × Vf|Vp) : la solution est diluée, elle est moins concentrée que la solution mère.'], [400, 'Il manque la division par le volume de la fiole Vf = 100,0 mL : c = frac(c₀ × Vp|Vf).'], [0.04, 'Vous avez mélangé les unités : la concentration est demandée en mmol/L, comme c₀ = 100 mmol/L.']],
+        expl: `c = frac(c₀ × Vp|Vf) = frac(100 mmol/L × 4,00 mL|100,0 mL) = ${nbf(c4, 1)} mmol/L.`,
         indice: 'c₀ × Vp = c × Vf : isolez c, puis remplacez par c₀ = 100 mmol/L, Vp = 4,00 mL et Vf = 100,0 mL.' } },
     { id: 'gamme', titre: 'Mesurer la gamme d’étalons', focus: ['scene', 'reglage', 'graphe'],
       retenirTitre: 'À retenir : diluer',
@@ -93,28 +93,28 @@ export function SimulationEtalonnageProtocole() {
         <SvgDilutionCarte/>
         <Ul>
           <li>Dans une dilution, la <strong>quantité de matière prélevée se conserve</strong> : <strong>c₀ × V<sub>p</sub> = c × V<sub>f</sub></strong>.</li>
-          <li>Le <strong>facteur de dilution</strong> est F = V<sub>f</sub> / V<sub>p</sub> = c₀ / c : la solution diluée est F fois moins concentrée.</li>
+          <li>Le <strong>facteur de dilution</strong> est F = {avecIndices('frac(V_f|V_p)')} = {avecIndices('frac(c₀|c)')} : la solution diluée est F fois moins concentrée.</li>
         </Ul></>,
       texte: <>Préparez de la même façon cinq étalons, avec V<sub>p</sub> = 2,00 ; 4,00 ; 6,00 ; 8,00 et 10,00&nbsp;mL (fiole de 100,0&nbsp;mL), soit <strong>2,0 ; 4,0 ; 6,0 ; 8,0 et 10 mmol/L</strong>. Mesurez la conductance G de chacun avec la cellule de l’étape 1 (k&nbsp;=&nbsp;{M.K}&nbsp;m⁻¹, soit S&nbsp;=&nbsp;2,0&nbsp;cm² et L&nbsp;=&nbsp;1,6&nbsp;cm) à 25&nbsp;°C : choisissez V<sub>p</sub>, puis « Mesurer cet étalon ».</>,
       tache: { type: 'action', ok: ptsG.length >= 4 || apres('gamme'), label: 'Mesurer les cinq étalons pour moi', faire: () => setPtsG([...M.VP_GUIDE]), consigne: 'Mesurez au moins 4 étalons : choisissez V_p, puis « Mesurer cet étalon ».' } },
     { id: 'pente', titre: 'Tracer la droite d’étalonnage', focus: ['graphe'],
       texte: <>Les points sont alignés avec l’origine : on trace la <strong>droite d’étalonnage G&nbsp;=&nbsp;a&nbsp;×&nbsp;c</strong>. Le coefficient directeur a se calcule avec un point : pour l’étalon de concentration <strong>10&nbsp;mmol/L</strong>, le conductimètre affiche G&nbsp;=&nbsp;<strong>{g3(M.PTS[4].G)}&nbsp;mS</strong>.</>,
       tache: { type: 'num', q: 'Coefficient directeur a de la droite', unite: 'mS par mmol/L', vrai: aG, tol: 0.04, affiche: v => nbf(v, 3), cs: 3,
-        calcul: () => [`Pour un point de la droite passant par l’origine : a = G / c = ${g3(M.PTS[4].G)} / 10,0 = ${nbf(M.PTS[4].G / 10, 3)} mS par mmol/L.`, `La droite tracée par la méthode des moindres carrés avec les cinq points donne a = ${nbf(aG, 3)} mS par mmol/L.`],
-        pieges: [[10 / M.PTS[4].G, 'Vous avez calculé c / G : le coefficient directeur est G / c.'], [M.PTS[4].G * 10, 'Vous avez multiplié G par c : le coefficient directeur est le quotient G / c.'], [M.PTS[4].G / 0.01, 'Vous avez exprimé c en mol/L : ici c est en mmol/L, donc a est en mS par mmol/L.']],
-        expl: `a = G / c = ${g3(M.PTS[4].G)} mS / 10,0 mmol/L ≈ ${nbf(M.PTS[4].G / 10, 3)} mS par mmol/L (droite ajustée sur les cinq points : ${nbf(aG, 3)}).`,
-        indice: 'Une droite passant par l’origine : a = G / c, avec G = 1,48 mS et c = 10,0 mmol/L.' } },
+        calcul: () => [`Pour un point de la droite passant par l’origine : a = frac(G|c) = frac(${g3(M.PTS[4].G)}|10,0) = ${nbf(M.PTS[4].G / 10, 3)} mS par mmol/L.`, `La droite tracée par la méthode des moindres carrés avec les cinq points donne a = ${nbf(aG, 3)} mS par mmol/L.`],
+        pieges: [[10 / M.PTS[4].G, 'Vous avez calculé frac(c|G) : le coefficient directeur est frac(G|c).'], [M.PTS[4].G * 10, 'Vous avez multiplié G par c : le coefficient directeur est le quotient frac(G|c).'], [M.PTS[4].G / 0.01, 'Vous avez exprimé c en mol/L : ici c est en mmol/L, donc a est en mS par mmol/L.']],
+        expl: `a = frac(G|c) = ${g3(M.PTS[4].G)} frac(mS|10,0 mmol/L) ≈ ${nbf(M.PTS[4].G / 10, 3)} mS par mmol/L (droite ajustée sur les cinq points : ${nbf(aG, 3)}).`,
+        indice: 'Une droite passant par l’origine : a = frac(G|c), avec G = 1,48 mS et c = 10,0 mmol/L.' } },
     { id: 'choixF', titre: 'Diluer la solution à doser', focus: ['scene'],
       texte: <>Une solution X de nitrate de sodium, de concentration c(X) inconnue, porte l’indication « de l’ordre de <strong>0,2&nbsp;mol/L</strong> ». Mesurée telle quelle, elle sortirait du domaine de validité : il faut la <strong>diluer</strong> d’un facteur F (X′ désigne la solution diluée) pour que c(X′) tombe <strong>dans la gamme des étalons</strong> (2,0 à 10&nbsp;mmol/L), de préférence vers le milieu. On dispose de pipettes jaugées de 1,00 ; 5,00 et 10,0&nbsp;mL et de fioles jaugées de 100,0 ; 250,0 et 500,0&nbsp;mL.</>,
       tache: { type: 'qcm', q: 'Quel protocole de dilution de X choisissez-vous ?', ...Q.choixF,
-        expl: 'Il faut c(X′) = c(X) / F entre 2 et 10 mmol/L, soit F entre 20 et 100 : F = 50 donne environ 4 mmol/L. F = 10 donne environ 20 mmol/L (hors du domaine de validité) ; F = 500 donne environ 0,4 mmol/L (sous le plus petit étalon) ; sans dilution, X est à environ 200 mmol/L.',
-        indice: 'Calculez c(X′) = c(X) / F = 200 mmol/L / F pour chaque proposition, puis comparez à la gamme de 2 à 10 mmol/L.' } },
+        expl: 'Il faut c(X′) = frac(c(X)|F) entre 2 et 10 mmol/L, soit F entre 20 et 100 : F = 50 donne environ 4 mmol/L. F = 10 donne environ 20 mmol/L (hors du domaine de validité) ; F = 500 donne environ 0,4 mmol/L (sous le plus petit étalon) ; sans dilution, X est à environ 200 mmol/L.',
+        indice: 'Calculez c(X′) = frac(c(X)|F) = frac(200 mmol/L|F) pour chaque proposition, puis comparez à la gamme de 2 à 10 mmol/L.' } },
     { id: 'mesure', titre: 'Mesurer la solution diluée', focus: ['scene', 'graphe'],
       texte: <>On dilue X avec le protocole retenu : <strong>5,00&nbsp;mL de X complétés à 250,0&nbsp;mL</strong> (F&nbsp;=&nbsp;50). On mesure la conductance de la solution diluée X′ avec la même cellule, à 25&nbsp;°C : le conductimètre affiche G′&nbsp;=&nbsp;<strong>{g3(M.G_DIL)}&nbsp;mS</strong>. La droite d’étalonnage a pour coefficient directeur a&nbsp;=&nbsp;{nbf(aG, 3)}&nbsp;mS par mmol/L.</>,
       tache: { type: 'num', q: 'Concentration c(X′) lue sur la droite d’étalonnage', unite: 'mmol/L', vrai: cLue, tol: 0.05, affiche: v => nbf(v, 2), cs: 3,
-        calcul: () => ['Sur la droite G′ = a × c(X′), donc c(X′) = G′ / a.', `c(X′) = ${g3(M.G_DIL)} / ${nbf(aG, 3)} = ${nbf(cLue, 2)} mmol/L, dans la gamme des étalons (2 à 10 mmol/L).`],
-        pieges: [[M.G_DIL * aG, 'Vous avez multiplié G′ par a : G′ = a × c(X′), donc c(X′) = G′ / a.'], [aG / M.G_DIL, 'Vous avez calculé a / G′ : il faut G′ / a.'], [cLue * 50, 'Vous avez déjà multiplié par le facteur de dilution : on demande d’abord la concentration de la solution diluée X′.']],
-        expl: `c(X′) = G′ / a = ${g3(M.G_DIL)} mS / ${nbf(aG, 3)} mS par mmol/L = ${nbf(cLue, 2)} mmol/L.`,
+        calcul: () => ['Sur la droite G′ = a × c(X′), donc c(X′) = frac(G′|a).', `c(X′) = frac(${g3(M.G_DIL)}|${nbf(aG, 3)}) = ${nbf(cLue, 2)} mmol/L, dans la gamme des étalons (2 à 10 mmol/L).`],
+        pieges: [[M.G_DIL * aG, 'Vous avez multiplié G′ par a : G′ = a × c(X′), donc c(X′) = frac(G′|a).'], [aG / M.G_DIL, 'Vous avez calculé frac(a|G′) : il faut frac(G′|a).'], [cLue * 50, 'Vous avez déjà multiplié par le facteur de dilution : on demande d’abord la concentration de la solution diluée X′.']],
+        expl: `c(X′) = frac(G′|a) = ${g3(M.G_DIL)} frac(mS|${nbf(aG, 3)}) mS par mmol/L = ${nbf(cLue, 2)} mmol/L.`,
         indice: 'G′ = a × c(X′) : isolez c(X′) puis calculez avec G′ = 0,707 mS et a = 0,149 mS par mmol/L.' } },
     { id: 'retour', titre: 'Retrouver la concentration de X', focus: ['scene'],
       texte: <>La solution diluée X′ a une concentration c(X′)&nbsp;=&nbsp;<strong>{nbf(cLue, 2)}&nbsp;mmol/L</strong> (lecture sur la droite). Elle a été obtenue en diluant X d’un facteur <strong>F&nbsp;=&nbsp;50</strong>. Donnez la concentration de la solution X de départ en mol/L, avec 2 chiffres significatifs.</>,
@@ -126,10 +126,10 @@ export function SimulationEtalonnageProtocole() {
     { id: 'sansDilution', titre: 'Et sans dilution ?', focus: ['scene', 'graphe'],
       texte: <>Pour gagner du temps, on mesure X <strong>sans la diluer</strong>, avec la même cellule et à 25&nbsp;°C : le conductimètre affiche G&nbsp;=&nbsp;<strong>{g3(M.G_SANS_DILUTION)}&nbsp;mS</strong>. On lit la concentration sur la droite d’étalonnage <strong>prolongée</strong> (a&nbsp;=&nbsp;{nbf(aG, 3)}&nbsp;mS par mmol/L). Comparez avec la valeur de l’étape précédente.</>,
       tache: { type: 'num', q: 'Concentration de X lue sur la droite prolongée', unite: 'mol/L', vrai: M.C_SANS_DILUTION_LUE / 1000, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
-        calcul: () => [`c = G / a = ${g3(M.G_SANS_DILUTION)} / ${nbf(aG, 3)} = ${nbf(M.C_SANS_DILUTION_LUE, 0)} mmol/L = ${nbf(M.C_SANS_DILUTION_LUE / 1000, 3)} mol/L.`, `Cette valeur est très inférieure à ${nbf(cSLue / 1000, 2)} mol/L : X est hors du domaine de validité, où G n’est plus proportionnelle à c.`],
-        pieges: [[M.C_SANS_DILUTION_LUE, 'Valeur en mmol/L : on demande des mol/L.'], [M.G_SANS_DILUTION * aG / 1000, 'Vous avez multiplié G par a : c = G / a.']],
-        expl: `c = G / a = ${g3(M.G_SANS_DILUTION)} / ${nbf(aG, 3)} ≈ ${nbf(M.C_SANS_DILUTION_LUE / 1000, 3)} mol/L, presque deux fois trop faible : hors du domaine de validité, G n’est plus proportionnelle à c, donc la droite prolongée sous-estime la concentration. Il faut diluer.`,
-        indice: 'c = G / a, avec G = 18,8 mS et a = 0,149 mS par mmol/L. Convertissez ensuite en mol/L.' } },
+        calcul: () => [`c = frac(G|a) = frac(${g3(M.G_SANS_DILUTION)}|${nbf(aG, 3)}) = ${nbf(M.C_SANS_DILUTION_LUE, 0)} mmol/L = ${nbf(M.C_SANS_DILUTION_LUE / 1000, 3)} mol/L.`, `Cette valeur est très inférieure à ${nbf(cSLue / 1000, 2)} mol/L : X est hors du domaine de validité, où G n’est plus proportionnelle à c.`],
+        pieges: [[M.C_SANS_DILUTION_LUE, 'Valeur en mmol/L : on demande des mol/L.'], [M.G_SANS_DILUTION * aG / 1000, 'Vous avez multiplié G par a : c = frac(G|a).']],
+        expl: `c = frac(G|a) = frac(${g3(M.G_SANS_DILUTION)}|${nbf(aG, 3)}) ≈ ${nbf(M.C_SANS_DILUTION_LUE / 1000, 3)} mol/L, presque deux fois trop faible : hors du domaine de validité, G n’est plus proportionnelle à c, donc la droite prolongée sous-estime la concentration. Il faut diluer.`,
+        indice: 'c = frac(G|a), avec G = 18,8 mS et a = 0,149 mS par mmol/L. Convertissez ensuite en mol/L.' } },
     { id: 'temperature', titre: 'Même température', focus: ['scene', 'graphe'],
       texte: <>La conductivité d’une solution ionique augmente d’environ <strong>2&nbsp;% par °C</strong>. La droite a été tracée à 25&nbsp;°C. La solution diluée X′ de l’étape 8 est restée dans une pièce chaude : elle est à <strong>30&nbsp;°C</strong> quand on la mesure et le conductimètre affiche G′&nbsp;=&nbsp;<strong>{g3(M.G_DIL_CHAUD)}&nbsp;mS</strong>, au lieu de {g3(M.G_DIL)}&nbsp;mS à 25&nbsp;°C.</>,
       tache: { type: 'qcm', q: 'Quel est l’effet sur la concentration lue sur la droite ?', ...Q.temperature,
@@ -265,7 +265,7 @@ export function SimulationEtalonnageProtocole() {
           <select value={defi.choix} onChange={e => setDefi(s => ({ ...s, choix: e.target.value, verifie: false, corr: false }))} style={{ ...menu, marginTop: 2 }}>
             <option value="">— choisir —</option>{M.FACTEURS_DEFI.map(F => <option key={F} value={F}>F = {F}</option>)}
           </select></label>
-        <IndiceDefi cache={false}>c(X′) = c(X) / F doit être comprise entre 2 et 10 mmol/L. Convertissez c(X) en mmol/L (1 mol/L = 1 000 mmol/L), puis testez quelques valeurs de F.</IndiceDefi>
+        <IndiceDefi cache={false}>{avecIndices('c(X′) = frac(c(X)|F)')} doit être comprise entre 2 et 10 mmol/L. Convertissez c(X) en mmol/L (1 mol/L = 1 000 mmol/L), puis testez quelques valeurs de F.</IndiceDefi>
       </> : <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : dosage par étalonnage d’une solution</div>
         <div style={{ ...lbl, marginBottom: 8 }}>Les étalons sont préparés par dilution d’une solution mère à <strong>{defi.c0}{NB}mmol/L</strong> dans des fioles jaugées de <strong>{nbf(defi.vf, 1)}{NB}mL</strong> ; on a prélevé les volumes V<sub>p</sub> du tableau et mesuré la conductance G ({M.SOLUTES[defi.id].nom}, cellule de constante k = {defi.k}{NB}m⁻¹, 25 °C).</div>
@@ -279,7 +279,7 @@ export function SimulationEtalonnageProtocole() {
           <input value={defi.rep} aria-label="concentration de X en mol par litre" onKeyDown={e => e.key === 'Enter' && document.getElementById('ce-verif')?.click()} onChange={e => setDefi(d => ({ ...d, rep: e.target.value, verifie: false, corr: false }))} inputMode="decimal"
             style={{ width: 110, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/><span>mol/L</span>
         </div>
-        <IndiceDefi cache={false}>c = c₀ × V<sub>p</sub> / V<sub>f</sub> pour chaque étalon ; droite G = a × c passant par l’origine (a = G / c) ; c(X′) = G′ / a ; c(X) = F × c(X′), puis conversion en mol/L.</IndiceDefi>
+        <IndiceDefi cache={false}>c = c₀ × {avecIndices('frac(V_p|V_f)')} pour chaque étalon ; droite G = a × c passant par l’origine (a = {avecIndices('frac(G|c)')}) ; c(X′) = {avecIndices('frac(G′|a)')} ; c(X) = F × c(X′), puis conversion en mol/L.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button id="ce-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -392,7 +392,7 @@ export function SimulationEtalonnageProtocole() {
         <li>Tracez la droite avec les étalons de 2 à 10 mmol/L, puis ajoutez ceux à 20 et 50 mmol/L : que deviennent les points hors domaine ? La droite change-t-elle ?</li>
         <li>Mesurez X avec F = 1, F = 10, F = 50, F = 500 : pour lesquels la concentration retrouvée est-elle bonne ? Pourquoi ?</li>
         <li>Changez de cellule en gardant le soluté : la pente a change-t-elle ? Et la concentration de X trouvée ?</li>
-        <li>Changez de soluté : comparez la pente tracée à la pente attendue Σλ / k. Le résultat final change-t-il ?</li>
+        <li>Changez de soluté : comparez la pente tracée à la pente attendue {avecIndices('frac(Σλ|k)')}. Le résultat final change-t-il ?</li>
         <li>Mesurez X′ à 20 °C ou à 30 °C avec une droite tracée à 25 °C : de combien la concentration est-elle fausse ?</li>
       </ul>
     </Section>);
@@ -400,9 +400,9 @@ export function SimulationEtalonnageProtocole() {
     <Section titre="À retenir (idées et formules clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       <ARetenir titre="IDÉES CLÉS" sansFiche>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-          <li>G = σ / k, avec k = L / S en m⁻¹ ; pour une solution diluée, G = a × c avec a = Σλ / k</li>
+          <li>G = {avecIndices('frac(σ|k)')}, avec k = {avecIndices('frac(L|S)')} en m⁻¹ ; pour une solution diluée, G = a × c avec a = {avecIndices('frac(Σλ|k)')}</li>
           <li>Étalons préparés par dilution : c₀ × V<sub>p</sub> = c × V<sub>f</sub>, tous avec c ≤ 10 mmol/L</li>
-          <li>Solution à doser diluée d’un facteur F = V<sub>f</sub> / V<sub>p</sub> pour que X′ soit dans la gamme : c(X) = F × c(X′)</li>
+          <li>Solution à doser diluée d’un facteur F = {avecIndices('frac(V_f|V_p)')} pour que X′ soit dans la gamme : c(X) = F × c(X′)</li>
           <li>Mêmes conditions pour tous : cellule, soluté, température (σ varie d’environ 2 % par °C)</li>
           <li>Hors du domaine de validité (c &gt; 10 mmol/L), la droite prolongée sous-estime la concentration</li>
         </ul>

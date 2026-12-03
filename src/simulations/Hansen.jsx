@@ -2,7 +2,7 @@ import { useSignalerMode, declarerDefis, SuiviDefi, useCompteurDefi, modeOuvertu
 import { useState, useEffect } from "react";
 import { HansenExploration, GraphesHansen, DefinitionRED, DefinitionIndiceEvap } from "./HansenExploration";
 import { cardStyle, fmt, CarteParcours, useEtatPersistant, KIT, styleBouton,
-  stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, IndiceDefi, Formule, FormuleEnLigne, OngletExercices } from "../commun";
+  stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, IndiceDefi, Formule, FormuleEnLigne, OngletExercices, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import { FicheRa, FicheSphere, FicheLimites, FicheMelange, FicheMarge, FicheSechage, FicheModele } from "./HansenFiches";
 
@@ -157,8 +157,8 @@ export function Simulation4({ plotlyReady }) {
         <Formule><mi>RED</mi><mo>=</mo><mfrac><mi>Ra</mi><msub><mi>R</mi><mn>0</mn></msub></mfrac></Formule>
         <strong>RED &lt; 1</strong> : dans la sphère, le solvant doit dissoudre le polymère. <strong>RED = 1</strong> : sur la frontière. <strong>RED &gt; 1</strong> : hors de la sphère, il ne le dissout pas.</>,
       tache: { type: 'num', q: 'RED de l’acétate d’éthyle', unite: '', vrai: raEA / PT.R0, tol: 0.02, affiche: x => fmt(x, 2),
-        calcul: [...calculRa(PT, SOLVANTS.ea, 'acétate d’éthyle'), `RED = Ra / R₀ = ${fmt(raEA, 2)} / ${fmt(PT.R0, 1)} = ${fmt(raEA / PT.R0, 2)} (inférieur à 1 : le solvant est dans la sphère).`],
-        pieges: [[raEA, 'C’est la distance Ra. Le RED est Ra divisé par le rayon R₀ de la sphère (9,0).'], [PT.R0 / raEA, 'Rapport à l’envers : le RED est Ra / R₀ (et non R₀ / Ra).']], indice: "RED = Ra / R₀ : divise la distance calculée par le rayon d’interaction R₀ de la nitrocellulose (donné dans la simulation)." } },
+        calcul: [...calculRa(PT, SOLVANTS.ea, 'acétate d’éthyle'), `RED = frac(Ra|R₀) = frac(${fmt(raEA, 2)}|${fmt(PT.R0, 1)}) = ${fmt(raEA / PT.R0, 2)} (inférieur à 1 : le solvant est dans la sphère).`],
+        pieges: [[raEA, 'C’est la distance Ra. Le RED est Ra divisé par le rayon R₀ de la sphère (9,0).'], [PT.R0 / raEA, 'Rapport à l’envers : le RED est frac(Ra|R₀) (et non frac(R₀|Ra)).']], indice: "RED = frac(Ra|R₀) : divise la distance calculée par le rayon d’interaction R₀ de la nitrocellulose (donné dans la simulation)." } },
     { id: 'tester', titre: 'Tester les quatre solvants', focus: ['solvants'],
       retenirTitre: 'À RETENIR : LA SPHÈRE ET LE RED', retenir: <FicheSphere/>,
       texte: <>Cliquez sur chaque solvant dans le cadre « Les solvants » : son RED et sa position sur le diagramme s'affichent.</>,
@@ -194,8 +194,8 @@ export function Simulation4({ plotlyReady }) {
       texte: <>Ce mélange : δd = 15,8 ; δp = {fmt(m5050.p, 2)} ; δh = {fmt(m5050.h, 1)}.</>,
       tache: { type: 'num', q: 'RED du mélange 50/50', unite: '', vrai: ra(PT, m5050) / PT.R0, tol: 0.02, affiche: x => fmt(x, 2),
         calcul: [`Paramètres du mélange (moyennes pondérées) : δd = ${fmt(m5050.d, 1)} ; δp = ${fmt(m5050.p, 2)} ; δh = ${fmt(m5050.h, 1)}.`, ...calculRa(PT, m5050, 'mélange 50/50'),
-          `RED = Ra / R₀ = ${fmt(ra(PT, m5050), 2)} / ${fmt(PT.R0, 1)} = ${fmt(ra(PT, m5050) / PT.R0, 2)}.`],
-        pieges: [[ra(PT, m5050), 'C’est la distance Ra. Le RED est Ra divisé par R₀ = 9,0.'], [raEA / PT.R0, 'Vous avez calculé le RED de l’acétate d’éthyle seul : utilisez les paramètres du mélange (δp et δh moyens).']], indice: "Calcule d’abord δd, δp et δh du mélange (moyennes pondérées par les fractions volumiques), puis Ra, puis RED = Ra / R₀." } },
+          `RED = frac(Ra|R₀) = frac(${fmt(ra(PT, m5050), 2)}|${fmt(PT.R0, 1)}) = ${fmt(ra(PT, m5050) / PT.R0, 2)}.`],
+        pieges: [[ra(PT, m5050), 'C’est la distance Ra. Le RED est Ra divisé par R₀ = 9,0.'], [raEA / PT.R0, 'Vous avez calculé le RED de l’acétate d’éthyle seul : utilisez les paramètres du mélange (δp et δh moyens).']], indice: "Calcule d’abord δd, δp et δh du mélange (moyennes pondérées par les fractions volumiques), puis Ra, puis RED = frac(Ra|R₀)." } },
     { id: 'optimum', titre: 'Le mélange le plus proche du centre', focus: ['mel'],
       texte: <>En formulation, on cherche souvent le mélange le plus proche du point du polymère (le RED le plus petit). Avec l'acétate d'éthyle et l'éthanol, réglez les
         proportions dans le cadre « Mon mélange » pour obtenir RED ≤ 0,41.</>,
@@ -238,7 +238,7 @@ export function Simulation4({ plotlyReady }) {
       tache: { type: 'qcm', q: 'Que peut-on craindre en fin de séchage ?', options: ['Le dernier solvant est un non-solvant : la nitrocellulose risque de précipiter', 'Rien : le mélange est dans la sphère au départ', 'Le vernis sèche trop lentement'], bonne: 0,
         expl: 'Avec deux solvants de volatilités proches et un azéotrope, on ne peut pas prévoir sans mesure le moment exact où cela arrive ; mais le risque est réel, puisque le dernier liquide présent ne dissout pas le polymère.', indice: "En fin de séchage, la composition du film se rapproche de celle du solvant le moins volatil. Ce solvant dissout-il encore la nitrocellulose ?" } },
     { id: 'lent', titre: 'Le rôle du solvant lent', focus: ['sech'],
-      texte: <>Gardez le mélange précédent (acétate d'éthyle et éthanol, environ 30 % / 70 %) et ajoutez-y de l'acétate de butyle (au moins 10 % du volume).</>,
+      texte: <>Gardez le mélange précédent (acétate d'éthyle et éthanol, environ {avecIndices('frac(30 %|70 %)')}) et ajoutez-y de l'acétate de butyle (au moins 10 % du volume).</>,
       tache: { type: 'action', ok: !!dernier && dernier.k === 'ba' && vol.ba / tot >= 0.1 && redMel < 1,
         consigne: dernier ? `Dernier solvant : ${SOLVANTS[dernier.k].nom} (RED = ${fmt(ra(P, SOLVANTS[dernier.k]) / P.R0, 2)})` : 'Réglez un mélange.' } },
     { id: 'regle', titre: 'La règle de formulation', focus: [],

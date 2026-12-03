@@ -118,14 +118,14 @@ export function SimulationTransfertsThermiques() {
       texte: <>Une paroi s’oppose plus ou moins au passage de l’énergie : on la caractérise par sa <strong>résistance thermique</strong> R<sub>th</sub> (en K·W⁻¹), donnée par le constructeur. Plus R<sub>th</sub> est grande, plus la paroi isole. Pour un écart de température ΔT entre les deux faces (en K) :{FR}Une fenêtre à double vitrage (1,5{NB}m²) a R<sub>th</sub> = <strong>0,24{NB}K·W⁻¹</strong>. La pièce est à <strong>20{NB}°C</strong>, l’extérieur à <strong>0{NB}°C</strong> : ΔT = 20{NB}K (un écart de 1{NB}°C est un écart de 1{NB}K).</>,
       tache: { type: 'num', q: 'Quel est le flux thermique φ à travers cette fenêtre, en W ? (2 chiffres significatifs)', unite: 'W', vrai: 20 / 0.24, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
         calcul: () => ['ΔT = 20 − 0 = 20 K ; R_th = 0,24 K·W⁻¹.', <>φ = {avecIndices('frac(ΔT|R_th)')} = {avecIndices('frac(20|0,24)')} ≈ 83 W.</>],
-        pieges: [[4.8, 'Le flux est ΔT divisé par R_th, pas multiplié : φ = ΔT / R_th.'], [0.012, 'Le quotient est à l’envers : φ = ΔT / R_th, avec ΔT au numérateur.'], [0.24, 'Vous avez recopié R_th : il faut calculer ΔT / R_th.']],
+        pieges: [[4.8, 'Le flux est ΔT divisé par R_th, pas multiplié : φ = frac(ΔT|R_th).'], [0.012, 'Le quotient est à l’envers : φ = frac(ΔT|R_th), avec ΔT au numérateur.'], [0.24, 'Vous avez recopié R_th : il faut calculer frac(ΔT|R_th).']],
         expl: <>ΔT = 20 K ; φ = {avecIndices('frac(20|0,24)')} ≈ 83 W : cette fenêtre laisse passer environ 83 joules chaque seconde.</>,
         indice: <>{eR}, avec ΔT = température intérieure − température extérieure.</> } },
     { id: 'inverse', titre: 'Déterminer une résistance thermique', focus: ['scene'],
       texte: <>On veut connaître la résistance thermique d’un mur en parpaing non isolé de 10{NB}m². Dans la pièce, il fait <strong>20{NB}°C</strong> ; dehors, <strong>5{NB}°C</strong>. Un appareil de mesure indique un flux thermique <strong>φ = 300{NB}W</strong> à travers le mur (régime permanent).</>,
       tache: { type: 'num', q: 'Quelle est la résistance thermique R_th du mur, en K·W⁻¹ ? (2 chiffres significatifs)', unite: 'K·W⁻¹', vrai: 15 / 300, tol: 0.05, affiche: v => nbf(v, 3), cs: 2,
         calcul: () => ['ΔT = 20 − 5 = 15 K ; φ = 300 W.', <>R_th = {avecIndices('frac(ΔT|φ)')} = {avecIndices('frac(15|300)')} = 0,050 K·W⁻¹.</>],
-        pieges: [[20, 'Le quotient est à l’envers : R_th = ΔT / φ, avec φ au dénominateur.'], [4500, 'On ne multiplie pas : R_th = ΔT / φ.'], [0.5, 'La température intérieure n’est pas l’écart : il faut ΔT = 20 − 5 = 15 K.']],
+        pieges: [[20, 'Le quotient est à l’envers : R_th = frac(ΔT|φ), avec φ au dénominateur.'], [4500, 'On ne multiplie pas : R_th = frac(ΔT|φ).'], [0.5, 'La température intérieure n’est pas l’écart : il faut ΔT = 20 − 5 = 15 K.']],
         expl: <>ΔT = 20 − 5 = 15 K ; R<sub>th</sub> = {avecIndices('frac(15|300)')} = 0,050 K·W⁻¹ : un mur non isolé laisse passer beaucoup d’énergie, sa résistance thermique est faible.</>,
         indice: <>On part de {eR} et on isole R<sub>th</sub> : {eRinv}. ΔT = 20 − 5.</> } },
     { id: 'prevoir', titre: 'Prévoir sans calculer', focus: [],
@@ -138,7 +138,7 @@ export function SimulationTransfertsThermiques() {
       retenir: <>
         <SvgCarteR/>
         <ul style={ULS}>
-          <li><strong>φ = ΔT / R<sub>th</sub></strong> (régime permanent : le même flux traverse toute la paroi) : plus R<sub>th</sub> est grande, plus la paroi isole et plus le flux est faible.</li>
+          <li><strong>φ = {avecIndices('frac(ΔT|R)')}<sub>th</sub></strong> (régime permanent : le même flux traverse toute la paroi) : plus R<sub>th</sub> est grande, plus la paroi isole et plus le flux est faible.</li>
           <li>ΔT doublé : φ doublé. R<sub>th</sub> doublée : φ divisé par 2. Deux changements identiques s’annulent.</li>
         </ul></>,
       texte: <>Le flux thermique est une puissance : pendant une durée Δt, l’énergie transférée est{FE}Si φ est en watts et Δt en secondes, E est en joules. Pour une facture d’énergie, on utilise le <strong>kilowattheure</strong> (kWh) : 1{NB}kWh = 3,6 × 10⁶{NB}J = 1000{NB}W pendant 1{NB}h. Une fenêtre laisse passer un flux de <strong>150{NB}W</strong> pendant une nuit de <strong>10{NB}h</strong>.</>,
@@ -152,8 +152,8 @@ export function SimulationTransfertsThermiques() {
       retenir: <>
         <SvgCarteBilan/>
         <ul style={ULS}>
-          <li>Écart ΔT entre les deux faces ; flux φ = ΔT / R<sub>th</sub> ; énergie E = φ × Δt ; vérifier les unités (W, s, J ou kWh).</li>
-          <li>Pour trouver R<sub>th</sub> : R<sub>th</sub> = ΔT / φ.</li>
+          <li>Écart ΔT entre les deux faces ; flux φ = {avecIndices('frac(ΔT|R)')}<sub>th</sub> ; énergie E = φ × Δt ; vérifier les unités (W, s, J ou kWh).</li>
+          <li>Pour trouver R<sub>th</sub> : R<sub>th</sub> = {avecIndices('frac(ΔT|φ)')}.</li>
         </ul></>,
       texte: <>Vous savez distinguer conduction, convection et rayonnement, prévoir le sens d’un transfert thermique, calculer un flux {eFlux}, exploiter la résistance thermique {eR} et en déduire l’énergie transférée {eE}. Passez à l’exploration (parois, écart de température, durée) ou tentez les défis.</>, tache: null },
   ];
@@ -211,24 +211,24 @@ export function SimulationTransfertsThermiques() {
         <div style={{ ...lbl, marginBottom: 8 }}>Un élément de maison : <strong>{defi.el.nom.toLowerCase()}</strong>, de résistance thermique R<sub>th</sub> = <strong>{String(defi.el.R).replace('.', ',')}{NB}K·W⁻¹</strong>. L’intérieur est à <strong>{defi.Ti}{NB}°C</strong>, l’extérieur à <strong>{String(defi.Te).replace('-', '−')}{NB}°C</strong> (régime permanent) pendant <strong>{nbf(defi.h, 1)}{NB}h</strong>. Donnez vos résultats avec 2 chiffres significatifs (marge acceptée : 6{NB}%, 8{NB}% pour les questions 2 et 3 ; gardez un chiffre de plus dans les calculs intermédiaires).</div>
         <div style={{ ...lbl, marginBottom: 2 }}><strong>1.</strong> Flux thermique φ à travers l’élément, en W.</div>
         {champ('φ', 's1', 'W')}
-        <IndiceDefi cache={false}>φ = ΔT / R<sub>th</sub>, avec ΔT = température intérieure − température extérieure.</IndiceDefi>
+        <IndiceDefi cache={false}>φ = {avecIndices('frac(ΔT|R_th)')}, avec ΔT = température intérieure − température extérieure.</IndiceDefi>
         <div style={{ ...lbl, margin: '10px 0 2px' }}><strong>2.</strong> Énergie E perdue pendant la durée donnée, en kWh.</div>
         {champ('E', 's2', 'kWh')}
         <IndiceDefi cache={false}>E = φ × Δt : φ en kW (divisez les watts par 1000) et Δt en heures donnent E en kWh.</IndiceDefi>
         <div style={{ ...lbl, margin: '10px 0 2px' }}><strong>3.</strong> On veut ramener le flux à <strong>φ′ = {fW(defi.phiC)}{NB}W</strong>, avec le même écart de température. Quelle résistance thermique R<sub>th</sub> faut-il ? (en K·W⁻¹)</div>
         {champ('R_th', 's3', 'K·W⁻¹')}
-        <IndiceDefi cache={false}>R<sub>th</sub> = ΔT / φ′ : on a isolé R<sub>th</sub> dans φ = ΔT / R<sub>th</sub>.</IndiceDefi>
+        <IndiceDefi cache={false}>R<sub>th</sub> = {avecIndices('frac(ΔT|φ′)')} : on a isolé R<sub>th</sub> dans φ = {avecIndices('frac(ΔT|R_th)')}.</IndiceDefi>
       </> : <>
         <div style={{ ...lbl, marginBottom: 8 }}>Pour une paroi inconnue, un appareil mesure que <strong>{defi.Qk}{NB}kJ</strong> la traversent en <strong>{defi.tmin}{NB}min</strong>, avec un écart de température de <strong>{defi.dT}{NB}K</strong> entre ses deux faces (régime permanent). Donnez vos résultats avec 2 chiffres significatifs (marge acceptée : 6{NB}%, 8{NB}% pour les questions 2 et 3 ; gardez un chiffre de plus dans les calculs intermédiaires).</div>
         <div style={{ ...lbl, marginBottom: 2 }}><strong>1.</strong> Flux thermique φ à travers la paroi, en W.</div>
         {champ('φ', 's1', 'W')}
-        <IndiceDefi cache={false}>φ = Q / Δt, avec Q en joules (1 kJ = 1000 J) et Δt en secondes (1 min = 60 s).</IndiceDefi>
+        <IndiceDefi cache={false}>φ = {avecIndices('frac(Q|Δt)')}, avec Q en joules (1 kJ = 1000 J) et Δt en secondes (1 min = 60 s).</IndiceDefi>
         <div style={{ ...lbl, margin: '10px 0 2px' }}><strong>2.</strong> Résistance thermique R<sub>th</sub> de la paroi, en K·W⁻¹.</div>
         {champ('R_th', 's2', 'K·W⁻¹')}
-        <IndiceDefi cache={false}>R<sub>th</sub> = ΔT / φ, avec ΔT en K et φ en W.</IndiceDefi>
+        <IndiceDefi cache={false}>R<sub>th</sub> = {avecIndices('frac(ΔT|φ)')}, avec ΔT en K et φ en W.</IndiceDefi>
         <div style={{ ...lbl, margin: '10px 0 2px' }}><strong>3.</strong> La même paroi sépare maintenant deux milieux dont l’écart de température est <strong>ΔT′ = {defi.dT2}{NB}K</strong>. Quel est le nouveau flux φ′, en W ?</div>
         {champ('φ′', 's3', 'W')}
-        <IndiceDefi cache={false}>La résistance thermique de la paroi ne change pas : φ′ = ΔT′ / R<sub>th</sub>.</IndiceDefi>
+        <IndiceDefi cache={false}>La résistance thermique de la paroi ne change pas : φ′ = {avecIndices('frac(ΔT′|R_th)')}.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button id="tth-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -246,9 +246,9 @@ export function SimulationTransfertsThermiques() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Régime permanent</strong> : les températures des deux faces de la paroi ne varient pas au cours du temps ; le flux φ est constant et traverse la paroi dans un seul sens, du côté chaud vers le côté froid.</li>
-      <li><strong>Flux thermique</strong> : φ = Q / Δt, énergie transférée par seconde (W). Valable pour toute durée Δt pendant laquelle φ est constant.</li>
+      <li><strong>Flux thermique</strong> : φ = {avecIndices('frac(Q|Δt)')}, énergie transférée par seconde (W). Valable pour toute durée Δt pendant laquelle φ est constant.</li>
       <li><strong>Résistance thermique R<sub>th</sub></strong> (K·W⁻¹) d’une paroi : <strong>donnée</strong>, supposée constante ; elle ne dépend pas de ΔT dans le domaine étudié. On n’en calcule pas la valeur à partir de la conductivité et de l’épaisseur (hors du niveau visé ici).</li>
-      <li><strong>Relation φ = ΔT / R<sub>th</sub></strong> : écart de température ΔT entre les deux faces de la paroi (en K ; un écart de 1 °C vaut 1 K). Elle décrit le transfert par conduction à travers la paroi ; la convection et le rayonnement sur les faces sont inclus dans la valeur donnée de R<sub>th</sub>, qui est une valeur globale.</li>
+      <li><strong>Relation φ = {avecIndices('frac(ΔT|R_th)')}</strong> : écart de température ΔT entre les deux faces de la paroi (en K ; un écart de 1 °C vaut 1 K). Elle décrit le transfert par conduction à travers la paroi ; la convection et le rayonnement sur les faces sont inclus dans la valeur donnée de R<sub>th</sub>, qui est une valeur globale.</li>
       <li><strong>Valeurs</strong> : R<sub>th</sub> fictives mais réalistes pour des éléments d’une maison (fenêtre de 1,5 m² ; mur de 10 m²) : simple vitrage 0,11 ; double vitrage 0,24 ; parpaing non isolé 0,050 ; mur isolé 0,30 K·W⁻¹. Les valeurs réelles dépendent des matériaux et des surfaces.</li>
       <li><strong>Énergie</strong> : E = φ × Δt ; 1 kWh = 3,6 × 10⁶ J. On suppose φ constant pendant toute la durée.</li>
       <li><strong>Hors périmètre</strong> : régime variable (la température d’une paroi qui évolue), calcul de R<sub>th</sub> à partir de la conductivité thermique et de l’épaisseur, coefficients d’échange par convection, loi de Stefan-Boltzmann.</li>
@@ -314,7 +314,7 @@ export function SimulationTransfertsThermiques() {
   const mesuresEx = enExplore && (
     <div style={styleBoite}>
       <div style={titreCarte}>Mesures (valeurs du modèle)</div>
-      <div style={aide}>Calculées avec φ = ΔT / R<sub>th</sub> puis E = φ × Δt.</div>
+      <div style={aide}>Calculées avec φ = {avecIndices('frac(ΔT|R_th)')} puis E = φ × Δt.</div>
       <LigneMesure nom="Écart de température ΔT" valeur={`${nbf(dTex, 0)}${NB}K`}/>
       <LigneMesure nom="Résistance thermique R_th (donnée)" valeur={`${String(elEx.R).replace('.', ',')}${NB}K·W⁻¹`}/>
       <LigneMesure nom="Flux thermique φ" valeur={`${nbf(Math.abs(phiEx), 0)}${NB}W`} couleur="#b91c1c"/>
