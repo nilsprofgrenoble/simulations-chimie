@@ -10,15 +10,18 @@ import { NB } from "./Distillation";
 // ====================================================
 const ROUGE = '#dc2626', BLEU = '#2563eb', VIOLET = '#7e22ce', SONDE = '#ea580c';
 const fr = (x, d = 1) => Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
-function couleurT(T) {                                   // 5 °C bleu → 100 °C rouge
-  const f = Math.max(0, Math.min(1, (T - 5) / 95));
-  const a = [37, 99, 235], b = [220, 38, 38], c = a.map((v, i) => Math.round(v + (b[i] - v) * f));
+function couleurT(T, lo, hi) {                           // bleu franc (froid) → jaune pâle → rouge vif (chaud), sur la plage réelle
+  const f = Math.max(0, Math.min(1, (T - lo) / Math.max(1, hi - lo)));
+  const A = [29, 78, 216], M = [254, 240, 138], B = [220, 38, 38];
+  const [u, v, g] = f < 0.5 ? [A, M, f * 2] : [M, B, (f - 0.5) * 2];
+  const c = u.map((x, i) => Math.round(x + (v[i] - x) * g));
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 }
 
 export function EchangeurExplore({ p, sol, chaud, xs, setXs }) {
   const ref = useRef(null), svgRef = useRef(null), drag = useRef(false);
   const etroit = useEtroit(ref, 560);
+  const lo = Math.min(sol.Tf(0), sol.Tf(p.L)), hi = p.TCE, cT = T => couleurT(T, lo, hi);
   const [tk, setTk] = useState(0);
   const reduit = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   useEffect(() => {
@@ -45,11 +48,11 @@ export function EchangeurExplore({ p, sol, chaud, xs, setXs }) {
   const fixe = k => (k % N) / N;
   for (let k = 0; k < N; k++) {
     const pc = reduit ? fixe(k) : phase(k, vC);
-    if (circule) gouttes.push(<circle key={`c${k}`} cx={X(pc * p.L)} cy={(yB + yC) / 2} r="6" fill={couleurT(sol.Tc(pc * p.L))} stroke="#fff" strokeWidth="1.6"/>);
+    if (circule) gouttes.push(<circle key={`c${k}`} cx={X(pc * p.L)} cy={(yB + yC) / 2} r="6" fill={cT(sol.Tc(pc * p.L))} stroke="#fff" strokeWidth="1.6"/>);
     const pf = reduit ? fixe(k) : phase(k + 0.5, vF), xf = (co ? pf : 1 - pf) * p.L;
-    gouttes.push(<circle key={`f${k}`} cx={X(xf)} cy={(yA + yB) / 2} r="5" fill={couleurT(sol.Tf(xf))} stroke="#fff" strokeWidth="1.4"/>);
+    gouttes.push(<circle key={`f${k}`} cx={X(xf)} cy={(yA + yB) / 2} r="5" fill={cT(sol.Tf(xf))} stroke="#fff" strokeWidth="1.4"/>);
     const pg = reduit ? fixe(k + 3) : phase(k + 0.2, vF), xg = (co ? pg : 1 - pg) * p.L;
-    gouttes.push(<circle key={`g${k}`} cx={X(xg)} cy={(yC + yD) / 2} r="5" fill={couleurT(sol.Tf(xg))} stroke="#fff" strokeWidth="1.4"/>);
+    gouttes.push(<circle key={`g${k}`} cx={X(xg)} cy={(yC + yD) / 2} r="5" fill={cT(sol.Tf(xg))} stroke="#fff" strokeWidth="1.4"/>);
   }
   const NB_B = 64, segs = Array.from({ length: NB_B }, (_, i) => [i / NB_B * p.L, (i + 1) / NB_B * p.L]);
   const txt = (x, y, a, c, ch) => <text x={x} y={y} textAnchor={a} fontSize="13" fontWeight="700" fill={c}>{ch}</text>;
@@ -67,9 +70,9 @@ export function EchangeurExplore({ p, sol, chaud, xs, setXs }) {
         {segs.map(([a, b], i) => {
           const xm = (a + b) / 2, w = X(b) - X(a) + 0.6;
           return (<g key={i}>
-            <rect x={X(a)} y={yA} width={w} height={yB - yA} fill={couleurT(sol.Tf(xm))} opacity="0.55"/>
-            <rect x={X(a)} y={yC} width={w} height={yD - yC} fill={couleurT(sol.Tf(xm))} opacity="0.55"/>
-            <rect x={X(a)} y={yB} width={w} height={yC - yB} fill={couleurT(sol.Tc(xm))} opacity="0.55"/>
+            <rect x={X(a)} y={yA} width={w} height={yB - yA} fill={cT(sol.Tf(xm))} opacity="0.8"/>
+            <rect x={X(a)} y={yC} width={w} height={yD - yC} fill={cT(sol.Tf(xm))} opacity="0.8"/>
+            <rect x={X(a)} y={yB} width={w} height={yC - yB} fill={cT(sol.Tc(xm))} opacity="0.8"/>
           </g>);
         })}
         <rect x={x0} y={yA} width={x1 - x0} height={yD - yA} fill="none" stroke="#334155" strokeWidth="3"/>
