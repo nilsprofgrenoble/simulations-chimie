@@ -3728,5 +3728,17 @@
  "37:prevoir:rdtpur-ana-exces": "ANA1600",
  "77:plausible:rdtpur-val-supe": "VAL921",
  "77:plausible:rdtpur-val-purifie": "VAL922",
- "77:plausible:rdtpur-val-theorique": "VAL923"
+ "77:plausible:rdtpur-val-theorique": "VAL923",
+ "34:loiv-sapp-ordre0.0": "SAPP887",
+ "34:loiv-sapp-ordre0.1": "SAPP888",
+ "34:loiv-sapp-ordre1.0": "SAPP889",
+ "34:loiv-sapp-ordre1.1": "SAPP890",
+ "37:prevoir:loiv-ana-vitesse0": "ANA1601",
+ "37:prevoir:loiv-ana-demi0": "ANA1602",
+ "37:prevoir:loiv-ana-courbe1": "ANA1603",
+ "37:prevoir:loiv-ana-unite": "ANA1604",
+ "77:plausible:loiv-val-demi0": "VAL924",
+ "77:plausible:loiv-val-conc1": "VAL925",
+ "36:loiv-ordre0": "REA322",
+ "36:loiv-ordre1": "REA323"
 }
