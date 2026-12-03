@@ -1,7 +1,8 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { cardStyle, fmt, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton,
-  styleBoite, Section, LigneMesure, Curseur, BoutonsModes, lireNombre, proche, sci, avecIndices, IndiceDefi } from "../commun";
+  styleBoite, Section, LigneMesure, Curseur, BoutonsModes, lireNombre, proche, avecIndices, IndiceDefi, VoirSolution, BoiteSolution } from "../commun";
+import BoucleRegulation from "./regulationBoucle";
 import { SchemaChateau, COUL, H_FOND, H_TROP, ecrireTransfert, lireTransfert, effacerTransfert } from "./chateauEau";
 import { Pic } from "../Pictos";
 import { FicheBoucle, FicheTOR, FicheCycle, FicheP, FicheComparaison } from "./RegulationNiveauFiches";
@@ -93,13 +94,26 @@ function simuler(p) {
 // Garde seulement les pièges dont la fenêtre de détection ne recouvre pas celle de la bonne réponse (±max(tol, 4 %) autour du piège)
 const piegesValides = (vrai, tol, liste) => liste.filter(([v]) => isFinite(v) && Math.abs(v - vrai) > Math.max(tol, 0.04) * Math.abs(v) + tol * Math.abs(vrai));
 
-const INDICE_Q = {"v": "Nombre d’habitants × consommation par personne et par jour, en convertissant les litres en m³.", "q": "Débit = volume consommé par jour ÷ 24 h.", "u": "Taux d’utilisation = débit de puisage ÷ débit de la pompe × 100."};
+const NOMS_PROFIL = { constant: 'consommation constante', journee: 'journée type', incendie: 'incendie à t = 200 h' };
+// Menu déroulant à libellé au-dessus (une seule ligne, hauteur ≥ 42 px) : remplace les rangées de boutons de choix
+function Menu({ nom, valeur, onChange, options, aide }) {
+  return (
+    <label style={{ display: 'block', marginBottom: 8 }}>
+      <span style={{ display: 'block', fontSize: 13.5, color: KIT.txt2, fontWeight: 700, marginBottom: 3 }}>{nom}</span>
+      <select value={valeur} onChange={e => onChange(e.target.value)} style={{ width: '100%', minHeight: 42, fontSize: 14.5, padding: '6px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 8, background: 'white', color: KIT.txt }}>
+        {options.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+      </select>
+      {aide && <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2, marginTop: 2 }}>{aide}</span>}
+    </label>
+  );
+}
+const INDICE_Q = {"v": "Nombre d’habitants × consommation par personne et par jour, en convertissant les litres en m³.", "q": "Débit = frac(volume consommé par jour|24 h).", "u": "Taux d’utilisation = frac(débit de puisage × 100|débit de la pompe)."};
 export function Simulation5({ naviguer }) {
   const [tr] = useState(lireTransfert);                      // réglages venus de « Point de fonctionnement », s'il y en a
   useEffect(() => { if (tr) effacerTransfert(); }, []);
   const [mode, setMode] = useState(() => modeOuverture('reg-niveau-v1'));
   useSignalerMode(mode);
-  const [suiviDefi, noterDefi] = useCompteurDefi();
+  const [suiviDefi, noterDefi, noterVue] = useCompteurDefi();
   const [ouverts, setOuverts] = useState({ commandes: true, mesures: true });
   const [regul, setRegul] = useState(tr ? 'p' : 'tor');       // tor | p | pi
   const [hBas, setHBas] = useState(31);
@@ -177,7 +191,7 @@ export function Simulation5({ naviguer }) {
       texte: <>Les abonnés ouvrent et ferment leurs robinets quand ils le veulent.</>,
       tache: { type: 'qcm', q: 'Quelle est la grandeur perturbatrice ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe', 'Le débit de puisage'], bonne: 2,
         expl: 'Le débit de puisage fait varier la hauteur sans que le régulateur le décide.', indice: "Elle n’est pas commandée par le régulateur, mais elle fait varier la grandeur réglée." } },
-    { titre: 'La régulation tout-ou-rien', focus: ['pompe'], retenirTitre: 'À RETENIR : LES TROIS GRANDEURS D’UNE BOUCLE', retenir: <FicheBoucle/>,
+    { titre: 'La régulation tout-ou-rien', focus: ['pompe'], retenirTitre: 'À retenir : les trois grandeurs d’une boucle', retenir: <FicheBoucle/>,
       texte: <>Le haut du réservoir est à <strong>36 m</strong> du sol, le bas à <strong>30 m</strong>. La pompe est régulée en
         <strong> tout-ou-rien</strong> (TOR) : si l'eau atteint le haut du réservoir, on arrête la pompe ; si elle atteint le bas, on la démarre.</>,
       tache: { type: 'qcm', q: 'En TOR, quelles valeurs peut prendre la commande de l’actionneur ?', options: ['Deux valeurs : 0 % et 100 %', 'Toutes les valeurs entre 0 % et 100 %'], bonne: 0, indice: "TOR signifie « tout ou rien »." } },
@@ -185,8 +199,8 @@ export function Simulation5({ naviguer }) {
       texte: <>La régulation TOR utilise deux <strong>seuils</strong> de hauteur : le seuil haut (à ne pas dépasser : le haut du réservoir, 36 m) et le
         seuil bas (le fond du réservoir, 30 m). Les courbes et les réglages sont apparus. Au départ, les seuils sont réglés sur 31 et 33 m : le
         réservoir est mal utilisé. Réglez le seuil bas sur <strong>30 m</strong> et le seuil haut sur <strong>36 m</strong>, et regardez les courbes changer.</>,
-      tache: { type: 'action', ok: seuilsOk, consigne: `Seuil bas : ${fmt(hBas, 1)} m ${Math.abs(hBas - 30) < 0.05 ? <><Pic n="ok"/></> : '⬜'}   Seuil haut : ${fmt(hHaut, 1)} m ${Math.abs(hHaut - 36) < 0.05 ? <><Pic n="ok"/></> : '⬜'}` } },
-    { titre: 'Le débit de la pompe', focus: ['pompe'], retenirTitre: 'À RETENIR : LA RÉGULATION TOUT-OU-RIEN', retenir: <FicheTOR/>,
+      tache: { type: 'action', ok: seuilsOk, consigne: <>Seuil bas : {fmt(hBas, 1)} m {Math.abs(hBas - 30) < 0.05 ? <Pic n="ok"/> : '⬜'}{'   '}Seuil haut : {fmt(hHaut, 1)} m {Math.abs(hHaut - 36) < 0.05 ? <Pic n="ok"/> : '⬜'}</> } },
+    { titre: 'Le débit de la pompe', focus: ['pompe'], retenirTitre: 'À retenir : la régulation tout-ou-rien', retenir: <FicheTOR/>,
       texte: <>Lisez la courbe verte du débit de la pompe (en bas) : quand la pompe tourne, elle fonctionne à son débit maximal.</>,
       tache: { type: 'num', q: <>Débit maximal de la pompe Q<sub>v,pompe,MAX</sub></>, unite: 'm³/h', vrai: Qmax, tol: 0.02,
         aide: 'Lecture graphique, sans calcul : valeur du palier haut de la courbe verte (pompe en marche).',
@@ -207,7 +221,7 @@ export function Simulation5({ naviguer }) {
           `Q_v,puisage = V / Δt = ${fmt(7200 * 0.15, 0)} m³ / 24 h = ${fmt(7200 * 0.15 / 24, 0)} m³/h.`],
         pieges: [[7200 * 0.15, 'C’est le volume de la journée entière (en m³) : divisez-le par la durée (24 h) pour obtenir un débit en m³/h.'], [7200 * 150 / 24, 'Convertissez les litres en m³ : 1 m³ = 1000 L.'],
           [7200 * 0.15 * 24, 'Il y a 24 heures dans une journée : on divise.'], [7200 * 0.15 / 86400, 'La durée doit être en heures (24 h), puisque le débit est demandé en m³/h : ne convertissez pas en secondes.']],
-        indice: "Volume par jour = habitants × 150 L (converti en m³) ; débit = volume par jour ÷ 24 h." } },
+        indice: "Volume par jour = habitants × 150 L (converti en m³) ; débit = frac(volume par jour|24 h)." } },
     { titre: 'Le taux d’utilisation de la pompe', focus: ['pompe'],
       texte: <>Le réglage du débit de puisage est apparu, avec les mesures de la pompe. Réglez-le sur la valeur que vous venez de calculer
         (<strong>Q<sub>v,puisage</sub> = 45 m³/h</strong>), seuils sur 30 et 36 m. Sur un cycle, la pompe tourne pendant une durée t<sub>marche</sub>, puis reste
@@ -216,8 +230,8 @@ export function Simulation5({ naviguer }) {
         bloque: qp45 && seuilsOk ? null : 'Réglez le débit de puisage sur 45 m³/h et les seuils sur 30 et 36 m.',
         aide: 'Repérez deux démarrages successifs de la pompe, et la durée pendant laquelle elle tourne entre les deux (mesure sur le graphique, sans formule : taux = t_marche / durée d’un cycle).',
         pieges: piegesValides((sim.utilisation || 0.45) * 100, 0.05, [[100 - (sim.utilisation || 0.45) * 100, 'Vous avez donné la part du temps où la pompe est à l’arrêt. Le taux d’utilisation est t_marche / durée du cycle.'],
-          [sim.utilisation || 0.45, 'Donnez le taux en pourcentage : multipliez la fraction par 100.']]), indice: "Taux = durée de marche ÷ durée du cycle × 100." } },
-    { titre: 'Rapprocher les seuils ?', focus: ['reservoir'], retenirTitre: 'À RETENIR : CYCLE ET TAUX D’UTILISATION', retenir: <FicheCycle/>,
+          [sim.utilisation || 0.45, 'Donnez le taux en pourcentage : multipliez la fraction par 100.']]), indice: "Taux = frac(durée de marche × 100|durée du cycle)." } },
+    { titre: 'Rapprocher les seuils ?', focus: ['reservoir'], retenirTitre: 'À retenir : cycle et taux d’utilisation', retenir: <FicheCycle/>,
       texte: <>Les mesures (nombre de démarrages, durée d'un cycle) sont affichées. Essayez des seuils plus proches, par
         exemple 32 et 34 m, puis revenez à 30 et 36 m.</>,
       tache: { type: 'qcm', q: 'Si l’on rapproche les seuils…', options: ['la pompe démarre plus souvent, et s’use plus vite', 'la pompe tourne plus longtemps au total', 'le niveau devient instable'], bonne: 0,
@@ -240,12 +254,12 @@ export function Simulation5({ naviguer }) {
       texte: <>Augmentez K<sub>p</sub>, par exemple à 80 %/m, et observez le niveau.</>,
       tache: { type: 'qcm', q: 'Quand Kp augmente, l’écart statique…', options: ['diminue', 'augmente', 'ne change pas'], bonne: 0,
         expl: 'Mais il ne s’annule jamais. Et dans un vrai système, avec des retards de mesure, un gain trop fort fait osciller le niveau (essayez le retard en exploration libre).', indice: "Plus le gain est grand, plus la pompe réagit fort à un petit écart." } },
-    { titre: 'La régulation proportionnelle-intégrale', focus: ['pompe'], retenirTitre: 'À RETENIR : LA RÉGULATION PROPORTIONNELLE', retenir: <FicheP/>,
+    { titre: 'La régulation proportionnelle-intégrale', focus: ['pompe'], retenirTitre: 'À retenir : la régulation proportionnelle', retenir: <FicheP/>,
       texte: <>Le régulateur <strong>PI</strong> ajoute une action intégrale : tant qu'il reste un écart, la commande continue d'évoluer. Passez en mode <strong>PI</strong>
         (K<sub>p</sub> = 20 %/m). Un réglage supplémentaire est apparu, le temps intégral T<sub>i</sub> : vous pourrez le faire varier ensuite (trop petit, le niveau oscille).</>,
       tache: { type: 'qcm', q: 'Que devient l’écart statique ?', options: ['Il disparaît : le niveau rejoint la consigne', 'Il double', 'Il ne change pas'], bonne: 0,
         bloque: !enPI ? 'Passez d’abord en régulation PI.' : Math.abs(Kp - 20) > 0.5 ? 'Remettez Kp sur 20 %/m.' : null, indice: "L’action intégrale continue d’augmenter la commande tant qu’il reste un écart." } },
-    { titre: 'Bilan : quelle régulation choisir ?', focus: [], retenirTitre: 'À RETENIR : TOR, P, PI ET CRITÈRES DE PERFORMANCE', retenir: <FicheComparaison/>,
+    { titre: 'Bilan : quelle régulation choisir ?', focus: [], retenirTitre: 'À retenir : TOR, P, PI et critères de performance', retenir: <FicheComparaison/>,
       texte: <>Le TOR est simple et robuste, mais la pompe fonctionne par cycles. Le P donne une commande progressive, avec un écart statique. Le PI supprime cet écart, mais doit être bien réglé pour ne pas osciller. Explorez
         librement (consommation variable sur la journée, incendie, retard de mesure…) ou relevez le défi.</>,
       tache: { type: 'qcm', q: 'Pour une pompe qui ne peut être qu’en marche ou à l’arrêt, quelle régulation utiliser ?', options: ['TOR', 'P', 'PI'], bonne: 0,
@@ -354,24 +368,17 @@ export function Simulation5({ naviguer }) {
       {rev.kp && regul !== 'tor' && <Curseur nom="Gain proportionnel Kp" valeur={Kp} onChange={setKp} min={2} max={200} pas={1} unite="%/m" couleur="#7c3aed"/>}
       {rev.ti && regul === 'pi' && <Curseur nom="Temps intégral Ti" valeur={Ti} onChange={setTi} min={2} max={300} pas={1} unite="h" couleur="#7c3aed"/>}
       {rev.puisage && <Curseur nom="Débit de puisage (moyen)" valeur={Qp} onChange={setQp} min={0} max={95} pas={1} unite="m³/h" couleur={COUL.puisage}/>}
-      {!enGuide && <>
+      {!enGuide && <div style={{ marginTop: 6 }}><Section titre={`Réglages avancés · pompe ${Qmax} m³/h · ${NOMS_PROFIL[profil]} · retard ${fmt(retard, 1)} h · ${duree} h`} ouvert={!!ouverts.avance} onBascule={() => setOuverts(o => ({ ...o, avance: !o.avance }))}>
         <Curseur nom="Débit maximal de la pompe" valeur={Qmax} onChange={setQmax} min={50} max={200} pas={5} unite="m³/h" couleur={COUL.pompe}/>
-        <div style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700, margin: '4px 0' }}>Consommation des abonnés</div>
-        <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 8 }}>
-          {[['constant', 'constante'], ['journee', 'journée type'], ['incendie', 'incendie à t = 200 h']].map(([k, n]) =>
-            <button key={k} onClick={() => setProfil(k)} style={stylePetitBouton(profil === k, COUL.puisage)}>{n}</button>)}
-        </div>
+        <Menu nom="Consommation des abonnés" valeur={profil} onChange={setProfil} options={Object.entries(NOMS_PROFIL)} aide="Constante, ou variable au fil de la journée, ou avec un pic exceptionnel."/>
         <Curseur nom="Niveau initial du réservoir" valeur={hInit} onChange={setHInit} min={30} max={36} pas={0.5} unite="m" decimales={1} couleur={COUL.eau}/>
         <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 8 }}>
           <button onClick={() => setHInit(30)} style={stylePetitBouton(hInit === 30, COUL.eau)}>partir du réservoir vide</button>
           <button onClick={() => setHInit(H0)} style={stylePetitBouton(hInit === H0, COUL.eau)}>33 m (par défaut)</button>
         </div>
         <Curseur nom="Retard de la mesure" valeur={retard} onChange={setRetard} min={0} max={8} pas={0.5} unite="h" decimales={1} couleur="#334155"/>
-        <div style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700, margin: '4px 0' }}>Durée simulée</div>
-        <div style={{ display: 'flex', gap: 5 }}>
-          {[200, 500, 1000].map(d => <button key={d} onClick={() => { setDuree(d); setTCur(null); }} style={stylePetitBouton(duree === d, '#334155')}>{d} h</button>)}
-        </div>
-      </>}
+        <Menu nom="Durée simulée" valeur={String(duree)} onChange={v => { setDuree(Number(v)); setTCur(null); }} options={[['200', '200 h'], ['500', '500 h'], ['1000', '1000 h']]}/>
+      </Section></div>}
       {enGuide && !rev.seuils && <div style={{ fontSize: 13, color: KIT.txt2 }}>Les réglages apparaîtront au fil du parcours.</div>}
     </>
   );
@@ -406,8 +413,9 @@ export function Simulation5({ naviguer }) {
     setLecture(false); setTCur(null);
     if (type === 'ville') {
       const hab = Math.round((3000 + Math.random() * 12000) / 100) * 100;
-      setDefi({ type, hab, reps: {}, verifie: false });
-      setRegul('tor'); setProfil('constant'); setQmax(100); setHBas(31); setHHaut(33); setQp(20); setRetard(0); setDuree(1000); setHInit(H0);
+      const Qm = [100, 120, 150][Math.floor(Math.random() * 3)];   // la pompe change d'un tirage à l'autre : débit de puisage et taux d'utilisation ne sont plus égaux
+      setDefi({ type, hab, Qm, reps: {}, verifie: false, solution: false });
+      setRegul('tor'); setProfil('constant'); setQmax(Qm); setHBas(31); setHHaut(33); setQp(20); setRetard(0); setDuree(1000); setHInit(H0);
     } else {
       const moy = Math.round(30 + Math.random() * 30);
       setDefi({ type, moy, valide: null });
@@ -418,7 +426,24 @@ export function Simulation5({ naviguer }) {
   const questionsVille = defi && defi.type === 'ville' ? [
     { id: 'v', q: `Consommation journalière de ${defi.hab.toLocaleString('fr-FR')} habitants`, unite: 'm³', vrai: defi.hab * CONSO / 1000 },
     { id: 'q', q: 'Débit de puisage moyen', unite: 'm³/h', vrai: qVille },
-    { id: 'u', q: 'Taux d’utilisation de la pompe (seuils 30 et 36 m, pompe de 100 m³/h)', unite: '%', vrai: qVille },
+    { id: 'u', q: `Taux d’utilisation de la pompe (débit maximal ${defi.Qm} m³/h)`, unite: '%', vrai: qVille / defi.Qm * 100 },
+  ] : [];
+  const volJ = defi && defi.type === 'ville' ? defi.hab * CONSO / 1000 : 0;
+  const piegesVille = q => ({
+    v: [[defi.hab * CONSO, 'Convertissez les litres en m³ : 1 m³ = 1000 L.']],
+    q: [[volJ, 'C’est le volume de la journée entière : divisez-le par 24 h pour obtenir un débit en m³/h.'], [defi.hab * CONSO / 24, 'Convertissez les litres en m³ : 1 m³ = 1000 L.']],
+    u: [[qVille, 'C’est le débit de puisage en m³/h. Pour le taux d’utilisation, divisez-le par le débit maximal de la pompe, puis multipliez par 100.'], [100 - qVille / defi.Qm * 100, 'C’est la part du temps où la pompe est à l’arrêt. Le taux d’utilisation est la part du temps où elle tourne.'], [qVille / defi.Qm, 'Donnez le taux en pourcentage : multipliez la fraction par 100.']],
+  }[q.id] || []);
+  const retourVille = (q, rep) => {
+    const x = lireNombre(rep);
+    if (!isFinite(x)) return 'Écrivez un nombre (la virgule est acceptée).';
+    const p = piegesVille(q).find(([v]) => isFinite(v) && proche(x, v, 0.03));
+    return p ? p[1] : `Votre valeur est trop ${x < q.vrai ? 'petite' : 'grande'}. Refaites le calcul avec ${defi.hab.toLocaleString('fr-FR')} habitants, 150 L par jour et par habitant, et vérifiez l’unité.`;
+  };
+  const detailVille = defi && defi.type === 'ville' ? [
+    `Volume par jour : ${defi.hab.toLocaleString('fr-FR')} × 150 L = ${fmt(defi.hab * 150, 0)} L = ${fmt(volJ, 1)} m³ (1 m³ = 1000 L).`,
+    `Débit de puisage : frac(${fmt(volJ, 1)} m³|24 h) = ${fmt(qVille, 1)} m³/h.`,
+    `Taux d’utilisation : frac(${fmt(qVille, 1)} × 100|${defi.Qm}) = ${fmt(qVille / defi.Qm * 100, 1)} % (la pompe tourne cette part du temps pour compenser le puisage).`,
   ] : [];
   const justeV = q => { const x = lireNombre(defi.reps[q.id]); return isFinite(x) && proche(x, q.vrai, 0.03); };
   const voletDefi = (
@@ -431,7 +456,7 @@ export function Simulation5({ naviguer }) {
       {defi && defi.type === 'ville' && <>
         <div style={{ fontSize: 15, color: KIT.txt, lineHeight: 1.6 }}>
           Le château d'eau alimente maintenant une ville de <strong>{defi.hab.toLocaleString('fr-FR')} habitants</strong> (150 L par jour et
-          par personne, consommation constante). Faites les calculs, puis réglez la simulation pour vérifier vos résultats.
+          par personne, consommation constante), et la pompe fournit au plus <strong>{defi.Qm} m³/h</strong>. Faites les calculs, puis regardez la simulation pour vérifier vos résultats.
         </div>
         {questionsVille.map((q, k) => {
           const ok = defi.verifie && justeV(q);
@@ -446,11 +471,15 @@ export function Simulation5({ naviguer }) {
                 <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>
                 {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Valeur attendue : {sci(q.vrai)} {q.unite}</div>}
+              {defi.verifie && !ok && <div style={{ fontSize: 13, color: '#9a3412', marginTop: 3, lineHeight: 1.45 }}>{retourVille(q, defi.reps[q.id] || '')}</div>}
             </div>
           );
         })}
-        <div><button onClick={() => { noterDefi(questionsVille.every(justeV)); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button></div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button onClick={() => { noterDefi(questionsVille.every(justeV)); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+          <VoirSolution visible={!questionsVille.every(justeV) && !defi.solution} onClick={() => { noterVue(); setDefi(d => ({ ...d, solution: true })); }}/>
+        </div>
+        {defi.solution && <BoiteSolution>{detailVille.map((l, i) => <div key={i}>{avecIndices(l)}</div>)}<div style={{ marginTop: 4, color: KIT.txt2 }}>Hypothèse : consommation de 150 L par jour et par habitant, constante sur la journée.</div></BoiteSolution>}
       </>}
       {defi && defi.type === 'pi' && <>
         <div style={{ fontSize: 15, color: KIT.txt, lineHeight: 1.6 }}>
@@ -533,6 +562,10 @@ export function Simulation5({ naviguer }) {
         <Section titre="Commandes" ouvert={ouverts.commandes} onBascule={() => setOuverts(o => ({ ...o, commandes: !o.commandes }))}>{commandes}</Section>
         <Section titre="Mesures" ouvert={ouverts.mesures} onBascule={() => setOuverts(o => ({ ...o, mesures: !o.mesures }))}>{mesures}</Section>
       </div>}
+      {(!enGuide || etape >= ETAPES.length - 1) && <div style={{ ...styleBoite, marginTop: 12 }}><Section titre="Boucle de régulation du château d’eau" ouvert={!!ouverts.boucle} onBascule={() => setOuverts(o => ({ ...o, boucle: !o.boucle }))}>
+        <BoucleRegulation noms={{ commande: 'commande Y', commande2: regul === 'tor' ? '(0 % ou 100 %)' : '(0 à 100 %)', reglante: 'grandeur réglante :', reglante2: 'débit de la pompe', reglee: 'grandeur réglée :', reglee2: 'hauteur d’eau H',
+          mesure: 'mesure', mesure2: 'de H', perturbation: 'perturbation :', perturbation2: 'débit de puisage', actionneur2: '(pompe)', procede2: '(château d’eau)', capteur2: '(niveau)', regulateur2: regul === 'tor' ? '(tout ou rien)' : regul === 'p' ? '(P)' : '(PI)' }}/>
+      </Section></div>}
       {(!enGuide || etape >= ETAPES.length - 1) && <div style={{ ...styleBoite, marginTop: 12 }}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>}
     </div>
   );
