@@ -16,6 +16,7 @@ import { SUIVC_SAPP } from './suiviCinetiqueExos.js';
 import { NOX_SAPP } from './nombreOxydationExos.js';
 import { ENCH_SAPP } from './etatEnthalpieExos.js';
 import { HESS_SAPP } from './hessExos.js';
+import { ONDSI_SAPP } from './ondeSinExos.js';
 import { LOIV_SAPP } from './loiVitesseExos.js';
 import { RPM_SAPP } from './radPcmExos.js';
 import { RMNS_SAPP } from './rmnStlExos.js';
@@ -5698,6 +5699,7 @@ export const ENONCES = [
   ...NOX_SAPP,
   ...ENCH_SAPP,
   ...HESS_SAPP,
+  ...ONDSI_SAPP,
   ...RMNS_SAPP,
   ...UVS_SAPP,
   ...KSQ_SAPP,

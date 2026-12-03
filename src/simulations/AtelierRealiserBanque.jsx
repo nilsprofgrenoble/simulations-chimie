@@ -10,6 +10,7 @@ import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
 import * as M_NOX from './nombreOxydationModele.js';
 import * as M_HESS from './hessModele.js';
+import * as M_OND from './ondeSinModele.js';
 import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
@@ -5674,6 +5675,48 @@ function genHessPc() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['PC = frac(−ΔrH°|M) en MJ/kg ; énergie libérée = m × PC.'] };
 }
+// Simulation 383 (TSTL SPCL, ondes progressives sinusoïdales) : f, T, λ, v et distance parcourue ; puissance et amplitude. Préfixe ondsi-.
+function genOndsiRel() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
+  const mil = tire(M_OND.MILIEUX), f = tire([250, 400, 500, 800, 1000, 2000, 4000]), v = mil.v, N = tire([5, 10, 20]), lam = v / f, T = 1000 / f;
+  const intro = `Un son pur de fréquence ${f}${NB}Hz se propage dans ${mil.nom}, où la célérité du son vaut ${v}${NB}m/s.`;
+  const q1 = { id: 'or0', type: 'num', q: <>Quelle est la <b>période</b> de ce son (en ms) ?</>, unite: 'ms', vrai: T, tolRel: 0.01, csMin: 2,
+    aide: 'T = frac(1|f) ; avec f en hertz on obtient des secondes (1 s = 1000 ms).',
+    pieges: [[1 / f, 'Le résultat est demandé en millisecondes.'], [f / 1000, 'La période est l’inverse de la fréquence.']],
+    expl: <>T = <Frac haut={<>1</>} bas={<>{f}</>} /> = <b>{fr(T, T < 1 ? 3 : 2)}{NB}ms</b>.</> };
+  const q2 = { id: 'or1', type: 'num', q: <>Quelle est sa <b>longueur d’onde</b> dans ce milieu (en m) ?</>, unite: 'm', vrai: lam, tolRel: 0.01, csMin: 2,
+    aide: 'λ = frac(v|f), avec v en m/s et f en Hz.',
+    pieges: [[v * f, 'On divise la célérité par la fréquence : λ = v / f.'], [f / v, 'Tu as divisé f par v : λ = v / f.']],
+    expl: <>λ = <Frac haut={<>{v}</>} bas={<>{f}</>} /> = <b>{fr(lam, lam < 1 ? 3 : 2)}{NB}m</b>.</> };
+  const q3 = { id: 'or2', type: 'num', q: <>Quelle distance l’onde parcourt-elle pendant {N} périodes (en m) ?</>, unite: 'm', vrai: N * lam, tolRel: 0.01, csMin: 2,
+    aide: 'Pendant une période, l’onde parcourt une longueur d’onde : d = N · λ.',
+    pieges: [[lam, 'Il faut compter N périodes, donc N longueurs d’onde.'], [N * T / 1000, 'La distance est une longueur, en mètres : d = N · λ.']],
+    expl: <>d = {N} × λ = {N} × {fr(lam, lam < 1 ? 3 : 2)} = <b>{fr(N * lam, 2)}{NB}m</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['f = frac(1|T) ; λ = v · T = frac(v|f) ; en une période, l’onde parcourt une longueur d’onde.'] };
+}
+function genOndsiPuiss() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
+  const A1 = tire([1.0, 1.5, 2.0, 2.5]), P1 = tire([0.8, 1.2, 2.4, 3.0, 4.5]), n = tire([1.5, 2, 2.5, 3, 4]), m = tire([2, 3, 4]);
+  const A2 = A1 * n, P2 = P1 * n * n, P3 = P1 * m * m, A3 = A1 * m;
+  const intro = `Sur une même corde et à la même fréquence, une onde sinusoïdale d’amplitude ${fr(A1, 1)}${NB}cm transporte une puissance moyenne de ${fr(P1, 1)}${NB}mW.`;
+  const q1 = { id: 'op0', type: 'num', q: <>Quelle puissance moyenne transporte la même onde si son amplitude devient {fr(A2, 2)}{NB}cm (en mW) ?</>, unite: 'mW', vrai: P2, tolRel: 0.02, csMin: 2,
+    aide: 'P est proportionnelle à A² : P₂ = P₁ × (frac(A₂|A₁))².',
+    pieges: [[P1 * n, 'P est proportionnelle au carré de l’amplitude : élève le rapport des amplitudes au carré.'], [P1 * n * n * n, 'Le rapport des amplitudes est élevé au carré, pas au cube.']],
+    expl: <>P₂ = {fr(P1, 1)} × ({fr(A2, 2)} / {fr(A1, 1)})² = {fr(P1, 1)} × {fr(n * n, 2)} = <b>{fr(P2, 2)}{NB}mW</b>.</> };
+  const q2 = { id: 'op1', type: 'num', q: <>Quelle amplitude faut-il pour transporter {fr(P3, 2)}{NB}mW (en cm) ?</>, unite: 'cm', vrai: A3, tolRel: 0.02, csMin: 2,
+    aide: 'frac(A₃|A₁) = √(frac(P₃|P₁)).',
+    pieges: [[A1 * m * m, 'On prend la racine carrée du rapport des puissances, pas le rapport lui-même.'], [A1 * P3 / P1 / 2, 'P n’est pas proportionnelle à A.']],
+    expl: <>A₃ = {fr(A1, 1)} × √({fr(P3, 2)} / {fr(P1, 1)}) = {fr(A1, 1)} × {m} = <b>{fr(A3, 2)}{NB}cm</b>.</> };
+  const q3 = { id: 'op2', type: 'num', q: <>Par quel facteur faut-il multiplier l’amplitude pour doubler la puissance ?</>, unite: '', vrai: Math.SQRT2, tolRel: 0.02, csMin: 2,
+    aide: 'Le facteur sur A est la racine carrée du facteur sur P.',
+    pieges: [[2, 'Doubler l’amplitude multiplie la puissance par 4.'], [0.5, 'Il faut augmenter l’amplitude.']],
+    expl: <>P × 2 donc A × √2 ≈ <b>{fr(Math.SQRT2, 2)}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['À milieu et fréquence fixés : P proportionnelle à A² ; A × k donne P × k².'] };
+}
 // Simulation 379 (TSTL PCM, énergie chimique) : ΔH = m c ΔT et ΔH = m L. Préfixe ench-. Valeurs des tables arrondies.
 function genEnchChauffe() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
@@ -8867,6 +8910,8 @@ export const FAMILLES = [
   { id: 'suivc-ordre1', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi spectrophotométrique d’ordre 1 (terminale STL)', gen: genSuiviOrdre1, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
   { id: 'hess-calcul', groupe: 'Formules', titre: 'Énergie chimique : enthalpie standard de réaction par la loi de Hess (terminale STL)', gen: genHessCalc, domaine: 'Énergie chimique : loi de Hess et pouvoir calorifique' },
   { id: 'hess-pc', groupe: 'Formules', titre: 'Énergie chimique : pouvoir calorifique d’un combustible (terminale STL)', gen: genHessPc, domaine: 'Énergie chimique : loi de Hess et pouvoir calorifique' },
+  { id: 'ondsi-relations', groupe: 'Formules', titre: 'Onde sinusoïdale : période, longueur d’onde et distance parcourue (terminale STL)', gen: genOndsiRel, domaine: 'Ondes progressives sinusoïdales' },
+  { id: 'ondsi-puissance', groupe: 'Formules', titre: 'Onde sinusoïdale : puissance moyenne et amplitude (terminale STL)', gen: genOndsiPuiss, domaine: 'Ondes progressives sinusoïdales' },
   { id: 'ench-chauffe', groupe: 'Formules', titre: 'Énergie chimique : chauffer une phase condensée, ΔH = m c ΔT (terminale STL)', gen: genEnchChauffe, domaine: 'Énergie chimique : changements d’état et capacité thermique' },
   { id: 'ench-changement', groupe: 'Formules', titre: 'Énergie chimique : enthalpie de changement d’état, ΔH = m L (terminale STL)', gen: genEnchChangement, domaine: 'Énergie chimique : changements d’état et capacité thermique' },
   { id: 'nox-calcul', groupe: 'Formules', titre: 'Oxydo-réduction : calculer des nombres d’oxydation (terminale STL)', gen: genNoCalcul, domaine: 'Oxydo-réduction : nombre d’oxydation' },

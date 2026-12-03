@@ -3834,5 +3834,17 @@
  "77:plausible:rgb-val-pf": "VAL943",
  "77:plausible:rgb-val-gain-infini": "VAL944",
  "77:plausible:rgb-val-ti": "VAL945",
- "36:rgb-calcul": "REA335"
+ "36:rgb-calcul": "REA335",
+ "34:ondsi-sapp-hp.0": "SAPP921",
+ "34:ondsi-sapp-hp.1": "SAPP922",
+ "34:ondsi-sapp-laser.0": "SAPP923",
+ "34:ondsi-sapp-laser.1": "SAPP924",
+ "37:prevoir:ondsi-ana-photo": "ANA1637",
+ "37:prevoir:ondsi-ana-freq": "ANA1638",
+ "37:prevoir:ondsi-ana-milieu": "ANA1639",
+ "37:prevoir:ondsi-ana-puissance": "ANA1640",
+ "77:plausible:ondsi-val-puissance": "VAL946",
+ "77:plausible:ondsi-val-ultrason": "VAL947",
+ "36:ondsi-relations": "REA336",
+ "36:ondsi-puissance": "REA337"
 }
