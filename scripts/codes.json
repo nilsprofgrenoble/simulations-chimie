@@ -3662,5 +3662,16 @@
  "37:prevoir:vproc-ana-analyse": "ANA1576",
  "77:plausible:vproc-val-co2": "VAL903",
  "77:plausible:vproc-val-toujours": "VAL904",
- "77:plausible:vproc-val-spectro": "VAL905"
+ "77:plausible:vproc-val-spectro": "VAL905",
+ "34:extrsolv-sapp-masse.0": "SAPP863",
+ "34:extrsolv-sapp-masse.1": "SAPP864",
+ "34:extrsolv-sapp-deux.0": "SAPP865",
+ "34:extrsolv-sapp-deux.1": "SAPP866",
+ "37:prevoir:extrsolv-ana-solvant": "ANA1577",
+ "37:prevoir:extrsolv-ana-bas": "ANA1578",
+ "37:prevoir:extrsolv-ana-miscible": "ANA1579",
+ "37:prevoir:extrsolv-ana-fraction": "ANA1580",
+ "77:plausible:extrsolv-val-dissout": "VAL906",
+ "77:plausible:extrsolv-val-haut": "VAL907",
+ "77:plausible:extrsolv-val-fraction": "VAL908"
 }
