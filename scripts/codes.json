@@ -3870,5 +3870,7 @@
  "77:plausible:chm-val-quantum-12": "VAL952",
  "77:plausible:chm-val-pas-de-saturation": "VAL953",
  "77:plausible:chm-val-t90": "VAL954",
- "36:chm1-calcul": "REA339"
+ "36:chm1-calcul": "REA339",
+ "37:prevoir:rheo-ana-defloc-cote": "ANA1651",
+ "77:plausible:rheo-val-defloc-premier": "VAL955"
 }
