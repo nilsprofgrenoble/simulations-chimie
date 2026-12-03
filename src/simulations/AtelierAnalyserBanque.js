@@ -14,6 +14,7 @@ import { SUIVC_ANA } from './suiviCinetiqueExos.js';
 import { NOX_ANA } from './nombreOxydationExos.js';
 import { ENCH_ANA } from './etatEnthalpieExos.js';
 import { HESS_ANA } from './hessExos.js';
+import { ONDSI_ANA } from './ondeSinExos.js';
 import { LOIV_ANA } from './loiVitesseExos.js';
 import { RPM_ANA } from './radPcmExos.js';
 import { RMNS_ANA } from './rmnStlExos.js';
@@ -7395,6 +7396,7 @@ export const PREVOIR = [
   ...NOX_ANA,
   ...ENCH_ANA,
   ...HESS_ANA,
+  ...ONDSI_ANA,
   ...RMNS_ANA,
   ...UVS_ANA,
   ...KSQ_ANA,

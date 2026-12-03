@@ -14,6 +14,7 @@ import { SUIVC_VAL } from './suiviCinetiqueExos.js';
 import { NOX_VAL } from './nombreOxydationExos.js';
 import { ENCH_VAL } from './etatEnthalpieExos.js';
 import { HESS_VAL } from './hessExos.js';
+import { ONDSI_VAL } from './ondeSinExos.js';
 import { LOIV_VAL } from './loiVitesseExos.js';
 import { RPM_VAL } from './radPcmExos.js';
 import { RMNS_VAL } from './rmnStlExos.js';
@@ -5278,6 +5279,7 @@ export const PLAUSIBLES = [
   ...NOX_VAL,
   ...ENCH_VAL,
   ...HESS_VAL,
+  ...ONDSI_VAL,
   ...RMNS_VAL,
   ...UVS_VAL,
   ...KSQ_VAL,

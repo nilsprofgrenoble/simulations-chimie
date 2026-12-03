@@ -82,6 +82,7 @@ const CONFIG = {
   197: { svg: 'Plaque de CCM' },
   78: { zone: { x: 0, y: 0, w: 966, h: 560 } },
   314: { svg: 'Polychromateur', curseur: false, sansCommande: true },
+  383: { svg: 'Corde', sansCommande: true, curseur: false },
   17: { svg: 'Circuit hydraulique', fps: 8, n: 24, zone: { x: 150, y: 90, w: 700, h: 246 }, curseur: false },
 };
 
