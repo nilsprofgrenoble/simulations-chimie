@@ -11,7 +11,7 @@ import { useState, useRef } from 'react';
 import { Graphique, PanneauResultat, PanneauIntersection, HypothesesModele, Residus } from './Grapheur';
 import { MODELES_GRAPHIQUE, SERIES_MAX, MODELES_PAR_SERIE, lirePlage } from './tableurGraphiques';
 import { ecrire, ecrireAvecIncertitude } from './grapheurModele';
-import { methodeTangentes, ecartPenteB } from '../methodeTangentes.js';
+import { construireTangentes, indexProche, ecartPenteB } from '../methodeTangentes.js';
 import { Pic } from '../Pictos';
 
 const nomAxe = c => (c.unite ? `${c.nom} (${c.unite})` : c.nom);
@@ -53,17 +53,19 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
   const cr = useCompteRendu();
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
-  const [tg, setTg] = useState(null);   // méthode des tangentes : null = outil fermé ; { iA, iB } = points choisis (indices dans la 1re série)
+  const [tg, setTg] = useState(false);   // méthode des tangentes : outil ouvert ou non (la construction elle-même est enregistrée dans le graphique : g.tg = { c: clé de la série, xa, xb })
   const x = geo ? geo.x : g.x, y = geo ? geo.y : g.y, w = geo ? geo.w : g.w, h = geo ? geo.h : g.h;
   const courbes = calc.vide ? [] : courbesDe(g, calc);
   const legende = courbes.length > 1;
-  const s0 = courbes.length ? courbes[0].s : null, rtg = tg && s0 ? methodeTangentes(s0.x, s0.y, tg.iA, tg.iB) : null, ecB = ecartPenteB(rtg);
+  const kT = g.tg ? courbes.findIndex(c => c.key === g.tg.c) : -1, cT = kT >= 0 ? courbes[kT] : null;
+  const rtg0 = cT && !g.logx && !g.logy ? construireTangentes(cT.s.x, cT.s.y, g.tg) : null, rtg = rtg0 ? { ...rtg0, k: kT } : null, ecB = ecartPenteB(rtg);
   const nomX = calc.cx ? calc.cx.nom : 'x', uniteX = calc.cx && calc.cx.unite ? ' ' + calc.cx.unite : '';
-  const lignesTg = !tg ? [] : g.logx || g.logy ? [{ couleur: '#b45309', texte: 'Méthode des tangentes : décochez l’échelle logarithmique.' }]
-    : !rtg ? [{ couleur: '#7c3aed', texte: 'Méthode des tangentes : touchez un point de la courbe, d’un côté du saut.' }]
-    : !rtg.B ? [{ couleur: '#7c3aed', texte: 'Touchez maintenant un point de l’autre côté du saut (2e tangente parallèle).' }]
-    : [rtg.eq ? { couleur: '#166534', fort: true, texte: `Équivalence (tangentes) : ${nomX}éq = ${ecrire(rtg.eq.x, 4)}${uniteX}` } : { couleur: '#b45309', texte: 'La droite verte ne coupe pas la courbe : choisissez deux points de part et d’autre du saut.' },
-      ...(ecB != null && ecB > 0.35 ? [{ couleur: '#b45309', texte: '⚠ La 2e tangente ne touche pas la courbe : touchez un autre point de ce côté.' }] : [])];
+  const nomSerieT = cT ? cT.c.nom : '';
+  const lignesTg = g.logx || g.logy ? (tg ? [{ couleur: '#b45309', texte: 'Méthode des tangentes : décochez l’échelle logarithmique.' }] : [])
+    : !rtg ? (tg ? [{ couleur: '#7c3aed', texte: 'Méthode des tangentes : touchez un point de la courbe, d’un côté du saut.' }] : [])
+    : !rtg.B ? (tg ? [{ couleur: '#7c3aed', texte: 'Touchez maintenant un point de l’autre côté du saut (2e tangente parallèle).' }] : [])
+    : [rtg.eq ? { couleur: '#166534', fort: true, texte: `Équivalence (tangentes${courbes.length > 1 ? ', ' + nomSerieT : ''}) : ${nomX}éq = ${ecrire(rtg.eq.x, 4)}${uniteX}` } : { couleur: '#b45309', texte: 'La droite verte ne coupe pas la courbe : choisissez deux points de part et d’autre du saut.' },
+      ...(tg && ecB != null && ecB > 0.35 ? [{ couleur: '#b45309', texte: '⚠ La 2e tangente ne touche pas la courbe : touchez un autre point de ce côté.' }] : [])];
   const res = [...lignesResultats(g, calc), ...lignesTg];
   const hTitre = g.titre ? 26 : 0, hLeg = legende ? 20 : 0, hRes = res.length ? res.length * 16 + 6 : 0;
   const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes), wSvg = Math.max(160, w - 2);
@@ -109,13 +111,15 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
         : <Graphique gid={gid} courbes={courbes} modele={null} bornes={null} supModeles={modelesGauche(calc)}
           inter={calc.inter && !calc.inter.parallele && isFinite(calc.inter.x) ? { x: calc.inter.x, y: calc.inter.y, texte: `${calc.cx.nom}* = ${ecrire(calc.inter.x, 4)}` } : null}
           logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={bornes ? 'bornes' : tg ? 'tangentes' : null} aimant={false} tgs={rtg}
-          onPoser={pt => { if (tg && !bornes) { if (pt.i != null && pt.cle === courbes[0].key) setTg(b => (b && b.iA != null ? (b.iA !== pt.i ? { ...b, iB: pt.i } : b) : { iA: pt.i, iB: null })); } else onPoser && onPoser(pt.x); }} onSurvol={() => {}} largeur={wSvg} hauteur={hSvg}
+          onPoser={pt => { if (tg && !bornes) { if (pt.ck != null && pt.ci != null && courbes[pt.ck]) { const c = courbes[pt.ck], xp = c.s.x[pt.ci], b = g.tg && g.tg.c === c.key ? g.tg : null;
+              onGeo({ tg: b && b.xa != null ? (indexProche(c.s.x, b.xa) !== pt.ci ? { ...b, xb: xp } : b) : { c: c.key, xa: xp, xb: null } }); } } else onPoser && onPoser(pt.x); }} onSurvol={() => {}} largeur={wSvg} hauteur={hSvg}
           titreX={g.tx || ''} titreY={g.ty || ''} classe="tb-graph-svg"/>}
       {res.length > 0 && <div className="tb-graph-res">{res.map((r, k) => <div key={k} style={{ color: r.couleur, fontWeight: r.fort ? 700 : 400 }}>{r.texte}</div>)}</div>}
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
           <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
-          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={!!tg} data-tangentes-graphique onClick={() => setTg(t => (t ? null : { iA: null, iB: null }))} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut" aria-label="Méthode des tangentes">⟋⟋</button>
+          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={tg} data-tangentes-graphique onClick={() => setTg(t => !t)} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut" aria-label="Méthode des tangentes">⟋⟋</button>
+          {g.tg && <button type="button" data-tangentes-effacer onClick={() => onGeo({ tg: null })} title="Effacer la construction des tangentes" aria-label="Effacer les tangentes">↺</button>}
           <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir l’outil Texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Au compte rendu'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
           <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>
           <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>

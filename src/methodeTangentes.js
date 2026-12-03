@@ -42,3 +42,16 @@ export function ecartPenteB(r) {
   const ref = Math.max(Math.abs(r.p), Math.abs(r.penteB), 0.15 * (r.echelle || 0));   // sur un palier presque plat, de petits écarts de pente ne comptent pas
   return ref > 0 ? Math.abs(r.penteB - r.p) / ref : 0;
 }
+
+// Construction enregistrée dans le document : on ne garde que les abscisses des deux points touchés (xa, xb), pas des numéros de ligne
+// (ils resteraient justes même si l'on insère des lignes dans le tableau). Le point retenu est celui dont l'abscisse est la plus proche.
+export function indexProche(x, v) {
+  let m = null;
+  x.forEach((xi, i) => { if (isFinite(xi) && (m === null || Math.abs(xi - v) < Math.abs(x[m] - v))) m = i; });
+  return m;
+}
+export function construireTangentes(x, y, tg) {
+  if (!tg || !isFinite(tg.xa) || !Array.isArray(x) || !x.length) return null;
+  const iA = indexProche(x, tg.xa), iB = tg.xb == null || !isFinite(tg.xb) ? null : indexProche(x, tg.xb);
+  return methodeTangentes(x, y, iA, iB);
+}
