@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { KIT, styleBoite, styleBouton, Section } from "../commun";
+import { KIT, styleBoite, styleBouton, Section, Frac } from "../commun";
 import { NB } from "./Distillation";
 import * as M from "./loiVitesseModele";
 import { Becher, LegendeEntites, C } from "./LoiVitesseSchemas";
@@ -80,14 +80,14 @@ export function LoiVitesseExplore({ ex, setEx }) {
   const cDeY = (Yp, b) => { const f = Math.min(1, Math.max(0, (gBas - Yp) / (gBas - gTop))); return b.cMin + f * (b.cMax - b.cMin); };
   const xGU = xU + bw + 20, xGC = xC - 20;
   const arrondiU = c => Math.round(c / 0.005) * 0.005, arrondiC = c => Math.round(c / 0.1e-5) * 0.1e-5;
-  const regle = (qui, Yp) => setEx(x => (qui === 'U' ? { ...x, cU: arrondiU(cDeY(Yp, E.ure)) } : { ...x, cC: arrondiC(cDeY(Yp, E.col)) }));
+  const regle = (qui, Yp) => setEx(x => (qui === 'U' ? { ...x, cU: arrondiU(cDeY(Yp, E.ure)), dernier: 'U' } : { ...x, cC: arrondiC(cDeY(Yp, E.col)), dernier: 'C' }));
   const down = qui => ev => { ev.preventDefault(); ev.currentTarget.setPointerCapture?.(ev.pointerId); setGeste(qui); L.setTouche(true); regle(qui, coordSvg(svg.current, ev).Y); };
   const move = ev => { if (geste) regle(geste, coordSvg(svg.current, ev).Y); };
   const up = () => setGeste(null);
   const clavier = qui => ev => {
     const b = qui === 'U' ? E.ure : E.col, pas = qui === 'U' ? 0.005 : 0.1e-5, c = qui === 'U' ? cU : cC;
     let v = null; if (ev.key === 'ArrowUp' || ev.key === 'ArrowRight') v = c + pas; if (ev.key === 'ArrowDown' || ev.key === 'ArrowLeft') v = c - pas;
-    if (v == null) return; ev.preventDefault(); v = Math.min(b.cMax, Math.max(b.cMin, v)); setEx(x => (qui === 'U' ? { ...x, cU: arrondiU(v) } : { ...x, cC: arrondiC(v) }));
+    if (v == null) return; ev.preventDefault(); v = Math.min(b.cMax, Math.max(b.cMin, v)); setEx(x => (qui === 'U' ? { ...x, cU: arrondiU(v), dernier: 'U' } : { ...x, cC: arrondiC(v), dernier: 'C' }));
   };
   const poignee = (qui, xg, c, b, coul, fmt) => (
     <g className="xa-poignee" role="slider" tabIndex={0} aria-label={qui === 'U' ? 'Concentration initiale en urée' : 'Concentration initiale en colorant'}
@@ -132,6 +132,11 @@ export function LoiVitesseExplore({ ex, setEx }) {
       <Chips items={[['[urée] (mol/L)', nbf(cuNow, 3), C.ure], ['v (urée)', cuNow > 0 ? `${sci(kU)}` : '0', C.ure], ['[colorant] (µmol/L)', nbf(ccNow * 1e6, 1), C.col], ['v (colorant)', `${sci(kC * ccNow)}`, C.col]]}/>
       <div style={{ maxWidth: 920, margin: '4px auto 0', fontSize: 13, color: KIT.txt2 }}>Vitesses de disparition en mol·L⁻¹·min⁻¹. Le temps de la réaction est accéléré : 1 s d’animation = 8 min.</div>
       <GrapheCompare cU={cU} kU={kU} cC={cC} kC={kC} tm={tm} etroit={etroit}/>
+      {ex.dernier && <div role="status" aria-live="polite" style={{ ...styleBoite, maxWidth: 920, margin: '8px auto 0', fontSize: 14.5, lineHeight: 1.5, color: KIT.txt, borderLeft: `4px solid ${ex.dernier === 'C' ? C.col : C.ure}` }}>
+        {ex.dernier === 'C'
+          ? <>La courbe en % du colorant ne bouge pas : à l’ordre 1, la proportion qui reste au bout d’un temps donné ne dépend pas de [A]₀. Regarde le bécher et la concentration en µmol/L : eux changent.</>
+          : <>La droite de l’urée change de pente en % : à l’ordre 0, il disparaît toujours la même quantité par minute, donc plus [A]₀ est grande, plus il faut de temps pour en perdre la moitié (t½ = <Frac haut={<>[A]₀</>} bas={<>2k</>} />).</>}
+      </div>}
       <div className="xa-ctrl" style={{ maxWidth: 920, margin: '10px auto 0', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
         <Seg label="Quantité d’uréase (fixe k à l’ordre 0)" valeur={kiU} onChange={v => setEx(x => ({ ...x, kiU: v }))} options={[[0, 'faible'], [1, 'moyenne'], [2, 'forte']]}/>
         <Seg label="Concentration de Javel (fixe k à l’ordre 1)" valeur={kiC} onChange={v => setEx(x => ({ ...x, kiC: v }))} options={[[0, 'faible'], [1, 'moyenne'], [2, 'forte']]}/>
@@ -151,9 +156,9 @@ function ReglagePrecis({ ex, setEx }) {
     <div style={styleBoite}>
       <Section titre={`Réglage précis · urée ${fmtU(ex.cU)} · colorant ${fmtCol(ex.cC)}`} ouvert={ouv} onBascule={() => setOuv(o => !o)}>
         <label style={{ display: 'block', fontSize: 14, color: KIT.txt2, marginBottom: 8 }}>[urée]₀ = {fmtU(ex.cU)}
-          <input type="range" min={E.ure.cMin} max={E.ure.cMax} step={0.005} value={ex.cU} onChange={e => setEx(x => ({ ...x, cU: Number(e.target.value) }))} style={{ width: '100%', minHeight: 32 }}/></label>
+          <input type="range" min={E.ure.cMin} max={E.ure.cMax} step={0.005} value={ex.cU} onChange={e => setEx(x => ({ ...x, cU: Number(e.target.value), dernier: 'U' }))} style={{ width: '100%', minHeight: 32 }}/></label>
         <label style={{ display: 'block', fontSize: 14, color: KIT.txt2 }}>[colorant]₀ = {fmtCol(ex.cC)}
-          <input type="range" min={E.col.cMin * 1e6} max={E.col.cMax * 1e6} step={0.5} value={ex.cC * 1e6} onChange={e => setEx(x => ({ ...x, cC: Number(e.target.value) / 1e6 }))} style={{ width: '100%', minHeight: 32 }}/></label>
+          <input type="range" min={E.col.cMin * 1e6} max={E.col.cMax * 1e6} step={0.5} value={ex.cC * 1e6} onChange={e => setEx(x => ({ ...x, cC: Number(e.target.value) / 1e6, dernier: 'C' }))} style={{ width: '100%', minHeight: 32 }}/></label>
       </Section>
     </div>);
 }
