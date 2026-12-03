@@ -1,6 +1,5 @@
 import { Children, Fragment, cloneElement, isValidElement, useId, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { compter } from "./stats";
 import { Pic, AvecPicto } from "./Pictos";
 import { chapitresDeSim, ouvrirExercicesDeSim, ouvrirFiches } from "./chapitres";
 import { OngletFiche } from "./FicheOnglet";
@@ -452,7 +451,7 @@ export function CarteParcours({ etapes, etat, setEtat, fin }) {
       {et.retenir && <ARetenir titre={et.retenirTitre || 'À RETENIR'} capture={false} repliable rangee={!!etat.fini}>{et.retenir}</ARetenir>}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <div data-lecture="1" data-titre-etape="1" style={{ flex: 1, minWidth: 0, fontSize: 18, fontWeight: 700, color: TXT }}>{indicesProfond(et.titre)}</div>
-        {lectureActivee(simDeLUrl()) && <LectureSonoreBouton key={etape} racine={carteRef} simId={simDeLUrl()}/>}
+        {lectureActivee(simDeLUrl()) && <LectureSonoreBouton key={etape} racine={carteRef}/>}
       </div>
       <div data-lecture="1" style={{ fontSize: 15, color: TXT, lineHeight: 1.6 }}>{indicesProfond(et.texte)}</div>
       {valeursGardees.length > 0 && !derniere && (
@@ -858,7 +857,7 @@ export function OngletExercices({ simId: id }) {
   const fiche = <OngletFiche simId={simId} styleBouton={styleBouton(false, '#0f766e')}/>;
   if (!chapitresDeSim(simId).length) return fiche;
   return (<>
-    <button onClick={() => { compter(`sim${simId}:exercices`, `Simulation ${simId} : onglet exercices`, true); ouvrirExercicesDeSim(simId); }}
+    <button onClick={() => { ouvrirExercicesDeSim(simId); }}
       title="Les exercices d'entraînement de ce thème" style={styleBouton(false, '#be185d')}><Pic n="dumbbell"/>Exercices</button>
     {fiche}
   </>);
@@ -870,7 +869,7 @@ export function BoutonsModes({ mode, setMode, modes = ['guide', 'explore', 'defi
   const def = { guide: [<><Pic n="compass"/>Parcours guidé</>, ORANGE_GUIDE], explore: [<><Pic n="search"/>Exploration libre</>, '#334155'], defi: [<><Pic n="target"/>Défi</>, '#0ea5e9'] };
   return (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      {modes.map(m => <button key={m} onClick={() => { setMode(m); if (!window.__clicAuto) compter(`sim${Number.isFinite(simDeLUrl()) ? simDeLUrl() : '?'}:${m}`, `Simulation ${Number.isFinite(simDeLUrl()) ? simDeLUrl() : '?'} : mode ${m}`, true); }} style={styleBouton(mode === m, def[m][1])}>{def[m][0]}</button>)}
+      {modes.map(m => <button key={m} onClick={() => { setMode(m); }} style={styleBouton(mode === m, def[m][1])}>{def[m][0]}</button>)}
       {modes.includes('defi') && <OngletExercices simId={simId}/>}
     </div>
   );

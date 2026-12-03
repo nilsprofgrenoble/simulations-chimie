@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { premiereSeanceDemandee } from "./simulations/directEtapes";
 import { IconeFichier } from "./IconeFichier";
 import { resteDuNiveau } from "./couverture";
-import { compter } from "./stats";
 import { BandeauContexte } from "./commun";
 import { CONTEXTES } from "./contextes";
 import { Pic, Emo, PictosSprite } from "./Pictos";
@@ -1011,8 +1010,6 @@ export default function App() {
       else { url.pathname = BASE_SITE; if (activeId === 0) url.searchParams.delete('sim'); else url.searchParams.set('sim', activeId); }
       window.history.replaceState(null, '', url.toString());
     }
-    // statistiques anonymes : une consultation par simulation (voir stats.js)
-    compter(activeId === 0 ? '/' : `/sim/${activeId}`, s ? s.label : 'Accueil');
     // titre de l'onglet, description et indexation (moteurs de recherche) : mêmes valeurs que celles écrites en dur dans la page statique
     // de la simulation au build (voir src/referencement.js et vite.config.js)
     const propre = !!s && aAdressePropre(activeId);
