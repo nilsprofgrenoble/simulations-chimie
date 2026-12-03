@@ -3872,5 +3872,8 @@
  "77:plausible:chm-val-t90": "VAL954",
  "36:chm1-calcul": "REA339",
  "37:prevoir:rheo-ana-defloc-cote": "ANA1651",
- "77:plausible:rheo-val-defloc-premier": "VAL955"
+ "77:plausible:rheo-val-defloc-premier": "VAL955",
+ "37:prevoir:rheo-ana-argile-ici": "ANA1652",
+ "37:prevoir:rheo-ana-ase-ph": "ANA1653",
+ "77:plausible:rheo-val-garnissant-brookfield": "VAL956"
 }

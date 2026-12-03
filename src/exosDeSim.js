@@ -21,7 +21,8 @@ export const EXOS_DE_SIM = {
   222: [/(^|\.)inst-/, /plausible\.inst-/],   // Instabilités des émulsions (BTS)
   223: [/(^|\.)hlb-/, /plausible\.hlb-/],   // HLB requis et mélange d’émulsifiants (BTS)
   224: [/(^|\.)susp-/, /plausible\.susp-/],   // Stabilité d’une suspension (BTS)
-  225: [/(^|\.)disp-/, /plausible\.disp-/],   // Mouiller, disperser, stabiliser une suspension (BTS)
+  225: [/(^|\.)disp-/, /plausible\.disp-/, /rheo-ana-(flow-point|defloc-cote)/, /rheo-val-defloc-/],   // Mouiller, disperser, stabiliser une suspension (BTS) ; parcours 2 : courbe de défloculation
+  397: [/rheo-ana-(argile-ici|ase-ph|bentonite|choix-heur)/, /rheo-val-garnissant-brookfield/, /rheo-famille/],   // Choisir un épaississant (BTS)
   226: [/(^|\.)mou-/, /plausible\.mou-/],   // Mousses : former, stabiliser, détruire (BTS)
   234: [/(^|\.)angc-/, /plausible\.angc-/],   // Mouillage : tension superficielle, angle de contact, tension critique (BTS)
   237: [/(^|\.)mdisp-/, /plausible\.mdisp-/],   // Milieux dispersés : types et causes d'instabilité (BTS)
