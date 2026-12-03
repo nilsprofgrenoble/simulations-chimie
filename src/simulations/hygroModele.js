@@ -2,12 +2,12 @@
 // Un capteur d'humidité à sortie en tension (grandeur d'entrée : humidité relative HR en %, grandeur de sortie : tension U en V) est étalonné avec des étalons
 // d'humidité : des bocaux fermés contenant une solution saturée d'un sel, au-dessus de laquelle l'air prend une humidité relative connue (valeurs de référence
 // à 25 °C, L. Greenspan, J. Res. NBS 81A, 1977). On trace la courbe d'étalonnage U = f(HR), on la modélise par une droite sur la gamme des étalons,
-// puis on lit HR = (U − b) / a. Au-delà d'environ 76 %, la réponse du capteur s'incurve : un modèle affine ajusté sur 11 à 75 % ne vaut plus.
+// puis on lit HR = (U − b) / a. Au-delà d'environ 76 %, la réponse du capteur s'incurve (écart d'environ 4 % HR à 97 %, choix de la simulation) : un modèle affine ajusté sur 11 à 75 % ne vaut plus.
 export const NB = ' ', nbf = (v, d = 1) => Number(v).toFixed(d).replace('.', ',').replace('-', '−');
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // ---------- capteur ----------
-export const A0 = 0.031, B0 = 0.80, H_COUDE = 76, K_COUDE = 0.0004;
+export const A0 = 0.031, B0 = 0.80, H_COUDE = 76, K_COUDE = 0.0003;   // pente et ordonnée du capteur proches de la droite typique d'un capteur capacitif du commerce (≈ 31 mV/% et 0,8 V sous 5 V)
 export const tension = hr => B0 + A0 * hr - K_COUDE * Math.max(0, hr - H_COUDE) ** 2;
 export const arr3 = v => Math.round(v * 1000 + 1e-9) / 1000;
 // petite erreur reproductible pour une humidité quelconque (± 8 mV au plus)
@@ -48,7 +48,7 @@ export const uHR = (uU, a) => uU / Math.abs(a);
 export const ETALONS_1 = ['licl', 'mgcl2', 'mgno3', 'nacl'];          // gamme 11,3 à 75,3 %
 export const ETALONS_2 = ['nacl', 'kcl', 'k2so4'];                     // gamme 75,3 à 97,3 % (modèle local)
 export const M1 = modeleDe(ETALONS_1);                                 // U = 0,0308 × HR + 0,809
-export const M2 = modeleDe(ETALONS_2);                                 // U = 0,0226 × HR + 1,447
+export const M2 = modeleDe(ETALONS_2);                                 // U = 0,0247 × HR + 1,284
 export const U_SALLE = 2.05, U_HUMIDE = 3.60, U_U = 0.006;
 export const ecarts = (m, ids) => ids.map(id => { const s = sel(id), hc = hrDeU(m, mesureSel(s)); return { id, ref: s.hr, calc: hc, er: Math.abs(s.hr - hc) }; });
 export const equation = m => `U = ${nbf(m.a, 4)} × HR + ${nbf(m.b, 3)}`;

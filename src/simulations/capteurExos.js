@@ -10,12 +10,12 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 const nbf = (v, d = 1) => Number(v).toFixed(d).replace('.', ',');
 
 export const CAPT_ANA = [
-  { id: 'capt-ana-entree', domaine: DOM, titre: 'Entrée et sortie d’un capteur de lumière',
-    enonce: 'Une photodiode est utilisée pour mesurer l’éclairement d’un plan de travail. Plus la photodiode est éclairée, plus l’intensité du courant qui la traverse est grande ; un ampèremètre mesure cette intensité.', q: 'Quelles sont la grandeur d’entrée et la grandeur de sortie de ce capteur ?', options: [
-      F('entrée : l’intensité du courant ; sortie : l’éclairement', 'C’est l’inverse : le capteur subit l’éclairement et fournit un courant.'),
-      V('entrée : l’éclairement ; sortie : l’intensité du courant', 'Le capteur est soumis à l’éclairement (grandeur à mesurer) et fournit une intensité, grandeur électrique image de l’éclairement.'),
-      F('entrée : la tension de l’ampèremètre ; sortie : l’éclairement', 'L’ampèremètre lit la sortie ; l’éclairement est l’entrée.'),
-      F('entrée et sortie : l’éclairement, mesuré deux fois', 'La sortie d’un capteur est d’une autre nature que l’entrée, ici électrique.'),
+  { id: 'capt-ana-entree', domaine: DOM, titre: 'Entrée et sortie d’un microphone',
+    enonce: 'Un microphone transforme le son qu’il reçoit en signal électrique : les petites variations de la pression de l’air autour de sa membrane font apparaître une tension variable à ses bornes, que l’on visualise sur un oscilloscope.', q: 'Quelles sont la grandeur d’entrée et la grandeur de sortie de ce capteur ?', options: [
+      F('entrée : la tension ; sortie : les variations de pression', 'C’est l’inverse : le microphone subit la pression acoustique et fournit une tension.'),
+      V('entrée : les variations de pression ; sortie : la tension', 'Le capteur est soumis aux variations de pression de l’air (grandeur à mesurer) et fournit une tension, grandeur électrique image du son.'),
+      F('entrée : la tension de l’oscilloscope ; sortie : le son', 'L’oscilloscope lit la sortie ; le son (pression) est l’entrée.'),
+      F('entrée et sortie : la pression, mesurée deux fois', 'La sortie d’un capteur est d’une autre nature que l’entrée, ici électrique.'),
     ] },
   { id: 'capt-ana-affine', domaine: DOM, titre: 'Un niveau qui double',
     enonce: 'Un capteur de niveau d’eau a pour caractéristique U = 0,40 × h + 0,50, avec h la hauteur d’eau en mètres et U la tension de sortie en volts, sur son étendue de mesure (de 0 à 10 m).', q: 'Quand la hauteur d’eau double, que fait la tension U ?', options: [

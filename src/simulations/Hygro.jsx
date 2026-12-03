@@ -183,7 +183,7 @@ export function SimulationHygro() {
       retenir: <><SvgEtalonCarte/><ul style={ULS}>
         <li>Un <strong>étalon</strong> a une valeur de référence connue de la grandeur d’entrée E.</li>
         <li><strong>Étalonner</strong>, c’est relever la sortie S pour plusieurs étalons pour établir la relation S = f(E).</li></ul></>,
-      texte: <>Touchez un bocal : la sonde y entre. L’air du bocal et la sonde mettent quelques secondes à se mettre à l’<strong>équilibre</strong> : attendez que la mesure soit stable, puis cliquez sur « Noter la tension ». Faites-le pour les <strong>quatre étalons</strong>.</>,
+      texte: <>Touchez un bocal : la sonde y entre. L’air du bocal et la sonde doivent se mettre à l’<strong>équilibre</strong> : en vrai, il faut attendre de une à plusieurs heures, bocal fermé ; ici, l’attente est accélérée à quelques secondes. Attendez que la mesure soit stable, puis cliquez sur « Noter la tension ». Faites-le pour les <strong>quatre étalons</strong>.</>,
       tache: { type: 'action', ok: okReleve, consigne: okReleve ? '✓ Les quatre étalons sont mesurés : les points de la courbe d’étalonnage sont placés.' : 'Notez la tension stable des quatre étalons.', attente: okReleve ? null : `Étalons notés : ${H.ETALONS_1.filter(k => mesures[k] != null).length} / 4.` } },
     { id: 'modele', titre: 'Modéliser la courbe d’étalonnage',
       texte: <>La <strong>courbe d’étalonnage</strong> donne U en fonction de HR. Le tableur modélise les quatre points par une droite (encadré bleu sous le graphique) ; ce modèle n’est établi qu’entre le plus petit et le plus grand étalon : c’est la <strong>gamme d’étalonnage</strong> (bande verte).</>,
@@ -217,7 +217,7 @@ export function SimulationHygro() {
       texte: <>Hypothèse : « l’incertitude sur HR ne vient que du voltmètre ». Si elle est vraie, tous les écarts ER aux étalons doivent être <strong>inférieurs à u(HR) = 0,19{NB}%</strong>. Le tableau donne les écarts des quatre étalons : {erTxt}{NB}% (en rouge ceux qui dépassent u(HR)).</>,
       tache: { type: 'qcm', q: 'Que conclure ?', ordreFixe: true, bonne: 3,
         options: ['Tous les écarts restent sous u(HR) : seule l’incertitude du voltmètre compte ici', 'Les écarts prouvent que le capteur est cassé', 'Il faut supprimer les étalons dont l’écart est trop grand', 'Des écarts dépassent u(HR) : d’autres sources d’erreur existent'],
-        expl: 'Deux écarts (0,33 et 0,25 %) dépassent 0,19 % : le voltmètre n’explique pas tout. D’autres sources d’erreur interviennent : incertitude sur l’humidité des étalons eux-mêmes (quelques dixièmes de %), température qui n’est pas exactement 25 °C, équilibre pas tout à fait atteint, dispersion propre au capteur.',
+        expl: 'Deux écarts (0,33 et 0,25 %) dépassent 0,19 % : le voltmètre n’explique pas tout. D’autres sources d’erreur interviennent : incertitude sur l’humidité des étalons eux-mêmes (quelques dixièmes de %), température qui n’est pas exactement 25 °C, équilibre pas tout à fait atteint, dispersion et hystérésis propres au capteur.',
         indice: 'Comparez chaque écart du tableau à 0,19 %.' } },
     { id: 'gamme', titre: 'Mesurer dans une serre très humide',
       retenirTitre: 'Valider l’étalonnage',
@@ -236,18 +236,18 @@ export function SimulationHygro() {
       texte: <>Comparez les deux nouveaux points (cercles violets) au prolongement de la droite (pointillés bleus). Le tableau donne leurs écarts avec le modèle de départ.</>,
       tache: { type: 'qcm', q: 'Que montrent les points de KCl et de K₂SO₄ ?', ordreFixe: true, bonne: 2,
         options: ['Ils sont sur le prolongement de la droite : le modèle reste valable', 'Le capteur devient plus sensible au-dessus de 80 %', 'Ils sont sous la droite : la caractéristique s’incurve', 'Ils prouvent que ces deux étalons sont faux'],
-        expl: `Les points humides sont nettement sous la droite prolongée (écart de ${nb(H.ecarts(H.M1, ['k2so4'])[0].er, 1)} % pour K₂SO₄) : au-delà d’environ 76 %, la réponse du capteur s’incurve. L’extrapolation de 90,6 % était donc fausse.`,
+        expl: `Les points humides sont sous la droite prolongée, très nettement pour K₂SO₄ (écart de ${nb(H.ecarts(H.M1, ['k2so4'])[0].er, 1)} % pour K₂SO₄) : au-delà d’environ 76 %, la réponse du capteur s’incurve. L’extrapolation de 90,6 % était donc fausse.`,
         indice: 'Les cercles violets sont-ils sur les pointillés bleus, au-dessus ou en dessous ?' } },
     { id: 'local', titre: 'Un étalonnage adapté à la mesure',
-      texte: <>On refait un modèle avec des étalons qui <strong>encadrent</strong> la mesure : NaCl (75,3{NB}%), KCl (84,3{NB}%) et K₂SO₄ (97,3{NB}%). Le tableur donne <strong>U = 0,0226 × HR + 1,447</strong> (encadré violet). La serre donnait toujours <strong>U = 3,60{NB}V</strong>.</>,
+      texte: <>On refait un modèle avec des étalons qui <strong>encadrent</strong> la mesure : NaCl (75,3{NB}%), KCl (84,3{NB}%) et K₂SO₄ (97,3{NB}%). Le tableur donne <strong>{H.equation(H.M2)}</strong> (encadré violet). La serre donnait toujours <strong>U = 3,60{NB}V</strong>.</>,
       retenirTitre: 'Une gamme qui encadre la mesure',
       retenir: <><SvgGammeCarte/><ul style={ULS}>
         <li>Un modèle ne vaut que sur la <strong>gamme des étalons</strong>.</li>
         <li>Hors de la gamme, c’est une extrapolation : choisir des étalons qui <strong>encadrent</strong> les valeurs à mesurer.</li></ul></>,
       tache: { type: 'num', q: 'Quelle est l’humidité relative de la serre (en %) ?', unite: '%', vrai: H.hrDeU(H.M2, H.U_HUMIDE), tol: 0.01, affiche: v => nb(v, 1), cs: 3, carnet: 'HR de la serre',
-        calcul: () => ['HR = frac(U − 1,447|0,0226) = frac(3,60 − 1,447|0,0226) = frac(2,153|0,0226).', 'HR ≈ 95,3 %, dans la gamme 75,3 à 97,3 % : résultat fiable (l’extrapolation donnait 90,6 %).'],
-        pieges: [[90.6, 'C’est le résultat extrapolé avec le premier modèle : utilisez le nouveau modèle U = 0,0226 × HR + 1,447.', 0.005], [3.6 / 0.0226, 'Vous avez oublié l’ordonnée à l’origine 1,447 V.', 0.01]],
-        expl: 'HR = frac(3,60 − 1,447|0,0226) ≈ 95,3 % : presque 5 % de plus que l’extrapolation.', indice: 'Même calcul qu’à l’étape « Mesurer une humidité inconnue », avec le nouveau modèle.' } },
+        calcul: () => [`HR = frac(U − ${nb(H.M2.b, 3)}|${nb(H.M2.a, 4)}) = frac(3,60 − ${nb(H.M2.b, 3)}|${nb(H.M2.a, 4)}) = frac(${nb(3.6 - H.M2.b, 3)}|${nb(H.M2.a, 4)}).`, `HR ≈ ${nb(H.hrDeU(H.M2, H.U_HUMIDE), 1)} %, dans la gamme 75,3 à 97,3 % : résultat fiable (l’extrapolation donnait 90,6 %).`],
+        pieges: [[90.6, `C’est le résultat extrapolé avec le premier modèle : utilisez le nouveau modèle ${H.equation(H.M2)}.`, 0.005], [3.6 / 0.0226, 'Vous avez oublié l’ordonnée à l’origine 1,447 V.', 0.01]],
+        expl: `HR = frac(3,60 − ${nb(H.M2.b, 3)}|${nb(H.M2.a, 4)}) ≈ ${nb(H.hrDeU(H.M2, H.U_HUMIDE), 1)} % : environ 3 % de plus que l’extrapolation, bien plus que l’incertitude-type.`, indice: 'Même calcul qu’à l’étape « Mesurer une humidité inconnue », avec le nouveau modèle.' } },
     { id: 'bilan', titre: 'Le bilan',
       retenirTitre: 'Étalonner en 4 étapes',
       retenir: <><SvgDemarcheCarte/><ul style={ULS}>
@@ -333,7 +333,7 @@ export function SimulationHygro() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Étalons</strong> : solutions saturées de sels à 25 °C ; les humidités relatives de référence (11,3 ; 32,8 ; 43,2 ; 52,9 ; 75,3 ; 84,3 ; 97,3 %) sont les valeurs tabulées usuelles (L. Greenspan, 1977), connues à quelques dixièmes de % près. Elles dépendent un peu de la température.</li>
-      <li><strong>Capteur</strong> : capteur d’humidité à sortie en tension ; sa réponse est affine jusque vers 76 % puis s’incurve (comportement simplifié choisi pour la simulation, ordre de grandeur réaliste). La sonde met quelques secondes à se mettre à l’équilibre : on ne note la tension qu’une fois stable.</li>
+      <li><strong>Capteur</strong> : capteur d’humidité à sortie en tension ; sa droite moyenne (U ≈ 0,031 × HR + 0,80 sous 5 V) est proche de celle d’un capteur capacitif courant du commerce. Au-delà de 76 %, la simulation la fait s’incurver (environ 4 % HR sous la droite à 97 %) : c’est un choix de la simulation ; les capteurs réels s’écartent de leur droite de quelques % HR, et leur précision est souvent moins bonne aux fortes humidités. Ils présentent aussi une hystérésis (de l’ordre de 1 à 3 % HR) non modélisée ici. <strong>Équilibre</strong> : en vrai, l’air du bocal fermé et la sonde mettent une à plusieurs heures à atteindre l’humidité de l’étalon ; la simulation accélère cette attente à quelques secondes. On ne note la tension qu’une fois stable.</li>
       <li><strong>Mesures</strong> : chaque tension lue s’écarte un peu de la réponse moyenne du capteur (de l’ordre de 0,01 V) : dispersion, température, équilibre imparfait. Le voltmètre affiche le millivolt.</li>
       <li><strong>Modèle</strong> : droite des moindres carrés calculée par le tableur sur les étalons choisis ; les coefficients sont arrondis (a à 3 chiffres significatifs, b au millivolt) et tous les calculs partent de ces valeurs arrondies.</li>
       <li><strong>Incertitudes</strong> : u(U) = 0,006 V est donnée (évaluée par ailleurs à partir de la notice). u(HR) = <Frac haut={<>u(U)</>} bas={<>sensibilité</>}/> ne tient compte que du voltmètre : c’est justement cette hypothèse que l’on teste en comparant les écarts aux étalons. Aucune hypothèse de loi normale n’est nécessaire pour cette comparaison.</li>

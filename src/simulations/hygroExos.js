@@ -32,24 +32,24 @@ export const ETA1_ANA = [
       F('le capteur doit d’abord être étalonné par son constructeur', 'L’étalonnage se refait sur le capteur réellement utilisé.'),
     ] },
   { id: 'eta1-ana-equilibre', domaine: DOM, titre: 'Une tension notée trop tôt',
-    enonce: 'Pendant l’étalonnage d’un capteur d’humidité, la sonde passe d’un bocal sec à un bocal très humide. La tension monte lentement ; un élève la note après une seconde, sans attendre.', q: 'Quel est l’effet sur ce point de la courbe d’étalonnage ?', options: [
-      F('aucun : la tension se lit dès que la sonde est dans le bocal', 'La sonde et l’air mettent du temps à se mettre à l’équilibre.'),
+    enonce: 'Pendant l’étalonnage d’un capteur d’humidité, la sonde passe d’un bocal sec à un bocal très humide, que l’on referme. L’air du bocal met une à plusieurs heures à retrouver son humidité d’équilibre, et la tension du capteur monte lentement. Un élève la note au bout de cinq minutes.', q: 'Quel est l’effet sur ce point de la courbe d’étalonnage ?', options: [
+      F('aucun : la tension se lit dès que la sonde est dans le bocal', 'L’air du bocal, ouvert puis refermé, et la sonde mettent longtemps à revenir à l’équilibre.'),
       F('la tension notée est trop grande, au-dessus de sa valeur stable', 'La tension monte vers sa valeur stable : elle est encore en dessous.'),
-      V('la tension notée est trop faible : le point est sous la courbe', 'La tension n’a pas fini de monter : il faut attendre l’équilibre, sinon c’est une source d’erreur.'),
+      V('la tension notée est trop faible : le point est sous la courbe', 'La tension n’a pas fini de monter : il faut attendre l’équilibre (souvent plusieurs heures), sinon c’est une source d’erreur.'),
       F('la tension est juste, mais l’humidité du bocal a baissé', 'C’est la sonde qui n’est pas à l’équilibre, pas l’étalon qui change.'),
     ] },
 ];
 
 export const ETA1_VAL = [
   P({ id: 'eta1-val-extrapol', domaine: DOM, niveau: 2, titre: 'Une concentration en dioxygène extrapolée', plausible: false,
-    enonce: 'Un capteur de dioxygène dissous a été étalonné avec des solutions de 0, 3, 6 et 9 mg/L. Dans un bassin d’élevage, un élève prolonge la droite d’étalonnage et annonce, sans réserve, 14 mg/L.',
-    reperes: [['Étalons', '0 ; 3 ; 6 ; 9 mg/L'], ['Valeur annoncée', '14 mg/L']],
-    ver: '14 mg/L est au-delà du plus grand étalon (9 mg/L) : la valeur est obtenue par extrapolation, sans preuve que la caractéristique reste affine. Il faut étalonner avec des étalons qui encadrent cette valeur avant de l’annoncer.',
+    enonce: 'Un capteur de dioxygène dissous a été étalonné à 20 °C en deux points : une solution sans dioxygène (0 mg/L) et une eau saturée en air (9,1 mg/L). Dans un bassin d’algues en plein soleil, l’eau est sursaturée ; un élève prolonge la droite d’étalonnage et annonce, sans réserve, 14 mg/L.',
+    reperes: [['Étalons', '0 et 9,1 mg/L (à 20 °C)'], ['Valeur annoncée', '14 mg/L']],
+    ver: 'Une eau sursaturée peut bien dépasser 9 mg/L, mais 14 mg/L est au-delà du plus grand étalon (9,1 mg/L) : la valeur est obtenue par extrapolation, sans preuve que la caractéristique reste affine. Il faudrait vérifier le capteur avec un étalon plus concentré avant d’annoncer ce résultat sans réserve.',
     q2: 'Pourquoi cette annonce n’est-elle pas plausible ?',
     options: [
       V('14 mg/L est hors de la gamme : c’est une extrapolation', 'Le modèle n’est établi qu’entre 0 et 9 mg/L.'),
-      F('un capteur de dioxygène ne peut pas mesurer plus de 9 mg/L', 'Le problème vient de la gamme d’étalonnage, pas d’une limite du capteur.'),
-      F('il aurait fallu utiliser plus de quatre étalons entre 0 et 9 mg/L', 'Ajouter des étalons dans la même gamme ne la prolonge pas.'),
+      F('l’eau ne peut jamais contenir plus de 9 mg/L de dioxygène', 'Une eau sursaturée (photosynthèse) peut dépasser la saturation : le problème vient de la gamme d’étalonnage.'),
+      F('il aurait fallu ajouter des étalons entre 0 et 9,1 mg/L', 'Ajouter des étalons dans la même gamme ne la prolonge pas.'),
     ] }),
   P({ id: 'eta1-val-valide', domaine: DOM, niveau: 2, titre: 'Un étalonnage validé', plausible: true,
     enonce: 'Après l’étalonnage d’un capteur de niveau avec cinq étalons, on recalcule la hauteur de chaque étalon avec le modèle. Les écarts à la référence vont de 0,2 à 0,7 cm ; l’incertitude-type sur la hauteur due au voltmètre vaut u(h) = 0,8 cm. Un technicien conclut que l’étalonnage est validé.',
@@ -89,7 +89,7 @@ export const ETA1_SAPP = [
         u: tok(`${p.u} mV`, 'Tension mesurée dans l’échantillon', p.u, 'mV'), uU: tok(`${p.uU} mV`, 'Incertitude-type sur la tension', p.uU, 'mV'),
         T: tok(`${p.T} °C`, 'Température de l’échantillon', p.T, '°C'), g: tok('4,00 à 10,00', 'Gamme des tampons d’étalonnage', 10, ''),
       };
-      const raisons = { T: 'La température est la même que lors de l’étalonnage : elle n’intervient pas dans le calcul.', g: 'La gamme permet de vérifier que la mesure est fiable, mais ne sert pas au calcul.' };
+      const raisons = { T: 'On suppose l’étalonnage fait à la même température : elle n’intervient pas dans le calcul.', g: 'La gamme permet de vérifier que la mesure est fiable, mais ne sert pas au calcul.' };
       return q === 0
         ? { tokens, derivees: ['pH = frac(U − b|a)'], texte: ['Un pH-mètre est étalonné avec trois tampons (pH ', T('g'), '). Le tableur donne U = a × pH + b avec a = ', T('a'), ' et b = ', T('b'), '. Dans un échantillon à ', T('T'), ', la tension mesurée vaut ', T('u'), ', avec une incertitude-type de ', T('uU'), '. Quel est le pH de l’échantillon ?'], utiles: ['a', 'b', 'u'],
           raisons: { ...raisons, uU: 'L’incertitude-type sur la tension sert à calculer u(pH), pas le pH lui-même.' }, cherche: { bonne: 'Le pH de l’échantillon', faux: ['L’incertitude-type sur le pH', 'La tension mesurée dans l’échantillon', 'Le pH des tampons d’étalonnage'] }, manque: null, solution: { txt: 'pH = frac(U − b|a)', val: (p.u - p.b) / p.a, u: '' } }
