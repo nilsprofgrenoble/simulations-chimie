@@ -7,7 +7,7 @@
 -- AUCUNE correction n'est montrée aux élèves par défaut (ne pas divulgâcher la conférence) ; l'enseignant peut décider de
 -- l'afficher question par question.
 -- À la fin, l'enseignant clôture : un bilan ANONYME (totaux par question, jamais de réponse individuelle) est conservé pour
--- être envoyé aux intervenants ; les élèves de la séance et leurs réponses sont effacés immédiatement.
+-- être envoyé aux intervenants ; les réponses sont effacées immédiatement (les numéros d'élèves, sans aucune donnée personnelle, une heure).
 --
 -- Indépendant de « Questions en direct » (tables direct_*) : rien de l'existant n'est modifié.
 -- Sécurité : aucune table n'est accessible directement, sauf la lecture/suppression de SES bilans par l'enseignant
@@ -80,7 +80,9 @@ create or replace function public.conf_purge() returns void
 language plpgsql volatile security definer set search_path = '' as $$
 begin
   update public.conf_seances set active = false, code = null, terminee_le = now() where active and cree_le < now() - interval '24 hours';
-  delete from public.conf_invites i using public.conf_seances s where s.id = i.seance_id and (not s.active or i.cree_le < now() - interval '24 hours');
+  -- les numéros d'élèves (sans aucune donnée personnelle) restent 1 h après la fin pour que chacun voie « c'est terminé »
+  delete from public.conf_invites i using public.conf_seances s where s.id = i.seance_id
+    and ((not s.active and coalesce(s.terminee_le, s.cree_le) < now() - interval '1 hour') or i.cree_le < now() - interval '24 hours');
   delete from public.conf_seances where not active and coalesce(terminee_le, cree_le) < now() - interval '7 days';
 end $$;
 revoke all on function public.conf_purge() from public, anon, authenticated;
@@ -207,7 +209,7 @@ begin
                                                   else array_remove(s.corrigees, p_num) end where id = s.id;
 end $$;
 
--- Clôture : crée le bilan anonyme, efface élèves et réponses
+-- Clôture : crée le bilan anonyme, efface les réponses
 create or replace function public.conf_cloturer(p_id uuid, p_questions_classe jsonb) returns uuid
 language plpgsql volatile security definer set search_path = '' as $$
 declare s public.conf_seances; b uuid; nb integer; qc jsonb;
@@ -222,7 +224,7 @@ begin
   insert into public.conf_bilans (prof_id, classe, nb_eleves, questions, stats, questions_classe)
     values (s.prof_id, s.classe, nb, s.questions, public.conf_stats(s.id, s.questions), qc) returning id into b;
   update public.conf_seances set active = false, code = null, ouverte = false, terminee_le = now() where id = s.id;
-  delete from public.conf_invites where seance_id = s.id;      -- les réponses partent en cascade
+  delete from public.conf_reponses where seance_id = s.id;      -- les réponses sont effacées tout de suite ; seuls restent les totaux du bilan
   return b;
 end $$;
 
