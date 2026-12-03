@@ -218,7 +218,7 @@ function TrajectoireProf() {
 const ESSAIS_PROF = [
   { id: 359, titre: 'Créer ma classe', texte: 'Les comptes élèves, les fiches de connexion et le QR code.', pic: 'users' },
   { id: 357, titre: 'Donner un devoir', texte: 'Le donner, voir qui l’a fait, relancer les élèves en difficulté.', pic: 'pin' },
-  { id: 349, titre: 'Questions en direct', texte: 'Une séance projetée au tableau, réponses sur téléphone.', pic: 'chat' },
+  { id: 349, titre: 'Questions en direct', texte: 'Une séance projetée au tableau, réponses sur téléphone.', pic: 'projector' },
   { id: 358, titre: 'TP à rendre', texte: 'Un compte rendu à compléter, la copie de l’élève, votre retour.', pic: 'book' },
 ];
 function EssaisProf({ naviguer, onFermer }) {
@@ -524,7 +524,7 @@ export function SimulationSuiviProf({ naviguer }) {
           <summary><Pic n="user"/>Mon compte et outils <span aria-hidden="true">▾</span></summary>
           <div className="sp-menu-liste">
             {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
-            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="chat"/>Séance avec code (élèves sans compte)</button>
+            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="projector"/>Questions en direct avec un code (sans compte élève)</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer sans rien enregistrer</button>
             {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours</button>}

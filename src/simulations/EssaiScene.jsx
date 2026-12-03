@@ -116,7 +116,7 @@ export function SceneEssai({ tableau, q, avancer, secondaire, occupe, reponses, 
       </>);
   const colTableau = (
     <div style={{ minWidth: 0 }}>
-      <Etiquette icone="projector" titre="Au tableau" sous="Ce que voit toute la classe, sans aucun nom d’élève" />
+      <Etiquette icone="projector" titre="Au tableau" sous="Ce que voit toute la classe si vous vidéoprojetez l’écran, sans aucun nom d’élève" />
       <EcranVirtuel petit={!large}>{final ? ecranFinal : tableau(!large)}</EcranVirtuel>
       {/* Sur grand écran, les boutons sont sur la projection elle-même (comme en classe) ; « Continuer » de fin, lui, reste dessous */}
       {large && final && <div data-commandes-essai style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 18, }}>{boutons}</div>}

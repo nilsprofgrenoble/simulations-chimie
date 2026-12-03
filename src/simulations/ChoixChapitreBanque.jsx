@@ -10,7 +10,7 @@ import { KIT } from "../commun";
 //    banque   : BANQUE_DIRECT        valeur : id du chapitre courant        onChoisir : id => void
 // ═══════════════════════════════════════════════════════════════════════════
 const ACCENT = '#0b4f94', GRIS = '#475569';
-export function ChoixChapitreBanque({ banque, valeur, onChoisir }) {
+export function ChoixChapitreBanque({ banque, valeur, onChoisir, sansNombres = false }) {
   const arbre = arbreBanque(banque);
   const courant = banque[valeur];
   const nivCourant = arbre.find(n => n.rubriques.some(r => r.groupes.some(g => g.chapitres.some(c => c.id === valeur))))?.key || arbre[0]?.key;
@@ -31,7 +31,7 @@ export function ChoixChapitreBanque({ banque, valeur, onChoisir }) {
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', color: GRIS, fontSize: 12.5 }}>Chapitre · {cheminCourant}</span>
           <b style={{ fontSize: 16 }}>{courant?.titre}</b>
-          <span style={{ color: GRIS, fontSize: 13.5 }}> · {courant?.questions.length} questions</span>
+          {!sansNombres && <span style={{ color: GRIS, fontSize: 13.5 }}> · {courant?.questions.length} questions</span>}
         </span>
         <span style={{ color: ACCENT, fontWeight: 800, fontSize: 14, whiteSpace: 'nowrap' }}>{ouvert ? 'Fermer ▴' : 'Changer ▾'}</span>
       </button>
@@ -58,7 +58,7 @@ export function ChoixChapitreBanque({ banque, valeur, onChoisir }) {
                   const nc = r.groupes.reduce((s, g) => s + g.chapitres.length, 0), nq = r.groupes.reduce((s, g) => s + g.chapitres.reduce((t, c) => t + c.nb, 0), 0);
                   return (
                     <details key={`${n.key}-${r.nom}-${cherche ? 's' : 'n'}`} open={contientCourant || cherche} style={{ border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '4px 10px', background: '#f8fafc' }}>
-                      <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 14.5, padding: '6px 0' }}>{r.nom} <span style={{ color: GRIS, fontWeight: 500, fontSize: 13 }}>· {nc} chapitre{nc > 1 ? 's' : ''}, {nq} questions</span></summary>
+                      <summary style={{ cursor: 'pointer', fontWeight: 800, fontSize: 14.5, padding: '6px 0' }}>{r.nom} <span style={{ color: GRIS, fontWeight: 500, fontSize: 13 }}>· {nc} chapitre{nc > 1 ? 's' : ''}{sansNombres ? '' : `, ${nq} questions`}</span></summary>
                       <div style={{ display: 'grid', gap: 4, paddingBottom: 8 }}>
                         {r.groupes.map(g => (
                           <div key={g.sous || '-'} style={{ display: 'grid', gap: 4 }}>
@@ -67,7 +67,7 @@ export function ChoixChapitreBanque({ banque, valeur, onChoisir }) {
                               <button key={c.id} type="button" onClick={() => choisir(c.id)} aria-current={c.id === valeur ? 'true' : undefined} data-chapitre-banque={c.id}
                                 style={{ ...bouton, display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left', padding: '9px 12px', minHeight: 44, background: c.id === valeur ? '#dce9f7' : '#fff', borderColor: c.id === valeur ? ACCENT : KIT.bord }}>
                                 <span style={{ flex: 1, minWidth: 0 }}>{c.id === valeur ? '✓ ' : ''}<b>{c.titre}</b></span>
-                                <span style={{ color: GRIS, fontSize: 13, whiteSpace: 'nowrap' }}>{c.nb} q.</span>
+                                {!sansNombres && <span style={{ color: GRIS, fontSize: 13, whiteSpace: 'nowrap' }}>{c.nb} q.</span>}
                               </button>))}
                           </div>))}
                       </div>
@@ -75,7 +75,7 @@ export function ChoixChapitreBanque({ banque, valeur, onChoisir }) {
                 })}
               </div>))}
           </div>
-          {!cherche && <div style={{ color: GRIS, fontSize: 12.5 }}>{nbQ(vue.find(n => n.key === niv) || { rubriques: [] })} questions dans « {arbre.find(n => n.key === niv)?.label} ».</div>}
+          {!cherche && !sansNombres && <div style={{ color: GRIS, fontSize: 12.5 }}>{nbQ(vue.find(n => n.key === niv) || { rubriques: [] })} questions dans « {arbre.find(n => n.key === niv)?.label} ».</div>}
         </div>)}
     </div>);
 }

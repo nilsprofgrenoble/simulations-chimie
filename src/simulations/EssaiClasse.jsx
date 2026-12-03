@@ -110,8 +110,7 @@ function AccueilClasse({ onCommencer, autre }) {
   return (
     <section data-accueil-essai-classe style={{ display: 'grid', gap: 18, padding: 'clamp(16px, 3vw, 28px)', background: 'linear-gradient(160deg, #fef3c7 0%, #f8fafc 60%)', border: `1px solid ${KIT.bord}`, borderRadius: 22 }}>
       <div>
-        <h2 style={{ ...titreStyle, fontSize: 'clamp(22px, 3.2vw, 30px)' }}>Créer sa classe : 30 comptes en un clic</h2>
-        <p style={{ margin: '8px 0 0', fontSize: 16, color: KIT.txt, lineHeight: 1.55, maxWidth: 700 }}>Comment vos élèves entrent-ils sur le site, sans que vous passiez l’heure à gérer des mots de passe ? Vous créez une classe imaginaire, vous voyez les fiches de connexion à imprimer, puis vous jouez un élève qui scanne la sienne. Deux minutes, rien n’est créé pour de vrai.</p>
+        <p style={{ margin: 0, fontSize: 16.5, color: KIT.txt, lineHeight: 1.6, maxWidth: 720 }}><b>Découvrir comment créer sa classe : 30 comptes élèves en un clic, sans gérer de mots de passe.</b> Vous créez une classe imaginaire, vous voyez les fiches de connexion à imprimer, puis vous jouez un élève qui scanne la sienne. Deux minutes, rien n’est créé pour de vrai.</p>
       </div>
       <EtapesIllustrees numerotees etapes={[
         { icone: 'users', titre: 'Vous créez la classe', texte: 'Un nom, un nombre d’élèves : le site fabrique les comptes.' },

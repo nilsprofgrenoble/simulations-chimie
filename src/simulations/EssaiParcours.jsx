@@ -40,8 +40,7 @@ export function AccueilEssai({ nbQuestions, nbEleves, onCommencer, occupe, autre
   return (
     <section data-accueil-essai style={{ display: 'grid', gap: 18, padding: 'clamp(16px, 3vw, 28px)', background: 'linear-gradient(160deg, #eaf2fb 0%, #f8fafc 60%)', border: `1px solid ${KIT.bord}`, borderRadius: 22 }}>
       <div>
-        <h2 style={{ ...titreStyle, fontSize: 'clamp(22px, 3.2vw, 30px)' }}>Une séance en direct, comme en classe</h2>
-        <p style={{ margin: '8px 0 0', fontSize: 16, color: KIT.txt, lineHeight: 1.55, maxWidth: 660 }}>Vous êtes le professeur, une classe imaginaire de {nbEleves} élèves répond… et vous êtes aussi l’un d’eux. {nbQuestions} questions de votre chapitre, deux minutes, sans compte&nbsp;: rien n’est enregistré.</p>
+        <p style={{ margin: 0, fontSize: 16.5, color: KIT.txt, lineHeight: 1.6, maxWidth: 700 }}><b>Découvrir et prendre en main « Questions en direct », l’outil qui sonde la classe en temps réel.</b> Vous êtes le professeur, une classe imaginaire de {nbEleves} élèves répond… et vous êtes aussi l’un d’eux. {nbQuestions} questions de votre chapitre, deux minutes, sans compte&nbsp;: rien n’est enregistré.</p>
       </div>
       <EtapesIllustrees etapes={[
         { icone: 'projector', titre: 'Vous projetez la question', texte: 'Au tableau, sans aucun nom d’élève.' },
