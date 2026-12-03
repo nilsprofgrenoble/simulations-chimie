@@ -310,6 +310,7 @@ const SimulationExtractionSolv = paresseux(() => import("./simulations/Extractio
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
 const SimulationRecrist = paresseux(() => import("./simulations/Recrist"), "SimulationRecrist");
 const SimulationCcmPur = paresseux(() => import("./simulations/CcmPur"), "SimulationCcmPur");
+const SimulationFusion = paresseux(() => import("./simulations/Fusion"), "SimulationFusion");
 const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
@@ -824,6 +825,7 @@ const SIMULATIONS = [
   { id:366, label:"Distiller : le principe de la distillation simple", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationDistSimple },
   { id:367, label:"Recristalliser un solide", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationRecrist },
   { id:368, label:"La CCM et la pureté d’un produit", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationCcmPur },
+  { id:369, label:"Température de fusion et pureté", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationFusion },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
