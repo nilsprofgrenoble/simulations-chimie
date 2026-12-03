@@ -186,29 +186,29 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
           <h1><span className="ab-etiquette">Paillasse virtuelle</span>Simuler, exploiter, <mark>partager.</mark></h1>
           <p className="ab-lead">La paillasse du labo, sans la verrerie : des simulations pour comprendre, des outils pour exploiter ses mesures, une classe pour recevoir et rendre ses devoirs. De la Seconde au post-bac (BTS Métiers de la chimie, IUT).</p>
         </div>
-        <div className="ab-code"><SaisieCode onCode={onCode} simulations={simulations} sombre /></div>
       </section>
 
       {/* Premiers pas : deux entrées bien visibles, pour l'enseignant·e qui découvre le site et pour l'élève dont le professeur affiche un code */}
       {(
         <section className="ab-entrees" aria-label="Premiers pas">
+          <div className="ab-code"><SaisieCode onCode={onCode} simulations={simulations} sombre court /></div>
           {profil?.role === 'prof' && <EntreeProfConnecte onStart={onStart} />}
           {!profil && (
             <div className="ab-entree ab-entree-prof" data-entree-prof>
               <span className="ab-entree-etiquette">Enseignant·e · première visite</span>
               <h2>Essayez sans compte, en 2 minutes</h2>
-              <p>Une classe imaginaire, rien n’est enregistré : vous voyez exactement ce que verront vos élèves.</p>
+              <p>Une classe imaginaire, rien n’est enregistré : vous voyez ce que verront vos élèves.</p>
               <span className="ab-compte-actions">
                 <button type="button" className="ab-bouton" onClick={() => onStart(349)} data-essai-direct-accueil>Questions en direct</button>
                 <button type="button" className="ab-bouton" onClick={() => onStart(357)} data-essai-devoirs-accueil>Donner un devoir</button>
-                <button type="button" className="ab-bouton ab-bouton-clair" onClick={() => onStart(105)} data-pour-enseignants-accueil>Tout ce que ça permet</button>
+                <button type="button" className="ab-bouton ab-bouton-clair" onClick={() => onStart(105)} data-pour-enseignants-accueil>En savoir plus</button>
               </span>
             </div>
           )}
           {profil?.role !== 'prof' && <div className="ab-entree ab-entree-eleve" data-entree-eleve>
             <span className="ab-entree-etiquette">Élève</span>
             <h2>Ton professeur affiche un code ?</h2>
-            <p>Entre-le sur ton téléphone ou ton ordinateur : tu rejoins la séance sans créer de compte.</p>
+            <p>Entre-le sur ton téléphone : tu rejoins la séance sans créer de compte.</p>
             <span className="ab-compte-actions">
               <button type="button" className="ab-bouton" onClick={() => onStart(352)} data-rejoindre-accueil>Rejoindre la séance</button>
             </span>

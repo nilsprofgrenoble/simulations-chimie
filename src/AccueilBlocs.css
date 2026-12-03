@@ -130,3 +130,24 @@
 .ab-entree p { margin: 0 0 14px; color: #3d4d63; font-size: 15.5px; line-height: 1.55; max-width: 52ch; }
 @media (max-width: 900px) { .ab-entrees { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .ab-entree { border-radius: 22px; padding: 18px; } .ab-entree h2 { font-size: 21px; } .ab-entree .ab-bouton { flex: 1 1 100%; } }
+
+/* Accueil compact : titre sur une ligne, trois entrées côte à côte, pour qu'on voie le début des trois blocs en dessous sans défiler */
+.ab-hero { grid-template-columns: minmax(0, 1fr); padding: 6px 4px 4px; }
+.ab-etiquette { margin-bottom: 8px; }
+.ab h1 { font-size: clamp(34px, 4vw, 50px); margin-bottom: 10px; }
+.ab-lead { font-size: clamp(16px, 1.5vw, 17.5px); line-height: 1.5; max-width: 100ch; }
+.ab-entrees { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 12px 0 8px; align-items: stretch; }
+.ab-entrees:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.ab-entrees:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+.ab-entrees > .ab-code { order: 3; display: flex; flex-direction: column; justify-content: center; border-radius: 24px; padding: 18px 20px; }
+.ab-entrees > .ab-entree-prof, .ab-entrees > .ab-entree-eleve { order: initial; }
+.ab-entree { border-radius: 24px; padding: 18px 20px; }
+.ab-entree-etiquette { margin-bottom: 8px; }
+.ab-entree h2 { font-size: 20px; }
+.ab-entree p { font-size: 14.5px; line-height: 1.45; margin-bottom: 12px; }
+.ab-entree .ab-bouton { padding: 9px 15px; font-size: 14.5px; }
+@media (max-width: 1100px) { .ab-entrees { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ab-entrees > .ab-entree-prof { grid-column: 1 / -1; } .ab-entrees > .ab-code { order: 0; } }
+@media (max-width: 900px) { .ab-entrees, .ab-entrees:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); } .ab-entrees > .ab-code { order: -1; } }
+@media (max-width: 480px) { .ab-hero { padding-top: 0; } .ab-entree { border-radius: 22px; padding: 16px; } .ab-entrees > .ab-code { border-radius: 22px; padding: 16px; } }
+.ab-entree .ab-compte-actions { gap: 8px; }
+.ab-entree-prof .ab-bouton { padding: 9px 13px; font-size: 14px; }
