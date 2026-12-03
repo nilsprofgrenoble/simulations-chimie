@@ -14,6 +14,10 @@ const TAILLE_MAX_HTML = 24000;
 
 const INTERDITS = ['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'base', 'form', 'input', 'button', 'textarea', 'select', 'audio', 'video', 'canvas', 'foreignobject'];
 
+// Seules images « de fichier » admises dans une fiche : les pictogrammes de danger du site (chemin relatif au site, sans adresse extérieure).
+// Les plus lourds ne sont pas intégrés à la page par le constructeur : sans cette exception, ils disparaîtraient des cartes rangées.
+const IMAGE_DU_SITE = /^\/?(?:[\w.-]+\/)*assets\/ghs0[1-9]-[\w-]+\.svg$/;
+
 // Instantané « propre » : pas de script, pas de gestionnaire d'événement, pas de lien ou d'image venus d'ailleurs.
 export function nettoyerHtml(html) {
   let doc;
@@ -24,7 +28,7 @@ export function nettoyerHtml(html) {
     [...el.attributes].forEach(a => {
       const nom = a.name.toLowerCase(), v = a.value.trim().toLowerCase();
       if (nom.startsWith('on') || nom === 'srcdoc' || nom === 'tabindex' || nom.startsWith('data-')) el.removeAttribute(a.name);
-      else if ((nom === 'href' || nom === 'src' || nom === 'xlink:href') && !v.startsWith('#') && !v.startsWith('data:image/')) el.removeAttribute(a.name);
+      else if ((nom === 'href' || nom === 'src' || nom === 'xlink:href') && !v.startsWith('#') && !v.startsWith('data:image/') && !IMAGE_DU_SITE.test(a.value.trim())) el.removeAttribute(a.name);
       else if (nom === 'style' && /expression|url\s*\(|javascript:/i.test(v)) el.removeAttribute(a.name);
     });
   });
