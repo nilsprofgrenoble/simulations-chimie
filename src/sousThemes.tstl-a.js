@@ -447,6 +447,16 @@ export default {
     { id: 'tor1-regulation', nom: 'Réglages d’une régulation de température', capacite: 'Prévoir l’influence de la consigne, de l’écart des seuils et de la puissance de chauffe sur une régulation de température en tout ou rien.',
       refs: ['37:prevoir:tor1-ana-puissance', '37:prevoir:tor1-ana-consigne', '34:tor1-sapp-montee'] },
   ],
+  'stl1-mesure-incertitudes': [
+    { id: 'jfi-juste-fidele', nom: 'Justesse et fidélité d’une série de mesures', capacite: 'Distinguer la justesse et la fidélité d’une série de mesures et identifier une erreur systématique.',
+      refs: ['37:prevoir:jfi-ana-juste-fidele'] },
+    { id: 'jfi-type-a', nom: 'Incertitude-type de type A : moyenne et écart-type', capacite: 'Évaluer l’incertitude-type d’une mesure répétée (type A) : moyenne, écart-type expérimental, u = s/√n ; écrire le résultat.',
+      refs: ['37:prevoir:jfi-ana-moyenner', '77:plausible:jfi-val-doubler-n', '77:plausible:jfi-val-u-moyenne'] },
+    { id: 'jfi-type-b', nom: 'Incertitude-type de type B : notice et graduation', capacite: 'Évaluer l’incertitude-type d’une mesure à partir de la notice d’un appareil (loi uniforme) et choisir un instrument selon un cahier des charges.',
+      refs: ['37:prevoir:jfi-ana-notice-u', '34:jfi-sapp-notice', '36:jfi-calcul'] },
+    { id: 'jfi-compat', nom: 'Comparer un résultat à une valeur de référence', capacite: 'Comparer un résultat de mesure à une valeur de référence à l’aide de l’incertitude-type (écart et critère de compatibilité).',
+      refs: ['37:prevoir:jfi-ana-compatibilite', '77:plausible:jfi-val-compatible-faux', '36:jfi-calcul'] },
+  ],
   'stl1-chaine-mesure': [
     { id: 'capt-entree-sortie', nom: 'Grandeurs d’entrée et de sortie d’un capteur', capacite: 'Identifier les grandeurs d’entrée et de sortie d’un capteur.',
       refs: ['37:prevoir:capt-ana-entree'] },

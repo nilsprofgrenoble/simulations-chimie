@@ -267,6 +267,7 @@ export const EXOS_DE_SIM = {
   368: [/(^|\.)ccmpur-/, /plausible\.ccmpur-/],
   369: [/(^|\.)fusion-/, /plausible\.fusion-/],
   370: [/(^|\.)rdtpur-/, /plausible\.rdtpur-/],
+  371: [/(^|\.)jfi-/, /plausible\.jfi-/],
   372: [/(^|\.)capt-/, /plausible\.capt-/],
   373: [/(^|\.)eta1-/, /plausible\.eta1-/],
   375: [/(^|\.)tor1-/, /plausible\.tor1-/],
