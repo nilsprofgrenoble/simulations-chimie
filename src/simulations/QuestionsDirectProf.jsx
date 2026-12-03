@@ -117,14 +117,16 @@ function bip() {
 // Réponses du QCM au tableau. Couleur de chaque lettre = celle du téléphone de l'élève.
 // Sans schéma : grille 2 × 2 si les réponses sont courtes, sinon une colonne. Avec schéma : une colonne compacte sous le schéma.
 function ChoixProjection({ q, colonne }) {
-  const grille = !colonne && q.choix.length === 4 && q.choix.every(c => String(c).length <= 34 && !String(c).includes('\n'));
+  // 4 propositions : toujours en grille 2×2 (en 1280×720, quatre propositions longues empilées sortaient de l'écran) ; texte plus petit si elles sont longues
+  const grille = !colonne && q.choix.length === 4 && q.choix.every(c => !String(c).includes('\n'));
+  const longues = grille && q.choix.some(c => String(c).length > 34);
   return (
     <div data-choix-projection={colonne ? 'colonne' : grille ? 'grille' : 'liste'} style={{ display: 'grid', gridTemplateColumns: grille ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: colonne ? 'clamp(6px, calc(1 * var(--ph, 1vh)), 12px)' : 'clamp(10px, calc(1.4 * var(--pw, 1vw)), 18px)' }}>
       {q.choix.map((c, i) => {
         const coul = COULEURS_LETTRES[i % COULEURS_LETTRES.length];
         return (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: colonne ? 12 : 'clamp(12px, calc(1.4 * var(--pw, 1vw)), 20px)', lineHeight: 1.25, fontSize: colonne ? 'clamp(17px, min(calc(2 * var(--pw, 1vw)), calc(3.6 * var(--ph, 1vh))), 28px)' : 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 40px)', padding: colonne ? 'clamp(4px, calc(0.8 * var(--ph, 1vh)), 10px) 12px' : grille ? 'clamp(10px, calc(1.8 * var(--ph, 1vh)), 20px) 18px' : '8px 16px', border: `3px solid ${coul}40`, borderRadius: colonne ? 14 : 18, background: `linear-gradient(90deg, ${coul}14, #ffffff 60%)` }}>
-            <PastilleLettre i={i} taille={colonne ? 36 : 56} /><span style={{ minWidth: 0 }}><TexteDirect t={c} /></span>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: colonne ? 12 : 'clamp(12px, calc(1.4 * var(--pw, 1vw)), 20px)', lineHeight: 1.25, fontSize: colonne ? 'clamp(17px, min(calc(2 * var(--pw, 1vw)), calc(3.6 * var(--ph, 1vh))), 28px)' : longues ? 'clamp(17px, min(calc(2.2 * var(--pw, 1vw)), calc(3.7 * var(--ph, 1vh))), 34px)' : 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 40px)', padding: colonne ? 'clamp(4px, calc(0.8 * var(--ph, 1vh)), 10px) 12px' : longues ? 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 14px) 14px' : grille ? 'clamp(10px, calc(1.8 * var(--ph, 1vh)), 20px) 18px' : '8px 16px', border: `3px solid ${coul}40`, borderRadius: colonne ? 14 : 18, background: `linear-gradient(90deg, ${coul}14, #ffffff 60%)` }}>
+            <PastilleLettre i={i} taille={colonne ? 36 : longues ? 44 : 56} /><span style={{ minWidth: 0 }}><TexteDirect t={c} /></span>
           </div>);
       })}
     </div>);
@@ -163,8 +165,8 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   const histoQcm = q.type === 'qcm' ? <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div> : null;
   const avancement = (
     <div aria-live="polite">
-      <div style={{ fontSize: 'clamp(24px, calc(3 * var(--pw, 1vw)), 44px)', fontWeight: 800, marginBottom: 8 }}>{n} / {nbEleves} ont répondu</div>
-      <div style={{ height: 22, background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
+      <div style={{ fontSize: 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.4 * var(--ph, 1vh))), 44px)', fontWeight: 800, marginBottom: 6 }}>{n} / {nbEleves} ont répondu</div>
+      <div style={{ height: 'clamp(12px, calc(2.2 * var(--ph, 1vh)), 22px)', background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
     </div>);
   const ecran = (
     <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Projection de la question" data-projection={integre ? 'integree' : 'plein-ecran'} style={{ ...(integre ? { position: 'relative', height: '100%' } : { position: 'fixed', inset: 0, zIndex: 100000 }), background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}>
@@ -188,7 +190,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
                 <div style={{ fontSize: avecChoixGauche ? 'clamp(18px, min(calc(2.3 * var(--pw, 1vw)), calc(3.7 * var(--ph, 1vh))), 36px)' : 'clamp(20px, min(calc(2.7 * var(--pw, 1vw)), calc(4.3 * var(--ph, 1vh))), 40px)', fontWeight: 800, lineHeight: 1.25, paddingRight: reserve }}>{contenu}</div>
                 {avecChoixGauche && <ChoixProjection q={q} colonne />}
               </div>
-            : <CarteEnonce taille={resultats ? 'clamp(22px, min(calc(2.8 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 44px)' : 'clamp(24px, min(calc(3.6 * var(--pw, 1vw)), calc(6.2 * var(--ph, 1vh))), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
+            : <CarteEnonce taille={resultats ? 'clamp(22px, min(calc(2.8 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 44px)' : String(q.enonce).length > 120 ? 'clamp(22px, min(calc(3 * var(--pw, 1vw)), calc(5 * var(--ph, 1vh))), 46px)' : 'clamp(24px, min(calc(3.6 * var(--pw, 1vw)), calc(6.2 * var(--ph, 1vh))), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
         })()}
         {/* Avec un schéma : le schéma dans la colonne de droite, puis « n / N ont répondu » en dessous */}
         {q.figure && <div style={{ display: 'grid', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}><FigureDirect cle={q.figure} largeurMax={620} hauteurMax={resultats ? 'calc(34 * var(--ph, 1vh))' : 'calc(45 * var(--ph, 1vh))'} />{q.etat === 'ouverte' && avancement}</div>}
