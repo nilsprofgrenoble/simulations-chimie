@@ -775,7 +775,7 @@ function CcmCotes({ tache, front }) {
     <Cadre hauteur={280} titre={`Plaque de chromatographie sur couche mince après élution. Le front du solvant est à ${f(front)} centimètres de la ligne de dépôt ; une tache est à ${f(tache)} centimètres de la ligne de dépôt.`}>
       <rect x="150" y="30" width="140" height="220" rx="6" fill="#f8fafc" stroke={MUR} strokeWidth="3" />
       <line x1="150" y1="226" x2="290" y2="226" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={220} anchor="start" c={GRIS} taille={13}>dépôt</Texte>
-      <line x1="150" y1={yF} x2="290" y2={yF} stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={yF - 6} anchor="start" c={GRIS} taille={13}>front</Texte>
+      <line x1="150" y1={yF} x2="290" y2={yF} stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" /><Texte x={156} y={yF < 60 ? yF + 17 : yF - 6} anchor="start" c={GRIS} taille={13}>front</Texte>
       <ellipse cx="220" cy={yT} rx="15" ry="11" fill="#f59e0b" stroke="#b45309" strokeWidth="2" /><Texte x={245} y={yT + 5} anchor="start" gras taille={13} c="#b45309">tache</Texte>
       <Fleche x1={120} y1={226} x2={120} y2={yT} double l={6} /><Texte x={112} y={(226 + yT) / 2 + 5} anchor="end" c={COTE} gras taille={14}>{f(tache)} cm</Texte>
       <Fleche x1={330} y1={226} x2={330} y2={yF} double l={6} /><Texte x={340} y={(226 + yF) / 2 + 5} anchor="start" c={COTE} gras taille={14}>{f(front)} cm</Texte>
@@ -784,6 +784,7 @@ function CcmCotes({ tache, front }) {
 }
 const Ccm36 = () => <CcmCotes tache={3.0} front={6.0} />;
 const Ccm366 = () => <CcmCotes tache={3.6} front={6.0} />;
+const Ccm375 = () => <CcmCotes tache={3.0} front={7.5} />;
 
 // ── Caisse qui glisse avec frottement ──────────────────────────────────────
 function CaisseFrottement() {
@@ -1018,7 +1019,7 @@ export const DESSINS_2 = {
   'courbe-defloculation': CourbeDefloculation, 'ternaire-dilution': TernaireDilution, 'titrage-agcl': TitrageAgCl, 'titrage-acide-faible': TitrageAcideFaible,
   'fleche-echelle': FlecheEchelle, 'reflexion-miroir': ReflexionMiroir, 'deplacement-mm': DeplacementMM, 'multimetre-ma': MultimetreMa, 'histogrammes-ab': HistogrammesAB, 'huile-eau': HuileEau,
   'vitre-pression': VitrePression, 'plongeur-10m': Plongeur10, 'coulomb-charges': CoulombCharges, 'gravitation-masses': GravitationMasses, 'pile-resistance-interne': PileResistanceInterne,
-  'travail-valise': TravailValise, 'piste-skieur': PisteSkieur, 'ccm-3-6': Ccm36, 'caisse-frottement': CaisseFrottement,
+  'travail-valise': TravailValise, 'piste-skieur': PisteSkieur, 'ccm-3-6': Ccm36, 'ccm-3-75': Ccm375, 'caisse-frottement': CaisseFrottement,
   'chariot-force': ChariotForce, 'chute-hauteur': ChuteHauteur, 'circuit-rc-valeurs': CircuitRcValeurs, 'condensateur-charge': CondensateurCharge, 'gaz-piston': GazPiston, 'lunette-afocale': LunetteAfocale, 'chauffage-eau': ChauffageEau,
   'conduite-debit': ConduiteDebit, 'pont-diviseur': PontDiviseur, 'caracteristique-capteur': CaracteristiqueCapteur, 'lunette-symboles': LunetteSymboles, 'ressort-horizontal': RessortHorizontal, 'circuit-lc': CircuitLc,
   'ccm-3-6b': Ccm366, 'maille-cfc': MailleCfc, 'chromato-resolution': ChromatoResolution, 'goutte-young': GouttYoung,

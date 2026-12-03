@@ -108,6 +108,21 @@ export const FIGURES_DIRECT = [
   ['coalescence-8', 'Huit gouttes de 2,0 µm fusionnent en une goutte de diamètre inconnu'],
   ['film-humide-sec', 'Film humide de 120 µm, extrait sec volumique 45 %, épaisseur sèche inconnue'],
   ['source-distance', 'Source ponctuelle, observateur à la distance d puis 2d'],
+  ['pile-generique', 'Pile à deux béchers : métaux M₁ et M₂ dans leurs ions, pont salin, sans polarité ni sens indiqués'],
+  ['pile-esh-cu', 'Pile ESH / Cu dans Cu²⁺ à 1 mol·L⁻¹ : voltmètre à 0,34 V'],
+  ['cellule-conductimetrie', 'Cellule de conductimétrie : plaques de surface S distantes de L'],
+  ['ccm-3-75', 'Plaque de CCM : tache à 3,0 cm, front à 7,5 cm (Rf inconnu)'],
+  ['spectre-deux-raies', 'Spectre d’entrée : raies à 1 et 10 kHz, coupure du passe-bas à 2 kHz'],
+  ['can-plage', 'Signal de −1 à +1 V et plage d’entrée 0 à 5 V d’un CAN'],
+  ['cram-echange', 'Deux représentations de Cram (a, b, c, d) : c et d échangés'],
+  ['axe-ph-co2', 'Axe de pH : pKa₁ = 6,4, pKa₂ = 10,3, eau de mer à pH 8,1 (domaines « ? »)'],
+  ['reponse-echelon', 'Réponse à un échelon de consigne en boucle fermée (consigne et mesure)'],
+  ['courbe-i-e-palier', 'Courbe courant-potentiel avec palier'],
+  ['profil-intermediaire', 'Profil énergétique à deux maxima, minimum M entre les deux'],
+  ['jablonski-absorption', 'Perrin-Jablonski : S₀, S₁, absorption puis « ? »'],
+  ['spectre-ir-cetone', 'Spectre infrarouge : bande fine vers 1715, pas de bande large au-dessus de 3000'],
+  ['chrono-v2-v4', 'Chronophotographie courbe M₀ à M₆ : vecteurs v₂ et v₄'],
+  ['chrono-echelle', 'Chronophotographie : 3,0 cm entre positions, Δt = 0,040 s, échelle 1 cm ↔ 10 cm'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
