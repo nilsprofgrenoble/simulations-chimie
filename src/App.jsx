@@ -259,6 +259,7 @@ const SimulationChutePlane = paresseux(() => import("./simulations/ChutePlane"),
 const SimulationPilePcm = paresseux(() => import("./simulations/PilePcm"), "SimulationPilePcm");
 const SimulationRadPcm = paresseux(() => import("./simulations/RadPcm"), "SimulationRadPcm");
 const SimulationLoiVitesse = paresseux(() => import("./simulations/LoiVitesse"), "SimulationLoiVitesse");
+const SimulationEtatEnthalpie = paresseux(() => import("./simulations/EtatEnthalpie"), "SimulationEtatEnthalpie");
 const SimulationNombreOxydation = paresseux(() => import("./simulations/NombreOxydation"), "SimulationNombreOxydation");
 const SimulationSuiviCinetique = paresseux(() => import("./simulations/SuiviCinetique"), "SimulationSuiviCinetique");
 const SimulationRmnStl = paresseux(() => import("./simulations/RmnStl"), "SimulationRmnStl");
@@ -836,6 +837,7 @@ const SIMULATIONS = [
   { id:376, label:"Loi de vitesse : ordre 0, ordre 1 et temps de demi-réaction", niveau:"TSTL", icon:"⏱️", color:"#0369a1", component: SimulationLoiVitesse },
   { id:377, label:"Suivi cinétique : déterminer l’ordre et la constante de vitesse", niveau:"TSTL", icon:"📉", color:"#1d4ed8", component: SimulationSuiviCinetique },
   { id:378, label:"Nombre d’oxydation : oxydant, réducteur et électrons échangés", niveau:"TSTL", icon:"⚖️", color:"#6d28d9", component: SimulationNombreOxydation },
+  { id:379, label:"Diagramme d’état, enthalpie de changement d’état et capacité thermique", niveau:"TSTL", icon:"🧊", color:"#0369a1", component: SimulationEtatEnthalpie },
   { id:372, label:"Mesurer avec un capteur : caractéristique et sensibilité", niveau:"1STL", icon:"🌡️", color:"#0369a1", component: SimulationCapteur },
   { id:373, label:"Étalonner un capteur : courbe d’étalonnage et gamme adaptée", niveau:"1STL", icon:"🎯", color:"#0369a1", component: SimulationHygro },
   { id:375, label:"Chaîne de mesure en tout ou rien : alerte et régulation de température", niveau:"1STL", icon:"🌡️", color:"#0f766e", component: SimulationTor },

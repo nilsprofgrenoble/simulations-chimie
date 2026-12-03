@@ -3800,5 +3800,17 @@
  "77:plausible:tor1-val-seuils-inverses": "VAL936",
  "77:plausible:tor1-val-claque": "VAL937",
  "77:plausible:tor1-val-unite": "VAL938",
- "36:tor1-calcul": "REA330"
+ "36:tor1-calcul": "REA330",
+ "34:ench-sapp-ethanol.0": "SAPP911",
+ "34:ench-sapp-ethanol.1": "SAPP912",
+ "34:ench-sapp-paraffine.0": "SAPP913",
+ "34:ench-sapp-paraffine.1": "SAPP914",
+ "37:prevoir:ench-ana-etat": "ANA1625",
+ "37:prevoir:ench-ana-givre": "ANA1626",
+ "37:prevoir:ench-ana-etain": "ANA1627",
+ "37:prevoir:ench-ana-huile": "ANA1628",
+ "77:plausible:ench-val-unite": "VAL939",
+ "77:plausible:ench-val-paraffine": "VAL940",
+ "36:ench-chauffe": "REA331",
+ "36:ench-changement": "REA332"
 }

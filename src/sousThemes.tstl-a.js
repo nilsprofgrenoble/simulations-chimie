@@ -161,6 +161,14 @@ export default {
     { id: 'uv-etalonnage', nom: 'Droite d’étalonnage et concentration', capacite: 'Déterminer une concentration à l’aide d’une droite d’étalonnage établie par spectrophotométrie.',
       refs: ['37:prevoir:uvs-ana-lambdamax', '77:plausible:uvs-val-etalonnage', '34:uvs-sapp-etalonnage'] },
   ],
+  'tstl-pcm-energie-chimique': [
+    { id: 'ench-diagramme', nom: 'Diagramme d’état d’un corps pur', capacite: 'Prévoir l’état physique d’un corps pur à température et pression données à l’aide de son diagramme d’état.',
+      refs: ['37:prevoir:ench-ana-etat'] },
+    { id: 'ench-changement', nom: 'Enthalpie de changement d’état et son signe', capacite: 'Définir une enthalpie de changement d’état et prévoir son signe lors du passage d’un état physique à un autre.',
+      refs: ['37:prevoir:ench-ana-givre', '37:prevoir:ench-ana-etain', '77:plausible:ench-val-paraffine', '34:ench-sapp-paraffine', '36:ench-changement'] },
+    { id: 'ench-capacite', nom: 'Capacité thermique : ΔH = m c ΔT', capacite: 'Citer et exploiter la relation entre variation d’enthalpie, capacité thermique et variation de température pour une phase condensée.',
+      refs: ['37:prevoir:ench-ana-huile', '77:plausible:ench-val-unite', '34:ench-sapp-ethanol', '36:ench-chauffe'] },
+  ],
   'tstl-pcm-oxydoreduction': [
     { id: 'nox-calcul', nom: 'Calculer un nombre d’oxydation', capacite: 'Déterminer le nombre d’oxydation d’un élément dans une espèce inorganique (ion monoatomique, corps simple, composé).',
       refs: ['37:prevoir:nox-ana-soufre', '77:plausible:nox-val-no2', '77:plausible:nox-val-clo4', '34:nox-sapp-tampon', '36:nox-calcul'] },
