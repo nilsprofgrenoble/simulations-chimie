@@ -2633,6 +2633,28 @@ function genEta1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Modèle de l’étalonnage : U = a × pH + b ; pour une mesure, pH = frac(U − b|a).', 'On valide l’étalonnage en comparant les écarts aux tampons à l’incertitude-type.', 'u(pH) = frac(u(U)|sensibilité), avec la sensibilité en valeur absolue.'] };
 }
+// Sim 375 (1STL) : chaîne de mesure en tout ou rien : tension du capteur au seuil, quantum du CAN (q = pleine échelle / (2ⁿ − 1)), nombre N à écrire comme seuil
+function genTorCalcul() {
+  const lieu = tire([['une cave à vin', 'au-dessus de', 18], ['un incubateur de laboratoire', 'au-dessus de', 39], ['une serre', 'au-dessous de', 3], ['une armoire de stockage de réactifs', 'au-dessus de', 25], ['un bain thermostaté', 'au-dessus de', 60], ['une chambre froide', 'au-dessus de', 6]]);
+  const [bits, vref] = tire([[10, 3.3], [10, 5], [12, 3.3], [12, 5]]);
+  const T = lieu[2], U = 0.5 + 0.01 * T, nmax = 2 ** bits - 1, q = vref / nmax, N = U / q;
+  const g3 = v => FM.nbf(v, 3);
+  const intro = `On installe une alarme dans ${lieu[0]} : elle doit se déclencher ${lieu[1]} ${T}${NB}°C. Le capteur de température délivre 0,500${NB}V à 0${NB}°C, et sa tension augmente de 0,010${NB}V par degré. Le convertisseur analogique-numérique (CAN) du microcontrôleur code sur ${bits}${NB}bits une tension de 0 à ${FM.nbf(vref, 1)}${NB}V ; son quantum q est la pleine échelle divisée par 2ⁿ − 1. Le programme compare directement le nombre N lu par le CAN à un seuil.`;
+  const q1 = { id: 't0', type: 'num', q: <>Quelle est la <b>tension du capteur</b> au seuil d’alarme, en V ?</>, unite: 'V', vrai: U, tolRel: 0.004, csMin: 3,
+    aide: <>U = 0,500 + 0,010 × T, avec T en °C.</>,
+    pieges: [[0.01 * T, 'Vous avez oublié les 0,500 V délivrés à 0 °C.'], [0.5 + 0.1 * T, 'La sensibilité est de 0,010 V par degré, pas 0,10 V.']],
+    expl: <>U = 0,500 + 0,010 × {T} = <b>{g3(U)}{NB}V</b>.</> };
+  const q2 = { id: 't1', type: 'num', q: <>Quel est le <b>quantum q</b> du CAN, en mV ?</>, unite: 'mV', vrai: q * 1000, tolRel: 0.01, csMin: 3,
+    aide: <>q = <Frac haut={<>pleine échelle</>} bas={<>2ⁿ − 1</>} />, puis conversion en mV.</>,
+    pieges: [[vref / bits * 1000, 'Il faut diviser par 2ⁿ − 1 (nombre de pas), pas par le nombre de bits.'], [q, 'Vous avez donné q en volts : convertissez en millivolts.']],
+    expl: <>q = <Frac haut={<>{FM.nbf(vref, 1)}</>} bas={<>2{bits === 10 ? '¹⁰' : '¹²'} − 1</>} /> = <Frac haut={<>{FM.nbf(vref, 1)}</>} bas={<>{nmax}</>} /> = <b>{FM.nbf(q * 1000, 3)}{NB}mV</b>.</> };
+  const q3 = { id: 't2', type: 'num', q: <>Quelle valeur entière de <b>N</b> faut-il écrire comme seuil dans le programme ?</>, unite: '', vrai: N, tolRel: Math.max(1.01 / N, 0.002), csMin: 2,
+    aide: <>N = <Frac haut={<>U</>} bas={<>q</>} />, avec U et q dans la même unité, arrondi à l’entier.</>,
+    pieges: [[U * 1000, 'Vous avez donné U en mV : il faut le diviser par le quantum.'], [U / q / 1000, 'Unités différentes : U et q doivent être dans la même unité.']],
+    expl: <>N = <Frac haut={<>{g3(U)}</>} bas={<>{FM.nbf(q, 6)}</>} /> ≈ <b>{Math.round(N)}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Le seuil s’écrit dans l’unité de la grandeur comparée par le programme (°C, V ou nombre N).', 'Quantum : q = frac(pleine échelle|2ⁿ − 1) (convention retenue).', 'N = frac(U|q), arrondi à l’entier, avec U et q dans la même unité.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -8597,6 +8619,7 @@ export const FAMILLES = [
   { id: 'amp-gain', groupe: 'Formules', titre: 'Amplificateur : tension de sortie et plage du CAN (terminale STL)', gen: genAmpGain, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
+  { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },
   { id: 'biot-ee', groupe: 'Formules', titre: 'Mélange d’énantiomères : excès énantiomérique et pouvoir rotatoire (terminale STL)', gen: genBiotEE, domaine: 'Pouvoir rotatoire et loi de Biot' },
