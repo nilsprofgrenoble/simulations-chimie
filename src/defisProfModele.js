@@ -17,6 +17,14 @@ export const BONUS_NOBEL = 20;
 export const BONUS_CADRE = 10; // cadre doré autour de l'aquarelle dès 10 points d'élèves engagés
 export const BONUS_MAX_PAR_CLASSE = 40;
 
+// Défi -> page d'essai public (sans compte, rien n'est enregistré) qui montre la marche à suivre : 349 questions en direct, 357 devoirs, 358 TP à rendre, 359 créer sa classe
+export const ESSAI_DEFI = {
+  classe_creee: 359, imprimer_fiches: 359,
+  devoir_sim: 357, a_reprendre: 357, devoir_cible: 357,
+  direct_essai: 349, direct_lance: 349, direct_prepare: 349, direct_classement: 349,
+  tp_rendre: 358, compte_rendu: 358, retour: 358, devoir_donnees: 358,
+};
+
 // aide : la marche à suivre (où cliquer), volontairement sans bouton « Y aller » : l'enseignant apprend ainsi où se trouve la fonction
 export const DEFIS = [
   { cle: 'compte', palier: 1, titre: 'Créer mon compte enseignant', aide: 'C’est fait : bienvenue !' },

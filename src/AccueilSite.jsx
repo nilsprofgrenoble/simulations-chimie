@@ -3,6 +3,8 @@ import { BoutonMail } from "./contact";
 import { lazy, Suspense, useState, useEffect, useRef, useCallback } from "react";
 const SimulationClassement = lazy(() => import("./simulations/Classement").then(m => ({ default: m.SimulationClassement })));
 import { ACCENT } from "./theme";
+import { useDefisProf } from "./defisProfServeur";
+import { prochainDefi, ESSAI_DEFI } from "./defisProfModele";
 import { Pic } from "./Pictos";
 import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU } from "./chapitres";
 import { BarresCouverture, ResteACouvrir } from "./Couverture";
@@ -153,6 +155,22 @@ function Pieces({ onStart, profil }) {
   );
 }
 
+// Enseignant·e connecté·e : sa prochaine action (prochain défi) et l'essai qui la montre
+function EntreeProfConnecte({ onStart }) {
+  const { etat } = useDefisProf(true);
+  const suivant = etat ? prochainDefi(etat.faits) : null, essai = suivant ? ESSAI_DEFI[suivant.cle] : null;
+  return (
+    <div className="ab-entree ab-entree-prof" data-entree-prof-connecte>
+      <span className="ab-entree-etiquette">Mon espace enseignant</span>
+      <h2>{suivant ? `Prochain défi : ${suivant.titre}` : 'Vos classes vous attendent'}</h2>
+      <p>{suivant ? suivant.aide : 'Devoirs, suivi de la classe, questions en direct : tout est dans votre espace.'}</p>
+      <span className="ab-compte-actions">
+        <button type="button" className="ab-bouton" onClick={() => onStart(40)}>Ouvrir mes classes</button>
+        {essai && <button type="button" className="ab-bouton ab-bouton-clair" onClick={() => onStart(essai)} data-defi-essai-accueil>Voir comment ça marche</button>}
+      </span>
+    </div>);
+}
+
 export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }) {
   const profil = session?.profil;
   const niveaux = { '2GT': 'Seconde', '1G': 'Première spé PC', '1STL': 'Première STL', TG: 'Terminale spé PC', TSTL: 'Terminale STL', BTS: 'Post-bac (BTS MDC / IUT)' };
@@ -172,8 +190,9 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
       </section>
 
       {/* Premiers pas : deux entrées bien visibles, pour l'enseignant·e qui découvre le site et pour l'élève dont le professeur affiche un code */}
-      {(!profil || profil.role !== 'prof') && (
+      {(
         <section className="ab-entrees" aria-label="Premiers pas">
+          {profil?.role === 'prof' && <EntreeProfConnecte onStart={onStart} />}
           {!profil && (
             <div className="ab-entree ab-entree-prof" data-entree-prof>
               <span className="ab-entree-etiquette">Enseignant·e · première visite</span>
@@ -186,14 +205,14 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
               </span>
             </div>
           )}
-          <div className="ab-entree ab-entree-eleve" data-entree-eleve>
+          {profil?.role !== 'prof' && <div className="ab-entree ab-entree-eleve" data-entree-eleve>
             <span className="ab-entree-etiquette">Élève</span>
             <h2>Ton professeur affiche un code ?</h2>
             <p>Entre-le sur ton téléphone ou ton ordinateur : tu rejoins la séance sans créer de compte.</p>
             <span className="ab-compte-actions">
               <button type="button" className="ab-bouton" onClick={() => onStart(352)} data-rejoindre-accueil>Rejoindre la séance</button>
             </span>
-          </div>
+          </div>}
         </section>
       )}
 

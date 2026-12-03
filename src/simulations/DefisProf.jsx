@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { useState, useEffect } from "react";
 import { KIT, styleBouton } from "../commun";
-import { PALIERS, DEFIS, BONUS_NOBEL, BONUS_CADRE, etoilesProf, palierProf, prochainDefi, avanceeProf, defisDuPalier } from "../defisProfModele";
+import { PALIERS, DEFIS, BONUS_NOBEL, BONUS_CADRE, etoilesProf, palierProf, prochainDefi, avanceeProf, defisDuPalier, ESSAI_DEFI } from "../defisProfModele";
 import { imagePalierProf } from "../imagesPaliersProf";
 import { noterEvenement } from "../defisProfServeur";
 
@@ -32,7 +32,7 @@ function Aquarelle({ n, taille, bonus = 0 }) {
     : <span style={{ flex: 'none', display: 'block' }}>{img}</span>;
 }
 
-export function CarteDefis({ defis, onParcours }) {
+export function CarteDefis({ defis, onParcours, naviguer }) {
   const [masquee, setMasquee] = useState(() => lire('defis-carte-masquee') === '1');
   const { faits, bonus } = defis, suivant = prochainDefi(faits);
   if (masquee || !suivant) return null;
@@ -47,13 +47,14 @@ export function CarteDefis({ defis, onParcours }) {
         {av.suivant && !av.parBonus && <div style={{ fontSize: 12.5, color: GRIS, marginTop: 4 }}>★ {av.fait} · encore {av.manque} pour « {av.suivant.nom} »</div>}
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        {naviguer && ESSAI_DEFI[suivant.cle] && <button type="button" data-defi-essai onClick={() => naviguer(ESSAI_DEFI[suivant.cle])} style={styleBouton(true, ACCENT)}>Voir comment ça marche</button>}
         <button type="button" data-defi-parcours onClick={onParcours} style={styleBouton(false, ACCENT)}>Tous les défis</button>
         <button type="button" data-defi-masquer onClick={() => { ecrire('defis-carte-masquee', '1'); setMasquee(true); }} style={{ background: 'none', border: 0, padding: '4px 2px', color: GRIS, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Masquer</button>
       </div>
     </section>);
 }
 
-export function MonParcours({ defis, onFermer }) {
+export function MonParcours({ defis, onFermer, naviguer }) {
   const { faits, bonus } = defis, f = new Set(faits), n = palierProf(faits, bonus), av = avanceeProf(faits, bonus);
   return (
     <section data-mon-parcours aria-label="Mon parcours" style={{ margin: '0 0 14px', padding: '14px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 16 }}>
@@ -86,6 +87,7 @@ export function MonParcours({ defis, onFermer }) {
                 <li key={d.cle} data-defi={d.cle} data-fait={f.has(d.cle) ? '1' : '0'} style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap', fontSize: 14.5, color: f.has(d.cle) ? GRIS : KIT.txt }}>
                   <span aria-hidden="true" style={{ width: 18, color: f.has(d.cle) ? VERT : '#94a3b8', fontWeight: 800 }}>{f.has(d.cle) ? '✓' : '○'}</span>
                   <span style={{ flex: '1 1 150px', minWidth: 0 }}><b style={{ fontWeight: f.has(d.cle) ? 600 : 700 }}>{d.titre}</b>{!f.has(d.cle) && <span style={{ display: 'block', fontSize: 13.5, color: GRIS }}>{d.aide}</span>}</span>
+                  {!f.has(d.cle) && naviguer && ESSAI_DEFI[d.cle] && <button type="button" data-defi-essai-liste={d.cle} onClick={() => naviguer(ESSAI_DEFI[d.cle])} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontSize: 13.5, fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>Voir comment ça marche</button>}
                 </li>))}
             </ul>
             </div>
