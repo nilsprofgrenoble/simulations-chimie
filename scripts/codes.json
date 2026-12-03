@@ -3776,5 +3776,17 @@
  "77:plausible:eta1-val-extrapol": "VAL931",
  "77:plausible:eta1-val-valide": "VAL932",
  "77:plausible:eta1-val-inverse": "VAL933",
- "36:eta1-calcul": "REA327"
+ "36:eta1-calcul": "REA327",
+ "34:nox-sapp-tampon.0": "SAPP903",
+ "34:nox-sapp-tampon.1": "SAPP904",
+ "34:nox-sapp-fer.0": "SAPP905",
+ "34:nox-sapp-fer.1": "SAPP906",
+ "37:prevoir:nox-ana-soufre": "ANA1617",
+ "37:prevoir:nox-ana-oxydant": "ANA1618",
+ "37:prevoir:nox-ana-chrome": "ANA1619",
+ "37:prevoir:nox-ana-reduit": "ANA1620",
+ "77:plausible:nox-val-no2": "VAL934",
+ "77:plausible:nox-val-clo4": "VAL935",
+ "36:nox-calcul": "REA328",
+ "36:nox-equation": "REA329"
 }

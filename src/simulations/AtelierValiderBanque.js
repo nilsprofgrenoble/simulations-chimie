@@ -11,6 +11,7 @@ import { FVI_VAL } from './chuteVisqueuseExos.js';
 import { EUL_VAL } from './eulerChuteExos.js';
 import { PILP_VAL } from './pilePcmExos.js';
 import { SUIVC_VAL } from './suiviCinetiqueExos.js';
+import { NOX_VAL } from './nombreOxydationExos.js';
 import { LOIV_VAL } from './loiVitesseExos.js';
 import { RPM_VAL } from './radPcmExos.js';
 import { RMNS_VAL } from './rmnStlExos.js';
@@ -5270,6 +5271,7 @@ export const PLAUSIBLES = [
   ...RPM_VAL,
   ...LOIV_VAL,
   ...SUIVC_VAL,
+  ...NOX_VAL,
   ...RMNS_VAL,
   ...UVS_VAL,
   ...KSQ_VAL,

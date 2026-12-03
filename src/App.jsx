@@ -259,6 +259,7 @@ const SimulationChutePlane = paresseux(() => import("./simulations/ChutePlane"),
 const SimulationPilePcm = paresseux(() => import("./simulations/PilePcm"), "SimulationPilePcm");
 const SimulationRadPcm = paresseux(() => import("./simulations/RadPcm"), "SimulationRadPcm");
 const SimulationLoiVitesse = paresseux(() => import("./simulations/LoiVitesse"), "SimulationLoiVitesse");
+const SimulationNombreOxydation = paresseux(() => import("./simulations/NombreOxydation"), "SimulationNombreOxydation");
 const SimulationSuiviCinetique = paresseux(() => import("./simulations/SuiviCinetique"), "SimulationSuiviCinetique");
 const SimulationRmnStl = paresseux(() => import("./simulations/RmnStl"), "SimulationRmnStl");
 const SimulationUvVisibleStl = paresseux(() => import("./simulations/UvVisStl"), "SimulationUvVisibleStl");
@@ -833,6 +834,7 @@ const SIMULATIONS = [
   { id:370, label:"Rendement d’une synthèse : du produit brut au produit purifié", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationRdtPur },
   { id:376, label:"Loi de vitesse : ordre 0, ordre 1 et temps de demi-réaction", niveau:"TSTL", icon:"⏱️", color:"#0369a1", component: SimulationLoiVitesse },
   { id:377, label:"Suivi cinétique : déterminer l’ordre et la constante de vitesse", niveau:"TSTL", icon:"📉", color:"#1d4ed8", component: SimulationSuiviCinetique },
+  { id:378, label:"Nombre d’oxydation : oxydant, réducteur et électrons échangés", niveau:"TSTL", icon:"⚖️", color:"#6d28d9", component: SimulationNombreOxydation },
   { id:372, label:"Mesurer avec un capteur : caractéristique et sensibilité", niveau:"1STL", icon:"🌡️", color:"#0369a1", component: SimulationCapteur },
   { id:373, label:"Étalonner un capteur : courbe d’étalonnage et gamme adaptée", niveau:"1STL", icon:"🎯", color:"#0369a1", component: SimulationHygro },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
