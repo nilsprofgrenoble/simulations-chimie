@@ -9,6 +9,26 @@ const TE = ({ x, y, parts, a = 'start', c = ENCRE, w = 400 }) => (
   </text>);
 const T = ({ x, y, children, a = 'start', c = ENCRE, w = 400 }) => <text x={x} y={y} textAnchor={a} fontSize="12.5" fontWeight={w} fill={c}>{children}</text>;
 const Svg = ({ h, aria, children }) => <svg viewBox={`0 0 300 ${h}`} style={svgStyle} role="img" aria-label={aria}>{children}</svg>;
+
+// Texte avec indices (« ΔT_m ») et vraies fractions : parts = textes et { h, b }. Largeur estimée par caractère.
+const morceaux = t => String(t).split(/(_[A-Za-zé,]+)/).filter(Boolean);
+const lgTxt = (t, f) => morceaux(t).reduce((a, m) => a + (m[0] === '_' ? m.length - 1 : m.length) * f * (m[0] === '_' ? 0.44 : 0.56), 0);
+const Sous = ({ t }) => morceaux(t).map((m, i) => m[0] === '_' ? <tspan key={i} fontSize="9.5" dy="3">{m.slice(1)}</tspan> : <tspan key={i}>{m}</tspan>);
+const FT = ({ x, y, parts, a = 'middle', c = ENCRE, w = 400 }) => {
+  const f = 12.5, g = 11.5;
+  const lg = p => (typeof p === 'string' ? lgTxt(p, f) : Math.max(lgTxt(p.h, g), lgTxt(p.b, g)) + 8);
+  const tot = parts.reduce((t, p) => t + lg(p), 0);
+  const debut = a === 'middle' ? x - tot / 2 : a === 'end' ? x - tot : x;
+  const xs = parts.reduce((acc, p) => [...acc, acc[acc.length - 1] + lg(p)], [debut]);
+  return <g>{parts.map((p, i) => {
+    const l = lg(p), x0 = xs[i];
+    if (typeof p === 'string') return <text key={i} x={x0} y={y} fontSize={f} fontWeight={w} fill={c} xmlSpace="preserve" style={{ whiteSpace: 'pre' }}><Sous t={p}/></text>;
+    return (<g key={i} fill={c} fontWeight={w}>
+      <text x={x0 + l / 2} y={y - 10} textAnchor="middle" fontSize={g}><Sous t={p.h}/></text>
+      <line x1={x0 + 2} x2={x0 + l - 2} y1={y - 5} y2={y - 5} stroke={c} strokeWidth="1.3"/>
+      <text x={x0 + l / 2} y={y + 11} textAnchor="middle" fontSize={g}><Sous t={p.b}/></text></g>);
+  })}</g>;
+};
 const Lg = ({ x1, y1, x2, y2, c = ENCRE, w = 2, d }) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={w} strokeLinecap="round" strokeDasharray={d}/>;
 const Fleche = ({ x1, y1, x2, y2, c = GRIS, w = 2.6 }) => {
   const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
@@ -27,16 +47,18 @@ export const FDeuxDT = () => (
   </Svg>);
 
 export const FEnergiePuissance = () => (
-  <Svg h={176} aria="De l'énergie perdue en joules à la puissance en watts : l'énergie perdue divisée par la durée donne la puissance ; exemple : 20 000 joules en 100 secondes font 200 watts">
-    <TE x={150} y={16} a="middle" w={800} parts={['φ = |Q| ÷ Δt']}/>
-    <rect x="8" y="30" width="76" height="46" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.8"/><T x={46} y={50} a="middle" w={800}>|Q|</T><T x={46} y={68} a="middle" c={GRIS}>20 000 J</T>
-    <T x={96} y={58} a="middle" w={800} c={ORANGE}>÷</T>
+  <Svg h={192} aria="De l'énergie perdue en joules à la puissance en watts : l'énergie perdue divisée par la durée donne la puissance ; exemple : 20 000 joules en 100 secondes font 200 watts">
+    <FT x={150} y={24} w={800} parts={['φ = ', { h: '∣Q∣', b: 'Δt' }]}/>
+    <g transform="translate(0,16)">
+    <rect x="8" y="30" width="76" height="46" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.8"/><T x={46} y={50} a="middle" w={800}>∣Q∣</T><T x={46} y={68} a="middle" c={GRIS}>20 000 J</T>
+    <T x={96} y={58} a="middle" w={800} c={ORANGE}>par</T>
     <rect x="108" y="30" width="76" height="46" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.8"/><T x={146} y={50} a="middle" w={800}>Δt</T><T x={146} y={68} a="middle" c={GRIS}>100 s</T>
     <T x={196} y={58} a="middle" w={800} c={ORANGE}>=</T>
     <rect x="208" y="30" width="76" height="46" rx="6" fill="#ffedd5" stroke={ORANGE} strokeWidth="2"/><T x={246} y={50} a="middle" w={800} c={ORANGE}>φ</T><T x={246} y={68} a="middle" c={ORANGE} w={800}>200 W</T>
-    <TE x={150} y={108} a="middle" w={800} parts={['|Q| = m × C × |ΔT|']}/><T x={150} y={126} a="middle" c={GRIS}>en joules (pas en kJ)</T>
+    <TE x={150} y={108} a="middle" w={800} parts={['∣Q∣ = m × C × ∣ΔT∣']}/><T x={150} y={126} a="middle" c={GRIS}>en joules (pas en kJ)</T>
     <T x={150} y={148} a="middle" c={GRIS}>Δt en secondes ; φ en W = J·s⁻¹</T>
     <T x={150} y={170} a="middle" c={VERT} w={800}>φ = énergie perdue par seconde</T>
+    </g>
   </Svg>);
 
 export const FSurface = () => (
@@ -53,25 +75,25 @@ export const FSurface = () => (
   </Svg>);
 
 export const FFourier = () => (
-  <Svg h={206} aria="Conduction à travers une paroi d'épaisseur e et de surface S entre l'eau chaude et l'air plus froid : la puissance est la conductivité fois la surface fois l'écart de température moyen, divisé par l'épaisseur">
+  <Svg h={240} aria="Conduction à travers une paroi d'épaisseur e et de surface S entre l'eau chaude et l'air plus froid : la puissance est la conductivité fois la surface fois l'écart de température moyen, divisé par l'épaisseur">
     <rect x="30" y="30" width="90" height="62" rx="4" fill="#fecaca" stroke={ROUGE} strokeWidth="2"/><T x={75} y={56} a="middle" w={800}>eau</T><TE x={75} y={76} a="middle" c={ROUGE} w={800} parts={['θ', '_moy']}/>
     <rect x="120" y="22" width="36" height="78" fill="#cbd5e1" stroke={ENCRE} strokeWidth="2"/><T x={138} y={15} a="middle" c={GRIS}>paroi</T>
     <rect x="156" y="30" width="90" height="62" rx="4" fill="#bfdbfe" stroke={BLEU} strokeWidth="2"/><T x={201} y={56} a="middle" w={800}>air</T><TE x={201} y={76} a="middle" c={BLEU} w={800} parts={['T', '_ext']}/>
     <Lg x1={120} y1={110} x2={156} y2={110} c={ORANGE} w={2}/><Lg x1={120} y1={105} x2={120} y2={115} c={ORANGE} w={2}/><Lg x1={156} y1={105} x2={156} y2={115} c={ORANGE} w={2}/><T x={138} y={128} a="middle" c={ORANGE} w={800}>e</T>
     <Fleche x1={40} y1={116} x2={100} y2={116} c={ORANGE} w={3}/><T x={70} y={132} a="middle" c={ORANGE} w={800}>φ</T>
-    <TE x={150} y={156} a="middle" w={800} parts={['φ = λ × S × ΔT', '_m', ' ÷ e']}/>
-    <TE x={150} y={176} a="middle" c={GRIS} parts={['λ = φ × e ÷ (S × ΔT', '_m', ')']}/>
-    <T x={150} y={194} a="middle" c={ROUGE} w={800}>e en mètres !</T>
+    <FT x={150} y={160} w={800} parts={['φ = ', { h: 'λ × S × ΔT_m', b: 'e' }]}/>
+    <FT x={150} y={198} c={GRIS} parts={['λ = ', { h: 'φ × e', b: 'S × ΔT_m' }]}/>
+    <T x={150} y={232} a="middle" c={ROUGE} w={800}>e en mètres !</T>
   </Svg>);
 
 export const FMethode = () => {
-  const L = [['Masse d’eau', ['m = m', '_plein', ' − m', '_vide']], ['Énergie perdue', ['|Q| = m × C × |ΔT|']], ['Puissance', ['φ = |Q| ÷ Δt']], ['Surface et écart', ['S = c × h ; ΔT', '_m', ' = θ', '_moy', ' − T', '_ext']], ['Conductivité', ['λ = φ × e ÷ (S × ΔT', '_m', ')']]];
+  const L = [['Masse d’eau', ['m = m', '_plein', ' − m', '_vide']], ['Énergie perdue', ['∣Q∣ = m × C × ∣ΔT∣']], ['Puissance', ['φ = ', { h: '∣Q∣', b: 'Δt' }]], ['Surface et écart', ['S = c × h ; ΔT', '_m', ' = θ', '_moy', ' − T', '_ext']], ['Conductivité', ['λ = ', { h: 'φ × e', b: 'S × ΔT_m' }]]];
   return (
-    <Svg h={236} aria="Méthode en cinq étapes : masse d'eau, énergie perdue, puissance, surface et écart de température, conductivité thermique">
+    <Svg h={320} aria="Méthode en cinq étapes : masse d'eau, énergie perdue, puissance, surface et écart de température, conductivité thermique">
       {L.map(([a, b], i) => <g key={a}>
-        <rect x="10" y={6 + i * 44} width="280" height="38" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.6"/>
-        <circle cx="30" cy={25 + i * 44} r="10" fill="#fff" stroke={ORANGE} strokeWidth="2"/><T x={30} y={30 + i * 44} a="middle" c={ORANGE} w={800}>{i + 1}</T>
-        <T x={48} y={23 + i * 44} w={800}>{a}</T><TE x={48} y={38 + i * 44} c={GRIS} parts={b}/></g>)}
+        <rect x="10" y={6 + i * 62} width="280" height="56" rx="6" fill="#f1f5f9" stroke={GRIS} strokeWidth="1.6"/>
+        <circle cx="30" cy={20 + i * 62} r="10" fill="#fff" stroke={ORANGE} strokeWidth="2"/><T x={30} y={25 + i * 62} a="middle" c={ORANGE} w={800}>{i + 1}</T>
+        <T x={48} y={22 + i * 62} w={800}>{a}</T><FT x={48} y={47 + i * 62} a="start" c={GRIS} parts={b}/></g>)}
     </Svg>);
 };
 
