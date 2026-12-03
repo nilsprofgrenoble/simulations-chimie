@@ -414,6 +414,10 @@ export default {
       refs: ['37:prevoir:ccmpur-ana-polaire', '37:prevoir:ccmpur-ana-eluant', '37:prevoir:ccmpur-ana-depot', '77:plausible:ccmpur-val-front', '34:ccmpur-sapp-rf', '34:ccmpur-sapp-plaque'] },
     { id: 'ccmpur-purete', nom: 'Interpréter un chromatogramme, commenter la pureté', capacite: 'Interpréter les chromatogrammes d’une CCM et commenter la pureté d’un produit en la comparant à des références.',
       refs: ['37:prevoir:ccmpur-ana-reference', '77:plausible:ccmpur-val-unique', '77:plausible:ccmpur-val-memerf'] },
+    { id: 'fusion-mesurer', nom: 'Mesurer une température de fusion au banc Kofler', capacite: 'Mesurer une température de fusion : repérer la limite solide-liquide, étalonner le banc, corriger la lecture et exprimer le résultat avec son incertitude.',
+      refs: ['37:prevoir:fusion-ana-etalon', '37:prevoir:fusion-ana-incertitude', '77:plausible:fusion-val-etalon', '34:fusion-sapp-correction'] },
+    { id: 'fusion-purete', nom: 'Commenter la pureté à l’aide de la température de fusion', capacite: 'Commenter la pureté d’un produit à l’aide de sa température de fusion : effet d’une impureté, comparaison à la valeur tabulée, limites.',
+      refs: ['37:prevoir:fusion-ana-impur', '37:prevoir:fusion-ana-melange', '77:plausible:fusion-val-pur', '77:plausible:fusion-val-etale', '34:fusion-sapp-ecart'] },
   ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',

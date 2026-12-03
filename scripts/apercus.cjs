@@ -34,6 +34,7 @@ const CONFIG = {
   360: { region: { x: 235, y: 345, w: 630, h: 394 }, curseur: false, n: 20, fps: 4, attente: 600 },
   365: { svg: 'Ampoule à décanter', curseur: false, clicZone: 2, bouton: /Agiter/, n: 16, fps: 4, attente: 700 },
   366: { svg: 'Montage de distillation simple', curseur: false, bouton: /Chauffer/, n: 16, fps: 4, attente: 700 },
+  369: { svg: 'Banc Kofler', curseur: false, bouton: /Rejouer|Chauffer/, n: 16, fps: 4, attente: 700 },
   368: { svg: 'Plaque de CCM dans la cuve', curseur: false, bouton: /Rejouer|Lancer/, n: 16, fps: 4, attente: 700 },
   367: { svg: 'Erlenmeyer contenant', curseur: 'Température du mélange', n: 16, fps: 4, attente: 700 },
   364: { svg: 'Un fût de', curseur: false, clicZone: 1, n: 16, fps: 4, attente: 700 },

@@ -3706,5 +3706,16 @@
  "37:prevoir:ccmpur-ana-reference": "ANA1592",
  "77:plausible:ccmpur-val-unique": "VAL915",
  "77:plausible:ccmpur-val-memerf": "VAL916",
- "77:plausible:ccmpur-val-front": "VAL917"
+ "77:plausible:ccmpur-val-front": "VAL917",
+ "34:fusion-sapp-correction.0": "SAPP879",
+ "34:fusion-sapp-correction.1": "SAPP880",
+ "34:fusion-sapp-ecart.0": "SAPP881",
+ "34:fusion-sapp-ecart.1": "SAPP882",
+ "37:prevoir:fusion-ana-impur": "ANA1593",
+ "37:prevoir:fusion-ana-etalon": "ANA1594",
+ "37:prevoir:fusion-ana-incertitude": "ANA1595",
+ "37:prevoir:fusion-ana-melange": "ANA1596",
+ "77:plausible:fusion-val-pur": "VAL918",
+ "77:plausible:fusion-val-etale": "VAL919",
+ "77:plausible:fusion-val-etalon": "VAL920"
 }
