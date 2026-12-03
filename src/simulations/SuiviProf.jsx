@@ -527,7 +527,7 @@ export function SimulationSuiviProf({ naviguer }) {
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="projector"/>Questions en direct avec un code (sans compte élève)</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer sans rien enregistrer</button>
-            {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours</button>}
+            {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours (tous les défis)</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
           </div>
         </details>
