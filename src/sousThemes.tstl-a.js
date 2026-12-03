@@ -397,6 +397,12 @@ export default {
     { id: 'vproc-choix', nom: 'Choisir un procédé selon ses impacts', capacite: 'Appliquer les principes de la chimie verte pour choisir parmi différents procédés de synthèse ou d’analyse (impacts environnemental, économique et social).',
       refs: ['37:prevoir:vproc-ana-hierarchie', '37:prevoir:vproc-ana-petit', '37:prevoir:vproc-ana-sale', '37:prevoir:vproc-ana-analyse', '77:plausible:vproc-val-co2', '77:plausible:vproc-val-toujours', '77:plausible:vproc-val-spectro', '34:vproc-sapp-solvant', '34:vproc-sapp-analyse'] },
   ],
+  'stl1-separation-purification': [
+    { id: 'extrsolv-choix', nom: 'Choisir un solvant d’extraction', capacite: 'Justifier le choix d’un solvant d’extraction à l’aide de données tabulées (miscibilité avec l’eau, solubilité de l’espèce, sécurité).',
+      refs: ['37:prevoir:extrsolv-ana-solvant', '37:prevoir:extrsolv-ana-miscible', '77:plausible:extrsolv-val-dissout'] },
+    { id: 'extrsolv-realiser', nom: 'Réaliser une extraction par solvant et un séchage', capacite: 'Réaliser une extraction par solvant et un séchage : position des phases, soutirage, extractions successives, séchage de la phase organique.',
+      refs: ['37:prevoir:extrsolv-ana-bas', '37:prevoir:extrsolv-ana-fraction', '77:plausible:extrsolv-val-haut', '77:plausible:extrsolv-val-fraction', '34:extrsolv-sapp-masse', '34:extrsolv-sapp-deux'] },
+  ],
   'stl1-reactions-synthese': [
     { id: 'tyr-type', nom: 'Type d’une réaction : substitution, addition, élimination, acide-base', capacite: 'Déterminer le type d’une réaction (substitution, addition, élimination ou acide-base) à partir de l’examen de la structure des réactifs et des produits.',
       refs: ['37:prevoir:tyr-ana-addition', '37:prevoir:tyr-ana-elim', '77:plausible:tyr-val-subst'] },
