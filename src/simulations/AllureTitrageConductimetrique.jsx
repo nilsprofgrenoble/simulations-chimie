@@ -151,9 +151,9 @@ export function SimulationAllureTitrageConductimetrique() {
         </Ul></>,
       texte: <>À l’équivalence, la quantité de HO⁻ versée est égale à la quantité initiale de H₃O⁺ : <strong>n(HO⁻ versé) = n(H₃O⁺ initial)</strong>, soit <strong>c<sub>B</sub> × V<sub>E</sub> = c<sub>A</sub> × V<sub>A</sub></strong>. Ici c<sub>A</sub>&nbsp;=&nbsp;4,0×10⁻²&nbsp;mol/L, V<sub>A</sub>&nbsp;=&nbsp;20,0&nbsp;mL et c<sub>B</sub>&nbsp;=&nbsp;0,100&nbsp;mol/L.</>,
       tache: { type: 'num', q: 'Volume équivalent V_E', unite: 'mL', vrai: VE1, tol: 0.03, affiche: v => nbf(v, 1), cs: 2,
-        calcul: () => ['n(H₃O⁺ initial) = c_A × V_A = 4,0×10⁻² × 20,0 = 0,80 mmol.', `À l’équivalence, n(HO⁻ versé) = c_B × V_E = 0,80 mmol, donc V_E = 0,80 / 0,100 = ${nbf(VE1, 1)} mL.`],
-        pieges: [[CA * VA, 'C’est la quantité de matière en mmol : divisez-la par c_B pour obtenir un volume.'], [M.TITRAGES[T1].cB * VA / CA, 'Le rapport est inversé : V_E = c_A × V_A / c_B.'], [CA * VA * M.TITRAGES[T1].cB, 'Il faut diviser par c_B, pas la multiplier.']],
-        expl: `V_E = c_A × V_A / c_B = 4,0×10⁻² × 20,0 / 0,100 = ${nbf(VE1, 1)} mL.`,
+        calcul: () => ['n(H₃O⁺ initial) = c_A × V_A = 4,0×10⁻² × 20,0 = 0,80 mmol.', `À l’équivalence, n(HO⁻ versé) = c_B × V_E = 0,80 mmol, donc V_E = frac(0,80|0,100) = ${nbf(VE1, 1)} mL.`],
+        pieges: [[CA * VA, 'C’est la quantité de matière en mmol : divisez-la par c_B pour obtenir un volume.'], [M.TITRAGES[T1].cB * VA / CA, 'Le rapport est inversé : V_E = frac(c_A × V_A|c_B).'], [CA * VA * M.TITRAGES[T1].cB, 'Il faut diviser par c_B, pas la multiplier.']],
+        expl: `V_E = frac(c_A × V_A|c_B) = frac(4,0×10⁻² × 20,0|0,100) = ${nbf(VE1, 1)} mL.`,
         indice: 'c_B × V_E = c_A × V_A : isolez V_E. Gardez V_A en mL, le résultat sera en mL.' } },
     { id: 'verif', titre: 'Vérifier avec la mesure', focus: ['lecture', 'cellule'],
       texte: <>On lit maintenant le conductimètre et on trace σ en fonction du volume de soude versé. Déplacez le curseur jusqu’à V<sub>E</sub>&nbsp;=&nbsp;{nbf(VE1, 1)}&nbsp;mL : la courbe a-t-elle bien la forme prévue (un V) ?</>,
@@ -164,11 +164,11 @@ export function SimulationAllureTitrageConductimetrique() {
         indice: 'Placez le curseur sur la valeur de V_E trouvée à l’étape précédente, puis lisez l’afficheur du conductimètre.' } },
     { id: 'dilution', titre: 'La dilution fausse la mesure', focus: [],
       texte: <>En vrai, on ne suit pas la courbe sur un curseur : on verse la burette par pas de 1&nbsp;mL et on lit σ après chaque ajout. On dose maintenant <strong>un acide fort de concentration inconnue</strong> (V<sub>A</sub>&nbsp;=&nbsp;20,0&nbsp;mL, 180&nbsp;mL d’eau, soude à 0,100&nbsp;mol/L). Problème : chaque mL versé <strong>dilue</strong> la solution, donc σ lue baisse même quand le nombre d’ions ne change pas. On corrige en multipliant par le facteur de dilution (V<sub>0</sub>&nbsp;+&nbsp;V)&nbsp;/&nbsp;V<sub>0</sub>, où V<sub>0</sub>&nbsp;=&nbsp;200&nbsp;mL est le volume au départ. Après V&nbsp;=&nbsp;{V_DIL}&nbsp;mL de soude versés, le conductimètre indique σ&nbsp;=&nbsp;{nbf(SM_DIL, 1)}&nbsp;mS·m⁻¹.</>,
-      tache: { type: 'num', q: 'Conductivité corrigée σ′ = σ × (V₀ + V) / V₀ à V = 12 mL', unite: 'mS·m⁻¹', vrai: SP_DIL, tol: 0.015, affiche: v => nbf(v, 1), cs: 3,
-        calcul: () => [`Facteur de dilution : (200 + ${V_DIL}) / 200 = ${nbf(F_DIL, 2)}.`, `σ′ = ${nbf(SM_DIL, 1)} × ${nbf(F_DIL, 2)} = ${nbf(SP_DIL, 1)} mS·m⁻¹.`],
-        pieges: [[SM_DIL, 'C’est σ lue : multipliez-la par le facteur de dilution (V₀ + V) / V₀.'], [SM_DIL / F_DIL, 'Il faut multiplier par le facteur de dilution, pas diviser.'], [SM_DIL * V_DIL / 200, 'Le facteur est (V₀ + V) / V₀ : n’oubliez pas d’ajouter V₀ = 200 mL.']],
-        expl: `σ′ = σ × (V₀ + V) / V₀ = ${nbf(SM_DIL, 1)} × 212 / 200 = ${nbf(SP_DIL, 1)} mS·m⁻¹.`,
-        indice: 'Le facteur (V₀ + V) / V₀ est plus grand que 1 : σ′ est donc plus grande que σ. Ici V₀ = 200 mL et V = 12 mL.' } },
+      tache: { type: 'num', q: 'Conductivité corrigée σ′ = frac(σ × (V₀ + V)|V₀) à V = 12 mL', unite: 'mS·m⁻¹', vrai: SP_DIL, tol: 0.015, affiche: v => nbf(v, 1), cs: 3,
+        calcul: () => [`Facteur de dilution : frac(200 + ${V_DIL}|200) = ${nbf(F_DIL, 2)}.`, `σ′ = ${nbf(SM_DIL, 1)} × ${nbf(F_DIL, 2)} = ${nbf(SP_DIL, 1)} mS·m⁻¹.`],
+        pieges: [[SM_DIL, 'C’est σ lue : multipliez-la par le facteur de dilution frac(V₀ + V|V₀).'], [SM_DIL / F_DIL, 'Il faut multiplier par le facteur de dilution, pas diviser.'], [SM_DIL * V_DIL / 200, 'Le facteur est frac(V₀ + V|V₀) : n’oubliez pas d’ajouter V₀ = 200 mL.']],
+        expl: `σ′ = frac(σ × (V₀ + V)|V₀) = frac(${nbf(SM_DIL, 1)} × 212|200) = ${nbf(SP_DIL, 1)} mS·m⁻¹.`,
+        indice: 'Le facteur frac(V₀ + V|V₀) est plus grand que 1 : σ′ est donc plus grande que σ. Ici V₀ = 200 mL et V = 12 mL.' } },
     { id: 'droites', titre: 'Deux droites pour trouver V_E', focus: [],
       retenirTitre: 'À retenir : corriger la dilution',
       retenir: <>
@@ -179,9 +179,9 @@ export function SimulationAllureTitrageConductimetrique() {
       texte: <>Les 26 mesures corrigées sont tracées (σ′ en fonction de V). Près de l’équivalence, la courbe réelle est <strong>arrondie</strong> : on ne s’y fie pas. Faites <strong>glisser sur le graphique</strong> pour délimiter une zone de points avant la rupture de pente (droite 1), puis une zone après (droite 2) : au moins 3 points chacune, et aucun point proche de la rupture. Les deux droites ajustées se croisent en V<sub>E</sub>.</>,
       tache: { type: 'num', q: 'Concentration c_A de l’acide dosé, avec V_E lu à l’intersection (c_B = 0,100 mol/L, V_A = 20,0 mL)', unite: 'mol/L', vrai: VEmArr != null ? 0.1 * VEmArr / 20 : 0.036, tol: 0.04, affiche: v => nbf(v, 3), cs: 2,
         bloque: modOk ? null : 'Délimitez d’abord deux zones correctes sur le graphique (au moins 3 points par droite, loin de la rupture de pente) : V_E s’affichera alors.',
-        calcul: () => [`À l’équivalence : c_B × V_E = c_A × V_A, donc c_A = c_B × V_E / V_A.`, `c_A = 0,100 × ${nbf(VEmArr ?? 7.2, 1)} / 20,0 = ${nbf(0.1 * (VEmArr ?? 7.2) / 20, 3)} mol/L.`],
-        pieges: [[0.1 * (VEmArr ?? 7.2), 'Il faut diviser par V_A = 20,0 mL : c_A = c_B × V_E / V_A.'], [0.1 * 20 / (VEmArr ?? 7.2), 'Le rapport est inversé : c_A = c_B × V_E / V_A.']],
-        expl: `c_A = c_B × V_E / V_A = 0,100 × ${nbf(VEmArr ?? 7.2, 1)} / 20,0 = ${nbf(0.1 * (VEmArr ?? 7.2) / 20, 3)} mol/L.`,
+        calcul: () => [`À l’équivalence : c_B × V_E = c_A × V_A, donc c_A = frac(c_B × V_E|V_A).`, `c_A = frac(0,100 × ${nbf(VEmArr ?? 7.2, 1)}|20,0) = ${nbf(0.1 * (VEmArr ?? 7.2) / 20, 3)} mol/L.`],
+        pieges: [[0.1 * (VEmArr ?? 7.2), 'Il faut diviser par V_A = 20,0 mL : c_A = frac(c_B × V_E|V_A).'], [0.1 * 20 / (VEmArr ?? 7.2), 'Le rapport est inversé : c_A = frac(c_B × V_E|V_A).']],
+        expl: `c_A = frac(c_B × V_E|V_A) = frac(0,100 × ${nbf(VEmArr ?? 7.2, 1)}|20,0) = ${nbf(0.1 * (VEmArr ?? 7.2) / 20, 3)} mol/L.`,
         indice: 'Relation à l’équivalence : c_B × V_E = c_A × V_A. Lisez V_E sur le graphique (en mL) et gardez V_A en mL : le résultat sort en mol/L.' } },
     { id: 'faible', titre: 'Un acide faible par la soude', focus: ['equation', 'becher'],
       retenirTitre: 'À retenir : modéliser par deux droites',
@@ -325,7 +325,7 @@ export function SimulationAllureTitrageConductimetrique() {
       <li><strong>Température constante : 25 °C</strong> ; les conductivités ioniques molaires λ sont des valeurs usuelles arrondies au dixième (données du problème), supposées constantes. Le conductimètre est idéal et affiche directement σ.</li>
       <li><strong>Loi de Kohlrausch</strong> : σ = Σ λ × c, valable pour une solution <strong>diluée</strong> (ions à moins de 10 mol·m⁻³, soit 1,0×10⁻² mol/L). Ici les concentrations ioniques atteignent au plus 12,5 mol·m⁻³ à l’extrémité de certaines courbes (25 mL versés) : léger dépassement, sans conséquence pour l’allure.</li>
       <li><strong>Sans dilution</strong> (comme le programme l’autorise) : le volume de la solution est pris constant, égal au volume de départ (prise d’essai + eau, 200 ou 300 mL). En réalité, 25 mL ajoutés à 200 mL diluent d’environ 11 % : la courbe réelle s’incurve un peu après l’équivalence. C’est pourquoi on ajoute de l’eau avant le titrage.</li>
-      <li><strong>Exploration : dilution réelle</strong>. Le conductimètre affiche σ mesurée, abaissée par la dilution (volume V<sub>0</sub> + V). On trace σ' = σ × (V<sub>0</sub> + V) / V<sub>0</sub>, avec V<sub>0</sub> = prise d’essai + eau : c’est exactement la grandeur « sans dilution » des autres modes. Autour de V<sub>E</sub> (à moins de 1,5 mL), la courbe est arrondie (hypothèse du modèle : bosse gaussienne de 0,9 mL de large, de hauteur 6 % de σ' maximale), ce qui oblige à écarter ces points. L’incertitude de mesure optionnelle est de ± 0,5 % (loi normale tronquée à ± 2 écarts-types, une mesure indépendante par palier).</li>
+      <li><strong>Exploration : dilution réelle</strong>. Le conductimètre affiche σ mesurée, abaissée par la dilution (volume V<sub>0</sub> + V). On trace σ' = {avecIndices('frac(σ × (V_0 + V)|V_0)')}, avec V<sub>0</sub> = prise d’essai + eau : c’est exactement la grandeur « sans dilution » des autres modes. Autour de V<sub>E</sub> (à moins de 1,5 mL), la courbe est arrondie (hypothèse du modèle : bosse gaussienne de 0,9 mL de large, de hauteur 6 % de σ' maximale), ce qui oblige à écarter ces points. L’incertitude de mesure optionnelle est de ± 0,5 % (loi normale tronquée à ± 2 écarts-types, une mesure indépendante par palier).</li>
       <li><strong>Transformation de titrage totale et rapide</strong> ; l’équivalence est repérée au changement de pente. Les droites du modèle sont idéales : une courbe mesurée est un peu arrondie autour de l’équivalence.</li>
       <li><strong>Acide faible et base faible</strong> : les ions déjà présents au départ (dissociation partielle) sont négligés ; σ de départ est prise nulle. En réalité, elle part d’une petite valeur non nulle et peut baisser très légèrement au tout début ; le reste de la courbe est bien décrit par la droite d’avant l’équivalence.</li>
       <li><strong>Précipitation</strong> : le chlorure d’argent est supposé totalement insoluble et ne contribue pas à σ ; la solubilité résiduelle est négligée.</li>

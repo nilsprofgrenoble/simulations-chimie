@@ -75,7 +75,7 @@ export function SimulationConstanteAcideConductimetrie() {
         indice: 'Un acide cède un proton H⁺ à l’eau, qui devient H₃O⁺. L’acide devient sa base conjuguée HCOO⁻. Un acide faible ne réagit pas totalement : quelle flèche ?' } },
     { id: 'relation', titre: 'La conductivité vient des ions', focus: ['cellule', 'lecture', 'donnees'],
       retenirTitre: 'À retenir : un équilibre, peu d’ions',
-      retenir: <><SvgEquilibreCarte/><Ul><li>Un <strong>acide faible</strong> réagit de façon limitée : <strong>{EQ}</strong>. Si les seuls ions sont H₃O⁺ et A⁻ (autoprotolyse négligeable) : σ = [H₃O⁺] (λ(H₃O⁺) + λ(A⁻)), d’où [H₃O⁺] = σ / (λ(H₃O⁺) + λ(A⁻)), en mol·m⁻³ puis ÷ 1 000 pour mol/L.</li></Ul></> ,
+      retenir: <><SvgEquilibreCarte/><Ul><li>Un <strong>acide faible</strong> réagit de façon limitée : <strong>{EQ}</strong>. Si les seuls ions sont H₃O⁺ et A⁻ (autoprotolyse négligeable) : σ = [H₃O⁺] (λ(H₃O⁺) + λ(A⁻)), d’où [H₃O⁺] = {avecIndices('frac(σ|λ(H₃O⁺) + λ(A⁻))')}, en mol·m⁻³ puis ÷ 1 000 pour mol/L.</li></Ul></> ,
       texte: <>Une cellule plongée dans la solution est reliée à un <strong>conductimètre</strong> : il affiche la conductivité σ&nbsp;=&nbsp;{nbf(SIG1, 1)}&nbsp;mS/m. Seuls les ions dissous conduisent le courant ; on néglige les ions HO⁻ de l’eau (très peu nombreux dans une solution acide). Données : λ(H₃O⁺)&nbsp;=&nbsp;35,0 et λ(HCOO⁻)&nbsp;=&nbsp;5,46&nbsp;mS·m²·mol⁻¹ (λ : conductivité ionique molaire de chaque ion). La notation [X] désigne la concentration de l’espèce X à l’équilibre.</>,
       tache: { type: 'qcm', q: 'Quelle relation relie σ à [H₃O⁺] ?', ...Q.relation,
         expl: 'D’après l’équation, chaque molécule qui réagit donne un H₃O⁺ et un HCOO⁻ : [HCOO⁻] = [H₃O⁺]. La loi de Kohlrausch donne σ = λ(H₃O⁺) × [H₃O⁺] + λ(HCOO⁻) × [HCOO⁻] = (λ(H₃O⁺) + λ(HCOO⁻)) × [H₃O⁺].',
@@ -83,9 +83,9 @@ export function SimulationConstanteAcideConductimetrie() {
     { id: 'conc', titre: 'De la conductivité à [H₃O⁺]', focus: ['lecture', 'donnees'],
       texte: <>Le conductimètre affiche σ&nbsp;=&nbsp;{nbf(SIG1, 1)}&nbsp;mS·m⁻¹ pour c&nbsp;=&nbsp;1,2×10⁻²&nbsp;mol/L. On a [HCOO⁻]&nbsp;=&nbsp;[H₃O⁺] et σ&nbsp;=&nbsp;(λ(H₃O⁺)&nbsp;+&nbsp;λ(HCOO⁻))&nbsp;×&nbsp;[H₃O⁺], avec les concentrations en mol·m⁻³ (1&nbsp;mol/L&nbsp;=&nbsp;1&nbsp;000&nbsp;mol·m⁻³).</>,
       tache: { type: 'num', q: 'Concentration [H₃O⁺] à l’équilibre', unite: 'mol/L', vrai: X1, tol: 0.05, affiche: v => sci(v, 1), cs: 2,
-        calcul: () => [`[H₃O⁺] = σ / (λ(H₃O⁺) + λ(HCOO⁻)) = ${nbf(SIG1, 1)} / (35,0 + 5,46) = ${nbf(SIG1 / LS, 2)} mol·m⁻³.`, `En mol/L : ${nbf(SIG1 / LS, 2)} / 1 000 = ${sci(X1, 1)} mol/L.`],
+        calcul: () => [`[H₃O⁺] = frac(σ|λ(H₃O⁺) + λ(HCOO⁻)) = frac(${nbf(SIG1, 1)}|35,0 + 5,46) = ${nbf(SIG1 / LS, 2)} mol·m⁻³.`, `En mol/L : frac(${nbf(SIG1 / LS, 2)}|1 000) = ${sci(X1, 1)} mol/L.`],
         pieges: [[SIG1 / LS, 'Ce résultat est en mol·m⁻³ : divisez par 1 000 pour obtenir des mol/L.'], [SIG1 / 35.0 / 1000, 'Il faut diviser par la somme λ(H₃O⁺) + λ(HCOO⁻) : les deux ions contribuent à σ.'], [SIG1 * LS / 1000, 'Il faut diviser σ par la somme des λ, pas la multiplier.']],
-        expl: `[H₃O⁺] = ${nbf(SIG1, 1)} / 40,46 / 1 000 = ${sci(X1, 1)} mol/L.`, indice: 'Isolez [H₃O⁺] dans σ = (λ(H₃O⁺) + λ(HCOO⁻)) × [H₃O⁺] : le résultat est en mol·m⁻³, puis convertissez en mol/L.' } },
+        expl: `[H₃O⁺] = frac(${nbf(SIG1, 1)}|40,46) / 1 000 = ${sci(X1, 1)} mol/L.`, indice: 'Isolez [H₃O⁺] dans σ = (λ(H₃O⁺) + λ(HCOO⁻)) × [H₃O⁺] : le résultat est en mol·m⁻³, puis convertissez en mol/L.' } },
     { id: 'tableau', titre: 'Ce qui reste d’acide', focus: ['becher'],
       texte: <>On a trouvé [H₃O⁺]&nbsp;=&nbsp;{sci(X1r, 1)}&nbsp;mol/L. Chaque molécule HCOOH qui réagit disparaît et donne un H₃O⁺ et un HCOO⁻ : [HCOO⁻]&nbsp;=&nbsp;[H₃O⁺]&nbsp;=&nbsp;x&nbsp;=&nbsp;{sci(X1r, 1)}&nbsp;mol/L (x désigne la concentration en ions formés à l’équilibre). La concentration apportée est c&nbsp;=&nbsp;1,2×10⁻²&nbsp;mol/L.</>,
       tache: { type: 'num', q: 'Concentration [HCOOH] restant à l’équilibre', unite: 'mol/L', vrai: HA1, tol: 0.05, affiche: v => sci(v, 2), cs: 2,
@@ -95,31 +95,31 @@ export function SimulationConstanteAcideConductimetrie() {
     { id: 'expression', titre: 'La constante d’équilibre', focus: [],
       texte: <>À l’équilibre, la solution contient [HCOOH]&nbsp;=&nbsp;{sci(HA1, 2)}&nbsp;mol/L, et [HCOO⁻]&nbsp;=&nbsp;[H₃O⁺]&nbsp;=&nbsp;{sci(X1r, 1)}&nbsp;mol/L. Pour une réaction limitée, le rapport des concentrations à l’équilibre garde une valeur fixe à température donnée : c’est la <strong>constante d’équilibre K</strong>. L’eau, solvant très majoritaire, n’y figure pas.</>,
       tache: { type: 'qcm', q: 'Quelle est l’expression de K pour HCOOH + H₂O ⇌ HCOO⁻ + H₃O⁺ ?', ...Q.expression,
-        expl: 'K est le quotient des concentrations des produits par celles des réactifs à l’équilibre, chacune élevée à son coefficient (ici 1). L’eau, solvant, n’intervient pas : K = [HCOO⁻] × [H₃O⁺] / [HCOOH]. Elle est sans unité.',
+        expl: 'K est le quotient des concentrations des produits par celles des réactifs à l’équilibre, chacune élevée à son coefficient (ici 1). L’eau, solvant, n’intervient pas : K = frac([HCOO⁻] × [H₃O⁺]|[HCOOH]). Elle est sans unité.',
         indice: 'Produits au numérateur, réactifs au dénominateur ; on n’écrit pas l’eau, qui est le solvant.' } },
     { id: 'K1', titre: 'Calculer K', focus: [],
       texte: <>À l’équilibre : [HCOO⁻]&nbsp;=&nbsp;[H₃O⁺]&nbsp;=&nbsp;{sci(X1r, 1)}&nbsp;mol/L et [HCOOH]&nbsp;=&nbsp;{sci(HA1, 2)}&nbsp;mol/L. On utilise K&nbsp;=&nbsp;[HCOO⁻]&nbsp;×&nbsp;[H₃O⁺]&nbsp;/&nbsp;[HCOOH].</>,
       tache: { type: 'num', q: 'Constante d’équilibre K (sans unité)', unite: '', vrai: K1, tol: 0.08, affiche: v => sci(v, 1), cs: 2,
-        calcul: () => [`K = (${sci(X1r, 1)})² / ${sci(HA1, 2)} = ${sci(X1r * X1r, 2)} / ${sci(HA1, 2)}.`, `K = ${sci(K1, 2)}, soit environ ${sci(K1, 1)} (sans unité).`],
+        calcul: () => [`K = frac((${sci(X1r, 1)})²|${sci(HA1, 2)}) = frac(${sci(X1r * X1r, 2)}|${sci(HA1, 2)}).`, `K = ${sci(K1, 2)}, soit environ ${sci(K1, 1)} (sans unité).`],
         pieges: [[X1r * X1r, 'C’est le numérateur seul : divisez par [HCOOH].'], [X1r / HA1, 'Il manque le carré : [HCOO⁻] et [H₃O⁺] sont deux facteurs égaux à x.'], [1 / K1, 'Le rapport est inversé : les produits sont au numérateur.'], [X1r * X1r / C1, 'Au dénominateur, il faut [HCOOH] = c − x et non la concentration apportée c.']],
-        expl: `K = (${sci(X1r, 1)})² / ${sci(HA1, 2)} = ${sci(K1, 2)}.`, indice: 'Remplacez les trois concentrations par leurs valeurs : x au carré au numérateur, c − x au dénominateur.' } },
+        expl: `K = frac((${sci(X1r, 1)})²|${sci(HA1, 2)}) = ${sci(K1, 2)}.`, indice: 'Remplacez les trois concentrations par leurs valeurs : x au carré au numérateur, c − x au dénominateur.' } },
     { id: 'K2', titre: 'Une solution plus diluée', focus: ['becher', 'lecture'],
       retenirTitre: 'À retenir : tableau d’avancement et K',
-      retenir: <><SvgTableauKCarte/><Ul><li>Acide seul en solution, c apportée : le tableau d’avancement donne [A⁻] = [H₃O⁺] = x et [HA] = c − x, donc <strong>K = x² / (c − x)</strong> (x tiré de σ).</li></Ul></> ,
+      retenir: <><SvgTableauKCarte/><Ul><li>Acide seul en solution, c apportée : le tableau d’avancement donne [A⁻] = [H₃O⁺] = x et [HA] = c − x, donc <strong>K = {avecIndices('frac(x²|c − x)')}</strong> (x tiré de σ).</li></Ul></> ,
       texte: <>On prépare maintenant une solution plus diluée du même acide, à la même température : c&nbsp;=&nbsp;3,0×10⁻³&nbsp;mol/L. Le conductimètre affiche σ&nbsp;=&nbsp;{nbf(SIG2, 1)}&nbsp;mS·m⁻¹. Procédez comme avant : [H₃O⁺]&nbsp;=&nbsp;σ&nbsp;/&nbsp;(λ(H₃O⁺)&nbsp;+&nbsp;λ(HCOO⁻)) en mol·m⁻³ puis en mol/L, [HCOOH]&nbsp;=&nbsp;c&nbsp;−&nbsp;x, et K. Gardez deux chiffres significatifs dans les calculs intermédiaires.</>,
       tache: { type: 'num', q: 'Constante d’équilibre K pour c = 3,0×10⁻³ mol/L', unite: '', vrai: K2, tol: 0.08, affiche: v => sci(v, 1), cs: 2,
-        calcul: () => [`[H₃O⁺] = ${nbf(SIG2, 1)} / 40,46 / 1 000 = ${sci(X2, 2)} mol/L, soit x ≈ ${sci(X2r, 1)} mol/L.`, `[HCOOH] = 3,0×10⁻³ − ${sci(X2r, 1)} = ${sci(C2 - X2r, 2)} mol/L.`, `K = (${sci(X2r, 1)})² / ${sci(C2 - X2r, 2)} = ${sci(K2, 2)}.`],
+        calcul: () => [`[H₃O⁺] = frac(${nbf(SIG2, 1)}|40,46) / 1 000 = ${sci(X2, 2)} mol/L, soit x ≈ ${sci(X2r, 1)} mol/L.`, `[HCOOH] = 3,0×10⁻³ − ${sci(X2r, 1)} = ${sci(C2 - X2r, 2)} mol/L.`, `K = frac((${sci(X2r, 1)})²|${sci(C2 - X2r, 2)}) = ${sci(K2, 2)}.`],
         pieges: [[X2r * X2r, 'C’est le numérateur seul : divisez par [HCOOH] = c − x.'], [X2r * X2r / C2, 'Au dénominateur, il faut c − x, pas la concentration apportée c : avec une solution diluée, la différence compte.'], [X2 * 1000, 'Ce résultat est en mol·m⁻³ : convertissez en mol/L avant de calculer K.']],
-        expl: `K = (${sci(X2r, 1)})² / ${sci(C2 - X2r, 2)} = ${sci(K2, 2)}.`, indice: 'Même démarche qu’à l’étape précédente : x = σ / (λ(H₃O⁺) + λ(HCOO⁻)) en mol/L, puis K = x² / (c − x).' } },
+        expl: `K = frac((${sci(X2r, 1)})²|${sci(C2 - X2r, 2)}) = ${sci(K2, 2)}.`, indice: 'Même démarche qu’à l’étape précédente : x = frac(σ|λ(H₃O⁺) + λ(HCOO⁻)) en mol/L, puis K = frac(x²|c − x).' } },
     { id: 'alpha', titre: 'La part qui a réagi', focus: ['becher'],
       texte: <>Pour c&nbsp;=&nbsp;3,0×10⁻³&nbsp;mol/L, on a trouvé x&nbsp;=&nbsp;[H₃O⁺]&nbsp;=&nbsp;{sci(X2r, 1)}&nbsp;mol/L. Le <strong>taux d’avancement final</strong> τ est la proportion de molécules d’acide introduites qui ont réagi : τ&nbsp;=&nbsp;x&nbsp;/&nbsp;c. On l’exprime souvent en pourcentage.</>,
       tache: { type: 'num', q: 'Taux d’avancement final τ', unite: '%', vrai: T2, tol: 0.05, affiche: v => nbf(v, 0), cs: 2,
-        calcul: () => [`τ = x / c = ${sci(X2r, 1)} / 3,0×10⁻³ = ${nbf(X2r / C2, 3)}.`, `En pourcentage : ${nbf(T2, 0)} %.`],
+        calcul: () => [`τ = frac(x|c) = frac(${sci(X2r, 1)}|3,0×10⁻³) = ${nbf(X2r / C2, 3)}.`, `En pourcentage : ${nbf(T2, 0)} %.`],
         pieges: [[X2r / C2, 'Ce résultat est une fraction : multipliez par 100 pour l’exprimer en pourcentage.'], [X2r / (C2 - X2r) * 100, 'Il faut diviser par c (concentration apportée), pas par c − x.'], [X2r * 1000 / C2 * 100, 'Les deux concentrations doivent être dans la même unité : ici x et c en mol/L.']],
-        expl: `τ = ${sci(X2r, 1)} / 3,0×10⁻³ = ${nbf(T2, 0)} %.`, indice: 'τ = x / c, avec x et c dans la même unité, puis multipliez par 100.' } },
+        expl: `τ = frac(${sci(X2r, 1)}|3,0×10⁻³) = ${nbf(T2, 0)} %.`, indice: 'τ = frac(x|c), avec x et c dans la même unité, puis multipliez par 100.' } },
     { id: 'dilution', titre: 'Dilution : que change-t-elle ?', focus: [],
       retenirTitre: 'À retenir : le taux d’avancement final',
-      retenir: <><SvgKconstanteCarte/><Ul><li><strong>Taux d’avancement final τ = x / c</strong> : τ = 1 pour un acide fort, τ &lt; 1 pour un acide faible.</li><li><strong>K ne dépend que de la température</strong> ; τ <strong>augmente quand on dilue</strong>.</li></Ul></> ,
+      retenir: <><SvgKconstanteCarte/><Ul><li><strong>Taux d’avancement final τ = {avecIndices('frac(x|c)')}</strong> : τ = 1 pour un acide fort, τ &lt; 1 pour un acide faible.</li><li><strong>K ne dépend que de la température</strong> ; τ <strong>augmente quand on dilue</strong>.</li></Ul></> ,
       texte: <>Récapitulatif, à la même température. Pour c&nbsp;=&nbsp;1,2×10⁻²&nbsp;mol/L : K&nbsp;≈&nbsp;{sci(K1, 1)} et τ&nbsp;≈&nbsp;{nbf(T1, 0)}&nbsp;%. Pour c&nbsp;=&nbsp;3,0×10⁻³&nbsp;mol/L : K&nbsp;≈&nbsp;{sci(K2, 1)} et τ&nbsp;≈&nbsp;{nbf(T2, 0)}&nbsp;%.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire de K et de τ quand on dilue la solution ?', ...Q.dilution,
         expl: 'K garde la même valeur (aux incertitudes près) : elle ne dépend que de la température. Le taux d’avancement final τ augmente quand on dilue : une plus grande part des molécules réagit (ici de 12 % à 22 %).',
@@ -136,7 +136,7 @@ export function SimulationConstanteAcideConductimetrie() {
         expl: 'Plusieurs causes s’ajoutent : les arrondis dans les calculs, l’incertitude de mesure de σ, et les approximations du modèle (λ supposés constants, égaux à leur valeur à dilution infinie, activités égales aux concentrations). K ne dépend pas de la concentration, et HO⁻ est négligeable.',
         indice: 'Pensez aux arrondis, à l’incertitude du conductimètre et aux hypothèses faites pour appliquer la loi de Kohlrausch.' } },
     { id: 'bilan', titre: 'Bilan', focus: [],
-      texte: <>Vous savez relier la conductivité d’une solution d’acide faible à [H₃O⁺], utiliser un tableau d’avancement, calculer la constante d’équilibre K = x² / (c − x), et constater que K ne dépend pas de la concentration alors que le taux d’avancement final augmente avec la dilution. Passez à l’exploration pour tester l’acide propanoïque, plusieurs concentrations et l’effet de l’incertitude de mesure, ou aux défis.</> },
+      texte: <>Vous savez relier la conductivité d’une solution d’acide faible à [H₃O⁺], utiliser un tableau d’avancement, calculer la constante d’équilibre K = {avecIndices('frac(x²|c − x)')}, et constater que K ne dépend pas de la concentration alors que le taux d’avancement final augmente avec la dilution. Passez à l’exploration pour tester l’acide propanoïque, plusieurs concentrations et l’effet de l’incertitude de mesure, ou aux défis.</> },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
   const cadre = id => (hl(id) ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3, borderRadius: 10 } : {});
@@ -327,7 +327,7 @@ export function SimulationConstanteAcideConductimetrie() {
           <li>HA + H₂O ⇌ A⁻ + H₃O⁺ : un acide faible réagit de façon limitée, il reste surtout des molécules HA</li>
           <li>{avecIndices('σ = (λ(H₃O⁺) + λ(A⁻)) × [H₃O⁺]')}, d’où [H₃O⁺] = x en mol·m⁻³, puis en mol/L (÷ 1 000)</li>
           <li>Tableau d’avancement : [HA] = c − x, [A⁻] = [H₃O⁺] = x ; {avecIndices('K = x² / (c − x)')} (K_a du couple)</li>
-          <li>Taux d’avancement final τ = x / c : il augmente quand on dilue</li>
+          <li>Taux d’avancement final τ = {avecIndices('frac(x|c)')} : il augmente quand on dilue</li>
           <li>K ne dépend que de la température : même valeur quelle que soit la concentration apportée</li>
         </ul>
       </ARetenir>

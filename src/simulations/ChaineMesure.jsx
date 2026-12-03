@@ -141,7 +141,7 @@ export function Simulation8({ plotlyReady }) {
           `Rp + R = ${fmt(Rp200, 0)} + ${fmt(R0, 0)} = ${fmt(Rp200 + R0, 0)} Ω.`,
           <><FormuleEnLigne><msub><mi>U</mi><mi>r</mi></msub><mo>=</mo><mn>5</mn><mo>×</mo><mfrac><mn>{fmt(R0, 0)}</mn><mn>{fmt(Rp200 + R0, 0)}</mn></mfrac></FormuleEnLigne> ≈ {fmt(Ur200, 3)} V, soit {fmt(Ur200, 2)} V.</>],
         pieges: [[5 * Rp200 / (Rp200 + R0), 'Vous avez pris la tension aux bornes de Rp. Ici, Ur est mesurée aux bornes de R : le numérateur est 5 × R.'],
-          [R0 / (Rp200 + R0), 'Vous avez oublié de multiplier par la tension d’alimentation (5 V) : Ur = 5 × R / (Rp + R).'],
+          [R0 / (Rp200 + R0), 'Vous avez oublié de multiplier par la tension d’alimentation (5 V) : Ur = frac(5 × R|Rp + R).'],
           [5 * R0 / Rp200, 'Il manque R au dénominateur : c’est Rp + R (somme des deux résistances), pas Rp seule.']],
         expl: <>Ur = 5 × 1000 × <Frac haut="1" bas={`${fmt(Rp200, 0)} + 1000`}/> = {fmt(Ur200, 3)} V.</> } },
     { id: 'can', titre: 'Le convertisseur analogique-numérique', focus: ['can', 'graph'], bloc: 'can',
@@ -172,8 +172,8 @@ export function Simulation8({ plotlyReady }) {
           `Données : Ur = ${fmt(Ur200, 3)} V (valeur non arrondie : ${fmt(Ur200, 4)} V), n = ${B0} bits, donc 2ⁿ − 1 = ${fmt(Math.pow(2, B0) - 1, 0)}.`,
           <><FormuleEnLigne><mi>N</mi><mo>=</mo><mfrac><mn>{fmt(Ur200, 4)}</mn><mn>5</mn></mfrac><mo>×</mo><mn>{fmt(Math.pow(2, B0) - 1, 0)}</mn></FormuleEnLigne> ≈ {fmt(Ur200 / 5 * (Math.pow(2, B0) - 1), 2)}.</>,
           `Partie entière : N = ${fmt(N200, 0)}.`],
-        pieges: [[Ur200 * (Math.pow(2, B0) - 1), 'Vous avez oublié de diviser par 5 V : N = Ur / 5 × (2ⁿ − 1).'],
-          [Ur200 / q10, 'Mélange d’unités : q est en mV alors que Ur est en V. Convertissez-les dans la même unité avant de diviser (ou utilisez N = Ur / 5 × 1023).']],
+        pieges: [[Ur200 * (Math.pow(2, B0) - 1), 'Vous avez oublié de diviser par 5 V : N = frac(Ur|5) × (2ⁿ − 1).'],
+          [Ur200 / q10, 'Mélange d’unités : q est en mV alors que Ur est en V. Convertissez-les dans la même unité avant de diviser (ou utilisez N = frac(Ur|5) × 1023).']],
         bloque: !reglage200 ? 'Gardez E = 200 lx, R = 1000 Ω et 10 bits.' : null,
         expl: <><FormuleEnLigne><mi>N</mi><mo>=</mo><mfrac><mn>{fmt(Ur200, 3)}</mn><mn>5</mn></mfrac><mo>×</mo><mn>1023</mn></FormuleEnLigne> ≈ {fmt(N200, 0)}.</> } },
     { id: 'arduino', titre: 'Le traitement : allumer les phares', focus: ['arduino', 'montage'], bloc: 'arduino',
@@ -209,7 +209,7 @@ export function Simulation8({ plotlyReady }) {
         expl: 'Avec un seul seuil, le moindre nuage ou le bruit de mesure ferait basculer les phares en permanence.' } },
     { id: 'hypotheses', titre: 'Sur quoi repose ce modèle ?', focus: ['hypo'], bloc: 'conditionneur',
       texte: <>Lisez l'encadré « Hypothèses de travail ».</>,
-      tache: { type: 'qcm', q: 'Quelle hypothèse justifie la formule du pont diviseur Ur = 5 R / (Rp + R) ?', indice: 'Relisez l’encadré « Hypothèses de travail » : cherchez celle qui concerne ce qui est branché au point où l’on mesure Ur (entre Rp et R).', options: ['L’entrée du CAN ne prélève pas de courant sur le pont', 'La photorésistance a une résistance constante', 'La tension d’alimentation est inférieure à 5 V'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle hypothèse justifie la formule du pont diviseur Ur = frac(5 R|Rp + R) ?', indice: 'Relisez l’encadré « Hypothèses de travail » : cherchez celle qui concerne ce qui est branché au point où l’on mesure Ur (entre Rp et R).', options: ['L’entrée du CAN ne prélève pas de courant sur le pont', 'La photorésistance a une résistance constante', 'La tension d’alimentation est inférieure à 5 V'], bonne: 0,
         expl: 'Si l’entrée du CAN laissait passer un courant non négligeable, il faudrait en tenir compte dans le calcul de Ur.' } },
     { id: 'bravo', titre: 'Le bilan', focus: [], bloc: 'capteur',
       retenirTitre: 'À RETENIR : LA CHAÎNE DE MESURE',
@@ -246,9 +246,9 @@ export function Simulation8({ plotlyReady }) {
     const rp = rpDe(defi.E), ur = urDe(rp, defi.R), n = nDe(ur, defi.bits), q = 5000 / (Math.pow(2, defi.bits) - 1);
     const Q = [
       { id: 'rp', q: 'Résistance Rp de la photorésistance (à lire sur la caractéristique)', unite: 'Ω', vrai: rp, tol: 0.03, aff: fmt(rp, 0), indice: 'Repérez E sur l’axe horizontal de la caractéristique Rp(E), montez jusqu’à la courbe, puis lisez Rp sur l’axe vertical, en Ω. Pour voir le graphique, utilisez le bouton « Régler l’exploration sur ces valeurs ».' },
-      { id: 'ur', q: 'Tension Ur du pont diviseur', unite: 'V', vrai: ur, tol: 0.03, aff: fmt(ur, 3), indice: 'Utilisez Ur = 5 × R / (Rp + R), avec Rp (question 1) et R dans la même unité, l’ohm. Ur s’obtient en V. Gardez au moins 3 chiffres significatifs.' },
-      { id: 'q', q: 'Quantum q du CAN', unite: 'mV', vrai: q, tol: 0.025, aff: fmt(q, 3), indice: 'Utilisez q = 5 / (2ⁿ − 1), où n est le nombre de bits du CAN. Le résultat est en V : multipliez par 1 000 pour l’avoir en mV.' },
-      { id: 'n', q: 'Nombre N donné par le CAN', unite: '', vrai: n, tol: 0.004, aff: fmt(n, 0), indice: 'Utilisez N = Ur / 5 × (2ⁿ − 1), avec Ur en V (non arrondie à moins de 3 chiffres significatifs) et n le nombre de bits. N est la partie entière du résultat : on tronque, on n’arrondit pas.' },
+      { id: 'ur', q: 'Tension Ur du pont diviseur', unite: 'V', vrai: ur, tol: 0.03, aff: fmt(ur, 3), indice: 'Utilisez Ur = frac(5 × R|Rp + R), avec Rp (question 1) et R dans la même unité, l’ohm. Ur s’obtient en V. Gardez au moins 3 chiffres significatifs.' },
+      { id: 'q', q: 'Quantum q du CAN', unite: 'mV', vrai: q, tol: 0.025, aff: fmt(q, 3), indice: 'Utilisez q = frac(5|2ⁿ − 1), où n est le nombre de bits du CAN. Le résultat est en V : multipliez par 1 000 pour l’avoir en mV.' },
+      { id: 'n', q: 'Nombre N donné par le CAN', unite: '', vrai: n, tol: 0.004, aff: fmt(n, 0), indice: 'Utilisez N = frac(Ur|5) × (2ⁿ − 1), avec Ur en V (non arrondie à moins de 3 chiffres significatifs) et n le nombre de bits. N est la partie entière du résultat : on tronque, on n’arrondit pas.' },
       { id: 'u2', q: 'Tension Ur’ que la carte déduit de N (Ur’ = N × q)', unite: 'V', vrai: n * q / 1000, tol: 0.04, aff: fmt(n * q / 1000, 3), indice: 'Utilisez Ur’ = N × q, avec N l’entier de la question 4 et q de la question 3. Comme q est en mV, divisez par 1 000 pour obtenir Ur’ en V.' },
     ];
     return (

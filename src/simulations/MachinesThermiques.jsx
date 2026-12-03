@@ -20,7 +20,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { useState, useEffect } from "react";
 import { FicheSensSpontane, FicheCircuit, FicheBilanCycle, FicheSignes, FicheCOP, FicheEcart, FicheLimite, FichePlafond, FicheMethodeCOP } from "./MachinesThermiquesFiches";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, Formule, avecIndices, fmt, lireNombre, proche, IndiceDefi } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, Formule, avecIndices, fmt, lireNombre, proche, IndiceDefi, Frac } from "../commun";
 import { Pic } from "../Pictos";
 
 const SIM_ID = 89;
@@ -402,10 +402,10 @@ function etapesGuide(parc) {
         indice: 'Le compresseur donne du travail au fluide. Le fluide cède de l\'énergie à l\'eau du bassin (condenseur) et en reçoit de l\'air extérieur (évaporateur).', } },
 
     { titre: 'Le COP : la performance de la machine',
-      texte: <>Le coefficient de performance (COP) compare l'énergie utile à l'énergie payée : pour une PAC, COP = Q_c / W_elec. Le fabricant annonce un COP de {fmt(GP.cop, 1)} pour la PAC du bassin, et la puissance électrique du compresseur est W = {fmt(G.w, 1)} kW.</>,
+      texte: <>Le coefficient de performance (COP) compare l'énergie utile à l'énergie payée : pour une PAC, COP = {avecIndices('frac(Q_c|W_elec)')}. Le fabricant annonce un COP de {fmt(GP.cop, 1)} pour la PAC du bassin, et la puissance électrique du compresseur est W = {fmt(G.w, 1)} kW.</>,
       organe: null, montreEnergies: true,
       tache: { type: 'num', q: `Puissance thermique utile Q_c de la PAC (COP = ${fmt(GP.cop, 1)})`, unite: 'kW', vrai: GP.cop * G.w, tol: 0.02, affiche: x => fmt(x, 1), cs: 3, detail: true,
-        calcul: () => [`Définition : COP = Q_c / W_elec, donc Q_c = COP × W_elec.`,
+        calcul: () => [`Définition : COP = frac(Q_c|W_elec), donc Q_c = COP × W_elec.`,
           `Données : COP = ${fmt(GP.cop, 1)} et W_elec = ${fmt(G.w, 1)} kW.`,
           `Q_c = ${fmt(GP.cop, 1)} × ${fmt(G.w, 1)} = ${fmt(GP.cop * G.w, 1)} kW.`],
         pieges: [[GP.cop * G.w * 10, 'Facteur 10 : vérifiez les unités et la formule (Q_c = COP × W, pas une division).'],
@@ -413,10 +413,10 @@ function etapesGuide(parc) {
         indice: 'Le COP dit combien de kW utiles on obtient pour 1 kW électrique consommé. Multipliez le COP par la puissance consommée.',
         expl: <>Q_c = COP × W = {fmt(GP.cop, 1)} × {fmt(G.w, 1)} = <strong>{fmt(GP.cop * G.w, 1)} kW</strong>.</> } },
 
-    { titre: 'Et une machine qui fabrique du froid ?', texte: <>Dans un laboratoire, une chambre froide stocke des échantillons à {F.tf} °C dans une pièce à {F.tc} °C. Même circuit, mêmes organes, même compresseur : seule change l'énergie utile, ici l'énergie captée à l'intérieur de la chambre. On parle de machine frigorifique. Son coefficient de performance (parfois appelé EER) vaut COP = Q_f / W_elec = {fmt(GF.qFroide / F.w, 1)} pour W = {fmt(F.w, 1)} kW.</>,
+    { titre: 'Et une machine qui fabrique du froid ?', texte: <>Dans un laboratoire, une chambre froide stocke des échantillons à {F.tf} °C dans une pièce à {F.tc} °C. Même circuit, mêmes organes, même compresseur : seule change l'énergie utile, ici l'énergie captée à l'intérieur de la chambre. On parle de machine frigorifique. Son coefficient de performance (parfois appelé EER) vaut COP = {avecIndices('frac(Q_f|W_elec)')} = {fmt(GF.qFroide / F.w, 1)} pour W = {fmt(F.w, 1)} kW.</>,
       organe: null, montreEnergies: true, machine: 'frigo',
       tache: { type: 'num', q: 'Puissance thermique Q_f captée dans la chambre froide', unite: 'kW', vrai: GF.qFroide, tol: 0.02, affiche: x => fmt(x, 1), cs: 3, detail: true,
-        calcul: () => [`Pour une machine frigorifique : COP = Q_f / W_elec, donc Q_f = COP × W_elec.`,
+        calcul: () => [`Pour une machine frigorifique : COP = frac(Q_f|W_elec), donc Q_f = COP × W_elec.`,
           `Données : COP = ${fmt(GF.qFroide / F.w, 1)} et W_elec = ${fmt(F.w, 1)} kW.`,
           `Q_f = ${fmt(GF.qFroide / F.w, 1)} × ${fmt(F.w, 1)} = ${fmt(GF.qFroide, 1)} kW.`],
         indice: 'Même raisonnement que la PAC, mais l\'énergie utile est celle prise à la source froide (la chambre).',
@@ -429,17 +429,17 @@ function etapesGuide(parc) {
         indice: 'Regardez la courbe : le COP monte ou descend quand on se rapproche de T_c ?', } },
 
     { titre: 'La limite théorique : efficacité thermodynamique', retenirTitre: 'À RETENIR : L’ÉCART COMMANDE LE COP', retenir: <FicheEcart/>,
-      texte: <>Le COP d'une machine réelle ne peut pas dépasser une limite théorique, calculée avec les températures exprimées <strong>en kelvins</strong> : pour une PAC, COP_max = T_c / (T_c − T_f). Pour la PAC du bassin (T_c = {G.tc} °C, T_f = {G.tf} °C), la machine réelle est très en dessous de cette limite.</>,
+      texte: <>Le COP d'une machine réelle ne peut pas dépasser une limite théorique, calculée avec les températures exprimées <strong>en kelvins</strong> : pour une PAC, COP_max = {avecIndices('frac(T_c|T_c − T_f)')}. Pour la PAC du bassin (T_c = {G.tc} °C, T_f = {G.tf} °C), la machine réelle est très en dessous de cette limite.</>,
       organe: null, montreEnergies: true,
       tache: { type: 'num', q: 'Efficacité thermodynamique maximale de la PAC du bassin (en kelvins !)', unite: '', vrai: GMAX, tol: 0.02, affiche: x => fmt(x, 1), cs: 3, detail: true,
-        calcul: () => [`Formule : COP_max = T_c / (T_c − T_f), températures en kelvins.`,
+        calcul: () => [`Formule : COP_max = frac(T_c|T_c − T_f), températures en kelvins.`,
           `Conversion : T_c = ${G.tc} + 273,15 = ${fmt(K(G.tc), 2)} K ; T_f = ${G.tf} + 273,15 = ${fmt(K(G.tf), 2)} K.`,
           `Écart : T_c − T_f = ${fmt(K(G.tc), 2)} − ${fmt(K(G.tf), 2)} = ${G.tc - G.tf} K (le même écart qu'en °C).`,
-          `COP_max = ${fmt(K(G.tc), 2)} / ${G.tc - G.tf} ≈ ${fmt(GMAX, 1)}.`],
+          `COP_max = frac(${fmt(K(G.tc), 2)}|${G.tc - G.tf}) ≈ ${fmt(GMAX, 1)}.`],
         pieges: [[G.tc / (G.tc - G.tf), 'Vous avez laissé les températures en degrés Celsius : la formule exige des kelvins. Ajoutez 273,15 à chaque température.'],
           [GF.cop, 'Vous avez confondu COP réel (mesuré, annoncé par le fabricant) et efficacité thermodynamique maximale (limite théorique en kelvins).']],
         indice: 'Deux conversions à ne pas oublier : T(K) = T(°C) + 273,15, à faire AVANT le calcul. L\'écart T_c − T_f, lui, est le même dans les deux unités.',
-        expl: <>COP_max = {fmt(K(G.tc), 2)} / {G.tc - G.tf} ≈ <strong>{fmt(GMAX, 1)}</strong>, alors que le COP réel vaut {fmt(GP.cop, 1)}.</> } },
+        expl: <>COP_max = <Frac haut={<>{fmt(K(G.tc), 2)}</>} bas={<>{G.tc - G.tf}</>} /> ≈ <strong>{fmt(GMAX, 1)}</strong>, alors que le COP réel vaut {fmt(GP.cop, 1)}.</> } },
 
     { titre: 'COP réel contre limite théorique', retenirTitre: 'À RETENIR : LA LIMITE THÉORIQUE (EN KELVINS)', retenir: <FicheLimite/>,
       texte: <>Le COP réel de la PAC du bassin vaut {fmt(GP.cop, 1)}, très loin sous la limite théorique de {fmt(GMAX, 1)} : frottements, pertes thermiques, compresseur imparfait. La limite n'est pas un objectif, c'est un plafond.</>,

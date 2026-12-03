@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, lireNombre, IndiceDefi } from "../commun";
+  BoutonsModes, lireNombre, IndiceDefi, avecIndices } from "../commun";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { Pic } from "../Pictos";
 import { FicheDispersion, FicheMoyenne, FicheEcrire, FicheIntervalle, FicheSysteme } from "./IncertitudeTypeFiches";
@@ -117,16 +117,16 @@ export function SimulationIncertitudeType() {
       texte: <>Faites {N0} dosages d’une même solution. Chaque mesure est un peu différente : c’est la <strong>dispersion</strong>.</>,
       tache: { type: 'action', ok: serieVue, label: `Faire ${N0} mesures →`, faire: () => setSerieVue(true) } },
     { id: 'u', titre: 'Calculer l’incertitude-type',
-      texte: <>La calculatrice donne la moyenne x̄ = {st.m.toFixed(6).replace('.', ',')} mol/L et l’écart-type s = {st.s.toFixed(6).replace('.', ',')} mol/L. L’incertitude-type <strong>de la moyenne</strong> est u = s / √n, avec n = {N0}.</>,
-      tache: { type: 'num', q: 'Calculez u = s / √n', unite: 'mol/L', vrai: st.u, tol: 0.02, affiche: x => fr(x, 6), aide: 'Écrivez au moins 3 chiffres significatifs.', indice: 'Divisez s par la racine carrée de 10 (≈ 3,162).',
+      texte: <>La calculatrice donne la moyenne x̄ = {st.m.toFixed(6).replace('.', ',')} mol/L et l’écart-type s = {st.s.toFixed(6).replace('.', ',')} mol/L. L’incertitude-type <strong>de la moyenne</strong> est u = {avecIndices('frac(s|√n)')}, avec n = {N0}.</>,
+      tache: { type: 'num', q: 'Calculez u = frac(s|√n)', unite: 'mol/L', vrai: st.u, tol: 0.02, affiche: x => fr(x, 6), aide: 'Écrivez au moins 3 chiffres significatifs.', indice: 'Divisez s par la racine carrée de 10 (≈ 3,162).',
         calcul: () => [`Hypothèses : les ${N0} mesures sont indépendantes, faites dans les mêmes conditions (incertitude de type A) ; on cherche l’incertitude-type de la moyenne, et non celle d’une mesure isolée.`,
-          `Formule : u = s / √n, avec s = ${fr(st.s, 6)} mol/L (écart-type expérimental) et n = ${N0}.`,
+          `Formule : u = frac(s|√n), avec s = ${fr(st.s, 6)} mol/L (écart-type expérimental) et n = ${N0}.`,
           `√${N0} ≈ ${fr(Math.sqrt(N0), 3)}.`,
-          `u = ${fr(st.s, 6)} / ${fr(Math.sqrt(N0), 3)} ≈ ${fr(st.u, 6)} mol/L (calcul fait avec les valeurs non arrondies).`],
-        pieges: [[st.s, 'C’est l’écart-type s (dispersion d’une mesure). L’incertitude-type de la moyenne est plus petite : u = s / √n.'],
-          [st.s / N0, 'Vous avez divisé par n. Il faut diviser par la racine carrée de n : u = s / √n.'],
+          `u = frac(${fr(st.s, 6)}|${fr(Math.sqrt(N0), 3)}) ≈ ${fr(st.u, 6)} mol/L (calcul fait avec les valeurs non arrondies).`],
+        pieges: [[st.s, 'C’est l’écart-type s (dispersion d’une mesure). L’incertitude-type de la moyenne est plus petite : u = frac(s|√n).'],
+          [st.s / N0, 'Vous avez divisé par n. Il faut diviser par la racine carrée de n : u = frac(s|√n).'],
           [st.s * Math.sqrt(N0), 'Vous avez multiplié par √n au lieu de diviser : avec plus de mesures, l’incertitude de la moyenne diminue.']],
-        expl: `u = ${fr(st.s, 6)} / √${N0} = ${fr(st.u, 6)} mol/L.` } },
+        expl: `u = frac(${fr(st.s, 6)}|√)${N0} = ${fr(st.u, 6)} mol/L.` } },
     { id: 'arrondi', titre: 'Arrondir u',
       retenirTitre: 'À RETENIR : L’INCERTITUDE-TYPE DE LA MOYENNE',
       retenir: <FicheMoyenne/>, texte: <>Un résultat ne s’écrit pas avec tous les chiffres de la calculatrice. Règle de la classe : si u commence par <strong>1, 2, 3 ou 4</strong>, on garde <strong>2 chiffres significatifs</strong> ; s’il commence par <strong>5, 6, 7, 8 ou 9</strong>, on en garde <strong>1</strong>.</>,

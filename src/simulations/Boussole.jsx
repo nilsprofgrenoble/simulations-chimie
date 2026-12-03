@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
 import { NB } from "./Distillation";
 import { SchemaBoussole, SchemaDipole, SchemaTangentes, SchemaPythagore, SchemaEchelle, SchemaTrompe } from "./BoussoleSchemas";
 import { Pic } from "../Pictos";
@@ -203,8 +203,8 @@ export function SimulationBoussole({ naviguer }) {
       tache: { type: 'num', q: 'Champ de l’aimant à 10 cm sur son axe', unite: 'µT', vrai: B10 * 1e6, tol: 0.03, affiche: v => nbf(v, 0), cs: 3,
         bloque: aimant && Math.abs(r - 0.10) < 0.005 && Math.abs(pos.y) < 0.01 ? null : 'Placez la boussole à 10 cm de l’aimant, sur son axe (étape 4).',
         calcul: () => ['Hypothèse : aimant droit idéal modélisé par un dipôle, dont le champ sur l’axe décroît en 1/r³ ; la Terre n’est pas comptée (champ de l’aimant seul).',
-          `Donnée du modèle : B = ${nbf(B_REF * 1e3, 0)} mT à r = ${nbf(R_REF * 100, 0)} cm. Donc B(r) = ${nbf(B_REF * 1e3, 0)} mT × (${nbf(R_REF * 100, 0)} / r)³ avec r en cm.`,
-          `À r = 10 cm : B = ${nbf(B_REF * 1e3, 0)} × (${nbf(R_REF * 100, 0)} / 10)³ = ${nbf(B_REF * 1e3, 0)} × ${nbf((R_REF / 0.1) ** 3, 3)} = ${nbf(B10 * 1e3, 2)} mT.`,
+          `Donnée du modèle : B = ${nbf(B_REF * 1e3, 0)} mT à r = ${nbf(R_REF * 100, 0)} cm. Donc B(r) = ${nbf(B_REF * 1e3, 0)} mT × (frac(${nbf(R_REF * 100, 0)}|r))³ avec r en cm.`,
+          `À r = 10 cm : B = ${nbf(B_REF * 1e3, 0)} × (frac(${nbf(R_REF * 100, 0)}|10))³ = ${nbf(B_REF * 1e3, 0)} × ${nbf((R_REF / 0.1) ** 3, 3)} = ${nbf(B10 * 1e3, 2)} mT.`,
           `Conversion : 1 mT = 1 000 µT, donc B = ${nbf(B10 * 1e3, 2)} × 1 000 = ${nbf(B10 * 1e6, 0)} µT.`],
         pieges: [[B10 * 1e3, 'Attention à l’unité : 540 µT = 0,54 mT.'],
           [B_REF * 1e6 * (R_REF / 0.1) ** 2, 'Vous avez utilisé une décroissance en 1/r². Pour un aimant (dipôle), le champ décroît en 1/r³.'],
@@ -224,7 +224,7 @@ export function SimulationBoussole({ naviguer }) {
           <li>Modèle de l’aimant idéal : la décroissance réelle dépend de sa forme et de la distance.</li>
         </ul>
       </>,
-      texte: <>Le champ de l’aimant (est – ouest) est perpendiculaire à celui de la Terre (nord). L’aiguille dévie d’un angle α tel que tan α = B<sub>aimant</sub> / B<sub>Terre</sub>. <strong>Placez la boussole sur l’axe</strong> (à droite ou à gauche) pour obtenir une déviation de <strong>45°</strong> (±3°) : que valent alors les deux champs ?</>,
+      texte: <>Le champ de l’aimant (est – ouest) est perpendiculaire à celui de la Terre (nord). L’aiguille dévie d’un angle α tel que tan α = {avecIndices('frac(B_aimant|B_Terre)')}. <strong>Placez la boussole sur l’axe</strong> (à droite ou à gauche) pour obtenir une déviation de <strong>45°</strong> (±3°) : que valent alors les deux champs ?</>,
       tache: { type: 'action', ok: surAxe && calme && Math.abs(Math.abs(dev) - 45) < 3, label: 'Placer pour 45°', faire: () => aPlace(rEq, 0), consigne: 'Faites glisser la boussole sur l’axe horizontal jusqu’à obtenir 45° (déviation lue dans « Mesures »)' } },
     { id: 'somme', titre: 'Additionner deux champs perpendiculaires', focus: ['addition', 'mesures'],
       retenirTitre: 'À RETENIR : LA BOUSSOLE DES TANGENTES',
@@ -260,19 +260,19 @@ export function SimulationBoussole({ naviguer }) {
       texte: <>Sur l’échelle logarithmique, la Terre est à 50 µT, un aimant droit à 20 mT, un électroaimant puissant à 1 – 10 T et le record à 100 T. Comparez un électroaimant de 10 T avec le champ de la Terre.</>,
       tache: { type: 'num', q: 'Combien de fois 10 T est-il plus grand que le champ terrestre ?', unite: 'fois', vrai: 10 / B_T, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
         calcul: () => ['Mettre les deux champs dans la même unité : 50 µT = 50 × 10⁻⁶ T = 5,0 × 10⁻⁵ T.',
-          'Rapport = 10 T / (5,0 × 10⁻⁵ T)',
+          'Rapport = frac(10 T|5,0 × 10⁻⁵ T)',
           `= ${nbf(10 / B_T / 1000, 0)} × 10³ = 200 000 fois.`],
         pieges: [[2000, 'Attention aux puissances de dix : 50 µT = 5 × 10⁻⁵ T.'], [20000, 'Attention aux puissances de dix : 50 µT = 5 × 10⁻⁵ T.'],
           [10 / (B_T * 1e6), 'Les deux champs ne sont pas dans la même unité : 10 T est en tesla, 50 est en microtesla. Convertissez avant de diviser.'],
           [B_T / 10, 'Division à l’envers : on cherche 10 T divisé par le champ terrestre.']],
-        expl: '10 / (50 × 10⁻⁶) = 200 000 : un électroaimant de 10 T est 200 000 fois plus intense que le champ terrestre.', indice: "Divisez 10 T par le champ terrestre exprimé en tesla (50 µT = 50 × 10⁻⁶ T)." } },
+        expl: 'frac(10|50 × 10⁻⁶) = 200 000 : un électroaimant de 10 T est 200 000 fois plus intense que le champ terrestre.', indice: "Divisez 10 T par le champ terrestre exprimé en tesla (50 µT = 50 × 10⁻⁶ T)." } },
     { id: 'local', titre: 'Une boussole peut se tromper', focus: ['scene'],
       retenirTitre: 'À RETENIR : ORDRES DE GRANDEUR',
       retenir: <>
         <SchemaEchelle/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Les champs magnétiques s’étendent sur <strong>plus de 6 ordres de grandeur</strong> : Terre 50 µT, aimant 20 mT, électroaimant 1 à 10 T.</li>
-          <li>Avant de comparer, mettre les champs dans la <strong>même unité</strong> : 1 T / 50 µT = 1 / (5 × 10⁻⁵) = 2 × 10⁴.</li>
+          <li>Avant de comparer, mettre les champs dans la <strong>même unité</strong> : {avecIndices('frac(1 T|50 µT)')} = {avecIndices('frac(1|5 × 10⁻⁵)')} = 2 × 10⁴.</li>
         </ul>
       </>,
       texte: <>Près d’un aimant, la boussole ne pointe plus le nord.</>,
@@ -284,7 +284,7 @@ export function SimulationBoussole({ naviguer }) {
         <SchemaTrompe/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>La boussole indique le champ <strong>total</strong> : près d’un aimant, d’un haut-parleur ou d’un câble parcouru par un courant, un champ local plus intense dévie l’aiguille.</li>
-          <li>Bilan : champ = vecteur (tesla) ; somme vectorielle B = √(B₁² + B₂²) pour deux champs perpendiculaires ; tan α = B<sub>aimant</sub> / B<sub>Terre</sub> ; aimant en <strong>1/r³</strong>.</li>
+          <li>Bilan : champ = vecteur (tesla) ; somme vectorielle B = √(B₁² + B₂²) pour deux champs perpendiculaires ; tan α = {avecIndices('frac(B_aimant|B_Terre)')} ; aimant en <strong>1/r³</strong>.</li>
         </ul>
       </>,
       texte: <>Vous savez lire un champ magnétique, additionner deux champs et situer son intensité. Essayez maintenant le défi : mesurer un champ avec la boussole.</>, tache: null },
