@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useEtatPersistant } from "./commun";
-import { compter } from "./stats";
 import { prononcer, decouperPhrases, choisirVoix, creerLecteur, VITESSES } from "./lectureSonore";
 
 // ═════════════════════════════════════════════════════════════════
@@ -49,7 +48,7 @@ function plage(segs, debut, fin) {
 
 const aSurbrillance = () => typeof CSS !== 'undefined' && CSS.highlights && typeof Highlight !== 'undefined';
 
-export function LectureSonoreBouton({ racine, simId }) {
+export function LectureSonoreBouton({ racine }) {
   const [voix, setVoix] = useState(null);
   const [etat, setEtat] = useState('arret');          // 'arret' | 'lecture' | 'pause'
   const [vitesse, setVitesse] = useEtatPersistant('lecture-sonore-vitesse-v1', 'normal');
@@ -114,7 +113,6 @@ export function LectureSonoreBouton({ racine, simId }) {
     if (etat === 'pause' && lecteur.current) { lecteur.current.reprendre(); setEtat('lecture'); return; }
     const phrases = preparer();
     if (!phrases.length) return;
-    compter(`lecture-sonore:${simId}`, `Lecture sonore : simulation ${simId}`, true);    // une fois par lecture lancée, pas par phrase
     lecteur.current = creerLecteur({
       synth: window.speechSynthesis, Utterance: window.SpeechSynthesisUtterance, voix, vitesse: VITESSES[vitesse] || VITESSES.normal, phrases,
       onPhrase: surligner, onFin: () => setEtat('arret'), onErreur: () => { effacer(); setEtat('arret'); },

@@ -9,7 +9,6 @@ import { referencementSimulation, ADRESSE_SITE, NOM_SITE } from './src/reference
 // ── Adresse publique du site : à changer dans src/referencement.js le jour où le site change de nom de domaine ──
 const BASE = new URL(ADRESSE_SITE).pathname           // « /simulations-chimie/ » (ou « / » avec un nom de domaine)
 const SUPABASE_DEFAUT = 'https://pqgzlklnynbkgiwmbzdj.supabase.co'
-const GOATCOUNTER = 'https://labochimie.goatcounter.com'
 
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -44,7 +43,7 @@ function securite(env) {
     "default-src 'self'",
     "script-src 'self' 'unsafe-eval'",                 // 'unsafe-eval' : exigé par Plotly 1.58 dès son chargement (vérifié)
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: " + GOATCOUNTER,
+    "img-src 'self' data: blob:",
     "font-src 'self' data:",
     "connect-src 'self' " + supabase,
     "frame-src 'self'",

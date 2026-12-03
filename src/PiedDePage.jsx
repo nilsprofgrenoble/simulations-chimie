@@ -1,4 +1,3 @@
-import { STATS_ACTIVES } from "./stats";
 import { ecrireAuAuteur } from "./contact";
 import { TEXTE2, ACCENT } from "./theme";
 import { nomsSim } from "./suivi";
@@ -32,7 +31,6 @@ export function PiedDePage({ naviguer, energyUrl }) {
       </nav>
       <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.5 }}>
         © {new Date().getFullYear()} Nils Aronssohn · Paillasse virtuelle · reproduction et modification non autorisées
-        {STATS_ACTIVES && <> · statistiques de fréquentation anonymes, sans cookie ni compte</>}
       </div>
     </footer>
   );
