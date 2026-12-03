@@ -3740,5 +3740,17 @@
  "77:plausible:loiv-val-demi0": "VAL924",
  "77:plausible:loiv-val-conc1": "VAL925",
  "36:loiv-ordre0": "REA322",
- "36:loiv-ordre1": "REA323"
+ "36:loiv-ordre1": "REA323",
+ "34:capt-sapp-sens.0": "SAPP891",
+ "34:capt-sapp-sens.1": "SAPP892",
+ "34:capt-sapp-incert.0": "SAPP893",
+ "34:capt-sapp-incert.1": "SAPP894",
+ "37:prevoir:capt-ana-entree": "ANA1605",
+ "37:prevoir:capt-ana-affine": "ANA1606",
+ "37:prevoir:capt-ana-sensible": "ANA1607",
+ "37:prevoir:capt-ana-sature": "ANA1608",
+ "77:plausible:capt-val-rapport": "VAL926",
+ "77:plausible:capt-val-incert": "VAL927",
+ "77:plausible:capt-val-niveau-ok": "VAL928",
+ "36:capt-calcul": "REA324"
 }

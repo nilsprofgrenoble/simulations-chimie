@@ -2608,6 +2608,38 @@ function genAmpDecalage() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Us = A × Ue + Vdc : la tension continue décale tout le signal.', 'Pour que tout le signal tienne dans la plage, Vdc − A × Ue,max ≥ 0 et Vdc + A × Ue,max ≤ 5 V.'] };
 }
+// Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
+function genCaptCalcul() {
+  const cas = tire([
+    { e: 'pression', s: 'P', ue: 'kPa', cap: 'capteur de pression', pts: [[30, 40], [100, 120]], a: [0.025, 0.030, 0.040, 0.050], b: [-0.20, 0, 0.10] },
+    { e: 'hauteur d’eau', s: 'h', ue: 'm', cap: 'capteur de niveau', pts: [[1, 2], [8, 9]], a: [0.40, 0.45, 0.50], b: [0.20, 0.40, 0.50] },
+  ]);
+  let a, b, e1, e2, u1, u2, e, u;
+  do {
+    a = tire(cas.a); b = tire(cas.b); e1 = tire(cas.pts[0]); e2 = tire(cas.pts[1]);
+    u1 = Math.round((a * e1 + b) * 100) / 100; u2 = Math.round((a * e2 + b) * 100) / 100;
+    e = cas.ue === 'kPa' ? e1 + 10 + Math.floor(Math.random() * (e2 - e1 - 19)) : Math.round((e1 + 0.5 + Math.random() * (e2 - e1 - 1)) * 10) / 10;
+    u = Math.round((a * e + b) * 100) / 100;
+  } while (u1 < 0.1 || u2 > 4.8);
+  const uU = tire([0.01, 0.02, 0.05]), sens = (u2 - u1) / (e2 - e1), eV = e1 + (u - u1) / sens, uE = uU / sens;
+  const g2 = v => FM.nbf(v, 2), g3 = v => FM.nbf(v, 3), ge = v => FM.nbf(v, cas.ue === 'kPa' ? 1 : 2);
+  const fE = v => FM.nbf(v, 0);
+  const intro = `Un ${cas.cap} a une caractéristique affine sur son étendue de mesure. Étalonnage : ${cas.s} = ${fE(e1)}${NB}${cas.ue} donne U = ${g2(u1)}${NB}V ; ${cas.s} = ${fE(e2)}${NB}${cas.ue} donne U = ${g2(u2)}${NB}V. Lors d’une mesure, le voltmètre indique U = ${g2(u)}${NB}V, avec une incertitude-type u(U) = ${g2(uU)}${NB}V.`;
+  const q1 = { id: 'c0', type: 'num', q: <>Quelle est la <b>sensibilité</b> du capteur, en V/{cas.ue} ?</>, unite: `V/${cas.ue}`, vrai: sens, tolRel: 0.03, csMin: 2,
+    aide: <>Sensibilité = <Frac haut={<>U₂ − U₁</>} bas={<>{cas.s}₂ − {cas.s}₁</>} /> : variation de la sortie divisée par celle de l’entrée.</>,
+    pieges: [[1 / sens, `Vous avez divisé la variation de ${cas.e} par celle de U : la sensibilité est frac(ΔU|Δ${cas.s}).`], [u2 / e2, `Vous avez divisé U par ${cas.s} pour un seul point : la droite ne passe pas par l’origine.`], [u2 - u1, `Vous avez donné ΔU seulement : il faut diviser par Δ${cas.s}.`]],
+    expl: <>Sensibilité = <Frac haut={<>{g2(u2)} − {g2(u1)}</>} bas={<>{fE(e2)} − {fE(e1)}</>} /> = <b>{g3(sens)}{NB}V/{cas.ue}</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Quelle est la <b>{cas.e}</b> mesurée, en {cas.ue} ?</>, unite: cas.ue, vrai: eV, tolRel: 0.03, csMin: 2,
+    aide: <>{cas.s} = {cas.s}₁ + <Frac haut={<>U − U₁</>} bas={<>sensibilité</>} />.</>,
+    pieges: [[u / sens, `Vous avez fait frac(U|sensibilité) : la droite ne passe pas par l’origine, partez d’un point d’étalonnage.`], [(u - u1) / sens, `C’est l’écart avec le point 1 : il faut encore ajouter ${cas.s}₁.`]],
+    expl: <>{cas.s} = {fE(e1)} + <Frac haut={<>{g2(u)} − {g2(u1)}</>} bas={<>{g3(sens)}</>} /> = <b>{ge(eV)}{NB}{cas.ue}</b>.</> };
+  const q3 = { id: 'c2', type: 'num', q: <>Quelle est l’<b>incertitude-type</b> u({cas.s}) sur la {cas.e}, en {cas.ue} ?</>, unite: cas.ue, vrai: uE, tolRel: 0.05, csMin: 2,
+    aide: <>u({cas.s}) = <Frac haut={<>u(U)</>} bas={<>sensibilité</>} />.</>,
+    pieges: [[uU * sens, 'Vous avez multiplié u(U) par la sensibilité : il faut diviser.'], [uU, 'Vous avez redonné u(U) : il faut la diviser par la sensibilité.']],
+    expl: <>u({cas.s}) = <Frac haut={<>{g2(uU)}</>} bas={<>{g3(sens)}</>} /> = <b>{FM.nbf(uE, uE < 0.1 ? 3 : 2)}{NB}{cas.ue}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['La sensibilité est la pente de la caractéristique : frac(ΔU|Δentrée), avec une unité.', 'La droite ne passe pas par l’origine : on part d’un point d’étalonnage pour déduire l’entrée.', 'u(entrée) = frac(u(U)|sensibilité) : plus le capteur est sensible, plus l’incertitude est petite.'] };
+}
 function genBiotAlpha() {
   const A = tire([44, 50, 60]), Lc = tire([15, 20, 25, 30]), C = tire([0.04, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2]), L = Lc / 10, alpha = A * L * C, k = tire([0.5, 1.5, 2]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), a2 = alpha * k, C2 = C * k;
@@ -8455,6 +8487,7 @@ export const FAMILLES = [
   { id: 'gab-cascade', groupe: 'Formules', titre: 'Passe-bande en cascade : facteur d’amplification (terminale STL)', gen: genGabCascade, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-gain', groupe: 'Formules', titre: 'Amplificateur : tension de sortie et plage du CAN (terminale STL)', gen: genAmpGain, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
+  { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },
   { id: 'biot-ee', groupe: 'Formules', titre: 'Mélange d’énantiomères : excès énantiomérique et pouvoir rotatoire (terminale STL)', gen: genBiotEE, domaine: 'Pouvoir rotatoire et loi de Biot' },
   { id: 'meso-formelle', groupe: 'Formules', titre: 'Charge formelle et octet d’un atome dans une écriture de Lewis (terminale STL)', gen: genMesoFormelle, domaine: 'Mésomérie' },
