@@ -307,6 +307,7 @@ const SimulationProtocole = paresseux(() => import("./simulations/Protocole"), "
 const SimulationDechets = paresseux(() => import("./simulations/Dechets"), "SimulationDechets");
 const SimulationProcede = paresseux(() => import("./simulations/Procede"), "SimulationProcede");
 const SimulationExtractionSolv = paresseux(() => import("./simulations/ExtractionSolv"), "SimulationExtractionSolv");
+const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "SimulationCapteur");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
 const SimulationRecrist = paresseux(() => import("./simulations/Recrist"), "SimulationRecrist");
 const SimulationCcmPur = paresseux(() => import("./simulations/CcmPur"), "SimulationCcmPur");
@@ -829,6 +830,7 @@ const SIMULATIONS = [
   { id:369, label:"Température de fusion et pureté", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationFusion },
   { id:370, label:"Rendement d’une synthèse : du produit brut au produit purifié", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationRdtPur },
   { id:376, label:"Loi de vitesse : ordre 0, ordre 1 et temps de demi-réaction", niveau:"TSTL", icon:"⏱️", color:"#0369a1", component: SimulationLoiVitesse },
+  { id:372, label:"Mesurer avec un capteur : caractéristique et sensibilité", niveau:"1STL", icon:"🌡️", color:"#0369a1", component: SimulationCapteur },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

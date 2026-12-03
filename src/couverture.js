@@ -158,7 +158,7 @@ export const COUVERTURE = [
     { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'avenir' },
     { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'avenir' },
     { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'avenir' },
-    { th: 'Instrumentation', t: 'Instruments de mesure, chaîne de mesure, CAN, étalonnage', e: 'avenir' },
+    { th: 'Instrumentation', t: 'Instruments de mesure, chaîne de mesure, CAN, étalonnage', e: 'partiel', chap: 'stl1-chaine-mesure', reste: 'instruments de mesure (notice, calibre, choix), conditionneur (pont diviseur, ALI), CAN, temps de réponse, mesure par étalonnage' },
     { th: 'Instrumentation', t: 'Chaîne de mesure en tout ou rien, régulation de température', e: 'avenir' },
   ] },
 

@@ -65,6 +65,7 @@ import { RECRIST_ANA } from './recristExos.js';
 import { CCMPUR_ANA } from './ccmpurExos.js';
 import { FUSION_ANA } from './fusionExos.js';
 import { RDTPUR_ANA } from './rdtpurExos.js';
+import { CAPT_ANA } from './capteurExos.js';
 import { CLP_ANA } from './chutePlaneExos.js';
 import { NWR_ANA } from './newtonRectExos.js';
 import { MTR_ANA } from './modesTransfertExos.js';
@@ -7410,7 +7411,7 @@ export const PREVOIR = [
   ...ATT_ANA,
   ...NUM_ANA,
   ...POR_ANA,
-  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA,
+  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,

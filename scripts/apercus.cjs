@@ -32,6 +32,7 @@ const CONFIG = {
   355: { svg: 'Réaction', curseurN: 0 },
   356: { svg: 'Schéma', curseurN: 0 },
   360: { region: { x: 235, y: 345, w: 630, h: 394 }, curseur: false, n: 20, fps: 4, attente: 600 },
+  372: { svg: 'Caractéristique du capteur', curseur: false, sansCommande: true, bouton: /Tracer automatiquement/, n: 24, fps: 4, attente: 200 },
   365: { svg: 'Ampoule à décanter', curseur: false, clicZone: 2, bouton: /Agiter/, n: 16, fps: 4, attente: 700 },
   366: { svg: 'Montage de distillation simple', curseur: false, bouton: /Chauffer/, n: 16, fps: 4, attente: 700 },
   370: { svg: 'Masses de produit à chaque étape', curseur: false, bouton: /Rejouer/, n: 16, fps: 4, attente: 700 },
