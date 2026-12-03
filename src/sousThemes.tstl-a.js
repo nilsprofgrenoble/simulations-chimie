@@ -382,6 +382,10 @@ export default {
       refs: ['37:prevoir:fds-ana-dl50', '37:prevoir:fds-ana-masse', '77:plausible:fds-val-dl50', '34:fds-sapp-dose', '36:fds-dose'] },
     { id: 'fds-vlep', nom: 'Comparer une mesure dans l’air à la valeur limite d’exposition (VLEP)', capacite: 'Relever sur une fiche de données de sécurité les données relatives à la toxicité des espèces chimiques (valeurs limites d’exposition).',
       refs: ['37:prevoir:fds-ana-vlep', '77:plausible:fds-val-vlep', '34:fds-sapp-vlep', '36:fds-vlep'] },
+    { id: 'prot-tenue', nom: 'Appliquer la tenue de base et les équipements de protection', capacite: 'Connaître et appliquer les principales règles de sécurité au laboratoire (équipements de protection individuelle, conduite à tenir en cas d’accident).',
+      refs: ['77:plausible:prot-val-lunettes', '37:prevoir:prot-ana-secours', '34:prot-sapp-gants'] },
+    { id: 'prot-mesures', nom: 'Déduire d’une étiquette les mesures à respecter dans un protocole', capacite: 'Analyser et respecter les consignes de sécurité d’un protocole à l’aide des pictogrammes et des phrases H et P (gants, hotte, sources de chaleur).',
+      refs: ['37:prevoir:prot-ana-hotte', '37:prevoir:prot-ana-source', '37:prevoir:prot-ana-protocole', '37:prevoir:prot-ana-dilution', '77:plausible:prot-val-hotte', '77:plausible:prot-val-plaque', '34:prot-sapp-hotte'] },
   ],
   'stl1-synthese-environnement': [
     { id: 'cv-ua', nom: 'Utilisation atomique d’une voie de synthèse', capacite: 'Calculer l’utilisation atomique d’une synthèse à partir de l’équation, la distinguer du rendement et comparer des procédés.',

@@ -3627,5 +3627,17 @@
  "77:plausible:fds-val-vlep": "VAL895",
  "77:plausible:fds-val-evier": "VAL896",
  "36:fds-vlep": "REA320",
- "36:fds-dose": "REA321"
+ "36:fds-dose": "REA321",
+ "34:prot-sapp-hotte.0": "SAPP851",
+ "34:prot-sapp-hotte.1": "SAPP852",
+ "34:prot-sapp-gants.0": "SAPP853",
+ "34:prot-sapp-gants.1": "SAPP854",
+ "37:prevoir:prot-ana-hotte": "ANA1563",
+ "37:prevoir:prot-ana-source": "ANA1564",
+ "37:prevoir:prot-ana-dilution": "ANA1565",
+ "37:prevoir:prot-ana-secours": "ANA1566",
+ "37:prevoir:prot-ana-protocole": "ANA1567",
+ "77:plausible:prot-val-lunettes": "VAL897",
+ "77:plausible:prot-val-hotte": "VAL898",
+ "77:plausible:prot-val-plaque": "VAL899"
 }
