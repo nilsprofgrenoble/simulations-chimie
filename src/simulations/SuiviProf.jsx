@@ -477,7 +477,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
   const ongletsListe = [
     { id: 'synthese', label: 'Accueil', icone: 'home' },
-    { id: 'devoirs', label: 'Devoirs', icone: 'pin' },
+    { id: 'devoirs', label: 'Donner du travail', icone: 'pin' },
     { id: 'eleves', label: `Élèves (${eleves.length})`, icone: 'users' },
     { id: 'stats', label: 'Statistiques', icone: 'chartup' },
     { id: 'reglages', label: 'Réglages', icone: 'gear' },
