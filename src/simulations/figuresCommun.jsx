@@ -2,8 +2,15 @@
 // Outils de dessin communs aux schémas des questions en direct (voir DirectFigures.jsx et DirectFigures2.jsx)
 export const EAU = '#cfe6fb', MUR = '#334155', TXT = '#0f172a', COTE = '#c2410c', GRIS = '#64748b';
 
+// « _ » écrit un indice : V_E, A_{ei}, P_atm (le SVG n'a pas d'indice natif)
+const avecIndices = t => {
+  if (typeof t !== 'string' || !t.includes('_')) return t;
+  return t.split(/(_\{[^}]*\}|_[A-Za-zÀ-ÿ0-9]+)/).map((m, k) => m.startsWith('_')
+    ? <tspan key={k} baselineShift="sub" fontSize="0.72em">{m.replace(/^_\{?|\}$/g, '')}</tspan>
+    : m);
+};
 export function Texte({ x, y, children, anchor = 'middle', c = TXT, taille = 15, gras = false }) {
-  return <text x={x} y={y} textAnchor={anchor} fontSize={taille} fontWeight={gras ? 700 : 500} fill={c} style={{ fontFamily: 'inherit' }}>{children}</text>;
+  return <text x={x} y={y} textAnchor={anchor} fontSize={taille} fontWeight={gras ? 700 : 500} fill={c} style={{ fontFamily: 'inherit' }}>{avecIndices(children)}</text>;
 }
 // Flèche (simple ou double) : tête dessinée à la main, pour ne pas dépendre d'identifiants de marqueurs partagés
 export function Fleche({ x1, y1, x2, y2, c = COTE, double = false, l = 9 }) {
