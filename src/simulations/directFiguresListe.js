@@ -128,6 +128,23 @@ export const FIGURES_DIRECT = [
   ['axe-ph-48', 'Axe de pH : pKa = 4,8 (RCOOH/RCOO⁻), domaines « ? »'],
   ['axe-ph-glycine', 'Axe de pH : glycine, pKa₁ = 2,4 et pKa₂ = 9,8, solution à pH 6 (domaines « ? »)'],
   ['axe-ph-indic', 'Axe de pH : indicateur de pKa 6,5, solution à pH 4 (domaines « ? »)'],
+  ['isoreponses-carte', 'Carte d’isoréponses (facteurs codés) : courbes espacées à gauche, serrées en haut à droite'],
+  ['isoreponses-deux', 'Isoréponses superposées : viscosité (2 Pa·s) et brillant (60), sans zone coloriée'],
+  ['ternaire-point', 'Diagramme ternaire : point P à 30 % d’huile et 20 % d’eau (mélange actif inconnu)'],
+  ['ternaire-conjugaison', 'Diagramme ternaire : zone à deux phases, ligne de conjugaison A–M–B'],
+  ['ternaire-levier', 'Ligne de conjugaison : A 10 %, M 40 %, B 90 % d’huile (proportion de B inconnue)'],
+  ['winsor-3', 'Tube à trois phases : huile, microémulsion, phase aqueuse'],
+  ['winsor-1', 'Tube à deux phases : excès d’huile au-dessus d’une microémulsion H/E'],
+  ['hansen-dehors', 'Sphère de solubilité de Hansen : un solvant à l’extérieur'],
+  ['hansen-deux', 'Sphère de solubilité de Hansen : deux solvants S₁ et S₂ à l’extérieur'],
+  ['hansen-red', 'Sphère de Hansen : R₀ = 8,0, acétone à Ra = 9,0 (RED inconnu)'],
+  ['controle-action', 'Carte de contrôle : un point au-delà de la limite d’action'],
+  ['controle-serie', 'Carte de contrôle : sept points consécutifs au-dessus de la moyenne'],
+  ['controle-limite', 'Carte de contrôle : m = 10,00 mg·L⁻¹, limite d’action inconnue'],
+  ['gouttes-angles', 'Quatre gouttes : angles de contact 15°, 60°, 95° et 140°'],
+  ['goutte-etalee', 'Goutte qui s’étale en film : θ = 0°'],
+  ['tout-ou-rien', 'Régulation tout ou rien entre 58 et 62 °C, état du chauffage (temps non gradué)'],
+  ['carte-cosy', 'Carte 2D COSY : taches sur la diagonale et hors diagonale'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
