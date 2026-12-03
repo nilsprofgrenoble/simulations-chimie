@@ -178,8 +178,10 @@ export default {
       refs: ['34:loiv-sapp-ordre0', '36:loiv-ordre0'] },
     { id: 'cin-ordre1', nom: 'Loi d’évolution d’ordre 1', capacite: 'Établir la loi d’évolution [A] = [A]₀ e^(−k t) de la concentration d’un réactif pour une réaction d’ordre 1.',
       refs: ['37:prevoir:loiv-ana-courbe1', '77:plausible:loiv-val-conc1', '34:loiv-sapp-ordre1', '36:loiv-ordre1'] },
+    { id: 'cin-suivi', nom: 'Suivi cinétique : ordre et constante de vitesse', capacite: 'Déterminer l’ordre d’une réaction et la constante de vitesse en exploitant des données issues d’un suivi cinétique.',
+      refs: ['37:prevoir:suivc-ana-ln', '37:prevoir:suivc-ana-lambda', '37:prevoir:suivc-ana-pente', '77:plausible:suivc-val-court', '77:plausible:suivc-val-k', '34:suivc-sapp-absorbance', '34:suivc-sapp-ordre0', '36:suivc-ordre1', '36:suivc-ordre0'] },
     { id: 'cin-demi', nom: 'Temps de demi-réaction', capacite: 'Déterminer le temps de demi-réaction d’une réaction d’ordre 0 ou 1, et prévoir l’effet de la concentration initiale.',
-      refs: ['37:prevoir:loiv-ana-demi0', '77:plausible:loiv-val-demi0'] },
+      refs: ['37:prevoir:loiv-ana-demi0', '77:plausible:loiv-val-demi0', '37:prevoir:suivc-ana-demi'] },
   ],
   'tstl-pcm-radioactivite': [
     { id: 'rad-types', nom: 'Types de radioactivité et équations de désintégration', capacite: 'Définir les radioactivités α, β⁻, β⁺ et l’émission γ, et écrire l’équation d’une réaction nucléaire avec les lois de conservation du nombre de nucléons et de la charge.',

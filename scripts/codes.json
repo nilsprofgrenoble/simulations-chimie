@@ -3752,5 +3752,17 @@
  "77:plausible:capt-val-rapport": "VAL926",
  "77:plausible:capt-val-incert": "VAL927",
  "77:plausible:capt-val-niveau-ok": "VAL928",
- "36:capt-calcul": "REA324"
+ "36:capt-calcul": "REA324",
+ "34:suivc-sapp-absorbance.0": "SAPP895",
+ "34:suivc-sapp-absorbance.1": "SAPP896",
+ "34:suivc-sapp-ordre0.0": "SAPP897",
+ "34:suivc-sapp-ordre0.1": "SAPP898",
+ "37:prevoir:suivc-ana-ln": "ANA1609",
+ "37:prevoir:suivc-ana-demi": "ANA1610",
+ "37:prevoir:suivc-ana-lambda": "ANA1611",
+ "37:prevoir:suivc-ana-pente": "ANA1612",
+ "77:plausible:suivc-val-court": "VAL929",
+ "77:plausible:suivc-val-k": "VAL930",
+ "36:suivc-ordre1": "REA325",
+ "36:suivc-ordre0": "REA326"
 }
