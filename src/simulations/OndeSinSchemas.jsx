@@ -24,7 +24,7 @@ export function graduations(max, px, gap = 46) {
   return { maj, sous, dec };
 }
 
-const ZONE = { H: 176, y0: 86, ya: 150 };
+const ZONE = { H: 198, y0: 86, ya: 150 };
 // panneau tracé : axes, grille et courbe fournis par `courbe` ; abscisse 0..xMax (unité u), ordonnée ±Smax
 function Panneau({ W, xMax, Smax, k, titreAbs, children, aria, svgRef, onMove }) {
   const x0 = 54, x1 = W - 14, X = v => x0 + v / xMax * (x1 - x0), G = graduations(xMax, x1 - x0, W < 500 ? 52 : 46);
@@ -37,7 +37,7 @@ function Panneau({ W, xMax, Smax, k, titreAbs, children, aria, svgRef, onMove })
       <line x1={x0} x2={x0} y1="22" y2={ZONE.ya} stroke={C.gris} strokeWidth="1.4"/>
       {[Smax, 0, -Smax].map(v => <g key={v}><line x1={x0 - 4} x2={x0} y1={ZONE.y0 - k * v} y2={ZONE.y0 - k * v} stroke={C.gris}/><text x={x0 - 7} y={ZONE.y0 - k * v + 4} textAnchor="end" fontSize="12" fill={C.gris}>{v > 0 ? '+' : v < 0 ? '−' : ''}{fr(Math.abs(v), Smax % 1 ? 1 : 0)}</text></g>)}
       <text x="4" y="15" fontSize="12.5" fontWeight="700" fill={C.gris}>s (cm)</text>
-      <text x="4" y={ZONE.ya + 4} fontSize="12.5" fontWeight="700" fill={C.gris}>{titreAbs}</text>
+      <text x={(x0 + x1) / 2} y={ZONE.ya + 40} textAnchor="middle" fontSize="13" fontWeight="700" fill={C.gris}>{titreAbs}</text>
       {children({ X, x0, x1 })}
     </svg>);
 }
