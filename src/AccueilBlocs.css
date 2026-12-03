@@ -122,7 +122,19 @@
 .ab-cap .ab-fixe { display: none; }
 .ab-pill-clair { background: #fff4de; color: #8a4b00; }
 @media (prefers-reduced-motion: reduce) { .ab-cap .ab-anim { display: none; } .ab-cap .ab-fixe { display: block; } }
-@media (max-width: 900px) { .ab-pieces { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .ab-pieces { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; position: relative; }
+  .ab-pieces::-webkit-scrollbar { display: none; }
+  .ab-pieces > .ab-piece { flex: 0 0 88%; box-sizing: border-box; scroll-snap-align: start; border-radius: 22px; padding: 18px; }
+}
+.ab-points { display: none; }
+@media (max-width: 640px) {
+  .ab-points { display: flex; justify-content: center; gap: 4px; margin: 4px 0 8px; }
+  .ab-point { all: unset; cursor: pointer; box-sizing: border-box; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; }
+  .ab-point::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #b9c7d8; transition: width .15s ease, background .15s ease; }
+  .ab-point[aria-current="true"]::before { width: 26px; border-radius: 6px; background: #0b4f94; }
+  .ab-point:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 1px; }
+}
 
 .ab-lead-prof { margin: 12px 0 0; font: 600 15.5px/1.5 Inter, system-ui, sans-serif; color: #3d4d63; max-width: 46ch; }
 
