@@ -123,6 +123,11 @@ export const FIGURES_DIRECT = [
   ['spectre-ir-cetone', 'Spectre infrarouge : bande fine vers 1715, pas de bande large au-dessus de 3000'],
   ['chrono-v2-v4', 'Chronophotographie courbe M₀ à M₆ : vecteurs v₂ et v₄'],
   ['chrono-echelle', 'Chronophotographie : 3,0 cm entre positions, Δt = 0,040 s, échelle 1 cm ↔ 10 cm'],
+  ['axe-ph-nh4', 'Axe de pH : pKa = 9,2 (NH₄⁺/NH₃), solution à pH 7 (domaines « ? »)'],
+  ['axe-ph-48-7', 'Axe de pH : pKa = 4,8, solution à pH 7 (domaines « ? »)'],
+  ['axe-ph-48', 'Axe de pH : pKa = 4,8 (RCOOH/RCOO⁻), domaines « ? »'],
+  ['axe-ph-glycine', 'Axe de pH : glycine, pKa₁ = 2,4 et pKa₂ = 9,8, solution à pH 6 (domaines « ? »)'],
+  ['axe-ph-indic', 'Axe de pH : indicateur de pKa 6,5, solution à pH 4 (domaines « ? »)'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
