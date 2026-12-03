@@ -307,6 +307,7 @@ const SimulationProtocole = paresseux(() => import("./simulations/Protocole"), "
 const SimulationDechets = paresseux(() => import("./simulations/Dechets"), "SimulationDechets");
 const SimulationProcede = paresseux(() => import("./simulations/Procede"), "SimulationProcede");
 const SimulationExtractionSolv = paresseux(() => import("./simulations/ExtractionSolv"), "SimulationExtractionSolv");
+const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
 const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");
@@ -818,6 +819,7 @@ const SIMULATIONS = [
   { id:363, label:"Que faire d’un déchet ?", niveau:"1STL", icon:"♻️", color:"#15803d", component: SimulationDechets },
   { id:364, label:"Quel procédé choisir ?", niveau:"1STL", icon:"⚖️", color:"#0f766e", component: SimulationProcede },
   { id:365, label:"Extraire une espèce : quel solvant ?", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationExtractionSolv },
+  { id:366, label:"Distiller : le principe de la distillation simple", niveau:"1STL", icon:"🧪", color:"#7e22ce", component: SimulationDistSimple },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
