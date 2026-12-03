@@ -9,6 +9,7 @@ import { DESSINS_3 } from './DirectFigures3';
 import { DESSINS_4 } from './DirectFigures4';
 import { DESSINS_5 } from './DirectFigures5';
 import { DESSINS_6 } from './DirectFigures6';
+import { DESSINS_7 } from './DirectFigures7';
 function Venturi() {
   return (
     <Cadre hauteur={230} titre="Tube de Venturi horizontal : conduite large, rétrécissement (col), puis élargissement. Points 1 (entrée), 2 (col) et 3 (sortie). L’eau circule de gauche à droite.">
@@ -364,7 +365,7 @@ function SpectreRmnEster() {
     </Cadre>);
 }
 
-const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster, ...DESSINS_2, ...DESSINS_3, ...DESSINS_4, ...DESSINS_5, ...DESSINS_6 };
+const DESSINS = { venturi: Venturi, conservation: Conservation, cuve: Cuve, vases: Vases, 'conduite-verticale': ConduiteVerticale, 'pompe-reservoirs': PompeReservoirs, vanne: Vanne, 'paroi-couches': ParoiCouches, 'echangeur-profils': EchangeurProfils, 'pac-schema': PacSchema, 'diagramme-binaire': DiagrammeBinaire, 'circuit-derivation': CircuitDerivation, 'circuit-serie': CircuitSerie, 'livre-table': LivreTable, 'lentille-objet': LentilleObjet, 'chrono-positions': ChronoPositions, 'refraction-angles': RefractionAngles, 'signal-sonore': SignalSonore, 'histogramme-mesures': HistogrammeMesures, 'titrage-conductimetrique': TitrageConductimetrique, 'titrage-ph': TitragePh, 'courbe-decroissance': CourbeDecroissance, 'spectre-ir': SpectreIR, 'charge-rc': ChargeRC, 'profil-deux-voies': ProfilDeuxVoies, 'spectre-rmn-ester': SpectreRmnEster, ...DESSINS_2, ...DESSINS_3, ...DESSINS_4, ...DESSINS_5, ...DESSINS_6, ...DESSINS_7 };
 
 // Schéma d'une question : rien si la clé est inconnue (ancienne question, autre version du site)
 // hauteurMax : plafond de hauteur du dessin (écran de projection : le schéma, l'énoncé et la ligne « ont répondu » doivent tenir ensemble)

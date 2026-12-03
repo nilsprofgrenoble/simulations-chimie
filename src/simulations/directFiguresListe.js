@@ -161,6 +161,17 @@ export const FIGURES_DIRECT = [
   ['boussoles-aimant', 'Aimant droit et trois boussoles orientées'],
   ['circuit-led', 'Sortie 5,0 V, résistance R inconnue, LED 2,0 V, I = 10 mA'],
   ['signal-pwm', 'Tension rectangulaire 0/5,0 V, 40 % de la période (moyenne inconnue)'],
+  ['circuit-serie-amperemetres', 'Circuit série : générateur, lampes L₁ et L₂, ampèremètres A₁, A₂, A₃ (valeurs inconnues)'],
+  ['circuit-derivation-tensions', 'Générateur 6,0 V, deux lampes en dérivation (U₁ et U₂ inconnues)'],
+  ['voltmetre-a-brancher', 'Circuit générateur + lampe (bornes P et Q) et voltmètre non branché'],
+  ['oeil-reduit', 'Œil réduit : arbre de 10 m à 50 m, rétine à 17 mm (image inconnue)'],
+  ['ampoule-decanter', 'Ampoule à décanter : deux phases non colorées, masses volumiques'],
+  ['cram-legende', 'Représentation de Cram : traits pleins, coin plein, pointillés'],
+  ['ccm-alcool-ester', 'CCM sur silice : dépôts d’un alcool et de son ester, taches « ? »'],
+  ['ccm-polaire', 'CCM sur silice : espèce polaire et peu polaire, taches « ? »'],
+  ['test-flamme', 'Allumette approchée d’un tube de gaz inconnu : « pop »'],
+  ['test-eau-chaux', 'Gaz inconnu qui barbote dans l’eau de chaux'],
+  ['etats-matiere', 'Solide, liquide, gaz : six changements d’état notés « ? »'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
