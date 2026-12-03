@@ -44,11 +44,13 @@ export function CarteDefis({ defis, onParcours, naviguer }) {
         <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours · {palier.nom}</div>
         <div style={{ fontSize: 15.5, fontWeight: 800, color: KIT.txt, margin: '2px 0' }}>Prochain défi : {suivant.titre}</div>
         <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.5 }}><b>Marche à suivre :</b> {suivant.aide}</div>
-        {naviguer && ESSAI_DEFI[suivant.cle] && <div style={{ fontSize: 12.5, color: GRIS, marginTop: 4 }}>L’essai n’enregistre rien : le défi se coche quand vous le faites dans votre classe.</div>}
         {av.suivant && !av.parBonus && <div style={{ fontSize: 12.5, color: GRIS, marginTop: 4 }}>★ {av.fait} · encore {av.manque} pour « {av.suivant.nom} »</div>}
       </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        {naviguer && ESSAI_DEFI[suivant.cle] && <button type="button" data-defi-essai onClick={() => naviguer(ESSAI_DEFI[suivant.cle])} style={styleBouton(true, ACCENT)}>Voir comment ça marche</button>}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-start' }}>
+        {naviguer && ESSAI_DEFI[suivant.cle] && <div style={{ display: 'grid', gap: 5, justifyItems: 'start', maxWidth: 230 }}>
+          <button type="button" data-defi-essai onClick={() => naviguer(ESSAI_DEFI[suivant.cle])} style={styleBouton(true, ACCENT)}>Voir comment ça marche</button>
+          <span style={{ fontSize: 12.5, color: GRIS, lineHeight: 1.4 }}>C’est un essai : rien n’est enregistré. Le défi se coche quand vous le faites dans votre classe.</span>
+        </div>}
         <button type="button" data-defi-parcours onClick={onParcours} style={styleBouton(false, ACCENT)}>Tous les défis</button>
         <button type="button" data-defi-masquer onClick={() => { ecrire('defis-carte-masquee', '1'); setMasquee(true); }} style={{ background: 'none', border: 0, padding: '4px 2px', color: GRIS, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Masquer</button>
       </div>

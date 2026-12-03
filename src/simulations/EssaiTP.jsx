@@ -179,8 +179,7 @@ function AccueilTP({ onCommencer, autre }) {
   return (
     <section data-accueil-essai-tp style={{ display: 'grid', gap: 18, padding: 'clamp(16px, 3vw, 28px)', background: 'linear-gradient(160deg, #f3e8ff 0%, #f8fafc 60%)', border: `1px solid ${KIT.bord}`, borderRadius: 22 }}>
       <div>
-        <h2 style={{ ...titreStyle, fontSize: 'clamp(22px, 3.2vw, 30px)' }}>Un TP à rendre, du tableur au compte rendu</h2>
-        <p style={{ margin: '8px 0 0', fontSize: 16, color: KIT.txt, lineHeight: 1.55, maxWidth: 700 }}>Vous êtes le professeur d’une classe imaginaire de {NB_ELEVES_ESSAI_TP} élèves, qui ont titré un vinaigre en TP. Vous publiez le TP, vous jouez l’élève {N} qui ajoute sa courbe à son compte rendu et le rend, puis vous corrigez sa copie. Trois minutes, rien n’est enregistré.</p>
+        <p style={{ margin: 0, fontSize: 16.5, color: KIT.txt, lineHeight: 1.6, maxWidth: 720 }}><b>Découvrir comment donner un TP à rendre : du tableur de l’élève au compte rendu corrigé.</b> Vous êtes le professeur d’une classe imaginaire de {NB_ELEVES_ESSAI_TP} élèves, qui ont titré un vinaigre en TP. Vous publiez le TP, vous jouez l’élève {N} qui ajoute sa courbe à son compte rendu et le rend, puis vous corrigez sa copie. Trois minutes, rien n’est enregistré.</p>
       </div>
       <EtapesIllustrees numerotees etapes={[
         { icone: 'file', titre: 'Vous publiez le TP', texte: 'Un tableur pour les mesures et un compte rendu à compléter : chaque élève reçoit sa copie.' },
@@ -317,7 +316,7 @@ function SceneTP({ onFin }) {
   const consignes = {
     donner: { texte: <>Le TP est prêt : la consigne, la date limite, et deux documents en {g('Une copie par élève')} : le tableur des mesures et le compte rendu à compléter. Cliquez sur {g('Publier pour les élèves')} en bas de la fiche.</> },
     publie: { texte: <>Publié : chaque élève a reçu le TP et ses propres copies. À vous de jouer l’élève {N} : sur son ordinateur, cliquez sur {g('Commencer mon TP')}.</> },
-    tableur: { texte: <>L’élève {N} a saisi ses mesures pendant la séance et tracé sa courbe. Cliquez sur {g('＋ Au compte rendu')}. Sur votre écran, sa ligne est déjà passée à {g('En cours')}.</> },
+    tableur: { texte: <>L’élève {N} a saisi ses mesures et tracé sa courbe dans le tableur. Son compte rendu (onglet {g('2 Compte rendu')}) est encore vide : aucune courbe. Pour l’y ajouter, restez sur l’onglet {g('1 Mes mesures')} et cliquez sur {g('＋ Au compte rendu')}. Sur votre écran, sa ligne est passée à {g('En cours')}.</> },
     tiroir: { texte: <>La courbe s’est rangée toute seule dans la partie {g('Exploitation')} de son compte rendu, et reste liée à ses mesures. Cliquez sur {g('Rédiger')}.</> },
     cr: { texte: <>Il a écrit ses phrases autour de la courbe. Cliquez sur {g('Rendre mon TP')}.</> },
     rendu: { texte: <>C’est rendu : sur votre écran, l’élève {N} est passé à {g('Rendu')}, et sa copie ne peut plus être modifiée. Les autres élèves finissent le leur…</>, action: { lib: <>Le lendemain soir <Pic n="next" /></>, fn: lendemain } },

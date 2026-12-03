@@ -2,7 +2,8 @@ import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
 import { useSession } from "../serveur";
-import { NIVEAUX_CHAPITRES, chapitresDuNiveau, chapitreDe } from "../chapitres";
+import { CHAPITRES, chapitreDe } from "../chapitres";
+import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { suiviClasse, defisDeSim } from "../devoirs";
 import { catalogueDevoirs } from "./catalogue";
 import { DevoirsProf } from "./DevoirsProf";
@@ -46,22 +47,20 @@ function useLargeur(ref) {
 
 // ── Accueil ────────────────────────────────────────────────────────────────
 function ChoixChapitre({ valeur, onChoisir, items }) {
-  return (
-    <select value={valeur} onChange={e => onChoisir(e.target.value)} aria-label="Votre chapitre" data-choix-chapitre-devoirs
-      style={{ padding: '11px 12px', fontSize: 16, borderRadius: 12, border: `1px solid ${KIT.bord}`, background: '#fff', maxWidth: '100%' }}>
-      {NIVEAUX_CHAPITRES.map(n => {
-        const chaps = chapitresDuNiveau(n.key).filter(c => activitesEssai(c.id, items).length === 3);
-        return chaps.length ? <optgroup key={n.key} label={n.label}>{chaps.map(c => <option key={c.id} value={c.id}>{sansPicto(c.label)}</option>)}</optgroup> : null;
-      })}
-    </select>);
+  // même sélecteur (niveau → rubrique → chapitre, avec recherche) que l'essai des questions en direct ; seuls les chapitres qui ont 3 activités sont proposés
+  const pseudoBanque = useMemo(() => {
+    const o = {};
+    for (const c of CHAPITRES) if (activitesEssai(c.id, items).length === 3) o[c.id] = { niveau: c.niveau, rubrique: c.rubrique, titre: sansPicto(c.label), themes: [], questions: [1, 2, 3] };
+    return o;
+  }, [items]);
+  return <ChoixChapitreBanque banque={pseudoBanque} valeur={valeur} onChoisir={onChoisir} sansNombres />;
 }
 
 function AccueilDevoirs({ choix, onCommencer, autre }) {
   return (
     <section data-accueil-essai-devoirs style={{ display: 'grid', gap: 18, padding: 'clamp(16px, 3vw, 28px)', background: 'linear-gradient(160deg, #eaf2fb 0%, #f8fafc 60%)', border: `1px solid ${KIT.bord}`, borderRadius: 22 }}>
       <div>
-        <h2 style={{ ...titreStyle, fontSize: 'clamp(22px, 3.2vw, 30px)' }}>Donner un devoir, voir qui l’a fait</h2>
-        <p style={{ margin: '8px 0 0', fontSize: 16, color: KIT.txt, lineHeight: 1.55, maxWidth: 680 }}>Vous êtes le professeur d’une classe imaginaire de {NB_ELEVES_ESSAI_DEVOIRS} élèves. Vous donnez un devoir sur votre chapitre, vous voyez qui l’a fait, puis vous relancez ceux qui ont eu du mal. Deux minutes, rien n’est enregistré.</p>
+        <p style={{ margin: 0, fontSize: 16.5, color: KIT.txt, lineHeight: 1.6, maxWidth: 700 }}><b>Découvrir comment donner un devoir à une classe et voir qui l’a fait.</b> Vous êtes le professeur d’une classe imaginaire de {NB_ELEVES_ESSAI_DEVOIRS} élèves. Vous donnez un devoir sur votre chapitre, vous voyez qui l’a fait, puis vous relancez ceux qui ont eu du mal. Deux minutes, rien n’est enregistré.</p>
       </div>
       <EtapesIllustrees numerotees etapes={[
         { icone: 'pin', titre: 'Vous donnez le devoir', texte: 'Une simulation et des exercices, avec une date limite.' },
