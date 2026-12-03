@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./porModele";
 import { SceneModul, SceneSpectre } from "./PorScene";
@@ -95,16 +95,16 @@ export function SimulationPor() {
       tache: { type: 'qcm', q: 'Dans une modulation d’amplitude, quelle grandeur de la porteuse suit le message ?', options: ['sa fréquence', 'son amplitude', 'sa phase initiale', 'sa durée'], bonne: 1,
         expl: 'C’est l’amplitude de la porteuse qui varie : son enveloppe a la même forme que le message. La fréquence de la porteuse reste constante.', indice: 'Regardez l’enveloppe en pointillés sur le signal modulé.' } },
     { id: 'periode', titre: 'La période de la porteuse',
-      texte: <>Une porteuse a la fréquence <strong>f<sub>p</sub> = 900 kHz</strong>. Sa période est <strong>T = frac(1|f)</strong>.</>,
+      texte: <>Une porteuse a la fréquence <strong>f<sub>p</sub> = 900 kHz</strong>. Sa période est <strong>T = {avecIndices('frac(1|f)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la période de la porteuse, en µs ? (3 chiffres significatifs)', unite: 'µs', vrai: T1, tol: 0.02, affiche: v => nbs(v, 2), cs: 3, carnet: false,
         calcul: () => ['T = frac(1|f), avec f = 900 × 10³ Hz.', `T = frac(1|900 × 10³) = ${nbs(T1, 2)} × 10⁻⁶ s = ${nbs(T1, 2)} µs.`],
-        pieges: [[1 / 900, 'Vous avez divisé 1 par 900 sans convertir les kilohertz en hertz : 900 kHz = 900 × 10³ Hz.'], [T1 / 1000, 'Il y a une erreur de puissance de 10 : 1 / (900 × 10³) = 1,11 × 10⁻⁶ s = 1,11 µs.']],
+        pieges: [[1 / 900, 'Vous avez divisé 1 par 900 sans convertir les kilohertz en hertz : 900 kHz = 900 × 10³ Hz.'], [T1 / 1000, 'Il y a une erreur de puissance de 10 : frac(1|900 × 10³) = 1,11 × 10⁻⁶ s = 1,11 µs.']],
         expl: `T = frac(1|900 × 10³) = ${nbs(T1, 2)} µs.`, indice: 'Convertissez les kilohertz en hertz, puis prenez l’inverse, et passez des secondes aux microsecondes.' } },
     { id: 'rapport', titre: 'Porteuse et message : un rapport de fréquences',
       texte: <>Le message a ici la fréquence maximale <strong>f<sub>m</sub> = 3,0 kHz</strong>. Pour que l’enveloppe soit bien définie, la porteuse doit être <strong>très grande devant le message</strong> (sur le dessin, le rapport est réduit à 16 pour rester lisible).</>,
       tache: { type: 'num', q: 'Combien de périodes de la porteuse (900 kHz) contient une période du message (3,0 kHz) ? (2 chiffres significatifs)', unite: '', vrai: RAP, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['Rapport = frac(f(p)|f(m)) = frac(900|3,0).', `Rapport = ${nbs(RAP, 0)}.`],
-        pieges: [[1 / RAP, 'Vous avez calculé f(m) / f(p) : il y a bien plus de périodes de porteuse que de période de message.']],
+        pieges: [[1 / RAP, 'Vous avez calculé frac(f(m)|f(p)) : il y a bien plus de périodes de porteuse que de période de message.']],
         expl: `frac(900|3,0) = ${nbs(RAP, 0)} périodes de porteuse pendant une période du message.`, indice: 'Divisez la fréquence de la porteuse par celle du message, dans la même unité.' } },
     { id: 'stations', titre: 'Plusieurs stations à la fois',
       retenirTitre: 'À retenir : porteuse et modulation', retenir: <><SvgPorteuseCarte/><ul style={ULS}>
@@ -114,44 +114,44 @@ export function SimulationPor() {
       tache: { type: 'qcm', q: 'Quelle fonction doit réaliser le récepteur pour isoler une station ?', options: ['un filtre passe-bas, qui ne garde que les basses fréquences', 'un filtre passe-bande, centré sur la porteuse choisie', 'un filtre passe-haut, qui ne garde que les hautes fréquences', 'un amplificateur, qui amplifie toutes les stations'], bonne: 1,
         expl: 'Il faut ne garder qu’une bande étroite de fréquences autour de la porteuse voulue : c’est un filtre passe-bande. Un passe-bas ou un passe-haut laisserait passer plusieurs stations.', indice: 'On veut garder des fréquences proches de f₀, et rejeter celles qui sont plus basses et plus hautes.' } },
     { id: 'f0', titre: 'La fréquence d’accord',
-      texte: <>Le circuit RLC série est <strong>accordé</strong> sur la fréquence <strong>f₀ = frac(1|2π √(LC))</strong>. Un récepteur utilise une bobine <strong>L = 220 µH</strong> et un condensateur <strong>C = 150 pF</strong> (1 pF = 10⁻¹² F).</>,
+      texte: <>Le circuit RLC série est <strong>accordé</strong> sur la fréquence <strong>f₀ = {avecIndices('frac(1|2π √(LC))')}</strong>. Un récepteur utilise une bobine <strong>L = 220 µH</strong> et un condensateur <strong>C = 150 pF</strong> (1 pF = 10⁻¹² F).</>,
       tache: { type: 'num', q: 'Quelle est la fréquence d’accord f₀, en kHz ? (3 chiffres significatifs)', unite: 'kHz', vrai: F0, tol: 0.02, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['f₀ = frac(1|2π √(LC)) avec L = 220 × 10⁻⁶ H et C = 150 × 10⁻¹² F.', `f₀ = ${nbs(F0 * 1e3, 0)} Hz = ${nbs(F0, 0)} kHz.`],
-        pieges: [[F0 * 2 * Math.PI, 'Vous avez oublié de diviser par 2π : 1 / √(LC) est une pulsation (rad/s), pas une fréquence.'], [F0 * 1e3, 'C’est la valeur en Hz : on demande des kHz (÷ 1 000).']],
+        pieges: [[F0 * 2 * Math.PI, 'Vous avez oublié de diviser par 2π : frac(1|√(LC)) est une pulsation (rad/s), pas une fréquence.'], [F0 * 1e3, 'C’est la valeur en Hz : on demande des kHz (÷ 1 000).']],
         expl: `f₀ = frac(1|2π √(220 × 10⁻⁶ × 150 × 10⁻¹²)) = ${nbs(F0, 0)} kHz.`, indice: 'Convertissez L en H et C en F, calculez √(LC), multipliez par 2π, puis prenez l’inverse.' } },
     { id: 'capa', titre: 'Accorder sur une station',
-      texte: <>On garde L = 220 µH et on veut recevoir une station à <strong>1,00 MHz</strong>. On isole C : <strong>C = frac(1|4π² f² L)</strong>. <strong>Déplacez le repère</strong> à 1 000 kHz pour voir le filtre se centrer sur la station.</>,
+      texte: <>On garde L = 220 µH et on veut recevoir une station à <strong>1,00 MHz</strong>. On isole C : <strong>C = {avecIndices('frac(1|4π² f² L)')}</strong>. <strong>Déplacez le repère</strong> à 1 000 kHz pour voir le filtre se centrer sur la station.</>,
       tache: { type: 'num', q: 'Quelle capacité faut-il régler, en pF ? (3 chiffres significatifs)', unite: 'pF', vrai: CAP, tol: 0.03, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['C = frac(1|4π² f² L) avec f = 1,00 × 10⁶ Hz et L = 220 × 10⁻⁶ H.', `C = ${nbs(CAP, 0)} × 10⁻¹² F = ${nbs(CAP, 0)} pF.`],
-        pieges: [[CAP / (2 * Math.PI), 'Il manque un facteur 2π : C = 1 / (4π² f² L), avec le carré de 2π.'], [CAP * 1e3, 'Vérifiez l’unité : C en farads vaut environ 10⁻¹⁰, soit un peu plus de 100 pF.']],
+        pieges: [[CAP / (2 * Math.PI), 'Il manque un facteur 2π : C = frac(1|4π² f² L), avec le carré de 2π.'], [CAP * 1e3, 'Vérifiez l’unité : C en farads vaut environ 10⁻¹⁰, soit un peu plus de 100 pF.']],
         expl: `C = frac(1|4π² × (1,00 × 10⁶)² × 220 × 10⁻⁶) = ${nbs(CAP, 0)} pF.`, indice: 'Élevez f au carré, multipliez par 4π² et par L, puis prenez l’inverse.' } },
     { id: 'Q', titre: 'Le facteur de qualité',
-      texte: <>Le <strong>facteur de qualité</strong> du circuit série vaut <strong>Q = frac(1|R) √(frac(L|C))</strong>. Avec L = 220 µH, C = 150 pF et un résistor de <strong>R = 12 Ω</strong>, la courbe violette a un pic plus ou moins étroit.</>,
+      texte: <>Le <strong>facteur de qualité</strong> du circuit série vaut <strong>{avecIndices('Q = frac(1|R) sqrt(frac(L|C))')}</strong>. Avec L = 220 µH, C = 150 pF et un résistor de <strong>R = 12 Ω</strong>, la courbe violette a un pic plus ou moins étroit.</>,
       tache: { type: 'num', q: 'Quel est le facteur de qualité Q ? (3 chiffres significatifs)', unite: '', vrai: QQ, tol: 0.03, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['Q = frac(1|R) √(frac(L|C)) avec L = 220 × 10⁻⁶ H et C = 150 × 10⁻¹² F.', `Q = frac(1|12) × √(frac(220 × 10⁻⁶|150 × 10⁻¹²)) = ${nbs(QQ, 0)}.`],
-        pieges: [[QQ * 12, 'Vous avez oublié de diviser par R.'], [(220e-6 / 150e-12) / 12, 'Il manque la racine carrée de L / C.']],
-        expl: `Q = frac(1|12) √(frac(220 × 10⁻⁶|150 × 10⁻¹²)) = ${nbs(QQ, 0)}.`, indice: 'Calculez L / C (en H et F), prenez la racine carrée, puis divisez par R.' } },
+        pieges: [[QQ * 12, 'Vous avez oublié de diviser par R.'], [(220e-6 / 150e-12) / 12, 'Il manque la racine carrée de frac(L|C).']],
+        expl: `Q = frac(1|12) √(frac(220 × 10⁻⁶|150 × 10⁻¹²)) = ${nbs(QQ, 0)}.`, indice: 'Calculez frac(L|C) (en H et F), prenez la racine carrée, puis divisez par R.' } },
     { id: 'bande', titre: 'La bande passante',
-      texte: <>La <strong>bande passante à −3 dB</strong> est la largeur de la plage de fréquences bien reçues : <strong>Δf = frac(f₀|Q)</strong>. Pour le circuit précédent (f₀ = {nbs(F0, 0)} kHz, Q = {nbs(QQ, 0)}), un Q plus grand donnerait une bande plus étroite et un meilleur tri des stations.</>,
+      texte: <>La <strong>bande passante à −3 dB</strong> est la largeur de la plage de fréquences bien reçues : <strong>Δf = {avecIndices('frac(f₀|Q)')}</strong>. Pour le circuit précédent (f₀ = {nbs(F0, 0)} kHz, Q = {nbs(QQ, 0)}), un Q plus grand donnerait une bande plus étroite et un meilleur tri des stations.</>,
       tache: { type: 'num', q: 'Quelle est la bande passante Δf, en kHz ? (2 chiffres significatifs)', unite: 'kHz', vrai: DF, tol: 0.04, affiche: v => nbs(v, 1), cs: 2, carnet: false,
         calcul: () => ['Δf = frac(f₀|Q).', `Δf = frac(${nbs(F0, 0)}|${nbs(QQ, 0)}) = ${nbs(DF, 1)} kHz.`],
         pieges: [[F0 * QQ, 'Vous avez multiplié f₀ par Q : la bande passante est f₀ divisée par Q.'], [DF * 1000, 'C’est la valeur en Hz : on demande des kHz.']],
         expl: `Δf = frac(${nbs(F0, 0)}|${nbs(QQ, 0)}) = ${nbs(DF, 1)} kHz.`, indice: 'Gardez f₀ en kHz et divisez par Q : le résultat est en kHz.' } },
     { id: 'voisine', titre: 'Rejeter la station voisine',
       retenirTitre: 'À retenir : circuit accordé', retenir: <><SvgSelectionCarte/><ul style={ULS}>
-        <li>Un circuit RLC série accordé est un <strong>filtre passe-bande</strong> : f₀ = 1 / (2π √(LC)), Δf = f₀ / Q.</li>
+        <li>Un circuit RLC série accordé est un <strong>filtre passe-bande</strong> : f₀ = {avecIndices('frac(1|2π √(LC))')}, Δf = {avecIndices('frac(f₀|Q)')}.</li>
         <li>Plus Q est grand, plus le filtre est <strong>sélectif</strong> : les stations voisines sont mieux atténuées.</li></ul></>,
-      texte: <>Un autre circuit est accordé sur <strong>f₀ = 900 kHz</strong> avec <strong>Q = 100</strong>. Une station voisine émet à <strong>909 kHz</strong> (repère « voisine »). Le rapport des amplitudes en sortie est <strong>H = frac(1|√(1 + Q² x²))</strong>, avec <strong>x = frac(f|f₀) − frac(f₀|f)</strong>.</>,
+      texte: <>Un autre circuit est accordé sur <strong>f₀ = 900 kHz</strong> avec <strong>Q = 100</strong>. Une station voisine émet à <strong>909 kHz</strong> (repère « voisine »). Le rapport des amplitudes en sortie est <strong>H = {avecIndices('frac(1|√(1 + Q² x²))')}</strong>, avec <strong>x = {avecIndices('frac(f|f₀)')} − {avecIndices('frac(f₀|f)')}</strong>.</>,
       tache: { type: 'num', q: 'Quel est le rapport H entre l’amplitude de la station voisine et celle de la station reçue ? (2 chiffres significatifs)', unite: '', vrai: HV, tol: 0.05, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['x = frac(909|900) − frac(900|909) = 1,0100 − 0,99010 = 0,0199 ; H = frac(1|√(1 + Q² x²)).', `H = frac(1|√(1 + (100 × 0,0199)²)) = ${nbs(HV, 2)}.`],
-        pieges: [[1 / (1 + 100 * 100 * 0.0199 * 0.0199), 'Il manque la racine carrée au dénominateur.'], [Math.abs(1 / (100 * 0.0199)), 'Vous avez oublié le « 1 + » : H = 1 / √(1 + Q² x²).']],
+        pieges: [[1 / (1 + 100 * 100 * 0.0199 * 0.0199), 'Il manque la racine carrée au dénominateur.'], [Math.abs(1 / (100 * 0.0199)), 'Vous avez oublié le « 1 + » : H = frac(1|√(1 + Q² x²)).']],
         expl: `H = frac(1|√(1 + (100 × 0,0199)²)) = ${nbs(HV, 2)} : la voisine est atténuée, mais encore à ${nbs(HV * 100, 0)} % de l’amplitude.`, indice: 'Calculez d’abord x avec cinq décimales, puis Q x, puis le dénominateur.' } },
     { id: 'compromis', titre: 'Jusqu’où augmenter Q ?',
-      texte: <>La bande passante doit rester <strong>au moins aussi large que le signal modulé</strong> (2 f<sub>m</sub>) : sinon les extrémités du message sont coupées et le son est déformé. Station à <strong>f₀ = 900 kHz</strong>, message jusqu’à <strong>f<sub>m</sub> = 3,0 kHz</strong> : <strong>Δf = f₀ / Q ≥ 2 f<sub>m</sub></strong>.</>,
+      texte: <>La bande passante doit rester <strong>au moins aussi large que le signal modulé</strong> (2 f<sub>m</sub>) : sinon les extrémités du message sont coupées et le son est déformé. Station à <strong>f₀ = 900 kHz</strong>, message jusqu’à <strong>f<sub>m</sub> = 3,0 kHz</strong> : <strong>Δf = {avecIndices('frac(f₀|Q)')} ≥ 2 f<sub>m</sub></strong>.</>,
       tache: { type: 'num', q: 'Quelle valeur maximale de Q convient ? (2 chiffres significatifs)', unite: '', vrai: QM, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['Δf = frac(f₀|Q) ≥ 2 f(m) ; Q ≤ frac(f₀|2 f(m)).', `Q ≤ frac(900|2 × 3,0) = ${nbs(QM, 0)}.`],
         pieges: [[900 / 3, 'Vous avez oublié que le signal occupe 2 f(m) : la bande doit couvrir f(p) ± f(m).'], [QM * 2, 'Vous avez pris 4 f(m) : la largeur est 2 f(m).']],
-        expl: `Δf ≥ 2 × 3,0 = 6,0 kHz, donc Q ≤ frac(900|6,0) = ${nbs(QM, 0)}.`, indice: 'La plus petite bande acceptable vaut 2 f(m) : isolez Q dans f₀ / Q = 2 f(m).' } },
+        expl: `Δf ≥ 2 × 3,0 = 6,0 kHz, donc Q ≤ frac(900|6,0) = ${nbs(QM, 0)}.`, indice: 'La plus petite bande acceptable vaut 2 f(m) : isolez Q dans frac(f₀|Q) = 2 f(m).' } },
     { id: 'fin', titre: 'Le bilan',
       texte: <>Vous savez dire pourquoi on utilise une porteuse modulée, régler un circuit accordé (f₀, Q, Δf), et choisir Q pour séparer les stations sans déformer le message. Suite : la fibre optique. Explorez ou relevez les défis.</>,
       tache: null },
@@ -189,10 +189,10 @@ export function SimulationPor() {
         <div style={{ ...lbl, marginBottom: 8 }}>Un récepteur contient une bobine de <strong>{nbs(d.L * 1e6, 0)}{NB}µH</strong>. On veut recevoir la station qui émet à <strong>{d.fs}{NB}kHz</strong>. Quelle <strong>capacité</strong> faut-il régler sur le condensateur, en picofarads ?</div>
         <div ref={racineD}><StyleAnim/><SceneSpectre f0={d.fs} Q={80} stations={[{ nom: 'X', f: d.fs }, ...M.STATIONS.filter(s => Math.abs(s.f - d.fs) > 120)]} t={lecD.t} etroit={etroitD} onTune={null} montreF0={false} montreCourbe={false} aria={`Des stations de fréquences différentes, dont la station X à ${d.fs} kilohertz.`}/></div>
         {champ('capacité', 'pF')}
-        <IndiceDefi cache={false}>À l’accord, f₀ = f de la station : C = 1 / (4π² f² L). Convertissez f en Hz et L en H, puis C (en F) en pF.</IndiceDefi>
+        <IndiceDefi cache={false}>À l’accord, f₀ = f de la station : C = {avecIndices('frac(1|4π² f² L)')}. Convertissez f en Hz et L en H, puis C (en F) en pF.</IndiceDefi>
         {boutonsDefi(verifierA, 'accord')}
         {retour(defi.ok, `✓ Correct : C ≈ ${nbs(d.C * 1e12, 0)} pF.`)}
-        {defi.verifie && !defi.ok && defi.corr && <div style={boite}>C = frac(1|4π² × ({nbs(d.fs * 1e3, 0)})² × {nbs(d.L * 1e6, 0)} × 10⁻⁶) = <strong>{nbs(d.C * 1e12, 0)}{NB}pF</strong>.</div>}
+        {defi.verifie && !defi.ok && defi.corr && <div style={boite}>C = {avecIndices('frac(1|4π² × ({nbs(d.fs * 1e3, 0)})² × {nbs(d.L * 1e6, 0)} × 10⁻⁶)')} = <strong>{nbs(d.C * 1e12, 0)}{NB}pF</strong>.</div>}
       </div>);
     }
     return (<div>
@@ -200,17 +200,17 @@ export function SimulationPor() {
       <div style={{ ...lbl, marginBottom: 8 }}>Un circuit est accordé sur <strong>{d.f0v}{NB}kHz</strong> avec un facteur de qualité <strong>Q = {d.Q}</strong>. Une station voisine émet à <strong>{d.fb}{NB}kHz</strong>. Quel est le <strong>rapport H</strong> entre l’amplitude de la voisine et celle de la station reçue, à la sortie (nombre entre 0 et 1) ?</div>
       <div ref={racineD}><StyleAnim/><SceneSpectre f0={d.f0v} Q={d.Q} stations={[{ nom: 'X', f: d.f0v }]} t={lecD.t} etroit={etroitD} montreF0 montreCourbe={false} mise={d.fb} aria={`Une station reçue à ${d.f0v} kilohertz et une station voisine à ${d.fb} kilohertz.`}/></div>
       {champ('H', '')}
-      <IndiceDefi cache={false}>H = 1 / √(1 + Q² x²) avec x = f / f₀ − f₀ / f, où f est la fréquence de la voisine (calculez x avec cinq décimales).</IndiceDefi>
+      <IndiceDefi cache={false}>{avecIndices('H = frac(1|sqrt(1 + Q² x²)) avec x = frac(f|f₀) − frac(f₀|f)')}, où f est la fréquence de la voisine (calculez x avec cinq décimales).</IndiceDefi>
       {boutonsDefi(verifierB, 'brouillage')}
       {retour(defi.ok, `✓ Correct : H ≈ ${nbs(d.h, 2)}.`)}
-      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>x = {nbs(d.fb, 0)}/{nbs(d.f0v, 0)} − {nbs(d.f0v, 0)}/{nbs(d.fb, 0)} = {nbs(d.fb / d.f0v - d.f0v / d.fb, 5)} ; H = frac(1|√(1 + ({d.Q} × {nbs(Math.abs(d.fb / d.f0v - d.f0v / d.fb), 5)})²)) = <strong>{nbs(d.h, 2)}</strong>.</div>}
+      {defi.verifie && !defi.ok && defi.corr && <div style={boite}>x = <Frac haut={<>{nbs(d.fb, 0)}</>} bas={<>{nbs(d.f0v, 0)}</>} /> − <Frac haut={<>{nbs(d.f0v, 0)}</>} bas={<>{nbs(d.fb, 0)}</>} /> = {nbs(d.fb / d.f0v - d.f0v / d.fb, 5)} ; H = <Frac haut={<>1</>} bas={<>√(1 + ({d.Q} × {nbs(Math.abs(d.fb / d.f0v - d.f0v / d.fb), 5)})²)</>} /> = <strong>{nbs(d.h, 2)}</strong>.</div>}
     </div>);
   })();
 
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Modulation d’amplitude</strong> : traitée de façon qualitative ; le signal modulé occupe f<sub>p</sub> ± f<sub>m</sub>, soit une largeur 2 f<sub>m</sub>. Sur les dessins, le rapport f<sub>p</sub> / f<sub>m</sub> est réduit à 16 pour la lisibilité ; il vaut plusieurs centaines en réalité.</li>
-      <li><strong>Circuit RLC série</strong> : composants idéaux, source de tension idéale, tension mesurée aux bornes du résistor ; la bobine réelle a une résistance qu’on inclut dans R. Les formules f₀ = 1 / (2π √(LC)), Q = (1/R) √(L/C), Δf = f₀ / Q et H(f) = 1 / √(1 + Q² (f/f₀ − f₀/f)²) sont exactes pour ce modèle (Δf à −3 dB, valable surtout pour Q grand).</li>
+      <li><strong>Modulation d’amplitude</strong> : traitée de façon qualitative ; le signal modulé occupe f<sub>p</sub> ± f<sub>m</sub>, soit une largeur 2 f<sub>m</sub>. Sur les dessins, le rapport {avecIndices('frac(f_p|f_m)')} est réduit à 16 pour la lisibilité ; il vaut plusieurs centaines en réalité.</li>
+      <li><strong>Circuit RLC série</strong> : composants idéaux, source de tension idéale, tension mesurée aux bornes du résistor ; la bobine réelle a une résistance qu’on inclut dans R. Les formules f₀ = {avecIndices('frac(1|2π √(LC))')}, Q = (1/R) √(L/C), Δf = f₀ / Q et H(f) = 1 / √(1 + Q² (f/f₀ − f₀/f)²) sont exactes pour ce modèle (Δf à −3 dB, valable surtout pour Q grand).</li>
       <li><strong>Stations</strong> : cinq stations fictives, d’amplitudes égales à l’antenne, dans la bande 450 – 1 750 kHz ; la couleur d’une barre indique la fraction d’amplitude conservée (vert élevé, rouge faible).</li>
       <li><strong>Valeurs choisies pour la simulation</strong> : L entre 150 et 470 µH, C entre 20 et 500 pF, R entre 2 et 60 Ω ; elles ne représentent pas un récepteur précis.</li>
       <li><strong>Défis</strong> : capacité acceptée à 4 % près ; rapport H à 5 % près.</li>
@@ -228,7 +228,7 @@ export function SimulationPor() {
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
         <li>Message de basse fréquence + porteuse de haute fréquence : modulation d’amplitude.</li>
-        <li>Circuit accordé : f₀ = 1 / (2π √(LC)), Q = (1/R) √(L/C), Δf = f₀ / Q.</li>
+        <li>Circuit accordé : f₀ = {avecIndices('frac(1|2π √(LC))')}, Q = (1/R) √(L/C), Δf = f₀ / Q.</li>
         <li>Plus Q est grand, meilleure est la sélectivité ; mais Δf doit rester supérieure à 2 f<sub>m</sub>.</li>
       </ul>)}
     </Section>);

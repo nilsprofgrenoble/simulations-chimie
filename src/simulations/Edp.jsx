@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./edpModele";
 import { SceneDepot } from "./EdpScene";
@@ -89,29 +89,29 @@ export function SimulationEdp() {
         pieges: [[20, 'Vous avez multiplié par la durée en minutes : convertissez Δt en secondes.'], [72000, 'Vous avez multiplié par 60 deux fois : 10 min = 600 s.']],
         expl: 'Q = I × Δt = 2,0 × 600 = 1,20 × 10³ C.', indice: 'Convertissez d’abord 10 min en secondes.' } },
     { id: 'ne', titre: 'Les électrons échangés',
-      texte: <>Une mole d’électrons porte une charge de <strong>F = 96 500 C/mol</strong> (constante de Faraday). La quantité d’électrons échangés est donc <strong>n(e⁻) = Q / F</strong>. Une quantité d’électricité de <strong>Q = 2 400 C</strong> a traversé la cuve.</>,
+      texte: <>Une mole d’électrons porte une charge de <strong>F = 96 500 C/mol</strong> (constante de Faraday). La quantité d’électrons échangés est donc <strong>n(e⁻) = {avecIndices('frac(Q|F)')}</strong>. Une quantité d’électricité de <strong>Q = 2 400 C</strong> a traversé la cuve.</>,
       tache: { type: 'num', q: 'Quelle quantité d’électrons a été échangée, en mmol (3 chiffres significatifs) ?', unite: 'mmol', vrai: 2400 / 96500 * 1000, tol: 0.03, affiche: v => nbs(v, 1), cs: 3, carnet: false,
-        calcul: () => ['n(e⁻) = Q / F = 2 400 / 96 500 = 0,0249 mol.', 'En mmol : 24,9 mmol.'],
+        calcul: () => ['n(e⁻) = frac(Q|F) = frac(2 400|96 500) = 0,0249 mol.', 'En mmol : 24,9 mmol.'],
         pieges: [[0.02487, 'Le résultat est en mol : convertissez en mmol (× 1 000).'], [2400 * 96500 / 1000, 'Il faut diviser Q par F, pas les multiplier.']],
-        expl: 'n(e⁻) = 2 400 / 96 500 ≈ 0,0249 mol = 24,9 mmol.', indice: 'Divisez Q par F, puis exprimez le résultat en mmol.' } },
+        expl: 'n(e⁻) = frac(2 400|96 500) ≈ 0,0249 mol = 24,9 mmol.', indice: 'Divisez Q par F, puis exprimez le résultat en mmol.' } },
     { id: 'bilan', titre: 'De n(e⁻) au métal',
       retenirTitre: 'À retenir : la quantité d’électricité', retenir: <><SvgChargeCarte/><ul style={ULS}>
         <li><strong>Q = I × Δt</strong> (Δt en s) et <strong>Q = n(e⁻) × F</strong>.</li>
         <li><strong>F = 96 500 C/mol</strong> : charge d’une mole d’électrons.</li></ul></>,
-      texte: <>Chaque ion Mᶻ⁺ capte <strong>z</strong> électrons pour donner un atome de métal, donc <strong>n(M) = n(e⁻) / z</strong>. Dans une cuve de sulfate de nickel (Ni²⁺, z = 2), <strong>18,0 mmol</strong> d’électrons ont été échangées.</>,
+      texte: <>Chaque ion Mᶻ⁺ capte <strong>z</strong> électrons pour donner un atome de métal, donc <strong>n(M) = {avecIndices('frac(n(e⁻)|z)')}</strong>. Dans une cuve de sulfate de nickel (Ni²⁺, z = 2), <strong>18,0 mmol</strong> d’électrons ont été échangées.</>,
       tache: { type: 'num', q: 'Quelle quantité de nickel s’est déposée, en mmol (3 chiffres significatifs) ?', unite: 'mmol', vrai: 9, tol: 0.03, affiche: v => nbs(v, 1), cs: 3, carnet: false,
-        calcul: () => ['n(Ni) = n(e⁻) / z = 18,0 / 2.', 'n(Ni) = 9,00 mmol.'],
+        calcul: () => ['n(Ni) = frac(n(e⁻)|z) = frac(18,0|2).', 'n(Ni) = 9,00 mmol.'],
         pieges: [[36, 'Il faut diviser par z, pas multiplier : 2 électrons sont nécessaires pour chaque atome.'], [18, 'Vous avez oublié z : un atome de nickel consomme 2 électrons.']],
-        expl: 'n(Ni) = 18,0 / 2 = 9,00 mmol.', indice: 'Divisez la quantité d’électrons par le nombre d’électrons par ion.' } },
+        expl: 'n(Ni) = frac(18,0|2) = 9,00 mmol.', indice: 'Divisez la quantité d’électrons par le nombre d’électrons par ion.' } },
     { id: 'masse', titre: 'La masse théorique',
       texte: <>Enchaînez les étapes : Q, puis n(e⁻), puis n(M), puis <strong>m = n(M) × M</strong>. On dépose de l’argent (<strong>M = 107,9 g/mol</strong>, z = 1) avec <strong>I = 1,5 A</strong> pendant <strong>20 min</strong>.</>,
       tache: { type: 'num', q: 'Quelle masse d’argent peut-on déposer au maximum, en g (3 chiffres significatifs) ?', unite: 'g', vrai: M.mTheo('ag', 1.5, 20), tol: 0.03, affiche: v => nbs(v, 2), cs: 3, carnet: false,
-        calcul: () => ['Q = 1,5 × 1 200 = 1 800 C ; n(e⁻) = 1 800 / 96 500 = 18,65 mmol.', 'z = 1 : n(Ag) = 18,65 mmol ; m = 0,01865 × 107,9 ≈ 2,01 g.'],
+        calcul: () => ['Q = 1,5 × 1 200 = 1 800 C ; n(e⁻) = frac(1 800|96 500) = 18,65 mmol.', 'z = 1 : n(Ag) = 18,65 mmol ; m = 0,01865 × 107,9 ≈ 2,01 g.'],
         pieges: [[M.mTheo('ag', 1.5, 20) / 60, 'Δt doit être en secondes : 20 min = 1 200 s.'], [M.mTheo('ag', 1.5, 20) * 10, 'F vaut 96 500 C/mol, et non 9 650.']],
-        expl: 'Q = 1 800 C ; n = 1 800 / 96 500 = 18,65 mmol ; m = 18,65 × 10⁻³ × 107,9 ≈ 2,01 g.', indice: 'Q = I × Δt en C, puis Q / F, puis z = 1, puis la masse molaire.' } },
+        expl: 'Q = 1 800 C ; n = frac(1 800|96 500) = 18,65 mmol ; m = 18,65 × 10⁻³ × 107,9 ≈ 2,01 g.', indice: 'Q = I × Δt en C, puis frac(Q|F), puis z = 1, puis la masse molaire.' } },
     { id: 'pertes', titre: 'Pourquoi un peu moins ?',
       retenirTitre: 'À retenir : du courant à la masse', retenir: <><SvgBilanCarte/><ul style={ULS}>
-        <li><strong>n(M) = n(e⁻) / z</strong>, puis <strong>m = n(M) × M</strong>.</li>
+        <li><strong>n(M) = {avecIndices('frac(n(e⁻)|z)')}</strong>, puis <strong>m = n(M) × M</strong>.</li>
         <li>La masse trouvée est la masse <strong>théorique</strong> maximale.</li></ul></>,
       texte: <>On pèse le dépôt : on trouve en général une masse <strong>inférieure</strong> à la masse théorique. Sur la scène, des bulles se forment aussi à la cathode : du dihydrogène se dégage en même temps que le métal se dépose.</>,
       tache: { type: 'qcm', q: 'Pourquoi la masse déposée est-elle inférieure à la masse théorique ?', options: ['une partie du courant sert à une autre réaction', 'la constante de Faraday est trop grande', 'les électrons se perdent dans la solution', 'la masse molaire du métal change'], bonne: 0,
@@ -119,9 +119,9 @@ export function SimulationEdp() {
     { id: 'rendement', titre: 'Le rendement',
       texte: <>Le <strong>rendement</strong> compare la masse réellement obtenue à la masse théorique : <strong>R = m obtenue / m théorique × 100</strong>. On dépose du zinc (<strong>M = 65,4 g/mol</strong>, z = 2) avec <strong>I = 3,0 A</strong> pendant <strong>15 min</strong> et on pèse <strong>0,82 g</strong> de dépôt.</>,
       tache: { type: 'num', q: 'Quel est le rendement R de l’électrodéposition, en % (3 chiffres significatifs) ?', unite: '%', vrai: M.rendement(0.82, M.mTheo('zn', 3, 15)), tol: 0.03, affiche: v => nbs(v, 1), cs: 3, carnet: false,
-        calcul: () => ['Q = 3,0 × 900 = 2 700 C ; n(e⁻) = 27,98 mmol ; n(Zn) = 13,99 mmol ; m théorique = 0,915 g.', 'R = 0,82 / 0,915 × 100 ≈ 89,6 %.'],
+        calcul: () => ['Q = 3,0 × 900 = 2 700 C ; n(e⁻) = 27,98 mmol ; n(Zn) = 13,99 mmol ; m théorique = 0,915 g.', 'R = frac(0,82|0,915) × 100 ≈ 89,6 %.'],
         pieges: [[0.82 / M.mTheo('zn', 3, 15) * 100 / 100, 'Exprimez le rendement en pourcentage (× 100).'], [M.mTheo('zn', 3, 15) / 0.82 * 100, 'R = m obtenue / m théorique, et non l’inverse : un rendement ne dépasse pas 100 %.']],
-        expl: 'm théorique = 0,915 g ; R = 0,82 / 0,915 × 100 ≈ 89,6 %.', indice: 'Calculez d’abord la masse théorique, puis divisez la masse pesée par elle.' } },
+        expl: 'm théorique = 0,915 g ; R = frac(0,82|0,915) × 100 ≈ 89,6 %.', indice: 'Calculez d’abord la masse théorique, puis divisez la masse pesée par elle.' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : le rendement', retenir: <><SvgRendementCarte/><ul style={ULS}>
         <li><strong>R = m obtenue / m théorique × 100</strong>.</li>
@@ -156,12 +156,12 @@ export function SimulationEdp() {
         : <>On dépose du <strong>{S.nom}</strong> ({S.ion} ; M = <strong>{nbs(S.M, 1)} g/mol</strong>) avec <strong>I = {nbs(d.I, 1)} A</strong> pendant <strong>{d.t} min</strong>. On pèse <strong>{nbs(d.mObt, 2)} g</strong> de dépôt. F = 96 500 C/mol. Quel est le rendement, en % (3 chiffres significatifs) ?</>}</div>
       <SceneDefi metal={d.id} I={d.I} t={d.t}/>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, marginTop: 8 }}>{ms ? 'm =' : 'R ='} <input value={defi.rep} aria-label={ms ? 'Masse en grammes' : 'Rendement en pourcentage'} inputMode="decimal" onKeyDown={e => e.key === 'Enter' && document.getElementById('edp-verif')?.click()} onChange={e => modifie({ rep: e.target.value })} style={{ width: 120, padding: '5px 8px', fontSize: 15, borderRadius: 6, border: `1.5px solid ${KIT.bordure || '#cbd5e1'}` }}/> {ms ? 'g' : '%'}</label>
-      <IndiceDefi cache={false}>{ms ? 'Q = I × Δt (Δt en s), n(e⁻) = Q / F, n(M) = n(e⁻) / z, puis m = n(M) × M.' : 'Calculez la masse théorique (Q, n(e⁻), n(M), m), puis R = m obtenue / m théorique × 100.'}</IndiceDefi>
+      <IndiceDefi cache={false}>{avecIndices(ms ? 'Q = I × Δt (Δt en s), n(e⁻) = frac(Q|F), n(M) = frac(n(e⁻)|z), puis m = n(M) × M.' : 'Calculez la masse théorique (Q, n(e⁻), n(M), m), puis R = frac(m obtenue|m théorique) × 100.')}</IndiceDefi>
       {boutonsDefi(defi.genre)}
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? `✓ Correct : ${ms ? `m ≈ ${nbs(d.rep, 2)} g` : `R ≈ ${nbs(d.rep, 1)} %`}.` : `✗ ${defi.r.msg}`}</div>}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>
         Q = {nbs(d.I, 1)} × {d.t * 60} = {nbs(Q, 0)} C ; n(e⁻) = {nbs(Q / M.F * 1000, 2)} mmol ; n({S.sym}) = {nbs(Q / M.F / S.z * 1000, 2)} mmol ; m théorique = <strong>{nbs(M.mTheo(d.id, d.I, d.t), 2)}{' '}g</strong>.
-        {!ms && <> R = {nbs(d.mObt, 2)} / {nbs(d.mTh, 2)} × 100 = <strong>{nbs(d.rep, 1)}{' '}%</strong>.</>}</div>}
+        {!ms && <> R = <Frac haut={<>{nbs(d.mObt, 2)}</>} bas={<>{nbs(d.mTh, 2)} × 100</>} /> = <strong>{nbs(d.rep, 1)}{' '}%</strong>.</>}</div>}
     </div>);
   })();
 
@@ -187,7 +187,7 @@ export function SimulationEdp() {
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
         <li>Q = I × Δt (Δt en s) = n(e⁻) × F, avec F = 96 500 C/mol.</li>
-        <li>n(M) = n(e⁻) / z, puis m = n(M) × M : masse théorique maximale.</li>
+        <li>n(M) = n{avecIndices('frac(e⁻|z)')}, puis m = n(M) × M : masse théorique maximale.</li>
         <li>R = m obtenue / m théorique × 100, inférieur ou égal à 100 %.</li>
       </ul>)}
     </Section>);

@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./attModele";
 import { SceneLibre, SceneGuide, GrapheAtt } from "./AttScene";
@@ -120,7 +120,7 @@ export function SimulationAtt() {
       tache: { type: 'qcm', q: 'Laquelle de ces situations relève de la propagation libre ?', options: ['un signal capté par une antenne, venant d’un émetteur lointain', 'un signal transporté par une paire de fils torsadés', 'une impulsion lumineuse envoyée dans une fibre optique', 'un signal circulant dans un câble coaxial'], bonne: 0,
         expl: 'Une antenne capte une onde qui s’est propagée dans l’espace : c’est un canal libre. Une paire de fils, un câble coaxial et une fibre sont des supports matériels qui guident l’onde.', indice: 'Y a-t-il un support matériel qui relie l’émetteur au récepteur ?' } },
     { id: 'diverg', titre: 'Pourquoi l’onde libre s’affaiblit',
-      texte: <>Une source rayonne la puissance <strong>P = 2,5 W</strong> en onde sphérique dans un milieu qui n’absorbe pas. À la distance d, cette puissance est répartie sur une sphère d’aire <strong>4π d²</strong> : la <strong>puissance surfacique</strong> (intensité) est <strong>I = frac(P|4π d²)</strong>. <strong>Déplacez le récepteur</strong> : les fronts d’onde s’étalent. Ici <strong>d = 40 m</strong>.</>,
+      texte: <>Une source rayonne la puissance <strong>P = 2,5 W</strong> en onde sphérique dans un milieu qui n’absorbe pas. À la distance d, cette puissance est répartie sur une sphère d’aire <strong>4π d²</strong> : la <strong>puissance surfacique</strong> (intensité) est <strong>I = {avecIndices('frac(P|4π d²)')}</strong>. <strong>Déplacez le récepteur</strong> : les fronts d’onde s’étalent. Ici <strong>d = 40 m</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la puissance surfacique I à 40 m, en µW/m² ? (3 chiffres significatifs)', unite: 'µW/m²', vrai: I3, tol: 0.02, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['I = frac(P|4π d²).', `I = frac(2,5|4π × 40²) = ${nbs(I3 / 1e6, 6)} W/m² = ${nbs(I3, 0)} µW/m².`],
         pieges: [[I3 / 1e6, 'C’est la valeur en W/m² : on demande des µW/m² (× 10⁶).'], [2.5 / (4 * Math.PI * 40) * 1e6, 'Vous avez oublié de mettre la distance au carré : l’aire de la sphère est 4π d².']],
@@ -133,22 +133,22 @@ export function SimulationAtt() {
         expl: `P_r = I × S = ${nbs(I3 / 1e6, 6)} W/m² × 5,0 × 10⁻⁴ m² = ${nbs(PR, 1)} nW.`, indice: 'Convertissez S en m² avant de multiplier par I en W/m².' } },
     { id: 'db', titre: 'L’atténuation en décibels',
       retenirTitre: 'À retenir : la divergence', retenir: <><SvgDivergenceCarte/><ul style={ULS}>
-        <li>Une onde <strong>sphérique</strong> répartit sa puissance sur une sphère d’aire <strong>4π d²</strong> : I = P / (4π d²).</li>
+        <li>Une onde <strong>sphérique</strong> répartit sa puissance sur une sphère d’aire <strong>4π d²</strong> : I = {avecIndices('frac(P|4π d²)')}.</li>
         <li>C’est la <strong>principale cause d’atténuation</strong> en propagation libre, même sans absorption.</li></ul></>,
-      texte: <>On exprime l’<strong>atténuation</strong> d’un canal en <strong>décibels (dB)</strong> : <strong>A = 10 log (P<sub>e</sub> / P<sub>s</sub>)</strong>, avec P<sub>e</sub> la puissance à l’entrée et P<sub>s</sub> la puissance à la sortie. Un signal de <strong>20 mW</strong> entre dans une ligne et en ressort avec <strong>0,50 mW</strong>.</>,
+      texte: <>On exprime l’<strong>atténuation</strong> d’un canal en <strong>décibels (dB)</strong> : <strong>A = 10 log ({avecIndices('frac(P_e|P_s)')})</strong>, avec P<sub>e</sub> la puissance à l’entrée et P<sub>s</sub> la puissance à la sortie. Un signal de <strong>20 mW</strong> entre dans une ligne et en ressort avec <strong>0,50 mW</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’atténuation A de la ligne, en dB ? (3 chiffres significatifs)', unite: 'dB', vrai: A5, tol: 0.02, affiche: v => nbs(v, 1), cs: 3, carnet: false,
         calcul: () => ['A = 10 log(frac(Pe|Ps)).', `A = 10 log(frac(20|0,50)) = 10 log 40 = ${nbs(A5, 1)} dB.`],
         pieges: [[-A5, 'Le rapport est inversé : la puissance d’entrée est au numérateur, donc A est positive.'], [A5 * 2, 'Vous avez utilisé 20 log : ce facteur est réservé aux amplitudes.']],
-        expl: `A = 10 log(frac(20|0,50)) = ${nbs(A5, 1)} dB.`, indice: 'Calculez le rapport Pe / Ps (les deux en mW), puis appliquez 10 log.' } },
+        expl: `A = 10 log(frac(20|0,50)) = ${nbs(A5, 1)} dB.`, indice: 'Calculez le rapport frac(Pe|Ps) (les deux en mW), puis appliquez 10 log.' } },
     { id: 'dbamp', titre: 'Avec des amplitudes',
-      texte: <>La puissance d’un signal est proportionnelle au <strong>carré de son amplitude</strong> : <strong>A = 10 log (U<sub>e</sub>² / U<sub>s</sub>²) = 20 log (U<sub>e</sub> / U<sub>s</sub>)</strong>. Un signal d’amplitude <strong>9,0 V</strong> à l’entrée d’un câble sort avec <strong>3,0 V</strong>.</>,
+      texte: <>La puissance d’un signal est proportionnelle au <strong>carré de son amplitude</strong> : <strong>A = 10 log ({avecIndices('frac(U_e²|U_s²)')}) = 20 log ({avecIndices('frac(U_e|U_s)')})</strong>. Un signal d’amplitude <strong>9,0 V</strong> à l’entrée d’un câble sort avec <strong>3,0 V</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’atténuation A, en dB ? (2 chiffres significatifs)', unite: 'dB', vrai: A6, tol: 0.03, affiche: v => nbs(v, 1), cs: 2, carnet: false,
         calcul: () => ['A = 20 log(frac(Ue|Us)).', `A = 20 log(frac(9,0|3,0)) = 20 log 3 = ${nbs(A6, 1)} dB.`],
         pieges: [[A6 / 2, 'Vous avez utilisé 10 log avec des amplitudes : pour des amplitudes, le facteur est 20.'], [3, 'C’est le rapport des amplitudes, sans le logarithme.']],
         expl: `A = 20 log(frac(9,0|3,0)) = ${nbs(A6, 1)} dB.`, indice: 'Rapport des amplitudes, logarithme décimal, puis facteur 20.' } },
     { id: 'puiss', titre: 'Retrouver la puissance de sortie',
       retenirTitre: 'À retenir : le décibel', retenir: <><SvgDecibelCarte/><ul style={ULS}>
-        <li><strong>A = 10 log (P<sub>e</sub> / P<sub>s</sub>)</strong> pour des puissances, <strong>20 log (U<sub>e</sub> / U<sub>s</sub>)</strong> pour des amplitudes.</li>
+        <li><strong>A = 10 log ({avecIndices('frac(P_e|P_s)')})</strong> pour des puissances, <strong>20 log ({avecIndices('frac(U_e|U_s)')})</strong> pour des amplitudes.</li>
         <li>Les atténuations en dB <strong>s’additionnent</strong> ; 3 dB correspondent à une puissance divisée par 2.</li></ul></>,
       texte: <>Un signal de puissance <strong>P<sub>e</sub> = 5,0 mW</strong> traverse une ligne qui l’atténue de <strong>A = 13 dB</strong>. En inversant la définition : <strong>P<sub>s</sub> = P<sub>e</sub> × 10<sup>−A/10</sup></strong>.</>,
       tache: { type: 'num', q: 'Quelle est la puissance P_s à la sortie, en mW ? (2 chiffres significatifs)', unite: 'mW', vrai: PS7, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
@@ -156,19 +156,19 @@ export function SimulationAtt() {
         pieges: [[5 / 13, 'Vous avez divisé par 13 : l’atténuation en dB est un logarithme, il faut utiliser 10^(−A/10).'], [5 * Math.pow(10, 1.3), 'Le signe de l’exposant est inversé : la puissance diminue.']],
         expl: `P_s = 5,0 × 10^(−1,3) = ${nbs(PS7, 2)} mW.`, indice: 'Calculez 10^(−13/10) avec la calculatrice puis multipliez par 5,0 mW.' } },
     { id: 'alpha', titre: 'Propagation guidée : atténuation linéique',
-      texte: <>Dans un câble, l’onde ne diverge pas, mais le milieu <strong>absorbe</strong> : l’atténuation augmente avec la longueur et on la caractérise par l’<strong>atténuation linéique α = frac(A|L)</strong> (en dB/m ou dB/km). Un câble de <strong>80 m</strong> atténue le signal de <strong>4,8 dB</strong>. <strong>Changez la longueur</strong> : l’amplitude diminue le long du câble.</>,
+      texte: <>Dans un câble, l’onde ne diverge pas, mais le milieu <strong>absorbe</strong> : l’atténuation augmente avec la longueur et on la caractérise par l’<strong>atténuation linéique α = {avecIndices('frac(A|L)')}</strong> (en dB/m ou dB/km). Un câble de <strong>80 m</strong> atténue le signal de <strong>4,8 dB</strong>. <strong>Changez la longueur</strong> : l’amplitude diminue le long du câble.</>,
       tache: { type: 'num', q: 'Quelle est l’atténuation linéique α du câble, en dB/km ? (2 chiffres significatifs)', unite: 'dB/km', vrai: AL, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['α = frac(A|L), puis conversion en dB/km.', `α = frac(4,8|80) = 0,060 dB/m = ${nbs(AL, 0)} dB/km.`],
         pieges: [[0.06, 'C’est la valeur en dB/m : 1 km = 1000 m, d’où 60 dB/km.'], [4.8 * 80 / 1000, 'Vous avez multiplié A par L : l’atténuation linéique est un quotient.']],
         expl: `α = frac(4,8|80) = 0,060 dB/m = ${nbs(AL, 0)} dB/km.`, indice: 'Divisez l’atténuation (dB) par la longueur (m), puis convertissez les mètres en kilomètres.' } },
     { id: 'lmax', titre: 'Longueur maximale d’une ligne',
-      texte: <>Une ligne a une atténuation linéique de <strong>45 dB/km</strong>. Le signal entre avec <strong>10 mW</strong> et le récepteur exige au moins <strong>0,10 mW</strong> à la sortie. On cherche la longueur maximale : d’abord l’atténuation admissible A = 10 log (P<sub>e</sub> / P<sub>s,min</sub>), puis <strong>L<sub>max</sub> = frac(A|α)</strong>.</>,
+      texte: <>Une ligne a une atténuation linéique de <strong>45 dB/km</strong>. Le signal entre avec <strong>10 mW</strong> et le récepteur exige au moins <strong>0,10 mW</strong> à la sortie. On cherche la longueur maximale : d’abord l’atténuation admissible A = 10 log ({avecIndices('frac(P_e|P_s,min)')}), puis <strong>L<sub>max</sub> = {avecIndices('frac(A|α)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la longueur maximale L_max de la ligne, en m ? (3 chiffres significatifs)', unite: 'm', vrai: LM, tol: 0.02, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['A = 10 log(frac(10|0,10)) = 10 log 100 = 20 dB.', `L_max = frac(A|α) = frac(20|45) = ${nbs(LM / 1000, 3)} km = ${nbs(LM, 0)} m.`],
         pieges: [[20 / 45, 'C’est la valeur en km : on demande des mètres (× 1000).'], [100 / 45 * 1000, 'Vous avez pris le rapport 100 au lieu de son logarithme : A = 10 log 100 = 20 dB.']],
         expl: `A = 10 log 100 = 20 dB, donc L_max = frac(20|45) = ${nbs(LM / 1000, 3)} km = ${nbs(LM, 0)} m.`, indice: 'Calculez A en dB avec 10 log, divisez par α, puis passez des km aux m.' } },
     { id: 'libredb', titre: 'Libre : +6 dB à chaque doublement',
-      texte: <>En propagation libre, A = 10 log (P<sub>e</sub> / P<sub>r</sub>) augmente avec la distance : <strong>déplacez le récepteur</strong> et suivez l’atténuation (courbe bleue, échelle logarithmique de la distance). Notez A pour <strong>10 m</strong>, <strong>20 m</strong> puis <strong>40 m</strong>.</>,
+      texte: <>En propagation libre, A = 10 log ({avecIndices('frac(P_e|P_r)')}) augmente avec la distance : <strong>déplacez le récepteur</strong> et suivez l’atténuation (courbe bleue, échelle logarithmique de la distance). Notez A pour <strong>10 m</strong>, <strong>20 m</strong> puis <strong>40 m</strong>.</>,
       tache: { type: 'qcm', q: 'Chaque fois que la distance double, l’atténuation en propagation libre augmente d’environ…', options: ['3 dB', '6 dB', '12 dB', 'elle double'], bonne: 1,
         expl: 'La puissance reçue est divisée par 4 quand d double : A augmente de 10 log 4 ≈ 6 dB. Sur l’axe logarithmique, la courbe est une droite : +20 dB par décade (distance × 10).', indice: 'Relevez A à 10 m, 20 m, 40 m : quel est l’écart entre deux valeurs successives ?' } },
     { id: 'croise', titre: 'Câble ou propagation libre ?',
@@ -181,11 +181,11 @@ export function SimulationAtt() {
       retenirTitre: 'À retenir : libre ou guidé', retenir: <><SvgLibreGuideCarte/><ul style={ULS}>
         <li>Libre : atténuation par <strong>divergence</strong>, +6 dB à chaque doublement de la distance.</li>
         <li>Guidé : atténuation par <strong>absorption</strong>, proportionnelle à la longueur : <strong>A = α L</strong>.</li></ul></>,
-      texte: <>Un récepteur détecte le signal tant que la puissance surfacique dépasse un seuil <strong>I<sub>min</sub> = 4,0 µW/m²</strong>. L’émetteur rayonne <strong>P = 3,2 W</strong> en onde sphérique. À la distance limite (la portée), <strong>I = I<sub>min</sub></strong>, donc <strong>P / (4π d²) = I<sub>min</sub></strong>.</>,
+      texte: <>Un récepteur détecte le signal tant que la puissance surfacique dépasse un seuil <strong>I<sub>min</sub> = 4,0 µW/m²</strong>. L’émetteur rayonne <strong>P = 3,2 W</strong> en onde sphérique. À la distance limite (la portée), <strong>I = I<sub>min</sub></strong>, donc <strong>{avecIndices('frac(P|4π d²)')} = I<sub>min</sub></strong>.</>,
       tache: { type: 'num', q: 'Quelle est la portée de l’émetteur, en m ? (3 chiffres significatifs)', unite: 'm', vrai: PO, tol: 0.02, affiche: v => nbs(v, 0), cs: 3, carnet: false,
         calcul: () => ['d = √(frac(P|4π I_min)).', `d = √(frac(3,2|4π × 4,0 × 10⁻⁶)) = ${nbs(PO, 0)} m.`],
-        pieges: [[PO * PO, 'Vous avez oublié la racine carrée : on isole d², puis on prend la racine.'], [3.2 / (4 * Math.PI * 4e-6) , 'Vous avez oublié la racine : 4π d² = P / I_min donne d² avant d.']],
-        expl: `d = √(frac(3,2|4π × 4,0 × 10⁻⁶)) = ${nbs(PO, 0)} m.`, indice: 'Isolez d² = P / (4π I_min), puis prenez la racine carrée (I_min en W/m²).' } },
+        pieges: [[PO * PO, 'Vous avez oublié la racine carrée : on isole d², puis on prend la racine.'], [3.2 / (4 * Math.PI * 4e-6) , 'Vous avez oublié la racine : 4π d² = frac(P|I_min) donne d² avant d.']],
+        expl: `d = √(frac(3,2|4π × 4,0 × 10⁻⁶)) = ${nbs(PO, 0)} m.`, indice: 'Isolez d² = frac(P|4π I_min), puis prenez la racine carrée (I_min en W/m²).' } },
     { id: 'fin', titre: 'Le bilan',
       texte: <>Vous savez distinguer propagation libre et guidée, expliquer leur principale cause d’atténuation (divergence, absorption), calculer une atténuation en décibels et linéique, et comparer les deux canaux. Suite : le signal numérique, la porteuse et la fibre optique. Explorez librement ou relevez les défis.</>,
       tache: null },
@@ -224,7 +224,7 @@ export function SimulationAtt() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, marginTop: 8 }}>
           <label>portée = <input value={defi.rep} aria-label="Portée en mètres" inputMode="decimal" onKeyDown={e => e.key === 'Enter' && document.getElementById('att-verif')?.click()} onChange={e => modifie({ rep: e.target.value })} style={{ width: 110, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/> m</label>
         </div>
-        <IndiceDefi cache={false}>À la portée, I = I_min : frac(P|4π d²) = I_min, donc d = √(frac(P|4π I_min)). Pensez à convertir I_min en W/m².</IndiceDefi>
+        <IndiceDefi cache={false}>À la portée, I = I_min : {avecIndices('frac(P|4π d²)')} = I_min, donc d = √({avecIndices('frac(P|4π I_min)')}). Pensez à convertir I_min en W/m².</IndiceDefi>
         {boutonsDefi(verifierP, 'portee', false, 'att-verif')}
         {retour(defi.ok, `✓ Correct : portée ≈ ${nbs(d.dmax, 0)} m.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`d = √(frac(${nbs(d.P, 1)}|4π × ${nbs(d.Imin * 1e6, 0)} × 10⁻⁶)) = `}<strong>{nbs(d.dmax, 0)}{NB}m</strong>.</div>}
@@ -232,11 +232,11 @@ export function SimulationAtt() {
     }
     return (<div>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : câble ou propagation libre ?</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>On veut relier un émetteur et un récepteur distants de <strong>{d.D >= 1000 ? `${nbs(d.D / 1000, 2)}${NB}km` : `${d.D}${NB}m`}</strong>. Un câble a l’atténuation linéique <strong>α = {nbs(d.alpha * 1000, 0)}{NB}dB/km</strong> ; en propagation libre, le récepteur a une surface de <strong>{nbs(d.S * 1e4, 0)}{NB}cm²</strong> (onde sphérique, sans absorption : A = 10 log(4π d² / S)). Quel canal atténue le <strong>moins</strong> ?</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>On veut relier un émetteur et un récepteur distants de <strong>{d.D >= 1000 ? `${nbs(d.D / 1000, 2)}${NB}km` : `${d.D}${NB}m`}</strong>. Un câble a l’atténuation linéique <strong>α = {nbs(d.alpha * 1000, 0)}{NB}dB/km</strong> ; en propagation libre, le récepteur a une surface de <strong>{nbs(d.S * 1e4, 0)}{NB}cm²</strong> (onde sphérique, sans absorption : A = 10 log(4π {avecIndices('frac(d²|S)')})). Quel canal atténue le <strong>moins</strong> ?</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {[['guide', 'Le câble (guidé)'], ['libre', 'La propagation libre']].map(([k, l]) => <button key={k} onClick={() => modifie({ rep: k })} aria-pressed={defi.rep === k} style={stylePetitBouton(defi.rep === k, ROUGE)}>{l}</button>)}
       </div>
-      <IndiceDefi cache={false}>Calculez A_guidé = α × L et A_libre = 10 log(frac(4π d²|S)) (d et S en m et m²), puis comparez : le plus petit atténue le moins.</IndiceDefi>
+      <IndiceDefi cache={false}>Calculez A_guidé = α × L et A_libre = 10 log({avecIndices('frac(4π d²|S)')}) (d et S en m et m²), puis comparez : le plus petit atténue le moins.</IndiceDefi>
       {boutonsDefi(verifierC, 'canal', !defi.rep)}
       {retour(defi.ok, `✓ Correct : A libre = ${nbs(d.aLibre, 1)} dB, A guidé = ${nbs(d.aGuide, 1)} dB.`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`A libre = 10 log(frac(4π × ${d.D}²|${nbs(d.S, 4)})) = `}<strong>{nbs(d.aLibre, 1)}{NB}dB</strong> ; A guidé = {nbs(d.alpha * 1000, 0)} dB/km × {nbs(d.D / 1000, 2)} km = <strong>{nbs(d.aGuide, 1)}{NB}dB</strong>.</div>}
@@ -245,9 +245,9 @@ export function SimulationAtt() {
 
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Propagation libre</strong> : onde sphérique, source ponctuelle et isotrope, milieu qui n’absorbe pas : I = P / (4π d²). Les antennes réelles sont souvent directives (elles concentrent la puissance) : les atténuations réelles sont plus faibles dans la direction visée.</li>
+      <li><strong>Propagation libre</strong> : onde sphérique, source ponctuelle et isotrope, milieu qui n’absorbe pas : I = {avecIndices('frac(P|4π d²)')}. Les antennes réelles sont souvent directives (elles concentrent la puissance) : les atténuations réelles sont plus faibles dans la direction visée.</li>
       <li><strong>Propagation guidée</strong> : on néglige la divergence ; l’atténuation en dB est proportionnelle à la longueur (A = α L), avec α constante, ce qui suppose un câble homogène et une fréquence donnée (α dépend de la fréquence).</li>
-      <li><strong>Décibel</strong> : A = 10 log (Pe / Ps), ou 20 log (Ue / Us) si la puissance est proportionnelle au carré de l’amplitude (charge constante).</li>
+      <li><strong>Décibel</strong> : A = 10 log ({avecIndices('frac(Pe|Ps)')}), ou 20 log ({avecIndices('frac(Ue|Us)')}) si la puissance est proportionnelle au carré de l’amplitude (charge constante).</li>
       <li><strong>Valeurs choisies pour la simulation</strong> : émetteur de 0,20 W, récepteur de 4,0 cm² et câble à 50 dB/km pour l’exploration et la comparaison ; elles fixent la distance de croisement (environ 2,2 km) mais ne représentent pas un matériel précis.</li>
       <li><strong>Comparaison libre / guidé</strong> : le croisement des courbes dépend de ces valeurs (surface du récepteur, α) ; avec une fibre optique, beaucoup moins atténuante, le résultat serait différent (voir la simulation sur la fibre).</li>
       <li><strong>Défis</strong> : on accepte la portée à 10 % près ; pour le choix du canal, les deux atténuations diffèrent de plus de 6 dB.</li>
@@ -264,8 +264,8 @@ export function SimulationAtt() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Libre : l’onde diverge, I = P / (4π d²) ; guidé : l’onde est absorbée, A = α L.</li>
-        <li>Atténuation en dB : A = 10 log (Pe / Ps) = 20 log (Ue / Us) ; les atténuations en dB s’additionnent.</li>
+        <li>Libre : l’onde diverge, I = {avecIndices('frac(P|4π d²)')} ; guidé : l’onde est absorbée, A = α L.</li>
+        <li>Atténuation en dB : A = 10 log ({avecIndices('frac(Pe|Ps)')}) = 20 log ({avecIndices('frac(Ue|Us)')}) ; les atténuations en dB s’additionnent.</li>
         <li>En libre, A augmente de 6 dB à chaque doublement de la distance ; en guidé, elle est proportionnelle à la longueur : les deux courbes se croisent.</li>
       </ul>)}
     </Section>);

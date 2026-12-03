@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./indModele";
 import { SceneInd } from "./IndScene";
@@ -123,29 +123,29 @@ export function SimulationInd() {
       tache: { type: 'qcm', q: 'Pourquoi vise-t-on le centre O de la face plane ?', options: ['pour que i et r soient toujours égaux', 'pour éviter la déviation sur la face courbe', 'pour supprimer la réflexion partielle sur la face plane', 'pour que la lumière soit totalement réfléchie en ce point'], bonne: 1,
         expl: 'Un rayon qui passe par O sort de la face courbe suivant un rayon du cercle, donc perpendiculairement à cette face : il n’est pas dévié. Seule la face plane dévie la lumière, et les angles se lisent directement sur le rapporteur.', indice: 'Regardez le rayon qui sort de la face courbe : change-t-il de direction ? Tracez mentalement la normale à la face courbe.' } },
     { id: 'n', titre: 'Calculer l’indice par réfraction',
-      texte: <>La lumière passe de l’air (n = 1,00) dans le milieu : <strong>n sin i = sin r</strong> écrit pour le milieu inconnu donne <strong>n = frac(sin i|sin r)</strong>, avec i l’angle dans l’air et r l’angle dans le milieu. Sur le rapporteur, vous lisez <strong>i = 45°</strong> et <strong>r = 28°</strong>.</>,
+      texte: <>La lumière passe de l’air (n = 1,00) dans le milieu : <strong>n sin i = sin r</strong> écrit pour le milieu inconnu donne <strong>n = {avecIndices('frac(sin i|sin r)')}</strong>, avec i l’angle dans l’air et r l’angle dans le milieu. Sur le rapporteur, vous lisez <strong>i = 45°</strong> et <strong>r = 28°</strong>.</>,
       tache: { type: 'num', q: 'Quel est l’indice n du milieu ? (3 chiffres significatifs)', unite: '', vrai: nA, tol: 0.01, affiche: v => nbs(v, 3), cs: 3, carnet: false,
         calcul: () => ['n = frac(sin i|sin r) avec la calculatrice en degrés.', `n = frac(sin 45°|sin 28°) = frac(0,7071|0,4695) = ${nbs(nA, 3)}.`],
         pieges: [[1 / nA, 'Vous avez inversé le rapport : le sinus de l’angle dans l’air est au numérateur.'], [45 / 28, 'Vous avez divisé les angles : la loi relie les sinus des angles.']],
         expl: `n = frac(sin 45°|sin 28°) = ${nbs(nA, 3)}.`, indice: 'n = frac(sin i|sin r) : sinus de l’angle dans l’air au numérateur, calculatrice en mode degrés.' } },
     { id: 'typeb', titre: 'Incertitude de lecture d’un angle',
       retenirTitre: 'À retenir : indice par réfraction', retenir: <><SvgIndiceRefractionCarte/><ul style={ULS}>
-        <li>Air vers milieu : <strong>n = sin i / sin r</strong>, angles lus depuis la <strong>normale</strong>.</li>
+        <li>Air vers milieu : <strong>{avecIndices('n = frac(sin i|sin r)')}</strong>, angles lus depuis la <strong>normale</strong>.</li>
         <li>Le rayon qui passe par O sort de la face courbe sans déviation.</li></ul></>,
-      texte: <>Le rapporteur est gradué <strong>tous les degrés</strong>. On estime chaque angle à une <strong>demi-graduation</strong> près : la valeur vraie est, avec la même chance, n’importe où dans l’intervalle de demi-largeur <strong>a = 0,5°</strong> (loi rectangulaire, incertitude de <strong>type B</strong>) : <strong>u = frac(a|√3)</strong>.</>,
+      texte: <>Le rapporteur est gradué <strong>tous les degrés</strong>. On estime chaque angle à une <strong>demi-graduation</strong> près : la valeur vraie est, avec la même chance, n’importe où dans l’intervalle de demi-largeur <strong>a = 0,5°</strong> (loi rectangulaire, incertitude de <strong>type B</strong>) : <strong>u = {avecIndices('frac(a|√3)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u sur la lecture d’un angle, en degrés ? (2 chiffres significatifs)', unite: '°', vrai: M.uAngle(), tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['u = frac(a|√3) avec a = 0,5°.', `u = frac(0,5|1,732) = ${nbs(M.uAngle(), 2)}°.`],
         pieges: [[0.5, 'C’est la demi-largeur a : il faut la diviser par √3 (loi rectangulaire).'], [1 / Math.sqrt(3), 'Vous avez pris la graduation entière : a est la demi-graduation, 0,5°.']],
         expl: `u = frac(0,5|√3) = ${nbs(M.uAngle(), 2)}°.`, indice: 'a est la demi-graduation : 0,5° pour un rapporteur au degré ; on divise par √3.' } },
     { id: 'propag', titre: 'Propager l’incertitude jusqu’à n',
-      texte: <>On lit toujours <strong>i = 45°</strong> et <strong>r = 28°</strong>, soit <strong>n = {nbs(nA, 3)}</strong>. Les erreurs sur i et sur r sont indépendantes ; en <strong>radians</strong> (u = 0,29° = 0,0050 rad), elles se composent ainsi : <strong>frac(u(n)|n) = √((frac(u|tan i))² + (frac(u|tan r))²)</strong>.</>,
+      texte: <>On lit toujours <strong>i = 45°</strong> et <strong>r = 28°</strong>, soit <strong>n = {nbs(nA, 3)}</strong>. Les erreurs sur i et sur r sont indépendantes ; en <strong>radians</strong> (u = 0,29° = 0,0050 rad), elles se composent ainsi : <strong>{avecIndices('frac(u(n)|n)')} = √(({avecIndices('frac(u|tan i)')})² + ({avecIndices('frac(u|tan r)')})²)</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u(n) sur l’indice ? (2 chiffres significatifs)', unite: '', vrai: uA, tol: 0.06, affiche: v => nbs(v, 3), cs: 2, carnet: false,
         calcul: () => [`frac(u(n)|n) = √((frac(0,0050|tan 45°))² + (frac(0,0050|tan 28°))²) = ${nbs(uA / nA, 4)}.`, `u(n) = n × ${nbs(uA / nA, 4)} = ${nbs(nA, 3)} × ${nbs(uA / nA, 4)} = ${nbs(uA, 3)}.`],
         pieges: [[uA / nA, 'C’est l’incertitude relative u(n)/n : il faut la multiplier par n.'], [M.uAngle(), 'C’est l’incertitude sur un angle, en degrés : on cherche u(n), sans unité.']],
         expl: `u(n) = n × √((frac(0,0050|tan 45°))² + (frac(0,0050|tan 28°))²) = ${nbs(nA, 3)} × ${nbs(uA / nA, 4)} = ${nbs(uA, 3)}. Résultat : n = ${nbs(nA, 2)} ± ${nbs(uA, 2)}.`, indice: 'Calculez d’abord u/tan i et u/tan r (avec u = 0,0050 rad), combinez-les en racine de somme de carrés, puis multipliez par n.' } },
     { id: 'angle', titre: 'Quelle incidence choisir ?',
       retenirTitre: 'À retenir : incertitude de lecture', retenir: <><SvgIncertitudeCarte/><ul style={ULS}>
-        <li>Lecture à la demi-graduation : <strong>u = a / √3</strong>, avec a la demi-graduation (type B).</li>
+        <li>Lecture à la demi-graduation : <strong>u = {avecIndices('frac(a|√3)')}</strong>, avec a la demi-graduation (type B).</li>
         <li>L’incertitude sur n se déduit de celles des angles par <strong>somme quadratique</strong> (angles en radians).</li></ul></>,
       texte: <>Déplacez la source et observez comment l’incertitude <strong>u(n)</strong> (en rouge) varie avec l’angle d’incidence, avec le même rapporteur. Faites varier i de 10° à 80°.</>,
       tache: { type: 'qcm', q: 'Pour avoir la plus petite incertitude sur n, il vaut mieux choisir…', options: ['une incidence faible, proche de 10°', 'une incidence de 45° exactement, quand i et r sont proches', 'une incidence assez grande, entre 60° et 80°', 'n’importe quelle incidence : u(n) ne dépend pas de i'], bonne: 2,
@@ -157,22 +157,22 @@ export function SimulationInd() {
         pieges: [[0.4 / 0.59, 'Vous avez inversé la pente : sin i est en ordonnée, sin r en abscisse.'], [0.89 / 0.6, 'Vous avez divisé les coordonnées d’un seul point : la pente se calcule avec deux points (ou par la droite passant par l’origine).']],
         expl: `pente = frac(0,89 − 0,30|0,60 − 0,20) = ${nbs(0.59 / 0.4, 3)}. Le tracé de plusieurs points moyenne les erreurs aléatoires de lecture.`, indice: 'pente = frac(variation de sin i|variation de sin r) entre les deux points.' } },
     { id: 'limite', titre: 'Deuxième méthode : l’angle limite',
-      texte: <>Retournons le montage : le laser est dans le milieu et arrive en O sur la face plane, vers l’air. On augmente i jusqu’à la <strong>disparition du rayon réfracté</strong> : à l’angle limite, le rayon réfracté longe la surface (r = 90°) et <strong>n sin i<sub>lim</sub> = 1 × sin 90°</strong>, donc <strong>n = frac(1|sin i_lim)</strong>. On lit <strong>i<sub>lim</sub> = 41°</strong>.</>,
+      texte: <>Retournons le montage : le laser est dans le milieu et arrive en O sur la face plane, vers l’air. On augmente i jusqu’à la <strong>disparition du rayon réfracté</strong> : à l’angle limite, le rayon réfracté longe la surface (r = 90°) et <strong>n sin i<sub>lim</sub> = 1 × sin 90°</strong>, donc <strong>n = {avecIndices('frac(1|sin i_lim)')}</strong>. On lit <strong>i<sub>lim</sub> = 41°</strong>.</>,
       tache: { type: 'num', q: 'Quel est l’indice n du milieu ? (3 chiffres significatifs)', unite: '', vrai: nB, tol: 0.01, affiche: v => nbs(v, 3), cs: 3, carnet: false,
         calcul: () => ['n = frac(1|sin i lim).', `n = frac(1|sin 41°) = frac(1|0,6561) = ${nbs(nB, 3)}.`],
         pieges: [[Math.sin(41 * Math.PI / 180), 'Vous avez donné sin i lim : l’indice est son inverse.'], [1 / Math.cos(41 * Math.PI / 180), 'Vous avez utilisé le cosinus : la relation fait intervenir sin i lim.']],
         expl: `n = frac(1|sin 41°) = ${nbs(nB, 3)}.`, indice: 'n = frac(1|sin i lim), calculatrice en degrés.' } },
     { id: 'ulim', titre: 'Incertitude par l’angle limite',
       retenirTitre: 'À retenir : indice par l’angle limite', retenir: <><SvgIndiceLimiteMesureCarte/><ul style={ULS}>
-        <li>À l’angle limite, le rayon réfracté longe la surface : <strong>n = 1 / sin i<sub>lim</sub></strong>.</li>
-        <li>Un seul angle à lire : l’incertitude relative est <strong>u(i<sub>lim</sub>) / tan i<sub>lim</sub></strong> (en radians).</li></ul></>,
-      texte: <>Un seul angle est lu : <strong>frac(u(n)|n) = frac(u(i_lim)|tan i_lim)</strong>, avec u(i<sub>lim</sub>) = 0,29° = 0,0050 rad. Avec <strong>n = {nbs(nB, 3)}</strong> et <strong>i<sub>lim</sub> = 41°</strong>.</>,
+        <li>À l’angle limite, le rayon réfracté longe la surface : <strong>{avecIndices('n = frac(1|sin i_lim)')}</strong>.</li>
+        <li>Un seul angle à lire : l’incertitude relative est <strong>{avecIndices('frac(u(i_lim)|tan i_lim)')}</strong> (en radians).</li></ul></>,
+      texte: <>Un seul angle est lu : <strong>{avecIndices('frac(u(n)|n)')} = {avecIndices('frac(u(i_lim)|tan i_lim)')}</strong>, avec u(i<sub>lim</sub>) = 0,29° = 0,0050 rad. Avec <strong>n = {nbs(nB, 3)}</strong> et <strong>i<sub>lim</sub> = 41°</strong>.</>,
       tache: { type: 'num', q: 'Quelle est l’incertitude-type u(n) ? (2 chiffres significatifs)', unite: '', vrai: uB, tol: 0.08, affiche: v => nbs(v, 4), cs: 2, carnet: false,
         calcul: () => [`frac(u(n)|n) = frac(0,0050|tan 41°) = frac(0,0050|0,8693) = ${nbs(uB / nB, 4)}.`, `u(n) = ${nbs(nB, 3)} × ${nbs(uB / nB, 4)} = ${nbs(uB, 4)}.`],
         pieges: [[uB / nB, 'C’est l’incertitude relative u(n)/n : il faut la multiplier par n.'], [M.uAngle(), 'C’est l’incertitude sur l’angle (en degrés) : on cherche u(n), sans unité.']],
         expl: `u(n) = n × frac(0,0050|tan 41°) = ${nbs(uB, 4)}. Résultat : n = ${nbs(nB, 3)} ± ${sg2(uB)}.`, indice: 'u(n) = n × frac(u|tan i lim), avec u en radians (0,0050 rad).' } },
     { id: 'z', titre: 'Comparer les deux méthodes',
-      texte: <>Sur le même hémicylindre : par réfraction, <strong>n₁ = 1,506 ± 0,016</strong> ; par l’angle limite, <strong>n₂ = 1,524 ± 0,0088</strong> (incertitudes-types). Pour décider si ces résultats sont compatibles, on compare leur écart à leurs incertitudes : <strong>z = frac(∣n₁ − n₂∣|√(u₁² + u₂²))</strong>.</>,
+      texte: <>Sur le même hémicylindre : par réfraction, <strong>n₁ = 1,506 ± 0,016</strong> ; par l’angle limite, <strong>n₂ = 1,524 ± 0,0088</strong> (incertitudes-types). Pour décider si ces résultats sont compatibles, on compare leur écart à leurs incertitudes : <strong>z = {avecIndices('frac(∣n₁ − n₂∣|√(u₁² + u₂²))')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la valeur du score z ? (2 chiffres significatifs)', unite: '', vrai: zA, tol: 0.05, affiche: v => nbs(v, 2), cs: 2, carnet: false,
         calcul: () => ['z = frac(∣1,506 − 1,524∣|√(0,016² + 0,0088²)).', `z = frac(0,018|${nbs(Math.hypot(0.016, 0.0088), 4)}) = ${nbs(zA, 2)}.`],
         pieges: [[0.018, 'C’est l’écart seul : il faut le diviser par √(u₁² + u₂²).'], [0.018 / (0.016 + 0.0088), 'Vous avez additionné les incertitudes : on additionne leurs carrés, puis on prend la racine.']],
@@ -189,7 +189,7 @@ export function SimulationInd() {
       tache: { type: 'qcm', q: 'Avec ce décalage, répéter la mesure dix fois et faire la moyenne…', options: ['ne corrige pas le décalage, qui reste le même', 'corrige le décalage, car les erreurs se compensent', 'augmente le décalage, car les erreurs s’additionnent', 'supprime aussi l’incertitude de type B de chaque lecture'], bonne: 0,
         expl: 'La moyenne réduit les erreurs aléatoires (type A), pas une erreur systématique : le décalage est le même à chaque mesure. Il se détecte en comparant deux méthodes (z grand) ou en étalonnant avec un milieu connu.', indice: 'Le décalage est-il le même à chaque lecture, ou tantôt dans un sens, tantôt dans l’autre ?' } },
     { id: 'disp', titre: 'Un indice dépend de la couleur',
-      texte: <>L’indice d’un milieu transparent dépend un peu de la <strong>longueur d’onde</strong> λ (dispersion) : ici <strong>n(λ) = A + frac(B|λ²)</strong>. Les valeurs tabulées sont données pour la raie D du sodium (589 nm). Changez le laser : l’écart entre deux couleurs (de l’ordre de 0,005 à 0,01) reste plus petit que u(n) ≈ 0,016 avec ce rapporteur.</>,
+      texte: <>L’indice d’un milieu transparent dépend un peu de la <strong>longueur d’onde</strong> λ (dispersion) : ici <strong>n(λ) = A + {avecIndices('frac(B|λ²)')}</strong>. Les valeurs tabulées sont données pour la raie D du sodium (589 nm). Changez le laser : l’écart entre deux couleurs (de l’ordre de 0,005 à 0,01) reste plus petit que u(n) ≈ 0,016 avec ce rapporteur.</>,
       tache: { type: 'qcm', q: 'Avec un laser vert (532 nm) à la place d’un laser rouge (650 nm), l’indice réel du milieu est…', options: ['plus petit, car la lumière verte est moins énergétique', 'identique, car l’indice ne dépend que du milieu', 'plus grand, car n diminue quand λ augmente', 'plus grand seulement au-delà de l’angle limite'], bonne: 2,
         expl: 'Dans un milieu transparent, n(λ) = A + frac(B|λ²) diminue quand λ augmente : 532 nm donne un indice plus grand que 650 nm. On précise donc la longueur d’onde utilisée avec l’indice mesuré.', indice: 'Comparez n à 450, 532 et 650 nm dans les indicateurs : dans quel ordre varient-ils ?' } },
     { id: 'fin', titre: 'Le bilan',
@@ -239,7 +239,7 @@ export function SimulationInd() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14 }}>
           <label>n = {champ('n', 'Indice n', bonN)}</label><label>u(n) = {champ('u', 'Incertitude u(n)', bonU)}</label>
         </div>
-        <IndiceDefi cache={false}>n = frac(sin i|sin r) ; u(n) = n × √((frac(u|tan i))² + (frac(u|tan r))²) avec u = 0,29° converti en radians.</IndiceDefi>
+        <IndiceDefi cache={false}>n = {avecIndices('frac(sin i|sin r)')} ; u(n) = n × √(({avecIndices('frac(u|tan i)')})² + ({avecIndices('frac(u|tan r)')})²) avec u = 0,29° converti en radians.</IndiceDefi>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
           <button id="ind-verif" onClick={verifierM} style={styleBouton(true, '#15803d')}>Vérifier</button>
           <button onClick={() => nouveauDefi('mesure')} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
@@ -260,7 +260,7 @@ export function SimulationInd() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         {[['oui', 'Compatibles (z ≤ 2)'], ['non', 'Non compatibles (z > 2)']].map(([k, l]) => <button key={k} onClick={() => modifie({ rep: k })} aria-pressed={defi.rep === k} style={stylePetitBouton(defi.rep === k, ROUGE)}>{l}</button>)}
       </div>
-      <IndiceDefi cache={false}>z = frac(∣n₁ − n₂∣|√(u₁² + u₂²)) : calculez l’écart, puis la racine de la somme des carrés des incertitudes.</IndiceDefi>
+      <IndiceDefi cache={false}>z = {avecIndices('frac(∣n₁ − n₂∣|√(u₁² + u₂²))')} : calculez l’écart, puis la racine de la somme des carrés des incertitudes.</IndiceDefi>
       {boutons(verifierC, 'compat', !defi.rep)}
       {retour(defi.ok, `✓ Correct : z = ${nbs(zAff, 2)}, ${zAff <= 2 ? 'les résultats sont compatibles' : 'les résultats ne sont pas compatibles'}.`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`z = frac(∣${nbs(n1, 3)} − ${nbs(n2, 3)}∣|√(${sg2(u1)}² + ${sg2(u2)}²)) = `}<strong>{nbs(zAff, 2)}</strong>. {zAff <= 2 ? 'z ≤ 2 : compatibles.' : 'z > 2 : écart significatif, à chercher du côté d’une erreur systématique.'}</div>}
@@ -275,7 +275,7 @@ export function SimulationInd() {
       <li><strong>Angle limite</strong> : l’instant où le rayon réfracté « disparaît » est repéré à l’œil ; supposer qu’il est lu à ± 0,5° est une hypothèse forte, sans doute optimiste pour un rayon rasant qui s’affaiblit progressivement.</li>
       <li><strong>Score z</strong> : compatibles si z ≤ 2, ce qui suppose des incertitudes-types bien évaluées et une loi à peu près normale pour la différence de deux résultats (niveau de confiance voisin de 95 %) ; c’est une convention, pas une preuve.</li>
       <li><strong>Erreurs systématiques</strong> : le décalage de lecture de l’incidence est un biais constant, ignoré par la propagation de type B ; il se détecte en comparant deux méthodes.</li>
-      <li><strong>Indice et couleur</strong> : indices usuels pour la raie D du sodium (589 nm) ; dispersion modélisée par n(λ) = A + B / λ² avec A = 1,5030 et B = 4200 nm² (verre type crown), valeurs choisies pour la simulation.</li>
+      <li><strong>Indice et couleur</strong> : indices usuels pour la raie D du sodium (589 nm) ; dispersion modélisée par n(λ) = A + {avecIndices('frac(B|λ²)')} avec A = 1,5030 et B = 4200 nm² (verre type crown), valeurs choisies pour la simulation.</li>
       <li><strong>Défis</strong> : on accepte n à 1,2 % près et u(n) à 10 % près (ou correctement arrondis) ; u(n) doit être inférieure à 0,02 ; deux résultats sont dits compatibles si z ≤ 2.</li>
     </ul>)}</Section></div>);
   const aEssayer = (
@@ -290,7 +290,7 @@ export function SimulationInd() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Réfraction (air vers milieu) : n = sin i / sin r ; angle limite : n = 1 / sin i<sub>lim</sub>.</li>
+        <li>Réfraction (air vers milieu) : {avecIndices('n = frac(sin i|sin r)')} ; angle limite : {avecIndices('n = frac(1|sin i_lim)')}.</li>
         <li>Lecture à la demi-graduation : u = a / √3 (type B) ; elle se propage en somme quadratique, avec les angles en radians.</li>
         <li>Deux résultats sont compatibles si z = |n₁ − n₂| / √(u₁² + u₂²) ≤ 2 ; une erreur systématique ne se corrige pas par la moyenne.</li>
       </ul>)}

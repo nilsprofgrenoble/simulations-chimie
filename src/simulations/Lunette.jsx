@@ -127,7 +127,7 @@ const FICHES = {
       <><strong>Exemple</strong> : f₁′ = 800{NB}mm et f₂′ = 20{NB}mm donnent O₁O₂ = 820{NB}mm.</>)}</>,
   gross: <><CarteGrossSVG/>{FG}
     {puces(<>G compare l’angle θ₂ sous lequel on voit l’image définitive à l’angle θ₀ sous lequel on voit l’astre à l’œil nu.</>,
-      <>θ₀ = A₁B₁ / f₁′ et θ₂ = A₁B₁ / f₂′ : on en déduit <strong>G = f₁{avecIndices('frac(′|f)')}₂′</strong>.</>,
+      <>{avecIndices('θ₀ = frac(A₁B₁|f₁′) et θ₂ = frac(A₁B₁|f₂′)')} : on en déduit <strong>G = {avecIndices('frac(f₁′|f₂′)')}</strong>.</>,
       <><strong>Exemple</strong> : {avecIndices('frac(900|30)')} = 30. Pour augmenter G : oculaire de focale <strong>plus courte</strong>.</>)}</>,
   oculaire: <><CarteOculaireSVG/>
     {puces(<>Changer d’oculaire change f₂′ : il faut <strong>refaire la mise au point</strong>, car O₁O₂ = f₁′ + f₂′ n’est plus la bonne valeur.</>,
@@ -135,7 +135,7 @@ const FICHES = {
       <><strong>Mémo</strong> : « plus de grossissement = moins de champ et moins de lumière ».</>)}</>,
   bilan: <><CarteBilanSVG/>
     {puces(<>Objectif : image intermédiaire A₁B₁ dans le plan focal image, réelle et renversée ; oculaire : loupe.</>,
-      <>Lunette afocale : F₁′ = F₂, O₁O₂ = f₁′ + f₂′ ; image définitive à l’infini ; G = f₁{avecIndices('frac(′|f)')}₂′.</>,
+      <>Lunette afocale : F₁′ = F₂, O₁O₂ = f₁′ + f₂′ ; image définitive à l’infini ; G = {avecIndices('frac(f₁′|f₂′)')}.</>,
       <>Un œil myope voit net une image plus proche : on rapproche l’oculaire de l’objectif.</>)}</>,
 };
 
@@ -388,7 +388,7 @@ export function SimulationLunette() {
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>objet à l’infini : image intermédiaire A₁B₁ = f₁′ θ₀ dans le plan focal image de l’objectif</li>
         <li>lunette afocale : F₁′ = F₂, O₁O₂ = f₁′ + f₂′, image définitive à l’infini</li>
-        <li>G = θ₂ / θ₀ = f₁{avecIndices('frac(′|f)')}₂′ ; changer d’oculaire ⇒ refaire la mise au point ; œil myope : rapprocher l’oculaire</li>
+        <li>G = {avecIndices('frac(θ₂|θ₀) = frac(f₁′|f₂′)')} ; changer d’oculaire ⇒ refaire la mise au point ; œil myope : rapprocher l’oculaire</li>
       </ul>
     </ARetenir>);
 

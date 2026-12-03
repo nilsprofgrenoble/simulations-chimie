@@ -131,7 +131,7 @@ export function SimulationAlcools() {
       tache: { type: 'num', q: 'Quelle masse maximale d’alcène obtient-on, en g (3 chiffres significatifs) ?', unite: 'g', vrai: MTH, tol: 0.03, affiche: v => nbs(v, 2), cs: 3, carnet: false,
         calcul: () => [`n(alcool) = frac(${nbs(M0, 2)}|${nbs(Ma, 2)}) = ${nbs(M0 / Ma, 3)} mol.`, `n(alcène) = n(alcool) : m = ${nbs(M0 / Ma, 3)} × ${nbs(Mb, 2)} = ${nbs(MTH, 2)} g.`],
         pieges: [[M0 * Ma / Mb, 'Le rapport est inversé : M(alcène) au numérateur.'], [M0 / Ma, 'C’est la quantité de matière en mol : multipliez par M(alcène).']],
-        expl: 'n = m / M = 8,82 / 88,17 = 0,100 mol ; m(alcène) = 0,100 × 70,15 ≈ 7,02 g.', indice: 'n(alcool) = m / M, puis m(alcène) = n × M(alcène) (coefficients égaux à 1).' } },
+        expl: 'n = frac(m|M) = frac(8,82|88,17) = 0,100 mol ; m(alcène) = 0,100 × 70,15 ≈ 7,02 g.', indice: 'n(alcool) = frac(m|M), puis m(alcène) = n × M(alcène) (coefficients égaux à 1).' } },
     { id: 'fin', titre: 'Le bilan',
       texte: <>Vous savez écrire la <strong>formule des alcènes</strong> d’une déshydratation, lire un <strong>mécanisme</strong> pour en tirer l’équation, et distinguer <strong>catalyseur</strong> et <strong>intermédiaire</strong>. Explorez maintenant les bilans et les mécanismes, ou relevez les défis.</>,
       tache: null },

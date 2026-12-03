@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./rflModele";
 import { SceneRfl } from "./RflScene";
@@ -167,7 +167,7 @@ export function SimulationRfl() {
       retenirTitre: 'À retenir : réflexion totale', retenir: <><SvgReflexionTotaleCarte/><ul style={ULS}>
         <li>Il faut <strong>n &gt; n′</strong> et <strong>i &gt; i<sub>lim</sub></strong> : alors il n’y a plus de rayon réfracté.</li>
         <li>Sinon, un rayon réfracté existe : la lumière est réfléchie en partie seulement.</li></ul></>,
-      texte: <>Un rayon passe de l’<strong>eau</strong> (n = 1,33) à l’<strong>air</strong> (n′ = 1,00) avec <strong>i = 55°</strong> ; les rayons sont masqués, à vous de prévoir. En calculant sin r = frac(n sin i|n′), vous trouvez <strong>1,09</strong>.</>,
+      texte: <>Un rayon passe de l’<strong>eau</strong> (n = 1,33) à l’<strong>air</strong> (n′ = 1,00) avec <strong>i = 55°</strong> ; les rayons sont masqués, à vous de prévoir. En calculant sin r = {avecIndices('frac(n sin i|n′)')}, vous trouvez <strong>1,09</strong>.</>,
       tache: { type: 'qcm', q: 'Que signifie un sinus supérieur à 1 ?', options: ['le rayon réfracté existe, mais il est presque parallèle à la surface', 'la calculatrice doit être réglée en radians pour obtenir un angle', 'aucun angle r ne convient : il n’y a pas de rayon réfracté, la lumière est totalement réfléchie', 'le rayon réfracté existe avec r égal à 90°'], bonne: 2,
         expl: 'Un sinus ne dépasse jamais 1 : aucun angle de réfraction n’existe. Ici i = 55° dépasse i lim = 48,8° : la lumière est totalement réfléchie.', indice: 'Aucun angle n’a un sinus supérieur à 1. Comparez aussi 55° à l’angle limite de l’eau vers l’air.' } },
     { id: 'compare', titre: 'Quel indice, quel angle limite ?',
@@ -182,7 +182,7 @@ export function SimulationRfl() {
         expl: 'sin i lim = frac(1,33|1,47) = 0,905, donc i lim = arcsin(0,905) = 64,8°.', indice: 'sin i lim = frac(n′|n) avec n = 1,47 (milieu de départ) et n′ = 1,33.' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : indice et angle limite', retenir: <><SvgIndiceLimiteCarte/><ul style={ULS}>
-        <li>i<sub>lim</sub> = arcsin(n′ / n) diminue quand l’indice n du milieu de départ augmente.</li>
+        <li>i<sub>lim</sub> = arcsin({avecIndices('frac(n′|n)')}) diminue quand l’indice n du milieu de départ augmente.</li>
         <li>La réflexion totale est exploitée dans les prismes, les fibres optiques et pour mesurer des indices.</li></ul></>,
       texte: <>Vous savez prévoir la direction d’un rayon réfléchi et réfracté, calculer l’angle de réfraction limite et l’angle limite, et dire quand la réflexion est totale. La suite : explorez librement, ou relevez les défis.</>,
       tache: null },
@@ -216,7 +216,7 @@ export function SimulationRfl() {
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : régler l’incidence à l’angle limite</div>
         <div style={{ ...lbl, marginBottom: 8 }}>La lumière se propage {DANS[m1.id]} (<strong>n = {nbs(m1.n, 2)}</strong>) et arrive sur la surface qui la sépare {DU[m2.id]} (<strong>n′ = {nbs(m2.n, 2)}</strong>). Le rayon réfracté est masqué. Calculez l’<strong>angle limite</strong>, <strong>réglez-le</strong> avec la poignée ou le curseur, puis cliquez sur « Vérifier ».</div>
         <DefiLimite key={defi.d.cle} d={defi.d} i={defi.i} setI={x => modifie({ i: x })}/>
-        <IndiceDefi cache={false}>i lim = arcsin(frac(n′|n)), avec n l’indice du milieu d’où vient la lumière ; calculatrice en degrés.</IndiceDefi>
+        <IndiceDefi cache={false}>i lim = arcsin({avecIndices('frac(n′|n)')}), avec n l’indice du milieu d’où vient la lumière ; calculatrice en degrés.</IndiceDefi>
         {boutons(verifierL, 'limite')}
         {retour(defi.ok, `✓ Correct : l’angle limite est d’environ ${nbs(lim, 1)}° ; vous avez réglé ${nbs(defi.i, 1)}°.`)}
         {defi.verifie && !defi.ok && defi.corr && <div style={boite}>{`i lim = arcsin(frac(n′|n)) = arcsin(frac(${nbs(m2.n, 2)}|${nbs(m1.n, 2)})) = `}<strong>{nbs(lim, 1)}°</strong>. Votre réglage est {nbs(defi.i, 1)}°.</div>}
@@ -240,7 +240,7 @@ export function SimulationRfl() {
       <li><strong>Indices</strong> : valeurs usuelles arrondies pour une lumière visible (air : 1,00 ; eau : 1,33 ; glycérol : 1,47 ; verre : 1,52 ; verre flint : 1,62 ; diamant : 2,42) ; l’indice dépend un peu de la longueur d’onde (dispersion), ce qui n’est pas traité ici. Les milieux sont transparents et sans absorption.</li>
       <li><strong>Réflexion toujours présente</strong> : à la surface, une faible partie de la lumière est toujours réfléchie, même quand il y a un rayon réfracté. L’opacité des rayons affichés suit les coefficients de Fresnel en lumière non polarisée : elle est indicative et hors programme.</li>
       <li><strong>Réflexion totale</strong> : dans ce modèle, toute l’énergie est réfléchie au-delà de l’angle limite. En réalité, une onde très faible (évanescente) pénètre sur une fraction de longueur d’onde ; elle n’est pas traitée.</li>
-      <li><strong>Animation</strong> : les points lumineux avancent à la célérité c / n : plus lentement et plus serrés dans un milieu d’indice plus grand, avec la même fréquence de passage.</li>
+      <li><strong>Animation</strong> : les points lumineux avancent à la célérité {avecIndices('frac(c|n)')} : plus lentement et plus serrés dans un milieu d’indice plus grand, avec la même fréquence de passage.</li>
       <li><strong>Calculs</strong> : angles en degrés (calculatrice en mode degrés) ; tolérances des défis : 3° ou 8 % pour l’angle, 0,05 pour l’indice.</li>
     </ul>)}</Section></div>);
   const aEssayer = (
@@ -256,8 +256,8 @@ export function SimulationRfl() {
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
         <li>Réflexion : i′ = i. Réfraction : n sin i = n′ sin r, angles mesurés depuis la normale.</li>
-        <li>Vers un milieu plus réfringent (n &lt; n′) : r &lt; i, un rayon réfracté existe toujours, avec r ≤ r lim = arcsin(n / n′).</li>
-        <li>Vers un milieu moins réfringent (n &gt; n′) : r &gt; i, et au-delà de i lim = arcsin(n′ / n) il n’y a plus de rayon réfracté : réflexion totale.</li>
+        <li>Vers un milieu plus réfringent (n &lt; n′) : r &lt; i, un rayon réfracté existe toujours, avec r ≤ r lim = arcsin({avecIndices('frac(n|n′)')}).</li>
+        <li>Vers un milieu moins réfringent (n &gt; n′) : r &gt; i, et au-delà de i lim = arcsin({avecIndices('frac(n′|n)')}) il n’y a plus de rayon réfracté : réflexion totale.</li>
       </ul>)}
     </Section>);
 

@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useRef, useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, accepte, lireNombre, avecIndices, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./numModele";
 import { SceneDebit, SceneBits, SceneRetard } from "./NumScene";
@@ -107,7 +107,7 @@ export function SimulationNum() {
         pieges: [[3.2, 'C’est le nombre d’octets : il faut le multiplier par 8 pour avoir des bits.'], [3.2 / 8, 'Vous avez divisé par 8 : un octet contient 8 bits, il y a donc plus de bits que d’octets.']],
         expl: `N = 8 × 3,2 = ${nbs(B, 1)} Mbit.`, indice: 'Multipliez le nombre d’octets (en millions) par 8.' } },
     { id: 'debit', titre: 'Le débit binaire',
-      texte: <>Le <strong>débit binaire</strong> est le nombre de bits transmis par seconde : <strong>D = frac(N|Δt)</strong>, en bit/s (ou Mbit/s). Un fichier de <strong>36 Mo</strong> est reçu en <strong>12 s</strong> : <strong>regardez la barre se remplir</strong>, puis calculez le débit du canal.</>,
+      texte: <>Le <strong>débit binaire</strong> est le nombre de bits transmis par seconde : <strong>D = {avecIndices('frac(N|Δt)')}</strong>, en bit/s (ou Mbit/s). Un fichier de <strong>36 Mo</strong> est reçu en <strong>12 s</strong> : <strong>regardez la barre se remplir</strong>, puis calculez le débit du canal.</>,
       tache: { type: 'num', q: 'Quel est le débit du canal, en Mbit/s ? (2 chiffres significatifs)', unite: 'Mbit/s', vrai: D1, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['N = 8 × 36 = 288 Mbit, puis D = frac(N|Δt).', `D = frac(288|12) = ${nbs(D1, 0)} Mbit/s.`],
         pieges: [[36 / 12, 'Vous avez oublié de convertir les octets en bits : 36 Mo = 288 Mbit.'], [D1 * 8, 'Vous avez multiplié par 8 deux fois : une seule conversion suffit.']],
@@ -115,8 +115,8 @@ export function SimulationNum() {
     { id: 'duree', titre: 'Durée d’un transfert',
       retenirTitre: 'À retenir : bit, octet et débit', retenir: <><SvgBitDebitCarte/><ul style={ULS}>
         <li>1 octet = <strong>8 bits</strong> ; la taille N d’un fichier se convertit en bits avant tout calcul de débit.</li>
-        <li><strong>D = N / Δt</strong> : à taille fixée, un débit plus grand donne une durée plus courte.</li></ul></>,
-      texte: <>On retourne la relation : <strong>Δt = frac(N|D)</strong>. Un fichier de <strong>450 Mo</strong> est envoyé sur un canal de débit <strong>60 Mbit/s</strong>.</>,
+        <li><strong>D = {avecIndices('frac(N|Δt)')}</strong> : à taille fixée, un débit plus grand donne une durée plus courte.</li></ul></>,
+      texte: <>On retourne la relation : <strong>Δt = {avecIndices('frac(N|D)')}</strong>. Un fichier de <strong>450 Mo</strong> est envoyé sur un canal de débit <strong>60 Mbit/s</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la durée du transfert, en s ? (2 chiffres significatifs)', unite: 's', vrai: T1, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['N = 8 × 450 = 3 600 Mbit, puis Δt = frac(N|D).', `Δt = frac(3 600|60) = ${nbs(T1, 0)} s.`],
         pieges: [[450 / 60, 'Vous n’avez pas converti les octets en bits : 450 Mo = 3 600 Mbit.'], [T1 / 8, 'Vous avez divisé deux fois par 8 : la conversion se fait une fois, sur la taille.']],
@@ -147,26 +147,26 @@ export function SimulationNum() {
       tache: { type: 'qcm', q: 'Quand le bruit devient aussi grand que l’écart entre les niveaux, que se passe-t-il pour le signal numérique ?', options: ['rien, car le seuil corrige toujours les erreurs', 'il passe automatiquement en analogique', 'des bits sont mal décidés, même avec régénération', 'le débit augmente pour compenser'], bonne: 2,
         expl: 'Si le bruit dépasse la moitié de l’écart entre niveaux, il peut franchir le seuil : le bit est faux, et la régénération ne le corrige plus, elle le recopie.', indice: 'À quelle condition le bruit peut-il faire franchir le seuil ?' } },
     { id: 'retard', titre: 'Le retard d’une impulsion',
-      texte: <>Une impulsion envoyée dans un câble de <strong>115 m</strong> arrive avec un <strong>retard τ</strong>. Sur l’oscillogramme, <strong>déplacez le repère</strong> pour lire τ en microsecondes. La <strong>célérité</strong> est <strong>v = frac(d|τ)</strong>.</>,
+      texte: <>Une impulsion envoyée dans un câble de <strong>115 m</strong> arrive avec un <strong>retard τ</strong>. Sur l’oscillogramme, <strong>déplacez le repère</strong> pour lire τ en microsecondes. La <strong>célérité</strong> est <strong>v = {avecIndices('frac(d|τ)')}</strong>.</>,
       tache: { type: 'num', q: 'Quelle est la célérité de l’impulsion, en 10⁸ m/s ? (2 chiffres significatifs)', unite: '10⁸ m/s', vrai: V1, tol: 0.10, affiche: v => nbs(v, 1), cs: 2, carnet: false,
         calcul: () => ['Lecture : τ ≈ 0,50 µs ; v = frac(d|τ) avec τ en secondes.', `v = frac(115|0,50 × 10⁻⁶) = ${nbs(V1, 1)} × 10⁸ m/s.`],
         pieges: [[115 / 0.5, 'Vous avez gardé τ en µs : 0,50 µs = 0,50 × 10⁻⁶ s.'], [V1 * 1e6 / 1e8, 'Il manque la conversion du retard en secondes (× 10⁻⁶).']],
         expl: `v = frac(115|0,50 × 10⁻⁶) = ${nbs(V1, 1)} × 10⁸ m/s.`, indice: 'Lisez τ sur l’axe (en µs), convertissez-le en s, puis divisez 115 m par ce temps.' } },
     { id: 'proptemps', titre: 'Durée de propagation',
-      texte: <>La célérité est une propriété du câble : on peut s’en servir pour prévoir un retard. Dans un autre câble, la célérité vaut <strong>2,0 × 10⁸ m/s</strong> et sa longueur est <strong>3,2 km</strong>. Le retard est <strong>τ = frac(d|v)</strong>.</>,
+      texte: <>La célérité est une propriété du câble : on peut s’en servir pour prévoir un retard. Dans un autre câble, la célérité vaut <strong>2,0 × 10⁸ m/s</strong> et sa longueur est <strong>3,2 km</strong>. Le retard est <strong>τ = {avecIndices('frac(d|v)')}</strong>.</>,
       tache: { type: 'num', q: 'Quel est le retard τ de l’impulsion, en µs ? (2 chiffres significatifs)', unite: 'µs', vrai: TP, tol: 0.03, affiche: v => nbs(v, 0), cs: 2, carnet: false,
         calcul: () => ['τ = frac(d|v) avec d = 3 200 m.', `τ = frac(3 200|2,0 × 10⁸) = ${nbs(TP, 0)} × 10⁻⁶ s = ${nbs(TP, 0)} µs.`],
-        pieges: [[3.2 / 2.0, 'Vous avez divisé 3,2 km par 2,0 sans tenir compte des puissances de 10 : d = 3 200 m, v = 2,0 × 10⁸ m/s.'], [TP * 1000, 'Il y a une erreur de puissance de 10 : 3 200 / (2,0 × 10⁸) = 1,6 × 10⁻⁵ s = 16 µs.']],
+        pieges: [[3.2 / 2.0, 'Vous avez divisé 3,2 km par 2,0 sans tenir compte des puissances de 10 : d = 3 200 m, v = 2,0 × 10⁸ m/s.'], [TP * 1000, 'Il y a une erreur de puissance de 10 : frac(3 200|2,0 × 10⁸) = 1,6 × 10⁻⁵ s = 16 µs.']],
         expl: `τ = frac(3 200|2,0 × 10⁸) = ${nbs(TP, 0)} µs.`, indice: 'Convertissez d en m, divisez par v en m/s, puis passez des s aux µs.' } },
     { id: 'rapportc', titre: 'Comparer avec c',
       retenirTitre: 'À retenir : retard et célérité', retenir: <><SvgRetardCarte/><ul style={ULS}>
-        <li><strong>v = d / τ</strong> : la célérité se mesure par le retard d’une impulsion sur une longueur connue.</li>
+        <li><strong>v = {avecIndices('frac(d|τ)')}</strong> : la célérité se mesure par le retard d’une impulsion sur une longueur connue.</li>
         <li>Dans un câble, v est <strong>inférieure à c</strong> ; le retard est proportionnel à la longueur.</li></ul></>,
-      texte: <>Reprenons le premier câble (<strong>v = 2,3 × 10⁸ m/s</strong>). On compare à la célérité de la lumière dans le vide, <strong>c = 3,00 × 10⁸ m/s</strong> : le rapport <strong>frac(v|c)</strong> mesure la « lenteur » du câble.</>,
-      tache: { type: 'num', q: 'Quel est le rapport v / c ? (2 chiffres significatifs)', unite: '', vrai: RC, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
-        calcul: () => ['v / c = frac(2,3 × 10⁸|3,00 × 10⁸).', `v / c = ${nbs(RC, 2)}.`],
-        pieges: [[1 / RC, 'Vous avez calculé c / v : on demande v / c, qui est inférieur à 1.']],
-        expl: `v / c = frac(2,3|3,00) = ${nbs(RC, 2)}, soit environ les trois quarts de c.`, indice: 'Divisez la célérité dans le câble par celle de la lumière dans le vide.' } },
+      texte: <>Reprenons le premier câble (<strong>v = 2,3 × 10⁸ m/s</strong>). On compare à la célérité de la lumière dans le vide, <strong>c = 3,00 × 10⁸ m/s</strong> : le rapport <strong>{avecIndices('frac(v|c)')}</strong> mesure la « lenteur » du câble.</>,
+      tache: { type: 'num', q: 'Quel est le rapport frac(v|c) ? (2 chiffres significatifs)', unite: '', vrai: RC, tol: 0.03, affiche: v => nbs(v, 2), cs: 2, carnet: false,
+        calcul: () => ['frac(v|c) = frac(2,3 × 10⁸|3,00 × 10⁸).', `frac(v|c) = ${nbs(RC, 2)}.`],
+        pieges: [[1 / RC, 'Vous avez calculé frac(c|v) : on demande frac(v|c), qui est inférieur à 1.']],
+        expl: `frac(v|c) = frac(2,3|3,00) = ${nbs(RC, 2)}, soit environ les trois quarts de c.`, indice: 'Divisez la célérité dans le câble par celle de la lumière dans le vide.' } },
     { id: 'fin', titre: 'Le bilan',
       texte: <>Vous savez coder une information en bits, calculer un débit et une durée de transfert, expliquer pourquoi un signal numérique résiste au bruit grâce au seuil et à la régénération, et mesurer une célérité par un retard. Suite : porteuse et sélection d’une station, puis fibre optique. Explorez ou relevez les défis.</>,
       tache: null },
@@ -208,7 +208,7 @@ export function SimulationNum() {
         <IndiceDefi cache={false}>{d.genre === 'duree' ? 'Convertissez la taille en bits (× 8), puis divisez par le débit : Δt = N / D.' : 'Convertissez la taille en bits (× 8), puis divisez par la durée : D = N / Δt, à exprimer en Mbit/s.'}</IndiceDefi>
         {boutonsDefi(verifierD, 'debit', 'num-verif-b')}
         {retour(defi.ok, `✓ Correct : ${nbs(att, 1)} ${u}.`)}
-        {defi.verifie && !defi.ok && defi.corr && <div style={boite}>N = 8 × {d.Mo} = <strong>{nbs(M.bitsDepuisOctets(d.Mo), 0)}{NB}Mbit</strong>, donc {d.genre === 'duree' ? <>Δt = {nbs(M.bitsDepuisOctets(d.Mo), 0)} / {nbs(d.D / 1e6, 0)} = <strong>{nbs(att, 1)}{NB}s</strong></> : <>D = {nbs(M.bitsDepuisOctets(d.Mo), 0)} / {d.T} = <strong>{nbs(att, 1)}{NB}Mbit/s</strong></>}.</div>}
+        {defi.verifie && !defi.ok && defi.corr && <div style={boite}>N = 8 × {d.Mo} = <strong>{nbs(M.bitsDepuisOctets(d.Mo), 0)}{NB}Mbit</strong>, donc {d.genre === 'duree' ? <>Δt = <Frac haut={<>{nbs(M.bitsDepuisOctets(d.Mo), 0)}</>} bas={<>{nbs(d.D / 1e6, 0)}</>} /> = <strong>{nbs(att, 1)}{NB}s</strong></> : <>D = <Frac haut={<>{nbs(M.bitsDepuisOctets(d.Mo), 0)}</>} bas={<>{d.T}</>} /> = <strong>{nbs(att, 1)}{NB}Mbit/s</strong></>}.</div>}
       </div>);
     }
     return (<div>
@@ -216,7 +216,7 @@ export function SimulationNum() {
       <div style={{ ...lbl, marginBottom: 8 }}>Une impulsion traverse un câble de <strong>{d.d}{NB}m</strong>. <strong>Déplacez le repère</strong> sur l’oscillogramme jusqu’à l’impulsion reçue pour lire le retard, puis donnez la <strong>célérité</strong> en m/s (par exemple 2,0e8).</div>
       <div ref={racineD}><StyleAnim/><SceneRetard d={d.d} v={d.v} t={lecD.t} etroit={etroitD} cur={curDefi} onCur={c => { setCurDefi(c); modifie({}); }} aria={`Un câble de ${d.d} mètres et deux oscillogrammes : entrée et sortie.`}/></div>
       {champ('célérité', 'm/s')}
-      <IndiceDefi cache={false}>Lisez τ au début de l’impulsion reçue (en µs), convertissez en secondes (× 10⁻⁶), puis calculez v = d / τ.</IndiceDefi>
+      <IndiceDefi cache={false}>Lisez τ au début de l’impulsion reçue (en µs), convertissez en secondes (× 10⁻⁶), puis calculez v = {avecIndices('frac(d|τ)')}.</IndiceDefi>
       {boutonsDefi(verifierR, 'retard', 'num-verif-b')}
       {retour(defi.ok, `✓ Correct : v ≈ ${nbs(d.v / 1e8, 1)} × 10⁸ m/s (τ = ${nbs(d.tau * 1e6, 2)} µs).`)}
       {defi.verifie && !defi.ok && defi.corr && <div style={boite}>τ = <strong>{nbs(d.tau * 1e6, 2)}{NB}µs</strong>, donc v = {d.d} / ({nbs(d.tau * 1e6, 2)} × 10⁻⁶) = <strong>{nbs(d.v / 1e8, 1)} × 10⁸{NB}m/s</strong>.</div>}
@@ -244,9 +244,9 @@ export function SimulationNum() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>1 octet = 8 bits ; D = N / Δt (bit/s).</li>
+        <li>1 octet = 8 bits ; D = {avecIndices('frac(N|Δt)')} (bit/s).</li>
         <li>Numérique : seuil et régénération ; analogique : le bruit s’accumule.</li>
-        <li>v = d / τ ; dans un câble, v est inférieure à c.</li>
+        <li>v = {avecIndices('frac(d|τ)')} ; dans un câble, v est inférieure à c.</li>
       </ul>)}
     </Section>);
 

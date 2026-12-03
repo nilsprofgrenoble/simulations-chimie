@@ -117,7 +117,7 @@ export function SimulationRdtPur() {
     { id: 'limitant', titre: 'Le réactif limitant',
       texte: <>On a introduit 0,100 mol de A et 0,150 mol de B. Mais B est consommé deux fois plus vite que A : pour comparer, on divise chaque quantité par son coefficient dans l’équation.</>,
       tache: { type: 'qcm', q: 'Quel est le réactif limitant ?', options: ['A', 'aucun des deux', 'B', 'les deux à la fois'], bonne: 2,
-        expl: 'n(A) / 1 = 0,100 mol, n(B) / 2 = 0,075 mol. Le plus petit rapport désigne le réactif limitant : B, entièrement consommé en premier.', indice: 'Comparez 0,100 et 0,150 divisé par 2.' } },
+        expl: 'frac(n(A)|1) = 0,100 mol, frac(n(B)|2) = 0,075 mol. Le plus petit rapport désigne le réactif limitant : B, entièrement consommé en premier.', indice: 'Comparez 0,100 et 0,150 divisé par 2.' } },
     { id: 'theorique', titre: 'La masse théorique', retenirTitre: 'Réactif limitant', retenir: <><SvgLimitantCarte/></>,
       texte: <>B étant limitant, l’avancement maximal est <strong>0,075 mol</strong>. L’équation indique que 1 mol de P se forme par mole d’avancement. La masse molaire de P (arrondie) est <strong>150 g/mol</strong>.</>,
       tache: { type: 'qcm', q: 'Quelle est la masse théorique de P ?', options: ['15,0 g', '11,3 g', '22,5 g', '1,13 g'], bonne: 1,
