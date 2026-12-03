@@ -475,3 +475,164 @@ export function evaluerPeinture(doses) {
     return { ...c, valeur, ok: valeur >= c.min && valeur <= c.max };
   });
 }
+
+// ============================================================================
+// Du pot au mur : test de la bille (tenue en pot) et essais d'application (coulure, tendu).
+// On réutilise la même peinture que l'atelier du formulateur (doses de Thixol et de Coapur)
+// et la même cinétique de réseau λ : rien n'est plaqué, tout vient de dλ/dt.
+// HYPOTHÈSES (affichées à l'élève) :
+//  1. Bille : loi de Stokes v = (ρ_s − ρ_f) D² g / (18 η), sphère lente sans inertie, loin des parois.
+//     La bille cisaille le gel autour d'elle à un gradient d'ordre v / R (R rayon) : c'est ce
+//     gradient qui fixe η (et qui casse peu à peu le réseau du HASE).
+//  2. Mur : film de peinture d'épaisseur h sur un mur vertical. Coulure : vitesse de la surface
+//     v = ρ g h² / (2 η) (écoulement d'un film newtonien sur un plan vertical, η instantanée).
+//     Tendu : les traces du rouleau (ondulations de pas p) s'effacent sous l'effet de la tension
+//     superficielle σ, à la vitesse 1/τ = 16 π⁴ σ h³ / (3 η p⁴) (modèle d'Orchard).
+//     Les deux dépendent de la même « fluidité cumulée » I = ∫ dt / η : coulure ∝ h² I,
+//     traces restantes = exp(−K I). C'est un compromis.
+//  3. Le film est suivi pendant 2 minutes, après quoi on le considère figé (en réalité l'eau
+//     s'évapore et la viscosité monte progressivement : simplification).
+//  4. Ordres de grandeur : ρ d'une peinture mate en phase aqueuse 1,3 à 1,5 kg/L ; σ 30 à 40 mN/m ;
+//     rouleau 10³ à 10⁴ s⁻¹ ; film humide d'environ 100 µm ; bandes d'un applicateur de coulure
+//     de 75 à 250 µm. Le pas des traces (2,8 mm) est un choix du modèle (ordre du millimètre).
+// ============================================================================
+
+export const POT_MUR = {
+  g: 9.8,
+  bille: { d: 2.0e-3, rho: 7800 },   // bille d'acier de 2,0 mm (kg/m³)
+  rhoGel: 1000,                      // gel d'épaississant dans l'eau (kg/m³)
+  hauteurTube: 0.10,                 // hauteur de chute (m)
+  rhoPeinture: 1300,                 // kg/m³
+  sigma: 0.035,                      // N/m
+  hFilm: 100e-6,                     // film humide au rouleau (m)
+  pasTraces: 2.8e-3,                 // pas des traces de rouleau (m)
+  gammaAppli: 5000, dureeAppli: 2,   // passage du rouleau (s⁻¹, s)
+  dureeSuivi: 120,                   // s
+  bandes: [75, 100, 125, 150, 175, 200, 250], // épaisseurs humides des bandes de l'applicateur (µm)
+  ecartBandes: 1.5e-3,               // une bande « coule » si elle glisse de plus de l'écart (m)
+  tenueVisee: 125,                   // µm : la bande de 125 µm doit tenir
+  tracesMax: 0.10,                   // traces restantes visées : au plus 10 % de l'amplitude de départ
+};
+
+// Préréglages de la partie « Du pot au mur » (doses en % sec sur la formule).
+// Gels A et B : réglés pour avoir la même viscosité à 100 s⁻¹ (≈ 1,5 Pa·s).
+export const PRODUITS_POT_MUR = {
+  gelA: { nom: 'Gel A : Thixol 53 L à 0,40 %', court: 'Gel A (Thixol)', doses: { thixol: 0.4, coapur: 0 } },
+  gelB: { nom: 'Gel B : Coapur 3025 à 0,60 %', court: 'Gel B (Coapur)', doses: { thixol: 0, coapur: 0.6 } },
+  heur: { nom: 'Peinture au Coapur 3025 seul (1,5 %)', court: 'Coapur seul', doses: { thixol: 0, coapur: 1.5 } },
+  hase: { nom: 'Peinture au Thixol 53 L seul (0,40 %)', court: 'Thixol seul', doses: { thixol: 0.4, coapur: 0 } },
+  formulee: { nom: 'Peinture formulée : Thixol 0,80 % + Coapur 1,0 %', court: 'Thixol + Coapur', doses: { thixol: 0.8, coapur: 1.0 } },
+};
+
+// Viscosité instantanée (mPa·s) de la peinture dosée, pour un état de réseau λ du Thixol.
+// instantane = true : le réseau est supposé se reformer AUSSITÔT (λ = régime permanent) :
+// même rhéogramme η(γ̇), mais aucune thixotropie (comparaison « et si… »).
+export function etaDoses(gamma, lambda, { thixol = 0, coapur = 0 } = {}, instantane = false) {
+  const base = PARAMS.hase.etaInf;
+  const aT = thixol / DOSES_REF.thixol;
+  const aC = coapur / DOSES_REF.coapur;
+  const l = instantane ? lambdaStatio(gamma, PARAMS.hase) : lambda;
+  return base + aT * (etaInstantaneHASE(l) - base) + aC * (etaHEUR(gamma) - base);
+}
+
+// λ après une agitation (gradient, durée) en partant du repos (λ = 1).
+export function lambdaApresAgitation(gamma = 200, duree = 30) {
+  return pasLambda(1, gamma, duree, PARAMS.hase);
+}
+
+// Vitesse de Stokes (m/s) d'une sphère de diamètre d dans un fluide de viscosité eta (Pa·s).
+export function vitesseStokes(eta, { d = POT_MUR.bille.d, rhoS = POT_MUR.bille.rho, rhoF = POT_MUR.rhoGel, g = POT_MUR.g } = {}) {
+  return (rhoS - rhoF) * d * d * g / (18 * eta);
+}
+
+// Vitesse auto-cohérente : η dépend du gradient v/R que la bille impose elle-même.
+function vitesseBille(lambda, doses, instantane, opts) {
+  const R = (opts.d || POT_MUR.bille.d) / 2;
+  let v = vitesseStokes(etaDoses(1, lambda, doses, instantane) / 1000, opts);
+  for (let i = 0; i < 40; i++) {
+    const eta = etaDoses(v / R, lambda, doses, instantane) / 1000;
+    const vn = vitesseStokes(eta, opts);
+    if (Math.abs(vn - v) < 1e-9) { v = vn; break; }
+    v = 0.5 * (v + vn);
+  }
+  return v;
+}
+
+// Chute de la bille : images toutes les `pas` secondes jusqu'au fond (ou tMax).
+export function simulerBille({ doses, lambda0 = 1, instantane = false, tMax = 600, dt = 0.02, pas = 0.1, ...opts } = {}) {
+  const H = opts.hauteur || POT_MUR.hauteurTube;
+  const R = (opts.d || POT_MUR.bille.d) / 2;
+  let lambda = lambda0, z = 0, t = 0;
+  const frames = [];
+  let prochaine = 0;
+  let tChute = null;
+  while (t <= tMax + 1e-9) {
+    const v = vitesseBille(lambda, doses, instantane, opts);
+    const gamma = v / R;
+    if (t >= prochaine - 1e-9) {
+      frames.push({ t, z: Math.min(z, H), v, gamma, lambda, eta: etaDoses(gamma, lambda, doses, instantane) });
+      prochaine += pas;
+    }
+    if (z >= H) { tChute = t; break; }
+    // Pas suivant : avance (avec interpolation de l'arrivée) puis réseau.
+    if (z + v * dt >= H) { const dtf = (H - z) / v; t += dtf; z = H; lambda = pasLambda(lambda, gamma, dtf, PARAMS.hase); continue; }
+    z += v * dt;
+    lambda = pasLambda(lambda, gamma, dt, PARAMS.hase);
+    t += dt;
+  }
+  if (tChute !== null && frames[frames.length - 1].t < tChute) {
+    const v = vitesseBille(lambda, doses, instantane, opts);
+    frames.push({ t: tChute, z: H, v, gamma: v / R, lambda, eta: etaDoses(v / R, lambda, doses, instantane) });
+  }
+  return { frames, tChute, tFin: frames[frames.length - 1].t };
+}
+
+// Constante du tendu (Pa) : traces restantes = exp(−K · I), I en s/(Pa·s).
+export function constanteTendu({ sigma = POT_MUR.sigma, h = POT_MUR.hFilm, p = POT_MUR.pasTraces } = {}) {
+  return 16 * Math.pow(Math.PI, 4) * sigma * h * h * h / (3 * Math.pow(p, 4));
+}
+
+// Glissement (m) d'une bande d'épaisseur h (m) pour une fluidité cumulée I (s/(Pa·s)).
+export function glissementBande(h, I, { rho = POT_MUR.rhoPeinture, g = POT_MUR.g } = {}) {
+  return rho * g * h * h * I / 2;
+}
+
+// Essai d'application : passage du rouleau puis repos sur le mur pendant dureeSuivi.
+export function simulerMur({ doses, instantane = false, dt = 0.05, pas = 0.5 } = {}) {
+  const P = POT_MUR;
+  let lambda = pasLambda(1, P.gammaAppli, P.dureeAppli, PARAMS.hase);
+  const etaAppli = etaDoses(P.gammaAppli, lambda, doses, instantane);
+  const K = constanteTendu();
+  let I = 0, t = 0;
+  const frames = [];
+  let prochaine = 0;
+  const gammaMur = (lam) => {
+    // gradient à la paroi du film de 100 µm : τ = ρ g h, γ̇ = τ / η (point fixe)
+    let g = 0.1;
+    for (let i = 0; i < 30; i++) g = 0.5 * (g + P.rhoPeinture * P.g * P.hFilm / (etaDoses(g, lam, doses, instantane) / 1000));
+    return g;
+  };
+  const image = (gamma) => ({
+    t, I, lambda, gamma, eta: etaDoses(gamma, lambda, doses, instantane),
+    traces: Math.exp(-K * I),
+    glissements: P.bandes.map((h) => glissementBande(h * 1e-6, I)),
+  });
+  while (t <= P.dureeSuivi + 1e-9) {
+    const gamma = gammaMur(lambda);
+    if (t >= prochaine - 1e-9) { frames.push(image(gamma)); prochaine += pas; }
+    const eta1 = etaDoses(gamma, lambda, doses, instantane) / 1000;
+    const lam2 = pasLambda(lambda, gamma, dt, PARAMS.hase);
+    const eta2 = etaDoses(gamma, lam2, doses, instantane) / 1000;
+    I += dt * 0.5 * (1 / eta1 + 1 / eta2);
+    lambda = lam2;
+    t += dt;
+  }
+  const fin = frames[frames.length - 1];
+  const tient = P.bandes.filter((h, i) => fin.glissements[i] <= P.ecartBandes);
+  const tenue = tient.length ? Math.max(...tient) : 0;
+  return {
+    frames, etaAppli, I: fin.I, traces: fin.traces, tenue,
+    okCoulure: tenue >= P.tenueVisee,
+    okTendu: fin.traces <= P.tracesMax,
+  };
+}

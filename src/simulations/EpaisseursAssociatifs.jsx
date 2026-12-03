@@ -7,10 +7,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, Curseur, LigneMesure, ARetenir, fmt, lireNombre, proche, IndiceDefi } from "../commun";
+  BoutonsModes, Curseur, LigneMesure, ARetenir, fmt, lireNombre, proche, IndiceDefi, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FGants, FViscosite, FEcoulement, F3ITT, FASE, FCombinaison } from "./EpaissSchemas";
+import { BancBille, BancMur, ParcoursPotMur, NB_ETAPES_POT_MUR } from "./EpaissPotMur";
 import { SceneMoleculaire, ProfilVitesse, LegendeScene, IconeGant, IconeParticule, IconePigment } from "./EpaisseursScene";
 import {
   PARAMS, ZONES, zoneDeGradient,
@@ -819,6 +820,20 @@ function Hypotheses() {
         et les échelles de taille et de temps ne sont pas réalistes.</li>
       <li>En exploration, λ affiché correspond au régime permanent du gradient choisi ;
         la mémoire du réseau se voit sur la rampe aller-retour et le test 3ITT.</li>
+      <li><strong>Du pot au mur</strong> : les gels A et B et les peintures sont ceux de l’atelier du formulateur (mêmes hypothèses d’additivité et de proportionnalité aux doses) ;
+        le réseau du Thixol suit la même équation que partout ailleurs dans la simulation (il casse sous cisaillement, se reforme en une minute environ).</li>
+      <li>Test de la bille : loi de Stokes, v = <Frac haut={<>(ρ<sub>s</sub> − ρ<sub>f</sub>) D² g</>} bas="18 η" />, valable pour une bille lente, sans inertie, loin des parois du tube (en réalité, des parois proches freinent un peu la bille).
+        La bille cisaille le gel autour d’elle à un gradient de l’ordre de <Frac haut="v" bas="R" /> (R : rayon de la bille) : c’est la viscosité à ce gradient qui la freine, et ce cisaillement casse peu à peu le réseau du Thixol.
+        Bille d’acier de 2,0 mm (7 800 kg/m³), gel de 1 000 kg/m³, chute de 10 cm. Agitation : 30 s à environ 200 s⁻¹ (ordre de grandeur d’un mélange à la spatule).</li>
+      <li>Mur : passage du rouleau à 5 000 s⁻¹ pendant 2 s (un rouleau travaille entre 10³ et 10⁴ s⁻¹), puis film humide de 100 µm suivi pendant 2 minutes ; au-delà, on le considère figé
+        (en réalité, l’eau s’évapore et la viscosité monte progressivement : c’est une simplification).</li>
+      <li>Coulure : la surface d’un film d’épaisseur h sur un mur vertical glisse à la vitesse <Frac haut="ρ g h²" bas="2 η" /> (film newtonien, η prise à chaque instant). Peinture de 1 300 kg/m³ (une peinture mate en phase aqueuse fait 1,3 à 1,5 kg/L).
+        Une bande de l’applicateur « coule » quand elle a glissé de plus de 1,5 mm (l’écart entre deux bandes) ; on suppose la même structure dans toutes les bandes.</li>
+      <li>Tendu : les traces du rouleau sont des ondulations de pas p = 2,8 mm (choix du modèle, ordre du millimètre) qui s’effacent sous l’effet de la tension superficielle (σ = 35 mN/m ; 30 à 40 mN/m pour une peinture aqueuse)
+        à la vitesse <Frac haut="16 π⁴ σ h³" bas="3 η p⁴" /> (modèle d’Orchard, ondulations faibles devant l’épaisseur).</li>
+      <li>Coulure et tendu dépendent de la même grandeur : la durée pendant laquelle la peinture reste fluide sur le mur. C’est pourquoi on cherche un compromis.
+        Les seuils (bande de 125 µm qui tient, au plus 10 % des traces) sont des ordres de grandeur pédagogiques, pas des normes.</li>
+      <li>« Et si le réseau se reformait aussitôt ? » : situation fictive, construite pour comparer. La peinture garde exactement la même viscosité en régime permanent à chaque gradient (même rhéogramme), mais sa structure suit instantanément le gradient : elle n’est plus thixotrope.</li>
     </ul>
   );
 }
@@ -846,6 +861,12 @@ export function SimulationEpaisseursAssociatifs() {
   useSignalerMode(mode);
   const [suiviDefi, noterDefi] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant("epaisseurs-v2", { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [guide2, setGuide2] = useEtatPersistant("epaisseurs-p2", { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [parcBrut, setParc] = useEtatPersistant("epaisseurs-parcours-choix", 1);
+  const parc = parcBrut === 2 ? 2 : 1;
+  const [tubesExplo, setTubesExplo] = useState(["gelA", "gelB"]);
+  const [murExplo, setMurExplo] = useState("formulee");
+  const [instExplo, setInstExplo] = useState(false);
   const [montages, setMontages] = useState({ hase: {}, heur: {} });
   const [aExploreHaut, setAExploreHaut] = useState(false);
   const [gammaGuide, setGammaGuide] = useState(0.1);
@@ -1115,8 +1136,18 @@ export function SimulationEpaisseursAssociatifs() {
   const dernier = etapes.length - 1;
   const finParcours = !!(guide.reussies && guide.reussies[dernier]);
   const fin = finParcours
-    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration <Pic n="play"/></button>
+    ? (
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setParc(2)}>Parcours suivant : du pot au mur <Pic n="play"/></button>
+        <button type="button" style={styleBouton(false, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration</button>
+      </div>
+    )
     : null;
+  const finP2 = !!(guide2.reussies && guide2.reussies[NB_ETAPES_POT_MUR - 2]) || guide2.etape >= NB_ETAPES_POT_MUR - 1;
+  const fin2 = finP2
+    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => { setVolet("potmur"); setMode("explore"); }}>Passer à l’exploration <Pic n="play"/></button>
+    : null;
+  const finCourant = parc === 2 ? finP2 : finParcours;
   const regenReussie = !!(guide.reussies && guide.reussies[8]);
 
   // Panneau de gauche selon l’étape : on n’introduit un élément que lorsqu’une étape s’en sert.
@@ -1153,6 +1184,21 @@ export function SimulationEpaisseursAssociatifs() {
       </div>
 
       {mode === "guide" && (
+        <div role="group" aria-label="Choix du parcours" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
+          {[[1, "1. Le mécanisme"], [2, "2. Du pot au mur"]].map(([k, nom]) => (
+            <button key={k} type="button" aria-pressed={parc === k} onClick={() => setParc(k)} style={stylePetitBouton(parc === k, "#f5a31a")}>{nom}</button>
+          ))}
+        </div>
+      )}
+
+      {mode === "guide" && parc === 2 && (
+        <div style={{ marginTop: 10 }}>
+          <ParcoursPotMur guide={guide2} setGuide={setGuide2} fin={fin2} etroit={etroit} />
+        </div>
+      )}
+
+      {mode === "guide" && parc === 1 && (
         <>
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-start", marginTop: 10 }}>
             <div style={{ flex: "2 1 420px", minWidth: 280, order: etroit ? 2 : 1 }}>{panneauGuide()}</div>
@@ -1173,8 +1219,19 @@ export function SimulationEpaisseursAssociatifs() {
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
             <button type="button" style={stylePetitBouton(volet === "meca", "#334155")} aria-pressed={volet === "meca"} onClick={() => setVolet("meca")}>Comprendre : zoom moléculaire et courbes</button>
             <button type="button" style={stylePetitBouton(volet === "formulateur", "#334155")} aria-pressed={volet === "formulateur"} onClick={() => setVolet("formulateur")}>Formuler : atelier du formulateur</button>
+            <button type="button" style={stylePetitBouton(volet === "potmur", "#334155")} aria-pressed={volet === "potmur"} onClick={() => setVolet("potmur")}>Tester : du pot au mur</button>
           </div>
-          {volet === "formulateur" ? <AtelierFormulateur doses={doses} setDoses={setDoses} /> : (
+          {volet === "potmur" ? (
+            <>
+              <div style={{ fontSize: 14, color: KIT.txt2, marginTop: 8 }}>
+                Choisis un produit par tube et lâche la bille, éventuellement après avoir agité le gel ; puis passe le rouleau sur le mur.
+                « Ta peinture de l’atelier » reprend les doses réglées dans le volet « Formuler ».
+              </div>
+              <BancBille tubes={tubesExplo} setTubes={setTubesExplo} choix={["gelA", "gelB", "heur", "formulee", "atelier"]} agitables={[0, 1]} dosesAtelier={doses} />
+              <BancMur id={murExplo} setId={setMurExplo} choix={["heur", "hase", "formulee", "atelier"]} dosesAtelier={doses}
+                avecComparaison instantane={instExplo} setInstantane={setInstExplo} />
+            </>
+          ) : volet === "formulateur" ? <AtelierFormulateur doses={doses} setDoses={setDoses} /> : (
             <>
               <ZoomGradient
                 famille={familleExplo} setFamille={setFamilleExplo}
@@ -1200,7 +1257,7 @@ export function SimulationEpaisseursAssociatifs() {
         </div>
       )}
 
-      {(mode !== "guide" || finParcours) && (
+      {(mode !== "guide" || finCourant) && (
         <div style={{ ...styleBoite, marginTop: 12 }}>
           <Section titre="Hypothèses de travail" ouvert={ouvHyp} onBascule={() => setOuvHyp((o) => !o)}>
             <Hypotheses />

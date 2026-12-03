@@ -7,6 +7,7 @@
 import {
   etaStatioHASE, etaASE, simuler3ITT, arrondiSig,
   tirerFicheTDS, profilFiche, GAMMAS_MESURES, PEINTURES_MESUREES, GAMMAS_PEINTURES,
+  vitesseStokes,
 } from './epaisseursAssociatifsModele.js';
 
 const V = (t, e) => [t, true, e];
@@ -334,6 +335,38 @@ export const EXERCICES = [
             ] },
         ],
         retenir: ['Une rampe aller-retour montre le caractère rhéofluidifiant (η baisse quand γ̇ monte) et la thixotropie (boucle d’hystérésis : le retour est sous l’aller).', 'Plus la boucle est ouverte à bas gradient, plus la structure se reforme lentement.'],
+      };
+    },
+  },
+  {
+    id: 'rheo-pot-mur', domaine: DOM, niveau: 2, titre: 'Du pot au mur : sédimentation, coulure et tendu',
+    construire: (rng = Math.random) => {
+      const D = [5, 8, 10, 15][Math.floor(rng() * 4)];          // µm, grain de carbonate de calcium
+      const eta = [1.5, 2.0, 3.0][Math.floor(rng() * 3)];         // Pa·s, peinture quasi newtonienne
+      const jours = 0.10 / vitesseStokes(eta, { d: D * 1e-6, rhoS: 2700 }) / 86400;
+      return {
+        enonce: `Une peinture mate est épaissie avec un seul HEUR (quasi newtonien) : sa viscosité vaut ${nb(eta, 1)} Pa·s à tous les gradients. Elle contient des grains de carbonate de calcium de diamètre D = ${nb(D)} µm (masse volumique 2 700 kg/m³) ; la phase liquide a une masse volumique de 1 000 kg/m³. Loi de Stokes : v = frac((ρ_s − ρ_f) × D² × g|18 × η), avec g = 9,8 N/kg ; 1 jour = 86 400 s.`,
+        etapes: [
+          { id: 'sedim', titre: 'Sédimentation en pot', q: 'En combien de jours un grain descend-il de 10 cm dans le pot ?',
+            aide: 'Convertis D en mètres, calcule v en m/s avec la loi de Stokes, puis t = frac(H|v) avec H = 0,10 m, et convertis en jours.',
+            type: 'saisie', champs: [{ id: 'jours', lib: 'Durée', u: 'jours', vrai: jours, tol: 0.05 }],
+            expl: `v = frac((2 700 − 1 000) × (${nb(D)} × 10^(−6))² × 9,8|18 × ${nb(eta, 1)}) ; t = frac(0,10|v) ≈ ${nb(jours, jours < 10 ? 1 : 0)} jours : un pot stocké quelques mois aura un dépôt au fond.` },
+          { id: 'mur', titre: 'Sur le mur', q: 'Sur un mur, la peinture se tend parfaitement mais elle coule. Que lui manque-t-il ?',
+            aide: 'Que fait la viscosité d’un fluide quasi newtonien une fois le rouleau arrêté ?',
+            o: [
+              F('Une viscosité plus forte au rouleau, à haut gradient', 'Elle rendrait l’application plus pénible et gênerait le tendu, sans agir sur le repos.'),
+              V('Une viscosité qui remonte au repos, assez lentement', 'Un réseau qui se reforme progressivement (HASE thixotrope) laisse d’abord la peinture se tendre, puis freine la coulure.'),
+              F('Une tension superficielle plus faible, pour moins tirer le film', 'C’est la tension superficielle qui efface les traces : la baisser nuirait au tendu.'),
+            ] },
+          { id: 'choix', titre: 'Choix de l’additif', q: 'Quel additif ajouter au HEUR pour régler à la fois la sédimentation et la coulure ?',
+            aide: 'Les deux défauts se jouent au repos, à bas gradient.',
+            o: [
+              V('Un HASE, qui épaissit surtout à bas gradient', 'Le HASE apporte la viscosité au repos (pot, mur) ; le HEUR garde la viscosité au rouleau : les deux se combinent.'),
+              F('Un second HEUR, quasi newtonien lui aussi', 'Il augmenterait la viscosité à tous les gradients, y compris au rouleau.'),
+              F('Un solvant de coalescence, pour fluidifier le film', 'Un coalescent agit sur la formation du film, pas sur la tenue en pot ni sur la coulure.'),
+            ] },
+        ],
+        retenir: ['La sédimentation en pot et la coulure se jouent à bas gradient ; l’application, à haut gradient.', 'Un retour lent de la structure (thixotropie) laisse la peinture se tendre avant de l’empêcher de couler.'],
       };
     },
   },
