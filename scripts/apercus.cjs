@@ -32,6 +32,7 @@ const CONFIG = {
   355: { svg: 'Réaction', curseurN: 0 },
   356: { svg: 'Schéma', curseurN: 0 },
   360: { region: { x: 235, y: 345, w: 630, h: 394 }, curseur: false, n: 20, fps: 4, attente: 600 },
+  363: { svg: 'Un flacon de', curseur: false, clicZone: 1, n: 16, fps: 4, attente: 700 },
   362: { svg: 'Un poste de travail', curseur: false, bouton: /Verser/, n: 16, fps: 4, attente: 600 },
   361: { region: { x: 90, y: 395, w: 920, h: 500 }, curseur: false, bouton: /Dangers/, garderSticky: true, n: 12, fps: 3, attente: 800 },
   347: { svg: 'Un objectif focalise un laser', curseurN: 0 },
@@ -126,6 +127,7 @@ async function fabriquer(b, id) {
     let cible = null;
     if (sch) { cible = p.locator('[data-apercu="1"]').first(); compte.source = sch.tag.toLowerCase(); }
     if (cible) { await cible.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500); }
+    if (c.clicZone != null) { await p.locator('svg g[role="button"]').nth(c.clicZone).click({ timeout: 2000 }).catch(() => {}); }
     // boutons d'action (jamais ceux de la barre d'onglets) : on presse le premier
     for (const re of [c.bouton, c.bouton2 || (c.bouton ? null : BOUTON_ACTION)].filter(Boolean)) {
       const bts = p.locator('button:visible').filter({ hasText: re });
