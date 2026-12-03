@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, Curseur, indicesProfond, lireNombre, proche, IndiceDefi, Formule, FormuleEnLigne, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
+import { useEtroit } from "./exploAnim";
 import { puces } from "./Travail";
 import { FDeuxDT, FEnergiePuissance, FSurface, FFourier, FMethode, FEcartTP } from "./BouilloireSchemas";
 
@@ -253,27 +254,33 @@ function GrapheZoom({ u, s, t, fini }) {
 
 // ════════════════ PROFIL DANS LA PAROI ════════════════
 function ProfilParoi({ u, s }) {
-  const W = 520, H = 206, y0 = 150, y1 = 24, films = s.E.films;
+  const rf = useRef(null), et = useEtroit(rf), k = et ? 0.6 : 1;
+  const W = et ? 330 : 520, H = et ? 232 : 206, y0 = 150, y1 = 24, films = s.E.films;
   const z = films ? [['eau', 70, couleurT(s.Tm)], ['film d’eau', 50, '#dbeafe'], [MATS_B[u.mat].nom.split(' ')[0], 130, MATS_B[u.mat].coul], ['film d’air', 90, '#e0f2fe'], ['air', 110, '#f1f5f9']]
     : [['eau', 120, couleurT(s.Tm)], [MATS_B[u.mat].nom.split(' ')[0], 220, MATS_B[u.mat].coul], ['air', 110, '#f1f5f9']];
-  let x = 30; const zs = z.map(([nom, w, c]) => { const r = { nom, x, w, c }; x += w; return r; });
+  let x = 30; const zs = z.map(([nom, w, c]) => { const r = { nom, x, w: w * k, c }; x += w * k; return r; });
   const Tmin = Math.floor(u.Text / 10) * 10, Tmax = 105, Y = v => y0 - (v - Tmin) / (Tmax - Tmin) * (y0 - y1);
   const temps = films ? [s.Tm, s.Tm, s.Tsi, s.Tse, u.Text, u.Text] : [s.Tm, s.Tm, u.Text, u.Text];
   const xs = [zs[0].x, ...zs.map(r => r.x + r.w)];
   const pts = temps.map((T, k) => `${xs[k]},${Y(T)}`).join(' ');
   const iA = films ? 2 : 1;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 8, border: '1px solid #cbd5e1' }} role="img" aria-label="Températures à travers la paroi latérale">
+    <div ref={rf}><svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 8, border: '1px solid #cbd5e1' }} role="img" aria-label="Températures à travers la paroi latérale">
       {zs.map(r => <g key={r.nom}><rect x={r.x} y={y1} width={r.w} height={y0 - y1} fill={r.c} fillOpacity={r.nom === 'eau' ? 0.35 : 0.8}/><text x={r.x + r.w / 2} y={y0 + 16} fontSize="12" fill="#334155" textAnchor="middle">{r.nom}</text></g>)}
       <polyline points={pts} fill="none" stroke={ROUGE} strokeWidth="3"/>
       {[[xs[iA], temps[iA], 'face intérieure'], [xs[iA + 1], temps[iA + 1], 'face extérieure']].map(([xx, T, nom]) => (
-        <g key={nom}><circle cx={xx} cy={Y(T)} r="4" fill="white" stroke={ROUGE} strokeWidth="2"/>
-          <text x={xx + 7} y={Y(T) - 9} fontSize="12.5" fontWeight="700" fill="#7f1d1d">{nom} : {t1(T)} °C</text></g>))}
-      <text x={zs[0].x + 4} y={Y(s.Tm) + 16} fontSize="12" fill="#7f1d1d">θ<tspan fontSize="9" dy="3">moy</tspan><tspan dy="-3"> = {t1(s.Tm)} °C</tspan></text>
+        <g key={nom}>{et && nom === 'face extérieure' && <line x1={xx} x2={xx} y1={y1 + 20} y2={Y(T) - 5} stroke={ROUGE} strokeWidth="1" strokeDasharray="3 3"/>}<circle cx={xx} cy={Y(T)} r="4" fill="white" stroke={ROUGE} strokeWidth="2"/>
+          <text x={nom === 'face extérieure' ? W - 8 : xx + 7} y={nom === 'face extérieure' && et ? y1 + 14 : Y(T) - (nom === 'face extérieure' ? 26 : 9)} textAnchor={nom === 'face extérieure' ? 'end' : 'start'} fontSize="12.5" fontWeight="700" fill="#7f1d1d">{nom} : {t1(T)} °C</text></g>))}
+      <text x={zs[0].x + 4} y={Y(s.Tm) + 16} fontSize="12" fill="#7f1d1d">{et ? <tspan>{t1(s.Tm)} °C</tspan> : <>θ<tspan fontSize="9" dy="3">moy</tspan><tspan dy="-3"> = {t1(s.Tm)} °C</tspan></>}</text>
       <text x={W - 14} y={Y(u.Text) - 6} fontSize="12" fill={BLEU} textAnchor="end">{t1(u.Text)} °C</text>
+      {et ? <>
+        <text x={W / 2} y={H - 36} fontSize="11.5" fill="#64748b" textAnchor="middle">Coupe de la paroi (épaisseurs non à l’échelle)</text>
+        <text x={W / 2} y={H - 18} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">La paroi ne « voit » que {dec(temps[iA] - temps[iA + 1], 1)} °C</text>
+        <text x={W / 2} y={H - 3} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">sur les {dec(s.Tm - u.Text, 1)} °C d’écart eau – air.</text></> : <>
       <text x={W / 2} y={H - 22} fontSize="11.5" fill="#64748b" textAnchor="middle">Coupe de la paroi latérale quand l’eau est à θ<tspan fontSize="9" dy="3">moy</tspan><tspan dy="-3"> (épaisseurs non à l’échelle).</tspan></text>
       <text x={W / 2} y={H - 6} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">La paroi ne « voit » que {dec(temps[iA] - temps[iA + 1], 1)} °C sur les {dec(s.Tm - u.Text, 1)} °C d’écart eau – air.</text>
-    </svg>
+      </>}
+    </svg></div>
   );
 }
 
@@ -376,7 +383,7 @@ function questionsDefi(df) {
 }
 
 // ════════════════ SIMULATION ════════════════
-const INDICE_Q = {"Q": "|Q| = m × C × ΔT_eau, avec C = 4 185 J·kg⁻¹·°C⁻¹.", "S": "S = circonférence × hauteur, côté latéral.", "dTm": "ΔT_m = température moyenne de l’eau − température extérieure.", "phi": "φ = |Q| ÷ Δt, ou φ = λ × S × ΔT_m ÷ e, selon la question.", "dt": "Δt = |Q| ÷ φ.", "m": "m_eau = masse pleine − masse vide, en kg.", "lam": "λ = φ × e ÷ (S × ΔT_m)."};
+const INDICE_Q = {"Q": "|Q| = m × C × ΔT_eau, avec C = 4 185 J·kg⁻¹·°C⁻¹.", "S": "S = circonférence × hauteur, côté latéral.", "dTm": "ΔT_m = température moyenne de l’eau − température extérieure.", "phi": "φ = frac(∣Q∣|Δt), ou φ = frac(λ × S × ΔT_m|e), selon la question.", "dt": "Δt = frac(∣Q∣|φ).", "m": "m_eau = masse pleine − masse vide, en kg.", "lam": "λ = frac(φ × e|S × ΔT_m)."};
 export function SimulationBouilloire() {
   const [mode, setMode] = useState(() => modeOuverture('bouilloire-guide-v1'));
   useSignalerMode(mode);
@@ -392,6 +399,9 @@ export function SimulationBouilloire() {
   const [vitesse, setVitesse] = useState(10);
   const [hypoOuv, setHypoOuv] = useState(false);
   const [paramOuv, setParamOuv] = useState(false);
+  const [effOuv, setEffOuv] = useState(false);
+  const [valOuv, setValOuv] = useState(false);
+  const [calcOuv, setCalcOuv] = useState(false);
   const [defi, setDefi] = useState(null);
   const [typeDefi, setTypeDefi] = useState('releve');
   useEffect(() => { if (guide.etape === 0) setRg({ reel: false }); }, [guide.etape, setRg]);
@@ -484,7 +494,7 @@ export function SimulationBouilloire() {
         calcul: () => [`|Q| = ${nf(-A.Q, 4)} J (valeur absolue de Q, en joules et non en kJ) ; Δt = ${dec(A.dt, 1)} s.`,
           `φ = frac(∣Q∣|Δt) = frac(${nf(-A.Q, 4)}|${dec(A.dt, 1)}) = ${nf(A.phi)} W.`],
         pieges: [[-A.Q * A.dt, 'On divise l’énergie par la durée : φ = frac(∣Q∣|Δt).'], [A.Q / A.dt, 'φ est la valeur absolue : prenez |Q|.']],
-        expl: `φ = frac(${nf(-A.Q, 4)} J|${dec(A.dt, 1)} s) ≈ ${nf(A.phi)} W : l’eau perd environ ${nf(A.phi, 2)} J chaque seconde.`, indice: "φ = |Q| ÷ Δt, avec Q en joules et Δt en secondes." } },
+        expl: `φ = frac(${nf(-A.Q, 4)} J|${dec(A.dt, 1)} s) ≈ ${nf(A.phi)} W : l’eau perd environ ${nf(A.phi, 2)} J chaque seconde.`, indice: "φ = frac(∣Q∣|Δt), avec Q en joules et Δt en secondes." } },
     { id: 'chemin', titre: 'Par où sort cette énergie ?', focus: ['schema'],
       retenirTitre: 'De l’énergie à la puissance',
       retenir: <><FEnergiePuissance/>{puces(<>Q (J) est négatif : l’eau cède de l’énergie ; on utilise |Q|.</>, <>φ est l’énergie perdue chaque seconde.</>)}</>,
@@ -520,7 +530,7 @@ export function SimulationBouilloire() {
         pieges: [[A.lam * 100, 'e = 2,1 mm = 0,0021 m : l’épaisseur doit être en mètres.'], [A.lam * A.dTm / 3, 'Vous avez pris ΔT = 3,0 °C : pour la paroi, il faut l’écart eau – air ΔT_m = 77,5 °C.'],
           [A.lam * 1000, 'e = 2,1 mm = 0,0021 m : l’épaisseur doit être en mètres (1 mm = 10⁻³ m).'],
           [A.S * A.dTm / (A.phi * A.e), 'Formule à l’envers : de φ = frac(λ·S·ΔT_m|e) on tire λ = frac(φ·e|S·ΔT_m).']],
-        expl: `λ = frac(${nf(A.phi)} × 0,0021|${nf(A.S)} × 77,5) ≈ ${nf(A.lam, 2)} W·m⁻¹·K⁻¹.`, indice: "φ = λ × S × ΔT_m ÷ e, donc λ = φ × e ÷ (S × ΔT_m), avec e en mètres." } },
+        expl: `λ = frac(${nf(A.phi)} × 0,0021|${nf(A.S)} × 77,5) ≈ ${nf(A.lam, 2)} W·m⁻¹·K⁻¹.`, indice: "φ = frac(λ × S × ΔT_m|e), donc λ = frac(φ × e|S × ΔT_m), avec e en mètres." } },
     { id: 'verdict', titre: 'Le verdict', focus: [],
       texte: <>La simulation utilisait une paroi en ABS, de conductivité <strong>λ = 0,16 W·m⁻¹·K⁻¹</strong>, dans un monde où <strong>toutes les hypothèses du TP sont exactement vraies</strong>.</>,
       tache: { type: 'qcm', q: 'Que montre votre résultat ?', options: ['Quand les hypothèses sont vraies, la méthode du TP retrouve la bonne valeur de λ', 'La méthode du TP donne toujours la bonne valeur, même dans une vraie bouilloire', 'La méthode du TP est fausse'], bonne: 0,
@@ -657,7 +667,8 @@ export function SimulationBouilloire() {
         <button onClick={() => maj({ enrichi: true })} style={stylePetitBouton(ux.enrichi, '#0b4f94')}>Bouilloire réaliste (modèle enrichi)</button>
         <button onClick={() => setUx({ ...BASE, eff: { ...TOUS }, enrichi: ux.enrichi })} style={stylePetitBouton(false, '#334155')}>↺ Valeurs du TP</button>
       </div>
-      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 8, opacity: ux.enrichi ? 1 : 0.6 }}>
+      <Section titre={`Effets du modèle réaliste · ${ux.enrichi ? [ux.eff.films, ux.eff.cf, ux.eff.evap, ux.eff.corps].filter(Boolean).length + ' sur 4 actifs' : 'inactifs (modèle du TP)'}`} ouvert={effOuv} onBascule={() => setEffOuv(o => !o)}>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 2, opacity: ux.enrichi ? 1 : 0.6 }}>
         {caseE('films', 'films d’eau et d’air')}
         {caseE('cf', 'pertes par le couvercle et le fond')}
         {caseE('evap', 'évaporation')}
@@ -666,12 +677,14 @@ export function SimulationBouilloire() {
           <input type="checkbox" disabled={!ux.enrichi || !ux.eff.films} checked={ux.vent} onChange={e => maj({ vent: e.target.checked })}/>ventilateur en marche
         </label>
       </div>
+      </Section>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 3, marginBottom: 8 }}>
         <span style={lab}>Matériau de la paroi</span>
         <select value={ux.mat} onChange={e => maj({ mat: e.target.value })} style={{ ...sel, maxWidth: 320 }} aria-label="Matériau de la paroi">
           {Object.entries(MATS_B).map(([k, m]) => <option key={k} value={k}>{m.nom} (λ = {nf(m.lam)} W·m⁻¹·K⁻¹)</option>)}
         </select>
       </label>
+      <Section titre={`Valeurs de la bouilloire · ${dec(ux.m, 2)} kg · h = ${dec(ux.hcm, 1)} cm · e = ${dec(ux.emm, 1)} mm`} ouvert={valOuv} onBascule={() => setValOuv(o => !o)}>
       <div className="bo-curseurs">
         <Curseur nom="Masse d’eau m_eau" valeur={ux.m} onChange={v => maj({ m: v })} min={0.5} max={1.7} pas={0.001} unite="kg" decimales={3} couleur={ROUGE}/>
         <Curseur nom="Hauteur d’eau h" valeur={ux.hcm} onChange={v => maj({ hcm: v })} min={5} max={19} pas={0.1} unite="cm" decimales={1} couleur="#334155"/>
@@ -681,6 +694,7 @@ export function SimulationBouilloire() {
         <Curseur nom="Température au départ θ₁′" valeur={ux.T0} onChange={v => maj({ T0: v })} min={99} max={100.5} pas={0.1} unite="°C" decimales={1} couleur={ROUGE}/>
         <Curseur nom="Baisse chronométrée" valeur={ux.drop} onChange={v => maj({ drop: v })} min={1} max={10} pas={0.5} unite="°C" decimales={1} couleur={VIOLET}/>
       </div>
+      </Section>
       <Section titre="Paramètres du modèle enrichi (ordres de grandeur, non mesurés)" ouvert={paramOuv} onBascule={() => setParamOuv(o => !o)}>
         <div className="bo-curseurs">
           <Curseur nom="h côté eau (convection naturelle)" valeur={ux.hint} onChange={v => maj({ hint: v })} min={100} max={2000} pas={50} unite="W·m⁻²·K⁻¹" couleur="#0369a1"/>
@@ -821,8 +835,7 @@ export function SimulationBouilloire() {
       </div>
       {mode === 'explore' && <>
         <div style={{ ...styleBoite, marginBottom: 12 }}>
-          {titreBoite('Calcul de λ avec la méthode du TP')}
-          {calcul}
+          <Section titre="Calcul de λ avec la méthode du TP" ouvert={calcOuv} onBascule={() => setCalcOuv(o => !o)}>{calcul}</Section>
         </div>
         <div style={{ marginBottom: 12 }}>{reglages}</div>
         <div className="bo-l2">
