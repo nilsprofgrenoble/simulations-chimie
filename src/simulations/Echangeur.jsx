@@ -1,5 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useEtroit } from "./exploAnim";
+import { EchangeurExplore } from "./EchangeurExplore";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, Curseur, indicesProfond, lireNombre, proche, IndiceDefi, Formule, FormuleEnLigne, avecIndices } from "../commun";
 import { puces } from "./Travail";
@@ -153,8 +155,10 @@ function Schema({ p, sol, chaud, fleches = true, enMarche = true }) {
 
 // ════════════════ GRAPHIQUE T(x) ════════════════
 function pasJoli(e) { const p = 10 ** Math.floor(Math.log10(e)), n = e / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
-function Graphe({ p, sol, fleches = true, autre = null, dT = false, enMarche = true }) {
-  const H = 316, yH = 44, yB = 266;
+function Graphe({ p, sol, fleches = true, autre = null, dT = false, enMarche = true, sonde = null }) {
+  const refG = useRef(null), etroit = useEtroit(refG, 560);
+  const W = etroit ? 360 : 760, XG = etroit ? 48 : 80, XD = etroit ? W - 14 : 720;
+  const H = etroit ? 300 : 316, yH = etroit ? (autre ? 62 : 48) : 44, yB = etroit ? 250 : 266;
   const Tmin = Math.floor((p.TFE - 2) / 5) * 5, Tmax = Math.ceil((p.TCE + 2) / 5) * 5;
   const X = x => XG + (x / p.L) * (XD - XG), Y = T => yB - (T - Tmin) / (Tmax - Tmin) * (yB - yH);
   const n = 80, xs = Array.from({ length: n + 1 }, (_, i) => i / n * p.L);
@@ -180,7 +184,7 @@ function Graphe({ p, sol, fleches = true, autre = null, dT = false, enMarche = t
       <text x={xpx + (cote > 0 ? 8 : -8)} y={yb - ya > 20 ? (ya + yb) / 2 + 5 : ya - 8} fontSize="15" fontWeight="700" fill="#7e22ce" textAnchor={cote > 0 ? 'start' : 'end'}>{label}</text>
     </g>);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 8, border: '1px solid #cbd5e1' }}
+    <div ref={refG}><svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 8, border: '1px solid #cbd5e1' }}
       role="img" aria-label="Profils de température le long de l'échangeur">
       {ticksT.map(t => (
         <g key={`t${t}`}>
@@ -190,7 +194,7 @@ function Graphe({ p, sol, fleches = true, autre = null, dT = false, enMarche = t
       {ticksX.map(x => <text key={`x${x}`} x={X(x)} y={yB + 18} fontSize="13" fill="#334155" textAnchor="middle">{dec(x, dp)}</text>)}
       <line x1={XG} x2={XD} y1={yB} y2={yB} stroke="#0f172a" strokeWidth="1.2"/>
       <line x1={XG} x2={XG} y1={yH} y2={yB} stroke="#0f172a" strokeWidth="1.2"/>
-      <text x={(XG + XD) / 2} y={H - 10} fontSize="14" fill="#0f172a" textAnchor="middle" fontWeight="700">position x le long de l’échangeur (m) — le fluide chaud entre en x = 0</text>
+      <text x={(XG + XD) / 2} y={H - 10} fontSize={etroit ? 13 : 14} fill="#0f172a" textAnchor="middle" fontWeight="700">{etroit ? 'x (m) : le fluide chaud entre en x = 0' : 'position x le long de l’échangeur (m) — le fluide chaud entre en x = 0'}</text>
       <text x={18} y={(yH + yB) / 2} fontSize="14" fill="#0f172a" textAnchor="middle" fontWeight="700" transform={`rotate(-90 18 ${(yH + yB) / 2})`}>température (°C)</text>
       {enMarche && <>
         {autre && <>
@@ -204,15 +208,21 @@ function Graphe({ p, sol, fleches = true, autre = null, dT = false, enMarche = t
         {dT && doubleFleche(X(0) + 14, Y(sol.Tc(0)), Y(sol.Tf(0)), <>ΔT<tspan fontSize="11" dy="4">1</tspan></>, 1)}
         {dT && doubleFleche(X(p.L) - 14, Y(sol.Tc(p.L)), Y(sol.Tf(p.L)), <>ΔT<tspan fontSize="11" dy="4">2</tspan></>, -1)}
       </>}
+      {enMarche && sonde !== null && (() => { const xp = Math.max(0.002, Math.min(0.998, sonde)) * p.L; return (
+        <g pointerEvents="none">
+          <line x1={X(xp)} x2={X(xp)} y1={yH} y2={yB} stroke="#ea580c" strokeWidth="2" strokeDasharray="4 3"/>
+          <circle cx={X(xp)} cy={Y(sol.Tc(xp))} r="7" fill="#ea580c" stroke="#fff" strokeWidth="2"/>
+          <circle cx={X(xp)} cy={Y(sol.Tf(xp))} r="7" fill="#ea580c" stroke="#fff" strokeWidth="2"/>
+        </g>); })()}
       <g transform={`translate(${XG + 4}, 20)`}>
         <line x1="0" x2="22" y1="-4" y2="-4" stroke={ROUGE} strokeWidth="3"/>
-        <text x="28" y="0" fontSize="13" fill="#0f172a">{p.cst ? 'côté chaud (température constante)' : 'fluide chaud'}</text>
-        <line x1="290" x2="312" y1="-4" y2="-4" stroke={BLEU} strokeWidth="3"/>
-        <text x="318" y="0" fontSize="13" fill="#0f172a">eau froide</text>
-        {autre && <><line x1="410" x2="432" y1="-4" y2="-4" stroke="#64748b" strokeWidth="2" strokeDasharray="6 5"/>
-          <text x="438" y="0" fontSize="13" fill="#0f172a">{co ? 'même échangeur à contre-courant' : 'même échangeur à co-courant'}</text></>}
+        <text x="28" y="0" fontSize="13" fill="#0f172a">{p.cst ? (etroit ? 'côté chaud (T constante)' : 'côté chaud (température constante)') : 'fluide chaud'}</text>
+        <line x1={etroit ? 150 : 290} x2={etroit ? 172 : 312} y1="-4" y2="-4" stroke={BLEU} strokeWidth="3"/>
+        <text x={etroit ? 178 : 318} y="0" fontSize="13" fill="#0f172a">eau froide</text>
+        {autre && <><line x1={etroit ? 0 : 410} x2={etroit ? 22 : 432} y1={etroit ? 16 : -4} y2={etroit ? 16 : -4} stroke="#64748b" strokeWidth="2" strokeDasharray="6 5"/>
+          <text x={etroit ? 28 : 438} y={etroit ? 20 : 0} fontSize="13" fill="#0f172a">{co ? 'même échangeur à contre-courant' : 'même échangeur à co-courant'}</text></>}
       </g>
-    </svg>
+    </svg></div>
   );
 }
 
@@ -324,7 +334,7 @@ function questionsDefi(df) {
 }
 
 // ════════════════ SIMULATION ════════════════
-const INDICE_Q = {"PF": "P_F = Q_mF × C × (T_FS − T_FE).", "dTm": "ΔT_m = (ΔT₁ − ΔT₂) ÷ ln(ΔT₁ ÷ ΔT₂).", "S": "Selon la question : S = π × D × L, ou S = P ÷ (U × ΔT_m).", "U": "U = P ÷ (S × ΔT_m).", "L": "S = π × D × L, donc L = S ÷ (π × D), avec D en mètres.", "QmF": "Q_mF = P ÷ (C × ΔT_F), avec ΔT_F l’élévation de température de l’eau froide."};
+const INDICE_Q = {"PF": "P_F = Q_mF × C × (T_FS − T_FE).", "dTm": "ΔT_m = frac(ΔT₁ − ΔT₂|ln(ΔT₁/ΔT₂)).", "S": "Selon la question : S = π × D × L, ou S = frac(P|U × ΔT_m).", "U": "U = frac(P|S × ΔT_m).", "L": "S = π × D × L, donc L = frac(S|π × D), avec D en mètres.", "QmF": "Q_mF = frac(P|C × ΔT_F), avec ΔT_F l’élévation de température de l’eau froide."};
 export function SimulationEchangeur() {
   const [mode, setMode] = useState(() => modeOuverture('echangeur-guide-v1'));
   useSignalerMode(mode);
@@ -340,6 +350,8 @@ export function SimulationEchangeur() {
   const [opt, setOpt] = useState({ autre: false, dT: true, fleches: true });
   const [hypoOuv, setHypoOuv] = useState(false);
   const [defi, setDefi] = useState(null);
+  const [xSonde, setXSonde] = useState(0.35);
+  const [calcOuv, setCalcOuv] = useState(false);
   const [typeDefi, setTypeDefi] = useState('U');
   const maj = o => { setR(x => ({ ...x, ...o })); setPreset(''); };
   // Retour au début du parcours : on remet l'échangeur du parcours dans son état de départ
@@ -395,7 +407,7 @@ export function SimulationEchangeur() {
           `Conversion de l’heure en secondes : 1 h = 3 600 s.`,
           `Q_mF = frac(${G.QvF}|3 600) = ${nf(A.QmF)} kg·s⁻¹.`],
         pieges: [[G.QvF, 'C’est le débit en kg·h⁻¹ : il faut des kg·s⁻¹ (1 h = 3 600 s).'], [G.QvF / 60, '1 h = 3 600 s, et non 60 s.']],
-        expl: `Q_mF = frac(100 kg·h⁻¹|3 600 s·h⁻¹) = ${nf(A.QmF)} kg·s⁻¹.`, indice: "Débit massique = masse d’eau recueillie ÷ durée." } },
+        expl: `Q_mF = frac(100 kg·h⁻¹|3 600 s·h⁻¹) = ${nf(A.QmF)} kg·s⁻¹.`, indice: "Débit massique = masse d’eau recueillie divisée par la durée." } },
     { id: 'PF', titre: 'La puissance reçue par l’eau froide', focus: ['releve'],
       texte: <>Lisez T<Sub c="FS"/> dans le relevé (T<Sub c="FE"/> = {G.TFE} °C) et reprenez Q<Sub c="mF"/> calculé à l’étape précédente. L’eau froide reçoit la puissance P<Sub c="F"/> = Q<Sub c="mF"/> · C · (T<Sub c="FS"/> − T<Sub c="FE"/>), avec C = 4 180 J·kg⁻¹·K⁻¹.</>,
       tache: { type: 'num', q: 'Puissance P_F reçue par l’eau froide', unite: 'W', vrai: A.PF, tol: 0.02, affiche: x => nf(x),
@@ -437,7 +449,7 @@ export function SimulationEchangeur() {
           `ΔT_m = frac(${t1(A.d1 - A.d2)}|${nf(Math.log(A.d1 / A.d2))}) = ${nf(A.dTm)} °C (la moyenne logarithmique suppose le régime stationnaire, U et C constants).`],
         aide: 'ln est le logarithme népérien (touche « ln » de la calculatrice).',
         pieges: [[(A.d1 + A.d2) / 2, 'C’est la moyenne arithmétique. Utilisez la relation du cours : frac(ΔT_1 − ΔT_2|ln(ΔT_1 / ΔT_2)).'], [(A.d1 - A.d2) / Math.log10(A.d1 / A.d2), 'Vous avez utilisé log (logarithme décimal) : il faut ln (logarithme népérien).']],
-        expl: `ΔT_m = frac(${A.d1} − ${t1(A.d2)}|ln(${A.d1} / ${t1(A.d2)})) ≈ ${nf(A.dTm)} °C, bien moins que la moyenne arithmétique (${nf((A.d1 + A.d2) / 2)} °C) : une grande partie de l’échangeur travaille avec un petit écart.`, indice: "ΔT_m = (ΔT₁ − ΔT₂) ÷ ln(ΔT₁ ÷ ΔT₂), avec les écarts aux deux extrémités." } },
+        expl: `ΔT_m = frac(${A.d1} − ${t1(A.d2)}|ln(${A.d1} / ${t1(A.d2)})) ≈ ${nf(A.dTm)} °C, bien moins que la moyenne arithmétique (${nf((A.d1 + A.d2) / 2)} °C) : une grande partie de l’échangeur travaille avec un petit écart.`, indice: "ΔT_m = frac(ΔT₁ − ΔT₂|ln(ΔT₁/ΔT₂)), avec les écarts aux deux extrémités." } },
     { id: 'S', titre: 'La surface d’échange', focus: ['releve'],
       retenirTitre: 'À RETENIR : L’ÉCART DE TEMPÉRATURE MOYEN',
       retenir: <>
@@ -458,7 +470,7 @@ export function SimulationEchangeur() {
           `De P = U × S × ΔT_m on tire U = frac(P|S × ΔT_m).`,
           `U = frac(${nf(A.PF)}|${nf(A.S)} × ${nf(A.dTm)}) = frac(${nf(A.PF)}|${nf(A.S * A.dTm)}) = ${nf(A.U)} W·m⁻²·K⁻¹.`],
         pieges: [[A.PF * A.S / A.dTm, 'U = frac(P|S·ΔT_m) : on divise P par le produit S·ΔT_m.'], [A.PF / (A.S * (A.d1 + A.d2) / 2), 'Il faut ΔT_m (moyenne logarithmique), pas la moyenne arithmétique.']],
-        expl: `U = frac(${nf(A.PF)}|${nf(A.S)} × ${nf(A.dTm)}) ≈ ${nf(A.U)} W·m⁻²·K⁻¹. La simulation était réglée sur U = ${G.U} W·m⁻²·K⁻¹ : l’écart vient de l’arrondi des températures.`, indice: "P = U × S × ΔT_m, donc U = P ÷ (S × ΔT_m)." } },
+        expl: `U = frac(${nf(A.PF)}|${nf(A.S)} × ${nf(A.dTm)}) ≈ ${nf(A.U)} W·m⁻²·K⁻¹. La simulation était réglée sur U = ${G.U} W·m⁻²·K⁻¹ : l’écart vient de l’arrondi des températures.`, indice: "P = U × S × ΔT_m, donc U = frac(P|S × ΔT_m)." } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : LE COEFFICIENT GLOBAL D’ÉCHANGE U',
       retenir: <>
@@ -549,7 +561,8 @@ export function SimulationEchangeur() {
           {!enGuide && boutonsSens(r.mode, m => maj({ mode: m }))}
           {enGuide && vu('bainMode') && rg.cst && <div style={cadre('mode')}>{boutonsSens(rg.gm, m => setRg(x => ({ ...x, gm: m })))}</div>}
         </div>
-        <Schema p={pv} sol={sol} chaud={rv.chaud} fleches={enGuide || opt.fleches} enMarche={enMarche}/>
+        {mode === 'explore' ? <EchangeurExplore p={pv} sol={sol} chaud={rv.chaud} xs={xSonde} setXs={setXSonde}/>
+          : <Schema p={pv} sol={sol} chaud={rv.chaud} fleches={enGuide || opt.fleches} enMarche={enMarche}/>}
       </div>
       <div style={{ ...styleBoite, ...cadre('releve') }}>
         <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, marginBottom: 6 }}>Relevé en régime stationnaire</div>
@@ -558,7 +571,7 @@ export function SimulationEchangeur() {
       {(!enGuide || vu('profils')) && (
         <div style={{ ...styleBoite, ...cadre('graphe') }}>
           <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, marginBottom: 6 }}>Profils de température le long de l’échangeur</div>
-          <Graphe p={pv} sol={sol} fleches={enGuide || opt.fleches} autre={autre} dT={enGuide ? vu('dT2') : opt.dT} enMarche={enMarche}/>
+          <Graphe p={pv} sol={sol} fleches={enGuide || opt.fleches} autre={autre} dT={enGuide ? vu('dT2') : opt.dT} enMarche={enMarche} sonde={mode === 'explore' ? xSonde : null}/>
         </div>
       )}
     </div>
@@ -737,9 +750,8 @@ export function SimulationEchangeur() {
       {mode === 'explore' && <>
         <div style={{ marginBottom: 12 }}>{reglages}</div>
         <div style={{ ...styleBoite, marginBottom: 12 }}>
-          <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, marginBottom: 6 }}>Bilan et calculs</div>
-          <Calculs p={pv} sol={sol} chaud={r.chaud}/>
-          {autre && <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6 }}>Même échangeur à {pv.mode === 'co' ? 'contre-courant' : 'co-courant'} : P = <strong>{nf(autre.PF)} W</strong>, T<Sub c="FS"/> = {t1(autre.TFS)} °C.</div>}
+          <Section titre="Bilan et calculs" ouvert={calcOuv} onBascule={() => setCalcOuv(o => !o)}><Calculs p={pv} sol={sol} chaud={r.chaud}/>
+          {autre && <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6 }}>Même échangeur à {pv.mode === 'co' ? 'contre-courant' : 'co-courant'} : P = <strong>{nf(autre.PF)} W</strong>, T<Sub c="FS"/> = {t1(autre.TFS)} °C.</div>}</Section>
         </div>
         <div className="ech-l2">
           <div style={styleBoite}>
