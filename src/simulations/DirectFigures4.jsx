@@ -108,20 +108,27 @@ function CramEchange() {
     </Cadre>);
 }
 
-// ── Axe de pH : couples du dioxyde de carbone dissous ────────────────────────
-function AxePhCo2() {
-  const X = p => 30 + p * 27;
+// ── Axe de pH : valeurs de pKa, domaines marqués « ? », pH de la solution éventuel ──
+function AxePh({ pkas, ph, texte, titre }) {
+  const X = p => 30 + p * 27, bornes = [0, ...pkas, 14], couleurs = pkas.length === 1 ? ['#fee2e2', '#dbeafe'] : ['#fee2e2', '#f1f5f9', '#dbeafe'];
+  const nom = (k, p) => `pKa${pkas.length > 1 ? ['₁', '₂'][k] : ''} = ${String(p).replace('.', ',')}`;
   return (
-    <Cadre hauteur={210} titre="Axe de pH gradué de 0 à 14. Deux valeurs sont repérées : pKa1 = 6,4 et pKa2 = 10,3. Elles délimitent trois domaines, chacun marqué d’un point d’interrogation. Le pH de l’eau de mer, 8,1, est repéré par un point.">
-      {[[0, 6.4], [6.4, 10.3], [10.3, 14]].map(([a, b], k) => <g key={k}><rect x={X(a) + 3} y="70" width={X(b) - X(a) - 6} height="40" rx="6" fill={['#fee2e2', '#f1f5f9', '#dbeafe'][k]} /><Texte x={(X(a) + X(b)) / 2} y={98} gras taille={18} c={GRIS}>?</Texte></g>)}
+    <Cadre hauteur={ph == null ? 170 : 210} titre={titre}>
+      {bornes.slice(0, -1).map((a, k) => { const b = bornes[k + 1]; return <g key={k}><rect x={X(a) + 3} y="70" width={X(b) - X(a) - 6} height="40" rx="6" fill={couleurs[k]} /><Texte x={(X(a) + X(b)) / 2} y={98} gras taille={18} c={GRIS}>?</Texte></g>; })}
       <line x1="30" y1="130" x2="420" y2="130" stroke={MUR} strokeWidth="3" /><polygon points="428,130 416,124 416,136" fill={MUR} />
       <Texte x={426} y={156} gras taille={14}>pH</Texte>
-      {[0, 2, 4, 6, 10, 12, 14].map(p => <g key={p}><line x1={X(p)} y1="126" x2={X(p)} y2="134" stroke={MUR} strokeWidth="2" /><Texte x={X(p)} y={150} c={GRIS} taille={12}>{p}</Texte></g>)}
-      {[[6.4, 'pKa₁ = 6,4'], [10.3, 'pKa₂ = 10,3']].map(([p, t]) => <g key={p}><line x1={X(p)} y1="62" x2={X(p)} y2="134" stroke={COTE} strokeWidth="2.5" /><Texte x={X(p)} y={52} gras c={COTE} taille={14}>{t}</Texte></g>)}
-      <circle cx={X(8.1)} cy="130" r="7" fill={BLEU} stroke="#fff" strokeWidth="2" />
-      <Fleche x1={X(8.1)} y1={180} x2={X(8.1)} y2={142} c={BLEU} l={7} /><Texte x={X(8.1)} y={200} gras c={BLEU} taille={14}>eau de mer : pH = 8,1</Texte>
+      {[0, 2, 4, 6, 8, 10, 12, 14].filter(p => ph == null || Math.abs(p - ph) > 0.6).map(p => <g key={p}><line x1={X(p)} y1="126" x2={X(p)} y2="134" stroke={MUR} strokeWidth="2" /><Texte x={X(p)} y={150} c={GRIS} taille={12}>{p}</Texte></g>)}
+      {pkas.map((p, k) => <g key={p}><line x1={X(p)} y1="62" x2={X(p)} y2="134" stroke={COTE} strokeWidth="2.5" /><Texte x={X(p)} y={52} gras c={COTE} taille={14}>{nom(k, p)}</Texte></g>)}
+      {ph != null && <><circle cx={X(ph)} cy="130" r="7" fill={BLEU} stroke="#fff" strokeWidth="2" />
+        <Fleche x1={X(ph)} y1={180} x2={X(ph)} y2={142} c={BLEU} l={7} /><Texte x={Math.min(Math.max(X(ph), 90), 350)} y={200} gras c={BLEU} taille={14}>{texte}</Texte></>}
     </Cadre>);
 }
+const AxePhCo2 = () => <AxePh pkas={[6.4, 10.3]} ph={8.1} texte="eau de mer : pH = 8,1" titre="Axe de pH gradué de 0 à 14. Deux valeurs sont repérées : pKa1 = 6,4 et pKa2 = 10,3. Elles délimitent trois domaines, chacun marqué d’un point d’interrogation. Le pH de l’eau de mer, 8,1, est repéré par un point." />;
+const AxePhNh4 = () => <AxePh pkas={[9.2]} ph={7} texte="solution : pH = 7" titre="Axe de pH gradué de 0 à 14. La valeur pKa = 9,2 du couple NH4+ / NH3 sépare deux domaines, chacun marqué d’un point d’interrogation. Le pH de la solution, 7, est repéré par un point." />;
+const AxePh487 = () => <AxePh pkas={[4.8]} ph={7} texte="solution : pH = 7" titre="Axe de pH gradué de 0 à 14. La valeur pKa = 4,8 sépare deux domaines, chacun marqué d’un point d’interrogation. Le pH de la solution, 7, est repéré par un point." />;
+const AxePh48 = () => <AxePh pkas={[4.8]} titre="Axe de pH gradué de 0 à 14. La valeur pKa = 4,8 du couple RCOOH / RCOO− sépare deux domaines, chacun marqué d’un point d’interrogation." />;
+const AxePhGlycine = () => <AxePh pkas={[2.4, 9.8]} ph={6} texte="solution : pH = 6" titre="Axe de pH gradué de 0 à 14. Deux valeurs sont repérées pour la glycine : pKa1 = 2,4 et pKa2 = 9,8. Elles délimitent trois domaines, chacun marqué d’un point d’interrogation. Le pH de la solution, 6, est repéré par un point." />;
+const AxePhIndic = () => <AxePh pkas={[6.5]} ph={4} texte="solution : pH = 4" titre="Axe de pH gradué de 0 à 14. La valeur pKa = 6,5 de l’indicateur coloré sépare deux domaines, chacun marqué d’un point d’interrogation. Le pH de la solution, 4, est repéré par un point." />;
 
 // ── Réponse d'une boucle fermée à un échelon de consigne ────────────────────
 function ReponseEchelon() {
@@ -221,7 +228,7 @@ function ChronoEchelle() {
 
 export const DESSINS_4 = {
   'pile-esh-cu': PileEshCu, 'cellule-conductimetrie': CelluleConductimetrie, 'spectre-deux-raies': SpectreDeuxRaies, 'can-plage': CanPlage,
-  'cram-echange': CramEchange, 'axe-ph-co2': AxePhCo2, 'reponse-echelon': ReponseEchelon, 'courbe-i-e-palier': CourbeIEPalier,
+  'cram-echange': CramEchange, 'axe-ph-co2': AxePhCo2, 'axe-ph-nh4': AxePhNh4, 'axe-ph-48-7': AxePh487, 'axe-ph-48': AxePh48, 'axe-ph-glycine': AxePhGlycine, 'axe-ph-indic': AxePhIndic, 'reponse-echelon': ReponseEchelon, 'courbe-i-e-palier': CourbeIEPalier,
   'profil-intermediaire': ProfilIntermediaire, 'jablonski-absorption': JablonskiAbsorption, 'spectre-ir-cetone': SpectreIrCetone,
   'chrono-v2-v4': ChronoV2V4, 'chrono-echelle': ChronoEchelle,
 };
