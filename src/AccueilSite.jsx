@@ -147,8 +147,25 @@ function Pieces({ onStart, profil }) {
       texte: 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Les réponses et le classement s’affichent en direct. Questions courtes, rattachées aux capacités du programme, de la Seconde au post-bac.', ouvert: true, pastille: prof ? 'Disponible' : 'Essai sans compte',
       actions: prof ? [{ t: 'Essayer une séance', f: () => onStart(349) }, { t: 'Mes classes', f: () => onStart(40) }] : [{ t: 'Essayer sans compte', f: () => onStart(349) }, { t: 'Rejoindre avec un code', f: () => onStart(352) }] },
   ];
+  // Sur téléphone, les cartes forment un carrousel (une carte à la fois, la suivante dépasse) ; les points suivent la carte affichée
+  const piste = useRef(null);
+  const [courante, setCourante] = useState(0);
+  const surDefilement = () => {
+    const p = piste.current;
+    if (!p) return;
+    let meilleur = 0, ecart = Infinity;
+    Array.from(p.children).forEach((c, i) => { const e = Math.abs(c.offsetLeft - p.scrollLeft); if (e < ecart) { ecart = e; meilleur = i; } });
+    setCourante(meilleur);
+  };
+  const aller = i => {
+    const p = piste.current, c = p?.children[i];
+    if (!c) return;
+    const doux = !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    p.scrollTo({ left: c.offsetLeft, behavior: doux ? 'smooth' : 'auto' });
+  };
   return (
-    <section className="ab-pieces" aria-label="Ce que permet le site">
+    <div className="ab-pieces-zone">
+    <section className="ab-pieces" ref={piste} onScroll={surDefilement} aria-label="Ce que permet le site">
       {cartes.map(c => (
         <div key={c.cle} className={`ab-piece${c.ouvert ? '' : ' ab-piece-compte'}`} data-piece={c.cle}>
           <div className="ab-cap"><img className="ab-anim" src={c.gif} alt={c.alt} loading="lazy"/><img className="ab-fixe" src={c.jpg} alt={c.alt} loading="lazy"/></div>
@@ -160,6 +177,10 @@ function Pieces({ onStart, profil }) {
         </div>
       ))}
     </section>
+    <div className="ab-points" role="group" aria-label="Choisir une carte">
+      {cartes.map((c, i) => <button key={c.cle} type="button" className="ab-point" aria-current={courante === i ? 'true' : undefined} aria-label={`${c.titre} (${i + 1} sur ${cartes.length})`} onClick={() => aller(i)} />)}
+    </div>
+    </div>
   );
 }
 
