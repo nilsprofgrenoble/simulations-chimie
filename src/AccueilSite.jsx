@@ -25,6 +25,8 @@ import outilGif from "./assets/accueil/outil.gif";
 import outilJpg from "./assets/accueil/outil.jpg";
 import classeGif from "./assets/accueil/classe.gif";
 import classeJpg from "./assets/accueil/classe.jpg";
+import directAnim from "./assets/direct-en-une-minute.webp";
+import directFixe from "./assets/direct-en-une-minute-fixe.webp";
 import { InstallerAppli } from "./InstallerAppli";
 
 // Niveau mémorisé sur l'appareil : celui déjà consulté sur l'accueil, sinon celui choisi dans « Je m'entraîne »
@@ -141,13 +143,16 @@ function Pieces({ onStart, profil }) {
     { cle: 'classe', titre: 'Travailler en classe', sous: 'Devoirs, parcours et retours', gif: classeGif, jpg: classeJpg, alt: 'Animation : un devoir dans Ma classe, suivi des travaux puis formation des groupes',
       texte: 'Recevoir ses devoirs (TP à compléter, parcours guidés, exercices), les faire seul ou en binôme, lire le retour de l’enseignant.', ouvert: !!profil,
       actions: eleve ? [{ t: 'Mes devoirs', f: () => onStart(39) }] : prof ? [{ t: 'Mon espace enseignant', f: () => onStart(40) }] : [{ t: 'Créer un compte pour l’essayer', f: compte }] },
+    { cle: 'direct', titre: 'Questions en direct', sous: 'Toute la classe répond, en une minute', gif: directAnim, jpg: directFixe, alt: 'Animation : une question projetée au tableau, les réponses des élèves sur leur téléphone, puis le classement',
+      texte: 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Les réponses et le classement s’affichent en direct. Questions courtes, rattachées aux capacités du programme, de la Seconde au post-bac.', ouvert: true, pastille: prof ? 'Disponible' : 'Essai sans compte',
+      actions: prof ? [{ t: 'Essayer une séance', f: () => onStart(349) }, { t: 'Mes classes', f: () => onStart(40) }] : [{ t: 'Essayer sans compte', f: () => onStart(349) }, { t: 'Rejoindre avec un code', f: () => onStart(352) }] },
   ];
   return (
     <section className="ab-pieces" aria-label="Ce que permet le site">
       {cartes.map(c => (
         <div key={c.cle} className={`ab-piece${c.ouvert ? '' : ' ab-piece-compte'}`} data-piece={c.cle}>
           <div className="ab-cap"><img className="ab-anim" src={c.gif} alt={c.alt} loading="lazy"/><img className="ab-fixe" src={c.jpg} alt={c.alt} loading="lazy"/></div>
-          <span className={c.cle === 'sim' ? 'ab-pill' : 'ab-pill ab-pill-clair'}>{c.cle === 'sim' ? 'Ouvert à tous' : profil ? 'Disponible' : 'Avec un compte'}</span>
+          <span className={c.cle === 'sim' ? 'ab-pill' : 'ab-pill ab-pill-clair'}>{c.pastille || (c.cle === 'sim' ? 'Ouvert à tous' : profil ? 'Disponible' : 'Avec un compte')}</span>
           <h2>{c.titre}</h2>
           <div className="ab-piece-sous">{c.sous}</div>
           <p>{c.texte}</p>
@@ -187,7 +192,7 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
       <section className="ab-hero" aria-label="Présentation">
         <div>
           <h1><span className="ab-etiquette">Paillasse virtuelle</span>Simuler, exploiter, <mark>partager.</mark></h1>
-          <p className="ab-lead">La paillasse du labo, sans la verrerie : des simulations pour comprendre, des outils pour exploiter ses mesures, une classe pour recevoir et rendre ses devoirs. De la Seconde au post-bac (BTS Métiers de la chimie, IUT).</p>
+          <p className="ab-lead">La paillasse du labo, sans la verrerie : des simulations pour comprendre, des outils pour exploiter ses mesures, une classe pour recevoir et rendre ses devoirs, des questions en direct pour sonder toute la classe en une minute. De la Seconde au post-bac (BTS Métiers de la chimie, IUT).</p>
         </div>
       </section>
 
