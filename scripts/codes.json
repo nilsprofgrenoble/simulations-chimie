@@ -3812,5 +3812,17 @@
  "77:plausible:ench-val-unite": "VAL939",
  "77:plausible:ench-val-paraffine": "VAL940",
  "36:ench-chauffe": "REA331",
- "36:ench-changement": "REA332"
+ "36:ench-changement": "REA332",
+ "34:hess-sapp-chaux.0": "SAPP915",
+ "34:hess-sapp-chaux.1": "SAPP916",
+ "34:hess-sapp-chalumeau.0": "SAPP917",
+ "34:hess-sapp-chalumeau.1": "SAPP918",
+ "37:prevoir:hess-ana-nulle": "ANA1629",
+ "37:prevoir:hess-ana-sachet": "ANA1630",
+ "37:prevoir:hess-ana-coef": "ANA1631",
+ "37:prevoir:hess-ana-masse": "ANA1632",
+ "77:plausible:hess-val-coef": "VAL941",
+ "77:plausible:hess-val-pc": "VAL942",
+ "36:hess-calcul": "REA333",
+ "36:hess-pc": "REA334"
 }

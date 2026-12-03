@@ -168,6 +168,12 @@ export default {
       refs: ['37:prevoir:ench-ana-givre', '37:prevoir:ench-ana-etain', '77:plausible:ench-val-paraffine', '34:ench-sapp-paraffine', '36:ench-changement'] },
     { id: 'ench-capacite', nom: 'Capacité thermique : ΔH = m c ΔT', capacite: 'Citer et exploiter la relation entre variation d’enthalpie, capacité thermique et variation de température pour une phase condensée.',
       refs: ['37:prevoir:ench-ana-huile', '77:plausible:ench-val-unite', '34:ench-sapp-ethanol', '36:ench-chauffe'] },
+    { id: 'hess-formation', nom: 'Enthalpie standard de formation', capacite: 'Définir une enthalpie standard de formation.',
+      refs: ['37:prevoir:hess-ana-nulle'] },
+    { id: 'hess-reaction', nom: 'Loi de Hess et caractère thermique', capacite: 'Calculer une enthalpie standard de réaction à partir de données tabulées en utilisant la loi de Hess ; identifier le caractère exothermique, endothermique ou athermique d’une réaction.',
+      refs: ['37:prevoir:hess-ana-sachet', '37:prevoir:hess-ana-coef', '77:plausible:hess-val-coef', '34:hess-sapp-chaux', '36:hess-calcul'] },
+    { id: 'hess-pc', nom: 'Pouvoir calorifique', capacite: 'Définir et utiliser le pouvoir calorifique pour comparer différents combustibles.',
+      refs: ['37:prevoir:hess-ana-masse', '77:plausible:hess-val-pc', '34:hess-sapp-chalumeau', '36:hess-pc'] },
   ],
   'tstl-pcm-oxydoreduction': [
     { id: 'nox-calcul', nom: 'Calculer un nombre d’oxydation', capacite: 'Déterminer le nombre d’oxydation d’un élément dans une espèce inorganique (ion monoatomique, corps simple, composé).',

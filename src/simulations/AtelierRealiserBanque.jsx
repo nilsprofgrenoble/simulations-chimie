@@ -9,6 +9,7 @@ import { METAUX as PILP_METAUX } from './pilePcmModele.js';
 import { MOLS as RMNS_MOLS, NOMS_MULT as RMNS_MULT } from './rmnStlModele.js';
 import * as SEV from "./sensEvolutionModele.js";
 import * as M_NOX from './nombreOxydationModele.js';
+import * as M_HESS from './hessModele.js';
 import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
@@ -5613,6 +5614,46 @@ function genNoEquation() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Oxydant : élément au n.o le plus élevé du couple ; électrons captés = variation du n.o × nombre d’atomes ; électrons captés = électrons cédés dans l’équation.'] };
 }
+// Simulation 380 (TSTL PCM, énergie chimique) : loi de Hess et pouvoir calorifique. Préfixe hess-. Enthalpies de formation des tables (298 K).
+function genHessCalc() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const fr = (x, d) => Number(x).toFixed(d).replace('.', ',').replace('-', '−');
+  const r = tire(M_HESS.REACTIONS.filter(x => x.id !== 'ester')), d = M_HESS.drH(r), esp = [...new Set([...r.R, ...r.P].map(([e]) => e))];
+  const cible = r.comb || r.R[0][0], nC = r.R.find(([e]) => e === cible)[1], Mc = M_HESS.ESP[cible].M, m = tire([0.5, 1.0, 2.0, 5.0]);
+  const Q = m * 1000 / Mc / nC * d / 1000;
+  const intro = `${r.titre[0].toUpperCase() + r.titre.slice(1)} : ${M_HESS.ecrire(r)}. Enthalpies standard de formation à 298 K (kJ/mol) : ${esp.map(e => `${M_HESS.ESP[e].f} : ${fr(M_HESS.ESP[e].dfH, 1)}`).join(' ; ')}. M(${M_HESS.ESP[cible].f.replace(/\(.\)/, '')}) = ${fr(Mc, 2)}${NB}g/mol.`;
+  const q1 = { id: 'hc0', type: 'num', q: <>Quelle est l’<b>enthalpie standard de réaction ΔrH°</b> (en kJ/mol, avec son signe) ?</>, unite: 'kJ/mol', vrai: d, tolRel: 0.005, csMin: 3,
+    aide: 'ΔrH° = Σ ν·ΔfH°(produits) − Σ ν·ΔfH°(réactifs), avec les coefficients ν ; ΔfH° = 0 pour un corps simple.',
+    pieges: [[-d, 'Produits moins réactifs : vérifiez le signe.'], [M_HESS.somme(r.P.map(([e]) => [e, 1])) - M_HESS.somme(r.R.map(([e]) => [e, 1])), 'Multipliez chaque ΔfH° par son coefficient stœchiométrique.']],
+    expl: <>ΔrH° = {fr(M_HESS.somme(r.P), 1)} − ({fr(M_HESS.somme(r.R), 1)}) = <b>{fr(d, 1)}{NB}kJ/mol</b> : réaction {M_HESS.caractere(d)}.</> };
+  const q2 = { id: 'hc1', type: 'num', q: <>Quelle énergie est échangée quand {fr(m, 1)}{NB}kg de {M_HESS.ESP[cible].nom} réagissent (en MJ, avec le signe de ΔH) ?</>, unite: 'MJ', vrai: Q, tolRel: 0.01, csMin: 3,
+    aide: `n = frac(m|M) ; un avancement de 1 mol consomme ${nC === 1 ? '1 mol' : `${String(nC).replace('.', ',')} mol`} de cette espèce ; ΔH = x × ΔrH°.`,
+    pieges: [[-Q, 'Gardez le signe de ΔrH° : il indique si l’énergie est cédée ou reçue.'], [Q * 1000, 'Le résultat est demandé en MJ.'], [m / Mc * d, 'Convertissez la masse en grammes avant de diviser par M (g/mol).']],
+    expl: <>n = <Frac haut={<>{fr(m * 1000, 0)}</>} bas={<>{fr(Mc, 2)}</>} /> = {fr(m * 1000 / Mc, 1)}{NB}mol ; ΔH = {fr(m * 1000 / Mc / nC, 1)} × ({fr(d, 1)}) = <b>{fr(Q, Math.abs(Q) < 10 ? 2 : 1)}{NB}MJ</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['ΔrH° = Σ ν·ΔfH°(produits) − Σ ν·ΔfH°(réactifs), en kJ par mole d’avancement ; ΔH = x × ΔrH°.'] };
+}
+function genHessPc() {
+  const tire = t => t[Math.floor(Math.random() * t.length)];
+  const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
+  const COMB = [['l’éthyne', 'C₂H₂', 1255.5, 26.04], ['le pentane', 'C₅H₁₂', 3244.8, 72.15], ['l’hexane', 'C₆H₁₄', 3854.9, 86.18], ['l’heptane', 'C₇H₁₆', 4464.7, 100.20], ['le dihydrogène', 'H₂', 241.8, 2.016]];
+  const [nom, f, dH, Mc] = tire(COMB), E = tire([50, 100, 250, 500]), m = tire([0.20, 0.50, 1.5, 3.0]), pcv = dH / Mc;
+  const intro = `Combustion complète de ${nom} ${f} (eau formée à l’état gazeux) : ΔrH° = −${fr(dH, 1)}${NB}kJ par mole de ${f} ; M = ${fr(Mc, Mc < 10 ? 3 : 2)}${NB}g/mol.`;
+  const q1 = { id: 'hp0', type: 'num', q: <>Quel est son <b>pouvoir calorifique</b> (en MJ/kg) ?</>, unite: 'MJ/kg', vrai: pcv, tolRel: 0.01, csMin: 3,
+    aide: 'PC = frac(−ΔrH°|M) : des kJ/mol divisés par des g/mol donnent des kJ/g, soit des MJ/kg.',
+    pieges: [[dH * Mc, 'On divise par la masse molaire.'], [pcv * 1000, 'kJ/g = MJ/kg : pas de facteur 1000.']],
+    expl: <>PC = <Frac haut={<>{fr(dH, 1)}</>} bas={<>{fr(Mc, Mc < 10 ? 3 : 2)}</>} /> = <b>{fr(pcv, 1)}{NB}MJ/kg</b>.</> };
+  const q2 = { id: 'hp1', type: 'num', q: <>Quelle masse de combustible faut-il brûler pour libérer {E}{NB}MJ (en kg) ?</>, unite: 'kg', vrai: E / pcv, tolRel: 0.01, csMin: 3,
+    aide: 'Énergie libérée = m × PC, donc m = frac(E|PC).',
+    pieges: [[E * pcv, 'On divise l’énergie par le pouvoir calorifique.'], [E / pcv * 1000, 'Le résultat est demandé en kg.']],
+    expl: <>m = <Frac haut={<>{E}</>} bas={<>{fr(pcv, 1)}</>} /> = <b>{fr(E / pcv, 2)}{NB}kg</b>.</> };
+  const q3 = { id: 'hp2', type: 'num', q: <>Quelle énergie libère la combustion de {fr(m, 2)}{NB}kg de ce combustible (en MJ) ?</>, unite: 'MJ', vrai: m * pcv, tolRel: 0.01, csMin: 3,
+    aide: 'Énergie libérée = m × PC.',
+    pieges: [[m / pcv, 'On multiplie la masse par le pouvoir calorifique.'], [m * pcv * 1000, 'Le résultat est demandé en MJ.']],
+    expl: <>E = {fr(m, 2)} × {fr(pcv, 1)} = <b>{fr(m * pcv, 1)}{NB}MJ</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['PC = frac(−ΔrH°|M) en MJ/kg ; énergie libérée = m × PC.'] };
+}
 // Simulation 379 (TSTL PCM, énergie chimique) : ΔH = m c ΔT et ΔH = m L. Préfixe ench-. Valeurs des tables arrondies.
 function genEnchChauffe() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
@@ -8803,6 +8844,8 @@ export const FAMILLES = [
   { id: 'loiv-ordre0', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 0, temps de demi-réaction et épuisement (terminale STL)', gen: genLoiOrdre0, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'loiv-ordre1', groupe: 'Formules', titre: 'Cinétique : loi d’ordre 1, temps de demi-réaction et durée (terminale STL)', gen: genLoiOrdre1, domaine: 'Cinétique : loi de vitesse, ordres 0 et 1' },
   { id: 'suivc-ordre1', groupe: 'Formules', titre: 'Cinétique : exploiter un suivi spectrophotométrique d’ordre 1 (terminale STL)', gen: genSuiviOrdre1, domaine: 'Cinétique : suivi cinétique et ordre de réaction' },
+  { id: 'hess-calcul', groupe: 'Formules', titre: 'Énergie chimique : enthalpie standard de réaction par la loi de Hess (terminale STL)', gen: genHessCalc, domaine: 'Énergie chimique : loi de Hess et pouvoir calorifique' },
+  { id: 'hess-pc', groupe: 'Formules', titre: 'Énergie chimique : pouvoir calorifique d’un combustible (terminale STL)', gen: genHessPc, domaine: 'Énergie chimique : loi de Hess et pouvoir calorifique' },
   { id: 'ench-chauffe', groupe: 'Formules', titre: 'Énergie chimique : chauffer une phase condensée, ΔH = m c ΔT (terminale STL)', gen: genEnchChauffe, domaine: 'Énergie chimique : changements d’état et capacité thermique' },
   { id: 'ench-changement', groupe: 'Formules', titre: 'Énergie chimique : enthalpie de changement d’état, ΔH = m L (terminale STL)', gen: genEnchChangement, domaine: 'Énergie chimique : changements d’état et capacité thermique' },
   { id: 'nox-calcul', groupe: 'Formules', titre: 'Oxydo-réduction : calculer des nombres d’oxydation (terminale STL)', gen: genNoCalcul, domaine: 'Oxydo-réduction : nombre d’oxydation' },
