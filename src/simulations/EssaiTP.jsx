@@ -417,7 +417,7 @@ export function SimulationEssaiTP({ naviguer }) {
       {phase === 'accueil' && <AccueilTP onCommencer={() => { setPartie(p => p + 1); setPhase('scene'); }}
         autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Ouvrir mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
       {phase === 'scene' && <>
-        <BandeauEssai nbEleves={NB_ELEVES_ESSAI_TP} onQuitter={() => naviguer(105)} />
+        <BandeauEssai nbEleves={NB_ELEVES_ESSAI_TP} onQuitter={() => naviguer(prof ? 40 : 105)} />
         <SceneTP key={partie} onFin={() => setPhase('fin')} />
       </>}
       {phase === 'fin' && <FinTP prof={prof} onVraie={versVraie} onRefaire={() => setPhase('accueil')} onDevoirs={() => naviguer(357)} />}
