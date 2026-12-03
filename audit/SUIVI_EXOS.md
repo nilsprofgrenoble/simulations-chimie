@@ -348,3 +348,11 @@ Restent à faire ou à décider : repères des autres VAL qui donnent la règle 
 
 ## Lot 22 — « pèse » → « a une masse de » en 2GT/1G (03/12/2026)
 - Phrases d'énoncés, repères, explications et pages de cours 2GT et 1G (quantité de matière, noyau et atome, matière 2GT, poids/masse) : « X pèse N g » devient « X a une masse de N g » ; pour les poids en newtons : « a un poids de… ». « On pèse un échantillon » (geste du TP) est conservé.
+
+
+## Lot 23 — Décisions de Nils (03/12/2026)
+- VAL344 (encre noire d'imprimante) et REA62 (CMC et longueur de chaîne) : supprimés, jugés sans intérêt ; leurs codes ne seront pas réattribués.
+- SAPP25 (incertitude élargie, TSTL) : conservé.
+- ANA332 (masse molaire dans un spectre de masse) : rangé en BTS uniquement (chapitre Chromatographie et spectrométrie de masse).
+- ANA912 (écriture du résultat avec son incertitude) : convention validée, rien à changer.
+- Correction au passage de deux défauts de sous-thèmes déjà présents (photon en double ; réfraction : exercices rattachés à deux sous-thèmes) qui faisaient échouer les tests.

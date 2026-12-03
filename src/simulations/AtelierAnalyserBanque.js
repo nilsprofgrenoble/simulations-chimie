@@ -5917,7 +5917,7 @@ export const PREVOIR = [
       F('Les temps de rétention augmentent, car les composés sont plus agités et ralentissent', 'La chaleur augmente la fraction de composé dans la phase mobile gazeuse : l’élution est plus rapide.'),
       F('Seuls les composés les moins volatils sont affectés', 'La température agit sur tous les composés ; son effet est simplement plus marqué pour ceux dont la volatilité est faible.'),
     ] },
-  { id: 'chr-sm-ion-moleculaire', domaine: 'Chimie', titre: 'Où chercher la masse molaire dans un spectre de masse ?',
+  { id: 'chr-sm-ion-moleculaire', domaine: 'Chromatographie et spectrométrie de masse (BTS)', titre: 'Où chercher la masse molaire dans un spectre de masse ?',
     enonce: 'En CPG couplée à la spectrométrie de masse, la molécule est ionisée par impact électronique : elle perd un électron et donne un ion moléculaire M⁺•, qui peut ensuite se fragmenter. L’éthanol a pour masse molaire 46 g·mol⁻¹.', q: 'À quelle valeur de m/z apparaît le pic de l’ion moléculaire de l’éthanol ?', options: [
       V('À m/z = 46 : la masse de l’ion est celle de la molécule', 'M⁺• a une masse égale à celle de la molécule à la masse d’un électron près, soit m/z = M pour une charge +1.'),
       F('À m/z = 47 : l’ion a gagné un atome d’hydrogène lors de l’ionisation', 'L’impact électronique arrache un électron, il n’ajoute pas d’atome ; (M + 1) correspond à d’autres processus (ionisation chimique, isotopes).'),

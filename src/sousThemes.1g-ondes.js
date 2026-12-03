@@ -27,7 +27,7 @@ export default {
     { id: 'objets', nom: 'La couleur d’un objet', capacite: 'Interpréter la couleur perçue d’un objet à partir de la lumière incidente et des phénomènes d’absorption, de diffusion et de transmission.',
       refs: ['34:coul1g-sapp-objet', '37:prevoir:coul1g-ana-ballon-vert', '77:plausible:coul1g-val-citron-bleu', '77:plausible:coul1g-val-feuille-verte'] },
     { id: 'modele', nom: 'Additive ou soustractive ?', capacite: 'Choisir le modèle de la synthèse additive ou celui de la synthèse soustractive selon la situation à interpréter.',
-      refs: ['37:prevoir:coul1g-ana-modele-affiche', '37:prevoir:coul1g-ana-modele-vitrail', '77:plausible:coul1g-val-marron', '77:plausible:coul1g-val-noir-imprimante'] },
+      refs: ['37:prevoir:coul1g-ana-modele-affiche', '37:prevoir:coul1g-ana-modele-vitrail', '77:plausible:coul1g-val-marron'] },
   ],
   '1g-lentille': [
     { id: 'position', nom: 'Où se forme l’image ?', capacite: 'Exploiter la relation de conjugaison (fournie) pour déterminer la position de l’image d’un objet-plan réel ; réaliser une mise au point.',
