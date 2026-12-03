@@ -114,6 +114,7 @@ export const CHAPITRES = [
   { id: 'stl1-instruments', niveau: '1STL', rubrique: 'SPCL · Instrumentation', label: '🎯 Instruments de mesure : choisir, étalonner', sims: [373], domaines: ['Étalonner un capteur ou une chaîne de mesure'] },
   { id: 'stl1-chaine-mesure', niveau: '1STL', rubrique: 'SPCL · Instrumentation', label: '📟 La chaîne de mesure : capteur, conditionneur et CAN', sims: [372], domaines: ['Capteur : caractéristique et sensibilité'] },
   { id: 'stl1-tout-ou-rien', niveau: '1STL', rubrique: 'SPCL · Instrumentation', label: '🌡️ Chaîne de mesure en tout ou rien et régulation', sims: [375], domaines: ['Chaîne de mesure en tout ou rien et régulation'] },
+  { id: 'stl1-mesure-incertitudes', niveau: '1STL', rubrique: 'SPCL · Instrumentation', label: '📏 Mesure et incertitudes : séries de mesures, notices et compatibilité', sims: [371], domaines: ['Mesurer et évaluer l’incertitude'] },
   { id: 'tstl-electrolyse', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '⚡ Électrolyse et électrosynthèse', sims: [350, 351], domaines: ['Électrolyse : tension seuil et produits', 'Électrodéposition : électricité et rendement'] },
   { id: 'tstl-synthese-organique', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '⚗️ Synthèse organique : mécanismes et optimisation', sims: [86, 92, 90, 318, 319, 320], domaines: ['Synthèse organique', 'Mécanismes réactionnels', 'Optimiser une synthèse', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'] },
 

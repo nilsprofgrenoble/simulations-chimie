@@ -2677,6 +2677,36 @@ function genRgbCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Procédé stable : T = Ta + G × Y en régime permanent.', 'Régulation P : T = frac(Ta + G × Kp × c|1 + G × Kp), ES = frac(c − Ta|1 + G × Kp) : il diminue quand Kp augmente, sans s’annuler.'] };
 }
+// Sim 371 (1STL) : notice d'un appareil « ± (p % de la lecture + n digits) » : demi-étendue, incertitude-type (loi uniforme) et comparaison à une valeur certifiée (écart < 2 u)
+function genJfiCalcul() {
+  const cas = tire([
+    { app: 'conductimètre', g: 'conductivité', u: 'µS/cm', L: [84.6, 112.3, 146.8, 171.5], pc: [1, 1.5, 2], nd: [1, 2, 3], q: 0.1, d: 1 },
+    { app: 'turbidimètre', g: 'turbidité', u: 'NTU', L: [12.4, 28.7, 45.3, 63.9], pc: [2, 3, 5], nd: [1, 2], q: 0.1, d: 1 },
+  ]);
+  let L, pc, nd, a, u, cert, r;
+  do {
+    L = tire(cas.L); pc = tire(cas.pc); nd = tire(cas.nd);
+    a = pc / 100 * L + nd * cas.q; u = a / Math.sqrt(3);
+    r = tire([0.5, 0.8, 1.2, 2.8, 3.5, 4.2]); cert = Math.round((L + tire([-1, 1]) * r * u) * 10) / 10;
+  } while (Math.abs(L - cert) / u > 1.4 && Math.abs(L - cert) / u < 2.6);
+  const ecart = Math.abs(L - cert), rap = ecart / u, ok = ecart < 2 * u;
+  const g1 = v => FM.nbf(v, 1), g2 = v => FM.nbf(v, 2), g0 = v => FM.nbf(v, 0);
+  const intro = `Un ${cas.app} affiche ${g1(L)}${NB}${cas.u} dans une solution étalon dont la ${cas.g} certifiée est ${g1(cert)}${NB}${cas.u}. Sa notice garantit : ± (${FM.nbf(pc, pc % 1 ? 1 : 0)}${NB}% de la lecture + ${nd}${NB}digit${nd > 1 ? 's' : ''}), un digit valant ${g1(cas.q)}${NB}${cas.u}. On suppose que toutes les valeurs de l’intervalle garanti sont également possibles (loi uniforme).`;
+  const q1 = { id: 'j0', type: 'num', q: <>Quelle est la <b>demi-étendue a</b> de l’intervalle garanti, en {cas.u} ?</>, unite: cas.u, vrai: a, tolRel: 0.02, csMin: 3,
+    aide: <>a = <Frac haut={<>p</>} bas={<>100</>} /> × lecture + nombre de digits × valeur d’un digit.</>,
+    pieges: [[pc / 100 * L, 'Vous avez oublié la part des digits : ajoutez n × (valeur d’un digit).'], [nd * cas.q, 'Vous n’avez gardé que les digits : ajoutez la part proportionnelle à la lecture.']],
+    expl: <>a = <Frac haut={<>{FM.nbf(pc, pc % 1 ? 1 : 0)}</>} bas={<>100</>} /> × {g1(L)} + {nd} × {g1(cas.q)} = <b>{g2(a)}{NB}{cas.u}</b>.</> };
+  const q2 = { id: 'j1', type: 'num', q: <>Quelle est l’<b>incertitude-type u</b> de la mesure, en {cas.u} ?</>, unite: cas.u, vrai: u, tolRel: 0.03, csMin: 2,
+    aide: <>Loi uniforme : u = <Frac haut={<>a</>} bas={<>√3</>} />.</>,
+    pieges: [[a, 'C’est la demi-étendue a : divisez-la par √3 pour obtenir u.'], [a / 3, 'Il faut diviser par √3 ≈ 1,73, pas par 3.']],
+    expl: <>u = <Frac haut={<>{g2(a)}</>} bas={<>√3</>} /> = <b>{g2(u)}{NB}{cas.u}</b>.</> };
+  const q3 = { id: 'j2', type: 'num', q: <>Quel est le <b>rapport</b> entre l’écart à la valeur certifiée et l’incertitude-type u ?</>, unite: '', vrai: rap, tolRel: 0.06, csMin: 2,
+    aide: <>Écart = |lecture − valeur certifiée| ; rapport = <Frac haut={<>écart</>} bas={<>u</>} />. Le résultat est compatible avec la référence si ce rapport est inférieur à 2.</>,
+    pieges: [[ecart, 'C’est l’écart : divisez-le par u.']],
+    expl: <>Écart = |{g1(L)} − {g1(cert)}| = {g1(ecart)}{NB}{cas.u} ; rapport = <Frac haut={<>{g1(ecart)}</>} bas={<>{g2(u)}</>} /> = <b>{g1(rap)}</b>. Ce rapport est {ok ? 'inférieur' : 'supérieur'} à 2 : le résultat est {ok ? 'compatible' : 'non compatible'} avec la valeur certifiée (critère retenu : écart &lt; 2 u).</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Notice : a = frac(p|100) × lecture + n × (valeur d’un digit).', 'Type B, loi uniforme : u = frac(a|√3).', 'Compatibilité avec une référence (critère retenu) : |écart| < 2 u.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -8768,6 +8798,7 @@ export const FAMILLES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
+  { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },
