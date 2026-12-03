@@ -42,18 +42,37 @@ const petitBouton = (actif, c) => { const rouge = c === '#b91c1c', col = rouge ?
   return { padding: '7px 14px', minHeight: 38, borderRadius: 12, cursor: 'pointer', fontWeight: 700, fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 7,
     border: `2px solid ${actif ? col : rouge ? '#f5c2bd' : '#d5dfeb'}`, background: actif ? col : '#fff', color: actif ? '#fff' : rouge ? '#b42318' : '#0c1a2e' }; };
 const parMaj = (a, b) => new Date(b.maj) - new Date(a.maj);
-function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers }) {
+// Boutons d'une ligne de document : plus compacts que les grands boutons du site (une liste de 20 documents doit tenir à l'écran)
+const boutonLigne = (actif, c) => ({ ...petitBouton(actif, c), padding: '3px 10px', minHeight: 30, fontSize: 13, borderRadius: 9, borderWidth: 1.5, gap: 5 });
+function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers, onSupprimerPlusieurs, onDeplacerPlusieurs }) {
   const [choix, setChoix] = useState(null);   // document dont le choix de dossier est ouvert
+  const [sel, setSel] = useState([]);   // identifiants cochés (sélection multiple)
   if (!docs.length) return <p className="gr-note">{vide}</p>;
   const peutRanger = f => f.moi_proprio && onDeplacer && dossiers;
-  return <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
-    <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={30}/></span>
+  const cochables = docs.filter(f => f.moi_proprio && (onSupprimerPlusieurs || onDeplacerPlusieurs));
+  const cochesIci = cochables.filter(f => sel.includes(f.id)), tout = cochables.length > 0 && cochesIci.length === cochables.length;
+  const basculer = id => setSel(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  const fait = () => setSel([]);
+  const petit = (actif, c) => boutonLigne(actif, c);
+  return <><div className="md-selection" data-selection-barre>
+    {cochables.length > 1 && <label className="md-tout"><input type="checkbox" checked={tout} onChange={() => setSel(tout ? [] : cochables.map(f => f.id))} data-tout-selectionner/> Tout sélectionner</label>}
+    {cochesIci.length > 0 && <>
+      <b data-nb-selection>{cochesIci.length} sélectionné{cochesIci.length > 1 ? 's' : ''}</b>
+      {onDeplacerPlusieurs && dossiers && <select aria-label="Déplacer la sélection vers…" value="" data-deplacer-selection onChange={e => { const v = e.target.value; if (!v) return; onDeplacerPlusieurs(cochesIci, v === '__racine' ? null : v); fait(); }} style={{ ...petit(false, '#475569'), paddingRight: 6 }}>
+        <option value="">Déplacer vers…</option><option value="__racine">Mes documents (racine)</option>{arbreDossiers(dossiers).map(d => <option key={d.id} value={d.id}>{'\u00a0'.repeat(d.niv * 3)}{d.nom}</option>)}</select>}
+      {onSupprimerPlusieurs && <button type="button" data-supprimer-selection onClick={async () => { if (await onSupprimerPlusieurs(cochesIci)) fait(); }} style={petit(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button>}
+      <button type="button" onClick={fait} style={petit(false, '#475569')}>Annuler</button>
+    </>}
+  </div>
+  <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne md-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
+    {cochables.length > 0 && (f.moi_proprio ? <input type="checkbox" className="md-case" checked={sel.includes(f.id)} onChange={() => basculer(f.id)} aria-label={`Sélectionner ${f.titre}`} data-case={f.id}/> : <span className="md-case"/>)}
+    <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span>
     <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
-    <button onClick={() => aller(f.outil, f.id)} style={petitBouton(false, '#6366f1')}>Ouvrir</button>
-    {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={petitBouton(false, '#475569')}><Pic n="pencil"/>Renommer</button>}
-    {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={petitBouton(false, '#b91c1c')}><Pic n="ko"/>Quitter</button>}
-    {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={petitBouton(choix === f.id, '#475569')}><Pic n="folder"/>Déplacer</button>}
-    {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={petitBouton(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button>}
+    <button onClick={() => aller(f.outil, f.id)} style={petit(false, '#6366f1')}>Ouvrir</button>
+    {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={petit(false, '#475569')}><Pic n="pencil"/>Renommer</button>}
+    {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={petit(false, '#b91c1c')}><Pic n="ko"/>Quitter</button>}
+    {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={petit(choix === f.id, '#475569')}><Pic n="folder"/>Déplacer</button>}
+    {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={petit(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button>}
     {choix === f.id && peutRanger(f) && <div style={{ flexBasis: '100%' }} className="gr-ranger-choix" data-choix-dossier={f.id} role="group" aria-label={`Choisir le dossier de ${f.titre}`}>
       <div className="gr-note">Déplacer vers :</div>
       <div className="gr-ligne-btn">
@@ -61,7 +80,7 @@ function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDepl
         {arbreDossiers(dossiers).map(d => <button key={d.id} disabled={f.dossier === d.id} onClick={() => { setChoix(null); onDeplacer(f, d.id); }} data-vers-dossier={d.id} style={{ ...petitBouton(f.dossier === d.id, '#475569'), marginLeft: d.niv * 14 }}><Pic n="folder"/>{d.nom}</button>)}
         {onCreerDossier && <button onClick={() => { setChoix(null); onCreerDossier(null, id => onDeplacer(f, id)); }} data-nouveau-dossier-pour={f.id} style={petitBouton(false, '#15803d')}><Pic n="plus"/>Nouveau dossier…</button>}
       </div>
-    </div>}</li>)}</ul>;
+    </div>}</li>)}</ul></>;
 }
 
 // Dossiers : arbre à plat (avec le niveau) et chemin d'un dossier ; 3 niveaux au plus
@@ -93,7 +112,7 @@ function DocumentsRanges({ docs, dossiers, vide, actions }) {
       <button onClick={() => setCourant(d.id)} style={petitBouton(false, '#6366f1')}>Ouvrir</button>
       <button onClick={() => actions.renommerDossier(d)} aria-label={`Renommer le dossier ${d.nom}`} style={petitBouton(false, '#475569')}><Pic n="pencil"/>Renommer</button>
       <button onClick={() => actions.supprimerDossier(d)} aria-label={`Supprimer le dossier ${d.nom}`} title="Supprime le dossier, pas les documents" style={petitBouton(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button></li>)}</ul>}
-    <ListeDocuments docs={visibles} dossiers={dossiers} onSupprimer={actions.supprimer} onRenommer={actions.renommer} onDeplacer={actions.deplacer} onCreerDossier={actions.creerDossier} vide={sous.length ? 'Aucun document directement ici.' : ici ? 'Ce dossier est vide : rangez-y un document avec la liste « Racine » de sa ligne.' : vide}/>
+    <ListeDocuments docs={visibles} dossiers={dossiers} onSupprimer={actions.supprimer} onRenommer={actions.renommer} onDeplacer={actions.deplacer} onCreerDossier={actions.creerDossier} onSupprimerPlusieurs={actions.supprimerPlusieurs} onDeplacerPlusieurs={actions.deplacerPlusieurs} vide={sous.length ? 'Aucun document directement ici.' : ici ? 'Ce dossier est vide : rangez-y un document avec la liste « Racine » de sa ligne.' : vide}/>
   </div>;
 }
 
@@ -208,6 +227,26 @@ export function SimulationMesDocuments() {
     try { await API.deplacer(f.id, dossier); setData(d => ({ ...d, documents: d.documents.map(x => x.id === f.id ? { ...x, dossier } : x) })); }
     catch { setErreur('Le document n’a pas pu être déplacé : réessayez dans un instant.'); }
   };
+  // Actions groupées (cases à cocher) : une seule confirmation ; renvoie vrai si tout s'est bien passé
+  const supprimerPlusieurs = async liste => {
+    const n = liste.length, partage = liste.some(f => f.membres && f.membres.length);
+    if (!window.confirm(`Supprimer ${n} document${n > 1 ? 's' : ''} ? Cette action est définitive${partage ? ' (certains sont partagés : ils disparaissent aussi pour les camarades invités)' : ''}.\n\n${liste.slice(0, 8).map(f => '• ' + f.titre).join('\n')}${n > 8 ? `\n… et ${n - 8} autre${n - 8 > 1 ? 's' : ''}` : ''}`)) return false;
+    setErreur('');
+    const faits = [];
+    for (const f of liste) {
+      try { await API.supprimer(f.id); faits.push(f.id); try { if (localStorage.getItem(`doc-courant-${f.outil}-v1`) === f.id) localStorage.removeItem(`doc-courant-${f.outil}-v1`); } catch { /* stockage indisponible */ } } catch { /* on continue : le message dit combien ont échoué */ }
+    }
+    setData(d => ({ ...d, documents: d.documents.filter(x => !faits.includes(x.id)) }));
+    if (faits.length < n) { setErreur(`${n - faits.length} document${n - faits.length > 1 ? 's n’ont' : ' n’a'} pas pu être supprimé${n - faits.length > 1 ? 's' : ''} : réessayez dans un instant.`); return false; }
+    return true;
+  };
+  const deplacerPlusieurs = async (liste, dossier) => {
+    setErreur('');
+    const faits = [];
+    for (const f of liste) { try { await API.deplacer(f.id, dossier); faits.push(f.id); } catch { /* on continue */ } }
+    setData(d => ({ ...d, documents: d.documents.map(x => faits.includes(x.id) ? { ...x, dossier } : x) }));
+    if (faits.length < liste.length) setErreur(`${liste.length - faits.length} document${liste.length - faits.length > 1 ? 's n’ont' : ' n’a'} pas pu être déplacé${liste.length - faits.length > 1 ? 's' : ''} : réessayez dans un instant.`);
+  };
   const recharger = async () => { const c = await coursDe(); setData(d => ({ ...d, cours: c })); };
   useEffect(() => {
     let vivant = true;
@@ -218,7 +257,7 @@ export function SimulationMesDocuments() {
   if (!getSession() || (!eleve && !prof)) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Connectez-vous (compte élève ou professeur) pour retrouver vos documents.</div></div>;
   if (data === undefined) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Chargement…</div></div>;
   if (data === null) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-avert">Vos documents ne sont pas disponibles pour le moment.</div></div>;
-  const actions = { creerDossier, renommerDossier, supprimerDossier, deplacer, supprimer, renommer };
+  const actions = { creerDossier, renommerDossier, supprimerDossier, deplacer, supprimer, renommer, supprimerPlusieurs, deplacerPlusieurs };
   const rangement = data.dossiers != null;
   const cours = data.cours || [];
   const coursAFaire = cours.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
@@ -237,13 +276,13 @@ export function SimulationMesDocuments() {
         {coursRendus.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="ok"/> Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
         <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/>}
+        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/>}
         {partages.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="users"/> Partagés avec moi</h3><ListeDocuments docs={partages} onQuitter={quitter} vide=""/></>}
         <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « Supprimer » retire définitivement un de vos documents.</p>
       </>}
       {prof && <>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
+        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
       </>}
     </div>
   );
