@@ -1188,7 +1188,7 @@ function genSavon1G() {
     pieges: [[a4.M / m4, 'Le rapport est inversé : n = frac(m|M).'], [m4 * a4.M, 'On divise la masse par la masse molaire, on ne la multiplie pas : n = frac(m|M).'], [m4 / a4.Manion, 'Tu as pris la masse molaire de l’ion seul : le savon est un sel de sodium, M = ' + nb(a4.M, 3) + ' g/mol.']],
     expl: <>n = {avecIndices('frac(m|M)')} = <Frac haut={<>{nb(m4, 3)}</>} bas={<>{nb(a4.M, 3)}</>} /> = <b>{avecU(nq, 'mol', 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && Math.abs(x - q.vrai) > Math.max(q.tolRel * 1.5, 0.02) * Math.abs(q.vrai)); });
-  return { intro: 'Savons : atomes de l’ion carboxylate, masse molaire du sel de sodium et quantité de matière de savon.', questions: [q1, q2, q3, q4],
+  return { intro: 'Vous fabriquez du savon et vous voulez en maîtriser la composition. Vous dénombrez les atomes de l’ion carboxylate, vous calculez la masse molaire du sel de sodium, puis la quantité de matière de savon contenue dans un pain.', questions: [q1, q2, q3, q4],
     retenir: ['Ion carboxylate CH₃–(CH₂)ₙ–COO⁻ : n + 2 atomes de carbone et 2n + 3 atomes d’hydrogène.', 'Masse molaire du savon (sel de sodium) : on additionne les masses molaires atomiques de tous les atomes, ion Na⁺ compris.', 'Quantité de matière : n = frac(m|M) (m en g, M en g/mol).'] };
 }
 

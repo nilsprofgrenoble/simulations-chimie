@@ -6918,33 +6918,53 @@ export const PREVOIR = [
     ] },
   // ───────────────────────────── Savons et amphiphilie (1G) : tête polaire, chaîne apolaire, micelles
   { id: 'savon1g-ana-chaine-courte', domaine: 'Savons et amphiphilie', titre: 'Trois ions carboxylate, une seule tête',
-    enonce: 'Trois ions ont la même tête COO⁻ : l’ion éthanoate CH₃–COO⁻, l’ion laurate CH₃–(CH₂)₁₀–COO⁻ et l’ion stéarate CH₃–(CH₂)₁₆–COO⁻. On les place un à un dans de l’eau surmontée d’une couche d’huile.', q: 'Quels ions s’accrochent à l’huile et se rassemblent en micelles ?', options: [
+    enonce: 'Trois ions ont la même tête COO⁻ et une chaîne qui s’allonge : l’ion éthanoate CH₃–COO⁻, l’ion laurate CH₃–(CH₂)₁₀–COO⁻ et l’ion stéarate CH₃–(CH₂)₁₆–COO⁻. On les place un à un dans de l’eau surmontée d’une couche d’huile.', q: 'Quels ions s’accrochent à l’huile et se rassemblent en micelles ?', options: [
       V('le laurate et le stéarate : chaîne apolaire longue, tête polaire chargée', 'Ces deux ions ont une tête chargée, qui reste dans l’eau, et une longue chaîne apolaire, qui s’insère dans l’huile : ils sont amphiphiles.'),
       F('les trois ions : leur tête COO⁻ est la même, donc leur effet aussi', 'La tête ne suffit pas : l’ion éthanoate n’a qu’un carbone dans sa chaîne, trop court pour être lipophile ; il reste dissous dans l’eau.'),
       F('l’éthanoate seul : sa petite chaîne se glisse plus facilement dans l’huile', 'Une chaîne d’un seul carbone n’est pas lipophile : elle ne retient pas l’ion dans l’huile et ne permet pas de former des micelles.'),
       F('le stéarate seul : l’ion laurate a une chaîne trop courte pour agir', 'Avec 11 atomes de carbone dans sa chaîne, l’ion laurate est bien lipophile : il est même utilisé dans de nombreux produits lavants.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('pour s’accrocher à l’huile, la chaîne doit être assez longue pour être lipophile ; sinon l’ion reste dissous dans l’eau', 'Laurate et stéarate ont une longue chaîne apolaire qui s’insère dans l’huile ; l’éthanoate n’a qu’un carbone et reste hydrophile.'),
+      F('seule la tête compte, et elle est la même pour les trois ions', 'La tête n’est qu’une moitié de l’ion amphiphile : la longueur de la chaîne apolaire décide aussi du comportement.'),
+      F('plus la chaîne est courte, mieux l’ion se glisse dans l’huile', 'Une chaîne courte est trop peu apolaire pour retenir l’ion dans l’huile : c’est la longueur de la chaîne qui rend l’ion lipophile.'),
+    ] } },
   { id: 'savon1g-ana-interface-huile', domaine: 'Savons et amphiphilie', titre: 'Un savon à l’interface eau-huile',
     enonce: 'Dans un tube, de l’eau est surmontée d’une couche d’huile. On y ajoute du stéarate de sodium. Les ions stéarate se placent à l’interface entre l’eau et l’huile.', q: 'Comment les ions s’y orientent-ils ?', options: [
       F('têtes dans l’huile, chaînes dans l’eau : chaque partie va avec l’autre milieu', 'Ce serait l’inverse de l’attirance : une tête polaire est attirée par l’eau (polaire), une chaîne apolaire par l’huile (apolaire).'),
       F('ions à plat sur l’interface : ni la tête ni la chaîne ne plonge nulle part', 'Les deux parties n’ont pas les mêmes affinités : chacune cherche le milieu qui lui ressemble, donc les ions ne restent pas à plat.'),
       V('têtes dans l’eau, chaînes dans l’huile : chacune dans son propre milieu', 'La tête COO⁻, polaire, est entourée de molécules d’eau ; la chaîne apolaire s’insère dans l’huile, apolaire : « qui se ressemble s’assemble ».'),
       F('ions entièrement dans l’eau : leur charge les empêche de quitter l’eau', 'Une partie de l’ion, la chaîne, est apolaire : elle est mieux dans l’huile que dans l’eau, ce qui place les ions à l’interface.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('chaque partie de l’ion va dans le milieu qui lui ressemble : la tête polaire avec l’eau, la chaîne apolaire avec l’huile', 'C’est l’affinité entre milieux de même nature (polaire ou apolaire) qui oriente l’ion à l’interface.'),
+      F('l’ion se comporte comme un tout : sa charge le maintient dans l’eau', 'Une seule partie de l’ion est chargée : l’autre, la chaîne, est apolaire et préfère l’huile, d’où l’orientation à l’interface.'),
+      F('à l’interface, l’eau et l’huile se mélangent : l’orientation de l’ion n’a pas d’importance', 'L’eau et l’huile ne se mélangent pas, même à l’interface : chaque partie de l’ion reste dans le milieu qui lui convient.'),
+    ] } },
   { id: 'savon1g-ana-micelle-huile', domaine: 'Savons et amphiphilie', titre: 'Où est la salissure dans une micelle ?',
-    enonce: 'Un savon a décroché une tache d’huile : la goutte d’huile se trouve maintenant dans une micelle d’ions carboxylate, dispersée dans l’eau.', q: 'Comment la goutte et les ions sont-ils placés ?', options: [
+    enonce: 'Un savon ajouté à l’eau a décroché une tache d’huile : la goutte d’huile se trouve maintenant dans une micelle d’ions carboxylate, dispersée dans l’eau.', q: 'Comment la goutte et les ions sont-ils placés ?', options: [
       F('goutte à l’extérieur, collée aux têtes polaires, dans l’eau', 'La goutte est apolaire : elle ne peut pas rester au contact des têtes polaires et de l’eau, elle est entourée de chaînes apolaires.'),
       V('goutte au centre, entourée des chaînes apolaires ; têtes côté eau', 'La goutte apolaire est à l’abri de l’eau parmi les chaînes apolaires, et les têtes polaires, au contact de l’eau, rendent l’ensemble dispersible.'),
       F('goutte au centre, entourée des têtes polaires ; chaînes côté eau', 'Les chaînes apolaires ne peuvent pas être au contact de l’eau : ce sont les têtes qui sont à l’extérieur de la micelle.'),
       F('goutte dissoute entre les ions : l’huile a été détruite par le savon', 'L’huile n’est pas détruite : ses molécules restent intactes, simplement entourées par les ions et emportées avec l’eau.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la goutte, apolaire, se place avec les chaînes apolaires, à l’abri de l’eau ; les têtes polaires sont au contact de l’eau', 'Une micelle regroupe les chaînes apolaires au centre, où se loge la goutte ; la surface de têtes chargées reste en contact avec l’eau.'),
+      F('la goutte est attirée par l’eau comme les têtes : elle se place à l’extérieur', 'L’huile est apolaire : elle n’est pas attirée par l’eau et se place au contact des parties apolaires des ions.'),
+      F('les ions se regroupent par leur charge : têtes au centre et chaînes à l’extérieur', 'Ce sont les parties apolaires qui fuient l’eau : les chaînes se regroupent au centre, les têtes chargées sont à l’extérieur.'),
+    ] } },
   { id: 'savon1g-ana-acide-gras', domaine: 'Savons et amphiphilie', titre: 'L’acide stéarique n’est pas un savon',
-    enonce: 'L’acide stéarique CH₃–(CH₂)₁₆–COOH possède la même chaîne que l’ion stéarate CH₃–(CH₂)₁₆–COO⁻. Pourtant, il se dissout très peu dans l’eau et ne lave pas comme un savon.', q: 'Quelle différence l’explique le mieux ?', options: [
-      F('il contient plus d’atomes d’hydrogène : il est donc beaucoup plus lipophile', 'Les deux entités ont exactement la même chaîne de 17 atomes de carbone : le groupe COOH ne change pas le caractère de la chaîne, la différence est ailleurs.'),
-      V('sa tête COOH n’est pas chargée : elle attire bien moins l’eau que COO⁻', 'Sans charge, la tête est peu hydrophile : l’acide stéarique reste presque insoluble dans l’eau, alors que l’ion stéarate, chargé, y est dispersé.'),
-      F('sa chaîne est polaire : les liaisons C–H y sont davantage polarisées', 'Les liaisons C–H restent apolaires : la chaîne est apolaire dans les deux entités, et c’est la tête qui change.'),
-      F('il n’a pas de contre-ion Na⁺ : seul un sel de sodium peut vraiment laver', 'Le contre-ion ne lave pas : l’ion Na⁺ n’intervient pas dans l’action lavante, c’est la charge de la tête COO⁻ qui compte.'),
-    ] },
+    enonce: 'L’acide stéarique CH₃–(CH₂)₁₆–COOH possède la même chaîne que l’ion stéarate CH₃–(CH₂)₁₆–COO⁻, mais sa tête COOH n’est pas chargée. On remplace le stéarate de sodium par de l’acide stéarique dans un tube contenant de l’eau et de l’huile.', q: 'Que prévoit-on pour son action lavante ?', options: [
+      F('aussi efficace : la chaîne est la même, donc l’effet aussi', 'La chaîne est la même, mais un savon efficace demande aussi une tête hydrophile : sans elle, l’ensemble ne se disperse pas dans l’eau.'),
+      V('beaucoup moins efficace : sa tête non chargée attire peu l’eau', 'Sans charge, la tête COOH est peu hydrophile : l’acide stéarique reste presque insoluble dans l’eau, alors que l’ion stéarate, chargé, y est dispersé.'),
+      F('plus efficace : il contient plus d’atomes d’hydrogène, donc il est plus lipophile', 'Les deux entités ont la même chaîne de 17 atomes de carbone : le groupe COOH ne rend pas la chaîne plus lipophile, il rend la tête moins hydrophile.'),
+      F('inefficace : il lui manque le contre-ion Na⁺, indispensable pour laver', 'Le contre-ion ne lave pas : c’est la charge de la tête COO⁻ qui compte, pas la présence de Na⁺.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('il faut une tête hydrophile pour disperser la salissure dans l’eau, et COOH n’est pas chargée', 'L’action lavante demande une chaîne lipophile ET une tête fortement hydrophile : seule la charge de COO⁻ assure la seconde.'),
+      F('une chaîne lipophile suffit à laver, quelle que soit la tête', 'Une chaîne apolaire seule se fixe sur l’huile mais ne rend pas l’ensemble dispersible dans l’eau : il faut aussi une tête polaire.'),
+      F('la chaîne de l’acide est polaire à cause de l’hydrogène en plus', 'Les liaisons C–H restent apolaires : la chaîne est apolaire dans les deux entités, seule la tête change.'),
+    ] } },
   // ───────────────────────────── Dissolution d'un solide ionique (1G) : équation et concentration des ions
   { id: 'diss1g-ana-cl-double', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', titre: 'Même quantité de sel, deux sels différents',
     enonce: 'On dissout 0,10 mol de chlorure de sodium NaCl dans de l’eau pour obtenir 1,0 L de solution (solution 1), et 0,10 mol de chlorure de calcium CaCl₂ pour obtenir aussi 1,0 L de solution (solution 2). Les équations de dissolution sont NaCl(s) → Na⁺(aq) + Cl⁻(aq) et CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq).', q: 'La concentration effective en ions chlorure de la solution 2, par rapport à celle de la solution 1, est…', options: [

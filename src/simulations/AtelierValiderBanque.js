@@ -4529,29 +4529,14 @@ export const PLAUSIBLES = [
       F('la charge − devrait être sur la liaison O–H, partagée entre les deux atomes', 'Une charge appartient à un atome, calculée atome par atome ; une liaison est un doublet partagé, elle ne porte pas de charge entière.'),
     ] }),
   // ── Savons et amphiphilie (1G) ──
-  P({ id: 'savon1g-val-acetate', domaine: 'Savons et amphiphilie', niveau: 1, titre: 'L’ion éthanoate est-il amphiphile ?', plausible: false,
-    enonce: 'Un élève affirme : « L’ion éthanoate CH₃–COO⁻ a une chaîne CH₃ et une tête COO⁻ : il est amphiphile, donc c’est un savon. »',
-    reperes: [['La tête COO⁻', 'est chargée, donc polaire et hydrophile'], ['Une chaîne lipophile', 'est une longue chaîne carbonée (au moins 8 carbones dans cette simulation)'], ['Un amphiphile', 'a une tête polaire et une partie lipophile']],
-    ver: 'La tête COO⁻ est bien polaire, mais la chaîne ne compte qu’un atome de carbone : trop courte pour être lipophile. L’ion éthanoate est entièrement hydrophile, ce n’est pas un savon.',
-    q2: 'Quelle erreur explique le mieux ce raisonnement ?',
-    options: [
-      V('il oublie que la chaîne d’un carbone est trop courte pour être lipophile', 'Il faut une longue chaîne apolaire : avec 1 atome de carbone, l’ion reste dissous dans l’eau et ne s’insère pas dans les graisses.'),
-      F('il oublie que le groupe COO⁻ est apolaire et qu’il repousse donc toute l’eau', 'Le groupe COO⁻ est chargé : il est polaire et attire l’eau. L’erreur n’est pas là.'),
-      F('il oublie que le contre-ion Na⁺ doit aussi avoir une longue chaîne', 'Le contre-ion Na⁺ est un simple ion sodium : il n’a pas de chaîne et ne joue aucun rôle dans l’action lavante.'),
-    ] }),
-  P({ id: 'savon1g-val-micelle', domaine: 'Savons et amphiphilie', niveau: 2, titre: 'Dessin d’une micelle dans l’eau', plausible: false,
-    enonce: 'Un élève dessine une micelle de savon dans l’eau : les têtes COO⁻ sont regroupées au centre et les chaînes carbonées dirigées vers l’extérieur, au contact de l’eau. Il écrit : « c’est stable, car les ions sont serrés les uns contre les autres ».',
-    reperes: [['Les têtes COO⁻', 'sont polaires et attirent l’eau'], ['Les chaînes carbonées', 'sont apolaires et insolubles dans l’eau'], ['Dans une micelle', 'la partie qui fuit l’eau se met à l’abri']],
-    ver: 'Le dessin est à l’envers : les chaînes apolaires seraient au contact de l’eau. Dans une vraie micelle, les chaînes se regroupent au centre, à l’abri de l’eau, et les têtes polaires sont à l’extérieur.',
-    q2: 'Que penser de ce dessin ?',
-    options: [
-      V('il est faux : les chaînes apolaires doivent se placer au centre, à l’abri', 'Les têtes, polaires, sont à l’extérieur au contact de l’eau ; les chaînes, apolaires, se regroupent au centre.'),
-      F('il est juste : les ions chargés se rassemblent au centre pour se protéger de l’eau', 'Ce sont les chaînes qui fuient l’eau, pas les têtes : les têtes chargées sont, elles, attirées par les molécules d’eau.'),
-      F('il est juste : une micelle est faite d’ions qui se repoussent entre eux', 'Une micelle est stable parce que chaque partie des ions est dans le milieu qui lui convient : têtes côté eau, chaînes regroupées au centre.'),
-    ] }),
   P({ id: 'savon1g-val-lavage', domaine: 'Savons et amphiphilie', niveau: 1, titre: 'Comment un savon enlève une tache d’huile', plausible: true,
     enonce: 'Un élève écrit : « Le savon n’attaque pas l’huile. Les chaînes carbonées des ions s’insèrent dans la goutte, les têtes COO⁻ restent côté eau, et la goutte, entourée d’ions, est dispersée dans l’eau puis emportée au rinçage. »',
-    reperes: [['Une salissure grasse', 'est apolaire : elle s’associe à la chaîne apolaire des ions'], ['Une tête COO⁻', 'reste au contact de l’eau'], ['Le rinçage', 'emporte l’eau et ce qui y est dispersé']],
+    reperes: [['Huile et eau', 'ne se mélangent pas'], ['Savon de Marseille', 'il est formé surtout d’ions carboxylate à longue chaîne, de 16 à 18 atomes de carbone']],
+    estimation: { q: 'Une goutte d’huile est apolaire. Dans la structure qui l’entoure, quelle partie des ions attend-on au contact de la goutte ?', aide: 'Une partie apolaire ressemble à l’huile ; une partie polaire ressemble à l’eau.', conclusion: 'On attend les chaînes apolaires au contact de la goutte, et les têtes polaires côté eau : le raisonnement de l’élève est cohérent.', options: [
+      V('les chaînes carbonées apolaires', 'Une chaîne apolaire ressemble à l’huile : elle s’y insère, alors que les têtes restent côté eau.'),
+      F('les têtes COO⁻ polaires', 'Les têtes sont chargées et attirées par l’eau : elles ne se placent pas au contact d’une goutte apolaire.'),
+      F('aucune partie : le savon détruit l’huile par réaction chimique', 'L’huile n’est pas transformée : les ions l’entourent et la dispersent.'),
+    ] },
     ver: 'Le raisonnement est cohérent : les chaînes apolaires s’insèrent dans la goutte apolaire, les têtes polaires restent côté eau. Entourée de têtes, la salissure est dispersée dans l’eau et partira avec elle.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -4561,7 +4546,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'savon1g-val-carbones', domaine: 'Savons et amphiphilie', niveau: 1, titre: 'Atomes de carbone de l’ion palmitate', plausible: false,
     enonce: 'Un élève dénombre les atomes de carbone de l’ion palmitate CH₃–(CH₂)₁₄–COO⁻ : « 1 dans CH₃ et 14 dans (CH₂)₁₄, soit 15 atomes de carbone. »',
-    reperes: [['(CH₂)₁₄', 'contient 14 atomes de carbone, un par groupe CH₂'], ['COO⁻', 'contient aussi un atome de carbone'], ['Formule semi-développée', 'chaque atome doit être compté une fois']],
+    reperes: [['L’ion stéarate', '18 atomes de carbone, une des chaînes les plus courantes des savons']],
+    estimation: { q: 'Dans CH₃–(CH₂)₁₄–COO⁻, on a un groupe CH₃, quatorze groupes CH₂ et un groupe COO⁻. Combien d’atomes de carbone attend-on au total ?', aide: 'Chaque groupe CH₃, CH₂ ou COO⁻ contient un seul atome de carbone.', conclusion: 'Il y en a 16, pas 15 : l’élève a oublié un groupe.', options: [
+      V('16 atomes de carbone', '1 (CH₃) + 14 (CH₂) + 1 (COO⁻) = 16 atomes de carbone.'),
+      F('15 atomes de carbone', 'Ce nombre oublie un des groupes de la formule : le groupe COO⁻ contient aussi un atome de carbone.'),
+      F('29 atomes de carbone', 'Ce nombre compterait deux carbones par groupe CH₂ : chaque groupe CH₂ n’en contient qu’un.'),
+    ] },
     ver: 'L’élève a oublié le carbone du groupe COO⁻ : il y a 1 + 14 + 1 = 16 atomes de carbone (l’ion palmitate est l’ion hexadécanoate).',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4571,7 +4561,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'savon1g-val-masse', domaine: 'Savons et amphiphilie', niveau: 2, titre: 'Quantité de stéarate de sodium dans un pain de savon', plausible: false,
     enonce: 'Un pain de savon contient 50,0 g de stéarate de sodium C₁₈H₃₅O₂Na, de masse molaire M = 306 g/mol. Un élève calcule : « n = m × M = 50,0 × 306 = 1,53 × 10⁴ mol ».',
-    reperes: [['Quantité de matière', 'n = frac(m|M), avec m en g et M en g/mol'], ['Ordre de grandeur', 'un pain de savon de 50 g contient quelques dixièmes de mole'], ['Unités', 'la masse molaire est en g par mole']],
+    reperes: [['Une mole d’eau', 'pèse 18 g'], ['Une mole de sel de table', 'pèse 58,5 g']],
+    estimation: { q: 'Une mole de stéarate de sodium pèse environ 300 g. Pour un pain de 50,0 g, quelle quantité de matière attend-on, à peu près ?', aide: 'Comparez 50 g à la masse d’une mole.', conclusion: 'Moins d’une mole : le résultat annoncé (15 300 mol) est environ cent mille fois trop grand, il n’est pas plausible.', options: [
+      V('de l’ordre de 0,2 mol (quelques dixièmes de mole)', '50 g, c’est un sixième de 300 g : environ 0,17 mol.'),
+      F('de l’ordre de 15 000 mol', 'Ce serait une masse de plusieurs millions de grammes, des milliers de tonnes de savon.'),
+      F('de l’ordre de 2 mol', 'Ce serait 600 g de savon, douze fois plus que le pain.'),
+    ] },
     ver: 'Le résultat est absurde (15 300 mol pour 50 g !). Il faut diviser : n = frac(m|M) = frac(50,0|306) ≈ 0,163 mol, de l’ordre du dixième de mole.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [

@@ -35,9 +35,9 @@ export default {
     { id: 'extraction', nom: 'L’extraction liquide-liquide', capacite: 'Interpréter un protocole d’extraction liquide-liquide à partir des solubilités et des densités ; choisir un solvant extracteur.',
       refs: ['37:prevoir:ext-position', '37:prevoir:ext-solvant', '37:prevoir:ext-gestes', '37:prevoir:coh-ampoule', '77:plausible:ext-val-densite', '77:plausible:coh-masse-volumique-cyclohexane'] },
     { id: 'savon-structure', nom: 'Un savon : tête polaire, chaîne apolaire', capacite: 'Expliquer le caractère amphiphile d’un savon à partir de la formule semi-développée de ses entités (tête hydrophile, chaîne lipophile) ; dénombrer ses atomes et sa quantité de matière.',
-      refs: ['34:savon1g-pain', '36:savon1g-calcul', '37:prevoir:savon1g-ana-chaine-courte', '37:prevoir:savon1g-ana-acide-gras', '77:plausible:savon1g-val-acetate', '77:plausible:savon1g-val-carbones', '77:plausible:savon1g-val-masse'] },
+      refs: ['34:savon1g-pain', '36:savon1g-calcul', '37:prevoir:savon1g-ana-chaine-courte', '37:prevoir:savon1g-ana-acide-gras', '77:plausible:savon1g-val-carbones', '77:plausible:savon1g-val-masse'] },
     { id: 'savon-lavage', nom: 'Comment un savon lave', capacite: 'Expliquer les propriétés lavantes d’un savon : orientation à l’interface eau-huile, micelles autour des salissures.',
-      refs: ['37:prevoir:savon1g-ana-interface-huile', '37:prevoir:savon1g-ana-micelle-huile', '77:plausible:savon1g-val-micelle', '77:plausible:savon1g-val-lavage'] },
+      refs: ['37:prevoir:savon1g-ana-interface-huile', '37:prevoir:savon1g-ana-micelle-huile', '77:plausible:savon1g-val-lavage'] },
   ],
 
   // 3.C Conversion de l'énergie stockée dans la matière organique
