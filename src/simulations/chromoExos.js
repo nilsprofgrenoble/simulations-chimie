@@ -11,7 +11,7 @@ export function tirageChromo(tire) {
   const cands = []; for (const mant of [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0]) for (const p of [1, 10, 100, 1000]) { const a = eps * l * mant * p * 1e-6; if (a >= 0.15 && a <= 1.2) cands.push(mant * p); }
   const c = tire(cands), A = eps * l * c * 1e-6;
   const Ar = Number(A.toPrecision(2)), T = 100 * 10 ** -Ar, E = 1243 / m.lam;
-  const intro = `Une solution contenant ${m.nom} (ε = ${eps}${NB}L·mol⁻¹·cm⁻¹ au maximum d’absorption, λmax = ${m.lam}${NB}nm) est placée dans une cuve de longueur l = ${d(l, 1)}${NB}cm. Sa concentration est c = ${String(c).replace(".", ",")}${NB}µmol/L. Relation de Beer-Lambert : A = ε·l·c. Pour l’énergie : E(eV) = frac(1243|λ(nm)).`;
+  const intro = `Au laboratoire de contrôle, on analyse par spectrophotométrie UV-visible une solution contenant ${m.nom} (ε = ${eps}${NB}L·mol⁻¹·cm⁻¹ au maximum d’absorption, λmax = ${m.lam}${NB}nm) est placée dans une cuve de longueur l = ${d(l, 1)}${NB}cm. Sa concentration est c = ${String(c).replace(".", ",")}${NB}µmol/L. Relation de Beer-Lambert : A = ε·l·c. Pour l’énergie : E(eV) = frac(1243|λ(nm)).`;
   const q1 = { id: 'ch0', type: 'num', unite: '', vrai: A, tolRel: 0.05, csMin: 2,
     q: 'Calculez l’absorbance A de la solution au maximum d’absorption (2 chiffres significatifs). Convertissez c en mol/L.',
     aide: 'A = ε × l × c, avec c en mol/L (1 µmol/L = 10⁻⁶ mol/L). A n’a pas d’unité.',

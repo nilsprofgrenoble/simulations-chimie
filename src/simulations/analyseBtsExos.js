@@ -315,50 +315,74 @@ const VAL_ETA = [
 const RMN = 'Spectroscopie RMN';
 const ANA_RMN = [
   { id: 'rmn-couplage-j-champ', domaine: RMN, titre: 'Constante de couplage à 300 et 600 MHz',
-    enonce: 'À 300 MHz, un doublet a ses deux pics écartés de 7 Hz. On enregistre le même échantillon à 600 MHz.', q: 'Quel est l’écart entre les deux pics à 600 MHz ?', options: [
-      V('7 Hz : la constante de couplage J ne dépend pas du champ', 'J est en hertz et reste inchangée.'),
-      F('14 Hz : tout est doublé avec le champ magnétique', 'Seuls les écarts de déplacement chimique en Hz sont doublés.'),
-      F('3,5 Hz : plus le champ est grand, plus un doublet se resserre', 'Ce n’est pas le cas.'),
-    ] },
+    enonce: 'À 300 MHz, un doublet a ses deux pics écartés de 7 Hz. On enregistre le même échantillon à 600 MHz.', q: 'Comment change l’écart entre les deux pics du doublet à 600 MHz ?', options: [
+      V('il reste de 7 Hz : la constante de couplage J ne dépend pas du champ', 'J, en hertz, traduit une interaction entre noyaux : elle est inchangée.'),
+      F('il passe à 14 Hz : tout est doublé avec le champ magnétique', 'Seuls les écarts de déplacement chimique, en Hz, sont doublés avec la fréquence de l’appareil ; J ne l’est pas.'),
+      F('il passe à 3,5 Hz : plus le champ est grand, plus un doublet se resserre', 'Le doublet ne se resserre pas : c’est l’écart entre signaux différents qui s’élargit, en Hz.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('Tous les écarts en Hz sont proportionnels à la fréquence de l’appareil', 'C’est vrai des écarts de déplacement chimique, pas de J.'),
+      V('J est une interaction entre noyaux voisins, par les liaisons : elle ne dépend pas du champ appliqué', 'À 300 comme à 600 MHz, le doublet reste écarté de J, en hertz.'),
+      F('À champ plus intense, la résolution augmente et les pics du doublet se rapprochent', 'Une meilleure résolution affine les pics ; elle ne change pas leur écart.'),
+    ] } },
   { id: 'rmn-couplage-reciproque', domaine: RMN, titre: 'Deux groupes qui se couplent',
-    enonce: 'Dans un spectre du premier ordre, un quadruplet (CH₂) a une constante J = 7,1 Hz. Il est couplé au CH₃ voisin.', q: 'Quelle est la constante de couplage du triplet du CH₃ ?', options: [
-      V('7,1 Hz : deux groupes couplés ont la même constante J', 'Le couplage est réciproque.'),
-      F('3,6 Hz : la moitié, car le CH₃ a deux voisins seulement, le CH₂', 'Le nombre de voisins change la multiplicité, pas J.'),
-      F('21,3 Hz : le triple, car le CH₃ contient trois H', 'J ne dépend pas du nombre de H.'),
-    ] },
+    enonce: 'Dans un spectre du premier ordre, un quadruplet (CH₂) a une constante J = 7,1 Hz : il est couplé au CH₃ voisin. On passe de l’analyse du quadruplet à celle du triplet du CH₃.', q: 'Quelle est la constante de couplage mesurée sur le triplet du CH₃ ?', options: [
+      F('3,6 Hz : la moitié, car le CH₃ n’a que deux voisins', 'Le nombre de voisins change la multiplicité, pas la valeur de J.'),
+      V('7,1 Hz : deux groupes couplés ont la même constante J', 'Le couplage est réciproque : l’écart entre pics est le même pour les deux groupes.'),
+      F('21,3 Hz : le triple, car le CH₃ contient trois H', 'J ne dépend pas du nombre de H du groupe.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('J dépend du nombre de H du groupe : 3 H donnent un couplage 3 fois plus grand', 'Le nombre de H fixe le nombre de pics et l’intégration, pas la valeur de J.'),
+      F('J dépend du déplacement chimique : le CH₃ est à δ plus petit, donc J est plus petit', 'J est une interaction entre noyaux ; elle ne dépend pas de δ.'),
+      V('Le couplage est une interaction partagée entre les deux groupes : elle écarte les pics de la même valeur de chaque côté', 'On peut vérifier la cohérence d’une attribution en comparant les J des deux signaux.'),
+    ] } },
   { id: 'rmn-securite-champ', domaine: RMN, titre: 'Près d’un spectromètre RMN',
-    enonce: 'Un spectromètre RMN contient un aimant supraconducteur dont le champ reste intense autour de l’appareil.', q: 'Quelle attitude adopter ?', options: [
-      V('Retirer cartes et objets métalliques, éloigner les stimulateurs cardiaques', 'Le champ attire les objets ferromagnétiques.'),
-      F('Aucune précaution : le champ est limité à l’intérieur de la sonde de l’appareil', 'Le champ de fuite existe.'),
-      F('Poser ses outils métalliques sur l’appareil pour les protéger de la poussière', 'Un objet métallique peut être projeté.'),
-    ] },
+    enonce: 'Un spectromètre RMN contient un aimant supraconducteur dont le champ reste intense autour de l’appareil. Un technicien qui porte un badge à bande magnétique, des clés et une montre s’en approche : l’attitude à adopter change quand on passe d’un couloir ordinaire à la salle de l’appareil.', q: 'Que doit-il faire avant de s’approcher ?', options: [
+      F('rien de particulier : le champ est limité à l’intérieur de la sonde de l’appareil', 'Le champ de fuite existe tout autour de l’aimant : il s’étend à quelques mètres, selon l’appareil.'),
+      F('poser ses clés et ses outils métalliques sur l’appareil pour les protéger de la poussière', 'Un objet métallique peut être attiré et projeté vers l’aimant.'),
+      V('retirer badge, montre et objets métalliques, et écarter les porteurs de stimulateur cardiaque', 'Le champ attire les objets ferromagnétiques, efface les supports magnétiques et perturbe les stimulateurs cardiaques.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le champ de fuite attire les objets ferromagnétiques, efface les supports magnétiques, perturbe les stimulateurs cardiaques', 'Ce risque existe dès qu’on est dans la zone délimitée autour de l’appareil, aimant fermé ou non.'),
+      F('Seul le tube d’échantillon est soumis au champ : tout le reste de la salle est sans risque pour les personnes', 'Le champ est aussi intense dans la salle, autour de l’aimant.'),
+      F('Le champ n’est dangereux qu’à quelques centimètres de la sonde, pas au-delà de la porte de l’aimant', 'Le champ de fuite s’étend bien plus loin : la zone de sécurité est délimitée au sol, à plusieurs mètres.'),
+    ] } },
   { id: 'rmn-autre-noyau-f', domaine: RMN, titre: 'Un fluor voisin en RMN du proton',
-    enonce: 'Le noyau ¹⁹F, de spin 1/2 et d’abondance naturelle 100 %, se couple aux H comme un H voisin (règle des n + 1). On étudie le 1,1,1-trifluoroéthane CH₃–CF₃.', q: 'Quel est l’aspect du signal des H du CH₃ ?', options: [
-      V('Un quadruplet : trois ¹⁹F voisins donnent n + 1 = 4 pics', 'Trois F équivalents : 3 + 1 pics.'),
-      F('Un singulet : le carbone voisin ne porte aucun hydrogène, donc aucun couplage', 'Le fluor porte un spin.'),
-      F('Un triplet : les trois H du CH₃ se couplent entre eux', 'Des H équivalents ne se couplent pas visiblement.'),
-    ] },
-  { id: 'rmn-autre-noyau-p', domaine: RMN, titre: 'Un phosphore voisin en RMN du proton',
-    enonce: 'Le noyau ³¹P a un spin 1/2 et une abondance de 100 %. Dans le triméthylphosphate (CH₃O)₃P=O, les 9 H sont équivalents. Chaque groupe CH₃ est lié à O, lié à un seul atome de P.', q: 'Quel est l’aspect du signal des H ?', options: [
-      V('Un doublet : un seul ³¹P voisin donne n + 1 = 2 pics', 'Un seul noyau couplé.'),
-      F('Un singulet : le phosphore ne se couple jamais aux H', 'Le ³¹P a un spin non nul.'),
-      F('Un décuplet : les 9 H voisins entre eux donnent n + 1 = 10 pics', 'H équivalents entre eux ne se couplent pas.'),
-    ] },
+    enonce: 'Le noyau ¹⁹F, de spin 1/2 et d’abondance naturelle 100 %, se couple aux H comme un H voisin (règle des n + 1). On étudie le 1,1,1-trifluoroéthane CH₃–CF₃, et on compare avec l’éthane CH₃–CH₃, dont le spectre du proton est un singulet.', q: 'Comment change l’aspect du signal des H du CH₃ quand on remplace CH₃ voisin par CF₃ ?', options: [
+      F('il reste un singulet : le carbone voisin ne porte aucun hydrogène, donc aucun couplage', 'Le fluor porte un spin 1/2, comme un H : il se couple aux H voisins.'),
+      F('il devient un triplet : les trois H du CH₃ se couplent entre eux', 'Des H équivalents ne se couplent pas de façon visible entre eux.'),
+      V('il devient un quadruplet : trois ¹⁹F voisins donnent n + 1 = 4 pics', 'Trois F équivalents, de spin 1/2 : 3 + 1 pics.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Les trois ¹⁹F sont voisins des H, séparés par 3 liaisons, et de spin 1/2 : ils jouent le rôle de 3 H voisins', 'Le couplage ¹H–¹⁹F à 3 liaisons est important (de l’ordre de 10 à 20 Hz).'),
+      F('Le fluor, très électronégatif, bloque tout couplage avec les H', 'L’électronégativité déplace δ ; elle n’empêche pas le couplage.'),
+      F('Les H du CH₃ se couplent aux trois H d’un CH₃ voisin, comme dans l’éthane', 'Il n’y a pas de H sur le carbone voisin : ce sont les F qui se couplent.'),
+    ] } },
   { id: 'rmn-structure-ester', domaine: RMN, titre: 'Quelle structure pour ce spectre ?',
-    enonce: 'Un composé de formule C₄H₈O₂ donne trois signaux en RMN du proton : δ = 1,2 ppm (triplet, 3 H), δ = 2,0 ppm (singulet, 3 H), δ = 4,1 ppm (quadruplet, 2 H).', q: 'Quelle structure est cohérente ?', options: [
-      V('CH₃–C(=O)–O–CH₂–CH₃ : CH₃ du C=O (2,0), CH₂ lié à O (4,1)', 'Intégrations 3, 3, 2 et multiplicités cohérentes.'),
-      F('CH₃–CH₂–C(=O)–O–CH₃ : un singulet de CH₃ à 2,0 et un quadruplet de CH₂ à 4,1', 'Le CH₃O serait vers 3,7 et le CH₂ vers 2,3.'),
-      F('CH₃–CH₂–CH₂–C(=O)–OH : un triplet à 1,2 et un quadruplet à 4,1 pour le CH₂', 'Cette molécule donne plusieurs signaux de multiplicités différentes.'),
-    ] },
+    enonce: 'Un composé de formule C₄H₈O₂ donne trois signaux en RMN du proton : δ = 1,2 ppm (triplet, 3 H), δ = 2,0 ppm (singulet, 3 H), δ = 4,1 ppm (quadruplet, 2 H). La position et l’aspect des signaux changent d’un isomère à l’autre.', q: 'Quelle structure est cohérente avec ce spectre ?', options: [
+      F('CH₃–CH₂–C(=O)–O–CH₃', 'Cet isomère donnerait un singulet de CH₃O vers 3,7 ppm, un quadruplet de CH₂ vers 2,3 ppm et un triplet de CH₃ vers 1,1 ppm : le singulet et le quadruplet ne sont pas aux bons déplacements.'),
+      V('CH₃–C(=O)–O–CH₂–CH₃', 'Singulet de CH₃–C(=O) à 2,0 ppm, quadruplet de CH₂ lié à O à 4,1 ppm, triplet de CH₃ à 1,2 ppm : intégrations 3, 2 et 3.'),
+      F('CH₃–CH₂–CH₂–C(=O)–OH', 'Cet acide donnerait quatre signaux, dont un H de COOH vers 11 ppm et aucun singulet de 3 H.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('Le singulet de 3 H à 2,0 ppm est un CH₃ lié à O (CH₃O–), car il n’a pas de voisin', 'Un CH₃ lié à O résonne vers 3,3 à 3,8 ppm ; vers 2,0 ppm, c’est un CH₃ voisin de C=O.'),
+      V('Le singulet de 3 H vers 2,0 ppm est un CH₃ voisin de C=O, sans H voisin ; le quadruplet de 2 H à 4,1 ppm est un CH₂ lié à O, voisin d’un CH₃', 'Les positions et les multiplicités s’accordent : CH₃–C(=O)–O–CH₂–CH₃.'),
+      F('Le quadruplet de 2 H à 4,1 ppm est un CH₂ voisin de C=O, sans être lié à O', 'Un CH₂ voisin de C=O résonne vers 2,3 ppm ; à 4,1 ppm, il est lié à un oxygène.'),
+    ] } },
 ];
 const VAL_RMN = [
   P({ id: 'rmn-val-quadruplet-ch3', domaine: RMN, niveau: 1, titre: 'Le CH₃ du chloroéthane', plausible: false,
-    enonce: 'Dans le chloroéthane CH₃–CH₂–Cl, un élève annonce que le signal du CH₃ est un quadruplet « car il contient 3 H, donc 3 + 1 pics ».',
-    reperes: [['Règle des (n+1)-uplets', 'un H ayant n H voisins sur le carbone adjacent donne n+1 pics'], ['Voisins du CH₃', 'les 2 H du CH₂']],
-    ver: 'Le nombre de pics dépend des H voisins, pas de ceux du groupe. Le CH₃ a 2 H voisins : triplet. C’est le CH₂ qui est un quadruplet.',
-    q2: 'Quelle erreur explique le mieux cette réponse ?', options: [
-      V('Il a compté les H du groupe lui-même au lieu des H voisins', 'Il faut compter les voisins.'),
+    enonce: 'Dans le chloroéthane CH₃–CH₂–Cl, un élève annonce que le signal du CH₃ est un quadruplet « car il contient 3 H, donc 3 + 1 pics ».',
+    reperes: [['Voisins du CH₃ dans CH₃–CH₂–Cl', 'les 2 H du CH₂'], ['Voisins du CH₂', 'les 3 H du CH₃']],
+    estimation: { q: 'Quel aspect attend-on pour le signal des H du CH₃ de CH₃–CH₂–Cl ?', aide: 'Le chlore, de spin nul pour la RMN du proton, ne se couple pas aux H.', conclusion: 'Le CH₃ a 2 H voisins : son signal est un triplet, pas un quadruplet. L’annonce de l’élève n’est pas plausible.', options: [
+      F('un quadruplet : le CH₃ contient 3 H', 'Le nombre de pics dépend des H voisins, pas de ceux du groupe.'),
+      F('un singulet : le chlore voisin bloque le couplage', 'Le carbone voisin porte 2 H : le couplage existe.'),
+      V('un triplet : le CH₃ a 2 H voisins', 'Ce sont les 2 H du CH₂ qui se couplent aux H du CH₃.'),
+    ] },
+    ver: 'Le nombre de pics dépend des H voisins, pas de ceux du groupe. Le CH₃ a 2 H voisins : triplet. C’est le CH₂ qui est un quadruplet.',
+    q2: 'Quelle erreur explique le mieux cette réponse ?', options: [
       F('Il a oublié que le chlore perturbe le couplage et change la multiplicité', 'Le chlore n’a pas de spin utile.'),
+      V('Il a compté les H du groupe lui-même au lieu des H voisins', 'Il faut compter les voisins.'),
       F('Il a lu le spectre à un champ trop faible pour séparer correctement les pics', 'Le champ change l’écart en hertz entre signaux, mais pas le nombre de pics d’une multiplicité.'),
     ] }),
 ];
