@@ -585,7 +585,7 @@ function genLentilleSignes() {
     aide: 'Le signe de OA′ dit de quel côté de la lentille se trouve l’image. Ne confondez pas avec le signe de γ, qui dit si elle est renversée.',
     expl: <>OA′ négatif : l’image est avant la lentille, du même côté que l’objet. C’est une <b>image virtuelle</b> (comme avec une loupe) : aucun écran ne peut la recueillir. Le « renversée ou droite » est donné par le signe de γ, pas par celui de OA′.</> };
   [q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 1e-9); });
-  return { intro: 'Lentille mince : les distances algébriques, pas à pas. D’abord le signe, puis le remplacement dans la relation, puis la conclusion.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Sur un banc d’optique, on place un objet lumineux devant une lentille convergente et on cherche où se forme son image sur un écran. Pour ne pas se tromper, on travaille avec des distances algébriques : d’abord le signe de chaque distance, puis le remplacement dans la relation de conjugaison, puis la conclusion.', figure: <Visuel schema={{ type: 'projection' }} />, questions: [q0, q1, q2, q3, q4],
     retenir: ['Repère : origine O (centre de la lentille), axe orienté dans le sens de la lumière.', 'Avant la lentille : négatif (OA < 0 pour un objet réel). Après la lentille : positif (OA′ > 0 pour une image réelle).', 'Remplacer AVEC les parenthèses et les signes : 1/f′ = 1/(+OA′) − 1/(−|OA|) = 1/OA′ + 1/|OA|.', 'OA′ < 0 : image virtuelle (même côté que l’objet). γ < 0 : image renversée.'] };
 }
 
@@ -641,7 +641,7 @@ function genLentille() {
     pieges: [[d2 === Op2 ? -1 : Op2 * d2 / (d2 - Op2), 'Vous avez pris OA = +' + d2 + ' cm : il est négatif (objet avant la lentille), donc 1/f′ = 1/OA′ + 1/' + d2 + '.'], [(d2 + Op2) / 2, 'Une moyenne ne convient pas : il faut additionner les INVERSES, 1/f′ = 1/OA′ + 1/' + d2 + '.']],
     expl: <>1/f′ = 1/OA′ − 1/OA = 1/{Op2} + 1/{d2}, donc f′ = <b>{avecU(f2, 'cm', 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 1e-9); });      // un piège égal à la bonne réponse n'a pas de sens
-  return { intro: 'Lentille mince : appliquer la relation de conjugaison et le grandissement avec les bons signes.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un projecteur, une loupe et un appareil photo contiennent chacun une lentille convergente qui donne une image de l’objet. Pour prévoir où l’image se forme et quelle est sa taille, on utilise la relation de conjugaison et le grandissement, avec les bons signes.', figure: <Visuel schema={{ type: 'projection' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Relation de conjugaison : 1/OA′ − 1/OA = 1/f′, avec des grandeurs ALGÉBRIQUES (origine O, sens de la lumière positif).', 'Un objet réel est avant la lentille : OA est NÉGATIF.', 'Grandissement γ = frac(OA′|OA) = A′frac(B′|AB) : γ < 0 image renversée, γ > 0 image droite ; |γ| > 1 agrandie.', 'On additionne les INVERSES des distances, jamais les distances.'] };
 }
 
@@ -1312,7 +1312,7 @@ function genPhoton1G() {
     aide: 'Convertissez en mètres (ou calculez λ = frac(c|ν) si on donne la fréquence), puis comparez aux bornes des domaines.',
     expl: <>Ici, λ ≈ {PH.lambdaTexte(it.lam, 2)} : {PH.domaine(it.dom).borne}, c’est le domaine <b>{PH.domaine(it.dom).nom}</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 0.03 * Math.abs(q.vrai)); });
-  return { intro: 'Lumière : domaine d’une onde, longueur d’onde et fréquence (λ = frac(c|ν)), énergie d’un photon E = h·ν, joules et électronvolts (dans le vide).', questions: [q6, q1, q2, q3, q4, q5],
+  return { intro: 'Au lycée, on étudie des sources de lumière et d’ondes de la vie courante (pointeur laser, wifi, radio, rayons X). Pour chacune, on passe de la longueur d’onde à la fréquence (λ = frac(c|ν), dans le vide), on place l’onde dans son domaine du spectre, puis on calcule l’énergie d’un photon, en joules et en électronvolts.', questions: [q6, q1, q2, q3, q4, q5],
     retenir: ['Domaines : radio, micro-ondes, infrarouge, visible (400 à 780 nm), ultraviolet, X, gamma, du plus grand λ au plus petit (bornes conventionnelles).', 'Dans le vide : λ = frac(c|ν) avec c = 3,00 × 10⁸ m·s⁻¹ ; convertir AVANT de calculer (nm → m : × 10⁻⁹ ; GHz → Hz : × 10⁹).', 'Énergie d’un photon : E = h·ν = frac(h·c|λ), avec h = 6,63 × 10⁻³⁴ J·s.', 'Joules et électronvolts : E(J) = E(eV) × 1,60 × 10⁻¹⁹ ; plus ν est grande (λ petite), plus E est grande.'] };
 }
 
@@ -1359,7 +1359,7 @@ function genNiveaux1G() {
     expl: <>λ = <Frac haut={<>h × c</>} bas={<>ΔE</>} /> ≈ {PH.lambdaTexte(lam6, 3)} : {d6.borne}, c’est le domaine <b>{d6.nom}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 0.04 * Math.abs(q.vrai)); });
   q5.pieges = q5.pieges.filter(([x]) => x !== nr);
-  return { intro: 'Niveaux d’énergie : écart entre deux niveaux, ΔE = h·ν = frac(h·c|λ), joules et électronvolts, niveau atteint, nombre de raies d’émission, domaine d’un photon (atome isolé, diagrammes simplifiés).', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Dans un spectroscope, la lumière d’une lampe à gaz se décompose en raies, chacune correspondant à une transition d’un atome isolé entre deux niveaux d’énergie. Pour interpréter le spectre, on calcule l’écart d’énergie ΔE = h·ν = frac(h·c|λ), en joules et en électronvolts, la longueur d’onde et le domaine du photon, le niveau atteint et le nombre de raies possibles (diagrammes simplifiés).', figure: <Visuel schema={{ type: 'niveaux' }} />, questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['Un atome isolé n’a que des énergies bien précises (niveaux) ; la valeur du zéro est un choix, seuls les écarts comptent.', 'Photon absorbé ou émis : ΔE = ∣E_f − E_i∣ = h·ν = frac(h·c|λ), avec ΔE en joules (1 eV = 1,60 × 10⁻¹⁹ J) et λ en mètres, puis en nm.', 'Absorption : E_f = E_i + ΔE. Émission : E_f = E_i − ΔE.', 'Avec n niveaux, toutes les transitions entre niveaux donnent n(n − 1)/2 raies d’émission ; l’absorption d’un gaz froid ne part que du fondamental.'] };
 }
 
@@ -1396,7 +1396,7 @@ function genCouleurs1G() {
     pieges: [[3, 'Allumer les trois sous-pixels donne du blanc : seul le blanc les demande tous.'], [1, 'Un seul sous-pixel donne une primaire (rouge, vert ou bleu) : les autres couleurs en demandent davantage.'], [2, 'Seules les couleurs secondaires (jaune, cyan, magenta) se forment avec deux sous-pixels allumés.']],
     expl: <>{cap(c5)} = {CL.listeBandes(CL.COULEURS[c5])} : <b>{n5}</b> sous-pixel{n5 > 1 ? 's' : ''} allumé{n5 > 1 ? 's' : ''}.</> };
   [q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Couleurs : mélange de lumières colorées, filtres, couleur perçue d’un objet éclairé, radiations absorbées et sous-pixels d’un écran (modèle à trois bandes).', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Dans un théâtre, un technicien règle des projecteurs colorés, place des filtres devant les lampes et vérifie la couleur d’objets de décor éclairés par des lumières colorées. Pour chaque cas, on suit les trois radiations (rouge, vert, bleu) : celles qui sont envoyées, absorbées ou diffusées, jusqu’à la couleur perçue.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Synthèse additive : rouge + vert = jaune, vert + bleu = cyan, rouge + bleu = magenta, les trois = blanc.', 'Synthèse soustractive : un filtre ne laisse passer que certaines radiations ; deux filtres : seules les radiations communes passent.', 'Un objet ne renvoie que les radiations qu’il diffuse parmi celles qu’il reçoit ; il absorbe la complémentaire de sa couleur en lumière blanche.'] };
 }
 
@@ -1483,7 +1483,7 @@ function genStatique1G() {
     pieges: [[1000 * G9 * h5 / 1e5, 'Vous avez calculé seulement la partie due à l’eau : le manomètre du plongeur mesure la pression absolue, il faut ajouter P_atm.'], [P5 * 1e5, 'Le résultat est demandé en bar : 1 bar = 10⁵ Pa.'], [1.013 + 1000 * G9 * h5 / 1e4, 'Convertissez correctement : 1 bar = 10⁵ Pa, donc on divise des pascals par 10⁵.']],
     expl: <>ρ·g·h = 1,00 × 10³ × 9,81 × {h5} = {avecU(1000 * G9 * h5, 'Pa', 3)} = {nb(1000 * G9 * h5 / 1e5, 3)}{NB}bar ; P = 1,013 + {nb(1000 * G9 * h5 / 1e5, 3)} = <b>{avecU(P5, 'bar', 3)}</b>.</> };
   [q0, q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Statique des fluides : différence de pression entre deux points (axe z vers le haut), pression absolue à une profondeur, profondeur déduite d’une pression, force sur un bouchon, masse volumique à partir de deux relevés, ordre de grandeur en bar.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Un plongeur, un technicien de piscine et un ingénieur de bassin de stockage lisent des manomètres dans des liquides au repos. Pour chaque lecture, ils calculent une différence de pression entre deux points (axe z vers le haut), une pression absolue à une profondeur, une profondeur à partir d’une pression, la force sur un bouchon ou une masse volumique, et vérifient l’ordre de grandeur en bar.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['P_B − P_A = ρ·g·(z_A − z_B), axe z vers le haut : la pression augmente quand on descend ; à la profondeur h : P = P_atm + ρ·g·h (pression absolue).', 'Seule la profondeur compte : ni la forme du récipient ni la quantité de liquide ; dans l’eau, environ 1 bar de plus tous les 10 m.', 'Force sur une paroi : F = P × S, perpendiculaire à la paroi ; convertir hPa en Pa (× 100) et cm² en m² (× 10⁻⁴).'] };
 }
 
@@ -8363,7 +8363,7 @@ function genMesure1G() {
     expl: <>Écart = |{fm(mr, dc)} − {fm(sit.ref)}| = {fm(Math.abs(mr - sit.ref), dc)}{NB}{un}, soit environ {nb(Math.abs(mr - sit.ref) / uc, 1)} fois u. Deux valeurs mesurées sont rarement rigoureusement identiques : on juge l’écart par rapport à l’incertitude.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && Math.abs(x - q.vrai) > Math.max(q.tolRel * 1.5, 0.02) * Math.abs(q.vrai)); });
   q5.pieges = q5.pieges.filter(([x]) => isFinite(x) && x > 0 && Math.abs(x - u5) > 1e-9);
-  return { intro: 'Mesure et incertitudes : valeur moyenne, incertitude-type de type A (frac(s|sqrt(N))) et de type B (frac(a|sqrt(3))), arrondi de l’incertitude et comparaison qualitative à une référence.', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Au laboratoire, des élèves mesurent plusieurs fois la même grandeur (une durée, une longueur, une masse…) avec un instrument donné. Pour annoncer un résultat honnête, ils calculent la valeur moyenne et son incertitude-type (type A pour une série de mesures indépendantes, type B pour une lecture unique), arrondissent l’incertitude, puis comparent le résultat à une valeur de référence.', questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['Moyenne : x̄ = frac(x₁ + … + x_N|N) ; type A : u = frac(s|sqrt(N)), type B (loi uniforme sur ± a) : u = frac(a|sqrt(3)).', 'u s’écrit avec 1 chiffre significatif (2 si le premier est 1), arrondie par excès ; la valeur estimée est arrondie à la même décimale.', 'Comparer à une référence : écart de l’ordre de u ou plus petit, compatible ; nettement plus grand que u, à expliquer.'] };
 }
 

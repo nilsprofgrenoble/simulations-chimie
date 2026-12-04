@@ -164,30 +164,30 @@ export const ENONCES = [
   // ───────────────────────────── 0. Projecteur de diapositives (1G : lentille mince)
   {
     id: 'lum1-projecteur', schema: () => ({ type: 'projection' }), domaine: 'Lentille mince', titre: 'Un projecteur de diapositives', noms: ['Position de l’écran', 'Hauteur de l’image'],
-    gen: () => { const f = tire([80, 100, 120]), k = tire([1.2, 1.3, 1.5]); return { f, d: Math.round(f * k / 10), AB: tire([24, 36]), P: tire([150, 250]) }; },
-    build: (p, q) => {
+    gen: () => { const f = tire([80, 100, 120]), k = tire([1.2, 1.3, 1.5]); return { f, d: Math.round(f * k / 10), AB: tire([24, 36]), P: tire([150, 250]), L: tire([3, 5, 8]) }; },
+    build: epure((p, q) => {
       const f = p.f / 1000, d = p.d / 100, OA = -d, OAp = 1 / (1 / f + 1 / OA), gam = OAp / OA, AB = p.AB / 1000;
       const tokens = {
         f: tok(`${p.f} mm`, 'Distance focale de la lentille', f, 'm'),
         d: tok(`${p.d} cm`, 'Distance entre la diapositive et la lentille (diapositive avant la lentille : OA = −d)', d, 'm'),
         P: tok(`${p.P} W`, 'Puissance de la lampe', p.P, 'W'),
+        L: tok(`${p.L} cm`, 'Distance entre la lampe et la diapositive', p.L / 100, 'm'),
+        AB: tok(`${p.AB} mm`, 'Hauteur de la diapositive', AB, 'm'),
       };
-      const debut = ['Un projecteur contient une lentille mince convergente de distance focale ', T('f'), '. La diapositive est placée à ', T('d'),
-        ' devant la lentille, et la lampe qui l’éclaire a une puissance de ', T('P'), '. On cherche à obtenir une image nette sur un écran, de l’autre côté de la lentille. '];
-      const derivees = [{ id: 'OA', nom: 'Position OA de la diapositive (algébrique, origine O)', expr: 'OA = −d', val: OA, u: 'm' }];
-      if (q === 0) return { tokens, derivees, texte: [...debut, 'À quelle distance de la lentille faut-il placer l’écran ?'],
+      const debut = ['Un projecteur contient une lentille mince convergente de distance focale ', T('f'), '. La diapositive est à ', T('d'),
+        ' devant la lentille ; la lampe qui l’éclaire, de puissance ', T('P'), ', est à ', T('L'), ' de la diapositive. On veut une image nette sur un écran. Les diapositives mesurent ', T('AB'), ' de haut. '];
+      if (q === 0) return { tokens, derivees: ['OA = −d : la diapositive est avant la lentille'], texte: [...debut, 'À quelle distance de la lentille faut-il placer l’écran ?'],
         utiles: ['f', 'd'],
-        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa position.' },
+        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa position.', L: 'La lampe éclaire la diapositive : sa distance à la diapositive ne change pas où l’image se forme (c’est la distance diapositive–lentille qui compte).', AB: 'La hauteur de la diapositive donnera la hauteur de l’image, pas sa position.' },
         cherche: { bonne: 'La position OA′ de l’image (en m)', faux: ['Le grandissement γ de la lentille (sans unité)', 'La vergence C de la lentille (en δ)', 'La hauteur de l’image A′B′ (en m)'] },
         manque: null, solution: { txt: '1/OA′ = 1/f′ + 1/OA (relation de conjugaison)', val: OAp, u: 'm' } };
-      tokens.AB = tok(`${p.AB} mm`, 'Hauteur de la diapositive', AB, 'm');
-      return { tokens, derivees: [...derivees, { id: 'OAp', nom: 'Position OA′ de l’image', expr: '1/OA′ = 1/f′ + 1/OA', val: OAp, u: 'm' }],
-        texte: [...debut, 'Les diapositives mesurent ', T('AB'), ' de haut. Quelle est la hauteur de l’image sur l’écran ?'],
+      return { tokens, derivees: ['OA = −d, puis OA′ par la relation de conjugaison'],
+        texte: [...debut, 'Quelle est la hauteur de l’image sur l’écran ?'],
         utiles: ['f', 'd', 'AB'],
-        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa taille.' },
+        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa taille.', L: 'La distance lampe–diapositive ne change pas la taille de l’image : seule compte la position de la diapositive par rapport à la lentille.' },
         cherche: { bonne: 'La hauteur algébrique A′B′ de l’image (en m)', faux: ['La position OA′ de l’image (en m)', 'La vergence C de la lentille (en δ)', 'Le grandissement γ de la lentille (sans unité)'] },
         manque: null, solution: { txt: 'A′B′ = γ × AB avec γ = frac(OA′|OA)', val: gam * AB, u: 'm' } };
-    },
+    }),
   },
   // ───────────────────────────── Ondes mécaniques (1G) : le sondeur d'un bateau (écho)
   {
@@ -4267,16 +4267,15 @@ export const ENONCES = [
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
         a: tok(`${nb(p.a, 1)} s`, 'Demi-largeur de l’intervalle donnée par la notice du chronomètre', p.a, 's'),
       };
-      const raisons = { xb: 'La durée moyenne sert à écrire le résultat, pas à calculer l’incertitude-type.', h: 'La hauteur de chute ne change pas la façon d’évaluer l’incertitude-type.', th: 'La température de la salle n’intervient pas dans l’évaluation de l’incertitude-type.' };
-      const debut = ['Un élève laisse tomber une bille d’une hauteur de ', T('h'), ' dans une salle à ', T('th'), '. Il chronomètre la chute à la main en faisant ', T('N'), ' dans les mêmes conditions : la durée moyenne est ', T('xb'), ' et l’écart-type expérimental de la série est ', T('s'), '. '];
+      const debut = ['Un élève laisse tomber une bille d’une hauteur de ', T('h'), ' dans une salle à ', T('th'), '. Il chronomètre la chute à la main en faisant ', T('N'), ' indépendantes, dans les mêmes conditions : la durée moyenne est ', T('xb'), ' et l’écart-type expérimental de la série est ', T('s'), '. '];
       if (q === 0) return { tokens, derivees: ['sqrt(N) : racine carrée du nombre de mesures'],
         texte: [...debut, 'Quelle est l’incertitude-type de type A sur la durée moyenne ?'],
-        utiles: ['s', 'N'], raisons: { ...raisons, a: 'Cette donnée sert à une évaluation de type B ; ici on dispose d’une série de mesures.' },
+        utiles: ['s', 'N'], raisons: { xb: 'La durée moyenne sert à écrire le résultat, pas à calculer l’incertitude-type.', h: 'La hauteur de chute ne change pas la façon d’évaluer l’incertitude-type.', th: 'La température de la salle n’intervient pas dans l’évaluation de l’incertitude-type.' },
         cherche: { bonne: 'L’incertitude-type u de la moyenne, de type A (en s)', faux: ['La vitesse moyenne de la bille (en m/s)', 'L’incertitude de type B d’une mesure unique (en s)', 'La durée moyenne de chute (en s)'] },
         manque: null, solution: { txt: 'u = frac(s|sqrt(N))', val: p.s / Math.sqrt(p.N), u: 's' } };
       return { tokens, derivees: ['la demi-largeur est déjà donnée : aucun calcul préalable'],
-        texte: ['Un autre élève ne chronomètre qu’une seule fois la chute d’une bille. La notice de son chronomètre, avec le temps de réaction de l’opérateur, indique une demi-largeur d’intervalle ', T('a'), '. La salle est à ', T('th'), ' ; l’élève a laissé tomber la bille de ', T('h'), '. Un premier élève, lui, avait obtenu avec 25 mesures un écart-type de ', T('s'), '. Quelle est l’incertitude-type de type B de la mesure unique ?'],
-        utiles: ['a'], raisons: { ...raisons, s: 'Cet écart-type vient d’une autre série : il ne sert pas pour une mesure unique évaluée par les caractéristiques de l’instrument.' },
+        texte: ['Un élève chronomètre une seule fois la chute d’une bille de ', T('h'), ', dans une salle à ', T('th'), '. La notice du chronomètre, avec le temps de réaction, donne une demi-largeur ', T('a'), ' (loi uniforme). Un camarade avait obtenu, sur une série, un écart-type de ', T('s'), '. Quelle est l’incertitude-type de type B de la mesure unique ?'],
+        utiles: ['a'], raisons: { s: 'Cet écart-type vient d’une autre série : il ne sert pas pour une mesure unique évaluée par les caractéristiques de l’instrument.', h: 'La hauteur de chute ne change pas la façon d’évaluer l’incertitude-type.', th: 'La température de la salle n’intervient pas dans l’évaluation de l’incertitude-type.' },
         cherche: { bonne: 'L’incertitude-type de type B de la mesure unique (en s)', faux: ['L’incertitude-type de type A de la moyenne (en s)', 'La hauteur de chute (en m)', 'La durée moyenne de chute (en s)'] },
         manque: null, solution: { txt: 'u = frac(a|sqrt(3)) (loi uniforme sur ± a)', val: p.a / Math.sqrt(3), u: 's' } };
     }),
@@ -4285,15 +4284,17 @@ export const ENONCES = [
     id: 'mes1g-sapp-instrument', schema: () => ({ type: 'eprouvette', liquide: 'liquide' }), domaine: 'Mesure et incertitudes (1G)', titre: 'Un volume lu sur une éprouvette graduée', noms: ['Incertitude-type de type B d’une lecture unique'],
     gen: () => ({ grad: tire([1, 2, 5]), V: tire([34, 46, 62, 78]), th: tire([19, 21, 23]), M: tire([20, 30]), mL: tire([0.5, 1.0]) }),
     build: epure((p, q) => {
+      p = { ...p, V: Math.round(p.V / p.grad) * p.grad };
+      p = { ...p, M: Math.round(p.V * 0.9982 * 10) / 10 };            // 1 mL d'eau pèse 1 g : la masse pesée est cohérente avec le volume lu
       const a = p.grad / 2;
       const tokens = {
         grad: tok(`${p.grad} mL`, 'Écart entre deux graduations de l’éprouvette', p.grad, 'mL'),
         V: tok(`${p.V} mL`, 'Volume lu sur l’éprouvette', p.V, 'mL'),
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
-        M: tok(`${p.M} g`, 'Masse d’eau pesée au préalable', p.M, 'g'),
+        M: tok(`${nb(p.M, 1)} g`, 'Masse d’eau pesée au préalable', p.M, 'g'),
       };
       return { tokens, derivees: ['a = graduation / 2 : demi-largeur de l’intervalle de lecture'],
-        texte: ['Un élève lit une seule fois le volume d’eau dans une éprouvette graduée : le niveau est à ', T('V'), '. Deux graduations successives sont séparées de ', T('grad'), ' ; on admet que la valeur vraie est située dans l’intervalle d’une demi-graduation de part et d’autre de la lecture, avec la même probabilité en tout point (loi uniforme). La salle est à ', T('th'), ' et l’eau avait été pesée : ', T('M'), '. Quelle est l’incertitude-type de type B de cette lecture ?'],
+        texte: ['Un élève lit une seule fois ', T('V'), ' d’eau dans une éprouvette dont deux graduations sont séparées de ', T('grad'), '. La valeur vraie est à moins d’une demi-graduation de la lecture, avec la même probabilité en tout point (loi uniforme). Salle à ', T('th'), ', eau pesée : ', T('M'), '. Quelle est l’incertitude-type de type B de cette lecture ?'],
         utiles: ['grad'], raisons: { V: 'Le volume lu donne la valeur mesurée, pas son incertitude-type.', th: 'La température de la salle n’intervient pas dans cette évaluation de type B.', M: 'La masse d’eau ne sert pas à évaluer l’incertitude-type de la lecture.' },
         cherche: { bonne: 'L’incertitude-type de type B de la lecture (en mL)', faux: ['L’incertitude-type de type A d’une série (en mL)', 'La masse volumique de l’eau (en g/mL)', 'Le volume lu (en mL)'] },
         manque: null, solution: { txt: 'u = frac(a|sqrt(3)) avec a = graduation / 2', val: a / Math.sqrt(3), u: 'mL' } };
@@ -4302,27 +4303,29 @@ export const ENONCES = [
   // ───────────────────────────── Couleurs (1G) : radiations renvoyées ou absorbées par un objet
   {
     id: 'coul1g-sapp-objet', schema: () => ({ type: 'lampeFiltre', lampe: 'lampe colorée', filtre: 'objet', couleurLampe: '#fde047', couleurFiltre: '#a7f3d0' }), domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Un objet éclairé par une lampe colorée', noms: ['Nombre de radiations renvoyées par l’objet éclairé en lumière colorée', 'Nombre de radiations absorbées par l’objet en lumière blanche'],
-    gen: () => ({ o: tire(CL.OBJETS.filter(o => !['papier', 'ardoise'].includes(o.id))), l: tire(CL.LUMIERES.filter(l => l.id !== 'blanche')), P: tire([20, 40, 60, 100]), d: tire([0.5, 1.0, 2.0]), t: tire([5, 10, 15]) }),
+    gen: () => { const o = tire(CL.OBJETS.filter(o => !['papier', 'ardoise'].includes(o.id))); return { o, tb: tire(CL.OBJETS.filter(x => x.id !== o.id && !['papier', 'ardoise'].includes(x.id))), l: tire(CL.LUMIERES.filter(l => l.id !== 'blanche')), P: tire([20, 40, 60, 100]), d: tire([0.5, 1.0, 2.0]), t: tire([5, 10, 15]) }; },
     build: epure((p, q) => {
       const nObj = CL.bandesPresentes(p.o.v).length, nLum = CL.bandesPresentes(p.l.v).length, communes = CL.bandesPresentes(CL.traverse(p.l.v, p.o.v)).length;
       const tokens = {
         o: tok(CL.nomCouleur(p.o.v), `Couleur de l’objet en lumière blanche (il diffuse ${nObj} radiation${nObj > 1 ? 's' : ''} sur les trois)`, nObj, 'radiations'),
         l: tok(CL.nomCouleur(p.l.v), `Couleur de la lampe (elle envoie ${nLum} radiation${nLum > 1 ? 's' : ''} sur les trois)`, nLum, 'radiations'),
+        tb: tok(CL.nomCouleur(p.tb.v), 'Couleur de la table sur laquelle l’objet est posé', 0, 'radiations'),
         P: tok(`${p.P} W`, 'Puissance de la lampe', p.P, 'W'),
         d: tok(`${nb(p.d, 1)} m`, 'Distance entre la lampe et l’objet', p.d, 'm'),
         t: tok(`${p.t} min`, 'Durée de l’éclairage', p.t, 'min'),
       };
-      const raisons = { P: 'La puissance règle l’intensité de la lumière, pas les radiations absorbées ou diffusées : elle ne change pas la couleur perçue dans ce modèle.', d: 'La distance ne change pas la nature des radiations reçues : elle n’intervient pas pour savoir lesquelles sont diffusées.', t: 'La durée de l’éclairage ne change pas les radiations absorbées ou diffusées par l’objet.', l: 'En lumière blanche, l’objet reçoit les trois radiations : la lampe colorée utilisée dans une autre expérience ne change pas ce qu’il absorbe.' };
-      const debut = [`${cap(p.o.nom)} est de couleur `, T('o'), ' en lumière blanche. '];
+      const debut = [`${cap(p.o.nom)} est posé sur une table de couleur `, T('tb'), '. Il est de couleur ', T('o'), ' en lumière blanche. '];
       if (q === 0) return { tokens, derivees: [],
-        texte: [...debut, 'On l’éclaire uniquement avec une lampe de couleur ', T('l'), ', de puissance ', T('P'), ', placée à ', T('d'), ' de l’objet pendant ', T('t'), ', dans une pièce sans autre lumière. Combien de radiations (rouge, vert, bleu) l’objet renvoie-t-il vers l’œil ?'],
-        utiles: ['o', 'l'], raisons,
+        texte: [...debut, 'On l’éclaire uniquement avec une lampe de couleur ', T('l'), ', de puissance ', T('P'), ', placée à ', T('d'), ' pendant ', T('t'), ', dans une pièce sans autre lumière. Combien de radiations (rouge, vert, bleu) l’objet renvoie-t-il vers l’œil ?'],
+        utiles: ['o', 'l'],
+        raisons: { tb: 'La table est un autre objet : sa couleur ne dit rien sur les radiations que diffuse l’objet posé dessus.', P: 'La puissance règle l’intensité de la lumière, pas les radiations absorbées ou diffusées : elle ne change pas la couleur perçue dans ce modèle.', d: 'La distance ne change pas la nature des radiations reçues : elle n’intervient pas pour savoir lesquelles sont diffusées.', t: 'La durée de l’éclairage ne change pas les radiations absorbées ou diffusées par l’objet.' },
         cherche: { bonne: 'Le nombre de radiations communes à la lumière reçue et à celles que l’objet diffuse', faux: ['Le nombre de radiations que la lampe envoie', 'La puissance lumineuse totale renvoyée par l’objet (en W)', 'Le nombre de radiations que l’objet diffuse en lumière blanche'] },
         manque: null,
         solution: { txt: 'radiations renvoyées = radiations reçues qui sont aussi diffusées par l’objet', val: communes, u: 'radiations' } };
       return { tokens, derivees: [],
         texte: [...debut, 'Plus tard, on l’éclaire avec une lampe de couleur ', T('l'), ', de puissance ', T('P'), ', pendant ', T('t'), '. Combien de radiations (rouge, vert, bleu) l’objet absorbe-t-il quand on l’éclaire en lumière blanche ?'],
-        utiles: ['o'], raisons: { ...raisons, l: 'La lampe colorée est utilisée plus tard : la question porte sur la lumière blanche, qui contient les trois radiations.' },
+        utiles: ['o'],
+        raisons: { tb: 'La table est un autre objet : sa couleur ne dit rien sur les radiations absorbées par l’objet posé dessus.', l: 'La lampe colorée est utilisée plus tard : la question porte sur la lumière blanche, qui contient les trois radiations.', P: 'La puissance règle l’intensité de la lumière, pas les radiations absorbées ou diffusées.', t: 'La durée de l’éclairage ne change pas les radiations absorbées ou diffusées par l’objet.' },
         cherche: { bonne: 'Le nombre de radiations absorbées en lumière blanche (3 moins celles qu’il diffuse)', faux: ['Le nombre de radiations que l’objet diffuse en lumière blanche', 'Le nombre de radiations que la lampe colorée envoie', 'La durée nécessaire pour absorber la lumière (en min)'] },
         manque: null,
         solution: { txt: 'radiations absorbées = 3 − radiations diffusées', val: 3 - nObj, u: 'radiations' } };
@@ -4498,7 +4501,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Statique des fluides : pression et profondeur (1G)
   {
-    id: 'fl1g-statique-sapp-piscine', domaine: 'Statique des fluides : pression et profondeur', titre: 'Un manomètre dans une piscine', noms: ['Pression absolue au fond', 'Profondeur du manomètre'],
+    id: 'fl1g-statique-sapp-piscine', domaine: 'Statique des fluides : pression et profondeur', titre: 'Un manomètre dans une piscine', noms: ['Pression absolue au niveau du manomètre', 'Profondeur du manomètre'],
     gen: () => {
       const h = tire([2.0, 2.5, 3.0, 3.5, 4.0, 5.0]), Patm = tire([1008, 1013, 1020]);
       const S = tire([20, 30, 50, 60]), D = h + tire([1.0, 1.5, 2.0]);   // profondeur de la piscine > profondeur du manomètre ; V = S × D
@@ -6060,6 +6063,10 @@ const SYMBOLES = {
   'pur2gt-sapp-flacon': { lue: 'θ_lue', ref: 'θ_réf', prec: 'Δθ', m: 'm', v: 'V' },
   'pur2gt-sapp-saumure': { lue: 'θ_lue', ref: 'θ_réf', prec: 'Δθ', sel: 'm_sel', V: 'V' },
   'nuc2gt-sapp-fissions': { n: 'n', k: 'N_fissions', tot: 'N_neutrons', AU: 'A', ZU: 'Z' },
+  'mes1g-sapp-serie': { N: 'N', s: 's', xb: 'x̄', h: 'h', th: 'θ', a: 'a' },
+  'mes1g-sapp-instrument': { grad: 'graduation', V: 'V', th: 'θ', M: 'm' },
+  'lum1-projecteur': { f: 'f′', d: 'd', P: 'P', L: 'L', AB: 'AB' },
+  'fl1g-statique-sapp-piscine': { rho: 'ρ', g: 'g', Patm: 'P_atm', h: 'h', P: 'P', V: 'V', S: 'S', th: 'θ' },
   'niv1g-sapp-transition': { Ei: 'E_i', Ef: 'E_f', h: 'h', c: 'c', ev: '1 eV', P: 'P', U: 'U', t: 'Δt' },
 };
 export function nouvelEnonce(id, q, forceParams) {
@@ -6075,4 +6082,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur']);

@@ -34,7 +34,7 @@ export default {
     { id: 'statique-profondeur', nom: 'La pression augmente avec la profondeur', capacite: 'Prévoir, pour un fluide incompressible au repos, comment la pression dépend de la profondeur, de la masse volumique et (pas) de la forme du récipient.',
       refs: ['37:algorithme:fl1g-statique-profondeur-double', '37:algorithme:fl1g-statique-forme-bidon', '37:algorithme:fl1g-statique-mercure', '77:plausible:fl1g-statique-val-ordre'] },
     { id: 'statique-relation', nom: 'Utiliser P₂ − P₁ = ρ·g·(z₁ − z₂)', capacite: 'Dans le cas d’un fluide incompressible au repos, utiliser la relation fournie P₂ − P₁ = ρ·g·(z₁ − z₂) : signe, pression absolue ou relative, profondeur.',
-      refs: ['34:fl1g-statique-sapp-piscine', '37:algorithme:fl1g-statique-axe-signe', '37:algorithme:fl1g-statique-relative-surface', '77:plausible:fl1g-statique-val-signe', '77:plausible:fl1g-statique-val-unite', '77:plausible:fl1g-statique-val-profondeur', '36:fl1g-statique-calcul'] },
+      refs: ['34:fl1g-statique-sapp-piscine', '37:algorithme:fl1g-statique-axe-signe', '77:plausible:fl1g-statique-val-signe', '77:plausible:fl1g-statique-val-unite', '77:plausible:fl1g-statique-val-profondeur', '36:fl1g-statique-calcul'] },
   ],
   // ── Aspects énergétiques des phénomènes électriques ──
   '1g-electricite': [

@@ -153,7 +153,7 @@ function etapesDe(fam, it) {
     { id: 'demarche', type: 'ordre', titre: 'Ordonner la démarche', dem: it.demarche },
   ];
   if (fam === 'hypothese') return [{ id: 'h', type: 'multi', titre: 'Hypothèses nécessaires', q: 'Cochez toutes les hypothèses nécessaires, et seulement elles.', o: it.options }];
-  const premiere = { id: 'q', type: 'qcm', titre: fam === 'relation' ? 'Choisir la relation' : fam === 'algorithme' ? 'Compléter l’algorithme' : (fam === 'mouvement' || fam === 'champ') ? 'Reconnaître sur le schéma' : 'Prévoir', q: it.q, o: it.options };
+  const premiere = { id: 'q', type: 'qcm', titre: fam === 'relation' ? 'Choisir la relation' : fam === 'algorithme' ? (it.titreEtape || 'Compléter l’algorithme') : (fam === 'mouvement' || fam === 'champ') ? 'Reconnaître sur le schéma' : 'Prévoir', q: it.q, o: it.options };
   // Prévoir PUIS justifier (champ facultatif « justification » : { q, options }) : ce qui distingue une prévision comprise d'un coup de chance.
   return it.justification ? [premiere, { id: 'j', type: 'qcm', titre: 'Justifier', q: it.justification.q, o: it.justification.options }] : [premiere];
 }
