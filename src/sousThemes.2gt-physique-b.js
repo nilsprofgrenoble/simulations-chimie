@@ -35,7 +35,7 @@ export default {
     { id: 'image', nom: 'L’image d’une lentille : position, taille, grandissement', capacite: 'Déterminer la position, la taille et le sens de l’image réelle d’un objet plan réel donnée par une lentille mince convergente ; définir et déterminer un grandissement (théorème de Thalès).',
       refs: ['34:img2gt-sapp-bougie', '34:img2gt-sapp-projecteur', '37:prevoir:img2gt-ana-ecran', '37:prevoir:img2gt-ana-rapproche', '37:prevoir:img2gt-ana-grandissement', '77:plausible:img2gt-val-grandissement', '77:plausible:img2gt-val-thales-ok', '77:plausible:img2gt-val-image-droite', '77:plausible:img2gt-val-objet-loin'] },
     { id: 'oeil', nom: 'L’œil, modèle de l’œil réduit', capacite: 'Modéliser l’œil (lentille convergente et écran) ; déterminer la taille de l’image sur la rétine ; comprendre que le cristallin change de forme pour voir net de près.',
-      refs: ['34:oeil2gt-sapp-arbre', '34:oeil2gt-sapp-bougie', '37:prevoir:oeil2gt-ana-sens', '37:prevoir:oeil2gt-ana-distance', '37:prevoir:oeil2gt-ana-proche', '37:prevoir:oeil2gt-ana-bombe', '37:prevoir:oeil2gt-ana-deux-arbres', '77:plausible:oeil2gt-val-image-arbre', '77:plausible:oeil2gt-val-image-droite', '77:plausible:oeil2gt-val-bougie-taille', '77:plausible:oeil2gt-val-focale-proche', '77:plausible:oeil2gt-val-nette-loin'] },
+      refs: ['34:oeil2gt-sapp-arbre', '34:oeil2gt-sapp-bougie', '37:prevoir:oeil2gt-ana-distance', '37:prevoir:oeil2gt-ana-proche', '37:prevoir:oeil2gt-ana-bombe', '37:prevoir:oeil2gt-ana-deux-arbres', '77:plausible:oeil2gt-val-image-arbre', '77:plausible:oeil2gt-val-image-droite', '77:plausible:oeil2gt-val-bougie-taille', '77:plausible:oeil2gt-val-nette-loin'] },
   ],
 
   '2gt-circuits': [

@@ -1797,7 +1797,7 @@ function genOeil2GT() {
     aide: 'Plus l’objet est près, plus le cristallin se bombe ; un cristallin plus bombé a une distance focale f′ plus courte. La rétine ne bouge pas.',
     expl: <>La bougie se {plusPres ? 'rapproche' : 'éloigne'} : le cristallin {plusPres ? 'se bombe davantage, donc f′ diminue' : 'se relâche, donc f′ augmente'}. La rétine reste à 17{NB}mm. Réponse : <b>{bonne5}</b>.</> };
   [q0, q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'L’œil réduit (lentille convergente et écran à 17 mm) : hauteur de l’image par Thalès, hauteur de l’objet, distance, proportionnalité, image nette ou floue et accommodation.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'On modélise l’œil d’un observateur par une lentille convergente (le cristallin) et un écran (la rétine) placé à 17 mm derrière elle. On cherche la taille de l’image d’un objet sur la rétine, puis on se demande si cette image est nette quand l’objet est loin ou proche.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Œil réduit : une lentille convergente et un écran (la rétine) à OA′ = 17 mm ; l’image est réelle et renversée.', 'Thalès : frac(A′B′|AB) = frac(OA′|OA), avec des longueurs dans la même unité ; deux fois plus loin, une image deux fois plus petite.', 'Cristallin au repos (f′ = 17,0 mm) : objet loin net, objet proche flou ; en accommodant, le cristallin se bombe et f′ diminue.'] };
 }
 // ───────────── Le noyau de l’atome (2GT) : neutrons d’après ZAX, nombre de masse, charge du noyau, masse du noyau, atome agrandi, écriture ZAX ─────────────
