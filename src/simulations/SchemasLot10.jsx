@@ -469,6 +469,32 @@ export function DeuxChariots() {
   return <Cadre h={160} titre="Deux chariots roulant à la même vitesse">{c(20, 'm', 70)}{c(90, '2 m', 100)}</Cadre>;
 }
 
+// Chariot tiré par un fil sur un rail horizontal : forces nommées, jamais chiffrées.
+export function ChariotFil() {
+  return (
+    <Cadre h={190} titre="Chariot tiré par un fil sur un rail horizontal">
+      <line x1="40" y1="146" x2="450" y2="146" stroke={ENCRE} strokeWidth="3" />
+      <rect x="170" y="86" width="110" height="46" rx="8" fill={CLAIR} stroke={BLEU} strokeWidth="2.5" /><T x="225" y="117" s={22} w="700">m</T>
+      <circle cx="192" cy="140" r="7" fill={GRIS} /><circle cx="258" cy="140" r="7" fill={GRIS} />
+      <Fl x1="280" y1="109" x2="390" y2="109" c={ROUGE} /><T x="335" y="94" s={15} c={ROUGE}>tension du fil</T>
+      <Fl x1="170" y1="109" x2="80" y2="109" c={GRIS} /><T x="125" y="94" s={15} c={GRIS}>frottements</T>
+      <Fl x1="50" y1="180" x2="130" y2="180" /><T x="146" y="185" s={15} a="start" c={GRIS}>axe Ox</T>
+    </Cadre>);
+}
+
+// Satellite sur une orbite circulaire autour de la Terre : r, R_T et h sont nommés, jamais chiffrés.
+export function OrbiteSatellite() {
+  return (
+    <Cadre h={230} titre="Un satellite en orbite circulaire autour de la Terre">
+      <circle cx="150" cy="105" r="95" fill="none" stroke={GRIS} strokeWidth="2" strokeDasharray="7 6" />
+      <circle cx="150" cy="105" r="50" fill="#93c5fd" stroke={BLEU} strokeWidth="2.5" /><T x="150" y="111" s={16} w="700">Terre</T>
+      <rect x="237" y="99" width="16" height="12" fill={CLAIR} stroke={BLEU} strokeWidth="2.5" /><T x="245" y="88" s={15} c={GRIS}>satellite</T>
+      <line x1="150" y1="198" x2="245" y2="198" stroke={ENCRE} strokeWidth="2" markerStart="url(#pt10)" markerEnd="url(#pt10)" /><T x="197" y="218" s={16}>r (distance au centre)</T>
+      <line x1="200" y1="105" x2="237" y2="105" stroke={ROUGE} strokeWidth="2" /><T x="330" y="108" s={15} a="start" c={ROUGE}>h : altitude</T>
+      <T x="330" y="136" s={15} a="start" c={GRIS}>R_T : rayon de la Terre</T>
+    </Cadre>);
+}
+
 // ── Schémas pour les exercices « S’approprier » : situation et noms des objets, jamais de valeur ──
 
 // Condensateur plan : deux armatures reliées à un générateur ; la distance entre les armatures est nommée, pas chiffrée.
@@ -824,7 +850,7 @@ export const DESSINS_LOT10 = {
   circuitSimple: CircuitSimple, panneauSoleil: PanneauSoleil, gazChauffe: GazChauffe, cubeImmerge: CubeImmerge, cordeCapteurs: CordeCapteurs,
   casserole: Casserole, lingeFil: LingeFil, refroidissement: Refroidissement, distillation: Distillation, plaqueCCM: PlaqueCCM,
   cisaillement: Cisaillement, coalescence: Coalescence, deuxLampesPeinture: DeuxLampesPeinture, chauffeEau: ChauffeEau,
-  reservoirRegule: ReservoirRegule, deuxCharges: DeuxCharges, deuxChariots: DeuxChariots,
+  reservoirRegule: ReservoirRegule, deuxCharges: DeuxCharges, deuxChariots: DeuxChariots, chariotFil: ChariotFil, orbiteSatellite: OrbiteSatellite,
   plaques: Plaques, blocTransparent: BlocTransparent, bruleurBecher: BruleurBecher, soleilTerre: SoleilTerre, looping: Looping, balance: Balance, reflux: Reflux,
   chuteLibre: ChuteLibre, projection: Projection, eprouvette: Eprouvette, piston: Piston, niveaux: Niveaux, comptageRadio: ComptageRadio, sonMicro: SonMicro,
   polarimetre: Polarimetre, capteurBain: CapteurBain,
