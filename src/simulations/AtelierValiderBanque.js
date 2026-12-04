@@ -4313,7 +4313,12 @@ export const PLAUSIBLES = [
 
   P({ id: 'mol1g-conc-val-ml', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 1, titre: 'Quantité de glucose dans 50 mL de solution', plausible: false,
     enonce: 'Une solution de glucose a pour concentration 0,10 mol/L. Un élève veut connaître la quantité de matière de glucose dans 50 mL de cette solution. Il calcule n = c × V = 0,10 × 50 = 5,0 et annonce : « le prélèvement contient 5,0 mol de glucose ».',
-    reperes: [['Concentration', '0,10 mol/L : 0,10 mol dans chaque litre'], ['50 mL', 'c’est un vingtième de litre'], ['Relation', 'n = c × V avec V en litres']],
+    reperes: [['Une cuillère à soupe', 'environ 15 mL'], ['Une bouteille d’eau', 'environ 1,5 L']],
+    estimation: { q: 'Une solution de glucose contient 0,10 mol dans chaque litre. Dans seulement 50 mL de cette solution, quelle quantité de glucose attend-on, à peu près ?', aide: 'Comparez 50 mL avec le litre entier.', conclusion: 'Le résultat annoncé (5,0 mol) est cinquante fois plus grand que la quantité contenue dans un litre entier : il n’est pas plausible.', options: [
+      V('de l’ordre de 5 × 10⁻³ mol (quelques millimoles)', '50 mL, c’est un vingtième de litre : on attend un vingtième de 0,10 mol, soit environ 0,005 mol.'),
+      F('de l’ordre de 5 mol', 'Ce serait cinquante fois la quantité d’un litre entier (0,10 mol), alors qu’on ne prélève que 50 mL.'),
+      F('de l’ordre de 0,5 mol', 'Ce serait cinq fois la quantité d’un litre entier (0,10 mol) : un prélèvement de 50 mL ne peut pas contenir plus que le litre.'),
+    ] },
     ver: 'Un litre de solution contient seulement 0,10 mol de glucose : 50 mL, soit un vingtième de litre, en contiennent bien moins, et certainement pas 5,0 mol. L’élève a multiplié par 50 sans convertir les mL en litres ; n = 0,10 × 0,050 = 5,0 × 10⁻³ mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4323,7 +4328,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-sel', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 1, titre: 'Concentration d’une solution de sel dans une fiole de 100 mL', plausible: true,
     enonce: 'Un élève dissout 5,85 g de chlorure de sodium (M = 58,5 g/mol) dans une fiole jaugée de 100,0 mL, qu’il complète jusqu’au trait de jauge. Il annonce : « la concentration de la solution est 1,00 mol/L ».',
-    reperes: [['Quantité de soluté', 'n = frac(m|M)'], ['Volume', '100,0 mL = 0,1000 L'], ['Concentration', 'c = frac(n|V)']],
+    reperes: [['Eau de mer', 'environ 35 g de sel par litre'], ['Sel de table dans l’eau', 'il se dissout jusqu’à environ 360 g par litre']],
+    estimation: { q: 'Pour 5,85 g de chlorure de sodium dans 100,0 mL de solution, quelle concentration attend-on, à peu près ?', aide: 'Combien de moles représente 5,85 g, sachant qu’une mole pèse 58,5 g ? Dans quel volume ?', conclusion: 'Un dixième de mole dans un dixième de litre : de l’ordre de 1 mol/L, comme la valeur annoncée. Elle est plausible.', options: [
+      V('de l’ordre de 1 mol/L', '5,85 g est un dixième de mole (58,5 g) ; un dixième de mole dans un dixième de litre fait environ 1 mol/L.'),
+      F('de l’ordre de 0,1 mol/L', '0,1 mol est la quantité de matière, pas la concentration : il faut la rapporter au volume de 0,1 L.'),
+      F('de l’ordre de 10 mol/L', 'Cela demanderait une mole entière (58,5 g) dans 0,1 L : il y a dix fois moins de sel ici.'),
+    ] },
     ver: 'n = frac(5,85|58,5) = 0,100 mol, dans 0,1000 L : c = frac(0,100|0,1000) = 1,00 mol/L. Le résultat est cohérent (c’est aussi 58,5 g/L).',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4333,7 +4343,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-prelevement', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 2, titre: 'Volume de solution mère pour une fiole de 100 mL', plausible: false,
     enonce: 'Pour préparer 100,0 mL de solution à 0,050 mol/L à partir d’une solution mère à 0,50 mol/L, un élève calcule V_mère = frac(c_mère × V_fille|c_fille) = frac(0,50 × 100,0|0,050) et annonce : « il faut prélever 1000 mL de solution mère ».',
-    reperes: [['Solution mère', 'dix fois plus concentrée que la fille'], ['Fiole jaugée', 'contient 100,0 mL au maximum'], ['Conservation', 'c_mère × V_mère = c_fille × V_fille']],
+    reperes: [['Pipettes jaugées courantes', '5,0 mL ; 10,0 mL ; 20,0 mL ; 25,0 mL'], ['Une cuillère à café', 'environ 5 mL']],
+    estimation: { q: 'La solution mère est dix fois plus concentrée que la solution fille voulue. Quel volume de solution mère prélève-t-on, à peu près, pour remplir une fiole jaugée de 100,0 mL ?', aide: 'Pour diluer dix fois, quelle fraction du volume final doit venir de la solution mère ?', conclusion: 'Le volume attendu est de l’ordre de 10 mL : la valeur annoncée (1000 mL) est cent fois trop grande, et dépasse même la fiole. Elle n’est pas plausible.', options: [
+      V('de l’ordre de 10 mL', 'Pour diluer dix fois, la solution mère apporte un dixième du volume final : environ 10 mL, le reste étant de l’eau distillée.'),
+      F('de l’ordre de 100 mL', 'Il faudrait remplir toute la fiole avec la solution mère : il n’y aurait aucune dilution.'),
+      F('de l’ordre de 1000 mL', 'Ce volume est dix fois plus grand que celui de la fiole jaugée : il est impossible à prélever dedans.'),
+    ] },
     ver: 'On ne peut pas prélever 1000 mL dans une fiole de 100,0 mL. La mère est dix fois plus concentrée que la fille : son volume doit être dix fois plus petit, soit 10,0 mL. L’élève a inversé les concentrations ; V_mère = frac(c_fille × V_fille|c_mère) = frac(0,050 × 100,0|0,50) = 10,0 mL.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4343,7 +4358,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-facteur', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 2, titre: 'Facteur d’une dilution de 0,50 mol/L à 0,10 mol/L', plausible: false,
     enonce: 'On dilue une solution de concentration 0,50 mol/L pour obtenir une solution de concentration 0,10 mol/L. Un élève calcule F = frac(c_fille|c_mère) = frac(0,10|0,50) = 0,20 et annonce : « le facteur de dilution vaut 0,20 ».',
-    reperes: [['Définition', 'F = frac(c_mère|c_fille)'], ['Dilution', 'la fille est moins concentrée que la mère'], ['Facteur', 'sans unité, supérieur à 1']],
+    reperes: [['Sirop dilué', '1 volume de sirop et 4 volumes d’eau : on dit que le sirop est dilué 5 fois']],
+    estimation: { q: 'Sa concentration passe de 0,50 mol/L à 0,10 mol/L. Quel facteur de dilution attend-on, à peu près ?', aide: 'Combien de fois la solution est-elle moins concentrée ?', conclusion: 'La solution est environ cinq fois moins concentrée : on attend un facteur de dilution de l’ordre de 5, supérieur à 1. La valeur annoncée (0,20) n’est pas plausible.', options: [
+      V('de l’ordre de 5', 'La concentration est divisée par 5 environ : on dit que la solution est diluée 5 fois.'),
+      F('de l’ordre de 0,2', 'Un facteur inférieur à 1 décrirait une solution plus concentrée que la mère : ce n’est pas une dilution.'),
+      F('de l’ordre de 0,4', '0,40 est la différence des deux concentrations, exprimée en mol/L : un facteur de dilution compare deux concentrations par un rapport, sans unité.'),
+    ] },
     ver: 'Diluer revient à diviser la concentration : la fille est 5 fois moins concentrée, donc F = 5 et non 0,20. Un facteur de dilution est toujours supérieur à 1. L’élève a inversé le rapport ; F = frac(c_mère|c_fille) = frac(0,50|0,10) = 5.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4353,7 +4373,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-masse', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 2, titre: 'Masse de glucose pour 500 mL à 0,100 mol/L', plausible: true,
     enonce: 'Pour préparer 500 mL de solution de glucose à 0,100 mol/L (M = 180,0 g/mol), un élève annonce : « il faut peser 9,00 g de glucose ».',
-    reperes: [['Quantité de soluté', 'n = c × V, avec V en litres'], ['Masse', 'm = n × M'], ['Concentration en masse', 'Cm = c × M']],
+    reperes: [['Un morceau de sucre', 'environ 5 g'], ['Un litre de soda', 'contient environ 100 g de sucre']],
+    estimation: { q: 'Une mole de glucose pèse 180 g. Pour 500 mL de solution à 0,100 mol/L, quelle masse de glucose attend-on, à peu près ?', aide: 'Quelle fraction de mole faut-il, puis quelle masse cela représente-t-il ?', conclusion: 'Environ dix grammes, comme la valeur annoncée (9,00 g) : elle est plausible.', options: [
+      V('de l’ordre de 10 g', '0,100 mol/L dans un demi-litre fait 0,05 mol ; 0,05 mol pèse environ 9 g, soit de l’ordre de 10 g.'),
+      F('de l’ordre de 100 g', 'Ce serait environ une demi-mole (90 g) : il faudrait dix fois plus de glucose que pour 0,05 mol.'),
+      F('de l’ordre de 1 g', 'Ce serait environ 0,005 mol, soit dix fois moins que la quantité nécessaire (0,05 mol).'),
+    ] },
     ver: 'n = 0,100 × 0,500 = 0,0500 mol, donc m = 0,0500 × 180,0 = 9,00 g. Le résultat est cohérent : c’est aussi 0,500 L × 18,0 g/L.',
     q2: 'Quel raisonnement est correct ?',
     options: [
