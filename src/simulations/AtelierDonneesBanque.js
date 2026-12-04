@@ -2736,38 +2736,6 @@ export const ENONCES = [
         manque: null, solution: { txt: 'coût = P × durée × prix, avec P = λ·S·ΔT / e', val: P / 1000 * p.dur * p.prix, u: '€' } };
     },
   },
-  // ───────────────────────────── 2. Conduite (transport des fluides)
-  {
-    id: 'conduite', domaine: 'Transport des fluides', titre: 'Une pompe et sa conduite', noms: ['Vitesse de l’eau', 'Masse d’eau refoulée'],
-    gen: () => ({ D: tire([50, 63, 80, 100]), Lc: tire([60, 120, 200]), Q: tire([6, 9, 12]), Pel: tire([1.1, 1.5, 2.2]) }),
-    build: (p, q) => {
-      const tokens = {
-        Pel: tok(`${nb(p.Pel, 1)} kW`, 'Puissance électrique de la pompe', p.Pel * 1000, 'W'),
-        D: tok(`${p.D} mm`, 'Diamètre intérieur de la conduite', p.D / 1000, 'm'),
-        Lc: tok(`${p.Lc} m`, 'Longueur de la conduite', p.Lc, 'm'),
-        Q: tok(`${p.Q} m³·h⁻¹`, 'Débit volumique', p.Q / 3600, 'm³·s⁻¹'),
-      };
-      const debut = ['Une pompe de puissance électrique ', T('Pel'), ' refoule de l’eau dans une conduite cylindrique de diamètre intérieur ', T('D'),
-        ' et de longueur ', T('Lc'), '. La conduite est pleine, l’eau est incompressible et l’écoulement est permanent ; le débit volumique est de ', T('Q'), '. '];
-      const S = Math.PI * (p.D / 1000) ** 2 / 4;
-      if (q === 0) return { tokens, texte: [...debut, 'Quelle est la vitesse moyenne de l’eau dans la conduite ?'],
-        utiles: ['D', 'Q'],
-        raisons: { Pel: 'La puissance de la pompe n’intervient pas dans la relation entre débit, section et vitesse.', Lc: 'La longueur de la conduite compte pour les pertes de charge (frottements), pas pour la vitesse de l’eau.' },
-        derivees: [{ id: 'S', nom: 'Section S de la conduite', expr: 'S = frac(π·D²|4)', val: S, u: 'm²' }],
-        cherche: { bonne: 'La vitesse moyenne v de l’eau (en m·s⁻¹)', faux: ['Le débit massique de l’eau (en kg·s⁻¹)', 'La perte de charge dans la conduite (en Pa)', 'La puissance hydraulique de la pompe (en W)'] },
-        manque: null,
-        solution: { txt: 'v = frac(Q|S)', val: (p.Q / 3600) / S, u: 'm·s⁻¹' } };
-      tokens.tdur = tok('1 heure', 'Durée', 3600, 's');
-      return { tokens, texte: [...debut, 'Quelle masse d’eau la pompe refoule-t-elle en ', T('tdur'), ' ?'],
-        utiles: ['Q', 'tdur'],
-        raisons: { Pel: 'La puissance de la pompe ne donne pas la masse d’eau déplacée.', D: 'Le diamètre n’intervient pas : le débit est déjà donné.', Lc: 'La longueur de la conduite n’intervient pas dans la masse d’eau refoulée.' },
-        derivees: [{ id: 'V', nom: 'Volume V d’eau refoulé', expr: 'V = Q × durée', val: p.Q, u: 'm³' }],
-        cherche: { bonne: 'La masse m d’eau refoulée (en kg)', faux: ['Le débit massique de l’eau (en kg·s⁻¹)', 'La vitesse moyenne de l’eau (en m·s⁻¹)', 'Le volume d’eau contenu dans la conduite (en m³)'] },
-        manque: { bonne: 'Il manque la masse volumique de l’eau', faux: ['Il manque le débit volumique de l’eau', 'Il ne manque que la durée de refoulement', 'Il ne manque aucune donnée pour ce calcul'],
-          expl: `Pour passer d’un volume à une masse, il faut la masse volumique : m = ρ·V, avec ρ = 1000 kg·m⁻³ pour l’eau. L’énoncé ne la donne pas. En revanche, le débit volumique (${tokens.Q.aff}) et la durée (${tokens.tdur.aff}) y figurent bien : V = Q × durée.` },
-        solution: { txt: 'm = ρ·Q·durée', val: 1000 * p.Q, u: 'kg' } };
-    },
-  },
   // ───────────────────────────── 3. Dosage d'un comprimé (chimie analytique)
   {
     id: 'aspirine', domaine: 'Chimie', titre: 'Dosage d’un comprimé d’aspirine', noms: ['Concentration de la solution', 'Masse d’acide dans le comprimé'],
@@ -2904,26 +2872,26 @@ export const ENONCES = [
   // ───────────────────────────── 7. Réservoir (statique des fluides)
   {
     id: 'reservoir', domaine: 'Transport des fluides', titre: 'Un réservoir d’eau', noms: ['Pression au fond', 'Masse d’eau contenue'],
-    gen: () => ({ rho: 1000, h: tire([2, 3, 4, 5]), D: tire([1, 2, 3]), Patm: tire([1010, 1013, 1020]) }),
+    gen: () => ({ rho: 1000, h: tire([2, 3, 4, 5]), D: tire([1, 2, 3]), Patm: tire([1010, 1013, 1020]), th: tire([10, 15, 20]) }),
     build: (p, q) => {
       const tokens = {
         rho: tok(`${nb(p.rho)} kg·m⁻³`, 'Masse volumique de l’eau', p.rho, 'kg·m⁻³'),
         h: tok(`${nb(p.h, 1)} m`, 'Hauteur d’eau', p.h, 'm'),
         D: tok(`${nb(p.D, 1)} m`, 'Diamètre du réservoir', p.D, 'm'),
         Patm: tok(`${p.Patm} hPa`, 'Pression atmosphérique', p.Patm * 100, 'Pa'),
+        th: tok(`${p.th} °C`, 'Température de l’eau', p.th, '°C'),
       };
-      const debut = ['Un réservoir cylindrique, ouvert à l’air libre, contient de l’eau au repos (de masse volumique ', T('rho'), ') sur une hauteur de ', T('h'),
-        '. Son diamètre est de ', T('D'), '. La pression atmosphérique vaut ', T('Patm'), '. '];
+      const debut = ['Un réservoir cylindrique, ouvert à l’air libre, contient de l’eau au repos à ', T('th'), ' (masse volumique ', T('rho'), ') sur ', T('h'), ' de hauteur. Son diamètre est de ', T('D'), ' ; la pression atmosphérique vaut ', T('Patm'), '. '];
       const S = Math.PI * p.D ** 2 / 4;
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la pression absolue au fond du réservoir ?'], utiles: ['rho', 'h', 'Patm'],
-        raisons: { D: 'La pression hydrostatique ne dépend que de la hauteur d’eau : le diamètre n’intervient pas.' },
+        raisons: { D: 'La pression hydrostatique ne dépend que de la hauteur d’eau : le diamètre n’intervient pas.', th: 'La température n’intervient que par la masse volumique, déjà donnée.' },
         cherche: { bonne: 'La pression absolue au fond du réservoir (en Pa)', faux: ['La force exercée par l’eau sur le fond (en N)', 'La masse d’eau contenue dans le réservoir (en kg)', 'La pression due uniquement au poids de l’eau, sans la pression atmosphérique (en Pa)'] },
         manque: { bonne: 'Il manque l’intensité de la pesanteur g', faux: ['Il manque la masse volumique de l’eau', 'Il ne manque que la viscosité de l’eau', 'Il ne manque aucune donnée pour ce calcul'],
           expl: `La relation fondamentale de l’hydrostatique, P = P_atm + ρ·g·h, fait intervenir g, que l’énoncé ne donne pas (g = 9,81 N·kg⁻¹ sur Terre). Contrairement à π, g n’est pas une constante mathématique : elle dépend de l’astre, donc l’énoncé doit la préciser. La masse volumique (${tokens.rho.aff}), la hauteur d’eau (${tokens.h.aff}) et la pression atmosphérique (${tokens.Patm.aff}) y figurent bien ; la viscosité n’intervient pas pour un fluide au repos.` },
         solution: { txt: 'P_fond − P_atm = ρ·g·h  (ΔP = ρ·g·Δz), donc P_fond = P_atm + ρ·g·h', val: p.Patm * 100 + p.rho * 9.81 * p.h, u: 'Pa' } };
       return { tokens, texte: [...debut, 'Quelle est la masse d’eau contenue dans le réservoir ?'], utiles: ['rho', 'h', 'D'],
-        derivees: [{ id: 'S', nom: 'Section S du réservoir', expr: 'S = frac(π·D²|4)', val: S, u: 'm²' }, { id: 'V', nom: 'Volume V d’eau', expr: 'V = S × h', val: S * p.h, u: 'm³' }],
-        raisons: { Patm: 'La pression atmosphérique ne change pas la masse d’eau contenue.' },
+        derivees: [],
+        raisons: { Patm: 'La pression atmosphérique ne change pas la masse d’eau contenue.', th: 'La température n’intervient que par la masse volumique, déjà donnée.' },
         cherche: { bonne: 'La masse m d’eau contenue dans le réservoir (en kg)', faux: ['La pression absolue au fond du réservoir (en Pa)', 'Le poids de l’eau (en N)', 'Le débit d’eau nécessaire pour remplir le réservoir (en m³·s⁻¹)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la masse volumique de l’eau', 'Il manque le diamètre du réservoir', 'Il ne manque que l’intensité de la pesanteur g'],
           expl: `Tout est dans l’énoncé : la masse volumique (${tokens.rho.aff}), la hauteur d’eau (${tokens.h.aff}) et le diamètre (${tokens.D.aff}) pour calculer le volume V = π·D²/4 × h (π est une constante mathématique). On cherche une masse, pas un poids : g n’intervient pas (m = ρ·V).` },
@@ -2945,24 +2913,23 @@ export const ENONCES = [
         Kp: tok(`${p.Kp} %·m⁻¹`, 'Gain proportionnel du régulateur', p.Kp, '%·m⁻¹'),
         Ti: tok(`${p.Ti} h`, 'Temps intégral (indiqué sur la fiche du régulateur)', p.Ti, 'h'),
       };
-      const debut = ['Un réservoir de section ', T('S'), ' est rempli par une pompe dont le débit est proportionnel à la commande Y (100 % ↔ ', T('Qmax'), '). Un soutirage constant de ', T('Qp'),
-        ' vide le réservoir.\n\nLe régulateur proportionnel calcule Y = K_p × (consigne − H), où H est le niveau du liquide dans le réservoir, sans commande de base (Y est limitée entre 0 et 100 %), avec K_p = ', T('Kp'), ' ; la consigne est de ', T('hc'), '.\n\nLa fiche du régulateur (réglable en PI) indique un temps intégral de ', T('Ti'), ', mais l’action intégrale est désactivée : le régulateur est utilisé en proportionnel seul.\n\nLe capteur de niveau et la pompe sont supposés parfaits (sans retard). On admet que le niveau finit par se stabiliser. '];
+      const debut = ['Un réservoir de section ', T('S'), ' est rempli par une pompe (100 % de commande ↔ ', T('Qmax'), ') et vidé par un soutirage constant de ', T('Qp'), '. Le régulateur P (temps intégral ', T('Ti'), ', action inutilisée) applique Y = K_p × (consigne − H), avec K_p = ', T('Kp'), ' et une consigne de ', T('hc'), '. '];
       const rS = 'La section règle la vitesse d’évolution du niveau, pas sa valeur en régime permanent.', rTi = 'Le régulateur est proportionnel seul : sa loi Y = K_p × (consigne − H) ne contient pas de temps intégral, ce réglage ne sert pas dans ce calcul.';
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'En régime permanent, quelle commande Y le régulateur doit-il envoyer à la pompe ?'], utiles: ['Qmax', 'Qp'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'En régime permanent, quelle commande Y envoie-t-il à la pompe ?'], utiles: ['Qmax', 'Qp'],
         raisons: { S: rS, hc: 'La consigne intervient dans le calcul de l’écart, pas dans la commande nécessaire pour compenser le soutirage.', Kp: 'Le gain relie la commande à l’écart de niveau, mais ne dit pas quelle commande est nécessaire.', Ti: rTi },
         cherche: { bonne: 'La commande Y envoyée à la pompe (en %)', faux: ['Le niveau de liquide en régime permanent (en m)', 'L’écart entre la consigne et le niveau (en m)', 'La durée de vidange du réservoir sans pompe (en h)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le débit maximal de la pompe', 'Il manque le débit de soutirage', 'Il ne manque que la masse volumique du liquide'],
           expl: `Tout est dans l’énoncé : le débit maximal de la pompe (${tokens.Qmax.aff} pour 100 %) et le débit de soutirage (${tokens.Qp.aff}). En régime permanent, le niveau est stable, donc le débit de la pompe est égal au soutirage : Y/100 × Q_max = Q_p. La masse volumique n’intervient pas : les deux débits sont déjà des débits volumiques.` },
         solution: { txt: 'Y = frac(Q_p|Q_max) × 100', val: Y, u: '%' } };
-      if (q === 1) return { tokens, texte: [...debut, 'Quel est l’écart statique, c’est-à-dire l’écart (consigne − niveau) qui subsiste en régime permanent ?'], utiles: ['Qmax', 'Qp', 'Kp'],
-        derivees: [{ id: 'Y', nom: 'Commande nécessaire', expr: 'Y = frac(Q_p|Q_max) × 100', val: Y, u: '%' }],
+      if (q === 1) return { tokens, texte: [...debut, 'Quel écart statique (consigne − niveau) subsiste en régime permanent ?'], utiles: ['Qmax', 'Qp', 'Kp'],
+        derivees: [],
         raisons: { S: rS, hc: 'L’écart ne dépend pas de la valeur de la consigne, seulement de la commande à fournir et du gain.', Ti: rTi },
         cherche: { bonne: 'L’écart statique entre la consigne et le niveau (en m)', faux: ['La commande Y (en %)', 'Le niveau de liquide (en m)', 'Le temps pour atteindre le régime permanent (en h)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le gain proportionnel du régulateur', 'Il manque le débit maximal de la pompe', 'Il ne manque que la hauteur du réservoir'],
           expl: `Tout est dans l’énoncé : le gain K_p (${tokens.Kp.aff}), ainsi que le débit maximal de la pompe (${tokens.Qmax.aff}) et le débit de soutirage (${tokens.Qp.aff}) qui donnent la commande Y. Le régulateur ne fournit Y que s’il y a un écart : écart = frac(Y|K_p). La hauteur du réservoir n’intervient pas.` },
         solution: { txt: 'écart = frac(Y|K_p)', val: e, u: 'm' } };
       return { tokens, texte: [...debut, 'Quel est le niveau du liquide en régime permanent ?'], utiles: ['Qmax', 'Qp', 'Kp', 'hc'],
-        derivees: [{ id: 'Y', nom: 'Commande nécessaire', expr: 'Y = frac(Q_p|Q_max) × 100', val: Y, u: '%' }, { id: 'e', nom: 'Écart statique', expr: 'écart = frac(Y|K_p)', val: e, u: 'm' }],
+        derivees: [],
         raisons: { S: rS, Ti: rTi },
         cherche: { bonne: 'Le niveau H en régime permanent (en m)', faux: ['L’écart statique (en m)', 'La commande Y (en %)', 'Le volume de liquide contenu dans le réservoir (en m³)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la consigne de niveau', 'Il manque le gain proportionnel du régulateur', 'Il ne manque que le débit de soutirage'],
@@ -2984,10 +2951,9 @@ export const ENONCES = [
         res: tok(`${nb(p.res, 1)} °C`, 'Résolution de l’afficheur', p.res, '°C'),
         m: tok(`${p.m} g`, 'Masse du capteur', p.m, 'g'),
       };
-      const debut = ['Un capteur de température se comporte comme un système du 1er ordre de constante de temps ', T('tau'), '. À l’instant initial, il est à ', T('T0'), ' et on le plonge dans un bain maintenu à ', T('Tf'),
-        '. L’afficheur a une résolution de ', T('res'), ' et le capteur a une masse de ', T('m'), '. '];
+      const debut = ['Un capteur de température, système du 1er ordre de constante de temps ', T('tau'), ', est à ', T('T0'), ' quand on le plonge dans un bain à ', T('Tf'), '. Sa masse est de ', T('m'), ' et la résolution de l’afficheur de ', T('res'), '. '];
       const rRes = 'La résolution de l’afficheur ne change pas la réponse du capteur : elle limite seulement le nombre de chiffres affichés, pas la température réelle.', rM = 'La masse est déjà prise en compte dans la constante de temps donnée.';
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le temps de réponse à 5 % du capteur, c’est-à-dire la durée au bout de laquelle il a atteint 95 % de la variation totale de température ?'], utiles: ['tau'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est son temps de réponse à 5 % (durée pour atteindre 95 % de la variation totale) ?'], utiles: ['tau'],
         raisons: { T0: 'Un temps de réponse à 5 % ne dépend pas des températures de départ et d’arrivée.', Tf: 'Un temps de réponse à 5 % ne dépend pas des températures de départ et d’arrivée.', res: rRes, m: rM },
         cherche: { bonne: 'Le temps de réponse à 5 % du capteur (en s)', faux: ['La température du capteur au bout d’une durée τ (en °C)', 'La fréquence de coupure du capteur (en Hz)', 'La durée pour atteindre 99 % de la variation (en s)'] },
         manque: null,
@@ -2995,7 +2961,7 @@ export const ENONCES = [
       tokens.t = tok(`${p.t} s`, 'Durée écoulée depuis l’immersion', p.t, 's');
       const f = 1 - Math.exp(-p.t / p.tau), dT = p.Tf - p.T0;
       return { tokens, texte: [...debut, 'Quelle est la température réelle du capteur ', T('t'), ' après l’immersion ?'], utiles: ['tau', 'T0', 'Tf', 't'],
-        derivees: [{ id: 'dT', nom: 'Écart total à parcourir', expr: 'ΔT = T_f − T_0', val: dT, u: '°C' }, { id: 'f', nom: 'Fraction de l’écart atteinte', expr: 'f = 1 − e^(−t/τ)', val: f, u: '' }],
+        derivees: [],
         raisons: { res: rRes, m: rM },
         cherche: { bonne: 'La température réelle du capteur à l’instant t (en °C)', faux: ['Le temps de réponse à 5 % (en s)', 'La vitesse de variation de la température à l’instant t (en °C·s⁻¹)', 'La durée pour atteindre 99 % de la variation (en s)'] },
         manque: null,
@@ -3151,8 +3117,7 @@ export const ENONCES = [
         U: tok(`${p.U} V`, 'Tension d’alimentation', p.U, 'V'),
         R: tok(`${p.R} Ω`, 'Résistance d’une bobine', p.R, 'Ω'),
       };
-      const debut = ['Un moteur pas à pas fait ', T('N'), '. Un programme allume les bobines pas après pas, en attendant ', T('D'), ' entre deux pas, et commande ', T('Np'),
-        ' au total. Le moteur est alimenté sous ', T('U'), ' et chaque bobine a une résistance de ', T('R'), '. On suppose que chaque instruction fait avancer le rotor d’un pas entier, sans pas manqué, et que le temps d’exécution des instructions est négligeable. '];
+      const debut = ['Un moteur pas à pas fait ', T('N'), '. Un programme commande ', T('Np'), ' en attendant ', T('D'), ' entre deux pas ; le moteur est alimenté sous ', T('U'), ' (résistance d’une bobine : ', T('R'), '). On suppose aucun pas manqué et un temps d’exécution négligeable. '];
       const rU = 'La tension d’alimentation fixe le couple disponible, pas l’angle ni la fréquence des pas.', rR = 'La résistance des bobines fixe le courant, pas l’angle ni la fréquence des pas.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De quel angle tourne le rotor à chaque pas ?'], utiles: ['N'],
         raisons: { D: 'Le délai fixe la vitesse, pas l’angle d’un pas.', Np: 'Le nombre de pas commandés dit combien de pas on fait, pas de quel angle chacun tourne.', U: rU, R: rR },
@@ -3167,7 +3132,7 @@ export const ENONCES = [
           expl: `Tout est dans l’énoncé : l’attente entre deux pas (${tokens.D.aff}). Un pas dure D millisecondes et 1 s = 1 000 ms : en 1 000 ms, on fait 1 000 / D pas. Le nombre de pas par tour (${tokens.N.aff}) est donné, mais il ne sert pas pour compter les pas par seconde.` },
         solution: { txt: 'f = 1 000 / D (D en ms)', val: f, u: 'pas/s' } };
       if (q === 2) return { tokens, texte: [...debut, 'Quelle est la vitesse de rotation du moteur, en tours par minute ?'], utiles: ['N', 'D'],
-        derivees: [{ id: 'f', nom: 'Fréquence des pas', expr: 'f = 1 000 / D', val: f, u: 'pas/s' }],
+        derivees: [],
         raisons: { Np: 'Le nombre total de pas ne change pas la vitesse, seulement la durée de la rotation.', U: 'La tension d’alimentation fixe le couple disponible, pas la vitesse de rotation : celle-ci dépend du rythme des pas.', R: 'La résistance des bobines fixe le courant, pas la vitesse de rotation : celle-ci dépend du rythme des pas.' },
         cherche: { bonne: 'La vitesse de rotation n (en tr/min)', faux: ['La fréquence des pas (en Hz)', 'Le nombre de tours effectués', 'L’angle tourné en un pas (en °)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le nombre de pas pour faire un tour complet', 'Il manque l’attente entre deux pas dans le programme', 'Il ne manque que le courant dans les bobines'],
@@ -3194,22 +3159,21 @@ export const ENONCES = [
         r2: tok(`${p.r2} cm`, 'Nouvelle distance boussole – aimant', p.r2, 'cm'),
         T: tok(`${p.T} °C`, 'Température de la salle', p.T, '°C'),
       };
-      const debut = ['Une boussole est placée à une distance r₁ = ', T('r1'), ' du centre d’un aimant droit, sur l’axe de cet aimant, orienté perpendiculairement à la direction du nord.\n\nSur l’axe d’un aimant droit, le champ de l’aimant est dirigé selon cet axe : il est donc perpendiculaire à la composante horizontale du champ de la Terre.\n\nÀ cet endroit, le champ de l’aimant vaut ',
-        T('Ba'), ' et la composante horizontale du champ de la Terre vaut ', T('BT'), '.\n\nOn néglige tout autre champ magnétique. La salle est à ', T('T'), '. On pourra éloigner la boussole à une distance r₂ = ', T('r2'), ' ; tant que la distance reste grande devant la taille de l’aimant, son champ décroît comme 1/r³. '];
+      const debut = ['Une boussole est à r₁ = ', T('r1'), ' d’un aimant droit, sur son axe, perpendiculaire au nord : le champ de l’aimant (', T('Ba'), ') est perpendiculaire à la composante horizontale du champ terrestre (', T('BT'), '). La salle est à ', T('T'), '. On éloigne la boussole à r₂ = ', T('r2'), ' (champ de l’aimant en 1/r³). '];
       const rT = 'La température n’intervient pas ici.';
       const rr1 = 'La distance est déjà contenue dans la valeur du champ de l’aimant donnée à cet endroit.', rr2 = 'Cette distance ne concerne pas cette question : le champ utilisé est celui donné à r₁.';
       const Bt = Math.hypot(p.BT, p.Ba);
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le champ magnétique total à l’endroit de la boussole (placée à r₁) ?'], utiles: ['BT', 'Ba'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le champ total à l’endroit de la boussole ?'], utiles: ['BT', 'Ba'],
         raisons: { r1: rr1, r2: rr2, T: rT },
         cherche: { bonne: 'L’intensité du champ magnétique total (en µT)', faux: ['L’angle de déviation de l’aiguille (en °)', 'Le champ de l’aimant à la distance r₂ (en µT)', 'Le champ total à la distance r₂ (en µT)'] },
         manque: null,
         solution: { txt: 'B = sqrt(B_T² + B_a²) (les deux champs sont perpendiculaires : côtés d’un triangle rectangle)', val: Bt, u: 'µT' } };
-      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'De quel angle l’aiguille de la boussole dévie-t-elle par rapport au nord ?'], utiles: ['BT', 'Ba'],
+      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'De quel angle l’aiguille dévie-t-elle par rapport au nord ?'], utiles: ['BT', 'Ba'],
         raisons: { r1: rr1, r2: rr2, T: rT },
         cherche: { bonne: 'L’angle de déviation α de l’aiguille (en °)', faux: ['L’intensité du champ total (en µT)', 'Le champ de l’aimant à la distance r₂ (en µT)', 'L’angle entre le champ de l’aimant et le champ de la Terre (en °)'] },
         manque: null,
         solution: { txt: 'α = arctan(frac(B_a|B_T)) (l’aiguille se place selon le champ total : tan α = frac(B_a|B_T))', val: Math.atan(p.Ba / p.BT) * 180 / Math.PI, u: '°' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quel est le champ de l’aimant lorsque la boussole est à la distance r₂ ?'], utiles: ['Ba', 'r1', 'r2'],
+      return { tokens, derivees: [], texte: [...debut, 'Quel est le champ de l’aimant à la distance r₂ ?'], utiles: ['Ba', 'r1', 'r2'],
         raisons: { BT: 'Le champ de la Terre ne dépend pas de la distance à l’aimant, et on cherche le champ de l’aimant seul.', T: rT },
         cherche: { bonne: 'Le champ magnétique de l’aimant à la distance r₂ (en µT)', faux: ['Le champ magnétique total à la distance r₂ (en µT)', 'La déviation de l’aiguille de la boussole à r₂ (en °)', 'La variation du champ de l’aimant entre r₁ et r₂ (en µT)'] },
         manque: null, solution: { txt: 'B₂ = B_a × (frac(r₁|r₂))³', val: p.Ba * (p.r1 / p.r2) ** 3, u: 'µT' } };
@@ -3710,7 +3674,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Transport des fluides : statique des fluides (capteur de pression, cuve d’huile)
   {
-    id: 'flu-statique', domaine: 'Transport des fluides', titre: 'Un capteur de pression au fond d’une cuve d’huile', noms: ['Hauteur d’huile dans la cuve', 'Force sur la trappe de vidange', 'Baisse de pression pendant la vidange'],
+    id: 'flu-statique', domaine: 'Transport des fluides', titre: 'Un capteur de pression au fond d’une cuve d’huile', noms: ['Hauteur d’huile dans la cuve', 'Force sur la trappe de vidange'],
     schema: (p, b, q) => ({ type: 'cuveHuile', hInconnue: q === 0, P: b.tokens.P.aff, rho: b.tokens.rho.aff, d: b.tokens.d ? b.tokens.d.aff : null }),
     gen: () => ({ rho: tire([910, 915, 920, 925]), g: 9.81, P: tire([0.20, 0.25, 0.30, 0.35, 0.40, 0.45]), th: tire([15, 20, 25]), Vc: tire([10, 15, 20, 30]),
       Patm: tire([1005, 1013, 1020]), d: tire([100, 150, 200, 250]), dh: tire([0.5, 0.8, 1.0, 1.2, 1.5]) }),
@@ -3723,35 +3687,27 @@ export const ENONCES = [
         Vc: tok(`${p.Vc} m³`, 'Volume total de la cuve', p.Vc, 'm³'),
         Patm: tok(`${p.Patm} hPa`, 'Pression atmosphérique', p.Patm * 100, 'Pa'),
       };
-      const debut = ['Une cuve cylindrique, ouverte à l’air libre et de volume total ', T('Vc'), ', contient une huile végétale au repos, de masse volumique ', T('rho'), ' à ', T('th'),
-        ' (supposée uniforme dans toute l’huile).\n\nUn capteur de pression relative (il mesure l’écart avec la pression atmosphérique, qui vaut ', T('Patm'), ' ce jour-là) est fixé au fond de la cuve et indique ', T('P'),
-        '. L’intensité de la pesanteur vaut ', T('g'), '. '];
+      const debut = ['Une cuve ouverte de ', T('Vc'), ' contient une huile au repos de masse volumique ', T('rho'), ' à ', T('th'), '. Un capteur de pression relative au fond (pression atmosphérique ', T('Patm'), ') indique ', T('P'), ' ; g = ', T('g'), '. '];
       const rTh = 'La température intervient seulement par la valeur de la masse volumique, qui est déjà donnée pour cette température.';
       const rVc = 'Le volume total de la cuve ne donne pas la hauteur d’huile : il faudrait aussi connaître la section de la cuve, et elle n’est pas nécessaire ici.';
       const rPatm = 'Le capteur indique une pression relative : la pression atmosphérique est déjà retranchée, elle n’intervient donc pas.';
       const rRhoG = 'La pression est déjà donnée : ρ et g serviraient à la calculer à partir d’une hauteur, ce qui n’est pas demandé.';
       const Prel = p.P * 1e5;
       if (q === 0) return { tokens, texte: [...debut, 'Quelle est la hauteur d’huile au-dessus du capteur ?'], utiles: ['rho', 'g', 'P'],
-        derivees: [{ id: 'Pa', nom: 'Pression relative en pascals', expr: 'P_rel = P(en bar) × 10⁵   (1 bar = 10⁵ Pa)', val: Prel, u: 'Pa' }],
+        derivees: [],
         raisons: { th: rTh, Vc: rVc, Patm: rPatm },
         cherche: { bonne: 'La hauteur h d’huile au-dessus du capteur (en m)', faux: ['La pression absolue au fond de la cuve (en Pa)', 'Le volume d’huile contenu dans la cuve (en m³)', 'La masse d’huile contenue dans la cuve (en kg)'] },
         manque: null, solution: { txt: 'h = frac(P_rel|ρ·g), avec P_rel en pascals', val: Prel / (p.rho * p.g), u: 'm' } };
       if (q === 1) {
         tokens.d = tok(`${p.d} mm`, 'Diamètre de la trappe de vidange', p.d / 1000, 'm');
-        return { tokens, texte: [...debut, 'Une trappe de vidange horizontale, de forme circulaire et de diamètre ', T('d'), ', est située au fond de la cuve, à la hauteur du capteur ; sous la trappe, l’air est à la pression atmosphérique. Le poids de la trappe est négligé. Quelle est la valeur de la force pressante résultante qui s’exerce sur la trappe ?'],
+        return { tokens, texte: [...debut, 'Une trappe de vidange circulaire de diamètre ', T('d'), ' est au fond (air libre dessous, poids négligé). Quelle force pressante s’exerce sur elle ?'],
           utiles: ['P', 'd'],
-          derivees: [{ id: 'Pa', nom: 'Pression relative en pascals', expr: 'P_rel = P(en bar) × 10⁵   (1 bar = 10⁵ Pa)', val: Prel, u: 'Pa' }, { id: 'S', nom: 'Section S de la trappe', expr: 'S = frac(π·d²|4)', val: Math.PI * (p.d / 1000) ** 2 / 4, u: 'm²' }],
+          derivees: [],
           raisons: { rho: rRhoG, g: rRhoG, th: rTh, Vc: 'Le volume de la cuve ne donne pas la force sur la trappe : celle-ci ne dépend que de la pression au fond et de la surface de la trappe.',
             Patm: 'La pression atmosphérique s’exerce aussi sous la trappe : elle se compense, et le capteur la retranche déjà. Seule la pression relative compte.' },
           cherche: { bonne: 'La force pressante résultante F sur la trappe (en N)', faux: ['La pression relative exercée sur la trappe (en Pa)', 'Le poids de l’huile contenue dans la cuve (en N)', 'La force pressante exercée par la seule atmosphère sur la trappe (en N)'] },
           manque: null, solution: { txt: 'F = P_rel × S, avec S = frac(π·d²|4)', val: Prel * Math.PI * (p.d / 1000) ** 2 / 4, u: 'N' } };
       }
-      tokens.dh = tok(`${nb(p.dh, 1)} m`, 'Baisse du niveau d’huile', p.dh, 'm');
-      return { tokens, texte: [...debut, 'Pendant la vidange, le niveau d’huile baisse de ', T('dh'), ' (la masse volumique de l’huile ne change pas). De combien diminue la pression indiquée par le capteur ?'],
-        utiles: ['rho', 'g', 'dh'], derivees: [],
-        raisons: { P: 'La valeur de la pression lue au départ ne sert pas : on cherche une variation, qui ne dépend que de la variation de hauteur.', th: rTh, Vc: 'Le volume total de la cuve n’intervient pas dans la variation de pression due à une variation de hauteur.', Patm: rPatm },
-        cherche: { bonne: 'La diminution ΔP de la pression indiquée par le capteur (en mbar)', faux: ['La nouvelle pression relative indiquée par le capteur (en mbar)', 'La masse d’huile évacuée pendant la vidange (en kg)', 'Le volume d’huile évacué pendant la vidange (en m³)'] },
-        manque: null, solution: { txt: 'ΔP = ρ·g·Δh (en pascals ; 1 mbar = 100 Pa)', val: p.rho * p.g * p.dh / 100, u: 'mbar' } };
     },
   },
   // ───────────────────────────── Transport des fluides : débits massique et volumique (fût sur une balance)
@@ -3771,26 +3727,23 @@ export const ENONCES = [
         dt: tok(`${p.dt} min`, 'Durée de remplissage', p.dt * 60, 's'),
         mt: tok(`${nb(p.mt, 1)} kg`, 'Masse indiquée par la balance en fin de remplissage (fût compris)', p.mt, 'kg'),
       };
-      const debut = ['Pour contrôler le débit d’une pompe doseuse (moteur de puissance ', T('Pm'), '), un opérateur la fait remplir un fût posé sur une balance de portée maximale ', T('Bmax'),
-        '. Le fût vide a été pesé : ', T('mv'), '. Le liquide pompé est une saumure (solution aqueuse de chlorure de sodium) à ', T('th'),
-        '. L’opérateur déclenche le chronomètre au démarrage de la pompe et l’arrête au bout de ', T('dt'), ' : la balance indique alors ', T('mt'), ', fût compris. On suppose le débit constant pendant le remplissage. '];
+      const debut = ['Pour contrôler une pompe doseuse (moteur de ', T('Pm'), '), on la fait remplir pendant ', T('dt'), ' un fût vide de ', T('mv'), ' posé sur une balance de portée ', T('Bmax'), ' ; la balance indique alors ', T('mt'), ' (fût compris). Le liquide est une saumure à ', T('th'), '. Le débit est supposé constant. '];
       const rB = 'La portée maximale indique seulement jusqu’à quelle masse la balance peut mesurer : ce n’est pas une mesure du liquide.';
       const rPm = 'La puissance du moteur ne donne pas la quantité de liquide débitée : ici, le débit se déduit directement de la pesée et du chronomètre.';
       const rTh = 'La température n’intervient pas dans un rapport entre masses, volumes et durées déjà mesurés.';
       const mnet = Math.round((p.mt - p.mv) * 10) / 10, Qm = mnet / (p.dt * 60);
-      const dM = { id: 'm', nom: 'Masse m de saumure recueillie', expr: 'm = m_balance − m_fût', val: mnet, u: 'kg' };
-      if (q === 0) return { tokens, derivees: [dM], texte: [...debut, 'Quel est le débit massique de la pompe ?'], utiles: ['mv', 'mt', 'dt'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le débit massique de la pompe ?'], utiles: ['mv', 'mt', 'dt'],
         raisons: { Pm: rPm, Bmax: rB, th: rTh },
         cherche: { bonne: 'Le débit massique q_m de la pompe (en kg·s⁻¹)', faux: ['Le débit volumique de la pompe (en m³·h⁻¹)', 'La masse de saumure recueillie (en kg)', 'La masse volumique de la saumure (en kg·m⁻³)'] },
         manque: null, solution: { txt: 'q_m = (m_balance − m_fût) / Δt', val: Qm, u: 'kg·s⁻¹' } };
       if (q === 1) {
         tokens.V = tok(`${p.V} L`, 'Volume de saumure lu sur le fût gradué', p.V / 1000, 'm³');
-        return { tokens, derivees: [dM], texte: [...debut, 'Le niveau de la saumure dans le fût se trouve alors au repère ', T('V'), '. Quelle est la masse volumique de la saumure ?'], utiles: ['mv', 'mt', 'V'],
+        return { tokens, derivees: [], texte: [...debut, 'Le niveau est au repère ', T('V'), '. Quelle est la masse volumique de la saumure ?'], utiles: ['mv', 'mt', 'V'],
           raisons: { Pm: 'La puissance du moteur ne renseigne ni sur la masse ni sur le volume de liquide recueilli : la masse volumique se déduit de la pesée et du volume lu sur le fût.', Bmax: rB, th: rTh, dt: 'La durée de remplissage donne un débit, pas la masse volumique, qui ne relie que la masse et le volume du liquide recueilli.' },
           cherche: { bonne: 'La masse volumique ρ de la saumure (en kg·m⁻³)', faux: ['Le débit massique de la pompe (en kg·s⁻¹)', 'La masse de saumure recueillie (en kg)', 'Le volume massique de la saumure (en m³·kg⁻¹)'] },
           manque: null, solution: { txt: 'ρ = m / V, avec m = m_balance − m_fût', val: p.rho, u: 'kg·m⁻³' } };
       }
-      return { tokens, derivees: [dM, { id: 'qm', nom: 'Débit massique de la pompe', expr: 'q_m = m / Δt', val: Qm, u: 'kg·s⁻¹' }],
+      return { tokens, derivees: [],
         texte: [...debut, 'Quel est le débit volumique de la pompe ?'], utiles: ['mv', 'mt', 'dt'],
         raisons: { Pm: rPm, Bmax: rB, th: 'La température ne permettrait de lire la masse volumique d’une saumure dans une table qu’avec sa concentration, qui n’est pas donnée : elle ne remplace pas la donnée manquante.' },
         cherche: { bonne: 'Le débit volumique q_V de la pompe (en m³·h⁻¹)', faux: ['Le débit massique de la pompe (en kg·s⁻¹)', 'La masse volumique de la saumure (en kg·m⁻³)', 'Le volume de saumure recueilli (en m³)'] },
@@ -3817,26 +3770,22 @@ export const ENONCES = [
         v1: tok(`${nb(p.v1, 1)} m·s⁻¹`, 'Vitesse moyenne de l’eau dans la conduite amont', p.v1, 'm·s⁻¹'),
         D2: tok(`${p.D2} mm`, 'Diamètre intérieur de la conduite étroite', p.D2 / 1000, 'm'),
       };
-      const debut = ['De l’eau, à ', T('th'), ', circule en régime permanent dans une conduite cylindrique pleine, de diamètre intérieur ', T('D1'), ' et de longueur ', T('L'), '. Sa pression y vaut ', T('P1'),
-        ' et sa vitesse moyenne ', T('v1'), '. La conduite se raccorde ensuite, par un convergent, à une conduite plus étroite de diamètre intérieur ', T('D2'),
-        '. L’eau est considérée comme incompressible et sa vitesse comme uniforme sur chaque section. '];
+      const debut = ['De l’eau à ', T('th'), ' circule en régime permanent dans une conduite pleine de diamètre ', T('D1'), ' et de longueur ', T('L'), ' (pression ', T('P1'), ', vitesse moyenne ', T('v1'), '), puis dans un convergent vers une conduite de diamètre ', T('D2'), '. Elle est incompressible. '];
       const S1 = Math.PI * (p.D1 / 1000) ** 2 / 4, S2 = Math.PI * (p.D2 / 1000) ** 2 / 4, Q = p.v1 * S1;
       const rP = 'Pour un liquide incompressible en régime permanent, la conservation du débit ne fait pas intervenir la pression (celle-ci intervient dans le bilan d’énergie de Bernoulli).';
       const rL = 'La longueur de la conduite joue sur les pertes de charge, pas sur le lien entre débit, section et vitesse.';
       const rTh = 'La température n’intervient pas ici : l’eau est supposée incompressible, sa masse volumique est constante.';
-      const dS1 = { id: 'S1', nom: 'Section S₁ de la conduite amont', expr: 'S₁ = frac(π·D₁²|4)', val: S1, u: 'm²' };
-      const dS2 = { id: 'S2', nom: 'Section S₂ de la conduite étroite', expr: 'S₂ = frac(π·D₂²|4)', val: S2, u: 'm²' };
-      if (q === 0) return { tokens, derivees: [dS1], texte: [...debut, 'Quel est le débit volumique de l’eau dans la conduite ?'], utiles: ['D1', 'v1'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le débit volumique de l’eau dans la conduite ?'], utiles: ['D1', 'v1'],
         raisons: { th: rTh, L: rL, P1: rP, D2: 'Le diamètre de la conduite plus étroite sert à calculer la vitesse dans cette partie, pas le débit, qui est le même dans toute la conduite.' },
         cherche: { bonne: 'Le débit volumique Q_V de l’eau (en m³·h⁻¹)', faux: ['La vitesse moyenne de l’eau dans la conduite étroite (en m·s⁻¹)', 'Le débit massique de l’eau (en kg·s⁻¹)', 'La section de la conduite amont (en m²)'] },
         manque: null, solution: { txt: 'Q_V = v₁ × S₁', val: Q * 3600, u: 'm³·h⁻¹' } };
-      if (q === 1) return { tokens, derivees: [dS1, dS2], texte: [...debut, 'Quelle est la vitesse moyenne de l’eau dans la conduite étroite ?'], utiles: ['D1', 'v1', 'D2'],
+      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quelle est la vitesse moyenne de l’eau dans la conduite étroite ?'], utiles: ['D1', 'v1', 'D2'],
         raisons: { th: rTh, L: rL, P1: rP },
         cherche: { bonne: 'La vitesse moyenne v₂ de l’eau dans la conduite étroite (en m·s⁻¹)', faux: ['Le débit volumique de l’eau dans la conduite étroite (en m³·h⁻¹)', 'La pression de l’eau dans la conduite étroite (en bar)', 'Le rapport S₁/S₂ des sections (sans unité)'] },
         manque: null, solution: { txt: 'Q_V = v₁·S₁ = v₂·S₂, donc v₂ = frac(v₁·S₁|S₂)', val: p.v1 * S1 / S2, u: 'm·s⁻¹' } };
       tokens.Vr = tok(`${p.Vr} m³`, 'Volume du bassin à remplir', p.Vr, 'm³');
-      return { tokens, derivees: [dS1, { id: 'Q', nom: 'Débit volumique de l’eau', expr: 'Q_V = v₁ × S₁', val: Q, u: 'm³·s⁻¹' }],
-        texte: [...debut, 'Toute cette eau est envoyée dans un bassin vide de volume ', T('Vr'), '. Quelle est la durée nécessaire pour le remplir ?'], utiles: ['D1', 'v1', 'Vr'],
+      return { tokens, derivees: [],
+        texte: [...debut, 'Toute cette eau remplit un bassin vide de ', T('Vr'), '. Quelle durée faut-il ?'], utiles: ['D1', 'v1', 'Vr'],
         raisons: { th: rTh, L: rL, P1: rP, D2: 'Le diamètre de la conduite plus étroite n’intervient pas : le débit est le même dans les deux conduites, on le calcule avec la conduite dont on connaît la vitesse.' },
         cherche: { bonne: 'La durée de remplissage du bassin (en h)', faux: ['Le débit volumique de l’eau (en m³·h⁻¹)', 'La masse d’eau contenue dans le bassin plein (en kg)', 'La vitesse moyenne de l’eau dans la conduite étroite (en m·s⁻¹)'] },
         manque: null, solution: { txt: 't = frac(V_bassin|Q_V), avec Q_V = v₁ × S₁', val: p.Vr / Q / 3600, u: 'h' } };
@@ -3849,39 +3798,34 @@ export const ENONCES = [
     gen: () => {
       const rho = 1000, g = 9.81, dz = tire([15, 20, 25, 30, 40]), dp = tire([0.5, 0.8, 1.0, 1.5, 2.0]), Q = tire([20, 30, 40, 60]), eta0 = tire([0.5, 0.55, 0.6, 0.65, 0.7, 0.75]);
       const Ph = (rho * g * dz + dp * 1e5) * (Q / 3600);
-      return { rho, g, dz, dp, Q, Pel: Math.ceil(Ph / eta0 / 100) / 10, L: tire([50, 100, 200, 400]), th: tire([10, 15, 20]), Patm: tire([1005, 1013, 1020]) };
+      return { rho, g, dz, dp, Q, Pel: Math.ceil(Ph / eta0 / 100) / 10, L: tire([50, 100, 200, 400]), th: tire([10, 15, 20])};
     },
     build: (p, q) => {
       const tokens = {
         rho: tok(`${nb(p.rho)} kg·m⁻³`, 'Masse volumique de l’eau', p.rho, 'kg·m⁻³'),
         th: tok(`${p.th} °C`, 'Température de l’eau', p.th, '°C'),
         dz: tok(`${p.dz} m`, 'Dénivelé entre les deux surfaces libres', p.dz, 'm'),
-        Patm: tok(`${p.Patm} hPa`, 'Pression atmosphérique', p.Patm * 100, 'Pa'),
         L: tok(`${p.L} m`, 'Longueur de la conduite', p.L, 'm'),
         dp: tok(`${nb(p.dp, 1)} bar`, 'Perte de charge totale de la conduite (exprimée en pression)', p.dp * 1e5, 'Pa'),
         Q: tok(`${p.Q} m³·h⁻¹`, 'Débit volumique', p.Q / 3600, 'm³·s⁻¹'),
         Pel: tok(`${nb(p.Pel, 1)} kW`, 'Puissance électrique absorbée par le groupe motopompe', p.Pel * 1000, 'W'),
         g: tok(`${nb(p.g, 2)} N·kg⁻¹`, 'Intensité de la pesanteur', p.g, 'N·kg⁻¹'),
       };
-      const debut = ['Une pompe aspire de l’eau (masse volumique ', T('rho'), ', température ', T('th'), ') dans un bassin et la refoule dans un château d’eau dont la surface libre est ', T('dz'),
-        ' plus haut que celle du bassin.\n\nLes deux surfaces libres sont à l’air libre (pression atmosphérique ', T('Patm'), ') et l’eau y est pratiquement immobile.\n\nLes frottements dans la conduite, de longueur ', T('L'),
-        ', provoquent une perte de charge totale de ', T('dp'), ' pour le débit de ', T('Q'), ' choisi.\n\nLe groupe motopompe absorbe une puissance électrique de ', T('Pel'), '. On prendra g = ', T('g'), '. '];
+      const debut = ['Une pompe refoule de l’eau (', T('rho'), ', à ', T('th'), ') vers un château d’eau dont la surface libre est ', T('dz'), ' au-dessus de celle du bassin. La conduite, de longueur ', T('L'), ', provoque une perte de charge de ', T('dp'), ' pour le débit ', T('Q'), '. Le groupe absorbe ', T('Pel'), ' (g = ', T('g'), '). '];
       const Pp = p.rho * p.g * p.dz + p.dp * 1e5, Ph = Pp * (p.Q / 3600);
       const rL = 'La longueur de la conduite explique l’origine des pertes de charge, mais celles-ci sont déjà données : elle n’intervient pas dans le calcul.';
       const rTh = 'La température n’intervient pas ici : seule compte la masse volumique de l’eau, qui est donnée.';
-      const rPatm = 'Les deux surfaces libres sont à la même pression atmosphérique : elle s’élimine dans le bilan d’énergie entre les deux surfaces.';
-      const dPp = { id: 'Pp', nom: 'Pression à fournir par la pompe', expr: 'frac(P_hyd|Q_V) = ρ·g·Δz + Δp_charges', val: Pp, u: 'Pa' };
-      if (q === 0) return { tokens, derivees: [dPp], texte: [...debut, 'Quelle pression la pompe doit-elle apporter à l’eau, pour la monter jusqu’au château d’eau et compenser les frottements ?'], utiles: ['rho', 'g', 'dz', 'dp'],
-        raisons: { th: rTh, Patm: rPatm, L: rL, Q: 'Le débit sert à calculer une puissance ; la perte de charge est déjà donnée pour ce débit.', Pel: 'La puissance électrique sert à calculer un rendement, pas la hauteur que doit fournir la pompe.' },
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle pression la pompe doit-elle apporter à l’eau ?'], utiles: ['rho', 'g', 'dz', 'dp'],
+        raisons: { th: rTh, L: rL, Q: 'Le débit sert à calculer une puissance ; la perte de charge est déjà donnée pour ce débit.', Pel: 'La puissance électrique sert à calculer un rendement, pas la hauteur que doit fournir la pompe.' },
         cherche: { bonne: 'La pression que la pompe doit apporter à l’eau, frac(P_hyd|Q_V) (en Pa)', faux: ['La pression due à la seule hauteur de refoulement ρ·g·Δz, sans la perte de charge (en Pa)', 'La puissance hydraulique communiquée à l’eau (en W)', 'Le débit volumique de la pompe (en m³·h⁻¹)'] },
         manque: null, solution: { txt: 'frac(P_hyd|Q_V) = ρ·g·Δz + Δp_charges  (Bernoulli entre les deux surfaces libres, avec la pompe)', val: Pp, u: 'Pa' } };
-      if (q === 1) return { tokens, derivees: [dPp], texte: [...debut, 'Quelle puissance hydraulique la pompe communique-t-elle à l’eau ?'], utiles: ['rho', 'g', 'dz', 'dp', 'Q'],
-        raisons: { th: rTh, Patm: rPatm, L: rL, Pel: 'La puissance électrique absorbée sert à calculer le rendement ; la puissance communiquée à l’eau se calcule sans elle.' },
+      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quelle puissance hydraulique la pompe communique-t-elle à l’eau ?'], utiles: ['rho', 'g', 'dz', 'dp', 'Q'],
+        raisons: { th: rTh, L: rL, Pel: 'La puissance électrique absorbée sert à calculer le rendement ; la puissance communiquée à l’eau se calcule sans elle.' },
         cherche: { bonne: 'La puissance hydraulique P_hyd communiquée à l’eau (en W)', faux: ['La puissance électrique absorbée par le groupe (en W)', 'La pression que la pompe doit apporter à l’eau (en Pa)', 'L’énergie communiquée à l’eau en une heure (en kWh)'] },
         manque: null, solution: { txt: 'P_hyd = (ρ·g·Δz + Δp_charges) × Q_V', val: Ph, u: 'W' } };
-      return { tokens, derivees: [dPp, { id: 'Ph', nom: 'Puissance hydraulique communiquée à l’eau', expr: 'P_hyd = frac(P_hyd|Q_V) × Q_V', val: Ph, u: 'W' }],
+      return { tokens, derivees: [],
         texte: [...debut, 'Quel est le rendement global du groupe motopompe ?'], utiles: ['rho', 'g', 'dz', 'dp', 'Q', 'Pel'],
-        raisons: { th: rTh, Patm: rPatm, L: rL },
+        raisons: { th: rTh, L: rL },
         cherche: { bonne: 'Le rendement global η du groupe motopompe (en %)', faux: ['La puissance hydraulique communiquée à l’eau (en W)', 'La puissance perdue dans le groupe motopompe (en W)', 'La pression que la pompe doit apporter à l’eau (en Pa)'] },
         manque: null, solution: { txt: 'η = frac(P_hyd|P_él) × 100, avec P_hyd = (ρ·g·Δz + Δp_charges) × Q_V', val: Ph / (p.Pel * 1000) * 100, u: '%' } };
     },
@@ -6021,7 +5965,6 @@ const SYMBOLES = {
   hydrodist: { mp: 'm_fleurs', Veau: 'V_eau', P: 'P', t: 'Δt', T: 'θ', mh: 'm_huile', rho: 'ρ', Vh: 'V_hydrolat' },
   'crist-evaporateur': { q1: 'q₁', w1: 'w₁', w2: 'w₂', S: 'S', Pv: 'P', th: 'θ', dur: 'Δt' },
   paroi: { an: '', L: 'L', h: 'h', e: 'e', lam: 'λ', Ti: 'T_int', Te: 'T_ext', prix: 'prix', dur: 'durée' },
-  conduite: { Pel: 'P_él', D: 'D', Lc: 'L', Q: 'Q_V', tdur: 'Δt' },
   aspirine: { mc: 'm_comprimé', M: 'M', Vf: 'V_f', VA: 'V_A', cB: 'c_B', pH: 'pH', VE: 'V_E' },
   can: { sens: 's', n: 'n', vmin: 'V_min', vmax: 'V_max', fe: 'f_e' },
   echangeur: { qc: 'q_m,chaud', Tce: 'T_ce', Tcs: 'T_cs', c: 'c', qf: 'q_m,froid', Tfe: 'T_fe' },
@@ -6111,3 +6054,4 @@ Object.assign(SYMBOLES, {
 ['Miroirs plan et sphérique concave', 'Le télescope de Newton', 'Résolution d’un télescope'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 
 ['Œil et loupe', 'Microscope', 'Lunette astronomique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Transport des fluides', 'Régulation', 'Contrôle des systèmes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
