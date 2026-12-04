@@ -8,56 +8,86 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const POR_ANA = [
-  { id: 'por-ana-modul', schema: { type: 'porSchema', type2: 'modul' }, domaine: DOM, titre: 'Ce que fait la modulation d’amplitude',
-    enonce: 'Dans une modulation d’amplitude, une porteuse sinusoïdale de haute fréquence est combinée à un message sonore de basse fréquence.', q: 'Que fait varier le message ?', options: [
-      V('l’amplitude de la porteuse, qui suit le message', 'L’enveloppe du signal modulé reproduit le message : l’amplitude de la porteuse varie à la fréquence du son.'),
-      F('la fréquence de la porteuse, qui augmente avec le son', 'Dans une modulation d’amplitude, c’est l’amplitude qui varie, non la fréquence (c’est la modulation de fréquence).'),
-      F('la phase du récepteur, qui se décale avec le temps', 'La phase du récepteur n’intervient pas : c’est le signal émis qui est modulé, à l’émission.'),
-      F('rien : le message est simplement ajouté à la porteuse', 'Une simple addition n’est pas une modulation : l’amplitude de la porteuse est multipliée par un facteur qui suit le message.'),
-    ] },
+  { id: 'por-ana-modul', schema: { type: 'porSchema', type2: 'modul' }, domaine: DOM, titre: 'Moduler avec un son deux fois plus aigu',
+    enonce: 'Une porteuse de fréquence 900 kHz est modulée en amplitude par un son de fréquence 1 kHz. On double la fréquence du son, sans changer son amplitude.', q: 'Que devient le signal modulé ?', options: [
+      V('la porteuse reste à 900 kHz ; son enveloppe oscille deux fois plus vite', 'L’amplitude de la porteuse suit le message : l’enveloppe varie à 2 kHz au lieu de 1 kHz.'),
+      F('la fréquence de la porteuse passe à 1 800 kHz', 'Erreur : croire que le message modifie la fréquence de la porteuse. Dans une modulation d’amplitude, qu’est-ce qui varie ?'),
+      F('la porteuse passe à 902 kHz, la fréquence du son s’ajoutant', 'Erreur : ajouter les deux fréquences. Le message ne décale pas la porteuse, il module son amplitude.'),
+      F('le signal modulé ne change pas, seule la porteuse transporte l’information', 'Erreur : oublier que l’information est dans la variation de l’enveloppe, donc dans le message.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le message fait varier l’amplitude de la porteuse, dont la fréquence reste fixée par l’émetteur', 'L’enveloppe reproduit le message : si le message double de fréquence, l’enveloppe aussi.'),
+      F('le message se superpose à la porteuse et décale sa fréquence', 'Erreur : confondre modulation d’amplitude et modulation de fréquence.'),
+      F('la porteuse est supprimée dès qu’elle est modulée', 'Erreur : la porteuse subsiste, c’est elle qui transporte le signal jusqu’au récepteur.'),
+    ] } },
   { id: 'por-ana-accord', schema: { type: 'porSchema', type2: 'rlc' }, domaine: DOM, titre: 'Accorder un circuit un peu plus haut',
     enonce: 'Un circuit RLC série est accordé sur une station. On veut maintenant recevoir une station de fréquence plus élevée, en changeant seulement le condensateur variable.', q: 'Comment faut-il modifier la capacité C ?', options: [
-      F('l’augmenter : f₀ croît avec C', 'f₀ = frac(1|2π √(LC)) décroît quand C augmente.'),
-      F('la laisser telle quelle : seule L fixe la fréquence d’accord', 'C intervient autant que L dans f₀ : changer C déplace f₀.'),
-      F('la rendre nulle pour supprimer la contrainte d’accord', 'Avec C = 0, la formule n’a plus de sens : le circuit ne se comporte plus en filtre accordé.'),
-      V('la diminuer : f₀ croît quand C diminue', 'f₀ = frac(1|2π √(LC)) : plus C est petit, plus f₀ est grand.'),
-    ] },
+      F('l’augmenter : f₀ croît avec C', 'Erreur : croire que f₀ varie comme C. Que donne la formule de f₀ quand C augmente ?'),
+      F('la laisser telle quelle : seule L fixe la fréquence d’accord', 'Erreur : oublier que C intervient autant que L dans f₀.'),
+      F('la rendre nulle pour supprimer la contrainte d’accord', 'Erreur : avec C = 0, la formule n’a plus de sens ; le circuit n’est plus un filtre accordé.'),
+      V('la diminuer', 'f₀ = frac(1|2π √(LC)) : plus C est petit, plus f₀ est grand.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('f₀ est inversement proportionnelle à √(LC) : elle augmente quand C diminue', 'f₀ = frac(1|2π √(LC)).'),
+      F('f₀ est proportionnelle à C : pour monter en fréquence, il faut un C plus grand', 'Erreur : inverser le sens de la dépendance.'),
+      F('la fréquence d’accord est fixée par la résistance du circuit', 'Erreur : R fixe la largeur de bande, pas la fréquence d’accord.'),
+    ] } },
   { id: 'por-ana-bande', schema: { type: 'porSchema', type2: 'spectre' }, domaine: DOM, titre: 'Une bande passante plus étroite',
-    enonce: 'Un circuit accordé sur une station a une fréquence d’accord f₀ et un facteur de qualité Q. On remplace le résistor par un résistor de plus faible résistance, ce qui augmente Q sans changer f₀.', q: 'Que devient la bande passante Δf = f₀ / Q ?', options: [
-      F('elle s’élargit, car le circuit « laisse passer » plus de fréquences', 'Δf = frac(f₀|Q) : avec Q plus grand, la bande se resserre.'),
-      V('elle se resserre : les stations voisines sont mieux éliminées', 'Q plus grand donne Δf plus petit : le filtre est plus sélectif.'),
-      F('elle ne change pas, car f₀ n’a pas changé', 'Δf dépend de f₀ et de Q : si Q change, Δf change aussi.'),
-      F('elle se décale vers les hautes fréquences, comme f₀ le ferait', 'f₀ est inchangé : seule la largeur de la bande varie.'),
-    ] },
+    enonce: 'Un circuit accordé sur une station a une fréquence d’accord f₀ et un facteur de qualité Q. On remplace le résistor par un résistor de plus faible résistance, ce qui augmente Q sans changer f₀.', q: 'Que devient la bande passante Δf = frac(f₀|Q) ?', options: [
+      F('elle s’élargit, car le circuit « laisse passer » plus de fréquences', 'Erreur : relier la bande à la quantité de signal reçue. Que devient Δf quand Q augmente ?'),
+      V('elle se resserre', 'Q plus grand donne Δf plus petit : le filtre est plus sélectif.'),
+      F('elle ne change pas, car f₀ n’a pas changé', 'Erreur : oublier que Δf dépend aussi de Q.'),
+      F('elle se décale vers les hautes fréquences', 'Erreur : confondre largeur de la bande et position f₀, qui est inchangée.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Δf = frac(f₀|Q) : f₀ ne change pas et Q augmente, donc Δf diminue', 'Dénominateur plus grand, quotient plus petit.'),
+      F('une résistance plus faible dissipe moins, donc le circuit laisse passer plus de fréquences', 'Erreur : une dissipation plus faible rend la résonance plus aiguë, pas plus large.'),
+      F('la bande passante ne dépend que de f₀', 'Erreur : elle dépend aussi de Q.'),
+    ] } },
   { id: 'por-ana-voisine', schema: { type: 'porSchema', type2: 'spectre' }, domaine: DOM, titre: 'Station voisine et sélectivité',
-    enonce: 'Un récepteur accordé sur une station A capte aussi une station B dont la fréquence est proche. On souhaite mieux éliminer B tout en recevant A.', q: 'Quelle modification du circuit va dans ce sens ?', options: [
-      F('élargir la bande passante pour mieux recevoir A', 'Une bande plus large laisse passer davantage B : l’élimination est moins bonne.'),
-      F('éloigner f₀ de A pour qu’il soit moins sensible à B', 'Il faut rester accordé sur A : décaler f₀ affaiblirait A.'),
-      V('augmenter Q, pour resserrer la bande autour de A', 'Un Q plus grand rend le filtre plus sélectif : B, hors de la bande, est plus atténuée.'),
-      F('diminuer Q, car un filtre peu sélectif élimine mieux', 'C’est l’inverse : un filtre peu sélectif (Q petit) laisse passer plus de fréquences voisines.'),
-    ] },
+    enonce: 'Un récepteur accordé sur une station A capte aussi une station B dont la fréquence est proche. On veut mieux éliminer B tout en recevant A, en changeant seulement le facteur de qualité Q du circuit.', q: 'Quelle modification de Q va dans ce sens ?', options: [
+      F('diminuer Q, car un filtre peu sélectif élimine mieux', 'Erreur : confondre peu sélectif et plus sélectif. Que devient la bande quand Q diminue ?'),
+      F('ne pas toucher à Q : seule f₀ compte pour éliminer B', 'Erreur : oublier que Q fixe la largeur de la bande autour de f₀.'),
+      V('augmenter Q', 'Un Q plus grand resserre la bande autour de A : B, hors de la bande, est plus atténuée.'),
+      F('diminuer Q pour élargir la bande et mieux recevoir A', 'Erreur : une bande plus large laisse aussi passer davantage B.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un Q plus grand resserre la bande passante autour de f₀', 'Δf = frac(f₀|Q) diminue : B, en dehors de la bande, est plus atténuée.'),
+      F('un Q plus grand déplace la fréquence d’accord, loin de B', 'Erreur : Q ne modifie pas f₀.'),
+      F('un Q plus grand amplifie la station A et supprime B', 'Erreur : Q ne supprime rien ; il rend le filtre plus sélectif.'),
+    ] } },
 ];
 
 export const POR_VAL = [
   P({ id: 'por-val-accord', schema: { type: 'porSchema', type2: 'rlc' }, domaine: DOM, niveau: 2, titre: 'Une fréquence d’accord sans 2π', plausible: false,
-    enonce: 'Un élève calcule la fréquence d’accord d’un circuit avec L = 220 µH et C = 150 pF. Il écrit f₀ = 1 / √(LC) = 5,5 × 10⁶ Hz et conclut que le circuit reçoit des stations vers 5,5 MHz.',
-    reperes: [['Inductance', '220 µH'], ['Capacité', '150 pF'], ['Formule de l’élève', 'f₀ = 1 / √(LC)'], ['Résultat annoncé', '5,5 × 10⁶ Hz']],
-    ver: 'La formule de l’accord contient le facteur 2π : f₀ = 1 / (2π √(LC)) ≈ 8,8 × 10⁵ Hz, soit environ 876 kHz. Sans le 2π, on obtient une pulsation (en rad/s), non une fréquence.',
+    enonce: 'Un élève calcule la fréquence d’accord d’un circuit avec L = 220 µH et C = 150 pF. Il écrit f₀ = frac(1|√(LC)) = 5,5×10⁶ Hz et conclut que le circuit reçoit des stations vers 5,5 MHz.',
+    reperes: [['Bande des ondes moyennes (radio AM)', '≈ 0,5 à 1,6 MHz'], ['Ordre de grandeur de LC', '3×10⁻¹⁴ s²']],
+    estimation: { q: 'Quelle fréquence d’accord attend-on pour ce circuit ?', aide: 'Estimez √(LC) ≈ 2×10⁻⁷ s, puis la fréquence, sans oublier qu’une fréquence est une pulsation divisée par un facteur.', conclusion: 'La valeur annoncée (5,5 MHz) est plus de 6 fois supérieure à l’ordre de grandeur attendu (moins de 1 MHz) : elle n’est pas plausible.', options: [
+      V('un peu moins de 1 MHz (quelques centaines de kHz)', 'frac(1|2π × 2×10⁻⁷) ≈ 8×10⁵ Hz.'),
+      F('plusieurs MHz, vers 5 MHz', 'Cette valeur est celle de la pulsation propre en rad/s : il manque encore une division par 2π pour obtenir la fréquence.'),
+      F('de l’ordre de 10 kHz', 'Ce serait 80 fois trop petit : l’ordre de grandeur de LC donne des centaines de kHz.'),
+    ] },
+    ver: 'La formule de l’accord contient le facteur 2π : f₀ = frac(1|2π √(LC)) ≈ 8,8×10⁵ Hz, soit environ 876 kHz. Sans le 2π, on obtient une pulsation (en rad/s), non une fréquence.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
       F('il a utilisé des microhenrys au lieu de millihenrys', 'La conversion de µH en H est correcte : l’écart vient de la formule.'),
-      V('il a oublié le facteur 2π dans la formule', 'f₀ = 1 / (2π √(LC)) : sans 2π, 1 / √(LC) est la pulsation propre en rad/s.'),
+      V('il a oublié le facteur 2π dans la formule', 'Sans 2π, frac(1|√(LC)) est la pulsation propre en rad/s.'),
       F('il aurait dû utiliser la résistance R dans la formule', 'La fréquence d’accord ne dépend pas de R : R fixe seulement la largeur de bande (Q).'),
     ] }),
-  P({ id: 'por-val-bande', schema: { type: 'porSchema', type2: 'spectre' }, domaine: DOM, niveau: 2, titre: 'Un facteur de qualité trop élevé', plausible: false,
-    enonce: 'On veut recevoir une station d’amplitude modulée dont la porteuse est à 900 kHz et le message occupe jusqu’à 3,0 kHz (le signal occupe donc 6,0 kHz de largeur). Un élève choisit un circuit de facteur de qualité Q = 400, soit une bande passante de 2,3 kHz, « pour être très sélectif ».',
-    reperes: [['Porteuse', '900 kHz'], ['Largeur du signal modulé', '6,0 kHz'], ['Q choisi', '400'], ['Bande passante', '≈ 2,3 kHz']],
-    ver: 'La bande passante f₀ / Q doit être au moins égale à la largeur du signal (2 f_m = 6,0 kHz) : sinon les composantes extérieures du message sont atténuées et le son est déformé. Ici Q devrait être inférieur à 900 / 6,0 = 150.',
-    q2: 'Pourquoi ce choix est-il mauvais ?',
+  P({ id: 'por-val-bande', schema: { type: 'porSchema', type2: 'spectre' }, domaine: DOM, niveau: 2, titre: 'Un facteur de qualité adapté à une station', plausible: true,
+    enonce: 'On veut recevoir une station d’amplitude modulée dont la porteuse est à 900 kHz et dont le signal occupe 6,0 kHz de largeur (message jusqu’à 3,0 kHz). Un élève choisit un circuit de facteur de qualité Q = 100, soit une bande passante de 9,0 kHz, et juge ce choix adapté.',
+    reperes: [['Stations d’ondes moyennes voisines', 'espacées d’environ 9 à 10 kHz']],
+    estimation: { q: 'Quelle largeur de bande passante faut-il pour recevoir correctement cette station ?', aide: 'La bande doit laisser passer tout le signal sans en couper les bords, mais pas beaucoup plus, pour écarter les stations voisines.', conclusion: 'La bande annoncée (9,0 kHz) est légèrement supérieure à la largeur du signal (6,0 kHz) : le choix est plausible.', options: [
+      V('un peu plus large que le signal, de l’ordre de 6 à 10 kHz', 'Le signal passe en entier et les stations voisines sont atténuées.'),
+      F('très inférieure à 6 kHz, pour être le plus sélectif possible', 'Erreur : une bande trop étroite coupe les bords du signal et déforme le son.'),
+      F('de l’ordre de 900 kHz, comme la porteuse', 'Erreur : confondre largeur de bande et fréquence d’accord.'),
+    ] },
+    ver: 'Δf = frac(f₀|Q) = frac(900 kHz|100) = 9,0 kHz. C’est un peu plus que les 6,0 kHz du signal : le son n’est pas déformé et les stations voisines, à environ 9 kHz, sont atténuées.',
+    q2: 'Pourquoi ce choix est-il bon ?',
     options: [
-      V('la bande est plus étroite que le signal : le son se déforme', 'Δf = 2,3 kHz < 6,0 kHz : une partie du message est atténuée.'),
-      F('un Q élevé empêche d’accorder le circuit sur la porteuse choisie', 'Q n’empêche pas l’accord : f₀ ne dépend pas de Q.'),
-      F('un Q élevé amplifie davantage les stations voisines de la porteuse', 'Au contraire, un Q élevé élimine mieux les stations voisines : le problème est ailleurs.'),
+      V('la bande passante dépasse la largeur du signal sans être beaucoup plus large', 'Δf = 9,0 kHz pour un signal de 6,0 kHz.'),
+      F('un Q aussi élevé que possible est toujours préférable', 'Erreur : un Q trop élevé donnerait une bande plus étroite que le signal, donc un son déformé.'),
+      F('la bande passante n’a pas d’importance pour une station d’amplitude modulée', 'Erreur : une bande trop étroite coupe les composantes du message.'),
     ] }),
 ];
 
@@ -86,17 +116,17 @@ export const POR_SAPP = [
   },
   {
     id: 'por-sapp-bande', schema: () => ({ type: 'porSchema', type2: 'spectre' }), domaine: DOM, titre: 'Bande passante et rejet d’une station voisine', noms: ['Bande passante du circuit', 'Rapport des amplitudes à la voisine'],
-    gen: () => { const f0 = tire([810, 900, 1008, 1215]), Q = tire([50, 80, 100, 150]), ecart = tire([15, 20, 25, 30]), fm = tire([2.5, 3, 4]); const fb = f0 + ecart; return { f0, Q, ecart, fb, fm, df: f0 / Q, h: M.H(fb, f0, Q) }; },
+    gen: () => { const f0 = tire([810, 900, 1008, 1215]), Q = tire([50, 80, 100, 150]), ecart = tire([15, 20, 25, 30]), fm = tire([2.5, 3, 4]), Rc = tire([6, 10, 15]); const fb = f0 + ecart; return { f0, Q, ecart, fb, fm, Rc, df: f0 / Q, h: M.H(fb, f0, Q) }; },
     build: epure((p, q) => {
       const tokens = {
         f0: tok(`${p.f0} kHz`, 'Fréquence d’accord', p.f0, 'kHz'), Q: tok(`${p.Q}`, 'Facteur de qualité', p.Q, ''),
-        fb: tok(`${p.fb} kHz`, 'Fréquence de la station voisine', p.fb, 'kHz'), fm: tok(`${nbr(p.fm, 1)} kHz`, 'Fréquence maximale du message', p.fm, 'kHz'),
+        fb: tok(`${p.fb} kHz`, 'Fréquence de la station voisine', p.fb, 'kHz'), fm: tok(`${nbr(p.fm, 1)} kHz`, 'Fréquence maximale du message', p.fm, 'kHz'), Rc: tok(`${p.Rc} Ω`, 'Résistance du circuit', p.Rc, 'Ω'),
       };
       return q === 0
         ? { tokens, derivees: ['Δf = frac(f₀|Q)'], texte: ['Un circuit accordé sur ', T('f0'), ' a un facteur de qualité de ', T('Q'), '. Une station voisine émet à ', T('fb'), ' et le message de la station reçue va jusqu’à ', T('fm'), '. Quelle est la bande passante du circuit ?'], utiles: ['f0', 'Q'],
           raisons: { fb: 'La fréquence de la station voisine sert à son atténuation, pas à la bande passante.', fm: 'La fréquence du message sert à choisir Q, pas à calculer la bande passante.' }, cherche: { bonne: 'La bande passante du circuit', faux: ['La largeur du signal modulé', 'La fréquence d’accord', 'L’atténuation de la station voisine'] }, manque: null, solution: { txt: 'frac(f₀|Q)', val: p.df, u: 'kHz' } }
-        : { tokens, derivees: ['H = frac(1|√(1 + Q² (frac(f|f₀) − frac(f₀|f))²))'], texte: ['Un circuit accordé sur ', T('f0'), ' a un facteur de qualité de ', T('Q'), '. Une station voisine émet à ', T('fb'), ' et le message de la station reçue va jusqu’à ', T('fm'), '. Quel est le rapport entre l’amplitude de la voisine et celle de la station reçue, à la sortie ?'], utiles: ['f0', 'Q', 'fb'],
-          raisons: { fm: 'La fréquence du message n’intervient pas dans l’atténuation d’une fréquence donnée.' }, cherche: { bonne: 'Le rapport des amplitudes de la station voisine et de la station reçue', faux: ['La bande passante du circuit', 'La largeur du signal modulé', 'Le facteur de qualité nécessaire'] }, manque: null, solution: { txt: 'H(f)', val: p.h, u: '' } };
+        : { tokens, derivees: ['H = frac(1|√(1 + Q² (frac(f|f₀) − frac(f₀|f))²))'], texte: ['Un circuit accordé sur ', T('f0'), ' a un facteur de qualité de ', T('Q'), '. Une station voisine émet à ', T('fb'), ' et le message de la station reçue va jusqu’à ', T('fm'), '. Quel est le rapport entre l’amplitude de la voisine et celle de la station reçue, à la sortie ? Le résistor du circuit vaut ', T('Rc'), '.'], utiles: ['f0', 'Q', 'fb'],
+          raisons: { Rc: 'La résistance est déjà prise en compte dans le facteur de qualité Q, qui est donné.', fm: 'La fréquence du message n’intervient pas dans l’atténuation d’une fréquence donnée.' }, cherche: { bonne: 'Le rapport des amplitudes de la station voisine et de la station reçue', faux: ['La bande passante du circuit', 'La largeur du signal modulé', 'Le facteur de qualité nécessaire'] }, manque: null, solution: { txt: 'H(f)', val: p.h, u: '' } };
     }),
   },
 ];
