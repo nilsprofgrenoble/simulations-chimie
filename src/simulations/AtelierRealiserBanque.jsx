@@ -2775,7 +2775,7 @@ function genCaptCalcul() {
 function genBiotAlpha() {
   const A = tire([44, 50, 60]), Lc = tire([15, 20, 25, 30]), C = tire([0.04, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2]), L = Lc / 10, alpha = A * L * C, k = tire([0.5, 1.5, 2]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), a2 = alpha * k, C2 = C * k;
-  const intro = `Un énantiomère dextrogyre pur, de pouvoir rotatoire spécifique [α] = +${A}${NB}°·dm⁻¹·g⁻¹·mL, est dissous à la concentration C = ${g(C)}${NB}g/mL. La solution est placée dans une cuve de longueur ${Lc}${NB}cm.`;
+  const intro = `Un technicien contrôle une solution au polarimètre. Un énantiomère dextrogyre pur, de pouvoir rotatoire spécifique [α] = +${A}${NB}°·dm⁻¹·g⁻¹·mL, est dissous à la concentration C = ${g(C)}${NB}g/mL. La solution est placée dans une cuve de longueur ${Lc}${NB}cm.`;
   const q1 = { id: 'b0', type: 'num', q: <>Quel est le <b>pouvoir rotatoire α</b> mesuré, en ° ?</>, unite: '°', vrai: alpha, tolRel: 0.03, csMin: 2,
     aide: 'Loi de Biot : α = [α] × L × C, avec L en décimètres (1 dm = 10 cm) et C en g/mL.',
     pieges: [[alpha * 10, 'Vous avez utilisé L en centimètres : la loi de Biot demande des décimètres (1 dm = 10 cm).'], [A * C, 'Vous avez oublié la longueur L de la cuve : α = [α] × L × C.']],
@@ -2795,7 +2795,7 @@ function genBiotEE() {
   const A = tire([44, 50, 60]), L = tire([1, 2]), C = tire([0.1, 0.2]), apur = A * L * C, ee = tire([20, 40, 50, 60, 80]), s = tire([1, -1]);
   const sg = s > 0 ? '(+)' : '(−)', autre = s > 0 ? '(−)' : '(+)', maj = (100 + ee) / 2, mino = (100 - ee) / 2;
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), g0 = v => FM.nbf(v, 0), sgn = v => (v > 0 ? '+' : '−') + g(Math.abs(v));
-  const intro = `Un mélange des deux énantiomères d’un composé chiral (pouvoir rotatoire spécifique ±${A}${NB}°·dm⁻¹·g⁻¹·mL pour chacun des énantiomères purs) contient ${g0(maj)}${NB}% de l’énantiomère ${sg} et ${g0(mino)}${NB}% de l’énantiomère ${autre}. Il est placé dans une cuve de ${L * 10}${NB}cm, à la concentration totale C = ${g1(C)}${NB}g/mL.`;
+  const intro = `Un laboratoire de synthèse contrôle la pureté d’un produit au polarimètre. Un mélange des deux énantiomères d’un composé chiral (pouvoir rotatoire spécifique ±${A}${NB}°·dm⁻¹·g⁻¹·mL pour chacun des énantiomères purs) contient ${g0(maj)}${NB}% de l’énantiomère ${sg} et ${g0(mino)}${NB}% de l’énantiomère ${autre}. Il est placé dans une cuve de ${L * 10}${NB}cm, à la concentration totale C = ${g1(C)}${NB}g/mL.`;
   const q1 = { id: 'e0', type: 'num', q: <>Quel est l’<b>excès énantiomérique</b> du mélange, en % ?</>, unite: '%', vrai: ee, tolRel: 0.03, csMin: 2,
     aide: 'e.e. = frac(∣n₊ − n₋∣|n₊ + n₋) × 100.',
     pieges: [[maj, 'Vous avez donné la proportion de l’énantiomère majoritaire. L’excès est la différence entre les deux proportions.'], [ee / 100, 'Votre valeur est une fraction : multipliez par 100 pour l’exprimer en %.']],
@@ -2845,7 +2845,7 @@ function genMesoHybride() {
     { nom: 'le cation allyle CH₂CHCH₂⁺', skel: 'trois atomes de carbone : une liaison double entre deux carbones, une liaison simple avec le troisième qui porte la charge +', nO: 2, nF: 2, ordre: 1.5, qA: 0.5, at: 'un des carbones terminaux' },
   ];
   const s = tire(ESP), g = v => FM.nbf(v, 2), sgn = v => (v > 0 ? '+' : '−') + g(Math.abs(v));
-  const intro = `On étudie ${s.nom}. Dans chaque écriture de Lewis : ${s.skel}. La double liaison peut se placer à ${s.nF} endroits équivalents.`;
+  const intro = `Pour juger si une écriture de Lewis est acceptable, un chimiste en vérifie l’octet et les charges. On étudie ${s.nom}. Dans chaque écriture de Lewis : ${s.skel}. La double liaison peut se placer à ${s.nF} endroits équivalents.`;
   const q1 = { id: 'h0', type: 'num', q: <>Combien de <b>formes mésomères équivalentes</b> peut-on écrire ?</>, unite: '', vrai: s.nF, tolRel: 0.03, csMin: 1,
     aide: 'Comptez les positions possibles de la double liaison (ou de la charge) sans déplacer d’atome.',
     pieges: [[s.nF === 2 ? 3 : 2, 'Comptez toutes les positions équivalentes de la double liaison.']],
@@ -2869,7 +2869,7 @@ function genStaElectrons() {
   ];
   const c = tire(CAS), elec = 2 * c.nl + 2 * c.lp + c.ec, grp = c.nl + c.lp, qf = 4 - 2 * c.lp - c.ec - c.nl;
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  const intro = `On étudie ${c.desc}.`;
+  const intro = `Pour prévoir la géométrie et la stabilité d’un intermédiaire réactionnel, un chimiste compte les électrons autour de son carbone. On étudie ${c.desc}.`;
   const q1 = { id: 's0', type: 'num', q: <>Combien d’<b>électrons</b> entourent le carbone (liaisons, doublet non liant et électron célibataire compris) ?</>, unite: '', vrai: elec, tolRel: 0.03, csMin: 1,
     aide: 'Chaque liaison compte pour 2 électrons autour du carbone, chaque doublet non liant pour 2, chaque électron célibataire pour 1.',
     pieges: [[2 * c.nl, 'Vous n’avez compté que les électrons des liaisons.'], [elec + 2, 'Vous avez compté un doublet ou un électron de trop.']].filter(pg => pg[0] !== elec && pg[0] > 0),
@@ -2891,7 +2891,7 @@ function genStaDonneurs() {
   do { a = tire([0, 1, 2, 3]); b = tire([0, 1, 2, 3]); } while (a + b > 3 || a === b);
   const h = 3 - a - b, att = tire(['Cl', 'C≡N']);
   const liste = [a ? `${a} groupe${a > 1 ? 's' : ''} CH₃ (donneur${a > 1 ? 's' : ''})` : null, b ? `${b} groupe${b > 1 ? 's' : ''} ${att} (attracteur${b > 1 ? 's' : ''})` : null, h ? `${h} atome${h > 1 ? 's' : ''} d’hydrogène` : null].filter(Boolean).join(', ');
-  const intro = `Le carbone central d’un intermédiaire est lié à ${liste}. On définit l’indice de stabilité d’un carbocation par : nombre de groupes donneurs − nombre de groupes attracteurs (un indice plus grand = plus stable).`;
+  const intro = `Pour prévoir quel intermédiaire se forme le plus facilement, un chimiste compare leur stabilité. Le carbone central d’un intermédiaire est lié à ${liste}. On définit l’indice de stabilité d’un carbocation par : nombre de groupes donneurs − nombre de groupes attracteurs (un indice plus grand = plus stable).`;
   const ic = a - b;
   const q1 = { id: 'd0', type: 'num', q: <>Quel est l’<b>indice de stabilité du carbocation</b> ? (avec son signe)</>, unite: '', vrai: ic, tolRel: 0.03, csMin: 1,
     aide: 'Indice = nombre de groupes donneurs (CH₃) − nombre de groupes attracteurs.',

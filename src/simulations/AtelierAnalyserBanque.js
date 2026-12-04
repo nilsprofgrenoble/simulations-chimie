@@ -7267,54 +7267,89 @@ export const PREVOIR = [
     ] },
   // ── Synthèse organique ──
   { id: 'est-exces-alcool-rendement', domaine: 'Synthèse organique', titre: 'Excès d’alcool dans une estérification',
-    ...presenter({ contexte: 'On réalise l’estérification de l’acide éthanoïque par le butan-1-ol, avec catalyseur, à l’équilibre. Avec des quantités de matière égales (0,26 mol de chaque), le rendement par rapport au réactif limitant est de 67 %. On recommence avec la même quantité d’acide mais 3 fois plus de moles d’alcool.', liste: [['Expérience 1', 'n(acide) = n(alcool) = 0,26 mol'], ['Expérience 2', 'n(acide) = 0,26 mol ; n(alcool) = 0,78 mol'], ['Constante d’équilibre', 'K = 4,0']] }), q: 'Dans l’expérience 2, à l’équilibre, le rendement par rapport à l’acide est…', options: [
+    ...presenter({ contexte: 'Estérification de l’acide éthanoïque par le butan-1-ol, avec catalyseur, à l’équilibre. Avec 0,26 mol de chaque réactif, le rendement vaut 67 %. On recommence avec la même quantité d’acide mais 3 fois plus d’alcool.', liste: [['Expérience 2', 'n(acide) = 0,26 mol ; n(alcool) = 0,78 mol'], ['Constante d’équilibre', 'K = 4,0']] }), q: 'Dans l’expérience 2, à l’équilibre, le rendement par rapport à l’acide est…', options: [
       V('plus élevé, voisin de 90 %', 'L’excès d’alcool déplace l’équilibre dans le sens direct : l’avancement à l’équilibre est plus grand. En résolvant x² = 4(0,26 − x)(0,78 − x), on trouve x ≈ 0,235 mol, soit 90 % de 0,26 mol.'),
       F('inchangé, égal à 67 %, car la constante d’équilibre K n’a pas changé', 'K est inchangée, mais le rendement dépend aussi de la composition initiale : l’excès d’un réactif déplace l’équilibre dans le sens direct.'),
       F('égal à 100 %, car l’acide est le réactif limitant', 'La réaction reste limitée : même avec un excès d’alcool, il reste de l’acide à l’équilibre (environ 10 % ici).'),
       F('plus faible, car il y a plus de réactifs à transformer', 'Le rendement est ramené au réactif limitant, qui est transformé plus complètement quand l’autre réactif est en excès.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un excès de réactif déplace l’équilibre dans le sens direct', 'Le quotient de réaction initial est plus petit : l’avancement à l’équilibre augmente.'),
+      F('K a changé, donc le rendement change', 'K ne dépend que de la température : elle est inchangée.'),
+      F('l’alcool en excès est le réactif limitant', 'Le réactif limitant reste l’acide : c’est lui qui fixe l’avancement maximal.'),
+    ] } },
   { id: 'est-catalyseur-equilibre', domaine: 'Synthèse organique', titre: 'Avec ou sans catalyseur acide',
-    ...presenter({ contexte: 'On réalise deux synthèses de l’éthanoate de butyle à partir de mélanges identiques (acide éthanoïque et butan-1-ol en quantités égales), chauffés à la même température. L’une contient quelques gouttes d’acide sulfurique concentré, l’autre non. On attend assez longtemps pour que l’état final soit atteint dans chaque cas.', liste: [['Synthèse A', 'avec acide sulfurique (catalyseur)'], ['Synthèse B', 'sans catalyseur']] }), q: 'Que peut-on prévoir pour l’état final ?', options: [
+    ...presenter({ contexte: 'Deux synthèses d’éthanoate de butyle partent de mélanges identiques (acide et alcool en quantités égales), à la même température. On ajoute quelques gouttes d’acide sulfurique concentré dans l’une seulement. On attend assez longtemps pour atteindre l’état final.', liste: [['Synthèse A', 'avec acide sulfurique (catalyseur)'], ['Synthèse B', 'sans catalyseur']] }), q: 'Que peut-on prévoir pour l’état final ?', options: [
       V('les deux synthèses atteignent le même état d’équilibre, la synthèse B beaucoup plus lentement', 'Un catalyseur accélère la réaction directe et la réaction inverse dans les mêmes proportions : il diminue la durée nécessaire pour atteindre l’équilibre, mais ne modifie ni K, ni la composition finale.'),
       F('la synthèse A a un meilleur rendement, car le catalyseur déplace l’équilibre', 'Un catalyseur ne déplace pas l’équilibre : il n’intervient pas dans la valeur de K.'),
       F('la synthèse B n’avance jamais : sans catalyseur, la réaction n’a pas lieu', 'La réaction a lieu sans catalyseur, mais très lentement ; après un temps suffisant elle aboutit au même état.'),
       F('la synthèse B a le meilleur rendement, car le catalyseur est consommé dans A', 'Un catalyseur n’est pas consommé : il est régénéré à chaque cycle de la réaction.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un catalyseur accélère les deux sens et ne modifie pas K', 'L’état final dépend de K, pas de la vitesse : il est identique.'),
+      F('un catalyseur déplace l’équilibre dans le sens direct', 'Il ne change ni K ni la composition à l’équilibre.'),
+      F('un catalyseur est consommé et fait donc augmenter le rendement', 'Il est régénéré : il ne modifie pas le rendement final.'),
+    ] } },
   { id: 'est-dean-stark-bain-froid', domaine: 'Synthèse organique', titre: 'Dean-Stark avec un bain trop froid',
     ...presenter({ contexte: 'On monte une estérification avec un Dean-Stark et du cyclohexane. L’hétéroazéotrope eau – cyclohexane bout vers 70 °C. Par erreur, le bain chauffant est réglé à 60 °C : le milieu réactionnel ne bout pas.', liste: [['Température du bain', '60 °C'], ['Température d’ébullition de l’hétéroazéotrope', 'environ 70 °C']] }), q: 'Que va-t-on observer ?', options: [
       V('aucune eau n’est entraînée : le tube gradué reste vide, donc l’équilibre n’est pas déplacé', 'Sans ébullition, il n’y a pas de vapeurs, donc pas de condensation dans le Dean-Stark : l’eau reste dans le ballon et le rendement reste limité à celui de l’équilibre (la réaction est de plus assez lente à 60 °C).'),
       F('l’eau est entraînée plus doucement mais le rendement final est le même', 'Sans ébullition, aucune eau n’est entraînée : le rendement visé grâce au Dean-Stark n’est pas atteint.'),
       F('le cyclohexane réagit avec l’acide, ce qui consomme l’eau', 'Le cyclohexane est un solvant inerte : il sert uniquement à entraîner l’eau sous forme d’hétéroazéotrope.'),
       F('l’eau se sépare quand même dans le tube gradué, car elle est plus dense que le cyclohexane', 'La séparation des deux liquides dans le tube gradué n’a lieu que si l’eau y arrive, donc après vaporisation et condensation.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le Dean-Stark n’agit que si le milieu bout et entraîne l’eau sous forme de vapeur', 'Sans vapeur, pas de condensation : l’eau n’est pas retirée du milieu.'),
+      F('le cyclohexane réagit avec l’eau', 'Le cyclohexane est un solvant inerte : il forme seulement l’hétéroazéotrope.'),
+      F('le Dean-Stark fonctionne même à froid, plus doucement', 'Il faut atteindre la température d’ébullition de l’hétéroazéotrope.'),
+    ] } },
   { id: 'syn-ana-chimie-verte', domaine: 'Synthèse organique', titre: 'Choisir entre deux protocoles de synthèse',
-    enonce: 'Deux protocoles donnent le même ester. Le protocole A donne un rendement de 85 % dans un solvant chloré toxique, à 80 °C. Le protocole B donne un rendement de 82 % sans solvant, à 25 °C, avec un catalyseur récupérable.', q: 'Quel protocole le chimiste industriel privilégie-t-il, et pourquoi ?', options: [
+    enonce: 'Deux protocoles donnent le même ester. Le protocole A donne un rendement de 85 % dans un solvant chloré toxique, à 80 °C. On envisage de le remplacer par le protocole B : 82 % sans solvant, à 25 °C, avec un catalyseur récupérable.', q: 'Quel protocole le chimiste industriel privilégie-t-il, et pourquoi ?', options: [
       V('B : rendement proche, moins d’énergie et de déchets', 'Les 3 points d’écart de rendement sont faibles devant les gains : pas de solvant toxique, pas de chauffage, catalyseur réutilisable (principes de la chimie verte).'),
       F('A : seul le rendement compte pour comparer deux protocoles', 'Le rendement n’est pas le seul critère : le coût, l’énergie et l’impact sur l’environnement comptent aussi.'),
       F('A : un solvant chloré améliore toujours la sécurité du procédé', 'Un solvant chloré toxique augmente les risques et les déchets : il va à l’encontre de la chimie verte.'),
       F('B : un catalyseur récupérable fait passer le rendement à 100 %', 'Un catalyseur accélère la réaction, il ne déplace pas l’équilibre : le rendement reste à 82 %.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le rendement n’est pas le seul critère : énergie, toxicité et déchets comptent aussi', 'Trois points de rendement pèsent peu devant les gains en sécurité et en environnement.'),
+      F('le meilleur protocole est toujours celui qui a le meilleur rendement', 'Coût, sécurité et impact environnemental entrent aussi dans le choix.'),
+      F('une température plus basse diminue toujours le rendement', 'Ici, la température plus basse s’accompagne d’un rendement proche.'),
+    ] } },
   { id: 'est-eau-initiale', domaine: 'Synthèse organique', titre: 'De l’eau dans le mélange de départ',
     ...presenter({ contexte: 'Un mélange équimolaire d’acide éthanoïque et de butan-1-ol (0,26 mol de chaque) donne, avec catalyseur et à l’équilibre, un rendement de 67 %. On refait l’expérience avec les mêmes quantités, mais en utilisant une solution d’acide contenant déjà 0,10 mol d’eau.', liste: [['Quantités d’acide et d’alcool', '0,26 mol chacun'], ['Eau ajoutée au départ', '0,10 mol']] }), q: 'Le rendement à l’équilibre sera…', options: [
-      V('plus faible : l’eau initiale augmente le quotient de réaction et le système évolue moins loin dans le sens direct', 'Qr initial n’est plus nul. L’équilibre est atteint pour un avancement plus petit : x(x + 0,10) = 4(0,26 − x)², soit x ≈ 0,159 mol et un rendement d’environ 61 %.'),
+      V('plus faible : l’eau de départ limite l’avancement', 'Qr initial n’est plus nul. L’équilibre est atteint pour un avancement plus petit : x(x + 0,10) = 4(0,26 − x)², soit x ≈ 0,159 mol et un rendement d’environ 61 %.'),
       F('identique, car l’eau n’est pas un réactif de la réaction d’estérification', 'L’eau est un produit de la réaction : elle intervient dans le quotient de réaction, donc dans l’état d’équilibre atteint.'),
       F('plus élevé, car l’eau accélère la réaction', 'La vitesse n’est pas le sujet ici : l’eau déplace l’équilibre vers la gauche (hydrolyse de l’ester).'),
       F('égal à 100 %, car l’eau permet de dissoudre le catalyseur', 'La réaction reste limitée.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’eau est un produit : en ajouter au départ déplace l’équilibre vers la gauche', 'Le quotient de réaction initial est non nul : l’avancement à l’équilibre diminue.'),
+      F('l’eau n’intervient pas dans la constante K', 'K contient l’eau dans son expression : une eau initiale change la composition finale.'),
+      F('l’eau accélère la réaction, donc augmente le rendement', 'La vitesse ne détermine pas l’état d’équilibre.'),
+    ] } },
   { id: 'est-ccm-eluant-moins-polaire', domaine: 'Synthèse organique', titre: 'Changer d’éluant en CCM',
-    ...presenter({ contexte: 'On suit une estérification par chromatographie sur couche mince (plaque de silice). Avec un éluant contenant 30 % d’éthanoate d’éthyle dans le cyclohexane, les rapports frontaux sont : ester 0,74 ; alcool 0,45 ; acide 0,12. On refait la plaque avec un éluant contenant seulement 5 % d’éthanoate d’éthyle (donc moins polaire).', liste: [['Éluant 1', '30 % d’éthanoate d’éthyle'], ['Éluant 2', '5 % d’éthanoate d’éthyle']] }), q: 'Que prévoit-on pour les taches ?', options: [
-      V('tous les rapports frontaux diminuent et l’ordre des taches ne change pas (ester > alcool > acide)', 'Un éluant moins polaire entraîne moins bien les espèces, retenues par la silice polaire. L’ordre de polarité (acide > alcool > ester) ne dépend pas de l’éluant : l’ester reste le moins retenu.'),
+    ...presenter({ contexte: 'CCM d’une estérification sur silice. Éluant à 30 % d’éthanoate d’éthyle dans le cyclohexane : Rf ester 0,74 ; alcool 0,45 ; acide 0,12. On remplace l’éluant par un éluant à 5 % d’éthanoate d’éthyle, moins polaire.', liste: [['Éluant 1', '30 % d’éthanoate d’éthyle'], ['Éluant 2', '5 % d’éthanoate d’éthyle']] }), q: 'Que prévoit-on pour les taches ?', options: [
+      V('tous les Rf diminuent, sans changer l’ordre des taches', 'Un éluant moins polaire entraîne moins bien les espèces, retenues par la silice polaire. L’ordre de polarité (acide > alcool > ester) ne dépend pas de l’éluant : l’ester reste le moins retenu.'),
       F('tous les rapports frontaux augmentent', 'C’est le contraire : on rend l’éluant moins capable de déplacer les espèces polaires adsorbées sur la silice.'),
       F('l’ordre des taches s’inverse', 'L’ordre de polarité des espèces est une propriété des molécules (liaisons hydrogène avec la silice), pas de l’éluant.'),
       F('rien ne change, car le Rf est une propriété caractéristique de l’espèce', 'Le Rf caractérise une espèce pour un éluant et une plaque donnés : en changeant l’éluant, on change les Rf.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un éluant moins polaire entraîne moins bien des espèces retenues par la silice polaire', 'Les Rf diminuent ; l’ordre de polarité des espèces ne change pas.'),
+      F('le Rf est une propriété de l’espèce, indépendante de l’éluant', 'Le Rf dépend de l’éluant et de la plaque utilisés.'),
+      F('l’ester devient plus polaire quand l’éluant l’est moins', 'La polarité d’une molécule ne dépend pas de l’éluant.'),
+    ] } },
   { id: 'est-ccm-polarite', domaine: 'Synthèse organique', titre: 'Où migre l’ester sur la plaque de CCM ?',
     enonce: 'On suit une estérification par chromatographie sur couche mince (plaque de silice, phase stationnaire polaire ; éluant peu polaire). On dépose le mélange réactionnel à côté de l’acide carboxylique de départ. L’ester formé est moins polaire que l’acide.', q: 'Que peut-on prévoir sur la plaque révélée ?', options: [
       V('la tache de l’ester est plus haute que celle de l’acide', 'L’ester, moins polaire, est moins retenu par la silice polaire : il est entraîné plus loin par l’éluant, son rapport frontal est plus grand.'),
       F('la tache de l’ester est plus basse que celle de l’acide', 'Ce serait le cas d’une espèce plus polaire : l’ester, moins polaire, est moins retenu sur la silice.'),
       F('les deux taches sont à la même hauteur, car elles viennent du même mélange', 'Deux espèces de polarités différentes migrent à des vitesses différentes : leurs taches sont à des hauteurs différentes.'),
       F('l’ester ne migre pas, car il n’est pas soluble dans l’éluant', 'Un composé peu polaire est très soluble dans un éluant peu polaire : l’ester migre facilement.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’ester, moins polaire, est moins retenu par la silice polaire', 'Il migre plus loin : son Rf est plus grand.'),
+      F('l’ester, moins polaire, est plus retenu par la silice', 'C’est l’inverse : la silice retient les espèces polaires.'),
+      F('la polarité n’a pas d’effet sur la migration', 'La polarité détermine l’affinité pour la silice et pour l’éluant.'),
+    ] } },
   // ── Chimie organique (1re spé) : nomenclature et groupes caractéristiques ──
   { id: 'org-isomeres', domaine: 'Chimie organique', titre: 'Déplacer le groupe –OH sur la chaîne',
     ...presenter({ contexte: 'Deux alcools à chaîne de trois atomes de carbone ont pour formules semi-développées :', liste: [['Propan-1-ol', 'CH₃–CH₂–CH₂–OH'], ['Propan-2-ol', 'CH₃–CH(OH)–CH₃']] }), q: 'Quand on déplace le groupe –OH du carbone 1 au carbone 2 (du propan-1-ol au propan-2-ol), la formule brute…', options: [

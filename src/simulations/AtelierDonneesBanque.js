@@ -3979,39 +3979,26 @@ export const ENONCES = [
     },
   },
   {
-    id: 'estRendement', domaine: 'Synthèse organique', titre: 'Estérification : réactif limitant et rendement', noms: ['Quantité d’ester obtenue', 'Rendement'],
+    id: 'estRendement', domaine: 'Synthèse organique', titre: 'Estérification : quantité d’ester obtenue', noms: ['Quantité d’ester obtenue'],
     gen: () => {
       const Va = tire([10, 12, 15]), Vb = tire([15, 20, 25]), eta = tire([0.50, 0.55, 0.60, 0.65]);
       const na = Va * 1.05 / 60.05, nb_ = Vb * 0.80 / 60.10, nlim = Math.min(na, nb_);
       return { Va, Vb, m: Math.round(eta * nlim * 102.13 * 10) / 10, t: tire([60, 90, 120]) };
     },
-    build: (p, q) => {
+    build: (p) => {
       const tokens = {
         Va: tok(`${p.Va} mL`, 'Volume d’acide éthanoïque', p.Va, 'mL'),
         Vb: tok(`${p.Vb} mL`, 'Volume de propan-1-ol', p.Vb, 'mL'),
-        ra: tok('1,05 g·mL⁻¹', 'Masse volumique de l’acide éthanoïque', 1.05, 'g/mL'),
-        rb: tok('0,80 g·mL⁻¹', 'Masse volumique du propan-1-ol', 0.80, 'g/mL'),
-        Ma: tok('60,05 g·mol⁻¹', 'Masse molaire de l’acide éthanoïque', 60.05, 'g/mol'),
-        Mb: tok('60,10 g·mol⁻¹', 'Masse molaire du propan-1-ol', 60.10, 'g/mol'),
         Me: tok('102,13 g·mol⁻¹', 'Masse molaire de l’éthanoate de propyle', 102.13, 'g/mol'),
         m: tok(`${nb(p.m, 1)} g`, 'Masse d’ester pur obtenue', p.m, 'g'),
         t: tok(`${p.t} minutes`, 'Durée du chauffage à reflux', p.t, 'min'),
       };
-      const na = p.Va * 1.05 / 60.05, nb_ = p.Vb * 0.80 / 60.10, nlim = Math.min(na, nb_), ne = p.m / 102.13;
-      const debut = ['On chauffe à reflux, pendant ', T('t'), ', ', T('Va'), ' d’acide éthanoïque (masse volumique ', T('ra'), ', masse molaire ', T('Ma'), ') avec ', T('Vb'), ' de propan-1-ol (masse volumique ', T('rb'), ', masse molaire ', T('Mb'), '), en présence d’acide sulfurique. Après lavage, séchage et distillation, on obtient ', T('m'), ' d’éthanoate de propyle pur (masse molaire ', T('Me'), '). L’équation est CH₃COOH + C₃H₇OH = CH₃COOC₃H₇ + H₂O. '];
-      const rT = 'La durée du chauffage n’intervient pas dans un bilan de matière.';
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle quantité de matière d’ester a-t-on obtenue ?'], utiles: ['m', 'Me'],
-        raisons: { Va: 'Les volumes de réactifs servent à calculer la quantité maximale d’ester, pas la quantité obtenue.', Vb: 'Les volumes de réactifs servent à calculer la quantité maximale d’ester, pas la quantité obtenue.', ra: 'Cette masse volumique sert à calculer la quantité d’acide, qui n’intervient pas ici.', rb: 'Cette masse volumique sert à calculer la quantité d’alcool, qui n’intervient pas ici.', Ma: 'Cette masse molaire sert à calculer la quantité d’acide, qui n’intervient pas ici.', Mb: 'Cette masse molaire sert à calculer la quantité d’alcool, qui n’intervient pas ici.', t: rT },
+      const ne = p.m / 102.13;
+      const debut = ['On chauffe à reflux, pendant ', T('t'), ', ', T('Va'), ' d’acide éthanoïque avec ', T('Vb'), ' de propan-1-ol, en présence d’acide sulfurique. Après lavage et distillation, on obtient ', T('m'), ' d’éthanoate de propyle pur (masse molaire ', T('Me'), '). '];
+      return { tokens, derivees: [], texte: [...debut, 'Quelle quantité de matière d’ester a-t-on obtenue ?'], utiles: ['m', 'Me'],
+        raisons: { Va: 'Les volumes de réactifs servent à calculer la quantité maximale d’ester, pas la quantité obtenue.', Vb: 'Les volumes de réactifs servent à calculer la quantité maximale d’ester, pas la quantité obtenue.', t: 'La durée du chauffage n’intervient pas dans un bilan de matière.' },
         cherche: { bonne: 'La quantité de matière d’ester obtenue (en mol)', faux: ['Le rendement de la synthèse (en %)', 'La quantité maximale d’ester (en mol)', 'La masse maximale d’ester (en g)'] },
         manque: null, solution: { txt: 'n(ester) = frac(m|M(ester))', val: ne, u: 'mol' } };
-      return { tokens, texte: [...debut, 'Quel est le rendement de la synthèse ?'], utiles: ['Va', 'Vb', 'ra', 'rb', 'Ma', 'Mb', 'm', 'Me'],
-        derivees: [
-          { id: 'na', nom: 'Quantité d’acide', expr: 'n(acide) = frac(ρ·V|M)', val: na, u: 'mol' },
-          { id: 'nb', nom: 'Quantité d’alcool', expr: 'n(alcool) = frac(ρ·V|M)', val: nb_, u: 'mol' },
-          { id: 'ne', nom: 'Quantité d’ester obtenue', expr: 'n(ester) = frac(m|M)', val: ne, u: 'mol' }],
-        raisons: { t: rT },
-        cherche: { bonne: 'Le rendement de la synthèse (en %)', faux: ['La quantité d’ester obtenue (en mol)', 'La masse maximale d’ester (en g)', 'La constante d’équilibre K de la réaction'] },
-        manque: null, solution: { txt: 'η = frac(n(ester obtenu)|n(réactif limitant))', val: ne / nlim * 100, u: '%' } };
     },
   },
   // ───────────────────────────── pH et concentration en ions oxonium (TG)
@@ -6076,3 +6063,4 @@ Object.assign(SYMBOLES, {
 ['Cinétique : loi de vitesse, ordres 0 et 1', 'Cinétique : suivi cinétique et ordre de réaction'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['RMN du proton : attribuer et identifier', 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Chiralité et carbone asymétrique', 'Configuration absolue R/S', 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Synthèse organique', 'Optimiser une synthèse', 'Mécanismes réactionnels', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
