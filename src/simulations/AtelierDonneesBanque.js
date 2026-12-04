@@ -3410,24 +3410,24 @@ export const ENONCES = [
   },
   {
     id: 'poids2', domaine: 'Forces et principe d’inertie', titre: 'Le poids d’un objet', noms: ['Poids sur la Terre', 'Poids sur un autre astre'],
-    gen: () => { const a = tire([['la Lune', 1.6], ['Mars', 3.7], ['Vénus', 8.9]]); const mat = tire([['fer', 7.9], ['aluminium', 2.7], ['cuivre', 9.0], ['laiton', 8.5]]); const mg = tire([250, 350, 500, 650, 750, 900]);
-      return { astre: a[0], ga: a[1], mat: mat[0], mg, V: Math.round(mg / mat[1]), mk: tire([2.4, 3.5, 12, 60]) }; },
+    gen: () => { const a = tire([['la Lune', 1.6, 3470], ['Mars', 3.7, 6780], ['Vénus', 8.9, 12100]]); const mat = tire([['fer', 7.9], ['aluminium', 2.7], ['cuivre', 9.0], ['laiton', 8.5]]); const mg = tire([250, 350, 500, 650, 750, 900]);
+      return { astre: a[0], ga: a[1], dia: a[2], mat: mat[0], mg, V: Math.round(mg / mat[1]), mk: tire([2.4, 3.5, 12, 60]) }; },
     build: (p, q) => {
       if (q === 0) {
-        const tokens = { mg: tok(`${p.mg} g`, 'Masse de l’objet', p.mg / 1000, 'kg'), g: tok('g = 9,81 N·kg⁻¹', 'Intensité de la pesanteur sur Terre', 9.81, 'N·kg⁻¹'), V: tok(`${p.V} cm³`, 'Volume de l’objet', p.V, 'cm³') };
+        const tokens = { mg: tok(`${p.mg} g`, 'Masse de l’objet', p.mg / 1000, 'kg'), g: tok('9,81 N·kg⁻¹', 'Intensité de la pesanteur sur Terre', 9.81, 'N·kg⁻¹'), V: tok(`${p.V} cm³`, 'Volume de l’objet', p.V, 'cm³'), gl: tok('1,6 N·kg⁻¹', 'Intensité de la pesanteur sur la Lune', 1.6, 'N·kg⁻¹') };
         return { tokens, derivees: [],
-          texte: ['Un objet en ' + p.mat + ' de ', T('mg'), ' et de volume ', T('V'), ' est accroché à un dynamomètre sur Terre. Donnée : intensité de la pesanteur sur Terre, ', T('g'), '. Quel est le poids de l’objet (en N) ?'],
+          texte: ['Un objet en ' + p.mat + ' de ', T('mg'), ' et de volume ', T('V'), ' est accroché à un dynamomètre sur Terre. Sur Terre, g = ', T('g'), ' ; sur la Lune, g = ', T('gl'), '. Quel est le poids de l’objet sur Terre (en N) ?'],
           utiles: ['mg', 'g'],
-          raisons: { V: 'Le volume de l’objet n’intervient pas dans le calcul du poids : c’est la masse (en kg) qui compte.' },
+          raisons: { V: 'Le volume de l’objet n’intervient pas dans le calcul du poids : c’est la masse (en kg) qui compte.', gl: 'La pesanteur lunaire ne sert pas : l’objet est accroché au dynamomètre sur Terre, pas sur la Lune.' },
           cherche: { bonne: 'Le poids P de l’objet suspendu au dynamomètre (en N)', faux: ['La masse volumique de l’objet (en g·cm⁻³)', 'L’énergie potentielle de pesanteur de l’objet (en J)', 'Le poids de l’objet s’il était sur la Lune (en N)'] },
           manque: null, solution: { txt: 'P = m × g (avec m convertie en kg)', val: p.mg / 1000 * 9.81, u: 'N' } };
       }
-      const tokens = { mk: tok(`${nb(p.mk)} kg`, 'Masse de l’objet', p.mk, 'kg'), ga: tok(`${nb(p.ga, 1)} N·kg⁻¹`, 'Intensité de la pesanteur sur ' + p.astre, p.ga, 'N·kg⁻¹'), g: tok('9,81 N·kg⁻¹', 'Intensité de la pesanteur sur Terre', 9.81, 'N·kg⁻¹') };
+      const tokens = { mk: tok(`${nb(p.mk)} kg`, 'Masse de l’objet', p.mk, 'kg'), ga: tok(`${nb(p.ga, 1)} N·kg⁻¹`, 'Intensité de la pesanteur sur ' + p.astre, p.ga, 'N·kg⁻¹'), g: tok('9,81 N·kg⁻¹', 'Intensité de la pesanteur sur Terre', 9.81, 'N·kg⁻¹'), dia: tok(`${nb(p.dia)} km`, 'Diamètre de ' + p.astre, p.dia, 'km') };
       const sur = p.astre === 'Mars' || p.astre === 'Vénus' ? 'sur ' + p.astre : 'sur la Lune';
       return { tokens, derivees: [],
-        texte: ['Un objet de ', T('mk'), ' est envoyé ' + sur + ', où l’intensité de la pesanteur vaut ', T('ga'), '. Sur Terre, elle vaut ', T('g'), '. Quel est le poids de l’objet ' + sur + ' (en N) ?'],
+        texte: ['Un objet de ', T('mk'), ' est envoyé ' + sur + ' (diamètre ', T('dia'), '), où l’intensité de la pesanteur vaut ', T('ga'), '. Sur Terre, elle vaut ', T('g'), '. Quel est le poids de l’objet ' + sur + ' (en N) ?'],
         utiles: ['mk', 'ga'],
-        raisons: { g: 'La valeur de g sur Terre ne sert pas : on cherche le poids ' + sur + ', où la pesanteur est différente.' },
+        raisons: { g: 'La valeur de g sur Terre ne sert pas : on cherche le poids ' + sur + ', où la pesanteur est différente.', dia: 'Le diamètre de l’astre ne sert pas : la valeur de g sur cet astre est déjà donnée.' },
         cherche: { bonne: 'Le poids P de l’objet ' + sur + ' (en N)', faux: ['La variation de poids de l’objet entre la Terre et ' + sur.replace('sur ', '') + ' (en N)', 'Le poids de l’objet sur Terre (en N)', 'L’énergie potentielle de l’objet à 1 m du sol (en J)'] },
         manque: null, solution: { txt: 'P = m × g (avec g de ' + p.astre + ')', val: p.mk * p.ga, u: 'N' } };
     },
@@ -3442,7 +3442,7 @@ export const ENONCES = [
       if (q === 0) {
         tokens.d = tok(`${nb(p.d, 2)} m`, 'Distance entre les positions M₂ et M₄', p.d, 'm');
         tokens.H = tok(`${nb(p.H, 1)} m`, 'Hauteur totale de chute sur les 9 photos', p.H, 'm');
-        return { tokens, derivees: [{ id: 'dur', nom: 'Durée entre M₂ et M₄ (deux intervalles)', expr: '2 × τ', val: 2 * p.tau, u: 's' }],
+        return { tokens, derivees: ['Entre M₂ et M₄ il y a deux intervalles de durée τ : la durée correspondante est 2 × τ.'],
           texte: [...debut, 'Sur les 9 photos, la hauteur totale de chute est ', T('H'), ', et la distance M₂M₄ vaut ', T('d'), '. Quelle est la valeur de la vitesse de la bille au point M₃ (en m/s) ?'],
           utiles: ['tau', 'd'],
           raisons: { H: 'La hauteur totale de chute ne sert pas : la vitesse en M₃ se déduit de la distance M₂M₄ et de la durée correspondante.', m: 'La masse de la bille n’intervient pas pour déduire une vitesse d’une chronophotographie.' },
@@ -3461,22 +3461,22 @@ export const ENONCES = [
   },
   {
     id: 'ohm2', schema: () => ({ type: 'circuitSimple', dipole: 'résistor', generateur: 'générateur' }), domaine: 'Circuits électriques', titre: 'Un résistor dans un circuit', noms: ['Tension aux bornes du résistor', 'Intensité du courant'],
-    gen: () => ({ R: tire([1.0, 2.2, 4.7]), I: tire([1, 2]), Rm: tire([470, 1000, 2200]), U: tire([3, 6, 9]), L: tire([20, 40]) }),
+    gen: () => ({ R: tire([1.0, 2.2, 4.7]), I: tire([1, 2]), Rm: tire([470, 1000, 2200]), U: tire([3, 6, 9]), L: tire([20, 40]), Pm: tire([0.25, 0.5]) }),
     build: (p, q) => {
       if (q === 0) {
-        const tokens = { R: tok(`${nb(p.R, 1)} kΩ`, 'Résistance du résistor', p.R * 1000, 'Ω'), I: tok(`${p.I} mA`, 'Intensité du courant', p.I / 1000, 'A'), L: tok(`${p.L} cm`, 'Longueur du fil de connexion', p.L / 100, 'm') };
+        const tokens = { R: tok(`${nb(p.R, 1)} kΩ`, 'Résistance du résistor', p.R * 1000, 'Ω'), I: tok(`${p.I} mA`, 'Intensité du courant', p.I / 1000, 'A'), L: tok(`${p.L} cm`, 'Longueur du fil de connexion', p.L / 100, 'm'), Pm: tok(`${nb(p.Pm, 2)} W`, 'Puissance maximale admissible du résistor', p.Pm, 'W') };
         return { tokens, derivees: [],
-          texte: ['Un résistor ohmique de résistance ', T('R'), ' est traversé par un courant d’intensité ', T('I'), '. Il est relié au circuit par un fil de ', T('L'), '. Quelle est la tension à ses bornes (en V) ?'],
+          texte: ['Un résistor ohmique de résistance ', T('R'), ', de puissance maximale admissible ', T('Pm'), ', est traversé par un courant d’intensité ', T('I'), '. Il est relié au circuit par un fil de ', T('L'), '. Quelle est la tension à ses bornes (en V) ?'],
           utiles: ['R', 'I'],
-          raisons: { L: 'La longueur du fil est une longueur : elle n’apparaît pas dans la loi d’Ohm U = R × I (et la résistance de ce fil est négligeable devant celle du résistor).' },
+          raisons: { L: 'La longueur du fil est une longueur : elle n’apparaît pas dans la loi d’Ohm U = R × I (et la résistance de ce fil est négligeable devant celle du résistor).', Pm: 'La puissance maximale admissible est une limite à ne pas dépasser : elle ne sert pas à calculer la tension avec U = R × I.' },
           cherche: { bonne: 'La différence de potentiel aux bornes du résistor (en V)', faux: ['La puissance reçue par le résistor (en W)', 'L’énergie reçue par le résistor en 1 min (en J)', 'La charge traversant le résistor en 1 min (en C)'] },
           manque: null, solution: { txt: 'U = R × I (R en Ω, I en A)', val: p.R * 1000 * p.I / 1000, u: 'V' } };
       }
-      const tokens = { U: tok(`${p.U} V`, 'Tension aux bornes du résistor', p.U, 'V'), Rm: tok(`${p.Rm} Ω`, 'Résistance du résistor', p.Rm, 'Ω'), L: tok(`${p.L} cm`, 'Longueur du fil de connexion', p.L / 100, 'm') };
+      const tokens = { U: tok(`${p.U} V`, 'Tension aux bornes du résistor', p.U, 'V'), Rm: tok(`${p.Rm} Ω`, 'Résistance du résistor', p.Rm, 'Ω'), L: tok(`${p.L} cm`, 'Longueur du fil de connexion', p.L / 100, 'm'), Pm: tok(`${nb(p.Pm, 2)} W`, 'Puissance maximale admissible du résistor', p.Pm, 'W') };
       return { tokens, derivees: [],
-        texte: ['Un générateur impose une tension de ', T('U'), ' aux bornes d’un résistor ohmique de résistance ', T('Rm'), ', relié par un fil de ', T('L'), '. Quelle est l’intensité du courant qui traverse le résistor (en mA) ?'],
+        texte: ['Un générateur impose une tension de ', T('U'), ' aux bornes d’un résistor ohmique de résistance ', T('Rm'), ' (puissance maximale admissible ', T('Pm'), '), relié par un fil de ', T('L'), '. Quelle est l’intensité du courant qui traverse le résistor (en mA) ?'],
         utiles: ['U', 'Rm'],
-        raisons: { L: 'La longueur du fil n’intervient pas dans la loi d’Ohm (et la résistance de ce fil est négligeable devant celle du résistor).' },
+        raisons: { L: 'La longueur du fil n’intervient pas dans la loi d’Ohm (et la résistance de ce fil est négligeable devant celle du résistor).', Pm: 'La puissance maximale admissible est une limite à ne pas dépasser : elle ne sert pas à calculer l’intensité avec I = frac(U|R).' },
         cherche: { bonne: 'Le courant électrique dans le résistor (en mA)', faux: ['La puissance reçue par le résistor (en W)', 'L’énergie reçue par le résistor en 1 min (en J)', 'La charge traversant le résistor en 1 min (en C)'] },
         manque: null, solution: { txt: 'I = frac(U|R) (R en Ω, I d’abord en A puis en mA)', val: p.U / p.Rm * 1000, u: 'mA' } };
     },
@@ -6014,10 +6014,11 @@ const SYMBOLES = {
   champB: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', r2: 'r₂', T: 'θ' },
   rho2: { T: '', mv: 'm_vide', mt: 'm_avec liquide', V: 'V', rho: 'ρ', VL: 'V' },
   conc2: { M: 'M', m: 'm', Vi: 'V_eau', Vf: 'V', t: 't' },
-  poids2: { mg: 'm', g: 'g', V: 'V', mk: 'm', ga: 'g' },
+  poids2: { mg: 'm', g: 'g', V: 'V', gl: 'g_Lune', mk: 'm', ga: 'g', dia: 'D' },
   trajet: { d: 'd', dep: 't_dép', arr: 't_arr', v: 'v', vmax: 'v_max' },
   course: { d: 'd', t: 'Δt', v: 'v', tv: 'Δt', dp: 'd', tp: 'Δt', veille: 'd' },
-  ohm2: { R: 'R', I: 'I', L: 'ℓ', U: 'U', Rm: 'R' },
+  chute2: { tau: 'τ', m: 'm', d: 'd', H: 'H', v1: 'v₁', v2: 'v₂' },
+  ohm2: { R: 'R', I: 'I', L: 'ℓ', Pm: 'P_max', U: 'U', Rm: 'R' },
   indice2: { c: 'c', ep: 'e', v: 'v', n: 'n' },
   snell2: { n1: 'n₁', i1: 'i₁', lam: 'λ', n2: 'n₂', i2: 'i₂' },
   noyau2: { A: 'A', Z: 'Z', e: 'e', mp: 'm_nucléon' },
@@ -6051,4 +6052,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques']);

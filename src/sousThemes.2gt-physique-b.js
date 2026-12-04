@@ -40,13 +40,13 @@ export default {
 
   '2gt-circuits': [
     { id: 'noeuds', nom: 'La loi des nœuds : le courant se partage', capacite: 'Exploiter la loi des nœuds dans un circuit électrique comportant au plus deux mailles : intensité en série et en dérivation.',
-      refs: ['77:plausible:cir-resistance-derivation-ok', '37:prevoir:cir-serie-intensite', '37:prevoir:cir-derivation-intensite', '37:prevoir:cir2gt-ana-noeud', '77:plausible:cir2gt-val-noeud', '77:plausible:cir2gt-val-noeud-ok'] },
+      refs: ['37:prevoir:cir-serie-intensite', '37:prevoir:cir2gt-ana-noeud', '77:plausible:cir2gt-val-noeud', '77:plausible:cir2gt-val-noeud-ok'] },
     { id: 'mailles', nom: 'La loi des mailles : la tension se partage', capacite: 'Exploiter la loi des mailles dans un circuit électrique comportant au plus deux mailles : tension en série et en dérivation.',
       refs: ['37:prevoir:cir-derivation-tension', '37:prevoir:cir-serie-tension', '37:prevoir:cir-derivation-panne', '37:prevoir:ene-loi-mailles', '77:plausible:cir-tension-serie-val'] },
     { id: 'mesure', nom: 'Mesurer une tension et une intensité', capacite: 'Mesurer une tension (voltmètre en dérivation) et une intensité (ampèremètre en série) ; lire l’unité affichée par le calibre.',
       refs: ['37:prevoir:cir-voltmetre', '37:prevoir:cir2gt-ana-amperemetre', '77:plausible:cir2gt-val-calibre'] },
     { id: 'caracteristique', nom: 'La caractéristique d’un dipôle', capacite: 'Exploiter la caractéristique tension-courant d’un dipôle : reconnaître un comportement ohmique, lire le point de fonctionnement, identifier une situation de proportionnalité.',
-      refs: ['37:prevoir:cir2gt-ana-ohmique', '37:prevoir:cir2gt-ana-point', '37:prevoir:ene-pente-caracteristique', '77:plausible:cir2gt-val-lampe-ohm', '77:plausible:cir2gt-val-lampe-ohm-ok'] },
+      refs: ['37:prevoir:cir2gt-ana-ohmique', '37:prevoir:ene-pente-caracteristique', '77:plausible:cir2gt-val-lampe-ohm', '77:plausible:cir2gt-val-lampe-ohm-ok'] },
     { id: 'ohm', nom: 'La loi d’Ohm', capacite: 'Utiliser la loi d’Ohm U = R × I pour un résistor : calculer une tension ou une intensité, prévoir l’effet d’un changement de U ou de R.',
       refs: ['34:ohm2', '37:prevoir:cir-ohm-tension-double', '37:prevoir:cir-ohm-resistance-double', '77:plausible:cir-ohm-kohm'] },
     { id: 'capteurs', nom: 'Les capteurs résistifs et leur courbe d’étalonnage', capacite: 'Citer des exemples de capteurs électriques résistifs (CTN, photorésistance) ; produire et utiliser une courbe d’étalonnage reliant la résistance à la température ou à l’éclairement.',
