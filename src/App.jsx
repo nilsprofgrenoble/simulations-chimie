@@ -22,6 +22,7 @@ import { Calculatrice } from "./Calculatrice";
 import IndicesDefilement from "./IndicesDefilement";
 import SceneGuide from "./SceneGuide";
 import { AccueilSite } from "./AccueilSite";
+import { OutilSansCompte } from "./OutilSansCompte";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
 import { aAdressePropre, cheminSimulation, idDepuisChemin, simDeLUrl } from "./slugs";
@@ -998,6 +999,8 @@ export default function App() {
   const outilOuvert = id => OUTILS_COMPTES.includes(id);   // outils ouverts à ce compte (brouillons.js)
   const compteConnecte = !!sessionSb?.profil;   // élève ou enseignant connecté : accès aux outils ouverts aux comptes (brouillons.js)
   const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) ? 0 : activeIdBrut;
+  // Outil de travail sur ses mesures ouvert sans compte : au lieu d'un retour muet à l'accueil, une page qui explique et propose de se connecter
+  const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
   const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte || compteConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
   useEffect(() => { restaurer(); }, []);
   // Bouton « précédent » / « suivant » du navigateur : on réaffiche la page de l'adresse retrouvée (l'atelier est rouvert pour relire ?ex=…)
@@ -1035,7 +1038,7 @@ export default function App() {
     if (!EN_RECOLTE) {
       const url = new URL(window.location.href);
       if (s && aAdressePropre(activeId)) { url.pathname = cheminSimulation(activeId, s.label, BASE_SITE); url.searchParams.delete('sim'); }
-      else { url.pathname = BASE_SITE; if (activeId === 0) url.searchParams.delete('sim'); else url.searchParams.set('sim', activeId); }
+      else { url.pathname = BASE_SITE; if (activeId === 0 && !OUTILS_COMPTES.includes(activeIdBrut)) url.searchParams.delete('sim'); else if (activeId === 0) { /* outil demandé sans compte : l'adresse reste celle de l'outil */ } else url.searchParams.set('sim', activeId); }
       window.history.replaceState(null, '', url.toString());
     }
     // titre de l'onglet, description et indexation (moteurs de recherche) : mêmes valeurs que celles écrites en dur dans la page statique
@@ -1193,7 +1196,9 @@ export default function App() {
         )}
 
         <div className="sim-contenant" style={styles.simContainer}>
-          {activeId === 0
+          {outilRefuse
+            ? <OutilSansCompte id={activeIdBrut} session={sessionSb} onStart={id => naviguer(id)} />
+            : activeId === 0
             ? <AccueilSite onStart={(id) => naviguer(id || 1)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
             : <div style={{ textAlign: "left" }}>
                 {/* Le fichier App.css du modèle Vite centre tout le texte (#root) : on rétablit l'alignement

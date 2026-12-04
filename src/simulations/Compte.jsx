@@ -53,7 +53,7 @@ function ContactEnseignant() {
   );
 }
 
-function Connexion({ sansInscription = false }) {
+function Connexion({ sansInscription = false, sansProf = false }) {
   // Les fiches imprimées ont un QR code qui ouvre cette page avec l'identifiant déjà rempli (?id=…) : il ne reste que le mot de passe
   const idUrl = (() => { try { const v = new URLSearchParams(window.location.search).get('id') || ''; return /^[A-Za-z0-9._@-]{1,64}$/.test(v) ? v : ''; } catch { return ''; } })();
   const [id, setId] = useState(idUrl), [mdp, setMdp] = useState(''), [garder, setGarder] = useState(false);
@@ -101,7 +101,7 @@ function Connexion({ sansInscription = false }) {
         </section>}
       </div>
 
-      {sansInscription ? null : INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}
+      {sansInscription || sansProf ? null : INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}
 
       {!sansInscription && <section style={{ ...LAME, fontSize: 13, color: TEXTE2, lineHeight: 1.65 }} aria-labelledby="titre-donnees">
         <h2 id="titre-donnees" style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: TEXTE, fontFamily: "'Outfit', sans-serif" }}>Ce qui est enregistré quand tu es connecté·e</h2>
@@ -111,6 +111,32 @@ function Connexion({ sansInscription = false }) {
       </section>}
     </div>
   );
+}
+
+// Choix du visiteur : « Je suis élève » (identifiant donné par le professeur) ou « Je suis enseignant·e » (création de compte et connexion).
+// Le rôle peut être annoncé par l'adresse (?profil=prof), par exemple depuis l'accueil.
+const roleDeLAdresse = () => { try { return new URLSearchParams(window.location.search).get('profil') === 'prof' ? 'prof' : 'eleve'; } catch { return 'eleve'; } };
+function ChoixProfil({ role, onChoix }) {
+  const cartes = [
+    { cle: 'eleve', icone: 'user', titre: 'Je suis élève', texte: 'J’ai un identifiant donné par mon professeur.', fond: '#fdeccb' },
+    { cle: 'prof', icone: 'users', titre: 'Je suis enseignant·e', texte: 'Je crée mon compte ou je me connecte.', fond: '#dce9f7' },
+  ];
+  return (
+    <div role="group" aria-label="Qui êtes-vous ?" data-choix-profil style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 20 }}>
+      {cartes.map(c => {
+        const actif = role === c.cle;
+        return (
+          <button key={c.cle} type="button" aria-pressed={actif} data-choix={c.cle} onClick={() => onChoix(c.cle)}
+            style={{ display: 'flex', alignItems: 'center', gap: 14, textAlign: 'left', padding: '14px 16px', borderRadius: 22, cursor: 'pointer', fontFamily: 'inherit', minHeight: 72,
+              border: `3px solid ${actif ? '#0b4f94' : '#d5dfeb'}`, background: actif ? '#ffffff' : '#f8fafc', color: TEXTE }}>
+            <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: 14, background: c.fond, color: '#14304f', display: 'grid', placeItems: 'center' }}><Pic n={c.icone} t={28}/></span>
+            <span style={{ display: 'grid', gap: 2 }}>
+              <b style={{ fontSize: 19, fontFamily: "'Outfit', sans-serif" }}>{c.titre}</b>
+              <span style={{ fontSize: 14, color: TEXTE2, lineHeight: 1.4 }}>{c.texte}</span>
+            </span>
+          </button>);
+      })}
+    </div>);
 }
 
 export function MotDePasse() {
@@ -232,12 +258,26 @@ function ReglagesEleve({ sess }) {
 export function SimulationCompte({ naviguer }) {
   const sess = useSession();
   const depuisEssai = INSCRIPTION_PROF_VISIBLE && premiereSeanceDemandee();
+  const [role, setRole] = useState(roleDeLAdresse);
+  const choisirRole = r => {
+    setRole(r);
+    try { const u = new URL(window.location.href); if (r === 'prof') u.searchParams.set('profil', 'prof'); else u.searchParams.delete('profil'); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable : le choix reste valable */ }
+  };
   return (
     <div style={{ ...(sess?.profil && !estEleve(sess) ? cardStyle : {}), maxWidth: sess?.profil ? 900 : 940, margin: '0 auto' }}>
       {!sess?.profil && getLienAuth() && <BienvenueProf />}
       {/* Venu de l'essai des questions en direct : la création du compte enseignant passe en premier */}
       {!sess?.profil && depuisEssai && <div style={{ display: 'grid', gap: 20, marginBottom: 20 }}><InscriptionProf depuisEssai /><h2 style={{ margin: '6px 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà un compte enseignant ? Connectez-vous</h2></div>}
-      {!sess?.profil && <Connexion sansInscription={depuisEssai} />}
+      {!sess?.profil && !depuisEssai && <ChoixProfil role={role} onChoix={choisirRole} />}
+      {!sess?.profil && !depuisEssai && role === 'prof' && (
+        <div style={{ display: 'grid', gap: 20 }}>
+          {INSCRIPTION_PROF_VISIBLE && <p style={{ margin: 0, fontSize: 15, color: KIT.txt }}>Déjà inscrit·e ? <button type="button" data-aller-connexion onClick={() => document.getElementById('deja-inscrit')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{ all: 'unset', cursor: 'pointer', color: ACCENT, fontWeight: 800, textDecoration: 'underline' }}>Aller à la connexion</button></p>}
+          {INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}
+          {INSCRIPTION_PROF_VISIBLE && <h2 id="deja-inscrit" style={{ margin: '6px 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà inscrit·e ? Connectez-vous</h2>}
+          {INSCRIPTION_PROF_VISIBLE ? <Connexion sansInscription /> : <Connexion sansProf />}
+        </div>)}
+      {!sess?.profil && !depuisEssai && role === 'eleve' && <Connexion sansProf />}
+      {!sess?.profil && depuisEssai && <Connexion sansInscription />}
       {estEleve(sess) && <MesResultats naviguer={naviguer} reglages={<ReglagesEleve sess={sess} />} />}
       {estProf(sess) && (
         <>
