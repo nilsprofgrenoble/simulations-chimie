@@ -6075,3 +6075,4 @@ Object.assign(SYMBOLES, {
 ['Piles : polarité, équation de fonctionnement et durée', 'Oxydo-réduction : nombre d’oxydation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Potentiel et relation de Nernst', 'Sens d’évolution en oxydo-réduction', 'Équations en milieu acide ou basique', 'Titrage potentiométrique', 'Titrage indirect', 'Titrage redox direct'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Cinétique : loi de vitesse, ordres 0 et 1', 'Cinétique : suivi cinétique et ordre de réaction'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['RMN du proton : attribuer et identifier', 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

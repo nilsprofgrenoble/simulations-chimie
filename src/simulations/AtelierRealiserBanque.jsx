@@ -18,6 +18,7 @@ import { FigureVecteurs, Vec } from "./FigureVecteurs";
 import { CordeCapteurs, Piston } from "./SchemasLot10";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
+import { SpectreRmnPaliers, DroiteEtalonnage } from "./SchemasTs4";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
 import { genTroisITTBTS } from "./Itt3Realiser";
@@ -5435,7 +5436,7 @@ function genRmnIntegration() {
     aide: 'Un signal de n + 1 raies correspond à n H voisins.', pieges: [[m.liste[i3].nv + 1, 'Le nombre de raies vaut n + 1 : le nombre de H voisins est une unité de moins.']],
     expl: <>Un {RMNS_MULT[m.liste[i3].mult]} compte {m.liste[i3].nv + 1} raies : n + 1 = {m.liste[i3].nv + 1}, donc <b>n = {m.liste[i3].nv}</b>.</> };
   filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  return { intro, figure: <SpectreRmnPaliers signaux={m.liste.map((x, i) => ({ d: x.d, h: h[i] }))} />, questions: [q1, q2, q3, q4],
     retenir: ['Nombre de H d’un signal = frac(N × h|H) (H : hauteur totale des paliers ; N : nombre total de H).', 'n H voisins donnent un signal de n + 1 raies.'] };
 }
 // UV-visible et IR (terminale STL) : énergie d'un photon (E = h c / λ) ; droite d'étalonnage et concentration.
@@ -5446,7 +5447,7 @@ function genUvEnergie() {
   const lam = tire([250, 300, 350, 400, 450, 500, 550, 600, 650, 700]);
   const nu = C / (lam * 1e-9), EJ = H * nu, Eev = EJ / EV;
   const don = `h = 6,63×10⁻³⁴${NB}J·s ; c = 3,00×10⁸${NB}m·s⁻¹ ; 1${NB}eV = 1,60×10⁻¹⁹${NB}J`;
-  const intro = `Un colorant absorbe un rayonnement monochromatique de longueur d’onde λ = ${lam}${NB}nm dans le vide. Données : ${don}.`;
+  const intro = `Pour comprendre pourquoi un colorant absorbe la lumière, on étudie les photons d’un rayonnement monochromatique de longueur d’onde λ = ${lam}${NB}nm (dans le vide) que ce colorant absorbe. Données : ${don}.`;
   const q1 = { id: 'ue0', type: 'num', q: <>Quelle est la <b>fréquence ν</b> de ce rayonnement (en 10¹⁴{NB}Hz, 3 chiffres significatifs) ?</>, unite: '×10¹⁴ Hz', vrai: nu / 1e14, tolRel: 0.02, csMin: 3,
     aide: 'ν = frac(c|λ), avec λ en mètres (1 nm = 10⁻⁹ m).',
     pieges: [[C / lam / 1e14, 'Vous n’avez pas converti λ en mètres : 1 nm = 10⁻⁹ m.'], [C * lam * 1e-9 / 1e14, 'La fréquence est frac(c|λ) (et non c × λ).']],
@@ -5482,7 +5483,7 @@ function genUvEtalonnage() {
     cd = Ax / k; cm = cd * F; mm = cm * Vm / 1000;
   } while (new Set([k, cd, cm, mm].map(x => Number(x.toPrecision(2)))).size < 4);
   const lignes = cs.map((c, i) => `${fr(c.toFixed(1))}${NB}mg/L → A = ${fr(A[i].toFixed(3))}`).join(' ; ');
-  const intro = `Pour doser un colorant par spectrophotométrie à sa longueur d’onde d’absorption maximale, on mesure l’absorbance de cinq solutions étalons : ${lignes}. La droite d’étalonnage passe par l’origine : A = k × c. Une solution mère est diluée ${F} fois ; la solution diluée a une absorbance A = ${fr(Ax.toFixed(3))}. La solution mère a un volume de ${Vm}${NB}mL.`;
+  const intro = `Un laboratoire contrôle la teneur d’une boisson colorée. Pour doser le colorant par spectrophotométrie à sa longueur d’onde d’absorption maximale, on mesure l’absorbance de cinq solutions étalons : ${lignes}. La droite d’étalonnage passe par l’origine : A = k × c. Une solution mère est diluée ${F} fois ; la solution diluée a une absorbance A = ${fr(Ax.toFixed(3))}. La solution mère a un volume de ${Vm}${NB}mL.`;
   const q1 = { id: 'ee0', type: 'num', q: <>Quel est le <b>coefficient directeur k</b> de la droite d’étalonnage (en L/mg, 2 chiffres significatifs) ? On utilise le premier et le dernier étalon.</>, unite: 'L/mg', vrai: k, tolRel: 0.05, csMin: 2,
     aide: 'k = frac(A₅ − A₁|c₅ − c₁), avec c en mg/L : on obtient k en L/mg.',
     pieges: [[1 / k, 'Vous avez calculé frac(c|A) : le coefficient directeur est frac(A|c) (variation de A divisée par variation de c).'], [(A[4] - A[0]), 'Il faut diviser la variation d’absorbance par la variation de concentration.']],
@@ -5500,7 +5501,7 @@ function genUvEtalonnage() {
     pieges: [[cm * Vm, 'Vous n’avez pas converti le volume en litres : 1 mL = 10⁻³ L.'], [cm, 'Il faut multiplier la concentration par le volume de la solution mère.']],
     expl: <>m = c × V = {pvFmt(cm, 1)} × {Vm}×10⁻³ = <b>{pvFmt(mm, 1)}{NB}mg</b>.</> };
   filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  return { intro, figure: <DroiteEtalonnage pts={cs.map((c, i) => [c, A[i]])} Ax={Ax} />, questions: [q1, q2, q3, q4],
     retenir: ['Droite d’étalonnage : A = k × c ; k est la pente de la droite A en fonction de c.', 'On lit A de la solution inconnue ; c = frac(A|k), à condition que A soit dans la gamme des étalons.', 'Concentration de la solution mère = concentration de la solution diluée × facteur de dilution.'] };
 }
 function genPileSerie() {

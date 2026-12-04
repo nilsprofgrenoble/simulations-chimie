@@ -56,8 +56,8 @@ for (const s of UVS_SAPP) for (let i = 0; i < 2000; i++) {
     ok(new Set([b.cherche.bonne, ...b.cherche.faux]).size === 4, `${s.id} : propositions en double`);
   }
 }
-{ const s = UVS_SAPP[0], p = { lam: 500, A: 0.45 }; ok(Math.abs(s.build(p, 1).solution.val - 2.48625) < 1e-3, 'E(500 nm) = 2,49 eV'); ok(Math.abs(s.build(p, 0).solution.val - 5e-7) < 1e-12, 'λ en m'); }
-{ const s = UVS_SAPP[1], p = { k: 2000, A: 0.6, f: 10, V: 10 }; ok(Math.abs(s.build(p, 0).solution.val - 3e-4) < 1e-12 && Math.abs(s.build(p, 1).solution.val - 3e-3) < 1e-12, 'étalonnage'); }
+{ const s = UVS_SAPP[0], p = { lam: 500, A: 0.45, eps: 1.2e4 }; ok(Math.abs(s.build(p, 1).solution.val - 2.48625) < 1e-3, 'E(500 nm) = 2,49 eV'); ok(Math.abs(s.build(p, 0).solution.val - 3.978e-19) < 1e-21, 'E(500 nm) en J'); }
+{ const s = UVS_SAPP[1], p = { k: 2000, A: 0.6, f: 10, V: 10, lam: 520 }; ok(Math.abs(s.build(p, 0).solution.val - 3e-4) < 1e-12 && Math.abs(s.build(p, 1).solution.val - 3e-3) < 1e-12, 'étalonnage'); }
 // ---- ANA et VAL
 const tous = [...UVS_ANA, ...UVS_VAL];
 ok(new Set(tous.map(e => e.id)).size === tous.length, 'identifiants uniques');
