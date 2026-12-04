@@ -6095,3 +6095,5 @@ Object.assign(SYMBOLES, {
 // Lot BTS 5 : S'APP « données » de domaine « Chimie » (dosage d'un comprimé d'aspirine, solution de permanganate)
 ['Chimie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Plans'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+// Lot BTS 3 : chapitre « Rhéologie » (S'APP viscosimètre, perte de viscosité, test 3ITT)
+['Rhéologie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
