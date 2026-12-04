@@ -3301,9 +3301,9 @@ export const ENONCES = [
         tokens.an = tok(`${p.an}`, 'Année de lancement', p.an, '');
         tokens.MT = tok('5,97 × 10²⁴ kg', 'Masse de la Terre', 5.97e24, 'kg');
         return { tokens, derivees: [],
-          texte: ['Deux satellites, lancés en ', T('an'), ', ont pour masses ', T('m1'), ' et ', T('m2'), '. Leurs centres sont distants de ', T('d'), '. On les assimile à des points (leur taille est négligeable devant la distance). On donne ', T('G'), '. Quelle est la valeur de la force d’attraction gravitationnelle entre eux ?'],
+          texte: ['Deux satellites, lancés en ', T('an'), ' autour de la Terre (', T('MT'), '), ont pour masses ', T('m1'), ' et ', T('m2'), '. Leurs centres sont distants de ', T('d'), '. On les assimile à des points. On donne ', T('G'), '. Quelle est la valeur de la force d’attraction gravitationnelle entre eux ?'],
           utiles: ['G', 'm1', 'm2', 'd'],
-          raisons: { an: 'L’année de lancement n’intervient pas dans la loi de la gravitation.' },
+          raisons: { an: 'L’année de lancement n’intervient pas dans la loi de la gravitation.', MT: 'La masse de la Terre n’intervient pas : on cherche la force entre les deux satellites, pas celle que la Terre exerce sur l’un d’eux.' },
           cherche: { bonne: 'La force gravitationnelle F entre les deux satellites (en N)', faux: ['Le champ de gravitation créé par un satellite (en N·kg⁻¹)', 'Le poids d’un satellite sur la Terre (en N)', 'La force exercée par la Terre sur un satellite (en N)'] },
           manque: null, solution: { txt: 'F = frac(G·m₁·m₂|d²)', val: p.G * p.m1 * p.m2 * 1e6 / (p.d * p.d), u: 'N' } };
       }
@@ -3314,9 +3314,9 @@ export const ENONCES = [
       tokens.ds = tok(`${p.ds} millions de km`, 'Distance de la planète au Soleil', p.ds * 1e9, 'm');
       return { tokens,
         derivees: [{ id: 'd', nom: 'Distance d au centre de la planète', expr: 'd = rayon + altitude', val: (p.R + p.h) * 1000, u: 'm' }],
-        texte: ['Une planète sphérique de masse ', T('M'), ' a un rayon de ', T('R'), '. Une sonde de ', T('m'), ' est posée sur le sol. On donne ', T('G'), '. Quelle est la valeur du champ de gravitation créé par la planète en un point situé à ', T('h'), ' d’altitude (au-dessus du sol) ?'],
+        texte: ['Une planète sphérique de masse ', T('M'), ' a un rayon de ', T('R'), '. Une sonde de ', T('m'), ' est posée sur le sol (la planète est à ', T('ds'), ' du Soleil). On donne ', T('G'), '. Quelle est la valeur du champ de gravitation créé par la planète en un point situé à ', T('h'), ' d’altitude (au-dessus du sol) ?'],
         utiles: ['G', 'M', 'R', 'h'],
-        raisons: { m: 'Le champ de gravitation créé par la planète ne dépend pas de la masse de la sonde qui s’y trouve.' },
+        raisons: { m: 'Le champ de gravitation créé par la planète ne dépend pas de la masse de la sonde qui s’y trouve.', ds: 'La distance au Soleil ne sert pas : on cherche le champ créé par la planète, à une distance de son centre.' },
         cherche: { bonne: 'Le champ de gravitation g créé par la planète (en N·kg⁻¹)', faux: ['La force de gravitation subie par la sonde (en N)', 'L’intensité de la pesanteur à la surface de la planète (en N·kg⁻¹)', 'La distance d du point au centre de la planète (en m)'] },
         manque: null, solution: { txt: 'g = frac(G·M|d²), avec d = R + h', val: p.G * p.M * Math.pow(10, p.ex) / Math.pow((p.R + p.h) * 1000, 2), u: 'N·kg⁻¹' } };
     },
@@ -3334,9 +3334,9 @@ export const ENONCES = [
         tokens.mp = tok(`${p.mp} g`, 'Masse de chaque bille', p.mp * 1e-3, 'kg');
         tokens.Ht = tok(`${p.Ht} cm`, 'Hauteur de la table', p.Ht * 1e-2, 'm');
         return { tokens, derivees: [],
-          texte: ['Deux petites billes de ', T('mp'), ' portent des charges de ', T('q1'), ' et ', T('q2'), '. Leurs centres sont distants de ', T('d'), '. On donne ', T('k'), '. Les billes sont assimilées à des charges ponctuelles placées dans l’air (assimilé au vide). Quelle est la valeur de la force électrostatique entre les billes ?'],
+          texte: ['Deux petites billes de ', T('mp'), ', posées sur une table de ', T('Ht'), ' de haut, portent des charges de ', T('q1'), ' et ', T('q2'), '. Leurs centres sont distants de ', T('d'), '. On donne ', T('k'), '. Les billes sont assimilées à des charges ponctuelles dans l’air (assimilé au vide). Quelle est la valeur de la force électrostatique entre les billes ?'],
           utiles: ['k', 'q1', 'q2', 'd'],
-          raisons: { mp: 'La masse des billes n’intervient pas dans la loi de Coulomb (elle servirait pour calculer leur poids ou leur accélération).' },
+          raisons: { mp: 'La masse des billes n’intervient pas dans la loi de Coulomb (elle servirait pour calculer leur poids ou leur accélération).', Ht: 'La hauteur de la table n’intervient pas : seule compte la distance entre les centres des billes.' },
           cherche: { bonne: 'La force électrostatique F entre les deux billes (en N)', faux: ['Le champ électrique créé par une bille (en V·m⁻¹)', 'La force gravitationnelle entre les deux billes (en N)', 'Le poids des billes (en N)'] },
           manque: null, solution: { txt: 'F = k·|q₁·q₂| / d²', val: 9.0e9 * p.q1 * 1e-9 * p.q2 * 1e-9 / Math.pow(p.d * 1e-2, 2), u: 'N' } };
       }
@@ -3347,7 +3347,7 @@ export const ENONCES = [
       tokens.Lp = tok(`${p.Lp} cm`, 'Longueur de chaque plaque', p.Lp * 1e-2, 'm');
       return { tokens,
         derivees: [{ id: 'E', nom: 'Valeur du champ électrique E entre les plaques', expr: 'E = U / distance', val: p.U / (p.e * 1e-3), u: 'V·m⁻¹' }],
-        texte: ['Deux plaques parallèles, distantes de ', T('e'), ', sont reliées à un générateur qui impose une tension de ', T('U'), '. Une petite boule de ', T('mp'), ', portant une charge de ', T('q'), ', est placée entre les plaques. On néglige les effets de bord : le champ est uniforme entre les plaques. Quelle est la valeur de la force électrique qu’elle subit ?'],
+        texte: ['Deux plaques parallèles de ', T('Lp'), ' de long, distantes de ', T('e'), ', sont soumises à une tension de ', T('U'), '. Une petite boule de ', T('mp'), ', portant une charge de ', T('q'), ', est placée entre elles. On néglige les effets de bord : le champ est uniforme entre les plaques. Quelle est la valeur de la force électrique qu’elle subit ?'],
         utiles: ['U', 'e', 'q'],
         raisons: { mp: 'La masse de la boule n’intervient pas dans la force électrique F = q·E (elle servirait pour son poids).', Lp: 'La longueur des plaques ne sert pas : le champ entre les plaques ne dépend que de la tension et de la distance qui les sépare.' },
         cherche: { bonne: 'La force électrique F subie par la boule (en N)', faux: ['Le champ électrique E entre les plaques (en V·m⁻¹)', 'Le poids de la boule (en N)', 'L’énergie potentielle électrique de la boule (en J)'] },

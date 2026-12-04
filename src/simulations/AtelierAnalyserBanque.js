@@ -1345,10 +1345,10 @@ export const RELATIONS = [
     ] },
   { id: 'ch-coulomb', schema: { type: 'deuxCharges' }, domaine: 'Interactions et champs', titre: 'Force entre deux charges',
     enonce: 'Deux petites sphères portent des charges q₁ et q₂ connues, et leurs centres sont séparés d’une distance d connue. On les assimile à des charges ponctuelles, placées dans le vide (ou dans l’air). On cherche la valeur de la force électrostatique entre elles.', q: 'Quelle relation permet de répondre ?', options: [
-      V('F = k·|q₁·q₂| / d²', 'C’est la loi de Coulomb : la force est proportionnelle au produit des charges et inversement proportionnelle au carré de la distance.'),
+      V('F = frac(k·(|q₁|·|q₂|)|d²)', 'C’est la loi de Coulomb : la force est proportionnelle au produit des charges et inversement proportionnelle au carré de la distance.'),
       F('F = frac(G·m₁·m₂|d²)', 'C’est la loi de la gravitation (masses). Ici on connaît des charges, pas des masses.'),
-      F('F = k·|q₁·q₂| / d', 'Le carré de la distance est oublié.'),
-      F('F = k·|q₁ + q₂| / d²', 'Les charges se multiplient dans la loi de Coulomb, elles ne s’additionnent pas.'),
+      F('F = frac(k·(|q₁|·|q₂|)|d)', 'Le carré de la distance est oublié.'),
+      F('F = frac(k·(|q₁| + |q₂|)|d²)', 'Les charges se multiplient dans la loi de Coulomb, elles ne s’additionnent pas.'),
     ] },
   { id: 'ch-champ-g', domaine: 'Interactions et champs', titre: 'Champ de gravitation d’une planète',
     enonce: 'On connaît la masse M d’une planète et la distance d entre son centre et un point de l’espace. On cherche la valeur du champ de gravitation créé par la planète en ce point.', q: 'Quelle relation permet de répondre ?', options: [
@@ -2218,7 +2218,12 @@ export const PREVOIR = [
       F('divisée par 8', 'La force varie comme 1/d², pas 1/d³ : le facteur est 2² = 4.'),
       F('multipliée par 2', 'L’attraction gravitationnelle diminue quand la distance augmente.'),
       V('divisée par 4', 'F = G·m₁·m₂/d² : d double, d² est multiplié par 4, donc F est divisée par 4.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('F varie comme 1/d² : d doublée, d² multipliée par 4, donc F divisée par 4', 'La loi de la gravitation contient le carré de la distance entre les centres.'),
+        F('F varie comme 1/d : doubler la distance divise la force par 2', 'Le carré de la distance est oublié : la distance intervient au carré dans la loi.'),
+        F('F est proportionnelle à la distance : plus les masses s’éloignent, plus elles s’attirent', 'La force diminue quand les masses s’éloignent : la distance est au dénominateur.'),
+    ] } },
   { id: 'ch-m-double', domaine: 'Interactions et champs', titre: 'Masse doublée',
     enonce: 'Deux masses m₁ et m₂ s’attirent à distance fixée. On double m₁ sans toucher à m₂.', q: 'La force d’attraction gravitationnelle est…', options: [
       V('doublée', 'F = G·m₁·m₂/d² est proportionnelle à m₁ : si m₁ double, F double.'),
@@ -2237,14 +2242,24 @@ export const PREVOIR = [
       F('multipliée par 8', 'La distance est fixée ; seules q₁ et q₂ changent, chacune par un facteur 2 : 2 × 2 = 4.'),
       V('multipliée par 4', 'F = k·|q₁·q₂|/d² : q₁ et q₂ doublent, donc le produit est multiplié par 2 × 2 = 4.'),
       F('divisée par 4', 'La division par 4 correspond au doublement de la distance (1/d²). Ici la distance ne change pas et les charges augmentent la force.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('F est proportionnelle au produit q₁·q₂ : chaque charge double, donc le produit est multiplié par 4', '(2 q₁) × (2 q₂) = 4 q₁·q₂.'),
+        F('F dépend de la somme q₁ + q₂ : la somme double, donc F double', 'La loi de Coulomb contient un produit, pas une somme.'),
+        F('la distance n’a pas changé, donc la force ne change pas', 'La force dépend aussi des charges : à distance fixée, changer les charges change la force.'),
+    ] } },
   { id: 'ch-altitude', domaine: 'Interactions et champs', titre: 'Champ à une altitude égale au rayon',
-    enonce: 'Au niveau du sol, le champ de gravitation d’une planète vaut g₀. On monte à une altitude égale au rayon de la planète (donc à une distance 2R de son centre).', q: 'Le champ de gravitation y vaut…', options: [
+    enonce: 'Au niveau du sol, le champ de gravitation d’une planète vaut g₀. On monte à une altitude égale au rayon de la planète (donc à une distance 2R de son centre, deux fois plus loin).', q: 'Le champ de gravitation y vaut…', options: [
       F('frac(g₀|2)', 'g varie comme 1/d², pas comme 1/d : doubler la distance divise g par 4, pas par 2.'),
       F('frac(g₀|3)', 'Le champ n’est pas inversement proportionnel à la distance ; il suit 1/d², donc le facteur est 4.'),
       V('frac(g₀|4)', 'g = G·M/d² : la distance au centre passe de R à 2R, donc d² est multipliée par 4 et g est divisé par 4.'),
       F('frac(g₀|8)', 'On ne trouve 8 qu’avec un cube de la distance ; la loi est en d², donc 2² = 4.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('g est proportionnel à 1/d² : d passe de R à 2R, donc g est divisé par 2² = 4', 'Le champ de gravitation varie comme l’inverse du carré de la distance au centre.'),
+        F('g est proportionnel à 1/d : doubler la distance au centre divise g par 2', 'Le carré de la distance est oublié dans l’expression de g.'),
+        F('g ne dépend que de la masse de la planète, qui ne change pas', 'g dépend aussi de la distance au centre de la planète : en s’éloignant, le champ diminue.'),
+    ] } },
   { id: 'ch-reaction', domaine: 'Interactions et champs', titre: 'Terre et Lune',
     enonce: 'La Terre attire la Lune. La Lune est environ 81 fois moins massive que la Terre.', q: 'La force exercée par la Lune sur la Terre est…', options: [
       F('81 fois plus petite que celle de la Terre sur la Lune', 'La loi de la gravitation est symétrique en m₁ et m₂ : la force a la même valeur dans les deux sens ; seule l’accélération dépend de la masse.'),
@@ -2263,14 +2278,12 @@ export const PREVOIR = [
       F('masse et poids environ 2,7 fois plus petits', 'Masse et poids sont deux grandeurs distinctes : la masse ne dépend pas du lieu.'),
       V('masse inchangée, poids environ 2,7 fois plus petit', 'La masse mesure la quantité de matière et ne change pas ; le poids P = m·g est divisé par 2,7 car g est 2,7 fois plus faible.'),
       F('masse environ 2,7 fois plus petite, poids inchangé', 'C’est l’inverse : la masse ne dépend pas du lieu, le poids oui.'),
-    ] },
-  { id: 'ch-signes', domaine: 'Interactions et champs', titre: 'Deux charges de même signe',
-    enonce: 'Deux petites boules portent chacune une charge positive.', q: 'La force électrostatique entre elles est…', options: [
-      V('répulsive', 'Des charges de même signe se repoussent ; des charges de signes opposés s’attirent.'),
-      F('attractive', 'C’est le cas pour deux charges de signes opposés.'),
-      F('nulle', 'Deux charges s’exercent toujours une force : seule l’absence de charge donne une force nulle.'),
-      F('attractive si elles sont proches, répulsive si elles sont éloignées', 'Le sens de la force ne dépend que des signes des charges, pas de la distance.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('la masse mesure la quantité de matière ; le poids P = m·g dépend de g, donc du lieu', 'Sur Mars g est plus faible : le poids diminue, la masse reste la même.'),
+        F('masse et poids sont la même grandeur : si l’une change, l’autre change aussi', 'Masse (en kg) et poids (en N) sont deux grandeurs différentes.'),
+        F('le poids est une propriété de l’objet comme sa masse : il ne dépend pas du lieu', 'Le poids est la force exercée par l’astre : il dépend du champ de gravitation du lieu.'),
+    ] } },
   { id: 'dist-volume', domaine: 'Distillation', titre: 'Un mélange plus riche en éthanol',
     enonce: 'On distille deux mélanges de même volume, l’un à 10 % et l’autre à 20 % d’éthanol en volume, avec le même rendement.', q: 'Le volume d’éthanol récupéré avec le second mélange est…', options: [
       V('doublé', 'V_récupéré = η × x × V est proportionnel à x : x double, donc V_récupéré double.'),
@@ -8999,26 +9012,38 @@ export const PREVOIR = [
     ] },
   // ── Lot 2 (1G) : exercices ajoutés pour couvrir les capacités sans exercice (interactions, fluide au repos, énergie électrique, mouvement, énergie mécanique) ──
   { id: 'ch-influence-papier', domaine: 'Interactions et champs', titre: 'Un bâton frotté attire du papier neutre',
-    enonce: 'On frotte une règle en plastique avec un chiffon, puis on l’approche de petits morceaux de papier neutres posés sur la table : ils sautent vers la règle.', q: 'Pourquoi le papier, électriquement neutre, est-il attiré ?', options: [
-      V('les charges du papier se déplacent : le côté proche prend le signe opposé de la règle', 'C’est l’influence électrostatique : la règle chargée déplace légèrement les charges du papier. Le côté proche, de signe opposé à celui de la règle, est plus près donc plus attiré que le côté éloigné n’est repoussé : la force résultante est attractive.'),
-      F('le papier est neutre : aucune force électrique, c’est un courant d’air', 'Un objet neutre peut subir une force électrique : ses charges + et − se répartissent autrement sous l’effet de la règle chargée (influence). L’effet se produit aussi sans courant d’air.'),
-      F('la règle donne d’abord une partie de sa charge au papier, qui est alors attiré', 'Le papier est attiré à distance, avant tout contact : il n’a donc pas reçu de charge de la règle.'),
-      F('le papier prend une charge de même signe que la règle, donc il est attiré', 'Deux charges de même signe se repoussent. L’attraction vient d’un déplacement de charges dans le papier, qui reste globalement neutre.'),
-    ] },
-  { id: 'ch-pendule-contact', domaine: 'Interactions et champs', titre: 'Pendule électrique : attiré puis repoussé',
-    enonce: 'Une petite boule de pendule électrique, d’abord neutre, est attirée par une tige chargée positivement. Elle touche la tige, puis est aussitôt repoussée.', q: 'Pourquoi la boule est-elle repoussée après le contact ?', options: [
-      V('elle a reçu des charges positives de la tige : elle est chargée comme elle', 'Au contact, une partie de la charge de la tige passe sur la boule. Les deux objets portent alors des charges de même signe : ils se repoussent.'),
-      F('elle est redevenue neutre au contact de la tige, qui la repousse', 'Une boule neutre est attirée (influence), pas repoussée. Une répulsion exige une charge de même signe que celle de la tige.'),
-      F('elle a pris une charge négative, de signe opposé à celui de la tige', 'Des charges de signes opposés s’attirent : une boule négative resterait collée à la tige.'),
-      F('la tige repousse toujours les objets qu’elle touche, quelle que soit leur charge', 'Le sens de la force dépend du signe des charges : un objet neutre est attiré, un objet de signe opposé aussi.'),
-    ] },
-  { id: 'ch-analogie-formes', domaine: 'Interactions et champs', titre: 'Coulomb et gravitation : une analogie',
-    enonce: 'On compare la loi de la gravitation universelle, F = frac(G·m₁·m₂|d²), et la loi de Coulomb, F = k·|q₁·q₂| / d².', q: 'Quelle analogie existe entre ces deux lois ?', options: [
-      V('les deux forces varient en 1/d² et sont proportionnelles à un produit', 'Dans les deux cas : produit de deux grandeurs (masses ou charges) et inverse du carré de la distance entre les centres. Seules les constantes (G ou k) et la nature de la grandeur diffèrent.'),
-      F('les deux forces sont toujours attractives, comme le poids', 'La gravitation est toujours attractive, mais la force électrostatique est répulsive entre charges de même signe.'),
-      F('les deux forces dépendent de la somme des deux grandeurs (m₁ + m₂ ou q₁ + q₂)', 'Les deux lois contiennent un produit, pas une somme : doubler une seule des grandeurs double la force.'),
-      F('les deux forces augmentent quand les deux objets s’éloignent', 'Dans les deux lois, la force diminue quand la distance augmente (variation en 1/d²).'),
-    ] },
+    enonce: 'On frotte une règle en plastique avec un chiffon, puis on la rapproche, sans la toucher, de petits morceaux de papier électriquement neutres posés sur la table.', q: 'Que se passe-t-il pour les morceaux de papier ?', options: [
+      V('ils sautent vers la règle : ils sont attirés', 'C’est l’expérience classique : le papier neutre est attiré sans contact.'),
+      F('ils ne bougent pas : un objet neutre ne subit aucune force électrique', 'L’expérience montre le contraire : la neutralité globale ne suffit pas à annuler toute force électrique.'),
+      F('ils sont repoussés par la règle', 'Une répulsion demanderait une charge de même signe que celle de la règle : le papier est neutre.'),
+    ],
+    justification: { q: 'Pourquoi, alors que le papier est neutre ?', options: [
+      V('les charges du papier se déplacent un peu : le côté proche de la règle prend le signe opposé et est plus attiré qu’il n’est repoussé de l’autre côté', 'C’est l’influence électrostatique : le papier reste globalement neutre, mais ses charges se répartissent autrement ; la force résultante est attractive.'),
+      F('la règle donne d’abord une partie de sa charge au papier, qui est alors attiré', 'Le papier est attiré à distance, avant tout contact : il n’a donc rien reçu de la règle.'),
+      F('le papier prend une charge de même signe que la règle, donc il est attiré', 'Deux charges de même signe se repoussent : l’attraction a une autre origine.'),
+    ] } },
+  { id: 'ch-pendule-contact', domaine: 'Interactions et champs', titre: 'Pendule électrique : attiré puis repoussé',
+    enonce: 'Une petite boule de pendule électrique, d’abord neutre, est attirée par une tige chargée positivement. Elle touche la tige.', q: 'Juste après le contact, la boule…', options: [
+      V('est repoussée par la tige', 'C’est ce qu’on observe : après le contact, la boule s’écarte de la tige.'),
+      F('reste collée à la tige : elle y est toujours attirée', 'L’attraction initiale venait de l’influence de la tige sur la boule neutre ; après le contact, la situation a changé.'),
+      F('retombe sans plus rien subir de la part de la tige', 'La boule et la tige sont proches : une force électrique s’exerce encore entre elles.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('au contact, la boule a reçu des charges positives de la tige : elle est chargée comme elle', 'Deux objets chargés du même signe se repoussent.'),
+      F('la boule a pris une charge négative, de signe opposé à celui de la tige', 'Des charges de signes opposés s’attirent : la boule resterait collée à la tige.'),
+      F('la tige repousse toujours les objets qu’elle touche, quelle que soit leur charge', 'Le sens de la force dépend du signe des charges : un objet neutre ou de signe opposé est attiré.'),
+    ] } },
+  { id: 'ch-analogie-formes', domaine: 'Interactions et champs', titre: 'Coulomb et gravitation : une analogie',
+    enonce: 'Deux masses ponctuelles s’attirent par gravitation ; deux charges ponctuelles de même signe se repoussent par interaction électrostatique. On triple la distance entre les deux masses, puis on triple la distance entre les deux charges (masses et charges inchangées).', q: 'La valeur de la force gravitationnelle et celle de la force électrostatique sont…', options: [
+      V('toutes deux divisées par 9', 'Les deux lois varient comme l’inverse du carré de la distance : 3² = 9.'),
+      F('toutes deux divisées par 3', 'Le carré de la distance est oublié : la distance intervient au carré dans les deux lois.'),
+      F('la gravitation divisée par 9 et la force électrostatique inchangée', 'La force électrostatique dépend aussi de la distance entre les charges, comme la gravitation.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les deux lois contiennent un produit de deux grandeurs et l’inverse du carré de la distance', 'F = frac(G·m₁·m₂|d²) et F = frac(k·q₁·q₂|d²) : même structure, seules les constantes et la nature des grandeurs diffèrent.'),
+      F('seule la loi de la gravitation contient le carré de la distance : la force de Coulomb varie comme l’inverse de d', 'Les deux lois varient comme 1/d² : c’est l’une de leurs analogies.'),
+      F('ces forces sont proportionnelles à la distance : elles triplent', 'La force diminue quand la distance augmente : la distance est au dénominateur.'),
+    ] } },
   { id: 'fl1g-micro-masse-volumique', domaine: 'Fluide au repos : pression et loi de Mariotte', titre: 'Masse volumique d’un gaz que l’on comprime',
     enonce: 'De l’air est enfermé dans une seringue bouchée. On enfonce le piston pour diviser le volume de l’air par 3 ; aucune fuite n’a lieu.', q: 'La masse volumique ρ de l’air enfermé est alors…', options: [
       V('multipliée par 3', 'La même masse d’air occupe un volume 3 fois plus petit : à l’échelle microscopique, les entités sont plus serrées.'),
