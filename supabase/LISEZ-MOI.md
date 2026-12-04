@@ -237,3 +237,8 @@ Tant qu'il est à `false`, la page « Mon compte » garde le bouton « Demander 
 **Ce que fait la fonction :** adresse en liste fermée d'académies (pas un simple motif « ac-… »), 3 demandes par jour et par adresse, 5 par heure et par réseau, 150 par jour au total,
 400 comptes libres au plus, compte jamais confirmé supprimé au bout de 14 jours. Un enseignant inscrit librement est un professeur normal (il crée ses classes, 8 au plus) ; Energy@School reste réservé (accordé par vous).
 Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le compte à la main, comme avant.
+
+## Protections du 4 décembre 2026 (audit global, partie 1.1)
+- `58-signalements-plafonds.sql` (+ `tests/58-…-test.sql`, retour : `58-…-retour.sql`) : signalements limités à 100 par 24 h et images à 60 par 24 h / 100 Mo au total, une seule alerte téléphone par tranche de 10 minutes (tâche programmée `signalements-alerte-resume`).
+- `59-codes-faux-direct.sql` (+ `tests/59-…-test.sql`, retour : `59-…-retour.sql`) : limite des codes faux pour rejoindre une séance (200 en 10 minutes ou 1 000 en 24 h depuis un même réseau, empreinte seulement, effacée après 24 h).
+- Appliqués sur Supabase le 4 décembre 2026 après tests sur une base de remplacement, puis test annulé sur la vraie base. Les sauvegardes sont dans un dépôt privé séparé (voir `claude/procedure_restauration.md` du projet Claude).
