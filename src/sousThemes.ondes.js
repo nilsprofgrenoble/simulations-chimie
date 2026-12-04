@@ -27,7 +27,7 @@ export default {
     { id: 'interferences', nom: 'Interférences : constructives ou destructives', capacite: 'Prévoir, à partir de la différence de chemin ou du retard, si deux ondes issues de sources en phase interfèrent de façon constructive ou destructive.',
       refs: [...ITF_ONDES, '34:itf-sapp-cuve', '34:itf-sapp-hp', '37:prevoir:itf-ana-source', '37:prevoir:itf-ana-casque', '77:plausible:itf-val-delta', '77:plausible:itf-val-silence'] },
     { id: 'young', nom: 'Les franges de Young', capacite: 'Exploiter l’interfrange i = λ·D / b d’un dispositif à deux fentes ou deux trous (b : distance entre les fentes).',
-      refs: [...YOUNG_ONDES, '34:you-sapp-young', '37:prevoir:you-ana-trous', '37:prevoir:you-ana-couleur', '37:prevoir:you-ana-sombre', '77:plausible:you-val-unite', '77:plausible:you-val-pointe'] },
+      refs: [...YOUNG_ONDES, '34:you-sapp-young', '37:prevoir:you-ana-trous', '37:prevoir:you-ana-couleur', '77:plausible:you-val-unite', '77:plausible:you-val-pointe'] },
     { id: 'doppler', nom: 'L’effet Doppler', capacite: 'Exploiter le décalage Doppler δf = f_e·v / c pour déterminer une vitesse ; prévoir le sens du décalage de fréquence.',
       refs: DOPPLER },
     { id: 'niveau-sonore', nom: 'Intensité et niveau sonore', capacite: 'Relier l’intensité sonore et le niveau d’intensité L = 10 log (I / I₀) ; exploiter l’atténuation avec la distance et par absorption.',

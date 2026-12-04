@@ -5949,26 +5949,41 @@ export const PREVOIR = [
       F('on ne peut pas comparer sans connaître la durée des chutes', 'Le théorème de l’énergie cinétique relie les vitesses sans passer par le temps : la durée de chute n’est pas nécessaire.'),
     ] },
   { id: 'icc-ana-dominante', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Une balance dix fois plus précise',
-    enonce: 'Pour trouver la masse volumique d’un cylindre, ρ = frac(4 m|π d² h), on mesure la masse m à 0,1 g près avec une balance (frac(u(m)|m) ≈ 0,06 %), et le diamètre d à la règle graduée (frac(2 u(d)|d) ≈ 3 %, en tenant compte de l’exposant de d) ; la hauteur h contribue pour frac(u(h)|h) ≈ 0,4 %. On remplace la balance par une balance dix fois plus précise : u(m) est divisée par 10. Les grandeurs sont indépendantes.', q: 'Que devient l’incertitude-type u(ρ) ?', options: [
+    enonce: 'Pour trouver la masse volumique d’un cylindre, ρ = frac(4 m|π d² h), on mesure m à la balance (frac(u(m)|m) ≈ 0,06 %), d à la règle (frac(2 u(d)|d) ≈ 3 %, exposant de d compris) et h (frac(u(h)|h) ≈ 0,4 %). Les grandeurs sont indépendantes. On remplace la balance par une balance dix fois plus précise : u(m) est divisée par 10.', q: 'Que devient l’incertitude-type u(ρ) ?', options: [
       V('elle ne change presque pas : la masse compte peu', 'Les contributions s’additionnent en quadrature : 0,06 %, 3 % et 0,4 %. Le terme du diamètre domine (environ 3 %) : réduire le terme de la masse, déjà minuscule, ne change pas le résultat. Pour améliorer u(ρ), il faut mesurer mieux le diamètre.'),
       F('elle est divisée par 10, comme u(m)', 'u(ρ) n’est pas proportionnelle à u(m) seule : elle combine trois contributions. Diviser par 10 la plus petite d’entre elles laisse la plus grande, celle du diamètre, inchangée.'),
       F('elle est divisée par sqrt(10), soit environ 3', 'Le facteur sqrt(10) n’intervient pas ici : on divise une seule grandeur d’entrée, la masse, dont le poids dans u(ρ) était négligeable avant la modification.'),
       F('elle diminue d’environ 10 %, un dixième de la masse', 'Rien ne justifie un dixième : le terme de la masse (0,06 %) est déjà minuscule devant celui du diamètre (3 %), donc la variation de u(ρ) est bien inférieure à 1 %.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('u(ρ) diminue nettement, puisque la masse figure dans la formule de ρ', 'Que m figure dans la formule ne suffit pas : ce qui compte, c’est le poids de sa contribution (0,06 %) devant celle du diamètre (3 %).'),
+      F('u(ρ) est divisée par 10, comme u(m)', 'Seule la contribution de la masse est divisée par 10 ; les autres ne changent pas, et la plus grande domine.'),
+      V('les contributions se composent en quadrature : celle du diamètre (3 %) domine, celle de la masse est déjà négligeable', 'Les incertitudes relatives des grandeurs indépendantes se composent en quadrature : diviser par 10 un terme déjà très petit ne change presque rien au total.'),
+    ] } },
   { id: 'icc-ana-tirages', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Cent fois plus de tirages',
-    enonce: 'Pour estimer u(ρ), on simule N = 1 000 tirages au hasard de m, d et h (lois normales, écarts-types u(m), u(d), u(h)), on calcule ρ à chaque tirage, puis l’écart-type des valeurs de ρ. On refait la simulation avec N = 100 000 tirages, les valeurs d’entrée et leurs incertitudes-types restant les mêmes.', q: 'Que deviennent l’incertitude u(ρ) donnée par la formule et l’écart-type des tirages ?', options: [
+    enonce: 'Pour estimer u(ρ), on simule N = 1 000 tirages au hasard de m, d et h (lois normales, écarts-types u(m), u(d), u(h)), on calcule ρ à chaque tirage, puis l’écart-type des valeurs de ρ. On refait la simulation en multipliant par 100 le nombre de tirages (N = 100 000), les valeurs d’entrée et leurs incertitudes-types restant les mêmes.', q: 'Que deviennent l’incertitude u(ρ) donnée par la formule et l’écart-type des tirages ?', options: [
       V('u(ρ) ne change pas ; l’écart-type fluctue moins', 'La formule ne dépend pas de N : elle ne contient que les valeurs mesurées et leurs incertitudes-types. N est le nombre de tirages simulés, pas le nombre de mesures : il règle la stabilité de l’estimation, pas la valeur de u(ρ).'),
       F('u(ρ) est divisée par 10, car N est multiplié par 100', 'La division par sqrt(N) concerne la moyenne de N mesures réelles (type A), pas N tirages simulés. Ici, les incertitudes d’entrée sont fixées : simuler davantage ne rend pas la mesure plus précise.'),
       F('l’écart-type des tirages tend vers zéro quand N augmente', 'L’écart-type des tirages tend vers une valeur proche de u(ρ), non nulle : il décrit la dispersion de ρ due aux incertitudes d’entrée, que plus de tirages ne suppriment pas.'),
       F('u(ρ) augmente, car on cumule plus de valeurs dispersées', 'Plus de tirages ne dispersent pas davantage ρ : on estime mieux la même dispersion. L’écart-type obtenu se stabilise près de u(ρ) au lieu de croître.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('plus de tirages donne un résultat plus précis, donc u(ρ) diminue', 'Plus de tirages rend l’estimation de u(ρ) plus stable, pas plus petite : u(ρ) ne dépend que de u(m), u(d) et u(h).'),
+      V('u(ρ) est fixée par u(m), u(d), u(h) ; N ne fait que stabiliser l’estimation par simulation', 'Avec les mêmes entrées et les mêmes lois normales, la valeur vers laquelle l’écart-type des tirages converge est la même : N règle seulement la fluctuation autour d’elle.'),
+      F('u(ρ) diminue comme frac(1|√N), comme l’incertitude d’une moyenne', 'N est ici un nombre de tirages simulés, pas un nombre de mesures de la grandeur : la division par √n concerne l’incertitude-type d’une moyenne de mesures.'),
+    ] } },
   { id: 'icc-ana-seuil', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Deux quotients de part et d’autre du seuil',
-    enonce: 'Deux groupes mesurent la même masse volumique et la comparent à la valeur de référence. Le premier trouve z = 1,9, le second z = 2,1 (z = quotient de l’écart par l’incertitude-type). On rappelle que le seuil z = 2 est une convention d’usage.', q: 'Que peut-on dire de ces deux résultats ?', options: [
+    enonce: 'Deux groupes mesurent la même masse volumique et la comparent à la valeur de référence. Le premier trouve z = 1,9, le second un quotient légèrement plus grand, z = 2,1 (z = écart divisé par l’incertitude-type ; référence supposée connue sans incertitude). Le seuil z = 2 est une convention d’usage.', q: 'Comment interpréter ces deux résultats ?', options: [
       V('ils sont presque à égalité : le seuil est conventionnel', 'Un écart de 0,2 sur z est petit : le seuil de 2 est une convention, pas une loi de la nature. Les deux résultats se discutent de la même façon : on regarde les sources d’erreur possibles plutôt que de trancher à 1,9 ou 2,1.'),
       F('le premier prouve que la valeur de référence est exacte', 'Un z inférieur à 2 dit seulement qu’on ne détecte pas de désaccord avec cette incertitude. Il ne prouve rien sur la valeur de référence ni sur la valeur vraie.'),
       F('le second prouve que la mesure est fausse, le premier qu’elle est juste', 'Aucun des deux ne « prouve » quoi que ce soit : le seuil est une convention, et un z proche de 2 impose de discuter, pas de condamner ou de valider.'),
       F('les deux sont incompatibles, puisque z n’est pas nul', 'Un z nul serait un cas exceptionnel : deux valeurs mesurées sont rarement identiques. Un z inférieur à 2 est, par convention, considéré comme compatible.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('z < 2 prouve que la valeur est exacte, z > 2 prouve que la mesure est fausse', 'Ni l’un ni l’autre : z compte un écart en nombre d’incertitudes-types, et le seuil de 2 est un usage (environ 95 % des cas pour une loi normale).'),
+      F('le groupe à 2,1 a forcément mal mesuré', 'Rien ne le permet : à 1,9 comme à 2,1, la situation est la même, on discute les sources d’erreur possibles.'),
+      V('un écart de 0,2 sur z est petit et le seuil de 2 est une convention : les deux résultats se discutent de la même façon', 'Les deux mesures ne sont guère différentes : on ne bascule pas de « compatible » à « incompatible » à 2,0 pile.'),
+    ] } },
   { id: 'rda-ana-position', domaine: 'Radioactivité : diagramme (N, Z) et équations de désintégration', titre: 'Un noyau radioactif dans le diagramme',
     enonce: 'Dans le diagramme (N, Z), un noyau radioactif léger se trouve à droite de la zone des noyaux stables : il a plus de neutrons que les noyaux stables de même nombre de protons Z.', q: 'Quel type de radioactivité va-t-il le plus probablement présenter ?', options: [
       V('β⁻ : un neutron se transforme en proton, ce qui réduit l’excès de neutrons', 'En radioactivité β⁻, un neutron devient un proton (et émet un électron) : N diminue de 1 et Z augmente de 1, le noyau se rapproche de la zone des noyaux stables.'),
@@ -6687,21 +6702,24 @@ export const PREVOIR = [
       F('(1) seulement : c’est la répétition qui définit le type B', 'La répétition de mesures et le calcul d’un écart-type définissent l’évaluation de type A, pas de type B.'),
       F('(1), (2) et (3) : toute incertitude est de type B', 'Les types A et B se distinguent par la méthode d’évaluation : statistique pour A, autre approche pour B.'),
       F('aucune : le type B ne concerne que les erreurs systématiques', 'Le type B désigne la méthode d’évaluation, pas la nature de l’erreur : tolérance et résolution en sont des exemples.'),
-    ] },
-  { id: 'mes-ana-ecriture-chiffres', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Écrire le résultat avec son incertitude',
-    ...presenter({ contexte: 'Un calcul donne une masse et son incertitude-type.', liste: [['Masse calculée', 'm = 25,4376 g'], ['Incertitude-type', 'u = 0,0423 g'], ['Convention d’arrondi', 'u est donnée avec 2 chiffres significatifs si son premier chiffre significatif est 1, 2, 3 ou 4, et avec 1 sinon ; la masse est arrondie à la même décimale que u']] }), q: 'Quelle écriture du résultat est correcte ?', options: [
-      V('m = 25,438 g ; u = 0,042 g', 'u = 0,0423 commence par 4 : deux chiffres significatifs, 0,042 (au millième). On arrondit alors m au millième : 25,4376 devient 25,438.'),
-      F('m = 25,4376 g ; u = 0,042 g', 'u est bien arrondie, mais m garde un chiffre au dix-millième alors que l’incertitude porte sur le millième : le chiffre 6 n’est pas significatif.'),
-      F('m = 25,44 g ; u = 0,042 g', 'm est arrondie au centième alors que u s’arrête au millième : les deux doivent s’arrêter à la même décimale, ici le millième.'),
-      F('m = 25,438 g ; u = 0,04 g', 'Le premier chiffre de u est 4 : selon la convention, il faut garder deux chiffres significatifs, soit 0,042, et non 0,04.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le type B est une incertitude moins sérieuse, estimée au jugé', 'Elle repose sur une information précise (tolérance, résolution) et une loi de distribution choisie, souvent rectangulaire : ce n’est pas une estimation au jugé.'),
+      V('le type A vient d’une statistique sur des mesures répétées (indépendantes) ; le type B d’une information fournie, avec une loi de distribution', 'L’origine de l’information distingue les deux types : série de mesures pour A, tolérance ou résolution pour B.'),
+      F('toutes les incertitudes calculées avec une formule sont de type B', 'L’écart-type d’une série se calcule aussi avec une formule, mais il s’appuie sur des mesures répétées : il est de type A.'),
+    ] } },
   { id: 'mes-ana-histogramme', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Comparer deux histogrammes de la même mesure',
-    ...presenter({ contexte: 'On mesure 30 fois la même durée de chute avec deux protocoles. Voici le nombre de mesures par classe (largeur 0,1 s). Les mesures sont indépendantes et faites dans les mêmes conditions.', liste: [['Protocole 1 (chronomètre à la main)', '2,3 à 2,4 s : 2 ; 2,4 à 2,5 s : 6 ; 2,5 à 2,6 s : 14 ; 2,6 à 2,7 s : 6 ; 2,7 à 2,8 s : 2'], ['Protocole 2 (cellule photoélectrique)', '2,4 à 2,5 s : 0 ; 2,5 à 2,6 s : 30 ; autres classes : 0']] }), q: 'Que montre la comparaison des deux histogrammes ?', options: [
+    enonce: 'On mesure 30 fois la même durée de chute avec deux protocoles (mesures indépendantes, mêmes conditions). Nombre de mesures par classe de 0,1 s. Chronomètre à la main : 2,3 à 2,4 s : 2 ; 2,4 à 2,5 s : 6 ; 2,5 à 2,6 s : 14 ; 2,6 à 2,7 s : 6 ; 2,7 à 2,8 s : 2. Cellule photoélectrique : 2,5 à 2,6 s : 30, autres classes : 0.', q: 'Que montre la comparaison des deux histogrammes ?', options: [
       V('même valeur centrale, dispersion plus faible (cellule)', 'Les deux séries sont centrées autour de 2,55 s ; la série 2 est concentrée dans une seule classe : son écart-type est bien plus petit, la mesure est moins dispersée.'),
       F('la cellule est moins précise, car son histogramme est plus étroit', 'Un histogramme plus étroit signifie une dispersion plus faible : les mesures se répètent mieux.'),
       F('un des deux protocoles est faux, car les histogrammes diffèrent', 'Les deux protocoles donnent la même valeur centrale : ils diffèrent seulement par la dispersion, liée à l’instrument et au protocole.'),
       F('la dispersion ne dépend pas du protocole, seulement de N', 'Les deux séries ont le même nombre de mesures mais des dispersions très différentes : l’instrument et le protocole en sont responsables.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la cellule est plus exacte, car sa moyenne est plus proche de la vraie valeur', 'Les deux moyennes sont égales (2,55 s) : la comparaison renseigne sur la dispersion, pas sur l’exactitude, car on ne connaît pas la vraie valeur.'),
+      V('les deux séries sont centrées sur 2,55 s, mais la seconde est bien plus concentrée : son écart-type, de type A, est plus petit', 'Le type A s’évalue par l’écart-type de la série : plus la série est resserrée, plus l’incertitude de la mesure est petite.'),
+      F('la série du chronomètre contient plus de valeurs différentes, donc plus d’information', 'Plus de dispersion n’apporte pas plus d’information : elle traduit une incertitude plus grande.'),
+    ] } },
   { id: 'ctl-prev-pwm-puissance', domaine: 'Contrôle des systèmes', titre: 'Chauffer par PWM',
     ...presenter({ contexte: 'Une résistance chauffante est alimentée par l’intermédiaire d’un transistor utilisé comme interrupteur (passant ou bloqué, sans chute de tension), que commande un signal PWM de la carte.', liste: [['Résistance chauffante', '25 Ω (constante)'], ['Tension d’alimentation', '5,0 V'], ['Rapport cyclique', 'passe de 20 % à 40 %'], ['Fréquence du PWM', 'très grande devant la vitesse d’évolution de la température']] }), q: 'La puissance électrique moyenne dissipée dans la résistance est…', options: [
       F('multipliée par 4', 'Ce résultat vient d’un calcul faux : P = frac(U_moy²|R) avec U_moy = 0,2 × 5 = 1 V puis 2 V donne 0,04 W puis 0,16 W. Mais la tension aux bornes de la résistance n’est jamais égale à sa moyenne : elle vaut 5,0 V ou 0 V, et la puissance moyenne est la moyenne de frac(u²|R), pas frac(U_moy²|R).'),
@@ -8633,57 +8651,85 @@ export const PREVOIR = [
       V('elle est multipliée par 2 : la lumière s’étale plus', 'L est inversement proportionnelle à a : si a est divisée par 2, L est multipliée par 2. Plus la fente est fine, plus la lumière s’étale.'),
       F('elle est divisée par 2, comme la largeur de la fente', 'La tache ne rétrécit pas avec la fente : au contraire, plus la fente est fine, plus la diffraction est marquée. L varie en sens inverse de a.'),
       F('elle ne change pas, car λ et D restent les mêmes', 'λ et D inchangées ne suffisent pas : a figure au dénominateur de L = frac(2 λ D|a), donc L change quand a change.'),
-      F('elle est multipliée par 4, car L dépend de a au carré', 'a intervient à la puissance 1, pas au carré : diviser a par 2 multiplie L par 2, pas par 4.'),
-    ] },
+      F('elle est multipliée par 4, car L dépend de a au carré', 'a intervient avec l’exposant 1, pas au carré : diviser a par 2 multiplie L par 2, pas par 4.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('une fente plus fine laisse passer moins de lumière, donc la tache se concentre', 'La largeur de la tache dépend de l’étalement angulaire θ ≈ frac(λ|a), pas de la quantité de lumière : plus a est petite, plus θ est grand.'),
+      V('θ ≈ frac(λ|a) : plus a est petite, plus l’angle de diffraction est grand', 'L’étalement est inversement proportionnel à la largeur de la fente : a divisée par 2, L multipliée par 2.'),
+      F('la fente fait un « tri » : seule la lumière du centre passe, la tache rétrécit', 'La diffraction n’est pas un tri : la lumière qui traverse une ouverture plus étroite se répartit sur un angle plus grand.'),
+    ] } },
   { id: 'dif-ana-couleur', domaine: 'Diffraction d’une onde : angle caractéristique', titre: 'Du laser rouge au laser vert',
-    enonce: 'Une fente de largeur a fixée est éclairée successivement par un laser rouge (650 nm), puis par un laser vert (532 nm). L’écran reste à la même distance de la fente. On rappelle que θ ≈ frac(λ|a).', q: 'Comment évolue la largeur de la tache centrale quand on passe du rouge au vert ?', options: [
+    enonce: 'Une fente de largeur a fixée est éclairée par un laser rouge (650 nm). On remplace ce laser par un laser vert (532 nm). L’écran reste à la même distance de la fente. On rappelle que θ ≈ frac(λ|a).', q: 'Comment évolue la largeur de la tache centrale quand on remplace le laser rouge par le vert ?', options: [
       V('elle diminue : L est proportionnelle à λ, plus petite pour le vert', 'L = frac(2 λ D|a) est proportionnelle à λ : 532 nm étant plus petit que 650 nm, la tache est environ 18 % moins large avec le vert.'),
       F('elle augmente, car les photons de la lumière verte sont plus énergétiques', 'L’énergie des photons n’intervient pas ici : seule compte la longueur d’onde, et elle est plus petite pour le vert, donc la diffraction est moins marquée.'),
       F('elle ne change pas : seule la largeur de la fente compte', 'La diffraction dépend du rapport frac(λ|a) : à a fixée, changer λ change θ, donc la largeur de la tache.'),
       F('elle disparaît : la lumière verte ne se diffracte pas', 'Toutes les ondes se diffractent. Avec λ = 532 nm et a fixée, la diffraction est seulement un peu moins marquée qu’avec 650 nm.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la largeur L est proportionnelle à λ, et λ vert est plus petit que λ rouge', 'L = frac(2 λ D|a) : a et D sont fixés, seule λ change ; 532 nm < 650 nm donc L diminue.'),
+      F('les deux lasers ont la même fente, donc la même tache', 'La fente est la même, mais la longueur d’onde change : θ ≈ frac(λ|a) dépend aussi de λ.'),
+      F('le vert est plus énergétique, donc il s’étale davantage', 'L’énergie des photons n’intervient pas ici : c’est le rapport λ/a de l’onde qui fixe l’étalement.'),
+    ] } },
   { id: 'dif-ana-porte', domaine: 'Diffraction d’une onde : angle caractéristique', titre: 'Un haut-parleur derrière une porte',
-    enonce: 'Dans un couloir, un haut-parleur émet face à une porte ouverte de largeur 0,80 m, d’abord un son aigu de 3 400 Hz, puis un son grave de 340 Hz. Vous écoutez depuis une pièce voisine, hors de l’axe de la porte. Célérité du son dans l’air (valeur de référence) : 340 m/s.', q: 'Quel son entend-on le mieux hors de l’axe de la porte ?', options: [
+    enonce: 'Dans un couloir, un haut-parleur émet face à une porte ouverte de largeur 0,80 m un son aigu de 3 400 Hz. On le remplace par un son grave de 340 Hz. Vous écoutez depuis une pièce voisine, hors de l’axe de la porte. Célérité du son dans l’air (valeur de référence) : 340 m/s.', q: 'Quel son entend-on le mieux hors de l’axe de la porte ?', options: [
       V('le grave : λ = 1,0 m dépasse a, donc il se diffracte davantage', 'λ = frac(v|f) = 1,0 m pour 340 Hz et 0,10 m pour 3 400 Hz. Le grave a le plus grand rapport frac(λ|a) : il s’étale dans toutes les directions, alors que l’aigu reste plus concentré dans l’axe.'),
       F('l’aigu, car sa fréquence plus élevée le fait mieux contourner la porte', 'Une fréquence élevée signifie une longueur d’onde courte (λ = frac(v|f)) donc moins de diffraction : l’aigu est plus concentré dans l’axe.'),
       F('les deux de la même façon : la diffraction ne dépend pas de la fréquence', 'La diffraction dépend de frac(λ|a), et λ dépend de la fréquence : les deux sons ne sont pas diffractés de la même façon.'),
       F('aucun des deux : un son ne peut jamais contourner une porte', 'Un son contourne bien une porte quand λ est comparable à a ou plus grande : c’est justement ce qui permet d’entendre sans voir.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('un son aigu a plus d’énergie, donc il passe mieux autour des obstacles', 'L’énergie n’est pas le critère : la diffraction dépend du rapport frac(λ|a) entre longueur d’onde et ouverture.'),
+      V('le son grave a la plus grande longueur d’onde, donc le plus grand rapport frac(λ|a)', 'Plus λ est grande devant a, plus l’onde diffractée s’étale largement : λ = 1,0 m (grave) contre 0,10 m (aigu).'),
+      F('un son aigu a une grande longueur d’onde, donc il se diffracte davantage', 'C’est l’inverse : λ = frac(v|f) diminue quand la fréquence augmente, l’aigu a la plus petite longueur d’onde.'),
+    ] } },
   { id: 'you-ana-trous', schema: { type: 'diffraction', obstacle: 'deux trous' }, domaine: 'Trous d’Young et interfrange', titre: 'On rapproche les deux trous',
     enonce: 'Un laser éclaire deux trous très fins distants de a ; on observe des franges d’interférences sur un écran placé à la distance D. On remplace la plaque par une autre dont les trous sont deux fois plus rapprochés (a est divisée par 2), sans rien changer d’autre (même laser, même D).', q: 'Que devient l’interfrange i ?', options: [
       V('i est multipliée par 2 : les franges sont plus écartées', 'L’interfrange i = frac(λ × D|a) est inversement proportionnelle à a : si a est divisée par 2, i est multipliée par 2.'),
       F('i est divisée par 2 : les franges se resserrent autour du centre', 'C’est le sens inverse : i = frac(λ × D|a) augmente quand a diminue (trous rapprochés, franges écartées).'),
       F('i ne change pas : seul l’éclat des franges est modifié', 'La position des franges dépend de la différence de chemin δ = frac(a × x|D), donc de a : l’interfrange change.'),
       F('i est multipliée par 4 : elle varie avec l’inverse du carré de a', 'i est inversement proportionnelle à a, pas à son carré : diviser a par 2 multiplie i par 2.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('rapprocher les trous rapproche aussi les franges', 'L’interfrange i = frac(λ × D|a) varie en sens inverse de a : trous plus proches, franges plus écartées.'),
+      V('i est inversement proportionnelle à a : a divisée par 2, i multipliée par 2', 'Avec λ et D fixés, c’est a seul qui change, au dénominateur de i.'),
+      F('i ne dépend que de λ et de D, pas de la distance entre les trous', 'La distance a intervient dans i = frac(λ × D|a) : elle fixe le déphasage entre les deux ondes en chaque point.'),
+    ] } },
   { id: 'you-ana-couleur', domaine: 'Trous d’Young et interfrange', titre: 'Du laser rouge au laser bleu',
     enonce: 'Un laser rouge (λ = 650 nm) éclaire deux trous fins ; on observe sur l’écran des franges d’interférences. On le remplace par un laser bleu (λ = 450 nm), sans toucher à la plaque ni à l’écran.', q: 'Que devient la figure ?', options: [
       V('les franges se resserrent : i est proportionnelle à λ, donc plus petite', 'i = frac(λ × D|a) est proportionnelle à λ : avec une longueur d’onde plus petite, les franges brillantes sont plus rapprochées.'),
       F('les franges s’écartent : la lumière bleue est plus énergique', 'L’énergie des photons n’intervient pas ici : c’est la longueur d’onde qui fixe l’interfrange, et 450 nm est plus petit que 650 nm.'),
       F('la figure ne change pas : seuls les trous fixent la position des franges', 'La position des franges dépend de λ : δ = kλ donne x_k = k × frac(λ × D|a), qui varie avec λ.'),
       F('les franges disparaissent : le bleu n’interfère pas avec lui-même', 'Toutes les ondes lumineuses synchrones interfèrent, quelle que soit leur couleur : seules la couleur et l’interfrange changent.'),
-    ] },
-  { id: 'you-ana-sombre', domaine: 'Trous d’Young et interfrange', titre: 'La première frange sombre',
-    enonce: 'Sur l’écran d’un dispositif de trous d’Young, la frange centrale (en O) est brillante et l’interfrange vaut i. On cherche la première frange sombre située à côté de la frange centrale.', q: 'À quelle distance du centre O se trouve-t-elle ?', options: [
-      V('à frac(i|2) : elle est au milieu entre deux franges brillantes', 'Une frange sombre exige δ = (k + ½)λ ; pour k = 0, δ = frac(λ|2) donne x = frac(i|2), exactement entre deux franges brillantes.'),
-      F('à i : la frange suivante est toujours sombre', 'À la distance i se trouve la première frange brillante (δ = λ) : les franges brillantes et sombres alternent, avec un écart de frac(i|2).'),
-      F('en O : le centre de la figure est à la fois brillant et sombre', 'En O, δ = 0 : l’interférence est constructive, la frange centrale est brillante et il n’y a pas de frange sombre.'),
-      F('à 2 i : il faut deux interfranges pour passer au sombre', 'Deux interfranges séparent deux franges brillantes (k = 0 et k = 2) : le centre de la frange brillante k = 2 est à 2 i.'),
-    ] },
-  { id: 'itf-ana-source', domaine: 'Interférences de deux ondes : conditions constructives et destructives', titre: 'Deux haut-parleurs reliés à deux lecteurs différents',
-    enonce: 'Dans une salle, deux haut-parleurs identiques, chacun relié à son propre lecteur audio, jouent la même note de fréquence nominale 440 Hz. On cherche, en se promenant devant eux, les zones de silence que l’on obtiendrait avec un seul générateur : on n’en trouve pas de stable.', q: 'Pourquoi ne trouve-t-on pas de zones de silence stables ?', options: [
-      V('les sons ne sont pas synchrones : leur déphasage varie sans cesse', 'Deux lecteurs indépendants ne jouent jamais exactement la même fréquence : le déphasage entre les deux ondes dérive, et les endroits de silence se déplacent au cours du temps. Il faut un même générateur pour imposer un déphasage constant.'),
-      F('les ondes sonores, contrairement à la lumière, ne peuvent pas interférer', 'Les ondes sonores interfèrent comme toutes les ondes progressives : c’est la condition de synchronisation, pas le type d’onde, qui manque ici.'),
-      F('les deux fréquences sont exactement égales, donc rien ne se passe', 'Si les fréquences étaient exactement égales et le déphasage constant, on aurait au contraire des zones de silence stables : c’est ce que donne un même générateur.'),
-      F('les haut-parleurs sont trop éloignés de l’auditeur pour que le son interfère', 'La distance ne supprime pas l’interférence : elle change seulement l’amplitude de chaque onde. L’absence de figure stable vient du déphasage qui varie.'),
-    ] },
-  { id: 'itf-ana-casque', domaine: 'Interférences de deux ondes : conditions constructives et destructives', titre: 'Un casque à réduction de bruit',
-    enonce: 'Un casque à réduction de bruit capte un bruit sinusoïdal de fréquence 100 Hz et d’amplitude A, puis émet lui-même un son dans l’oreille de l’utilisateur pour que le bruit soit presque inaudible.', q: 'Quel son le casque doit-il émettre ?', options: [
-      V('même fréquence et même amplitude, en opposition de phase (Δφ = π)', 'La somme de deux signaux de même fréquence et de même amplitude A, déphasés de π, est nulle : c’est une interférence destructive. Le casque ne supprime pas le bruit, il en ajoute un second qui l’annule.'),
-      F('même fréquence et même amplitude, en phase (Δφ = 0)', 'Deux signaux en phase s’ajoutent : l’amplitude serait doublée (2A), le bruit serait plus fort et non plus faible.'),
-      F('une fréquence double, avec la même amplitude, en opposition de phase', 'Pour que les deux signaux se compensent à chaque instant, ils doivent avoir la même fréquence : avec une fréquence double, la somme n’est jamais nulle sur toute une période.'),
-      F('un son de même fréquence mais d’amplitude double, en phase', 'En phase, les signaux s’ajoutent : l’amplitude serait triple (3A). Pour annuler, il faut l’opposition de phase et la même amplitude.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la lumière bleue est plus énergétique, donc les franges s’écartent', 'L’énergie des photons ne fixe pas l’interfrange : i = frac(λ × D|a) dépend de la longueur d’onde.'),
+      F('l’interfrange ne dépend pas de la couleur : elle ne dépend que du dispositif', 'Le dispositif est le même, mais i est proportionnelle à λ : la couleur change donc l’interfrange.'),
+      V('i est proportionnelle à λ, et 450 nm est plus petit que 650 nm', 'a et D sont inchangés : i diminue dans le rapport frac(450|650) ≈ 0,69.'),
+    ] } },
+  { id: 'itf-ana-source', domaine: 'Interférences de deux ondes : conditions constructives et destructives', titre: 'Deux haut-parleurs sur le même générateur',
+    enonce: 'Dans une salle, deux haut-parleurs identiques jouent la même note de 440 Hz, chacun relié à son propre lecteur audio : en se promenant devant eux, on ne trouve aucune zone de silence stable. On remplace ensuite les deux lecteurs par un seul et même générateur qui alimente les deux haut-parleurs.', q: 'Que trouve-t-on en se promenant devant les haut-parleurs ?', options: [
+      F('toujours aucune zone de silence stable, puisque la note est la même', 'La note « nominale » est la même, mais deux lecteurs indépendants ne sont pas rigoureusement synchrones. Avec un seul générateur, ils le sont.'),
+      F('du silence partout, puisque les deux sons s’annulent', 'L’annulation dépend de la différence de chemin : selon l’endroit, les ondes se renforcent ou s’annulent.'),
+      V('des zones de silence fixes, à des endroits précis', 'Avec un seul générateur, les deux ondes sont synchrones : le déphasage en chaque point est constant, donc les zones de silence (et de renforcement) sont fixes.'),
+      F('un son deux fois plus fort partout', 'Les ondes ne se renforcent qu’aux points où elles sont en phase ; ailleurs elles s’affaiblissent, voire s’annulent.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('deux sources de même fréquence nominale suffisent à avoir un déphasage constant', 'Des lecteurs indépendants ont des fréquences très légèrement différentes : leur déphasage dérive. Il faut un même générateur.'),
+      V('les deux ondes sont synchrones : leur déphasage en un point est constant, donc l’interférence y est constante', 'C’est la condition pour observer une figure d’interférences stable.'),
+      F('les deux ondes s’annulent partout car elles ont la même fréquence', 'Ce n’est vrai qu’aux points où la différence de chemin vaut (k + ½)λ ; ailleurs elles se renforcent ou s’affaiblissent.'),
+    ] } },
+  { id: 'itf-ana-casque', domaine: 'Interférences de deux ondes : conditions constructives et destructives', titre: 'Un casque à réduction de bruit en panne',
+    enonce: 'Un casque à réduction de bruit capte un bruit sinusoïdal de fréquence 100 Hz et d’amplitude A. À la suite d’une panne, son réglage change : au lieu d’émettre un son en opposition de phase, il émet un son de même fréquence et de même amplitude A, mais en phase avec le bruit.', q: 'Que devient l’amplitude du son perçu dans l’oreille ?', options: [
+      F('elle est nulle : le bruit disparaît', 'Le bruit ne disparaît que si le son émis est en opposition de phase (déphasage π). Ici les deux sons sont en phase.'),
+      F('elle reste égale à A : le son émis par le casque n’a pas d’effet', 'Le son émis s’ajoute au bruit : deux ondes qui se superposent interfèrent toujours.'),
+      V('elle double : 2A', 'En phase, les deux signaux s’ajoutent : interférence constructive, amplitude A + A = 2A.'),
+      F('elle est divisée par 2 : l’énergie se partage entre les deux sons', 'Les amplitudes s’additionnent, l’énergie ne se « partage » pas : en phase, l’amplitude double.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('deux sons de même fréquence et de même amplitude s’annulent toujours', 'Ils ne s’annulent que s’ils sont en opposition de phase. Ici, ils sont en phase : ils se renforcent.'),
+      V('en phase, les deux signaux s’ajoutent : c’est une interférence constructive', 'Le déphasage est nul : les maxima coïncident, l’amplitude totale est la somme des amplitudes.'),
+      F('le casque ajoute un son, donc l’énergie se répartit et l’amplitude diminue', 'Les amplitudes se somment ; un second son en phase ne fait qu’ajouter du bruit.'),
+    ] } },
   // ───────────── Intensité sonore, niveau d'intensité et atténuation (TG)
   { id: 'isn-ana-distance', domaine: 'Intensité sonore, niveau d’intensité et atténuation', titre: 'On éloigne le sonomètre d’une enceinte',
     ...presenter({ contexte: 'Un sonomètre mesure le niveau sonore d’une enceinte, en plein air (champ libre, source assimilée à un point). On l’éloigne ensuite de l’enceinte, sans toucher à son réglage.', liste: [['Niveau mesuré à 2,0 m', '72 dB'], ['Nouvelle distance', '8,0 m']] }), q: 'Quel niveau peut-on prévoir à 8,0 m ?', options: [
@@ -8691,21 +8737,36 @@ export const PREVOIR = [
       F('environ 66 dB', 'Un seul doublement de la distance retirerait 6 dB : de 2 m à 8 m, la distance double deux fois, donc la baisse est de 12 dB.'),
       F('un peu moins de 18 dB', 'Le niveau n’est pas divisé par 4 : c’est l’intensité qui est divisée par 16. Le niveau diminue de 6 dB à chaque doublement de la distance.'),
       F('presque inchangé, 69 dB', 'Une baisse de 3 dB correspond à une intensité divisée par 2 ; ici la distance est multipliée par 4, l’intensité divisée par 16 : la baisse est de 12 dB.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le niveau est divisé par 4 quand la distance est multipliée par 4', 'Le niveau en dB est une échelle logarithmique : ce n’est pas le niveau qui est divisé, c’est l’intensité.'),
+      V('chaque doublement de la distance divise l’intensité par 4, soit − 6 dB', 'De 2 m à 8 m, la distance double deux fois : l’intensité est divisée par 16, le niveau baisse de 12 dB.'),
+      F('le niveau diminue de 6 dB par mètre parcouru', 'La baisse de 6 dB correspond à un doublement de la distance, pas à un mètre supplémentaire.'),
+    ] } },
   { id: 'isn-ana-facteur', domaine: 'Intensité sonore, niveau d’intensité et atténuation', titre: 'De 90 dB à 100 dB',
     enonce: 'Le niveau d’intensité sonore dans une salle de concert passe de 90 dB à 100 dB lorsque les musiciens jouent plus fort.', q: 'Par quel facteur l’intensité sonore a-t-elle été multipliée ?', options: [
       V('multipliée par 10', 'L’échelle des décibels est logarithmique : 10 dB de plus correspondent à une intensité multipliée par 10, car 10 × log 10 = 10 dB.'),
       F('multipliée par 100', 'Un facteur 100 correspondrait à 20 dB de plus (10 × log 100 = 20 dB), pas à 10 dB.'),
       F('multipliée par 2', 'Un facteur 2 correspond à environ 3 dB de plus (10 × log 2 = 3,0 dB), pas à 10 dB.'),
       F('multipliée par 1,1 environ', 'Le niveau en dB n’est pas proportionnel à l’intensité : 100 dB n’est pas 1,1 fois 90 dB en intensité. Comme L = 10 × log(frac(I|I₀)), 10 dB de plus signifient intensité × 10.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('10 dB de plus correspond à 10 fois plus de niveau', 'Le niveau en dB est un logarithme : 10 dB de plus ne veut pas dire un niveau multiplié par 10.'),
+      V('L = 10 × log(frac(I|I₀)) : 10 dB de plus, c’est log multiplié par 10, donc une intensité × 10', '10 × log 10 = 10 dB : une intensité multipliée par 10 ajoute 10 dB.'),
+      F('100 dB est 10 % plus fort que 90 dB, donc l’intensité augmente de 10 %', 'Les décibels ne sont pas des pourcentages : l’échelle est logarithmique.'),
+    ] } },
   { id: 'isn-ana-champ-libre', domaine: 'Intensité sonore, niveau d’intensité et atténuation', titre: 'Un couloir étroit aux murs lisses',
     enonce: 'Pour prévoir le niveau sonore à 10 m d’une enceinte, un élève utilise le modèle de la source ponctuelle isotrope en champ libre. Il fait ensuite la mesure dans un long couloir étroit, aux murs lisses : le niveau mesuré est nettement plus élevé que celui qui est prévu.', q: 'Quelle hypothèse du modèle n’est pas vérifiée dans le couloir ?', options: [
       V('le champ libre n’est pas réalisé', 'Dans un couloir, les murs réfléchissent le son : la puissance n’est plus répartie sur une sphère entière et le son se répète, ce qui augmente le niveau par rapport au champ libre.'),
       F('la source n’est plus isotrope', 'L’enceinte est la même dans le couloir et en plein air : ce qui change, c’est l’environnement (les murs), pas la façon dont la source émet.'),
       F('l’intensité de référence I₀ a changé', 'I₀ = 1,0×10⁻¹² W·m⁻² est une convention (seuil d’audibilité) : elle ne dépend pas de la salle.'),
       F('la fonction logarithme décimal ne s’applique plus', 'Le logarithme est une définition mathématique du niveau en dB : elle reste valable partout ; seul le calcul de l’intensité I est modifié par les réflexions.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le couloir absorbe le son, ce qui devrait baisser le niveau', 'Le niveau mesuré est plus élevé que prévu : l’absorption irait dans l’autre sens.'),
+      V('les murs lisses réfléchissent le son : la puissance ne se répartit plus sur toute une sphère', 'Le modèle suppose un champ libre ; les réflexions ajoutent du son et augmentent le niveau.'),
+      F('la source n’est plus ponctuelle parce qu’on se rapproche des murs', 'La forme de la source n’a pas changé : c’est l’environnement (les parois) qui n’est plus celui du modèle.'),
+    ] } },
   // ───────────── Le son : émission et propagation (2GT)
   { id: 'son2gt-emis-ana-sable', domaine: 'Son : émission et propagation (2GT)', titre: 'Du sable sur un haut-parleur',
     enonce: 'On pose un peu de sable fin sur la membrane d’un haut-parleur tourné vers le haut, puis on lui fait jouer un son.', q: 'Que voit-on ?', options: [
