@@ -5725,19 +5725,14 @@ export const PLAUSIBLES = [
       F('il a divisé 0,060 par 2 sans retirer ce qui est consommé', 'Il aurait alors annoncé 0,030, pas 0,020.'),
     ] }),
   // ───────────── Niveau sonore et dangers de l'exposition (2GT, sim 192)
-  P({ id: 'son2gt-niv-val-dix-pourcent', domaine: 'Niveau sonore (2GT)', niveau: 1, titre: 'Un son de 70 dB comparé à un son de 60 dB', plausible: false,
-    enonce: 'Un élève compare deux sons : une conversation à 60 dB et un aspirateur à 70 dB. Il affirme : « l’aspirateur est seulement 10 % plus intense que la conversation, puisque 70 est 10 de plus que 60 ».',
-    reperes: [['Repère', '+ 10 dB correspond à une intensité environ 10 fois plus grande'], ['Échelle des dB', 'ce n’est pas une échelle régulière : elle « multiplie »'], ['Écart ici', '70 − 60 = 10 dB']],
-    ver: 'Un écart de 10 dB correspond à une intensité environ 10 fois plus grande, pas 10 % de plus : l’aspirateur est environ 10 fois plus intense que la conversation.',
-    q2: 'Quelle erreur explique le mieux cette affirmation ?',
-    options: [
-      V('il a lu + 10 dB comme + 10 %', 'Chaque tranche de 10 dB multiplie l’intensité par 10 : ce n’est pas + 10 %.'),
-      F('il a oublié de convertir les dB en watts', 'Aucune conversion n’est demandée en Seconde : le repère « + 10 dB ≈ × 10 » suffit pour comparer deux sons.'),
-      F('il a comparé un bruit à un son musical', 'La nature du son ne change pas la règle : + 10 dB correspond toujours à une intensité environ 10 fois plus grande.'),
-    ] }),
   P({ id: 'son2gt-niv-val-deux-enceintes', domaine: 'Niveau sonore (2GT)', niveau: 1, titre: 'Deux enceintes de 80 dB', plausible: false,
     enonce: 'Une enceinte seule produit 80 dB. Un élève place une seconde enceinte identique à côté et annonce : « maintenant, il y a 160 dB ».',
-    reperes: [['Deux sources identiques', 'intensité × 2, soit environ + 3 dB'], ['Seuil de douleur', 'environ 120 dB'], ['Ordre de grandeur', 'un concert : environ 100 dB']],
+    reperes: [['Seuil de la douleur', 'environ 120 dB'], ['Un concert', 'environ 100 dB']],
+    estimation: { q: 'Une enceinte seule fait 80 dB. En ajoutant une seconde enceinte identique, le niveau devient à peu près…', aide: 'Deux sources identiques apportent deux fois plus d’intensité ; une intensité × 2 correspond à environ + 3 dB.', conclusion: 'Le niveau attendu est d’environ 83 dB ; 160 dB est très éloigné, et dépasse même le seuil de la douleur : ce n’est pas plausible.', options: [
+      V('environ 83 dB, soit 3 dB de plus', 'Deux enceintes identiques doublent l’intensité, ce qui ajoute environ 3 dB.'),
+      F('environ 160 dB, le double', 'On n’additionne pas les niveaux : 160 dB serait insupportable. C’est l’intensité qui double.'),
+      F('environ 90 dB, soit 10 dB de plus', '+ 10 dB correspond à une intensité × 10, donc à dix enceintes, pas deux.'),
+    ] },
     ver: 'Deux enceintes identiques ne font que + 3 dB environ : 83 dB. Une valeur de 160 dB serait bien au-dessus du seuil de douleur (environ 120 dB) : elle n’est pas plausible.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5747,7 +5742,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-smartphone', domaine: 'Niveau sonore (2GT)', niveau: 1, titre: 'Une mesure au smartphone dans la rue', plausible: true,
     enonce: 'Un élève mesure avec une application de smartphone le niveau sonore dans une rue à fort trafic : il lit 78 dB. Il écrit : « environ 80 dB, à quelques dB près ».',
-    reperes: [['Rue à fort trafic', 'environ 80 dB (ordre de grandeur)'], ['Smartphone', 'valeur à quelques dB près'], ['Seuil de risque pour une exposition prolongée', '85 dB']],
+    reperes: [['Conversation à voix normale', 'environ 60 dB'], ['Un concert', 'environ 100 dB'], ['Seuil de la douleur', 'environ 120 dB']],
+    estimation: { q: 'Quel niveau sonore attend-on dans une rue à fort trafic ?', options: [
+      V('de l’ordre de 80 dB', 'Une rue à fort trafic est nettement plus bruyante qu’une conversation (60 dB), mais moins qu’un concert (100 dB).'),
+      F('de l’ordre de 30 dB', 'Ce serait un niveau de chuchotement, bien plus faible qu’une conversation.'),
+      F('de l’ordre de 130 dB', 'Ce serait au-dessus du seuil de la douleur : pas le bruit d’une rue.'),
+    ] },
     ver: '78 dB est du même ordre de grandeur que les 80 dB attendus pour une rue à fort trafic, et l’élève précise bien la marge (quelques dB) : le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -5757,7 +5757,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-concert-duree', domaine: 'Niveau sonore (2GT)', niveau: 2, titre: 'Une soirée de 3 heures à 100 dB', plausible: false,
     enonce: 'Dans une salle, le niveau est de 100 dB. Un élève y reste 3 heures et affirme : « c’est dans les repères de prévention, puisque c’est de la musique ».',
-    reperes: [['Durée repère à 100 dB', 'environ 15 minutes'], ['Durée repère à 85 dB', '8 heures'], ['Plus le niveau est élevé', 'plus la durée repère est courte']],
+    reperes: [['Durée repère à 85 dB', '8 heures'], ['Durée repère à 91 dB', '2 heures'], ['Durée repère à 94 dB', '1 heure']],
+    estimation: { q: 'À 100 dB, quelle durée d’exposition reste dans les repères de prévention ?', aide: 'Entre 91 dB et 94 dB, la durée repère est divisée par 2 : continuez ainsi jusqu’à 100 dB.', conclusion: 'La durée repère à 100 dB est d’environ 15 minutes : 3 heures, c’est 12 fois plus long, l’affirmation n’est pas plausible.', options: [
+      V('environ 15 minutes', 'À chaque tranche de 3 dB, la durée repère est divisée par 2 : 1 h à 94 dB, 30 min à 97 dB, 15 min à 100 dB.'),
+      F('environ 1 heure, comme à 94 dB', 'À 100 dB, le niveau est plus élevé qu’à 94 dB : la durée repère est plus courte.'),
+      F('plusieurs heures, comme à 85 dB', 'Plusieurs heures correspondent à des niveaux bien plus faibles, vers 85 dB.'),
+    ] },
     ver: '3 heures valent 180 minutes : c’est 12 fois la durée repère de 15 minutes à 100 dB. L’exposition est largement au-dessus des repères, que le son soit de la musique ou non.',
     q2: 'Quelle erreur explique le mieux cette affirmation ?',
     options: [
@@ -5767,7 +5772,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-casque-court', domaine: 'Niveau sonore (2GT)', niveau: 2, titre: 'Dix minutes de casque à 94 dB', plausible: true,
     enonce: 'Un élève écoute de la musique au casque à 94 dB pendant 10 minutes, puis fait une pause. Il affirme : « je reste dans les repères de prévention ».',
-    reperes: [['Durée repère à 94 dB', 'environ 1 heure'], ['Dangers d’un son trop fort ou trop long', 'fatigue auditive, acouphènes, surdité'], ['Protection', 'baisser le volume, faire des pauses']],
+    reperes: [['Durée repère à 85 dB', '8 heures'], ['Durée repère à 91 dB', '2 heures'], ['Durée repère à 97 dB', '30 minutes']],
+    estimation: { q: 'À 94 dB, quelle durée d’exposition reste dans les repères de prévention ?', conclusion: 'La durée repère à 94 dB est d’environ 1 heure : 10 minutes est bien plus court, l’affirmation est plausible.', options: [
+      V('environ 1 heure', '94 dB se situe entre 91 dB (2 h) et 97 dB (30 min) : la durée repère est d’environ 1 h.'),
+      F('environ 10 minutes', 'Ce serait la durée repère d’un niveau bien plus élevé, au-dessus de 100 dB.'),
+      F('environ 4 heures', 'Ce serait la durée repère d’un niveau plus faible, vers 88 dB.'),
+    ] },
     ver: '10 minutes valent un sixième de la durée repère de 1 heure à 94 dB : l’exposition est dans les repères. Baisser encore le volume serait préférable, mais l’affirmation est cohérente.',
     q2: 'Quel raisonnement est correct ?',
     options: [

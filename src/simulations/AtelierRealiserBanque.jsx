@@ -8517,7 +8517,7 @@ function genSonEmission2GT() {
   const q7 = { id: 's6', type: 'qcm', q: <>Un avion vole à <b>{vv}{NB}{uu}</b>. Dans l’air, le son va à <b>340{NB}m/s</b>, soit environ 1 200{NB}km/h. L’avion va-t-il plus vite que le son ?</>, options: opts7, bonne: opts7.indexOf(bonne7),
     aide: 'Écrivez les deux vitesses dans la même unité : soit en m/s frac(km/h|3,6), soit en km/h (m/s × 3,6).',
     expl: <>{uu === 'km/h' ? <><Frac haut={<>{vv} km/h</>} bas={<>3,6</>} /> ≈ {nb(ms7, 2)} m/s</> : <>{vv} m/s × 3,6 = {nb(SON2.kmhDepuisMs(vv), 2)} km/h</>}, à comparer à 340 m/s ≈ 1 200 km/h : l’avion va {plusVite ? 'plus' : 'moins'} vite que le son.</> };
-  return { intro: 'Le son : vitesse = frac(distance|durée), distance et retard, conversions entre m/s et km/h. Écrivez toujours les unités : d en m, Δt en s, v en m/s.', questions: [q1, q2, q3, q4, q5, q6, q7],
+  return { intro: 'Pendant un orage ou lors d’une mesure avec deux micros, on veut connaître la vitesse du son, la distance d’une source ou le retard d’un bruit, et comparer des vitesses données en m/s et en km/h. Écrivez toujours les unités (d en m, Δt en s, v en m/s).', questions: [q1, q2, q3, q4, q5, q6, q7],
     retenir: ['Vitesse du son dans l’air : environ 340 m/s à 20 °C ; v = frac(d|Δt), d = v × Δt, Δt = frac(d|v) (d en m, Δt en s).', 'Éclair et tonnerre : la lumière arrive tout de suite, le retard vient du son (3 s ≈ 1 km).', 'm/s → km/h : × 3,6 ; km/h → m/s : diviser par 3,6. Pour comparer deux vitesses, même unité.'] };
 }
 
@@ -8666,7 +8666,7 @@ function genNiveauSonore2GT() {
     aide: 'Divisez la durée passée dans la salle par la durée repère (même unité pour les deux). Un résultat plus grand que 1 veut dire que le repère est dépassé.',
     pieges: [[1 / k5, 'La division est à l’envers : on divise la durée passée par la durée repère.'], [T5 - D5, 'Vous avez fait une différence (en minutes). On cherche un rapport : frac(durée passée|durée repère).']],
     expl: <><Frac haut={<>{nb(T5, 3)}{NB}min</>} bas={<>{nb(D5, 3)}{NB}min</>} /> = <b>{nb(k5, 2)}</b>. {k5 > 1 ? 'Le repère est dépassé.' : 'On reste dans la durée repère.'}</> });
-  return { intro: 'Niveau sonore : écarts en dB, facteurs d’intensité (× 10 pour + 10 dB, × 2 pour + 3 dB) et durées repères d’exposition. Les règles sont des repères d’ordre de grandeur, pas des formules exactes.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Un technicien de prévention compare des sons mesurés au sonomètre dans un lycée et une salle de concert. Il calcule des écarts en dB, en déduit des facteurs d’intensité (× 10 pour + 10 dB, × 2 pour + 3 dB) et compare des durées d’exposition aux durées repères. Ces repères sont des ordres de grandeur, pas des formules exactes.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Un écart de niveau se calcule par une différence ; + 10 dB correspond à une intensité environ 10 fois plus grande (on multiplie les intensités, jamais les niveaux).', 'Deux sources identiques : intensité × 2, soit environ + 3 dB ; quatre sources : environ + 6 dB.', 'À partir de 85 dB, on compare la durée d’exposition à la durée repère du niveau (repères indicatifs de prévention, pas des seuils médicaux exacts).'] };
 }
 

@@ -5149,21 +5149,22 @@ export const ENONCES = [
   // ───────────────────────────── Niveau sonore et dangers de l'exposition (2GT, sim 192) : repérer les données utiles
   {
     id: 'son2gt-niv-sapp-ecart', schema: () => ({ type: 'sonMicro' }), domaine: 'Niveau sonore (2GT)', titre: 'Deux sons mesurés : combien de fois plus intense ?', noms: ['Écart de niveau entre les deux sons', 'Nombre de fois plus intense'],
-    gen: () => { const A = tire([30, 40, 50, 60]), delta = tire([20, 30, 40]); return { A, B: A + delta, delta, prix: tire([29, 39, 49]), t: tire([10, 20, 30]) }; },
+    gen: () => { const A = tire([30, 40, 50, 60]), delta = tire([20, 30, 40]); return { A, B: A + delta, delta, prix: tire([29, 39, 49]), t: tire([10, 20, 30]), bg: tire([20, 25]) }; },
     build: (p, q) => {
       const tokens = {
         LA: tok(`${p.A} dB`, 'Niveau sonore du son A', p.A, 'dB'),
         LB: tok(`${p.B} dB`, 'Niveau sonore du son B', p.B, 'dB'),
         prix: tok(`${p.prix} €`, 'Prix du sonomètre', p.prix, '€'),
         t: tok(`${p.t} s`, 'Durée de chaque enregistrement', p.t, 's'),
+        bg: tok(`${p.bg} dB`, 'Niveau sonore de la pièce sans les sons (bruit de fond)', p.bg, 'dB'),
       };
-      const raisons = { prix: 'Le prix de l’appareil ne dit rien sur la force des sons.', t: 'La durée de l’enregistrement ne change pas le niveau mesuré.' };
-      const debut = ['Un élève mesure deux sons avec un sonomètre acheté ', T('prix'), '. Le son A a un niveau de ', T('LA'), ' et le son B un niveau de ', T('LB'), '. Chaque mesure dure ', T('t'), '. '];
+      const raisons = { prix: 'Le prix de l’appareil ne dit rien sur la force des sons.', t: 'La durée de l’enregistrement ne change pas le niveau mesuré.', bg: 'Le bruit de fond de la pièce ne sert pas ici : les niveaux des sons A et B sont déjà mesurés.' };
+      const debut = ['Un élève mesure deux sons avec un sonomètre acheté ', T('prix'), '. Le son A a un niveau de ', T('LA'), ' et le son B un niveau de ', T('LB'), '. Chaque mesure dure ', T('t'), ' ; le bruit de fond de la pièce est de ', T('bg'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De combien de dB le niveau du son B dépasse-t-il celui du son A ?'],
         utiles: ['LA', 'LB'], raisons,
         cherche: { bonne: 'L’écart de niveau entre le son B et le son A (en dB)', faux: ['Le nombre de fois que B est plus intense que A', 'Le niveau du son B seul (en dB)', 'Le prix d’un décibel (en €)'] },
         manque: null, solution: { txt: 'écart = L_B − L_A', val: p.delta, u: 'dB' } };
-      return { tokens, derivees: [{ id: 'ecart', nom: 'Écart de niveau', expr: 'L_B − L_A', val: p.delta, u: 'dB' }],
+      return { tokens, derivees: [`Écart de niveau : L_B − L_A = ${p.delta} dB, soit ${p.delta / 10} tranches de 10 dB`],
         texte: [...debut, 'Repère : + 10 dB correspond à une intensité environ 10 fois plus grande. Combien de fois le son B est-il plus intense que le son A ?'],
         utiles: ['LA', 'LB'], raisons,
         cherche: { bonne: 'Le nombre de fois que B est plus intense que A (sans unité)', faux: ['L’écart de niveau entre B et A (en dB)', 'Le rapport des deux niveaux frac(B|A)', 'La durée pendant laquelle B est dangereux (en min)'] },
@@ -5172,7 +5173,7 @@ export const ENONCES = [
   },
   {
     id: 'son2gt-niv-sapp-duree', domaine: 'Niveau sonore (2GT)', titre: 'Une soirée bruyante : durée repère et durée passée', noms: ['Durée passée au-delà de la durée repère', 'Durée passée par rapport à la durée repère'],
-    gen: () => ({ L: tire([91, 94, 97, 100]), k: tire([2, 3, 4]), age: tire([15, 16, 17]), prix: tire([8, 10, 12]) }),
+    gen: () => { const L = tire([91, 94, 97, 100]), D = SN.dureeRepere(L); return { L, k: tire([2, 3, 4].filter(k => k * D <= 300)), age: tire([15, 16, 17]), prix: tire([8, 10, 12]) }; },
     build: (p, q) => {
       const D = SN.dureeRepere(p.L), T1 = Math.round(p.k * D * 10) / 10;
       const tokens = {
@@ -6057,4 +6058,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)']);
