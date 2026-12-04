@@ -18,6 +18,7 @@ import { FigureVecteurs, Vec } from "./FigureVecteurs";
 import { CordeCapteurs, Piston } from "./SchemasLot10";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
+import { SpectreRmnPaliers, DroiteEtalonnage } from "./SchemasTs4";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
 import { genTroisITTBTS } from "./Itt3Realiser";
@@ -2774,7 +2775,7 @@ function genCaptCalcul() {
 function genBiotAlpha() {
   const A = tire([44, 50, 60]), Lc = tire([15, 20, 25, 30]), C = tire([0.04, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2]), L = Lc / 10, alpha = A * L * C, k = tire([0.5, 1.5, 2]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), a2 = alpha * k, C2 = C * k;
-  const intro = `Un énantiomère dextrogyre pur, de pouvoir rotatoire spécifique [α] = +${A}${NB}°·dm⁻¹·g⁻¹·mL, est dissous à la concentration C = ${g(C)}${NB}g/mL. La solution est placée dans une cuve de longueur ${Lc}${NB}cm.`;
+  const intro = `Un technicien contrôle une solution au polarimètre. Un énantiomère dextrogyre pur, de pouvoir rotatoire spécifique [α] = +${A}${NB}°·dm⁻¹·g⁻¹·mL, est dissous à la concentration C = ${g(C)}${NB}g/mL. La solution est placée dans une cuve de longueur ${Lc}${NB}cm.`;
   const q1 = { id: 'b0', type: 'num', q: <>Quel est le <b>pouvoir rotatoire α</b> mesuré, en ° ?</>, unite: '°', vrai: alpha, tolRel: 0.03, csMin: 2,
     aide: 'Loi de Biot : α = [α] × L × C, avec L en décimètres (1 dm = 10 cm) et C en g/mL.',
     pieges: [[alpha * 10, 'Vous avez utilisé L en centimètres : la loi de Biot demande des décimètres (1 dm = 10 cm).'], [A * C, 'Vous avez oublié la longueur L de la cuve : α = [α] × L × C.']],
@@ -2794,7 +2795,7 @@ function genBiotEE() {
   const A = tire([44, 50, 60]), L = tire([1, 2]), C = tire([0.1, 0.2]), apur = A * L * C, ee = tire([20, 40, 50, 60, 80]), s = tire([1, -1]);
   const sg = s > 0 ? '(+)' : '(−)', autre = s > 0 ? '(−)' : '(+)', maj = (100 + ee) / 2, mino = (100 - ee) / 2;
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), g0 = v => FM.nbf(v, 0), sgn = v => (v > 0 ? '+' : '−') + g(Math.abs(v));
-  const intro = `Un mélange des deux énantiomères d’un composé chiral (pouvoir rotatoire spécifique ±${A}${NB}°·dm⁻¹·g⁻¹·mL pour chacun des énantiomères purs) contient ${g0(maj)}${NB}% de l’énantiomère ${sg} et ${g0(mino)}${NB}% de l’énantiomère ${autre}. Il est placé dans une cuve de ${L * 10}${NB}cm, à la concentration totale C = ${g1(C)}${NB}g/mL.`;
+  const intro = `Un laboratoire de synthèse contrôle la pureté d’un produit au polarimètre. Un mélange des deux énantiomères d’un composé chiral (pouvoir rotatoire spécifique ±${A}${NB}°·dm⁻¹·g⁻¹·mL pour chacun des énantiomères purs) contient ${g0(maj)}${NB}% de l’énantiomère ${sg} et ${g0(mino)}${NB}% de l’énantiomère ${autre}. Il est placé dans une cuve de ${L * 10}${NB}cm, à la concentration totale C = ${g1(C)}${NB}g/mL.`;
   const q1 = { id: 'e0', type: 'num', q: <>Quel est l’<b>excès énantiomérique</b> du mélange, en % ?</>, unite: '%', vrai: ee, tolRel: 0.03, csMin: 2,
     aide: 'e.e. = frac(∣n₊ − n₋∣|n₊ + n₋) × 100.',
     pieges: [[maj, 'Vous avez donné la proportion de l’énantiomère majoritaire. L’excès est la différence entre les deux proportions.'], [ee / 100, 'Votre valeur est une fraction : multipliez par 100 pour l’exprimer en %.']],
@@ -2844,7 +2845,7 @@ function genMesoHybride() {
     { nom: 'le cation allyle CH₂CHCH₂⁺', skel: 'trois atomes de carbone : une liaison double entre deux carbones, une liaison simple avec le troisième qui porte la charge +', nO: 2, nF: 2, ordre: 1.5, qA: 0.5, at: 'un des carbones terminaux' },
   ];
   const s = tire(ESP), g = v => FM.nbf(v, 2), sgn = v => (v > 0 ? '+' : '−') + g(Math.abs(v));
-  const intro = `On étudie ${s.nom}. Dans chaque écriture de Lewis : ${s.skel}. La double liaison peut se placer à ${s.nF} endroits équivalents.`;
+  const intro = `Pour juger si une écriture de Lewis est acceptable, un chimiste en vérifie l’octet et les charges. On étudie ${s.nom}. Dans chaque écriture de Lewis : ${s.skel}. La double liaison peut se placer à ${s.nF} endroits équivalents.`;
   const q1 = { id: 'h0', type: 'num', q: <>Combien de <b>formes mésomères équivalentes</b> peut-on écrire ?</>, unite: '', vrai: s.nF, tolRel: 0.03, csMin: 1,
     aide: 'Comptez les positions possibles de la double liaison (ou de la charge) sans déplacer d’atome.',
     pieges: [[s.nF === 2 ? 3 : 2, 'Comptez toutes les positions équivalentes de la double liaison.']],
@@ -2868,7 +2869,7 @@ function genStaElectrons() {
   ];
   const c = tire(CAS), elec = 2 * c.nl + 2 * c.lp + c.ec, grp = c.nl + c.lp, qf = 4 - 2 * c.lp - c.ec - c.nl;
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  const intro = `On étudie ${c.desc}.`;
+  const intro = `Pour prévoir la géométrie et la stabilité d’un intermédiaire réactionnel, un chimiste compte les électrons autour de son carbone. On étudie ${c.desc}.`;
   const q1 = { id: 's0', type: 'num', q: <>Combien d’<b>électrons</b> entourent le carbone (liaisons, doublet non liant et électron célibataire compris) ?</>, unite: '', vrai: elec, tolRel: 0.03, csMin: 1,
     aide: 'Chaque liaison compte pour 2 électrons autour du carbone, chaque doublet non liant pour 2, chaque électron célibataire pour 1.',
     pieges: [[2 * c.nl, 'Vous n’avez compté que les électrons des liaisons.'], [elec + 2, 'Vous avez compté un doublet ou un électron de trop.']].filter(pg => pg[0] !== elec && pg[0] > 0),
@@ -2890,7 +2891,7 @@ function genStaDonneurs() {
   do { a = tire([0, 1, 2, 3]); b = tire([0, 1, 2, 3]); } while (a + b > 3 || a === b);
   const h = 3 - a - b, att = tire(['Cl', 'C≡N']);
   const liste = [a ? `${a} groupe${a > 1 ? 's' : ''} CH₃ (donneur${a > 1 ? 's' : ''})` : null, b ? `${b} groupe${b > 1 ? 's' : ''} ${att} (attracteur${b > 1 ? 's' : ''})` : null, h ? `${h} atome${h > 1 ? 's' : ''} d’hydrogène` : null].filter(Boolean).join(', ');
-  const intro = `Le carbone central d’un intermédiaire est lié à ${liste}. On définit l’indice de stabilité d’un carbocation par : nombre de groupes donneurs − nombre de groupes attracteurs (un indice plus grand = plus stable).`;
+  const intro = `Pour prévoir quel intermédiaire se forme le plus facilement, un chimiste compare leur stabilité. Le carbone central d’un intermédiaire est lié à ${liste}. On définit l’indice de stabilité d’un carbocation par : nombre de groupes donneurs − nombre de groupes attracteurs (un indice plus grand = plus stable).`;
   const ic = a - b;
   const q1 = { id: 'd0', type: 'num', q: <>Quel est l’<b>indice de stabilité du carbocation</b> ? (avec son signe)</>, unite: '', vrai: ic, tolRel: 0.03, csMin: 1,
     aide: 'Indice = nombre de groupes donneurs (CH₃) − nombre de groupes attracteurs.',
@@ -5435,7 +5436,7 @@ function genRmnIntegration() {
     aide: 'Un signal de n + 1 raies correspond à n H voisins.', pieges: [[m.liste[i3].nv + 1, 'Le nombre de raies vaut n + 1 : le nombre de H voisins est une unité de moins.']],
     expl: <>Un {RMNS_MULT[m.liste[i3].mult]} compte {m.liste[i3].nv + 1} raies : n + 1 = {m.liste[i3].nv + 1}, donc <b>n = {m.liste[i3].nv}</b>.</> };
   filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  return { intro, figure: <SpectreRmnPaliers signaux={m.liste.map((x, i) => ({ d: x.d, h: h[i] }))} />, questions: [q1, q2, q3, q4],
     retenir: ['Nombre de H d’un signal = frac(N × h|H) (H : hauteur totale des paliers ; N : nombre total de H).', 'n H voisins donnent un signal de n + 1 raies.'] };
 }
 // UV-visible et IR (terminale STL) : énergie d'un photon (E = h c / λ) ; droite d'étalonnage et concentration.
@@ -5446,7 +5447,7 @@ function genUvEnergie() {
   const lam = tire([250, 300, 350, 400, 450, 500, 550, 600, 650, 700]);
   const nu = C / (lam * 1e-9), EJ = H * nu, Eev = EJ / EV;
   const don = `h = 6,63×10⁻³⁴${NB}J·s ; c = 3,00×10⁸${NB}m·s⁻¹ ; 1${NB}eV = 1,60×10⁻¹⁹${NB}J`;
-  const intro = `Un colorant absorbe un rayonnement monochromatique de longueur d’onde λ = ${lam}${NB}nm dans le vide. Données : ${don}.`;
+  const intro = `Pour comprendre pourquoi un colorant absorbe la lumière, on étudie les photons d’un rayonnement monochromatique de longueur d’onde λ = ${lam}${NB}nm (dans le vide) que ce colorant absorbe. Données : ${don}.`;
   const q1 = { id: 'ue0', type: 'num', q: <>Quelle est la <b>fréquence ν</b> de ce rayonnement (en 10¹⁴{NB}Hz, 3 chiffres significatifs) ?</>, unite: '×10¹⁴ Hz', vrai: nu / 1e14, tolRel: 0.02, csMin: 3,
     aide: 'ν = frac(c|λ), avec λ en mètres (1 nm = 10⁻⁹ m).',
     pieges: [[C / lam / 1e14, 'Vous n’avez pas converti λ en mètres : 1 nm = 10⁻⁹ m.'], [C * lam * 1e-9 / 1e14, 'La fréquence est frac(c|λ) (et non c × λ).']],
@@ -5482,7 +5483,7 @@ function genUvEtalonnage() {
     cd = Ax / k; cm = cd * F; mm = cm * Vm / 1000;
   } while (new Set([k, cd, cm, mm].map(x => Number(x.toPrecision(2)))).size < 4);
   const lignes = cs.map((c, i) => `${fr(c.toFixed(1))}${NB}mg/L → A = ${fr(A[i].toFixed(3))}`).join(' ; ');
-  const intro = `Pour doser un colorant par spectrophotométrie à sa longueur d’onde d’absorption maximale, on mesure l’absorbance de cinq solutions étalons : ${lignes}. La droite d’étalonnage passe par l’origine : A = k × c. Une solution mère est diluée ${F} fois ; la solution diluée a une absorbance A = ${fr(Ax.toFixed(3))}. La solution mère a un volume de ${Vm}${NB}mL.`;
+  const intro = `Un laboratoire contrôle la teneur d’une boisson colorée. Pour doser le colorant par spectrophotométrie à sa longueur d’onde d’absorption maximale, on mesure l’absorbance de cinq solutions étalons : ${lignes}. La droite d’étalonnage passe par l’origine : A = k × c. Une solution mère est diluée ${F} fois ; la solution diluée a une absorbance A = ${fr(Ax.toFixed(3))}. La solution mère a un volume de ${Vm}${NB}mL.`;
   const q1 = { id: 'ee0', type: 'num', q: <>Quel est le <b>coefficient directeur k</b> de la droite d’étalonnage (en L/mg, 2 chiffres significatifs) ? On utilise le premier et le dernier étalon.</>, unite: 'L/mg', vrai: k, tolRel: 0.05, csMin: 2,
     aide: 'k = frac(A₅ − A₁|c₅ − c₁), avec c en mg/L : on obtient k en L/mg.',
     pieges: [[1 / k, 'Vous avez calculé frac(c|A) : le coefficient directeur est frac(A|c) (variation de A divisée par variation de c).'], [(A[4] - A[0]), 'Il faut diviser la variation d’absorbance par la variation de concentration.']],
@@ -5500,7 +5501,7 @@ function genUvEtalonnage() {
     pieges: [[cm * Vm, 'Vous n’avez pas converti le volume en litres : 1 mL = 10⁻³ L.'], [cm, 'Il faut multiplier la concentration par le volume de la solution mère.']],
     expl: <>m = c × V = {pvFmt(cm, 1)} × {Vm}×10⁻³ = <b>{pvFmt(mm, 1)}{NB}mg</b>.</> };
   filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  return { intro, figure: <DroiteEtalonnage pts={cs.map((c, i) => [c, A[i]])} Ax={Ax} />, questions: [q1, q2, q3, q4],
     retenir: ['Droite d’étalonnage : A = k × c ; k est la pente de la droite A en fonction de c.', 'On lit A de la solution inconnue ; c = frac(A|k), à condition que A soit dans la gamme des étalons.', 'Concentration de la solution mère = concentration de la solution diluée × facteur de dilution.'] };
 }
 function genPileSerie() {
@@ -5535,7 +5536,7 @@ function genLoiOrdre0() {
   let c0, k, t, c, th, te;
   do { c0 = tire([0.10, 0.15, 0.20, 0.25]); k = tire([2.0e-3, 2.5e-3, 4.0e-3, 5.0e-3]); t = tire([5, 10, 15, 20, 25]); c = c0 - k * t; th = c0 / (2 * k); te = c0 / k; }
   while (c < 0.15 * c0 || Math.abs(t - th) / th < 0.15 || new Set([c, th, te].map(x => Number(x.toPrecision(2)))).size < 3);
-  const intro = `Une réaction A + autres réactifs (en excès) → produits est d’ordre 0 par rapport à A : v = k. Concentration initiale : [A]₀ = ${decCin(c0, 2)}${NB}mol/L ; constante de vitesse : k = ${sciCin(k)}${NB}mol·L⁻¹·min⁻¹. La température reste constante.`;
+  const intro = `Dans un bioréacteur thermostaté, une enzyme saturée dégrade un substrat A : la réaction est d’ordre 0 par rapport à A (v = k), les autres réactifs étant en excès. Pour prévoir la durée du traitement, on connaît la concentration initiale [A]₀ = ${decCin(c0, 2)}${NB}mol/L et la constante de vitesse k = ${sciCin(k)}${NB}mol·L⁻¹·min⁻¹ à cette température.`;
   const q1 = { id: 'lo0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> au bout de <b>{t}{NB}min</b> (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c, tolRel: 0.03, csMin: 2,
     aide: 'À l’ordre 0 : [A](t) = [A]₀ − k t.',
     pieges: [[k * t, 'C’est la concentration de A disparu (k t) : il reste [A]₀ − k t.'], [c0 * Math.exp(-k * t), 'C’est la loi de l’ordre 1 ; ici l’ordre est 0 : [A] = [A]₀ − k t.'], [c0 - k, 'Il faut multiplier k par la durée t.']],
@@ -5557,7 +5558,7 @@ function genLoiOrdre1() {
   let c0, k, t, f, c, th, tf;
   do { c0 = tire([2.0e-5, 4.0e-5, 5.0e-5, 8.0e-5]); k = tire([0.020, 0.025, 0.040, 0.050]); t = tire([10, 20, 30, 45]); f = tire([0.10, 0.20, 0.25]); c = c0 * Math.exp(-k * t); th = Math.LN2 / k; tf = Math.log(1 / f) / k; }
   while (Math.abs(k * t - Math.LN2) < 0.12 || Math.abs(tf - t) / t < 0.1 || new Set([c / c0, th, tf].map(x => Number(x.toPrecision(2)))).size < 3);
-  const intro = `Une réaction A + autres réactifs (en grand excès) → produits est d’ordre 1 par rapport à A : v = k [A]. Concentration initiale : [A]₀ = ${sciCin(c0)}${NB}mol/L ; constante de vitesse : k = ${decCin(k, 3)}${NB}min⁻¹. La température reste constante ; ln 2 = 0,693.`;
+  const intro = `Un colorant A est décoloré par un oxydant en grand excès : la réaction est d’ordre 1 par rapport à A (v = k [A]). Pour savoir au bout de combien de temps la solution est suffisamment claire, on connaît [A]₀ = ${sciCin(c0)}${NB}mol/L et la constante de vitesse k = ${decCin(k, 3)}${NB}min⁻¹ à la température de travail (ln 2 = 0,693).`;
   const q1 = { id: 'lp0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> au bout de <b>{t}{NB}min</b> (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c, tolRel: 0.04, csMin: 2,
     aide: 'À l’ordre 1 : [A](t) = [A]₀ exp(−k t), avec k en min⁻¹ et t en min.',
     pieges: [[c0 * (1 - Math.exp(-k * t)), 'C’est la concentration de A disparu : il reste [A]₀ exp(−k t).'], [c0 - k * t * c0, 'La décroissance est exponentielle, pas linéaire : [A] = [A]₀ exp(−k t).'], [c0 * Math.exp(-k), 'Dans l’exponentielle, il faut le produit k × t.']],
@@ -5601,7 +5602,7 @@ function genSuiviOrdre0() {
   let c0, k, t1, c1, t2, c2, kk, th;
   do { c0 = tire([40, 50, 60, 80]); k = tire([0.8, 1.2, 1.5, 2.0]); t1 = tire([10, 15]); c1 = c0 - k * t1; t2 = tire([20, 25]); c2 = c0 - k * t2; kk = k * 1e-6; th = c0 / (2 * k); }
   while (c1 < 0.3 * c0 || c2 <= 0.1 * c0 || Math.abs(t2 - th) / th < 0.15);
-  const intro = `Lors du suivi d’une réaction d’ordre 0 par rapport à A, on mesure [A] = ${c0}${NB}µmol/L au mélange et [A] = ${decCin(c1, 1)}${NB}µmol/L à t = ${t1}${NB}min (1 µmol/L = 10⁻⁶ mol/L).`;
+  const intro = `Au laboratoire, on suit par spectrophotométrie la dégradation d’un substrat coloré A par une enzyme saturée (réaction d’ordre 0 par rapport à A). Les mesures donnent [A] = ${c0}${NB}µmol/L au mélange et [A] = ${decCin(c1, 1)}${NB}µmol/L à t = ${t1}${NB}min (1 µmol/L = 10⁻⁶ mol/L).`;
   const q1 = { id: 'sz0', type: 'num', q: <>Quelle est la <b>constante de vitesse k</b> (en mol·L⁻¹·min⁻¹, 2 chiffres significatifs) ?</>, unite: 'mol·L⁻¹·min⁻¹', vrai: kk, tolRel: 0.03, csMin: 2,
     aide: 'Ordre 0 : k = − pente = frac([A]₀ − [A]|t), puis conversion en mol/L.',
     pieges: [[k, 'Convertissez les µmol/L en mol/L (× 10⁻⁶).'], [(c0 - c1) * 1e-6, 'Divisez la variation de concentration par la durée.'], [c1 / t1 * 1e-6, 'Utilisez la variation [A]₀ − [A], pas [A] seule.']],
@@ -5991,7 +5992,7 @@ function genExtracPasses() {
 function genStereoNombre() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const n = tire([3, 4]), N = 2 ** n, C = 2 ** (n - 1), Dd = N - 2;
-  const intro = `Une molécule possède ${n} carbones asymétriques, tous de substituants différents : il n’y a pas de composé méso, donc le nombre de stéréoisomères est maximal.`;
+  const intro = `Un laboratoire veut savoir combien de formes distinctes d’une molécule il doit séparer et caractériser. Elle possède ${n} carbones asymétriques, tous de substituants différents : il n’y a pas de composé méso, donc le nombre de stéréoisomères est maximal.`;
   const q1 = { id: 's0', type: 'num', q: <>Combien de stéréoisomères cette molécule possède-t-elle (2<sup>n</sup>, sans unité) ?</>, unite: '', vrai: N, tolRel: 0.02, csMin: 1,
     aide: 'Chaque carbone asymétrique a deux configurations, R ou S : on multiplie les possibilités.',
     pieges: [[2 * n, 'Il faut élever 2 à la puissance n, et non multiplier 2 par n.'], [n * n, 'C’est n au carré : le nombre de stéréoisomères est 2 puissance n.'], [2 ** (n - 1), 'C’est le nombre de couples d’énantiomères : il y a deux fois plus de stéréoisomères.']],
@@ -6018,7 +6019,7 @@ function tirageStereoRacemique() {
 }
 function genStereoRacemique() {
   const { m, N, k } = tirageStereoRacemique(), a = m / 2, D = k * a;
-  const intro = `Un médicament fictif contient une molécule chirale sous forme de mélange racémique : chaque comprimé a une masse de ${nbF(m, 0)} mg de ce mélange (parts égales des deux énantiomères). Seul l’énantiomère (R) est actif. Une boîte contient ${N} comprimés.`;
+  const intro = `Un laboratoire pharmaceutique commercialise un médicament fictif qui contient une molécule chirale sous forme de mélange racémique : chaque comprimé a une masse de ${nbF(m, 0)} mg de ce mélange (parts égales des deux énantiomères). Seul l’énantiomère (R) est actif. Une boîte contient ${N} comprimés.`;
   const q1 = { id: 'r0', type: 'num', q: <>Quelle masse de l’énantiomère actif (R) un comprimé contient-il (en mg, 2 chiffres significatifs) ?</>, unite: 'mg', vrai: a, tolRel: 0.05, csMin: 2,
     aide: 'Un mélange racémique contient 50 % de chaque énantiomère.',
     pieges: [[m, 'C’est la masse totale du comprimé : seule la moitié est l’énantiomère (R).'], [m / 4, 'Un racémique contient 50 % de chaque énantiomère, pas 25 %.'], [2 * m, 'La masse de (R) ne peut pas dépasser celle du comprimé : il faut en prendre la moitié.']],
@@ -8133,27 +8134,9 @@ function genChiraliteReperer() {
   const q2 = { id: 'cr1', type: 'qcm', q: <>La molécule <b>{S.f}</b> est-elle chirale (on admet qu’elle n’a ni axe, ni plan, ni centre de symétrie quand elle a un C*) ?</>, options: [chirale ? opts[0] : opts[1], chirale ? opts[1] : opts[0], 'on ne peut pas savoir sans connaître les numéros atomiques'], bonne: 0, aide: 'Une molécule est chirale si elle possède au moins un C* et aucun élément de symétrie.',
     expl: <>{chirale ? 'Elle a un C* et aucun élément de symétrie : elle est chirale.' : 'Elle n’a pas de C* : elle n’est pas chirale.'}</> };
   [q1].forEach(q => { q.pieges = q.pieges.filter(([v2]) => Math.abs(v2 - q.vrai) > 0.5); });
-  return { intro: 'Repérer un carbone asymétrique et décider si une molécule est chirale.', questions: [q1, q2],
+  return { intro: 'Un chimiste veut savoir si une molécule qu’il envisage de synthétiser existera sous deux formes images l’une de l’autre dans un miroir. Il commence par chercher ses carbones asymétriques.', questions: [q1, q2],
     retenir: ['Un carbone asymétrique (C*) est lié à 4 atomes ou groupes tous différents.', 'Une molécule est chirale si elle a au moins un C* et aucun axe, plan ou centre de symétrie.', 'Un CH₂ ou un CH₃ n’est jamais asymétrique.'] };
 }
-function genChiraliteCram() {
-  const [t, c, d] = tire([[2, 1, 1], [1, 2, 1], [1, 1, 2], [0, 2, 2]]);
-  const q1 = { id: 'cm0', type: 'num', q: <>Sur le dessin de Cram d’un carbone asymétrique, on compte <b>{t}</b> trait(s) plein(s), <b>{c}</b> coin(s) plein(s) et <b>{d}</b> groupe(s) en tirets. Combien de liaisons le carbone porte-t-il en tout ?</>, unite: '', vrai: t + c + d, tolRel: 0.05, csMin: 1,
-    aide: 'Additionnez les traits pleins, les coins pleins et les tirets.',
-    pieges: [[c + d, 'Vous avez oublié les traits pleins, qui sont dans le plan de la feuille.']],
-    expl: <>{t} + {c} + {d} = <b>{t + c + d}</b> liaisons : un carbone en porte toujours 4.</> };
-  q1.pieges = q1.pieges.filter(([v2]) => Math.abs(v2 - q1.vrai) > 0.5);
-  const q2 = { id: 'cm1', type: 'num', q: <>Combien de liaisons de ce carbone sortent du plan de la feuille (coins pleins et tirets) ?</>, unite: '', vrai: c + d, tolRel: 0.05, csMin: 1,
-    aide: 'Les traits pleins sont dans le plan ; seuls les coins pleins (devant) et les tirets (derrière) en sortent.',
-    pieges: [[t, 'C’est le nombre de traits pleins, dans le plan de la feuille.'], [t + c + d, 'Vous avez compté les traits pleins : ils sont dans le plan.']],
-    expl: <>{c} coin(s) plein(s) + {d} tiret(s) = <b>{c + d}</b>.</> };
-  q2.pieges = q2.pieges.filter(([v2]) => Math.abs(v2 - q2.vrai) > 0.5);
-  const q3 = { id: 'cm2', type: 'qcm', q: <>Une molécule chirale et son image dans un miroir sont-elles superposables ?</>, options: ['non : ce sont deux molécules différentes, des énantiomères', 'oui : on peut les superposer en les tournant dans l’espace', 'oui, mais seulement si on échange deux groupes de la molécule'], bonne: 0, aide: 'Pensez à vos deux mains : l’une est l’image de l’autre dans un miroir, et on ne peut pas les superposer.',
-    expl: <>Une molécule chirale n’est pas superposable à son image dans un miroir : les deux sont des énantiomères.</> };
-  return { intro: 'Représentation de Cram : liaisons dans le plan, devant et derrière, et image dans un miroir.', questions: [q1, q2, q3],
-    retenir: ['Un carbone porte toujours 4 liaisons, y compris vers H.', 'Trait plein : dans le plan ; coin plein : devant ; tirets : derrière.', 'Une molécule chirale n’est pas superposable à son image dans un miroir.'] };
-}
-
 // ───────── Configuration absolue R/S (TSTL, PCM) ─────────
 function genChiralitePriorites() {
   const tous = [['F', 9], ['O', 8], ['N', 7], ['S', 16], ['Cl', 17], ['Br', 35]];
@@ -8174,7 +8157,7 @@ function genChiralitePriorites() {
     pieges: [[G[1] - 1, 'Il manque un O : une double liaison compte pour deux atomes.']],
     expl: <>Voisins du carbone de {G[0]} : {G[2]}. Total : <b>{G[1]}</b> atomes O.</> };
   [q1, q2, q3].forEach(tolOk);
-  return { intro: 'Règles de priorité de Cahn, Ingold et Prelog : numéros atomiques des atomes liés au carbone asymétrique et double liaison comptée deux fois.', questions: [q1, q2, q3],
+  return { intro: 'Pour attribuer la configuration R ou S d’un carbone asymétrique, un chimiste doit d’abord classer les groupes qui lui sont liés : il compare les numéros atomiques des atomes liés, en suivant les règles de Cahn, Ingold et Prelog.', questions: [q1, q2, q3],
     retenir: ['Plus le numéro atomique Z de l’atome lié au C* est grand, plus le groupe est prioritaire ; H est toujours le dernier.', 'En cas d’égalité, on compare les atomes voisins, du plus grand Z au plus petit.', 'Une double liaison compte deux fois : le carbone de COOH a pour voisins (O, O, O).'] };
 }
 function genChiraliteConfig() {
@@ -8194,7 +8177,7 @@ function genChiraliteConfig() {
   const q3 = { id: 'cc2', type: 'qcm', q: <>Un carbone asymétrique a la configuration <b>{conf}</b>. Que devient-elle si <b>{fac}</b> ?</>, options: [`${inv} : la lettre s’inverse`, `${conf} : la lettre ne change pas`, 'ni R ni S : il n’y a plus de configuration'], bonne: 0, aide: 'Échanger deux groupes, ou passer à l’image dans un miroir, inverse le sens de rotation de 1 → 2 → 3.',
     expl: <>Dans les deux cas le sens de 1 → 2 → 3 s’inverse : <b>{conf}</b> devient <b>{inv}</b>.</> };
   [q1].forEach(q => { q.pieges = q.pieges.filter(([v2]) => Math.abs(v2 - q.vrai) > 0.5); });
-  return { intro: 'Carbone asymétrique, image dans un miroir et échange de groupes.', questions: [q1, q2, q3],
+  return { intro: 'Un chimiste examine un carbone qui semble asymétrique. Il vérifie d’abord que ses quatre groupes sont bien différents, puis cherche ce que devient sa configuration quand on modifie la molécule.', questions: [q1, q2, q3],
     retenir: ['Un carbone asymétrique (C*) est lié à 4 atomes ou groupes tous différents.', 'L’image dans un miroir d’un C* de configuration R est S (et réciproquement).', 'Échanger deux groupes inverse la lettre R ou S.'] };
 }
 
@@ -8772,7 +8755,6 @@ export const FAMILLES = [
   { id: 'lunet-grossissement', groupe: 'Formules', titre: 'La lunette astronomique : grossissement et distance entre les lentilles (terminale STL)', gen: genLunetteGrossissement, domaine: 'Lunette astronomique' },
   { id: 'lunet-image', groupe: 'Formules', titre: 'La lunette astronomique : image intermédiaire et œil myope (terminale STL)', gen: genLunetteImage, domaine: 'Lunette astronomique' },
   { id: 'chir-reperer', groupe: 'Formules', titre: 'Repérer un carbone asymétrique et une molécule chirale (terminale STL)', gen: genChiraliteReperer, domaine: 'Chiralité et carbone asymétrique' },
-  { id: 'chir-cram-bilan', groupe: 'Formules', titre: 'Dessin de Cram et image dans un miroir (terminale STL)', gen: genChiraliteCram, domaine: 'Chiralité et carbone asymétrique' },
   { id: 'chir-priorites', groupe: 'Formules', titre: 'Règles de priorité CIP : numéro atomique et double liaison (terminale STL)', gen: genChiralitePriorites, domaine: 'Configuration absolue R/S' },
   { id: 'chir-configuration', groupe: 'Formules', titre: 'Carbone asymétrique, miroir et configuration R/S (terminale STL)', gen: genChiraliteConfig, domaine: 'Configuration absolue R/S' },
   { id: 'dissoc-alpha', groupe: 'Formules', titre: 'Acide faible : conservation de la matière et coefficient de dissociation (terminale STL)', gen: genDissocAlpha, domaine: 'Acide faible, coefficient de dissociation et Ka' },

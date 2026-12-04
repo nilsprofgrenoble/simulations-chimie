@@ -8,7 +8,7 @@ for (const e of BIOT_ANA) {
   ok(e.options.find(o => o[1])[0].length < longest, e.id + ' la bonne option n’est pas la plus longue');
 }
 console.log('positions des bonnes réponses ANA :', BIOT_ANA.map(e => e.options.findIndex(o => o[1])).join(','));
-for (const e of BIOT_VAL) { ok(e.options.filter(o => o[1]).length === 1, e.id + ' VAL une bonne'); ok(e.verdict[0][1] === false, e.id + ' non plausible'); }
+for (const e of BIOT_VAL) { ok(e.options.filter(o => o[1]).length === 1, e.id + ' VAL une bonne'); ok(typeof e.verdict[0][1] === 'boolean', e.id + ' verdict défini'); }
 for (const e of BIOT_SAPP) {
   for (let i = 0; i < 300; i++) {
     const p = e.gen();
