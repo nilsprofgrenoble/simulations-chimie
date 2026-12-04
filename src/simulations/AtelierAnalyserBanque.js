@@ -7737,48 +7737,40 @@ export const PREVOIR = [
       F('de la même taille que l’objet et renversée', 'L’image n’a la même taille que l’objet que si OA′ est égal à OA, ce qui n’est pas le cas ici (24\u00a0cm et 12\u00a0cm).'),
     ] },
   // ───────────────────────────── Tests chimiques (2GT, sim 198) : eau pure ou eau présente, flamme éteinte, nombre de tests, mélange, vérifier de l’eau, diazote par élimination
-  { id: 'test2gt-ana-ethanol', domaine: 'Tests chimiques (2GT)', titre: 'L’éthanol du commerce fait bleuir la poudre',
-    enonce: 'Inès verse quelques gouttes d’éthanol du commerce sur de la poudre blanche de sulfate de cuivre anhydre : la poudre devient bleue. Elle écrit : « c’est de l’eau pure ».', q: 'Que penser de sa conclusion ?', options: [
-      V('fausse : le test montre qu’il y a de l’eau, pas qu’elle est pure', 'La poudre bleue met en évidence de l’eau. L’éthanol du commerce en contient un peu : c’est un mélange d’éthanol et d’eau, pas de l’eau pure.'),
-      F('vraie : seul un liquide qui est de l’eau pure fait bleuir la poudre', 'Tout liquide qui contient de l’eau fait bleuir la poudre, même mêlée à autre chose, comme dans l’éthanol du commerce.'),
-      F('fausse : la poudre aurait dû devenir verte avec de l’eau', 'Avec de l’eau, la poudre blanche devient bleue : c’est bien l’observation attendue, mais elle ne dit pas que le liquide est pur.'),
-      F('fausse : le test de l’eau ne s’applique pas à un liquide', 'Le test de l’eau s’applique justement à un liquide ou à de la buée : il met en évidence la présence d’eau.'),
-    ] },
-  { id: 'test2gt-ana-allumette', domaine: 'Tests chimiques (2GT)', titre: 'Une allumette qui s’éteint',
-    enonce: 'Un élève plonge une allumette enflammée dans un tube qui contient un gaz pur : la flamme s’éteint aussitôt. Il affirme : « c’est du dioxyde de carbone ».', q: 'Que penser de cette affirmation ?', options: [
-      V('elle n’est pas sûre : le diazote éteint aussi la flamme', 'Une flamme s’éteint dans plusieurs gaz : ce n’est pas un test propre au dioxyde de carbone. Le test à faire est celui de l’eau de chaux.'),
-      F('elle est juste : seul ce gaz éteint une flamme', 'Le diazote éteint aussi une flamme : cette observation ne désigne pas un seul gaz.'),
-      F('elle est justifiée : la flamme éteinte est le test normalisé de ce gaz', 'Le test normalisé du dioxyde de carbone est l’eau de chaux qui se trouble, pas la flamme éteinte.'),
-      F('elle est fausse : un gaz qui éteint la flamme est forcément du dioxygène', 'Le dioxygène entretient la combustion : une flamme y brûle plus vivement, elle ne s’y éteint pas.'),
-    ] },
-  { id: 'test2gt-ana-un-test-de-plus', domaine: 'Tests chimiques (2GT)', titre: 'Un test négatif, et après ?',
-    enonce: 'Un tube contient un seul gaz : du dihydrogène, du dioxygène ou du dioxyde de carbone. Une braise plongée dans le tube s’éteint : le test du dioxygène est négatif.', q: 'Combien de tests faut-il encore faire, au plus, pour identifier le gaz ?', options: [
-      V('un seul : l’autre gaz se déduit par élimination', 'Il reste deux gaz possibles : le dihydrogène et le dioxyde de carbone. Un test (la flamme ou l’eau de chaux) départage les deux : s’il est négatif, c’est l’autre gaz.'),
-      F('deux : un test pour chacun des deux gaz qui restent', 'Un seul test suffit : un test positif désigne un gaz, un test négatif désigne l’autre.'),
-      F('aucun : la braise éteinte suffit à conclure', 'Une braise éteinte ne désigne aucun gaz : elle indique seulement que ce n’est pas du dioxygène.'),
-      F('trois : il faut refaire tous les tests depuis le début', 'Les résultats déjà obtenus restent valables : le test de la braise n’est pas à refaire.'),
-    ] },
-  { id: 'test2gt-ana-bougie', domaine: 'Tests chimiques (2GT)', titre: 'Deux tests positifs sous un flacon',
-    enonce: 'Un flacon est retourné sur une bougie allumée. De la buée apparaît sur la paroi : la poudre blanche de sulfate de cuivre anhydre, frottée sur la buée, devient bleue. L’eau de chaux versée dans le flacon se trouble.', q: 'Quelle conclusion est justifiée ?', options: [
-      V('de l’eau et du dioxyde de carbone se sont formés', 'Chaque test met en évidence son espèce : les deux sont positifs, donc il y a de l’eau et du dioxyde de carbone. L’échantillon est un mélange.'),
-      F('seule de l’eau s’est formée, car un seul test peut être positif', 'Dans un mélange, plusieurs tests peuvent être positifs : ici les deux le sont.'),
-      F('seul du dioxyde de carbone s’est formé : la buée n’est que de l’air humide', 'Le test de l’eau est positif sur la buée : elle contient de l’eau, formée par la combustion.'),
-      F('les deux tests se contredisent', 'Les deux tests ne se contredisent pas : ils concernent deux espèces différentes, présentes en même temps.'),
-    ] },
+  { id: 'test2gt-ana-ethanol', domaine: 'Tests chimiques (2GT)', titre: 'L’éthanol du commerce sur la poudre blanche',
+    enonce: 'L’éthanol du commerce est un liquide incolore qui contient un peu d’eau, mélangée à l’éthanol. On en verse quelques gouttes sur de la poudre blanche de sulfate de cuivre anhydre.', q: 'Que prévoit-on pour la poudre ?', options: [
+      V('elle devient bleue', 'Le sulfate de cuivre anhydre bleuit dès qu’il touche de l’eau, même mélangée à de l’éthanol : le test met en évidence la présence d’eau.'),
+      F('elle reste blanche', 'Ce liquide contient de l’eau, même en petite quantité : la poudre bleuit. Le test n’exige pas une eau pure.'),
+      F('elle se trouble : un précipité blanc apparaît', 'Ce trouble est l’observation de l’eau de chaux avec le dioxyde de carbone, pas celle de la poudre avec l’eau.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le test met en évidence l’eau présente, même mélangée à autre chose', 'La poudre bleuit dès qu’elle touche de l’eau, qu’elle soit seule ou mélangée à un autre liquide.'),
+      F('seul un liquide qui est de l’eau pure fait bleuir la poudre', 'Un mélange qui contient de l’eau, comme l’éthanol du commerce, fait aussi bleuir la poudre.'),
+      F('l’éthanol est un liquide, et tout liquide fait bleuir la poudre', 'Un liquide sans eau ne fait pas bleuir la poudre : c’est la présence d’eau qui compte, pas le fait d’être liquide.'),
+    ] } },
+  { id: 'test2gt-ana-allumette', domaine: 'Tests chimiques (2GT)', titre: 'Une braise dans le dioxygène, puis dans l’air',
+    enonce: 'Le professeur plonge une braise (un petit morceau de bois qui rougeoie) dans un flacon de dioxygène pur, puis une braise identique dans un flacon d’air. L’air contient environ un cinquième de dioxygène.', q: 'Dans quel flacon la braise se rallume-t-elle avec une flamme vive ?', options: [
+      V('seulement dans le flacon de dioxygène pur', 'Le test du dioxygène est positif dans le gaz pur. Dans l’air, le dioxygène est mélangé à beaucoup d’autres gaz : la braise ne se rallume pas.'),
+      F('dans les deux flacons, car l’air contient du dioxygène', 'L’air contient du dioxygène, mais en trop faible proportion pour rallumer la braise : un test peut rester négatif quand une espèce est présente en petite quantité.'),
+      F('seulement dans le flacon d’air', 'C’est l’inverse : c’est la forte proportion de dioxygène qui ravive la braise, et le flacon d’air en contient moins.'),
+      F('dans aucun des deux', 'Une braise qui se rallume dans le dioxygène est justement le test de ce gaz : dans le flacon de dioxygène pur, elle se rallume.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('dans l’air, le dioxygène est mêlé à beaucoup de diazote : il n’est pas assez concentré', 'Environ quatre cinquièmes de l’air sont du diazote : le dioxygène y est dilué, alors que le gaz pur le contient seul.'),
+      F('l’air ne contient pas de dioxygène', 'L’air contient environ un cinquième de dioxygène : il est présent, mais trop dilué pour rallumer la braise.'),
+      F('le diazote de l’air éteint toujours la braise', 'Une braise rougeoie dans l’air : le diazote ne l’éteint pas. Il y a simplement trop peu de dioxygène pour la raviver avec une flamme vive.'),
+    ] } },
   { id: 'test2gt-ana-pop-buee', domaine: 'Tests chimiques (2GT)', titre: 'Des gouttelettes après le « pop »',
-    enonce: 'Après un « pop » dans un petit tube bouché qui contenait du dihydrogène (test fait par le professeur), de fines gouttelettes d’un liquide incolore apparaissent sur la paroi du tube.', q: 'Quel test permet de vérifier que ce liquide contient de l’eau ?', options: [
-      V('le sulfate de cuivre anhydre : la poudre doit bleuir', 'C’est le test de l’eau : si la poudre blanche bleuit au contact des gouttelettes, de l’eau est présente (la combustion du dihydrogène en forme).'),
-      F('l’eau de chaux : elle doit se troubler, avec un précipité blanc', 'L’eau de chaux se trouble avec le dioxyde de carbone, pas avec l’eau.'),
-      F('une braise : elle doit se rallumer', 'La braise qui se rallume est le test du dioxygène, pas celui de l’eau.'),
-      F('une flamme : elle doit donner un « pop » à l’ouverture du tube', 'Le « pop » à la flamme est le test du dihydrogène, pas celui de l’eau.'),
-    ] },
-  { id: 'test2gt-ana-azote', domaine: 'Tests chimiques (2GT)', titre: 'Trois tests négatifs',
-    enonce: 'Un tube contient un seul gaz pur ; l’énoncé précise que c’est l’un de ces quatre : H₂, O₂, CO₂ ou N₂. La flamme ne donne pas de « pop », la braise s’éteint et l’eau de chaux reste limpide.', q: 'Quel est ce gaz ?', options: [
-      V('le diazote N₂, par élimination des trois autres gaz', 'Les trois tests sont négatifs : ni H₂, ni O₂, ni CO₂. Dans la liste donnée, il reste le diazote.'),
-      F('le dioxyde de carbone CO₂, car la flamme s’est éteinte', 'Le dioxyde de carbone aurait troublé l’eau de chaux : elle est restée limpide.'),
-      F('le dioxygène O₂, car la braise a d’abord été rouge', 'Avec du dioxygène, la braise se rallume avec une flamme vive : ici elle s’est éteinte.'),
-      F('on ne peut pas savoir : un test négatif ne prouve rien', 'Ici la liste des gaz est connue et chaque test est propre à un gaz : trois tests négatifs désignent le seul gaz qui reste.'),
-    ] },
+    enonce: 'Le professeur recueille du dihydrogène dans un petit tube bouché, puis approche une flamme à l’ouverture : on entend un « pop ». De fines gouttelettes d’un liquide incolore apparaissent ensuite sur la paroi du tube.', q: 'On touche ces gouttelettes avec de la poudre blanche de sulfate de cuivre anhydre. Que prévoit-on ?', options: [
+      V('la poudre devient bleue', 'Le « pop » est la combustion du dihydrogène avec le dioxygène de l’air : elle forme de l’eau, que le sulfate de cuivre anhydre met en évidence.'),
+      F('la poudre reste blanche : le « pop » ne forme que des gaz', 'Le « pop » forme de l’eau : on la voit en gouttelettes sur la paroi, et la poudre la détecte.'),
+      F('la poudre se trouble : un précipité blanc apparaît', 'Ce trouble est l’observation de l’eau de chaux avec le dioxyde de carbone, pas celle de la poudre avec l’eau.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le « pop » est une combustion du dihydrogène, qui forme de l’eau', 'Le dihydrogène réagit avec le dioxygène de l’air et forme de l’eau : c’est elle qui se condense en gouttelettes.'),
+      F('le tube contenait déjà de l’eau, que le « pop » fait apparaître', 'Le tube contenait du dihydrogène, pas de l’eau : l’eau est un produit de la combustion.'),
+      F('un liquide incolore sur une paroi est forcément de l’eau', 'Beaucoup de liquides sont incolores : c’est le test à la poudre qui montre qu’il s’agit d’eau.'),
+    ] } },
   // ── Seconde : réactif limitant ──
   { id: 'rl2gt-double-methane', domaine: 'Réactif limitant (2GT)', titre: 'On double la quantité de méthane',
     enonce: 'Dans l’équation CH₄ + 2 O₂ → CO₂ + 2 H₂O, on part de 1 mol de méthane et de 2 mol de dioxygène : ce sont exactement les proportions de la recette. On double la quantité de méthane (2 mol) sans changer celle du dioxygène (2 mol).', q: 'Quel est maintenant le réactif limitant ?', options: [

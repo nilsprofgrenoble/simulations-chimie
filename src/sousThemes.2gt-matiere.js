@@ -42,7 +42,7 @@ export default {
     { id: 'masse-volumique', nom: 'La masse volumique', capacite: 'Déterminer et comparer des masses volumiques (eau liquide, autres corps purs et mélanges) ; distinguer la masse volumique d’un échantillon et la concentration en masse d’un soluté.',
       refs: [...S('rho2'), ...A('sol-huile-eau', 'mat2gt-ana-rho-ou-t'), ...Va('sol-masse-volumique-unite')] },
     { id: 'tests', nom: 'Les tests chimiques (eau, gaz)', capacite: 'Citer et mettre en œuvre les tests chimiques courants de présence d’eau, de dihydrogène, de dioxygène et de dioxyde de carbone ; en tirer une conclusion correcte.',
-      refs: [...S('test2gt-sapp-gaz-inconnu', 'test2gt-sapp-poudre'), ...A('test2gt-ana-ethanol', 'test2gt-ana-allumette', 'test2gt-ana-un-test-de-plus', 'test2gt-ana-bougie', 'test2gt-ana-pop-buee', 'test2gt-ana-azote'),
+      refs: [...S('test2gt-sapp-gaz-inconnu', 'test2gt-sapp-poudre'), ...A('test2gt-ana-ethanol', 'test2gt-ana-allumette', 'test2gt-ana-pop-buee'),
         ...Va('test2gt-val-eau-pure', 'test2gt-val-air-co2', 'test2gt-val-pop', 'test2gt-val-braise-co2', 'test2gt-val-bougie-deux')] },
     { id: 'ccm', nom: 'La chromatographie sur couche mince', capacite: 'Réaliser et exploiter une chromatographie sur couche mince (rapport frontal) pour identifier une espèce ou comparer une espèce synthétisée et une espèce extraite de la nature.',
       refs: [...S('ccm2gt-sapp-comparer', 'ccm2gt-sapp-colorant'), ...A('ccm2gt-ana-une-tache', 'ccm2gt-ana-inconnue', 'ccm2gt-ana-niveau', 'ccm2gt-ana-concentre', 'ccm2gt-ana-suite', 'ccm2gt-ana-crayon'),

@@ -4928,7 +4928,7 @@ export const ENONCES = [
   // ───────────────────────────── Tests chimiques (2GT, sim 198) : combien de tests pour identifier un gaz, essais avec la poudre blanche
   {
     id: 'test2gt-sapp-gaz-inconnu', domaine: 'Tests chimiques (2GT)', titre: 'Un gaz inconnu dans un tube', noms: ['Durée maximale des tests pour un tube', 'Durée maximale des tests pour plusieurs tubes'],
-    gen: () => ({ n: tire([3, 4]), t: tire([2, 3, 5]), m: tire([2, 3, 4, 5]), V: tire([20, 50, 100]), th: tire([18, 20, 22]) }),
+    gen: () => ({ n: tire([3, 4]), t: tire([2, 3, 5]), m: tire([2, 3, 4, 5]), V: tire([20, 50, 100]), th: tire([18, 20, 22]), tp: tire([10, 15, 20]) }),
     build: epure((p, q) => {
       const tokens = {
         n: tok(`${p.n} gaz`, 'Nombre de gaz possibles dans le tube', p.n, ''),
@@ -4936,14 +4936,15 @@ export const ENONCES = [
         m: tok(`${p.m} tubes`, 'Nombre de tubes à identifier', p.m, ''),
         V: tok(`${p.V} mL`, 'Volume de gaz dans un tube', p.V / 1000, 'L'),
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
+        tp: tok(`${p.tp} min`, 'Durée de préparation d’un tube', p.tp * 60, 's'),
       };
-      const raisons = { V: 'Le volume de gaz dans le tube ne change ni le nombre de tests ni leur durée.', th: 'La température de la salle n’intervient pas dans le nombre de tests à faire.' };
-      const debut = ['Dans une salle à ', T('th'), ', un élève doit identifier le gaz contenu dans un tube de ', T('V'), '. Ce gaz pur est l’un de ', T('n'), ' gaz possibles ; chaque test est positif pour un seul de ces gaz, et le dernier gaz restant se déduit par élimination. Chaque test dure ', T('t'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle durée maximale faut-il prévoir pour identifier le gaz d’un tube ?'], utiles: ['n', 't'], raisons,
+      const raisons = { V: 'Le volume de gaz dans le tube ne change ni le nombre de tests ni leur durée.', th: 'La température de la salle n’intervient pas dans le nombre de tests à faire.', tp: 'La durée de préparation d’un tube n’est pas celle des tests : la question porte sur les tests seulement.' };
+      const debut = ['À ', T('th'), ', un élève identifie le gaz d’un tube de ', T('V'), ', préparé en ', T('tp'), '. Ce gaz pur est l’un de ', T('n'), ' possibles ; chaque test est positif pour un seul gaz, le dernier se déduit par élimination. Un test dure ', T('t'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle durée maximale faut-il prévoir pour les tests d’un tube ?'], utiles: ['n', 't'], raisons,
         cherche: { bonne: 'La durée maximale des tests pour un tube (en min)', faux: ['La durée du premier test seulement (en min)', 'La durée de tous les tests faits sur chacun des gaz possibles (en min)', 'Le nombre de gaz possibles dans le tube'] },
         manque: null, solution: { txt: '(n − 1) tests × durée d’un test : le dernier gaz se déduit par élimination', val: (p.n - 1) * p.t, u: 'min' } };
-      return { tokens, derivees: [{ id: 'un', nom: 'Durée maximale pour un tube', expr: '(n − 1) × durée d’un test', val: (p.n - 1) * p.t, u: 'min' }],
-        texte: [...debut, 'Il doit identifier le gaz de ', T('m'), ' tubes, un après l’autre. Quelle durée maximale faut-il prévoir pour l’ensemble ?'], utiles: ['n', 't', 'm'], raisons,
+      return { tokens, derivees: [`Pour un tube : (${p.n} − 1) tests × ${p.t} min = ${(p.n - 1) * p.t} min`],
+        texte: [...debut, 'Il fait de même pour ', T('m'), ', l’un après l’autre. Quelle durée maximale prévoir pour tous les tests ?'], utiles: ['n', 't', 'm'], raisons,
         cherche: { bonne: 'La durée maximale des tests pour l’ensemble des tubes (en min)', faux: ['La durée maximale des tests pour un seul tube (en min)', 'Le nombre total de tests faits sur tous les gaz possibles de chaque tube', 'Le volume total de gaz contenu dans les tubes (en mL)'] },
         manque: null, solution: { txt: 'nombre de tubes × (n − 1) tests × durée d’un test', val: p.m * (p.n - 1) * p.t, u: 'min' } };
     }),
@@ -4960,11 +4961,12 @@ export const ENONCES = [
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
       };
       const raisons = { V: 'Le volume du liquide ne change pas la masse de poudre nécessaire pour un essai.', th: 'La température de la salle n’intervient pas dans la masse de poudre utilisée.' };
-      const debut = ['Dans une salle à ', T('th'), ', on veut savoir lesquels de plusieurs liquides contiennent de l’eau. Pour chaque essai, on met ', T('m'), ' de poudre blanche de sulfate de cuivre anhydre au contact d’un échantillon de ', T('V'), ' d’un liquide. '];
+      if (q === 0) raisons.M = 'La masse d’un flacon ne dit pas combien de poudre il faut pour ces essais : elle sert seulement à savoir combien d’essais un flacon permet.';
+      const debut = ['On veut savoir lesquels de plusieurs liquides contiennent de l’eau. Un essai : ', T('m'), ' de poudre blanche de sulfate de cuivre anhydre au contact de ', T('V'), ' d’un liquide, dans une salle à ', T('th'), '. Un flacon contient ', T('M'), ' de poudre. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'On teste ', T('n'), ', un essai par liquide. Quelle masse de poudre faut-il en tout ?'], utiles: ['n', 'm'], raisons,
         cherche: { bonne: 'La masse totale de poudre utilisée (en g)', faux: ['La masse de poudre d’un seul essai (en g)', 'Le nombre de liquides qui contiennent de l’eau', 'Le volume total de liquide testé (en mL)'] },
         manque: null, solution: { txt: 'masse totale = nombre d’essais × masse par essai', val: p.n * p.m, u: 'g' } };
-      return { tokens, derivees: [], texte: [...debut, 'Un flacon contient ', T('M'), ' de poudre. Combien d’essais peut-on faire au maximum avec un flacon ?'], utiles: ['M', 'm'], raisons,
+      return { tokens, derivees: [], texte: [...debut, 'Combien d’essais peut-on faire au maximum avec un flacon ?'], utiles: ['M', 'm'], raisons,
         cherche: { bonne: 'Le nombre d’essais possibles avec un flacon', faux: ['La masse de poudre qui reste après un essai (en g)', 'Le nombre de liquides qui contiennent de l’eau', 'Le volume de liquide nécessaire pour tous les essais (en mL)'] },
         manque: null, solution: { txt: 'nombre d’essais = frac(masse du flacon|masse par essai)', val: p.M / p.m, u: 'essais' } };
     }),
@@ -6052,4 +6054,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)']);

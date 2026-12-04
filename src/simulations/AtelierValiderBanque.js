@@ -5565,7 +5565,12 @@ export const PLAUSIBLES = [
   // ───────────────────────────── Tests chimiques (2GT, sim 198)
   P({ id: 'test2gt-val-eau-pure', domaine: 'Tests chimiques (2GT)', niveau: 1, titre: 'La poudre bleue prouve-t-elle une eau pure ?', plausible: false,
     enonce: 'Un élève verse quelques gouttes d’un liquide incolore sur de la poudre blanche de sulfate de cuivre anhydre : elle devient bleue. Il écrit : « ce liquide est de l’eau pure ».',
-    reperes: [['Test de l’eau', 'poudre blanche qui devient bleue : de l’eau est présente'], ['Éthanol du commerce', 'contient un peu d’eau : il fait aussi bleuir la poudre'], ['Eau pure', 'un seul corps pur : ce test seul ne le prouve pas']],
+    reperes: [['Eau de mer', 'de l’eau qui contient du sel dissous'], ['Eau du robinet', 'de l’eau qui contient aussi des sels minéraux']],
+    estimation: { q: 'On verse quelques gouttes d’eau salée sur la poudre blanche de sulfate de cuivre anhydre. Que prévoit-on ?', aide: 'L’eau salée est de l’eau qui contient du sel dissous : ce n’est pas de l’eau pure.', conclusion: 'La poudre bleuit même avec de l’eau salée : le test ne prouve donc pas que le liquide est de l’eau pure, et la conclusion de l’élève n’est pas justifiée.', options: [
+      V('elle devient bleue', 'Le sulfate de cuivre anhydre bleuit au contact de l’eau, qu’elle soit pure ou mélangée à d’autres corps comme le sel.'),
+      F('elle reste blanche, car l’eau salée n’est pas de l’eau pure', 'Le test ne demande pas une eau pure : il réagit à l’eau présente dans le mélange.'),
+      F('elle se trouble, car le sel réagit avec la poudre', 'Le sel ne fait pas réagir la poudre : seule l’eau la fait bleuir.'),
+    ] },
     ver: 'La poudre bleue montre qu’il y a de l’eau, mais pas qu’il n’y a que de l’eau : un mélange comme l’éthanol du commerce donne le même résultat. Pour savoir si c’est de l’eau pure, il faudrait d’autres mesures (température d’ébullition, masse volumique).',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -5575,7 +5580,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-air-co2', domaine: 'Tests chimiques (2GT)', niveau: 2, titre: 'L’eau de chaux reste limpide dans l’air', plausible: false,
     enonce: 'Un flacon rempli d’air de la salle est testé avec de l’eau de chaux pendant quelques minutes : elle reste limpide. Un élève écrit : « l’air ne contient donc aucun dioxyde de carbone ».',
-    reperes: [['Eau de chaux', 'se trouble avec du dioxyde de carbone'], ['Air', 'contient environ 0,04 % de dioxyde de carbone : très peu'], ['Test négatif', 'ne prouve pas à lui seul l’absence de l’espèce']],
+    reperes: [['Air expiré', 'environ 4 % de dioxyde de carbone'], ['Eau de chaux', 'se trouble quand on souffle dedans avec une paille']],
+    estimation: { q: 'L’air de la salle contient environ 0,04 % de dioxyde de carbone, une proportion très faible. Pendant quelques minutes, que prévoit-on pour l’eau de chaux ?', aide: 'Comparez avec l’air expiré, qui en contient environ cent fois plus.', conclusion: 'L’eau de chaux reste limpide, mais cela ne veut pas dire que l’air ne contient pas de dioxyde de carbone : l’affirmation de l’élève n’est pas justifiée.', options: [
+      V('elle reste limpide ou se trouble à peine', 'Avec une proportion si faible, le trouble est trop léger pour être vu en quelques minutes, alors que le gaz est bien présent.'),
+      F('elle se trouble nettement, comme avec l’air expiré', 'L’air expiré contient environ cent fois plus de dioxyde de carbone que l’air de la salle : le trouble y est net, pas dans l’air de la salle.'),
+      F('elle se trouble tout de suite, comme avec n’importe quel gaz', 'Seul le dioxyde de carbone trouble l’eau de chaux : les autres gaz de l’air ne la changent pas.'),
+    ] },
     ver: 'Le test est négatif, mais l’air contient bien un peu de dioxyde de carbone : sa proportion est trop faible pour troubler l’eau de chaux pendant quelques minutes. Un test négatif ne prouve pas à lui seul l’absence.',
     q2: 'Quelle remarque permet de repérer l’erreur ?',
     options: [
@@ -5585,7 +5595,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-pop', domaine: 'Tests chimiques (2GT)', niveau: 1, titre: 'Un « pop » à l’approche de la flamme', plausible: true,
     enonce: 'Le professeur recueille un peu d’un gaz pur dans un petit tube bouché, loin de toute autre flamme. À l’ouverture, il approche une flamme : on entend un « pop ». L’élève conclut : « le tube contenait du dihydrogène ».',
-    reperes: [['Test du dihydrogène', 'flamme : détonation brève, un « pop »'], ['Gaz', 'un seul gaz pur, parmi H₂, O₂, CO₂ et N₂'], ['Autres gaz de la liste', 'aucun ne donne de « pop »']],
+    reperes: [['Gaz possibles dans le tube', 'dihydrogène, dioxygène, dioxyde de carbone, diazote'], ['Sécurité', 'le test se fait avec un petit volume de gaz, par le professeur']],
+    estimation: { q: 'On approche une flamme d’un tube qui contient un gaz pur parmi ces quatre gaz. Pour lequel s’attend-on à entendre un « pop » ?', conclusion: 'Parmi ces quatre gaz, seul le dihydrogène donne un « pop » à la flamme : la conclusion de l’élève est justifiée.', options: [
+      V('le dihydrogène', 'Le dihydrogène brûle brusquement avec le dioxygène de l’air : c’est le « pop » du test.'),
+      F('le dioxygène', 'Dans le dioxygène, la flamme brûle plus vivement, sans « pop » : c’est avec la braise qu’on le reconnaît.'),
+      F('le dioxyde de carbone', 'Dans le dioxyde de carbone, la flamme s’éteint : il se reconnaît avec l’eau de chaux.'),
+    ] },
     ver: 'Avec un gaz pur parmi ces quatre, seul le dihydrogène donne un « pop » à la flamme : la conclusion est justifiée. L’élève a raison.',
     q2: 'Quelle vérification confirme sa conclusion ?',
     options: [
@@ -5595,7 +5610,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-braise-co2', domaine: 'Tests chimiques (2GT)', niveau: 2, titre: 'Une braise qui s’éteint', plausible: false,
     enonce: 'Un élève plonge une braise dans un tube de gaz pur : elle s’éteint. Il écrit : « la braise s’éteint, donc le gaz est du dioxyde de carbone ».',
-    reperes: [['Braise', 'se rallume dans le dioxygène'], ['Braise éteinte', 'le test du dioxygène est négatif'], ['Test du dioxyde de carbone', 'l’eau de chaux qui se trouble']],
+    reperes: [['Gaz possibles dans le tube', 'dihydrogène, dioxygène, dioxyde de carbone, diazote']],
+    estimation: { q: 'Une braise plongée dans un tube de gaz pur s’éteint. Que montre cette observation, avec certitude ?', conclusion: 'La braise éteinte montre seulement que le gaz n’est pas du dioxygène : conclure au dioxyde de carbone n’est pas justifié.', options: [
+      V('que le gaz n’est pas du dioxygène', 'Dans le dioxygène, la braise se rallume. Qu’elle s’éteigne écarte ce gaz, sans en désigner un autre.'),
+      F('que le gaz est du dioxyde de carbone', 'Plusieurs gaz éteignent la braise : ce n’est pas le test du dioxyde de carbone, qui se fait avec l’eau de chaux.'),
+      F('que le gaz est du dihydrogène', 'Le dihydrogène se reconnaît avec la flamme et son « pop », pas avec la braise.'),
+    ] },
     ver: 'La braise éteinte montre seulement que ce n’est pas du dioxygène. Le dioxyde de carbone se reconnaît avec l’eau de chaux ; le diazote éteint lui aussi la braise.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -5605,7 +5625,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-bougie-deux', domaine: 'Tests chimiques (2GT)', niveau: 2, titre: 'Eau et dioxyde de carbone sous un flacon', plausible: true,
     enonce: 'Après la combustion d’une bougie sous un flacon, la poudre blanche bleuit sur la buée et l’eau de chaux se trouble. L’élève écrit : « la combustion a formé de l’eau et du dioxyde de carbone ».',
-    reperes: [['Test de l’eau', 'poudre bleue : de l’eau est présente'], ['Test du dioxyde de carbone', 'eau de chaux trouble : il est présent'], ['Chaque test', 'met en évidence une seule espèce']],
+    reperes: [['Cire de la bougie', 'contient du carbone et de l’hydrogène'], ['Air', 'apporte le dioxygène qui permet de brûler']],
+    estimation: { q: 'Que forme la combustion de la cire d’une bougie, qui contient du carbone et de l’hydrogène ?', conclusion: 'On attend de l’eau et du dioxyde de carbone : c’est ce que montrent les deux tests positifs, l’affirmation de l’élève est plausible.', options: [
+      V('de l’eau et du dioxyde de carbone', 'Le carbone donne du dioxyde de carbone et l’hydrogène donne de l’eau : les deux se forment.'),
+      F('seulement du dioxyde de carbone', 'L’hydrogène de la cire forme aussi de l’eau : on la voit en buée sur la paroi.'),
+      F('seulement de l’eau, car la buée est visible', 'Le carbone de la cire forme du dioxyde de carbone, qui ne se voit pas mais se détecte avec l’eau de chaux.'),
+    ] },
     ver: 'Chaque test met en évidence son espèce et les deux sont positifs : l’eau et le dioxyde de carbone sont présents. Cela correspond à une combustion qui forme les deux. L’élève a raison.',
     q2: 'Quelle vérification confirme son affirmation ?',
     options: [

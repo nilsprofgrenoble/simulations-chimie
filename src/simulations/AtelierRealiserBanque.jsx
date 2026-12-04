@@ -2072,7 +2072,7 @@ function genTests2GT() {
   const q4 = { id: 't4', type: 'qcm', q: <>Sur un même échantillon, le test de l’eau est <b>{c4.e ? 'positif' : 'négatif'}</b> et le test du dioxyde de carbone est <b>{c4.c ? 'positif' : 'négatif'}</b>. Quelle conclusion est justifiée ?</>, options: opts4, bonne: opts4.indexOf(c4.t),
     aide: 'Chaque test met en évidence une seule espèce : un test positif signale sa présence, un test négatif signale seulement qu’elle n’est pas détectée.',
     expl: <>Chaque test regarde son espèce : <b>{c4.t}</b>. Plusieurs tests peuvent être positifs dans un mélange.</> };
-  return { intro: 'Tests chimiques : réactif et observation de chaque test, lecture d’une observation (cas pièges), nombre de tests pour identifier un gaz, durée des tests et deux espèces à la fois.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Un technicien de laboratoire identifie des espèces à l’aide de tests chimiques. Il choisit le réactif, lit ce qu’il observe, puis prévoit le nombre de tests et le temps qu’il lui faut pour reconnaître un gaz inconnu.', questions: [q0, q1, q2, q3, q4],
     retenir: ['Eau : poudre blanche qui devient bleue ; CO₂ : eau de chaux qui se trouble ; O₂ : braise qui se rallume ; H₂ : « pop » à la flamme (par le professeur).', 'Parmi n gaz possibles, n − 1 tests suffisent : le dernier gaz se déduit par élimination.', 'Un test négatif ne prouve pas à lui seul l’absence ; une flamme éteinte n’est pas un test ; plusieurs tests positifs : un mélange.'] };
 }
 
