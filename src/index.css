@@ -221,9 +221,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
   .barre-titre-devoir { padding: 6px 11px !important; font-size: 12.5px !important; }
   .sim-contenant { padding-top: 6px !important; }
 
-  .barre-modes { justify-content: flex-start !important; flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; min-width: 0; flex: 1 1 100%; scrollbar-width: none; gap: 5px !important; padding-bottom: 2px; }
-  .barre-modes::-webkit-scrollbar { display: none; }
-  .barre-modes > button { flex: 0 0 auto; padding: 5px 11px !important; font-size: 13px !important; min-height: 36px; white-space: nowrap; }
+  .barre-modes { justify-content: flex-start !important; flex-wrap: wrap !important; gap: 4px 5px !important; max-width: 100%; min-width: 0; flex: 1 1 100%; }
+  .barre-modes > button { padding: 4px 9px !important; font-size: 12.5px !important; min-height: 34px; white-space: nowrap; }
 
   #zone-simulation table th, #zone-simulation table td { padding-left: 4px !important; padding-right: 4px !important; }
   [data-defile-d] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent); }

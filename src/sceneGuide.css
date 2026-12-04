@@ -1,0 +1,16 @@
+/* Point 3 (téléphone, parcours guidé) : la question reste en haut, le schéma est collé en bas de l'écran
+   (au-dessus de la barre « Un problème ? / Calculatrice »), réduit, et peut être replié avec son petit bouton.
+   Dès qu'on touche une case de réponse (clavier), le schéma se décolle et reste à sa place naturelle jusqu'à ce qu'on défile ou qu'on change d'étape : il ne masque ni la case ni le bouton « Vérifier ». Aucun effet sur ordinateur. */
+@media (max-width: 700px) {
+  [data-scene-haut] { position: sticky; bottom: calc(50px + env(safe-area-inset-bottom)); margin-top: 8px; align-self: stretch; width: 100%; box-sizing: border-box; border-radius: 16px;
+    z-index: 15; max-height: 32vh; overflow-y: auto; background: #eef3f9; box-shadow: 0 -6px 14px rgba(15,23,42,.12); }
+  [data-scene-haut] svg { max-height: 28vh; max-width: 100%; display: block; margin: 0 auto; }
+  .scene-bouton { position: absolute; top: 4px; right: 6px; z-index: 2; min-height: 30px !important; padding: 2px 10px !important; border-radius: 999px; border: 1px solid #94a3b8; background: rgba(255,255,255,.95);
+    color: #334155; font: 700 12px inherit; font-family: inherit; cursor: pointer; }
+  [data-scene-haut][data-scene-plie] { max-height: none; overflow: visible; min-height: 40px; }
+  [data-scene-haut][data-scene-plie] > :not(.scene-bouton) { display: none !important; }
+  [data-scene-haut][data-scene-plie] .scene-bouton { position: static; display: block; margin: 5px auto; }
+  [data-scene-haut][data-scene-compact] [data-scene-legende] { display: none !important; }
+  html[data-scene-libre] [data-scene-haut] { position: static; box-shadow: none; max-height: none; }
+  html[data-scene-libre] [data-scene-haut] svg { max-height: none; }
+}
