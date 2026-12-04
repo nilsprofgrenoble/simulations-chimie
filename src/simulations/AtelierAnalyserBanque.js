@@ -4243,57 +4243,61 @@ export const PREVOIR = [
       F('la couleur d’une étoile ne dépend pas de sa température', 'La couleur d’une étoile est liée à sa température : c’est ce qui permet de l’estimer à distance.'),
     ] } },
   { id: 'mic-electrons-atome', domaine: 'Matière à l’échelle microscopique', titre: 'Électrons de l’ion sodium',
-    enonce: 'Un atome de sodium a pour numéro atomique Z = 11 et pour nombre de nucléons A = 23. Il perd un électron et devient l’ion sodium Na⁺.', q: 'Combien d’électrons possède l’ion Na⁺ ?', options: [
+    enonce: 'Un atome de sodium a pour numéro atomique Z = 11 et pour nombre de nucléons A = 23. On lui retire un électron : il devient l’ion sodium Na⁺.', q: 'Combien d’électrons possède l’ion Na⁺ ?', options: [
       F('12 électrons', '12 est le nombre de neutrons (23 − 11), ou 11 + 1 : on a ajouté un électron au lieu d’en retirer un.'),
       F('11 électrons', '11 est le nombre d’électrons de l’atome neutre ; l’ion Na⁺ en a perdu un.'),
       V('10 électrons', 'Le noyau garde 11 protons (Z = 11). L’ion Na⁺ a une charge +e : il a un électron de moins que de protons, soit 10 électrons.'),
       F('23 électrons', '23 est le nombre de nucléons (protons + neutrons), qui ne dit rien sur le nombre d’électrons.'),
-    ] },
-  { id: 'mic-ion-sodium', domaine: 'Matière à l’échelle microscopique', titre: 'L’ion sodium',
-    enonce: 'Un atome de sodium (Z = 11) perd un électron et devient l’ion Na⁺.', q: 'Cet ion contient…', options: [
-      V('11 protons et 10 électrons', 'Perdre un électron ne change pas le noyau : il reste 11 protons. L’ion a 10 électrons : il porte une charge positive (+e).'),
-      F('10 protons et 11 électrons', 'Un atome ne perd pas de protons lors d’une transformation chimique : seuls les électrons sont transférés.'),
-      F('11 protons et 11 électrons', 'Cela correspondrait à l’atome neutre, pas à l’ion Na⁺.'),
-      F('10 protons et 10 électrons', 'Le noyau n’est pas modifié : il garde ses 11 protons.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le noyau ne change pas (11 protons) ; l’ion Na⁺ a un électron de moins que de protons', 'Une charge +e signifie un proton de plus que d’électrons : 11 protons, donc 10 électrons.'),
+      F('l’ion garde les 11 électrons de l’atome neutre : seuls les protons changent', 'Ce sont les électrons qui sont retirés ou ajoutés lors de la formation d’un ion, jamais les protons du noyau.'),
+      F('le nombre d’électrons de l’ion est donné par le nombre de nucléons, 23', 'Le nombre de nucléons compte protons et neutrons : il ne dit rien sur les électrons.'),
+    ] } },
   { id: 'mic-ion-chlorure', domaine: 'Matière à l’échelle microscopique', titre: 'L’ion chlorure',
-    enonce: 'Un atome de chlore (Z = 17) gagne un électron et devient l’ion Cl⁻.', q: 'Cet ion contient…', options: [
+    enonce: 'On ajoute un électron à un atome de chlore (Z = 17) : il devient l’ion Cl⁻.', q: 'Cet ion contient…', options: [
       V('17 protons et 18 électrons', 'Le noyau reste le même (17 protons) ; l’ion a un électron de plus que l’atome neutre : 18 électrons, d’où la charge négative.'),
       F('18 protons et 17 électrons', 'Le nombre de protons est donné par Z : il ne change pas.'),
       F('17 protons et 16 électrons', 'Gagner un électron en donne un de plus (18), pas un de moins.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’électron ajouté s’ajoute aux 17 déjà présents : 18 électrons, noyau inchangé', 'Une charge négative vient d’un électron en plus : 18 électrons pour 17 protons.'),
+      F('l’ion a un proton de plus puisqu’il est chargé négativement', 'Les protons du noyau ne changent jamais lors de la formation d’un ion : seuls les électrons varient.'),
+      F('gagner un électron donne un électron de moins', 'Gagner veut dire en avoir un de plus : c’est perdre un électron qui donne une charge positive.'),
+    ] } },
   { id: 'mic-octet-sodium', domaine: 'Matière à l’échelle microscopique', titre: 'L’ion stable du sodium',
     ...presenter({ contexte: 'Le sodium (Z = 11) a pour configuration électronique à l’état fondamental : 1s² 2s² 2p⁶ 3s¹. Un gaz noble est stable : sa couche de valence est pleine (2 électrons pour l’hélium, 8 pour les autres).', liste: [['Règle', 'un atome devient un ion qui a la configuration d’un gaz noble'], ['Principe', 'il gagne ou perd le moins d’électrons possible']] }), q: 'L’ion le plus stable formé par le sodium est…', options: [
       V('Na⁺ : en perdant 1 électron, il a la configuration du néon', 'Perdre l’unique électron de valence (3s¹) laisse 1s² 2s² 2p⁶ : c’est la configuration du néon, dont la couche de valence est pleine (8 électrons).'),
       F('Na⁻ : en gagnant 1 électron, il aurait 2 électrons de valence (3s²)', 'Gagner un électron donne 3s² : 2 électrons de valence seulement, loin des 8 d’une couche pleine.'),
       F('Na⁷⁻ : en gagnant 7 électrons, il aurait 8 électrons de valence', 'Il faudrait gagner 7 électrons, alors qu’il suffit d’en perdre 1 : on gagne ou perd le moins d’électrons possible.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le sodium atteint la configuration du néon en perdant un seul électron', 'Perdre l’unique électron 3s¹ laisse la couche 2 pleine (8 électrons) : c’est le plus simple.'),
+      F('un atome doit toujours gagner des électrons pour devenir stable', 'Selon l’atome, il est plus simple de perdre ou de gagner des électrons : le sodium, avec un seul électron de valence, en perd un.'),
+      F('l’ion stable est celui qui a le plus de charges', 'On cherche la couche de valence pleine avec le moins de transfert d’électrons possible, pas le plus de charges.'),
+    ] } },
   { id: 'mic-octet-chlore', domaine: 'Matière à l’échelle microscopique', titre: 'L’ion stable du chlore',
     enonce: 'Le chlore (Z = 17) a pour configuration électronique à l’état fondamental : 1s² 2s² 2p⁶ 3s² 3p⁵. Un atome devient un ion qui a la configuration d’un gaz noble (8 électrons de valence), en gagnant ou en perdant le moins d’électrons possible.', q: 'L’ion le plus stable formé par le chlore est…', options: [
       V('Cl⁻ : en gagnant 1 électron, il a 8 électrons de valence', 'Il lui manque un électron pour avoir 8 électrons de valence (3s² 3p⁶, comme l’argon) : il en gagne un et devient Cl⁻.'),
       F('Cl⁺ : en perdant 1 électron, il aurait 6 électrons de valence', 'Cela l’éloignerait de la couche pleine (8 électrons de valence).'),
       F('Cl⁷⁺ : en perdant 7 électrons, il aurait 8 électrons de valence', 'Perdre les 7 électrons de valence laisserait bien une couche pleine (celle du néon), mais il suffit d’en gagner 1.'),
-    ] },
-  { id: 'mic-famille-alcalins', domaine: 'Matière à l’échelle microscopique', titre: 'Même colonne, mêmes propriétés',
-    enonce: 'Le lithium (Z = 3, configuration 1s² 2s¹) et le sodium (Z = 11, configuration 1s² 2s² 2p⁶ 3s¹) sont dans la même colonne du tableau périodique : celle des alcalins.', q: 'Ils ont des propriétés chimiques semblables parce que…', options: [
-      F('ils ont le même nombre total d’électrons', 'Les nombres d’électrons diffèrent (3 et 11) : un atome neutre a Z électrons.'),
-      F('ils sont dans la même ligne du tableau périodique', 'Ils sont dans la même colonne, mais pas dans la même ligne : la dernière couche est la couche 2 pour Li, la couche 3 pour Na.'),
-      V('ils ont le même nombre d’électrons de valence (1)', 'Les propriétés chimiques dépendent des électrons de valence : même colonne, même nombre d’électrons de valence (ici 2s¹ pour Li, 3s¹ pour Na).'),
-      F('ils ont le même nombre de protons dans leur noyau', 'Ils ont des nombres de protons différents (3 et 11) : Z distingue les éléments.'),
-    ] },
-  { id: 'mic-gaz-nobles', domaine: 'Matière à l’échelle microscopique', titre: 'Les gaz nobles',
-    enonce: 'L’hélium (configuration 1s²) et le néon (1s² 2s² 2p⁶) ne réagissent presque pas avec les autres corps. On les appelle des gaz nobles.', q: 'Pourquoi ?', options: [
-      F('leurs atomes sont trop petits pour pouvoir réagir', 'La taille des atomes n’est pas le critère : les petites molécules de dihydrogène et de difluor sont très réactives. C’est la couche de valence pleine qui explique l’inertie.'),
-      F('leur noyau est très stable, il ne peut pas échanger d’électrons', 'Ce sont les électrons de valence qui interviennent dans les réactions, pas la stabilité du noyau.'),
-      V('leur couche de valence est pleine, leur configuration est stable', 'Une couche de valence pleine (2 électrons pour He, 8 pour Ne) est très stable : ces atomes n’ont aucune tendance à gagner, perdre ou partager des électrons.'),
-      F('leurs atomes sont trop éloignés les uns des autres dans un gaz pour réagir', 'L’état physique n’explique rien : le dioxygène et le dihydrogène sont des gaz très réactifs.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('il manque un électron au chlore pour avoir 8 électrons de valence : il en gagne un', 'Avec 7 électrons de valence, un seul de plus complète la couche : Cl⁻ est la solution la plus simple.'),
+      F('un atome stable est un atome qui a perdu ses électrons de valence', 'Perdre 7 électrons est possible, mais bien plus coûteux que d’en gagner un : on gagne ou perd le moins d’électrons possible.'),
+      F('le chlore devient stable en perdant un électron, comme le sodium', 'Le sodium a un électron de valence à perdre ; le chlore en a 7 : il lui est plus simple d’en gagner un.'),
+    ] } },
   { id: 'mic-masse-noyau', domaine: 'Matière à l’échelle microscopique', titre: 'Où est la masse de l’atome ?',
-    enonce: 'Un proton ou un neutron a une masse d’environ 1,7×10⁻²⁷ kg, un électron environ 9,1×10⁻³¹ kg (près de 2 000 fois moins).', q: 'La masse d’un atome est essentiellement concentrée…', options: [
-      V('dans le noyau', 'Protons et neutrons forment le noyau et ont une masse environ 2 000 fois plus grande que celle d’un électron : la masse de l’atome est quasiment celle de son noyau.'),
-      F('dans le nuage électronique', 'Les électrons sont très légers : leur masse est négligeable devant celle du noyau.'),
-      F('répartie à parts égales entre le noyau et les électrons', 'Les électrons sont près de 2 000 fois plus légers que les nucléons : la masse n’est pas partagée à égalité.'),
-    ] },
+    enonce: 'Un atome de sodium compte 11 protons, 12 neutrons et 11 électrons. Un proton ou un neutron a une masse d’environ 1,7×10⁻²⁷ kg, un électron environ 9,1×10⁻³¹ kg (près de 2 000 fois moins). On retire un électron à l’atome : il devient l’ion Na⁺.', q: 'La masse de l’ion Na⁺, comparée à celle de l’atome, est…', options: [
+      V('pratiquement la même : l’électron retiré est très léger', 'La masse de l’atome est essentiellement celle du noyau : retirer un électron la change de bien moins de 0,01 %.'),
+      F('plus petite d’environ 3 % : on a retiré 1 particule sur 34', 'Toutes les particules n’ont pas la même masse : un électron est près de 2 000 fois plus léger qu’un nucléon, donc sa perte ne change presque rien.'),
+      F('plus grande : un ion chargé est plus massif', 'La charge ne s’ajoute pas à la masse : l’ion, avec un électron de moins, est même un tout petit peu plus léger.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la masse de l’atome est presque toute dans le noyau, les électrons sont près de 2 000 fois plus légers', 'Protons et neutrons ont une masse environ 2 000 fois plus grande que celle d’un électron.'),
+      F('toutes les particules de l’atome ont la même masse', 'Un électron est bien plus léger qu’un proton ou un neutron : les particules n’ont pas la même masse.'),
+      F('la masse d’un atome est répartie à parts égales entre noyau et nuage électronique', 'Les électrons sont près de 2 000 fois plus légers que les nucléons : la masse est presque toute dans le noyau.'),
+    ] } },
   // ── Première : cohésion et solubilité, énergie électrique, mécanique ──
   { id: 'coh-polarite-eau', domaine: 'Cohésion et solubilité', titre: 'Polarité de la molécule d’eau',
     schema: { type: 'molecule', apres: { reponse: true } },

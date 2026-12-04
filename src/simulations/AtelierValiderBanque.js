@@ -560,20 +560,20 @@ export const PLAUSIBLES = [
       F('il a converti la masse en grammes avant de multiplier par g', '50 kg = 50 000 g : on trouverait un résultat beaucoup plus grand, pas plus petit.'),
     ] }),
   // ── Seconde : solutions, circuits, lumière, matière, mouvement ──
-  P({ id: 'sol-masse-volumique-unite', domaine: 'Solutions et concentration', niveau: 1, titre: 'Masse volumique de l’éthanol', plausible: false,
-    enonce: 'Un élève pèse 39,5 g d’éthanol occupant un volume de 50 mL. Il calcule la masse volumique ρ = frac(m|V) et écrit : ρ = 790 g·mL⁻¹.',
-    reperes: [['Masse volumique de l’eau', '1,00 g·mL⁻¹ = 1 000 kg·m⁻³'], ['Masse volumique de l’huile', '0,92 g·mL⁻¹'], ['Masse volumique du mercure', '13,6 g·mL⁻¹']],
-    estimation: { q: 'Pour 50 mL d’eau, on trouverait 50 g. Pour 39,5 g d’éthanol dans 50 mL, quelle masse volumique attend-on, à peu près ?', aide: 'Combien de grammes pour 1 mL ? Compare avec l’eau.', conclusion: 'La valeur écrite (790 g·mL⁻¹) est des centaines de fois trop grande : elle n’est pas plausible.', options: [
-      V('un peu moins de 1 g·mL⁻¹', '39,5 g dans 50 mL, c’est un peu moins de 1 g par mL : l’éthanol est un peu moins dense que l’eau.'),
-      F('environ 790 g·mL⁻¹', '790 g pour chaque mL ! Ce serait un liquide bien plus dense que le mercure (13,6 g·mL⁻¹).'),
-      F('environ 2 000 g·mL⁻¹', 'Ce nombre vient de 39,5 × 50 : on a multiplié la masse par le volume au lieu de les comparer.'),
+  P({ id: 'sol-masse-volumique-unite', domaine: 'Solutions et concentration', niveau: 1, titre: 'Masse volumique de l’éthanol', plausible: true,
+    enonce: 'Un élève pèse 39,5 g d’éthanol occupant un volume de 50 mL. Il calcule la masse volumique ρ = frac(m|V) = 0,79 g·mL⁻¹ et l’écrit dans l’unité du Système international : ρ = 790 kg·m⁻³.',
+    reperes: [['Masse volumique de l’huile', '0,92 g·mL⁻¹'], ['Masse volumique du mercure', '13,6 g·mL⁻¹'], ['Un litre d’eau', 'a une masse de 1 kg']],
+    estimation: { q: 'L’eau a une masse volumique de 1 000 kg·m⁻³. Pour 39,5 g d’éthanol dans 50 mL, quelle valeur attend-on en kg·m⁻³, à peu près ?', aide: '50 mL d’eau pèseraient 50 g : l’éthanol pèse un peu moins.', conclusion: 'Un peu moins que l’eau, soit de l’ordre de 800 kg·m⁻³ : la valeur écrite est plausible.', options: [
+      V('un peu moins que l’eau : de l’ordre de 800 kg·m⁻³', '39,5 g pour 50 mL, c’est environ 0,8 g par mL, soit 800 kg·m⁻³ : un peu moins que l’eau.'),
+      F('de l’ordre de 800 000 kg·m⁻³', 'Ce serait 800 fois plus dense que l’eau, bien plus que le mercure : c’est une erreur de conversion.'),
+      F('de l’ordre de 0,8 kg·m⁻³', 'Ce serait 1 000 fois moins dense que l’eau, comme un gaz : l’éthanol est un liquide.'),
     ] },
-    ver: '790 g·mL⁻¹ serait presque 60 fois plus dense que le mercure ! frac(39,5|50) = 0,79 g·mL⁻¹ : la valeur 790 est celle en kg·m⁻³.',
-    q2: 'Quelle erreur explique le mieux ce résultat ?',
+    ver: 'frac(39,5|50) = 0,79 g·mL⁻¹, et 1 g·mL⁻¹ = 1 000 kg·m⁻³ : 0,79 g·mL⁻¹ = 790 kg·m⁻³. Le nombre est bien celui qui va avec l’unité écrite, et la valeur est un peu inférieure à celle de l’eau.',
+    q2: 'Quel raisonnement est correct ?',
     options: [
-      V('le nombre 790 est en kg·m⁻³ : l’unité écrite est fausse', '0,79 g·mL⁻¹ = 790 kg·m⁻³. Le nombre ne va qu’avec l’autre unité.'),
-      F('l’élève a multiplié m par V au lieu de diviser m par V', '39,5 × 50 = 1 975 : ce n’est pas 790.'),
-      F('les 39,5 g sont faux : 50 mL d’éthanol devraient peser 790 g', '50 mL d’éthanol ont une masse de 50 × 0,79 ≈ 39,5 g : la pesée est correcte, seule l’unité écrite est fausse.'),
+      V('Cohérent : 0,79 g·mL⁻¹ vaut 790 kg·m⁻³, un peu moins que l’eau (1 000 kg·m⁻³)', 'On change d’unité en multipliant par 1 000, et la comparaison à l’eau confirme l’ordre de grandeur.'),
+      F('Pas cohérent : l’éthanol devrait avoir exactement la masse volumique de l’eau', 'Deux liquides différents n’ont pas la même masse volumique : l’éthanol est un peu moins dense que l’eau.'),
+      F('Cohérent : le nombre ne change jamais quand on change d’unité', 'Le nombre change avec l’unité : 0,79 g·mL⁻¹ s’écrit 790 en kg·m⁻³, et il ne faut pas les mélanger.'),
     ] }),
   P({ id: 'sol-dilution-val', domaine: 'Solutions et concentration', niveau: 1, titre: 'Une dilution d’une solution', plausible: false,
     enonce: 'On dilue 10 fois une solution de concentration en masse t = 20 g·L⁻¹. Un élève calcule t_fille = 20 × 10 et trouve 200 g·L⁻¹.',
@@ -1750,6 +1750,11 @@ export const PLAUSIBLES = [
   P({ id: 'mic-taille-atome', domaine: 'Matière à l’échelle microscopique', niveau: 1, titre: 'Taille d’un atome', plausible: false,
     enonce: 'Un élève trouve que le diamètre d’un atome d’hydrogène vaut environ 0,1 mm.',
     reperes: [['Épaisseur d’un cheveu', '≈ 0,07 mm = 7×10⁻⁵ m'], ['Taille d’une bactérie', '≈ 1 µm = 10⁻⁶ m'], ['Taille d’une molécule d’eau (formée d’atomes dont l’hydrogène)', '≈ 0,3 nm = 3×10⁻¹⁰ m'], ['Diamètre d’un noyau', 'de l’ordre de 10⁻¹⁵ m']],
+    estimation: { q: 'Un atome est plus petit qu’une molécule d’eau, elle-même bien plus petite qu’une bactérie. Quel diamètre attend-on pour un atome d’hydrogène ?', aide: 'Compare aux repères : cheveu, bactérie, molécule d’eau.', conclusion: 'Un atome mesure de l’ordre de 0,1 nm : 0,1 mm, comme un cheveu, n’est pas plausible.', options: [
+      V('de l’ordre de 0,1 nm', 'Un atome est plus petit que la molécule d’eau qu’il contribue à former (0,3 nm) : de l’ordre de 0,1 nm.'),
+      F('de l’ordre de 0,1 mm, comme un cheveu', 'Un cheveu se voit à l’œil nu : un atome est environ un million de fois plus petit.'),
+      F('de l’ordre de 1 µm, comme une bactérie', 'Une bactérie est visible au microscope : un atome est encore 10 000 fois plus petit.'),
+    ] },
     ver: '0,1 mm est comparable à l’épaisseur d’un cheveu : visible à l’œil nu. Un atome est un million de fois plus petit : de l’ordre de 0,1 nm.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -1759,7 +1764,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mic-masse-carbone', domaine: 'Matière à l’échelle microscopique', niveau: 2, titre: 'Masse d’un atome de carbone', plausible: true,
     enonce: 'Un atome de carbone 12 contient 6 protons, 6 neutrons et 6 électrons. Un élève estime sa masse à 2,0×10⁻²⁶ kg.',
-    reperes: [['Masse d’un proton ou d’un neutron', '1,67×10⁻²⁷ kg'], ['Masse d’un électron', '9,1×10⁻³¹ kg (négligeable)'], ['Nombre de nucléons du carbone 12', '12']],
+    reperes: [['Masse d’un proton ou d’un neutron', '1,67×10⁻²⁷ kg'], ['Masse d’un électron', '9,1×10⁻³¹ kg']],
+    estimation: { q: 'Combien l’atome compte-t-il de nucléons (protons et neutrons), et quelle masse attend-on pour eux ?', aide: 'Les électrons sont près de 2 000 fois plus légers : on les néglige.', conclusion: '12 nucléons × 1,67×10⁻²⁷ kg ≈ 2,0×10⁻²⁶ kg : le résultat est plausible.', options: [
+      V('12 nucléons, soit environ 2×10⁻²⁶ kg', '6 protons + 6 neutrons = 12 nucléons : 12 × 1,67×10⁻²⁷ ≈ 2,0×10⁻²⁶ kg.'),
+      F('6 nucléons, soit environ 1×10⁻²⁶ kg', 'Les neutrons ont la même masse que les protons et comptent aussi : 6 + 6 = 12 nucléons.'),
+      F('18 nucléons, soit environ 3×10⁻²⁶ kg', 'Les électrons ne sont pas des nucléons : seuls les protons et les neutrons le sont, soit 12.'),
+    ] },
     ver: 'La masse de l’atome est celle de ses 12 nucléons : 12 × 1,67×10⁻²⁷ = 2,0×10⁻²⁶ kg. Les électrons sont négligeables, et l’énergie de liaison du noyau (moins de 1 % de la masse) aussi. Le résultat est plausible.',
     q2: 'Quelle justification est correcte ?',
     options: [
