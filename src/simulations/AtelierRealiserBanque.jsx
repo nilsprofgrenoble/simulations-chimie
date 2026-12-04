@@ -6944,7 +6944,7 @@ function genFrenetTG() {
     pieges: [[vk * vk / R5, 'La vitesse n’est pas convertie : il faut des m/s (diviser par 3,6) avant de calculer v².'], [ms / R5, 'Il faut v au carré, divisée par R.'], [vk / (3.6 * 3.6) / R5, 'Vous avez converti sans mettre v au carré : c’est (v en m/s)² qu’il faut.'], [ms * ms * R5, 'Le rayon est au dénominateur.']],
     expl: <>v = <Frac haut={<>{nb(vk, 3)}</>} bas={<>3,6</>} /> = {nb(ms, 3)}{NB}m/s ; a = {avecIndices(`frac(v²|R)`)} = {avecIndices(`frac(${nb(ms, 3)}²|${nb(R5, 3)})`)} = <b>{nb(a5, 3)}{NB}m/s²</b>.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Mouvement circulaire : coordonnées de l’accélération dans le repère de Frenet, mouvement uniforme et non uniforme.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Un manège, une voiture dans un virage, un point qui accélère sur une piste circulaire : dans chaque cas, on veut connaître l’accélération du point dans le repère de Frenet. La coordonnée tangentielle dit comment la norme de la vitesse varie, la coordonnée normale rend compte du changement de direction.', figure: <Visuel schema={{ type: 'virage', point: true }} />, questions: [q1, q2, q3, q4, q5],
     retenir: ['Repère de Frenet : vec(u)_t tangent (sens du mouvement), vec(u)_n normal (vers le centre). Vitesse : vec(v) = v × vec(u)_t.', 'Accélération : a_t = frac(dv|dt) (sur vec(u)_t) et a_n = frac(v²|R) (sur vec(u)_n), v en m/s, R en m.', 'Mouvement circulaire uniforme : a_t = 0 mais a n’est pas nulle : a = frac(v²|R), vers le centre.', 'La norme est la racine de la somme des carrés de a_t et de a_n ; a_t > 0 si le point accélère, a_t < 0 s’il ralentit.'] };
 }
 
