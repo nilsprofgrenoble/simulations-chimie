@@ -3863,7 +3863,7 @@ function genCvUA() {
 function genCvDechets() {
   const v = M_CV.VOIES[tire(['acide', 'chlorure', 'anhydride'])], R = tire([55, 60, 65, 70, 75, 80, 90]), m0 = tire([5, 8, 10, 12, 15, 20]), mP = M_CV.masseProduit(v), mR = M_CV.masseReactifs(v);
   const th = m0 * mR / mP, engage = th / (R / 100), dech = engage - m0, fm = x => FM.nbf(x, 2);
-  const intro = `Voie : ${M_CV.equation(v)} (coefficients tous égaux à 1). Somme des masses molaires des réactifs : ${fm(mR)}${NB}g/mol ; produit voulu : ${fm(mP)}${NB}g/mol. On veut ${m0}${NB}g de produit voulu avec un rendement de ${R}${NB}%.`;
+  const intro = `Pour obtenir ${m0}${NB}g d’un produit au laboratoire, on prévoit la voie de synthèse ${M_CV.equation(v)} (coefficients tous égaux à 1), avec un rendement de ${R}${NB}%. Le produit voulu a pour masse molaire ${fm(mP)}${NB}g/mol ; la somme des masses molaires des réactifs vaut ${fm(mR)}${NB}g/mol. Avant de peser les réactifs, on veut estimer la masse engagée et celle des déchets.`;
   const q1 = { id: 'd0', type: 'num', q: <>Quelle masse totale de <b>réactifs</b> faut-il engager, en g ?</>, unite: 'g', vrai: engage, tolRel: 0.03, csMin: 3,
     aide: 'Masse théorique de réactifs = m × somme des M / M(produit) ; divisez par R / 100.',
     pieges: [[th, 'Vous n’avez pas tenu compte du rendement : divisez par R / 100.'], [th * R / 100, 'Un rendement inférieur à 100 % exige plus de réactifs : divisez par R / 100, ne multipliez pas.']].filter(([x]) => Math.abs(x - engage) / engage > 0.025),
@@ -3915,7 +3915,7 @@ function genFdsVlep() {
   const c = Math.round(mg8 * f * 10) / 10, pct = Math.round(c / mg8 * 1000) / 10, pp = Math.round(c * ppm8 / mg8 * 10) / 10, depasse = c > mg8;
   const intro = `La FDS du ${M_FDS.nomF(k).toLowerCase()} donne, en rubrique 8, une VLEP sur 8 heures de ${ppm8}${NB}ppm (${mg8}${NB}mg/m³) et une VLEP à court terme de ${M_FDS.fmt(ppmC)}${NB}ppm (${M_FDS.fmt(mgC)}${NB}mg/m³). Dans un atelier, la concentration moyenne mesurée sur une journée de 8 heures est de ${String(c).replace('.', ',')}${NB}mg/m³.`;
   const q1 = { id: 'v0', type: 'num', q: <>Quel pourcentage de la VLEP sur 8 heures la mesure représente-t-elle ?</>, unite: '%', vrai: pct, tolRel: 0.02, csMin: 2, aide: 'Comparez deux valeurs de même unité : la mesure en mg/m³ et la VLEP 8 h en mg/m³.',
-    pieges: [[Math.round(c / ppm8 * 1000) / 10, 'Vous avez comparé des mg/m³ à des ppm : utilisez la VLEP exprimée en mg/m³.'], [Math.round(c / mgC * 1000) / 10, 'Vous avez utilisé la limite à court terme : une moyenne sur 8 heures se compare à la VLEP 8 h.']], expl: <>Pourcentage = {String(c).replace('.', ',')} ÷ {mg8} × 100 = <b>{String(pct).replace('.', ',')} %</b>.</> };
+    pieges: [[Math.round(c / ppm8 * 1000) / 10, 'Vous avez comparé des mg/m³ à des ppm : utilisez la VLEP exprimée en mg/m³.'], [Math.round(c / mgC * 1000) / 10, 'Vous avez utilisé la limite à court terme : une moyenne sur 8 heures se compare à la VLEP 8 h.']], expl: <>Pourcentage = {String(c).replace('.', ',')} / {mg8} × 100 = <b>{String(pct).replace('.', ',')} %</b>.</> };
   const q2 = { id: 'v1', type: 'num', q: <>Exprimez la concentration mesurée en <b>ppm</b>, en utilisant les deux écritures de la VLEP 8 h données par la fiche.</>, unite: 'ppm', vrai: pp, tolRel: 0.02, csMin: 2, aide: 'La même limite s’écrit en ppm et en mg/m³ : les deux unités sont proportionnelles.',
     pieges: [[c, 'Vous avez gardé la valeur en mg/m³ : il faut la convertir en ppm.']], expl: <>{ppm8} ppm correspondent à {mg8} mg/m³ : {String(c).replace('.', ',')} mg/m³ valent <b>{String(pp).replace('.', ',')} ppm</b>.</> };
   const ops = depasse ? ['la VLEP 8 h est dépassée : il faut mieux ventiler ou travailler sous hotte', 'la VLEP 8 h est respectée, car la mesure est inférieure à la limite à court terme', 'la VLEP 8 h est respectée, car la valeur en mg/m³ dépasse celle en ppm'] : ['la VLEP 8 h est respectée', 'la VLEP 8 h est dépassée, car la mesure en mg/m³ est supérieure au nombre de ppm de la limite', 'on ne peut pas conclure : il faudrait la DL50'];
@@ -3925,15 +3925,15 @@ function genFdsVlep() {
   return { intro, questions: [q1, q2, q3], retenir: ['VLEP 8 h : on compare une moyenne sur 8 heures, dans la même unité.', 'ppm et mg/m³ : même limite, deux unités proportionnelles.'] };
 }
 function genFdsDose() {
-  const [a, b] = [...M_FDS.COMPARABLES].sort(() => Math.random() - 0.5).slice(0, 2), m = tire([200, 250, 300, 350, 20, 25]), N = tire([5, 8, 10]);
+  const [a, b] = [...M_FDS.COMPARABLES].sort(() => Math.random() - 0.5).slice(0, 2), m = tire([200, 250, 300, 350, 20, 25]);
   const unite = m < 100 ? 'souris' : 'rat';
-  const D = M_FDS.FDS[a].dl50, Db = M_FDS.FDS[b].dl50, dose = Math.round(D * m / 1000 * 100) / 100, doseB = Math.round(Db * m / 1000 * 100) / 100, tot = Math.round(N * D * m / 1000 * 100) / 100;
+  const D = M_FDS.FDS[a].dl50, Db = M_FDS.FDS[b].dl50, dose = Math.round(D * m / 1000 * 100) / 100, doseB = Math.round(Db * m / 1000 * 100) / 100;
   const nbs = x => String(x).replace('.', ',');
-  const intro = `Les rubriques 11 de deux FDS donnent une toxicité par ingestion chez le ${unite} : DL50 = ${M_FDS.fmt(D)}${NB}mg/kg pour le ${M_FDS.nomF(a).toLowerCase()} et DL50 = ${M_FDS.fmt(Db)}${NB}mg/kg pour le ${M_FDS.nomF(b).toLowerCase()}. Un lot de ${N} ${unite}s pèsent chacun ${m}${NB}g.`;
+  const intro = `Un technicien hésite entre deux produits pour une opération et consulte leurs FDS. Les rubriques 11 donnent une toxicité par ingestion chez le ${unite} : DL50 = ${M_FDS.fmt(D)}${NB}mg/kg pour le ${M_FDS.nomF(a).toLowerCase()} et DL50 = ${M_FDS.fmt(Db)}${NB}mg/kg pour le ${M_FDS.nomF(b).toLowerCase()}. Pour comparer les deux produits, on considère un ${unite} de ${m}${NB}g.`;
   const q1 = { id: 'd0', type: 'num', q: <>Quelle masse de <b>{M_FDS.nomF(a).toLowerCase()}</b> correspond à la DL50 pour un seul animal ?</>, unite: 'mg', vrai: dose, tolRel: 0.02, csMin: 2, aide: 'DL50 en mg par kg : convertissez d’abord la masse de l’animal en kilogrammes.',
     pieges: [[Math.round(D * m * 100) / 100, 'Vous avez oublié de convertir la masse de l’animal en kilogrammes (÷ 1 000).'], [Math.round(D / m * 100) / 100, 'Vous avez divisé au lieu de multiplier : la masse de produit est proportionnelle à celle de l’animal.']], expl: <>m = {m} g = {nbs(m / 1000)} kg ; masse = {M_FDS.fmt(D)} × {nbs(m / 1000)} = <b>{nbs(dose)} mg</b>.</> };
-  const q2 = { id: 'd1', type: 'num', q: <>Quelle masse de <b>{M_FDS.nomF(a).toLowerCase()}</b> faut-il en tout pour atteindre la DL50 sur chacun des {N} animaux ?</>, unite: 'mg', vrai: tot, tolRel: 0.02, csMin: 2, aide: 'Multipliez la masse correspondant à un animal par le nombre d’animaux.',
-    pieges: [[dose, 'Vous avez donné la masse pour un seul animal.'], [Math.round(N * D * m * 100) / 100, 'Vous avez oublié de convertir la masse de l’animal en kilogrammes.']], expl: <>{N} × {nbs(dose)} = <b>{nbs(tot)} mg</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle masse de <b>{M_FDS.nomF(b).toLowerCase()}</b> correspond à la DL50 pour ce même animal ?</>, unite: 'mg', vrai: doseB, tolRel: 0.02, csMin: 2, aide: 'Même calcul que pour le premier produit, avec sa propre DL50.',
+    pieges: [[dose, 'Vous avez réutilisé la DL50 du premier produit.'], [Math.round(Db * m * 100) / 100, 'Vous avez oublié de convertir la masse de l’animal en kilogrammes.']], expl: <>masse = {M_FDS.fmt(Db)} × {nbs(m / 1000)} = <b>{nbs(doseB)} mg</b>.</> };
   const plus = D < Db ? a : b, moins = D < Db ? b : a;
   const ops = [`le ${M_FDS.nomF(plus).toLowerCase()}, car il suffit d’une plus petite masse (${nbs(Math.min(dose, doseB))} mg contre ${nbs(Math.max(dose, doseB))} mg)`, `le ${M_FDS.nomF(moins).toLowerCase()}, car sa DL50 est la plus grande`, 'les deux sont aussi toxiques, car l’animal est le même'];
   const ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
@@ -3955,7 +3955,7 @@ function genEtqArmoires() {
   }
   const nat = k => M_ETQ.PRODUITS[k].nature ? `, ${M_ETQ.PRODUITS[k].nature}` : '';
   const ligne = k => `${M_ETQ.PRODUITS[k].nom} (${M_ETQ.PRODUITS[k].pictos.map(g => M_ETQ.PICTOS[g].court).join(', ')}${nat(k)})`;
-  const intro = `On range cinq flacons dans les armoires du laboratoire : ${ks.map(ligne).join(' ; ')}. Deux règles de séparation : un comburant ne se range pas avec un inflammable ; un acide ne se range pas avec une base.`;
+  const intro = `Un technicien doit ranger cinq flacons reçus ce matin dans les armoires du laboratoire : ${ks.map(ligne).join(' ; ')}. Le règlement de l’établissement impose de ne pas ranger ensemble un comburant et un inflammable, ni un acide et une base. Il veut savoir combien de paires de flacons il doit séparer.`;
   const q1 = { id: 'a0', type: 'num', q: <>Combien de <b>paires de flacons</b> ne peuvent pas être rangées ensemble ?</>, unite: 'paires', vrai: paires, tolRel: 0, aide: 'Pour chaque flacon comburant (ou acide), comptez les flacons inflammables (ou basiques) avec lesquels il ne se range pas.',
     pieges: [[ninf, 'Vous avez compté les flacons inflammables, pas les paires incompatibles.'], [5 * 4 / 2, 'Ce sont toutes les paires possibles : seules certaines sont interdites.']], expl: <>On compte une paire pour chaque couple (comburant, inflammable) ou (acide, base) : <b>{paires}</b>.</> };
   const q2 = { id: 'a1', type: 'num', q: <>Combien de flacons portent le pictogramme <b>flamme</b> (inflammable) ?</>, unite: 'flacons', vrai: ninf, tolRel: 0, aide: 'Cherchez « inflammable » dans la liste de chaque flacon.',
@@ -3967,35 +3967,6 @@ function genEtqArmoires() {
   return { intro, questions: [q1, q2, q3], retenir: ['Séparer : comburant et inflammable ; acide et base.', 'Un même pictogramme ne suffit pas à autoriser un rangement commun.'] };
 }
 
-function genTyrProduit() {
-  const r = tire(['a1', 'a2', 'a3']), Rr = M_TYR.REACTIONS[r], a = Rr.reactifs[0], b = Rr.produits[0], Ma = Math.round(M_TYR.masseM(a) * 100) / 100, Mb = Math.round(M_TYR.masseM(b) * 100) / 100;
-  const m0 = Math.round(tire([2.1, 4.2, 8.4, 12.6, 21.0]) * (r === 'a1' ? 1 : r === 'a2' ? 1.05 : 2.1) * 100) / 100, R = tire([70, 75, 80, 85, 90, 95]), th = m0 / Ma * Mb, fm = x => FM.nbf(x, 2);
-  const intro = `On hydrogène ${fm(m0)}${NB}g de ${M_TYR.MOLS[a].nom} (M = ${fm(Ma)}${NB}g/mol) en ${M_TYR.MOLS[b].nom} (M = ${fm(Mb)}${NB}g/mol) : ${M_TYR.equation(r)} (coefficients tous égaux à 1). Rendement de la synthèse : ${R}${NB}%.`;
-  const q1 = { id: 'p0', type: 'num', q: <>Quelle est la <b>masse théorique</b> de produit, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 3,
-    aide: 'm(produit) = m(réactif) × M(produit) / M(réactif).',
-    pieges: [[m0 * Ma / Mb, 'Le rapport est inversé : M(produit) au numérateur.']].filter(([x]) => Math.abs(x - th) / th > 0.025),
-    expl: <>m = {fm(m0)} × {fm(Mb)} / {fm(Ma)} = <b>{FM.nbf(th, 2)}{NB}g</b>.</> };
-  const q2 = { id: 'p1', type: 'num', q: <>Quelle masse de produit obtient-on avec ce rendement, en g ?</>, unite: 'g', vrai: th * R / 100, tolRel: 0.03, csMin: 3,
-    aide: 'm obtenue = m théorique × R / 100.',
-    pieges: [[th, 'Il faut multiplier la masse théorique par R / 100.'], [th / (R / 100), 'Un rendement inférieur à 100 % diminue la masse obtenue : multipliez par R / 100.']].filter(([x]) => Math.abs(x - th * R / 100) / (th * R / 100) > 0.025),
-    expl: <>m = {FM.nbf(th, 2)} × {R / 100} = <b>{FM.nbf(th * R / 100, 2)}{NB}g</b>.</> };
-  filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['m(produit) = n × M(produit), avec n = m(réactif) / M(réactif).', 'm obtenue = m théorique × R / 100.'] };
-}
-function genAlcFormule() {
-  const a = tire(['propan2ol', 'pentanol', 'cyclohexanol', 'mbuoh']), A = M_ALC.ALCOOLS[a], Ma = Math.round(M_ALC.masseM(a) * 100) / 100, n0 = tire([0.05, 0.08, 0.10, 0.12, 0.15, 0.20]), m0 = Math.round(n0 * Ma * 100) / 100, fm = x => FM.nbf(x, 2), MH2O = 18.02;
-  const f = M_ALC.brute(M_ALC.formuleAlcene(a));
-  const intro = `On déshydrate ${fm(m0)}${NB}g de ${M_ALC.MOLS[a].nom} (${M_ALC.brute(M_ALC.MOLS[a].f)}, M = ${fm(Ma)}${NB}g/mol) en milieu acide (H₂SO₄), avec une transformation supposée totale. On ne distingue pas les stéréoisomères Z et E.`;
-  const opts = M_ALC.optsFormule(a), ordre = opts.map((_, i) => i).sort(() => Math.random() - 0.5);
-  const q1 = { id: 'f0', type: 'qcm', q: <>Quelle est la <b>formule brute de l’alcène</b> formé ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(opts.indexOf(f)), aide: 'Alcène = alcool − H₂O.', expl: <>On retire H₂O à {M_ALC.brute(M_ALC.MOLS[a].f)} : <b>{f}</b>.</> };
-  const nn = [1, 2, 3, 0], ord2 = nn.map((_, i) => i).sort(() => Math.random() - 0.5);
-  const q2 = { id: 'f1', type: 'qcm', q: <>Combien d’<b>alcènes de constitutions différentes</b> peut-on obtenir ?</>, options: ord2.map(i => String(nn[i])), bonne: ord2.indexOf(nn.indexOf(A.n)), aide: 'Les carbones voisins de celui qui porte OH sont-ils tous équivalents ?', expl: <>{A.n === 1 ? 'Un seul' : 'Deux'} : {A.why}.</> };
-  const q3 = { id: 'f2', type: 'num', q: <>Quelle <b>masse d’eau</b> se forme, en g ?</>, unite: 'g', vrai: n0 * MH2O, tolRel: 0.03, csMin: 2, aide: 'Une mole d’eau se forme par mole d’alcool : m(eau) = n × M(eau), avec M(eau) = 18,02 g/mol.',
-    pieges: [[m0, 'C’est la masse d’alcool : il faut calculer n(alcool) puis n × M(eau).']].filter(([x]) => Math.abs(x - n0 * MH2O) / (n0 * MH2O) > 0.025),
-    expl: <>n(alcool) = {fm(m0)} / {fm(Ma)} = {FM.nbf(n0, 2)}{NB}mol ; n(eau) = n ; m = {FM.nbf(n0, 2)} × 18,02 = <b>{FM.nbf(n0 * MH2O, 2)}{NB}g</b>.</> };
-  filtrer([q3]);
-  return { intro, questions: [q1, q2, q3], retenir: ['Alcène = alcool − H₂O.', 'Plusieurs carbones voisins différents : plusieurs alcènes possibles.'] };
-}
 function genAlcMasse() {
   const a = tire(['propan2ol', 'pentanol', 'cyclohexanol', 'mbuoh']), b = { propan2ol: 'propene', pentanol: 'pent2ene', cyclohexanol: 'cyclohexene', mbuoh: 'mbut2ene' }[a], Ma = Math.round(M_ALC.masseM(a) * 100) / 100, Mb = Math.round(M_ALC.masseM(b) * 100) / 100;
   const n0 = tire([0.05, 0.08, 0.10, 0.12, 0.15, 0.20]), m0 = Math.round(n0 * Ma * 100) / 100, R = tire([55, 60, 65, 70, 75, 80]), th = m0 / Ma * Mb, fm = x => FM.nbf(x, 2);
@@ -4022,16 +3993,6 @@ function genAciSoude() {
   const q3 = { id: 's2', type: 'qcm', q: <>Pourquoi la réaction est-elle quasi totale ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Comparez le pKa de l’acide (≈ 5) à celui de l’acide conjugué de la base.', expl: <>Un acide réagit presque totalement avec une base dont l’acide conjugué a un pKa nettement plus grand.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2, q3], retenir: ['n = m / M ; V = n / C.', 'Acide + base : réaction quasi totale si le pKa de l’acide est nettement inférieur à celui de l’acide conjugué de la base.'] };
-}
-function genAciEthanol() {
-  const Ma = Math.round(M_ACI.masseM('ethac') * 100) / 100, Me = Math.round(M_ACI.masseM('ethanolH') * 100) / 100, n0 = tire([0.02, 0.04, 0.05, 0.08, 0.10]), m0 = Math.round(n0 * Ma * 100) / 100, fm = x => FM.nbf(x, 2), th = n0 * Me;
-  const intro = `On fait réagir ${fm(m0)}${NB}g d’acide éthanoïque (M = ${fm(Ma)}${NB}g/mol) avec des ions éthanolate en excès : CH₃COOH + CH₃CH₂O⁻ → CH₃COO⁻ + CH₃CH₂OH (coefficients égaux à 1). Masse molaire de l’éthanol : ${fm(Me)}${NB}g/mol.`;
-  const q1 = { id: 'e0', type: 'num', q: <>Quelle <b>masse d’éthanol</b> se forme, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 2, aide: 'n(éthanol) = n(acide) = m / M ; m = n × M(éthanol).',
-    pieges: [[m0 * Ma / Me, 'Le rapport est inversé : M(éthanol) au numérateur.'], [m0, 'C’est la masse d’acide : il faut passer par la quantité de matière.']].filter(([x]) => Math.abs(x - th) / th > 0.025), expl: <>n = {fm(m0)} / {fm(Ma)} = {FM.nbf(n0, 3)}{NB}mol ; m = {FM.nbf(n0, 3)} × {fm(Me)} = <b>{FM.nbf(th, 2)}{NB}g</b>.</> };
-  const ops = ['l’acide carboxylique (pKa voisin de 5) est plus acide que l’éthanol (pKa voisin de 16)', 'l’éthanol est plus acide que l’acide carboxylique', 'les deux ont le même pKa'], ordre = [0, 1, 2].sort(() => Math.random() - 0.5);
-  const q2 = { id: 'e1', type: 'qcm', q: <>Pourquoi le transfert de H⁺ se fait-il de l’acide vers l’ion éthanolate ?</>, options: ordre.map(i => ops[i]), bonne: ordre.indexOf(0), aide: 'Comparez les pKa : l’acide le plus fort cède H⁺.', expl: <>L’acide carboxylique, plus acide (pKa plus petit), cède H⁺ à la base de l’éthanol.</> };
-  filtrer([q1]);
-  return { intro, questions: [q1, q2], retenir: ['m(éthanol) = n(acide) × M(éthanol).', 'L’acide le plus fort (pKa le plus petit) cède H⁺.'] };
 }
 function genLcdPixel() {
   const th = tire([15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 115, 120, 125, 130, 135, 140, 150, 155]), croises = Math.random() < 0.5, A = croises ? (th + 90) % 180 : th, sortie = (th + 90) % 180;
@@ -8893,15 +8854,12 @@ export const FAMILLES = [
   { id: 'cv-ua', groupe: 'Formules', titre: 'Chimie verte : calculer une utilisation atomique (première STL)', gen: genCvUA, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
   { id: 'cv-dechets', groupe: 'Formules', titre: 'Chimie verte : masse de réactifs et de déchets (première STL)', gen: genCvDechets, domaine: 'Chimie verte : économie d’atomes et choix d’un procédé' },
   { id: 'tyr-h2', groupe: 'Formules', titre: 'Hydrogénation : quantité et volume de dihydrogène (première STL)', gen: genTyrH2, domaine: 'Quel type de réaction, et où ça réagit ?' },
-  { id: 'alc-formule', groupe: 'Formules', titre: 'Déshydratation d’un alcool : formule, alcènes possibles et eau formée (première STL)', gen: genAlcFormule, domaine: 'Réactivité des alcools' },
   { id: 'alc-masse', groupe: 'Formules', titre: 'Déshydratation d’un alcool : masse d’alcène et rendement (première STL)', gen: genAlcMasse, domaine: 'Réactivité des alcools' },
   { id: 'aci-soude', groupe: 'Formules', titre: 'Neutraliser un acide carboxylique : quantité et volume de base (première STL)', gen: genAciSoude, domaine: 'Hydrogène labile et acidité' },
   { id: 'etq-tri', groupe: 'Formules', titre: 'Étiquettes de six flacons : compter pictogrammes et gants (première STL)', gen: genEtqTri, domaine: 'Lire une étiquette CLP' },
   { id: 'fds-vlep', groupe: 'Formules', titre: 'Comparer une mesure d’air à la VLEP (première STL)', gen: genFdsVlep, domaine: 'La fiche de données de sécurité' },
-  { id: 'fds-dose', groupe: 'Formules', titre: 'DL50 : masse de produit pour un essai de toxicité (première STL)', gen: genFdsDose, domaine: 'La fiche de données de sécurité' },
+  { id: 'fds-dose', groupe: 'Formules', titre: 'DL50 : comparer la toxicité de deux produits (première STL)', gen: genFdsDose, domaine: 'La fiche de données de sécurité' },
   { id: 'etq-armoires', groupe: 'Formules', titre: 'Ranger cinq flacons : paires à séparer (première STL)', gen: genEtqArmoires, domaine: 'Lire une étiquette CLP' },
-  { id: 'aci-ethanol', groupe: 'Formules', titre: 'Acide carboxylique et ion éthanolate : masse d’éthanol formé (première STL)', gen: genAciEthanol, domaine: 'Hydrogène labile et acidité' },
-  { id: 'tyr-produit', groupe: 'Formules', titre: 'Hydrogénation : masse de produit et rendement (première STL)', gen: genTyrProduit, domaine: 'Quel type de réaction, et où ça réagit ?' },
   { id: 'edp-rend', groupe: 'Formules', titre: 'Électrodéposition : calculer un rendement (terminale STL)', gen: genEdpRend, domaine: 'Électrodéposition : électricité et rendement' },
   { id: 'cvb-modes', groupe: 'Formules', titre: 'Corde vibrante : fréquence et longueur d’onde des modes propres (terminale STL)', gen: genCvbModes, domaine: 'Corde vibrante' },
   { id: 'cvb-longueur', groupe: 'Formules', titre: 'Corde vibrante : longueur de corde pour une note et effet du doigt (terminale STL)', gen: genCvbLongueur, domaine: 'Corde vibrante' },

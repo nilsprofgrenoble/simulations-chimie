@@ -8,87 +8,84 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const ETQ_ANA = [
-  { id: 'etq-ana-picto', schema: { type: 'etqSchema' }, domaine: DOM, titre: 'Quel danger signale ce pictogramme ?',
-    enonce: 'L’étiquette d’un flacon de laboratoire porte un losange à bord rouge. Dans ce losange, on voit une flamme posée au-dessus d’un cercle.', q: 'Que signale ce pictogramme ?', options: [
-      F('un produit inflammable', 'La simple flamme signale un produit inflammable ; ici, la flamme est posée sur un cercle.'),
-      V('un produit comburant', 'La flamme sur un cercle signale un comburant : il favorise la combustion et aggrave un incendie.'),
-      F('un gaz sous pression', 'Un gaz sous pression est signalé par une bouteille de gaz.'),
-      F('un produit corrosif', 'Un produit corrosif est signalé par une main et un métal attaqués par un liquide.'),
-    ] },
-  { id: 'etq-ana-h', schema: { type: 'etqSchema' }, domaine: DOM, titre: 'Que dit la mention H314 ?',
-    enonce: 'L’étiquette d’un produit porte la mention de danger H314 : « Provoque de graves brûlures de la peau et de graves lésions des yeux. »', q: 'Quelle famille de dangers cette mention décrit-elle, et quel pictogramme l’accompagne ?', options: [
-      F('un danger pour l’environnement, avec le pictogramme « environnement »', 'Les dangers pour l’environnement sont les mentions H4xx ; H314 est une mention H3xx.'),
-      F('un danger physique, avec le pictogramme « flamme »', 'Les dangers physiques sont les mentions H2xx ; ici, il s’agit de brûlures de la peau.'),
-      V('un danger pour la santé, avec le pictogramme « corrosion »', 'H3xx : dangers pour la santé. Des brûlures graves de la peau signalent un produit corrosif.'),
-      F('un conseil de prudence, avec le pictogramme « point d’exclamation »', 'Les conseils de prudence commencent par la lettre P, pas H.'),
-    ] },
-  { id: 'etq-ana-p', schema: { type: 'etqSchema' }, domaine: DOM, titre: 'Quelle famille de conseils de prudence ?',
-    enonce: 'Après une projection de liquide dans l’œil, un élève cherche sur l’étiquette le conseil à suivre. Les conseils de prudence sont classés en cinq séries : P1xx général, P2xx prévention, P3xx intervention, P4xx stockage, P5xx élimination.', q: 'Dans quelle série trouve-t-il ce conseil ?', options: [
-      F('P2xx : prévention', 'La prévention s’applique avant la manipulation, pas après un accident.'),
-      F('P4xx : stockage', 'Les conseils de stockage disent comment ranger le produit.'),
-      F('P5xx : élimination', 'Les conseils d’élimination concernent les déchets.'),
-      V('P3xx : intervention', 'Un accident demande une intervention : P3xx dit quoi faire (par exemple rincer à l’eau).'),
-    ] },
+  // ex-ANA etq-ana-picto (reconnaître la flamme sur un cercle, repris par etq-ana-stock) et etq-ana-p (famille P3xx, repris par prot-ana-secours) supprimés.
+  { id: 'etq-ana-h', schema: { type: 'etqSchema' }, domaine: DOM, titre: 'Que faire face à la mention H314 ?',
+    enonce: 'L’étiquette d’un produit porte la mention de danger H314 : « Provoque de graves brûlures de la peau et de graves lésions des yeux. » Un élève s’apprête à le transvaser en portant seulement sa blouse.', q: 'Quelle protection doit-il ajouter avant de le manipuler ?', options: [
+      F('rien de plus : la blouse suffit pour un produit liquide', 'H314 signale de graves brûlures : la blouse ne protège ni les mains, ni les yeux.'),
+      F('des gants seulement : H314 ne concerne que la peau', 'La mention H314 cite aussi les graves lésions des yeux : il faut protéger les yeux.'),
+      V('des gants et des lunettes de protection', 'H314 décrit des brûlures de la peau et des lésions des yeux : on protège les deux, c’est le sens du conseil P280.'),
+      F('une hotte seulement : H314 signale des vapeurs toxiques', 'H314 décrit un contact avec la peau et les yeux, pas une inhalation : la hotte seule ne protège pas des projections.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les mentions H3xx décrivent des risques d’incendie, à tenir loin des flammes', 'Les risques d’incendie sont des mentions H2xx (dangers physiques) ; H314 est une mention H3xx, danger pour la santé.'),
+      F('le pictogramme corrosion signale un produit inflammable', 'La corrosion ne signale pas l’inflammabilité : un produit corrosif attaque la peau, les yeux et les métaux.'),
+      V('H314 est une mention de danger pour la santé : elle cite la peau et les yeux, qu’il faut donc protéger', 'On lit la mention pour savoir quelles parties du corps sont exposées, puis on choisit la protection qui leur correspond.'),
+    ] } },
   { id: 'etq-ana-stock', schema: { type: 'etqSchema' }, domaine: DOM, titre: 'Peut-on ranger ces deux flacons ensemble ?',
-    enonce: 'Un flacon de permanganate de potassium porte le pictogramme « flamme sur un cercle ». Un flacon d’éthanol porte le pictogramme « flamme ».', q: 'Que faire pour les ranger ?', options: [
-      F('les ranger côte à côte, les deux ont une flamme', 'Les deux symboles sont différents : l’un est un comburant, l’autre un inflammable.'),
-      V('les séparer : un comburant aggrave l’incendie d’un inflammable', 'Le comburant favorise la combustion : un incendie de l’éthanol serait bien plus violent.'),
-      F('les ranger ensemble, car tous deux sont solides', 'L’éthanol est un liquide ; de plus, l’état physique ne décide pas du rangement.'),
-      F('les séparer, car ils sont tous deux toxiques', 'Aucun des deux n’est signalé toxique (tête de mort).'),
-    ] },
+    enonce: 'Un flacon de permanganate de potassium porte le pictogramme « flamme sur un cercle ». Un flacon d’éthanol porte le pictogramme « flamme ». Pour gagner de la place, un technicien déplace le flacon d’éthanol dans l’armoire du permanganate.', q: 'Que prévoit-on en cas d’incendie dans cette armoire ?', options: [
+      F('rien de particulier : deux flacons marqués d’une flamme sont compatibles', 'Les deux symboles sont différents : l’un est un comburant, l’autre un inflammable.'),
+      F('un incendie moins violent, car les deux produits s’annulent', 'Un comburant ne neutralise pas un inflammable : il alimente sa combustion.'),
+      V('un incendie bien plus violent', 'Le comburant favorise la combustion : un incendie de l’éthanol serait nettement aggravé.'),
+      F('seul l’éthanol brûle, le permanganate ne participe pas à l’incendie', 'Le permanganate fournit de l’oxygène à la combustion : il participe, en l’aggravant.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les deux pictogrammes contiennent une flamme, donc les deux produits ont le même danger', 'Les symboles sont différents : la flamme seule signale un inflammable, la flamme sur un cercle un comburant.'),
+      V('un comburant favorise la combustion d’un produit inflammable', 'Le comburant apporte de quoi brûler : c’est pourquoi on sépare comburants et inflammables.'),
+      F('seul l’état physique des produits compte pour le rangement', 'L’état physique ne décide pas du rangement : c’est la nature du danger qui compte.'),
+    ] } },
 ];
 
 export const ETQ_VAL = [
   P({ id: 'etq-val-picto', schema: { type: 'etqSchema' }, domaine: DOM, niveau: 2, titre: 'Le point d’exclamation', plausible: false,
-    enonce: 'Un élève affirme : « Le pictogramme point d’exclamation signale un produit mortel à très faible dose : il faut le garder sous clef. »',
-    reperes: [['Pictogramme', 'point d’exclamation'], ['Affirmation', 'mortel à faible dose'], ['Pictogramme du produit mortel ou très toxique', 'tête de mort']],
-    ver: 'Le point d’exclamation signale un produit irritant ou nocif, moins grave. Les produits très toxiques portent la tête de mort. L’élève confond les deux pictogrammes.',
-    q2: 'Quel pictogramme signale un produit toxique (toxicité aiguë) ?',
+    enonce: 'Un élève affirme : « Un produit marqué du pictogramme point d’exclamation tue la moitié des rats à 5 mg seulement : il faut le garder sous clef. »',
+    reperes: [['Produit marqué d’un point d’exclamation', 'DL50 de l’ordre de 300 à 2 000 mg/kg'], ['Produit marqué d’une tête de mort', 'DL50 inférieure à 300 mg/kg'], ['Masse d’un rat de laboratoire', '≈ 250 g']],
+    estimation: { q: 'Avec ces repères, quelle masse d’un produit « point d’exclamation » faut-il environ pour atteindre la DL50 chez un rat de 250 g ?', aide: 'Masse = DL50 × masse de l’animal, avec la masse en kg : 0,25 kg.', conclusion: 'Il faut des dizaines à des centaines de milligrammes, pas « quelques milligrammes » : l’affirmation n’est pas plausible.', options: [
+      V('de l’ordre de 100 à 500 mg', '300 à 2 000 mg/kg × 0,25 kg donnent environ 75 à 500 mg.'),
+      F('de l’ordre de 1 mg', 'Ce serait une DL50 de 4 mg/kg, bien inférieure aux valeurs d’un produit nocif : c’est l’ordre de grandeur d’un produit très toxique.'),
+      F('de l’ordre de 100 g', 'Il faudrait une DL50 de 400 g/kg : on aurait un produit presque inoffensif.'),
+    ] },
+    ver: 'Le point d’exclamation signale un produit irritant ou nocif, moins grave : il faut des dizaines à des centaines de mg pour atteindre la DL50 d’un rat. Les produits très toxiques portent la tête de mort. L’élève confond les deux pictogrammes.',
+    q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('la tête de mort', 'Elle signale les produits toxiques ou mortels.'),
-      F('le point d’exclamation', 'Il signale les produits irritants ou nocifs.'),
-      F('la flamme', 'La flamme signale un produit inflammable.'),
+      V('il prend le point d’exclamation pour la tête de mort', 'Le point d’exclamation signale un produit nocif ou irritant ; la tête de mort signale un produit toxique ou mortel.'),
+      F('il pense que la DL50 ne se mesure pas chez le rat', 'La DL50 est bien mesurée chez l’animal de laboratoire : l’erreur n’est pas là.'),
+      F('il croit que le point d’exclamation signale un produit inflammable', 'Un inflammable porte la flamme : l’élève ne parle pas d’inflammabilité.'),
     ] }),
   P({ id: 'etq-val-stock', schema: { type: 'etqSchema' }, domaine: DOM, niveau: 2, titre: 'Même pictogramme, même armoire ?', plausible: false,
-    enonce: 'Un élève range l’acide chlorhydrique concentré et la soude dans la même armoire, en disant : « Les deux flacons portent le pictogramme corrosion, ils ont le même danger : ils peuvent aller ensemble. »',
-    reperes: [['Pictogramme des deux flacons', 'corrosion'], ['Nature', 'un acide et une base'], ['Règle', 'acide et base : séparés']],
-    ver: 'Un même pictogramme ne suffit pas à autoriser un rangement commun. Un acide et une base réagissent violemment ensemble, avec dégagement de chaleur : il faut les séparer.',
-    q2: 'Quelle est la bonne conclusion ?',
+    enonce: 'Un élève range un flacon de 100 mL d’acide chlorhydrique à 12 mol/L et un flacon de 100 mL de soude à 10 mol/L dans la même armoire, en disant : « Les deux flacons portent le pictogramme corrosion, ils ont le même danger : ils peuvent aller ensemble. »',
+    reperes: [['Énergie libérée en neutralisant 1 mol de H⁺ par HO⁻', 'environ 57 kJ'], ['Énergie pour chauffer 1 g d’eau de 1 K', '4,18 J']],
+    estimation: { q: 'Si les deux flacons se cassent et se mélangent, de combien la température du mélange s’élève-t-elle environ ?', aide: 'n(HO⁻) = C × V = 10 × 0,100 = 1,0 mol réagit avec 1,0 mol de H⁺. Les 200 mL de mélange se comportent comme environ 200 g d’eau.', conclusion: 'Le mélange s’échauffe d’environ 70 K : un acide et une base concentrés ne doivent pas être rangés ensemble. L’affirmation de l’élève n’est pas plausible.', options: [
+      V('de l’ordre de 70 °C : l’eau approche de l’ébullition', 'frac(57 000 J|200 g × 4,18 J·g⁻¹·K⁻¹) ≈ 68 K : le mélange bout presque et peut projeter du liquide.'),
+      F('de l’ordre de 0,7 °C : c’est négligeable', 'Ce serait 100 fois moins : 57 kJ pour 200 g d’eau donnent environ 68 K, pas 0,7 K.'),
+      F('de l’ordre de 700 °C', 'Ce serait 10 fois plus : l’énergie de 57 kJ chauffe 200 g d’eau d’environ 68 K, pas de 700 K.'),
+    ] },
+    ver: 'Un même pictogramme ne suffit pas à autoriser un rangement commun. Un acide et une base concentrés réagissent violemment ensemble, avec dégagement de chaleur (environ 70 K pour ces volumes) : il faut les séparer.',
+    q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il faut les séparer : un acide et une base réagissent violemment', 'La nature acide ou basique compte en plus du pictogramme.'),
-      F('on peut les ranger ensemble, ils ont le même danger', 'Le même pictogramme ne garantit pas la compatibilité.'),
-      F('il faut les séparer, car ils sont tous deux inflammables', 'Aucun des deux n’est inflammable.'),
+      V('il ne regarde que le pictogramme', 'La nature acide ou basique compte en plus du pictogramme : un acide et une base réagissent violemment.'),
+      F('il croit que les deux produits sont inflammables et à ranger à part', 'Aucun des deux n’est inflammable, et l’élève ne dit rien de tel.'),
+      F('il pense que le pictogramme corrosion signale un produit toxique par ingestion', 'La corrosion signale des brûlures et des attaques de métaux, pas une toxicité aiguë ; l’élève ne parle pas de toxicité.'),
     ] }),
 ];
 
 // ---------- S'APP ----------
 const tire = t => t[Math.floor(Math.random() * t.length)];
-const NBSP = s => s.replace(/ /g, ' ');
+const NBSP = s => s.replace(/ /g, ' ');
 const T = id => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
-const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
-const PRODUITS_IMPR = ['cyclohexane', 'kmno4', 'methanol', 'ethac', 'hcl'];
-const GANTS_OUI = ['soude', 'hcl', 'kmno4', 'ethac'], GANTS_NON = ['ethanol', 'acetone', 'h2'];
-const mini = k => M.PRODUITS[k].nom.toLowerCase();
+// Ne garde que les données (et les raisons) qui figurent dans le texte de l'étape : pas de raison orpheline.
+const epure = f => (p, q) => { const b = f(p, q); const dans = k => b.texte.some(t => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => dans(k))), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(([k]) => dans(k))) }; };
+const GANTS_OUI = ['soude', 'hcl', 'kmno4', 'ethac'], GANTS_NON = ['ethanol', 'acetone'];
+const mini = k => M.PRODUITS[k].nom.toLowerCase().replace(' (acétone)', '');
+const de = s => (/^[aeiouyéèêh]/i.test(s) ? `d’${s}` : `de ${s}`);
+const fl = (n, k) => `${n} flacon${n > 1 ? 's' : ''} ${de(mini(k))}`;
 export const ETQ_SAPP = [
-  { id: 'etq-sapp-impression', schema: () => ({ type: 'etqSchema' }), domaine: DOM, titre: 'Imprimer les étiquettes d’un lot de flacons', noms: ['Pictogrammes à imprimer', 'Mentions H et conseils P à imprimer'],
-    gen: () => { const k = tire(PRODUITS_IMPR), P0 = M.PRODUITS[k]; return { k, n: tire([6, 8, 10, 12, 15]), np: P0.pictos.length, nh: P0.h.length, nc: P0.p.length, V0: tire([250, 500, 1000]) }; },
-    build: epure((p, q) => {
-      const tokens = { n: tok(`${p.n} flacons`, 'Nombre de flacons à étiqueter', p.n, ''), np: tok(`${p.np} pictogrammes`, 'Pictogrammes sur une étiquette', p.np, ''), nh: tok(`${p.nh} mentions de danger`, 'Mentions H sur une étiquette', p.nh, ''),
-        nc: tok(`${p.nc} conseils de prudence`, 'Conseils P sur une étiquette', p.nc, ''), V0: tok(`${p.V0} mL`, 'Volume d’un flacon', p.V0, 'mL') };
-      const intro = ['Un laboratoire imprime les étiquettes de ', T('n'), ' de ', mini(p.k), '. Chaque étiquette porte ', T('np'), ', ', T('nh'), ' et ', T('nc'), '. Chaque flacon contient ', T('V0'), '. '];
-      const rais = { V0: 'Le volume du flacon n’intervient pas dans le nombre d’éléments à imprimer.' };
-      return q === 0
-        ? { tokens, derivees: ['nombre total = nombre de flacons × pictogrammes par étiquette'], texte: [...intro, 'Combien de pictogrammes faut-il imprimer en tout ?'], utiles: ['n', 'np'], raisons: { ...rais, nh: 'Les mentions H ne sont pas des pictogrammes.', nc: 'Les conseils P ne sont pas des pictogrammes.' },
-          cherche: { bonne: 'Le nombre total de pictogrammes', faux: ['Le nombre de flacons', 'Le nombre de mentions H', 'Le volume total de produit'] }, manque: null, solution: { txt: 'N = n × np', val: p.n * p.np, u: '' } }
-        : { tokens, derivees: ['phrases par étiquette = mentions H + conseils P', 'nombre total = nombre de flacons × phrases par étiquette'], texte: [...intro, 'Combien de phrases (mentions de danger et conseils de prudence) faut-il imprimer en tout ?'], utiles: ['n', 'nh', 'nc'], raisons: { ...rais, np: 'Les pictogrammes sont des symboles, pas des phrases.' },
-          cherche: { bonne: 'Le nombre total de mentions H et de conseils P', faux: ['Le nombre de pictogrammes', 'Le nombre de flacons', 'Le volume total de produit'] }, manque: null, solution: { txt: 'N = n × (nh + nc)', val: p.n * (p.nh + p.nc), u: '' } };
-    }) },
+  // ex-S'APP etq-sapp-impression supprimé (compter des éléments à imprimer : pas d’erreur de lecture d’étiquette visée).
   { id: 'etq-sapp-gants', schema: () => ({ type: 'etqSchema' }), domaine: DOM, titre: 'Combien de flacons exigent des gants ?', noms: ['Flacons à manipuler avec gants', 'Flacons sans exigence de gants'],
     gen: () => { const a = tire(GANTS_OUI), b = tire(GANTS_OUI.filter(x => x !== a)), c = tire(GANTS_NON), d = tire(GANTS_NON.filter(x => x !== c)); return { a, b, c, d, na: tire([2, 3, 4]), nb: tire([1, 2, 5]), nc: tire([3, 4, 6]), nd: tire([1, 2, 3]), t0: tire([20, 30, 45]) }; },
     build: epure((p, q) => {
-      const tokens = { na: tok(`${p.na} flacons de ${mini(p.a)}`, `Flacons de ${mini(p.a)}`, p.na, ''), nb: tok(`${p.nb} flacons de ${mini(p.b)}`, `Flacons de ${mini(p.b)}`, p.nb, ''), nc: tok(`${p.nc} flacons de ${mini(p.c)}`, `Flacons de ${mini(p.c)}`, p.nc, ''), nd: tok(`${p.nd} flacons de ${mini(p.d)}`, `Flacons de ${mini(p.d)}`, p.nd, ''), t0: tok(`${p.t0} min`, 'Durée de la séance', p.t0, 'min') };
-      const intro = ['Pour une séance de ', T('t0'), ', le technicien prépare : ', T('na'), ', ', T('nb'), ', ', T('nc'), ' et ', T('nd'), '. Les étiquettes du ', mini(p.a), ' et du ', mini(p.b), ' portent le conseil P280 (gants, vêtements et protection des yeux) ; celles du ', mini(p.c), ' et du ', mini(p.d), ' ne le portent pas. '];
+      const tokens = { na: tok(fl(p.na, p.a), `Flacons ${de(mini(p.a))}`, p.na, ''), nb: tok(fl(p.nb, p.b), `Flacons ${de(mini(p.b))}`, p.nb, ''), nc: tok(fl(p.nc, p.c), `Flacons ${de(mini(p.c))}`, p.nc, ''), nd: tok(fl(p.nd, p.d), `Flacons ${de(mini(p.d))}`, p.nd, ''), t0: tok(`${p.t0} min`, 'Durée de la séance', p.t0, 'min') };
+      const intro = ['Séance de ', T('t0'), ' : le technicien prépare ', T('na'), ', ', T('nb'), ', ', T('nc'), ' et ', T('nd'), '. Seuls les flacons ', de(mini(p.a)), ' et ', de(mini(p.b)), ' portent P280 (gants et lunettes). '];
       const rais = { t0: 'La durée de la séance n’intervient pas dans le nombre de flacons.' };
       return q === 0
         ? { tokens, derivees: ['flacons avec gants = flacons dont l’étiquette porte P280'], texte: [...intro, 'Combien de flacons exigent le port de gants ?'], utiles: ['na', 'nb'], raisons: { ...rais, nc: 'Cette étiquette ne porte pas P280.', nd: 'Cette étiquette ne porte pas P280.' },
