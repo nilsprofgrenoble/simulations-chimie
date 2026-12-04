@@ -241,4 +241,5 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 ## Protections du 4 décembre 2026 (audit global, partie 1.1)
 - `58-signalements-plafonds.sql` (+ `tests/58-…-test.sql`, retour : `58-…-retour.sql`) : signalements limités à 100 par 24 h et images à 60 par 24 h / 100 Mo au total, une seule alerte téléphone par tranche de 10 minutes (tâche programmée `signalements-alerte-resume`).
 - `59-codes-faux-direct.sql` (+ `tests/59-…-test.sql`, retour : `59-…-retour.sql`) : limite des codes faux pour rejoindre une séance (200 en 10 minutes ou 1 000 en 24 h depuis un même réseau, empreinte seulement, effacée après 24 h).
+- `60-codes-faux-conference.sql` (+ `tests/60-…-test.sql`, retour : `60-…-retour.sql`) : même limite pour « Préparer la conférence » (Energy@School, fonction `conf_rejoindre`), table `conf_codes_faux`. Le site d'Energy@School n'a pas changé.
 - Appliqués sur Supabase le 4 décembre 2026 après tests sur une base de remplacement, puis test annulé sur la vraie base. Les sauvegardes sont dans un dépôt privé séparé (voir `claude/procedure_restauration.md` du projet Claude).
