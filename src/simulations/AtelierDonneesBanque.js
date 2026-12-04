@@ -1313,7 +1313,7 @@ export const ENONCES = [
   // ───────────────────────────── Conductimétrie (TG, sim 135) : conductivité d’une solution et titrage conductimétrique
   {
     id: 'cdt-sapp-sel', domaine: 'Conductimétrie : conductivité et titrage', titre: 'Conductivité d’une solution de sel', noms: ['Conductivité de la solution', 'Concentration à partir de la conductivité'],
-    gen: () => { const s = tire(CDT_SELS); return { s, C: tire([0.0020, 0.0030, 0.0040, 0.0050, 0.0080]), V: tire([100, 250, 500]) }; },
+    gen: () => { const s = tire(CDT_SELS); return { s, C: tire([0.0020, 0.0030, 0.0040, 0.0050, 0.0080]), V: tire([100, 250, 500]), se: tire([0.10, 0.15, 0.20]) }; },
     build: (p, q) => {
       const s = p.s, lc = CDT_IONS[s.cat].lambda, la = CDT_IONS[s.an].lambda, somme = lc + la;
       const sigma = Math.round(somme * p.C * 1000 * 10) / 10;
@@ -1322,36 +1322,38 @@ export const ENONCES = [
         la: tok(`${nb(la, 1)} mS·m²·mol⁻¹`, `Conductivité ionique molaire de ${CDT_IONS[s.an].f} à 25 °C`, la, 'mS·m²·mol⁻¹'),
         C: tok(`${nb(p.C, 4)} mol/L`, 'Concentration en soluté apporté', p.C, 'mol/L'),
         V: tok(`${p.V} mL`, 'Volume de solution', p.V, 'mL'),
+        se: tok(`${nb(p.se, 2)} mS·m⁻¹`, 'Conductivité de l’eau distillée utilisée', p.se, 'mS·m⁻¹'),
         sigma: tok(`${nb(sigma, 1)} mS·m⁻¹`, 'Conductivité mesurée à 25 °C', sigma, 'mS·m⁻¹'),
       };
-      const debut = ['Une solution de ', s.nom, ' (', s.f, ', totalement dissocié en ', CDT_IONS[s.cat].f, ' et ', CDT_IONS[s.an].f, ') est diluée : ', 'λ(', CDT_IONS[s.cat].f, ') = ', T('lc'), ' et λ(', CDT_IONS[s.an].f, ') = ', T('la'), '. '];
-      if (q === 0) return { tokens, derivees: [{ id: 'cm', nom: 'Concentration en mol·m⁻³ (1 mol/L = 1 000 mol·m⁻³)', expr: 'c × 1 000', val: p.C * 1000, u: 'mol·m⁻³' }], texte: [...debut, 'La solution, de concentration ', T('C'), ', occupe un volume de ', T('V'), '. Quelle est sa conductivité ?'],
-        utiles: ['lc', 'la', 'C'], raisons: { V: 'Le volume ne change pas la concentration, donc pas la conductivité : σ dépend des concentrations, pas de la quantité de solution.' },
+      const debut = ['Une solution diluée ', /^[aeiouéè]/.test(s.nom) ? 'd’' : 'de ', s.nom, ' (', s.f, ', totalement dissocié en ', CDT_IONS[s.cat].f, ' et ', CDT_IONS[s.an].f, ') est préparée avec de l’eau distillée de conductivité ', T('se'), ' : λ(', CDT_IONS[s.cat].f, ') = ', T('lc'), ' et λ(', CDT_IONS[s.an].f, ') = ', T('la'), '. '];
+      if (q === 0) return { tokens, derivees: ['concentration en mol·m⁻³ : c (mol/L) × 1 000'], texte: [...debut, 'La solution, de concentration ', T('C'), ', occupe un volume de ', T('V'), '. Quelle est sa conductivité ?'],
+        utiles: ['lc', 'la', 'C'], raisons: { V: 'Le volume ne change pas la concentration, donc pas la conductivité : σ dépend des concentrations, pas de la quantité de solution.', se: 'La conductivité de l’eau distillée est négligeable devant celle de la solution : on ne l’ajoute pas à Σ λ × c.' },
         cherche: { bonne: 'La conductivité σ (en mS·m⁻¹)', faux: ['La concentration du soluté (en mol/L)', 'La conductivité ionique molaire du soluté (en mS·m²·mol⁻¹)', 'La résistance électrique de la cellule (en Ω)'] },
         manque: null, solution: { txt: 'σ = (λ(cation) + λ(anion)) × c, avec c en mol·m⁻³', val: somme * p.C * 1000, u: 'mS·m⁻¹' } };
-      return { tokens, derivees: [{ id: 'som', nom: 'Somme des conductivités ioniques molaires', expr: 'λ(cation) + λ(anion)', val: somme, u: 'mS·m²·mol⁻¹' }], texte: [...debut, 'La conductivité mesurée vaut ', T('sigma'), ' ; le volume de solution est ', T('V'), '. Quelle est la concentration du soluté ?'],
-        utiles: ['lc', 'la', 'sigma'], raisons: { V: 'Le volume ne change pas une concentration : on la déduit de σ et des conductivités ioniques molaires.' },
+      return { tokens, derivees: ['somme des conductivités ioniques molaires : λ(cation) + λ(anion)'], texte: [...debut, 'La conductivité mesurée vaut ', T('sigma'), ' ; le volume de solution est ', T('V'), '. Quelle est la concentration du soluté ?'],
+        utiles: ['lc', 'la', 'sigma'], raisons: { V: 'Le volume ne change pas une concentration : on la déduit de σ et des conductivités ioniques molaires.', se: 'La conductivité de l’eau distillée est négligeable devant σ : elle ne sert pas à calculer la concentration.' },
         cherche: { bonne: 'La concentration du soluté (en mol/L)', faux: ['La conductivité de la solution (en mS·m⁻¹)', 'La quantité de soluté dissous (en mmol)', 'La conductivité ionique molaire de la solution (en mS·m²·mol⁻¹)'] },
         manque: null, solution: { txt: 'c = frac(σ|λ(cation) + λ(anion)) = en mol·m⁻³, soit en mol/L après division par 1 000', val: sigma / somme / 1000, u: 'mol/L' } };
     },
   },
   {
     id: 'cdt-sapp-equiv', domaine: 'Conductimétrie : conductivité et titrage', titre: 'Volume équivalent d’un titrage conductimétrique', noms: ['Concentration de l’acide', 'Quantité d’ions HO⁻ versée à l’équivalence'],
-    gen: () => ({ cB: tire([0.050, 0.100, 0.200]), VA: tire([10.0, 20.0, 25.0]), VE: tire([8.0, 10.5, 12.0, 14.5, 16.0]), eau: tire([150, 180, 190]) }),
+    gen: () => ({ cB: tire([0.050, 0.100, 0.200]), VA: tire([10.0, 20.0, 25.0]), VE: tire([8.0, 10.5, 12.0, 14.5, 16.0]), eau: tire([150, 180, 190]), T: tire([20, 22, 25]) }),
     build: (p, q) => {
       const tokens = {
         VA: tok(`${nb(p.VA, 1)} mL`, 'Volume de la prise d’essai d’acide', p.VA, 'mL'),
         eau: tok(`${p.eau} mL`, 'Volume d’eau ajouté avant le titrage', p.eau, 'mL'),
+        T: tok(`${p.T} °C`, 'Température du laboratoire', p.T, '°C'),
         cB: tok(`${nb(p.cB, 3)} mol/L`, 'Concentration de la solution d’hydroxyde de sodium', p.cB, 'mol/L'),
         VE: tok(`${nb(p.VE, 1)} mL`, 'Volume équivalent lu à la rupture de pente de la courbe', p.VE, 'mL'),
       };
-      const debut = ['On titre une prise d’essai de ', T('VA'), ' d’acide chlorhydrique, de concentration cA inconnue, diluée dans ', T('eau'), ' d’eau, par une solution d’hydroxyde de sodium de concentration ', T('cB'), '. Le suivi de la conductivité donne une rupture de pente pour un volume versé ', T('VE'), '. '];
-      if (q === 0) return { tokens, derivees: [{ id: 'nHO', nom: 'Quantité d’ions HO⁻ versée à l’équivalence', expr: 'n(HO⁻) = cB × VE', val: p.cB * p.VE, u: 'mmol' }], texte: [...debut, 'Quelle est la concentration cA de l’acide ?'],
-        utiles: ['VA', 'cB', 'VE'], raisons: { eau: 'L’eau ajoutée dilue l’acide mais ne change pas sa quantité de matière : elle ne sert pas au calcul de cA.' },
+      const debut = ['Au laboratoire (', T('T'), '), on titre ', T('VA'), ' d’acide chlorhydrique de concentration cA inconnue, dilués dans ', T('eau'), ' d’eau, par de la soude à ', T('cB'), '. Le suivi de la conductivité donne une rupture de pente pour un volume versé de ', T('VE'), '. '];
+      if (q === 0) return { tokens, derivees: ['quantité de HO⁻ versée à l’équivalence : n = cB × VE (en mmol)'], texte: [...debut, 'Quelle est la concentration cA de l’acide ?'],
+        utiles: ['VA', 'cB', 'VE'], raisons: { eau: 'L’eau ajoutée dilue l’acide mais ne change pas sa quantité de matière : elle ne sert pas au calcul de cA.', T: 'La température ne change pas le rapport des quantités à l’équivalence.' },
         cherche: { bonne: 'La concentration cA de l’acide (en mol/L)', faux: ['La quantité d’acide titré (en mmol)', 'La concentration de la solution de soude (en mol/L)', 'La concentration de l’acide après dilution (en mol/L)'] },
         manque: null, solution: { txt: 'cA = cB × frac(VE|VA) (quantités égales à l’équivalence)', val: p.cB * p.VE / p.VA, u: 'mol/L' } };
       return { tokens, derivees: [], texte: [...debut, 'Quelle quantité d’ions HO⁻ a-t-on versée à l’équivalence ?'],
-        utiles: ['cB', 'VE'], raisons: { VA: 'La prise d’essai sert à calculer la concentration de l’acide, pas la quantité de HO⁻ versée.', eau: 'L’eau de dilution ne contient pas d’ions HO⁻ : elle n’intervient pas.' },
+        utiles: ['cB', 'VE'], raisons: { VA: 'La prise d’essai sert à calculer la concentration de l’acide, pas la quantité de HO⁻ versée.', eau: 'L’eau de dilution ne contient pas d’ions HO⁻ : elle n’intervient pas.', T: 'La température n’intervient pas dans la quantité d’ions HO⁻ versée.' },
         cherche: { bonne: 'La quantité n(HO⁻) versée (en mmol)', faux: ['La concentration en ions HO⁻ dans le bécher (en mol/L)', 'La quantité d’ions H₃O⁺ restants (en mmol)', 'Le volume équivalent (en mL)'] },
         manque: null, solution: { txt: 'n(HO⁻) = cB × VE (mol/L × mL = mmol)', val: p.cB * p.VE, u: 'mmol' } };
     },
@@ -1370,38 +1372,15 @@ export const ENONCES = [
         lAn: tok(`${nb(I[an].lambda, 1)} mS·m²·mol⁻¹`, `Conductivité ionique molaire de ${I[an].f}`, I[an].lambda, 'mS·m²·mol⁻¹'),
       };
       const fac = 1000 * p.dn / p.Vt;
-      const debut = ['On titre une solution d’acide ', p.acide, ' par la soude (Na⁺, HO⁻). Conductivités ioniques molaires à 25 °C : λ(H₃O⁺) = ', T('lH'), ', λ(Na⁺) = ', T('lNa'), ', λ(HO⁻) = ', T('lHO'), ' et λ(', I[an].f, ') = ', T('lAn'), '. On ajoute ', T('dn'), ' d’ions HO⁻ ; le volume total, ', T('Vt'), ', est supposé constant. '];
-      if (q === 0) return { tokens, derivees: [{ id: 'dc', nom: 'Variation de concentration en mol·m⁻³ (1 mmol/mL = 1 000 mol·m⁻³)', expr: 'Δc = 1 000 × Δn / Vt', val: fac, u: 'mol·m⁻³' }], texte: [...debut, 'Avant l’équivalence, chaque ion HO⁻ réagit avec un ion H₃O⁺ et un ion Na⁺ apparaît. Quelle est la variation de la conductivité ?'],
+      const debut = ['Titrage d’acide ', p.acide, ' par la soude à 25 °C : λ(H₃O⁺) = ', T('lH'), ', λ(Na⁺) = ', T('lNa'), ', λ(HO⁻) = ', T('lHO'), ', λ(', I[an].f, ') = ', T('lAn'), '. On ajoute ', T('dn'), ' de HO⁻ ; le volume total, ', T('Vt'), ', est supposé constant. '];
+      if (q === 0) return { tokens, derivees: ['variation de concentration en mol·m⁻³ : Δc = 1 000 × Δn / Vt (n en mmol, V en mL)'], texte: [...debut, 'Avant l’équivalence, chaque HO⁻ réagit avec un H₃O⁺ et un Na⁺ apparaît. Quelle est la variation de σ ?'],
         utiles: ['lH', 'lNa', 'dn', 'Vt'], raisons: { lHO: 'Avant l’équivalence, HO⁻ est consommé : il ne reste pas en solution, sa conductivité ionique molaire n’intervient pas.', lAn: 'L’ion spectateur ne change pas : sa concentration reste la même (à volume constant).' },
         cherche: { bonne: 'La variation Δσ de la conductivité (en mS·m⁻¹)', faux: ['La conductivité σ finale de la solution (en mS·m⁻¹)', 'La variation de la quantité d’ions Na⁺ (en mmol)', 'La variation du pH de la solution (sans unité)'] },
         manque: null, solution: { txt: 'Δσ = (λ(Na⁺) − λ(H₃O⁺)) × Δc, avec Δc = Δn / Vt en mol·m⁻³', val: (I.Na.lambda - I.H3O.lambda) * fac, u: 'mS·m⁻¹' } };
-      return { tokens, derivees: [{ id: 'dc', nom: 'Variation de concentration en mol·m⁻³ (1 mmol/mL = 1 000 mol·m⁻³)', expr: 'Δc = 1 000 × Δn / Vt', val: fac, u: 'mol·m⁻³' }], texte: [...debut, 'Après l’équivalence, les ions HO⁻ ajoutés ne réagissent plus : ils s’accumulent avec les ions Na⁺ correspondants. Quelle est la variation de la conductivité ?'],
+      return { tokens, derivees: ['variation de concentration en mol·m⁻³ : Δc = 1 000 × Δn / Vt (n en mmol, V en mL)'], texte: [...debut, 'Après l’équivalence, les HO⁻ ajoutés s’accumulent avec les Na⁺ correspondants. Quelle est la variation de σ ?'],
         utiles: ['lNa', 'lHO', 'dn', 'Vt'], raisons: { lH: 'Après l’équivalence, il n’y a plus d’ions H₃O⁺ à consommer : cet ion n’intervient pas dans la variation.', lAn: 'L’ion spectateur ne change pas : sa concentration reste la même (à volume constant).' },
         cherche: { bonne: 'La variation Δσ de la conductivité (en mS·m⁻¹)', faux: ['La conductivité σ finale de la solution (en mS·m⁻¹)', 'La variation de la quantité d’ions HO⁻ (en mmol)', 'La variation du volume équivalent (en mL)'] },
         manque: null, solution: { txt: 'Δσ = (λ(Na⁺) + λ(HO⁻)) × Δc, avec Δc = Δn / Vt en mol·m⁻³', val: (I.Na.lambda + I.HO.lambda) * fac, u: 'mS·m⁻¹' } };
-    },
-  },
-  {
-    id: 'cdt-sapp-compo', domaine: 'Conductimétrie : conductivité et titrage', titre: 'Composition après l’équivalence d’un titrage', noms: ['Quantité d’ions HO⁻ restants', 'Concentration en ions HO⁻'],
-    gen: () => ({ cA: tire([0.040, 0.050, 0.060]), VA: 20.0, cB: 0.100, VB: tire([14.0, 16.0, 18.0]), eau: tire([150, 180]) }),
-    build: (p, q) => {
-      const tokens = {
-        cA: tok(`${nb(p.cA, 3)} mol/L`, 'Concentration de l’acide chlorhydrique titré', p.cA, 'mol/L'),
-        VA: tok(`${nb(p.VA, 1)} mL`, 'Volume de la prise d’essai d’acide', p.VA, 'mL'),
-        eau: tok(`${p.eau} mL`, 'Volume d’eau ajouté avant le titrage', p.eau, 'mL'),
-        cB: tok(`${nb(p.cB, 3)} mol/L`, 'Concentration de la solution d’hydroxyde de sodium', p.cB, 'mol/L'),
-        VB: tok(`${nb(p.VB, 1)} mL`, 'Volume de soude versé', p.VB, 'mL'),
-      };
-      const reste = p.cB * p.VB - p.cA * p.VA, Vt = p.VA + p.eau + p.VB;
-      const debut = ['Une prise d’essai de ', T('VA'), ' d’acide chlorhydrique à ', T('cA'), ' est diluée dans ', T('eau'), ' d’eau, puis titrée par de la soude à ', T('cB'), '. On a versé ', T('VB'), ' de soude, soit plus que le volume équivalent (la transformation est totale). '];
-      if (q === 0) return { tokens, derivees: [{ id: 'nH', nom: 'Quantité initiale d’ions H₃O⁺', expr: 'n(H₃O⁺) = cA × VA', val: p.cA * p.VA, u: 'mmol' }, { id: 'nB', nom: 'Quantité d’ions HO⁻ versée', expr: 'n(HO⁻) = cB × VB', val: p.cB * p.VB, u: 'mmol' }], texte: [...debut, 'Quelle quantité d’ions HO⁻ reste-t-il dans le bécher ?'],
-        utiles: ['cA', 'VA', 'cB', 'VB'], raisons: { eau: 'L’eau de dilution ne change pas les quantités de matière : elle intervient seulement dans les concentrations.' },
-        cherche: { bonne: 'La quantité n(HO⁻) restante (en mmol)', faux: ['La concentration en HO⁻ dans le bécher (en mol/L)', 'La quantité d’ions H₃O⁺ du départ (en mmol)', 'La quantité d’ions HO⁻ versés (en mmol)'] },
-        manque: null, solution: { txt: 'n(HO⁻) restant = cB × VB − cA × VA', val: reste, u: 'mmol' } };
-      return { tokens, derivees: [{ id: 'nres', nom: 'Quantité d’ions HO⁻ restants', expr: 'n(HO⁻) = cB × VB − cA × VA', val: reste, u: 'mmol' }, { id: 'Vt', nom: 'Volume total du bécher', expr: 'VA + volume d’eau + VB', val: Vt, u: 'mL' }], texte: [...debut, 'Quelle est la concentration en ions HO⁻ dans le bécher ?'],
-        utiles: ['cA', 'VA', 'eau', 'cB', 'VB'], raisons: {},
-        cherche: { bonne: 'La concentration en HO⁻ (en mol/L)', faux: ['La quantité d’ions HO⁻ restants (en mmol)', 'La concentration de la soude versée (en mol/L)', 'La concentration en ions Na⁺ (en mol/L)'] },
-        manque: null, solution: { txt: '[HO⁻] = frac(cB × VB − cA × VA|VA + volume d’eau + VB) ; mmol / mL = mol/L', val: reste / Vt, u: 'mol/L' } };
     },
   },
   {
@@ -1910,41 +1889,45 @@ export const ENONCES = [
   // ───────────────────────────── Conductimétrie (TG, sim 136) : étalonnage, conductance et constante de cellule
   {
     id: 'etl-sapp-cellule', domaine: 'Conductimétrie : étalonnage et conductance', titre: 'Constante de cellule et conductivité d’une solution', noms: ['Constante de la cellule', 'Conductivité d’une solution à partir de sa conductance'],
-    gen: () => { const k = tire([50, 60, 80, 100]); return { k, Ge: Number((141 / k).toPrecision(3)), Gx: tire([0.60, 0.85, 1.20, 1.55]) }; },
+    gen: () => { const k = tire([50, 60, 80, 100]); return { k, Ge: Number((141 / k).toPrecision(3)), Gx: tire([0.60, 0.85, 1.20, 1.55]), T: tire([20, 22, 25]) }; },
     build: (p, q) => {
       const tokens = {
         sE: tok('141 mS·m⁻¹', 'Conductivité de la solution étalon de chlorure de potassium (écrite sur le flacon)', 141, 'mS·m⁻¹'),
         Ge: tok(`${nb(p.Ge, 3)} mS`, 'Conductance de la solution étalon, mesurée avec la cellule', p.Ge, 'mS'),
         Gx: tok(`${nb(p.Gx, 2)} mS`, 'Conductance de la solution à étudier, mesurée avec la même cellule', p.Gx, 'mS'),
         k: tok(`${p.k} m⁻¹`, 'Constante de la cellule', p.k, 'm⁻¹'),
+        ce: tok('0,0100 mol/L', 'Concentration de la solution étalon de chlorure de potassium', 0.01, 'mol/L'),
+        T: tok(`${p.T} °C`, 'Température du laboratoire', p.T, '°C'),
       };
-      const debut = ['Un conductimètre mesure une conductance G ; la conductivité σ s’en déduit grâce à la constante de cellule k. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'La cellule plonge dans une solution étalon de conductivité ', T('sE'), ' : elle affiche ', T('Ge'), '. Avec la même cellule, une autre solution affiche ', T('Gx'), '. Quelle est la constante de la cellule ?'],
-        utiles: ['sE', 'Ge'], raisons: { Gx: 'La conductance de la solution étudiée ne sert pas à étalonner la cellule : l’étalonnage utilise la solution de conductivité connue.' },
+      const debut = ['Au laboratoire (', T('T'), '), un conductimètre mesure une conductance G ; σ s’en déduit grâce à la constante de cellule k. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'La cellule plonge dans une solution étalon à ', T('ce'), ', de conductivité ', T('sE'), ' : elle affiche ', T('Ge'), '. Avec la même cellule, une autre solution affiche ', T('Gx'), '. Quelle est la constante de la cellule ?'],
+        utiles: ['sE', 'Ge'], raisons: { Gx: 'La conductance de la solution étudiée ne sert pas à étalonner la cellule : l’étalonnage utilise la solution de conductivité connue.', ce: 'La conductivité de l’étalon est déjà donnée : la concentration de l’étalon ne sert pas à trouver k.', T: 'La température du laboratoire ne change pas la constante géométrique de la cellule.' },
         cherche: { bonne: 'La constante de cellule k (en m⁻¹)', faux: ['La conductivité de la solution étudiée (en mS·m⁻¹)', 'La concentration de la solution étudiée (en mmol/L)', 'La conductance de la cellule dans l’air (en mS)'] },
         manque: null, solution: { txt: 'k = frac(σ(étalon)|G(étalon)) (des mS·m⁻¹ divisés par des mS donnent des m⁻¹)', val: 141 / p.Ge, u: 'm⁻¹' } };
-      return { tokens, derivees: [], texte: [...debut, 'La cellule, de constante ', T('k'), ', plonge dans une solution étalon de conductivité ', T('sE'), ' (conductance ', T('Ge'), ') puis dans une solution à étudier. Cette dernière affiche ', T('Gx'), '. Quelle est sa conductivité ?'],
-        utiles: ['k', 'Gx'], raisons: { sE: 'La conductivité de l’étalon a déjà servi à déterminer k : elle ne sert pas à calculer celle de la solution étudiée.', Ge: 'La conductance de l’étalon a déjà servi à déterminer k : elle n’intervient plus.' },
+      return { tokens, derivees: [], texte: [...debut, 'La cellule, de constante ', T('k'), ', plonge dans une solution étalon à ', T('ce'), ', de conductivité ', T('sE'), ' (conductance ', T('Ge'), ') puis dans une solution à étudier. Cette dernière affiche ', T('Gx'), '. Quelle est sa conductivité ?'],
+        utiles: ['k', 'Gx'], raisons: { ce: 'La concentration de l’étalon n’intervient pas pour passer de G à σ avec k connue.', T: 'La température ne change pas la relation entre G et σ pour une cellule donnée.', sE: 'La conductivité de l’étalon a déjà servi à déterminer k : elle ne sert pas à calculer celle de la solution étudiée.', Ge: 'La conductance de l’étalon a déjà servi à déterminer k : elle n’intervient plus.' },
         cherche: { bonne: 'La conductivité σ de la solution étudiée (en mS·m⁻¹)', faux: ['La constante de cellule k (en m⁻¹)', 'La concentration de la solution étudiée (en mmol/L)', 'La conductance de la solution à 25 °C (en mS)'] },
         manque: null, solution: { txt: 'σ = k × G (des m⁻¹ multipliés par des mS donnent des mS·m⁻¹)', val: p.k * p.Gx, u: 'mS·m⁻¹' } };
     },
   },
   {
     id: 'etl-sapp-droite', domaine: 'Conductimétrie : étalonnage et conductance', titre: 'Doser avec une droite d’étalonnage', noms: ['Concentration lue sur la droite d’étalonnage', 'Concentration de la solution avant dilution'],
-    gen: () => ({ a: tire([0.095, 0.120, 0.155, 0.210]), G: tire([0.45, 0.62, 0.78, 0.93]), F: tire([10, 20, 25, 50]) }),
+    gen: () => ({ a: tire([0.095, 0.120, 0.155, 0.210]), G: tire([0.45, 0.62, 0.78, 0.93]), F: tire([10, 20, 25, 50]), V: tire([50, 100, 150]), T: tire([20, 22, 25]) }),
     build: (p, q) => {
       const tokens = {
         a: tok(`${nb(p.a, 3)} mS par mmol/L`, 'Coefficient directeur de la droite d’étalonnage G = a × c (droite passant par l’origine)', p.a, 'mS·L·mmol⁻¹'),
         G: tok(`${nb(p.G, 2)} mS`, 'Conductance de la solution diluée, mesurée avec la même cellule que les étalons', p.G, 'mS'),
         F: tok(`${p.F}`, 'Facteur de dilution (volume final divisé par volume prélevé)', p.F, ''),
+        V: tok(`${p.V} mL`, 'Volume de solution diluée placé dans le bécher de mesure', p.V, 'mL'),
+        T: tok(`${p.T} °C`, 'Température des solutions', p.T, '°C'),
       };
       const debut = ['On trace la droite d’étalonnage G = a × c avec des étalons dilués (c inférieure à 10 mmol/L) : son coefficient directeur vaut ', T('a'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'La solution diluée affiche ', T('G'), ', mesurée avec la même cellule. Le facteur de dilution est ', T('F'), '. Quelle est la concentration de la solution diluée ?'],
-        utiles: ['a', 'G'], raisons: { F: 'Le facteur de dilution sert à remonter à la solution de départ, pas à lire la concentration de la solution diluée.' },
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'La solution diluée (', T('V'), ' dans le bécher, à ', T('T'), ') affiche ', T('G'), ', mesurée avec la même cellule. Le facteur de dilution est ', T('F'), '. Quelle est la concentration de la solution diluée ?'],
+        utiles: ['a', 'G'], raisons: { F: 'Le facteur de dilution sert à remonter à la solution de départ, pas à lire la concentration de la solution diluée.', V: 'Le volume placé dans le bécher ne change pas la concentration lue sur la droite.', T: 'La température est la même pour les étalons et la solution : elle n’intervient pas dans la lecture.' },
         cherche: { bonne: 'La concentration de la solution diluée (en mmol/L)', faux: ['La concentration de la solution de départ (en mol/L)', 'La conductivité de la solution diluée (en mS·m⁻¹)', 'La constante de la cellule (en m⁻¹)'] },
         manque: null, solution: { txt: 'c = frac(G|a) (G en mS, a en mS par mmol/L, donc c en mmol/L)', val: p.G / p.a, u: 'mmol/L' } };
-      return { tokens, derivees: [{ id: 'cd', nom: 'Concentration de la solution diluée', expr: 'c′ = frac(G|a)', val: p.G / p.a, u: 'mmol/L' }], texte: [...debut, 'La solution étudiée a été diluée ', T('F'), ' fois ; la solution diluée affiche ', T('G'), '. Quelle est la concentration de la solution de départ ?'],
-        utiles: ['a', 'G', 'F'], raisons: {},
+      return { tokens, derivees: ['concentration de la solution diluée : c′ = G / a (en mmol/L)'], texte: [...debut, 'La solution étudiée a été diluée ', T('F'), ' fois ; la solution diluée (', T('V'), ' dans le bécher, à ', T('T'), ') affiche ', T('G'), '. Quelle est la concentration de la solution de départ ?'],
+        utiles: ['a', 'G', 'F'], raisons: { V: 'Le volume placé dans le bécher ne change pas la concentration lue sur la droite.', T: 'La température est la même pour les étalons et la solution : elle n’intervient pas.' },
         cherche: { bonne: 'La concentration de la solution de départ (en mol/L)', faux: ['La concentration de la solution diluée (en mmol/L)', 'La conductance de la solution de départ (en mS)', 'La quantité de soluté dans la solution diluée (en mmol)'] },
         manque: null, solution: { txt: 'c(S) = frac(F × G|a), en mmol/L, puis diviser par 1 000 pour obtenir des mol/L', val: p.F * p.G / p.a / 1000, u: 'mol/L' } };
     },
@@ -1998,13 +1981,13 @@ export const ENONCES = [
         T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'),
         F: tok(`${p.F}`, 'Facteur de dilution (la boisson a été diluée F fois)', p.F, ''),
       };
-      const debut = ['Une boisson contient ', `${p.col.art} ${p.col.nom}`, '. On en dilue un échantillon ', T('F'), ' fois, puis on mesure l’absorbance de la solution diluée au maximum d’absorption, à ', T('lam'), ' : ', T('A'), ' dans une cuve de longueur ', T('l'), ' contenant ', T('V'), ' de solution à ', T('T'), '. La valeur tabulée de ε à cette longueur d’onde est ', T('eps'), '. '];
+      const debut = ['Une boisson contient ', `${p.col.art} ${p.col.nom}`, '. On en dilue un échantillon ', T('F'), ' fois et on mesure, à ', T('lam'), ' (maximum d’absorption), une absorbance de ', T('A'), ' dans une cuve de ', T('l'), ' contenant ', T('V'), ' à ', T('T'), '. Valeur tabulée de ε : ', T('eps'), '. '];
       const rLam = 'La longueur d’onde est déjà prise en compte par la valeur de ε, donnée à cette longueur d’onde : elle ne sert pas dans le calcul.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration de la solution diluée ?'],
         utiles: ['A', 'eps', 'l'], raisons: { lam: rLam, V: 'Le volume dans la cuve ne change pas l’absorbance : A dépend de la longueur traversée et de la concentration, pas du volume.', T: 'La température est supposée constante (ε tabulée à 25 °C) : elle n’intervient pas dans le calcul.', F: 'Le facteur de dilution sert à remonter à la boisson initiale, pas à la concentration de la solution diluée.' },
         cherche: { bonne: 'La concentration c′ de la solution diluée (en µmol/L)', faux: ['La concentration c de la boisson initiale (en µmol/L)', 'Le coefficient ε à une autre longueur d’onde (en L·mol⁻¹·cm⁻¹)', 'L’absorbance de la boisson initiale (sans unité)'] },
         manque: null, solution: { txt: 'c′ = frac(A|ε × l) en mol/L, puis × 10⁶ pour obtenir des µmol/L', val: cp, u: 'µmol/L' } };
-      return { tokens, derivees: [{ id: 'cd', nom: 'Concentration de la solution diluée', expr: 'c′ = frac(A|ε × l)', val: cp, u: 'µmol/L' }], texte: [...debut, 'Quelle est la concentration de la boisson initiale ?'],
+      return { tokens, derivees: ['concentration de la solution diluée : c′ = frac(A|ε × l)'], texte: [...debut, 'Quelle est la concentration de la boisson initiale ?'],
         utiles: ['A', 'eps', 'l', 'F'], raisons: { lam: rLam, V: 'Le volume dans la cuve ne change pas l’absorbance : il ne sert pas.', T: 'La température est supposée constante : elle n’intervient pas dans le calcul.' },
         cherche: { bonne: 'La concentration c de la boisson initiale (en µmol/L)', faux: ['La concentration c′ de la solution diluée, mesurée (en µmol/L)', 'L’absorbance de la boisson initiale (sans unité)', 'La quantité de colorant dans la cuve (en µmol)'] },
         manque: null, solution: { txt: 'c = F × c′, avec c′ = frac(A|ε × l) (en mol/L, puis × 10⁶ pour des µmol/L)', val: c0, u: 'µmol/L' } };
@@ -2021,12 +2004,12 @@ export const ENONCES = [
         e: tok(`${p.e} µm`, 'Épaisseur du film de liquide traversé par le faisceau', p.e * 1e-4, 'cm'),
         res: tok('4 cm⁻¹', 'Résolution du spectromètre (plus petit écart de nombre d’onde distingué)', 4, 'cm⁻¹'),
       };
-      const debut = ['Un spectromètre infrarouge enregistre le spectre d’un film de liquide pur d’épaisseur ', T('e'), '. Une bande d’absorption a son minimum à la longueur d’onde ', T('lam'), ', où la transmittance vaut ', T('T'), ' ; la résolution de l’appareil est ', T('res'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'On veut comparer cette bande aux intervalles d’un tableau de données donnés en cm⁻¹ : quelle grandeur faut-il calculer ?'],
+      const debut = ['Spectre infrarouge d’un film de liquide pur d’épaisseur ', T('e'), ' (résolution ', T('res'), ') : une bande d’absorption a son minimum à ', T('lam'), ', où la transmittance vaut ', T('T'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'On veut la comparer aux intervalles d’un tableau donnés en cm⁻¹ : quelle grandeur faut-il calculer ?'],
         utiles: ['lam'], raisons: { T: 'La transmittance renseigne sur l’intensité de la bande, pas sur sa position.', e: 'L’épaisseur du film règle la profondeur des bandes, pas leur position.', res: 'La résolution est la précision de l’appareil : elle ne sert pas à convertir λ en σ.' },
         cherche: { bonne: 'Le nombre d’onde σ de la bande (en cm⁻¹)', faux: ['La fréquence ν de la bande (en Hz)', 'L’énergie du photon absorbé par la bande (en J)', 'La largeur de la bande à mi-hauteur (en cm⁻¹)'] },
         manque: null, solution: { txt: 'σ = frac(1|λ) (λ converti en cm)', val: 1 / (p.lam * 1e-4), u: 'cm⁻¹' } };
-      return { tokens, derivees: [], texte: [...debut, 'Pour en classer l’intensité (forte, moyenne ou faible, comme dans la colonne du tableau), quelle part du rayonnement la bande absorbe-t-elle à son minimum ?'],
+      return { tokens, derivees: [], texte: [...debut, 'Pour classer son intensité (forte, moyenne, faible), quelle part du rayonnement absorbe-t-elle à son minimum ?'],
         utiles: ['T'], raisons: { lam: 'La position de la bande ne dit rien sur la part de rayonnement absorbée.', e: 'L’épaisseur est déjà « comptée » dans la transmittance mesurée : on n’en a pas besoin pour le pourcentage absorbé.', res: 'La résolution n’intervient pas dans une transmittance.' },
         cherche: { bonne: 'Le pourcentage du rayonnement absorbé (en %)', faux: ['Le nombre d’onde σ du minimum de la bande (en cm⁻¹)', 'La largeur de la bande à mi-hauteur (en cm⁻¹)', 'La concentration de l’échantillon en mol/L'] },
         manque: null, solution: { txt: 'absorbé = 100 % − T', val: 100 - p.T, u: '%' } };
@@ -2463,18 +2446,18 @@ export const ENONCES = [
         pKa: tok(nb(p.pKa, 2), 'pK_A du couple de l’acide', p.pKa, ''),
         prix: tok(`${p.prix} €`, 'Prix de la burette', p.prix, '€'),
       };
-      const debut = ['Un technicien contrôle une solution d’acide monoprotique faible (réaction totale avec les ions HO⁻). Il prélève ', T('VA'), ' d’acide (burette achetée ', T('prix'), ') et le titre par une solution d’hydroxyde de sodium de concentration ', T('CB'), ' ; le pK_A du couple est ', T('pKa'), '. '];
+      const debut = ['Un technicien contrôle un acide faible (réaction totale avec HO⁻). Il en prélève ', T('VA'), ' (burette de ', T('prix'), ') et le titre par de la soude à ', T('CB'), ' ; pK_A du couple : ', T('pKa'), '. '];
       const raisons = { pKa: 'Le pK_A ne sert ni à relier les quantités à l’équivalence ni à calculer V_E ou C_A ; il sert à prévoir le pH.', prix: 'Le prix du matériel n’intervient pas dans le calcul.' };
       if (q === 0) {
         const VEaff = Number(VE.toFixed(1));
         tokens.VE = tok(`${nb(VEaff, 1)} mL`, 'Volume équivalent repéré sur la courbe', VEaff, 'mL');
-        return { tokens, derivees: [], texte: [...debut, 'Le maximum de la dérivée du pH est obtenu pour un volume de soude ', T('VE'), '. Quelle est la concentration de la solution d’acide ?'],
+        return { tokens, derivees: [], texte: [...debut, 'Le maximum de dpH/dV est obtenu pour un volume de soude de ', T('VE'), '. Quelle est la concentration de la solution d’acide ?'],
           utiles: ['CB', 'VA', 'VE'], raisons,
           cherche: { bonne: 'La concentration C_A de l’acide (en mol/L)', faux: ['La quantité de soude versée (en mmol)', 'Le pH à l’équivalence', 'La constante K de la réaction de titrage'] },
           manque: null, solution: { txt: 'C_A × V_A = C_B × V_E, donc C_A = frac(C_B × V_E|V_A)', val: CB * VEaff / p.VA, u: 'mol/L' } };
       }
       tokens.CA = tok(`${nb(p.CA, 3)} mol/L`, 'Concentration annoncée sur l’étiquette', p.CA, 'mol·L⁻¹');
-      return { tokens, derivees: [], texte: [...debut, 'L’étiquette annonce une concentration ', T('CA'), '. Quel volume de soude doit-on verser pour atteindre l’équivalence ?'],
+      return { tokens, derivees: [], texte: [...debut, 'L’étiquette annonce ', T('CA'), '. Quel volume de soude faut-il verser pour atteindre l’équivalence ?'],
         utiles: ['CB', 'VA', 'CA'], raisons,
         cherche: { bonne: 'Le volume équivalent V_E (en mL)', faux: ['Le pH à l’équivalence', 'La quantité d’acide restant à V_E (en mmol)', 'Le volume d’eau à ajouter'] },
         manque: null, solution: { txt: 'V_E = frac(C_A × V_A|C_B)', val: VE, u: 'mL' } };
@@ -2492,7 +2475,7 @@ export const ENONCES = [
         T: tok(`${p.T} °C`, 'Température du laboratoire', p.T, '°C'),
         Ka: tok(nb(p.Ka, 2), 'pK_A du couple de l’acide', p.Ka, ''),
       };
-      const debut = ['Dans un erlenmeyer, ', T('VA'), ' d’une solution d’acide faible de concentration ', T('CA'), ' est titré par une solution d’hydroxyde de sodium de concentration ', T('CB'), '. La température du laboratoire est ', T('T'), ' et le pK_A du couple vaut ', T('Ka'), '. La transformation est totale. '];
+      const debut = ['Dans un erlenmeyer, ', T('VA'), ' d’acide faible à ', T('CA'), ' sont titrés par de la soude à ', T('CB'), '. Le laboratoire est à ', T('T'), ' ; pK_A du couple : ', T('Ka'), '. La transformation est totale. '];
       const raisons = { T: 'La température n’intervient pas dans un bilan de quantités de matière pour une transformation totale.', Ka: 'Le pK_A permet de prévoir le pH, pas de faire le bilan des quantités de matière.' };
       if (q === 0) {
         const VB = Number((VE / 2).toFixed(1));
@@ -4123,7 +4106,7 @@ export const ENONCES = [
       const raisons = { duree: 'La durée d’agitation n’intervient pas dans le calcul du facteur de dilution ni du pH.', prix: 'Le prix du matériel n’intervient pas dans le calcul.' };
       if (q === 0) {
         tokens.pH0 = tok(nb(p.pH0, 2), 'pH de la solution avant dilution', p.pH0, '');
-        return { tokens, derivees: [{ id: 'F', nom: 'Facteur de dilution F', expr: 'F = frac(V₂|V₁)', val: F, u: '' }], texte: [...debut, 'Avant la dilution, le pH de la solution vaut ', T('pH0'), '. Quel est le pH de la solution diluée ?'],
+        return { tokens, derivees: ['facteur de dilution : F = frac(V₂|V₁)'], texte: [...debut, 'Avant la dilution, le pH de la solution vaut ', T('pH0'), '. Quel est le pH de la solution diluée ?'],
           utiles: ['pH0', 'V1', 'V2'], raisons,
           cherche: { bonne: 'Le pH de la solution diluée', faux: ['Le facteur de dilution F', 'La concentration en ions oxonium avant dilution (en mol/L)', 'Le volume d’eau ajouté (en mL)'] },
           manque: null, solution: { txt: 'pH final = pH initial + log F, avec F = frac(V₂|V₁)', val: p.pH0 + Math.log10(F), u: '' } };
@@ -5351,15 +5334,15 @@ export const ENONCES = [
         tokens['v' + el] = tok(`${VAL[el]} électron${VAL[el] > 1 ? 's' : ''} de valence`, `Électrons de valence d’un atome ${de(el)} seul`, VAL[el], ''); });
       if (e.charge !== 0) tokens.q = tok(`${e.charge > 0 ? '+' : '−'}${Math.abs(e.charge)}`, 'Charge de l’espèce, en unités de charge élémentaire', e.charge, '');
       const liste = ids => ids.reduce((a, id, k) => [...a, ...(k === 0 ? [] : [k === ids.length - 1 ? ' et ' : ', ']), T(id)], []);
-      const debut = [`On veut établir le schéma de Lewis de ${lNom(e.nom)} ${e.formule}. Cette espèce contient `, ...liste(els.map(el => 'n' + el)), '. ',
-        ...els.reduce((a2, el, k) => [...a2, `${k === 0 ? 'Un' : ' ; un'} atome ${de(el)} seul possède `, T('v' + el)], []), '. ',
-        ...(e.charge !== 0 ? ['La charge de l’espèce est ', T('q'), '. '] : ['L’espèce est neutre. ']), 'Sa masse molaire est ', T('M'), ' et on la dissout à la concentration ', T('C'), '. '];
+      const debut = [`Schéma de Lewis de ${lNom(e.nom)} ${e.formule} (`, ...liste(els.map(el => 'n' + el)), '). Atome seul : ',
+        ...els.reduce((a2, el, k) => [...a2, `${k === 0 ? '' : ' ; '}${el} : `, T('v' + el)], []), '. ',
+        ...(e.charge !== 0 ? ['Charge : ', T('q'), '. '] : ['Espèce neutre. ']), 'Masse molaire ', T('M'), ', concentration ', T('C'), '. '];
       const utiles = [...els.map(el => 'n' + el), ...els.map(el => 'v' + el), ...(e.charge !== 0 ? ['q'] : [])];
       const raisons = { M: 'La masse molaire sert à passer d’une masse à une quantité de matière : elle n’intervient pas dans le comptage des électrons.', C: 'La concentration de la solution ne change pas le schéma de Lewis d’une entité.' };
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le nombre total d’électrons de valence à répartir dans le schéma ?'], utiles, raisons,
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le nombre total d’électrons de valence à répartir ?'], utiles, raisons,
         cherche: { bonne: 'Le nombre total n_T d’électrons de valence (sans unité)', faux: ['Le nombre de doublets non liants (sans unité)', 'La charge de l’espèce (en e)', 'Le nombre de liaisons du schéma (sans unité)'] },
         manque: null, solution: { txt: 'n_T = somme des électrons de valence des atomes seuls − charge de l’espèce', val: nT, u: '' } };
-      return { tokens, derivees: [{ id: 'nT', nom: 'Nombre total n_T d’électrons de valence', expr: 'n_T = somme des électrons de valence des atomes seuls − charge', val: nT, u: '' }], texte: [...debut, 'Combien de doublets d’électrons faut-il répartir dans le schéma ?'], utiles, raisons,
+      return { tokens, derivees: ['nombre total d’électrons de valence : n_T = somme des électrons de valence des atomes seuls − charge'], texte: [...debut, 'Combien de doublets faut-il répartir dans le schéma ?'], utiles, raisons,
         cherche: { bonne: 'Le nombre n_D de doublets à répartir (sans unité)', faux: ['Le nombre total d’électrons de valence (sans unité)', 'Le nombre de doublets liants seulement (sans unité)', 'La charge de l’espèce (en e)'] },
         manque: null, solution: { txt: 'n_D = frac(n_T|2)', val: nT / 2, u: '' } };
     },
@@ -5379,12 +5362,12 @@ export const ENONCES = [
         Ma: tok(`${nb(mm(p.ac), 1)} g/mol`, `Masse molaire ${dNom(BRN.espece(p.ac).nom)}`, mm(p.ac), 'g/mol'),
         Mb: tok(`${nb(mm(amm.id), 1)} g/mol`, `Masse molaire ${dNom(amm.nom)}`, mm(amm.id), 'g/mol'),
       };
-      const debut = [`On verse `, T('V'), ` d’une solution d’${BRN.espece(p.ac).nom} ${BRN.espece(p.ac).formule} de concentration `, T('C'), ` dans `, T('Vb'), ` d’une solution ${dNom(BRN.espece(p.ba).nom)} ${BRN.espece(p.ba).formule}, en excès, à `, T('th'), `. L’acide cède un ion H⁺ à la base, ce qui forme ${lNom(carbox.nom)} ${carbox.formule} et ${lNom(amm.nom)} ${amm.formule} (équation : 1 mole d’acide donne 1 mole de chaque produit ; la transformation est supposée totale). Masses molaires : `, T('Ma'), ` pour l’acide, `, T('Mb'), ` pour ${lNom(amm.nom)}. `];
+      const debut = ['On verse ', T('V'), ` ${dNom(BRN.espece(p.ac).nom)} ${BRN.espece(p.ac).formule} à `, T('C'), ' dans ', T('Vb'), ` ${dNom(BRN.espece(p.ba).nom)} ${BRN.espece(p.ba).formule}, en excès, à `, T('th'), ` (transformation totale : 1 mol d’acide donne 1 mol ${dNom(carbox.nom)} et 1 mol ${dNom(amm.nom)}). Masses molaires : `, T('Ma'), ' (acide) et ', T('Mb'), ` (${amm.formule}). `];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, `Quelle quantité de matière d’${carbox.nom} se forme ?`], utiles: ['C', 'V'],
         raisons: { Vb: 'La base est en excès : l’acide est le réactif limitant, la quantité formée ne dépend pas du volume de base.', th: 'La température ne change pas la quantité formée quand la transformation est totale pour le réactif limitant.', Ma: 'La masse molaire sert à passer d’une masse à une quantité de matière : on part ici d’une concentration et d’un volume.', Mb: 'La masse molaire de l’ion ammonium servirait à calculer sa masse, pas la quantité d’ion carboxylate.' },
         cherche: { bonne: `La quantité n d’${carbox.nom} formé (en mmol)`, faux: [`La masse d’${carbox.nom} formé (en mg)`, 'La concentration de la solution de base (en mol/L)', 'Le volume de base nécessaire (en mL)'] },
         manque: null, solution: { txt: 'n = C × V (coefficients 1 pour 1 dans l’équation)', val: n, u: 'mmol' } };
-      return { tokens, derivees: [{ id: 'n', nom: `Quantité d’${carbox.nom} formé (= quantité d’acide consommé)`, expr: 'n = C × V', val: n, u: 'mmol' }], texte: [...debut, `Quelle masse d’${amm.nom} se forme ?`], utiles: ['C', 'V', 'Mb'],
+      return { tokens, derivees: ['quantité d’ion carboxylate formé = quantité d’acide consommé : n = C × V'], texte: [...debut, `Quelle masse d’${amm.nom} se forme ?`], utiles: ['C', 'V', 'Mb'],
         raisons: { Vb: 'La base est en excès : le volume de base n’intervient pas dans la quantité formée.', th: 'La température ne change pas la masse formée ici : on la calcule avec la quantité de matière et la masse molaire.', Ma: 'La masse molaire de l’acide ne sert pas : on cherche la masse de l’ion ammonium, pas celle de l’acide.' },
         cherche: { bonne: `La masse m d’${amm.nom} formé (en mg)`, faux: [`La quantité d’${amm.nom} formé (en mmol)`, 'La masse d’acide consommé (en mg)', 'La concentration finale en ions (en mol/L)'] },
         manque: null, solution: { txt: 'm = n × M, avec n = C × V (1 mole d’acide donne 1 mole d’ion)', val: m, u: 'mg' } };
@@ -5603,7 +5586,7 @@ export const ENONCES = [
         c0: tok(`${nb(p.c0, 3)} mol/L`, 'Concentration initiale du réactif, la même dans les deux expériences', p.c0, 'mol/L'),
         V: tok(`${p.V} mL`, 'Volume du mélange, le même dans les deux expériences', p.V, 'mL'),
       };
-      const debut = ['On suit la même transformation lente, sans catalyseur, dans deux expériences qui ne diffèrent que par la température : A à ', T('T1'), ' et B à ', T('T2'), '. Le mélange initial est le même (', T('c0'), ', ', T('V'), '). Les courbes donnent les temps de demi-réaction ', T('t1'), ' pour A et ', T('t2'), ' pour B. '];
+      const debut = ['Même transformation lente, sans catalyseur : expérience A à ', T('T1'), ', expérience B à ', T('T2'), ', avec le même mélange initial (', T('c0'), ', ', T('V'), '). Temps de demi-réaction : ', T('t1'), ' pour A, ', T('t2'), ' pour B. '];
       const raisons = { T1: 'La température sert à comparer les conditions, pas à calculer une durée ou un rapport de durées.', T2: 'La température sert à comparer les conditions, pas à calculer une durée ou un rapport de durées.', c0: 'La concentration initiale est identique dans les deux expériences : elle n’intervient pas dans la comparaison des temps de demi-réaction.', V: 'Le volume du mélange est le même dans les deux expériences et ne sert pas ici.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De quel facteur l’expérience B est-elle plus rapide que l’expérience A ?'],
         utiles: ['t1', 't2'], raisons,
@@ -5627,7 +5610,7 @@ export const ENONCES = [
         nA: tok(`${nb(p.nFe, 3)} mmol`, 'Quantité de l’espèce ajoutée, avant la transformation', p.nFe, 'mmol'),
         nB: tok(`${nb(p.nFe, 3)} mmol`, 'Quantité de l’espèce ajoutée, après la transformation (dosage)', p.nFe, 'mmol'),
       };
-      const debut = ['On réalise deux fois la même transformation, à la même température : sans, puis avec l’ajout d’une espèce qui n’apparaît pas dans l’équation de la réaction. Le produit formé atteint la même quantité finale dans les deux cas (', T('nI1'), ' sans l’ajout, ', T('nI2'), ' avec). Les temps de demi-réaction sont ', T('ts'), ' sans l’ajout et ', T('ta'), ' avec. L’espèce ajoutée vaut ', T('nA'), ' avant la transformation et ', T('nB'), ' après, d’après un dosage. '];
+      const debut = ['Même transformation, sans puis avec l’ajout d’une espèce absente de l’équation. Produit final : ', T('nI1'), ' sans, ', T('nI2'), ' avec. Temps de demi-réaction : ', T('ts'), ' sans, ', T('ta'), ' avec. Espèce ajoutée : ', T('nA'), ' avant, ', T('nB'), ' après (dosage). '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De quel facteur l’ajout accélère-t-il la transformation ?'],
         utiles: ['ts', 'ta'], raisons: { nI1: 'La quantité finale de produit est la même avec et sans l’ajout : elle ne mesure pas la rapidité.', nI2: 'La quantité finale de produit est la même avec et sans l’ajout : elle ne mesure pas la rapidité.', nA: 'La quantité de l’espèce ajoutée ne renseigne pas sur la rapidité de la transformation.', nB: 'La quantité de l’espèce ajoutée ne renseigne pas sur la rapidité de la transformation.' },
         cherche: { bonne: 'Le rapport t½(sans) divisé par t½(avec) (sans unité)', faux: ['La différence des quantités finales de produit (en mmol)', 'La quantité de l’espèce consommée (en mmol)', 'La durée totale de la transformation avec l’ajout (en min)'] },
@@ -6092,4 +6075,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur', 'Schéma de Lewis des molécules et des ions', 'Géométrie et polarité des entités', 'Combustions : énergie de réaction et énergies de liaison', 'Dissolution d’un solide ionique : équation et concentration des ions', 'Cohésion et solubilité', 'Extraire une espèce : quel solvant ?', 'Distiller : le principe de la distillation simple', 'Recristalliser un solide', 'La CCM et la pureté d’un produit', 'Température de fusion et pureté', 'Rendement d’une synthèse : du produit brut au produit purifié', 'Capteur : caractéristique et sensibilité', 'Conditionner et numériser un signal', 'Étalonner un capteur ou une chaîne de mesure', 'Chaîne de mesure en tout ou rien et régulation', 'Mesurer et évaluer l’incertitude', 'Chimie verte : économie d’atomes et choix d’un procédé', 'Que faire d’un déchet ?', 'Quel procédé choisir ?', 'Quel type de réaction, et où ça réagit ?', 'Réactivité des alcools', 'Hydrogène labile et acidité', 'Lire une étiquette CLP', 'La fiche de données de sécurité', 'Analyser les consignes de sécurité d’un protocole']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur', 'Schéma de Lewis des molécules et des ions', 'Géométrie et polarité des entités', 'Combustions : énergie de réaction et énergies de liaison', 'Dissolution d’un solide ionique : équation et concentration des ions', 'Cohésion et solubilité', 'Extraire une espèce : quel solvant ?', 'Distiller : le principe de la distillation simple', 'Recristalliser un solide', 'La CCM et la pureté d’un produit', 'Température de fusion et pureté', 'Rendement d’une synthèse : du produit brut au produit purifié', 'Capteur : caractéristique et sensibilité', 'Conditionner et numériser un signal', 'Étalonner un capteur ou une chaîne de mesure', 'Chaîne de mesure en tout ou rien et régulation', 'Mesurer et évaluer l’incertitude', 'Chimie verte : économie d’atomes et choix d’un procédé', 'Que faire d’un déchet ?', 'Quel procédé choisir ?', 'Quel type de réaction, et où ça réagit ?', 'Réactivité des alcools', 'Hydrogène labile et acidité', 'Lire une étiquette CLP', 'La fiche de données de sécurité', 'Analyser les consignes de sécurité d’un protocole', 'Titrage pH-métrique', 'pH et concentration en ions oxonium', 'Conductimétrie : conductivité et titrage', 'Conductimétrie : étalonnage et conductance', 'Spectroscopie UV-visible et loi de Beer-Lambert', 'Spectroscopie infrarouge : données tabulées', 'Transferts de H⁺ : acides carboxyliques, amines et leurs formes conjuguées', 'Cinétique : vitesse volumique et ordre 1', 'Radioactivité : décroissance et demi-vie', 'Radioactivité : diagramme (N, Z) et équations de désintégration', 'Mécanismes réactionnels et flèches courbes', 'Facteurs cinétiques, catalyse et choix d’un capteur']);
