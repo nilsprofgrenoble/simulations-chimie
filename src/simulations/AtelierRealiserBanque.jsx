@@ -1051,7 +1051,7 @@ function genQuantiteMatiere1G() {
     pieges: [[100 * ma6 / (ma6 + mb6), 'C’est la part en masse : le nombre de molécules est proportionnel à la quantité de matière n = frac(m|M), pas à la masse.'], [100 * na6 / nb6, 'Vous avez comparé n(eau) à n(' + e6.nom + ') : il faut la part de l’eau dans le total, frac(n(eau)|n(eau) + n(' + e6.nom + ')).'], [100 * na6 / (na6 + nb6) / 100, 'Le résultat est demandé en pourcentage : multipliez la fraction par 100.']],
     expl: <>n(eau) = <Frac haut={<>{nb(ma6, 3)}</>} bas={<>{nb(Me6, 3)}</>} /> = {nb(na6, 3)}{NB}mol ; n({e6.nom}) = <Frac haut={<>{nb(mb6, 3)}</>} bas={<>{nb(M6, 3)}</>} /> = {nb(nb6, 3)}{NB}mol ; part de l’eau = <Frac haut={<>{nb(na6, 3)}</>} bas={<>{nb(na6, 3)} + {nb(nb6, 3)}</>} /> = <b>{avecU(x6, '%', 3)}</b>.</> };
   [q1, q2, q3, q4, q5, q6].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Quantité de matière : masse molaire d’une espèce, puis n à partir d’une masse, du volume d’un gaz (volume molaire) ou du volume d’un liquide (masse volumique), puis composition d’un mélange.', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Au laboratoire, avant de réaliser une transformation chimique, il faut savoir combien de matière on engage. Vous calculez la masse molaire d’une espèce, puis la quantité de matière à partir d’une masse pesée, du volume d’un gaz ou du volume d’un liquide, et enfin la composition d’un mélange.', questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['M = somme des masses molaires atomiques, chacune multipliée par son indice ; n = frac(m|M) (m en g, M en g/mol).', 'Gaz : n = frac(V|V_m), avec V_m (en L/mol) donné pour une température et une pression ; liquide : n = frac(ρ·V|M).', 'Mélange : un calcul de n par constituant ; la part en nombre de molécules se compare avec n, pas avec la masse.', 'Convertir avant de calculer : mg → g, mL → L.'] };
 }
 
@@ -1159,7 +1159,7 @@ function genRedox1G() {
     pieges: garde(nP, [[nO4, 'Tu as supposé autant de produit que d’oxydant consommé : le rapport des quantités est celui des coefficients de l’équation.'], [nO4 * cO4 / cP, 'Le rapport est inversé : n(produit) = n(oxydant) × frac(coefficient du produit|coefficient de l’oxydant).'], [nO4 * cP, 'Il faut aussi diviser par le coefficient de l’oxydant : frac(n(produit)|c(produit)) = frac(n(oxydant)|c(oxydant)).']]),
     expl: <>Équation : {RX.equationTxt(r4, false)}. n({RX.texte(idP)}) = <Frac haut={<>n({RX.texte(ox4)}) × {cP}</>} bas={<>{cO4}</>} /> = <Frac haut={<>{nb(nO4, 2)} × {cP}</>} bas={<>{cO4}</>} /> = <b>{avecU(nP, 'mmol', 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Oxydo-réduction : électrons échangés, coefficients de l’équation de réaction, et quantités de réactifs et de produits reliées par les coefficients.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, une lame de métal plongée dans une solution d’ions métalliques se recouvre d’un dépôt. Pour prévoir la transformation, vous comptez les électrons échangés, vous déterminez les coefficients de l’équation de réaction, puis vous reliez les quantités de réactifs et de produits grâce à ces coefficients.', questions: [q1, q2, q3, q4],
     retenir: ['Électrons échangés : plus petit multiple commun des nombres d’électrons des deux demi-équations ; ils disparaissent de l’équation de réaction.', 'Coefficient d’une espèce dans l’équation = multiplicateur de sa demi-équation × son coefficient dans cette demi-équation (après simplification).', 'Les quantités consommées ou formées sont dans le rapport des coefficients de l’équation : frac(n(A)|coefficient(A)) = frac(n(B)|coefficient(B)).'] };
 }
 
@@ -1188,7 +1188,7 @@ function genSavon1G() {
     pieges: [[a4.M / m4, 'Le rapport est inversé : n = frac(m|M).'], [m4 * a4.M, 'On divise la masse par la masse molaire, on ne la multiplie pas : n = frac(m|M).'], [m4 / a4.Manion, 'Tu as pris la masse molaire de l’ion seul : le savon est un sel de sodium, M = ' + nb(a4.M, 3) + ' g/mol.']],
     expl: <>n = {avecIndices('frac(m|M)')} = <Frac haut={<>{nb(m4, 3)}</>} bas={<>{nb(a4.M, 3)}</>} /> = <b>{avecU(nq, 'mol', 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && Math.abs(x - q.vrai) > Math.max(q.tolRel * 1.5, 0.02) * Math.abs(q.vrai)); });
-  return { intro: 'Savons : atomes de l’ion carboxylate, masse molaire du sel de sodium et quantité de matière de savon.', questions: [q1, q2, q3, q4],
+  return { intro: 'Vous fabriquez du savon et vous voulez en maîtriser la composition. Vous dénombrez les atomes de l’ion carboxylate, vous calculez la masse molaire du sel de sodium, puis la quantité de matière de savon contenue dans un pain.', questions: [q1, q2, q3, q4],
     retenir: ['Ion carboxylate CH₃–(CH₂)ₙ–COO⁻ : n + 2 atomes de carbone et 2n + 3 atomes d’hydrogène.', 'Masse molaire du savon (sel de sodium) : on additionne les masses molaires atomiques de tous les atomes, ion Na⁺ compris.', 'Quantité de matière : n = frac(m|M) (m en g, M en g/mol).'] };
 }
 
@@ -1222,7 +1222,7 @@ function genSynthese1G() {
     pieges: [[mTh / mExp * 100, 'Le rapport est inversé : c’est la masse obtenue divisée par la masse théorique (un rendement ne dépasse pas 100 %).'], [R / 100, 'Ce résultat est un rapport : le rendement est demandé en pourcentage (× 100).'], [(mTh - mExp) / mTh * 100, 'Ce résultat est la perte, pas le rendement : R = frac(m obtenue|m théorique).']],
     expl: <>R = <Frac haut={<>m<sub>exp</sub></>} bas={<>m<sub>th</sub></>} /> = <Frac haut={<>{nb(mExp, 3)}</>} bas={<>{nb(mTh, 3)}</>} /> = {nb(R / 100, 3)} soit <b>{avecU(R, '%', 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && Math.abs(x - q.vrai) > Math.max(q.tolRel * 1.5, 0.02) * Math.abs(q.vrai)); });
-  return { intro: 'Synthèse de l’aspirine : quantités de matière des réactifs, réactif limitant, masse théorique et rendement.', questions: [q1, q2, q3, q4],
+  return { intro: 'Vous synthétisez de l’aspirine au laboratoire et vous voulez savoir si la synthèse a bien fonctionné. Vous calculez les quantités de matière de réactifs introduites, vous identifiez le réactif limitant, puis la masse maximale d’aspirine et le rendement.', questions: [q1, q2, q3, q4],
     retenir: ['n = frac(m|M) pour un solide ; pour un liquide mesuré en volume, m = ρ × V puis n = frac(m|M).', 'Avec des coefficients égaux à 1, le réactif limitant est celui de plus petite quantité de matière : il fixe la quantité maximale de produit.', 'Rendement = frac(masse obtenue|masse théorique) (× 100 pour des %) ; il ne peut pas dépasser 100 %.'] };
 }
 
@@ -1435,7 +1435,7 @@ function genConcentration1G() {
     pieges: [[d6.c0 * d6.V1 / d6.V0, 'Le rapport est inversé : la fille est moins concentrée que la mère, c_fille = frac(c_mère × V_mère|V_fille).'], [d6.c0 * d6.V0 / 1000, 'Il manque la division par le volume de la fiole : c = frac(n|V_fille).'], [d6.V1 / d6.V0, 'C’est le facteur de dilution F (sans unité) : il faut ensuite diviser c_mère par F.']],
     expl: <>F = {avecIndices('frac(V_fille|V_mère)')} = <Frac haut={<>{d6.V1}</>} bas={<>{d6.V0}</>} /> = {nb(d6.F, 3)} ; c<sub>fille</sub> = {avecIndices('frac(c_mère|F)')} = <Frac haut={<>{nb(d6.c0, 3)}</>} bas={<>{nb(d6.F, 3)}</>} /> = <b>{avecU(d6.c1, 'mol/L', 3)}</b>.</> };
   [q1, q2, q3, q4, q5, q6].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Concentration en quantité de matière : concentration d’une solution préparée par dissolution, masse à peser, quantité de soluté dans un prélèvement, lien avec la concentration en masse, volume de solution mère et concentration de la fille dans une dilution.', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Au laboratoire, vous préparez les solutions d’un TP de chimie. Vous dissolvez un solide dans une fiole jaugée, vous prélevez une partie de la solution à la pipette, puis vous préparez une solution fille par dilution. À chaque étape, vous calculez la grandeur dont la préparation a besoin.', questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['c = frac(n|V) (V en litres) et n = c × V ; C_m = c × M (g/L) ; dissolution : m = c × V × M.', 'Dilution : la quantité de soluté se conserve, c_mère × V_mère = c_fille × V_fille ; F = frac(c_mère|c_fille) = frac(V_fille|V_mère) (F > 1, sans unité).', 'Volume précis : fiole jaugée pour le volume final, pipette jaugée pour le prélèvement ; on complète jusqu’au trait de jauge.'] };
 }
 
@@ -8311,7 +8311,7 @@ function genTitrageDirect() {
     pieges: [[cA * 253.8, 'C’est la masse dans 1 L : prenez 100 mL.'], [cA * 0.1, 'C’est la quantité de matière : multipliez par M pour obtenir la masse.']],
     expl: <>m = c<sub>A</sub> × V × M = {nb(cA, 3)} × 0,100 × 253,8 = <b>{avecU(m, 'g', 3)}</b>.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'Titrage direct du diiode du Lugol par le thiosulfate : quantité versée, concentration, masse.', questions: [q1, q2, q3],
+  return { intro: 'Vous dosez le diiode d’une solution de Lugol avec une solution de thiosulfate de concentration connue. À l’équivalence, vous calculez la quantité de thiosulfate versée, puis la concentration en diiode et la masse de diiode dans la solution.', questions: [q1, q2, q3],
     retenir: ['À l’équivalence, les réactifs sont dans les proportions de l’équation : n(I₂)/1 = n(S₂O₃²⁻)/2.', 'n = c × V, avec V en litres.', 'La concentration cherchée se déduit de n(I₂) et du volume dosé V_A.'] };
 }
 

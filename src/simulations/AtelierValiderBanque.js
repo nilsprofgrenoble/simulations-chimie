@@ -2020,7 +2020,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'syn-val-rendement', domaine: 'Synthèse et rendement', niveau: 2, titre: 'Rendement d’une synthèse de chalcone', plausible: false,
     enonce: 'On forme théoriquement 6,30 g de chalcone ; l’élève en obtient 5,46 g après séchage. Il écrit R = frac(m_th|m_exp) = frac(6,30|5,46) = 1,15, soit un rendement de 115 %.',
-    reperes: [['Rendement', 'R = frac(m obtenue|m théorique)'], ['Valeur maximale', 'R ≤ 100 % (on ne peut pas obtenir plus que prévu)'], ['Pertes usuelles', 'lavage, filtration, transferts : R < 100 %']],
+    reperes: [['Rendements courants', 'de 50 % à 90 % environ pour une synthèse au lycée'], ['Pertes usuelles', 'lavage, filtration, transferts']],
+    estimation: { q: 'On pensait former au plus 6,30 g de chalcone et l’élève en a obtenu 5,46 g. Quel rendement attend-on, à peu près ?', aide: 'Comparez la masse obtenue à la masse maximale possible.', conclusion: 'On a obtenu un peu moins que le maximum : un rendement de l’ordre de 90 %. Le résultat annoncé (115 %) n’est pas plausible.', options: [
+      V('de l’ordre de 90 % : un peu moins que le maximum possible', '5,46 g est un peu moins que 6,30 g : on a obtenu environ neuf dixièmes de la masse maximale.'),
+      F('plus de 100 % : on a obtenu plus que prévu', 'Plus de 100 % voudrait dire avoir obtenu plus de produit que le réactif limitant n’en permet : ici on a obtenu moins que le maximum.'),
+      F('de l’ordre de 50 % : la moitié du maximum', '5,46 g est bien plus que la moitié de 6,30 g (3,15 g).'),
+    ] },
     ver: 'Un rendement ne peut pas dépasser 100 % : on ne fabrique pas plus de produit que la quantité de réactif limitant le permet. L’élève a inversé le rapport : R = frac(m_exp|m_th) = frac(5,46|6,30) = 0,87 soit 87 %.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -2030,7 +2035,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'syn-val-rendement-ok', domaine: 'Synthèse et rendement', niveau: 2, titre: 'Rendement d’une synthèse de chalcone, calcul correct', plausible: true,
     enonce: 'On forme théoriquement 6,30 g de chalcone ; l’élève en obtient 5,46 g après séchage. Il écrit R = frac(m_exp|m_th) = frac(5,46|6,30) = 0,87, soit un rendement de 87 %.',
-    reperes: [['Rendement', 'R = frac(m obtenue|m théorique)'], ['Valeur maximale', 'R ≤ 100 % (on ne peut pas obtenir plus que prévu)'], ['Pertes usuelles', 'lavage, filtration, transferts : R < 100 %']],
+    reperes: [['Rendements courants', 'de 50 % à 90 % environ pour une synthèse au lycée'], ['Pertes usuelles', 'lavage, filtration, transferts']],
+    estimation: { q: 'On pensait former au plus 6,30 g de chalcone et l’élève en a obtenu 5,46 g. Quel rendement attend-on, à peu près ?', aide: 'Comparez la masse obtenue à la masse maximale possible.', conclusion: 'Un peu moins que le maximum : de l’ordre de 90 %, comme la valeur annoncée (87 %). Elle est plausible.', options: [
+      V('de l’ordre de 90 % : un peu moins que le maximum possible', '5,46 g est un peu moins que 6,30 g : environ neuf dixièmes de la masse maximale.'),
+      F('plus de 100 % : on a obtenu plus que prévu', 'On ne peut pas obtenir plus de produit que le réactif limitant n’en permet : 100 % est un maximum.'),
+      F('de l’ordre de 50 % : la moitié du maximum', '5,46 g est bien plus que la moitié de 6,30 g (3,15 g).'),
+    ] },
     ver: 'Le calcul est correct : frac(5,46|6,30) = 0,867, soit 87 %. Le résultat est inférieur à 100 % et d’un ordre de grandeur courant après filtration, lavage et séchage.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -2040,7 +2050,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ccm-val-rf', domaine: 'Synthèse et rendement', niveau: 2, titre: 'Rf d’une tache de CCM', plausible: false,
     enonce: 'Sur une plaque, le front est à 5,0 cm de la ligne de dépôt et une tache à 2,0 cm. Un élève écrit Rf = frac(D|d) = frac(5,0|2,0) = 2,5.',
-    reperes: [['Rf', 'rapport de deux distances mesurées depuis la ligne de dépôt, sans unité'], ['Position d’une tache', 'toujours entre la ligne de dépôt et le front de l’éluant']],
+    reperes: [['Plaque de CCM', 'hauteur usuelle de 6 à 8 cm']],
+    estimation: { q: 'Le front de l’éluant est à 5,0 cm de la ligne de dépôt et la tache à 2,0 cm. Quelle valeur attend-on, à peu près, pour le rapport frontal Rf ?', aide: 'La tache est-elle plus ou moins haute que le front ?', conclusion: 'La tache est plus basse que le front : Rf est de l’ordre de 0,4, inférieur à 1. La valeur annoncée (2,5) n’est pas plausible.', options: [
+      V('de l’ordre de 0,4 : la tache a fait un peu moins de la moitié du chemin du front', '2,0 cm sur 5,0 cm : la tache est à environ quatre dixièmes du trajet du front.'),
+      F('de l’ordre de 2,5 : la tache a fait plus de chemin que le front', 'Une tache ne dépasse pas le front de l’éluant : un Rf supérieur à 1 est impossible.'),
+      F('de l’ordre de 2 : la distance parcourue par la tache, en cm', 'Rf est un rapport de deux distances, sans unité : ce n’est pas la distance parcourue par la tache.'),
+    ] },
     ver: 'Un Rf ne peut pas dépasser 1 : une tache ne peut pas aller plus loin que le front de l’éluant. L’élève a inversé le rapport : Rf = frac(d|D) = frac(2,0|5,0) = 0,40.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -2050,7 +2065,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ext-val-densite', domaine: 'Extraction liquide-liquide', niveau: 2, titre: 'Densité d’un solvant', plausible: false,
     enonce: 'Un élève pèse 20,0 mL de cyclohexane : 15,6 g. Il calcule d = frac(20,0|15,6) = 1,28 et conclut que le cyclohexane est en dessous de l’eau.',
-    reperes: [['Cyclohexane', 'liquide léger, il flotte sur l’eau'], ['Densité', 'd = frac(ρ|ρ)(eau), ρ = frac(m|V)'], ['ρ(eau)', '1,00 g/mL']],
+    reperes: [['Dichlorométhane', 'densité de 1,33 : il coule dans l’eau'], ['Huile de cuisine', 'densité d’environ 0,92 : elle flotte sur l’eau']],
+    estimation: { q: 'Un volume de 20,0 mL d’eau pèse 20,0 g. Pour 20,0 mL de cyclohexane qui pèsent 15,6 g, quelle densité attend-on, à peu près ?', aide: 'Comparez les 15,6 g du cyclohexane aux 20,0 g de la même quantité d’eau.', conclusion: 'Le cyclohexane pèse moins que l’eau pour le même volume : sa densité est inférieure à 1, de l’ordre de 0,8. La valeur annoncée (1,28) n’est pas plausible.', options: [
+      V('inférieure à 1, de l’ordre de 0,8', 'Le même volume pèse moins que l’eau (15,6 g contre 20,0 g) : le cyclohexane est moins dense et flotte sur l’eau.'),
+      F('supérieure à 1, de l’ordre de 1,3', 'Cela voudrait dire que 20,0 mL pèsent plus de 20,0 g, ce qui n’est pas le cas ici (15,6 g).'),
+      F('de l’ordre de 15,6, soit la valeur de la masse', 'La densité est un rapport entre deux masses volumiques : ce n’est pas la masse mesurée.'),
+    ] },
     ver: 'Le cyclohexane flotte sur l’eau : sa densité est inférieure à 1. L’élève a divisé V par m. Il faut ρ = frac(m|V) = frac(15,6|20,0) = 0,78 g/mL, donc d = 0,78.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4272,7 +4292,12 @@ export const PLAUSIBLES = [
 
   P({ id: 'mol1g-qte-val-mg', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 1, titre: 'Quantité de matière de calcaire dans 250 mg', plausible: false,
     enonce: 'Un élève veut connaître la quantité de matière de carbonate de calcium CaCO₃ (M = 100,1 g/mol) dans un échantillon de 250 mg. Il calcule n = frac(250|100,1) = 2,5 et annonce : « l’échantillon contient 2,5 mol de carbonate de calcium ».',
-    reperes: [['Une mole de CaCO₃', 'masse d’environ 100 g'], ['Conversion', '1 g = 1000 mg'], ['Relation', 'n = frac(m|M) avec m en g et M en g/mol']],
+    reperes: [['Un morceau de sucre', 'environ 5 g'], ['Un comprimé de paracétamol', 'environ 500 mg de principe actif']],
+    estimation: { q: 'Une mole de carbonate de calcium pèse environ 100 g. Pour un échantillon de 250 mg, quelle quantité de matière attend-on, à peu près ?', aide: 'Comparez 250 mg à la masse d’une mole.', conclusion: 'Le résultat annoncé (2,5 mol) est mille fois trop grand : il correspondrait à 250 g de calcaire. Il n’est pas plausible.', options: [
+      V('de l’ordre de 2,5 × 10⁻³ mol (quelques millimoles)', '250 mg, c’est 0,25 g : mille fois moins qu’une mole (100 g), soit environ 0,0025 mol.'),
+      F('de l’ordre de 2,5 mol', 'Ce serait 250 g de calcaire, mille fois plus que l’échantillon.'),
+      F('de l’ordre de 0,25 mol', 'Cela représente 25 g de calcaire, cent fois plus que 250 mg.'),
+    ] },
     ver: 'Une mole de CaCO₃ a une masse d’environ 100 g, alors que l’échantillon a une masse de 0,250 g seulement : il contient bien moins d’une mole. L’élève a divisé 250 mg par M sans convertir en grammes ; n = frac(0,250|100,1) = 2,50 × 10⁻³ mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4282,7 +4307,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-gaz', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 1, titre: 'Quantité de matière de dioxygène dans 600 mL', plausible: false,
     enonce: 'Un flacon de 600 mL contient du dioxygène à 20 °C et 1013 hPa, où le volume molaire vaut 24,0 L/mol. Un élève calcule n = frac(V|V_m) = frac(600|24,0) = 25 et annonce : « le flacon contient 25 mol de dioxygène ».',
-    reperes: [['Volume molaire', '24,0 L/mol : une mole de gaz occupe environ 24 L'], ['Conversion', '1 L = 1000 mL'], ['Relation', 'n = frac(V|V_m) avec V et V_m dans la même unité de volume']],
+    reperes: [['Un ballon de baudruche gonflé', 'environ 3 L'], ['Une bouteille d’eau', '1,5 L']],
+    estimation: { q: 'À 20 °C, une mole de gaz occupe environ 24 L. Dans un flacon de seulement 600 mL, quelle quantité de dioxygène attend-on, à peu près ?', aide: 'Comparez le volume du flacon au volume occupé par une mole.', conclusion: 'Le résultat annoncé (25 mol) est mille fois trop grand : 25 mol de gaz occuperaient 600 L. Il n’est pas plausible.', options: [
+      V('de l’ordre de 0,025 mol (quelques centièmes de mole)', 'Le flacon (0,6 L) est environ quarante fois plus petit que le volume d’une mole (24 L) : environ 0,025 mol.'),
+      F('de l’ordre de 25 mol', '25 mol occuperaient 600 L, mille fois le volume du flacon.'),
+      F('de l’ordre de 1 mol', 'Une mole occupe 24 L : un flacon de 0,6 L en contient bien moins.'),
+    ] },
     ver: 'Une mole de gaz occupe environ 24 L : un flacon de 0,6 L ne peut en contenir que quelques centièmes de mole. L’élève a divisé 600 mL par 24,0 L/mol sans convertir ; n = frac(0,600|24,0) = 0,0250 mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4292,7 +4322,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-masse', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 2, titre: 'Masse de sel pour 0,10 mol de chlorure de sodium', plausible: false,
     enonce: 'On veut 0,10 mol de chlorure de sodium NaCl (M = 58,5 g/mol). Un élève calcule m = frac(n|M) = frac(0,10|58,5) = 0,0017 et annonce : « il faut peser 0,0017 g de sel ».',
-    reperes: [['Une mole de NaCl', 'masse de 58,5 g'], ['0,10 mol', 'c’est le dixième d’une mole'], ['Relation', 'm = n × M, en g avec M en g/mol']],
+    reperes: [['Une cuillère à café rase de sel', 'environ 5 g'], ['Un paquet de sel de cuisine', '1 kg']],
+    estimation: { q: 'Une mole de sel de table pèse environ 58 g. Pour 0,10 mol, quelle masse attend-on, à peu près ?', aide: '0,10 mol est une fraction d’une mole : laquelle ?', conclusion: 'Le résultat annoncé (0,0017 g) est mille fois plus petit que la masse attendue : il n’est pas plausible.', options: [
+      V('de l’ordre de 6 g (une cuillère à café)', '0,10 mol est le dixième d’une mole : un dixième de 58 g, soit environ 6 g.'),
+      F('de l’ordre de 0,002 g (quelques milligrammes)', 'Ce serait une poussière de sel : bien trop peu pour un dixième de mole.'),
+      F('de l’ordre de 600 g', 'Ce serait dix moles, soit dix fois plus qu’une mole entière.'),
+    ] },
     ver: '0,10 mol est le dixième d’une mole : il faut environ 5,9 g de sel, et non quelques milligrammes. L’élève a divisé n par M au lieu de les multiplier ; m = n × M = 0,10 × 58,5 = 5,9 g.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4302,7 +4337,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-eau', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 2, titre: 'Nombre de molécules dans 18 g d’eau', plausible: true,
     enonce: 'Un élève pèse 18,0 g d’eau (M = 18,0 g/mol) et annonce : « cet échantillon contient 1,00 mol d’eau, soit 6,02 × 10²³ molécules ».',
-    reperes: [['Relation', 'n = frac(m|M)'], ['Constante d’Avogadro', 'N_A = 6,02 × 10²³ mol⁻¹'], ['Une mole', 'contient N_A entités']],
+    reperes: [['Une gorgée d’eau', 'environ 20 g'], ['Constante d’Avogadro', '6,02 × 10²³ entités par mole']],
+    estimation: { q: 'Une mole d’eau pèse 18 g. Dans 18,0 g d’eau, combien de molécules attend-on, à peu près ?', aide: 'Combien de moles représente cette masse ?', conclusion: 'Une mole, soit environ 6 × 10²³ molécules : la valeur annoncée est plausible.', options: [
+      V('de l’ordre de 6 × 10²³ (une mole)', '18,0 g d’eau est la masse d’une mole : on attend N_A molécules, soit environ 6 × 10²³.'),
+      F('de l’ordre de 10²⁵ (dix-huit moles)', 'Dix-huit moles d’eau pèseraient plus de 300 g : trop pour 18,0 g.'),
+      F('de l’ordre de 6 × 10²² (un dixième de mole)', 'Un dixième de mole d’eau ne pèse que 1,8 g : trop peu pour 18,0 g.'),
+    ] },
     ver: 'n = frac(18,0|18,0) = 1,00 mol : l’échantillon est exactement une mole d’eau, donc 6,02 × 10²³ molécules. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4313,7 +4353,12 @@ export const PLAUSIBLES = [
 
   P({ id: 'mol1g-conc-val-ml', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 1, titre: 'Quantité de glucose dans 50 mL de solution', plausible: false,
     enonce: 'Une solution de glucose a pour concentration 0,10 mol/L. Un élève veut connaître la quantité de matière de glucose dans 50 mL de cette solution. Il calcule n = c × V = 0,10 × 50 = 5,0 et annonce : « le prélèvement contient 5,0 mol de glucose ».',
-    reperes: [['Concentration', '0,10 mol/L : 0,10 mol dans chaque litre'], ['50 mL', 'c’est un vingtième de litre'], ['Relation', 'n = c × V avec V en litres']],
+    reperes: [['Une cuillère à soupe', 'environ 15 mL'], ['Une bouteille d’eau', 'environ 1,5 L']],
+    estimation: { q: 'Une solution de glucose contient 0,10 mol dans chaque litre. Dans seulement 50 mL de cette solution, quelle quantité de glucose attend-on, à peu près ?', aide: 'Comparez 50 mL avec le litre entier.', conclusion: 'Le résultat annoncé (5,0 mol) est cinquante fois plus grand que la quantité contenue dans un litre entier : il n’est pas plausible.', options: [
+      V('de l’ordre de 5 × 10⁻³ mol (quelques millimoles)', '50 mL, c’est un vingtième de litre : on attend un vingtième de 0,10 mol, soit environ 0,005 mol.'),
+      F('de l’ordre de 5 mol', 'Ce serait cinquante fois la quantité d’un litre entier (0,10 mol), alors qu’on ne prélève que 50 mL.'),
+      F('de l’ordre de 0,5 mol', 'Ce serait cinq fois la quantité d’un litre entier (0,10 mol) : un prélèvement de 50 mL ne peut pas contenir plus que le litre.'),
+    ] },
     ver: 'Un litre de solution contient seulement 0,10 mol de glucose : 50 mL, soit un vingtième de litre, en contiennent bien moins, et certainement pas 5,0 mol. L’élève a multiplié par 50 sans convertir les mL en litres ; n = 0,10 × 0,050 = 5,0 × 10⁻³ mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4323,7 +4368,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-sel', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 1, titre: 'Concentration d’une solution de sel dans une fiole de 100 mL', plausible: true,
     enonce: 'Un élève dissout 5,85 g de chlorure de sodium (M = 58,5 g/mol) dans une fiole jaugée de 100,0 mL, qu’il complète jusqu’au trait de jauge. Il annonce : « la concentration de la solution est 1,00 mol/L ».',
-    reperes: [['Quantité de soluté', 'n = frac(m|M)'], ['Volume', '100,0 mL = 0,1000 L'], ['Concentration', 'c = frac(n|V)']],
+    reperes: [['Eau de mer', 'environ 35 g de sel par litre'], ['Sel de table dans l’eau', 'il se dissout jusqu’à environ 360 g par litre']],
+    estimation: { q: 'Pour 5,85 g de chlorure de sodium dans 100,0 mL de solution, quelle concentration attend-on, à peu près ?', aide: 'Combien de moles représente 5,85 g, sachant qu’une mole pèse 58,5 g ? Dans quel volume ?', conclusion: 'Un dixième de mole dans un dixième de litre : de l’ordre de 1 mol/L, comme la valeur annoncée. Elle est plausible.', options: [
+      V('de l’ordre de 1 mol/L', '5,85 g est un dixième de mole (58,5 g) ; un dixième de mole dans un dixième de litre fait environ 1 mol/L.'),
+      F('de l’ordre de 0,1 mol/L', '0,1 mol est la quantité de matière, pas la concentration : il faut la rapporter au volume de 0,1 L.'),
+      F('de l’ordre de 10 mol/L', 'Cela demanderait une mole entière (58,5 g) dans 0,1 L : il y a dix fois moins de sel ici.'),
+    ] },
     ver: 'n = frac(5,85|58,5) = 0,100 mol, dans 0,1000 L : c = frac(0,100|0,1000) = 1,00 mol/L. Le résultat est cohérent (c’est aussi 58,5 g/L).',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4333,7 +4383,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-prelevement', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 2, titre: 'Volume de solution mère pour une fiole de 100 mL', plausible: false,
     enonce: 'Pour préparer 100,0 mL de solution à 0,050 mol/L à partir d’une solution mère à 0,50 mol/L, un élève calcule V_mère = frac(c_mère × V_fille|c_fille) = frac(0,50 × 100,0|0,050) et annonce : « il faut prélever 1000 mL de solution mère ».',
-    reperes: [['Solution mère', 'dix fois plus concentrée que la fille'], ['Fiole jaugée', 'contient 100,0 mL au maximum'], ['Conservation', 'c_mère × V_mère = c_fille × V_fille']],
+    reperes: [['Pipettes jaugées courantes', '5,0 mL ; 10,0 mL ; 20,0 mL ; 25,0 mL'], ['Une cuillère à café', 'environ 5 mL']],
+    estimation: { q: 'La solution mère est dix fois plus concentrée que la solution fille voulue. Quel volume de solution mère prélève-t-on, à peu près, pour remplir une fiole jaugée de 100,0 mL ?', aide: 'Pour diluer dix fois, quelle fraction du volume final doit venir de la solution mère ?', conclusion: 'Le volume attendu est de l’ordre de 10 mL : la valeur annoncée (1000 mL) est cent fois trop grande, et dépasse même la fiole. Elle n’est pas plausible.', options: [
+      V('de l’ordre de 10 mL', 'Pour diluer dix fois, la solution mère apporte un dixième du volume final : environ 10 mL, le reste étant de l’eau distillée.'),
+      F('de l’ordre de 100 mL', 'Il faudrait remplir toute la fiole avec la solution mère : il n’y aurait aucune dilution.'),
+      F('de l’ordre de 1000 mL', 'Ce volume est dix fois plus grand que celui de la fiole jaugée : il est impossible à prélever dedans.'),
+    ] },
     ver: 'On ne peut pas prélever 1000 mL dans une fiole de 100,0 mL. La mère est dix fois plus concentrée que la fille : son volume doit être dix fois plus petit, soit 10,0 mL. L’élève a inversé les concentrations ; V_mère = frac(c_fille × V_fille|c_mère) = frac(0,050 × 100,0|0,50) = 10,0 mL.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4343,7 +4398,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-facteur', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 2, titre: 'Facteur d’une dilution de 0,50 mol/L à 0,10 mol/L', plausible: false,
     enonce: 'On dilue une solution de concentration 0,50 mol/L pour obtenir une solution de concentration 0,10 mol/L. Un élève calcule F = frac(c_fille|c_mère) = frac(0,10|0,50) = 0,20 et annonce : « le facteur de dilution vaut 0,20 ».',
-    reperes: [['Définition', 'F = frac(c_mère|c_fille)'], ['Dilution', 'la fille est moins concentrée que la mère'], ['Facteur', 'sans unité, supérieur à 1']],
+    reperes: [['Sirop dilué', '1 volume de sirop et 4 volumes d’eau : on dit que le sirop est dilué 5 fois']],
+    estimation: { q: 'Sa concentration passe de 0,50 mol/L à 0,10 mol/L. Quel facteur de dilution attend-on, à peu près ?', aide: 'Combien de fois la solution est-elle moins concentrée ?', conclusion: 'La solution est environ cinq fois moins concentrée : on attend un facteur de dilution de l’ordre de 5, supérieur à 1. La valeur annoncée (0,20) n’est pas plausible.', options: [
+      V('de l’ordre de 5', 'La concentration est divisée par 5 environ : on dit que la solution est diluée 5 fois.'),
+      F('de l’ordre de 0,2', 'Un facteur inférieur à 1 décrirait une solution plus concentrée que la mère : ce n’est pas une dilution.'),
+      F('de l’ordre de 0,4', '0,40 est la différence des deux concentrations, exprimée en mol/L : un facteur de dilution compare deux concentrations par un rapport, sans unité.'),
+    ] },
     ver: 'Diluer revient à diviser la concentration : la fille est 5 fois moins concentrée, donc F = 5 et non 0,20. Un facteur de dilution est toujours supérieur à 1. L’élève a inversé le rapport ; F = frac(c_mère|c_fille) = frac(0,50|0,10) = 5.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4353,7 +4413,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-conc-val-masse', domaine: 'Concentration en quantité de matière : dissolution et dilution', niveau: 2, titre: 'Masse de glucose pour 500 mL à 0,100 mol/L', plausible: true,
     enonce: 'Pour préparer 500 mL de solution de glucose à 0,100 mol/L (M = 180,0 g/mol), un élève annonce : « il faut peser 9,00 g de glucose ».',
-    reperes: [['Quantité de soluté', 'n = c × V, avec V en litres'], ['Masse', 'm = n × M'], ['Concentration en masse', 'Cm = c × M']],
+    reperes: [['Un morceau de sucre', 'environ 5 g'], ['Un litre de soda', 'contient environ 100 g de sucre']],
+    estimation: { q: 'Une mole de glucose pèse 180 g. Pour 500 mL de solution à 0,100 mol/L, quelle masse de glucose attend-on, à peu près ?', aide: 'Quelle fraction de mole faut-il, puis quelle masse cela représente-t-il ?', conclusion: 'Environ dix grammes, comme la valeur annoncée (9,00 g) : elle est plausible.', options: [
+      V('de l’ordre de 10 g', '0,100 mol/L dans un demi-litre fait 0,05 mol ; 0,05 mol pèse environ 9 g, soit de l’ordre de 10 g.'),
+      F('de l’ordre de 100 g', 'Ce serait environ une demi-mole (90 g) : il faudrait dix fois plus de glucose que pour 0,05 mol.'),
+      F('de l’ordre de 1 g', 'Ce serait environ 0,005 mol, soit dix fois moins que la quantité nécessaire (0,05 mol).'),
+    ] },
     ver: 'n = 0,100 × 0,500 = 0,0500 mol, donc m = 0,0500 × 180,0 = 9,00 g. Le résultat est cohérent : c’est aussi 0,500 L × 18,0 g/L.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4484,29 +4549,14 @@ export const PLAUSIBLES = [
       F('la charge − devrait être sur la liaison O–H, partagée entre les deux atomes', 'Une charge appartient à un atome, calculée atome par atome ; une liaison est un doublet partagé, elle ne porte pas de charge entière.'),
     ] }),
   // ── Savons et amphiphilie (1G) ──
-  P({ id: 'savon1g-val-acetate', domaine: 'Savons et amphiphilie', niveau: 1, titre: 'L’ion éthanoate est-il amphiphile ?', plausible: false,
-    enonce: 'Un élève affirme : « L’ion éthanoate CH₃–COO⁻ a une chaîne CH₃ et une tête COO⁻ : il est amphiphile, donc c’est un savon. »',
-    reperes: [['La tête COO⁻', 'est chargée, donc polaire et hydrophile'], ['Une chaîne lipophile', 'est une longue chaîne carbonée (au moins 8 carbones dans cette simulation)'], ['Un amphiphile', 'a une tête polaire et une partie lipophile']],
-    ver: 'La tête COO⁻ est bien polaire, mais la chaîne ne compte qu’un atome de carbone : trop courte pour être lipophile. L’ion éthanoate est entièrement hydrophile, ce n’est pas un savon.',
-    q2: 'Quelle erreur explique le mieux ce raisonnement ?',
-    options: [
-      V('il oublie que la chaîne d’un carbone est trop courte pour être lipophile', 'Il faut une longue chaîne apolaire : avec 1 atome de carbone, l’ion reste dissous dans l’eau et ne s’insère pas dans les graisses.'),
-      F('il oublie que le groupe COO⁻ est apolaire et qu’il repousse donc toute l’eau', 'Le groupe COO⁻ est chargé : il est polaire et attire l’eau. L’erreur n’est pas là.'),
-      F('il oublie que le contre-ion Na⁺ doit aussi avoir une longue chaîne', 'Le contre-ion Na⁺ est un simple ion sodium : il n’a pas de chaîne et ne joue aucun rôle dans l’action lavante.'),
-    ] }),
-  P({ id: 'savon1g-val-micelle', domaine: 'Savons et amphiphilie', niveau: 2, titre: 'Dessin d’une micelle dans l’eau', plausible: false,
-    enonce: 'Un élève dessine une micelle de savon dans l’eau : les têtes COO⁻ sont regroupées au centre et les chaînes carbonées dirigées vers l’extérieur, au contact de l’eau. Il écrit : « c’est stable, car les ions sont serrés les uns contre les autres ».',
-    reperes: [['Les têtes COO⁻', 'sont polaires et attirent l’eau'], ['Les chaînes carbonées', 'sont apolaires et insolubles dans l’eau'], ['Dans une micelle', 'la partie qui fuit l’eau se met à l’abri']],
-    ver: 'Le dessin est à l’envers : les chaînes apolaires seraient au contact de l’eau. Dans une vraie micelle, les chaînes se regroupent au centre, à l’abri de l’eau, et les têtes polaires sont à l’extérieur.',
-    q2: 'Que penser de ce dessin ?',
-    options: [
-      V('il est faux : les chaînes apolaires doivent se placer au centre, à l’abri', 'Les têtes, polaires, sont à l’extérieur au contact de l’eau ; les chaînes, apolaires, se regroupent au centre.'),
-      F('il est juste : les ions chargés se rassemblent au centre pour se protéger de l’eau', 'Ce sont les chaînes qui fuient l’eau, pas les têtes : les têtes chargées sont, elles, attirées par les molécules d’eau.'),
-      F('il est juste : une micelle est faite d’ions qui se repoussent entre eux', 'Une micelle est stable parce que chaque partie des ions est dans le milieu qui lui convient : têtes côté eau, chaînes regroupées au centre.'),
-    ] }),
   P({ id: 'savon1g-val-lavage', domaine: 'Savons et amphiphilie', niveau: 1, titre: 'Comment un savon enlève une tache d’huile', plausible: true,
     enonce: 'Un élève écrit : « Le savon n’attaque pas l’huile. Les chaînes carbonées des ions s’insèrent dans la goutte, les têtes COO⁻ restent côté eau, et la goutte, entourée d’ions, est dispersée dans l’eau puis emportée au rinçage. »',
-    reperes: [['Une salissure grasse', 'est apolaire : elle s’associe à la chaîne apolaire des ions'], ['Une tête COO⁻', 'reste au contact de l’eau'], ['Le rinçage', 'emporte l’eau et ce qui y est dispersé']],
+    reperes: [['Huile et eau', 'ne se mélangent pas'], ['Savon de Marseille', 'il est formé surtout d’ions carboxylate à longue chaîne, de 16 à 18 atomes de carbone']],
+    estimation: { q: 'Une goutte d’huile est apolaire. Dans la structure qui l’entoure, quelle partie des ions attend-on au contact de la goutte ?', aide: 'Une partie apolaire ressemble à l’huile ; une partie polaire ressemble à l’eau.', conclusion: 'On attend les chaînes apolaires au contact de la goutte, et les têtes polaires côté eau : le raisonnement de l’élève est cohérent.', options: [
+      V('les chaînes carbonées apolaires', 'Une chaîne apolaire ressemble à l’huile : elle s’y insère, alors que les têtes restent côté eau.'),
+      F('les têtes COO⁻ polaires', 'Les têtes sont chargées et attirées par l’eau : elles ne se placent pas au contact d’une goutte apolaire.'),
+      F('aucune partie : le savon détruit l’huile par réaction chimique', 'L’huile n’est pas transformée : les ions l’entourent et la dispersent.'),
+    ] },
     ver: 'Le raisonnement est cohérent : les chaînes apolaires s’insèrent dans la goutte apolaire, les têtes polaires restent côté eau. Entourée de têtes, la salissure est dispersée dans l’eau et partira avec elle.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -4516,7 +4566,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'savon1g-val-carbones', domaine: 'Savons et amphiphilie', niveau: 1, titre: 'Atomes de carbone de l’ion palmitate', plausible: false,
     enonce: 'Un élève dénombre les atomes de carbone de l’ion palmitate CH₃–(CH₂)₁₄–COO⁻ : « 1 dans CH₃ et 14 dans (CH₂)₁₄, soit 15 atomes de carbone. »',
-    reperes: [['(CH₂)₁₄', 'contient 14 atomes de carbone, un par groupe CH₂'], ['COO⁻', 'contient aussi un atome de carbone'], ['Formule semi-développée', 'chaque atome doit être compté une fois']],
+    reperes: [['L’ion stéarate', '18 atomes de carbone, une des chaînes les plus courantes des savons']],
+    estimation: { q: 'Dans CH₃–(CH₂)₁₄–COO⁻, on a un groupe CH₃, quatorze groupes CH₂ et un groupe COO⁻. Combien d’atomes de carbone attend-on au total ?', aide: 'Chaque groupe CH₃, CH₂ ou COO⁻ contient un seul atome de carbone.', conclusion: 'Il y en a 16, pas 15 : l’élève a oublié un groupe.', options: [
+      V('16 atomes de carbone', '1 (CH₃) + 14 (CH₂) + 1 (COO⁻) = 16 atomes de carbone.'),
+      F('15 atomes de carbone', 'Ce nombre oublie un des groupes de la formule : le groupe COO⁻ contient aussi un atome de carbone.'),
+      F('29 atomes de carbone', 'Ce nombre compterait deux carbones par groupe CH₂ : chaque groupe CH₂ n’en contient qu’un.'),
+    ] },
     ver: 'L’élève a oublié le carbone du groupe COO⁻ : il y a 1 + 14 + 1 = 16 atomes de carbone (l’ion palmitate est l’ion hexadécanoate).',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4526,7 +4581,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'savon1g-val-masse', domaine: 'Savons et amphiphilie', niveau: 2, titre: 'Quantité de stéarate de sodium dans un pain de savon', plausible: false,
     enonce: 'Un pain de savon contient 50,0 g de stéarate de sodium C₁₈H₃₅O₂Na, de masse molaire M = 306 g/mol. Un élève calcule : « n = m × M = 50,0 × 306 = 1,53 × 10⁴ mol ».',
-    reperes: [['Quantité de matière', 'n = frac(m|M), avec m en g et M en g/mol'], ['Ordre de grandeur', 'un pain de savon de 50 g contient quelques dixièmes de mole'], ['Unités', 'la masse molaire est en g par mole']],
+    reperes: [['Une mole d’eau', 'pèse 18 g'], ['Une mole de sel de table', 'pèse 58,5 g']],
+    estimation: { q: 'Une mole de stéarate de sodium pèse environ 300 g. Pour un pain de 50,0 g, quelle quantité de matière attend-on, à peu près ?', aide: 'Comparez 50 g à la masse d’une mole.', conclusion: 'Moins d’une mole : le résultat annoncé (15 300 mol) est environ cent mille fois trop grand, il n’est pas plausible.', options: [
+      V('de l’ordre de 0,2 mol (quelques dixièmes de mole)', '50 g, c’est un sixième de 300 g : environ 0,17 mol.'),
+      F('de l’ordre de 15 000 mol', 'Ce serait une masse de plusieurs millions de grammes, des milliers de tonnes de savon.'),
+      F('de l’ordre de 2 mol', 'Ce serait 600 g de savon, douze fois plus que le pain.'),
+    ] },
     ver: 'Le résultat est absurde (15 300 mol pour 50 g !). Il faut diviser : n = frac(m|M) = frac(50,0|306) ≈ 0,163 mol, de l’ordre du dixième de mole.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4607,7 +4667,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'redox1g-val-demi-charge', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', niveau: 1, titre: 'Demi-équation du couple Cu²⁺/Cu', plausible: false,
     enonce: 'Un élève écrit la demi-équation du couple Cu²⁺/Cu sous la forme « Cu²⁺ + e⁻ = Cu » et dit qu’elle est correcte.',
-    reperes: [['Un électron', 'porte la charge −1'], ['Une demi-équation', 'conserve les éléments et la charge'], ['L’ion Cu²⁺', 'a pour charge +2 ; l’atome Cu est neutre']],
+    reperes: [['Un électron', 'porte la charge −1']],
+    estimation: { q: 'Dans Cu²⁺ + … e⁻ = Cu, l’atome Cu est neutre et l’ion Cu²⁺ porte deux charges positives. Combien d’électrons attend-on à gauche ?', aide: 'Quelle charge totale faut-il à gauche pour égaler celle de l’atome Cu ?', conclusion: 'Il faut 2 électrons pour ramener la charge +2 à 0 : l’écriture de l’élève (un seul électron) n’est pas correcte.', options: [
+      V('2 électrons', 'Deux électrons de charge −1 compensent les deux charges +2 de l’ion : la charge totale est nulle, comme celle de Cu.'),
+      F('1 électron, un seul par ion', 'Un seul électron laisserait une charge +1 à gauche, alors que Cu est neutre.'),
+      F('4 électrons, deux par charge positive', 'Quatre électrons donneraient une charge −2 à gauche : la charge n’est pas nulle.'),
+    ] },
     ver: 'À gauche, la charge totale est +2 − 1 = +1 ; à droite, l’atome Cu est neutre : la charge n’est pas conservée. Il faut 2 électrons : Cu²⁺ + 2 e⁻ = Cu.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4617,7 +4682,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'redox1g-val-equation-juste', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', niveau: 1, titre: 'Équation de la réaction du zinc avec les ions argent', plausible: true,
     enonce: 'Un élève propose, pour la réaction du zinc Zn(s) avec les ions argent Ag⁺(aq), l’équation : Zn + 2 Ag⁺ → Zn²⁺ + 2 Ag.',
-    reperes: [['Éléments', 'même nombre d’atomes de chaque élément de chaque côté'], ['Charge', 'même charge totale de chaque côté'], ['Électrons', 'aucun électron dans une équation de réaction']],
+    reperes: [['L’ion argent Ag⁺', 'porte une charge +1']],
+    estimation: { q: 'Le zinc cède 2 électrons (Zn = Zn²⁺ + 2 e⁻) et chaque ion argent en capte un (Ag⁺ + e⁻ = Ag). Combien d’ions Ag⁺ attend-on pour un atome de zinc ?', aide: 'Tous les électrons cédés doivent être captés.', conclusion: 'On attend 2 ions Ag⁺ pour 1 atome de zinc : l’équation proposée est plausible.', options: [
+      V('2 ions Ag⁺', 'Un atome Zn cède 2 électrons, et chaque Ag⁺ en capte 1 : il faut 2 ions Ag⁺.'),
+      F('1 ion Ag⁺', 'Un seul ion Ag⁺ ne capterait qu’un électron sur les deux cédés.'),
+      F('4 ions Ag⁺', 'Quatre ions Ag⁺ captent 4 électrons, deux fois plus que ceux cédés par l’atome de zinc.'),
+    ] },
     ver: 'Éléments : 1 Zn et 2 Ag de chaque côté. Charge : +2 à gauche (2 × +1) et +2 à droite (Zn²⁺). Il n’y a pas d’électron. L’équation est correcte.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4627,43 +4697,33 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'redox1g-val-electrons-presents', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', niveau: 2, titre: 'Électrons dans une équation de réaction', plausible: false,
     enonce: 'Un élève écrit, pour la réaction du fer avec les ions cuivre(II) : « Fe + Cu²⁺ + 2 e⁻ → Fe²⁺ + Cu + 2 e⁻ ». Il remarque que les éléments et la charge sont conservés.',
-    reperes: [['Éléments', 'Fe et Cu sont conservés dans l’équation écrite'], ['Charge', '+2 − 2 = 0 à gauche et +2 − 2 = 0 à droite'], ['Équation de réaction', 'entre un réducteur et un oxydant : les électrons échangés ne figurent plus']],
+    reperes: [['Dans une solution', 'les électrons ne restent pas libres : ils passent de l’espèce qui les cède à celle qui les capte']],
+    estimation: { q: 'Dans la réaction Fe + Cu²⁺ → Fe²⁺ + Cu, le fer cède 2 électrons et l’ion cuivre(II) en capte 2. Combien d’électrons libres attend-on dans l’équation de réaction ?', aide: 'Que deviennent les électrons cédés par le fer ?', conclusion: 'On n’attend aucun électron dans l’équation de réaction : l’écriture de l’élève, qui en garde 2 de chaque côté, n’est pas correcte.', options: [
+      V('aucun : les électrons cédés sont aussitôt captés', 'Les électrons cédés par le fer sont captés par l’ion Cu²⁺ : ils s’annulent et n’apparaissent pas dans l’équation de réaction.'),
+      F('2 électrons, ceux cédés par le fer', 'Ces 2 électrons ne restent pas libres : l’oxydant les capte.'),
+      F('4 électrons, ceux cédés et ceux captés', 'On ne les additionne pas : ce sont les mêmes électrons, cédés d’un côté et captés de l’autre.'),
+    ] },
     ver: 'L’équation écrite est conservée, mais les 2 électrons des deux côtés s’annulent : l’équation de réaction est Fe + Cu²⁺ → Fe²⁺ + Cu. Les électrons libres n’existent pas en solution : seules les demi-équations en font apparaître.',
-    q2: 'Que penser de cette écriture ?',
+    q2: 'Quelle erreur explique le mieux cette écriture ?',
     options: [
-      V('à corriger : les électrons s’annulent, donc ils sont supprimés', 'Il faut les supprimer des deux membres : Fe + Cu²⁺ → Fe²⁺ + Cu.'),
-      F('correcte : il faut toujours écrire les électrons échangés pour être complet', 'Les électrons figurent dans les demi-équations, pas dans l’équation de réaction : ils sont captés par l’oxydant aussitôt cédés.'),
-      F('fausse : il manque des électrons à droite pour conserver la charge', 'La charge est déjà conservée : +2 − 2 = 0 de chaque côté. Le problème est la présence des électrons, qui s’annulent.'),
-    ] }),
-  P({ id: 'redox1g-val-al-cu', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', niveau: 2, titre: 'Aluminium et ions cuivre(II)', plausible: false,
-    enonce: 'Un élève écrit, pour la réaction de l’aluminium avec les ions cuivre(II) : « Al + Cu²⁺ → Al³⁺ + Cu ». Les couples sont Al³⁺/Al et Cu²⁺/Cu.',
-    reperes: [['Al = Al³⁺ + 3 e⁻', 'l’aluminium cède 3 électrons'], ['Cu²⁺ + 2 e⁻ = Cu', 'un ion cuivre(II) capte 2 électrons'], ['Charge', 'même charge totale de chaque côté']],
-    ver: 'Les éléments sont conservés, mais la charge ne l’est pas : +2 à gauche, +3 à droite. Il faut égaliser les électrons (6) : 2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu (charge +6 de chaque côté).',
-    q2: 'Quelle erreur explique le mieux ce résultat ?',
-    options: [
-      V('les électrons cédés et captés n’ont pas été égalisés (3 contre 2)', 'Il faut 6 électrons : 2 Al et 3 Cu²⁺. Sans cela la charge n’est pas conservée.'),
-      F('il a confondu le couple Al³⁺/Al avec le couple Cu²⁺/Cu à l’écriture', 'Les deux couples sont bien utilisés : l’erreur est de ne pas avoir multiplié les demi-équations pour égaliser les électrons.'),
-      F('il a oublié d’écrire les électrons échangés dans l’équation de réaction', 'Les électrons ne doivent pas figurer dans l’équation de réaction : l’erreur est dans les coefficients, qui ne conservent pas la charge.'),
-    ] }),
-  P({ id: 'redox1g-val-permanganate', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', niveau: 3, titre: 'Demi-équation du permanganate en milieu acide', plausible: false,
-    enonce: 'Un élève écrit pour le couple MnO₄⁻/Mn²⁺ en milieu acide : « MnO₄⁻ + 8 H⁺ + 3 e⁻ = Mn²⁺ + 4 H₂O ». Il a bien conservé les éléments Mn, O et H.',
-    reperes: [['Charge à gauche', '(−1) + 8 × (+1) − n = 7 − n pour n électrons'], ['Charge à droite', '(+2) + 4 × 0 = +2'], ['Électrons', 'leur nombre n égalise les charges des deux membres']],
-    ver: 'Avec 3 électrons : charge +4 à gauche, +2 à droite : elle n’est pas conservée. Il faut 7 − n = 2, soit n = 5 électrons.',
-    q2: 'Quelle erreur explique le mieux ce résultat ?',
-    options: [
-      V('le nombre d’électrons : il doit égaliser les charges, 7 − n et +2', 'Les éléments sont bons, mais 7 − 3 = 4 est différent de 2 : il faut 5 électrons.'),
-      F('le nombre d’ions H⁺ : il devrait être 4, un par atome d’oxygène de MnO₄⁻', 'Les 8 H⁺ sont corrects : ils fournissent les 8 atomes d’hydrogène des 4 H₂O (2 par molécule). L’erreur est dans le nombre d’électrons.'),
-      F('le nombre de molécules d’eau : il devrait être 8, un par ion H⁺', 'Les 4 H₂O sont corrects : ils reçoivent les 4 atomes d’oxygène de MnO₄⁻. L’erreur est dans le nombre d’électrons.'),
+      V('il a gardé des électrons, qui s’annulent des deux côtés', 'Les électrons cédés par le fer sont captés par l’oxydant : on les supprime des deux membres, ce qui donne Fe + Cu²⁺ → Fe²⁺ + Cu.'),
+      F('il n’a pas conservé la charge totale de chaque côté de l’équation écrite', 'La charge est conservée : +2 − 2 = 0 de chaque côté. Le défaut est la présence des électrons dans l’équation de réaction.'),
+      F('il n’a pas conservé les éléments fer et cuivre d’un côté à l’autre', 'Les éléments Fe et Cu sont bien en même nombre de chaque côté : l’erreur vient des électrons écrits.'),
     ] }),
   P({ id: 'redox1g-val-iode', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', niveau: 3, titre: 'Fe³⁺ et I⁻ : conservation de l’iode', plausible: false,
     enonce: 'Un élève écrit pour la réaction des ions Fe³⁺ avec les ions I⁻ (qui donne Fe²⁺ et I₂) : « Fe³⁺ + I⁻ → Fe²⁺ + I₂ ». Il remarque que la charge est +2 des deux côtés.',
-    reperes: [['Charge', '+3 − 1 = +2 à gauche, +2 à droite'], ['Le diiode', 'I₂ contient 2 atomes d’iode'], ['Éléments', 'même nombre d’atomes de chaque élément de chaque côté']],
+    reperes: [['Dans l’eau iodée (Lugol)', 'l’iode se trouve sous forme de diiode I₂ et d’ions iodure I⁻']],
+    estimation: { q: 'Le diiode I₂ contient deux atomes d’iode. Combien d’ions I⁻ faut-il au minimum pour former une molécule I₂ ?', aide: 'Comptez les atomes d’iode de part et d’autre.', conclusion: 'Il faut au moins 2 ions I⁻ : l’équation de l’élève, avec un seul I⁻ à gauche, n’est pas correcte.', options: [
+      V('2 ions I⁻', 'Chaque ion I⁻ apporte un atome d’iode : il en faut deux pour former I₂.'),
+      F('1 ion I⁻', 'Un seul ion apporte un seul atome d’iode, alors que I₂ en contient deux.'),
+      F('4 ions I⁻', 'Quatre ions apporteraient quatre atomes d’iode : il faudrait former deux molécules I₂, pas une.'),
+    ] },
     ver: 'La charge est conservée, mais pas l’élément iode : 1 I à gauche, 2 I à droite. Il faut 2 I⁻ et, pour égaliser les électrons, 2 Fe³⁺ : 2 Fe³⁺ + 2 I⁻ → 2 Fe²⁺ + I₂.',
-    q2: 'Que penser de cette équation ?',
+    q2: 'Quelle erreur explique le mieux cette équation ?',
     options: [
-      V('à corriger : l’iode n’est pas conservé, 1 atome à gauche contre 2', 'Il faut 2 ions I⁻ pour former I₂, donc aussi 2 ions Fe³⁺ pour égaliser les électrons.'),
-      F('correcte : la charge est conservée (+2 de chaque côté), donc juste', 'La charge ne suffit pas : il faut aussi conserver chaque élément. Ici l’iode ne l’est pas.'),
-      F('fausse : les ions I⁻ devraient être des produits et I₂ un réactif', 'Les ions I⁻ sont bien les réactifs (réducteur) et I₂ le produit : l’erreur est dans les coefficients, pas dans les côtés.'),
+      V('il a vérifié la charge mais pas l’élément iode : 1 atome à gauche, 2 à droite', 'La charge (+2 des deux côtés) ne suffit pas : il faut aussi conserver chaque élément. Il faut 2 ions I⁻ pour former I₂, donc aussi 2 Fe³⁺ pour égaliser les électrons.'),
+      F('il a placé les ions I⁻ du côté des produits et I₂ du côté des réactifs', 'Les ions I⁻ sont bien du côté des réactifs et I₂ du côté des produits : l’erreur est dans les coefficients.'),
+      F('il a oublié d’écrire les électrons échangés dans l’équation de réaction', 'Les électrons ne figurent pas dans l’équation de réaction : leur absence est correcte.'),
     ] }),
   // ───────────────────────────── Mesure et incertitudes (1G)
   P({ id: 'mes1g-val-u-egale-s', domaine: 'Mesure et incertitudes (1G)', niveau: 1, titre: 'Incertitude de la moyenne de 25 mesures', plausible: false,
