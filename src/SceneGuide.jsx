@@ -57,6 +57,32 @@ function agrandirTextes(C) {
     svg.dataset.fsCle = cle;
   });
 }
+// Légende d'un schéma : bloc de texte placé APRÈS le dessin, sans aucun contrôle autour (un texte voisin d'un curseur ou d'un bouton n'est pas une légende)
+const EN_LIGNE = new Set(['B', 'I', 'EM', 'STRONG', 'SUB', 'SUP', 'SPAN', 'MATH', 'BR', 'A', 'CODE', 'SMALL', 'MI', 'MN', 'MO', 'MROW', 'MSUB', 'MSUP', 'MSPACE']);
+const CONTROLES = 'input, select, button, textarea';
+function marquerLegendes(C) {
+  const g = C.querySelector('svg, canvas, img'); if (!g) return;
+  C.querySelectorAll('div, p, small, figcaption').forEach((e) => {
+    if (e.hasAttribute('data-scene-legende')) return;
+    if (g.contains(e) || e.contains(g) || !(g.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    if (e.closest('svg, .scene-bouton, label') || e.textContent.trim().length < 15) return;
+    if (e.querySelector('svg, canvas, img, ' + CONTROLES) || ![...e.children].every((c) => EN_LIGNE.has(c.tagName.toUpperCase()))) return;
+    if (e.parentElement && e.parentElement.querySelector(CONTROLES)) return;
+    e.setAttribute('data-scene-legende', '');
+  });
+}
+// Schéma collé en bas : on n'affiche que le dessin ; à sa place normale (ou replié/libre), la légende reste visible
+const cartes = new WeakMap();
+function majLegendes() {
+  const libre = !!racine.dataset.sceneLibre, bas = window.innerHeight - 50;
+  document.querySelectorAll('[data-scene-haut]').forEach((C) => {
+    const carte = cartes.get(C); if (!carte || !C.querySelector('[data-scene-legende]')) { C.removeAttribute('data-scene-compact'); return; }
+    const compact = C.hasAttribute('data-scene-compact'), plein = compact ? Number(C.dataset.hPleine) : C.getBoundingClientRect().height;
+    const collee = !libre && !C.hasAttribute('data-scene-plie') && carte.getBoundingClientRect().bottom + 8 + plein > bas + 1;
+    if (collee && !compact) { C.dataset.hPleine = String(plein); C.setAttribute('data-scene-compact', ''); }
+    else if (!collee && compact) C.removeAttribute('data-scene-compact');
+  });
+}
 function reperer(zone) {
   const scenes = new Set(), parents = new Set();
   // ordinateur : rien à marquer (et on retire ce qui l'aurait été avant un changement de largeur)
@@ -66,7 +92,7 @@ function reperer(zone) {
       const A = branche.parentElement;
       const C = [...A.children].find((c) => c !== branche && (c.hasAttribute('data-scene-plie') || grandSchema(c)));
       if (C) {
-        if (branche.compareDocumentPosition(C) & Node.DOCUMENT_POSITION_FOLLOWING) { scenes.add(C); parents.add(A); }
+        if (branche.compareDocumentPosition(C) & Node.DOCUMENT_POSITION_FOLLOWING) { scenes.add(C); parents.add(A); cartes.set(C, branche); }
         return;
       }
       branche = A;
@@ -74,7 +100,8 @@ function reperer(zone) {
   });
   zone.querySelectorAll('[data-scene-haut]').forEach((e) => { if (!scenes.has(e)) { e.removeAttribute('data-scene-haut'); e.removeAttribute('data-scene-plie'); e.querySelector(':scope > .scene-bouton')?.remove(); } });
   zone.querySelectorAll('[data-scene-parent]').forEach((e) => { if (!parents.has(e)) e.removeAttribute('data-scene-parent'); });
-  scenes.forEach((C) => { if (!C.hasAttribute('data-scene-haut')) C.setAttribute('data-scene-haut', ''); ajouterBouton(C); agrandirTextes(C); });
+  scenes.forEach((C) => { if (!C.hasAttribute('data-scene-haut')) C.setAttribute('data-scene-haut', ''); ajouterBouton(C); marquerLegendes(C); agrandirTextes(C); });
+  majLegendes();
   parents.forEach((A) => { if (!A.hasAttribute('data-scene-parent')) A.setAttribute('data-scene-parent', ''); });
 }
 
@@ -97,10 +124,12 @@ export default function SceneGuide({ cle }) {
   useEffect(() => {
     document.addEventListener('focusin', surFocus);
     window.addEventListener('scroll', surDefilement, { passive: true });
+    let image = null; const surImage = () => { if (image === null) image = requestAnimationFrame(() => { image = null; majLegendes(); }); };
+    window.addEventListener('scroll', surImage, { passive: true }); window.addEventListener('resize', surImage);
     let etape = null;
-    const suivreEtape = () => { const c = document.querySelector('[data-carte-parcours]'); const v = c ? c.getAttribute('data-etape-parcours') : null; if (v !== etape) { etape = v; liberer(); } };
+    const suivreEtape = () => { const c = document.querySelector('[data-carte-parcours]'); const v = c ? c.getAttribute('data-etape-parcours') : null; if (v !== etape) { etape = v; liberer(); document.querySelectorAll('[data-scene-compact]').forEach((e) => e.removeAttribute('data-scene-compact')); } };
     const minuteur = setInterval(suivreEtape, 500);
-    return () => { document.removeEventListener('focusin', surFocus); window.removeEventListener('scroll', surDefilement); clearInterval(minuteur); liberer(); };
+    return () => { document.removeEventListener('focusin', surFocus); window.removeEventListener('scroll', surDefilement); window.removeEventListener('scroll', surImage); window.removeEventListener('resize', surImage); clearInterval(minuteur); liberer(); };
   }, []);
   useEffect(() => {
     let attente = null;
