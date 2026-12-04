@@ -23,7 +23,7 @@ const statut = j => (j === null ? { t: 'Jamais venu', c: GRIS } : j <= 7 ? { t: 
 
 const TRIS = [['temps', 'Temps passé'], ['devoirs', 'Devoirs faits'], ['activite', 'Dernière activité'], ['id', 'Identifiant']];
 
-export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, onReinitialiser, onSupprimer, onApercu }) {
+export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis, etq, proprio, onReinitialiser, onSupprimer, onApercu }) {
   const admin = !!getSession()?.admin;   // grapheur et tableur : en préparation, visibles du seul administrateur
   const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null), [vue, setVue] = useState(null);   // « grapheur:<id élève> » ou « tableur:<id élève> » : outil de l'élève ouvert par le professeur
   const [classement, setClassement] = useState(null), [msgClassement, setMsgClassement] = useState('');   // user_id → { classement, exclu } (null : script SQL 13 pas encore exécuté)
@@ -63,10 +63,10 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
       const mesDevoirs = suivis.map(s => s.parEleve.find(x => x.eleve.user_id === e.user_id)).filter(Boolean);
       const sims = tempsParSimulation(toutes), tExo = exosL.reduce((t, a) => t + a.duree, 0), tDefi = defisL.reduce((t, a) => t + a.duree, 0);
       const detail = [...agreger(toutes.filter(l => !estSimulation(l.cle))).values()];
-      return { e, temps, sims, tExo, tDefi, der: der || null, j: jours(der), exosL, defisL, detail, signaux: signauxSuspects(detail, etq),
+      return { e, temps, sims, tExo, tDefi, der: der || null, j: jours(der), exosL, defisL, detail, signaux: signauxSuspects(detail, etq, aVerifier.filter(m => m.user_id === e.user_id).map(m => ({ cle: m.cle, raison: m.a_verifier, quand: m.maj }))),
         devFaits: mesDevoirs.filter(x => x.termine).length, devTotal: mesDevoirs.length };
     });
-  }, [eleves, lignes, devoirs, etq]);
+  }, [eleves, lignes, devoirs, etq, aVerifier]);
 
   const trie = useMemo(() => {
     const t = [...lignes_];
@@ -147,7 +147,12 @@ export function ElevesProf({ classe, eleves, lignes, exos, defis, etq, proprio, 
                     </div>)}
                   {x.signaux.suspect && (
                     <div role="note" style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 12, background: '#fef2f2', border: '1px solid #fecaca', fontSize: 13.5 }}>
-                      <Pic n="warn"/><b>À vérifier</b> (un signal, pas une preuve) :{x.signaux.inconnus >= 5 ? ` ${x.signaux.inconnus} exercices réussis absents du catalogue actuel` : ''}{x.signaux.inconnus >= 5 && x.signaux.rapides >= 10 ? ' ;' : ''}{x.signaux.rapides >= 10 ? ` ${x.signaux.rapides} exercices réussis en moins de 10 secondes` : ''}.
+                      <Pic n="warn"/><b>À vérifier</b> (un signal, pas une preuve){x.signaux.marques.length ? ' : ces réussites ne comptent pas dans les classements, l’élève les voit toujours' : ''}.
+                      {x.signaux.inconnus >= 5 && <div style={{ marginTop: 4 }}>{x.signaux.inconnus} exercices réussis absents du catalogue actuel.</div>}
+                      {x.signaux.marques.length > 0 && (
+                        <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                          {x.signaux.marques.map((m, i) => <li key={m.cle + i}>{etq[m.cle]?.titre || m.cle} ({formatDate(m.quand)}) : {m.raison}</li>)}
+                        </ul>)}
                     </div>)}
                   {classement && (() => {
                     const c = classement.get(x.e.user_id);

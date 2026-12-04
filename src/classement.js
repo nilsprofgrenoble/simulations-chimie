@@ -36,15 +36,16 @@ export const estMoiClasse = (ligne, moi) => !!moi && !!moi.visible && ligne.adj 
 export const lignesDe = (donnees, code) => (Array.isArray(donnees?.lames?.[code]) ? donnees.lames[code] : []);
 
 // Signaux d'alerte pour le professeur (aide au repérage, JAMAIS une preuve) à partir des exercices agrégés d'un élève
-// (detail : [{ cle, reussi, duree }]) et du catalogue actuel (etq : clé → exercice).
+// (detail : [{ cle, reussi }]), du catalogue actuel (etq : clé → exercice) et des réussites « à vérifier » repérées par la base
+// (marques : [{ cle, raison }], supabase/61-reussites-a-verifier.sql) :
 //  • inconnus : exercices « réussis » absents du catalogue actuel (clés inventées, ou très anciens exercices retirés du site) ;
-//  • rapides : exercices réussis en moins de SEUIL_RAPIDE_S secondes de temps actif (lire l'énoncé prend plus que cela).
-export const SEUIL_RAPIDE_S = 10, MIN_INCONNUS = 5, MIN_RAPIDES = 10;
-export function signauxSuspects(detail, etq) {
+//  • marques : défi réussi sans temps passé sur la simulation, exercice enregistré déjà réussi, réussites à la chaîne.
+// (L'ancien signal « réussi en moins de 10 s » est abandonné : il touchait de vrais élèves sur les questions courtes.)
+export const MIN_INCONNUS = 5;
+export function signauxSuspects(detail, etq, marques = []) {
   const reussis = (detail || []).filter(a => a.reussi);
   const inconnus = reussis.filter(a => !etq[a.cle]).length;
-  const rapides = reussis.filter(a => etq[a.cle] && (a.duree || 0) < SEUIL_RAPIDE_S).length;
-  return { inconnus, rapides, suspect: inconnus >= MIN_INCONNUS || rapides >= MIN_RAPIDES };
+  return { inconnus, marques, suspect: inconnus >= MIN_INCONNUS || marques.length > 0 };
 }
 
 // Lundi de la semaine en cours, pour l'affichage (« depuis lundi 9 novembre »)

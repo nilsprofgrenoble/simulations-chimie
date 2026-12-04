@@ -297,7 +297,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const prof = estProf(sess);
   const [classes, setClasses] = useState([]), [classeId, setClasseId] = useState('');
   const [classesLues, setClassesLues] = useState(false);   // vrai dès que le serveur a répondu : évite d'afficher « Aucune classe » / le guide de bienvenue pendant le chargement
-  const [eleves, setEleves] = useState([]), [lignes, setLignes] = useState([]);
+  const [eleves, setEleves] = useState([]), [lignes, setLignes] = useState([]), [aVerifier, setAVerifier] = useState([]);
   // « Donner en devoir » (bouton en haut d'une simulation) dépose un devoir à pré-remplir : on ouvre directement l'onglet Devoirs
   const [presetInit] = useState(() => { try { const v = window.sessionStorage.getItem('devoir-preset'); window.sessionStorage.removeItem('devoir-preset'); return v ? JSON.parse(v) : null; } catch { return null; } });
   // Bouton « Questions en direct » d'une page de chapitre : on arrive directement sur l'onglet, banque du chapitre ouverte
@@ -345,10 +345,13 @@ export function SimulationSuiviProf({ naviguer }) {
     setClasseId(cur => choisir || (!cur && retourInit && c.some(x => x.id === retourInit.classe) ? retourInit.classe : c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
   }, [retourInit]);
   const chargerClasse = useCallback(async id => {
-    if (!id) { setEleves([]); setLignes([]); return; }
+    if (!id) { setEleves([]); setLignes([]); setAVerifier([]); return; }
     const el = await rest(`eleves?select=user_id,identifiant&classe_id=eq.${id}&order=identifiant`);
     setEleves(el);
     setLignes(el.length ? await toutLire(`activites?select=user_id,cle,reussi,essais,corrections_vues,duree_s,maj&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []);
+    // Réussites « à vérifier » repérées par la base (supabase/61) : lecture facultative, sans bruit si le serveur ne sait pas répondre
+    try { setAVerifier(el.length ? await toutLire(`activites?select=user_id,cle,maj,a_verifier&reussi=is.true&a_verifier=not.is.null&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []); }
+    catch { setAVerifier([]); }
   }, []);
   const proteger = useCallback(async f => { setErreur(''); setOccupe(true); try { await f(); } catch (e) { setErreur(e.message); } setOccupe(false); }, []);
 
@@ -627,7 +630,7 @@ export function SimulationSuiviProf({ naviguer }) {
                 </div>} />
             </>)}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
-          {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}
+          {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} aVerifier={aVerifier} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}
 
           {onglet === 'reglages' && (
             <div data-reglages>
