@@ -6098,3 +6098,5 @@ Object.assign(SYMBOLES, {
 });
 
 ['Radioactivité : désintégrations, loi de décroissance et activité'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Ondes progressives sinusoïdales'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
