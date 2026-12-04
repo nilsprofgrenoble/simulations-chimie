@@ -9,72 +9,89 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const FDS_ANA = [
   { id: 'fds-ana-rubrique', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Où chercher les premiers secours ?',
-    enonce: 'Un élève avale quelques gouttes d’un solvant par accident. L’enseignant demande à un camarade de lire la conduite à tenir dans la fiche de données de sécurité du solvant.', q: 'Dans quelle rubrique de la FDS le camarade doit-il chercher ?', options: [
-      F('la rubrique 13 : considérations relatives à l’élimination', 'La rubrique 13 explique comment éliminer le produit comme déchet, pas comment réagir après un accident.'),
-      F('la rubrique 9 : propriétés physiques et chimiques', 'La rubrique 9 donne l’état, la température d’ébullition, le point d’éclair : pas de conduite à tenir.'),
-      V('la rubrique 4 : premiers secours', 'La rubrique 4 indique que faire selon la voie d’exposition : inhalation, contact avec la peau ou les yeux, ingestion.'),
-      F('la rubrique 14 : informations relatives au transport', 'La rubrique 14 concerne le transport du produit, pas les premiers secours.'),
-    ] },
-  { id: 'fds-ana-dl50', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Quel solvant est le plus toxique ?',
-    enonce: 'Les rubriques 11 de deux solvants, A et B, indiquent la toxicité aiguë par ingestion chez le rat : DL50 = 1 200 mg/kg pour le solvant A et DL50 = 4 500 mg/kg pour le solvant B.', q: 'Que peut-on dire de la toxicité de A et de B par ingestion ?', options: [
-      F('B est plus toxique : sa DL50 est la plus grande', 'Une grande DL50 signifie qu’il faut une grande dose pour tuer la moitié des animaux : B est moins toxique.'),
-      V('A est plus toxique : il suffit d’une plus petite dose pour tuer la moitié des animaux', 'La plus petite DL50 désigne le produit le plus toxique, à voie et espèce identiques.'),
-      F('A et B sont aussi toxiques : une DL50 ne permet pas de comparer', 'Pour la même voie et la même espèce, la DL50 permet de comparer des toxicités.'),
-      F('on ne peut rien dire sans connaître la formule des deux solvants', 'Les deux valeurs de DL50 suffisent pour comparer ces toxicités.'),
-    ] },
+    enonce: 'Un solvant est renversé sur la main d’un élève. L’enseignant lit la conduite à tenir dans la fiche de données de sécurité (FDS). Mais l’accident change : au lieu d’une projection sur la peau, un camarade vient d’avaler quelques gouttes du même solvant.', q: 'Que consulte-t-il dans la FDS pour l’ingestion ?', options: [
+      F('la rubrique 13 pour l’ingestion, la rubrique 4 seulement pour la peau', 'La rubrique 13 explique comment éliminer le produit comme déchet : elle ne donne aucune conduite à tenir après un accident.'),
+      F('la rubrique 9 : l’état physique du solvant décide du geste', 'La rubrique 9 donne l’état, la température d’ébullition, le point d’éclair : pas de conduite à tenir.'),
+      V('la même rubrique 4, pour chaque voie d’exposition', 'La rubrique 4 (premiers secours) donne la conduite à tenir selon la voie : inhalation, peau, yeux, ingestion.'),
+      F('la rubrique 14, qui concerne les accidents de transport', 'La rubrique 14 concerne le transport du produit, pas les premiers secours.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('une rubrique différente correspond à chaque type d’accident', 'Les 16 rubriques sont rangées par thème, pas par accident : les premiers secours sont dans une seule rubrique.'),
+      V('la FDS range tous les premiers secours dans une seule rubrique, classés par voie d’exposition', 'On retrouve donc dans la rubrique 4 les consignes pour la peau, les yeux, l’inhalation et l’ingestion.'),
+      F('seule l’étiquette du flacon donne la conduite à tenir, pas la FDS', 'L’étiquette donne des conseils P, mais le détail des premiers secours se lit dans la rubrique 4 de la FDS.'),
+    ] } },
   { id: 'fds-ana-vlep', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Une mesure dans l’air respecte-t-elle la VLEP ?',
-    enonce: 'La rubrique 8 d’un solvant donne une VLEP sur 8 heures de 50 ppm et une VLEP à court terme de 100 ppm. Dans un atelier, la concentration moyenne mesurée sur une journée de 8 heures est de 30 ppm.', q: 'Que conclure ?', options: [
-      F('la VLEP est dépassée, car 30 ppm est supérieur à 0', 'La limite à comparer est 50 ppm : la moyenne mesurée est en dessous.'),
-      F('la VLEP est dépassée, car il faut comparer à la moitié de 100 ppm', 'La limite sur 8 heures est donnée directement par la fiche : 50 ppm.'),
-      V('la VLEP sur 8 h est respectée : 30 ppm est inférieur à 50 ppm', 'On compare une moyenne sur 8 heures à la VLEP sur 8 heures : 30 ppm < 50 ppm.'),
-      F('la VLEP est respectée seulement si la valeur est inférieure à 100 ppm', '100 ppm est la limite à court terme (15 minutes), pas celle d’une moyenne sur 8 heures.'),
-    ] },
+    enonce: 'La rubrique 8 d’un solvant donne une VLEP sur 8 heures de 50 ppm et une VLEP à court terme (15 minutes) de 100 ppm. Dans un atelier, la concentration moyenne sur 8 heures est de 30 ppm, mais pendant 15 minutes, lors d’un transvasement, elle augmente jusqu’à 80 ppm.', q: 'Que conclure ?', options: [
+      F('la VLEP est dépassée, car 80 ppm dépasse 50 ppm', '80 ppm est une mesure sur 15 minutes : elle se compare à la VLEP à court terme (100 ppm), pas à celle sur 8 heures.'),
+      F('seule la moyenne sur 8 heures compte : le pic de 80 ppm n’est pas à comparer à une limite', 'Le pic de 15 minutes a sa propre limite, la VLEP à court terme : il faut aussi la respecter.'),
+      F('la VLEP est dépassée, car 30 ppm et 80 ppm font ensemble 110 ppm, au-dessus de 100 ppm', 'On n’additionne pas une moyenne sur 8 heures et un pic de 15 minutes : ce sont deux mesures différentes.'),
+      V('les deux limites sont respectées', 'La moyenne sur 8 heures (30 ppm) est inférieure à 50 ppm, et le pic de 15 minutes (80 ppm) est inférieur à 100 ppm.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('toute valeur mesurée se compare à la plus petite des deux limites, 50 ppm', 'La limite dépend de la durée de la mesure : 50 ppm pour une moyenne sur 8 heures, 100 ppm pour une exposition de 15 minutes.'),
+      V('chaque mesure se compare à sa propre limite : la moyenne sur 8 heures à la VLEP 8 h, le pic de 15 minutes à la VLEP à court terme', 'La VLEP sur 8 heures et la VLEP à court terme portent sur des durées d’exposition différentes.'),
+      F('la VLEP à court terme n’est qu’une indication, la limite réglementaire est celle sur 8 heures', 'Les deux valeurs sont des limites : la valeur à court terme évite des expositions brèves trop fortes.'),
+    ] } },
   { id: 'fds-ana-masse', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Une DL50 pour un animal plus lourd',
-    enonce: 'Une DL50 est donnée en milligrammes de produit par kilogramme de masse de l’animal (mg/kg). Un essai est fait sur un rat de masse m. On refait l’essai sur un rat de masse 2m.', q: 'Que devient la masse de produit correspondant à la DL50 pour le second rat ?', options: [
+    enonce: 'Une DL50 est donnée en milligrammes de produit par kilogramme de masse de l’animal (mg/kg). Pour un rat de masse m, la masse de produit qui correspond à la DL50 est notée M₁. On refait la comparaison avec un rat deux fois plus lourd, de masse 2m.', q: 'Que devient la masse de produit correspondant à la DL50 ?', options: [
       F('elle ne change pas : la DL50 est une constante', 'La constante est la dose par kilogramme (mg/kg), pas la masse totale de produit.'),
       F('elle est divisée par deux', 'Un animal plus lourd reçoit davantage de produit pour la même dose par kilogramme.'),
       V('elle est multipliée par deux', 'La dose est proportionnelle à la masse de l’animal : à mg/kg constant, 2m reçoit deux fois plus de produit.'),
       F('elle est multipliée par quatre', 'La masse de produit est proportionnelle à la masse de l’animal, pas à son carré.'),
-    ] },
-  { id: 'fds-ana-eliminer', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Que faire d’un reste de solvant ?',
-    enonce: 'À la fin d’un TP, il reste 50 mL d’un solvant dans un bécher. Un élève veut savoir comment s’en débarrasser et lit la fiche de données de sécurité du solvant.', q: 'Quelle rubrique indique comment éliminer le produit ?', options: [
-      F('la rubrique 12 : informations écologiques', 'La rubrique 12 décrit les effets du produit sur l’environnement ; elle ne donne pas la filière d’élimination.'),
-      F('la rubrique 6 : mesures en cas de dispersion accidentelle', 'La rubrique 6 concerne un déversement accidentel, pas l’élimination d’un reste après un TP.'),
-      V('la rubrique 13 : considérations relatives à l’élimination', 'La rubrique 13 indique comment éliminer le produit et son emballage (filière de déchets).'),
-      F('la rubrique 1 : identification de la substance', 'La rubrique 1 identifie le produit et le fournisseur.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la DL50 est une masse fixe de produit, quelle que soit la masse de l’animal', 'La DL50 s’exprime en mg par kg : c’est la dose rapportée à la masse de l’animal qui reste fixe.'),
+      V('la DL50 est une dose par kilogramme : la masse de produit est proportionnelle à celle de l’animal', 'masse de produit = DL50 × masse de l’animal : si la masse de l’animal double, celle du produit double.'),
+      F('plus un animal est lourd, plus il est sensible au produit', 'La DL50 ramène la dose à la masse de l’animal : à dose par kilogramme égale, l’effet est comparable.'),
+    ] } },
+  // ex-ANA fds-ana-dl50 (comparer deux DL50, même erreur que VAL fds-val-dl50) et fds-ana-eliminer (numéro de rubrique d’élimination, même erreur que VAL fds-val-evier) supprimés.
 ];
 
 export const FDS_VAL = [
-  P({ id: 'fds-val-dl50', schema: { type: 'fdsSchema' }, domaine: DOM, niveau: 2, titre: 'Le nombre le plus grand', plausible: false,
-    enonce: 'Un élève lit deux rubriques 11 : DL50 = 1 200 mg/kg pour le produit A et DL50 = 4 500 mg/kg pour le produit B (même voie, même espèce). Il affirme : « B a la plus grande DL50, donc B est le plus toxique. »',
-    reperes: [['DL50 du produit A', '1 200 mg/kg'], ['DL50 du produit B', '4 500 mg/kg'], ['Sens de la comparaison', 'plus la DL50 est petite, plus le produit est toxique']],
-    ver: 'Le raisonnement est inversé : une DL50 est la dose qui tue la moitié des animaux. Il faut plus de produit B (4 500 mg/kg) que de produit A (1 200 mg/kg) : A est plus toxique.',
-    q2: 'Quel produit est le plus toxique par ingestion ?',
+  P({ id: 'fds-val-dl50', schema: { type: 'fdsSchema' }, domaine: DOM, niveau: 2, titre: 'Comparer deux DL50', plausible: true,
+    enonce: 'Un élève lit deux rubriques 11 : DL50 = 1 200 mg/kg pour le produit A et DL50 = 4 500 mg/kg pour le produit B (même voie, même espèce). Il affirme : « A est plus toxique que B : il suffit d’une plus petite dose pour atteindre la DL50. »',
+    reperes: [['Masse d’un rat de laboratoire', '≈ 250 g']],
+    estimation: { q: 'Quelle masse de chaque produit, ingérée par un rat de 250 g, correspond à sa DL50 ?', aide: 'Masse = DL50 × masse de l’animal, avec la masse en kg : 0,25 kg.', conclusion: 'Il faut environ 300 mg de A mais environ 1 100 mg de B pour atteindre la DL50 : A est plus toxique. L’affirmation est plausible.', options: [
+      V('environ 300 mg pour A et environ 1 100 mg pour B', '1 200 × 0,25 = 300 mg ; 4 500 × 0,25 = 1 125 mg : il faut moins de A que de B.'),
+      F('environ 4,8 mg pour A et 18 mg pour B', 'Ce résultat vient d’une division par 250 : la masse de produit se calcule en multipliant la DL50 par la masse de l’animal en kg.'),
+      F('environ 300 g pour A et environ 1 100 g pour B', 'La masse de l’animal doit être convertie en kg (0,25 kg) : on obtient des mg, pas des g.'),
+    ] },
+    ver: 'Une DL50 est la dose qui tue la moitié des animaux. Il faut moins de produit A (1 200 mg/kg) que de produit B (4 500 mg/kg) pour l’atteindre : A est plus toxique.',
+    q2: 'Quel produit est le plus toxique par ingestion, et pourquoi ?',
     options: [
       V('le produit A, dont la DL50 est la plus petite', 'Une dose plus faible suffit à tuer la moitié des animaux.'),
-      F('le produit B, dont la DL50 est la plus grande', 'Une grande DL50 correspond à un produit moins toxique.'),
+      F('le produit B, dont la DL50 est la plus grande', 'Une grande DL50 correspond à un produit moins toxique : il faut en ingérer davantage.'),
       F('on ne peut pas comparer deux DL50', 'Pour la même voie et la même espèce, la comparaison est possible.'),
     ] }),
-  P({ id: 'fds-val-vlep', schema: { type: 'fdsSchema' }, domaine: DOM, niveau: 2, titre: 'Comparer des ppm et des mg/m³', plausible: false,
-    enonce: 'La rubrique 8 d’un solvant donne une VLEP sur 8 heures de 50 ppm, soit 178 mg/m³. Une mesure dans l’atelier donne 120 mg/m³. Un élève écrit : « 120 est plus grand que 50, donc la VLEP est dépassée. »',
-    reperes: [['VLEP 8 h', '50 ppm = 178 mg/m³'], ['Mesure', '120 mg/m³'], ['Règle', 'comparer deux valeurs exprimées dans la même unité']],
-    ver: 'L’élève compare des mg/m³ à des ppm. Dans la même unité, 120 mg/m³ est inférieur à 178 mg/m³ : la VLEP n’est pas dépassée.',
-    q2: 'Comment comparer correctement la mesure à la limite ?',
+  P({ id: 'fds-val-vlep', schema: { type: 'fdsSchema' }, domaine: DOM, niveau: 2, titre: 'Comparer des ppm et des mg/m³', plausible: true,
+    enonce: 'La rubrique 8 d’un solvant donne une VLEP sur 8 heures de 50 ppm, soit 178 mg/m³. Une mesure dans l’atelier donne 120 mg/m³. Un élève écrit : « 120 mg/m³ est inférieur à 178 mg/m³, la même limite dans la même unité : la VLEP n’est pas dépassée. »',
+    reperes: [['VLEP à court terme du même solvant', '100 ppm (15 minutes)']],
+    estimation: { q: 'Quel pourcentage de la VLEP sur 8 heures la mesure représente-t-elle, quand on compare dans la même unité ?', aide: 'Compare 120 mg/m³ à la limite exprimée en mg/m³, pas à celle en ppm.', conclusion: 'La mesure représente environ 67 % de la VLEP : elle n’est pas dépassée. L’affirmation est plausible.', options: [
+      V('environ 70 % : 120 sur 178', 'frac(120|178) ≈ 0,67, soit environ 67 % : sous la limite.'),
+      F('environ 240 % : 120 sur 50', 'Ce rapport compare des mg/m³ à des ppm : deux unités différentes, il n’a pas de sens.'),
+      F('environ 30 % : 50 sur 178', 'Ce rapport compare la limite en ppm à la limite en mg/m³ : il ne s’agit pas de la mesure.'),
+    ] },
+    ver: 'La même limite s’écrit 50 ppm ou 178 mg/m³. Dans la même unité, 120 mg/m³ est inférieur à 178 mg/m³ : la VLEP n’est pas dépassée.',
+    q2: 'Pourquoi ne faut-il pas comparer 120 à 50 ?',
     options: [
-      V('avec la même unité : 120 mg/m³ à 178 mg/m³', 'La limite a la même valeur dans les deux unités : on utilise celle de la mesure.'),
-      F('en prenant la plus petite des deux limites, 50', '50 et 178 sont la même limite dans deux unités, pas deux limites différentes.'),
-      F('en additionnant les deux valeurs de la fiche', 'Les deux valeurs de la fiche expriment la même limite : on ne les additionne pas.'),
+      V('les deux nombres sont exprimés dans des unités différentes : mg/m³ et ppm', 'On compare une mesure à la limite écrite dans la même unité qu’elle.'),
+      F('50 ppm est la limite à court terme, pas celle sur 8 heures', 'Le texte précise que 50 ppm est bien la VLEP sur 8 heures.'),
+      F('on compare toujours la mesure à la plus grande des deux valeurs de la fiche', 'Les deux valeurs de la fiche expriment la même limite : le choix dépend de l’unité de la mesure, pas de la taille du nombre.'),
     ] }),
   P({ id: 'fds-val-evier', schema: { type: 'fdsSchema' }, domaine: DOM, niveau: 2, titre: 'Dangereux ou pas pour l’évier ?', plausible: false,
-    enonce: 'Un élève lit la rubrique 2 d’un solvant : « Attention, mention H336 (somnolence, vertiges) ». Il en conclut : « Ce produit n’est pas dangereux pour l’environnement, je peux en verser un reste dans l’évier. »',
-    reperes: [['Mention H lue', 'H336 : danger pour la santé'], ['Rubrique de l’élimination', 'rubrique 13'], ['Rubrique des effets sur la nature', 'rubrique 12']],
+    enonce: 'Un élève lit la rubrique 2 d’un solvant : « Attention, mention H336 (somnolence, vertiges) ». Il en conclut : « Ce produit n’est pas dangereux pour l’environnement, je peux en verser 20 mL dans l’évier. »',
+    reperes: [['Mentions H2xx, H3xx, H4xx', 'dangers physiques, pour la santé, pour l’environnement'], ['Rubrique de l’élimination', 'rubrique 13'], ['Rubrique des effets sur la nature', 'rubrique 12']],
+    estimation: { q: 'À quelle série de dangers la mention H336 appartient-elle, et que dit-elle de l’effet du produit sur l’eau ?', aide: 'Regarde le premier chiffre de H336 et compare-le aux séries H2xx, H3xx, H4xx des repères.', conclusion: 'H336 est une mention H3xx : elle concerne la santé et ne dit rien de l’effet sur l’eau. L’affirmation de l’élève n’est pas plausible.', options: [
+      V('série H3xx (santé) : elle ne dit rien de l’effet sur l’eau', 'H336 décrit somnolence et vertiges, un effet sur la santé : pour l’eau, il faut lire H4xx ou la rubrique 12.'),
+      F('série H4xx (environnement) : le produit est sans danger pour l’eau', 'Les mentions H4xx concernent l’environnement : H336 est une mention H3xx.'),
+      F('série H2xx (dangers physiques) : le produit n’est ni inflammable ni polluant', 'Les mentions H2xx décrivent des dangers physiques comme l’inflammabilité : H336 décrit des vertiges.'),
+    ] },
     ver: 'La mention H336 concerne la santé, pas l’environnement. Pour éliminer un produit, il faut lire la rubrique 13 (et la rubrique 12 pour son effet sur le milieu aquatique) : un reste de solvant se met dans la filière de déchets prévue, pas à l’évier.',
-    q2: 'Où l’élève doit-il chercher comment éliminer le reste ?',
+    q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('dans la rubrique 13, relative à l’élimination', 'Elle indique la filière de déchets adaptée.'),
-      F('dans la rubrique 2, avec les mentions H', 'La rubrique 2 décrit les dangers ; elle ne dit pas comment éliminer.'),
-      F('dans la rubrique 14, relative au transport', 'La rubrique 14 concerne le transport du produit.'),
+      V('il passe d’une mention de santé à l’environnement', 'H336 ne renseigne pas sur l’élimination : il faut lire la rubrique 13 (et 12 pour l’effet sur l’eau).'),
+      F('il croit que le solvant n’a aucune mention de danger sur sa fiche', 'L’élève lit bien la mention H336 : l’erreur est dans la conclusion qu’il en tire.'),
+      F('il pense que la rubrique 13 de la FDS concerne le transport du produit', 'L’élève ne parle pas de la rubrique 13 : c’est d’ailleurs celle qu’il faudrait lire pour l’élimination.'),
     ] }),
 ];
 
@@ -84,10 +101,11 @@ const NBSP = s => s.replace(/ /g, ' ');
 const nb = x => String(x).replace('.', ',');
 const T = id => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
-const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
+// Ne garde que les données (et les raisons) qui figurent dans le texte de l'étape : pas de raison orpheline.
+const epure = f => (p, q) => { const b = f(p, q); const dans = k => b.texte.some(t => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => dans(k))), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(([k]) => dans(k))) }; };
 const mil = n => NBSP(M.fmt(n));
 export const FDS_SAPP = [
-  { id: 'fds-sapp-vlep', schema: () => ({ type: 'fdsSchema' }), domaine: DOM, titre: 'Comparer une mesure d’air à la VLEP', noms: ['Pourcentage de la VLEP 8 h', 'Écart avec la VLEP 8 h'],
+  { id: 'fds-sapp-vlep', schema: () => ({ type: 'fdsSchema' }), domaine: DOM, titre: 'Comparer une mesure d’air à la VLEP', noms: ['Pourcentage de la VLEP 8 h', 'Écart avec la VLEP 8 h'],
     gen: () => { const k = tire(M.VLEP_PRODUITS), v8 = M.FDS[k].vlep.h8[0]; return { k, v8, vct: M.FDS[k].vlep.ct[0], f: tire([0.2, 0.4, 0.5, 0.6, 0.8]), V0: tire([150, 300, 500]), n: tire([3, 4, 6]) }; },
     build: epure((p, q) => {
       const c = Math.round(p.v8 * p.f * 10) / 10;
@@ -96,23 +114,10 @@ export const FDS_SAPP = [
       const intro = ['La fiche de données de sécurité du ', M.nomF(p.k).toLowerCase(), ' indique une VLEP sur 8 heures de ', T('v8'), ' et une VLEP à court terme de ', T('vct'), '. Dans un atelier de ', T('V0'), ', ', T('n'), ' donnent une concentration moyenne de ', T('c'), ' sur 8 heures. '];
       const rais = { V0: 'Le volume de l’atelier n’intervient pas dans la comparaison des concentrations.', n: 'Le nombre de mesures n’intervient pas : on utilise leur moyenne, déjà donnée.', vct: 'La limite à court terme concerne une exposition de 15 minutes, pas une moyenne sur 8 heures.' };
       return q === 0
-        ? { tokens, derivees: ['pourcentage = concentration mesurée ÷ VLEP × 100'], texte: [...intro, 'Quel pourcentage de la VLEP sur 8 heures la concentration mesurée représente-t-elle ?'], utiles: ['c', 'v8'], raisons: rais,
-          cherche: { bonne: 'Le pourcentage de la VLEP 8 h atteint par la mesure', faux: ['La concentration limite à court terme', 'Le nombre de ppm de dépassement', 'La masse de solvant dans l’atelier'] }, manque: null, solution: { txt: 'p = frac(c|VLEP 8 h) × 100', val: Math.round(c / p.v8 * 1000) / 10, u: '%' } }
+        ? { tokens, derivees: ['pourcentage = frac(concentration mesurée|VLEP 8 h) × 100'], texte: [...intro, 'Quel pourcentage de la VLEP sur 8 heures la concentration mesurée représente-t-elle ?'], utiles: ['c', 'v8'], raisons: rais,
+          cherche: { bonne: 'Le pourcentage de la VLEP 8 h atteint par la mesure', faux: ['La concentration limite à court terme', 'Le nombre de ppm de dépassement', 'La masse de solvant dans l’atelier'] }, manque: null, solution: { txt: 'p = frac(c|VLEP 8 h) × 100', val: Math.round(c / p.v8 * 1000) / 10, u: '%' } }
         : { tokens, derivees: ['écart = VLEP − concentration mesurée'], texte: [...intro, 'De combien de ppm la concentration moyenne mesurée est-elle inférieure à la VLEP sur 8 heures ?'], utiles: ['c', 'v8'], raisons: rais,
-          cherche: { bonne: 'L’écart entre la VLEP 8 h et la mesure (en ppm)', faux: ['Le pourcentage de la VLEP atteint', 'La concentration limite à court terme', 'La concentration en mg/m³'] }, manque: null, solution: { txt: 'écart = VLEP 8 h − c', val: Math.round((p.v8 - c) * 10) / 10, u: 'ppm' } };
+          cherche: { bonne: 'L’écart entre la VLEP 8 h et la mesure (en ppm)', faux: ['Le pourcentage de la VLEP atteint', 'La concentration limite à court terme', 'La concentration en mg/m³'] }, manque: null, solution: { txt: 'écart = VLEP 8 h − c', val: Math.round((p.v8 - c) * 10) / 10, u: 'ppm' } };
     }) },
-  { id: 'fds-sapp-dose', schema: () => ({ type: 'fdsSchema' }), domaine: DOM, titre: 'Quelle masse de produit pour un essai de toxicité ?', noms: ['Masse correspondant à la DL50 pour un animal', 'Masse totale pour un lot d’animaux'],
-    gen: () => ({ k: tire(M.COMPARABLES), m: tire([200, 250, 300, 350]), N: tire([5, 8, 10]), j: tire([7, 14]) }),
-    build: epure((p, q) => {
-      const D = M.FDS[p.k].dl50, mkg = p.m / 1000, dose = D * mkg;
-      const tokens = { D: tok(`${mil(D)} mg/kg`, 'DL50 par ingestion chez le rat (rubrique 11)', D, 'mg/kg'), m: tok(`${p.m} g`, 'Masse d’un rat', p.m, 'g'), N: tok(`${p.N} rats`, 'Nombre de rats du lot', p.N, ''), j: tok(`${p.j} jours`, 'Durée d’observation', p.j, 'j') };
-      const intro = ['La rubrique 11 de la FDS du ', M.nomF(p.k).toLowerCase(), ' donne une DL50 par ingestion de ', T('D'), ' chez le rat. Un lot de ', T('N'), ' pèse chacun ', T('m'), ' ; on les observe pendant ', T('j'), '. '];
-      const rais = { j: 'La durée d’observation n’intervient pas dans le calcul de la dose.' };
-      const der = { id: 'mkg', nom: 'Masse d’un rat en kilogrammes', expr: 'm = frac(m (en g)|1000)', val: mkg, u: 'kg' };
-      return q === 0
-        ? { tokens, derivees: [der], texte: [...intro, 'Quelle masse de produit correspond à la DL50 pour un seul rat ?'], utiles: ['D', 'm'], raisons: { ...rais, N: 'Le nombre de rats ne change pas la dose pour un seul animal.' },
-          cherche: { bonne: 'La masse de produit correspondant à la DL50 pour un rat (en mg)', faux: ['La masse totale de produit pour tout le lot', 'La DL50 en g/kg', 'La masse d’un rat en milligrammes'] }, manque: null, solution: { txt: 'masse = DL50 × m (m en kg)', val: Math.round(dose * 100) / 100, u: 'mg' } }
-        : { tokens, derivees: [der], texte: [...intro, 'Quelle masse de produit faut-il en tout pour recevoir la DL50 sur chacun des rats du lot ?'], utiles: ['D', 'm', 'N'], raisons: rais,
-          cherche: { bonne: 'La masse totale de produit pour le lot (en mg)', faux: ['La masse de produit pour un seul rat', 'La masse totale du lot de rats', 'La DL50 du lot'] }, manque: null, solution: { txt: 'masse totale = N × DL50 × m (m en kg)', val: Math.round(p.N * dose * 100) / 100, u: 'mg' } };
-    }) },
+  // ex-S'APP fds-sapp-dose supprimé (essai de toxicité sur un lot d’animaux : situation artificielle, calcul intermédiaire à saisir).
 ];
