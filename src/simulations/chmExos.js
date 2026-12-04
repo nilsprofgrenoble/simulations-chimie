@@ -89,7 +89,7 @@ export const CHM_SAPP = [
         n: tok(`${p.n} bits`, 'Nombre de bits du CAN', p.n, 'bits'), PE: tok(`${f(p.PE)} V`, 'Pleine échelle du CAN', p.PE, 'V'), s: tok(`${p.s} mV/g`, 'Sensibilité moyenne de la balance et de son conditionneur', p.s, 'mV/g'),
         T: tok('22 °C', 'Température du local', 22, '°C'), d: tok('0,2 s', 'Durée d’une acquisition', 0.2, 's'),
       };
-      const raisons = { T: 'La température du local ne figure pas dans le calcul du quantum ni de la résolution.', d: 'La durée d’une acquisition n’intervient pas dans le quantum ni dans la résolution.' };
+      const raisons = { T: 'La température du local ne figure pas dans le calcul du quantum ni de la résolution.', d: 'La durée d’une acquisition n’intervient pas dans le quantum ni dans la résolution.', s: 'La sensibilité sert à passer du quantum (en mV) à la résolution (en g), pas à calculer le quantum lui-même.' };
       const debut = ['Une balance de laboratoire à jauge de contrainte est reliée à un CAN de ', T('n'), ', de pleine échelle ', T('PE'), '. Sa sensibilité moyenne, conditionneur compris, est de ', T('s'), '. Le local est à ', T('T'), ' et une acquisition dure ', T('d'), '. '];
       return k === 0
         ? { tokens, derivees: ['q = frac(pleine échelle|2ⁿ − 1)'], texte: [...debut, 'Quel est le quantum du CAN ?'], utiles: ['n', 'PE'], raisons,

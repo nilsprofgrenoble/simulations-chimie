@@ -49,14 +49,24 @@ export const RFL_VAL = [
       F('il aurait dû prendre le sinus de 1,33 plutôt que son arc sinus pour trouver l’angle', 'Le sinus de 1,33 n’a pas de sens ici : le problème est que la condition de réflexion totale n’est pas remplie.'),
     ] }),
   P({ id: 'rfl-val-snell', schema: { type: 'rflSchema', type2: 'snell' }, domaine: DOM, niveau: 2, titre: 'Un rayon qui s’écarte de la normale', plausible: false,
-    enonce: 'Un rayon passe de l’air (n = 1,00) dans du verre (n′ = 1,52) avec un angle d’incidence i = 40°. Un élève écrit : « sin r = n′ sin i = 1,52 × sin 40° = 0,977, donc r = 78° : le rayon réfracté s’éloigne de la normale ».',
-    reperes: [['Milieu 1 (air)', 'n = 1,00'], ['Milieu 2 (verre)', 'n′ = 1,52'], ['Angle d’incidence', '40°'], ['Résultat annoncé', 'r = 78°']],
-    ver: 'La loi donne sin r = frac(n sin i|n′) = frac(sin 40°|1,52) ≈ 0,42, soit r ≈ 25° : le rayon se rapproche de la normale en entrant dans un milieu plus réfringent. L’élève a multiplié par n′ au lieu de diviser, ce qui donne un angle de réfraction plus grand que l’angle d’incidence, impossible de l’air vers le verre.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+    estimation: {
+      q: 'Dans le verre, quel angle de réfraction attend-on, par rapport au cas de l’eau (r ≈ 29°) ?',
+      aide: 'Compare les indices du verre et de l’eau : lequel est le plus grand ? Qu’est-ce que cela change pour le rayon ?',
+      conclusion: 'Le résultat annoncé (78°) est bien supérieur à 29° : il n’est pas plausible.',
+      options: [
+        V('un angle inférieur à 29°', 'Le verre est plus réfringent que l’eau : le rayon se rapproche encore davantage de la normale, donc r est plus petit que 29°.'),
+        F('environ 29°, comme avec l’eau', 'Le verre et l’eau n’ont pas le même indice (1,52 contre 1,33) : l’angle n’est pas le même.'),
+        F('un angle compris entre 29° et 40°', 'Plus l’indice est grand, plus le rayon se rapproche de la normale : avec le verre l’angle est plus petit qu’avec l’eau, pas plus grand.'),
+        F('un angle supérieur à 40°', 'En entrant dans un milieu plus réfringent, le rayon se rapproche de la normale : r est plus petit que l’angle d’incidence i = 40°.'),
+      ] },
+    enonce: 'Un rayon laser passe de l’air (n = 1,00) dans un bloc de verre (n′ = 1,52). L’angle d’incidence vaut i = 40°. Un élève annonce un angle de réfraction r = 78°.',
+    reperes: [['Cas voisin : de l’air vers l’eau (n = 1,33), même angle d’incidence', 'r ≈ 29°'], ['Verre comparé à l’eau', 'plus réfringent (indice plus grand)']],
+    ver: 'La loi n sin i = n′ sin r donne sin r = frac(n sin i|n′) = frac(1,00 × sin 40°|1,52) ≈ 0,42, soit r ≈ 25°. Le verre est plus réfringent que l’eau : l’angle doit être inférieur à 29°, et 78° est bien trop grand. L’élève a échangé les deux indices : 1,52 × sin 40° ≈ 0,98, soit 78°.',
+    q2: 'Quelle erreur explique le résultat de l’élève ?',
     options: [
-      F('il a utilisé l’indice du verre à la place de celui de l’air', 'L’indice n′ = 1,52 est bien celui du verre : l’erreur est dans la façon de l’utiliser.'),
-      V('il a multiplié par n′ au lieu de diviser par n′', 'sin r = frac(n sin i|n′) : on divise par l’indice du milieu où se propage le rayon réfracté.'),
-      F('il aurait dû calculer cos i au lieu de sin i', 'Les angles de la loi de Snell-Descartes sont mesurés par rapport à la normale et se traitent avec le sinus.'),
+      V('il a échangé les deux indices dans la loi de Snell-Descartes', 'Avec les indices échangés, sin r = frac(n′ sin i|n) = 1,52 × sin 40° ≈ 0,98, soit 78° : c’est exactement la valeur annoncée.'),
+      F('il a mesuré l’angle par rapport à la surface du verre et non par rapport à la normale', 'Avec cette erreur, un rayon réfracté de 25° se lirait 65° par rapport à la surface, pas 78°.'),
+      F('il a laissé la calculatrice en radians', 'En radians, la calculatrice afficherait une valeur proche de 0,5 et non 78.'),
     ] }),
 ];
 

@@ -68,6 +68,12 @@ function Saisie({ e, val, set, chk, vu }) {
 function etapesDe(fam, it) {
   if (fam === 'decision') return it.etapes.map(e => e.type === 'num'
     ? { ...e, ok: v => { const x = lireNombre(v); return Number.isFinite(x) && proche(x, e.attendu, e.tol ?? 0.03); } } : { ...e, type: 'qcm' });
+  // Nouveau déroulé (audit du 04/12/2026) : « Estimer et juger » remplace le verdict à 2 options. L'élève choisit l'ordre de grandeur attendu ;
+  // le verdict (plausible ou non) s'en déduit. Champ facultatif « estimation » : { q, aide?, options: [[texte, bonne?, explication]] } ; sans lui, ancien déroulé.
+  if (fam === 'plausible' && it.estimation) return [
+    { id: 'estim', type: 'qcm', titre: 'Estimer et juger', q: it.estimation.q, o: it.estimation.options, aide: it.estimation.aide, conclusion: true },
+    { id: 'pourquoi', type: 'qcm', titre: it.plausible ? 'Aller plus loin' : 'Trouver l’erreur', q: it.q2, o: it.options, aide: it.aide2 },
+  ];
   if (fam === 'plausible') return [
     { id: 'verdict', type: 'qcm', fixe: true, titre: 'Ton verdict', q: 'Compare le résultat de l’élève aux repères. Est-il plausible ?', o: it.verdict,
       aide: 'Mets le résultat dans une unité qui te parle (km/h, bar, minutes…) puis compare-le à un repère : est-ce du même ordre de grandeur ?' },
@@ -135,11 +141,12 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
         {e.type === 'qcm' && <Qcm o={e.o} perm={perms[e.id]} val={rep[e.id]} set={i => majRep(e.id, i)} chk={c} vu={v} cacher={fam === 'plausible' && e.id === 'verdict' && !v && !fini}/>}
         {e.type === 'num' && <Saisie e={e} val={rep[e.id]} set={x => majRep(e.id, x)} chk={c} vu={v}/>}
         {aide[e.id] && <div data-aide style={{ fontSize: 13.5, color: '#92400e', background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '4px 8px', marginTop: 6 }}><Pic n="bulb"/>{T(e.aide)}</div>}
+        {e.conclusion && c && r.ok && <div data-conclusion style={{ fontSize: 14.5, color: KIT.txt, background: it.plausible ? '#f0fdf4' : '#fff7ed', border: `1px solid ${it.plausible ? '#bbf7d0' : '#fdba74'}`, borderRadius: 8, padding: '6px 10px', marginTop: 8, lineHeight: 1.5 }}><b>{it.estimation.conclusion || (it.plausible ? 'Le résultat annoncé est du même ordre de grandeur : il est plausible.' : 'Le résultat annoncé est très éloigné de cet ordre de grandeur : il n’est pas plausible.')}</b></div>}
         {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(r.msg)}</span> : null}</Verdict>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
-          {!aide[e.id] && !(c && r.ok) && <button onClick={() => setAide(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Coup de pouce</button>}
-          {c && !v && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
+          {e.aide && !aide[e.id] && !(c && r.ok) && <button onClick={() => setAide(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Coup de pouce</button>}
+          {c && !v && (r.ok || (e.type === 'qcm' ? rep[e.id] != null : !!rep[e.id])) && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
           {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
         </div>
       </div>);
@@ -155,7 +162,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
         <details data-methode style={{ ...styleBoite, fontSize: 13.5, color: KIT.txt }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700 }}>La démarche et un exemple résolu</summary>
           <ol style={{ margin: '6px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>{methode.map((m, i) => <li key={i}>{T(m)}</li>)}</ol>
-          {EXEMPLES[fam]}
+          {!it.estimation && EXEMPLES[fam]}
         </details>
         <div style={{ ...styleBoite, background: 'white' }}>
           <div style={{ fontSize: 12.5, color: KIT.txt2, fontWeight: 700 }}>{it.domaine} · {NIVEAUX[it.niveau]}</div>

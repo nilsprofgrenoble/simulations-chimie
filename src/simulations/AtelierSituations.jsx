@@ -105,7 +105,7 @@ export function SituationCarte({ def }) {
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
               <button onClick={() => corriger(e, i)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
-              {!(corrigee && bon) && <button onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
+              {corrigee && !bon && (e.type === 'saisie' ? Object.values(rep[e.id] || {}).some(v => v !== '' && v != null) : rep[e.id] != null) && <button onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
                 style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
               {!indice[e.id] && <button onClick={() => setIndice(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Indice</button>}
               {corrigee && (bon || voir) && i === etp && i < ex.etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}

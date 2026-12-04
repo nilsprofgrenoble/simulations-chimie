@@ -2,7 +2,7 @@ import CodeExo from '../CodeExo';
 import { useState } from "react";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, lireNombre, proche, avecIndices, indicesProfond, attrTest, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
 import { useSuivi } from "../suivi";
-import { ENONCES, nouvelEnonce, melange, nb } from "./AtelierDonneesBanque";
+import { ENONCES, nouvelEnonce, melange, nb, DOMAINES_NOUVEAU_DEROULE } from "./AtelierDonneesBanque";
 import { SITUATIONS } from "./AtelierSituationsBanque";
 import { SituationCarte } from "./AtelierSituations";
 import { Pic } from "../Pictos";
@@ -16,6 +16,7 @@ import { Visuel } from "./SchemasC1";
 // et dans quelle unité faut-il l'écrire ?  4. que faut-il calculer avant d'appliquer la formule ?  5. que faut-il chercher qui n'est pas dans l'énoncé ?
 
 const TOL = 0.01, TOL_DER = 0.015;
+
 
 const etiquette = t => (t.sym ? `${t.quoi} (${t.sym})` : t.quoi);
 const jeuxQuoi = ex => {
@@ -36,7 +37,9 @@ const selBilan = (ex, sel) => {
 // derivees : objets {id, nom, expr, val, u} = grandeurs à calculer (champ de saisie) ; chaînes = simples pistes (affichées après la réussite)
 const derCalc = ex => (ex.b.derivees || []).filter(d => d && typeof d === 'object');
 const derPistes = ex => (ex.b.derivees || []).filter(d => typeof d === 'string');
-const stagesDe = ex => ['cherche', 'sel', 'tab', ...(derCalc(ex).length ? ['der'] : []), ...(ex.b.manque ? ['manque'] : [])];
+const stagesDe = (ex, nouveau) => (nouveau
+  ? ['cherche', 'sel', 'tab', ...(derCalc(ex).length ? ['der'] : [])]
+  : ['cherche', 'sel', 'tab', ...(derCalc(ex).length ? ['der'] : []), ...(ex.b.manque ? ['manque'] : [])]);
 const repVide = () => ({ cherche: null, sel: [], tab: {}, der: {}, manque: null });
 const propositions = (o, graine) => melange([o.bonne, ...o.faux], graine);
 
@@ -55,7 +58,7 @@ function SchemaEnIndice({ schema }) {
 // « 10^9 » → « 10⁹ » : vrais exposants dans les valeurs des énoncés
 const SUPX = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const expo = t => typeof t === 'string' ? t.replace(/10\^(-?\d+)/g, (_, e) => '10' + e.split('').map(c => SUPX[c]).join('')) : t;
-function Texte({ ex, sel, onToggle, marque }) {
+function Texte({ ex, sel, onToggle, marque, enLigne }) {
   const style = id => {
     const m = marque ? marque(id) : null, choisi = sel.includes(id);
     let fond = '#e0f2fe', bord = '1.5px dotted #38bdf8';
@@ -69,7 +72,7 @@ function Texte({ ex, sel, onToggle, marque }) {
   const morceaux = [...ex.b.texte];
   let question = null;
   const dernier = morceaux[morceaux.length - 1];
-  if (typeof dernier === 'string' && dernier.trim().endsWith('?')) {
+  if (!enLigne && typeof dernier === 'string' && dernier.trim().endsWith('?')) {
     const coupes = [...dernier.matchAll(/(?<=[.!])\s+(?=[A-ZÉÈÀÂÎÔ])/g)];
     const k = coupes.length ? coupes[coupes.length - 1] : null;
     if (k) { question = dernier.slice(k.index + k[0].length).trim(); morceaux[morceaux.length - 1] = dernier.slice(0, k.index).trimEnd(); }
@@ -82,7 +85,7 @@ function Texte({ ex, sel, onToggle, marque }) {
     <div>
       {paragraphes.map((par, n) => (
         <p key={n} style={{ fontSize: 16, lineHeight: 2, color: KIT.txt, margin: '0 0 8px' }}>
-          {par.map((m, i) => typeof m === 'string' ? <span key={i}>{avecIndices(expo(m))}</span> : (
+          {par.map((m, i) => typeof m === 'string' ? <span key={i}>{avecIndices(expo(m).replace(/ ([?!:;])/g, '\u202f$1'))}</span> : (
             <button key={i} data-id={m.t} data-utile={ex.b.utiles.includes(m.t) ? 'true' : 'false'} aria-pressed={sel.includes(m.t)}
               onClick={() => onToggle(m.t)} style={style(m.t)}>{avecIndices(expo(ex.b.tokens[m.t].aff))}</button>
           ))}
@@ -133,27 +136,35 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
   const [vu, setVu] = useState({});               // corrections demandées
   const [etp, setEtp] = useState(0);              // dernière étape ouverte
   const [indice, setIndice] = useState({});
+  const [essais, setEssais] = useState({});          // nombre de corrections demandées par étape (retour détaillé à partir du 2e essai)
+  const [formuleVue, setFormuleVue] = useState(false);
 
-  const charger = (id, q) => { try { document.activeElement?.blur?.(); } catch { /* sans effet */ } setEx(nouvelEnonce(id, q)); setRep(repVide()); setChk({}); setVu({}); setEtp(0); setIndice({}); };
-  const stages = stagesDe(ex);
+  const charger = (id, q) => { try { document.activeElement?.blur?.(); } catch { /* sans effet */ } setEx(nouvelEnonce(id, q)); setRep(repVide()); setChk({}); setVu({}); setEtp(0); setIndice({}); setEssais({}); setFormuleVue(false); };
+  const defCourant = ENONCES.find(e => e.id === ex.id);
+  const nouveau = DOMAINES_NOUVEAU_DEROULE.has(defCourant.domaine);
+  const stages = stagesDe(ex, nouveau);
+  const requises = nouveau ? stages.filter(k => k !== 'der') : stages;
 
   const okEtape = {
     cherche: rep.cherche === ex.b.cherche.bonne,
     sel: selBilan(ex, rep.sel).ok,
-    tab: lignes(ex).every(id => rowOk(ex, rep, id)),
+    tab: lignes(ex).every(id => rowOk(ex, rep, id)) && (!nouveau || !ex.b.manque || rep.manque === ex.b.manque.bonne),
     der: derCalc(ex).every(d => derOk(rep, d)),
     manque: !!ex.b.manque && rep.manque === ex.b.manque.bonne,
   };
   const toggle = id => { setChk(c => ({ ...c, sel: false })); setRep(r => ({ ...r, sel: r.sel.includes(id) ? r.sel.filter(x => x !== id) : [...r.sel, id] })); };
   const sb = selBilan(ex, rep.sel);
-  const reussi = stages.every(k => chk[k] && okEtape[k]);
+  const reussi = requises.every(k => chk[k] && okEtape[k]);
   const suivi = useSuivi(`34:${choix.id}.${choix.q}`, reussi);
-  const corriger = (k, vue = false) => { if (vue) suivi.vue(); else suivi.etape(okEtape[k]); setChk(c => ({ ...c, [k]: true })); };
+  const corriger = (k, vue = false) => { if (vue) suivi.vue(); else { suivi.etape(okEtape[k]); setEssais(e => ({ ...e, [k]: (e[k] || 0) + 1 })); } setChk(c => ({ ...c, [k]: true })); };
+  const detail = k => (essais[k] || 0) >= 2 || !!vu[k];     // couleurs et décomptes : pas au premier essai
+  // Une « tentative » = une vraie réponse donnée (corriger sans rien répondre n'ouvre pas la correction)
+  const aRepondu = k => (k === 'cherche' ? rep.cherche != null : k === 'sel' ? rep.sel.length > 0 : k === 'tab' ? Object.values(rep.tab || {}).some(r => r && (r.quoi || r.val)) || (nouveau && rep.manque != null) : k === 'der' ? Object.values(rep.der || {}).some(v => v !== '' && v != null) : rep.manque != null);
 
   const barre = (k, i) => (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
       <button onClick={() => corriger(k)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
-      {!(chk[k] && okEtape[k]) && <button onClick={() => { corriger(k, true); setVu(v => ({ ...v, [k]: true })); }}
+      {chk[k] && !okEtape[k] && aRepondu(k) && <button onClick={() => { corriger(k, true); setVu(v => ({ ...v, [k]: true })); }}
         style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
       {(k === 'sel' || k === 'tab') && !indice[k] && <button onClick={() => setIndice(x => ({ ...x, [k]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Indice</button>}
       {(okEtape[k] || vu[k]) && chk[k] && i === etp && i < stages.length - 1 && <button onClick={() => setEtp(e => e + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
@@ -164,7 +175,7 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
   const blocs = {
     cherche: i => (
       <div key="cherche" style={styleBoite}>
-        {titreEtape(i + 1, 'Que demande l’énoncé ?')}
+        {titreEtape(i + 1, nouveau ? 'Que cherche-t-on, et dans quelle unité ?' : 'Que demande l’énoncé ?')}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {propositions(ex.b.cherche, ex.graine).map((o, rang) => (
             <button key={o} data-ok={attrTest(o === ex.b.cherche.bonne ? 'true' : 'false')} onClick={() => { setRep(r => ({ ...r, cherche: o })); setChk(c => ({ ...c, cherche: false })); }}
@@ -177,15 +188,15 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
       </div>),
     sel: i => (
       <div key="sel" style={styleBoite}>
-        {titreEtape(i + 1, 'Cliquez sur les données utiles pour répondre à la question')}
+        {titreEtape(i + 1, nouveau ? 'Triez : cliquez sur les données utiles pour répondre à la question' : 'Cliquez sur les données utiles pour répondre à la question')}
         <div style={{ fontSize: 13, color: KIT.txt2 }}>Cliquez dans le texte de l’énoncé (en haut) : un deuxième clic annule la sélection. {rep.sel.length} donnée{rep.sel.length > 1 ? 's' : ''} sélectionnée{rep.sel.length > 1 ? 's' : ''}.</div>
-        {indice.sel && <Correction>Il y a {ex.b.utiles.length} données utiles. Repérez dans la formule chaque grandeur dont il faut connaître la valeur, puis cherchez-la dans l’énoncé.</Correction>}
+        {indice.sel && <Correction>Il y a {ex.b.utiles.length} données utiles. {nouveau ? 'Relisez la question : de quelles grandeurs a-t-on besoin pour y répondre ? Cherchez-les dans l’énoncé.' : 'Repérez dans la formule chaque grandeur dont il faut connaître la valeur, puis cherchez-la dans l’énoncé.'}</Correction>}
         {chk.sel && (
           <div>
-            <Verdict ok={sb.ok}>{sb.ok ? 'Toutes les données utiles, et seulement elles.' : `${sb.mauvais.length ? `${sb.mauvais.length} donnée(s) inutile(s) choisie(s). ` : ''}${sb.manques.length ? `${sb.manques.length} donnée(s) utile(s) oubliée(s).` : ''}`}</Verdict>
-            {sb.mauvais.map(id => <div key={id} style={{ fontSize: 13.5, color: '#9a3412', marginTop: 4 }}><Pic n="ko"/><b>{avecIndices(expo(ex.b.tokens[id].aff))}</b> ({avecIndices(ex.b.tokens[id].quoi)}) : {avecIndices((ex.b.raisons || {})[id] || 'cette donnée n’intervient pas dans le calcul demandé.')}</div>)}
+            <Verdict ok={sb.ok}>{sb.ok ? 'Toutes les données utiles, et seulement elles.' : !detail('sel') ? 'Il y a des erreurs dans votre sélection : relisez la question et ne gardez que ce dont on a besoin pour y répondre.' : `${sb.mauvais.length ? `${sb.mauvais.length} donnée(s) inutile(s) choisie(s). ` : ''}${sb.manques.length ? `${sb.manques.length} donnée(s) utile(s) oubliée(s).` : ''}`}</Verdict>
+            {detail('sel') && sb.mauvais.map(id => <div key={id} style={{ fontSize: 13.5, color: '#9a3412', marginTop: 4 }}><Pic n="ko"/><b>{avecIndices(expo(ex.b.tokens[id].aff))}</b> ({avecIndices(ex.b.tokens[id].quoi)}) : {avecIndices((ex.b.raisons || {})[id] || 'cette donnée n’intervient pas dans le calcul demandé.')}</div>)}
             {vu.sel && sb.manques.map(id => <div key={id} style={{ fontSize: 13.5, color: '#9a3412', marginTop: 4 }}><Pic n="warn"/>À ne pas oublier : <b>{avecIndices(expo(ex.b.tokens[id].aff))}</b> ({avecIndices(ex.b.tokens[id].quoi)}).</div>)}
-            {!vu.sel && sb.manques.length > 0 && <div style={{ fontSize: 13.5, color: '#9a3412', marginTop: 4 }}><Pic n="warn"/>Il manque encore {sb.manques.length} donnée(s) utile(s).</div>}
+            {detail('sel') && !vu.sel && sb.manques.length > 0 && <div style={{ fontSize: 13.5, color: '#9a3412', marginTop: 4 }}><Pic n="warn"/>Il manque encore {sb.manques.length} donnée(s) utile(s).</div>}
           </div>)}
         {barre('sel', stages.indexOf('sel'))}
       </div>),
@@ -193,7 +204,8 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
       const noms = jeuxQuoi(ex);
       return (
         <div key="tab" style={styleBoite}>
-          {titreEtape(i + 1, 'Associez chaque donnée utile à la grandeur de la formule, puis écrivez sa valeur dans l’unité demandée')}
+          {titreEtape(i + 1, nouveau ? 'Traduisez : associez chaque donnée utile à la grandeur de la formule, puis écrivez sa valeur dans l’unité demandée' : 'Associez chaque donnée utile à la grandeur de la formule, puis écrivez sa valeur dans l’unité demandée')}
+          {nouveau && <div data-formule="1" style={{ margin: '4px 0 8px', background: '#f1f5f9', border: `1px solid ${KIT.bord}`, borderRadius: 8, padding: '6px 10px', fontSize: 15, color: KIT.txt }}><b>Formule à utiliser :</b> {avecIndices(ex.b.solution.txt)}</div>}
           {indice.tab && <Correction>Pensez aux conversions : cm → m, mL → L, kW → W, heures → secondes, selon l’unité imposée à droite.</Correction>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {lignes(ex).map(id => {
@@ -210,12 +222,23 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
                   <input aria-label={`Valeur de ${t.aff}`} placeholder="valeur" value={r.val ?? ''} onChange={x => { const v = x.target.value; setRep(q => ({ ...q, tab: { ...q.tab, [id]: { ...q.tab[id], val: v } } })); setChk(c => ({ ...c, tab: false })); }}
                     style={{ width: 90, fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}` }}/>
                   <span style={{ fontSize: 14, color: KIT.txt2 }}>{t.use.u}</span>
-                  {chk.tab && <span style={{ fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
+                  {chk.tab && (okEtape.tab || detail('tab')) && <span style={{ fontWeight: 700, color: ok ? '#15803d' : '#b91c1c' }}>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                   {chk.tab && !ok && vu.tab && <span style={{ fontSize: 13, color: '#075985' }}>→ {etiquette(t)} = {nb(t.use.val)} {t.use.u}</span>}
                 </div>);
             })}
           </div>
-          {chk.tab && <Verdict ok={okEtape.tab}>{okEtape.tab ? 'Toutes les lignes sont justes.' : 'Au moins une ligne est à revoir (grandeur ou valeur/unité).'}</Verdict>}
+                    {nouveau && ex.b.manque && (
+            <div data-manque style={{ marginTop: 10 }}>
+              <div style={{ ...styleQuestion('#0ea5e9'), fontSize: 14.5 }}>Que faut-il encore chercher ou calculer, qui n’est pas dans l’énoncé ?</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {propositions(ex.b.manque, ex.graine + 7).map((o, rang) => (
+                  <button key={o} data-ok={attrTest(o === ex.b.manque.bonne ? 'true' : 'false')} onClick={() => { setRep(r => ({ ...r, manque: o })); setChk(c => ({ ...c, tab: false })); }}
+                    style={{ ...styleBouton(rep.manque === o, '#0ea5e9'), ...styleCarteReponse, fontWeight: 600 }}><Lettre i={rang}/><span>{avecIndices(o)}</span></button>
+                ))}
+              </div>
+              {vu.tab && <Correction>{avecIndices(ex.b.manque.bonne)}. {avecIndices(ex.b.manque.expl)}</Correction>}
+            </div>)}
+          {chk.tab && <Verdict ok={okEtape.tab}>{okEtape.tab ? 'Toutes les lignes sont justes.' : nouveau && ex.b.manque && lignes(ex).every(id => rowOk(ex, rep, id)) ? 'Les lignes sont justes, mais il manque encore quelque chose : relisez la question avec la formule sous les yeux.' : 'Au moins une ligne est à revoir (grandeur ou valeur/unité).'}</Verdict>}
           {barre('tab', stages.indexOf('tab'))}
         </div>);
     },
@@ -255,13 +278,12 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
   };
 
   const marqueSel = id => {
-    if (!chk.sel) return null;
+    if (!chk.sel || !detail('sel')) return null;
     const u = ex.b.utiles.includes(id), c = rep.sel.includes(id);
     if (c && u) return 'bon'; if (c && !u) return 'mauvais';
     if (!c && u && vu.sel) return 'manque';
     return null;
   };
-  const defCourant = ENONCES.find(e => e.id === ex.id);
 
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
@@ -274,10 +296,14 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ ...styleBoite, background: 'white' }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>{defCourant.domaine} — {defCourant.titre}<CodeExo cle={`34:${choix.id}.${choix.q}`}/></div>
-          <Texte ex={ex} sel={rep.sel} onToggle={toggle} marque={marqueSel}/>
+          <Texte ex={ex} sel={rep.sel} onToggle={toggle} marque={marqueSel} enLigne={nouveau}/>
+          {(!nouveau || (formuleVue && stages.indexOf('tab') > etp)) ? (
           <div data-formule="1" style={{ marginTop: 8, background: '#f1f5f9', border: `1px solid ${KIT.bord}`, borderRadius: 8, padding: '6px 10px', fontSize: 15, color: KIT.txt }}>
-            <b>Formule à utiliser :</b> {avecIndices(ex.b.solution.txt)}
-          </div>
+              <b>Formule à utiliser :</b> {avecIndices(ex.b.solution.txt)}
+            </div>
+          ) : (nouveau && stages.indexOf('tab') > etp) && (
+            <button type="button" data-indice-formule onClick={() => setFormuleVue(true)} style={{ ...stylePetitBouton(false), marginTop: 8 }}><Pic n="bulb"/>Indice : voir la formule à utiliser</button>
+          )}
         </div>
         {stages.filter((_, i) => i <= etp).map(k => blocs[k](stages.indexOf(k)))}
         {reussi && derPistes(ex).length > 0 && (

@@ -7450,7 +7450,12 @@ export const PREVOIR = [
       F('la même, car la glace est à la même température', 'La température est la même, mais la masse change : plus il y a de glace à faire fondre, plus il faut d’énergie.'),
       F('neuf fois plus grande, car 0,90 vaut 9 fois 0,10', 'On compare 0,90 kg à 0,30 kg : le rapport est 3, pas 9.'),
       F('trois fois plus petite, car il y a plus de glace', 'Plus de glace demande plus d’énergie, pas moins : l’énergie est multipliée par 3.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’énergie nécessaire est proportionnelle à la masse qui fond : E = m × L', 'La glace est la même (même L) : si la masse est multipliée par 3, l’énergie à fournir l’est aussi.'),
+      F('la glace fond toujours à 0 °C, donc il faut toujours la même énergie', 'La température de fusion ne dépend pas de la masse, mais l’énergie, si : elle est proportionnelle à la masse. Il ne faut pas confondre température et énergie.'),
+      F('la glace fond plus vite quand il y a plus de glace, donc il faut moins d’énergie', 'La vitesse de fonte ne dit rien de l’énergie nécessaire : celle-ci dépend de la masse à faire fondre, pas de la durée.'),
+    ] } },
   { id: 'etat2gt-ana-peau', domaine: 'Changement d’état (2GT)', titre: 'L’éthanol qui refroidit la peau',
     enonce: 'On frotte de l’éthanol sur la peau : le liquide s’évapore et la peau paraît froide.', q: 'Que peut-on dire de la vaporisation de l’éthanol ?', options: [
       V('elle est endothermique : l’éthanol prend l’énergie à la peau', 'En se vaporisant, l’éthanol reçoit de l’énergie de son milieu, la peau, qui se refroidit : le système reçoit de l’énergie, c’est endothermique.'),

@@ -57,7 +57,7 @@ function diagOrdre(dem, seq) {
 }
 
 // ── Briques d'interface ──
-function Qcm({ o, perm, val, set, chk, vu }) {
+function Qcm({ o, perm, val, set, chk, vu, cacherBon }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {perm.map((i, rang) => {
@@ -65,7 +65,7 @@ function Qcm({ o, perm, val, set, chk, vu }) {
         return (
           <div key={`${i}-${T(o[i][0])}`}>
             <button data-ok={attrTest(o[i][1] ? 'true' : 'false')} onClick={() => set(i)} style={{ ...choix(val === i && !etat, etat), width: '100%' }}><Lettre i={rang}/><span>{T(o[i][0])}</span></button>
-            {((chk && val === i) || vu) && <Expl ok={o[i][1]}>{o[i][1] ? '✔ ' : '✘ '}{T(o[i][2])}</Expl>}
+            {((chk && val === i) || vu) && !(cacherBon && o[i][1] && !vu) && <Expl ok={o[i][1]}>{o[i][1] ? '✔ ' : '✘ '}{T(o[i][2])}</Expl>}
           </div>);
       })}
     </div>);
@@ -145,16 +145,17 @@ function Ordre({ dem, perm, seq, setSeq, chk, vu }) {
 
 // ── Étapes d'un exercice ──
 function etapesDe(fam, it) {
+  // La démarche complète ne refait plus « que cherche-t-on » ni le tri des données : ces deux gestes sont travaillés en S'APP (audit du 04/12/2026).
   if (fam === 'probleme') return [
-    { id: 'cherche', type: 'qcm', titre: 'Que cherche-t-on ?', q: it.cherche.q, o: it.cherche.options },
-    { id: 'donnees', type: 'tri', titre: 'Trier les données de l’énoncé', q: 'Pour chaque donnée, indiquez si elle est utile pour répondre.', d: it.donnees },
     ...(it.aConnaitre ? [{ id: 'connaitre', type: 'qcm', titre: 'Ce qui manque dans l’énoncé', q: it.aConnaitre.q, o: it.aConnaitre.options }] : []),
     { id: 'relations', type: 'multi', titre: 'Choisir les relations', q: 'Cochez toutes les relations nécessaires, et seulement elles.', o: it.relations.options },
     { id: 'hypotheses', type: 'multi', titre: 'Expliciter les hypothèses', q: 'Cochez les hypothèses nécessaires pour appliquer ces relations, et seulement elles.', o: it.hypotheses.options },
     { id: 'demarche', type: 'ordre', titre: 'Ordonner la démarche', dem: it.demarche },
   ];
   if (fam === 'hypothese') return [{ id: 'h', type: 'multi', titre: 'Hypothèses nécessaires', q: 'Cochez toutes les hypothèses nécessaires, et seulement elles.', o: it.options }];
-  return [{ id: 'q', type: 'qcm', titre: fam === 'relation' ? 'Choisir la relation' : fam === 'algorithme' ? 'Compléter l’algorithme' : (fam === 'mouvement' || fam === 'champ') ? 'Reconnaître sur le schéma' : 'Prévoir', q: it.q, o: it.options }];
+  const premiere = { id: 'q', type: 'qcm', titre: fam === 'relation' ? 'Choisir la relation' : fam === 'algorithme' ? 'Compléter l’algorithme' : (fam === 'mouvement' || fam === 'champ') ? 'Reconnaître sur le schéma' : 'Prévoir', q: it.q, o: it.options };
+  // Prévoir PUIS justifier (champ facultatif « justification » : { q, options }) : ce qui distingue une prévision comprise d'un coup de chance.
+  return it.justification ? [premiere, { id: 'j', type: 'qcm', titre: 'Justifier', q: it.justification.q, o: it.justification.options }] : [premiere];
 }
 const permsDe = etapes => Object.fromEntries(etapes.map(e => [e.id,
   e.type === 'ordre' ? melange(e.dem.etapes.length + e.dem.pieges.length) : e.o ? melange(e.o.length) : null]));
@@ -169,6 +170,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
   const [etp, setEtp] = useState(0);
+  const [essais, setEssais] = useState({});       // corrections demandées par étape : retour détaillé à partir du 2e essai
 
   const majRep = (id, v) => { setRep(r => ({ ...r, [id]: v })); setChk(c => ({ ...c, [id]: false })); };
 
@@ -186,6 +188,9 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
     }
     return diagOrdre(e.dem, r || []);
   };
+  const detail = e => (essais[e.id] || 0) >= 2 || !!vu[e.id];
+  // une « tentative » = une vraie réponse (corriger à vide n'ouvre pas la correction)
+  const aRepondu = e => { const r = rep[e.id]; return e.type === 'qcm' ? r != null : e.type === 'ordre' ? !!(r && r.length) : !!r && Object.values(r).some(v => v != null && v !== false); };
   const fini = etapes.every(e => chk[e.id] && (resultat(e).ok || vu[e.id]));
   const reussi = etapes.every(e => chk[e.id] && resultat(e).ok);
   const suivi = useSuivi(`37:${fam}:${it.id}`, reussi);
@@ -196,15 +201,15 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
       <div key={e.id} data-etape={e.id} style={styleBoite}>
         <div style={{ fontSize: 12.5, fontWeight: 800, color: ORANGE_GUIDE, letterSpacing: 0.3, textTransform: 'uppercase' }}>{etapes.length > 1 ? `Étape ${k + 1} / ${etapes.length} — ` : ''}{e.titre}</div>
         {e.q && <div style={styleQuestion(ORANGE_GUIDE)}>{T(e.q)}</div>}
-        {e.type === 'qcm' && <Qcm o={e.o} perm={perms[e.id]} val={rep[e.id]} set={i => majRep(e.id, i)} chk={c} vu={v}/>}
-        {e.type === 'multi' && <Multi o={e.o} perm={perms[e.id]} sel={rep[e.id] || {}} chk={c} vu={v}
+        {e.type === 'qcm' && <Qcm o={e.o} perm={perms[e.id]} val={rep[e.id]} set={i => majRep(e.id, i)} chk={c} vu={v} cacherBon={e.id === 'q' && !!it.justification && !fini}/>}
+        {e.type === 'multi' && <Multi o={e.o} perm={perms[e.id]} sel={rep[e.id] || {}} chk={c && detail(e)} vu={v}
           toggle={i => majRep(e.id, { ...(rep[e.id] || {}), [i]: !(rep[e.id] || {})[i] })}/>}
-        {e.type === 'tri' && <Tri d={e.d} rep={rep[e.id] || {}} chk={c} vu={v} set={(i, x) => majRep(e.id, { ...(rep[e.id] || {}), [i]: x })}/>}
+        {e.type === 'tri' && <Tri d={e.d} rep={rep[e.id] || {}} chk={c && detail(e)} vu={v} set={(i, x) => majRep(e.id, { ...(rep[e.id] || {}), [i]: x })}/>}
         {e.type === 'ordre' && <Ordre dem={e.dem} perm={perms[e.id]} seq={rep[e.id] || []} chk={c} vu={v} setSeq={s => majRep(e.id, s)}/>}
-        {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(r.msg)}</span> : null}</Verdict>}
+        {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(e.type === 'qcm' || detail(e) ? r.msg : 'Relisez la question et vérifiez chaque proposition.')}</span> : null}</Verdict>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-          {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
-          {c && !v && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
+          {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setEssais(x => ({ ...x, [e.id]: (x[e.id] || 0) + 1 })); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
+          {c && !v && (r.ok || aRepondu(e)) && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
           {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
         </div>
       </div>);
