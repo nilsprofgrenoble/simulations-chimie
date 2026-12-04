@@ -203,14 +203,14 @@ export const ENONCES = [
       const raisons = { f: 'La fréquence du signal ne change pas la célérité du son dans l’eau : elle ne sert pas à calculer une distance.', L: 'La longueur du bateau n’intervient pas dans le trajet du signal vers le fond.' };
       if (q === 0) {
         tokens.c = tok('1 500 m/s', 'Célérité du son dans l’eau', c, 'm·s⁻¹');
-        return { tokens, derivees: [{ id: 'dAR', nom: 'Distance parcourue par le signal (aller-retour)', expr: 'd = c × Δt', val: c * dt, u: 'm' }],
+        return { tokens, derivees: ['distance parcourue par le signal (aller-retour) : d = c × Δt'],
           texte: ['Le sondeur d’un bateau de ', T('L'), ' de long émet vers le fond un signal sonore de fréquence ', T('f'), '. L’écho revient ', T('dt'), ' après l’émission. La célérité du son dans l’eau est ', T('c'), '. Quelle est la profondeur de la mer ?'],
           utiles: ['dt', 'c'], raisons,
           cherche: { bonne: 'La profondeur de la mer (en m)', faux: ['La longueur de l’onde sonore (en m)', 'La fréquence de l’écho (en Hz)', 'La durée de l’aller seul (en ms)'] },
           manque: null, solution: { txt: 'profondeur = frac(c × Δt|2) (le signal fait un aller-retour)', val: H, u: 'm' } };
       }
       tokens.H = tok(`${nb(H, 0)} m`, 'Profondeur de la mer sous le bateau', H, 'm');
-      return { tokens, derivees: [{ id: 'dAR', nom: 'Distance parcourue par le signal (aller-retour)', expr: 'd = 2 × H', val: 2 * H, u: 'm' }],
+      return { tokens, derivees: ['distance parcourue par le signal (aller-retour) : d = 2 × H'],
         texte: ['Pour étalonner son sondeur, un bateau de ', T('L'), ' de long émet un signal de fréquence ', T('f'), ' au-dessus d’un fond situé à ', T('H'), ' de profondeur. L’écho revient ', T('dt'), ' après l’émission. Quelle est la célérité du son dans l’eau ?'],
         utiles: ['H', 'dt'], raisons,
         cherche: { bonne: 'La célérité du son dans l’eau (en m/s)', faux: ['La profondeur de la mer (en m)', 'La longueur d’onde du signal (en m)', 'La durée de l’aller seul (en s)'] },
@@ -220,23 +220,24 @@ export const ENONCES = [
   // ───────────────────────────── Ondes mécaniques (1G) : une station sismique
   {
     id: 'ond1g-celerite-station', domaine: 'Ondes mécaniques : célérité et retard', titre: 'Une station sismique', noms: ['Distance station – foyer du séisme', 'Célérité des ondes sismiques'],
-    gen: () => ({ c: tire([5.5, 6.0, 6.5, 7.0]), dt: tire([6, 8, 10, 12, 15, 20]), M: tire([4.2, 5.0, 5.8, 6.3]) }),
+    gen: () => ({ c: tire([5.5, 6.0, 6.5, 7.0]), dt: tire([6, 8, 10, 12, 15, 20]), M: tire([4.2, 5.0, 5.8, 6.3]), S: tire([20, 30, 45]) }),
     build: (p, q) => {
       const c = p.c * 1000, dt = p.dt, d = c * dt;
       const tokens = {
         dt: tok(`${p.dt} s`, 'Durée entre le séisme et l’arrivée de l’onde à la station', dt, 's'),
         M: tok(`${nb(p.M, 1)}`, 'Magnitude du séisme', p.M, ''),
+        S: tok(`${p.S} s`, 'Durée de la secousse ressentie à la station', p.S, 's'),
       };
-      const raisons = { M: 'La magnitude mesure l’énergie libérée par le séisme : elle n’intervient pas dans la durée de propagation.' };
+      const raisons = { M: 'La magnitude mesure l’énergie libérée par le séisme : elle n’intervient pas dans la durée de propagation.', S: 'La durée de la secousse n’est pas la durée de propagation de l’onde entre le foyer et la station : elle ne sert pas à trouver la distance ni la célérité.' };
       if (q === 0) {
         tokens.c = tok(`${nb(p.c, 1)} km/s`, 'Célérité des ondes sismiques P dans la croûte', c, 'm·s⁻¹');
-        return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ' se produit près de la surface (séisme superficiel : on assimile le foyer à l’épicentre). Les ondes P, de célérité ', T('c'), ', atteignent une station sismique ', T('dt'), ' après le séisme (on suppose l’instant du séisme connu). Quelle est la distance entre la station et le foyer du séisme ?'],
+        return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ', superficiel (foyer assimilé à l’épicentre), est enregistré par une station. Les ondes P, de célérité ', T('c'), ', y arrivent ', T('dt'), ' après le séisme (instant du séisme connu) ; la secousse y dure ', T('S'), '. Quelle est la distance entre la station et le foyer ?'],
           utiles: ['dt', 'c'], raisons,
           cherche: { bonne: 'La distance station – foyer (en m)', faux: ['La magnitude du séisme', 'La durée de l’onde réfléchie (en s)', 'L’énergie libérée par le séisme (en J)'] },
           manque: null, solution: { txt: 'd = c × Δt', val: d, u: 'm' } };
       }
       tokens.d = tok(`${nb(d / 1000)} km`, 'Distance entre la station et le foyer du séisme', d, 'm');
-      return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ' superficiel est enregistré à ', T('d'), ' de la station (on assimile le foyer à l’épicentre). L’onde P arrive à la station ', T('dt'), ' après le séisme (on suppose l’instant du séisme connu). Quelle est la célérité de l’onde ?'],
+      return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ', superficiel, est enregistré à ', T('d'), ' de la station (foyer assimilé à l’épicentre). L’onde P y arrive ', T('dt'), ' après le séisme (instant du séisme connu) ; la secousse y dure ', T('S'), '. Quelle est la célérité de l’onde ?'],
         utiles: ['d', 'dt'], raisons,
         cherche: { bonne: 'La célérité de l’onde P (en m/s)', faux: ['La distance station – foyer (en m)', 'La durée de propagation (en s)', 'La magnitude du séisme'] },
         manque: null, solution: { txt: 'c = frac(d|Δt)', val: c, u: 'm·s⁻¹' } };
@@ -3582,19 +3583,19 @@ export const ENONCES = [
     gen: () => ({ P: tire([800, 1500, 2000]), dmin: tire([15, 30, 45, 90]), prix: 0.25, R: tire([1.0, 2.2, 4.7]), I: tire([1, 2, 5]), L: tire([6, 9, 12]) }),
     build: (p, q) => {
       if (q === 0) {
-        const tokens = { P: tok(`${p.P} W`, 'Puissance de l’appareil', p.P / 1000, 'kW'), d: tok(`${p.dmin} min`, 'Durée de fonctionnement', p.dmin / 60, 'h'), prix: tok(`${nb(p.prix, 2)} € par kWh`, 'Prix de l’électricité', p.prix, '€·kWh⁻¹') };
+        const tokens = { P: tok(`${p.P} W`, 'Puissance de l’appareil', p.P / 1000, 'kW'), d: tok(`${p.dmin} min`, 'Durée de fonctionnement', p.dmin / 60, 'h'), prix: tok(`${nb(p.prix, 2)} € par kWh`, 'Prix de l’électricité', p.prix, '€·kWh⁻¹'), U: tok('230 V', 'Tension du secteur', 230, 'V') };
         return { tokens, derivees: [],
-          texte: ['Un four électrique de puissance ', T('P'), ' (supposée constante) fonctionne pendant ', T('d'), '. L’électricité coûte ', T('prix'), '. Quelle énergie électrique a-t-il consommée (en kWh) ?'],
+          texte: ['Un four électrique branché sur le secteur (', T('U'), ') a une puissance de ', T('P'), ', supposée constante. Il fonctionne pendant ', T('d'), '. L’électricité coûte ', T('prix'), '. Quelle énergie électrique a-t-il consommée (en kWh) ?'],
           utiles: ['P', 'd'],
-          raisons: { prix: 'Le prix servirait à calculer le coût de l’énergie, pas l’énergie elle-même.' },
+          raisons: { prix: 'Le prix servirait à calculer le coût de l’énergie, pas l’énergie elle-même.', U: 'La tension du secteur ne sert pas ici : la puissance du four est déjà donnée, et E = P × Δt.' },
           cherche: { bonne: 'L’énergie électrique E consommée (en kWh)', faux: ['L’énergie consommée en une heure de fonctionnement (en kWh)', 'Le coût de l’énergie consommée (en €)', 'L’intensité du courant dans le four (en A)'] },
           manque: null, solution: { txt: 'E = P × Δt (P en kW, Δt en h)', val: p.P / 1000 * p.dmin / 60, u: 'kWh' } };
       }
-      const tokens = { R: tok(`${nb(p.R, 1)} kΩ`, 'Résistance du résistor', p.R * 1000, 'Ω'), I: tok(`${p.I} mA`, 'Intensité du courant', p.I / 1000, 'A'), L: tok(`${p.L} mm`, 'Longueur du résistor', p.L / 1000, 'm') };
+      const tokens = { R: tok(`${nb(p.R, 1)} kΩ`, 'Résistance du résistor', p.R * 1000, 'Ω'), I: tok(`${p.I} mA`, 'Intensité du courant', p.I / 1000, 'A'), L: tok(`${p.L} mm`, 'Longueur du résistor', p.L / 1000, 'm'), Pmax: tok('0,25 W', 'Puissance maximale admissible par le résistor', 0.25, 'W') };
       return { tokens, derivees: [],
-        texte: ['Un résistor de résistance ', T('R'), ' et de longueur ', T('L'), ' est traversé par un courant continu d’intensité ', T('I'), '. Quelle puissance dissipe-t-il par effet Joule (en W) ?'],
+        texte: ['Un résistor de résistance ', T('R'), ' et de longueur ', T('L'), ' supporte au plus ', T('Pmax'), '. Il est traversé par un courant continu d’intensité ', T('I'), '. Quelle puissance dissipe-t-il par effet Joule (en W) ?'],
         utiles: ['R', 'I'],
-        raisons: { L: 'La longueur ne compte pas ici : la résistance R est déjà donnée, et P = R × I².' },
+        raisons: { L: 'La longueur ne compte pas ici : la résistance R est déjà donnée, et P = R × I².', Pmax: 'La puissance maximale admissible est une limite du composant, pas la puissance qu’il dissipe réellement : celle-ci se calcule avec R et I.' },
         cherche: { bonne: 'La puissance P dissipée par effet Joule (en W)', faux: ['La tension U aux bornes du résistor (en V)', 'L’énergie dissipée en une heure (en kWh)', 'La résistivité du matériau du résistor (en Ω·m)'] },
         manque: null, solution: { txt: 'P = R × I² (R en Ω, I en A)', val: p.R * 1000 * Math.pow(p.I / 1000, 2), u: 'W' } };
     },
@@ -5917,12 +5918,12 @@ export const ENONCES = [
       };
       const Q = p.I / 1000 * p.dmin * 60;
       const raisons = { U: 'La tension du générateur n’intervient pas : la charge qui traverse une section se calcule avec l’intensité et la durée.', L: 'La longueur du fil ne sert pas : on s’intéresse à la charge qui traverse une section du fil, quelle que soit sa longueur.' };
-      const debut = ['Un fil de ', T('L'), ' de long est relié à un générateur de ', T('U'), '. Il est parcouru par un courant continu d’intensité ', T('I'), ' pendant ', T('d'), '. '];
+      const debut = ['Un circuit alimenté par un générateur de ', T('U'), ' comporte un fil de ', T('L'), ' de long, parcouru par un courant continu d’intensité ', T('I'), ' pendant ', T('d'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle charge électrique a traversé une section du fil pendant cette durée ?'],
         utiles: ['I', 'd'], raisons,
         cherche: { bonne: 'La charge électrique Δq qui a traversé la section (en C)', faux: ['L’énergie électrique transférée par le générateur (en J)', 'Le nombre d’électrons qui ont traversé la section', 'La puissance électrique du générateur (en W)'] },
         manque: null, solution: { txt: 'Δq = I × Δt, avec I en A et Δt en s', val: Q, u: 'C' } };
-      return { tokens, derivees: [{ id: 'q', nom: 'Charge Δq qui a traversé la section', expr: 'Δq = I × Δt', val: Q, u: 'C' }],
+      return { tokens, derivees: ['charge qui a traversé la section : Δq = I × Δt'],
         texte: [...debut, 'La valeur absolue de la charge d’un électron est ', T('e'), '. Combien d’électrons ont traversé une section du fil pendant cette durée ?'],
         utiles: ['I', 'd', 'e'], raisons,
         cherche: { bonne: 'Le nombre N d’électrons qui ont traversé la section', faux: ['La charge électrique Δq qui a traversé la section (en C)', 'La masse des électrons qui ont traversé la section (en kg)', 'La durée de passage d’un électron dans le fil (en s)'] },
@@ -5967,7 +5968,7 @@ export const ENONCES = [
   },
   {
     id: 'ene-pile-sapp', domaine: 'Énergie électrique', titre: 'Deux points de fonctionnement d’une pile réelle', noms: ['Résistance interne', 'Force électromotrice'],
-    gen: () => { let E, r, I1, I2; do { E = tire([3.0, 4.5, 6.0, 9.0]); r = tire([0.5, 1.0, 1.5, 2.0, 3.0]); I1 = tire([100, 200]); I2 = tire([500, 600, 800]); } while (E - r * I2 / 1000 < 0.6 * E); return { E, r, I1, I2, U1: Math.round((E - r * I1 / 1000) * 100) / 100, U2: Math.round((E - r * I2 / 1000) * 100) / 100, C: tire([1500, 2000, 2800]) }; },
+    gen: () => { let E, r, I1, I2; do { E = tire([3.0, 4.5, 6.0, 9.0]); r = tire([0.5, 1.0, 1.5, 2.0, 3.0]); I1 = tire([100, 200]); I2 = tire([500, 600, 800]); } while (E - r * I2 / 1000 < 0.6 * E); return { E, r, I1, I2, U1: Math.round((E - r * I1 / 1000) * 100) / 100, U2: Math.round((E - r * I2 / 1000) * 100) / 100, C: tire([1500, 2000, 2800]), m: tire([25, 45, 60]) }; },
     build: epure((p, q) => {
       const tokens = {
         I1: tok(`${p.I1} mA`, 'Intensité du courant, premier point', p.I1 / 1000, 'A'),
@@ -5975,16 +5976,18 @@ export const ENONCES = [
         I2: tok(`${p.I2} mA`, 'Intensité du courant, second point', p.I2 / 1000, 'A'),
         U2: tok(`${nb(p.U2, 2)} V`, 'Tension aux bornes de la pile, second point', p.U2, 'V'),
         C: tok(`${nb(p.C)} mAh`, 'Capacité de la pile', p.C, 'mAh'),
+        m: tok(`${p.m} g`, 'Masse de la pile', p.m / 1000, 'kg'),
+        r: tok(`${nb(p.r, 1)} Ω`, 'Résistance interne de la pile', p.r, 'Ω'),
       };
-      const rI = { id: 'r', nom: 'Résistance interne r de la pile', expr: 'r = frac(U₁ − U₂|I₂ − I₁)', val: p.r, u: 'Ω' };
-      const raisons = { C: 'La capacité de la pile (charge stockée) ne sert pas à déterminer sa force électromotrice ni sa résistance interne.' };
-      const debut = ['Une pile réelle est modélisée par U = E − r × I. Quand elle débite ', T('I1'), ', la tension à ses bornes vaut ', T('U1'), ' ; quand elle débite ', T('I2'), ', elle vaut ', T('U2'), '. La pile a une capacité de ', T('C'), '. '];
-      if (q === 0) return { tokens, derivees: [{ id: 'dU', nom: 'Écart de tension U₁ − U₂', expr: 'ΔU = U₁ − U₂', val: p.U1 - p.U2, u: 'V' }, { id: 'dI', nom: 'Écart d’intensité I₂ − I₁', expr: 'ΔI = I₂ − I₁', val: (p.I2 - p.I1) / 1000, u: 'A' }],
-        texte: [...debut, 'Quelle est la résistance interne r de la pile ?'], utiles: ['I1', 'U1', 'I2', 'U2'], raisons,
+      const raisons = { C: 'La capacité de la pile (charge stockée) ne sert pas à déterminer sa force électromotrice ni sa résistance interne.', m: 'La masse de la pile n’intervient pas dans le modèle U = E − r × I.' };
+      if (q === 0) return { tokens, derivees: ['écart de tension : ΔU = U₁ − U₂', 'écart d’intensité : ΔI = I₂ − I₁'],
+        texte: ['Une pile réelle est modélisée par U = E − r × I. Quand elle débite ', T('I1'), ', la tension à ses bornes vaut ', T('U1'), ' ; quand elle débite ', T('I2'), ', elle vaut ', T('U2'), '. La pile a une capacité de ', T('C'), ' et une masse de ', T('m'), '. Quelle est sa résistance interne r ?'],
+        utiles: ['I1', 'U1', 'I2', 'U2'], raisons,
         cherche: { bonne: 'La résistance interne r de la pile (en Ω)', faux: ['La force électromotrice E de la pile (en V)', 'La puissance fournie par la pile (en W)', 'La durée de fonctionnement de la pile (en h)'] },
         manque: null, solution: { txt: 'r = frac(U₁ − U₂|I₂ − I₁)', val: p.r, u: 'Ω' } };
-      return { tokens, derivees: [rI],
-        texte: [...debut, 'Quelle est la force électromotrice E de la pile ?'], utiles: ['I1', 'U1', 'I2', 'U2'], raisons,
+      return { tokens, derivees: [],
+        texte: ['Une pile réelle est modélisée par U = E − r × I. Sa résistance interne vaut ', T('r'), '. Quand elle débite ', T('I1'), ', la tension à ses bornes vaut ', T('U1'), '. Elle a une capacité de ', T('C'), ' et une masse de ', T('m'), '. Quelle est sa force électromotrice E ?'],
+        utiles: ['r', 'I1', 'U1'], raisons,
         cherche: { bonne: 'La force électromotrice E de la pile (en V)', faux: ['La résistance interne r de la pile (en Ω)', 'La tension de la pile pour I = 1 A (en V)', 'La charge stockée dans la pile (en C)'] },
         manque: null, solution: { txt: 'E = U₁ + r × I₁', val: p.E, u: 'V' } };
     }),
@@ -6032,10 +6035,10 @@ const SYMBOLES = {
   snell2: { n1: 'n₁', i1: 'i₁', lam: 'λ', n2: 'n₂', i2: 'i₂' },
   noyau2: { A: 'A', Z: 'Z', e: 'e', mp: 'm_nucléon' },
   dissol2: { M: 'M', T: '', Ve: 'V_eau', m: 'm', Vf: 'V', c: 'c' },
-  ener2: { P: 'P', d: 'Δt', prix: 'prix', R: 'R', I: 'I', L: 'ℓ' },
+  ener2: { P: 'P', d: 'Δt', prix: 'prix', R: 'R', I: 'I', L: 'ℓ', U: 'U', Pmax: 'P_max' },
   meca2: { m: 'm', v: 'v', L: 'ℓ', F: 'F', d: 'd', a: 'α', mt: 'm' },
   'ene-charge-sapp': { I: 'I', d: 'Δt', U: 'U', L: 'ℓ', e: 'e' },
-  'ene-pile-sapp': { I1: 'I₁', U1: 'U₁', I2: 'I₂', U2: 'U₂', C: 'C' },
+  'ene-pile-sapp': { I1: 'I₁', U1: 'U₁', I2: 'I₂', U2: 'U₂', C: 'C', m: 'm', r: 'r' },
   'mec-deltav-sapp': { m: 'm', v0: 'v₀', F: 'ΣF', dt: 'Δt' },
   'mec-force-sapp': { m: 'm', v1: 'v₁', v2: 'v₂', dt: 'Δt', L: 'L' },
   distil: { V: 'V', x: 'x', y: 'y', Vd: 'V_distillat', Te: 'θ_éb', P: 'P' },
@@ -6067,3 +6070,5 @@ export function nouvelEnonce(id, q, forceParams) {
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
 export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)']);
+// Lot 1G-B (électricité, ondes mécaniques, fluide au repos) : domaines ajoutés ici, sur des lignes à part
+['Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
