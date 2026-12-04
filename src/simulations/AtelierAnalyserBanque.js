@@ -9420,15 +9420,25 @@ export const PREVOIR = [
       F('elle est multipliée par 12', 'Vous avez utilisé les températures en °C (327 divisé par 27 ≈ 12) : la proportionnalité n’est valable qu’avec T en kelvins (300 K et 600 K).'),
       F('elle reste la même : le volume est fixe', 'À volume fixe, la pression change tout de même : plus T est grande, plus les molécules sont agitées, plus les chocs sur les parois sont nombreux et violents.'),
       F('elle est divisée par 2', 'La pression augmente quand on chauffe à volume constant : P est proportionnelle à T (en kelvins), pas inversement proportionnelle.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la pression est proportionnelle à T exprimée en °C : 327 divisé par 27 donne environ 12', 'La proportionnalité entre P et T n’est vraie que pour T en kelvins ; 0 °C ne correspond pas à une température nulle.'),
+      V('P est proportionnelle à T en kelvins (n et V fixes) : de 300 K à 600 K, T double', 'P × V = n × R × T : à n et V fixes, P varie comme T en kelvins.'),
+      F('le volume est fixe, donc la pression ne peut pas varier', 'À V fixe, P peut varier : c’est justement la température qui la fait changer.'),
+    ] } },
   { id: 'gpf-ana-piston', domaine: 'Gaz parfait : équation d’état et limites du modèle', titre: 'Un gaz comprimé sous un piston',
-    ...presenter({ schema: { type: 'gazTG', cas: 'piston' }, contexte: 'Un gaz enfermé sous un piston est comprimé lentement, à température constante. On suppose le gaz parfait.', liste: [['Volume initial', '6,0 L'], ['Volume final', '2,0 L']] }),
+    ...presenter({ schema: { type: 'gazTG', cas: 'piston' }, contexte: 'Un gaz enfermé sous un piston est comprimé lentement, à température constante : son volume passe de 6,0 L à 2,0 L. On suppose le gaz parfait.', liste: [['Volume initial', '6,0 L'], ['Volume final', '2,0 L']] }),
     q: 'Que devient la pression du gaz ?', options: [
       V('elle est multipliée par 3', 'À T et n constants, P × V est constant (loi de Mariotte) : V est divisé par 3, donc P est multipliée par 3.'),
       F('elle est divisée par 3', 'C’est l’inverse : quand le volume diminue, les molécules sont plus rapprochées et frappent la paroi plus souvent ; la pression augmente.'),
       F('elle ne change pas, la température est constante', 'La température constante n’empêche pas P de varier : c’est le produit P × V qui reste constant, pas P.'),
       F('elle est multipliée par 9', 'Le volume est divisé par 3 et P est inversement proportionnelle à V : le facteur est 3, pas 3 × 3.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('P est proportionnelle à V : elle est divisée par 3 comme le volume', 'À T et n constants, c’est le produit P × V qui est constant : P varie en sens inverse de V.'),
+      V('à T et n constants, P × V est constant : V est divisé par 3, donc P est multipliée par 3', 'La loi de Mariotte découle de P × V = n × R × T avec n et T fixes.'),
+      F('la température est constante, donc la pression ne change pas', 'C’est le produit P × V qui reste constant, pas la pression : P varie quand V varie.'),
+    ] } },
   { id: 'gpf-ana-ballon', domaine: 'Gaz parfait : équation d’état et limites du modèle', titre: 'De l’air chauffé dans un ballon ouvert',
     schema: { type: 'gazTG', cas: 'ballon' },
     enonce: 'De l’air est chauffé dans un ballon ouvert par le bas : la pression reste égale à la pression atmosphérique. On suppose l’air parfait, de masse molaire constante.', q: 'Comment évolue la masse volumique de l’air du ballon quand T augmente ?', options: [
@@ -9436,7 +9446,12 @@ export const PREVOIR = [
       F('elle augmente quand T augmente', 'ρ = frac(P × M|R × T) diminue quand T augmente ; l’agitation plus grande éloigne les molécules, elle ne les rapproche pas.'),
       F('elle ne dépend pas de la température', 'ρ dépend de T : à pression constante, le volume occupé par une même quantité de gaz augmente avec T, donc la masse volumique diminue.'),
       F('elle est proportionnelle à T', 'ρ est inversement proportionnelle à T (T est au dénominateur dans ρ = frac(P × M|R × T)), pas proportionnelle.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('l’air étant le même, sa masse volumique ne dépend pas de la température', 'La masse volumique dépend du volume occupé par une masse donnée de gaz : à pression fixée, ce volume change avec T.'),
+      F('un gaz plus agité est plus concentré, donc plus dense', 'Des molécules plus agitées s’éloignent : à pression fixée, le gaz occupe plus de place et devient moins dense.'),
+      V('ρ = frac(P × M|R × T) : à P constante, ρ varie en sens inverse de T', 'À pression et masse molaire constantes, T est au dénominateur : quand T augmente, ρ diminue.'),
+    ] } },
   // ───────────────────────────── Premier principe (TG, sim 216) : énergie interne, transferts, bilan d'énergie
   { id: 'pp1-ana-sens', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Un bloc chaud plongé dans de l’eau froide',
     ...presenter({ schema: { type: 'pp1TG', cas: 'bloc' }, contexte: 'Un bloc de fer est plongé dans de l’eau, dans un récipient isolé de l’extérieur. On attend que la température se stabilise.', liste: [['Bloc de fer', '100 °C au départ'], ['Eau', '15 °C au départ']] }),

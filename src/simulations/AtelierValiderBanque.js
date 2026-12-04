@@ -7286,17 +7286,27 @@ export const PLAUSIBLES = [
   // ───────────────────────────── Gaz parfait (TG, sim 215) : plausible ou non
   P({ id: 'gpf-val-volume', domaine: 'Gaz parfait : équation d’état et limites du modèle', niveau: 2, titre: 'Le volume d’une mole de gaz', plausible: false,
     enonce: 'Un élève calcule le volume occupé par 1,00 mol de gaz parfait à 20 °C sous 1,013 bar : « V = frac(1,00 × 8,314 × 293|1,013) = 2,4 × 10³ m³ ».',
-    reperes: [['Volume molaire usuel', 'de l’ordre de 24 L par mole à 20 °C et 1 bar'], ['Pression', '1,013 bar = 1,013 × 10⁵ Pa'], ['Un ballon de baudruche', 'quelques litres']],
+    reperes: [['Un ballon de baudruche', 'quelques litres'], ['Une salle de classe', 'environ 150 m³']],
+    estimation: { q: 'Quel volume attend-on pour 1,00 mol de gaz à 20 °C sous la pression atmosphérique ?', aide: 'Pensez au volume molaire des gaz dans les conditions usuelles de température et de pression.', conclusion: 'Le résultat annoncé (2,4×10³ m³) est environ 100 000 fois plus grand que l’ordre de grandeur attendu (25 L) : il n’est pas plausible.', options: [
+      F('de l’ordre de 25 mL, une cuillerée', 'Un gaz est peu dense : une mole occupe bien plus qu’une cuillerée dans les conditions usuelles.'),
+      V('de l’ordre de 25 L, quelques ballons de baudruche', 'Le volume molaire d’un gaz vaut environ 24 L·mol⁻¹ à 20 °C sous 1 bar.'),
+      F('de l’ordre de 2 500 m³, un grand gymnase', 'Ce serait mille fois le volume d’une salle de classe pour une seule mole de gaz : absurde.'),
+    ] },
     ver: 'La pression n’a pas été convertie en pascals : avec P = 1,013 × 10⁵ Pa, V = frac(1,00 × 8,314 × 293|1,013 × 10⁵) = 2,4 × 10⁻² m³ = 24 L. Un volume de 2,4 × 10³ m³ (une salle de sport) pour une mole de gaz n’est pas plausible.',
-    q2: 'Que penser de ce résultat ?',
+    q2: 'Quelle erreur de calcul explique ce résultat ?',
     options: [
-      V('invraisemblable : P non convertie en pascals', 'En unités du système international, P = 1,013 × 10⁵ Pa : le résultat vaut 2,4 × 10⁻² m³, soit 24 L, valeur usuelle du volume molaire d’un gaz.'),
-      F('plausible : un gaz est très peu dense', 'Un gaz occupe un grand volume comparé à un liquide, mais 1 mol de gaz à 20 °C et 1 bar occupe environ 24 L, pas 2 400 m³.'),
-      F('invraisemblable : la constante R est mal choisie', 'R = 8,314 J·K⁻¹·mol⁻¹ est correcte : c’est la conversion de la pression en pascals qui manque.'),
+      V('la pression n’a pas été convertie en pascals', 'En unités du système international, P = 1,013 × 10⁵ Pa : le résultat vaut 2,4 × 10⁻² m³, soit 24 L, valeur usuelle du volume molaire d’un gaz.'),
+      F('un gaz est très peu dense : ce volume est normal', 'Un gaz occupe un grand volume comparé à un liquide, mais 1 mol de gaz à 20 °C et 1 bar occupe environ 24 L, pas 2 400 m³.'),
+      F('la constante R est mal choisie', 'R = 8,314 J·K⁻¹·mol⁻¹ est correcte : c’est la conversion de la pression en pascals qui manque.'),
     ] }),
   P({ id: 'gpf-val-masse-volumique', domaine: 'Gaz parfait : équation d’état et limites du modèle', niveau: 2, titre: 'La masse volumique de l’air', plausible: false,
     enonce: 'Un élève calcule la masse volumique de l’air (M = 29,0 g·mol⁻¹) à 20 °C sous 1,013 bar avec ρ = frac(P × M|R × T), en prenant M = 29,0 : « ρ = 1,2 × 10³ kg·m⁻³ ».',
-    reperes: [['Masse volumique de l’eau liquide', 'environ 1 000 kg·m⁻³'], ['Un gaz comparé à un liquide', 'environ 1 000 fois moins dense'], ['Unité de M dans la formule', 'kg·mol⁻¹']],
+    reperes: [['Masse volumique de l’eau liquide', 'environ 1 000 kg·m⁻³'], ['Hélium, gaz de ballon', 'environ 0,17 kg·m⁻³']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la masse volumique de l’air ?', aide: 'Comparez un gaz à un liquide comme l’eau : un gaz est bien moins dense.', conclusion: 'Le résultat annoncé (1,2×10³ kg·m⁻³) est environ 1 000 fois plus grand que l’ordre de grandeur attendu (1 kg·m⁻³) : il n’est pas plausible.', options: [
+      F('de l’ordre de 1 000 kg·m⁻³, comme l’eau', 'L’air n’est pas aussi dense que l’eau : un litre d’air pèse environ un gramme, un litre d’eau un kilogramme.'),
+      F('de l’ordre de 0,001 kg·m⁻³', 'Ce serait mille fois moins que l’air réel : un mètre cube d’air pèse de l’ordre du kilogramme.'),
+      V('de l’ordre de 1 kg·m⁻³', 'Un mètre cube d’air pèse un peu plus d’un kilogramme.'),
+    ] },
     ver: 'M doit être en kg·mol⁻¹ (0,0290) et non en g·mol⁻¹ : ρ = frac(1,013 × 10⁵ × 0,0290|8,314 × 293,15) = 1,2 kg·m⁻³. Une masse volumique de 1,2 × 10³ kg·m⁻³ serait celle d’un liquide, pas celle de l’air.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -7306,7 +7316,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'gpf-val-bouteille', domaine: 'Gaz parfait : équation d’état et limites du modèle', niveau: 1, titre: 'Une bouteille de gaz à 25 °C', plausible: true,
     enonce: 'Une bouteille rigide de 10,0 L contient 2,00 mol de gaz parfait à 25 °C. Un élève calcule la pression : « P = 4,96 bar ».',
-    reperes: [['Pression atmosphérique', 'environ 1 bar'], ['Quantité de gaz', 'environ 0,4 mol à 1 bar dans 10 L'], ['Pression, V et T fixés', 'proportionnelle à n']],
+    reperes: [['Pression atmosphérique', 'environ 1 bar'], ['Pneu de voiture', 'environ 2 à 3 bar']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la pression de cette bouteille ?', aide: 'À 25 °C et 1 bar, 10 L d’air contiennent environ 0,4 mol : comparez à 2,00 mol.', conclusion: 'Le résultat annoncé (4,96 bar) correspond à l’ordre de grandeur attendu : il est plausible.', options: [
+      F('de l’ordre de 0,5 bar, inférieur à la pression ambiante', 'La bouteille contient 5 fois plus de gaz que 10 L d’air à 1 bar : sa pression est plus grande, pas plus petite.'),
+      F('de l’ordre de 50 bar, comme une bouteille de plongée', 'Il faudrait environ 20 mol de gaz dans 10 L : l’énoncé en donne dix fois moins.'),
+      V('de l’ordre de 5 bar', 'À même volume et même température, la pression est proportionnelle à n : 2,00 mol contre 0,4 mol, soit 5 fois 1 bar.'),
+    ] },
     ver: 'P = frac(n × R × T|V) = frac(2,00 × 8,314 × 298,15|10,0 × 10⁻³) = 4,96 × 10⁵ Pa = 4,96 bar : le résultat est correct. Il est de l’ordre de 5 fois la pression atmosphérique, ce qui est cohérent avec une quantité de gaz de 2,00 mol, 5 fois plus grande que celle de 10 L d’air à 1 bar (environ 0,4 mol).',
     q2: 'Que penser de ce résultat ?',
     options: [

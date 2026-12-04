@@ -40,7 +40,7 @@ export default {
     { id: 'masse-volumique', nom: 'La masse volumique d’un gaz', capacite: 'Exploiter l’équation d’état pour exprimer et prévoir la masse volumique d’un gaz.',
       refs: ['34:gpf-sapp-ballon.1', '37:prevoir:gpf-ana-ballon', '77:plausible:gpf-val-masse-volumique'] },
     { id: 'limites', nom: 'Les limites du modèle', capacite: 'Identifier quelques limites du modèle du gaz parfait (haute pression, liquéfaction).',
-      refs: ['37:prevoir:gpf-ana-limites-volume', '37:prevoir:gpf-ana-limites-liquefaction', '77:plausible:gpf-val-limites-co2'] },
+      refs: ['37:prevoir:gpf-ana-limites-volume', '77:plausible:gpf-val-limites-co2'] },
   ],
   'tg-bilans-energie': [
     { id: 'energie-interne', nom: 'L’énergie interne d’un système', capacite: 'Citer les différentes contributions microscopiques à l’énergie interne d’un système (énergie cinétique d’agitation, énergie potentielle d’interaction).',
