@@ -15,6 +15,7 @@ import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
+import { CordeCapteurs } from "./SchemasLot10";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
@@ -613,7 +614,7 @@ function genOndCelerite() {
     pieges: [[k / 1000, 'Ce résultat est en secondes : multipliez par 1 000 pour l’exprimer en ms.'], [5900 / dA, 'Vous avez divisé c par d : la durée est frac(d|c).']],
     expl: <>Δt = <Frac haut={<>d</>} bas={<>c</>} /> = <Frac haut={<>{dec(dA)}</>} bas={<>5 900</>} /> = {dec(k / 1000)}{NB}s, soit <b>{avecU(k, 'ms', 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 0.03 * Math.abs(q.vrai)); });
-  return { intro: 'Ondes mécaniques : célérité, retard et distance, avec les conversions d’unités.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on mesure la célérité d’une onde en relevant le retard entre deux capteurs. On applique ensuite la même idée à un orage, à un sondeur de bateau et à une barre d’acier : à chaque fois, il faut passer de la distance et de la durée à la célérité, ou l’inverse, en convertissant les unités.', figure: <CordeCapteurs/>, questions: [q1, q2, q3, q4],
     retenir: ['Célérité : c = frac(d|Δt) (distance en m, durée en s, célérité en m/s).', 'Distance parcourue : d = c × Δt ; durée de propagation : Δt = frac(d|c).', 'Un écho fait un aller-retour : profondeur = frac(c × Δt|2).', 'Convertir avant de calculer : 1 cm = 0,01 m ; 1 ms = 0,001 s ; 1 km = 1 000 m.', 'La célérité dépend du milieu : air ≈ 340 m/s, eau ≈ 1 500 m/s, acier ≈ 5 900 m/s.'] };
 }
 
@@ -667,7 +668,7 @@ function genOndesPeriode() {
     pieges: [[lc / (tm / 1000), 'Vous avez gardé λ en cm : le résultat est alors en cm/s ; convertissez λ en mètres pour obtenir des m/s.'], [lc / tm, 'Les unités ne sont pas converties (cm et ms) : λ doit être en m et T en s.'], [(tm / 1000) / (lc / 100), 'Vous avez divisé T par λ : la célérité est frac(λ|T).'], [lc / 100 * (tm / 1000), 'Vous avez multiplié λ par T : il faut diviser.']],
     expl: <>λ = {lc} cm = {nb(lc / 100, 2)} m ; T = {tm} ms = {nb(tm / 1000, 2)} s ; c = <Frac haut={<>λ</>} bas={<>T</>} /> = <Frac haut={<>{nb(lc / 100, 2)}</>} bas={<>{nb(tm / 1000, 2)}</>} /> = <b>{avecU(c4, 'm/s', 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 0.03 * Math.abs(q.vrai)); });      // un piège égal (ou presque) à la bonne réponse n'a pas de sens
-  return { intro: 'Ondes mécaniques périodiques : période, fréquence, longueur d’onde et célérité, avec les conversions d’unités.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on secoue une corde avec une source périodique. Un capteur enregistre le mouvement d’un point (période, fréquence) et une photographie de la corde donne la distance entre deux crêtes (longueur d’onde). On cherche ensuite la célérité de l’onde, en convertissant les unités.', figure: <CordeCapteurs/>, questions: [q1, q2, q3, q4],
     retenir: ['Période T (en s) : durée d’une oscillation complète ; fréquence f = frac(1|T) (en Hz).', 'Longueur d’onde λ : distance parcourue par l’onde pendant une période, donc c = frac(λ|T) et λ = c × T = frac(c|f).', 'Convertir AVANT de calculer : ms → s (× 10⁻³), kHz → Hz (× 10³), cm → m (× 10⁻²).', 'La source impose T ; le milieu impose c ; λ en résulte.'] };
 }
 

@@ -203,14 +203,14 @@ export const ENONCES = [
       const raisons = { f: 'La fréquence du signal ne change pas la célérité du son dans l’eau : elle ne sert pas à calculer une distance.', L: 'La longueur du bateau n’intervient pas dans le trajet du signal vers le fond.' };
       if (q === 0) {
         tokens.c = tok('1 500 m/s', 'Célérité du son dans l’eau', c, 'm·s⁻¹');
-        return { tokens, derivees: [{ id: 'dAR', nom: 'Distance parcourue par le signal (aller-retour)', expr: 'd = c × Δt', val: c * dt, u: 'm' }],
+        return { tokens, derivees: ['distance parcourue par le signal (aller-retour) : d = c × Δt'],
           texte: ['Le sondeur d’un bateau de ', T('L'), ' de long émet vers le fond un signal sonore de fréquence ', T('f'), '. L’écho revient ', T('dt'), ' après l’émission. La célérité du son dans l’eau est ', T('c'), '. Quelle est la profondeur de la mer ?'],
           utiles: ['dt', 'c'], raisons,
           cherche: { bonne: 'La profondeur de la mer (en m)', faux: ['La longueur de l’onde sonore (en m)', 'La fréquence de l’écho (en Hz)', 'La durée de l’aller seul (en ms)'] },
           manque: null, solution: { txt: 'profondeur = frac(c × Δt|2) (le signal fait un aller-retour)', val: H, u: 'm' } };
       }
       tokens.H = tok(`${nb(H, 0)} m`, 'Profondeur de la mer sous le bateau', H, 'm');
-      return { tokens, derivees: [{ id: 'dAR', nom: 'Distance parcourue par le signal (aller-retour)', expr: 'd = 2 × H', val: 2 * H, u: 'm' }],
+      return { tokens, derivees: ['distance parcourue par le signal (aller-retour) : d = 2 × H'],
         texte: ['Pour étalonner son sondeur, un bateau de ', T('L'), ' de long émet un signal de fréquence ', T('f'), ' au-dessus d’un fond situé à ', T('H'), ' de profondeur. L’écho revient ', T('dt'), ' après l’émission. Quelle est la célérité du son dans l’eau ?'],
         utiles: ['H', 'dt'], raisons,
         cherche: { bonne: 'La célérité du son dans l’eau (en m/s)', faux: ['La profondeur de la mer (en m)', 'La longueur d’onde du signal (en m)', 'La durée de l’aller seul (en s)'] },
@@ -220,23 +220,24 @@ export const ENONCES = [
   // ───────────────────────────── Ondes mécaniques (1G) : une station sismique
   {
     id: 'ond1g-celerite-station', domaine: 'Ondes mécaniques : célérité et retard', titre: 'Une station sismique', noms: ['Distance station – foyer du séisme', 'Célérité des ondes sismiques'],
-    gen: () => ({ c: tire([5.5, 6.0, 6.5, 7.0]), dt: tire([6, 8, 10, 12, 15, 20]), M: tire([4.2, 5.0, 5.8, 6.3]) }),
+    gen: () => ({ c: tire([5.5, 6.0, 6.5, 7.0]), dt: tire([6, 8, 10, 12, 15, 20]), M: tire([4.2, 5.0, 5.8, 6.3]), S: tire([20, 30, 45]) }),
     build: (p, q) => {
       const c = p.c * 1000, dt = p.dt, d = c * dt;
       const tokens = {
         dt: tok(`${p.dt} s`, 'Durée entre le séisme et l’arrivée de l’onde à la station', dt, 's'),
         M: tok(`${nb(p.M, 1)}`, 'Magnitude du séisme', p.M, ''),
+        S: tok(`${p.S} s`, 'Durée de la secousse ressentie à la station', p.S, 's'),
       };
-      const raisons = { M: 'La magnitude mesure l’énergie libérée par le séisme : elle n’intervient pas dans la durée de propagation.' };
+      const raisons = { M: 'La magnitude mesure l’énergie libérée par le séisme : elle n’intervient pas dans la durée de propagation.', S: 'La durée de la secousse n’est pas la durée de propagation de l’onde entre le foyer et la station : elle ne sert pas à trouver la distance ni la célérité.' };
       if (q === 0) {
         tokens.c = tok(`${nb(p.c, 1)} km/s`, 'Célérité des ondes sismiques P dans la croûte', c, 'm·s⁻¹');
-        return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ' se produit près de la surface (séisme superficiel : on assimile le foyer à l’épicentre). Les ondes P, de célérité ', T('c'), ', atteignent une station sismique ', T('dt'), ' après le séisme (on suppose l’instant du séisme connu). Quelle est la distance entre la station et le foyer du séisme ?'],
+        return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ', superficiel (foyer assimilé à l’épicentre), est enregistré par une station. Les ondes P, de célérité ', T('c'), ', y arrivent ', T('dt'), ' après le séisme (instant du séisme connu) ; la secousse y dure ', T('S'), '. Quelle est la distance entre la station et le foyer ?'],
           utiles: ['dt', 'c'], raisons,
           cherche: { bonne: 'La distance station – foyer (en m)', faux: ['La magnitude du séisme', 'La durée de l’onde réfléchie (en s)', 'L’énergie libérée par le séisme (en J)'] },
           manque: null, solution: { txt: 'd = c × Δt', val: d, u: 'm' } };
       }
       tokens.d = tok(`${nb(d / 1000)} km`, 'Distance entre la station et le foyer du séisme', d, 'm');
-      return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ' superficiel est enregistré à ', T('d'), ' de la station (on assimile le foyer à l’épicentre). L’onde P arrive à la station ', T('dt'), ' après le séisme (on suppose l’instant du séisme connu). Quelle est la célérité de l’onde ?'],
+      return { tokens, derivees: [], texte: ['Un séisme de magnitude ', T('M'), ', superficiel, est enregistré à ', T('d'), ' de la station (foyer assimilé à l’épicentre). L’onde P y arrive ', T('dt'), ' après le séisme (instant du séisme connu) ; la secousse y dure ', T('S'), '. Quelle est la célérité de l’onde ?'],
         utiles: ['d', 'dt'], raisons,
         cherche: { bonne: 'La célérité de l’onde P (en m/s)', faux: ['La distance station – foyer (en m)', 'La durée de propagation (en s)', 'La magnitude du séisme'] },
         manque: null, solution: { txt: 'c = frac(d|Δt)', val: c, u: 'm·s⁻¹' } };
@@ -6070,4 +6071,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
 export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)']);
 // Lot 1G-B (électricité, ondes mécaniques, fluide au repos) : domaines ajoutés ici, sur des lignes à part
-['Énergie électrique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
