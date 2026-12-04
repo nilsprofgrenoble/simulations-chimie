@@ -6104,3 +6104,5 @@ Object.assign(SYMBOLES, {
 ['Ondes stationnaires', 'Corde vibrante', 'Colonne d’air'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 
 ['Oscillations libres', 'Énergie d’un oscillateur', 'Oscillations forcées et résonance'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Miroirs plan et sphérique concave', 'Le télescope de Newton', 'Résolution d’un télescope'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

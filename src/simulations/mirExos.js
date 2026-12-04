@@ -8,56 +8,62 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const MIR_ANA = [
-  { id: 'mir-ana-plan', schema: { type: 'mirSchema', type2: 'plan' }, domaine: DOM, titre: 'Où se forme l’image dans un miroir plan ?',
-    enonce: 'Un objet lumineux est placé devant un miroir plan. Un observateur regarde dans le miroir.', q: 'Où se forme l’image de l’objet, et de quelle nature est-elle ?', options: [
-      F('derrière le miroir, plus loin que l’objet, et elle est réelle', 'L’image est à la même distance du miroir que l’objet, et elle n’est pas réelle : on ne peut pas la recueillir sur un écran.'),
-      V('derrière le miroir, à même distance, virtuelle', 'L’image est le symétrique de l’objet par rapport au plan du miroir : elle est virtuelle.'),
-      F('sur la surface du miroir, et elle est réelle', 'L’image n’est pas sur la surface du miroir : elle est symétrique de l’objet, donc derrière le miroir.'),
-      F('devant le miroir, du côté de l’objet, et elle est réelle', 'Les rayons réfléchis divergent : l’image se trouve derrière le miroir, là où se coupent leurs prolongements.'),
-    ] },
-  { id: 'mir-ana-nature', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, titre: 'Une image droite et agrandie',
-    enonce: 'On se regarde dans un miroir et on voit son visage droit et agrandi.', q: 'De quel miroir s’agit-il, et où se trouve le visage ?', options: [
-      F('un miroir plan, à n’importe quelle distance', 'Un miroir plan donne une image de même taille que l’objet, quelle que soit la distance.'),
-      F('un miroir concave, au-delà de son centre C', 'Au-delà de C, l’image est réelle, renversée et réduite : on ne verrait pas son visage droit.'),
-      V('un miroir concave, entre F et S', 'Pour un objet entre F et S, l’image est virtuelle, droite et agrandie.'),
-      F('un miroir concave, exactement en son foyer', 'Pour un objet en F, l’image est à l’infini : on ne verrait rien de net.'),
-    ] },
-  { id: 'mir-ana-foyer', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, titre: 'Rayon parallèle à l’axe',
-    enonce: 'Un rayon lumineux parallèle à l’axe optique arrive sur un miroir sphérique concave de sommet S, de foyer F et de centre C.', q: 'Par où passe le rayon réfléchi ?', options: [
-      V('par le foyer F', 'Un faisceau parallèle à l’axe converge au foyer F, milieu de CS : le rayon réfléchi passe par F.'),
-      F('par le centre C', 'Seul un rayon passant par C revient sur lui-même. Un rayon parallèle à l’axe est réfléchi vers le foyer.'),
-      F('par le sommet S, puis il repart en sens inverse', 'Seul un rayon qui arrive en S est réfléchi symétriquement par rapport à l’axe ; un rayon parallèle passe par F.'),
-      F('il reste parallèle à l’axe, mais dans l’autre sens', 'Seul un rayon passant par F est réfléchi parallèlement à l’axe ; un rayon parallèle converge en F.'),
-    ] },
-  { id: 'mir-ana-infini', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, titre: 'Objet placé au foyer',
-    enonce: 'Un petit objet est placé exactement au foyer F d’un miroir sphérique concave.', q: 'Que peut-on dire de l’image ?', options: [
-      F('elle est réelle et se forme au centre C', 'Pour un objet en C, l’image se forme en C ; pour un objet en F, les rayons réfléchis sont parallèles.'),
-      F('elle est virtuelle, située derrière le miroir, et agrandie', 'Cela se produit pour un objet entre F et S ; en F, les rayons réfléchis ne se coupent pas.'),
-      F('elle est réelle, renversée et réduite', 'Cela se produit pour un objet au-delà de C ; en F, le faisceau réfléchi est parallèle.'),
-      V('elle est à l’infini, rayons réfléchis parallèles', 'Un rayon issu de F est réfléchi parallèlement à l’axe : l’image se forme à l’infini.'),
-    ] },
+  { id: 'mir-ana-plan', schema: { type: 'mirSchema', type2: 'plan' }, domaine: DOM, titre: 'S’éloigner d’un miroir plan',
+    enonce: 'Un observateur est debout à 1,0 m d’un miroir plan et regarde son image. Il s’éloigne de 1,0 m : il est maintenant à 2,0 m du miroir.', q: 'Comment la distance entre lui et son image a-t-elle évolué ?', options: [
+      F('elle est restée la même, car l’image reste collée au miroir', 'L’image n’est pas sur la surface du miroir : elle est symétrique de l’observateur, derrière le miroir.'),
+      F('elle a augmenté de 1,0 m seulement', 'L’image recule aussi de 1,0 m derrière le miroir : les deux déplacements s’ajoutent.'),
+      V('elle a doublé : de 2,0 m à 4,0 m', 'L’image est à la même distance derrière le miroir que l’observateur devant : la distance observateur-image vaut deux fois la distance au miroir.'),
+      F('elle a diminué, car l’image se rapproche de l’observateur', 'L’image s’éloigne du miroir quand l’observateur s’en éloigne : elle ne se rapproche pas de lui.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’image est le symétrique de l’observateur par rapport au plan du miroir', 'Distance image-miroir = distance observateur-miroir : 2 × 1,0 m puis 2 × 2,0 m.'),
+      F('l’image se forme sur le miroir, où les rayons se réfléchissent', 'Les rayons se réfléchissent sur le miroir, mais l’image se forme là où se coupent leurs prolongements, derrière lui.'),
+      F('la distance à l’image ne dépend que de la taille du miroir', 'Pour un miroir plan, l’image est toujours symétrique de l’objet : la taille du miroir n’intervient pas.'),
+    ] } },
+  { id: 'mir-ana-infini', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, titre: 'Approcher un objet du foyer',
+    enonce: 'Un petit objet lumineux est placé loin devant un miroir sphérique concave, bien au-delà de son centre C : son image réelle se forme entre F et C. On rapproche peu à peu l’objet du miroir jusqu’à le placer exactement en F.', q: 'Que devient l’image au cours de ce déplacement ?', options: [
+      F('elle se rapproche du miroir et finit au sommet S', 'Quand l’objet se rapproche de F, l’image s’éloigne du miroir au lieu de s’en rapprocher.'),
+      V('elle s’éloigne jusqu’à l’infini', 'Un objet en F envoie des rayons réfléchis parallèles : l’image se forme à l’infini.'),
+      F('elle reste au foyer, car le foyer est fixe', 'Le foyer est fixe, mais seule l’image d’un objet à l’infini s’y forme : l’image bouge avec l’objet.'),
+      F('elle devient virtuelle dès que l’objet passe au-delà de C', 'L’image reste réelle tant que l’objet est plus loin que F ; elle devient virtuelle seulement entre F et S.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('plus l’objet est près du miroir, plus l’image est près du miroir', 'Pour un miroir concave, l’image d’un objet qui approche de F s’éloigne du miroir.'),
+      V('les rayons issus d’un point en F sont réfléchis parallèlement à l’axe : ils ne se coupent plus qu’à l’infini', 'Les rayons réfléchis ne se rejoignent pas : l’image est rejetée à l’infini.'),
+      F('l’image est toujours au foyer, quelle que soit la position de l’objet', 'L’image est au foyer seulement pour un objet à l’infini.'),
+    ] } },
 ];
 
 export const MIR_VAL = [
-  P({ id: 'mir-val-focale', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, niveau: 2, titre: 'Une distance focale égale au double du rayon', plausible: false,
-    enonce: 'Pour un miroir sphérique concave de rayon de courbure R = 50 cm, un élève annonce une distance focale f′ = 100 cm « car le foyer est le double du rayon ».',
-    reperes: [['Rayon de courbure', 'R = 50 cm'], ['Relation de l’élève', 'f′ = 2 R'], ['Résultat annoncé', 'f′ = 100 cm']],
-    ver: 'Le foyer est au milieu du segment CS : f′ = CS / 2 = R / 2 = 25 cm. L’élève a doublé au lieu de diviser par deux.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+  P({ id: 'mir-val-focale', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, niveau: 2, titre: 'Distance focale et rayon de courbure', plausible: true,
+    enonce: 'Un miroir sphérique concave a un rayon de courbure R = 50 cm. Un élève annonce une distance focale f′ = 25 cm.',
+    reperes: [['Centre C du miroir', 'centre de la sphère dont le miroir est une portion'], ['Sommet S', 'milieu du miroir, sur l’axe']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la distance focale ?', aide: 'Placez C, S et le foyer F sur l’axe : où se trouve F par rapport à C et à S ?', conclusion: 'Le foyer est entre C et S, au milieu : f′ est de l’ordre de 25 cm. La valeur annoncée est plausible.', options: [
+      F('de l’ordre de 100 cm, plus grande que R', 'Le foyer est plus près du miroir que le centre de courbure : f′ est plus petite que R.'),
+      F('de l’ordre de 50 cm, égale à R', 'Le centre de courbure C est à R du sommet ; le foyer F est à mi-chemin entre S et C.'),
+      V('de l’ordre de 25 cm, plus petite que R', 'Le foyer est à mi-chemin entre le sommet et le centre de courbure.'),
+    ] },
+    ver: 'Le foyer est au milieu du segment CS : f′ = frac(CS|2) = frac(R|2) = 25 cm.',
+    q2: 'Pourquoi cette valeur est-elle cohérente ?',
     options: [
-      V('il a multiplié R par 2 au lieu de le diviser par 2', 'f′ = R / 2 : le foyer F est au milieu du segment CS.'),
-      F('il a oublié que le foyer d’un miroir est au sommet S', 'Le foyer n’est pas au sommet : il est au milieu de CS.'),
-      F('il aurait dû utiliser le diamètre du miroir', 'Le diamètre d’ouverture n’intervient pas dans la distance focale : c’est le rayon de courbure qui compte.'),
+      F('le foyer est au centre de courbure C, donc f′ = R, comme pour un point objet en C', 'Le foyer n’est pas en C : C est l’image d’un objet placé en C, pas d’un objet à l’infini.'),
+      V('le foyer est au milieu de CS : f′ = frac(R|2)', 'Un faisceau parallèle à l’axe converge au milieu du rayon de courbure.'),
+      F('le foyer est au sommet S du miroir', 'Au sommet, l’image d’un objet à l’infini ne se forme pas : elle est au milieu de CS.'),
     ] }),
   P({ id: 'mir-val-image', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, niveau: 2, titre: 'Recueillir une image sur un écran', plausible: false,
-    enonce: 'Un miroir sphérique concave a pour distance focale f′ = 25 cm. On place un objet lumineux à 15 cm du miroir et on affirme qu’on peut en recueillir l’image nette sur un écran placé devant le miroir.',
-    reperes: [['Distance focale', 'f′ = 25 cm'], ['Distance objet – miroir', '15 cm'], ['Affirmation', 'image recueillie sur un écran']],
-    ver: 'L’objet est entre le foyer F (à 25 cm) et le sommet S : l’image est virtuelle, droite et agrandie, donc impossible à recueillir sur un écran.',
-    q2: 'Pourquoi cette affirmation est-elle fausse ?',
+    enonce: 'Un miroir sphérique concave a pour distance focale f′ = 25 cm. On place un objet lumineux à 15 cm du miroir et on affirme qu’on peut en recueillir l’image nette sur un écran placé devant le miroir.',
+    reperes: [['Miroir de salle de bain grossissant', 'on s’y voit droit et agrandi, à quelques centimètres'], ['Cuillère (côté creux), tenue loin de l’œil', 'on s’y voit renversé']],
+    estimation: { q: 'L’objet est plus près du miroir que le foyer. Que prévoit-on pour l’image ?', aide: 'Comparez la distance de l’objet (15 cm) à la distance focale (25 cm) : de quel côté du foyer est-il ? Pensez aux repères.', conclusion: 'Objet entre le foyer et le sommet : l’image est virtuelle, derrière le miroir. Impossible de la recueillir sur un écran.', options: [
+      F('une image réelle, devant le miroir, renversée', 'Cela se produit pour un objet au-delà du foyer.'),
+      F('une image à l’infini', 'Cela se produit pour un objet exactement au foyer.'),
+      V('une image virtuelle, derrière le miroir', 'Pour un objet entre F et S, les rayons réfléchis divergent : l’image est virtuelle, droite et agrandie.'),
+    ] },
+    ver: 'L’objet est entre le foyer F (à 25 cm) et le sommet S : l’image est virtuelle, droite et agrandie, donc impossible à recueillir sur un écran.',
+    q2: 'Quelle erreur contient cette affirmation ?',
     options: [
       F('un miroir concave ne donne jamais d’image réelle', 'Si, un miroir concave donne une image réelle quand l’objet est au-delà du foyer.'),
+      F('15 cm est inférieur au rayon de courbure du miroir', 'La comparaison utile est avec le foyer (25 cm), non avec le rayon de courbure.'),
       V('l’objet est plus près que le foyer', 'Pour une distance objet inférieure à f′, l’image est virtuelle : elle se forme derrière le miroir.'),
-      F('15 cm est inférieur au rayon de courbure du miroir', 'La comparaison utile est avec le foyer (25 cm), non avec le rayon de courbure.'),
     ] }),
 ];
 
@@ -83,17 +89,18 @@ export const MIR_SAPP = [
   },
   {
     id: 'mir-sapp-champ', schema: () => ({ type: 'mirSchema', type2: 'champ' }), domaine: DOM, titre: 'Miroir plan : image de l’œil et champ de vision', noms: ['Distance entre l’œil et son image', 'Largeur de mur visible'],
-    gen: () => { const w = tire([24, 36, 48, 60]), d = tire([40, 50, 60, 80]), e = tire([250, 300, 350]), h = tire([160, 170, 180]); return { w, d, e, h, dd: 2 * d, L: w * (e + d) / d }; },
+    gen: () => { const w = tire([24, 36, 48, 60]), d = tire([40, 50, 60, 80]), e = tire([250, 300, 350]), h = tire([160, 170, 180]); return { w, d, e, h, H: tire([80, 100, 120]), dd: 2 * d, L: w * (e + d) / d }; },
     build: epure((p, q) => {
       const tokens = {
         w: tok(`${p.w} cm`, 'Largeur du miroir', p.w, 'cm'), d: tok(`${p.d} cm`, 'Distance de l’œil au miroir', p.d, 'cm'),
         e: tok(`${p.e} cm`, 'Distance du mur opposé au miroir', p.e, 'cm'), h: tok(`${p.h} cm`, 'Taille de l’observateur', p.h, 'cm'),
+        H: tok(`${p.H} cm`, 'Hauteur du miroir', p.H, 'cm'),
       };
       return q === 0
         ? { tokens, derivees: ['EE′ = 2 d'], texte: ['Un observateur de ', T('h'), ' se tient à ', T('d'), ' d’un miroir plan de ', T('w'), ' de large. Quelle est la distance entre son œil et l’image de son œil ?'], utiles: ['d'],
           raisons: { w: 'La largeur du miroir ne change pas la distance entre l’œil et son image.', h: 'La taille de l’observateur n’intervient pas : on compare seulement les positions de l’œil et de son image.' }, cherche: { bonne: 'La distance entre l’œil et son image dans le miroir', faux: ['La largeur de mur visible', 'La distance entre l’œil et le mur', 'La taille de l’image'] }, manque: null, solution: { txt: '2 d', val: p.dd, u: 'cm' } }
-        : { tokens, derivees: ['L = frac(w (e + d)|d)'], texte: ['Un observateur de ', T('h'), ' se tient à ', T('d'), ' d’un miroir plan de ', T('w'), ' de large. Derrière lui, un mur est à ', T('e'), ' du miroir. Quelle largeur de ce mur voit-il dans le miroir ?'], utiles: ['w', 'd', 'e'],
-          raisons: { h: 'La taille de l’observateur n’intervient pas dans la largeur du champ de vision.' }, cherche: { bonne: 'La largeur de mur visible dans le miroir', faux: ['La distance entre l’œil et son image', 'La largeur minimale du miroir', 'La distance entre le mur et son image'] }, manque: null, solution: { txt: 'frac(w (e + d)|d)', val: p.L, u: 'cm' } };
+        : { tokens, derivees: ['L = frac(w (e + d)|d)'], texte: ['Un observateur de ', T('h'), ' se tient à ', T('d'), ' d’un miroir plan de ', T('w'), ' de large et de ', T('H'), ' de haut. Derrière lui, un mur est à ', T('e'), ' du miroir. Quelle largeur de ce mur voit-il dans le miroir ?'], utiles: ['w', 'd', 'e'],
+          raisons: { h: 'La taille de l’observateur n’intervient pas dans la largeur du champ de vision.', H: 'La hauteur du miroir ne change pas la largeur du mur visible.' }, cherche: { bonne: 'La largeur de mur visible dans le miroir', faux: ['La distance entre l’œil et son image', 'La largeur minimale du miroir', 'La distance entre le mur et son image'] }, manque: null, solution: { txt: 'frac(w (e + d)|d)', val: p.L, u: 'cm' } };
     }),
   },
 ];
