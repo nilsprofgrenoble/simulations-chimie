@@ -2020,7 +2020,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'syn-val-rendement', domaine: 'Synthèse et rendement', niveau: 2, titre: 'Rendement d’une synthèse de chalcone', plausible: false,
     enonce: 'On forme théoriquement 6,30 g de chalcone ; l’élève en obtient 5,46 g après séchage. Il écrit R = frac(m_th|m_exp) = frac(6,30|5,46) = 1,15, soit un rendement de 115 %.',
-    reperes: [['Rendement', 'R = frac(m obtenue|m théorique)'], ['Valeur maximale', 'R ≤ 100 % (on ne peut pas obtenir plus que prévu)'], ['Pertes usuelles', 'lavage, filtration, transferts : R < 100 %']],
+    reperes: [['Rendements courants', 'de 50 % à 90 % environ pour une synthèse au lycée'], ['Pertes usuelles', 'lavage, filtration, transferts']],
+    estimation: { q: 'On pensait former au plus 6,30 g de chalcone et l’élève en a obtenu 5,46 g. Quel rendement attend-on, à peu près ?', aide: 'Comparez la masse obtenue à la masse maximale possible.', conclusion: 'On a obtenu un peu moins que le maximum : un rendement de l’ordre de 90 %. Le résultat annoncé (115 %) n’est pas plausible.', options: [
+      V('de l’ordre de 90 % : un peu moins que le maximum possible', '5,46 g est un peu moins que 6,30 g : on a obtenu environ neuf dixièmes de la masse maximale.'),
+      F('plus de 100 % : on a obtenu plus que prévu', 'Plus de 100 % voudrait dire avoir obtenu plus de produit que le réactif limitant n’en permet : ici on a obtenu moins que le maximum.'),
+      F('de l’ordre de 50 % : la moitié du maximum', '5,46 g est bien plus que la moitié de 6,30 g (3,15 g).'),
+    ] },
     ver: 'Un rendement ne peut pas dépasser 100 % : on ne fabrique pas plus de produit que la quantité de réactif limitant le permet. L’élève a inversé le rapport : R = frac(m_exp|m_th) = frac(5,46|6,30) = 0,87 soit 87 %.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -2030,7 +2035,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'syn-val-rendement-ok', domaine: 'Synthèse et rendement', niveau: 2, titre: 'Rendement d’une synthèse de chalcone, calcul correct', plausible: true,
     enonce: 'On forme théoriquement 6,30 g de chalcone ; l’élève en obtient 5,46 g après séchage. Il écrit R = frac(m_exp|m_th) = frac(5,46|6,30) = 0,87, soit un rendement de 87 %.',
-    reperes: [['Rendement', 'R = frac(m obtenue|m théorique)'], ['Valeur maximale', 'R ≤ 100 % (on ne peut pas obtenir plus que prévu)'], ['Pertes usuelles', 'lavage, filtration, transferts : R < 100 %']],
+    reperes: [['Rendements courants', 'de 50 % à 90 % environ pour une synthèse au lycée'], ['Pertes usuelles', 'lavage, filtration, transferts']],
+    estimation: { q: 'On pensait former au plus 6,30 g de chalcone et l’élève en a obtenu 5,46 g. Quel rendement attend-on, à peu près ?', aide: 'Comparez la masse obtenue à la masse maximale possible.', conclusion: 'Un peu moins que le maximum : de l’ordre de 90 %, comme la valeur annoncée (87 %). Elle est plausible.', options: [
+      V('de l’ordre de 90 % : un peu moins que le maximum possible', '5,46 g est un peu moins que 6,30 g : environ neuf dixièmes de la masse maximale.'),
+      F('plus de 100 % : on a obtenu plus que prévu', 'On ne peut pas obtenir plus de produit que le réactif limitant n’en permet : 100 % est un maximum.'),
+      F('de l’ordre de 50 % : la moitié du maximum', '5,46 g est bien plus que la moitié de 6,30 g (3,15 g).'),
+    ] },
     ver: 'Le calcul est correct : frac(5,46|6,30) = 0,867, soit 87 %. Le résultat est inférieur à 100 % et d’un ordre de grandeur courant après filtration, lavage et séchage.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -2040,7 +2050,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ccm-val-rf', domaine: 'Synthèse et rendement', niveau: 2, titre: 'Rf d’une tache de CCM', plausible: false,
     enonce: 'Sur une plaque, le front est à 5,0 cm de la ligne de dépôt et une tache à 2,0 cm. Un élève écrit Rf = frac(D|d) = frac(5,0|2,0) = 2,5.',
-    reperes: [['Rf', 'rapport de deux distances mesurées depuis la ligne de dépôt, sans unité'], ['Position d’une tache', 'toujours entre la ligne de dépôt et le front de l’éluant']],
+    reperes: [['Plaque de CCM', 'hauteur usuelle de 6 à 8 cm']],
+    estimation: { q: 'Le front de l’éluant est à 5,0 cm de la ligne de dépôt et la tache à 2,0 cm. Quelle valeur attend-on, à peu près, pour le rapport frontal Rf ?', aide: 'La tache est-elle plus ou moins haute que le front ?', conclusion: 'La tache est plus basse que le front : Rf est de l’ordre de 0,4, inférieur à 1. La valeur annoncée (2,5) n’est pas plausible.', options: [
+      V('de l’ordre de 0,4 : la tache a fait un peu moins de la moitié du chemin du front', '2,0 cm sur 5,0 cm : la tache est à environ quatre dixièmes du trajet du front.'),
+      F('de l’ordre de 2,5 : la tache a fait plus de chemin que le front', 'Une tache ne dépasse pas le front de l’éluant : un Rf supérieur à 1 est impossible.'),
+      F('de l’ordre de 2 : la distance parcourue par la tache, en cm', 'Rf est un rapport de deux distances, sans unité : ce n’est pas la distance parcourue par la tache.'),
+    ] },
     ver: 'Un Rf ne peut pas dépasser 1 : une tache ne peut pas aller plus loin que le front de l’éluant. L’élève a inversé le rapport : Rf = frac(d|D) = frac(2,0|5,0) = 0,40.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [

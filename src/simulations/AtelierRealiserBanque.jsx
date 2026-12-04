@@ -1222,7 +1222,7 @@ function genSynthese1G() {
     pieges: [[mTh / mExp * 100, 'Le rapport est inversé : c’est la masse obtenue divisée par la masse théorique (un rendement ne dépasse pas 100 %).'], [R / 100, 'Ce résultat est un rapport : le rendement est demandé en pourcentage (× 100).'], [(mTh - mExp) / mTh * 100, 'Ce résultat est la perte, pas le rendement : R = frac(m obtenue|m théorique).']],
     expl: <>R = <Frac haut={<>m<sub>exp</sub></>} bas={<>m<sub>th</sub></>} /> = <Frac haut={<>{nb(mExp, 3)}</>} bas={<>{nb(mTh, 3)}</>} /> = {nb(R / 100, 3)} soit <b>{avecU(R, '%', 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && Math.abs(x - q.vrai) > Math.max(q.tolRel * 1.5, 0.02) * Math.abs(q.vrai)); });
-  return { intro: 'Synthèse de l’aspirine : quantités de matière des réactifs, réactif limitant, masse théorique et rendement.', questions: [q1, q2, q3, q4],
+  return { intro: 'Vous synthétisez de l’aspirine au laboratoire et vous voulez savoir si la synthèse a bien fonctionné. Vous calculez les quantités de matière de réactifs introduites, vous identifiez le réactif limitant, puis la masse maximale d’aspirine et le rendement.', questions: [q1, q2, q3, q4],
     retenir: ['n = frac(m|M) pour un solide ; pour un liquide mesuré en volume, m = ρ × V puis n = frac(m|M).', 'Avec des coefficients égaux à 1, le réactif limitant est celui de plus petite quantité de matière : il fixe la quantité maximale de produit.', 'Rendement = frac(masse obtenue|masse théorique) (× 100 pour des %) ; il ne peut pas dépasser 100 %.'] };
 }
 

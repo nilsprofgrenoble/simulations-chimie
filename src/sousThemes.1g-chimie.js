@@ -68,7 +68,7 @@ export default {
   // 3.B Synthèses d'espèces chimiques organiques
   '1g-synthese': [
     { id: 'etapes', nom: 'Les étapes d’une synthèse', capacite: 'Identifier, dans un protocole, les étapes de transformation, d’isolement, de purification et d’analyse ; justifier le choix d’une méthode d’isolement.',
-      refs: ['37:prevoir:syn-etapes-protocole', '37:prevoir:syn-choix-isolement', '37:prevoir:syn-sechage'] },
+      refs: ['37:prevoir:syn-choix-isolement', '37:prevoir:syn-sechage'] },
     { id: 'purification', nom: 'Purifier un solide : la recristallisation', capacite: 'Justifier, à partir des propriétés physico-chimiques du produit, le choix et la mise en œuvre d’une méthode de purification (recristallisation).',
       refs: ['37:prevoir:syn-recristal-choix-solvant', '37:prevoir:syn-recristal-volume'] },
     { id: 'rendement', nom: 'Le rendement d’une synthèse', capacite: 'Déterminer, à partir d’un protocole et de données expérimentales, le rendement d’une synthèse (réactif limitant, quantité maximale).',
