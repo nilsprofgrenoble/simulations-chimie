@@ -21,13 +21,13 @@ export default {
   ],
   '1g-couleurs': [
     { id: 'additive', nom: 'Mélanger des lumières colorées', capacite: 'Prévoir le résultat de la superposition de lumières colorées (synthèse additive) ; couleur blanche, couleurs complémentaires ; vision des couleurs et trichromie.',
-      refs: ['37:prevoir:coul1g-ana-vert-bleu', '37:prevoir:coul1g-ana-complementaires', '37:prevoir:coul1g-ana-trichromie-ecran', '77:plausible:coul1g-val-complementaires', '77:plausible:coul1g-val-complementaires-ok'] },
+      refs: ['37:prevoir:coul1g-ana-complementaires', '37:prevoir:coul1g-ana-trichromie-ecran', '77:plausible:coul1g-val-complementaires', '77:plausible:coul1g-val-complementaires-ok'] },
     { id: 'filtres', nom: 'Les filtres colorés', capacite: 'Prévoir l’effet d’un ou plusieurs filtres colorés sur une lumière incidente (synthèse soustractive : absorption et transmission).',
       refs: ['37:prevoir:coul1g-ana-filtres-succession', '37:prevoir:coul1g-ana-filtre-cyan-rouge', '77:plausible:coul1g-val-cyan-magenta'] },
     { id: 'objets', nom: 'La couleur d’un objet', capacite: 'Interpréter la couleur perçue d’un objet à partir de la lumière incidente et des phénomènes d’absorption, de diffusion et de transmission.',
-      refs: ['34:coul1g-sapp-objet', '37:prevoir:coul1g-ana-ballon-vert', '77:plausible:coul1g-val-citron-bleu', '77:plausible:coul1g-val-feuille-verte'] },
+      refs: ['34:coul1g-sapp-objet', '37:prevoir:coul1g-ana-ballon-vert', '77:plausible:coul1g-val-feuille-verte'] },
     { id: 'modele', nom: 'Additive ou soustractive ?', capacite: 'Choisir le modèle de la synthèse additive ou celui de la synthèse soustractive selon la situation à interpréter.',
-      refs: ['37:prevoir:coul1g-ana-modele-affiche', '37:prevoir:coul1g-ana-modele-vitrail', '77:plausible:coul1g-val-marron'] },
+      refs: ['37:prevoir:coul1g-ana-modele-affiche', '77:plausible:coul1g-val-marron'] },
   ],
   '1g-lentille': [
     { id: 'position', nom: 'Où se forme l’image ?', capacite: 'Exploiter la relation de conjugaison (fournie) pour déterminer la position de l’image d’un objet-plan réel ; réaliser une mise au point.',

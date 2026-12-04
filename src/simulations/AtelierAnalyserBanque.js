@@ -7361,41 +7361,54 @@ export const PREVOIR = [
       F('le facteur sqrt(3) étant le même, les deux incertitudes sont égales', 'Il est le même, mais il multiplie des demi-largeurs différentes : les deux incertitudes ne sont pas égales.'),
     ] } },
   // ───────────────────────────── Couleurs (1G) : synthèses additive et soustractive, couleur des objets
-  { id: 'coul1g-ana-vert-bleu', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Deux lampes, une verte et une bleue',
-    enonce: 'Dans une pièce sans autre lumière, une lampe verte et une lampe bleue, de même puissance, éclairent la même zone d’un écran blanc.', q: 'Quelle couleur observe-t-on dans la zone éclairée par les deux lampes ?', options: [
-      F('noir : les deux lumières se gênent et s’annulent l’une l’autre', 'Des lumières ne se retirent pas : elles s’ajoutent. La zone est plus lumineuse que chaque disque seul, elle n’est pas noire.'),
-      F('jaune : le vert l’emporte et le bleu n’a pas d’effet visible', 'Le jaune est de la lumière rouge et verte. Ici, le bleu stimule aussi des cônes de l’œil : la couleur perçue n’est pas du jaune.'),
-      V('cyan : les cônes sensibles au vert et au bleu sont stimulés', 'Les lumières s’additionnent (synthèse additive) : vert + bleu = cyan. Les cônes sensibles au rouge restent au repos.'),
-      F('vert foncé : comme un mélange de peintures bleue et verte', 'Ce raisonnement est celui des peintures (synthèse soustractive). Pour des lampes qui émettent de la lumière, on additionne : le résultat est clair.'),
-    ] },
-  { id: 'coul1g-ana-filtres-succession', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Un filtre magenta puis un filtre jaune',
-    enonce: 'Un filtre magenta laisse passer le rouge et le bleu. Un filtre jaune laisse passer le rouge et le vert. On les place l’un derrière l’autre sur le trajet d’une lumière blanche.', q: 'De quelle couleur est la lumière qui sort du second filtre ?', options: [
-      F('blanche : les deux filtres se complètent et rendent toutes les radiations', 'Chaque filtre retire des radiations, aucun n’en ajoute : le vert est absorbé par le magenta, le bleu par le jaune.'),
-      F('orange : le magenta et le jaune se mélangent comme deux peintures', 'On ne mélange pas les couleurs des filtres : on suit les radiations qui traversent les deux. Il n’y a pas de vert pour faire de l’orange.'),
-      F('noire : deux filtres de couleurs différentes arrêtent toute la lumière', 'Le rouge est laissé passer par les deux filtres : il reste de la lumière, rouge.'),
-      V('rouge : c’est la seule radiation qui traverse les deux filtres à la fois', 'Le rouge est dans la liste des deux filtres ; le vert est absorbé par le premier, le bleu par le second.'),
-    ] },
+  { id: 'coul1g-ana-filtres-succession', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'On ajoute un filtre jaune derrière un filtre magenta',
+    enonce: 'Un filtre magenta laisse passer le rouge et le bleu. Un filtre jaune laisse passer le rouge et le vert. Une lumière blanche traverse d’abord le filtre magenta seul ; on ajoute ensuite le filtre jaune derrière lui.', q: 'De quelle couleur est la lumière qui sort du second filtre ?', options: [
+      F('blanche', 'Chaque filtre retire des radiations, aucun n’en ajoute : le vert est absorbé par le magenta, le bleu par le jaune.'),
+      F('orange', 'On ne mélange pas les couleurs des filtres : on suit les radiations qui traversent les deux. Il n’y a pas de vert pour faire de l’orange.'),
+      F('noire', 'Le rouge est laissé passer par les deux filtres : il reste de la lumière, rouge.'),
+      V('rouge', 'Le rouge est dans la liste des deux filtres ; le vert est absorbé par le premier, le bleu par le second.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('seule la radiation laissée passer par les deux filtres traverse l’ensemble', 'Le second filtre ne reçoit que ce que le premier a laissé passer (rouge et bleu) et en retire encore le bleu.'),
+      F('les couleurs des deux filtres se mélangent comme celles de deux peintures', 'On ne mélange pas les filtres : chacun retire des radiations à la lumière qu’il reçoit.'),
+      F('un filtre ajoute sa couleur à la lumière qui le traverse', 'Un filtre ne produit aucune lumière : il absorbe seulement une partie de celle qu’il reçoit.'),
+    ] } },
   { id: 'coul1g-ana-ballon-vert', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Un ballon magenta éclairé en vert',
-    enonce: 'Un ballon paraît magenta en lumière blanche : il diffuse le rouge et le bleu, et absorbe le vert. On l’éclaire uniquement avec une lampe verte, dans une pièce sans autre lumière.', q: 'De quelle couleur paraît le ballon ?', options: [
-      F('vert : un objet prend la couleur de la lumière qui l’éclaire', 'Un objet ne fait que renvoyer une partie de la lumière reçue : il ne peut pas diffuser un vert qu’il absorbe.'),
-      F('magenta : la couleur d’un objet ne dépend pas de la lumière reçue', 'Le ballon n’est magenta que s’il reçoit du rouge et du bleu à diffuser. Sous une lumière verte, ce n’est plus le cas.'),
-      V('noir : le vert reçu est absorbé, rien n’est renvoyé vers l’œil', 'La lumière diffusée ne contient que des radiations reçues. Le ballon n’en diffuse aucune parmi celles que la lampe envoie : il paraît noir (dans le modèle idéal ; un vrai ballon paraîtrait très sombre).'),
-      F('cyan : le vert de la lampe s’ajoute au bleu que le ballon diffuse', 'La lampe n’envoie pas de bleu : le ballon n’a pas de bleu à diffuser, et il absorbe le vert reçu.'),
-    ] },
+    enonce: 'Un ballon paraît magenta en lumière blanche : il diffuse le rouge et le bleu, et absorbe le vert. On remplace la lumière blanche par une lampe verte, dans une pièce sans autre lumière.', q: 'De quelle couleur paraît le ballon ?', options: [
+      F('vert', 'Un objet ne fait que renvoyer une partie de la lumière reçue : il ne peut pas diffuser un vert qu’il absorbe.'),
+      F('magenta', 'Le ballon n’est magenta que s’il reçoit du rouge et du bleu à diffuser. Sous une lumière verte, ce n’est plus le cas.'),
+      V('noir', 'La lumière diffusée ne contient que des radiations reçues. Le ballon n’en diffuse aucune parmi celles que la lampe envoie : il paraît noir (dans le modèle idéal ; un vrai ballon paraîtrait très sombre).'),
+      F('cyan', 'La lampe n’envoie pas de bleu : le ballon n’a pas de bleu à diffuser, et il absorbe le vert reçu.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le ballon ne peut renvoyer que des radiations qu’il reçoit, et il absorbe la seule qu’il reçoit', 'La lampe n’envoie que du vert, que le ballon absorbe : aucune lumière n’arrive à l’œil.'),
+      F('la couleur d’un objet est une propriété de l’objet qui ne dépend pas de la lumière', 'La couleur perçue dépend de la lumière reçue : l’objet ne diffuse que parmi les radiations qui l’éclairent.'),
+      F('un objet prend la couleur de la lumière qui l’éclaire', 'Un objet ne crée pas de lumière : il ne peut pas diffuser un vert qu’il absorbe.'),
+    ] } },
   { id: 'coul1g-ana-filtre-cyan-rouge', schema: { type: 'lampeFiltre', lampe: 'lampe rouge', filtre: 'filtre cyan', couleurLampe: '#ef4444', couleurFiltre: '#22d3ee' }, domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Un filtre cyan devant une lampe rouge',
-    enonce: 'Un filtre cyan laisse passer le vert et le bleu, et absorbe le rouge. On le place devant une lampe qui n’émet que de la lumière rouge, dans une pièce sans autre lumière.', q: 'Que voit-on de l’autre côté du filtre ?', options: [
-      F('du cyan : un filtre donne sa couleur à toute lumière qui le traverse', 'Un filtre ne fabrique pas de lumière : il ne laisse passer que des radiations qu’il reçoit, ici seulement du rouge.'),
-      V('du noir : le filtre absorbe entièrement la lumière rouge de la lampe', 'La lampe n’envoie que du rouge, et le filtre cyan absorbe le rouge : aucune radiation ne ressort.'),
-      F('du rouge : une lumière rouge traverse n’importe quel filtre transparent', 'Un filtre transparent ne laisse pas passer toutes les radiations : le filtre cyan absorbe le rouge.'),
-      F('du blanc : le cyan et le rouge sont complémentaires et s’ajoutent', 'Cyan et rouge donnent du blanc quand on ajoute des lumières ; un filtre, lui, n’ajoute rien : il absorbe le rouge.'),
-    ] },
-  { id: 'coul1g-ana-modele-affiche', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Les couleurs d’une affiche imprimée',
-    enonce: 'Les couleurs d’une affiche sont obtenues avec des encres cyan, magenta et jaune déposées sur du papier blanc. L’affiche est éclairée par la lumière du jour.', q: 'Quel modèle permet de prévoir la couleur d’une zone de l’affiche ?', options: [
-      F('la synthèse additive : les encres émettent des lumières qui s’ajoutent', 'Une encre n’émet pas de lumière : elle absorbe certaines radiations de la lumière qu’elle reçoit.'),
-      F('la synthèse additive : la lumière du jour contient du rouge, du vert et du bleu', 'La lumière du jour contient bien ces trois radiations, mais la couleur dépend de ce que les encres retirent, pas d’une addition.'),
-      F('aucun des deux : les encres sont des objets, ni des lumières ni des filtres', 'Les encres agissent comme des filtres posés sur le papier : le modèle soustractif s’applique aussi aux objets colorés.'),
-      V('la synthèse soustractive : les encres absorbent une partie de la lumière', 'Chaque encre absorbe une partie de la lumière blanche que le papier diffuse : c’est le principe de l’impression en couleurs.'),
-    ] },
+    enonce: 'Un filtre cyan laisse passer le vert et le bleu, et absorbe le rouge. Devant une lampe blanche, il donne une lumière cyan. On remplace la lampe blanche par une lampe qui n’émet que du rouge, dans une pièce sans autre lumière.', q: 'Que voit-on de l’autre côté du filtre ?', options: [
+      F('du cyan', 'Un filtre ne fabrique pas de lumière : il ne laisse passer que des radiations qu’il reçoit, ici seulement du rouge.'),
+      V('du noir', 'La lampe n’envoie que du rouge, et le filtre cyan absorbe le rouge : aucune radiation ne ressort.'),
+      F('du rouge', 'Un filtre transparent ne laisse pas passer toutes les radiations : le filtre cyan absorbe le rouge.'),
+      F('du blanc', 'Cyan et rouge donnent du blanc quand on ajoute des lumières ; un filtre, lui, n’ajoute rien : il absorbe le rouge.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un filtre ne laisse passer que les radiations qui lui arrivent ET qu’il transmet : ici le rouge arrive, mais il est absorbé', 'Aucune radiation n’est à la fois reçue et transmise : rien ne ressort du filtre.'),
+      F('un filtre donne sa couleur à toute la lumière qui le traverse', 'Un filtre retire des radiations, il ne colore pas ce qu’il ne transmet pas.'),
+      F('le cyan et le rouge sont complémentaires : ils s’ajoutent et donnent du blanc', 'La complémentarité vaut pour des lumières qui s’ajoutent ; un filtre n’ajoute aucune lumière.'),
+    ] } },
+  { id: 'coul1g-ana-modele-affiche', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Deux encres superposées sur une affiche',
+    enonce: 'Sur une affiche, on dépose sur du papier blanc une encre jaune (qui absorbe le bleu), puis on ajoute par-dessus une encre cyan (qui absorbe le rouge). L’affiche est éclairée par la lumière du jour.', q: 'De quelle couleur paraît la zone recouverte par les deux encres ?', options: [
+      V('verte', 'Le papier diffuse rouge, vert et bleu ; l’encre jaune retire le bleu, l’encre cyan retire le rouge : il ne reste que le vert.'),
+      F('blanche', 'Les encres n’ajoutent pas de lumière : elles en retirent. Deux encres superposées laissent moins de lumière qu’une seule.'),
+      F('jaune', 'L’encre cyan retire aussi le rouge : le jaune (rouge + vert) ne peut pas subsister.'),
+      F('noire', 'Le vert n’est absorbé ni par l’encre jaune ni par l’encre cyan : il reste de la lumière verte.'),
+    ],
+    justification: { q: 'Quel modèle permet de le prévoir ?', options: [
+      V('la synthèse soustractive : chaque encre absorbe une partie de la lumière blanche', 'Les encres agissent comme des filtres : on suit les radiations qui ne sont absorbées par aucune des deux.'),
+      F('la synthèse additive : les encres émettent des lumières qui s’ajoutent', 'Une encre n’émet pas de lumière : elle absorbe certaines radiations de la lumière qu’elle reçoit.'),
+      F('aucun des deux : les encres sont des objets, ni des lumières ni des filtres', 'Les encres se comportent comme des filtres posés sur le papier : le modèle soustractif s’applique.'),
+    ] } },
   // ───────────────────────────── Combustions (1G) : équation, liaisons, énergie de réaction
   { id: 'comb1g-ana-o2-alcool', domaine: 'Combustions : énergie de réaction et énergies de liaison', titre: 'Dioxygène consommé : alcool et alcane',
     enonce: 'On brûle complètement 1 mol d’éthanol C₂H₅OH et, dans un autre essai, 1 mol d’éthane C₂H₆ (même nombre d’atomes de carbone). Les produits sont CO₂ et H₂O dans les deux cas.', q: 'La quantité de dioxygène consommée par l’éthanol, par rapport à celle consommée par l’éthane, est…', options: [

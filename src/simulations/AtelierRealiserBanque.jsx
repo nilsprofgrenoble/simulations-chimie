@@ -1396,7 +1396,7 @@ function genCouleurs1G() {
     pieges: [[3, 'Allumer les trois sous-pixels donne du blanc : seul le blanc les demande tous.'], [1, 'Un seul sous-pixel donne une primaire (rouge, vert ou bleu) : les autres couleurs en demandent davantage.'], [2, 'Seules les couleurs secondaires (jaune, cyan, magenta) se forment avec deux sous-pixels allumés.']],
     expl: <>{cap(c5)} = {CL.listeBandes(CL.COULEURS[c5])} : <b>{n5}</b> sous-pixel{n5 > 1 ? 's' : ''} allumé{n5 > 1 ? 's' : ''}.</> };
   [q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Couleurs : mélange de lumières colorées, filtres, couleur perçue d’un objet éclairé, radiations absorbées et sous-pixels d’un écran (modèle à trois bandes).', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Dans un théâtre, un technicien règle des projecteurs colorés, place des filtres devant les lampes et vérifie la couleur d’objets de décor éclairés par des lumières colorées. Pour chaque cas, on suit les trois radiations (rouge, vert, bleu) : celles qui sont envoyées, absorbées ou diffusées, jusqu’à la couleur perçue.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Synthèse additive : rouge + vert = jaune, vert + bleu = cyan, rouge + bleu = magenta, les trois = blanc.', 'Synthèse soustractive : un filtre ne laisse passer que certaines radiations ; deux filtres : seules les radiations communes passent.', 'Un objet ne renvoie que les radiations qu’il diffuse parmi celles qu’il reçoit ; il absorbe la complémentaire de sa couleur en lumière blanche.'] };
 }
 
