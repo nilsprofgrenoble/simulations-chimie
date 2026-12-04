@@ -99,10 +99,14 @@ function reperer(zone) {
     }
   });
   zone.querySelectorAll('[data-scene-haut]').forEach((e) => { if (!scenes.has(e)) { e.removeAttribute('data-scene-haut'); e.removeAttribute('data-scene-plie'); e.querySelector(':scope > .scene-bouton')?.remove(); } });
-  zone.querySelectorAll('[data-scene-parent]').forEach((e) => { if (!parents.has(e)) e.removeAttribute('data-scene-parent'); });
+  zone.querySelectorAll('[data-scene-parent]').forEach((e) => { if (!parents.has(e)) { e.removeAttribute('data-scene-parent'); e.removeAttribute('data-scene-grille'); } });
   scenes.forEach((C) => { if (!C.hasAttribute('data-scene-haut')) C.setAttribute('data-scene-haut', ''); ajouterBouton(C); marquerLegendes(C); agrandirTextes(C); });
   majLegendes();
-  parents.forEach((A) => { if (!A.hasAttribute('data-scene-parent')) A.setAttribute('data-scene-parent', ''); });
+  parents.forEach((A) => {
+    if (!A.hasAttribute('data-scene-parent')) A.setAttribute('data-scene-parent', '');
+    // Parent en grille : un élément collant ne peut pas dépasser sa case ; on passe en colonne (même rendu, une seule colonne sur téléphone)
+    if (!A.hasAttribute('data-scene-grille') && getComputedStyle(A).display === 'grid') A.setAttribute('data-scene-grille', '');
+  });
 }
 
 // Case de réponse touchée : le schéma se décolle (html[data-scene-libre]) jusqu'à un défilement net ou un changement d'étape
