@@ -3226,7 +3226,7 @@ export const ENONCES = [
   {
     id: 'trajet', schema: () => ({ type: 'mobile', objet: 'train', sol: 'rail' }), domaine: 'Mouvement et vitesse', titre: 'Un trajet en train', noms: ['Vitesse moyenne du train', 'Durée d’un autre trajet'],
     gen: () => { const v = tire([80, 100, 120, 150]), dur = tire([90, 120, 150, 180]), h0 = tire([7, 8, 9, 14]), m0 = tire([0, 15, 30, 45]);
-      return { v, dur, h0, m0, d: v * dur / 60, pass: tire([180, 240, 320, 410]), prix: tire([24, 32, 45]) }; },
+      return { v, dur, h0, m0, d: v * dur / 60, vmax: v + (v > 100 ? 40 : 30), pass: tire([180, 240, 320, 410]), prix: tire([24, 32, 45]) }; },
     build: (p, q) => {
       const hm = min => `${Math.floor(min / 60) % 24} h ${String(min % 60).padStart(2, '0')}`;
       const dep = p.h0 * 60 + p.m0, arr = dep + p.dur;
@@ -3236,47 +3236,51 @@ export const ENONCES = [
         arr: tok(hm(arr), 'Heure d’arrivée', arr / 60, 'h'),
         pass: tok(`${p.pass} passagers`, 'Nombre de passagers', p.pass, ''),
         prix: tok(`${p.prix} €`, 'Prix du billet', p.prix, '€'),
+        vmax: tok(`${p.vmax} km·h⁻¹`, 'Vitesse maximale du train', p.vmax, 'km·h⁻¹'),
       };
       if (q === 0) return { tokens,
-        derivees: [{ id: 'dt', nom: 'Durée Δt du trajet', expr: 'Δt = heure d’arrivée − heure de départ', val: p.dur / 60, u: 'h' }],
-        texte: ['Un train part de la gare à ', T('dep'), ' et arrive à destination à ', T('arr'), '. Il transporte ', T('pass'), ' et parcourt ', T('d'), '. Le billet coûte ', T('prix'), '. Quelle est la vitesse moyenne du train ?'],
+        derivees: ['durée du trajet : Δt = heure d’arrivée − heure de départ (attention : 1 h = 60 min, donc 1 h 30 min = 1,5 h et non 1,30 h)'],
+        texte: ['Un train part de la gare à ', T('dep'), ' et arrive à destination à ', T('arr'), '. Il transporte ', T('pass'), ', parcourt ', T('d'), ' et atteint ', T('vmax'), ' au maximum. Le billet coûte ', T('prix'), '. Quelle est la vitesse moyenne du train ?'],
         utiles: ['d', 'dep', 'arr'],
-        raisons: { pass: 'Le nombre de passagers ne change pas la vitesse du train dans cet exercice.', prix: 'Le prix du billet n’a aucun rapport avec la vitesse.' },
+        raisons: { pass: 'Le nombre de passagers ne change pas la vitesse du train dans cet exercice.', prix: 'Le prix du billet n’a aucun rapport avec la vitesse.', vmax: 'La vitesse maximale est atteinte seulement un moment : la vitesse moyenne se calcule avec toute la distance et toute la durée du trajet.' },
         cherche: { bonne: 'La vitesse moyenne v du train (en km·h⁻¹)', faux: ['La vitesse maximale atteinte par le train (en km·h⁻¹)', 'La durée du trajet (en h)', 'L’accélération du train (en m·s⁻²)'] },
-        manque: null, solution: { txt: 'v = d / Δt', val: p.v, u: 'km·h⁻¹' } };
+        manque: null, solution: { txt: 'v = frac(d|Δt)', val: p.v, u: 'km·h⁻¹' } };
       tokens.v = tok(`${p.v} km·h⁻¹`, 'Vitesse moyenne d’un autre train', p.v, 'km·h⁻¹'); delete tokens.arr;
       return { tokens, derivees: [],
-        texte: ['Un autre train roule à la vitesse moyenne de ', T('v'), '. Il part à ', T('dep'), ' avec ', T('pass'), ' et doit parcourir ', T('d'), '. Le billet coûte ', T('prix'), '. Combien de temps dure ce trajet ?'],
+        texte: ['Un autre train roule à la vitesse moyenne de ', T('v'), ' (vitesse maximale : ', T('vmax'), '). Il part à ', T('dep'), ' avec ', T('pass'), ' et doit parcourir ', T('d'), '. Le billet coûte ', T('prix'), '. Combien de temps dure ce trajet ?'],
         utiles: ['v', 'd'],
-        raisons: { dep: 'L’heure de départ permettrait de calculer l’heure d’arrivée, mais on demande seulement la durée.', pass: 'Le nombre de passagers ne change pas la durée du trajet.', prix: 'Le prix du billet n’a aucun rapport avec la durée.' },
+        raisons: { dep: 'L’heure de départ permettrait de calculer l’heure d’arrivée, mais on demande seulement la durée.', pass: 'Le nombre de passagers ne change pas la durée du trajet.', prix: 'Le prix du billet n’a aucun rapport avec la durée.', vmax: 'La vitesse maximale n’est pas la vitesse moyenne : c’est avec la vitesse moyenne que l’on calcule la durée du trajet.' },
         cherche: { bonne: 'La durée Δt de ce trajet du train (en h)', faux: ['L’heure d’arrivée du train (en h)', 'La vitesse du train à l’arrivée (en km·h⁻¹)', 'L’accélération du train au départ (en m·s⁻²)'] },
         manque: null, solution: { txt: 'Δt = frac(d|v)', val: p.dur / 60, u: 'h' } };
     },
   },
   {
     id: 'course', domaine: 'Mouvement et vitesse', titre: 'Une course à pied ou à vélo', noms: ['Vitesse en m·s⁻¹', 'Distance parcourue en roulant'],
-    gen: () => { const [d, t] = tire([[5, 28], [6, 33], [8, 42], [10, 55]]); return { d, t, v: tire([15, 20, 25, 30]), tv: tire([30, 45, 90]), age: tire([17, 24, 31, 45]), dos: tire([128, 245, 316, 470]) }; },
+    gen: () => { const [d, t] = tire([[5, 28], [6, 33], [8, 42], [10, 55]]), [dp, tp] = tire([[4, 24], [7, 40], [12, 70]]); return { d, t, dp, tp, v: tire([15, 20, 25, 30]), tv: tire([30, 45, 90]), veille: tire([9, 26, 52]), age: tire([17, 24, 31, 45]), dos: tire([128, 245, 316, 470]) }; },
     build: (p, q) => {
       const tokens = {
         age: tok(`${p.age} ans`, 'Âge de la personne', p.age, 'ans'),
         dos: tok(`n° ${p.dos}`, 'Numéro de dossard', p.dos, ''),
+        dp: tok(`${p.dp} km`, 'Distance courue la semaine dernière', p.dp * 1000, 'm'),
+        tp: tok(`${p.tp} min`, 'Durée de la course de la semaine dernière', p.tp * 60, 's'),
+        veille: tok(`${p.veille} km`, 'Distance parcourue la veille', p.veille * 1000, 'm'),
       };
       if (q === 0) {
         tokens.d = tok(`${p.d} km`, 'Distance parcourue', p.d * 1000, 'm');
         tokens.t = tok(`${p.t} min`, 'Durée de la course', p.t * 60, 's');
         return { tokens, derivees: [],
-          texte: ['Un coureur de ', T('age'), ' porte le dossard ', T('dos'), '. Il parcourt ', T('d'), ' en ', T('t'), '. Quelle est sa vitesse moyenne, en mètres par seconde ?'],
+          texte: ['Un coureur de ', T('age'), ' porte le dossard ', T('dos'), '. La semaine dernière, il avait couru ', T('dp'), ' en ', T('tp'), '. Aujourd’hui, il parcourt ', T('d'), ' en ', T('t'), '. Quelle est sa vitesse moyenne d’aujourd’hui, en mètres par seconde ?'],
           utiles: ['d', 't'],
-          raisons: { age: 'L’âge du coureur ne change pas le calcul de sa vitesse.', dos: 'Le numéro de dossard sert à identifier le coureur, pas à calculer sa vitesse.' },
+          raisons: { age: 'L’âge du coureur ne change pas le calcul de sa vitesse.', dos: 'Le numéro de dossard sert à identifier le coureur, pas à calculer sa vitesse.', dp: 'Cette distance est celle de la course de la semaine dernière : on cherche la vitesse d’aujourd’hui.', tp: 'Cette durée est celle de la course de la semaine dernière : on cherche la vitesse d’aujourd’hui.' },
           cherche: { bonne: 'La vitesse moyenne v du coureur (en m·s⁻¹)', faux: ['L’accélération moyenne du coureur (en m·s⁻²)', 'La durée pour courir 1 km à cette allure (en s)', 'L’énergie dépensée par le coureur (en J)'] },
-          manque: null, solution: { txt: 'v = d / Δt, avec d en m et Δt en s', val: p.d * 1000 / (p.t * 60), u: 'm·s⁻¹' } };
+          manque: null, solution: { txt: 'v = frac(d|Δt), avec d en m et Δt en s', val: p.d * 1000 / (p.t * 60), u: 'm·s⁻¹' } };
       }
       tokens.v = tok(`${p.v} km·h⁻¹`, 'Vitesse du cycliste', p.v, 'km·h⁻¹');
       tokens.tv = tok(`${p.tv} min`, 'Durée du trajet à vélo', p.tv / 60, 'h');
       return { tokens, derivees: [],
-        texte: ['Un cycliste de ', T('age'), ' roule à la vitesse constante de ', T('v'), ' pendant ', T('tv'), '. Il porte le dossard ', T('dos'), '. Quelle distance parcourt-il, en kilomètres ?'],
+        texte: ['Un cycliste de ', T('age'), ' roule à la vitesse constante de ', T('v'), ' pendant ', T('tv'), '. Il porte le dossard ', T('dos'), '. La veille, il avait parcouru ', T('veille'), '. Quelle distance parcourt-il aujourd’hui, en kilomètres ?'],
         utiles: ['v', 'tv'],
-        raisons: { age: 'L’âge du cycliste ne change pas la distance parcourue.', dos: 'Le numéro de dossard sert à identifier le cycliste, pas à calculer une distance.' },
+        raisons: { age: 'L’âge du cycliste ne change pas la distance parcourue.', dos: 'Le numéro de dossard sert à identifier le cycliste, pas à calculer une distance.', veille: 'Cette distance est celle de la veille : on cherche la distance parcourue aujourd’hui, avec la vitesse et la durée du jour.' },
         cherche: { bonne: 'La distance d parcourue par le cycliste (en km)', faux: ['L’accélération du cycliste (en m·s⁻²)', 'La durée pour parcourir 1 km à cette vitesse (en min)', 'Le nombre de tours de roue'] },
         manque: null, solution: { txt: 'd = v × Δt, avec Δt en h', val: p.v * p.tv / 60, u: 'km' } };
     },
@@ -3451,29 +3455,6 @@ export const ENONCES = [
         raisons: { tau: 'La durée entre deux photos ne sert pas pour la valeur de Δv : on compare simplement les deux vitesses.', m: 'La masse de la bille n’intervient pas dans la variation de vitesse (frottements négligés).' },
         cherche: { bonne: 'La valeur de la variation de vitesse Δv entre les deux photos (en m/s)', faux: ['La valeur moyenne de la vitesse entre les deux photos (en m/s)', 'La distance parcourue entre les deux photos (en m)', 'La valeur du poids de la bille (en N)'] },
         manque: null, solution: { txt: 'Δv = v₂ − v₁ (même sens)', val: p.v2 - p.v1, u: 'm/s' } };
-    },
-  },
-  {
-    id: 'vitesse2', domaine: 'Mouvement et vitesse', titre: 'La vitesse d’un cycliste', noms: ['Vitesse moyenne', 'Durée du trajet'],
-    gen: () => { const [d, t] = tire([[6, 20], [9, 20], [9, 25], [3, 10], [4.5, 15], [15, 40], [12, 25]]); const [v, tt] = tire([[18, 200], [21.6, 300], [25.2, 400], [28.8, 600]]);
-      return { d, t, m: tire([65, 72, 80]), v, dm: Math.round(v / 3.6 * tt) }; },
-    build: (p, q) => {
-      if (q === 0) {
-        const tokens = { d: tok(`${nb(p.d)} km`, 'Distance parcourue', p.d * 1000, 'm'), t: tok(`${p.t} min`, 'Durée du trajet', p.t * 60, 's'), m: tok(`${p.m} kg`, 'Masse du cycliste', p.m, 'kg') };
-        return { tokens, derivees: [],
-          texte: ['Un cycliste de ', T('m'), ' parcourt ', T('d'), ' en ', T('t'), '. Quelle est sa vitesse moyenne (en m·s⁻¹) ?'],
-          utiles: ['d', 't'],
-          raisons: { m: 'La masse du cycliste ne sert pas à calculer sa vitesse : c’est une masse, pas une distance ni une durée.' },
-          cherche: { bonne: 'La vitesse moyenne v du cycliste (en m·s⁻¹)', faux: ['L’accélération moyenne du cycliste (en m·s⁻²)', 'La distance qu’il parcourrait en une heure à cette vitesse (en km)', 'L’énergie cinétique du cycliste (en J)'] },
-          manque: null, solution: { txt: 'v = d / Δt (d en m, Δt en s)', val: p.d * 1000 / (p.t * 60), u: 'm·s⁻¹' } };
-      }
-      const tokens = { dm: tok(`${p.dm} m`, 'Distance à parcourir', p.dm, 'm'), v: tok(`${nb(p.v)} km·h⁻¹`, 'Vitesse moyenne du cycliste', p.v / 3.6, 'm·s⁻¹'), m: tok(`${p.m} kg`, 'Masse du cycliste', p.m, 'kg') };
-      return { tokens, derivees: [],
-        texte: ['Un cycliste de ', T('m'), ' doit parcourir ', T('dm'), ' à la vitesse moyenne de ', T('v'), '. Quelle est la durée du trajet (en s) ?'],
-        utiles: ['dm', 'v'],
-        raisons: { m: 'La masse du cycliste n’intervient pas : on cherche une durée à partir d’une distance et d’une vitesse.' },
-        cherche: { bonne: 'La durée Δt du trajet (en s)', faux: ['L’accélération moyenne du cycliste (en m·s⁻²)', 'La distance parcourue en 10 s à cette vitesse (en m)', 'L’énergie cinétique du cycliste (en J)'] },
-        manque: null, solution: { txt: 'Δt = frac(d|v) (v convertie en m·s⁻¹)', val: p.dm / (p.v / 3.6), u: 's' } };
     },
   },
   {
@@ -6032,7 +6013,8 @@ const SYMBOLES = {
   rho2: { T: '', mv: 'm_vide', mt: 'm_avec liquide', V: 'V', rho: 'ρ', VL: 'V' },
   conc2: { M: 'M', m: 'm', Vi: 'V_eau', Vf: 'V', t: 't' },
   poids2: { mg: 'm', g: 'g', V: 'V', mk: 'm', ga: 'g' },
-  vitesse2: { d: 'd', t: 'Δt', m: 'm', dm: 'd', v: 'v' },
+  trajet: { d: 'd', dep: 't_dép', arr: 't_arr', v: 'v', vmax: 'v_max' },
+  course: { d: 'd', t: 'Δt', v: 'v', tv: 'Δt', dp: 'd', tp: 'Δt', veille: 'd' },
   ohm2: { R: 'R', I: 'I', L: 'ℓ', U: 'U', Rm: 'R' },
   indice2: { c: 'c', ep: 'e', v: 'v', n: 'n' },
   snell2: { n1: 'n₁', i1: 'i₁', lam: 'λ', n2: 'n₂', i2: 'i₂' },
@@ -6067,4 +6049,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse']);
