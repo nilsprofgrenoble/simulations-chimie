@@ -21,7 +21,7 @@ import { SignalerProbleme } from "./SignalerProbleme";
 import { Calculatrice } from "./Calculatrice";
 import IndicesDefilement from "./IndicesDefilement";
 import SceneGuide from "./SceneGuide";
-import { AccueilSite } from "./AccueilSite";
+import { AccueilPortes } from "./AccueilPortes";
 import { OutilSansCompte } from "./OutilSansCompte";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
@@ -1199,7 +1199,7 @@ export default function App() {
           {outilRefuse
             ? <OutilSansCompte id={activeIdBrut} session={sessionSb} onStart={id => naviguer(id)} />
             : activeId === 0
-            ? <AccueilSite onStart={(id) => naviguer(id || 1)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
+            ? <AccueilPortes onStart={(id) => naviguer(id || 1)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
             : <div style={{ textAlign: "left" }}>
                 {/* Le fichier App.css du modèle Vite centre tout le texte (#root) : on rétablit l'alignement
                     à gauche pour les simulations ; la page d'accueil garde sa mise en page centrée. */}
