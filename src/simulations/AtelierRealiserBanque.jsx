@@ -15,7 +15,7 @@ import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
-import { CordeCapteurs } from "./SchemasLot10";
+import { CordeCapteurs, Piston } from "./SchemasLot10";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
@@ -1271,7 +1271,7 @@ function genPressionMariotte1G() {
     aide: 'Comparez l’écart relatif entre les produits (question précédente) à la valeur de 2 % donnée.',
     expl: <>L’écart relatif est de {nb(ecart, 2)} %, {concl ? 'inférieur' : 'supérieur'} à 2 % : les mesures sont {concl ? 'compatibles' : 'incompatibles'} avec P × V = constante{concl ? '' : ' (cherchez une cause : température ou quantité de gaz qui change, fuite, volume du tuyau oublié)'}.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && pInv(x, q.vrai) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Fluide au repos : force pressante F = P × S avec conversions, pression d’un gaz, loi de Mariotte (pression finale), ballon en altitude, test de la loi avec une incertitude donnée.', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Au laboratoire, on enferme de l’air dans une seringue bouchée, à température constante. On calcule la force que le gaz exerce sur le piston et sa pression, puis la pression finale quand on le comprime ; on teste enfin la loi de Mariotte avec les incertitudes de mesure, et on l’applique à un ballon emporté en montagne.', figure: <Piston/>, questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['Force pressante : F = P × S, avec P en Pa (1 bar = 10⁵ Pa ; 1 hPa = 100 Pa) et S en m² (1 cm² = 10⁻⁴ m²) ; vec(F) est perpendiculaire à la surface, dirigée vers la paroi.', 'Loi de Mariotte (température et quantité de gaz constantes) : P₁ × V₁ = P₂ × V₂ ; si le volume diminue, la pression augmente.', 'Tester la loi : calculer P × V pour plusieurs mesures ; des mesures sont compatibles avec la loi si l’écart relatif entre les produits est inférieur à l’incertitude donnée (ici 2 %).'] };
 }
 

@@ -26,11 +26,11 @@ export default {
   // ── Description d'un fluide au repos ──
   '1g-fluide': [
     { id: 'micro', nom: 'Du microscopique au macroscopique', capacite: 'Expliquer qualitativement le lien entre les grandeurs macroscopiques de description d’un fluide (masse volumique, pression, température) et le comportement microscopique de ses entités.',
-      refs: ['37:prevoir:fl1g-pression-ana-chauffe', '37:prevoir:fl1g-pression-ana-pneu', '37:prevoir:fl1g-micro-masse-volumique', '37:prevoir:fl1g-micro-temperature', '77:plausible:fl1g-micro-val-masse-volumique-air'] },
+      refs: ['37:prevoir:fl1g-pression-ana-pneu', '37:prevoir:fl1g-micro-masse-volumique', '77:plausible:fl1g-micro-val-masse-volumique-air'] },
     { id: 'force-pressante', nom: 'La force pressante F = P × S', capacite: 'Exploiter la relation F = P·S pour déterminer la force pressante exercée par un fluide sur une surface plane.',
       refs: ['34:fl1g-pression-sapp-piston', '37:prevoir:fl1g-pression-ana-surface', '37:prevoir:fl1g-pression-ana-laterale', '77:plausible:fl1g-pression-val-force-ongle', '77:plausible:fl1g-pression-val-force-pompe', '77:plausible:fl1g-pression-val-pneu-vtt', '36:fl1g-pression-calcul'] },
     { id: 'mariotte', nom: 'La loi de Mariotte', capacite: 'Utiliser la loi de Mariotte, P × V = constante, à température et quantité de gaz constantes ; discuter les conditions de validité.',
-      refs: ['34:fl1g-pression-sapp-mariotte', '37:prevoir:fl1g-pression-ana-compresse', '37:prevoir:fl1g-pression-ana-conditions', '77:plausible:fl1g-pression-val-mariotte-inverse', '77:plausible:fl1g-pression-val-produit-pv', '77:plausible:fl1g-pression-val-ballon'] },
+      refs: ['34:fl1g-pression-sapp-mariotte', '37:prevoir:fl1g-pression-ana-compresse', '37:prevoir:fl1g-pression-ana-conditions', '77:plausible:fl1g-pression-val-mariotte-inverse', '77:plausible:fl1g-pression-val-produit-pv'] },
     { id: 'statique-profondeur', nom: 'La pression augmente avec la profondeur', capacite: 'Prévoir, pour un fluide incompressible au repos, comment la pression dépend de la profondeur, de la masse volumique et (pas) de la forme du récipient.',
       refs: ['37:algorithme:fl1g-statique-profondeur-double', '37:algorithme:fl1g-statique-forme-bidon', '37:algorithme:fl1g-statique-mercure', '77:plausible:fl1g-statique-val-ordre'] },
     { id: 'statique-relation', nom: 'Utiliser P₂ − P₁ = ρ·g·(z₁ − z₂)', capacite: 'Dans le cas d’un fluide incompressible au repos, utiliser la relation fournie P₂ − P₁ = ρ·g·(z₁ − z₂) : signe, pression absolue ou relative, profondeur.',
