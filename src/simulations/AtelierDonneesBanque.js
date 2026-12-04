@@ -5265,7 +5265,7 @@ export const ENONCES = [
         utiles: ['dt', 'v'], raisons: { ...commun, dkm: 'Cette distance concerne le deuxième éclair, pas le premier.' },
         cherche: { bonne: 'La distance d du premier éclair (en m ou en km)', faux: ['La vitesse du son dans l’air (en m/s)', 'La durée de l’orage (en min)', 'Le temps mis par la lumière pour arriver (en s)'] },
         manque: null, solution: { txt: 'd = v × Δt, avec v = 340 m/s et Δt en secondes', val: SON2.V_AIR * p.dt, u: 'm' } };
-      return { tokens, derivees: [{ id: 'dm', nom: 'Distance du deuxième éclair, en mètres', expr: 'd = d_km × 1 000', val: p.dkm * 1000, u: 'm' }], texte: [...debut, 'Au bout de combien de temps entend-il le tonnerre du deuxième éclair ?'],
+      return { tokens, derivees: [`Distance du deuxième éclair en mètres : ${nb(p.dkm, 2)} km × 1 000 = ${Math.round(p.dkm * 1000)} m`], texte: [...debut, 'Au bout de combien de temps entend-il le tonnerre du deuxième éclair ?'],
         utiles: ['dkm', 'v'], raisons: { ...commun, dt: 'Ce retard concerne le premier éclair, pas le deuxième.' },
         cherche: { bonne: 'Le retard Δt du tonnerre du deuxième éclair (en s)', faux: ['La distance du premier éclair (en km)', 'La vitesse du son pour le deuxième éclair (en m/s)', 'La durée totale de l’orage (en min)'] },
         manque: null, solution: { txt: 'Δt = frac(d|v), avec d en mètres et v = 340 m/s', val: p.dkm * 1000 / SON2.V_AIR, u: 's' } };
@@ -5286,10 +5286,10 @@ export const ENONCES = [
       const debut = ['Un haut-parleur, branché sur un amplificateur de ', T('P'), ', émet un son bref dans l’air à ', T('T'), '. Deux micros, distants de ', T('d'), ', sont reliés à un chronomètre qui affiche ', T('dt'), ' entre leurs deux déclenchements (mesures fictives). '];
       const raisons = { P: 'La puissance de l’amplificateur change le volume du son, pas sa vitesse : elle ne sert pas dans le calcul.', T: 'La température explique de petites variations de la vitesse du son, mais la mesure se fait avec d et Δt seulement.', dt2: 'Cette durée ne concerne que la deuxième question : elle ne sert pas à mesurer la vitesse.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la vitesse du son ainsi mesurée ?'],
-        utiles: ['d', 'dt'], raisons,
+        utiles: ['d', 'dt'], raisons: { P: raisons.P, T: raisons.T },
         cherche: { bonne: 'La vitesse v du son (en m/s)', faux: ['La puissance de l’amplificateur (en W)', 'Le retard entre les deux micros (en s)', 'La température de l’air (en °C)'] },
         manque: null, solution: { txt: 'v = frac(d|Δt), avec d en mètres et Δt en secondes', val: v, u: 'm/s' } };
-      return { tokens, derivees: [{ id: 'v', nom: 'Vitesse du son mesurée', expr: 'v = frac(d|Δt)', val: v, u: 'm/s' }], texte: [...debut, 'Avec cette vitesse, quelle distance le son parcourt-il pendant ', T('dt2'), ' ?'],
+      return { tokens, derivees: [`Vitesse du son mesurée : v = frac(${p.d}|${nb(p.dt, 2)}) ≈ ${Math.round(v)} m/s`], texte: [...debut, 'Avec cette vitesse, quelle distance le son parcourt-il pendant ', T('dt2'), ' ?'],
         utiles: ['d', 'dt', 'dt2'], raisons: { P: raisons.P, T: raisons.T },
         cherche: { bonne: 'La distance parcourue par le son pendant la durée donnée (en m)', faux: ['La vitesse du son (en m/s)', 'La puissance de l’amplificateur (en W)', 'La distance entre les deux micros (en m)'] },
         manque: null, solution: { txt: 'd′ = v × Δt′, avec v = frac(d|Δt) calculée avant', val: v * p.dt2, u: 'm' } };
@@ -6058,4 +6058,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)']);

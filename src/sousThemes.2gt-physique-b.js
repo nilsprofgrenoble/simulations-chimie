@@ -6,7 +6,7 @@
 export default {
   '2gt-son': [
     { id: 'emission', nom: 'Comment un son est émis et se propage', capacite: 'Décrire l’émission d’un signal sonore par la mise en vibration d’un objet, le rôle d’une caisse de résonance et le rôle du milieu matériel dans la propagation du son.',
-      refs: ['37:prevoir:son2gt-emis-ana-sable', '37:prevoir:son2gt-emis-ana-diapason-table', '37:prevoir:son2gt-emis-ana-espace', '37:prevoir:son2gt-emis-ana-bougie', '77:plausible:son2gt-emis-val-film-espace'] },
+      refs: ['37:prevoir:son2gt-emis-ana-sable', '37:prevoir:son2gt-emis-ana-diapason-table', '37:prevoir:son2gt-emis-ana-bougie', '77:plausible:son2gt-emis-val-film-espace'] },
     { id: 'vitesse', nom: 'La vitesse du son', capacite: 'Citer une valeur approchée de la vitesse du son dans l’air, la comparer à d’autres vitesses et l’utiliser (distance, durée, retard).',
       refs: ['34:son2gt-emis-sapp-orage', '34:son2gt-emis-sapp-micros', '37:prevoir:son2gt-emis-ana-retard-double', '37:prevoir:son2gt-emis-ana-eclairs', '77:plausible:son2gt-emis-val-tonnerre', '77:plausible:son2gt-emis-val-kmh', '77:plausible:son2gt-emis-val-micros-inverse', '77:plausible:son2gt-emis-val-avion'] },
     { id: 'periode', nom: 'Période et fréquence d’un son', capacite: 'Définir et déterminer la période et la fréquence d’un signal sonore périodique à partir de sa représentation temporelle ; utiliser f = 1 / T.',
