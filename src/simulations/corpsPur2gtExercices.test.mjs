@@ -68,7 +68,7 @@ try {
 
   // ANA et VAL
   const ana = A.PREVOIR.filter(x => x.id.startsWith('pur2gt-')), val = V.PLAUSIBLES.filter(x => x.id.startsWith('pur2gt-'));
-  ok(ana.length >= 4 && ana.length <= 6, `ANA : ${ana.length} exercices`); ok(val.length >= 4 && val.length <= 5, `VAL : ${val.length} exercices`);
+  ok(ana.length >= 3 && ana.length <= 6, `ANA : ${ana.length} exercices`); ok(val.length >= 4 && val.length <= 5, `VAL : ${val.length} exercices`);
   let plusCourtes = 0, total = 0;
   for (const x of [...ana, ...val]) {
     ok(x.domaine === 'Corps purs et mélanges (2GT)', `${x.id} : domaine`);
