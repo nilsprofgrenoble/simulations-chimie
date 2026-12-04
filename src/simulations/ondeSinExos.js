@@ -10,55 +10,85 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const ONDSI_ANA = [
   { id: 'ondsi-ana-photo', domaine: DOM, titre: 'Une photographie de la corde',
-    enonce: 'Une longue corde est parcourue par une onde sinusoïdale. Sur une photographie prise à un instant précis, les crêtes successives sont régulièrement espacées de 30 cm. On ne dispose d’aucun film ni d’aucun enregistrement du mouvement d’un point.', q: 'Quelle grandeur la photographie seule permet-elle de déterminer ?', options: [
-      V('la longueur d’onde, 30 cm', 'Un instantané montre la périodicité dans l’espace : la distance entre deux crêtes successives est la longueur d’onde.'),
-      F('la période T de l’onde', 'La période est une durée : il faut suivre un point au cours du temps (film, capteur).'),
-      F('la célérité de l’onde', 'La célérité demande aussi une durée (v = λ / T) : un instantané ne la donne pas.'),
-      F('la fréquence de la source', 'La fréquence est l’inverse de la période, donc liée à l’évolution dans le temps.'),
-    ] },
+    enonce: 'Une longue corde est parcourue par une onde sinusoïdale. Sur une photographie prise à un instant précis, deux crêtes successives sont séparées de 30 cm. On refait une photographie un instant plus tard : toutes les crêtes ont avancé le long de la corde.', q: 'Sur la seconde photographie, comment varie la distance entre deux crêtes successives ?', options: [
+      F('elle diminue, car l’onde s’est éloignée de la source', 'En avançant, l’onde ne se déforme pas : l’éloignement de la source ne rapproche pas les crêtes.'),
+      F('elle est égale à la distance dont les crêtes ont avancé', 'La distance parcourue pendant la durée entre les deux photographies dépend de cette durée ; la distance entre crêtes, elle, n’en dépend pas.'),
+      V('elle reste égale à 30 cm : les crêtes ont seulement avancé', 'La longueur d’onde caractérise la périodicité dans l’espace : à chaque instant, deux crêtes successives sont séparées de λ.'),
+      F('elle augmente, car l’onde s’étale en se propageant le long de la corde', 'Une onde sinusoïdale dans un milieu uniforme ne s’étale pas : sa longueur d’onde reste constante.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la distance entre deux crêtes est la distance parcourue par l’onde pendant une durée donnée', 'La distance parcourue dépend de la durée écoulée ; la longueur d’onde est la distance parcourue pendant une période T, durée fixe.'),
+      F('la longueur d’onde est une durée : elle change avec l’instant de la photographie', 'La longueur d’onde est une longueur, pas une durée : la période T est la grandeur liée au temps.'),
+      V('λ est liée à la périodicité spatiale : elle est la même à tout instant, seule la position des crêtes change', 'La photographie donne λ, la période T se mesure en suivant un point au cours du temps.'),
+    ] } },
   { id: 'ondsi-ana-freq', domaine: DOM, titre: 'Doubler la fréquence',
     enonce: 'Une source impose une onde sinusoïdale à une corde tendue. La corde reste la même (même tension), mais on double la fréquence de la source.', q: 'Que devient la longueur d’onde ?', options: [
-      V('elle est divisée par 2', 'La corde impose la célérité v, inchangée. Comme λ = frac(v|f), doubler f divise λ par 2.'),
       F('elle est multipliée par 2', 'C’est l’inverse : λ = frac(v|f) diminue quand f augmente.'),
       F('elle ne change pas, car la corde ne change pas', 'La corde impose v, pas λ : λ dépend aussi de la fréquence de la source.'),
+      V('elle est divisée par 2', 'La corde impose la célérité v, inchangée. Comme λ = frac(v|f), doubler f divise λ par 2.'),
       F('elle est divisée par 4', 'λ est inversement proportionnelle à f (et non à f²).'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la célérité est fixée par la corde et λ = frac(v|f) varie en sens inverse de f', 'v est inchangée : si f double, λ est divisée par 2.'),
+      F('la longueur d’onde est une propriété de la corde : la source ne peut pas la modifier', 'La corde fixe la célérité, mais λ dépend aussi de la fréquence imposée par la source.'),
+      F('une fréquence plus grande fait aller l’onde plus vite, donc λ augmente', 'La célérité ne dépend que de la corde (sa tension, sa masse linéique), pas de la fréquence de la source.'),
+    ] } },
   { id: 'ondsi-ana-milieu', domaine: DOM, titre: 'Du gaz au liquide',
-    enonce: 'Un émetteur sonore, réglé sur une fréquence fixe, émet un son pur dans l’air, où la célérité du son est d’environ 340 m/s. On l’utilise ensuite dans l’eau sans toucher à son réglage : la célérité du son y est d’environ 1500 m/s.', q: 'Pour ce son, qu’est-ce qui change quand on passe de l’air à l’eau ?', options: [
-      V('la longueur d’onde augmente ; la fréquence est la même', 'La fréquence est imposée par la source : elle ne change pas. La célérité augmente, donc λ = frac(v|f) augmente (environ 4 fois).'),
+    enonce: 'Un émetteur sonore, réglé sur une fréquence fixe, émet un son pur dans l’air, où la célérité du son est d’environ 340 m/s. On l’utilise ensuite dans l’eau sans toucher à son réglage : la célérité du son y est d’environ 1 500 m/s.', q: 'Pour ce son, qu’est-ce qui change quand on passe de l’air à l’eau ?', options: [
       F('la fréquence augmente ; la longueur d’onde est la même', 'C’est l’inverse : la source impose la fréquence, c’est λ qui s’adapte à la célérité.'),
       F('la fréquence et la longueur d’onde augmentent', 'La fréquence ne dépend que de la source, pas du milieu.'),
       F('rien ne change, c’est le même son', 'La célérité dépend du milieu : la longueur d’onde change.'),
-    ] },
+      V('la longueur d’onde augmente ; la fréquence est la même', 'La fréquence est imposée par la source : elle ne change pas. La célérité augmente, donc λ = frac(v|f) augmente (environ 4 fois).'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la fréquence est une propriété du milieu : elle augmente avec la célérité', 'La fréquence est imposée par la source ; le milieu fixe la célérité.'),
+      V('la source impose f, le milieu impose v : λ = frac(v|f) s’adapte à la célérité', 'Même f, v plus grande : λ est plus grande.'),
+      F('la longueur d’onde est une propriété de la source : elle ne dépend pas du milieu', 'λ = frac(v|f) dépend de la célérité, donc du milieu.'),
+    ] } },
   { id: 'ondsi-ana-puissance', domaine: DOM, titre: 'Diviser l’amplitude',
     enonce: 'Une onde sinusoïdale sur une corde transporte une puissance moyenne P. Sans rien changer d’autre (même corde, même fréquence), on divise l’amplitude de l’onde par 3.', q: 'La puissance moyenne transportée devient :', options: [
-      V('P divisée par 9', 'La puissance est proportionnelle au carré de l’amplitude : (frac(1|3))² = frac(1|9).'),
       F('P divisée par 3', 'Ce serait vrai si P était proportionnelle à A ; elle est proportionnelle à A².'),
       F('P divisée par 6', 'On ne retranche pas : la puissance varie comme le carré de l’amplitude.'),
+      V('P divisée par 9', 'La puissance est proportionnelle au carré de l’amplitude : (frac(1|3))² = frac(1|9).'),
       F('P inchangée, car la fréquence est la même', 'La fréquence est la même, mais l’amplitude intervient : P est proportionnelle à A².'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la puissance est proportionnelle à l’amplitude : diviser A par 3 divise P par 3', 'La puissance moyenne ne varie pas linéairement avec A : elle est proportionnelle à A².'),
+      F('la puissance ne dépend que de la fréquence, qui n’a pas changé', 'À fréquence fixée, la puissance dépend encore de l’amplitude.'),
+      V('la puissance moyenne est proportionnelle au carré de l’amplitude : (frac(1|3))² = frac(1|9)', 'Un facteur k sur l’amplitude donne un facteur k² sur la puissance.'),
+    ] } },
 ];
 
 export const ONDSI_VAL = [
   P({ id: 'ondsi-val-puissance', domaine: DOM, niveau: 1, titre: 'Tripler l’amplitude', plausible: false,
-    enonce: 'Sur une même corde et à la même fréquence, un élève mesure une puissance moyenne de 2,0 mW pour une amplitude de 1,0 cm. Il annonce : « avec une amplitude de 3,0 cm, la puissance moyenne sera de 6,0 mW ».',
-    reperes: [['A₁', '1,0 cm'], ['P₁', '2,0 mW'], ['A₂', '3,0 cm']],
-    ver: 'Le résultat n’est pas plausible : P est proportionnelle à A², donc P₂ = 2,0 × 3² = 18 mW et non 6,0 mW.',
-    q2: 'Quelle est l’erreur ?',
+    enonce: 'Sur une même corde et à la même fréquence, on triple l’amplitude d’une onde sinusoïdale. Un élève annonce : « la puissance moyenne transportée est multipliée par 3 ; elle passe donc à 6,0 mW ».',
+    reperes: [['Avant : amplitude et puissance mesurées', 'A = 1,0 cm ; P = 2,0 mW']],
+    estimation: { q: 'Quelle puissance moyenne attend-on avec une amplitude de 3,0 cm ?', aide: 'Rappelez-vous comment la puissance moyenne dépend de l’amplitude (cours), puis appliquez le facteur 3 sur l’amplitude.', conclusion: 'On attend une puissance de l’ordre de 20 mW : une valeur de 6,0 mW est trop faible, elle n’est pas plausible.', options: [
+      F('de l’ordre de 6 mW', 'Ce serait le résultat si la puissance était proportionnelle à l’amplitude.'),
+      V('de l’ordre de 20 mW', 'La puissance varie comme le carré de l’amplitude : 2,0 × 3² = 18 mW.'),
+      F('de l’ordre de 54 mW', 'Ce serait le résultat si la puissance variait comme le cube de l’amplitude.'),
+    ] },
+    ver: 'Le résultat n’est pas plausible : P est proportionnelle à A², donc P₂ = 2,0 × 3² = 18 mW et non 6,0 mW.',
+    q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a pris P proportionnelle à A au lieu de A²', 'Le facteur est (A₂ / A₁)² = 9, et non 3.'),
       F('il aurait dû diviser par 3', 'Augmenter l’amplitude augmente la puissance.'),
+      V('il a pris P proportionnelle à A au lieu de A²', 'Le facteur est frac(A₂|A₁) élevé au carré, soit 9, et non 3.'),
       F('la fréquence a changé entre les deux mesures', 'L’énoncé précise que la fréquence est la même.'),
     ] }),
   P({ id: 'ondsi-val-ultrason', domaine: DOM, niveau: 2, titre: 'Longueur d’onde d’un ultrason', plausible: true,
-    enonce: 'Un émetteur ultrasonore de fréquence 25 kHz fonctionne dans l’air, où la célérité du son est de 343 m/s. Un élève annonce une longueur d’onde de 1,4 cm.',
-    reperes: [['f', '25 kHz = 25 000 Hz'], ['v', '343 m/s']],
-    ver: 'Le résultat est plausible : λ = frac(v|f) = frac(343|25 000) = 0,0137 m, soit environ 1,4 cm.',
+    enonce: 'Un émetteur ultrasonore de fréquence 25 kHz fonctionne dans l’air. Un élève annonce une longueur d’onde de 1,4 cm.',
+    reperes: [['Célérité du son dans l’air', '343 m/s'], ['Longueur d’onde d’un son audible (1 kHz)', 'environ 34 cm']],
+    estimation: { q: 'Par rapport à un son audible de 1 kHz, la fréquence est 25 fois plus grande. Quelle longueur d’onde attend-on environ ?', aide: 'Dans le même milieu, la célérité est la même : comparez avec le repère.', conclusion: 'On attend une longueur d’onde de l’ordre du centimètre (34 cm divisés par 25) : la valeur annoncée est plausible.', options: [
+      F('de l’ordre de 9 m', 'Ce serait 25 fois plus grande que celle du son audible : une fréquence plus grande donne une longueur d’onde plus courte.'),
+      V('de l’ordre du centimètre', '34 cm divisés par 25 donnent environ 1,4 cm.'),
+      F('de l’ordre de 34 cm, comme le son audible', 'La longueur d’onde dépend de la fréquence : elle change quand f change, même si la célérité est la même.'),
+    ] },
+    ver: 'Le résultat est plausible : λ = frac(v|f) = frac(343|25 000) = 0,0137 m, soit environ 1,4 cm.',
     q2: 'Pourquoi une longueur d’onde de l’ordre du centimètre est-elle cohérente ?',
     options: [
-      V('une fréquence élevée donne une longueur d’onde courte', 'λ = frac(v|f) : avec une fréquence très grande, λ est très petite devant celle des sons audibles (de l’ordre du mètre).'),
-      F('la célérité des ultrasons est plus petite que celle du son', 'La célérité est la même (343 m/s dans l’air) : c’est la fréquence qui diffère.'),
+      F('la célérité des ultrasons est plus petite que celle du son', 'La célérité est la même (343 m/s dans l’air) : c’est la fréquence qui diffère.'),
       F('la longueur d’onde ne dépend pas de la fréquence', 'Elle en dépend : λ = frac(v|f).'),
+      V('une fréquence élevée donne une longueur d’onde courte', 'λ = frac(v|f) : avec une fréquence très grande, λ est très petite devant celle des sons audibles (de l’ordre du mètre).'),
     ] }),
 ];
 

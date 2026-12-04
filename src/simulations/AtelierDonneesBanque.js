@@ -2498,23 +2498,24 @@ export const ENONCES = [
   // ───────────────────────────── 0 bis. Examen d'un objet à la loupe (TSTL : œil et loupe)
   {
     id: 'oeil-loupe-timbre', domaine: 'Œil et loupe', titre: 'Un philatéliste examine un timbre', noms: ['Grossissement', 'Diamètre apparent'],
-    gen: () => ({ f: tire([2.5, 4, 5, 8]), AB: tire([0.3, 0.5, 0.8]), prix: tire([12, 18, 25]) }),
+    gen: () => ({ f: tire([2.5, 4, 5, 8]), AB: tire([0.3, 0.5, 0.8]), prix: tire([12, 18, 25]), D: tire([2, 3, 4]) }),
     build: (p, q) => {
       const f = p.f / 100, dm = 0.25, AB = p.AB / 100, G = dm / f, thp = AB / f;
       const tokens = {
         f: tok(`${p.f} cm`, 'Distance focale de la loupe', f, 'm'),
         dm: tok('25 cm', 'Distance minimale de vision distincte de l’œil', dm, 'm'),
         prix: tok(`${p.prix} €`, 'Prix de la loupe', p.prix, '€'),
+        D: tok(`${p.D} cm`, 'Diamètre de la lentille de la loupe', p.D / 100, 'm'),
       };
-      const debut = ['Un philatéliste utilise une loupe, modélisée par une lentille mince convergente de distance focale ', T('f'), ', achetée ', T('prix'),
-        '. Il place le timbre dans le plan focal objet de la loupe et l’observe avec un œil sans défaut de vision ; sans loupe, il le regarderait à la distance minimale de vision distincte ', T('dm'), '. '];
+      const debut = ['Un philatéliste examine un timbre avec une loupe (lentille convergente de focale ', T('f'), ', de diamètre ', T('D'), ', achetée ', T('prix'),
+        '). Timbre dans le plan focal objet, œil normal ; sans loupe, il le regarderait à ', T('dm'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De combien l’angle sous lequel il voit le timbre est-il multiplié grâce à la loupe ?'],
-        utiles: ['f', 'dm'], raisons: { prix: 'Le prix n’intervient pas dans la physique de la loupe.' },
+        utiles: ['f', 'dm'], raisons: { prix: 'Le prix n’intervient pas dans la physique de la loupe.', D: 'Le diamètre de la lentille fixe le champ observé, pas le grossissement.' },
         cherche: { bonne: 'Le grossissement G de la loupe (sans unité)', faux: ['La position OA′ de l’image (en m)', 'Le diamètre apparent θ′ de l’image (en rad)', 'La vergence de la loupe (en δ)'] },
         manque: null, solution: { txt: 'G = dm / f′', val: G, u: '' } };
       tokens.AB = tok(`${p.AB} cm`, 'Hauteur du détail observé sur le timbre', AB, 'm');
       return { tokens, derivees: [], texte: [...debut, 'Le détail observé mesure ', T('AB'), ' de haut. Sous quel angle le philatéliste voit-il ce détail à travers la loupe ?'],
-        utiles: ['f', 'AB'], raisons: { prix: 'Le prix n’intervient pas dans la physique de la loupe.', dm: 'La distance minimale de vision distincte sert pour l’œil nu, pas pour l’image à l’infini donnée par la loupe.' },
+        utiles: ['f', 'AB'], raisons: { prix: 'Le prix n’intervient pas dans la physique de la loupe.', dm: 'La distance minimale de vision distincte sert pour l’œil nu, pas pour l’image à l’infini donnée par la loupe.', D: 'Le diamètre de la lentille ne change pas l’angle sous lequel on voit le détail.' },
         cherche: { bonne: 'Le diamètre apparent θ′ de l’image (en rad)', faux: ['Le grossissement G de la loupe (sans unité)', 'La position OA′ de l’image (en m)', 'La hauteur A′B′ de l’image (en m)'] },
         manque: null, solution: { txt: 'θ′ ≈ frac(AB|f′) (petits angles)', val: thp, u: 'rad' } };
     },
@@ -2531,15 +2532,15 @@ export const ENONCES = [
         D: tok('160 mm', 'Intervalle optique F₁′F₂', 0.16, 'm'),
         dm: tok('250 mm', 'Distance minimale de vision distincte', 0.25, 'm'),
         prix: tok(`${p.prix} €`, 'Prix du microscope', p.prix, '€'),
+        AB: tok(`${p.AB} µm`, 'Taille du détail observé sur la fibre', p.AB * 1e-6, 'm'),
       };
-      const debut = ['Un technicien examine une fibre au microscope, modélisé par deux lentilles minces convergentes : un objectif de distance focale ', T('f1'), ' et un oculaire de distance focale ', T('f2'),
-        '. L’intervalle optique est ', T('D'), ' ; le microscope, acheté ', T('prix'), ', est mis au point (image définitive à l’infini). L’œil nu verrait la fibre à ', T('dm'), '. '];
+      const debut = ['Un technicien observe un détail de ', T('AB'), ' sur une fibre avec un microscope (objectif de focale ', T('f1'), ', oculaire de focale ', T('f2'),
+        ', intervalle optique ', T('D'), ', acheté ', T('prix'), '), mis au point (image à l’infini). Œil nu : fibre vue à ', T('dm'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De combien l’angle sous lequel il voit la fibre est-il multiplié grâce au microscope ?'],
-        utiles: ['f1', 'f2', 'D', 'dm'], raisons: { prix: 'Le prix n’intervient pas dans la physique du microscope.' },
+        utiles: ['f1', 'f2', 'D', 'dm'], raisons: { prix: 'Le prix n’intervient pas dans la physique du microscope.', AB: 'La taille du détail ne change pas le grossissement : celui-ci compare l’image à l’objet.' },
         cherche: { bonne: 'Le grossissement G du microscope (sans unité)', faux: ['Le grandissement γ₁ de l’objectif seul', 'La distance O₁A₁ entre objectif et image intermédiaire (en m)', 'Le diamètre apparent θ₂ de l’image (en rad)'] },
         manque: null, solution: { txt: 'G = Δ·dm / (f₁′ f₂′)', val: G, u: '' } };
-      tokens.AB = tok(`${p.AB} µm`, 'Taille du détail observé sur la fibre', p.AB * 1e-6, 'm');
-      return { tokens, derivees: [], texte: [...debut, 'Le détail observé mesure ', T('AB'), '. Quelle est la taille de l’image intermédiaire qu’en donne l’objectif ?'],
+      return { tokens, derivees: [], texte: [...debut, 'Quelle est la taille de l’image intermédiaire qu’en donne l’objectif ?'],
         utiles: ['f1', 'D', 'AB'], raisons: { f2: 'L’oculaire n’intervient pas dans la taille de l’image intermédiaire.', dm: 'La distance minimale de vision distincte sert pour l’œil nu, pas pour l’image donnée par l’objectif.', prix: 'Le prix n’intervient pas dans la physique du microscope.' },
         cherche: { bonne: 'La taille A₁B₁ de l’image intermédiaire (en mm)', faux: ['Le grossissement G du microscope (sans unité)', 'Le diamètre apparent θ₂ de l’image définitive (en rad)', 'La distance objet–objectif (en mm)'] },
         manque: null, solution: { txt: 'A₁B₁ = |γ₁| × AB = (frac(Δ|f₁′)) × AB', val: A1B1, u: 'mm' } };
@@ -2578,37 +2579,39 @@ export const ENONCES = [
         f1: tok(`${p.f1} mm`, 'Distance focale de l’objectif', p.f1 / 1000, 'm'),
         f2: tok(`${p.f2} mm`, 'Distance focale de l’oculaire', p.f2 / 1000, 'm'),
         D: tok(`${p.D} mm`, 'Diamètre de l’objectif', p.D / 1000, 'm'),
+        Lt: tok(`${p.f1 + p.f2} mm`, 'Longueur du tube', (p.f1 + p.f2) / 1000, 'm'),
       };
-      const debut = ['Un amateur observe un astre avec une lunette afocale, modélisée par deux lentilles minces convergentes : un objectif de distance focale ', T('f1'), ' et de diamètre ', T('D'), ', et un oculaire de distance focale ', T('f2'), '. '];
+      const debut = ['Un amateur observe un astre avec une lunette afocale (tube de ', T('Lt'), ') : un objectif de distance focale ', T('f1'), ' et de diamètre ', T('D'), ', et un oculaire de distance focale ', T('f2'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De combien l’angle sous lequel il voit l’astre est-il multiplié grâce à la lunette ?'],
-        utiles: ['f1', 'f2'], raisons: { D: 'Le diamètre de l’objectif joue sur la luminosité et la résolution, pas sur le grossissement.' },
+        utiles: ['f1', 'f2'], raisons: { D: 'Le diamètre de l’objectif joue sur la luminosité et la résolution, pas sur le grossissement.', Lt: 'La longueur du tube vaut f₁′ + f₂′ : elle ne sert pas à calculer le grossissement.' },
         cherche: { bonne: 'Le grossissement G de la lunette (sans unité)', faux: ['La distance O₁O₂ entre les lentilles (en m)', 'La taille A₁B₁ de l’image intermédiaire (en m)', 'Le diamètre apparent θ₂ de l’image (en rad)'] },
         manque: null, solution: { txt: 'G = frac(f₁′|f₂′)', val: G, u: '' } };
       tokens.th = tok(`${p.th} mrad`, 'Diamètre apparent de l’astre', p.th / 1000, 'rad');
       return { tokens, derivees: [], texte: [...debut, 'L’astre a un diamètre apparent de ', T('th'), '. Quelle est la taille de l’image intermédiaire formée par l’objectif ?'],
-        utiles: ['f1', 'th'], raisons: { f2: 'L’oculaire n’intervient pas dans la taille de l’image intermédiaire.', D: 'Le diamètre de l’objectif ne change pas la taille de l’image intermédiaire.' },
+        utiles: ['f1', 'th'], raisons: { f2: 'L’oculaire n’intervient pas dans la taille de l’image intermédiaire.', D: 'Le diamètre de l’objectif ne change pas la taille de l’image intermédiaire.', Lt: 'La longueur du tube ne sert pas : l’image intermédiaire est dans le plan focal de l’objectif.' },
         cherche: { bonne: 'La taille A₁B₁ de l’image intermédiaire (en mm)', faux: ['Le grossissement G de la lunette (sans unité)', 'Le diamètre apparent θ₂ de l’image définitive (en rad)', 'La distance O₁O₂ entre les lentilles (en mm)'] },
         manque: null, solution: { txt: 'A₁B₁ = f₁′ × θ₀ (petits angles)', val: A1B1, u: 'mm' } };
     },
   },
   {
     id: 'lunet-reglage', domaine: 'Lunette astronomique', titre: 'Un élève règle sa lunette', noms: ['Distance entre les lentilles', 'Diamètre apparent de l’image'],
-    gen: () => ({ f1: tire([600, 800, 1000, 1200]), f2: tire([10, 20, 25, 40]), th: tire([1.5, 2, 3, 4]), m: tire([300, 450, 600]) }),
+    gen: () => ({ f1: tire([600, 800, 1000, 1200]), f2: tire([10, 20, 25, 40]), th: tire([1.5, 2, 3, 4]), m: tire([300, 450, 600]), D: tire([80, 100, 150]) }),
     build: (p, q) => {
       const d = p.f1 + p.f2, th2 = p.th * p.f1 / p.f2;
       const tokens = {
         f1: tok(`${p.f1} mm`, 'Distance focale de l’objectif', p.f1 / 1000, 'm'),
         f2: tok(`${p.f2} mm`, 'Distance focale de l’oculaire', p.f2 / 1000, 'm'),
         m: tok(`${p.m} g`, 'Masse de l’oculaire et de son support', p.m / 1000, 'kg'),
+        D: tok(`${p.D} mm`, 'Diamètre de l’objectif', p.D / 1000, 'm'),
       };
-      const debut = ['Un élève monte une lunette avec un objectif de distance focale ', T('f1'), ' et un oculaire de distance focale ', T('f2'), ' (l’oculaire et son support pèsent ', T('m'), '). Il vise un astre lointain et règle la lunette pour observer sans accommoder. '];
+      const debut = ['Un élève monte une lunette avec un objectif de distance focale ', T('f1'), ' et de diamètre ', T('D'), ', et un oculaire de distance focale ', T('f2'), ' (l’oculaire et son support pèsent ', T('m'), '). Il vise un astre lointain et règle la lunette pour observer sans accommoder. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle distance sépare alors l’objectif et l’oculaire ?'],
-        utiles: ['f1', 'f2'], raisons: { m: 'La masse de l’oculaire n’intervient pas.' },
+        utiles: ['f1', 'f2'], raisons: { m: 'La masse de l’oculaire n’intervient pas.', D: 'Le diamètre de l’objectif ne fixe pas la distance entre les lentilles.' },
         cherche: { bonne: 'La distance O₁O₂ entre l’objectif et l’oculaire (en m)', faux: ['Le grossissement G de la lunette (sans unité)', 'La taille A₁B₁ de l’image intermédiaire (en m)', 'La vergence de l’oculaire (en δ)'] },
         manque: null, solution: { txt: 'O₁O₂ = f₁′ + f₂′', val: d / 1000, u: 'm' } };
       tokens.th = tok(`${p.th} mrad`, 'Diamètre apparent de l’astre', p.th / 1000, 'rad');
       return { tokens, derivees: [], texte: [...debut, 'L’astre a un diamètre apparent de ', T('th'), '. Sous quel angle voit-il l’image définitive ?'],
-        utiles: ['f1', 'f2', 'th'], raisons: { m: 'La masse de l’oculaire n’intervient pas.' },
+        utiles: ['f1', 'f2', 'th'], raisons: { m: 'La masse de l’oculaire n’intervient pas.', D: 'Le diamètre de l’objectif ne change pas l’angle sous lequel on voit l’image.' },
         cherche: { bonne: 'Le diamètre apparent θ₂ de l’image définitive (en rad)', faux: ['Le grossissement G de la lunette (sans unité)', 'La taille A₁B₁ de l’image intermédiaire (en m)', 'La distance O₁O₂ (en m)'] },
         manque: null, solution: { txt: 'θ₂ = G × θ₀ = (frac(f₁′|f₂′)) × θ₀', val: th2 / 1000, u: 'rad' } };
     },
@@ -6096,3 +6099,15 @@ Object.assign(SYMBOLES, {
   'pas-sapp-pas': { lam: 'λ', D: 'D', d: 'd', P: 'P', e: 'e' },
   'pas-sapp-ecart': { lam: 'λ', pp: 'p', D: 'D', P: 'P', e: 'e' },
 });
+
+['Radioactivité : désintégrations, loi de décroissance et activité'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Ondes progressives sinusoïdales'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Ondes stationnaires', 'Corde vibrante', 'Colonne d’air'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Oscillations libres', 'Énergie d’un oscillateur', 'Oscillations forcées et résonance'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Miroirs plan et sphérique concave', 'Le télescope de Newton', 'Résolution d’un télescope'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Œil et loupe', 'Microscope', 'Lunette astronomique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

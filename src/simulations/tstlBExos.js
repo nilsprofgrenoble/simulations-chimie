@@ -160,29 +160,44 @@ export const TSTLB_ANA = [
 
   // ── Des ondes pour observer : résolution ──
   { id: 'obs-prev-resolution-lambda', schema: { type: 'microscope', lumiere: 'lumière bleue ou rouge' }, domaine: 'Microscope', titre: 'Résolution d’un microscope et couleur de la lumière',
-    enonce: 'Le plus petit détail séparé par un microscope optique, limité par la diffraction, vaut d = 0,61 · frac(λ|ON), où ON est l’ouverture numérique de l’objectif. On observe le même échantillon avec le même objectif, d’abord en lumière rouge (λ = 650 nm), puis en lumière bleue (λ = 450 nm).',
+    enonce: 'Le plus petit détail séparé par un microscope optique, limité par la diffraction, vaut d = 0,61 · frac(λ|ON), où ON est l’ouverture numérique de l’objectif. On observe le même échantillon avec le même objectif, d’abord en lumière rouge (λ = 650 nm), puis en lumière bleue (λ = 450 nm).',
     q: 'Avec la lumière bleue, le plus petit détail séparé est…', options: [
-      V('plus petit : environ 0,7 fois celui de la lumière rouge', 'd est proportionnel à λ : frac(450|650) ≈ 0,69. Une longueur d’onde plus courte donne une meilleure résolution (détails plus fins séparés).'),
       F('plus grand : environ 1,4 fois celui de la lumière rouge', 'Rapport inversé : d est proportionnel à λ, donc plus petit quand λ diminue.'),
       F('identique : il ne dépend que de l’objectif', 'La résolution dépend aussi de la longueur d’onde, par la diffraction : d est proportionnel à λ.'),
+      V('plus petit : environ 0,7 fois celui de la lumière rouge', 'd est proportionnel à λ : frac(450|650) ≈ 0,69. Une longueur d’onde plus courte donne une meilleure résolution (détails plus fins séparés).'),
       F('nul : en lumière bleue, tous les détails sont séparés', 'La diffraction impose toujours une limite : d reste de l’ordre de la demi-longueur d’onde divisée par l’ouverture numérique, jamais nul.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('une longueur d’onde plus courte est plus diffractée : l’image est plus floue', 'Une longueur d’onde plus courte est moins diffractée : la tache de diffraction est plus petite.'),
+      V('d est proportionnel à λ : une longueur d’onde plus courte donne un plus petit détail séparé', 'frac(450|650) ≈ 0,69 : environ 0,7 fois.'),
+      F('la couleur de la lumière n’intervient que dans la luminosité, pas dans la résolution', 'La couleur fixe λ, qui intervient dans d = 0,61 · frac(λ|ON).'),
+    ] } },
   { id: 'obs-prev-choix-objectif', domaine: 'Microscope', titre: 'Choisir un objectif d’après la fiche constructeur',
-    ...presenter({ contexte: 'La fiche d’un microscope donne ses objectifs ci-dessous. On observe en lumière verte (λ = 550 nm) et on veut séparer deux détails distants de 0,55 µm. Le plus petit détail séparé vaut d = 0,61 · frac(λ|ON).', liste: [['Objectif ×10', 'ON = 0,25'], ['Objectif ×20', 'ON = 0,40'], ['Objectif ×40', 'ON = 0,65'], ['Objectif ×100 (immersion)', 'ON = 1,25']] }),
+    ...presenter({ contexte: 'La fiche d’un microscope donne ses objectifs ci-dessous. On observe en lumière verte (λ = 550 nm) et on veut séparer deux détails distants de 0,55 µm. Le plus petit détail séparé vaut d = 0,61 · frac(λ|ON).', liste: [['Objectif ×10', 'ON = 0,25'], ['Objectif ×20', 'ON = 0,40'], ['Objectif ×40', 'ON = 0,65'], ['Objectif ×100 (immersion)', 'ON = 1,25']] }),
     q: 'Quel est l’objectif le moins grossissant qui convient ?', options: [
-      V('l’objectif ×40', 'Il faut d ≤ 0,55 µm. Comme λ = 0,55 µm, cela revient à frac(0,61|ON) ≤ 1, soit ON ≥ 0,61. Seuls les objectifs ×40 (0,65) et ×100 (1,25) conviennent : le moins grossissant est le ×40.'),
-      F('l’objectif ×20', 'Avec ON = 0,40, d = frac(0,61 × 0,55|0,40) ≈ 0,84 µm : supérieur à 0,55 µm, les deux détails ne sont pas séparés.'),
-      F('l’objectif ×10', 'Avec ON = 0,25, d ≈ 1,3 µm : très au-dessus de 0,55 µm.'),
-      F('l’objectif ×100', 'Il convient (d ≈ 0,27 µm), mais ce n’est pas le moins grossissant : le ×40 suffit déjà (d ≈ 0,52 µm).'),
-    ] },
+      F('l’objectif ×20', 'Avec ON = 0,40, d = frac(0,61 × 0,55|0,40) ≈ 0,84 µm : supérieur à 0,55 µm, les deux détails ne sont pas séparés.'),
+      F('l’objectif ×10', 'Avec ON = 0,25, d ≈ 1,3 µm : très au-dessus de 0,55 µm.'),
+      V('l’objectif ×40', 'Il faut d ≤ 0,55 µm. Comme λ = 0,55 µm, cela revient à frac(0,61|ON) ≤ 1, soit ON ≥ 0,61. Seuls les objectifs ×40 (0,65) et ×100 (1,25) conviennent : le moins grossissant est le ×40.'),
+      F('l’objectif ×100', 'Il convient (d ≈ 0,27 µm), mais ce n’est pas le moins grossissant : le ×40 suffit déjà (d ≈ 0,52 µm).'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('il suffit de prendre l’objectif au plus fort grossissement : il sépare toujours le mieux', 'On cherche le moins grossissant qui convient : plusieurs objectifs conviennent, mais le grossissement seul ne fixe pas la résolution.'),
+      V('la résolution est fixée par l’ouverture numérique : il faut ON ≥ 0,61 et le ×40 est le premier à convenir', 'd diminue quand ON augmente : seuls les ON assez grands séparent 0,55 µm.'),
+      F('d ne dépend pas de l’objectif, seulement de la lumière verte utilisée', 'd = 0,61 · frac(λ|ON) dépend de l’ouverture numérique de l’objectif.'),
+    ] } },
   { id: 'obs-prev-lunette-diametre', domaine: 'Lunette astronomique', titre: 'Diamètre de l’objectif et résolution d’une lunette',
     enonce: 'Le plus petit angle séparable par une lunette, limité par la diffraction, vaut θ_min = frac(1,22 · λ|D), où D est le diamètre de l’objectif. Un astronome remplace l’objectif de sa lunette par un objectif de même longueur focale mais de diamètre deux fois plus grand, et observe à la même longueur d’onde.',
     q: 'Le plus petit angle séparable devient…', options: [
-      V('deux fois plus petit : des détails plus fins sont séparés', 'θ_min est inversement proportionnel à D : si D double, θ_min est divisé par 2.'),
       F('deux fois plus grand : les détails sont moins bien séparés', 'Sens inversé : un objectif plus large diffracte moins la lumière, donc sépare de plus petits angles.'),
       F('quatre fois plus petit, car il dépend du carré de D, pas de D', 'La relation donnée est en 1/D, pas en 1/D² : le facteur est 2.'),
+      V('deux fois plus petit : des détails plus fins sont séparés', 'θ_min est inversement proportionnel à D : si D double, θ_min est divisé par 2.'),
       F('inchangé : il ne dépend que de la longueur d’onde', 'D intervient aussi dans la relation : θ_min = frac(1,22 · λ|D).'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('θ_min est inversement proportionnel à D : D double, θ_min est divisé par 2', 'Le même objectif plus large étale moins la lumière diffractée.'),
+      F('un objectif plus large recueille plus de lumière : l’image est mieux séparée par sa seule luminosité', 'Plus de lumière rend l’image plus lumineuse, pas plus résolue : c’est la diffraction qui fixe θ_min.'),
+      F('θ_min dépend de la longueur focale, qui n’a pas changé', 'La relation donnée ne fait intervenir ni la longueur focale ni le grossissement : seulement λ et D.'),
+    ] } },
 ];
 
 // ───────────────────────────── ANA : choisir la bonne relation ─────────────────────────────
@@ -317,23 +332,33 @@ export const TSTLB_VAL = [
 
   // ── Des ondes pour observer : résolution ──
   P({ id: 'obs-val-resolution', domaine: 'Microscope', niveau: 2, titre: 'Le grossissement ne suffit pas à tout voir', plausible: false,
-    ...presenter({ contexte: 'Un élève observe un échantillon avec un microscope optique : objectif ×100 à immersion (ON = 1,25), oculaire ×10, lumière verte (λ = 550 nm).', suite: 'Il annonce qu’avec un grossissement total de ×1 000, il distingue deux détails séparés de 50 nm.' }),
-    reperes: [['Pouvoir de résolution', 'd = 0,61 · frac(λ|ON) : plus petit écart entre deux détails séparés, fixé par la diffraction'], ['Ordre de grandeur pour un microscope optique', 'de l’ordre de 0,2 µm']],
-    ver: 'd = frac(0,61 × 550|1,25) ≈ 270 nm : deux détails distants de 50 nm ne peuvent pas être séparés, quel que soit le grossissement. Un grossissement plus fort agrandit l’image mais ne permet pas de dépasser la limite imposée par la diffraction.',
-    q2: 'Quel raisonnement est correct ?',
+    ...presenter({ contexte: 'Un élève observe un échantillon avec un microscope optique : objectif ×100 à immersion (ON = 1,25), oculaire ×10, lumière verte (λ = 550 nm).', suite: 'Il annonce qu’avec un grossissement total de ×1 000, il distingue deux détails séparés de 50 nm.' }),
+    reperes: [['Ordre de grandeur de la résolution d’un microscope optique', 'de l’ordre de 0,2 µm'], ['Longueur d’onde de la lumière visible', 'de 400 à 700 nm']],
+    estimation: { q: 'Quel est l’ordre de grandeur du plus petit détail séparé par ce microscope ?', aide: 'La résolution est limitée par la diffraction : elle est de l’ordre de la longueur d’onde de la lumière, divisée par l’ouverture numérique. Elle ne dépend pas du grossissement.', conclusion: 'Le plus petit détail séparé est de l’ordre de 0,3 µm (270 nm) : deux détails distants de 50 nm ne peuvent pas être séparés.', options: [
+      F('de l’ordre de 50 nm, grâce au grossissement ×1 000', 'Le grossissement agrandit l’image mais ne dépasse pas la limite de diffraction.'),
+      V('de l’ordre de 0,3 µm, soit quelques centaines de nanomètres', 'Environ frac(0,61 × 550|1,25) ≈ 270 nm : de l’ordre de la longueur d’onde.'),
+      F('de l’ordre de 5 µm, bien plus grossier', 'Ce serait bien moins bon que la limite de diffraction d’un tel objectif : la résolution atteint quelques centaines de nanomètres.'),
+    ] },
+    ver: 'd = frac(0,61 × 550|1,25) ≈ 270 nm : deux détails distants de 50 nm ne peuvent pas être séparés, quel que soit le grossissement. Un grossissement plus fort agrandit l’image mais ne permet pas de dépasser la limite imposée par la diffraction.',
+    q2: 'Quelle erreur commet l’élève ?',
     options: [
-      V('La limite est fixée par la diffraction (d ≈ 270 nm), pas par le grossissement', 'Au-delà de cette limite, l’image est plus grande mais n’est pas plus détaillée.'),
-      F('Avec ×1 000, le microscope sépare des détails 1 000 fois plus petits qu’à l’œil nu', 'Le grossissement agrandit l’image ; il n’abaisse pas la limite de résolution, qui dépend de λ et de l’ouverture numérique.'),
-      F('Il aurait dû utiliser une lumière rouge, de résolution meilleure', 'Le rouge est de plus grande longueur d’onde que le vert : d serait plus grand, donc moins bon.'),
+      F('il a utilisé de la lumière verte : le rouge aurait donné une meilleure résolution', 'Le rouge est de plus grande longueur d’onde que le vert : d serait plus grand, donc moins bon.'),
+      V('il confond grossissement et résolution : la limite est fixée par la diffraction', 'Au-delà de d ≈ 270 nm, l’image est plus grande mais n’est pas plus détaillée.'),
+      F('il oublie que l’ouverture numérique n’intervient pas dans la résolution', 'Elle intervient : d = 0,61 · frac(λ|ON) diminue quand ON augmente.'),
     ] }),
   P({ id: 'obs-val-afm', domaine: 'Microscope', niveau: 1, titre: 'Microscope optique ou microscope à force atomique ?', plausible: false,
-    ...presenter({ contexte: 'Un élève compare deux instruments : un microscope optique (pouvoir de résolution de l’ordre de 0,2 µm) et un microscope à force atomique, ou AFM (pouvoir de résolution de l’ordre du nanomètre).', suite: 'Il annonce que l’AFM distingue des détails environ un million de fois plus petits que ceux du microscope optique.' }),
-    reperes: [['Conversions', '1 µm = 10³ nm ; 1 mm = 10⁶ nm'], ['Rapport de deux résolutions', 'frac(résolution du microscope optique|résolution de l’AFM), dans la même unité']],
-    ver: '0,2 µm = 200 nm : le rapport avec 1 nm est de l’ordre de 200, pas de 10⁶. Un facteur un million correspondrait à un microscope optique qui ne séparerait que des détails d’un millimètre.',
+    ...presenter({ contexte: 'Un élève compare deux instruments : un microscope optique (pouvoir de résolution de l’ordre de 0,2 µm) et un microscope à force atomique, ou AFM (pouvoir de résolution de l’ordre du nanomètre).', suite: 'Il annonce que l’AFM distingue des détails environ un million de fois plus petits que ceux du microscope optique.' }),
+    reperes: [['Conversions', '1 µm = 10³ nm ; 1 mm = 10⁶ nm'], ['Diamètre d’un atome', 'de l’ordre de 0,1 nm']],
+    estimation: { q: 'Quel rapport attend-on entre la résolution du microscope optique et celle de l’AFM ?', aide: 'Exprimez 0,2 µm en nanomètres, puis comparez à 1 nm.', conclusion: 'Le rapport est de l’ordre de 200 : un facteur un million est invraisemblable.', options: [
+      F('de l’ordre de 10⁶', 'Ce serait un facteur un million : il faudrait que le microscope optique ne sépare que des détails d’un millimètre.'),
+      V('de l’ordre de 200', '0,2 µm = 200 nm, à comparer à 1 nm.'),
+      F('de l’ordre de 5, l’AFM est à peine meilleur', 'L’AFM atteint le nanomètre, le microscope optique quelques centaines de nanomètres : le rapport est bien plus grand que 5.'),
+    ] },
+    ver: '0,2 µm = 200 nm : le rapport avec 1 nm est de l’ordre de 200, pas de 10⁶. Un facteur un million correspondrait à un microscope optique qui ne séparerait que des détails d’un millimètre.',
     q2: 'Quelle erreur explique ce résultat ?',
     options: [
-      V('Il a mal converti : 0,2 µm vaut 200 nm, donc le rapport est voisin de 200', 'Le calcul correct est 200 nm / 1 nm = 200.'),
       F('Il a inversé les deux instruments : l’AFM est moins résolvant', 'L’AFM est bien plus résolvant que le microscope optique : l’erreur est sur le facteur, pas sur le sens de la comparaison.'),
       F('Il a oublié que l’AFM utilise la lumière visible, limitée par la diffraction', 'Un AFM n’utilise pas la lumière : une pointe très fine balaie la surface, d’où son pouvoir de résolution bien meilleur.'),
+      V('Il a mal converti : 0,2 µm vaut 200 nm, donc le rapport est voisin de 200', 'Le calcul correct est frac(200 nm|1 nm) = 200.'),
     ] }),
 ];

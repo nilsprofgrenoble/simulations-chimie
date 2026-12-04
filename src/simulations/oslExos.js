@@ -7,56 +7,62 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const OSL_ANA = [
-  { id: 'osl-ana-grandeur', schema: { type: 'oscRegle' }, domaine: DOM, titre: 'Grandeur vibratoire d’une règle plate',
-    enonce: 'Une règle plate en plastique est serrée par une extrémité dans un étau. On écarte l’autre extrémité de sa position de repos, puis on la lâche : elle vibre.', q: 'Quelle grandeur est ici la grandeur vibratoire ?', options: [
-      F('la masse de la règle', 'La masse ne varie pas pendant la vibration : une grandeur vibratoire évolue autour d’une valeur d’équilibre.'),
-      F('la longueur de la partie qui dépasse de l’étau', 'Cette longueur est fixe : elle ne se répète pas au cours du temps.'),
-      V('la position de l’extrémité libre', 'Cette position évolue autour de la position d’équilibre : c’est la grandeur vibratoire.'),
-      F('la température de la règle', 'La température ne décrit pas le mouvement de va-et-vient de l’extrémité.'),
-    ] },
-  { id: 'osl-ana-frequence', schema: { type: 'oscPiston' }, domaine: DOM, titre: 'Fréquence d’un piston',
-    enonce: 'Un piston de petit moteur effectue 3 000 allers-retours en une minute.', q: 'Quelle est la fréquence de son mouvement ?', options: [
-      V('50 Hz, car frac(3 000|60 s)', 'La fréquence est le nombre d’oscillations par seconde : frac(3 000|60) = 50 Hz.'),
-      F('3 000 Hz, le nombre d’allers-retours', 'Ce nombre est celui d’une minute : la fréquence se calcule par seconde.'),
-      F('0,02 Hz, l’inverse de 50', 'Cette valeur est l’inverse de la fréquence (une durée en secondes) : ce n’est pas la fréquence.'),
-      F('180 000 Hz, car 3 000 × 60', 'Il faut diviser par 60 s pour passer des minutes aux secondes, pas multiplier.'),
-    ] },
-  { id: 'osl-ana-regime', schema: { type: 'oscAiguille' }, domaine: DOM, titre: 'Quel régime pour une aiguille d’appareil ?',
-    enonce: 'L’aiguille d’un appareil de mesure analogique est amortie. Quand on applique une tension, on souhaite qu’elle atteigne sa position finale le plus vite possible sans la dépasser.', q: 'Quel régime d’amortissement faut-il viser ?', options: [
-      F('périodique, sans aucun frottement', 'Sans amortissement, l’aiguille oscillerait indéfiniment sans jamais se stabiliser.'),
-      F('pseudopériodique, avec de petites oscillations', 'L’aiguille dépasserait la position finale puis oscillerait avant de se stabiliser.'),
-      F('apériodique très fort, pour qu’il n’y ait aucune oscillation', 'Il n’y a plus d’oscillation, mais l’aiguille atteindrait sa position finale lentement.'),
-      V('critique', 'Le régime critique est le retour le plus rapide à l’équilibre sans oscillation.'),
-    ] },
+  { id: 'osl-ana-frequence', schema: { type: 'oscPiston' }, domaine: DOM, titre: 'Un piston qui va plus vite',
+    enonce: 'Un piston de petit moteur effectue 3 000 allers-retours par minute. Le moteur accélère : le piston effectue ensuite deux fois plus d’allers-retours par minute, soit 6 000.', q: 'Comment a évolué la période du mouvement du piston ?', options: [
+      F('elle a doublé', 'Un mouvement deux fois plus rapide a une période plus courte, pas plus longue.'),
+      V('elle a été divisée par 2', 'La période est la durée d’un aller-retour : avec deux fois plus d’allers-retours par minute, chacun dure deux fois moins longtemps.'),
+      F('elle n’a pas changé, car c’est la fréquence qui change', 'La période est l’inverse de la fréquence : si la fréquence change, la période change aussi.'),
+      F('elle a été divisée par 4', 'La période est inversement proportionnelle à la fréquence (et non à son carré) : le facteur est 2.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la période et la fréquence varient dans le même sens', 'La période est l’inverse de la fréquence : elles varient en sens contraire.'),
+      F('la période dépend de l’amplitude du mouvement, qui n’a pas changé', 'La période est la durée d’une oscillation : elle se déduit de la fréquence, pas de l’amplitude.'),
+      V('la période est l’inverse de la fréquence : f est multipliée par 2, donc T est divisée par 2', 'T = frac(1|f) : à 50 Hz correspond 0,020 s, à 100 Hz 0,010 s.'),
+    ] } },
   { id: 'osl-ana-resistance', schema: { type: 'oscRLC' }, domaine: DOM, titre: 'Résistance plus grande dans un circuit RLC',
     enonce: 'Un circuit RLC série est en régime pseudopériodique. On remplace sa résistance par une résistance plus grande, sans toucher à la bobine ni au condensateur, et le circuit reste pseudopériodique.', q: 'Que devient le temps caractéristique d’amortissement τ ?', options: [
       F('il augmente : les oscillations durent plus longtemps', 'Une résistance plus grande amortit davantage : les oscillations s’éteignent plus vite, donc τ diminue.'),
-      V('il diminue : l’amplitude décroît plus vite', 'Plus la résistance est grande, plus l’amortissement est fort, donc plus τ est petit.'),
       F('il ne change pas, la résistance n’intervenant pas dans l’amortissement', 'La résistance est la cause de l’amortissement (énergie dissipée par effet Joule) : elle change τ.'),
+      V('il diminue : l’amplitude décroît plus vite', 'Plus la résistance est grande, plus l’amortissement est fort, donc plus τ est petit.'),
       F('il devient infini : le régime devient périodique', 'Un régime périodique correspond à une résistance nulle, pas à une résistance plus grande.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('une résistance plus grande limite le courant : le circuit garde mieux son énergie', 'Une résistance plus grande dissipe plus d’énergie par effet Joule : le circuit perd plus vite son énergie.'),
+      V('la résistance dissipe de l’énergie par effet Joule : plus elle est grande, plus l’énergie est perdue vite', 'L’amplitude diminue plus vite : τ est plus petit.'),
+      F('la résistance ne joue que sur la fréquence des oscillations, pas sur leur durée', 'La résistance agit surtout sur l’amortissement, c’est-à-dire sur la durée des oscillations.'),
+    ] } },
 ];
 
 export const OSL_VAL = [
-  P({ id: 'osl-val-pseudoperiode', schema: { type: 'oscRessort', amort: true }, domaine: DOM, niveau: 2, titre: 'Pseudopériode et période propre', plausible: false,
-    enonce: 'Un élève affirme : « un oscillateur très faiblement amorti a une pseudopériode deux fois plus grande que sa période propre ».',
-    reperes: [['Amortissement', 'très faible'], ['Pseudopériode', 'durée entre deux maxima successifs']],
-    ver: 'Quand l’amortissement est faible, la pseudopériode est très voisine de la période propre (légèrement supérieure). Un facteur 2 supposerait un amortissement très fort.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+  P({ id: 'osl-val-pseudoperiode', schema: { type: 'oscRessort', amort: true }, domaine: DOM, niveau: 2, titre: 'Pseudopériode et période propre', plausible: true,
+    enonce: 'Un oscillateur très faiblement amorti a une période propre T₀ = 0,50 s. Sur l’enregistrement de ses oscillations, un élève mesure une pseudopériode T = 0,51 s et dit : « c’est cohérent ».',
+    reperes: [['Pseudopériode', 'durée entre deux maxima successifs de l’enregistrement'], ['Période propre', 'période des oscillations sans amortissement']],
+    estimation: { q: 'Pour un amortissement très faible, quelle pseudopériode attend-on à peu près ?', aide: 'Un amortissement très faible modifie peu le mouvement : comparez la pseudopériode et la période propre.', conclusion: 'Avec un amortissement très faible, la pseudopériode est très voisine de la période propre : 0,51 s est plausible.', options: [
+      F('environ 1,0 s, le double de T₀', 'Un facteur 2 supposerait un amortissement très fort.'),
+      F('environ 0,25 s, plus courte que T₀', 'L’amortissement ne raccourcit pas la période : la pseudopériode est un peu plus grande que T₀.'),
+      V('très voisine de 0,50 s, un peu supérieure', 'Avec un amortissement faible, les deux durées sont presque égales.'),
+    ] },
+    ver: 'Quand l’amortissement est faible, la pseudopériode est très voisine de la période propre (légèrement supérieure) : 0,51 s pour 0,50 s est cohérent.',
+    q2: 'Pourquoi ce résultat est-il cohérent ?',
     options: [
-      F('il pense à tort que la pseudopériode existe en régime faiblement amorti', 'La pseudopériode existe bien en régime pseudopériodique : l’erreur est ailleurs.'),
-      V('il oublie que les deux durées sont voisines', 'Avec un amortissement faible, les deux durées sont presque égales.'),
-      F('il confond la période et l’amplitude', 'L’énoncé parle bien de durées : la confusion n’est pas là.'),
+      F('la pseudopériode est toujours exactement égale à la période propre', 'Elle est un peu supérieure à T₀ : l’égalité n’est exacte que sans amortissement.'),
+      V('un amortissement faible change très peu la durée', 'La pseudopériode est légèrement supérieure à T₀, ici de 2 %.'),
+      F('l’amortissement raccourcit la pseudopériode par rapport à T₀', 'L’amortissement allonge légèrement la pseudopériode : il ne la raccourcit pas.'),
     ] }),
   P({ id: 'osl-val-critique', schema: { type: 'oscRessort', amort: true }, domaine: DOM, niveau: 2, titre: 'Le régime critique oscille-t-il ?', plausible: false,
-    enonce: 'Une élève écrit : « en régime critique, le système oscille plusieurs fois autour de sa position d’équilibre avant de s’arrêter ».',
-    reperes: [['Régime critique', 'amortissement juste suffisant'], ['Oscillations', 'passages répétés par l’équilibre']],
+    enonce: 'Une élève écrit : « en régime critique, le système passe environ 5 fois par sa position d’équilibre avant de s’arrêter ».',
+    reperes: [['Régime pseudopériodique', 'plusieurs passages par l’équilibre, amplitude décroissante'], ['Régime apériodique', 'retour lent à l’équilibre, sans aucun passage au-delà']],
+    estimation: { q: 'Le régime critique se situe entre ces deux régimes. Combien de passages par l’équilibre attend-on ?', aide: 'Le régime critique est la limite entre le régime qui oscille et celui qui n’oscille pas.', conclusion: 'En régime critique, il n’y a aucune oscillation : le système ne dépasse pas l’équilibre. Cinq passages ne sont pas plausibles.', options: [
+      F('environ 5, comme en régime pseudopériodique', 'Les passages répétés par l’équilibre définissent le régime pseudopériodique, pas le régime critique.'),
+      V('aucun passage au-delà de l’équilibre', 'Le régime critique est le plus court retour à l’équilibre sans oscillation.'),
+      F('un nombre infini, car l’amortissement est parfait', 'Un nombre infini de passages correspondrait à un amortissement nul.'),
+    ] },
     ver: 'En régime critique, il n’y a aucune oscillation : le système revient à l’équilibre le plus vite possible sans le dépasser. Ce sont les oscillations qui définissent le régime pseudopériodique.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('le régime critique ne présente aucune oscillation', 'Le système revient à l’équilibre sans le dépasser : les oscillations sont propres au régime pseudopériodique.'),
       F('le régime critique oscille, mais avec une amplitude constante', 'Une amplitude constante serait un régime périodique, sans amortissement.'),
       F('le régime critique n’existe que pour les circuits électriques', 'Le régime critique existe aussi pour les oscillateurs mécaniques.'),
+      V('le régime critique ne présente aucune oscillation', 'Le système revient à l’équilibre sans le dépasser : les oscillations sont propres au régime pseudopériodique.'),
     ] }),
 ];
 

@@ -690,7 +690,7 @@ function genOeilAccomm() {
     aide: 'Deux détails sont séparés si l’angle θ qui les sépare est au moins égal à ε.',
     expl: <>θ = {nb(0.10 / Dmm * 1000, 2)} mrad {ok ? '≥' : '<'} 0,3 mrad : {ok ? 'les traits sont vus séparés.' : 'les traits se confondent ; pour les séparer, il faut se rapprocher (au mieux 25 cm) ou utiliser un instrument.'}</> };
   [q1, q2].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'L’œil réduit : accommodation, diamètre apparent et pouvoir séparateur.', questions: [q1, q2, q3],
+  return { intro: 'Chez l’ophtalmologue, on modélise l’œil d’un patient sans défaut de vision (cristallin et rétine) pour comprendre comment il voit net un livre proche, puis s’il distingue deux traits fins de la page.', questions: [q1, q2, q3],
     retenir: ['Œil réduit : lentille de focale f′ variable, rétine à L = 17,0 mm ; image nette ⇔ OA′ = L.', 'Objet proche ⇒ f′ diminue (accommodation) : 1/f′ = 1/L + 1/D.', 'θ ≈ frac(AB|D) (rad, mêmes unités) ; détails séparés si θ ≥ ε ≈ 3×10⁻⁴ rad.'] };
 }
 function genOeilLoupe() {
@@ -710,7 +710,7 @@ function genOeilLoupe() {
     pieges: [[-Op, 'Le signe : 1/OA′ est négatif, donc OA′ aussi (image virtuelle, du côté de l’objet).'], [1 / (1 / f + 1 / d), 'Vous avez pris OA = +' + d + ' cm : l’objet est avant la loupe, OA est négatif.']],
     expl: <>1/OA′ = 1/{f} − 1/{d}, donc OA′ = <b>{avecU(Op, 'cm', 2)}</b> : image virtuelle, du côté de l’objet, plus loin que 25 cm : l’œil peut la voir nette en accommodant.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'La loupe : grossissement, diamètre apparent de l’image, position de l’image.', questions: [q1, q2, q3],
+  return { intro: 'Un philatéliste étudie un timbre avec une loupe. On cherche de combien elle grossit, sous quel angle il voit un détail, puis où se forme l’image quand il éloigne un peu le timbre.', questions: [q1, q2, q3],
     retenir: ['Objet dans le plan focal objet : image à l’infini, œil au repos.', 'G = frac(θ′|θ) = frac(dm|f′) (dm = 25 cm) : plus f′ est petite, plus G est grand.', 'Objet entre O et F : OA′ < 0, image virtuelle ; l’œil la voit nette si |OA′| ≥ 25 cm.'] };
 }
 
@@ -730,7 +730,7 @@ function genMicroGrossissement() {
     pieges: [[g + go, 'Vous avez additionné : les deux grossissements se multiplient.'], [g, 'Vous avez oublié l’oculaire : il faut multiplier par G_oc.']],
     expl: <>G = {nb(g, 2)} × {nb(go, 2)} = <b>{nb(G, 2)}</b>. On retrouve G = {avecIndices('frac(Δ·dm|f₁′ f₂′)')} = <Frac haut={<>160 × 250</>} bas={<>{f1} × {f2}</>} />.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'Le microscope : grandissement de l’objectif, grossissement de l’oculaire, grossissement total.', questions: [q1, q2, q3],
+  return { intro: 'Un technicien de laboratoire observe des fibres au microscope et veut savoir de combien l’objectif, puis l’oculaire, puis l’ensemble agrandissent ce qu’il regarde.', figure: <Visuel schema={{ type: 'microscope', lumiere: 'lumière blanche' }} />, questions: [q1, q2, q3],
     retenir: ['|γ₁| = frac(Δ|f₁′) (mise au point faite), Δ = 160 mm.', 'Oculaire = loupe : G_oc = frac(dm|f₂′), dm = 250 mm.', 'G = |γ₁| × frac(dm|f₂′) = frac(Δ·dm|f₁′ f₂′) : les deux étages se multiplient.'] };
 }
 function genMicroMiseAuPoint() {
@@ -748,7 +748,7 @@ function genMicroMiseAuPoint() {
     pieges: [[A * 1000, 'Valeur correcte en µm ; l’énoncé demande des mm.'], [AB / 1000 * f1 / 160, 'Vous avez divisé par |γ₁| : l’image est agrandie, on multiplie.']],
     expl: <>|γ₁| = <Frac haut={<>160</>} bas={<>{f1}</>} /> = {nb(160 / f1, 2)} ; A₁B₁ = {nb(160 / f1, 2)} × {AB} µm = <b>{avecU(A, 'mm', 2)}</b>.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'Le microscope mis au point : position de l’image intermédiaire, position de l’objet, taille de l’image intermédiaire.', questions: [q1, q2, q3],
+  return { intro: 'Un étudiant règle son microscope. On cherche où l’objectif forme l’image intermédiaire, à quelle distance placer la préparation, et quelle taille a cette image.', figure: <Visuel schema={{ type: 'microscope', lumiere: 'lumière blanche' }} />, questions: [q1, q2, q3],
     retenir: ['Mise au point : A₁ en F₂ ; O₁A₁ = f₁′ + Δ.', 'La distance objet–objectif se déduit de la relation de conjugaison : elle dépend de f₁′.', 'A₁B₁ = |γ₁| × AB avec |γ₁| = frac(Δ|f₁′).'] };
 }
 
@@ -769,7 +769,7 @@ function genLunetteGrossissement() {
     pieges: [[th / G, 'Vous avez divisé θ₀ par G : l’image est vue sous un angle plus grand, on multiplie.'], [th2 / 1000, 'Valeur correcte en radian ; l’énoncé demande des mrad.']],
     expl: <>θ₂ = G × θ₀ = {nb(G, 2)} × {nb(th, 1)} = <b>{avecU(th2, 'mrad', 2)}</b>.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'La lunette astronomique : grossissement, distance entre les lentilles, diamètre apparent de l’image.', questions: [q1, q2, q3],
+  return { intro: 'Un amateur monte une lunette astronomique pour observer un astre. On cherche son grossissement, l’écart à respecter entre les deux lentilles, et l’angle sous lequel il verra l’astre.', questions: [q1, q2, q3],
     retenir: ['Lunette afocale : F₁′ = F₂, O₁O₂ = f₁′ + f₂′.', 'G = frac(θ₂|θ₀) = frac(f₁′|f₂′) : objectif de grande focale, oculaire de petite focale.', 'θ₂ = G × θ₀ : même unité d’angle pour θ₀ et θ₂.'] };
 }
 function genLunetteImage() {
@@ -789,7 +789,7 @@ function genLunetteImage() {
     pieges: [[f2, 'C’est la valeur pour une image à l’infini (lunette afocale). Pour une image à 40 cm, A₁ est un peu plus près de l’oculaire.'], [f2 * 400 / (400 - f2), 'Vous avez pris O₂A₂ = +400 mm : l’image est virtuelle, O₂A₂ est négatif.']],
     expl: <>1/O₂A₁ = −1/400 − 1/{f2}, donc O₂A₁ = −{nb(pp, 2)} mm : A₁ est à <b>{avecU(pp, 'mm', 3)}</b> de l’oculaire, un peu moins que f₂′ = {f2} mm : on rapproche l’oculaire de {nb(f2 - pp, 2)} mm par rapport au réglage afocale.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'La lunette astronomique : image intermédiaire, diamètre apparent de l’image, réglage pour un œil myope.', questions: [q1, q2, q3],
+  return { intro: 'Une lunette astronomique est pointée vers un astre. On cherche la taille de l’image que l’objectif en donne, l’angle sous lequel on voit l’image finale, puis le réglage pour un observateur myope.', questions: [q1, q2, q3],
     retenir: ['Objet à l’infini : A₁B₁ = f₁′ × θ₀ dans le plan focal image de l’objectif (θ₀ en rad).', 'θ₂ ≈ frac(A₁B₁|f₂′) (A₁ en F₂).', 'Image virtuelle à distance finie : A₁ est plus près de l’oculaire que F₂ (relation de conjugaison).'] };
 }
 

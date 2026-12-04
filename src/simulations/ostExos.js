@@ -8,56 +8,62 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const OST_ANA = [
-  { id: 'ost-ana-nature', schema: { type: 'ostCorde', bout: 'mur', n: 3 }, domaine: DOM, titre: 'Quelle onde voit-on sur la corde ?',
-    enonce: 'Une corde tendue est attachée à un mur. Une personne la secoue à l’autre bout avec une fréquence réglée de façon à voir des fuseaux immobiles, séparés par des points qui ne bougent pas.', q: 'Quel type d’onde observe-t-on ?', options: [
-      F('une onde progressive qui avance vers le mur sans jamais revenir', 'Dans une onde progressive, le motif avance et tous les points vibrent avec la même amplitude : ici des points restent immobiles.'),
-      F('une onde progressive qui avance du mur vers la main, sans onde dans l’autre sens', 'Les fuseaux ne se déplacent pas le long de la corde : ce n’est pas une onde progressive.'),
-      V('une onde stationnaire', 'Le motif reste en place, avec des nœuds immobiles et des ventres de grande amplitude : c’est une onde stationnaire.'),
-      F('aucune onde, puisque certains points de la corde ne bougent pas', 'Les points immobiles sont les nœuds : ils font partie de l’onde stationnaire, qui est bien présente.'),
-    ] },
-  { id: 'ost-ana-absorbeur', schema: { type: 'ostCorde', bout: 'absorbeur', n: 3 }, domaine: DOM, titre: 'Pourquoi pas de nœuds ?',
-    enonce: 'On secoue une corde dont l’autre bout est plongé dans un bac de sable qui absorbe toute l’onde. Quelle que soit la fréquence choisie, on ne voit jamais de nœuds ni de ventres.', q: 'Quelle est l’explication ?', options: [
-      F('la fréquence de la main est toujours trop faible pour créer des nœuds', 'Le problème ne vient pas de la fréquence : même en la changeant, l’onde n’est pas renvoyée.'),
-      V('il n’y a pas d’onde réfléchie à superposer à l’onde incidente', 'Une onde stationnaire naît de la superposition d’une onde incidente et d’une onde réfléchie : sans réflexion, il n’y en a pas.'),
-      F('la corde est trop longue pour que l’onde se superpose avec elle-même', 'La longueur de la corde n’est pas en cause : c’est l’absence d’onde qui revient qui empêche l’onde stationnaire.'),
-      F('l’absorbeur renvoie l’onde avec une amplitude trop petite pour être vue', 'L’absorbeur ne renvoie rien : s’il renvoyait une onde, on verrait au moins des nœuds partiels.'),
-    ] },
+  { id: 'ost-ana-absorbeur', schema: { type: 'ostCorde', bout: 'absorbeur', n: 3 }, domaine: DOM, titre: 'Remplacer le mur par un absorbeur',
+    enonce: 'Une corde attachée à un mur, secouée à l’autre bout, présente des fuseaux immobiles séparés par des nœuds. Sans changer la fréquence de la main, on remplace le mur par un bac de sable qui absorbe toute l’onde arrivant à l’extrémité.', q: 'Que prévoit-on d’observer ensuite sur la corde ?', options: [
+      F('les mêmes nœuds et les mêmes fuseaux, car la fréquence est la même', 'La fréquence ne suffit pas : sans onde renvoyée, il n’y a plus rien à superposer à l’onde incidente.'),
+      F('des fuseaux plus petits, car le sable ralentit l’onde', 'Le sable absorbe l’onde mais ne la renvoie pas : aucun fuseau ne se forme.'),
+      V('plus de nœuds : l’onde avance sans revenir', 'Sans onde réfléchie, il n’y a pas de superposition : on observe une onde progressive, tous les points vibrent avec la même amplitude.'),
+      F('un seul nœud, situé au niveau du bac de sable', 'Un nœud isolé ne fait pas une onde stationnaire : il en faut plusieurs, liés à la superposition de deux ondes.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les nœuds dépendent seulement de la fréquence de la main', 'La fréquence compte, mais il faut aussi une onde réfléchie : c’est la superposition qui crée les nœuds.'),
+      V('il n’y a plus d’onde réfléchie à superposer à l’onde incidente', 'Une onde stationnaire naît de la superposition d’une onde incidente et d’une onde réfléchie.'),
+      F('le sable est un obstacle fixe : il impose un nœud et donc des fuseaux', 'Un obstacle qui absorbe sans renvoyer n’impose aucun nœud : c’est la réflexion qui compte.'),
+    ] } },
   { id: 'ost-ana-doubler', schema: { type: 'ostRepere', n: 2 }, domaine: DOM, titre: 'Distance entre deux nœuds',
     enonce: 'Sur une corde, on observe une onde stationnaire. On double la fréquence de la main et on retrouve une onde stationnaire. La célérité de l’onde sur la corde n’a pas changé.', q: 'Que devient la distance entre deux nœuds consécutifs ?', options: [
       F('elle est multipliée par 2', 'Quand la fréquence augmente, la longueur d’onde diminue : la distance entre deux nœuds diminue aussi.'),
-      F('elle ne change pas, car la célérité est la même', 'La célérité est la même, mais la longueur d’onde est v divisée par f : elle change avec f.'),
-      V('elle est divisée par 2', 'La longueur d’onde λ = v divisée par f est divisée par 2, et la distance entre deux nœuds vaut la moitié de λ.'),
+      V('elle est divisée par 2', 'La longueur d’onde λ = frac(v|f) est divisée par 2, et la distance entre deux nœuds vaut la moitié de λ.'),
+      F('elle ne change pas, car la célérité est la même', 'La célérité est la même, mais la longueur d’onde est frac(v|f) : elle change avec f.'),
       F('elle est divisée par 4', 'La distance entre deux nœuds est proportionnelle à λ, et λ est divisée par 2 (pas par 4).'),
-    ] },
-  { id: 'ost-ana-noeud', schema: { type: 'ostRepere', n: 3, lettres: true }, domaine: DOM, titre: 'Un point qui ne bouge jamais',
-    enonce: 'Sur une corde fixée à ses deux bouts, on observe une onde stationnaire. Les points A à G, régulièrement espacés, sont repérés sur le schéma. Le point C reste immobile, alors que les points B et D vibrent avec la plus grande amplitude.', q: 'Pourquoi le point C reste-t-il immobile ?', options: [
-      F('aucune onde n’arrive jusqu’en C', 'Les ondes passent bien par C : c’est leur effet combiné qui est nul.'),
-      V('les deux ondes s’y compensent à chaque instant', 'En un nœud, l’onde incidente et l’onde réfléchie ont des effets opposés à tout instant : leur somme est nulle.'),
-      F('le point C est trop proche d’une extrémité de la corde pour pouvoir bouger', 'C est au milieu du schéma, loin des extrémités : sa position ne vient pas d’une proximité avec un bout.'),
-      F('l’onde incidente y est absorbée par la corde', 'Il n’y a pas d’absorption ici : l’onde est renvoyée aux extrémités, et la corde continue de vibrer ailleurs.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la célérité ne change pas : l’onde stationnaire garde donc les mêmes nœuds', 'La célérité est la même, mais la position des nœuds dépend de la longueur d’onde, qui varie avec f.'),
+      F('la distance entre nœuds ne dépend que de la longueur de la corde', 'La corde fixe les fréquences possibles, mais la distance entre nœuds vaut la moitié de la longueur d’onde.'),
+      V('la distance entre deux nœuds vaut frac(λ|2), avec λ = frac(v|f) : elle varie en sens inverse de f', 'À v fixée, f double donc λ et la distance entre nœuds sont divisées par 2.'),
+    ] } },
 ];
 
 export const OST_VAL = [
   P({ id: 'ost-val-distance', schema: { type: 'ostRepere', n: 3 }, domaine: DOM, niveau: 2, titre: 'Longueur d’onde et nœuds', plausible: false,
-    enonce: 'Un élève mesure la distance entre deux nœuds consécutifs d’une onde stationnaire sur une corde : 0,30 m. Il en déduit : « la longueur d’onde est donc λ = 0,30 m ».',
-    reperes: [['Mesure', 'distance entre deux nœuds consécutifs : 0,30 m'], ['Résultat annoncé', 'λ = 0,30 m']],
-    ver: 'La distance entre deux nœuds consécutifs vaut la moitié de la longueur d’onde : λ = 2 × 0,30 m = 0,60 m.',
+    enonce: 'Sur une corde fixée à un mur, un élève mesure 0,30 m entre deux nœuds consécutifs d’une onde stationnaire. Il en déduit : « la longueur d’onde est λ = 0,30 m ».',
+    reperes: [['Fuseau', 'la « bosse » de la corde comprise entre deux nœuds consécutifs'], ['Longueur d’onde', 'distance entre deux crêtes (ou deux creux) successifs d’une onde progressive']],
+    estimation: { q: 'Quelle longueur d’onde attend-on environ ?', aide: 'Comptez combien de fuseaux (une bosse vers le haut, une bosse vers le bas) il faut pour parcourir une longueur d’onde.', conclusion: 'Un fuseau n’est que la moitié d’une longueur d’onde : λ vaut environ 0,60 m, et la valeur annoncée (0,30 m) n’est pas plausible.', options: [
+      F('environ 0,15 m', 'Ce serait la moitié de la distance entre nœuds : une longueur d’onde est plus grande qu’un seul fuseau.'),
+      V('environ 0,60 m, le double de la distance entre nœuds', 'Une longueur d’onde contient deux fuseaux : une bosse vers le haut et une vers le bas.'),
+      F('environ 0,30 m, comme la distance entre nœuds', 'Entre deux nœuds consécutifs, il n’y a qu’un fuseau, c’est-à-dire seulement la moitié d’une longueur d’onde.'),
+    ] },
+    ver: 'La distance entre deux nœuds consécutifs vaut la moitié de la longueur d’onde : λ = 2 × 0,30 m = 0,60 m.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a pris la distance entre nœuds pour λ', 'Entre deux nœuds consécutifs, il n’y a que λ/2 : il manque un facteur 2.'),
-      F('il aurait dû mesurer la distance entre un nœud et un ventre', 'Cette distance vaut λ/4, ce qui ne donne pas directement λ : l’erreur est ailleurs.'),
-      F('il aurait dû convertir 0,30 m en centimètres', 'Le mètre convient : l’erreur ne vient pas de l’unité.'),
+      F('il aurait dû mesurer la distance entre un nœud et un ventre', 'Cette distance vaut frac(λ|4), ce qui ne donne pas directement λ : l’erreur est ailleurs.'),
+      V('il a pris la distance entre nœuds pour λ', 'Entre deux nœuds consécutifs, il n’y a que frac(λ|2) : il manque un facteur 2.'),
+      F('il aurait dû convertir 0,30 m en centimètres', 'Le mètre convient : l’erreur ne vient pas de l’unité.'),
     ] }),
   P({ id: 'ost-val-progresse', schema: { type: 'ostRepere', n: 2 }, domaine: DOM, niveau: 2, titre: 'Une onde stationnaire avance-t-elle ?', plausible: false,
-    enonce: 'Une élève regarde une onde stationnaire sur une corde et affirme : « on voit bien la perturbation avancer le long de la corde, de la main vers le mur, à la célérité de l’onde ».',
-    reperes: [['Situation', 'corde fixée à un mur, secouée à la main'], ['Observation', 'nœuds immobiles et ventres de grande amplitude']],
+    enonce: 'Une élève regarde une onde stationnaire sur une corde et affirme : « on voit bien la perturbation avancer le long de la corde, de la main vers le mur, à la célérité de l’onde, 8,0 m/s ».',
+    reperes: [['Corde', 'longueur 2,4 m, fixée à un mur'], ['Nœud', 'point de la corde qui reste immobile']],
+    estimation: { q: 'Un point de la corde est un nœud à l’instant initial. Où se trouve ce nœud 0,50 s plus tard ?', aide: 'Si la perturbation avançait à 8,0 m/s, de quelle distance le motif aurait-il avancé en 0,50 s ? Est-ce ce que l’on observe pour un nœud ?', conclusion: 'Un nœud ne bouge jamais : le motif de l’onde stationnaire reste en place, il n’avance pas. L’affirmation n’est pas plausible.', options: [
+      F('4,0 m plus loin, car 8,0 m/s × 0,50 s = 4,0 m', 'Ce serait le cas d’une onde progressive, où le motif avance à la célérité de l’onde.'),
+      V('au même endroit : un nœud reste immobile', 'Dans une onde stationnaire, les nœuds restent en place ; les autres points oscillent sur place.'),
+      F('à 2,0 m plus loin, car le motif avance moitié moins vite', 'Le motif ne se déplace pas du tout : aucune vitesse d’avance ne lui correspond.'),
+    ] },
     ver: 'Dans une onde stationnaire, le motif ne se déplace pas : chaque point de la corde oscille sur place, et les nœuds restent immobiles. Ce qui avance, ce sont les deux ondes progressives dont elle est la superposition.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
       F('elle confond la fréquence et la période', 'L’énoncé ne parle ni de fréquence ni de période.'),
-      V('elle décrit une onde progressive', 'Dans l’onde stationnaire, le motif reste en place : les points oscillent sur place.'),
       F('elle oublie que la corde est attachée à un mur fixe', 'Le mur est justement ce qui produit l’onde stationnaire : ce n’est pas l’objet de l’erreur.'),
+      V('elle décrit une onde progressive', 'Dans l’onde stationnaire, le motif reste en place : les points oscillent sur place.'),
     ] }),
 ];
 

@@ -8,54 +8,72 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const OSR_ANA = [
   { id: 'osr-ana-frequence', schema: { type: 'osrExcite' }, domaine: DOM, titre: 'Fréquence en régime permanent',
-    enonce: 'Une masse suspendue à un ressort est excitée par un moteur qui impose une fréquence fe. On attend que le régime transitoire soit terminé.', q: 'En régime permanent, à quelle fréquence la masse oscille-t-elle ?', options: [
-      F('à sa fréquence propre, quelle que soit la fréquence du moteur', 'En oscillation forcée, c’est l’excitateur qui impose le rythme : la fréquence propre ne s’impose pas.'),
-      V('à la fréquence fe du moteur', 'En régime permanent, l’oscillateur oscille à la fréquence de l’excitateur.'),
-      F('à la somme de la fréquence propre et de fe', 'Les deux fréquences ne s’additionnent pas en régime permanent : seule la fréquence de l’excitateur subsiste.'),
-      F('à une fréquence qui change sans cesse', 'Le régime permanent est stable : la fréquence et l’amplitude sont constantes.'),
-    ] },
-  { id: 'osr-ana-resonance', schema: { type: 'osrExcite' }, domaine: DOM, titre: 'Où est la résonance ?',
-    enonce: 'Un oscillateur peu amorti a une fréquence propre f₀. On l’excite avec un moteur dont on peut régler la fréquence fe.', q: 'Pour quelle fréquence d’excitation l’amplitude des oscillations est-elle maximale ?', options: [
-      F('pour une fréquence fe très inférieure à f₀', 'Une excitation très lente produit une amplitude voisine de celle de l’excitateur, sans amplification.'),
-      F('pour une fréquence fe très supérieure à f₀', 'Une excitation très rapide produit une amplitude faible : l’oscillateur ne suit pas.'),
-      F('pour fe = 0', 'À fréquence nulle, il n’y a pas d’oscillation forcée.'),
-      V('pour une fréquence fe voisine de f₀', 'La résonance a lieu quand fe est voisine de la fréquence propre, très proche de f₀ si l’amortissement est faible.'),
-    ] },
-  { id: 'osr-ana-amortissement', schema: { type: 'osrCourbe', deux: true }, domaine: DOM, titre: 'Effet de l’amortissement sur la résonance',
-    enonce: 'On trace les courbes de résonance d’un même oscillateur avec deux amortissements différents : l’une a un pic haut et étroit, l’autre un pic bas et large.', q: 'Quelle courbe correspond à l’amortissement le plus fort ?', options: [
-      F('la courbe au pic haut et étroit', 'Un pic haut et étroit traduit une faible dissipation d’énergie.'),
-      V('la courbe au pic bas et large', 'Un amortissement fort dissipe plus d’énergie : le pic est plus bas et plus large.'),
-      F('les deux, car l’amortissement ne change pas l’amplitude', 'L’amortissement modifie la hauteur et la largeur du pic.'),
-      F('aucune : il n’y a pas de résonance dans ce cas', 'Il y a résonance dans les deux cas, plus ou moins marquée.'),
-    ] },
+    enonce: 'Une masse suspendue à un ressort a une fréquence propre de 3,0 Hz. Un moteur l’excite d’abord à 2,0 Hz ; on remplace ensuite ce réglage par 4,0 Hz. Dans chaque cas, on attend la fin du régime transitoire.', q: 'À quelle fréquence la masse oscille-t-elle en régime permanent, avec le moteur réglé sur 4,0 Hz ?', options: [
+      F('à 3,0 Hz, sa fréquence propre', 'En oscillation forcée, c’est l’excitateur qui impose le rythme : la fréquence propre ne s’impose pas.'),
+      F('à 7,0 Hz, la somme des deux fréquences', 'Les deux fréquences ne s’additionnent pas en régime permanent : seule la fréquence de l’excitateur subsiste.'),
+      V('à 4,0 Hz, la fréquence du moteur', 'En régime permanent, l’oscillateur oscille à la fréquence de l’excitateur.'),
+      F('à 2,0 Hz, comme avec le premier réglage', 'Le réglage a changé : la fréquence de la masse suit celle du moteur.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('après le régime transitoire, l’oscillateur retrouve sa fréquence propre', 'Le régime transitoire fait intervenir la fréquence propre ; en régime permanent, la fréquence est celle de l’excitateur.'),
+      V('en régime permanent, la fréquence est imposée par l’excitateur ; la fréquence propre ne joue que sur l’amplitude', 'La masse suit le moteur : 4,0 Hz.'),
+      F('la fréquence est la moyenne de la fréquence propre et de celle du moteur', 'Aucune moyenne n’intervient : seule la fréquence de l’excitateur subsiste.'),
+    ] } },
+  { id: 'osr-ana-amortissement', schema: { type: 'osrCourbe', deux: true }, domaine: DOM, titre: 'Ajouter des frottements à un oscillateur excité',
+    enonce: 'On trace la courbe de résonance d’un oscillateur excité par un moteur dont on fait varier la fréquence. On refait ensuite l’expérience en augmentant l’amortissement (frottements plus importants), sans rien changer d’autre.', q: 'Que prévoit-on pour le pic de résonance ?', options: [
+      F('il est plus haut et plus étroit', 'Un amortissement plus fort dissipe plus d’énergie : le pic est plus bas, pas plus haut.'),
+      F('il est inchangé, car la fréquence propre n’a pas changé', 'La fréquence propre est la même, mais la hauteur et la largeur du pic dépendent de l’amortissement.'),
+      F('il est plus bas et plus étroit', 'Un pic plus bas va avec une résonance moins sélective, donc plus large, pas plus étroite.'),
+      V('il est plus bas et plus large', 'Un amortissement fort dissipe plus d’énergie : l’amplitude maximale diminue et la résonance est moins sélective.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('plus d’énergie est dissipée à chaque période : l’amplitude maximale baisse et la résonance devient moins sélective', 'Le pic s’abaisse et s’élargit : le facteur de qualité diminue.'),
+      F('les frottements ajoutent de l’énergie au système, ce qui élargit le pic', 'Les frottements dissipent de l’énergie : ils ne lui en ajoutent pas.'),
+      F('la fréquence de résonance dépend seulement de la masse, donc le pic ne change pas', 'La fréquence de résonance reste voisine de f₀, mais la hauteur et la largeur du pic dépendent de l’amortissement.'),
+    ] } },
   { id: 'osr-ana-qualite', schema: { type: 'osrCourbe', bande: true }, domaine: DOM, titre: 'Largeur de bande et facteur de qualité',
-    enonce: 'La résonance d’un oscillateur a lieu à la fréquence fres, avec une largeur de bande Δf. On modifie l’oscillateur : fres reste la même, mais la largeur de bande devient deux fois plus grande.', q: 'Que devient le facteur de qualité Q = fres divisée par Δf ?', options: [
+    enonce: 'La résonance d’un oscillateur a lieu à la fréquence fres, avec une largeur de bande Δf. On modifie l’oscillateur : fres reste la même, mais la largeur de bande devient deux fois plus grande.', q: 'Que devient le facteur de qualité Q = frac(fres|Δf) ?', options: [
       F('il est multiplié par 2', 'Q est inversement proportionnel à Δf : une bande plus large donne un Q plus petit.'),
       F('il ne change pas, car fres est inchangée', 'Q dépend aussi de Δf : si Δf change, Q change.'),
-      V('il est divisé par 2', 'Q = fres divisée par Δf : si Δf double, Q est divisé par 2.'),
+      V('il est divisé par 2', 'Q = frac(fres|Δf) : si Δf double, Q est divisé par 2.'),
       F('il est divisé par 4', 'Q varie comme l’inverse de Δf, pas comme son carré : le facteur est 2, pas 4.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('Q est proportionnel à Δf : une bande plus large donne un meilleur facteur de qualité', 'Q = frac(fres|Δf) : Δf est au dénominateur, Q diminue quand Δf augmente.'),
+      V('Q = frac(fres|Δf) : fres ne change pas, Δf double, donc Q est divisé par 2', 'Une résonance plus large est moins sélective : Q est plus petit.'),
+      F('Q ne dépend que de la fréquence de résonance', 'Q dépend du rapport de fres à la largeur de bande Δf.'),
+    ] } },
 ];
 
 export const OSR_VAL = [
   P({ id: 'osr-val-frequence', schema: { type: 'osrExcite' }, domaine: DOM, niveau: 2, titre: 'Fréquence d’un oscillateur forcé', plausible: false,
-    enonce: 'Un élève affirme : « un oscillateur forcé par un moteur oscille toujours, en régime permanent, à sa fréquence propre, même si le moteur tourne à une autre fréquence ».',
-    reperes: [['Système', 'oscillateur excité par un moteur'], ['Régime', 'permanent, après le régime transitoire']],
-    ver: 'En régime permanent, l’oscillateur oscille à la fréquence imposée par l’excitateur. La fréquence propre ne joue que dans l’amplitude (résonance) et dans le régime transitoire.',
+    enonce: 'Un oscillateur de fréquence propre 2,0 Hz est excité par un moteur qui tourne à 5,0 Hz. Un élève affirme : « en régime permanent, l’oscillateur oscille à sa fréquence propre, 2,0 Hz ».',
+    reperes: [['Régime permanent', 'oscillations stabilisées, après le régime transitoire'], ['Fréquence propre', 'fréquence des oscillations libres de l’oscillateur']],
+    estimation: { q: 'À quelle fréquence attend-on les oscillations en régime permanent ?', aide: 'Qui impose le rythme des oscillations quand un moteur excite l’oscillateur de façon continue ?', conclusion: 'Le moteur impose sa fréquence : on attend 5,0 Hz, et non 2,0 Hz. L’affirmation n’est pas plausible.', options: [
+      F('2,0 Hz, la fréquence propre', 'La fréquence propre ne s’impose que pour des oscillations libres.'),
+      F('3,5 Hz, une valeur intermédiaire', 'Aucune moyenne n’intervient : une seule fréquence subsiste en régime permanent.'),
+      V('5,0 Hz, la fréquence du moteur', 'En régime permanent, l’oscillateur suit l’excitateur.'),
+    ] },
+    ver: 'En régime permanent, l’oscillateur oscille à la fréquence imposée par l’excitateur, ici 5,0 Hz. La fréquence propre ne joue que dans l’amplitude (résonance) et dans le régime transitoire.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('c’est l’excitateur qui impose la fréquence', 'L’oscillateur oscille à la fréquence du moteur, pas à sa fréquence propre.'),
       F('il pense que le moteur ne fournit pas d’énergie', 'L’énoncé ne parle pas de l’énergie apportée par le moteur.'),
       F('il confond la résonance avec le régime transitoire', 'L’énoncé ne parle ni de résonance ni de transitoire : l’erreur est sur la fréquence.'),
+      V('c’est l’excitateur qui impose la fréquence', 'L’oscillateur oscille à la fréquence du moteur, pas à sa fréquence propre.'),
     ] }),
   P({ id: 'osr-val-q', schema: { type: 'osrCourbe', bande: true }, domaine: DOM, niveau: 2, titre: 'Calcul d’un facteur de qualité', plausible: false,
-    enonce: 'Une élève lit sur une courbe de résonance : fres = 10 Hz et une largeur de bande Δf = 0,50 Hz. Elle calcule Q = Δf divisée par fres = 0,050 et conclut : « la résonance est très marquée ».',
-    reperes: [['Mesures', 'fres = 10 Hz ; Δf = 0,50 Hz'], ['Résultat annoncé', 'Q = 0,050']],
-    ver: 'Le facteur de qualité est Q = fres divisée par Δf = 10 Hz divisée par 0,50 Hz = 20. Un Q inférieur à 1 correspondrait à un pic très large : la conclusion de l’élève serait fausse.',
+    enonce: 'Une élève lit sur une courbe de résonance : fres = 10 Hz et une largeur de bande Δf = 0,50 Hz. Elle calcule Q = frac(Δf|fres) = 0,050 et conclut : « la résonance est très marquée ».',
+    reperes: [['Pic très étroit', 'résonance très sélective, Q de l’ordre de plusieurs dizaines'], ['Pic très large', 'résonance peu marquée, Q de l’ordre de l’unité ou moins']],
+    estimation: { q: 'En comparant fres et Δf, quel ordre de grandeur attend-on pour Q ?', aide: 'Combien de fois la largeur de bande Δf tient-elle dans la fréquence fres ? Un pic étroit donne-t-il un grand ou un petit facteur de qualité ?', conclusion: 'Un pic étroit donne un grand facteur de qualité, de l’ordre de 20. Une valeur de 0,050 correspondrait à un pic très large : elle n’est pas plausible.', options: [
+      F('de l’ordre de 0,05', 'Ce serait le rapport inversé : Q est plus grand que 1 quand le pic est étroit.'),
+      V('de l’ordre de 20', 'fres est 20 fois plus grande que Δf : Q est de l’ordre de 20.'),
+      F('de l’ordre de 5', 'Ce ne correspond pas au rapport de 10 Hz à 0,50 Hz, qui vaut 20.'),
+    ] },
+    ver: 'Le facteur de qualité est Q = frac(fres|Δf) = frac(10|0,50) = 20. Un Q inférieur à 1 correspondrait à un pic très large : la conclusion de l’élève serait fausse.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
       F('elle a confondu les hertz et les kilohertz', 'Les deux valeurs sont en hertz : l’erreur n’est pas dans l’unité.'),
-      V('elle a inversé le rapport', 'Q = 10 divisée par 0,50 = 20 : une valeur élevée, qui correspond bien à un pic étroit.'),
+      V('elle a inversé le rapport', 'Q = frac(10|0,50) = 20 : une valeur élevée, qui correspond bien à un pic étroit.'),
       F('elle devrait exprimer Q en hertz', 'Q est un rapport de deux fréquences : il n’a pas d’unité.'),
     ] }),
 ];

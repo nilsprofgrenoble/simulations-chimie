@@ -9,56 +9,62 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const CVB_ANA = [
-  { id: 'cvb-ana-lambda', schema: { type: 'cvbCorde', n: 3 }, domaine: DOM, titre: 'Longueur d’onde d’un mode propre',
-    enonce: 'Une corde de longueur L est fixée à ses deux extrémités. On l’excite à une fréquence qui lui fait former trois fuseaux.', q: 'Quelle est la longueur d’onde λ de l’onde stationnaire ?', options: [
-      F('les trois demis de L, soit une fois et demie la longueur de la corde', 'Trois fuseaux font trois demi-longueurs d’onde : λ est plus petite que L, pas plus grande.'),
-      V('les deux tiers de L', 'Trois fuseaux, ce sont trois demi-longueurs d’onde : L = 3 × frac(λ|2), donc λ = frac(2L|3).'),
-      F('le tiers de la longueur L de la corde', 'Un fuseau est une demi-longueur d’onde : λ est le double de la longueur d’un fuseau, soit frac(2L|3), pas frac(L|3).'),
-      F('le double de L, comme pour le mode à un seul fuseau', 'λ = 2L correspond au mode à un seul fuseau. Avec trois fuseaux, λ est plus petite.'),
-    ] },
-  { id: 'cvb-ana-noeuds', schema: { type: 'cvbCorde', n: 4 }, domaine: DOM, titre: 'Nombre de nœuds',
-    enonce: 'Une corde fixée à ses deux extrémités vibre sur un mode propre qui présente quatre fuseaux.', q: 'Combien de nœuds compte-t-on, en comptant les deux extrémités ?', options: [
-      F('trois nœuds, seulement ceux de l’intérieur de la corde', 'Il faut compter aussi les deux extrémités, qui sont des nœuds.'),
-      F('quatre nœuds, comme le nombre de fuseaux', 'Entre quatre fuseaux, il y a trois nœuds intérieurs ; avec les deux extrémités, cela fait plus de quatre nœuds.'),
-      F('huit nœuds, un à chaque extrémité de chaque fuseau', 'Deux fuseaux voisins se partagent un nœud : on ne compte pas deux nœuds par fuseau.'),
-      V('cinq nœuds', 'Pour n fuseaux, il y a n + 1 nœuds, extrémités comprises : ici 4 + 1 = 5.'),
-    ] },
+  { id: 'cvb-ana-lambda', schema: { type: 'cvbCorde', n: 3 }, domaine: DOM, titre: 'Du fondamental au mode à trois fuseaux',
+    enonce: 'Une corde de longueur L est fixée à ses deux extrémités. Elle vibre d’abord sur son mode fondamental (un seul fuseau). On augmente la fréquence de l’excitation jusqu’à obtenir le mode à trois fuseaux.', q: 'Comment la longueur d’onde λ a-t-elle varié ?', options: [
+      F('elle est divisée par 2', 'Le nombre de fuseaux est multiplié par 3 : λ est divisée par 3, pas par 2.'),
+      V('elle est divisée par 3 : de 2L à frac(2L|3)', 'Un fuseau est une demi-longueur d’onde : λ = frac(2L|n), donc λ est divisée par 3 quand n passe de 1 à 3.'),
+      F('elle ne change pas, car la longueur L de la corde est la même', 'La corde est la même, mais le nombre de fuseaux sur cette longueur change : λ change aussi.'),
+      F('elle est multipliée par 3', 'Plus il y a de fuseaux, plus ils sont courts : λ diminue.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('λ ne dépend que de la corde, donc de L, qui n’a pas changé', 'λ dépend de L et du nombre de fuseaux : λ = frac(2L|n).'),
+      V('chaque fuseau est une demi-longueur d’onde : n fuseaux sur la même longueur L donnent λ = frac(2L|n)', 'Avec n = 3 au lieu de n = 1, λ est trois fois plus petite.'),
+      F('en excitant plus fort, on augmente λ', 'Exciter plus fort change l’amplitude, pas la longueur d’onde ; ici on a augmenté la fréquence, ce qui diminue λ.'),
+    ] } },
   { id: 'cvb-ana-fine', schema: { type: 'cvbCorde', n: 1 }, domaine: DOM, titre: 'Quelle corde donne le son le plus aigu ?',
     enonce: 'Deux cordes de même longueur sont tendues avec la même tension : l’une est fine, l’autre plus grosse (de masse linéique plus grande). La célérité des ondes est plus grande sur la corde fine (relation donnée, non exigible).', q: 'Laquelle donne le mode fondamental le plus aigu ?', options: [
       F('la corde grosse, car elle a davantage de matière', 'La fréquence du fondamental augmente avec la célérité : la corde grosse a une célérité plus petite, donc un son plus grave.'),
-      V('la corde fine', 'f₁ = frac(v|2L) : à longueur égale, la corde où v est la plus grande (la corde fine) a le fondamental le plus aigu.'),
       F('aucune : les deux cordes ont le même fondamental car L est la même', 'f₁ dépend aussi de la célérité v, qui diffère d’une corde à l’autre.'),
+      V('la corde fine', 'f₁ = frac(v|2L) : à longueur égale, la corde où v est la plus grande (la corde fine) a le fondamental le plus aigu.'),
       F('les deux ont le même fondamental, seul le timbre change', 'Le fondamental change : c’est lui qui donne la hauteur du son.'),
-    ] },
-  { id: 'cvb-ana-timbre', schema: { type: 'cvbSpectre', deux: true }, domaine: DOM, titre: 'Même note jouée sur deux cordes',
-    enonce: 'Deux instruments à cordes jouent la même note. Les spectres de leurs sons ont le même premier pic (le fondamental) mais des harmoniques d’amplitudes différentes.', q: 'Que peut-on dire de ces deux sons ?', options: [
-      F('ils ont des hauteurs différentes et le même timbre', 'Le fondamental est le même : la hauteur est la même. Ce sont les harmoniques qui diffèrent.'),
-      F('ils ont des hauteurs différentes et des timbres différents', 'La hauteur est donnée par le fondamental, qui est identique ici.'),
-      F('ils ont la même hauteur et le même timbre, car la note est la même', 'Le timbre dépend des amplitudes des harmoniques : elles diffèrent, donc les timbres diffèrent.'),
-      V('ils ont la même hauteur et des timbres différents', 'Même fondamental : même hauteur. Harmoniques d’amplitudes différentes : timbres différents.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la longueur d’onde du fondamental est 2L pour les deux cordes, donc la fréquence est la même', 'λ₁ = 2L est la même, mais f₁ = frac(v|λ₁) dépend aussi de la célérité, qui diffère.'),
+      V('λ₁ = 2L est la même pour les deux cordes et f₁ = frac(v|2L) augmente avec la célérité v', 'La corde fine a la plus grande célérité, donc le fondamental le plus élevé.'),
+      F('une corde plus lourde vibre plus vite, donc son son est plus aigu', 'Une corde plus lourde est plus difficile à mettre en mouvement : la célérité, donc la fréquence, diminue.'),
+    ] } },
 ];
 
 export const CVB_VAL = [
-  P({ id: 'cvb-val-harmonique', schema: { type: 'cvbCorde', n: 3 }, domaine: DOM, niveau: 2, titre: 'Fréquence du mode à trois fuseaux', plausible: false,
-    enonce: 'Une élève mesure la fréquence du mode fondamental d’une corde : f₁ = 120 Hz. Elle prévoit pour le mode à 3 fuseaux : « chaque fuseau est plus court, donc la fréquence est divisée par 3 : f₃ = 40 Hz ».',
-    reperes: [['Mesure', 'f₁ = 120 Hz'], ['Prévision annoncée', 'f₃ = 40 Hz']],
-    ver: 'Les fréquences des modes propres sont f_n = n × f₁ : f₃ = 3 × 120 Hz = 360 Hz. Plus il y a de fuseaux, plus la longueur d’onde est petite et plus la fréquence est grande.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+  P({ id: 'cvb-val-harmonique', schema: { type: 'cvbCorde', n: 3 }, domaine: DOM, niveau: 2, titre: 'Fréquence du mode à trois fuseaux', plausible: true,
+    enonce: 'Une élève mesure la fréquence du mode fondamental d’une corde fixée à ses deux extrémités : f₁ = 120 Hz. Elle prévoit pour le mode à trois fuseaux : « chaque fuseau est plus court, donc la fréquence est triplée : f₃ = 360 Hz ».',
+    reperes: [['Diapason', 'la₃ = 440 Hz'], ['Voix d’homme', 'note grave vers 100 Hz']],
+    estimation: { q: 'Par rapport au fondamental, le mode à trois fuseaux est plus grave ou plus aigu. Quelle fréquence attend-on ?', aide: 'Plus il y a de fuseaux, plus la longueur d’onde est petite. À célérité fixée, que devient la fréquence ?', conclusion: 'Le mode à trois fuseaux est plus aigu, de l’ordre de 360 Hz : la prévision de l’élève est plausible.', options: [
+      F('plus grave, de l’ordre de 40 Hz', 'Plus de fuseaux donnent une longueur d’onde plus courte, donc une fréquence plus grande.'),
+      V('plus aigu, de l’ordre de 360 Hz', 'Trois fuseaux, c’est une longueur d’onde trois fois plus petite : la fréquence est trois fois plus grande.'),
+      F('la même fréquence, 120 Hz', 'La fréquence change avec le nombre de fuseaux : λ n’est plus la même.'),
+    ] },
+    ver: 'Les fréquences des modes propres sont f_n = n × f₁ : f₃ = 3 × 120 Hz = 360 Hz. Plus il y a de fuseaux, plus la longueur d’onde est petite et plus la fréquence est grande.',
+    q2: 'Pourquoi ce résultat est-il cohérent ?',
     options: [
-      F('elle a oublié de convertir des hertz en kilohertz', 'Les deux valeurs sont en hertz : l’erreur n’est pas dans l’unité.'),
-      V('elle a divisé par 3 au lieu de multiplier par 3', 'f₃ = 3 × f₁ : le mode à 3 fuseaux est plus aigu que le fondamental.'),
-      F('elle aurait dû ajouter 3 Hz à f₁', 'Les fréquences ne s’ajoutent pas : f_n est un multiple de f₁, pas f₁ plus n.'),
+      F('les fréquences des modes s’ajoutent : f₃ = f₁ + 3', 'Les fréquences ne s’ajoutent pas : f_n est un multiple de f₁, pas f₁ plus n.'),
+      F('la fréquence diminue quand la longueur d’onde diminue', 'À célérité fixée, f = frac(v|λ) : une longueur d’onde plus petite donne une fréquence plus grande.'),
+      V('λ est divisée par 3 : f est multipliée par 3', 'f_n = n × f₁ : le mode à trois fuseaux a une fréquence triple de celle du fondamental.'),
     ] }),
   P({ id: 'cvb-val-doigt', schema: { type: 'cvbCorde', n: 1, doigt: true }, domaine: DOM, niveau: 2, titre: 'Un doigt au milieu de la corde', plausible: false,
-    enonce: 'Un élève joue un son de fréquence fondamentale 220 Hz sur une corde de guitare à vide. Il appuie ensuite son doigt au milieu de la corde, sans changer la tension, et affirme : « la partie qui vibre est deux fois plus courte, donc le fondamental passe à 110 Hz ».',
-    reperes: [['Corde à vide', 'f₁ = 220 Hz'], ['Doigt au milieu', 'longueur vibrante divisée par 2']],
-    ver: 'f₁ = frac(v|2L) est inversement proportionnelle à la longueur L. Si L est divisée par 2, f₁ est multipliée par 2 : elle passe à 440 Hz, une octave plus haut.',
+    enonce: 'Un élève joue un son de fréquence fondamentale 220 Hz sur une corde de guitare à vide. Il appuie ensuite son doigt au milieu de la corde, sans changer la tension, et affirme : « la partie qui vibre est deux fois plus courte, donc le fondamental passe à 110 Hz ».',
+    reperes: [['Une octave plus haut', 'une note dont la fréquence est le double'], ['Diapason', 'la₃ = 440 Hz']],
+    estimation: { q: 'Quelle fréquence du fondamental attend-on avec la corde raccourcie de moitié ?', aide: 'Un instrument à cordes joue plus aigu quand on raccourcit la corde avec le doigt. Dans quel rapport ?', conclusion: 'Corde deux fois plus courte : le son est plus aigu, de l’ordre de 440 Hz (une octave plus haut). La valeur annoncée, 110 Hz, n’est pas plausible.', options: [
+      F('de l’ordre de 110 Hz', 'Une corde plus courte donne un son plus aigu, pas plus grave.'),
+      F('220 Hz, inchangée, car la tension est la même', 'La tension est la même, mais la longueur qui vibre a changé : f₁ change.'),
+      V('de l’ordre de 440 Hz', 'f₁ = frac(v|2L) : L divisée par 2, donc f₁ multipliée par 2.'),
+    ] },
+    ver: 'f₁ = frac(v|2L) est inversement proportionnelle à la longueur L. Si L est divisée par 2, f₁ est multipliée par 2 : elle passe à 440 Hz, une octave plus haut.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
+      V('il a oublié que f₁ varie en sens inverse de la longueur', 'Corde deux fois plus courte : fondamental deux fois plus élevé, 440 Hz.'),
       F('il aurait dû tenir compte de la tension, qui change quand on appuie', 'L’énoncé dit que la tension ne change pas : l’erreur est ailleurs.'),
       F('il pense que la fréquence d’une corde ne dépend pas de sa longueur', 'Il en tient bien compte, mais dans le mauvais sens.'),
-      V('il a oublié que f₁ varie en sens inverse de la longueur', 'Corde deux fois plus courte : fondamental deux fois plus élevé, 440 Hz.'),
     ] }),
 ];
 
@@ -71,13 +77,14 @@ const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 export const CVB_SAPP = [
   {
     id: 'cvb-sapp-fondamental', schema: () => ({ type: 'cvbCorde', n: 1 }), domaine: DOM, titre: 'Fondamental et modes d’une corde', noms: ['Fréquence du fondamental', 'Fréquence d’un mode propre'],
-    gen: () => ({ L: tire([0.4, 0.5, 0.6, 0.8]), v: tire([200, 240, 300, 400]), T: tire([60, 90, 120, 160]), n: tire([2, 3, 4]) }),
+    gen: () => { for (;;) { const T = tire([60, 90, 120, 160]), mu = tire([0.8, 1.0, 1.5, 2.5, 4.0]), v = Math.round(Math.sqrt(T / (mu * 1e-3))); if (v >= 150 && v <= 450) return { L: tire([0.4, 0.5, 0.6, 0.8]), v, T, mu, n: tire([2, 3, 4]) }; } },
     build: epure((p, q) => {
       const tokens = {
         L: tok(`${nf(p.L, 2)} m`, 'Longueur de la corde', p.L, 'm'), v: tok(`${p.v} m/s`, 'Célérité des ondes sur la corde', p.v, 'm/s'), T: tok(`${p.T} N`, 'Tension de la corde', p.T, 'N'), n: tok(`${p.n}`, 'Nombre de fuseaux', p.n, ''),
+        mu: tok(`${nf(p.mu, 1)} g/m`, 'Masse linéique de la corde', p.mu, 'g/m'),
       };
-      const raisons = { T: 'La tension ne sert pas : la célérité est donnée.' };
-      const debut = ['Une corde de longueur ', T('L'), ' est fixée à ses deux extrémités et tendue avec une tension de ', T('T'), '. La célérité des ondes sur cette corde est ', T('v'), '. '];
+      const raisons = { T: 'La tension ne sert pas : la célérité est donnée.', mu: 'La masse linéique ne sert pas : la célérité est donnée.' };
+      const debut = ['Une corde de longueur ', T('L'), ', de masse linéique ', T('mu'), ', est fixée à ses deux extrémités et tendue avec ', T('T'), '. La célérité des ondes sur cette corde est ', T('v'), '. '];
       const f1 = p.v / (2 * p.L);
       return q === 0
         ? { tokens, derivees: ['f₁ = frac(v|2L)'], texte: [...debut, 'Quelle est la fréquence f₁ du mode fondamental ?'], utiles: ['L', 'v'],
@@ -88,7 +95,7 @@ export const CVB_SAPP = [
   },
   {
     id: 'cvb-sapp-longueur', schema: () => ({ type: 'cvbCorde', n: 1, doigt: true }), domaine: DOM, titre: 'Longueur de corde pour une note donnée', noms: ['Longueur de la corde', 'Longueur d’onde du fondamental'],
-    gen: () => ({ f: tire([250, 300, 400, 500]), v: tire([200, 300, 400]), mu: tire([0.5, 1, 4]), T: tire([60, 90, 120]) }),
+    gen: () => { for (;;) { const T = tire([60, 90, 120, 160]), mu = tire([0.8, 1.0, 1.5, 2.5, 4.0]), v = Math.round(Math.sqrt(T / (mu * 1e-3))); if (v >= 150 && v <= 450) return { f: tire([250, 300, 400, 500]), v, mu, T }; } },
     build: epure((p, q) => {
       const tokens = {
         f: tok(`${p.f} Hz`, 'Fréquence du fondamental voulue', p.f, 'Hz'), v: tok(`${p.v} m/s`, 'Célérité des ondes sur la corde', p.v, 'm/s'), mu: tok(`${nf(p.mu, 1)} g/m`, 'Masse linéique', p.mu, 'g/m'), T: tok(`${p.T} N`, 'Tension de la corde', p.T, 'N'),
