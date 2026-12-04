@@ -7024,34 +7024,30 @@ export const PREVOIR = [
       F('CH₄ est tétraédrique et CO₂ est coudé : deux liaisons doubles font quatre doublets', 'Les 4 doublets de CO₂ sont répartis en 2 liaisons doubles qui s’opposent. Une forme coudée suppose des doublets non liants sur l’atome central, ce qui n’est pas le cas.'),
       F('CH₄ est plan (le carbone au centre d’un carré) et CO₂ est linéaire', 'Quatre directions dans un plan feraient 90° entre elles ; dans l’espace, elles s’écartent davantage (109,5°) en formant un tétraèdre.'),
     ] },
-  { id: 'redox1g-fe2-deux-roles', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', titre: 'L’ion Fe²⁺ dans la réaction du fer avec Fe³⁺',
-    enonce: 'Le fer solide réagit avec les ions Fe³⁺ selon Fe + 2 Fe³⁺ → 3 Fe²⁺. L’ion Fe²⁺ appartient à deux couples : Fe³⁺/Fe²⁺ (Fe³⁺ + e⁻ = Fe²⁺) et Fe²⁺/Fe (Fe²⁺ + 2 e⁻ = Fe).', q: 'Quel rôle joue l’ion Fe²⁺ au sein de chacun de ces deux couples ?', options: [
-      V('réducteur dans le couple Fe³⁺/Fe²⁺, oxydant dans le couple Fe²⁺/Fe', 'Dans Fe³⁺ + e⁻ = Fe²⁺, Fe²⁺ est du côté du réducteur ; dans Fe²⁺ + 2 e⁻ = Fe, il est du côté de l’oxydant : un même ion peut jouer les deux rôles selon le couple.'),
-      F('oxydant dans le couple Fe³⁺/Fe²⁺, réducteur dans le couple Fe²⁺/Fe', 'Les rôles sont inversés : l’oxydant est l’espèce qui capte des électrons, donc celle qui s’écrit à gauche du signe égal avec les électrons. Dans le premier couple, c’est Fe³⁺.'),
-      F('réducteur dans les deux couples, car il possède des électrons de plus que Fe³⁺', 'Le rôle dépend de la place dans chaque couple : dans Fe²⁺/Fe, Fe²⁺ est l’espèce qui capte des électrons pour devenir Fe, donc l’oxydant.'),
-      F('oxydant dans les deux couples, car c’est le produit de la réaction', 'Être un produit ne dit rien du rôle : dans Fe³⁺/Fe²⁺, Fe²⁺ est le réducteur du couple (il peut céder un électron pour redevenir Fe³⁺).'),
-    ] },
   { id: 'redox1g-al-cu-proportions', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', titre: 'L’aluminium et les ions cuivre(II)',
     enonce: 'Un atome d’aluminium cède 3 électrons (Al = Al³⁺ + 3 e⁻) et un ion Cu²⁺ en capte 2 (Cu²⁺ + 2 e⁻ = Cu). On fait réagir de l’aluminium avec des ions Cu²⁺, sans écrire l’équation.', q: 'Dans quelles proportions les atomes Al et les ions Cu²⁺ réagissent-ils ?', options: [
       V('2 atomes Al pour 3 ions Cu²⁺', '2 × 3 = 6 électrons cédés par l’aluminium et 3 × 2 = 6 captés par le cuivre : les électrons s’annulent. L’équation est 2 Al + 3 Cu²⁺ → 2 Al³⁺ + 3 Cu.'),
       F('3 atomes Al pour 2 ions Cu²⁺', 'Il faut croiser : ce sont les nombres d’électrons qui s’échangent. 3 Al céderaient 9 électrons, alors que 2 Cu²⁺ n’en captent que 4.'),
       F('1 atome Al pour 1 ion Cu²⁺', '1 Al cède 3 électrons mais 1 Cu²⁺ n’en capte que 2 : les électrons ne s’annuleraient pas.'),
       F('3 atomes Al pour 3 ions Cu²⁺', '3 Al cèdent 9 électrons, 3 Cu²⁺ en captent 6 : il resterait 3 électrons non captés.'),
-    ] },
-  { id: 'redox1g-demi-fausse', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', titre: 'Quelle demi-équation est incorrecte ?',
-    enonce: 'Quatre élèves ont écrit une demi-équation. On vérifie, pour chacune, que les éléments et la charge sont conservés (un électron porte la charge −1).', q: 'Laquelle est incorrecte ?', options: [
-      V('Fe³⁺ + 2 e⁻ = Fe²⁺', 'Fe³⁺ n’a besoin que d’un électron pour devenir Fe²⁺ : la demi-équation correcte est Fe³⁺ + e⁻ = Fe²⁺ (charge +2 de chaque côté).'),
-      F('Zn²⁺ + 2 e⁻ = Zn', 'Cette demi-équation est correcte : +2 − 2 = 0 à gauche, et l’atome Zn est neutre à droite.'),
-      F('Ag⁺ + e⁻ = Ag', 'Cette demi-équation est correcte : +1 − 1 = 0 à gauche, et l’atome Ag est neutre à droite.'),
-      F('Al³⁺ + 3 e⁻ = Al', 'Cette demi-équation est correcte : +3 − 3 = 0 à gauche, et l’atome Al est neutre à droite.'),
-    ] },
-  { id: 'redox1g-acide-h-plus', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', titre: 'Pourquoi des ions H⁺ dans une demi-équation ?',
-    enonce: 'En milieu acide, la demi-équation du couple MnO₄⁻/Mn²⁺ s’écrit MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O. L’ion MnO₄⁻ contient de l’oxygène mais pas d’hydrogène.', q: 'D’où viennent les 8 ions H⁺ écrits à gauche ?', options: [
-      V('de la solution acide : ils apportent l’hydrogène des 4 H₂O formées', 'Les 4 atomes d’oxygène de MnO₄⁻ se retrouvent dans 4 H₂O, qui contiennent 8 atomes d’hydrogène : ils viennent des ions H⁺ de la solution acide.'),
-      F('des molécules d’eau formées : elles libèrent leurs H⁺ à gauche', 'Les molécules d’eau sont des produits (à droite) : elles ne peuvent pas fournir de réactifs. Au contraire, leur hydrogène a besoin d’être apporté par des ions H⁺.'),
-      F('des 5 électrons : chaque électron s’associe à des ions H⁺ pour former de l’eau', 'Un électron n’est pas un atome d’hydrogène et n’en contient pas : les ions H⁺ servent à conserver l’élément H, pas à transporter les électrons.'),
-      F('ils sont ajoutés pour équilibrer les charges, comme les électrons', 'Les charges s’équilibrent avec les électrons, en dernier. Les H⁺ servent d’abord à conserver l’élément hydrogène des molécules d’eau formées.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les électrons cédés par les atomes Al doivent être aussi nombreux que ceux captés par les ions Cu²⁺ : 6 de chaque côté', '2 Al cèdent 2 × 3 = 6 électrons et 3 Cu²⁺ en captent 3 × 2 = 6 : tous les électrons cédés sont captés.'),
+      F('il faut autant d’atomes Al que d’ions Cu²⁺, puisqu’on les fait réagir ensemble', 'Le nombre de particules n’est pas égal : ce sont les électrons échangés qui doivent s’équilibrer, et chaque particule n’en échange pas le même nombre.'),
+      F('le coefficient de chaque espèce est le nombre d’électrons de l’autre : 3 pour Al et 2 pour Cu²⁺', 'Cette règle croise à l’envers : 3 Al céderaient 9 électrons pour 2 Cu²⁺ qui n’en captent que 4. Ce sont les nombres d’espèces qu’on ajuste, de façon que les électrons s’annulent.'),
+    ] } },
+  { id: 'redox1g-acide-h-plus', domaine: 'Oxydo-réduction : couples, demi-équations et équation de réaction', titre: 'Des ions H⁺ pour MnO₂ ?',
+    enonce: 'En milieu acide, la demi-équation du couple MnO₄⁻/Mn²⁺ s’écrit MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O. On écrit maintenant celle du couple MnO₂/Mn²⁺, où l’oxydant contient 2 atomes d’oxygène de moins que MnO₄⁻.', q: 'Dans MnO₂ + … H⁺ + … e⁻ = Mn²⁺ + … H₂O, il faut à gauche…', options: [
+      V('4 ions H⁺ et 2 électrons', 'Les 2 atomes O de MnO₂ donnent 2 H₂O, soit 4 atomes H à apporter : 4 H⁺. Charge à gauche : +4 − 2 = +2, comme Mn²⁺ à droite.'),
+      F('2 ions H⁺ (un par atome d’oxygène) et 0 électron', 'Un ion H⁺ par atome d’oxygène ne suffit pas : chaque O de MnO₂ finit dans une molécule H₂O, qui contient 2 atomes H, donc 4 H⁺ au total. Avec 2 H⁺, on ne pourrait former qu’une seule molécule H₂O.'),
+      F('8 ions H⁺ et 6 électrons, comme pour le permanganate', 'Ces nombres sont ceux du permanganate : MnO₂ a 2 atomes O de moins, donc moins de molécules H₂O formées et moins de H⁺ nécessaires.'),
+      F('4 ions H⁺ et 4 électrons', 'Les H⁺ sont bien 4, mais avec 4 électrons la charge à gauche serait 0 alors qu’elle vaut +2 à droite : les électrons se comptent pour égaliser les charges.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('chaque atome d’oxygène devient une molécule H₂O, qui demande 2 H⁺ ; les électrons égalisent ensuite les charges', 'On conserve d’abord les éléments O puis H, avec H₂O et H⁺, puis on ajoute les électrons pour que les charges soient égales des deux côtés.'),
+      F('on met un ion H⁺ par atome d’oxygène retiré, et le nombre d’électrons est le même', 'Une molécule H₂O contient 2 atomes H : il faut 2 H⁺ par atome d’oxygène, et le nombre d’électrons se déduit de la charge, il ne reste pas identique.'),
+      F('le nombre d’ions H⁺ est toujours 8 en milieu acide', 'Le nombre d’ions H⁺ dépend de l’oxydant et du nombre d’atomes d’oxygène à éliminer : 8 est la valeur pour le permanganate, pas une constante.'),
+    ] } },
   // ───────────────────────────── Mesure et incertitudes (1G)
   { id: 'mes1g-ana-n-quadruple', domaine: 'Mesure et incertitudes (1G)', titre: 'Quadrupler le nombre de mesures d’une série',
     enonce: 'Un élève mesure la durée d’une chute avec un chronomètre à main. Sa série de 9 mesures a un écart-type expérimental s = 0,12 s. Il refait une série de 36 mesures indépendantes, dans les mêmes conditions et avec le même chronomètre. On rappelle l’incertitude-type de type A de la moyenne : u = frac(s|sqrt(N)).', q: 'L’incertitude-type u de la moyenne, par rapport à celle de la première série, est…', options: [
