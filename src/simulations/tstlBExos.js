@@ -14,21 +14,17 @@ const P = (o) => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 export const TSTLB_ANA = [
   // ── Régulation ──
   { id: 'reg-prev-grandeurs', domaine: 'Régulation', titre: 'Réglée, réglante, perturbatrice',
-    ...presenter({ contexte: 'Un échangeur chauffe de l’eau avec de la vapeur. Un régulateur maintient la température de l’eau à la sortie en commandant l’ouverture d’une vanne placée sur l’arrivée de vapeur. Le débit d’eau à chauffer change selon les besoins de l’atelier.', liste: [['Capteur', 'sonde de température placée à la sortie de l’eau'], ['Actionneur', 'vanne motorisée sur la vapeur'], ['Consigne', '60 °C']] }),
-    q: 'Quelle association est correcte ?', options: [
-      V('réglée : température de sortie ; réglante : débit de vapeur ; perturbatrice : débit d’eau', 'La grandeur réglée est celle que l’on veut maintenir (la température de sortie). La grandeur réglante est celle sur laquelle agit l’actionneur (le débit de vapeur, par la vanne). Le débit d’eau change sans que le régulateur le commande : c’est une perturbation.'),
-      F('réglée : débit de vapeur ; réglante : température de sortie ; perturbatrice : débit d’eau', 'Les deux rôles sont inversés : la température est le résultat que l’on veut contrôler, le débit de vapeur est le moyen d’action.'),
-      F('réglée : température de sortie ; réglante : débit d’eau ; perturbatrice : débit de vapeur', 'Le régulateur n’agit pas sur le débit d’eau (imposé par l’atelier) : il agit sur la vapeur. Le débit d’eau est donc la perturbation, et le débit de vapeur la grandeur réglante.'),
-      F('réglée : débit d’eau ; réglante : débit de vapeur ; perturbatrice : température de sortie', 'On ne cherche pas à maintenir le débit d’eau, mais la température de sortie. Et la température de sortie n’est pas une perturbation venue de l’extérieur : c’est la grandeur contrôlée.'),
-    ] },
-  { id: 'reg-prev-boucle-comparateur', domaine: 'Régulation', titre: 'Lire le schéma d’une boucle de régulation',
-    ...presenter({ contexte: 'Le schéma représente une boucle de régulation. Ses cinq éléments sont repérés par les lettres A à E ; le sens des flèches indique le sens de circulation de l’information ou de l’énergie.', schema: { type: 'boucleRegul' } }),
-    q: 'Quel élément calcule l’écart entre la consigne et la mesure ?', options: [
-      V('l’élément A', 'A reçoit la consigne (signe +) et la mesure renvoyée par le capteur (signe −) : sa sortie est l’écart « consigne − mesure ».'),
-      F('l’élément B', 'B reçoit l’écart calculé par A et en déduit la commande : c’est le régulateur. Il ne calcule pas l’écart lui-même.'),
-      F('l’élément C', 'C reçoit la commande du régulateur et agit sur le procédé (vanne, résistance chauffante…) : c’est l’actionneur. Il ne compare rien.'),
-      F('l’élément E', 'E est sur la voie de retour : il mesure la grandeur réglée et transmet la mesure à A. C’est le capteur, qui ne connaît pas la consigne.'),
-    ] },
+    ...presenter({ contexte: 'Un échangeur chauffe de l’eau avec de la vapeur. Un régulateur commande la vanne de vapeur pour maintenir la température de sortie de l’eau à 60 °C. Le débit d’eau à chauffer augmente brusquement, selon les besoins de l’atelier.', liste: [['Capteur', 'sonde à la sortie de l’eau'], ['Actionneur', 'vanne motorisée sur la vapeur']] }),
+    q: 'Juste après cette augmentation, avant toute correction du régulateur, la température de sortie…', options: [
+      V('diminue', 'La même puissance de vapeur doit chauffer davantage d’eau : la température de sortie baisse.'),
+      F('augmente', 'Plus d’eau à chauffer avec la même puissance fait baisser la température, pas monter.'),
+      F('reste égale à 60 °C', 'Le régulateur ne réagit qu’après avoir mesuré l’écart : avant sa correction, la température baisse.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le débit d’eau est une perturbation : il écarte la grandeur réglée (la température) de sa consigne', 'Le régulateur agit sur la grandeur réglante, le débit de vapeur ; il ne commande pas le débit d’eau.'),
+      F('Le débit d’eau est la grandeur réglante : le régulateur vient de le modifier', 'Le régulateur agit sur la vanne de vapeur, pas sur le débit d’eau, imposé par l’atelier.'),
+      F('Le débit de vapeur est la grandeur réglée, que le régulateur cherche à maintenir', 'On maintient la température de sortie, qui est la grandeur réglée ; le débit de vapeur est la grandeur réglante.'),
+    ] } },
   { id: 'reg-prev-boucle-capteur', domaine: 'Régulation', titre: 'Un capteur qui se dérègle',
     ...presenter({ contexte: 'La boucle du schéma régule la température d’un four. Le régulateur comporte une action intégrale : en régime permanent, il annule l’écart entre la consigne et la mesure. L’élément E se dérègle : il indique toujours 2 °C de moins que la température réelle du four. La consigne est de 80 °C et la boucle reste stable.', schema: { type: 'boucleRegul' } }),
     q: 'En régime permanent, la température réelle du four est…', options: [
@@ -36,15 +32,25 @@ export const TSTLB_ANA = [
       F('80 °C', 'Ce serait vrai si le capteur était juste. Ici l’écart annulé par le régulateur est « consigne − mesure », et la mesure est fausse de 2 °C.'),
       F('78 °C', 'Sens de l’erreur inversé : le capteur indique moins que la réalité, donc le four est plus chaud que la mesure, pas plus froid.'),
       F('instable, sans valeur fixe', 'Un capteur décalé d’une valeur constante ne rend pas la boucle instable : il déplace seulement la valeur d’équilibre.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La boucle annule l’écart « consigne − mesure » : elle ne voit que la mesure, donc la température réelle est décalée de l’erreur du capteur', 'La température réelle vaut la mesure (80 °C) augmentée du décalage : 82 °C.'),
+      F('L’action intégrale corrige aussi l’erreur du capteur : la température réelle égale la consigne', 'Le régulateur ne connaît que la mesure : il ne peut pas détecter un capteur faux.'),
+      F('Un capteur décalé rend la boucle instable', 'Un décalage constant déplace l’équilibre sans rendre la boucle instable.'),
+    ] } },
   { id: 'reg-prev-point-fonct', domaine: 'Régulation', titre: 'Le point de fonctionnement se déplace',
-    ...presenter({ contexte: 'Un four est régulé par un régulateur proportionnel seul : Y = K_p × (consigne − θ), avec Y en % de la puissance maximale. Sa caractéristique statique (température atteinte en régime permanent pour une commande Y donnée) est θ = θ_ext + 1,0 K·%⁻¹ × Y (Y en %).', liste: [['Consigne', '80 °C'], ['Gain du régulateur', 'K_p = 10 %·K⁻¹'], ['Température du local', 'passe de 20 °C à 0 °C']], suite: 'Après cette baisse, le régime permanent est atteint (boucle stable). On le compare au régime permanent précédent.' }),
+    ...presenter({ contexte: 'Un four est régulé par un régulateur proportionnel seul : Y = K_p × (consigne − θ). Sa caractéristique statique est θ = θ_ext + 1,0 K·%⁻¹ × Y (Y en %).', liste: [['Consigne', '80 °C'], ['Gain du régulateur', 'K_p = 10 %·K⁻¹'], ['Température du local', 'passe de 20 °C à 0 °C']], suite: 'Le régime permanent est atteint (boucle stable), avant et après cette baisse.' }),
     q: 'La commande Y et l’écart statique (consigne − θ) ont…', options: [
       V('augmenté tous les deux', 'Avant : θ = 20 + Y et Y = 10 × (80 − θ) donnent Y ≈ 54,5 % et θ ≈ 74,5 °C, soit un écart d’environ 5,5 K. Après : θ = Y et Y = 10 × (80 − θ) donnent Y ≈ 72,7 % et θ ≈ 72,7 °C, soit un écart d’environ 7,3 K. Le four perd plus de chaleur, il faut plus de commande, et avec un régulateur P il n’y en a pas sans un écart plus grand.'),
       F('ne pas changé du tout', 'Ce serait le cas avec une action intégrale. Avec un régulateur proportionnel seul, la perturbation (le froid) déplace la caractéristique du four et donc le point de fonctionnement.'),
       F('augmenté pour Y, pas pour l’écart', 'Avec un régulateur P, Y = K_p × écart et K_p est fixé : si Y augmente (ici de 54,5 % à 72,7 %), l’écart augmente dans la même proportion.'),
       F('inchangé pour Y, accru pour l’écart', 'Y et l’écart sont proportionnels (Y = K_p × écart) : l’un ne peut pas rester fixe pendant que l’autre varie. Ici les deux augmentent.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le local plus froid fait perdre plus de chaleur : il faut plus de commande, donc, en P seul, un écart plus grand', 'Y = K_p × écart : la commande ne peut augmenter que si l’écart augmente.'),
+      F('Le régulateur compense toute la perturbation : le point de fonctionnement ne bouge pas', 'Seule une action intégrale annule l’effet d’une perturbation constante.'),
+      F('La commande augmente, mais l’écart reste le même', 'Y et l’écart sont proportionnels : l’un ne change pas sans l’autre.'),
+    ] } },
   { id: 'reg-prev-tor-continue', domaine: 'Régulation', titre: 'Tout ou rien ou régulation continue ?',
     ...presenter({ contexte: 'Un même four est régulé d’abord par un thermostat tout ou rien (deux seuils de part et d’autre de 80 °C), puis par un régulateur PI correctement réglé (boucle stable). Les perturbations sont constantes ; on regarde l’enregistrement de la température une fois le régime établi.' }),
     q: 'On observe, sur l’enregistrement…', options: [
@@ -52,15 +58,25 @@ export const TSTLB_ANA = [
       F('une valeur constante avec le TOR, des oscillations permanentes avec le PI', 'C’est l’inverse : le TOR provoque une oscillation entre ses deux seuils, alors qu’un PI bien réglé stabilise la température.'),
       F('des oscillations permanentes, de même amplitude, avec les deux régulateurs', 'Un PI correctement réglé ne fait pas osciller la température en régime établi : il ajuste la commande en continu.'),
       F('une valeur constante, exactement égale à la consigne, avec les deux régulateurs', 'Un TOR ne peut pas maintenir une valeur fixe : sa commande ne prend que deux valeurs, et la température passe d’un seuil à l’autre.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le TOR n’a que deux valeurs de commande : la température oscille entre ses deux seuils ; le PI ajuste sa commande en continu', 'Un PI bien réglé fixe la température en régime établi.'),
+      F('Un PI corrige sans cesse : il fait toujours osciller la température', 'Un PI correctement réglé se stabilise : l’oscillation permanente est propre au TOR.'),
+      F('Les deux régulateurs maintiennent exactement la consigne', 'Le TOR ne peut pas maintenir une valeur fixe : sa commande ne prend que deux valeurs.'),
+    ] } },
   { id: 'reg-prev-criteres', domaine: 'Régulation', titre: 'Précision, rapidité, stabilité : lequel se dégrade ?',
-    ...presenter({ contexte: 'On applique un échelon de consigne de 50 °C à 60 °C à un four régulé en proportionnel, avec deux réglages du gain. On relève, pour chacun, les trois critères de performance de la boucle.', liste: [['Réglage 1 (gain faible)', 'écart statique 1,8 K ; temps de réponse à 5 % : 40 s ; valeur maximale atteinte : 58,2 °C'], ['Réglage 2 (gain élevé)', 'écart statique 0,3 K ; temps de réponse à 5 % : 25 s ; valeur maximale atteinte : 60,9 °C']] }),
+    ...presenter({ contexte: 'Un four régulé en proportionnel reçoit un échelon de consigne de 50 °C à 60 °C. On augmente le gain : on passe du réglage 1 au réglage 2.', liste: [['Réglage 1 (gain faible)', 'écart statique 1,8 K ; t₅ % = 40 s ; maximum 58,2 °C'], ['Réglage 2 (gain élevé)', 'écart statique 0,3 K ; t₅ % = 25 s ; maximum 60,9 °C']] }),
     q: 'En passant du réglage 1 au réglage 2, quel critère se dégrade ?', options: [
       V('la stabilité : un dépassement apparaît', 'Avec le réglage 1, la mesure monte jusqu’à 58,2 °C sans dépasser sa valeur finale. Avec le réglage 2, elle atteint 60,9 °C avant de redescendre vers 59,7 °C : un dépassement de 1,2 K apparaît, la boucle est moins stable. La précision (1,8 K puis 0,3 K) et la rapidité (40 s puis 25 s) sont meilleures.'),
       F('la précision : l’écart statique augmente', 'C’est l’inverse : l’écart statique passe de 1,8 K à 0,3 K, la boucle est plus précise.'),
       F('la rapidité : le temps de réponse à 5 % augmente', 'Le temps de réponse à 5 % passe de 40 s à 25 s : la boucle est plus rapide.'),
       F('aucun critère ne se dégrade, tout s’améliore', 'La précision et la rapidité s’améliorent, mais un gain élevé a un prix : la mesure dépasse maintenant sa valeur finale (60,9 °C), ce qui dégrade la stabilité.'),
-    ] },
+    ],
+    justification: { q: 'Quel indice du relevé le montre ?', options: [
+      V('La valeur maximale (60,9 °C) dépasse la valeur finale', 'Un dépassement de la valeur finale est le signe d’une stabilité réduite.'),
+      F('L’écart statique est plus faible (0,3 K)', 'Un écart plus faible est une amélioration de la précision, pas une dégradation.'),
+      F('Le temps de réponse est plus court (25 s)', 'Un temps plus court est une amélioration de la rapidité, pas une dégradation.'),
+    ] } },
   { id: 'reg-prev-pi-ecart', domaine: 'Régulation', titre: 'Ajouter une action intégrale',
     ...presenter({ contexte: 'Un four régulé par un régulateur proportionnel seul garde, en régime permanent, un écart statique de 2,0 K sous la consigne. On ajoute au régulateur une action intégrale (régulateur PI), sans changer le gain proportionnel. Les perturbations restent constantes et la boucle reste stable.' }),
     q: 'En régime permanent, avec le régulateur PI, l’écart statique est…', options: [
@@ -68,42 +84,66 @@ export const TSTLB_ANA = [
       F('inférieur à 2,0 K mais non nul', 'L’action intégrale ne réduit pas l’écart « un peu » : elle l’annule, car elle agit tant qu’il en reste.'),
       F('égal à 2,0 K, comme avec le régulateur P', 'Avec le P seul, la commande est proportionnelle à l’écart, donc non nulle seulement s’il reste un écart. L’intégrale fournit cette commande sans écart.'),
       F('supérieur à 2,0 K, à cause du retard introduit', 'L’action intégrale ralentit la réponse et peut diminuer la stabilité, mais elle ne dégrade pas la précision en régime permanent.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le terme intégral modifie la commande tant que l’écart n’est pas nul : en régime permanent, l’écart est donc nul', 'La commande est constante en régime permanent : l’écart ne peut être que nul.'),
+      F('L’action intégrale réduit l’écart sans l’annuler', 'Elle agit tant qu’il reste un écart : elle l’annule.'),
+      F('Le gain proportionnel n’a pas changé : l’écart non plus', 'L’action intégrale ajoute un effet que le P seul n’a pas : l’écart change.'),
+    ] } },
 
   // ── Contrôle des systèmes ──
   { id: 'ctl-prev-necessite-incubateur', domaine: 'Contrôle des systèmes', titre: 'Pourquoi réguler un incubateur ?',
-    ...presenter({ contexte: 'Un incubateur de laboratoire doit maintenir des cultures à 37,0 °C ± 0,5 °C. Un essai sans régulation (chauffage à puissance fixe) donne les relevés ci-dessous.', liste: [['Local à 18 °C', 'température de l’incubateur : 34 °C'], ['Local à 24 °C', 'température de l’incubateur : 40 °C'], ['Tolérance de l’utilisateur', '37,0 °C ± 0,5 °C']] }),
-    q: 'Que montre ce document sur l’intérêt d’une régulation ?', options: [
-      V('La température suit celle du local : la tolérance n’est pas tenue', 'Quand le local gagne 6 °C, l’incubateur gagne 6 °C aussi, bien au-delà des ± 0,5 °C permis. Une boucle de régulation mesure la température et ajuste la puissance pour compenser ces variations.'),
-      F('La température ne dépend pas du local : une régulation serait inutile', 'Les relevés montrent le contraire : 34 °C avec un local à 18 °C, 40 °C avec un local à 24 °C.'),
-      F('Le chauffage est trop faible : une résistance plus puissante suffirait à régler le problème', 'Plus de puissance relèverait toutes les températures, mais l’incubateur suivrait encore les variations du local : le problème de dépendance reste entier.'),
-      F('L’intérêt du contrôle serait seulement de consommer moins d’électricité', 'Le document porte sur la précision de la température, pas sur la consommation. Un contrôle peut aussi économiser de l’énergie, mais ce n’est pas ce que montrent ces relevés.'),
-    ] },
+    ...presenter({ contexte: 'Un incubateur doit maintenir des cultures à 37,0 °C ± 0,5 °C. Sans régulation (chauffage à puissance fixe), un essai donne les relevés ci-dessous. Le local passe ensuite de 24 °C à 30 °C.', liste: [['Local à 18 °C', 'incubateur à 34 °C'], ['Local à 24 °C', 'incubateur à 40 °C']] }),
+    q: 'Sans régulation, la température de l’incubateur passe à…', options: [
+      V('environ 46 °C', 'Le local gagne 6 °C et l’incubateur aussi, comme les relevés le montrent (+ 6 °C pour 6 °C de local).'),
+      F('environ 40 °C, comme avant', 'Les relevés montrent que la température de l’incubateur suit celle du local.'),
+      F('environ 43 °C', 'Les relevés donnent 6 °C d’écart pour 6 °C de local, et non 3 °C.'),
+      F('environ 37 °C, la température voulue', 'Rien ne ramène la température à 37 °C sans régulation : la puissance reste fixe.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La température de l’incubateur suit celle du local : la tolérance de ± 0,5 °C n’est pas tenue sans régulation', 'Une boucle de régulation mesure la température et ajuste la puissance pour compenser ces variations.'),
+      F('Le chauffage à puissance fixe impose la température : le local n’intervient pas', 'Les relevés montrent le contraire : 34 °C avec un local à 18 °C, 40 °C avec un local à 24 °C.'),
+      F('Une résistance plus puissante suffirait à garder 37 °C', 'Plus de puissance relèverait toutes les températures, mais l’incubateur suivrait encore celle du local.'),
+    ] } },
   { id: 'ctl-prev-necessite-reacteur', domaine: 'Contrôle des systèmes', titre: 'Pourquoi automatiser le refroidissement d’un réacteur ?',
-    ...presenter({ contexte: 'Dans un réacteur de laboratoire, une réaction exothermique fait monter la température de 15 °C en 5 minutes si le refroidissement n’est pas ajusté. Au-delà de 80 °C, une réaction parasite dangereuse s’amorce. Un opérateur vérifie la température toutes les 30 minutes et règle à la main le débit d’eau de refroidissement.' }),
-    q: 'Quel argument justifie le mieux un contrôle automatique de la température ?', options: [
-      V('Il mesure et corrige en quelques secondes, bien avant 30 min', 'La température peut monter de 15 °C en 5 minutes : un contrôle manuel toutes les 30 minutes peut laisser passer la limite de 80 °C. Un système automatique mesure en continu et réagit tout de suite.'),
-      F('Il permet de supprimer l’eau de refroidissement dans le montage du réacteur', 'Le refroidissement reste indispensable pour évacuer la chaleur : le contrôle automatique ajuste le débit d’eau, il ne le supprime pas.'),
-      F('Il diminue l’énergie libérée par la réaction exothermique', 'La régulation ne change pas l’énergie dégagée par la réaction : elle agit seulement sur l’évacuation de la chaleur.'),
-      F('Il permet de travailler au-dessus de 80 °C sans danger', 'La limite de 80 °C vient de la réaction parasite, pas de l’opérateur : un automate n’y change rien, il aide justement à ne pas la dépasser.'),
-    ] },
+    ...presenter({ contexte: 'Dans un réacteur, une réaction exothermique fait monter la température de 15 °C en 5 minutes si le refroidissement n’est pas ajusté. Au-delà de 80 °C, une réaction parasite dangereuse s’amorce. Un opérateur règle à la main le débit d’eau de refroidissement, toutes les 30 minutes.', liste: [['Température à son passage', '65 °C']] }),
+    q: 'Si le refroidissement devient insuffisant juste après son passage, la température atteint 80 °C en…', options: [
+      V('environ 5 minutes, avant le passage', 'Il reste 15 °C à gagner, et la température monte de 15 °C en 5 minutes.'),
+      F('environ 30 minutes, au passage suivant', 'La température monte de 15 °C en 5 minutes : la limite est atteinte bien plus tôt.'),
+      F('environ 15 minutes', 'Ce serait une montée de 5 °C en 5 minutes, et non 15 °C.'),
+      F('plus de 30 minutes, car l’opérateur surveille', 'L’opérateur ne passe que toutes les 30 minutes : entre-temps, rien n’agit.'),
+    ],
+    justification: { q: 'Pourquoi un contrôle automatique est-il justifié ?', options: [
+      V('Il mesure et corrige en quelques secondes, bien avant la fin des 5 minutes', 'Un contrôle manuel toutes les 30 minutes peut laisser passer la limite de 80 °C.'),
+      F('Il supprime le besoin d’eau de refroidissement', 'Le refroidissement reste indispensable : le contrôle ajuste le débit, il ne le supprime pas.'),
+      F('Il diminue l’énergie libérée par la réaction', 'La régulation n’agit que sur l’évacuation de la chaleur, pas sur l’énergie dégagée.'),
+    ] } },
   { id: 'ctl-prev-sources-champ', domaine: 'Contrôle des systèmes', titre: 'Qui crée un champ magnétique ?',
-    ...presenter({ contexte: 'Une petite boussole est approchée, l’un après l’autre, de quatre objets placés à quelques centimètres d’elle. On rappelle que les aimants et les courants électriques sont des sources de champ magnétique (la Terre aussi, par son champ magnétique propre).' }),
-    q: 'Lequel de ces objets ne crée aucun champ magnétique ?', options: [
-      V('une pièce de cuivre posée sur la table, hors circuit', 'Le cuivre n’est pas aimanté et aucun courant ne le traverse : il ne crée pas de champ magnétique (l’aiguille ne dévie pas).'),
-      F('une bobine de 500 spires parcourue par un courant de 20 mA', 'Tout courant électrique crée un champ magnétique, et les spires de la bobine additionnent leurs effets : la boussole dévie.'),
-      F('un aimant en néodyme, de la taille d’une pièce de monnaie', 'Un aimant est une source de champ magnétique, même petit : le champ à quelques centimètres est bien supérieur à celui de la Terre.'),
-      F('un fil de cuivre parcouru par un courant continu de 2 A', 'Un fil parcouru par un courant crée un champ magnétique autour de lui (expérience d’Œrsted) : la boussole dévie.'),
-    ] },
+    ...presenter({ contexte: 'Une boussole est placée à 2 cm d’un fil de cuivre parcouru par un courant continu de 2 A : son aiguille est déviée. On ouvre l’interrupteur : le courant passe de 2 A à 0.' }),
+    q: 'Une fois le courant coupé, l’aiguille de la boussole…', options: [
+      V('revient vers le nord, guidée par la Terre', 'Sans courant, le fil ne crée plus de champ : il ne reste que le champ de la Terre.'),
+      F('reste déviée, car le fil est devenu un aimant', 'Le cuivre n’est pas un matériau qui s’aimante : il ne garde aucun champ.'),
+      F('ne s’oriente plus, car il n’y a plus de champ', 'La Terre crée un champ magnétique en permanence : l’aiguille s’y oriente.'),
+      F('tourne d’un demi-tour', 'Rien ne justifie un demi-tour : l’aiguille retourne vers le nord.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('C’est le courant qui créait le champ : sans courant, il ne reste que celui de la Terre', 'Un courant électrique crée un champ magnétique autour du fil (expérience d’Œrsted).'),
+      F('Le cuivre garde le champ après le passage du courant', 'Le cuivre n’est pas ferromagnétique : il ne mémorise rien.'),
+      F('L’aiguille ne s’oriente que grâce à un courant', 'Un aimant ou la Terre suffisent à orienter l’aiguille.'),
+    ] } },
   { id: 'ctl-prev-pas-principe', domaine: 'Contrôle des systèmes', titre: 'Principe du moteur pas à pas',
-    ...presenter({ contexte: 'Un moteur pas à pas simplifié a un rotor formé d’un aimant permanent, entouré de quatre bobines fixes, placées à 90° les unes des autres. Une seule bobine est alimentée à la fois ; elle crée un champ magnétique dirigé vers le centre du moteur. On alimente la bobine 1, puis la bobine 2 (voisine, à 90°).' }),
-    q: 'Qu’est-ce qui fait tourner le rotor d’un quart de tour ?', options: [
-      V('le champ change de direction : le rotor aimanté s’aligne sur lui', 'Chaque bobine alimentée crée un champ dans sa propre direction. L’aimant du rotor s’oriente sur le champ présent : changer de bobine fait tourner le champ, donc le rotor. Chaque changement correspond à un pas.'),
-      F('le champ de la bobine 2 est plus intense que celui de la bobine 1', 'Les deux bobines sont identiques et alimentées de la même façon : l’intensité du champ ne change pas. C’est sa direction qui change.'),
-      F('les bobines tournent autour du rotor, qui est entraîné avec elles', 'Les bobines sont fixes (c’est le stator). Seul le rotor tourne, et il le fait parce que son aimant s’oriente dans le champ.'),
-      F('le courant électrique passe de la bobine 1 à la bobine 2 par le rotor', 'Chaque bobine a son propre circuit : aucun courant ne passe par le rotor, qui est un aimant. C’est le champ magnétique qui agit sur lui, à distance.'),
-    ] },
-
+    ...presenter({ contexte: 'Un moteur pas à pas simplifié a un rotor en aimant permanent, entouré de quatre bobines fixes à 90° les unes des autres. Une seule bobine est alimentée à la fois, et crée un champ dirigé vers le centre. On passe de la bobine 1 à la bobine 2 (voisine, à 90°).' }),
+    q: 'Le rotor…', options: [
+      V('tourne d’un quart de tour', 'Le rotor s’aligne sur le champ de la bobine alimentée, qui a tourné de 90°.'),
+      F('reste immobile, les deux bobines étant identiques', 'Les bobines sont identiques, mais leurs champs n’ont pas la même direction : le rotor suit le changement.'),
+      F('tourne d’un demi-tour', 'Ce serait le cas en passant à la bobine opposée (à 180°), pas à la voisine.'),
+      F('tourne d’un huitième de tour', 'Un huitième de tour exigerait un champ à 45° : ici les bobines sont à 90°.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('L’aimant du rotor s’oriente sur le champ présent : changer de bobine fait tourner la direction du champ', 'Chaque changement de bobine correspond à un pas.'),
+      F('Les bobines tournent autour du rotor et l’entraînent', 'Les bobines sont fixes (stator) : seul le rotor tourne.'),
+      F('Le courant passe de la bobine 1 à la bobine 2 par le rotor', 'Aucun courant ne passe par le rotor, qui est un aimant : le champ agit à distance.'),
+    ] } },
   // ── Transferts thermiques et machines thermiques ──
   { id: 'therm-prev-modes', domaine: 'Transferts thermiques', titre: 'Un thermos : quels transferts reste-t-il ?',
     ...presenter({ contexte: 'Un thermos est formé de deux parois de verre séparées par du vide. Les faces des parois tournées vers le vide sont recouvertes d’une couche d’argent qui réfléchit le rayonnement infrarouge.' }),
@@ -232,8 +272,13 @@ export const TSTLB_REL = [
 export const TSTLB_VAL = [
   // ── Régulation ──
   P({ id: 'reg-val-boucle-ouverte', domaine: 'Régulation', niveau: 2, titre: 'Un four sans régulation et une porte mal fermée', plausible: true,
-    ...presenter({ contexte: 'Un four est chauffé à puissance constante, sans capteur ni régulateur (boucle ouverte). Une porte mal fermée laisse échapper plus de chaleur. On suppose le régime permanent atteint avant et après.', liste: [['Puissance de chauffe (fixe)', '1 200 W'], ['Température du local', '20 °C'], ['Pertes, porte fermée', '30 W par kelvin d’écart avec le local'], ['Pertes, porte mal fermée', '40 W par kelvin d’écart avec le local']], suite: 'Un élève annonce que la température du four, qui était de 60 °C porte fermée, se stabilise maintenant à 50 °C.' }),
-    reperes: [['Régime permanent', 'puissance de chauffe = puissance perdue'], ['Pertes', 'G × (θ − 20 °C), avec G en W·K⁻¹'], ['Boucle ouverte', 'rien ne modifie la puissance de chauffe quand la température change']],
+    ...presenter({ contexte: 'Un four est chauffé à puissance constante, sans régulateur (boucle ouverte), en régime permanent.', liste: [['Puissance de chauffe', '1 200 W (fixe)'], ['Température du local', '20 °C'], ['Pertes par kelvin d’écart', '30 W·K⁻¹ porte fermée, 40 W·K⁻¹ porte mal fermée']], suite: 'Un élève annonce que le four, à 60 °C porte fermée, se stabilise à 50 °C porte mal fermée.' }),
+    reperes: [['Boucle ouverte', 'la puissance de chauffe ne dépend pas de la température']],
+    estimation: { q: 'Quand la porte est mal fermée, le four perd plus de chaleur à puissance de chauffe inchangée. Sa température de régime permanent…', aide: 'Pensez au bilan : la puissance de chauffe doit compenser les pertes. Les pertes par kelvin augmentent : que doit faire l’écart de température ?', conclusion: 'L’annonce (50 °C, au lieu de 60 °C) va dans le sens attendu : une perte plus forte fait baisser la température d’équilibre. Elle est plausible.', options: [
+      F('reste identique, car la puissance de chauffe est la même', 'La puissance de chauffe est la même, mais les pertes par kelvin augmentent : l’équilibre se déplace.'),
+      V('diminue, car il faut un écart plus faible pour perdre autant de puissance', 'La puissance de chauffe est fixe : avec des pertes par kelvin plus grandes, l’équilibre est atteint pour un écart plus petit.'),
+      F('augmente, car le four doit compenser la fuite', 'Sans régulateur, le four ne « compense » rien : la puissance de chauffe ne change pas.'),
+    ] },
     ver: 'Porte fermée : 1 200 = 30 × (θ − 20) donne θ = 60 °C. Porte mal fermée : 1 200 = 40 × (θ − 20) donne θ = 50 °C. L’élève a raison : sans régulation, une perturbation (ici une fuite) déplace durablement la température. C’est ce qu’une boucle fermée sert à corriger.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -242,8 +287,13 @@ export const TSTLB_VAL = [
       F('Pas plausible : des pertes plus fortes refroidissent le four jusqu’à 20 °C', 'Le chauffage de 1 200 W compense encore les pertes ; la température ne tombe pas à celle du local, elle se stabilise à 50 °C.'),
     ] }),
   P({ id: 'reg-val-point-fonct', domaine: 'Régulation', niveau: 2, titre: 'Le point de fonctionnement d’un four régulé en P', plausible: false,
-    ...presenter({ contexte: 'Un four est régulé par un régulateur proportionnel seul, en régime permanent (boucle stable).', liste: [['Consigne', '80 °C'], ['Loi du régulateur', 'Y = K_p × (consigne − θ), avec K_p = 10 %·K⁻¹'], ['Caractéristique statique du four', 'θ = 20 °C + 1,0 K·%⁻¹ × Y (Y en %)']], suite: 'Un élève lit sur la caractéristique du four que, pour atteindre 80 °C, il faut Y = 60 %. Il en conclut que le point de fonctionnement est θ = 80 °C avec Y = 60 %.' }),
-    reperes: [['Point de fonctionnement', 'valeurs de θ et de Y qui vérifient à la fois la caractéristique du four et la loi du régulateur'], ['Régulateur P', 'si θ est égale à la consigne, l’écart est nul et Y = 0'], ['Vérification', 'calculer Y avec la loi du régulateur pour θ = 80 °C']],
+    ...presenter({ contexte: 'Un four est régulé en proportionnel seul, en régime permanent.', liste: [['Consigne', '80 °C'], ['Régulateur P', 'Y = K_p × (consigne − θ), K_p = 10 %·K⁻¹'], ['Four (statique)', 'θ = 20 °C + 1,0 K·%⁻¹ × Y (Y en %)']], suite: 'Un élève lit sur la caractéristique du four qu’il faut Y = 60 % pour atteindre 80 °C, et en conclut que le point de fonctionnement est (80 °C ; 60 %).' }),
+    reperes: [['Point de fonctionnement', 'point où θ et Y sont cohérents pour le four et pour le régulateur à la fois']],
+    estimation: { q: 'Avec un régulateur P seul, la température de régime permanent est-elle exactement la consigne, ou légèrement en dessous ?', aide: 'Si θ valait exactement la consigne, quelle commande Y le régulateur P enverrait-il ?', conclusion: 'Un régulateur P seul laisse un écart statique non nul : la température annoncée (80 °C, égale à la consigne) n’est pas plausible.', options: [
+      F('exactement la consigne, 80 °C', 'Si θ = 80 °C, l’écart est nul et le régulateur P envoie Y = 0 : le four refroidirait.'),
+      V('légèrement en dessous de la consigne', 'Il faut un écart non nul pour que le régulateur P fournisse une commande : θ reste en dessous de 80 °C.'),
+      F('au-dessus de la consigne, car la commande dépasse le nécessaire', 'Un régulateur P stable ne provoque pas de dépassement permanent : l’écart statique est de même signe que l’écart initial.'),
+    ] },
     ver: 'Pour θ = 80 °C, le régulateur donne Y = 10 × (80 − 80) = 0 % et non 60 % : ce couple ne vérifie pas la loi du régulateur. Le point de fonctionnement est à l’intersection des deux caractéristiques : θ ≈ 74,5 °C et Y ≈ 54,5 %, avec un écart statique d’environ 5,5 K.',
     q2: 'Quelle erreur explique ce résultat ?',
     options: [
@@ -253,16 +303,19 @@ export const TSTLB_VAL = [
     ] }),
   P({ id: 'reg-val-pi-sature', domaine: 'Régulation', niveau: 3, titre: 'Un PI et une pompe trop petite', plausible: false,
     ...presenter({ contexte: 'Un réservoir est régulé en niveau par un régulateur PI (boucle stable en fonctionnement normal).', liste: [['Consigne de niveau', '2,00 m'], ['Débit maximal de la pompe', '60 m³·h⁻¹'], ['Soutirage', 'passe brusquement de 20 à 70 m³·h⁻¹, puis reste constant']], suite: 'Un élève affirme : « Le régulateur est un PI : après un temps assez long, le niveau sera revenu à 2,00 m. »' }),
-    reperes: [['Pompe', 'débit proportionnel à la commande Y, de 0 (Y = 0 %) à 60 m³·h⁻¹ (Y = 100 %)'], ['Action intégrale', 'fait varier la commande tant que l’écart n’est pas nul']],
+    reperes: [['Pompe', 'débit de 0 (Y = 0 %) à 60 m³·h⁻¹ (Y = 100 %)']],
+    estimation: { q: 'La pompe peut fournir 60 m³·h⁻¹ au plus et le soutirage vaut 70 m³·h⁻¹. Le niveau peut-il se stabiliser à 2,00 m ?', aide: 'Pour que le niveau reste constant, que doit valoir le débit de la pompe par rapport au soutirage ?', conclusion: 'La pompe fournit moins que le soutirage : le niveau ne peut pas revenir à 2,00 m. L’affirmation n’est pas plausible.', options: [
+      F('oui, l’action intégrale compense tout écart', 'L’action intégrale agit sur la commande, mais la pompe ne peut pas dépasser 60 m³·h⁻¹.'),
+      V('non, le débit de la pompe est inférieur au soutirage', 'Pour un niveau constant, il faudrait un débit de 70 m³·h⁻¹, supérieur au maximum de la pompe.'),
+      F('oui, mais seulement après un temps très long', 'Aucun temps d’attente ne change le bilan : 60 m³·h⁻¹ entrants contre 70 m³·h⁻¹ sortants.'),
+    ] },
     ver: 'Pour que le niveau se stabilise, la pompe devrait fournir 70 m³·h⁻¹. Or elle ne peut pas dépasser 60 m³·h⁻¹ : la commande reste bloquée à 100 % et le réservoir se vide de 10 m³·h⁻¹ en continu. L’action intégrale ne peut pas annuler l’écart quand la commande est saturée.',
-    q2: 'Quel raisonnement est correct ?',
+    q2: 'Quelle erreur de raisonnement l’élève a-t-il faite ?',
     options: [
-      V('Pas plausible : la pompe, saturée à 60 m³·h⁻¹, ne compense pas un soutirage de 70', 'La commande est bloquée à 100 % : aucun terme intégral ne peut faire fournir plus à la pompe.'),
-      F('Pas plausible : un régulateur PI n’annule jamais l’écart statique, quel que soit le cas', 'Faux : en régime permanent et si la commande reste dans ses limites, un PI annule l’écart statique. Ici, c’est la saturation de la pompe qui l’empêche.'),
-      F('Plausible : l’action intégrale annule toujours l’écart, quelle que soit la perturbation', 'Elle ne le fait que si la commande peut atteindre la valeur nécessaire, ce qui n’est pas le cas ici (70 > 60 m³·h⁻¹).'),
-      F('Plausible : la commande peut dépasser 100 % pour compenser le surplus', 'Une commande est limitée à 100 % : la pompe a un débit maximal que l’on ne peut pas dépasser.'),
+      V('Il a oublié que la pompe sature à 60 m³·h⁻¹', 'La pompe, saturée à 60 m³·h⁻¹, ne compense pas un soutirage de 70 : aucun terme intégral n’y change rien.'),
+      F('Il a cru qu’un régulateur PI n’annule jamais l’écart statique', 'Faux : en régime permanent et si la commande reste dans ses limites, un PI annule l’écart statique. Ici, c’est la saturation qui l’empêche.'),
+      F('Il a pensé que la commande peut dépasser 100 % pour compenser', 'Une commande est limitée à 100 % : la pompe a un débit maximal que l’on ne peut pas dépasser.'),
     ] }),
-
   // ── Transferts thermiques et machines thermiques ──
   P({ id: 'therm-val-isolant', domaine: 'Transferts thermiques', niveau: 1, titre: 'Classer des matériaux selon leur pouvoir isolant', plausible: false,
     ...presenter({ contexte: 'Un élève doit classer trois matériaux, du plus isolant au moins isolant, d’après leur conductivité thermique.', liste: [['Laine de verre', 'λ = 0,040 W·m⁻¹·K⁻¹'], ['Béton', 'λ = 1,4 W·m⁻¹·K⁻¹'], ['Acier', 'λ = 50 W·m⁻¹·K⁻¹']], suite: 'Il écrit : « Le meilleur isolant est l’acier, puis le béton, puis la laine de verre, car leur conductivité thermique est de plus en plus petite. »' }),
