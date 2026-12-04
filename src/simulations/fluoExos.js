@@ -9,7 +9,7 @@ const K = 1243;                                    // E(eV) × λ(nm)
 export function tirageStokes(tire) {
   const la = tire([300, 320, 350, 370, 400]), le = la + tire([60, 80, 100, 130, 160]);
   const Ea = K / la, Ee = K / le, Ear = arr(Ea, 3), Eer = arr(Ee, 3), dE = Ear - Eer, dEr = arr(dE, 3), part = dEr / Ear * 100;
-  const intro = `Une molécule absorbe un photon de longueur d’onde ${la}${NB}nm puis fluoresce à ${le}${NB}nm. On utilise E(eV) × λ(nm) = ${K}.`;
+  const intro = `En spectrofluorimétrie, un technicien étudie un colorant : sa molécule absorbe un photon de longueur d’onde ${la}${NB}nm puis fluoresce à ${le}${NB}nm. On utilise E(eV) × λ(nm) = ${K}.`;
   const q1 = { id: 'fl0', type: 'num', unite: 'eV', vrai: Ea, tolRel: 0.05, csMin: 2,
     q: `Calculez l’énergie du photon absorbé (${la}${NB}nm), en eV (3 chiffres significatifs).`,
     aide: 'E(eV) = frac(1243|λ(nm)).',

@@ -9,7 +9,7 @@ const filtrePieges = q => { const seuil = Math.max(1.5 * q.tolRel, 0.08); q.pieg
 export function tirageFrx(tire) {
   const e = tire(ELEMENTS.filter(x => ['Ca', 'Ti', 'Cr', 'Fe', 'Ni', 'Cu', 'Zn'].includes(x.s))), EK = arr(e.EK, 2), EL = arr(niveauL(e), 2), Ka = arr(EK - EL, 2);
   const wEt = tire([2, 5, 10]), wEch = tire(Array.from({ length: 29 }, (_, i) => 1 + i * 0.5)), IEt = Math.round(intensite(e, wEt)), I = Math.round(intensite(e, wEch)), w = wEt * I / IEt;
-  const intro = `Un échantillon contenant du ${e.nom} (${e.s}, Z = ${e.Z}) est irradié par des rayons X. Les énergies de liaison des électrons sont E_K = ${d(EK, 2)}${NB}keV pour la couche K et E_L = ${d(EL, 2)}${NB}keV pour la couche L. Constante : h·c = 1,243${NB}keV·nm.`;
+  const intro = `Lors du contrôle d’un alliage par fluorescence X, un échantillon contenant du ${e.nom} (${e.s}, Z = ${e.Z}) est irradié par des rayons X. Les énergies de liaison des électrons sont E_K = ${d(EK, 2)}${NB}keV pour la couche K et E_L = ${d(EL, 2)}${NB}keV pour la couche L. Constante : h·c = 1,243${NB}keV·nm.`;
   const q1 = { id: 'fx0', type: 'num', unite: 'keV', vrai: Ka, tolRel: 0.05, csMin: 3,
     q: 'Un électron de la couche L comble une lacune de la couche K. Calculez l’énergie de la raie Kα émise, en keV (3 chiffres significatifs).',
     aide: 'Le photon emporte la différence d’énergie entre les niveaux K et L.',

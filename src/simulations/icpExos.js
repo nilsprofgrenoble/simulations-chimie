@@ -10,7 +10,7 @@ export function tirageIcp(tire) {
   const e = tire(RAIES), lam = arr(e.lam, 1), E = energieEV(lam);
   const C = tire([120, 250, 400, 800, 1500]), lim = tire([5, 10]), f = C / lim;
   const cEt = tire([1, 2, 5]), IEt = tire([4000, 8000, 20000]), r = tire([0.3, 0.5, 1.5, 2.5, 4]), I = Math.round(IEt * r), c = cEt * I / IEt;
-  const intro = `On dose le ${e.nom} (${e.s}) par spectrométrie d’émission à plasma d’argon (ICP). Sa raie atomique est à ${d(lam, 1)}${NB}nm. Constante : h·c = 1240${NB}eV·nm.`;
+  const intro = `Un laboratoire d’analyse des eaux dose le ${e.nom} (${e.s}) par spectrométrie d’émission à plasma d’argon (ICP). Sa raie atomique est à ${d(lam, 1)}${NB}nm. Constante : h·c = 1240${NB}eV·nm.`;
   const q1 = { id: 'ic0', type: 'num', unite: 'eV', vrai: E, tolRel: 0.03, csMin: 3,
     q: 'Calculez l’écart d’énergie entre les deux niveaux de la transition, en eV (3 chiffres significatifs).',
     aide: 'E(eV) = frac(1240|λ(nm)).',

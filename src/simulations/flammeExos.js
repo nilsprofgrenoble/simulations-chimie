@@ -10,7 +10,7 @@ export function tirageFlamme(tire) {
   const e = tire(ELEMENTS.filter(x => ['Na', 'Li', 'K', 'Cu', 'Mg'].includes(x.s))), lam = arr(e.lam, 1), E = HC / lam;
   const I0 = tire([800, 1000, 1200, 2000]), T = tire([0.20, 0.25, 0.40, 0.50, 0.63]), I = Math.round(I0 * T), A = -Math.log10(I / I0);
   const cEt = tire([1, 2, 5]), AEt = tire([0.20, 0.30, 0.40]), AEch = tire([0.10, 0.15, 0.25, 0.35]), c = cEt * AEch / AEt;
-  const intro = `On étudie le ${e.nom} (${e.s}) par spectrométrie atomique dans une flamme. Sa raie de résonance est à ${d(lam, 1)}${NB}nm. Constante : h·c = 1240${NB}eV·nm.`;
+  const intro = `Un laboratoire d’analyse des eaux dose le ${e.nom} (${e.s}) par spectrométrie atomique dans une flamme. Sa raie de résonance est à ${d(lam, 1)}${NB}nm. Constante : h·c = 1240${NB}eV·nm.`;
   const q1 = { id: 'fm0', type: 'num', unite: 'eV', vrai: E, tolRel: 0.03, csMin: 3,
     q: 'Calculez l’écart d’énergie entre les deux niveaux de la transition, en eV (3 chiffres significatifs).',
     aide: 'E(eV) = frac(1240|λ(nm)).',

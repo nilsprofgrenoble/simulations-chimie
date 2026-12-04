@@ -11,7 +11,7 @@ export function tirageHooke(tire) {
   const l = tire(LIAISONS.filter(x => ['CH', 'OH', 'NH', 'CO2', 'CC2', 'CC3'].includes(x.id))), m1 = MASSE[l.a], m2 = MASSE[l.b];
   const mu = masseReduite(m1, m2), mur = arr(mu, 3), sig = sigmaHooke(l.k, mur), sigr = arr(sig, 0);
   const lam = 1e4 / sigr, E = H * CL * sigr * 100 / EV;
-  const intro = `Une liaison relie un atome de masse ${m1}${NB}u à un atome de masse ${m2}${NB}u ; sa raideur vaut k = ${l.k}${NB}N/m. Constantes : u = 1,66·10⁻²⁷${NB}kg ; c = 3,00·10⁸${NB}m/s ; h = 6,63·10⁻³⁴${NB}J·s ; 1${NB}eV = 1,60·10⁻¹⁹${NB}J.`;
+  const intro = `Un technicien veut prévoir où apparaîtra, sur un spectre infrarouge, la bande d’une liaison. Il la modélise par un atome de masse ${m1}${NB}u relié à un atome de masse ${m2}${NB}u par un ressort de raideur k = ${l.k}${NB}N/m. Constantes : u = 1,66·10⁻²⁷${NB}kg ; c = 3,00·10⁸${NB}m/s ; h = 6,63·10⁻³⁴${NB}J·s ; 1${NB}eV = 1,60·10⁻¹⁹${NB}J.`;
   const q1 = { id: 'hk0', type: 'num', unite: 'u', vrai: mu, tolRel: 0.05, csMin: 3,
     q: `Calculez la masse réduite μ de la liaison, μ = frac(m₁·m₂|m₁ + m₂), en u (3 chiffres significatifs).`,
     aide: 'Produit des deux masses divisé par leur somme.',

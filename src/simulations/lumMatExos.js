@@ -14,7 +14,7 @@ export function tirageBandeIR(tire) {
   const EJ = H * CL * sigma * 100;                 // J (σ en m⁻¹)
   const E20 = EJ / 1e-20, E20r = arr(E20, 2), EeV = E20r * 1e-20 / EV;
   const ratio = lamUm / 0.25;                      // E(UV 250 nm) / E(bande IR)
-  const intro = `Un spectre infrarouge présente une bande d’absorption vers λ = ${d(lamUm, lamUm % 1 ? 2 : 1)}${NB}µm. Constantes : ${CST}.`;
+  const intro = `Au contrôle d’un solvant livré, un technicien enregistre un spectre infrarouge qui présente une bande d’absorption vers λ = ${d(lamUm, lamUm % 1 ? 2 : 1)}${NB}µm. Constantes : ${CST}.`;
   const q1 = { id: 'ir0', type: 'num', unite: 'cm⁻¹', vrai: sigma, tolRel: 0.05, csMin: 2,
     q: `Calculez le nombre d’onde σ de cette bande, en cm⁻¹ (σ = 1/λ avec λ en cm ; 1${NB}µm = 10⁻⁴${NB}cm).`,
     aide: 'Convertissez d’abord λ en centimètres, puis prenez l’inverse. Raccourci : σ(cm⁻¹) = 10 000 / λ(µm).',
