@@ -4982,21 +4982,24 @@ export const ENONCES = [
       const cR = r.reactifs.findIndex(e => e.coef > 1), cP = r.produits.findIndex(e => e.coef > 1);
       // gaz (méthane) : 1 mol occupe environ 24 L, donc le récipient se compte en litres (jusqu'à 11 mol ≈ 270 L) ; solides et liquides : en mL
       const gaz = p.rId === 'methane', uV = gaz ? 'L' : 'mL', Vr = gaz ? ({ 250: 300, 500: 500, 1000: 1000 }[p.V]) : p.V;
+      const MM = { methane: [16, 32], calcaire: [100, 1], dba: [106, 58] }[p.rId], mt = n[0] * MM[0] + n[1] * MM[1];
       const tokens = {
         nA: tok(`${RL.fr(n[0], dec)} mol`, `Quantité de matière initiale ${GN[0]}`, n[0], 'mol'),
         nB: tok(`${RL.fr(n[1], dec)} mol`, `Quantité de matière initiale ${GN[1]}`, n[1], 'mol'),
         c: tok(String(r.reactifs[cR].coef), `Coefficient de ${r.reactifs[cR].f} dans l’équation`, r.reactifs[cR].coef, ''),
         T: tok(`${p.T} °C`, 'Température du mélange', p.T, '°C'),
         V: tok(`${Vr} ${uV}`, 'Volume du récipient', Vr, uV),
+        mt: tok(`${RL.fr(mt, mt < 10 ? 1 : 0)} g`, 'Masse totale du mélange de réactifs', mt, 'g'),
         ...(cP >= 0 ? { cp: tok(String(r.produits[cP].coef), `Coefficient de ${r.produits[cP].f} dans l’équation`, r.produits[cP].coef, '') } : {}),
       };
       const terme = (e, id) => (e.coef > 1 ? [T(id), ` ${e.f}`] : [e.f]);
       const eq = [...terme(r.reactifs[0], 'c'), ' + ', ...terme(r.reactifs[1], 'c'), ' → ', ...r.produits.flatMap((e, j) => [...(j ? [' + '] : []), ...terme(e, 'cp')])];
       const texte = [intro + 'On mélange ', T('nA'), ` ${GN[0]} et `, T('nB'), ` ${GN[1]}, selon l’équation `, ...eq,
-        '. La transformation est totale ; elle a lieu à ', T('T'), ' dans un récipient de ', T('V'), q === 0 ? '. Quel est le réactif limitant ?' : '. Quelle quantité de matière du réactif en excès reste-t-il à la fin ?'];
+        '. Transformation totale, à ', T('T'), ', dans un récipient de ', T('V'), ' (mélange de ', T('mt'), ')', q === 0 ? '. Quel est le réactif limitant ?' : '. Quelle quantité de matière du réactif en excès reste-t-il à la fin ?'];
       const raisons = { T: 'La température n’intervient pas : la transformation est supposée totale et rapide.', V: 'Le volume du récipient ne change pas le réactif limitant ni ce qui reste : seules les quantités de matière et les coefficients comptent.',
-        cp: 'Ce coefficient concerne un produit : il ne sert pas à trouver le réactif limitant ni la quantité de réactif qui reste.' };
-      const derivees = r.reactifs.map((e, i) => ({ id: `r${i}`, nom: `Nombre de recettes permises par ${e.nom} (frac(quantité|coefficient))`, expr: `frac(${RL.fr(n[i], dec)}|${e.coef})`, val: b.rec[i], u: 'recettes' }));
+        mt: 'La masse totale du mélange ne dit pas quelle quantité de chaque réactif on a : les quantités de matière sont déjà données.',
+        ...(cP >= 0 ? { cp: 'Ce coefficient concerne un produit : il ne sert pas à trouver le réactif limitant ni la quantité de réactif qui reste.' } : {}) };
+      const derivees = r.reactifs.map((e, i) => `Recettes permises par ${e.nom} : frac(${RL.fr(n[i], dec)}|${e.coef}) = ${RL.fr(b.rec[i], dec)}`);
       if (q === 0) return { tokens, derivees, texte, utiles: ['nA', 'nB', 'c'], raisons,
         cherche: { bonne: 'Le réactif limitant', faux: ['La quantité de produit formée (en mol)', 'La masse totale du mélange de départ (en g)', 'Le réactif dont il restera le plus à la fin'] },
         manque: null, solution: { txt: 'on compare frac(quantité|coefficient) pour chaque réactif : le plus petit résultat désigne le réactif limitant', val: b.rmin, u: 'recettes' } };
@@ -6054,4 +6057,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)']);

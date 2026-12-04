@@ -64,7 +64,7 @@ export default {
     { id: 'ecrire', nom: 'Écrire l’équation de réactions courantes', capacite: 'Modéliser par une équation la combustion du carbone et du méthane, la corrosion d’un métal par un acide, l’action d’un acide sur le calcaire, l’action de l’acide chlorhydrique sur la soude ; notion d’espèce spectatrice.',
       refs: [...A('mat2gt-ana-modeliser-pop', 'mat2gt-ana-eq-carbone', 'mat2gt-ana-eq-calcaire', 'eq2gt-ana-spectatrices'), ...Va('eq2gt-val-spectatrices-ok')] },
     { id: 'limitant', nom: 'Le réactif limitant', capacite: 'Identifier le réactif limitant à partir des quantités de matière initiales et de l’équation, ou à partir des espèces présentes dans l’état final d’une transformation totale.',
-      refs: [...S('rl2gt-donnees'), ...A('rl2gt-double-methane', 'rl2gt-etat-final-lire', 'rl2gt-proportions-exactes', 'rl2gt-plus-petit', 'rl2gt-double-limitant', 'rl2gt-calcaire-ajout'),
+      refs: [...S('rl2gt-donnees'), ...A('rl2gt-double-methane', 'rl2gt-etat-final-lire', 'rl2gt-plus-petit', 'rl2gt-calcaire-ajout'),
         ...Va('rl2gt-reste-impossible', 'rl2gt-produit-trop', 'rl2gt-reste-plausible', 'rl2gt-dba-reste')] },
     { id: 'energie', nom: 'Exothermique ou endothermique ?', capacite: 'Suivre l’évolution d’une température pour déterminer le caractère endothermique ou exothermique d’une transformation chimique ; étudier l’influence de la masse du réactif limitant.',
       refs: [...A('eq2gt-ana-endothermique', 'rl2gt-exces-energie'), ...Va('mat2gt-val-exo-sens', 'rl2gt-energie-triple')] },

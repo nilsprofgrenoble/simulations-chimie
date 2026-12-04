@@ -8603,7 +8603,7 @@ function genReactifLimitant2GT() {
     pieges: rlPieges(b.produits[j], [[b.rmin, pr.coef > 1 ? 'C’est le nombre de recettes : il faut le multiplier par le coefficient du produit.' : 'Vérifiez le coefficient du produit dans l’équation.'], [n[iLim], 'C’est la quantité de matière du réactif limitant au départ : on cherche la quantité de produit formée.'], [b.restes[iEx], 'C’est la quantité de réactif en excès qui reste, pas la quantité de produit formée.']]),
     expl: <>{pr.coef}{NB}×{NB}{nb(b.rmin, 2)} = <b>{avecU(b.produits[j], 'mol', 2)}</b> {RL_DE[pr.id]}.</> };
   [q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Réactif limitant : nombre de recettes, quantité de réactif restante et quantité de produit formée (transformation totale).', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien prépare un mélange de deux réactifs pour une transformation totale. Il cherche quel réactif manquera en premier, ce qu’il restera de l’autre et ce qui se formera.', questions: [q1, q2, q3, q4],
     retenir: ['Pour chaque réactif : frac(quantité|coefficient) = nombre de recettes ; le plus petit résultat désigne le réactif limitant.', 'Quantité restante d’un réactif = quantité de départ − coefficient × nombre de recettes (nulle pour le limitant).', 'Quantité de produit formée = coefficient du produit × nombre de recettes.'] };
 }
 
@@ -8627,7 +8627,7 @@ function genMasseReactifLimitant2GT() {
     pieges: rlPieges(b.restes[iEx], [[n[iEx], 'C’est la quantité de départ : une partie du réactif a été consommée.'], [n[iEx] - b.rmin, cEx > 1 ? 'Il faut retirer (coefficient × nombre de recettes), pas seulement le nombre de recettes.' : 'Vérifiez la soustraction.'], [cEx * b.rmin, 'C’est la quantité consommée, pas celle qui reste.']]),
     expl: <>{nb(n[iEx], 2)} − {cEx}{NB}×{NB}{nb(b.rmin, 2)} = <b>{avecU(b.restes[iEx], 'mol', 2)}</b>.</> };
   [q1, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Réactif limitant avec une masse : n = frac(m|M), puis frac(quantité|coefficient) et quantité restante (transformation totale).', questions: [q1, q2, q3],
+  return { intro: 'Au laboratoire, on pèse un réactif au lieu de mesurer sa quantité de matière. Il faut d’abord convertir la masse en quantité de matière, puis chercher quel réactif manquera en premier et ce qui restera.', questions: [q1, q2, q3],
     retenir: ['n = frac(m|M) : on convertit d’abord la masse en quantité de matière.', 'Pour chaque réactif : frac(quantité|coefficient) ; le plus petit résultat désigne le limitant.', 'Reste du réactif en excès = quantité de départ − coefficient × nombre de recettes.'] };
 }
 

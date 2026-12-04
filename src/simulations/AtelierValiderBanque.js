@@ -5651,7 +5651,12 @@ export const PLAUSIBLES = [
   // ── Seconde : réactif limitant ──
   P({ id: 'rl2gt-reste-impossible', domaine: 'Réactif limitant (2GT)', niveau: 1, titre: 'Un reste plus grand que le départ', plausible: false,
     enonce: 'On mélange 2,0 mol de méthane CH₄ et 6,0 mol de dioxygène O₂ (équation : CH₄ + 2 O₂ → CO₂ + 2 H₂O). La transformation est totale. Un élève annonce qu’il reste 3,0 mol de méthane à la fin.',
-    reperes: [['Quantité de méthane au départ', '2,0 mol'], ['Recettes permises par le dioxygène', 'frac(6,0|2) = 3,0'], ['Règle', 'une transformation consomme les réactifs, elle n’en crée pas']],
+    reperes: [['Combustion du méthane', '1 mol de CH₄ réagit avec 2 mol de O₂']],
+    estimation: { q: 'Au départ, il y a 2,0 mol de méthane. Combien de méthane peut-il rester à la fin, au plus ?', conclusion: 'Il ne peut pas rester plus de méthane qu’au départ (2,0 mol) : les 3,0 mol annoncées ne sont pas plausibles.', options: [
+      V('au plus 2,0 mol, si rien n’a réagi', 'Une transformation consomme des réactifs : il n’en reste jamais plus qu’au départ.'),
+      F('jusqu’à 6,0 mol, comme le dioxygène', 'Les 6,0 mol sont celles du dioxygène, pas du méthane : on ne peut pas retrouver plus de méthane qu’on n’en a mis.'),
+      F('autant qu’on veut, car la transformation en crée', 'Une transformation fait disparaître des réactifs : elle n’en crée pas.'),
+    ] },
     ver: 'Au départ, il n’y avait que 2,0 mol de méthane : il ne peut pas en rester 3,0 mol à la fin. Ici, le méthane est limitant (2,0 recettes contre 3,0 pour le dioxygène) : il n’en reste plus.',
     q2: 'D’où vient sans doute son erreur ?',
     options: [
@@ -5661,7 +5666,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-produit-trop', domaine: 'Réactif limitant (2GT)', niveau: 2, titre: 'Quantité de CO₂ formée', plausible: false,
     enonce: 'On mélange 5,0 mol de méthane et 4,0 mol de dioxygène (équation : CH₄ + 2 O₂ → CO₂ + 2 H₂O), transformation totale. Un élève annonce que 5,0 mol de dioxyde de carbone CO₂ se forment.',
-    reperes: [['Quantité de méthane', '5,0 mol'], ['Quantité de dioxygène', '4,0 mol'], ['Coefficient de CO₂ dans l’équation', '1']],
+    reperes: [['Pour 1 mol de CO₂ formée', '1 mol de CH₄ et 2 mol de O₂ consommées']],
+    estimation: { q: 'Peut-on former autant de dioxyde de carbone qu’il y a de méthane au départ (5,0 mol) ?', conclusion: 'Le dioxygène manque avant le méthane : on ne peut pas former 5,0 mol de CO₂, le résultat annoncé n’est pas plausible.', options: [
+      V('non : le dioxygène manque avant, il ne permet pas 5 recettes', 'Pour 5 mol de CO₂, il faudrait 2 × 5,0 = 10 mol de O₂ ; il n’y en a que 4,0.'),
+      F('oui : 1 mol de méthane donne 1 mol de CO₂', 'Cette proportion est exacte, mais elle suppose assez de dioxygène pour brûler tout le méthane.'),
+      F('oui : le dioxygène est presque en même quantité (4,0 mol)', 'Il faut 2 mol de dioxygène par mole de méthane : 4,0 mol de O₂ sont loin de suffire pour 5,0 mol de CH₄.'),
+    ] },
     ver: 'Le dioxygène permet frac(4,0|2) = 2,0 recettes (le méthane en permettrait 5,0) : il est limitant. On forme 1 × 2,0 = 2,0 mol de CO₂, pas 5,0 mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5671,7 +5681,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-reste-plausible', domaine: 'Réactif limitant (2GT)', niveau: 1, titre: 'Un état final à vérifier', plausible: true,
     enonce: 'On mélange 2,0 mol de méthane et 5,0 mol de dioxygène (CH₄ + 2 O₂ → CO₂ + 2 H₂O), transformation totale. Un élève annonce : « Il ne reste plus de méthane et il reste 1,0 mol de dioxygène. »',
-    reperes: [['Méthane', 'frac(2,0|1) = 2,0 recettes'], ['Dioxygène', 'frac(5,0|2) = 2,5 recettes'], ['Règle', 'reste = quantité de départ − coefficient × recettes']],
+    reperes: [['Combustion du méthane', '1 mol de CH₄ réagit avec 2 mol de O₂']],
+    estimation: { q: 'Avec 2,0 mol de méthane et 5,0 mol de dioxygène, quel réactif manque en premier ?', conclusion: 'Le méthane est épuisé et il reste du dioxygène : le résultat annoncé va dans le bon sens, il est plausible.', options: [
+      V('le méthane', '2,0 mol de méthane demandent 4,0 mol de dioxygène : il y en a 5,0, donc c’est le méthane qui manque en premier.'),
+      F('le dioxygène', 'Il y a 5,0 mol de dioxygène, plus que les 4,0 mol nécessaires pour 2,0 mol de méthane.'),
+      F('les deux en même temps', 'Ils seraient épuisés ensemble avec 4,0 mol de dioxygène seulement.'),
+    ] },
     ver: 'Le méthane permet 2,0 recettes, le dioxygène 2,5 : le méthane est limitant, il disparaît. Le dioxygène consommé vaut 2 × 2,0 = 4,0 mol : il reste 5,0 − 4,0 = 1,0 mol. Le résultat est plausible.',
     q2: 'Quelle justification est correcte ?',
     options: [
@@ -5681,7 +5696,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-energie-triple', domaine: 'Réactif limitant (2GT)', niveau: 2, titre: 'Triple quantité de méthane, triple énergie ?', plausible: true,
     enonce: 'Brûler 1,0 mol de méthane (avec beaucoup de dioxygène) libère une énergie E. Un élève affirme qu’en brûlant 3,0 mol de méthane, toujours avec beaucoup de dioxygène, on libère une énergie égale à 3E.',
-    reperes: [['Réactif limitant', 'le méthane (le dioxygène est en grand excès)'], ['Quantité de méthane', '1,0 mol puis 3,0 mol'], ['Règle', 'l’énergie libérée est proportionnelle à la quantité de réactif limitant']],
+    reperes: [['Combustion du méthane', 'elle libère de l’énergie : elle est exothermique']],
+    estimation: { q: 'On brûle trois fois plus de méthane, toujours avec beaucoup de dioxygène. Que prévoit-on pour l’énergie libérée ?', conclusion: 'Le méthane limite : trois fois plus de méthane donne trois fois plus de recettes, donc 3E est plausible.', options: [
+      V('environ trois fois plus grande', 'Trois fois plus de méthane, c’est trois fois plus de recettes réalisées.'),
+      F('la même', 'Le dioxygène en excès ne limite rien : l’énergie dépend de la quantité de méthane, qui a triplé.'),
+      F('environ neuf fois plus grande', 'L’énergie est proportionnelle à la quantité de réactif limitant : tripler donne ×3, pas ×9.'),
+    ] },
     ver: 'Trois fois plus de méthane (le réactif limitant) : trois fois plus de recettes, donc trois fois plus d’énergie. 3E est plausible.',
     q2: 'Quelle justification est correcte ?',
     options: [
@@ -5691,7 +5711,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-dba-reste', domaine: 'Réactif limitant (2GT)', niveau: 3, titre: 'Il reste du benzaldéhyde ?', plausible: false,
     enonce: 'On mélange 0,060 mol de benzaldéhyde et 0,040 mol d’acétone (équation : 2 C₇H₆O + C₃H₆O → C₁₇H₁₄O + 2 H₂O), transformation totale. Un élève annonce : « Il reste 0,020 mol de benzaldéhyde à la fin. »',
-    reperes: [['Benzaldéhyde (coefficient 2)', 'frac(0,060|2) = 0,030 recette'], ['Acétone (coefficient 1)', 'frac(0,040|1) = 0,040 recette'], ['Règle', 'le réactif limitant est entièrement consommé']],
+    reperes: [['Recette de la DBA', '2 molécules de benzaldéhyde pour 1 d’acétone']],
+    estimation: { q: 'Avec 0,060 mol de benzaldéhyde et 0,040 mol d’acétone, quel réactif manque en premier ?', conclusion: 'Le benzaldéhyde manque en premier : il est entièrement consommé et il n’en reste pas, l’annonce n’est pas plausible.', options: [
+      V('le benzaldéhyde', 'Il en faut deux fois plus que d’acétone : 0,060 mol permettent 0,030 recette, contre 0,040 pour l’acétone.'),
+      F('l’acétone, car il y en a le moins (0,040 mol)', 'On ne compare pas les quantités brutes : il faut tenir compte des coefficients 2 et 1.'),
+      F('les deux en même temps', 'Ils seraient épuisés ensemble avec 0,080 mol de benzaldéhyde pour 0,040 mol d’acétone.'),
+    ] },
     ver: 'Le benzaldéhyde permet le moins de recettes (0,030) : il est limitant, donc entièrement consommé : il n’en reste pas. C’est l’acétone qui est en excès : il en reste 0,040 − 0,030 = 0,010 mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
