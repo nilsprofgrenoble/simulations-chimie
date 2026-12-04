@@ -7485,48 +7485,54 @@ export const PREVOIR = [
       F('le récipient isolé empêche tout échange d’énergie', 'L’isolation limite les échanges avec l’extérieur, pas ceux entre la transformation et le milieu.'),
     ] } },
   // ───────────────────────────── Chromatographie sur couche mince (2GT, sim 197) : une tache, alignement, niveau de l’éluant, dépôt concentré, même hauteur, crayon
-  { id: 'ccm2gt-ana-une-tache', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'Une seule tache sur la plaque',
-    enonce: 'On fait la CCM de l’encre verte d’un feutre, avec un seul éluant. Après la migration, la plaque ne montre qu’une seule tache verte. Une élève affirme : « l’encre ne contient qu’un seul colorant, c’est sûr ».', q: 'Que penser de son affirmation ?', options: [
-      V('elle est trop sûre : probable, mais pas certain', 'Une seule tache : on ne voit qu’une espèce, donc un corps pur est probable. Mais deux espèces peuvent migrer à la même hauteur dans un éluant : on ne peut pas en être certain avec un seul éluant.'),
-      F('elle est juste : une seule tache prouve qu’il n’y a qu’une espèce', 'Une seule tache ne le prouve pas : deux espèces différentes peuvent monter exactement à la même hauteur et ne former qu’une tache.'),
-      F('elle est fausse : une encre verte est toujours un mélange', 'Rien n’interdit à une encre de ne contenir qu’un colorant. Ici, la plaque ne montre qu’une tache : un corps pur est même probable.'),
-      F('elle est fausse : une CCM réussie donne toujours deux taches', 'Une CCM réussie donne autant de taches que d’espèces visibles : une seule tache pour un corps pur est tout à fait normal.'),
-    ] },
-  { id: 'ccm2gt-ana-inconnue', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'Une tache qui n’est alignée avec aucune référence',
-    enonce: 'Un échantillon de colorant est déposé à côté de trois références : jaune, rouge et bleu. Après la migration avec le même éluant, le colorant donne deux taches : l’une à la hauteur de la référence jaune, l’autre entre les références rouge et bleue, alignée avec aucune d’elles.', q: 'Que peut-on dire de l’échantillon ?', options: [
-      V('il contient probablement du jaune et une espèce non référencée', 'La tache alignée avec le jaune est compatible avec ce colorant. L’autre tache n’est à la hauteur d’aucune référence : c’est une espèce qui n’est pas parmi les références déposées.'),
-      F('il contient le rouge et le bleu, car la tache est entre les deux', 'Une tache située entre deux références ne correspond à aucune des deux : il faut une tache à la même hauteur qu’une référence.'),
-      F('il ne contient que du jaune, car une seule tache est alignée', 'Il a deux taches : la deuxième n’est alignée avec aucune référence, mais elle existe et correspond à une espèce.'),
-      F('il contient du jaune, du rouge et du bleu', 'Seule la tache jaune est alignée avec une référence. Le rouge et le bleu n’ont pas de tache de l’échantillon à leur hauteur.'),
-    ] },
+  { id: 'ccm2gt-ana-inconnue', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'Une espèce qui n’a pas de référence',
+    enonce: 'Un colorant est un mélange de jaune et d’une espèce inconnue. On le dépose à côté de trois références, jaune, rouge et bleu, puis on lance la CCM avec un même éluant. Avec cet éluant, le jaune monte à 2,0 cm, le rouge à 3,5 cm, le bleu à 4,5 cm, et l’espèce inconnue à 4,0 cm.', q: 'Que prévoit-on pour le dépôt du colorant ?', options: [
+      V('deux taches, dont une seule alignée avec le jaune', 'La tache à 2,0 cm est alignée avec le jaune ; celle à 4,0 cm est entre le rouge et le bleu, à la hauteur d’aucune référence.'),
+      F('deux taches : l’une alignée avec le rouge, l’autre avec le bleu', 'La tache de l’espèce inconnue est à 4,0 cm, entre le rouge (3,5 cm) et le bleu (4,5 cm) : elle n’est alignée avec aucun des deux.'),
+      F('une seule tache, à la hauteur du jaune', 'L’espèce inconnue monte aussi : elle forme une seconde tache, même si on ne la connaît pas.'),
+      F('trois taches, alignées avec le jaune, le rouge et le bleu', 'Le colorant ne contient ni rouge ni bleu : aucune tache ne sera alignée avec ces deux références.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('chaque espèce monte à sa propre hauteur, même sans référence pour la comparer', 'Une espèce inconnue migre comme les autres : elle forme sa tache à une hauteur qui lui est propre.'),
+      F('une espèce sans référence reste sur la ligne de dépôt', 'Toutes les espèces solubles dans l’éluant montent : avoir ou non une référence ne change rien à la migration.'),
+      F('une tache se place toujours entre deux références', 'La position d’une tache dépend de l’espèce et de l’éluant, pas des références déposées à côté.'),
+    ] } },
   { id: 'ccm2gt-ana-niveau', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'Un éluant qui monte trop haut dans la cuve',
     enonce: 'Pour gagner du temps, un élève verse tant d’éluant dans la cuve que le niveau dépasse la ligne de dépôt de la plaque. Il referme la cuve et attend la fin de la migration.', q: 'Que va-t-il observer ?', options: [
       V('aucune tache : les dépôts se sont dissous dans la cuve', 'Les dépôts plongent dans l’éluant : ils se dissolvent dans la cuve au lieu de monter sur la plaque. Le niveau de l’éluant doit rester sous la ligne de dépôt.'),
       F('des taches bien plus nettes, car les dépôts sont mieux mouillés', 'C’est l’inverse : les dépôts ne doivent pas être recouverts, sinon ils passent dans l’éluant de la cuve.'),
       F('les mêmes taches, mais la migration est plus rapide', 'La vitesse n’est pas le problème : les dépôts, recouverts par l’éluant, quittent la plaque.'),
       F('des taches de couleurs différentes de celles attendues', 'Les espèces ne changent pas de couleur : elles sont simplement dissoutes dans la cuve, et la plaque reste vide.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les dépôts, recouverts par l’éluant, se dissolvent dans la cuve au lieu de monter', 'Le niveau d’éluant doit rester sous la ligne de dépôt : sinon les espèces passent dans le liquide de la cuve.'),
+      F('plus d’éluant rend les taches plus nettes', 'Au contraire : un dépôt recouvert ne monte pas sur la plaque, il part dans la cuve.'),
+      F('l’éluant monte trop vite et entraîne toutes les espèces au sommet', 'Ce n’est pas la vitesse qui compte : les espèces ne sont pas entraînées sur la plaque, elles se dissolvent dans la cuve.'),
+    ] } },
   { id: 'ccm2gt-ana-concentre', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'Un dépôt beaucoup trop concentré',
-    enonce: 'Pour bien voir les taches, un élève dépose une grosse goutte très concentrée de chaque échantillon. Après la migration, les taches sont grandes, étalées vers le bas, et deux voisines se touchent.', q: 'Quelle est la conséquence principale ?', options: [
-      V('les hauteurs ne se lisent plus bien et se comparent mal', 'Des taches étalées et qui se touchent n’ont plus de centre net : la lecture des hauteurs est imprécise et la comparaison avec les références devient peu fiable. Il faut diluer et déposer une très petite goutte.'),
-      F('les espèces sont mieux séparées, car il y en a davantage', 'Plus de produit n’améliore pas la séparation : il étale les taches, qui se mélangent.'),
-      F('les espèces se sont transformées en d’autres espèces', 'La CCM ne transforme pas les espèces : le trop-plein de produit étale seulement les taches.'),
-      F('la hauteur du front est modifiée, donc plus petite', 'Le front dépend de l’éluant et de la durée de migration, pas de la quantité déposée.'),
-    ] },
-  { id: 'ccm2gt-ana-suite', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'Même hauteur avec un seul éluant : et maintenant ?',
-    enonce: 'Un laboratoire compare un arôme de synthèse et un arôme extrait de la nature, sur la même plaque, avec un seul éluant. Les deux taches sont à la même hauteur, à 1\u00a0mm près.', q: 'Quelle est la meilleure suite pour confirmer l’identité ?', options: [
-      V('refaire la CCM avec un autre éluant, puis comparer', 'Deux espèces différentes peuvent migrer pareil dans un éluant : un second éluant peut les séparer. Des hauteurs encore identiques renforceraient la conclusion, sans la prouver absolument.'),
-      F('conclure que les arômes sont identiques, c’est prouvé', 'Des taches alignées avec un seul éluant sont compatibles avec la même espèce : cela ne le prouve pas.'),
-      F('recommencer exactement la même CCM pour vérifier', 'Avec le même éluant, on retrouvera les mêmes hauteurs : cela ne lève pas le doute. Il faut changer d’éluant.'),
-      F('mesurer la couleur des deux taches à l’œil nu', 'Les arômes sont incolores : leurs taches ne se voient pas à l’œil nu. Un autre éluant donne bien plus d’informations.'),
-    ] },
+    enonce: 'Pour bien voir les taches, un élève dépose une grosse goutte très concentrée de chaque échantillon, au lieu d’une toute petite goutte, puis lance la migration.', q: 'À la fin de la migration, que va-t-il observer ?', options: [
+      V('des taches larges et étalées', 'Trop de produit déposé s’étale en grande tache : les hauteurs se lisent mal et les taches voisines se mélangent.'),
+      F('des taches plus nettes et mieux séparées', 'Plus de produit n’améliore pas la séparation : il étale les taches, qui se mélangent.'),
+      F('des taches qui restent sur la ligne de dépôt', 'L’éluant entraîne bien les espèces : c’est l’excès de produit qui étale les taches, pas qui les bloque.'),
+      F('un front de l’éluant qui monte moins haut', 'Le front dépend de l’éluant et de la durée de migration, pas de la quantité déposée.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('trop de produit déposé forme une grosse tache, qui s’étale en montant', 'Une grosse goutte donne une grosse tache : on ne distingue plus bien les espèces.'),
+      F('plus on dépose de produit, plus les espèces se séparent', 'La séparation dépend de l’éluant et de la plaque, pas de la quantité déposée.'),
+      F('une grosse goutte transforme les espèces en d’autres espèces', 'La CCM ne transforme pas les espèces : elle les sépare seulement.'),
+    ] } },
   { id: 'ccm2gt-ana-crayon', domaine: 'Chromatographie sur couche mince (2GT)', titre: 'La ligne de dépôt au stylo',
     enonce: 'Un élève trace la ligne de dépôt avec un stylo à bille noir, au lieu d’un crayon à papier. Il dépose ses échantillons et lance la migration.', q: 'Que risque-t-il de se passer ?', options: [
       V('l’encre migre aussi et forme des taches parasites', 'L’encre est un mélange de colorants que l’éluant entraîne : elle monte sur la plaque et ajoute des taches qui se mêlent à celles de l’échantillon. Le graphite d’un crayon, lui, ne migre pas.'),
       F('rien : la ligne est seulement un repère, quel que soit le crayon', 'Un repère au stylo n’est pas neutre : son encre peut migrer avec l’éluant. On utilise un crayon à papier.'),
       F('les échantillons ne montent plus, car l’encre bloque l’éluant', 'L’éluant monte quand même ; ce qui pose problème, c’est que l’encre elle-même est entraînée.'),
       F('les taches des échantillons changent de couleur', 'Les espèces gardent leur couleur : ce sont des taches supplémentaires, venues de l’encre, qui apparaissent.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’encre est un mélange de colorants que l’éluant entraîne comme l’échantillon', 'L’éluant dissout l’encre et la fait monter : elle forme ses propres taches. Le graphite d’un crayon à papier ne migre pas.'),
+      F('l’encre ne se dissout pas dans l’éluant, donc ne bouge pas', 'L’encre contient des colorants solubles dans l’éluant : ils migrent.'),
+      F('une ligne noire est trop foncée pour qu’on voie les taches', 'La couleur de la ligne ne cache pas les taches : le problème est que l’encre elle-même migre et ajoute des taches.'),
+    ] } },
   // ───────────────────────────── Synthèse et reflux (2GT, sim 204) : réfrigérant retiré, eau par le haut, haut bouché, chauffer à froid ou à chaud, pierre ponce
   { id: 'syn2gt-ana-sans-refrigerant', domaine: 'Synthèse et reflux (2GT)', titre: 'Chauffer sans réfrigérant',
     enonce: 'Pour la synthèse de l’arôme de banane, un élève chauffe le mélange dans le ballon sans poser le réfrigérant, « pour aller plus vite ». Il allume le chauffage et le mélange se met à bouillir.', q: 'Que peut-on dire de ce montage ?', options: [

@@ -4799,7 +4799,7 @@ export const ENONCES = [
         V: tok(`${p.V} mL`, 'Volume d’éluant dans la cuve', p.V, 'mL'),
       };
       const raisons = { t: 'La durée de la migration ne dit rien sur les hauteurs déjà mesurées sur la plaque.', V: 'Le volume d’éluant ne change pas la comparaison des hauteurs ni le rapport frontal.', F: 'La distance du front ne sert pas à comparer deux hauteurs entre elles : il suffit de leur différence.', h1: 'La tache de synthèse ne sert pas pour le rapport frontal de la tache naturelle.' };
-      const debut = ['On compare par CCM un arôme de synthèse et un arôme extrait d’une gousse de vanille, sur la même plaque avec le même éluant (', T('V'), ' dans la cuve, migration de ', T('t'), '). Sous lampe UV, on mesure depuis la ligne de dépôt : la tache de synthèse est à ', T('h1'), ', la tache naturelle à ', T('h2'), ' et le front à ', T('F'), '. '];
+      const debut = ['On compare par CCM un arôme de synthèse et un arôme de vanille naturelle (même plaque, même éluant : ', T('V'), ', migration de ', T('t'), '). Sous lampe UV, depuis la ligne de dépôt : tache de synthèse à ', T('h1'), ', tache naturelle à ', T('h2'), ', front à ', T('F'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’écart de hauteur entre les deux taches ?'], utiles: ['h1', 'h2'], raisons,
         cherche: { bonne: 'L’écart de hauteur entre les deux taches (en mm)', faux: ['La durée de migration de chaque tache (en min)', 'Le rapport entre le volume d’éluant et la hauteur', 'La masse d’arôme déposée sur la plaque (en mg)'] },
         manque: null, solution: { txt: 'écart = |h₂ − h₁|, converti en mm (1\u00a0cm = 10\u00a0mm)', val: Math.round(Math.abs(p.h2 - p.h1) * 10), u: 'mm' } };
@@ -4822,7 +4822,7 @@ export const ENONCES = [
         V: tok(`${p.V} mL`, 'Volume d’éluant dans la cuve', p.V, 'mL'),
         b: tok('1,0\u00a0cm', 'Hauteur de la ligne de dépôt au-dessus du bas de la plaque', 1.0, 'cm'),
       };
-      const raisons = { t: 'La durée de la migration n’intervient pas : on compare des distances.', V: 'Le volume d’éluant ne change pas les distances lues sur la plaque.', b: 'Les distances sont déjà mesurées depuis la ligne de dépôt : sa hauteur par rapport au bas de la plaque n’intervient pas.', d: 'Cette distance a déjà servi à trouver le rapport frontal : pour la deuxième plaque, on utilise ce rapport.', F: 'Le front de la première plaque a déjà servi à trouver le rapport frontal : pour la deuxième plaque, on utilise celui de la deuxième.' };
+      const raisons = { t: 'La durée de la migration n’intervient pas : on compare des distances.', V: 'Le volume d’éluant ne change pas les distances lues sur la plaque.', b: 'Les distances sont déjà mesurées depuis la ligne de dépôt : sa hauteur par rapport au bas de la plaque n’intervient pas.' };
       const debut = ['On étudie un colorant de bonbon par CCM (', T('V'), ' d’éluant, migration de ', T('t'), ', ligne de dépôt à ', T('b'), ' du bas de la plaque). '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Sur une plaque, la tache du colorant est à ', T('d'), ' de la ligne de dépôt et le front à ', T('F'), ' de la même ligne. Quel est le rapport frontal Rf de la tache ?'], utiles: ['d', 'F'], raisons,
         cherche: { bonne: 'Le rapport frontal Rf de la tache (sans unité)', faux: ['La vitesse de migration de la tache (en cm/min)', 'La hauteur de la ligne de dépôt (en cm)', 'La différence entre les distances du front et de la tache (en cm)'] },
@@ -6054,4 +6054,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)']);
