@@ -1918,12 +1918,17 @@ export const PREVOIR = [
       F('plus petit : trop de B gêne la réaction avec A', 'Un excès de réactif ne diminue pas x_max : l’avancement maximal reste fixé par le réactif limitant.'),
     ] },
   { id: 'evo-equivalence-limitant', domaine: 'Titrage direct', titre: 'Avant l’équivalence : quel réactif est limitant ?',
-    enonce: 'On verse peu à peu une solution de thiosulfate (titrant) dans une solution de diiode I₂ (espèce titrée). La réaction est totale et rapide. On se place avant l’équivalence.', q: 'Le réactif limitant est…', options: [
+    enonce: 'On ajoute peu à peu une solution de thiosulfate (titrant) dans une solution de diiode I₂ (espèce titrée). La réaction est totale et rapide. On se place avant l’équivalence.', q: 'Le réactif limitant est…', options: [
       V('le titrant : consommé dès qu’il est versé, il reste du diiode', 'Avant l’équivalence, le thiosulfate versé est entièrement consommé : c’est lui qui limite. À l’équivalence, on change de réactif limitant.'),
       F('l’espèce titrée : le diiode a presque tout réagi à ce stade', 'Il reste du diiode : la solution en contient encore tant qu’on n’a pas versé assez de titrant. Le diiode ne devient limitant qu’après l’équivalence.'),
       F('aucun des deux : les deux sont consommés ensemble', 'Cela n’arrive qu’à l’équivalence, quand les réactifs ont été introduits dans les proportions de l’équation.'),
       F('les deux : la réaction étant totale, tout est consommé', 'Une réaction totale consomme entièrement le réactif limitant, pas l’autre : avant l’équivalence, il reste du diiode.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('avant l’équivalence, le diiode est en excès : le thiosulfate versé est consommé en totalité', 'Le titrant ajouté réagit entièrement avec le diiode encore présent : il s’épuise, c’est lui qui limite la réaction.'),
+      F('le diiode a presque tout réagi, donc c’est lui qui limite', 'Il reste du diiode : il ne disparaît entièrement qu’à l’équivalence. Avant, il est en excès.'),
+      F('la réaction étant totale, il n’y a pas de réactif limitant', 'Une réaction totale s’arrête quand le réactif limitant est épuisé : il y en a toujours un, c’est lui qu’on identifie.'),
+    ] } },
   { id: 'mvt-duree-double', domaine: 'Mouvement et vitesse', titre: 'Distance doublée à vitesse constante',
     enonce: 'Un cycliste roule à vitesse constante. Il décide de parcourir une distance deux fois plus grande.', q: 'La durée du trajet est…', options: [
       V('doublée', 'Δt = frac(d|v) : à vitesse constante, la durée est proportionnelle à la distance. Deux fois plus loin, c’est deux fois plus long.'),
@@ -4738,21 +4743,36 @@ export const PREVOIR = [
       F('le dichlorométhane est en haut, car c’est un solvant organique', 'La position dépend de la densité, pas de la nature organique du solvant.'),
       F('on obtient une seule phase, car les deux liquides se mélangent', 'Le dichlorométhane est non miscible avec l’eau : il y a deux phases.'),
       F('l’eau est toujours en bas, quel que soit l’autre liquide', 'L’eau est en bas seulement si l’autre liquide est moins dense qu’elle.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('deux liquides non miscibles se superposent : le plus dense se place en bas', 'Le dichlorométhane (d = 1,33) est plus dense que l’eau (d = 1,00) : il descend sous l’eau.'),
+      F('un solvant organique est toujours moins dense que l’eau et flotte dessus', 'Être organique ne fixe pas la densité : le dichlorométhane, plus dense que l’eau, coule sous elle.'),
+      F('l’eau est toujours la phase du bas, car c’est le liquide le plus courant', 'L’eau n’est en bas que si l’autre liquide est moins dense qu’elle : la position dépend uniquement des densités.'),
+    ] } },
   { id: 'ext-solvant', domaine: 'Extraction liquide-liquide', titre: 'Choisir le solvant extracteur',
     enonce: 'On veut extraire le diiode d’une solution aqueuse. Le diiode est très soluble dans le cyclohexane (d = 0,78, non miscible avec l’eau) et dans l’éthanol (miscible avec l’eau).', q: 'Quel solvant utiliser et où se trouvera le diiode après décantation ?', options: [
       V('le cyclohexane : le diiode sera dans la phase supérieure', 'Le solvant est non miscible et dissout bien le diiode ; moins dense que l’eau, il est au-dessus.'),
       F('l’éthanol : le diiode y est très soluble', 'L’éthanol est miscible avec l’eau : il n’y a pas deux phases à séparer.'),
       F('le cyclohexane : le diiode sera dans la phase inférieure', 'Le cyclohexane (d = 0,78) est moins dense que l’eau : il est au-dessus.'),
       F('aucun : le diiode ne peut pas être extrait', 'Le cyclohexane convient : non miscible et bon solvant du diiode.'),
-    ] },
-  { id: 'ext-gestes', domaine: 'Extraction liquide-liquide', titre: 'Soutirer la bonne phase',
-    enonce: 'Après décantation du mélange eau (d = 1,00) et dichlorométhane (d = 1,33) contenant le diiode, on veut recueillir la phase organique.', q: 'Que faire ?', options: [
-      V('retirer le bouchon puis ouvrir le robinet pour soutirer la phase du bas', 'Le dichlorométhane est en bas ; sans retirer le bouchon, l’écoulement est mauvais.'),
-      F('ouvrir le robinet avec le bouchon en place pour soutirer la phase du haut', 'La phase du haut ne sort pas en premier par le robinet, et il faut retirer le bouchon.'),
-      F('verser la phase organique par le haut de l’ampoule', 'La phase organique est en bas : on la soutire par le robinet.'),
-      F('agiter encore une minute sans jamais dégazer l’ampoule', 'Il faut dégazer régulièrement pour éviter la surpression.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le solvant extracteur doit être non miscible avec l’eau et très bon solvant du diiode ; sa densité fixe sa position', 'Le cyclohexane remplit les deux conditions ; sa densité (0,78) inférieure à celle de l’eau le place au-dessus.'),
+      F('le meilleur solvant est celui qui dissout le plus le diiode, même s’il se mélange à l’eau', 'Un solvant miscible avec l’eau ne forme pas de phase à part : on ne peut pas séparer le diiode de l’eau.'),
+      F('le solvant extracteur se place toujours sous la solution aqueuse', 'Sa position dépend de sa densité : le cyclohexane, moins dense que l’eau, se place au-dessus.'),
+    ] } },
+  { id: 'ext-gestes', domaine: 'Extraction liquide-liquide', titre: 'Soutirer sans retirer le bouchon',
+    enonce: 'Après décantation du mélange eau (d = 1,00) et dichlorométhane (d = 1,33) contenant le diiode, un élève veut recueillir la phase organique. Il ouvre le robinet de l’ampoule sans avoir retiré le bouchon du haut.', q: 'Que prévoit-on pour l’écoulement du liquide ?', options: [
+      V('il devient lent, saccadé, voire s’arrête : l’air ne peut pas entrer par le haut', 'Le liquide qui sort doit être remplacé par de l’air. Bouchon en place, l’air ne rentre pas et la pression baisse dans l’ampoule : l’écoulement se bloque.'),
+      F('il est plus rapide, car le bouchon pousse le liquide vers le robinet', 'Un bouchon ne pousse pas le liquide : fermé, il empêche au contraire l’air d’entrer et ralentit l’écoulement.'),
+      F('il n’est pas modifié : le bouchon ne joue aucun rôle dans l’écoulement', 'Le bouchon ferme l’ampoule : l’air ne peut plus remplacer le liquide qui s’écoule, ce qui ralentit ou arrête l’écoulement.'),
+      F('c’est la phase du haut qui sort d’abord, car le bouchon la maintient en place', 'La phase du bas, la plus dense, sort la première par le robinet. Le bouchon ne change pas l’ordre des phases.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le liquide qui s’écoule doit être remplacé par de l’air entrant par le haut de l’ampoule', 'Sans entrée d’air, la pression dans l’ampoule diminue à mesure que le liquide sort : il ne coule plus.'),
+      F('le bouchon augmente la pression et pousse le liquide hors de l’ampoule', 'Le bouchon ne crée pas de pression : il empêche l’air d’entrer, d’où une pression plus basse dans l’ampoule.'),
+      F('la vitesse d’écoulement ne dépend que de la densité du liquide soutiré', 'La densité fixe la phase du bas, pas la vitesse : l’écoulement dépend aussi de l’air qui peut entrer.'),
+    ] } },
   { id: 'dop-sens', domaine: 'Ondes', titre: 'Un chariot qui s’éloigne',
     enonce: 'Sur un rail de laboratoire, un chariot porte un émetteur ultrasonore de fréquence 40 000 Hz. Un récepteur est fixé à une extrémité du rail. On éloigne le chariot du récepteur à vitesse constante et on trace le spectre du signal reçu.', q: 'Le pic du spectre se trouve…', options: [
       V('à une fréquence inférieure à 40 000 Hz, car les fronts d’onde arrivent plus espacés', 'Quand l’émetteur s’éloigne, les fronts d’onde arrivent plus espacés : la longueur d’onde reçue est plus grande et la fréquence reçue plus petite que f_e.'),

@@ -2065,7 +2065,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ext-val-densite', domaine: 'Extraction liquide-liquide', niveau: 2, titre: 'Densité d’un solvant', plausible: false,
     enonce: 'Un élève pèse 20,0 mL de cyclohexane : 15,6 g. Il calcule d = frac(20,0|15,6) = 1,28 et conclut que le cyclohexane est en dessous de l’eau.',
-    reperes: [['Cyclohexane', 'liquide léger, il flotte sur l’eau'], ['Densité', 'd = frac(ρ|ρ)(eau), ρ = frac(m|V)'], ['ρ(eau)', '1,00 g/mL']],
+    reperes: [['Dichlorométhane', 'densité de 1,33 : il coule dans l’eau'], ['Huile de cuisine', 'densité d’environ 0,92 : elle flotte sur l’eau']],
+    estimation: { q: 'Un volume de 20,0 mL d’eau pèse 20,0 g. Pour 20,0 mL de cyclohexane qui pèsent 15,6 g, quelle densité attend-on, à peu près ?', aide: 'Comparez les 15,6 g du cyclohexane aux 20,0 g de la même quantité d’eau.', conclusion: 'Le cyclohexane pèse moins que l’eau pour le même volume : sa densité est inférieure à 1, de l’ordre de 0,8. La valeur annoncée (1,28) n’est pas plausible.', options: [
+      V('inférieure à 1, de l’ordre de 0,8', 'Le même volume pèse moins que l’eau (15,6 g contre 20,0 g) : le cyclohexane est moins dense et flotte sur l’eau.'),
+      F('supérieure à 1, de l’ordre de 1,3', 'Cela voudrait dire que 20,0 mL pèsent plus de 20,0 g, ce qui n’est pas le cas ici (15,6 g).'),
+      F('de l’ordre de 15,6, soit la valeur de la masse', 'La densité est un rapport entre deux masses volumiques : ce n’est pas la masse mesurée.'),
+    ] },
     ver: 'Le cyclohexane flotte sur l’eau : sa densité est inférieure à 1. L’élève a divisé V par m. Il faut ρ = frac(m|V) = frac(15,6|20,0) = 0,78 g/mL, donc d = 0,78.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [

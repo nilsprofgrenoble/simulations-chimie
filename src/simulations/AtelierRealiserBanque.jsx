@@ -8311,7 +8311,7 @@ function genTitrageDirect() {
     pieges: [[cA * 253.8, 'C’est la masse dans 1 L : prenez 100 mL.'], [cA * 0.1, 'C’est la quantité de matière : multipliez par M pour obtenir la masse.']],
     expl: <>m = c<sub>A</sub> × V × M = {nb(cA, 3)} × 0,100 × 253,8 = <b>{avecU(m, 'g', 3)}</b>.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'Titrage direct du diiode du Lugol par le thiosulfate : quantité versée, concentration, masse.', questions: [q1, q2, q3],
+  return { intro: 'Vous dosez le diiode d’une solution de Lugol avec une solution de thiosulfate de concentration connue. À l’équivalence, vous calculez la quantité de thiosulfate versée, puis la concentration en diiode et la masse de diiode dans la solution.', questions: [q1, q2, q3],
     retenir: ['À l’équivalence, les réactifs sont dans les proportions de l’équation : n(I₂)/1 = n(S₂O₃²⁻)/2.', 'n = c × V, avec V en litres.', 'La concentration cherchée se déduit de n(I₂) et du volume dosé V_A.'] };
 }
 
