@@ -9489,26 +9489,41 @@ export const PREVOIR = [
     ] },
   // ───────────────────────────── Écoulement d'un fluide (TG, sim 214) : prévoir l'effet d'un rétrécissement, d'un col plus étroit, de la masse volumique
   { id: 'ber-ana-section', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un tuyau d’eau qui se rétrécit',
-    ...presenter({ schema: { type: 'venturi', rapport: 0.5, simple: true }, contexte: 'Un tuyau d’eau se raccorde à un tuyau horizontal plus étroit. L’écoulement est permanent et l’eau est supposée sans viscosité.', liste: [['Diamètre du premier tuyau', '30 mm'], ['Diamètre du second tuyau', '15 mm']] }), q: 'Comment se comparent la vitesse et la pression de l’eau dans le tuyau de 15 mm, par rapport au tuyau de 30 mm ?', options: [
+    ...presenter({ schema: { type: 'venturi', rapport: 0.5, simple: true }, contexte: 'Un tuyau d’eau se raccorde à un tuyau horizontal de diamètre divisé par 2. L’écoulement est permanent et l’eau est supposée sans viscosité.', liste: [['Diamètre du premier tuyau', '30 mm'], ['Diamètre du second tuyau', '15 mm']] }), q: 'Comment se comparent la vitesse et la pression de l’eau dans le tuyau de 15 mm, par rapport au tuyau de 30 mm ?', options: [
       V('vitesse 4 fois plus grande, pression plus faible', 'Le diamètre est divisé par 2, donc la section par 4 : S × v est constant, la vitesse est multipliée par 4. En conduite horizontale, P + ½ρv² est constant : la pression est plus faible là où la vitesse est plus grande.'),
       F('vitesse 2 fois plus grande, pression plus faible', 'La vitesse varie comme l’inverse de la section, et la section comme le carré du diamètre : diamètre divisé par 2, vitesse multipliée par 4. Le sens de variation de la pression est correct.'),
       F('vitesse 4 fois plus grande, pression plus forte', 'La vitesse est bien multipliée par 4, mais la relation de Bernoulli en conduite horizontale relie une vitesse plus grande à une pression plus petite : P + ½ρv² reste constant.'),
       F('vitesse et pression inchangées, le débit étant conservé', 'C’est le débit Q = S × v qui est conservé, pas la vitesse : la section diminue, donc la vitesse augmente, et la pression change avec elle d’après la relation de Bernoulli.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la section varie comme le diamètre : diamètre divisé par 2, vitesse multipliée par 2', 'La section est proportionnelle au carré du diamètre : diviser le diamètre par 2 divise la section par 4.'),
+      V('le débit se conserve et la section est divisée par 4 : v est multipliée par 4 ; Bernoulli associe alors une pression plus faible', 'Q = S × v est conservé ; en conduite horizontale, P + ½ρv² est constant : là où v augmente, P diminue.'),
+      F('plus l’eau va vite, plus elle pousse fort sur les parois : la pression augmente', 'La relation de Bernoulli indique le contraire : l’énergie cinétique de l’eau gagnée par l’accélération est prise sur la pression.'),
+    ] } },
   { id: 'ber-ana-venturi', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un col plus étroit dans un tube de Venturi',
     ...presenter({ contexte: 'Dans un tube de Venturi horizontal, des tubes manométriques ouverts à l’air libre sont placés en A (entrée) et en B (col). On remplace le col par un col plus étroit, sans changer le débit ni la pression à l’entrée.', liste: [['Diamètre du col initial', '12 mm'], ['Diamètre du nouveau col', '8 mm']] }), q: 'Que deviennent la colonne en B et l’écart Δh entre les colonnes A et B ?', options: [
       V('la colonne en B baisse et Δh augmente', 'Un col plus étroit augmente la vitesse au col : la pression y est plus petite d’après la relation de Bernoulli, donc la colonne baisse. P_A − P_B = ρ g Δh augmente, alors que la colonne en A ne change pas.'),
       F('la colonne en B monte et Δh diminue', 'C’est le contraire : un col plus étroit accélère l’eau, donc la pression au col diminue encore et la colonne baisse. Δh augmente.'),
       F('la colonne en B et Δh ne changent pas, le débit étant le même', 'Le débit est le même, mais la vitesse au col change, car la section change : v_B = frac(Q|S_B) augmente, donc la pression au col diminue.'),
       F('la colonne en B baisse et Δh diminue', 'La colonne en B baisse bien, mais elle s’éloigne alors de celle de A, qui ne change pas : l’écart Δh augmente.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('un col plus étroit freine l’eau : la vitesse y est plus petite', 'Le débit se conserve : si la section diminue, la vitesse augmente.'),
+      F('le débit est le même, donc rien ne change au niveau du col', 'Le débit est le même, mais la vitesse au col dépend de la section : elle change, et la pression avec elle.'),
+      V('au col plus étroit, v augmente et, d’après Bernoulli, P diminue davantage : la colonne en B baisse', 'v_B = frac(Q|S_B) augmente ; la pression en A ne change pas, donc l’écart Δh augmente.'),
+    ] } },
   { id: 'ber-ana-torricelli', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Eau ou huile dans un réservoir',
-    ...presenter({ contexte: 'Deux grands réservoirs ouverts à l’air libre se vident par des petits orifices identiques, percés à la même profondeur sous la surface libre. L’un contient de l’eau, l’autre de l’huile. On applique la relation de Bernoulli (fluide sans viscosité).', liste: [['Profondeur des orifices', 'h = 1,0 m'], ['Masse volumique de l’eau', 'ρ = 1 000 kg·m⁻³'], ['Masse volumique de l’huile', 'ρ = 900 kg·m⁻³']] }), q: 'Comment se comparent les vitesses de sortie ?', options: [
-      V('elles sont égales pour l’eau et pour l’huile', 'Dans ρ g h = ½ρ v², la masse volumique ρ se simplifie : v = racine de (2 g h) ne dépend que de g et de h. Un liquide plus dense n’a pas une vitesse de sortie plus grande.'),
+    ...presenter({ contexte: 'Deux grands réservoirs ouverts se vident par des petits orifices identiques, à 1,0 m sous la surface libre : l’un contient de l’eau (1 000 kg·m⁻³), l’autre de l’huile, moins dense (900 kg·m⁻³). On applique la relation de Bernoulli (fluide sans viscosité).' }), q: 'Comment se comparent les vitesses de sortie ?', options: [
+      V('elles sont égales pour l’eau et pour l’huile', 'Dans ρ g h = ½ρ v², la masse volumique ρ se simplifie : v = √(2 g h) ne dépend que de g et de h. Un liquide plus dense n’a pas une vitesse de sortie plus grande.'),
       F('elle est plus grande pour l’huile, moins dense', 'ρ apparaît des deux côtés de ρ g h = ½ρ v² et se simplifie : la vitesse de sortie ne dépend pas de la masse volumique.'),
       F('elle est plus grande pour l’eau, plus dense', 'Le liquide plus dense a une pression de pesanteur ρ g h plus grande, mais aussi une pression cinétique ½ρ v² plus grande pour la même vitesse : ρ se simplifie.'),
-      F('on ne peut pas comparer sans le diamètre des orifices', 'La vitesse de sortie ne dépend pas du diamètre de l’orifice tant que la surface libre descend lentement (grand réservoir) : elle vaut racine de (2 g h).'),
-    ] },
+      F('on ne peut pas comparer sans le diamètre des orifices', 'La vitesse de sortie ne dépend pas du diamètre de l’orifice tant que la surface libre descend lentement (grand réservoir) : elle vaut √(2 g h).'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('un liquide plus dense est poussé plus fort par son poids : il sort plus vite', 'Le poids du liquide augmente avec ρ, mais l’énergie cinétique à fournir aussi : les deux effets se compensent.'),
+      F('un liquide moins dense coule plus facilement : il sort plus vite', 'La facilité d’écoulement tient à la viscosité, négligée ici : la masse volumique n’intervient pas dans la vitesse de sortie.'),
+      V('ρ se simplifie dans ρ g h = ½ρ v² : v = √(2 g h) ne dépend pas du liquide', 'La pression due à la hauteur de liquide et l’énergie cinétique par unité de volume sont toutes deux proportionnelles à ρ.'),
+    ] } },
   { id: 'ber-ana-debit', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Débit et vitesse dans une conduite qui s’élargit',
     ...presenter({ contexte: 'De l’eau, fluide supposé incompressible, s’écoule en régime permanent dans une conduite dont la section est trois fois plus grande en B qu’en A.' }),
     q: 'Comment se comparent le débit volumique et la vitesse de l’eau en B, par rapport à A ?', options: [
@@ -9516,54 +9531,76 @@ export const PREVOIR = [
       F('même débit ; vitesse 3 fois plus grande en B', 'Le débit est bien conservé, mais Q = S × v impose une vitesse plus petite là où la section est plus grande.'),
       F('débit 3 fois plus grand en B ; même vitesse', 'Le débit n’augmente pas : l’eau qui entre en A est la même que celle qui sort en B (fluide incompressible, régime permanent).'),
       F('débit 3 fois plus petit en B ; vitesse inchangée', 'Un débit plus petit en B signifierait que l’eau s’accumule dans la conduite : impossible en régime permanent.'),
-    ] },
-  { id: 'ber-ana-conditions', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Quand peut-on appliquer la relation de Bernoulli ?',
-    ...presenter({ contexte: 'La relation de Bernoulli relie la pression, la vitesse et l’altitude en deux points d’un écoulement. Elle suppose un fluide incompressible, un écoulement permanent et une viscosité négligeable.' }),
-    q: 'Dans laquelle de ces situations peut-on l’appliquer ?', options: [
-      V('de l’eau en régime permanent, dans un tuyau court, viscosité négligeable', 'Les trois hypothèses sont satisfaites : eau (incompressible), régime permanent, tuyau court donc peu de pertes d’énergie par viscosité.'),
-      F('de l’eau dont le débit varie fortement juste après l’ouverture d’un robinet', 'L’écoulement n’est pas permanent : la vitesse varie dans le temps en chaque point, la relation ne s’applique pas.'),
-      F('de l’huile très visqueuse qui s’écoule lentement dans un très long tuyau', 'La viscosité n’est pas négligeable : des pertes d’énergie se produisent le long du tuyau, la relation ne s’applique pas.'),
-      F('de l’air comprimé qui sort d’une tuyère à grande vitesse', 'L’air est fortement comprimé : sa masse volumique varie, le fluide ne peut pas être considéré comme incompressible.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('l’eau s’étale dans la section plus large : le débit augmente', 'Un fluide incompressible en régime permanent ne peut ni s’accumuler ni apparaître : le débit se conserve.'),
+      V('fluide incompressible en régime permanent : tout ce qui entre sort, Q = S × v est conservé', 'Si S triple, v est divisée par 3 pour que le débit soit le même.'),
+      F('la vitesse est une propriété de l’eau : elle ne change pas quand la section change', 'La vitesse dépend de la section traversée : c’est le débit qui est conservé, pas la vitesse.'),
+    ] } },
   { id: 'ber-ana-venturi-debit', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'On double le débit dans un tube de Venturi',
     ...presenter({ contexte: 'Dans un tube de Venturi horizontal, des tubes manométriques ouverts sont placés en A (entrée) et en B (col, plus étroit). On double le débit de l’eau, sans changer le tube. On s’intéresse à l’écart Δh entre les colonnes en A et en B.' }),
     q: 'Par quel facteur l’écart Δh est-il multiplié ?', options: [
       V('par 4 : Δh varie comme le carré du débit', 'P_A − P_B = frac(1|2) ρ (v_B² − v_A²) = ρ g Δh. Les vitesses sont proportionnelles au débit : doubler le débit multiplie v² par 4, donc Δh par 4.'),
       F('par 2 : Δh est proportionnel au débit', 'Les vitesses sont proportionnelles au débit, mais la différence de pression fait intervenir leurs carrés : Δh varie comme le carré du débit.'),
-      F('par racine de 2 : Δh varie comme la racine du débit', 'La racine carrée apparaît quand on cherche une vitesse à partir d’une différence de pression, pas l’inverse : ici Δh varie comme v².'),
+      F('par √2 : Δh varie comme √(débit)', 'Le symbole √ apparaît quand on cherche une vitesse à partir d’une différence de pression, pas l’inverse : ici Δh varie comme v².'),
       F('par 1 : Δh ne change pas puisque le tube est le même', 'Le tube est le même, mais les vitesses ne le sont plus : la différence de pression dépend de la vitesse.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la vitesse double, donc Δh double aussi', 'Δh est lié à la différence des pressions cinétiques, qui font intervenir les vitesses au carré, pas les vitesses.'),
+      V('P_A − P_B = ½ρ(v_B² − v_A²) : les vitesses doublent, leurs carrés sont multipliés par 4', 'Δh = frac(P_A − P_B|ρ g) varie comme v², donc comme le carré du débit.'),
+      F('Δh dépend de la forme du tube, pas du débit', 'La forme du tube fixe le rapport des vitesses, mais la valeur de Δh dépend aussi du débit : les vitesses changent avec lui.'),
+    ] } },
   { id: 'ber-ana-torricelli-profondeur', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un orifice quatre fois plus bas',
-    ...presenter({ contexte: 'Un grand réservoir d’eau ouvert à l’air libre est percé de deux petits orifices identiques : le premier à la profondeur h sous la surface libre, le second à la profondeur 4h. On applique la relation de Bernoulli (fluide sans viscosité).' }),
+    ...presenter({ contexte: 'Un grand réservoir d’eau ouvert à l’air libre est percé de deux petits orifices identiques : le premier à la profondeur h sous la surface libre, le second à une profondeur quatre fois plus grande (4h). On applique la relation de Bernoulli (fluide sans viscosité).' }),
     q: 'Comment se comparent les vitesses de sortie de l’eau par les deux orifices ?', options: [
-      V('la vitesse est 2 fois plus grande par l’orifice le plus bas', 'v = racine de (2 g h) : multiplier la profondeur par 4 multiplie la vitesse par racine de 4 = 2.'),
-      F('la vitesse est 4 fois plus grande par l’orifice le plus bas', 'v n’est pas proportionnelle à h mais à sa racine carrée : quatre fois plus profond donne une vitesse deux fois plus grande.'),
+      V('la vitesse est 2 fois plus grande par l’orifice le plus bas', 'v = √(2 g h) : multiplier la profondeur par 4 multiplie la vitesse par √4 = 2.'),
+      F('la vitesse est 4 fois plus grande par l’orifice le plus bas', 'v n’est pas proportionnelle à h mais à √h : quatre fois plus profond donne une vitesse deux fois plus grande.'),
       F('la vitesse est 16 fois plus grande par l’orifice le plus bas', 'v n’est pas proportionnelle à h² : c’est v² qui est proportionnelle à h.'),
       F('les vitesses sont identiques puisque c’est la même eau', 'La vitesse de sortie dépend de la profondeur : la pression due à l’eau au-dessus de l’orifice est plus grande plus bas.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('v est proportionnelle à h : quatre fois plus profond, quatre fois plus vite', 'La relation v² = 2 g h montre que c’est v² qui est proportionnelle à h, non v.'),
+      F('v est proportionnelle à h² : quatre fois plus profond, seize fois plus vite', 'Ce serait l’inverse : h est proportionnelle à v², et non v à h².'),
+      V('v = √(2 g h) : v varie comme √h', 'Pour h multipliée par 4, √4 = 2 : v est multipliée par 2.'),
+    ] } },
 
   // ───────────────────────────── Poussée d'Archimède (TG, sim 213) : prévoir sans calculer
   { id: 'arc-ana-masse', domaine: 'Poussée d’Archimède : origine, expression et flottaison', titre: 'Deux cubes de même volume, deux matériaux',
-    enonce: 'Deux cubes de même volume, l’un en aluminium, l’autre en acier (plus dense), sont plongés entièrement dans l’eau douce et suspendus chacun à un dynamomètre. Dans l’air, le dynamomètre de l’acier indique davantage.', q: 'Comment se comparent les poussées d’Archimède exercées sur les deux cubes et les indications des dynamomètres dans l’eau ?', options: [
+    enonce: 'Deux cubes de même volume, l’un en aluminium, l’autre en acier (près de trois fois plus lourd), sont plongés entièrement dans l’eau douce et suspendus chacun à un dynamomètre. Dans l’air, le dynamomètre de l’acier indique davantage.', q: 'Comment se comparent les poussées d’Archimède exercées sur les deux cubes et les indications des dynamomètres dans l’eau ?', options: [
       V('poussées égales ; indication plus grande pour l’acier', 'La poussée vaut ρ_fluide × V_immergé × g : même fluide, même volume immergé, donc même poussée. Le poids de l’acier est plus grand, donc F = P − Π aussi.'),
       F('poussée plus grande pour l’acier ; indication plus grande', 'La poussée ne dépend ni de la masse ni de la nature du solide, seulement du fluide et du volume immergé : elle est la même pour les deux cubes.'),
       F('poussées égales ; indications égales dans l’eau', 'Les poussées sont égales, mais pas les poids : F = P − Π reste plus grande pour le cube le plus lourd, l’acier.'),
       F('poussée plus petite pour l’acier ; indication plus petite', 'Rien dans l’expression de la poussée ne fait intervenir la nature du solide : les poussées sont égales, et l’indication de l’acier reste la plus grande puisque son poids est plus grand.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le solide le plus dense est plus fortement poussé par le fluide', 'La poussée dépend du fluide et du volume immergé, pas de la matière du solide.'),
+      F('les deux cubes ont le même volume, donc le même poids', 'Même volume ne veut pas dire même masse : l’acier est plus dense que l’aluminium, son poids est plus grand.'),
+      V('Π = ρ_fluide × V_immergé × g ne dépend pas de la matière du solide ; le poids, lui, en dépend', 'Même fluide et même volume donnent la même poussée ; l’indication F = P − Π reste plus grande pour le cube le plus lourd.'),
+    ] } },
   { id: 'arc-ana-fluide', domaine: 'Poussée d’Archimède : origine, expression et flottaison', titre: 'Un flotteur passe de l’eau douce à l’eau de mer',
-    enonce: 'Un cube de bois flotte, immobile, dans de l’eau douce. On le transfère dans de l’eau de mer, un peu plus dense, où il flotte aussi, immobile.', q: 'Comment évoluent son volume immergé et la poussée d’Archimède qui s’exerce sur lui ?', options: [
+    enonce: 'Un cube de bois flotte, immobile, dans de l’eau douce. On remplace l’eau douce par de l’eau de mer, un peu plus dense : le cube y flotte aussi, immobile.', q: 'Comment évoluent son volume immergé et la poussée d’Archimède qui s’exerce sur lui ?', options: [
       V('volume immergé plus petit ; poussée inchangée', 'À l’équilibre, la poussée est égale au poids du cube, qui ne change pas. Comme Π = ρ_fluide × V_immergé × g et que ρ_fluide augmente, V_immergé diminue pour que Π reste la même.'),
       F('volume immergé identique ; poussée plus grande', 'Si le volume immergé ne changeait pas, la poussée augmenterait avec ρ_fluide et dépasserait le poids : le cube remonterait jusqu’à un nouvel équilibre, avec un volume immergé plus petit.'),
       F('volume immergé plus petit ; poussée plus petite', 'Si la poussée devenait plus petite que le poids, le cube coulerait un peu : à l’équilibre, la poussée reste égale au poids.'),
       F('volume immergé accru ; poussée inchangée', 'La poussée est inchangée (égale au poids), mais le fluide plus dense « porte » mieux : pour la même poussée, il faut un volume immergé plus petit, pas plus grand.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('un fluide plus dense pousse plus fort : la poussée augmente', 'À l’équilibre, la poussée reste égale au poids : le cube ajuste son volume immergé pour la conserver.'),
+      V('à l’équilibre Π = P reste inchangée ; ρ_fluide augmente, donc V_immergé diminue', 'Π = ρ_fluide × V_immergé × g ne change pas : si ρ_fluide augmente, V_immergé diminue.'),
+      F('le volume immergé est fixé par la forme du cube, pas par le fluide', 'Le volume immergé est déterminé par l’équilibre entre le poids et la poussée : il dépend de la masse volumique du fluide.'),
+    ] } },
   { id: 'arc-ana-profondeur', domaine: 'Poussée d’Archimède : origine, expression et flottaison', titre: 'Un cube immergé que l’on descend plus profond',
     enonce: 'Un cube, totalement immergé dans de l’eau douce (fluide au repos, incompressible), est retenu par un fil. On le descend plus profondément, sans le tourner. Les forces pressantes sur ses faces augmentent avec la profondeur.', q: 'Comment évolue la poussée d’Archimède exercée sur le cube ?', options: [
       V('elle reste inchangée', 'Π = ρ_fluide × V_immergé × g : ni ρ_fluide ni V_immergé ne changent. Toutes les forces pressantes augmentent, mais la différence entre la face du bas et la face du haut reste égale à ρ g × (hauteur du cube) × (aire), donc la résultante est inchangée.'),
       F('elle augmente avec la profondeur', 'Les forces pressantes augmentent sur chaque face, mais c’est leur différence entre le bas et le haut qui donne la poussée, et elle ne dépend pas de la profondeur du cube.'),
       F('elle diminue avec la profondeur', 'Rien dans l’expression de la poussée n’en fait diminuer la valeur : ρ_fluide, V_immergé et g sont inchangés.'),
       F('elle devient nulle', 'La poussée ne s’annule que si le fluide n’est plus en contact avec la face du bas du solide ; ici le cube reste entouré d’eau, donc la poussée est inchangée.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les forces pressantes augmentent avec la profondeur, donc la poussée aussi', 'Les forces sur les deux faces augmentent toutes les deux : c’est leur différence qui compte, et elle ne dépend pas de la profondeur.'),
+      F('la poussée diminue car le cube est plus loin de la surface libre', 'La poussée ne dépend pas de la distance à la surface libre : le fluide est incompressible, sa masse volumique est la même partout.'),
+      V('la poussée vient de la différence entre les forces sur la face du bas et sur celle du haut : elle ne dépend pas de la profondeur', 'Cette différence vaut ρ g × (hauteur du cube) × (aire d’une face), la même à toute profondeur.'),
+    ] } },
   // ── Lot 2 (1G) : exercices ajoutés pour couvrir les capacités sans exercice (interactions, fluide au repos, énergie électrique, mouvement, énergie mécanique) ──
   { id: 'ch-influence-papier', domaine: 'Interactions et champs', titre: 'Un bâton frotté attire du papier neutre',
     enonce: 'On frotte une règle en plastique avec un chiffon, puis on la rapproche, sans la toucher, de petits morceaux de papier électriquement neutres posés sur la table.', q: 'Que se passe-t-il pour les morceaux de papier ?', options: [
@@ -9754,21 +9791,31 @@ export const PREVOIR = [
         F('le frottement est perpendiculaire au déplacement, donc son travail est nul', 'Un frottement s’exerce parallèlement à la trajectoire, en sens opposé : son travail n’est pas nul.'),
     ] } },
   { id: 'arc-ana-origine', domaine: 'Poussée d’Archimède : origine, expression et flottaison', titre: 'D’où vient la poussée d’Archimède ?',
-    ...presenter({ contexte: 'Un cube est totalement immergé dans un liquide au repos. Le liquide exerce des forces pressantes sur chacune des six faces du cube.' }),
-    q: 'Quelle est l’origine de la poussée d’Archimède exercée sur le cube ?', options: [
-      V('la pression est plus grande sur la face du bas que sur celle du haut', 'La pression augmente avec la profondeur : la force pressante vers le haut sur la face du bas l’emporte sur la force vers le bas sur la face du haut. La résultante est vers le haut.'),
-      F('les forces pressantes sur les côtés du cube ne se compensent pas', 'À une même profondeur, les forces sur deux faces latérales opposées ont la même valeur et des sens opposés : elles se compensent. Seules les faces du haut et du bas comptent.'),
-      F('le liquide exerce une force sur la face du bas mais pas sur celle du haut', 'Le liquide exerce une force pressante sur toutes les faces, y compris sur celle du haut (dirigée vers le bas) : mais elle est plus petite que sur la face du bas.'),
-      F('la pression est plus grande sur la face du haut, plus proche de la surface', 'La pression augmente avec la profondeur, donc elle est plus grande sur la face du bas, plus profonde.'),
-    ] },
+    ...presenter({ contexte: 'Un cube est totalement immergé dans un liquide au repos. Le liquide exerce des forces pressantes sur chacune des six faces du cube. La pression augmente quand on descend plus profond.' }),
+    q: 'Que prévoit-on pour la résultante de ces forces pressantes ?', options: [
+      F('une résultante horizontale, dirigée d’un côté du cube', 'À une même profondeur, les forces sur deux faces latérales opposées ont la même valeur et des sens opposés : elles se compensent.'),
+      F('une résultante nulle : toutes les forces se compensent', 'Les forces latérales se compensent, mais pas celles du haut et du bas : la pression n’est pas la même sur ces deux faces.'),
+      V('une résultante verticale, dirigée vers le haut', 'La face du bas, plus profonde, subit une force pressante plus grande que la face du haut : la résultante est dirigée vers le haut.'),
+      F('une résultante verticale, dirigée vers le bas', 'La pression est plus grande sur la face du bas, plus profonde : la force pressante vers le haut l’emporte.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le liquide pousse seulement sur la face du bas, pas sur celle du haut', 'Le liquide exerce une force pressante sur chaque face, y compris celle du haut ; mais cette dernière est plus petite que celle du bas.'),
+      V('la pression est plus grande sur la face du bas que sur celle du haut', 'La pression augmente avec la profondeur : la force vers le haut sur la face du bas l’emporte sur celle vers le bas sur la face du haut.'),
+      F('la pression ne dépend pas de la profondeur : les six forces sont égales', 'Dans un liquide au repos, la pression augmente avec la profondeur : les six faces ne subissent pas la même pression.'),
+    ] } },
   { id: 'arc-ana-coule', domaine: 'Poussée d’Archimède : origine, expression et flottaison', titre: 'Un cube moins dense que l’eau',
-    ...presenter({ schema: { type: 'cubeImmerge' }, contexte: 'Un cube plein est maintenu entièrement immergé dans l’eau douce, puis lâché sans vitesse initiale.', liste: [['Masse volumique du cube', '800 kg·m⁻³'], ['Masse volumique de l’eau', '1 000 kg·m⁻³']] }),
+    ...presenter({ schema: { type: 'cubeImmerge' }, contexte: 'Un cube plein, moins dense que l’eau, est maintenu entièrement immergé dans l’eau douce, puis lâché sans vitesse initiale.', liste: [['Masse volumique du cube', '800 kg·m⁻³'], ['Masse volumique de l’eau', '1 000 kg·m⁻³']] }),
     q: 'Que se passe-t-il quand on le lâche ?', options: [
       V('il remonte, puis flotte avec 80 % de son volume immergé', 'Entièrement immergé, il subit une poussée Π = ρ_eau V g supérieure à son poids ρ_cube V g : il remonte. À l’équilibre, Π = P donne V_immergé = frac(800|1 000) V = 0,80 V.'),
       F('il coule : son poids dépasse celui du volume d’eau déplacé', 'Un cube de masse volumique 800 kg·m⁻³ est plus léger que le même volume d’eau (1 000 kg·m⁻³) : la poussée l’emporte sur son poids.'),
       F('il reste immobile à l’endroit où on le lâche', 'Il resterait immobile seulement si poids et poussée étaient égaux quand il est totalement immergé, donc à masse volumique égale à celle de l’eau.'),
       F('il remonte, puis flotte avec 20 % de son volume immergé', 'La part immergée est le rapport des masses volumiques, 800 sur 1 000 soit 80 %. Les 20 % sont la part émergée.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la poussée est égale au poids dès que le cube est immergé : il reste immobile', 'La poussée vaut ρ_eau V g, supérieure au poids ρ_cube V g : le cube n’est pas en équilibre quand il est totalement immergé.'),
+      V('ρ_cube < ρ_eau : à l’équilibre, poids = poussée donne V_immergé = 0,80 V', 'La fraction immergée est le rapport des masses volumiques : 800 sur 1 000.'),
+      F('la part immergée est l’écart des masses volumiques : 100 % − 80 % = 20 %', '20 % est la part émergée ; la fraction immergée est le rapport frac(ρ_cube|ρ_eau) = 80 %.'),
+    ] } },
 ];
 
 import { MOUVEMENTS } from './AtelierMouvementBanque.jsx';
