@@ -4600,17 +4600,18 @@ export const ENONCES = [
   // ───────────────────────────── Quantité de matière (2GT) : compter les entités et la mole
   {
     id: 'mol2gt-balance', schema: () => ({ type: 'balance', objet: 'sac de petits objets', lot: true }), domaine: 'Quantité de matière (2GT)', titre: 'Un sac de petits objets à compter', noms: ['Nombre d’objets dans le sac', 'Nombre de paquets d’objets'],
-    gen: () => ({ o: tire(['lentille', 'riz', 'perle', 'coquillette']), N: tire([1000, 2000, 4000, 5000, 8000]), paquet: tire([100, 250, 500, 1000]), prix: tire([2.5, 3.2, 4.5]) }),
+    gen: () => ({ o: tire(['lentille', 'riz', 'perle', 'coquillette']), N: tire([1000, 2000, 4000, 5000, 8000]), paquet: tire([100, 250, 500, 1000]), prix: tire([2.5, 3.2, 4.5]), th: tire([15, 20, 25]) }),
     build: (p, q) => {
       const o = QM2.objet(p.o), totG = Math.round(p.N * o.m * 1e6) / 1e6, aff = totG >= 1000 ? `${nb(totG / 1000)} kg` : `${nb(totG)} g`;
       const tokens = {
         mTot: tok(aff, 'Masse totale du sac', totG, 'g'),
         mObj: tok(`${nb(o.m)} g`, `Masse d’${o.art === 'un' ? 'un' : 'une'} ${o.nom}`, o.m, 'g'),
         prix: tok(`${nb(p.prix, 2)} €`, 'Prix du sac', p.prix, '€'),
+        th: tok(`${p.th} °C`, 'Température de la pièce', p.th, '°C'),
         paquet: tok(`${p.paquet} ${o.pluriel}`, 'Nombre d’objets dans un paquet', p.paquet, 'objets'),
       };
-      const raisons = { prix: 'Le prix du sac ne dit rien sur le nombre d’objets qu’il contient.' };
-      const debut = ['Un sac contient des ', o.pluriel, '. Il a une masse de ', T('mTot'), ' et ', o.art === 'un' ? 'un ' : 'une ', o.nom, ' a une masse de ', T('mObj'), '. Le sac est vendu ', T('prix'), '. '];
+      const raisons = { prix: 'Le prix du sac ne dit rien sur le nombre d’objets qu’il contient.', th: 'La température de la pièce ne change ni la masse ni le nombre d’objets.' };
+      const debut = ['Un sac contient des ', o.pluriel, '. Il a une masse de ', T('mTot'), ' et ', o.art === 'un' ? 'un ' : 'une ', o.nom, ' a une masse de ', T('mObj'), '. Le sac est vendu ', T('prix'), ' et la pièce est à ', T('th'), '. '];
       const derivees = totG >= 1000 ? ['masse du sac en grammes : m (kg) × 1000'] : [];
       if (q === 0) return { tokens, derivees, texte: [...debut, 'Combien d’objets le sac contient-il ?'],
         utiles: ['mTot', 'mObj'], raisons,
@@ -6065,4 +6066,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)']);

@@ -4996,7 +4996,12 @@ export const PLAUSIBLES = [
   // ───────────── Quantité de matière (2GT) : compter les entités et la mole
   P({ id: 'mol2gt-val-pates', domaine: 'Quantité de matière (2GT)', niveau: 1, titre: 'Combien de coquillettes dans 60 g ?', plausible: false,
     enonce: 'Un élève veut compter les coquillettes d’un bol de masse 60 g. Une coquillette a une masse de 0,50 g. Il calcule 60 × 0,50 = 30 et annonce : « le bol contient 30 coquillettes ».',
-    reperes: [['Une coquillette', 'masse : 0,50 g'], ['Deux coquillettes', 'masse totale : 1 g'], ['Relation', 'nombre d’objets = frac(masse du bol|masse d’un objet)']],
+    reperes: [['Pour comparer', 'une pièce de 1 centime pèse environ 2 g']],
+    estimation: { q: 'Dans 60 g, combien de coquillettes de 0,50 g attend-on, à peu près ?', aide: 'Combien de coquillettes faut-il pour faire 1 g ?', conclusion: 'Le résultat annoncé (30) est environ quatre fois plus petit que le nombre attendu (une centaine) : il n’est pas plausible.', options: [
+      V('une centaine', 'Deux coquillettes pèsent 1 g, donc 60 g en contiennent 120, soit environ une centaine.'),
+      F('une trentaine', 'Trente coquillettes ne pèseraient que 15 g : ce n’est pas 60 g.'),
+      F('plusieurs milliers', 'Plusieurs milliers de coquillettes pèseraient plusieurs centaines de grammes, bien plus que 60 g.'),
+    ] },
     ver: '30 coquillettes auraient une masse de 30 × 0,50 = 15 g, pas 60 g : le résultat est trop petit. L’élève a multiplié au lieu de diviser ; frac(60|0,50) = 120 coquillettes.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5006,7 +5011,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol2gt-val-puissance', domaine: 'Quantité de matière (2GT)', niveau: 1, titre: 'Nombre d’atomes dans une demi-mole de cuivre', plausible: false,
     enonce: 'Un élève calcule le nombre d’atomes dans 0,50 mol de cuivre. Il écrit N = 0,50 × 6,02 × 10²³ = 3,01 × 10²⁴ et annonce : « il y a 3,01 × 10²⁴ atomes ».',
-    reperes: [['Une mole', 'contient 6,02 × 10²³ entités'], ['0,50 mol', 'est la moitié d’une mole'], ['Relation', 'N = n × N_A']],
+    reperes: [['Une mole', 'contient 6,02 × 10²³ entités']],
+    estimation: { q: 'Dans une demi-mole de cuivre, combien d’atomes attend-on, à peu près ?', aide: 'Comparez avec le nombre d’atomes dans une mole entière.', conclusion: 'Le résultat annoncé (3,01 × 10²⁴) est dix fois plus grand que le nombre d’atomes attendu : il n’est pas plausible.', options: [
+      V('de l’ordre de 3 × 10²³', 'La moitié de 6 × 10²³ est 3 × 10²³ : une demi-mole contient moins d’atomes qu’une mole.'),
+      F('de l’ordre de 3 × 10²⁴', 'Ce nombre est supérieur à celui d’une mole entière (6 × 10²³) : impossible pour une demi-mole.'),
+      F('de l’ordre de 3 × 10²²', 'Ce serait vingt fois moins que la moitié d’une mole : trop petit.'),
+    ] },
     ver: 'Une demi-mole contient la moitié de 6,02 × 10²³ atomes, soit environ 3,01 × 10²³. Le résultat annoncé, 3,01 × 10²⁴, est plus grand que le nombre d’atomes d’une mole entière : c’est une erreur de puissance de 10.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5016,7 +5026,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol2gt-val-masse-molecule', domaine: 'Quantité de matière (2GT)', niveau: 2, titre: 'Masse d’une molécule de dioxyde de carbone', plausible: true,
     enonce: 'Un élève calcule la masse d’une molécule de dioxyde de carbone CO₂ et annonce : « sa masse est 7,31 × 10⁻²⁶ kg ».',
-    reperes: [['Atome de carbone', 'm(C) = 1,99 × 10⁻²⁶ kg'], ['Atome d’oxygène', 'm(O) = 2,66 × 10⁻²⁶ kg'], ['Formule brute', 'CO₂ = 1 atome C et 2 atomes O']],
+    reperes: [['Atome de carbone', 'm(C) = 1,99 × 10⁻²⁶ kg'], ['Atome d’oxygène', 'm(O) = 2,66 × 10⁻²⁶ kg']],
+    estimation: { q: 'Pour une molécule de CO₂, quelle masse attend-on, à peu près ?', aide: 'Combien d’atomes une molécule de CO₂ contient-elle ?', options: [
+      V('de l’ordre de 7 × 10⁻²⁶ kg', 'La molécule réunit trois atomes de l’ordre de 2 × 10⁻²⁶ kg chacun : environ 7 × 10⁻²⁶ kg.'),
+      F('de l’ordre de 2 × 10⁻²⁶ kg', 'Ce serait la masse d’un seul atome : la molécule en contient trois.'),
+      F('de l’ordre de 1 × 10⁻²⁷ kg', 'Ce serait vingt fois moins que la masse d’un seul atome de carbone : impossible.'),
+    ] },
     ver: 'La molécule contient 1 atome C et 2 atomes O : 1,99 × 10⁻²⁶ + 2 × 2,66 × 10⁻²⁶ = 1,99 × 10⁻²⁶ + 5,32 × 10⁻²⁶ = 7,31 × 10⁻²⁶ kg. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -5026,7 +5041,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol2gt-val-n-goutte', domaine: 'Quantité de matière (2GT)', niveau: 2, titre: 'Quantité de matière dans une goutte d’eau', plausible: false,
     enonce: 'Un élève détermine la quantité de matière d’une goutte d’eau de masse 0,050 g. Il trouve N = 1,67 × 10²¹ molécules et annonce : « la goutte contient 1,67 × 10²¹ mol d’eau ».',
-    reperes: [['Une mole d’eau', 'contient 6,02 × 10²³ molécules, bien plus que 1,67 × 10²¹'], ['La goutte', 'contient 1,67 × 10²¹ molécules : bien moins qu’une mole'], ['Relation', 'n = frac(N|N_A) avec N_A = 6,02 × 10²³ mol⁻¹']],
+    reperes: [['Masse d’une mole d’eau', 'environ 18 g'], ['Une goutte', 'quelques centièmes de gramme']],
+    estimation: { q: 'Une goutte d’eau contient-elle plus ou moins d’une mole d’eau ?', aide: 'Comparez la masse d’une goutte à la masse d’une mole.', conclusion: 'Le résultat annoncé (1,67 × 10²¹ mol) représenterait un nombre gigantesque de moles : incompatible avec une goutte, il n’est pas plausible.', options: [
+      V('bien moins d’une mole', 'Une mole d’eau pèse 18 g, alors qu’une goutte pèse quelques centièmes de gramme : elle en contient très peu.'),
+      F('à peu près une mole', 'Il faudrait 18 g d’eau, soit des centaines de gouttes.'),
+      F('beaucoup plus d’une mole', 'Une goutte est bien plus légère que 18 g : elle contient moins d’une mole.'),
+    ] },
     ver: 'Une mole contient 6,02 × 10²³ molécules, bien plus que les 1,67 × 10²¹ molécules de la goutte : la quantité de matière de la goutte est donc bien plus petite que 1 mol (environ 2,8 × 10⁻³ mol). Le nombre annoncé, 1,67 × 10²¹, est le nombre de molécules N, pas une quantité de matière.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5036,7 +5056,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol2gt-val-paquet', domaine: 'Quantité de matière (2GT)', niveau: 1, titre: 'Un paquet de 500 g de coquillettes', plausible: true,
     enonce: 'Un paquet de coquillettes a une masse de 500 g. Une coquillette a une masse de 0,50 g. Un élève annonce : « le paquet contient environ 1000 coquillettes ».',
-    reperes: [['Une coquillette', 'masse : 0,50 g'], ['Deux coquillettes', 'masse totale : 1 g'], ['Relation', 'nombre d’objets = frac(masse|masse d’un objet)']],
+    reperes: [['Pour comparer', 'une tablette de chocolat pèse 100 g']],
+    estimation: { q: 'Dans 500 g, combien de coquillettes de 0,50 g attend-on, à peu près ?', aide: 'Combien de coquillettes faut-il pour faire 1 g ?', options: [
+      V('de l’ordre de 1 000', 'Deux coquillettes pèsent 1 g : 500 g en contiennent environ 1 000.'),
+      F('de l’ordre de 250', 'Il y en a plus : 250 coquillettes ne pèseraient que 125 g.'),
+      F('de l’ordre de 1 000 000', 'Un million de coquillettes pèserait 500 kg, pas 500 g.'),
+    ] },
     ver: 'frac(500 g|0,50 g) = 1000 : comme il y a 2 coquillettes par gramme, 500 g en contiennent 1000. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
