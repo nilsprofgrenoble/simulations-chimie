@@ -94,6 +94,16 @@ export const OSG2GT_ANA = [
 // ───────────── VAL : ça paraît plausible ? ─────────────
 export const OSG2GT_VAL = [
   P({ id: 'lum2gt-val-c-unite', domaine: LUM, niveau: 1, titre: 'Vitesse de la lumière en m/s', plausible: false,
+    estimation: {
+      q: 'Avec cette vitesse (300 000 m/s), combien de temps la lumière du Soleil mettrait-elle pour arriver sur Terre ?',
+      aide: 'Durée, distance et vitesse sont liées par t = frac(d|v). Écris la distance en mètres avant de calculer.',
+      conclusion: 'Or la lumière du Soleil met environ 8 minutes (repère) : le résultat annoncé n’est pas plausible.',
+      options: [
+        V('environ 6 jours', 'frac(1,5×10¹¹|3,0×10⁵) = 5×10⁵ s, soit près de 6 jours.'),
+        F('environ 8 minutes', 'C’est la durée réelle donnée en repère, pas celle qu’on obtient avec la vitesse de l’élève.'),
+        F('environ 5 secondes', 'Avec 5 s, la vitesse serait de l’ordre de 3×10¹⁰ m/s : ce n’est pas la valeur de l’élève.'),
+        F('environ 6 ans', 'À 300 000 m/s la durée est bien plus courte : 6 ans correspondrait à une vitesse de l’ordre de 800 m/s.'),
+      ] },
     enonce: 'Un élève écrit dans son cahier : « la lumière se propage dans l’air à environ 300 000 m/s, c’est environ 900 fois plus vite que le son ».',
     reperes: [['Vitesse du son dans l’air', '340 m/s'], ['Distance Terre–Soleil', '150 millions de km, soit 1,5×10¹¹ m'], ['Durée de la lumière du Soleil jusqu’à la Terre', 'environ 8 minutes (≈ 500 s)']],
     ver: 'À 300 000 m/s, la lumière mettrait frac(1,5×10¹¹|3,0×10⁵) = 5×10⁵ s, soit près de 6 jours, pour venir du Soleil : or elle met environ 8 minutes. La vitesse de la lumière est 3,0×10⁸ m/s (300 000 km/s), près d’un million de fois celle du son. L’élève a écrit le nombre en km/s avec l’unité m/s.',

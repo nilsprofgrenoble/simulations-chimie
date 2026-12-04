@@ -84,9 +84,9 @@ export const FUSION_SAPP = [
     build: epure((p, q) => {
       const lecE = 100 + p.b, lecP = p.Tf + p.b;
       const tokens = { E: tok(`${vf(100)} °C`, 'Température de fusion connue de l’étalon', 100, '°C'), lecE: tok(`${vf(lecE)} °C`, 'Température de fusion de l’étalon lue sur le banc', lecE, '°C'), lecP: tok(`${vf(lecP)} °C`, 'Température de fusion du produit lue sur le banc', lecP, '°C'), U: tok('2 °C', 'Incertitude de lecture du banc', 2, '°C') };
-      const intro = ['Un étalon dont la température de fusion vaut ', T('E'), ' est lu ', T('lecE'), ' sur un banc Kofler. Le produit à étudier est lu ', T('lecP'), '. '];
+      const intro = ['Un étalon dont la température de fusion vaut ', T('E'), ' est lu ', T('lecE'), ' sur un banc Kofler. Le produit à étudier est lu ', T('lecP'), '. L’incertitude de lecture du banc est ', T('U'), '. '];
       return q === 0
-        ? { tokens, derivees: ['décalage = lecture de l’étalon − valeur connue'], texte: [...intro, 'Quel est le décalage de l’échelle ?'], utiles: ['E', 'lecE'], raisons: { lecP: 'Cela concerne le produit, pas l’étalon.', U: 'L’incertitude ne sert pas au calcul du décalage.' },
+        ? { tokens, derivees: ['décalage = lecture de l’étalon − valeur connue'], texte: [...intro, 'Quel est le décalage de l’échelle (positif si le banc lit trop haut, négatif s’il lit trop bas) ?'], utiles: ['E', 'lecE'], raisons: { lecP: 'Cela concerne le produit, pas l’étalon.', U: 'L’incertitude ne sert pas au calcul du décalage.' },
           cherche: { bonne: 'Le décalage de l’échelle du banc', faux: ['La température de fusion corrigée du produit', 'L’incertitude de lecture', 'La température de fusion de l’étalon'] }, manque: null, solution: { txt: 'lecE − E', val: p.b, u: '°C' } }
         : { tokens, derivees: ['décalage = lecture de l’étalon − valeur connue', 'Tf = lecture du produit − décalage'], texte: [...intro, 'Quelle est la température de fusion corrigée du produit ?'], utiles: ['E', 'lecE', 'lecP'], raisons: { U: 'L’incertitude s’ajoute au résultat, elle ne change pas sa valeur.' },
           cherche: { bonne: 'La température de fusion corrigée du produit', faux: ['Le décalage de l’échelle du banc', 'L’incertitude de lecture', 'La température de fusion de l’étalon'] }, manque: null, solution: { txt: 'lecP − (lecE − E)', val: p.Tf, u: '°C' } };

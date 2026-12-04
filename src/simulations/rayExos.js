@@ -41,7 +41,7 @@ export const RAY_ANA = [
 
 export const RAY_VAL = [
   P({ id: 'ray-val-celsius', schema: { type: 'rayCourbe', type2: 'courbe' }, domaine: DOM, niveau: 2, titre: 'Wien avec une température en degrés Celsius', plausible: false,
-    enonce: 'Une élève veut calculer la longueur d’onde du maximum d’émission d’une plaque chauffée à 127 °C. Elle écrit : « λmax = 2,898×10⁻³ ÷ 127 = 2,3×10⁻⁵ m, soit 23 µm ».',
+    enonce: 'Une élève veut calculer la longueur d’onde du maximum d’émission d’une plaque chauffée à 127 °C. Elle écrit : « λmax = frac(2,898×10⁻³|127) = 2,3×10⁻⁵ m, soit 23 µm ».',
     reperes: [['Température de la plaque', '127 °C'], ['Résultat annoncé', 'λmax = 23 µm']],
     ver: 'La loi de Wien demande T en kelvins : T = 127 + 273 = 400 K, donc λmax = frac(2,898×10⁻³|400) = 7,2×10⁻⁶ m = 7,2 µm. Le résultat de l’élève est plus de trois fois trop grand.',
     q2: 'Quelle est l’erreur de l’élève ?',

@@ -4850,7 +4850,9 @@ export const ENONCES = [
   // ───────────────────────────── Changement d'état (2GT, sim 195) : E = m × L, repérer les données utiles, convertir les grammes en kilogrammes
   {
     id: 'etat2gt-sapp-glacon', domaine: 'Changement d’état (2GT)', titre: 'Refroidir une boisson avec de la glace', noms: ['Énergie pour faire fondre la glace', 'Masse de glace qui fond'],
-    gen: () => ({ m: tire([150, 200, 250, 300, 400, 500]), E: tire([40, 60, 80, 100, 120]), th: tire([20, 22, 25]), V: tire([200, 250, 330]) }),
+    // Cohérence physique : la boisson (à la température de la pièce) doit pouvoir faire fondre toute la glace sans geler.
+    // Énergie cédée en refroidissant jusqu'à 0 °C : V × 4,18 × th (kJ, V en L), au moins 83 kJ ici ; la glace en demande au plus 67 kJ (200 g) ou 60 kJ (E).
+    gen: () => ({ m: tire([100, 150, 200]), E: tire([30, 40, 50, 60]), th: tire([20, 22, 25]), V: tire([1, 1.5, 2]), t: tire([5, 10, 15]) }),
     build: epure((p, q) => {
       const L = ETM.L('eau', 'fusion');
       const tokens = {
@@ -4858,14 +4860,15 @@ export const ENONCES = [
         E: tok(`${p.E} kJ`, 'Énergie reçue par la glace', p.E, 'kJ'),
         L: tok(`${L} kJ/kg`, 'Énergie massique de fusion de l’eau', L, 'kJ/kg'),
         th: tok(`${p.th} °C`, 'Température de la pièce', p.th, '°C'),
-        V: tok(`${p.V} mL`, 'Volume de la boisson', p.V / 1000, 'L'),
+        V: tok(`${String(p.V).replace('.', ',')} L`, 'Volume de la boisson', p.V, 'L'),
+        t: tok(`${p.t} min`, 'Durée de la fonte', p.t * 60, 's'),
       };
-      const raisons = { th: 'La température de la pièce ne change pas l’énergie nécessaire pour faire fondre la glace : seule la masse qui fond et L comptent.', V: 'Le volume de la boisson ne dit pas combien de glace fond : on utilise la masse de glace (ou l’énergie reçue) et L.' };
-      const debut = ['Dans une pièce à ', T('th'), ', on refroidit une boisson de ', T('V'), ' avec de la glace à 0 °C. L’énergie massique de fusion de l’eau est ', T('L'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'On met ', T('m'), ' de glace, qui fond entièrement. Quelle énergie la glace reçoit-elle de la boisson ?'], utiles: ['m', 'L'], raisons,
+      const raisons = { th: 'La température de la pièce ne change pas l’énergie nécessaire pour faire fondre la glace : seule la masse qui fond et L comptent.', V: 'Le volume de la boisson ne dit pas combien de glace fond : on utilise la masse de glace (ou l’énergie reçue) et L.', t: 'La durée de la fonte ne donne pas l’énergie : E = m × L ne dépend pas du temps.' };
+      const debut = ['Dans une pièce à ', T('th'), ', on refroidit une boisson de ', T('V'), ' (à la température de la pièce) avec de la glace à 0 °C. L’énergie massique de fusion de l’eau est ', T('L'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'On met ', T('m'), ' de glace, qui fond entièrement en ', T('t'), '. Quelle énergie la glace reçoit-elle de la boisson ?'], utiles: ['m', 'L'], raisons,
         cherche: { bonne: 'L’énergie reçue par la glace (en kJ)', faux: ['La température finale de la boisson (en °C)', 'La masse de la boisson (en kg)', 'La durée de la fonte de la glace (en min)'] },
         manque: null, solution: { txt: 'E = m × L, avec la masse convertie en kg', val: (p.m / 1000) * L, u: 'kJ' } };
-      return { tokens, derivees: [], texte: [...debut, 'La glace reçoit ', T('E'), ' de la boisson et fond. Quelle masse de glace a fondu ?'], utiles: ['E', 'L'], raisons,
+      return { tokens, derivees: [], texte: [...debut, 'La glace reçoit ', T('E'), ' de la boisson et fond en ', T('t'), '. Quelle masse de glace a fondu ?'], utiles: ['E', 'L'], raisons,
         cherche: { bonne: 'La masse de glace fondue (en kg)', faux: ['L’énergie qu’il faut encore fournir (en kJ)', 'Le volume de la boisson refroidie (en L)', 'La température de la glace (en °C)'] },
         manque: null, solution: { txt: 'm = frac(E|L)', val: p.E / L, u: 'kg' } };
     }),
@@ -6058,3 +6061,8 @@ export function nouvelEnonce(id, q, forceParams) {
   Object.entries(b.tokens).forEach(([k, t]) => { t.sym = (SYMBOLES[id] || {})[k] || ''; });
   return { id, q, p, b, graine: 1 + Math.floor(Math.random() * 99999) };
 }
+
+// Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
+// 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
+// Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)']);
