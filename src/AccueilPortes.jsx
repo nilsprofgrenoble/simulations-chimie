@@ -11,8 +11,8 @@ import simGif from "./assets/accueil/sim.gif";
 import simJpg from "./assets/accueil/sim.jpg";
 import classeGif from "./assets/accueil/classe.gif";
 import classeJpg from "./assets/accueil/classe.jpg";
-import directAnim from "./assets/direct-en-une-minute.webp";
-import directFixe from "./assets/direct-en-une-minute-fixe.webp";
+import directAnim from "./assets/direct-question-reponses.webp";
+import directFixe from "./assets/direct-question-reponses-fixe.webp";
 import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU } from "./chapitres";
 
 // ============================================================
@@ -131,7 +131,7 @@ function ImageParesseuse({ gif, fixe, alt }) {
     return () => io.disconnect();
   }, []);
   const calme = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return <div className="ab-cap" ref={ref}>{vue && <img src={calme ? fixe : gif} alt={alt} width="720" height="308" style={{ display: 'block' }} />}</div>;
+  return <div className="ab-cap" ref={ref}>{vue && <img src={calme ? fixe : gif} alt={alt} width="720" height="430" style={{ display: 'block' }} />}</div>;
 }
 
 // Trois cartes animées : ce qu'on fait avec la Paillasse. Sur téléphone, une carte à la fois (la suivante dépasse) ; points de navigation.
@@ -227,8 +227,8 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
         <span className="am-etiquette">J’ai un compte</span>
         {profil ? <Connecte profil={profil} onStart={onStart} /> : (
           <>
-            <button type="button" className="am-bouton" onClick={() => versCompte(onStart, 'eleve')} data-connexion-eleve><span className="am-long">Je suis élève</span><span className="am-court">Élève</span> : me connecter</button>
-            <button type="button" className="am-bouton am-bouton-clair" onClick={() => versCompte(onStart, 'prof')} data-connexion-prof><span className="am-long">Je suis enseignant·e</span><span className="am-court">Enseignant·e</span> : mes classes</button>
+            <button type="button" className="am-bouton" onClick={() => versCompte(onStart, 'eleve')} data-connexion-eleve><span><span className="am-long">Je suis élève</span><span className="am-court">Élève</span> : me connecter</span></button>
+            <button type="button" className="am-bouton am-bouton-clair" onClick={() => versCompte(onStart, 'prof')} data-connexion-prof><span><span className="am-long">Je suis enseignant·e</span><span className="am-court">Enseignant·e</span> : mes classes</span></button>
             <p className="am-note">Le compte est facultatif : il garde la progression et les devoirs.</p>
           </>)}
       </section>
