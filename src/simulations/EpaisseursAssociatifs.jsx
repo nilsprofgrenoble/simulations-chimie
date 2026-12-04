@@ -478,7 +478,11 @@ function ZoomGradient({ famille, setFamille, gamma, setGamma, pH = 8.5, setPH, d
     });
   }, [famille, pH, doseForte, gMaxEcoul]);
   return (
-    <div style={{ ...styleBoite, marginTop: 10 }}>
+    <div className={montrerEcoulement ? "ea-zg" : undefined} style={{ ...styleBoite, marginTop: 10 }}>
+      {montrerEcoulement && (
+        <style>{`.ea-zg { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); } @media (min-width: 1000px) { .ea-zg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }`}</style>
+      )}
+      <div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
         {(famillesDispos || ["hase", "heur", "ase"]).map((f) => (
           <button key={f} type="button" style={stylePetitBouton(famille === f, INFOS_FAMILLE[f].couleur)}
@@ -516,6 +520,8 @@ function ZoomGradient({ famille, setFamille, gamma, setGamma, pH = 8.5, setPH, d
             if (onHautGradient && g >= 1000) onHautGradient();
           }} />
       </div>
+      </div>
+      <div>
       <ProfilVitesse gamma={gamma} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
         <LigneMesure nom="γ̇ (s⁻¹)" valeur={fmt(gamma, gamma < 10 ? 2 : 0)} couleur="#dc2626" />
@@ -548,6 +554,7 @@ function ZoomGradient({ famille, setFamille, gamma, setGamma, pH = 8.5, setPH, d
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }
