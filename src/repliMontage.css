@@ -1,0 +1,5 @@
+/* Bloc de présentation replié par défaut sur téléphone (voir RepliMontage.jsx) */
+@media (max-width: 700px) {
+  [data-repli]:not([data-repli-ouvert]) { display: none !important; }
+  .repli-bouton { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 6px 0; padding: 8px 14px; border-radius: 12px; border: 1.5px solid #f59e0b; background: #fffbeb; color: #92400e; font: 700 15px inherit; font-family: inherit; cursor: pointer; }
+}
