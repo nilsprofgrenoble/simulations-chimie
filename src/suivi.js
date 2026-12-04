@@ -17,8 +17,13 @@ import { marquerTermine } from './fiches';
 const INACTIVITE_MS = 60_000;     // au-delà, le temps n'est plus compté
 const SEUIL_CREATION_S = 10;      // une ligne n'est créée qu'après une action, ou 10 s d'activité
 
-const nouvelEtat = cle => ({ cle, id: null, creation: null, duree: 0, essais: 0, vues: 0, reussi: false, sale: false, dernier: Date.now(), echec: 0 });
-const pret = s => s.id != null || s.essais || s.vues || s.reussi || s.duree >= SEUIL_CREATION_S;
+const nouvelEtat = cle => ({ cle, id: null, creation: null, duree: 0, essais: 0, vues: 0, reussi: false, sale: false, dernier: Date.now(), echec: 0, force: false });
+const pret = s => s.id != null || s.essais || s.vues || s.reussi || s.force || s.duree >= SEUIL_CREATION_S;
+
+// Temps passé sur la simulation ouverte (SuiviTemps) : quand un défi est réussi, ce temps est envoyé tout de suite,
+// même s'il fait moins de 10 s, pour que la base voie toujours le passage sur la simulation avant ou avec la réussite
+// (sinon la réussite serait signalée « défi réussi sans aucun temps passé sur la simulation », supabase/61).
+let envoyerTempsSim = null;
 
 // Date de la dernière réussite de chaque exercice ou défi (sur l'appareil).
 export const CLE_HORODATAGE = 'defi-horodatage-v1';
@@ -30,9 +35,10 @@ function horodaterReussite(cle) {
   } catch { /* stockage indisponible : la mission ne pourra pas voir la réussite */ }
 }
 
-export function useSuivi(cle, reussi) {
+export function useSuivi(cle, reussi, { temps = false } = {}) {
   const e = useRef(null);                      // état de l'exercice courant ; remplacé (et non modifié) quand on change d'exercice
   if (e.current == null) e.current = nouvelEtat(cle);
+  const vuNonReussi = useRef(new Set());       // clés vues au moins une fois « non réussies » pendant cette visite
 
   // Envoi : crée la ligne au premier envoi, puis la met à jour avec les valeurs cumulées (idempotent)
   const envoyer = useCallback(async (fin = false, etat = null) => {
@@ -46,10 +52,18 @@ export function useSuivi(cle, reussi) {
     try {
       if (s.id == null) {
         if (!s.creation) {
-          s.creation = rest('activites?select=id', { method: 'POST', corps: { cle: s.cle, ...valeurs }, entetes: { Prefer: 'return=representation' }, keepalive: fin })
-            .then(r => { s.id = r[0].id; }).finally(() => { s.creation = null; });
+          // Une ligne est créée « non réussie », puis passée à « réussie » : une ligne créée d'emblée réussie est signalée
+          // au professeur (supabase/61). Cas d'un premier envoi qui a échoué (réseau lent) : on recrée en deux temps,
+          // sauf à la fermeture de la page, où un second envoi n'aurait pas le temps de partir (la réussite passe en un seul).
+          const enDeuxTemps = valeurs.reussi && !fin;
+          s.creation = rest('activites?select=id', { method: 'POST', corps: { cle: s.cle, ...valeurs, ...(enDeuxTemps ? { reussi: false } : {}) }, entetes: { Prefer: 'return=representation' }, keepalive: fin })
+            .then(r => { s.id = r[0].id; if (enDeuxTemps) s.sale = true; }).finally(() => { s.creation = null; });
         }
         await s.creation;
+        if (s.sale && s.id != null && !fin) {   // second temps : la réussite (et ce qui a changé pendant la création)
+          s.sale = false;
+          await rest(`activites?id=eq.${s.id}`, { method: 'PATCH', corps: { duree_s: Math.min(s.duree, 86400), essais: s.essais, corrections_vues: s.vues, reussi: s.reussi, maj: new Date().toISOString() } });
+        }
       } else {
         await rest(`activites?id=eq.${s.id}`, { method: 'PATCH', corps: { ...valeurs, maj: new Date().toISOString() }, keepalive: fin });
       }
@@ -104,14 +118,30 @@ export function useSuivi(cle, reussi) {
     };
   }, [envoyer]);
 
+  // Temps de simulation : peut être envoyé sur demande (réussite d'un défi)
+  useEffect(() => {
+    if (!temps) return undefined;
+    const f = () => { const s = e.current; if (s.id == null) { s.force = true; s.sale = true; } envoyer(); };
+    envoyerTempsSim = f;
+    return () => { if (envoyerTempsSim === f) envoyerTempsSim = null; };
+  }, [temps, envoyer]);
+
+  // Une réussite déjà acquise quand l'exercice s'affiche (exercice ou défi réaffiché, état gardé sur l'appareil,
+  // travail fait avant la connexion) n'est pas renvoyée au serveur : seule compte une réussite obtenue pendant la visite.
+  useEffect(() => { if (!reussi) vuNonReussi.current.add(cle); }, [cle, reussi]);
+
   // Réussite : progression locale + serveur
   useEffect(() => {
     if (!reussi) return;
     noterReussite(cle);
+    if (!vuNonReussi.current.has(cle)) return;
     const mDefi = /^(\d+):defi/.exec(cle || '');
     if (mDefi) marquerTermine(Number(mDefi[1]));   // un défi réussi débloque aussi la fiche de révision de la simulation
     const s = e.current;
-    if (s.cle === cle && !s.reussi) { s.reussi = true; horodaterReussite(cle); annoncerReussite({ cle, etoiles: etoilesReussite(s.essais, s.vues) }); marquer(); }
+    if (s.cle === cle && !s.reussi) {
+      if (mDefi && envoyerTempsSim) envoyerTempsSim();   // le temps passé sur la simulation part avec la réussite du défi
+      s.reussi = true; horodaterReussite(cle); annoncerReussite({ cle, etoiles: etoilesReussite(s.essais, s.vues) }); marquer();
+    }
   }, [reussi, cle, marquer]);
 
   return {
@@ -166,7 +196,7 @@ export function useSignalerMode(mode) {
 export function SuiviTemps({ simId }) {
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('recolte')) return null;   // cadre de récolte des fiches : aucun temps compté
   const mode = useSyncExternalStore(f => { abonnes.add(f); return () => abonnes.delete(f); }, () => modeSim);
-  useSuivi(`sim:${simId}:${mode || 'libre'}`, false);
+  useSuivi(`sim:${simId}:${mode || 'libre'}`, false, { temps: true });
   return null;
 }
 

@@ -26,6 +26,14 @@ const TRIS = [['temps', 'Temps passé'], ['devoirs', 'Devoirs faits'], ['activit
 export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis, etq, proprio, onReinitialiser, onSupprimer, onApercu }) {
   const admin = !!getSession()?.admin;   // grapheur et tableur : en préparation, visibles du seul administrateur
   const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null), [vue, setVue] = useState(null);   // « grapheur:<id élève> » ou « tableur:<id élève> » : outil de l'élève ouvert par le professeur
+  const [verifiees, setVerifiees] = useState(() => new Set()), [msgVerif, setMsgVerif] = useState('');   // lignes marquées « C'est vérifié » pendant cette visite
+  const verifier = async (id, oui) => {
+    setMsgVerif('');
+    try {
+      await rest('rpc/verifier_reussite', { method: 'POST', corps: { ligne: id, verifie: oui } });
+      setVerifiees(v => { const n = new Set(v); if (oui) n.add(id); else n.delete(id); return n; });
+    } catch { setMsgVerif('Impossible d’enregistrer la vérification pour le moment. Réessayez plus tard.'); }
+  };
   const [classement, setClassement] = useState(null), [msgClassement, setMsgClassement] = useState('');   // user_id → { classement, exclu } (null : script SQL 13 pas encore exécuté)
   useEffect(() => {
     let vivant = true;
@@ -63,7 +71,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
       const mesDevoirs = suivis.map(s => s.parEleve.find(x => x.eleve.user_id === e.user_id)).filter(Boolean);
       const sims = tempsParSimulation(toutes), tExo = exosL.reduce((t, a) => t + a.duree, 0), tDefi = defisL.reduce((t, a) => t + a.duree, 0);
       const detail = [...agreger(toutes.filter(l => !estSimulation(l.cle))).values()];
-      return { e, temps, sims, tExo, tDefi, der: der || null, j: jours(der), exosL, defisL, detail, signaux: signauxSuspects(detail, etq, aVerifier.filter(m => m.user_id === e.user_id).map(m => ({ cle: m.cle, raison: m.a_verifier, quand: m.maj }))),
+      return { e, temps, sims, tExo, tDefi, der: der || null, j: jours(der), exosL, defisL, detail, signaux: signauxSuspects(detail, etq, aVerifier.filter(m => m.user_id === e.user_id).map(m => ({ id: m.id, cle: m.cle, raison: m.a_verifier, quand: m.maj }))),
         devFaits: mesDevoirs.filter(x => x.termine).length, devTotal: mesDevoirs.length };
     });
   }, [eleves, lignes, devoirs, etq, aVerifier]);
@@ -105,7 +113,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                   <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{x.e.identifiant}</span>
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: s.c }}>● {s.t}</span>
-                  {x.signaux.suspect && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
+                  {(x.signaux.inconnus >= 5 || x.signaux.marques.some(m => !verifiees.has(m.id))) && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
                   <span aria-hidden style={{ marginLeft: 'auto', color: KIT.txt2, fontSize: 13 }}>{ouv ? '▲' : '▼'}</span>
                 </span>
                 <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.2fr', gap: 8, marginTop: 6, alignItems: 'start' }}>
@@ -151,8 +159,18 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                       {x.signaux.inconnus >= 5 && <div style={{ marginTop: 4 }}>{x.signaux.inconnus} exercices réussis absents du catalogue actuel.</div>}
                       {x.signaux.marques.length > 0 && (
                         <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                          {x.signaux.marques.map((m, i) => <li key={m.cle + i}>{etq[m.cle]?.titre || m.cle} ({formatDate(m.quand)}) : {m.raison}</li>)}
+                          {x.signaux.marques.map(m => {
+                            const ok = verifiees.has(m.id);
+                            return (
+                              <li key={m.id} style={{ margin: '3px 0' }}>
+                                <span style={ok ? { textDecoration: 'line-through', color: KIT.txt2 } : undefined}>{etq[m.cle]?.titre || m.cle} ({formatDate(m.quand)}) : {m.raison}</span>{' '}
+                                {ok
+                                  ? <><b style={{ color: VERT }}>vérifiée, remise dans les classements</b> <button onClick={() => verifier(m.id, false)} style={stylePetitBouton(false, GRIS)}>Annuler</button></>
+                                  : <button onClick={() => verifier(m.id, true)} title="Vous avez vérifié avec l’élève : la réussite compte à nouveau dans les classements" style={stylePetitBouton(false, VERT)}><Pic n="ok"/> C’est vérifié</button>}
+                              </li>);
+                          })}
                         </ul>)}
+                      {msgVerif && <div style={{ marginTop: 4, color: '#b91c1c' }}>{msgVerif}</div>}
                     </div>)}
                   {classement && (() => {
                     const c = classement.get(x.e.user_id);
