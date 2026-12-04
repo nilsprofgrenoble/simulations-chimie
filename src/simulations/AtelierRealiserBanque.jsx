@@ -16,6 +16,7 @@ import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
 import { CordeCapteurs, Piston } from "./SchemasLot10";
+import { SvgStades } from "./TensioactifsSchemas";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
 import { SpectreRmnPaliers, DroiteEtalonnage } from "./SchemasTs4";
@@ -6039,7 +6040,7 @@ function genStereoRacemique() {
 function genTensLibres() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const cmc = tire([2, 4, 5, 8, 10]), k = tire([3, 4, 5, 6]), c = k * cmc, lib = cmc, mic = c - cmc, pct = 100 * mic / c;
-  const intro = `Un tensioactif a une CMC de ${cmc}${NB}mmol/L. On prépare une solution aqueuse de ce tensioactif à ${c}${NB}mmol/L, donc au-dessus de la CMC.`;
+  const intro = `Un technicien de formulation prépare un bain de lavage à partir d’un tensioactif de CMC ${cmc}${NB}mmol/L (à température constante, dans l’eau pure). Il dissout le tensioactif jusqu’à ${c}${NB}mmol/L, donc au-dessus de la CMC, et veut savoir quelle part du tensioactif est réellement sous forme de micelles.`;
   const q1 = { id: 'l0', type: 'num', q: <>Quelle est la concentration en <b>monomères libres</b> (molécules isolées), en mmol/L ?</>, unite: 'mmol/L', vrai: lib, tolRel: 0.02, csMin: 1,
     aide: 'Au-dessus de la CMC, la concentration en monomères libres ne varie plus.',
     pieges: [[c, 'C’est la concentration totale : au-dessus de la CMC, le tensioactif en excès forme des micelles.'], [mic, 'C’est la concentration engagée dans les micelles, pas celle des monomères libres.']],
@@ -6053,7 +6054,7 @@ function genTensLibres() {
     pieges: [[100 * cmc / c, 'C’est la part de monomères libres : on demande la part dans les micelles.'], [mic, 'C’est une concentration en mmol/L : il faut la rapporter à la concentration totale, en pourcentage.']],
     expl: <>{mic} divisé par {c}, soit <b>{nbF(pct, 0)}{NB}%</b> du tensioactif.</> };
   filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3],
+  return { intro, figure: <SvgStades/>, questions: [q1, q2, q3],
     retenir: ['Au-dessus de la CMC, les monomères libres restent à la concentration de la CMC.', 'Le reste du tensioactif (concentration totale − CMC) forme des micelles.', 'Plus on ajoute de tensioactif, plus la part dans les micelles augmente.'] };
 }
 function genPredoBeer() {
