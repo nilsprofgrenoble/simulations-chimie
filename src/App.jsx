@@ -19,6 +19,7 @@ import { EnTete } from "./EnTete";
 import { PiedDePage } from "./PiedDePage";
 import { SignalerProbleme } from "./SignalerProbleme";
 import { Calculatrice } from "./Calculatrice";
+import IndicesDefilement from "./IndicesDefilement";
 import { AccueilSite } from "./AccueilSite";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
@@ -1154,18 +1155,18 @@ export default function App() {
       <main className="colonne-page" style={styles.main}>
         {/* Titre de la simulation (l'en-tête du site, lui, reste fixe en haut) */}
         {activeId > 0 && (
-          <div style={{
+          <div className="barre-titre" style={{
             ...styles.topBar,
             maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box",
           }}>
-            <span aria-hidden="true" style={{ width: 56, height: 56, borderRadius: 18, background: [124, 324, 325].includes(activeId) ? 'transparent' : `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}>{({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId] ? <IconeFichier type={({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId]} t={44}/> : <Emo e={active.icon} t={34}/>}</span>
-            <h1 style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
+            <span aria-hidden="true" className="barre-titre-ico" style={{ width: 56, height: 56, borderRadius: 18, background: [124, 324, 325].includes(activeId) ? 'transparent' : `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}>{({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId] ? <IconeFichier type={({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId]} t={44}/> : <Emo e={active.icon} t={34}/>}</span>
+            <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
                 {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}
               </span>
             </h1>
             {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 82) && (
-              <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir onClick={() => {
+              <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={() => {
                 // Tableur, Texte, Grapheur : on donne un TP (le document ouvert est proposé), pas une « simulation »
                 if (activeId === 124 || activeId === 324 || activeId === 325) {
                   try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); window.sessionStorage.setItem('tp-nouveau-v1', JSON.stringify(d || {})); } catch { /* sans mémorisation : TP vide */ }
@@ -1176,7 +1177,7 @@ export default function App() {
               }} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 124 || activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
-            <button onClick={partager} style={{
+            <button onClick={partager} className="barre-titre-partage" aria-label="Partager le lien de cette page" style={{
               display:"flex", alignItems:"center", gap:6,
               padding:"8px 16px", borderRadius:999, border:"1.5px solid #d5dfeb",
               background: copyMsg ? "#2a9d8f" : "#ffffff",
@@ -1185,12 +1186,12 @@ export default function App() {
               transition:"all 0.2s", fontFamily:"'Nunito', sans-serif",
               whiteSpace:"nowrap",
             }}>
-              {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/>Partager</>}
+              {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/><span className="txt-partage">Partager</span></>}
             </button>
           </div>
         )}
 
-        <div style={styles.simContainer}>
+        <div className="sim-contenant" style={styles.simContainer}>
           {activeId === 0
             ? <AccueilSite onStart={(id) => naviguer(id || 1)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
             : <div style={{ textAlign: "left" }}>
@@ -1207,6 +1208,7 @@ export default function App() {
         <ToastRecompense naviguer={naviguer} />
         <BandeauDirect naviguer={naviguer} />
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
+        <IndicesDefilement cle={activeId} />
         <Calculatrice activeId={activeId} />
         <PiedDePage naviguer={naviguer} energyUrl={ENERGY_URL} />
       </main>

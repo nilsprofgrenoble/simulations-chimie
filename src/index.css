@@ -192,3 +192,42 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
   @page { size: A4; margin: 12mm; }
   .fiches-print * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ───── Habillage commun des simulations sur téléphone (≤ 700 px) : rien ne change sur ordinateur ─────
+   1. « Un problème ? » et « Calculatrice » : une barre fixe de 44 px en bas de l'écran, dont la place est réservée
+      (marge basse de la page) : ils restent accessibles en permanence et ne recouvrent plus aucun contenu.
+   2. En-tête de page compact : icône réduite, titre plus petit, « Partager » réduit à son pictogramme, onglets de mode sur une seule rangée défilante.
+   3. Tableaux : cellules resserrées et fondu au bord quand il reste du contenu à faire défiler (voir IndicesDefilement.jsx). */
+@media (max-width: 700px) {
+  .dock-btn { position: fixed !important; top: auto !important; bottom: 0 !important; width: 50%; height: 44px; min-height: 44px; margin: 0; box-sizing: border-box;
+    display: flex !important; align-items: center; justify-content: center; border-radius: 0 !important; box-shadow: none !important; border: 0 !important;
+    border-top: 1px solid #cbd5e1 !important; background: #fff !important; padding: 0 8px calc(env(safe-area-inset-bottom)) !important; z-index: 40; }
+  .dock-g { left: 0 !important; right: auto !important; border-right: 1px solid #cbd5e1 !important; }
+  .dock-d { right: 0 !important; left: auto !important; }
+  .dock-d[aria-expanded="true"] { background: #0b4f94 !important; color: #fff !important; }
+  body:has(.dock-btn) { padding-bottom: calc(44px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: 60px; }
+  .dock-panneau { bottom: calc(48px + env(safe-area-inset-bottom)) !important; }
+  .dock-toast { bottom: calc(56px + env(safe-area-inset-bottom)) !important; }
+  /* pendant la saisie, le clavier occupe l'écran : la barre s'efface pour ne pas gêner le champ */
+  body:has(input:focus, textarea:focus, select:focus) .dock-btn { display: none !important; }
+
+  .barre-titre { padding: 8px 12px 4px !important; gap: 10px !important; flex-wrap: wrap; }
+  .barre-titre-ico { width: 36px !important; height: 36px !important; border-radius: 12px !important; overflow: hidden; }
+  .barre-titre-ico > * { transform: scale(.78); }
+  .barre-titre-h1 { font-size: 20px !important; line-height: 1.15 !important; flex: 1 1 140px !important; }
+  .barre-titre-partage { padding: 0 10px !important; min-width: 40px; height: 40px; justify-content: center; }
+  .barre-titre-partage .txt-partage { display: none; }
+  .barre-titre-devoir { padding: 6px 11px !important; font-size: 12.5px !important; }
+  .sim-contenant { padding-top: 6px !important; }
+
+  .barre-modes { justify-content: flex-start !important; flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; min-width: 0; flex: 1 1 100%; scrollbar-width: none; gap: 5px !important; padding-bottom: 2px; }
+  .barre-modes::-webkit-scrollbar { display: none; }
+  .barre-modes > button { flex: 0 0 auto; padding: 5px 11px !important; font-size: 13px !important; min-height: 36px; white-space: nowrap; }
+
+  #zone-simulation table th, #zone-simulation table td { padding-left: 4px !important; padding-right: 4px !important; }
+  [data-defile-d] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent); }
+  [data-defile-g] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent); }
+  [data-defile-g][data-defile-d] { -webkit-mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
+  #zone-simulation table[data-defile-d], #zone-simulation table[data-defile-g] { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
+}

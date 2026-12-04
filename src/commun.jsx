@@ -868,7 +868,7 @@ export function BoutonsModes({ mode, setMode, modes = ['guide', 'explore', 'defi
   const simId = simDeLUrl();
   const def = { guide: [<><Pic n="compass"/>Parcours guidé</>, ORANGE_GUIDE], explore: [<><Pic n="search"/>Exploration libre</>, '#334155'], defi: [<><Pic n="target"/>Défi</>, '#0ea5e9'] };
   return (
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+    <div className="barre-modes" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {modes.map(m => <button key={m} onClick={() => { setMode(m); }} style={styleBouton(mode === m, def[m][1])}>{def[m][0]}</button>)}
       {modes.includes('defi') && <OngletExercices simId={simId}/>}
     </div>
