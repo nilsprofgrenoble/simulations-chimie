@@ -128,27 +128,6 @@ const SITUATIONS_BASE = [
       retenir: ['Une bonne réponse enchaîne : événement brusque → capteur trop lent → décision tardive → conséquence concrète.'],
     },
     {
-      id: 'reponse-tunnel-sortie', titre: 'Temps de réponse : sortie d’un tunnel',
-      schema: { type: 'retard', sens: 'hausse', grandeur: 'éclairement', seuilNom: 'seuil d’extinction', apres: { annote: true } },
-      enonce: 'Les mêmes phares automatiques s’éteignent quand l’éclairement mesuré dépasse un seuil. La voiture sort du tunnel : l’éclairement passe très vite de 100 lx à 10 000 lx. Le temps de réponse du capteur est trop long.',
-      evt: [
-        V('L’éclairement augmente brusquement à la sortie du tunnel', 'C’est le changement rapide que le capteur doit suivre, cette fois dans l’autre sens : de faible à fort.'),
-        F('L’éclairement diminue brusquement', 'C’était le cas à l’entrée du tunnel. À la sortie, la lumière du jour revient : l’éclairement augmente.'),
-        F('La tension d’alimentation du capteur diminue', 'L’alimentation n’est pas concernée.'),
-      ],
-      lent: [
-        V('Le signal du capteur reste trop longtemps faible : le système croit qu’il fait encore sombre', 'La valeur mesurée met du temps à rejoindre sa valeur finale, donc elle reste celle d’un faible éclairement.'),
-        F('Le signal du capteur dépasse tout de suite le seuil', 'Ce serait un capteur rapide. Avec un temps de réponse trop long, le seuil n’est atteint qu’après un certain délai.'),
-        F('Le signal du capteur oscille autour du seuil sans se stabiliser', 'Un temps de réponse long ralentit l’évolution du signal, mais ne le fait pas osciller : il atteint simplement sa valeur finale plus tard.'),
-      ],
-      rep: [
-        V('Sortie du tunnel : l’éclairement augmente brusquement. Si le capteur est trop lent, il mesure encore un faible éclairement, donc l’extinction des phares est décidée trop tard : ils restent allumés quelques secondes en plein jour. La conséquence est limitée (consommation inutile, pas de danger), contrairement à l’entrée dans le tunnel.', 'La réponse suit la structure attendue et nuance la gravité : l’enjeu de sécurité est surtout à l’entrée du tunnel.'),
-        F('Le capteur est lent, donc les phares s’éteignent trop tard et c’est très dangereux.', 'Le sens est bon, mais « très dangereux » est exagéré : des phares allumés en plein jour ne mettent pas en danger le conducteur. La conséquence doit être concrète et proportionnée.'),
-        F('À la sortie du tunnel, l’éclairement augmente brusquement ; il faut donc un capteur très précis pour que les phares s’éteignent au bon moment.', 'Confusion avec la précision (écart à la valeur vraie) : ici, c’est la rapidité qui compte. On ne dit ni ce que fait un capteur lent, ni la conséquence.'),
-      ],
-      retenir: ['Le temps de réponse compte dans les deux sens (augmentation ou diminution) ; la gravité de la conséquence dépend de la situation.'],
-    },
-    {
       id: 'reponse-fumee', titre: 'Temps de réponse : détecteur de fumée',
       schema: { type: 'retard', sens: 'hausse', grandeur: 'concentration en particules', seuilNom: 'seuil d’alarme', apres: { annote: true } },
       enonce: 'Un détecteur de fumée déclenche une alarme quand la concentration en particules dépasse un seuil. Un incendie démarre dans une pièce : la concentration en particules augmente brusquement. Le temps de réponse du capteur est trop long.',
