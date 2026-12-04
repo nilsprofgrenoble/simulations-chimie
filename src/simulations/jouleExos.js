@@ -64,7 +64,7 @@ const tire = t => t[Math.floor(Math.random() * t.length)];
 const NBSP = s => s.replace(/ /g, '\u00a0');
 const T = id => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
-const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
+const epure = f => (p, q) => { const b = f(p, q); const dedans = ([k]) => b.texte.some(t => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(dedans)), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(dedans)) }; };
 const virg = (x, d) => Number(x).toFixed(d).replace('.', ',');
 export const JOU_SAPP = [
   {

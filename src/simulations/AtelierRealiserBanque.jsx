@@ -4784,7 +4784,7 @@ function genModesFreine() {
     m = tire([1, 2, 3, 4]); v0 = tire([4, 5, 6, 8]); v1 = tire([1, 2, 3]); dt = tire([2, 3, 4, 5]);
     Ec0 = 0.5 * m * v0 * v0; Ec1 = 0.5 * m * v1 * v1; W = Ec1 - Ec0; P = Math.abs(W) / dt;
   } while (v1 >= v0 || new Set([Ec0, Ec1, Math.abs(W), P].map(v => Number(v.toPrecision(3)))).size < 4);
-  const intro = `Un chariot de masse ${m}${NB}kg roule sur un sol horizontal : une force de freinage fait passer sa vitesse de ${v0}${NB}m/s à ${v1}${NB}m/s en ${dt}${NB}s. C’est la seule force qui fait varier sa vitesse. On étudie le système « le chariot ».`;
+  const intro = `Un chariot de masse ${m}${NB}kg roule sur un sol horizontal. Une force de freinage fait passer sa vitesse de ${v0}${NB}m/s à ${v1}${NB}m/s en ${dt}${NB}s. C’est la seule force qui fait varier sa vitesse. On étudie le système « le chariot ».`;
   const q1 = { id: 'f0', type: 'num', q: <>Calculez l’<b>énergie cinétique initiale</b> du chariot (en J, 2 chiffres significatifs).</>, unite: 'J', vrai: Ec0, tolRel: 0.05, csMin: 2,
     aide: 'Ec = ½ × m × v², avec v en m/s.',
     pieges: [[m * v0 * v0, 'Il manque le facteur ½ : Ec = ½ × m × v².'], [0.5 * m * v0, 'La vitesse doit être élevée au carré.']],

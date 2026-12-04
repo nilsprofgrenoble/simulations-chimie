@@ -6060,3 +6060,4 @@ Object.assign(SYMBOLES, {
 
 ['Réflexion totale et angle limite', 'Mesure d’un indice de réfraction et incertitude', 'Réfractométrie et concentration'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Transmission de signaux numériques', 'Filtrage et amplification de tension'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Chaîne énergétique, conservation de l’énergie et rendement', 'Conservation de l’énergie : bilan et signe des transferts', 'Formes d’énergie stockée : cinétique, potentielle, interne', 'Travail ou transfert thermique : classer les transferts d’énergie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
