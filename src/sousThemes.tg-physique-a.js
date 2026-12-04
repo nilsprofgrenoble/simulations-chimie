@@ -9,7 +9,7 @@
 export default {
   'tg-decrire-mouvement': [
     { id: 'derivees', nom: 'Vitesse et accélération : dériver la position', capacite: 'Définir le vecteur vitesse comme la dérivée du vecteur position et le vecteur accélération comme la dérivée du vecteur vitesse ; en établir les coordonnées cartésiennes à partir de x(t).',
-      refs: ['36:vac-calcul', '34:vac-sapp-derivee', '37:prevoir:vac-ana-tangente', '37:prevoir:vac-ana-polynome', '77:plausible:vac-val-derivee', '77:plausible:vac-val-ordre'] },
+      refs: ['36:vac-calcul', '34:vac-sapp-derivee', '37:prevoir:vac-ana-polynome', '77:plausible:vac-val-derivee'] },
     { id: 'chronophoto', nom: 'Chronophotographie : vitesse et accélération', capacite: 'Exploiter une chronophotographie pour déterminer les coordonnées approchées, ou représenter les vecteurs vitesse et accélération.',
       refs: ['34:vac-sapp-chrono', '37:mouvement:vac-ana-sommet', '77:plausible:vac-val-signe'] },
     { id: 'rectilignes', nom: 'L’accélération des mouvements rectilignes', capacite: 'Caractériser le vecteur accélération d’un mouvement rectiligne, rectiligne uniforme et rectiligne uniformément accéléré.',

@@ -870,7 +870,7 @@ function genDoppler() {
     pieges: [[c * fe3 / d3, 'Le rapport est inversé : v = frac(c × δf|f_e).'], [c * d3 / (fe3 / 1000), 'f_e doit être en hertz comme δf.']],
     expl: <>v = {avecIndices('frac(c × δf|f_e)')} = <Frac haut={<>340 × {d3}</>} bas={<>{fe3}</>} /> = <b>{avecU(vr4, 'm/s', 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 1e-9); });
-  return { intro: 'Effet Doppler : calculer un décalage, puis la vitesse, en gardant des unités cohérentes (hertz).', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, un chariot porte un émetteur ultrasonore et roule sur un rail vers un récepteur fixe. Le spectre du signal reçu montre un pic légèrement décalé par rapport à la fréquence émise, et l’on veut en déduire la vitesse du chariot en gardant des unités cohérentes.', questions: [q1, q2, q3, q4],
     retenir: ['Décalage Doppler : δf = |f_r − f_e| ; si v ≪ c, δf = frac(f_e × v|c).', 'On en tire la vitesse : v = frac(c × δf|f_e), avec δf et f_e dans la même unité (hertz).', 'Se rapproche ⇒ f_r > f_e ; s’éloigne ⇒ f_r < f_e ; δf est toujours positif.'] };
 }
 
@@ -899,7 +899,7 @@ function genDopplerTG() {
     pieges: [[dL * 1e6, 'Le résultat est à donner en mégahertz : divisez par 10⁶.'], [vL / lamL / 1e6, 'λ doit être en mètres : 1 nm = 10⁻⁹ m.']],
     expl: <>f<sub>e</sub> = {avecIndices('frac(c|λ)')} = <Frac haut={<>3,00 × 10⁸</>} bas={<>{lamL} × 10⁻⁹</>} /> ≈ {nb(3e8 / (lamL * 1e-9), 3)} Hz, donc δf = f<sub>e</sub> × {avecIndices('frac(v|c)')} = {avecIndices('frac(v|λ)')} = <b>{avecU(dL, 'MHz', 3)}</b> (le décalage relatif {avecIndices('frac(δf|f_e)')} = {avecIndices('frac(v|c)')} est minuscule, mais f<sub>e</sub> est énorme).</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 1e-9); });
-  return { intro: 'Effet Doppler : établir l’expression de la fréquence reçue devant et derrière un émetteur mobile, puis l’appliquer au son et à la lumière.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un chariot équipé d’un émetteur sonore passe devant un observateur immobile, et la note paraît plus aiguë à l’approche, plus grave ensuite. Pour comprendre pourquoi, on compare la distance entre deux fronts d’onde devant et derrière l’émetteur, puis on se demande ce que deviendrait le décalage avec une diode laser portée par le chariot.', questions: [q1, q2, q3, q4],
     retenir: ['Devant : λ_A = (c − v) T_e, donc f_A = frac(f_e|1 − frac(v|c)) ; derrière : f_B = frac(f_e|1 + frac(v|c)).', 'Si v ≪ c : δf ≈ frac(f_e × v|c), donc frac(δf|f_e) = frac(v|c).', 'Même méthode pour le son et la lumière : seule la célérité c change.'] };
 }
 
@@ -8115,7 +8115,7 @@ function genVecteursVATG() {
     pieges: [[2 * t0, 'Il manque le facteur 2 de la dérivée : v_x(t) = 2 A t + B, donc t_0 = frac(−B|2A).'], [t0 / 2, 'Vous avez divisé deux fois par 2 : v_x(t) = 2 A t + B, donc t_0 = frac(−B|2A), et non frac(−B|4A).'], [4 * t0, 'Vous avez multiplié par 2 au lieu de diviser par 2 : t_0 = frac(−B|2A).'], [-t0, 'Vérifiez le signe : B est négatif, donc frac(−B|2A) est positif.']],
     expl: <>v<sub>x</sub>(t) = 2 × {nb(A2, 2)} t − {nb(-B2, 2)} ; v<sub>x</sub> = 0 pour t<sub>0</sub> = {avecIndices(`frac(${nb(-B2, 2)}|2 × ${nb(A2, 2)})`)} = <b>{nb(t0, 3)}{NB}s</b>.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Du vecteur position au vecteur vitesse puis au vecteur accélération : coordonnées approchées sur une chronophotographie et dérivées de x(t).', questions: [q1, q2, q3, q4],
+  return { intro: 'Un mobile se déplace sur l’axe Ox et on le photographie à intervalles réguliers. À partir des positions relevées sur la chronophotographie, on estime sa vitesse puis son accélération, puis on compare avec ce que donne la dérivation d’une position x(t) connue.', questions: [q1, q2, q3, q4],
     retenir: ['Sur une chronophotographie : v_x(i) ≈ frac(x(i+1) − x(i−1)|2τ) et a_x(i) ≈ frac(v_x(i+1) − v_x(i−1)|2τ).', 'a_x se calcule avec son signe : frac(vitesse après − vitesse avant|2τ). a_x négative : le vecteur accélération est de sens opposé à l’axe Ox.', 'En coordonnées : v_x = frac(dx|dt) et a_x = frac(dv_x|dt) ; la dérivée de a t² est 2 a t et celle de b t est b.', 'Le mobile s’arrête un instant quand v_x = 0, mais son accélération n’est pas nulle pour autant.'] };
 }
 

@@ -293,15 +293,15 @@ export const ENONCES = [
         ', et se rapproche d’un récepteur fixe. La célérité du son dans l’air est ', T('c'), '. '];
       if (q === 0) {
         tokens.df = tok(`${p.df} Hz`, 'Décalage Doppler lu sur le spectre (écart entre la fréquence reçue et la fréquence émise)', p.df, 'Hz');
-        return { tokens, derivees: [{ id: 'rap', nom: 'Rapport δf / f_e (égal à v / c)', expr: 'δf / f_e', val: p.df / p.fe, u: '' }],
+        return { tokens, derivees: ['Rapport frac(δf|f_e), égal à frac(v|c)'],
           texte: [...debut, 'Sur le spectre du signal reçu, le décalage Doppler lu vaut ', T('df'), '. À quelle vitesse roule le chariot ?'],
           utiles: ['fe', 'c', 'df'],
           raisons: { L: 'La longueur du rail ne joue pas dans l’effet Doppler : seule la vitesse compte, pas la distance parcourue.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
           cherche: { bonne: 'La vitesse v du chariot (en m/s)', faux: ['La fréquence reçue f_r (en Hz)', 'La longueur d’onde émise λ (en m)', 'La durée de l’enregistrement T (en s)'] },
-          manque: null, solution: { txt: 'v = c × δf / f_e (v très inférieure à c)', val: 340 * p.df / p.fe, u: 'm/s' } };
+          manque: null, solution: { txt: 'v = frac(c × δf|f_e) (v très inférieure à c)', val: 340 * p.df / p.fe, u: 'm/s' } };
       }
       tokens.v = tok(`${nb(p.v, 2)} m/s`, 'Vitesse du chariot', p.v, 'm·s⁻¹');
-      return { tokens, derivees: [{ id: 'rap', nom: 'Rapport v / c', expr: 'v / c', val: p.v / c, u: '' }],
+      return { tokens, derivees: ['Rapport frac(v|c)'],
         texte: [...debut, 'Le chariot roule à ', T('v'), '. Quel décalage Doppler s’attend-on à lire sur le spectre ?'],
         utiles: ['fe', 'c', 'v'],
         raisons: { L: 'La longueur du rail ne joue pas dans l’effet Doppler.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
@@ -321,15 +321,15 @@ export const ENONCES = [
         P: tok(`${p.P} mW`, 'Puissance du laser', p.P / 1000, 'W'),
         m: tok(`${p.m} g`, 'Masse du chariot', p.m / 1000, 'kg'),
       };
-      const debut = ['Une diode laser de puissance ', T('P'), ' est fixée sur un chariot de masse ', T('m'), ' qui roule à vitesse constante vers un récepteur fixe. La lumière émise a pour longueur d’onde ', T('lam'),
-        ' ; la célérité de la lumière est ', T('c'), '. La vitesse du chariot est très inférieure à celle de la lumière. '];
-      const derivees = [{ id: 'fe', nom: 'Fréquence émise f_e', expr: 'f_e = frac(c|λ)', val: fe, u: 'Hz' }];
+      const debut = ['Une diode laser de puissance ', T('P'), ', fixée sur un chariot de masse ', T('m'), ', roule vers un récepteur fixe. Sa lumière a pour longueur d’onde ', T('lam'),
+        ' ; la célérité de la lumière est ', T('c'), '. Le chariot est très lent devant la lumière. '];
+      const derivees = ['Fréquence émise : f_e = frac(c|λ)'];
       if (q === 0) {
         tokens.v = tok(`${nb(p.v, 1)} m/s`, 'Vitesse du chariot', p.v, 'm·s⁻¹');
         return { tokens, derivees, texte: [...debut, 'Le chariot roule à ', T('v'), '. Quel décalage Doppler observe-t-on sur la fréquence de la lumière reçue ?'],
           utiles: ['lam', 'c', 'v'],
           raisons: { P: 'La puissance du laser donne l’intensité lumineuse, pas la fréquence : elle n’intervient pas dans le décalage.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
-          cherche: { bonne: 'Le décalage Doppler δf (en Hz)', faux: ['La fréquence émise f_e uniquement (en Hz)', 'La vitesse du chariot (en m/s)', 'Le décalage relatif δf / f_e (sans unité)'] },
+          cherche: { bonne: 'Le décalage Doppler δf (en Hz)', faux: ['La fréquence émise f_e uniquement (en Hz)', 'La vitesse du chariot (en m/s)', 'Le décalage relatif frac(δf|f_e) (sans unité)'] },
           manque: null, solution: { txt: 'f_e = frac(c|λ) puis δf = frac(f_e × v|c)', val: df, u: 'Hz' } };
       }
       const dfAff = Number((df / 1e6).toFixed(2));
@@ -338,7 +338,7 @@ export const ENONCES = [
         utiles: ['lam', 'c', 'df'],
         raisons: { P: 'La puissance du laser n’intervient pas dans le décalage de fréquence.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
         cherche: { bonne: 'La vitesse v du chariot (en m/s)', faux: ['La fréquence émise f_e (en Hz)', 'La fréquence reçue f_r (en Hz)', 'L’énergie d’un photon (en J)'] },
-        manque: null, solution: { txt: 'f_e = frac(c|λ) puis v = c × δf / f_e', val: c * dfAff * 1e6 / fe, u: 'm/s' } };
+        manque: null, solution: { txt: 'f_e = frac(c|λ) puis v = frac(c × δf|f_e)', val: c * dfAff * 1e6 / fe, u: 'm/s' } };
     },
   },
   // ───────────────────────────── Cinétique (TG) : vitesse volumique et loi d’ordre 1
@@ -3827,27 +3827,29 @@ export const ENONCES = [
   // ───────────────────────────── Ondes (TSTL) : diffraction, interférences, réseaux
   {
     id: 'ondDiffraction', schema: () => ({ type: 'diffraction', obstacle: 'fente' }), domaine: 'Ondes', titre: 'Largeur d’une fente par diffraction', noms: ['Angle d’ouverture', 'Largeur de la fente'],
-    gen: () => { const lam = tire([532, 633, 650]), a = tire([40, 50, 60, 80, 100]), D = tire([1.5, 2.0, 2.5, 3.0]); return { lam, a, D, L: Math.round(2 * lam * 1e-9 * D / (a * 1e-6) * 1e4) / 10, P: tire([1, 5]) }; },
+    gen: () => { const lam = tire([532, 633, 650]), a = tire([40, 50, 60, 80, 100]), D = tire([1.5, 2.0, 2.5, 3.0]); return { lam, a, D, L: Math.round(2 * lam * 1e-9 * D / (a * 1e-6) * 1e4) / 10, P: tire([1, 5]), H: tire([1, 2, 3]) }; },
     build: (p, q) => {
       const tokens = {
         lam: tok(`${p.lam} nm`, 'Longueur d’onde du laser', p.lam, 'nm'),
         P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'),
         D: tok(`${nb(p.D, 1)} m`, 'Distance entre la fente et l’écran', p.D, 'm'),
         L: tok(`${nb(p.L, 1)} mm`, 'Largeur de la tache centrale', p.L, 'mm'),
+        H: tok(`${p.H} cm`, 'Hauteur de la fente', p.H, 'cm'),
       };
       const theta = p.L * 1e-3 / (2 * p.D);
-      const debut = ['Un laser de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ' éclaire une fente fine et verticale. Sur un écran placé à ', T('D'), ' de la fente, la tache centrale de diffraction, mesurée entre ses deux premières extinctions, a une largeur ', T('L'),
-        '. Les angles sont petits : on prend tan θ ≈ θ, avec θ en radian ; l’angle d’ouverture θ est la demi-largeur angulaire de la tache centrale, vue depuis la fente, et on admet θ = λ / a pour une fente de largeur a. '];
+      const debut = ['Un laser de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ' éclaire une fente verticale de hauteur ', T('H'), '. À ', T('D'), ' de la fente, la tache centrale de diffraction (entre les deux premières extinctions) mesure ', T('L'),
+        '. Angles petits : θ, demi-largeur angulaire de la tache, vérifie θ = frac(λ|a). '];
       const rP = 'La puissance du laser change l’éclat de la figure, pas ses dimensions.';
+      const rH = 'La hauteur d’une fente verticale ne modifie pas la largeur de la figure de diffraction.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’angle d’ouverture θ de la figure ?'], utiles: ['L', 'D'],
-        raisons: { lam: 'La longueur d’onde servira ensuite à relier θ à la largeur de la fente, mais elle n’intervient pas pour obtenir θ à partir de la géométrie.', P: rP },
+        raisons: { lam: 'La longueur d’onde servira ensuite à relier θ à la largeur de la fente, mais elle n’intervient pas pour obtenir θ à partir de la géométrie.', P: rP, H: rH },
         cherche: { bonne: 'L’angle d’ouverture θ de la figure (en rad)', faux: ['La largeur a de la fente (en µm)', 'La largeur L de la tache centrale (en mm)', 'La longueur d’onde λ du laser (en nm)'] },
         manque: null, solution: { txt: 'θ = frac(L|2D)', val: theta, u: 'rad' } };
       return { tokens, texte: [...debut, 'Quelle est la largeur a de la fente ?'], utiles: ['lam', 'L', 'D'],
-        derivees: [{ id: 'theta', nom: 'Angle d’ouverture', expr: 'θ = frac(L|2D)', val: theta, u: 'rad' }],
-        raisons: { P: rP },
+        derivees: ['Angle d’ouverture : θ = frac(L|2D)'],
+        raisons: { P: rP, H: rH },
         cherche: { bonne: 'La largeur a de la fente (en µm)', faux: ['L’angle d’ouverture θ de la figure (en rad)', 'La largeur L de la tache centrale (en mm)', 'La longueur d’onde λ du laser (en nm)'] },
-        manque: null, solution: { txt: 'a = frac(λ|θ) = 2λD / L', val: p.lam * 1e-9 / theta * 1e6, u: 'µm' } };
+        manque: null, solution: { txt: 'a = frac(λ|θ) = frac(2 λ D|L)', val: p.lam * 1e-9 / theta * 1e6, u: 'µm' } };
     },
   },
   {
@@ -3857,7 +3859,7 @@ export const ENONCES = [
         const lam = tire([532, 633, 650]), l = tire([200, 250, 300, 400, 500]), a = tire([30, 40, 50]), D = tire([1.5, 2.0, 2.5, 3.0]), N = tire([7, 9, 11]);
         if ((N - 1) / 2 > 0.6 * l / a) continue;                       // les franges comptées restent bien lumineuses, dans la tache centrale de diffraction
         const i = lam * 1e-9 * D / (l * 1e-6) * 1e3;                   // mm
-        return { lam, l, a, D, N, X: Math.round((N - 1) * i * 10) / 10 };
+        return { lam, l, a, D, N, X: Math.round((N - 1) * i * 10) / 10, P: tire([1, 5]) };
       }
     },
     build: (p, q) => {
@@ -3867,17 +3869,19 @@ export const ENONCES = [
         D: tok(`${nb(p.D, 1)} m`, 'Distance entre les fentes et l’écran', p.D, 'm'),
         N: tok(`${p.N} franges brillantes`, 'Nombre de franges brillantes comptées', p.N, ''),
         X: tok(`${nb(p.X, 1)} mm`, 'Distance entre le centre de la première et celui de la dernière frange comptée', p.X, 'mm'),
+        P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'),
       };
       const i = p.X / (p.N - 1);
-      const debut = ['Un laser de longueur d’onde ', T('lam'), ' éclaire deux fentes identiques, de largeur ', T('a'), ' chacune, séparées par une distance l. L’écran est à ', T('D'), ' des fentes. On compte ', T('N'), ' consécutives, régulièrement espacées (la lumière diffractée par chaque fente étale la figure, mais on n’en tient pas compte ici) ; la distance entre le centre de la première et celui de la dernière vaut ', T('X'), '. '];
+      const debut = ['Un laser de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ' éclaire deux fentes identiques de largeur ', T('a'), ', distantes de l ; l’écran est à ', T('D'), '. On compte ', T('N'), ' consécutives et régulièrement espacées ; leurs centres extrêmes sont distants de ', T('X'), '. '];
+      const rP = 'La puissance du laser règle l’éclat des franges, pas leur espacement.';
       const rA = 'La largeur de chaque fente règle l’étendue de la zone éclairée (diffraction par chaque fente), pas l’écart entre deux franges voisines.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’interfrange i (distance entre deux franges brillantes consécutives) ?'], utiles: ['X', 'N'],
-        raisons: { lam: 'La longueur d’onde permettrait de calculer l’interfrange si l était connue ; ici l’interfrange est mesurée directement sur l’écran.', a: rA, D: 'La distance fentes-écran ne sert pas à mesurer une distance déjà relevée sur l’écran.' },
+        raisons: { lam: 'La longueur d’onde permettrait de calculer l’interfrange si l était connue ; ici l’interfrange est mesurée directement sur l’écran.', a: rA, P: rP, D: 'La distance fentes-écran ne sert pas à mesurer une distance déjà relevée sur l’écran.' },
         cherche: { bonne: 'L’interfrange i (en mm)', faux: ['La distance l entre les deux fentes (en µm)', 'La distance X divisée par le nombre N de franges (en mm)', 'La longueur d’onde λ du laser (en nm)'] },
         manque: null, solution: { txt: 'i = frac(X|N − 1) : N franges délimitent N − 1 interfranges', val: i, u: 'mm' } };
       return { tokens, texte: [...debut, 'Quelle est la distance l entre les deux fentes ?'], utiles: ['lam', 'D', 'X', 'N'],
-        derivees: [{ id: 'i', nom: 'Interfrange', expr: 'i = frac(X|N − 1)', val: i, u: 'mm' }],
-        raisons: { a: rA },
+        derivees: ['Interfrange : i = frac(X|N − 1)'],
+        raisons: { a: rA, P: rP },
         cherche: { bonne: 'La distance l entre les deux fentes (en µm)', faux: ['L’interfrange i (en mm)', 'La largeur a de chaque fente (en µm)', 'La distance D entre les fentes et l’écran (en m)'] },
         manque: null, solution: { txt: 'l = frac(λ·D|i)', val: p.lam * 1e-9 * p.D / (i * 1e-3) * 1e6, u: 'µm' } };
     },
@@ -3887,7 +3891,7 @@ export const ENONCES = [
     gen: () => {
       const lam = tire([405, 532, 650]), n = tire([200, 250, 400, 500]), D = tire([1.0, 1.5]), a = 1e3 / n;           // a en µm
       const th = Math.asin(lam * 1e-3 / a);                                                                               // sin θ₁ = λ / a (λ en nm, a en µm : facteur 10⁻³)
-      return { lam, n, D, a, x1: Math.round(D * Math.tan(th) * 1e3) / 10, P: tire([1, 5]) };                              // x₁ en cm, au mm près
+      return { lam, n, D, a, x1: Math.round(D * Math.tan(th) * 1e3) / 10, P: tire([1, 5]), w: tire([2, 3, 4]) };                              // x₁ en cm, au mm près
     },
     build: (p, q) => {
       const tokens = {
@@ -3896,22 +3900,24 @@ export const ENONCES = [
         D: tok(`${nb(p.D, 1)} m`, 'Distance entre le réseau et l’écran', p.D, 'm'),
         x1: tok(`${nb(p.x1, 1)} cm`, 'Distance entre la tache d’ordre 1 et la tache centrale', p.x1, 'cm'),
         P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'),
+        w: tok(`${p.w} cm`, 'Largeur de la zone éclairée du réseau', p.w, 'cm'),
       };
       const th = Math.atan(p.x1 * 1e-2 / p.D), s1 = Math.sin(th);
       const rP = 'La puissance du laser change l’éclat des taches, pas leur position.';
+      const rW = 'La largeur de la zone éclairée change le nombre de traits utilisés, donc la finesse des taches, pas leur position.';
       const entete = ['Un laser éclaire sous incidence normale un réseau, placé à ', T('D'), ' d’un écran. '];
-      if (q === 0) return { tokens: { D: tokens.D, x1: tokens.x1, P: tokens.P }, derivees: [], texte: [...entete, 'Le laser a une puissance ', T('P'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est l’angle de déviation θ₁ de l’ordre 1 (en degré) ? '],
-        utiles: ['x1', 'D'], raisons: { P: rP },
+      if (q === 0) return { tokens: { D: tokens.D, x1: tokens.x1, P: tokens.P, w: tokens.w }, derivees: [], texte: [...entete, 'Le laser, de puissance ', T('P'), ', éclaire une zone de largeur ', T('w'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est l’angle de déviation θ₁ de l’ordre 1 (en degré) ? '],
+        utiles: ['x1', 'D'], raisons: { P: rP, w: rW },
         cherche: { bonne: 'L’angle de déviation θ₁ de l’ordre 1 (en degré)', faux: ['Le pas a du réseau (en µm)', 'La distance x₁ entre les deux taches (en cm)', 'Le sinus de l’angle θ₁ (sans unité)'] },
         manque: null, solution: { txt: 'tan θ₁ = frac(x₁|D), donc θ₁ = arctan(frac(x₁|D))', val: th * 180 / Math.PI, u: '°' } };
-      if (q === 1) return { tokens: { lam: tokens.lam, D: tokens.D, x1: tokens.x1, P: tokens.P }, texte: [...entete, 'Le laser a une longueur d’onde ', T('lam'), ' et une puissance ', T('P'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est le pas a du réseau, sachant que sin θ₁ = frac(λ|a) pour l’ordre 1 ? '],
-        utiles: ['lam', 'x1', 'D'], derivees: [{ id: 'th', nom: 'Angle de déviation de l’ordre 1', expr: 'θ₁ = arctan(frac(x₁|D))', val: th * 180 / Math.PI, u: '°' }],
-        raisons: { P: rP },
+      if (q === 1) return { tokens: { lam: tokens.lam, D: tokens.D, x1: tokens.x1, P: tokens.P, w: tokens.w }, texte: [...entete, 'Le laser, de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ', éclaire une zone de largeur ', T('w'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est le pas a du réseau, sachant que sin θ₁ = frac(λ|a) pour l’ordre 1 ? '],
+        utiles: ['lam', 'x1', 'D'], derivees: ['Angle de déviation de l’ordre 1 : θ₁ = arctan(frac(x₁|D))'],
+        raisons: { P: rP, w: rW },
         cherche: { bonne: 'Le pas a du réseau (en µm)', faux: ['L’angle de déviation θ₁ de l’ordre 1 (en degré)', 'Le nombre de traits par millimètre du réseau (en mm⁻¹)', 'La longueur d’onde λ du laser (en nm)'] },
-        manque: null, solution: { txt: 'a = λ / sin θ₁', val: p.lam * 1e-9 / s1 * 1e6, u: 'µm' } };
-      return { tokens: { n: tokens.n, D: tokens.D, x1: tokens.x1, P: tokens.P }, texte: [...entete, 'Le réseau comporte ', T('n'), '. Le laser a une puissance ', T('P'), ' ; sa longueur d’onde est inconnue. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quelle est la longueur d’onde λ du laser, sachant que sin θ₁ = frac(λ|a) pour l’ordre 1 ? '],
-        utiles: ['n', 'x1', 'D'], derivees: [{ id: 'a', nom: 'Pas du réseau', expr: 'a = frac(1|n)', val: 1e3 / p.n, u: 'µm' }, { id: 'th', nom: 'Angle de déviation de l’ordre 1', expr: 'θ₁ = arctan(frac(x₁|D))', val: th * 180 / Math.PI, u: '°' }],
-        raisons: { P: rP },
+        manque: null, solution: { txt: 'a = frac(λ|sin θ₁)', val: p.lam * 1e-9 / s1 * 1e6, u: 'µm' } };
+      return { tokens: { n: tokens.n, D: tokens.D, x1: tokens.x1, P: tokens.P, w: tokens.w }, texte: [...entete, 'Le réseau comporte ', T('n'), '. Le laser (puissance ', T('P'), ', zone éclairée de largeur ', T('w'), ') a une longueur d’onde inconnue. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale. Quelle est cette longueur d’onde, sachant que sin θ₁ = frac(λ|a) ? '],
+        utiles: ['n', 'x1', 'D'], derivees: ['Pas du réseau : a = frac(1|n)', 'Angle de déviation de l’ordre 1 : θ₁ = arctan(frac(x₁|D))'],
+        raisons: { P: rP, w: rW },
         cherche: { bonne: 'La longueur d’onde λ du laser (en nm)', faux: ['Le pas a du réseau (en µm)', 'L’angle de déviation θ₁ de l’ordre 1 (en degré)', 'La fréquence du laser (en Hz)'] },
         manque: null, solution: { txt: 'λ = a·sin θ₁', val: 1e3 / p.n * s1 * 1e3, u: 'nm' } };
     },
@@ -3933,7 +3939,7 @@ export const ENONCES = [
         return { tokens, derivees: [], texte: [...debut, 'Un écho est reçu ', T('dt'), ' après l’émission : il provient d’une interface entre deux organes. À quelle profondeur se trouve cette interface ?'],
           utiles: ['v', 'dt'], raisons,
           cherche: { bonne: 'La profondeur d de l’interface (en cm)', faux: ['Le trajet total aller-retour de l’impulsion (en cm)', 'La longueur d’onde des ultrasons (en mm)', 'La fréquence de l’écho reçu (en MHz)'] },
-          manque: null, solution: { txt: 'd = v × Δt / 2 : l’impulsion fait un aller-retour', val: p.v * dt * 1e-6 / 2 * 100, u: 'cm' } };
+          manque: null, solution: { txt: 'd = frac(v × Δt|2) : l’impulsion fait un aller-retour', val: p.v * dt * 1e-6 / 2 * 100, u: 'cm' } };
       }
       tokens.d = tok(`${p.d} cm`, 'Profondeur de l’interface entre deux organes', p.d, 'cm');
       return { tokens, derivees: [], texte: [...debut, 'Une interface entre deux organes se trouve à ', T('d'), ' de la sonde. Quel retard présente l’écho de cette interface par rapport à l’émission ?'],
@@ -6060,3 +6066,4 @@ Object.assign(SYMBOLES, {
 ['Synthèse organique', 'Optimiser une synthèse', 'Mécanismes réactionnels', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Mesure et incertitudes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Distillation', 'Évaporation et cristallisation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Ondes', 'Vecteurs vitesse et accélération'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

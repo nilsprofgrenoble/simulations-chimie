@@ -5,8 +5,8 @@
 //  Les exercices d'échographie (thème « Ondes ») figurent aussi dans le chapitre « tstl-ondes » : le programme les range dans « Des ondes pour observer ».
 // ═══════════════════════════════════════════════════════════════════════════
 
-const ECHO = ['34:ondEcho', '37:prevoir:ech-aller-retour', '37:prevoir:ech-frequence-resolution', '37:prevoir:ech-interface-gel', '37:prevoir:e2d-eventail',
-  '37:prevoir:e2d-profondeur-apparente', '37:prevoir:e2d-frequence-profondeur', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur',
+const ECHO = ['34:ondEcho', '37:prevoir:e2d-eventail',
+  '37:prevoir:e2d-profondeur-apparente', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur',
   '37:prevoir:ctl-prev-ultrasons-temperature'];
 
 export default {
