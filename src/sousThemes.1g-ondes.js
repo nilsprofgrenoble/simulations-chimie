@@ -31,13 +31,13 @@ export default {
   ],
   '1g-lentille': [
     { id: 'position', nom: 'Où se forme l’image ?', capacite: 'Exploiter la relation de conjugaison (fournie) pour déterminer la position de l’image d’un objet-plan réel ; réaliser une mise au point.',
-      refs: ['34:lum1-projecteur', '37:prevoir:lum1-conjugaison-calcul', '37:prevoir:lum1-mise-au-point', '77:plausible:lum1-val-conjugaison'] },
+      refs: ['34:lum1-projecteur', '37:prevoir:lum1-mise-au-point', '77:plausible:lum1-val-conjugaison'] },
     { id: 'grandissement', nom: 'Taille et sens de l’image', capacite: 'Exploiter la relation de grandissement (fournie) pour déterminer la taille et le sens de l’image.',
-      refs: ['37:prevoir:lum1-grandissement-signe', '37:prevoir:lum1-grandissement-image-reelle', '77:plausible:lum1-val-grandissement', '77:plausible:lum1-val-grandissement-inverse'] },
+      refs: ['37:prevoir:lum1-grandissement-image-reelle', '77:plausible:lum1-val-grandissement', '77:plausible:lum1-val-grandissement-inverse'] },
     { id: 'virtuelle', nom: 'Image réelle ou image virtuelle', capacite: 'Déterminer les caractéristiques de l’image : réelle ou virtuelle, droite ou renversée, selon la position de l’objet par rapport au foyer.',
       refs: ['37:prevoir:lum1-virtuelle-loupe', '37:prevoir:lum1-objet-au-foyer', '77:plausible:lum1-val-loupe'] },
     { id: 'focale', nom: 'Estimer la distance focale', capacite: 'Estimer la distance focale d’une lentille mince convergente ; tester la relation de conjugaison avec des mesures.',
-      refs: ['77:plausible:lum-vergence-cm', '37:prevoir:lum1-focale-objet-lointain', '77:plausible:lum1-val-focale-estimee', '77:plausible:lum1-val-test-relation'] },
+      refs: ['77:plausible:lum-vergence-cm', '77:plausible:lum1-val-focale-estimee', '77:plausible:lum1-val-test-relation'] },
   ],
   '1g-lumiere': [
     { id: 'domaines', nom: 'Les domaines des ondes électromagnétiques', capacite: 'Utiliser une échelle de fréquences ou de longueurs d’onde pour identifier un domaine spectral ; citer des ordres de grandeur (radio, wifi, visible, rayons X…).',

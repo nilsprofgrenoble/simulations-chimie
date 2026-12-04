@@ -164,30 +164,30 @@ export const ENONCES = [
   // ───────────────────────────── 0. Projecteur de diapositives (1G : lentille mince)
   {
     id: 'lum1-projecteur', schema: () => ({ type: 'projection' }), domaine: 'Lentille mince', titre: 'Un projecteur de diapositives', noms: ['Position de l’écran', 'Hauteur de l’image'],
-    gen: () => { const f = tire([80, 100, 120]), k = tire([1.2, 1.3, 1.5]); return { f, d: Math.round(f * k / 10), AB: tire([24, 36]), P: tire([150, 250]) }; },
-    build: (p, q) => {
+    gen: () => { const f = tire([80, 100, 120]), k = tire([1.2, 1.3, 1.5]); return { f, d: Math.round(f * k / 10), AB: tire([24, 36]), P: tire([150, 250]), L: tire([3, 5, 8]) }; },
+    build: epure((p, q) => {
       const f = p.f / 1000, d = p.d / 100, OA = -d, OAp = 1 / (1 / f + 1 / OA), gam = OAp / OA, AB = p.AB / 1000;
       const tokens = {
         f: tok(`${p.f} mm`, 'Distance focale de la lentille', f, 'm'),
         d: tok(`${p.d} cm`, 'Distance entre la diapositive et la lentille (diapositive avant la lentille : OA = −d)', d, 'm'),
         P: tok(`${p.P} W`, 'Puissance de la lampe', p.P, 'W'),
+        L: tok(`${p.L} cm`, 'Distance entre la lampe et la diapositive', p.L / 100, 'm'),
+        AB: tok(`${p.AB} mm`, 'Hauteur de la diapositive', AB, 'm'),
       };
-      const debut = ['Un projecteur contient une lentille mince convergente de distance focale ', T('f'), '. La diapositive est placée à ', T('d'),
-        ' devant la lentille, et la lampe qui l’éclaire a une puissance de ', T('P'), '. On cherche à obtenir une image nette sur un écran, de l’autre côté de la lentille. '];
-      const derivees = [{ id: 'OA', nom: 'Position OA de la diapositive (algébrique, origine O)', expr: 'OA = −d', val: OA, u: 'm' }];
-      if (q === 0) return { tokens, derivees, texte: [...debut, 'À quelle distance de la lentille faut-il placer l’écran ?'],
+      const debut = ['Un projecteur contient une lentille mince convergente de distance focale ', T('f'), '. La diapositive est à ', T('d'),
+        ' devant la lentille ; la lampe qui l’éclaire, de puissance ', T('P'), ', est à ', T('L'), ' de la diapositive. On veut une image nette sur un écran. Les diapositives mesurent ', T('AB'), ' de haut. '];
+      if (q === 0) return { tokens, derivees: ['OA = −d : la diapositive est avant la lentille'], texte: [...debut, 'À quelle distance de la lentille faut-il placer l’écran ?'],
         utiles: ['f', 'd'],
-        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa position.' },
+        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa position.', L: 'La lampe éclaire la diapositive : sa distance à la diapositive ne change pas où l’image se forme (c’est la distance diapositive–lentille qui compte).', AB: 'La hauteur de la diapositive donnera la hauteur de l’image, pas sa position.' },
         cherche: { bonne: 'La position OA′ de l’image (en m)', faux: ['Le grandissement γ de la lentille (sans unité)', 'La vergence C de la lentille (en δ)', 'La hauteur de l’image A′B′ (en m)'] },
         manque: null, solution: { txt: '1/OA′ = 1/f′ + 1/OA (relation de conjugaison)', val: OAp, u: 'm' } };
-      tokens.AB = tok(`${p.AB} mm`, 'Hauteur de la diapositive', AB, 'm');
-      return { tokens, derivees: [...derivees, { id: 'OAp', nom: 'Position OA′ de l’image', expr: '1/OA′ = 1/f′ + 1/OA', val: OAp, u: 'm' }],
-        texte: [...debut, 'Les diapositives mesurent ', T('AB'), ' de haut. Quelle est la hauteur de l’image sur l’écran ?'],
+      return { tokens, derivees: ['OA = −d, puis OA′ par la relation de conjugaison'],
+        texte: [...debut, 'Quelle est la hauteur de l’image sur l’écran ?'],
         utiles: ['f', 'd', 'AB'],
-        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa taille.' },
+        raisons: { P: 'La puissance de la lampe donne la luminosité de l’image, pas sa taille.', L: 'La distance lampe–diapositive ne change pas la taille de l’image : seule compte la position de la diapositive par rapport à la lentille.' },
         cherche: { bonne: 'La hauteur algébrique A′B′ de l’image (en m)', faux: ['La position OA′ de l’image (en m)', 'La vergence C de la lentille (en δ)', 'Le grandissement γ de la lentille (sans unité)'] },
         manque: null, solution: { txt: 'A′B′ = γ × AB avec γ = frac(OA′|OA)', val: gam * AB, u: 'm' } };
-    },
+    }),
   },
   // ───────────────────────────── Ondes mécaniques (1G) : le sondeur d'un bateau (écho)
   {
@@ -6063,6 +6063,7 @@ const SYMBOLES = {
   'nuc2gt-sapp-fissions': { n: 'n', k: 'N_fissions', tot: 'N_neutrons', AU: 'A', ZU: 'Z' },
   'mes1g-sapp-serie': { N: 'N', s: 's', xb: 'x̄', h: 'h', th: 'θ', a: 'a' },
   'mes1g-sapp-instrument': { grad: 'graduation', V: 'V', th: 'θ', M: 'm' },
+  'lum1-projecteur': { f: 'f′', d: 'd', P: 'P', L: 'L', AB: 'AB' },
   'niv1g-sapp-transition': { Ei: 'E_i', Ef: 'E_f', h: 'h', c: 'c', ev: '1 eV', P: 'P', U: 'U', t: 'Δt' },
 };
 export function nouvelEnonce(id, q, forceParams) {
@@ -6078,4 +6079,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince']);
