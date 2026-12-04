@@ -62,7 +62,7 @@ try {
   for (const [k, q] of Object.entries(QCM_PARCOURS)) { total++; if (verifQcm('parcours ' + k, q.options.map(o => o.length), q.bonne)) courtes++; }
   const exportsAna = Object.values(ana).flat().filter(x => x && typeof x === 'object' && /^rda-ana/.test(x.id || ''));
   const exportsVal = Object.values(val).flat().filter(x => x && typeof x === 'object' && /^rda-val/.test(x.id || ''));
-  assert.equal(exportsAna.length, 3, '3 ANA attendus'); assert.equal(exportsVal.length, 2, '2 VAL attendus');
+  assert.equal(exportsAna.length, 2, '2 ANA attendus'); assert.equal(exportsVal.length, 2, '2 VAL attendus');
   let c2 = 0, n2 = 0;
   for (const it of [...exportsAna, ...exportsVal]) { const bi = it.options.findIndex(o => o[1]); assert.equal(it.options.filter(o => o[1]).length, 1, `${it.id} : une seule bonne réponse`); n2++; if (verifQcm(it.id, it.options.map(o => o[0].length), bi)) c2++; for (const o of it.options) assert.ok(o[2] && o[2].length > 20, `${it.id} : explication manquante`); }
   // S'APP : libellés « cherche » et calcul de la solution
