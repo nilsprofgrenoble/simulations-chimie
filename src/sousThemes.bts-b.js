@@ -129,9 +129,9 @@ export default {
   // ───────────────────────── S7 · Formulation : mouillage ─────────────────────────
   'bts-mouillage': [
     { id: 'tension-angle', nom: 'Tension superficielle et angle de contact', capacite: 'Mettre en œuvre une méthode de mesure de la tension interfaciale ; identifier les situations de mouillage total, partiel et non mouillage selon l’angle de raccordement.',
-      refs: [...A('angc-ana-situation', 'angc-ana-wilhelmy'), ...VV('angc-val-wilhelmy')] },
+      refs: [...A('angc-ana-situation'), ...VV('angc-val-wilhelmy')] },
     { id: 'young-zisman', nom: 'Young-Dupré et tension critique de Zisman', capacite: 'Appliquer la loi de Young-Dupré pour déterminer un critère simple de mouillage ; déterminer et utiliser la tension critique de Zisman d’un solide.',
-      refs: [...A('angc-ana-critere', 'angc-ana-zisman'), ...VV('angc-val-young', 'angc-val-zisman')] },
+      refs: [...A('angc-ana-critere'), ...VV('angc-val-young', 'angc-val-zisman')] },
     { id: 'ameliorer', nom: 'Améliorer le mouillage : tensioactif et traitement de surface', capacite: 'Améliorer le mouillage d’une encre sur un film : abaisser la tension superficielle du liquide ou traiter le solide (corona, plasma, dégraissage).',
       refs: [...A('angc-ana-tensioactif', 'angc-ana-corona')] },
   ],
