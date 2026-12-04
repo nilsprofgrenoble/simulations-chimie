@@ -5123,7 +5123,12 @@ export const PLAUSIBLES = [
   // ───────────────────────────── Équation de réaction (2GT, sim 179)
   P({ id: 'eq2gt-val-oxygene', domaine: 'Équation de réaction (2GT)', niveau: 1, titre: 'Combustion du méthane : l’oxygène oublié', plausible: false,
     enonce: 'Un élève écrit la combustion du méthane : CH₄ + O₂ → CO₂ + 2 H₂O. Il affirme : « c’est ajusté, il y a 4 atomes H de chaque côté ».',
-    reperes: [['Atomes H', '4 à gauche (CH₄) ; 2 × 2 = 4 à droite'], ['Atomes O', '2 à gauche (O₂) ; 2 + 2 = 4 à droite (CO₂ et 2 H₂O)'], ['Règle', 'autant d’atomes de chaque sorte avant et après']],
+    reperes: [['Molécules', 'CH₄, O₂, CO₂ et H₂O contiennent respectivement 4 H, 2 O, 2 O et 1 O']],
+    estimation: { q: 'Dans CH₄ + O₂ → CO₂ + 2 H₂O, combien d’atomes d’oxygène y a-t-il à gauche, puis à droite ?', aide: 'Comptez les atomes O de chaque molécule, en tenant compte des coefficients.', conclusion: 'L’oxygène n’est pas conservé : l’équation n’est pas ajustée, l’affirmation de l’élève n’est pas plausible.', options: [
+      V('2 à gauche et 4 à droite', 'À gauche, O₂ apporte 2 atomes O. À droite, CO₂ en a 2 et 2 H₂O en ont 2 : 4 atomes O.'),
+      F('2 à gauche et 2 à droite', 'À droite il faut aussi compter l’oxygène de l’eau : 2 H₂O contiennent 2 atomes O, en plus des 2 de CO₂.'),
+      F('4 à gauche et 4 à droite', 'À gauche il n’y a qu’une molécule O₂ : 2 atomes O, pas 4.'),
+    ] },
     ver: 'L’hydrogène est bien ajusté (4 = 4), mais pas l’oxygène : 2 atomes O à gauche, 4 à droite. L’équation n’est pas ajustée : il faut 2 O₂.',
     q2: 'Quelle erreur explique le mieux son affirmation ?',
     options: [
@@ -5133,7 +5138,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'eq2gt-val-charge-atomes', domaine: 'Équation de réaction (2GT)', niveau: 2, titre: 'Aluminium et acide : la charge ne suffit pas', plausible: false,
     enonce: 'Un élève écrit : Al + 3 H⁺ → Al³⁺ + 3 H₂. Il vérifie : « la charge est +3 des deux côtés, donc c’est ajusté ».',
-    reperes: [['Charge', '+3 à gauche (3 × (+1)), +3 à droite (Al³⁺ ; H₂ est neutre)'], ['Atomes H', '3 à gauche ; 3 H₂ = 6 à droite'], ['Règle', 'éléments chimiques ET charge conservés']],
+    reperes: [['Charge de l’ion', 'H⁺ : +1 ; Al³⁺ : +3 ; H₂ est neutre']],
+    estimation: { q: 'Dans Al + 3 H⁺ → Al³⁺ + 3 H₂, combien d’atomes H y a-t-il à gauche, puis à droite ?', aide: 'Un coefficient devant H₂ multiplie le nombre d’atomes de la molécule.', conclusion: 'Les atomes H ne sont pas conservés (3 et 6) : l’équation n’est pas ajustée, malgré la charge qui l’est.', options: [
+      V('3 à gauche et 6 à droite', 'À gauche : 3 H⁺ donnent 3 atomes H. À droite : 3 H₂ contiennent 3 × 2 = 6 atomes H.'),
+      F('3 à gauche et 3 à droite', 'À droite, chaque H₂ contient 2 atomes H : 3 H₂ en contiennent 6.'),
+      F('6 à gauche et 6 à droite', 'À gauche, 3 H⁺ ne contiennent que 3 atomes H.'),
+    ] },
     ver: 'La charge est bien conservée (+3 des deux côtés), mais pas les atomes H : 3 à gauche, 6 à droite. Il faut vérifier les deux. Équation ajustée : 2 Al + 6 H⁺ → 2 Al³⁺ + 3 H₂.',
     q2: 'Quelle erreur explique le mieux sa conclusion ?',
     options: [
@@ -5143,7 +5153,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'eq2gt-val-proportions-methane', domaine: 'Équation de réaction (2GT)', niveau: 2, titre: 'Eau formée par quatre molécules de méthane', plausible: false,
     enonce: 'On brûle 4 molécules de méthane : CH₄ + 2 O₂ → CO₂ + 2 H₂O. Un élève annonce : « il se forme 4 molécules d’eau, comme 4 molécules de méthane ».',
-    reperes: [['Équation', 'pour 1 CH₄, il se forme 2 H₂O'], ['Proportions', 'on multiplie tous les coefficients par le même nombre'], ['Ici', '4 molécules de méthane : 4 fois la réaction']],
+    reperes: [['Pour comparer', 'une réaction avec 1 CH₄ forme 2 H₂O']],
+    estimation: { q: 'Pour 4 molécules de méthane qui réagissent, combien de molécules d’eau attend-on ?', aide: 'Combien de molécules d’eau forme chaque réaction ?', conclusion: 'Le résultat annoncé (4 molécules d’eau) est deux fois trop petit : il n’est pas plausible.', options: [
+      V('8 molécules d’eau', 'Chaque CH₄ forme 2 H₂O : 4 × 2 = 8 molécules d’eau.'),
+      F('4 molécules d’eau', 'Chaque CH₄ forme 2 molécules d’eau, pas une seule.'),
+      F('2 molécules d’eau', 'Il y a 4 molécules de méthane, donc 4 fois la réaction : plus que 2 molécules d’eau.'),
+    ] },
     ver: 'Pour 1 CH₄ il se forme 2 H₂O : pour 4 CH₄, 4 × 2 = 8 molécules d’eau, et non 4.',
     q2: 'Quelle erreur explique le mieux sa réponse ?',
     options: [
@@ -5153,7 +5168,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'eq2gt-val-spectatrices-ok', domaine: 'Équation de réaction (2GT)', niveau: 1, titre: 'Équation simplifiée de l’acide et de la soude', plausible: true,
     enonce: 'Pour la réaction entre l’acide chlorhydrique et la soude, un élève écrit l’équation H⁺(aq) + HO⁻(aq) → H₂O(l) et précise : « Na⁺ et Cl⁻ n’y figurent pas, car ils sont spectateurs ».',
-    reperes: [['Spectateur', 'présent avant et après la réaction, sans changer'], ['Atomes', 'H : 2 à gauche, 2 à droite ; O : 1 et 1'], ['Charge', '(+1) + (−1) = 0 à gauche ; H₂O est neutre']],
+    reperes: [['Ions de l’équation', 'H⁺ : charge +1 ; HO⁻ : charge −1 ; H₂O : neutre']],
+    estimation: { q: 'Dans H⁺ + HO⁻ → H₂O, qu’obtient-on en comparant les atomes et la charge avant et après ?', aide: 'Comptez les atomes H, les atomes O, puis la charge totale de chaque côté.', options: [
+      V('autant d’atomes H, d’atomes O et de charge des deux côtés', 'H : 2 et 2 ; O : 1 et 1 ; charge : 0 et 0. Tout est conservé.'),
+      F('un atome H de plus à gauche qu’à droite', 'À gauche H⁺ et HO⁻ apportent 2 atomes H, comme H₂O à droite.'),
+      F('une charge +1 à gauche et 0 à droite', 'À gauche (+1) + (−1) = 0 : la charge est la même qu’à droite.'),
+    ] },
     ver: 'Na⁺ et Cl⁻ sont présents avant et après sans changer : ils sont spectateurs. L’équation H⁺ + HO⁻ → H₂O conserve les atomes (H : 2 et 2 ; O : 1 et 1) et la charge (0 et 0).',
     q2: 'Quelle vérification confirme que l’équation de l’élève est correcte ?',
     options: [
@@ -5163,7 +5183,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'eq2gt-val-dba', domaine: 'Équation de réaction (2GT)', niveau: 2, titre: 'Synthèse de la dibenzalacétone : seul le carbone est vérifié', plausible: false,
     enonce: 'Dans la synthèse de la dibenzalacétone, un élève écrit : 2 C₇H₆O + C₃H₆O → C₁₇H₁₄O + H₂O. Il dit : « 14 + 3 = 17 atomes C de chaque côté, c’est ajusté ».',
-    reperes: [['Atomes C', '14 + 3 = 17 à gauche ; 17 à droite'], ['Atomes H', '12 + 6 = 18 à gauche ; 14 + 2 = 16 à droite'], ['Atomes O', '2 + 1 = 3 à gauche ; 1 + 1 = 2 à droite']],
+    reperes: [['Molécules', 'C₇H₆O : 6 H, 1 O ; C₃H₆O : 6 H, 1 O ; C₁₇H₁₄O : 14 H, 1 O ; H₂O : 2 H, 1 O']],
+    estimation: { q: 'Dans 2 C₇H₆O + C₃H₆O → C₁₇H₁₄O + H₂O, combien d’atomes H y a-t-il à gauche, puis à droite ?', aide: 'Multipliez le nombre d’atomes H de chaque molécule par son coefficient.', conclusion: 'Les atomes H ne sont pas conservés (18 et 16) : l’équation n’est pas ajustée, l’affirmation de l’élève n’est pas plausible.', options: [
+      V('18 à gauche et 16 à droite', 'À gauche : 2 × 6 + 6 = 18. À droite : 14 + 2 = 16.'),
+      F('16 à gauche et 16 à droite', 'À gauche : 2 C₇H₆O contiennent 12 atomes H et C₃H₆O en contient 6 : 18 atomes H.'),
+      F('18 à gauche et 18 à droite', 'À droite : 14 atomes H dans C₁₇H₁₄O et 2 dans H₂O : 16, pas 18.'),
+    ] },
     ver: 'Le carbone est conservé (17 = 17), mais pas l’hydrogène (18 et 16) ni l’oxygène (3 et 2). Avec 2 H₂O, tout est conservé : 2 C₇H₆O + C₃H₆O → C₁₇H₁₄O + 2 H₂O.',
     q2: 'Quelle erreur explique le mieux sa conclusion ?',
     options: [

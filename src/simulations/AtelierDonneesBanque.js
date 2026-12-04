@@ -4719,15 +4719,16 @@ export const ENONCES = [
   },
   {
     id: 'eq2gt-sapp-methane', domaine: 'Équation de réaction (2GT)', titre: 'Brûler du méthane dans une cuisine', noms: ['Molécules O₂ consommées', 'Molécules CO₂ formées'],
-    gen: () => ({ N: tire([3, 4, 5, 6, 7]), th: tire([18, 20, 22]) }),
+    gen: () => ({ N: tire([3, 4, 5, 6, 7]), th: tire([18, 20, 22]), V: tire([20, 30, 40]) }),
     build: epure((p, q) => {
       const r = EQM.reaction('methane'), c = EQM.coefsAjustes(r);
       const tokens = {
         N: tok(`${p.N} molécules`, 'Nombre de molécules de méthane qui brûlent', p.N, ''),
         th: tok(`${p.th} °C`, 'Température de la cuisine', p.th, '°C'),
+        V: tok(`${p.V} m³`, 'Volume de la cuisine', p.V, 'm³'),
       };
-      const raisons = { th: 'La température de la cuisine ne dit rien sur les proportions de la réaction.' };
-      const debut = ['Dans une cuisine à ', T('th'), ', ', T('N'), ' de méthane CH₄ brûlent complètement. Équation de réaction : ', EQM.equationAttendue(r), '. '];
+      const raisons = { th: 'La température de la cuisine ne dit rien sur les proportions de la réaction.', V: 'Le volume de la cuisine ne donne pas le nombre de molécules qui brûlent : les proportions viennent de l’équation.' };
+      const debut = ['Dans une cuisine de ', T('V'), ' à ', T('th'), ', ', T('N'), ' de méthane CH₄ brûlent complètement. Équation de réaction : ', EQM.equationAttendue(r), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Combien de molécules de dioxygène O₂ sont consommées ?'], utiles: ['N'], raisons,
         cherche: { bonne: 'Le nombre de molécules de dioxygène consommées', faux: ['Le nombre de molécules de méthane qui brûlent', 'Le volume de dioxygène de la pièce (en m³)', 'Le nombre de molécules d’eau formées'] },
         manque: null, solution: { txt: 'l’équation donne 2 O₂ pour 1 CH₄ : on multiplie par le nombre de molécules de méthane', val: c[1] * p.N, u: 'molécules O₂' } };
@@ -6066,4 +6067,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)']);
