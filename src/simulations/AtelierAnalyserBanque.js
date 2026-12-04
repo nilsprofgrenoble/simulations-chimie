@@ -6797,28 +6797,48 @@ export const PREVOIR = [
       F('le même : les deux masses sont égales', 'Des masses égales ne donnent pas des quantités de matière égales : n = frac(m|M) dépend aussi de la masse molaire de chaque espèce.'),
       F('10 fois plus grand dans le glucose : sa masse molaire est 10 fois plus grande', 'C’est l’inverse : la molécule de glucose est plus lourde, donc il en faut moins pour atteindre 36 g (n = frac(m|M) diminue quand M augmente).'),
       F('le même : une mole contient toujours 6,02 × 10²³ molécules', 'C’est vrai pour une mole, mais les deux échantillons n’ont pas la même quantité de matière : n(eau) = 2,0 mol et n(glucose) = 0,20 mol.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à masse égale, il y a plus de molécules dans l’espèce dont les molécules sont les plus légères : n = frac(m|M)', 'Une mole d’eau pèse 18 g et une mole de glucose 180 g : pour 36 g, on a 2,0 mol d’eau contre 0,20 mol de glucose.'),
+      F('des masses égales contiennent autant de molécules', 'Ce raisonnement confond masse et quantité de matière : la masse d’une mole dépend de l’espèce, donc la même masse ne correspond pas au même nombre de molécules.'),
+      F('la molécule la plus lourde est la plus nombreuse, puisqu’elle pèse davantage', 'Une molécule plus lourde est moins nombreuse pour une masse donnée : le nombre de molécules est proportionnel à frac(m|M), il diminue quand M augmente.'),
+    ] } },
   { id: 'mol1g-qte-gaz-temperature', domaine: 'Quantité de matière : masse molaire et volume molaire', titre: 'Même ballon, deux températures',
-    enonce: 'Deux ballons identiques, de même volume, sont remplis de dioxygène à la pression atmosphérique : l’un à 0 °C (V_m = 22,4 L/mol), l’autre à 20 °C (V_m = 24,0 L/mol). On rappelle n = frac(V|V_m).', q: 'Le ballon à 20 °C contient…', options: [
+    enonce: 'Deux ballons identiques, de même volume, sont remplis de dioxygène à la pression atmosphérique : l’un à 0 °C (V_m = 22,4 L/mol), l’autre chauffé à 20 °C (V_m = 24,0 L/mol). On rappelle n = frac(V|V_m).', q: 'Le ballon à 20 °C contient…', options: [
       V('un peu moins de molécules que celui à 0 °C : V_m est plus grand à 20 °C', 'V est le même mais V_m est plus grand à 20 °C : n = frac(V|V_m) est plus petit (rapport frac(22,4|24,0) ≈ 0,93).'),
       F('un peu plus de molécules que celui à 0 °C : l’agitation des molécules augmente', 'L’agitation augmente le volume occupé par une mole, donc V_m ; à volume égal, il y a moins de molécules.'),
       F('autant de molécules que celui à 0 °C : les deux ballons ont le même volume', 'À volume égal, n = frac(V|V_m) ne reste le même que si V_m est le même ; or V_m dépend de la température.'),
       F('autant de molécules que celui à 0 °C : c’est le même gaz, seule la température change', 'Le gaz est le même, mais le volume molaire change avec la température : le nombre de molécules dans un volume donné aussi.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à volume égal, une mole de gaz occupe plus de place à 20 °C : il y a moins de moles dans le ballon', 'Le volume molaire V_m augmente avec la température ; n = frac(V|V_m) est donc plus petit pour le même volume V.'),
+      F('un gaz plus chaud est plus agité, donc il y a plus de molécules dans le ballon', 'L’agitation thermique éloigne les molécules les unes des autres : elles occupent plus de place, et ne deviennent pas plus nombreuses dans un volume fixé.'),
+      F('deux ballons de même volume contiennent toujours le même nombre de molécules', 'Cette égalité n’est vraie qu’à même température et même pression : ici la température diffère, donc V_m aussi.'),
+    ] } },
   { id: 'mol1g-qte-gaz-nature', domaine: 'Quantité de matière : masse molaire et volume molaire', titre: 'Deux gaz dans deux flacons identiques',
-    enonce: 'Un flacon de 1,0 L contient du dihydrogène H₂ (M = 2,0 g/mol) et un autre, identique, du dioxyde de carbone CO₂ (M = 44,0 g/mol), à la même température et à la même pression.', q: 'La masse de gaz est…', options: [
+    enonce: 'Un flacon de 1,0 L contient du dihydrogène H₂ (M = 2,0 g/mol). On le remplace par un flacon identique rempli de dioxyde de carbone CO₂ (M = 44,0 g/mol), à la même température et à la même pression.', q: 'La masse de gaz est…', options: [
       V('22 fois plus grande pour CO₂ : même n, mais M plus grande', 'Le volume molaire est le même pour les deux gaz : n = frac(V|V_m) est identique. m = n × M donc frac(m(CO₂)|m(H₂)) = frac(44,0|2,0) = 22.'),
       F('la même : le volume est le même', 'Le nombre de moles est le même, mais la masse d’une mole ne l’est pas : m = n × M.'),
       F('22 fois plus grande dans le flacon de H₂ : H₂ est plus léger', 'Un gaz léger a une petite masse molaire : à n égal, sa masse est plus petite.'),
       F('44 fois plus grande pour CO₂ : la masse molaire de H₂ est négligeable', 'M(H₂) = 2,0 g/mol n’est pas négligeable : le rapport des masses vaut frac(44,0|2,0) = 22, et non 44.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à même température et même pression, V_m est le même pour tous les gaz : même n, donc la masse est proportionnelle à M', 'm = n × M avec n identique : la masse est dans le rapport des masses molaires.'),
+      F('deux flacons de même volume contiennent la même masse de gaz', 'Le volume fixe le nombre de moles, pas la masse : une mole de CO₂ est bien plus lourde qu’une mole de H₂.'),
+      F('un gaz léger remplit mieux le flacon : il y a plus de matière dans le flacon de H₂', 'Le volume molaire est le même pour tous les gaz dans ces conditions : les deux flacons contiennent la même quantité de matière.'),
+    ] } },
   { id: 'mol1g-qte-liquide-volume', domaine: 'Quantité de matière : masse molaire et volume molaire', titre: 'Même volume d’eau et d’éthanol',
     enonce: 'On prélève 10 mL d’eau (ρ = 1,0 g/mL ; M = 18,0 g/mol) et 10 mL d’éthanol (ρ = 0,79 g/mL ; M = 46,0 g/mol). On rappelle n = frac(ρ·V|M).', q: 'Le liquide qui contient le plus de molécules est…', options: [
       V('l’eau : environ 3 fois plus de molécules que l’éthanol', 'n(eau) = frac(1,0 × 10|18,0) = 0,56 mol et n(éthanol) = frac(0,79 × 10|46,0) = 0,17 mol : le rapport vaut environ 3,2.'),
       F('l’éthanol : sa molécule est plus lourde', 'Une molécule plus lourde implique moins de molécules pour une même masse ; l’éthanol a de plus une masse volumique plus faible que l’eau.'),
       F('aucun : les volumes étant égaux, les nombres de molécules le sont aussi', 'Pour des liquides, le volume ne fixe pas n : il faut passer par la masse (ρ·V) puis par M.'),
       F('l’éthanol : sa masse molaire est la plus grande', 'Une grande masse molaire diminue n = frac(m|M) ; ici l’éthanol a à la fois une masse plus petite (7,9 g contre 10 g) et une masse molaire plus grande.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('pour des liquides, il faut passer par la masse : l’eau est plus dense et ses molécules sont plus légères', 'n = frac(ρ·V|M) : l’eau a une masse volumique plus grande et une masse molaire plus petite, donc davantage de moles dans 10 mL.'),
+      F('le même volume de liquide contient toujours le même nombre de molécules', 'Cette règle est propre aux gaz dans les mêmes conditions ; pour les liquides, le nombre de molécules dépend de ρ et de M.'),
+      F('le liquide dont les molécules sont les plus lourdes est le plus nombreux dans un même volume', 'Plus les molécules sont lourdes, moins il y en a pour une masse donnée : la masse molaire plus grande joue en défaveur de l’éthanol.'),
+    ] } },
   { id: 'mol1g-conc-volume-double', domaine: 'Concentration en quantité de matière : dissolution et dilution', titre: 'Même quantité de glucose, deux volumes',
     enonce: 'On dissout 0,10 mol de glucose dans de l’eau pour obtenir 500 mL de solution (solution 1). On refait la préparation en doublant le volume final : la même quantité de glucose donne 1,0 L de solution (solution 2). On rappelle c = frac(n|V).', q: 'La concentration de la solution 2, par rapport à celle de la solution 1, est…', options: [
       V('deux fois plus petite : le même glucose est réparti dans un volume doublé', 'c = frac(n|V) : n est inchangée et V double, donc c est divisée par 2 (0,20 mol/L pour la solution 1, 0,10 mol/L pour la solution 2).'),

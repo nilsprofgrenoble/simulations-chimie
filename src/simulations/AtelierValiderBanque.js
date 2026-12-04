@@ -4272,7 +4272,12 @@ export const PLAUSIBLES = [
 
   P({ id: 'mol1g-qte-val-mg', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 1, titre: 'Quantité de matière de calcaire dans 250 mg', plausible: false,
     enonce: 'Un élève veut connaître la quantité de matière de carbonate de calcium CaCO₃ (M = 100,1 g/mol) dans un échantillon de 250 mg. Il calcule n = frac(250|100,1) = 2,5 et annonce : « l’échantillon contient 2,5 mol de carbonate de calcium ».',
-    reperes: [['Une mole de CaCO₃', 'masse d’environ 100 g'], ['Conversion', '1 g = 1000 mg'], ['Relation', 'n = frac(m|M) avec m en g et M en g/mol']],
+    reperes: [['Un morceau de sucre', 'environ 5 g'], ['Un comprimé de paracétamol', 'environ 500 mg de principe actif']],
+    estimation: { q: 'Une mole de carbonate de calcium pèse environ 100 g. Pour un échantillon de 250 mg, quelle quantité de matière attend-on, à peu près ?', aide: 'Comparez 250 mg à la masse d’une mole.', conclusion: 'Le résultat annoncé (2,5 mol) est mille fois trop grand : il correspondrait à 250 g de calcaire. Il n’est pas plausible.', options: [
+      V('de l’ordre de 2,5 × 10⁻³ mol (quelques millimoles)', '250 mg, c’est 0,25 g : mille fois moins qu’une mole (100 g), soit environ 0,0025 mol.'),
+      F('de l’ordre de 2,5 mol', 'Ce serait 250 g de calcaire, mille fois plus que l’échantillon.'),
+      F('de l’ordre de 0,25 mol', 'Cela représente 25 g de calcaire, cent fois plus que 250 mg.'),
+    ] },
     ver: 'Une mole de CaCO₃ a une masse d’environ 100 g, alors que l’échantillon a une masse de 0,250 g seulement : il contient bien moins d’une mole. L’élève a divisé 250 mg par M sans convertir en grammes ; n = frac(0,250|100,1) = 2,50 × 10⁻³ mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4282,7 +4287,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-gaz', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 1, titre: 'Quantité de matière de dioxygène dans 600 mL', plausible: false,
     enonce: 'Un flacon de 600 mL contient du dioxygène à 20 °C et 1013 hPa, où le volume molaire vaut 24,0 L/mol. Un élève calcule n = frac(V|V_m) = frac(600|24,0) = 25 et annonce : « le flacon contient 25 mol de dioxygène ».',
-    reperes: [['Volume molaire', '24,0 L/mol : une mole de gaz occupe environ 24 L'], ['Conversion', '1 L = 1000 mL'], ['Relation', 'n = frac(V|V_m) avec V et V_m dans la même unité de volume']],
+    reperes: [['Un ballon de baudruche gonflé', 'environ 3 L'], ['Une bouteille d’eau', '1,5 L']],
+    estimation: { q: 'À 20 °C, une mole de gaz occupe environ 24 L. Dans un flacon de seulement 600 mL, quelle quantité de dioxygène attend-on, à peu près ?', aide: 'Comparez le volume du flacon au volume occupé par une mole.', conclusion: 'Le résultat annoncé (25 mol) est mille fois trop grand : 25 mol de gaz occuperaient 600 L. Il n’est pas plausible.', options: [
+      V('de l’ordre de 0,025 mol (quelques centièmes de mole)', 'Le flacon (0,6 L) est environ quarante fois plus petit que le volume d’une mole (24 L) : environ 0,025 mol.'),
+      F('de l’ordre de 25 mol', '25 mol occuperaient 600 L, mille fois le volume du flacon.'),
+      F('de l’ordre de 1 mol', 'Une mole occupe 24 L : un flacon de 0,6 L en contient bien moins.'),
+    ] },
     ver: 'Une mole de gaz occupe environ 24 L : un flacon de 0,6 L ne peut en contenir que quelques centièmes de mole. L’élève a divisé 600 mL par 24,0 L/mol sans convertir ; n = frac(0,600|24,0) = 0,0250 mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4292,7 +4302,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-masse', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 2, titre: 'Masse de sel pour 0,10 mol de chlorure de sodium', plausible: false,
     enonce: 'On veut 0,10 mol de chlorure de sodium NaCl (M = 58,5 g/mol). Un élève calcule m = frac(n|M) = frac(0,10|58,5) = 0,0017 et annonce : « il faut peser 0,0017 g de sel ».',
-    reperes: [['Une mole de NaCl', 'masse de 58,5 g'], ['0,10 mol', 'c’est le dixième d’une mole'], ['Relation', 'm = n × M, en g avec M en g/mol']],
+    reperes: [['Une cuillère à café rase de sel', 'environ 5 g'], ['Un paquet de sel de cuisine', '1 kg']],
+    estimation: { q: 'Une mole de sel de table pèse environ 58 g. Pour 0,10 mol, quelle masse attend-on, à peu près ?', aide: '0,10 mol est une fraction d’une mole : laquelle ?', conclusion: 'Le résultat annoncé (0,0017 g) est mille fois plus petit que la masse attendue : il n’est pas plausible.', options: [
+      V('de l’ordre de 6 g (une cuillère à café)', '0,10 mol est le dixième d’une mole : un dixième de 58 g, soit environ 6 g.'),
+      F('de l’ordre de 0,002 g (quelques milligrammes)', 'Ce serait une poussière de sel : bien trop peu pour un dixième de mole.'),
+      F('de l’ordre de 600 g', 'Ce serait dix moles, soit dix fois plus qu’une mole entière.'),
+    ] },
     ver: '0,10 mol est le dixième d’une mole : il faut environ 5,9 g de sel, et non quelques milligrammes. L’élève a divisé n par M au lieu de les multiplier ; m = n × M = 0,10 × 58,5 = 5,9 g.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4302,7 +4317,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'mol1g-qte-val-eau', domaine: 'Quantité de matière : masse molaire et volume molaire', niveau: 2, titre: 'Nombre de molécules dans 18 g d’eau', plausible: true,
     enonce: 'Un élève pèse 18,0 g d’eau (M = 18,0 g/mol) et annonce : « cet échantillon contient 1,00 mol d’eau, soit 6,02 × 10²³ molécules ».',
-    reperes: [['Relation', 'n = frac(m|M)'], ['Constante d’Avogadro', 'N_A = 6,02 × 10²³ mol⁻¹'], ['Une mole', 'contient N_A entités']],
+    reperes: [['Une gorgée d’eau', 'environ 20 g'], ['Constante d’Avogadro', '6,02 × 10²³ entités par mole']],
+    estimation: { q: 'Une mole d’eau pèse 18 g. Dans 18,0 g d’eau, combien de molécules attend-on, à peu près ?', aide: 'Combien de moles représente cette masse ?', conclusion: 'Une mole, soit environ 6 × 10²³ molécules : la valeur annoncée est plausible.', options: [
+      V('de l’ordre de 6 × 10²³ (une mole)', '18,0 g d’eau est la masse d’une mole : on attend N_A molécules, soit environ 6 × 10²³.'),
+      F('de l’ordre de 10²⁵ (dix-huit moles)', 'Dix-huit moles d’eau pèseraient plus de 300 g : trop pour 18,0 g.'),
+      F('de l’ordre de 6 × 10²² (un dixième de mole)', 'Un dixième de mole d’eau ne pèse que 1,8 g : trop peu pour 18,0 g.'),
+    ] },
     ver: 'n = frac(18,0|18,0) = 1,00 mol : l’échantillon est exactement une mole d’eau, donc 6,02 × 10²³ molécules. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
