@@ -400,6 +400,9 @@ export function SimulationForceAcides() {
         .fa-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .fa-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         .fa-col { display: flex; flex-direction: column; gap: 12px; }
+        .fa-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+        .fa-ex .fa-sous { display: contents; }
+        @media (min-width: 1000px) { .fa-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); } .fa-ex .fa-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
         @media (min-width: 901px) { .fa-l1.cote .fa-carte { order: 2; } .fa-l1.cote .fa-main { order: 1; } }
         @media (max-width: 900px) { .fa-l1.cote { grid-template-columns: minmax(0, 1fr); } }
         @media (prefers-reduced-motion: no-preference) { .fa-in { animation: fa-fondu 0.35s ease-out; } @keyframes fa-fondu { from { opacity: 0; } to { opacity: 1; } } }
@@ -413,7 +416,18 @@ export function SimulationForceAcides() {
         {enGuide ? <div className="fa-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="fa-carte">{panneauHypo}</div> : null}
         <div className="fa-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'inconnu' ? suiviI : suiviP}/></div>}
-          {!dd && <div className="fa-col">
+          {!dd && enExplore && <div className="fa-ex">
+              <div className="fa-sous">
+                <div style={{ order: 1 }}>{<Equation ac={acId} C={C}/>}</div>
+                <div style={{ order: 3 }}>{grilleBox}</div>
+                <div style={{ order: 5 }}>{tableau}</div>
+              </div>
+              <div className="fa-sous">
+                <div style={{ order: 2 }}>{reglages}</div>
+                <div style={{ order: 4 }}>{mesures}</div>
+              </div>
+          </div>}
+          {!dd && !enExplore && <div className="fa-col">
             <Equation ac={acId} C={C}/>
             {reglages && <div className="fa-in">{reglages}</div>}
             {grilleBox && <div className="fa-in">{grilleBox}</div>}

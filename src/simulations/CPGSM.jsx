@@ -711,6 +711,12 @@ export function SimulationCPGSM() {
         .sm-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
         .sm-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .sm-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .sm-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+        .sm-ex .sm-sous { display: contents; }
+        @media (min-width: 1000px) {
+          .sm-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); }
+          .sm-ex .sm-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        }
         .sm-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         @media (max-width: 900px) { .sm-l1.cote { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
@@ -719,7 +725,24 @@ export function SimulationCPGSM() {
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Ionisation électronique à 70 eV, analyseur quadripolaire. Spectres de masse réels (MassBank) de {IDS_SM.length} solvants courants ; séparation calculée comme dans la simulation CPG.</div>
-      <div className={`sm-l1${mode !== 'explore' ? ' cote' : ''}`}>
+      {mode === 'explore' && (
+        <div className="sm-ex">
+          <div className="sm-sous">
+            <div style={{ order: 1 }}>{appareil}</div>
+            <div style={{ order: 3 }}>{visuel}</div>
+            <div style={{ order: 4 }}>{spectreBloc}</div>
+            <div style={{ order: 5 }}>{eicBloc}</div>
+            <div style={{ order: 10 }}>{resultats}</div>
+          </div>
+          <div className="sm-sous">
+            <div style={{ order: 2 }}>{reglages}</div>
+            <div style={{ order: 6 }}>{aireau}</div>
+            <div style={{ order: 7 }}>{defauts}</div>
+            <div style={{ order: 8 }}>{melange}</div>
+          </div>
+        </div>
+      )}
+      {mode !== 'explore' && <div className="sm-l1 cote">
         <div className="sm-col">
           {voletDefi}
           {appareil}
@@ -733,7 +756,7 @@ export function SimulationCPGSM() {
           {resultats}
         </div>
         {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/> : enDefi ? hypotheses : null}
-      </div>
+      </div>}
       {!enDefi && <div style={{ marginBottom: 12 }}>{hypotheses}</div>}
       {mode === 'explore' && <div className="sm-l2">{aEssayer}{retenir}</div>}
     </div>

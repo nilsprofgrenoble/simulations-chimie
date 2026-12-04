@@ -139,7 +139,10 @@ function BancLasure({ b, scene, show, siBornes, apBornes, siPas, apPas, defi = f
   const hors = noteHors && (b.si < 1 || b.si > 2 || b.ap > 0.3);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div className={graphe ? "ls-bx ls-deux" : "ls-bx"}>
+      <style>{`.ls-bx { display: flex; flex-direction: column; gap: 8px; } .ls-bx .ls-sous { display: contents; } @media (min-width: 1000px) { .ls-bx.ls-deux { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 8px 14px; align-items: start; } .ls-bx.ls-deux .ls-sous { display: flex; flex-direction: column; gap: 8px; min-width: 0; } }`}</style>
+      <div className="ls-sous">
+      <div style={{ order: 1, display: "flex", flexDirection: "column", gap: 8 }}>
       {scene === "film" && (
         <>
           <SceneFilm etat={etat} si={b.si} ap={b.ap} wft={b.wft} couches={show.couches || {}} />
@@ -150,7 +153,31 @@ function BancLasure({ b, scene, show, siBornes, apBornes, siPas, apPas, defi = f
       {scene === "compromis" && grille && (
         <CarteCompromis points={grille} formulesTP={tp} courant={courant} cible={cible} />
       )}
-
+      </div>
+      <div style={{ order: 3, display: "flex", flexDirection: "column", gap: 8 }}>
+      {graphe && scene === "film" && b.wft === 200 && (
+        <GrapheLog titre="Dureté Persoz en fonction du temps" yLabel="dureté Persoz (s)" yMax={150}
+          series={[{ pts: traj.filter((e) => e.t >= T_MIN).map((e) => [e.t, e.durete]), couleur: "#7c2d12", nom: "modèle" }]}
+          tCurseur={t}
+          reperes={FORMULES_TP.flatMap((f) => [
+            { t: 12, v: f.p12, couleur: "#7c3aed" },
+            { t: 336, v: f.p14, couleur: "#7c3aed" },
+          ])} />
+      )}
+      {graphe && scene === "film" && b.wft === 200 && <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Ronds violets : mesures du TP (F-/-, F-/+, F+/-, F+/+) à 12 h et à 14 j.</div>}
+      {graphe && scene === "pot" && trajPot && (
+        <GrapheLog titre="Anti-peau et réticulation en surface du pot" yLabel="fraction (0 à 1)" yMax={1}
+          series={[
+            { pts: trajPot.filter((e) => e.jour * 24 >= T_MIN).map((e) => [e.jour * 24, b.ap > 0 ? e.cSurface / b.ap : 0]), couleur: "#16a34a", nom: "anti-peau en surface" },
+            { pts: trajPot.filter((e) => e.jour * 24 >= T_MIN).map((e) => [e.jour * 24, e.xSurface]), couleur: "#ea580c", nom: "réticulation X" },
+          ]}
+          seuil={{ valeur: PARAMS.xPeau, lib: "seuil de peau (X = 0,3)", couleur: "#b91c1c" }}
+          tCurseur={t} />
+      )}
+      </div>
+      </div>
+      <div className="ls-sous">
+      <div style={{ order: 2, display: "flex", flexDirection: "column", gap: 8 }}>
       {scene !== "compromis" && <CommandeTemps b={b} />}
       {(show.wft || show.si || show.ap) && <Formulation b={b} show={show} siBornes={siBornes} apBornes={apBornes} siPas={siPas} apPas={apPas} />}
       {hors && (
@@ -188,25 +215,8 @@ function BancLasure({ b, scene, show, siBornes, apBornes, siPas, apPas, defi = f
         </div>
       )}
 
-      {graphe && scene === "film" && b.wft === 200 && (
-        <GrapheLog titre="Dureté Persoz en fonction du temps" yLabel="dureté Persoz (s)" yMax={150}
-          series={[{ pts: traj.filter((e) => e.t >= T_MIN).map((e) => [e.t, e.durete]), couleur: "#7c2d12", nom: "modèle" }]}
-          tCurseur={t}
-          reperes={FORMULES_TP.flatMap((f) => [
-            { t: 12, v: f.p12, couleur: "#7c3aed" },
-            { t: 336, v: f.p14, couleur: "#7c3aed" },
-          ])} />
-      )}
-      {graphe && scene === "film" && b.wft === 200 && <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Ronds violets : mesures du TP (F-/-, F-/+, F+/-, F+/+) à 12 h et à 14 j.</div>}
-      {graphe && scene === "pot" && trajPot && (
-        <GrapheLog titre="Anti-peau et réticulation en surface du pot" yLabel="fraction (0 à 1)" yMax={1}
-          series={[
-            { pts: trajPot.filter((e) => e.jour * 24 >= T_MIN).map((e) => [e.jour * 24, b.ap > 0 ? e.cSurface / b.ap : 0]), couleur: "#16a34a", nom: "anti-peau en surface" },
-            { pts: trajPot.filter((e) => e.jour * 24 >= T_MIN).map((e) => [e.jour * 24, e.xSurface]), couleur: "#ea580c", nom: "réticulation X" },
-          ]}
-          seuil={{ valeur: PARAMS.xPeau, lib: "seuil de peau (X = 0,3)", couleur: "#b91c1c" }}
-          tCurseur={t} />
-      )}
+      </div>
+      </div>
       {defi && null}
     </div>
   );

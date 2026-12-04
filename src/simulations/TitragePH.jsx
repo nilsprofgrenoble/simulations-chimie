@@ -514,6 +514,9 @@ export function SimulationTitragePH() {
         .tph-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         .tph-pri { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); margin-bottom: 12px; }
         .tph-pri.pile { grid-template-columns: minmax(0, 1fr); }
+        .tph-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+        .tph-ex .tph-sous { display: contents; }
+        @media (min-width: 1000px) { .tph-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); } .tph-ex .tph-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
         @media (min-width: 901px) { .tph-l1.cote .tph-carte { order: 2; } .tph-l1.cote .tph-main { order: 1; } }
         @media (max-width: 900px) { .tph-l1.cote, .tph-pri { grid-template-columns: minmax(0, 1fr); } }
         @media (prefers-reduced-motion: no-preference) { .tph-in { animation: tph-fondu 0.35s ease-out; } @keyframes tph-fondu { from { opacity: 0; } to { opacity: 1; } } }
@@ -532,18 +535,39 @@ export function SimulationTitragePH() {
           <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="tph-carte">{panneauHypo}</div> : null}
         <div className="tph-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'conc' ? suiviC : suiviI}/></div>}
-          <div className={`tph-pri${mode !== 'explore' ? ' pile' : ''}`}>
-            {sceneBox}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {(!enGuide || deja('verser')) && <div className="tph-in">{reglages}</div>}
-              {(!enGuide || deja('nhoh')) && <div className="tph-in">{mesures}</div>}
-            </div>
-          </div>
-          <div className="tph-l2">
-            {graphiqueCourbe && <div className="tph-in">{graphiqueCourbe}</div>}
-            {graphiqueQuantites && <div className="tph-in">{graphiqueQuantites}</div>}
-          </div>
-          {predom && <div className="tph-in" style={{ marginBottom: 12 }}>{predom}</div>}
+          {mode === 'explore' ? (
+            <>
+              <div className="tph-ex">
+                <div className="tph-sous">
+                  <div style={{ order: 1 }}>{sceneBox}</div>
+                  {graphiqueCourbe && <div style={{ order: 4 }}>{graphiqueCourbe}</div>}
+                </div>
+                <div className="tph-sous">
+                  <div style={{ order: 2 }}>{reglages}</div>
+                  <div style={{ order: 3 }}>{mesures}</div>
+                </div>
+              </div>
+              <div className="tph-l2">
+                {graphiqueQuantites && <div>{graphiqueQuantites}</div>}
+                {predom && <div>{predom}</div>}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="tph-pri pile">
+                {sceneBox}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {(!enGuide || deja('verser')) && <div className="tph-in">{reglages}</div>}
+                  {(!enGuide || deja('nhoh')) && <div className="tph-in">{mesures}</div>}
+                </div>
+              </div>
+              <div className="tph-l2">
+                {graphiqueCourbe && <div className="tph-in">{graphiqueCourbe}</div>}
+                {graphiqueQuantites && <div className="tph-in">{graphiqueQuantites}</div>}
+              </div>
+              {predom && <div className="tph-in" style={{ marginBottom: 12 }}>{predom}</div>}
+            </>
+          )}
         </div>
       </div>
       {mode === 'explore' && <div className="tph-l2"><TableIndicateurs p={P}/>{aEssayer}{retenirExplore}</div>}
