@@ -15,11 +15,8 @@ import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
-<<<<<<< HEAD
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
-=======
 import { Visuel } from "./SchemasC1";
->>>>>>> f6fb181 (Chapitre Synthèse et reflux (2GT) au nouveau gabarit : VAL510 et VAL511 supprimés (doublons des ANA), justification ANA753 à ANA756, estimation VAL509 VAL512 VAL513, SAPP485 à 488 en nouveau déroulé, situation et schéma pour REA131)
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
 import { genTroisITTBTS } from "./Itt3Realiser";
