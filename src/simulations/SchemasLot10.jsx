@@ -495,6 +495,17 @@ export function OrbiteSatellite() {
     </Cadre>);
 }
 
+// Paroi traversée par un flux thermique : grandeurs nommées, jamais chiffrées.
+export function ParoiThermique() {
+  return (
+    <Cadre h={200} titre="Flux thermique à travers une paroi, de l'intérieur vers l'extérieur">
+      <rect x="200" y="30" width="80" height="130" fill="#e2e8f0" stroke={GRIS} strokeWidth="3" /><T x="240" y="100" s={16} w="700">paroi</T>
+      <T x="100" y="60" s={16} w="700">intérieur</T><T x="100" y="82" s={15} c={GRIS}>température θ_int</T>
+      <T x="380" y="60" s={16} w="700">extérieur</T><T x="380" y="82" s={15} c={GRIS}>température θ_ext</T>
+      <Fl x1="60" y1="120" x2="195" y2="120" c={ROUGE} /><Fl x1="285" y1="120" x2="430" y2="120" c={ROUGE} /><T x="240" y="184" s={15} c={ROUGE}>flux thermique φ</T>
+    </Cadre>);
+}
+
 // ── Schémas pour les exercices « S’approprier » : situation et noms des objets, jamais de valeur ──
 
 // Condensateur plan : deux armatures reliées à un générateur ; la distance entre les armatures est nommée, pas chiffrée.
@@ -850,7 +861,7 @@ export const DESSINS_LOT10 = {
   circuitSimple: CircuitSimple, panneauSoleil: PanneauSoleil, gazChauffe: GazChauffe, cubeImmerge: CubeImmerge, cordeCapteurs: CordeCapteurs,
   casserole: Casserole, lingeFil: LingeFil, refroidissement: Refroidissement, distillation: Distillation, plaqueCCM: PlaqueCCM,
   cisaillement: Cisaillement, coalescence: Coalescence, deuxLampesPeinture: DeuxLampesPeinture, chauffeEau: ChauffeEau,
-  reservoirRegule: ReservoirRegule, deuxCharges: DeuxCharges, deuxChariots: DeuxChariots, chariotFil: ChariotFil, orbiteSatellite: OrbiteSatellite,
+  reservoirRegule: ReservoirRegule, deuxCharges: DeuxCharges, deuxChariots: DeuxChariots, chariotFil: ChariotFil, paroiThermique: ParoiThermique, orbiteSatellite: OrbiteSatellite,
   plaques: Plaques, blocTransparent: BlocTransparent, bruleurBecher: BruleurBecher, soleilTerre: SoleilTerre, looping: Looping, balance: Balance, reflux: Reflux,
   chuteLibre: ChuteLibre, projection: Projection, eprouvette: Eprouvette, piston: Piston, niveaux: Niveaux, comptageRadio: ComptageRadio, sonMicro: SonMicro,
   polarimetre: Polarimetre, capteurBain: CapteurBain,

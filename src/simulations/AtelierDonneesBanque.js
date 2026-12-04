@@ -5797,7 +5797,7 @@ export const ENONCES = [
         P: tok(`${p.P} W`, 'Puissance de la bouilloire qui a chauffé l’eau', p.P, 'W'),
         g: tok(`${p.g} g`, 'Masse de café moulu utilisée', p.g, 'g'),
       };
-      const debut = ['Pour préparer un café, on a chauffé de l’eau avec une bouilloire de puissance ', T('P'), ' et utilisé ', T('g'), ' de café moulu. La tasse contient ', T('m'), ' de café à ', T('T0'), ', assimilé à de l’eau (capacité thermique massique ', T('c'), '). Elle est posée dans une pièce à ', T('Te'), ' ; la loi de Newton est appliquée avec h × S = ', T('hS'), '. '];
+      const debut = ['Une bouilloire de puissance ', T('P'), ' a chauffé l’eau d’un café préparé avec ', T('g'), ' de café moulu. La tasse contient ', T('m'), ' de café à ', T('T0'), ' (assimilé à de l’eau, de capacité thermique massique ', T('c'), '), posée dans une pièce à ', T('Te'), ' ; loi de Newton avec h × S = ', T('hS'), '. '];
       const raisonsComm = { P: 'La puissance de la bouilloire a servi à chauffer l’eau avant : elle n’intervient pas dans le refroidissement de la tasse.', g: 'La masse de café moulu est une donnée de préparation : le café est assimilé à de l’eau, de masse m.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le temps caractéristique du refroidissement ?'], utiles: ['m', 'c', 'hS'], raisons: { ...raisonsComm, T0: 'Le temps caractéristique τ = frac(C|h × S) ne dépend pas de la température initiale.', Te: 'Le temps caractéristique ne dépend pas de la température de la pièce : elle fixe seulement la température finale.' },
         cherche: { bonne: 'Le temps caractéristique τ du refroidissement (en min)', faux: ['Le flux thermique initial reçu par le café (en W)', 'La variation de température pendant la première seconde (en K)', 'La température du café au bout d’une heure (en °C)'] },
@@ -5830,33 +5830,33 @@ export const ENONCES = [
   // ───────────────────────────── Premier principe (TG, sim 216) : variation d'énergie interne, température finale
   {
     id: 'pp1-sapp-bloc', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Un liquide chauffé et brassé', noms: ['Variation d’énergie interne', 'Température finale'],
-    gen: () => ({ m: tire([0.50, 1.00, 2.00]), g: tire([{ nom: 'eau', c: 4180 }, { nom: 'huile', c: 2000 }]), th: tire([15, 20, 25]), Q: tire([10, 20, 30]), W: tire([2, 5]), d: tire([3, 5, 8]) }),
+    gen: () => ({ m: tire([0.50, 1.00, 2.00]), g: tire([{ nom: 'eau', c: 4180 }, { nom: 'huile', c: 2000 }]), th: tire([15, 20, 25]), pt: tire([18, 20, 22]), Q: tire([10, 20, 30]), W: tire([2, 5]), d: tire([3, 5, 8]) }),
     build: (p, q) => {
-      const tokens = { m: tok(`${nb(p.m, 2)} kg`, 'Masse de liquide', p.m, 'kg'), c: tok(`${p.g.c} J·kg⁻¹·K⁻¹`, `Capacité thermique massique de ${p.g.nom === 'eau' ? 'l’eau' : 'l’huile'}`, p.g.c, 'J·kg⁻¹·K⁻¹'), th: tok(`${p.th} °C`, 'Température initiale', p.th, '°C'), Q: tok(`${p.Q} kJ`, 'Transfert thermique reçu', p.Q, 'kJ'), W: tok(`${p.W} kJ`, 'Travail reçu de la pale', p.W, 'kJ'), d: tok(`${p.d} min`, 'Durée du chauffage', p.d, 'min') };
-      const debut = ['Un récipient contient ', T('m'), ' d’', p.g.nom, ' (capacité thermique massique ', T('c'), ') à ', T('th'), '. Pendant ', T('d'), ', il reçoit de la plaque chauffante un transfert thermique ', T('Q'), ' et de la pale un travail ', T('W'), '. '];
+      const tokens = { m: tok(`${nb(p.m, 2)} kg`, 'Masse de liquide', p.m, 'kg'), c: tok(`${p.g.c} J·kg⁻¹·K⁻¹`, `Capacité thermique massique de ${p.g.nom === 'eau' ? 'l’eau' : 'l’huile'}`, p.g.c, 'J·kg⁻¹·K⁻¹'), th: tok(`${p.th} °C`, 'Température initiale', p.th, '°C'), Q: tok(`${p.Q} kJ`, 'Transfert thermique reçu', p.Q, 'kJ'), W: tok(`${p.W} kJ`, 'Travail reçu de la pale', p.W, 'kJ'), d: tok(`${p.d} min`, 'Durée du chauffage', p.d, 'min'), pt: tok(`${p.pt} °C`, 'Température de la pièce', p.pt, '°C') };
+      const debut = ['Un récipient contient ', T('m'), ' d’', p.g.nom, ' (capacité thermique massique ', T('c'), ') à ', T('th'), '. Pendant ', T('d'), ', dans une pièce à ', T('pt'), ', il reçoit de la plaque chauffante un transfert thermique ', T('Q'), ' et de la pale un travail ', T('W'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la variation d’énergie interne du liquide ? (pas de changement d’état)'], utiles: ['Q', 'W'],
-        raisons: { m: 'La masse sert à passer de ΔU à ΔT (C = m × c), pas à calculer ΔU = W + Q.', c: 'La capacité thermique massique sert à passer de ΔU à ΔT, pas à calculer ΔU = W + Q.', th: 'La température initiale ne sert pas à calculer la variation d’énergie interne ΔU = W + Q.', d: 'La durée n’intervient pas : les énergies reçues sont données directement.' },
+        raisons: { m: 'La masse sert à passer de ΔU à ΔT (C = m × c), pas à calculer ΔU = W + Q.', c: 'La capacité thermique massique sert à passer de ΔU à ΔT, pas à calculer ΔU = W + Q.', th: 'La température initiale ne sert pas à calculer la variation d’énergie interne ΔU = W + Q.', d: 'La durée n’intervient pas : les énergies reçues sont données directement.', pt: 'La température de la pièce n’intervient pas : les énergies reçues sont données directement.' },
         cherche: { bonne: 'La variation d’énergie interne ΔU du liquide (en kJ)', faux: ['La variation de température ΔT du liquide (en K)', 'La capacité thermique C du liquide (en J·K⁻¹)', 'La température finale du liquide (en °C)'] },
         manque: null, solution: { txt: 'ΔU = W + Q, énergies reçues', val: p.W + p.Q, u: 'kJ' } };
       return { tokens, derivees: [], texte: [...debut, 'Quelle est la température finale du liquide ? (pas de changement d’état)'], utiles: ['m', 'c', 'th', 'Q', 'W'],
-        raisons: { d: 'La durée ne sert pas : les énergies Q et W reçues sont données directement.' },
+        raisons: { d: 'La durée ne sert pas : les énergies Q et W reçues sont données directement.', pt: 'La température de la pièce ne sert pas : les énergies Q et W reçues sont données directement.' },
         cherche: { bonne: 'La température finale du liquide (en °C)', faux: ['La variation de température ΔT du liquide (en K)', 'La variation d’énergie interne ΔU du liquide (en kJ)', 'La capacité thermique C du liquide (en J·K⁻¹)'] },
         manque: null, solution: { txt: 'θ_f = θ_i + frac(W + Q|m × c), énergies en J', val: p.th + (p.W + p.Q) * 1000 / (p.m * p.g.c), u: '°C' } };
     },
   },
   {
     id: 'tht-sapp-paroi', domaine: 'Transferts thermiques et bilan de la Terre (TG)', titre: 'Les pertes d’une fenêtre', noms: ['Flux thermique à travers la fenêtre', 'Énergie perdue pendant la durée'],
-    gen: () => ({ g: tire([{ nom: 'à simple vitrage', R: 0.11 }, { nom: 'à double vitrage', R: 0.24 }]), Ti: tire([19, 20, 21]), Te: tire([-5, 0, 3, 5]), h: tire([5, 8, 10, 12]), prix: tire([0.18, 0.20, 0.25]) }),
+    gen: () => ({ g: tire([{ nom: 'à simple vitrage', R: 0.11 }, { nom: 'à double vitrage', R: 0.24 }]), S: tire([1.2, 1.5, 2.0]), Ti: tire([19, 20, 21]), Te: tire([-5, 0, 3, 5]), h: tire([5, 8, 10, 12]), prix: tire([0.18, 0.20, 0.25]) }),
     build: (p, q) => {
       const dT = p.Ti - p.Te, phi = dT / p.g.R;
-      const tokens = { R: tok(`${nb(p.g.R, 2)} K·W⁻¹`, 'Résistance thermique de la fenêtre', p.g.R, 'K·W⁻¹'), Ti: tok(`${p.Ti} °C`, 'Température intérieure', p.Ti, '°C'), Te: tok(`${String(p.Te).replace('-', '−')} °C`, 'Température extérieure', p.Te, '°C'), h: tok(`${p.h} h`, 'Durée', p.h, 'h'), prix: tok(`${nb(p.prix, 2)} €·kWh⁻¹`, 'Prix de l’énergie', p.prix, '€·kWh⁻¹') };
-      const debut = ['Une fenêtre ', p.g.nom, ' a une résistance thermique ', T('R'), '. La pièce est à ', T('Ti'), ' et l’extérieur à ', T('Te'), ' (régime permanent). Cette situation dure ', T('h'), ', avec une énergie facturée ', T('prix'), '. '];
+      const tokens = { R: tok(`${nb(p.g.R, 2)} K·W⁻¹`, 'Résistance thermique de la fenêtre', p.g.R, 'K·W⁻¹'), Ti: tok(`${p.Ti} °C`, 'Température intérieure', p.Ti, '°C'), Te: tok(`${String(p.Te).replace('-', '−')} °C`, 'Température extérieure', p.Te, '°C'), S: tok(`${nb(p.S, 1)} m²`, 'Surface de la fenêtre', p.S, 'm²'), h: tok(`${p.h} h`, 'Durée', p.h, 'h'), prix: tok(`${nb(p.prix, 2)} €·kWh⁻¹`, 'Prix de l’énergie', p.prix, '€·kWh⁻¹') };
+      const debut = ['Une fenêtre ', p.g.nom, ' de ', T('S'), ' a une résistance thermique ', T('R'), '. La pièce est à ', T('Ti'), ' et l’extérieur à ', T('Te'), ' (régime permanent). Cette situation dure ', T('h'), ', avec une énergie facturée ', T('prix'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le flux thermique à travers la fenêtre ?'], utiles: ['R', 'Ti', 'Te'],
-        raisons: { h: 'La durée ne sert pas à calculer le flux (une puissance) : elle sert pour l’énergie transférée.', prix: 'Le prix de l’énergie ne sert pas à calculer un flux thermique.' },
+        raisons: { S: 'La surface est déjà prise en compte dans la résistance thermique donnée en K·W⁻¹.', h: 'La durée ne sert pas à calculer le flux (une puissance) : elle sert pour l’énergie transférée.', prix: 'Le prix de l’énergie ne sert pas à calculer un flux thermique.' },
         cherche: { bonne: 'Le flux thermique φ à travers la fenêtre (en W)', faux: ['L’énergie perdue pendant la durée (en kWh)', 'Le coût de l’énergie perdue (en €)', 'La résistance thermique de la fenêtre (en K·W⁻¹)'] },
         manque: null, solution: { txt: 'φ = frac(ΔT|R_th), avec ΔT = θ_int − θ_ext', val: phi, u: 'W' } };
       return { tokens, derivees: [], texte: [...debut, 'Quelle énergie la fenêtre laisse-t-elle passer pendant cette durée ?'], utiles: ['R', 'Ti', 'Te', 'h'],
-        raisons: { prix: 'Le prix sert à calculer un coût, pas l’énergie elle-même.' },
+        raisons: { S: 'La surface est déjà prise en compte dans la résistance thermique donnée en K·W⁻¹.', prix: 'Le prix sert à calculer un coût, pas l’énergie elle-même.' },
         cherche: { bonne: 'L’énergie perdue pendant la durée (en kWh)', faux: ['Le flux thermique à travers la fenêtre (en W)', 'Le coût de l’énergie perdue (en €)', 'L’écart de température entre les faces (en K)'] },
         manque: null, solution: { txt: 'E = φ × Δt, avec φ = frac(ΔT|R_th), en kWh', val: phi * p.h / 1000, u: 'kWh' } };
     },

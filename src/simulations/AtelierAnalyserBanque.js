@@ -9429,21 +9429,31 @@ export const PREVOIR = [
     ] } },
   // ───────────────────────────── Loi de Newton et thermostat (TG, sim 212) : prévoir l'effet de la masse, des températures, du flux
   { id: 'thm-ana-masse', domaine: 'Loi de Newton et thermostat : température d’un système au cours du temps', titre: 'Deux tasses plus ou moins remplies',
-    ...presenter({ schema: { type: 'thermoTG', cas: 'deuxTasses' }, contexte: 'Deux tasses identiques, avec la même isolation (même produit h × S), sont posées dans la même pièce. Le café est assimilé à de l’eau.', liste: [['Tasse A', '0,15 kg de café à 80 °C au départ'], ['Tasse B', '0,30 kg de café à 80 °C au départ']] }),
+    ...presenter({ schema: { type: 'thermoTG', cas: 'deuxTasses' }, contexte: 'Deux tasses identiques, avec la même isolation (même produit h × S), sont posées dans la même pièce. La tasse B contient deux fois plus de café que la tasse A (assimilé à de l’eau).', liste: [['Tasse A', '0,15 kg de café à 80 °C au départ'], ['Tasse B', '0,30 kg de café à 80 °C au départ']] }),
     q: 'Comment se comparent leurs temps caractéristiques τ et leurs températures finales ?', options: [
       V('τ double pour la tasse pleine ; même température finale', 'τ = frac(C|h × S) : C est proportionnelle à la masse, donc τ double quand la masse double. La température finale est celle du thermostat, T_ext, pour les deux tasses.'),
       F('τ identique ; la tasse pleine finit plus chaude', 'τ dépend de la capacité thermique C : plus de liquide, plus d’énergie à évacuer, donc τ plus grand. Et les deux tasses finissent à T_ext, la température de la pièce.'),
       F('τ double ; la tasse pleine finit plus chaude', 'Le doublement de τ est juste, mais la température finale n’est pas liée à la masse : elle tend vers T_ext pour les deux tasses.'),
       F('τ est divisé par 2 pour la tasse pleine ; même température finale', 'Plus de liquide veut dire C plus grande, donc τ = frac(C|h × S) plus grand : la tasse pleine refroidit plus lentement, pas plus vite.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('plus de café donne une capacité thermique C plus grande, donc un τ plus grand', 'τ = frac(C|h × S) : C = m × c double avec la masse, h × S est inchangé. La température finale reste T_ext.'),
+      F('plus de café donne plus d’énergie, donc la tasse pleine finit plus chaude', 'La température finale ne dépend pas de la masse : elle tend vers T_ext pour les deux tasses.'),
+      F('les deux tasses ont le même h × S, donc le même τ', 'h × S est le même, mais τ = frac(C|h × S) dépend aussi de la capacité thermique C, donc de la masse.'),
+    ] } },
   { id: 'thm-ana-pieces', domaine: 'Loi de Newton et thermostat : température d’un système au cours du temps', titre: 'Une pièce et une cave',
-    ...presenter({ schema: { type: 'thermoTG', cas: 'pieces' }, contexte: 'Deux tasses identiques, avec le même produit h × S, contiennent chacune du café.', liste: [['Quantité de café', '0,20 kg par tasse, à 80 °C au départ'], ['Tasse 1', 'dans une pièce à 20 °C'], ['Tasse 2', 'dans une cave à 10 °C']] }),
-    q: 'Comment se comparent leur temps caractéristique τ et leur température finale ?', options: [
+    ...presenter({ schema: { type: 'thermoTG', cas: 'pieces' }, contexte: 'Deux tasses identiques, avec le même produit h × S, contiennent chacune du café. La tasse 2 est placée dans une cave plus froide que la pièce de la tasse 1.', liste: [['Quantité de café', '0,20 kg par tasse, à 80 °C au départ'], ['Tasse 1', 'dans une pièce à 20 °C'], ['Tasse 2', 'dans une cave à 10 °C']] }),
+    q: 'Comment changent, pour la tasse 2, son temps caractéristique τ et sa température finale, par rapport à la tasse 1 ?', options: [
       V('même τ ; la tasse de la cave finit plus froide', 'τ = frac(C|h × S) ne dépend que de la tasse (C et h × S), pas des températures. La température finale est T_ext : 10 °C dans la cave, 20 °C dans la pièce.'),
       F('τ plus petit ; la tasse de la cave finit plus froide', 'La température finale est juste, mais τ ne dépend pas de l’écart de température : à t = τ, il reste toujours 37 % de l’écart initial, quel qu’il soit. Un écart plus grand rend le flux plus fort au départ, pas τ plus petit.'),
       F('même τ ; même température finale', 'Le système est identique, donc τ aussi, mais la température finale est celle du thermostat : 10 °C dans la cave, 20 °C dans la pièce.'),
       F('τ plus grand ; la tasse de la cave finit plus chaude', 'τ ne dépend pas des températures, et la cave, plus froide, amène le café à une température finale plus basse, pas plus haute : le café tend vers T_ext.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('τ = frac(C|h × S) ne dépend que de la tasse ; la température finale est celle du thermostat', 'La tasse est la même : C et h × S ne changent pas. Le café tend vers T_ext, qui vaut 10 °C dans la cave et 20 °C dans la pièce.'),
+      F('plus l’écart initial est grand, plus τ est grand', 'Un écart plus grand allonge la durée totale du refroidissement, pas τ : à t = τ, il reste toujours 37 % de l’écart.'),
+      F('dans la cave, plus froide, le café refroidit deux fois plus vite : τ est plus petit', 'Le flux initial est plus grand dans la cave, mais τ ne dépend pas de la température extérieure.'),
+    ] } },
   { id: 'thm-ana-flux', domaine: 'Loi de Newton et thermostat : température d’un système au cours du temps', titre: 'Le flux thermique d’un café qui refroidit',
     schema: { type: 'thermoTG', cas: 'tasse' },
     enonce: 'Un café refroidit dans une pièce à température constante, sans autre transfert d’énergie que le transfert thermique. On note φ = h × S × (T_ext − T) le flux thermique reçu par le café (négatif tant que le café cède de l’énergie).', q: 'Comment évolue la valeur absolue de φ pendant le refroidissement ?', options: [
@@ -9451,7 +9461,12 @@ export const PREVOIR = [
       F('elle reste constante, égale à sa valeur initiale', 'φ = h × S × (T_ext − T) dépend de T : si le flux restait constant, la température baisserait linéairement et passerait sous T_ext, ce qui est impossible.'),
       F('elle augmente au cours du temps', 'C’est l’inverse : le flux diminue avec l’écart de température ; le refroidissement ralentit justement parce que le flux diminue, pas parce qu’il augmente.'),
       F('elle diminue puis change de signe quand T passe sous T_ext', 'T tend vers T_ext sans jamais passer en dessous : φ tend vers 0 par valeurs négatives et ne change jamais de signe.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('φ est proportionnel à l’écart T_ext − T, qui se réduit au cours du refroidissement', 'L’écart entre le café et la pièce diminue : le flux diminue avec lui.'),
+      F('le café perd de l’énergie à vitesse constante tant qu’il est chaud', 'Le flux dépend de l’écart de température : il diminue au fur et à mesure.'),
+      F('la pièce refroidit le café de plus en plus fort, car elle est thermostatée', 'La pièce reste à la même température ; c’est l’écart qui diminue, donc le flux aussi.'),
+    ] } },
 
   // ───────────────────────────── Gaz parfait (TG, sim 215) : prévoir sans calculer
   { id: 'gpf-ana-chauffage', domaine: 'Gaz parfait : équation d’état et limites du modèle', titre: 'Une bouteille fermée que l’on chauffe',
@@ -9496,20 +9511,30 @@ export const PREVOIR = [
   // ───────────────────────────── Premier principe (TG, sim 216) : énergie interne, transferts, bilan d'énergie
   { id: 'pp1-ana-sens', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Un bloc chaud plongé dans de l’eau froide',
     ...presenter({ schema: { type: 'pp1TG', cas: 'bloc' }, contexte: 'Un bloc de fer est plongé dans de l’eau, dans un récipient isolé de l’extérieur. On attend que la température se stabilise.', liste: [['Bloc de fer', '100 °C au départ'], ['Eau', '15 °C au départ']] }),
-    q: 'Que deviennent les énergies internes du bloc et de l’eau ?', options: [
+    q: 'Comment changent les énergies internes du bloc et de l’eau ?', options: [
       V('celle du bloc diminue, celle de l’eau augmente', 'Un transfert thermique se fait du corps chaud (le bloc) vers le corps froid (l’eau) : le bloc cède de l’énergie, donc son énergie interne diminue, et l’eau en reçoit, donc la sienne augmente.'),
       F('celle du bloc augmente, celle de l’eau diminue', 'Le sens est inversé : le transfert thermique va spontanément du plus chaud vers le plus froid, donc l’énergie interne du bloc diminue.'),
       F('aucune ne change, car l’ensemble est isolé', 'L’ensemble bloc + eau est isolé : la somme de ses énergies internes ne change pas, mais chaque partie échange de l’énergie avec l’autre, donc leurs énergies internes varient.'),
       F('seule celle de l’eau change, car le fer est un solide', 'Le bloc se refroidit (sa température baisse, son agitation diminue) : son énergie interne diminue aussi, même s’il reste solide.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le transfert thermique va spontanément du corps chaud vers le corps froid', 'Le bloc à 100 °C cède de l’énergie à l’eau à 15 °C : U diminue pour le bloc et augmente pour l’eau.'),
+      F('le plus gros système impose son énergie interne au plus petit', 'Ce qui décide du sens du transfert, c’est la différence de température, pas la taille des systèmes.'),
+      F('le bloc est solide : son énergie interne ne peut pas changer', 'Un solide qui se refroidit perd de l’énergie interne : son agitation microscopique diminue.'),
+    ] } },
   { id: 'pp1-ana-pale', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Un liquide brassé dans un récipient isolé',
     schema: { type: 'pp1TG', cas: 'pale' },
-    enonce: 'Un liquide est brassé avec une pale dans un récipient parfaitement isolé thermiquement : aucun transfert thermique n’a lieu entre le liquide et l’extérieur.', q: 'Que devient la température du liquide ?', options: [
+    enonce: 'Un liquide est brassé avec une pale dans un récipient parfaitement isolé thermiquement : aucun transfert thermique n’a lieu entre le liquide et l’extérieur.', q: 'Comment varie la température du liquide ?', options: [
       V('elle augmente : le travail reçu fait croître U', 'La pale exerce une force sur le liquide : il reçoit de l’énergie par travail (W > 0). Avec Q = 0, ΔU = W > 0 : l’énergie interne augmente, donc la température aussi.'),
       F('elle ne change pas, car il n’y a pas de chaleur reçue', 'Il existe un autre mode de transfert que la chaleur : le travail. ΔU = W + Q = W > 0, donc l’énergie interne et la température augmentent.'),
       F('elle diminue, car le liquide cède de l’énergie à la pale', 'C’est la pale qui exerce une force sur le liquide et lui transfère de l’énergie : le liquide reçoit du travail (W > 0), il ne le cède pas.'),
       F('elle augmente, mais seulement si le récipient est chauffé', 'Chauffer n’est pas nécessaire : le travail de la pale suffit à augmenter l’énergie interne (ΔU = W + Q avec Q = 0).'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le travail reçu augmente l’énergie interne : ΔU = W + Q avec Q = 0', 'ΔU = W > 0 : l’énergie interne du liquide augmente, et sa température aussi.'),
+      F('sans transfert thermique, l’énergie interne ne peut pas changer', 'Il existe un autre mode de transfert d’énergie que la chaleur : le travail.'),
+      F('la pale refroidit le liquide en le mélangeant', 'Brasser ne refroidit pas : la pale transfère de l’énergie au liquide.'),
+    ] } },
   { id: 'pp1-ana-masse', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Deux masses d’eau pour la même énergie',
     ...presenter({ schema: { type: 'pp1TG', cas: 'recipients' }, contexte: 'Deux récipients contiennent de l’eau, initialement à la même température. Chacun reçoit le même transfert thermique Q, sans travail, sans pertes ni changement d’état.', liste: [['Récipient 1', '1,0 kg d’eau'], ['Récipient 2', '2,0 kg d’eau']] }),
     q: 'Comparez les échauffements ΔT.', options: [
@@ -9517,17 +9542,27 @@ export const PREVOIR = [
       F('l’échauffement est deux fois plus grand dans le récipient de 2,0 kg', 'C’est l’inverse : une masse plus grande a une capacité thermique C plus grande, donc il faut plus d’énergie par kelvin ; à Q égal, ΔT est plus petit.'),
       F('les échauffements sont égaux, car Q est le même', 'À Q égal, ΔU est le même, mais ΔT = ΔU divisé par C dépend de la masse (C = m × c) : les échauffements ne sont pas égaux.'),
       F('l’échauffement est quatre fois plus petit dans le récipient de 2,0 kg', 'ΔT est inversement proportionnel à m (C = m × c est proportionnelle à m) : doubler m divise ΔT par 2 et non par 4.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('ΔT = frac(Q|C) avec C = m × c : à Q égal, ΔT est inversement proportionnel à la masse', 'La masse double, donc C double : l’échauffement est divisé par 2.'),
+      F('à Q égal, ΔU est le même, donc ΔT aussi', 'ΔU est le même, mais ΔT = frac(ΔU|C) dépend aussi de la capacité thermique C.'),
+      F('une masse plus grande reçoit plus d’énergie, donc s’échauffe davantage', 'Les deux récipients reçoivent le même transfert thermique Q.'),
+    ] } },
 
   // ───────────────────────────── Transferts thermiques (TG, sim 230) : modes de transfert, vide d’une bouteille isotherme, comparaison de deux murs
   { id: 'tht-ana-double', domaine: 'Transferts thermiques et bilan de la Terre (TG)', titre: 'Un mur isolé et un mur qui ne l’est pas',
-    ...presenter({ contexte: 'Deux murs de même surface séparent la même pièce du même extérieur : l’écart de température ΔT est le même. Leurs résistances thermiques sont données.', liste: [['Mur non isolé', 'R_th = 0,050 K·W⁻¹'], ['Mur isolé', 'R_th = 0,30 K·W⁻¹']] }),
+    ...presenter({ contexte: 'Deux murs de même surface séparent la même pièce du même extérieur : l’écart de température ΔT est le même. On a ajouté une isolation sur l’un des deux murs ; les résistances thermiques sont données.', liste: [['Mur non isolé', 'R_th = 0,050 K·W⁻¹'], ['Mur isolé', 'R_th = 0,30 K·W⁻¹']] }),
     q: 'Comparez les flux thermiques à travers les deux murs.', options: [
-      V('le flux est 6 fois plus petit à travers le mur isolé', 'φ = ΔT / R_th : à ΔT égal, le flux est inversement proportionnel à R_th. Le mur isolé a une R_th 6 fois plus grande (frac(0,30|0,050)), donc un flux 6 fois plus petit.'),
+      V('le flux est 6 fois plus petit à travers le mur isolé', 'φ = frac(ΔT|R_th) : à ΔT égal, le flux est inversement proportionnel à R_th. Le mur isolé a une R_th 6 fois plus grande (frac(0,30|0,050)), donc un flux 6 fois plus petit.'),
       F('le flux est 6 fois plus grand à travers le mur isolé', 'C’est l’inverse : une grande résistance thermique s’oppose au passage de l’énergie, donc le flux est plus petit à travers le mur isolé.'),
       F('les flux sont égaux, car ΔT est le même', 'ΔT est le même, mais φ = ΔT divisé par R_th dépend aussi de R_th : les flux ne sont pas égaux.'),
       F('le flux est 0,3 fois plus petit à travers le mur isolé', 'Le rapport des flux est le rapport inverse des résistances thermiques : 0,050 divisé par 0,30 ≈ 0,17 (soit 6 fois plus petit), pas 0,3.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le flux est inversement proportionnel à R_th : une grande R_th freine le transfert d’énergie', 'À ΔT égal, φ = frac(ΔT|R_th) est six fois plus petit quand R_th est six fois plus grande.'),
+      F('l’isolant stocke de l’énergie, ce qui augmente le flux', 'Une paroi isolante ralentit le transfert d’énergie : le flux diminue.'),
+      F('le flux ne dépend que de ΔT, qui est le même pour les deux murs', 'Le flux dépend aussi de la résistance thermique : φ = frac(ΔT|R_th).'),
+    ] } },
   // ───────────────────────────── Écoulement d'un fluide (TG, sim 214) : prévoir l'effet d'un rétrécissement, d'un col plus étroit, de la masse volumique
   { id: 'ber-ana-section', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un tuyau d’eau qui se rétrécit',
     ...presenter({ schema: { type: 'venturi', rapport: 0.5, simple: true }, contexte: 'Un tuyau d’eau se raccorde à un tuyau horizontal de diamètre divisé par 2. L’écoulement est permanent et l’eau est supposée sans viscosité.', liste: [['Diamètre du premier tuyau', '30 mm'], ['Diamètre du second tuyau', '15 mm']] }), q: 'Comment se comparent la vitesse et la pression de l’eau dans le tuyau de 15 mm, par rapport au tuyau de 30 mm ?', options: [
