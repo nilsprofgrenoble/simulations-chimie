@@ -1,0 +1,241 @@
+import "./AccueilBlocs.css";
+import "./AccueilPortes.css";
+import { useState, useEffect, useRef } from "react";
+import { Pic } from "./Pictos";
+import { IconeFichier } from "./IconeFichier";
+import { SaisieCode } from "./SaisieCode";
+import { InstallerAppli } from "./InstallerAppli";
+import { BoutonMail } from "./contact";
+import { bilan, couverturesDuNiveau } from "./couverture";
+import simGif from "./assets/accueil/sim.gif";
+import simJpg from "./assets/accueil/sim.jpg";
+import classeGif from "./assets/accueil/classe.gif";
+import classeJpg from "./assets/accueil/classe.jpg";
+import directAnim from "./assets/direct-question-reponses.webp";
+import directFixe from "./assets/direct-question-reponses-fixe.webp";
+import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU } from "./chapitres";
+
+// ============================================================
+//  ACCUEIL « TROIS PORTES » : le contenu de l'accueil rangé autour de trois visiteurs :
+//  l'élève avec un code au tableau, le collègue (ou l'élève) qui découvre les simulations par niveau, la personne qui a un compte.
+//  Puis un carrousel de trois cartes animées, et « Aussi sur le site ».
+// ============================================================
+const CHAPITRES = TOUS_CHAPITRES.map(c => ({ ...c, sims: c.sims.filter(id => !SIMS_HORS_MENU.has(id)) })).filter(c => c.sims.length > 0);
+const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
+const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', TG: 'Terminale spé', TSTL: 'Terminale STL', BTS: 'Post-bac' };
+const COULEURS = { '2GT': ['#f5a31a', '#3a2500'], '1G': ['#2cc4ae', '#04352d'], '1STL': ['#8fd14f', '#14300a'], TG: ['#f26b5b', '#3b0d08'], TSTL: ['#2563eb', '#ffffff'], BTS: ['#5b4bdb', '#ffffff'] };
+const abrege = k => (k === 'BTS' ? 'Post-bac' : k);
+const nbSims = k => CHAPITRES.filter(c => c.niveau === k).reduce((t, c) => t + c.sims.length, 0);
+const MAX_PUCES = 8;
+// Pourcentage de programme couvert, par programme (la Terminale STL en a deux ; le BTS n'a pas de barre)
+const couvertures = k => couverturesDuNiveau(k).map(p => ({ id: p.id, label: p.label, pct: bilan(p.parties).pourcent }));
+// Page de connexion avec le bon choix déjà fait (?profil=prof pour les enseignants)
+function versCompte(onStart, role) {
+  try { const u = new URL(window.location.href); u.search = ''; u.searchParams.set('sim', '39'); if (role === 'prof') u.searchParams.set('profil', 'prof'); window.history.replaceState(null, '', u.toString()); } catch { /* sans adresse : le choix se fait sur la page */ }
+  onStart(39);
+}
+
+// Code de séance (6 chiffres affichés au tableau) : ouvre « Rejoindre une séance » avec le code déjà rempli
+function CodeSeance({ onStart, court }) {
+  const [v, setV] = useState('');
+  const [msg, setMsg] = useState('');
+  const chiffres = v.replace(/\D/g, '');
+  const envoyer = e => {
+    e.preventDefault();
+    if (chiffres.length !== 6) { setMsg('Le code compte 6 chiffres.'); return; }
+    const u = new URL(window.location.href);
+    u.search = ''; u.searchParams.set('sim', '352'); u.searchParams.set('code', chiffres);
+    window.history.replaceState(null, '', u.toString());
+    onStart(352);
+  };
+  return (
+    <form className="am-code" onSubmit={envoyer}>
+      <label htmlFor="am-code-seance">{court ? 'Un code de séance au tableau ?' : <>Un code <span className="am-long">est affiché </span>au tableau ?</>}</label>
+      <div className="am-code-ligne">
+        <input id="am-code-seance" value={v} onChange={e => { setV(e.target.value.replace(/[^\d ]/g, '').slice(0, 7)); setMsg(''); }} inputMode="numeric" autoComplete="off" enterKeyHint="go" placeholder="123 456" />
+        <button type="submit" className="am-bouton am-bouton-or">Rejoindre</button>
+      </div>
+      {msg && <div role="alert" className="am-erreur">{msg}</div>}
+    </form>
+  );
+}
+
+// Liste des chapitres d'un niveau : un clic ouvre la première simulation du chapitre
+function Chapitres({ niveau, onStart }) {
+  const [tous, setTous] = useState(false);
+  const chaps = CHAPITRES.filter(c => c.niveau === niveau);
+  const vus = tous ? chaps : chaps.slice(0, MAX_PUCES);
+  const [fond, encre] = COULEURS[niveau];
+  return (
+    <div className="am-chaps" style={{ '--am-fond': fond, '--am-ink': encre }} data-niveau-ouvert={niveau}>
+      <p className="am-chaps-titre"><b>{NOMS[niveau]}</b> · {nbSims(niveau)} simulations, {chaps.length} chapitres</p>
+      <ul className="am-puces">
+        {vus.map(c => <li key={c.id}><button type="button" onClick={() => onStart(c.sims[0])}>{sansEmoji(c.label)}</button></li>)}
+      </ul>
+      {chaps.length > MAX_PUCES && <button type="button" className="am-plus" onClick={() => setTous(t => !t)}>{tous ? 'Réduire la liste' : `Voir les ${chaps.length} chapitres`}</button>}
+    </div>
+  );
+}
+
+function Essais({ onStart }) {
+  return (
+    <div className="am-essais" data-essais-sans-compte>
+      <span className="am-etiquette am-etiquette-or">Enseignant·e · première visite</span>
+      <b>Essayer sans compte, en 2 minutes</b>
+      <span className="am-essais-note">Une classe imaginaire : rien n’est enregistré, vous voyez ce que verront vos élèves.</span>
+      <span className="am-essais-actions">
+        <button type="button" className="am-bouton am-bouton-clair" onClick={() => onStart(349)} data-essai-direct-accueil>Questions en direct</button>
+        <button type="button" className="am-bouton am-bouton-clair" onClick={() => onStart(357)} data-essai-devoirs-accueil>Donner un devoir</button>
+      </span>
+    </div>
+  );
+}
+
+function Connecte({ profil, onStart }) {
+  if (profil?.role === 'prof') return <button type="button" className="am-bouton" onClick={() => onStart(40)} data-classes>Ouvrir mes classes</button>;
+  if (profil) return <button type="button" className="am-bouton" onClick={() => onStart(39)}>Mon profil et mes devoirs</button>;
+  return null;
+}
+
+function Outils({ onStart, energyUrl }) {
+  return (
+    <section className="am-plus-site" aria-label="Aussi sur le site">
+      <h2>Aussi sur le site</h2>
+      <ul className="am-outils">
+        <li><button type="button" onClick={() => onStart(324)}><IconeFichier type="tableur" t={30}/><span>Tableur</span></button></li>
+        <li><button type="button" onClick={() => onStart(124)}><IconeFichier type="grapheur" t={30}/><span>Grapheur</span></button></li>
+        <li><button type="button" onClick={() => onStart(325)}><IconeFichier type="texte" t={30}/><span>Texte</span></button></li>
+        <li><button type="button" onClick={() => onStart(104)}><Pic n="trophy" t={28}/><span>Classement</span></button></li>
+        <li><a href={energyUrl}><Pic n="bolt" t={28}/><span>Energy@School</span></a></li>
+        <li><button type="button" onClick={() => onStart(105)}><Pic n="users" t={28}/><span>Pour les enseignants</span></button></li>
+      </ul>
+      <details className="am-details"><summary>Installer l’application, contacter l’auteur</summary>
+        <div className="am-details-corps"><InstallerAppli />
+          <BoutonMail libelle={<><Pic n="mail"/>Me contacter</>} sujet="Besoin d'un coup de main pour ma classe — Paillasse virtuelle" couleur="#0b4f94" plein/>
+        </div>
+      </details>
+    </section>
+  );
+}
+
+
+// Image animée chargée seulement quand on arrive dessus (et image fixe si l'appareil réduit les animations)
+function ImageParesseuse({ gif, fixe, alt }) {
+  const ref = useRef(null);
+  const [vue, setVue] = useState(() => typeof IntersectionObserver === 'undefined');   // sans observateur : on charge tout de suite
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setVue(true); io.disconnect(); } }, { rootMargin: '150px 150px 150px 150px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const calme = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return <div className="ab-cap" ref={ref}>{vue && <img src={calme ? fixe : gif} alt={alt} width="720" height="430" style={{ display: 'block' }} />}</div>;
+}
+
+// Trois cartes animées : ce qu'on fait avec la Paillasse. Sur téléphone, une carte à la fois (la suivante dépasse) ; points de navigation.
+function Carrousel({ onStart, profil }) {
+  const eleve = profil?.role === 'eleve', prof = profil?.role === 'prof';
+  const cartes = [
+    { cle: 'sim', titre: 'Simuler', sous: 'Comprendre en manipulant', gif: simGif, jpg: simJpg, alt: 'Animation : une simulation de titrage, parcours guidé puis exploration libre et défi',
+      texte: 'Manipuler, se tromper, recommencer : simulations, exercices et fiches de la seconde au post-bac.', pastille: 'Ouvert à tous',
+      actions: [{ t: 'Choisir mon niveau', f: () => { const e = document.getElementById('titre-niveaux'); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }] },
+    { cle: 'direct', titre: 'Questions en direct', sous: 'Toute la classe répond, en une minute', gif: directAnim, jpg: directFixe, alt: 'Animation : une question projetée au tableau, les réponses des élèves sur leur téléphone, puis le classement',
+      texte: 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Réponses et classement s’affichent en direct.', pastille: prof ? 'Disponible' : 'Essai sans compte',
+      actions: prof ? [{ t: 'Essayer une séance', f: () => onStart(349) }, { t: 'Mes classes', f: () => onStart(40) }] : [{ t: 'Essayer sans compte', f: () => onStart(349) }, { t: 'Rejoindre avec un code', f: () => onStart(352) }] },
+    { cle: 'classe', titre: 'Exploiter ses mesures en classe', sous: 'TP, tableur, grapheur et devoirs rendus', gif: classeGif, jpg: classeJpg, alt: 'Animation : un devoir dans Ma classe, suivi des travaux puis formation des groupes',
+      texte: 'Recevoir un TP à compléter, saisir et tracer ses mesures dans le tableur et le grapheur, rédiger son compte rendu, le rendre et lire le retour de l’enseignant.', pastille: profil ? 'Disponible' : 'Avec un compte',
+      actions: profil
+        ? [{ t: eleve ? 'Mes devoirs' : 'Mon espace enseignant', f: () => onStart(eleve ? 39 : 40) }, { t: 'Tableur', f: () => onStart(324) }, { t: 'Grapheur', f: () => onStart(124) }]
+        : [{ t: 'Donner un devoir (essai)', f: () => onStart(357) }, { t: 'Voir ce que ça permet', f: () => onStart(105) }] },
+  ];
+  const piste = useRef(null);
+  const [courante, setCourante] = useState(0);
+  const surDefilement = () => {
+    const p = piste.current;
+    if (!p) return;
+    let meilleur = 0, ecart = Infinity;
+    Array.from(p.children).forEach((c, i) => { const e = Math.abs(c.offsetLeft - p.scrollLeft); if (e < ecart) { ecart = e; meilleur = i; } });
+    setCourante(meilleur);
+  };
+  const aller = i => {
+    const p = piste.current, c = p?.children[i];
+    if (!c) return;
+    const doux = !(typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    p.scrollTo({ left: c.offsetLeft, behavior: doux ? 'smooth' : 'auto' });
+  };
+  return (
+    <section className="am-carrousel" aria-labelledby="titre-carrousel">
+      <h2 id="titre-carrousel">Ce qu’on fait avec la Paillasse</h2>
+      <div className="ab-pieces-zone">
+        <div className="ab-pieces am-pieces" ref={piste} onScroll={surDefilement} role="group" aria-label="Trois façons de s’en servir">
+          {cartes.map(c => (
+            <div key={c.cle} className={`ab-piece${c.cle === 'classe' && !profil ? ' ab-piece-compte' : ''}`} data-piece={c.cle}>
+              <ImageParesseuse gif={c.gif} fixe={c.jpg} alt={c.alt} />
+              <span className={c.cle === 'sim' ? 'ab-pill' : 'ab-pill ab-pill-clair'}>{c.pastille}</span>
+              <h3>{c.titre}</h3>
+              <div className="ab-piece-sous">{c.sous}</div>
+              <p>{c.texte}</p>
+              <span className="ab-piece-actions">{c.actions.map(a => <button key={a.t} type="button" className="ab-bouton" onClick={a.f}>{a.t}</button>)}</span>
+            </div>
+          ))}
+        </div>
+        <div className="ab-points" role="group" aria-label="Choisir une carte">
+          {cartes.map((c, i) => <button key={c.cle} type="button" className="ab-point" aria-current={courante === i ? 'true' : undefined} aria-label={`${c.titre} (${i + 1} sur ${cartes.length})`} onClick={() => aller(i)} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------- Les trois portes ----------------
+function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
+  const profil = session?.profil;
+  const [niv, setNiv] = useState(null);
+  const [exo, setExo] = useState(false);
+  return (
+    <div className="am am-a">
+      <header className="am-titre"><h1>Paillasse virtuelle</h1><p>Simulations et exercices, devoirs, questions en direct et outils de mesure, de la Seconde au post-bac.</p></header>
+      <section className="am-porte am-porte-code" aria-label="Élève : rejoindre une séance" style={{ gridArea: 'code' }}>
+        <span className="am-etiquette">Élève</span>
+        <CodeSeance onStart={onStart} />
+        <button type="button" className="am-lien-clair" aria-expanded={exo} onClick={() => setExo(e => !e)}>J’ai un code d’exercice (ex. ANA23)</button>
+        {exo && <div className="am-exo"><SaisieCode onCode={onCode} simulations={simulations} sombre compact /></div>}
+      </section>
+      <section className="am-porte am-porte-niveaux" aria-label="Découvrir les simulations par niveau" style={{ gridArea: 'niv' }}>
+        <h2 id="titre-niveaux">Les simulations, par niveau</h2>
+        <div className="am-tuiles" role="group" aria-label="Choisir un niveau">
+          {NIVEAUX_CHAPITRES.map(n => {
+            const [fond, encre] = COULEURS[n.key];
+            const cv = couvertures(n.key);
+            return (
+              <button key={n.key} type="button" className="am-tuile" aria-pressed={niv === n.key} style={{ '--am-fond': fond, '--am-ink': encre }} onClick={() => setNiv(niv === n.key ? null : n.key)} data-niveau={n.key}>
+                <b>{abrege(n.key)}</b>
+                <span>{NOMS[n.key]}</span>
+                <small>{nbSims(n.key)} simulations</small>
+                {cv.length > 0
+                  ? <span className="am-couv" data-couverture={n.key} title="Part du programme officiel couverte par les simulations (estimation)">{cv.map(c => <span key={c.id}><i aria-hidden="true"><em style={{ width: `${c.pct}%` }} /></i>{cv.length > 1 ? `${c.label} ` : ''}<b>{c.pct} %</b>{cv.length > 1 ? '' : ' couvert'}</span>)}</span>
+                  : <span className="am-couv am-couv-bts">Référentiel BTS MDC / IUT</span>}
+              </button>);
+          })}
+        </div>
+        {niv ? <Chapitres niveau={niv} onStart={onStart} /> : <p className="am-aide">Touchez votre niveau pour voir ses chapitres, puis un chapitre pour ouvrir sa première simulation.</p>}
+        <Essais onStart={onStart} />
+      </section>
+      <section className="am-porte am-porte-compte" aria-label="J’ai un compte" style={{ gridArea: 'compte' }}>
+        <span className="am-etiquette">J’ai un compte</span>
+        {profil ? <Connecte profil={profil} onStart={onStart} /> : (
+          <>
+            <button type="button" className="am-bouton" onClick={() => versCompte(onStart, 'eleve')} data-connexion-eleve><span><span className="am-long">Je suis élève</span><span className="am-court">Élève</span> : me connecter</span></button>
+            <button type="button" className="am-bouton am-bouton-clair" onClick={() => versCompte(onStart, 'prof')} data-connexion-prof><span><span className="am-long">Je suis enseignant·e</span><span className="am-court">Enseignant·e</span> : mes classes</span></button>
+            <p className="am-note">Le compte est facultatif : il garde la progression et les devoirs.</p>
+          </>)}
+      </section>
+      <div style={{ gridArea: 'carr' }}><Carrousel onStart={onStart} profil={profil} /></div>
+      <div style={{ gridArea: 'plus' }}><Outils onStart={onStart} energyUrl={energyUrl} /></div>
+    </div>
+  );
+}
+
+export const AccueilPortes = MaquetteA;

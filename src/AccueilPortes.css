@@ -1,0 +1,130 @@
+/* Accueil « trois portes ». Même style que l'accueil : aplats, pas d'ombre, pictogrammes, pas d'emoji. */
+.am { max-width: 1100px; margin: 0 auto; width: 100%; padding: 4px 0 20px; display: grid; gap: 12px; font-family: Inter, system-ui, Arial; text-align: left; }
+.am h1 { font: 800 clamp(30px, 4vw, 44px)/1.1 'Outfit', sans-serif; letter-spacing: -.03em; margin: 0; color: #0c1a2e; }
+.am h2 { font: 800 21px/1.15 'Outfit', sans-serif; letter-spacing: -.01em; margin: 0; color: #0c1a2e; }
+.am-titre p { margin: 4px 0 0; color: #3d4d63; font-size: 16px; line-height: 1.4; }
+.am-titre { padding: 2px 4px; }
+.am-court { display: none; }
+.am-etiquette { display: inline-block; align-self: flex-start; font: 800 12px Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #0b4f94; background: #fff; border-radius: 999px; padding: 4px 12px; }
+.am-etiquette-or { background: #fff6e0; color: #8a4b00; }
+.am-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 14px; padding: 12px 18px; min-height: 44px; box-sizing: border-box; font: 800 15px Inter, system-ui, sans-serif; cursor: pointer; background: #0b4f94; color: #fff; text-decoration: none; }
+.am-bouton:hover { background: #093f78; }
+.am-bouton-clair { background: #dce9f7; color: #0b4f94; }
+.am-bouton-clair:hover { background: #c9ddf3; }
+.am-bouton-or { background: #f5a31a; color: #3a2500; }
+.am-bouton-or:hover { background: #e19410; }
+.am :focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; border-radius: 8px; }
+.am-code { display: grid; gap: 8px; }
+.am-code label { font: 800 20px/1.2 'Outfit', sans-serif; color: #fff; }
+.am-code-ligne { display: flex; gap: 8px; }
+.am-code input { flex: 1; min-width: 0; box-sizing: border-box; font: 800 22px Outfit, sans-serif; letter-spacing: .1em; text-align: center; padding: 8px 10px; border-radius: 14px; border: 0; color: #0c1a2e; min-height: 48px; }
+.am-erreur { background: #fee2e2; color: #991b1b; font-weight: 700; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+.am-lien-clair { all: unset; cursor: pointer; color: #d3e3f6; font: 700 13.5px Inter, system-ui, sans-serif; text-decoration: underline; padding: 6px 0; align-self: flex-start; }
+.am-lien-clair:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.am-exo { margin-top: 4px; }
+.am-exo > form > label { font-size: 15px !important; }
+.am-porte { border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.am-porte-code { background: #0b4f94; }
+.am-porte-niveaux { background: #fff; border: 1px solid #d5dfeb; }
+.am-porte-compte { background: #e4f1fb; border: 2px solid #8fbfe8; }
+.am-note { margin: 0; color: #3d4d63; font-size: 13.5px; }
+.am-aide { margin: 0; color: #3d4d63; font-size: 14px; }
+/* Niveaux (A) : six pastilles colorées */
+/* Chapitres du niveau choisi */
+.am-chaps { border-radius: 18px; padding: 14px; background: var(--am-fond); color: var(--am-ink); display: grid; gap: 8px; }
+.am-chaps-titre { margin: 0; font-size: 14px; }
+.am-puces { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.am-puces button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 36px; display: flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: rgba(255,255,255,.28); color: inherit; font: 600 13.5px/1.25 Inter, system-ui, sans-serif; }
+.am-puces button:hover { background: #fff; color: #0c1a2e; }
+.am-puces button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
+.am-plus { all: unset; cursor: pointer; font: 800 14px Inter, system-ui, sans-serif; text-decoration: underline; padding: 6px 0; justify-self: start; }
+.am-essais { display: grid; gap: 8px; padding-top: 4px; color: #0c1a2e; font-size: 15px; }
+.am-essais-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.am-essais-actions .am-bouton { flex: 1 1 140px; }
+/* Outils et suite */
+.am-plus-site { background: #fff; border: 1px solid #d5dfeb; border-radius: 24px; padding: 16px 18px; display: grid; gap: 10px; }
+.am-plus-site h2 { font-size: 18px; }
+.am-outils { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.am-outils button, .am-outils a { all: unset; cursor: pointer; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 68px; width: 100%; border-radius: 14px; background: #f1f5f9; color: #0c1a2e; font: 700 13px/1.2 Inter, system-ui, sans-serif; text-align: center; padding: 6px; }
+.am-outils button:hover, .am-outils a:hover { background: #dce9f7; }
+.am-outils svg { color: #14304f; --ia: #f5a31a; }
+.am-details summary { cursor: pointer; font: 700 14px Inter, system-ui, sans-serif; color: #0b4f94; padding: 6px 0; }
+.am-details-corps { display: grid; gap: 10px; padding-top: 8px; justify-items: start; }
+/* Maquette B */
+/* Dispositions */
+.am-a { grid-template-areas: "titre" "code" "niv" "compte" "carr" "plus"; }
+.am-a .am-titre { grid-area: titre; }
+/* Ordinateur : titre, bande compacte (code de séance + compte), les trois cartes animées côte à côte, puis niveaux, essai, « Aussi sur le site » */
+@media (min-width: 901px) {
+  .am { max-width: 1240px; }
+  .am-a { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "titre titre" "code compte" "carr carr" "niv niv" "plus plus"; gap: 10px; }
+  .am-a .am-onglets { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .am-tuiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .am-outils { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .am-titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; }
+  .am-titre p { margin: 0; }
+  .am-a .am-porte-code, .am-a .am-porte-compte { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 16px; gap: 4px 14px; border-radius: 20px; }
+  .am-a .am-porte > .am-etiquette { display: none; }
+  .am-a .am-code { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; }
+  .am-a .am-code label { font-size: 17px; white-space: nowrap; }
+  .am-a .am-code-ligne { flex: 1 1 auto; }
+  .am-a .am-code input { min-height: 44px; font-size: 20px; max-width: 190px; }
+  .am-a .am-code .am-bouton { white-space: nowrap; }
+  .am-a .am-long { display: none; }
+  .am-a .am-court { display: inline; }
+  .am-a .am-lien-clair { padding: 2px 0; font-size: 13px; flex-basis: 100%; }
+  .am-a .am-exo { flex-basis: 100%; }
+  .am-a .am-porte-compte .am-bouton { padding: 10px 14px; font-size: 14px; flex: 1 1 auto; }
+  .am-a .am-porte-compte .am-note { display: none; }
+  /* Cartes : entières, sans carrousel, compactes pour tenir sous le titre sur un écran de 1366 × 768 */
+  .am-carrousel h2 { font-size: 18px; margin: 2px 4px 6px; }
+  .am-a .am-pieces { gap: 12px; margin: 0; }
+  .am-a .am-pieces .ab-piece { padding: 12px 14px 14px; gap: 6px; border-radius: 22px; }
+  .am-a .am-pieces .ab-cap { height: auto; min-height: 0; aspect-ratio: 720 / 389; }
+  .am-a .am-pieces .ab-cap img { object-fit: cover; object-position: left top; width: 100%; height: 100%; }
+  .am-a .am-pieces .ab-piece h3 { font-size: 19px; }
+  .am-a .am-pieces .ab-piece-sous { font-size: 13.5px; }
+  .am-a .am-pieces .ab-piece > p { font-size: 13.5px; line-height: 1.4; }
+  .am-a .am-pieces .ab-pill { font-size: 11px; padding: 3px 10px; }
+  .am-a .am-pieces .ab-bouton { padding: 9px 14px; font-size: 14px; }
+  .am-a .am-pieces .ab-piece-actions { margin-top: auto; }
+  .am-a .ab-points { display: none; }
+}
+/* Colonnes qui ne dépassent jamais l'écran (sinon le contenu élargit la page sur téléphone) */
+.am, .am-code, .am-niveaux, .am-duo, .am-carte, .am-bandeau, .am-chaps, .am-essais, .am-plus-site { grid-template-columns: minmax(0, 1fr); }
+
+/* Tuiles de niveau pleines, avec le pourcentage de programme couvert */
+.am-tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.am-tuile { all: unset; cursor: pointer; box-sizing: border-box; border-radius: 18px; background: var(--am-fond); color: var(--am-ink); padding: 10px 12px; min-height: 108px; display: flex; flex-direction: column; gap: 1px; border: 3px solid transparent; }
+.am-tuile > b { font: 800 21px/1 Outfit, sans-serif; letter-spacing: -.03em; white-space: nowrap; }
+.am-tuile > span:not(.am-couv) { font: 700 13px Inter, system-ui, sans-serif; }
+.am-tuile small { font: 600 12px Inter, system-ui, sans-serif; opacity: .92; }
+.am-tuile[aria-pressed="true"] { border-color: #0c1a2e; }
+.am-tuile:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
+.am-couv { margin-top: auto; padding-top: 6px; display: grid; gap: 4px; font: 600 11.5px/1.2 Inter, system-ui, sans-serif; white-space: nowrap; }
+.am-couv > span { display: block; }
+.am-couv > span > b { font-weight: 800; }
+.am-couv i { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.45); overflow: hidden; margin-bottom: 2px; }
+.am-couv em { display: block; height: 100%; background: var(--am-ink); border-radius: 3px; }
+.am-couv-bts { font-weight: 700; white-space: normal; }
+.am-essais { background: #fff6e0; border: 1px solid #f2b84b; border-radius: 18px; padding: 12px 14px; display: grid; gap: 6px; }
+.am-essais .am-etiquette { background: #fff; justify-self: start; }
+.am-essais-note { color: #3d4d63; font-size: 13.5px; line-height: 1.4; }
+/* Carrousel : trois cartes */
+.am-carrousel h2 { margin: 0 4px 10px; }
+.am-pieces { margin: 0 0 6px; }
+.am-pieces .ab-piece h3 { font: 800 22px/1.15 'Outfit', sans-serif; margin: 0; color: #0c1a2e; }
+.ab-cap { min-height: 190px; }
+@media (min-width: 641px) { .am-pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .am-pieces .ab-cap, .am-pieces .ab-cap { height: 150px; min-height: 150px; } .am-pieces .ab-piece { gap: 8px; } .am-outils button, .am-outils a { min-height: 60px; } }
+
+/* Images qui remplissent tout leur cadre, sur téléphone aussi */
+.am-pieces .ab-cap img { object-fit: cover; object-position: left top; }
+/* Grand écran (1920 × 1080) : il reste de la hauteur, les images sont plus hautes (le conteneur du site, lui, ne s'élargit pas) */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .am-a .am-pieces .ab-cap { aspect-ratio: 720 / 430; }
+  .am-a .am-pieces .ab-piece h3 { font-size: 21px; }
+  .am-a .am-pieces .ab-piece > p { font-size: 14.5px; }
+}
+/* Écran peu haut (1366 × 768) : cadre un peu plus plat pour que les trois cartes restent entières */
+@media (min-width: 901px) and (max-height: 850px) { .am-a .am-pieces .ab-cap { aspect-ratio: 720 / 355; } }
