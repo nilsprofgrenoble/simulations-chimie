@@ -679,13 +679,13 @@ export const ENONCES = [
       const noms = ['CH₃COOH', 'HCOO⁻', 'CH₃COO⁻', 'HCOOH'], ini = [a0, b0, c0, d0];
       const tokens = { T: tok(`${p.T25} °C`, 'Température du mélange (constante)', p.T25, '°C') };
       ['a', 'b', 'c', 'd'].forEach((k, i) => { tokens[k + 'i'] = tok(`${nb(ini[i], 3)} mol/L`, `Concentration initiale de ${noms[i]}`, ini[i], 'mol/L'); tokens[k + 'f'] = tok(`${nb(fin[i], 3)} mol/L`, `Concentration de ${noms[i]} à l’état final`, fin[i], 'mol/L'); });
-      const debut = ['On étudie CH₃COOH + HCOO⁻ ⇌ CH₃COO⁻ + HCOOH à la température constante de ', T('T'), '. Concentrations initiales : [CH₃COOH] = ', T('ai'), ', [HCOO⁻] = ', T('bi'), ', [CH₃COO⁻] = ', T('ci'), ', [HCOOH] = ', T('di'),
-        '. Concentrations à l’état final : [CH₃COOH] = ', T('af'), ', [HCOO⁻] = ', T('bf'), ', [CH₃COO⁻] = ', T('cf'), ', [HCOOH] = ', T('df'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la constante d’équilibre K de cette réaction ?'],
+      const debut = ['CH₃COOH + HCOO⁻ ⇌ CH₃COO⁻ + HCOOH à ', T('T'), ' (constante). Au départ : [CH₃COOH] = ', T('ai'), ', [HCOO⁻] = ', T('bi'), ', [CH₃COO⁻] = ', T('ci'), ', [HCOOH] = ', T('di'),
+        '. À l’état final : [CH₃COOH] = ', T('af'), ', [HCOO⁻] = ', T('bf'), ', [CH₃COO⁻] = ', T('cf'), ', [HCOOH] = ', T('df'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la constante K ?'],
         utiles: ['af', 'bf', 'cf', 'df'], raisons: { T: 'La température est constante : elle n’intervient pas dans le calcul, elle indique seulement que K ne change pas.', ai: 'À l’état final, K = Qr : seules les concentrations finales servent ; les concentrations initiales donnent un Qr de départ, qui n’est pas K.', bi: 'Les concentrations initiales ne donnent pas K : à l’état final, K = Qr calculé avec la composition finale.', ci: 'Les concentrations initiales ne donnent pas K : à l’état final, K = Qr calculé avec la composition finale.', di: 'Les concentrations initiales ne donnent pas K : à l’état final, K = Qr calculé avec la composition finale.' },
         cherche: { bonne: 'La constante d’équilibre K (sans unité)', faux: ['Le quotient de réaction au départ', 'Le taux d’avancement final', 'La température d’équilibre'] },
         manque: null, solution: { txt: 'K = Qr à l’état final = frac([CH₃COO⁻] × [HCOOH]|[CH₃COOH] × [HCOO⁻]), concentrations finales', val: (fin[2] * fin[3]) / (fin[0] * fin[1]), u: '' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quel est le quotient de réaction du mélange au départ (pour prévoir son sens d’évolution) ?'],
+      return { tokens, derivees: [], texte: [...debut, 'Quel est le quotient Qr du mélange au départ ?'],
         utiles: ['ai', 'bi', 'ci', 'di'], raisons: { T: 'La température est constante : elle n’intervient pas dans le calcul de Qr.', af: 'L’état final est celui où Qr = K : il ne sert pas à prévoir le sens d’évolution du mélange de départ.', bf: 'L’état final est celui où Qr = K : il ne sert pas à prévoir le sens d’évolution du mélange de départ.', cf: 'L’état final est celui où Qr = K : il ne sert pas à prévoir le sens d’évolution du mélange de départ.', df: 'L’état final est celui où Qr = K : il ne sert pas à prévoir le sens d’évolution du mélange de départ.' },
         cherche: { bonne: 'Le quotient de réaction Qr du mélange de départ (sans unité)', faux: ['La constante d’équilibre K', 'Le quotient de réaction à l’état final', 'Le taux d’avancement final'] },
         manque: null, solution: { txt: 'Qr = frac([CH₃COO⁻] × [HCOOH]|[CH₃COOH] × [HCOO⁻]), concentrations initiales', val: (c0 * d0) / (a0 * b0), u: '' } };
@@ -1175,7 +1175,7 @@ export const ENONCES = [
         V: tok(`${p.V} mL`, 'Volume de solution', p.V, 'mL'),
         T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'),
       };
-      const debut = ['Un couple acide-base AH / A⁻ de pKA égal à ', T('pKa'), ' est en solution à pH = ', T('pH'), ' ; sa concentration totale (AH + A⁻) est ', T('C'), ', dans un volume de ', T('V'), ' à ', T('T'), '. '];
+      const debut = ['Un couple acide-base AH/A⁻ de pKA égal à ', T('pKa'), ' est en solution à pH = ', T('pH'), ' ; sa concentration totale (AH + A⁻) est ', T('C'), ', dans un volume de ', T('V'), ' à ', T('T'), '. '];
       const r = 10 ** (p.pH - p.pKa);
       if (q === 0) return { tokens, derivees: ['frac([A⁻]|[AH]) = 10^(pH − pK_A)'], texte: [...debut, 'Quel est le rapport frac([A⁻]|[AH]) ?'],
         utiles: ['pKa', 'pH'], raisons: { C: 'La concentration totale ne change pas le rapport des deux formes : elle fixe seulement leurs valeurs.', V: 'Le volume n’intervient pas dans le rapport de deux concentrations.', T: 'La température est constante : elle n’intervient pas dans le calcul, elle suppose que pKA garde sa valeur.' },
@@ -1198,7 +1198,7 @@ export const ENONCES = [
         V: tok(`${p.V} mL`, 'Volume de solution testée', p.V, 'mL'),
         T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'),
       };
-      const debut = ['Un indicateur coloré HIn / In⁻ de pKA égal à ', T('pKa'), ' est ajouté (', T('mi'), ') à ', T('V'), ' d’une solution de pH ', T('pH'), ' à ', T('T'), '. '];
+      const debut = ['Un indicateur coloré HIn/In⁻ de pKA égal à ', T('pKa'), ' est ajouté (', T('mi'), ') à ', T('V'), ' d’une solution de pH ', T('pH'), ' à ', T('T'), '. '];
       const r = 10 ** (p.pH - p.pKa);
       if (q === 0) return { tokens, derivees: ['frac([In⁻]|[HIn]) = 10^(pH − pK_A)'], texte: [...debut, 'Quel est le rapport frac([In⁻]|[HIn]) ?'],
         utiles: ['pKa', 'pH'], raisons: { mi: 'Le nombre de gouttes fixe la quantité d’indicateur, pas le rapport de ses deux formes.', V: 'Le volume ne change pas un rapport de concentrations : il n’intervient pas.', T: 'La température est constante : elle n’intervient pas dans le calcul.' },
@@ -1275,13 +1275,13 @@ export const ENONCES = [
       };
       const debut = ['Pour ' + (/^[aeiouéè]/i.test(a.nom) ? 'l’' : 'la '), a.nom, ', les constantes d’acidité sont pKA1 = ', T('pKa1'), ' et pKA2 = ', T('pKa2'), '. La solution, de concentration totale ', T('C'), ' et de volume ', T('V'), ' à ', T('T'), ', a un pH imposé égal à ', T('pH'), '. '];
       const r = 10 ** (p.pH - p.pKa1);
-      if (q === 0) return { tokens, derivees: ['[zwitterion] / [cation] = 10^(pH − pKA1)'], texte: [...debut, 'Quel est le rapport [zwitterion] / [cation] ?'],
+      if (q === 0) return { tokens, derivees: ['frac([zwitterion]|[cation]) = 10^(pH − pKA1)'], texte: [...debut, 'Quel est le rapport frac([zwitterion]|[cation]) ?'],
         utiles: ['pKa1', 'pH'], raisons: { pKa2: 'pKA2 est trop éloigné du pH : près de pKA1, on lit seulement le couple cation / zwitterion.', C: 'La concentration totale ne change pas le rapport des deux formes : elle fixe seulement leurs valeurs.', V: 'Le volume n’intervient pas dans un rapport de deux concentrations.', T: 'La température est constante : elle suppose seulement que pKA garde sa valeur.' },
-        cherche: { bonne: 'Le rapport [zwitterion] / [cation] (sans unité)', faux: ['La concentration du zwitterion (en mol/L)', 'Le pourcentage de cation (en %)', 'Le pH de la solution (sans unité)'] },
-        manque: null, solution: { txt: '[zwitterion] / [cation] = 10^(pH − pKA1)', val: r, u: '' } };
+        cherche: { bonne: 'Le rapport frac([zwitterion]|[cation]) (sans unité)', faux: ['La concentration du zwitterion (en mol/L)', 'Le pourcentage de cation (en %)', 'Le pH de la solution (sans unité)'] },
+        manque: null, solution: { txt: 'frac([zwitterion]|[cation]) = 10^(pH − pKA1)', val: r, u: '' } };
       return { tokens, derivees: ['% cation = frac(100|1 + r) avec r = 10^(pH − pKA1)'], texte: [...debut, 'Quel pourcentage de l’acide α-aminé est sous forme de cation ? (la forme anionique est négligeable à ce pH)'],
         utiles: ['pKa1', 'pH'], raisons: { pKa2: 'pKA2 est trop éloigné du pH : l’anion est négligeable, on ne lit que le couple 1.', C: 'Un pourcentage ne dépend pas de la concentration totale.', V: 'Le volume ne change pas une proportion.', T: 'La température est constante : elle n’intervient pas dans le calcul.' },
-        cherche: { bonne: 'Le pourcentage de cation (en %)', faux: ['Le rapport [zwitterion] / [cation] (sans unité)', 'La concentration du cation (en mol/L)', 'Le pourcentage d’anion (en %)'] },
+        cherche: { bonne: 'Le pourcentage de cation (en %)', faux: ['Le rapport frac([zwitterion]|[cation]) (sans unité)', 'La concentration du cation (en mol/L)', 'Le pourcentage d’anion (en %)'] },
         manque: null, solution: { txt: '% cation = frac(100|1 + r), avec r = 10^(pH − pKA1)', val: 100 / (1 + r), u: '%' } };
     },
   },
@@ -1300,13 +1300,13 @@ export const ENONCES = [
       };
       const debut = ['Pour ' + (/^[aeiouéè]/i.test(a.nom) ? 'l’' : 'la '), a.nom, ', les constantes d’acidité sont pKA1 = ', T('pKa1'), ' et pKA2 = ', T('pKa2'), '. La solution, de concentration totale ', T('C'), ' et de volume ', T('V'), ' à ', T('T'), ', a un pH imposé égal à ', T('pH'), '. '];
       const r = 10 ** (p.pH - p.pKa2);
-      if (q === 0) return { tokens, derivees: ['[anion] / [zwitterion] = 10^(pH − pKA2)'], texte: [...debut, 'Quel est le rapport [anion] / [zwitterion] ?'],
+      if (q === 0) return { tokens, derivees: ['frac([anion]|[zwitterion]) = 10^(pH − pKA2)'], texte: [...debut, 'Quel est le rapport frac([anion]|[zwitterion]) ?'],
         utiles: ['pKa2', 'pH'], raisons: { pKa1: 'pKA1 est trop éloigné du pH : près de pKA2, on lit seulement le couple zwitterion / anion.', C: 'La concentration totale ne change pas le rapport des deux formes.', V: 'Le volume n’intervient pas dans un rapport de deux concentrations.', T: 'La température est constante : elle suppose seulement que pKA garde sa valeur.' },
-        cherche: { bonne: 'Le rapport [anion] / [zwitterion] (sans unité)', faux: ['La concentration de l’anion (en mol/L)', 'Le pourcentage de zwitterion (en %)', 'Le pH de la solution (sans unité)'] },
-        manque: null, solution: { txt: '[anion] / [zwitterion] = 10^(pH − pKA2)', val: r, u: '' } };
+        cherche: { bonne: 'Le rapport frac([anion]|[zwitterion]) (sans unité)', faux: ['La concentration de l’anion (en mol/L)', 'Le pourcentage de zwitterion (en %)', 'Le pH de la solution (sans unité)'] },
+        manque: null, solution: { txt: 'frac([anion]|[zwitterion]) = 10^(pH − pKA2)', val: r, u: '' } };
       return { tokens, derivees: ['[anion] = frac(C × r|1 + r) avec r = 10^(pH − pKA2)'], texte: [...debut, 'Quelle est la concentration de l’anion ? (la forme cationique est négligeable à ce pH)'],
         utiles: ['pKa2', 'pH', 'C'], raisons: { pKa1: 'pKA1 est trop éloigné du pH : le cation est négligeable, on ne lit que le couple 2.', V: 'Le volume ne change pas les concentrations : il n’intervient pas ici.', T: 'La température est constante : elle n’intervient pas dans le calcul.' },
-        cherche: { bonne: 'La concentration de l’anion (en mol/L)', faux: ['Le rapport [anion] / [zwitterion] (sans unité)', 'La concentration en ions oxonium (en mol/L)', 'Le pourcentage d’anion (en %)'] },
+        cherche: { bonne: 'La concentration de l’anion (en mol/L)', faux: ['Le rapport frac([anion]|[zwitterion]) (sans unité)', 'La concentration en ions oxonium (en mol/L)', 'Le pourcentage d’anion (en %)'] },
         manque: null, solution: { txt: '[anion] = frac(C × r|1 + r), avec r = 10^(pH − pKA2)', val: p.C * r / (1 + r), u: 'mol/L' } };
     },
   },
@@ -2339,18 +2339,18 @@ export const ENONCES = [
         T: tok(`${p.T} °C`, 'Température de la salle', p.T, '°C'),
         F: tok('9,65 × 10⁴ C/mol', 'Charge d’une mole d’électrons (constante de Faraday)', 96500, 'C/mol'),
       };
-      const debut = ['Une pile est formée d’une lame de cuivre plongeant dans ', T('V'), ' de solution de sulfate de cuivre à ', T('c'), ', et d’une lame de zinc (partie immergée : ', T('m'), ' ; M(Zn) = ', T('M'),
-        ') plongeant dans ', T('V2'), ' de solution de sulfate de zinc. Un pont salin relie les deux solutions ; à ', T('T'), ', sa tension à vide vaut ', T('U'),
-        '. Réaction de fonctionnement : Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) ; F = ', T('F'), '. '];
+      const debut = ['Pile zinc-cuivre : lame de cuivre dans ', T('V'), ' de sulfate de cuivre à ', T('c'), ' ; lame de zinc (partie immergée : ', T('m'), ' ; M(Zn) = ', T('M'),
+        ') dans ', T('V2'), ' de sulfate de zinc. Tension à vide : ', T('U'), ' à ', T('T'),
+        '. Réaction : Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) ; F = ', T('F'), '. '];
       const nCu = p.c * p.V / 1000;
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle quantité d’ions Cu²⁺ la pile contient-elle au départ ?'],
         utiles: ['c', 'V'], raisons: { m: 'La masse de zinc concerne l’autre réactif, pas les ions Cu²⁺.', M: 'La masse molaire du zinc ne sert qu’à calculer la quantité de zinc.', V2: 'Ce volume est celui de la solution de sulfate de zinc, pas de la solution d’ions Cu²⁺.', U: 'La tension à vide ne renseigne pas sur une quantité de matière.', T: 'La température n’intervient pas dans le calcul d’une quantité de matière.', F: 'La constante de Faraday sert à passer aux charges électriques, pas à compter les ions.' },
         cherche: { bonne: 'La quantité initiale d’ions Cu²⁺ (en mol)', faux: ['La capacité électrique de la pile (en C)', 'La quantité de zinc de la lame (en mol)', 'La concentration finale en ions Zn²⁺ (en mol/L)'] },
         manque: null, solution: { txt: 'n(Cu²⁺) = c × V', val: nCu, u: 'mol' } };
-      return { tokens, derivees: [{ id: 'nCu', nom: 'Quantité initiale d’ions Cu²⁺', expr: 'n(Cu²⁺) = c × V', val: nCu, u: 'mol' }, { id: 'nZn', nom: 'Quantité initiale de zinc', expr: 'n(Zn) = frac(m|M)', val: p.m / 65.4, u: 'mol' }, { id: 'ne', nom: 'Quantité d’électrons échangés (réactif limitant)', expr: 'n(e⁻) = 2 × x_max', val: 2 * Math.min(nCu, p.m / 65.4), u: 'mol' }], texte: [...debut, 'Quelle est la capacité électrique de cette pile ?'],
+      return { tokens, derivees: [], texte: [...debut, 'Quelle est la capacité électrique de cette pile ?'],
         utiles: ['c', 'V', 'm', 'M', 'F'], raisons: { V2: 'Le volume de la solution de sulfate de zinc ne change pas la quantité des réactifs Zn et Cu²⁺.', U: 'La tension à vide ne dépend pas de la quantité de réactifs : elle ne sert pas à calculer la capacité.', T: 'La température n’intervient pas dans le bilan de matière.' },
         cherche: { bonne: 'La capacité Q de la pile (en C)', faux: ['La tension à vide de la pile (en V)', 'La quantité initiale d’ions Cu²⁺ (en mol)', 'La masse de cuivre déposée (en g)'] },
-        manque: null, solution: { txt: 'Q = n(e⁻) × F = 2 × x_max × F', val: 2 * Math.min(nCu, p.m / 65.4) * 96500, u: 'C' } };
+        manque: null, solution: { txt: 'Q = n(e⁻) × F = 2 × x_max × F, avec x_max la plus petite des quantités n(Cu²⁺) = c × V et n(Zn) = frac(m|M)', val: 2 * Math.min(nCu, p.m / 65.4) * 96500, u: 'C' } };
     },
   },
   {
@@ -2365,14 +2365,14 @@ export const ENONCES = [
         mp: tok(`${p.mp} g`, 'Masse totale du montage', p.mp, 'g'),
       };
       const debut = ['Une pile de laboratoire a une capacité de ', T('Q'), ' et une tension à vide de ', T('U'), ' ; le montage complet pèse ', T('mp'), '. Elle alimente un petit moteur et débite un courant d’intensité constante ', T('I'), '. Elle fonctionne déjà depuis ', T('t'), '. '];
-      if (q === 0) return { tokens, derivees: [{ id: 'IA', nom: 'Intensité du courant en ampères', expr: 'I = frac(I (en mA)|1000)', val: p.I / 1000, u: 'A' }], texte: [...debut, 'Quelle est la durée totale de fonctionnement de la pile, depuis sa mise en service ?'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la durée totale de fonctionnement de la pile, depuis sa mise en service ?'],
         utiles: ['Q', 'I'], raisons: { t: 'La durée déjà écoulée ne change pas la durée totale de fonctionnement.', U: 'La tension à vide n’intervient pas dans la relation Q = I × Δt.', mp: 'La masse du montage n’intervient pas dans la durée de fonctionnement.' },
         cherche: { bonne: 'La durée totale de fonctionnement (en s)', faux: ['La charge déjà débitée par la pile (en C)', 'L’énergie stockée dans la pile au départ (en J)', 'La tension aux bornes du moteur (en V)'] },
-        manque: null, solution: { txt: 'Δt = frac(Q|I)', val: p.Q / (p.I / 1000), u: 's' } };
-      return { tokens, derivees: [{ id: 'IA', nom: 'Intensité du courant en ampères', expr: 'I = frac(I (en mA)|1000)', val: p.I / 1000, u: 'A' }, { id: 'ts', nom: 'Durée écoulée en secondes', expr: 'Δt = 3 600 × durée en h', val: p.t * 3600, u: 's' }], texte: [...debut, 'Quelle charge électrique la pile a-t-elle déjà débitée ?'],
+        manque: null, solution: { txt: 'Δt = frac(Q|I), avec I en A pour obtenir Δt en s', val: p.Q / (p.I / 1000), u: 's' } };
+      return { tokens, derivees: [], texte: [...debut, 'Quelle charge électrique la pile a-t-elle déjà débitée ?'],
         utiles: ['I', 't'], raisons: { Q: 'La capacité est la charge maximale ; on demande ici la charge réellement débitée jusqu’à maintenant.', U: 'La tension à vide n’intervient pas dans la relation Q = I × Δt.', mp: 'La masse du montage n’intervient pas dans la charge débitée.' },
         cherche: { bonne: 'La charge déjà débitée (en C)', faux: ['La durée totale de fonctionnement (en h)', 'La capacité électrique de la pile (en C)', 'L’intensité maximale du courant (en A)'] },
-        manque: null, solution: { txt: 'Q = I × Δt', val: (p.I / 1000) * p.t * 3600, u: 'C' } };
+        manque: null, solution: { txt: 'Q = I × Δt, avec I en A et Δt en s', val: (p.I / 1000) * p.t * 3600, u: 'C' } };
     },
   },
   // ───────────────────────────── Électrolyse (TG) : zingage d'une pièce, recharge d'un accumulateur
@@ -2390,21 +2390,21 @@ export const ENONCES = [
         M: tok('65,4 g/mol', 'Masse molaire du zinc', 65.4, 'g/mol'),
         F: tok('9,65 × 10⁴ C/mol', 'Charge d’une mole d’électrons (constante de Faraday)', 96500, 'C/mol'),
       };
-      const debut = ['Pour protéger de la corrosion une pièce d’acier de ', T('S'), ', on la recouvre de zinc par électrolyse (zingage). La pièce, reliée à la borne − d’un générateur réglé sur ', T('U'), ', plonge dans ', T('Vb'),
-        ' d’une solution de sulfate de zinc à ', T('c'), '. Le générateur fait passer un courant d’intensité constante ', T('I'), ' pendant ', T('t'), '. Sur la pièce : Zn²⁺(aq) + 2 e⁻ → Zn(s) ; M(Zn) = ', T('M'), ' ; F = ', T('F'), '. '];
+      const debut = ['Zingage d’une pièce d’acier de ', T('S'), ' : reliée à la borne − d’un générateur réglé sur ', T('U'), ', elle plonge dans ', T('Vb'),
+        ' de sulfate de zinc à ', T('c'), '. Courant constant ', T('I'), ' pendant ', T('t'), '. Sur la pièce : Zn²⁺(aq) + 2 e⁻ → Zn(s) ; M(Zn) = ', T('M'), ' ; F = ', T('F'), '. '];
       const Q = p.I * p.t * 60;
       const rU = 'La tension du générateur doit être assez grande pour forcer la réaction, mais elle n’intervient pas dans le calcul des quantités.';
       const rS = 'La surface de la pièce fixe l’épaisseur du dépôt, pas la quantité de zinc déposé.';
       const rc = 'La concentration du bain ne limite pas le dépôt tant qu’il reste des ions Zn²⁺ (le bain en contient beaucoup).';
       const rV = 'Le volume du bain ne limite pas le dépôt : il reste largement assez d’ions Zn²⁺.';
-      if (q === 0) return { tokens, derivees: [{ id: 'ts', nom: 'Durée en secondes', expr: 'Δt = 60 × durée en min', val: p.t * 60, u: 's' }], texte: [...debut, 'Quelle charge électrique a traversé le circuit pendant l’électrolyse ?'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle charge électrique a traversé le circuit pendant l’électrolyse ?'],
         utiles: ['I', 't'], raisons: { U: rU, S: rS, c: rc, Vb: rV, M: 'La masse molaire ne sert qu’à calculer une masse de zinc, non demandée ici.', F: 'La constante de Faraday sert à passer de la charge aux quantités de matière, pas à calculer la charge.' },
         cherche: { bonne: 'La charge électrique Q passée (en C)', faux: ['La quantité de zinc déposé (en mol)', 'L’épaisseur du dépôt de zinc (en µm)', 'L’énergie fournie par le générateur (en J)'] },
-        manque: null, solution: { txt: 'Q = I × Δt', val: Q, u: 'C' } };
-      return { tokens, derivees: [{ id: 'Q', nom: 'Charge électrique passée', expr: 'Q = I × Δt', val: Q, u: 'C' }, { id: 'ne', nom: 'Quantité d’électrons échangés', expr: 'n(e⁻) = frac(Q|F)', val: Q / 96500, u: 'mol' }], texte: [...debut, 'Quelle quantité de zinc s’est déposée sur la pièce ?'],
+        manque: null, solution: { txt: 'Q = I × Δt, avec Δt en s', val: Q, u: 'C' } };
+      return { tokens, derivees: [], texte: [...debut, 'Quelle quantité de zinc s’est déposée sur la pièce ?'],
         utiles: ['I', 't', 'F'], raisons: { U: rU, S: rS, c: rc, Vb: rV, M: 'La masse molaire ne sert qu’à passer à la masse de zinc ; on demande ici une quantité de matière.' },
         cherche: { bonne: 'La quantité de zinc déposé (en mol)', faux: ['La masse de zinc déposé (en g)', 'La charge électrique passée (en C)', 'La quantité d’ions Zn²⁺ restant dans le bain (en mol)'] },
-        manque: null, solution: { txt: 'n(Zn) = frac(n(e⁻)|2) = frac(I × Δt|2 F)', val: Q / (2 * 96500), u: 'mol' } };
+        manque: null, solution: { txt: 'n(Zn) = frac(n(e⁻)|2) = frac(I × Δt|2 F), avec Δt en s', val: Q / (2 * 96500), u: 'mol' } };
     },
   },
   {
@@ -2420,18 +2420,18 @@ export const ENONCES = [
         M: tok('65,4 g/mol', 'Masse molaire du zinc', 65.4, 'g/mol'),
         F: tok('9,65 × 10⁴ C/mol', 'Charge d’une mole d’électrons (constante de Faraday)', 96500, 'C/mol'),
       };
-      const debut = ['Un accumulateur zinc-cuivre, de tension à vide ', T('E'), ', a débité une charge de ', T('Q'), '. Pour le recharger complètement, il faut faire repasser la même charge en sens inverse : on le relie à un générateur de tension ', T('UG'),
-        ' qui fait passer un courant constant ', T('I'), '. Pendant la charge, sur la lame de zinc : Zn²⁺(aq) + 2 e⁻ → Zn(s) ; M(Zn) = ', T('M'), ' ; F = ', T('F'), '. La salle est à ', T('Tp'), '. '];
+      const debut = ['Un accumulateur zinc-cuivre (tension à vide ', T('E'), ') a débité ', T('Q'), ' ; un générateur de tension ', T('UG'),
+        ' le recharge en refaisant passer cette charge en sens inverse (courant constant ', T('I'), '). Sur le zinc : Zn²⁺(aq) + 2 e⁻ → Zn(s) ; M(Zn) = ', T('M'), ' ; F = ', T('F'), '. Salle à ', T('Tp'), '. '];
       const rE = 'La tension à vide sert seulement à vérifier que le générateur peut forcer la charge (tension du générateur plus grande) ; elle n’entre pas dans le calcul.';
       const rUG = 'La tension du générateur doit dépasser la tension à vide, mais elle n’intervient pas dans les relations Q = I × Δt et n(e⁻) = frac(Q|F).';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Combien de temps dure la recharge complète ?'],
         utiles: ['Q', 'I'], raisons: { E: rE, UG: rUG, Tp: 'La température n’intervient pas dans la relation entre charge, intensité et durée.', M: 'La masse molaire ne sert qu’à calculer une masse de zinc.', F: 'La constante de Faraday sert à passer aux quantités de matière, pas à calculer une durée.' },
         cherche: { bonne: 'La durée de la recharge complète (en s)', faux: ['La masse de zinc reformé (en g)', 'L’énergie stockée pendant la charge (en J)', 'L’intensité nécessaire pour recharger en 1 h (en A)'] },
         manque: null, solution: { txt: 'Δt = frac(Q|I)', val: p.Q / p.I, u: 's' } };
-      return { tokens, derivees: [{ id: 'ne', nom: 'Quantité d’électrons à faire repasser', expr: 'n(e⁻) = frac(Q|F)', val: p.Q / 96500, u: 'mol' }, { id: 'nZn', nom: 'Quantité de zinc reformé', expr: 'n(Zn) = frac(n(e⁻)|2)', val: p.Q / 2 / 96500, u: 'mol' }], texte: [...debut, 'Quelle masse de zinc se reforme sur la lame pendant la recharge complète ?'],
+      return { tokens, derivees: [], texte: [...debut, 'Quelle masse de zinc se reforme pendant la recharge ?'],
         utiles: ['Q', 'M', 'F'], raisons: { I: 'L’intensité fixe la durée de la recharge, pas la quantité de zinc reformé, qui ne dépend que de la charge à faire repasser.', E: rE, UG: rUG, Tp: 'La température n’intervient pas dans le bilan de matière.' },
         cherche: { bonne: 'La masse de zinc reformé (en g)', faux: ['La durée de la recharge (en h)', 'La quantité d’électrons échangés (en mol)', 'La masse de cuivre déposé (en g)'] },
-        manque: null, solution: { txt: 'm(Zn) = frac(Q|2 F) × M', val: p.Q / 2 / 96500 * 65.4, u: 'g' } };
+        manque: null, solution: { txt: 'm(Zn) = n(Zn) × M = frac(Q|2 F) × M', val: p.Q / 2 / 96500 * 65.4, u: 'g' } };
     },
   },
   // ───────────────────────────── Titrage pH-métrique (TG) : concentration et composition
@@ -6077,4 +6077,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur', 'Schéma de Lewis des molécules et des ions', 'Géométrie et polarité des entités', 'Combustions : énergie de réaction et énergies de liaison', 'Dissolution d’un solide ionique : équation et concentration des ions', 'Cohésion et solubilité', 'Extraire une espèce : quel solvant ?', 'Distiller : le principe de la distillation simple', 'Recristalliser un solide', 'La CCM et la pureté d’un produit', 'Température de fusion et pureté', 'Rendement d’une synthèse : du produit brut au produit purifié', 'Capteur : caractéristique et sensibilité', 'Conditionner et numériser un signal', 'Étalonner un capteur ou une chaîne de mesure', 'Chaîne de mesure en tout ou rien et régulation', 'Mesurer et évaluer l’incertitude', 'Chimie verte : économie d’atomes et choix d’un procédé', 'Que faire d’un déchet ?', 'Quel procédé choisir ?', 'Quel type de réaction, et où ça réagit ?', 'Réactivité des alcools', 'Hydrogène labile et acidité', 'Lire une étiquette CLP', 'La fiche de données de sécurité', 'Analyser les consignes de sécurité d’un protocole', 'Titrage pH-métrique', 'pH et concentration en ions oxonium', 'Conductimétrie : conductivité et titrage', 'Conductimétrie : étalonnage et conductance', 'Spectroscopie UV-visible et loi de Beer-Lambert', 'Spectroscopie infrarouge : données tabulées', 'Transferts de H⁺ : acides carboxyliques, amines et leurs formes conjuguées', 'Cinétique : vitesse volumique et ordre 1', 'Radioactivité : décroissance et demi-vie', 'Radioactivité : diagramme (N, Z) et équations de désintégration', 'Mécanismes réactionnels et flèches courbes', 'Facteurs cinétiques, catalyse et choix d’un capteur', 'Lunette afocale : schéma, faisceau et grossissement', 'Photons : effet photoélectrique et cellule photovoltaïque', 'Diffraction d’une onde : angle caractéristique', 'Trous d’Young et interfrange', 'Interférences de deux ondes : conditions constructives et destructives', 'Intensité sonore, niveau d’intensité et atténuation', 'Incertitudes-types composées et comparaison à une valeur de référence', 'Formules topologiques et isomérie de constitution', 'Familles fonctionnelles et polymères', 'Optimisation d’une étape de synthèse : vitesse et rendement', 'Stratégie de synthèse multi-étapes et synthèses écoresponsables', 'Modification de la chaîne carbonée']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur', 'Schéma de Lewis des molécules et des ions', 'Géométrie et polarité des entités', 'Combustions : énergie de réaction et énergies de liaison', 'Dissolution d’un solide ionique : équation et concentration des ions', 'Cohésion et solubilité', 'Extraire une espèce : quel solvant ?', 'Distiller : le principe de la distillation simple', 'Recristalliser un solide', 'La CCM et la pureté d’un produit', 'Température de fusion et pureté', 'Rendement d’une synthèse : du produit brut au produit purifié', 'Capteur : caractéristique et sensibilité', 'Conditionner et numériser un signal', 'Étalonner un capteur ou une chaîne de mesure', 'Chaîne de mesure en tout ou rien et régulation', 'Mesurer et évaluer l’incertitude', 'Chimie verte : économie d’atomes et choix d’un procédé', 'Que faire d’un déchet ?', 'Quel procédé choisir ?', 'Quel type de réaction, et où ça réagit ?', 'Réactivité des alcools', 'Hydrogène labile et acidité', 'Lire une étiquette CLP', 'La fiche de données de sécurité', 'Analyser les consignes de sécurité d’un protocole', 'Titrage pH-métrique', 'pH et concentration en ions oxonium', 'Conductimétrie : conductivité et titrage', 'Conductimétrie : étalonnage et conductance', 'Spectroscopie UV-visible et loi de Beer-Lambert', 'Spectroscopie infrarouge : données tabulées', 'Transferts de H⁺ : acides carboxyliques, amines et leurs formes conjuguées', 'Cinétique : vitesse volumique et ordre 1', 'Radioactivité : décroissance et demi-vie', 'Radioactivité : diagramme (N, Z) et équations de désintégration', 'Mécanismes réactionnels et flèches courbes', 'Facteurs cinétiques, catalyse et choix d’un capteur', 'Lunette afocale : schéma, faisceau et grossissement', 'Photons : effet photoélectrique et cellule photovoltaïque', 'Diffraction d’une onde : angle caractéristique', 'Trous d’Young et interfrange', 'Interférences de deux ondes : conditions constructives et destructives', 'Intensité sonore, niveau d’intensité et atténuation', 'Incertitudes-types composées et comparaison à une valeur de référence', 'Formules topologiques et isomérie de constitution', 'Familles fonctionnelles et polymères', 'Optimisation d’une étape de synthèse : vitesse et rendement', 'Stratégie de synthèse multi-étapes et synthèses écoresponsables', 'Modification de la chaîne carbonée', 'Son : émission et propagation (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Ondes mécaniques : célérité et retard', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur', 'Combustions : énergie de réaction et énergies de liaison', 'Dissolution d’un solide ionique : équation et concentration des ions', 'Optimisation d’une étape de synthèse : vitesse et rendement', 'Équilibre chimique : Qr, K et taux d’avancement', 'Force des acides et des bases : Ka et tampon', 'Acides α-aminés : forme selon le pH', 'Piles : fonctionnement et capacité', 'Électrolyse : forcer le sens d’évolution']);
