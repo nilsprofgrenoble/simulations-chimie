@@ -3875,5 +3875,7 @@
  "77:plausible:rheo-val-defloc-premier": "VAL955",
  "37:prevoir:rheo-ana-argile-ici": "ANA1652",
  "37:prevoir:rheo-ana-ase-ph": "ANA1653",
- "77:plausible:rheo-val-garnissant-brookfield": "VAL956"
+ "77:plausible:rheo-val-garnissant-brookfield": "VAL956",
+ "37:probleme:mec-freinage-probleme": "ANA1654",
+ "37:probleme:ch-module-mars-probleme": "ANA1655"
 }
