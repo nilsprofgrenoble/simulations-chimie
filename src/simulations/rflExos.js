@@ -9,38 +9,51 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 export const RFL_ANA = [
   { id: 'rfl-ana-rapproche', schema: { type: 'rflSchema', type2: 'snell' }, domaine: DOM, titre: 'De l’air dans un liquide',
     enonce: 'Un rayon lumineux passe de l’air (n = 1,00) dans un liquide transparent d’indice n′ = 1,47, avec un angle d’incidence i non nul.', q: 'Que dire de l’angle de réfraction r par rapport à l’angle d’incidence i ?', options: [
-      F('r est plus grand que i, puisque la lumière ralentit dans un milieu plus réfringent', 'La lumière ralentit bien, mais n sin i = n′ sin r donne sin r = frac(sin i|1,47) : r est plus petit que i.'),
+      F('r est plus grand que i, puisque la lumière ralentit dans un milieu plus réfringent', 'Erreur : relier la vitesse de la lumière à un éloignement de la normale. Que donne n sin i = n′ sin r quand n′ est plus grand ?'),
       V('r est plus petit que i : le rayon se rapproche de la normale', 'n sin i = n′ sin r avec n′ > n donne sin r < sin i, donc r < i.'),
-      F('r est égal à i, le rayon n’est dévié que si l’incidence est rasante', 'La déviation existe dès que i n’est pas nul ; seule l’incidence normale ne dévie pas le rayon.'),
-      F('on ne peut pas comparer r et i sans connaître la valeur de i', 'Le sens de la déviation ne dépend que des indices : n < n′ donne toujours r < i.'),
-    ] },
+      F('r est égal à i, le rayon n’est dévié que si l’incidence est rasante', 'Erreur : croire que la déviation n’apparaît que pour de grands angles. Quand le rayon n’est-il pas dévié ?'),
+      F('on ne peut pas comparer r et i sans connaître la valeur de i', 'Erreur : croire qu’il faut la valeur de i. Que compare-t-on, les indices ou les angles ?'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('n sin i = n′ sin r avec n′ > n : sin r est plus petit que sin i', 'Pour des angles de 0° à 90°, sin croît avec l’angle : r < i.'),
+      F('la lumière est plus lente dans le liquide, donc elle tourne vers la surface', 'Erreur : confondre ralentissement et éloignement de la normale ; le sens se déduit de la loi de Snell-Descartes.'),
+      F('à l’interface, l’angle est toujours conservé quand le milieu change', 'Erreur : confondre la réfraction avec la réflexion, où i = i′.'),
+    ] } },
   { id: 'rfl-ana-existence', schema: { type: 'rflSchema', type2: 'limite' }, domaine: DOM, titre: 'Un rayon rasant sur l’eau',
-    enonce: 'Un faisceau de lumière arrive presque parallèlement à la surface d’une eau calme (incidence rasante, i voisin de 90°). La lumière vient de l’air.', q: 'Que dire du rayon réfracté dans l’eau ?', options: [
-      F('il n’existe pas, car l’incidence est trop grande : on se trouve alors en réflexion totale dans l’air', 'La réflexion totale n’existe que si la lumière va vers un milieu moins réfringent ; de l’air vers l’eau, un rayon réfracté existe toujours.'),
-      F('il longe la surface de l’eau, avec un angle de réfraction de 90°', 'r = 90° n’est possible que si la lumière va vers un milieu moins réfringent ; ici sin r = frac(sin i|1,33) < 1.'),
-      F('il se confond avec le rayon réfléchi, car l’incidence est rasante', 'Les rayons réfléchi et réfracté sont dans deux milieux différents : ils ne se confondent jamais.'),
-      V('il existe, avec un angle de réfraction r qui ne dépasse pas une valeur limite', 'Pour i = 90°, sin r = frac(1,00|1,33) : r atteint au plus la réfraction limite, environ 49°.'),
-    ] },
-  { id: 'rfl-ana-conditions', schema: { type: 'rflSchema', type2: 'totale' }, domaine: DOM, titre: 'Quand toute la lumière est réfléchie',
-    enonce: 'Un rayon lumineux arrive sur la surface plane qui sépare deux milieux transparents. On cherche à obtenir une réflexion totale.', q: 'Quelles conditions doivent être réunies ?', options: [
-      F('le rayon va vers un milieu plus réfringent et l’incidence est supérieure à l’angle limite', 'Vers un milieu plus réfringent, sin r = frac(n sin i|n′) reste inférieur à 1 : il y a toujours un rayon réfracté.'),
-      F('le rayon va vers un milieu moins réfringent, quelle que soit la valeur de l’angle d’incidence', 'Il faut aussi que l’incidence dépasse l’angle limite ; en dessous, il y a un rayon réfracté.'),
-      V('le rayon va vers un milieu moins réfringent et l’incidence dépasse l’angle limite', 'Il faut n > n′ et i > i lim = arcsin(frac(n′|n)).'),
-      F('le rayon arrive perpendiculairement à la surface, sous incidence normale', 'Sous incidence normale, le rayon traverse la surface sans déviation (une faible partie est réfléchie).'),
-    ] },
+    enonce: 'Un faisceau de lumière arrive presque parallèlement à la surface d’une eau calme (incidence rasante, i voisin de 90°). La lumière vient de l’air. On augmente i jusqu’à cette valeur.', q: 'Que dire du rayon réfracté dans l’eau ?', options: [
+      F('il n’existe pas : on se trouve alors en réflexion totale dans l’air', 'Erreur : appliquer la réflexion totale à une lumière qui va vers un milieu plus réfringent. Dans quel sens passe-t-elle de l’air à l’eau ?'),
+      F('il longe la surface de l’eau, avec un angle de réfraction de 90°', 'Erreur : croire que r augmente comme i, jusqu’à 90°. Que vaut sin r quand sin i = 1 et n′ = 1,33 ?'),
+      F('il se confond avec le rayon réfléchi', 'Erreur : confondre rayon réfléchi (dans l’air) et rayon réfracté (dans l’eau).'),
+      V('il existe, avec r limité à environ 49°', 'Pour i = 90°, sin r = frac(1,00|1,33) : r atteint au plus la réfraction limite, environ 49°.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('de l’air vers l’eau, sin r = frac(sin i|1,33) reste inférieur à 1 : un rayon réfracté existe toujours', 'La lumière va vers un milieu plus réfringent.'),
+      F('quand i approche 90°, toute la lumière est réfléchie', 'Erreur : la réflexion totale n’existe que vers un milieu moins réfringent.'),
+      F('une eau calme se comporte comme un miroir pour l’incidence rasante', 'Erreur : une partie de la lumière est bien réfléchie, mais l’autre pénètre dans l’eau.'),
+    ] } },
   { id: 'rfl-ana-piege', schema: { type: 'rflSchema', type2: 'deux' }, domaine: DOM, titre: 'Qui piège le mieux la lumière ?',
-    enonce: 'Trois blocs transparents, en eau (n = 1,33), en verre (n = 1,52) et en diamant (n = 2,42), sont chacun entourés d’air. De la lumière, à l’intérieur de chaque bloc, arrive sur la surface qui le sépare de l’air.', q: 'Pour quel bloc la lumière est-elle totalement réfléchie pour les plus petits angles d’incidence ?', options: [
-      V('pour le diamant, dont l’indice est le plus grand', 'i lim = arcsin(frac(1,00|n)) diminue quand n augmente : c’est le diamant qui a le plus petit angle limite.'),
-      F('pour l’eau, dont l’indice est le plus proche de celui de l’air', 'i lim = arcsin(frac(1,00|n)) est le plus grand pour l’eau : il faut une incidence plus forte pour piéger la lumière.'),
-      F('pour le verre, milieu intermédiaire entre l’eau et le diamant', 'Le verre a un angle limite intermédiaire : il est plus grand que celui du diamant.'),
-      F('pour les trois, car l’angle limite ne dépend pas de l’indice du bloc', 'L’angle limite dépend de l’indice du milieu d’où vient la lumière : i lim = arcsin(frac(n′|n)).'),
-    ] },
+    enonce: 'Trois blocs transparents, en eau (n = 1,33), en verre (n = 1,52) et en diamant (n = 2,42), sont chacun entourés d’air. De la lumière, à l’intérieur de chaque bloc, arrive sur la surface qui le sépare de l’air. On augmente l’angle d’incidence.', q: 'Pour quel bloc la lumière est-elle totalement réfléchie pour les plus petits angles d’incidence ?', options: [
+      V('pour le diamant', 'i lim = arcsin(frac(1,00|n)) diminue quand n augmente : le diamant a le plus petit angle limite.'),
+      F('pour l’eau', 'Erreur : croire que l’indice le plus proche de celui de l’air piège le mieux. Comment l’angle limite dépend-il de n ?'),
+      F('pour le verre', 'Erreur : retenir le cas intermédiaire. Que classe-t-on, du plus petit au plus grand angle limite ?'),
+      F('pour les trois à la même incidence', 'Erreur : croire que l’angle limite ne dépend pas du bloc.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('sin(i lim) = frac(1,00|n) : plus n est grand, plus l’angle limite est petit', 'Pour l’eau 49°, le verre 41°, le diamant 25°.'),
+      F('plus un milieu est dense, plus il laisse passer la lumière', 'Erreur : confondre densité et indice ; la question porte sur la réflexion à l’interface.'),
+      F('l’angle limite est le même, 90°, pour tous les milieux', 'Erreur : 90° est l’angle d’incidence maximal, pas l’angle limite.'),
+    ] } },
 ];
 
 export const RFL_VAL = [
   P({ id: 'rfl-val-arcsin', schema: { type: 'rflSchema', type2: 'limite' }, domaine: DOM, niveau: 2, titre: 'Une calculatrice qui affiche une erreur', plausible: false,
     enonce: 'Un élève cherche l’angle limite pour un rayon qui passe de l’air (n = 1,00) dans l’eau (n′ = 1,33). Il calcule arcsin(frac(n′|n)) = arcsin(1,33) : la calculatrice affiche « erreur ». Il conclut : « il y a réflexion totale dans l’eau pour les grands angles d’incidence ».',
-    reperes: [['Milieu 1 (air)', 'n = 1,00'], ['Milieu 2 (eau)', 'n′ = 1,33'], ['Calcul tenté', 'arcsin(1,33)']],
+    reperes: [['Eau vue de l’air', 'on voit toujours le fond d’une piscine, même sous incidence rasante']],
+    estimation: { q: 'Quel angle limite attend-on pour de la lumière qui passe de l’air dans l’eau ?', aide: 'Y a-t-il des angles d’incidence pour lesquels aucun rayon ne pénètre dans l’eau ?', conclusion: 'Pour de l’air vers l’eau, aucun angle limite n’existe : la conclusion « réflexion totale dans l’eau » n’est pas plausible.', options: [
+      V('aucun : de l’air vers l’eau, un rayon réfracté existe toujours', 'Le rayon va vers un milieu plus réfringent : la réflexion totale ne peut pas se produire.'),
+      F('environ 49°, comme pour la lumière qui sort de l’eau', 'Erreur : reprendre la valeur de l’eau vers l’air, qui correspond au sens inverse.'),
+      F('environ 90°, pour que la lumière rase la surface', 'Erreur : confondre incidence rasante et angle limite.'),
+    ] },
     ver: 'De l’air vers l’eau, la lumière va vers un milieu plus réfringent : sin r = frac(sin i|1,33) reste inférieur à 1 et un rayon réfracté existe toujours. Il n’y a pas d’angle limite d’incidence, donc pas de réflexion totale ; l’erreur de la calculatrice le montre, car arcsin n’existe pas pour une valeur supérieure à 1.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -97,17 +110,17 @@ export const RFL_SAPP = [
   },
   {
     id: 'rfl-sapp-limite', schema: () => ({ type: 'rflSchema', type2: 'totale' }), domaine: DOM, titre: 'Angle limite et indice du second milieu', noms: ['Angle limite d’incidence', 'Indice maximal du milieu 2'],
-    gen: () => { const [n1, n2, m1, m2] = tire(PAIRES_DEPUIS); return { n1, n2, m1, m2, i: tire([30, 40, 50, 60]), L: tire([4.0, 6.0, 8.0]) }; },
+    gen: () => { const [n1, n2, m1, m2] = tire(PAIRES_DEPUIS); return { n1, n2, m1, m2, i: tire([30, 40, 50, 60]), L: tire([4.0, 6.0, 8.0]), e: tire([1, 2, 3]) }; },
     build: epure((p, q) => {
       const tokens = {
         n1: tok(`n = ${nf(p.n1, 2)}`, 'Indice du milieu 1', p.n1, ''), n2: tok(`n′ = ${nf(p.n2, 2)}`, 'Indice du milieu 2', p.n2, ''), i: tok(`${p.i}°`, 'Angle d’incidence', p.i, '°'),
-        L: tok(`${nf(p.L, 1)} cm`, 'Longueur du bloc', p.L, 'cm'),
+        L: tok(`${nf(p.L, 1)} cm`, 'Longueur du bloc', p.L, 'cm'), e: tok(`${p.e} mm`, 'Épaisseur de l’enrobage', p.e, 'mm'),
       };
       return q === 0
         ? { tokens, derivees: ['i lim = arcsin(frac(n′|n))'], texte: ['Un bloc transparent de longueur ', T('L'), ' est entouré de ', p.m2, '. Les indices sont ', T('n1'), ' pour le bloc et ', T('n2'), ' pour le milieu extérieur. Un rayon, dans le bloc, arrive sur la surface sous l’incidence ', T('i'), '. Quel est l’angle limite d’incidence pour cette surface ?'], utiles: ['n1', 'n2'],
           raisons: { L: 'La longueur du bloc n’intervient pas dans l’angle limite.', i: 'L’angle d’incidence du rayon est celui qu’on compare à l’angle limite : il ne sert pas à le calculer.' }, cherche: { bonne: 'L’angle limite d’incidence', faux: ['L’angle de réfraction du rayon', 'L’angle de réfraction limite', 'L’indice minimal du milieu 1'] }, manque: null, solution: { txt: 'arcsin(frac(n′|n))', val: Math.asin(p.n2 / p.n1) / RAD, u: '°' } }
-        : { tokens, derivees: ['n′ max = n sin i'], texte: ['Un bloc de longueur ', T('L'), ' est fait d’un matériau d’indice ', T('n1'), '. Un rayon, dans le bloc, arrive sur une surface sous l’incidence ', T('i'), '. On enrobe le bloc d’un autre matériau d’indice n′ réglable. Quelle est la valeur maximale de n′ pour que la lumière soit totalement réfléchie ?'], utiles: ['n1', 'i'],
-          raisons: { L: 'La longueur du bloc n’intervient pas dans la condition de réflexion totale.' }, cherche: { bonne: 'L’indice maximal du milieu extérieur', faux: ['L’indice minimal du milieu extérieur', 'L’angle limite d’incidence', 'L’angle de réfraction du rayon'] }, manque: null, solution: { txt: 'n sin i', val: p.n1 * Math.sin(p.i * RAD), u: '' } };
+        : { tokens, derivees: ['n′ max = n sin i'], texte: ['Un bloc de longueur ', T('L'), ' est fait d’un matériau d’indice ', T('n1'), '. Un rayon, dans le bloc, arrive sur une surface sous l’incidence ', T('i'), '. On enrobe le bloc, sur ', T('e'), ', d’un autre matériau d’indice n′ réglable. Quelle est la valeur maximale de n′ pour que la lumière soit totalement réfléchie ?'], utiles: ['n1', 'i'],
+          raisons: { L: 'La longueur du bloc n’intervient pas dans la condition de réflexion totale.', e: 'L’épaisseur de l’enrobage n’intervient pas dans la condition de réflexion totale.' }, cherche: { bonne: 'L’indice maximal du milieu extérieur', faux: ['L’indice minimal du milieu extérieur', 'L’angle limite d’incidence', 'L’angle de réfraction du rayon'] }, manque: null, solution: { txt: 'n sin i', val: p.n1 * Math.sin(p.i * RAD), u: '' } };
     }),
   },
 ];

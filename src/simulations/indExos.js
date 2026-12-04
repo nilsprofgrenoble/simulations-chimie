@@ -9,55 +9,85 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const IND_ANA = [
   { id: 'ind-ana-incidence', schema: { type: 'indSchema', type2: 'montage' }, domaine: DOM, titre: 'Quelle incidence choisir ?',
-    enonce: 'On mesure l’indice d’un milieu transparent par réfraction, avec un rapporteur gradué au degré : n = sin i / sin r. On compare deux séries de mesures, l’une avec une incidence faible, l’autre avec une incidence plus grande, avec la même incertitude de lecture sur chaque angle.', q: 'Pour quelle série l’incertitude relative sur n est-elle la plus petite ?', options: [
-      F('pour l’incidence faible, car les angles lus près de la normale sont plus précis', 'Le rapporteur a la même graduation partout : l’incertitude sur chaque angle ne dépend pas de sa valeur.'),
-      F('elle est la même, puisque l’incertitude de lecture sur l’angle est la même', 'L’incertitude sur les angles est la même, mais son effet sur n ne l’est pas : u(n)/n = √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²) dépend de i et de r.'),
-      V('pour l’incidence plus grande, car tan i et tan r y sont plus grandes', 'Quand les angles augmentent, tan i et tan r augmentent : les termes frac(u(i)|tan i) et frac(u(r)|tan r) de la somme quadratique diminuent.'),
-      F('pour l’incidence faible, car i et r sont alors presque égaux et leurs erreurs se compensent', 'Les incertitudes de type B sur i et sur r sont indépendantes : elles se composent quadratiquement et ne se compensent pas.'),
-    ] },
+    enonce: 'On mesure l’indice d’un milieu transparent par réfraction, avec un rapporteur gradué au degré : n = frac(sin i|sin r). On compare deux séries de mesures, l’une avec une incidence faible, l’autre avec une incidence plus grande, avec la même incertitude de lecture sur chaque angle (type B, indépendante pour i et pour r).', q: 'Pour quelle série l’incertitude relative sur n est-elle la plus petite ?', options: [
+      F('pour l’incidence faible, car les angles lus près de la normale sont plus précis', 'Erreur : croire que la lecture est plus précise près de la normale. La graduation est la même partout.'),
+      F('elle est la même, puisque l’incertitude de lecture sur l’angle est la même', 'Erreur : oublier que l’effet d’une même erreur sur un angle dépend de la fonction sinus, plus ou moins raide selon l’angle.'),
+      V('pour l’incidence plus grande', 'Quand les angles augmentent, tan i et tan r augmentent : les termes frac(u(i)|tan i) et frac(u(r)|tan r) de la somme quadratique diminuent.'),
+      F('pour l’incidence faible, car i et r sont alors presque égaux et leurs erreurs se compensent', 'Erreur : croire que les erreurs se compensent. Elles sont indépendantes : elles se composent quadratiquement.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('une même erreur sur un angle modifie moins le sinus, en valeur relative, quand l’angle est grand', 'u(n)/n est de l’ordre de √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²).'),
+      F('le rapporteur est plus précis pour les grands angles', 'Erreur : la précision de lecture est la même sur toute la graduation.'),
+      F('les erreurs sur i et sur r s’annulent dans le rapport des sinus', 'Erreur : elles ne s’annulent pas ; leurs effets s’ajoutent quadratiquement.'),
+    ] } },
   { id: 'ind-ana-demi', schema: { type: 'indSchema', type2: 'lecture' }, domaine: DOM, titre: 'Un rapporteur plus fin',
     enonce: 'On lit un angle sur un rapporteur gradué au degré, en estimant la valeur à une demi-graduation près (loi rectangulaire, incertitude de type B). On remplace ce rapporteur par un autre, gradué au demi-degré, lu de la même façon.', q: 'Comment évolue l’incertitude-type de lecture sur un angle ?', options: [
-      V('elle est divisée par 2, comme la demi-graduation', 'u = frac(a|√3) avec a = demi-graduation : a passe de 0,5° à 0,25°, donc u est divisée par 2.'),
-      F('elle est divisée par √3, car la loi est rectangulaire', 'Le facteur √3 est déjà dans la formule u = frac(a|√3) pour les deux rapporteurs ; seul a change.'),
-      F('elle ne change pas, car elle dépend surtout de l’œil de l’opérateur', 'Dans ce modèle, l’intervalle de lecture est une demi-graduation : plus la graduation est fine, plus u est petite.'),
-      F('elle est divisée par 4, car on lit deux fois plus de graduations', 'Le nombre de graduations n’intervient pas : u est proportionnelle à la demi-graduation a, donc divisée par 2 seulement.'),
-    ] },
+      V('elle est divisée par 2', 'u = frac(a|√3) avec a = demi-graduation : a passe de 0,5° à 0,25°, donc u est divisée par 2.'),
+      F('elle est divisée par √3', 'Erreur : le facteur √3 vient de la loi rectangulaire ; il intervient dans les deux cas.'),
+      F('elle ne change pas', 'Erreur : croire que l’incertitude dépend de l’opérateur et non de l’instrument.'),
+      F('elle est divisée par 4', 'Erreur : croire que u dépend du nombre de graduations. Elle dépend de la demi-graduation.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('u est proportionnelle à la demi-graduation a : u = frac(a|√3), et a est divisée par 2', 'La loi rectangulaire fixe seulement le facteur √3.'),
+      F('u est proportionnelle au carré de la graduation', 'Erreur : mettre un carré qui n’existe pas dans ce modèle.'),
+      F('plus il y a de graduations, plus l’opérateur se trompe', 'Erreur : une graduation plus fine réduit l’incertitude de lecture.'),
+    ] } },
   { id: 'ind-ana-systematique', schema: { type: 'indSchema', type2: 'montage' }, domaine: DOM, titre: 'Un rapporteur mal placé',
-    enonce: 'Par réfraction, on calcule n = sin i / sin r (air vers le milieu). Le rapporteur est posé avec un léger décalage : tous les angles d’incidence lus sont trop grands de 2°, alors que les angles de réfraction sont lus correctement.', q: 'Quel est l’effet sur les valeurs de n calculées, quand on répète la mesure ?', options: [
-      F('elles sont toutes trop petites, car l’erreur est toujours du même côté de la valeur vraie', 'Le sens est le bon (toujours du même côté), mais sin i lu est trop grand, donc n calculé est trop grand et non trop petit.'),
-      F('elles sont tantôt trop grandes, tantôt trop petites, et la moyenne corrige l’erreur', 'Ce serait une erreur aléatoire. Ici l’écart est toujours dans le même sens : la moyenne ne le corrige pas.'),
-      F('elles sont les mêmes que sans décalage, car un décalage d’angle se compense dans le rapport', 'Un décalage de 2° sur i seul ne se compense pas : sin i change, sin r non, donc le rapport change.'),
-      V('elles sont toutes trop grandes : erreur systématique, non corrigée par la moyenne', 'sin i lu > sin i vrai à r correct : n calculé > n vrai, à chaque mesure ; la moyenne garde ce biais.'),
-    ] },
+    enonce: 'Par réfraction, on calcule n = frac(sin i|sin r) (air vers le milieu). Le rapporteur est posé avec un léger décalage : tous les angles d’incidence lus sont plus grands de 2° que les vrais, alors que les angles de réfraction sont lus correctement.', q: 'Quel est l’effet sur les valeurs de n calculées, quand on répète la mesure ?', options: [
+      F('elles sont toutes trop petites', 'Erreur : se tromper de sens. Un angle d’incidence lu trop grand donne-t-il un sinus trop grand ou trop petit ?'),
+      F('elles sont tantôt trop grandes, tantôt trop petites, et la moyenne corrige l’erreur', 'Erreur : prendre une erreur systématique pour une erreur aléatoire.'),
+      F('elles sont les mêmes que sans décalage', 'Erreur : croire qu’un décalage d’angle se compense dans le rapport, alors qu’il ne touche que sin i.'),
+      V('elles sont toutes trop grandes, et la moyenne ne corrige pas l’erreur', 'sin i lu > sin i vrai à r correct : n calculé > n vrai à chaque mesure ; la moyenne garde ce biais.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’erreur est toujours dans le même sens : c’est une erreur systématique, qu’une moyenne ne réduit pas', 'Répéter la mesure réduit l’incertitude aléatoire, pas le biais.'),
+      F('l’erreur varie au hasard d’une mesure à l’autre, donc elle se moyenne', 'Erreur : une erreur aléatoire se moyenne, pas une erreur toujours dans le même sens.'),
+      F('une erreur sur un seul des deux angles n’a pas d’effet', 'Erreur : n dépend de sin i et de sin r ; toute erreur sur l’un se retrouve dans n.'),
+    ] } },
   { id: 'ind-ana-z', schema: { type: 'indSchema', type2: 'ecart' }, domaine: DOM, titre: 'Des mesures plus précises',
-    enonce: 'Deux méthodes donnent pour un même milieu les résultats n₁ ± u₁ et n₂ ± u₂, avec un écart |n₁ − n₂| donné. On refait les deux mesures avec un instrument deux fois plus précis : u₁ et u₂ sont divisées par 2, l’écart entre les valeurs mesurées reste le même.', q: 'Que devient le score z = |n₁ − n₂| / √(u₁² + u₂²) ?', options: [
-      F('il est divisé par 2, car les mesures sont meilleures', 'Quand les incertitudes diminuent, le dénominateur diminue : z augmente.'),
-      V('il est multiplié par 2 : un même écart devient plus significatif', 'Le dénominateur √(u₁² + u₂²) est divisé par 2 : z est multiplié par 2, et deux résultats compatibles peuvent cesser de l’être.'),
-      F('il ne change pas, car l’écart entre les valeurs est le même', 'z compare l’écart aux incertitudes : si les incertitudes changent, z change.'),
-      F('il est multiplié par 4, car les incertitudes interviennent au carré', 'Les carrés sont sous la racine : √(u₁² + u₂²) est divisé par 2 et non par 4, donc z est multiplié par 2.'),
-    ] },
+    enonce: 'Deux méthodes indépendantes donnent pour un même milieu les résultats n₁ ± u₁ et n₂ ± u₂, avec un écart |n₁ − n₂| donné. On refait les deux mesures avec un instrument deux fois plus précis : u₁ et u₂ sont divisées par 2, l’écart entre les valeurs mesurées reste le même.', q: 'Que devient le score z = frac(|n₁ − n₂||√(u₁² + u₂²)) ?', options: [
+      F('il est divisé par 2 environ', 'Erreur : croire que de meilleures mesures font baisser z. Que devient le dénominateur ?'),
+      V('il est multiplié par 2', 'Le dénominateur √(u₁² + u₂²) est divisé par 2 : un même écart devient plus significatif, et deux résultats compatibles peuvent cesser de l’être.'),
+      F('il ne change pas', 'Erreur : oublier que z compare l’écart aux incertitudes, qui ont changé.'),
+      F('il est multiplié par 4', 'Erreur : compter les carrés comme un facteur 4 en dehors du radical.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le numérateur est inchangé et le dénominateur est divisé par 2', 'Le facteur 2 sort du radical : chaque incertitude est divisée par 2, donc leur combinaison quadratique aussi.'),
+      F('le numérateur et le dénominateur sont tous deux divisés par 2', 'Erreur : l’écart entre les valeurs mesurées reste le même.'),
+      F('z ne mesure que l’écart entre les valeurs, pas les incertitudes', 'Erreur : z est le rapport de l’écart aux incertitudes combinées.'),
+    ] } },
 ];
 
 export const IND_VAL = [
   P({ id: 'ind-val-inverse', schema: { type: 'indSchema', type2: 'montage' }, domaine: DOM, niveau: 2, titre: 'Un indice inférieur à 1', plausible: false,
-    enonce: 'Un élève mesure l’indice d’un milieu transparent par réfraction, la lumière allant de l’air vers le milieu. Il lit i = 60° et r = 40° sur le rapporteur, puis calcule n = sin r / sin i = 0,74 et conclut : « l’indice du milieu est n = 0,74 ».',
-    reperes: [['Lumière', 'air → milieu'], ['Angle d’incidence', '60°'], ['Angle de réfraction', '40°'], ['Résultat annoncé', 'n = 0,74']],
+    enonce: 'Un élève mesure l’indice d’un milieu transparent par réfraction, la lumière allant de l’air vers le milieu. Il lit i = 60° et r = 40° sur le rapporteur, puis calcule n = frac(sin r|sin i) = 0,74 et conclut : « l’indice du milieu est n = 0,74 ».',
+    reperes: [['Indice de l’eau', '1,33'], ['Indice du verre', '≈ 1,5'], ['Indice de l’air', '1,00']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour l’indice d’un milieu transparent usuel ?', aide: 'Comparez avec les indices de l’air, de l’eau et du verre.', conclusion: 'Le résultat annoncé (0,74) est inférieur à l’indice de l’air : il n’est pas plausible.', options: [
+      V('entre 1,3 et 1,6, donc supérieur à celui de l’air', 'La lumière est plus lente dans un milieu transparent que dans le vide : n > 1.'),
+      F('autour de 0,7, inférieur à celui de l’air', 'Erreur : n < 1 signifierait une lumière plus rapide que dans le vide.'),
+      F('autour de 10, bien supérieur à celui du verre', 'Les indices des milieux transparents usuels ne dépassent guère 2,5.'),
+    ] },
     ver: 'Dans un milieu transparent, l’indice est supérieur à 1 (celui de l’air) : un résultat de 0,74 est impossible. L’élève a inversé le rapport : n = frac(sin i|sin r) = frac(sin 60°|sin 40°) ≈ 1,35, le sinus de l’angle dans l’air étant au numérateur.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      F('il a lu les angles à partir de la surface au lieu de la normale', 'Avec les angles lus depuis la surface, on obtiendrait un autre résultat, mais ce n’est pas ce que montre l’énoncé : l’indice trouvé est inférieur à 1, signe d’un rapport inversé.'),
-      V('il a inversé le rapport des sinus : n = sin i / sin r', 'Le sinus de l’angle dans l’air (i) est au numérateur : n = frac(sin i|sin r) > 1 quand r < i.'),
-      F('il a oublié de convertir les angles en radians avant de calculer les sinus', 'Avec une calculatrice en radians, les sinus de 60 et de 40 seraient bien différents (l’un est négatif) : le résultat ne serait pas 0,74.'),
+      F('il a lu les angles à partir de la surface au lieu de la normale', 'Avec des angles lus depuis la surface, on obtiendrait un autre résultat ; ici l’indice inférieur à 1 est le signe d’un rapport inversé.'),
+      V('il a inversé le rapport des sinus', 'Le sinus de l’angle dans l’air (i) est au numérateur : n = frac(sin i|sin r).'),
+      F('il a oublié de convertir les angles en radians avant de calculer les sinus', 'Avec une calculatrice en radians, les sinus de 60 et de 40 seraient bien différents : le résultat ne serait pas 0,74.'),
     ] }),
-  P({ id: 'ind-val-incertitude', schema: { type: 'indSchema', type2: 'lecture' }, domaine: DOM, niveau: 2, titre: 'Une incertitude trop petite', plausible: false,
-    enonce: 'Un élève mesure l’indice d’un milieu par réfraction, avec i = 50° et r = 31° lus sur un rapporteur gradué au degré. Il calcule n = 1,49 et annonce le résultat n = 1,49 ± 0,0003 « car la calculatrice affiche beaucoup de chiffres ».',
-    reperes: [['Rapporteur', 'gradué au degré'], ['Angle d’incidence', '50°'], ['Angle de réfraction', '31°'], ['Résultat annoncé', 'n = 1,49 ± 0,0003']],
-    ver: 'Les angles sont lus au degré : u(i) = u(r) ≈ 0,29° ≈ 0,005 rad. La propagation donne u(n) de l’ordre de 0,014 (environ 1 % de n). Une incertitude de 0,0003 est environ cinquante fois trop petite : le nombre de chiffres de la calculatrice ne dit rien sur la précision de la mesure.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+  P({ id: 'ind-val-incertitude', schema: { type: 'indSchema', type2: 'lecture' }, domaine: DOM, niveau: 2, titre: 'Une incertitude liée à la lecture au degré', plausible: true,
+    enonce: 'Un élève mesure l’indice d’un milieu par réfraction, avec i = 50° et r = 31° lus sur un rapporteur gradué au degré, à une demi-graduation près. Il calcule n = 1,49 et annonce n = 1,49 ± 0,014.',
+    reperes: [['Rapporteur gradué au degré', 'précision de lecture de l’ordre du demi-degré'], ['Indices usuels', 'donnés à 2 ou 3 décimales']],
+    estimation: { q: 'Quel ordre de grandeur d’incertitude relative attend-on sur n avec ce rapporteur ?', aide: 'Un demi-degré, c’est environ 0,009 rad, à comparer à la tangente de chaque angle (environ 1,2 et 0,6).', conclusion: 'L’incertitude annoncée (environ 1 % de n) correspond à l’ordre de grandeur attendu : elle est plausible.', options: [
+      V('de l’ordre de 1 %, soit ±0,01 à ±0,02', 'Une demi-graduation de 0,5°, divisée par tan i et tan r, donne quelques millièmes pour chaque angle.'),
+      F('de l’ordre de 0,02 %, soit ±0,0003', 'Erreur : prendre pour incertitude le nombre de chiffres de la calculatrice.'),
+      F('de l’ordre de 10 %, soit ±0,15', 'Ce serait dix fois plus que ce que donne une lecture à un demi-degré près.'),
+    ] },
+    ver: 'Hypothèses : incertitudes de lecture de type B (loi rectangulaire, demi-graduation 0,5°), indépendantes pour i et pour r. u(i) = u(r) ≈ 0,29° ≈ 0,0050 rad ; frac(u(n)|n) ≈ √((frac(0,0050|tan 50°))² + (frac(0,0050|tan 31°))²) ≈ 0,0094, donc u(n) ≈ 0,014. Le résultat annoncé est plausible.',
+    q2: 'Quel raisonnement justifie cette incertitude ?',
     options: [
-      F('il aurait dû annoncer une incertitude plus grande que n lui-même', 'Une incertitude plus grande que n n’aurait aucun sens : l’incertitude est ici de l’ordre de 1 % de n.'),
-      F('il aurait dû donner une incertitude nulle, puisque la mesure a été faite une seule fois', 'Une mesure unique a quand même une incertitude (lecture, appareil) : elle n’est jamais nulle.'),
-      V('il a tiré l’incertitude des chiffres de la calculatrice, pas de la lecture', 'L’incertitude vient de la lecture au degré des angles et se propage jusqu’à n : environ 0,014, bien supérieure à 0,0003.'),
+      V('l’incertitude de lecture des angles (type B) se propage jusqu’à n', 'Elle est de l’ordre de 1 %, comme annoncé.'),
+      F('l’incertitude est donnée par le nombre de chiffres affichés par la calculatrice', 'Erreur : les chiffres affichés ne mesurent pas la précision de la mesure.'),
+      F('une mesure unique n’a pas d’incertitude', 'Erreur : toute mesure, même unique, est entachée d’une incertitude de lecture.'),
     ] }),
 ];
 
@@ -77,9 +107,9 @@ export const IND_SAPP = [
         g: tok('1°', 'Graduation du rapporteur', 1, '°'), P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'), L: tok(`${p.L} cm`, 'Diamètre de l’hémicylindre', p.L, 'cm'),
       };
       return q === 0
-        ? { tokens, derivees: ['n = frac(sin i|sin r)'], texte: ['Un faisceau laser de puissance ', T('P'), ' arrive de l’air sur la face plane d’un hémicylindre transparent de diamètre ', T('L'), ', posé sur un rapporteur gradué en ', T('g'), '. Il fait l’angle ', T('i'), ' avec la normale dans l’air et l’angle ', T('r'), ' dans le milieu. Quel est l’indice du milieu ?'], utiles: ['i', 'r'],
+        ? { tokens, derivees: ['n = frac(sin i|sin r)'], texte: ['Un laser de puissance ', T('P'), ' éclaire la face plane d’un hémicylindre de diamètre ', T('L'), ', posé sur un rapporteur gradué en ', T('g'), ' : angle ', T('i'), ' dans l’air, angle ', T('r'), ' dans le milieu. Quel est l’indice du milieu ?'], utiles: ['i', 'r'],
           raisons: { P: 'La puissance du laser n’intervient pas dans la loi de Snell-Descartes.', L: 'Le diamètre de l’hémicylindre n’intervient pas : le rayon sort sans déviation par la face courbe.', g: 'La graduation sert à l’incertitude, pas à la valeur de l’indice.' }, cherche: { bonne: 'L’indice du milieu', faux: ['L’angle limite du milieu', 'L’incertitude sur l’angle d’incidence', 'L’angle de réflexion'] }, manque: null, solution: { txt: 'frac(sin i|sin r)', val: p.n, u: '' } }
-        : { tokens, derivees: ['u(angle) = frac(a|√3) avec a = demi-graduation', 'frac(u(n)|n) = √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²)', 'u(n) = n × frac(u(n)|n)'], texte: ['Un faisceau laser de puissance ', T('P'), ' arrive de l’air sur la face plane d’un hémicylindre transparent de diamètre ', T('L'), ', posé sur un rapporteur gradué en ', T('g'), '. Il fait l’angle ', T('i'), ' avec la normale dans l’air et l’angle ', T('r'), ' dans le milieu. Chaque angle est lu à une demi-graduation près. Quelle est l’incertitude-type sur l’indice ?'], utiles: ['i', 'r', 'g'],
+        : { tokens, derivees: ['u(angle) = frac(a|√3) avec a = demi-graduation', 'frac(u(n)|n) = √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²)', 'u(n) = n × frac(u(n)|n)'], texte: ['Un laser de puissance ', T('P'), ' éclaire la face plane d’un hémicylindre de diamètre ', T('L'), ', posé sur un rapporteur gradué en ', T('g'), ' : angle ', T('i'), ' dans l’air, angle ', T('r'), ' dans le milieu. Chaque angle est lu à une demi-graduation près. Quelle est l’incertitude-type sur l’indice ?'], utiles: ['i', 'r', 'g'],
           raisons: { P: 'La puissance du laser n’intervient pas dans l’incertitude de lecture des angles.', L: 'Le diamètre de l’hémicylindre n’intervient pas dans l’incertitude de l’indice.' }, cherche: { bonne: 'L’incertitude-type sur l’indice', faux: ['L’incertitude-type sur l’angle', 'L’indice du milieu', 'L’incertitude relative sur l’indice, en pourcentage'] }, manque: null, solution: { txt: 'n × √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²)', val: p.u, u: '' } };
     }),
   },
@@ -92,9 +122,9 @@ export const IND_SAPP = [
         g: tok('1°', 'Graduation du rapporteur', 1, '°'), P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'), L: tok(`${p.L} cm`, 'Diamètre de l’hémicylindre', p.L, 'cm'),
       };
       return q === 0
-        ? { tokens, derivees: ['n = frac(1|sin i lim)'], texte: ['Un faisceau laser de puissance ', T('P'), ' arrive de l’intérieur d’un hémicylindre transparent de diamètre ', T('L'), ' sur le centre de sa face plane, avec de l’air de l’autre côté. Le rapporteur est gradué en ', T('g'), '. On augmente l’incidence jusqu’à ce que le rayon réfracté disparaisse : l’angle limite lu est ', T('il'), '. Quel est l’indice du milieu ?'], utiles: ['il'],
+        ? { tokens, derivees: ['n = frac(1|sin i lim)'], texte: ['Un laser de puissance ', T('P'), ' arrive de l’intérieur d’un hémicylindre de diamètre ', T('L'), ' sur sa face plane (air de l’autre côté) ; rapporteur gradué en ', T('g'), '. On augmente l’incidence jusqu’à ce que le rayon réfracté disparaisse : l’angle limite lu est ', T('il'), '. Quel est l’indice du milieu ?'], utiles: ['il'],
           raisons: { P: 'La puissance du laser n’intervient pas dans l’angle limite.', L: 'Le diamètre de l’hémicylindre n’intervient pas : le rayon arrive radialement sur la face courbe.', g: 'La graduation sert à l’incertitude, pas à la valeur de l’indice.' }, cherche: { bonne: 'L’indice du milieu', faux: ['L’angle de réfraction dans l’air', 'L’incertitude sur l’angle limite', 'L’indice de l’air'] }, manque: null, solution: { txt: 'frac(1|sin i lim)', val: p.n, u: '' } }
-        : { tokens, derivees: ['u(angle) = frac(a|√3) avec a = demi-graduation', 'frac(u(n)|n) = frac(u(i lim)|tan i lim)', 'u(n) = n × frac(u(n)|n)'], texte: ['Un faisceau laser de puissance ', T('P'), ' arrive de l’intérieur d’un hémicylindre transparent de diamètre ', T('L'), ' sur le centre de sa face plane, avec de l’air de l’autre côté. Le rapporteur est gradué en ', T('g'), '. L’angle limite lu est ', T('il'), ', à une demi-graduation près. Quelle est l’incertitude-type sur l’indice ?'], utiles: ['il', 'g'],
+        : { tokens, derivees: ['u(angle) = frac(a|√3) avec a = demi-graduation', 'frac(u(n)|n) = frac(u(i lim)|tan i lim)', 'u(n) = n × frac(u(n)|n)'], texte: ['Un laser de puissance ', T('P'), ' arrive de l’intérieur d’un hémicylindre de diamètre ', T('L'), ' sur sa face plane (air de l’autre côté) ; rapporteur gradué en ', T('g'), '. L’angle limite lu est ', T('il'), ', à une demi-graduation près. Quelle est l’incertitude-type sur l’indice ?'], utiles: ['il', 'g'],
           raisons: { P: 'La puissance du laser n’intervient pas dans l’incertitude de lecture.', L: 'Le diamètre de l’hémicylindre n’intervient pas dans l’incertitude de l’indice.' }, cherche: { bonne: 'L’incertitude-type sur l’indice', faux: ['L’incertitude-type sur l’angle limite', 'L’indice du milieu', 'L’incertitude relative sur l’indice, en pourcentage'] }, manque: null, solution: { txt: 'n × frac(u(i lim)|tan i lim)', val: p.u, u: '' } };
     }),
   },

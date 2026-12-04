@@ -6055,3 +6055,11 @@ Object.assign(SYMBOLES, {
 
 ['Œil et loupe', 'Microscope', 'Lunette astronomique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Transport des fluides', 'Régulation', 'Contrôle des systèmes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Rayonnement d’un corps', 'Grandeurs photométriques', 'Sources d’éclairage', 'Spectre électromagnétique et rayonnement'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Atténuation : propagation libre et guidée', 'Signal numérique et débit binaire', 'Porteuse et sélection d’une station', 'Fibre optique : guidage et élargissement temporel'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Laser : éclairement, énergie reçue et sécurité', 'Panneau photovoltaïque : rendement et bilan énergétique', 'Panneau photovoltaïque : éclairement et distance à la source'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Réflexion totale et angle limite', 'Mesure d’un indice de réfraction et incertitude', 'Réfractométrie et concentration'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
