@@ -35,7 +35,7 @@ export default {
     { id: 'profil', nom: 'Lire un profil à deux produits', capacite: 'Extraire d’un profil de réaction les informations qui expliquent la formation de deux produits : barrières d’activation, stabilité des produits.',
       refs: [...S('cinet-profil'), ...VV('cinet-val-stable-rapide')] },
     { id: 'conditions', nom: 'Contrôle cinétique ou thermodynamique', capacite: 'Produit majoritaire : facteurs temps et température. Exploiter les conditions expérimentales (température, durée) pour savoir quel produit domine.',
-      refs: [...S('cinet-conditions', 'cinet-arrhenius'), ...A('cinet-ana-froid-long')] },
+      refs: [...S('cinet-conditions'), ...A('cinet-ana-froid-long')] },
     { id: 'equilibre', nom: 'La composition à l’équilibre', capacite: 'Exploiter les conditions expérimentales pour rendre compte du produit majoritaire obtenu à l’équilibre.',
       refs: [...S('cinet-equilibre'), ...VV('cinet-val-equilibre-egal')] },
   ],
@@ -139,11 +139,11 @@ export default {
   // ───────────────────────── S7 · Formulation : plans d’expériences ─────────────────────────
   'bts-plans': [
     { id: 'melange', nom: 'Plan de mélange : fractions et somme égale à 1', capacite: 'Plan de mélanges ternaires : mettre en œuvre un plan d’expériences pour développer ou optimiser une formule (facteurs d’entrée, réponses, fractions dont la somme vaut 1).',
-      refs: [...S('pmel-melange'), ...A('pmel-pas-de-constante', 'pmel-composant-seul'), ...VV('pmel-val-fractions')] },
+      refs: [...S('pmel-melange'), ...A('pmel-composant-seul'), ...VV('pmel-val-fractions')] },
     { id: 'modele-melange', nom: 'Exploiter le modèle d’un plan de mélange', capacite: 'Exploiter les résultats d’un plan de mélange : interaction entre deux constituants (synergie, antagonisme), prévision d’une formule.',
       refs: [...A('pmel-ecart-milieu-sens'), ...VV('pmel-val-prevision'), ...R('pmel-calcul')] },
     { id: 'factoriel', nom: 'Plan factoriel : coder, calculer les effets', capacite: 'Plan factoriel complet : mettre en œuvre un plan, coder les niveaux, calculer les effets des facteurs et exploiter les résultats (interactions).',
-      refs: [...S('pfac-flan'), ...A('pfac-niveau-central', 'pfac-parallele'), ...VV('pfac-val-coefficient'), ...R('pfac-calcul')] },
+      refs: [...S('pfac-flan'), ...A('pfac-parallele'), ...VV('pfac-val-coefficient'), ...R('pfac-calcul')] },
     { id: 'validite', nom: 'Valider un plan et ses limites', capacite: 'Évaluer la validité d’un plan d’expériences : degrés de liberté, essai de contrôle, effets confondus (les plans fractionnaires sont un prolongement du référentiel).',
       refs: [...A('pmel-centre-controle', 'pfac-fraction-essais', 'pfac-alias-hierarchie'), ...VV('pfac-val-sature')] },
     { id: 'isoreponses', nom: 'Courbes isoréponses : choisir ses conditions', capacite: 'Exploiter des courbes isoréponses pour choisir les conditions de formulation.',
@@ -152,15 +152,15 @@ export default {
   // ───────────────────────── S8 · Formulation : aspect, produire les couleurs ───
   'bts-couleur-produire': [
     { id: 'synthese-couleurs', nom: 'Couleur : synthèses additive et soustractive', capacite: 'Aspect : expliquer le résultat du mélange de lumières colorées (primaires, complémentaires) et de teintes (synthèse soustractive) ; relier la perception de la couleur à la théorie de Young et aux anomalies de la vision des couleurs.',
-      refs: [...S('ads-sapp-filtres'), ...A('ads-ana-jaune', 'ads-ana-magenta', 'ads-ana-meme-couleur', 'ads-ana-daltonisme', 'ads-ana-filtres-serie', 'ads-ana-filtres-rouge', 'ads-ana-blanc-peinture', 'xyy-ana-complem', 'xyy-ana-melange'), ...VV('ads-val-peintures-moyenne', 'ads-val-filtres-somme', 'ads-val-ecran-jaune', 'xyy-val-melange'), ...R('ads-calcul')] },
+      refs: [...S('ads-sapp-filtres'), ...A('ads-ana-daltonisme', 'ads-ana-filtres-serie', 'ads-ana-filtres-rouge', 'ads-ana-blanc-peinture', 'xyy-ana-melange'), ...VV('ads-val-peintures-moyenne', 'ads-val-filtres-somme', 'ads-val-ecran-jaune', 'xyy-val-melange'), ...R('ads-calcul')] },
     { id: 'metamerisme', nom: 'Couleur : éclairage, réflectance et métamérisme', capacite: 'Aspect : distinguer des sources de lumière à partir de leurs spectres ; relier la couleur d’un objet à sa courbe de réflectance ; expliquer le métamérisme (causes et conséquences).',
-      refs: [...S('mtm-sapp-eclairage'), ...A('mtm-ana-sources', 'mtm-ana-reflectance', 'mtm-ana-produit', 'mtm-ana-eclairage', 'mtm-ana-metamere', 'mtm-ana-controle'), ...VV('mtm-val-courbes', 'mtm-val-identiques', 'mtm-val-ecart')] },
+      refs: [...S('mtm-sapp-eclairage'), ...A('mtm-ana-reflectance', 'mtm-ana-eclairage', 'mtm-ana-controle'), ...VV('mtm-val-courbes', 'mtm-val-identiques', 'mtm-val-ecart')] },
   ],
   // ───────────────────────── S8 · Formulation : aspect, mesurer les couleurs ───
   'bts-couleur-mesurer': [
     { id: 'xyy', nom: 'Couleur : lire le diagramme de chromaticité', capacite: 'Aspect : repérer une couleur sur le diagramme de chromaticité ; en déduire longueur d’onde dominante, pureté et complémentaire ; situer le domaine reproductible par un écran.',
-      refs: [...S('xyy-sapp-purete'), ...A('xyy-ana-lieu', 'xyy-ana-pourpre', 'xyy-ana-purete', 'xyy-ana-ecran'), ...VV('xyy-val-dominante', 'xyy-val-ecran'), ...R('xyy-calcul')] },
+      refs: [...S('xyy-sapp-purete'), ...A('xyy-ana-purete', 'xyy-ana-ecran'), ...VV('xyy-val-dominante', 'xyy-val-ecran'), ...R('xyy-calcul')] },
     { id: 'cielab', nom: 'Couleur : lire L*a*b* et calculer un écart', capacite: 'Aspect : relier la couleur à la teinte, la luminosité et la saturation ; évaluer un écart colorimétrique à partir de (L*, a*, b*) et (L*, C*, h) ; exploiter une tolérance.',
-      refs: [...S('lab-sapp-tolerance'), ...A('lab-ana-axes', 'lab-ana-gris', 'lab-ana-chroma', 'lab-ana-deltae', 'lab-ana-signe', 'lab-ana-tol'), ...VV('lab-val-somme', 'lab-val-angle', 'lab-val-cmc'), ...R('lab-calcul')] },
+      refs: [...S('lab-sapp-tolerance'), ...A('lab-ana-chroma', 'lab-ana-deltae', 'lab-ana-tol'), ...VV('lab-val-somme', 'lab-val-angle', 'lab-val-cmc'), ...R('lab-calcul')] },
   ],
 };

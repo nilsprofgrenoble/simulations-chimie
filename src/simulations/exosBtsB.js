@@ -89,21 +89,29 @@ export const BTSB_ANA = [
       ] } },
   // ── Cinétique : diène conjugué, conditions ──
   { id: 'cinet-ana-non-conjugue', domaine: D_CIN, titre: 'Un diène non conjugué : pas de produit 1,4',
-    enonce: 'Dans l’hexa-1,5-diène CH₂=CH–CH₂–CH₂–CH=CH₂, deux CH₂ séparent les deux doubles liaisons. H⁺ se fixe sur un CH₂ terminal et donne le carbocation secondaire CH₃–CH⁺–CH₂–CH₂–CH=CH₂.',
-    q: 'Pourquoi n’obtient-on pas, comme avec le buta-1,3-diène, un produit d’addition 1,4 issu d’un carbocation délocalisé ?', options: [
-      V('La charge ne peut pas se délocaliser : la double liaison est trop loin', 'Pour délocaliser la charge, il faut une double liaison directement voisine du carbone chargé (carbocation allylique). Ici deux CH₂ les séparent : la charge reste sur le carbone secondaire et Br⁻ s’y fixe.'),
-      F('HBr ne s’additionne que sur un diène conjugué, jamais sur un diène isolé', 'HBr s’additionne sur n’importe quelle double liaison C=C. Ce qui manque ici, c’est la délocalisation de la charge.'),
-      F('Le carbocation formé est primaire, donc trop instable pour être délocalisé', 'Le carbocation est secondaire. Et la stabilité n’est pas en cause : sans double liaison voisine, il n’y a pas de mésomérie possible.'),
-      F('Le produit 1,4 se forme bien, mais il est instable et se décompose aussitôt', 'Aucun produit 1,4 ne peut se former : il faudrait une charge sur un carbone éloigné, qui n’existe pas ici.'),
-    ] },
+    enonce: 'On remplace le buta-1,3-diène par l’hexa-1,5-diène CH₂=CH–CH₂–CH₂–CH=CH₂ (deux CH₂ séparent les doubles liaisons) dans la même réaction avec HBr. H⁺ se fixe sur un CH₂ terminal et donne le carbocation secondaire CH₃–CH⁺–CH₂–CH₂–CH=CH₂.',
+    q: 'Que prévoit-on pour les produits d’addition, par rapport au buta-1,3-diène ?', options: [
+      V('un seul produit, où Br⁻ se fixe sur le carbone chargé : pas de produit 1,4', 'La charge ne peut pas se délocaliser : la double liaison est trop loin. Br⁻ ne peut attaquer que le carbone qui porte la charge.'),
+      F('deux produits, 1,2 et 1,4, comme avec le buta-1,3-diène', 'Un produit 1,4 exige une charge délocalisée sur un carbone éloigné, ce qui suppose une double liaison voisine : elle n’existe pas ici.'),
+      F('aucun produit : un carbocation non délocalisé est trop instable pour réagir', 'Le carbocation secondaire est un intermédiaire courant : il réagit normalement avec Br⁻.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('sans double liaison voisine du carbone chargé, il n’y a pas de mésomérie : Br⁻ ne peut attaquer qu’un seul carbone', 'La délocalisation de la charge, qui permet l’addition 1,4, demande une double liaison directement voisine du carbone chargé.'),
+      F('tout diène donne un produit 1,2 et un produit 1,4, quelle que soit la position de ses doubles liaisons', 'Les produits 1,2 et 1,4 sont propres aux diènes conjugués, dont le carbocation est allylique.'),
+      F('HBr ne s’additionne que sur un diène conjugué, jamais sur un diène isolé', 'HBr s’additionne sur n’importe quelle double liaison C=C ; ce qui manque ici est la délocalisation de la charge.'),
+    ] } },
   { id: 'cinet-ana-froid-long', domaine: D_CIN, titre: 'À −78 °C, mais pendant deux jours',
-    enonce: 'On fait réagir le buta-1,3-diène avec HBr à −78 °C et on laisse le mélange deux jours au lieu de quelques minutes. À cette température, la barrière inverse du produit 1,2 (environ 90 kJ·mol⁻¹) reste infranchissable.',
+    enonce: 'On fait réagir le buta-1,3-diène avec HBr à −78 °C et on allonge la durée de la réaction à deux jours, au lieu de quelques minutes. À cette température, la barrière inverse du produit 1,2 (environ 90 kJ·mol⁻¹) reste infranchissable.',
     q: 'Quel est le produit majoritaire ?', options: [
       V('Le produit 1,2 : sans retour possible, les vitesses fixent la composition', 'À −78 °C, le produit 1,2 ne peut pas se retransformer, même après deux jours : le contrôle reste cinétique et le produit formé le plus vite domine.'),
       F('Le produit 1,4 : après une longue durée, l’équilibre est toujours atteint', 'La durée ne suffit pas : l’équilibre n’est atteint que si les produits peuvent se retransformer, ce que la température trop basse interdit.'),
       F('Un mélange à parts égales, car deux jours égalisent les proportions', 'Rien n’égalise les proportions : sans retour, elles restent celles de la formation.'),
-      F('Le produit 1,4, car il est plus stable que le produit 1,2 et la durée est longue', 'La stabilité ne décide de la composition que si l’équilibre est atteint, donc si le retour est possible.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à −78 °C, aucun produit ne revient au carbocation : la durée n’y change rien', 'Sans retour possible, la composition garde celle de la formation, quel que soit le temps.'),
+      F('plus la réaction dure, plus on se rapproche de l’équilibre, donc du produit le plus stable', 'On ne se rapproche de l’équilibre que si les réactions sont réversibles dans les conditions de l’expérience.'),
+      F('une durée très longue annule l’effet de la température et rend les deux produits équivalents', 'La température fixe la réversibilité : elle ne peut pas être compensée par la durée.'),
+    ] } },
   // ── Solubilité : volatilité des solvants ──
   { id: 'for-solv-ana-pinceau', domaine: D_FOR, titre: 'Un solvant lourd dans une peinture au pinceau',
     enonce: 'Une peinture glycéro (en phase solvant), appliquée au pinceau, sèche en surface trop vite : on voit des traces de reprise. Le formulateur remplace une partie du solvant léger par un solvant lourd, peu volatil.',
@@ -230,21 +238,31 @@ export const BTSB_ANA = [
       V('Il y a mouillage total quand la tension superficielle du liquide est inférieure à γc : c’est le cas à 22 et 29, pas à 72', 'Un liquide de tension superficielle assez basse s’étale complètement sur le solide.'),
     ] } },
   // ── Plans d'expériences : courbes isoréponses ──
-  { id: 'pmel-iso-resserrees', domaine: D_PLANS, titre: 'Des courbes isoréponses resserrées',
-    enonce: 'Sur le diagramme ternaire d’un plan de mélange, on trace les courbes isoréponses de la fermeté d’un rouge à lèvres, de 10 g en 10 g. Dans une zone, ces courbes sont très rapprochées ; dans une autre, elles sont très espacées.',
-    q: 'Que signifie une zone où les courbes sont très rapprochées ?', options: [
-      V('La fermeté varie vite : un petit écart de formule la change beaucoup', 'Entre deux courbes voisines, la réponse change de 10 g. Si elles sont proches, un petit déplacement dans le diagramme suffit à la modifier : la zone est sensible aux écarts de fabrication.'),
-      F('La fermeté est presque constante dans cette zone, car les courbes sont voisines', 'C’est l’inverse : une réponse presque constante donnerait des courbes très espacées.'),
-      F('Le modèle est plus précis dans cette zone que dans le reste du domaine d’étude', 'L’écart entre les courbes dit comment la réponse varie, pas la précision du modèle.'),
-    ] },
-  { id: 'pfac-iso-fenetre', domaine: D_PLANS, titre: 'Choisir des conditions entre deux courbes isoréponses',
-    enonce: 'Sur la carte des courbes isoréponses du modèle de viscosité d’un flan (recette et température, en variables codées de −1 à +1), le cahier des charges demande une viscosité comprise entre 2 000 et 2 500 mPa·s. Les courbes 2 000 et 2 500 sont tracées.',
-    q: 'Quelles conditions conviennent ?', options: [
-      V('Toutes celles comprises entre les courbes 2 000 et 2 500, dans le domaine', 'La fenêtre est une bande : toute condition dont la réponse prévue est entre les deux valeurs convient. On choisit ensuite dans cette bande selon d’autres critères (coût, durée…).'),
-      F('Seulement celles situées sur la courbe 2 250, qui est la valeur centrale', 'La courbe 2 250 est un cas particulier de la bande : les autres conditions de la bande respectent aussi le cahier des charges.'),
-      F('Seulement celles situées exactement sur la courbe 2 000 ou sur la courbe 2 500', 'Les bords de la fenêtre conviennent, mais l’intérieur de la bande aussi : le cahier des charges demande un intervalle, pas deux valeurs.'),
-      F('Celles situées au-delà de la courbe 2 500, car la viscosité y est plus sûre', 'Au-delà de 2 500 mPa·s, la viscosité dépasse la limite haute du cahier des charges : ces conditions ne conviennent pas.'),
-    ] },
+  { id: 'pmel-iso-resserrees', domaine: D_PLANS,
+    titre: 'Des courbes isoréponses resserrées',
+    enonce: 'Sur le diagramme ternaire d’un plan de mélange, on trace les courbes isoréponses de la fermeté d’un rouge à lèvres, de 10 g en 10 g. Dans une zone, ces courbes sont très rapprochées ; dans une autre, elles sont très espacées. Une dérive de fabrication de même taille (1 g de cire en plus) peut se produire dans l’une ou l’autre zone.',
+    q: 'Dans quelle zone la fermeté du produit fini varie-t-elle le plus ?', options: [
+      V('dans la zone où les courbes sont rapprochées', 'Entre deux courbes voisines, la réponse change de 10 g : si elles sont proches, un petit déplacement suffit à traverser plusieurs courbes. Cette zone est sensible aux écarts de fabrication.'),
+      F('dans la zone espacée, car il faut aller plus loin pour changer de courbe', 'C’est l’inverse : une zone espacée est une zone où la réponse varie lentement.'),
+      F('dans les deux zones de la même façon, car la dérive a la même taille', 'La même dérive sur la formule n’a pas le même effet sur la réponse : tout dépend de la pente de la surface.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('des courbes rapprochées traduisent une pente forte de la réponse : un petit déplacement dans le diagramme la change beaucoup', 'La distance entre deux courbes de niveau est inversement liée à la pente, comme sur une carte de relief.'),
+      F('des courbes rapprochées traduisent un modèle plus précis dans cette zone', 'L’écart entre les courbes dit comment la réponse varie, pas la précision du modèle.'),
+      F('l’écart entre les courbes dépend seulement de l’échelle du diagramme, pas de la réponse', 'Les courbes sont tracées à intervalles de réponse égaux (10 g) : leur espacement reflète la pente de la réponse.'),
+    ] } },
+  { id: 'pfac-iso-fenetre', domaine: D_PLANS, titre: 'Resserrer la fenêtre entre deux courbes isoréponses',
+    enonce: 'Sur la carte des courbes isoréponses du modèle de viscosité d’un flan (recette et température, en variables codées de −1 à +1), le cahier des charges demandait une viscosité comprise entre 2 000 et 2 500 mPa·s. Le client le réduit : il demande maintenant entre 2 000 et 2 300 mPa·s. Les courbes 2 000, 2 300 et 2 500 sont tracées.',
+    q: 'Que devient l’ensemble des conditions qui conviennent ?', options: [
+      V('il se rétrécit : bande entre les courbes 2 000 et 2 300', 'La nouvelle bande est incluse dans l’ancienne : toute condition entre 2 300 et 2 500 est maintenant exclue.'),
+      F('il reste identique, car la courbe 2 000 est toujours une limite', 'Une limite a changé : la limite haute passe de 2 500 à 2 300 mPa·s, ce qui retire une partie de la bande.'),
+      F('il s’élargit, car la tolérance est plus exigeante', 'Un cahier des charges plus exigeant réduit les conditions acceptables, il ne les augmente pas.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les conditions acceptables forment la bande entre les deux courbes limites : resserrer l’intervalle de viscosité resserre la bande', 'La fenêtre est l’ensemble des points dont la réponse prévue est dans l’intervalle demandé.'),
+      F('seules les conditions situées exactement sur les courbes limites conviennent', 'L’intérieur de la bande convient aussi : le cahier des charges demande un intervalle, pas deux valeurs.'),
+      F('la bande ne dépend que de la courbe de limite basse, qui n’a pas changé', 'Les deux limites comptent : la limite haute a changé.'),
+    ] } },
 ];
 
 // ──────────────────────────────────────────────── VAL : ça paraît plausible ? ────────────────────────────────────────────────
@@ -279,27 +297,37 @@ export const BTSB_VAL = [
       F('Il a raison pour la SN2, car c’est la SN1 qui est d’ordre global 2 et non la SN2', 'C’est l’inverse : en SN1, la vitesse ne dépend que du substrat (ordre 1) ; en SN2, elle dépend du substrat et du nucléophile (ordre 2).'),
       F('Il confond la vitesse de la réaction et le rendement de la substitution obtenue', 'L’énoncé parle bien de la vitesse. Le rendement n’est pas en cause dans son raisonnement.'),
     ] }),
-  P({ id: 'cinet-val-stable-rapide', domaine: D_CIN, niveau: 2, titre: 'Le produit le plus stable est-il le plus rapide ?', plausible: false,
-    ...presenter({ contexte: 'À partir du carbocation allylique (énergie 20 kJ·mol⁻¹, réactifs = 0), le profil d’énergie indique, pour chaque voie :',
-      liste: [['Voie 1,2', 'barrière à franchir depuis le carbocation : 10 kJ·mol⁻¹ ; produit à −60 kJ·mol⁻¹'], ['Voie 1,4', 'barrière à franchir depuis le carbocation : 14 kJ·mol⁻¹ ; produit à −68 kJ·mol⁻¹']],
-      suite: 'Un élève écrit : « Le produit 1,4 est le plus stable, donc c’est aussi le plus rapide à se former : à 0 °C et en quelques secondes, il domine. »' }),
-    reperes: [['Produit cinétique', 'celui qui se forme le plus vite'], ['Produit thermodynamique', 'celui dont l’énergie est la plus basse']],
-    ver: 'La stabilité (énergie du produit) et la vitesse (hauteur de la barrière) sont deux notions distinctes. Ici, la barrière du produit 1,2 (10 kJ·mol⁻¹) est plus basse que celle du produit 1,4 (14 kJ·mol⁻¹) : à 0 °C et sur un temps court, aucun produit ne se retransforme et le plus rapide, le 1,2, domine. Le 1,4, plus stable, ne domine qu’à l’équilibre (température plus élevée, temps long).',
-    q2: 'Quelle est l’erreur de raisonnement ?',
+  P({ id: 'cinet-val-stable-rapide', domaine: D_CIN, niveau: 2, titre: 'Le produit le plus stable est-il le plus rapide ?', plausible: true,
+    ...presenter({ contexte: 'À partir du carbocation allylique (20 kJ·mol⁻¹ au-dessus des réactifs), deux voies :',
+      liste: [['Voie 1,2', 'barrière 10 ; produit −60 (kJ·mol⁻¹)'], ['Voie 1,4', 'barrière 14 ; produit −68 (kJ·mol⁻¹)']],
+      suite: 'Un élève écrit : « À 0 °C, en quelques secondes, le 1,2 domine (barrière la plus basse) ; le 1,4, plus stable, ne dominerait qu’à l’équilibre. »' }),
+    reperes: [['À 0 °C, en quelques secondes', 'les produits ne se retransforment pas (barrières inverses d’environ 90 à 100 kJ·mol⁻¹)'], ['Énergie d’agitation thermique à 0 °C', 'environ 2 kJ·mol⁻¹']],
+    estimation: { q: 'Quand aucun produit ne se retransforme, quel produit domine ?', aide: 'Sans retour possible, la composition est celle des quantités formées. Quel produit se forme le plus vite ?', conclusion: 'Le produit 1,2, de barrière plus basse, domine sous contrôle cinétique : l’affirmation de l’élève est plausible.', options: [
+      V('celui dont la barrière de formation est la plus basse', 'Il se forme le plus vite, et rien ne le retransforme : il s’accumule.'),
+      F('celui dont l’énergie est la plus basse, le plus stable', 'La stabilité ne décide que si l’équilibre est atteint, donc si les produits peuvent se retransformer.'),
+      F('les deux en quantités égales', 'Leurs barrières sont différentes : ils ne se forment pas à la même vitesse.'),
+    ] },
+    ver: 'La stabilité (énergie du produit) et la vitesse (hauteur de la barrière) sont deux notions distinctes. La barrière du produit 1,2 (10 kJ·mol⁻¹) est inférieure à celle du produit 1,4 (14 kJ·mol⁻¹) : à 0 °C et sur un temps court, le 1,2 domine. Le 1,4, plus stable, ne domine qu’à l’équilibre. Le raisonnement de l’élève est juste.',
+    q2: 'Quel raisonnement est correct ?',
     options: [
-      V('Il confond la stabilité du produit et la vitesse de sa formation', 'La stabilité se lit sur l’énergie du produit, la vitesse sur la barrière. Le produit le plus stable (1,4) n’est pas le plus rapide à se former (1,2).'),
-      F('Il pense que le produit 1,4 est moins stable que le produit 1,2 sur ce profil', 'Non : sur le profil, le produit 1,4 est bien plus bas en énergie (−68 contre −60 kJ·mol⁻¹). Son constat de stabilité est exact.'),
-      F('Il ignore que la barrière de formation du produit 1,4 est la plus basse des deux', 'C’est faux : la barrière du produit 1,2 (10 kJ·mol⁻¹) est inférieure à celle du produit 1,4 (14 kJ·mol⁻¹).'),
+      V('Cohérent : sans retour possible, la barrière la plus basse décide', 'Contrôle cinétique : le produit formé le plus vite domine.'),
+      F('Cohérent : le produit 1,2 est le plus stable, donc il domine', 'Le produit 1,4 est le plus stable (−68 contre −60 kJ·mol⁻¹) : la raison avancée est fausse.'),
+      F('Pas cohérent : le produit le plus stable, le 1,4, est aussi le plus rapide à se former', 'La barrière du 1,4 (14 kJ·mol⁻¹) est plus haute que celle du 1,2 (10) : il est plus stable, mais moins rapide.'),
     ] }),
   P({ id: 'cinet-val-equilibre-egal', domaine: D_CIN, niveau: 2, titre: 'Réversible veut-il dire 50 % de chaque produit ?', plausible: false,
-    enonce: 'À 60 °C, après plusieurs heures, les deux produits d’addition de HBr sur le buta-1,3-diène se retransforment l’un en l’autre par le carbocation. Le produit 1,4 est plus stable que le produit 1,2 de 8 kJ·mol⁻¹. Un élève écrit : « Comme la réaction est réversible, l’équilibre donne 50 % de chaque produit. »',
-    reperes: [['À l’équilibre', 'la composition reflète les stabilités des produits'], ['Plus un produit est stable', 'plus sa proportion à l’équilibre est grande']],
-    ver: 'Réversible ne veut pas dire à parts égales : à l’équilibre, la composition dépend de l’écart d’énergie entre les produits. Le produit 1,4, plus stable de 8 kJ·mol⁻¹, domine nettement ; seule une égalité d’énergie conduirait à 50 / 50.',
+    enonce: 'À 60 °C, après plusieurs heures, les deux produits d’addition de HBr sur le buta-1,3-diène se retransforment l’un en l’autre par le carbocation. Le produit 1,4 est plus stable que le 1,2 de 8 kJ·mol⁻¹. Un élève écrit : « Comme la réaction est réversible, l’équilibre donne 50 % de chaque produit. »',
+    reperes: [['Énergie d’agitation thermique à 60 °C', 'environ 3 kJ·mol⁻¹ par mole'], ['Énergie d’agitation thermique à 25 °C', 'environ 2,5 kJ·mol⁻¹ par mole']],
+    estimation: { q: 'Le produit 1,4 est plus stable de 8 kJ·mol⁻¹, soit plus du double de l’énergie d’agitation thermique. À l’équilibre, sa proportion est…', aide: 'Plus un produit est stable par rapport à l’autre, plus il domine à l’équilibre.', conclusion: 'Un écart de 8 kJ·mol⁻¹ donne un net avantage au produit le plus stable : l’égalité à 50 % n’est pas plausible.', options: [
+      V('nettement supérieure à 50 %', 'L’écart d’énergie est assez grand pour que le produit le plus stable domine à l’équilibre.'),
+      F('égale à 50 %, car la réaction est réversible', 'Réversible veut dire que les produits se transforment l’un en l’autre ; leurs proportions dépendent de leur stabilité.'),
+      F('inférieure à 50 %, car le produit le plus stable réagit moins vite', 'La vitesse ne décide pas de la composition à l’équilibre : c’est la stabilité.'),
+    ] },
+    ver: 'Réversible ne veut pas dire à parts égales : à l’équilibre, la composition dépend de l’écart d’énergie entre les produits. Le produit 1,4, plus stable de 8 kJ·mol⁻¹, domine nettement ; seule une égalité d’énergie conduirait à 50 % de chaque produit.',
     q2: 'Quelle est l’erreur ?',
     options: [
-      V('Il oublie que l’écart d’énergie fixe les proportions à l’équilibre', 'L’équilibre n’est pas un partage à parts égales : le produit le plus stable y est majoritaire, d’autant plus que l’écart d’énergie est grand.'),
-      F('Il oublie que le retour 1,2 → 1,4 est impossible à 60 °C', 'L’énoncé indique au contraire que les produits se retransforment l’un en l’autre à cette température.'),
-      F('Il a raison : à l’équilibre, les vitesses de retour sont égales, donc les quantités aussi', 'À l’équilibre, la vitesse de l’aller est égale à celle du retour pour chaque produit, mais cela n’impose pas des quantités égales : les constantes de vitesse diffèrent.'),
+      V('il oublie que l’écart d’énergie fixe les proportions à l’équilibre', 'L’équilibre n’est pas un partage à parts égales : le produit le plus stable y est majoritaire, d’autant plus que l’écart d’énergie est grand.'),
+      F('il oublie que le retour 1,2 → 1,4 est impossible à 60 °C', 'L’énoncé indique au contraire que les produits se retransforment l’un en l’autre à cette température.'),
+      F('il a raison : à l’équilibre, les vitesses de retour sont égales, donc les quantités aussi', 'À l’équilibre, la vitesse de l’aller est égale à celle du retour pour chaque produit, mais cela n’impose pas des quantités égales : les constantes de vitesse diffèrent.'),
     ] }),
   P({ id: 'for-cov-val-eau', domaine: D_FOR, niveau: 1, titre: 'Taux de COV d’une peinture à l’eau', plausible: false,
     ...presenter({ contexte: 'Une peinture acrylique en phase aqueuse a la composition suivante pour 100 g :',
@@ -420,15 +448,19 @@ export const BTSB_VAL = [
       F('Il confond l’angle de raccordement et la tension superficielle de l’encre', 'Ce sont deux grandeurs différentes : l’angle dépend du couple liquide–support. Son erreur porte sur le sens de lecture de l’angle.'),
     ] }),
   P({ id: 'pfac-iso-extrapolation', domaine: D_PLANS, niveau: 3, titre: 'Optimum lu hors du domaine d’étude', plausible: false,
-    ...presenter({ contexte: 'Dans le plan 2² du flan (recette et température codées de −1 à +1), le modèle de la note du jury donne des courbes isoréponses, qu’un logiciel prolonge au-delà du domaine d’étude. Les niveaux de température sont 75 °C (−1) et 102 °C (+1).',
-      suite: 'Un élève lit sur la carte que la note maximale est atteinte pour une température codée de +1,6, soit environ 110 °C, et recommande de travailler à cette température.' }),
-    reperes: [['Domaine d’étude', 'niveaux codés de −1 à +1, soit de 75 °C à 102 °C'], ['Modèle', 'établi à partir d’essais réalisés uniquement dans ce domaine']],
+    ...presenter({ contexte: 'Plan 2² du flan (recette et température codées de −1 à +1 ; 75 °C = −1, 102 °C = +1). Un logiciel prolonge la carte des courbes isoréponses de la note du jury au-delà du domaine d’étude.', suite: 'Un élève y lit la note maximale à la température codée +1,6, soit environ 110 °C, et recommande de travailler à cette température.' }),
+    reperes: [['Un flan', 'cuit en général entre 70 °C et 100 °C ; au-delà, la crème risque de coaguler'], ['Hypothèses du modèle', 'surface lisse, mais établie uniquement entre les niveaux testés']],
+    estimation: { q: 'Les essais ont été faits entre 75 °C et 102 °C. À 110 °C, la validité de la prévision du modèle est…', aide: 'Peut-on affirmer ce que fait le flan à une température où l’on n’a jamais cuisiné ?', conclusion: 'À 110 °C, aucune mesure n’a été faite : la prévision est une extrapolation, sans garantie. La recommandation n’est pas plausible sans essai de confirmation.', options: [
+      V('inconnue : aucune mesure n’y a été faite', 'Le modèle n’est validé que là où l’on a mesuré ; au-delà, c’est une extrapolation.'),
+      F('garantie, car le modèle est une courbe continue qui se prolonge', 'Une courbe peut être prolongée mathématiquement, sans que le flan réel suive.'),
+      F('garantie, car 110 °C est proche de 102 °C, la limite du domaine', 'Proche ne veut pas dire valide : un changement de comportement (coagulation) peut apparaître juste au-delà.'),
+    ] },
     ver: 'Les essais n’ont été réalisés qu’entre 75 °C et 102 °C. À 110 °C, on extrapole : rien ne garantit que le modèle reste valable (le flan peut, par exemple, trop cuire). La température recommandée doit rester dans le domaine d’étude, ou être vérifiée par un essai de confirmation.',
     q2: 'Quelle est l’erreur de raisonnement ?',
     options: [
-      V('Il utilise le modèle hors du domaine où les essais ont été faits', 'Le modèle n’est validé que là où l’on a mesuré. Au-delà, c’est une extrapolation, non garantie.'),
-      F('Il se trompe de conversion : +1,6 ne correspond pas à 110 °C', 'Sa conversion est correcte : 88,5 + 1,6 × 13,5 ≈ 110 °C. L’erreur est ailleurs.'),
-      F('Il oublie que la note maximale se trouve toujours au centre du domaine', 'Aucune règle ne place le maximum au centre : il peut être au bord du domaine ou à l’intérieur.'),
+      V('il utilise le modèle hors du domaine où les essais ont été faits', 'Le modèle n’est validé que là où l’on a mesuré. Au-delà, c’est une extrapolation, non garantie.'),
+      F('il se trompe de conversion : +1,6 ne correspond pas à 110 °C', 'Sa conversion est correcte : 88,5 + 1,6 × 13,5 ≈ 110 °C. L’erreur est ailleurs.'),
+      F('il oublie que la note maximale se trouve toujours au centre du domaine', 'Aucune règle ne place le maximum au centre : il peut être au bord du domaine ou à l’intérieur.'),
     ] }),
 ];
 
@@ -556,7 +588,8 @@ export const BTSB_SIT = [
   {
     id: 'xyy-sapp-purete', domaine: D_COUL_XYY, niveau: 2, titre: 'Pureté d’une couleur et pigment à ajouter',
     construire: () => {
-      const lam = tire([480, 520, 580, 600]), WD = tire([0.28, 0.32, 0.36, 0.4]), p = tire([0.3, 0.4, 0.5, 0.6, 0.7]);
+      const LONG_WD = { 480: 0.30, 520: 0.56, 580: 0.25, 600: 0.32 };   // distances W → D relevées sur le diagramme CIE 1931 (blanc D65, lieu spectral)
+      const lam = tire([480, 520, 580, 600]), WD = LONG_WD[lam], p = tire([0.3, 0.4, 0.5, 0.6, 0.7]);
       const WP = Number((p * WD).toFixed(2)), pur = WP / WD;
       return {
         enonce: `Sur le diagramme de chromaticité CIE 1931, on repère une couleur P de peinture. Le blanc de référence est noté W. La droite WP prolongée coupe le lieu spectral au point D, qui correspond à la longueur d’onde dominante ${lam}${' '}nm. Les distances relevées sur le diagramme sont données ci-dessous.`,

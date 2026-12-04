@@ -17,7 +17,7 @@ export function tirageLab(tire) {
   const dL = tire([-3, -2, -1, 1, 2, 3]), da = tire([-5, -4, -3, 3, 4, 5]), db = tire([-5, -4, -3, 3, 4, 5]);
   const L = Lc + dL, a = ac + da, b = bc + db;
   const { C, h } = chromaH(a, b), C1 = arr(C, 1), dE = Math.sqrt(dL * dL + da * da + db * db);
-  const intro = `Un spectrocolorimètre mesure un lot de peinture et sa cible : cible L* = ${sg(Lc)}, a* = ${sg(ac)}, b* = ${sg(bc)} ; lot L* = ${sg(L)}, a* = ${sg(a)}, b* = ${sg(b)}. On étudie le lot.`;
+  const intro = `Au contrôle qualité d’une usine de peinture, un spectrocolorimètre mesure la couleur d’un lot et celle de la cible, dans les mêmes conditions (même illuminant, même géométrie de mesure). Cible : L* = ${sg(Lc)}, a* = ${sg(ac)}, b* = ${sg(bc)}. Lot : L* = ${sg(L)}, a* = ${sg(a)}, b* = ${sg(b)}. On décrit la couleur du lot, puis son écart à la cible.`;
   const q1 = { id: 'lc0', type: 'num', unite: '', vrai: C, tolRel: 0.05, csMin: 2,
     q: `Calculez le chroma C* du lot, C* = sqrt(a*² + b*²) (sans unité, 3 chiffres significatifs).`,
     aide: 'C* est la longueur du vecteur (a*, b*) : racine carrée de la somme des carrés de a* et de b*. L* n’intervient pas.',
@@ -48,7 +48,7 @@ export function tirageXyy(tire) {
   const xDa = arr(xD, 3), yDa = arr(yD, 3);
   const WP = arr(Math.hypot(xP - BLANC.x, yP - BLANC.y), 3), WD = arr(Math.hypot(xDa - BLANC.x, yDa - BLANC.y), 3), pur = WP / WD;
   const nbx = v => d(v, 3);
-  const intro = `Sur le diagramme de chromaticité CIE 1931, une couleur P a pour coordonnées (x ; y) = (${nbx(xP)} ; ${nbx(yP)}). Le blanc de référence D65 est W = (${nbx(BLANC.x)} ; ${nbx(BLANC.y)}). La droite qui part de W et passe par P coupe le lieu spectral en D, de longueur d’onde dominante ${lam}${NB}nm : D = (${nbx(xDa)} ; ${nbx(yDa)}).`;
+  const intro = `Un coloriste veut savoir à quel point la couleur d’une peinture est pure. Sur le diagramme de chromaticité CIE 1931, la couleur P de la peinture a pour coordonnées (x ; y) = (${nbx(xP)} ; ${nbx(yP)}). Le blanc de référence D65 est W = (${nbx(BLANC.x)} ; ${nbx(BLANC.y)}). La droite qui part de W et passe par P coupe le lieu spectral en D, de longueur d’onde dominante ${lam}${NB}nm : D = (${nbx(xDa)} ; ${nbx(yDa)}).`;
   const q1 = { id: 'xy0', type: 'num', unite: '', vrai: Math.hypot(xP - BLANC.x, yP - BLANC.y), tolRel: 0.06, csMin: 2,
     q: `Calculez la distance WP entre le blanc W et la couleur P (sans unité, 2 chiffres significatifs).`,
     aide: 'Distance entre deux points : racine de (Δx)² + (Δy)², avec Δx = x(P) − x(W) et Δy = y(P) − y(W).',
@@ -65,7 +65,7 @@ export function tirageXyy(tire) {
     pieges: [[WD / WP, 'Le rapport est inversé : la pureté vaut frac(WP|WD), donc moins de 1 pour une couleur à l’intérieur du diagramme.'], [WD - WP, 'Un rapport est un quotient, pas une différence.']],
     expl: `Pureté = frac(WP|WD) = ${d(WP, 3)} / ${d(WD, 3)} ≈ ${d(pur, 2)}.` };
   const qs = [q1, q2, q3]; qs.forEach(filtrePieges);
-  return { intro, questions: qs,
+  return { intro, questions: qs, schema: { lam, p },
     retenir: ['Distance entre deux points du diagramme : sqrt((Δx)² + (Δy)²).', 'Pureté d’excitation = frac(WP|WD) : 0 pour le blanc, 1 pour une lumière monochromatique du lieu spectral.'] };
 }
 
@@ -74,7 +74,7 @@ export function tirageFiltres(tire) {
   const T1 = tire([0.8, 0.63, 0.5, 0.4, 0.25]), T2 = tire([0.79, 0.5, 0.32, 0.2, 0.1]);
   const A1 = -Math.log10(T1), A2 = -Math.log10(T2), A1r = arr(A1, 3), A2r = arr(A2, 3), At = A1r + A2r, Tt = 10 ** (-At), Tvrai = T1 * T2;
   const part = arr(Tvrai, 3);
-  const intro = `Un filtre jaune puis un filtre cyan sont placés l’un derrière l’autre devant une lampe blanche. À une longueur d’onde donnée, leurs transmittances valent T₁ = ${d(T1, 2)} et T₂ = ${d(T2, 2)}. On néglige les réflexions sur les faces des filtres.`;
+  const intro = `Pour une cabine de contrôle, on place un filtre jaune puis un filtre cyan l’un derrière l’autre devant une lampe blanche. À la longueur d’onde étudiée, leurs transmittances valent T₁ = ${d(T1, 2)} et T₂ = ${d(T2, 2)}. On néglige les réflexions sur les faces des filtres.`;
   const q1 = { id: 'fi0', type: 'num', unite: '', vrai: A1, tolRel: 0.05, csMin: 2,
     q: `Calculez l’absorbance A₁ du premier filtre, A₁ = −log₁₀(T₁) (sans unité, 2 chiffres significatifs).`,
     aide: 'Utilisez le logarithme décimal (touche log de la calculatrice), pas le logarithme népérien (ln).',

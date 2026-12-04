@@ -19,6 +19,7 @@ import { CordeCapteurs, Piston } from "./SchemasLot10";
 import { SvgStades } from "./TensioactifsSchemas";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
+import { SchemaLab, SchemaXyy, SchemaFiltres, SchemaTernaire } from "./SchemasBts4";
 import { SpectreRmnPaliers, DroiteEtalonnage } from "./SchemasTs4";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
@@ -6263,7 +6264,7 @@ function genPlanMelange() {
     pieges: [[yA * xa + yB * xb + beta * xa, 'Dans le terme d’interaction, il faut le produit x_A·x_B, pas x_A seul.'], [yA * xa + yB * xb, 'Vous avez oublié le terme d’interaction β·x_A·x_B.']],
     expl: <>y = {yA} × {nb(xa, 2)} + {yB} × {nb(xb, 2)} + ({nb(beta, 3)}) × {nb(xa, 2)} × {nb(xb, 2)} = <b>{nb(y, 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([v]) => isFinite(v) && Math.abs(v - q.vrai) > 1e-9); });
-  return { intro: 'Plan de mélange du rouge à lèvres : fractions, écart au milieu, coefficient d’interaction et prévision.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire de formulation d’un fabricant de cosmétiques, un technicien met au point un rouge à lèvres à partir de trois corps gras. Un jury note chaque formule, et le technicien exploite ces notes pour décrire les compositions et estimer l’effet d’une interaction entre deux corps gras.', figure: <SchemaTernaire />, questions: [q1, q2, q3, q4],
     retenir: ['Les fractions d’un mélange vérifient x_A + x_B + x_C = 1 : on divise par la masse TOTALE.', 'Écart au milieu = y_AB − (y_A + y_B)/2 : positif = synergie, négatif = antagonisme.', 'Coefficient binaire : β_AB = 4·y_AB − 2·y_A − 2·y_B = 4 × écart au milieu.', 'Modèle de mélange : pas de constante ; le terme d’interaction contient le PRODUIT x_A·x_B.'] };
 }
 
@@ -6291,7 +6292,7 @@ function genPlanFactoriel() {
     pieges: [[n - p - 1, 'Vous avez retiré un degré de plus : la constante est déjà comptée parmi les p coefficients, ddl = n − p.'], [n, 'Vous avez donné le nombre d’essais ; il faut retirer le nombre de coefficients.']],
     expl: <>n = 2<sup>{k}</sup> = {n} essais ; ddl = n − p = {n} − {p} = <b>{ddl}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([v2]) => isFinite(v2) && Math.abs(v2 - q.vrai) > 1e-9); });
-  return { intro: 'Plan factoriel à deux niveaux : coder, calculer un coefficient, prévoir une réponse, compter les degrés de liberté.', questions: [q1, q2, q3, q4],
+  return { intro: 'Une pâtisserie industrielle cherche la meilleure recette de flan au chocolat. Elle fait varier plusieurs facteurs à deux niveaux (recette, température…), cuit chaque combinaison et note le résultat : il faut coder les niveaux, calculer l’effet d’un facteur et juger le modèle obtenu.', figure: <Visuel schema={{ type: 'planFlan' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Codage : x = frac(valeur − centre|demi-étendue) ; −1 au niveau bas, +1 au niveau haut, 0 au centre.', 'Coefficient = moitié de l’écart entre les moyennes des niveaux +1 et −1 : a = frac(Moy⁺ − Moy⁻|2).', 'Prévision : on remplace les x par leurs valeurs codées, interactions comprises (produits des x).', 'Degrés de liberté = n − p : sans eux, on ne peut ni estimer σ ni tester.'] };
 }
 
@@ -7733,9 +7734,9 @@ function genStrategieTG() { const e = tirageStrategieTG(tire); e.questions.forEa
 
 // ───────── Couleur (BTS, sims 247, 248, 299) : tirages purs dans couleurExos.js (testés par couleurExos.test.mjs) ─────────
 const enrichir = e => { e.questions.forEach(q => { q.expl = <>{avecIndices(q.expl)}</>; }); return e; };
-function genLabBTS() { return enrichir(tirageLabBTS(tire)); }
-function genXyyBTS() { return enrichir(tirageXyyBTS(tire)); }
-function genFiltresBTS() { return enrichir(tirageFiltresBTS(tire)); }
+function genLabBTS() { return { ...enrichir(tirageLabBTS(tire)), figure: <SchemaLab /> }; }
+function genXyyBTS() { const e = enrichir(tirageXyyBTS(tire)); return { ...e, figure: <SchemaXyy lam={e.schema.lam} p={e.schema.p} /> }; }
+function genFiltresBTS() { return { ...enrichir(tirageFiltresBTS(tire)), figure: <SchemaFiltres /> }; }
 function genBandeIRBTS() { return enrichir(tirageBandeIRBTS(tire)); }
 function genStokesBTS() { return enrichir(tirageStokesBTS(tire)); }
 function genFrxBTS() { return enrichir(tirageFrxBTS(tire)); }

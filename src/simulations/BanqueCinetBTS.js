@@ -7,9 +7,7 @@
 //   • Exploiter un profil d’énergie à deux voies : barrières, barrière inverse, stabilité des produits   → cinet-profil
 //   • Distinguer contrôle cinétique et contrôle thermodynamique selon les conditions                    → cinet-conditions
 //   • Prévoir qualitativement la composition à l’équilibre (stabilité des produits, température)         → cinet-equilibre
-//   • Réversibilité : barrière inverse, température et durée                                             → cinet-arrhenius
 // ═══════════════════════════════════════════════════════════════════════════
-import { E } from './cinetModele.js';
 
 const moins = x => String(x).replace('-', '−'); // vrai signe moins dans les énergies
 const tire = t => t[Math.floor(Math.random() * t.length)];
@@ -136,35 +134,6 @@ export const EXERCICES = [
               F('Elle ne change pas', 'La composition à l\'équilibre dépend de la température.')] },
         ],
         retenir: ['À l\'équilibre, le produit le plus stable domine d\'autant plus que l\'écart d\'énergie est grand ; une température plus élevée rend le mélange un peu moins sélectif.'],
-      };
-    },
-  },
-
-  // ── C5 : réversibilité et barrière inverse (lecture qualitative du profil) ──
-  {
-    id: 'cinet-arrhenius', domaine: DOM, niveau: 2, titre: 'Le produit cinétique se retransforme-t-il ? (barrière inverse)',
-    construire: () => {
-      const froid = Math.random() < 0.5, inv12 = E.ET2a - E.P12, inv14 = E.ET2b - E.P14;
-      return {
-        enonce: `Pour revenir au carbocation, le produit 1,2 doit franchir une barrière inverse de ${inv12} kJ·mol⁻¹, et le produit 1,4 une barrière de ${inv14} kJ·mol⁻¹. On travaille ${froid ? 'à basse température (0 °C), sur une durée courte' : 'à température plus élevée (40 °C), sur plusieurs heures'}.`,
-        etapes: [
-          { id: 'qui', titre: 'Le premier à se retransformer', q: 'Quel produit se retransforme le plus facilement en carbocation ?',
-            aide: 'La barrière inverse la plus faible est franchie le plus facilement.',
-            o: [V('Le produit 1,2', `Sa barrière inverse (${inv12} kJ·mol⁻¹) est inférieure à celle du produit 1,4 (${inv14} kJ·mol⁻¹).`),
-              F('Le produit 1,4', `Sa barrière inverse (${inv14} kJ·mol⁻¹) est plus haute : il est plus stable et se retransforme moins.`),
-              F('Les deux de la même façon', 'Les deux barrières inverses sont différentes.')] },
-          { id: 'rev', titre: 'La réversibilité', q: 'Dans ces conditions, la formation du produit 1,2 est-elle réversible ?',
-            aide: 'À basse température et sur un temps court, peu de molécules franchissent une barrière haute.',
-            o: [V(froid ? 'Non : la barrière inverse est trop haute pour cette température et cette durée' : 'Oui : la température et la durée permettent de franchir la barrière inverse', froid ? 'Peu de molécules franchissent environ 90 kJ·mol⁻¹ à basse température et en peu de temps : le produit cinétique reste.' : 'À 40 °C et sur plusieurs heures, le retour est possible : les produits s\'interconvertissent.'),
-              F(froid ? 'Oui : la barrière inverse est franchie sans difficulté' : 'Non : la barrière inverse est trop haute', froid ? 'À basse température, le retour est négligeable.' : 'À cette température et sur ce temps, le retour a lieu.'),
-              F('On ne peut pas conclure sans connaître le solvant', 'Le profil, la température et la durée suffisent pour conclure qualitativement.')] },
-          { id: 'ctrl', titre: 'Le contrôle', q: 'Quel contrôle s\'applique ?',
-            aide: 'Irréversible : cinétique. Réversible : thermodynamique.',
-            o: [V(froid ? 'Contrôle cinétique : le produit formé le plus vite (1,2) domine' : 'Contrôle thermodynamique : le produit le plus stable (1,4) domine', froid ? 'La réaction est irréversible : la composition reflète les vitesses de formation.' : 'La réaction est réversible : la composition reflète les stabilités.'),
-              F(froid ? 'Contrôle thermodynamique' : 'Contrôle cinétique', froid ? 'Il n\'y a pas de retour : l\'équilibre n\'est pas atteint.' : 'Les produits se retransforment : on atteint l\'équilibre.'),
-              F('Aucun contrôle ne s\'applique', 'Les conditions déterminent toujours le régime.')] },
-        ],
-        retenir: ['Un produit cinétique se retransforme si la température et la durée permettent de franchir sa barrière inverse ; alors le produit le plus stable finit par dominer.'],
       };
     },
   },

@@ -748,42 +748,39 @@ const VAL_RMN = [
 
 const CRI = 'Analyse cristallographique';
 const ANA_CRI = [
-  { id: 'cri-amorphe-cristal', domaine: CRI, titre: 'Cristal ou solide amorphe ?',
-    enonce: 'Deux solides sont analysés par diffraction des rayons X : le premier donne des pics fins et nombreux, le second un seul massif très large.', q: 'Que peut-on conclure ?', options: [
-      V('Le premier est cristallin (ordre à longue distance), le second amorphe', 'Un réseau ordonné diffracte en pics fins.'),
-      F('Le premier est amorphe, car il contient plus de pics, donc plus de désordre', 'Plus de pics fins traduit un ordre.'),
-      F('Les deux sont cristallins, mais le second a des cristaux plus gros', 'Des cristaux plus gros donneraient des pics plus fins.'),
-    ] },
-  { id: 'cri-vocabulaire-motif', domaine: CRI, titre: 'Réseau, nœud, motif, maille',
-    enonce: 'Le chlorure de sodium est décrit par un réseau cubique à faces centrées. À chaque nœud du réseau est associé un motif.', q: 'Quel est le motif ?', options: [
-      V('Un ion Na⁺ et un ion Cl⁻, répétés à chaque nœud du réseau', 'Le motif est le groupe d’entités répété par translation.'),
-      F('Un seul ion Cl⁻, les ions Na⁺ se plaçant entre les mailles', 'Le motif contient les deux ions.'),
-      F('La maille conventionnelle entière, avec ses huit sommets', 'La maille est le volume, le motif est son contenu répété.'),
-    ] },
-  { id: 'cri-nature-cristal', domaine: CRI, titre: 'Quelle nature de cristal ?',
-    enonce: 'Un solide dur et cassant, fondant vers 800 °C, isolant à l’état solide mais conducteur à l’état fondu.', q: 'Quelle est sa nature ?', options: [
-      V('Un solide ionique : les ions sont fixes dans le solide et mobiles à l’état fondu', 'Propriétés typiques d’un cristal ionique.'),
-      F('Un métal : il conduit le courant grâce aux électrons de conduction', 'Un métal conduit aussi à l’état solide.'),
-      F('Un solide moléculaire : les molécules neutres sont liées par des liaisons faibles', 'Fond bien plus bas et ne conduit pas fondu.'),
-    ] },
-  { id: 'cri-mecanique-plans', domaine: CRI, titre: 'Malléable ou cassant ?',
-    enonce: 'Un morceau de cuivre se déforme sous le marteau, un cristal de sel se brise.', q: 'Comment l’expliquer ?', options: [
-      V('Les plans du métal glissent ; dans le sel, des ions de même signe se font face', 'Les répulsions provoquent la rupture.'),
-      F('Le cuivre est moins dense que le sel, donc ses liaisons sont bien plus faibles', 'La masse volumique n’explique pas la ductilité.'),
-      F('Le sel est amorphe, donc il ne peut pas se déformer sans se rompre', 'Le sel est cristallin.'),
-    ] },
-  { id: 'cri-alliage-type', domaine: CRI, titre: 'Insertion ou substitution ?',
-    enonce: 'Dans l’acier, de petits atomes de carbone sont dans les sites interstitiels du fer. Dans le laiton, des atomes de zinc, de taille voisine de celle du cuivre, remplacent des atomes de cuivre.', q: 'Quels types d’alliages ?', options: [
-      V('Acier : alliage d’insertion ; laiton : alliage de substitution', 'Insertion : petits atomes dans les sites.'),
-      F('Acier : alliage de substitution ; laiton : alliage d’insertion', 'C’est l’inverse.'),
-      F('Les deux sont des alliages d’insertion, car ils contiennent un métal majoritaire', 'Le laiton est de substitution.'),
-    ] },
-  { id: 'cri-alliage-durete', domaine: CRI, titre: 'Pourquoi un alliage est souvent plus dur',
-    enonce: 'Un alliage est souvent plus dur que le métal pur dont il dérive.', q: 'Quelle explication est correcte ?', options: [
-      V('Les atomes étrangers gênent le glissement des plans d’atomes', 'La déformation demande plus d’effort.'),
-      F('Les atomes étrangers créent des liaisons ioniques entre les plans d’atomes', 'Les liaisons restent métalliques.'),
-      F('L’alliage est amorphe, donc sans plans sur lesquels glisser', 'Un alliage reste généralement cristallin.'),
-    ] },
+  { id: 'cri-nature-cristal', domaine: CRI, titre: 'Fondre un cristal ionique',
+    enonce: 'Un morceau de chlorure de sodium, solide dur et cassant, isolant électrique, est chauffé au-dessus de sa température de fusion (801 °C). On y plonge deux électrodes reliées à un générateur.', q: 'Que devient la conduction électrique ?', options: [
+      V('elle apparaît : les ions, devenus mobiles, transportent le courant', 'Dans le solide, les ions sont fixes ; dans le liquide, Na⁺ et Cl⁻ se déplacent et conduisent.'),
+      F('elle reste nulle : un liquide ne conduit pas sans électrons libres', 'Les porteurs de charge peuvent être des ions : un sel fondu est conducteur.'),
+      F('elle apparaît car les électrons se délocalisent, comme dans un métal', 'Les électrons restent localisés sur les ions : c’est le déplacement des ions qui conduit.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('dans le cristal ionique, les ions sont bloqués dans le réseau ; à la fusion, ils sont libres de bouger', 'Un cristal ionique est isolant à l’état solide et conducteur à l’état fondu.'),
+      F('un solide devient toujours conducteur dès qu’il est assez chaud', 'La température seule ne rend pas un solide conducteur : il faut des porteurs de charge mobiles.'),
+      F('le sel contient des électrons libres, bloqués tant que le solide est froid', 'Il n’y a pas d’électrons libres dans un cristal ionique : ses électrons sont liés aux ions.'),
+    ] } },
+  { id: 'cri-mecanique-plans', domaine: CRI, titre: 'Cisailler un cristal de sel',
+    enonce: 'Dans un cristal de chlorure de sodium, on applique une force qui déplace un plan d’ions d’un demi-paramètre de maille par rapport au plan voisin, comme on le ferait pour déformer un morceau de cuivre.', q: 'Que se passe-t-il ?', options: [
+      V('le cristal se brise : des ions de même signe se retrouvent face à face et se repoussent', 'Le glissement fait passer des ions Na⁺ en face de Na⁺ (et Cl⁻ en face de Cl⁻) : la répulsion fait casser le cristal.'),
+      F('les plans glissent et le cristal se déforme, comme le cuivre', 'Dans un métal, les atomes glissent sans changer de voisins de nature ; dans un cristal ionique, le glissement change le signe des voisins.'),
+      F('il résiste sans casser, car les liaisons ioniques sont plus fortes que les liaisons métalliques', 'La force des interactions ne suffit pas : c’est leur disposition alternée qui rend le cristal cassant.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('dans le cristal ionique, cations et anions alternent : un décalage rapproche des charges de même signe', 'Le métal n’a pas cette alternance : ses plans d’atomes identiques peuvent glisser.'),
+      F('les ions sont mobiles et se réorganisent sous la contrainte', 'Dans un cristal à l’état solide, les ions sont fixes : ils ne se réorganisent pas.'),
+      F('le sel est amorphe, donc il casse sans plan privilégié', 'Le sel est un cristal : c’est son ordre en alternance qui explique la cassure.'),
+    ] } },
+  { id: 'cri-alliage-durete', domaine: CRI, titre: 'Plus de carbone dans l’acier',
+    enonce: 'Dans un acier, des atomes de carbone sont insérés dans les sites interstitiels du fer. La teneur en carbone passe de 0,2 % à 0,8 % en masse, le reste étant du fer.', q: 'Comment évoluent la dureté de l’acier et sa capacité à se déformer sans casser ?', options: [
+      V('la dureté augmente et l’acier se déforme moins facilement', 'Plus d’atomes insérés gênent davantage le glissement des plans d’atomes de fer.'),
+      F('la dureté diminue, car plus d’atomes étrangers désorganisent le cristal', 'Les atomes insérés ne rendent pas le cristal plus mou : ils bloquent le glissement des plans.'),
+      F('rien ne change, car le carbone est présent en trop petite quantité', 'Quelques dixièmes de pourcent d’atomes insérés suffisent à modifier nettement les propriétés mécaniques.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les atomes de carbone, dans les sites interstitiels, gênent le glissement des plans d’atomes de fer', 'La déformation du métal passe par le glissement de plans : le bloquer rend le matériau plus dur.'),
+      F('les atomes de carbone créent des liaisons ioniques entre les plans de fer', 'Les liaisons restent métalliques : le carbone ne forme pas de liaisons ioniques avec le fer.'),
+      F('le carbone est un solide mou (graphite), donc il adoucit l’acier', 'Le graphite est mou à l’état de cristal de carbone ; inséré dans le fer, le carbone bloque les plans de glissement.'),
+    ] } },
 ];
 
 const SEL = 'Syn, anti et sélectivités (BTS)';
