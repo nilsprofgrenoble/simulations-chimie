@@ -6102,3 +6102,5 @@ Object.assign(SYMBOLES, {
 ['Ondes progressives sinusoïdales'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 
 ['Ondes stationnaires', 'Corde vibrante', 'Colonne d’air'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Oscillations libres', 'Énergie d’un oscillateur', 'Oscillations forcées et résonance'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
