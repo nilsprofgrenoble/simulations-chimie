@@ -6074,3 +6074,4 @@ Object.assign(SYMBOLES, {
 ['Ks, quotient de réaction et solubilité', 'Précipitation des hydroxydes et pH', 'Solubilité, température et recristallisation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Piles : polarité, équation de fonctionnement et durée', 'Oxydo-réduction : nombre d’oxydation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Potentiel et relation de Nernst', 'Sens d’évolution en oxydo-réduction', 'Équations en milieu acide ou basique', 'Titrage potentiométrique', 'Titrage indirect', 'Titrage redox direct'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Cinétique : loi de vitesse, ordres 0 et 1', 'Cinétique : suivi cinétique et ordre de réaction'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

@@ -5535,7 +5535,7 @@ function genLoiOrdre0() {
   let c0, k, t, c, th, te;
   do { c0 = tire([0.10, 0.15, 0.20, 0.25]); k = tire([2.0e-3, 2.5e-3, 4.0e-3, 5.0e-3]); t = tire([5, 10, 15, 20, 25]); c = c0 - k * t; th = c0 / (2 * k); te = c0 / k; }
   while (c < 0.15 * c0 || Math.abs(t - th) / th < 0.15 || new Set([c, th, te].map(x => Number(x.toPrecision(2)))).size < 3);
-  const intro = `Une réaction A + autres réactifs (en excès) → produits est d’ordre 0 par rapport à A : v = k. Concentration initiale : [A]₀ = ${decCin(c0, 2)}${NB}mol/L ; constante de vitesse : k = ${sciCin(k)}${NB}mol·L⁻¹·min⁻¹. La température reste constante.`;
+  const intro = `Dans un bioréacteur thermostaté, une enzyme saturée dégrade un substrat A : la réaction est d’ordre 0 par rapport à A (v = k), les autres réactifs étant en excès. Pour prévoir la durée du traitement, on connaît la concentration initiale [A]₀ = ${decCin(c0, 2)}${NB}mol/L et la constante de vitesse k = ${sciCin(k)}${NB}mol·L⁻¹·min⁻¹ à cette température.`;
   const q1 = { id: 'lo0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> au bout de <b>{t}{NB}min</b> (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c, tolRel: 0.03, csMin: 2,
     aide: 'À l’ordre 0 : [A](t) = [A]₀ − k t.',
     pieges: [[k * t, 'C’est la concentration de A disparu (k t) : il reste [A]₀ − k t.'], [c0 * Math.exp(-k * t), 'C’est la loi de l’ordre 1 ; ici l’ordre est 0 : [A] = [A]₀ − k t.'], [c0 - k, 'Il faut multiplier k par la durée t.']],
@@ -5557,7 +5557,7 @@ function genLoiOrdre1() {
   let c0, k, t, f, c, th, tf;
   do { c0 = tire([2.0e-5, 4.0e-5, 5.0e-5, 8.0e-5]); k = tire([0.020, 0.025, 0.040, 0.050]); t = tire([10, 20, 30, 45]); f = tire([0.10, 0.20, 0.25]); c = c0 * Math.exp(-k * t); th = Math.LN2 / k; tf = Math.log(1 / f) / k; }
   while (Math.abs(k * t - Math.LN2) < 0.12 || Math.abs(tf - t) / t < 0.1 || new Set([c / c0, th, tf].map(x => Number(x.toPrecision(2)))).size < 3);
-  const intro = `Une réaction A + autres réactifs (en grand excès) → produits est d’ordre 1 par rapport à A : v = k [A]. Concentration initiale : [A]₀ = ${sciCin(c0)}${NB}mol/L ; constante de vitesse : k = ${decCin(k, 3)}${NB}min⁻¹. La température reste constante ; ln 2 = 0,693.`;
+  const intro = `Un colorant A est décoloré par un oxydant en grand excès : la réaction est d’ordre 1 par rapport à A (v = k [A]). Pour savoir au bout de combien de temps la solution est suffisamment claire, on connaît [A]₀ = ${sciCin(c0)}${NB}mol/L et la constante de vitesse k = ${decCin(k, 3)}${NB}min⁻¹ à la température de travail (ln 2 = 0,693).`;
   const q1 = { id: 'lp0', type: 'num', q: <>Quelle est la <b>concentration [A]</b> au bout de <b>{t}{NB}min</b> (en mol/L, 2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: c, tolRel: 0.04, csMin: 2,
     aide: 'À l’ordre 1 : [A](t) = [A]₀ exp(−k t), avec k en min⁻¹ et t en min.',
     pieges: [[c0 * (1 - Math.exp(-k * t)), 'C’est la concentration de A disparu : il reste [A]₀ exp(−k t).'], [c0 - k * t * c0, 'La décroissance est exponentielle, pas linéaire : [A] = [A]₀ exp(−k t).'], [c0 * Math.exp(-k), 'Dans l’exponentielle, il faut le produit k × t.']],
@@ -5601,7 +5601,7 @@ function genSuiviOrdre0() {
   let c0, k, t1, c1, t2, c2, kk, th;
   do { c0 = tire([40, 50, 60, 80]); k = tire([0.8, 1.2, 1.5, 2.0]); t1 = tire([10, 15]); c1 = c0 - k * t1; t2 = tire([20, 25]); c2 = c0 - k * t2; kk = k * 1e-6; th = c0 / (2 * k); }
   while (c1 < 0.3 * c0 || c2 <= 0.1 * c0 || Math.abs(t2 - th) / th < 0.15);
-  const intro = `Lors du suivi d’une réaction d’ordre 0 par rapport à A, on mesure [A] = ${c0}${NB}µmol/L au mélange et [A] = ${decCin(c1, 1)}${NB}µmol/L à t = ${t1}${NB}min (1 µmol/L = 10⁻⁶ mol/L).`;
+  const intro = `Au laboratoire, on suit par spectrophotométrie la dégradation d’un substrat coloré A par une enzyme saturée (réaction d’ordre 0 par rapport à A). Les mesures donnent [A] = ${c0}${NB}µmol/L au mélange et [A] = ${decCin(c1, 1)}${NB}µmol/L à t = ${t1}${NB}min (1 µmol/L = 10⁻⁶ mol/L).`;
   const q1 = { id: 'sz0', type: 'num', q: <>Quelle est la <b>constante de vitesse k</b> (en mol·L⁻¹·min⁻¹, 2 chiffres significatifs) ?</>, unite: 'mol·L⁻¹·min⁻¹', vrai: kk, tolRel: 0.03, csMin: 2,
     aide: 'Ordre 0 : k = − pente = frac([A]₀ − [A]|t), puis conversion en mol/L.',
     pieges: [[k, 'Convertissez les µmol/L en mol/L (× 10⁻⁶).'], [(c0 - c1) * 1e-6, 'Divisez la variation de concentration par la durée.'], [c1 / t1 * 1e-6, 'Utilisez la variation [A]₀ − [A], pas [A] seule.']],
