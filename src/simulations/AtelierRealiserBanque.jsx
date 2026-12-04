@@ -7018,7 +7018,7 @@ function genRCTG() {
     expl: <>τ = R × C = {d(R5)}{NB}kΩ × {d(C5)}{NB}µF = {nb(R5 * C5, 3)}{NB}ms ; 5{NB}τ = {nb(5 * R5 * C5, 3)}{NB}ms = <b>{nb(t5, 3)}{NB}s</b>.</> };
   void f;
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Circuit RC série : temps caractéristique, capacité, intensité initiale, tension à t = n τ et durée de la charge. Les valeurs de R et de C sont des valeurs usuelles de laboratoire ; le modèle suppose une source, un résistor et un condensateur idéaux.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Au laboratoire, un élève charge un condensateur à travers un résistor avec un générateur de tension continue, puis le décharge. Il veut savoir en combien de temps le circuit réagit, quelle capacité il a prise dans le tiroir, quel courant circule à la fermeture de l’interrupteur, quelle tension on lit à un instant donné et au bout de combien de temps la charge est terminée. Les valeurs de R et de C sont celles du matériel courant ; le modèle suppose une source, un résistor et un condensateur idéaux.', figure: <Visuel schema={{ type: 'rcSerie', generateur: true, uC: true, i: true }} />, questions: [q1, q2, q3, q4, q5],
     retenir: ['Temps caractéristique : τ = R × C ; ohm × farad = seconde ; en pratique kΩ × µF = ms.', 'À t = 0 en charge (condensateur déchargé) : u_C = 0, u_R = E, donc i(0) = frac(E|R).', 'Avec n = frac(t|τ) : charge u_C = E × (1 − e⁻ⁿ) ; décharge u_C = E × e⁻ⁿ ; à t = τ : 63 % (charge) ou 37 % (décharge) de E.', 'Au bout de 5 τ, la charge ou la décharge est pratiquement terminée (99 % de E atteints, ou moins de 1 % restant).'] };
 }
 

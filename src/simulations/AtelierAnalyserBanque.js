@@ -5913,7 +5913,12 @@ export const PREVOIR = [
       F('τ est divisé par deux ; la tension finale reste égale à E', 'τ = R × C augmente avec R : une plus grande résistance freine l’arrivée des charges, la charge est plus lente.'),
       F('τ ne change pas ; la tension finale double', 'τ dépend de R, et la tension finale vaut E quel que soit R : le résistor ne fixe que la durée de la charge.'),
       F('τ double ; la tension finale est divisée par deux', 'La tension finale est toujours E : en régime stationnaire, il n’y a plus de courant, donc plus de tension aux bornes du résistor.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('une plus grande résistance gêne le courant : le condensateur n’atteint pas la tension E', 'La résistance ralentit la charge mais ne fixe pas la tension finale : avec assez de temps, le condensateur atteint E quelle que soit R.'),
+      F('τ ne dépend que du condensateur : on n’a rien changé à C, donc τ ne change pas', 'τ est le produit R × C : il dépend aussi de la résistance du circuit, qui a changé ici.'),
+      V('τ = R × C est proportionnel à R, et en régime stationnaire u_C = E quelle que soit R', 'La résistance fixe la durée de la charge, pas la tension finale : en régime stationnaire, i = 0 donc u_R = 0 et u_C = E.'),
+    ] } },
   { id: 'rc-ana-stationnaire', domaine: 'Circuit RC : charge et décharge d’un condensateur', titre: 'Longtemps après la fermeture',
     schema: { type: 'rcSerie', generateur: true, uC: true, i: true },
     enonce: 'Un condensateur initialement déchargé est relié à un générateur de tension E par un résistor R. L’interrupteur reste fermé très longtemps (plus de dix fois le temps caractéristique).', q: 'Quelles valeurs prennent alors la tension aux bornes du condensateur et l’intensité du courant ?', options: [
@@ -5921,15 +5926,25 @@ export const PREVOIR = [
       F('u_C = 0 et i = frac(E|R), comme au début de la charge', 'C’est la situation à t = 0 : après plusieurs fois τ, le condensateur est chargé et le courant a disparu.'),
       F('u_C = E et i = frac(E|R), car le générateur impose E', 'Si i valait encore frac(E|R), la tension u_R = R × i serait égale à E et u_C serait nulle : les deux ne sont pas compatibles avec E = u_R + u_C.'),
       F('u_C = frac(E|2) et i = frac(E|2R), à mi-chemin', 'Ces valeurs correspondent à un instant de la charge (vers 0,7 τ), pas au régime stationnaire atteint après dix τ.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le générateur impose le courant frac(E|R) tant que l’interrupteur est fermé', 'Cette valeur n’est celle du courant qu’à t = 0 ; ensuite, la tension u_C croît et réduit la tension aux bornes du résistor.'),
+      V('le condensateur chargé ne laisse plus passer de courant : u_R = R × i = 0, donc u_C = E', 'En régime stationnaire, u_C ne varie plus et i = C × frac(du_C|dt) = 0 ; la loi des mailles E = u_R + u_C donne u_C = E.'),
+      F('le condensateur et le résistor se partagent la tension : chacun prend la moitié de E', 'Le partage de E entre u_R et u_C évolue au cours du temps ; à la fin, toute la tension est aux bornes du condensateur, aucune ne reste sur le résistor.'),
+    ] } },
   { id: 'rc-ana-signe', domaine: 'Circuit RC : charge et décharge d’un condensateur', titre: 'Le signe de l’intensité en décharge',
     schema: { type: 'rcSerie', generateur: false, signes: true, uC: true, i: true, armature: 'A' },
-    enonce: 'Dans un circuit RC, l’intensité i est fléchée vers l’armature A du condensateur (convention récepteur), comme pour la charge. Le condensateur, chargé sous la tension E, est maintenant déchargé à travers le résistor, sans générateur.', q: 'Que peut-on dire de i pendant la décharge ?', options: [
+    enonce: 'Dans un circuit RC, l’intensité i est fléchée vers l’armature A du condensateur (convention récepteur), comme pour la charge. On passe de la charge à la décharge : le condensateur, chargé sous la tension E, est déchargé à travers le résistor, sans générateur.', q: 'Quel signe prévoit-on pour i pendant la décharge ?', options: [
       V('i est négative : le courant réel quitte l’armature A', 'Pendant la décharge, l’armature A, positive, perd des charges : le courant réel circule en sens contraire de la flèche de i, donc i = C × frac(du|dt) est négative.'),
       F('i est positive, comme en charge, car la flèche n’a pas changé', 'La flèche est un choix d’orientation ; le signe de i dit si le courant réel va dans ce sens. En décharge u_C diminue, donc i = C × frac(du|dt) est négative.'),
       F('i est nulle, car il n’y a plus de générateur', 'Le condensateur chargé joue le rôle de générateur et fait circuler un courant dans R : i n’est pas nulle, elle décroît vers 0.'),
       F('i est constante, égale à frac(E|R) en valeur absolue', 'L’intensité diminue avec u_C : elle vaut frac(E|R) en valeur absolue seulement au début de la décharge, puis tend vers 0.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la flèche de i n’a pas changé : i garde son signe positif', 'La flèche n’est qu’un choix d’orientation : le signe de i indique si le courant réel va dans ce sens ou dans l’autre.'),
+      V('u_C diminue donc i = C × frac(du_C|dt) est négative : le courant réel va à l’inverse de la flèche', 'L’armature A, positive, perd des charges : le courant réel la quitte, en sens contraire de la flèche.'),
+      F('plus de générateur, donc plus de courant : i est nulle', 'Le condensateur chargé joue le rôle de source pendant la décharge : un courant circule dans le résistor tant que u_C n’est pas nulle.'),
+    ] } },
   { id: 'nwt-ana-balance', domaine: 'Deuxième loi de Newton', titre: 'Une balance dans la cabine',
     ...presenter({ contexte: 'Un voyageur est debout sur une balance posée sur le sol d’une cabine d’ascenseur. La cabine démarre vers le haut. Le voyageur est soumis à son poids vec(P) et à la réaction vec(R) de la balance ; la balance indique la norme R.', liste: [['Masse du voyageur', '70 kg']] }), q: 'Pendant le démarrage, comment se comparent R et P ?', options: [
       V('R est plus grande que P : la somme des forces est vers le haut', 'Le voyageur accélère vers le haut avec la cabine : vec(a)_G est vers le haut, donc Σ vec(F) aussi. Avec un axe vers le haut, R − P > 0 : R est plus grande que P, et la balance indique plus que d’habitude.'),

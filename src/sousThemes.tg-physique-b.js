@@ -22,7 +22,7 @@ export default {
     { id: 'courant', nom: 'Intensité du courant et charge', capacite: 'Relier l’intensité d’un courant électrique au débit de charges, en régime variable.',
       refs: ['37:relation:rc-rel-intensite', '77:plausible:rc-val-debit-charges'] },
     { id: 'condensateur', nom: 'Le condensateur : charge, tension, capacité', capacite: 'Identifier un comportement capacitif ; exploiter la relation entre charge et tension ; citer des ordres de grandeur de capacités usuelles.',
-      refs: ['37:prevoir:rc-ana-comportement', '37:prevoir:rc-ana-charge-tension', '77:plausible:rc-val-capacite'] },
+      refs: ['37:prevoir:rc-ana-charge-tension', '77:plausible:rc-val-capacite'] },
     { id: 'charge', nom: 'La charge d’un condensateur', capacite: 'Établir et résoudre l’équation différentielle vérifiée par la tension aux bornes d’un condensateur lors de sa charge par une source idéale de tension.',
       refs: ['37:hypothese:rc-hyp-modele', '37:relation:rc-rel-equation', '34:rc-sapp-circuit.1', '37:prevoir:rc-ana-resistance', '37:prevoir:rc-ana-stationnaire', '77:plausible:rc-val-63', '36:rc-calcul'] },
     { id: 'decharge', nom: 'La décharge d’un condensateur', capacite: 'Établir et résoudre l’équation différentielle vérifiée par la tension aux bornes d’un condensateur lors de sa décharge ; interpréter le signe de l’intensité.',
