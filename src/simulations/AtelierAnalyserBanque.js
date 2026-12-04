@@ -8365,7 +8365,7 @@ export const PREVOIR = [
     enonce: 'Le propanamide a pour formule CH₃–CH₂–CO–NH₂. On remplace un atome d’hydrogène lié à l’azote par un groupe éthyle –CH₂–CH₃. Règle fournie : le carbone du C=O est le carbone n° 1 de la chaîne ; un groupe alkyle fixé sur N s’écrit « N-alkyl » devant le nom.', q: 'Quel est le nom du nouvel amide ?', options: [
       F('N-propyléthanamide', 'Cette réponse échange les deux parties : elle place 3 carbones sur l’azote et 2 du côté du C=O.'),
       V('N-éthylpropanamide', 'La chaîne qui porte le C=O compte 3 carbones : propanamide. Le groupe éthyle est lié à N, d’où « N-éthyl » devant le nom.'),
-      F('N-éthylpropanamine', 'La terminaison « amine » est celle des amines : le groupe C=O est conservé, c’est un amide.'),
+      F('N-éthylpropan-1-amine', 'La terminaison « amine » est celle des amines : le groupe C=O est conservé, c’est un amide.'),
       F('éthylpropanamide', 'Sans le préfixe « N- », on ne sait pas si le groupe éthyle est sur l’azote ou sur la chaîne.'),
     ],
     justification: { q: 'Pourquoi ?', options: [

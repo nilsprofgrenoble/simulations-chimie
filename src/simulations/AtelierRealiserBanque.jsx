@@ -1825,7 +1825,7 @@ function genNoyau2GT() {
   const e3 = tire(NOY2GT_TOUS), v3 = e3.A * 1.67e-27, m3 = e3.A * 1.67 / 10;
   const q3 = filtrer({ id: 'g3', type: 'num', q: <>Un noyau contient <b>{e3.A} nucléons</b>, de masse <b>1,67{Ne}×{Ne}10⁻²⁷{Ne}kg</b> chacun. Quelle est la masse du noyau ? Écrivez le résultat en <b>kilogrammes</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'kg', vrai: v3, tolRel: 0.06, csMin: 2,
     aide: 'Masse du noyau = nombre de nucléons × masse d’un nucléon. Écrivez le résultat en notation scientifique, par exemple 4,5e-8.',
-    pieges: [[e3.A, 'Il manque la masse d’un nucléon : multipliez le nombre de nucléons par 1,67 × 10⁻²⁷ kg.'], [e3.A * 1.67, 'Il manque la puissance de 10 : la masse est de l’ordre de 10⁻²⁶ kg.'], [e3.Z * 1.67e-27, 'Vous avez compté les protons seulement : tous les nucléons, protons et neutrons, ont cette masse.']],
+    pieges: [[e3.A, 'Il manque la masse d’un nucléon : multipliez le nombre de nucléons par 1,67 × 10⁻²⁷ kg.'], [e3.A * 1.67, 'Il manque la puissance de 10 : la masse est de l’ordre de 10⁻²⁶ kg.'], [e3.Z * 1.67e-27, 'Vous avez compté les protons seulement : tous les nucléons, protons et neutrons, ont cette masse.']],
     expl: <>m = {e3.A} × 1,67 × 10⁻²⁷ = {nb(e3.A * 1.67, 3)} × 10⁻²⁷ = <b>{nb(m3, 3)}{Ne}×{Ne}10⁻²⁶{Ne}kg</b>.</> });
   const D4 = tire(NOY2GT_D), v4 = D4 * 1e-2;
   const q4 = filtrer({ id: 'g4', type: 'num', q: <>Un atome mesure environ <b>10⁻¹⁰{Ne}m</b> et son noyau <b>10⁻¹⁵{Ne}m</b>. On agrandit les deux avec le même facteur jusqu’à ce que l’atome mesure <b>{D4}{Ne}m</b>. Quelle est alors la taille du noyau ? Donnez le résultat en <b>mm</b>.</>, unite: 'mm', vrai: v4, tolRel: 0.06, csMin: 1,

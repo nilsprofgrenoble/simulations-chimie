@@ -22,7 +22,7 @@ try {
         for (const q of qs) for (const [v] of q.pieges) assert.ok(rel(v, q.vrai) > 0.025, `${id} : piège trop proche (${v} / ${q.vrai})`);
         assert.ok(texte(qs[2].expl).includes('±'), 'résultat complet'); vus.add(ex.intro);
       } else {
-        const [, cr, ur] = ex.intro.match(/référence : ([\d,]+) ± ([\d,]+) g/).map(x => num(x)), [, cm, um] = ex.intro.match(/c = ([\d,]+) ± ([\d,]+) g\/L \(/).map(x => num(x));
+        const [, cr, ur] = ex.intro.match(/indique ([\d,]+) ± ([\d,]+) g\/L/).map(x => num(x)), [, cm, um] = ex.intro.match(/c = ([\d,]+) ± ([\d,]+) g\/L \(/).map(x => num(x));
         const z = M.zScore(cm, um, cr, ur);
         assert.ok(Math.abs(z - qs[0].vrai) < 1e-9 && z >= 0.25, 'z'); assert.equal(qs[1].bonne, z <= 2 ? 0 : 1, 'verdict'); assert.ok(Math.abs(z - 2) > 0.2, 'z trop proche de 2 : ' + z);
         assert.ok(rel(2 * Math.hypot(um, ur), qs[2].vrai) < 1e-9, 'écart max');
