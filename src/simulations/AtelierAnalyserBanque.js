@@ -7443,7 +7443,12 @@ export const PREVOIR = [
       F('vraie : le sucre devient liquide en disparaissant dans le thé', 'Le sucre ne devient pas liquide : ses entités se séparent et se mêlent à l’eau, qui reste liquide du début à la fin.'),
       F('fausse : c’est la liquéfaction du sucre, pas sa fusion', 'La liquéfaction est le passage d’un gaz à un liquide. Il n’y a ici aucun changement d’état : c’est une dissolution.'),
       F('vraie : la chaleur du thé fait fondre le sucre, comme un glaçon', 'Un glaçon est un seul corps qui change d’état. Ici deux corps sont mélangés : le sucre se dissout dans l’eau, il ne fond pas.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('dans une dissolution le sucre se disperse dans l’eau, alors que dans une fusion un seul corps change d’état', 'Le sucre et l’eau restent deux corps mélangés : aucun corps ne change d’état, il n’y a donc pas de fusion.'),
+      F('le thé chaud est assez chaud pour faire fondre n’importe quel solide', 'La température du thé ne suffit pas à dire qu’il y a fusion : le sucre ne devient pas liquide, il se mélange à l’eau.'),
+      F('un solide qui disparaît à l’œil a forcément changé d’état', 'Disparaître à l’œil ne signifie pas changer d’état : le sucre est encore là, dispersé dans le liquide.'),
+    ] } },
   { id: 'etat2gt-ana-masse', domaine: 'Changement d’état (2GT)', titre: 'Faire fondre trois fois plus de glace',
     enonce: 'On fait fondre 0,30 kg de glace à 0 °C, puis, dans un second essai, 0,90 kg de glace à 0 °C. Dans les deux cas, toute la glace fond.', q: 'L’énergie à fournir lors du second essai, comparée à celle du premier, est…', options: [
       V('trois fois plus grande, comme la masse', 'L’énergie est proportionnelle à la masse (E = m × L) : 0,90 kg = 3 × 0,30 kg, donc l’énergie est multipliée par 3.'),
@@ -7462,28 +7467,48 @@ export const PREVOIR = [
       F('elle est exothermique : l’éthanol cède de l’énergie à la peau', 'Si l’éthanol cédait de l’énergie, la peau se réchaufferait. Elle se refroidit : c’est donc la peau qui cède de l’énergie.'),
       F('elle est exothermique : la peau prend de l’énergie à l’éthanol', 'C’est l’inverse : la peau cède de l’énergie à l’éthanol qui se vaporise. Le système (l’éthanol) la reçoit : endothermique.'),
       F('elle ne change rien à l’énergie : l’éthanol reste le même corps', 'L’éthanol reste le même corps, mais tout changement d’état échange de l’énergie avec le milieu.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la peau cède de l’énergie à l’éthanol qui se vaporise : elle se refroidit', 'Le liquide reçoit de l’énergie pour passer à l’état gazeux ; ce transfert se fait depuis la peau, qui se refroidit.'),
+      F('l’éthanol est un liquide froid qui refroidit la peau par simple contact', 'Ce n’est pas un simple contact : l’effet de froid est bien plus fort quand l’éthanol s’évapore, car la vaporisation demande de l’énergie.'),
+      F('la peau cède de l’énergie parce que l’éthanol devient plus chaud qu’elle', 'L’éthanol ne devient pas plus chaud que la peau : il reçoit de l’énergie pour se vaporiser, et la peau en perd.'),
+    ] } },
   { id: 'etat2gt-ana-palier', domaine: 'Changement d’état (2GT)', titre: 'Un thermomètre dans l’eau qui bout',
     enonce: 'De l’eau pure bout dans une casserole à la pression atmosphérique normale. Un thermomètre indique 100 °C. On continue de chauffer, sans changer le réglage, pendant que l’eau liquide se vaporise.', q: 'Que va indiquer le thermomètre tant qu’il reste de l’eau liquide ?', options: [
       V('toujours 100 °C : la température reste constante', 'Pendant le changement d’état d’un corps pur, la température reste constante : c’est le palier. L’énergie sert à vaporiser l’eau, pas à la chauffer.'),
       F('une température qui monte peu à peu au-dessus de 100 °C', 'La température ne monte pas tant qu’il reste du liquide : l’énergie reçue sert à changer l’état, pas à augmenter la température.'),
       F('une température qui baisse, car l’eau s’évapore', 'L’énergie apportée par le réchaud compense celle que prend la vaporisation : la température reste à 100 °C.'),
       F('100 °C puis une baisse quand la vapeur se forme', 'Il n’y a pas de baisse : tant qu’il reste du liquide, l’énergie reçue sert à vaporiser l’eau et la température reste à 100 °C.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’énergie reçue sert à vaporiser l’eau, pas à augmenter la température', 'Pendant le changement d’état d’un corps pur, l’énergie sert à séparer les molécules : la température reste constante.'),
+      F('le réchaud chauffe moins fort quand l’eau bout', 'Le réchaud fournit toujours de l’énergie : c’est son utilisation qui change, pas sa puissance.'),
+      F('un thermomètre ne peut pas mesurer plus de 100 °C', 'Un thermomètre peut mesurer plus de 100 °C : la température n’augmente pas parce que l’énergie sert à vaporiser l’eau.'),
+    ] } },
   { id: 'etat2gt-ana-sublimation', domaine: 'Changement d’état (2GT)', titre: 'La sublimation du diiode',
     enonce: 'Quand on chauffe doucement des cristaux de diiode I₂, ils se transforment en vapeur violette sans passer par un liquide.', q: 'Quelle équation décrit ce changement d’état ?', options: [
       V('I₂(s) → I₂(g) : la sublimation', 'Le solide passe directement à l’état gazeux : c’est la sublimation. La formule I₂ ne change pas, seul l’état change.'),
       F('I₂(g) → I₂(s) : la sublimation', 'La flèche est dans le mauvais sens : ici le solide devient un gaz. L’équation écrite correspond à la condensation solide.'),
       F('I₂(s) → I₂(l) : la sublimation', 'Cette équation décrit la fusion : elle passe par l’état liquide, qui n’apparaît pas dans l’expérience.'),
       F('I₂(s) → 2 I(g) : la sublimation', 'On casserait les molécules I₂ en atomes : ce serait une transformation chimique. Dans un changement d’état, les molécules ne changent pas.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('c’est un changement d’état : seul l’état change, la formule I₂ reste la même', 'Dans un changement d’état les molécules ne changent pas : le diiode reste I₂, il passe de l’état solide à l’état gazeux.'),
+      F('les cristaux se cassent en atomes, comme lors d’une réaction chimique', 'Dans un changement d’état les molécules ne sont pas cassées : I₂ reste I₂.'),
+      F('il faut toujours passer par l’état liquide pour passer du solide au gaz', 'Ce n’est pas obligatoire : certains corps passent directement de solide à gaz, c’est la sublimation.'),
+    ] } },
   { id: 'etat2gt-ana-corps', domaine: 'Changement d’état (2GT)', titre: 'Vaporiser de l’eau ou de l’éthanol',
     enonce: 'On vaporise la même masse d’eau, puis d’éthanol. L’énergie massique de vaporisation de l’eau est 2 260 kJ/kg ; celle de l’éthanol est 840 kJ/kg.', q: 'Quelle comparaison des énergies est correcte ?', options: [
       V('l’eau demande environ 2,7 fois plus d’énergie que l’éthanol', 'À masse égale, E = m × L : le rapport des énergies est celui des L, frac(2 260|840) ≈ 2,7. L’eau demande plus d’énergie.'),
       F('l’éthanol demande environ 2,7 fois plus d’énergie que l’eau', 'Le rapport est inversé : c’est l’eau qui a la plus grande valeur de L, donc qui demande plus d’énergie.'),
       F('les deux demandent la même énergie, car la masse est la même', 'À masse égale, l’énergie dépend encore du corps par L : les valeurs de L sont différentes, les énergies aussi.'),
       F('l’eau demande 2 260 fois plus d’énergie que l’éthanol', 'Ce sont les valeurs de L qu’on compare : leur rapport est frac(2 260|840), soit environ 2,7, pas 2 260.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à masse égale, l’énergie est proportionnelle à L : l’eau a la plus grande valeur', 'E = m × L avec la même masse m : le corps qui a le plus grand L demande le plus d’énergie.'),
+      F('l’énergie ne dépend que de la masse, pas du corps', 'L’énergie dépend aussi du corps : chaque corps a sa propre valeur de L.'),
+      F('l’éthanol est inflammable, il demande donc plus d’énergie', 'Être inflammable n’a aucun lien avec l’énergie de vaporisation : celle-ci est donnée par L.'),
+    ] } },
   // ───────────────────────────── Image réelle et grandissement avec une lentille convergente (2GT, sim 199)
   { id: 'img2gt-ana-rayon-parallele', domaine: 'Image par une lentille (2GT)', titre: 'Le rayon parallèle à l’axe',
     enonce: 'Un rayon lumineux issu du sommet B d’un objet arrive sur une lentille convergente parallèlement à l’axe optique. La distance focale de la lentille est f′ = 5\u00a0cm.', q: 'Après la lentille, ce rayon…', options: [

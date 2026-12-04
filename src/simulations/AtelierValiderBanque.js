@@ -5322,7 +5322,13 @@ export const PLAUSIBLES = [
   // ───────────────────────────── Changement d'état (2GT, sim 195)
   P({ id: 'etat2gt-val-glacon-grammes', domaine: 'Changement d’état (2GT)', niveau: 1, titre: 'Fondre un glaçon de 20 g', plausible: false,
     enonce: 'Un élève calcule l’énergie pour faire fondre un glaçon de 20 g, avec L = 334 kJ/kg : « E = 20 × 334 = 6 680 kJ ».',
-    reperes: [['Masse', '20 g = 0,020 kg'], ['Énergie massique de fusion de l’eau', '334 kJ/kg'], ['Ordre de grandeur', 'un glaçon : quelques kJ']],
+    reperes: [['Pour comparer', 'un litre d’eau a une masse de 1 kg'], ['Un sucre en morceau', 'environ 5 g']],
+    estimation: { q: 'Pour faire fondre un glaçon de 20 g, quelle énergie attend-on, à peu près ?', aide: 'Un glaçon est très léger par rapport à 1 kg de glace.', conclusion: 'Le résultat annoncé (6 680 kJ) est environ 1 000 fois plus grand que l’énergie attendue (quelques kJ) : il n’est pas plausible.', options: [
+      V('de l’ordre de 7 kJ', 'Un glaçon de 20 g représente un cinquantième de kilogramme : l’énergie est un cinquantième de celle de 1 kg de glace, soit quelques kJ.'),
+      F('de l’ordre de 7 000 kJ', 'Ce serait l’énergie pour fondre plusieurs kilogrammes de glace, pas un glaçon.'),
+      F('de l’ordre de 70 kJ', 'Ce serait l’énergie pour fondre environ 200 g de glace : dix fois trop pour un glaçon de 20 g.'),
+      F('moins de 1 kJ', 'Un glaçon demande plus que cela : 1 kg de glace demande déjà 334 kJ, et 20 g n’en est que le cinquantième.'),
+    ] },
     ver: 'Il faut convertir 20 g en 0,020 kg : E = 0,020 × 334 = 6,7 kJ. Le résultat 6 680 kJ est 1 000 fois trop grand : 6 680 kJ serait l’énergie pour fondre 20 kg de glace, pas un glaçon de 20 g.',
     q2: 'Quelle erreur explique le mieux son résultat ?',
     options: [
@@ -5332,7 +5338,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'etat2gt-val-vapeur-moins', domaine: 'Changement d’état (2GT)', niveau: 2, titre: 'Fondre ou vaporiser 1,0 kg d’eau', plausible: false,
     enonce: 'Un élève trouve que pour 1,0 kg d’eau, la vaporisation demande 334 kJ et la fusion de la glace demande 2 260 kJ. Il conclut : « vaporiser coûte moins cher que fondre ».',
-    reperes: [['Fusion de la glace', 'L = 334 kJ/kg'], ['Vaporisation de l’eau', 'L = 2 260 kJ/kg'], ['Molécules', 'rangées dans la glace, très éloignées dans le gaz']],
+    reperes: [['Dans la glace', 'molécules rangées, au contact'], ['Dans l’eau liquide', 'molécules au contact, en désordre'], ['Dans la vapeur', 'molécules très éloignées']],
+    estimation: { q: 'Pour 1,0 kg d’eau, vaporiser demande-t-il plus ou moins d’énergie que fondre la glace ?', aide: 'Comparez ce qu’il faut faire subir aux molécules dans les deux cas.', conclusion: 'Vaporiser demande plus d’énergie que fondre : l’élève a conclu l’inverse, son résultat n’est pas plausible.', options: [
+      V('plus : il faut séparer complètement les molécules', 'Passer du liquide au gaz éloigne les molécules les unes des autres : cela demande beaucoup plus d’énergie que de les dérouler dans la glace.'),
+      F('moins : la vapeur est plus légère que la glace', 'La masse reste la même (1,0 kg) : la légèreté de la vapeur ne dit rien de l’énergie nécessaire.'),
+      F('autant : c’est toujours la même eau', 'C’est la même eau, mais ce n’est pas le même changement d’état : l’énergie dépend de ce qu’on fait subir aux molécules.'),
+    ] },
     ver: 'Les deux valeurs sont inversées : la fusion demande 334 kJ pour 1,0 kg et la vaporisation 2 260 kJ. Vaporiser demande environ 7 fois plus d’énergie : il faut éloigner complètement les molécules.',
     q2: 'Quelle remarque permet de repérer l’erreur ?',
     options: [
@@ -5342,7 +5353,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'etat2gt-val-sublimation-sens', domaine: 'Changement d’état (2GT)', niveau: 1, titre: 'Le givre sur une vitre', plausible: false,
     enonce: 'Un élève décrit le givre qui se forme sur une vitre froide : « la vapeur d’eau passe directement à l’état solide, c’est la condensation solide, et l’équation est H₂O(s) → H₂O(g) ».',
-    reperes: [['Départ', 'vapeur d’eau, état gazeux (g)'], ['Arrivée', 'glace, état solide (s)'], ['Équation', 'état de départ avant la flèche, état d’arrivée après']],
+    reperes: [['Vitre froide', 'à une température inférieure à 0 °C'], ['Ce qui se forme', 'de minces cristaux de glace']],
     ver: 'Le nom est juste (condensation solide) mais la flèche est dans le mauvais sens : le gaz devient un solide, donc H₂O(g) → H₂O(s). L’équation de l’élève décrit la sublimation.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -5352,7 +5363,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'etat2gt-val-solidification-ok', domaine: 'Changement d’état (2GT)', niveau: 1, titre: 'L’eau qui gèle dans le congélateur', plausible: true,
     enonce: 'Un élève écrit : « 0,30 kg d’eau liquide se solidifient dans un congélateur. La solidification est exothermique : l’eau cède environ 100 kJ au milieu ». Il utilise L = 334 kJ/kg.',
-    reperes: [['Énergie massique de fusion de l’eau', '334 kJ/kg'], ['Solidification', 'changement d’état inverse de la fusion']],
+    reperes: [['Pour comparer', 'un litre d’eau a une masse de 1 kg'], ['Un congélateur', 'retire de l’énergie à ce qu’il refroidit']],
+    estimation: { q: 'Pour 0,30 kg d’eau qui gèle, quelle énergie attend-on, à peu près ?', aide: 'Fondre 1 kg de glace demande plusieurs centaines de kJ.', options: [
+      V('de l’ordre de 100 kJ', 'Un tiers de kilogramme : environ un tiers de ce qu’il faut pour 1 kg, soit une centaine de kJ.'),
+      F('de l’ordre de 1 kJ', 'Beaucoup trop petit : fondre ou geler une masse de l’ordre de 0,3 kg échange bien plus que 1 kJ.'),
+      F('de l’ordre de 1 000 kJ', 'Ce serait l’énergie pour environ 3 kg d’eau, dix fois plus que 0,30 kg.'),
+    ] },
     ver: 'E = m × L = 0,30 × 334 = 100,2 kJ, soit environ 100 kJ. La solidification est le changement inverse de la fusion : l’eau cède de l’énergie au milieu, donc exothermique. L’élève a raison.',
     q2: 'Quelle vérification confirme son affirmation ?',
     options: [
@@ -5362,7 +5378,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'etat2gt-val-sel-fusion', domaine: 'Changement d’état (2GT)', niveau: 2, titre: 'Le sel dans l’eau n’est pas une fusion', plausible: false,
     enonce: 'Dans l’eau, du sel de cuisine « disparaît ». Un élève écrit : « c’est la fusion du sel, NaCl(s) → NaCl(l), et elle demande de l’énergie ».',
-    reperes: [['Après', 'une solution : de l’eau liquide qui contient du sel dissous'], ['Fusion', 'un seul corps qui change d’état'], ['Ici', 'deux corps mélangés : le sel et l’eau']],
+    reperes: [['Avant', 'de l’eau liquide et des cristaux de sel'], ['Après', 'une seule phase liquide, salée']],
     ver: 'Le sel ne devient pas du sel liquide : ses entités se séparent et se mêlent à l’eau, qui reste liquide. C’est une dissolution (on change de mélange), pas une fusion : l’équation NaCl(s) → NaCl(l) est fausse ici.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
