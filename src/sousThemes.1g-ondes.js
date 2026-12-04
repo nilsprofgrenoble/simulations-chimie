@@ -41,9 +41,9 @@ export default {
   ],
   '1g-lumiere': [
     { id: 'domaines', nom: 'Les domaines des ondes électromagnétiques', capacite: 'Utiliser une échelle de fréquences ou de longueurs d’onde pour identifier un domaine spectral ; citer des ordres de grandeur (radio, wifi, visible, rayons X…).',
-      refs: ['37:prevoir:phot1g-ana-ordre-longueurs', '37:prevoir:phot1g-ana-echelle-log', '37:prevoir:phot1g-ana-ordre-domaines', '77:plausible:phot1g-val-domaine-fm', '77:plausible:phot1g-val-rayons-x-longueur'] },
+      refs: ['37:prevoir:phot1g-ana-ordre-longueurs', '37:prevoir:phot1g-ana-echelle-log', '77:plausible:phot1g-val-domaine-fm'] },
     { id: 'lambda-nu', nom: 'Longueur d’onde, fréquence et célérité', capacite: 'Exploiter la relation entre longueur d’onde, célérité de la lumière et fréquence (λ = c / ν).',
-      refs: ['77:plausible:lum-longueur-onde-laser-ok', '37:prevoir:phot1g-ana-lambda-nu', '77:plausible:phot1g-val-wifi-nm', '77:plausible:phot1g-val-frequence-verte-ok'] },
+      refs: ['77:plausible:lum-longueur-onde-laser-ok', '37:prevoir:phot1g-ana-lambda-nu', '77:plausible:phot1g-val-wifi-nm'] },
     { id: 'photon', nom: 'L’énergie d’un photon', capacite: 'Utiliser l’expression de l’énergie d’un photon E = h·ν = h·c / λ (en joules et en électronvolts).',
       refs: ['34:phot1g-sapp-photon', '37:prevoir:phot1g-ana-photon-uv', '37:prevoir:phot1g-ana-puissance-photon', '77:plausible:phot1g-val-energie-visible', '77:plausible:phot1g-val-energie-x', '77:plausible:phot1g-val-ev-j'] },
     { id: 'niveaux', nom: 'Niveaux d’énergie et transitions', capacite: 'Exploiter un diagramme de niveaux d’énergie avec ΔE = h·ν et λ = c / ν : énergie et longueur d’onde du photon absorbé ou émis.',

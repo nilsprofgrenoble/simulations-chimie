@@ -1312,7 +1312,7 @@ function genPhoton1G() {
     aide: 'Convertissez en mètres (ou calculez λ = frac(c|ν) si on donne la fréquence), puis comparez aux bornes des domaines.',
     expl: <>Ici, λ ≈ {PH.lambdaTexte(it.lam, 2)} : {PH.domaine(it.dom).borne}, c’est le domaine <b>{PH.domaine(it.dom).nom}</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 0.03 * Math.abs(q.vrai)); });
-  return { intro: 'Lumière : domaine d’une onde, longueur d’onde et fréquence (λ = frac(c|ν)), énergie d’un photon E = h·ν, joules et électronvolts (dans le vide).', questions: [q6, q1, q2, q3, q4, q5],
+  return { intro: 'Au lycée, on étudie des sources de lumière et d’ondes de la vie courante (pointeur laser, wifi, radio, rayons X). Pour chacune, on passe de la longueur d’onde à la fréquence (λ = frac(c|ν), dans le vide), on place l’onde dans son domaine du spectre, puis on calcule l’énergie d’un photon, en joules et en électronvolts.', questions: [q6, q1, q2, q3, q4, q5],
     retenir: ['Domaines : radio, micro-ondes, infrarouge, visible (400 à 780 nm), ultraviolet, X, gamma, du plus grand λ au plus petit (bornes conventionnelles).', 'Dans le vide : λ = frac(c|ν) avec c = 3,00 × 10⁸ m·s⁻¹ ; convertir AVANT de calculer (nm → m : × 10⁻⁹ ; GHz → Hz : × 10⁹).', 'Énergie d’un photon : E = h·ν = frac(h·c|λ), avec h = 6,63 × 10⁻³⁴ J·s.', 'Joules et électronvolts : E(J) = E(eV) × 1,60 × 10⁻¹⁹ ; plus ν est grande (λ petite), plus E est grande.'] };
 }
 
