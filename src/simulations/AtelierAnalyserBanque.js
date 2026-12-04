@@ -2415,50 +2415,85 @@ export const PREVOIR = [
     ] },
   // ── Seconde : solutions, circuits, lumière, matière à l’échelle microscopique ──
   { id: 'sol-masse-double', domaine: 'Solutions et concentration', titre: 'Deux fois plus de sel',
-    enonce: 'On dissout 5 g de sel dans une fiole jaugée de 100 mL, puis 10 g de sel dans une autre fiole jaugée de 100 mL.', q: 'La concentration en masse de la 2e solution est…', options: [
-      V('2 fois plus grande que celle de la 1re', 't = m / V : à volume égal, deux fois plus de sel donne une concentration deux fois plus grande.'),
-      F('identique, puisque le volume est le même', 'Le volume est le même, mais la masse de sel dissous change : t = m / V change aussi.'),
+    enonce: 'On dissout 5 g de sel dans une fiole jaugée de 100 mL. On recommence avec le double de sel, 10 g, dans une autre fiole jaugée de 100 mL.', q: 'La concentration en masse de la 2e solution est…', options: [
+      V('2 fois plus grande que celle de la 1re', 'La concentration en masse est la masse de sel par litre de solution : à volume égal, deux fois plus de sel donne une concentration deux fois plus grande.'),
+      F('identique, puisque le volume est le même', 'Le volume est le même, mais la masse de sel dissous change : la concentration en masse change aussi.'),
       F('2 fois plus petite que celle de la 1re', 'Plus de soluté dans le même volume : la concentration augmente, elle ne diminue pas.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à volume égal, la concentration est proportionnelle à la masse de sel', 'La concentration en masse compte la masse de sel par litre de solution : 10 g dans 100 mL, c’est deux fois plus qu’avec 5 g.'),
+      F('seul le volume décide de la concentration, et il n’a pas changé', 'La concentration compare la masse de soluté au volume : si la masse change, la concentration change aussi.'),
+      F('plus il y a de sel dans une fiole, plus il est « dilué »', 'Plus de sel dans le même volume rend la solution plus concentrée, pas plus diluée : diluer, c’est ajouter de l’eau.'),
+    ] } },
   { id: 'sol-volume-double', schema: { type: 'becher', gauche: 'solution 1', droite: 'solution 2' }, domaine: 'Solutions et concentration', titre: 'Un volume deux fois plus grand',
-    enonce: 'On dissout 10 g de sucre dans une solution de 250 mL, puis 10 g de sucre dans une solution de 500 mL.', q: 'La concentration en masse de la 2e solution est…', options: [
-      V('2 fois plus petite que celle de la 1re', 't = m / V : la même masse dans un volume deux fois plus grand donne une solution deux fois moins concentrée.'),
-      F('2 fois plus grande que celle de la 1re', 'C’est l’inverse : le volume est au dénominateur, un volume plus grand diminue la concentration.'),
-      F('identique, puisque la masse de sucre est la même', 'La masse est la même, mais elle est « diluée » dans un volume plus grand.'),
-    ] },
+    enonce: 'On dissout 10 g de sucre dans une solution de 250 mL. On recommence avec 10 g de sucre dans une solution deux fois plus grande, de 500 mL.', q: 'La concentration en masse de la 2e solution est…', options: [
+      V('2 fois plus petite que celle de la 1re', 'La même masse de sucre est répartie dans un volume deux fois plus grand : la solution est deux fois moins concentrée.'),
+      F('2 fois plus grande que celle de la 1re', 'C’est l’inverse : un volume plus grand, pour la même masse, diminue la concentration.'),
+      F('identique, puisque la masse de sucre est la même', 'La masse est la même, mais elle est « diluée » dans un volume plus grand : la concentration change.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la même masse de sucre est répartie dans un volume deux fois plus grand', 'La concentration en masse, c’est la masse par litre : pour une même masse, plus le volume est grand, plus la concentration est petite.'),
+      F('seule la masse de sucre compte, et elle n’a pas changé', 'La concentration compare la masse au volume de solution : si le volume change, la concentration change aussi.'),
+      F('un plus grand volume de solution contient plus de sucre par litre', 'Plus de liquide pour la même masse de sucre, c’est moins de sucre par litre.'),
+    ] } },
   { id: 'sol-dilution-facteur', domaine: 'Solutions et concentration', titre: 'Facteur de dilution',
-    enonce: 'On prélève 50 mL d’une solution mère, on les verse dans une fiole jaugée de 250 mL, puis on complète avec de l’eau distillée jusqu’au trait de jauge.', q: 'La concentration de la solution obtenue est…', options: [
+    enonce: 'On dilue une solution mère : on en prélève 50 mL, on les verse dans une fiole jaugée de 250 mL, puis on complète avec de l’eau distillée jusqu’au trait de jauge.', q: 'La concentration de la solution obtenue est…', options: [
       V('5 fois plus petite que celle de la solution mère', 'Le facteur de dilution est frac(250|50) = 5 : la masse de soluté prélevée est la même, mais elle est répartie dans un volume 5 fois plus grand.'),
       F('5 fois plus grande que celle de la solution mère', 'Diluer, c’est ajouter de l’eau : la concentration diminue.'),
       F('identique à celle de la solution mère', 'La masse de soluté est la même, mais le volume est plus grand : la concentration change.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le soluté prélevé est réparti dans un volume 5 fois plus grand', 'On n’ajoute que de l’eau : la masse de soluté ne change pas, mais elle se retrouve dans 250 mL au lieu de 50 mL.'),
+      F('la masse de soluté n’a pas changé, donc la concentration non plus', 'La masse de soluté est la même, mais la concentration compare cette masse au volume de solution, qui a changé.'),
+      F('on a ajouté du liquide, il y a donc plus de solution et la concentration augmente', 'Un plus grand volume pour la même masse de soluté donne une concentration plus petite, pas plus grande.'),
+    ] } },
   { id: 'sol-masse-conservee', domaine: 'Solutions et concentration', titre: 'Dissoudre du sel dans l’eau',
-    enonce: 'On dissout 10 g de sel dans 100 g d’eau. Le sel disparaît à l’œil nu.', q: 'La masse de la solution obtenue est…', options: [
+    enonce: 'On ajoute 10 g de sel à 100 g d’eau et on agite : le sel disparaît à l’œil nu.', q: 'La masse de la solution obtenue est…', options: [
       F('100 g', 'Le sel est invisible mais toujours présent : sa masse compte.'),
       V('110 g', 'Le sel est dispersé dans l’eau sous forme d’ions. La masse totale se conserve : 100 + 10 = 110 g.'),
       F('10 g', 'La solution contient aussi l’eau : sa masse est la somme de celle de l’eau et du sel.'),
       F('90 g', 'Il n’y a pas de soustraction : le sel s’ajoute à l’eau et ne retire rien de sa masse.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('ce qu’on ne voit plus n’a plus de masse', 'Le sel dissous est invisible mais toujours là : ses particules ont toujours la même masse.'),
+      V('le sel dissous est toujours dans la solution : sa masse s’ajoute à celle de l’eau', 'Rien ne se perd lors d’une dissolution : la masse de la solution est la somme des masses d’eau et de sel.'),
+      F('le sel prend la place d’une partie de l’eau, qui perd 10 g', 'Le sel se glisse entre les molécules d’eau sans les faire disparaître : l’eau garde sa masse.'),
+    ] } },
   { id: 'sol-huile-eau', domaine: 'Solutions et concentration', titre: 'L’huile flotte sur l’eau',
-    enonce: 'On verse de l’huile dans de l’eau (ρ = 1,00 g·mL⁻¹). L’huile flotte à la surface sans se mélanger.', q: 'On peut en déduire que…', options: [
-      V('l’huile a une masse volumique plus petite que celle de l’eau', 'À volume égal, l’huile est moins massive que l’eau : elle flotte.'),
-      F('l’huile a une masse volumique plus grande que celle de l’eau', 'Si c’était le cas, l’huile coulerait au fond.'),
-      F('l’huile a la même masse volumique que l’eau', 'Avec des masses volumiques égales, l’huile ne se placerait pas au-dessus.'),
-      F('l’huile est toujours moins lourde que l’eau, quel que soit le volume', 'Un grand volume d’huile peut avoir une masse plus grande qu’un petit volume d’eau : c’est la masse volumique (masse pour un même volume) qui compte.'),
-    ] },
+    enonce: 'Dans un récipient, on ajoute 1 L d’huile (masse volumique 0,92 g·mL⁻¹) sur 0,10 L d’eau (masse volumique 1,00 g·mL⁻¹). Il y a donc beaucoup plus d’huile que d’eau.', q: 'L’huile…', options: [
+      V('flotte sur l’eau, bien qu’il y en ait beaucoup plus', 'Pour un même volume, l’huile a une masse plus petite que l’eau : elle reste au-dessus, quelle que soit la quantité versée.'),
+      F('coule au fond, car il y en a beaucoup plus : elle est plus lourde', 'Une grande quantité d’huile a une grande masse, mais ce qui compte pour flotter est la masse d’un même volume : celle de l’huile est plus petite que celle de l’eau.'),
+      F('se mélange à l’eau, car les deux masses volumiques sont proches', 'Des masses volumiques proches ne font pas se mélanger deux liquides : l’huile et l’eau ne se mélangent pas.'),
+      F('flotte seulement si l’huile est en plus petite quantité que l’eau', 'La quantité ne change pas le résultat : l’huile flotte à cause de sa masse volumique plus petite.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à volume égal, l’huile a une masse plus petite que l’eau', 'La masse volumique compare les masses pour un même volume : 0,92 g pour 1 mL d’huile, 1,00 g pour 1 mL d’eau.'),
+      F('le liquide dont la masse totale est la plus grande se place en dessous', 'La masse totale dépend de la quantité versée : on compare les liquides à volume égal, avec la masse volumique.'),
+      F('deux liquides de masses volumiques proches se mélangent', 'Ce n’est pas la masse volumique qui décide si deux liquides se mélangent : l’huile et l’eau restent séparées.'),
+    ] } },
   { id: 'sol-saturation', domaine: 'Solutions et concentration', titre: 'Une solution saturée',
     enonce: 'À 20 °C, on peut dissoudre au maximum 360 g de sel dans 1 L d’eau. On ajoute 400 g de sel dans 1 L d’eau et on agite longtemps.', q: 'Que voit-on ?', options: [
       V('environ 40 g de sel restent solides au fond : la solution est saturée', 'Au-delà de 360 g de sel pour 1 L d’eau, le sel ne se dissout plus : 400 − 360 = 40 g restent sous forme de solide.'),
       F('tout le sel se dissout et la solution contient 400 g de sel pour 1 L d’eau', 'La solubilité limite la quantité de sel qui peut se dissoudre : 360 g pour 1 L d’eau à 20 °C.'),
       F('tout le sel disparaît, mais la solution contient plus de sel que ce qu’on a ajouté', 'Une dissolution ne crée pas de sel : il ne peut y en avoir plus que ce qu’on a ajouté.'),
       F('tout le sel reste au fond : il ne se dissout pas du tout dans l’eau', 'Le sel se dissout bien dans l’eau, jusqu’à une limite (la solubilité) : ici 360 g pour 1 L.'),
-    ] },
-  { id: 'sol-echelle-teintes', domaine: 'Solutions et concentration', titre: 'Échelle de teintes',
-    enonce: 'Deux solutions de permanganate de potassium sont observées dans des tubes identiques : la solution A est violet foncé, la solution B est rose pâle.', q: 'Que peut-on dire de leurs concentrations ?', options: [
-      V('la solution A est plus concentrée que la solution B', 'Plus il y a d’espèce colorée dissoute, plus la solution est foncée : c’est le principe d’une échelle de teintes.'),
-      F('la solution B est plus concentrée que la solution A', 'C’est l’inverse : une couleur pâle correspond à peu d’espèce colorée dissoute.'),
-      F('elles ont la même concentration : la couleur ne dépend que de la nature de l’espèce', 'La nature de l’espèce fixe la teinte, mais son intensité augmente avec la concentration.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('au-delà de 360 g par litre, le sel en excès ne se dissout plus', 'Une solution a une concentration maximale : une fois atteinte, la solution est saturée et le solide ajouté reste solide.'),
+      F('en agitant assez longtemps, tout finit par se dissoudre', 'Agiter accélère la dissolution mais ne change pas la limite : l’excès de sel ne se dissout jamais.'),
+      F('plus on met de sel, plus l’eau est capable d’en dissoudre', 'La limite de 360 g par litre ne dépend pas de la quantité de sel ajoutée : elle ne bouge pas.'),
+    ] } },
+  { id: 'sol-echelle-teintes', domaine: 'Solutions et concentration', titre: 'Diluer une solution colorée',
+    enonce: 'Une solution de permanganate de potassium est violet foncé. On en verse un peu dans un tube, on ajoute de l’eau distillée sans rien d’autre, puis on agite.', q: 'La teinte de la solution diluée est…', options: [
+      V('plus pâle que celle de la solution de départ', 'En ajoutant de l’eau, la même espèce colorée se retrouve dans un plus grand volume : la solution est moins concentrée, donc moins foncée.'),
+      F('identique, puisqu’on n’a pas ajouté de permanganate', 'On n’a pas ajouté d’espèce colorée, mais elle est répartie dans plus de liquide : sa concentration baisse et la teinte aussi.'),
+      F('plus foncée, puisqu’il y a plus de liquide', 'Plus de liquide pour la même quantité d’espèce colorée, c’est moins de couleur par litre : la teinte pâlit.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la même espèce colorée est répartie dans un plus grand volume : concentration plus petite', 'Plus une solution est concentrée en espèce colorée, plus elle est foncée : en diluant, la concentration baisse.'),
+      F('la teinte ne dépend que de l’espèce colorée, pas de sa concentration', 'La nature de l’espèce fixe la couleur, mais l’intensité de la teinte augmente avec la concentration : c’est le principe d’une échelle de teintes.'),
+      F('une solution plus volumineuse a une couleur plus intense', 'Le volume seul ne rend pas la couleur plus intense : c’est la quantité d’espèce colorée par litre qui compte.'),
+    ] } },
   { id: 'cir-serie-intensite', domaine: 'Circuits électriques', titre: 'Deux lampes en série',
     schema: { type: 'circuit', montage: 'serie', mesure1: '0,30 A', mesure2: '0,30 A', apres: { reponse: true } },
     enonce: 'Deux lampes sont montées en série avec une pile. Un ampèremètre placé avant la première lampe indique 0,30 A.', q: 'Un second ampèremètre, placé après la deuxième lampe, indiquera…', options: [

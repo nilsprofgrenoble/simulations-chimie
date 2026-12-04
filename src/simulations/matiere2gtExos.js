@@ -122,50 +122,55 @@ export const MAT2GT_ANA = [
     ] },
 
   // ── Solutions : soluté, solvant, concentration en masse, masse volumique
-  { id: 'mat2gt-ana-solute-solvant', domaine: SOL, titre: 'Le soluté et le solvant d’un sirop',
-    enonce: 'On prépare un sirop : on dissout 50 g de sucre dans 250 mL d’eau. On obtient un liquide sucré homogène.', q: 'Quel est le soluté, quel est le solvant ?', options: [
-      V('soluté : le sucre ; solvant : l’eau', 'Le soluté est ce qui se dissout (le sucre) ; le solvant est le liquide qui le dissout (l’eau). Le sirop est la solution obtenue.'),
-      F('soluté : l’eau ; solvant : le sucre', 'C’est inversé : le sucre est dissous, donc c’est lui le soluté. L’eau qui dissout est le solvant.'),
-      F('soluté : le sirop ; solvant : l’eau', 'Le sirop est le mélange obtenu : c’est la solution. Ce n’est pas le soluté, qui est ce qu’on a dissous.'),
-      F('soluté : le sucre ; solvant : le sirop', 'Le sirop contient déjà le sucre dissous : c’est la solution. Le solvant est l’eau, utilisée avant la dissolution.'),
-    ] },
   { id: 'mat2gt-ana-rho-ou-t', domaine: SOL, titre: 'Masse volumique ou concentration en masse ?',
-    enonce: 'Une solution de sel contient 20 g de sel dissous dans 1,0 L de solution. Sa masse volumique est 1,01 g·mL⁻¹, soit 1 010 g·L⁻¹.', q: 'Quelle grandeur vaut 20 g·L⁻¹ ?', options: [
-      V('la concentration en masse du sel', 'La concentration en masse compare la masse du soluté seul au volume de solution : frac(20 g|1,0 L) = 20 g·L⁻¹.'),
-      F('la masse volumique de la solution', 'La masse volumique compare la masse de toute la solution (eau et sel) à son volume : ici 1 010 g·L⁻¹.'),
-      F('la masse volumique du sel solide', 'Le sel solide n’est pas en cause : 20 g·L⁻¹ concerne le sel dissous dans la solution, pas le solide.'),
-      F('la masse de la solution par litre d’eau', 'La grandeur 20 g·L⁻¹ compte la masse de sel seule, et le volume est celui de la solution, pas celui de l’eau.'),
-    ] },
+    enonce: 'Une solution de sel contient 20 g de sel dans 1,0 L de solution ; sa masse volumique est 1,01 g·mL⁻¹ (soit 1 010 g·L⁻¹). On y dissout 20 g de sel de plus, sans que le volume change vraiment.', q: 'Que deviennent la concentration en masse du sel et la masse volumique de la solution ?', options: [
+      V('la concentration en masse double ; la masse volumique augmente à peine', 'La concentration passe de 20 à 40 g·L⁻¹. La masse volumique passe de 1 010 g·L⁻¹ à environ 1 030 g·L⁻¹ seulement : la solution est surtout faite d’eau.'),
+      F('la concentration en masse et la masse volumique doublent toutes les deux', 'La masse volumique compte la masse de toute la solution, eau comprise (1 010 g pour 1 L) : 20 g de sel de plus l’augmentent de 2 % environ, pas de 100 %.'),
+      F('la masse volumique double ; la concentration en masse augmente à peine', 'C’est l’inverse : la concentration ne compte que le sel (20 g puis 40 g), alors que la masse volumique compte toute la solution.'),
+      F('aucune des deux ne change, puisque le volume est le même', 'Le volume est le même, mais il y a plus de sel : la masse de sel par litre et la masse de la solution par litre augmentent.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la concentration ne compte que le sel dissous ; la masse volumique compte toute la solution', 'Concentration en masse : 20 g puis 40 g de sel par litre. Masse volumique : environ 1 010 g puis 1 030 g de solution par litre, eau comprise.'),
+      F('les deux grandeurs mesurent la même chose, avec des unités différentes', 'Ce sont deux grandeurs différentes : l’une compte la masse de soluté seul, l’autre la masse de la solution entière.'),
+      F('la masse volumique compte la masse de sel, la concentration compte la masse de la solution', 'C’est l’inverse : la concentration en masse compte le sel seul, la masse volumique la solution entière.'),
+    ] } },
   { id: 'mat2gt-ana-fiole', domaine: SOL, titre: 'Quelle verrerie pour une solution précise ?',
-    enonce: 'On veut préparer 100,0 mL d’une solution de sel de concentration connue avec précision. On a dissous le sel dans un peu d’eau et il faut maintenant ajuster le volume final.', q: 'Quelle verrerie choisir pour ajuster le volume ?', options: [
-      V('une fiole jaugée de 100,0 mL', 'La fiole jaugée a un trait de jauge : en complétant jusqu’au trait, on obtient 100,0 mL avec précision.'),
-      F('un bécher gradué de 100 mL', 'Les graduations d’un bécher sont approximatives : on n’obtient pas un volume précis.'),
-      F('une éprouvette graduée de 100 mL', 'L’éprouvette est plus précise qu’un bécher, mais moins qu’une fiole jaugée : elle ne sert pas à préparer une solution précise.'),
-      F('un erlenmeyer avec un trait à 100 mL', 'Le trait d’un erlenmeyer n’est qu’un repère grossier : il ne garantit pas un volume précis.'),
-    ] },
-  { id: 'mat2gt-ana-pipette', domaine: SOL, titre: 'Prélever 10,0 mL pour diluer',
-    enonce: 'Pour réaliser une dilution, on doit prélever exactement 10,0 mL de solution mère.', q: 'Quelle verrerie utiliser pour ce prélèvement ?', options: [
-      V('une pipette jaugée de 10,0 mL', 'La pipette jaugée prélève un volume précis, ici 10,0 mL, jusqu’à son trait de jauge.'),
-      F('un bécher gradué de 50 mL', 'Le bécher ne mesure les volumes qu’approximativement : le prélèvement ne serait pas précis.'),
-      F('une éprouvette graduée de 100 mL', 'Pour 10 mL, une éprouvette de 100 mL est peu précise : les graduations sont trop espacées.'),
-      F('un compte-gouttes', 'Un compte-gouttes ne mesure aucun volume précis : il ne permet pas de prélever 10,0 mL.'),
-    ] },
+    enonce: 'Léa et Tom préparent chacun 100 mL de solution avec 5,0 g de sel. Léa ajuste le volume dans une fiole jaugée de 100,0 mL, jusqu’au trait de jauge. Tom l’ajuste dans un bécher, jusqu’à la graduation « 100 mL ».', q: 'Quelle solution a la concentration en masse connue avec le moins d’incertitude ?', options: [
+      V('celle de Léa : le trait de jauge fixe le volume avec précision', 'La fiole jaugée garantit un volume précis (100,0 mL) quand on complète jusqu’au trait : la concentration est connue avec précision.'),
+      F('celle de Tom : un bécher est plus large, le niveau se voit mieux', 'Dans un récipient large, le niveau varie très peu quand on ajoute du liquide : il est plus difficile à lire, et les graduations d’un bécher sont approximatives.'),
+      F('les deux, puisque la masse de sel et le volume visé sont les mêmes', 'Le volume visé est le même, mais le volume réellement obtenu dans un bécher peut s’écarter de 100 mL de plusieurs mL : la concentration est moins précise.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le trait d’une fiole jaugée donne le volume précisément ; les graduations d’un bécher sont approximatives', 'Une fiole jaugée est faite pour un volume unique, repéré par un trait fin : on ajuste le volume à moins de 1 mL près.'),
+      F('la précision ne dépend que de la masse de sel pesée, pas de la verrerie', 'La concentration est la masse de sel divisée par le volume : si le volume est approximatif, la concentration l’est aussi.'),
+      F('plus un récipient est large, plus le volume est mesuré précisément', 'C’est l’inverse : le niveau d’un récipient étroit varie plus quand on ajoute du liquide, donc il se lit mieux.'),
+    ] } },
 
   // ── Dosage par étalonnage : échelle de teintes et gamme
   { id: 'mat2gt-ana-teintes-encadrer', domaine: SOL, titre: 'Lire une échelle de teintes',
-    enonce: 'Une échelle de teintes de sulfate de cuivre comporte quatre tubes de concentrations en masse 2 g·L⁻¹, 4 g·L⁻¹, 6 g·L⁻¹ et 8 g·L⁻¹. La teinte de la solution à doser est comprise entre celles du tube à 4 g·L⁻¹ et du tube à 6 g·L⁻¹.', q: 'Que peut-on dire de sa concentration en masse ?', options: [
-      V('elle est comprise entre 4 g·L⁻¹ et 6 g·L⁻¹', 'La teinte est entre celles des deux tubes : on encadre la concentration, sans pouvoir donner de valeur plus précise.'),
-      F('elle vaut exactement 5 g·L⁻¹', 'On ne peut pas affirmer 5 g·L⁻¹ : la teinte est seulement intermédiaire. L’échelle donne un encadrement.'),
-      F('elle est comprise entre 6 g·L⁻¹ et 8 g·L⁻¹', 'Une teinte entre celle du tube à 4 et celle du tube à 6 correspond à une concentration entre 4 et 6 g·L⁻¹.'),
-      F('elle vaut 10 g·L⁻¹ : 4 + 6', 'On n’additionne pas les concentrations des tubes : la concentration est comprise entre elles.'),
-    ] },
+    enonce: 'Une échelle de teintes de sulfate de cuivre comporte quatre tubes de concentrations en masse 2 g·L⁻¹, 4 g·L⁻¹, 6 g·L⁻¹ et 8 g·L⁻¹. La solution à doser est plus foncée que le tube à 4 g·L⁻¹ et moins foncée que le tube à 6 g·L⁻¹.', q: 'Dans quel intervalle se trouve sa concentration en masse ?', options: [
+      V('entre 4 g·L⁻¹ et 6 g·L⁻¹', 'La teinte est entre celles des deux tubes : on encadre la concentration, sans pouvoir donner de valeur plus précise.'),
+      F('elle vaut exactement 5 g·L⁻¹', 'On ne peut pas affirmer 5 g·L⁻¹ : la teinte est seulement intermédiaire. L’échelle donne un encadrement.'),
+      F('entre 6 g·L⁻¹ et 8 g·L⁻¹', 'Une teinte entre celle du tube à 4 et celle du tube à 6 correspond à une concentration entre 4 et 6 g·L⁻¹.'),
+      F('elle vaut 10 g·L⁻¹ : 4 + 6', 'On n’additionne pas les concentrations des tubes : la concentration est comprise entre elles.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('une teinte intermédiaire correspond à une concentration intermédiaire', 'Plus la concentration est grande, plus la teinte est foncée : entre deux teintes, il y a une concentration entre les deux.'),
+      F('la teinte est exactement au milieu, donc la concentration est la moyenne des deux tubes', 'On ne sait pas si la teinte est exactement au milieu : à l’œil, on peut seulement encadrer la concentration.'),
+      F('la concentration de la solution est la somme de celles des deux tubes voisins', 'On n’additionne pas des concentrations de tubes séparés : chaque tube est une solution à part.'),
+    ] } },
   { id: 'mat2gt-ana-etalonnage-rho', domaine: SOL, titre: 'Étalonner avec la masse volumique',
-    enonce: 'On mesure la masse volumique de solutions de sirop de concentration connue : 1,02 g·mL⁻¹ pour 50 g·L⁻¹ et 1,04 g·mL⁻¹ pour 100 g·L⁻¹ (valeurs arrondies). On admet que la masse volumique augmente régulièrement avec la concentration. Une solution inconnue a pour masse volumique 1,03 g·mL⁻¹.', q: 'Quelle est sa concentration en masse, environ ?', options: [
-      V('environ 75 g·L⁻¹ : au milieu des deux étalons', '1,03 est au milieu de 1,02 et 1,04 : la concentration est au milieu de 50 et 100 g·L⁻¹, soit 75 g·L⁻¹.'),
-      F('environ 150 g·L⁻¹ : on additionne 50 et 100', 'On n’additionne pas les concentrations des étalons : la solution est entre les deux, donc entre 50 et 100 g·L⁻¹.'),
-      F('environ 1,03 g·L⁻¹ : on recopie la masse volumique', 'La masse volumique et la concentration en masse sont deux grandeurs différentes : on lit la concentration grâce aux étalons.'),
-      F('environ 30 g·L⁻¹ : on retient seulement 0,03', 'La masse volumique de l’eau vaut déjà 1,00 g·mL⁻¹ ; il faut comparer 1,03 aux masses volumiques des étalons.'),
-    ] },
+    enonce: 'On mesure la masse volumique de solutions de sirop de concentration connue : 1,02 g·mL⁻¹ pour 50 g·L⁻¹ et 1,04 g·mL⁻¹ pour 100 g·L⁻¹ (valeurs arrondies). On admet que la masse volumique augmente régulièrement avec la concentration. Une solution inconnue a pour masse volumique 1,03 g·mL⁻¹.', q: 'Quelle est sa concentration en masse, environ ?', options: [
+      V('environ 75 g·L⁻¹ : au milieu des deux étalons', '1,03 est au milieu de 1,02 et 1,04 : la concentration est au milieu de 50 et 100 g·L⁻¹, soit 75 g·L⁻¹.'),
+      F('environ 150 g·L⁻¹ : on additionne 50 et 100', 'On n’additionne pas les concentrations des étalons : la solution est entre les deux, donc entre 50 et 100 g·L⁻¹.'),
+      F('environ 1,03 g·L⁻¹ : on recopie la masse volumique', 'La masse volumique et la concentration en masse sont deux grandeurs différentes : on lit la concentration grâce aux étalons.'),
+      F('environ 30 g·L⁻¹ : on retient seulement l’écart 0,03 avec l’eau', 'L’écart de masse volumique avec l’eau (1,03 − 1,00 = 0,03 g·mL⁻¹) n’est pas la concentration : les étalons montrent que 50 g·L⁻¹ ne donnent que 0,02 g·mL⁻¹ d’écart.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('1,03 est au milieu de 1,02 et 1,04 : la concentration est au milieu de 50 et 100 g·L⁻¹', 'On admet que la masse volumique varie régulièrement : à mi-chemin sur la masse volumique, on est à mi-chemin sur la concentration.'),
+      F('les concentrations des deux étalons s’additionnent pour donner celle de la solution inconnue', 'Les étalons sont des solutions séparées : on ne les mélange pas, on s’en sert comme repères.'),
+      F('la masse volumique de la solution est égale à sa concentration en masse', 'Ce sont deux grandeurs différentes, avec des valeurs différentes : on passe de l’une à l’autre grâce à la courbe d’étalonnage.'),
+    ] } },
 
   // ── Transformation chimique : équations
   { id: 'mat2gt-ana-ajuster-mg', domaine: EQ, titre: 'Ajuster la combustion du magnésium',
@@ -353,14 +358,19 @@ export const MAT2GT_VAL = [
       F('il a oublié de retirer la masse du dioxygène', 'Le dioxygène fait partie de l’air : la masse mesurée concerne l’air entier, avec tous ses gaz.'),
     ] }),
   P({ id: 'mat2gt-val-teinte-hors', domaine: SOL, niveau: 2, titre: 'Plus foncé que la teinte la plus foncée', plausible: false,
-    enonce: 'Une élève compare sa solution à une échelle de teintes dont le tube le plus foncé est à 8 g·L⁻¹. Sa solution est encore plus foncée que ce tube. Elle écrit : « la concentration en masse est de 8 g·L⁻¹ ».',
-    reperes: [['Échelle de teintes', 'tubes de concentrations connues, de la plus claire à la plus foncée'], ['Plus foncé', 'plus concentré en espèce colorée'], ['Limite', 'on ne lit pas en dehors de l’échelle']],
-    ver: 'Sa solution est plus foncée que le tube à 8 g·L⁻¹ : elle est plus concentrée que 8 g·L⁻¹. L’échelle ne permet pas de conclure : il faut diluer la solution, puis comparer à nouveau.',
-    q2: 'Que doit-elle écrire ou faire ?',
+    enonce: 'Une élève compare sa solution à une échelle de teintes dont le tube le plus foncé est à 8 g·L⁻¹. Sa solution est encore plus foncée que ce tube. Elle écrit : « la concentration en masse est de 8 g·L⁻¹ ».',
+    reperes: [['Échelle de teintes', 'tubes de concentrations connues, de la plus claire à la plus foncée'], ['Sirop dans un verre d’eau', 'plus on met de sirop, plus la boisson est colorée']],
+    estimation: { q: 'Sa solution est plus foncée que le tube à 8 g·L⁻¹. Sa concentration en masse est donc…', aide: 'Pense au sirop : plus il y en a dans le verre, plus la couleur est intense.', conclusion: 'La concentration dépasse 8 g·L⁻¹ : la valeur « 8 g·L⁻¹ » annoncée n’est pas plausible.', options: [
+      V('supérieure à 8 g·L⁻¹', 'Plus de couleur veut dire plus d’espèce colorée par litre : la concentration dépasse celle du tube le plus foncé.'),
+      F('égale à 8 g·L⁻¹', 'Elle serait de la même teinte que le tube à 8 g·L⁻¹ : or sa solution est plus foncée.'),
+      F('inférieure à 8 g·L⁻¹', 'C’est l’inverse : une solution plus foncée est plus concentrée, pas moins.'),
+    ] },
+    ver: 'Sa solution est plus foncée que le tube à 8 g·L⁻¹ : elle est plus concentrée que 8 g·L⁻¹. L’échelle ne permet pas de conclure : il faut diluer la solution, puis comparer à nouveau.',
+    q2: 'Quelle erreur a-t-elle faite ?',
     options: [
-      V('sa concentration dépasse 8 g·L⁻¹ : diluer puis comparer', 'Plus foncée veut dire plus concentrée : au-delà de l’échelle, on dilue la solution pour la ramener dans l’échelle.'),
-      F('une solution plus foncée est forcément moins concentrée', 'C’est l’inverse : une teinte plus foncée correspond à plus d’espèce colorée dissoute.'),
-      F('l’échelle de teintes ne s’utilise que pour des gaz', 'Une échelle de teintes sert à doser une espèce colorée en solution. Ce n’est pas le problème ici.'),
+      V('elle a gardé la valeur du dernier tube alors qu’elle est hors échelle', 'Au-delà du tube le plus foncé, l’échelle ne dit plus rien : il faut diluer la solution pour la ramener dans l’échelle.'),
+      F('elle a cru qu’une solution plus foncée est forcément moins concentrée', 'Ce n’est pas ce qu’elle a écrit : elle a gardé la valeur du tube le plus foncé, alors que sa solution est plus concentrée que lui.'),
+      F('elle a utilisé une échelle de teintes faite pour doser des gaz', 'Une échelle de teintes sert à doser une espèce colorée en solution : ce n’est pas le problème ici.'),
     ] }),
 
   P({ id: 'mat2gt-val-exo-sens', domaine: EQ, niveau: 1, titre: 'Une température qui monte', plausible: false,

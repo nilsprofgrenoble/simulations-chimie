@@ -3353,17 +3353,18 @@ export const ENONCES = [
   {
     id: 'rho2', domaine: 'Solutions et concentration', titre: 'La masse volumique d’un liquide', noms: ['Masse volumique du liquide', 'Masse d’un volume de liquide'],
     gen: () => { const liq = tire([['de l’huile', 0.92], ['de l’éthanol', 0.79], ['du glycérol', 1.26], ['du sirop', 1.30]]); const V = tire([20, 25, 40, 50]), mv = tire([45, 52, 60]);
-      return { nom: liq[0], rho: liq[1], V, mv, mt: Math.round((mv + liq[1] * V) * 10) / 10, T: tire([18, 20, 22]), VL: tire([0.25, 0.5, 1.5, 2]) }; },
+      return { nom: liq[0], rho: liq[1], V, mv, mt: Math.round((mv + liq[1] * V) * 10) / 10, T: tire([18, 20, 22]), VL: tire([0.25, 0.5, 1.5, 2]), cap: tire([100, 250]), capF: tire([2.5, 3]) }; },
     build: (p, q) => {
       const tokens = { T: tok(`${p.T} °C`, 'Température du laboratoire', p.T, '°C') };
       if (q === 0) {
         tokens.mv = tok(`${nb(p.mv, 1)} g`, 'Masse de l’éprouvette vide', p.mv, 'g');
         tokens.mt = tok(`${nb(p.mt, 1)} g`, 'Masse de l’éprouvette contenant le liquide', p.mt, 'g');
         tokens.V = tok(`${p.V} mL`, 'Volume de liquide dans l’éprouvette', p.V, 'mL');
-        return { tokens, derivees: [{ id: 'm', nom: 'Masse m du liquide seul', expr: 'm = masse avec le liquide − masse de l’éprouvette vide', val: Math.round((p.mt - p.mv) * 10) / 10, u: 'g' }],
-          texte: ['Pour déterminer la masse volumique d’un liquide, on pèse une éprouvette graduée vide : ', T('mv'), '. On y verse du liquide jusqu’à lire ', T('V'), ', et on pèse l’ensemble : ', T('mt'), '. La température du laboratoire est de ', T('T'), '. Quelle est la masse volumique de ce liquide (en g·mL⁻¹) ?'],
+        tokens.cap = tok(`${p.cap} mL`, 'Capacité de l’éprouvette', p.cap, 'mL');
+        return { tokens, derivees: [],
+          texte: ['Pour déterminer la masse volumique d’un liquide, on pèse une éprouvette graduée de ', T('cap'), ', vide : ', T('mv'), '. On y verse du liquide jusqu’à lire ', T('V'), ', et on pèse l’ensemble : ', T('mt'), '. La température du laboratoire est de ', T('T'), '. Quelle est la masse volumique de ce liquide (en g·mL⁻¹) ?'],
           utiles: ['mv', 'mt', 'V'],
-          raisons: { T: 'On mesure directement m et V : la température ne figure pas dans la formule ρ = m / V. Elle précise seulement à quelle température la valeur de ρ est valable (un volume varie un peu avec la température).' },
+          raisons: { T: 'On mesure directement la masse et le volume : la température ne sert pas au calcul. Elle précise seulement à quelle température la valeur est valable (un volume varie un peu avec la température).', cap: 'La capacité de l’éprouvette est le volume maximal qu’elle peut contenir : ce n’est pas le volume de liquide versé, qu’on lit sur la graduation.' },
           cherche: { bonne: 'La masse volumique ρ du liquide (en g·mL⁻¹)', faux: ['La masse m du liquide seul (en g)', 'Le poids du liquide (en N)', 'La quantité de matière de liquide (en mol)'] },
           manque: null, solution: { txt: 'ρ = m / V, avec m = m_avec liquide − m_éprouvette', val: (p.mt - p.mv) / p.V, u: 'g·mL⁻¹' } };
       }
@@ -3371,10 +3372,11 @@ export const ENONCES = [
       tokens.rho = tok(`${nb(p.rho, 2)} g·mL⁻¹`, 'Masse volumique du liquide', p.rho, 'g·mL⁻¹');
       tokens.VL = tok(`${nb(p.VL, 2)} L`, 'Volume de liquide à peser', p.VL * 1000, 'mL');
       tokens.mv = tok(`${nb(p.mv, 1)} g`, 'Masse du flacon vide', p.mv, 'g');
+      tokens.capF = tok(`${nb(p.capF, 1)} L`, 'Capacité du flacon', p.capF, 'L');
       return { tokens, derivees: [],
-        texte: ['La masse volumique ' + p.nom + ' vaut ', T('rho'), '. Un technicien en verse ', T('VL'), ' dans un flacon vide de masse ', T('mv'), '. Quelle est la masse de liquide versé (en g) ?'],
+        texte: ['La masse volumique ' + p.nom + ' vaut ', T('rho'), '. Un technicien en verse ', T('VL'), ' dans un flacon vide de masse ', T('mv'), ' et de capacité ', T('capF'), '. Quelle est la masse de liquide versé (en g) ?'],
         utiles: ['rho', 'VL'],
-        raisons: { mv: 'La masse du flacon vide ne compte pas : on demande la masse du liquide seul.' },
+        raisons: { mv: 'La masse du flacon vide ne compte pas : on demande la masse du liquide seul.', capF: 'La capacité du flacon est le volume maximal qu’il peut contenir : ce n’est pas le volume de liquide versé.' },
         cherche: { bonne: 'La masse m de liquide versé (en g)', faux: ['La masse totale flacon + liquide (en g)', 'Le poids du liquide (en N)', 'La quantité de matière de liquide (en mol)'] },
         manque: null, solution: { txt: 'm = ρ × V (avec V converti en mL)', val: p.rho * p.VL * 1000, u: 'g' } };
     },
@@ -6049,4 +6051,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration']);
