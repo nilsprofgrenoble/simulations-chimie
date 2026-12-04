@@ -6055,3 +6055,5 @@ Object.assign(SYMBOLES, {
 
 ['Œil et loupe', 'Microscope', 'Lunette astronomique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Transport des fluides', 'Régulation', 'Contrôle des systèmes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Rayonnement d’un corps', 'Grandeurs photométriques', 'Sources d’éclairage', 'Spectre électromagnétique et rayonnement'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

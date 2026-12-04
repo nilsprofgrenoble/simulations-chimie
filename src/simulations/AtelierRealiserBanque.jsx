@@ -3133,7 +3133,7 @@ function genTuyLongueur() {
 
 function genRayWien() {
   const theta = tire([127, 177, 227, 277, 327, 377, 427, 527, 627, 727, 827, 927, 1127, 1227, 1527, 1727, 2027, 2327]), Tk = theta + 273, lam = 2.898e-3 / Tk * 1e6, g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
-  const intro = `Un corps chaud est porté à la température θ = ${theta}${NB}°C. Constante de la loi de Wien : B = 2,898×10⁻³${NB}m·K.`;
+  const intro = `Dans une forge, une pièce de métal est portée à la température θ = ${theta}${NB}°C. Constante de la loi de Wien : B = 2,898×10⁻³${NB}m·K.`;
   const q1 = { id: 'w0', type: 'num', q: <>Quelle est sa <b>température T en kelvins</b> ?</>, unite: 'K', vrai: Tk, tolRel: 0.006, csMin: 2,
     aide: 'T (K) = θ (°C) + 273.',
     pieges: [[theta, 'Vous avez gardé la température en degrés Celsius : la loi de Wien demande des kelvins.'], ...(theta > 273 ? [[theta - 273, 'Vous avez retiré 273 au lieu de l’ajouter : pour passer des °C aux K, on ajoute 273.']] : [])],
@@ -3152,7 +3152,7 @@ function genRayWien() {
 function genRayStefan() {
   const Tk = tire([500, 600, 800, 1000, 1200]), S = tire([0.1, 0.2, 0.5, 1.5, 2]), eps = tire([0.6, 0.8, 0.9]), sg = 5.67e-8;
   const M0 = eps * sg * Math.pow(Tk, 4), P = M0 * S, g0 = x => FM.nbf(x, 0), g2 = x => FM.nbf(x, 2);
-  const intro = `Une plaque de surface S = ${g2(S)}${NB}m² et d’émissivité ε = ${g2(eps)} est portée à la température T = ${Tk}${NB}K. Constante de Stefan : σ = 5,67×10⁻⁸${NB}W·m⁻²·K⁻⁴.`;
+  const intro = `Dans un four industriel, une plaque de surface S = ${g2(S)}${NB}m² et d’émissivité ε = ${g2(eps)} est portée à la température T = ${Tk}${NB}K. Constante de Stefan : σ = 5,67×10⁻⁸${NB}W·m⁻²·K⁻⁴.`;
   const q1 = { id: 's0', type: 'num', q: <>Quelle <b>puissance</b> rayonne-t-elle <b>par mètre carré</b> de surface (ε σ T⁴), en W/m² ?</>, unite: 'W/m²', vrai: M0, tolRel: 0.03, csMin: 2,
     aide: 'ε σ T⁴, avec T en kelvins ; T⁴ = T × T × T × T.',
     pieges: [[M0 * S, 'Vous avez multiplié par la surface : on demande la puissance par mètre carré.'], [M0 / eps, 'Vous avez oublié l’émissivité ε.'], [eps * sg * Tk * Tk, 'Vous avez utilisé T² au lieu de T⁴.']],
@@ -3171,7 +3171,7 @@ function genRayStefan() {
 function genPhmFlux() {
   const [lam, v] = tire([[450, 0.038], [500, 0.32], [520, 0.71], [580, 0.87], [600, 0.63], [650, 0.11]]), phi = tire([0.5, 1, 2, 3, 5]), S = tire([0.2, 0.5, 0.8, 1.5, 2]), K = 683;
   const phlum = phi * K * v, E = phlum / S, g0 = x => FM.nbf(x, 0), g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2), gv = x => FM.nbf(x, x < 0.1 ? 3 : 2);
-  const intro = `Une lampe monochromatique de longueur d’onde ${lam}${NB}nm envoie un flux énergétique φén = ${g1(phi)}${NB}W sur une surface perpendiculaire de S = ${g2(S)}${NB}m². En vision de jour, K = 683${NB}lm/W et l’efficacité lumineuse relative à cette longueur d’onde est V(λ) = ${gv(v)}.`;
+  const intro = `Dans un laboratoire d’optique, une lampe monochromatique de longueur d’onde ${lam}${NB}nm envoie un flux énergétique φén = ${g1(phi)}${NB}W sur une surface perpendiculaire de S = ${g2(S)}${NB}m². En vision de jour, K = 683${NB}lm/W et l’efficacité lumineuse relative à cette longueur d’onde est V(λ) = ${gv(v)}.`;
   const q1 = { id: 'f0', type: 'num', q: <>Quel est le <b>flux lumineux</b> φlum de la lampe, en lm ?</>, unite: 'lm', vrai: phlum, tolRel: 0.03, csMin: 2,
     aide: 'φlum = φén × K × V(λ).',
     pieges: [[phi * K, 'Vous avez oublié V(λ) : φlum = φén × K × V(λ).'], [phi * v, 'Vous avez oublié K = 683 lm/W : sans lui, on ne passe pas des watts aux lumens.'], [phi * 1700 * v, 'K = 1 700 lm/W vaut pour la vision de nuit : ici, on est de jour (683 lm/W).']],
@@ -3190,7 +3190,7 @@ function genPhmFlux() {
 function genPhmEclairement() {
   const [lam, v] = tire([[450, 0.038], [500, 0.32], [520, 0.71], [580, 0.87], [600, 0.63], [650, 0.11]]), phi = tire([1, 2, 4, 6]), S = tire([0.25, 0.4, 0.8, 1.6]), K = 683;
   const Een = phi / S, Elum = Een * K * v, eff = K * v, g0 = x => FM.nbf(x, 0), g2 = x => FM.nbf(x, 2), gv = x => FM.nbf(x, x < 0.1 ? 3 : 2);
-  const intro = `Une lampe monochromatique de longueur d’onde ${lam}${NB}nm envoie un flux énergétique φén = ${FM.nbf(phi, 1)}${NB}W sur une surface perpendiculaire de S = ${g2(S)}${NB}m². En vision de jour, K = 683${NB}lm/W et V(λ) = ${gv(v)} à cette longueur d’onde.`;
+  const intro = `Dans un laboratoire d’optique, une lampe monochromatique de longueur d’onde ${lam}${NB}nm envoie un flux énergétique φén = ${FM.nbf(phi, 1)}${NB}W sur une surface perpendiculaire de S = ${g2(S)}${NB}m². En vision de jour, K = 683${NB}lm/W et V(λ) = ${gv(v)} à cette longueur d’onde.`;
   const q1 = { id: 'e0', type: 'num', q: <>Quel est l’<b>éclairement énergétique</b> Eén de la surface, en W/m² ?</>, unite: 'W/m²', vrai: Een, tolRel: 0.03, csMin: 2,
     aide: 'Eén = frac(φén|S).',
     pieges: [[phi * S, 'Vous avez multiplié le flux par la surface : l’éclairement est le flux divisé par la surface.'], [S / phi, 'Vous avez inversé le rapport : c’est φén divisé par S.']],
@@ -3211,7 +3211,7 @@ function genEclEta() {
   do { [phi, Pw] = tire([[810, 9.5], [470, 40], [1050, 15], [250, 5], [1520, 20], [330, 25], [600, 8], [1800, 24]]); h = tire([100, 250, 500, 1000]); phi2 = tire([400, 700, 900, 1300, 2000].filter(x => x !== phi)); eta = phi / Pw; P2 = phi2 / eta; E = Pw * h / 1000; }
   while ([[eta, P2], [eta, E], [P2, E]].some(([u, v]) => Math.abs(u / v - 1) < 0.06));
   const g0 = x => FM.nbf(x, 0), g1 = x => FM.nbf(x, 1), gp = x => FM.nbf(x, x % 1 ? 1 : 0);
-  const intro = `La documentation d’une lampe indique : flux lumineux ${phi}${NB}lm, puissance électrique ${gp(Pw)}${NB}W.`;
+  const intro = `Un technicien compare des lampes. La documentation de l’une d’elles indique : flux lumineux ${phi}${NB}lm, puissance électrique ${gp(Pw)}${NB}W.`;
   const q1 = { id: 'a0', type: 'num', q: <>Quelle est son <b>efficacité lumineuse</b> ηlum, en lm/W ?</>, unite: 'lm/W', vrai: eta, tolRel: 0.03, csMin: 2,
     aide: 'ηlum = frac(φlum|Pélec).',
     pieges: [[Pw / phi, 'Vous avez inversé le rapport : c’est le flux lumineux divisé par la puissance électrique.'], [phi * Pw, 'Vous avez multiplié le flux par la puissance : il faut les diviser.']],
@@ -3230,7 +3230,7 @@ function genEclEta() {
 function genEclComparer() {
   const [eA, eB] = tire([[12, 100], [20, 100], [12, 60], [20, 80], [60, 100]]), phi = tire([600, 1000, 1200, 1500]), h = tire([200, 500, 1000, 2000]);
   const PA = phi / eA, PB = phi / eB, dE = (PA - PB) * h / 1000, g1 = x => FM.nbf(x, 1), g0 = x => FM.nbf(x, 0);
-  const intro = `Deux lampes produisent le même flux lumineux, ${phi}${NB}lm. La lampe A a une efficacité lumineuse de ${eA}${NB}lm/W, la lampe B de ${eB}${NB}lm/W. Elles restent allumées ${h}${NB}h.`;
+  const intro = `Un service technique hésite entre deux lampes qui produisent le même flux lumineux, ${phi}${NB}lm. La lampe A a une efficacité lumineuse de ${eA}${NB}lm/W, la lampe B de ${eB}${NB}lm/W. Elles restent allumées ${h}${NB}h.`;
   const q1 = { id: 'c0', type: 'num', q: <>Quelle <b>puissance électrique</b> consomme la lampe A, en W ?</>, unite: 'W', vrai: PA, tolRel: 0.03, csMin: 2,
     aide: 'Pélec = frac(φlum|ηlum).',
     pieges: [[phi * eA, 'Vous avez multiplié le flux par l’efficacité : il faut diviser.'], [PB, 'Vous avez calculé la puissance de la lampe B : on demande celle de la lampe A.']],
@@ -3250,7 +3250,7 @@ function genOemPhoton() {
   const lam = tire([20, 30, 50, 70, 90, 150, 200, 300, 400, 450, 600, 800, 900, 1200, 1500, 2000]);
   const f = 3.00e8 / (lam * 1e-9) / 1e12, EJ = 6.63e-34 * 3.00e8 / (lam * 1e-9), E = EJ / 1.60e-19, ion = E >= 10;
   const g = x => FM.nbf(x, x >= 100 ? 0 : x >= 10 ? 1 : 2), gf = x => FM.nbf(x, x >= 100 ? 0 : 1);
-  const intro = `Un rayonnement a une longueur d’onde dans le vide λ = ${lam}${NB}nm. Données : c = 3,00×10⁸${NB}m/s ; h = 6,63×10⁻³⁴${NB}J·s ; 1${NB}eV = 1,60×10⁻¹⁹${NB}J ; seuil d’ionisation de la matière : environ 10${NB}eV.`;
+  const intro = `Un détecteur reçoit un rayonnement de longueur d’onde dans le vide λ = ${lam}${NB}nm. Données : c = 3,00×10⁸${NB}m/s ; h = 6,63×10⁻³⁴${NB}J·s ; 1${NB}eV = 1,60×10⁻¹⁹${NB}J ; seuil d’ionisation de la matière : environ 10${NB}eV.`;
   const q1 = { id: 'o0', type: 'num', q: <>Quelle est la <b>fréquence</b> de ce rayonnement, en THz ?</>, unite: 'THz', vrai: f, tolRel: 0.03, csMin: 2,
     aide: 'f = frac(c|λ), avec λ en mètres.',
     pieges: [[f * 1e12, 'Vous avez gardé le résultat en Hz : il est demandé en THz (1 THz = 10¹² Hz).'], [3.00e8 * lam * 1e-9 / 1e12, 'Vous avez multiplié c par λ : la fréquence est c divisée par λ.']],
@@ -3269,7 +3269,7 @@ function genOemPhoton() {
 function genOemIndice() {
   const [nom, n] = tire([['de l’eau', 1.33], ['du verre', 1.5], ['du saphir', 1.77], ['du diamant', 2.42]]), l0 = tire([450, 500, 600, 650, 700]);
   const v = 3.00 / n, lm = l0 / n, f = 3.00e5 / l0, g2 = x => FM.nbf(x, 2), g0 = x => FM.nbf(x, 0);
-  const intro = `Une lumière de longueur d’onde λ0 = ${l0}${NB}nm dans le vide traverse un morceau ${nom}, milieu transparent d’indice n = ${FM.nbf(n, 2)}. Donnée : c = 3,00×10⁸${NB}m/s.`;
+  const intro = `Un opticien fait traverser une lumière de longueur d’onde λ0 = ${l0}${NB}nm dans le vide par un morceau ${nom}, milieu transparent d’indice n = ${FM.nbf(n, 2)}. Donnée : c = 3,00×10⁸${NB}m/s.`;
   const q1 = { id: 'n0', type: 'num', q: <>Quelle est la <b>célérité</b> de la lumière dans ce milieu, en 10⁸ m/s ?</>, unite: '×10⁸ m/s', vrai: v, tolRel: 0.03, csMin: 2,
     aide: 'n = frac(c|v), donc v = frac(c|n).',
     pieges: [[3.00 * n, 'Vous avez multiplié c par n : la célérité dans le milieu est c divisée par n.']],
