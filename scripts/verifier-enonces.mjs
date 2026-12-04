@@ -1,7 +1,7 @@
 // Cohérence des énoncés de l'atelier « Extraire les données » : node scripts/verifier-enonces.mjs
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
-const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
+const vite = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' })
 try {
   const { ENONCES, nouvelEnonce } = await vite.ssrLoadModule('/src/simulations/AtelierDonneesBanque.js')
   const { CHAPITRES } = await vite.ssrLoadModule('/src/chapitres.js')

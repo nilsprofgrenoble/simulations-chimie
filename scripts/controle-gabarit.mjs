@@ -24,7 +24,7 @@ const decoupe = l => { const c = []; let cur = '', q = false; for (let i = 0; i 
 const lignes = []; { let tampon = ''; for (const l of csv.slice(1)) { tampon = tampon ? `${tampon}\n${l}` : l; if ((tampon.match(/"/g) || []).length % 2 === 0) { lignes.push(tampon); tampon = '' } } }
 for (const l of lignes) { const c = decoupe(l); if (c[iCode]) meta[c[iCode]] = { niveau: c[iNiv], chapitre: c[iCh] } }
 
-const vite = await createServer({ root: new URL('..', import.meta.url).pathname, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
+const vite = await createServer({ root: new URL('..', import.meta.url).pathname, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' })
 const defauts = []            // { code, niveau, defaut, grave }
 const effectifs = {}          // « TYPE niveau » → nombre d'exercices examinés
 const verdicts = {}           // « niveau » → { pas, plausible } pour les VAL
