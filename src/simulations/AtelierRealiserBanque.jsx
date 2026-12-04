@@ -1084,7 +1084,7 @@ function genGeoPolarite() {
     pieges: [[nat, 'Vous avez compté les atomes de la molécule : on demande le nombre de liaisons polarisées.'], [ntot, 'Vous avez compté toutes les liaisons : celles dont Δχ ≤ 0,4 ne sont pas polarisées.']],
     expl: f === 'CH₃Cl' ? <>Δχ(C–H) = 0,3 ≤ 0,4 : non polarisée ; Δχ(C–Cl) = 0,5 &gt; 0,4 : polarisée. Il y a donc <b>1 liaison polarisée</b>.</> : <>Δχ({x}–{y}) = {nb(Math.round(Math.abs(CHI[x] - CHI[y]) * 10) / 10, 2)} &gt; 0,4 : chacune des {nl} liaisons est polarisée, soit <b>{nl} liaisons polarisées</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([z]) => isFinite(z) && Math.abs(z - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Géométrie, électronégativité et polarité : écart Δχ d’une liaison, doublets autour d’un atome, angle idéal et nombre de liaisons polarisées.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour prévoir la forme et la polarité d’une molécule, on calcule d’abord l’écart d’électronégativité de ses liaisons, puis on compte les doublets autour de l’atome central pour en déduire l’angle idéal et le nombre de liaisons polarisées.', questions: [q1, q2, q3, q4],
     retenir: ['Δχ = |χ(A) − χ(B)|, sans unité ; par convention de cours, liaison non polarisée si Δχ ≤ 0,4.', 'Nombre de doublets autour de l’atome central = atomes liés + doublets non liants ; 2 : 180°, 3 : 120°, 4 : 109,5°.', 'Des liaisons polarisées ne suffisent pas à rendre une molécule polaire : la géométrie décide si les effets se compensent.'] };
 }
 
@@ -1119,7 +1119,7 @@ function genLewis1G() {
     pieges: [[-c4, 'Le signe est inversé : si l’atome possède moins d’électrons que seul, la charge est positive ; s’il en possède plus, elle est négative.'], [v4 - (2 * b4 + 2 * l4), 'Chaque liaison ne compte que pour 1 électron appartenant à l’atome (le doublet est partagé) : électrons possédés = liaisons + 2 × doublets non liants.'], [v4 - 2 * l4, 'Il faut aussi compter les liaisons : chacune apporte 1 électron à l’atome.']],
     expl: <>Électrons de valence de {a4} seul : {v4} ; électrons possédés dans l’entité : {b4} + 2 × {l4} = {b4 + 2 * l4} ; charge = {v4} − {b4 + 2 * l4} = <b>{c4 > 0 ? '+' : c4 < 0 ? '−' : ''}{Math.abs(c4)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Schéma de Lewis : nombre total d’électrons de valence, nombre de doublets, doublets non liants et charge portée par un atome.', questions: [q1, q2, q3, q4],
+  return { intro: 'Avant de dessiner le schéma de Lewis d’une entité, on compte ses électrons de valence et ses doublets, puis on en déduit les doublets non liants et la charge portée par un atome.', questions: [q1, q2, q3, q4],
     retenir: ['n_T = somme des électrons de valence des atomes seuls − charge de l’entité ; n_D = frac(n_T|2).', 'Doublets non liants = n_D − doublets liants (une liaison double compte pour 2, une triple pour 3).', 'Charge d’un atome = électrons de valence seul − (liaisons + 2 × doublets non liants).'] };
 }
 
@@ -1529,7 +1529,7 @@ function genDissolutionIonique1G() {
     pieges: [[c5 * V5, 'C’est la quantité de soluté apporté : il faut multiplier par le coefficient de ' + I5.s + ' dans l’équation.'], [n5 / 1000, 'Le résultat est demandé en mmol : mol/L × mL = mmol, sans conversion.'], [I5.nu * c5 / (V5 / 1000), 'On multiplie la concentration par le volume, on ne divise pas : n = [ion] × V.']],
     expl: <>[{I5.s}] = {I5.nu} × {nb(c5, 3)} = {nb(I5.nu * c5, 3)}{NB}mol/L ; n = [{I5.s}] × V = {nb(I5.nu * c5, 3)} × {nb(V5, 3)} = <b>{avecU(n5, 'mmol', 3)}</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Dissolution d’un solide ionique : équation de dissolution, concentration en soluté apporté et concentration effective de chaque ion, masse à peser et quantité d’ions dans un prélèvement.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'On dissout un solide ionique dans l’eau pour préparer une solution, et on écrit l’équation de dissolution, puis on calcule la concentration en soluté apporté et celle de chaque ion, la masse à peser et la quantité d’ions dans un prélèvement.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Équation : solide (s) → ions (aq), charge conservée, l’eau ne s’écrit pas ; un ion polyatomique reste groupé.', 'Concentration effective : [ion] = coefficient × c, avec c = frac(n|V) et n = frac(m|M) (V en litres).', 'Pour la masse à peser : c = frac([ion]|coefficient), puis m = c × V × M.'] };
 }
 
@@ -1586,7 +1586,7 @@ function genCombustion1G() {
     pieges: [[-Er, 'C’est l’énergie par mole : divisez par la masse molaire pour obtenir l’énergie par gramme.'], [-Er * M, 'On divise par la masse molaire, on ne multiplie pas.'], [CM.pouvoirCalorifique(c) * 1000, 'Facteur 1000 : 1 kJ/g = 1 MJ/kg, il n’y a pas de conversion à faire.']],
     expl: <>PC = <Frac haut={<>|E<sub>r</sub>|</>} bas={<>M</>} /> = <Frac haut={<>{ent(Er)}</>} bas={<>{nb(M, 3)}</>} /> = {nb(CM.pouvoirCalorifique(c), 3)}{NB}kJ/g, soit <b>{avecU(CM.pouvoirCalorifique(c), 'MJ/kg', 3)}</b>.</> };
   [q1, q2, q3, q4, q5, q6].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Combustions : équation équilibrée, énergie de rupture et de formation des liaisons, énergie molaire de réaction estimée, écart avec la référence, énergie libérée et pouvoir calorifique.', questions: [q0, q1, q2, q3, q4, q5, q6],
+  return { intro: 'Un combustible brûle dans le dioxygène de l’air, et on équilibre l’équation, on estime l’énergie molaire de réaction à partir des énergies de liaison, on la compare à la référence, puis on en déduit l’énergie libérée et le pouvoir calorifique.', questions: [q0, q1, q2, q3, q4, q5, q6],
     retenir: ['Équilibrer dans l’ordre C, H, O ; un alcool apporte déjà un atome O.', 'E_r ≈ Σ D(rompues) − Σ D(formées) ; E_r < 0 : exothermique ; estimation avec des énergies moyennes, en phase gazeuse.', 'Pouvoir calorifique : PC = frac(∣E_r∣|M), en kJ/g = MJ/kg ; énergie libérée par une masse m : frac(m|M) × ∣E_r∣.'] };
 }
 
