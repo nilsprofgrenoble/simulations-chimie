@@ -7307,40 +7307,65 @@ export const PREVOIR = [
     ] } },
   // ───────────────────────────── Mesure et incertitudes (1G)
   { id: 'mes1g-ana-n-quadruple', domaine: 'Mesure et incertitudes (1G)', titre: 'Quadrupler le nombre de mesures d’une série',
-    enonce: 'Un élève mesure la durée d’une chute avec un chronomètre à main. Sa série de 9 mesures a un écart-type expérimental s = 0,12 s. Il refait une série de 36 mesures indépendantes, dans les mêmes conditions et avec le même chronomètre. On rappelle l’incertitude-type de type A de la moyenne : u = frac(s|sqrt(N)).', q: 'L’incertitude-type u de la moyenne, par rapport à celle de la première série, est…', options: [
-      V('deux fois plus petite : N est multiplié par 4 et u varie comme frac(1|sqrt(N))', 'Avec s inchangé, u passe de frac(s|sqrt(9)) = frac(s|3) à frac(s|sqrt(36)) = frac(s|6) : elle est divisée par 2 (0,040 s puis 0,020 s).'),
-      F('quatre fois plus petite : N est multiplié par 4, donc u est divisée par 4', 'Le nombre de mesures est multiplié par 4, mais u dépend de sqrt(N) : elle est divisée par sqrt(4) = 2, pas par 4.'),
-      F('identique : les mesures sont faites avec le même chronomètre à main', 'L’instrument fixe s, pas u : la moyenne de plus de mesures est mieux connue, donc u diminue quand N augmente.'),
-      F('deux fois plus grande : on cumule les incertitudes de toutes les mesures', 'Les écarts aléatoires se compensent en partie dans la moyenne : u diminue quand N augmente, elle ne s’additionne pas.'),
-    ] },
+    enonce: 'Une série de 9 mesures indépendantes de la durée d’une chute, au chronomètre à main, donne s = 0,12 s. L’élève quadruple le nombre de mesures (36), dans les mêmes conditions : s reste le même. On rappelle l’incertitude-type de type A de la moyenne : u = frac(s|sqrt(N)).', q: 'L’incertitude-type u de la moyenne, par rapport à celle de la première série, est…', options: [
+      V('deux fois plus petite', 'Avec s inchangé, u passe de frac(s|sqrt(9)) = frac(s|3) à frac(s|sqrt(36)) = frac(s|6) : elle est divisée par 2 (0,040 s puis 0,020 s).'),
+      F('quatre fois plus petite', 'Le nombre de mesures est multiplié par 4, mais u dépend de sqrt(N) et non de N : elle n’est pas divisée par 4.'),
+      F('identique', 'Même chronomètre ne veut pas dire même incertitude de la moyenne : la moyenne de plus de mesures est mieux connue, donc u diminue quand N augmente.'),
+      F('deux fois plus grande', 'Les écarts aléatoires se compensent en partie dans la moyenne : u diminue quand N augmente, elle ne s’additionne pas.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('u varie comme frac(1|sqrt(N)) : multiplier N par 4 divise u par sqrt(4) = 2', 'u = frac(s|sqrt(N)) avec s inchangé : N est multiplié par 4, donc sqrt(N) par 2 et u est divisée par 2.'),
+      F('u est inversement proportionnelle à N : multiplier N par 4 divise u par 4', 'u dépend de la racine carrée de N, pas de N : la décroissance est plus lente que la proportionnalité inverse.'),
+      F('u ne dépend que du chronomètre, pas du nombre de mesures', 'C’est s, la dispersion d’une mesure, qui dépend de l’instrument et du protocole. u, qui décrit la moyenne, dépend aussi du nombre N de mesures.'),
+    ] } },
   { id: 'mes1g-ana-s-et-n', domaine: 'Mesure et incertitudes (1G)', titre: 'L’écart-type quand N augmente',
-    enonce: 'Un élève mesure 10 fois la longueur d’une feuille avec une règle graduée en millimètres et trouve un écart-type s. Il décide de faire 100 mesures, dans les mêmes conditions et avec la même règle.', q: 'L’écart-type s de la nouvelle série est probablement…', options: [
-      V('du même ordre : s décrit la dispersion d’UNE mesure, pas celle de la moyenne', 'Faire plus de mesures n’étale ni ne resserre chacune d’elles : s reste du même ordre (il est seulement mieux estimé). C’est u = frac(s|sqrt(N)) qui diminue.'),
-      F('dix fois plus petit : avec dix fois plus de mesures, la dispersion diminue', 'C’est l’incertitude u de la moyenne qui diminue (en frac(1|sqrt(N)), soit environ 3 fois pour 10 fois plus de mesures), pas la dispersion d’une mesure.'),
-      F('dix fois plus grand : avec plus de mesures, il y a plus d’écarts à cumuler', 's est une moyenne quadratique des écarts (divisée par N − 1) : il ne s’additionne pas et ne grandit pas avec N.'),
-      F('à peu près trois fois plus petit : s diminue en frac(1|sqrt(N)), comme l’incertitude u', 'La dépendance en frac(1|sqrt(N)) concerne l’incertitude de la moyenne u = frac(s|sqrt(N)), pas s lui-même.'),
-    ] },
+    enonce: 'Un élève mesure 10 fois la longueur d’une feuille avec une règle graduée en millimètres et trouve un écart-type s. Il multiplie par 10 le nombre de mesures (100 mesures), dans les mêmes conditions et avec la même règle.', q: 'L’écart-type s de la nouvelle série est probablement…', options: [
+      V('du même ordre', 'Faire plus de mesures n’étale ni ne resserre chacune d’elles : s reste du même ordre (il est seulement mieux estimé). C’est u = frac(s|sqrt(N)) qui diminue.'),
+      F('dix fois plus petit', 'C’est l’incertitude u de la moyenne qui diminue (en frac(1|sqrt(N)), soit environ 3 fois pour 10 fois plus de mesures), pas la dispersion d’une mesure.'),
+      F('dix fois plus grand', 's est une moyenne quadratique des écarts (divisée par N − 1) : il ne s’additionne pas et ne grandit pas avec N.'),
+      F('à peu près trois fois plus petit', 'La dépendance en frac(1|sqrt(N)) concerne l’incertitude de la moyenne u = frac(s|sqrt(N)), pas s lui-même.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('s décrit la dispersion d’UNE mesure, qui dépend de la règle et du geste, pas du nombre de mesures', 'La règle et l’opérateur sont les mêmes : chaque mesure garde la même dispersion, quel que soit le nombre de mesures faites.'),
+      F('s diminue comme frac(1|sqrt(N)), comme l’incertitude de la moyenne', 'C’est u, l’incertitude de la moyenne, qui diminue en frac(1|sqrt(N)) : on confond la dispersion d’une mesure et la qualité de la moyenne.'),
+      F('plus on mesure, plus on cumule d’écarts, donc s augmente', 'Les écarts se compensent dans le calcul de s : plus de mesures ne donnent pas une plus grande dispersion de chaque mesure.'),
+    ] } },
   { id: 'mes1g-ana-systematique', domaine: 'Mesure et incertitudes (1G)', titre: 'Mille pesées avec une balance décalée',
-    enonce: 'Une balance mal tarée indique toujours 5 mg de trop. On pèse 1 000 fois une masse marquée de 20,000 g et on calcule la moyenne x̄ et l’incertitude-type de type A u = frac(s|sqrt(N)).', q: 'Par rapport à une série de 10 pesées, avec 1 000 pesées…', options: [
-      V('u est beaucoup plus petite, mais x̄ reste décalée d’environ 5 mg par rapport à 20,000 g', 'Plus de mesures réduisent u, mais le décalage est le même à chaque pesée : il ne se compense pas dans la moyenne. Un type A très petit ne prouve pas que la mesure est juste.'),
-      F('u et l’écart entre x̄ et 20,000 g deviennent tous deux très petits : la moyenne corrige la balance', 'La moyenne atténue les variations aléatoires, pas un décalage systématique : l’écart à la référence reste d’environ 5 mg.'),
-      F('u reste la même et l’écart entre x̄ et 20,000 g diminue : la balance se corrige avec N', 'C’est l’inverse : u diminue avec N (en frac(1|sqrt(N))), alors que le décalage de la balance reste le même à chaque pesée.'),
-      F('u augmente avec N car l’erreur de 5 mg s’ajoute à chacune des 1 000 pesées', 'Le décalage n’augmente pas la dispersion : toutes les pesées sont décalées de la même quantité, donc s et u ne grandissent pas.'),
-    ] },
+    enonce: 'Une balance mal tarée indique toujours 5 mg de trop. On pèse une masse marquée de 20,000 g, d’abord 10 fois, puis 1 000 fois. Dans les deux cas, on calcule la moyenne x̄ et l’incertitude-type de type A u = frac(s|sqrt(N)).', q: 'Avec 1 000 pesées au lieu de 10…', options: [
+      V('u devient très petite, mais x̄ reste décalée de 5 mg environ', 'Plus de mesures réduisent u, mais le décalage est le même à chaque pesée : il ne se compense pas dans la moyenne. Un type A très petit ne prouve pas que la mesure est juste.'),
+      F('u et l’écart entre x̄ et 20,000 g deviennent tous deux très petits', 'La moyenne atténue les variations aléatoires, pas un décalage systématique : l’écart à la référence reste d’environ 5 mg.'),
+      F('u reste la même et l’écart entre x̄ et 20,000 g diminue', 'C’est l’inverse : u diminue avec N (en frac(1|sqrt(N))), alors que le décalage de la balance reste le même à chaque pesée.'),
+      F('u augmente avec N car l’erreur de 5 mg s’ajoute à chacune des 1 000 pesées', 'Le décalage n’augmente pas la dispersion : toutes les pesées sont décalées de la même quantité, donc s et u ne grandissent pas.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le décalage est le même à chaque pesée : la moyenne ne le réduit pas', 'Une erreur systématique agit toujours dans le même sens et de la même quantité : elle ne se compense pas en moyennant, contrairement aux écarts aléatoires.'),
+      F('une moyenne sur beaucoup de mesures se rapproche toujours de la valeur vraie', 'Vrai pour les écarts aléatoires seulement : un décalage constant de l’instrument reste dans la moyenne.'),
+      F('les 5 mg d’erreur s’additionnent à chaque pesée', 'L’erreur ne s’additionne pas d’une pesée à l’autre : chaque pesée est décalée de 5 mg, pas de 5 mg de plus que la précédente.'),
+    ] } },
   { id: 'mes1g-ana-protocole', domaine: 'Mesure et incertitudes (1G)', titre: 'Chronomètre à la main ou cellule',
-    enonce: 'On chronomètre 10 oscillations d’un pendule : d’abord avec un chronomètre déclenché à la main, puis avec un dispositif où une cellule photoélectrique lance et arrête le chronomètre. Dans les deux cas, on fait 15 mesures dans les mêmes conditions.', q: 'Pour la série faite avec la cellule, par rapport à la série faite à la main, on s’attend à…', options: [
-      V('un écart-type s plus petit : on réduit fortement la part due au geste', 'Le déclenchement à la main varie à chaque essai : c’est une source de dispersion. La cellule la réduit fortement, donc s diminue ; u = frac(s|sqrt(N)) diminue aussi, à N identique.'),
-      F('un écart-type s identique : la dispersion ne dépend que du pendule', 'Le pendule est le même, mais la dispersion des mesures dépend aussi de l’instrument et du protocole : le geste de l’opérateur y contribue.'),
-      F('un écart-type s plus grand : un dispositif plus compliqué ajoute des erreurs', 'Une cellule déclenche à un repère fixe : elle réduit nettement la variation d’un essai à l’autre.'),
-      F('une moyenne x̄ très différente : la cellule change la durée des oscillations', 'Le dispositif ne change pas la durée du pendule ; il agit surtout sur la dispersion des mesures, pas sur leur valeur centrale.'),
-    ] },
+    enonce: 'On chronomètre 10 oscillations d’un pendule en faisant 15 mesures dans les mêmes conditions. On remplace le chronomètre déclenché à la main par un dispositif où une cellule photoélectrique lance et arrête le chronomètre.', q: 'Pour la série faite avec la cellule, par rapport à la série faite à la main, on s’attend à…', options: [
+      V('un écart-type s plus petit', 'Le déclenchement à la main varie à chaque essai : c’est une source de dispersion. La cellule la réduit fortement, donc s diminue ; u = frac(s|sqrt(N)) diminue aussi, à N identique.'),
+      F('un écart-type s identique', 'Le pendule est le même, mais la dispersion des mesures dépend aussi de l’instrument et du protocole : le geste de l’opérateur y contribue.'),
+      F('un écart-type s plus grand', 'Une cellule déclenche à un repère fixe : elle réduit nettement la variation d’un essai à l’autre.'),
+      F('une moyenne x̄ très différente', 'Le dispositif ne change pas la durée du pendule ; il agit surtout sur la dispersion des mesures, pas sur leur valeur centrale.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le temps de réaction de l’opérateur varie d’un essai à l’autre : la cellule supprime cette source de dispersion', 'Le geste humain n’est jamais exactement le même : c’est lui qui étale les mesures dans la série faite à la main.'),
+      F('la dispersion vient uniquement du pendule, pas de la manière de mesurer', 'Le pendule oscille de façon très régulière : une grande part de la dispersion vient de l’instrument et du protocole.'),
+      F('un dispositif plus compliqué ajoute des sources d’erreur aléatoires', 'La cellule déclenche toujours au même repère : elle ajoute très peu de dispersion, bien moins que le geste de l’opérateur.'),
+    ] } },
   { id: 'mes1g-ana-typeb-intervalle', domaine: 'Mesure et incertitudes (1G)', titre: 'Un intervalle de netteté deux fois plus large',
-    enonce: 'On cherche la position de l’écran qui donne l’image nette d’une lentille. Avec la lentille A, l’image paraît nette sur un intervalle de largeur 8 mm ; avec la lentille B, sur 16 mm. On suppose toutes les positions de l’intervalle équiprobables et on évalue l’incertitude-type de type B : u = frac(a|sqrt(3)), où a est la demi-largeur.', q: 'Le rapport frac(u(B)|u(A)) vaut…', options: [
-      V('2 : la demi-largeur a double, donc u double', 'a(A) = 4 mm et a(B) = 8 mm : u(A) = 2,3 mm et u(B) = 4,6 mm. Le facteur sqrt(3) est le même, il disparaît dans le rapport.'),
-      F('sqrt(2) : l’incertitude varie comme la racine de la largeur', 'La racine intervient seulement au dénominateur (sqrt(3), un nombre fixe) : u est proportionnelle à a, donc elle double.'),
-      F('1 : le facteur sqrt(3) est le même pour les deux lentilles', 'Le facteur sqrt(3) est le même, mais a ne l’est pas : u = frac(a|sqrt(3)) est proportionnelle à la demi-largeur, qui double.'),
-      F('4 : u varie comme le carré de la largeur de l’intervalle', 'u = frac(a|sqrt(3)) est proportionnelle à a, pas à a² : doubler la largeur double u.'),
-    ] },
+    enonce: 'Pour trouver l’image nette d’une lentille, on cherche la position de l’écran. Avec la lentille B, l’intervalle où l’image paraît nette est deux fois plus large qu’avec la lentille A (16 mm au lieu de 8 mm). Positions équiprobables (loi uniforme) : u = frac(a|sqrt(3)), où a est la demi-largeur.', q: 'Le rapport frac(u(B)|u(A)) vaut…', options: [
+      V('2', 'a(A) = 4 mm et a(B) = 8 mm : u(A) = 2,3 mm et u(B) = 4,6 mm. Le facteur sqrt(3) est le même, il disparaît dans le rapport.'),
+      F('sqrt(2)', 'Le facteur sqrt(3) est un nombre fixe : u est proportionnelle à a, donc elle double.'),
+      F('1', 'Le facteur sqrt(3) est le même pour les deux lentilles, mais a ne l’est pas : u est proportionnelle à la demi-largeur, qui double.'),
+      F('4', 'u = frac(a|sqrt(3)) est proportionnelle à a, pas à a² : doubler la largeur double u.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('u est proportionnelle à la demi-largeur a, et le facteur sqrt(3) est le même pour les deux lentilles', 'Le rapport des incertitudes est le rapport des demi-largeurs : 8 mm divisés par 4 mm.'),
+      F('u varie comme sqrt(a), donc elle est multipliée par sqrt(2)', 'Seul le nombre 3 est sous la racine, pas la largeur de l’intervalle : u varie comme a, non comme sqrt(a).'),
+      F('le facteur sqrt(3) étant le même, les deux incertitudes sont égales', 'Il est le même, mais il multiplie des demi-largeurs différentes : les deux incertitudes ne sont pas égales.'),
+    ] } },
   // ───────────────────────────── Couleurs (1G) : synthèses additive et soustractive, couleur des objets
   { id: 'coul1g-ana-vert-bleu', domaine: 'Couleurs : synthèses additive et soustractive, couleur des objets', titre: 'Deux lampes, une verte et une bleue',
     enonce: 'Dans une pièce sans autre lumière, une lampe verte et une lampe bleue, de même puissance, éclairent la même zone d’un écran blanc.', q: 'Quelle couleur observe-t-on dans la zone éclairée par les deux lampes ?', options: [

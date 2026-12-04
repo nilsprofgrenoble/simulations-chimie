@@ -8363,7 +8363,7 @@ function genMesure1G() {
     expl: <>Écart = |{fm(mr, dc)} − {fm(sit.ref)}| = {fm(Math.abs(mr - sit.ref), dc)}{NB}{un}, soit environ {nb(Math.abs(mr - sit.ref) / uc, 1)} fois u. Deux valeurs mesurées sont rarement rigoureusement identiques : on juge l’écart par rapport à l’incertitude.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && Math.abs(x - q.vrai) > Math.max(q.tolRel * 1.5, 0.02) * Math.abs(q.vrai)); });
   q5.pieges = q5.pieges.filter(([x]) => isFinite(x) && x > 0 && Math.abs(x - u5) > 1e-9);
-  return { intro: 'Mesure et incertitudes : valeur moyenne, incertitude-type de type A (frac(s|sqrt(N))) et de type B (frac(a|sqrt(3))), arrondi de l’incertitude et comparaison qualitative à une référence.', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Au laboratoire, des élèves mesurent plusieurs fois la même grandeur (une durée, une longueur, une masse…) avec un instrument donné. Pour annoncer un résultat honnête, ils calculent la valeur moyenne et son incertitude-type (type A pour une série de mesures indépendantes, type B pour une lecture unique), arrondissent l’incertitude, puis comparent le résultat à une valeur de référence.', questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['Moyenne : x̄ = frac(x₁ + … + x_N|N) ; type A : u = frac(s|sqrt(N)), type B (loi uniforme sur ± a) : u = frac(a|sqrt(3)).', 'u s’écrit avec 1 chiffre significatif (2 si le premier est 1), arrondie par excès ; la valeur estimée est arrondie à la même décimale.', 'Comparer à une référence : écart de l’ordre de u ou plus petit, compatible ; nettement plus grand que u, à expliquer.'] };
 }
 

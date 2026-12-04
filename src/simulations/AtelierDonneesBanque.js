@@ -4267,16 +4267,15 @@ export const ENONCES = [
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
         a: tok(`${nb(p.a, 1)} s`, 'Demi-largeur de l’intervalle donnée par la notice du chronomètre', p.a, 's'),
       };
-      const raisons = { xb: 'La durée moyenne sert à écrire le résultat, pas à calculer l’incertitude-type.', h: 'La hauteur de chute ne change pas la façon d’évaluer l’incertitude-type.', th: 'La température de la salle n’intervient pas dans l’évaluation de l’incertitude-type.' };
-      const debut = ['Un élève laisse tomber une bille d’une hauteur de ', T('h'), ' dans une salle à ', T('th'), '. Il chronomètre la chute à la main en faisant ', T('N'), ' dans les mêmes conditions : la durée moyenne est ', T('xb'), ' et l’écart-type expérimental de la série est ', T('s'), '. '];
+      const debut = ['Un élève laisse tomber une bille d’une hauteur de ', T('h'), ' dans une salle à ', T('th'), '. Il chronomètre la chute à la main en faisant ', T('N'), ' indépendantes, dans les mêmes conditions : la durée moyenne est ', T('xb'), ' et l’écart-type expérimental de la série est ', T('s'), '. '];
       if (q === 0) return { tokens, derivees: ['sqrt(N) : racine carrée du nombre de mesures'],
         texte: [...debut, 'Quelle est l’incertitude-type de type A sur la durée moyenne ?'],
-        utiles: ['s', 'N'], raisons: { ...raisons, a: 'Cette donnée sert à une évaluation de type B ; ici on dispose d’une série de mesures.' },
+        utiles: ['s', 'N'], raisons: { xb: 'La durée moyenne sert à écrire le résultat, pas à calculer l’incertitude-type.', h: 'La hauteur de chute ne change pas la façon d’évaluer l’incertitude-type.', th: 'La température de la salle n’intervient pas dans l’évaluation de l’incertitude-type.' },
         cherche: { bonne: 'L’incertitude-type u de la moyenne, de type A (en s)', faux: ['La vitesse moyenne de la bille (en m/s)', 'L’incertitude de type B d’une mesure unique (en s)', 'La durée moyenne de chute (en s)'] },
         manque: null, solution: { txt: 'u = frac(s|sqrt(N))', val: p.s / Math.sqrt(p.N), u: 's' } };
       return { tokens, derivees: ['la demi-largeur est déjà donnée : aucun calcul préalable'],
-        texte: ['Un autre élève ne chronomètre qu’une seule fois la chute d’une bille. La notice de son chronomètre, avec le temps de réaction de l’opérateur, indique une demi-largeur d’intervalle ', T('a'), '. La salle est à ', T('th'), ' ; l’élève a laissé tomber la bille de ', T('h'), '. Un premier élève, lui, avait obtenu avec 25 mesures un écart-type de ', T('s'), '. Quelle est l’incertitude-type de type B de la mesure unique ?'],
-        utiles: ['a'], raisons: { ...raisons, s: 'Cet écart-type vient d’une autre série : il ne sert pas pour une mesure unique évaluée par les caractéristiques de l’instrument.' },
+        texte: ['Un élève chronomètre une seule fois la chute d’une bille de ', T('h'), ', dans une salle à ', T('th'), '. La notice du chronomètre, avec le temps de réaction, donne une demi-largeur ', T('a'), ' (loi uniforme). Un camarade avait obtenu, sur une série, un écart-type de ', T('s'), '. Quelle est l’incertitude-type de type B de la mesure unique ?'],
+        utiles: ['a'], raisons: { s: 'Cet écart-type vient d’une autre série : il ne sert pas pour une mesure unique évaluée par les caractéristiques de l’instrument.', h: 'La hauteur de chute ne change pas la façon d’évaluer l’incertitude-type.', th: 'La température de la salle n’intervient pas dans l’évaluation de l’incertitude-type.' },
         cherche: { bonne: 'L’incertitude-type de type B de la mesure unique (en s)', faux: ['L’incertitude-type de type A de la moyenne (en s)', 'La hauteur de chute (en m)', 'La durée moyenne de chute (en s)'] },
         manque: null, solution: { txt: 'u = frac(a|sqrt(3)) (loi uniforme sur ± a)', val: p.a / Math.sqrt(3), u: 's' } };
     }),
@@ -4285,15 +4284,17 @@ export const ENONCES = [
     id: 'mes1g-sapp-instrument', schema: () => ({ type: 'eprouvette', liquide: 'liquide' }), domaine: 'Mesure et incertitudes (1G)', titre: 'Un volume lu sur une éprouvette graduée', noms: ['Incertitude-type de type B d’une lecture unique'],
     gen: () => ({ grad: tire([1, 2, 5]), V: tire([34, 46, 62, 78]), th: tire([19, 21, 23]), M: tire([20, 30]), mL: tire([0.5, 1.0]) }),
     build: epure((p, q) => {
+      p = { ...p, V: Math.round(p.V / p.grad) * p.grad };
+      p = { ...p, M: Math.round(p.V * 0.9982 * 10) / 10 };            // 1 mL d'eau pèse 1 g : la masse pesée est cohérente avec le volume lu
       const a = p.grad / 2;
       const tokens = {
         grad: tok(`${p.grad} mL`, 'Écart entre deux graduations de l’éprouvette', p.grad, 'mL'),
         V: tok(`${p.V} mL`, 'Volume lu sur l’éprouvette', p.V, 'mL'),
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
-        M: tok(`${p.M} g`, 'Masse d’eau pesée au préalable', p.M, 'g'),
+        M: tok(`${nb(p.M, 1)} g`, 'Masse d’eau pesée au préalable', p.M, 'g'),
       };
       return { tokens, derivees: ['a = graduation / 2 : demi-largeur de l’intervalle de lecture'],
-        texte: ['Un élève lit une seule fois le volume d’eau dans une éprouvette graduée : le niveau est à ', T('V'), '. Deux graduations successives sont séparées de ', T('grad'), ' ; on admet que la valeur vraie est située dans l’intervalle d’une demi-graduation de part et d’autre de la lecture, avec la même probabilité en tout point (loi uniforme). La salle est à ', T('th'), ' et l’eau avait été pesée : ', T('M'), '. Quelle est l’incertitude-type de type B de cette lecture ?'],
+        texte: ['Un élève lit une seule fois ', T('V'), ' d’eau dans une éprouvette dont deux graduations sont séparées de ', T('grad'), '. La valeur vraie est à moins d’une demi-graduation de la lecture, avec la même probabilité en tout point (loi uniforme). Salle à ', T('th'), ', eau pesée : ', T('M'), '. Quelle est l’incertitude-type de type B de cette lecture ?'],
         utiles: ['grad'], raisons: { V: 'Le volume lu donne la valeur mesurée, pas son incertitude-type.', th: 'La température de la salle n’intervient pas dans cette évaluation de type B.', M: 'La masse d’eau ne sert pas à évaluer l’incertitude-type de la lecture.' },
         cherche: { bonne: 'L’incertitude-type de type B de la lecture (en mL)', faux: ['L’incertitude-type de type A d’une série (en mL)', 'La masse volumique de l’eau (en g/mL)', 'Le volume lu (en mL)'] },
         manque: null, solution: { txt: 'u = frac(a|sqrt(3)) avec a = graduation / 2', val: a / Math.sqrt(3), u: 'mL' } };
@@ -6060,6 +6061,8 @@ const SYMBOLES = {
   'pur2gt-sapp-flacon': { lue: 'θ_lue', ref: 'θ_réf', prec: 'Δθ', m: 'm', v: 'V' },
   'pur2gt-sapp-saumure': { lue: 'θ_lue', ref: 'θ_réf', prec: 'Δθ', sel: 'm_sel', V: 'V' },
   'nuc2gt-sapp-fissions': { n: 'n', k: 'N_fissions', tot: 'N_neutrons', AU: 'A', ZU: 'Z' },
+  'mes1g-sapp-serie': { N: 'N', s: 's', xb: 'x̄', h: 'h', th: 'θ', a: 'a' },
+  'mes1g-sapp-instrument': { grad: 'graduation', V: 'V', th: 'θ', M: 'm' },
   'niv1g-sapp-transition': { Ei: 'E_i', Ef: 'E_f', h: 'h', c: 'c', ev: '1 eV', P: 'P', U: 'U', t: 'Δt' },
 };
 export function nouvelEnonce(id, q, forceParams) {
@@ -6075,4 +6078,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)']);

@@ -53,14 +53,14 @@ export default {
   ],
   '1g-mesure': [
     { id: 'variabilite', nom: 'La variabilité d’une mesure', capacite: 'Exploiter une série de mesures indépendantes (histogramme, moyenne, écart-type) ; discuter l’influence de l’instrument et du protocole sur la dispersion.',
-      refs: ['37:prevoir:mes1g-ana-histogramme', '37:prevoir:mes1g-ana-s-et-n', '37:prevoir:mes1g-ana-protocole'] },
+      refs: ['37:prevoir:mes1g-ana-s-et-n', '37:prevoir:mes1g-ana-protocole'] },
     { id: 'type-a', nom: 'Incertitude-type de type A', capacite: 'Évaluer une incertitude-type par une approche statistique (type A) : u = s / √N pour N mesures indépendantes.',
       refs: ['34:mes1g-sapp-serie', '37:prevoir:mes1g-ana-n-quadruple', '37:prevoir:dispersion-double', '77:plausible:mes1g-val-u-egale-s', '77:plausible:u-moyenne-ok'] },
     { id: 'type-b', nom: 'Incertitude-type de type B', capacite: 'Évaluer une incertitude-type par une approche non statistique (type B) à partir des caractéristiques de l’instrument ou de la lecture : u = a / √3 pour une loi uniforme.',
       refs: ['34:mes1g-sapp-instrument', '37:prevoir:mes1g-ana-typeb-intervalle', '77:plausible:mes1g-val-typeb-eprouvette', '77:plausible:u-nulle'] },
     { id: 'ecriture', nom: 'Écrire le résultat d’une mesure', capacite: 'Écrire, avec un nombre adapté de chiffres significatifs, le résultat d’une mesure et son incertitude-type.',
-      refs: ['37:prevoir:mes1g-ana-ecriture-resultat', '77:plausible:mes1g-val-ecriture', '77:plausible:mes1g-val-ecriture-ok', '77:plausible:mes1g-val-ecriture-u-trop-precise'] },
+      refs: ['77:plausible:mes1g-val-ecriture', '77:plausible:mes1g-val-ecriture-ok', '77:plausible:mes1g-val-ecriture-u-trop-precise'] },
     { id: 'reference', nom: 'Comparer à une valeur de référence', capacite: 'Comparer qualitativement un résultat à une valeur de référence ; distinguer dispersion (type A) et décalage systématique.',
-      refs: ['77:compat:g-pendule', '37:prevoir:mes1g-ana-systematique', '77:plausible:mes1g-val-compat', '77:plausible:mes1g-val-100-pesees'] },
+      refs: ['77:compat:g-pendule', '37:prevoir:mes1g-ana-systematique', '77:plausible:mes1g-val-compat'] },
   ],
 };
