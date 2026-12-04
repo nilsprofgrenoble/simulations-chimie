@@ -7,56 +7,74 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const LCD_ANA = [
-  { id: 'lcd-ana-helice', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Le cristal liquide sans tension',
-    enonce: 'Une lumière polarisée rectilignement traverse une cellule de cristal liquide en hélice, sans tension appliquée.', q: 'Que fait la cellule à la direction de polarisation ?', options: [
-      F('elle l’éteint complètement', 'Le cristal liquide ne supprime pas la lumière : il change seulement sa direction de polarisation.'),
-      F('elle ne la modifie pas du tout', 'C’est ce qui se passe sous tension, quand l’hélice disparaît.'),
-      V('elle la fait tourner de 90°', 'La lumière suit l’hélice des molécules : sa direction de polarisation tourne de 90° d’une plaque à l’autre.'),
-      F('elle rend la lumière naturelle', 'La lumière reste polarisée : seule sa direction change.'),
-    ] },
   { id: 'lcd-ana-tension', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Effet de la tension sur le cristal liquide',
-    enonce: 'On applique une tension entre les deux électrodes d’une cellule de cristal liquide.', q: 'Que se passe-t-il dans la cellule ?', options: [
-      F('les molécules s’enroulent davantage en hélice, avec plus de rotation', 'C’est l’inverse : le champ électrique détruit l’hélice.'),
-      V('les molécules s’alignent : plus de rotation', 'Sans hélice, la lumière traverse la cellule sans changer de direction de polarisation.'),
-      F('la cellule produit de la lumière', 'Le cristal liquide ne fabrique pas de lumière : il module celle du rétroéclairage.'),
-      F('la cellule absorbe toute la lumière qui la traverse', 'La lumière traverse bien la cellule : seule sa polarisation est en jeu.'),
-    ] },
-  { id: 'lcd-ana-sans-tension', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Zone sans tension, filtres croisés',
-    enonce: 'Dans un afficheur, le polariseur et l’analyseur ont des axes perpendiculaires (filtres croisés). Une zone n’est pas sous tension.', q: 'Comment apparaît cette zone ?', options: [
-      V('claire', 'Le cristal tourne la polarisation de 90° : la lumière est alors parallèle à l’axe de l’analyseur et passe.'),
-      F('sombre, car les filtres sont croisés', 'Sans cristal, les filtres croisés éteindraient la lumière ; mais ici le cristal tourne la polarisation de 90°.'),
-      F('colorée', 'Un afficheur à deux filtres ne colore pas la lumière : la zone est claire ou sombre.'),
-      F('à moitié sombre', 'Avec une rotation de 90°, la lumière passe entièrement : la zone est claire.'),
-    ] },
-  { id: 'lcd-ana-paralleles', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Zone sans tension, filtres parallèles',
-    enonce: 'Dans un autre afficheur, le polariseur et l’analyseur ont le même axe (filtres parallèles). Une zone n’est pas sous tension.', q: 'Comment apparaît cette zone ?', options: [
-      F('claire, comme avec des filtres croisés', 'Avec des filtres parallèles, c’est l’inverse de l’afficheur à filtres croisés.'),
-      F('claire seulement si on augmente la tension', 'Sans tension, la rotation de 90° est là : elle suffit à décider.'),
-      F('la même que sous tension', 'Sous tension, la zone est claire avec des filtres parallèles : les deux cas sont opposés.'),
-      V('sombre', 'La polarisation tourne de 90° dans le cristal : elle devient perpendiculaire à l’axe de l’analyseur, donc éteinte.'),
-    ] },
+    enonce: 'Une cellule de cristal liquide, sans tension, fait tourner de 90° la direction de polarisation d’une lumière polarisée. On change la tension appliquée entre les deux électrodes : on passe de 0 V à 5 V.', q: 'Que devient la direction de polarisation de la lumière à la sortie de la cellule ?', options: [
+      F('elle tourne de 180° : la rotation est doublée', 'C’est l’inverse : la tension détruit l’hélice, elle n’ajoute pas de rotation.'),
+      V('elle n’est plus tournée : elle reste celle de l’entrée', 'Les molécules s’alignent : sans hélice, la lumière traverse la cellule sans changer de direction de polarisation.'),
+      F('elle tourne encore de 90°, exactement comme sans tension', 'C’est ce qui se passe sans tension, quand l’hélice est présente.'),
+      F('la cellule absorbe toute la lumière qui la traverse', 'La lumière traverse bien la cellule : seule sa direction de polarisation est en jeu.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la tension aligne les molécules : l’hélice disparaît et ne guide plus la polarisation', 'Sans hélice, plus rien ne fait tourner la direction de polarisation.'),
+      F('la tension apporte de l’énergie à la lumière, qui tourne davantage', 'La tension agit sur les molécules du cristal, pas sur l’énergie de la lumière.'),
+      F('la tension rend le cristal opaque : il absorbe la lumière', 'Le cristal liquide reste transparent : c’est l’analyseur, placé derrière, qui arrête ou laisse passer la lumière.'),
+    ] } },
+  { id: 'lcd-ana-sans-tension', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Filtres croisés : de « sans tension » à « sous tension »',
+    enonce: 'Dans un afficheur, le polariseur et l’analyseur ont des axes perpendiculaires (filtres croisés). Une zone, d’abord sans tension, passe à l’état « sous tension ».', q: 'Comment l’aspect de cette zone évolue-t-il ?', options: [
+      V('de claire à sombre', 'Sans tension, le cristal tourne la polarisation de 90° et la lumière passe l’analyseur ; sous tension, elle n’est plus tournée et l’analyseur l’arrête.'),
+      F('de sombre à claire, car des filtres croisés éteignent la lumière', 'Des filtres croisés éteindraient la lumière sans cristal ; ici, c’est sans tension que le cristal tourne la polarisation et rend la zone claire.'),
+      F('elle reste claire', 'Sous tension, la lumière n’est plus tournée : elle est perpendiculaire à l’axe de l’analyseur et s’éteint.'),
+      F('elle devient colorée', 'Un afficheur à deux filtres ne colore pas la lumière : la zone est claire ou sombre.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('sans tension, la lumière tournée de 90° est parallèle à l’axe de l’analyseur ; sous tension, elle lui est perpendiculaire', 'C’est la position de la direction de polarisation par rapport à l’axe de l’analyseur qui décide.'),
+      F('les filtres sont croisés : ils éteignent la lumière, tension ou pas', 'Les filtres croisés éteignent la lumière seulement si rien ne tourne sa polarisation entre eux.'),
+      F('la tension fournit de la lumière supplémentaire qui rend la zone sombre', 'Une tension ne fournit pas de lumière, et ce n’est pas un ajout de lumière qui rendrait une zone sombre.'),
+    ] } },
+  { id: 'lcd-ana-paralleles', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Filtres parallèles : de « sans tension » à « sous tension »',
+    enonce: 'Dans un autre afficheur, le polariseur et l’analyseur ont le même axe (filtres parallèles). Une zone, d’abord sans tension, passe à l’état « sous tension ».', q: 'Comment l’aspect de cette zone évolue-t-il ?', options: [
+      F('de claire à sombre, comme avec des filtres croisés', 'Avec des filtres parallèles, c’est l’inverse de l’afficheur à filtres croisés.'),
+      F('elle reste sombre, car la tension ne change pas les filtres', 'La tension change la direction de la lumière à la sortie du cristal : l’aspect de la zone change donc.'),
+      F('elle reste claire, car les filtres sont parallèles', 'Sans tension, la polarisation est tournée de 90° et l’analyseur parallèle l’arrête : la zone est sombre au départ.'),
+      V('de sombre à claire', 'Sans tension, la polarisation tourne de 90° et devient perpendiculaire à l’axe de l’analyseur : zone sombre. Sous tension, plus de rotation : la lumière est parallèle à l’axe de l’analyseur et passe.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('sans tension, la lumière tournée de 90° est perpendiculaire à l’analyseur ; sous tension, elle lui est parallèle', 'Avec des filtres parallèles, c’est l’absence de rotation qui laisse passer la lumière.'),
+      F('des filtres parallèles laissent toujours passer la lumière, tension ou pas', 'Des filtres parallèles laissent passer la lumière seulement si rien ne la fait tourner entre eux : sans tension, le cristal la tourne de 90°.'),
+      F('c’est la tension qui fait tourner la polarisation de 90°', 'C’est l’inverse : le cristal tourne la polarisation sans tension, et la tension supprime cette rotation.'),
+    ] } },
 ];
 
 export const LCD_VAL = [
-  P({ id: 'lcd-val-sans', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, niveau: 2, titre: 'Rendre un segment sombre', plausible: false,
-    enonce: 'Un élève étudie un afficheur à filtres croisés. Il affirme : « Pour rendre un segment sombre, il suffit de ne lui appliquer aucune tension. »',
-    reperes: [['Filtres', 'croisés'], ['Segment', 'sans tension'], ['Affirmation', 'le segment est sombre']],
-    ver: 'Avec des filtres croisés, un segment sans tension est clair : l’hélice tourne la polarisation de 90° et la lumière passe. Il faut appliquer une tension pour le rendre sombre.',
-    q2: 'Pourquoi l’affirmation est-elle fausse ?',
+  P({ id: 'lcd-val-sans', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, niveau: 2, titre: 'Rendre un segment sombre', plausible: true,
+    enonce: 'Un élève étudie un afficheur à filtres croisés. Il mesure la lumière derrière un segment : 120 lx sans tension, 2 lx sous 5 V. Il affirme : « Sous tension, le segment est sombre : le cristal ne tourne plus la polarisation. »',
+    reperes: [['Éclairement d’une pièce sombre', 'quelques lx']],
+    estimation: { q: 'Pour un afficheur à filtres croisés, quel éclairement attend-on derrière un segment sous tension, par rapport à un segment sans tension ?', aide: 'Sous tension, que devient la direction de polarisation à la sortie du cristal ? Que fait alors l’analyseur ?', conclusion: 'Le résultat annoncé (2 lx contre 120 lx) correspond à ce qu’on attend : presque plus de lumière sous tension. Il est plausible.', options: [
+      V('presque nul : l’analyseur arrête la lumière', 'Sous tension, la polarisation n’est plus tournée : elle est perpendiculaire à l’axe de l’analyseur, qui l’arrête.'),
+      F('à peu près le même que sans tension', 'La tension modifie la rotation de la polarisation : l’analyseur ne laisse plus passer la même lumière.'),
+      F('plus grand : la tension ajoute de la lumière', 'Une tension ne produit pas de lumière : le cristal liquide ne fait que modifier la direction de polarisation.'),
+    ] },
+    ver: 'Avec des filtres croisés, un segment sans tension est clair : l’hélice tourne la polarisation de 90° et la lumière passe. Sous tension, l’hélice disparaît, la lumière est arrêtée par l’analyseur : 2 lx contre 120 lx est cohérent.',
+    q2: 'Quelle propriété justifie cette mesure ?',
     options: [
-      V('sans tension, la lumière passe', 'L’hélice tourne la polarisation de 90° : le segment sans tension est donc clair.'),
-      F('sans tension, il n’y a pas de lumière du tout dans tout l’afficheur', 'Le rétroéclairage éclaire toujours l’afficheur, avec ou sans tension.'),
-      F('des filtres croisés laissent toujours passer toute la lumière', 'Sans cristal, des filtres croisés éteignent la lumière ; ici c’est le cristal qui change la situation.'),
+      V('sous tension, plus de rotation : la lumière est perpendiculaire à l’axe de l’analyseur', 'L’analyseur arrête cette direction : le segment devient sombre.'),
+      F('des filtres croisés éteignent toujours la lumière, quelle que soit la valeur de la tension appliquée', 'Sans tension, le cristal tourne la polarisation de 90° : la lumière passe, le segment est clair.'),
+      F('sous tension, le cristal liquide absorbe la lumière', 'Le cristal reste transparent : c’est l’analyseur qui arrête la lumière.'),
     ] }),
   P({ id: 'lcd-val-lampe', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, niveau: 2, titre: 'Qui produit la lumière de l’afficheur ?', plausible: false,
-    enonce: 'Un élève affirme : « Dans un afficheur à cristaux liquides, c’est le cristal liquide qui produit la lumière qu’on voit ; la tension règle sa puissance. »',
-    reperes: [['Couches', 'rétroéclairage, polariseur, cristal, analyseur'], ['Tension', 'appliquée au cristal']],
-    ver: 'Le cristal liquide ne produit aucune lumière. Il modifie la direction de polarisation de la lumière du rétroéclairage : avec l’analyseur, il laisse passer ou arrête cette lumière.',
-    q2: 'Quel est le vrai rôle du cristal liquide ?',
+    enonce: 'Dans une pièce sombre, un afficheur à cristaux liquides éclaire un capteur à 100 lx, rétroéclairage allumé. Un élève affirme : « Si je coupe le rétroéclairage, le capteur indiquera encore environ 100 lx, car c’est le cristal liquide qui produit la lumière qu’on voit. »',
+    reperes: [['Éclairement d’une pièce sombre', 'quelques lx']],
+    estimation: { q: 'Une fois le rétroéclairage coupé, quel éclairement attend-on devant l’afficheur ?', aide: 'Un cristal liquide est-il une source de lumière, ou un système qui modifie une lumière qu’il reçoit ?', conclusion: 'On attend un éclairement presque nul : le cristal ne produit pas de lumière. Le résultat annoncé (environ 100 lx) n’est pas plausible.', options: [
+      V('presque nul, de l’ordre de quelques lx', 'Sans source de lumière, rien n’est transmis : le cristal liquide ne fait que modifier la lumière qu’il reçoit.'),
+      F('encore environ 100 lx : le cristal produit sa propre lumière', 'Un cristal liquide n’émet aucune lumière : sans rétroéclairage, la pièce sombre reste sombre.'),
+      F('environ 50 lx : le cristal produit la moitié de la lumière', 'Aucune part de la lumière n’est produite par le cristal : elle vient entièrement du rétroéclairage.'),
+    ] },
+    ver: 'Le cristal liquide ne produit aucune lumière. Il modifie la direction de polarisation de la lumière du rétroéclairage : avec l’analyseur, il laisse passer ou arrête cette lumière. Sans rétroéclairage, aucune tension ne fait apparaître de lumière.',
+    q2: 'Quelle est l’erreur de l’élève sur le rôle du cristal liquide ?',
     options: [
-      F('amplifier la lumière émise par le rétroéclairage', 'Un cristal liquide ne peut pas amplifier la lumière.'),
-      V('faire tourner (ou non) la polarisation', 'Avec l’analyseur, cela décide si la zone est claire ou sombre.'),
-      F('polariser la lumière naturelle de la pièce', 'C’est le rôle du polariseur, pas du cristal liquide.'),
+      F('il croit que le cristal amplifie la lumière émise par le rétroéclairage', 'Un cristal liquide ne peut pas amplifier la lumière.'),
+      V('il oublie que le cristal fait seulement tourner (ou non) la polarisation', 'Avec l’analyseur, cela décide si la zone est claire ou sombre.'),
+      F('il confond le cristal avec un polariseur de la lumière naturelle de la pièce', 'C’est le rôle du polariseur, pas du cristal liquide.'),
     ] }),
 ];
 
