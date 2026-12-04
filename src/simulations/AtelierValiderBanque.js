@@ -1903,35 +1903,20 @@ export const PLAUSIBLES = [
       F('la durée est fausse : 2,0 h est trop court pour 460 km', 'La durée est donnée dans l’énoncé, le calcul frac(460|2,0) = 230 est juste et 230 km·h⁻¹ est une vitesse de TGV : l’incohérence vient de l’unité.'),
     ] }),
   // ── Première : cohésion et solubilité, énergie électrique, mécanique ──
-  P({ id: 'coh-teb-kelvin', domaine: 'Cohésion et solubilité', niveau: 1, titre: 'Température d’ébullition de l’éthanol', plausible: false,
-    enonce: 'Un élève note : « température d’ébullition de l’éthanol : 351 °C ».',
-    reperes: [['Eau : ébullition', '100 °C'], ['Éther : ébullition', '35 °C'], ['Acétone : ébullition', '56 °C'], ['Huile de friture', '≈ 180 °C'], ['Conversion', 'T (K) = θ (°C) + 273']],
-    ver: 'L’éthanol est un liquide qui bout bien en dessous de l’eau (78 °C) : 351 °C serait une température de four, bien trop élevée pour un liquide aussi volatil ! 351 est la valeur en kelvins : 351 − 273 = 78 °C.',
-    q2: 'Quelle erreur explique le mieux ce résultat ?',
-    options: [
-      V('La valeur 351 est en K : l’unité écrite (°C) est fausse', 'T (K) = θ (°C) + 273 : 78 + 273 = 351, donc 351 K = 78 °C.'),
-      F('Il a confondu l’éthanol avec l’eau, qui bout à 100 °C', 'L’eau bout à 100 °C : on ne trouverait pas 351.'),
-      F('Il a surestimé l’effet des liaisons hydrogène sur l’ébullition', 'Les liaisons hydrogène élèvent la température d’ébullition, mais l’éthanol bout quand même sous l’eau (78 °C) : elles n’expliquent pas 351 °C.'),
-    ] }),
   P({ id: 'coh-solubilite-diiode', domaine: 'Cohésion et solubilité', niveau: 2, titre: 'Diiode dans l’eau', plausible: false,
     enonce: 'Un élève dissout 5 g de diiode dans 100 mL d’eau à 20 °C et obtient une solution brune sans dépôt au fond.',
-    reperes: [['Solubilité du diiode dans l’eau à 20 °C', '≈ 0,3 g·L⁻¹ (soit 0,03 g dans 100 mL)'], ['Solubilité du diiode dans le cyclohexane', 'bien supérieure à celle dans l’eau (solvant apolaire)'], ['Conversion', '100 mL = 0,100 L']],
+    reperes: [['Conversion', '100 mL = 0,100 L'], ['Diiode I₂', 'molécules sans moment dipolaire (apolaires)']],
+    estimation: { q: 'Dans 100 mL d’eau, quelle masse de diiode peut se dissoudre au maximum ?', aide: 'La solubilité du diiode dans l’eau à 20 °C est d’environ 0,3 g par litre.', conclusion: 'Au plus 0,03 g de diiode se dissolvent dans 100 mL d’eau : 5 g, c’est environ 170 fois trop, il doit rester du solide. L’observation n’est pas plausible.', options: [
+      V('environ 0,03 g', '0,3 g par litre, c’est 0,03 g dans 0,100 L.'),
+      F('environ 0,3 g', 'C’est la masse qui se dissoudrait dans un litre : pour 100 mL, il faut la diviser par 10.'),
+      F('les 5 g : tout se dissout', 'Le diiode est apolaire : l’eau, très polaire, le dissout très mal, bien en dessous de 5 g.'),
+    ] },
     ver: 'Dans 100 mL d’eau, on ne peut dissoudre qu’environ 0,03 g de diiode : 5 g, c’est environ 170 fois trop. Il reste forcément du solide au fond.',
-    q2: 'Quelle conclusion est la bonne ?',
+    q2: 'Quelle erreur contient cette observation ?',
     options: [
-      V('l’observation est suspecte : la solubilité est dépassée d’un facteur 170, du solide doit rester', '5 g ≫ 0,03 g : le diiode est très peu soluble dans l’eau (espèce apolaire).'),
-      F('tout peut se dissoudre : 5 g, c’est peu devant les 100 g d’eau (100 mL), l’observation est normale', 'Il faut comparer à la solubilité, pas à la masse de solvant : 5 g est environ 170 fois la masse maximale dissoute (0,03 g). L’eau, solvant polaire, dissout très mal le diiode, apolaire.'),
-      F('la couleur brune prouve que tout le diiode est dissous : l’observation est normale', 'La couleur ne prouve rien sur la quantité dissoute : une petite quantité colore déjà fortement l’eau.'),
-    ] }),
-  P({ id: 'coh-masse-volumique-cyclohexane', domaine: 'Cohésion et solubilité', niveau: 1, titre: 'Masse volumique du cyclohexane', plausible: false,
-    enonce: 'Un élève détermine que 10 mL de cyclohexane ont une masse de 7,8 g. Il écrit : ρ = 7,8 g·mL⁻¹.',
-    reperes: [['Eau', '1,00 g·mL⁻¹'], ['Fer', '≈ 7,9 g·mL⁻¹'], ['Un liquide organique', 'souvent 0,7 à 1,3 g·mL⁻¹']],
-    ver: '7,8 g·mL⁻¹ serait presque aussi dense que le fer ! Un liquide organique est de l’ordre de 1 g·mL⁻¹. ρ = m / V = frac(7,8|10) = 0,78 g·mL⁻¹ : il a donné la masse sans la diviser par le volume.',
-    q2: 'Quelle erreur explique le mieux ce résultat ?',
-    options: [
-      V('il a donné la masse (7,8 g) sans diviser par le volume', 'ρ = m / V : avec V = 10 mL, on obtient 0,78 g·mL⁻¹.'),
-      F('il a multiplié m par V au lieu de diviser m par V (7,8 × 10)', '7,8 × 10 = 78 : ce n’est pas 7,8.'),
-      F('il a confondu mL et L : 10 mL ont été pris pour 10 L', 'Cela changerait le résultat d’un facteur 1 000, pas 10.'),
+      V('il devrait rester un dépôt : 5 g dépasse environ 170 fois la solubilité', '5 g ≫ 0,03 g : le diiode est très peu soluble dans l’eau (espèce apolaire), il reste du solide au fond.'),
+      F('la couleur brune est fausse : le diiode dissous dans l’eau est incolore', 'Le diiode dissous colore l’eau en brun-jaune : la couleur est normale, même pour une toute petite quantité.'),
+      F('100 mL d’eau ne peuvent dissoudre aucune masse de soluté solide', 'L’eau dissout beaucoup d’espèces polaires ou ioniques, comme le sel ou le sucre : l’erreur ne porte pas sur le volume d’eau.'),
     ] }),
   P({ id: 'ene-batterie-smartphone', domaine: 'Énergie électrique', niveau: 2, titre: 'Énergie stockée dans une batterie', plausible: true,
     enonce: 'La batterie d’un smartphone porte l’inscription « 4 000 mAh, 3,7 V ». Un élève calcule l’énergie électrique qu’elle peut fournir : E = Q × U, avec Q = 4,0 Ah convertie en coulombs et U = 3,7 V, et trouve E = 5,3×10⁴ J.',
@@ -3172,7 +3157,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ir-val-nombre-onde', domaine: 'Chimie organique', niveau: 2, titre: 'Nombre d’onde d’une radiation infrarouge', plausible: false,
     enonce: 'Un élève veut le nombre d’onde d’une radiation infrarouge de longueur d’onde 2,5 µm. Il écrit σ = frac(1|2,5) = 0,40 cm⁻¹.',
-    reperes: [['Domaine utilisé en IR', 'σ de 400 à 4000 cm⁻¹ (λ de 25 à 2,5 µm)'], ['Conversion', '1 µm = 10⁻⁴ cm'], ['Relation', 'σ = frac(1|λ), avec λ en cm']],
+    reperes: [['Domaine utilisé en IR', 'σ de 400 à 4000 cm⁻¹ (λ de 25 à 2,5 µm)'], ['Conversion', '1 µm = 10⁻⁴ cm']],
+    estimation: { q: 'Pour une radiation de longueur d’onde 2,5 µm, quel ordre de grandeur attend-on pour σ ?', aide: 'Comparez avec le domaine de nombres d’onde utilisé en spectroscopie IR.', conclusion: 'On attend de l’ordre de 4000 cm⁻¹ : 0,40 cm⁻¹ est invraisemblable.', options: [
+      V('de l’ordre de 4000 cm⁻¹, dans le domaine de l’IR', 'Les radiations IR utilisées ont des nombres d’onde de quelques centaines à quelques milliers de cm⁻¹.'),
+      F('de l’ordre de 0,4 cm⁻¹', 'Ce serait mille fois en dessous du domaine IR : 0,40 cm⁻¹ n’est pas plausible.'),
+      F('de l’ordre de 40 000 cm⁻¹', 'Ce serait dix fois au-dessus : cela correspond à une longueur d’onde de 0,25 µm, dans l’ultraviolet.'),
+    ] },
     ver: 'Le nombre d’onde d’une radiation infrarouge utilisée en spectroscopie vaut quelques centaines à quelques milliers de cm⁻¹ : 0,40 cm⁻¹ est invraisemblable. L’élève n’a pas converti λ en cm : λ = 2,5 × 10⁻⁴ cm, donc σ = frac(1|2,5 × 10⁻⁴) = 4000 cm⁻¹.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -3348,7 +3338,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'coh-saccharose-eau-ok', domaine: 'Cohésion et solubilité', niveau: 3, titre: 'Saccharose dans 100 mL d’eau', plausible: true,
     enonce: 'Un élève agite longuement 150 g de saccharose (sucre de table) dans 100 mL d’eau pure à 20 °C (soit 100 g d’eau). Il obtient une solution limpide, sans aucun dépôt au fond, et conclut que tout le sucre est dissous.',
-    reperes: [['Solubilité du saccharose dans l’eau à 20 °C', '≈ 200 g pour 100 g d’eau'], ['Solubilité du diiode dans l’eau à 20 °C', '≈ 0,03 g pour 100 g d’eau'], ['Solubilité maximale', 'masse maximale de soluté qui se dissout dans une masse donnée de solvant'], ['Hypothèse', 'eau pure, 20 °C, agitation suffisante pour atteindre l’équilibre']],
+    reperes: [['Solubilité du diiode dans l’eau à 20 °C', '≈ 0,03 g pour 100 g d’eau'], ['Solubilité du chlorure de sodium dans l’eau à 20 °C', '≈ 36 g pour 100 g d’eau'], ['Hypothèse', 'eau pure, 20 °C, agitation suffisante pour atteindre l’équilibre']],
+    estimation: { q: 'Le saccharose possède de nombreux groupes –OH. Quelle masse peut-on en dissoudre dans 100 g d’eau à 20 °C, à peu près ?', aide: 'Les groupes –OH forment des liaisons hydrogène avec l’eau : comparez avec le sel et avec le diiode.', options: [
+      V('plus de 100 g, bien plus que le sel', 'Beaucoup de liaisons hydrogène avec l’eau rendent le saccharose très soluble : environ 200 g pour 100 g d’eau.'),
+      F('environ 0,03 g, comme le diiode', 'Le diiode est apolaire ; le saccharose, avec ses nombreux groupes –OH, interagit fortement avec l’eau.'),
+      F('moins de 10 g : on dissout toujours moins de soluté que de solvant', 'La masse d’eau n’est pas une limite : seule la solubilité compte, et elle peut dépasser la masse de solvant.'),
+    ] },
     ver: 'La solubilité du saccharose (≈ 200 g pour 100 g d’eau) n’est pas dépassée : 150 g < 200 g, donc tout peut se dissoudre et la solution n’est pas encore saturée. Que la masse de soluté dépasse celle du solvant surprend, mais ce n’est pas une limite : seule la solubilité compte. Le saccharose possède de nombreux groupes –OH qui forment des liaisons hydrogène avec l’eau, d’où sa grande solubilité.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -3357,8 +3352,13 @@ export const PLAUSIBLES = [
       F('Pas cohérent : le saccharose est moléculaire comme le diiode (≈ 0,03 g pour 100 g d’eau), donc 150 g ne peuvent pas se dissoudre dans 100 g d’eau', 'Une molécule peut être très soluble si elle forme des liaisons hydrogène avec l’eau : c’est le cas du saccharose (groupes –OH), à la différence du diiode, apolaire.'),
     ] }),
   P({ id: 'coh-val-cristal-molecules', domaine: 'Cohésion et solubilité', niveau: 2, titre: 'Qu’est-ce qui tient un cristal de sel ?', plausible: false,
-    enonce: 'Un élève écrit : « Le cristal de chlorure de sodium est formé de molécules NaCl, qui se tiennent entre elles par des liaisons hydrogène. »',
-    reperes: [['Cristal de chlorure de sodium', 'ions Na⁺ et Cl⁻ régulièrement disposés'], ['Liaison hydrogène', 'un atome H lié à O, N ou F attire un doublet non liant d’une autre molécule'], ['Interaction entre charges opposées', 'attraction électrostatique, d’autant plus forte que les charges sont grandes et proches']],
+    enonce: 'Un élève écrit, à propos d’un cristal de sel de 1 mm d’arête : « Le cristal de chlorure de sodium est formé de molécules NaCl, qui se tiennent entre elles par des liaisons hydrogène. »',
+    reperes: [['Pour comparer', 'le chlorure de sodium fond à 801 °C, le diiode, solide moléculaire, à 114 °C']],
+    estimation: { q: 'Combien d’atomes d’hydrogène contient la formule NaCl, nécessaires pour former des liaisons hydrogène ?', aide: 'Une liaison hydrogène met en jeu un atome H lié à O, N ou F.', conclusion: 'NaCl ne contient aucun atome d’hydrogène : l’affirmation « liaisons hydrogène » n’est pas plausible.', options: [
+      V('aucun : NaCl ne contient que du sodium et du chlore', 'Sans atome d’hydrogène, aucune liaison hydrogène n’est possible dans le cristal.'),
+      F('un par formule : l’eau de l’air apporte l’hydrogène', 'Le cristal sec est formé de Na et de Cl seulement : l’eau de l’air n’appartient pas au cristal.'),
+      F('autant que d’atomes de sodium, comme dans NaOH', 'NaCl n’est pas NaOH : sa formule ne contient ni O ni H.'),
+    ] },
     ver: 'Le solide ionique NaCl n’est pas fait de molécules mais d’ions Na⁺ et Cl⁻ : ce sont des attractions électrostatiques entre ions de signes opposés qui assurent sa cohésion. Il n’y a d’ailleurs aucun atome d’hydrogène pour former des liaisons hydrogène.',
     q2: 'Quelle erreur explique le mieux cette phrase ?',
     options: [
@@ -3368,7 +3368,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'coh-val-sel-cyclohexane', domaine: 'Cohésion et solubilité', niveau: 2, titre: 'Du sel dans du cyclohexane', plausible: false,
     enonce: 'Un élève verse 5 g de chlorure de sodium dans 100 mL de cyclohexane (solvant apolaire), agite longuement et annonce : « le sel est entièrement dissous, car le cyclohexane est un liquide comme l’eau ».',
-    reperes: [['Chlorure de sodium', 'solide ionique : ions Na⁺ et Cl⁻'], ['Cyclohexane', 'molécules apolaires, sans charges partielles'], ['Solvater un ion', 'demande un solvant dont les molécules portent des charges partielles']],
+    reperes: [['Solubilité du chlorure de sodium dans l’eau', '≈ 36 g pour 100 g d’eau']],
+    estimation: { q: 'Quelle masse de chlorure de sodium se dissout dans 100 mL de cyclohexane ?', aide: 'Les molécules de cyclohexane sont apolaires : elles ne portent aucune charge partielle pour entourer des ions.', conclusion: 'Presque rien ne se dissout dans le cyclohexane : « entièrement dissous » n’est pas plausible.', options: [
+      V('presque rien, quasiment 0 g', 'Sans charges partielles, le cyclohexane ne peut pas entourer les ions Na⁺ et Cl⁻ : le sel reste solide.'),
+      F('les 5 g : tout se dissout', 'Le sel est très soluble dans l’eau, solvant polaire, mais pas dans un solvant apolaire : ce n’est pas « un liquide comme l’eau ».'),
+      F('environ 2,5 g, la moitié, car le cyclohexane est moins polaire que l’eau', 'Un solvant apolaire n’a pas une demi-capacité à dissoudre des ions : sans pôles, il n’en dissout presque pas.'),
+    ] },
     ver: 'Pour dissoudre un solide ionique, il faut un solvant polaire, dont les pôles δ+ et δ− entourent les ions. Les molécules apolaires du cyclohexane n’exercent aucune attraction sur Na⁺ et Cl⁻ : le sel reste solide au fond.',
     q2: 'Quelle erreur explique le mieux cette conclusion ?',
     options: [
@@ -4190,7 +4195,12 @@ export const PLAUSIBLES = [
   // ── Chimie organique (1re spé) ──
   P({ id: 'org-brute-hexane', domaine: 'Chimie organique', niveau: 1, titre: 'Formule brute de l’hexane', plausible: false,
     ...presenter({ contexte: 'L’hexane est un alcane linéaire à 6 atomes de carbone.', suite: 'Un élève écrit sa formule semi-développée, CH₃–CH₂–CH₂–CH₂–CH₂–CH₃, puis annonce la formule brute C₆H₁₂.' }),
-    reperes: [['Méthane', 'CH₄'], ['Éthane', 'CH₃–CH₃, soit C₂H₆'], ['Règle', 'un atome de carbone établit toujours 4 liaisons']],
+    reperes: [['Méthane', 'CH₄'], ['Éthane', 'CH₃–CH₃, soit C₂H₆']],
+    estimation: { q: 'Pour l’hexane (6 atomes de carbone), combien d’atomes d’hydrogène attend-on, à peu près ?', aide: 'Prolongez la série : le méthane en a 4, l’éthane 6.', conclusion: 'On attend 14 hydrogènes : C₆H₁₂ n’est pas cohérent avec la formule semi-développée écrite.', options: [
+      V('14 : chaque carbone ajouté apporte 2 H de plus, comme de CH₄ à C₂H₆', 'Série CH₄, C₂H₆, C₃H₈… : le nombre d’hydrogènes vaut 2 × (nombre de carbones) + 2.'),
+      F('12 : 2 hydrogènes par atome de carbone', 'Les deux carbones d’extrémité portent chacun 3 H, ce qui ajoute 2 H au total.'),
+      F('6 : un hydrogène par atome de carbone', 'Chaque carbone établit 4 liaisons : il porte bien plus qu’un hydrogène.'),
+    ] },
     ver: 'En comptant les atomes d’hydrogène de la formule semi-développée : 3 + 2 + 2 + 2 + 2 + 3 = 14. La formule brute est C₆H₁₄ ; C₆H₁₂ ne correspond pas à ce qui est écrit (il manque 2 H).',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4199,8 +4209,13 @@ export const PLAUSIBLES = [
       F('Un atome d’oxygène a été ajouté par erreur dans la formule', 'La formule annoncée, C₆H₁₂, ne contient pas d’oxygène : l’erreur porte sur les hydrogènes.'),
     ] }),
   P({ id: 'org-brute-butanal', domaine: 'Chimie organique', niveau: 2, titre: 'Formule brute du butanal', plausible: true,
-    ...presenter({ contexte: 'Le butanal est un aldéhyde dont la formule semi-développée est CH₃–CH₂–CH₂–CHO.', suite: 'Un élève annonce la formule brute C₄H₈O.' }),
-    reperes: [['Butane', 'CH₃–CH₂–CH₂–CH₃, soit C₄H₁₀'], ['Règle', 'un atome de carbone établit toujours 4 liaisons (C=O compte pour 2)'], ['Groupe –CHO', 'un carbone, un oxygène, un hydrogène']],
+    ...presenter({ contexte: 'Le butanal est un aldéhyde à 4 atomes de carbone dont la formule semi-développée est CH₃–CH₂–CH₂–CHO.', suite: 'Un élève annonce la formule brute C₄H₈O.' }),
+    reperes: [['Butane', 'CH₃–CH₂–CH₂–CH₃, soit C₄H₁₀'], ['Groupe –CHO', 'un carbone, un oxygène, un hydrogène']],
+    estimation: { q: 'Par rapport au butane C₄H₁₀, combien d’atomes d’hydrogène le butanal compte-t-il, à peu près ?', aide: 'Le dernier carbone du butanal est lié à O par une double liaison et à un seul H.', options: [
+      V('8 : deux de moins que le butane', 'Le carbone du groupe –CHO ne porte qu’un H, contre 3 pour un CH₃ : le butanal a 8 H.'),
+      F('10 : autant que le butane, puisqu’il a aussi 4 carbones', 'Le nombre d’hydrogènes dépend de la famille : la double liaison C=O en retire 2.'),
+      F('12 : deux de plus que le butane', 'Une double liaison diminue le nombre d’hydrogènes, elle ne l’augmente pas.'),
+    ] },
     ver: 'On compte 4 C, 1 O et 3 + 2 + 2 + 1 = 8 H : C₄H₈O est correct. Le butanal a 2 H de moins que le butane (C₄H₁₀), car le carbone du groupe –CHO porte une double liaison avec l’oxygène.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4209,8 +4224,13 @@ export const PLAUSIBLES = [
       F('Cohérent, car la formule brute d’un composé à 4 carbones comporte toujours 8 H', 'Ce n’est pas général : le butane en a 10 et l’acide butanoïque (C₄H₈O₂) 8 mais avec 2 O. Il faut compter à partir de la formule semi-développée.'),
     ] }),
   P({ id: 'org-val-cooh-alcool', domaine: 'Chimie organique', niveau: 1, titre: 'Alcool ou acide ?', plausible: false,
-    enonce: 'Un élève observe la molécule CH₃–CH₂–COOH et écrit : « il y a un groupe –OH dans la molécule, donc c’est un alcool ».',
-    reperes: [['Alcool', 'groupe –OH lié à un carbone qui ne porte pas de C=O'], ['Acide carboxylique', 'groupe –COOH : un C=O et un –OH sur le même carbone'], ['Suffixes', '-ol : alcool ; -oïque : acide carboxylique']],
+    enonce: 'Un élève observe la molécule CH₃–CH₂–COOH (3 atomes de carbone) et écrit : « il y a un groupe –OH dans la molécule, donc c’est un alcool ».',
+    reperes: [['Suffixes', '-ol : alcool ; -oïque : acide carboxylique']],
+    estimation: { q: 'Combien d’atomes d’oxygène la molécule CH₃–CH₂–COOH contient-elle ?', aide: 'Comptez les O dans le groupe –COOH écrit en bout de chaîne.', conclusion: 'La molécule contient 2 atomes d’oxygène, l’un dans C=O et l’autre dans –OH : un alcool n’en aurait qu’un.', options: [
+      V('2 : un dans le groupe C=O et un dans le groupe –OH', 'Le groupe –COOH comporte deux oxygènes sur le même carbone : c’est le groupe d’un acide carboxylique.'),
+      F('1 : celui du groupe –OH seulement', 'Le groupe –COOH contient aussi un oxygène dans le C=O : cela fait 2 atomes d’oxygène.'),
+      F('3 : un par carbone de la chaîne', 'Les carbones n’ont pas chacun un oxygène : seul le dernier porte le groupe –COOH.'),
+    ] },
     ver: 'Dans –COOH, le –OH est lié à un carbone qui porte aussi un C=O : l’ensemble forme le groupe carboxyle, caractéristique des acides carboxyliques. CH₃–CH₂–COOH est l’acide propanoïque.',
     q2: 'Quelle erreur explique le mieux ce raisonnement ?',
     options: [
@@ -4219,8 +4239,13 @@ export const PLAUSIBLES = [
       F('il compte mal les atomes de carbone de la chaîne principale', 'Le nombre de carbones (3) est correct et n’intervient pas dans le choix de la famille.'),
     ] }),
   P({ id: 'org-val-propanal-ok', domaine: 'Chimie organique', niveau: 2, titre: 'Famille et nom de CH₃–CH₂–CHO', plausible: true,
-    enonce: 'Un élève écrit : « CH₃–CH₂–CHO : le groupe C=O est en bout de chaîne, lié à un atome d’hydrogène ; c’est un aldéhyde, de nom propanal ».',
-    reperes: [['Aldéhyde', 'C=O en bout de chaîne, lié à un H ; suffixe -al'], ['Cétone', 'C=O au milieu de la chaîne, lié à deux C ; suffixe -one'], ['Chaîne', 'le carbone du groupe C=O compte dans la chaîne']],
+    enonce: 'Un élève étudie CH₃–CH₂–CHO (3 atomes de carbone) et écrit : « le groupe C=O est en bout de chaîne, lié à un atome d’hydrogène ; c’est un aldéhyde, de nom propanal ».',
+    reperes: [['Aldéhyde', 'C=O en bout de chaîne, lié à un H ; suffixe -al'], ['Cétone', 'C=O au milieu de la chaîne, lié à deux C ; suffixe -one']],
+    estimation: { q: 'Combien d’atomes de carbone compte la chaîne de CH₃–CH₂–CHO, celui du groupe –CHO compris ?', aide: 'Le nom de la chaîne (méth-, éth-, prop-, but-) dépend de ce nombre.', options: [
+      V('3 : « prop- »', 'CH₃, CH₂ et le carbone de –CHO : trois carbones dans la chaîne.'),
+      F('2 : « éth- », car –CHO n’est pas dans la chaîne', 'Le carbone du groupe –CHO fait partie de la chaîne : il faut le compter.'),
+      F('4 : « but- », car –CHO compte pour deux', 'Le groupe –CHO ne contient qu’un seul carbone.'),
+    ] },
     ver: 'La chaîne compte 3 carbones (« prop- », celui de –CHO compris), le C=O est en bout de chaîne et lié à un H : c’est bien un aldéhyde, le propanal.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -4229,8 +4254,13 @@ export const PLAUSIBLES = [
       F('faux : le nom devrait être éthanal, car il n’y a que deux carbones écrits avant –CHO', 'Le carbone du groupe –CHO compte aussi dans la chaîne : 2 + 1 = 3 carbones, donc propanal ; l’éthanal est CH₃–CHO.'),
     ] }),
   P({ id: 'org-nom-butanone', domaine: 'Chimie organique', niveau: 2, titre: 'Quel nom pour CH₃–CH₂–CO–CH₃ ?', plausible: false,
-    ...presenter({ contexte: 'Un élève doit nommer le composé de formule semi-développée CH₃–CH₂–CO–CH₃, qui porte un groupe C=O.', suite: 'Il répond « butanal ».' }),
+    ...presenter({ contexte: 'Un élève doit nommer le composé de formule semi-développée CH₃–CH₂–CO–CH₃, qui porte 1 groupe C=O.', suite: 'Il répond « butanal ».' }),
     reperes: [['Suffixe -ol', 'alcool (groupe –OH)'], ['Suffixe -al', 'aldéhyde : C=O en bout de chaîne, lié à un H'], ['Suffixe -one', 'cétone : C=O au milieu de la chaîne, lié à deux C'], ['Suffixe -oïque', 'acide carboxylique (groupe –COOH)']],
+    estimation: { q: 'Combien d’atomes de carbone compte CH₃–CH₂–CO–CH₃, et le C=O est-il lié à combien de carbones ?', aide: 'Regardez les voisins du groupe C=O dans la formule écrite.', conclusion: 'La chaîne compte 4 carbones et le C=O est lié à 2 carbones : ce n’est pas un aldéhyde, qui aurait un H sur le C=O.', options: [
+      V('4 carbones ; le C=O est lié à 2 carbones', 'Il est au milieu de la chaîne : CH₃–CH₂ d’un côté, CH₃ de l’autre.'),
+      F('4 carbones ; le C=O est lié à 1 carbone et 1 hydrogène', 'Dans la formule écrite, le C=O n’a aucun H : il est entouré de deux carbones.'),
+      F('3 carbones ; le C=O est en bout de chaîne', 'Il y a 4 carbones, et le C=O est entouré de chaque côté par un carbone.'),
+    ] },
     ver: 'Dans CH₃–CH₂–CO–CH₃, le C=O est au milieu de la chaîne, lié à deux carbones : c’est une cétone, la butanone. « Butanal » est le nom de l’aldéhyde CH₃–CH₂–CH₂–CHO, dont le C=O est en bout de chaîne.',
     q2: 'Quelle erreur explique le mieux cette réponse ?',
     options: [
@@ -4508,8 +4538,13 @@ export const PLAUSIBLES = [
     ] }),
 
   P({ id: 'diss1g-val-eau-ecrite', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 1, titre: 'Dissolution du chlorure de potassium', plausible: false,
-    enonce: 'Pour modéliser la dissolution du chlorure de potassium dans l’eau, un élève écrit : KCl(s) + H₂O(l) → K⁺(aq) + Cl⁻(aq). Il explique : « l’eau participe à la dissolution, donc je l’écris à gauche ».',
-    reperes: [['Notation (s)', 'espèce à l’état solide'], ['Notation (aq)', 'espèce dissoute, entourée de molécules d’eau'], ['L’eau', 'solvant : elle n’est pas écrite dans cette équation']],
+    enonce: 'Pour modéliser la dissolution de 1 mol de chlorure de potassium dans l’eau, un élève écrit : KCl(s) + H₂O(l) → K⁺(aq) + Cl⁻(aq). Il explique : « l’eau participe à la dissolution, donc je l’écris à gauche ».',
+    reperes: [['Notation (s)', 'espèce à l’état solide'], ['Notation (aq)', 'espèce dissoute, entourée de molécules d’eau']],
+    estimation: { q: 'Dans l’équation de dissolution de KCl, combien d’espèces doivent figurer à gauche de la flèche ?', aide: 'Cherchez ce qui est écrit à l’état solide, et regardez comment on note l’eau qui entoure les ions.', conclusion: 'À gauche, seul le solide KCl(s) doit figurer : l’eau écrite en plus n’est pas plausible, elle est le solvant.', options: [
+      V('une seule : le solide KCl(s), l’eau étant le solvant', 'L’eau entoure les ions, ce que (aq) indique déjà : elle n’est pas un réactif de l’équation de dissolution.'),
+      F('deux : le solide et l’eau, qui participe à la dissolution', 'L’eau participe en entourant les ions, mais cela se note (aq) sur les ions : elle n’est pas écrite à gauche.'),
+      F('aucune : tout s’écrit à droite avec (aq)', 'Le solide de départ s’écrit bien à gauche, noté (s) : c’est lui qui se dissout.'),
+    ] },
     ver: 'L’eau entoure bien les ions (c’est ce que signifie (aq)), mais elle est le solvant et ne s’écrit pas dans l’équation de dissolution. L’équation attendue est KCl(s) → K⁺(aq) + Cl⁻(aq).',
     q2: 'Quelle erreur explique le mieux cette équation ?',
     options: [
@@ -4518,8 +4553,13 @@ export const PLAUSIBLES = [
       F('il a inversé les états : le solide est noté (aq) et les ions (s)', 'Les états sont corrects : (s) pour le solide à gauche, (aq) pour les ions à droite.'),
     ] }),
   P({ id: 'diss1g-val-charge-alcl3', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 2, titre: 'Dissolution du chlorure d’aluminium', plausible: false,
-    enonce: 'Le chlorure d’aluminium solide est formé d’ions Al³⁺ et Cl⁻. Un élève écrit l’équation de sa dissolution : AlCl₃(s) → Al³⁺(aq) + Cl⁻(aq).',
-    reperes: [['Solide', 'électriquement neutre : charge totale 0'], ['Ion Al³⁺', 'charge +3'], ['Ion Cl⁻', 'charge −1']],
+    enonce: 'Un élève écrit l’équation de dissolution de 1 mol de chlorure d’aluminium solide, formé d’ions Al³⁺ et Cl⁻ : AlCl₃(s) → Al³⁺(aq) + Cl⁻(aq).',
+    reperes: [['Ion chlorure', 'Cl⁻ : charge −1']],
+    estimation: { q: 'Le solide AlCl₃ est neutre. Combien d’ions Cl⁻ faut-il écrire à droite pour un ion Al³⁺ ?', aide: 'Les charges des ions à droite doivent se compenser, comme dans le solide.', conclusion: 'Il faut 3 ions Cl⁻ pour un ion Al³⁺ : l’équation de l’élève, avec un seul Cl⁻, n’est pas plausible.', options: [
+      V('3 ions Cl⁻ : (+3) + 3 × (−1) = 0', 'Chaque ion Cl⁻ compense une charge +, il en faut trois pour les trois charges de Al³⁺.'),
+      F('1 ion Cl⁻ : comme dans NaCl', 'Dans NaCl, Na⁺ ne porte qu’une charge + : un seul Cl⁻ suffit. Ici l’ion Al³⁺ porte trois charges +.'),
+      F('2 ions Cl⁻ : comme dans CaCl₂', 'Dans CaCl₂, Ca²⁺ porte deux charges + : deux Cl⁻ suffisent. L’ion Al³⁺ en porte trois.'),
+    ] },
     ver: 'Le solide est neutre : la somme des charges des ions à droite doit aussi valoir 0. Ici (+3) + (−1) = +2, ce n’est pas le cas. Il faut trois ions Cl⁻ : AlCl₃(s) → Al³⁺(aq) + 3 Cl⁻(aq), car (+3) + 3 × (−1) = 0.',
     q2: 'Quelle erreur explique le mieux cette équation ?',
     options: [
@@ -4529,7 +4569,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'diss1g-val-equation-cacl2-ok', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 2, titre: 'Dissolution du chlorure de calcium', plausible: true,
     enonce: 'Le chlorure de calcium solide est formé d’ions Ca²⁺ et Cl⁻. Un élève écrit l’équation de sa dissolution : CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq). Il vérifie : « la charge est conservée : 0 = (+2) + 2 × (−1) ».',
-    reperes: [['Solide', 'électriquement neutre : charge totale 0'], ['Ion Ca²⁺', 'charge +2'], ['Ion Cl⁻', 'charge −1']],
+    reperes: [['Ion chlorure', 'Cl⁻ : charge −1']],
+    estimation: { q: 'Dans CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq), quelle est la charge totale des ions à droite de la flèche ?', aide: 'Additionnez les charges de tous les ions, en tenant compte des coefficients.', options: [
+      V('0 : (+2) + 2 × (−1)', 'Les deux charges − des deux ions Cl⁻ compensent les deux charges + de Ca²⁺ : la charge totale est celle du solide, nulle.'),
+      F('+1 : (+2) + (−1)', 'Il y a deux ions Cl⁻ (coefficient 2) : leur charge totale est −2, pas −1.'),
+      F('−2 : seuls les ions chlorure comptent', 'Il faut compter aussi l’ion Ca²⁺ : (+2) + (−2) = 0.'),
+    ] },
     ver: 'L’équation est correcte : CaCl₂ contient 1 ion Ca²⁺ et 2 ions Cl⁻, les états (s) et (aq) sont bien notés, et la charge est conservée : (+2) + 2 × (−1) = 0.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -4539,7 +4584,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'diss1g-val-cl-mgcl2', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 1, titre: 'Ions chlorure dans une solution de chlorure de magnésium', plausible: false,
     enonce: 'Une solution de chlorure de magnésium MgCl₂ est préparée avec une concentration en soluté apporté c = 0,10 mol/L. Un élève annonce : « la concentration effective en ions chlorure est [Cl⁻] = 0,10 mol/L, comme c ».',
-    reperes: [['Équation', 'MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)'], ['Coefficient de Cl⁻', '2 : deux ions par formule dissoute'], ['Relation', '[ion] = coefficient × c']],
+    reperes: [['Ion magnésium', 'Mg²⁺ : charge +2'], ['Ion chlorure', 'Cl⁻ : charge −1']],
+    estimation: { q: 'Pour c = 0,10 mol/L de MgCl₂, quelle concentration en ions chlorure attend-on, à peu près ?', aide: 'Combien d’ions Cl⁻ faut-il pour compenser la charge d’un ion Mg²⁺ ?', conclusion: 'Chaque formule libère deux ions Cl⁻ : [Cl⁻] est de l’ordre de 0,20 mol/L. La valeur 0,10 mol/L de l’élève n’est pas plausible.', options: [
+      V('0,20 mol/L : deux ions Cl⁻ par formule dissoute', 'Un ion Mg²⁺ (2 charges +) est compensé par deux ions Cl⁻ : [Cl⁻] = 2 × 0,10 mol/L.'),
+      F('0,10 mol/L : la même que c', 'Ce serait vrai avec un seul ion Cl⁻ par formule, comme dans NaCl.'),
+      F('0,30 mol/L : les trois ions de la formule sont des ions chlorure', 'Un seul des trois ions est Mg²⁺ : seuls deux ions par formule sont des ions chlorure.'),
+    ] },
     ver: 'Chaque formule MgCl₂ dissoute libère deux ions Cl⁻ : [Cl⁻] = 2 × c = 0,20 mol/L. L’élève a pris pour [Cl⁻] la concentration en soluté apporté, comme si le coefficient valait 1 ; seul [Mg²⁺] vaut c.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4549,7 +4599,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'diss1g-val-masse-nacl', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 2, titre: 'Concentration des ions dans une solution de sel', plausible: true,
     enonce: 'On dissout 5,85 g de chlorure de sodium NaCl (M = 58,5 g/mol) dans une fiole jaugée de 500,0 mL, complétée jusqu’au trait de jauge. Un élève annonce : « [Na⁺] = [Cl⁻] = 0,200 mol/L ».',
-    reperes: [['Quantité de soluté', 'n = frac(m|M)'], ['Soluté apporté', 'c = frac(n|V), V = 0,5000 L'], ['Équation', 'NaCl(s) → Na⁺(aq) + Cl⁻(aq) : coefficients 1 et 1']],
+    reperes: [['Pour comparer', 'une solution de laboratoire courante : 0,01 à 1 mol/L']],
+    estimation: { q: 'Avec 5,85 g de NaCl dans 500,0 mL, quelle concentration en ions chlorure attend-on, à peu près ?', aide: 'Calculez d’abord la quantité de matière de NaCl dissous : 5,85 g, c’est 10 % de la masse molaire.', options: [
+      V('0,2 mol/L : 0,100 mol dans un demi-litre', '5,85 g de NaCl représentent 0,100 mol ; dans 0,5 L, cela fait 0,2 mol/L, et chaque formule libère un seul ion Cl⁻.'),
+      F('0,4 mol/L : NaCl contient deux éléments, donc deux fois plus d’ions Cl⁻', 'Le nombre d’éléments de la formule ne compte pas : NaCl libère un seul ion Cl⁻ par formule dissoute.'),
+      F('0,1 mol/L : la quantité de matière, sans la diviser par le volume', 'Une concentration est une quantité de matière par litre : il faut diviser 0,100 mol par 0,5 L.'),
+    ] },
     ver: 'n = frac(5,85|58,5) = 0,100 mol dans 0,5000 L : c = 0,200 mol/L. Les coefficients de Na⁺ et de Cl⁻ valent 1 : [Na⁺] = [Cl⁻] = c = 0,200 mol/L. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4559,7 +4614,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'diss1g-val-sulfate-sodium', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 2, titre: 'Ions d’une solution de sulfate de sodium', plausible: true,
     enonce: 'Une solution de sulfate de sodium Na₂SO₄ est préparée avec une concentration en soluté apporté c = 0,050 mol/L. Un élève annonce : « [Na⁺] = 0,10 mol/L et [SO₄²⁻] = 0,050 mol/L ».',
-    reperes: [['Équation', 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)'], ['Coefficient de Na⁺', '2'], ['Coefficient de SO₄²⁻', '1 (ion polyatomique)']],
+    reperes: [['Ion sodium', 'Na⁺ : charge +1'], ['Ion sulfate', 'SO₄²⁻ : ion polyatomique de charge 2−']],
+    estimation: { q: 'Pour c = 0,050 mol/L de Na₂SO₄, quelle concentration en ions sodium attend-on, à peu près ?', aide: 'Combien d’ions Na⁺ faut-il pour compenser la charge d’un ion sulfate ?', options: [
+      V('0,10 mol/L : deux ions Na⁺ par formule dissoute', 'Un ion SO₄²⁻ (2 charges −) est compensé par deux ions Na⁺ : [Na⁺] = 2 × 0,050 mol/L.'),
+      F('0,050 mol/L : la même que c', 'Ce serait vrai avec un seul ion Na⁺ par formule : la formule Na₂SO₄ en contient deux.'),
+      F('0,025 mol/L : la moitié, les deux ions se partageant c', 'Les ions ne se partagent pas c : chaque formule dissoute libère deux ions Na⁺, ce qui multiplie c par 2.'),
+    ] },
     ver: 'D’après l’équation, [Na⁺] = 2 × c = 0,10 mol/L et [SO₄²⁻] = 1 × c = 0,050 mol/L : les valeurs annoncées sont cohérentes.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4569,7 +4629,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'diss1g-val-sulfate-casse', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 3, titre: 'Dissolution du sulfate de sodium', plausible: false,
     enonce: 'Le sulfate de sodium solide est formé d’ions sodium Na⁺ et d’ions sulfate SO₄²⁻ (ion polyatomique, charge donnée). Un élève écrit l’équation de dissolution : Na₂SO₄(s) → 2 Na⁺(aq) + S²⁻(aq) + 4 O²⁻(aq). Il explique : « la formule contient un atome de soufre et quatre atomes d’oxygène, donc je les sépare ».',
-    reperes: [['Ion sulfate', 'SO₄²⁻ : ion polyatomique, charge 2− donnée'], ['Solide', 'neutre : charge totale 0'], ['Ions à droite', 'la somme des charges doit être nulle']],
+    reperes: [['Charges des ions écrits à droite', 'Na⁺ : +1 ; S²⁻ : −2 ; O²⁻ : −2']],
+    estimation: { q: 'Dans l’équation de l’élève, quelle est la charge totale des ions écrits à droite de la flèche ?', aide: 'Additionnez les charges en tenant compte des coefficients : 2 Na⁺, 1 S²⁻ et 4 O²⁻.', conclusion: 'Le solide est neutre : la charge totale à droite devrait être nulle. Avec −8, l’équation de l’élève n’est pas plausible.', options: [
+      V('−8 : 2 × (+1) + (−2) + 4 × (−2)', 'Les deux charges + de Na⁺ sont loin de compenser les charges − de S²⁻ et des quatre O²⁻.'),
+      F('0 : la charge du solide, qui est neutre', 'C’est la valeur attendue pour une équation juste, mais le calcul avec les ions écrits donne −8.'),
+      F('−4 : seuls les ions oxygène comptent', 'Il faut compter tous les ions de la partie droite : Na⁺, S²⁻ et O²⁻ ; le total est −8.'),
+    ] },
     ver: 'L’ion sulfate SO₄²⁻ est un ion polyatomique : il reste groupé en solution. Séparer ses atomes en ions S²⁻ et O²⁻ crée des ions qui n’existent pas et ne conserve pas la charge : 2 × (+1) + (−2) + 4 × (−2) = −8. L’équation correcte est Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq).',
     q2: 'Quelle erreur explique le mieux cette équation ?',
     options: [
@@ -4577,10 +4642,14 @@ export const PLAUSIBLES = [
       F('il a oublié le coefficient 2 devant Na⁺ dans l’équation de dissolution', 'Le coefficient 2 est bien écrit devant Na⁺ : l’erreur concerne l’ion sulfate.'),
       F('il a noté (aq) pour des ions qui devraient être notés (s)', 'Les ions dissous se notent bien (aq) ; (s) est réservé au solide, à gauche.'),
     ] }),
-
   P({ id: 'diss1g-val-conversion-ml', domaine: 'Dissolution d’un solide ionique : équation et concentration des ions', niveau: 2, titre: 'Concentration en ions chlorure d’une solution de sel', plausible: false,
     enonce: 'On dissout 2,92 g de chlorure de sodium NaCl (M = 58,5 g/mol) dans une fiole jaugée de 250 mL, complétée jusqu’au trait de jauge. Un élève calcule n = frac(m|M) = 0,0499 mol, puis c = frac(n|V) = frac(0,0499|250) = 2,0 × 10⁻⁴ mol/L, et annonce : « [Cl⁻] = 2,0 × 10⁻⁴ mol/L, car le coefficient de Cl⁻ vaut 1 ».',
-    reperes: [['Équation de dissolution', 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)'], ['Concentration en soluté apporté', 'c = frac(n|V)'], ['Ordre de grandeur', 'une solution de laboratoire courante : 0,01 à 1 mol/L']],
+    reperes: [['Ordre de grandeur', 'une solution de laboratoire courante : 0,01 à 1 mol/L'], ['Fiole jaugée de 250 mL', 'un quart de litre']],
+    estimation: { q: 'Avec 0,0499 mol de NaCl dans une fiole de 250 mL, quelle concentration en ions chlorure attend-on, à peu près ?', aide: 'Environ 0,05 mol dans un quart de litre : combien de mol dans un litre ?', conclusion: 'On attend de l’ordre de 0,2 mol/L : 2,0 × 10⁻⁴ mol/L, mille fois trop faible, n’est pas plausible.', options: [
+      V('de l’ordre de 0,2 mol/L', 'Un quart de litre contient 0,05 mol : un litre en contiendrait quatre fois plus, soit 0,2 mol.'),
+      F('de l’ordre de 2 × 10⁻⁴ mol/L', 'Ce serait une solution mille fois plus diluée que celle d’une fiole contenant 0,05 mol dans un quart de litre.'),
+      F('de l’ordre de 12 mol/L', 'Une telle concentration serait extrême : 0,05 mol dans un quart de litre ne la donne pas.'),
+    ] },
     ver: 'Le raisonnement sur le coefficient est juste, mais 0,0499 mol dans un quart de litre ne peut pas donner une concentration aussi faible : il faut convertir 250 mL en 0,250 L. Alors c = frac(0,0499|0,250) = 0,200 mol/L et [Cl⁻] = c = 0,200 mol/L.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4590,7 +4659,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lewis1g-val-ammonium', domaine: 'Schéma de Lewis des molécules et des ions', niveau: 1, titre: 'Doublets de l’ion ammonium NH₄⁺', plausible: false,
     enonce: 'Un élève cherche le nombre d’électrons de valence de l’ion ammonium NH₄⁺ (l’azote en a 5, chaque hydrogène 1). Il annonce : « il y a 9 électrons de valence, donc 4,5 doublets à placer ».',
-    reperes: [['Électrons de valence', 'H : 1 ; N : 5'], ['Doublet', 'paire d’électrons, liante ou non liante']],
+    reperes: [['Doublet', 'paire d’électrons, liante ou non liante']],
+    estimation: { q: 'Pour l’ion NH₄⁺ (une charge +), combien d’électrons de valence attend-on dans le schéma de Lewis ?', aide: 'Comptez les électrons des atomes pris séparément, puis regardez la charge de l’ion.', conclusion: 'Le schéma de NH₄⁺ comporte 8 électrons, soit 4 doublets entiers : 9 électrons et 4,5 doublets ne sont pas plausibles.', options: [
+      V('8 électrons : 5 + 4 − 1', 'Les atomes seuls apportent 5 + 4 × 1 = 9 électrons ; la charge + indique un électron perdu : 8 électrons, soit 4 doublets.'),
+      F('9 électrons : 5 + 4', 'C’est le total des atomes seuls : l’ion a perdu un électron, ce que la charge + signale.'),
+      F('10 électrons : 5 + 4 + 1', 'Une charge + indique un électron perdu, pas gagné : il faut retirer cet électron du total.'),
+    ] },
     ver: 'Un nombre de doublets doit être entier : 4,5 doublets n’a pas de sens. L’élève n’a pas retiré l’électron perdu par l’ion (charge +1) : n_T = 9 − 1 = 8 électrons, soit 4 doublets.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4600,17 +4674,27 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lewis1g-val-diazote', domaine: 'Schéma de Lewis des molécules et des ions', niveau: 2, titre: 'Schéma de la molécule de diazote N₂', plausible: false,
     enonce: 'Un élève propose pour N₂ le schéma N=N : une liaison double et un doublet non liant sur chaque atome d’azote. Il affirme que chaque atome N est bien entouré de 8 électrons.',
-    reperes: [['L’azote seul', 'a 5 électrons de valence'], ['L’octet', 'c’est 8 électrons autour d’un atome'], ['Compter autour d’un atome', '2 électrons par liaison (doublet partagé) et 2 par doublet non liant']],
+    reperes: [['L’azote seul', 'a 5 électrons de valence'], ['Compter autour d’un atome', '2 électrons par liaison (doublet partagé) et 2 par doublet non liant']],
+    estimation: { q: 'Dans le schéma N=N proposé (liaison double, un doublet non liant sur chaque N), combien d’électrons entourent chaque atome d’azote ?', aide: 'Une liaison double contient deux doublets partagés ; ajoutez les doublets non liants du même atome.', conclusion: 'Chaque N est entouré de 6 électrons seulement : l’affirmation « 8 électrons » n’est pas plausible.', options: [
+      V('6 électrons : 2 doublets de la liaison double et 1 doublet non liant', 'Autour de chaque N : 2 × 2 électrons de liaison + 2 électrons du doublet non liant = 6.'),
+      F('8 électrons : la liaison double et le doublet non liant font 4 doublets', 'La liaison double compte pour deux doublets, mais le doublet non liant n’en ajoute qu’un : 3 doublets, soit 6 électrons.'),
+      F('4 électrons : seulement ceux de la liaison double', 'Il faut aussi compter le doublet non liant porté par chaque atome N : 4 + 2 = 6 électrons.'),
+    ] },
     ver: 'Autour de chaque N : 2 liaisons × 2 + 1 doublet non liant × 2 = 6 électrons, pas 8. Les 5 doublets de N₂ (n_T = 10) doivent être répartis en une liaison triple et un doublet non liant sur chaque N : 3 × 2 + 2 = 8.',
-    q2: 'Que penser de cette affirmation ?',
+    q2: 'Quelle erreur contient cette affirmation ?',
     options: [
-      V('elle est fausse : chaque N n’a que 6 électrons autour de lui, pas 8', 'Il faut compter 2 électrons par liaison : 2 × 2 + 2 = 6. Avec une liaison triple, on obtient 3 × 2 + 2 = 8.'),
-      F('elle est juste : le schéma contient bien les 5 doublets de N₂', 'Le schéma ne contient que 2 + 1 + 1 = 4 doublets, alors que N₂ en compte 5 (n_T = 10) : autour de chaque N, il y a 2 × 2 + 2 = 6 électrons.'),
-      F('elle est juste : l’azote forme toujours deux liaisons dans une molécule', 'Il manque 8 − 5 = 3 électrons à l’azote : il forme trois liaisons, ici une liaison triple entre les deux atomes.'),
+      V('il compte mal : chaque N n’a que 6 électrons autour de lui, pas 8', 'Il faut compter 2 électrons par liaison : 2 × 2 + 2 = 6. Avec une liaison triple, on obtient 3 × 2 + 2 = 8.'),
+      F('il a pris 4 électrons de valence pour chaque atome N', 'Le comptage de départ est correct : l’azote a 5 électrons de valence, soit n_T = 10 pour N₂. L’erreur porte sur le nombre d’électrons qu’il voit autour de chaque atome.'),
+      F('il oublie que l’azote forme toujours deux liaisons dans une molécule', 'Il manque 8 − 5 = 3 électrons à l’azote : il forme trois liaisons, pas deux.'),
     ] }),
   P({ id: 'lewis1g-val-eau', domaine: 'Schéma de Lewis des molécules et des ions', niveau: 1, titre: 'Doublets de la molécule d’eau H₂O', plausible: true,
     enonce: 'Un élève annonce pour l’eau H₂O (l’oxygène a 6 électrons de valence, chaque hydrogène 1) : « n_T = 8 électrons de valence, soit 4 doublets, dont 2 liants et 2 non liants ».',
-    reperes: [['Comptage', 'n_T = somme des électrons de valence ; n_D = frac(n_T|2)'], ['Chaque H', 'forme une liaison avec O et n’a pas de doublet non liant (duet)'], ['L’oxygène', 'doit avoir 8 électrons autour de lui']],
+    reperes: [['Un doublet', 'deux électrons mis en commun entre deux atomes, ou portés par un seul atome']],
+    estimation: { q: 'Pour la molécule H₂O, combien de doublets attend-on dans le schéma de Lewis ?', aide: 'Additionnez les électrons de valence des trois atomes, puis regroupez-les par deux.', options: [
+      V('4 doublets : 6 + 1 + 1 = 8 électrons', 'Les trois atomes apportent 8 électrons, soit 4 paires.'),
+      F('8 doublets : un doublet par électron', 'Un doublet contient deux électrons : 8 électrons font 4 doublets, pas 8.'),
+      F('3 doublets : un par atome', 'Le nombre de doublets ne dépend pas du nombre d’atomes mais du nombre d’électrons de valence, regroupés par deux.'),
+    ] },
     ver: 'n_T = 6 + 2 × 1 = 8 électrons et n_D = 4 doublets. Les deux liaisons O–H font 2 doublets liants ; il reste 2 doublets non liants, sur O (2 × 2 + 2 × 2 = 8 électrons autour de O). Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4619,13 +4703,18 @@ export const PLAUSIBLES = [
       F('pas cohérent : chaque H devrait porter deux doublets non liants', 'Un atome H a déjà 2 électrons autour de lui grâce à la liaison avec O (duet) : il ne peut pas en porter davantage.'),
     ] }),
   P({ id: 'lewis1g-val-hydroxyde', domaine: 'Schéma de Lewis des molécules et des ions', niveau: 2, titre: 'Charge de l’ion hydroxyde HO⁻', plausible: false,
-    enonce: 'Un élève dessine l’ion hydroxyde HO⁻ : une liaison O–H, trois doublets non liants sur l’oxygène, et il place la charge − sur l’atome d’hydrogène.',
-    reperes: [['Charge d’un atome', 'électrons de valence de l’atome seul − électrons qu’il possède dans l’ion'], ['Électrons possédés', 'un par liaison, deux par doublet non liant'], ['Une charge', 'appartient à un atome précis, pas à une liaison']],
+    enonce: 'Un élève dessine l’ion hydroxyde HO⁻ (O : 6 électrons de valence, H : 1) : une liaison O–H, trois doublets non liants sur l’oxygène, et il place la charge − sur l’atome d’hydrogène.',
+    reperes: [['Électrons possédés par un atome', 'un par liaison, deux par doublet non liant'], ['Une charge', 'appartient à un atome précis, pas à une liaison']],
+    estimation: { q: 'Dans ce schéma, combien d’électrons possède chaque atome (un par liaison, deux par doublet non liant) ?', aide: 'Comparez ensuite avec le nombre d’électrons de valence de l’atome seul : l’atome qui en possède un de plus est celui qui porte la charge −.', conclusion: 'L’oxygène possède 7 électrons, un de plus que seul : c’est lui qui porte la charge −, pas l’hydrogène.', options: [
+      V('O : 7 électrons ; H : 1 électron', 'O : 1 liaison + 3 doublets non liants = 1 + 6 = 7 ; H : 1 liaison = 1. O en possède un de plus que seul (6), H autant que seul (1).'),
+      F('O : 8 électrons ; H : 2 électrons', 'Le doublet de la liaison est partagé : chaque atome n’en possède qu’un électron, pas les deux.'),
+      F('O : 6 électrons ; H : 2 électrons', 'Il faut compter l’électron de la liaison et les trois doublets non liants de O ; le doublet de la liaison n’appartient pas entièrement à H.'),
+    ] },
     ver: 'H possède 1 électron dans l’ion, comme seul : il est neutre. L’oxygène en possède 7 alors qu’il en a 6 seul : un de plus, donc c’est lui qui porte la charge −.',
-    q2: 'Que penser de ce schéma ?',
+    q2: 'Quelle erreur contient ce schéma ?',
     options: [
-      V('la charge − va sur O, qui possède un électron de plus que l’atome O seul', 'Charge = électrons de valence seul − électrons possédés : pour O, 6 − 7 = −1 ; pour H, 1 − 1 = 0.'),
-      F('il est juste : H a gagné l’électron en plus dans sa liaison avec O', 'Dans une liaison covalente, le doublet est partagé : H possède 1 électron, comme seul, il est donc neutre.'),
+      V('la charge − est placée sur H, alors que O possède un électron de plus que l’atome O seul', 'Charge = électrons de valence seul − électrons possédés : pour O, 6 − 7 = −1 ; pour H, 1 − 1 = 0.'),
+      F('H a gagné l’électron en plus dans sa liaison avec O : le schéma est juste', 'Dans une liaison covalente, le doublet est partagé : H possède 1 électron, comme seul, il est donc neutre.'),
       F('la charge − devrait être sur la liaison O–H, partagée entre les deux atomes', 'Une charge appartient à un atome, calculée atome par atome ; une liaison est un doublet partagé, elle ne porte pas de charge entière.'),
     ] }),
   // ── Savons et amphiphilie (1G) ──
@@ -4677,7 +4766,12 @@ export const PLAUSIBLES = [
   // ── Géométrie, électronégativité et polarité (1G) ──
   P({ id: 'geo1g-val-co2', domaine: 'Géométrie et polarité des entités', niveau: 2, titre: 'Polarité de la molécule de dioxyde de carbone', plausible: false,
     enonce: 'Un élève écrit : « Les liaisons C=O de CO₂ sont polarisées (Δχ = 1,0), donc la molécule de CO₂ est polaire. » La molécule CO₂ est linéaire (O=C=O).',
-    reperes: [['Une liaison polarisée', 'l’atome le plus électronégatif porte −δ, l’autre +δ ; le dipôle va de G⁻ vers G⁺'], ['Molécule polaire', 'les barycentres G⁺ et G⁻ ne sont pas confondus'], ['Géométrie de CO₂', 'linéaire, angle O–C–O de 180°']],
+    reperes: [['Électronégativités', 'χ(C) = 2,5 ; χ(O) = 3,5'], ['Pour comparer', 'la molécule d’eau, coudée, est polaire']],
+    estimation: { q: 'Dans la molécule linéaire O=C=O, deux liaisons identiques et polarisées pointent en sens opposés. Quel effet global prévoit-on ?', aide: 'Imaginez deux personnes de même force qui tirent une corde chacune de leur côté.', conclusion: 'Les deux effets s’annulent : CO₂ est apolaire, la conclusion de l’élève n’est pas plausible.', options: [
+      V('nul : les deux effets, de même valeur et opposés, s’annulent', 'Les deux liaisons ont le même Δχ et sont alignées en sens contraires : G⁺ et G⁻ sont confondus sur le carbone.'),
+      F('double : les deux effets s’ajoutent', 'Les deux effets ne sont pas dans le même sens : ils s’opposent au lieu de s’ajouter.'),
+      F('celui d’une seule liaison : la seconde ne compte pas', 'Les deux liaisons sont identiques et comptent autant l’une que l’autre.'),
+    ] },
     ver: 'Les deux liaisons C=O sont bien polarisées, mais elles sont opposées : G⁺ et G⁻ sont confondus sur l’atome de carbone, le moment dipolaire est nul et la molécule est apolaire.',
     q2: 'Quelle erreur explique le mieux ce raisonnement ?',
     options: [
@@ -4685,19 +4779,14 @@ export const PLAUSIBLES = [
       F('il a mal calculé Δχ : la liaison C=O n’est pas polarisée', 'Δχ = |3,5 − 2,5| = 1,0 est bien supérieur à 0,4 : les liaisons sont polarisées, ce n’est pas là l’erreur.'),
       F('il a oublié que CO₂ possède des doublets non liants sur le carbone', 'Le carbone de CO₂ ne porte pas de doublet non liant : c’est ce qui rend la molécule linéaire.'),
     ] }),
-  P({ id: 'geo1g-val-eau-lineaire', domaine: 'Géométrie et polarité des entités', niveau: 2, titre: 'Forme de la molécule d’eau', plausible: false,
-    enonce: 'Un élève annonce : « La molécule d’eau H₂O n’a que trois atomes, donc elle est linéaire avec un angle H–O–H de 180°. »',
-    reperes: [['H₂O', 'l’oxygène est lié à 2 atomes H et porte 2 doublets non liants'], ['Doublets autour de O', '4 au total, disposés en tétraèdre'], ['Angle idéal pour 4 doublets en tétraèdre', '109,5°']],
-    ver: 'L’oxygène est entouré de 4 doublets qui s’écartent en tétraèdre : l’angle H–O–H est voisin de 105° (idéal 109,5°). La molécule est coudée, pas linéaire.',
-    q2: 'Quelle erreur explique le mieux ce raisonnement ?',
-    options: [
-      V('il ignore les doublets non liants de l’atome d’oxygène', 'Les 2 doublets non liants de O repoussent les liaisons O–H comme des doublets liants : les trois atomes ne sont pas alignés.'),
-      F('il a compté un seul doublet liant entre O et H', 'Il y a bien un doublet liant par liaison O–H, soit 2 au total : ce n’est pas ce qui change la forme.'),
-      F('il a supposé que les deux liaisons polarisées s’opposent', 'La forme dépend de la répulsion de tous les doublets, pas de la polarité des liaisons : c’est au contraire la forme qui décide si la molécule est polaire.'),
-    ] }),
   P({ id: 'geo1g-val-nh3-plan', domaine: 'Géométrie et polarité des entités', niveau: 2, titre: 'Forme de la molécule d’ammoniac', plausible: false,
     enonce: 'Un élève dessine NH₃ avec l’atome d’azote au centre d’un triangle d’atomes d’hydrogène, tous dans le même plan, avec des angles H–N–H de 120°.',
-    reperes: [['NH₃', 'l’azote est lié à 3 atomes H et porte 1 doublet non liant'], ['Doublets autour de N', '4 au total : disposés en tétraèdre'], ['Angle idéal pour 4 doublets en tétraèdre', '109,5°']],
+    reperes: [['Angles idéaux', '3 doublets : 120° ; 4 doublets : 109,5°']],
+    estimation: { q: 'Autour de l’atome d’azote de NH₃ (N : 5 électrons de valence, H : 1), combien de doublets, liants et non liants, attend-on ?', aide: 'Comptez les électrons de valence des quatre atomes, puis regroupez-les par deux.', conclusion: 'Autour de N, il y a 4 doublets (3 liants et 1 non liant) : ils forment un tétraèdre et non un triangle plan à 120°, le dessin de l’élève n’est pas plausible.', options: [
+      V('4 doublets : 3 liants et 1 non liant', 'n_T = 5 + 3 = 8 électrons, soit 4 doublets : trois sont partagés avec les atomes H, le quatrième reste sur l’azote.'),
+      F('3 doublets : un par atome d’hydrogène', 'Cela oublie le doublet non liant porté par l’azote : 8 électrons font 4 doublets.'),
+      F('5 doublets : un par électron de valence de l’azote', 'Un doublet contient deux électrons : on regroupe les électrons par deux, on ne compte pas un doublet par électron.'),
+    ] },
     ver: 'L’azote porte 4 doublets (3 liants et 1 non liant) : les doublets forment un tétraèdre, les angles H–N–H sont voisins de 107° et la molécule est pyramidale, pas plane.',
     q2: 'Quelle erreur explique le mieux ce dessin ?',
     options: [
@@ -4707,7 +4796,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'geo1g-val-delta-oh', domaine: 'Géométrie et polarité des entités', niveau: 1, titre: 'Écart d’électronégativité de la liaison O–H', plausible: true,
     enonce: 'Un élève calcule Δχ pour la liaison O–H avec χ(O) = 3,5 et χ(H) = 2,2 et trouve Δχ = 1,3. Il conclut que la liaison est polarisée.',
-    reperes: [['Écart', 'Δχ = |χ(A) − χ(B)|, sans signe'], ['Convention de cours', 'liaison considérée comme non polarisée si Δχ ≤ 0,4'], ['Ordre de grandeur', 'les écarts de liaisons usuelles vont de 0 à 2']],
+    reperes: [['Ordre de grandeur', 'les écarts des liaisons usuelles vont de 0 à 2']],
+    estimation: { q: 'Pour la liaison O–H (χ(O) = 3,5 ; χ(H) = 2,2), quel écart Δχ attend-on, à peu près ?', aide: 'Rappel : par convention, une liaison est considérée comme non polarisée si Δχ ≤ 0,4.', options: [
+      V('un peu plus de 1', 'Les deux valeurs diffèrent d’un peu plus d’une unité (3,5 − 2,2) : Δχ est de l’ordre de 1,3, bien au-dessus de 0,4.'),
+      F('plus de 5', 'Un écart ne peut pas dépasser la plus grande des deux valeurs : 5 est impossible avec 3,5 et 2,2.'),
+      F('presque nul, moins de 0,4', 'Les deux atomes ont des électronégativités assez différentes : leur écart est bien supérieur à 0,4.'),
+    ] },
     ver: 'Δχ = 3,5 − 2,2 = 1,3 : c’est correct et 1,3 > 0,4, donc la liaison O–H est polarisée, avec O partiellement négatif.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4717,7 +4811,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'geo1g-val-delta-ch', domaine: 'Géométrie et polarité des entités', niveau: 1, titre: 'Écart d’électronégativité de la liaison C–H', plausible: false,
     enonce: 'Un élève calcule Δχ pour la liaison C–H avec χ(C) = 2,5 et χ(H) = 2,2 et trouve Δχ = 4,7. Il conclut que C–H est très polarisée.',
-    reperes: [['Écart', 'Δχ = |χ(A) − χ(B)|'], ['Électronégativités', 'toutes comprises entre 2 et 4 pour les atomes du programme'], ['Valeur maximale possible entre deux de ces atomes', 'environ 1,8']],
+    reperes: [['Électronégativités', 'toutes comprises entre 2 et 4 pour les atomes du programme'], ['Écart maximal entre deux de ces atomes', 'environ 1,8']],
+    estimation: { q: 'Pour la liaison C–H (χ(C) = 2,5 ; χ(H) = 2,2), quel écart Δχ attend-on, à peu près ?', aide: 'Comparez les deux valeurs : sont-elles proches ou éloignées ?', conclusion: 'Les deux électronégativités sont voisines : l’écart est petit, de l’ordre de 0,3. Le résultat 4,7 n’est pas plausible.', options: [
+      V('de l’ordre de 0,3 : moins de 1', 'Les deux valeurs (2,5 et 2,2) sont voisines : leur écart est petit.'),
+      F('de l’ordre de 5', 'Un écart ne peut pas dépasser la plus grande des deux valeurs : 5 est impossible avec 2,5 et 2,2.'),
+      F('de l’ordre de 2', 'Un écart de 2 demanderait des atomes très différents, comme H et F ; ici les deux valeurs sont voisines.'),
+    ] },
     ver: 'Un écart ne peut pas dépasser la plus grande des deux valeurs : 4,7 est impossible pour des χ voisins de 2,5. Le bon calcul est Δχ = 2,5 − 2,2 = 0,3, liaison non polarisée.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4727,7 +4826,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'geo1g-val-ccl4', domaine: 'Géométrie et polarité des entités', niveau: 3, titre: 'Polarité du tétrachlorométhane', plausible: true,
     enonce: 'Un élève écrit : « Chaque liaison C–Cl est polarisée (Δχ = 0,5), mais la molécule CCl₄ est tétraédrique avec 4 liaisons identiques, donc les effets se compensent : la molécule est apolaire. »',
-    reperes: [['Molécule apolaire', 'G⁺ et G⁻ confondus, moment dipolaire nul'], ['Tétraèdre régulier', '4 liaisons identiques, angles de 109,5°'], ['Convention de cours', 'liaison considérée comme non polarisée si Δχ ≤ 0,4']],
+    reperes: [['Pour comparer', 'CH₃Cl (3 liaisons C–H, 1 liaison C–Cl) est polaire']],
+    estimation: { q: 'Dans CCl₄ tétraédrique, quatre liaisons identiques et polarisées partent du carbone dans des directions symétriques. Quel effet global prévoit-on ?', aide: 'Rappel : par convention, une liaison est considérée comme non polarisée si Δχ ≤ 0,4.', options: [
+      V('nul : les quatre effets, identiques et symétriques, se compensent', 'Dans un tétraèdre régulier, les quatre effets identiques s’annulent : G⁺ et G⁻ sont confondus au centre.'),
+      F('quatre fois celui d’une liaison : ils s’ajoutent', 'Les quatre effets ne pointent pas dans la même direction : ils se compensent au lieu de s’ajouter.'),
+      F('non nul : chaque liaison étant polarisée, la molécule l’est aussi', 'Des liaisons polarisées ne suffisent pas à rendre la molécule polaire : tout dépend de leur orientation.'),
+    ] },
     ver: 'Le raisonnement est correct : Δχ(C–Cl) = 0,5 > 0,4, mais les 4 liaisons identiques d’un tétraèdre régulier se compensent : G⁺ et G⁻ sont tous deux au centre, donc la molécule est apolaire.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4737,7 +4841,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'geo1g-val-eau-coudee-ok', domaine: 'Géométrie et polarité des entités', niveau: 2, titre: 'Forme de la molécule d’eau, justifiée par les doublets', plausible: true,
     enonce: 'Un élève écrit : « Dans H₂O, l’atome d’oxygène porte 2 liaisons et 2 doublets non liants, donc 4 doublets qui s’écartent au maximum. Comme on décrit la forme avec les atomes seulement, la molécule est coudée, avec un angle H–O–H voisin de 105°. »',
-    reperes: [['H₂O', 'l’oxygène est lié à 2 atomes H et porte 2 doublets non liants'], ['Doublets autour de O', '4 au total, disposés en tétraèdre'], ['Angle idéal pour 4 doublets en tétraèdre', '109,5°'], ['Un doublet non liant', 'occupe de la place, mais n’est pas un atome']],
+    reperes: [['Angle idéal pour 4 doublets en tétraèdre', '109,5°'], ['Angle H–O–H mesuré', 'environ 104,5°']],
+    estimation: { q: 'Pour la molécule H₂O (O : 6 électrons de valence, H : 1), combien de doublets entourent l’atome d’oxygène, liants et non liants ?', aide: 'Comptez les électrons de valence des trois atomes, regroupez-les par deux, puis repérez ceux qui sont partagés avec H.', options: [
+      V('4 doublets : 2 liants et 2 non liants', 'n_T = 6 + 2 = 8 électrons, soit 4 doublets : deux sont partagés avec les atomes H, deux restent sur O.'),
+      F('2 doublets : un par liaison O–H', 'Cela oublie les doublets non liants de l’oxygène : 8 électrons font 4 doublets.'),
+      F('3 doublets : un par atome', 'Le nombre de doublets ne dépend pas du nombre d’atomes : il se déduit du nombre d’électrons de valence.'),
+    ] },
     ver: 'Le raisonnement est correct : 4 doublets se disposent en tétraèdre (109,5°), les doublets non liants repoussent un peu plus les liaisons, d’où un angle voisin de 105° et une molécule coudée.',
     q2: 'Que penser de ce raisonnement ?',
     options: [
@@ -4914,7 +5023,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-signe-methane', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 1, titre: 'Signe de l’énergie de réaction du méthane', plausible: false,
     enonce: 'Pour la combustion complète du méthane en phase gazeuse, un élève trouve 2 648 kJ/mol d’énergie à fournir pour rompre les liaisons des réactifs et 3 460 kJ/mol libérés par la formation des liaisons des produits. Il annonce : « E_r = +812 kJ/mol ».',
-    reperes: [['Définition', 'E_r = Σ D(rompues) − Σ D(formées)'], ['Combustion', 'libère de l’énergie : réaction exothermique'], ['Données de l’élève', '2 648 kJ/mol fournis, 3 460 kJ/mol libérés']],
+    reperes: [['Pour comparer', 'la flamme d’une gazinière chauffe la casserole']],
+    estimation: { q: 'Pour la combustion du méthane, quel signe attend-on pour E_r (E_r > 0 : énergie reçue ; E_r < 0 : énergie libérée) ?', aide: 'Une combustion chauffe l’air et les objets autour d’elle.', conclusion: 'Une combustion libère de l’énergie : E_r doit être négative, et +812 kJ/mol n’est pas plausible.', options: [
+      V('négatif : la combustion libère de l’énergie vers l’extérieur', 'Plus d’énergie est libérée par la formation des liaisons qu’il n’en faut pour rompre les premières : E_r < 0.'),
+      F('positif : la combustion reçoit de l’énergie', 'Une combustion chauffe son environnement : elle cède de l’énergie, elle n’en reçoit pas.'),
+      F('nul : l’énergie se conserve, rien n’est échangé', 'L’énergie totale se conserve, mais E_r nul voudrait dire qu’aucune énergie n’est transférée à l’extérieur, ce que contredit la flamme.'),
+    ] },
     ver: 'E_r = 2 648 − 3 460 = −812 kJ/mol. La valeur absolue est juste, mais le signe est faux : plus d’énergie est libérée que fournie, donc E_r est négative (réaction exothermique, une combustion chauffe).',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4924,7 +5038,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-equation-propane', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 1, titre: 'Équation de combustion du propane', plausible: false,
     enonce: 'Un élève écrit la combustion complète du propane : C₃H₈ + 3 O₂ → 3 CO₂ + 4 H₂O. Il explique : « 3 carbones, donc 3 dioxygènes ».',
-    reperes: [['Atomes C et H', '3 C et 8 H à gauche : 3 CO₂ et 4 H₂O à droite'], ['Atomes O à droite', '3 × 2 + 4 × 1 = 10'], ['Une molécule O₂', 'contient 2 atomes O']],
+    reperes: [['Une molécule O₂', 'contient 2 atomes O']],
+    estimation: { q: 'Dans 3 CO₂ + 4 H₂O (à droite de l’équation), combien d’atomes d’oxygène y a-t-il ?', aide: 'Comptez les atomes O molécule par molécule, puis additionnez.', conclusion: 'À droite, il y a 10 atomes O ; à gauche, 3 O₂ n’en apportent que 6 : l’équation n’est pas équilibrée.', options: [
+      V('10 atomes O : 3 × 2 + 4 × 1', 'Chaque CO₂ contient 2 atomes O (6 au total) et chaque H₂O en contient 1 (4 au total) : 6 + 4 = 10.'),
+      F('7 atomes O : 3 + 4, un par molécule', 'Il faut compter les atomes dans chaque molécule : CO₂ contient 2 atomes O, pas 1.'),
+      F('6 atomes O : seulement ceux des 3 CO₂', 'Les 4 molécules H₂O contiennent aussi chacune un atome O : 6 + 4 = 10.'),
+    ] },
     ver: 'À droite il y a 10 atomes O, à gauche seulement 3 × 2 = 6 : l’équation n’est pas équilibrée. Il faut 5 O₂ : C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O. On équilibre l’oxygène en dernier, d’après les atomes O à droite.',
     q2: 'Quelle erreur explique le mieux cette équation ?',
     options: [
@@ -4934,7 +5053,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-equation-ethanol-ok', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 2, titre: 'Équation de combustion de l’éthanol', plausible: true,
     enonce: 'Un élève écrit la combustion complète de l’éthanol : C₂H₅OH + 3 O₂ → 2 CO₂ + 3 H₂O. Il explique : « à droite, 2 × 2 + 3 × 1 = 7 atomes O ; à gauche, 1 dans l’éthanol et 3 × 2 = 6 dans le dioxygène, soit aussi 7 ».',
-    reperes: [['Atomes C et H', '2 C et 6 H à gauche ; 2 CO₂ et 3 H₂O à droite'], ['Atomes O à droite', '2 × 2 + 3 × 1 = 7'], ['Une molécule O₂', 'contient 2 atomes O']],
+    reperes: [['Une molécule O₂', 'contient 2 atomes O'], ['Éthanol C₂H₅OH', 'un seul atome O, dans le groupe –OH']],
+    estimation: { q: 'Dans l’équation C₂H₅OH + 3 O₂ → 2 CO₂ + 3 H₂O, combien d’atomes d’oxygène y a-t-il de chaque côté de la flèche ?', aide: 'N’oubliez pas l’atome O de la molécule d’éthanol.', options: [
+      V('7 de chaque côté : 1 + 6 à gauche, 4 + 3 à droite', 'À gauche : 1 atome O dans l’éthanol et 3 × 2 = 6 dans le dioxygène ; à droite : 2 × 2 = 4 dans CO₂ et 3 dans H₂O.'),
+      F('6 à gauche et 7 à droite : l’éthanol n’apporte pas d’oxygène', 'Le groupe –OH de l’éthanol contient bien un atome O : il faut le compter à gauche.'),
+      F('3 à gauche et 5 à droite : on compte les molécules', 'Il faut compter les atomes O, pas les molécules : O₂ en contient 2, CO₂ aussi.'),
+    ] },
     ver: 'L’équation est équilibrée : 2 C, 6 H et 7 O de chaque côté. L’atome O de l’éthanol compte dans le bilan, d’où 3 O₂ seulement (et non 3,5 comme pour l’éthane).',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -4944,7 +5068,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-pc-ethanol', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 2, titre: 'Pouvoir calorifique de l’éthanol', plausible: false,
     enonce: 'Pour l’éthanol (M = 46,0 g/mol), l’énergie molaire de réaction estimée est E_r = −1 266 kJ/mol. Un élève calcule frac(1 266|46,0) = 27,5 et annonce : « le pouvoir calorifique de l’éthanol est de 27,5 kJ/kg ».',
-    reperes: [['Pouvoir calorifique', 'PC = frac(∣E_r∣|M)'], ['Unité du rapport', 'frac(kJ/mol|g/mol) = kJ/g'], ['Équivalence', '1 kJ/g = 1 000 kJ/kg = 1 MJ/kg']],
+    reperes: [['Ordres de grandeur', 'bois sec ≈ 15 MJ/kg ; essence ≈ 45 MJ/kg'], ['Pour convertir', '1 MJ = 1 000 kJ']],
+    estimation: { q: 'Un kilogramme d’éthanol, combustible liquide proche d’une essence, libère en brûlant une énergie de l’ordre de…', aide: 'Placez l’éthanol entre le bois sec et l’essence.', conclusion: 'Un kilogramme d’éthanol libère de l’ordre de 30 MJ, soit 30 000 kJ : 27,5 kJ/kg est environ 1 000 fois trop petit, il n’est pas plausible.', options: [
+      V('30 MJ, entre le bois sec et l’essence', 'Un alcool libère un peu moins d’énergie qu’une essence mais plus que du bois sec : quelques dizaines de MJ par kilogramme.'),
+      F('30 kJ, quelques dizaines de kilojoules', '30 kJ pour un kilogramme serait mille fois moins qu’un kilogramme de bois : un combustible libère bien plus.'),
+      F('30 GJ, quelques dizaines de gigajoules', '30 GJ pour un kilogramme serait mille fois plus qu’une essence : c’est invraisemblable pour un combustible usuel.'),
+    ] },
     ver: 'Le calcul frac(1 266|46,0) = 27,5 donne des kJ par gramme : 27,5 kJ/g = 27 500 kJ/kg = 27,5 MJ/kg. Annoncer 27,5 kJ/kg est 1 000 fois trop petit : un kilogramme d’éthanol qui ne libérerait que 27,5 kJ ne chaufferait presque rien.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4954,7 +5083,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-pc-ethanol-ok', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 2, titre: 'Pouvoir calorifique de l’éthanol, en MJ/kg', plausible: true,
     enonce: 'Pour l’éthanol (M = 46,0 g/mol), l’énergie molaire de réaction estimée est E_r = −1 266 kJ/mol. Un élève calcule frac(1 266|46,0) = 27,5 kJ/g, puis annonce : « le pouvoir calorifique de l’éthanol est de 27,5 MJ/kg ».',
-    reperes: [['Pouvoir calorifique', 'PC = frac(∣E_r∣|M)'], ['Équivalence', '1 kJ/g = 1 000 kJ/kg = 1 MJ/kg'], ['Ordres de grandeur', 'bois sec ≈ 15 MJ/kg ; essence ≈ 45 MJ/kg']],
+    reperes: [['Ordres de grandeur', 'bois sec ≈ 15 MJ/kg ; essence ≈ 45 MJ/kg'], ['Pour convertir', '1 MJ = 1 000 kJ']],
+    estimation: { q: 'Pour un alcool comme l’éthanol, le pouvoir calorifique attendu est de l’ordre de…', aide: 'Un alcool contient déjà de l’oxygène : il libère un peu moins d’énergie qu’une essence.', options: [
+      V('30 MJ/kg, entre le bois sec et l’essence', 'Quelques dizaines de MJ par kilogramme : moins que l’essence, plus que le bois sec.'),
+      F('3 MJ/kg, dix fois moins que le bois sec', 'Un combustible aussi énergétique qu’un alcool libère nettement plus que du bois sec.'),
+      F('300 MJ/kg, six fois plus que l’essence', 'Aucun combustible usuel n’atteint une telle valeur : l’essence, très énergétique, est autour de 45 MJ/kg.'),
+    ] },
     ver: 'Le calcul est correct : frac(1 266|46,0) = 27,5 kJ/g, soit 27,5 MJ/kg, valeur comprise entre celle du bois sec et celle de l’essence, comme attendu pour un alcool (qui contient déjà de l’oxygène).',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -4963,8 +5097,13 @@ export const PLAUSIBLES = [
       F('pas cohérent : il aurait dû garder le résultat en kJ/g, car le MJ/kg n’existe pas', 'Le MJ/kg est l’unité usuelle des pouvoirs calorifiques, et 1 kJ/g = 1 MJ/kg exactement.'),
     ] }),
   P({ id: 'comb1g-val-hydrogene', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 3, titre: 'Le dihydrogène, un combustible « propre » ?', plausible: false,
-    enonce: 'Un élève écrit : « La combustion du dihydrogène ne produit que de l’eau : H₂ + ½ O₂ → H₂O. Donc le dihydrogène utilisé aujourd’hui comme carburant n’a aucun effet sur le climat. »',
-    reperes: [['Combustion du dihydrogène', 'ne produit ni CO₂ ni CO'], ['Fabrication actuelle du dihydrogène', 'très majoritairement à partir de combustibles fossiles (gaz naturel), ce qui émet du CO₂'], ['Hypothèse de l’élève', 'seule la combustion est prise en compte']],
+    enonce: 'Un élève écrit, pour 1 mol de dihydrogène : « La combustion du dihydrogène ne produit que de l’eau : H₂ + ½ O₂ → H₂O. Donc le dihydrogène utilisé aujourd’hui comme carburant n’a aucun effet sur le climat. »',
+    reperes: [['Fabrication actuelle du dihydrogène', 'très majoritairement à partir de gaz naturel, un combustible fossile']],
+    estimation: { q: 'On compte tout le CO₂ émis pour obtenir de l’énergie avec du dihydrogène fabriqué à partir de gaz naturel, fabrication comprise. Quel bilan attend-on ?', aide: 'Le gaz naturel est du méthane CH₄ : que contient-il, et que devient ce carbone lors de la fabrication ?', conclusion: 'Le bilan n’est pas nul : la fabrication émet du CO₂. L’affirmation « aucun effet sur le climat » n’est pas plausible.', options: [
+      V('non nul : la fabrication émet du CO₂, même si la combustion de H₂ n’en émet pas', 'Le carbone du gaz naturel se retrouve en CO₂ lors de la fabrication : le bilan complet n’est pas nul.'),
+      F('nul : H₂ ne contient pas de carbone, donc aucun CO₂ n’est émis nulle part', 'H₂ ne contient pas de carbone, mais le gaz naturel dont on le tire en contient : son carbone devient du CO₂ lors de la fabrication.'),
+      F('négatif : la fabrication du dihydrogène absorbe du CO₂', 'Fabriquer H₂ à partir de gaz naturel ne retire pas de CO₂ de l’air : le carbone du gaz est au contraire rejeté.'),
+    ] },
     ver: 'La combustion du dihydrogène n’émet pas de CO₂, c’est exact. Mais le dihydrogène n’existe pas en réserve naturelle : il faut le fabriquer, et aujourd’hui cette fabrication émet beaucoup de CO₂ dans la majorité des cas. Juger l’effet sur le climat demande de regarder toute la chaîne, pas seulement la combustion.',
     q2: 'Quelle erreur explique le mieux ce raisonnement ?',
     options: [
@@ -4974,7 +5113,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-ecart-methanol', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 2, titre: 'Estimation pour le méthanol et référence', plausible: true,
     enonce: 'Pour la combustion complète du méthanol CH₃OH en phase gazeuse, on estime E_r = −653 kJ/mol à partir des énergies de liaison moyennes ; la valeur de référence tabulée, pour la même réaction, est −676 kJ/mol. Un élève conclut : « l’écart est d’environ 3 %, l’estimation est cohérente ».',
-    reperes: [['Écart absolu', '|−653 − (−676)| = 23 kJ/mol'], ['Écart relatif', 'frac(23|676) ≈ 0,034, soit 3,4 %'], ['Énergies de liaison', 'valeurs moyennes : le résultat est une estimation']],
+    reperes: [['Énergies de liaison', 'valeurs moyennes tabulées, identiques dans toutes les molécules']],
+    estimation: { q: 'Entre les valeurs −653 kJ/mol et −676 kJ/mol, quel écart relatif attend-on, à peu près ?', aide: 'Comparez l’écart entre les deux valeurs à la valeur de référence.', options: [
+      V('de l’ordre de 3 %', 'L’écart vaut 23 kJ/mol, soit environ 3 % de 676 kJ/mol.'),
+      F('de l’ordre de 30 %', 'Un écart de 30 % représenterait environ 200 kJ/mol : les deux valeurs sont bien plus proches.'),
+      F('de l’ordre de 0,3 %', 'Un écart de 0,3 % représenterait environ 2 kJ/mol : ici l’écart est de 23 kJ/mol.'),
+    ] },
     ver: 'L’écart relatif vaut frac(23|676) = 3,4 %, soit environ 3 %. Les énergies de liaison sont des moyennes : un écart de quelques % avec une valeur de référence est attendu, la conclusion de l’élève est correcte.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -4984,7 +5128,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-liaisons-ch4', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 1, titre: 'Liaisons rompues dans le méthane', plausible: false,
     enonce: 'Pour estimer l’énergie à fournir pour rompre les liaisons des réactifs dans CH₄ + 2 O₂, un élève écrit : « CH₄ a 3 liaisons C–H et il y a 2 O=O : 3 × 413 + 2 × 498 = 2 235 kJ/mol ».',
-    reperes: [['Données', 'D(C–H) = 413 kJ/mol ; D(O=O) = 498 kJ/mol'], ['Électrons de valence', 'C : 4 ; H : 1']],
+    reperes: [['Électrons de valence', 'C : 4 ; H : 1']],
+    estimation: { q: 'Dans la molécule de méthane CH₄, combien de liaisons C–H le carbone forme-t-il ?', aide: 'Un atome de carbone partage ses 4 électrons de valence : combien d’atomes H sont liés à C ?', conclusion: 'CH₄ contient 4 liaisons C–H : le calcul de l’élève en oublie une, son résultat n’est pas plausible.', options: [
+      V('4 liaisons C–H, une avec chacun des 4 atomes H', 'Le carbone a 4 électrons de valence et chaque H en apporte 1 : 4 liaisons.'),
+      F('3 liaisons C–H, comme dans le groupe CH₃', 'Le groupe CH₃ d’une chaîne forme une quatrième liaison avec un autre atome ; dans CH₄, c’est un atome H de plus.'),
+      F('8 liaisons C–H : chaque liaison compte deux électrons', 'Une liaison contient bien deux électrons, mais elle ne compte que pour une liaison : 4 liaisons au total.'),
+    ] },
     ver: 'Le carbone forme toujours 4 liaisons : CH₄ contient 4 liaisons C–H. L’énergie correcte est 4 × 413 + 2 × 498 = 2 648 kJ/mol ; en comptant 3 liaisons, il oublie 413 kJ/mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4994,7 +5143,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'comb1g-val-eau-liquide', domaine: 'Combustions : énergie de réaction et énergies de liaison', niveau: 3, titre: 'Estimation du méthane et référence avec eau liquide', plausible: false,
     enonce: 'Un élève estime E_r = −812 kJ/mol pour la combustion du méthane avec les énergies de liaison. Il lit dans un tableau « −890 kJ/mol » pour la combustion du méthane, où l’eau formée est liquide. Il conclut : « mon écart est de 9 %, donc mon estimation est mauvaise ».',
-    reperes: [['Hypothèse du calcul', 'tous les corps gazeux, eau comprise'], ['Valeur lue', 'eau formée liquide'], ['Changement d’état', 'condenser l’eau libère de l’énergie en plus']],
+    reperes: [['Hypothèse du calcul', 'tous les corps gazeux, eau comprise']],
+    estimation: { q: 'Si l’eau formée est liquide au lieu d’être gazeuse, la combustion du méthane libère, en valeur absolue…', aide: 'Pour passer de la vapeur d’eau à l’eau liquide, l’eau se condense : cède-t-elle ou reçoit-elle de l’énergie ?', conclusion: 'Avec de l’eau liquide, l’énergie libérée est plus grande : l’écart de 9 % vient de l’état de l’eau, pas d’une mauvaise estimation, et la conclusion de l’élève n’est pas plausible.', options: [
+      V('plus d’énergie : la condensation de l’eau en libère en plus', 'Condenser la vapeur d’eau cède de l’énergie : la valeur avec eau liquide est plus grande en valeur absolue (−890 contre −802 kJ/mol).'),
+      F('moins d’énergie : il faut de l’énergie pour liquéfier l’eau', 'C’est l’inverse : vaporiser l’eau demande de l’énergie, la condenser en libère.'),
+      F('la même énergie : l’état de l’eau ne change rien au bilan', 'Le changement d’état de l’eau échange de l’énergie : il modifie le bilan de la combustion.'),
+    ] },
     ver: 'La comparaison n’est pas valable : l’estimation suppose de l’eau gazeuse, la valeur lue concerne de l’eau liquide. Condenser l’eau libère de l’énergie en plus (environ 44 kJ par mole d’eau, soit 88 kJ pour 2 H₂O), ce qui explique l’écart. Avec de l’eau gazeuse, la référence est −802 kJ/mol et l’écart n’est que de 1,2 %.',
     q2: 'Quelle erreur explique le mieux sa conclusion ?',
     options: [

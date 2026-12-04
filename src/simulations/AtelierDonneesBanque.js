@@ -157,6 +157,8 @@ const tok = (aff, quoi, val, u) => ({ aff: NB(aff), quoi, use: { val, u } });
 // ne garde que les données citées dans l'énoncé de la question posée (une donnée absente du texte ne s'afficherait pas)
 const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
 
+// longueurs de liaison (pm) des molécules du chapitre « Géométrie et polarité » : donnée sans lien avec la polarité
+const LONG_LIAISON = { 'H₂O': 96, 'NH₃': 101, 'CCl₄': 177, 'CO₂': 116 };
 const lNom = nom => (/^[aeiouyhéèêâîôû]/i.test(nom) ? 'l’' : 'la ') + nom;       // « l’eau », « la méthylamine »
 const dNom = nom => (/^[aeiouyhéèêâîôû]/i.test(nom) ? 'd’' : 'de ') + nom;      // « d’eau », « de méthylamine »
 
@@ -511,11 +513,13 @@ export const ENONCES = [
         utiles, raisons,
         cherche: { bonne: 'Le nombre total n_T d’électrons de valence de l’entité', faux: ['La quantité de matière de l’entité (en mol)', 'La masse molaire de l’entité (en g/mol)', 'Le nombre total d’électrons de tous les atomes de l’entité'] },
         manque: null, solution: { txt: 'n_T = somme des électrons de valence des atomes seuls − charge de l’entité', val: n, u: 'électrons' } };
-      return { tokens, derivees: ['électrons de valence de chaque atome seul, d’après son numéro atomique (configuration électronique)', { id: 'nT', nom: 'Nombre total d’électrons de valence', expr: 'n_T = somme des électrons de valence − charge', val: n, u: 'électrons' }],
+      return { tokens, derivees: ['électrons de valence de chaque atome seul, d’après son numéro atomique (configuration électronique)', 'n_T = somme des électrons de valence − charge, puis n_D = frac(n_T|2)'],
         texte: [...debut, ' On veut placer les électrons de valence par paires : combien de doublets faut-il répartir ?'],
         utiles, raisons,
         cherche: { bonne: 'Le nombre n_D de doublets d’électrons à répartir', faux: ['Le nombre de liaisons de l’atome central', 'Le nombre total n_T d’électrons de valence', 'Le nombre d’atomes de l’entité'] },
-        manque: null, solution: { txt: 'n_D = frac(n_T|2)', val: n / 2, u: 'doublets' } };
+        manque: { bonne: 'Il manque le nombre total n_T d’électrons de valence, à calculer d’abord', faux: ['Il manque la valeur de la constante d’Avogadro', 'Il manque le nombre de liaisons de l’atome central', 'Il ne manque aucune donnée pour ce calcul'],
+          expl: 'L’énoncé donne les numéros atomiques (et la charge), mais pas n_T : on calcule d’abord les électrons de valence de chaque atome seul, on corrige de la charge, puis on divise par 2 pour obtenir les doublets.' },
+        solution: { txt: 'n_D = frac(n_T|2)', val: n / 2, u: 'doublets' } };
     },
   },
   // ───────────────────────────── Savons et amphiphilie (1G) : quantité de matière de savon
@@ -621,13 +625,14 @@ export const ENONCES = [
       const raisons = { th: 'La température ne change pas la quantité de matière de soluté dans ce modèle de solution idéale.', mF: 'La masse de la fiole vide ne sert pas : seule la masse de soluté dissous compte.' };
       const c = p.m / M / (p.V / 1000);
       const debut = ['On dissout ', T('m'), ' de ', s.nom, ' ', s.f, ' anhydre (solide ionique, de masse molaire ', T('M'), ') dans une fiole jaugée de ', T('V'), ', complétée jusqu’au trait de jauge. La fiole vide a une masse de ', T('mF'), ' et le laboratoire est à ', T('th'), '. '];
-      if (q === 0) return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)', { id: 'n', nom: 'Quantité de matière de soluté', expr: 'n = frac(m|M)', val: p.m / M, u: 'mol' }],
+      if (q === 0) return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)', 'quantité de matière de soluté : n = frac(m|M)'],
         texte: [...debut, 'Quelle est la concentration en soluté apporté de la solution ?'],
         utiles: ['m', 'M', 'V'], raisons,
         cherche: { bonne: 'La concentration c en soluté apporté (en mol/L)', faux: ['La concentration en masse de la solution (en g/L)', 'La concentration effective d’un seul ion (en mol/L)', 'Le volume d’eau versé dans la fiole (en mL)'] },
-        manque: null, solution: { txt: 'c = frac(n|V), avec n = frac(m|M) et V converti en litres', val: c, u: 'mol/L' } };
-      return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)', { id: 'n', nom: 'Quantité de matière de soluté', expr: 'n = frac(m|M)', val: p.m / M, u: 'mol' }, { id: 'c', nom: 'Concentration en soluté apporté', expr: 'c = frac(n|V)', val: c, u: 'mol/L' }],
-        texte: [...debut, 'Le solide est formé d’ions ', s.cat.s, ' et ', s.an.s, '. Quelle est la concentration effective en ions ', I.s, ' dans la solution ?'],
+        manque: { bonne: 'Il manque la quantité de matière n de soluté, à calculer à partir de m et de M', faux: ['Il manque la solubilité du solide dans l’eau', 'Il manque la masse volumique de la solution', 'Il ne manque aucune donnée pour ce calcul'],
+          expl: 'L’énoncé donne la masse, la masse molaire et le volume, mais pas la quantité de matière : on la calcule d’abord (n = frac(m|M)), puis on divise par le volume en litres.' }, solution: { txt: 'c = frac(n|V), avec n = frac(m|M) et V converti en litres', val: c, u: 'mol/L' } };
+      return { tokens, derivees: ['volume en litres : frac(V (mL)|1000)', 'quantité de matière de soluté : n = frac(m|M)', 'concentration en soluté apporté : c = frac(n|V)'],
+        texte: [...debut, 'Ions du solide : ', s.cat.s, ' et ', s.an.s, '. Quelle est la concentration effective en ions ', I.s, ' dans la solution ?'],
         utiles: ['m', 'M', 'V'], raisons,
         cherche: { bonne: `La concentration [${I.s}] de l’ion ${I.s} (en mol/L)`, faux: ['La concentration c en soluté apporté (en mol/L)', 'La quantité de matière de soluté dissous (en mol)', 'La concentration totale de tous les ions (en mol/L)'] },
         manque: { bonne: 'Il manque la relation entre [ion] et c, à écrire avec l’équation de dissolution', faux: ['Il manque la solubilité du solide dans l’eau', 'Il manque la masse volumique de la solution', 'Il manque le volume de la solution'],
@@ -3558,28 +3563,31 @@ export const ENONCES = [
   },
   {
     id: 'dissol2', domaine: 'Cohésion et solubilité', titre: 'Dissoudre un soluté : quantité de matière et concentration', noms: ['Concentration en quantité de matière', 'Masse de soluté à peser'],
-    gen: () => { const s = tire([['chlorure de sodium', 58.5], ['glucose', 180], ['saccharose', 342], ['chlorure de potassium', 74.6]]);
-      return { nom: s[0], M: s[1], m: tire([2, 5, 10]), Vf: tire([100, 250, 500]), c: tire([0.05, 0.1, 0.2]), Ve: tire([50, 60, 80]), T: tire([18, 20, 25]) }; },
+    gen: () => { const s = tire([['chlorure de sodium', 58.5, 360], ['glucose', 180, 900], ['saccharose', 342, 2000], ['chlorure de potassium', 74.6, 340]]);   // solubilité dans l'eau à 20 °C (g/L), très supérieure aux concentrations demandées
+      return { nom: s[0], M: s[1], S: s[2], m: tire([2, 5, 10]), Vf: tire([100, 250, 500]), c: tire([0.05, 0.1, 0.2]), Ve: tire([50, 60, 80]), T: tire([18, 20, 25]) }; },
     build: (p, q) => {
-      const tokens = { M: tok(`${nb(p.M)} g·mol⁻¹`, 'Masse molaire du ' + p.nom, p.M, 'g·mol⁻¹'), T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'), Ve: tok(`${p.Ve} mL`, 'Volume d’eau versé pour dissoudre', p.Ve / 1000, 'L') };
+      const tokens = { M: tok(`${nb(p.M)} g·mol⁻¹`, 'Masse molaire du ' + p.nom, p.M, 'g·mol⁻¹'), T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'), Ve: tok(`${p.Ve} mL`, 'Volume d’eau versé pour dissoudre', p.Ve / 1000, 'L'),
+        S: tok(`${p.S} g·L⁻¹`, 'Solubilité du ' + p.nom + ' dans l’eau à 20 °C', p.S, 'g·L⁻¹') };
       if (q === 0) {
         tokens.m = tok(`${p.m} g`, 'Masse de soluté pesée', p.m, 'g');
         tokens.Vf = tok(`${p.Vf} mL`, 'Volume de la solution (fiole jaugée)', p.Vf / 1000, 'L');
-        return { tokens, derivees: [{ id: 'n', nom: 'Quantité de matière n de soluté', expr: 'n = frac(m|M)', val: p.m / p.M, u: 'mol' }],
-          texte: ['On dissout ', T('m'), ' de ' + p.nom + ' (', T('M'), ') dans environ ', T('Ve'), ' d’eau, puis on complète à ', T('Vf'), ' avec de l’eau distillée dans une fiole jaugée. La température de la solution est de ', T('T'), '. Quelle est la concentration en quantité de matière du soluté dans la solution (en mol·L⁻¹) ?'],
+        return { tokens, derivees: ['quantité de matière de soluté : n = frac(m|M)'],
+          texte: ['On dissout ', T('m'), ' de ' + p.nom + ' (', T('M'), ' ; solubilité dans l’eau : ', T('S'), ') dans environ ', T('Ve'), ' d’eau, puis on complète à ', T('Vf'), ' avec de l’eau distillée dans une fiole jaugée, à ', T('T'), '. Quelle est la concentration en quantité de matière du soluté dans la solution (en mol·L⁻¹) ?'],
           utiles: ['m', 'M', 'Vf'],
-          raisons: { Ve: 'C’est le volume d’eau versé au début : la solution finale a le volume de la fiole jaugée.', T: 'La température n’est pas une donnée de la formule c = frac(n|V).' },
+          raisons: { Ve: 'C’est le volume d’eau versé au début : la solution finale a le volume de la fiole jaugée.', T: 'La température n’est pas une donnée de la formule c = frac(n|V).', S: 'La solubilité donne la masse maximale qui se dissout : ici elle n’est pas atteinte, et elle n’intervient pas dans la concentration.' },
           cherche: { bonne: 'La concentration c en quantité de matière (en mol·L⁻¹)', faux: ['La quantité de matière n de soluté (en mol)', 'La concentration en masse t du soluté (en g·L⁻¹)', 'La solubilité du soluté dans l’eau (en g·L⁻¹)'] },
-          manque: null, solution: { txt: 'c = frac(n|V) avec n = frac(m|M) (V converti en L)', val: p.m / p.M / (p.Vf / 1000), u: 'mol·L⁻¹' } };
+          manque: { bonne: 'Il manque la quantité de matière n de soluté, à calculer à partir de m et de M', faux: ['Il manque la masse volumique de la solution', 'Il manque la masse d’eau versée', 'Il ne manque aucune donnée pour ce calcul'],
+            expl: 'L’énoncé donne la masse, la masse molaire et le volume, mais pas la quantité de matière : on la calcule d’abord (n = frac(m|M)), puis on divise par le volume en litres.' }, solution: { txt: 'c = frac(n|V) avec n = frac(m|M) (V converti en L)', val: p.m / p.M / (p.Vf / 1000), u: 'mol·L⁻¹' } };
       }
       tokens.c = tok(`${nb(p.c, 2)} mol·L⁻¹`, 'Concentration souhaitée', p.c, 'mol·L⁻¹');
       tokens.Vf = tok(`${p.Vf} mL`, 'Volume de solution à préparer', p.Vf / 1000, 'L');
-      return { tokens, derivees: [{ id: 'n', nom: 'Quantité de matière n de soluté à dissoudre', expr: 'n = c × V', val: p.c * p.Vf / 1000, u: 'mol' }],
-        texte: ['On veut préparer une solution de ' + p.nom + ' de concentration ', T('c'), ' dans une fiole jaugée de ', T('Vf'), '. La solution est à ', T('T'), '. On dissout d’abord le soluté dans environ ', T('Ve'), ' d’eau. Donnée : ', T('M'), '. Quelle masse de soluté faut-il peser (en g) ?'],
+      return { tokens, derivees: ['quantité de matière de soluté à dissoudre : n = c × V'],
+        texte: ['On veut préparer une solution de ' + p.nom + ' de concentration ', T('c'), ' dans une fiole jaugée de ', T('Vf'), ', à ', T('T'), '. On dissout d’abord le soluté dans environ ', T('Ve'), ' d’eau. Données : ', T('M'), ' ; solubilité dans l’eau : ', T('S'), '. Quelle masse de soluté faut-il peser (en g) ?'],
         utiles: ['c', 'Vf', 'M'],
-        raisons: { Ve: 'C’est le volume d’eau versé au début, pas le volume de la solution.', T: 'La température ne joue aucun rôle dans le calcul de la masse à peser.' },
+        raisons: { Ve: 'C’est le volume d’eau versé au début, pas le volume de la solution.', T: 'La température ne joue aucun rôle dans le calcul de la masse à peser.', S: 'La solubilité donne la masse maximale qui se dissout : elle n’est pas atteinte ici et ne donne pas la masse à peser.' },
         cherche: { bonne: 'La masse m de soluté à peser (en g)', faux: ['La quantité de matière n de soluté (en mol)', 'La concentration en masse t (en g·L⁻¹)', 'La solubilité du soluté dans l’eau (en g·L⁻¹)'] },
-        manque: null, solution: { txt: 'm = n × M avec n = c × V (V converti en L)', val: p.c * (p.Vf / 1000) * p.M, u: 'g' } };
+        manque: { bonne: 'Il manque la quantité de matière n de soluté, à calculer à partir de c et de V', faux: ['Il manque la masse volumique de la solution', 'Il manque la masse d’eau versée', 'Il ne manque aucune donnée pour ce calcul'],
+          expl: 'L’énoncé donne la concentration voulue, le volume et la masse molaire, mais pas la quantité de matière : on la calcule d’abord (n = c × V), puis on la multiplie par la masse molaire pour obtenir la masse à peser.' }, solution: { txt: 'm = n × M avec n = c × V (V converti en L)', val: p.c * (p.Vf / 1000) * p.M, u: 'g' } };
     },
   },
   {
@@ -4217,14 +4225,16 @@ export const ENONCES = [
         seuil: tok('0,4', 'Seuil de polarisation retenu en cours (convention : liaison non polarisée si Δχ ≤ 0,4)', 0.4, ''),
         n: tok(`${n} liaisons`, `Nombre de liaisons ${c}${lien}${x} de la molécule`, n, ''),
         M: tok(`${nb(Mm, 1)} g/mol`, 'Masse molaire de la molécule', Mm, 'g/mol'),
+        L: tok(`${LONG_LIAISON[f]} pm`, `Longueur de la liaison ${c}${lien}${x}`, LONG_LIAISON[f], 'pm'),
       };
       const dm = Math.round(Math.abs(xc - xx) * 10) / 10;
       const nPol = dm > 0.4 + 1e-9 ? n : 0;
-      return { tokens: t2, derivees: [{ id: 'dm', nom: `Écart d’électronégativité Δχ de la liaison ${c}${lien}${x}`, expr: 'Δχ = |χ(A) − χ(B)|', val: dm, u: '' }],
-        texte: ['La molécule de ', nom, ' ', f, ' possède ', T('n'), ' ', c, lien, x, ' (masse molaire ', T('M'), '). Les électronégativités sont ', T('xc'), ' et ', T('xx'), '. Par convention, une liaison est considérée comme non polarisée si Δχ ≤ ', T('seuil'), '. Combien de liaisons polarisées cette molécule possède-t-elle ?'],
-        utiles: ['xc', 'xx', 'seuil', 'n'], raisons: { M: 'La masse molaire ne renseigne pas sur la polarité des liaisons.' },
+      return { tokens: t2, derivees: ['écart d’électronégativité de la liaison : Δχ = |χ(A) − χ(B)|, à comparer au seuil'],
+        texte: ['La molécule de ', nom, ' ', f, ' possède ', T('n'), ' ', c, lien, x, ' (masse molaire ', T('M'), ', longueur de liaison ', T('L'), '). Les électronégativités sont ', T('xc'), ' et ', T('xx'), '. Par convention, une liaison est considérée comme non polarisée si Δχ ≤ ', T('seuil'), '. Combien de liaisons polarisées cette molécule possède-t-elle ?'],
+        utiles: ['xc', 'xx', 'seuil', 'n'], raisons: { M: 'La masse molaire ne renseigne pas sur la polarité des liaisons.', L: 'La longueur d’une liaison ne dit rien sur le partage des électrons : seuls comptent les écarts d’électronégativité.' },
         cherche: { bonne: 'Le nombre de liaisons polarisées de la molécule', faux: ['L’écart d’électronégativité Δχ de la liaison, sans conclure', 'La polarité de la molécule entière (polaire ou apolaire)', 'La masse molaire de la molécule (en g/mol)'] },
-        manque: null, solution: { txt: nPol === 0 ? 'Δχ ≤ 0,4 : aucune liaison n’est polarisée' : 'Δχ > 0,4 : chacune des ' + n + ' liaisons est polarisée', val: nPol, u: 'liaisons' } };
+        manque: { bonne: 'Il manque l’écart Δχ de la liaison, à calculer avant de le comparer au seuil', faux: ['Il manque l’énergie de la liaison', 'Il manque l’angle entre les liaisons de la molécule', 'Il ne manque aucune donnée pour ce calcul'],
+          expl: 'L’énoncé donne les deux électronégativités, mais pas leur écart : on calcule Δχ = |χ(A) − χ(B)|, on le compare au seuil, puis on compte les liaisons polarisées.' }, solution: { txt: nPol === 0 ? 'Δχ ≤ 0,4 : aucune liaison n’est polarisée' : 'Δχ > 0,4 : chacune des ' + n + ' liaisons est polarisée', val: nPol, u: 'liaisons' } };
     },
   },
   // ───────────────────────────── Oxydo-réduction (1G) : transfert d'électrons et équation de réaction
@@ -4352,18 +4362,18 @@ export const ENONCES = [
       ['CH', 'CC', 'CO', 'OH', 'OO', 'CdO'].filter(t => !presentes.includes(t)).forEach(t => { raisons[t] = `Aucune liaison ${CMB.NOM_LIAISON[t]} n’est rompue ni formée dans cette combustion : cette énergie ne sert pas.`; });
       const utilesLiaisons = presentes;
       const lis = L => Object.entries(L).map(([t, n]) => `${n} × ${CMB.NOM_LIAISON[t]}`).join(' + ');
-      const debut = ['On étudie la combustion complète du ', c.nom, ' ', c.f, ' (', c.usage, ') ; hypothèse du modèle : tous les corps pris à l’état gazeux. Équation : ', CMB.equation(c), '. Données de liaison : C–H ', T('CH'), ' ; C–C ', T('CC'), ' ; C–O ', T('CO'), ' ; O–H ', T('OH'), ' ; O=O ', T('OO'), ' ; C=O ', T('CdO'), '. Le local est à ', T('th'), ', sous ', T('P'), ', et le réservoir contient ', T('m'), ' de combustible. Masse molaire : ', T('M'), '. '];
-      const derivees = [{ id: 'R', nom: 'Énergie pour rompre les liaisons des réactifs', expr: `Σ D(rompues) = ${lis(CMB.liaisonsRompues(c))} (avec leurs D)`, val: CMB.energieRompue(c), u: 'kJ/mol' },
-        { id: 'F', nom: 'Énergie libérée par la formation des liaisons des produits', expr: `Σ D(formées) = ${lis(CMB.liaisonsFormees(c))} (avec leurs D)`, val: CMB.energieFormee(c), u: 'kJ/mol' }];
-      if (q === 0) return { tokens, derivees: derivees.slice(0, 2), texte: [...debut, 'Quelle est l’énergie molaire de réaction estimée E_r de cette combustion ?'],
+      const debut = ['Combustion complète du ', c.nom, ', tous corps gazeux : ', CMB.equation(c), '. Énergies de liaison : C–H ', T('CH'), ' ; C–C ', T('CC'), ' ; C–O ', T('CO'), ' ; O–H ', T('OH'), ' ; O=O ', T('OO'), ' ; C=O ', T('CdO'), '. Local à ', T('th'), ', sous ', T('P'), ' ; réservoir contenant ', T('m'), ' de combustible (', T('M'), '). '];
+      const derivees = [`énergie pour rompre les liaisons des réactifs : Σ D(rompues) = ${lis(CMB.liaisonsRompues(c))} (avec leurs D)`, `énergie libérée par la formation des liaisons des produits : Σ D(formées) = ${lis(CMB.liaisonsFormees(c))} (avec leurs D)`];
+      if (q === 0) return { tokens, derivees, texte: [...debut, 'Quelle est l’énergie molaire de réaction estimée E_r ?'],
         utiles: utilesLiaisons, raisons: { ...raisons, M: 'La masse molaire sert pour le pouvoir calorifique (énergie par kilogramme), pas pour l’énergie par mole de combustible.' },
         cherche: { bonne: 'L’énergie molaire de réaction E_r (en kJ/mol)', faux: ['L’énergie de liaison moyenne d’une liaison du combustible (en kJ/mol)', 'L’énergie libérée par la combustion de tout le réservoir (en kJ)', 'Le pouvoir calorifique du combustible (en MJ/kg)'] },
         manque: null, solution: { txt: 'E_r = Σ D(rompues) − Σ D(formées)', val: CMB.energieReaction(c), u: 'kJ/mol' } };
-      return { tokens, derivees: [...derivees, { id: 'Er', nom: 'Énergie molaire de réaction estimée', expr: 'E_r = Σ D(rompues) − Σ D(formées)', val: CMB.energieReaction(c), u: 'kJ/mol' }],
-        texte: [...debut, 'Quel est le pouvoir calorifique estimé de ce combustible ?'],
+      return { tokens, derivees: [...derivees, 'énergie molaire de réaction estimée : E_r = Σ D(rompues) − Σ D(formées)'],
+        texte: [...debut, 'Quel est le pouvoir calorifique estimé ?'],
         utiles: [...utilesLiaisons, 'M'], raisons,
         cherche: { bonne: 'Le pouvoir calorifique PC (en MJ/kg)', faux: ['L’énergie molaire de réaction E_r (en kJ/mol)', 'La quantité de matière de combustible dans le réservoir (en mol)', 'L’énergie libérée par la combustion de tout le réservoir (en kJ)'] },
-        manque: null, solution: { txt: 'PC = frac(∣E_r∣|M), avec E_r = Σ D(rompues) − Σ D(formées)', val: CMB.pouvoirCalorifique(c), u: 'MJ/kg' } };
+        manque: { bonne: 'Il manque l’énergie molaire de réaction E_r, à estimer d’abord avec les énergies de liaison', faux: ['Il manque la capacité thermique du combustible', 'Il manque le volume du réservoir', 'Il ne manque aucune donnée pour ce calcul'],
+          expl: 'L’énoncé donne les énergies de liaison et la masse molaire, mais pas E_r : on l’estime d’abord (liaisons rompues − liaisons formées, pour 1 mol de combustible), puis on la divise par la masse molaire pour obtenir le pouvoir calorifique.' }, solution: { txt: 'PC = frac(∣E_r∣|M), avec E_r = Σ D(rompues) − Σ D(formées)', val: CMB.pouvoirCalorifique(c), u: 'MJ/kg' } };
     }),
   },
   // ───────────────────────────── Formules topologiques et isomérie de constitution (TG, sim 172)
@@ -6082,4 +6092,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs', 'Mesure et incertitudes (1G)', 'Lentille mince', 'Couleurs : synthèses additive et soustractive, couleur des objets', 'Domaines spectraux et énergie d’un photon', 'Niveaux d’énergie : absorption, émission et spectres de raies', 'Statique des fluides : pression et profondeur', 'Schéma de Lewis des molécules et des ions', 'Géométrie et polarité des entités', 'Combustions : énergie de réaction et énergies de liaison', 'Dissolution d’un solide ionique : équation et concentration des ions', 'Cohésion et solubilité']);
