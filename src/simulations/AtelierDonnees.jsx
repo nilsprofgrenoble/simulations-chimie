@@ -105,7 +105,7 @@ const Correction = ({ children }) => (
 // Les deux types d'exercices (énoncés à données cliquables, situations à étapes) partagent la même liste de choix
 // Une situation à comprendre (S'APP) : entête et navigation fournis par le parcours (AtelierSapp.jsx)
 // Retour diagnostique : nomme la grandeur choisie et compare son unité à celle que demande l'énoncé (sans donner la réponse).
-const uniteDe = t => { const m = /\(([^()]*)\)\s*$/.exec(t || ''); return m ? m[1].trim() : ''; };
+const uniteDe = t => { const m = /\(([^()]*)\)\s*$/.exec(t || ''); return m ? m[1].trim().replace(/^en\s+/i, '') : ''; };
 function messageCherche(choisie, bonne) {
   const nom = String(choisie || '').replace(/\s*\([^()]*\)\s*$/, '');
   const uc = uniteDe(choisie), ub = uniteDe(bonne);
