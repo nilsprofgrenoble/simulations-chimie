@@ -2255,7 +2255,7 @@ const PAIRES_DIL = ACF.PAIRES.filter(x => x.meme && Math.abs(x.a.C / x.b.C - 10)
 const filtrer = qs => qs.forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
 function genDissocAlpha() {
   const { id, C } = tire(CAND_ALPHA), m = ACF.mesure(id, C), pHs = nbF(m.pH, 2), Cs = nb(C, 2);
-  const intro = `On dissout un acide faible AH dans l’eau à 25${NB}°C : concentration en soluté apporté C₀ = ${Cs}${NB}mol/L ; un pH-mètre indique pH = ${pHs}. On suppose [A⁻] = [H₃O⁺] et on applique la conservation de la matière.`;
+  const intro = `En TP, un technicien dissout un acide faible AH dans l’eau à 25${NB}°C pour obtenir une solution de concentration en soluté apporté C₀ = ${Cs}${NB}mol/L, puis mesure son pH avec un pH-mètre : pH = ${pHs}. Il veut savoir quelle part des molécules d’acide a réagi avec l’eau, en supposant [A⁻] = [H₃O⁺].`;
   const q1 = { id: 'd0', type: 'num', q: <>Calculez la concentration en ions oxonium <b>[H₃O⁺]</b> de cette solution (pH = {pHs}), en mol/L, avec 2 chiffres significatifs.</>, unite: 'mol/L', vrai: m.h, tolRel: 0.05, csMin: 2,
     aide: '[H₃O⁺] = 10^(−pH) avec la touche 10ˣ de la calculatrice (c° = 1 mol/L).',
     pieges: [[10 ** m.pH, 'Le signe de l’exposant est oublié : [H₃O⁺] = 10^(−pH), un nombre inférieur à 1.'], [m.pH, 'C’est le pH : on demande la concentration en ions oxonium.'], [Math.exp(-m.pH), 'Vous avez utilisé eˣ : pour un pH, c’est la touche 10ˣ.']],
@@ -2279,7 +2279,7 @@ function genDissocAlpha() {
 function genDissocKa() {
   const x = tire(PAIRES_DIL), m1 = ACF.mesure(x.a.id, x.a.C), m2 = ACF.mesure(x.b.id, x.b.C), C1s = nb(x.a.C, 2), C2s = nb(x.b.C, 2);
   const Ka1 = ACF.arrondiCS(m1.Ka, 2);
-  const intro = `Une solution d’un acide faible AH, de concentration en soluté apporté C₁ = ${C1s}${NB}mol/L, a un pH égal à ${nbF(m1.pH, 2)} à 25${NB}°C. On la dilue ensuite 10 fois : C₂ = ${C2s}${NB}mol/L, pH = ${nbF(m2.pH, 2)}.`;
+  const intro = `Pour caractériser un acide faible AH, un élève mesure à 25${NB}°C le pH d’une solution de concentration en soluté apporté C₁ = ${C1s}${NB}mol/L : pH = ${nbF(m1.pH, 2)}. Il la dilue ensuite 10 fois (C₂ = ${C2s}${NB}mol/L) et mesure de nouveau : pH = ${nbF(m2.pH, 2)}. Il veut en déduire la constante d’acidité Ka et vérifier ce que change la dilution.`;
   const q1 = { id: 'k0', type: 'num', q: <>Calculez la constante d’acidité <b>Ka</b> du couple AH / A⁻ à partir de la solution initiale (pH = {nbF(m1.pH, 2)}), sans unité, avec 2 chiffres significatifs.</>, unite: '', vrai: m1.Ka, tolRel: 0.10, csMin: 2,
     aide: '[A⁻] = [H₃O⁺] = 10^(−pH) et [AH] = C₁ − [H₃O⁺] ; Ka = frac([A⁻] × [H₃O⁺]|[AH]). Gardez un chiffre de plus pendant le calcul.',
     pieges: [[m1.h * m1.h, 'Il faut diviser par [AH] : Ka = frac([A⁻] × [H₃O⁺]|[AH]).'], [m1.h / m1.AH, 'Il manque un facteur [H₃O⁺] au numérateur : les deux produits sont au numérateur.'], [m1.AH / (m1.h * m1.h), 'Le rapport est inversé : les produits sont au numérateur.'], [m1.h * m1.h / x.a.C, 'Au dénominateur, c’est [AH] = C₁ − [A⁻], pas C₁.', 0.04]],
@@ -2297,7 +2297,7 @@ function genDissocKa() {
     pieges: [[m2.h * m2.h, 'Il faut diviser par [AH] : Ka = frac([A⁻] × [H₃O⁺]|[AH]).'], [m2.h * m2.h / x.b.C, 'Au dénominateur, c’est [AH] = C₂ − [A⁻], pas C₂ : à cette dilution la différence compte.', 0.04], [m2.AH / (m2.h * m2.h), 'Le rapport est inversé : les produits sont au numérateur.']],
     expl: <>Ka = {avecIndices(`frac((${sciF(m2.h, 3)})²|${sciF(m2.AH, 3)})`)} = <b>{sciF(m2.Ka)}</b> : même valeur que pour la solution initiale ({sciF(m1.Ka)}) aux incertitudes près. Ka ne dépend pas de la concentration, alors que α augmente quand on dilue.</> };
   filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  return { intro, figure: <Visuel schema={{ type: 'dilution', mere: 'solution d’acide faible AH', eau: 'eau distillée' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Ka = frac([A⁻] × [H₃O⁺]|[AH]) ; avec le pH : [A⁻] = [H₃O⁺] = 10^(−pH), [AH] = C₀ − [A⁻].', 'pKa = −log Ka.', 'Dilution : α augmente, Ka reste constant (propriété du couple).'] };
 }
 
@@ -2311,7 +2311,7 @@ function genPredoRapport() {
   const { id, C, pH } = tire(CAND_PREDO), cp = PRE.COUPLES[id], pHs = nbF(pH, 2), Cs = nb(C, 2), pK = nbF(cp.pKa, 1);
   const r = 10 ** (pH - cp.pKa), r2 = PRE.arrondiCS(r, 2), AH2 = PRE.arrondiCS(C / (1 + r2), 2), A2 = PRE.arrondiCS(C - AH2, 2), pb = 100 * r / (1 + r);
   const rs = r2 >= 100 || r2 < 0.01 ? sciF(r2) : nbF(r2, r2 >= 10 ? 0 : r2 >= 1 ? 1 : 2);
-  const intro = `Une solution contient le couple ${cp.AH} / ${cp.A} de pKa = ${pK}, à 25${NB}°C ; sa concentration totale est C = [AH] + [A⁻] = ${Cs}${NB}mol/L et son pH est imposé à ${pHs}.`;
+  const intro = `Un technicien règle à ${pHs} le pH d’une solution contenant le couple ${cp.AH}/${cp.A} (pKa = ${pK}, à 25${NB}°C ; concentration totale C = [AH] + [A⁻] = ${Cs}${NB}mol/L). Il veut savoir sous quelle forme se trouve l’espèce dissoute et en quelle quantité.`;
   const q1 = { id: 'p0', type: 'num', q: <>Calculez le rapport <b>{avecIndices('frac([A⁻]|[AH])')}</b> des concentrations des deux formes (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: r2, tolRel: 0.05, csMin: 2,
     aide: 'pH = pKa + log(frac([A⁻]|[AH])) donc frac([A⁻]|[AH]) = 10^(pH − pKa) (touche 10ˣ).',
     pieges: [[pH - cp.pKa, 'C’est la différence pH − pKa, donc le logarithme du rapport : il faut prendre 10 puissance cette valeur.'], [1 / r, 'Le rapport est inversé : on demande frac([A⁻]|[AH]), base sur acide.']],
@@ -2345,7 +2345,7 @@ function genTampstlPrepa() {
   const { t, cp, r2, vb2, va2, nb2 } = tirageTampstlPrepa(), pHs = nbF(t.pH, 1), pK = nbF(cp.pKa, 1), Cs = nbF(t.C, 2);
   const rs = r2 >= 10 ? nbF(r2, 0) : nbF(r2, r2 >= 1 ? 1 : 2);
   const vbs = nbF(vb2, vb2 >= 10 ? 0 : 1), vas = nbF(va2, va2 >= 10 ? 0 : 1);
-  const intro = `On veut préparer ${t.V}${NB}mL de solution tampon de pH ${pHs}, à 25${NB}°C, avec le couple ${cp.AH} / ${cp.A} de pKa = ${pK}. On dispose d’une solution de ${cp.AH} et d’une solution de ${cp.A} (sel de sodium), toutes deux de concentration ${Cs}${NB}mol/L.`;
+  const intro = `Au laboratoire, on doit préparer ${t.V}${NB}mL de solution tampon de pH ${pHs}, à 25${NB}°C, avec le couple ${cp.AH}/${cp.A} de pKa = ${pK}. On dispose d’une solution de ${cp.AH} et d’une solution de ${cp.A} (sel de sodium), toutes deux de concentration ${Cs}${NB}mol/L, à mélanger dans les bonnes proportions.`;
   const q1 = { id: 't0', type: 'num', q: <>Calculez le rapport <b>{avecIndices(`frac(n(${cp.A})|n(${cp.AH}))`)}</b> des quantités de matière à mélanger (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: r2, tolRel: 0.05, csMin: 2,
     aide: 'pH = pKa + log(rapport) donc rapport = 10^(pH − pKa) (touche 10ˣ).',
     pieges: [[t.pH - cp.pKa, 'C’est la différence pH − pKa, donc le logarithme du rapport : il faut prendre 10 puissance cette valeur.'], [1 / r2, 'Le rapport est inversé : on demande la base sur l’acide.'], [t.pH / cp.pKa, 'Il faut calculer 10^(pH − pKa), pas le quotient du pH par le pKa.']],
@@ -2378,7 +2378,7 @@ function genTampstlAjout() {
   const { a, cp, r2 } = tirageTampstlAjout(), pK = nbF(cp.pKa, 1), acide = a.sens === 'acide';
   const nA2 = a.nA2, nAH2 = a.nAH2, rs = r2 >= 10 ? nbF(r2, 0) : nbF(r2, r2 >= 1 ? 1 : 2), pH2 = cp.pKa + Math.log10(r2), pH0 = a.pH0;
   const ion = acide ? 'H₃O⁺' : 'HO⁻', reac = acide ? `${ion} + ${cp.A} → ${cp.AH} + H₂O` : `${ion} + ${cp.AH} → ${cp.A} + H₂O`;
-  const intro = `Un tampon du couple ${cp.AH} / ${cp.A} (pKa = ${pK}, à 25${NB}°C) contient ${nbF(a.nA, 1)}${NB}mmol de ${cp.A} et ${nbF(a.nAH, 1)}${NB}mmol de ${cp.AH}. On y ajoute ${nbF(a.x, 1)}${NB}mmol d’ions ${ion} (${acide ? 'acide fort' : 'base forte'}), qui réagissent totalement : ${reac}.`;
+  const intro = `Un technicien utilise un tampon du couple ${cp.AH}/${cp.A} (pKa = ${pK}, à 25${NB}°C) qui contient ${nbF(a.nA, 1)}${NB}mmol de ${cp.A} et ${nbF(a.nAH, 1)}${NB}mmol de ${cp.AH}. Il y ajoute accidentellement ${nbF(a.x, 1)}${NB}mmol d’ions ${ion} (${acide ? 'acide fort' : 'base forte'}), qui réagissent totalement : ${reac}. Il veut savoir si le tampon a bien résisté.`;
   const q1 = { id: 'j0', type: 'num', q: <>Calculez la quantité de <b>{cp.A}</b> après la réaction (en mmol, 2 chiffres significatifs).</>, unite: 'mmol', vrai: nA2, tolRel: 0.05, csMin: 2,
     aide: acide ? `Les ions ${ion} consomment la base : n(${cp.A}) final = n(${cp.A}) initial − quantité ajoutée.` : `Les ions ${ion} consomment l’acide et forment la base : n(${cp.A}) final = n(${cp.A}) initial + quantité ajoutée.`,
     pieges: [[acide ? a.nA + a.x : a.nA - a.x, 'Le sens est inversé : ' + (acide ? 'un acide consomme la base, n(A⁻) diminue.' : 'une base forme la base conjuguée, n(A⁻) augmente.')], [a.nA, 'La quantité a changé : la réaction consomme ou forme la quantité ajoutée.'], [nAH2, `C’est la quantité de ${cp.AH} ; on demande celle de ${cp.A}.`]],
@@ -4117,7 +4117,7 @@ function genAbAcfPh() {
     if (Math.abs(0.5 * (pKa - Math.log10(C)) - AB.pH({ C, pKas: [pKa] })) < 0.02 && dist10([pf, pw, tau, C]) || k > 500) break;
   }
   const Cs = nbF(C, 2), pK = nbF(pKa, 1);
-  const intro = `Une solution d’acide fort HX et une solution d’acide faible AH (pKa = ${pK}) ont la même concentration C = ${Cs}${NB}mol/L, à 25${NB}°C.`;
+  const intro = `Au laboratoire de contrôle, une technicienne prépare deux béchers à la même concentration C = ${Cs}${NB}mol/L, à 25${NB}°C : l’un d’acide fort HX, l’autre d’acide faible AH (pKa = ${pK}). Elle veut prévoir leur pH avant de les mesurer avec un pH-mètre.`;
   const q1 = { id: 'a0', type: 'num', q: <>Calculez le pH de la solution d’acide <b>fort</b> (2 chiffres significatifs).</>, unite: '', vrai: pf, tolRel: 0.012, csMin: 2,
     aide: 'Un acide fort réagit totalement : [H₃O⁺] = C, donc pH = −log C.',
     pieges: [[C, 'C’est la concentration : le pH est −log C.'], [pw, 'C’est la formule de l’acide faible ; ici l’acide est fort : pH = −log C.'], [10 ** -pf, 'C’est [H₃O⁺] ; on demande le pH.']],
@@ -4141,7 +4141,7 @@ function genAbAcfDilution() {
     if (C1 >= 0.0005 && Math.abs(0.5 * (pKa - Math.log10(C1)) - AB.pH({ C: C1, pKas: [pKa] })) < 0.05 && dist10([pw0, pw1, C1, C0]) || k > 500) break;
   }
   const C0s = nbF(C0, 2), C1s = sig2(C1), pK = nbF(pKa, 1);
-  const intro = `Une solution d’acide faible AH (pKa = ${pK}) de concentration ${C0s}${NB}mol/L est diluée ${f} fois avec de l’eau distillée, à 25${NB}°C.`;
+  const intro = `Un technicien dilue ${f} fois avec de l’eau distillée une solution d’acide faible AH (pKa = ${pK}) de concentration ${C0s}${NB}mol/L, à 25${NB}°C. Il veut savoir de combien le pH va changer avant de contrôler avec un pH-mètre.`;
   const q1 = { id: 'd0', type: 'num', q: <>Calculez le pH de la solution <b>avant</b> dilution (2 chiffres significatifs).</>, unite: '', vrai: pw0, tolRel: 0.012, csMin: 2,
     aide: 'Acide faible : pH = ½ × (pKa − log C).',
     pieges: [[-Math.log10(C0), 'C’est la formule de l’acide fort : pH = −log C. Pour un acide faible : ½ × (pKa − log C).'], [pKa - Math.log10(C0), 'Il manque le facteur ½.']],
@@ -4165,7 +4165,7 @@ function genAbPredRapport() {
     if (dist10([r, cA, cAH]) || k > 500) break;
   }
   const rs = sig2(r), pK = nbF(pKa, 1), pHs = nbF(pH, 1), Cs = nbF(C, 2);
-  const intro = `Une solution de pH ${pHs} contient le couple AH / A⁻ (pKa = ${pK}) à la concentration totale [AH] + [A⁻] = ${Cs}${NB}mol/L, à 25${NB}°C.`;
+  const intro = `Un élève mesure au pH-mètre le pH d’une solution contenant le couple AH/A⁻ (pKa = ${pK}) : il lit ${pHs}. La concentration totale est [AH] + [A⁻] = ${Cs}${NB}mol/L (25${NB}°C). Il veut connaître la concentration de chaque forme.`;
   const q1 = { id: 'r0', type: 'num', q: <>Calculez le rapport <b>{avecIndices('frac([A⁻]|[AH])')}</b> (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: r, tolRel: 0.05, csMin: 2,
     aide: 'Rapport = 10^(pH − pKa) (touche 10ˣ).',
     pieges: [[pH - pKa, 'C’est pH − pKa, le logarithme du rapport : il faut prendre 10 puissance cette valeur.'], [1 / r, 'Le rapport est inversé : on demande la base sur l’acide.']],
@@ -4189,7 +4189,7 @@ function genAbPredPka() {
     if (dist10([lr, pk2, pk2 + 2]) || k > 500) break;
   }
   const pk = pH - Math.log10(r), pHs = nbF(pH, 2), rs = sig2(r);
-  const intro = `Dans une solution de pH ${pHs}, on mesure le rapport ${rs} entre la concentration de A⁻ et celle de AH (couple AH / A⁻, à 25${NB}°C).`;
+  const intro = `Pour identifier un acide inconnu AH, un technicien obtient un pH de ${pHs} pour une solution. Un dosage lui donne un rapport ${rs} entre la concentration de A⁻ et celle de AH (25${NB}°C). Il cherche le pKa du couple AH/A⁻ pour le comparer à des tables.`;
   const q1 = { id: 'p0', type: 'num', q: <>Calculez <b>log</b> du rapport {rs} (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: lr, tolRel: 0.05, csMin: 2,
     aide: 'Touche log de la calculatrice : log(r).',
     pieges: [[r, 'C’est le rapport lui-même ; il faut en prendre le logarithme.'], [-lr, 'Le signe est inversé : log d’un nombre inférieur à 1 est négatif.']],
@@ -4213,7 +4213,7 @@ function genAbTampMelange() {
     if ((r > 0.2 && r < 5 && Math.abs(r - 1) > 0.1 && dist10([nAH, nA, r, pKa + Math.log10(r)])) || k > 500) break;
   }
   const pK = nbF(pKa, 1), pH = pKa + Math.log10(r), rs = sig2(r);
-  const intro = `On mélange ${V1}${NB}mL d’une solution de AH à ${nbF(C1, 2)}${NB}mol/L et ${V2}${NB}mL d’une solution de A⁻ (sel de sodium) à ${nbF(C2, 2)}${NB}mol/L. Le pKa du couple AH / A⁻ vaut ${pK} (25${NB}°C).`;
+  const intro = `Pour préparer une solution tampon, une technicienne mélange ${V1}${NB}mL d’une solution de AH à ${nbF(C1, 2)}${NB}mol/L et ${V2}${NB}mL d’une solution de A⁻ (sel de sodium) à ${nbF(C2, 2)}${NB}mol/L. Le pKa du couple AH/A⁻ vaut ${pK} (25${NB}°C). Elle veut prévoir le pH du mélange.`;
   const q1 = { id: 'm0', type: 'num', q: <>Quelle quantité de matière de <b>AH</b> introduit-on ? (en mmol, 2 chiffres significatifs ; 1{NB}mol/L × 1{NB}mL = 1{NB}mmol)</>, unite: 'mmol', vrai: nAH, tolRel: 0.05, csMin: 2,
     aide: 'n = C × V : avec C en mol/L et V en mL, n est en mmol.',
     pieges: [[nA, 'C’est la quantité de A⁻ ; on demande celle de AH.'], [nAH / 1000, 'C en mol/L × V en mL donne directement des mmol : pas de division par 1 000.']],
@@ -4237,7 +4237,7 @@ function genAbTampAjout() {
     if ((Math.abs(r2 - 1) > 0.1 && dist10([nA2, nAH2, r2, pKa + Math.log10(r2), nA, nAH])) || k > 800) break;
   }
   const pK = nbF(pKa, 1), pH = pKa + Math.log10(r2), pH0 = pKa + Math.log10(nA / nAH), rs = sig2(r2), ion = acide ? 'H₃O⁺' : 'HO⁻';
-  const intro = `Un tampon du couple AH / A⁻ (pKa = ${pK}, à 25${NB}°C) contient ${nbF(nA, 1)}${NB}mmol de A⁻ et ${nbF(nAH, 1)}${NB}mmol de AH. On y ajoute ${nbF(x, 1)}${NB}mmol d’ions ${ion} (${acide ? 'acide fort' : 'base forte'}), qui réagissent totalement.`;
+  const intro = `Un technicien utilise un tampon du couple AH/A⁻ (pKa = ${pK}, à 25${NB}°C) qui contient ${nbF(nA, 1)}${NB}mmol de A⁻ et ${nbF(nAH, 1)}${NB}mmol de AH. On y ajoute ${nbF(x, 1)}${NB}mmol d’ions ${ion} (${acide ? 'acide fort' : 'base forte'}), qui réagissent totalement. Il veut prévoir le pH après l’ajout.`;
   const q1 = { id: 'e0', type: 'num', q: <>Calculez la quantité de <b>A⁻</b> après la réaction (en mmol, 2 chiffres significatifs).</>, unite: 'mmol', vrai: nA2, tolRel: 0.05, csMin: 2,
     aide: acide ? 'H₃O⁺ consomme A⁻ : n(A⁻) final = n(A⁻) − quantité ajoutée.' : 'HO⁻ forme A⁻ à partir de AH : n(A⁻) final = n(A⁻) + quantité ajoutée.',
     pieges: [[acide ? nA + x : nA - x, 'Le sens est inversé : ' + (acide ? 'un acide consomme la base A⁻.' : 'une base forme A⁻.')], [nA, 'La quantité de A⁻ a changé.']],
@@ -4264,7 +4264,7 @@ function tirageCo2Eau() {
 }
 function genCo2Eau() {
   const { t, c2, h2, pH2 } = tirageCo2Eau(), fP = t.P < 1 ? nbF(t.P, 1) : nbF(t.P, 0), as = nbF(t.a, 2), cs = fmv(c2), hs = sciF(h2);
-  const intro = `Une eau pure est en équilibre, à ${t.T}${NB}°C, avec un gaz dont la pression partielle en CO₂ vaut ${fP}${NB}kPa. Le coefficient de solubilité du CO₂ vaut a = ${as}${NB}mmol·L⁻¹·kPa⁻¹ ; le couple CO₂,H₂O / HCO₃⁻ a pour pKa1 = 6,35, soit Ka1 = 4,5${NB}×${NB}10⁻⁷.`;
+  const intro = `Pour prévoir l’acidité d’une eau au contact d’un gaz riche en CO₂, on place de l’eau pure, à ${t.T}${NB}°C, en équilibre avec un gaz dont la pression partielle en CO₂ vaut ${fP}${NB}kPa. Le coefficient de solubilité du CO₂ vaut a = ${as}${NB}mmol·L⁻¹·kPa⁻¹ ; le couple CO₂,H₂O/HCO₃⁻ a pour pKa1 = 6,35, soit Ka1 = 4,5${NB}×${NB}10⁻⁷.`;
   const q1 = { id: 'c0', type: 'num', q: <>Avec la loi de Henry [CO₂] = a × P(CO₂), calculez <b>[CO₂]</b> (en mmol/L, 2 chiffres significatifs).</>, unite: 'mmol/L', vrai: c2, tolRel: 0.05, csMin: 2,
     aide: '[CO₂] = a × P(CO₂), avec a en mmol·L⁻¹·kPa⁻¹ et P en kPa : le résultat est en mmol/L.',
     pieges: [[t.P / t.a, 'Il faut multiplier a par P(CO₂), pas les diviser.'], [c2 * 1e-3, 'L’unité demandée est le mmol/L : ne convertissez pas en mol/L ici.'], [t.a, 'C’est la valeur de a ; [CO₂] = a × P(CO₂).']],
@@ -4294,7 +4294,7 @@ function tirageCo2Milieu() {
 }
 function genCo2Milieu() {
   const { t, c2, r1, h2, co2, s2 } = tirageCo2Milieu(), fP = t.P < 1 ? nbF(t.P, 2) : nbF(t.P, 0), as = nbF(t.a, 2), pHs = nbF(t.pH, 1), cs = fmv(c2), hs = fmv(h2), os = fmv(co2);
-  const intro = `Un milieu dont le pH est maintenu à ${pHs} est en équilibre, à ${t.T}${NB}°C, avec un gaz dont la pression partielle en CO₂ vaut ${fP}${NB}kPa. On donne a = ${as}${NB}mmol·L⁻¹·kPa⁻¹, pKa1 = 6,35 (CO₂,H₂O / HCO₃⁻) et pKa2 = 10,3 (HCO₃⁻ / CO₃²⁻).`;
+  const intro = `Dans un milieu de culture dont le pH est maintenu à ${pHs}, on veut savoir sous quelles formes se trouve le carbone dissous. Le milieu est en équilibre, à ${t.T}${NB}°C, avec un gaz dont la pression partielle en CO₂ vaut ${fP}${NB}kPa. On donne a = ${as}${NB}mmol·L⁻¹·kPa⁻¹, pKa1 = 6,35 (CO₂,H₂O/HCO₃⁻) et pKa2 = 10,3 (HCO₃⁻/CO₃²⁻).`;
   const q1 = { id: 'm0', type: 'num', q: <>Calculez <b>[CO₂]</b> avec la loi de Henry (en mmol/L, 2 chiffres significatifs).</>, unite: 'mmol/L', vrai: c2, tolRel: 0.05, csMin: 2,
     aide: '[CO₂] = a × P(CO₂), résultat en mmol/L.',
     pieges: [[t.P / t.a, 'Il faut multiplier a par P(CO₂), pas les diviser.'], [t.a, 'C’est la valeur de a ; [CO₂] = a × P(CO₂).']],
@@ -5933,7 +5933,7 @@ function tirageExtracPartage() {
 }
 function genExtracPartage() {
   const { t, acide, x, r1, a2, D2, E2 } = tirageExtracPartage(), e = t.e, pHs = nbF(t.pH, 1), pKs = nbF(e.pKa, 1), rs = t.r === 1 ? 'le même volume' : t.r === 2 ? 'un volume double' : 'la moitié du volume', nI = acide ? 'A⁻' : 'BH⁺', nN = acide ? 'HA' : 'B';
-  const intro = `${acide ? 'L’acide' : 'La base'} ${e.nom} (couple ${acide ? 'HA / A⁻' : 'BH⁺ / B'}, pKa = ${pKs}) est dans une phase aqueuse dont le pH est maintenu à ${pHs}. On l’extrait avec ${rs} de solvant organique non miscible. Le coefficient de partage de sa forme neutre ${nN} vaut K = ${e.K}.`;
+  const intro = `Au laboratoire, on veut extraire ${acide ? 'l’acide' : 'la base'} ${e.nom} (couple ${acide ? 'HA/A⁻' : 'BH⁺/B'}, pKa = ${pKs}) d’une phase aqueuse dont le pH est maintenu à ${pHs}, avec ${rs} de solvant organique non miscible. Le coefficient de partage de sa forme neutre ${nN} vaut K = ${e.K}. On cherche quelle part du composé passe dans l’organique.`;
   const q1 = { id: 'p0', type: 'num', q: <>Calculez le rapport <b>{avecIndices(`frac([${nI}]|[${nN}])`)}</b> = 10<sup>{acide ? `pH − pKa` : `pKa − pH`}</sup> (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: r1, tolRel: 0.05, csMin: 2,
     aide: acide ? 'Pour un acide, rapport ion sur neutre = 10 puissance (pH − pKa).' : 'Pour une base, rapport ion BH⁺ sur neutre B = 10 puissance (pKa − pH).',
     pieges: [[1 / r1, 'Le rapport est inversé : on demande l’ion sur la forme neutre.'], [x, `C’est ${acide ? 'pH − pKa' : 'pKa − pH'}, le logarithme du rapport : il faut calculer 10 puissance cette valeur.`], [r1 * 10, 'Il faut prendre 10 puissance l’écart exact, sans multiplier le résultat par 10.']],
@@ -5968,7 +5968,7 @@ function tirageExtracPasses() {
 function genExtracPasses() {
   const { D, r, n, f, u, rn, tot, nmin } = tirageExtracPasses(), rs = r === 1 ? 'le même volume' : r === 2 ? 'un volume double' : 'la moitié du volume';
   const fr = v => (v >= 10 ? nbF(v, 0) : v >= 1 ? nbF(v, 1) : nbF(v, v < 0.1 ? 3 : 2));
-  const intro = `À un pH donné, le rapport de distribution d’une espèce acide ou basique entre le solvant organique et l’eau vaut D = ${D}. À chaque contact, on utilise du solvant organique neuf, de ${rs} de celui de l’eau (r = ${nbF(r, 1)}), et le pH de l’eau ne change pas.`;
+  const intro = `Pour extraire un composé d’une phase aqueuse au pH fixé, on veut savoir s’il vaut mieux faire plusieurs contacts avec du solvant neuf. À ce pH, le rapport de distribution entre le solvant organique et l’eau vaut D = ${D}. À chaque contact, on utilise du solvant organique neuf, de ${rs} de celui de l’eau (r = ${nbF(r, 1)}), et le pH de l’eau ne change pas.`;
   const q1 = { id: 'e0', type: 'num', q: <>Calculez le pourcentage restant dans l’eau après <b>un</b> contact : 100 divisé par (1 + D × r) (en %, 2 chiffres significatifs).</>, unite: '%', vrai: u, tolRel: 0.05, csMin: 2,
     aide: 'Reste après un contact = frac(1|1 + D × r), à multiplier par 100.',
     pieges: [[100 - u, 'C’est la part extraite : on demande ce qui reste dans l’eau.'], [100 / (1 + D), 'Il faut tenir compte du rapport de volumes : 1 + D × r au dénominateur.'], [100 * D * r / (1 + D * r), 'C’est la part extraite : on demande la part restante.']],
@@ -6060,7 +6060,7 @@ function genPredoBeer() {
   const u = PRE.tirageIndicateur(), Cs = sciF(u.C), eps = sciF(u.eps), ls = nbF(u.l, 2), pHs = nbF(u.pH, 2), As = nbF(u.abs, 3);
   const Ind = u.abs / (u.eps * u.l), Ind2 = PRE.arrondiCS(Ind, 2), HInd2 = PRE.arrondiCS(u.C - Ind2, 2), r2 = PRE.arrondiCS(Ind2 / HInd2, 2), pKa2 = u.pH - Math.log10(r2);
   const rs = r2 >= 10 ? nbF(r2, 0) : nbF(r2, r2 >= 1 ? 1 : 2);
-  const intro = `Un indicateur coloré HInd / Ind⁻ de concentration totale C = ${Cs}${NB}mol/L est étudié à 25${NB}°C dans une cuve de longueur ℓ = ${ls}${NB}cm, à la longueur d’onde où seule Ind⁻ absorbe (ε = ${eps}${NB}L·mol⁻¹·cm⁻¹). À pH = ${pHs}, l’absorbance mesurée est A = ${As}.`;
+  const intro = `Pour déterminer le pKa d’un indicateur coloré HInd/Ind⁻ (concentration totale C = ${Cs}${NB}mol/L), un élève fait une mesure au spectrophotomètre à 25${NB}°C, dans une cuve de longueur ℓ = ${ls}${NB}cm, à la longueur d’onde où seule Ind⁻ absorbe (ε = ${eps}${NB}L·mol⁻¹·cm⁻¹). À pH = ${pHs}, l’absorbance mesurée est A = ${As}.`;
   const q1 = { id: 'b0', type: 'num', q: <>Avec la loi de Beer-Lambert A = ε · ℓ · [Ind⁻], calculez <b>[Ind⁻]</b> (mol/L, 2 chiffres significatifs).</>, unite: 'mol/L', vrai: Ind2, tolRel: 0.05, csMin: 2,
     aide: '[Ind⁻] = A divisée par (ε × ℓ), avec ℓ en cm et ε en L·mol⁻¹·cm⁻¹ : le résultat est en mol/L.',
     pieges: [[u.abs * u.eps * u.l, 'Il faut diviser A par ε × ℓ, pas les multiplier.'], [u.abs / u.eps, 'Il manque la longueur de cuve : [Ind⁻] = A divisée par (ε × ℓ).'], [u.eps * u.l / u.abs, 'Le rapport est inversé : [Ind⁻] = A divisée par (ε × ℓ).']],
@@ -6078,7 +6078,7 @@ function genPredoBeer() {
     pieges: [[u.pH + Math.log10(r2), 'Le signe est inversé : pKa = pH − log(frac([Ind⁻]|[HInd])).'], [u.pH, 'Vous avez oublié le terme log : le pKa n’est égal au pH que si [Ind⁻] = [HInd].'], [u.pH - r2, 'Il faut le logarithme décimal du rapport, pas le rapport lui-même.']],
     expl: <>pKa = {pHs} − log({rs}) = <b>{nbF(pKa2, 2)}</b>.</> };
   filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  return { intro, figure: <Visuel schema={{ type: 'spectrophotometre' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Beer-Lambert : A = ε · ℓ · [Ind⁻], donc [Ind⁻] = A divisée par (ε × ℓ).', 'Conservation de la matière : [HInd] = C − [Ind⁻].', 'pKa = pH − log(frac([Ind⁻]|[HInd])).'] };
 }
 
@@ -6351,7 +6351,7 @@ function genPrecipitationTSTL() {
     pieges: [[cA * VA, 'C’est la quantité de AgCl en mmol ; multipliez-la par la masse molaire pour obtenir des mg.'], [mAg / 1000, 'Ce résultat est en g ; la question demande des mg (× 1 000).'], [cA * VA / 143.3, 'Il faut multiplier par la masse molaire, pas diviser.']],
     expl: <>n(AgCl) = n(Cl⁻) = {nb(cA, 3)} × {nb(VA, 3)} = {nb(cA * VA, 3)}{NB}mmol ; m = {nb(cA * VA, 3)} × 143,3 = <b>{nb(mAg, 3)}{NB}mg</b>.</> };
   [q1, q2, q3, q4].forEach(tpTol);
-  return { intro: 'Dosage des ions chlorure par le nitrate d’argent : quantité restante, volume équivalent, masse de sel et masse de précipité.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien contrôle la salinité d’une eau en dosant ses ions chlorure par une solution de nitrate d’argent, en suivant la conductivité. Il exploite ses mesures pour savoir combien de chlorure reste en solution, quand l’équivalence est atteinte, et quelles masses de sel et de précipité sont en jeu.', figure: <Visuel schema={{ type: 'titrage', sonde: 'conductimètre', burette: 'nitrate d’argent', becher: 'eau salée' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Ag⁺ + Cl⁻ → AgCl(s) : un Ag⁺ pour un Cl⁻, le précipité sort de la solution.', 'À l’équivalence : c(Ag⁺) × V_E = c(Cl⁻) × V_A (V_A = prise d’essai, pas le volume du bécher).', 'Concentration massique = concentration molaire × masse molaire.', 'La quantité de précipité est fixée par le réactif limitant : les ions Cl⁻ si l’argent est en excès.'] };
 }
 function genSigmaPrecipTSTL() {
@@ -6378,7 +6378,7 @@ function genSigmaPrecipTSTL() {
     pieges: [[(TP_I.NO3 - TP_I.Cl) * cB * 1000 / Vt, 'Cette variation est celle d’avant l’équivalence (NO₃⁻ remplace Cl⁻) ; après, rien n’est retiré.'], [(TP_I.Ag + TP_I.NO3) * cB / Vt, 'Convertissez la concentration en mol·m⁻³ (× 1 000).'], [TP_I.Ag * cB * 1000 / Vt, 'Il manque la contribution de NO₃⁻ : Ag⁺ et NO₃⁻ s’accumulent ensemble.']],
     expl: <>Δσ = <Frac haut={<>({nb(TP_I.Ag, 2)} + {nb(TP_I.NO3, 2)}) × {nb(cB, 3)} × 1 000</>} bas={<>{Vt}</>} /> = <b>{nb(pa, 3)}{NB}mS·m⁻¹ par mL</b>.</> };
   [q1, q2, q3, q4].forEach(tpTol);
-  return { intro: 'Dosage des ions chlorure par le nitrate d’argent : conductivité au départ, à l’équivalence, après l’équivalence et pente.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, un technicien suit par conductimétrie le dosage des ions chlorure d’une eau par du nitrate d’argent. Il veut prévoir la conductivité au départ, à l’équivalence et après l’équivalence, pour vérifier l’allure de sa courbe.', figure: <Visuel schema={{ type: 'titrage', sonde: 'conductimètre', burette: 'nitrate d’argent', becher: 'eau salée' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Au départ : σ = (λ(cation) + λ(Cl⁻)) × c, avec c = cA × frac(V_A|V_total) en mol·m⁻³.', 'À l’équivalence : il reste le cation et NO₃⁻ ; σ est minimale mais non nulle.', 'Après l’équivalence : Ag⁺ en excès et NO₃⁻ s’accumulent ; σ augmente nettement.', 'Chaque mL versé après l’équivalence ajoute frac((λ(Ag⁺) + λ(NO₃⁻)) × c(Ag⁺) × 1 000|V_total) à σ.'] };
 }
 
@@ -6406,7 +6406,7 @@ function genConstanteAcideTSTL() {
     pieges: [[tau / 100, 'Ce résultat est une fraction : multipliez par 100 pour l’exprimer en pourcentage.'], [100 * x / HA, 'Il faut diviser par c, la concentration apportée, non par c − x.'], [sig / L / c * 100, 'Votre x est resté en mol·m⁻³ : convertissez en mol/L avant de diviser par c.']],
     expl: <>τ = {avecIndices('frac(x|c)')} = <Frac haut={<>{kcSci(x)}</>} bas={<>{kcSci(c)}</>} /> = <b>{nb(tau, 2)}{NB}%</b>.</> };
   [q1, q2, q3, q4].forEach(kcTol);
-  return { intro: 'Acide faible : de la conductivité à la concentration en ions, à l’acide restant, à la constante K et au taux d’avancement final.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un élève mesure la conductivité d’une solution d’acide faible à 25 °C. Il veut en déduire la concentration de chaque espèce, la constante d’équilibre K et le taux d’avancement final, pour caractériser l’acide.', questions: [q1, q2, q3, q4],
     retenir: ['[H₃O⁺] = [A⁻] = x = frac(σ|λ(H₃O⁺) + λ(A⁻)), en mol·m⁻³ puis diviser par 1 000 pour obtenir des mol/L.', 'Tableau d’avancement : [HA] = c − x.', 'K = frac(x²|c − x), sans unité.', 'τ = frac(x|c) : part des molécules introduites qui ont réagi.'] };
 }
 function genKaTauTSTL() {
@@ -6430,7 +6430,7 @@ function genKaTauTSTL() {
     pieges: [[K, 'C’est K lui-même : le pKa est son opposé du logarithme décimal.'], [Math.log10(K), 'Le signe est à corriger : pKa = −log Ka est positif pour un acide faible.'], [-Math.log(K), 'Il faut le logarithme décimal (log), non le logarithme népérien (ln).']],
     expl: <>pK<sub>a</sub> = −log({kcSci(K)}) = <b>{nb(pKa, 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(kcTol);
-  return { intro: 'Acide faible : du taux d’avancement final à la concentration en ions, à la conductivité, à la constante K et au pKa.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien connaît le taux d’avancement final d’une solution d’acide faible. Il veut prévoir la conductivité qu’il devrait mesurer, puis retrouver K et le pKa pour identifier l’acide.', questions: [q1, q2, q3, q4],
     retenir: ['x = τ × c (τ en fraction) : concentration en ions H₃O⁺ et en base conjuguée.', 'σ = (λ(H₃O⁺) + λ(A⁻)) × x, avec x en mol·m⁻³.', 'K = frac(x²|c − x), constante d’acidité du couple.', 'pKa = −log Ka.'] };
 }
 
@@ -6462,7 +6462,7 @@ function genPenteTitrageTSTLBase() {
     pieges: [[sig0, 'C’est σ au départ : à l’équivalence, il faut retrancher la baisse accumulée jusqu’à VE.'], [d.lsp * cA * VA / Vt * 1000 * 2, 'À l’équivalence, il reste le spectateur de la prise d’essai et l’ion du titrant, pas deux fois le même ion.']],
     expl: <>σ(0) = {nbF(d.s0, 1)} × {nb(cA * VA / Vt * 1000, 3)} = {nb(sig0, 3)} ; σ(VE) = σ(0) − {nb(pa, 3)} × {nb(VE, 3)} = <b>{nb(sigE, 3)}{NB}mS·m⁻¹</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Titrage d’un acide fort par une base forte (ou l’inverse) : volume équivalent, pente avant et après l’équivalence, conductivité à l’équivalence.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien suit par conductimétrie le titrage d’un acide fort par une base forte (ou l’inverse). Il veut prévoir le volume équivalent et les pentes de la courbe pour repérer la rupture de pente sur son enregistrement.', figure: <Visuel schema={{ type: 'titrage', sonde: 'conductimètre', burette: 'titrant', becher: 'prise d’essai' }} />, questions: [q1, q2, q3, q4],
     retenir: ['VE : cB × VE = cA × VA.', 'Chaque mL change la concentration de chaque ion de frac(cB × 1 000|Vt) (mol·m⁻³).', 'Pente = variation de concentration × (Σ λ des ions apparus − Σ λ des ions disparus), avant puis après l’équivalence.', 'σ à l’équivalence = σ au départ + pente avant × VE (courbe en V : minimum).'] };
 }
 function genFaibleTitrageTSTL() {
@@ -6491,7 +6491,7 @@ function genFaibleTitrageTSTLBase() {
     pieges: [[1 / rap, 'Le rapport est inversé : on demande frac(pente après|pente avant).'], [pp - pa, 'On demande un rapport, pas une différence.']],
     expl: <>Rapport = <Frac haut={<>pente après</>} bas={<>pente avant</>} /> = <Frac haut={<>{nbF(d.lap, 1)}</>} bas={<>{nbF(d.l1 + d.l2, 1)}</>} /> = <b>{nb(rap, 2)}</b>. La variation de concentration par mL se simplifie : le rapport ne dépend que des λ.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Titrage d’un acide faible ou d’une base faible : volume équivalent, pentes avant et après l’équivalence, et rupture de pente.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un élève titre un acide faible (ou une base faible) par une base forte (ou un acide fort) en suivant la conductivité. Il veut prévoir le volume équivalent et comparer les pentes avant et après l’équivalence pour repérer la rupture de pente.', figure: <Visuel schema={{ type: 'titrage', sonde: 'conductimètre', burette: 'titrant', becher: 'prise d’essai' }} />, questions: [q1, q2, q3, q4],
     retenir: ['VE : cB × VE = cA × VA.', 'Avant l’équivalence, aucun ion ne disparaît : deux ions apparaissent, la pente est faible.', 'Après l’équivalence, les deux ions du titrant s’accumulent : la pente est plus forte (rupture de pente).', 'Le rapport des pentes ne dépend que des λ, pas des concentrations.'] };
 }
 function genGammeEtalonsTSTL() {
@@ -6520,7 +6520,7 @@ function genGammeEtalonsTSTLBase() {
     pieges: [[L / S, 'Vous avez gardé les centimètres : k est ici en cm⁻¹. Pour des m⁻¹, multipliez par 100.'], [100 * S / L, 'Vous avez calculé frac(S|L) : la constante de cellule est frac(L|S).']],
     expl: <>k = {avecIndices('frac(L|S)')} = <Frac haut={<>{nbF(L, 1)}×10⁻²</>} bas={<>({nbF(S, 1)}×10⁻⁴)</>} /> = <b>{nb(kc, 2)}{NB}m⁻¹</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Préparation d’une gamme d’étalons par dilution : concentration obtenue, facteur de dilution, volume à prélever, constante de cellule.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien prépare par dilution une gamme d’étalons de nitrate de sodium pour étalonner son conductimètre. Il doit choisir les volumes à prélever et vérifier la constante de sa cellule.', figure: <Visuel schema={{ type: 'dilution', mere: 'solution mère', eau: 'eau distillée' }} />, questions: [q1, q2, q3, q4],
     retenir: ['Dilution : c₀ × Vp = c × Vf (la quantité de matière prélevée se conserve).', 'Facteur de dilution : F = frac(Vf|Vp) = frac(c₀|c).', 'Tous les étalons doivent être dans le domaine de validité : c ≤ 10 mmol/L.', 'Constante de cellule : k = frac(L|S), avec L en m et S en m² (1 cm⁻¹ = 100 m⁻¹).'] };
 }
 function genDosageEtalonnageTSTL() {
@@ -6548,7 +6548,7 @@ function genDosageEtalonnageTSTLBase() {
     pieges: [[Gt / a, 'Vous avez lu la concentration sans corriger la température : à une autre température, G n’est pas celle de 25 °C.'], [Gt * (1 + 0.02 * dT) / a, 'La correction est à l’envers : si la solution est plus chaude, G est trop grande et il faut la diminuer.']],
     expl: <>G(25 °C) = <Frac haut={<>G</>} bas={<>(1 + 0,02 × {dT > 0 ? '' : '(−'}{Math.abs(dT)}{dT > 0 ? '' : ')'})</>} /> = {nbF(Gt / fT, 3)} mS ; c = {avecIndices('frac(G(25 °C)|a)')} = <b>{nb(cE, 2)}{NB}mmol/L</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Dosage par étalonnage avec dilution : concentration de la solution diluée, concentration de la solution à doser, choix du facteur de dilution, effet de la température.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien dose une solution X de nitrate de sodium par étalonnage conductimétrique. Il dilue X, mesure la conductance de la solution diluée, puis remonte à la concentration de X en contrôlant les conditions de mesure.', figure: <Visuel schema={{ type: 'dilution', mere: 'solution à doser X', eau: 'eau distillée' }} />, questions: [q1, q2, q3, q4],
     retenir: ['c(X′) = frac(G′|a) (lecture sur la droite d’étalonnage).', 'c(X) = F × c(X′).', 'On choisit F pour que X′ soit vers le milieu de la gamme d’étalons (2 à 10 mmol/L).', 'Mêmes conditions pour tous : cellule, soluté, température (σ varie d’environ 2 % par °C).'] };
 }
 
