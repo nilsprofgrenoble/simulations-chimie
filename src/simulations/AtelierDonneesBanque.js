@@ -6067,3 +6067,5 @@ Object.assign(SYMBOLES, {
 ['Panneau photovoltaïque : caractéristique, puissance maximale, éclairement', 'Batterie : énergie disponible et durée de fonctionnement', 'Effet Joule : puissance, énergie thermique et pertes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Énergie chimique : changements d’état et capacité thermique', 'Énergie chimique : loi de Hess et pouvoir calorifique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Transferts thermiques'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Électrolyse : tension seuil et produits', 'Électrodéposition : électricité et rendement'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

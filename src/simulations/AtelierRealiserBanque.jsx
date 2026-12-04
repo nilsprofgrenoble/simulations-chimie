@@ -3771,7 +3771,7 @@ function genEltSeuil() {
   const [cp, Ec] = tire([['Cu²⁺/Cu', 0.34], ['Ag⁺/Ag', 0.80], ['Hg²⁺/Hg', 0.85], ['Ni²⁺/Ni', -0.26], ['Zn²⁺/Zn', -0.76]]);
   const seuil = Math.round((1.23 - Ec) * 100) / 100, U = Math.round((seuil + tire([0.3, 0.4, 0.5, 0.7, 1.0])) * 100) / 100, exces = Math.round((U - seuil) * 100) / 100;
   const vEc = FM.nbf(Ec, 2), vU = FM.nbf(U, 2);
-  const intro = `On électrolyse une solution entre deux électrodes inertes. À l’anode, l’eau est oxydée : E°(O₂/H₂O) = 1,23${NB}V. À la cathode, le couple ${cp} est réduit : E° = ${vEc}${NB}V. Le générateur impose une tension U = ${vU}${NB}V. Valeurs fictives.`;
+  const intro = `Un technicien règle un électrolyseur et veut savoir à partir de quelle tension le courant passe. La solution est électrolysée entre deux électrodes inertes. À l’anode, l’eau est oxydée : E°(O₂/H₂O) = 1,23${NB}V. À la cathode, le couple ${cp} est réduit : E° = ${vEc}${NB}V. Le générateur impose une tension U = ${vU}${NB}V. Valeurs fictives.`;
   const q1 = { id: 'e0', type: 'num', q: <>Quelle est la <b>tension seuil</b> de cette électrolyse, en V ?</>, unite: 'V', vrai: seuil, tolRel: 0.03, csMin: 2,
     aide: 'U seuil = E(anode) − E(cathode) : l’anode est l’électrode au potentiel le plus élevé.',
     pieges: [[Math.round((1.23 + Ec) * 100) / 100, 'Il faut soustraire les potentiels, pas les additionner.'], [Math.abs(Ec), 'C’est le potentiel du couple de la cathode : U seuil = E(anode) − E(cathode).']],
@@ -3788,7 +3788,7 @@ function genEltSeuil() {
 }
 function genEltGaz() {
   const vH = tire([24, 30, 36, 40, 44, 48, 54, 60, 66, 72, 80, 90]), Vm = tire([24, 25]), vO = vH / 2, nO = vO / Vm, nH = vH / Vm;
-  const intro = `On électrolyse de l’eau acidifiée. On recueille ${vH}${NB}mL de dihydrogène à la cathode ; les gaz sont à la même température et à la même pression, avec un volume molaire Vm = ${Vm}${NB}L/mol. Valeurs fictives.`;
+  const intro = `Dans un appareil à électrolyse de l’eau (type Hofmann), on veut relier les volumes de gaz recueillis aux quantités formées. On électrolyse de l’eau acidifiée et on recueille ${vH}${NB}mL de dihydrogène à la cathode ; les gaz sont à la même température et à la même pression, avec un volume molaire Vm = ${Vm}${NB}L/mol. Valeurs fictives.`;
   const q1 = { id: 'g0', type: 'num', q: <>Quel <b>volume de dioxygène</b> s’est formé à l’anode, en mL ?</>, unite: 'mL', vrai: vO, tolRel: 0.03, csMin: 2,
     aide: 'Le bilan 2 H₂O = 2 H₂ + O₂ donne deux fois plus de H₂ que de O₂.',
     pieges: [[vH, 'Il se forme deux fois moins de O₂ que de H₂, pas autant.'], [vH * 2, 'Vous avez doublé : c’est H₂ qui est le plus abondant.']],
@@ -3807,7 +3807,7 @@ function genEdpMasse() {
   const [nom, sym, Mm, z] = tire([['l’argent', 'Ag', 107.9, 1], ['le nickel', 'Ni', 58.7, 2], ['le zinc', 'Zn', 65.4, 2], ['l’étain', 'Sn', 118.7, 2]]);
   const I = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0]), tm = tire([10, 15, 20, 25, 30, 40, 45]), Q = I * tm * 60, ne = Q / 96500, nM = ne / z, m = nM * Mm;
   const vI = String(I).replace('.', ',');
-  const intro = `On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) à la cathode d’une cuve d’électrolyse, avec une intensité constante I = ${vI}${NB}A pendant Δt = ${tm}${NB}min. Constante de Faraday F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
+  const intro = `Dans un atelier de traitement de surface, un opérateur veut prévoir la masse de métal que peut déposer sa cuve. On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) à la cathode d’une cuve d’électrolyse, avec une intensité constante I = ${vI}${NB}A pendant Δt = ${tm}${NB}min. Constante de Faraday F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
   const q1 = { id: 'd0', type: 'num', q: <>Quelle <b>quantité d’électricité</b> Q a traversé la cuve, en C ?</>, unite: 'C', vrai: Q, tolRel: 0.03, csMin: 2,
     aide: 'Q = I × Δt, avec Δt en secondes.',
     pieges: [[I * tm, 'Δt doit être en secondes : convertissez les minutes.'], [Q / 60, 'Vous avez divisé par 60 au lieu de multiplier : 1 min = 60 s.']],
@@ -3827,7 +3827,7 @@ function genEdpRend() {
   const [nom, sym, Mm, z] = tire([['l’argent', 'Ag', 107.9, 1], ['le nickel', 'Ni', 58.7, 2], ['le zinc', 'Zn', 65.4, 2], ['l’étain', 'Sn', 118.7, 2]]);
   const I = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0]), tm = tire([10, 15, 20, 25, 30, 40, 45]), th = I * tm * 60 / 96500 / z * Mm, R0 = tire([72, 76, 80, 84, 88, 91, 95]), mo = Math.round(th * R0 / 100 * 100) / 100, R = mo / th * 100;
   const vI = String(I).replace('.', ',');
-  const intro = `On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) avec une intensité constante I = ${vI}${NB}A pendant ${tm}${NB}min. On pèse ${String(mo).replace('.', ',')}${NB}g de dépôt. F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
+  const intro = `Après un dépôt, un contrôleur compare la masse réellement obtenue à la masse que le courant permettait de déposer. On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) avec une intensité constante I = ${vI}${NB}A pendant ${tm}${NB}min. On pèse ${String(mo).replace('.', ',')}${NB}g de dépôt. F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
   const q1 = { id: 'r0', type: 'num', q: <>Quelle est la <b>masse théorique</b> de métal, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 2,
     aide: 'Q = I × Δt (en s) ; n(e⁻) = Q / F ; n(M) = n(e⁻) / z ; m = n(M) × M.',
     pieges: [[th / 60, 'Δt doit être en secondes.'], [th * z, 'Il faut diviser par z : chaque atome consomme z électrons.']].filter(([v]) => Math.abs(v - th) / th > 0.025),
