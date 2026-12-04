@@ -3486,21 +3486,21 @@ export const ENONCES = [
     gen: () => ({ milieu: tire([['un bloc de verre', 200000, 1.5, [2, 5, 10]], ['un bloc de verre crown', 197000, 1.52, [2, 5, 10]], ['une cuve remplie d’eau', 225000, 1.33, [5, 10, 20]], ['un diamant', 124000, 2.42, [0.5, 1]]]) }),
     build: (p, q) => {
       const [obj, vkm, n, eps] = p.milieu, ep = tire(eps);
-      const tokens = { c: tok('c = 3,00 × 10⁸ m·s⁻¹', 'Vitesse de la lumière dans le vide', 3.0e8, 'm·s⁻¹'), ep: tok(`${nb(ep)} cm`, 'Épaisseur traversée', ep / 100, 'm') };
+      const tokens = { c: tok('c = 3,00 × 10⁸ m·s⁻¹', 'Vitesse de la lumière dans le vide', 3.0e8, 'm·s⁻¹'), ep: tok(`${nb(ep)} cm`, 'Épaisseur traversée', ep / 100, 'm'), vs: tok('340 m·s⁻¹', 'Vitesse du son dans l’air', 340, 'm·s⁻¹') };
       if (q === 0) {
         tokens.v = tok(`${nb(vkm)} km·s⁻¹`, 'Vitesse de la lumière dans le milieu', vkm * 1000, 'm·s⁻¹');
         return { tokens, derivees: [],
-          texte: ['Un faisceau lumineux traverse un échantillon de milieu transparent inconnu, d’épaisseur ', T('ep'), '. Dans ce milieu, la lumière se propage à la vitesse de ', T('v'), '. On donne ', T('c'), '. Quel est l’indice de réfraction du milieu ?'],
+          texte: ['Un faisceau lumineux traverse un échantillon de milieu transparent inconnu, d’épaisseur ', T('ep'), '. Dans ce milieu, la lumière se propage à la vitesse de ', T('v'), '. On donne ', T('c'), '. Dans l’air de la salle, le son se propage à ', T('vs'), '. Quel est l’indice de réfraction du milieu ?'],
           utiles: ['c', 'v'],
-          raisons: { ep: 'L’épaisseur traversée n’intervient pas dans l’indice (elle servirait à calculer une durée de traversée).' },
+          raisons: { ep: 'L’épaisseur traversée n’intervient pas dans l’indice (elle servirait à calculer une durée de traversée).', vs: 'C’est la vitesse du son, pas celle de la lumière : elle ne sert pas à calculer l’indice.' },
           cherche: { bonne: 'L’indice de réfraction n du milieu (sans unité)', faux: ['La longueur d’onde de la lumière dans le milieu (en nm)', 'La durée de la traversée du milieu (en s)', 'L’angle de réfraction (en °)'] },
           manque: null, solution: { txt: 'n = frac(c|v) (v convertie en m·s⁻¹)', val: 3.0e8 / (vkm * 1000), u: '' } };
       }
       tokens.n = tok(`n = ${nb(n, 2)}`, 'Indice de réfraction du milieu', n, '');
       return { tokens, derivees: [],
-        texte: ['Un faisceau lumineux traverse ' + obj + ' sur une épaisseur de ', T('ep'), '. Le milieu a pour ', T('n'), ' (pour la lumière utilisée). On donne ', T('c'), '. Quelle est la vitesse de la lumière dans ce milieu (en m·s⁻¹) ?'],
+        texte: ['Un faisceau lumineux traverse ' + obj + ' sur une épaisseur de ', T('ep'), '. Le milieu a pour ', T('n'), ' (pour la lumière utilisée). On donne ', T('c'), '. Dans l’air de la salle, le son se propage à ', T('vs'), '. Quelle est la vitesse de la lumière dans ce milieu (en m·s⁻¹) ?'],
         utiles: ['c', 'n'],
-        raisons: { ep: 'L’épaisseur traversée n’intervient pas : la vitesse dépend seulement de l’indice du milieu.' },
+        raisons: { ep: 'L’épaisseur traversée n’intervient pas : la vitesse dépend seulement de l’indice du milieu.', vs: 'C’est la vitesse du son, pas celle de la lumière dans ce milieu : elle ne sert pas au calcul.' },
         cherche: { bonne: 'La vitesse v de la lumière dans le milieu (en m·s⁻¹)', faux: ['La durée de la traversée du milieu (en s)', 'La longueur d’onde de la lumière dans le milieu (en nm)', 'La fréquence de la lumière (en Hz)'] },
         manque: null, solution: { txt: 'v = frac(c|n)', val: 3.0e8 / n, u: 'm·s⁻¹' } };
     },
@@ -3511,21 +3511,21 @@ export const ENONCES = [
     gen: () => { const m = tire([['l’eau', 1.33], ['le verre', 1.50], ['le plexiglas', 1.49]]); const i1 = tire([20, 30, 45, 60]); const n2 = m[1];
       return { milieu: m[0], n2, i1, lam: tire([532, 633, 650]), i2: Math.round(Math.asin(Math.sin(i1 * Math.PI / 180) / n2) * 180 / Math.PI * 10) / 10 }; },
     build: (p, q) => {
-      const tokens = { n1: tok('n₁ = 1,00', 'Indice de réfraction de l’air', 1.0, ''), i1: tok(`${p.i1}°`, 'Angle d’incidence', p.i1, '°'), lam: tok(`${p.lam} nm`, 'Longueur d’onde du laser', p.lam, 'nm') };
+      const tokens = { n1: tok('n₁ = 1,00', 'Indice de réfraction de l’air', 1.0, ''), i1: tok(`${p.i1}°`, 'Angle d’incidence', p.i1, '°'), lam: tok(`${p.lam} nm`, 'Longueur d’onde du laser', p.lam, 'nm'), as: tok(`${90 - p.i1}°`, 'Angle entre le rayon incident et la surface', 90 - p.i1, '°') };
       if (q === 0) {
         tokens.n2 = tok(`n₂ = ${nb(p.n2, 2)}`, 'Indice de réfraction du second milieu', p.n2, '');
         return { tokens, derivees: [],
-          texte: ['Un faisceau laser de longueur d’onde ', T('lam'), ' passe de l’air (', T('n1'), ') vers ' + p.milieu + ' (', T('n2'), ') avec un angle d’incidence de ', T('i1'), '. Les angles sont mesurés par rapport à la normale à la surface. Quel est l’angle de réfraction ?'],
+          texte: ['Un faisceau laser de longueur d’onde ', T('lam'), ' passe de l’air (', T('n1'), ') vers ' + p.milieu + ' (', T('n2'), ') avec un angle d’incidence de ', T('i1'), '. Le rayon incident fait ', T('as'), ' avec la surface. Les angles de la loi sont mesurés par rapport à la normale. Quel est l’angle de réfraction ?'],
           utiles: ['n1', 'n2', 'i1'],
-          raisons: { lam: 'Les indices sont déjà donnés pour cette radiation : la longueur d’onde n’apparaît pas dans la loi n₁ sin i₁ = n₂ sin i₂.' },
+          raisons: { as: 'Cet angle est mesuré avec la surface, pas avec la normale : la loi utilise l’angle d’incidence, mesuré par rapport à la normale.', lam: 'Les indices sont déjà donnés pour cette radiation : la longueur d’onde n’apparaît pas dans la loi n₁ sin i₁ = n₂ sin i₂.' },
           cherche: { bonne: 'L’angle de réfraction i₂ dans le second milieu (en °)', faux: ['L’angle de réflexion (en °)', 'La déviation i₁ − i₂ du rayon (en °)', 'La vitesse de la lumière dans le second milieu (en m·s⁻¹)'] },
           manque: null, solution: { txt: 'sin i₂ = n₁ × sin frac(i₁|n₂) ; on en déduit i₂ avec la touche sin⁻¹ de la calculatrice (mode degrés)', val: p.i2, u: '°' } };
       }
       tokens.i2 = tok(`${nb(p.i2, 1)}°`, 'Angle de réfraction', p.i2, '°');
       return { tokens, derivees: [],
-        texte: ['Un faisceau laser de longueur d’onde ', T('lam'), ' passe de l’air (', T('n1'), ') vers un milieu transparent inconnu avec un angle d’incidence de ', T('i1'), '. L’angle de réfraction mesuré vaut ', T('i2'), '. Les angles sont mesurés par rapport à la normale à la surface. Quel est l’indice de ce milieu ?'],
+        texte: ['Un faisceau laser de longueur d’onde ', T('lam'), ' passe de l’air (', T('n1'), ') vers un milieu transparent inconnu avec un angle d’incidence de ', T('i1'), '. L’angle de réfraction mesuré vaut ', T('i2'), '. Le rayon incident fait ', T('as'), ' avec la surface. Les angles de la loi sont mesurés par rapport à la normale. Quel est l’indice de ce milieu ?'],
         utiles: ['n1', 'i1', 'i2'],
-        raisons: { lam: 'La longueur d’onde n’apparaît pas dans la loi n₁ sin i₁ = n₂ sin i₂ : l’indice trouvé vaut pour cette radiation.' },
+        raisons: { as: 'Cet angle est mesuré avec la surface, pas avec la normale : la loi utilise l’angle d’incidence, mesuré par rapport à la normale.', lam: 'La longueur d’onde n’apparaît pas dans la loi n₁ sin i₁ = n₂ sin i₂ : l’indice trouvé vaut pour cette radiation.' },
         cherche: { bonne: 'L’indice de réfraction n₂ du milieu inconnu (sans unité)', faux: ['L’angle de réflexion (en °)', 'La vitesse de la lumière dans le milieu (en m·s⁻¹)', 'La longueur d’onde de la lumière dans le milieu (en nm)'] },
         manque: null, solution: { txt: 'n₂ = n₁ × sin i₁ / sin i₂', val: Math.sin(p.i1 * Math.PI / 180) / Math.sin(p.i2 * Math.PI / 180), u: '' } };
     },
@@ -6051,4 +6051,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique']);

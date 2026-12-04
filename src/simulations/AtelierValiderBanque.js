@@ -622,7 +622,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lum-indice-inverse', domaine: 'Lumière', niveau: 1, titre: 'Lumière dans un verre', plausible: false,
     enonce: 'La lumière se propage dans un verre à la vitesse v = 2,0×10⁸ m·s⁻¹ (dans le vide : c = 3,0×10⁸ m·s⁻¹). Un élève détermine l’indice de réfraction n de ce verre et trouve n = 0,67.',
-    reperes: [['Indice de réfraction n', 'grandeur sans unité qui compare la vitesse de la lumière dans le milieu à sa vitesse dans le vide'], ['Indice de l’air', 'n ≈ 1,00'], ['Indice de l’eau', 'n = 1,33'], ['Indice du diamant', 'n = 2,42']],
+    reperes: [['Indice de l’air', 'n ≈ 1,00'], ['Indice de l’eau', 'n = 1,33'], ['Indice du diamant', 'n = 2,42']],
+    estimation: { q: 'Dans ce verre, la lumière va moins vite que dans le vide. Quel indice de réfraction attend-on, comparé à ceux de l’air, de l’eau et du diamant ?', aide: 'Plus la lumière est ralentie, plus l’indice est grand : l’air ralentit à peine la lumière.', conclusion: 'Un indice est toujours supérieur à 1 : la valeur 0,67 n’est pas plausible.', options: [
+      V('un peu plus de 1, entre celui de l’air et celui du diamant', 'La lumière est ralentie (2,0×10⁸ au lieu de 3,0×10⁸ m·s⁻¹) : l’indice est supérieur à 1, de l’ordre de celui de l’eau.'),
+      F('inférieur à 1, car la lumière va moins vite', 'Un indice inférieur à 1 voudrait dire que la lumière va plus vite que dans le vide : c’est impossible.'),
+      F('de l’ordre de 10 ou plus', 'Un indice de 10 voudrait dire une lumière dix fois plus lente : ce n’est pas le cas dans un verre (2,0×10⁸ contre 3,0×10⁸ m·s⁻¹).'),
+    ] },
     ver: 'Un indice de réfraction est toujours supérieur ou égal à 1 : la lumière ne va jamais plus vite que dans le vide. L’indice vaut n = frac(c|v) = 1,5.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -632,7 +637,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lum-angle-refracte-inverse', domaine: 'Lumière', niveau: 2, titre: 'Angle de réfraction air → eau', plausible: false,
     enonce: 'Un rayon passe de l’air (n₁ = 1,00) dans l’eau (n₂ = 1,33) avec un angle d’incidence i₁ = 40°. Un élève calcule sin i₂ = 1,33 × sin 40° = 0,855 et trouve i₂ = 59°.',
-    reperes: [['Indice de l’air', '1,00'], ['Indice de l’eau', '1,33'], ['Règle', 'en entrant dans un milieu plus réfringent, le rayon se rapproche de la normale']],
+    reperes: [['Indice du verre', '≈ 1,50'], ['Une paille dans un verre d’eau', 'elle paraît « cassée » à la surface']],
+    estimation: { q: 'En entrant dans l’eau, où la lumière va moins vite que dans l’air, l’angle de réfraction est attendu comparé à l’angle d’incidence de 40°…', aide: 'Pense au schéma d’un rayon qui entre dans un milieu plus réfringent.', conclusion: 'L’angle de réfraction doit être plus petit que 40° : la valeur 59° n’est pas plausible.', options: [
+      V('plus petit que 40° : le rayon se rapproche de la normale', 'L’eau est plus réfringente que l’air : le rayon se rapproche de la normale, donc i₂ < 40°.'),
+      F('plus grand que 40° : le rayon s’éloigne de la normale', 'Il s’éloigne de la normale quand il passe vers un milieu moins réfringent, pas vers l’eau.'),
+      F('égal à 40° : le rayon continue tout droit', 'Le rayon ne continue tout droit que sous incidence nulle : ici l’indice change et l’angle aussi.'),
+    ] },
     ver: 'En entrant dans l’eau (n plus grand), le rayon se rapproche de la normale : i₂ doit être plus petit que 40°. 59° est impossible. Le bon calcul : sin i₂ = (frac(1,00|1,33)) × sin 40° = 0,483, soit i₂ ≈ 29°.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -642,7 +652,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lum-angle-refracte-ok', domaine: 'Lumière', niveau: 2, titre: 'Angle de réfraction air → verre', plausible: true,
     enonce: 'Un rayon passe de l’air (n₁ = 1,00) dans un verre (n₂ = 1,50) avec un angle d’incidence i₁ = 45°. Un élève calcule sin i₂ = (frac(1,00|1,50)) × sin 45° = 0,471, soit i₂ ≈ 28°.',
-    reperes: [['Loi de la réfraction (Snell-Descartes)', 'n₁ sin i₁ = n₂ sin i₂'], ['Indice de l’air', '1,00'], ['Indice du verre', '≈ 1,5']],
+    reperes: [['Autres milieux transparents', 'eau : n = 1,33 ; diamant : n = 2,42'], ['Angles', 'mesurés depuis la normale à la surface']],
+    estimation: { q: 'Le rayon entre dans un verre, milieu où la lumière va moins vite que dans l’air, avec un angle d’incidence de 45°. L’angle de réfraction attendu est…', aide: 'Un milieu plus réfringent rapproche le rayon de la normale.', conclusion: 'L’angle trouvé (28°) est plus petit que 45° : le résultat est plausible.', options: [
+      V('plus petit que 45° (de l’ordre de 30°)', 'Le verre est plus réfringent que l’air : le rayon se rapproche de la normale, avec un angle inférieur à 45°.'),
+      F('plus grand que 45° (de l’ordre de 60°)', 'Un angle plus grand voudrait dire que le rayon s’éloigne de la normale, ce qui arrive en sortant du verre, pas en y entrant.'),
+      F('égal à 45°', 'Le rayon est dévié dès que les indices diffèrent et que l’incidence n’est pas nulle.'),
+    ] },
     ver: 'Comme n₂ > n₁, la loi n₁ sin i₁ = n₂ sin i₂ impose sin i₂ < sin i₁, donc i₂ < 45° : le rayon se rapproche de la normale. 28° < 45°, et sin 28° ≈ 0,47 : le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
