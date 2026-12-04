@@ -22,7 +22,7 @@ export const RPM_ANA = [
       F('le noyau fils a le même Z, car seule l’énergie change', 'Un neutron devient un proton : le numéro atomique change, donc l’élément chimique aussi.'),
     ] } },
   { id: 'rpm-ana-lambda', domaine: DOM, titre: 'Demi-vie courte, constante de désintégration grande',
-    enonce: 'Deux échantillons contiennent au départ le même nombre de noyaux radioactifs : l’un de noyaux X, de demi-vie 2 h, l’autre de noyaux Y, de demi-vie 20 h. On compare leurs constantes de désintégration λ(X) et λ(Y).', q: 'Comment se comparent λ(X) et λ(Y) ?', options: [
+    enonce: 'Deux échantillons contiennent au départ le même nombre de noyaux radioactifs : l’un de noyaux X, de demi-vie 2 h, l’autre de noyaux Y, de demi-vie 20 h. On compare leurs constantes de désintégration λ(X) et λ(Y).', q: 'Quelle constante est la plus grande, et dans quel rapport ?', options: [
       F('λ(X) est plus petite que λ(Y), car X disparaît plus vite', 'C’est l’inverse : un noyau qui disparaît vite a une grande probabilité de se désintégrer par seconde, donc un λ grand.'),
       F('λ(X) et λ(Y) sont égales, car les nombres de noyaux sont égaux', 'λ dépend du noyau, pas du nombre de noyaux : ici elle est liée à la demi-vie.'),
       V('λ(X) est environ 10 fois plus grande que λ(Y)', 'λ et t½ sont inversement proportionnelles : la demi-vie 10 fois plus courte correspond à un λ 10 fois plus grand.'),

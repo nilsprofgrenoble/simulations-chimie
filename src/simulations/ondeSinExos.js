@@ -10,11 +10,11 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const ONDSI_ANA = [
   { id: 'ondsi-ana-photo', domaine: DOM, titre: 'Une photographie de la corde',
-    enonce: 'Une longue corde est parcourue par une onde sinusoïdale. Sur une photographie prise à un instant précis, deux crêtes successives sont séparées de 30 cm. On refait une photographie un instant plus tard : toutes les crêtes ont avancé le long de la corde.', q: 'Sur la seconde photographie, que devient la distance entre deux crêtes successives ?', options: [
+    enonce: 'Une longue corde est parcourue par une onde sinusoïdale. Sur une photographie prise à un instant précis, deux crêtes successives sont séparées de 30 cm. On refait une photographie un instant plus tard : toutes les crêtes ont avancé le long de la corde.', q: 'Sur la seconde photographie, comment varie la distance entre deux crêtes successives ?', options: [
       F('elle diminue, car l’onde s’est éloignée de la source', 'En avançant, l’onde ne se déforme pas : l’éloignement de la source ne rapproche pas les crêtes.'),
       F('elle est égale à la distance dont les crêtes ont avancé', 'La distance parcourue pendant la durée entre les deux photographies dépend de cette durée ; la distance entre crêtes, elle, n’en dépend pas.'),
-      V('elle reste égale à 30 cm : seules les positions des crêtes ont changé', 'La longueur d’onde caractérise la périodicité dans l’espace : à chaque instant, deux crêtes successives sont séparées de λ.'),
-      F('elle augmente, car l’onde s’étale en se propageant', 'Une onde sinusoïdale dans un milieu uniforme ne s’étale pas : sa longueur d’onde reste constante.'),
+      V('elle reste égale à 30 cm : les crêtes ont seulement avancé', 'La longueur d’onde caractérise la périodicité dans l’espace : à chaque instant, deux crêtes successives sont séparées de λ.'),
+      F('elle augmente, car l’onde s’étale en se propageant le long de la corde', 'Une onde sinusoïdale dans un milieu uniforme ne s’étale pas : sa longueur d’onde reste constante.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('la distance entre deux crêtes est la distance parcourue par l’onde pendant une durée donnée', 'La distance parcourue dépend de la durée écoulée ; la longueur d’onde est la distance parcourue pendant une période T, durée fixe.'),
@@ -72,7 +72,7 @@ export const ONDSI_VAL = [
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
       F('il aurait dû diviser par 3', 'Augmenter l’amplitude augmente la puissance.'),
-      V('il a pris P proportionnelle à A au lieu de A²', 'Le facteur est (A₂ / A₁)² = 9, et non 3.'),
+      V('il a pris P proportionnelle à A au lieu de A²', 'Le facteur est frac(A₂|A₁) élevé au carré, soit 9, et non 3.'),
       F('la fréquence a changé entre les deux mesures', 'L’énoncé précise que la fréquence est la même.'),
     ] }),
   P({ id: 'ondsi-val-ultrason', domaine: DOM, niveau: 2, titre: 'Longueur d’onde d’un ultrason', plausible: true,
