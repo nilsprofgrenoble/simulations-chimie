@@ -231,7 +231,7 @@ export default {
   ],
   'tstl-pcm-reactions-acido-basiques': [
     { id: 'acide-faible', nom: 'Acide faible : coefficient de dissociation, Ka et pKa', capacite: 'Exprimer Ka, comparer des acides par leur pKa et prévoir l’effet de la dilution sur le coefficient de dissociation.',
-      refs: ['34:dissoc-sapp-alpha', '34:dissoc-sapp-ka', '37:prevoir:dissoc-ana-dilution', '37:prevoir:dissoc-ana-ka-constante', '37:prevoir:dissoc-ana-pka-classer', '37:prevoir:dissoc-ana-majoritaire', '77:plausible:dissoc-val-alpha-impossible', '77:plausible:dissoc-val-ka-coherent'] },
+      refs: ['34:dissoc-sapp-alpha', '34:dissoc-sapp-ka', '37:prevoir:dissoc-ana-dilution', '37:prevoir:dissoc-ana-ka-constante', '37:prevoir:dissoc-ana-pka-classer', '77:plausible:dissoc-val-alpha-impossible', '77:plausible:dissoc-val-ka-coherent'] },
     { id: 'predominance', nom: 'pH, pKa et espèce prédominante', capacite: 'Utiliser le pH et le pKa pour déterminer l’espèce prédominante et le rapport des concentrations d’un couple.',
       refs: ['34:predo-sapp-rapport', '37:prevoir:predo-ana-ph-monte', '37:prevoir:predo-ana-predomine', '77:plausible:predo-val-rapport-impossible'] },
     { id: 'indicateur', nom: 'Indicateur coloré et spectrophotométrie', capacite: 'Relier la teinte d’un indicateur coloré au pH et déterminer son pKa par spectrophotométrie.',
@@ -273,7 +273,7 @@ export default {
     { id: 'reaction-k', nom: 'Réaction acide-base : équation, Qr et constante K', capacite: 'Écrire l’équation d’une réaction acide-base, calculer K à partir des pKa, calculer Qr et prévoir le sens d’évolution.',
       refs: ['34:equ-sapp-qr', '34:equ-sapp-etat', '34:brn-sapp-melange', '37:prevoir:equ-ana-sens', '37:prevoir:equ-ana-ajout', '37:prevoir:equ-ana-qr-final', '37:prevoir:equ-ana-tau', '37:prevoir:etf-k-pka', '37:prevoir:brn-ana-soude', '77:plausible:equ-val-qr', '77:plausible:equ-val-tau', '77:plausible:equ-val-sens', '77:plausible:brn-val-equation'] },
     { id: 'predominance', nom: 'Diagramme de prédominance et de distribution', capacite: 'Déterminer la forme prédominante d’un couple selon le pH et lire un diagramme de distribution.',
-      refs: ['34:ab-pred-sapp-rapport', '34:ab-pred-sapp-conc', '34:pdi-sapp-couple', '34:pdi-sapp-indic', '37:prevoir:ab-pred-ana-egal', '37:prevoir:ab-predominance-ph-pka', '37:prevoir:pdi-ana-predominance', '37:prevoir:pdi-ana-distribution', '37:prevoir:pdi-ana-indicateur', '77:plausible:ab-pred-rapport-ok', '77:plausible:ab-pred-rapport-inverse', '77:plausible:pdi-val-fraction', '77:plausible:pdi-val-croisement', '77:plausible:pdi-val-indicateur', '77:plausible:pdi-val-ammonium'] },
+      refs: ['34:ab-pred-sapp-rapport', '34:ab-pred-sapp-conc', '34:pdi-sapp-couple', '34:pdi-sapp-indic', '37:prevoir:ab-predominance-ph-pka', '37:prevoir:pdi-ana-predominance', '37:prevoir:pdi-ana-distribution', '37:prevoir:pdi-ana-indicateur', '77:plausible:ab-pred-rapport-ok', '77:plausible:ab-pred-rapport-inverse', '77:plausible:pdi-val-fraction', '77:plausible:pdi-val-croisement', '77:plausible:pdi-val-indicateur', '77:plausible:pdi-val-ammonium'] },
     { id: 'polyacides', nom: 'Polyacides', capacite: 'Déterminer l’espèce prédominante d’un polyacide selon le pH à partir de ses pKa.',
       refs: ['37:prevoir:ab-citrique-ph4', '37:prevoir:ab-ana-polyacide-pka', '77:plausible:ab-val-polyacide'] },
     { id: 'tampon', nom: 'Solution tampon et relation de Henderson-Hasselbalch', capacite: 'Établir et utiliser la relation de Henderson-Hasselbalch pour estimer le pH d’un tampon et prévoir sa réponse à un ajout.',

@@ -727,11 +727,11 @@ export const ENONCES = [
       const debut = ['Un acide faible AH, de masse molaire ', T('M'), ', est dissous dans l’eau à ', T('T'), ' avec une concentration en soluté apporté de ', T('C'), '. Le pH-mètre indique ', T('pH'), '. '];
       const h = 10 ** -p.pH, Ka = h * h / (p.C - h);
       const raisons = { M: 'La masse molaire sert à convertir une masse en quantité de matière : ici la concentration est déjà donnée.', T: 'La température est constante : elle n’intervient pas dans le calcul, elle indique seulement que Ka garde sa valeur.' };
-      if (q === 0) return { tokens, derivees: ['[A⁻] = [H₃O⁺] = 10^(−pH) ; [AH] = C₀ − [H₃O⁺]'], texte: [...debut, 'Quelle est la constante d’acidité Ka du couple AH / A⁻ ?'],
+      if (q === 0) return { tokens, derivees: ['[A⁻] = [H₃O⁺] = 10^(−pH) ; [AH] = C₀ − [H₃O⁺]'], texte: [...debut, 'Quelle est la constante d’acidité Ka du couple AH/A⁻ ?'],
         utiles: ['C', 'pH'], raisons,
         cherche: { bonne: 'La constante d’acidité Ka (sans unité)', faux: ['Le coefficient de dissociation α (sans unité)', 'Le pKa du couple (sans unité)', 'La concentration en acide restant [AH] (en mol/L)'] },
         manque: null, solution: { txt: 'Ka = [H₃O⁺]² divisé par (C₀ − [H₃O⁺]), avec [H₃O⁺] = 10^(−pH)', val: Ka, u: '' } };
-      return { tokens, derivees: ['[A⁻] = [H₃O⁺] = 10^(−pH) ; [AH] = C₀ − [H₃O⁺] ; Ka'], texte: [...debut, 'Quel est le pKa du couple AH / A⁻ ?'],
+      return { tokens, derivees: ['[A⁻] = [H₃O⁺] = 10^(−pH) ; [AH] = C₀ − [H₃O⁺] ; Ka'], texte: [...debut, 'Quel est le pKa du couple AH/A⁻ ?'],
         utiles: ['C', 'pH'], raisons,
         cherche: { bonne: 'Le pKa du couple, pKa = −log Ka (sans unité)', faux: ['La constante d’acidité Ka du couple (sans unité)', 'Le pH de la solution (sans unité)', 'Le coefficient de dissociation α (sans unité)'] },
         manque: null, solution: { txt: 'pKa = −log Ka, après calcul de Ka = [H₃O⁺]² divisé par (C₀ − [H₃O⁺])', val: -Math.log10(Ka), u: '' } };
@@ -744,13 +744,13 @@ export const ENONCES = [
     build: (p, q) => {
       const cp = PRE.COUPLES[p.id];
       const tokens = {
-        pKa: tok(`${nb(cp.pKa, 1)}`, 'pKa du couple AH / A⁻', cp.pKa, ''),
+        pKa: tok(`${nb(cp.pKa, 1)}`, 'pKa du couple AH/A⁻', cp.pKa, ''),
         pH: tok(`${nb(p.pH, 2)}`, 'pH de la solution (imposé par un tampon)', p.pH, ''),
         C: tok(`${nb(p.C, 3)} mol/L`, 'Concentration totale du couple [AH] + [A⁻]', p.C, 'mol/L'),
         V: tok(`${p.V} mL`, 'Volume de la solution', p.V, 'mL'),
         T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'),
       };
-      const debut = ['Une solution de volume ', T('V'), ', à ', T('T'), ', contient un couple acide/base AH / A⁻ de pKa ', T('pKa'), ', avec une concentration totale ', T('C'), '. Son pH est imposé à ', T('pH'), '. '];
+      const debut = ['Une solution de ', T('V'), ', à ', T('T'), ', contient un couple acide/base AH/A⁻ de pKa ', T('pKa'), ', de concentration totale ', T('C'), '. Son pH est imposé à ', T('pH'), '. '];
       const r = 10 ** (p.pH - cp.pKa), A = p.C * r / (1 + r);
       const raisons = { V: 'Le volume ne change pas les concentrations : il n’intervient pas dans le calcul.', T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rapport [A⁻] sur [AH] des concentrations des deux formes ?'],
@@ -765,7 +765,7 @@ export const ENONCES = [
   },
   {
     id: 'predo-sapp-beer', schema: () => ({ type: 'spectrophotometre' }), domaine: 'pH, pKa et diagramme de prédominance', titre: 'Spectrophotométrie d’un indicateur coloré', noms: ['Concentration de la forme basique', 'pKa de l’indicateur'],
-    gen: () => { const u = PRE.tirageIndicateur(); return { ...u, lam: tire([520, 560, 590, 620]) }; },
+    gen: () => { const u = PRE.tirageIndicateur(); return { ...u, lam: tire([520, 560, 590, 620]), Vc: tire([2.5, 3.0, 3.5]) }; },
     build: (p, q) => {
       const tokens = {
         C: tok(`${nb(p.C)} mol/L`, 'Concentration totale de l’indicateur HInd + Ind⁻', p.C, 'mol/L'),
@@ -774,16 +774,17 @@ export const ENONCES = [
         lam: tok(`${p.lam} nm`, 'Longueur d’onde de mesure (seule Ind⁻ absorbe)', p.lam, 'nm'),
         pH: tok(`${nb(p.pH, 2)}`, 'pH de la solution mesuré avec un pH-mètre', p.pH, ''),
         A: tok(`${nb(p.abs, 3)}`, 'Absorbance A mesurée', p.abs, ''),
+        Vc: tok(`${nb(p.Vc, 1)} mL`, 'Volume de solution versé dans la cuve', p.Vc, 'mL'),
       };
-      const debut = ['Une solution d’indicateur coloré HInd / Ind⁻ de concentration totale ', T('C'), ' est étudiée à la longueur d’onde ', T('lam'), ', où seule la forme basique Ind⁻ absorbe, dans une cuve de longueur ', T('l'), ' ; ε vaut ', T('eps'), '. Le pH-mètre indique ', T('pH'), ' et l’absorbance mesurée est ', T('A'), '. '];
+      const debut = ['Une solution d’indicateur coloré HInd/Ind⁻ de concentration totale ', T('C'), ' est étudiée à ', T('lam'), ' (seule la forme basique Ind⁻ absorbe) : ', T('Vc'), ' sont versés dans une cuve de longueur ', T('l'), ' ; ε vaut ', T('eps'), '. Le pH-mètre indique ', T('pH'), ' et l’absorbance est ', T('A'), '. '];
       const Ind = p.abs / (p.eps * p.l), r = Ind / (p.C - Ind);
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration de la forme basique [Ind⁻] ?'],
-        utiles: ['A', 'eps', 'l'], raisons: { C: 'La concentration totale n’est pas nécessaire pour appliquer la loi de Beer-Lambert à Ind⁻ seule.', lam: 'La longueur d’onde est déjà choisie : elle ne se calcule pas, elle sert seulement à savoir que Ind⁻ est seule à absorber.', pH: 'Le pH ne sert pas à convertir une absorbance en concentration.' },
+        utiles: ['A', 'eps', 'l'], raisons: { Vc: 'Le volume versé dans la cuve ne change pas l’absorbance : seule compte la longueur traversée par la lumière.', C: 'La concentration totale n’est pas nécessaire pour appliquer la loi de Beer-Lambert à Ind⁻ seule.', lam: 'La longueur d’onde est déjà choisie : elle ne se calcule pas, elle sert seulement à savoir que Ind⁻ est seule à absorber.', pH: 'Le pH ne sert pas à convertir une absorbance en concentration.' },
         cherche: { bonne: 'La concentration de la forme basique [Ind⁻] (en mol/L)', faux: ['La concentration totale C de l’indicateur (en mol/L)', 'Le coefficient d’absorption molaire ε (en L/(mol·cm))', 'Le pKa de l’indicateur (sans unité)'] },
         manque: null, solution: { txt: '[Ind⁻] = A divisée par (ε × ℓ)', val: Ind, u: 'mol/L' } };
       return { tokens, derivees: ['[Ind⁻] = A divisée par (ε × ℓ) ; [HInd] = C − [Ind⁻]'], texte: [...debut, 'Quel est le pKa de l’indicateur ?'],
-        utiles: ['C', 'eps', 'l', 'pH', 'A'], raisons: { lam: 'La longueur d’onde sert seulement à savoir que Ind⁻ absorbe seule : elle n’intervient pas dans le calcul.' },
-        cherche: { bonne: 'Le pKa du couple HInd / Ind⁻, pKa = pH − log(r), avec r = [Ind⁻] sur [HInd] (sans unité)', faux: ['La concentration de la forme basique [Ind⁻] (en mol/L)', 'Le pH de la solution (sans unité)', 'Le rapport [Ind⁻] sur [HInd] (sans unité)'] },
+        utiles: ['C', 'eps', 'l', 'pH', 'A'], raisons: { Vc: 'Le volume versé dans la cuve ne change pas l’absorbance : seule compte la longueur traversée par la lumière.', lam: 'La longueur d’onde sert seulement à savoir que Ind⁻ absorbe seule : elle n’intervient pas dans le calcul.' },
+        cherche: { bonne: 'Le pKa du couple HInd/Ind⁻, pKa = pH − log(r), avec r = [Ind⁻] sur [HInd] (sans unité)', faux: ['La concentration de la forme basique [Ind⁻] (en mol/L)', 'Le pH de la solution (sans unité)', 'Le rapport [Ind⁻] sur [HInd] (sans unité)'] },
         manque: null, solution: { txt: 'pKa = pH − log(r) où r = [Ind⁻] sur [HInd], avec [Ind⁻] = A divisée par (ε × ℓ) et [HInd] = C − [Ind⁻]', val: p.pH - Math.log10(r), u: '' } };
     },
   },
@@ -794,13 +795,13 @@ export const ENONCES = [
     build: (p, q) => {
       const cp = TMP.COUPLES[p.id], r = 10 ** (p.pH - cp.pKa);
       const tokens = {
-        pKa: tok(`${nb(cp.pKa, 1)}`, 'pKa du couple AH / A⁻', cp.pKa, ''),
+        pKa: tok(`${nb(cp.pKa, 1)}`, 'pKa du couple AH/A⁻', cp.pKa, ''),
         pH: tok(`${nb(p.pH, 1)}`, 'pH visé pour le tampon', p.pH, ''),
         V: tok(`${p.V} mL`, 'Volume de tampon à préparer', p.V, 'mL'),
         C: tok(`${nb(p.C, 2)} mol/L`, 'Concentration commune des deux solutions de départ', p.C, 'mol/L'),
         T: tok(`${p.T} °C`, 'Température de travail', p.T, '°C'),
       };
-      const debut = ['On veut préparer un volume ', T('V'), ' de solution tampon de pH ', T('pH'), ', à ', T('T'), ', avec le couple acide/base AH / A⁻ de pKa ', T('pKa'), ', en mélangeant une solution de AH et une solution de A⁻ (sel de sodium), toutes deux de même concentration ', T('C'), '. '];
+      const debut = ['On veut préparer ', T('V'), ' de solution tampon de pH ', T('pH'), ', à ', T('T'), ', avec le couple acide/base AH/A⁻ de pKa ', T('pKa'), ', en mélangeant une solution de AH et une solution de A⁻ (sel de sodium), toutes deux de même concentration ', T('C'), '. '];
       const raisons = { T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.', C: 'Les deux solutions ont la même concentration : le rapport des quantités est le rapport des volumes, la valeur de la concentration ne sert pas.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel doit être le rapport n(A⁻) sur n(AH) des quantités de matière à mélanger ?'],
         utiles: ['pKa', 'pH'], raisons: { ...raisons, V: 'Le volume ne change pas le rapport des quantités : il intervient seulement pour répartir les volumes.' },
@@ -818,12 +819,12 @@ export const ENONCES = [
     build: (p, q) => {
       const pH = AB.pHAcideFaibleApprox(p.C, p.pKa);
       const tokens = {
-        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH / A⁻', p.pKa, ''),
+        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH/A⁻', p.pKa, ''),
         C: tok(`${nb(p.C, 2)} mol/L`, 'Concentration de la solution', p.C, 'mol/L'),
         V: tok(`${p.V} mL`, 'Volume de solution préparé', p.V, 'mL'),
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
       };
-      const debut = ['On prépare ', T('V'), ' de solution d’un acide faible AH de concentration ', T('C'), ' à ', T('T'), '. Le pKa du couple AH / A⁻ vaut ', T('pKa'), '. '];
+      const debut = ['On prépare ', T('V'), ' de solution d’un acide faible AH de concentration ', T('C'), ' à ', T('T'), '. Le pKa du couple AH/A⁻ vaut ', T('pKa'), '. '];
       const raisons = { V: 'Le volume ne change ni le pH ni le coefficient de dissociation : seule la concentration compte.', T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le pH de la solution ?'], utiles: ['pKa', 'C'], raisons,
         cherche: { bonne: 'Le pH de la solution (sans unité)', faux: ['La concentration en ions H₃O⁺ (en mol/L)', 'Le coefficient de dissociation α (sans unité)', 'Le pH d’un acide fort de même concentration (sans unité)'] },
@@ -839,13 +840,14 @@ export const ENONCES = [
     build: (p, q) => {
       const C1 = p.C * p.Vp / p.Vf, pH = -Math.log10(C1);
       const tokens = {
-        C: tok(`${nb(p.C, 2)} mol/L`, 'Concentration de la solution mère d’acide fort', p.C, 'mol/L'),
+        C: tok(`${nb(p.C, 2)} mol/L`, 'Concentration de la solution mère d’acide chlorhydrique', p.C, 'mol/L'),
         Vp: tok(`${p.Vp} mL`, 'Volume de solution mère prélevé', p.Vp, 'mL'),
         Vf: tok(`${p.Vf} mL`, 'Volume de la fiole jaugée', p.Vf, 'mL'),
         T: tok('25 °C', 'Température de travail', 25, '°C'),
+        M: tok('36,5 g/mol', 'Masse molaire du chlorure d’hydrogène HCl', 36.5, 'g/mol'),
       };
-      const debut = ['On prélève ', T('Vp'), ' d’une solution d’acide fort de concentration ', T('C'), ', puis on complète avec de l’eau distillée dans une fiole jaugée de ', T('Vf'), ', à ', T('T'), '. '];
-      const raisons = { T: 'La température est constante : elle ne change pas le calcul.' };
+      const debut = ['On prélève ', T('Vp'), ' d’une solution d’acide chlorhydrique de concentration ', T('C'), ' (M(HCl) = ', T('M'), '), puis on complète avec de l’eau distillée dans une fiole jaugée de ', T('Vf'), ', à ', T('T'), '. '];
+      const raisons = { T: 'La température est constante : elle ne change pas le calcul.', M: 'La masse molaire sert à passer d’une masse à une quantité de matière : ici la concentration est déjà donnée.' };
       if (q === 0) return { tokens, derivees: ['facteur de dilution = frac(Vf|Vp)'], texte: [...debut, 'Quelle est la concentration de la solution diluée ?'], utiles: ['C', 'Vp', 'Vf'], raisons,
         cherche: { bonne: 'La concentration après dilution (en mol/L)', faux: ['Le facteur de dilution (sans unité)', 'Le pH de la solution diluée (sans unité)', 'La quantité d’acide prélevée (en mmol)'] },
         manque: null, solution: { txt: 'C′ = frac(C × Vp|Vf)', val: C1, u: 'mol/L' } };
@@ -860,12 +862,12 @@ export const ENONCES = [
     build: (p, q) => {
       const r = 10 ** (p.pH - p.pKa);
       const tokens = {
-        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH / A⁻', p.pKa, ''),
+        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH/A⁻', p.pKa, ''),
         pH: tok(`${nb(p.pH, 1)}`, 'pH de la solution', p.pH, ''),
         C: tok(`${nb(p.C, 2)} mol/L`, 'Concentration totale en AH et A⁻', p.C, 'mol/L'),
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
       };
-      const debut = ['Dans une solution de pH ', T('pH'), ', le couple AH / A⁻ de pKa ', T('pKa'), ' est présent à la concentration totale ', T('C'), ' (à ', T('T'), '). '];
+      const debut = ['Dans une solution de pH ', T('pH'), ', le couple AH/A⁻ de pKa ', T('pKa'), ' est présent à la concentration totale ', T('C'), ' (à ', T('T'), '). '];
       const raisons = { T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rapport [A⁻] sur [AH] ?'], utiles: ['pKa', 'pH'], raisons: { ...raisons, C: 'Un rapport de concentrations ne dépend pas de la concentration totale.' },
         cherche: { bonne: 'Le rapport [A⁻] sur [AH] (sans unité)', faux: ['La concentration en A⁻ (en mol/L)', 'Le pourcentage de forme basique (en %)', 'La différence pH − pKa (sans unité)'] },
@@ -881,13 +883,14 @@ export const ENONCES = [
     build: (p, q) => {
       const r = 10 ** (p.pH - p.pKa), cA = p.C * r / (1 + r), cAH = p.C / (1 + r);
       const tokens = {
-        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH / A⁻', p.pKa, ''),
+        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH/A⁻', p.pKa, ''),
         pH: tok(`${nb(p.pH, 1)}`, 'pH de la solution', p.pH, ''),
         C: tok(`${nb(p.C, 2)} mol/L`, 'Concentration totale en AH et A⁻', p.C, 'mol/L'),
         V: tok(`${p.V} mL`, 'Volume de la solution', p.V, 'mL'),
+        T: tok('25 °C', 'Température de la solution', 25, '°C'),
       };
-      const debut = ['Une solution de ', T('V'), ' a un pH de ', T('pH'), '. Elle contient le couple AH / A⁻ de pKa ', T('pKa'), ', avec une concentration totale [AH] + [A⁻] = ', T('C'), '. '];
-      const raisons = { V: 'Le volume ne change pas les concentrations, qui sont déjà données.' };
+      const debut = ['Une solution de ', T('V'), ', à ', T('T'), ', a un pH de ', T('pH'), '. Elle contient le couple AH/A⁻ de pKa ', T('pKa'), ', avec une concentration totale [AH] + [A⁻] = ', T('C'), '. '];
+      const raisons = { V: 'Le volume ne change pas les concentrations, qui sont déjà données.', T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.' };
       if (q === 0) return { tokens, derivees: ['rapport r = [A⁻] sur [AH] = 10^(pH − pKa)'], texte: [...debut, 'Quelle est la concentration de la forme basique A⁻ ?'], utiles: ['pKa', 'pH', 'C'], raisons,
         cherche: { bonne: 'La concentration en A⁻ (en mol/L)', faux: ['La concentration en AH (en mol/L)', 'Le rapport [A⁻] sur [AH] (sans unité)', 'La concentration en ions H₃O⁺ (en mol/L)'] },
         manque: null, solution: { txt: '[A⁻] = frac(C × r|1 + r)', val: cA, u: 'mol/L' } };
@@ -902,15 +905,16 @@ export const ENONCES = [
     build: (p, q) => {
       const r = (p.C2 * p.V2) / (p.C1 * p.V1);
       const tokens = {
-        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH / A⁻', p.pKa, ''),
+        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple AH/A⁻', p.pKa, ''),
         C1: tok(`${nb(p.C1, 2)} mol/L`, 'Concentration de la solution d’acide AH', p.C1, 'mol/L'),
         V1: tok(`${p.V1} mL`, 'Volume de solution d’acide AH', p.V1, 'mL'),
         C2: tok(`${nb(p.C2, 2)} mol/L`, 'Concentration de la solution de base A⁻', p.C2, 'mol/L'),
         V2: tok(`${p.V2} mL`, 'Volume de solution de base A⁻', p.V2, 'mL'),
         T: tok('25 °C', 'Température du mélange', 25, '°C'),
+        pH1: tok(`${nb(0.5 * (p.pKa - Math.log10(p.C1)), 1)}`, 'pH de la solution de AH avant le mélange', 0.5 * (p.pKa - Math.log10(p.C1)), ''),
       };
-      const debut = ['On mélange ', T('V1'), ' d’une solution de AH à ', T('C1'), ' et ', T('V2'), ' d’une solution de A⁻ (sel de sodium) à ', T('C2'), '. Le pKa du couple AH / A⁻ vaut ', T('pKa'), ' (mélange à ', T('T'), '). '];
-      const raisons = { T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.' };
+      const debut = ['On mélange ', T('V1'), ' d’une solution de AH à ', T('C1'), ' (pH = ', T('pH1'), ') et ', T('V2'), ' d’une solution de A⁻ (sel de sodium) à ', T('C2'), '. Le pKa du couple AH/A⁻ vaut ', T('pKa'), ' (mélange à ', T('T'), '). '];
+      const raisons = { T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.', pH1: 'Le pH de la solution de AH seule décrit l’état avant le mélange : il ne sert pas pour le tampon obtenu.' };
       if (q === 0) return { tokens, derivees: ['n(AH) = C₁ × V₁', 'n(A⁻) = C₂ × V₂'], texte: [...debut, 'Quel est le rapport n(A⁻) sur n(AH) dans le mélange ?'], utiles: ['C1', 'V1', 'C2', 'V2'], raisons: { ...raisons, pKa: 'Le pKa ne sert pas pour un rapport de quantités de matière.' },
         cherche: { bonne: 'Le rapport n(A⁻) sur n(AH) (sans unité)', faux: ['Le pH du mélange (sans unité)', 'La quantité de matière de AH (en mmol)', 'Le volume total du mélange (en mL)'] },
         manque: null, solution: { txt: 'rapport = frac(C₂ × V₂|C₁ × V₁)', val: r, u: '' } };
@@ -921,18 +925,19 @@ export const ENONCES = [
   },
   {
     id: 'tampstl-sapp-ajout', domaine: 'Solution tampon : choix du couple et préparation', titre: 'pH d’un tampon après l’ajout d’un acide ou d’une base fort', noms: ['Quantité de base après réaction', 'pH du tampon après l’ajout'],
-    gen: () => { const a = TMP.tirageAjout(); return { id: a.coupleId, nA: a.nA, nAH: a.nAH, x: a.x, sens: a.sens, V: tire([50, 100, 200]) }; },
+    gen: () => { const a = TMP.tirageAjout(); return { id: a.coupleId, nA: a.nA, nAH: a.nAH, x: a.x, sens: a.sens, V: tire([50, 100, 200]), T: tire([20, 25, 30]) }; },
     build: (p, q) => {
       const cp = TMP.COUPLES[p.id], b = TMP.bilan({ nA: p.nA, nAH: p.nAH, nAcide: p.sens === 'acide' ? p.x : 0, nBase: p.sens === 'base' ? p.x : 0 });
       const tokens = {
-        pKa: tok(`${nb(cp.pKa, 1)}`, 'pKa du couple AH / A⁻', cp.pKa, ''),
+        pKa: tok(`${nb(cp.pKa, 1)}`, 'pKa du couple AH/A⁻', cp.pKa, ''),
         nA: tok(`${nb(p.nA, 1)} mmol`, 'Quantité de base A⁻ dans le tampon', p.nA, 'mmol'),
         nAH: tok(`${nb(p.nAH, 1)} mmol`, 'Quantité d’acide AH dans le tampon', p.nAH, 'mmol'),
         x: tok(`${nb(p.x, 1)} mmol`, p.sens === 'acide' ? 'Quantité d’ions H₃O⁺ ajoutée (acide fort)' : 'Quantité d’ions HO⁻ ajoutée (base forte)', p.x, 'mmol'),
         V: tok(`${p.V} mL`, 'Volume du tampon', p.V, 'mL'),
+        T: tok(`${p.T} °C`, 'Température du tampon', p.T, '°C'),
       };
-      const debut = ['Un tampon de volume ', T('V'), ' contient ', T('nA'), ' de base A⁻ et ', T('nAH'), ' d’acide AH, avec un pKa de ', T('pKa'), '. On y ajoute ', T('x'), p.sens === 'acide' ? ' d’ions H₃O⁺, qui réagissent totalement sur A⁻. ' : ' d’ions HO⁻, qui réagissent totalement sur AH. '];
-      const raisons = { V: 'Le volume se simplifie dans le rapport des quantités de matière : il ne sert pas ici.' };
+      const debut = ['Un tampon de ', T('V'), ', à ', T('T'), ', contient ', T('nA'), ' de base A⁻ et ', T('nAH'), ' d’acide AH, avec un pKa de ', T('pKa'), '. On y ajoute ', T('x'), p.sens === 'acide' ? ' d’ions H₃O⁺, qui réagissent totalement sur A⁻. ' : ' d’ions HO⁻, qui réagissent totalement sur AH. '];
+      const raisons = { V: 'Le volume se simplifie dans le rapport des quantités de matière : il ne sert pas ici.', T: 'La température est constante : elle indique seulement que le pKa garde sa valeur.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle quantité de base A⁻ reste-t-il après la réaction ?'],
         utiles: ['nA', 'x'], raisons: { ...raisons, pKa: 'Le pKa ne sert pas pour un bilan de matière.', nAH: p.sens === 'acide' ? 'L’acide AH n’est pas consommé par un acide fort : il en est formé.' : 'L’acide AH est consommé, mais la quantité de A⁻ ne dépend que de ce qui est formé.' },
         cherche: { bonne: 'La quantité de A⁻ après la réaction (en mmol)', faux: ['La quantité d’acide AH après la réaction (en mmol)', 'Le pH du tampon après la réaction (sans unité)', 'Le rapport n(A⁻) sur n(AH) (sans unité)'] },
@@ -952,11 +957,11 @@ export const ENONCES = [
       const tokens = {
         P: tok(`${fP} kPa`, 'Pression partielle du CO₂ dans le gaz', p.P, 'kPa'),
         a: tok(`${nb(a, 2)} mmol·L⁻¹·kPa⁻¹`, 'Coefficient de solubilité du CO₂ à cette température', a, 'mmol/L/kPa'),
-        pKa: tok('6,35', 'pKa du couple CO₂,H₂O / HCO₃⁻', CO2.PKA1, ''),
+        pKa: tok('6,35', 'pKa du couple CO₂,H₂O/HCO₃⁻', CO2.PKA1, ''),
         T: tok(`${p.T} °C`, 'Température de l’eau', p.T, '°C'),
         V: tok(`${p.V} mL`, 'Volume d’eau dans le flacon', p.V, 'mL'),
       };
-      const debut = ['Un flacon de volume d’eau ', T('V'), ', à ', T('T'), ', est en équilibre avec un gaz dont la pression partielle en CO₂ vaut ', T('P'), '. Le coefficient de solubilité du CO₂ vaut ', T('a'), ' et le pKa du couple CO₂,H₂O / HCO₃⁻ vaut ', T('pKa'), '. '];
+      const debut = ['Un flacon contenant ', T('V'), ' d’eau, à ', T('T'), ', est en équilibre avec un gaz dont la pression partielle en CO₂ vaut ', T('P'), '. Le coefficient de solubilité du CO₂ vaut ', T('a'), ' et le pKa du couple CO₂,H₂O/HCO₃⁻ vaut ', T('pKa'), '. '];
       const raisons = { V: 'Le volume d’eau ne change pas la concentration à l’équilibre : elle ne dépend que de a et de la pression partielle.', T: 'La température a servi à fixer la valeur de a, déjà donnée : elle n’intervient plus dans le calcul.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en CO₂ dissous ?'],
         utiles: ['a', 'P'], raisons: { ...raisons, pKa: 'Le pKa sert à calculer le pH, pas la concentration en CO₂ dissous.' },
@@ -977,15 +982,15 @@ export const ENONCES = [
         P: tok(`${fP} kPa`, 'Pression partielle du CO₂ dans le gaz', p.P, 'kPa'),
         a: tok(`${nb(a, 2)} mmol·L⁻¹·kPa⁻¹`, 'Coefficient de solubilité du CO₂', a, 'mmol/L/kPa'),
         pH: tok(`${nb(p.pH, 1)}`, 'pH imposé au milieu', p.pH, ''),
-        pKa1: tok('6,35', 'pKa1 du couple CO₂,H₂O / HCO₃⁻', CO2.PKA1, ''),
-        pKa2: tok('10,3', 'pKa2 du couple HCO₃⁻ / CO₃²⁻', CO2.PKA2, ''),
+        pKa1: tok('6,35', 'pKa1 du couple CO₂,H₂O/HCO₃⁻', CO2.PKA1, ''),
+        pKa2: tok('10,3', 'pKa2 du couple HCO₃⁻/CO₃²⁻', CO2.PKA2, ''),
         T: tok(`${p.T} °C`, 'Température du milieu', p.T, '°C'),
         V: tok(`${p.V} mL`, 'Volume du milieu', p.V, 'mL'),
       };
-      const debut = ['Un milieu de volume ', T('V'), ' dont le pH est maintenu à ', T('pH'), ' est en équilibre, à ', T('T'), ', avec un gaz de pression partielle en CO₂ ', T('P'), '. On donne a = ', T('a'), ', pKa1 = ', T('pKa1'), ' et pKa2 = ', T('pKa2'), '. '];
+      const debut = ['Un milieu de ', T('V'), ' dont le pH est maintenu à ', T('pH'), ' est en équilibre, à ', T('T'), ', avec un gaz de pression partielle en CO₂ ', T('P'), '. On donne a = ', T('a'), ', pKa1 = ', T('pKa1'), ' et pKa2 = ', T('pKa2'), '. '];
       const raisons = { V: 'Le volume du milieu ne change pas les concentrations à l’équilibre : il n’intervient pas.', T: 'La température a servi à fixer la valeur de a, déjà donnée : elle n’intervient plus dans le calcul.' };
       if (q === 0) return { tokens, derivees: ['[CO₂] = a × P(CO₂)'], texte: [...debut, 'Quelle est la concentration en ions HCO₃⁻ ?'],
-        utiles: ['a', 'P', 'pH', 'pKa1'], raisons: { ...raisons, pKa2: 'Le pKa2 concerne le couple HCO₃⁻ / CO₃²⁻ : il ne sert pas pour [HCO₃⁻].' },
+        utiles: ['a', 'P', 'pH', 'pKa1'], raisons: { ...raisons, pKa2: 'Le pKa2 concerne le couple HCO₃⁻/CO₃²⁻ : il ne sert pas pour [HCO₃⁻].' },
         cherche: { bonne: 'La concentration en ions HCO₃⁻ (en mmol/L)', faux: ['La concentration en CO₂ dissous (en mmol/L)', 'La concentration en ions CO₃²⁻ (en mmol/L)', 'Le rapport [HCO₃⁻] sur [CO₂] (sans unité)'] },
         manque: null, solution: { txt: '[HCO₃⁻] = [CO₂] × 10^(pH − pKa1), avec [CO₂] = a × P(CO₂)', val: m.hco3, u: 'mmol/L' } };
       return { tokens, derivees: ['[HCO₃⁻] = [CO₂] × 10^(pH − pKa1) et [CO₃²⁻] = [HCO₃⁻] × 10^(pH − pKa2)'], texte: [...debut, 'Combien de fois le carbone inorganique dissous total C_T = [CO₂] + [HCO₃⁻] + [CO₃²⁻] dépasse-t-il [CO₂] ?'],
@@ -1002,12 +1007,12 @@ export const ENONCES = [
       const e = EXT.ESPECES[p.e], acide = e.type === 'acide', al = EXT.alpha(e, p.pH), D = e.K * al, Vo = p.r * p.Ve;
       const tokens = {
         K: tok(`${e.K}`, 'Coefficient de partage de la forme neutre', e.K, ''),
-        pKa: tok(`${nb(e.pKa, 1)}`, acide ? 'pKa du couple HA / A⁻' : 'pKa du couple BH⁺ / B', e.pKa, ''),
+        pKa: tok(`${nb(e.pKa, 1)}`, acide ? 'pKa du couple HA/A⁻' : 'pKa du couple BH⁺/B', e.pKa, ''),
         pH: tok(`${nb(p.pH, 1)}`, 'pH de la phase aqueuse', p.pH, ''),
         Ve: tok(`${p.Ve} mL`, 'Volume de phase aqueuse', p.Ve, 'mL'),
         Vo: tok(`${Vo} mL`, 'Volume de solvant organique', Vo, 'mL'),
       };
-      const debut = [SUJET_EXT[e.id], ' (', acide ? 'couple HA / A⁻' : 'couple BH⁺ / B', ', pKa = ', T('pKa'), ') est dans ', T('Ve'), ' d’eau dont le pH est maintenu à ', T('pH'), '. On l’extrait avec ', T('Vo'), ' d’un solvant organique non miscible. Le coefficient de partage de sa forme neutre est K = ', T('K'), '. '];
+      const debut = [SUJET_EXT[e.id], ', ', acide ? 'couple HA/A⁻' : 'couple BH⁺/B', ' de pKa ', T('pKa'), ', est dans ', T('Ve'), ' d’eau dont le pH est maintenu à ', T('pH'), '. On l’extrait avec ', T('Vo'), ' d’un solvant organique non miscible. Le coefficient de partage de sa forme neutre est K = ', T('K'), '. '];
       const raisons = { Ve: 'Les volumes ne servent que pour la part extraite : ils n’interviennent pas dans α.', Vo: 'Les volumes ne servent que pour la part extraite : ils n’interviennent pas dans α.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle fraction du composé est sous forme neutre dans la phase aqueuse ?'],
         utiles: ['pKa', 'pH'], raisons: { ...raisons, K: 'Le coefficient de partage K intervient pour D, pas pour la fraction α.' },
@@ -1021,23 +1026,26 @@ export const ENONCES = [
   },
   {
     id: 'extrac-sapp-passes', domaine: 'Extraction acide-base : choix du pH', titre: 'Part extraite et extractions successives', noms: ['Part extraite en un contact', 'Reste après deux extractions'],
-    gen: () => { const t = EXT.tirageExtraction(); return { e: t.e.id, pH: t.pH, r: t.r, Ve: tire([50, 100, 200]) }; },
+    gen: () => { const t = EXT.tirageExtraction(); return { e: t.e.id, pH: t.pH, r: t.r, Ve: tire([50, 100, 200]), m: tire([0.25, 0.50, 1.00]), T: tire([20, 25, 30]) }; },
     build: (p, q) => {
       const e = EXT.ESPECES[p.e], acide = e.type === 'acide', D = e.K * EXT.alpha(e, p.pH), Vo = p.r * p.Ve;
       const tokens = {
         K: tok(`${e.K}`, 'Coefficient de partage de la forme neutre', e.K, ''),
-        pKa: tok(`${nb(e.pKa, 1)}`, acide ? 'pKa du couple HA / A⁻' : 'pKa du couple BH⁺ / B', e.pKa, ''),
+        pKa: tok(`${nb(e.pKa, 1)}`, acide ? 'pKa du couple HA/A⁻' : 'pKa du couple BH⁺/B', e.pKa, ''),
         pH: tok(`${nb(p.pH, 1)}`, 'pH de la phase aqueuse', p.pH, ''),
         Ve: tok(`${p.Ve} mL`, 'Volume de phase aqueuse', p.Ve, 'mL'),
         Vo: tok(`${Vo} mL`, 'Volume de solvant organique à chaque contact', Vo, 'mL'),
+        m: tok(`${nb(p.m, 2)} g`, 'Masse de composé dissous dans l’eau', p.m, 'g'),
+        T: tok(`${p.T} °C`, 'Température du mélange', p.T, '°C'),
       };
-      const debut = [SUJET_EXT[e.id], ' (pKa = ', T('pKa'), ') est dans ', T('Ve'), ' d’eau dont le pH est maintenu à ', T('pH'), '. On l’extrait avec ', T('Vo'), ' de solvant organique ; le coefficient de partage de sa forme neutre est K = ', T('K'), '. '];
+      const debut = [SUJET_EXT[e.id], ', de pKa ', T('pKa'), ' (masse dissoute : ', T('m'), '), est dans ', T('Ve'), ' d’eau à ', T('T'), ', dont le pH est maintenu à ', T('pH'), '. On l’extrait avec ', T('Vo'), ' de solvant organique ; le coefficient de partage de sa forme neutre est K = ', T('K'), '. '];
+      const raisons = { m: 'Une part extraite est un pourcentage : elle ne dépend pas de la masse dissoute.', T: 'La température est constante : elle indique seulement que K et le pKa gardent leur valeur.' };
       if (q === 0) return { tokens, derivees: ['D = K × α, avec α la fraction de forme neutre', 'r = Vorg divisé par Veau'], texte: [...debut, 'Quelle part du composé est extraite en un seul contact ?'],
-        utiles: ['K', 'pKa', 'pH', 'Ve', 'Vo'], raisons: {},
+        utiles: ['K', 'pKa', 'pH', 'Ve', 'Vo'], raisons,
         cherche: { bonne: 'La part extraite en un contact (en %)', faux: ['Le rapport de distribution D (sans unité)', 'La part restant dans l’eau (en %)', 'La fraction α de forme neutre (sans unité)'] },
         manque: null, solution: { txt: 'extrait = frac(D × r|1 + D × r)', val: 100 * EXT.fractionExtraite(D, p.r), u: '%' } };
       return { tokens, derivees: ['D = K × α, avec α la fraction de forme neutre', 'r = Vorg divisé par Veau'], texte: [...debut, 'On recommence deux fois avec du solvant neuf. Quelle part reste dans l’eau ?'],
-        utiles: ['K', 'pKa', 'pH', 'Ve', 'Vo'], raisons: {},
+        utiles: ['K', 'pKa', 'pH', 'Ve', 'Vo'], raisons,
         cherche: { bonne: 'La part restant dans l’eau après deux extractions (en %)', faux: ['La part extraite au total (en %)', 'La part restant dans l’eau après une seule extraction (en %)', 'Le rapport de distribution D (sans unité)'] },
         manque: null, solution: { txt: 'reste = (frac(1|1 + D × r)) au carré', val: 100 * EXT.resteApres(D, p.r, 2), u: '%' } };
     },
@@ -3956,23 +3964,21 @@ export const ENONCES = [
         m1: tok(`${nb(p.m1, 2)} g`, 'Masse d’acide éthanoïque dissoute', p.m1, 'g'),
         m2: tok(`${nb(p.m2, 2)} g`, 'Masse d’éthanoate de sodium dissous', p.m2, 'g'),
         V: tok(`${p.V} mL`, 'Volume de la solution', p.V, 'mL'),
-        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple CH₃COOH / CH₃COO⁻', p.pKa, ''),
+        pKa: tok(`${nb(p.pKa, 1)}`, 'pKa du couple CH₃COOH/CH₃COO⁻', p.pKa, ''),
         Mh: tok(`${nb(p.Mh, 2)} g·mol⁻¹`, 'Masse molaire de l’acide éthanoïque', p.Mh, 'g/mol'),
         Mn: tok(`${nb(p.Mn, 2)} g·mol⁻¹`, 'Masse molaire de l’éthanoate de sodium', p.Mn, 'g/mol'),
         prix: tok(`${p.prix} € le kilogramme`, 'Prix de l’éthanoate de sodium', p.prix, '€/kg'),
       };
       const nAH = p.m1 / p.Mh, nA = p.m2 / p.Mn, ph = p.pKa + Math.log10(nA / nAH);
-      const debut = ['On prépare une solution tampon en dissolvant ', T('m1'), ' d’acide éthanoïque et ', T('m2'), ' d’éthanoate de sodium dans de l’eau, pour obtenir un volume ', T('V'), ' de solution. Le pKa du couple acide éthanoïque / ion éthanoate vaut ', T('pKa'), ' à 25 °C. Les masses molaires sont : ', T('Mh'), ' pour l’acide éthanoïque et ', T('Mn'), ' pour l’éthanoate de sodium. Ce dernier coûte ', T('prix'), '. '];
+      const debut = ['On dissout ', T('m1'), ' d’acide éthanoïque et ', T('m2'), ' d’éthanoate de sodium dans l’eau pour obtenir ', T('V'), ' de solution tampon (pKa du couple CH₃COOH/CH₃COO⁻ : ', T('pKa'), '). Masses molaires : ', T('Mh'), ' (acide) et ', T('Mn'), ' (sel). Le sel coûte ', T('prix'), '. '];
       const rP = 'Le prix n’a aucune influence sur la grandeur cherchée.';
-      if (q === 0) return { tokens, derivees: [
-          { id: 'nAH', nom: 'Quantité d’acide éthanoïque', expr: 'n(AH) = frac(m₁|M(AH))', val: nAH, u: 'mol' },
-          { id: 'nA', nom: 'Quantité d’ion éthanoate', expr: 'n(A⁻) = frac(m₂|M(A⁻))', val: nA, u: 'mol' }],
+      if (q === 0) return { tokens, derivees: ['n(AH) = frac(m₁|M(AH)) et n(A⁻) = frac(m₂|M(A⁻))'],
         texte: [...debut, 'Quel est le pH du tampon ?'], utiles: ['m1', 'm2', 'pKa', 'Mh', 'Mn'],
-        raisons: { V: 'Le pH ne dépend que du rapport [A⁻] / [AH], égal à frac(n(A⁻)|n(AH)) : le volume se simplifie.', prix: rP },
+        raisons: { V: 'Le pH ne dépend que du rapport [A⁻] sur [AH], égal à frac(n(A⁻)|n(AH)) : le volume se simplifie.', prix: rP },
         cherche: { bonne: 'Le pH du tampon', faux: ['La concentration en acide éthanoïque (en mol·L⁻¹)', 'La concentration en ion éthanoate (en mol·L⁻¹)', 'La quantité de matière totale (en mol)'] },
         manque: null, solution: { txt: 'pH = pKa + log(frac(n(A⁻)|n(AH)))', val: ph, u: '' } };
       return { tokens, texte: [...debut, 'Quelle est la concentration en ion éthanoate dans la solution ?'], utiles: ['m2', 'Mn', 'V'],
-        derivees: [{ id: 'nA', nom: 'Quantité d’ion éthanoate', expr: 'n(A⁻) = frac(m₂|M(A⁻))', val: nA, u: 'mol' }],
+        derivees: ['n(A⁻) = frac(m₂|M(A⁻))'],
         raisons: { m1: 'La masse d’acide éthanoïque sert à calculer [AH] et le pH, pas [A⁻].', pKa: 'Le pKa sert à calculer un pH, pas une concentration.', Mh: 'Cette masse molaire sert à calculer la quantité d’acide, qui n’intervient pas ici.', prix: rP },
         cherche: { bonne: 'La concentration en ion éthanoate (en mol·L⁻¹)', faux: ['La concentration en acide éthanoïque (en mol·L⁻¹)', 'Le pH du tampon', 'La quantité de matière d’ion éthanoate (en mol)'] },
         manque: null, solution: { txt: '[A⁻] = frac(n(A⁻)|V)', val: nA / (p.V * 1e-3), u: 'mol/L' } };
@@ -6067,3 +6073,9 @@ Object.assign(SYMBOLES, {
 ['Mesure et incertitudes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Distillation', 'Évaporation et cristallisation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Ondes', 'Vecteurs vitesse et accélération'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+// Lot TSTL 5 : chapitre « Réactions acido-basiques en solution aqueuse » (PCM)
+['Acide faible, coefficient de dissociation et Ka', 'pH, pKa et diagramme de prédominance', 'Solution tampon : choix du couple et préparation', 'CO₂ dissous : couples et solubilité', 'Extraction acide-base : choix du pH'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+// Lot TSTL 5 : chapitre « Acides et bases » (SPCL)
+['Acides et bases'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
