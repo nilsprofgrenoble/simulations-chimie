@@ -2776,8 +2776,8 @@ export const ENONCES = [
   {
     id: 'can', domaine: 'Transmission de signaux numériques', titre: 'Un capteur et son convertisseur', noms: ['Quantum du CAN', 'Plus petite variation détectable'],
     gen: () => {
-      const [vmin, vmax] = tire([[0, 5], [-5, 5], [0, 3.3], [-2.5, 2.5]]);
-      return { n: tire([8, 10, 12, 16]), vmin, vmax, fe: tire([1, 10, 100]), sens: tire([10, 20]) };
+      const [vmin, vmax] = tire([[0, 5], [0, 3.3], [0, 2.5]]);
+      return { n: tire([8, 10, 12, 16]), vmin, vmax, fe: tire([1, 10, 100]), sens: tire([10, 20]), th: tire([18, 22, 25]) };
     },
     build: (p, q) => {
       const E = p.vmax - p.vmin, N = 2 ** p.n, qt = E / (N - 1);
@@ -2787,24 +2787,20 @@ export const ENONCES = [
         vmin: tok(`${sg(p.vmin)} V`, 'Tension minimale de la plage d’entrée', p.vmin, 'V'),
         vmax: tok(`${sg(p.vmax)} V`, 'Tension maximale de la plage d’entrée', p.vmax, 'V'),
         fe: tok(`${p.fe} Hz`, 'Fréquence d’échantillonnage', p.fe, 'Hz'),
+        th: tok(`${p.th} °C`, 'Température de la pièce', p.th, '°C'),
       };
-      const debut = ['Un capteur de température délivre une tension proportionnelle à la température, avec une sensibilité de ', T('sens'),
-        '. Cette tension est numérisée par un convertisseur analogique-numérique (CAN) de ', T('n'), ' dont la plage d’entrée va de ', T('vmin'), ' à ', T('vmax'),
-        '. La fréquence d’échantillonnage est de ', T('fe'), '. On suppose le capteur parfaitement linéaire et le CAN idéal (son nombre N va de 0 à 2ⁿ − 1 : la plage d’entrée est découpée en 2ⁿ − 1 intervalles égaux). '];
-      const derivees = [
-        { id: 'E', nom: 'Étendue de la plage d’entrée', expr: 'étendue = V_max − V_min', val: E, u: 'V' },
-        { id: 'N', nom: 'Nombre de valeurs numériques possibles', expr: 'N = 2^n', val: N, u: '' },
-        { id: 'I', nom: 'Nombre d’intervalles égaux', expr: '2^n − 1', val: N - 1, u: '' },
-      ];
+      const debut = ['Une sonde de température, linéaire, délivre ', T('sens'), '. Un CAN idéal de ', T('n'), ' (N de 0 à 2ⁿ − 1, soit 2ⁿ − 1 intervalles égaux) numérise sa tension, comprise entre ', T('vmin'), ' et ', T('vmax'),
+        ', à la fréquence ', T('fe'), '. La pièce est à ', T('th'), '. '];
+      const derivees = ['étendue de la plage d’entrée : V_max − V_min', 'nombre d’intervalles égaux : 2ⁿ − 1'];
       if (q === 0) return { tokens, derivees, texte: [...debut, 'Quel est le quantum q du CAN (le plus petit écart de tension qu’il distingue) ?'], utiles: ['n', 'vmin', 'vmax'],
-        raisons: { sens: 'La sensibilité du capteur sert à convertir une tension en température, pas à calculer le quantum du CAN.', fe: 'La fréquence d’échantillonnage fixe le nombre de mesures par seconde, pas la finesse de la numérisation.' },
+        raisons: { sens: 'La sensibilité du capteur sert à convertir une tension en température, pas à calculer le quantum du CAN.', fe: 'La fréquence d’échantillonnage fixe le nombre de mesures par seconde, pas la finesse de la numérisation.', th: 'La température de la pièce ne change pas le quantum : il ne dépend que du CAN (bits et plage).' },
         cherche: { bonne: 'Le quantum q du convertisseur (en V)', faux: ['La plus petite variation de température détectable (en °C)', 'La durée minimale entre deux mesures successives (en s)', 'Le nombre de valeurs numériques que le CAN peut fournir (sans unité)'] },
-        manque: null, solution: { txt: 'q = frac(V_max − V_min|2^n − 1)', val: qt, u: 'V' } };
+        manque: null, solution: { txt: 'q = frac(V_max − V_min|2ⁿ − 1)', val: qt, u: 'V' } };
       return { tokens, texte: [...debut, 'Quelle est la plus petite variation de température que cette chaîne de mesure peut détecter ?'], utiles: ['sens', 'n', 'vmin', 'vmax'],
-        derivees: [...derivees, { id: 'q', nom: 'Quantum q du CAN', expr: 'q = étendue / (2^n − 1)', val: qt, u: 'V' }],
-        raisons: { fe: 'La fréquence d’échantillonnage fixe le nombre de mesures par seconde, pas la plus petite variation détectable.' },
+        derivees: [...derivees, 'quantum du CAN : q = frac(V_max − V_min|2ⁿ − 1)'],
+        raisons: { fe: 'La fréquence d’échantillonnage fixe le nombre de mesures par seconde, pas la plus petite variation détectable.', th: 'La résolution est la même à toutes les températures : la sonde est linéaire, la température de la pièce ne la change pas.' },
         cherche: { bonne: 'La plus petite variation de température détectable (en °C)', faux: ['Le quantum q du convertisseur, plus petit écart de tension distingué (en V)', 'La durée minimale entre deux mesures successives (en s)', 'La plage de températures que le capteur peut mesurer (en °C)'] },
-        manque: null, solution: { txt: 'Δθ = q / sensibilité', val: qt / (p.sens / 1000), u: '°C' } };
+        manque: null, solution: { txt: 'Δθ = frac(q|sensibilité), avec q = frac(V_max − V_min|2ⁿ − 1)', val: qt / (p.sens / 1000), u: '°C' } };
     },
   },
   // ───────────────────────────── 5. Échangeur (transferts thermiques)
@@ -6063,3 +6059,4 @@ Object.assign(SYMBOLES, {
 ['Laser : éclairement, énergie reçue et sécurité', 'Panneau photovoltaïque : rendement et bilan énergétique', 'Panneau photovoltaïque : éclairement et distance à la source'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 
 ['Réflexion totale et angle limite', 'Mesure d’un indice de réfraction et incertitude', 'Réfractométrie et concentration'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Transmission de signaux numériques', 'Filtrage et amplification de tension'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

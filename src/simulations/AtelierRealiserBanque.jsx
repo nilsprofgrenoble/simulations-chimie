@@ -2498,7 +2498,7 @@ function genHydFenetre() {
 function genFiltAmp() {
   const ue = tire([2, 3, 4, 5]), A0 = tire([0.2, 0.25, 0.4, 0.5, 0.6, 0.75]), us = Math.round(ue * A0 * 100) / 100, A = us / ue, ue2 = tire([1, 1.5, 2.5, 6]), us2 = A * ue2, f = tire([200, 500, 2000, 5000]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1);
-  const intro = `Un filtre RC passif est alimenté par une tension sinusoïdale de fréquence ${f}${NB}Hz. À l’oscilloscope, on mesure Ue,max = ${ue}${NB}V et Us,max = ${g(us)}${NB}V.`;
+  const intro = `Un technicien teste, sur une chaîne de mesure, un filtre RC passif alimenté par une tension sinusoïdale de fréquence ${f}${NB}Hz. À l’oscilloscope, il mesure Ue,max = ${ue}${NB}V et Us,max = ${g(us)}${NB}V.`;
   const q1 = { id: 'a0', type: 'num', q: <>Quel est le <b>facteur d’amplification</b> A du filtre à cette fréquence ?</>, unite: '', vrai: A, tolRel: 0.03, csMin: 2,
     aide: 'A = frac(Us,max|Ue,max) (rapport des amplitudes, sans unité).',
     pieges: [[us, 'Vous avez donné Us,max (en V) : A est le rapport frac(Us,max|Ue,max), sans unité.'], [1 / A, 'Vous avez calculé frac(Ue,max|Us,max), à l’envers : un filtre passif atténue, donc A ≤ 1.']],
@@ -2520,7 +2520,7 @@ function genFiltCoupure() {
   const Ar = fr.map(x => Math.round(FM.gain(nat, x, fc) * Amax * 100) / 100);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1);
   const nb = Ar.filter(a => a >= 0.7 * Amax).length, Ac = Amax / Math.SQRT2, usc = Ac * ue;
-  const intro = `On mesure le facteur d’amplification d’un filtre pour cinq fréquences : ${fr.map((x, i) => `${x}${NB}Hz → A = ${g(Ar[i])}`).join(' ; ')}. Le facteur d’amplification maximal est Amax = ${Amax}. On applique une tension d’amplitude Ue,max = ${g1(ue)}${NB}V.`;
+  const intro = `Un technicien relève le facteur d’amplification d’un filtre de conditionnement de signal pour cinq fréquences (fréquence → A) : ${fr.map((x, i) => `${x}${NB}Hz → ${g(Ar[i])}`).join(' ; ')}. Le facteur d’amplification maximal est Amax = ${Amax}. On applique ensuite une tension d’amplitude Ue,max = ${g1(ue)}${NB}V.`;
   const q1 = { id: 'c0', type: 'num', q: <>Quelle est la valeur de A à la <b>fréquence de coupure</b> fc ?</>, unite: '', vrai: Ac, tolRel: 0.03, csMin: 2,
     aide: 'À fc : A = frac(Amax|sqrt(2)) ≈ 0,7 × Amax.',
     pieges: [[Amax, 'Amax est la valeur maximale de A : à fc, A vaut frac(Amax|sqrt(2)).'], [Amax / 2, 'Vous avez divisé par 2 : à fc, A = frac(Amax|sqrt(2)) ≈ 0,7 × Amax.']],
@@ -2539,7 +2539,7 @@ function genFiltCoupure() {
 function genGabFiltrage() {
   const vdc = tire([1.3, 1.7, 2.3, 2.7]), a = tire([1.5, 2, 2.5, 3]), A = tire([0.1, 0.2, 0.25, 0.4, 0.5]), f = tire([2000, 5000, 20000]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1);
-  const intro = `Un signal est la somme d’une composante continue de ${g1(vdc)}${NB}V et d’une sinusoïde de fréquence ${f / 1000}${NB}kHz et d’amplitude ${g1(a)}${NB}V. Il traverse un filtre passe-bas qui laisse passer la composante continue sans atténuation (A = 1 à 0${NB}Hz) ; à ${f / 1000}${NB}kHz, son facteur d’amplification est A = ${g(A)}.`;
+  const intro = `Le signal délivré par un capteur de vibrations est la somme d’une composante continue de ${g1(vdc)}${NB}V et d’une sinusoïde de fréquence ${f / 1000}${NB}kHz et d’amplitude ${g1(a)}${NB}V. Il traverse un filtre passe-bas qui laisse passer la composante continue sans atténuation (A = 1 à 0${NB}Hz) ; à ${f / 1000}${NB}kHz, son facteur d’amplification est A = ${g(A)}.`;
   const q1 = { id: 'g0', type: 'num', q: <>Quelle est l’<b>amplitude de la raie de sortie</b> à {f / 1000}{NB}kHz, en V ?</>, unite: 'V', vrai: a * A, tolRel: 0.03, csMin: 2,
     aide: 'Raie de sortie = A × raie d’entrée.',
     pieges: [[a, 'Vous avez donné l’amplitude de la raie d’entrée : la raie de sortie est multipliée par A.'], [A, 'Vous avez donné A, sans unité : l’amplitude de sortie est A × amplitude d’entrée.']],
@@ -2558,7 +2558,7 @@ function genGabFiltrage() {
 function genGabCascade() {
   const A1 = tire([0.8, 0.85, 0.9, 0.95]), A2 = tire([0.7, 0.8, 0.9, 0.95]), ue = tire([1.5, 2, 3, 4]), f = tire([1000, 2000, 5000]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), A = A1 * A2;
-  const intro = `Un passe-bande est obtenu en plaçant en cascade un passe-haut et un passe-bas. À ${f / 1000}${NB}kHz, le passe-haut seul a un facteur d’amplification A₁ = ${g(A1)} et le passe-bas seul A₂ = ${g(A2)}. On applique à l’entrée une tension sinusoïdale d’amplitude ${g1(ue)}${NB}V à cette fréquence.`;
+  const intro = `Pour isoler la bande utile d’un signal de capteur, on obtient un passe-bande en plaçant en cascade un passe-haut et un passe-bas, séparés par un montage suiveur (le second filtre ne perturbe pas le premier). À ${f / 1000}${NB}kHz, le passe-haut seul a un facteur d’amplification A₁ = ${g(A1)} et le passe-bas seul A₂ = ${g(A2)}. On applique à l’entrée une tension sinusoïdale d’amplitude ${g1(ue)}${NB}V à cette fréquence.`;
   const q1 = { id: 'c0', type: 'num', q: <>Quel est le <b>facteur d’amplification A</b> du passe-bande à cette fréquence ?</>, unite: '', vrai: A, tolRel: 0.03, csMin: 2,
     aide: 'En cascade : A = A₁ × A₂.',
     pieges: [[A1 + A2, 'Vous avez additionné A₁ et A₂ : en cascade, les facteurs d’amplification se multiplient.']],
