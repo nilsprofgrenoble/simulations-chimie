@@ -43,13 +43,13 @@ export default {
   // ───────────────────────── S7 · Formulation : comment solubiliser des matières premières ? ─────────────────────────
   'bts-solubilite': [
     { id: 'hansen', nom: 'Les paramètres de Hansen et la sphère de solubilité', capacite: 'Paramètre de solubilité, système de Hansen : exploiter un diagramme de solubilité (les trois paramètres δD, δP, δH, le centre et le rayon R₀ de la sphère).',
-      refs: [...S('for-hansen-sapp-donnees'), ...A('for-hansen-composantes', 'for-hansen-r0')] },
+      refs: [...S('for-hansen-sapp-donnees'), ...A('for-hansen-r0')] },
     { id: 'red', nom: 'Distance de Hansen et RED', capacite: 'Exploiter un diagramme de solubilité : calculer et lire la distance Ra et le RED = Ra / R₀ pour savoir si un solvant dissout un polymère.',
       refs: [...A('for-hansen-red'), ...VV('for-hansen-ra-sans-racine', 'for-hansen-red-ethanol-ok')] },
     { id: 'melange', nom: 'Formuler un mélange de solvants', capacite: 'Exploiter un diagramme de solubilité pour formuler un mélange de solvants (paramètres du mélange pondérés par les fractions volumiques).',
       refs: [...A('for-hansen-melange'), ...VV('for-hansen-melange-moyenne-red')] },
     { id: 'volatilite', nom: 'Volatilité des solvants et séchage', capacite: 'Expliquer le choix des solvants en tenant compte de leur volatilité (taux d’évaporation, solvants lourds, légers et moyens) ; expliquer l’évolution des propriétés du produit formulé lors du séchage.',
-      refs: A('for-hansen-evaporation', 'for-solv-ana-pinceau', 'for-solv-ana-sechage-melange') },
+      refs: A('for-solv-ana-pinceau', 'for-solv-ana-sechage-melange') },
     { id: 'cov', nom: 'Le taux de COV', capacite: 'Évaluer un taux de COV à partir de la constitution du produit formulé.',
       refs: [...S('for-cov-sapp-formule'), ...VV('for-cov-val-eau')] },
   ],
@@ -57,17 +57,17 @@ export default {
   // ───────────────────────── S7 · Formulation : comment se forment les films ? ─────────────────────────
   'bts-films': [
     { id: 'extrait-sec', nom: 'Extrait sec et film sec', capacite: 'Évaluer quelques grandeurs caractéristiques d’un produit formulé : extrait sec.',
-      refs: [...A('for-extrait-sec'), ...VV('for-val-extrait-sec')] },
+      refs: [...VV('for-val-extrait-sec')] },
     { id: 'mode', nom: 'Séchage physique ou chimique ?', capacite: 'Identifier le mode de séchage à partir de la nature de la matière filmogène ; expliquer le choix d’une matière filmogène selon les propriétés recherchées.',
       refs: [...A('sec-ana-mode-nitro', 'sec-ana-choix-pu'), ...VV('sec-val-photo-ombre')] },
     { id: 'latex', nom: 'Séchage d’un latex : coalescence', capacite: 'Séchage physique (coalescence et fusion des dispersions acryliques et vinyliques) ; expliquer le choix des additifs selon le mode de séchage : agents de coalescence.',
-      refs: A('for-sechage-latex', 'for-coalescent', 'for-tmff') },
+      refs: A('for-tmff') },
     { id: 'oxydant', nom: 'Séchage oxydant : siccatif et anti-peau', capacite: 'Séchage chimique (siccativation des huiles siccatives et résines alkydes) ; expliquer le choix des additifs selon le mode de séchage : siccatifs et antipeaux.',
-      refs: [...A('for-lasure-siccatif', 'for-lasure-antipeau'), ...VV('for-lasure-antipeau-seche-plus-vite')] },
+      refs: [...A('for-lasure-siccatif'), ...VV('for-lasure-antipeau-seche-plus-vite')] },
     { id: 'durcisseur', nom: 'Bicomposant : la quantité de durcisseur', capacite: 'Évaluer la quantité de durcisseur à employer à partir des poids équivalents (séchage chimique par réaction entre deux composants : polyuréthanes et époxy).',
       refs: [...S('sec-sapp-durcisseur'), ...A('sec-ana-durcisseur-exces'), ...VV('sec-val-durcisseur-inverse')] },
     { id: 'cpv', nom: 'CPV, CPVC et aspect du film', capacite: 'Évaluer la concentration pigmentaire volumique (CPV) ; établir un lien entre le brillant et les caractéristiques d’une formule (CPV, CPVC).',
-      refs: A('for-cpv', 'for-cpvc', 'for-aspect-cpv', 'for-prise-huile') },
+      refs: A('for-cpvc', 'for-aspect-cpv', 'for-prise-huile') },
   ],
 
   // ───────────────────────── S7 · Formulation : propriétés rhéologiques ─────────────────────────
