@@ -11,7 +11,7 @@ const lien = { color: TEXTE2, textDecoration: 'none', background: 'none', border
 export function PiedDePage({ naviguer, energyUrl }) {
   const aller = id => e => { e.preventDefault(); naviguer(id); };
   return (
-    <footer style={{ background: '#ffffff', borderTop: '1px solid #d5dfeb', color: '#475569', padding: '12px 16px 10px',
+    <footer style={{ background: '#ffffff', borderTop: '1px solid #d5dfeb', color: '#475569', padding: '12px 16px 64px', /* marge basse : les boutons flottants « Un problème ? » et « Calculatrice » ne cachent pas le texte */
       marginTop: 24, fontFamily: "'Nunito', 'Segoe UI', sans-serif", textAlign: 'center',
       /* fond blanc et filet étendus à toute la largeur de l'écran (sans créer de barre de défilement horizontale) */
       boxShadow: '0 0 0 100vmax #ffffff, 0 -1px 0 100vmax #d5dfeb', clipPath: 'inset(-1px -100vmax 0 -100vmax)' }}>
@@ -31,6 +31,10 @@ export function PiedDePage({ naviguer, energyUrl }) {
       </nav>
       <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.5 }}>
         © {new Date().getFullYear()} Nils Aronssohn · Paillasse virtuelle · réutilisation et adaptation libres, avec citation, hors usage commercial
+      </div>
+      <div data-mention-benevole style={{ marginTop: 2, fontSize: 12, lineHeight: 1.5 }}>
+        Site personnel, conçu bénévolement par un enseignant : ce n’est pas un service officiel de l’Éducation nationale.{' '}
+        <a href="?sim=47" onClick={aller(47)} style={{ color: '#475569', textDecoration: 'underline' }}>En savoir plus</a>
       </div>
     </footer>
   );

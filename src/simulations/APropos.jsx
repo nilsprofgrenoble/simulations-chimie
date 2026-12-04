@@ -72,6 +72,11 @@ export function SimulationAPropos() {
           <p>Une erreur, une remarque, une idée de simulation, une question sur l’utilisation en classe ? Écrivez-moi.</p>
           <BoutonMail libelle={<><Pic n="mail"/>Écrire à l’auteur</>} sujet="Paillasse virtuelle — message" couleur="#0b4f94" plein />
         </section>
+        <section className="ap-carte" data-mention-benevole>
+          <h3>Un site personnel et bénévole</h3>
+          <p>La Paillasse virtuelle est un site personnel, conçu et maintenu bénévolement par un enseignant de physique-chimie. Ce n’est pas un service officiel de l’Éducation nationale.</p>
+          <p>Le site peut être momentanément indisponible, et une panne peut faire perdre le travail des derniers jours (devoirs, documents, progression) : gardez une copie de ce qui compte. La base est sauvegardée chaque semaine.</p>
+        </section>
         <section className="ap-carte">
           <h3>Licence et réutilisation</h3>
           <p>© {new Date().getFullYear()} Nils Aronssohn. Le site et son contenu sont mis à disposition sous licence{' '}
