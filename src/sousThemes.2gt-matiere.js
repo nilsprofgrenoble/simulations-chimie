@@ -36,9 +36,9 @@ export default {
   // ─────────────── Description et caractérisation de la matière à l'échelle macroscopique (A) : espèces, mélanges, solutions
   '2gt-solutions': [
     { id: 'purs', nom: 'Corps pur ou mélange ? Composition d’un mélange', capacite: 'Citer des exemples courants de corps purs et de mélanges (homogènes, hétérogènes) ; citer la composition approchée de l’air et établir la composition d’un échantillon (pourcentages, fractions).',
-      refs: [...A('pur2gt-ana-minerale', 'pur2gt-ana-or18', 'mat2gt-ana-air-volume', 'mat2gt-ana-comp-massique'), ...Va('pur2gt-val-air-pur', 'pur2gt-val-huile-pure', 'mat2gt-val-air-pourcent', 'mat2gt-val-rho-air')] },
+      refs: [...A('pur2gt-ana-minerale', 'mat2gt-ana-comp-massique'), ...Va('pur2gt-val-air-pur', 'mat2gt-val-air-pourcent', 'mat2gt-val-rho-air')] },
     { id: 'temperatures', nom: 'Identifier un corps pur par sa température de changement d’état', capacite: 'Identifier une espèce chimique à partir de valeurs de référence (températures de changement d’état) ; distinguer un mélange d’un corps pur à partir de données expérimentales (palier de température).',
-      refs: [...S('pur2gt-sapp-flacon', 'pur2gt-sapp-saumure'), ...A('pur2gt-ana-courbe-melange', 'pur2gt-ana-limite', 'pur2gt-ana-cire'), ...Va('pur2gt-val-ecart-precision', 'pur2gt-val-acetone-ok', 'pur2gt-val-saumure-pur')] },
+      refs: [...S('pur2gt-sapp-flacon', 'pur2gt-sapp-saumure'), ...A('pur2gt-ana-courbe-melange', 'pur2gt-ana-limite'), ...Va('pur2gt-val-ecart-precision', 'pur2gt-val-acetone-ok', 'pur2gt-val-saumure-pur')] },
     { id: 'masse-volumique', nom: 'La masse volumique', capacite: 'Déterminer et comparer des masses volumiques (eau liquide, autres corps purs et mélanges) ; distinguer la masse volumique d’un échantillon et la concentration en masse d’un soluté.',
       refs: [...S('rho2'), ...A('sol-huile-eau', 'mat2gt-ana-rho-ou-t'), ...Va('sol-masse-volumique-unite')] },
     { id: 'tests', nom: 'Les tests chimiques (eau, gaz)', capacite: 'Citer et mettre en œuvre les tests chimiques courants de présence d’eau, de dihydrogène, de dioxygène et de dioxyde de carbone ; en tirer une conclusion correcte.',
@@ -90,12 +90,12 @@ export default {
   // ─────────────── Transformation nucléaire (C)
   '2gt-transformation-nucleaire': [
     { id: 'isotopes', nom: 'Les isotopes', capacite: 'Identifier des isotopes : même élément (même nombre de protons Z), nombres de nucléons différents.',
-      refs: [...S('nuc2gt-sapp-liste'), ...A('nuc2gt-ana-iso-carbone', 'nuc2gt-ana-meme-a'), ...Va('nuc2gt-val-uranium', 'nuc2gt-val-tritium')] },
+      refs: [...S('nuc2gt-sapp-liste'), ...A('nuc2gt-ana-iso-carbone'), ...Va('nuc2gt-val-uranium', 'nuc2gt-val-tritium')] },
     { id: 'soleil', nom: 'L’énergie du Soleil : la fusion', capacite: 'Relier l’énergie convertie dans le Soleil à des réactions nucléaires de fusion ; lire l’écriture symbolique d’une réaction nucléaire.',
-      refs: [...A('nuc2gt-ana-soleil', 'mat2gt-ana-fusion-ecriture'), ...Va('nuc2gt-val-soleil', 'mat2gt-val-soleil-duree')] },
+      refs: [...A('mat2gt-ana-fusion-ecriture'), ...Va('nuc2gt-val-soleil', 'mat2gt-val-soleil-duree')] },
     { id: 'centrales', nom: 'Les centrales nucléaires : la fission', capacite: 'Relier l’énergie convertie dans une centrale nucléaire à des réactions nucléaires de fission ; chaîne de conversion du réacteur au réseau électrique.',
-      refs: [...S('nuc2gt-sapp-fissions'), ...A('nuc2gt-ana-chaine', 'mat2gt-ana-fission-ecriture'), ...Va('nuc2gt-val-centrale')] },
+      refs: [...S('nuc2gt-sapp-fissions'), ...A('nuc2gt-ana-chaine'), ...Va('nuc2gt-val-centrale')] },
     { id: 'nature', nom: 'Physique, chimique ou nucléaire ?', capacite: 'Identifier la nature physique, chimique ou nucléaire d’une transformation à partir de sa description ou d’une écriture symbolique.',
-      refs: [...A('nuc2gt-ana-charbon', 'mat2gt-ana-nature-ecriture', 'mat2gt-ana-nature-physique'), ...Va('mat2gt-val-nature-combustion')] },
+      refs: [...A('nuc2gt-ana-charbon', 'mat2gt-ana-nature-physique'), ...Va('mat2gt-val-nature-combustion')] },
   ],
 };

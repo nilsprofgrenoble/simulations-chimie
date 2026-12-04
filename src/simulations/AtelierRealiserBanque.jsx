@@ -15,6 +15,7 @@ import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
+import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
 import { genTroisITTBTS } from "./Itt3Realiser";
@@ -1728,7 +1729,7 @@ function genPur2GT() {
     pieges: [[lue5, 'C’est la valeur lue : la précision n’est pas prise en compte.'], [haut5 ? lue5 - p5 : lue5 + p5, `C’est l’autre bout de la zone : on cherche la valeur ${haut5 ? 'la plus haute' : 'la plus basse'}.`], [p5, 'C’est la précision : elle s’ajoute ou se retire de la valeur lue.']],
     expl: <>{pur2gtFR(lue5, 1)} {haut5 ? '+' : '−'} {pur2gtFR(p5, 1)} = <b>{pur2gtFR(v5, 1)}{NB}°C</b>.</> };
   [q1, q2, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Corps pur ou mélange : palier ou non, température d’ébullition lue, écart avec une valeur de référence, compatibilité avec la précision du thermomètre, identification d’un liquide.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Au laboratoire, des élèves chauffent des liquides et relèvent leur température pour savoir ce qu’ils ont devant eux. Tu cherches s’il y a un palier, tu lis la température d’ébullition, tu calcules son écart avec la référence, tu juges si elle est compatible avec la précision du thermomètre et tu identifies le liquide.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Un corps pur a un palier (température constante pendant l’ébullition) ; un mélange n’en a pas, ou bout à une température qui n’est pas celle de la référence.', 'Valeur lue ± précision : la vraie température est dans cette zone.', 'Une valeur lue est compatible avec une référence si l’écart est inférieur à la précision ; on identifie un liquide en gardant les références compatibles.'] };
 }
 
@@ -1952,7 +1953,7 @@ function genNucleaire2GT() {
     aide: soleil ? 'Des noyaux petits donnent un noyau plus gros : l’élément change.' : 'Un noyau très gros donne deux noyaux plus petits.',
     expl: <>{soleil ? 'Des noyaux d’hydrogène s’assemblent en noyaux d’hélium : c’est une fusion.' : 'Un noyau d’uranium 235 se casse en deux noyaux plus petits : c’est une fission.'} Fusion et fission sont deux transformations nucléaires différentes. Réponse : <b>{OPT3[b3k]}</b>.</> };
   [q1, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai && x > 0); });
-  return { intro: 'Transformation nucléaire : isotopes dans une liste, nature d’une transformation d’après son écriture, nombre de nucléons lu dans une réaction, neutrons libérés par une fission, fusion ou fission.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Au laboratoire de physique nucléaire puis dans une centrale, tu reconnais des isotopes dans une liste de noyaux, tu dis si une transformation est physique, chimique ou nucléaire d’après son écriture, tu lis les nucléons et les neutrons d’une fission, puis tu relies l’énergie libérée à une fusion ou à une fission.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Des isotopes ont le même Z (même élément) et des nombres de nucléons A différents ; un même A ne suffit pas.', 'Physique : les molécules restent les mêmes ; chimique : les atomes sont conservés ; nucléaire : les noyaux changent (symboles avec A et Z).', 'Fusion (étoiles) : des noyaux s’assemblent ; fission (centrales) : un gros noyau se casse.'] };
 }
 // ───────────── Image par une lentille (2GT) : trois rayons particuliers, hauteur de l’image, grandissement, conversion cm–m, position de l’image, hauteur de l’objet ─────────────
@@ -8463,7 +8464,7 @@ function genSon2GT() {
   const q6 = { id: 'p5', type: 'qcm', q: <>Un son a une période <b><i>T</i> = {L(T6)}{NB}ms</b>. Sachant que l’oreille entend de 20{NB}Hz à 20{NB}kHz, ce son est…</>, options: opts6, bonne: opts6.indexOf(bonne6),
     aide: 'Calculez f = frac(1 000|T) (T en ms, f en Hz), puis comparez à 20 Hz et à 20 000 Hz.',
     expl: <>f = <Frac haut={<>1 000</>} bas={<>{L(T6)}</>} /> = {L(f6)} Hz : {d6 === 'audible' ? 'entre 20 Hz et 20 000 Hz, le son est audible' : d6 === 'infrason' ? 'en dessous de 20 Hz, c’est un infrason' : 'au-dessus de 20 000 Hz, c’est un ultrason'}.</> };
-  return { intro: 'Période et fréquence d’un son : lire une période sur plusieurs motifs, convertir les ms en s, passer de T à f et de f à T, puis reconnaître un son audible, un infrason ou un ultrason.', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Au laboratoire, un micro enregistre la note d’un instrument et un oscilloscope affiche le signal. Tu lis des durées sur l’écran pour trouver la période du son, tu convertis les millisecondes en secondes, tu calcules la fréquence, puis tu dis si le son est audible, un infrason ou un ultrason.', figure: <FigureOscillo2gt N={N1} duree={`${L(dt1)} ms`}/>, questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['T = frac(Δt|N) : durée de plusieurs motifs divisée par leur nombre.', '1 ms = 0,001 s ; 1 kHz = 1 000 Hz.', 'f = frac(1|T) (T en s, f en Hz) et T = frac(1|f) ; avec T en ms, f (Hz) = frac(1 000|T) et f (kHz) = frac(1|T).', 'Audible : de 20 Hz à 20 kHz ; infrason en dessous, ultrason au-dessus.'] };
 }
 
@@ -8737,7 +8738,7 @@ function genMesureVar2GT() {
     aide: 'La somme des cinq valeurs vaut 5 fois la moyenne. Retirez ensuite la somme des quatre valeurs connues.',
     pieges: [[m5, 'Vous avez recopié la moyenne : la cinquième valeur est celle qui complète la somme.'], [5 * m5, 'Vous avez calculé la somme des cinq valeurs : il faut en retirer les quatre valeurs connues.'], [4 * m5 - som4, 'Vous avez multiplié la moyenne par 4 : il y a cinq valeurs en tout, donc la somme vaut 5 fois la moyenne.']],
     expl: <>Somme des cinq valeurs : 5 × {mvFr(m5, S5.d)} = {mvFr(5 * m5, S5.d)}. Somme des quatre valeurs connues : {mvFr(som4, S5.d)}. Cinquième valeur : {mvFr(5 * m5, S5.d)} − {mvFr(som4, S5.d)} = <b>{mvFr(x5, S5.d)}{NB}{S5.u}</b>.</> });
-  return { intro: 'Mesure : moyenne d’une série, effectif d’une classe d’histogramme, mesure de 10 intervalles d’un coup et comparaison de deux dispersions. Les valeurs sont fictives : les ordres de grandeur sont réalistes, pas les mesures.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Des élèves répètent plusieurs fois la même mesure (chute d’une bille, goutte à goutte d’un robinet, pesée d’un objet) et veulent résumer leurs séries. Tu calcules des moyennes, tu comptes les valeurs d’une classe d’histogramme, tu analyses un protocole à plusieurs intervalles d’un coup et tu compares des dispersions. Les valeurs sont fictives : les ordres de grandeur sont réalistes, pas les mesures.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Moyenne = frac(somme des valeurs|nombre de valeurs) ; elle est toujours comprise entre la plus petite et la plus grande valeur.', 'Histogramme : la hauteur d’une barre est le nombre de valeurs de la classe ; la borne de gauche est incluse, celle de droite exclue.', 'Plusieurs intervalles chronométrés d’un coup, puis divisés, donnent une série moins dispersée ; l’écart-type mesure la largeur d’une série : le plus grand écart-type est celui de la série la plus étalée.'] };
 }
 
@@ -8792,7 +8793,7 @@ function genMesureInc2GT() {
     options: ordre6.map(i => opts6[i]), bonne: ordre6.indexOf(dc.cas === 'compatible' ? 0 : 1),
     aide: 'Calculez la zone de m − u à m + u : la référence est-elle dedans, ou nettement en dehors ?',
     expl: <>La zone va de {MI2.fmt(dc.m - dc.u, dc.d)} à {MI2.fmt(dc.m + dc.u, dc.d)}{NB}{dc.sit.unite} ; la référence {MI2.fmt(dc.sit.ref, 2)}{NB}{dc.sit.unite} est {dc.cas === 'compatible' ? <b>dans la zone : compatible</b> : <b>loin en dehors : pas compatible</b>}.</> };
-  return { intro: 'Incertitude-type : moyenne, u = frac(s|sqrt(n)), arrondi de u et de la valeur, nombre de mesures, compatibilité avec une référence. Valeurs simulées (fictives).', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Des élèves répètent une mesure (pesée d’une pièce, durée d’une chute, concentration, longueur) et doivent annoncer un résultat honnête. Tu calcules la moyenne et l’incertitude-type u = frac(s|sqrt(n)), tu arrondis u et la valeur, tu prévois le nombre de mesures nécessaires et tu compares le résultat à une valeur de référence. Valeurs simulées (fictives).', questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['u = frac(s|sqrt(n)) : pour diviser u par 2, il faut 4 fois plus de mesures (par k : k × k fois plus).', 'Résultat : (valeur ± u) unité ; u sur 1 chiffre significatif, arrondie vers le haut (2 si le premier est 1) ; la valeur s’arrête à la même décimale.', 'Compatible : la référence est dans la zone de m − u à m + u ; nettement en dehors : pas compatible. u ne détecte pas un instrument décalé.'] };
 }
 

@@ -137,20 +137,17 @@ export const MAT2GT_ANA = [
     ] } },
 
   // ── Composition d'un mélange, composition de l'air
-  { id: 'mat2gt-ana-air-volume', domaine: PUR, titre: 'Le dioxygène dans l’air d’une pièce',
-    enonce: 'L’air contient environ 4/5 de diazote et 1/5 de dioxygène en volume. Une pièce contient 50 m³ d’air.', q: 'Quel est environ le volume de dioxygène dans la pièce ?', options: [
-      V('environ 10 m³', 'Le dioxygène représente environ 1/5 de l’air : frac(50|5) = 10 m³.'),
-      F('environ 40 m³', '40 m³ correspond à 4/5 de l’air : c’est le volume de diazote, pas celui de dioxygène.'),
-      F('environ 2,5 m³', '2,5 m³ vient de frac(50|20) : on a pris 20 comme diviseur alors que 20 % = 1/5, soit frac(50|5) = 10 m³.'),
-      F('environ 250 m³', 'Un morceau d’un mélange ne peut pas dépasser le volume total (50 m³). On a multiplié par 5 au lieu de diviser.'),
-    ] },
   { id: 'mat2gt-ana-comp-massique', domaine: PUR, titre: 'Le pourcentage de sel dans un mélange',
-    enonce: 'On mélange 30 g de sel fin et 70 g de sable. Le mélange a donc une masse de 100 g.', q: 'Quel est le pourcentage en masse de sel dans ce mélange ?', options: [
-      V('30 %', 'Pourcentage en masse = frac(masse de sel|masse du mélange) = frac(30|100) = 0,30, soit 30 %.'),
-      F('70 %', '70 % est le pourcentage de sable frac(70|100), pas celui du sel.'),
-      F('43 %', '43 % vient de frac(30|70) : on a divisé par la masse de sable. Il faut diviser par la masse du mélange entier (100 g).'),
-      F('3 %', '3 % serait 3 g de sel pour 100 g de mélange : on s’est trompé d’un facteur 10 dans la division.'),
-    ] },
+    enonce: 'Un mélange contient 30 g de sel fin et 70 g de sable : sa masse est 100 g, dont 30 % de sel. On ajoute 50 g de sable dans le mélange, sans toucher au sel.', q: 'Que prévoit-on pour le pourcentage en masse de sel dans le mélange ?', options: [
+      V('il diminue : la masse du mélange augmente, pas celle du sel', 'Le sel garde sa masse (30 g), mais le mélange passe à 150 g : le pourcentage devient frac(30|150) = 20 %, plus petit que 30 %.'),
+      F('il ne change pas : on n’a pas touché au sel', 'La masse de sel est la même, mais le pourcentage la compare à la masse du mélange entier, qui a changé : il passe de 30 % à 20 %.'),
+      F('il augmente : il y a plus de matière dans le mélange', 'Il y a plus de sable, pas plus de sel : la part de sel dans le mélange diminue.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le pourcentage compare la masse de sel à la masse totale du mélange, qui a augmenté', 'Pourcentage en masse = frac(masse de sel|masse du mélange) : le numérateur reste 30 g, le dénominateur passe de 100 g à 150 g.'),
+      F('le pourcentage de sel ne dépend que de la masse de sel', 'Le pourcentage compare la masse de sel à la masse de tout le mélange : si le mélange change, le pourcentage change.'),
+      F('plus un mélange est lourd, plus chacun de ses constituants pèse sur le pourcentage', 'Ajouter un constituant augmente la masse totale, donc diminue la part des autres : le pourcentage de sel baisse.'),
+    ] } },
 
   // ── Solutions : soluté, solvant, concentration en masse, masse volumique
   { id: 'mat2gt-ana-rho-ou-t', domaine: SOL, titre: 'Masse volumique ou concentration en masse ?',
@@ -285,34 +282,30 @@ export const MAT2GT_ANA = [
     ] },
 
   // ── Transformation nucléaire : nature d'une transformation, Soleil, centrales
-  { id: 'mat2gt-ana-nature-ecriture', domaine: NUC, titre: 'Laquelle est nucléaire ?',
-    enonce: 'Voici quatre écritures symboliques. (A) CH₄ + 2 O₂ → CO₂ + 2 H₂O ; (B) H₂O(s) → H₂O(l) ; (C) ²₁H + ³₁H → ⁴₂He + ¹₀n ; (D) NaCl(s) → Na⁺(aq) + Cl⁻(aq).', q: 'Laquelle représente une transformation nucléaire ?', options: [
-      V('C : les noyaux changent, de l’hélium se forme', 'Dans une transformation nucléaire, des noyaux sont transformés : ici des noyaux d’hydrogène (Z = 1) donnent un noyau d’hélium (Z = 2).'),
-      F('A : la combustion libère beaucoup d’énergie', 'C’est une transformation chimique : les atomes se réarrangent, leurs noyaux ne changent pas. Une grande énergie ne suffit pas à la rendre nucléaire.'),
-      F('B : le solide devient liquide en changeant d’état', 'C’est une transformation physique : H₂O(s) → H₂O(l) est la fusion de la glace. Les molécules restent H₂O.'),
-      F('D : le sel se sépare en ions dans l’eau, en se dissolvant', 'Une dissolution est une transformation physique : les noyaux des atomes sont intacts.'),
-    ] },
   { id: 'mat2gt-ana-nature-physique', schema: { type: 'casserole' }, domaine: NUC, titre: 'Une casserole d’eau qui bout',
-    enonce: 'Une casserole d’eau bout : on écrit H₂O(l) → H₂O(g).', q: 'Quelle est la nature de cette transformation ?', options: [
-      V('physique : les molécules H₂O restent les mêmes', 'Seul l’état de l’eau change : les molécules sont les mêmes avant et après. C’est une transformation physique (un changement d’état).'),
-      F('chimique : l’eau devient une autre espèce chimique', 'Dans une transformation chimique, des espèces disparaissent et d’autres apparaissent. Ici la vapeur est de l’eau : H₂O des deux côtés.'),
-      F('nucléaire : les noyaux des atomes d’hydrogène changent', 'Les noyaux ne sont pas concernés : la formule H₂O est la même des deux côtés de la flèche.'),
-      F('aucune transformation : la température reste constante pendant l’ébullition', 'Une température constante n’empêche pas une transformation : de l’eau liquide se transforme en vapeur d’eau, c’est un changement d’état.'),
-    ] },
+    enonce: 'On chauffe une casserole d’eau jusqu’à l’ébullition : on écrit H₂O(l) → H₂O(g). Un couvercle froid, placé au-dessus, fait condenser la vapeur en gouttelettes.', q: 'Que prévoit-on pour le liquide recueilli sur le couvercle ?', options: [
+      V('de l’eau H₂O, la même espèce qu’au départ', 'Seul l’état de l’eau change : les molécules sont les mêmes avant et après. La vapeur se condense en eau liquide.'),
+      F('du dihydrogène et du dioxygène, car la chaleur a cassé les molécules', 'L’écriture H₂O(l) → H₂O(g) montre H₂O des deux côtés : les molécules ne sont pas cassées, c’est un simple changement d’état.'),
+      F('un autre liquide, car l’eau s’est transformée en une autre espèce', 'Dans une transformation chimique, des espèces disparaissent et d’autres apparaissent. Ici la vapeur est de l’eau : on retrouve de l’eau.'),
+      F('de l’hélium, car la chaleur modifie les noyaux', 'Les noyaux ne sont pas concernés : la formule H₂O est la même des deux côtés de la flèche.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un changement d’état est une transformation physique : les molécules ne changent pas', 'L’eau liquide, la vapeur d’eau et l’eau recueillie sont faites des mêmes molécules H₂O.'),
+      F('chauffer suffit toujours à casser les molécules en atomes séparés', 'À 100 °C, les molécules d’eau se séparent les unes des autres, mais elles ne sont pas cassées : H₂O reste H₂O.'),
+      F('plus la température est élevée, plus les noyaux des atomes changent', 'Chauffer de l’eau ne modifie pas les noyaux : il faut une transformation nucléaire pour cela.'),
+    ] } },
   { id: 'mat2gt-ana-fusion-ecriture', domaine: NUC, titre: 'Lire une écriture de fusion',
-    enonce: 'Dans le cœur du Soleil, on modélise une réaction par l’écriture symbolique : ²₁H + ²₁H → ⁴₂He. Les noyaux ²₁H sont des noyaux d’hydrogène (Z = 1) et ⁴₂He est un noyau d’hélium (Z = 2).', q: 'Que montre cette écriture ?', options: [
-      V('des noyaux d’hydrogène s’assemblent : c’est une fusion', 'Deux petits noyaux se réunissent en un noyau plus gros, d’un autre élément : c’est une fusion nucléaire, qui libère de l’énergie.'),
-      F('un noyau d’hélium se casse : c’est une fission', 'La flèche va des deux petits noyaux vers le noyau plus gros : ils s’assemblent, ils ne se cassent pas.'),
-      F('de l’hydrogène brûle dans du dioxygène : c’est une combustion', 'Il n’y a pas de dioxygène dans l’écriture, et les noyaux changent : ce n’est pas une combustion.'),
-      F('de l’hydrogène change d’état pour devenir de l’hélium', 'Un changement d’état ne change pas l’élément. Ici l’hydrogène (Z = 1) devient de l’hélium (Z = 2) : ce sont les noyaux qui changent.'),
-    ] },
-  { id: 'mat2gt-ana-fission-ecriture', domaine: NUC, titre: 'Lire une écriture de fission',
-    enonce: 'Dans le réacteur d’une centrale, on modélise une réaction par : ²³⁵₉₂U + ¹₀n → ⁹⁴₃₈Sr + ¹⁴⁰₅₄Xe + 2 ¹₀n. Le noyau d’uranium (235 nucléons) est un gros noyau ; ceux du strontium (94) et du xénon (140) sont plus petits.', q: 'Que montre cette écriture ?', options: [
-      V('un gros noyau se casse : c’est une fission', 'Un neutron frappe un gros noyau d’uranium, qui se casse en deux noyaux plus petits et libère des neutrons : c’est une fission nucléaire.'),
-      F('de petits noyaux s’assemblent : c’est une fusion', 'C’est l’inverse : le noyau d’uranium se casse en deux noyaux plus petits.'),
-      F('de l’uranium brûle comme du charbon : c’est une combustion', 'L’uranium ne brûle pas : ses noyaux se cassent et changent d’élément (Sr et Xe), ce qui est nucléaire.'),
-      F('de l’uranium change d’état : c’est une vaporisation', 'Un changement d’état conserve l’élément. Ici l’uranium donne du strontium et du xénon, d’autres éléments.'),
-    ] },
+    enonce: 'Dans le cœur du Soleil, on modélise une réaction par l’écriture symbolique : ²₁H + ²₁H → ⁴₂He. Les noyaux ²₁H sont des noyaux d’hydrogène (Z = 1) et ⁴₂He est un noyau d’hélium (Z = 2).', q: 'Quel changement cette réaction apporte-t-elle aux noyaux ?', options: [
+      V('deux petits noyaux s’assemblent en un noyau plus gros', 'Deux petits noyaux se réunissent en un noyau plus gros, d’un autre élément : c’est une fusion nucléaire, qui libère de l’énergie.'),
+      F('un noyau d’hélium se casse en deux noyaux plus petits', 'La flèche va des deux petits noyaux vers le noyau plus gros : ils s’assemblent, ils ne se cassent pas.'),
+      F('les noyaux d’hydrogène brûlent sans changer d’élément', 'Il n’y a pas de dioxygène dans l’écriture, et l’hydrogène (Z = 1) devient de l’hélium (Z = 2) : l’élément change.'),
+      F('l’hydrogène change d’état physique, de gaz à liquide', 'Un changement d’état ne change pas l’élément. Ici l’hydrogène devient de l’hélium : ce sont les noyaux qui changent.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le nombre de protons passe de 1 à 2 : c’est un autre élément, donc des noyaux ont changé', 'Quand le nombre de protons change, l’élément change : la transformation est nucléaire. Ici des noyaux s’assemblent, c’est une fusion.'),
+      F('la flèche indique une transformation chimique, car il y a des réactifs et un produit', 'Réactifs et produits existent aussi dans une transformation nucléaire. Ce qui compte ici, c’est que les noyaux changent.'),
+      F('un seul noyau apparaît à droite : il y a donc moins de matière qu’avant', 'Il y a moins de noyaux, mais chacun est plus gros : la matière n’a pas disparu, les noyaux se sont assemblés.'),
+    ] } },
 ];
 
 // ───────────────────────────── VAL : ça paraît plausible ? ─────────────────────────────
@@ -394,23 +387,33 @@ export const MAT2GT_VAL = [
     ] }),
 
   P({ id: 'mat2gt-val-air-pourcent', domaine: PUR, niveau: 1, titre: 'La composition de l’air', plausible: false,
-    enonce: 'Un élève écrit : « l’air est composé d’environ 50 % de dioxygène et 50 % de diazote en volume ».',
-    reperes: [['Diazote', 'environ 4/5 du volume de l’air, soit 80 %'], ['Dioxygène', 'environ 1/5 du volume, soit 20 %'], ['Autres gaz', 'en très petite quantité']],
-    ver: 'L’air contient environ 80 % de diazote et 20 % de dioxygène en volume, pas moitié-moitié. Le dioxygène ne représente qu’environ un cinquième de l’air.',
-    q2: 'Quelle est la bonne composition de l’air ?',
+    enonce: 'Un élève écrit : « l’air est composé d’environ 50 % de dioxygène et 50 % de diazote en volume ».',
+    reperes: [['Air expiré', 'il contient encore environ 16 % de dioxygène, après notre respiration']],
+    estimation: { q: 'Dans 10 L d’air, quels volumes de diazote et de dioxygène attend-on à peu près ?', aide: 'Le dioxygène est présent dans l’air inspiré à moins du quart du volume ; le diazote est le gaz le plus abondant.', conclusion: 'L’air contient environ 8 L de diazote pour 2 L de dioxygène : 50 % de dioxygène n’est pas plausible.', options: [
+      V('environ 8 L de diazote et 2 L de dioxygène', 'L’air contient environ 80 % de diazote et 20 % de dioxygène en volume : 8 L et 2 L pour 10 L d’air.'),
+      F('environ 5 L de chacun', 'Ce serait 50 % de chaque gaz : le dioxygène ne représente qu’environ un cinquième de l’air.'),
+      F('environ 2 L de diazote et 8 L de dioxygène', 'C’est inversé : le diazote est le gaz le plus abondant de l’air, le dioxygène seulement environ un cinquième.'),
+    ] },
+    ver: 'L’air contient environ 80 % de diazote et 20 % de dioxygène en volume, pas moitié-moitié. Le dioxygène ne représente qu’environ un cinquième de l’air.',
+    q2: 'Quelle erreur explique le mieux son affirmation ?',
     options: [
-      V('environ 4/5 de diazote et 1/5 de dioxygène', 'C’est la composition approchée de l’air : le diazote est largement majoritaire.'),
-      F('environ 4/5 de dioxygène et 1/5 de diazote', 'C’est inversé : le diazote est le gaz le plus abondant de l’air, et le dioxygène seulement environ un cinquième.'),
-      F('presque entièrement du dioxyde de carbone', 'Le dioxyde de carbone n’est présent qu’en très petite quantité (environ 0,04 %) dans l’air.'),
+      V('il surestime le dioxygène : environ 1/5 de l’air, pas 1/2', 'L’air contient environ 4/5 de diazote et 1/5 de dioxygène : le diazote est largement majoritaire.'),
+      F('il a inversé les deux gaz : 80 % de dioxygène et 20 % de diazote', 'Il annonce 50 % de chaque gaz, pas 80 % de dioxygène : ce n’est pas une inversion qui explique son affirmation.'),
+      F('il pense que l’air contient surtout du dioxyde de carbone', 'Il ne cite pas le dioxyde de carbone, présent en très petite quantité (environ 0,04 %) : l’erreur est ailleurs.'),
     ] }),
   P({ id: 'mat2gt-val-rho-air', domaine: PUR, niveau: 2, titre: 'Un litre d’air sur la balance', plausible: false,
-    enonce: 'Un élève pèse un ballon de 1,0 L rempli d’air et trouve que l’air qu’il contient a une masse de 1,2 kg.',
-    reperes: [['Masse volumique de l’air', 'environ 1,2 g·L⁻¹'], ['Masse volumique de l’eau liquide', '1,0 kg·L⁻¹, soit 1 000 g·L⁻¹'], ['Comparaison', 'l’air est environ 800 fois moins dense que l’eau']],
-    ver: 'La masse volumique de l’air vaut environ 1,2 g·L⁻¹ : 1,0 L d’air a une masse d’environ 1,2 g, et non 1,2 kg. Un litre d’air aurait la même masse qu’un litre d’eau, ce qui est faux.',
+    enonce: 'Un élève pèse un ballon de 1,0 L rempli d’air et trouve que l’air qu’il contient a une masse de 1,2 kg.',
+    reperes: [['Un litre d’eau liquide', 'a une masse de 1 kg, soit 1 000 g']],
+    estimation: { q: 'Un litre d’air est très léger comparé à un litre d’eau. Quelle masse d’air attend-on à peu près dans le ballon ?', aide: 'Pensez à un ballon gonflé que l’on soulève sans effort, comparé à une bouteille d’eau d’un litre.', conclusion: 'Un litre d’air a une masse de l’ordre du gramme : 1,2 kg est mille fois trop grand, le résultat n’est pas plausible.', options: [
+      V('de l’ordre de 1 g', 'Un litre d’air a une masse d’environ 1,2 g : mille fois moins qu’un litre d’eau.'),
+      F('de l’ordre de 1 kg, comme l’eau', 'Un litre d’eau a une masse de 1 kg, mais l’air est environ mille fois moins dense que l’eau.'),
+      F('de l’ordre de 1 mg', '1 mg est mille fois plus petit que 1 g : un litre d’air a une masse d’environ 1,2 g.'),
+    ] },
+    ver: 'La masse volumique de l’air vaut environ 1,2 g·L⁻¹ : 1,0 L d’air a une masse d’environ 1,2 g, et non 1,2 kg. Un litre d’air aurait la même masse qu’un litre d’eau, ce qui est faux.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a écrit des kg au lieu de g : environ 1,2 g', '1,0 L d’air a une masse d’environ 1,2 g : l’élève a pris le kilogramme pour le gramme, soit un facteur 1 000.'),
-      F('il a oublié que l’air est plus lourd que l’eau', 'L’air est bien moins dense que l’eau : 1 L d’eau a une masse de 1 kg, 1 L d’air d’environ 1 g seulement.'),
+      V('il a écrit des kg au lieu de g : environ 1,2 g', '1,0 L d’air a une masse d’environ 1,2 g : l’élève a pris le kilogramme pour le gramme, soit un facteur 1 000.'),
+      F('il a oublié que l’air est plus lourd que l’eau', 'L’air est bien moins dense que l’eau : 1 L d’eau a une masse de 1 kg, 1 L d’air d’environ 1 g seulement.'),
       F('il a oublié de retirer la masse du dioxygène', 'Le dioxygène fait partie de l’air : la masse mesurée concerne l’air entier, avec tous ses gaz.'),
     ] }),
   P({ id: 'mat2gt-val-teinte-hors', domaine: SOL, niveau: 2, titre: 'Plus foncé que la teinte la plus foncée', plausible: false,
@@ -442,7 +445,12 @@ export const MAT2GT_VAL = [
 
   P({ id: 'mat2gt-val-nature-combustion', domaine: NUC, niveau: 2, titre: 'Une combustion qui libère beaucoup d’énergie', plausible: false,
     enonce: 'Un élève écrit : « CH₄ + 2 O₂ → CO₂ + 2 H₂O libère beaucoup d’énergie, c’est donc une transformation nucléaire ».',
-    reperes: [['Transformation chimique', 'les atomes sont réarrangés, leurs noyaux ne changent pas'], ['Transformation nucléaire', 'des noyaux sont transformés en d’autres noyaux'], ['Écriture', 'les formules CH₄, O₂, CO₂ et H₂O sont des molécules']],
+    reperes: [['Symboles', 'C : carbone ; H : hydrogène ; O : oxygène']],
+    estimation: { q: 'Dans CH₄ + 2 O₂ → CO₂ + 2 H₂O, quels éléments chimiques trouve-t-on avant la flèche, puis après ?', aide: 'Relevez les symboles C, H et O de chaque côté de la flèche.', conclusion: 'Aucun élément n’apparaît ni ne disparaît : les noyaux ne changent pas, ce n’est pas une transformation nucléaire. L’affirmation n’est pas plausible.', options: [
+      V('les mêmes éléments C, H et O des deux côtés', 'Avant la flèche : C, H et O. Après la flèche : C, H et O. Aucun nouvel élément n’apparaît.'),
+      F('de nouveaux éléments apparaissent après la flèche', 'Après la flèche, on lit seulement C, H et O : ce sont les mêmes éléments qu’avant la flèche.'),
+      F('l’oxygène disparaît après la flèche', 'L’oxygène est présent après la flèche, dans CO₂ et dans H₂O : il ne disparaît pas.'),
+    ] },
     ver: 'Les mêmes atomes C, H et O se retrouvent des deux côtés : seuls leurs partenaires changent. Les noyaux ne changent pas, c’est une transformation chimique (une combustion), même si elle libère de l’énergie.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -452,7 +460,12 @@ export const MAT2GT_VAL = [
     ] }),
   P({ id: 'mat2gt-val-soleil-duree', domaine: NUC, niveau: 3, titre: 'Le Soleil ne peut pas brûler', plausible: true,
     enonce: 'Un élève écrit : « si le Soleil brûlait comme du bois, il s’éteindrait en quelques milliers d’années. Or il brille depuis environ 4,6 milliards d’années, donc son énergie ne vient pas d’une combustion ».',
-    reperes: [['Durée de vie du Soleil', 'environ 4,6 milliards d’années'], ['Combustion', 'réarrangement d’atomes : peu d’énergie par kilogramme'], ['Fusion nucléaire', 'transformation de noyaux : bien plus d’énergie par kilogramme']],
+    reperes: [['Un milliard', '1 000 millions, soit 1 000 000 000'], ['Un million', '1 000 milliers, soit 1 000 000']],
+    estimation: { q: 'Environ combien de fois 4,6 milliards d’années est-il plus grand que quelques milliers d’années ?', aide: 'Un milliard vaut mille millions, et un million vaut mille milliers.', conclusion: 'L’écart est d’environ un million de fois : une combustion ne pourrait pas alimenter le Soleil pendant 4,6 milliards d’années. Le raisonnement est plausible.', options: [
+      V('environ un million de fois', 'Quelques milliers (de l’ordre de 10³) contre 4,6 milliards (de l’ordre de 10⁹) : le rapport est de l’ordre de 10⁶, soit un million.'),
+      F('environ mille fois', 'Mille fois plus que quelques milliers ne ferait que quelques millions d’années. Il faut passer du millier au milliard, soit un million de fois.'),
+      F('environ dix fois', 'Dix fois quelques milliers ne ferait que quelques dizaines de milliers d’années, très loin de 4,6 milliards.'),
+    ] },
     ver: 'Le raisonnement est juste : une combustion libère trop peu d’énergie par kilogramme pour alimenter le Soleil pendant des milliards d’années. La fusion de noyaux d’hydrogène libère bien plus d’énergie pour la même masse.',
     q2: 'Pourquoi ce raisonnement est-il valable ?',
     options: [
