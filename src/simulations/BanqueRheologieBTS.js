@@ -2,7 +2,7 @@
 // Format du site (voir AtelierSituationsBanque.js) : un exercice = { id, domaine, niveau, titre, construire }.
 // Programme : « Propriétés rhéologiques : comment modifier les propriétés rhéologiques d’un produit ? »,
 //   « additifs rhéologiques : épaississants », « identifier à partir de rhéogrammes les comportements rhéologiques ».
-//   rheo-famille, rheo-gant-crochet, rheo-thixol, rheo-coapur, rheo-3itt, rheo-ase, rheo-ecoulement, rheo-dose-forte, rheo-peintures
+//   rheo-famille, rheo-thixol, rheo-3itt, rheo-ase, rheo-peintures, rheo-pot-mur
 // Les réponses numériques sont calculées par le modèle à partir des valeurs AFFICHÉES (donnée arrondie avant le calcul).
 import {
   etaStatioHASE, etaASE, simuler3ITT, arrondiSig,
@@ -71,37 +71,6 @@ export const EXERCICES = [
     },
   },
   {
-    id: 'rheo-gant-crochet', domaine: DOM, niveau: 2, titre: 'Les gants : avec quoi s’associe un épaississant associatif ?',
-    construire: () => ({
-      enonce: 'Un épaississant associatif est un polymère hydrosoluble portant des modifications hydrophobes. Dans la légende du TP, elles sont dessinées comme des gants de baseball.',
-      etapes: [
-        { id: 'associative', titre: 'Liaison gant-latex', q: 'Comment nomme-t-on la liaison entre un groupe hydrophobe de type gant et une particule de latex (le liant) ?', aide: aideGants,
-          o: [
-            F('Une liaison covalente', 'Aucune liaison chimique n’est créée : c’est une interaction physique.'),
-            F('Une liaison auto-associante', 'Ce nom désigne l’interaction entre deux modifications hydrophobes.'),
-            V('Une liaison associative', 'Exact : comme un gant qui attrape une balle. Elle est forte et difficile à défaire.'),
-            F('Une liaison hydrogène', 'Les liaisons hydrogène sont des interactions polaires, différentes des interactions hydrophobes.'),
-          ] },
-        { id: 'pigment', titre: 'Le pigment', q: 'Un groupe hydrophobe peut-il s’accrocher à une particule de TiO₂, dont la surface est couverte de dispersant ?', aide: aideGants,
-          o: [
-            F('Oui : c’est la liaison associative principale', 'Les groupes hydrophobes vont surtout vers le latex : la surface du pigment est couverte de dispersant.'),
-            F('Oui, mais seulement à pH 8-9', 'Le pH ne change pas la nature des groupes hydrophobes.'),
-            V('Peu : le dispersant couvre sa surface', 'Exact : le dispersant s’accroche au pigment ; les groupes hydrophobes vont surtout vers le latex.'),
-            F('Non, ils ne peuvent s’associer avec rien du tout', 'Ils s’associent aux particules de latex et à d’autres groupes hydrophobes.'),
-          ] },
-        { id: 'force', titre: 'Résistance au cisaillement', q: 'En général, quelle liaison est la plus facile à défaire quand le gradient de vitesse augmente ?',
-          aide: 'Relis la légende : liaisons lâches ou liaisons fortes ?',
-          o: [
-            F('Une liaison associative (gant-latex)', 'Un gant accroché à une particule de latex se détache moins facilement.'),
-            F('Aucune ne cède : les liaisons sont permanentes', 'Toutes ces liaisons sont transitoires : c’est ce qui rend la viscosité réversible.'),
-            V('Une liaison auto-associante (deux gants)', 'Exact : ces interactions sont plus lâches, elles cèdent plus facilement au cisaillement.'),
-            F('Les deux cèdent aussi facilement', 'La légende distingue des interactions lâches et des interactions fortes.'),
-          ] },
-      ],
-      retenir: ['Liaison associative = groupe hydrophobe + particule de latex. Liaison auto-associante = groupe hydrophobe + groupe hydrophobe, en général plus lâche.', 'Les pigments (TiO₂, CaCO₃) ne sont pas concernés : c’est le dispersant qui s’y accroche.'],
-    }),
-  },
-  {
     id: 'rheo-thixol', domaine: DOM, niveau: 2, titre: 'Thixol 53 L : la viscosité à bas gradient',
     construire: () => {
       const [g1, g2] = GAMMAS_MESURES;
@@ -135,36 +104,6 @@ export const EXERCICES = [
         retenir: ['À bas gradient (en pot), le réseau hydrophobe du Thixol 53 L est reconstitué : η forte, pas de sédimentation ni d’affaissement.'],
       };
     },
-  },
-  {
-    id: 'rheo-coapur', domaine: DOM, niveau: 2, titre: 'Coapur 3025 : l’application au rouleau',
-    construire: () => ({
-      enonce: 'Le Coapur 3025 est un épaississant polyuréthane (HEUR) non ionique : sa fiche annonce une rhéologie purement newtonienne, un excellent pouvoir garnissant et une excellente résistance aux éclaboussures, avec un nivellement amélioré.',
-      etapes: [
-        { id: 'profil', titre: 'Profil', q: 'Que devient la viscosité d’un système formulé au Coapur 3025 quand le gradient passe de 1 à 1 000 s⁻¹ ?', aide: 'Relis la première phrase de la fiche.',
-          o: [
-            F('Elle s’effondre d’un facteur 7', 'C’est le profil du Thixol 53 L, notre HASE, pas celui du Coapur.'),
-            V('Elle reste quasiment constante', 'Exact : rhéologie quasi newtonienne, les liaisons gant-latex tiennent bon.'),
-            F('Elle double', 'Le produit ne dilate pas au cisaillement.'),
-            F('Elle dépend surtout du pH du milieu', 'Le Coapur est non ionique : insensible au pH, contrairement aux ASE.'),
-          ] },
-        { id: 'role', titre: 'Rôle au rouleau', q: 'Pourquoi associer un HEUR comme le Coapur 3025 dans une peinture appliquée au rouleau ?', aide: 'Au rouleau, on impose γ̇ ≈ 1 000-10 000 s⁻¹.',
-          o: [
-            F('Il empêche surtout la sédimentation en pot', 'C’est le rôle d’un épaississant actif à bas gradient, comme notre Thixol 53 L (HASE).'),
-            F('Il remplace la résine de la peinture', 'Un additif rhéologique ne joue pas le rôle du liant.'),
-            V('Il ajuste la viscosité aux hauts gradients : moins d’éclaboussures et un bon film', 'Exact : « spatter resistance » et pouvoir garnissant, selon sa fiche.'),
-            F('Il rend la peinture thixotrope à dose normale', 'À dose normale, le Coapur n’apporte pas de thixotropie : sa structure ne dépend pas du gradient.'),
-          ] },
-        { id: 'combinaison', titre: 'Combinaison', q: 'Un formulateur veut à la fois une tenue en pot ET zéro éclaboussure au rouleau. Que recommandent les fiches ?', aide: 'Bas gradient : quel additif ? Haut gradient : quel autre ?',
-          o: [
-            F('Utiliser le Coapur 3025 seul, à forte dose', 'Le Coapur seul néglige la viscosité à bas gradient (sédimentation, affaissement).'),
-            V('Combiner le Coapur 3025 avec un épaississant actif à bas gradient comme le Thixol 53 L', 'Exact : chaque additif couvre sa zone de gradient.'),
-            F('Utiliser le Thixol 53 L seul, à forte dose', 'Le Thixol seul néglige le haut gradient (éclaboussures au rouleau).'),
-            F('N’utiliser aucun épaississant', 'Sans épaississant, la peinture sédimente, affaisse et éclabousse.'),
-          ] },
-      ],
-      retenir: ['Coapur 3025 (HEUR) : viscosité aux hauts gradients (application). Thixol 53 L (HASE) : viscosité aux bas gradients (pot, mur frais).', 'Une formulation combine souvent les deux.'],
-    }),
   },
   {
     id: 'rheo-3itt', domaine: DOM, niveau: 2, titre: 'Thixotropie : le test en trois intervalles',
@@ -231,59 +170,6 @@ export const EXERCICES = [
         retenir: ['ASE : épaississant acrylique alcali-gonflable, actif une fois neutralisé (pH 8-9), sans modification hydrophobe donc sans liaisons associatives.'],
       };
     },
-  },
-  {
-    id: 'rheo-ecoulement', domaine: DOM, niveau: 2, titre: 'Courbe de viscosité et courbe d’écoulement',
-    construire: () => ({
-      enonce: 'Un rhéomètre trace, pour deux additifs, la courbe de viscosité η(γ̇) et la courbe d’écoulement τ(γ̇), avec τ = η × γ̇. Le Coapur 3025 est annoncé « pure Newtonian », le Thixol 53 L « strongly pseudoplastic ».',
-      etapes: [
-        { id: 'visc', titre: 'Courbe de viscosité du Coapur', q: 'Quelle est l’allure de la courbe de viscosité η(γ̇) d’un fluide newtonien comme le Coapur 3025 ?', aide: 'Newtonien : η ne dépend pas de γ̇.',
-          o: [
-            V('Une droite horizontale : η constante', 'Exact : pour un fluide newtonien, la viscosité ne dépend pas du gradient de vitesse.'),
-            F('Une courbe qui descend quand γ̇ augmente', 'C’est le profil d’un fluide rhéofluidifiant (pseudoplastique), comme le Thixol.'),
-            F('Une courbe qui monte quand γ̇ augmente', 'C’est le profil d’un fluide rhéoépaississant.'),
-            F('Une droite qui passe par l’origine', 'C’est l’allure de la courbe d’écoulement d’un newtonien, pas de sa courbe de viscosité.'),
-          ] },
-        { id: 'ecoul-n', titre: 'Courbe d’écoulement du Coapur', q: 'Quelle est l’allure de la courbe d’écoulement τ(γ̇) du même fluide newtonien ?', aide: 'τ = η × γ̇ : si η est constante, que devient τ quand γ̇ double ?',
-          o: [
-            F('Une droite horizontale', 'τ ne reste pas constant : il augmente avec γ̇.'),
-            V('Une droite passant par l’origine, de pente η', 'Exact : τ = η × γ̇ avec η constante, donc τ proportionnelle à γ̇.'),
-            F('Une courbe qui s’incurve vers l’axe de γ̇', 'C’est l’allure d’un fluide rhéofluidifiant.'),
-            F('Une courbe qui s’incurve vers l’axe de τ', 'C’est l’allure d’un fluide rhéoépaississant.'),
-          ] },
-        { id: 'ecoul-p', titre: 'Courbe d’écoulement du Thixol', q: 'Sur la courbe d’écoulement du Thixol 53 L (pseudoplastique), que devient la pente quand γ̇ augmente ?', aide: 'La pente de la courbe d’écoulement est la viscosité.',
-          o: [
-            F('Elle reste constante', 'Ce serait un fluide newtonien.'),
-            V('Elle diminue : la courbe s’incurve vers l’axe de γ̇', 'Exact : la pente est la viscosité, qui chute quand les liaisons sont rompues par le cisaillement.'),
-            F('Elle augmente', 'Ce serait un fluide rhéoépaississant.'),
-            F('Elle devient nulle dès les plus petits gradients', 'La viscosité ne s’annule pas : elle diminue, mais reste non nulle.'),
-          ] },
-      ],
-      retenir: ['Newtonien : η constante ; courbe d’écoulement = droite passant par l’origine.', 'Pseudoplastique : η diminue quand γ̇ augmente ; la courbe d’écoulement s’incurve vers l’axe de γ̇.'],
-    }),
-  },
-  {
-    id: 'rheo-dose-forte', domaine: DOM, niveau: 2, titre: 'Un HEUR peut-il être thixotrope ?',
-    construire: () => ({
-      enonce: 'Le Coapur 3025 (HEUR) n’est pas thixotrope à dose normale. Remarque de la correction du TP : utilisé à haute concentration, un HEUR peut apporter de la thixotropie par des liaisons auto-associantes entre les molécules d’épaississant.',
-      etapes: [
-        { id: 'normal', titre: 'Dose normale', q: 'À dose normale, pourquoi le Coapur 3025 n’est-il pas thixotrope ?', aide: aideGants,
-          o: [
-            V('Sa structure ne dépend pas du gradient imposé : ses liaisons gant-latex restent en place (ou se reforment aussitôt)', 'Exact : aucune raison d’avoir un retour lent de la viscosité.'),
-            F('Il n’a aucune liaison', 'Il a des liaisons associatives gant-latex.'),
-            F('Ses liaisons gant-latex se rompent définitivement au cisaillement', 'Ces liaisons physiques sont réversibles : elles ne se rompent pas définitivement.'),
-            F('Il est trop dilué pour être mesuré', 'La dose n’empêche pas la mesure.'),
-          ] },
-        { id: 'forte', titre: 'Dose forte', q: 'À forte concentration, quelles liaisons expliquent une thixotropie modérée ?', aide: 'Quelles liaisons sont lâches, cèdent au cisaillement et se reforment lentement ?',
-          o: [
-            F('Des liaisons covalentes entre chaînes', 'Les liaisons covalentes ne se reforment pas : ce serait un réseau chimique.'),
-            V('Des liaisons auto-associantes entre gants de molécules voisines', 'Exact : lâches, elles se rompent à haut gradient et se reforment lentement quand γ̇ diminue.'),
-            F('Des liaisons associatives gant-latex uniquement', 'Elles restent en place à haut gradient : elles ne créent pas la thixotropie.'),
-            F('Aucune : le HEUR n’est jamais thixotrope', 'La correction du TP indique le contraire pour un HEUR à haute concentration.'),
-          ] },
-      ],
-      retenir: ['Thixotropie = retour lent de la viscosité après cisaillement.', 'Elle vient de liaisons auto-associantes (lâches) : celles du HASE, et celles d’un HEUR à forte concentration.'],
-    }),
   },
   {
     id: 'rheo-peintures', domaine: DOM, niveau: 2, titre: 'Deux peintures du commerce : lire une rampe aller-retour',

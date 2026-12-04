@@ -22,49 +22,85 @@ export const RHC_ANA = [
       F('τ ne change pas ; η est multipliée par 3', 'C’est l’inverse : η est une propriété du fluide, constante pour un newtonien, et τ suit γ̇.'),
       F('τ et η sont toutes deux multipliées par 3', 'Si η était multipliée par 3, la courbe d’écoulement ne serait pas une droite : ce ne serait pas un fluide newtonien.'),
       F('τ est multipliée par 3 ; η est divisée par 3', 'Une viscosité qui diminue quand γ̇ augmente est celle d’un fluide rhéofluidifiant, pas d’un newtonien.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('η est une propriété du fluide newtonien, indépendante de γ̇ : τ = η × γ̇ suit donc γ̇', 'Pour un fluide newtonien, la courbe d’écoulement est une droite passant par l’origine : sa pente η est constante.'),
+      F('Cisaillé trois fois plus fort, le fluide résiste trois fois plus : η est multipliée par 3', 'C’est la contrainte τ qui est multipliée par 3. La viscosité η = frac(τ|γ̇) reste constante pour un fluide newtonien.'),
+      F('La viscosité baisse toujours quand on cisaille plus vite', 'C’est le comportement d’un fluide rhéofluidifiant, pas celui du glycérol, qui est newtonien.'),
+    ] } },
   { id: 'rhc-ana-pseudo', domaine: DOM, titre: 'Gradient doublé pour un shampooing',
     enonce: 'Un shampooing est un fluide pseudoplastique, sans seuil d’écoulement. On double le gradient de vitesse, de 10 s⁻¹ à 20 s⁻¹.', q: 'Que peut-on prévoir pour τ et η ?', options: [
-      V('τ augmente, mais de moins du double ; η diminue', 'La courbe d’écoulement s’incurve vers le bas : τ augmente moins vite que γ̇, donc η = frac(τ|γ)̇ diminue.'),
+      V('τ augmente, mais de moins du double ; η diminue', 'La courbe d’écoulement s’incurve vers le bas : τ augmente moins vite que γ̇, donc η = frac(τ|γ̇) diminue.'),
       F('τ est exactement doublée et η ne change pas', 'Ce serait le cas d’un fluide newtonien. Ici la viscosité dépend du gradient.'),
       F('τ est doublée et η est doublée aussi', 'Une viscosité qui augmente avec γ̇ est celle d’un rhéoépaississant, pas d’un pseudoplastique.'),
       F('τ diminue, car le shampooing devient plus fluide', 'C’est η qui diminue. La contrainte τ = η × γ̇ augmente quand même, car γ̇ augmente plus que η ne diminue.'),
-    ] },
-  { id: 'rhc-ana-seuil', domaine: DOM, titre: 'Un ketchup sous son seuil d’écoulement',
-    enonce: 'Un ketchup est un fluide plastique non idéal, de contrainte seuil τ₀ ≈ 15 Pa. Une cuillère de ketchup est posée sur une assiette inclinée : la contrainte due à son poids reste inférieure à τ₀.', q: 'Que fait le ketchup ?', options: [
-      V('Il ne s’écoule pas : sous le seuil, il se comporte en solide', 'Tant que la contrainte reste inférieure à τ₀, le produit ne s’écoule pas : il se comporte comme un solide.'),
-      F('Il s’écoule lentement : sa viscosité est très grande mais constante', 'Un fluide à seuil n’a pas de viscosité constante : sous le seuil, il ne coule pas du tout (en pratique).'),
-      F('Il s’écoule comme un fluide newtonien, mais plus lentement', 'Un newtonien n’a pas de seuil : il s’écoule dès que la contrainte n’est plus nulle.'),
-      F('Il s’écoule de plus en plus vite, car il est rhéofluidifiant', 'Le caractère rhéofluidifiant joue quand le produit s’écoule déjà. Sous le seuil, rien ne coule.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La courbe d’écoulement s’incurve vers l’axe de γ̇ : sa pente, c’est-à-dire η, diminue quand γ̇ augmente', 'Pour un fluide pseudoplastique, τ augmente avec γ̇ mais moins vite que γ̇ : la viscosité n’est pas constante.'),
+      F('La contrainte est proportionnelle à γ̇ pour tout fluide : doubler γ̇ double τ', 'La proportionnalité de τ à γ̇ ne vaut que pour un fluide newtonien, dont la viscosité est constante.'),
+      F('Un fluide devenu plus fluide oppose moins de résistance : τ diminue', 'η diminue, mais γ̇ double : la contrainte τ = η × γ̇ augmente quand même, car γ̇ croît plus vite que η ne baisse.'),
+    ] } },
+  { id: 'rhc-ana-seuil', domaine: DOM, titre: 'Un ketchup sur une assiette qu’on incline',
+    enonce: 'Un ketchup est un fluide plastique non idéal, de contrainte seuil τ₀ ≈ 15 Pa. On incline peu à peu une assiette portant une cuillère de ketchup : la contrainte due à son poids passe de 5 Pa à 25 Pa.',
+    q: 'Que prévoir pour le ketchup ?', options: [
+      V('Il reste immobile tant que la contrainte est inférieure à 15 Pa, puis il s’écoule', 'Sous le seuil, le produit se comporte en solide ; au-delà de τ₀, il s’écoule.'),
+      F('Il s’écoule dès que l’assiette est inclinée, lentement au début : sa viscosité est très grande mais constante', 'Un fluide à seuil n’a pas de viscosité constante et ne s’écoule pas du tout sous τ₀ (en pratique).'),
+      F('Il s’écoule dès 5 Pa comme un fluide newtonien, mais lentement', 'Un newtonien n’a pas de seuil : le ketchup, lui, ne coule pas sous 15 Pa.'),
+      F('Il reste immobile jusqu’à 25 Pa, la contrainte maximale atteinte', 'Le seuil est de 15 Pa : au-delà de cette valeur, le ketchup s’écoule même si la contrainte continue d’augmenter.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Sous 15 Pa, la contrainte ne suffit pas à rompre la structure : le produit reste solide, puis il s’écoule au-delà', 'Un fluide à seuil ne s’écoule qu’une fois la contrainte seuil τ₀ dépassée.'),
+      F('Un liquide finit toujours par couler, même sous une contrainte très faible', 'C’est vrai d’un fluide sans seuil (newtonien, pseudoplastique). Un fluide à seuil ne s’écoule pas sous τ₀.'),
+      F('Plus un produit est visqueux, plus il coule lentement : il coule donc très lentement dès 5 Pa', 'La viscosité décrit l’écoulement une fois le seuil franchi. Sous le seuil, il n’y a aucun écoulement à décrire.'),
+    ] } },
   { id: 'rhc-ana-thixo', schema: { type: 'cisaillement' }, domaine: DOM, titre: 'Une contrainte plus faible à la descente',
     enonce: 'On mesure la contrainte de cisaillement d’une crème en montant γ̇ de 1 à 300 s⁻¹, puis en le redescendant de 300 à 1 s⁻¹. Pour chaque gradient, la contrainte à la descente est plus faible qu’à la montée.', q: 'Quel comportement est mis en évidence ?', options: [
       V('Thixotrope : la structure détruite se reforme lentement', 'Le cisaillement détruit la structure ; elle ne se reconstruit pas instantanément : la viscosité est plus faible au retour.'),
       F('Rhéoépaississant : le cisaillement épaissit la crème', 'Un rhéoépaississant aurait une viscosité qui augmente avec γ̇. Ici, c’est l’effet de l’histoire du produit qui est visible.'),
       F('Newtonien : la crème a toujours la même viscosité', 'Un newtonien aurait des courbes aller et retour superposées.'),
       F('Plastique idéal : la crème possède un seuil d’écoulement', 'Le seuil se lit à l’ordonnée à l’origine de la courbe. L’écart entre aller et retour traduit autre chose : l’effet du temps.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La structure détruite à l’aller ne se reforme que lentement : au retour, elle est moins reconstruite', 'La viscosité dépend de l’histoire du produit : c’est la signature d’un comportement thixotrope.'),
+      F('Une viscosité qui baisse quand γ̇ augmente prouve la thixotropie', 'Cette baisse décrit la rhéofluidification, qui existe sans écart entre l’aller et le retour. La thixotropie se lit dans l’écart entre les deux courbes.'),
+      F('La crème s’est échauffée pendant la mesure : moins visqueuse, elle donne moins de contrainte', 'Un léger échauffement est possible, mais l’effet thixotrope se reconnaît à l’influence du temps de repos, pas à la température.'),
+    ] } },
   { id: 'rhc-ana-droite-seuil', domaine: DOM, titre: 'Une droite qui coupe l’axe des τ',
     enonce: 'La courbe d’écoulement d’un produit est une droite qui coupe l’axe des τ en 20 Pa. Au-delà, la contrainte augmente proportionnellement à γ̇.', q: 'Quel comportement identifier ?', options: [
       V('Plastique idéal : seuil de 20 Pa, puis viscosité constante', 'Une droite qui ne passe pas par l’origine traduit un seuil (20 Pa), puis une viscosité constante : plastique idéal.'),
       F('Newtonien : toute droite d’écoulement est celle d’un newtonien', 'Un newtonien donne une droite passant par l’origine. Ici, la droite coupe l’axe à 20 Pa.'),
       F('Plastique non idéal : la courbe devrait s’incurver après le seuil', 'Après le seuil, la droite signifie une viscosité constante. Un plastique non idéal s’incurverait.'),
       F('Pseudoplastique : un seuil de 20 Pa ne change pas ce comportement', 'Un pseudoplastique n’a pas de seuil : sa courbe part de l’origine et s’incurve.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La droite ne passe pas par l’origine : un seuil de 20 Pa précède un écoulement à viscosité constante', 'L’ordonnée à l’origine donne le seuil ; la pente, constante, donne la viscosité : c’est un plastique idéal.'),
+      F('Toute courbe d’écoulement rectiligne est celle d’un fluide newtonien', 'Un newtonien donne une droite passant par l’origine. Une droite qui coupe l’axe des τ traduit un seuil.'),
+      F('Un seuil entraîne toujours une courbe qui s’incurve ensuite', 'Après le seuil, la courbe peut rester rectiligne (plastique idéal) ou s’incurver (plastique non idéal) : ici, elle reste droite.'),
+    ] } },
   { id: 'rhc-ana-palier', domaine: DOM, titre: 'Contrainte aux très bas gradients',
     enonce: 'Un rhéomètre mesure la contrainte d’une crème en diminuant le gradient de vitesse jusqu’à 0,001 s⁻¹. La contrainte baisse, puis reste sur un palier à 12 Pa sans descendre plus bas.', q: 'Que peut-on conclure ?', options: [
       V('La crème a un seuil d’écoulement d’environ 12 Pa', 'Un palier de contrainte non nul aux très bas gradients est la signature d’un seuil : ici τ₀ ≈ 12 Pa.'),
       F('La crème est newtonienne, de viscosité 12 Pa·s', 'Un newtonien aurait une contrainte proportionnelle à γ̇, qui tend vers 0 avec lui.'),
       F('La mesure est fausse, car τ devrait tendre vers 0', 'C’est vrai seulement sans seuil. Un fluide à seuil garde une contrainte non nulle.'),
       F('La crème est thixotrope, car la contrainte ne baisse plus', 'La thixotropie concerne l’effet du temps (aller-retour), pas un palier de contrainte.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Un palier de contrainte non nul aux très bas gradients traduit une contrainte seuil', 'Tant que τ reste sous le seuil, le produit ne s’écoule pas : la contrainte mesurée ne descend pas plus bas.'),
+      F('Pour tout fluide, τ tend vers 0 avec γ̇ : un palier est forcément une dérive de l’appareil', 'C’est vrai pour un fluide sans seuil. Un palier non nul n’est pas forcément une dérive : il est la signature d’un seuil, à confirmer par une mesure répétée.'),
+      F('Le palier de 12 Pa donne la viscosité du produit au repos : 12 Pa·s', 'Une contrainte (en Pa) n’est pas une viscosité (en Pa·s) : η = frac(τ|γ̇) varie fortement quand γ̇ tend vers 0.'),
+    ] } },
 ];
 
 // ───────────── VAL : plausible ? ─────────────
 export const RHC_VAL = [
-  P({ id: 'rhc-val-conversion', domaine: DOM, niveau: 1, titre: 'Viscosité d’une huile : unité', plausible: false,
-    enonce: 'Un viscosimètre indique une contrainte de cisaillement τ = 25 Pa pour un gradient γ̇ = 2,0 s⁻¹. Un élève calcule la viscosité de l’huile et trouve η = 12 500 Pa·s.',
-    reperes: [['Définition', 'η = frac(τ|γ)̇'], ['Eau', 'environ 1 mPa·s'], ['Huile alimentaire', 'quelques dizaines de mPa·s'], ['Miel', 'environ 10 Pa·s']],
+  P({ id: 'rhc-val-conversion', domaine: DOM, niveau: 1, titre: 'Viscosité d’une huile silicone : unité', plausible: false,
+    enonce: 'Un viscosimètre indique une contrainte de cisaillement τ = 25 Pa pour un gradient γ̇ = 2,0 s⁻¹ sur une huile silicone épaisse. Un élève calcule la viscosité de l’huile et trouve η = 12 500 Pa·s.',
+    reperes: [['Eau', 'environ 1 mPa·s'], ['Glycérol', 'environ 1,4 Pa·s'], ['Miel', 'environ 10 Pa·s']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la viscosité de cette huile ?', aide: 'Rapportez 25 Pa à 2 s⁻¹, sans calculatrice : le résultat est en pascal-seconde.', conclusion: 'Le résultat annoncé (12 500 Pa·s) est mille fois plus grand que l’ordre de grandeur attendu (10 Pa·s) : il n’est pas plausible.', options: [
+      F('de l’ordre de 10⁴ Pa·s', 'Ce serait mille fois plus épais que du miel : le produit ne coulerait pratiquement plus.'),
+      V('de l’ordre de 10 Pa·s', '25 Pa pour 2 s⁻¹ font environ 12 Pa·s : une huile silicone très visqueuse, comparable à du miel.'),
+      F('de l’ordre de 10⁻² Pa·s', 'Ce serait la viscosité d’une huile alimentaire : bien plus fluide que ce que donnent 25 Pa à seulement 2 s⁻¹.'),
+    ] },
     ver: 'η = frac(25|2,0) = 12,5 Pa·s, soit 12 500 mPa·s. L’élève a écrit le bon nombre avec la mauvaise unité : 12 500 Pa·s serait mille fois plus visqueux que le miel.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -74,31 +110,46 @@ export const RHC_VAL = [
     ] }),
   P({ id: 'rhc-val-newtonienne', domaine: DOM, niveau: 2, titre: 'Peinture A : newtonienne ?', plausible: false,
     enonce: 'Pour la peinture A, on mesure η = 18 290 mPa·s à γ̇ = 1 s⁻¹ et η = 874 mPa·s à γ̇ = 300 s⁻¹. Un élève conclut : « La peinture est newtonienne, car sa viscosité reste de l’ordre de plusieurs centaines de mPa·s ».',
-    reperes: [['Fluide newtonien', 'la viscosité ne dépend pas du gradient de vitesse γ̇']],
-    ver: 'La viscosité est divisée par 18 290 / 874 ≈ 21 entre 1 et 300 s⁻¹ : elle n’est pas constante. La peinture est rhéofluidifiante (pseudoplastique), pas newtonienne.',
+    reperes: [['Eau', '1 mPa·s à tous les gradients'], ['Glycérol', 'environ 1 400 mPa·s à tous les gradients']],
+    estimation: { q: 'De quel facteur la viscosité de la peinture change-t-elle quand γ̇ passe de 1 à 300 s⁻¹ ?', aide: 'Comparez 18 290 et 874 en ordre de grandeur : combien de fois l’un contient-il l’autre ?', conclusion: 'Un facteur voisin de 20 n’est pas compatible avec une viscosité constante : l’affirmation « newtonienne » n’est pas plausible.', options: [
+      F('elle est à peu près inchangée', 'Entre 18 290 et 874 mPa·s, la viscosité n’est pas du tout constante.'),
+      V('elle est divisée par environ 20', 'frac(18 290|874) ≈ 21 : la viscosité chute d’un facteur proche de 20.'),
+      F('elle est multipliée par environ 20', 'Le sens est inversé : la viscosité diminue quand γ̇ augmente.'),
+    ] },
+    ver: 'La viscosité est divisée par frac(18 290|874) ≈ 21 entre 1 et 300 s⁻¹ : elle n’est pas constante. La peinture est rhéofluidifiante (pseudoplastique), pas newtonienne.',
     q2: 'Quelle est l’erreur de raisonnement ?',
     options: [
-      V('Une viscosité newtonienne est constante, or elle est divisée par 21', 'Le critère du newtonien est la constance de η quand γ̇ varie, pas son ordre de grandeur.'),
+      V('Il juge sur l’ordre de grandeur de η, pas sur sa constance quand γ̇ varie', 'Une viscosité newtonienne est constante : ici elle est divisée par 21.'),
       F('Il a confondu viscosité et contrainte de cisaillement dans ses calculs', 'Les valeurs données sont bien des viscosités, en mPa·s.'),
       F('Il n’a pas converti les mPa·s en Pa·s avant de comparer les valeurs', 'La conversion d’unité ne change pas le rapport des deux viscosités, qui reste proche de 21.'),
     ] }),
   P({ id: 'rhc-val-thixo-ok', domaine: DOM, niveau: 2, titre: 'Peinture A : perte de viscosité', plausible: true,
     enonce: 'Pour la peinture A, à γ̇ = 1 s⁻¹, la viscosité vaut 18 290 mPa·s à la montée et 15 110 mPa·s à la descente. Un élève calcule une perte de 17 % et conclut que la peinture est thixotrope, mais faiblement.',
-    reperes: [['Perte relative', 'frac(η montée − η descente|η) montée'], ['Thixotrope', 'courbe retour sous la courbe aller'], ['Ordre de grandeur', 'perte inférieure à 30 % : thixotropie modérée']],
-    ver: 'frac(18 290 − 15 110|18) 290 ≈ 0,174, soit 17 % : le calcul est correct. La viscosité est plus faible au retour, donc la peinture est bien thixotrope, avec une perte modérée.',
+    reperes: [['Fluide non thixotrope', 'courbes aller et retour confondues'], ['Peinture très thixotrope', 'plusieurs dizaines de pour cent de perte']],
+    estimation: { q: 'La viscosité baisse d’environ 3 000 mPa·s sur 18 000. Quel ordre de grandeur attend-on pour la perte relative ?', aide: 'Quelle fraction de 18 000 représentent 3 000 ?', conclusion: 'Le résultat annoncé (17 %) correspond à l’ordre de grandeur attendu : il est plausible.', options: [
+      F('de l’ordre de 80 %', '80 % de perte laisserait moins de 4 000 mPa·s au retour : on est loin de 15 110.'),
+      V('de l’ordre de 15 à 20 %', '3 000 sur 18 000 font un sixième, soit environ 17 %.'),
+      F('de l’ordre de 1 %', '1 % de perte ne ferait baisser la viscosité que d’environ 180 mPa·s.'),
+    ] },
+    ver: 'frac(18 290 − 15 110|18 290) ≈ 0,174, soit 17 % : le calcul est correct. La viscosité est plus faible au retour, donc la peinture est bien thixotrope, avec une perte modérée.',
     q2: 'Quel raisonnement est correct ?',
     options: [
-      V('Cohérent : frac(18 290 − 15 110|18) 290 ≈ 17 %, descente sous la montée', 'La perte relative se calcule par rapport à la valeur de départ ; une descente plus basse que la montée signifie thixotrope.'),
-      F('Pas cohérent : la perte vaut 15 110 / 18 290 ≈ 83 % de la valeur de départ', 'Ce rapport est la part de viscosité conservée. La perte est le complément : 100 % − 83 % ≈ 17 %.'),
+      V('Cohérent : frac(18 290 − 15 110|18 290) ≈ 17 %, descente sous la montée', 'La perte relative se calcule par rapport à la valeur de départ ; une descente plus basse que la montée signifie thixotrope.'),
+      F('Pas cohérent : la perte vaut frac(15 110|18 290) ≈ 83 % de la valeur de départ', 'Ce rapport est la part de viscosité conservée. La perte est le complément : 100 % − 83 % ≈ 17 %.'),
       F('Pas cohérent : une perte non nulle prouve que la peinture est newtonienne', 'Un newtonien aurait des courbes aller et retour superposées, donc aucune perte.'),
     ] }),
   P({ id: 'rhc-val-seuil-extrapole', domaine: DOM, niveau: 2, titre: 'Un seuil lu au viscosimètre', plausible: false,
     enonce: 'Un technicien mesure une peinture au viscosimètre entre 1 et 300 s⁻¹ et ajuste un modèle : il annonce « seuil d’écoulement = 13,5 Pa, mesuré avec précision ». Avec le même ajustement, un autre technicien trouve 10 Pa ou 15 Pa, avec presque la même qualité d’ajustement.',
-    reperes: [['Plage du viscosimètre', 'γ̇ ≥ 1 s⁻¹'], ['Seuil', 'palier de τ quand γ̇ → 0'], ['Rhéomètre', 'peut descendre à 0,001 s⁻¹']],
+    reperes: [['Seuil', 'palier de τ aux très bas gradients'], ['Rhéomètre', 'peut descendre à 0,001 s⁻¹']],
+    estimation: { q: 'Le palier de contrainte se lit vers 10⁻³ s⁻¹. De quel facteur le plus bas gradient mesuré ici est-il éloigné de cette zone ?', aide: 'Comparez 1 s⁻¹ et 0,001 s⁻¹.', conclusion: 'La mesure s’arrête mille fois au-dessus des gradients où se lit le seuil : « mesuré avec précision » n’est pas plausible.', options: [
+      F('d’aucun facteur : 1 s⁻¹ est déjà un très bas gradient', '1 s⁻¹ est mille fois plus grand que 10⁻³ s⁻¹ : le palier n’est pas atteint.'),
+      V('d’un facteur d’environ 1 000, soit trois décades', '1 s⁻¹ contre 10⁻³ s⁻¹ : le seuil est extrapolé sur trois décades, d’où des valeurs différentes selon l’ajustement.'),
+      F('d’un facteur d’environ 10', 'Un facteur 10 mènerait à 0,1 s⁻¹, encore loin de 10⁻³ s⁻¹.'),
+    ] },
     ver: 'Sans mesure sous 1 s⁻¹, le seuil est seulement extrapolé : plusieurs valeurs ajustent aussi bien les données. Pour le mesurer, il faut descendre aux très bas gradients et lire le palier de contrainte.',
-    q2: 'Pourquoi l’annonce « mesuré avec précision » n’est-elle pas plausible ?',
+    q2: 'Quelle est l’erreur du technicien ?',
     options: [
-      V('Il est extrapolé : aucune mesure sous 1 s⁻¹', 'Le seuil se lit aux très bas gradients ; ici il est déduit d’un ajustement.'),
+      V('Son seuil est extrapolé : aucune mesure sous 1 s⁻¹', 'Le seuil se lit aux très bas gradients ; ici il est déduit d’un ajustement.'),
       F('Un seuil ne peut jamais être mesuré, même avec un rhéomètre', 'Un rhéomètre le lit sur un palier de contrainte aux très bas gradients.'),
       F('Un modèle ne peut pas décrire une peinture', 'Le modèle peut décrire la courbe ; le problème est le domaine de gradients.'),
     ] }),
@@ -107,7 +158,7 @@ export const RHC_VAL = [
 // ───────────── S'APP : repérer les données utiles ─────────────
 const T = (id) => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff, quoi, use: { val, u } });
-const epure = (f) => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some((t) => t && t.t === k))) }; };
+const epure = (f) => (p, q) => { const b = f(p, q); const dans = ([k]) => b.texte.some((t) => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(dans)), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(dans)) }; };
 
 export const RHC_SAPP = [
   {
@@ -125,9 +176,9 @@ export const RHC_SAPP = [
       const debut = ['Un viscosimètre rotatif fait tourner un mobile à la vitesse ', T('N'), '. Pour ce mobile, γ̇ = ', T('k'), ' × N, avec N en tr/min. Le capteur indique un couple ', T('C'), ', ce qui correspond à une contrainte ', T('tau'), ' ; l’échantillon est à ', T('T'), '. '];
       if (q === 0) {
         return { tokens, derivees: [], texte: [...debut, 'Le gradient de vitesse imposé est ', T('g'), '. Quelle est la viscosité dynamique de l’échantillon ?'], utiles: ['tau', 'g'],
-          raisons: { N: 'La vitesse de rotation fixe le gradient, mais le gradient est déjà donné : on n’a pas besoin de N pour calculer η.', C: 'Le couple a déjà été converti en contrainte τ : on utilise τ, pas le couple.', T: 'La température ne figure pas dans la relation η = frac(τ|γ)̇.', k: 'Le coefficient sert à passer de N à γ̇ ; ici γ̇ est donné.' },
+          raisons: { N: 'La vitesse de rotation fixe le gradient, mais le gradient est déjà donné : on n’a pas besoin de N pour calculer η.', C: 'Le couple a déjà été converti en contrainte τ : on utilise τ, pas le couple.', T: 'La température ne figure pas dans la relation η = frac(τ|γ̇).', k: 'Le coefficient sert à passer de N à γ̇ ; ici γ̇ est donné.' },
           cherche: { bonne: 'La viscosité dynamique de l’échantillon', faux: ['La contrainte de cisaillement qui correspond au couple', 'La vitesse de rotation à imposer', 'La viscosité cinématique de l’échantillon'] },
-          manque: null, solution: { txt: 'La viscosité est la contrainte divisée par le gradient : η = frac(τ|γ)̇', val: (p.tau / p.g) * 1000, u: 'mPa·s' } };
+          manque: null, solution: { txt: 'La viscosité est la contrainte divisée par le gradient : η = frac(τ|γ̇)', val: (p.tau / p.g) * 1000, u: 'mPa·s' } };
       }
       return { tokens, derivees: [], texte: [...debut, 'Quel gradient de vitesse le moteur impose-t-il à l’échantillon ?'], utiles: ['N', 'k'],
         raisons: { tau: 'La contrainte donne accès à la viscosité, pas au gradient imposé par le moteur.', C: 'Le couple mesuré dépend de l’échantillon ; le gradient est fixé par le moteur.', T: 'La température ne fixe pas le gradient imposé.' },
