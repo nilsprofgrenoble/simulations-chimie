@@ -7745,41 +7745,66 @@ export const PREVOIR = [
       F('l’éthanol est inflammable, il demande donc plus d’énergie', 'Être inflammable n’a aucun lien avec l’énergie de vaporisation : celle-ci est donnée par L.'),
     ] } },
   // ───────────────────────────── Image réelle et grandissement avec une lentille convergente (2GT, sim 199)
-  { id: 'img2gt-ana-rayon-parallele', domaine: 'Image par une lentille (2GT)', titre: 'Le rayon parallèle à l’axe',
-    enonce: 'Un rayon lumineux issu du sommet B d’un objet arrive sur une lentille convergente parallèlement à l’axe optique. La distance focale de la lentille est f′ = 5\u00a0cm.', q: 'Après la lentille, ce rayon…', options: [
-      V('passe par le foyer image F′, à 5\u00a0cm de la lentille', 'Un rayon parallèle à l’axe ressort en passant par le foyer image F′ : c’est la définition du foyer image, à f′ = 5\u00a0cm du centre O.'),
-      F('continue parallèlement à l’axe, sans être dévié par la lentille', 'Une lentille convergente dévie les rayons : seul le rayon qui passe par le centre O n’est pas dévié.'),
-      F('passe par le foyer objet F, du côté de l’objet', 'Le rayon ressort de l’autre côté de la lentille : il ne peut pas passer par F, qui est du côté de l’objet.'),
-      F('passe par le centre O de la lentille', 'Le rayon est déjà passé de l’autre côté de la lentille, en un point à la hauteur de B. Il ne revient pas vers O.'),
-    ] },
+  { id: 'img2gt-ana-rayon-parallele', domaine: 'Image par une lentille (2GT)', titre: 'Deux rayons parallèles à l’axe',
+    enonce: 'Deux rayons issus du même point d’un objet très éloigné arrivent sur une lentille convergente parallèlement à l’axe optique : l’un à 1 cm au-dessus de l’axe, l’autre à 2 cm au-dessus. La distance focale de la lentille est f′ = 5 cm.', q: 'Après la lentille, où ces deux rayons se rejoignent-ils ?', options: [
+      V('au foyer image F′, à 5 cm de la lentille', 'Tout rayon parallèle à l’axe ressort en passant par le foyer image F′ : les deux rayons s’y croisent.'),
+      F('le rayon le plus haut ressort parallèle à l’axe et ne rencontre pas l’autre', 'On croit qu’un rayon plus éloigné de l’axe n’est pas dévié : une lentille convergente dévie tous les rayons qui ne passent pas par son centre.'),
+      F('au centre optique O de la lentille', 'On confond avec le rayon qui passe par O : les rayons de l’énoncé sont après la lentille, du côté du foyer image.'),
+      F('à 10 cm de la lentille, car le deuxième rayon est deux fois plus haut', 'On suppose que le point de croisement dépend de la hauteur du rayon : ce n’est pas le cas.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un rayon parallèle à l’axe ressort par F′, quelle que soit sa hauteur', 'C’est la propriété du foyer image : tous les rayons parallèles à l’axe y convergent.'),
+      F('un rayon parallèle à l’axe n’est jamais dévié par une lentille', 'On confond avec le rayon qui passe par le centre O : celui-là seul n’est pas dévié.'),
+      F('plus un rayon est haut, plus il est dévié et plus il se croise loin', 'On imagine un point de croisement qui s’éloigne avec la hauteur : la lentille dévie plus fort les rayons plus hauts, de façon à les ramener au même point.'),
+    ] } },
   { id: 'img2gt-ana-rayon-centre', domaine: 'Image par une lentille (2GT)', titre: 'Le rayon qui passe par le centre',
-    enonce: 'Un rayon lumineux issu du sommet B d’un objet passe exactement par le centre optique O d’une lentille mince convergente.', q: 'Que fait ce rayon ?', options: [
-      V('il traverse la lentille sans être dévié', 'Au centre, la lentille est très mince : le rayon n’est pas dévié, il continue en ligne droite.'),
-      F('il est dévié et ressort en passant par F′', 'Seul le rayon parallèle à l’axe ressort par F′. Le rayon qui passe par O n’est pas dévié.'),
-      F('il ressort parallèlement à l’axe optique', 'Le rayon qui ressort parallèle à l’axe est celui qui passe par le foyer objet F, pas celui qui passe par O.'),
-      F('il est dévié vers le haut, loin de l’axe', 'Aucun des trois rayons particuliers ne s’éloigne de l’axe de cette façon : celui qui passe par O continue tout droit.'),
-    ] },
+    enonce: 'Un rayon issu du sommet B d’un objet passe exactement par le centre optique O d’une lentille mince convergente. On remplace ensuite la lentille par une autre, plus convergente (distance focale deux fois plus courte), en gardant le même centre O.', q: 'Que fait le rayon qui passe par O avec la nouvelle lentille ?', options: [
+      V('il traverse encore la lentille sans être dévié', 'Au centre, la lentille est très mince : le rayon continue en ligne droite, quelle que soit la distance focale.'),
+      F('il est maintenant plus dévié, car la lentille est plus convergente', 'On pense que la déviation dépend de la distance focale pour tous les rayons : ce n’est pas vrai au centre.'),
+      F('il est dévié et ressort en passant par le foyer image de la nouvelle lentille', 'On confond avec le rayon parallèle à l’axe : le rayon qui passe par O n’est pas celui-là.'),
+      F('il ressort parallèlement à l’axe optique', 'On confond avec le rayon qui passe par le foyer objet.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('au centre, la lentille se comporte comme une vitre très mince : pas de déviation', 'Au centre optique, les deux faces sont presque parallèles : le rayon n’est pas dévié.'),
+      F('plus la distance focale est courte, plus tous les rayons sont déviés, même celui du centre', 'La distance focale modifie la déviation des rayons éloignés du centre, pas celle du rayon central.'),
+      F('un rayon qui passe par un point d’une lentille est toujours dévié vers le foyer', 'Seul un rayon parallèle à l’axe est dévié vers le foyer image.'),
+    ] } },
   { id: 'img2gt-ana-ecran', domaine: 'Image par une lentille (2GT)', titre: 'Rapprocher l’écran de la lentille',
-    enonce: 'Avec une lentille convergente, une bougie donne sur un écran une image nette. On rapproche ensuite l’écran de la lentille de 2\u00a0cm, sans toucher à la bougie ni à la lentille.', q: 'Que voit-on sur l’écran ?', options: [
+    enonce: 'Avec une lentille convergente, une bougie donne sur un écran une image nette. On rapproche ensuite l’écran de la lentille de 2 cm, sans toucher à la bougie ni à la lentille.', q: 'Que voit-on sur l’écran ?', options: [
       V('une image floue, car les rayons ne se croisent plus sur l’écran', 'L’image réelle ne se forme qu’à l’endroit où les rayons se croisent. Ailleurs, la lumière est étalée : l’image est floue.'),
-      F('la même image nette, car la lentille n’a pas bougé', 'La lentille fixe l’endroit où se croisent les rayons, mais l’écran doit être placé exactement là pour que l’image soit nette.'),
-      F('l’image disparaît complètement, car il n’y a plus de lumière sur l’écran', 'La lumière arrive toujours sur l’écran, mais elle forme une tache floue et non une image nette.'),
-      F('une image nette, mais plus petite que la bougie', 'L’image reste de la même taille là où elle se forme : en déplaçant l’écran, on la rend seulement floue.'),
-    ] },
+      F('la même image nette, car la lentille n’a pas bougé', 'On pense que seule la lentille fixe la netteté : la position de l’écran compte aussi.'),
+      F('l’image disparaît complètement, car il n’y a plus de lumière sur l’écran', 'La lumière arrive toujours sur l’écran : on confond « floue » et « absente ».'),
+      F('une image nette, mais plus petite que la bougie', 'On mélange la taille de l’image et sa netteté : déplacer l’écran ne change pas la taille de l’image formée.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’image se forme à un endroit précis, là où les rayons se croisent', 'Hors de cet endroit, la lumière d’un point de l’objet forme une tache : l’image est floue.'),
+      F('l’image se forme partout où l’on place l’écran', 'On imagine que l’écran « fabrique » l’image : il ne fait que la recevoir.'),
+      F('une image réelle est nette tant que l’écran reçoit de la lumière', 'Recevoir de la lumière ne suffit pas : il faut que les rayons d’un même point se rejoignent sur l’écran.'),
+    ] } },
   { id: 'img2gt-ana-rapproche', domaine: 'Image par une lentille (2GT)', titre: 'Rapprocher l’objet de la lentille',
-    enonce: 'Avec une lentille de distance focale 4\u00a0cm, un objet est placé à 20\u00a0cm de la lentille. On le rapproche à 12\u00a0cm de la lentille, et on déplace l’écran pour retrouver une image nette.', q: 'Par rapport à la première image, la nouvelle image est…', options: [
-      V('un peu plus loin de la lentille et plus grande', 'Quand l’objet se rapproche de la lentille, l’image s’éloigne d’elle et grandit (ici de 5\u00a0cm à 6\u00a0cm de la lentille ; de 0,50\u00a0cm à 1,0\u00a0cm de haut pour un objet de 2,0\u00a0cm).'),
-      F('plus près de la lentille et plus grande', 'Le sens de variation est mélangé : c’est quand l’objet se rapproche que l’image s’éloigne, elle ne se rapproche pas en même temps.'),
-      F('un peu plus loin de la lentille et un peu plus petite', 'Quand l’objet se rapproche, l’image grandit : plus petite serait le cas d’un objet qui s’éloigne.'),
-      F('au même endroit et de la même taille', 'Changer la position de l’objet change la position et la taille de l’image : les rayons n’arrivent plus sous les mêmes angles.'),
-    ] },
+    enonce: 'Avec une lentille de distance focale 4 cm, un objet est placé à 20 cm de la lentille. On le rapproche à 12 cm de la lentille, et on déplace l’écran pour retrouver une image nette.', q: 'Par rapport à la première image, la nouvelle image est…', options: [
+      V('un peu plus loin de la lentille et plus grande', 'Quand l’objet se rapproche de la lentille, l’image s’éloigne d’elle et grandit (ici de 5 cm à 6 cm de la lentille ; de 0,50 cm à 1,0 cm de haut pour un objet de 2,0 cm).'),
+      F('plus près de la lentille et plus grande', 'On pense que l’image suit l’objet : les deux ne se déplacent pas dans le même sens.'),
+      F('un peu plus loin de la lentille et un peu plus petite', 'On pense qu’une image qui s’éloigne rapetisse, comme un objet qui s’éloigne de l’œil : ici, c’est le contraire.'),
+      F('au même endroit et de la même taille', 'On suppose que la position de l’objet n’a pas d’effet sur l’image.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('plus l’objet est près, plus les rayons qui en partent sont écartés et plus il faut de distance pour les rapprocher', 'Des rayons plus écartés à l’entrée de la lentille se rejoignent plus loin : l’image s’éloigne et grandit.'),
+      F('l’image et l’objet se rapprochent toujours ensemble de la lentille', 'On imagine une image « attirée » par l’objet : ce n’est pas ainsi que se déplacent les images.'),
+      F('la position de l’image est fixée par la lentille seule, pas par l’objet', 'La position de l’image dépend aussi de celle de l’objet.'),
+    ] } },
   { id: 'img2gt-ana-grandissement', domaine: 'Image par une lentille (2GT)', titre: 'Une image deux fois plus loin que l’objet',
-    enonce: 'Un objet est à 12\u00a0cm d’une lentille convergente. Son image se forme sur un écran placé à 24\u00a0cm de la lentille.', q: 'Comparée à l’objet, l’image est…', options: [
+    enonce: 'Un objet est à 12 cm d’une lentille convergente. On cherche l’écran et on le trouve à 24 cm de la lentille, deux fois plus loin que l’objet.', q: 'Comparée à l’objet, l’image est…', options: [
       V('deux fois plus grande et renversée', 'Le grandissement est frac(OA′|OA) = frac(24|12) = 2 : l’image est deux fois plus grande. C’est une image réelle sur un écran, donc renversée.'),
-      F('deux fois plus petite et renversée', 'C’est l’inverse : OA′ est plus grand que OA, donc le grandissement frac(OA′|OA) est plus grand que 1 et l’image est plus grande.'),
-      F('deux fois plus grande et droite', 'La taille est bonne, mais une image réelle, qu’on reçoit sur un écran, est renversée.'),
-      F('de la même taille que l’objet et renversée', 'L’image n’a la même taille que l’objet que si OA′ est égal à OA, ce qui n’est pas le cas ici (24\u00a0cm et 12\u00a0cm).'),
-    ] },
+      F('deux fois plus petite et renversée', 'On pense qu’une image plus éloignée est plus petite, comme un objet qui s’éloigne : ici la lentille ne se comporte pas ainsi.'),
+      F('deux fois plus grande et droite', 'La taille est bien vue, mais le sens ne va pas : une image reçue sur un écran n’est pas du même sens que l’objet.'),
+      F('de la même taille que l’objet et renversée', 'On suppose l’image de même taille : cela demande des distances égales, ce qui n’est pas le cas ici (24 cm et 12 cm).'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’image est plus loin de la lentille que l’objet : elle est plus grande, dans le même rapport', 'Les rapports de tailles et de distances sont égaux (Thalès) : 24 est le double de 12, donc l’image est deux fois plus grande.'),
+      F('plus une image est loin de la lentille, plus elle est petite', 'On transpose ce qui se passe avec un objet qui s’éloigne de l’œil : ici, c’est la comparaison des distances à la lentille qui compte.'),
+      F('une image réelle a toujours la même taille que l’objet', 'La taille de l’image dépend des positions : il n’y a pas de taille imposée.'),
+    ] } },
   // ───────────────────────────── Tests chimiques (2GT, sim 198) : eau pure ou eau présente, flamme éteinte, nombre de tests, mélange, vérifier de l’eau, diazote par élimination
   { id: 'test2gt-ana-ethanol', domaine: 'Tests chimiques (2GT)', titre: 'L’éthanol du commerce sur la poudre blanche',
     enonce: 'L’éthanol du commerce est un liquide incolore qui contient un peu d’eau, mélangée à l’éthanol. On en verse quelques gouttes sur de la poudre blanche de sulfate de cuivre anhydre.', q: 'Que prévoit-on pour la poudre ?', options: [

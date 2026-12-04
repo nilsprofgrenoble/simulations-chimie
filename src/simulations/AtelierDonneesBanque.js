@@ -4903,7 +4903,7 @@ export const ENONCES = [
     }),
   },
   {
-    id: 'img2gt-sapp-projecteur', domaine: 'Image par une lentille (2GT)', titre: 'Un projecteur de diapositives', noms: ['Hauteur de l’image sur l’écran', 'Grandissement du projecteur'],
+    id: 'img2gt-sapp-projecteur', schema: () => ({ type: 'projection' }), domaine: 'Image par une lentille (2GT)', titre: 'Un projecteur de diapositives', noms: ['Hauteur de l’image sur l’écran', 'Grandissement du projecteur'],
     gen: () => ({ AB: tire([24, 36]), OA: tire([51, 52, 55, 60, 75]), f: 50, V: tire([60, 80, 100]) }),
     build: epure((p, q) => {
       const OAp = Math.round(p.OA * p.f / (p.OA - p.f));                 // en mm : image nette d'une diapositive (valeur choisie, cohérente avec la lentille de 50 mm)
@@ -4920,7 +4920,7 @@ export const ENONCES = [
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'La diapositive mesure ', T('AB'), ' de haut. Quelle est la hauteur de l’image sur l’écran ?'], utiles: ['AB', 'OA', 'OAp'], raisons: { f: raisons.f, V: raisons.V },
         cherche: { bonne: 'La hauteur de l’image sur l’écran (en m)', faux: ['La luminosité de l’image (en lux)', 'La distance entre la lampe et l’écran (en m)', 'La durée de projection (en min)'] },
         manque: null, solution: { txt: 'A′B′ = frac(AB × OA′|OA), avec les distances dans la même unité (en m)', val: (p.AB / 1000) * OApm / (p.OA / 1000), u: 'm' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quel est le grandissement du projecteur (sans unité) ?'], utiles: ['OA', 'OAp'], raisons: { f: raisons.f, V: raisons.V, AB: raisons.AB },
+      return { tokens, derivees: [], texte: [...debut, 'Quel est le grandissement du projecteur (sans unité) ?'], utiles: ['OA', 'OAp'], raisons: { f: raisons.f, V: raisons.V },
         cherche: { bonne: 'Le grandissement du projecteur (sans unité)', faux: ['La hauteur de la diapositive (en mm)', 'La distance focale de la lentille (en mm)', 'La consommation électrique de la lampe (en kWh)'] },
         manque: null, solution: { txt: 'grandissement = frac(OA′|OA), avec les distances dans la même unité', val: OApm / (p.OA / 1000), u: '' } };
     }),
@@ -6066,4 +6066,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)']);

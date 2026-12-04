@@ -2016,7 +2016,7 @@ function genImage2GT() {
     aide: 'Grandissement = frac(A′B′|AB), donc AB = frac(A′B′|grandissement).',
     pieges: d5.pieges, expl: <>AB = <Frac haut={<>A′B′</>} bas={<>grandissement</>} /> = <Frac haut={<>{nb(d5.Ai, 2)}</>} bas={<>{nb(d5.g, 2)}</>} /> = <b>{avecU(d5.vrai, 'cm', 2)}</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * tol) * Math.abs(q.vrai)); });
-  return { intro: 'Image par une lentille convergente : trois rayons particuliers, hauteur de l’image, grandissement par les tailles et par les distances (Thalès), conversion des centimètres et des mètres.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Au laboratoire, on observe sur un écran l’image que donne une lentille convergente d’un objet éclairé, par exemple une bougie ou une diapositive. On trace les rayons particuliers, puis on mesure des tailles et des distances pour trouver la hauteur de l’image et le grandissement.', figure: <Visuel schema={{ type: 'projection' }} />, questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Trois rayons particuliers : parallèle à l’axe (il ressort par F′), par le centre O (il n’est pas dévié), par le foyer F (il ressort parallèle à l’axe).', 'Grandissement = frac(A′B′|AB) = frac(OA′|OA) (théorème de Thalès) : sans unité ; moins de 1, image plus petite ; plus de 1, image plus grande.', 'Les deux distances doivent être dans la même unité avant de diviser.'] };
 }
 // ───────────── Tests chimiques (2GT) : réactif et observation d’un test, lecture d’une observation, nombre de tests, durée des tests, deux espèces en même temps ─────────────
