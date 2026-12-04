@@ -5992,7 +5992,7 @@ function genExtracPasses() {
 function genStereoNombre() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const n = tire([3, 4]), N = 2 ** n, C = 2 ** (n - 1), Dd = N - 2;
-  const intro = `Une molécule possède ${n} carbones asymétriques, tous de substituants différents : il n’y a pas de composé méso, donc le nombre de stéréoisomères est maximal.`;
+  const intro = `Un laboratoire veut savoir combien de formes distinctes d’une molécule il doit séparer et caractériser. Elle possède ${n} carbones asymétriques, tous de substituants différents : il n’y a pas de composé méso, donc le nombre de stéréoisomères est maximal.`;
   const q1 = { id: 's0', type: 'num', q: <>Combien de stéréoisomères cette molécule possède-t-elle (2<sup>n</sup>, sans unité) ?</>, unite: '', vrai: N, tolRel: 0.02, csMin: 1,
     aide: 'Chaque carbone asymétrique a deux configurations, R ou S : on multiplie les possibilités.',
     pieges: [[2 * n, 'Il faut élever 2 à la puissance n, et non multiplier 2 par n.'], [n * n, 'C’est n au carré : le nombre de stéréoisomères est 2 puissance n.'], [2 ** (n - 1), 'C’est le nombre de couples d’énantiomères : il y a deux fois plus de stéréoisomères.']],
@@ -6019,7 +6019,7 @@ function tirageStereoRacemique() {
 }
 function genStereoRacemique() {
   const { m, N, k } = tirageStereoRacemique(), a = m / 2, D = k * a;
-  const intro = `Un médicament fictif contient une molécule chirale sous forme de mélange racémique : chaque comprimé a une masse de ${nbF(m, 0)} mg de ce mélange (parts égales des deux énantiomères). Seul l’énantiomère (R) est actif. Une boîte contient ${N} comprimés.`;
+  const intro = `Un laboratoire pharmaceutique commercialise un médicament fictif qui contient une molécule chirale sous forme de mélange racémique : chaque comprimé a une masse de ${nbF(m, 0)} mg de ce mélange (parts égales des deux énantiomères). Seul l’énantiomère (R) est actif. Une boîte contient ${N} comprimés.`;
   const q1 = { id: 'r0', type: 'num', q: <>Quelle masse de l’énantiomère actif (R) un comprimé contient-il (en mg, 2 chiffres significatifs) ?</>, unite: 'mg', vrai: a, tolRel: 0.05, csMin: 2,
     aide: 'Un mélange racémique contient 50 % de chaque énantiomère.',
     pieges: [[m, 'C’est la masse totale du comprimé : seule la moitié est l’énantiomère (R).'], [m / 4, 'Un racémique contient 50 % de chaque énantiomère, pas 25 %.'], [2 * m, 'La masse de (R) ne peut pas dépasser celle du comprimé : il faut en prendre la moitié.']],
@@ -8134,27 +8134,9 @@ function genChiraliteReperer() {
   const q2 = { id: 'cr1', type: 'qcm', q: <>La molécule <b>{S.f}</b> est-elle chirale (on admet qu’elle n’a ni axe, ni plan, ni centre de symétrie quand elle a un C*) ?</>, options: [chirale ? opts[0] : opts[1], chirale ? opts[1] : opts[0], 'on ne peut pas savoir sans connaître les numéros atomiques'], bonne: 0, aide: 'Une molécule est chirale si elle possède au moins un C* et aucun élément de symétrie.',
     expl: <>{chirale ? 'Elle a un C* et aucun élément de symétrie : elle est chirale.' : 'Elle n’a pas de C* : elle n’est pas chirale.'}</> };
   [q1].forEach(q => { q.pieges = q.pieges.filter(([v2]) => Math.abs(v2 - q.vrai) > 0.5); });
-  return { intro: 'Repérer un carbone asymétrique et décider si une molécule est chirale.', questions: [q1, q2],
+  return { intro: 'Un chimiste veut savoir si une molécule qu’il envisage de synthétiser existera sous deux formes images l’une de l’autre dans un miroir. Il commence par chercher ses carbones asymétriques.', questions: [q1, q2],
     retenir: ['Un carbone asymétrique (C*) est lié à 4 atomes ou groupes tous différents.', 'Une molécule est chirale si elle a au moins un C* et aucun axe, plan ou centre de symétrie.', 'Un CH₂ ou un CH₃ n’est jamais asymétrique.'] };
 }
-function genChiraliteCram() {
-  const [t, c, d] = tire([[2, 1, 1], [1, 2, 1], [1, 1, 2], [0, 2, 2]]);
-  const q1 = { id: 'cm0', type: 'num', q: <>Sur le dessin de Cram d’un carbone asymétrique, on compte <b>{t}</b> trait(s) plein(s), <b>{c}</b> coin(s) plein(s) et <b>{d}</b> groupe(s) en tirets. Combien de liaisons le carbone porte-t-il en tout ?</>, unite: '', vrai: t + c + d, tolRel: 0.05, csMin: 1,
-    aide: 'Additionnez les traits pleins, les coins pleins et les tirets.',
-    pieges: [[c + d, 'Vous avez oublié les traits pleins, qui sont dans le plan de la feuille.']],
-    expl: <>{t} + {c} + {d} = <b>{t + c + d}</b> liaisons : un carbone en porte toujours 4.</> };
-  q1.pieges = q1.pieges.filter(([v2]) => Math.abs(v2 - q1.vrai) > 0.5);
-  const q2 = { id: 'cm1', type: 'num', q: <>Combien de liaisons de ce carbone sortent du plan de la feuille (coins pleins et tirets) ?</>, unite: '', vrai: c + d, tolRel: 0.05, csMin: 1,
-    aide: 'Les traits pleins sont dans le plan ; seuls les coins pleins (devant) et les tirets (derrière) en sortent.',
-    pieges: [[t, 'C’est le nombre de traits pleins, dans le plan de la feuille.'], [t + c + d, 'Vous avez compté les traits pleins : ils sont dans le plan.']],
-    expl: <>{c} coin(s) plein(s) + {d} tiret(s) = <b>{c + d}</b>.</> };
-  q2.pieges = q2.pieges.filter(([v2]) => Math.abs(v2 - q2.vrai) > 0.5);
-  const q3 = { id: 'cm2', type: 'qcm', q: <>Une molécule chirale et son image dans un miroir sont-elles superposables ?</>, options: ['non : ce sont deux molécules différentes, des énantiomères', 'oui : on peut les superposer en les tournant dans l’espace', 'oui, mais seulement si on échange deux groupes de la molécule'], bonne: 0, aide: 'Pensez à vos deux mains : l’une est l’image de l’autre dans un miroir, et on ne peut pas les superposer.',
-    expl: <>Une molécule chirale n’est pas superposable à son image dans un miroir : les deux sont des énantiomères.</> };
-  return { intro: 'Représentation de Cram : liaisons dans le plan, devant et derrière, et image dans un miroir.', questions: [q1, q2, q3],
-    retenir: ['Un carbone porte toujours 4 liaisons, y compris vers H.', 'Trait plein : dans le plan ; coin plein : devant ; tirets : derrière.', 'Une molécule chirale n’est pas superposable à son image dans un miroir.'] };
-}
-
 // ───────── Configuration absolue R/S (TSTL, PCM) ─────────
 function genChiralitePriorites() {
   const tous = [['F', 9], ['O', 8], ['N', 7], ['S', 16], ['Cl', 17], ['Br', 35]];
@@ -8175,7 +8157,7 @@ function genChiralitePriorites() {
     pieges: [[G[1] - 1, 'Il manque un O : une double liaison compte pour deux atomes.']],
     expl: <>Voisins du carbone de {G[0]} : {G[2]}. Total : <b>{G[1]}</b> atomes O.</> };
   [q1, q2, q3].forEach(tolOk);
-  return { intro: 'Règles de priorité de Cahn, Ingold et Prelog : numéros atomiques des atomes liés au carbone asymétrique et double liaison comptée deux fois.', questions: [q1, q2, q3],
+  return { intro: 'Pour attribuer la configuration R ou S d’un carbone asymétrique, un chimiste doit d’abord classer les groupes qui lui sont liés : il compare les numéros atomiques des atomes liés, en suivant les règles de Cahn, Ingold et Prelog.', questions: [q1, q2, q3],
     retenir: ['Plus le numéro atomique Z de l’atome lié au C* est grand, plus le groupe est prioritaire ; H est toujours le dernier.', 'En cas d’égalité, on compare les atomes voisins, du plus grand Z au plus petit.', 'Une double liaison compte deux fois : le carbone de COOH a pour voisins (O, O, O).'] };
 }
 function genChiraliteConfig() {
@@ -8195,7 +8177,7 @@ function genChiraliteConfig() {
   const q3 = { id: 'cc2', type: 'qcm', q: <>Un carbone asymétrique a la configuration <b>{conf}</b>. Que devient-elle si <b>{fac}</b> ?</>, options: [`${inv} : la lettre s’inverse`, `${conf} : la lettre ne change pas`, 'ni R ni S : il n’y a plus de configuration'], bonne: 0, aide: 'Échanger deux groupes, ou passer à l’image dans un miroir, inverse le sens de rotation de 1 → 2 → 3.',
     expl: <>Dans les deux cas le sens de 1 → 2 → 3 s’inverse : <b>{conf}</b> devient <b>{inv}</b>.</> };
   [q1].forEach(q => { q.pieges = q.pieges.filter(([v2]) => Math.abs(v2 - q.vrai) > 0.5); });
-  return { intro: 'Carbone asymétrique, image dans un miroir et échange de groupes.', questions: [q1, q2, q3],
+  return { intro: 'Un chimiste examine un carbone qui semble asymétrique. Il vérifie d’abord que ses quatre groupes sont bien différents, puis cherche ce que devient sa configuration quand on modifie la molécule.', questions: [q1, q2, q3],
     retenir: ['Un carbone asymétrique (C*) est lié à 4 atomes ou groupes tous différents.', 'L’image dans un miroir d’un C* de configuration R est S (et réciproquement).', 'Échanger deux groupes inverse la lettre R ou S.'] };
 }
 
@@ -8773,7 +8755,6 @@ export const FAMILLES = [
   { id: 'lunet-grossissement', groupe: 'Formules', titre: 'La lunette astronomique : grossissement et distance entre les lentilles (terminale STL)', gen: genLunetteGrossissement, domaine: 'Lunette astronomique' },
   { id: 'lunet-image', groupe: 'Formules', titre: 'La lunette astronomique : image intermédiaire et œil myope (terminale STL)', gen: genLunetteImage, domaine: 'Lunette astronomique' },
   { id: 'chir-reperer', groupe: 'Formules', titre: 'Repérer un carbone asymétrique et une molécule chirale (terminale STL)', gen: genChiraliteReperer, domaine: 'Chiralité et carbone asymétrique' },
-  { id: 'chir-cram-bilan', groupe: 'Formules', titre: 'Dessin de Cram et image dans un miroir (terminale STL)', gen: genChiraliteCram, domaine: 'Chiralité et carbone asymétrique' },
   { id: 'chir-priorites', groupe: 'Formules', titre: 'Règles de priorité CIP : numéro atomique et double liaison (terminale STL)', gen: genChiralitePriorites, domaine: 'Configuration absolue R/S' },
   { id: 'chir-configuration', groupe: 'Formules', titre: 'Carbone asymétrique, miroir et configuration R/S (terminale STL)', gen: genChiraliteConfig, domaine: 'Configuration absolue R/S' },
   { id: 'dissoc-alpha', groupe: 'Formules', titre: 'Acide faible : conservation de la matière et coefficient de dissociation (terminale STL)', gen: genDissocAlpha, domaine: 'Acide faible, coefficient de dissociation et Ka' },

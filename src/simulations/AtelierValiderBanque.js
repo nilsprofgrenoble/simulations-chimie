@@ -986,6 +986,11 @@ export const PLAUSIBLES = [
   P({ id: 'chir-val-pentane', domaine: 'Chiralité et carbone asymétrique', niveau: 1, titre: 'Un carbone asymétrique dans le 3-chloropentane ?', plausible: false,
     enonce: 'Un élève étudie le 3-chloropentane, CH₃CH₂–CHCl–CH₂CH₃. Il affirme : « le carbone lié à Cl porte Cl, H, un groupe éthyle et un autre groupe éthyle ; Cl est différent des autres, donc c’est un carbone asymétrique et la molécule est chirale. »',
     reperes: [['Carbone asymétrique (C*)', 'lié à 4 atomes ou groupes tous différents'], ['Molécule chirale', 'non superposable à son image dans un miroir ; un seul C* suffit (cas du programme)']],
+    estimation: { q: 'Combien de groupes différents entourent le carbone lié à Cl ?', aide: 'Écrivez les quatre groupes un par un, puis repérez ceux qui sont identiques.', conclusion: 'Il n’y a que 3 groupes différents, pas 4 : le carbone n’est pas asymétrique, l’affirmation de l’élève n’est pas plausible.', options: [
+      V('3 : Cl, H et un groupe éthyle présent deux fois', 'Deux des quatre groupes sont identiques : il n’y a que trois groupes différents.'),
+      F('4 : Cl, H, un éthyle et un autre éthyle', 'Les deux éthyles sont identiques : on ne peut pas les compter comme deux groupes différents.'),
+      F('2 : Cl d’un côté, les groupes carbonés de l’autre', 'H et Cl sont aussi différents des groupes éthyle : on en compte plus de deux.'),
+    ] },
     ver: 'Deux des quatre groupes (les deux éthyles) sont identiques : le carbone n’est pas asymétrique, la molécule n’est pas chirale.',
     q2: 'Quelle erreur explique son raisonnement ?',
     options: [
@@ -997,6 +1002,11 @@ export const PLAUSIBLES = [
     schema: { type: 'cram3d', mol: 'lactique', n4: 'devant', legende: 'Tournez la molécule : où est le groupe de priorité 4 ?' }, plausible: false,
     enonce: 'Sur un dessin de Cram d’un carbone asymétrique, le groupe de priorité 4 est en coin plein (devant). Un élève suit 1 → 2 → 3 sur le dessin : sens horaire. Il écrit : « configuration R ».',
     reperes: [['n°4 derrière', 'on lit le sens directement : horaire = R, antihoraire = S'], ['n°4 devant', 'on lit le sens, puis on inverse la lettre']],
+    estimation: { q: 'Le n°4 est devant : le sens horaire vu sur le dessin correspond à quelle configuration ?', aide: 'Le sens correct se lit en regardant la molécule depuis le côté opposé au groupe n°4.', conclusion: 'Avec le n°4 devant, le sens horaire vu correspond à S : la réponse « R » de l’élève n’est pas plausible.', options: [
+      V('S : on lit le sens opposé à celui du dessin', 'Vu depuis le côté opposé au n°4, le sens est inversé : horaire vu devient antihoraire, donc S.'),
+      F('R : le sens horaire donne toujours R', 'Cette lecture directe n’est valable que si le n°4 est derrière.'),
+      F('on ne peut pas conclure sans connaître les groupes', 'La position du n°4 suffit pour décider s’il faut inverser la lettre.'),
+    ] },
     ver: 'Le n°4 est devant : le sens lu (horaire) donnerait R s’il était derrière, il faut inverser : la configuration est S.',
     q2: 'Quelle erreur explique le mieux sa réponse ?',
     options: [
@@ -1006,7 +1016,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'chir-val-serine', domaine: 'Configuration absolue R/S', niveau: 2, titre: 'Classer les groupes de la sérine', plausible: true,
     enonce: 'Dans la sérine, HOCH₂–CH(NH₂)–COOH, un élève classe les groupes du carbone asymétrique : 1 = NH₂, 2 = COOH, 3 = CH₂OH, 4 = H. Il explique : « N (Z = 7) passe avant C (Z = 6) ; COOH et CH₂OH commencent par C ; les voisins sont (O, O, O) pour COOH et (O, H, H) pour CH₂OH ; H est dernier. »',
-    reperes: [['Numéros atomiques', 'H : 1 ; C : 6 ; N : 7 ; O : 8'], ['Règle', 'on compare d’abord l’atome lié au C*, puis les atomes voisins un par un ; une double liaison compte deux fois']],
+    reperes: [['Numéros atomiques', 'H : 1 ; C : 6 ; N : 7 ; O : 8']],
+    estimation: { q: 'Parmi N et C, quel atome lié au carbone asymétrique est prioritaire ?', aide: 'On compare les numéros atomiques : le plus grand l’emporte.', conclusion: 'Le classement annoncé commence bien par N (Z = 7), avant C (Z = 6) : il est plausible.', options: [
+      V('N, car son numéro atomique (7) est supérieur à celui de C (6)', 'Le plus grand Z a la priorité la plus élevée.'),
+      F('C, car le carbone est l’atome central de la molécule', 'La position dans la molécule n’intervient pas : seul le numéro atomique compte.'),
+      F('les deux sont à égalité, car ils sont voisins dans le tableau périodique', 'Deux atomes différents ont des numéros atomiques différents : pas d’égalité.'),
+    ] },
     ver: 'Le raisonnement est correct : N est prioritaire sur C ; entre COOH (O, O, O) et CH₂OH (O, H, H), le deuxième voisin O l’emporte sur H ; H est le moins prioritaire.',
     q2: 'Quel jugement est correct ?',
     options: [
@@ -1014,15 +1029,20 @@ export const PLAUSIBLES = [
       F('Pas cohérent : CH₂OH devrait passer avant COOH car il contient un groupe OH libre', 'Le groupe OH existe aussi dans COOH ; c’est la comparaison terme à terme des voisins qui décide.'),
       F('Pas cohérent : C a un numéro atomique plus petit que N, donc COOH devrait passer avant NH₂', 'Un Z plus petit signifie une priorité plus faible : N (7) passe avant C (6).'),
     ] }),
-  P({ id: 'chir-val-ethanol', domaine: 'Chiralité et carbone asymétrique', niveau: 1, titre: 'L’éthanol est-il chiral ?', plausible: false,
-    enonce: 'Un élève étudie l’éthanol, CH₃–CH₂–OH. Il affirme : « cette molécule contient trois sortes d’atomes (C, H et O), donc elle est chirale. »',
+  P({ id: 'chir-val-ethanol', domaine: 'Chiralité et carbone asymétrique', niveau: 1, titre: 'L’éthanol est-il chiral ?', plausible: true,
+    enonce: 'Un élève étudie l’éthanol, CH₃–CH₂–OH. Il écrit : « le carbone du CH₃ porte trois H identiques ; le carbone du CH₂ porte deux H identiques ; aucun carbone n’est lié à quatre groupes différents, donc la molécule n’est pas chirale. »',
     reperes: [['Carbone asymétrique (C*)', 'lié à 4 atomes ou groupes tous différents'], ['Molécule chirale', 'au moins un C* et aucun axe, plan ou centre de symétrie']],
-    ver: 'Aucun carbone de l’éthanol n’est lié à quatre groupes différents (CH₃ porte trois H, CH₂ porte deux H) : pas de C*, la molécule n’est pas chirale.',
-    q2: 'Quelle erreur explique son raisonnement ?',
+    estimation: { q: 'Un carbone qui porte deux atomes H peut-il être asymétrique ?', aide: 'Un C* doit être lié à quatre atomes ou groupes tous différents.', conclusion: 'Un carbone qui porte deux H identiques n’est pas asymétrique : le raisonnement de l’élève est plausible.', options: [
+      V('non : deux de ses quatre groupes sont identiques', 'Les quatre groupes doivent tous être différents.'),
+      F('oui : un atome H est toujours différent des autres groupes', 'Deux H sont identiques entre eux : c’est cette égalité qui empêche d’être asymétrique.'),
+      F('oui : le carbone est lié à un atome d’oxygène voisin', 'La présence d’un O dans la molécule ne suffit pas : on regarde les quatre groupes liés au carbone.'),
+    ] },
+    ver: 'Le raisonnement est correct : aucun carbone de l’éthanol n’est lié à quatre groupes différents, il n’y a pas de C* et la molécule n’est pas chirale.',
+    q2: 'Quel jugement est correct ?',
     options: [
-      V('il compte les sortes d’atomes, pas les groupes autour d’un carbone', 'La chiralité vient d’un carbone asymétrique, pas du nombre de sortes d’atomes de la molécule.'),
-      F('il a oublié que l’oxygène a un numéro atomique plus grand que le carbone', 'Les numéros atomiques servent à classer les groupes (règles CIP), pas à décider si une molécule est chirale.'),
-      F('il a oublié de dessiner l’image de la molécule dans un miroir', 'Dessiner l’image n’est pas nécessaire : la molécule n’ayant pas de C*, elle est superposable à son image.'),
+      V('Cohérent : pas de C*, donc la molécule est superposable à son image', 'Sans carbone asymétrique, la molécule de ce programme n’est pas chirale.'),
+      F('Pas cohérent : l’éthanol contient trois sortes d’atomes, donc il est chiral', 'Les sortes d’atomes ne décident pas de la chiralité : ce sont les groupes autour d’un carbone.'),
+      F('Pas cohérent : il faut aussi tracer l’image dans un miroir avant de conclure', 'Sans carbone asymétrique, le dessin de l’image n’est pas nécessaire pour conclure.'),
     ] }),
   P({ id: 'dissoc-val-alpha-impossible', domaine: 'Acide faible, coefficient de dissociation et Ka', niveau: 1, titre: 'Coefficient de dissociation d’un acide très dilué', plausible: false,
     enonce: 'Un élève étudie un acide faible AH à la concentration en soluté apporté C₀ = 1,0×10⁻⁴ mol/L. Il mesure pH = 3,40, en déduit [A⁻] = [H₃O⁺] = 4,0×10⁻⁴ mol/L, puis calcule α = [A⁻] divisé par C₀ = 4,0.',
@@ -1127,6 +1147,11 @@ export const PLAUSIBLES = [
   P({ id: 'stereo-val-meme-cote', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', niveau: 1, titre: 'Les deux méthyles du même côté : Z ou E ?', plausible: false,
     enonce: 'Un élève étudie le but-2-ène, CH₃–CH=CH–CH₃. Sur le dessin, les deux groupes CH₃ sont du même côté de la double liaison. Il affirme : « les deux groupes sont du même côté, donc la molécule est E. »',
     reperes: [['Groupe prioritaire', 'sur chaque carbone de C=C : CH₃ est prioritaire sur H'], ['Z', 'groupes de priorité 1 du même côté de C=C'], ['E', 'groupes de priorité 1 de côtés opposés']],
+    estimation: { q: 'Deux groupes prioritaires du même côté de C=C : quelle lettre leur associe-t-on ?', aide: 'Z vient de l’allemand zusammen, « ensemble ».', conclusion: 'Le même côté correspond à Z : l’affirmation « E » de l’élève n’est pas plausible.', options: [
+      V('Z : ils sont du même côté', 'Même côté : Z ; côtés opposés : E.'),
+      F('E : un même côté signifie que le groupe est « équivalent »', 'E correspond à des groupes prioritaires de côtés opposés.'),
+      F('ni Z ni E : il faut aussi connaître la température de fusion', 'La lettre Z ou E se lit sur le dessin, sans donnée thermique.'),
+    ] },
     ver: 'Sur chaque carbone, CH₃ est prioritaire sur H. Les deux groupes prioritaires sont du même côté : la configuration est Z, pas E.',
     q2: 'Quelle erreur explique son raisonnement ?',
     options: [
@@ -1137,6 +1162,11 @@ export const PLAUSIBLES = [
   P({ id: 'stereo-val-couple', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', niveau: 2, titre: 'Deux configurations (R,R) et (R,S)', plausible: false,
     enonce: 'Une molécule possède deux carbones asymétriques. Un élève compare le stéréoisomère de configuration (R,R) à celui de configuration (R,S) et affirme : « ce sont des énantiomères, car ils diffèrent par la configuration d’un carbone ».',
     reperes: [['Énantiomères', 'images l’un de l’autre dans un miroir : toutes les configurations sont inversées'], ['Diastéréoisomères', 'stéréoisomères non images l’un de l’autre dans un miroir']],
+    estimation: { q: 'Quelle configuration attend-on pour l’énantiomère d’un stéréoisomère (R,R) ?', aide: 'L’énantiomère est l’image dans un miroir : il faut regarder ce qui arrive à chaque carbone.', conclusion: 'L’énantiomère de (R,R) est (S,S) : (R,S) n’en est pas l’image, l’affirmation de l’élève n’est pas plausible.', options: [
+      V('(S,S) : les deux carbones sont inversés', 'Un miroir inverse la configuration de tous les carbones asymétriques.'),
+      F('(R,S) : un seul carbone est inversé', 'Inverser un seul carbone donne un diastéréoisomère.'),
+      F('(R,R) : l’image dans un miroir garde les mêmes lettres', 'Ce serait la même molécule : le miroir change les lettres.'),
+    ] },
     ver: 'L’énantiomère de (R,R) est (S,S), car il faut inverser les deux carbones. (R,S) n’est pas l’image de (R,R) : ce sont des diastéréoisomères.',
     q2: 'Quelle erreur explique son raisonnement ?',
     options: [
@@ -1148,6 +1178,11 @@ export const PLAUSIBLES = [
   P({ id: 'stereo-val-racemique', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', niveau: 1, titre: 'Masse d’un énantiomère dans un racémique', plausible: true,
     enonce: 'Un flacon contient 80 g d’un mélange racémique d’une molécule chirale. Un élève affirme : « ce flacon contient environ 40 g de chacun des deux énantiomères. »',
     reperes: [['Mélange racémique', 'mélange à parts égales des deux énantiomères'], ['Masse du flacon', '80 g'], ['Hypothèse', 'les deux énantiomères ont la même masse molaire']],
+    estimation: { q: 'Quelle proportion de chaque énantiomère un mélange racémique contient-il ?', aide: '« Racémique » signifie que les deux énantiomères sont présents à parts égales.', conclusion: 'Chaque énantiomère représente la moitié du mélange : 40 g sur 80 g est plausible.', options: [
+      V('50 % de chacun', 'Parts égales : la moitié pour chaque énantiomère.'),
+      F('100 % de chacun', 'Les deux proportions ne peuvent pas atteindre chacune la totalité du flacon.'),
+      F('25 % de chacun', 'Les deux proportions doivent faire 100 % ensemble : 25 % + 25 % = 50 % seulement.'),
+    ] },
     ver: 'Un mélange racémique contient 50 % de chaque énantiomère : 80 g × 0,50 = 40 g de chacun. Les deux énantiomères ont la même masse molaire, donc des masses égales correspondent à des quantités de matière égales. Le résultat est cohérent.',
     q2: 'Quel raisonnement permet de le vérifier rapidement ?',
     options: [

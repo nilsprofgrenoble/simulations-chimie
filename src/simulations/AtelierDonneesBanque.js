@@ -1044,14 +1044,15 @@ export const ENONCES = [
   },
   {
     id: 'stereo-compter', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', titre: 'Compter les stéréoisomères d’une molécule', noms: ['Nombre de stéréoisomères', 'Nombre de diastéréoisomères'],
-    gen: () => ({ n: tire([2, 3, 4]), M: tire([105, 138, 152, 180, 210]) }),
+    gen: () => ({ n: tire([2, 3, 4]), M: tire([105, 138, 152, 180, 210]), Tf: tire([64, 92, 118, 143]) }),
     build: (p, q) => {
       const tokens = {
         n: tok(`n = ${p.n}`, 'Nombre de carbones asymétriques', p.n, ''),
         M: tok(`${p.M} g/mol`, 'Masse molaire de la molécule', p.M, 'g/mol'),
+        Tf: tok(`${p.Tf} °C`, 'Température de fusion', p.Tf, '°C'),
       };
-      const debut = ['Une molécule possède ', T('n'), ' carbones asymétriques, tous de substituants différents : il n’y a pas de composé méso. Sa masse molaire est ', T('M'), '. '];
-      const raisons = { M: 'La masse molaire ne sert pas à compter les stéréoisomères.' };
+      const debut = ['Une molécule possède ', T('n'), ' carbones asymétriques, tous de substituants différents : il n’y a pas de composé méso. Sa masse molaire est ', T('M'), ' et elle fond à ', T('Tf'), '. '];
+      const raisons = { M: 'La masse molaire ne sert pas à compter les stéréoisomères.', Tf: 'La température de fusion ne sert pas à compter les stéréoisomères.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Combien de stéréoisomères cette molécule possède-t-elle au maximum ?'], utiles: ['n'], raisons,
         cherche: { bonne: 'Le nombre de stéréoisomères de configuration (sans unité)', faux: ['Le nombre de carbones asymétriques de la molécule (sans unité)', 'La masse molaire d’un stéréoisomère (en g/mol)', 'Le nombre d’énantiomères d’un seul stéréoisomère (sans unité)'] },
         manque: null, solution: { txt: 'chaque carbone asymétrique a 2 configurations : 2 puissance n', val: 2 ** p.n, u: '' } };
@@ -1062,14 +1063,14 @@ export const ENONCES = [
   },
   {
     id: 'stereo-biologique', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', titre: 'Mélange racémique et énantiomère actif', noms: ['Masse d’énantiomère actif du lot', 'Masse de mélange à prélever'],
-    gen: () => ({ m: tire([120, 200, 250, 400]), d: tire([30, 50, 75, 100]), Tf: tire([88, 112, 134, 156]) }),
+    gen: () => { const m = tire([120, 200, 250, 400]); return { m, d: tire([30, 50, 75, 100].filter(x => 2 * x <= m)), Tf: tire([88, 112, 134, 156]) }; },
     build: (p, q) => {
       const tokens = {
         m: tok(`${p.m} mg`, 'Masse du lot de mélange racémique', p.m, 'mg'),
         d: tok(`${p.d} mg`, 'Masse d’énantiomère actif souhaitée', p.d, 'mg'),
         Tf: tok(`${p.Tf} °C`, 'Température de fusion de chaque énantiomère', p.Tf, '°C'),
       };
-      const debut = ['Une molécule fictive Q existe sous deux énantiomères, (R)-Q et (S)-Q ; seul (R)-Q agit sur l’organisme. Un lot de mélange racémique de Q (à parts égales des deux énantiomères) a une masse de ', T('m'), '. Chaque énantiomère fond à ', T('Tf'), '. Pour une étude, on veut disposer de ', T('d'), ' de (R)-Q. '];
+      const debut = ['La molécule Q existe sous deux énantiomères ; seul (R)-Q est actif. Un lot de mélange racémique de Q a une masse de ', T('m'), '. Chaque énantiomère fond à ', T('Tf'), '. Pour une étude, on veut ', T('d'), ' de (R)-Q. '];
       const raisons = { Tf: 'La température de fusion ne sert pas à calculer des masses.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle masse de (R)-Q le lot contient-il ?'], utiles: ['m'], raisons: { ...raisons, d: 'Cette masse souhaitée sert à la question suivante, pas à connaître le contenu du lot.' },
         cherche: { bonne: 'La masse de (R)-Q contenue dans le lot (en mg)', faux: ['La masse de mélange racémique à prélever pour l’étude (en mg)', 'La masse de (S)-Q multipliée par 2 (en mg)', 'La température de fusion de (R)-Q (en °C)'] },
@@ -2631,9 +2632,9 @@ export const ENONCES = [
         M: tok(`${p.M} g/mol`, 'Masse molaire de la molécule', p.M, 'g/mol'),
         Teb: tok(`${p.Teb} g`, 'Masse de l’échantillon préparé', p.Teb, 'g'),
       };
-      const debut = ['Un carbone asymétrique est lié à un atome d’hydrogène et à trois atomes d’halogène : ', p.L[0][0], ' (', T('a'), '), ', p.L[1][0], ' (', T('b'), ') et ', p.L[2][0], ' (', T('c'), '). La molécule a une masse molaire de ', T('M'), ' ; on en a préparé ', T('Teb'), '. On classe les quatre groupes avec les règles de Cahn, Ingold et Prelog. '];
+      const debut = ['Un carbone asymétrique est lié à un atome d’hydrogène et à trois atomes d’halogène : ', p.L[0][0], ' (', T('a'), '), ', p.L[1][0], ' (', T('b'), ') et ', p.L[2][0], ' (', T('c'), '). La molécule a pour masse molaire ', T('M'), ' ; on en a préparé ', T('Teb'), '. '];
       const raisons = { M: 'La masse molaire ne sert pas à classer les groupes.', Teb: 'La masse de l’échantillon ne sert pas à classer les groupes.' };
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le numéro atomique de l’atome de priorité 1 ?'], utiles: ['a', 'b', 'c'], raisons,
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Selon les règles de Cahn, Ingold et Prelog, quel est le numéro atomique de l’atome de priorité 1 ?'], utiles: ['a', 'b', 'c'], raisons,
         cherche: { bonne: 'Le numéro atomique Z de l’atome de priorité 1 (sans unité)', faux: ['La masse molaire de la molécule (en g/mol)', 'La somme des trois numéros atomiques (sans unité)', 'Le nombre de groupes différents autour du carbone (sans unité)'] },
         manque: null, solution: { txt: 'priorité 1 = plus grand Z', val: tri[0][1], u: '' } };
       return { tokens, derivees: [], texte: [...debut, 'Quel est le numéro atomique de l’atome de priorité 3 ?'], utiles: ['a', 'b', 'c'], raisons,
@@ -2652,7 +2653,7 @@ export const ENONCES = [
         M: tok(`${p.M} g/mol`, 'Masse molaire', p.M, 'g/mol'),
         F: tok(`${p.F} °C`, 'Température d’ébullition', p.F, '°C'),
       };
-      const debut = ['Dans une molécule de formule CH₃–CH(NH₂)–CH₂OH, le carbone asymétrique est lié à un groupe NH₂ (atome lié : N, ', T('n'), '), à un groupe CH₂OH (atome lié : C, ', T('c'), '), à un groupe CH₃ (atome lié : C) et à H. L’atome O a pour numéro atomique ', T('o'), '. La molécule a une masse molaire de ', T('M'), ' et bout vers ', T('F'), '. '];
+      const debut = ['Dans CH₃–CH(NH₂)–CH₂OH, le carbone asymétrique est lié à NH₂ (atome lié N, ', T('n'), '), à CH₂OH (atome lié C, ', T('c'), '), à CH₃ (atome lié C) et à H. O : ', T('o'), '. Masse molaire : ', T('M'), ' ; ébullition vers ', T('F'), '. '];
       const raisons = { M: 'La masse molaire ne sert pas à classer les groupes.', F: 'La température d’ébullition ne sert pas à classer les groupes.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le numéro atomique de l’atome lié au C* du groupe de priorité 1 ?'], utiles: ['n', 'c'], raisons: { ...raisons, o: 'L’atome O n’est pas lié directement au C* : il est dans le groupe CH₂OH, au deuxième rang.' },
         cherche: { bonne: 'Le numéro atomique Z de l’atome lié au C* dans le groupe de priorité 1 (sans unité)', faux: ['Le numéro atomique de l’atome O du groupe CH₂OH (sans unité)', 'La masse molaire de la molécule (en g/mol)', 'Le numéro atomique de H (sans unité)'] },
@@ -2664,14 +2665,15 @@ export const ENONCES = [
   },
   {
     id: 'chir-miroir-distance', domaine: 'Chiralité et carbone asymétrique', titre: 'Une molécule chirale devant un miroir plan', noms: ['Distance de l’image au miroir', 'Distance molécule – image'],
-    gen: () => ({ d: tire([10, 15, 20, 25, 30]), M: tire([75, 89, 105, 119]) }),
+    gen: () => ({ d: tire([10, 15, 20, 25, 30]), M: tire([75, 89, 105, 119]), W: tire([40, 50, 60]) }),
     build: (p, q) => {
       const tokens = {
         d: tok(`${p.d} cm`, 'Distance de la molécule au miroir', p.d, 'cm'),
         M: tok(`${p.M} g/mol`, 'Masse molaire', p.M, 'g/mol'),
+        W: tok(`${p.W} cm`, 'Largeur du miroir', p.W, 'cm'),
       };
-      const debut = ['On place le modèle moléculaire d’une molécule chirale à ', T('d'), ' d’un miroir plan. La molécule a une masse molaire de ', T('M'), '. L’image se forme symétriquement, de l’autre côté du miroir. '];
-      const raisons = { M: 'La masse molaire ne sert pas à trouver une distance.' };
+      const debut = ['On place le modèle moléculaire d’une molécule chirale à ', T('d'), ' d’un miroir plan de largeur ', T('W'), '. La molécule a une masse molaire de ', T('M'), '. L’image se forme de l’autre côté du miroir. '];
+      const raisons = { M: 'La masse molaire ne sert pas à trouver une distance.', W: 'La largeur du miroir ne change pas la position de l’image.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'À quelle distance du miroir se trouve l’image ?'], utiles: ['d'], raisons,
         cherche: { bonne: 'La distance de l’image au miroir (en cm)', faux: ['La distance entre la molécule et son image (en cm)', 'La masse molaire de la molécule (en g/mol)', 'Le nombre d’images formées (sans unité)'] },
         manque: null, solution: { txt: 'l’image est à la même distance du miroir que la molécule', val: p.d, u: 'cm' } };
@@ -2681,9 +2683,9 @@ export const ENONCES = [
     },
   },
   {
-    id: 'chir-cram-liaisons', domaine: 'Chiralité et carbone asymétrique', titre: 'Compter les liaisons d’un carbone en représentation de Cram', noms: ['Liaisons au total', 'Liaisons hors du plan'],
+    id: 'chir-cram-liaisons', domaine: 'Chiralité et carbone asymétrique', titre: 'Liaisons hors du plan d’un carbone en représentation de Cram', noms: ['Liaisons hors du plan'],
     gen: () => { const [t, c, d] = tire([[2, 1, 1], [1, 2, 1], [1, 1, 2], [0, 2, 2]]); return { t, c, d, Teb: tire([60, 80, 110]) }; },
-    build: (p, q) => {
+    build: (p) => {
       const tokens = {
         t: tok(`${p.t}`, 'Traits pleins (dans le plan)', p.t, ''),
         c: tok(`${p.c}`, 'Coins pleins (devant)', p.c, ''),
@@ -2691,11 +2693,8 @@ export const ENONCES = [
         Teb: tok(`${p.Teb} °C`, 'Température d’ébullition', p.Teb, '°C'),
       };
       const debut = ['Sur le dessin de Cram d’un carbone asymétrique, on compte ', T('t'), ' trait(s) plein(s) dans le plan de la feuille, ', T('c'), ' coin(s) plein(s) vers l’observateur et ', T('d'), ' groupe(s) en tirets vers l’arrière. La molécule bout à ', T('Teb'), '. '];
-      const raisons = { Teb: 'La température d’ébullition ne sert pas à compter des liaisons.' };
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Combien de liaisons ce carbone porte-t-il en tout ?'], utiles: ['t', 'c', 'd'], raisons,
-        cherche: { bonne: 'Le nombre total de liaisons du carbone (sans unité)', faux: ['Le nombre de liaisons dans le plan seulement (sans unité)', 'La température d’ébullition (en °C)', 'Le nombre de groupes en tirets (sans unité)'] },
-        manque: null, solution: { txt: 'traits + coins + tirets', val: p.t + p.c + p.d, u: '' } };
-      return { tokens, derivees: [], texte: [...debut, 'Combien de liaisons sortent du plan de la feuille (devant ou derrière) ?'], utiles: ['c', 'd'], raisons: { ...raisons, t: 'Les traits pleins sont dans le plan de la feuille : ils ne sortent pas du plan.' },
+      return { tokens, derivees: [], texte: [...debut, 'Combien de liaisons sortent du plan de la feuille (devant ou derrière) ?'], utiles: ['c', 'd'],
+        raisons: { t: 'Les traits pleins sont dans le plan de la feuille : ils ne sortent pas du plan.', Teb: 'La température d’ébullition ne sert pas à compter des liaisons.' },
         cherche: { bonne: 'Le nombre de liaisons hors du plan : coins pleins et tirets (sans unité)', faux: ['Le nombre total de liaisons du carbone (sans unité)', 'Le nombre de liaisons dans le plan (sans unité)', 'La température d’ébullition (en °C)'] },
         manque: null, solution: { txt: 'coins pleins + tirets', val: p.c + p.d, u: '' } };
     },
@@ -6076,3 +6075,4 @@ Object.assign(SYMBOLES, {
 ['Potentiel et relation de Nernst', 'Sens d’évolution en oxydo-réduction', 'Équations en milieu acide ou basique', 'Titrage potentiométrique', 'Titrage indirect', 'Titrage redox direct'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Cinétique : loi de vitesse, ordres 0 et 1', 'Cinétique : suivi cinétique et ordre de réaction'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['RMN du proton : attribuer et identifier', 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Chiralité et carbone asymétrique', 'Configuration absolue R/S', 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
