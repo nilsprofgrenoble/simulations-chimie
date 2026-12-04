@@ -22,6 +22,7 @@ import { Calculatrice } from "./Calculatrice";
 import IndicesDefilement from "./IndicesDefilement";
 import SceneGuide from "./SceneGuide";
 import { AccueilPortes } from "./AccueilPortes";
+import ZoomSchema from "./ZoomSchema";
 import { OutilSansCompte } from "./OutilSansCompte";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
@@ -1216,6 +1217,7 @@ export default function App() {
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
         <IndicesDefilement cle={activeId} />
         <SceneGuide cle={activeId} />
+        <ZoomSchema cle={activeId} />
         <Calculatrice activeId={activeId} />
         <PiedDePage naviguer={naviguer} energyUrl={ENERGY_URL} />
       </main>
