@@ -68,6 +68,9 @@ export function InscriptionProf({ depuisEssai = false }) {
           {attente ? 'Envoi…' : 'Recevoir mon lien de connexion'}
         </button>
       </form>
+      <p data-mention-benevole style={{ margin: '14px 0 0', fontSize: 13, color: TEXTE2, lineHeight: 1.6 }}>
+        <b>À savoir avant de confier vos classes au site</b> : c’est un site personnel, conçu et maintenu bénévolement par un enseignant, et non un service officiel de l’Éducation nationale. Il peut être momentanément indisponible, et une panne peut faire perdre le travail des derniers jours : gardez une copie de ce qui compte.
+      </p>
       <p style={{ margin: '14px 0 0', fontSize: 13, color: TEXTE2, lineHeight: 1.6 }}>
         Votre adresse ne sert qu’à créer votre compte et à vous connecter ; elle n’est visible que de l’administrateur du site. Les comptes élèves, eux, ne contiennent ni nom ni adresse.
         Pas d’adresse académique (enseignement agricole, établissement à l’étranger, IUT…) ?{' '}
