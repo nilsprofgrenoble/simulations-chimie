@@ -1678,7 +1678,7 @@ function genPrisme2GT() {
     pieges: [[i14 / i24, 'On ne divise pas les angles : il faut diviser les sinus.'], [PRISME2GT.sinus(i24) / PRISME2GT.sinus(i14), 'Vous avez inversé : n = frac(sin i₁|sin i₂).']],
     expl: <>n = <Frac haut={<>sin {i14}°</>} bas={<>sin {prismeFR(i24, 1)}°</>} /> = <Frac haut={<>{prismeFR(PRISME2GT.sinus(i14), 3)}</>} bas={<>{prismeFR(PRISME2GT.sinus(i24), 3)}</>} /> ≈ <b>{prismeFR(v4, 2)}</b>.</> };
   [q0, q1, q2, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.03, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Dispersion par un prisme : angle dans le verre, angle de sortie, écart de déviation, laser le plus dévié, indice d’une couleur.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, un laser éclaire un prisme de verre et on mesure des angles pour savoir comment le rayon est dévié dans le verre et à la sortie, comment se comparent les couleurs et quel est l’indice du verre pour chacune.', figure: <Visuel schema={{ type: 'prismeLaser' }} />, questions: [q0, q1, q2, q3, q4],
     retenir: ['Air vers verre : sin i₂ = frac(sin i₁|n) ; verre vers air : sin i₄ = n × sin i₃ (on relie toujours les sinus, jamais les angles).', 'Plus l’indice du verre est grand, plus le rayon est dévié : le violet (indice le plus grand) est le plus dévié, le rouge le moins.', 'Un écart de déviation est une différence de deux angles ; l’indice se calcule avec n = frac(sin i₁|sin i₂).'] };
 }
 

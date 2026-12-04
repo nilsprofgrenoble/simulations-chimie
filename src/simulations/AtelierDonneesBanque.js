@@ -5733,7 +5733,7 @@ export const ENONCES = [
   ...TGPB_SAPP,
   // ───────────────────────────── Dispersion par un prisme (2GT, sim 201) : repérer les données utiles pour un angle de réfraction
   {
-    id: 'prisme2gt-sapp-angle', domaine: 'Dispersion de la lumière (2GT)', titre: 'Un rayon de couleur dans un prisme', noms: ['Angle i₂ dans le verre', 'Angle i₄ dans l’air'],
+    id: 'prisme2gt-sapp-angle', schema: () => ({ type: 'prismeLaser' }), domaine: 'Dispersion de la lumière (2GT)', titre: 'Un rayon de couleur dans un prisme', noms: ['Angle i₂ dans le verre', 'Angle i₄ dans l’air'],
     gen: () => ({ nm: tire([400, 700]), i1: tire([50, 55, 60, 65, 70]), i3: tire([26, 28, 30, 32]), cote: tire([3, 4, 5]), dist: tire([40, 50, 60, 80]), puis: tire([1, 3, 5]) }),
     build: epure((p, q) => {
       const n = p.nm === 400 ? PRISME2GT.N_VIOLET : PRISME2GT.N_ROUGE, coul = p.nm === 400 ? 'violet' : 'rouge';
@@ -5751,7 +5751,7 @@ export const ENONCES = [
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Le rayon arrive sur la première face avec un angle d’incidence de ', T('i1'), '. Quel est l’angle i₂ du rayon dans le verre ?'], utiles: ['i1', 'n'], raisons: { nm: raisons.nm, cote: raisons.cote, dist: raisons.dist, puis: raisons.puis },
         cherche: { bonne: 'L’angle i₂ du rayon dans le verre (en °)', faux: ['L’angle i₄ du rayon à la sortie du prisme (en °)', 'La distance entre la tache et le bord de l’écran (en cm)', 'La longueur d’onde du rayon après la traversée du verre (en nm)'] },
         manque: null, solution: { txt: 'sin i₂ = frac(sin i₁|n), puis sin⁻¹', val: PRISME2GT.angleRefracte(p.i1, n), u: '°' } };
-      return { tokens, derivees: [], texte: [...debut, 'Dans le verre, le rayon arrive sur la seconde face avec un angle de ', T('i3'), '. Quel est l’angle i₄ du rayon dans l’air ?'], utiles: ['i3', 'n'], raisons: { nm: raisons.nm, cote: raisons.cote, dist: raisons.dist, puis: raisons.puis, i1: raisons.i1 },
+      return { tokens, derivees: [], texte: [...debut, 'Dans le verre, le rayon arrive sur la seconde face avec un angle de ', T('i3'), '. Quel est l’angle i₄ du rayon dans l’air ?'], utiles: ['i3', 'n'], raisons: { nm: raisons.nm, cote: raisons.cote, dist: raisons.dist, puis: raisons.puis },
         cherche: { bonne: 'L’angle i₄ du rayon dans l’air (en °)', faux: ['L’angle i₂ du rayon à l’entrée du prisme (en °)', 'La déviation du laser à cause du prisme (en cm)', 'La distance parcourue dans le verre par le rayon (en cm)'] },
         manque: null, solution: { txt: 'sin i₄ = n × sin i₃, puis sin⁻¹', val: PRISME2GT.angleSortie(p.i3, n), u: '°' } };
     }),
@@ -6066,4 +6066,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)']);

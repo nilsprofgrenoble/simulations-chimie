@@ -8466,41 +8466,54 @@ export const PREVOIR = [
       F('un thermomètre plus précis mesure une autre température d’ébullition', 'La température d’ébullition du liquide ne dépend pas du thermomètre : seule la zone de doute autour de la lecture change.'),
     ] } },
   // ───────────────────────────── Dispersion par un prisme (2GT, sim 201) : laser, ordre des déviations, verre sans dispersion, lampe à vapeur, sortie du verre
-  { id: 'prisme2gt-ana-laser', schema: { type: 'prismeLaser' }, domaine: 'Dispersion de la lumière (2GT)', titre: 'Un laser vert dans un prisme',
-    enonce: 'Un laser vert, de longueur d’onde 532 nm, éclaire un prisme de verre. Un écran est placé derrière le prisme. On a vu qu’un faisceau de lumière blanche donne sur l’écran une bande de toutes les couleurs.', q: 'Que voit-on sur l’écran avec le laser ?', options: [
-      V('une seule tache verte, déviée par le prisme', 'Le laser n’émet qu’une couleur : le prisme la dévie mais ne peut pas la séparer en plusieurs couleurs. On voit une seule tache, verte.'),
-      F('une bande de couleurs, du rouge au violet', 'Une bande de couleurs vient d’une lumière blanche, qui contient plusieurs couleurs. Un laser n’en contient qu’une.'),
-      F('une tache blanche, car le prisme mélange les couleurs', 'Le prisme ne mélange rien : il sépare. Et la couleur d’un laser ne devient pas blanche.'),
-      F('une tache verte non déviée, car il n’y a qu’une couleur', 'La lumière verte est déviée comme toute lumière qui traverse le prisme : une seule couleur ne veut pas dire pas de déviation.'),
-    ] },
   { id: 'prisme2gt-ana-ordre', domaine: 'Dispersion de la lumière (2GT)', titre: 'Trois lasers, un prisme',
-    enonce: 'Trois lasers éclairent tour à tour le même prisme, avec le même angle d’incidence : un laser violet (405 nm, indice du verre 1,69), un laser vert (532 nm, indice 1,65) et un laser rouge (650 nm, indice 1,63).', q: 'Lequel des trois est le plus dévié ?', options: [
+    enonce: 'On remplace successivement la source éclairant le même prisme, avec le même angle d’incidence : un laser violet (405 nm, indice du verre 1,69), un laser vert (532 nm, indice 1,65) et un laser rouge (650 nm, indice 1,63).', q: 'Lequel des trois est le plus dévié ?', options: [
       V('le laser violet, d’indice le plus grand dans le verre', 'L’indice du verre est le plus grand pour le violet : il est plus près de la normale à chaque face, donc le plus dévié.'),
-      F('le laser rouge, car sa longueur d’onde est la plus grande', 'Une longueur d’onde plus grande correspond à un indice plus petit, donc à une déviation plus faible : le rouge est le moins dévié.'),
-      F('le laser vert, car il est au milieu du visible', 'Le vert est intermédiaire : il est plus dévié que le rouge, mais moins que le violet.'),
-      F('les trois sont déviés de la même façon par le prisme', 'Le verre a des indices différents pour les trois couleurs : les déviations sont différentes.'),
-    ] },
+      F('le laser rouge, car sa longueur d’onde est la plus grande', 'On associe « grande longueur d’onde » à « grande déviation » : les indices donnés disent autre chose.'),
+      F('le laser vert, car il est au milieu du visible', 'On suppose que la couleur du milieu est la plus déviée : la déviation suit l’indice, pas la position dans le spectre.'),
+      F('les trois sont déviés de la même façon par le prisme', 'On oublie que l’indice du verre dépend de la couleur : les trois indices sont différents.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('plus l’indice du verre est grand pour une couleur, plus cette couleur est déviée', 'Un indice plus grand rapproche davantage le rayon de la normale à chaque face : la déviation totale est plus grande.'),
+      F('plus la longueur d’onde est grande, plus la couleur est déviée', 'C’est l’inverse : les courtes longueurs d’onde ont l’indice, donc la déviation, les plus grands.'),
+      F('le verre dévie toutes les couleurs de la même façon', 'Si c’était vrai, il n’y aurait pas de dispersion : le verre n’étalerait jamais la lumière blanche.'),
+    ] } },
   { id: 'prisme2gt-ana-sans-dispersion', domaine: 'Dispersion de la lumière (2GT)', titre: 'Un verre qui ne disperse pas',
-    enonce: 'Un physicien imagine un prisme dont le verre aurait exactement le même indice pour toutes les couleurs (ce verre n’existe pas). Il l’éclaire avec de la lumière blanche, avec un écran derrière.', q: 'Que verrait-on sur l’écran ?', options: [
+    enonce: 'Un physicien remplace le verre du prisme par un verre imaginaire, qui aurait exactement le même indice pour toutes les couleurs (ce verre n’existe pas). Il l’éclaire avec de la lumière blanche, avec un écran derrière.', q: 'Que verrait-on sur l’écran ?', options: [
       V('une seule tache blanche, déviée mais pas étalée', 'Toutes les couleurs seraient déviées du même angle : elles resteraient superposées, donc la lumière resterait blanche.'),
-      F('la bande de couleurs habituelle, du rouge au violet', 'Cette bande existe parce que l’indice dépend de la couleur. Sans cela, les couleurs ne seraient pas séparées.'),
-      F('rien du tout, car la lumière ne traverserait pas le prisme', 'Le verre est transparent : la lumière le traverse. Seule la séparation des couleurs disparaîtrait.'),
-      F('une tache blanche non déviée, car il n’y a pas de dispersion', 'Sans dispersion, la lumière est quand même déviée à chaque face. Ce qui disparaît, c’est l’étalement des couleurs.'),
-    ] },
+      F('la bande de couleurs habituelle, du rouge au violet', 'On suppose que le prisme sépare les couleurs quel que soit le verre : la séparation a une cause précise.'),
+      F('rien du tout, car la lumière ne traverserait pas le prisme', 'On confond « pas de dispersion » et « pas de transmission » : le verre reste transparent.'),
+      F('une tache blanche non déviée, car il n’y a pas de dispersion', 'On confond « pas de dispersion » et « pas de déviation » : ce sont deux choses différentes.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('toutes les couleurs ont la même déviation : elles restent superposées', 'Le même indice donne le même angle de déviation à toutes les couleurs.'),
+      F('c’est le verre qui crée les couleurs, donc sans dispersion il n’en reste plus', 'Les couleurs sont déjà dans la lumière blanche : le verre ne les crée pas.'),
+      F('un verre qui ne disperse pas ne dévie pas non plus', 'Dévier et disperser sont deux choses : la déviation existe dès que l’indice n’est pas celui de l’air.'),
+    ] } },
   { id: 'prisme2gt-ana-sodium', domaine: 'Dispersion de la lumière (2GT)', titre: 'Une lampe à vapeur de sodium',
-    enonce: 'Une lampe à vapeur de sodium (lampes jaunes des tunnels) émet une seule radiation visible, de longueur d’onde 589 nm. Sa lumière traverse un prisme, avec un écran derrière.', q: 'Que voit-on sur l’écran ?', options: [
+    enonce: 'On remplace la lumière blanche par celle d’une lampe à vapeur de sodium (lampes jaunes des tunnels), qui émet une seule radiation visible, de longueur d’onde 589 nm. Sa lumière traverse le prisme, avec un écran derrière.', q: 'Que voit-on sur l’écran ?', options: [
       V('une seule raie jaune fine, sur un fond noir', 'Une seule radiation donne une seule raie : la couleur de 589 nm, jaune. Entre les raies d’un spectre de raies, il n’y a pas de lumière.'),
-      F('une bande continue du rouge au violet', 'Une bande continue demande toutes les couleurs, comme la lumière blanche. La lampe au sodium n’en émet qu’une seule.'),
-      F('deux raies : une jaune et une blanche, côte à côte', 'Il n’y a qu’une radiation : on ne voit qu’une raie. Une raie « blanche » n’aurait pas de sens ici.'),
-      F('une large tache jaune qui occupe tout l’écran', 'Le prisme ne peut pas étaler une radiation unique. La lumière forme une raie fine.'),
-    ] },
+      F('une bande continue du rouge au violet', 'On suppose que le prisme étale toute lumière : il ne sépare que des radiations différentes.'),
+      F('deux raies : une jaune et une blanche, côte à côte', 'On imagine qu’une lampe jaune émet aussi du blanc : ici il n’y a qu’une radiation.'),
+      F('une large tache jaune qui occupe tout l’écran', 'On imagine qu’une radiation unique s’étale : la lumière forme une raie fine.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('une seule radiation est déviée d’un seul angle : elle forme une seule raie', 'Le prisme sépare les radiations les unes des autres ; avec une seule, il n’y a rien à séparer.'),
+      F('un prisme étale toujours la lumière en bande continue', 'Un prisme étale seulement ce qui contient plusieurs radiations, comme la lumière blanche.'),
+      F('une lampe jaune émet un mélange de rouge et de vert', 'La lampe au sodium émet une radiation jaune, pas un mélange de deux couleurs.'),
+    ] } },
   { id: 'prisme2gt-ana-sortie', domaine: 'Dispersion de la lumière (2GT)', titre: 'Le rayon qui quitte le verre',
-    enonce: 'Dans un prisme, un rayon rouge arrive sur la seconde face avec un angle de 32 ° par rapport à la normale. Le verre a un indice de 1,63 pour le rouge ; l’indice de l’air est 1,00.', q: 'Comment se compare l’angle du rayon dans l’air (angle de sortie) à 32 ° ?', options: [
+    enonce: 'Dans un prisme, un rayon rouge arrive sur la seconde face avec un angle de 32 ° par rapport à la normale : le rayon change de milieu et passe de l’indice 1,63 (verre, pour le rouge) à l’indice 1,00 (air).', q: 'Comment se compare l’angle du rayon dans l’air (angle de sortie) à 32 ° ?', options: [
       V('plus grand que 32 ° : le rayon s’écarte de la normale', 'Le rayon passe d’un milieu d’indice 1,63 à un milieu d’indice 1,00 : l’indice diminue, donc l’angle augmente.'),
-      F('plus petit que 32 ° : le rayon se rapproche de la normale', 'Un rapprochement de la normale se produit quand l’indice augmente, par exemple de l’air vers le verre. Ici il diminue.'),
-      F('exactement 32 ° : un rayon qui sort ne change pas de direction', 'Le rayon change de direction à chaque passage entre deux milieux d’indices différents, sauf s’il arrive le long de la normale.'),
-      F('0 ° : le rayon sort toujours le long de la normale', 'Il ne sort le long de la normale que s’il y arrive le long de la normale. Ici l’angle d’incidence est de 32 °.'),
-    ] },
+      F('plus petit que 32 ° : le rayon se rapproche de la normale', 'On applique le comportement de l’entrée dans le verre à la sortie : le sens du passage est inversé.'),
+      F('exactement 32 ° : un rayon qui sort ne change pas de direction', 'On oublie que la direction change à chaque passage entre deux milieux d’indices différents.'),
+      F('0 ° : le rayon sort toujours le long de la normale', 'On confond avec le cas d’un rayon qui arrive le long de la normale, ce qui n’est pas le cas ici.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('en passant d’un milieu d’indice plus grand à un milieu d’indice plus petit, le rayon s’écarte de la normale', 'C’est la loi de la réfraction : l’angle est plus grand dans le milieu d’indice le plus petit.'),
+      F('un rayon qui change de milieu se rapproche toujours de la normale', 'Il se rapproche de la normale en entrant dans un milieu d’indice plus grand, pas en en sortant.'),
+      F('à la sortie, le verre renvoie le rayon comme un miroir', 'Il s’agit de réfraction (le rayon traverse), pas de réflexion.'),
+    ] } },
   // ───────────────────────────── Loi de Newton et thermostat (TG, sim 212) : prévoir l'effet de la masse, des températures, du flux
   { id: 'thm-ana-masse', domaine: 'Loi de Newton et thermostat : température d’un système au cours du temps', titre: 'Deux tasses plus ou moins remplies',
     ...presenter({ schema: { type: 'thermoTG', cas: 'deuxTasses' }, contexte: 'Deux tasses identiques, avec la même isolation (même produit h × S), sont posées dans la même pièce. Le café est assimilé à de l’eau.', liste: [['Tasse A', '0,15 kg de café à 80 °C au départ'], ['Tasse B', '0,30 kg de café à 80 °C au départ']] }),
