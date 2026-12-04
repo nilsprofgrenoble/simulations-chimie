@@ -128,13 +128,13 @@ export function Calculatrice({ activeId }) {
   return (
     <>
       <style>{STYLE_CSS}</style>
-      <button ref={bouton} type="button" data-calculatrice-bouton onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} aria-haspopup="dialog"
+      <button ref={bouton} type="button" data-calculatrice-bouton className="dock-btn dock-d" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} aria-haspopup="dialog"
         style={{ position: 'fixed', right: 10, bottom: 10, zIndex: 40, background: ouvert ? '#0b4f94' : 'rgba(255,255,255,.95)', color: ouvert ? '#fff' : '#475569', border: '1px solid #cbd5e1', borderRadius: 999,
           padding: '7px 12px', font: '700 13px inherit', fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 1px 4px rgba(15,23,42,.15)' }}>
         <Pic n="calc"/>Calculatrice
       </button>
       {ouvert && (
-        <div role="dialog" aria-label="Calculatrice scientifique" data-calculatrice
+        <div role="dialog" aria-label="Calculatrice scientifique" data-calculatrice className="dock-panneau"
           style={{ position: 'fixed', right: 8, bottom: 52, zIndex: 41, width: 'min(344px, calc(100vw - 16px))', maxHeight: 'calc(100dvh - 70px)', overflowY: 'auto', boxSizing: 'border-box', background: '#fff', border: '1px solid #cbd5e1',
             borderRadius: 18, padding: 10, boxShadow: '0 8px 28px rgba(15,23,42,.28)', color: KIT.txt, fontFamily: 'inherit' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>

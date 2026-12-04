@@ -63,7 +63,7 @@ export function SignalerProbleme({ activeId, titre }) {
   return (
     <>
       {activeId > 0 && (
-        <button ref={boutonRef} type="button" data-signaler onClick={ouvrir} aria-haspopup="dialog"
+        <button ref={boutonRef} type="button" data-signaler className="dock-btn dock-g" onClick={ouvrir} aria-haspopup="dialog"
           style={{ position: 'fixed', left: 10, bottom: 10, zIndex: 40, background: 'rgba(255,255,255,.95)', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 999,
             padding: '7px 12px', font: '700 13px inherit', fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 1px 4px rgba(15,23,42,.15)' }}>
           <Pic n="flag"/>Un problème ?
