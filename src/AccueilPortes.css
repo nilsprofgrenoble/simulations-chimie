@@ -4,7 +4,6 @@
 .am h2 { font: 800 21px/1.15 'Outfit', sans-serif; letter-spacing: -.01em; margin: 0; color: #0c1a2e; }
 .am-titre p { margin: 4px 0 0; color: #3d4d63; font-size: 16px; line-height: 1.4; }
 .am-titre { padding: 2px 4px; }
-.am-court { display: none; }
 .am-etiquette { display: inline-block; align-self: flex-start; font: 800 12px Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #0b4f94; background: #fff; border-radius: 999px; padding: 4px 12px; }
 .am-etiquette-or { background: #fff6e0; color: #8a4b00; }
 .am-bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 14px; padding: 12px 18px; min-height: 44px; box-sizing: border-box; font: 800 15px Inter, system-ui, sans-serif; cursor: pointer; background: #0b4f94; color: #fff; text-decoration: none; }
@@ -17,7 +16,7 @@
 .am-code { display: grid; gap: 8px; }
 .am-code label { font: 800 20px/1.2 'Outfit', sans-serif; color: #fff; }
 .am-code-ligne { display: flex; gap: 8px; }
-.am-code input { flex: 1; min-width: 0; box-sizing: border-box; font: 800 22px Outfit, sans-serif; letter-spacing: .1em; text-align: center; padding: 8px 10px; border-radius: 14px; border: 0; color: #0c1a2e; min-height: 48px; }
+.am-code input { flex: 1; min-width: 0; box-sizing: border-box; font: 800 19px Outfit, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-align: center; padding: 8px 10px; border-radius: 14px; border: 0; color: #0c1a2e; min-height: 48px; }
 .am-erreur { background: #fee2e2; color: #991b1b; font-weight: 700; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
 .am-lien-clair { all: unset; cursor: pointer; color: #d3e3f6; font: 700 13.5px Inter, system-ui, sans-serif; text-decoration: underline; padding: 6px 0; align-self: flex-start; }
 .am-lien-clair:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -26,7 +25,8 @@
 .am-porte { border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .am-porte-code { background: #0b4f94; }
 .am-porte-niveaux { background: #fff; border: 1px solid #d5dfeb; }
-.am-porte-compte { background: #e4f1fb; border: 2px solid #8fbfe8; }
+.am-porte-compte { background: #fff; border: 2px solid #0b4f94; gap: 8px; }
+.am-porte-compte h2 { font-size: 19px; }
 .am-note { margin: 0; color: #3d4d63; font-size: 13.5px; }
 .am-aide { margin: 0; color: #3d4d63; font-size: 14px; }
 /* Niveaux (A) : six pastilles colorées */
@@ -68,14 +68,8 @@
   .am-a .am-code { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; }
   .am-a .am-code label { font-size: 17px; white-space: nowrap; }
   .am-a .am-code-ligne { flex: 1 1 auto; }
-  .am-a .am-code input { min-height: 44px; font-size: 20px; max-width: 190px; }
+  .am-a .am-code input { min-height: 44px; font-size: 20px; max-width: 230px; }
   .am-a .am-code .am-bouton { white-space: nowrap; }
-  .am-a .am-long { display: none; }
-  .am-a .am-court { display: inline; }
-  .am-a .am-lien-clair { padding: 2px 0; font-size: 13px; flex-basis: 100%; }
-  .am-a .am-exo { flex-basis: 100%; }
-  .am-a .am-porte-compte .am-bouton { padding: 10px 14px; font-size: 14px; flex: 1 1 auto; }
-  .am-a .am-porte-compte .am-note { display: none; }
   /* Cartes : entières, sans carrousel, compactes pour tenir sous le titre sur un écran de 1366 × 768 */
   .am-carrousel h2 { font-size: 18px; margin: 2px 4px 6px; }
   .am-a .am-pieces { gap: 12px; margin: 0; }
@@ -128,3 +122,26 @@
 }
 /* Écran peu haut (1366 × 768) : cadre un peu plus plat pour que les trois cartes restent entières */
 @media (min-width: 901px) and (max-height: 850px) { .am-a .am-pieces .ab-cap { aspect-ratio: 720 / 355; } }
+
+/* Encart « J'ai un compte » : deux petites cartes comme sur la page de connexion */
+.am-cartes-compte { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.am-carte-compte { all: unset; cursor: pointer; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-height: 56px; border-radius: 18px; border: 3px solid #d5dfeb; background: #f8fafc; color: #0c1a2e; }
+.am-carte-compte:hover { border-color: #0b4f94; background: #fff; }
+.am-carte-compte:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
+.am-carte-icone { flex: none; width: 40px; height: 40px; border-radius: 12px; color: #14304f; display: grid; place-items: center; }
+.am-carte-compte b { display: block; font: 800 16.5px/1.15 Outfit, sans-serif; }
+.am-carte-compte small { display: block; font: 600 12.5px/1.3 Inter, system-ui, sans-serif; color: #3d4d63; }
+.am-aide-code { margin: 0; color: #d3e3f6; font-size: 12.5px; }
+@media (min-width: 901px) {
+  .am-a .am-porte-compte { flex-direction: column; align-items: stretch; padding: 6px 12px 8px; gap: 4px; }
+  .am-a .am-porte-compte h2 { font-size: 15px; line-height: 1.1; }
+  .am-a .am-cartes-compte { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .am-a .am-carte-compte { padding: 3px 10px; min-height: 44px; gap: 10px; border-radius: 16px; border-width: 2px; }
+  .am-a .am-carte-icone { width: 32px; height: 32px; }
+  .am-a .am-carte-compte b { font-size: 15px; }
+  .am-a .am-carte-compte small { font-size: 12px; }
+  .am-a .am-aide-code { display: none; }
+  .am-a .am-code input { max-width: 230px; }
+}
+@media (min-width: 641px) and (max-width: 900px) { .am-cartes-compte { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.am-code input::placeholder { font-weight: 600; letter-spacing: .02em; text-transform: none; color: #6b7a90; }
