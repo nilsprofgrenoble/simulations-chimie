@@ -2213,7 +2213,7 @@ function genEquilibreTG() {
     pieges: [[Kq, 'C’est le quotient avant l’ajout (il vaut K). Après l’ajout, [A] a augmenté.'], [c4 * d4 / ((a4 - dA) * b4), 'On ajoute A : sa concentration augmente de l’ajout, elle ne diminue pas.'], [(a4 + dA) * b4 / (c4 * d4), 'Le rapport est inversé : produits au numérateur, réactifs au dénominateur.']],
     expl: <>[A] = {nb(a4, 3)} + {nb(dA, 3)} = {nb(a4 + dA, 3)}{NB}mol/L ; Qr = <Frac haut={<>({nb(c4, 3)} × {nb(d4, 3)})</>} bas={<>({nb(a4 + dA, 3)} × {nb(b4, 3)})</>} /> = <b>{nb(Q4, 3)}</b> : inférieur à K, le système évolue dans le sens direct.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Équilibre chimique : quotient de réaction, constante d’équilibre, taux d’avancement final et Qr après un ajout.', questions: [q1, q2, q3, q4],
+  return { intro: 'On suit au laboratoire une réaction A + B ⇌ C + D. À partir des concentrations mesurées, on cherche son quotient de réaction, sa constante d’équilibre et jusqu’où elle avance.', questions: [q1, q2, q3, q4],
     retenir: ['Qr = frac([C]·[D]|[A]·[B]), sans unité ; Qr < K : sens direct ; Qr > K : sens inverse.', 'À l’état final, Qr = K : on calcule K avec les concentrations de l’état final.', 'τ = frac(x_f|x_max), sans unité, compris entre 0 et 1 ; τ < 1 : transformation non totale.'] };
 }
 
@@ -2242,7 +2242,7 @@ function genForceAcidesTG() {
     pieges: [[Math.sqrt(Ka4 * C4), 'Vous avez négligé x devant C (x ≈ sqrt(K_A·C)) : ici l’acide réagit trop pour cette approximation, résolvez l’équation du second degré.'], [Ka4 * C4, 'C’est le terme K_A·C, pas la racine de l’équation.'], [(-Ka4 + Math.sqrt(Ka4 * Ka4 + 4 * Ka4 * C4)), 'Il manque la division par 2a = 2 dans la formule x = frac(−b + sqrt(Δ)|2a).'], [-Math.log10(x4), 'C’est le pH ; on demande la concentration [H₃O⁺].']],
     expl: <>Δ = K<sub>A</sub>² + 4·K<sub>A</sub>·C = {sci(Ka4 * Ka4 + 4 * Ka4 * C4, 4)} ; x = <Frac haut={<>(−{sci(Ka4, 2)} + √Δ)</>} bas={<>2</>} /> = <b>{sci(x4, 3)}{NB}mol/L</b> (pH = {nb(-Math.log10(x4), 2)}).</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Force des acides : pH d’un acide fort, constante d’acidité à partir du pH, ions hydroxyde avec K_e et équation du second degré.', questions: [q1, q2, q3, q4],
+  return { intro: 'On prépare des solutions d’acides dans l’eau et on mesure leur pH, pour savoir si l’acide est fort ou faible, trouver sa constante d’acidité et calculer la concentration des ions hydroxyde.', questions: [q1, q2, q3, q4],
     retenir: ['Acide fort : [H₃O⁺] = C et pH = −log C ; acide faible : pH > −log C.', 'K_A = frac([A⁻]·[H₃O⁺]|[AH]) = frac([H₃O⁺]²|C − [H₃O⁺]) ; K_e = [H₃O⁺]·[HO⁻] = 1,0 × 10⁻¹⁴ à 25 °C.', 'Acide faible : x² + K_A·x − K_A·C = 0 avec x = [H₃O⁺] ; on garde la racine positive.'] };
 }
 
@@ -6105,7 +6105,7 @@ function genPredominanceTG() {
     pieges: [[pKa, 'C’est le pH où il y a 50 % de chaque forme ; ici la proportion est différente.'], [pKa - Math.log10(p / (1 - p)), 'Le signe du logarithme est inversé : une proportion de A⁻ supérieure à 50 % correspond à pH > pK_A.'], [pKa + Math.log10(p), 'Il faut le rapport frac(p|1 − p) dans le logarithme, pas p seul.'], [pKa + p / (1 - p), 'Il faut le logarithme décimal du rapport frac(p|1 − p), pas le rapport lui-même.']],
     expl: <>r = {avecIndices('frac(p|1 − p)')} = {avecIndices(`frac(${nb(p, 3)}|${nb(1 - p, 3)})`)} = {nb(p / (1 - p), 4)} ; pH = pK<sub>A</sub> + log r = {nb(pKa, 3)} + {nb(Math.log10(p / (1 - p)), 3)} = <b>{nb(pHp, 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Couples acide-base : rapport des deux formes, pourcentage de forme basique, concentration d’une forme et pH pour une proportion donnée.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un couple acide-base est en solution à un pH imposé. On cherche quelle forme domine, en quelles proportions, et quel pH donne une proportion voulue.', questions: [q1, q2, q3, q4],
     retenir: ['frac([A⁻]|[AH]) = 10^(pH − pK_A) : pH < pK_A ⇒ AH domine ; pH > pK_A ⇒ A⁻ domine ; pH = pK_A ⇒ 50 % de chaque forme.', 'Pourcentage de A⁻ = 100 × frac(r|1 + r) avec r = frac([A⁻]|[AH]) ; [AH] = frac(C|1 + r) pour une concentration totale C.', 'Pour une proportion p de A⁻ : pH = pK_A + log(frac(p|1 − p)).'] };
 }
 
@@ -6135,7 +6135,7 @@ function genAminoAcidesTG() {
     pieges: [[K2, 'C’est le pH où il y a 50 % de chaque forme ; ici la proportion est différente.'], [K2 - Math.log10(p / (1 - p)), 'Le signe du logarithme est inversé : si l’anion est majoritaire, pH > pK_A2 ; s’il est minoritaire, pH < pK_A2.'], [K1 + Math.log10(p / (1 - p)), 'Vous avez utilisé pK_A1 : l’anion est dans le couple 2.']],
     expl: <>r = {avecIndices(`frac(${nb(p, 3)}|${nb(1 - p, 3)})`)} = {nb(p / (1 - p), 4)} ; pH = pK<sub>A2</sub> + log r = {nb(K2, 2)} + {nb(Math.log10(p / (1 - p)), 3)} = <b>{nb(pHp, 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Acide α-aminé : rapport des formes près d’une frontière, pourcentage de cation, pourcentage d’anion et pH pour une proportion donnée.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un acide α-aminé est dissous dans une solution dont on impose le pH. On cherche sous quelles formes il se trouve (cation, zwitterion, anion) et en quelles proportions.', questions: [q1, q2, q3, q4],
     retenir: ['Près de pK_A1 : frac([zwitterion]|[cation]) = 10^(pH − pK_A1) ; près de pK_A2 : frac([anion]|[zwitterion]) = 10^(pH − pK_A2).', 'Pourcentage de la forme basique d’un couple = 100 × frac(r|1 + r) ; pourcentage de la forme acide = 100 × frac(1|1 + r).', 'À pH = pK_A, 50 % de chaque forme du couple ; le zwitterion domine entre pK_A1 et pK_A2.'] };
 }
 
@@ -6162,7 +6162,7 @@ function genTamponTG() {
     pieges: [[pKa, 'C’est le pH avant l’ajout (quantités égales) ; après l’ajout, le rapport n’est plus égal à 1.'], [pKa - Math.log10(nA / nAH), 'Le signe du logarithme est inversé : A⁻ a diminué, donc le pH est inférieur au pK_A.'], [pKa + Math.log10(nAH / nA), 'Le rapport est inversé : A⁻ est au numérateur.'], [Math.log10(nA / nAH), 'Il faut ajouter ce logarithme au pK_A, pas le donner seul.']],
     expl: <>{avecIndices('frac(n(A⁻)|n(AH))')} = <Frac haut={<>{nb(nA, 3)}</>} bas={<>{nb(nAH, 3)}</>} /> = {nb(nA / nAH, 4)} ; pH = {nb(pKa, 3)} + log({nb(nA / nAH, 4)}) = <b>{nb(pHf, 3)}</b> : le pH n’a baissé que de {nb(pKa - pHf, 2)} unité.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Solution tampon : quantité d’acide versée, bilan de matière après la réaction avec la base du tampon, puis pH du tampon.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on verse un acide dans une solution tampon. On suit ce que devient la base du tampon, puis le pH de la solution.', questions: [q1, q2, q3, q4],
     retenir: ['n(H₃O⁺) versé = C × V ; il est consommé par la base A⁻ du tampon : n(A⁻) diminue et n(AH) augmente de la même quantité.', 'Le rapport frac(n(A⁻)|n(AH)) change peu si l’ajout est modéré, donc le pH aussi : pH = pK_A + log (frac(n(A⁻)|n(AH))).', 'Un tampon est épuisé quand toute la base A⁻ (ajout d’acide) ou tout l’acide AH (ajout de base) est consommé.'] };
 }
 
@@ -6199,7 +6199,7 @@ export function genPileTG() {
     pieges: [[dt * 3600, 'Durée en secondes : divisez par 3 600 pour obtenir des heures.'], [dt * 1000, 'Vous avez laissé I en mA : 1 mA = 10⁻³ A.'], [dt * 60, 'Durée en minutes : divisez encore par 60.']],
     expl: <>Δt = <Frac haut={`${nb(Q, 3)} C`} bas={`${nb(t.I / 1000, 3)} A`}/> = {nb(Q / (t.I / 1000), 3)}{NB}s, soit <b>{nb(dt, 3)}{NB}h</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Pile : quantités initiales des réactifs, réactif limitant, quantité d’électrons échangés, capacité électrique et durée de fonctionnement.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Une pile alimente un petit appareil. On cherche quel réactif la limite, combien d’électrons elle peut débiter, sa capacité électrique et sa durée de fonctionnement.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Quantités initiales : n = c × V pour l’ion du pôle +, n = frac(m|M) pour le métal du pôle −.', 'Le réactif limitant fixe la quantité d’électrons échangés, compte tenu des demi-équations : n(e⁻) = z × n.', 'Capacité : Q = n(e⁻) × F (n(e⁻) en mol) ; durée de fonctionnement : Δt = frac(Q|I).'] };
 }
 
@@ -6231,7 +6231,7 @@ export function genElectrolyseTG() {
     pieges: [[dtCible * 60, 'Durée en secondes : divisez par 60 pour l’obtenir en minutes.'], [dtCible / X.z, `Vous avez oublié les ${X.z} électrons par atome déposé.`], [dtCible * X.z * X.z, 'Multipliez par le nombre d’électrons une seule fois.']],
     expl: <>n = <Frac haut={`${nb(mCible, 3)} g`} bas={`${nb(X.M, 3)} g/mol`}/> = {nb(mCible / X.M, 3)}{NB}mol ; Q = {X.z} × {nb(mCible / X.M, 3)} × 9,65{NB}×{NB}10⁴ = {nb(X.z * 96500 * mCible / X.M, 3)}{NB}C ; Δt = <Frac haut={`${nb(X.z * 96500 * mCible / X.M, 3)} C`} bas={`${nb(I, 3)} A`}/> = {nb(dtCible * 60, 3)}{NB}s = <b>{nb(dtCible, 3)}{NB}min</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && y > 0 && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Électrolyse : charge électrique passée, quantité d’électrons échangés, quantité et masse de métal déposé, durée nécessaire pour un dépôt donné.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'On dépose un métal sur une pièce par électrolyse. On cherche la charge qui passe, la quantité d’électrons échangés, la quantité et la masse de métal déposé, puis la durée d’un dépôt donné.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Charge passée : Q = I × Δt (I en A, Δt en s).', 'Quantité d’électrons : n(e⁻) = frac(Q|F), avec F = 9,65 × 10⁴ C/mol.', 'La demi-équation donne la quantité de produit : n(métal) = frac(n(e⁻)|z) ; puis m = n × M.'] };
 }
 
@@ -6980,7 +6980,7 @@ function genTopoTG() {
     pieges: [[12.0 * n5, 'Vous avez oublié les atomes d’hydrogène : ils comptent aussi dans la masse molaire.'], [1.0 * m5, 'Vous avez oublié les atomes de carbone : ils représentent l’essentiel de la masse.'], [13.0 * (n5 + m5), 'Il faut multiplier chaque nombre d’atomes par la masse molaire de son élément, pas par 13.'], [12.0 * n5 + 2 * m5, 'M(H) vaut 1,0 g/mol, pas 2,0 g/mol.']],
     expl: <>M = {n5} × 12,0 + {m5} × 1,0 = {ch(12.0 * n5)} + {ch(m5)} = <b>{ch(M5)}</b> g/mol.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Formules topologiques : retrouver le nombre d’atomes d’hydrogène (4 liaisons par carbone, une double liaison ou un cycle retire 2 H), les liaisons C–H d’un alcool et la masse molaire.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Pour retrouver la formule d’une molécule à partir de son squelette, on compte les atomes d’hydrogène d’un hydrocarbure et d’un alcool (4 liaisons par carbone, une double liaison ou un cycle retire 2 H), puis les liaisons C–H, et on en déduit la masse molaire.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Un carbone fait toujours 4 liaisons ; les liaisons qui ne servent pas à relier des atomes lourds sont des liaisons C–H.', 'Chaîne saturée non cyclique de n carbones : 2n + 2 atomes d’hydrogène. Une double liaison C=C ou un cycle retire 2 H.', 'Le groupe –OH d’un alcool remplace un H et en apporte un : le nombre total d’H ne change pas.', 'Les liaisons C–H sont celles qui relient un H à un carbone : l’H du groupe –OH est lié à l’oxygène.'] };
 }
 
@@ -7688,7 +7688,7 @@ function genPolymeresTG() {
     pieges: [[n4 * M4 * M4, 'Il faut diviser la masse molaire de la chaîne par celle du motif, pas la multiplier.'], [M4 / n4, 'Le rapport est inversé : n = M (chaîne) divisée par M (motif).'], [n4 * M4 - M4, 'Il faut diviser, pas retrancher : n est le rapport des deux masses molaires.'], [n4 * 2, 'Vérifiez la division : une erreur de facteur 2 donne ce résultat.']],
     expl: <>n = <Frac haut="M (chaîne)" bas="M (motif)"/> = <Frac haut={milliers(n4 * M4)} bas={d(M4, 1)}/> = <b>{milliers(n4)}</b> motifs.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Polymères : identifier le motif d’une chaîne, compter ses atomes de carbone (questions 1 et 2), puis, pour aller plus loin, calculer des masses molaires.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour comprendre un plastique, on identifie le motif qui se répète dans une chaîne de polymère et on compte les atomes de carbone de la chaîne (questions 1 et 2), puis, pour aller plus loin, on calcule des masses molaires.', questions: [q1, q2, q3, q4],
     retenir: ['Un polymère est une chaîne de n motifs identiques : [motif]ₙ, avec n le nombre de motifs ; on repère le motif comme le plus petit groupe qui, répété, redonne la chaîne.', 'Atomes d’un élément dans la chaîne = (atomes de cet élément par motif) × n.', 'Pour aller plus loin : M (chaîne) = n × M (motif) ; M (motif) se calcule avec la formule brute du motif et les masses molaires atomiques.'] };
 }
 
@@ -7826,7 +7826,7 @@ function genOptimisationTG() {
     pieges: [[K, 'Vous avez gardé les quantités d’avant l’ajout : Qr = K à l’équilibre. L’ajout a changé n(éthanol), donc Qr.'], [nE4 * nE4 / (nA4 * aj4), 'Vous avez utilisé la seule quantité ajoutée pour n(éthanol) : il faut y ajouter celle déjà présente à l’équilibre.']],
     expl: <>n(éthanol) = {d(nA4, 2)} + {d(aj4, 2)} = {d(nA4 + aj4, 2)} mol ; Qr = {avecIndices(`frac(${d(nE4, 2)} × ${d(nE4, 2)}|${d(nA4, 2)} × ${d(nA4 + aj4, 2)})`)} = <b>{d(Qr4, 2)}</b>, inférieur à K = {K} : la transformation reprend dans le sens direct, vers plus d’ester.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Optimiser une étape de synthèse (estérification, K = 4) : rendement et réactif limitant, quotient de réaction, effet du retrait d’un produit et d’un ajout de réactif sur Qr.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour optimiser la synthèse d’un ester (estérification, K = 4), on calcule le rendement et le réactif limitant, puis on suit le quotient de réaction quand on retire un produit ou qu’on ajoute un réactif.', questions: [q1, q2, q3, q4],
     retenir: ['Rendement : η = frac(n(obtenue)|n(max)) × 100 ; n(max) est fixée par le réactif limitant.', 'Qr = frac(n(ester) × n(eau)|n(acide) × n(éthanol)) pour l’estérification ; Qr < K : sens direct ; Qr > K : sens inverse ; Qr = K : équilibre.', 'Un excès d’un réactif, ou l’élimination d’un produit, place Qr au-dessous de K : la transformation avance et le rendement augmente.', 'Température, catalyseur et concentration accélèrent la formation du produit sans changer K ni le rendement à l’équilibre.'] };
 }
 
