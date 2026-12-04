@@ -2771,11 +2771,9 @@ export const ENONCES = [
         pH: tok('8,2 à 10', 'Zone de virage de l’indicateur', 8.2, 'pH'),
         VE: tok(`${nb(p.VE, 1)} mL`, 'Volume de soude versé à l’équivalence', p.VE / 1000, 'L'),
       };
-      const texte = ['Un comprimé d’aspirine, de masse ', T('mc'), ', contient de l’acide acétylsalicylique (noté AH, de masse molaire ', T('M'),
-        ') et des excipients, qui ne réagissent pas avec la soude. Le comprimé est broyé puis l’acide est entièrement dissous dans un mélange eau–éthanol, dans une fiole jaugée de ', T('Vf'),
-        ' (solution S₀). On prélève ', T('VA'), ' de S₀ que l’on titre avec une solution de soude (Na⁺ + HO⁻) de concentration ', T('cB'),
-        ', en présence de phénolphtaléine (zone de virage de pH ', T('pH'), '). L’équivalence est repérée pour un volume de soude versé de ', T('VE'), '. ',
-        q === 0 ? 'Quelle est la concentration en acide acétylsalicylique de la solution S₀ ?' : 'Quelle masse d’acide acétylsalicylique contient un comprimé ?'];
+      const texte = ['Un comprimé d’aspirine de ', T('mc'), ' contient de l’acide acétylsalicylique AH (', T('M'), ') ; les excipients sont inertes vis-à-vis de la soude. Dissous dans une fiole jaugée de ', T('Vf'),
+        ' (S₀), on en titre ', T('VA'), ' de S₀ par de la soude à ', T('cB'), ' (indicateur de virage ', T('pH'), ') ; équivalence à ', T('VE'), '. ',
+        q === 0 ? 'Quelle est la concentration en AH de S₀ ?' : 'Quelle masse d’AH le comprimé contient-il ?'];
       const manque = null;
       const c0 = p.cB * p.VE / p.VA;
       if (q === 0) return { tokens, texte, utiles: ['VA', 'cB', 'VE'], derivees: [], manque,
@@ -2871,13 +2869,13 @@ export const ENONCES = [
         eps: tok('2,4×10³ L·mol⁻¹·cm⁻¹', 'Coefficient d’absorption molaire', p.eps, 'L·mol⁻¹·cm⁻¹'),
         theta: tok(`${p.theta} °C`, 'Température de la solution', p.theta, '°C'),
       };
-      const debut = ['On mesure l’absorbance d’une solution aqueuse de permanganate de potassium à ', T('lam'), ' avec un spectrophotomètre, dans une cuve de largeur ', T('l'),
-        '. On lit A = ', T('A'), '. À cette longueur d’onde, le coefficient d’absorption molaire des ions permanganate vaut ε = ', T('eps'), '. La solution est à ', T('theta'), '. La mesure est faite contre un blanc (solvant seul), avec une lumière monochromatique, et seuls les ions permanganate absorbent à cette longueur d’onde. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en ions permanganate de la solution (en mol·L⁻¹), en supposant la solution assez diluée pour que la loi de Beer-Lambert soit vérifiée ?'], utiles: ['A', 'l', 'eps'],
+      const debut = ['Une solution de permanganate de potassium est étudiée à ', T('lam'), ' (lumière monochromatique, blanc fait, seuls les ions MnO₄⁻ absorbent), dans une cuve de largeur ', T('l'),
+        '. On lit A = ', T('A'), '. Coefficient d’absorption molaire : ε = ', T('eps'), '. Solution à ', T('theta'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en ions permanganate (solution diluée) ?'], utiles: ['A', 'l', 'eps'],
         raisons: { lam: 'La longueur d’onde est déjà « contenue » dans la valeur de ε donnée pour cette longueur d’onde.', theta: 'La température n’apparaît pas dans la loi de Beer-Lambert (son effet éventuel sur ε est négligé ici).' },
         cherche: { bonne: 'La concentration c en ions permanganate (en mol·L⁻¹)', faux: ['La transmittance T de la solution (en %)', 'La concentration en masse de permanganate (en g·L⁻¹)', 'La quantité de matière de permanganate dans la cuve (en mol)'] },
         manque: null, solution: { txt: 'c = frac(A|ε·ℓ)', val: p.A / (p.eps * p.l), u: 'mol·L⁻¹' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quelle est la transmittance de la solution, c’est-à-dire la proportion de la lumière incidente qui la traverse (en %) ?'], utiles: ['A'],
+      return { tokens, derivees: [], texte: [...debut, 'Quelle est la transmittance de la solution (en %) ?'], utiles: ['A'],
         raisons: { lam: 'La longueur d’onde n’intervient pas pour passer de l’absorbance à la transmittance.', l: 'La largeur de la cuve est déjà prise en compte dans l’absorbance mesurée.',
           eps: 'ε et ℓ relient l’absorbance à la concentration ; ici on passe directement de A à T.', theta: 'La température n’intervient pas dans la relation entre absorbance et transmittance.' },
         cherche: { bonne: 'La transmittance T de la solution (en %)', faux: ['La concentration c en ions permanganate (en mol·L⁻¹)', 'La proportion de lumière absorbée par la solution (en %)', 'L’intensité lumineuse incidente (en W·m⁻²)'] },
@@ -6092,3 +6090,5 @@ Object.assign(SYMBOLES, {
 
 // Lot BTS 1 : chapitre « Tensioactifs et émulsions » (BTS MDC)
 ['Tensioactifs : de la structure à la CMC'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+// Lot BTS 5 : S'APP « données » de domaine « Chimie » (dosage d'un comprimé d'aspirine, solution de permanganate)
+['Chimie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

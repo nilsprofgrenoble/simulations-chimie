@@ -38,31 +38,55 @@ const D_FLUO = 'Fluorescence et phosphorescence : diagramme de Perrin-Jablonski'
 // ──────────────────────────────────────────────── ANA : prévoir sans calculer ────────────────────────────────────────────────
 export const BTSB_ANA = [
   // ── Mécanismes : type de réaction ──
-  { id: 'tr-ana-transposition', domaine: D_TR, titre: 'Un H qui change de carbone : quel type de réaction ?',
+  { id: 'tr-ana-transposition',
+    domaine: 'Types de réaction et transposition (BTS)',
+    titre: 'Un H qui change de carbone : quel type de réaction ?',
     enonce: 'Dans le carbocation CH₃–CH⁺–CH(CH₃)₂, un atome H du carbone voisin migre avec son doublet vers le carbone chargé et donne CH₃–CH₂–C⁺(CH₃)₂. Aucun atome n’est ajouté ni perdu.',
-    q: 'De quel type de réaction s’agit-il ?', options: [
+    q: 'De quel type de réaction s’agit-il ?',
+    options: [
       V('Une transposition : un H migre sur le carbone voisin', 'La formule du cation ne change pas : seule la position de l’atome H (et donc de la charge) change. C’est une transposition (migration 1,2 d’un hydrure).'),
       F('Une réaction acide-base : un H⁺ est transféré à une base', 'Il n’y a pas de base ici : l’hydrogène migre avec son doublet à l’intérieur du même ion, et non sous forme de H⁺ vers une autre espèce.'),
       F('Une élimination : un H est perdu et une double liaison se forme', 'Aucune double liaison ne se forme et aucun atome n’est perdu : la charge change simplement de carbone.'),
       F('Une substitution : un H est remplacé par un autre groupe', 'Aucun groupe extérieur n’intervient : l’atome qui bouge appartient déjà à l’ion.'),
-    ] },
-  { id: 'tr-ana-e1-acidebase', domaine: D_TR, titre: 'La dernière étape d’une élimination E1',
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('l’ion garde la même formule : seule la position de l’atome H, et donc celle de la charge, change', 'Un H se déplace avec son doublet vers le carbone voisin chargé.'),
+        F('un H⁺ est transféré vers une base qui capte le proton', 'Il n’y a pas de base ici : le H reste dans le même ion.'),
+        F('un groupe extérieur vient remplacer un atome d’hydrogène', 'Aucun groupe extérieur n’intervient : l’atome qui se déplace appartient déjà à l’ion.'),
+      ] } },
+  { id: 'tr-ana-e1-acidebase',
+    domaine: 'Types de réaction et transposition (BTS)',
+    titre: 'La dernière étape d’une élimination E1',
     enonce: 'Dans une élimination E1, le carbocation (CH₃)₃C⁺ cède un H⁺ à une molécule d’eau : on obtient (CH₃)₂C=CH₂ et H₃O⁺.',
-    q: 'Comment qualifier cette étape élémentaire, prise isolément ?', options: [
+    q: 'Comment qualifier cette étape élémentaire, prise isolément ?',
+    options: [
       V('Un transfert de H⁺ vers une base (H₂O) : une réaction acide-base', 'Le carbocation joue le rôle d’acide (il cède H⁺) et l’eau celui de base. Ce transfert crée la double liaison : avec l’étape qui forme le carbocation, l’ensemble est une élimination.'),
       F('Une substitution : l’eau remplace un groupe sur le carbone chargé', 'Ce serait le cas si l’eau attaquait le carbone C⁺ (SN1). Ici elle arrache un H⁺ : aucune liaison C–O ne se forme.'),
       F('Une transposition : un H migre vers le carbone chargé', 'Le H ne migre pas dans le cation : il le quitte, capté par l’eau.'),
       F('Une insertion : l’eau s’intercale dans une liaison C–H', 'L’eau ne s’intercale dans aucune liaison : elle capte seulement un H⁺.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('le carbocation cède un H⁺ à l’eau : l’eau joue le rôle de base, et la double liaison se forme', 'C’est un transfert de H⁺, donc une réaction acide-base.'),
+        F('l’eau se lie au carbone chargé pour remplacer un groupe', 'Ce serait le cas d’une substitution : ici l’eau capte un H⁺, elle ne se lie pas au carbone.'),
+        F('un H migre vers le carbone chargé à l’intérieur de l’ion', 'Dans cette étape le H quitte l’ion : il ne migre pas à l’intérieur.'),
+      ] } },
   // ── Mécanismes : étape lente et loi de vitesse ──
-  { id: 'sn-ana-etape-lente', domaine: D_SN, titre: 'Doubler le nucléophile : la vitesse change-t-elle ?',
+  { id: 'sn-ana-etape-lente',
+    domaine: 'Substitution ou élimination (BTS)',
+    titre: 'Doubler le nucléophile : la vitesse change-t-elle ?',
     enonce: 'Un halogénoalcane tertiaire réagit selon un mécanisme SN1 en deux étapes : rupture lente de C–Br (formation du carbocation), puis attaque rapide du nucléophile. On double la concentration du nucléophile, le reste étant inchangé.',
-    q: 'Quel effet attend-on sur la vitesse globale de la réaction ?', options: [
+    q: 'Quel effet attend-on sur la vitesse globale de la réaction ?',
+    options: [
       V('Aucun effet notable : le nucléophile agit après l’étape lente', 'La vitesse globale est fixée par l’étape lente, qui ne fait intervenir que le substrat : v = k·[RBr]. Le nucléophile agit ensuite, dans une étape rapide.'),
       F('La vitesse est doublée, car il y a deux fois plus de nucléophile', 'Ce serait vrai pour un mécanisme en une seule étape (SN2). Ici, l’étape lente ne contient pas le nucléophile.'),
       F('La vitesse est divisée par deux, car le nucléophile ralentit la rupture de C–Br', 'Le nucléophile n’intervient pas dans la rupture de C–Br : il ne peut ni l’accélérer ni la ralentir.'),
       F('La vitesse est multipliée par quatre, car les deux étapes sont accélérées', 'Seule l’étape lente fixe la vitesse globale, et elle ne dépend pas du nucléophile.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+        V('la vitesse globale est fixée par l’étape lente, qui ne fait intervenir que le substrat : v = k·[RBr]', 'Le nucléophile intervient après l’étape lente : sa concentration n’apparaît pas dans la loi de vitesse.'),
+        F('la vitesse globale est la somme des vitesses des deux étapes, donc elle dépend du nucléophile', 'La vitesse globale suit l’étape la plus lente, non la somme des deux.'),
+        F('doubler la concentration d’un réactif double toujours la vitesse', 'Cela n’est vrai que pour un réactif qui figure dans la loi de vitesse.'),
+      ] } },
   // ── Cinétique : diène conjugué, conditions ──
   { id: 'cinet-ana-non-conjugue', domaine: D_CIN, titre: 'Un diène non conjugué : pas de produit 1,4',
     enonce: 'Dans l’hexa-1,5-diène CH₂=CH–CH₂–CH₂–CH=CH₂, deux CH₂ séparent les deux doubles liaisons. H⁺ se fixe sur un CH₂ terminal et donne le carbocation secondaire CH₃–CH⁺–CH₂–CH₂–CH=CH₂.',
@@ -226,18 +250,28 @@ export const BTSB_ANA = [
 // ──────────────────────────────────────────────── VAL : ça paraît plausible ? ────────────────────────────────────────────────
 export const BTSB_VAL = [
   P({ id: 'tr-val-addition-substitution', domaine: D_TR, niveau: 2, titre: 'Hydratation d’un alcène : addition ou substitution ?', plausible: false,
-    enonce: 'On étudie CH₃–CH=CH₂ + H₂O → CH₃–CH(OH)–CH₃, en milieu acide. Un élève écrit : « C’est une substitution, car un groupe OH apparaît dans le produit. »',
-    reperes: [['Substitution', 'un groupe est remplacé par un autre sur le même atome'], ['Addition', 'des atomes se fixent sur une liaison multiple']],
+    enonce: 'On étudie la réaction du propène avec l’eau, en milieu acide : CH₃–CH=CH₂ + H₂O → CH₃–CH(OH)–CH₃ (1 seul produit). Un élève écrit : « C’est une substitution, car un groupe OH apparaît dans le produit. »',
+    reperes: [['Propène', 'alcène : possède une liaison double C=C'], ['Propan-2-ol', 'alcool saturé : ne possède que des liaisons simples']],
+    estimation: { q: 'Compte les liaisons multiples de la molécule organique avant et après la réaction.', aide: 'Écris les formules développées du propène et du propan-2-ol.', conclusion: 'Rien n’est remplacé : la liaison C=C se sature, c’est une addition. L’affirmation n’est pas plausible.', options: [
+      V('une liaison double C=C avant, aucune après', 'La liaison double C=C a disparu : l’eau s’est fixée sur les deux carbones.'),
+      F('aucune avant, une après', 'Le propène possède bien une liaison double C=C ; le propan-2-ol n’en a pas.'),
+      F('la même chose avant et après', 'La liaison double C=C du propène a disparu dans le produit.'),
+    ] },
     ver: 'Aucun groupe n’est remplacé : H et OH se fixent de part et d’autre de la double liaison C=C, qui devient simple. C’est une addition (hydratation de l’alcène). Dans une substitution, un groupe partant disparaîtrait du réactif.',
-    q2: 'Quelle observation montre l’erreur ?',
+    q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('Rien n’est remplacé : H₂O se fixe sur C=C, qui devient simple', 'Les deux atomes de la molécule d’eau se fixent sur les deux carbones de la double liaison : c’est la définition d’une addition.'),
-      F('L’alcool formé est secondaire, donc la réaction est forcément une addition', 'La classe de l’alcool ne détermine pas le type de réaction : c’est ce qui change dans les liaisons du réactif qui compte.'),
-      F('Un acide est présent, donc la réaction est forcément une réaction acide-base', 'L’acide joue ici le rôle de catalyseur : le type de la réaction se juge sur la transformation de la molécule organique.'),
-    ] }),
+      V('Il se fie à l’apparition de OH sans regarder ce qui est remplacé', 'Rien n’est remplacé : H et OH se fixent de part et d’autre de la double liaison C=C, qui devient simple.'),
+      F('Il croit qu’un alcool secondaire est toujours obtenu par addition', 'La classe de l’alcool ne détermine pas le type de réaction.'),
+      F('Il confond la réaction avec une réaction acide-base à cause de l’acide présent', 'L’acide joue ici le rôle de catalyseur : il ne définit pas le type de réaction.'),
+    ]}),
   P({ id: 'sn-val-sn2-ordre', domaine: D_SN, niveau: 2, titre: 'SN2 : une étape, donc ordre 1 ?', plausible: false,
     enonce: 'Pour la SN2 du 1-bromobutane avec HO⁻, un élève écrit : « La réaction se fait en une seule étape, donc la vitesse ne dépend que de la concentration en 1-bromobutane : v = k·[RBr]. »',
-    reperes: [['SN2', 'une étape, un seul état de transition où le substrat et le nucléophile sont présents'], ['Loi de vitesse d’une étape unique', 'elle contient les concentrations des entités qui y participent']],
+    reperes: [['Mécanisme SN2', 'le nucléophile attaque le carbone par l’arrière pendant que le groupe partant s’éloigne']],
+    estimation: { q: 'On double la concentration de HO⁻, celle du 1-bromobutane restant la même : que prévois-tu pour la vitesse de la SN2 ?', aide: 'Dans l’état de transition de la SN2, quelles espèces sont présentes ?', conclusion: 'La vitesse dépend de [HO⁻] : l’ordre global est 2, et non 1 comme l’écrit l’élève.', options: [
+      V('elle double environ', 'HO⁻ participe à l’unique étape : sa concentration intervient dans la vitesse.'),
+      F('elle ne change pas', 'HO⁻ attaque le carbone dans l’étape qui fixe la vitesse : sa concentration compte.'),
+      F('elle est multipliée par quatre', 'Un seul facteur est doublé et il intervient à la puissance 1 : la vitesse double.'),
+    ] },
     ver: 'Dans une SN2, le nucléophile attaque pendant que Br⁻ part : HO⁻ participe à l’unique étape, donc [HO⁻] figure dans la loi de vitesse : v = k·[RBr]·[HO⁻], d’ordre global 2. L’ordre 1 est celui de la SN1, où l’étape lente ne contient que le substrat.',
     q2: 'Quelle est l’erreur de raisonnement ?',
     options: [
