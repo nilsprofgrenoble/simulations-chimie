@@ -4636,21 +4636,21 @@ export const ENONCES = [
   // ───────────────────────────── Signal sonore (2GT) : période et fréquence
   {
     id: 'son2gt-per-sapp-note', domaine: 'Signal sonore : période et fréquence (2GT)', titre: 'Une note enregistrée avec un micro', noms: ['Période T du son', 'Fréquence f du son'],
-    gen: () => ({ n: tire([4, 5, 8, 10]), T: tire([0.5, 1, 2, 2.5, 4, 5]), A: tire([0.4, 0.6, 0.8]), prix: tire([15, 25, 40]) }),
+    gen: () => ({ n: tire([4, 5, 8, 10]), T: tire([0.5, 1, 2, 2.5, 4, 5]), A: tire([0.4, 0.6, 0.8]), tot: tire([1, 2, 3]) }),
     build: (p, q) => {
       const dt = Math.round(p.n * p.T * 1e6) / 1e6, Tp = p.T;
       const tokens = {
         dt: tok(`${nb(dt)} ms`, 'Durée des motifs comptés', dt, 'ms'),
         n: tok(`${p.n} motifs`, 'Nombre de motifs complets comptés', p.n, 'motifs'),
         A: tok(`${nb(p.A, 1)} V`, 'Amplitude du signal', p.A, 'V'),
-        prix: tok(`${p.prix} €`, 'Prix du micro', p.prix, '€'),
+        tot: tok(`${p.tot} s`, 'Durée totale de l’enregistrement', p.tot, 's'),
       };
-      const raisons = { A: 'L’amplitude donne la force du son, pas sa période ni sa fréquence.', prix: 'Le prix du micro ne dit rien sur le signal enregistré.' };
-      const debut = ['Un micro enregistre une note de musique tenue ; son oscillogramme est périodique. Sur l’écran, ', T('n'), ' durent ', T('dt'), '. L’amplitude du signal est ', T('A'), ' et le micro a coûté ', T('prix'), '. '];
+      const raisons = { A: 'L’amplitude donne la force du son, pas sa période ni sa fréquence.', tot: 'La durée totale de l’enregistrement n’est pas la durée d’un motif : elle ne donne pas la période.' };
+      const debut = ['Un micro enregistre pendant ', T('tot'), ' une note de musique tenue ; son oscillogramme est périodique. Sur l’écran, ', T('n'), ' durent ', T('dt'), '. L’amplitude du signal est ', T('A'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la période du son ?'], utiles: ['dt', 'n'], raisons,
         cherche: { bonne: 'La période T du son (durée d’un motif)', faux: ['La fréquence f du son (en Hz)', 'La durée totale de l’enregistrement', 'L’amplitude du signal (en V)'] },
         manque: null, solution: { txt: 'T = frac(Δt|N) : durée des motifs comptés divisée par leur nombre', val: Tp, u: 'ms' } };
-      return { tokens, derivees: [{ id: 'T', nom: 'Période du son', expr: 'T = frac(Δt|N)', val: Tp, u: 'ms' }, 'période en secondes : frac(T (ms)|1 000)'],
+      return { tokens, derivees: ['période du son : T = frac(Δt|N)', 'période en secondes : frac(T (ms)|1 000)'],
         texte: [...debut, 'Quelle est la fréquence du son ?'], utiles: ['dt', 'n'], raisons,
         cherche: { bonne: 'La fréquence f du son (en Hz)', faux: ['La période T du son (en ms)', 'L’amplitude du signal (en V)', 'Le nombre de motifs par minute'] },
         manque: null, solution: { txt: 'f = frac(1|T), avec T = frac(Δt|N) en secondes', val: SS2.frequenceHz(Tp), u: 'Hz' } };
@@ -4672,7 +4672,7 @@ export const ENONCES = [
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la période du signal ?'], utiles: ['base', 'k'], raisons,
         cherche: { bonne: 'La période T du signal (en ms)', faux: ['La fréquence f du signal (en Hz)', 'L’amplitude du signal (en V)', 'Le nombre de motifs à l’écran'] },
         manque: null, solution: { txt: 'T = nombre de carreaux d’un motif × durée d’un carreau', val: Tp, u: 'ms' } };
-      return { tokens, derivees: [{ id: 'T', nom: 'Période du signal', expr: 'T = carreaux × durée d’un carreau', val: Tp, u: 'ms' }, 'période en secondes : frac(T (ms)|1 000)'],
+      return { tokens, derivees: ['période du signal : T = carreaux × durée d’un carreau', 'période en secondes : frac(T (ms)|1 000)'],
         texte: [...debut, 'Quelle est la fréquence du signal ?'], utiles: ['base', 'k'], raisons,
         cherche: { bonne: 'La fréquence f du signal (en Hz)', faux: ['La période T du signal (en ms)', 'L’amplitude du signal (en V)', 'La durée de tout l’écran'] },
         manque: null, solution: { txt: 'f = frac(1|T), avec T en secondes', val: SS2.frequenceHz(Tp), u: 'Hz' } };
@@ -5210,12 +5210,12 @@ export const ENONCES = [
         d: tok(`${p.duree} min`, 'Durée de l’expérience', p.duree, 'min'),
       };
       const raisons = { m: 'La moyenne donne la valeur centrale ; elle ne sert pas à calculer l’incertitude-type.', prix: 'Le prix de l’instrument ne dit rien sur la dispersion des mesures.', d: 'La durée de l’expérience ne change pas le calcul de u.' };
-      const debut = ['Un élève répète ', T('n'), ' la mesure de ' + sit.mesurande + '. Il a payé son instrument ', T('prix'), '. La moyenne de la série est ', T('m'), ' et son écart-type est ', T('s'), '. L’expérience a duré ', T('d'), '. '];
+      const debut = ['Un élève répète ', T('n'), ' la mesure de ' + sit.mesurande + ', dans les mêmes conditions. Il a payé son instrument ', T('prix'), '. La moyenne de la série est ', T('m'), ' et son écart-type est ', T('s'), '. L’expérience a duré ', T('d'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est l’incertitude-type u de la moyenne ?'],
         utiles: ['s', 'n'], raisons,
         cherche: { bonne: 'L’incertitude-type u de la moyenne (dans l’unité de la mesure)', faux: ['L’écart entre la moyenne et la valeur de référence', 'Le nombre de mesures à ajouter', 'Le prix d’une mesure (en €)'] },
         manque: null, solution: { txt: 'u = frac(s|sqrt(n))', val: u, u: un } };
-      return { tokens, derivees: [{ id: 'u', nom: 'Incertitude-type actuelle', expr: 'u = frac(s|sqrt(n))', val: u, u: un }], texte: [...debut, 'Combien de mesures faudrait-il faire en tout pour que u soit deux fois plus petite, avec le même instrument et le même protocole ?'],
+      return { tokens, derivees: [], texte: [...debut, 'Combien de mesures faut-il en tout pour que u soit deux fois plus petite (même instrument, même protocole) ?'],
         utiles: ['n'], raisons: { ...raisons, s: 'Déjà utilisé pour calculer u : pour la diviser par 2, il suffit de savoir que cela demande 4 fois plus de mesures.' },
         cherche: { bonne: 'Le nombre total de mesures à faire (sans unité)', faux: ['Le nombre de mesures à ajouter à la série', 'La nouvelle incertitude-type (dans l’unité de la mesure)', 'Le temps nécessaire pour refaire l’expérience (en min)'] },
         manque: null, solution: { txt: 'diviser u par 2 demande 4 fois plus de mesures : n × 4', val: 4 * p.n, u: 'mesures' } };
@@ -5379,23 +5379,24 @@ export const ENONCES = [
       for (let essai = 0; essai < 200; essai++) {
         const centre = tire([0.55, 0.6, 0.65]), v = Array.from({ length: 5 }, () => Math.round((centre + (Math.random() - 0.5) * 0.16) * 100) / 100);
         const m = v.reduce((a, b) => a + b, 0) / 5;
-        if (new Set(v).size === 5 && v.every(x => Math.abs(x - m) > 0.004)) return { v, H: tire([1.2, 1.5, 1.8, 2]), prix: tire([8, 12, 15]) };
+        if (new Set(v).size === 5 && v.every(x => Math.abs(x - m) > 0.004)) return { v, H: { 0.55: 1.5, 0.6: 1.8, 0.65: 2.1 }[centre], prix: tire([8, 12, 15]) };
       }
       return { v: [0.58, 0.64, 0.61, 0.55, 0.66], H: 1.8, prix: 12 };
     },
     build: (p, q) => {
-      const m = p.v.reduce((a, b) => a + b, 0) / 5, max = Math.max(...p.v);
+      const m = p.v.reduce((a, b) => a + b, 0) / 5, max = Math.max(...p.v), th = Math.round(Math.sqrt(2 * p.H / 9.81) * 100) / 100;
       const tokens = {
         H: tok(`${nb(p.H, 2)}\u00a0m`, 'Hauteur de chute de la bille', p.H, 'm'),
         prix: tok(`${p.prix}\u00a0€`, 'Prix du chronomètre', p.prix, '€'),
+        th: tok(`${nb(th, 2)}\u00a0s`, 'Durée de chute donnée par un calcul théorique', th, 's'),
         ...Object.fromEntries(p.v.map((x, i) => [`t${i + 1}`, tok(`${nb(x, 2)}\u00a0s`, `Durée de chute n° ${i + 1}`, x, 's')])),
       };
-      const debut = ['Un élève lâche une bille de ', T('H'), ' de haut et chronomètre cinq fois sa chute, avec un chronomètre à ', T('prix'), ' : ', T('t1'), ' ; ', T('t2'), ' ; ', T('t3'), ' ; ', T('t4'), ' ; ', T('t5'), '. '];
-      const raisons = { H: 'La hauteur sert à calculer la durée théorique de la chute, pas à résumer les cinq mesures.', prix: 'Le prix de l’appareil ne change pas les valeurs mesurées.' };
+      const debut = ['Un élève lâche une bille de ', T('H'), ' de haut et chronomètre cinq fois sa chute, avec un chronomètre à ', T('prix'), ' : ', T('t1'), ' ; ', T('t2'), ' ; ', T('t3'), ' ; ', T('t4'), ' ; ', T('t5'), '. Un calcul théorique donne ', T('th'), '. '];
+      const raisons = { H: 'La hauteur sert à calculer la durée théorique de la chute, pas à résumer les cinq mesures.', prix: 'Le prix de l’appareil ne change pas les valeurs mesurées.', th: 'C’est une valeur calculée, pas une mesure de la série : elle ne sert pas à résumer les cinq mesures.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la durée moyenne de chute ?'], utiles: ['t1', 't2', 't3', 't4', 't5'], raisons,
         cherche: { bonne: 'La moyenne des cinq durées mesurées (en s)', faux: ['Le nombre de mesures de la série (sans unité)', 'La plus grande durée de la série (en s)', 'Le prix d’une mesure (en €)'] },
         manque: null, solution: { txt: 'moyenne = frac(somme des cinq durées|5)', val: m, u: 's' } };
-      return { tokens, derivees: [{ id: 'moy', nom: 'Moyenne des cinq durées', expr: 'frac(somme des durées|5)', val: m, u: 's' }], texte: [...debut, 'De combien la plus grande durée dépasse-t-elle la moyenne des cinq durées ?'], utiles: ['t1', 't2', 't3', 't4', 't5'], raisons,
+      return { tokens, derivees: ['moyenne des cinq durées : frac(somme des durées|5)'], texte: [...debut, 'De combien la plus grande durée dépasse-t-elle la moyenne des cinq durées ?'], utiles: ['t1', 't2', 't3', 't4', 't5'], raisons,
         cherche: { bonne: 'L’écart entre la plus grande durée et la moyenne (en s)', faux: ['La différence entre la plus grande et la plus petite durée (en s)', 'La moyenne des cinq durées (en s)', 'Le rapport entre la plus grande durée et la hauteur (en s/m)'] },
         manque: null, solution: { txt: 'écart = plus grande durée − moyenne', val: max - m, u: 's' } };
     },
@@ -5405,9 +5406,9 @@ export const ENONCES = [
     gen: () => ({ e: tire([[2, 5, 9, 6, 3], [1, 4, 10, 7, 3], [3, 6, 8, 5, 3], [2, 6, 8, 5, 4]]), prix: tire([5, 9, 14]) }),
     build: (p, q) => {
       const [, e2, e3] = p.e, bornes = ['1,10', '1,15', '1,20', '1,25', '1,30', '1,35'];
-      const tokens = { N: tok('25 mesures', 'Nombre total de mesures', 25, ''), prix: tok(`${p.prix}\u00a0€`, 'Prix du chronomètre', p.prix, '€'),
-        ...Object.fromEntries(p.e.map((x, i) => [`e${i + 1}`, tok(`${x} mesures`, `Mesures de ${bornes[i]}\u00a0s à ${bornes[i + 1]}\u00a0s`, x, '')])) };
-      const debut = ['Un élève chronomètre ', T('N'), ' la durée entre deux gouttes d’un robinet (chronomètre à ', T('prix'), ') et les range dans un histogramme, par classes de 0,05 s. De 1,10 s à 1,15 s : ', T('e1'), ' ; de 1,15 s à 1,20 s : ', T('e2'), ' ; de 1,20 s à 1,25 s : ', T('e3'), ' ; de 1,25 s à 1,30 s : ', T('e4'), ' ; de 1,30 s à 1,35 s : ', T('e5'), '. '];
+      const tokens = { N: tok('25 fois', 'Nombre total de mesures', 25, ''), prix: tok(`${p.prix}\u00a0€`, 'Prix du chronomètre', p.prix, '€'),
+        ...Object.fromEntries(p.e.map((x, i) => [`e${i + 1}`, tok(`${x}`, `Nombre de mesures de ${bornes[i]}\u00a0s à ${bornes[i + 1]}\u00a0s`, x, 'mesures')])) };
+      const debut = ['Un élève chronomètre ', T('N'), ' la durée entre deux gouttes d’un robinet (chronomètre à ', T('prix'), '). Nombre de mesures par classe de 0,05 s : de 1,10 à 1,15 s, ', T('e1'), ' ; de 1,15 à 1,20 s, ', T('e2'), ' ; de 1,20 à 1,25 s, ', T('e3'), ' ; de 1,25 à 1,30 s, ', T('e4'), ' ; de 1,30 à 1,35 s, ', T('e5'), '. '];
       const pasClasse = 'Cette classe ne fait pas partie de la zone demandée.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Combien de mesures sont comprises entre 1,15 s et 1,25 s ?'], utiles: ['e2', 'e3'],
         raisons: { N: 'Le nombre total n’est pas nécessaire pour additionner deux barres voisines.', prix: 'Le prix de l’appareil ne dit rien sur les mesures.', e1: pasClasse, e4: pasClasse, e5: pasClasse },
@@ -5622,7 +5623,8 @@ export const ENONCES = [
   // ───────────────────────────── Corps pur ou mélange (2GT, sim 196) : écart avec une référence, zone de la vraie température
   {
     id: 'pur2gt-sapp-flacon', schema: () => ({ type: 'becher', gauche: 'solvant' }), domaine: 'Corps purs et mélanges (2GT)', titre: 'Un flacon de solvant sans étiquette', noms: ['Écart avec la référence', 'Plus haute valeur possible de la température'],
-    gen: () => { const id = tire(['acetone', 'ethanol', 'cyclohexane', 'eau']), prec = tire([0.5, 1, 1, 2]), ref = PUR.CORPS[id].Tvap; return { id, prec, lue: Math.round((ref + tire([-0.6, -0.4, -0.2, 0.2, 0.4, 0.6]) * prec) * 10) / 10, m: tire([20, 30, 50, 80, 120]), v: tire([50, 100, 250]) }; },
+    gen: () => { const id = tire(['acetone', 'ethanol', 'cyclohexane', 'eau']), prec = tire([0.5, 1, 1, 2]), ref = PUR.CORPS[id].Tvap, v = tire([50, 100, 250]), rho = { acetone: 0.79, ethanol: 0.79, cyclohexane: 0.78, eau: 1.0 }[id];
+      return { id, prec, lue: Math.round((ref + tire([-0.6, -0.4, -0.2, 0.2, 0.4, 0.6]) * prec) * 10) / 10, m: Math.round(rho * v * tire([0.4, 0.6, 0.8]) / 5) * 5, v }; },
     build: epure((p, q) => {
       const c = PUR.CORPS[p.id], ref = c.Tvap;
       const tokens = {
@@ -5644,7 +5646,8 @@ export const ENONCES = [
   },
   {
     id: 'pur2gt-sapp-saumure', domaine: 'Corps purs et mélanges (2GT)', titre: 'Une eau qui bout trop haut', noms: ['Écart avec l’eau pure', 'Plus basse valeur possible de la température'],
-    gen: () => ({ lue: tire([101.5, 102, 102.5, 103]), prec: tire([0.5, 0.5, 1]), sel: tire([50, 100, 150]), V: tire([250, 500, 1000]) }),
+    gen: () => { const [sel, V] = tire([[50, 250], [50, 500], [100, 500], [100, 1000], [150, 500], [150, 1000]]);   // concentrations de 100 à 300 g/L (solubilité du sel : environ 360 g/L)
+      return { lue: 100 + Math.round(1.85 * 0.512 * (sel / 58.44) / (V / 1000) * 2) / 2, prec: tire([0.5, 0.5, 1]), sel, V }; },
     build: epure((p, q) => {
       const tokens = {
         lue: tok(`${nb(p.lue, 1)}\u00a0°C`, 'Température lue pendant l’ébullition', p.lue, '°C'),
@@ -6039,10 +6042,15 @@ const SYMBOLES = {
   cristal: { me: 'm_eau', mb: 'm_bécher', s60: 's₆₀', s20: 's₂₀', dur: 'Δt' },
   'phot1g-sapp-photon': { lam: 'λ', c: 'c', h: 'h', P: 'P', d: 'd', t: 'Δt' },
   'you-sapp-young': { lam: 'λ', a: 'a', D: 'D', P: 'P', w: '', d: 'd', N: 'N' },
-  'son2gt-per-sapp-note': { dt: 'Δt', n: 'N', A: 'A', prix: '' },
+  'son2gt-per-sapp-note': { dt: 'Δt', n: 'N', A: 'A', tot: '' },
   'mes2gt-inc-sapp-incertitude': { n: 'n', s: 's', m: 'm', prix: '', d: 'Δt' },
   'mes2gt-inc-sapp-reference': { m: 'm', u: 'u', ref: 'm_réf', n: 'n', an: '' },
   'son2gt-per-sapp-ecran': { base: '', k: '', sens: '', h: '' },
+  'mes2gt-var-sapp-moyenne': { H: 'h', prix: '', th: 't_théo', t1: 't₁', t2: 't₂', t3: 't₃', t4: 't₄', t5: 't₅' },
+  'mes2gt-var-sapp-histo': { N: 'N', prix: '', e1: 'n₁', e2: 'n₂', e3: 'n₃', e4: 'n₄', e5: 'n₅' },
+  'pur2gt-sapp-flacon': { lue: 'θ_lue', ref: 'θ_réf', prec: 'Δθ', m: 'm', v: 'V' },
+  'pur2gt-sapp-saumure': { lue: 'θ_lue', ref: 'θ_réf', prec: 'Δθ', sel: 'm_sel', V: 'V' },
+  'nuc2gt-sapp-fissions': { n: 'n', k: 'N_fissions', tot: 'N_neutrons', AU: 'A', ZU: 'Z' },
   'niv1g-sapp-transition': { Ei: 'E_i', Ef: 'E_f', h: 'h', c: 'c', ev: '1 eV', P: 'P', U: 'U', t: 'Δt' },
 };
 export function nouvelEnonce(id, q, forceParams) {
@@ -6058,4 +6066,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)']);
