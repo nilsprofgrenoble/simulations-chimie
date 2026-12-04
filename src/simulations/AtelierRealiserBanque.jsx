@@ -2644,7 +2644,7 @@ function genTorCalcul() {
   const [bits, vref] = tire([[10, 3.3], [10, 5], [12, 3.3], [12, 5]]);
   const T = lieu[2], U = 0.5 + 0.01 * T, nmax = 2 ** bits - 1, q = vref / nmax, N = U / q;
   const g3 = v => FM.nbf(v, 3);
-  const intro = `On installe une alarme dans ${lieu[0]} : elle doit se déclencher ${lieu[1]} ${T}${NB}°C. Le capteur de température délivre 0,500${NB}V à 0${NB}°C, et sa tension augmente de 0,010${NB}V par degré. Le convertisseur analogique-numérique (CAN) du microcontrôleur code sur ${bits}${NB}bits une tension de 0 à ${FM.nbf(vref, 1)}${NB}V ; son quantum q est la pleine échelle divisée par 2ⁿ − 1. Le programme compare directement le nombre N lu par le CAN à un seuil.`;
+  const intro = `On installe une alarme dans ${lieu[0]}. Elle doit se déclencher ${lieu[1]} ${T}${NB}°C. Le capteur de température délivre 0,500${NB}V à 0${NB}°C, et sa tension augmente de 0,010${NB}V par degré. Le convertisseur analogique-numérique (CAN) du microcontrôleur code sur ${bits}${NB}bits une tension de 0 à ${FM.nbf(vref, 1)}${NB}V ; son quantum q est la pleine échelle divisée par 2ⁿ − 1. Le programme compare directement le nombre N lu par le CAN à un seuil.`;
   const q1 = { id: 't0', type: 'num', q: <>Quelle est la <b>tension du capteur</b> au seuil d’alarme, en V ?</>, unite: 'V', vrai: U, tolRel: 0.004, csMin: 3,
     aide: <>U = 0,500 + 0,010 × T, avec T en °C.</>,
     pieges: [[0.01 * T, 'Vous avez oublié les 0,500 V délivrés à 0 °C.'], [0.5 + 0.1 * T, 'La sensibilité est de 0,010 V par degré, pas 0,10 V.']],
@@ -2673,7 +2673,7 @@ function genChmCalcul() {
   } while (A < 4 || Amax - A < 0.15);
   const q = 5 / (2 ** bits - 1), s = A * (Umax - Umin) / course, res = q / s;   // s en V/mm, res en mm
   const g1 = v => FM.nbf(v, 1), g2 = v => FM.nbf(v, 2), g3 = v => FM.nbf(v, 3);
-  const intro = `${cas.app[0].toUpperCase()}${cas.app.slice(1)} a une résistance qui varie linéairement de ${Rmin}${NB}Ω à ${Rmax}${NB}Ω sur une course de ${course}${NB}${cas.u}. Il est monté dans un pont diviseur de tension : un générateur de E = 1,00${NB}V alimente en série une résistance fixe Rf = ${Rf}${NB}Ω et le capteur, et la tension du pont est prise aux bornes du capteur. Un amplificateur, dont la sortie est limitée à 5${NB}V, est suivi d’un CAN de ${bits}${NB}bits et de pleine échelle 5${NB}V (quantum q = pleine échelle / (2ⁿ − 1)).`;
+  const intro = `${cas.app[0].toUpperCase()}${cas.app.slice(1)} a une résistance qui varie linéairement de ${Rmin}${NB}Ω à ${Rmax}${NB}Ω sur une course de ${course}${NB}${cas.u}. Il est monté dans un pont diviseur de tension : un générateur de E = 1,00${NB}V alimente en série une résistance fixe Rf = ${Rf}${NB}Ω et le capteur, et la tension du pont est prise aux bornes du capteur. Un amplificateur, dont la sortie est limitée à 5${NB}V, est suivi d’un CAN de ${bits}${NB}bits et de pleine échelle 5${NB}V (son quantum est la pleine échelle divisée par 2ⁿ − 1).`;
   const q1 = { id: 'c0', type: 'num', q: <>Quelle est la <b>tension maximale</b> du pont (course maximale), en V ?</>, unite: 'V', vrai: Umax, tolRel: 0.01, csMin: 3,
     aide: <>Us = E × <Frac haut={<>R</>} bas={<>R + Rf</>} /> avec R = {Rmax}{NB}Ω.</>,
     pieges: [[1, 'La tension du pont est inférieure à E : une partie de E est aux bornes de Rf.'], [Rf / (Rmax + Rf), 'C’est la tension aux bornes de Rf : prenez la tension aux bornes du capteur, R au numérateur.']],
