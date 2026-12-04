@@ -35,7 +35,7 @@ export default {
     { id: 'profil', nom: 'Lire un profil à deux produits', capacite: 'Extraire d’un profil de réaction les informations qui expliquent la formation de deux produits : barrières d’activation, stabilité des produits.',
       refs: [...S('cinet-profil'), ...VV('cinet-val-stable-rapide')] },
     { id: 'conditions', nom: 'Contrôle cinétique ou thermodynamique', capacite: 'Produit majoritaire : facteurs temps et température. Exploiter les conditions expérimentales (température, durée) pour savoir quel produit domine.',
-      refs: [...S('cinet-conditions', 'cinet-arrhenius'), ...A('cinet-ana-froid-long')] },
+      refs: [...S('cinet-conditions'), ...A('cinet-ana-froid-long')] },
     { id: 'equilibre', nom: 'La composition à l’équilibre', capacite: 'Exploiter les conditions expérimentales pour rendre compte du produit majoritaire obtenu à l’équilibre.',
       refs: [...S('cinet-equilibre'), ...VV('cinet-val-equilibre-egal')] },
   ],
@@ -139,11 +139,11 @@ export default {
   // ───────────────────────── S7 · Formulation : plans d’expériences ─────────────────────────
   'bts-plans': [
     { id: 'melange', nom: 'Plan de mélange : fractions et somme égale à 1', capacite: 'Plan de mélanges ternaires : mettre en œuvre un plan d’expériences pour développer ou optimiser une formule (facteurs d’entrée, réponses, fractions dont la somme vaut 1).',
-      refs: [...S('pmel-melange'), ...A('pmel-pas-de-constante', 'pmel-composant-seul'), ...VV('pmel-val-fractions')] },
+      refs: [...S('pmel-melange'), ...A('pmel-composant-seul'), ...VV('pmel-val-fractions')] },
     { id: 'modele-melange', nom: 'Exploiter le modèle d’un plan de mélange', capacite: 'Exploiter les résultats d’un plan de mélange : interaction entre deux constituants (synergie, antagonisme), prévision d’une formule.',
       refs: [...A('pmel-ecart-milieu-sens'), ...VV('pmel-val-prevision'), ...R('pmel-calcul')] },
     { id: 'factoriel', nom: 'Plan factoriel : coder, calculer les effets', capacite: 'Plan factoriel complet : mettre en œuvre un plan, coder les niveaux, calculer les effets des facteurs et exploiter les résultats (interactions).',
-      refs: [...S('pfac-flan'), ...A('pfac-niveau-central', 'pfac-parallele'), ...VV('pfac-val-coefficient'), ...R('pfac-calcul')] },
+      refs: [...S('pfac-flan'), ...A('pfac-parallele'), ...VV('pfac-val-coefficient'), ...R('pfac-calcul')] },
     { id: 'validite', nom: 'Valider un plan et ses limites', capacite: 'Évaluer la validité d’un plan d’expériences : degrés de liberté, essai de contrôle, effets confondus (les plans fractionnaires sont un prolongement du référentiel).',
       refs: [...A('pmel-centre-controle', 'pfac-fraction-essais', 'pfac-alias-hierarchie'), ...VV('pfac-val-sature')] },
     { id: 'isoreponses', nom: 'Courbes isoréponses : choisir ses conditions', capacite: 'Exploiter des courbes isoréponses pour choisir les conditions de formulation.',

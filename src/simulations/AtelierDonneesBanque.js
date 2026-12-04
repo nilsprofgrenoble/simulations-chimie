@@ -4080,18 +4080,19 @@ export const ENONCES = [
         mB: tok(`${nb(p.mB)} g`, 'Masse d’huile de ricin (B)', p.mB, 'g'),
         mC: tok(`${nb(p.mC)} g`, 'Masse de cire d’abeille (C)', p.mC, 'g'),
         T: tok(`${p.T} °C`, 'Température de coulée', p.T, '°C'),
+        mbat: tok('4,0 g', 'Masse d’un bâton de rouge à lèvres fini', 4, 'g'),
       };
       const debut = ['Pour un rouge à lèvres, on mélange ', T('mA'), ' de cire de candelilla (A), ', T('mB'), ' d’huile de ricin (B) et ', T('mC'), ' de cire d’abeille (C), coulés à ', T('T'), '. '];
-      if (q === 0) return { tokens, derivees: [{ id: 'tot', nom: 'Masse totale des corps gras', expr: 'm_A + m_B + m_C', val: tot, u: 'g' }],
-        texte: [...debut, 'On veut décrire la composition par les fractions massiques. Quelle est la fraction de cire d’abeille ?'],
+      if (q === 0) return { tokens, derivees: [],
+        texte: [...debut, 'Un bâton fini pèse ', T('mbat'), '. On veut décrire la composition des corps gras par les fractions massiques. Quelle est la fraction de cire d’abeille ?'],
         utiles: ['mA', 'mB', 'mC'],
-        raisons: { T: 'La température de coulée ne change pas la composition du mélange.' },
+        raisons: { T: 'La température de coulée ne change pas la composition du mélange.', mbat: 'Le bâton contient aussi d’autres ingrédients (pigments, parfum) : la fraction se calcule sur les trois corps gras, pas sur la masse du bâton.' },
         cherche: { bonne: 'La fraction massique x_C de cire d’abeille (sans unité)', faux: ['La masse totale des corps gras (en g)', 'Le rapport frac(m_C|m_B) (sans unité)', 'La masse de cire d’abeille à ajouter (en g)'] },
         manque: null, solution: { txt: 'x_C = frac(m_C|m_A + m_B + m_C)', val: xC, u: '' } };
       tokens.yA = tok(`${p.yA}`, 'Note du jury pour A pur (sur 10)', p.yA, '');
       tokens.yB = tok(`${p.yB}`, 'Note du jury pour B pur (sur 10)', p.yB, '');
       tokens.yAB = tok(`${p.yAB}`, 'Note du jury pour le mélange à parts égales de A et B (sur 10)', p.yAB, '');
-      return { tokens, derivees: [{ id: 'moy', nom: 'Moyenne des notes de A et B purs', expr: 'frac(y_A + y_B|2)', val: (p.yA + p.yB) / 2, u: '' }],
+      return { tokens, derivees: [],
         texte: ['Le jury note les mélanges sur 10. La cire de candelilla seule (A) obtient ', T('yA'), ', l’huile de ricin seule (B) obtient ', T('yB'), ', et le mélange à parts égales de A et B obtient ', T('yAB'), '. La formule de référence utilise ', T('mA'), ' de A, ', T('mB'), ' de B et ', T('mC'), ' de C, coulés à ', T('T'), '. On cherche l’écart au milieu pour savoir si A et B interagissent.'],
         utiles: ['yA', 'yB', 'yAB'],
         raisons: { mA: 'Les masses de la formule de référence donnent sa composition ; l’écart au milieu n’utilise que les trois notes.', mB: 'Les masses de la formule de référence donnent sa composition ; l’écart au milieu n’utilise que les trois notes.', mC: 'Les masses de la formule de référence donnent sa composition ; l’écart au milieu n’utilise que les trois notes.', T: 'La température de coulée est la même pour tous les essais : elle n’intervient pas.' },
@@ -4113,11 +4114,12 @@ export const ENONCES = [
         k: tok(`${p.k} facteurs`, 'Nombre de facteurs étudiés', p.k, ''),
         niv: tok('deux niveaux', 'Nombre de niveaux de chaque facteur', 2, ''),
         duree: tok('20 min', 'Durée de cuisson, identique pour tous les essais', 20, 'min'),
+        rep: tok('3 mesures', 'Nombre de mesures du jury par flan', 3, ''),
       };
       if (q === 0) return { tokens, derivees: [],
-        texte: ['On étudie ', T('k'), ' sur un flan au chocolat. Chaque facteur est testé à ', T('niv'), ' (niveau bas −1, niveau haut +1) et la cuisson dure toujours ', T('duree'), '. On réalise toutes les combinaisons de niveaux. Combien d’essais comporte ce plan complet ?'],
+        texte: ['On étudie ', T('k'), ' sur un flan au chocolat. Chaque facteur est testé à ', T('niv'), ' (niveau bas −1, niveau haut +1) et la cuisson dure toujours ', T('duree'), '. On prépare chaque combinaison de niveaux une seule fois, et chaque flan est noté ', T('rep'), ' par le jury. Combien d’essais comporte ce plan complet ?'],
         utiles: ['k', 'niv'],
-        raisons: { duree: 'La durée de cuisson est fixée, elle ne change pas le nombre de combinaisons.' },
+        raisons: { duree: 'La durée de cuisson est fixée, elle ne change pas le nombre de combinaisons.', rep: 'Plusieurs mesures du même flan précisent la note, mais ne multiplient pas le nombre de flans, donc d’essais.' },
         cherche: { bonne: 'Le nombre d’essais du plan complet (sans unité)', faux: ['Le nombre de degrés de liberté du modèle (sans unité)', 'Le nombre d’interactions doubles (sans unité)', 'La durée totale de cuisson (en min)'] },
         manque: null, solution: { txt: 'N = 2^k (niveaux^facteurs)', val: N, u: '' } };
       tokens.mp = tok(`${nb(p.c.mp, p.c.d === 3 ? 3 : 1)}`, `Moyenne de ${p.c.rep} sur les 4 essais où le facteur est au niveau haut (+1)`, p.c.mp, '');
@@ -6092,3 +6094,4 @@ Object.assign(SYMBOLES, {
 ['Tensioactifs : de la structure à la CMC'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 // Lot BTS 5 : S'APP « données » de domaine « Chimie » (dosage d'un comprimé d'aspirine, solution de permanganate)
 ['Chimie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Plans'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
