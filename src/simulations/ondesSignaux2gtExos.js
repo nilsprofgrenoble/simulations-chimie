@@ -21,7 +21,12 @@ export const OSG2GT_ANA = [
       F('tel qu’il est à cet instant précis, sans aucun retard', 'La vitesse de la lumière est grande mais finie : il lui faut environ 8 minutes pour nous arriver, donc on voit toujours le Soleil avec ce retard.'),
       F('tel qu’il sera dans environ 8 minutes', 'La lumière part du Soleil vers la Terre : elle apporte une image du passé, jamais de l’avenir.'),
       F('tel qu’il était il y a environ 8 heures', 'Le retard est de quelques minutes, pas de plusieurs heures : frac(150 millions de km|300 000 km/s) ≈ 500 s.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la lumière met environ 8 minutes à venir du Soleil : l’image reçue date d’il y a 8 minutes', 'La vitesse de la lumière est très grande mais finie : sur 150 millions de km, cela fait environ 500 s de trajet.'),
+      F('la lumière va si vite qu’elle arrive instantanément', 'Instantané voudrait dire sans durée : or la lumière met 8 minutes pour le Soleil.'),
+      F('la lumière est lente : il lui faut plusieurs heures pour nous arriver', 'La lumière parcourt environ 300 000 km chaque seconde : le trajet du Soleil dure quelques minutes, pas des heures.'),
+    ] } },
   { id: 'lum2gt-ana-ombre', domaine: LUM, titre: 'Une ombre qui grandit',
     enonce: 'Une petite lampe éclaire une balle opaque placée entre la lampe et un mur. La lumière se propage en ligne droite. On rapproche la balle de la lampe, sans bouger ni la lampe ni le mur.',
     q: 'L’ombre de la balle sur le mur…', options: [
@@ -29,7 +34,12 @@ export const OSG2GT_ANA = [
       F('devient plus petite, car la balle s’éloigne du mur', 'Ce n’est pas la distance au mur qui décide : ce sont les rayons en ligne droite qui frôlent la balle et qui s’écartent d’autant plus qu’elle est près de la lampe.'),
       F('ne change pas, car la balle garde la même taille', 'La balle ne change pas de taille, mais la taille de l’ombre dépend aussi de sa position entre la lampe et le mur.'),
       F('disparaît, car la lumière contourne la balle', 'La lumière ne contourne pas un objet opaque : elle se propage en ligne droite, et c’est pour cela qu’il y a une ombre.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les rayons qui frôlent la balle s’écartent d’autant plus qu’elle est près de la lampe', 'La lumière se propage en ligne droite : plus la balle est près de la lampe, plus les rayons qui la frôlent ont eu le temps de s’écarter avant le mur.'),
+      F('seule la taille de la balle décide de la taille de l’ombre', 'La taille de la balle compte, mais sa position entre la lampe et le mur compte aussi.'),
+      F('la lumière contourne la balle quand elle est très près de la lampe', 'La lumière ne contourne pas un objet opaque : elle se propage en ligne droite, d’où l’ombre.'),
+    ] } },
   { id: 'lum2gt-ana-raies', domaine: LUM, titre: 'Quels gaz dans la lampe ?',
     schema: { type: 'spectres', cas: 'melange' },
     enonce: 'Chaque gaz émet des raies à des longueurs d’onde bien précises, comme une empreinte. Le schéma montre les spectres de raies de trois gaz connus, puis le spectre de la lumière d’une lampe qui contient un mélange de gaz.',
@@ -38,7 +48,12 @@ export const OSG2GT_ANA = [
       F('du sodium et du mercure', 'Les raies du mercure à 546 nm (vert) et 578 nm (jaune) manquent dans la lampe : elle ne contient pas de mercure. Et les raies de l’hydrogène, elles, sont bien là.'),
       F('de l’hydrogène et du mercure', 'Il n’y a pas de raie à 546 nm ni à 578 nm : le mercure est absent. Et la raie jaune du sodium (589 nm) est bien présente dans la lampe.'),
       F('de l’hydrogène, du sodium et du mercure', 'Un gaz présent montre toutes ses raies : celles du mercure à 546 nm et 578 nm manquent, donc il n’y a pas de mercure.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('chaque gaz a des raies précises, comme une empreinte : on les retrouve toutes pour chaque gaz présent', 'Pour affirmer qu’un gaz est présent, toutes ses raies doivent apparaître dans le spectre du mélange.'),
+      F('une seule raie d’un gaz suffit pour affirmer qu’il est présent', 'Une raie isolée peut coïncider avec celle d’un autre gaz : il faut retrouver toutes les raies du gaz.'),
+      F('les raies d’un mélange sont décalées par rapport à celles de chaque gaz', 'Les raies gardent leurs longueurs d’onde, qu’un gaz soit seul ou en mélange : on retrouve simplement leur ensemble.'),
+    ] } },
   { id: 'lum2gt-ana-indice', domaine: LUM, titre: 'Où la lumière va-t-elle le moins vite ?',
     enonce: 'Plus l’indice de réfraction n d’un milieu est grand, plus la lumière s’y propage lentement (n = frac(c|v), avec v la vitesse dans le milieu). Voici trois milieux transparents : l’eau (n = 1,33), un verre (n = 1,50) et le diamant (n = 2,42).',
     q: 'Dans quel milieu la lumière va-t-elle le moins vite ?', options: [
@@ -46,7 +61,12 @@ export const OSG2GT_ANA = [
       F('dans l’eau, car c’est un liquide', 'La vitesse ne dépend pas de l’état liquide ou solide mais de l’indice : dans l’eau, v ≈ 2,3×10⁸ m/s, la plus grande des trois.'),
       F('dans le verre, car il est au milieu des trois', 'Le verre (n = 1,50) est intermédiaire : v ≈ 2,0×10⁸ m/s, plus petite que dans l’eau mais plus grande que dans le diamant.'),
       F('à la même vitesse dans les trois, car c’est la lumière', 'La vitesse de la lumière est maximale dans le vide ; dans un milieu matériel elle est plus petite, et d’autant plus que l’indice est grand.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('v = frac(c|n) : plus n est grand, plus la vitesse v est petite', 'L’indice compare la vitesse dans le vide à celle dans le milieu : un grand indice veut dire une lumière lente.'),
+      F('la vitesse dépend de l’état du milieu, liquide ou solide, et pas de l’indice', 'C’est l’indice qui renseigne sur la vitesse : l’état liquide ou solide n’est pas le critère.'),
+      F('la lumière va à la même vitesse dans tous les milieux transparents', 'Dans la matière, la lumière est plus lente que dans le vide, et d’autant plus que l’indice est grand.'),
+    ] } },
   { id: 'cir2gt-ana-noeud', domaine: CIR, titre: 'Un courant qui se partage',
     enonce: 'Un générateur débite un courant de 0,60 A. Ce courant arrive à un nœud d’où partent deux branches en dérivation. La première branche est traversée par un courant de 0,40 A.',
     q: 'Le courant dans la seconde branche est de…', options: [
@@ -115,7 +135,12 @@ export const OSG2GT_VAL = [
     ] }),
   P({ id: 'lum2gt-val-terre-lune', domaine: LUM, niveau: 2, titre: 'La lumière de la Terre à la Lune', plausible: false,
     enonce: 'Un laser envoie une impulsion lumineuse de la Terre vers la Lune, distante de 384 000 km. Un élève calcule la durée de l’aller : « t = frac(d|c) = frac(384 000|3,0×10⁸) ≈ 1,3×10⁻³ s, soit un peu plus d’un millième de seconde ».',
-    reperes: [['Vitesse de la lumière', 'c = 3,0×10⁸ m/s'], ['Conversion', '1 km = 1 000 m'], ['Lumière du Soleil', 'environ 8 minutes (500 s) pour parcourir 150 millions de km']],
+    reperes: [['Conversion', '1 km = 1 000 m'], ['Distance Terre–Soleil', '150 millions de km']],
+    estimation: { q: 'La lumière du Soleil met environ 8 minutes (500 s) pour nous arriver. La Lune est 400 fois plus près que le Soleil : quelle durée attend-on pour l’aller Terre–Lune ?', aide: 'Divise 500 s par 400.', conclusion: 'La durée attendue est de l’ordre de la seconde : un millième de seconde n’est pas plausible.', options: [
+      V('environ 1 seconde', 'frac(500 s|400) ≈ 1,3 s : une durée de l’ordre de la seconde.'),
+      F('environ 1 millième de seconde', 'Ce serait mille fois trop court : la Lune est loin, la lumière met un peu plus d’une seconde.'),
+      F('environ 1 heure', 'Ce serait beaucoup trop long : la lumière du Soleil, bien plus loin, met seulement 8 minutes.'),
+    ] },
     ver: 'La Lune est environ 400 fois plus proche que le Soleil : la lumière met donc environ frac(500 s|400) ≈ 1,3 s, pas un millième de seconde. L’élève a oublié de convertir : 384 000 km = 3,84×10⁸ m, donc t = frac(3,84×10⁸|3,0×10⁸) ≈ 1,3 s.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -125,7 +150,12 @@ export const OSG2GT_VAL = [
     ] }),
   P({ id: 'lum2gt-val-terre-lune-ok', domaine: LUM, niveau: 2, titre: 'La lumière de la Terre à la Lune : le bon calcul', plausible: true,
     enonce: 'Un laser envoie une impulsion lumineuse de la Terre vers la Lune, distante de 384 000 km = 3,84×10⁸ m. Un élève calcule la durée de l’aller : « t = frac(d|c) = frac(3,84×10⁸|3,0×10⁸) ≈ 1,3 s ».',
-    reperes: [['Vitesse de la lumière', 'c = 3,0×10⁸ m/s'], ['Lumière du Soleil', 'environ 8 minutes (500 s) pour parcourir 150 millions de km'], ['Distance Terre–Soleil', 'environ 400 fois la distance Terre–Lune']],
+    reperes: [['Distance Terre–Soleil', 'environ 400 fois la distance Terre–Lune'], ['Lumière du Soleil', 'environ 8 minutes (500 s) pour nous arriver']],
+    estimation: { q: 'La lumière parcourt environ 300 000 km en 1 s. Pour 384 000 km, quelle durée attend-on ?', aide: 'Compare 384 000 km à 300 000 km.', conclusion: 'Un peu plus d’une seconde : le résultat de l’élève est plausible.', options: [
+      V('un peu plus d’une seconde', '384 000 km, c’est un peu plus que 300 000 km : la durée est un peu plus d’une seconde.'),
+      F('environ un millième de seconde', 'Ce serait 1 000 fois trop court : à 300 000 km par seconde, 384 000 km demandent un peu plus d’une seconde.'),
+      F('plusieurs minutes', 'Plusieurs minutes correspondraient à plusieurs dizaines de millions de km : la Lune est bien plus près.'),
+    ] },
     ver: 'La distance a bien été convertie en mètres. Le résultat est cohérent avec le repère du Soleil : la Lune est environ 400 fois plus proche, donc frac(500 s|400) ≈ 1,3 s. Le résultat est plausible.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -134,8 +164,13 @@ export const OSG2GT_VAL = [
       F('pas cohérent : il fallait garder la distance en km, ce qui donnerait 1,3×10⁻³ s', 'Avec c en m/s, la distance doit être en m : garder les km donnerait un résultat 1 000 fois trop petit.'),
     ] }),
   P({ id: 'lum2gt-val-lampe-continu', domaine: LUM, niveau: 1, titre: 'Le spectre d’une lampe à filament', plausible: false,
-    enonce: 'Un élève observe avec un spectroscope la lumière d’une lampe à incandescence (un filament très chaud). Il décrit : « je vois quelques raies colorées très fines sur fond noir, comme avec une lampe à vapeur de sodium ».',
-    reperes: [['Corps très chaud (filament, Soleil, braise)', 'spectre continu : toutes les couleurs, du violet au rouge'], ['Gaz qui émet de la lumière (lampe spectrale)', 'spectre de raies : quelques raies fines sur fond noir'], ['Arc-en-ciel', 'toutes les couleurs, sans trou']],
+    enonce: 'Un élève observe avec un spectroscope la lumière d’une lampe à incandescence (un filament à 2 500 °C environ). Il décrit : « je vois trois raies colorées très fines sur fond noir, comme avec une lampe à vapeur de sodium ».',
+    reperes: [['Arc-en-ciel', 'toutes les couleurs, sans trou'], ['Lampe spectrale au sodium', 'une raie jaune fine sur fond noir'], ['Braise ou fer chauffé', 'rouge, puis orange, puis blanc quand la température monte']],
+    estimation: { q: 'Un filament à 2 500 °C émet une lumière blanche. Que s’attend-on à voir dans son spectre ?', aide: 'Pense à la lumière blanche décomposée par un prisme.', conclusion: 'Un corps très chaud émet toutes les couleurs : trois raies fines ne sont pas plausibles.', options: [
+      V('toutes les couleurs, sans interruption', 'La lumière blanche d’un corps chaud contient toutes les couleurs : le spectre est continu.'),
+      F('trois ou quatre raies fines sur fond noir', 'Des raies fines sur fond noir sont émises par un gaz, pas par un filament chaud.'),
+      F('une seule couleur', 'Une lumière blanche n’a pas une seule couleur : elle les contient toutes.'),
+    ] },
     ver: 'Un filament chauffé est un solide très chaud : son spectre est continu, avec toutes les couleurs du violet au rouge, comme un arc-en-ciel. Des raies fines sur fond noir sont le spectre d’un gaz qui émet de la lumière (lampe spectrale), pas celui d’un corps chaud.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -145,7 +180,12 @@ export const OSG2GT_VAL = [
     ] }),
   P({ id: 'lum2gt-val-reflexion-surface', domaine: LUM, niveau: 1, titre: 'L’angle de réflexion sur un miroir', plausible: false,
     enonce: 'Un rayon lumineux arrive sur un miroir plan en faisant un angle de 40° avec la surface du miroir. Un élève écrit : « d’après la loi de la réflexion, l’angle de réflexion est égal à l’angle d’incidence, donc il vaut 40° ».',
-    reperes: [['Normale', 'droite perpendiculaire au miroir (elle fait 90° avec la surface)'], ['Loi de la réflexion', 'angle de réflexion = angle d’incidence, tous deux mesurés depuis la normale'], ['Rayon qui arrive perpendiculairement au miroir', 'angle d’incidence de 0°']],
+    reperes: [['Normale', 'droite perpendiculaire au miroir (elle fait 90° avec la surface)'], ['Rayon qui arrive perpendiculairement au miroir', 'angle d’incidence de 0°']],
+    estimation: { q: 'Le rayon fait 40° avec la surface du miroir. Quel angle fait-il avec la normale, perpendiculaire au miroir ?', aide: 'La normale et la surface font 90° entre elles.', conclusion: 'L’angle d’incidence mesuré avec la normale est de 50° : l’angle de réflexion vaut 50° et non 40°, l’affirmation n’est pas plausible.', options: [
+      V('50°', 'La normale fait 90° avec la surface : 90° − 40° = 50° entre le rayon et la normale.'),
+      F('40°', '40° est l’angle avec la surface du miroir, pas avec la normale.'),
+      F('130°', '130° s’obtient en ajoutant 90° et 40° : l’angle cherché est la différence, pas la somme.'),
+    ] },
     ver: 'Les angles d’incidence et de réflexion se mesurent depuis la normale, pas depuis la surface du miroir. Ici le rayon fait 40° avec la surface : l’angle d’incidence vaut 90° − 40° = 50°, donc l’angle de réflexion vaut aussi 50°.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [

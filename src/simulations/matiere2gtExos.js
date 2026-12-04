@@ -19,43 +19,44 @@ const NUC = 'Transformation nucléaire (2GT)';
 // ───────────────────────────── ANA : prévoir sans calculer ─────────────────────────────
 export const MAT2GT_ANA = [
   // ── Constitution de la matière à l'échelle microscopique : entités chimiques
-  { id: 'mat2gt-ana-entite-molecule', domaine: MIC, titre: 'Atome, ion ou molécule ?',
-    enonce: 'Voici quatre entités chimiques, données par leur formule : Ar, Na⁺, Cl⁻ et O₂.', q: 'Laquelle est une molécule ?', options: [
-      V('O₂ : deux atomes liés, sans charge', 'Une molécule est un groupe d’atomes liés et électriquement neutre. O₂ est formée de deux atomes d’oxygène : c’est une molécule.'),
-      F('Ar : un atome seul, sans charge', 'Ar est un atome d’argon : un seul atome, pas un groupe d’atomes liés. Ce n’est pas une molécule.'),
-      F('Na⁺ : un atome qui a perdu un électron', 'Na⁺ est un ion positif (un cation) formé à partir d’un seul atome. Ce n’est pas une molécule.'),
-      F('Cl⁻ : un atome qui a gagné un électron', 'Cl⁻ est un ion négatif (un anion) formé à partir d’un seul atome. Ce n’est pas une molécule.'),
-    ] },
   { id: 'mat2gt-ana-entite-cation', domaine: MIC, titre: 'Cation ou anion ?',
-    enonce: 'Un atome de calcium (Z = 20, donc 20 électrons) devient l’ion calcium Ca²⁺.', q: 'Comment appelle-t-on cet ion, et combien a-t-il d’électrons ?', options: [
+    enonce: 'Un atome de calcium (Z = 20, donc 20 électrons) se change en ion calcium Ca²⁺.', q: 'Comment appelle-t-on cet ion, et combien a-t-il d’électrons ?', options: [
       V('un cation, avec 18 électrons', 'La charge est positive : c’est un cation. Elle vaut +2e, donc l’ion a perdu 2 électrons : 20 − 2 = 18 électrons.'),
       F('un anion, avec 22 électrons', 'Un anion porte une charge négative. Ici la charge est positive : l’ion a perdu des électrons, il n’en a pas gagné.'),
       F('un cation, avec 22 électrons', 'Le mot cation est le bon, mais une charge positive vient d’une perte d’électrons : 18 électrons, et non 22.'),
       F('un anion, avec 18 électrons', 'Avec 18 électrons, l’ion a perdu 2 électrons : il est positif, donc c’est un cation et non un anion.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('une charge +2e vient d’une perte de 2 électrons : cation, 20 − 2 = 18 électrons', 'Le signe + indique une charge positive, donc des électrons en moins : 18 électrons pour 20 protons.'),
+      F('un ion chargé positivement a plus d’électrons que l’atome', 'Un excès d’électrons donne une charge négative : une charge positive vient d’un défaut d’électrons.'),
+      F('le nombre d’électrons de l’ion est égal à sa charge, 2', 'La charge est la différence entre protons et électrons : elle ne donne pas directement le nombre d’électrons.'),
+    ] } },
 
   // ── Composés ioniques, électroneutralité
   { id: 'mat2gt-ana-nom-ion', domaine: MIC, titre: 'Le nom de l’ion F⁻',
-    enonce: 'Un atome de fluor gagne un électron et devient l’ion F⁻.', q: 'Comment s’appelle cet ion ?', options: [
+    enonce: 'On ajoute un électron à un atome de fluor : il devient l’ion F⁻.', q: 'Comment s’appelle cet ion ?', options: [
       V('l’ion fluorure', 'Les ions négatifs d’un élément prennent la terminaison « -ure » : fluorure pour F⁻, chlorure pour Cl⁻.'),
       F('l’ion fluor', 'Fluor est le nom de l’atome. L’ion négatif s’appelle l’ion fluorure.'),
       F('l’ion fluorique', 'Le mot fluorique n’est pas le nom de cet ion. Pour un anion, on utilise la terminaison « -ure » : fluorure.'),
       F('l’ion fluoré', 'Fluoré qualifie un produit qui contient du fluor : ce n’est pas le nom de l’ion F⁻.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('un anion prend la terminaison « -ure » : fluor devient fluorure', 'Même règle que chlorure pour Cl⁻ : le nom de l’anion se termine par -ure.'),
+      F('l’ion garde le nom de l’atome : l’ion fluor', 'Atome et ion ne sont pas la même entité : le nom change, avec la terminaison -ure pour un anion.'),
+      F('on ajoute la terminaison « -ique » pour un ion négatif', 'La terminaison -ique ne sert pas à nommer les ions : un anion simple se termine par -ure.'),
+    ] } },
   { id: 'mat2gt-ana-formule-cacl2', domaine: MIC, titre: 'La formule du chlorure de calcium',
     enonce: 'Le chlorure de calcium est un solide ionique formé d’ions calcium Ca²⁺ et d’ions chlorure Cl⁻. Un solide ionique est électriquement neutre.', q: 'Quelle est sa formule ?', options: [
       V('CaCl₂ : 1 ion Ca²⁺ pour 2 ions Cl⁻', 'Un ion Ca²⁺ porte +2 : il faut 2 ions Cl⁻ (2 × (−1) = −2) pour que la charge totale soit nulle.'),
       F('CaCl : 1 ion Ca²⁺ pour 1 ion Cl⁻', 'La charge totale serait +2 − 1 = +1 : le solide ne serait pas neutre.'),
       F('Ca₂Cl : 2 ions Ca²⁺ pour 1 ion Cl⁻', 'La charge totale serait +4 − 1 = +3 : il y a bien trop de charges positives.'),
       F('Ca²Cl⁻ : on recopie les charges dans la formule', 'Une formule de solide ionique ne porte pas de charges : elle donne seulement les nombres d’ions, ici 1 et 2.'),
-    ] },
-  { id: 'mat2gt-ana-neutralite', domaine: MIC, titre: 'Un sel de cuisine chargé… mais neutre',
-    enonce: 'Le sel de cuisine est formé d’ions Na⁺ et d’ions Cl⁻. Pourtant, un morceau de sel est électriquement neutre.', q: 'Pourquoi ?', options: [
-      V('les charges + et − se compensent exactement', 'Il y a autant de charges positives (Na⁺) que de charges négatives (Cl⁻) : la charge totale est nulle. C’est l’électroneutralité.'),
-      F('les ions perdent leur charge quand ils sont réunis dans le cristal', 'Les ions gardent leur charge : on les retrouve identiques quand le sel est dissous dans l’eau.'),
-      F('seuls les ions Cl⁻ portent une charge, les ions Na⁺ sont neutres', 'Les ions Na⁺ portent +e : c’est ce que montre le signe + dans leur écriture.'),
-      F('le sel ne contient pas d’électrons, donc il n’a pas de charge', 'Les ions Cl⁻ ont des électrons en plus ; le sel en contient. La neutralité vient de la compensation des charges.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le solide est neutre : une charge +2 est compensée par deux charges −1', 'La somme des charges est nulle : 1 × (+2) + 2 × (−1) = 0, donc 1 Ca²⁺ pour 2 Cl⁻.'),
+      F('un ion de chaque sorte suffit, quelles que soient les charges', 'Avec 1 Ca²⁺ et 1 Cl⁻, la charge totale serait +1 : le solide ne serait pas neutre.'),
+      F('la formule doit contenir les charges des ions', 'La formule d’un solide ionique ne porte pas de charges : elle indique seulement le nombre de chaque ion.'),
+    ] } },
 
   // ── Électrons de valence, position dans le tableau périodique
   { id: 'mat2gt-ana-valence-config', domaine: MIC, titre: 'Les électrons de valence du chlore',
@@ -64,14 +65,24 @@ export const MAT2GT_ANA = [
       F('17 : tous ses électrons', '17 est le nombre total d’électrons (Z = 17). Seuls ceux de la dernière couche sont de valence.'),
       F('5 : seulement ceux de la sous-couche 3p', 'La sous-couche 3s² appartient aussi à la couche 3 : les électrons de valence sont 3s² et 3p⁵, soit 7.'),
       F('8 : le nombre d’électrons d’une couche externe pleine', '8 est le nombre d’électrons de valence de l’ion Cl⁻ (après gain d’un électron), pas celui de l’atome de chlore.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('les électrons de valence sont ceux de la dernière couche : 3s² et 3p⁵', 'La couche 3 est la dernière occupée : 2 + 5 = 7 électrons de valence.'),
+      F('tous les électrons de l’atome sont de valence', 'Seuls ceux de la dernière couche le sont : les couches 1 et 2 sont intérieures.'),
+      F('seule la sous-couche p compte, car elle est la dernière écrite', 'La sous-couche 3s fait partie de la même couche 3 : ses électrons sont de valence aussi.'),
+    ] } },
   { id: 'mat2gt-ana-position', domaine: MIC, titre: 'Où est le magnésium dans le tableau ?',
     enonce: 'Le magnésium (Z = 12) a pour configuration électronique : 1s² 2s² 2p⁶ 3s². On rappelle : la ligne (période) est donnée par la dernière couche occupée, la colonne par les électrons de valence.', q: 'Quelle est la position du magnésium ?', options: [
       V('3e ligne, 2e colonne', 'La dernière couche occupée est la couche 3 : 3e ligne. Il y a 2 électrons de valence (3s²) : 2e colonne.'),
       F('2e ligne, 3e colonne', 'Les deux nombres sont inversés : la ligne vient de la couche (3) et la colonne des électrons de valence (2).'),
       F('3e ligne, 12e colonne', '12 est le nombre total d’électrons (Z = 12). La colonne est donnée par les électrons de valence, ici 2.'),
       F('1re ligne, 2e colonne', 'La ligne ne se lit pas sur la première sous-couche 1s² mais sur la dernière couche occupée, ici la couche 3.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la ligne vient de la dernière couche occupée, la colonne des électrons de valence', 'Couche 3 : 3e ligne ; 2 électrons de valence : 2e colonne.'),
+      F('la ligne se lit sur la colonne des électrons de valence, et inversement', 'Les deux informations sont inversées : la ligne est le numéro de la couche, la colonne le nombre d’électrons de valence.'),
+      F('la colonne est le nombre total d’électrons, Z', 'Z donne la place par ordre croissant, pas la colonne : la colonne vient des électrons de valence.'),
+    ] } },
 
   // ── Stabilité : ions monoatomiques
   { id: 'mat2gt-ana-charge-tableau', domaine: MIC, titre: 'L’ion du magnésium, lu dans le tableau',
@@ -80,30 +91,50 @@ export const MAT2GT_ANA = [
       F('Mg²⁻ : il gagne 2 électrons', 'Avec 2 électrons de plus, il aurait 4 électrons de valence : loin de la couche pleine. Un métal à 2 électrons de valence en perd 2.'),
       F('Mg⁶⁻ : il gagne 6 électrons pour avoir 8 électrons de valence', 'On gagne ou perd le moins d’électrons possible : perdre 2 électrons est bien plus simple que d’en gagner 6.'),
       F('Mg⁺ : il ne perd qu’un seul électron', 'Avec un seul électron perdu, il resterait 1 électron de valence : la couche n’est pas pleine, l’ion n’est pas stable.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('perdre 2 électrons est plus simple que d’en gagner 6 pour avoir 8 électrons de valence', 'Le magnésium retrouve la couche pleine du néon en perdant ses 2 électrons de valence : Mg²⁺.'),
+      F('un métal gagne des électrons pour compléter sa couche de valence', 'Un métal à peu d’électrons de valence en perd : gagner 6 électrons serait beaucoup plus difficile.'),
+      F('un ion stable porte toujours une charge de ±1', 'La charge dépend du nombre d’électrons à perdre ou gagner : +2 pour le magnésium.'),
+    ] } },
 
   // ── Schéma de Lewis et énergie de liaison
   { id: 'mat2gt-ana-lewis-eau', domaine: MIC, titre: 'Le schéma de Lewis de l’eau',
-    enonce: 'La molécule d’eau H₂O est formée d’un atome d’oxygène (6 électrons de valence) lié à deux atomes d’hydrogène (1 électron de valence chacun). Au total, il y a 8 électrons de valence. Chaque H doit avoir 2 électrons autour de lui et O doit en avoir 8.', q: 'Combien de doublets liants et non liants le schéma de Lewis compte-t-il ?', options: [
+    enonce: 'La molécule d’eau H₂O est formée d’un atome d’oxygène (6 électrons de valence) lié à deux atomes d’hydrogène (1 électron de valence chacun). Au total, il y a 8 électrons de valence. Chaque H doit avoir 2 électrons autour de lui et O doit en avoir 8.', q: 'Le schéma de Lewis de l’eau compte quels nombres de doublets liants et de doublets non liants ?', options: [
       V('2 doublets liants et 2 doublets non liants', 'Chaque H est lié à O par un doublet liant : 2 doublets liants. Il reste 2 doublets, non liants, sur l’oxygène : O a alors 2 × 2 + 2 × 2 = 8 électrons.'),
       F('2 doublets liants et 4 doublets non liants', 'Il n’y a que 4 doublets en tout (8 électrons de valence, 2 par doublet). Avec 2 + 4 = 6 doublets, on aurait 12 électrons.'),
       F('4 doublets liants et 0 doublet non liant', 'Il faudrait 4 liaisons : chaque H n’en peut faire qu’une seule (il n’a qu’un électron de valence).'),
       F('1 doublet liant et 3 doublets non liants', 'Les deux atomes H doivent chacun être liés à O : il faut 2 doublets liants, pas 1.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('8 électrons de valence font 4 doublets : 2 liants (un par H) et 2 non liants sur O', 'Chaque H est lié à O par un doublet ; il reste 2 doublets sur l’oxygène, qui a alors 8 électrons autour de lui.'),
+      F('on peut placer autant de doublets qu’on veut autour de O', 'Le nombre de doublets est fixé par les 8 électrons de valence : 4 doublets au total.'),
+      F('chaque hydrogène peut faire plusieurs liaisons comme l’oxygène', 'Un hydrogène n’a qu’un électron de valence : une seule liaison, pour avoir 2 électrons autour de lui.'),
+    ] } },
   { id: 'mat2gt-ana-lewis-ammoniac', domaine: MIC, titre: 'Le schéma de Lewis de l’ammoniac',
-    enonce: 'La molécule d’ammoniac NH₃ est formée d’un atome d’azote (5 électrons de valence) lié à trois atomes d’hydrogène (1 électron de valence chacun). Au total, il y a 8 électrons de valence. Chaque H doit avoir 2 électrons autour de lui et N doit en avoir 8.', q: 'Combien de doublets non liants porte l’atome d’azote ?', options: [
+    enonce: 'La molécule d’ammoniac NH₃ est formée d’un atome d’azote (5 électrons de valence) lié à trois atomes d’hydrogène (1 électron de valence chacun). Au total, il y a 8 électrons de valence. Chaque H doit avoir 2 électrons autour de lui et N doit en avoir 8.', q: 'Quel est le nombre de doublets non liants que porte l’atome d’azote ?', options: [
       V('1 doublet non liant', 'Les 3 liaisons N–H utilisent 3 doublets. Sur les 4 doublets, il en reste 1, non liant, sur l’azote : N a alors 3 × 2 + 2 = 8 électrons.'),
       F('0 doublet non liant : N est lié à 3 H', 'Avec 3 liaisons seulement, N n’aurait que 6 électrons autour de lui. Il lui manque le doublet non liant pour atteindre 8.'),
       F('2 doublets non liants', 'Avec 3 doublets liants, il resterait 4 − 3 = 1 seul doublet : on ne peut pas en placer 2.'),
       F('3 doublets non liants : un par hydrogène', 'Les doublets non liants ne sont pas associés aux hydrogènes : les doublets liants, eux, relient N à chaque H.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('8 électrons font 4 doublets : 3 liants (un par H), donc 1 non liant sur N', 'Après les 3 liaisons N–H, il reste 4 − 3 = 1 doublet, placé sur l’azote.'),
+      F('trois liaisons suffisent : l’azote n’a pas de doublet non liant', 'Avec 3 liaisons seulement, N n’a que 6 électrons autour de lui : il lui en faut 8.'),
+      F('les doublets non liants se placent sur les hydrogènes', 'Les hydrogènes sont complets avec leur liaison (2 électrons) : le doublet non liant est sur l’azote.'),
+    ] } },
   { id: 'mat2gt-ana-energie-liaison', domaine: MIC, titre: 'Casser la liaison de H₂',
-    enonce: 'Pour casser la liaison entre les deux atomes d’hydrogène d’une molécule H₂, il faut fournir de l’énergie : c’est l’énergie de liaison. À l’inverse, deux atomes H isolés qui se lient libèrent cette énergie.', q: 'Que peut-on en conclure ?', options: [
+    enonce: 'Pour casser la liaison entre les deux atomes d’hydrogène d’une molécule H₂, il faut fournir de l’énergie : c’est l’énergie de liaison.', q: 'Entre H₂ et deux atomes H séparés, lequel a l’énergie la plus faible ?', options: [
       V('H₂ est plus stable que deux atomes H séparés', 'Il faut de l’énergie pour séparer les atomes : la molécule a moins d’énergie qu’eux, elle est plus stable.'),
       F('deux atomes H séparés sont plus stables que H₂', 'C’est l’inverse : si l’on doit fournir de l’énergie pour les séparer, la molécule est la plus stable.'),
       F('H₂ et deux atomes H séparés sont aussi stables', 'Si leur stabilité était la même, casser la liaison ne demanderait pas d’énergie.'),
       F('la stabilité ne dépend pas de l’énergie à fournir', 'L’énergie nécessaire pour casser une liaison mesure justement sa solidité : plus elle est grande, plus la liaison est stable.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('il faut fournir de l’énergie pour séparer les atomes : H₂ est plus stable', 'Ce qu’on doit apporter pour casser la liaison est libéré quand elle se forme : H₂ a moins d’énergie que les deux atomes séparés.'),
+      F('séparer les atomes libère de l’énergie, donc ils sont plus stables', 'C’est l’inverse : casser une liaison demande de l’énergie.'),
+      F('l’énergie de liaison ne dit rien sur la stabilité de la molécule', 'Plus l’énergie de liaison est grande, plus la molécule est difficile à casser, donc stable.'),
+    ] } },
 
   // ── Composition d'un mélange, composition de l'air
   { id: 'mat2gt-ana-air-volume', domaine: PUR, titre: 'Le dioxygène dans l’air d’une pièce',
@@ -122,50 +153,55 @@ export const MAT2GT_ANA = [
     ] },
 
   // ── Solutions : soluté, solvant, concentration en masse, masse volumique
-  { id: 'mat2gt-ana-solute-solvant', domaine: SOL, titre: 'Le soluté et le solvant d’un sirop',
-    enonce: 'On prépare un sirop : on dissout 50 g de sucre dans 250 mL d’eau. On obtient un liquide sucré homogène.', q: 'Quel est le soluté, quel est le solvant ?', options: [
-      V('soluté : le sucre ; solvant : l’eau', 'Le soluté est ce qui se dissout (le sucre) ; le solvant est le liquide qui le dissout (l’eau). Le sirop est la solution obtenue.'),
-      F('soluté : l’eau ; solvant : le sucre', 'C’est inversé : le sucre est dissous, donc c’est lui le soluté. L’eau qui dissout est le solvant.'),
-      F('soluté : le sirop ; solvant : l’eau', 'Le sirop est le mélange obtenu : c’est la solution. Ce n’est pas le soluté, qui est ce qu’on a dissous.'),
-      F('soluté : le sucre ; solvant : le sirop', 'Le sirop contient déjà le sucre dissous : c’est la solution. Le solvant est l’eau, utilisée avant la dissolution.'),
-    ] },
   { id: 'mat2gt-ana-rho-ou-t', domaine: SOL, titre: 'Masse volumique ou concentration en masse ?',
-    enonce: 'Une solution de sel contient 20 g de sel dissous dans 1,0 L de solution. Sa masse volumique est 1,01 g·mL⁻¹, soit 1 010 g·L⁻¹.', q: 'Quelle grandeur vaut 20 g·L⁻¹ ?', options: [
-      V('la concentration en masse du sel', 'La concentration en masse compare la masse du soluté seul au volume de solution : frac(20 g|1,0 L) = 20 g·L⁻¹.'),
-      F('la masse volumique de la solution', 'La masse volumique compare la masse de toute la solution (eau et sel) à son volume : ici 1 010 g·L⁻¹.'),
-      F('la masse volumique du sel solide', 'Le sel solide n’est pas en cause : 20 g·L⁻¹ concerne le sel dissous dans la solution, pas le solide.'),
-      F('la masse de la solution par litre d’eau', 'La grandeur 20 g·L⁻¹ compte la masse de sel seule, et le volume est celui de la solution, pas celui de l’eau.'),
-    ] },
+    enonce: 'Une solution de sel contient 20 g de sel dans 1,0 L de solution ; sa masse volumique est 1,01 g·mL⁻¹ (soit 1 010 g·L⁻¹). On y dissout 20 g de sel de plus, sans que le volume change vraiment.', q: 'Que deviennent la concentration en masse du sel et la masse volumique de la solution ?', options: [
+      V('la concentration en masse double ; la masse volumique augmente à peine', 'La concentration passe de 20 à 40 g·L⁻¹. La masse volumique passe de 1 010 g·L⁻¹ à environ 1 030 g·L⁻¹ seulement : la solution est surtout faite d’eau.'),
+      F('la concentration en masse et la masse volumique doublent toutes les deux', 'La masse volumique compte la masse de toute la solution, eau comprise (1 010 g pour 1 L) : 20 g de sel de plus l’augmentent de 2 % environ, pas de 100 %.'),
+      F('la masse volumique double ; la concentration en masse augmente à peine', 'C’est l’inverse : la concentration ne compte que le sel (20 g puis 40 g), alors que la masse volumique compte toute la solution.'),
+      F('aucune des deux ne change, puisque le volume est le même', 'Le volume est le même, mais il y a plus de sel : la masse de sel par litre et la masse de la solution par litre augmentent.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la concentration ne compte que le sel dissous ; la masse volumique compte toute la solution', 'Concentration en masse : 20 g puis 40 g de sel par litre. Masse volumique : environ 1 010 g puis 1 030 g de solution par litre, eau comprise.'),
+      F('les deux grandeurs mesurent la même chose, avec des unités différentes', 'Ce sont deux grandeurs différentes : l’une compte la masse de soluté seul, l’autre la masse de la solution entière.'),
+      F('la masse volumique compte la masse de sel, la concentration compte la masse de la solution', 'C’est l’inverse : la concentration en masse compte le sel seul, la masse volumique la solution entière.'),
+    ] } },
   { id: 'mat2gt-ana-fiole', domaine: SOL, titre: 'Quelle verrerie pour une solution précise ?',
-    enonce: 'On veut préparer 100,0 mL d’une solution de sel de concentration connue avec précision. On a dissous le sel dans un peu d’eau et il faut maintenant ajuster le volume final.', q: 'Quelle verrerie choisir pour ajuster le volume ?', options: [
-      V('une fiole jaugée de 100,0 mL', 'La fiole jaugée a un trait de jauge : en complétant jusqu’au trait, on obtient 100,0 mL avec précision.'),
-      F('un bécher gradué de 100 mL', 'Les graduations d’un bécher sont approximatives : on n’obtient pas un volume précis.'),
-      F('une éprouvette graduée de 100 mL', 'L’éprouvette est plus précise qu’un bécher, mais moins qu’une fiole jaugée : elle ne sert pas à préparer une solution précise.'),
-      F('un erlenmeyer avec un trait à 100 mL', 'Le trait d’un erlenmeyer n’est qu’un repère grossier : il ne garantit pas un volume précis.'),
-    ] },
-  { id: 'mat2gt-ana-pipette', domaine: SOL, titre: 'Prélever 10,0 mL pour diluer',
-    enonce: 'Pour réaliser une dilution, on doit prélever exactement 10,0 mL de solution mère.', q: 'Quelle verrerie utiliser pour ce prélèvement ?', options: [
-      V('une pipette jaugée de 10,0 mL', 'La pipette jaugée prélève un volume précis, ici 10,0 mL, jusqu’à son trait de jauge.'),
-      F('un bécher gradué de 50 mL', 'Le bécher ne mesure les volumes qu’approximativement : le prélèvement ne serait pas précis.'),
-      F('une éprouvette graduée de 100 mL', 'Pour 10 mL, une éprouvette de 100 mL est peu précise : les graduations sont trop espacées.'),
-      F('un compte-gouttes', 'Un compte-gouttes ne mesure aucun volume précis : il ne permet pas de prélever 10,0 mL.'),
-    ] },
+    enonce: 'Léa et Tom préparent chacun 100 mL de solution avec 5,0 g de sel. Léa ajuste le volume dans une fiole jaugée de 100,0 mL, jusqu’au trait de jauge. Tom l’ajuste dans un bécher, jusqu’à la graduation « 100 mL ».', q: 'Quelle solution a la concentration en masse connue avec le moins d’incertitude ?', options: [
+      V('celle de Léa : le trait de jauge fixe le volume avec précision', 'La fiole jaugée garantit un volume précis (100,0 mL) quand on complète jusqu’au trait : la concentration est connue avec précision.'),
+      F('celle de Tom : un bécher est plus large, le niveau se voit mieux', 'Dans un récipient large, le niveau varie très peu quand on ajoute du liquide : il est plus difficile à lire, et les graduations d’un bécher sont approximatives.'),
+      F('les deux, puisque la masse de sel et le volume visé sont les mêmes', 'Le volume visé est le même, mais le volume réellement obtenu dans un bécher peut s’écarter de 100 mL de plusieurs mL : la concentration est moins précise.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le trait d’une fiole jaugée donne le volume précisément ; les graduations d’un bécher sont approximatives', 'Une fiole jaugée est faite pour un volume unique, repéré par un trait fin : on ajuste le volume à moins de 1 mL près.'),
+      F('la précision ne dépend que de la masse de sel pesée, pas de la verrerie', 'La concentration est la masse de sel divisée par le volume : si le volume est approximatif, la concentration l’est aussi.'),
+      F('plus un récipient est large, plus le volume est mesuré précisément', 'C’est l’inverse : le niveau d’un récipient étroit varie plus quand on ajoute du liquide, donc il se lit mieux.'),
+    ] } },
 
   // ── Dosage par étalonnage : échelle de teintes et gamme
   { id: 'mat2gt-ana-teintes-encadrer', domaine: SOL, titre: 'Lire une échelle de teintes',
-    enonce: 'Une échelle de teintes de sulfate de cuivre comporte quatre tubes de concentrations en masse 2 g·L⁻¹, 4 g·L⁻¹, 6 g·L⁻¹ et 8 g·L⁻¹. La teinte de la solution à doser est comprise entre celles du tube à 4 g·L⁻¹ et du tube à 6 g·L⁻¹.', q: 'Que peut-on dire de sa concentration en masse ?', options: [
-      V('elle est comprise entre 4 g·L⁻¹ et 6 g·L⁻¹', 'La teinte est entre celles des deux tubes : on encadre la concentration, sans pouvoir donner de valeur plus précise.'),
-      F('elle vaut exactement 5 g·L⁻¹', 'On ne peut pas affirmer 5 g·L⁻¹ : la teinte est seulement intermédiaire. L’échelle donne un encadrement.'),
-      F('elle est comprise entre 6 g·L⁻¹ et 8 g·L⁻¹', 'Une teinte entre celle du tube à 4 et celle du tube à 6 correspond à une concentration entre 4 et 6 g·L⁻¹.'),
-      F('elle vaut 10 g·L⁻¹ : 4 + 6', 'On n’additionne pas les concentrations des tubes : la concentration est comprise entre elles.'),
-    ] },
+    enonce: 'Une échelle de teintes de sulfate de cuivre comporte quatre tubes de concentrations en masse 2 g·L⁻¹, 4 g·L⁻¹, 6 g·L⁻¹ et 8 g·L⁻¹. La solution à doser est plus foncée que le tube à 4 g·L⁻¹ et moins foncée que le tube à 6 g·L⁻¹.', q: 'Dans quel intervalle se trouve sa concentration en masse ?', options: [
+      V('entre 4 g·L⁻¹ et 6 g·L⁻¹', 'La teinte est entre celles des deux tubes : on encadre la concentration, sans pouvoir donner de valeur plus précise.'),
+      F('elle vaut exactement 5 g·L⁻¹', 'On ne peut pas affirmer 5 g·L⁻¹ : la teinte est seulement intermédiaire. L’échelle donne un encadrement.'),
+      F('entre 6 g·L⁻¹ et 8 g·L⁻¹', 'Une teinte entre celle du tube à 4 et celle du tube à 6 correspond à une concentration entre 4 et 6 g·L⁻¹.'),
+      F('elle vaut 10 g·L⁻¹ : 4 + 6', 'On n’additionne pas les concentrations des tubes : la concentration est comprise entre elles.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('une teinte intermédiaire correspond à une concentration intermédiaire', 'Plus la concentration est grande, plus la teinte est foncée : entre deux teintes, il y a une concentration entre les deux.'),
+      F('la teinte est exactement au milieu, donc la concentration est la moyenne des deux tubes', 'On ne sait pas si la teinte est exactement au milieu : à l’œil, on peut seulement encadrer la concentration.'),
+      F('la concentration de la solution est la somme de celles des deux tubes voisins', 'On n’additionne pas des concentrations de tubes séparés : chaque tube est une solution à part.'),
+    ] } },
   { id: 'mat2gt-ana-etalonnage-rho', domaine: SOL, titre: 'Étalonner avec la masse volumique',
-    enonce: 'On mesure la masse volumique de solutions de sirop de concentration connue : 1,02 g·mL⁻¹ pour 50 g·L⁻¹ et 1,04 g·mL⁻¹ pour 100 g·L⁻¹ (valeurs arrondies). On admet que la masse volumique augmente régulièrement avec la concentration. Une solution inconnue a pour masse volumique 1,03 g·mL⁻¹.', q: 'Quelle est sa concentration en masse, environ ?', options: [
-      V('environ 75 g·L⁻¹ : au milieu des deux étalons', '1,03 est au milieu de 1,02 et 1,04 : la concentration est au milieu de 50 et 100 g·L⁻¹, soit 75 g·L⁻¹.'),
-      F('environ 150 g·L⁻¹ : on additionne 50 et 100', 'On n’additionne pas les concentrations des étalons : la solution est entre les deux, donc entre 50 et 100 g·L⁻¹.'),
-      F('environ 1,03 g·L⁻¹ : on recopie la masse volumique', 'La masse volumique et la concentration en masse sont deux grandeurs différentes : on lit la concentration grâce aux étalons.'),
-      F('environ 30 g·L⁻¹ : on retient seulement 0,03', 'La masse volumique de l’eau vaut déjà 1,00 g·mL⁻¹ ; il faut comparer 1,03 aux masses volumiques des étalons.'),
-    ] },
+    enonce: 'On mesure la masse volumique de solutions de sirop de concentration connue : 1,02 g·mL⁻¹ pour 50 g·L⁻¹ et 1,04 g·mL⁻¹ pour 100 g·L⁻¹ (valeurs arrondies). On admet que la masse volumique augmente régulièrement avec la concentration. Une solution inconnue a pour masse volumique 1,03 g·mL⁻¹.', q: 'Quelle est sa concentration en masse, environ ?', options: [
+      V('environ 75 g·L⁻¹ : au milieu des deux étalons', '1,03 est au milieu de 1,02 et 1,04 : la concentration est au milieu de 50 et 100 g·L⁻¹, soit 75 g·L⁻¹.'),
+      F('environ 150 g·L⁻¹ : on additionne 50 et 100', 'On n’additionne pas les concentrations des étalons : la solution est entre les deux, donc entre 50 et 100 g·L⁻¹.'),
+      F('environ 1,03 g·L⁻¹ : on recopie la masse volumique', 'La masse volumique et la concentration en masse sont deux grandeurs différentes : on lit la concentration grâce aux étalons.'),
+      F('environ 30 g·L⁻¹ : on retient seulement l’écart 0,03 avec l’eau', 'L’écart de masse volumique avec l’eau (1,03 − 1,00 = 0,03 g·mL⁻¹) n’est pas la concentration : les étalons montrent que 50 g·L⁻¹ ne donnent que 0,02 g·mL⁻¹ d’écart.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('1,03 est au milieu de 1,02 et 1,04 : la concentration est au milieu de 50 et 100 g·L⁻¹', 'On admet que la masse volumique varie régulièrement : à mi-chemin sur la masse volumique, on est à mi-chemin sur la concentration.'),
+      F('les concentrations des deux étalons s’additionnent pour donner celle de la solution inconnue', 'Les étalons sont des solutions séparées : on ne les mélange pas, on s’en sert comme repères.'),
+      F('la masse volumique de la solution est égale à sa concentration en masse', 'Ce sont deux grandeurs différentes, avec des valeurs différentes : on passe de l’une à l’autre grâce à la courbe d’étalonnage.'),
+    ] } },
 
   // ── Transformation chimique : équations
   { id: 'mat2gt-ana-ajuster-mg', domaine: EQ, titre: 'Ajuster la combustion du magnésium',
@@ -282,28 +318,43 @@ export const MAT2GT_ANA = [
 // ───────────────────────────── VAL : ça paraît plausible ? ─────────────────────────────
 export const MAT2GT_VAL = [
   P({ id: 'mat2gt-val-sel-molecules', domaine: MIC, niveau: 1, titre: 'Les « molécules » de sel', plausible: false,
-    enonce: 'Un élève écrit : « le sel de cuisine est formé de molécules NaCl, chacune avec un atome de sodium et un atome de chlore ».',
-    reperes: [['Sel de cuisine', 'solide dont la formule est NaCl'], ['Ions', 'Na⁺ (positif) et Cl⁻ (négatif)'], ['Molécule', 'groupe d’atomes liés, électriquement neutre']],
+    enonce: 'Un élève écrit : « le sel de cuisine est formé de molécules NaCl, chacune avec 1 atome de sodium lié à 1 atome de chlore ».',
+    reperes: [['Sel de cuisine', 'solide blanc, noté NaCl'], ['Molécule', 'groupe d’atomes liés, électriquement neutre']],
+    estimation: { q: 'Un atome de sodium a 11 électrons, un atome de chlore 17. Dans le sel, Na a perdu 1 électron et Cl en a gagné 1. Combien d’électrons ont-ils dans le sel ?', aide: 'Perdre un électron en laisse 10 ; en gagner un en donne 18.', conclusion: 'Na et Cl portent donc des charges (+1 et −1) : ce sont des ions, pas des atomes neutres liés dans une molécule NaCl.', options: [
+      V('10 pour le sodium et 18 pour le chlore', '11 − 1 = 10 électrons pour 11 protons : charge +1. 17 + 1 = 18 électrons pour 17 protons : charge −1.'),
+      F('11 pour le sodium et 17 pour le chlore', 'Ce sont les nombres des atomes neutres, avant le transfert d’électron.'),
+      F('12 pour le sodium et 16 pour le chlore', 'Le sodium perd un électron, il n’en gagne pas : il en a 10, et le chlore 18.'),
+    ] },
     ver: 'Le sel est un solide ionique : il est formé d’ions Na⁺ et Cl⁻, en nombre égal. La formule NaCl donne seulement cette proportion 1 pour 1 ; ce ne sont pas des molécules.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
       V('le sel est fait d’ions Na⁺ et Cl⁻, pas de molécules', 'Un solide ionique est un empilement d’ions de charges opposées : Na⁺ et Cl⁻. Il ne contient pas de molécules NaCl.'),
-      F('il a oublié que le chlorure de sodium est un gaz à 20 °C', 'Le sel de cuisine est solide à 20 °C. L’état physique n’est pas en cause dans l’erreur de l’élève.'),
+      F('il a oublié que le chlorure de sodium est un gaz à 20 °C', 'Le sel de cuisine est solide à 20 °C. L’état physique n’est pas en cause dans l’erreur de l’élève.'),
       F('il aurait dû écrire la formule Na₂Cl₂ pour une molécule', 'La formule d’un solide ionique donne la proportion des ions : NaCl, avec 1 Na⁺ pour 1 Cl⁻. Il n’y a pas de molécule Na₂Cl₂.'),
     ] }),
-  P({ id: 'mat2gt-val-formule-mgcl', domaine: MIC, niveau: 2, titre: 'La formule du chlorure de magnésium', plausible: false,
-    enonce: 'Le chlorure de magnésium est formé d’ions Mg²⁺ et Cl⁻. Un élève écrit sa formule MgCl et explique : « un ion de chaque, donc 1 pour 1 ».',
-    reperes: [['Ion magnésium', 'Mg²⁺ : charge +2'], ['Ion chlorure', 'Cl⁻ : charge −1'], ['Règle', 'un solide ionique est neutre : la somme des charges est nulle']],
-    ver: 'Un ion Mg²⁺ (charge +2) doit être compensé par deux ions Cl⁻ (2 × (−1) = −2). La formule est MgCl₂ : MgCl aurait une charge totale de +1.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+  P({ id: 'mat2gt-val-formule-mgcl', domaine: MIC, niveau: 2, titre: 'La formule du chlorure de magnésium', plausible: true,
+    enonce: 'Le chlorure de magnésium est formé d’ions Mg²⁺ et Cl⁻. Un élève écrit sa formule MgCl₂ et explique : « il y a 1 ion Mg²⁺ pour 2 ions Cl⁻ ».',
+    reperes: [['Ion magnésium', 'Mg²⁺ : charge +2'], ['Ion chlorure', 'Cl⁻ : charge −1']],
+    estimation: { q: 'Un solide ionique est neutre. Combien d’ions Cl⁻ faut-il pour compenser la charge d’un ion Mg²⁺ ?', aide: 'Additionne les charges : elles doivent faire zéro.', conclusion: 'Il faut 2 ions Cl⁻ pour un ion Mg²⁺ : la formule MgCl₂ de l’élève est plausible.', options: [
+      V('2 ions Cl⁻', '2 × (−1) = −2 compense la charge +2 de Mg²⁺ : la charge totale est nulle.'),
+      F('1 ion Cl⁻', 'La charge totale serait +2 − 1 = +1 : le solide ne serait pas neutre.'),
+      F('4 ions Cl⁻', 'La charge totale serait +2 − 4 = −2 : il y aurait trop de charges négatives.'),
+    ] },
+    ver: 'Un ion Mg²⁺ (charge +2) est compensé par deux ions Cl⁻ (2 × (−1) = −2) : la formule MgCl₂ est correcte.',
+    q2: 'Quel raisonnement est correct ?',
     options: [
-      V('il n’a pas équilibré les charges : il faut 2 ions Cl⁻', 'Pour que la charge totale soit nulle, un ion Mg²⁺ (+2) demande deux ions Cl⁻ (−1 chacun) : MgCl₂.'),
-      F('il a oublié d’écrire les charges + et − dans la formule du solide', 'La formule d’un solide ionique n’indique pas les charges : elle donne seulement les nombres d’ions. L’erreur est ailleurs.'),
-      F('il a mélangé les ions : le chlore devrait être écrit en premier', 'L’ordre d’écriture est une convention (le cation d’abord). L’erreur de l’élève porte sur le nombre d’ions Cl⁻.'),
+      V('Cohérent : 1 × (+2) + 2 × (−1) = 0, le solide est neutre', 'La somme des charges est nulle : la formule MgCl₂ respecte l’électroneutralité.'),
+      F('Cohérent : l’indice 2 vient de la charge 2+ de l’ion Mg²⁺', 'Le 2 de MgCl₂ compte les ions Cl⁻, il n’est pas la charge du magnésium : le verdict est juste, mais la raison non.'),
+      F('Pas cohérent : un solide ionique ne contient qu’un ion de chaque sorte', 'Un solide ionique contient autant d’ions que nécessaire pour être neutre : ici 1 Mg²⁺ pour 2 Cl⁻.'),
     ] }),
   P({ id: 'mat2gt-val-valence', domaine: MIC, niveau: 1, titre: 'Les électrons de valence du carbone', plausible: false,
     enonce: 'Le carbone (Z = 6) a pour configuration 1s² 2s² 2p². Un élève annonce : « le carbone a 6 électrons de valence, car Z = 6 ».',
-    reperes: [['Configuration du carbone', '1s² 2s² 2p²'], ['Électrons de valence', 'ceux de la dernière couche occupée'], ['Couche 1', 'intérieure : ses électrons ne sont pas de valence']],
+    reperes: [['Couche 1', 'intérieure, proche du noyau'], ['Couche 2', 'dernière couche occupée du carbone']],
+    estimation: { q: 'Dans 1s² 2s² 2p², combien d’électrons sont sur la dernière couche occupée, la couche 2 ?', aide: 'Additionne les exposants de 2s et de 2p.', conclusion: 'La couche 2 compte 4 électrons : « 6 électrons de valence » n’est pas plausible.', options: [
+      V('4 électrons : 2 en 2s et 2 en 2p', 'Les exposants donnent 2 + 2 = 4 électrons sur la couche 2.'),
+      F('6 électrons : tous ceux de l’atome', '6 est le nombre total d’électrons : les 2 de la couche 1 ne sont pas sur la dernière couche.'),
+      F('2 électrons : seulement ceux de 2p', 'La sous-couche 2s appartient aussi à la couche 2 : il y a 2 + 2 = 4 électrons.'),
+    ] },
     ver: 'La dernière couche occupée est la couche 2 : 2s² 2p² donne 2 + 2 = 4 électrons de valence. Les 2 électrons de la couche 1 (1s²) ne sont pas de valence.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -313,23 +364,33 @@ export const MAT2GT_VAL = [
     ] }),
   P({ id: 'mat2gt-val-ion-faux', domaine: MIC, niveau: 2, titre: 'L’ion du fluor', plausible: false,
     enonce: 'Le fluor (Z = 9, 7 électrons de valence) forme un ion stable. Un élève écrit : « il gagne 2 électrons et devient l’ion F²⁻ ».',
-    reperes: [['Fluor', '7 électrons de valence'], ['Couche pleine', '8 électrons de valence, comme le néon'], ['Principe', 'gagner ou perdre le moins d’électrons possible']],
+    reperes: [['Néon, gaz noble', '8 électrons de valence, très stable']],
+    estimation: { q: 'Pour avoir 8 électrons de valence comme le néon, combien d’électrons le fluor doit-il gagner ?', aide: 'Il en a 7 : combien en manque-t-il pour 8 ?', conclusion: 'Un seul électron suffit : l’ion est F⁻, la proposition F²⁻ n’est pas plausible.', options: [
+      V('1 électron : 7 + 1 = 8', 'Avec un électron de plus, le fluor atteint 8 électrons de valence : l’ion F⁻.'),
+      F('2 électrons : 7 + 2 = 9', 'Avec 9 électrons de valence, la couche serait dépassée : il n’y a place que pour 8.'),
+      F('8 électrons : il en faut 8 de plus', '8 est le nombre d’électrons de valence à atteindre, pas le nombre à gagner : il en a déjà 7.'),
+    ] },
     ver: 'Il manque 1 électron au fluor pour avoir 8 électrons de valence : il gagne 1 électron et devient F⁻. Avec 2 électrons gagnés, la couche de valence ne serait pas celle d’un gaz noble.',
-    q2: 'Quelle est la bonne réponse ?',
+    q2: 'Quelle erreur a faite l’élève ?',
     options: [
-      V('il lui manque 1 électron pour en avoir 8 : l’ion est F⁻', 'Avec 7 électrons de valence, un seul électron de plus donne la configuration du néon. L’ion stable est F⁻.'),
-      F('il perd 1 électron pour avoir 6 électrons de valence : F⁺', 'Perdre un électron éloigne de la couche pleine : F⁺ aurait 6 électrons de valence, loin des 8.'),
-      F('il garde ses 7 électrons de valence : le fluor n’a pas d’ion', 'Avec 7 électrons de valence, le fluor n’est pas stable : il forme facilement l’ion F⁻.'),
+      V('il a gagné 2 électrons alors qu’un seul complète la couche de valence à 8', 'Le fluor a 7 électrons de valence : un seul de plus donne 8, et l’ion est F⁻.'),
+      F('il a pensé que le fluor perd des électrons pour devenir stable', 'Il a écrit une charge négative, donc un gain d’électrons : l’erreur porte sur leur nombre, pas sur leur sens.'),
+      F('il a oublié que le fluor est un gaz noble, donc stable tel quel', 'Le fluor n’est pas un gaz noble : avec 7 électrons de valence, il n’est pas stable tel quel.'),
     ] }),
-  P({ id: 'mat2gt-val-lewis', domaine: MIC, niveau: 2, titre: 'Le schéma de Lewis de H₂', plausible: false,
-    enonce: 'Un élève dessine le schéma de Lewis de la molécule de dihydrogène H₂ avec deux liaisons entre les atomes, en expliquant : « chaque hydrogène doit avoir 8 électrons ».',
-    reperes: [['Hydrogène', '1 électron de valence'], ['Règle du duet', 'l’hydrogène est stable avec 2 électrons, comme l’hélium'], ['Doublet liant', 'une liaison = 2 électrons partagés']],
-    ver: 'L’hydrogène suit la règle du duet : 2 électrons lui suffisent. Une seule liaison (un doublet liant) donne 2 électrons à chaque atome H : le schéma de H₂ a une seule liaison.',
-    q2: 'Quelle est l’erreur de l’élève ?',
+  P({ id: 'mat2gt-val-lewis', domaine: MIC, niveau: 2, titre: 'Le schéma de Lewis de H₂', plausible: true,
+    enonce: 'Un élève dessine le schéma de Lewis de la molécule de dihydrogène H₂ avec une seule liaison entre les deux atomes, en expliquant : « chaque hydrogène a ainsi 2 électrons autour de lui ».',
+    reperes: [['Hydrogène', '1 électron de valence'], ['Hélium', '2 électrons de valence, très stable']],
+    estimation: { q: 'Dans H₂, chaque atome apporte 1 électron. Combien d’électrons y a-t-il dans la liaison, et combien entourent chaque atome H ?', aide: 'Une liaison est un doublet partagé par les deux atomes.', conclusion: 'Le doublet liant compte 2 électrons, partagés : chaque H en a 2 autour de lui, comme l’hélium. Le schéma est plausible.', options: [
+      V('2 électrons dans la liaison, partagés : 2 autour de chaque H', 'Chaque atome apporte 1 électron : le doublet liant en compte 2, comptés pour chacun des deux atomes.'),
+      F('2 électrons dans la liaison : 1 seul autour de chaque H', 'Les 2 électrons du doublet sont partagés : chaque atome les compte tous les deux autour de lui.'),
+      F('4 électrons dans la liaison : 4 autour de chaque H', 'Les atomes n’apportent que 1 électron chacun : le doublet n’en compte pas 4.'),
+    ] },
+    ver: 'Une seule liaison (un doublet liant) donne 2 électrons à chaque atome H : c’est la configuration de l’hélium, stable. Le schéma de H₂ de l’élève est correct.',
+    q2: 'Quel raisonnement est correct ?',
     options: [
-      V('H suit la règle du duet : 2 électrons lui suffisent, 1 liaison', 'L’hydrogène complète sa couche avec 2 électrons, pas 8 : une seule liaison suffit dans H₂.'),
-      F('il aurait dû dessiner des doublets non liants sur chaque atome H', 'Avec un seul électron de valence, H ne peut faire qu’une liaison : il n’a aucun électron en plus pour un doublet non liant.'),
-      F('il a oublié que les atomes identiques ne peuvent pas se lier', 'Deux atomes identiques se lient très bien : H₂, O₂ et N₂ sont des molécules formées d’atomes identiques.'),
+      V('Cohérent : un doublet liant suffit à donner 2 électrons à chaque H', 'Chaque H a 1 électron de valence et en partage 1 : 2 électrons autour de chacun, comme l’hélium.'),
+      F('Pas cohérent : chaque hydrogène devrait avoir 8 électrons comme les autres atomes', 'L’hydrogène est stable avec 2 électrons : la couche 1 ne peut pas en contenir 8.'),
+      F('Cohérent : il faut deux liaisons pour que chaque H ait 2 électrons', 'Une seule liaison suffit : deux liaisons donneraient 4 électrons autour de chaque H, au-delà de ce qu’il peut accueillir.'),
     ] }),
 
   P({ id: 'mat2gt-val-air-pourcent', domaine: PUR, niveau: 1, titre: 'La composition de l’air', plausible: false,
@@ -353,14 +414,19 @@ export const MAT2GT_VAL = [
       F('il a oublié de retirer la masse du dioxygène', 'Le dioxygène fait partie de l’air : la masse mesurée concerne l’air entier, avec tous ses gaz.'),
     ] }),
   P({ id: 'mat2gt-val-teinte-hors', domaine: SOL, niveau: 2, titre: 'Plus foncé que la teinte la plus foncée', plausible: false,
-    enonce: 'Une élève compare sa solution à une échelle de teintes dont le tube le plus foncé est à 8 g·L⁻¹. Sa solution est encore plus foncée que ce tube. Elle écrit : « la concentration en masse est de 8 g·L⁻¹ ».',
-    reperes: [['Échelle de teintes', 'tubes de concentrations connues, de la plus claire à la plus foncée'], ['Plus foncé', 'plus concentré en espèce colorée'], ['Limite', 'on ne lit pas en dehors de l’échelle']],
-    ver: 'Sa solution est plus foncée que le tube à 8 g·L⁻¹ : elle est plus concentrée que 8 g·L⁻¹. L’échelle ne permet pas de conclure : il faut diluer la solution, puis comparer à nouveau.',
-    q2: 'Que doit-elle écrire ou faire ?',
+    enonce: 'Une élève compare sa solution à une échelle de teintes dont le tube le plus foncé est à 8 g·L⁻¹. Sa solution est encore plus foncée que ce tube. Elle écrit : « la concentration en masse est de 8 g·L⁻¹ ».',
+    reperes: [['Échelle de teintes', 'tubes de concentrations connues, de la plus claire à la plus foncée'], ['Sirop dans un verre d’eau', 'plus on met de sirop, plus la boisson est colorée']],
+    estimation: { q: 'Sa solution est plus foncée que le tube à 8 g·L⁻¹. Sa concentration en masse est donc…', aide: 'Pense au sirop : plus il y en a dans le verre, plus la couleur est intense.', conclusion: 'La concentration dépasse 8 g·L⁻¹ : la valeur « 8 g·L⁻¹ » annoncée n’est pas plausible.', options: [
+      V('supérieure à 8 g·L⁻¹', 'Plus de couleur veut dire plus d’espèce colorée par litre : la concentration dépasse celle du tube le plus foncé.'),
+      F('égale à 8 g·L⁻¹', 'Elle serait de la même teinte que le tube à 8 g·L⁻¹ : or sa solution est plus foncée.'),
+      F('inférieure à 8 g·L⁻¹', 'C’est l’inverse : une solution plus foncée est plus concentrée, pas moins.'),
+    ] },
+    ver: 'Sa solution est plus foncée que le tube à 8 g·L⁻¹ : elle est plus concentrée que 8 g·L⁻¹. L’échelle ne permet pas de conclure : il faut diluer la solution, puis comparer à nouveau.',
+    q2: 'Quelle erreur a-t-elle faite ?',
     options: [
-      V('sa concentration dépasse 8 g·L⁻¹ : diluer puis comparer', 'Plus foncée veut dire plus concentrée : au-delà de l’échelle, on dilue la solution pour la ramener dans l’échelle.'),
-      F('une solution plus foncée est forcément moins concentrée', 'C’est l’inverse : une teinte plus foncée correspond à plus d’espèce colorée dissoute.'),
-      F('l’échelle de teintes ne s’utilise que pour des gaz', 'Une échelle de teintes sert à doser une espèce colorée en solution. Ce n’est pas le problème ici.'),
+      V('elle a gardé la valeur du dernier tube alors qu’elle est hors échelle', 'Au-delà du tube le plus foncé, l’échelle ne dit plus rien : il faut diluer la solution pour la ramener dans l’échelle.'),
+      F('elle a cru qu’une solution plus foncée est forcément moins concentrée', 'Ce n’est pas ce qu’elle a écrit : elle a gardé la valeur du tube le plus foncé, alors que sa solution est plus concentrée que lui.'),
+      F('elle a utilisé une échelle de teintes faite pour doser des gaz', 'Une échelle de teintes sert à doser une espèce colorée en solution : ce n’est pas le problème ici.'),
     ] }),
 
   P({ id: 'mat2gt-val-exo-sens', domaine: EQ, niveau: 1, titre: 'Une température qui monte', plausible: false,
