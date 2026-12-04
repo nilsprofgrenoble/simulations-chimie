@@ -861,6 +861,12 @@ export function SimulationCPG() {
         .cg-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
         .cg-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .cg-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cg-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+        .cg-ex .cg-sous { display: contents; }
+        @media (min-width: 1000px) {
+          .cg-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); }
+          .cg-ex .cg-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        }
         .cg-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         @media (max-width: 900px) { .cg-l1.cote { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
@@ -869,7 +875,22 @@ export function SimulationCPG() {
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Colonne capillaire, injecteur split / splitless, détecteur FID. Rétention calculée à partir d’indices de Kováts publiés pour des solvants courants, sur colonne apolaire et polaire.</div>
-      <div className={`cg-l1${mode !== 'explore' ? ' cote' : ''}`}>
+      {mode === 'explore' && (
+        <div className="cg-ex">
+          <div className="cg-sous">
+            <div style={{ order: 1 }}>{appareil}</div>
+            <div style={{ order: 3 }}>{visuel}</div>
+            {controle && <div style={{ order: 4 }}>{controle}</div>}
+            <div style={{ order: 7 }}>{resultats}</div>
+          </div>
+          <div className="cg-sous">
+            <div style={{ order: 2 }}>{reglages}</div>
+            <div style={{ order: 5 }}>{defauts}</div>
+            <div style={{ order: 6 }}>{melange}</div>
+          </div>
+        </div>
+      )}
+      {mode !== 'explore' && <div className="cg-l1 cote">
         <div className="cg-col">
           {voletDefi}
           {appareil}
@@ -886,7 +907,7 @@ export function SimulationCPG() {
             {[[1, '1. Séparer et identifier'], [2, '2. Régler la méthode et diagnostiquer']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
           <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? hypotheses : null}
-      </div>
+      </div>}
       {!enDefi && <div style={{ marginBottom: 12 }}>{hypotheses}</div>}
       {mode === 'explore' && <div className="cg-l2">{aEssayer}{retenir}</div>}
     </div>
