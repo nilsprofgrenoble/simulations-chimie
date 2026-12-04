@@ -6096,3 +6096,5 @@ Object.assign(SYMBOLES, {
   'pas-sapp-pas': { lam: 'λ', D: 'D', d: 'd', P: 'P', e: 'e' },
   'pas-sapp-ecart': { lam: 'λ', pp: 'p', D: 'D', P: 'P', e: 'e' },
 });
+
+['Radioactivité : désintégrations, loi de décroissance et activité'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
