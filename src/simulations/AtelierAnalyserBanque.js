@@ -5707,7 +5707,7 @@ export const PREVOIR = [
       F('à une même concentration, tous les solutés ont la même conductivité', 'La conductivité dépend des conductivités ioniques molaires de chaque ion, qui diffèrent d’un ion à l’autre.'),
     ] } },
   { id: 'fre-ana-uniforme', domaine: 'Mouvement circulaire et repère de Frenet', titre: 'Un enfant sur un manège',
-    enonce: 'Après avoir démarré, un manège tourne à vitesse constante : un enfant assis sur le plateau décrit un cercle de centre l’axe du manège.', q: 'Quelle accélération prévoit-on pour l’enfant ?', options: [
+    enonce: 'Un manège, qui augmentait sa vitesse au démarrage, tourne maintenant à vitesse constante : un enfant assis sur le plateau décrit un cercle de centre l’axe du manège.', q: 'Quelle accélération prévoit-on pour l’enfant ?', options: [
       F('nulle, car la norme de sa vitesse ne varie plus', 'La norme de la vitesse est constante mais le vecteur vitesse change de direction : l’accélération n’est pas nulle.'),
       F('non nulle, dirigée dans le sens de son mouvement', 'Une accélération tangente changerait la norme de la vitesse : ce n’est pas le cas ici (frac(dv|dt) = 0).'),
       V('non nulle, dirigée vers l’axe central du manège', 'a = frac(v²|R), dirigée vers le centre : la direction de la vitesse change même si sa norme est constante.'),
