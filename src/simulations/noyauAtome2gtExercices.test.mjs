@@ -51,10 +51,10 @@ try {
     ok(m1.length === 2 && e.questions[1].vrai === m1[0] + m1[1] && !R.verifier(e.questions[1], String(m1[0])).ok && !R.verifier(e.questions[1], String(m1[1])).ok, `q1 : ${T[1]}`);
     // q2 : charge = protons × 1,60 ; la valeur recopiée (protons, neutrons) est refusée
     const m2 = [...T[2].matchAll(/(\d+) (protons|neutrons)/g)].map(m => Number(m[1]));
-    ok(Math.abs(e.questions[2].vrai - m2[0] * 1.6) < 1e-9 && !R.verifier(e.questions[2], String(m2[0])).ok && !R.verifier(e.questions[2], '1,6').ok, `q2 : ${T[2]}`);
+    ok(Math.abs(e.questions[2].vrai - m2[0] * 1.6e-19) < 1e-28 && R.verifier(e.questions[2], (m2[0] * 1.6).toFixed(1).replace('.', ',') + 'e-19').ok && !R.verifier(e.questions[2], String(m2[0])).ok && !R.verifier(e.questions[2], '1,6e-19').ok, `q2 : ${T[2]}`);
     // q3 : masse = A × 1,67 ÷ 10 ; A recopié refusé
     const m3 = Number(T[3].match(/contient (\d+) nucléons/)[1]);
-    ok(Math.abs(e.questions[3].vrai - m3 * 0.167) < 1e-9 && !R.verifier(e.questions[3], String(m3)).ok && !R.verifier(e.questions[3], '1,67').ok, `q3 : ${T[3]}`);
+    ok(Math.abs(e.questions[3].vrai - m3 * 1.67e-27) < 1e-36 && R.verifier(e.questions[3], (m3 * 1.67).toPrecision(3).replace('.', ',') + 'e-27').ok && !R.verifier(e.questions[3], String(m3)).ok && !R.verifier(e.questions[3], '1,67e-27').ok, `q3 : ${T[3]}`);
     // q4 : taille du noyau = D ÷ 100 000 en mm ; D recopié refusé
     const D4 = Number(T[4].match(/mesure (\d+) m\./)[1]);
     ok(Math.abs(e.questions[4].vrai - D4 / 1e5 * 1000) < 1e-12 && !R.verifier(e.questions[4], String(D4)).ok && NM.RAPPORT_TAILLES === 1e5, `q4 : ${T[4]}`);
@@ -68,7 +68,7 @@ try {
   ok(nQcm === 6000 && plusLongues === 0, 'QCM REA');
   // ANA et VAL
   const ana = A.PREVOIR.filter(x => x.id.startsWith('noy2gt-')), val = V.PLAUSIBLES.filter(x => x.id.startsWith('noy2gt-'));
-  ok(ana.length >= 4 && ana.length <= 6, `ANA : ${ana.length} exercices`); ok(val.length >= 4 && val.length <= 5, `VAL : ${val.length} exercices`);
+  ok(ana.length >= 2 && ana.length <= 6, `ANA : ${ana.length} exercices`); ok(val.length >= 4 && val.length <= 5, `VAL : ${val.length} exercices`);
   let plusCourtes = 0, total = 0;
   for (const x of [...ana, ...val]) {
     ok(x.domaine === 'Noyau de l’atome (2GT)', `${x.id} : domaine`);

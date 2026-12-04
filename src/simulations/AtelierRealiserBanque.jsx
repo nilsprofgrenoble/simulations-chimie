@@ -1818,16 +1818,16 @@ function genNoyau2GT() {
     aide: 'A est le nombre total de nucléons : protons et neutrons.',
     pieges: [[e1.N, 'C’est le nombre de neutrons seulement : A compte aussi les protons.'], [e1.Z, 'C’est le nombre de protons seulement : A compte aussi les neutrons.'], [Math.abs(e1.N - e1.Z), 'On additionne les protons et les neutrons, on ne les soustrait pas.']],
     expl: <>A = {e1.Z} + {e1.N} = <b>{e1.A}</b>.</> });
-  const e2 = tire(NOY2GT_TOUS), v2 = e2.Z * 1.6;
-  const q2 = filtrer({ id: 'g2', type: 'num', q: <>La charge élémentaire est <b>e = 1,60{Ne}×{Ne}10⁻¹⁹{Ne}C</b>. Un noyau contient <b>{e2.Z} protons</b> et <b>{e2.N} neutrons</b>. Quelle est sa charge ? Écrivez le nombre qui multiplie 10⁻¹⁹{Ne}C.</>, unite: `×${Ne}10⁻¹⁹${Ne}C`, vrai: v2, tolRel: 0.06, csMin: 2,
-    aide: 'Seuls les protons portent une charge (+e chacun). Les neutrons n’en ont pas.',
-    pieges: [[e2.A * 1.6, 'Vous avez compté tous les nucléons : les neutrons n’ont pas de charge.'], [1.6, 'C’est la charge d’un seul proton : il faut multiplier par le nombre de protons.'], [e2.N * 1.6, 'Vous avez compté les neutrons au lieu des protons : seuls les protons portent une charge.']],
-    expl: <>Charge = {e2.Z} × 1,60 × 10⁻¹⁹ = <b>{nb(v2, 3)}{Ne}×{Ne}10⁻¹⁹{Ne}C</b>.</> });
-  const e3 = tire(NOY2GT_TOUS), v3 = e3.A * 1.67 / 10;
-  const q3 = filtrer({ id: 'g3', type: 'num', q: <>Un noyau contient <b>{e3.A} nucléons</b>, de masse <b>1,67{Ne}×{Ne}10⁻²⁷{Ne}kg</b> chacun. Quelle est la masse du noyau ? Écrivez le nombre qui multiplie 10⁻²⁶{Ne}kg.</>, unite: `×${Ne}10⁻²⁶${Ne}kg`, vrai: v3, tolRel: 0.06, csMin: 2,
-    aide: 'Masse du noyau = nombre de nucléons × masse d’un nucléon. Écrivez le résultat avec 10⁻²⁶ : 10 × 10⁻²⁷ = 1 × 10⁻²⁶.',
-    pieges: [[e3.A, 'Il manque la masse d’un nucléon : multipliez le nombre de nucléons par 1,67.'], [e3.A * 1.67, 'Ce résultat est exprimé avec 10⁻²⁷ : pour l’écrire avec 10⁻²⁶, divisez-le par 10.'], [e3.Z * 1.67 / 10, 'Vous avez compté les protons seulement : tous les nucléons, protons et neutrons, ont cette masse.']],
-    expl: <>m = {e3.A} × 1,67 × 10⁻²⁷ = {nb(e3.A * 1.67, 3)} × 10⁻²⁷ = <b>{nb(v3, 3)}{Ne}×{Ne}10⁻²⁶{Ne}kg</b>.</> });
+  const e2 = tire(NOY2GT_TOUS), v2 = e2.Z * 1.6e-19, m2 = e2.Z * 1.6;
+  const q2 = filtrer({ id: 'g2', type: 'num', q: <>La charge élémentaire est <b>e = 1,60{Ne}×{Ne}10⁻¹⁹{Ne}C</b>. Un noyau contient <b>{e2.Z} protons</b> et <b>{e2.N} neutrons</b>. Quelle est sa charge ? Écrivez le résultat en <b>coulombs</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'C', vrai: v2, tolRel: 0.06, csMin: 2,
+    aide: 'Seuls les protons portent une charge (+e chacun). Les neutrons n’en ont pas. Écrivez le résultat en notation scientifique, par exemple 4,5e-8.',
+    pieges: [[e2.A * 1.6e-19, 'Vous avez compté tous les nucléons : les neutrons n’ont pas de charge.'], [1.6e-19, 'C’est la charge d’un seul proton : il faut multiplier par le nombre de protons.'], [e2.N * 1.6e-19, 'Vous avez compté les neutrons au lieu des protons : seuls les protons portent une charge.']],
+    expl: <>Charge = {e2.Z} × 1,60 × 10⁻¹⁹ = <b>{nb(m2, 3)}{Ne}×{Ne}10⁻¹⁹{Ne}C</b>.</> });
+  const e3 = tire(NOY2GT_TOUS), v3 = e3.A * 1.67e-27, m3 = e3.A * 1.67 / 10;
+  const q3 = filtrer({ id: 'g3', type: 'num', q: <>Un noyau contient <b>{e3.A} nucléons</b>, de masse <b>1,67{Ne}×{Ne}10⁻²⁷{Ne}kg</b> chacun. Quelle est la masse du noyau ? Écrivez le résultat en <b>kilogrammes</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'kg', vrai: v3, tolRel: 0.06, csMin: 2,
+    aide: 'Masse du noyau = nombre de nucléons × masse d’un nucléon. Écrivez le résultat en notation scientifique, par exemple 4,5e-8.',
+    pieges: [[e3.A, 'Il manque la masse d’un nucléon : multipliez le nombre de nucléons par 1,67 × 10⁻²⁷ kg.'], [e3.A * 1.67, 'Il manque la puissance de 10 : la masse est de l’ordre de 10⁻²⁶ kg.'], [e3.Z * 1.67e-27, 'Vous avez compté les protons seulement : tous les nucléons, protons et neutrons, ont cette masse.']],
+    expl: <>m = {e3.A} × 1,67 × 10⁻²⁷ = {nb(e3.A * 1.67, 3)} × 10⁻²⁷ = <b>{nb(m3, 3)}{Ne}×{Ne}10⁻²⁶{Ne}kg</b>.</> });
   const D4 = tire(NOY2GT_D), v4 = D4 * 1e-2;
   const q4 = filtrer({ id: 'g4', type: 'num', q: <>Un atome mesure environ <b>10⁻¹⁰{Ne}m</b> et son noyau <b>10⁻¹⁵{Ne}m</b>. On agrandit les deux avec le même facteur jusqu’à ce que l’atome mesure <b>{D4}{Ne}m</b>. Quelle est alors la taille du noyau ? Donnez le résultat en <b>mm</b>.</>, unite: 'mm', vrai: v4, tolRel: 0.06, csMin: 1,
     aide: 'L’atome est 100\u00a0000 fois plus large que son noyau : divisez la taille agrandie de l’atome par 100\u00a0000, puis convertissez en mm (1\u00a0m = 1\u00a0000\u00a0mm).',
@@ -1839,7 +1839,7 @@ function genNoyau2GT() {
   const q5 = { id: 'g5', type: 'qcm', q: <>Un noyau {e5.deNom} contient <b>{e5.Z} protons</b> et <b>{e5.N} neutrons</b>. Quelle est son écriture conventionnelle ?</>, options: opts5, bonne: opts5.indexOf(bonne5),
     aide: 'A (protons + neutrons) s’écrit en haut à gauche du symbole, Z (protons) en bas à gauche. Le symbole se lit dans le tableau périodique.',
     expl: <>A = {e5.Z} + {e5.N} = {e5.A} en haut, Z = {e5.Z} en bas, symbole {e5.s} ({e5.nom}) : <b>{bonne5}</b>.</> };
-  return { intro: 'Le noyau de l’atome : neutrons d’après l’écriture ZAX, nombre de masse, charge et masse du noyau, atome agrandi et écriture conventionnelle.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Un physicien étudie des noyaux d’atomes à partir de leur écriture conventionnelle et il en déduit la composition, la charge et la masse, puis imagine l’atome et son noyau agrandis à notre échelle.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Z compte les protons, A compte tous les nucléons (protons et neutrons) : neutrons = A − Z ; l’atome neutre a Z électrons.', 'Seuls les protons portent une charge (+e = 1,60 × 10⁻¹⁹\u00a0C) ; la masse du noyau est environ A × 1,67 × 10⁻²⁷\u00a0kg ; les électrons ne comptent presque pas dans la masse.', 'Le noyau est 100\u00a0000 fois plus petit que l’atome (10⁻¹⁵\u00a0m et 10⁻¹⁰\u00a0m) ; l’écriture est ᴬ_Z X avec A au-dessus de Z.'] };
 }
 // ───────────── Changement d’état (2GT) : équation, sens du transfert, E = m × L, masse, grammes et kilogrammes, proportionnalité ─────────────
