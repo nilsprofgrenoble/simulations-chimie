@@ -6,7 +6,7 @@
 //   • Écrire un carbocation intermédiaire et le classer (primaire, secondaire, tertiaire)      → regio-carbocation
 //   • Comparer la stabilité de carbocations (effet donneur des groupes alkyle)                 → regio-stabilite
 //   • Prévoir le produit majoritaire (règle de Markovnikov expliquée par le mécanisme)        → regio-produit
-//   • Exploiter un profil d’énergie à deux voies, loi d’Arrhenius, effet de la température    → regio-barrieres
+//   • Lire un profil d’énergie à deux voies : voie la plus rapide, effet qualitatif de la température → regio-barrieres
 //   • Relier régiosélectivité et stéréochimie (carbone asymétrique, mélange racémique)         → regio-chiral
 //  Les valeurs d’énergie sont des ordres de grandeur, comme dans la simulation « Régiosélectivité de l’addition de HBr ».
 // ═══════════════════════════════════════════════════════════════════════════
@@ -182,34 +182,31 @@ export const EXERCICES = [
     },
   },
 
-  // ── R5 : deux barrières, loi d’Arrhenius ──
+  // ── R5 : deux barrières, lecture qualitative d’un profil ──
   {
-    id: 'regio-barrieres', domaine: DOM, niveau: 2, titre: 'Lire un profil à deux voies : barrières et proportions',
+    id: 'regio-barrieres', domaine: DOM, niveau: 2, titre: 'Lire un profil à deux voies : barrières et produit majoritaire',
     construire: () => {
-      const EA = tire([85, 90, 95, 100]), d = tire([6, 8, 10, 12]), T = tire([273, 298, 323, 350]);
-      const EB = EA + d, r = Math.exp(d * 1000 / (8.314 * T)), p = 100 * r / (1 + r);
+      const EA = tire([85, 90, 95, 100]), d = tire([6, 8, 10, 12]);
+      const EB = EA + d;
       return {
-        enonce: `Pour un alcène dissymétrique, l’addition de HBr suit deux voies qui passent par deux carbocations différents. L’étape 1 est l’étape lente. Les énergies d’activation sont E_a(A) = ${EA} kJ·mol⁻¹ pour la voie A (produit A) et E_a(B) = ${EB} kJ·mol⁻¹ pour la voie B (produit B). La réaction est sous contrôle cinétique à T = ${T} K. Le rapport des vitesses des deux voies vaut frac(v_A|v_B) = exp[frac(E_a(B) − E_a(A)|R·T)], avec R = 8,314 J·mol⁻¹·K⁻¹.`,
+        enonce: `Pour un alcène dissymétrique, l’addition de HBr suit deux voies qui passent par deux carbocations différents. L’étape 1 est l’étape lente. Les énergies d’activation sont E_a(A) = ${EA} kJ·mol⁻¹ pour la voie A (produit A) et E_a(B) = ${EB} kJ·mol⁻¹ pour la voie B (produit B). La réaction est sous contrôle cinétique : le produit dont la voie est la plus rapide domine.`,
         etapes: [
           { id: 'ecart', titre: 'L\'écart des barrières', q: 'Quelle est la différence E_a(B) − E_a(A) ?',
             aide: 'Soustrayez les deux énergies d\'activation (même unité : kJ·mol⁻¹).',
             type: 'saisie', champs: [{ id: 'ecart', lib: 'E_a(B) − E_a(A)', u: 'kJ·mol⁻¹', vrai: d, tol: 0.02 }],
             expl: `${EB} − ${EA} = ${d} kJ·mol⁻¹.` },
-          { id: 'rapport', titre: 'Le rapport des vitesses', q: `Calculez frac(v_A|v_B) à ${T} K.`,
-            aide: 'Convertissez l\'écart en J·mol⁻¹ avant de l\'utiliser avec R = 8,314 J·mol⁻¹·K⁻¹.',
-            type: 'saisie', champs: [{ id: 'r', lib: 'frac(v_A|v_B)', u: '', vrai: r, tol: 0.03 }],
-            expl: `frac(v_A|v_B) = exp(${d} × 1000 / (8,314 × ${T})) = exp(${nb(d * 1000 / (8.314 * T), 3)}) = ${nb(r, 1)}.` },
-          { id: 'pct', titre: 'La proportion du produit A', q: 'En déduire le pourcentage du produit A dans le mélange (contrôle cinétique).',
-            aide: 'Le produit A représente frac(v_A|v_A + v_B) = frac(r|1 + r) du mélange.',
-            type: 'saisie', champs: [{ id: 'pct', lib: 'Produit A', u: '%', vrai: p, tol: 0.015 }],
-            expl: `%A = frac(100 × r|1 + r) = 100 × ${nb(r, 1)} / ${nb(1 + r, 1)} = ${nb(p, 1)} %.` },
-          { id: 'temp', titre: 'L\'effet de la température', q: 'Si l\'on augmente la température, comment évolue la proportion du produit A ?',
-            aide: 'Regardez la dépendance de exp(ΔE / RT) en T : T est au dénominateur de l\'exposant.',
-            o: [V('Elle diminue : la réaction devient moins sélective', 'Quand T augmente, ΔE/RT diminue donc le rapport des vitesses se rapproche de 1 : les deux voies deviennent plus comparables.'),
+          { id: 'voie', titre: 'La voie la plus rapide', q: 'Quelle voie est la plus rapide, et quel produit est majoritaire ?',
+            aide: 'Plus la barrière à franchir est basse, plus la voie est rapide.',
+            o: [V('La voie A, de barrière plus basse : le produit A est majoritaire', `E_a(A) = ${EA} kJ·mol⁻¹ est inférieure à E_a(B) = ${EB} kJ·mol⁻¹ : la voie A est la plus rapide.`),
+              F('La voie B, de barrière plus haute : le produit B est majoritaire', 'Une barrière plus haute ralentit la voie : le produit correspondant se forme moins vite.'),
+              F('Les deux produits en proportions égales, car la même étape 1 est lente pour les deux voies', 'Les barrières diffèrent : les vitesses ne sont pas égales, donc les proportions non plus.')] },
+          { id: 'temp', titre: 'L\'effet de la température', q: 'Si l\'on augmente la température, comment évolue qualitativement la proportion du produit A ?',
+            aide: 'À température plus élevée, les deux barrières sont plus faciles à franchir : l\'écart entre les deux voies compte moins.',
+            o: [V('Elle diminue : la réaction devient moins sélective', 'À température plus élevée, la différence de vitesse entre les deux voies se réduit : les deux produits se rapprochent.'),
               F('Elle augmente : la réaction devient plus sélective', 'Une température plus élevée rend les deux barrières plus faciles à franchir : la différence entre voies se réduit.'),
-              F('Elle ne change pas : seul l\'écart des énergies compte', 'Le rapport dépend de T par exp(ΔE/RT) : la proportion varie avec T.')] },
+              F('Elle ne change pas : seul l\'écart des énergies compte', 'La température intervient aussi : les proportions varient avec T.')] },
         ],
-        retenir: ['Sous contrôle cinétique, le rapport des vitesses de deux voies concurrentes vaut exp(ΔE_a / RT). Plus l\'écart des barrières est grand et plus la température est basse, plus la sélectivité est marquée.'],
+        retenir: ['Sous contrôle cinétique, la voie de barrière la plus basse est la plus rapide : son produit domine. Plus l\'écart des barrières est grand et plus la température est basse, plus la sélectivité est marquée.'],
       };
     },
   },
