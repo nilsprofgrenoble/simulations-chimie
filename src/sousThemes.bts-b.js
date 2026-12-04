@@ -91,14 +91,14 @@ export default {
   // ───────────────────────── S7 · Formulation : qu'est-ce qu'un milieu dispersé ? ─────────────────────────
   'bts-milieux-disperses': [
     { id: 'types', nom: 'Les types de milieux dispersés', capacite: 'Distinguer les différents types de milieux dispersés (émulsion, suspension, mousse, aérosol, formes solides) selon l’état de la phase dispersée et de la phase continue.',
-      refs: [...A('mdisp-ana-phases', 'mdisp-ana-fumee', 'mdisp-ana-beurre', 'mdisp-ana-case-gaz'), ...VV('mdisp-val-brouillard', 'mdisp-val-colloide')] },
+      refs: [...A('mdisp-ana-fumee', 'mdisp-ana-beurre'), ...VV('mdisp-val-brouillard', 'mdisp-val-colloide')] },
     { id: 'causes', nom: 'Problèmes de stabilité et causes d’instabilité', capacite: 'Identifier les problèmes liés à l’instabilité des milieux dispersés (crémage, sédimentation, floculation, coalescence) et en identifier les causes (masse volumique, taille, viscosité, forces de van der Waals).',
-      refs: [...A('mdisp-ana-vdw', 'mdisp-ana-solide-stable'), ...VV('mdisp-val-floc-coal')] },
+      refs: [...A('mdisp-ana-vdw')] },
     { id: 'sens', nom: 'Sens d’une émulsion et épaississement', capacite: 'Identifier expérimentalement le sens d’une émulsion (E/H ou H/E) ; distinguer les différents types de milieux dispersés.',
-      refs: [...A('semul-ana-dilution', 'semul-ana-conduct-forte', 'semul-ana-conduct-faible', 'semul-ana-rouge-soudan', 'semul-ana-deux-colorants', 'semul-ana-epaissir-sauce', 'semul-ana-epaissir-eh', 'semul-ana-diluer-lotion', 'semul-ana-fraction', 'semul-ana-limite'),
-        ...VV('semul-val-conduct-faible', 'semul-val-epaissir-eh', 'semul-val-violet', 'semul-val-dilution-eau')] },
+      refs: [...A('semul-ana-dilution', 'semul-ana-conduct-faible', 'semul-ana-rouge-soudan', 'semul-ana-epaissir-sauce', 'semul-ana-epaissir-eh', 'semul-ana-limite'),
+        ...VV('semul-val-conduct-faible', 'semul-val-epaissir-eh')] },
     { id: 'instabilites', nom: 'Les instabilités d’une émulsion', capacite: 'Coalescence, crémage, floculation, sédimentation : identifier les problèmes liés à l’instabilité des milieux dispersés et en identifier les causes.',
-      refs: [...A('inst-ana-cremage-haut', 'inst-ana-stokes-rayon', 'inst-ana-stokes-viscosite', 'inst-ana-sedimentation', 'inst-ana-floculation', 'inst-ana-coalescence', 'inst-ana-coal-volume', 'inst-ana-ostwald', 'inst-ana-remede-coalescence', 'inst-ana-remede-ostwald'),
+      refs: [...A('inst-ana-cremage-haut', 'inst-ana-stokes-rayon', 'inst-ana-stokes-viscosite', 'inst-ana-floculation', 'inst-ana-coalescence', 'inst-ana-coal-volume', 'inst-ana-ostwald', 'inst-ana-remede-ostwald'),
         ...VV('inst-val-stokes-diametre', 'inst-val-agitation-coalescence', 'inst-val-cremage-duree', 'inst-val-viscosite-duree')] },
   ],
 
