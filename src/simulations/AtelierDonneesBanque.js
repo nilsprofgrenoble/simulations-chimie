@@ -3289,7 +3289,7 @@ export const ENONCES = [
   // ───────────────────────────── Interactions et champs (1re spécialité)
   {
     id: 'gravi', domaine: 'Interactions et champs', titre: 'Interaction gravitationnelle', noms: ['Force entre deux satellites', 'Champ de gravitation d’une planète'],
-    gen: () => { const [M, ex, R] = tire([[6.42, 23, 3390], [4.87, 24, 6052], [5.97, 24, 6371]]); return { M, ex, R, m1: tire([2, 5, 8]), m2: tire([3, 4, 6]), d: tire([10, 20, 50]), an: tire([1999, 2008, 2015]),
+    gen: () => { const [M, ex, R, ds] = tire([[6.42, 23, 3390, 228], [4.87, 24, 6052, 108], [5.97, 24, 6371, 150]]); return { M, ex, R, ds, m1: tire([2, 5, 8]), m2: tire([3, 4, 6]), d: tire([10, 20, 50]), an: tire([1999, 2008, 2015]),
       h: tire([200, 400, 800]), m: tire([50, 70, 90]), G: 6.674e-11 }; },
     build: (p, q) => {
       const sci = x => nb(Number((x).toPrecision(3))).replace('.', ',');
@@ -3299,10 +3299,11 @@ export const ENONCES = [
         tokens.m2 = tok(`${p.m2} tonnes`, 'Masse du satellite 2', p.m2 * 1000, 'kg');
         tokens.d = tok(`${p.d} m`, 'Distance entre les centres des satellites', p.d, 'm');
         tokens.an = tok(`${p.an}`, 'Année de lancement', p.an, '');
+        tokens.MT = tok('5,97 × 10²⁴ kg', 'Masse de la Terre', 5.97e24, 'kg');
         return { tokens, derivees: [],
-          texte: ['Deux satellites, lancés en ', T('an'), ', ont pour masses ', T('m1'), ' et ', T('m2'), '. Leurs centres sont distants de ', T('d'), '. On les assimile à des points (leur taille est négligeable devant la distance). On donne ', T('G'), '. Quelle est la valeur de la force d’attraction gravitationnelle entre eux ?'],
+          texte: ['Deux satellites, lancés en ', T('an'), ' autour de la Terre (', T('MT'), '), ont pour masses ', T('m1'), ' et ', T('m2'), '. Leurs centres sont distants de ', T('d'), '. On les assimile à des points. On donne ', T('G'), '. Quelle est la valeur de la force d’attraction gravitationnelle entre eux ?'],
           utiles: ['G', 'm1', 'm2', 'd'],
-          raisons: { an: 'L’année de lancement n’intervient pas dans la loi de la gravitation.' },
+          raisons: { an: 'L’année de lancement n’intervient pas dans la loi de la gravitation.', MT: 'La masse de la Terre n’intervient pas : on cherche la force entre les deux satellites, pas celle que la Terre exerce sur l’un d’eux.' },
           cherche: { bonne: 'La force gravitationnelle F entre les deux satellites (en N)', faux: ['Le champ de gravitation créé par un satellite (en N·kg⁻¹)', 'Le poids d’un satellite sur la Terre (en N)', 'La force exercée par la Terre sur un satellite (en N)'] },
           manque: null, solution: { txt: 'F = frac(G·m₁·m₂|d²)', val: p.G * p.m1 * p.m2 * 1e6 / (p.d * p.d), u: 'N' } };
       }
@@ -3310,18 +3311,19 @@ export const ENONCES = [
       tokens.R = tok(`${p.R} km`, 'Rayon de la planète', p.R * 1000, 'm');
       tokens.h = tok(`${p.h} km`, 'Altitude du point étudié', p.h * 1000, 'm');
       tokens.m = tok(`${p.m} kg`, 'Masse d’une sonde posée sur le sol', p.m, 'kg');
+      tokens.ds = tok(`${p.ds} millions de km`, 'Distance de la planète au Soleil', p.ds * 1e9, 'm');
       return { tokens,
         derivees: [{ id: 'd', nom: 'Distance d au centre de la planète', expr: 'd = rayon + altitude', val: (p.R + p.h) * 1000, u: 'm' }],
-        texte: ['Une planète sphérique de masse ', T('M'), ' a un rayon de ', T('R'), '. Une sonde de ', T('m'), ' est posée sur le sol. On donne ', T('G'), '. Quelle est la valeur du champ de gravitation créé par la planète en un point situé à ', T('h'), ' d’altitude (au-dessus du sol) ?'],
+        texte: ['Une planète sphérique de masse ', T('M'), ' a un rayon de ', T('R'), '. Une sonde de ', T('m'), ' est posée sur le sol (la planète est à ', T('ds'), ' du Soleil). On donne ', T('G'), '. Quelle est la valeur du champ de gravitation créé par la planète en un point situé à ', T('h'), ' d’altitude (au-dessus du sol) ?'],
         utiles: ['G', 'M', 'R', 'h'],
-        raisons: { m: 'Le champ de gravitation créé par la planète ne dépend pas de la masse de la sonde qui s’y trouve.' },
+        raisons: { m: 'Le champ de gravitation créé par la planète ne dépend pas de la masse de la sonde qui s’y trouve.', ds: 'La distance au Soleil ne sert pas : on cherche le champ créé par la planète, à une distance de son centre.' },
         cherche: { bonne: 'Le champ de gravitation g créé par la planète (en N·kg⁻¹)', faux: ['La force de gravitation subie par la sonde (en N)', 'L’intensité de la pesanteur à la surface de la planète (en N·kg⁻¹)', 'La distance d du point au centre de la planète (en m)'] },
         manque: null, solution: { txt: 'g = frac(G·M|d²), avec d = R + h', val: p.G * p.M * Math.pow(10, p.ex) / Math.pow((p.R + p.h) * 1000, 2), u: 'N·kg⁻¹' } };
     },
   },
   {
     id: 'electro', schema: () => ({ type: 'deuxCharges', objet: 'bille' }), domaine: 'Interactions et champs', titre: 'Interaction électrostatique', noms: ['Force entre deux charges', 'Force dans un champ uniforme'],
-    gen: () => ({ q1: tire([2, 4, 5]), q2: tire([3, 6, 8]), d: tire([2, 4, 5]), U: tire([100, 200, 300]), e: tire([2, 4, 5]), q: tire([2, 5, 10]), mp: tire([20, 50, 100]) }),
+    gen: () => ({ q1: tire([2, 4, 5]), q2: tire([3, 6, 8]), d: tire([2, 4, 5]), U: tire([100, 200, 300]), e: tire([2, 4, 5]), q: tire([2, 5, 10]), mp: tire([20, 50, 100]), Ht: tire([70, 75, 80]), Lp: tire([8, 10, 15]) }),
     build: (p, q) => {
       const tokens = {};
       if (q === 0) {
@@ -3330,10 +3332,11 @@ export const ENONCES = [
         tokens.q2 = tok(`${p.q2} nC`, 'Charge de la bille 2', p.q2 * 1e-9, 'C');
         tokens.d = tok(`${p.d} cm`, 'Distance entre les billes', p.d * 1e-2, 'm');
         tokens.mp = tok(`${p.mp} g`, 'Masse de chaque bille', p.mp * 1e-3, 'kg');
+        tokens.Ht = tok(`${p.Ht} cm`, 'Hauteur de la table', p.Ht * 1e-2, 'm');
         return { tokens, derivees: [],
-          texte: ['Deux petites billes de ', T('mp'), ' portent des charges de ', T('q1'), ' et ', T('q2'), '. Leurs centres sont distants de ', T('d'), '. On donne ', T('k'), '. Les billes sont assimilées à des charges ponctuelles placées dans l’air (assimilé au vide). Quelle est la valeur de la force électrostatique entre les billes ?'],
+          texte: ['Deux petites billes de ', T('mp'), ', posées sur une table de ', T('Ht'), ' de haut, portent des charges de ', T('q1'), ' et ', T('q2'), '. Leurs centres sont distants de ', T('d'), '. On donne ', T('k'), '. Les billes sont assimilées à des charges ponctuelles dans l’air (assimilé au vide). Quelle est la valeur de la force électrostatique entre les billes ?'],
           utiles: ['k', 'q1', 'q2', 'd'],
-          raisons: { mp: 'La masse des billes n’intervient pas dans la loi de Coulomb (elle servirait pour calculer leur poids ou leur accélération).' },
+          raisons: { mp: 'La masse des billes n’intervient pas dans la loi de Coulomb (elle servirait pour calculer leur poids ou leur accélération).', Ht: 'La hauteur de la table n’intervient pas : seule compte la distance entre les centres des billes.' },
           cherche: { bonne: 'La force électrostatique F entre les deux billes (en N)', faux: ['Le champ électrique créé par une bille (en V·m⁻¹)', 'La force gravitationnelle entre les deux billes (en N)', 'Le poids des billes (en N)'] },
           manque: null, solution: { txt: 'F = k·|q₁·q₂| / d²', val: 9.0e9 * p.q1 * 1e-9 * p.q2 * 1e-9 / Math.pow(p.d * 1e-2, 2), u: 'N' } };
       }
@@ -3341,11 +3344,12 @@ export const ENONCES = [
       tokens.e = tok(`${p.e} mm`, 'Distance entre les plaques', p.e * 1e-3, 'm');
       tokens.q = tok(`${p.q} nC`, 'Charge de la petite boule', p.q * 1e-9, 'C');
       tokens.mp = tok(`${p.mp} mg`, 'Masse de la petite boule', p.mp * 1e-6, 'kg');
+      tokens.Lp = tok(`${p.Lp} cm`, 'Longueur de chaque plaque', p.Lp * 1e-2, 'm');
       return { tokens,
         derivees: [{ id: 'E', nom: 'Valeur du champ électrique E entre les plaques', expr: 'E = U / distance', val: p.U / (p.e * 1e-3), u: 'V·m⁻¹' }],
-        texte: ['Deux plaques parallèles, distantes de ', T('e'), ', sont reliées à un générateur qui impose une tension de ', T('U'), '. Une petite boule de ', T('mp'), ', portant une charge de ', T('q'), ', est placée entre les plaques. On néglige les effets de bord : le champ est uniforme entre les plaques. Quelle est la valeur de la force électrique qu’elle subit ?'],
+        texte: ['Deux plaques parallèles de ', T('Lp'), ' de long, distantes de ', T('e'), ', sont soumises à une tension de ', T('U'), '. Une petite boule de ', T('mp'), ', portant une charge de ', T('q'), ', est placée entre elles. On néglige les effets de bord : le champ est uniforme entre les plaques. Quelle est la valeur de la force électrique qu’elle subit ?'],
         utiles: ['U', 'e', 'q'],
-        raisons: { mp: 'La masse de la boule n’intervient pas dans la force électrique F = q·E (elle servirait pour son poids).' },
+        raisons: { mp: 'La masse de la boule n’intervient pas dans la force électrique F = q·E (elle servirait pour son poids).', Lp: 'La longueur des plaques ne sert pas : le champ entre les plaques ne dépend que de la tension et de la distance qui les sépare.' },
         cherche: { bonne: 'La force électrique F subie par la boule (en N)', faux: ['Le champ électrique E entre les plaques (en V·m⁻¹)', 'Le poids de la boule (en N)', 'L’énergie potentielle électrique de la boule (en J)'] },
         manque: null, solution: { txt: 'F = q·E, avec E = U / distance', val: p.q * 1e-9 * p.U / (p.e * 1e-3), u: 'N' } };
     },
@@ -3606,19 +3610,19 @@ export const ENONCES = [
     return { mt, L, v: tire([36, 54, 72, 90, 108, 126]), F, d: tire([50, 80, 120, 200, 300]), a: tire([0, 30, 45, 60]) }; },
     build: (p, q) => {
       if (q === 0) {
-        const tokens = { m: tok(`${nb(p.mt)} t`, 'Masse du véhicule', p.mt * 1000, 'kg'), v: tok(`${p.v} km·h⁻¹`, 'Vitesse du véhicule', p.v / 3.6, 'm·s⁻¹'), L: tok(`${nb(p.L)} m`, 'Longueur du véhicule', p.L, 'm') };
+        const tokens = { m: tok(`${nb(p.mt)} t`, 'Masse du véhicule', p.mt * 1000, 'kg'), v: tok(`${p.v} km·h⁻¹`, 'Vitesse du véhicule', p.v / 3.6, 'm·s⁻¹'), L: tok(`${nb(p.L)} m`, 'Longueur du véhicule', p.L, 'm'), vm: tok('130 km·h⁻¹', 'Vitesse maximale autorisée sur cette route', 130 / 3.6, 'm·s⁻¹') };
         return { tokens, derivees: [],
-          texte: ['Un véhicule de ', T('m'), ' et de ', T('L'), ' de long roule à ', T('v'), ' (dans le référentiel terrestre ; on le modélise par un point matériel en translation). Quelle est son énergie cinétique (en J) ?'],
+          texte: ['Un véhicule de ', T('m'), ' et de ', T('L'), ' de long roule à ', T('v'), ' sur une route où la vitesse est limitée à ', T('vm'), ' (référentiel terrestre ; le véhicule est modélisé par un point matériel). Quelle est son énergie cinétique (en J) ?'],
           utiles: ['m', 'v'],
-          raisons: { L: 'La longueur du véhicule n’intervient pas dans Ec = ½ m v².' },
+          raisons: { L: 'La longueur du véhicule n’intervient pas dans Ec = ½ m v².', vm: 'La vitesse maximale autorisée n’est pas la vitesse du véhicule : seule la vitesse à laquelle il roule réellement compte pour son énergie cinétique.' },
           cherche: { bonne: 'L’énergie cinétique Ec du véhicule (en J)', faux: ['La puissance du moteur du véhicule (en W)', 'Le travail de la force motrice (en J)', 'L’énergie potentielle de pesanteur du véhicule (en J)'] },
           manque: null, solution: { txt: 'Ec = ½ × m × v² (m en kg, v en m·s⁻¹)', val: 0.5 * p.mt * 1000 * Math.pow(p.v / 3.6, 2), u: 'J' } };
       }
-      const tokens = { F: tok(`${nb(p.F)} kN`, 'Valeur de la force', p.F * 1000, 'N'), d: tok(`${p.d} cm`, 'Distance parcourue', p.d / 100, 'm'), a: tok(`${p.a}°`, 'Angle entre la force et le déplacement', p.a, '°'), mt: tok(`${nb(p.mt)} t`, 'Masse de l’objet déplacé', p.mt * 1000, 'kg') };
+      const tokens = { F: tok(`${nb(p.F)} kN`, 'Valeur de la force', p.F * 1000, 'N'), d: tok(`${p.d} cm`, 'Distance parcourue', p.d / 100, 'm'), a: tok(`${p.a}°`, 'Angle entre la force et le déplacement', p.a, '°'), mt: tok(`${nb(p.mt)} t`, 'Masse de l’objet déplacé', p.mt * 1000, 'kg'), P: tok(`${nb(p.mt * 9.81, 1)} kN`, 'Poids de l’objet', p.mt * 9810, 'N') };
       return { tokens, derivees: [],
-        texte: ['Une force constante de valeur ', T('F'), ' agit sur un objet de ', T('mt'), ' qui se déplace en ligne droite de ', T('d'), '. L’angle entre la force et le déplacement est de ', T('a'), '. Quel est le travail de la force pendant ce déplacement (en J) ?'],
+        texte: ['Une force constante de valeur ', T('F'), ' agit sur un objet de ', T('mt'), ' (poids ', T('P'), ') qui se déplace en ligne droite de ', T('d'), '. L’angle entre la force et le déplacement est de ', T('a'), '. Quel est le travail de la force pendant ce déplacement (en J) ?'],
         utiles: ['F', 'd', 'a'],
-        raisons: { mt: 'La masse de l’objet n’intervient pas dans W = F × d × cos α.' },
+        raisons: { mt: 'La masse de l’objet n’intervient pas dans W = F × d × cos α.', P: 'Le poids est une autre force : on demande le travail de la force F, pas celui du poids de l’objet.' },
         cherche: { bonne: 'Le travail W de la force (en J)', faux: ['L’énergie cinétique de l’objet (en J)', 'La puissance de la force (en W)', 'L’énergie potentielle de pesanteur (en J)'] },
         manque: null, solution: { txt: 'W = F × d × cos α (F en N, d en m)', val: p.F * 1000 * p.d / 100 * Math.cos(p.a * Math.PI / 180), u: 'J' } };
     },
@@ -5932,17 +5936,18 @@ export const ENONCES = [
   },
   {
     id: 'mec-deltav-sapp', domaine: 'Mécanique', titre: 'Une poussée sur un chariot', noms: ['Variation de vitesse'],
-    gen: () => ({ m: tire([200, 250, 400, 500]), F: tire([0.15, 0.25, 0.35, 0.45]), dt: tire([50, 80, 120, 200]), v0: tire([0.3, 0.6, 0.9]) }),
+    gen: () => ({ m: tire([200, 250, 400, 500]), F: tire([0.15, 0.25, 0.35, 0.45]), dt: tire([50, 80, 120, 200]), v0: tire([0.3, 0.6, 0.9]), tt: tire([3, 4, 6]) }),
     build: epure(p => {
       const tokens = {
         m: tok(`${p.m} g`, 'Masse du chariot', p.m / 1000, 'kg'),
         v0: tok(`${nb(p.v0, 1)} m·s⁻¹`, 'Valeur de la vitesse initiale du chariot', p.v0, 'm·s⁻¹'),
         F: tok(`${nb(p.F, 2)} N`, 'Valeur de la force horizontale constante', p.F, 'N'),
         dt: tok(`${p.dt} ms`, 'Durée de la poussée', p.dt / 1000, 's'),
+        tt: tok(`${p.tt} s`, 'Durée totale de l’enregistrement du mouvement', p.tt, 's'),
       };
       return { tokens, derivees: [],
-        texte: ['Un chariot de ', T('m'), ' roule sans frottement sur un rail horizontal à la vitesse ', T('v0'), '. On le pousse dans le sens de son mouvement avec une force horizontale constante de ', T('F'), ' pendant ', T('dt'), ' (le poids et la réaction du rail se compensent). Quelle est la variation de la valeur de sa vitesse pendant cette poussée ?'],
-        utiles: ['m', 'F', 'dt'], raisons: { v0: 'La vitesse initiale ne change pas la variation de vitesse : Δv ≈ (ΣF / m) × Δt ne dépend que de la force, de la masse et de la durée.' },
+        texte: ['Un chariot de ', T('m'), ' roule sans frottement sur un rail horizontal à la vitesse ', T('v0'), '. On le pousse dans le sens de son mouvement avec une force horizontale constante de ', T('F'), ' pendant ', T('dt'), ' (poids et réaction du rail se compensent) ; le mouvement est enregistré pendant ', T('tt'), '. Quelle est la variation de la valeur de sa vitesse ?'],
+        utiles: ['m', 'F', 'dt'], raisons: { v0: 'La vitesse initiale ne change pas la variation de vitesse : Δv ≈ frac(ΣF|m) × Δt ne dépend que de la force, de la masse et de la durée.', tt: 'La durée d’enregistrement n’est pas celle de la poussée : seule la durée pendant laquelle la force agit compte pour Δv.' },
         cherche: { bonne: 'La variation Δv de la valeur de la vitesse (en m·s⁻¹)', faux: ['La valeur de la vitesse finale du chariot (en m·s⁻¹)', 'L’accélération moyenne du chariot (en m·s⁻²)', 'Le travail de la force pendant la poussée (en J)'] },
         manque: null, solution: { txt: 'Δv ≈ ΣF × Δt / m (en unités SI)', val: p.F * (p.dt / 1000) / (p.m / 1000), u: 'm·s⁻¹' } };
     }),
@@ -5958,10 +5963,11 @@ export const ENONCES = [
         v2: tok(`${nb(p.v2, 1)} m·s⁻¹`, 'Valeur de la vitesse finale', p.v2, 'm·s⁻¹'),
         dt: tok(`${p.dt} ms`, 'Durée du souffle', p.dt / 1000, 's'),
         L: tok(`${nb(p.L, 1)} m`, 'Longueur de la table', p.L, 'm'),
+        vm: tok(`${nb((p.v1 + p.v2) / 2, 2)} m·s⁻¹`, 'Valeur de la vitesse moyenne pendant le souffle', (p.v1 + p.v2) / 2, 'm·s⁻¹'),
       };
       return { tokens, derivees: [{ id: 'dv', nom: 'Variation Δv de la valeur de la vitesse', expr: 'Δv = v₂ − v₁', val: dv, u: 'm·s⁻¹' }],
-        texte: ['Un palet de ', T('m'), ' glisse sans frottement sur une table horizontale de ', T('L'), ' de long. Un souffle d’air, dirigé dans le sens du mouvement, fait passer sa vitesse de ', T('v1'), ' à ', T('v2'), ' en ', T('dt'), '. Quelle est la valeur de la somme des forces horizontales qui s’exercent sur le palet pendant ce souffle ?'],
-        utiles: ['m', 'v1', 'v2', 'dt'], raisons: { L: 'La longueur de la table ne sert pas : on connaît directement la variation de vitesse et sa durée.' },
+        texte: ['Un palet de ', T('m'), ' glisse sans frottement sur une table horizontale de ', T('L'), ' de long. Un souffle d’air, dirigé dans le sens du mouvement, fait passer sa vitesse de ', T('v1'), ' à ', T('v2'), ' en ', T('dt'), ' (vitesse moyenne : ', T('vm'), '). Quelle est la valeur de la somme des forces horizontales qui s’exercent sur le palet pendant ce souffle ?'],
+        utiles: ['m', 'v1', 'v2', 'dt'], raisons: { L: 'La longueur de la table ne sert pas : on connaît directement la variation de vitesse et sa durée.', vm: 'La vitesse moyenne ne sert pas : pour estimer la force, seules comptent la variation de vitesse (v₂ − v₁) et sa durée.' },
         cherche: { bonne: 'La valeur de la somme des forces ΣF (en N)', faux: ['La variation Δv de la valeur de la vitesse (en m·s⁻¹)', 'Le poids du palet (en N)', 'L’énergie cinétique finale du palet (en J)'] },
         manque: null, solution: { txt: 'ΣF ≈ m × Δv / Δt, avec Δv = v₂ − v₁ (unités SI)', val: (p.m / 1000) * dv / (p.dt / 1000), u: 'N' } };
     }),
@@ -6069,4 +6075,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)', 'Énergie électrique', 'Ondes mécaniques : célérité et retard', 'Ondes mécaniques périodiques', 'Fluide au repos : pression et loi de Mariotte', 'Concentration en quantité de matière : dissolution et dilution', 'Quantité de matière : masse molaire et volume molaire', 'Oxydo-réduction : couples, demi-équations et équation de réaction', 'Savons et amphiphilie', 'Mécanique', 'Interactions et champs']);

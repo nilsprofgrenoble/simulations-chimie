@@ -540,23 +540,23 @@ function genInteractions() {
   const k = 9.0e9, G = 6.674e-11;
   const a = tire([2, 3, 4, 5, 6, 8]), b = tire([2, 3, 5, 6, 9]), dc = tire([2, 3, 4, 5, 8]);
   const Fc = k * a * 1e-9 * b * 1e-9 / Math.pow(dc * 1e-2, 2);
-  const q1 = { id: 'i0', type: 'num', q: <>Deux charges de <b>{a}{NB}nC</b> et <b>{b}{NB}nC</b> sont séparées de <b>{dc}{NB}cm</b>. Calculez la force électrostatique entre elles (k = 9,0 × 10⁹ N·m²·C⁻²), en <b>N</b>.</>, unite: 'N', vrai: Fc, csMin: 2,
+  const q1 = { id: 'i0', type: 'num', q: <>Lors d’une expérience d’électrostatique, deux petites billes portent des charges de <b>{a}{NB}nC</b> et <b>{b}{NB}nC</b>, leurs centres étant à <b>{dc}{NB}cm</b> l’un de l’autre. Calculez la force électrostatique entre elles (k = 9,0 × 10⁹ N·m²·C⁻²), en <b>N</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'N', vrai: Fc, csMin: 2,
     aide: 'Convertissez d’abord en unités SI : 1 nC = 10⁻⁹ C et 1 cm = 10⁻² m. Puis F = frac(k·q₁·q₂|d²).',
     pieges: [[Fc * 1e-4, 'Vous avez gardé d en cm : il faut le convertir en mètres (1 cm = 10⁻² m), puis l’élever au carré.'], [Fc * 1e18, 'Vous avez gardé les charges en nC : il faut les convertir en coulombs (1 nC = 10⁻⁹ C).']],
     expl: <>q₁ = {a} × 10⁻⁹ C, q₂ = {b} × 10⁻⁹ C, d = {dc} × 10⁻² m. F = {avecIndices('frac(k·q₁·q₂|d²)')} = <Frac haut={<>9,0 × 10⁹ × ({a} × 10⁻⁹) × ({b} × 10⁻⁹)</>} bas={<>({dc} × 10⁻²)²</>} /> = <b>{avecU(Fc, 'N', 2)}</b>.</> };
   const m1 = tire([2, 4, 5, 8]), m2 = tire([3, 5, 6, 10]), dg = tire([5, 10, 20]);
   const Fg = G * m1 * 1e3 * m2 * 1e3 / (dg * dg);
-  const q2 = { id: 'i1', type: 'num', q: <>Deux camions de <b>{m1}{NB}tonnes</b> et <b>{m2}{NB}tonnes</b> sont à <b>{dg}{NB}m</b> l’un de l’autre. Calculez la force gravitationnelle entre eux (G = 6,674 × 10⁻¹¹ N·m²·kg⁻²), en <b>N</b>.</>, unite: 'N', vrai: Fg, csMin: 2,
+  const q2 = { id: 'i1', type: 'num', q: <>Pour montrer que la gravitation entre objets du quotidien est minuscule, un professeur considère deux camions de <b>{m1}{NB}tonnes</b> et <b>{m2}{NB}tonnes</b>, à <b>{dg}{NB}m</b> l’un de l’autre. Calculez la force gravitationnelle entre eux (G = 6,674 × 10⁻¹¹ N·m²·kg⁻²), en <b>N</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'N', vrai: Fg, csMin: 2,
     aide: 'Convertissez les masses en kilogrammes : 1 tonne = 10³ kg. Puis F = frac(G·m₁·m₂|d²).',
     pieges: [[Fg * 1e-6, 'Vous avez gardé les masses en tonnes : il faut les convertir en kilogrammes (1 t = 10³ kg).']],
     expl: <>m₁ = {m1} × 10³ kg, m₂ = {m2} × 10³ kg. F = {avecIndices('frac(G·m₁·m₂|d²)')} = <Frac haut={<>6,674 × 10⁻¹¹ × ({m1} × 10³) × ({m2} × 10³)</>} bas={<>{dg}²</>} /> = <b>{avecU(Fg, 'N', 2)}</b>. C’est minuscule : la gravitation n’est sensible que si l’une des masses est énorme.</> };
   const [nomP, M, Rkm] = tire([['Mars', 6.42e23, 3390], ['la Lune', 7.35e22, 1737], ['Vénus', 4.87e24, 6052]]);
   const g = G * M / Math.pow(Rkm * 1e3, 2);
-  const q3 = { id: 'i2', type: 'num', q: <>La masse de {nomP} est M = <b>{nb(M / Math.pow(10, Math.floor(Math.log10(M))), 3)} × 10{sup(Math.floor(Math.log10(M)))}{NB}kg</b> et son rayon R = <b>{Rkm}{NB}km</b>. Calculez le champ de gravitation à sa surface g = {avecIndices('frac(G·M|R²)')}, en <b>N·kg⁻¹</b>.</>, unite: 'N·kg⁻¹', vrai: g, csMin: 2,
+  const q3 = { id: 'i2', type: 'num', q: <>Une sonde doit se poser sur {nomP}. Sa masse est M = <b>{nb(M / Math.pow(10, Math.floor(Math.log10(M))), 3)} × 10{sup(Math.floor(Math.log10(M)))}{NB}kg</b> et son rayon R = <b>{Rkm}{NB}km</b>. Calculez le champ de gravitation à sa surface, qui fixe le poids de la sonde : g = {avecIndices('frac(G·M|R²)')}, en <b>N·kg⁻¹</b>.</>, unite: 'N·kg⁻¹', vrai: g, csMin: 2,
     aide: 'Convertissez R en mètres (1 km = 10³ m) avant de l’élever au carré.',
     pieges: [[g * 1e-6, 'Vous avez gardé R en km : il faut le convertir en mètres (1 km = 10³ m), puis l’élever au carré.']],
     expl: <>R = {Rkm} × 10³ m. g = {avecIndices('frac(G·M|R²)')} = <Frac haut={<>6,674 × 10⁻¹¹ × {nb(M, 3)}</>} bas={<>({Rkm} × 10³)²</>} /> = <b>{avecU(g, 'N·kg⁻¹', 2)}</b>. Un objet de masse m y pèse P = m·g.</> };
-  return { intro: 'Forces et champs : convertir en unités SI avant d’utiliser les lois de Coulomb et de la gravitation.', questions: [q1, q2, q3],
+  return { intro: 'Un professeur prépare une séance sur les interactions : il calcule la force entre deux billes chargées, la force entre deux camions, puis le champ de gravitation de la planète où doit se poser une sonde. Chaque fois, il convertit d’abord tout en unités SI.', questions: [q1, q2, q3],
     retenir: ['Convertir toutes les grandeurs en unités SI AVANT de calculer : nC → C (×10⁻⁹), cm → m (×10⁻²), km → m (×10³), t → kg (×10³).', 'La distance est élevée au carré : une erreur de conversion sur d est élevée au carré, elle aussi.', '1 N·kg⁻¹ = 1 m·s⁻².'] };
 }
 
