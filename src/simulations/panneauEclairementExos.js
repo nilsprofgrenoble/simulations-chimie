@@ -11,55 +11,73 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 export const PVE_ANA = [
   { id: 'pve-ana-double', domaine: DOM, titre: 'Un capteur deux fois plus loin',
     enonce: 'Une petite source lumineuse émet un flux constant de façon uniforme dans toutes les directions. Un capteur d’éclairement est placé à 40 cm de la source, face à elle. On l’éloigne à 80 cm, sans rien changer d’autre.', q: 'Comment évolue l’éclairement mesuré par le capteur ?', options: [
-      V('il est divisé par 4, car la surface de la sphère est 4 fois plus grande', 'La même puissance lumineuse se répartit sur une sphère dont la surface (4πd²) est 4 fois plus grande quand d double : l’éclairement est divisé par 4.'),
-      F('il est divisé par 2, car la distance a été multipliée par 2 (proportionnalité inverse)', 'La surface de la sphère varie comme d², pas comme d : doubler la distance divise l’éclairement par 2² = 4, pas par 2.'),
-      F('il est multiplié par 2, car la lumière parcourt un chemin deux fois plus long', 'Plus loin de la source, la lumière est plus étalée : l’éclairement diminue.'),
-      F('il ne change pas, car le flux émis par la source reste constant', 'Le flux émis est constant, mais il se répartit sur une surface plus grande : l’éclairement, lui, diminue.'),
-    ] },
+      V('il est divisé par 4', 'La même puissance se répartit sur une sphère dont la surface 4πd² est 4 fois plus grande quand d double.'),
+      F('il est divisé par 2', 'Erreur : croire E inversement proportionnel à d. Comment la surface d’une sphère dépend-elle de son rayon ?'),
+      F('il est multiplié par 2', 'Erreur : croire qu’un chemin plus long apporte plus de lumière. Plus loin, la lumière est plus étalée.'),
+      F('il ne change pas', 'Erreur : oublier que le flux émis, constant, se répartit sur une surface qui a grandi.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le flux se répartit sur une sphère dont l’aire est proportionnelle à d²', 'E = frac(Φ|4πd²) ; d doublée, aire × 4.'),
+      F('le flux émis par la source diminue quand on s’éloigne', 'Erreur : la source émet le même flux ; c’est sa répartition qui change.'),
+      F('l’éclairement est inversement proportionnel à la distance', 'Erreur : il l’est au carré de la distance.'),
+    ] } },
   { id: 'pve-ana-flux', domaine: DOM, titre: 'Une source deux fois plus puissante',
     enonce: 'Un panneau photovoltaïque est placé à 60 cm d’une petite source lumineuse qui émet de façon uniforme dans toutes les directions. On remplace la source par une autre, de même taille, dont le flux lumineux émis est deux fois plus grand. Le panneau ne bouge pas.', q: 'Comment évolue l’éclairement reçu par le panneau ?', options: [
-      V('il est multiplié par 2, car l’éclairement est proportionnel au flux', 'E = frac(Φ|4πd²) : à distance fixée, l’éclairement est proportionnel au flux émis Φ. Φ double, donc E double.'),
-      F('il est multiplié par 4, car le flux est élevé au carré dans la formule', 'Le carré porte sur la distance, pas sur le flux : E est simplement proportionnel à Φ.'),
-      F('il ne change pas, car la distance entre la source et le panneau est la même', 'La distance est la même, mais le flux émis est plus grand : l’éclairement augmente proportionnellement.'),
-      F('il est divisé par 2, car la lumière est plus étalée', 'Rien n’est plus étalé : la surface de la sphère est la même, la puissance qui la traverse double.'),
-    ] },
+      V('il est multiplié par 2', 'E = frac(Φ|4πd²) : à distance fixée, E est proportionnel au flux émis Φ.'),
+      F('il est multiplié par 4', 'Erreur : mettre le flux au carré. Le carré porte sur la distance, pas sur le flux.'),
+      F('il ne change pas', 'Erreur : croire que seule la distance fixe l’éclairement.'),
+      F('il est divisé par 2', 'Erreur : croire qu’une source plus forte étale la lumière davantage.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à distance fixée, l’éclairement est proportionnel au flux émis', 'Même sphère, deux fois plus de puissance qui la traverse.'),
+      F('l’éclairement dépend du carré du flux', 'Erreur : confondre avec la dépendance en d².'),
+      F('l’éclairement ne dépend que de la distance', 'Erreur : il dépend aussi du flux de la source.'),
+    ] } },
   { id: 'pve-ana-surface', domaine: DOM, titre: 'Un panneau trois fois plus grand',
-    enonce: 'Deux panneaux, de surfaces S et 3 × S, sont placés l’un après l’autre exactement à la même distance d’une même source lumineuse, face à elle. La distance est grande devant la taille des panneaux.', q: 'Que peut-on dire de l’éclairement et de la puissance lumineuse reçue par le grand panneau ?', options: [
-      V('l’éclairement est le même, la puissance lumineuse reçue est triplée', 'L’éclairement ne dépend que de la source et de la distance. Plum = E × S : avec E inchangé, une surface triple reçoit une puissance triple.'),
-      F('l’éclairement est triplé, la puissance lumineuse reçue aussi', 'L’éclairement est la puissance reçue par mètre carré : il dépend de la distance, pas de la taille du panneau.'),
-      F('l’éclairement est divisé par 3, car la lumière se répartit sur le panneau', 'La lumière reçue par mètre carré est la même ; c’est la puissance totale qui augmente avec la surface.'),
-      F('l’éclairement et la puissance reçue sont les mêmes, car la distance est la même', 'À éclairement égal, Plum = E × S est proportionnelle à la surface : elle triple.'),
-    ] },
-  { id: 'pve-ana-tiers', domaine: DOM, titre: 'Trois fois plus près de la source',
-    enonce: 'Une source lumineuse ponctuelle émet un flux constant dans toutes les directions. On mesure l’éclairement à 90 cm de la source, puis on rapproche le capteur à 30 cm, face à la source.', q: 'Par quel facteur l’éclairement est-il multiplié ?', options: [
-      V('par 9, car la distance est divisée par 3 et E varie comme 1/d²', 'La distance est divisée par 3, donc la surface 4πd² de la sphère est divisée par 3² = 9 : l’éclairement est multiplié par 9.'),
-      F('par 3, car l’éclairement est inversement proportionnel à la distance', 'L’éclairement varie comme l’inverse du carré de la distance : diviser d par 3 multiplie E par 9, pas par 3.'),
-      F('par 6, car il y a deux fois plus de lumière à chaque division', 'Il n’y a pas d’addition de facteurs : E varie comme 1/d², soit un facteur 3² = 9.'),
-      F('par 27, car la distance est divisée par 3 et E varie comme 1/d³', 'Le facteur est 3² = 9 : la distance est élevée au carré, pas au cube.'),
-    ] },
+    enonce: 'Deux panneaux, le second trois fois plus grand (surfaces S et 3 × S), sont placés l’un après l’autre exactement à la même distance d’une même source lumineuse, face à elle. La distance est grande devant la taille des panneaux.', q: 'Que deviennent l’éclairement et la puissance lumineuse reçue avec le grand panneau ?', options: [
+      V('éclairement inchangé, puissance reçue triplée', 'Plum = E × S : avec E inchangé, une surface triple reçoit une puissance triple.'),
+      F('l’éclairement est triplé, la puissance lumineuse reçue aussi', 'Erreur : croire que l’éclairement dépend de la taille du panneau. C’est une puissance par mètre carré.'),
+      F('l’éclairement est divisé par 3', 'Erreur : croire que la lumière se répartit sur le panneau. La lumière reçue par mètre carré est la même.'),
+      F('l’éclairement et la puissance reçue sont les mêmes', 'Erreur : confondre éclairement (par m²) et puissance reçue (sur toute la surface).'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’éclairement dépend de la source et de la distance ; la puissance reçue est E × S', 'E ne change pas, S triple.'),
+      F('un panneau plus grand rapproche la surface de la source', 'Erreur : la distance n’a pas changé.'),
+      F('la puissance reçue ne dépend pas de la surface', 'Erreur : Plum = E × S.'),
+    ] } },
 ];
 
 // ───────────── VAL : plausible ? ─────────────
 export const PVE_VAL = [
   P({ id: 'pve-val-correct', domaine: DOM, niveau: 1, titre: 'Éclairement à 1,5 m d’une source de 200 W', plausible: true,
     enonce: 'Une source lumineuse ponctuelle émet un flux de 200 W de façon uniforme dans toutes les directions. Un élève place un capteur à 1,5 m de la source, face à elle, et lit un éclairement de 7,0 W/m².',
-    reperes: [['Flux émis Φ', '200 W'], ['Distance d', '1,5 m'], ['Surface de la sphère 4πd²', '≈ 28 m²'], ['E = frac(Φ|4πd²)', '≈ 7,1 W/m²']],
+    reperes: [['Éclairement du Soleil en plein jour', '≈ 1 000 W/m²'], ['Aire d’une sphère de rayon 1 m', '≈ 12,6 m²']],
+    estimation: { q: 'Quel ordre de grandeur d’éclairement attend-on à cette distance ?', aide: 'La source répartit 200 W sur une sphère de rayon 1,5 m, soit environ 30 m².', conclusion: 'L’éclairement lu (7,0 W/m²) correspond à l’ordre de grandeur attendu : il est plausible.', options: [
+      V('de l’ordre de 7 W/m²', '200 W répartis sur environ 30 m² : environ 7 W/m².'),
+      F('de l’ordre de 130 W/m²', 'Erreur : diviser 200 W par la distance (1,5 m) au lieu de la surface de la sphère.'),
+      F('de l’ordre de 0,1 W/m²', 'Ce serait 70 fois trop faible : 200 W sur 30 m² donnent plusieurs W/m².'),
+    ] },
     ver: '4πd² = 4π × 1,5² ≈ 28,3 m² ; E = frac(200|28,3) ≈ 7,1 W/m². La valeur lue (7,0 W/m²) est cohérente avec le calcul : elle est plausible.',
     q2: 'On rapproche le capteur à 0,75 m, c’est-à-dire deux fois plus près. Que devient l’éclairement ?',
     options: [
-      V('il est multiplié par 4, soit environ 28 W/m², car d est divisée par 2', 'La distance est divisée par 2 : la surface de la sphère est divisée par 4, donc E est multiplié par 4 : 4 × 7,1 ≈ 28 W/m².'),
-      F('il est multiplié par 2, soit environ 14 W/m², car d est divisée par 2, selon 1/d', 'E varie comme 1/d² : diviser d par 2 multiplie E par 2² = 4, pas par 2.'),
-      F('il ne change pas, car le flux émis par la source reste le même', 'Le flux est le même, mais il se répartit sur une sphère plus petite : l’éclairement augmente.'),
+      V('il est multiplié par 4, soit environ 28 W/m²', 'La distance est divisée par 2 : la surface de la sphère est divisée par 4, donc E est multiplié par 4.'),
+      F('il est multiplié par 2, soit environ 14 W/m²', 'Erreur : croire E inversement proportionnel à d, et non à d².'),
+      F('il ne change pas, car le flux émis par la source reste le même', 'Erreur : oublier que le flux se répartit alors sur une sphère plus petite.'),
     ] }),
   P({ id: 'pve-val-loi', domaine: DOM, niveau: 2, titre: 'Éclairement à trois distances différentes', plausible: false,
     enonce: 'Un élève mesure l’éclairement d’une même source ponctuelle, sans changer son orientation. À 1,0 m il lit 8,0 W/m². À 3,0 m il lit 2,7 W/m². Il conclut : « l’éclairement est inversement proportionnel à la distance ».',
-    reperes: [['E à 1,0 m', '8,0 W/m²'], ['E à 3,0 m (mesuré)', '2,7 W/m²'], ['Rapport des distances', '3'], ['E attendu à 3,0 m avec 1/d²', 'frac(8,0|9) ≈ 0,89 W/m²']],
-    ver: 'Pour une source ponctuelle, E est inversement proportionnel au carré de d : en passant de 1,0 m à 3,0 m, E est divisé par 3² = 9, soit environ 0,89 W/m². La valeur 2,7 W/m² correspondrait à une division par 3 seulement : elle n’est pas plausible pour une source ponctuelle (elle suppose une loi en 1/d).',
-    q2: 'Quelle cause d’écart est la plus probable ?',
+    reperes: [['Source ponctuelle', 'émet de façon identique dans toutes les directions']],
+    estimation: { q: 'Quel éclairement attend-on à 3,0 m, trois fois plus loin ?', aide: 'Comparez les surfaces de deux sphères, de rayons 1,0 m et 3,0 m.', conclusion: 'La valeur lue (2,7 W/m²) est environ 3 fois supérieure à celle attendue (0,9 W/m²) : elle n’est pas plausible pour une source ponctuelle.', options: [
+      V('environ 0,9 W/m², soit 9 fois moins', 'La sphère de rayon 3 m a une aire 9 fois plus grande que celle de rayon 1 m.'),
+      F('environ 2,7 W/m², soit 3 fois moins', 'Erreur : confondre le rapport des distances et le rapport des aires.'),
+      F('environ 24 W/m², soit 3 fois plus', 'Erreur : croire que l’éclairement augmente quand on s’éloigne.'),
+    ] },
+    ver: 'Pour une source ponctuelle, E est inversement proportionnel au carré de d : en passant de 1,0 m à 3,0 m, E est divisé par 3² = 9, soit environ 0,89 W/m². La valeur 2,7 W/m² correspondrait à une division par 3 seulement.',
+    q2: 'Quelle erreur de mesure explique le mieux l’écart ?',
     options: [
-      V('de la lumière parasite (jour, murs) s’ajoute à celle de la source', 'Un éclairement trop grand à longue distance trahit souvent de la lumière parasite : lumière du jour, murs et plafond qui réfléchissent. Le modèle en 1/d² suppose qu’il n’y en a pas.'),
-      F('la loi en 1/d² ne s’applique pas à la lumière, seulement au son', 'La loi en 1/d² vient de la géométrie (surface de la sphère) : elle vaut pour toute puissance qui se répartit uniformément dans toutes les directions.'),
-      F('le capteur mesure une puissance en watts, donc il n’y a pas de loi en 1/d²', 'Le capteur mesure bien un éclairement en W/m² : la puissance reçue par mètre carré suit la loi en 1/d² pour une source ponctuelle.'),
+      V('de la lumière parasite (jour, murs) s’ajoute à celle de la source', 'Un éclairement trop grand à longue distance trahit souvent de la lumière parasite : lumière du jour, murs et plafond qui réfléchissent.'),
+      F('la loi en 1/d² ne s’applique pas à la lumière, seulement au son', 'Erreur : cette loi vient de la géométrie (aire de la sphère) ; elle vaut pour toute puissance émise uniformément.'),
+      F('le capteur mesure une puissance en watts, donc il n’y a pas de loi en 1/d²', 'Erreur : le capteur donne un éclairement en W/m², qui suit bien la loi pour une source ponctuelle.'),
     ] }),
 ];
 
@@ -102,14 +120,15 @@ export const PVE_SAPP = [
         S: tok(`${virg(p.S, p.S % 1 ? 1 : 0)} cm²`, 'Surface du panneau', p.S, 'cm²'),
         eta: tok(`${p.eta} %`, 'Rendement du panneau', p.eta, '%'),
         L: tok(`${virg(p.L, 1)} m`, 'Longueur du banc sur lequel est posé le panneau', p.L, 'm'),
+        T: tok('25 °C', 'Température de la salle', 25, '°C'),
       };
-      const debut = ['Une source lumineuse ponctuelle émet un flux de ', T('phi'), ' de façon uniforme dans toutes les directions. Un panneau photovoltaïque de surface ', T('S'), ' et de rendement ', T('eta'), ' est posé sur un banc de ', T('L'), ' de long, face à la source, à ', T('d'), ' d’elle. '];
+      const debut = ['Une source lumineuse ponctuelle émet un flux de ', T('phi'), ' de façon uniforme dans toutes les directions. Un panneau photovoltaïque de surface ', T('S'), ' et de rendement ', T('eta'), ' est posé sur un banc de ', T('L'), ' de long dans une salle à ', T('T'), ', face à la source, à ', T('d'), ' d’elle. '];
       if (q === 0) return { tokens, derivees: ['S en m² : S = frac(valeur en cm²|10 000)', 'éclairement : E = frac(Φ|4π d²) ; Plum = E × S'], texte: [...debut, 'Quelle puissance lumineuse le panneau reçoit-il ?'], utiles: ['phi', 'd', 'S'],
-        raisons: { eta: 'Le rendement sert à la puissance électrique fournie, pas à la puissance lumineuse reçue.', L: 'La longueur du banc ne sert pas dans ce calcul.' },
+        raisons: { eta: 'Le rendement sert à la puissance électrique fournie, pas à la puissance lumineuse reçue.', L: 'La longueur du banc ne sert pas dans ce calcul.', T: 'La température de la salle ne sert pas dans ce calcul.' },
         cherche: { bonne: 'La puissance lumineuse reçue par le panneau (en W)', faux: ['La puissance électrique fournie par le panneau (en W)', 'L’éclairement au niveau du panneau (en W/m²)', 'La part du flux émis qui n’atteint pas le panneau (en %)'] },
         manque: null, solution: { txt: 'Plum = frac(Φ|4π d²) × S, avec S en m²', val: p.phi / (4 * Math.PI * p.d ** 2) * p.S / 1e4, u: 'W' } };
       return { tokens, derivees: ['S en m² : S = frac(valeur en cm²|10 000)', 'rendement en nombre décimal : η = frac(valeur en %|100)', 'Plum = frac(Φ|4π d²) × S ; Pél = η × Plum'], texte: [...debut, 'Quelle puissance électrique le panneau fournit-il ?'], utiles: ['phi', 'd', 'S', 'eta'],
-        raisons: { L: 'La longueur du banc ne sert pas dans ce calcul.' },
+        raisons: { L: 'La longueur du banc ne sert pas dans ce calcul.', T: 'La température de la salle ne sert pas dans ce calcul.' },
         cherche: { bonne: 'La puissance électrique fournie par le panneau (en W)', faux: ['La puissance lumineuse reçue par le panneau (en W)', 'La puissance perdue par le panneau (en W)', 'L’éclairement au niveau du panneau (en W/m²)'] },
         manque: null, solution: { txt: 'Pél = frac(η × Φ|4π d²) × S, avec S en m² et η en nombre décimal', val: p.eta / 100 * p.phi / (4 * Math.PI * p.d ** 2) * p.S / 1e4, u: 'W' } };
     }),

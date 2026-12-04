@@ -3371,7 +3371,7 @@ function genIndCompat() {
 }
 function genRfcDosage() {
   const c0 = 8 + Math.floor(Math.random() * 85), g = tire([0.001, 0.0005]), n = RFC.lireN(RFC.nSol(c0), g), c = RFC.concentration(n), un = RFC.uB(g), uc = RFC.uConc(un), gd = g === 0.001 ? 3 : 4;
-  const intro = `La droite d’étalonnage d’un réfractomètre, avec des solutions de chlorure de sodium à 20 °C, est n = a·c + b, avec a = 1,45 × 10⁻⁴ L/g et b = 1,3330 (c en g/L). L’échelle de l’appareil est graduée tous les ${FM.nbf(g, gd)} et lue à une demi-graduation près (loi rectangulaire). Pour un échantillon, la limite clair / sombre étant sur le réticule, on lit l’indice n = ${FM.nbf(n, 4)}.`;
+  const intro = `La droite d’étalonnage d’un réfractomètre, avec des solutions de chlorure de sodium à 20 °C, est n = a·c + b, avec a = 1,45 × 10⁻⁴ L/g et b = 1,3330 (c en g/L). L’échelle de l’appareil est graduée tous les ${FM.nbf(g, gd)} et lue à une demi-graduation près (loi rectangulaire). Pour un échantillon, la limite entre la zone claire et la zone sombre étant sur le réticule, on lit l’indice n = ${FM.nbf(n, 4)}.`;
   const q1 = { id: 'r0', type: 'num', q: <>Calculez la <b>concentration c</b> de l’échantillon, en g/L (3 chiffres significatifs).</>, unite: 'g/L', vrai: c, tolRel: 0.02, csMin: 3,
     aide: 'c = frac(n − b|a) : retranchez l’indice de l’eau pure b, puis divisez par la pente a.',
     pieges: [[n / RFC.A, 'Vous avez oublié de retrancher b : la droite ne passe pas par l’origine.'], [(n - RFC.B) * RFC.A, 'Vous avez multiplié par la pente : il faut diviser n − b par a.']],
@@ -3390,8 +3390,8 @@ function genRfcDosage() {
 function genRfcConforme() {
   const d = RFC.tirageDefiConforme(), uc = d.u, c = d.c, z = RFC.zScore(c, uc, d.cRef, d.uRef), ok = z <= 2, s = Math.hypot(uc, d.uRef), emax = 2 * s;
   if (z < 0.25) return genRfcConforme();
-  const intro = `Un flacon de solution de chlorure de sodium porte l’étiquette de référence : ${FM.nbf(d.cRef, 1)} ± ${FM.nbf(d.uRef, 1)} g/L. Une mesure au réfractomètre donne c = ${FM.nbf(c, 1)} ± ${FM.nbf(uc, 1)} g/L (incertitudes-types).`;
-  const q1 = { id: 'k0', type: 'num', q: <>Calculez le <b>score z</b> = |c − c<sub>réf</sub>| / √(u(c)² + u<sub>réf</sub>²) (2 chiffres significatifs).</>, unite: '', vrai: z, tolRel: 0.05, csMin: 2,
+  const intro = `Un laboratoire contrôle un flacon de solution de chlorure de sodium dont l’étiquette indique ${FM.nbf(d.cRef, 1)} ± ${FM.nbf(d.uRef, 1)} g/L (valeur de référence). Une mesure au réfractomètre donne c = ${FM.nbf(c, 1)} ± ${FM.nbf(uc, 1)} g/L (incertitudes-types).`;
+  const q1 = { id: 'k0', type: 'num', q: <>Calculez le <b>score z</b> = <Frac haut={<>|c − c<sub>réf</sub>|</>} bas={<>√(u(c)² + u<sub>réf</sub>²)</>} /> (2 chiffres significatifs).</>, unite: '', vrai: z, tolRel: 0.05, csMin: 2,
     aide: 'z = frac(∣c − c(réf)∣|√(u(c)² + u(réf)²)) : calculez l’écart, puis la racine de la somme des carrés des incertitudes.',
     pieges: [[Math.abs(c - d.cRef), 'C’est l’écart seul : il faut le diviser par √(u(c)² + u(réf)²).'], [Math.abs(c - d.cRef) / (uc + d.uRef), 'Vous avez additionné les incertitudes : on additionne leurs carrés, puis on prend la racine.']],
     expl: <>z = <Frac haut={<>|{FM.nbf(c, 1)} − {FM.nbf(d.cRef, 1)}|</>} bas={<>√({FM.nbf(uc, 1)}² + {FM.nbf(d.uRef, 1)}²)</>} /> = <Frac haut={<>{FM.nbf(Math.abs(c - d.cRef), 1)}</>} bas={<>{FM.nbf(s, 3)}</>} /> = <b>{FM.nbf(z, 2)}</b>.</> };
