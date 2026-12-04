@@ -291,6 +291,9 @@ export function SimulationPredominance() {
         .pd-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .pd-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         .pd-col { display: flex; flex-direction: column; gap: 12px; }
+        .pd-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+        .pd-ex .pd-sous { display: contents; }
+        @media (min-width: 1000px) { .pd-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); } .pd-ex .pd-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
         @media (min-width: 901px) { .pd-l1.cote .pd-carte { order: 2; } .pd-l1.cote .pd-main { order: 1; } }
         @media (max-width: 900px) { .pd-l1.cote { grid-template-columns: minmax(0, 1fr); } }
         @media (prefers-reduced-motion: no-preference) { .pd-in { animation: pd-fondu 0.35s ease-out; } @keyframes pd-fondu { from { opacity: 0; } to { opacity: 1; } } }
@@ -304,7 +307,19 @@ export function SimulationPredominance() {
         {enGuide ? <div className="pd-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="pd-carte">{panneauHypo}</div> : null}
         <div className="pd-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'pred' ? suiviP : suiviI}/></div>}
-          {!dd && !cacher && <div className="pd-col">
+          {!dd && enExplore && <div className="pd-ex">
+              <div className="pd-sous">
+                <div style={{ order: 1 }}>{<Equation cp={cp}/>}</div>
+                <div style={{ order: 3 }}>{boxPred}</div>
+                <div style={{ order: 4 }}>{boxDist}</div>
+                <div style={{ order: 5 }}>{boxFlacon}</div>
+              </div>
+              <div className="pd-sous">
+                <div style={{ order: 2 }}>{reglages}</div>
+                <div style={{ order: 6 }}>{mesures}</div>
+              </div>
+          </div>}
+          {!dd && !enExplore && !cacher && <div className="pd-col">
             <Equation cp={cp}/>
             {reglages && <div className="pd-in">{reglages}</div>}
             {boxPred && <div className="pd-in">{boxPred}</div>}

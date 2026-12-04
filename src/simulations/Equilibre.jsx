@@ -383,6 +383,9 @@ export function SimulationEquilibre() {
         .eq-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .eq-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         .eq-col { display: flex; flex-direction: column; gap: 12px; }
+        .eq-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+        .eq-ex .eq-sous { display: contents; }
+        @media (min-width: 1000px) { .eq-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); } .eq-ex .eq-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; } }
         @media (min-width: 901px) { .eq-l1.cote .eq-carte { order: 2; } .eq-l1.cote .eq-main { order: 1; } }
         @media (max-width: 900px) { .eq-l1.cote { grid-template-columns: minmax(0, 1fr); } }
         @media (prefers-reduced-motion: no-preference) { .eq-in { animation: eq-fondu 0.35s ease-out; } @keyframes eq-fondu { from { opacity: 0; } to { opacity: 1; } } }
@@ -396,7 +399,19 @@ export function SimulationEquilibre() {
         {enGuide ? <div className="eq-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="eq-carte">{panneauHypo}</div> : null}
         <div className="eq-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'sens' ? suiviS : suiviK}/></div>}
-          {!dd && <div className="eq-col">
+          {!dd && enExplore && <div className="eq-ex">
+              <div className="eq-sous">
+                <div style={{ order: 1 }}>{<Equation sysId={sysId} montrerK={montrerK} nom={nomSys[sysId]}/>}</div>
+                <div style={{ order: 3 }}>{barresBox}</div>
+                <div style={{ order: 4 }}>{regleBox}</div>
+              </div>
+              <div className="eq-sous">
+                <div style={{ order: 2 }}>{reglages}</div>
+                <div style={{ order: 5 }}>{tableEssais}</div>
+                <div style={{ order: 6 }}>{mesures}</div>
+              </div>
+          </div>}
+          {!dd && !enExplore && <div className="eq-col">
             <Equation sysId={sysId} montrerK={montrerK} nom={enExplore ? nomSys[sysId] : null}/>
             {enExplore && reglages}
             <div className="eq-in">{barresBox}</div>

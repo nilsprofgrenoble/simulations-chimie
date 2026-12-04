@@ -915,6 +915,12 @@ export function SimulationCLHP() {
         .cl-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
         .cl-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .cl-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .cl-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+        .cl-ex .cl-sous { display: contents; }
+        @media (min-width: 1000px) {
+          .cl-ex { grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); }
+          .cl-ex .cl-sous { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        }
         .cl-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
         @media (max-width: 900px) { .cl-l1.cote { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
@@ -923,7 +929,22 @@ export function SimulationCLHP() {
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Phase inverse C{p.nC}, éluant acétonitrile / eau — d’après X. Bataille (ENCPB / RNChimie, 2008). Injectez le mélange et suivez la progression des bandes dans la colonne, puis la construction du chromatogramme.</div>
-      <div className={`cl-l1${mode !== 'explore' ? ' cote' : ''}`}>
+      {mode === 'explore' && (
+        <div className="cl-ex">
+          <div className="cl-sous">
+            <div style={{ order: 1 }}>{appareil}</div>
+            <div style={{ order: 3 }}>{visuel}</div>
+            <div style={{ order: 4 }}>{controle}</div>
+            <div style={{ order: 7 }}>{resultats}</div>
+          </div>
+          <div className="cl-sous">
+            <div style={{ order: 2 }}>{eluant}</div>
+            <div style={{ order: 5 }}>{defauts}</div>
+            <div style={{ order: 6 }}>{melange}</div>
+          </div>
+        </div>
+      )}
+      {mode !== 'explore' && <div className="cl-l1 cote">
         <div className="cl-col">
           {voletDefi}
           {appareil}
@@ -940,7 +961,7 @@ export function SimulationCLHP() {
             {[[1, '1. Séparer un mélange'], [2, '2. Diagnostiquer une panne']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
           </div>
           <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? hypotheses : null}
-      </div>
+      </div>}
       {!enDefi && <div style={{ marginBottom: 12 }}>{hypotheses}</div>}
       {mode === 'explore' && <div className="cl-l2">{aEssayer}{retenir}</div>}
     </div>

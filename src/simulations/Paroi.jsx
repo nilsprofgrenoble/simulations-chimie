@@ -648,6 +648,8 @@ export function SimulationParoi() {
         .par-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
         .par-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .par-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+        .par-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
+        @media (min-width: 1100px) { .par-ex { grid-template-columns: minmax(0, 3fr) minmax(340px, 2fr); } }
         .par-curseurs { display: grid; gap: 0 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
         @media (max-width: 960px) { .par-l1.cote { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
@@ -655,7 +657,8 @@ export function SimulationParoi() {
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Paroi multicouche : résistance thermique</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
-      <div className={`par-l1${mode !== 'explore' ? ' cote' : ''}`}>
+      {mode === 'explore' && <div className="par-ex"><div style={{ minWidth: 0 }}>{vue}</div><div style={{ minWidth: 0 }}>{reglages}</div></div>}
+      {mode !== 'explore' && <div className="par-l1 cote">
         {mode === 'defi' ? <div style={styleBoite}><>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.principal`} etat={suiviDefi} /></></div> : vue}
         {enGuide ? <div>
           <div role="group" aria-label="Choix du parcours" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8, fontSize: 13.5 }}>
@@ -665,9 +668,8 @@ export function SimulationParoi() {
           <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
           : mode === 'defi' ? <div style={styleBoite}><div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>Hypothèses de travail</div>{hypotheses}</div>
             : null}
-      </div>
+      </div>}
       {mode === 'explore' && <>
-        <div style={{ marginBottom: 12 }}>{reglages}</div>
         <div style={{ ...styleBoite, marginBottom: 12 }}>
           <Section titre="Bilan et calculs" ouvert={calcOuv} onBascule={() => setCalcOuv(o => !o)}>{calculs}</Section>
         </div>
