@@ -83,17 +83,17 @@ try {
   const menu = P.MENU_UNITES, feuilles = N.noeudsMenu(menu).filter(x => !x.sous).map(x => x.id);
   ok(unites.every(i => feuilles.includes(i.theme)), `chaque exercice du type « unités » est rangé dans une feuille du menu : ${unites.filter(i => !feuilles.includes(i.theme)).map(i => i.id)}`);
   ok(feuilles.every(f => unites.some(i => i.theme === f)), 'chaque feuille du menu contient au moins un exercice');
-  ok(N.itemsDuNoeud(items, 'unites', menu, 'debit-vol').map(i => i.id).join() === 'conv-ls-m3s,conv-lmin-m3s,conv-lh-m3s,conv-m3h-m3s,conv-m3h-ls', 'débits volumiques');
+  ok(N.itemsDuNoeud(items, 'unites', menu, 'debit-vol').map(i => i.id).join() === 'conv-ls-m3s,conv-lmin-m3s,conv-m3h-m3s,conv-m3h-ls', 'débits volumiques');
   ok(N.itemsDuNoeud(items, 'unites', menu, 'grandeurs').length === unites.length - 3 - 3, 'grandeurs composées : tout sauf simple, puissances, préfixes et les 3 calculs à conversions cachées');
   assert.deepEqual(N.cheminMenu(menu, 'debit-vol').map(x => x.id), ['grandeurs', 'debit-vol']);
-  const lh = items.find(i => i.id === 'conv-lh-m3s');
-  ok(lh.titre === 'L·h⁻¹ en m³·s⁻¹' && lh.detail === 'débit volumique', `titre lisible : ${lh.titre} / ${lh.detail}`);
+  const lh = items.find(i => i.id === 'conv-lmin-m3s');
+  ok(lh.titre === 'L·min⁻¹ en m³·s⁻¹' && lh.detail === 'débit volumique', `titre lisible : ${lh.titre} / ${lh.detail}`);
   ok(lh.chapitres.includes('tstl-fluides'), 'rattaché au chapitre Transport des fluides');
   // adresse : la rubrique du menu survit à la lecture, et un lien direct vers un exercice la reconstitue
   const typesTest = P.TYPES_REA;
   assert.equal(N.sanitiser({ type: 'unites', st: 'debit-vol' }, items, typesTest).st, 'debit-vol');
   assert.equal(N.sanitiser({ type: 'unites', st: 'nimporte-quoi' }, items, typesTest).st, '');
-  assert.equal(N.sanitiser({ type: 'unites', ex: 'conv-lh-m3s' }, items, typesTest).st, 'debit-vol');
+  assert.equal(N.sanitiser({ type: 'unites', ex: 'conv-lmin-m3s' }, items, typesTest).st, 'debit-vol');
   n += 5;
   console.log(`${n} vérifications, 0 échec(s).`);
 } finally { await srv.close(); }
