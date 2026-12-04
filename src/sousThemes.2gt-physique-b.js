@@ -6,7 +6,7 @@
 export default {
   '2gt-son': [
     { id: 'emission', nom: 'Comment un son est émis et se propage', capacite: 'Décrire l’émission d’un signal sonore par la mise en vibration d’un objet, le rôle d’une caisse de résonance et le rôle du milieu matériel dans la propagation du son.',
-      refs: ['37:prevoir:son2gt-emis-ana-sable', '37:prevoir:son2gt-emis-ana-diapason-table', '37:prevoir:son2gt-emis-ana-espace', '37:prevoir:son2gt-emis-ana-bougie', '77:plausible:son2gt-emis-val-film-espace'] },
+      refs: ['37:prevoir:son2gt-emis-ana-sable', '37:prevoir:son2gt-emis-ana-diapason-table', '37:prevoir:son2gt-emis-ana-bougie', '77:plausible:son2gt-emis-val-film-espace'] },
     { id: 'vitesse', nom: 'La vitesse du son', capacite: 'Citer une valeur approchée de la vitesse du son dans l’air, la comparer à d’autres vitesses et l’utiliser (distance, durée, retard).',
       refs: ['34:son2gt-emis-sapp-orage', '34:son2gt-emis-sapp-micros', '37:prevoir:son2gt-emis-ana-retard-double', '37:prevoir:son2gt-emis-ana-eclairs', '77:plausible:son2gt-emis-val-tonnerre', '77:plausible:son2gt-emis-val-kmh', '77:plausible:son2gt-emis-val-micros-inverse', '77:plausible:son2gt-emis-val-avion'] },
     { id: 'periode', nom: 'Période et fréquence d’un son', capacite: 'Définir et déterminer la période et la fréquence d’un signal sonore périodique à partir de sa représentation temporelle ; utiliser f = 1 / T.',
@@ -14,7 +14,7 @@ export default {
     { id: 'hauteur', nom: 'Aigu, grave, fort, timbre', capacite: 'Relier qualitativement la fréquence à la hauteur d’un son, la forme du signal au timbre, l’amplitude à la force du son ; citer les domaines de fréquences des sons audibles, des infrasons et des ultrasons.',
       refs: ['37:prevoir:son2gt-per-ana-aigu-grave', '37:prevoir:son2gt-per-ana-timbre', '37:prevoir:son2gt-per-ana-amplitude', '37:prevoir:son2gt-per-ana-ultrason', '77:plausible:son2gt-per-val-diapason', '77:plausible:son2gt-per-val-limite'] },
     { id: 'niveau', nom: 'Le niveau sonore et les décibels', capacite: 'Relier qualitativement intensité sonore et niveau d’intensité sonore ; exploiter une échelle de niveaux d’intensité sonore.',
-      refs: ['34:son2gt-niv-sapp-ecart', '37:prevoir:son2gt-niv-ana-amplitude', '37:prevoir:son2gt-niv-ana-plus-10', '37:prevoir:son2gt-niv-ana-deux-sources', '37:prevoir:son2gt-niv-ana-distance', '37:prevoir:son2gt-niv-ana-zero-db', '77:plausible:son2gt-niv-val-dix-pourcent', '77:plausible:son2gt-niv-val-deux-enceintes', '77:plausible:son2gt-niv-val-smartphone'] },
+      refs: ['34:son2gt-niv-sapp-ecart', '37:prevoir:son2gt-niv-ana-amplitude', '37:prevoir:son2gt-niv-ana-plus-10', '37:prevoir:son2gt-niv-ana-distance', '77:plausible:son2gt-niv-val-deux-enceintes', '77:plausible:son2gt-niv-val-smartphone'] },
     { id: 'danger', nom: 'Les dangers d’un son trop fort ou trop long', capacite: 'Exploiter une échelle de niveaux d’intensité sonore pour citer les dangers inhérents à l’exposition sonore (niveau et durée d’exposition).',
       refs: ['34:son2gt-niv-sapp-duree', '37:prevoir:son2gt-niv-ana-duree-baisse', '77:plausible:son2gt-niv-val-concert-duree', '77:plausible:son2gt-niv-val-casque-court'] },
   ],

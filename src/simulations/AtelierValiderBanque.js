@@ -5325,7 +5325,12 @@ export const PLAUSIBLES = [
   // ───────────────────────────── Chromatographie sur couche mince (2GT, sim 197)
   P({ id: 'ccm2gt-val-rf-sup1', domaine: 'Chromatographie sur couche mince (2GT)', niveau: 1, titre: 'Un rapport frontal de 1,4', plausible: false,
     enonce: 'Sur une plaque de CCM, une tache a parcouru 6,0\u00a0cm depuis la ligne de dépôt et le front 4,3\u00a0cm. Un élève calcule Rf = frac(6,0|4,3) = 1,4.',
-    reperes: [['Tache', 'distance parcourue : 6,0\u00a0cm'], ['Front de l’éluant', 'distance parcourue : 4,3\u00a0cm'], ['Règle', 'une tache reste toujours en arrière du front']],
+    reperes: [['Départ de la tache et du front', 'la même ligne de dépôt'], ['Rôle de l’éluant', 'il entraîne les espèces vers le haut de la plaque']],
+    estimation: { q: 'Après la migration, où se trouve une tache par rapport au front de l’éluant ?', conclusion: 'Une tache ne dépasse jamais le front : son rapport frontal est au plus égal à 1, donc 1,4 n’est pas plausible.', options: [
+      V('au plus au niveau du front, jamais au-delà', 'L’éluant entraîne les espèces : elles montent au mieux aussi haut que lui.'),
+      F('au-dessus du front : une espèce peut monter plus vite que l’éluant', 'Une espèce est entraînée par l’éluant : elle ne peut pas le devancer.'),
+      F('toujours exactement au niveau du front', 'Certaines espèces montent moins haut que d’autres : les taches ne sont pas toutes au niveau du front.'),
+    ] },
     ver: 'Une tache ne peut pas dépasser le front de l’éluant : sa distance est plus petite que celle du front, et Rf est toujours entre 0 et 1. Les valeurs de l’énoncé sont donc inversées : la distance de 6,0\u00a0cm est celle du front, celle de la tache est de 4,3\u00a0cm, d’où Rf = frac(4,3|6,0) = 0,72.',
     q2: 'Quelle remarque permet de repérer l’erreur ?',
     options: [
@@ -5335,7 +5340,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ccm2gt-val-rf-ok', domaine: 'Chromatographie sur couche mince (2GT)', niveau: 1, titre: 'Un rapport frontal de 0,40', plausible: true,
     enonce: 'Une tache a parcouru 2,4\u00a0cm depuis la ligne de dépôt, le front 6,0\u00a0cm. Un élève annonce Rf = 0,40.',
-    reperes: [['Tache', 'distance parcourue : 2,4\u00a0cm'], ['Front de l’éluant', 'distance parcourue : 6,0\u00a0cm'], ['Règle', 'Rf est toujours entre 0 et 1']],
+    reperes: [['Pour comparer', 'une tache qui monte à mi-hauteur du front a un rapport frontal de 0,5']],
+    estimation: { q: 'Sans calculatrice, à quelle fraction du chemin du front la tache est-elle montée ?', aide: 'Comparez la distance de la tache à la moitié de celle du front.', options: [
+      V('un peu moins de la moitié : un rapport frontal voisin de 0,4', 'La tache est montée d’un peu moins de la moitié du chemin du front.'),
+      F('un peu plus de la moitié : un rapport frontal voisin de 0,6', 'Il aurait fallu une tache à environ 3,6 cm, plus haut que la moitié du front.'),
+      F('une toute petite fraction : un rapport frontal voisin de 0,04', 'Ce serait une tache restée à moins de 3 mm de la ligne de dépôt.'),
+    ] },
     ver: 'Rf = frac(2,4|6,0) = 0,40. Le résultat est entre 0 et 1 et il est bien exprimé sans unité : il est plausible.',
     q2: 'Quelle vérification confirme le résultat ?',
     options: [
@@ -5345,9 +5355,14 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ccm2gt-val-prouve', domaine: 'Chromatographie sur couche mince (2GT)', niveau: 2, titre: 'Des taches alignées prouvent-elles l’identité ?', plausible: false,
     enonce: 'Une élève compare un arôme de synthèse et un arôme naturel sur la même plaque, avec un seul éluant. Les deux taches sont à la même hauteur. Elle conclut : « c’est prouvé, les deux arômes sont la même espèce ».',
-    reperes: [['Plaque et éluant', 'les mêmes pour tous les dépôts'], ['Résultat', 'une tache chacun, à la même hauteur'], ['Rappel', 'deux espèces différentes peuvent migrer à la même hauteur dans un éluant']],
+    reperes: [['Éluants courants au lycée', 'eau salée, éthanol, mélange eau-éthanol']],
+    estimation: { q: 'Sur la même plaque et avec le même éluant, deux taches sont à la même hauteur. Que peut-on en conclure ?', conclusion: 'Des taches alignées avec un seul éluant sont compatibles avec la même espèce, mais ne le prouvent pas : la conclusion « c’est prouvé » n’est pas justifiée.', options: [
+      V('les espèces sont peut-être les mêmes : c’est compatible, sans preuve', 'Deux espèces différentes peuvent monter à la même hauteur dans un éluant : on ne peut pas affirmer l’identité.'),
+      F('les espèces sont forcément les mêmes', 'Des taches alignées ne prouvent pas l’identité : deux espèces différentes peuvent monter ensemble.'),
+      F('les espèces sont forcément différentes', 'Des hauteurs égales n’indiquent pas des espèces différentes : ce sont des hauteurs différentes qui le montrent.'),
+    ] },
     ver: 'Des taches à la même hauteur avec un seul éluant sont compatibles avec la même espèce, mais ne la prouvent pas : deux espèces différentes peuvent migrer pareil. Pour confirmer, on refait la CCM avec un autre éluant.',
-    q2: 'Quelle est la faiblesse de sa conclusion ?',
+    q2: 'Quelle erreur de raisonnement contient sa conclusion ?',
     options: [
       V('elle n’a utilisé qu’un seul éluant, qui peut ne pas séparer deux espèces', 'Un second éluant pourrait séparer deux espèces qui montaient ensemble dans le premier.'),
       F('les deux taches ne sont pas comparables, car elles sont sur la même plaque', 'Au contraire : il faut la même plaque et le même éluant pour comparer des hauteurs.'),
@@ -5355,23 +5370,18 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ccm2gt-val-differentes', domaine: 'Chromatographie sur couche mince (2GT)', niveau: 2, titre: 'Des hauteurs différentes : espèces différentes ?', plausible: true,
     enonce: 'Sur une même plaque, avec le même éluant, un colorant de bonbon donne une tache à 4,2\u00a0cm de la ligne de dépôt et une référence jaune une tache à 2,1\u00a0cm. Un élève en conclut : « ce ne sont pas la même espèce ».',
-    reperes: [['Colorant du bonbon', 'tache à 4,2\u00a0cm'], ['Référence jaune', 'tache à 2,1\u00a0cm'], ['Précision de lecture', '1\u00a0mm (0,1\u00a0cm)']],
+    reperes: [['Précision de lecture sur la graduation', 'environ 1 mm, soit 0,1 cm']],
+    estimation: { q: 'Les deux taches sont à des hauteurs différentes. L’écart entre elles est-il grand ou petit devant la précision de lecture ?', conclusion: 'L’écart (2,1 cm, soit 21 mm) est bien supérieur à la précision de lecture : les hauteurs diffèrent vraiment, la conclusion est justifiée.', options: [
+      V('grand : environ 21 mm, contre 1 mm de précision', 'L’écart de 2,1 cm vaut 21 mm, vingt fois la précision de lecture.'),
+      F('petit : de l’ordre de 1 mm', 'Les taches sont à 4,2 cm et 2,1 cm : l’écart est de plusieurs centimètres, pas d’un millimètre.'),
+      F('impossible à dire sans calculer les rapports frontaux', 'Les deux taches sont sur la même plaque : comparer directement leurs hauteurs suffit.'),
+    ] },
     ver: 'L’écart (2,1\u00a0cm) est bien supérieur à la précision de lecture (0,1\u00a0cm) : les deux hauteurs sont différentes. Avec la même plaque et le même éluant, une même espèce monterait à la même hauteur : ce sont donc des espèces différentes. Des hauteurs différentes constituent une preuve, contrairement à des hauteurs égales.',
     q2: 'Pourquoi sa conclusion est-elle justifiée ?',
     options: [
       V('une même espèce monte toujours à la même hauteur ici', 'Des hauteurs nettement différentes dans les mêmes conditions montrent que les espèces ne sont pas les mêmes.'),
       F('parce qu’une tache plus haute est forcément plus colorée', 'La couleur n’intervient pas : seule compte la hauteur de la tache.'),
       F('parce qu’une seule CCM ne peut jamais rien prouver du tout', 'Une CCM peut prouver une différence, même si elle ne peut pas prouver une identité.'),
-    ] }),
-  P({ id: 'ccm2gt-val-pur-sur', domaine: 'Chromatographie sur couche mince (2GT)', niveau: 2, titre: 'Un corps pur certain après une seule CCM ?', plausible: false,
-    enonce: 'Un échantillon de colorant ne donne qu’une seule tache avec l’éluant utilisé. Un élève écrit dans son compte rendu : « le colorant est un corps pur, c’est certain ».',
-    reperes: [['Résultat', 'une seule tache'], ['Éluant', 'un seul éluant utilisé'], ['Rappel', 'deux espèces peuvent migrer ensemble dans un éluant']],
-    ver: 'Une seule tache rend un corps pur probable, pas certain : une autre espèce pourrait avoir la même hauteur et se cacher derrière la première. Il faudrait refaire la CCM avec un autre éluant pour renforcer la conclusion.',
-    q2: 'Comment corriger la phrase ?',
-    options: [
-      V('« le colorant est probablement un corps pur avec cet éluant »', 'La formulation respecte ce que la CCM montre : une seule espèce visible avec cet éluant.'),
-      F('« le colorant est un mélange, car une CCM en montre toujours plusieurs »', 'Un corps pur ne donne qu’une tache : rien ne dit ici qu’il s’agit d’un mélange.'),
-      F('« le colorant est un corps pur, car il est coloré »', 'La couleur ne dit rien de la pureté : un mélange de colorants est coloré lui aussi.'),
     ] }),
   ...OEIL2GT_VAL,
   ...OSG2GT_VAL,
@@ -5565,7 +5575,12 @@ export const PLAUSIBLES = [
   // ───────────────────────────── Tests chimiques (2GT, sim 198)
   P({ id: 'test2gt-val-eau-pure', domaine: 'Tests chimiques (2GT)', niveau: 1, titre: 'La poudre bleue prouve-t-elle une eau pure ?', plausible: false,
     enonce: 'Un élève verse quelques gouttes d’un liquide incolore sur de la poudre blanche de sulfate de cuivre anhydre : elle devient bleue. Il écrit : « ce liquide est de l’eau pure ».',
-    reperes: [['Test de l’eau', 'poudre blanche qui devient bleue : de l’eau est présente'], ['Éthanol du commerce', 'contient un peu d’eau : il fait aussi bleuir la poudre'], ['Eau pure', 'un seul corps pur : ce test seul ne le prouve pas']],
+    reperes: [['Eau de mer', 'de l’eau qui contient du sel dissous'], ['Eau du robinet', 'de l’eau qui contient aussi des sels minéraux']],
+    estimation: { q: 'On verse quelques gouttes d’eau salée sur la poudre blanche de sulfate de cuivre anhydre. Que prévoit-on ?', aide: 'L’eau salée est de l’eau qui contient du sel dissous : ce n’est pas de l’eau pure.', conclusion: 'La poudre bleuit même avec de l’eau salée : le test ne prouve donc pas que le liquide est de l’eau pure, et la conclusion de l’élève n’est pas justifiée.', options: [
+      V('elle devient bleue', 'Le sulfate de cuivre anhydre bleuit au contact de l’eau, qu’elle soit pure ou mélangée à d’autres corps comme le sel.'),
+      F('elle reste blanche, car l’eau salée n’est pas de l’eau pure', 'Le test ne demande pas une eau pure : il réagit à l’eau présente dans le mélange.'),
+      F('elle se trouble, car le sel réagit avec la poudre', 'Le sel ne fait pas réagir la poudre : seule l’eau la fait bleuir.'),
+    ] },
     ver: 'La poudre bleue montre qu’il y a de l’eau, mais pas qu’il n’y a que de l’eau : un mélange comme l’éthanol du commerce donne le même résultat. Pour savoir si c’est de l’eau pure, il faudrait d’autres mesures (température d’ébullition, masse volumique).',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -5575,7 +5590,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-air-co2', domaine: 'Tests chimiques (2GT)', niveau: 2, titre: 'L’eau de chaux reste limpide dans l’air', plausible: false,
     enonce: 'Un flacon rempli d’air de la salle est testé avec de l’eau de chaux pendant quelques minutes : elle reste limpide. Un élève écrit : « l’air ne contient donc aucun dioxyde de carbone ».',
-    reperes: [['Eau de chaux', 'se trouble avec du dioxyde de carbone'], ['Air', 'contient environ 0,04 % de dioxyde de carbone : très peu'], ['Test négatif', 'ne prouve pas à lui seul l’absence de l’espèce']],
+    reperes: [['Air expiré', 'environ 4 % de dioxyde de carbone'], ['Eau de chaux', 'se trouble quand on souffle dedans avec une paille']],
+    estimation: { q: 'L’air de la salle contient environ 0,04 % de dioxyde de carbone, une proportion très faible. Pendant quelques minutes, que prévoit-on pour l’eau de chaux ?', aide: 'Comparez avec l’air expiré, qui en contient environ cent fois plus.', conclusion: 'L’eau de chaux reste limpide, mais cela ne veut pas dire que l’air ne contient pas de dioxyde de carbone : l’affirmation de l’élève n’est pas justifiée.', options: [
+      V('elle reste limpide ou se trouble à peine', 'Avec une proportion si faible, le trouble est trop léger pour être vu en quelques minutes, alors que le gaz est bien présent.'),
+      F('elle se trouble nettement, comme avec l’air expiré', 'L’air expiré contient environ cent fois plus de dioxyde de carbone que l’air de la salle : le trouble y est net, pas dans l’air de la salle.'),
+      F('elle se trouble tout de suite, comme avec n’importe quel gaz', 'Seul le dioxyde de carbone trouble l’eau de chaux : les autres gaz de l’air ne la changent pas.'),
+    ] },
     ver: 'Le test est négatif, mais l’air contient bien un peu de dioxyde de carbone : sa proportion est trop faible pour troubler l’eau de chaux pendant quelques minutes. Un test négatif ne prouve pas à lui seul l’absence.',
     q2: 'Quelle remarque permet de repérer l’erreur ?',
     options: [
@@ -5585,7 +5605,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-pop', domaine: 'Tests chimiques (2GT)', niveau: 1, titre: 'Un « pop » à l’approche de la flamme', plausible: true,
     enonce: 'Le professeur recueille un peu d’un gaz pur dans un petit tube bouché, loin de toute autre flamme. À l’ouverture, il approche une flamme : on entend un « pop ». L’élève conclut : « le tube contenait du dihydrogène ».',
-    reperes: [['Test du dihydrogène', 'flamme : détonation brève, un « pop »'], ['Gaz', 'un seul gaz pur, parmi H₂, O₂, CO₂ et N₂'], ['Autres gaz de la liste', 'aucun ne donne de « pop »']],
+    reperes: [['Gaz possibles dans le tube', 'dihydrogène, dioxygène, dioxyde de carbone, diazote'], ['Sécurité', 'le test se fait avec un petit volume de gaz, par le professeur']],
+    estimation: { q: 'On approche une flamme d’un tube qui contient un gaz pur parmi ces quatre gaz. Pour lequel s’attend-on à entendre un « pop » ?', conclusion: 'Parmi ces quatre gaz, seul le dihydrogène donne un « pop » à la flamme : la conclusion de l’élève est justifiée.', options: [
+      V('le dihydrogène', 'Le dihydrogène brûle brusquement avec le dioxygène de l’air : c’est le « pop » du test.'),
+      F('le dioxygène', 'Dans le dioxygène, la flamme brûle plus vivement, sans « pop » : c’est avec la braise qu’on le reconnaît.'),
+      F('le dioxyde de carbone', 'Dans le dioxyde de carbone, la flamme s’éteint : il se reconnaît avec l’eau de chaux.'),
+    ] },
     ver: 'Avec un gaz pur parmi ces quatre, seul le dihydrogène donne un « pop » à la flamme : la conclusion est justifiée. L’élève a raison.',
     q2: 'Quelle vérification confirme sa conclusion ?',
     options: [
@@ -5595,7 +5620,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-braise-co2', domaine: 'Tests chimiques (2GT)', niveau: 2, titre: 'Une braise qui s’éteint', plausible: false,
     enonce: 'Un élève plonge une braise dans un tube de gaz pur : elle s’éteint. Il écrit : « la braise s’éteint, donc le gaz est du dioxyde de carbone ».',
-    reperes: [['Braise', 'se rallume dans le dioxygène'], ['Braise éteinte', 'le test du dioxygène est négatif'], ['Test du dioxyde de carbone', 'l’eau de chaux qui se trouble']],
+    reperes: [['Gaz possibles dans le tube', 'dihydrogène, dioxygène, dioxyde de carbone, diazote']],
+    estimation: { q: 'Une braise plongée dans un tube de gaz pur s’éteint. Que montre cette observation, avec certitude ?', conclusion: 'La braise éteinte montre seulement que le gaz n’est pas du dioxygène : conclure au dioxyde de carbone n’est pas justifié.', options: [
+      V('que le gaz n’est pas du dioxygène', 'Dans le dioxygène, la braise se rallume. Qu’elle s’éteigne écarte ce gaz, sans en désigner un autre.'),
+      F('que le gaz est du dioxyde de carbone', 'Plusieurs gaz éteignent la braise : ce n’est pas le test du dioxyde de carbone, qui se fait avec l’eau de chaux.'),
+      F('que le gaz est du dihydrogène', 'Le dihydrogène se reconnaît avec la flamme et son « pop », pas avec la braise.'),
+    ] },
     ver: 'La braise éteinte montre seulement que ce n’est pas du dioxygène. Le dioxyde de carbone se reconnaît avec l’eau de chaux ; le diazote éteint lui aussi la braise.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
@@ -5605,7 +5635,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'test2gt-val-bougie-deux', domaine: 'Tests chimiques (2GT)', niveau: 2, titre: 'Eau et dioxyde de carbone sous un flacon', plausible: true,
     enonce: 'Après la combustion d’une bougie sous un flacon, la poudre blanche bleuit sur la buée et l’eau de chaux se trouble. L’élève écrit : « la combustion a formé de l’eau et du dioxyde de carbone ».',
-    reperes: [['Test de l’eau', 'poudre bleue : de l’eau est présente'], ['Test du dioxyde de carbone', 'eau de chaux trouble : il est présent'], ['Chaque test', 'met en évidence une seule espèce']],
+    reperes: [['Cire de la bougie', 'contient du carbone et de l’hydrogène'], ['Air', 'apporte le dioxygène qui permet de brûler']],
+    estimation: { q: 'Que forme la combustion de la cire d’une bougie, qui contient du carbone et de l’hydrogène ?', conclusion: 'On attend de l’eau et du dioxyde de carbone : c’est ce que montrent les deux tests positifs, l’affirmation de l’élève est plausible.', options: [
+      V('de l’eau et du dioxyde de carbone', 'Le carbone donne du dioxyde de carbone et l’hydrogène donne de l’eau : les deux se forment.'),
+      F('seulement du dioxyde de carbone', 'L’hydrogène de la cire forme aussi de l’eau : on la voit en buée sur la paroi.'),
+      F('seulement de l’eau, car la buée est visible', 'Le carbone de la cire forme du dioxyde de carbone, qui ne se voit pas mais se détecte avec l’eau de chaux.'),
+    ] },
     ver: 'Chaque test met en évidence son espèce et les deux sont positifs : l’eau et le dioxyde de carbone sont présents. Cela correspond à une combustion qui forme les deux. L’élève a raison.',
     q2: 'Quelle vérification confirme son affirmation ?',
     options: [
@@ -5616,7 +5651,12 @@ export const PLAUSIBLES = [
   // ── Seconde : réactif limitant ──
   P({ id: 'rl2gt-reste-impossible', domaine: 'Réactif limitant (2GT)', niveau: 1, titre: 'Un reste plus grand que le départ', plausible: false,
     enonce: 'On mélange 2,0 mol de méthane CH₄ et 6,0 mol de dioxygène O₂ (équation : CH₄ + 2 O₂ → CO₂ + 2 H₂O). La transformation est totale. Un élève annonce qu’il reste 3,0 mol de méthane à la fin.',
-    reperes: [['Quantité de méthane au départ', '2,0 mol'], ['Recettes permises par le dioxygène', 'frac(6,0|2) = 3,0'], ['Règle', 'une transformation consomme les réactifs, elle n’en crée pas']],
+    reperes: [['Combustion du méthane', '1 mol de CH₄ réagit avec 2 mol de O₂']],
+    estimation: { q: 'Au départ, il y a 2,0 mol de méthane. Combien de méthane peut-il rester à la fin, au plus ?', conclusion: 'Il ne peut pas rester plus de méthane qu’au départ (2,0 mol) : les 3,0 mol annoncées ne sont pas plausibles.', options: [
+      V('au plus 2,0 mol, si rien n’a réagi', 'Une transformation consomme des réactifs : il n’en reste jamais plus qu’au départ.'),
+      F('jusqu’à 6,0 mol, comme le dioxygène', 'Les 6,0 mol sont celles du dioxygène, pas du méthane : on ne peut pas retrouver plus de méthane qu’on n’en a mis.'),
+      F('autant qu’on veut, car la transformation en crée', 'Une transformation fait disparaître des réactifs : elle n’en crée pas.'),
+    ] },
     ver: 'Au départ, il n’y avait que 2,0 mol de méthane : il ne peut pas en rester 3,0 mol à la fin. Ici, le méthane est limitant (2,0 recettes contre 3,0 pour le dioxygène) : il n’en reste plus.',
     q2: 'D’où vient sans doute son erreur ?',
     options: [
@@ -5626,7 +5666,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-produit-trop', domaine: 'Réactif limitant (2GT)', niveau: 2, titre: 'Quantité de CO₂ formée', plausible: false,
     enonce: 'On mélange 5,0 mol de méthane et 4,0 mol de dioxygène (équation : CH₄ + 2 O₂ → CO₂ + 2 H₂O), transformation totale. Un élève annonce que 5,0 mol de dioxyde de carbone CO₂ se forment.',
-    reperes: [['Quantité de méthane', '5,0 mol'], ['Quantité de dioxygène', '4,0 mol'], ['Coefficient de CO₂ dans l’équation', '1']],
+    reperes: [['Pour 1 mol de CO₂ formée', '1 mol de CH₄ et 2 mol de O₂ consommées']],
+    estimation: { q: 'Peut-on former autant de dioxyde de carbone qu’il y a de méthane au départ (5,0 mol) ?', conclusion: 'Le dioxygène manque avant le méthane : on ne peut pas former 5,0 mol de CO₂, le résultat annoncé n’est pas plausible.', options: [
+      V('non : le dioxygène manque avant, il ne permet pas 5 recettes', 'Pour 5 mol de CO₂, il faudrait 2 × 5,0 = 10 mol de O₂ ; il n’y en a que 4,0.'),
+      F('oui : 1 mol de méthane donne 1 mol de CO₂', 'Cette proportion est exacte, mais elle suppose assez de dioxygène pour brûler tout le méthane.'),
+      F('oui : le dioxygène est presque en même quantité (4,0 mol)', 'Il faut 2 mol de dioxygène par mole de méthane : 4,0 mol de O₂ sont loin de suffire pour 5,0 mol de CH₄.'),
+    ] },
     ver: 'Le dioxygène permet frac(4,0|2) = 2,0 recettes (le méthane en permettrait 5,0) : il est limitant. On forme 1 × 2,0 = 2,0 mol de CO₂, pas 5,0 mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5636,7 +5681,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-reste-plausible', domaine: 'Réactif limitant (2GT)', niveau: 1, titre: 'Un état final à vérifier', plausible: true,
     enonce: 'On mélange 2,0 mol de méthane et 5,0 mol de dioxygène (CH₄ + 2 O₂ → CO₂ + 2 H₂O), transformation totale. Un élève annonce : « Il ne reste plus de méthane et il reste 1,0 mol de dioxygène. »',
-    reperes: [['Méthane', 'frac(2,0|1) = 2,0 recettes'], ['Dioxygène', 'frac(5,0|2) = 2,5 recettes'], ['Règle', 'reste = quantité de départ − coefficient × recettes']],
+    reperes: [['Combustion du méthane', '1 mol de CH₄ réagit avec 2 mol de O₂']],
+    estimation: { q: 'Avec 2,0 mol de méthane et 5,0 mol de dioxygène, quel réactif manque en premier ?', conclusion: 'Le méthane est épuisé et il reste du dioxygène : le résultat annoncé va dans le bon sens, il est plausible.', options: [
+      V('le méthane', '2,0 mol de méthane demandent 4,0 mol de dioxygène : il y en a 5,0, donc c’est le méthane qui manque en premier.'),
+      F('le dioxygène', 'Il y a 5,0 mol de dioxygène, plus que les 4,0 mol nécessaires pour 2,0 mol de méthane.'),
+      F('les deux en même temps', 'Ils seraient épuisés ensemble avec 4,0 mol de dioxygène seulement.'),
+    ] },
     ver: 'Le méthane permet 2,0 recettes, le dioxygène 2,5 : le méthane est limitant, il disparaît. Le dioxygène consommé vaut 2 × 2,0 = 4,0 mol : il reste 5,0 − 4,0 = 1,0 mol. Le résultat est plausible.',
     q2: 'Quelle justification est correcte ?',
     options: [
@@ -5646,7 +5696,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-energie-triple', domaine: 'Réactif limitant (2GT)', niveau: 2, titre: 'Triple quantité de méthane, triple énergie ?', plausible: true,
     enonce: 'Brûler 1,0 mol de méthane (avec beaucoup de dioxygène) libère une énergie E. Un élève affirme qu’en brûlant 3,0 mol de méthane, toujours avec beaucoup de dioxygène, on libère une énergie égale à 3E.',
-    reperes: [['Réactif limitant', 'le méthane (le dioxygène est en grand excès)'], ['Quantité de méthane', '1,0 mol puis 3,0 mol'], ['Règle', 'l’énergie libérée est proportionnelle à la quantité de réactif limitant']],
+    reperes: [['Combustion du méthane', 'elle libère de l’énergie : elle est exothermique']],
+    estimation: { q: 'On brûle trois fois plus de méthane, toujours avec beaucoup de dioxygène. Que prévoit-on pour l’énergie libérée ?', conclusion: 'Le méthane limite : trois fois plus de méthane donne trois fois plus de recettes, donc 3E est plausible.', options: [
+      V('environ trois fois plus grande', 'Trois fois plus de méthane, c’est trois fois plus de recettes réalisées.'),
+      F('la même', 'Le dioxygène en excès ne limite rien : l’énergie dépend de la quantité de méthane, qui a triplé.'),
+      F('environ neuf fois plus grande', 'L’énergie est proportionnelle à la quantité de réactif limitant : tripler donne ×3, pas ×9.'),
+    ] },
     ver: 'Trois fois plus de méthane (le réactif limitant) : trois fois plus de recettes, donc trois fois plus d’énergie. 3E est plausible.',
     q2: 'Quelle justification est correcte ?',
     options: [
@@ -5656,7 +5711,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'rl2gt-dba-reste', domaine: 'Réactif limitant (2GT)', niveau: 3, titre: 'Il reste du benzaldéhyde ?', plausible: false,
     enonce: 'On mélange 0,060 mol de benzaldéhyde et 0,040 mol d’acétone (équation : 2 C₇H₆O + C₃H₆O → C₁₇H₁₄O + 2 H₂O), transformation totale. Un élève annonce : « Il reste 0,020 mol de benzaldéhyde à la fin. »',
-    reperes: [['Benzaldéhyde (coefficient 2)', 'frac(0,060|2) = 0,030 recette'], ['Acétone (coefficient 1)', 'frac(0,040|1) = 0,040 recette'], ['Règle', 'le réactif limitant est entièrement consommé']],
+    reperes: [['Recette de la DBA', '2 molécules de benzaldéhyde pour 1 d’acétone']],
+    estimation: { q: 'Avec 0,060 mol de benzaldéhyde et 0,040 mol d’acétone, quel réactif manque en premier ?', conclusion: 'Le benzaldéhyde manque en premier : il est entièrement consommé et il n’en reste pas, l’annonce n’est pas plausible.', options: [
+      V('le benzaldéhyde', 'Il en faut deux fois plus que d’acétone : 0,060 mol permettent 0,030 recette, contre 0,040 pour l’acétone.'),
+      F('l’acétone, car il y en a le moins (0,040 mol)', 'On ne compare pas les quantités brutes : il faut tenir compte des coefficients 2 et 1.'),
+      F('les deux en même temps', 'Ils seraient épuisés ensemble avec 0,080 mol de benzaldéhyde pour 0,040 mol d’acétone.'),
+    ] },
     ver: 'Le benzaldéhyde permet le moins de recettes (0,030) : il est limitant, donc entièrement consommé : il n’en reste pas. C’est l’acétone qui est en excès : il en reste 0,040 − 0,030 = 0,010 mol.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5665,19 +5725,14 @@ export const PLAUSIBLES = [
       F('il a divisé 0,060 par 2 sans retirer ce qui est consommé', 'Il aurait alors annoncé 0,030, pas 0,020.'),
     ] }),
   // ───────────── Niveau sonore et dangers de l'exposition (2GT, sim 192)
-  P({ id: 'son2gt-niv-val-dix-pourcent', domaine: 'Niveau sonore (2GT)', niveau: 1, titre: 'Un son de 70 dB comparé à un son de 60 dB', plausible: false,
-    enonce: 'Un élève compare deux sons : une conversation à 60 dB et un aspirateur à 70 dB. Il affirme : « l’aspirateur est seulement 10 % plus intense que la conversation, puisque 70 est 10 de plus que 60 ».',
-    reperes: [['Repère', '+ 10 dB correspond à une intensité environ 10 fois plus grande'], ['Échelle des dB', 'ce n’est pas une échelle régulière : elle « multiplie »'], ['Écart ici', '70 − 60 = 10 dB']],
-    ver: 'Un écart de 10 dB correspond à une intensité environ 10 fois plus grande, pas 10 % de plus : l’aspirateur est environ 10 fois plus intense que la conversation.',
-    q2: 'Quelle erreur explique le mieux cette affirmation ?',
-    options: [
-      V('il a lu + 10 dB comme + 10 %', 'Chaque tranche de 10 dB multiplie l’intensité par 10 : ce n’est pas + 10 %.'),
-      F('il a oublié de convertir les dB en watts', 'Aucune conversion n’est demandée en Seconde : le repère « + 10 dB ≈ × 10 » suffit pour comparer deux sons.'),
-      F('il a comparé un bruit à un son musical', 'La nature du son ne change pas la règle : + 10 dB correspond toujours à une intensité environ 10 fois plus grande.'),
-    ] }),
   P({ id: 'son2gt-niv-val-deux-enceintes', domaine: 'Niveau sonore (2GT)', niveau: 1, titre: 'Deux enceintes de 80 dB', plausible: false,
     enonce: 'Une enceinte seule produit 80 dB. Un élève place une seconde enceinte identique à côté et annonce : « maintenant, il y a 160 dB ».',
-    reperes: [['Deux sources identiques', 'intensité × 2, soit environ + 3 dB'], ['Seuil de douleur', 'environ 120 dB'], ['Ordre de grandeur', 'un concert : environ 100 dB']],
+    reperes: [['Seuil de la douleur', 'environ 120 dB'], ['Un concert', 'environ 100 dB']],
+    estimation: { q: 'Une enceinte seule fait 80 dB. En ajoutant une seconde enceinte identique, le niveau devient à peu près…', aide: 'Deux sources identiques apportent deux fois plus d’intensité ; une intensité × 2 correspond à environ + 3 dB.', conclusion: 'Le niveau attendu est d’environ 83 dB ; 160 dB est très éloigné, et dépasse même le seuil de la douleur : ce n’est pas plausible.', options: [
+      V('environ 83 dB, soit 3 dB de plus', 'Deux enceintes identiques doublent l’intensité, ce qui ajoute environ 3 dB.'),
+      F('environ 160 dB, le double', 'On n’additionne pas les niveaux : 160 dB serait insupportable. C’est l’intensité qui double.'),
+      F('environ 90 dB, soit 10 dB de plus', '+ 10 dB correspond à une intensité × 10, donc à dix enceintes, pas deux.'),
+    ] },
     ver: 'Deux enceintes identiques ne font que + 3 dB environ : 83 dB. Une valeur de 160 dB serait bien au-dessus du seuil de douleur (environ 120 dB) : elle n’est pas plausible.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5687,7 +5742,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-smartphone', domaine: 'Niveau sonore (2GT)', niveau: 1, titre: 'Une mesure au smartphone dans la rue', plausible: true,
     enonce: 'Un élève mesure avec une application de smartphone le niveau sonore dans une rue à fort trafic : il lit 78 dB. Il écrit : « environ 80 dB, à quelques dB près ».',
-    reperes: [['Rue à fort trafic', 'environ 80 dB (ordre de grandeur)'], ['Smartphone', 'valeur à quelques dB près'], ['Seuil de risque pour une exposition prolongée', '85 dB']],
+    reperes: [['Conversation à voix normale', 'environ 60 dB'], ['Un concert', 'environ 100 dB'], ['Seuil de la douleur', 'environ 120 dB']],
+    estimation: { q: 'Quel niveau sonore attend-on dans une rue à fort trafic ?', options: [
+      V('de l’ordre de 80 dB', 'Une rue à fort trafic est nettement plus bruyante qu’une conversation (60 dB), mais moins qu’un concert (100 dB).'),
+      F('de l’ordre de 30 dB', 'Ce serait un niveau de chuchotement, bien plus faible qu’une conversation.'),
+      F('de l’ordre de 130 dB', 'Ce serait au-dessus du seuil de la douleur : pas le bruit d’une rue.'),
+    ] },
     ver: '78 dB est du même ordre de grandeur que les 80 dB attendus pour une rue à fort trafic, et l’élève précise bien la marge (quelques dB) : le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -5697,7 +5757,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-concert-duree', domaine: 'Niveau sonore (2GT)', niveau: 2, titre: 'Une soirée de 3 heures à 100 dB', plausible: false,
     enonce: 'Dans une salle, le niveau est de 100 dB. Un élève y reste 3 heures et affirme : « c’est dans les repères de prévention, puisque c’est de la musique ».',
-    reperes: [['Durée repère à 100 dB', 'environ 15 minutes'], ['Durée repère à 85 dB', '8 heures'], ['Plus le niveau est élevé', 'plus la durée repère est courte']],
+    reperes: [['Durée repère à 85 dB', '8 heures'], ['Durée repère à 91 dB', '2 heures'], ['Durée repère à 94 dB', '1 heure']],
+    estimation: { q: 'À 100 dB, quelle durée d’exposition reste dans les repères de prévention ?', aide: 'Entre 91 dB et 94 dB, la durée repère est divisée par 2 : continuez ainsi jusqu’à 100 dB.', conclusion: 'La durée repère à 100 dB est d’environ 15 minutes : 3 heures, c’est 12 fois plus long, l’affirmation n’est pas plausible.', options: [
+      V('environ 15 minutes', 'À chaque tranche de 3 dB, la durée repère est divisée par 2 : 1 h à 94 dB, 30 min à 97 dB, 15 min à 100 dB.'),
+      F('environ 1 heure, comme à 94 dB', 'À 100 dB, le niveau est plus élevé qu’à 94 dB : la durée repère est plus courte.'),
+      F('plusieurs heures, comme à 85 dB', 'Plusieurs heures correspondent à des niveaux bien plus faibles, vers 85 dB.'),
+    ] },
     ver: '3 heures valent 180 minutes : c’est 12 fois la durée repère de 15 minutes à 100 dB. L’exposition est largement au-dessus des repères, que le son soit de la musique ou non.',
     q2: 'Quelle erreur explique le mieux cette affirmation ?',
     options: [
@@ -5707,7 +5772,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-casque-court', domaine: 'Niveau sonore (2GT)', niveau: 2, titre: 'Dix minutes de casque à 94 dB', plausible: true,
     enonce: 'Un élève écoute de la musique au casque à 94 dB pendant 10 minutes, puis fait une pause. Il affirme : « je reste dans les repères de prévention ».',
-    reperes: [['Durée repère à 94 dB', 'environ 1 heure'], ['Dangers d’un son trop fort ou trop long', 'fatigue auditive, acouphènes, surdité'], ['Protection', 'baisser le volume, faire des pauses']],
+    reperes: [['Durée repère à 85 dB', '8 heures'], ['Durée repère à 91 dB', '2 heures'], ['Durée repère à 97 dB', '30 minutes']],
+    estimation: { q: 'À 94 dB, quelle durée d’exposition reste dans les repères de prévention ?', conclusion: 'La durée repère à 94 dB est d’environ 1 heure : 10 minutes est bien plus court, l’affirmation est plausible.', options: [
+      V('environ 1 heure', '94 dB se situe entre 91 dB (2 h) et 97 dB (30 min) : la durée repère est d’environ 1 h.'),
+      F('environ 10 minutes', 'Ce serait la durée repère d’un niveau bien plus élevé, au-dessus de 100 dB.'),
+      F('environ 4 heures', 'Ce serait la durée repère d’un niveau plus faible, vers 88 dB.'),
+    ] },
     ver: '10 minutes valent un sixième de la durée repère de 1 heure à 94 dB : l’exposition est dans les repères. Baisser encore le volume serait préférable, mais l’affirmation est cohérente.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -5860,7 +5930,12 @@ export const PLAUSIBLES = [
   // ───────────── Le son : émission et propagation (2GT)
   P({ id: 'son2gt-emis-val-tonnerre', domaine: 'Son : émission et propagation (2GT)', niveau: 1, titre: 'Un orage à 2 kilomètres ?', plausible: true,
     enonce: 'Un élève voit un éclair, puis entend le tonnerre 6,0 s plus tard. Il calcule d = 340 × 6,0 = 2 040 m, soit environ 2,0 km, et annonce : « l’orage est à 2,0 km ».',
-    reperes: [['Vitesse du son dans l’air', 'environ 340 m/s'], ['Règle pratique', '3 s entre l’éclair et le tonnerre ≈ 1 km'], ['Relation', 'd = v × Δt ; 1 km = 1 000 m']],
+    reperes: [['Voiture sur autoroute', 'environ 36 m/s'], ['Un stade de football', 'environ 100 m de long']],
+    estimation: { q: 'Le son avance à environ 340 m/s. En 6,0 s, il parcourt à peu près…', options: [
+      V('2 km', '340 m/s × 6 s est de l’ordre de 2 000 m, soit 2 km.'),
+      F('200 m', '200 m, c’est la distance parcourue par le son en moins d’une seconde.'),
+      F('20 km', '20 km demanderaient environ une minute de trajet pour le son.'),
+    ] },
     ver: '6,0 s font deux fois 3 s, donc environ deux fois 1 km. Le calcul 340 × 6,0 = 2 040 m (2,0 km) est cohérent avec la règle pratique.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -5870,7 +5945,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-emis-val-kmh', domaine: 'Son : émission et propagation (2GT)', niveau: 1, titre: 'La vitesse du son en km/h', plausible: false,
     enonce: 'Un élève convertit la vitesse du son dans l’air : « 340 m/s = frac(340|3,6) ≈ 94 km/h ».',
-    reperes: [['Conversion', 'm/s → km/h : × 3,6 ; km/h → m/s : diviser par 3,6'], ['Cycliste', '10 m/s = 36 km/h'], ['Voiture sur autoroute', '130 km/h ≈ 36 m/s']],
+    reperes: [['Cycliste', '10 m/s = 36 km/h'], ['Voiture sur autoroute', '130 km/h ≈ 36 m/s']],
+    estimation: { q: 'Le son va à 340 m/s. En km/h, sa vitesse est à peu près…', conclusion: 'Le son va à environ 1 200 km/h : 94 km/h est la vitesse d’une voiture, bien trop petit, le résultat n’est pas plausible.', options: [
+      V('de l’ordre de 1 000 km/h', 'Une voiture à 36 m/s fait 130 km/h ; le son va près de dix fois plus vite.'),
+      F('de l’ordre de 100 km/h', 'Ce serait la vitesse d’une voiture, environ dix fois moins que le son.'),
+      F('de l’ordre de 10 000 km/h', 'Ce serait environ dix fois trop : le son va à environ 1 200 km/h.'),
+    ] },
     ver: 'Une voiture sur autoroute (130 km/h) fait environ 36 m/s : le son, à 340 m/s, va près de dix fois plus vite. Un résultat de 94 km/h est donc beaucoup trop petit. De m/s à km/h on multiplie : 340 × 3,6 ≈ 1 200 km/h.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5880,7 +5960,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-emis-val-micros-inverse', domaine: 'Son : émission et propagation (2GT)', niveau: 2, titre: 'Mesure de la vitesse du son avec deux micros', plausible: false,
     enonce: 'Deux micros sont distants de 51 m et le chronomètre affiche 0,15 s. Un élève écrit : v = frac(0,15|51) ≈ 0,0029 m/s et annonce que c’est la vitesse du son.',
-    reperes: [['Un piéton', 'marche à environ 1,4 m/s'], ['Le son dans l’air', 'va à environ 340 m/s'], ['Relation', 'vitesse = frac(distance|durée)']],
+    reperes: [['Un piéton', 'marche à environ 1,4 m/s'], ['Un TGV', 'roule à environ 90 m/s']],
+    estimation: { q: 'Un son parcourt 51 m en 0,15 s. Sa vitesse est de l’ordre de…', aide: 'Une vitesse, c’est la distance parcourue en 1 s : 0,15 s est environ un septième de seconde.', conclusion: 'Un son qui parcourt 51 m en 0,15 s va à environ 340 m/s ; 0,0029 m/s est bien trop petit, le résultat n’est pas plausible.', options: [
+      V('plusieurs centaines de m/s', '51 m en 0,15 s, c’est environ sept fois plus en 1 s : de l’ordre de 340 m/s.'),
+      F('quelques m/s, comme un piéton', 'On a multiplié 51 par 0,15 : une vitesse s’obtient en divisant la distance par la durée.'),
+      F('quelques millimètres par seconde', 'On a divisé la durée par la distance : le résultat est minuscule, alors qu’un son va très vite.'),
+    ] },
     ver: '0,0029 m/s, c’est environ 3 mm par seconde : bien plus lent qu’un piéton. Le son est beaucoup plus rapide. L’élève a divisé la durée par la distance ; frac(51|0,15) = 340 m/s.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -5888,21 +5973,31 @@ export const PLAUSIBLES = [
       F('il a oublié de convertir les mètres en kilomètres', 'Les mètres et les secondes donnent directement des m/s : aucune conversion n’est nécessaire.'),
       F('il a mesuré la vitesse de la lumière sans le savoir', 'La lumière va environ 900 000 fois plus vite que le son : le résultat serait énorme, pas minuscule.'),
     ] }),
-  P({ id: 'son2gt-emis-val-avion', domaine: 'Son : émission et propagation (2GT)', niveau: 2, titre: 'Un avion de ligne plus rapide que le son ?', plausible: false,
-    enonce: 'Un article affirme : « un avion de ligne qui vole à 900 km/h dépasse largement la vitesse du son, qui est de 340 m/s ».',
-    reperes: [['Le son dans l’air', '340 m/s']],
-    ver: 'frac(900 km/h|3,6) = 250 m/s, c’est moins que 340 m/s : l’avion est plus lent que le son. L’article a comparé 900 et 340 sans tenir compte des unités différentes.',
-    q2: 'Quelle est l’erreur de l’article ?',
+  P({ id: 'son2gt-emis-val-avion', domaine: 'Son : émission et propagation (2GT)', niveau: 2, titre: 'Un avion de ligne est-il plus lent que le son ?', plausible: true,
+    enonce: 'Un article affirme : « un avion de ligne qui vole à 900 km/h reste plus lent que le son dans l’air, qui va à 340 m/s ». Pour vérifier, un élève convertit : 900 km/h = frac(900|3,6) = 250 m/s.',
+    reperes: [['Voiture sur autoroute', '130 km/h, soit environ 36 m/s'], ['Avion supersonique', 'environ 2 000 km/h']],
+    estimation: { q: 'À peu près combien de m/s fait un avion de ligne qui vole à 900 km/h ?', aide: 'Comparez avec la voiture : 900 km/h, c’est environ sept fois 130 km/h.', options: [
+      V('environ 250 m/s', 'Sept fois 36 m/s font environ 250 m/s : c’est moins que 340 m/s.'),
+      F('environ 3 000 m/s', 'On a multiplié par 3,6 au lieu de diviser : ce serait presque dix fois la vitesse du son.'),
+      F('environ 15 m/s', 'Ce serait à peine plus vite qu’un cycliste : un avion de ligne va bien plus vite.'),
+    ] },
+    ver: 'frac(900|3,6) = 250 m/s, c’est moins que 340 m/s : l’avion est plus lent que le son. La comparaison est juste, car elle est faite dans une même unité.',
+    q2: 'Quelle vérification confirme son raisonnement ?',
     options: [
-      V('il compare des km/h et des m/s sans convertir', '900 km/h = 250 m/s : en m/s, 250 est plus petit que 340. Il faut comparer dans la même unité.'),
-      F('la vitesse du son dépend de la compagnie aérienne', 'La vitesse du son dépend du milieu et de la température, pas du véhicule qui vole.'),
-      F('aucun avion ne peut atteindre cette vitesse', 'Certains avions de chasse dépassent le son ; mais un avion de ligne à 900 km/h reste plus lent.'),
+      V('comparer 250 m/s et 340 m/s, dans la même unité', 'Pour comparer deux vitesses, on les exprime dans la même unité : ici 250 m/s est bien inférieur à 340 m/s.'),
+      F('comparer 900 et 340 : 900 est plus grand, l’avion est plus rapide', 'On ne peut pas comparer des km/h et des m/s sans convertir : 900 km/h valent 250 m/s.'),
+      F('multiplier 900 par 3,6 pour obtenir des m/s', 'De km/h à m/s, on divise par 3,6 : multiplier donnerait 3 240, bien trop grand.'),
     ] }),
   P({ id: 'son2gt-emis-val-film-espace', domaine: 'Son : émission et propagation (2GT)', niveau: 1, titre: 'Une explosion dans un film de science-fiction', plausible: false,
     enonce: 'Dans un film, un vaisseau explose dans l’espace, loin de la caméra. On entend un énorme « boum », dans le même instant que la lumière.',
-    reperes: [['Dans l’espace', 'il n’y a presque pas de matière : c’est le vide'], ['Le son', 'se propage de proche en proche dans un milieu matériel'], ['La lumière', 'peut se propager dans le vide']],
+    reperes: [['Dans l’espace entre les astres', 'presque aucune matière : c’est le vide'], ['La lumière du Soleil', 'nous parvient à travers le vide']],
+    estimation: { q: 'Dans le vide de l’espace, que perçoit un spectateur proche d’une explosion ?', conclusion: 'Dans le vide, on voit l’explosion mais on ne l’entend pas : la scène du film n’est pas plausible.', options: [
+      V('la lumière de l’explosion, sans aucun bruit', 'La lumière se propage dans le vide ; le son, lui, n’a pas de matière pour se propager.'),
+      F('la lumière et le bruit, avec un petit retard', 'Un retard suppose que le son se propage : dans le vide, il ne se propage pas du tout.'),
+      F('le bruit seulement, car il va plus vite que la lumière', 'Le son est bien plus lent que la lumière, et il ne se propage pas dans le vide.'),
+    ] },
     ver: 'Le son a besoin d’un milieu matériel pour se propager. Dans le vide de l’espace, il n’y a rien pour transmettre la vibration : on verrait l’explosion, sans l’entendre.',
-    q2: 'Pourquoi la scène n’est-elle pas réaliste ?',
+    q2: 'Quelle erreur scientifique la scène contient-elle ?',
     options: [
       V('le son ne se propage pas dans le vide, sans milieu matériel', 'Sans particules pour se pousser de proche en proche, la vibration de l’explosion ne peut pas avancer.'),
       F('l’explosion est trop loin : le son est trop faible pour être entendu', 'Éloigner la source affaiblit le son, mais le vrai problème est qu’il n’y a aucun milieu matériel pour le transporter.'),

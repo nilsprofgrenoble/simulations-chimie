@@ -4799,7 +4799,7 @@ export const ENONCES = [
         V: tok(`${p.V} mL`, 'Volume d’éluant dans la cuve', p.V, 'mL'),
       };
       const raisons = { t: 'La durée de la migration ne dit rien sur les hauteurs déjà mesurées sur la plaque.', V: 'Le volume d’éluant ne change pas la comparaison des hauteurs ni le rapport frontal.', F: 'La distance du front ne sert pas à comparer deux hauteurs entre elles : il suffit de leur différence.', h1: 'La tache de synthèse ne sert pas pour le rapport frontal de la tache naturelle.' };
-      const debut = ['On compare par CCM un arôme de synthèse et un arôme extrait d’une gousse de vanille, sur la même plaque avec le même éluant (', T('V'), ' dans la cuve, migration de ', T('t'), '). Sous lampe UV, on mesure depuis la ligne de dépôt : la tache de synthèse est à ', T('h1'), ', la tache naturelle à ', T('h2'), ' et le front à ', T('F'), '. '];
+      const debut = ['On compare par CCM un arôme de synthèse et un arôme de vanille naturelle (même plaque, même éluant : ', T('V'), ', migration de ', T('t'), '). Sous lampe UV, depuis la ligne de dépôt : tache de synthèse à ', T('h1'), ', tache naturelle à ', T('h2'), ', front à ', T('F'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’écart de hauteur entre les deux taches ?'], utiles: ['h1', 'h2'], raisons,
         cherche: { bonne: 'L’écart de hauteur entre les deux taches (en mm)', faux: ['La durée de migration de chaque tache (en min)', 'Le rapport entre le volume d’éluant et la hauteur', 'La masse d’arôme déposée sur la plaque (en mg)'] },
         manque: null, solution: { txt: 'écart = |h₂ − h₁|, converti en mm (1\u00a0cm = 10\u00a0mm)', val: Math.round(Math.abs(p.h2 - p.h1) * 10), u: 'mm' } };
@@ -4822,7 +4822,7 @@ export const ENONCES = [
         V: tok(`${p.V} mL`, 'Volume d’éluant dans la cuve', p.V, 'mL'),
         b: tok('1,0\u00a0cm', 'Hauteur de la ligne de dépôt au-dessus du bas de la plaque', 1.0, 'cm'),
       };
-      const raisons = { t: 'La durée de la migration n’intervient pas : on compare des distances.', V: 'Le volume d’éluant ne change pas les distances lues sur la plaque.', b: 'Les distances sont déjà mesurées depuis la ligne de dépôt : sa hauteur par rapport au bas de la plaque n’intervient pas.', d: 'Cette distance a déjà servi à trouver le rapport frontal : pour la deuxième plaque, on utilise ce rapport.', F: 'Le front de la première plaque a déjà servi à trouver le rapport frontal : pour la deuxième plaque, on utilise celui de la deuxième.' };
+      const raisons = { t: 'La durée de la migration n’intervient pas : on compare des distances.', V: 'Le volume d’éluant ne change pas les distances lues sur la plaque.', b: 'Les distances sont déjà mesurées depuis la ligne de dépôt : sa hauteur par rapport au bas de la plaque n’intervient pas.' };
       const debut = ['On étudie un colorant de bonbon par CCM (', T('V'), ' d’éluant, migration de ', T('t'), ', ligne de dépôt à ', T('b'), ' du bas de la plaque). '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Sur une plaque, la tache du colorant est à ', T('d'), ' de la ligne de dépôt et le front à ', T('F'), ' de la même ligne. Quel est le rapport frontal Rf de la tache ?'], utiles: ['d', 'F'], raisons,
         cherche: { bonne: 'Le rapport frontal Rf de la tache (sans unité)', faux: ['La vitesse de migration de la tache (en cm/min)', 'La hauteur de la ligne de dépôt (en cm)', 'La différence entre les distances du front et de la tache (en cm)'] },
@@ -4928,7 +4928,7 @@ export const ENONCES = [
   // ───────────────────────────── Tests chimiques (2GT, sim 198) : combien de tests pour identifier un gaz, essais avec la poudre blanche
   {
     id: 'test2gt-sapp-gaz-inconnu', domaine: 'Tests chimiques (2GT)', titre: 'Un gaz inconnu dans un tube', noms: ['Durée maximale des tests pour un tube', 'Durée maximale des tests pour plusieurs tubes'],
-    gen: () => ({ n: tire([3, 4]), t: tire([2, 3, 5]), m: tire([2, 3, 4, 5]), V: tire([20, 50, 100]), th: tire([18, 20, 22]) }),
+    gen: () => ({ n: tire([3, 4]), t: tire([2, 3, 5]), m: tire([2, 3, 4, 5]), V: tire([20, 50, 100]), th: tire([18, 20, 22]), tp: tire([10, 15, 20]) }),
     build: epure((p, q) => {
       const tokens = {
         n: tok(`${p.n} gaz`, 'Nombre de gaz possibles dans le tube', p.n, ''),
@@ -4936,14 +4936,15 @@ export const ENONCES = [
         m: tok(`${p.m} tubes`, 'Nombre de tubes à identifier', p.m, ''),
         V: tok(`${p.V} mL`, 'Volume de gaz dans un tube', p.V / 1000, 'L'),
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
+        tp: tok(`${p.tp} min`, 'Durée de préparation d’un tube', p.tp * 60, 's'),
       };
-      const raisons = { V: 'Le volume de gaz dans le tube ne change ni le nombre de tests ni leur durée.', th: 'La température de la salle n’intervient pas dans le nombre de tests à faire.' };
-      const debut = ['Dans une salle à ', T('th'), ', un élève doit identifier le gaz contenu dans un tube de ', T('V'), '. Ce gaz pur est l’un de ', T('n'), ' gaz possibles ; chaque test est positif pour un seul de ces gaz, et le dernier gaz restant se déduit par élimination. Chaque test dure ', T('t'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle durée maximale faut-il prévoir pour identifier le gaz d’un tube ?'], utiles: ['n', 't'], raisons,
+      const raisons = { V: 'Le volume de gaz dans le tube ne change ni le nombre de tests ni leur durée.', th: 'La température de la salle n’intervient pas dans le nombre de tests à faire.', tp: 'La durée de préparation d’un tube n’est pas celle des tests : la question porte sur les tests seulement.' };
+      const debut = ['À ', T('th'), ', un élève identifie le gaz d’un tube de ', T('V'), ', préparé en ', T('tp'), '. Ce gaz pur est l’un de ', T('n'), ' possibles ; chaque test est positif pour un seul gaz, le dernier se déduit par élimination. Un test dure ', T('t'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle durée maximale faut-il prévoir pour les tests d’un tube ?'], utiles: ['n', 't'], raisons,
         cherche: { bonne: 'La durée maximale des tests pour un tube (en min)', faux: ['La durée du premier test seulement (en min)', 'La durée de tous les tests faits sur chacun des gaz possibles (en min)', 'Le nombre de gaz possibles dans le tube'] },
         manque: null, solution: { txt: '(n − 1) tests × durée d’un test : le dernier gaz se déduit par élimination', val: (p.n - 1) * p.t, u: 'min' } };
-      return { tokens, derivees: [{ id: 'un', nom: 'Durée maximale pour un tube', expr: '(n − 1) × durée d’un test', val: (p.n - 1) * p.t, u: 'min' }],
-        texte: [...debut, 'Il doit identifier le gaz de ', T('m'), ' tubes, un après l’autre. Quelle durée maximale faut-il prévoir pour l’ensemble ?'], utiles: ['n', 't', 'm'], raisons,
+      return { tokens, derivees: [`Pour un tube : (${p.n} − 1) tests × ${p.t} min = ${(p.n - 1) * p.t} min`],
+        texte: [...debut, 'Il fait de même pour ', T('m'), ', l’un après l’autre. Quelle durée maximale prévoir pour tous les tests ?'], utiles: ['n', 't', 'm'], raisons,
         cherche: { bonne: 'La durée maximale des tests pour l’ensemble des tubes (en min)', faux: ['La durée maximale des tests pour un seul tube (en min)', 'Le nombre total de tests faits sur tous les gaz possibles de chaque tube', 'Le volume total de gaz contenu dans les tubes (en mL)'] },
         manque: null, solution: { txt: 'nombre de tubes × (n − 1) tests × durée d’un test', val: p.m * (p.n - 1) * p.t, u: 'min' } };
     }),
@@ -4960,11 +4961,12 @@ export const ENONCES = [
         th: tok(`${p.th} °C`, 'Température de la salle', p.th, '°C'),
       };
       const raisons = { V: 'Le volume du liquide ne change pas la masse de poudre nécessaire pour un essai.', th: 'La température de la salle n’intervient pas dans la masse de poudre utilisée.' };
-      const debut = ['Dans une salle à ', T('th'), ', on veut savoir lesquels de plusieurs liquides contiennent de l’eau. Pour chaque essai, on met ', T('m'), ' de poudre blanche de sulfate de cuivre anhydre au contact d’un échantillon de ', T('V'), ' d’un liquide. '];
+      if (q === 0) raisons.M = 'La masse d’un flacon ne dit pas combien de poudre il faut pour ces essais : elle sert seulement à savoir combien d’essais un flacon permet.';
+      const debut = ['On veut savoir lesquels de plusieurs liquides contiennent de l’eau. Un essai : ', T('m'), ' de poudre blanche de sulfate de cuivre anhydre au contact de ', T('V'), ' d’un liquide, dans une salle à ', T('th'), '. Un flacon contient ', T('M'), ' de poudre. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'On teste ', T('n'), ', un essai par liquide. Quelle masse de poudre faut-il en tout ?'], utiles: ['n', 'm'], raisons,
         cherche: { bonne: 'La masse totale de poudre utilisée (en g)', faux: ['La masse de poudre d’un seul essai (en g)', 'Le nombre de liquides qui contiennent de l’eau', 'Le volume total de liquide testé (en mL)'] },
         manque: null, solution: { txt: 'masse totale = nombre d’essais × masse par essai', val: p.n * p.m, u: 'g' } };
-      return { tokens, derivees: [], texte: [...debut, 'Un flacon contient ', T('M'), ' de poudre. Combien d’essais peut-on faire au maximum avec un flacon ?'], utiles: ['M', 'm'], raisons,
+      return { tokens, derivees: [], texte: [...debut, 'Combien d’essais peut-on faire au maximum avec un flacon ?'], utiles: ['M', 'm'], raisons,
         cherche: { bonne: 'Le nombre d’essais possibles avec un flacon', faux: ['La masse de poudre qui reste après un essai (en g)', 'Le nombre de liquides qui contiennent de l’eau', 'Le volume de liquide nécessaire pour tous les essais (en mL)'] },
         manque: null, solution: { txt: 'nombre d’essais = frac(masse du flacon|masse par essai)', val: p.M / p.m, u: 'essais' } };
     }),
@@ -4980,21 +4982,24 @@ export const ENONCES = [
       const cR = r.reactifs.findIndex(e => e.coef > 1), cP = r.produits.findIndex(e => e.coef > 1);
       // gaz (méthane) : 1 mol occupe environ 24 L, donc le récipient se compte en litres (jusqu'à 11 mol ≈ 270 L) ; solides et liquides : en mL
       const gaz = p.rId === 'methane', uV = gaz ? 'L' : 'mL', Vr = gaz ? ({ 250: 300, 500: 500, 1000: 1000 }[p.V]) : p.V;
+      const MM = { methane: [16, 32], calcaire: [100, 1], dba: [106, 58] }[p.rId], mt = n[0] * MM[0] + n[1] * MM[1];
       const tokens = {
         nA: tok(`${RL.fr(n[0], dec)} mol`, `Quantité de matière initiale ${GN[0]}`, n[0], 'mol'),
         nB: tok(`${RL.fr(n[1], dec)} mol`, `Quantité de matière initiale ${GN[1]}`, n[1], 'mol'),
         c: tok(String(r.reactifs[cR].coef), `Coefficient de ${r.reactifs[cR].f} dans l’équation`, r.reactifs[cR].coef, ''),
         T: tok(`${p.T} °C`, 'Température du mélange', p.T, '°C'),
         V: tok(`${Vr} ${uV}`, 'Volume du récipient', Vr, uV),
+        mt: tok(`${RL.fr(mt, mt < 10 ? 1 : 0)} g`, 'Masse totale du mélange de réactifs', mt, 'g'),
         ...(cP >= 0 ? { cp: tok(String(r.produits[cP].coef), `Coefficient de ${r.produits[cP].f} dans l’équation`, r.produits[cP].coef, '') } : {}),
       };
       const terme = (e, id) => (e.coef > 1 ? [T(id), ` ${e.f}`] : [e.f]);
       const eq = [...terme(r.reactifs[0], 'c'), ' + ', ...terme(r.reactifs[1], 'c'), ' → ', ...r.produits.flatMap((e, j) => [...(j ? [' + '] : []), ...terme(e, 'cp')])];
       const texte = [intro + 'On mélange ', T('nA'), ` ${GN[0]} et `, T('nB'), ` ${GN[1]}, selon l’équation `, ...eq,
-        '. La transformation est totale ; elle a lieu à ', T('T'), ' dans un récipient de ', T('V'), q === 0 ? '. Quel est le réactif limitant ?' : '. Quelle quantité de matière du réactif en excès reste-t-il à la fin ?'];
+        '. Transformation totale, à ', T('T'), ', dans un récipient de ', T('V'), ' (mélange de ', T('mt'), ')', q === 0 ? '. Quel est le réactif limitant ?' : '. Quelle quantité de matière du réactif en excès reste-t-il à la fin ?'];
       const raisons = { T: 'La température n’intervient pas : la transformation est supposée totale et rapide.', V: 'Le volume du récipient ne change pas le réactif limitant ni ce qui reste : seules les quantités de matière et les coefficients comptent.',
-        cp: 'Ce coefficient concerne un produit : il ne sert pas à trouver le réactif limitant ni la quantité de réactif qui reste.' };
-      const derivees = r.reactifs.map((e, i) => ({ id: `r${i}`, nom: `Nombre de recettes permises par ${e.nom} (frac(quantité|coefficient))`, expr: `frac(${RL.fr(n[i], dec)}|${e.coef})`, val: b.rec[i], u: 'recettes' }));
+        mt: 'La masse totale du mélange ne dit pas quelle quantité de chaque réactif on a : les quantités de matière sont déjà données.',
+        ...(cP >= 0 ? { cp: 'Ce coefficient concerne un produit : il ne sert pas à trouver le réactif limitant ni la quantité de réactif qui reste.' } : {}) };
+      const derivees = r.reactifs.map((e, i) => `Recettes permises par ${e.nom} : frac(${RL.fr(n[i], dec)}|${e.coef}) = ${RL.fr(b.rec[i], dec)}`);
       if (q === 0) return { tokens, derivees, texte, utiles: ['nA', 'nB', 'c'], raisons,
         cherche: { bonne: 'Le réactif limitant', faux: ['La quantité de produit formée (en mol)', 'La masse totale du mélange de départ (en g)', 'Le réactif dont il restera le plus à la fin'] },
         manque: null, solution: { txt: 'on compare frac(quantité|coefficient) pour chaque réactif : le plus petit résultat désigne le réactif limitant', val: b.rmin, u: 'recettes' } };
@@ -5144,21 +5149,22 @@ export const ENONCES = [
   // ───────────────────────────── Niveau sonore et dangers de l'exposition (2GT, sim 192) : repérer les données utiles
   {
     id: 'son2gt-niv-sapp-ecart', schema: () => ({ type: 'sonMicro' }), domaine: 'Niveau sonore (2GT)', titre: 'Deux sons mesurés : combien de fois plus intense ?', noms: ['Écart de niveau entre les deux sons', 'Nombre de fois plus intense'],
-    gen: () => { const A = tire([30, 40, 50, 60]), delta = tire([20, 30, 40]); return { A, B: A + delta, delta, prix: tire([29, 39, 49]), t: tire([10, 20, 30]) }; },
+    gen: () => { const A = tire([30, 40, 50, 60]), delta = tire([20, 30, 40]); return { A, B: A + delta, delta, prix: tire([29, 39, 49]), t: tire([10, 20, 30]), bg: tire([20, 25]) }; },
     build: (p, q) => {
       const tokens = {
         LA: tok(`${p.A} dB`, 'Niveau sonore du son A', p.A, 'dB'),
         LB: tok(`${p.B} dB`, 'Niveau sonore du son B', p.B, 'dB'),
         prix: tok(`${p.prix} €`, 'Prix du sonomètre', p.prix, '€'),
         t: tok(`${p.t} s`, 'Durée de chaque enregistrement', p.t, 's'),
+        bg: tok(`${p.bg} dB`, 'Niveau sonore de la pièce sans les sons (bruit de fond)', p.bg, 'dB'),
       };
-      const raisons = { prix: 'Le prix de l’appareil ne dit rien sur la force des sons.', t: 'La durée de l’enregistrement ne change pas le niveau mesuré.' };
-      const debut = ['Un élève mesure deux sons avec un sonomètre acheté ', T('prix'), '. Le son A a un niveau de ', T('LA'), ' et le son B un niveau de ', T('LB'), '. Chaque mesure dure ', T('t'), '. '];
+      const raisons = { prix: 'Le prix de l’appareil ne dit rien sur la force des sons.', t: 'La durée de l’enregistrement ne change pas le niveau mesuré.', bg: 'Le bruit de fond de la pièce ne sert pas ici : les niveaux des sons A et B sont déjà mesurés.' };
+      const debut = ['Un élève mesure deux sons avec un sonomètre acheté ', T('prix'), '. Le son A a un niveau de ', T('LA'), ' et le son B un niveau de ', T('LB'), '. Chaque mesure dure ', T('t'), ' ; le bruit de fond de la pièce est de ', T('bg'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'De combien de dB le niveau du son B dépasse-t-il celui du son A ?'],
         utiles: ['LA', 'LB'], raisons,
         cherche: { bonne: 'L’écart de niveau entre le son B et le son A (en dB)', faux: ['Le nombre de fois que B est plus intense que A', 'Le niveau du son B seul (en dB)', 'Le prix d’un décibel (en €)'] },
         manque: null, solution: { txt: 'écart = L_B − L_A', val: p.delta, u: 'dB' } };
-      return { tokens, derivees: [{ id: 'ecart', nom: 'Écart de niveau', expr: 'L_B − L_A', val: p.delta, u: 'dB' }],
+      return { tokens, derivees: [`Écart de niveau : L_B − L_A = ${p.delta} dB, soit ${p.delta / 10} tranches de 10 dB`],
         texte: [...debut, 'Repère : + 10 dB correspond à une intensité environ 10 fois plus grande. Combien de fois le son B est-il plus intense que le son A ?'],
         utiles: ['LA', 'LB'], raisons,
         cherche: { bonne: 'Le nombre de fois que B est plus intense que A (sans unité)', faux: ['L’écart de niveau entre B et A (en dB)', 'Le rapport des deux niveaux frac(B|A)', 'La durée pendant laquelle B est dangereux (en min)'] },
@@ -5167,7 +5173,7 @@ export const ENONCES = [
   },
   {
     id: 'son2gt-niv-sapp-duree', domaine: 'Niveau sonore (2GT)', titre: 'Une soirée bruyante : durée repère et durée passée', noms: ['Durée passée au-delà de la durée repère', 'Durée passée par rapport à la durée repère'],
-    gen: () => ({ L: tire([91, 94, 97, 100]), k: tire([2, 3, 4]), age: tire([15, 16, 17]), prix: tire([8, 10, 12]) }),
+    gen: () => { const L = tire([91, 94, 97, 100]), D = SN.dureeRepere(L); return { L, k: tire([2, 3, 4].filter(k => k * D <= 300)), age: tire([15, 16, 17]), prix: tire([8, 10, 12]) }; },
     build: (p, q) => {
       const D = SN.dureeRepere(p.L), T1 = Math.round(p.k * D * 10) / 10;
       const tokens = {
@@ -5259,7 +5265,7 @@ export const ENONCES = [
         utiles: ['dt', 'v'], raisons: { ...commun, dkm: 'Cette distance concerne le deuxième éclair, pas le premier.' },
         cherche: { bonne: 'La distance d du premier éclair (en m ou en km)', faux: ['La vitesse du son dans l’air (en m/s)', 'La durée de l’orage (en min)', 'Le temps mis par la lumière pour arriver (en s)'] },
         manque: null, solution: { txt: 'd = v × Δt, avec v = 340 m/s et Δt en secondes', val: SON2.V_AIR * p.dt, u: 'm' } };
-      return { tokens, derivees: [{ id: 'dm', nom: 'Distance du deuxième éclair, en mètres', expr: 'd = d_km × 1 000', val: p.dkm * 1000, u: 'm' }], texte: [...debut, 'Au bout de combien de temps entend-il le tonnerre du deuxième éclair ?'],
+      return { tokens, derivees: [`Distance du deuxième éclair en mètres : ${nb(p.dkm, 2)} km × 1 000 = ${Math.round(p.dkm * 1000)} m`], texte: [...debut, 'Au bout de combien de temps entend-il le tonnerre du deuxième éclair ?'],
         utiles: ['dkm', 'v'], raisons: { ...commun, dt: 'Ce retard concerne le premier éclair, pas le deuxième.' },
         cherche: { bonne: 'Le retard Δt du tonnerre du deuxième éclair (en s)', faux: ['La distance du premier éclair (en km)', 'La vitesse du son pour le deuxième éclair (en m/s)', 'La durée totale de l’orage (en min)'] },
         manque: null, solution: { txt: 'Δt = frac(d|v), avec d en mètres et v = 340 m/s', val: p.dkm * 1000 / SON2.V_AIR, u: 's' } };
@@ -5280,10 +5286,10 @@ export const ENONCES = [
       const debut = ['Un haut-parleur, branché sur un amplificateur de ', T('P'), ', émet un son bref dans l’air à ', T('T'), '. Deux micros, distants de ', T('d'), ', sont reliés à un chronomètre qui affiche ', T('dt'), ' entre leurs deux déclenchements (mesures fictives). '];
       const raisons = { P: 'La puissance de l’amplificateur change le volume du son, pas sa vitesse : elle ne sert pas dans le calcul.', T: 'La température explique de petites variations de la vitesse du son, mais la mesure se fait avec d et Δt seulement.', dt2: 'Cette durée ne concerne que la deuxième question : elle ne sert pas à mesurer la vitesse.' };
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la vitesse du son ainsi mesurée ?'],
-        utiles: ['d', 'dt'], raisons,
+        utiles: ['d', 'dt'], raisons: { P: raisons.P, T: raisons.T },
         cherche: { bonne: 'La vitesse v du son (en m/s)', faux: ['La puissance de l’amplificateur (en W)', 'Le retard entre les deux micros (en s)', 'La température de l’air (en °C)'] },
         manque: null, solution: { txt: 'v = frac(d|Δt), avec d en mètres et Δt en secondes', val: v, u: 'm/s' } };
-      return { tokens, derivees: [{ id: 'v', nom: 'Vitesse du son mesurée', expr: 'v = frac(d|Δt)', val: v, u: 'm/s' }], texte: [...debut, 'Avec cette vitesse, quelle distance le son parcourt-il pendant ', T('dt2'), ' ?'],
+      return { tokens, derivees: [`Vitesse du son mesurée : v = frac(${p.d}|${nb(p.dt, 2)}) ≈ ${Math.round(v)} m/s`], texte: [...debut, 'Avec cette vitesse, quelle distance le son parcourt-il pendant ', T('dt2'), ' ?'],
         utiles: ['d', 'dt', 'dt2'], raisons: { P: raisons.P, T: raisons.T },
         cherche: { bonne: 'La distance parcourue par le son pendant la durée donnée (en m)', faux: ['La vitesse du son (en m/s)', 'La puissance de l’amplificateur (en W)', 'La distance entre les deux micros (en m)'] },
         manque: null, solution: { txt: 'd′ = v × Δt′, avec v = frac(d|Δt) calculée avant', val: v * p.dt2, u: 'm' } };
@@ -6052,4 +6058,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)']);

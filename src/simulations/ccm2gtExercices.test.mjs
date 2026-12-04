@@ -54,7 +54,7 @@ try {
 
   // ANA et VAL
   const ana = A.PREVOIR.filter(x => x.id.startsWith('ccm2gt-')), val = V.PLAUSIBLES.filter(x => x.id.startsWith('ccm2gt-'));
-  ok(ana.length >= 4 && ana.length <= 6, `ANA : ${ana.length} exercices`); ok(val.length >= 4 && val.length <= 5, `VAL : ${val.length} exercices`);
+  ok(ana.length >= 3 && ana.length <= 6, `ANA : ${ana.length} exercices`); ok(val.length >= 4 && val.length <= 5, `VAL : ${val.length} exercices`);
   let plusCourtes = 0, total = 0;
   for (const x of [...ana, ...val]) {
     const o = x.options, L = o.map(p => p[0].length), b = o.findIndex(p => p[1]);

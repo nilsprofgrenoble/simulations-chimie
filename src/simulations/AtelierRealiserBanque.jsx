@@ -2072,7 +2072,7 @@ function genTests2GT() {
   const q4 = { id: 't4', type: 'qcm', q: <>Sur un même échantillon, le test de l’eau est <b>{c4.e ? 'positif' : 'négatif'}</b> et le test du dioxyde de carbone est <b>{c4.c ? 'positif' : 'négatif'}</b>. Quelle conclusion est justifiée ?</>, options: opts4, bonne: opts4.indexOf(c4.t),
     aide: 'Chaque test met en évidence une seule espèce : un test positif signale sa présence, un test négatif signale seulement qu’elle n’est pas détectée.',
     expl: <>Chaque test regarde son espèce : <b>{c4.t}</b>. Plusieurs tests peuvent être positifs dans un mélange.</> };
-  return { intro: 'Tests chimiques : réactif et observation de chaque test, lecture d’une observation (cas pièges), nombre de tests pour identifier un gaz, durée des tests et deux espèces à la fois.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Un technicien de laboratoire identifie des espèces à l’aide de tests chimiques. Il choisit le réactif, lit ce qu’il observe, puis prévoit le nombre de tests et le temps qu’il lui faut pour reconnaître un gaz inconnu.', questions: [q0, q1, q2, q3, q4],
     retenir: ['Eau : poudre blanche qui devient bleue ; CO₂ : eau de chaux qui se trouble ; O₂ : braise qui se rallume ; H₂ : « pop » à la flamme (par le professeur).', 'Parmi n gaz possibles, n − 1 tests suffisent : le dernier gaz se déduit par élimination.', 'Un test négatif ne prouve pas à lui seul l’absence ; une flamme éteinte n’est pas un test ; plusieurs tests positifs : un mélange.'] };
 }
 
@@ -2131,7 +2131,7 @@ function genCcm2GT() {
     aide: 'Comparez les deux hauteurs avec la précision de lecture (1\u00a0mm). Même hauteur : compatible, pas prouvé. Hauteurs différentes : espèces différentes.',
     expl: <>{mem ? 'Les deux taches sont à la même hauteur : c’est compatible avec la même espèce, mais deux espèces différentes peuvent migrer pareil dans un éluant. Pour confirmer, on change d’éluant.' : `L’écart est de ${Math.round(e5 * 10)}\u00a0mm, bien plus que la précision de lecture (1\u00a0mm) : les hauteurs diffèrent, donc les espèces sont différentes.`}</> };
   [q0, q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Chromatographie sur couche mince : rapport frontal (complément), distance parcourue par une tache ou par le front, conversion des millimètres en centimètres, écart de hauteur et conclusion d’une comparaison.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Dans un laboratoire de contrôle, on compare par CCM des taches d’échantillons et de références. On mesure leurs distances depuis la ligne de dépôt, on en déduit le rapport frontal (complément), on convertit les millimètres en centimètres et on conclut sur la comparaison.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Rf = frac(distance parcourue par la tache|distance parcourue par le front), depuis la ligne de dépôt : entre 0 et 1, sans unité (complément, non exigé en Seconde).', 'Mettre les deux distances dans la même unité avant de diviser (1\u00a0cm = 10\u00a0mm).', 'Même hauteur : compatible avec la même espèce, sans preuve ; hauteurs différentes : espèces différentes.'] };
 }
 // ───────────── Synthèse et reflux (2GT) : masse et volume d’un liquide (masse volumique), débit et durée de l’eau du réfrigérant ─────────────
@@ -8517,7 +8517,7 @@ function genSonEmission2GT() {
   const q7 = { id: 's6', type: 'qcm', q: <>Un avion vole à <b>{vv}{NB}{uu}</b>. Dans l’air, le son va à <b>340{NB}m/s</b>, soit environ 1 200{NB}km/h. L’avion va-t-il plus vite que le son ?</>, options: opts7, bonne: opts7.indexOf(bonne7),
     aide: 'Écrivez les deux vitesses dans la même unité : soit en m/s frac(km/h|3,6), soit en km/h (m/s × 3,6).',
     expl: <>{uu === 'km/h' ? <><Frac haut={<>{vv} km/h</>} bas={<>3,6</>} /> ≈ {nb(ms7, 2)} m/s</> : <>{vv} m/s × 3,6 = {nb(SON2.kmhDepuisMs(vv), 2)} km/h</>}, à comparer à 340 m/s ≈ 1 200 km/h : l’avion va {plusVite ? 'plus' : 'moins'} vite que le son.</> };
-  return { intro: 'Le son : vitesse = frac(distance|durée), distance et retard, conversions entre m/s et km/h. Écrivez toujours les unités : d en m, Δt en s, v en m/s.', questions: [q1, q2, q3, q4, q5, q6, q7],
+  return { intro: 'Pendant un orage ou lors d’une mesure avec deux micros, on veut connaître la vitesse du son, la distance d’une source ou le retard d’un bruit, et comparer des vitesses données en m/s et en km/h. Écrivez toujours les unités (d en m, Δt en s, v en m/s).', questions: [q1, q2, q3, q4, q5, q6, q7],
     retenir: ['Vitesse du son dans l’air : environ 340 m/s à 20 °C ; v = frac(d|Δt), d = v × Δt, Δt = frac(d|v) (d en m, Δt en s).', 'Éclair et tonnerre : la lumière arrive tout de suite, le retard vient du son (3 s ≈ 1 km).', 'm/s → km/h : × 3,6 ; km/h → m/s : diviser par 3,6. Pour comparer deux vitesses, même unité.'] };
 }
 
@@ -8603,7 +8603,7 @@ function genReactifLimitant2GT() {
     pieges: rlPieges(b.produits[j], [[b.rmin, pr.coef > 1 ? 'C’est le nombre de recettes : il faut le multiplier par le coefficient du produit.' : 'Vérifiez le coefficient du produit dans l’équation.'], [n[iLim], 'C’est la quantité de matière du réactif limitant au départ : on cherche la quantité de produit formée.'], [b.restes[iEx], 'C’est la quantité de réactif en excès qui reste, pas la quantité de produit formée.']]),
     expl: <>{pr.coef}{NB}×{NB}{nb(b.rmin, 2)} = <b>{avecU(b.produits[j], 'mol', 2)}</b> {RL_DE[pr.id]}.</> };
   [q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Réactif limitant : nombre de recettes, quantité de réactif restante et quantité de produit formée (transformation totale).', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien prépare un mélange de deux réactifs pour une transformation totale. Il cherche quel réactif manquera en premier, ce qu’il restera de l’autre et ce qui se formera.', questions: [q1, q2, q3, q4],
     retenir: ['Pour chaque réactif : frac(quantité|coefficient) = nombre de recettes ; le plus petit résultat désigne le réactif limitant.', 'Quantité restante d’un réactif = quantité de départ − coefficient × nombre de recettes (nulle pour le limitant).', 'Quantité de produit formée = coefficient du produit × nombre de recettes.'] };
 }
 
@@ -8627,7 +8627,7 @@ function genMasseReactifLimitant2GT() {
     pieges: rlPieges(b.restes[iEx], [[n[iEx], 'C’est la quantité de départ : une partie du réactif a été consommée.'], [n[iEx] - b.rmin, cEx > 1 ? 'Il faut retirer (coefficient × nombre de recettes), pas seulement le nombre de recettes.' : 'Vérifiez la soustraction.'], [cEx * b.rmin, 'C’est la quantité consommée, pas celle qui reste.']]),
     expl: <>{nb(n[iEx], 2)} − {cEx}{NB}×{NB}{nb(b.rmin, 2)} = <b>{avecU(b.restes[iEx], 'mol', 2)}</b>.</> };
   [q1, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
-  return { intro: 'Réactif limitant avec une masse : n = frac(m|M), puis frac(quantité|coefficient) et quantité restante (transformation totale).', questions: [q1, q2, q3],
+  return { intro: 'Au laboratoire, on pèse un réactif au lieu de mesurer sa quantité de matière. Il faut d’abord convertir la masse en quantité de matière, puis chercher quel réactif manquera en premier et ce qui restera.', questions: [q1, q2, q3],
     retenir: ['n = frac(m|M) : on convertit d’abord la masse en quantité de matière.', 'Pour chaque réactif : frac(quantité|coefficient) ; le plus petit résultat désigne le limitant.', 'Reste du réactif en excès = quantité de départ − coefficient × nombre de recettes.'] };
 }
 
@@ -8666,7 +8666,7 @@ function genNiveauSonore2GT() {
     aide: 'Divisez la durée passée dans la salle par la durée repère (même unité pour les deux). Un résultat plus grand que 1 veut dire que le repère est dépassé.',
     pieges: [[1 / k5, 'La division est à l’envers : on divise la durée passée par la durée repère.'], [T5 - D5, 'Vous avez fait une différence (en minutes). On cherche un rapport : frac(durée passée|durée repère).']],
     expl: <><Frac haut={<>{nb(T5, 3)}{NB}min</>} bas={<>{nb(D5, 3)}{NB}min</>} /> = <b>{nb(k5, 2)}</b>. {k5 > 1 ? 'Le repère est dépassé.' : 'On reste dans la durée repère.'}</> });
-  return { intro: 'Niveau sonore : écarts en dB, facteurs d’intensité (× 10 pour + 10 dB, × 2 pour + 3 dB) et durées repères d’exposition. Les règles sont des repères d’ordre de grandeur, pas des formules exactes.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Un technicien de prévention compare des sons mesurés au sonomètre dans un lycée et une salle de concert. Il calcule des écarts en dB, en déduit des facteurs d’intensité (× 10 pour + 10 dB, × 2 pour + 3 dB) et compare des durées d’exposition aux durées repères. Ces repères sont des ordres de grandeur, pas des formules exactes.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Un écart de niveau se calcule par une différence ; + 10 dB correspond à une intensité environ 10 fois plus grande (on multiplie les intensités, jamais les niveaux).', 'Deux sources identiques : intensité × 2, soit environ + 3 dB ; quatre sources : environ + 6 dB.', 'À partir de 85 dB, on compare la durée d’exposition à la durée repère du niveau (repères indicatifs de prévention, pas des seuils médicaux exacts).'] };
 }
 
