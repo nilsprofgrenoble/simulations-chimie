@@ -6062,3 +6062,4 @@ Object.assign(SYMBOLES, {
 ['Transmission de signaux numériques', 'Filtrage et amplification de tension'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Chaîne énergétique, conservation de l’énergie et rendement', 'Conservation de l’énergie : bilan et signe des transferts', 'Formes d’énergie stockée : cinétique, potentielle, interne', 'Travail ou transfert thermique : classer les transferts d’énergie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Panneau photovoltaïque : caractéristique, puissance maximale, éclairement', 'Batterie : énergie disponible et durée de fonctionnement', 'Effet Joule : puissance, énergie thermique et pertes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Énergie chimique : changements d’état et capacité thermique', 'Énergie chimique : loi de Hess et pouvoir calorifique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
