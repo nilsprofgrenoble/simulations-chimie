@@ -13,58 +13,76 @@ export const JOU_ANA = [
       F('elle est multipliée par 3, car la puissance est proportionnelle à I', 'La puissance dissipée dépend du carré de l’intensité (P = R × I²), pas de l’intensité seule : elle est multipliée par 9.'),
       F('elle ne change pas, car la résistance du résistor est la même', 'R est constante, mais P = R × I² dépend aussi de I : si I triple, P est multipliée par 9.'),
       F('elle est multipliée par 6, car I triple et la tension double', 'Rien dans l’énoncé ne dit que la tension double ; avec R constante, P = R × I² est multipliée par 3² = 9.'),
-    ] },
-  { id: 'jou-ana-tension', domaine: DOM, titre: 'Une tension deux fois plus petite',
-    enonce: 'Un résistor de résistance constante est branché sur une source de tension. On remplace la source par une autre dont la tension est deux fois plus petite.', q: 'Que devient la puissance dissipée par effet Joule dans le résistor ?', options: [
-      V('elle est divisée par 4 : I est divisée par 2, donc R × I² par 4', 'Avec R constante, I = frac(U|R) est divisée par 2 ; P = R × I² est donc divisée par 2² = 4 (ou P = frac(U²|R)).'),
-      F('elle est divisée par 2, car la tension utilisée est divisée par 2', 'La puissance dépend du carré de la tension (P = frac(U²|R)) : elle est divisée par 4.'),
-      F('elle ne change pas, car la résistance du résistor est la même', 'La résistance est la même, mais le courant et donc la puissance diminuent : P est divisée par 4.'),
-      F('elle est multipliée par 2, car I diminue', 'Si I diminue, P = R × I² diminue aussi : elle est divisée par 4.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('dans un résistor, P = R × I² : la puissance dépend du carré de l’intensité', 'I × 3 donne I² × 9, donc P × 9 à résistance constante.'),
+      F('P est proportionnelle à I, comme dans P = U × I', 'Dans P = U × I, la tension U n’est pas constante ici : U = R × I triple aussi, donc P est multipliée par 3 × 3 = 9.'),
+      F('la résistance est constante, donc la puissance ne change pas', 'R constante ne suffit pas : P = R × I² dépend aussi de I.'),
+    ] } },
   { id: 'jou-ana-duree', domaine: DOM, titre: 'Un chauffage allumé trois fois plus longtemps',
     enonce: 'Un résistor chauffant est parcouru par un courant constant. On le laisse allumé trois fois plus longtemps, sans rien changer d’autre.', q: 'Que deviennent la puissance dissipée et l’énergie thermique dégagée ?', options: [
       V('la puissance ne change pas, l’énergie est multipliée par 3', 'La puissance dépend de R et de I, pas de la durée. W = P × Δt est proportionnelle à la durée : elle triple.'),
       F('la puissance et l’énergie sont multipliées par 3', 'La puissance est une énergie par seconde : elle ne change pas avec la durée ; seule l’énergie triple.'),
       F('la puissance est divisée par 3, l’énergie ne change pas', 'Rien ne change pour la puissance ; l’énergie dégagée, elle, augmente avec la durée.'),
       F('ni la puissance ni l’énergie ne changent, car le courant est constant', 'Le courant est constant, donc la puissance aussi, mais l’énergie dégagée augmente tant que le résistor chauffe.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la puissance est une énergie par seconde, elle ne dépend pas de la durée ; l’énergie vaut W = P × Δt', 'Même résistor, même courant : P inchangée ; trois fois plus de temps donne trois fois plus d’énergie.'),
+      F('tout ce qui est dégagé est multiplié par 3 quand on triple la durée', 'Seule l’énergie, cumulée dans le temps, est multipliée par 3 ; la puissance est un rythme, pas un cumul.'),
+      F('le courant est constant, donc rien n’est modifié', 'Le courant constant fixe la puissance, mais l’énergie dégagée continue de s’accumuler tant que le résistor est allumé.'),
+    ] } },
   { id: 'jou-ana-ligne', domaine: DOM, titre: 'Transporter la même puissance sous dix fois plus de tension',
     enonce: 'Une installation transporte une puissance donnée dans un câble de résistance r. On décide de la transporter sous une tension dix fois plus grande, à la même puissance.', q: 'Que deviennent l’intensité dans le câble et les pertes par effet Joule ?', options: [
       V('l’intensité est divisée par 10 et les pertes par 100', 'P = U × I : à puissance égale, U × 10 donne frac(I|10). Les pertes r × I² sont alors divisées par 10² = 100.'),
       F('l’intensité est divisée par 10 et les pertes aussi', 'Les pertes sont proportionnelles à I² : si I est divisée par 10, elles sont divisées par 100.'),
       F('l’intensité ne change pas et les pertes sont divisées par 10', 'Pour une puissance donnée, P = U × I : si la tension est multipliée par 10, l’intensité est divisée par 10.'),
       F('l’intensité est multipliée par 10 et les pertes par 100', 'C’est l’inverse : à puissance égale, une tension plus grande demande un courant plus petit.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à puissance constante, P = U × I : I est divisée par 10, et les pertes r × I² varient comme I²', 'I ÷ 10 donne I² ÷ 100 : les pertes sont divisées par 100.'),
+      F('les pertes sont proportionnelles à I : divisées par 10 comme l’intensité', 'Les pertes par effet Joule dépendent de I² : le facteur est 10² = 100.'),
+      F('une tension plus grande demande un courant plus grand', 'À puissance transportée constante, P = U × I : si U augmente, I diminue.'),
+    ] } },
 ];
 
 export const JOU_VAL = [
   P({ id: 'jou-val-puissance', domaine: DOM, niveau: 1, titre: 'Puissance dissipée dans un résistor de 100 Ω', plausible: true,
     enonce: 'Un résistor de résistance 100 Ω est parcouru par un courant de 0,30 A. Un élève trouve une puissance dissipée de 9,0 W.',
-    reperes: [['Résistance R', '100 Ω'], ['Intensité I', '0,30 A'], ['P = R × I²', '100 × 0,30² = 9,0 W'], ['Tension U = R × I', '30 V (et U × I = 9,0 W)']],
+    reperes: [['Ampoule à incandescence domestique', '60 W'], ['Plaque chauffante de cuisine', 'environ 1 000 W'], ['Résistor de circuit électronique usuel', '0,25 W']],
     ver: 'P = R × I² = 100 × 0,30² = 9,0 W ; on retrouve U × I = 30 × 0,30 = 9,0 W. La valeur de l’élève est cohérente : elle est plausible.',
     q2: 'Ce résistor reste allumé 5,0 minutes. Quelle énergie thermique dégage-t-il ?',
     options: [
       V('environ 2 700 J, car W = P × Δt = 9,0 × 300', 'La durée doit être en secondes : 5,0 min = 300 s ; W = 9,0 × 300 = 2 700 J.'),
       F('environ 45 J, car W = P × Δt = 9,0 × 5,0', 'La durée a été laissée en minutes : il faut la convertir en secondes (5,0 min = 300 s) pour obtenir des joules.'),
-      F('environ 9,0 J, car l’énergie est égale à la puissance', 'Une énergie est une puissance multipliée par une durée : W = P × Δt.'),
-    ] }),
+      F('environ 9,0 J, car l’énergie a la même valeur que la puissance', 'Une énergie est une puissance multipliée par une durée : W = P × Δt.'),
+    ],
+    estimation: { q: 'Un résistor de 100 Ω est parcouru par un courant de 0,30 A. Quel ordre de grandeur attend-on pour la puissance dissipée ?', aide: 'P = R × I² : calculez d’abord I², puis multipliez par R.', options: [
+      V('de l’ordre de 10 W', 'P = R × I² = 100 × 0,09 = 9 W : l’ordre de grandeur est 10 W.'),
+      F('de l’ordre de 30 W', 'Ce serait R × I = 30 : le courant n’a pas été élevé au carré (et 30 est une tension, en volts).'),
+      F('moins de 1 W', 'Ce serait frac(I²|R) ≈ 9×10⁻⁴ W : on a divisé au lieu de multiplier par R.'),
+    ] } }),
   P({ id: 'jou-val-energie', domaine: DOM, niveau: 2, titre: 'Énergie dégagée par un résistor de 500 W', plausible: false,
     enonce: 'Un résistor chauffant de puissance 500 W fonctionne pendant 2,0 minutes. Un élève écrit : « W = P × Δt = 500 × 2,0 = 1 000 J ».',
-    reperes: [['Puissance P', '500 W'], ['Durée Δt', '2,0 min = 120 s'], ['W = P × Δt', '500 × 120 = 60 000 J'], ['Valeur de l’élève', '1 000 J (60 fois trop petite)']],
+    reperes: [['Chauffer 1 L d’eau de 20 °C à 100 °C', 'environ 3,3×10⁵ J'], ['Bouilloire de 2 000 W', 'porte 1 L d’eau à ébullition en quelques minutes']],
     ver: 'La durée doit être en secondes : 2,0 min = 120 s ; W = 500 × 120 = 60 000 J = 60 kJ. La valeur de l’élève est 60 fois trop petite : elle n’est pas plausible (la durée est restée en minutes).',
-    q2: 'Quelle est la cause de l’écart ?',
+    q2: 'Quelle erreur explique l’écart ?',
     options: [
       V('la durée est restée en minutes au lieu d’être convertie en secondes', 'Pour obtenir des joules avec des watts, la durée doit être en secondes : 2,0 min = 120 s.'),
       F('la puissance aurait dû être divisée par la durée', 'L’énergie est le produit de la puissance par la durée, pas leur quotient.'),
       F('l’énergie thermique d’un résistor ne se calcule pas avec sa puissance', 'Si : le résistor convertit toute l’énergie électrique en énergie thermique, W = P × Δt.'),
-    ] }),
+    ],
+    estimation: { q: 'Un résistor chauffant de 500 W fonctionne pendant 2,0 minutes. Quel ordre de grandeur attend-on pour l’énergie dégagée ?', aide: 'Convertissez d’abord la durée en secondes : 1 min = 60 s.', options: [
+      V('de l’ordre de 6×10⁴ J, soit environ 60 kJ', '2,0 min = 120 s : W = 500 × 120 = 6×10⁴ J.'),
+      F('de l’ordre de 10³ J', 'C’est 500 × 2,0 : la durée est restée en minutes.'),
+      F('de l’ordre de 4 J', 'C’est frac(500|120) : on a divisé la puissance par la durée au lieu de la multiplier.'),
+    ] } }),
 ];
 
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const NBSP = s => s.replace(/ /g, '\u00a0');
 const T = id => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
-const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
+const epure = f => (p, q) => { const b = f(p, q); const dedans = ([k]) => b.texte.some(t => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(dedans)), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(dedans)) }; };
 const virg = (x, d) => Number(x).toFixed(d).replace('.', ',');
 export const JOU_SAPP = [
   {

@@ -4784,7 +4784,7 @@ function genModesFreine() {
     m = tire([1, 2, 3, 4]); v0 = tire([4, 5, 6, 8]); v1 = tire([1, 2, 3]); dt = tire([2, 3, 4, 5]);
     Ec0 = 0.5 * m * v0 * v0; Ec1 = 0.5 * m * v1 * v1; W = Ec1 - Ec0; P = Math.abs(W) / dt;
   } while (v1 >= v0 || new Set([Ec0, Ec1, Math.abs(W), P].map(v => Number(v.toPrecision(3)))).size < 4);
-  const intro = `Un chariot de masse ${m}${NB}kg roule sur un sol horizontal : une force de freinage fait passer sa vitesse de ${v0}${NB}m/s à ${v1}${NB}m/s en ${dt}${NB}s. C’est la seule force qui fait varier sa vitesse. On étudie le système « le chariot ».`;
+  const intro = `Un chariot de masse ${m}${NB}kg roule sur un sol horizontal. Une force de freinage fait passer sa vitesse de ${v0}${NB}m/s à ${v1}${NB}m/s en ${dt}${NB}s. C’est la seule force qui fait varier sa vitesse. On étudie le système « le chariot ».`;
   const q1 = { id: 'f0', type: 'num', q: <>Calculez l’<b>énergie cinétique initiale</b> du chariot (en J, 2 chiffres significatifs).</>, unite: 'J', vrai: Ec0, tolRel: 0.05, csMin: 2,
     aide: 'Ec = ½ × m × v², avec v en m/s.',
     pieges: [[m * v0 * v0, 'Il manque le facteur ½ : Ec = ½ × m × v².'], [0.5 * m * v0, 'La vitesse doit être élevée au carré.']],
@@ -5665,7 +5665,7 @@ function genHessCalc() {
   const r = tire(M_HESS.REACTIONS.filter(x => x.id !== 'ester')), d = M_HESS.drH(r), esp = [...new Set([...r.R, ...r.P].map(([e]) => e))];
   const cible = r.comb || r.R[0][0], nC = r.R.find(([e]) => e === cible)[1], Mc = M_HESS.ESP[cible].M, m = tire([0.5, 1.0, 2.0, 5.0]);
   const Q = m * 1000 / Mc / nC * d / 1000;
-  const intro = `${r.titre[0].toUpperCase() + r.titre.slice(1)} : ${M_HESS.ecrire(r)}. Enthalpies standard de formation à 298 K (kJ/mol) : ${esp.map(e => `${M_HESS.ESP[e].f} : ${fr(M_HESS.ESP[e].dfH, 1)}`).join(' ; ')}. M(${M_HESS.ESP[cible].f.replace(/\(.\)/, '')}) = ${fr(Mc, 2)}${NB}g/mol.`;
+  const intro = `On évalue l’énergie échangée lors de la ${r.titre}, d’équation ${M_HESS.ecrire(r)}. Enthalpies standard de formation à 298 K (kJ/mol) : ${esp.map(e => `${M_HESS.ESP[e].f} : ${fr(M_HESS.ESP[e].dfH, 1)}`).join(' ; ')}. M(${M_HESS.ESP[cible].f.replace(/\(.\)/, '')}) = ${fr(Mc, 2)}${NB}g/mol.`;
   const q1 = { id: 'hc0', type: 'num', q: <>Quelle est l’<b>enthalpie standard de réaction ΔrH°</b> (en kJ/mol, avec son signe) ?</>, unite: 'kJ/mol', vrai: d, tolRel: 0.005, csMin: 3,
     aide: 'ΔrH° = Σ ν·ΔfH°(produits) − Σ ν·ΔfH°(réactifs), avec les coefficients ν ; ΔfH° = 0 pour un corps simple.',
     pieges: [[-d, 'Produits moins réactifs : vérifiez le signe.'], [M_HESS.somme(r.P.map(([e]) => [e, 1])) - M_HESS.somme(r.R.map(([e]) => [e, 1])), 'Multipliez chaque ΔfH° par son coefficient stœchiométrique.']],
@@ -5682,7 +5682,7 @@ function genHessPc() {
   const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
   const COMB = [['l’éthyne', 'C₂H₂', 1255.5, 26.04], ['le pentane', 'C₅H₁₂', 3244.8, 72.15], ['l’hexane', 'C₆H₁₄', 3854.9, 86.18], ['l’heptane', 'C₇H₁₆', 4464.7, 100.20], ['le dihydrogène', 'H₂', 241.8, 2.016]];
   const [nom, f, dH, Mc] = tire(COMB), E = tire([50, 100, 250, 500]), m = tire([0.20, 0.50, 1.5, 3.0]), pcv = dH / Mc;
-  const intro = `Combustion complète de ${nom} ${f} (eau formée à l’état gazeux) : ΔrH° = −${fr(dH, 1)}${NB}kJ par mole de ${f} ; M = ${fr(Mc, Mc < 10 ? 3 : 2)}${NB}g/mol.`;
+  const intro = `Dans un brûleur, on réalise la combustion complète de ${nom} ${f} (eau formée à l’état gazeux). On donne ΔrH° = −${fr(dH, 1)}${NB}kJ par mole de ${f} ; M = ${fr(Mc, Mc < 10 ? 3 : 2)}${NB}g/mol.`;
   const q1 = { id: 'hp0', type: 'num', q: <>Quel est son <b>pouvoir calorifique</b> (en MJ/kg) ?</>, unite: 'MJ/kg', vrai: pcv, tolRel: 0.01, csMin: 3,
     aide: 'PC = frac(−ΔrH°|M) : des kJ/mol divisés par des g/mol donnent des kJ/g, soit des MJ/kg.',
     pieges: [[dH * Mc, 'On divise par la masse molaire.'], [pcv * 1000, 'kJ/g = MJ/kg : pas de facteur 1000.']],
@@ -5748,7 +5748,7 @@ function genEnchChauffe() {
   let c0, m, Ti, Tf, Q, dH, T2;
   do { c0 = tire(CORPS); m = tire([0.250, 0.500, 0.800, 1.20, 2.00]); Ti = tire([15, 18, 20, 22]); Tf = tire([40, 50, 60, 70]); Q = tire([5, 10, 15, 20, 30]); dH = m * c0[1] * (Tf - Ti); T2 = Ti + Q / (m * c0[1]); }
   while ((c0[0].includes('éthanol') && T2 > 75) || (c0[0].includes('eau') && T2 > 95) || T2 > 300 || T2 - Ti < 1.5 || Math.abs(dH - T2) < 0.06 * T2);
-  const intro = `On chauffe, sans changement d’état et à pression constante, ${fr(m, m < 1 ? 3 : 2)}${NB}kg ${c0[0]} : capacité thermique massique c = ${fr(c0[1], c0[1] < 1 ? 3 : 2)}${NB}kJ·kg⁻¹·K⁻¹. On néglige les pertes.`;
+  const intro = `Un technicien chauffe, sans changement d’état et à pression constante, ${fr(m, m < 1 ? 3 : 2)}${NB}kg ${c0[0]}. Capacité thermique massique : c = ${fr(c0[1], c0[1] < 1 ? 3 : 2)}${NB}kJ·kg⁻¹·K⁻¹. On néglige les pertes.`;
   const q1 = { id: 'ec0', type: 'num', q: <>Quelle énergie faut-il fournir pour passer de {Ti}{NB}°C à {Tf}{NB}°C (en kJ, 3 chiffres significatifs) ?</>, unite: 'kJ', vrai: dH, tolRel: 0.02, csMin: 3,
     aide: 'ΔH = m · c · ΔT, avec ΔT = T(finale) − T(initiale) ; une variation de 1 °C vaut une variation de 1 K.',
     pieges: [[m * c0[1] * Tf, 'ΔT = T(finale) − T(initiale), pas T(finale).'], [m * c0[1] * (Tf + 273.15 - Ti), 'Une variation de température a la même valeur en °C et en K.'], [dH * 1000, 'c est en kJ·kg⁻¹·K⁻¹ : le résultat est directement en kJ.']],

@@ -14,51 +14,69 @@ export const BAT_ANA = [
       F('elle est deux fois plus courte, car une batterie plus grosse se vide plus vite', 'La capacité est la quantité d’électricité stockée : plus elle est grande, plus la batterie dure, à intensité égale.'),
       F('elle est identique, car les deux batteries ont la même tension', 'La tension ne donne pas la durée : c’est le rapport frac(capacité|intensité) qui la fixe, et la capacité a doublé.'),
       F('elle est quatre fois plus longue, car la capacité intervient au carré', 'La durée est proportionnelle à la capacité (Δt = frac(Qs|I)), pas à son carré : elle double.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la durée vaut frac(Qs|I) : à intensité égale, elle est proportionnelle à la capacité', 'Qs double, I est la même : Δt double.'),
+      F('une batterie plus grosse se vide plus vite', 'Confusion entre taille et débit : la capacité mesure la quantité d’électricité stockée, la lampe en consomme autant par heure dans les deux cas.'),
+      F('la durée ne dépend que de la tension, qui est la même', 'La tension n’intervient pas dans Δt = frac(Qs|I) : c’est la capacité qui change.'),
+    ] } },
   { id: 'bat-ana-puissance', domaine: DOM, titre: 'Un récepteur trois fois plus puissant',
     enonce: 'Un accumulateur de tension constante alimente d’abord une lampe de puissance P. On la remplace par une lampe de puissance 3P, sous la même tension.', q: 'Comment évoluent l’intensité du courant débité et la durée de fonctionnement ?', options: [
       V('l’intensité est multipliée par 3 et la durée est divisée par 3', 'I = frac(P|U) : à tension égale, trois fois plus de puissance donne trois fois plus d’intensité. Δt = frac(Qs|I) est alors divisée par 3.'),
       F('l’intensité est multipliée par 3 et la durée aussi', 'Plus l’intensité est grande, plus la batterie se vide vite : la durée est divisée par 3, pas multipliée.'),
       F('l’intensité ne change pas, seule la durée est divisée par 3', 'I = frac(P|U) : si P triple sous la même tension, l’intensité triple.'),
       F('l’intensité est divisée par 3 et la durée est multipliée par 3', 'C’est l’inverse : une lampe plus puissante demande plus de courant, donc la batterie dure moins longtemps.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('I = frac(P|U) augmente avec P, et Δt = frac(Qs|I) diminue quand I augmente', 'P × 3 donne I × 3, donc Δt ÷ 3.'),
+      F('l’intensité est fixée par l’accumulateur : la lampe n’y change rien', 'L’intensité débitée dépend du récepteur : à tension constante, I = frac(P|U).'),
+      F('une lampe plus puissante consomme plus, donc elle dure plus longtemps', 'Consommer davantage vide la batterie plus vite : la durée diminue.'),
+    ] } },
   { id: 'bat-ana-tension', domaine: DOM, titre: 'Même capacité, tension double',
-    enonce: 'Deux accumulateurs ont la même capacité, 5,0 Ah, mais le premier a une tension de 6 V et le second une tension de 12 V.', q: 'Comparée à celle du premier, comment est l’énergie disponible du second ?', options: [
+    enonce: 'Deux accumulateurs ont la même capacité, 5,0 Ah. Le premier a une tension de 6 V ; celle du second est deux fois plus grande, 12 V.', q: 'Comparée à celle du premier, comment est l’énergie disponible du second ?', options: [
       V('elle est deux fois plus grande, car E = Qs × U avec U qui double', 'Avec la même capacité, l’énergie disponible est proportionnelle à la tension : E = 5,0 × 12 = 60 Wh contre 30 Wh.'),
       F('elle est identique, car la capacité en ampères-heures est la même', 'La capacité ne donne pas l’énergie : E = Qs × U dépend aussi de la tension, qui a doublé.'),
       F('elle est deux fois plus petite, car la tension est plus élevée', 'L’énergie est proportionnelle à la tension : à capacité égale, une tension double donne une énergie double.'),
       F('elle est quatre fois plus grande, car la tension double deux fois', 'E = Qs × U est proportionnelle à U (pas à son carré) : l’énergie double.'),
-    ] },
-  { id: 'bat-ana-courant', domaine: DOM, titre: 'Un courant deux fois plus intense',
-    enonce: 'Un courant traverse un fil. On double son intensité en laissant la durée du passage inchangée.', q: 'Comment évolue la quantité d’électricité (la charge Q) qui a traversé le fil ?', options: [
-      V('elle est multipliée par 2, car Q = I × Δt et I est doublé', 'À durée égale, la charge est proportionnelle à l’intensité : elle double.'),
-      F('elle ne change pas, car la durée est la même', 'Q = I × Δt dépend aussi de l’intensité : si I double à durée égale, Q double.'),
-      F('elle est divisée par 2, car le courant est plus intense', 'Un courant plus intense transporte plus de charges en une seconde : la charge est multipliée par 2.'),
-      F('elle est multipliée par 4, car l’intensité intervient au carré', 'Q = I × Δt est proportionnelle à I : elle double, pas elle quadruple.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('E = Qs × U : à capacité égale, l’énergie est proportionnelle à la tension', '5,0 Ah × 6 V = 30 Wh ; 5,0 Ah × 12 V = 60 Wh.'),
+      F('la capacité en Ah mesure déjà l’énergie : la tension ne compte pas', 'Les ampères-heures mesurent une quantité d’électricité, pas une énergie : il faut multiplier par la tension.'),
+      F('l’énergie est proportionnelle au carré de la tension', 'E = Qs × U est proportionnelle à U, pas à U² (le carré intervient dans P = frac(U²|R)).'),
+    ] } },
 ];
 
 export const BAT_VAL = [
   P({ id: 'bat-val-energie', domaine: DOM, niveau: 1, titre: 'Énergie disponible d’un accumulateur de 12 V', plausible: true,
     enonce: 'Un accumulateur de tension 12 V et de capacité 5,0 Ah. Un élève trouve une énergie disponible de 60 Wh, soit environ 2,2 × 10⁵ J.',
-    reperes: [['Tension U', '12 V'], ['Capacité Qs', '5,0 Ah'], ['E = Qs × U', '5,0 × 12 = 60 Wh'], ['1 Wh', '3 600 J : 60 Wh = 216 000 J']],
+    reperes: [['Pile alcaline AA', 'environ 3 Wh'], ['Batterie de smartphone', 'environ 15 Wh'], ['Batterie de voiture', 'environ 500 à 700 Wh']],
     ver: 'E = 5,0 × 12 = 60 Wh ; 60 × 3 600 = 216 000 J ≈ 2,2 × 10⁵ J. La valeur de l’élève est cohérente : elle est plausible.',
     q2: 'On branche un récepteur de 15 W sur cet accumulateur. Quelle est la durée de fonctionnement ?',
     options: [
       V('environ 4 h, car Δt = frac(E|P) = frac(60 Wh|15 W)', 'Δt = frac(E|P) = frac(60 Wh|15 W) = 4,0 h.'),
       F('environ 15 h, car on multiplie la puissance par la capacité', 'Qs × P n’est pas une durée : Δt = frac(E|P) = frac(60|15) = 4 h.'),
       F('environ 0,25 h, car Δt = frac(P|E) = frac(15|60)', 'Le rapport est inversé : Δt = frac(E|P) = frac(60|15) = 4,0 h.'),
-    ] }),
+    ],
+    estimation: { q: 'Un accumulateur de 12 V a une capacité de 5,0 Ah. Quel ordre de grandeur attend-on pour son énergie disponible ?', aide: 'Capacité (Ah) multipliée par la tension (V) donne une énergie en Wh.', options: [
+      V('de l’ordre de 60 Wh', 'E = Qs × U = 5,0 × 12 = 60 Wh, soit environ 2×10⁵ J.'),
+      F('de l’ordre de 0,4 Wh', 'C’est frac(Qs|U) : on a divisé au lieu de multiplier.'),
+      F('de l’ordre de 2×10⁵ Wh', '2×10⁵ est l’énergie en joules : l’unité a été confondue avec le wattheure.'),
+    ] } }),
   P({ id: 'bat-val-duree', domaine: DOM, niveau: 2, titre: 'Durée de fonctionnement d’un accumulateur', plausible: false,
     enonce: 'Un accumulateur de capacité 2,0 Ah alimente un récepteur qui demande 0,50 A. Un élève écrit : « Δt = frac(I|Qs) = frac(0,50|2,0) = 0,25 h, soit 15 minutes ».',
-    reperes: [['Unité de la capacité', 'l’ampère-heure : 1 Ah = 1 A débité pendant 1 h'], ['Ordre de grandeur', 'un récepteur qui consomme 0,5 A vide une batterie de quelques ampères-heures en plusieurs heures']],
+    reperes: [['Un ampère-heure', '1 A débité pendant 1 h'], ['Batterie de smartphone', 'environ 3 Ah, une journée d’usage normal']],
     ver: 'La durée est Δt = frac(Qs|I) = frac(2,0|0,50) = 4,0 h. L’élève a inversé le rapport : 15 minutes est 16 fois trop court. Ce n’est pas plausible : un courant de 0,50 A pendant 4 h transporte bien 2,0 Ah.',
-    q2: 'Quelle est la cause de l’écart ?',
+    q2: 'Quelle erreur explique l’écart ?',
     options: [
       V('le rapport est inversé : il fallait diviser la capacité par l’intensité', 'Δt = frac(Qs|I) (capacité divisée par intensité), pas frac(I|Qs).'),
       F('la capacité aurait dû être convertie en coulombs avant le calcul de la durée', 'En ampères-heures, divisée par des ampères, elle donne directement des heures : aucune conversion n’est nécessaire.'),
       F('la durée d’une batterie ne se calcule pas avec l’intensité du courant', 'Si : Δt = frac(Qs|I) relie la capacité, l’intensité et la durée de fonctionnement.'),
-    ] }),
+    ],
+    estimation: { q: 'Un accumulateur de 2,0 Ah alimente un récepteur qui demande 0,50 A. Quel ordre de grandeur attend-on pour sa durée de fonctionnement ?', aide: 'Un récepteur de 1 A viderait un accumulateur de 2 Ah en combien de temps ?', options: [
+      V('quelques heures, environ 4 h', 'Δt = frac(2,0|0,50) = 4,0 h : 0,50 A pendant 4 h transporte 2,0 Ah.'),
+      F('un quart d’heure', 'C’est le résultat d’un rapport inversé frac(0,50|2,0) = 0,25 h.'),
+      F('environ 1 h, c’est 2,0 × 0,50', 'Qs × I n’est pas une durée (des Ah × des A) : la durée est le rapport frac(Qs|I).'),
+    ] } }),
 ];
 
 // ───────────── S'APP ─────────────
@@ -66,7 +84,7 @@ const tire = t => t[Math.floor(Math.random() * t.length)];
 const NBSP = s => s.replace(/ /g, ' ');
 const T = id => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
-const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
+const epure = f => (p, q) => { const b = f(p, q); const dedans = ([k]) => b.texte.some(t => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(dedans)), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(dedans)) }; };
 const virg = (x, d) => Number(x).toFixed(d).replace('.', ',');
 export const BAT_SAPP = [
   {

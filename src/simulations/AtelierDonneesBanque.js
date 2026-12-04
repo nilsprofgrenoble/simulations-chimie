@@ -2702,7 +2702,7 @@ export const ENONCES = [
   {
     id: 'paroi', domaine: 'Transferts thermiques', titre: 'Les pertes thermiques d’un mur', noms: ['Puissance perdue', 'Coût de l’énergie perdue'],
     gen: () => ({ e: tire([15, 20, 25, 30]), L: tire([3, 4, 5, 6]), h: 2.5, lam: 0.25, Ti: tire([19, 20, 21]), Te: tire([-5, -2, 0, 2, 5]),
-      an: tire([1975, 1985, 1995, 2005]), prix: 0.17, dur: 24 }),
+      an: tire([1975, 1985, 1995, 2005]), prix: 0.17, dur: 24, Pr: tire([1.0, 1.5, 2.0]) }),
     build: (p, q) => {
       const S = p.L * p.h, dT = p.Ti - p.Te, e = p.e / 100;
       const tokens = {
@@ -2715,9 +2715,9 @@ export const ENONCES = [
         Te: tok(`${sg(p.Te)} °C`, 'Température extérieure', p.Te, '°C'),
         prix: tok(`${nb(p.prix, 2)} € par kWh`, 'Prix de l’électricité', p.prix, '€·kWh⁻¹'),
       };
-      const debut = ['Un mur de brique, construit en ', T('an'), ', mesure ', T('L'), ' de long et ', T('h'), ' de haut. Son épaisseur est de ', T('e'),
-        ' et la conductivité thermique de la brique vaut ', T('lam'), '. La température de l’air est de ', T('Ti'), ' à l’intérieur et de ', T('Te'),
-        ' à l’extérieur. L’électricité coûte ', T('prix'), '. On suppose le régime permanent, un mur sans porte ni fenêtre, et des faces à la température de l’air de chaque côté. '];
+      const debut = ['Un mur de brique de ', T('an'), ' mesure ', T('L'), ' de long, ', T('h'), ' de haut et ', T('e'),
+        ' d’épaisseur. Conductivité de la brique : ', T('lam'), '. L’air est à ', T('Ti'), ' dedans et à ', T('Te'),
+        ' dehors. L’électricité coûte ', T('prix'), '. Régime permanent, sans ouverture. '];
       const derivees = [
         { id: 'S', nom: 'Surface S du mur', expr: 'S = longueur × hauteur', val: S, u: 'm²' },
         { id: 'dT', nom: 'Écart de température ΔT', expr: 'ΔT = T_int − T_ext', val: dT, u: 'K' },
@@ -2729,9 +2729,10 @@ export const ENONCES = [
         cherche: { bonne: 'La puissance thermique P perdue par le mur (en W)', faux: ['La résistance thermique R_th du mur (en K·W⁻¹)', 'L’énergie perdue en une journée (en kWh)', 'Le flux thermique surfacique φ à travers le mur (en W·m⁻²)'] },
         manque: null, solution: { txt: 'P = λ·S·ΔT / e', val: P, u: 'W' } };
       tokens.dur = tok(`${p.dur} heures`, 'Durée', p.dur, 'h');
-      return { tokens, derivees, texte: [...debut, 'Les températures restent constantes et l’énergie perdue est compensée par un chauffage électrique. Quel est le coût de l’énergie perdue à travers ce mur pendant ', T('dur'), ' ?'],
+      tokens.Pr = tok(`${nb(p.Pr, 1)} kW`, 'Puissance nominale du radiateur', p.Pr * 1000, 'W');
+      return { tokens, derivees, texte: [...debut, 'Un radiateur de ', T('Pr'), ' compense les pertes. Quel est le coût de l’énergie perdue en ', T('dur'), ' ?'],
         utiles: ['L', 'h', 'e', 'lam', 'Ti', 'Te', 'prix', 'dur'],
-        raisons: { an: 'La date de construction n’intervient ni dans la puissance perdue ni dans son coût.' },
+        raisons: { an: 'La date de construction n’intervient ni dans la puissance perdue ni dans son coût.', Pr: 'La puissance nominale du radiateur ne sert pas : ce qui compte est la puissance réellement perdue par le mur, que le chauffage compense.' },
         cherche: { bonne: 'Le coût de l’énergie thermique perdue (en €)', faux: ['La puissance thermique P perdue par le mur (en W)', 'La résistance thermique R_th du mur (en K·W⁻¹)', 'L’énergie thermique perdue pendant cette durée (en kWh)'] },
         manque: null, solution: { txt: 'coût = P × durée × prix, avec P = λ·S·ΔT / e', val: P / 1000 * p.dur * p.prix, u: '€' } };
     },
@@ -2822,18 +2823,20 @@ export const ENONCES = [
         c: tok('4,18 kJ·kg⁻¹·K⁻¹', 'Capacité thermique massique de l’eau', 4180, 'J·kg⁻¹·K⁻¹'),
         qf: tok(`${nb(p.qf, 2)} kg·s⁻¹`, 'Débit massique de l’eau froide', p.qf, 'kg·s⁻¹'),
         Tfe: tok(`${p.Tfe} °C`, 'Température d’entrée de l’eau froide', p.Tfe, '°C'),
+        Tamb: tok('20 °C', 'Température du local', 20, '°C'),
+        pe: tok('3 bar', 'Pression des circuits', 3, 'bar'),
       };
-      const debut = ['Dans un échangeur thermique, de l’eau chaude, de débit massique ', T('qc'), ', entre à ', T('Tce'), ' et ressort à ', T('Tcs'),
-        '. De l’eau froide, de débit massique ', T('qf'), ', entre à ', T('Tfe'), '. La capacité thermique massique de l’eau vaut ', T('c'),
-        ' (supposée constante sur la plage de température ; l’eau reste liquide, sans changement d’état). L’échangeur fonctionne en régime permanent et les pertes thermiques vers l’extérieur sont négligées. '];
+      const debut = ['Dans un échangeur, de l’eau chaude (débit massique ', T('qc'), ') entre à ', T('Tce'), ' et ressort à ', T('Tcs'),
+        '. L’eau froide (débit massique ', T('qf'), ') entre à ', T('Tfe'), '. Eau liquide, de capacité thermique massique ', T('c'),
+        '. Régime permanent, pertes négligées, circuits sous ', T('pe'), ', local à ', T('Tamb'), '. '];
       const dTc = p.Tce - p.Tcs, P = p.qc * 4180 * dTc;
       const derivees = [{ id: 'dTc', nom: 'Variation de température de l’eau chaude', expr: 'ΔT = T_entrée − T_sortie', val: dTc, u: 'K' }];
       if (q === 0) return { tokens, derivees, texte: [...debut, 'Quelle puissance thermique l’eau chaude cède-t-elle ?'], utiles: ['qc', 'Tce', 'Tcs', 'c'],
-        raisons: { qf: 'Le débit de l’eau froide ne change pas l’énergie cédée par l’eau chaude.', Tfe: 'La température d’entrée de l’eau froide ne change pas l’énergie cédée par l’eau chaude.' },
+        raisons: { qf: 'Le débit de l’eau froide ne change pas l’énergie cédée par l’eau chaude.', Tfe: 'La température d’entrée de l’eau froide ne change pas l’énergie cédée par l’eau chaude.', Tamb: 'La température du local ne sert pas : les pertes vers l’extérieur sont négligées.', pe: 'La pression ne sert pas : l’eau reste liquide et sa capacité thermique est donnée.' },
         cherche: { bonne: 'La puissance thermique cédée par l’eau chaude (en W)', faux: ['L’énergie thermique cédée en une heure (en kJ)', 'La température de sortie de l’eau froide (en °C)', 'La variation de température de l’eau chaude (en K)'] },
         manque: null, solution: { txt: 'P = q_m,chaud · c · (T_entrée − T_sortie)', val: P, u: 'W' } };
       return { tokens, derivees: [...derivees, { id: 'P', nom: 'Puissance cédée par l’eau chaude', expr: 'P = q_m · c · ΔT', val: P, u: 'W' }],
-        texte: [...debut, 'Quelle est la température de sortie de l’eau froide ?'], utiles: ['qc', 'Tce', 'Tcs', 'c', 'qf', 'Tfe'], raisons: {},
+        texte: [...debut, 'Quelle est la température de sortie de l’eau froide ?'], utiles: ['qc', 'Tce', 'Tcs', 'c', 'qf', 'Tfe'], raisons: { Tamb: 'La température du local ne sert pas : les pertes vers l’extérieur sont négligées.', pe: 'La pression ne sert pas : l’eau reste liquide et sa capacité thermique est donnée.' },
         cherche: { bonne: 'La température de sortie de l’eau froide (en °C)', faux: ['La puissance thermique cédée par l’eau chaude (en W)', 'La variation de température de l’eau chaude (en K)', 'La température moyenne dans l’échangeur (en °C)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la capacité thermique massique de l’eau', 'Il manque la température d’entrée de l’eau froide', 'Il ne manque que la surface d’échange'],
           expl: `Tout est dans l’énoncé : la capacité thermique massique de l’eau (${tokens.c.aff}), le débit de l’eau froide (${tokens.qf.aff}) et sa température d’entrée (${tokens.Tfe.aff}). Les pertes étant négligées, la puissance reçue par l’eau froide est celle que cède l’eau chaude (P_reçue = P_cédée) : ni la surface d’échange ni le coefficient U ne sont nécessaires.` },
@@ -6060,3 +6063,7 @@ Object.assign(SYMBOLES, {
 
 ['Réflexion totale et angle limite', 'Mesure d’un indice de réfraction et incertitude', 'Réfractométrie et concentration'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Transmission de signaux numériques', 'Filtrage et amplification de tension'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Chaîne énergétique, conservation de l’énergie et rendement', 'Conservation de l’énergie : bilan et signe des transferts', 'Formes d’énergie stockée : cinétique, potentielle, interne', 'Travail ou transfert thermique : classer les transferts d’énergie'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Panneau photovoltaïque : caractéristique, puissance maximale, éclairement', 'Batterie : énergie disponible et durée de fonctionnement', 'Effet Joule : puissance, énergie thermique et pertes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Énergie chimique : changements d’état et capacité thermique', 'Énergie chimique : loi de Hess et pouvoir calorifique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Transferts thermiques'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
