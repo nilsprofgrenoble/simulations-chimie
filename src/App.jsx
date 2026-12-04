@@ -20,6 +20,7 @@ import { PiedDePage } from "./PiedDePage";
 import { SignalerProbleme } from "./SignalerProbleme";
 import { Calculatrice } from "./Calculatrice";
 import IndicesDefilement from "./IndicesDefilement";
+import SceneGuide from "./SceneGuide";
 import { AccueilSite } from "./AccueilSite";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
@@ -1209,6 +1210,7 @@ export default function App() {
         <BandeauDirect naviguer={naviguer} />
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
         <IndicesDefilement cle={activeId} />
+        <SceneGuide cle={activeId} />
         <Calculatrice activeId={activeId} />
         <PiedDePage naviguer={naviguer} energyUrl={ENERGY_URL} />
       </main>
