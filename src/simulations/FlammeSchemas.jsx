@@ -71,7 +71,7 @@ export function SceneNiveauxFlamme({ mode, el, sc, p }) {
     <line x1="82" y1={Y0} x2="258" y2={Y0} stroke="#0f172a" strokeWidth="2.6"/><line x1="82" y1={Y1} x2="258" y2={Y1} stroke="#0f172a" strokeWidth="2.6" strokeDasharray="7 3"/>
     {T(170, Y0 + 14, 'niveau fondamental', { size: 12 })}{T(170, Y1 - 6, `niveau excité (+ ${E.toFixed(2).replace('.', ',')} eV)`, { size: 12 })}
     <ElecPt x={xa} y={yE}/>
-    {mode === 'emission' && p < 0.82 && sc !== undefined && <g><circle cx={gauche} cy={Y0 - 26} r="7" fill="#fecaca" stroke="#b91c1c" strokeWidth="1.6"/>{T(gauche, Y0 - 23, 'gaz', { size: 7.5 })}<line x1={gauche - 18} y1={Y0 - 26} x2={gauche - 9} y2={Y0 - 26} stroke="#b91c1c" strokeWidth="1.6"/></g>}
+    {mode === 'emission' && p < 0.82 && sc !== undefined && <g><circle cx={gauche} cy={Y0 - 26} r="10" fill="#fecaca" stroke="#b91c1c" strokeWidth="1.6"/>{T(gauche, Y0 - 22.5, 'gaz', { size: 10 })}<line x1={gauche - 22} y1={Y0 - 26} x2={gauche - 12} y2={Y0 - 26} stroke="#b91c1c" strokeWidth="1.6"/></g>}
     {mode === 'emission' && sc === 1 && p >= 0.8 && onde(xa + 12, lerp(Y1, Y0, 0.5), lerp(xa + 20, 300, seg(p, 0.8, 1)), col)}
     {mode === 'emission' && sc === 1 && p >= 0.3 && p < 0.45 && T(60, 100, 'choc assez violent', { size: 12, gras: true, fill: '#b91c1c', halo: true })}
     {mode === 'emission' && sc === 0 && p >= 0.35 && T(60, 100, 'choc trop faible', { size: 12, gras: true, fill: K.gris, halo: true })}

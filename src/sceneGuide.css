@@ -10,6 +10,9 @@
   [data-scene-haut][data-scene-plie] { max-height: none; overflow: visible; min-height: 40px; }
   [data-scene-haut][data-scene-plie] > :not(.scene-bouton) { display: none !important; }
   [data-scene-haut][data-scene-plie] .scene-bouton { position: static; display: block; margin: 5px auto; }
+  [data-scene-parent][data-scene-grille] { display: flex !important; flex-direction: column; }
+  [data-scene-parent][data-scene-grille] > * { min-width: 0; }
+  [data-scene-parent] > [data-scene-haut] { order: 99 !important; }
   [data-scene-haut][data-scene-compact] [data-scene-legende] { display: none !important; }
   html[data-scene-libre] [data-scene-haut] { position: static; box-shadow: none; max-height: none; }
   html[data-scene-libre] [data-scene-haut] svg { max-height: none; }
