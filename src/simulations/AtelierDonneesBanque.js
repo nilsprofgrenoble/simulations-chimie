@@ -2985,8 +2985,8 @@ export const ENONCES = [
         Vd: tok(`${p.Vd} mL`, 'Volume de distillat recueilli', p.Vd, 'mL'),
         y: tok(`${p.y} %`, 'Proportion d’éthanol dans le distillat (en volume)', p.y, '%'),
       };
-      const debut = ['On distille avec une colonne (distillation fractionnée) ', T('V'), ' d’un mélange eau–éthanol qui contient ', T('x'), ' d’éthanol en volume. Le chauffe-ballon a une puissance de ', T('P'),
-        '. L’éthanol bout à ', T('Te'), ' (l’eau à 100 °C). On recueille ', T('Vd'), ' d’un distillat qui contient ', T('y'), ' d’éthanol en volume (pourcentages mesurés à la même température). L’éthanol qui n’est pas dans le distillat reste dans le ballon. '];
+      const debut = ['On distille ', T('V'), ' d’un mélange eau–éthanol à ', T('x'), ' d’éthanol (en volume), avec une colonne et un chauffe-ballon de ', T('P'),
+        '. L’éthanol bout à ', T('Te'), ' (l’eau à 100 °C). On recueille ', T('Vd'), ' de distillat à ', T('y'), ' d’éthanol (en volume). Le reste de l’éthanol demeure dans le ballon. '];
       const Vi = p.V * p.x / 100, Vr = p.Vd * p.y / 100;
       const rTemp = 'La température d’ébullition explique la séparation, mais n’entre pas dans le calcul d’un volume ou d’un rendement.';
       const rPuis = 'La puissance de chauffe fixe la vitesse de chauffage (donc la durée de la distillation), pas les volumes.';
@@ -2996,8 +2996,8 @@ export const ENONCES = [
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le volume du mélange initial', 'Il manque la proportion d’éthanol dans le mélange', 'Il ne manque que la masse volumique de l’éthanol'],
           expl: `Tout est dans l’énoncé : le volume du mélange (${tokens.V.aff}) et sa proportion d’éthanol en volume (${tokens.x.aff}). Un pourcentage en volume s’applique à un volume : V_éthanol = x × V. Aucune masse volumique n’est nécessaire.` },
         solution: { txt: 'V_éthanol = (frac(x|100)) × V', val: Vi, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quel est le rendement de la distillation (volume d’éthanol récupéré par rapport au volume d’éthanol présent) ?'], utiles: ['V', 'x', 'Vd', 'y'],
-        derivees: [{ id: 'Vi', nom: 'Volume d’éthanol présent au départ', expr: 'V_i = frac(V × x|100)', val: Vi, u: 'mL' }, { id: 'Vr', nom: 'Volume d’éthanol dans le distillat', expr: 'V_r = frac(V_distillat × y|100)', val: Vr, u: 'mL' }],
+      return { tokens, texte: [...debut, 'Quel est le rendement en éthanol de la distillation ?'], utiles: ['V', 'x', 'Vd', 'y'],
+        derivees: ['Volume d’éthanol présent au départ : V_i = frac(V × x|100)', 'Volume d’éthanol dans le distillat : V_r = frac(V_distillat × y|100)'],
         raisons: { P: rPuis, Te: rTemp },
         cherche: { bonne: 'Le rendement : éthanol récupéré / éthanol présent (en %)', faux: ['Le rendement : volume de distillat / volume de mélange initial (en %)', 'Le volume d’éthanol récupéré dans le distillat (en mL)', 'Le volume d’éthanol non récupéré dans le distillat (en mL)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le volume de distillat recueilli', 'Il manque la proportion d’éthanol dans le distillat', 'Il ne manque que la masse volumique de l’éthanol'],
@@ -3017,8 +3017,8 @@ export const ENONCES = [
         s20: tok(`${p.s20} g pour 100 g d’eau`, 'Solubilité du nitrate de potassium à 20 °C', p.s20, 'g pour 100 g d’eau'),
         dur: tok(`${p.dur} minutes`, 'Durée du refroidissement', p.dur, 'min'),
       };
-      const debut = ['On prépare à 60 °C une solution saturée de nitrate de potassium dans ', T('me'), ' d’eau, dans un bécher de masse ', T('mb'), ' (vide). À 60 °C, la solubilité du nitrate de potassium est de ',
-        T('s60'), ' ; à 20 °C, elle est de ', T('s20'), '. On refroidit la solution lentement jusqu’à 20 °C en ', T('dur'), '. '];
+      const debut = ['On prépare à 60 °C une solution saturée de nitrate de potassium dans ', T('me'), ' d’eau (bécher vide : ', T('mb'), '). Solubilité : ',
+        T('s60'), ' à 60 °C, ', T('s20'), ' à 20 °C. On refroidit lentement jusqu’à 20 °C en ', T('dur'), '. '];
       const m60 = p.s60 * p.me / 100, m20 = p.s20 * p.me / 100;
       const rB = 'Le bécher n’intervient pas dans la quantité de soluté dissous.', rD = 'La durée du refroidissement ne change pas les masses à l’équilibre.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle masse de nitrate de potassium est dissoute dans la solution à 60 °C ?'], utiles: ['me', 's60'],
@@ -3027,8 +3027,8 @@ export const ENONCES = [
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la masse d’eau de la solution', 'Il manque la solubilité du nitrate de potassium à 60 °C', 'Il ne manque que la masse molaire du nitrate de potassium'],
           expl: `Tout est dans l’énoncé : la masse d’eau (${tokens.me.aff}) et la solubilité à 60 °C (${tokens.s60.aff}). La solubilité est proportionnelle à la masse d’eau : on ramène la valeur donnée « pour 100 g d’eau » à la masse d’eau de l’énoncé. La masse molaire n’intervient pas : on raisonne en masses.` },
         solution: { txt: 'm_dissoute(60 °C) = frac(s₆₀ × m_eau|100)', val: m60, u: 'g' } };
-      return { tokens, texte: [...debut, 'On suppose que la solution est de nouveau saturée à 20 °C et qu’il n’y a pas d’évaporation. Quelle masse de cristaux obtient-on à 20 °C ?'], utiles: ['me', 's60', 's20'],
-        derivees: [{ id: 'm60', nom: 'Masse dissoute à 60 °C', expr: 'm₆₀ = frac(s₆₀ × m_eau|100)', val: m60, u: 'g' }, { id: 'm20', nom: 'Masse encore dissoute à 20 °C', expr: 'm₂₀ = frac(s₂₀ × m_eau|100)', val: m20, u: 'g' }],
+      return { tokens, texte: [...debut, 'On suppose la solution saturée à 20 °C, sans évaporation. Quelle masse de cristaux obtient-on ?'], utiles: ['me', 's60', 's20'],
+        derivees: ['Masse dissoute à 60 °C : m₆₀ = frac(s₆₀ × m_eau|100)', 'Masse encore dissoute à 20 °C : m₂₀ = frac(s₂₀ × m_eau|100)'],
         raisons: { mb: rB, dur: rD },
         cherche: { bonne: 'La masse de cristaux formés au refroidissement (en g)', faux: ['La masse de nitrate de potassium dissoute à 60 °C (en g)', 'La masse de nitrate de potassium encore dissoute à 20 °C (en g)', 'La masse totale de solution à 60 °C (en g)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la solubilité du nitrate de potassium à 20 °C', 'Il manque la masse d’eau de la solution', 'Il ne manque que la masse volumique de la solution'],
@@ -3038,7 +3038,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Mesure et incertitudes (TSTL)
   {
-    id: 'incertA', domaine: 'Mesure et incertitudes', titre: 'Incertitude d’une série de mesures répétées', noms: ['Incertitude-type de la moyenne', 'Incertitude élargie', 'Borne haute de l’intervalle'],
+    id: 'incertA', domaine: 'Mesure et incertitudes', titre: 'Incertitude d’une série de mesures répétées', noms: ['Incertitude-type de la moyenne', 'Incertitude élargie'],
     gen: () => { const n = tire([9, 16, 25]), u0 = tire([0.03, 0.04, 0.05]); return { n, s: Math.round(u0 * Math.sqrt(n) * 100) / 100, xm: tire([12.4, 15.2, 18.6, 20.3, 22.7, 24.1]), k: 2, res: tire([0.01, 0.02]), dur: tire([10, 15, 20]) }; },
     build: (p, q) => {
       const u = p.s / Math.sqrt(p.n), U = p.k * u;
@@ -3050,8 +3050,8 @@ export const ENONCES = [
         res: tok(`${nb(p.res, 2)} mL`, 'Résolution de la burette', p.res, 'mL'),
         dur: tok(`${p.dur} min`, 'Durée de la série', p.dur, 'min'),
       };
-      const debut = ['On répète ', T('n'), ' fois le titrage d’une même solution, dans les mêmes conditions.\n\nLe volume équivalent moyen est ', T('xm'), ' et l’écart-type expérimental de la série vaut ', T('s'),
-        '.\n\nLa burette (numérique) a une résolution de ', T('res'), ' ; la série a duré ', T('dur'), '.\n\nOn élargit l’incertitude avec ', T('k'), ' (convention : niveau de confiance voisin de 95 % si les mesures sont indépendantes et suivent une loi normale, hypothèses faites ici ; un peu moins pour un petit nombre de mesures). '];
+      const debut = ['On répète ', T('n'), ' fois le même titrage (burette numérique, résolution ', T('res'), '). Volume moyen : ', T('xm'), ' ; écart-type expérimental : ', T('s'),
+        ' ; durée : ', T('dur'), '. Élargissement : ', T('k'), ' (mesures indépendantes, loi normale supposées). '];
       const ur = p.res / Math.sqrt(6), pc = (Math.sqrt(1 + (ur / u) ** 2) - 1) * 100;   // deux lectures de burette, loi rectangulaire : u_res = r / (2√3) par lecture
       const rRes0 = `La résolution de la burette est une autre source d’incertitude (type B) : pour deux lectures, u_res = frac(r|sqrt(6)) ≈ ${nb(ur, 3)} mL. Ajoutée en quadrature à u ≈ ${nb(u, 3)} mL, elle ne la modifierait que d’environ ${nb(pc, 1)} % : négligeable devant la dispersion, donc on se limite ici à l’incertitude de type A, u = frac(s|sqrt(n)).`;
       const rRes = q === 0 ? rRes0 : q === 1 ? rRes0.replace('on se limite ici à l’incertitude de type A, u = frac(s|sqrt(n)).', 'on calcule U = k × u avec l’incertitude de type A seule.') : rRes0.replace('on se limite ici à l’incertitude de type A, u = frac(s|sqrt(n)).', 'l’intervalle x̄ ± U se calcule avec l’incertitude de type A seule.');
@@ -3060,16 +3060,11 @@ export const ENONCES = [
         raisons: { xm: 'La valeur de la moyenne ne change pas l’incertitude : elle dépend de la dispersion et du nombre de mesures.', k: 'Le facteur d’élargissement sert pour l’incertitude élargie, pas pour l’incertitude-type.', res: rRes, dur: rDur },
         cherche: { bonne: 'L’incertitude-type u de la moyenne (en mL)', faux: ['L’incertitude élargie U (en mL)', 'L’incertitude relative frac(u|x̄) (sans unité)', 'La variance de la série (en mL²)'] },
         manque: null, solution: { txt: 'u = frac(s|sqrt(n))', val: u, u: 'mL' } };
-      if (q === 1) return { tokens, texte: [...debut, 'Quelle est l’incertitude élargie U associée à la moyenne de la série, obtenue à partir de l’incertitude-type de type A ?'], utiles: ['s', 'n', 'k'],
-        derivees: [{ id: 'u', nom: 'Incertitude-type de la moyenne', expr: 'u = frac(s|sqrt(n))', val: u, u: 'mL' }],
+      if (q === 1) return { tokens, texte: [...debut, 'Quelle est l’incertitude élargie U de la moyenne (à partir de l’incertitude-type de type A) ?'], utiles: ['s', 'n', 'k'],
+        derivees: ['Incertitude-type de la moyenne : u = frac(s|sqrt(n))'],
         raisons: { xm: 'La moyenne ne sert pas à calculer l’incertitude.', res: rRes, dur: rDur },
         cherche: { bonne: 'L’incertitude élargie U de la moyenne (en mL)', faux: ['L’incertitude-type u de la moyenne (en mL)', 'La borne basse x̄ − U de l’intervalle (en mL)', 'L’incertitude relative frac(U|x̄) (en %)'] },
         manque: null, solution: { txt: 'U = k × u', val: U, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quelle est la borne haute de l’intervalle x̄ ± U (x̄ : volume moyen de la série ; U : incertitude élargie associée à cette moyenne, obtenue à partir de l’incertitude-type de type A) ?'], utiles: ['xm', 's', 'n', 'k'],
-        derivees: [{ id: 'u', nom: 'Incertitude-type de la moyenne', expr: 'u = frac(s|sqrt(n))', val: u, u: 'mL' }, { id: 'U', nom: 'Incertitude élargie', expr: 'U = k × u', val: U, u: 'mL' }],
-        raisons: { res: rRes, dur: rDur },
-        cherche: { bonne: 'La plus grande valeur de l’intervalle centré sur x̄ (en mL)', faux: ['La plus petite valeur de l’intervalle centré sur x̄ (en mL)', 'La demi-largeur de l’intervalle centré sur x̄ (en mL)', 'La largeur totale de l’intervalle centré sur x̄ (en mL)'] },
-        manque: null, solution: { txt: 'x̄ + U', val: p.xm + U, u: 'mL' } };
     },
   },
   {
@@ -3089,15 +3084,15 @@ export const ENONCES = [
         n: tok(`${p.n} dosages`, 'Nombre de dosages de la série', p.n, ''),
         theta: tok(`${p.theta} °C`, 'Température du laboratoire', p.theta, '°C'),
       };
-      const debut = ['On dose une solution étalon et on trouve ', T('x'), ', avec une incertitude-type ', T('u'), ' (déjà calculée à partir de ', T('n'), '). La valeur de référence de l’étalon est ', T('cref'),
-        '. Le laboratoire est à ', T('theta'), '. '];
+      const debut = ['On dose une solution étalon : ', T('x'), ' avec une incertitude-type ', T('u'), ' (calculée sur ', T('n'), '). Référence de l’étalon : ', T('cref'),
+        '. Laboratoire à ', T('theta'), '. '];
       const rN = 'Le nombre de dosages a déjà servi à calculer l’incertitude-type, qui est donnée.', rT = 'La température n’intervient pas dans la comparaison.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’écart entre la mesure et la référence ?'], utiles: ['x', 'cref'],
         raisons: { u: 'L’incertitude-type sert à juger l’écart, pas à le calculer.', n: rN, theta: rT },
         cherche: { bonne: 'L’écart |x − x_ref| entre mesure et référence (en mol·L⁻¹)', faux: ['L’incertitude élargie U de la mesure (en mol·L⁻¹)', 'Le rapport de l’écart à l’incertitude-type (sans unité)', 'L’erreur relative de la mesure par rapport à la référence (en %)'] },
         manque: null, solution: { txt: '|x − x_ref|', val: p.d, u: 'mol·L⁻¹' } };
-      return { tokens, texte: [...debut, 'La mesure est-elle compatible avec la référence ? (On admet que les résultats suivent une loi normale, que la valeur de référence est connue avec une incertitude négligeable et que le nombre de dosages est assez grand pour que l’incertitude donnée soit bien connue. On applique le critère usuel : la mesure est jugée compatible si l’écart normalisé est au plus égal à 2 ; si la mesure et la référence étaient réellement en accord, un écart normalisé supérieur à 2 apparaîtrait moins d’une fois sur vingt environ.)'], utiles: ['x', 'cref', 'u'],
-        derivees: [{ id: 'e', nom: 'Écart à la référence', expr: '|x − x_ref|', val: p.d, u: 'mol·L⁻¹' }, { id: 'r', nom: 'Écart rapporté à l’incertitude-type', expr: '|x − x_ref| / u', val: p.d / p.u, u: '' }],
+      return { tokens, texte: [...debut, 'La mesure est-elle compatible avec la référence ? (Loi normale, référence exacte, assez de dosages ; critère : écart divisé par u au plus égal à 2.)'], utiles: ['x', 'cref', 'u'],
+        derivees: ['Écart à la référence : |x − x_ref|', 'Écart normalisé : écart divisé par u'],
         raisons: { n: 'Le nombre de dosages a déjà servi à calculer l’incertitude-type, qui est donnée ; on le suppose assez grand (20 dosages ou plus) pour que le seuil 2 convienne : avec peu de dosages, le seuil serait plus grand.', theta: rT },
         cherche: { bonne: 'Si la mesure est compatible avec la référence (oui ou non)', faux: ['L’écart |x − x_ref| entre mesure et référence (en mol·L⁻¹)', 'L’incertitude élargie U de la mesure (en mol·L⁻¹)', 'Le pourcentage d’erreur par rapport à la référence (en %)'] },
         manque: null, solution: { txt: `écart normalisé = |x − x_ref| / u = ${nb(p.d / p.u, 2)} ; seuil 2 : ${p.d / p.u <= 2 ? 'rapport au plus égal à 2, la mesure est compatible avec la référence (réponse : oui)' : 'rapport supérieur à 2, la mesure n’est pas compatible avec la référence (réponse : non)'}`, val: p.d / p.u, u: '' } };
@@ -3608,25 +3603,24 @@ export const ENONCES = [
         rho: tok(`${nb(p.rho, 2)} g·mL⁻¹`, 'Masse volumique de l’huile essentielle', p.rho, 'g·mL⁻¹'),
         Vh: tok(`${p.Vh} L`, 'Volume d’hydrolat recueilli', p.Vh, 'L'),
       };
-      const debut = ['Un producteur extrait l’huile essentielle de lavande par hydrodistillation. Il charge l’alambic avec ', T('mp'), ' de fleurs fraîches et ', T('Veau'), ' d’eau, puis chauffe avec une résistance électrique de puissance ', T('P'),
-        ' (supposée constante) pendant ', T('t'), '. La vapeur en tête de colonne est à ', T('T'), '. Dans l’essencier, il recueille ', T('mh'), ' d’huile essentielle, de masse volumique ', T('rho'),
-        ', en plus de ', T('Vh'), ' d’hydrolat (l’eau aromatique). '];
+      const debut = ['Un producteur extrait l’huile essentielle de lavande par hydrodistillation : ', T('mp'), ' de fleurs fraîches et ', T('Veau'), ' d’eau dans l’alambic, chauffés ', T('t'), ' par une résistance de ', T('P'),
+        '. Vapeur en tête : ', T('T'), '. Recueilli : ', T('mh'), ' d’huile essentielle (', T('rho'), ') et ', T('Vh'), ' d’hydrolat. '];
       const rEau = 'Le volume d’eau chargé n’entre pas dans le calcul demandé : la masse d’huile recueillie est donnée directement, il n’y a pas à la déduire de l’eau chargée.';
       const rT = 'La température de la vapeur explique le procédé (le mélange eau–huile bout sous 100 °C), mais n’entre pas dans le calcul demandé.';
       const rHyd = 'L’hydrolat est la phase aqueuse du distillat : il ne donne pas la quantité d’huile essentielle, qui est comptée à part.';
       const rMp = 'La masse de fleurs sert à comparer l’huile obtenue à la matière végétale, pas à calculer un volume ni une énergie.';
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rendement massique d’extraction, c’est-à-dire la masse d’huile essentielle recueillie par rapport à la masse de fleurs fraîches ?'], utiles: ['mp', 'mh'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rendement massique d’extraction de l’huile ?'], utiles: ['mp', 'mh'],
         raisons: { Veau: rEau, P: 'La puissance de chauffe détermine l’énergie dépensée, pas la quantité d’huile extraite.', t: 'La durée de distillation n’apparaît pas dans un rapport de masses.', T: rT, rho: 'La masse volumique servirait à passer d’une masse à un volume : ici on compare deux masses.', Vh: rHyd },
         cherche: { bonne: 'Le rendement massique : masse d’huile / masse de fleurs fraîches (en %)', faux: ['La teneur en huile de l’hydrolat : masse d’huile / volume d’hydrolat (en g·L⁻¹)', 'La masse d’huile obtenue par litre d’eau chargée (en g·L⁻¹)', 'Le volume d’huile essentielle recueillie (en mL)'] },
         manque: null,
         solution: { txt: 'η = frac(m_huile|m_fleurs) × 100', val: p.mh / (p.mp * 1000) * 100, u: '%' } };
-      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quel volume occupe l’huile essentielle recueillie dans l’essencier ?'], utiles: ['mh', 'rho'],
+      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quel volume occupe l’huile essentielle recueillie ?'], utiles: ['mh', 'rho'],
         raisons: { mp: rMp, Veau: rEau, P: 'La puissance de chauffe n’a aucun lien avec le volume d’huile recueillie.', t: 'La durée de distillation n’intervient pas dans le calcul d’un volume à partir d’une masse.', T: rT, Vh: rHyd },
         cherche: { bonne: 'Le volume d’huile essentielle recueillie (en mL)', faux: ['La masse d’huile essentielle recueillie (en g)', 'Le volume total du distillat, huile et hydrolat (en L)', 'La masse volumique de l’hydrolat (en g·mL⁻¹)'] },
         manque: null,
         solution: { txt: 'V = frac(m_huile|ρ)', val: p.mh / p.rho, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quelle énergie électrique a été dépensée, en moyenne, pour obtenir un gramme d’huile essentielle ?'], utiles: ['P', 't', 'mh'],
-        derivees: [{ id: 'E', nom: 'Énergie électrique dépensée E', expr: 'E = P × Δt', val: p.P * p.t, u: 'kWh' }],
+      return { tokens, texte: [...debut, 'Quelle énergie électrique a été dépensée par gramme d’huile ?'], utiles: ['P', 't', 'mh'],
+        derivees: ['Énergie électrique dépensée : E = P × Δt'],
         raisons: { mp: rMp, Veau: rEau, T: rT, rho: 'La masse volumique de l’huile ne sert pas à calculer une énergie.', Vh: rHyd },
         cherche: { bonne: 'L’énergie électrique dépensée par gramme d’huile essentielle (en Wh·g⁻¹)', faux: ['L’énergie électrique totale dépensée (en kWh)', 'L’énergie électrique dépensée par kilogramme de fleurs (en kWh·kg⁻¹)', 'La puissance moyenne de chauffe par gramme d’huile (en W·g⁻¹)'] },
         manque: null,
@@ -3647,26 +3641,26 @@ export const ENONCES = [
         Pv: tok(`${nb(p.Pv, 1)} bar`, 'Pression de la vapeur de chauffe', p.Pv, 'bar'),
         th: tok(`${p.th} °C`, 'Température d’ébullition du jus dans l’évaporateur', p.th, '°C'),
       };
-      const debut = ['Dans une sucrerie, un évaporateur fonctionne en continu et en régime permanent. Il reçoit un jus sucré (solution aqueuse de saccharose) au débit massique de ', T('q1'), ', qui contient ', T('w1'),
-        ' de saccharose en masse. Il en sort un sirop concentré à ', T('w2'), ' de saccharose en masse, et de la vapeur d’eau pure.\n\nL’évaporateur a une surface d’échange de ', T('S'), ' ; il est chauffé par de la vapeur sous ', T('Pv'),
-        ' et le jus y bout à ', T('th'), '. Le saccharose n’est pas entraîné avec la vapeur et ne cristallise pas. '];
+      const debut = ['Un évaporateur de sucrerie fonctionne en régime permanent. Il reçoit ', T('q1'), ' de jus à ', T('w1'),
+        ' de saccharose (en masse) et fournit un sirop à ', T('w2'), ' et de la vapeur d’eau pure. Surface : ', T('S'), ' ; vapeur de chauffe : ', T('Pv'),
+        '. Le saccharose ne s’évapore ni ne cristallise. '];
       const qs = p.q1 * p.w1 / 100, q2 = qs / (p.w2 / 100), qe = p.q1 - q2;
       const rTher = 'Les caractéristiques thermiques de l’évaporateur (surface, pression de chauffe, température) fixent la puissance et la vitesse d’évaporation, pas le bilan de matière.';
       const rW2 = 'La teneur du sirop de sortie sert à calculer ce qui sort, pas la quantité de saccharose qui entre.';
-      const rThermique = { S: rTher, Pv: rTher, th: rTher };
-      const dQs = { id: 'qs', nom: 'Débit massique de saccharose (le même à l’entrée et à la sortie)', expr: 'q_saccharose = frac(q₁ × w₁|100)', val: qs, u: 't·h⁻¹' };
-      const dQ2 = { id: 'q2', nom: 'Débit massique de sirop de sortie', expr: 'q₂ = frac(q_saccharose|w₂ / 100)', val: q2, u: 't·h⁻¹' };
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le débit massique de saccharose qui entre dans l’évaporateur ?'], utiles: ['q1', 'w1'],
+      const rThermique = { S: rTher, Pv: rTher };
+      const dQs = 'Débit massique de saccharose (le même à l’entrée et à la sortie) : q_saccharose = frac(q₁ × w₁|100)';
+      const dQ2 = 'Débit massique de sirop de sortie : q₂ = frac(q_saccharose × 100|w₂)';
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le débit de saccharose entrant ?'], utiles: ['q1', 'w1'],
         raisons: { w2: rW2, ...rThermique },
         cherche: { bonne: 'Le débit massique de saccharose dans le jus d’entrée (en t·h⁻¹)', faux: ['Le débit massique d’eau dans le jus d’entrée (en t·h⁻¹)', 'Le débit massique de sirop à la sortie (en t·h⁻¹)', 'Le débit massique d’eau évaporée (en t·h⁻¹)'] },
         manque: null, solution: { txt: 'q_saccharose = frac(q₁ × w₁|100)', val: qs, u: 't·h⁻¹' } };
-      if (q === 1) return { tokens, derivees: [dQs, dQ2], texte: [...debut, 'Quel est le débit massique d’eau évaporée ?'], utiles: ['q1', 'w1', 'w2'],
+      if (q === 1) return { tokens, derivees: [dQs, dQ2], texte: [...debut, 'Quel est le débit d’eau évaporée ?'], utiles: ['q1', 'w1', 'w2'],
         raisons: rThermique,
         cherche: { bonne: 'Le débit massique d’eau évaporée (en t·h⁻¹)', faux: ['Le débit massique de sirop à la sortie (en t·h⁻¹)', 'Le débit massique de saccharose dans le jus (en t·h⁻¹)', 'Le débit massique d’eau contenue dans le jus d’entrée (en t·h⁻¹)'] },
         manque: null, solution: { txt: 'q_évaporée = q₁ − q₂, avec q₂ = frac(q₁ × w₁|w₂)', val: qe, u: 't·h⁻¹' } };
       tokens.dur = tok(`${p.dur} heures`, 'Durée de fonctionnement de la campagne', p.dur, 'h');
-      return { tokens, derivees: [dQs, dQ2, { id: 'qe', nom: 'Débit massique d’eau évaporée', expr: 'q_évaporée = q₁ − q₂', val: qe, u: 't·h⁻¹' }],
-        texte: [...debut, 'L’évaporateur fonctionne sans interruption pendant ', T('dur'), '. Quelle masse d’eau a-t-il évaporée pendant cette durée ?'], utiles: ['q1', 'w1', 'w2', 'dur'],
+      return { tokens, derivees: [dQs, dQ2, 'Débit massique d’eau évaporée : q_évaporée = q₁ − q₂'],
+        texte: [...debut, 'Il fonctionne ', T('dur'), ' sans interruption. Quelle masse d’eau évapore-t-il ?'], utiles: ['q1', 'w1', 'w2', 'dur'],
         raisons: rThermique,
         cherche: { bonne: 'La masse d’eau évaporée pendant la durée de fonctionnement (en t)', faux: ['Le débit massique d’eau évaporée (en t·h⁻¹)', 'La masse de sirop produite pendant la durée de fonctionnement (en t)', 'La masse de jus traitée pendant la durée de fonctionnement (en t)'] },
         manque: null, solution: { txt: 'm_évaporée = (q₁ − frac(q₁ × w₁|w₂)) × durée', val: qe * p.dur, u: 't' } };
@@ -6064,3 +6058,5 @@ Object.assign(SYMBOLES, {
 ['RMN du proton : attribuer et identifier', 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Chiralité et carbone asymétrique', 'Configuration absolue R/S', 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Synthèse organique', 'Optimiser une synthèse', 'Mécanismes réactionnels', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Mesure et incertitudes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Distillation', 'Évaporation et cristallisation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

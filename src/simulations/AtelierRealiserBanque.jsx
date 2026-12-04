@@ -8205,7 +8205,7 @@ function genCristRefroidissement() {
     pieges: [[cr / mSel, 'Vous avez donné le rapport : le rendement est demandé en %, multipliez par 100.'], [diss / mSel * 100, 'C’est la part restée dissoute dans l’eau-mère, pas celle récupérée.']],
     expl: <>η = <Frac haut={<>{nb(cr, 3)}</>} bas={<>{mSel} × 100</>} /> = <b>{avecU(eta, '%', 2)}</b>. Il reste du sel dans l’eau-mère : on ne récupère jamais tout.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'Cristallisation par refroidissement de KNO₃ : sel dissous, masse de cristaux et rendement.', questions: [q1, q2, q3],
+  return { intro: 'Un technicien purifie du nitrate de potassium KNO₃. Il le dissout dans de l’eau chaude, puis refroidit la solution pour le faire cristalliser. Il veut savoir quelle masse de sel reste dissoute dans l’eau-mère, quelle masse de cristaux il récupère et avec quel rendement.', figure: <Visuel schema={{ type: 'refroidissement', avant: `solution à ${T1} °C`, apres: `solution à ${T2} °C` }} />, questions: [q1, q2, q3],
     retenir: ['Solubilité : masse maximale de sel dissoute pour 100 g d’eau à une température donnée.', 'm(cristaux) = m(introduit) − m(dissous), avec m(dissous) = solubilité × frac(m(eau)|100).', 'η = frac(m(cristaux)|m(introduit)) × 100 : jamais 100 %, le sel dissous reste dans l’eau-mère.'] };
 }
 function genCristEvaporation() {
@@ -8229,7 +8229,7 @@ function genCristEvaporation() {
     pieges: [[diss, 'C’est la masse restée dissoute dans l’eau restante. Les cristaux sont le reste : masse de sel moins masse dissoute.'], [mSel, 'C’est toute la masse de sel : une partie reste dissoute dans l’eau restante.']],
     expl: <>m(dissous) = <Frac haut={<>{nb(s, 3)} × {mF}</>} bas={<>100</>} /> = {nb(diss, 3)} g ; m(cristaux) = {mSel} − {nb(diss, 3)} = <b>{avecU(cr, 'g', 3)}</b>.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) / Math.abs(q.vrai) > 1e-3); });
-  return { intro: 'Cristallisation par évaporation de KNO₃ à température constante : eau à saturation, eau évaporée, masse de cristaux.', questions: [q1, q2, q3],
+  return { intro: 'Pour obtenir du nitrate de potassium KNO₃ cristallisé sans refroidir, un technicien évapore l’eau d’une solution maintenue à température constante, sous pression réduite. Il veut savoir à partir de quelle masse d’eau restante les premiers cristaux apparaissent, puis quelle masse de cristaux il obtient en continuant d’évaporer.', questions: [q1, q2, q3],
     retenir: ['Évaporer : le sel ne part pas, seule l’eau diminue, la solution se concentre.', 'À saturation : m(eau) = frac(m(sel) × 100|solubilité).', 'Au-delà : m(cristaux) = m(sel) − solubilité × frac(m(eau restante)|100).'] };
 }
 

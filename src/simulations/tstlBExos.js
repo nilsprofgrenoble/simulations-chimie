@@ -193,26 +193,26 @@ export const TSTLB_ANA = [
       F('15 %', 'La fraction ne s’additionne pas : on ne peut pas ajouter 5 % à 10 %. Il faut diviser la masse de sucre (inchangée, 10 kg) par la nouvelle masse totale (50 kg).'),
       F('10 %', 'La fraction massique ne changerait pas si l’on retirait du jus entier ; ici on retire seulement de l’eau, donc le sucre se concentre.'),
       F('5 %', 'Ce serait le résultat d’une dilution (masse totale doublée), pas d’une évaporation.'),
-    ] },
-
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le sucre ne s’évapore pas : sa masse reste de 10 kg alors que la masse de jus est divisée par 2', 'La fraction massique est la masse de sucre rapportée à la masse totale : 10 kg pour 50 kg, soit 20 %.'),
+      F('on retire la moitié de la masse, donc la teneur en sucre augmente de la moitié de 10 %, soit 15 %', 'Une fraction massique n’est pas une grandeur qu’on additionne : c’est le rapport 10 kg de sucre pour 50 kg de jus.'),
+      F('seule de l’eau part, donc la teneur en sucre ne change pas', 'La masse de sucre est inchangée, mais la masse totale diminue : le sucre représente une plus grande part du jus.'),
+    ] } },
   // ── Distillation ──
-  { id: 'dist-prev-diag-courbes', domaine: 'Distillation', titre: 'Lire un diagramme binaire isobare : courbes et zones',
-    ...presenter({ contexte: 'Le diagramme isobare ci-dessous décrit l’équilibre liquide–vapeur d’un mélange de deux liquides miscibles. L’axe horizontal donne la fraction molaire du constituant le plus volatil. Les deux courbes sont numérotées (1) et (2) ; les trois zones sont notées X, Y et Z.', schema: { type: 'diagBinaire' } }),
-    q: 'Quelle affirmation est correcte ?', options: [
-      V('(1) est la courbe d’ébullition ; en zone Y, liquide et vapeur coexistent', 'À basse température (zone X), le mélange est entièrement liquide ; en chauffant, la première bulle apparaît sur la courbe d’ébullition, ici la courbe (1). Entre les deux courbes (zone Y), liquide et vapeur coexistent ; au-dessus de la courbe de rosée (2), tout est vapeur (zone Z).'),
-      F('(1) est la courbe de rosée ; la zone X est entièrement gazeuse', 'Une température basse correspond à un liquide : la zone X (en bas) est entièrement liquide, et la courbe qui la limite est la courbe d’ébullition.'),
-      F('(2) est la courbe d’ébullition ; la zone Z est entièrement liquide', 'À haute température, le mélange est gazeux : la zone Z (en haut) est entièrement vapeur, et la courbe (2) qui la limite est la courbe de rosée.'),
-      F('les deux sont des courbes d’ébullition ; la zone Y est entièrement liquide ici', 'Il y a une courbe d’ébullition (première bulle) et une courbe de rosée (première goutte) ; entre elles le mélange est diphasé, pas entièrement liquide.'),
-    ] },
   { id: 'dist-prev-diag-premiere-bulle', domaine: 'Distillation', titre: 'Composition de la première bulle de vapeur',
-    ...presenter({ contexte: 'Même type de diagramme isobare. On chauffe lentement, à pression constante, un liquide de composition x₀ (verticale en pointillés), en partant du point P. Les points P, Q, R et S sont repérés sur le diagramme.', schema: { type: 'diagBinaire', x0: 0.3, points: true, apres: { ligne: true } } }),
+    ...presenter({ contexte: 'Le diagramme isobare ci-dessous décrit l’équilibre liquide–vapeur de deux liquides miscibles (axe horizontal : fraction molaire du constituant le plus volatil). On chauffe lentement, à pression constante, un liquide de composition x₀ (verticale en pointillés), en partant du point P ; P, Q, R et S sont repérés sur le diagramme.', schema: { type: 'diagBinaire', x0: 0.3, points: true, apres: { ligne: true } } }),
     q: 'Quel point représente la composition de la première bulle de vapeur, au moment où le liquide commence à bouillir ?', options: [
       V('le point R', 'Le liquide commence à bouillir en Q, sur la courbe d’ébullition. La vapeur en équilibre se lit à la même température sur la courbe de rosée : c’est R, plus riche que le liquide en constituant volatil.'),
       F('le point Q', 'Q est le liquide qui commence à bouillir, pas la vapeur : la composition de la vapeur se lit sur la courbe de rosée.'),
       F('le point S', 'S est sur la courbe de rosée à la composition x₀ : c’est le point où la dernière goutte de liquide disparaît, à une température plus élevée que celle du début d’ébullition.'),
       F('le point P', 'P est le liquide avant chauffage, à une température inférieure à l’ébullition : il n’y a pas encore de vapeur.'),
-    ] },
-
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à la température de début d’ébullition, la vapeur en équilibre est plus riche en constituant volatil que le liquide : sa composition se lit sur la courbe de rosée', 'À une même température, la vapeur se lit sur la courbe de rosée (R), du côté du constituant volatil par rapport au liquide (Q).'),
+      F('la première bulle a la même composition que le liquide dont elle sort', 'Si c’était le cas, la distillation ne séparerait rien : la vapeur est enrichie en constituant volatil.'),
+      F('la composition de la vapeur se lit sur la même courbe que celle du liquide', 'Il y a deux courbes : la courbe d’ébullition pour le liquide, la courbe de rosée pour la vapeur.'),
+    ] } },
   // ── Des ondes pour observer : résolution ──
   { id: 'obs-prev-resolution-lambda', schema: { type: 'microscope', lumiere: 'lumière bleue ou rouge' }, domaine: 'Microscope', titre: 'Résolution d’un microscope et couleur de la lumière',
     enonce: 'Le plus petit détail séparé par un microscope optique, limité par la diffraction, vaut d = 0,61 · frac(λ|ON), où ON est l’ouverture numérique de l’objectif. On observe le même échantillon avec le même objectif, d’abord en lumière rouge (λ = 650 nm), puis en lumière bleue (λ = 450 nm).',
@@ -397,7 +397,12 @@ export const TSTLB_VAL = [
   // ── Évaporation et cristallisation ──
   P({ id: 'crist-val-evaporation-debit', domaine: 'Évaporation et cristallisation', niveau: 2, titre: 'Débit d’eau évaporée dans un évaporateur', plausible: false,
     ...presenter({ contexte: 'Un évaporateur concentre un jus sucré en continu, sans cristallisation.', liste: [['Jus entrant', '1 000 kg·h⁻¹, à 12 % de sucre en masse'], ['Concentré sortant', '60 % de sucre en masse']], suite: 'Un élève calcule le débit d’eau évaporée et trouve 200 kg·h⁻¹.' }),
-    reperes: [['Le sucre ne s’évapore pas', 'son débit massique est le même à l’entrée et dans le concentré'], ['Bilan sur la masse totale', 'entrée = concentré + vapeur d’eau']],
+    reperes: [['Hypothèses', 'régime permanent, sans cristallisation ; le sucre n’est pas entraîné dans la vapeur']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour le débit d’eau évaporée, sachant que 1 000 kg·h⁻¹ de jus entrent ?', conclusion: 'Le résultat annoncé (200 kg·h⁻¹) est 4 fois plus petit que l’ordre de grandeur attendu (800 kg·h⁻¹) : il n’est pas plausible.', options: [
+      V('environ 800 kg·h⁻¹ : le sirop, 5 fois plus concentré, a une masse environ 5 fois plus petite', 'Le sucre se conserve : sirop à 60 % au lieu de 12 %, soit 5 fois plus concentré, donc 5 fois moins de masse (200 kg·h⁻¹) ; il part 800 kg·h⁻¹ de vapeur d’eau.'),
+      F('environ 200 kg·h⁻¹, ce qui reste à la sortie', 'C’est le débit de sirop, pas celui de l’eau évaporée.'),
+      F('environ 480 kg·h⁻¹, proportionnel à l’écart entre les teneurs (60 % − 12 %)', 'Les teneurs ne se soustraient pas : c’est le sucre, dont la masse se conserve, qui fixe le rapport des masses.'),
+    ] },
     ver: 'Sucre : 0,12 × 1 000 = 120 kg·h⁻¹. Concentré : frac(120|0,60) = 200 kg·h⁻¹. Eau évaporée : 1 000 − 200 = 800 kg·h⁻¹. Le résultat de l’élève (200) est le débit de concentré, pas celui de l’eau évaporée.',
     q2: 'Quelle erreur explique ce résultat ?',
     options: [
@@ -409,7 +414,12 @@ export const TSTLB_VAL = [
   // ── Distillation ──
   P({ id: 'dist-val-fractions', domaine: 'Distillation', niveau: 2, titre: 'Fraction molaire ou fraction massique ?', plausible: false,
     ...presenter({ contexte: 'On prépare un mélange eau–éthanol de 50 g d’éthanol et 50 g d’eau (50 % d’éthanol en masse). Le diagramme binaire disponible est tracé en fraction molaire.', suite: 'Un élève lit le diagramme à x = 0,50 pour déterminer la température d’ébullition de ce mélange.' }),
-    reperes: [['Masses molaires', 'éthanol 46 g·mol⁻¹ ; eau 18 g·mol⁻¹'], ['Fraction molaire', 'x = frac(n_éthanol|n_éthanol + n_eau), avec n = frac(m|M)']],
+    reperes: [['Masses molaires', 'éthanol 46 g·mol⁻¹ ; eau 18 g·mol⁻¹']],
+    estimation: { q: 'La fraction molaire de l’éthanol dans ce mélange à 50 % en masse est-elle plus petite, égale ou plus grande que 0,50 ?', conclusion: 'Une fraction molaire de 0,50 n’est pas plausible : on attend une valeur nettement plus petite.', options: [
+      V('plus petite que 0,50 : à masse égale, l’éthanol (46 g·mol⁻¹) représente moins de moles que l’eau (18 g·mol⁻¹)', 'n = frac(m|M) : 50 g d’éthanol font environ 1,1 mol contre 2,8 mol pour 50 g d’eau. L’éthanol est minoritaire en quantité de matière.'),
+      F('égale à 0,50 : mêmes masses, donc mêmes quantités de matière', 'Même masse ne veut pas dire même quantité de matière : les masses molaires sont très différentes (46 et 18 g·mol⁻¹).'),
+      F('plus grande que 0,50 : l’éthanol est le constituant le plus volatil', 'La volatilité ne joue aucun rôle dans le calcul d’une composition : seule compte la quantité de matière de chaque constituant.'),
+    ] },
     ver: '50 g d’éthanol font 1,09 mol et 50 g d’eau font 2,78 mol : x = frac(1,09|3,87) ≈ 0,28. L’élève a pris la fraction massique (0,50) pour la fraction molaire. L’eau, plus légère par mole, est bien plus nombreuse en quantité de matière.',
     q2: 'Quelle erreur explique ce choix de x = 0,50 ?',
     options: [
