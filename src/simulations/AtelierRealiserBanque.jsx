@@ -7297,7 +7297,7 @@ function genCelluleTG() {
     pieges: [[E5 * S5, 'C’est la puissance reçue : la puissance électrique est la part η de cette puissance.'], [100 * eta5 * E5 * S5, 'η doit être utilisé en décimal (21 % = 0,21), pas en pourcentage.']],
     expl: <>P<sub>reçue</sub> = {E5} × {f(S5, 3)} = {f(E5 * S5, 2)} W ; P<sub>él</sub> = η × P<sub>reçue</sub> = {f(eta5, 2)} × {f(E5 * S5, 2)} = <b>{f(P5, 1)}{NB}W</b>.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Cellule photovoltaïque : énergie d’un photon E_ph = frac(h × c|λ) (λ en m ; 1 eV = 1,60×10⁻¹⁹ J), absorption si E_ph est au moins égale à l’énergie seuil, puissance reçue P_reçue = E × S, puissance électrique P_él = U × I, rendement η = frac(P_él|P_reçue).', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Un fabricant caractérise une cellule photovoltaïque en silicium. On calcule l’énergie d’un photon, la plus grande longueur d’onde que la cellule peut absorber (E_ph = frac(h × c|λ), absorption si E_ph atteint l’énergie seuil), puis, à partir de l’éclairement, la puissance reçue P_reçue = E × S, la puissance électrique P_él = U × I et le rendement η = frac(P_él|P_reçue). On donne h, c et 1 eV.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Énergie d’un photon : E_ph = frac(h × c|λ), avec λ en mètres ; 1 eV = 1,60×10⁻¹⁹ J.', 'Un photon n’est absorbé que si E_ph est au moins égale à l’énergie seuil ; d’où une longueur d’onde maximale λ_max = frac(h × c|E_seuil).', 'Puissance reçue : P_reçue = E × S ; puissance électrique : P_él = U × I = η × P_reçue.', 'Rendement : η = frac(P_él|P_reçue) (sans unité, ×100 pour des %) ; les pertes valent P_reçue − P_él.'] };
 }
 
@@ -7342,7 +7342,7 @@ function genPhotoTG() {
     pieges: [[E5, 'Il reste à retrancher le travail d’extraction : E_c,max = h ν − W.'], [E5 * EE, 'Vous avez gardé l’énergie du photon en joules : convertissez en eV puis retranchez W.'], [E5 + m5[1], 'W se retranche, il ne s’ajoute pas : E_c,max = h ν − W.']],
     expl: <>E = {avecIndices(`frac(6,63×10⁻³⁴ × 3,00×10⁸|${l5}×10⁻⁹)`)} = {f(E5, 2)} eV ; E<sub>c,max</sub> = {f(E5, 2)} − {f(m5[1], 1)} = <b>{f(Ec5, 2)}{NB}eV</b>. Gardez un chiffre de plus dans le calcul intermédiaire.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Effet photoélectrique : énergie d’un photon E = h ν = h frac(c|λ) ; bilan d’énergie h ν = W + E_c,max ; fréquence seuil ν₀ = frac(W|h). Énergies en eV (1 eV = 1,60×10⁻¹⁹ J).', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'On éclaire une plaque métallique avec une lumière monochromatique. On calcule l’énergie d’un photon E = h ν = h frac(c|λ), le bilan d’énergie h ν = W + E_c,max qui donne l’énergie cinétique maximale des électrons éjectés, et la fréquence seuil ν₀ = frac(W|h). Énergies en eV (1 eV = 1,60×10⁻¹⁹ J).', questions: [q1, q2, q3, q4, q5],
     retenir: ['Énergie d’un photon : E = h ν = h frac(c|λ) (λ en mètres) ; 1 eV = 1,60×10⁻¹⁹ J ; E en eV ≈ frac(1 240|λ) en nm.', 'Bilan d’énergie : h ν = W + E_c,max, donc E_c,max = h ν − W ; pas d’électron si h ν est inférieure à W.', 'Fréquence seuil : ν₀ = W divisé par h (W en joules).', 'L’intensité de la lumière change le nombre d’électrons éjectés par seconde, pas leur énergie maximale.'] };
 }
 
@@ -7480,7 +7480,7 @@ function genYoungTG() {
     pieges: piegesX,
     expl: br ? <>i = {avecIndices('frac(λ × D|a)')} = {nb(g5.i, 3)}{NB}mm ; x<sub>{k5}</sub> = {k5} × i = <b>{nb(x5, 3)}{NB}mm</b>.</> : <>i = {avecIndices('frac(λ × D|a)')} = {nb(g5.i, 3)}{NB}mm ; x = ({k5} + ½) × i = <b>{nb(x5, 3)}{NB}mm</b>.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Trous d’Young : différence de chemin, interfrange, distance entre les trous, longueur d’onde et position des franges. Les valeurs de λ, a et D sont des valeurs usuelles de laboratoire ; le modèle suppose des trous ponctuels, une onde monochromatique, D très grande devant a et x très petit devant D.',
+  return { intro: 'Au laboratoire, un laser éclaire deux trous très fins percés dans un écran opaque ; on observe des franges sur un écran placé loin derrière. On calcule la différence de chemin en un point, l’interfrange, la distance entre les trous et la position des franges. Les valeurs de λ, a et D sont des valeurs usuelles de laboratoire ; le modèle suppose des trous ponctuels, une onde monochromatique, D très grande devant a et x très petit devant D.',
     questions: [q1, q2, q3, q4, q5],
     retenir: ['Différence de chemin (D ≫ a et x ≪ D) : δ = frac(a × x|D) ; frange brillante si δ = kλ, sombre si δ = (k + ½)λ.', 'Interfrange : i = frac(λ × D|a), la même pour toutes les franges ; x_k = k × i (brillantes), (k + ½) × i (sombres).', 'Mesure : i = frac(d|N) avec N interfranges entre deux franges brillantes ; puis λ = frac(i × a|D) ou a = frac(λ × D|i).', 'Unités : convertir nm, mm et µm en mètres avant de calculer, puis exprimer le résultat dans l’unité demandée.'] };
 }
@@ -7644,7 +7644,7 @@ function genLunetteTG() {
     pieges: [[t4 / G4, 'Vous avez divisé θ par G : la lunette agrandit l’angle, θ′ = G × θ.'], [t4 + G4, 'Vous avez additionné : θ′ = G × θ.'], [tp4 * Math.PI / 180, 'Valeur de θ′ en radian : la question demande des degrés.'], [t4, 'C’est l’angle à l’œil nu θ : le faisceau émergent est incliné de θ′ = G × θ.']],
     expl: <>G = <Frac haut={d(f14, 0)} bas={d(f24, 0)}/> = {dG(G4)} ; θ′ = G × θ = {dG(G4)} × {d(t4, 2)}° = <b>{d(tp4, 1)}°</b>.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Lunette afocale : grossissement, distance entre les lentilles, choix de l’oculaire et angle du faisceau émergent.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un amateur règle sa lunette astronomique sur une étoile. À partir des distances focales de l’objectif et de l’oculaire, il calcule le grossissement, la distance à laisser entre les lentilles, l’oculaire à choisir pour obtenir un grossissement voulu et l’angle du faisceau qui sort de la lunette.', questions: [q1, q2, q3, q4],
     retenir: ['Lunette afocale : F′obj et Foc confondus, O₁O₂ = f′_obj + f′_oc, faisceau émergent parallèle.', <>Petits angles : θ ≈ <Frac haut="A₁B₁" bas={FO}/> et θ′ ≈ <Frac haut="A₁B₁" bas={FC}/>, donc G = <Frac haut="θ′" bas="θ"/> = <Frac haut={FO} bas={FC}/> (sans unité, supérieur à 1).</>, 'Fiche « D/f′ » : diamètre puis distance focale de l’objectif ; le diamètre n’intervient pas dans G.'] };
 }
 
@@ -7945,7 +7945,7 @@ function genDiffractionTG() {
     pieges: [[(f4 / 340) / a4, 'La longueur d’onde est λ = frac(v|f), pas frac(f|v).'], [lam4, 'Vous avez donné λ : il faut encore diviser par la largeur a de la porte pour obtenir θ.'], [th4 * 180 / Math.PI, 'θ ≈ frac(λ|a) est un angle en radians : ne le convertissez pas en degrés.'], [a4 / lam4, 'Division à l’envers : θ ≈ frac(λ|a), pas frac(a|λ).']],
     expl: <>λ = {frs(`frac(v|f) = frac(340|${f4})`)} = {nb(lam4, 3)}{NB}m ; θ ≈ {frs(`frac(λ|a) = frac(${nb(lam4, 3)}|${d(a4, 2)})`)} = <b>{nb(th4, 3)}{NB}rad</b>.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Diffraction d’une onde : angle caractéristique θ ≈ frac(λ|a) (en radians), largeur de la tache centrale d’une fente éclairée par un laser, et diffraction du son par une porte.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un laser éclaire une fente fine et on observe la tache de diffraction sur un écran : on calcule l’angle caractéristique θ ≈ frac(λ|a) (en radians) et la largeur de la tache centrale, puis on étudie la diffraction du son par une porte.', questions: [q1, q2, q3, q4],
     retenir: ['Angle caractéristique : θ ≈ frac(λ|a), en radians, avec λ et a dans la même unité et λ ≪ a ; sinon sin θ = frac(λ|a).', 'Fente éclairée par un laser : la tache centrale a pour largeur L = frac(2 λ D|a) ; on en déduit a = frac(2 λ D|L) ou λ.', 'Conversions : 1 nm = 10⁻⁹ m ; 1 µm = 10⁻⁶ m ; 1 mm = 10⁻³ m. Pour le son, λ = frac(v|f) avec v = 340 m/s.', 'Plus a est petite devant λ, plus la diffraction est marquée : on entend derrière une porte, on ne voit pas.'] };
 }
 
@@ -7982,7 +7982,7 @@ function genInterfTG() {
     pieges: [[n4 * lam4, 'Vous avez pris un nombre entier de longueurs d’onde : c’est la condition constructive (son fort).'], [lam4 / 2, 'Vous avez pris le premier silence quel que soit le rang demandé : δ = (k + ½)λ avec k = n − 1.'], [(n4 + 0.5) * lam4, 'Vous avez pris k = n : le premier point de silence correspond à k = 0, donc δ = (n − ½)λ pour le n-ième.'], [lam4, 'Vous avez oublié le demi : le silence correspond à un nombre demi-entier de longueurs d’onde.']],
     expl: <>λ = {avecIndices(`frac(v|f)`)} = {avecIndices(`frac(340|${f4})`)} = {d(lam4, 3)} m ; k = {n4 - 1}, donc δ = ({n4 - 1} + ½) × λ = {d(n4 - 0.5, 1)} × {d(lam4, 3)} = <b>{d(d4, 3)}{NB}m</b> (bien inférieure à a = {d(a4, 1)} m).</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Interférences de deux ondes synchrones et en phase : retard, déphasage, nombre de lignes constructives et points de silence.', questions: [q1, q2, q3, q4],
+  return { intro: 'Deux sources synchrones et en phase (haut-parleurs ou vibreurs d’une cuve à ondes) envoient des ondes qui se superposent : on calcule le retard et le déphasage en un point, puis on compte les lignes constructives et les points de silence.', questions: [q1, q2, q3, q4],
     retenir: ['Différence de chemin δ = |r₂ − r₁| ; retard τ = frac(δ|v) ; déphasage Δφ = 2π × frac(δ|λ).', 'Constructive : Δφ = 2kπ, donc δ = kλ. Destructive : Δφ = (2k + 1)π, donc δ = (k + ½)λ (k entier).', 'Les lignes vérifient |δ| < s : on compte les valeurs de k possibles (k = 0 : ligne centrale).', 'Pour le son : λ = frac(v|f) ; le n-ième point de silence est à δ = (n − ½)λ.'] };
 }
 
@@ -8030,7 +8030,7 @@ function genIntensiteSonoreTG() {
     pieges: [[P5 / (4 * Math.PI * I5), 'Vous avez oublié la racine carrée : le calcul donne d², la distance est d = sqrt(d²).'], [Math.pow(10, (ISN.niveauSource(P5, 1) - Ls5) / 10), 'Le niveau varie comme 20 × log d (et non 10 × log d) quand on s’éloigne d’une source ponctuelle.'], [Math.sqrt(P5 / (2 * Math.PI * I5)), 'La surface de la sphère est 4π d², pas 2π d².'], [P5 / I5, 'Vous avez oublié le facteur 4π et la racine carrée : d² = frac(P|4π I).']],
     expl: <>I = I₀ × {pw(d1(Ls5 / 10, 1))} = {sc(I5, 2)} W·m⁻² ; d² = {avecIndices('frac(P|4π I)')} = {avecIndices(`frac(${sc(P5)}|4π × ${sc(I5, 2)})`)} = {d1(P5 / (4 * Math.PI * I5), 1)} m² ; d = {avecIndices(`sqrt(${d1(P5 / (4 * Math.PI * I5), 1)})`)} = <b>{nb(d5, 3)}{NB}m</b>.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Intensité sonore et niveau d’intensité sonore : I = frac(P|S), L = 10 × log(frac(I|I₀)) et sa réciproque, atténuation géométrique d’une source ponctuelle (champ libre) et atténuation par absorption d’une paroi. Les valeurs sont des ordres de grandeur ; l’atténuation d’une paroi est une donnée fictive.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Lors d’un concert en plein air, on mesure le niveau sonore avec un sonomètre : on passe de l’intensité sonore I = frac(P|S) au niveau L = 10 × log(frac(I|I₀)) et inversement, puis on calcule l’atténuation avec la distance (source ponctuelle, champ libre) et l’atténuation par une paroi. Les valeurs sont des ordres de grandeur ; l’atténuation d’une paroi est une donnée fictive.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Intensité sonore : I = frac(P|S) en W·m⁻² ; source ponctuelle isotrope à la distance d : I = frac(P|4π d²).', <>Niveau : {FLf} avec I₀ = 1,0×10⁻¹² W·m⁻² ; réciproque : {FIf}.</>, 'Intensité × 2 : + 3 dB ; intensité × 10 : + 10 dB ; distance × 2 : − 6 dB (champ libre).', 'En dB, les atténuations s’additionnent : atténuation géométrique + atténuation par absorption.'] };
 }
 

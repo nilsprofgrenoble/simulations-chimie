@@ -5799,14 +5799,19 @@ export const PREVOIR = [
       F('la zone sous 1500 cm⁻¹ ne dépend que des groupes caractéristiques', 'Cette zone dépend de la molécule entière : elle est propre à chaque espèce.'),
       F('deux liquides qui ont la même bande C=O sont la même espèce', 'La même bande C=O indique le même groupe, pas la même espèce : l’empreinte digitale peut différer.'),
     ] } },
-  { id: 'lun-ana-hors-axe', domaine: 'Lunette afocale : schéma, faisceau et grossissement', titre: 'Une étoile qui n’est pas sur l’axe',
+  { id: 'lun-ana-hors-axe', domaine: 'Lunette afocale : schéma, faisceau et grossissement', titre: 'Deux étoiles, deux inclinaisons',
     schema: { type: 'lunetteTG', montre: { ocu: true, noms: true }, apres: { montre: { ocu: true, noms: true, incl: true, plan: true, image: true, foyers: 1 } } },
-    enonce: 'Une étoile n’est pas sur l’axe optique de l’objectif d’une lunette : les rayons qui en viennent arrivent sur l’objectif en formant un faisceau parallèle, incliné d’un angle θ par rapport à l’axe.', q: 'Où l’objectif forme-t-il l’image de cette étoile ?', options: [
-      V('dans le plan focal image, hors de l’axe', 'Un faisceau de rayons parallèles, même incliné, converge dans le plan focal image de l’objectif : en un point B₁ hors de l’axe, à la distance f′ de l’objectif.'),
-      F('au foyer image F′, sur l’axe optique', 'F′ est l’image d’une étoile située sur l’axe (faisceau parallèle à l’axe) : pour un faisceau incliné, le point image est dans le même plan mais hors de l’axe.'),
-      F('au centre optique de l’objectif', 'Le centre optique est traversé par un rayon non dévié : ce n’est pas le point où les rayons se croisent.'),
-      F('très loin derrière l’objectif, à l’infini', 'L’étoile est à l’infini, mais l’objectif en donne une image réelle, à distance finie, dans son plan focal image.'),
-    ] },
+    enonce: 'Une étoile E₁ est vue par la lunette sous un petit angle θ par rapport à l’axe de l’objectif : son image se forme en B₁, à une hauteur h de l’axe, dans le plan focal image de l’objectif. Une seconde étoile E₂ est vue sous un angle deux fois plus grand, 2θ.', q: 'Où se forme l’image de E₂ ?', options: [
+      F('au même point B₁ : toutes les étoiles ont leur image au foyer image F′', 'Seule une étoile sur l’axe a son image en F′. Une étoile hors de l’axe envoie un faisceau incliné : son image est dans le même plan, mais à une hauteur qui dépend de l’inclinaison.'),
+      F('dans un plan deux fois plus éloigné de l’objectif', 'L’étoile est à l’infini : ses rayons convergent toujours dans le plan focal image, à la distance f′_obj de l’objectif, quelle que soit l’inclinaison du faisceau.'),
+      V('dans le même plan focal image, à une hauteur deux fois plus grande (2h)', 'Pour de petits angles, la hauteur de l’image dans le plan focal image vaut h = f′_obj × θ : elle double quand l’angle double.'),
+      F('dans le même plan focal image, à une hauteur deux fois plus petite', 'Plus le faisceau est incliné, plus son image s’écarte de l’axe : la hauteur augmente avec θ, elle ne diminue pas.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('seuls les rayons parallèles à l’axe sont focalisés, et ils le sont en F′', 'Un faisceau parallèle incliné est lui aussi focalisé, dans le même plan focal image, mais en un point hors de l’axe. F′ est seulement l’image d’un point situé sur l’axe.'),
+      V('des rayons parallèles entre eux convergent dans le plan focal image, en un point dont la hauteur dépend de l’inclinaison', 'Tout faisceau parallèle converge dans le plan focal image ; plus il est incliné, plus le point image s’écarte de l’axe.'),
+      F('l’image se forme là où se trouve l’étoile, donc plus loin quand l’angle est plus grand', 'L’étoile est à l’infini : l’objectif en forme une image réelle à la distance f′_obj, jamais « là où est l’étoile ».'),
+    ] } },
   { id: 'lun-ana-oculaire-court', domaine: 'Lunette afocale : schéma, faisceau et grossissement', titre: 'On change d’oculaire',
     schema: { type: 'lunetteTG', montre: { ocu: true, noms: true } },
     enonce: 'Un amateur observe avec une lunette afocale réglée. Il remplace l’oculaire par un autre, de distance focale plus courte (l’objectif reste le même), puis refait la mise au point pour retrouver une lunette afocale.', q: 'Que deviennent le grossissement G et la distance O₁O₂ entre l’objectif et l’oculaire ?', options: [
@@ -5814,22 +5819,37 @@ export const PREVOIR = [
       F('G augmente et O₁O₂ augmente aussi', 'O₁O₂ = f′_obj + f′_oc : avec un oculaire de focale plus courte, la distance entre les lentilles diminue.'),
       F('G diminue et O₁O₂ diminue légèrement', 'G est le rapport de f′_obj à f′_oc : un oculaire de focale plus courte augmente G, il ne le diminue pas.'),
       F('G et O₁O₂ ne changent pas', 'f′_oc intervient dans G et dans O₁O₂ : changer d’oculaire change les deux grandeurs.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('G augmente, mais O₁O₂ ne dépend que de l’objectif', 'O₁O₂ = f′_obj + f′_oc : la focale de l’oculaire intervient aussi, donc la distance diminue quand f′_oc diminue.'),
+      F('une focale plus courte correspond à une lentille moins convergente, donc G diminue', 'C’est l’inverse : une focale plus courte correspond à une lentille plus convergente, et G = frac(f′_obj|f′_oc) augmente.'),
+      V('G = frac(f′_obj|f′_oc) augmente quand f′_oc diminue, et O₁O₂ = f′_obj + f′_oc diminue de la même quantité que f′_oc', 'f′_oc est au dénominateur de G et dans la somme qui donne O₁O₂ : en le diminuant, G augmente et O₁O₂ diminue.'),
+    ] } },
   { id: 'lun-ana-emergent', domaine: 'Lunette afocale : schéma, faisceau et grossissement', titre: 'Le faisceau qui sort de la lunette',
     schema: { type: 'lunetteTG', montre: { ocu: true, noms: true }, apres: { montre: { ocu: true, noms: true, incl: true, angles: 2, ref: true } } },
-    enonce: 'Une lunette afocale est pointée vers une étoile hors de l’axe, que l’on voit à l’œil nu sous l’angle θ. Le faisceau qui sort de l’oculaire est formé de rayons parallèles.', q: 'Comment est ce faisceau émergent par rapport à l’axe optique ?', options: [
-      V('parallèle, incliné d’un angle θ′ > θ', 'Lunette afocale : le faisceau émergent est parallèle ; il est incliné de θ′ = G × θ avec G > 1, donc plus incliné que le faisceau incident.'),
-      F('parallèle, incliné du même angle θ', 'Une lunette grossit : l’angle sous lequel on voit l’étoile augmente, θ′ = G × θ avec G > 1.'),
-      F('parallèle, mais dirigé le long de l’axe optique', 'L’étoile est hors de l’axe : le faisceau émergent reste incliné sur l’axe, d’un angle θ′ = G × θ.'),
-      F('parallèle, avec un angle θ′ plus petit', 'θ′ = G × θ avec G, rapport de f′_obj à f′_oc, supérieur à 1 : l’angle augmente, il ne diminue pas.'),
-    ] },
+    enonce: 'Une lunette afocale de grossissement G = 20 est pointée vers une étoile hors de l’axe, vue à l’œil nu sous un petit angle θ. Le faisceau qui sort de l’oculaire est formé de rayons parallèles.', q: 'Par rapport à l’angle θ du faisceau incident, l’angle θ′ du faisceau émergent est-il plus grand, plus petit ou égal ?', options: [
+      F('égal à θ : la lunette ne fait que transmettre le faisceau', 'Une lunette qui grossit augmente l’angle sous lequel on voit l’étoile : θ′ = G × θ avec G > 1, donc θ′ est différent de θ.'),
+      F('nul : un faisceau de rayons parallèles est parallèle à l’axe optique', 'Des rayons parallèles entre eux ne sont pas forcément parallèles à l’axe : le faisceau émergent reste incliné sur l’axe, d’un angle θ′ = G × θ.'),
+      F('plus petit : θ′ est vingt fois plus petit que θ', 'C’est l’inverse : G = 20 est supérieur à 1, donc l’angle augmente et ne diminue pas.'),
+      V('plus grand : θ′ = 20 × θ', 'Le grossissement d’une lunette est le rapport G = frac(θ′|θ) : avec G = 20, le faisceau émergent est incliné vingt fois plus que le faisceau incident.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('l’oculaire ne fait que redresser les rayons : il ne modifie pas leur inclinaison', 'L’oculaire change l’inclinaison : c’est lui qui, avec l’objectif, produit le grossissement G = frac(θ′|θ).'),
+      F('des rayons parallèles ne peuvent être inclinés que si la lunette est mal réglée', 'Un faisceau parallèle incliné est tout à fait possible : une lunette afocale fait correspondre un faisceau parallèle incliné de θ à un faisceau parallèle incliné de θ′.'),
+      V('G = frac(θ′|θ) : une lunette qui grossit augmente l’angle sous lequel on voit l’étoile', 'Le grossissement d’une lunette afocale est défini par le rapport des angles : G > 1 signifie θ′ > θ.'),
+    ] } },
   { id: 'lun-ana-diametre', domaine: 'Lunette afocale : schéma, faisceau et grossissement', titre: 'Deux lunettes, deux diamètres',
-    enonce: 'Deux lunettes de la même marque portent les fiches « 70/700 » et « 102/700 » (diamètre de l’objectif en mm puis sa distance focale en mm). On les munit du même oculaire.', q: 'Comment se comparent leurs grossissements ?', options: [
+    enonce: 'Deux lunettes de la même marque portent les fiches « 70/700 » et « 102/700 » (diamètre de l’objectif en mm puis sa distance focale en mm). La seconde a un objectif plus grand en diamètre, mais la même distance focale. On les munit du même oculaire.', q: 'Comment se comparent leurs grossissements ?', options: [
       V('égaux : G dépend seulement des focales', 'G est le rapport de f′_obj à f′_oc : les deux objectifs ont la même distance focale (700 mm) et l’oculaire est le même, donc G est identique. Le diamètre change la lumière recueillie.'),
       F('celui de la 102/700 est plus grand', 'Le diamètre de l’objectif n’intervient pas dans G : il règle la quantité de lumière recueillie.'),
       F('celui de la 70/700 est plus grand', 'Le diamètre n’intervient pas dans G, ni dans un sens ni dans l’autre.'),
       F('on ne peut pas comparer sans les angles', 'G est le rapport de f′_obj à f′_oc : les distances focales suffisent, aucune mesure d’angle n’est nécessaire.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le diamètre plus grand recueille plus de lumière, donc agrandit davantage l’image', 'Recueillir plus de lumière rend l’image plus lumineuse, pas plus grande : G ne dépend pas du diamètre.'),
+      V('G = frac(f′_obj|f′_oc) : les deux lunettes ont la même f′_obj (700 mm) et le même oculaire', 'Le diamètre de l’objectif ne figure pas dans G : seules comptent les distances focales, ici identiques.'),
+      F('le grossissement dépend du diamètre : un diamètre plus petit donne un angle θ′ plus grand', 'Aucune relation de ce type : θ′ = G × θ et G est un rapport de distances focales.'),
+    ] } },
   { id: 'rc-ana-resistance', domaine: 'Circuit RC : charge et décharge d’un condensateur', titre: 'On double la résistance',
     schema: { type: 'rcSerie', generateur: true, uC: true, i: true },
     enonce: 'Un condensateur initialement déchargé est chargé par un générateur de tension E à travers un résistor de résistance R. On remplace le résistor par un autre, de résistance 2R, sans rien changer d’autre (même E, même condensateur).', q: 'Que deviennent le temps caractéristique et la tension finale aux bornes du condensateur ?', options: [

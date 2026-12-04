@@ -2891,7 +2891,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lun-val-g-inverse', domaine: 'Lunette afocale : schéma, faisceau et grossissement', niveau: 2, titre: 'Grossissement d’une lunette à objectif de 900 mm', plausible: false,
     enonce: 'Une lunette afocale a un objectif de distance focale f′_obj = 900 mm et un oculaire de distance focale f′_oc = 25 mm. Un élève écrit : « G = frac(25|900) = 0,028 ».',
-    reperes: [['Une lunette astronomique agrandit', 'l’angle sous lequel on voit l’astre : G > 1'], ['Relation', 'G est le rapport de f′_obj à f′_oc'], ['Lunette d’amateur', 'G de l’ordre de 10 à 100']],
+    reperes: [['Jumelles de randonnée', 'grossissement d’environ 8 à 10'], ['Longueur d’un tube de lunette d’amateur', 'de l’ordre du mètre']],
+    estimation: { q: 'Une lunette d’amateur a un objectif de 900 mm de distance focale et un oculaire de 25 mm. Quel ordre de grandeur attend-on pour son grossissement G ?', aide: 'Une lunette sert à agrandir ce qu’on observe : comparez les deux distances focales.', conclusion: 'Le résultat annoncé (0,028) est environ mille fois plus petit que l’ordre de grandeur attendu (quelques dizaines) : il n’est pas plausible.', options: [
+      F('de l’ordre de 0,03 : la lunette réduit l’angle sous lequel on voit l’astre', 'Une lunette qui réduirait l’angle d’observation ne servirait à rien : G doit être supérieur à 1.'),
+      V('de l’ordre de quelques dizaines', 'L’objectif a une focale bien plus grande que celle de l’oculaire (900 mm contre 25 mm, soit environ 36 fois plus) : le grossissement est de quelques dizaines, comme les lunettes d’amateur.'),
+      F('de l’ordre de plusieurs milliers', 'Une lunette d’amateur ne grossit pas des milliers de fois : les deux focales ne sont que dans un rapport de quelques dizaines.'),
+    ] },
     ver: '0,028 est inférieur à 1 : la lunette réduirait l’angle sous lequel on voit l’astre, ce qui est absurde. L’élève a inversé le rapport : G, rapport de f′_obj à f′_oc, vaut frac(900|25) = 36.',
     q2: 'Quelle est l’erreur la plus probable ?',
     options: [
@@ -2901,7 +2906,12 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'lun-val-fiche-ok', domaine: 'Lunette afocale : schéma, faisceau et grossissement', niveau: 1, titre: 'Une lunette 70/700 avec un oculaire de 25 mm', plausible: true,
     enonce: 'Une lunette « 70/700 » est utilisée avec un oculaire de distance focale 25 mm. Un élève affirme : « la lunette est afocale quand O₁O₂ = 725 mm, et son grossissement est G = frac(700|25) = 28 ».',
-    reperes: [['Fiche « 70/700 »', 'diamètre 70 mm, distance focale 700 mm'], ['Lunette afocale', 'O₁O₂ = f′_obj + f′_oc'], ['Lunette d’amateur', 'G de l’ordre de 10 à 100']],
+    reperes: [['Jumelles de randonnée', 'grossissement d’environ 8 à 10'], ['Longueur d’un tube de lunette d’amateur', 'de l’ordre du mètre']],
+    estimation: { q: 'Une lunette « 70/700 » (objectif de 700 mm de distance focale) est utilisée avec un oculaire de 25 mm. Quel ordre de grandeur attend-on pour son grossissement G ?', aide: 'Comparez la distance focale de l’objectif à celle de l’oculaire.', conclusion: 'Le grossissement annoncé (G = 28) est de l’ordre de grandeur attendu : il reste à examiner la distance O₁O₂ annoncée.', options: [
+      F('moins de 1 : la lunette réduit l’angle d’observation', 'Une lunette sert à grossir : un G inférieur à 1 la rendrait inutile.'),
+      F('plusieurs centaines', 'Les deux focales ne sont que dans un rapport de quelques dizaines (700 mm et 25 mm) : G ne peut pas atteindre plusieurs centaines.'),
+      V('quelques dizaines', 'L’objectif a une focale environ 28 fois plus grande que celle de l’oculaire : G est de quelques dizaines.'),
+    ] },
     ver: 'O₁O₂ = 700 + 25 = 725 mm et G = frac(700|25) = 28, de l’ordre de grandeur attendu pour une lunette d’amateur. Le diamètre (70 mm) n’intervient pas.',
     q2: 'Que penser de cette affirmation ?',
     options: [
