@@ -147,12 +147,17 @@ export const TSTLB_ANA = [
   // ── Transferts thermiques et machines thermiques ──
   { id: 'therm-prev-modes', domaine: 'Transferts thermiques', titre: 'Un thermos : quels transferts reste-t-il ?',
     ...presenter({ contexte: 'Un thermos est formé de deux parois de verre séparées par du vide. Les faces des parois tournées vers le vide sont recouvertes d’une couche d’argent qui réfléchit le rayonnement infrarouge.' }),
-    q: 'Le vide entre les deux parois supprime…', options: [
+    q: 'On passe de l’air au vide entre les deux parois : quels transferts disparaissent ?', options: [
       V('la conduction et la convection, pas le rayonnement', 'La conduction et la convection ont besoin d’une matière pour transporter la chaleur. Le rayonnement, lui, se propage dans le vide : c’est pourquoi on réfléchit le rayonnement avec une couche d’argent.'),
       F('la conduction, la convection et le rayonnement', 'Le rayonnement traverse le vide (c’est ainsi que la chaleur du Soleil nous parvient) : le vide seul ne le supprime pas.'),
       F('seulement le rayonnement, grâce à la couche d’argent', 'Le vide supprime justement la conduction et la convection ; l’argent ne fait que réduire le rayonnement, sans le supprimer.'),
       F('seulement la convection, la conduction restant possible', 'Sans matière entre les parois, la conduction est supprimée aussi : elle ne subsiste que par le goulot de verre.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la conduction et la convection ont besoin de matière pour transporter la chaleur, le rayonnement non', 'Le vide supprime le support matériel : seul le rayonnement subsiste, d’où la couche d’argent qui le réfléchit.'),
+      F('le vide arrête toute forme de chaleur', 'Le rayonnement traverse le vide : c’est ainsi que la chaleur du Soleil nous parvient.'),
+      F('la conduction n’a pas besoin de matière : elle passe par le vide', 'La conduction se fait de proche en proche dans la matière : sans matière, pas de conduction.'),
+    ] } },
   { id: 'therm-prev-contre-courant', domaine: 'Transferts thermiques', titre: 'Co-courant ou contre-courant ?',
     ...presenter({ contexte: 'Dans un échangeur tubulaire, de l’eau chaude (qui entre à 80 °C) cède de la chaleur à de l’eau froide (qui entre à 15 °C). Les deux fluides ont même capacité thermique, l’échangeur est long et les pertes sont négligées.' }),
     q: 'Pour que l’eau froide puisse sortir plus chaude que l’eau chaude, il faut…', options: [
@@ -160,7 +165,12 @@ export const TSTLB_ANA = [
       F('un montage à co-courant, avec un échangeur plus long', 'À co-courant, les deux fluides se rapprochent d’une température commune, que l’eau froide n’atteint jamais en la dépassant : sa sortie reste inférieure ou égale à celle de l’eau chaude, même avec un échangeur très long.'),
       F('un débit d’eau froide plus faible, quel que soit le montage', 'Le débit change les températures atteintes, mais à co-courant l’eau froide ne peut jamais sortir plus chaude que l’eau chaude, quels que soient les débits.'),
       F('rien : le second principe l’interdit dans tous les montages', 'Le second principe interdit un transfert spontané du froid vers le chaud en un point donné, pas la comparaison des températures de sortie : à contre-courant, ce résultat est possible.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à contre-courant, la sortie de l’eau froide est au contact de l’entrée de l’eau chaude, la plus chaude : elle peut dépasser la sortie chaude', 'En chaque point, le fluide chaud reste plus chaud que le fluide froid voisin : le second principe est respecté.'),
+      F('à co-courant, un échangeur assez long finit par inverser l’ordre des températures', 'À co-courant, les deux fluides tendent vers une même température sans la dépasser.'),
+      F('c’est impossible dans tout échangeur : cela violerait le second principe', 'Le second principe porte sur le transfert en chaque point, pas sur la comparaison des températures de sortie.'),
+    ] } },
   { id: 'therm-prev-cop-temperature', domaine: 'Machines thermiques', titre: 'Une pompe à chaleur par grand froid',
     ...presenter({ contexte: 'Une pompe à chaleur air–eau chauffe une maison avec une eau de chauffage à 35 °C. Elle prélève de la chaleur à l’air extérieur. En hiver, la température de l’air extérieur passe de 7 °C à −5 °C ; le circuit de chauffage reste à 35 °C.' }),
     q: 'Le coefficient de performance (COP) de la pompe à chaleur devient…', options: [
@@ -168,7 +178,12 @@ export const TSTLB_ANA = [
       F('plus grand : l’air plus froid contient davantage de chaleur', 'Un air plus froid contient moins de chaleur prélevable, et surtout l’écart de température à franchir augmente : le COP diminue.'),
       F('inchangé : il ne dépend que de la qualité du compresseur', 'Le COP dépend aussi des températures des deux sources : à machine identique, il baisse quand l’écart entre elles grandit.'),
       F('nul : en dessous de 0 °C, plus aucune chaleur n’est prélevée', 'La machine fonctionne encore avec de l’air à −5 °C, mais son COP est plus faible ; il ne devient pas nul.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('l’écart entre les deux sources augmente : le compresseur doit fournir plus de travail pour la même chaleur utile', 'COP = frac(chaleur fournie|travail) : le travail augmente, le COP diminue.'),
+      F('un air plus froid contient plus de chaleur à prélever', 'Un air plus froid contient moins de chaleur prélevable, et l’écart à franchir augmente.'),
+      F('le COP ne dépend que de la qualité du compresseur', 'Il dépend aussi des températures des deux sources : à machine identique, il baisse quand l’écart augmente.'),
+    ] } },
 
   // ── Évaporation et cristallisation ──
   { id: 'crist-prev-evaporation', domaine: 'Évaporation et cristallisation', titre: 'Concentrer un jus par évaporation',
@@ -253,7 +268,7 @@ export const TSTLB_REL = [
   { id: 'therm-rel-dimensionner', domaine: 'Transferts thermiques', titre: 'Surface d’un échangeur à dimensionner',
     enonce: 'On veut dimensionner un échangeur eau–eau : il doit transférer une puissance thermique P de 80 kW. Le coefficient global d’échange K vaut 800 W·m⁻²·K⁻¹. L’écart de température moyen entre les deux fluides, calculé avec la formule fournie, est ΔT_ml = 25 K. On cherche la surface d’échange S.',
     q: 'Quelle relation permet de répondre ?', options: [
-      V('S = frac(P|K × ΔT_ml)', 'La puissance échangée vaut P = K × S × ΔT_ml, d’où S = frac(P|K × ΔT_ml) = 80 000 / (800 × 25) = 4,0 m².'),
+      V('S = frac(P|K × ΔT_ml)', 'La puissance échangée vaut P = K × S × ΔT_ml, d’où S = frac(P|K × ΔT_ml) = frac(80 000|800 × 25) = 4,0 m².'),
       F('S = P × K × ΔT_ml', 'Ce produit n’a pas la dimension d’une surface : S doit diminuer quand K ou ΔT_ml augmentent (échange plus efficace).'),
       F('S = K × ΔT_ml / P', 'C’est l’inverse de la bonne relation : cette expression donnerait une surface qui diminue quand la puissance à transférer augmente.'),
       F('S = frac(P|(K × (θ_ce − θ_fe)))', 'Ici θ_ce − θ_fe est l’écart entre les entrées des deux fluides. Ce n’est pas l’écart moyen ΔT_ml, seul à intervenir dans P = K × S × ΔT_ml.'),
@@ -319,37 +334,52 @@ export const TSTLB_VAL = [
   // ── Transferts thermiques et machines thermiques ──
   P({ id: 'therm-val-isolant', domaine: 'Transferts thermiques', niveau: 1, titre: 'Classer des matériaux selon leur pouvoir isolant', plausible: false,
     ...presenter({ contexte: 'Un élève doit classer trois matériaux, du plus isolant au moins isolant, d’après leur conductivité thermique.', liste: [['Laine de verre', 'λ = 0,040 W·m⁻¹·K⁻¹'], ['Béton', 'λ = 1,4 W·m⁻¹·K⁻¹'], ['Acier', 'λ = 50 W·m⁻¹·K⁻¹']], suite: 'Il écrit : « Le meilleur isolant est l’acier, puis le béton, puis la laine de verre, car leur conductivité thermique est de plus en plus petite. »' }),
-    reperes: [['Conductivité thermique λ', 'mesure la facilité avec laquelle un matériau conduit la chaleur'], ['Résistance thermique d’une paroi plane', 'R = frac(e|λ·S) : à épaisseur et surface fixées, plus λ est grand, plus R est petit'], ['Repère', 'les métaux conduisent très bien la chaleur ; l’air immobile la conduit très mal']],
+    reperes: [['Pull en laine ou duvet', 'isolants car ils emprisonnent de l’air immobile'], ['Poignée métallique d’une casserole sur le feu', 'brûlante : le métal conduit très bien la chaleur'], ['Air immobile', 'λ ≈ 0,026 W·m⁻¹·K⁻¹']],
     ver: 'Un bon isolant a une conductivité thermique faible : il laisse peu passer la chaleur. L’ordre correct est donc la laine de verre (0,040), puis le béton (1,4), puis l’acier (50), excellent conducteur et très mauvais isolant.',
     q2: 'Quelle erreur explique ce classement ?',
     options: [
       V('Il a pris une conductivité élevée pour celle d’un bon isolant', 'C’est l’inverse : plus λ est petit, plus le matériau est isolant.'),
       F('Il a comparé les matériaux à des épaisseurs différentes, sans le dire', 'Le classement par λ se fait à matériau seul : l’épaisseur n’intervient pas dans la comparaison de conductivités.'),
       F('Il a oublié de convertir les W en kW dans les valeurs de λ', 'Les trois valeurs sont dans la même unité : une conversion identique ne changerait pas l’ordre.'),
-    ] }),
+    ],
+    estimation: { q: 'Quel classement attend-on, du plus isolant au moins isolant, pour la laine de verre, le béton et l’acier ?', aide: 'Un pull en laine isole-t-il mieux qu’une poignée métallique ?', conclusion: 'Le classement de l’élève est l’inverse de celui attendu : il n’est pas plausible.', options: [
+      V('laine de verre, puis béton, puis acier', 'Un bon isolant conduit mal la chaleur : sa conductivité λ est petite (0,040 contre 1,4 et 50 W·m⁻¹·K⁻¹).'),
+      F('acier, puis béton, puis laine de verre', 'C’est l’ordre inverse : l’acier est un excellent conducteur, donc un très mauvais isolant.'),
+      F('béton, puis laine de verre, puis acier', 'La laine de verre, qui emprisonne de l’air immobile, est meilleure isolante que le béton.'),
+    ] } }),
   P({ id: 'therm-val-chaudiere-debit', domaine: 'Transferts thermiques', niveau: 2, titre: 'Puissance d’une chaudière à vapeur', plausible: false,
     ...presenter({ contexte: 'Une chaudière industrielle produit de la vapeur d’eau à 100 °C, à partir d’eau liquide à 20 °C, avec un débit de 1,0 t·h⁻¹ (pertes négligées).', suite: 'Un élève calcule la puissance thermique que la chaudière doit transmettre à l’eau et trouve 93 kW.' }),
-    reperes: [['Capacité thermique massique de l’eau liquide', 'c = 4,18 kJ·kg⁻¹·K⁻¹'], ['Énergie massique de vaporisation de l’eau à 100 °C', 'L_v = 2,26 MJ·kg⁻¹'], ['Débit massique', '1,0 t·h⁻¹ ≈ 0,28 kg·s⁻¹']],
+    reperes: [['Capacité thermique massique de l’eau liquide', 'c = 4,18 kJ·kg⁻¹·K⁻¹'], ['Énergie massique de vaporisation de l’eau à 100 °C', 'L_v = 2,26 MJ·kg⁻¹']],
     ver: 'Chauffer l’eau de 20 °C à 100 °C demande 0,278 × 4 180 × 80 ≈ 93 kW : c’est exactement le résultat de l’élève. Mais l’eau doit aussi être vaporisée : 0,278 × 2,26×10⁶ ≈ 628 kW. La puissance totale est d’environ 7,2×10² kW, près de huit fois plus.',
     q2: 'Quelle erreur explique ce résultat ?',
     options: [
       V('Il a oublié la vaporisation, après le chauffage de l’eau', 'Avec changement d’état, il faut ajouter q_m × L_v au terme q_m × c × Δθ.'),
       F('Il a oublié de convertir les tonnes en kilogrammes avant de calculer', 'Avec 1 000 kg·h⁻¹ correctement converti en 0,278 kg·s⁻¹, le chauffage seul donne bien 93 kW : la conversion est correcte.'),
       F('Il a utilisé L_v à la place de c dans son calcul de puissance', 'L_v à la place de c donnerait environ 630 kW, pas 93 kW.'),
-    ] }),
+    ],
+    estimation: { q: 'Une chaudière produit de la vapeur à 100 °C à partir d’eau à 20 °C, avec un débit de 1,0 t·h⁻¹. Quel ordre de grandeur attend-on pour la puissance à transmettre à l’eau ?', aide: 'Que devient l’eau liquide en sortant de la chaudière ?', conclusion: '93 kW est environ huit fois plus petit que l’ordre de grandeur attendu : le résultat de l’élève n’est pas plausible.', options: [
+      V('de l’ordre de 7×10² kW', 'Chauffer l’eau : ≈ 93 kW ; la vaporiser : ≈ 628 kW ; total ≈ 7,2×10² kW.'),
+      F('de l’ordre de 90 kW', 'C’est la puissance pour chauffer l’eau jusqu’à 100 °C seulement : la vaporisation est omise.'),
+      F('de l’ordre de 7×10⁵ kW', 'Ce serait mille fois trop : la tonne n’a pas été convertie en kilogrammes.'),
+    ] } }),
   P({ id: 'therm-val-echangeur-surface', domaine: 'Transferts thermiques', niveau: 1, titre: 'Surface d’échange d’un échangeur de 80 kW', plausible: false,
     ...presenter({ contexte: 'Un échangeur doit transférer 80 kW avec un coefficient global d’échange K = 800 W·m⁻²·K⁻¹ et un écart de température moyen de 25 K.', suite: 'Un élève calcule la surface d’échange S = frac(P|K × ΔT_ml) et trouve S = 4,0×10⁻³ m².' }),
-    reperes: [['Surface d’un échangeur à plaques industriel', 'quelques mètres carrés'], ['Une feuille A4', '6×10⁻² m²'], ['Unité de K', 'W·m⁻²·K⁻¹ : la puissance doit donc être en watts']],
-    ver: '4,0×10⁻³ m² font 40 cm², moins qu’une feuille A4 : c’est absurde pour 80 kW. En convertissant 80 kW = 80 000 W, on obtient S = 80 000 / (800 × 25) = 4,0 m². L’élève a gardé la puissance en kW.',
+    reperes: [['Surface d’un échangeur à plaques industriel', 'quelques mètres carrés'], ['Une feuille A4', '6×10⁻² m²'], ['Radiateur domestique', '1 à 2 m² d’échange pour 1 à 2 kW']],
+    ver: '4,0×10⁻³ m² font 40 cm², moins qu’une feuille A4 : c’est absurde pour 80 kW. En convertissant 80 kW = 80 000 W, on obtient S = frac(80 000|800 × 25) = 4,0 m². L’élève a gardé la puissance en kW.',
     q2: 'Quelle erreur explique ce résultat ?',
     options: [
       V('Il a gardé la puissance en kW alors que K est en W·m⁻²·K⁻¹', 'Il manque un facteur 1 000 : 80 au lieu de 80 000 donne une surface 1 000 fois trop petite.'),
       F('Il a exprimé l’écart de température en °C au lieu de kelvins', 'Un écart de température a la même valeur en °C et en K : ce choix ne change rien.'),
       F('Il a multiplié P par K × ΔT_ml au lieu de diviser', 'Ce produit donnerait un résultat énorme (de l’ordre de 10⁹), pas 4,0×10⁻³ m².'),
-    ] }),
+    ],
+    estimation: { q: 'Un échangeur doit transférer 80 kW avec K = 800 W·m⁻²·K⁻¹ et un écart de température moyen de 25 K. Quel ordre de grandeur attend-on pour sa surface d’échange ?', aide: 'Un radiateur domestique de 1 à 2 kW a une surface d’échange de l’ordre de 1 à 2 m².', options: [
+      V('de l’ordre de 4 m²', 'S = frac(80 000|800 × 25) = 4 m² : la taille d’un échangeur à plaques industriel.'),
+      F('de l’ordre de 4×10⁻³ m²', 'Ce serait 40 cm², moins qu’une feuille A4 : impossible pour 80 kW.'),
+      F('de l’ordre de 4×10³ m²', 'Ce serait la surface d’un demi-terrain de football : bien trop pour 80 kW.'),
+    ] } }),
   P({ id: 'therm-val-cop', domaine: 'Machines thermiques', niveau: 2, titre: 'Un COP de 3 : est-ce possible ?', plausible: true,
     ...presenter({ contexte: 'Une pompe à chaleur chauffe une maison. Pendant une heure, son compresseur consomme 2,0 kWh d’énergie électrique, et elle fournit 6,0 kWh d’énergie thermique au circuit de chauffage.', suite: 'Un élève calcule le coefficient de performance COP = frac(6,0|2,0) = 3,0.' }),
-    reperes: [['COP d’une pompe à chaleur', 'rapport entre l’énergie thermique fournie à la source chaude et l’énergie reçue (travail du compresseur)'], ['Conservation de l’énergie', 'énergie fournie à la source chaude = travail + chaleur prélevée à la source froide'], ['Ordre de grandeur', 'COP des pompes à chaleur de chauffage : de 2 à 5']],
+    reperes: [['Radiateur électrique à effet Joule', '1 kWh électrique donne 1 kWh de chaleur'], ['Pompe à chaleur air-eau', 'prélève une partie de son énergie à l’air extérieur']],
     ver: 'Le COP de 3,0 est dans l’ordre de grandeur habituel. La conservation de l’énergie est respectée : 6,0 = 2,0 + 4,0 ; les 4,0 kWh manquants sont prélevés à l’air extérieur (source froide). La machine ne crée pas d’énergie, elle la déplace.',
     q2: 'Quel raisonnement est correct ?',
     options: [
@@ -357,7 +387,12 @@ export const TSTLB_VAL = [
       F('Pas cohérent : l’énergie fournie ne peut pas dépasser l’énergie consommée', 'Cela ne vaudrait que si la machine ne prélevait rien à l’extérieur. Une pompe à chaleur transfère aussi de la chaleur de la source froide.'),
       F('Pas cohérent : un COP vaut au plus 1, sinon l’énergie ne serait pas conservée', 'Pour une pompe à chaleur, le COP est supérieur à 1 : c’est ce qui la rend intéressante. La conservation de l’énergie est respectée avec la chaleur prélevée.'),
       F('Cohérent : la pompe à chaleur crée de l’énergie à partir de rien', 'Elle ne crée pas d’énergie : l’excédent vient de l’air extérieur.'),
-    ] }),
+    ],
+    estimation: { q: 'Quel coefficient de performance attend-on pour une pompe à chaleur utilisée pour le chauffage d’une maison ?', aide: 'Un radiateur électrique fournit 1 kWh de chaleur pour 1 kWh consommé : et une pompe à chaleur ?', options: [
+      V('de 2 à 5 environ : supérieur à 1, car elle prélève de la chaleur à l’air extérieur', 'Pour 1 kWh électrique, elle fournit 2 à 5 kWh de chaleur, dont la plus grande part est prise à l’extérieur.'),
+      F('au plus 1, comme tout appareil de chauffage', 'Un radiateur électrique a un rendement de 1 ; la pompe à chaleur fait mieux en déplaçant de la chaleur au lieu de la créer.'),
+      F('plus de 10 : une pompe à chaleur peut produire toute la chaleur voulue', 'Le COP est limité par la différence de température entre les deux sources : des valeurs de 2 à 5 sont typiques.'),
+    ] } }),
 
   // ── Évaporation et cristallisation ──
   P({ id: 'crist-val-evaporation-debit', domaine: 'Évaporation et cristallisation', niveau: 2, titre: 'Débit d’eau évaporée dans un évaporateur', plausible: false,
