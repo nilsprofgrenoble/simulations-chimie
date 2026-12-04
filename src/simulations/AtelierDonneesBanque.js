@@ -1090,39 +1090,43 @@ export const ENONCES = [
   },
   {
     id: 'tens-libres', domaine: 'Tensioactifs : de la structure à la CMC', titre: 'Tensioactif au-dessus de la CMC : monomères libres et micelles', noms: ['Concentration en monomères libres', 'Concentration engagée dans les micelles'],
-    gen: () => ({ cmc: tire([2, 4, 5, 8]), c: tire([20, 30, 40]), T: tire([20, 25]) }),
-    build: (p, q) => {
+    // Cohérence : n = c × V, avec V de 0,5 à 2 L (la quantité est celle d’un bain de lavage) ; c est toujours au-dessus de la CMC.
+    gen: () => { const c = tire([20, 30, 40]), V = tire([0.5, 1, 2]); return { cmc: tire([2, 4, 5, 8]), c, n: c * V, T: tire([20, 25]) }; },
+    build: epure((p, q) => {
       const tokens = {
         cmc: tok(`CMC = ${p.cmc} mmol/L`, 'Concentration micellaire critique du tensioactif', p.cmc, 'mmol/L'),
         c: tok(`${p.c} mmol/L`, 'Concentration totale de tensioactif dans la solution', p.c, 'mmol/L'),
+        n: tok(`${p.n} mmol`, 'Quantité de matière totale de tensioactif dissous', p.n, 'mmol'),
         T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'),
       };
-      const debut = ['Un tensioactif a une CMC de ', T('cmc'), ' à ', T('T'), '. On prépare dans l’eau une solution de concentration totale ', T('c'), ' en ce tensioactif. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en molécules isolées (monomères libres) ?'], utiles: ['cmc'], raisons: { c: 'La concentration totale ne donne pas les monomères libres : au-dessus de la CMC, ils restent à la valeur de la CMC.', T: 'La température ne sert pas au calcul.' },
+      const debut = ['Pour un bain de lavage, un technicien dissout ', T('n'), ' de tensioactif dans de l’eau pure, à ', T('T'), '. La concentration totale est alors ', T('c'), ' et la CMC de ce tensioactif à cette température est ', T('cmc'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en molécules isolées (monomères libres) ?'], utiles: ['cmc'], raisons: { c: 'La concentration totale ne donne pas les monomères libres : au-dessus de la CMC, une partie du tensioactif est en micelles.', n: 'La quantité de matière totale ne dit pas quelle part est en micelles : elle ne sert pas pour une concentration en monomères libres.', T: 'La température ne sert pas au calcul : la CMC est déjà donnée à cette température.' },
         cherche: { bonne: 'La concentration en monomères libres (en mmol/L)', faux: ['La concentration de tensioactif engagé dans les micelles (en mmol/L)', 'La concentration totale de tensioactif (en mmol/L)', 'Le nombre de molécules par micelle (sans unité)'] },
         manque: null, solution: { txt: 'au-dessus de la CMC, les monomères libres restent à la concentration de la CMC', val: p.cmc, u: 'mmol/L' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quelle concentration de tensioactif est engagée dans les micelles ?'], utiles: ['c', 'cmc'], raisons: { T: 'La température ne sert pas au calcul.' },
+      return { tokens, derivees: [], texte: [...debut, 'Quelle concentration de tensioactif est engagée dans les micelles ?'], utiles: ['c', 'cmc'], raisons: { n: 'La quantité de matière totale est déjà contenue dans la concentration totale : on travaille avec des concentrations, pas avec cette quantité.', T: 'La température ne sert pas au calcul : la CMC est déjà donnée à cette température.' },
         cherche: { bonne: 'La concentration de tensioactif engagé dans les micelles (en mmol/L)', faux: ['La concentration en monomères libres (en mmol/L)', 'La concentration totale de tensioactif (en mmol/L)', 'Le nombre de micelles par litre (sans unité)'] },
         manque: null, solution: { txt: 'concentration totale moins monomères libres (égaux à la CMC)', val: p.c - p.cmc, u: 'mmol/L' } };
-    },
+    }),
   },
   {
     id: 'tens-micelles', domaine: 'Tensioactifs : de la structure à la CMC', titre: 'Part du tensioactif sous forme de monomères et concentration en micelles', noms: ['Part de monomères libres', 'Concentration en micelles'],
-    gen: () => ({ cmc: tire([4, 8, 10]), c: tire([40, 60, 80]), N: tire([40, 50, 80]) }),
-    build: (p, q) => {
+    gen: () => ({ cmc: tire([4, 8, 10]), c: tire([40, 60, 80]), N: tire([40, 50, 80]), T: tire([20, 25, 30]), V: tire([250, 500, 1000]) }),
+    build: epure((p, q) => {
       const tokens = {
         cmc: tok(`CMC = ${p.cmc} mmol/L`, 'Concentration micellaire critique du tensioactif', p.cmc, 'mmol/L'),
         c: tok(`${p.c} mmol/L`, 'Concentration totale de tensioactif', p.c, 'mmol/L'),
         N: tok(`${p.N} molécules`, 'Nombre de molécules par micelle (nombre d’agrégation)', p.N, ''),
+        T: tok(`${p.T} °C`, 'Température de la solution', p.T, '°C'),
+        V: tok(`${p.V} mL`, 'Volume de la solution', p.V, 'mL'),
       };
-      const debut = ['Un tensioactif a une CMC de ', T('cmc'), '. Une solution contient ', T('c'), ' de ce tensioactif au total ; chaque micelle réunit ', T('N'), '. '];
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel pourcentage du tensioactif est sous forme de monomères libres ?'], utiles: ['c', 'cmc'], raisons: { N: 'Le nombre d’agrégation ne sert pas à comparer monomères et total.' },
+      const debut = ['Une solution de ', T('V'), ' à ', T('T'), ' contient un tensioactif à la concentration totale ', T('c'), '. Sa CMC est ', T('cmc'), ' et chaque micelle réunit ', T('N'), '. '];
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel pourcentage du tensioactif est sous forme de monomères libres ?'], utiles: ['c', 'cmc'], raisons: { N: 'Le nombre d’agrégation ne sert pas à comparer monomères et total : il donne la taille des micelles, pas la part de monomères.', T: 'La température ne sert pas au calcul : la CMC est déjà donnée à cette température.', V: 'Le volume ne change pas une concentration, ni un pourcentage de la quantité de tensioactif.' },
         cherche: { bonne: 'La part de tensioactif sous forme de monomères libres (en %)', faux: ['La part de tensioactif engagée dans les micelles (en %)', 'La concentration en monomères libres (en mmol/L)', 'Le nombre de micelles par litre (sans unité)'] },
         manque: null, solution: { txt: 'monomères libres = CMC ; part = CMC divisée par la concentration totale', val: 100 * p.cmc / p.c, u: '%' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en micelles (en mmol/L) ?'], utiles: ['c', 'cmc', 'N'], raisons: {},
+      return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en micelles (en mmol/L) ?'], utiles: ['c', 'cmc', 'N'], raisons: { T: 'La température ne sert pas au calcul : la CMC est déjà donnée à cette température.', V: 'Les concentrations sont déjà rapportées à un litre : le volume de la solution ne change pas le résultat.' },
         cherche: { bonne: 'La concentration en micelles (en mmol/L)', faux: ['La concentration de tensioactif engagé dans les micelles (en mmol/L)', 'La concentration en monomères libres (en mmol/L)', 'Le nombre de molécules par micelle (sans unité)'] },
         manque: null, solution: { txt: '(concentration totale − CMC) divisée par le nombre de molécules par micelle', val: (p.c - p.cmc) / p.N, u: 'mmol/L' } };
-    },
+    }),
   },
   // ───────────────────────────── Force des acides (TG) : K_A, pH, taux d'avancement
   {
@@ -6085,3 +6089,6 @@ Object.assign(SYMBOLES, {
 
 // Lot TSTL 5 : chapitre « Conductivité et titrages conductimétriques » (SPCL)
 ['Titrage conductimétrique par précipitation', 'Constante d’un acide faible par conductimétrie', 'Allure d’une courbe de titrage conductimétrique', 'Dosage par étalonnage conductimétrique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+// Lot BTS 1 : chapitre « Tensioactifs et émulsions » (BTS MDC)
+['Tensioactifs : de la structure à la CMC'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
