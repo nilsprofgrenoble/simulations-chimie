@@ -350,7 +350,7 @@ export function SimulationSuiviProf({ naviguer }) {
     setEleves(el);
     setLignes(el.length ? await toutLire(`activites?select=user_id,cle,reussi,essais,corrections_vues,duree_s,maj&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []);
     // Réussites « à vérifier » repérées par la base (supabase/61) : lecture facultative, sans bruit si le serveur ne sait pas répondre
-    try { setAVerifier(el.length ? await toutLire(`activites?select=user_id,cle,maj,a_verifier&reussi=is.true&a_verifier=not.is.null&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []); }
+    try { setAVerifier(el.length ? await toutLire(`activites?select=id,user_id,cle,maj,a_verifier&reussi=is.true&a_verifier=not.is.null&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []); }
     catch { setAVerifier([]); }
   }, []);
   const proteger = useCallback(async f => { setErreur(''); setOccupe(true); try { await f(); } catch (e) { setErreur(e.message); } setOccupe(false); }, []);
