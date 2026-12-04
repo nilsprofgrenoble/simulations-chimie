@@ -24,9 +24,9 @@ export const RAY_ANA = [
   { id: 'ray-ana-stefan', schema: { type: 'rayCourbe', type2: 'courbe' }, domaine: DOM, titre: 'Puissance rayonnée par deux plaques',
     enonce: 'Deux plaques identiques (même surface, même émissivité) sont portées l’une à 400 K, l’autre à 800 K : la température est deux fois plus grande.', q: 'Par quel facteur la puissance rayonnée est-elle multipliée en passant de la première plaque à la seconde ?', options: [
       V('par 16', '𝒫 = ε σ S T⁴ : quand T double, 𝒫 est multipliée par 2⁴ = 16.'),
-      F('par 2', 'Erreur : croire 𝒫 proportionnelle à T, parce que la température double.'),
-      F('par 4', 'Erreur : prendre 𝒫 proportionnelle à T² (confusion avec une surface ou une énergie cinétique).'),
-      F('par 8', 'Erreur : prendre 𝒫 proportionnelle à T³.'),
+      F('par 2 environ', 'Erreur : croire 𝒫 proportionnelle à T, parce que la température double.'),
+      F('par 4 environ', 'Erreur : prendre 𝒫 proportionnelle à T² (confusion avec une surface ou une énergie cinétique).'),
+      F('par 8 environ', 'Erreur : prendre 𝒫 proportionnelle à T³.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('𝒫 est proportionnelle à T⁴ (puissance quatrième de la température)', 'Loi de Stefan : 𝒫 = ε σ S T⁴.'),

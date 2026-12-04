@@ -24,7 +24,7 @@ export const RFL_ANA = [
       F('il n’existe pas : on se trouve alors en réflexion totale dans l’air', 'Erreur : appliquer la réflexion totale à une lumière qui va vers un milieu plus réfringent. Dans quel sens passe-t-elle de l’air à l’eau ?'),
       F('il longe la surface de l’eau, avec un angle de réfraction de 90°', 'Erreur : croire que r augmente comme i, jusqu’à 90°. Que vaut sin r quand sin i = 1 et n′ = 1,33 ?'),
       F('il se confond avec le rayon réfléchi', 'Erreur : confondre rayon réfléchi (dans l’air) et rayon réfracté (dans l’eau).'),
-      V('il existe, avec un angle de réfraction r qui ne dépasse pas une valeur limite', 'Pour i = 90°, sin r = frac(1,00|1,33) : r atteint au plus la réfraction limite, environ 49°.'),
+      V('il existe, avec r limité à environ 49°', 'Pour i = 90°, sin r = frac(1,00|1,33) : r atteint au plus la réfraction limite, environ 49°.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('de l’air vers l’eau, sin r = frac(sin i|1,33) reste inférieur à 1 : un rayon réfracté existe toujours', 'La lumière va vers un milieu plus réfringent.'),

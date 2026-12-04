@@ -9,9 +9,9 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const RFC_ANA = [
   { id: 'rfc-ana-doublement', schema: { type: 'rfcSchema', type2: 'droite' }, domaine: DOM, titre: 'Deux fois plus de soluté',
-    enonce: 'La courbe d’étalonnage d’un réfractomètre est une droite n = a·c + b, avec a > 0 et b l’indice du solvant pur. On passe d’une solution de concentration c à une solution de concentration 2c, dans le même solvant.', q: 'Que devient l’indice n lu ?', options: [
+    enonce: 'La courbe d’étalonnage d’un réfractomètre est une droite n = a·c + b, avec a > 0 et b l’indice du solvant pur. On remplace une solution de concentration c par une solution de concentration 2c, dans le même solvant.', q: 'Que devient l’indice n lu ?', options: [
       F('il double, car n est proportionnel à c', 'Erreur : prendre n proportionnel à c. La droite passe-t-elle par l’origine ?'),
-      V('il augmente de a·c : c’est la variation d’indice qui double', 'n(2c) − n(c) = a·c : l’écart à l’indice du solvant double, mais n lui-même ne double pas.'),
+      V('il augmente de a·c', 'n(2c) − n(c) = a·c : l’écart à l’indice du solvant double, mais n lui-même ne double pas.'),
       F('il ne change presque pas', 'Erreur : croire que n reste voisin de celui du solvant. Tant que a n’est pas nul, n varie avec c, ce qui permet de doser.'),
       F('il diminue', 'Erreur : se tromper de sens. Une solution plus concentrée est-elle plus ou moins réfringente que le solvant ?'),
     ],

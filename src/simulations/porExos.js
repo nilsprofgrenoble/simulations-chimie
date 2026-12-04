@@ -85,7 +85,7 @@ export const POR_VAL = [
     ver: 'Δf = frac(f₀|Q) = frac(900 kHz|100) = 9,0 kHz. C’est un peu plus que les 6,0 kHz du signal : le son n’est pas déformé et les stations voisines, à environ 9 kHz, sont atténuées.',
     q2: 'Pourquoi ce choix est-il bon ?',
     options: [
-      V('la bande passante dépasse la largeur du signal sans être beaucoup plus large', 'Δf = 9,0 kHz pour un signal de 6,0 kHz.'),
+      V('la bande dépasse un peu la largeur du signal', 'Δf = 9,0 kHz pour un signal de 6,0 kHz.'),
       F('un Q aussi élevé que possible est toujours préférable', 'Erreur : un Q trop élevé donnerait une bande plus étroite que le signal, donc un son déformé.'),
       F('la bande passante n’a pas d’importance pour une station d’amplitude modulée', 'Erreur : une bande trop étroite coupe les composantes du message.'),
     ] }),

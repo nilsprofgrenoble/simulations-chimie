@@ -33,7 +33,7 @@ export const IND_ANA = [
       F('plus il y a de graduations, plus l’opérateur se trompe', 'Erreur : une graduation plus fine réduit l’incertitude de lecture.'),
     ] } },
   { id: 'ind-ana-systematique', schema: { type: 'indSchema', type2: 'montage' }, domaine: DOM, titre: 'Un rapporteur mal placé',
-    enonce: 'Par réfraction, on calcule n = frac(sin i|sin r) (air vers le milieu). Le rapporteur est posé avec un léger décalage : tous les angles d’incidence lus sont trop grands de 2°, alors que les angles de réfraction sont lus correctement.', q: 'Quel est l’effet sur les valeurs de n calculées, quand on répète la mesure ?', options: [
+    enonce: 'Par réfraction, on calcule n = frac(sin i|sin r) (air vers le milieu). Le rapporteur est posé avec un léger décalage : tous les angles d’incidence lus sont plus grands de 2° que les vrais, alors que les angles de réfraction sont lus correctement.', q: 'Quel est l’effet sur les valeurs de n calculées, quand on répète la mesure ?', options: [
       F('elles sont toutes trop petites', 'Erreur : se tromper de sens. Un angle d’incidence lu trop grand donne-t-il un sinus trop grand ou trop petit ?'),
       F('elles sont tantôt trop grandes, tantôt trop petites, et la moyenne corrige l’erreur', 'Erreur : prendre une erreur systématique pour une erreur aléatoire.'),
       F('elles sont les mêmes que sans décalage', 'Erreur : croire qu’un décalage d’angle se compense dans le rapport, alors qu’il ne touche que sin i.'),
@@ -46,13 +46,13 @@ export const IND_ANA = [
     ] } },
   { id: 'ind-ana-z', schema: { type: 'indSchema', type2: 'ecart' }, domaine: DOM, titre: 'Des mesures plus précises',
     enonce: 'Deux méthodes indépendantes donnent pour un même milieu les résultats n₁ ± u₁ et n₂ ± u₂, avec un écart |n₁ − n₂| donné. On refait les deux mesures avec un instrument deux fois plus précis : u₁ et u₂ sont divisées par 2, l’écart entre les valeurs mesurées reste le même.', q: 'Que devient le score z = frac(|n₁ − n₂||√(u₁² + u₂²)) ?', options: [
-      F('il est divisé par 2', 'Erreur : croire que de meilleures mesures font baisser z. Que devient le dénominateur ?'),
+      F('il est divisé par 2 environ', 'Erreur : croire que de meilleures mesures font baisser z. Que devient le dénominateur ?'),
       V('il est multiplié par 2', 'Le dénominateur √(u₁² + u₂²) est divisé par 2 : un même écart devient plus significatif, et deux résultats compatibles peuvent cesser de l’être.'),
       F('il ne change pas', 'Erreur : oublier que z compare l’écart aux incertitudes, qui ont changé.'),
-      F('il est multiplié par 4', 'Erreur : compter les carrés comme un facteur 4 en dehors de la racine.'),
+      F('il est multiplié par 4', 'Erreur : compter les carrés comme un facteur 4 en dehors du radical.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le numérateur est inchangé et le dénominateur est divisé par 2', 'Le facteur 2 sort de la racine : √((u₁/2)² + (u₂/2)²) = frac(1|2) √(u₁² + u₂²).'),
+      V('le numérateur est inchangé et le dénominateur est divisé par 2', 'Le facteur 2 sort du radical : chaque incertitude est divisée par 2, donc leur combinaison quadratique aussi.'),
       F('le numérateur et le dénominateur sont tous deux divisés par 2', 'Erreur : l’écart entre les valeurs mesurées reste le même.'),
       F('z ne mesure que l’écart entre les valeurs, pas les incertitudes', 'Erreur : z est le rapport de l’écart aux incertitudes combinées.'),
     ] } },

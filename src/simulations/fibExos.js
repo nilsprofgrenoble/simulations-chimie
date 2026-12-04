@@ -73,7 +73,7 @@ export const FIB_VAL = [
     ver: 'Δt = frac(L n(c) (n(c) − n(g))|c n(g)) ≈ 6,8 ns, inférieur à l’intervalle de 20 ns entre bits : les impulsions restent séparées. Le débit maximal est d’environ 150 Mbit/s : 50 Mbit/s est donc réaliste.',
     q2: 'Pourquoi cette annonce est-elle crédible ?',
     options: [
-      V('l’étalement reste inférieur à l’intervalle entre deux bits', 'Δt ≈ 6,8 ns < 20 ns : les impulsions voisines ne se mélangent pas.'),
+      V('l’étalement reste inférieur à l’intervalle', 'Δt ≈ 6,8 ns < 20 ns : les impulsions voisines ne se mélangent pas.'),
       F('une fibre optique n’étale jamais les impulsions', 'Erreur : l’étalement existe toujours, mais il est ici négligeable devant l’intervalle entre bits.'),
       F('l’intervalle entre bits ne dépend pas du débit', 'Erreur : plus le débit est élevé, plus les bits sont rapprochés.'),
     ] }),

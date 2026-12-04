@@ -23,7 +23,7 @@ export const ATT_ANA = [
   { id: 'att-ana-serie', schema: { type: 'attSchema', type2: 'guide' }, domaine: DOM, titre: 'Deux tronçons identiques',
     enonce: 'Un tronçon de câble atténue la puissance de 6 dB. On ajoute, bout à bout, un second tronçon identique.', q: 'Quelle est l’atténuation de l’ensemble ?', options: [
       V('12 dB', 'A = 10 log(frac(Pe|Ps)) : les rapports de puissance se multiplient, donc les atténuations en dB s’additionnent.'),
-      F('6 dB', 'Erreur : croire que la longueur du câble n’intervient pas. Deux tronçons absorbent deux fois plus.'),
+      F('6 dB seulement', 'Erreur : croire que la longueur du câble n’intervient pas. Deux tronçons absorbent deux fois plus.'),
       F('36 dB', 'Erreur : multiplier les atténuations. Ce sont les rapports de puissance qui se multiplient ; en décibels, on additionne.'),
       F('3 dB', 'Erreur : croire que la puissance est répartie entre les tronçons. Chaque tronçon absorbe une part de ce qui l’atteint.'),
     ],

@@ -21,7 +21,7 @@ export const OEM_ANA = [
     ] } },
   { id: 'oem-ana-domaines', schema: { type: 'oemSchema', type2: 'spectre' }, domaine: DOM, titre: 'Une onde radio et une lumière verte',
     enonce: 'Dans le vide, on passe d’une onde radio de fréquence 100 MHz à une lumière verte de fréquence 5×10¹⁴ Hz.', q: 'Comment change la longueur d’onde, et que dire de la célérité ?', options: [
-      V('même célérité ; la longueur d’onde diminue fortement (de 3 m à 600 nm)', 'λ = frac(c|f) : environ 3 m pour l’onde radio, environ 600 nm pour la lumière verte : la longueur d’onde diminue.'),
+      V('même célérité ; λ diminue fortement', 'λ = frac(c|f) : environ 3 m pour l’onde radio, environ 600 nm pour la lumière verte : la longueur d’onde diminue.'),
       F('même célérité ; la longueur d’onde ne change pas', 'Erreur : oublier que λ dépend de f. Une fréquence des millions de fois plus faible donne une longueur d’onde des millions de fois plus grande.'),
       F('la célérité augmente avec la fréquence : la lumière verte va plus vite', 'Erreur : croire que la célérité dépend de la fréquence. Dans le vide, qu’est-ce qui est commun à toutes les ondes électromagnétiques ?'),
       F('la longueur d’onde augmente, car la lumière verte est plus énergétique', 'Erreur : confondre énergie du photon et longueur d’onde. Plus d’énergie signifie une fréquence plus grande, donc une longueur d’onde plus petite.'),
@@ -72,7 +72,7 @@ export const OEM_VAL = [
     ver: 'Dans un milieu d’indice n > 1, la longueur d’onde est plus petite que dans le vide : λ = frac(λ0|n) = frac(500 nm|1,5) ≈ 333 nm. Le résultat de l’élève est correct.',
     q2: 'Quel raisonnement est correct ?',
     options: [
-      V('plausible : λ = frac(λ0|n) diminue dans un milieu d’indice supérieur à 1', 'La longueur d’onde est divisée par l’indice : 500 nm divisés par 1,5.'),
+      V('plausible : λ = frac(λ0|n) diminue quand n > 1', 'La longueur d’onde est divisée par l’indice : 500 nm divisés par 1,5.'),
       F('faux : il faut multiplier par n, ce qui donne 750 nm', 'Erreur : multiplier par n au lieu de diviser. Le résultat serait supérieur à la longueur d’onde dans le vide, ce qui est impossible.'),
       F('faux : la longueur d’onde ne change pas, seule la fréquence change', 'Erreur : c’est la fréquence qui ne change pas ; la longueur d’onde varie avec la célérité.'),
     ] }),

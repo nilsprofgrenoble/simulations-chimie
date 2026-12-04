@@ -61,7 +61,7 @@ export const ECL_VAL = [
     ver: '2 700 K est la température de couleur : celle du corps noir dont la couleur est la plus proche de celle de la lampe. Elle est voisine de celle d’un filament incandescent : la lumière est un blanc chaud, jaune orangé.',
     q2: 'Quel raisonnement est correct ?',
     options: [
-      V('plausible : plus la température de couleur est basse, plus la lumière est jaune orangé', 'La couleur de la lumière suit celle d’un corps chaud : plus il est chaud, plus il est bleuté.'),
+      V('plausible : température basse, lumière jaune orangé', 'La couleur de la lumière suit celle d’un corps chaud : plus il est chaud, plus il est bleuté.'),
       F('faux : 2 700 K est la température de la lampe, qui serait brûlante', 'Erreur : confondre température de couleur et température de la lampe.'),
       F('faux : plus la température de couleur est basse, plus la lumière est bleue', 'Erreur : sens inversé ; un corps peu chaud rougit, un corps très chaud bleuit.'),
     ] }),
