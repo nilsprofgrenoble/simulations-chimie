@@ -10,15 +10,15 @@ const DIFF_ONDES = ['34:ondDiffraction', '37:probleme:ond-fil-diametre', '37:rel
   '37:prevoir:ond-diffraction-fente', '37:prevoir:ond-diffraction-longueur-onde', '37:prevoir:ond-diffraction-ecran-recule', '37:prevoir:ond-diffraction-situation',
   '77:plausible:ond-diff-nm-non-converti', '77:plausible:ond-diff-fente-ok', '77:plausible:ond-cuve-ouverture-ok', '77:compat:ond-fil-fabricant'];
 const YOUNG_ONDES = ['34:ondYoung', '37:relation:ond-rel-young-fentes', '37:hypothese:ond-hyp-young-interfrange', '37:prevoir:ond-young-ecart-fentes', '37:prevoir:ond-young-couleur',
-  '77:plausible:ond-young-interfrange-ok', '77:plausible:ond-young-mm-m', '77:compat:ond-young-deux-methodes'];
-const ITF_ONDES = ['37:prevoir:ond-interferences-retard-entier', '37:prevoir:ond-interferences-retard-demi'];
+  '77:plausible:ond-young-interfrange-ok', '77:compat:ond-young-deux-methodes'];
+const ITF_ONDES = ['37:prevoir:ond-interferences-retard-demi'];
 const RESEAU = ['34:ondReseau', '37:relation:ond-rel-reseau-lambda', '37:hypothese:ond-hyp-reseau-formule', '37:prevoir:ond-reseau-pas-divise', '37:prevoir:ond-reseau-lumiere-blanche',
-  '37:prevoir:ond-reseau-nombre-taches', '37:prevoir:ond-reseau-interet', '37:prevoir:ond-spectro-principe', '37:prevoir:ond-spectro-recouvrement',
-  '77:plausible:ond-reseau-sinus-superieur-un', '77:plausible:ond-reseau-pas-ok', '77:plausible:ond-reseau-traits-par-mm', '77:plausible:ond-spectro-angle-ok', '77:compat:ond-reseau-laser-vert'];
-const DOPPLER = ['34:dop-chariot', '34:dopg-laser', '37:hypothese:ond-hyp-doppler', '37:prevoir:dop-sens', '37:prevoir:dop-proportion', '37:prevoir:dop-duree',
-  '37:prevoir:dopg-derriere', '37:prevoir:dopg-limite', '37:prevoir:dopg-lumiere', '77:plausible:dop-val-vitesse', '77:plausible:dopg-val-laser'];
-const ECHO = ['34:ondEcho', '37:prevoir:ech-aller-retour', '37:prevoir:ech-frequence-resolution', '37:prevoir:ech-interface-gel', '37:prevoir:e2d-eventail',
-  '37:prevoir:e2d-profondeur-apparente', '37:prevoir:e2d-frequence-profondeur', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur'];
+  
+  '77:plausible:ond-reseau-sinus-superieur-un', '77:plausible:ond-reseau-pas-ok', '77:plausible:ond-spectro-angle-ok', '77:compat:ond-reseau-laser-vert'];
+const DOPPLER = ['34:dop-chariot', '34:dopg-laser', '37:hypothese:ond-hyp-doppler', '37:prevoir:dop-sens', '37:prevoir:dop-proportion',
+  '37:prevoir:dopg-derriere', '37:prevoir:dopg-limite', '37:prevoir:dopg-lumiere', '77:plausible:dop-val-vitesse'];
+const ECHO = ['34:ondEcho', '37:prevoir:e2d-eventail',
+  '37:prevoir:e2d-profondeur-apparente', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur'];
 
 export default {
   'tg-ondes': [
@@ -44,7 +44,7 @@ export default {
     { id: 'doppler', nom: 'L’effet Doppler', capacite: 'Exploiter le décalage Doppler δf = f_e·v / c pour déterminer une vitesse ; prévoir le sens du décalage de fréquence.',
       refs: DOPPLER },
     { id: 'son', nom: 'Le son : hauteur, timbre et niveau sonore', capacite: 'Distinguer hauteur et timbre ; relier l’intensité sonore au niveau en décibels et prévoir l’effet d’une distance ou d’une source de plus.',
-      refs: ['36:dop-calcul', '36:dopg-calcul', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '37:prevoir:son-hauteur-timbre', '77:plausible:son-deux-sources-niveau'] },
+      refs: ['36:dop-calcul', '36:dopg-calcul', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '77:plausible:son-deux-sources-niveau'] },
     { id: 'onde-sinus', nom: 'Onde progressive sinusoïdale : périodicités, longueur d’onde et photon', capacite: 'Caractériser une onde progressive sinusoïdale par sa fréquence, sa période, sa longueur d’onde et sa célérité ; distinguer périodicité temporelle et spatiale ; exploiter λ = v·T ; exploiter E = h·f pour un photon.',
       refs: ['37:prevoir:ondsi-ana-photo', '37:prevoir:ondsi-ana-freq', '37:prevoir:ondsi-ana-milieu', '77:plausible:ondsi-val-ultrason', '34:ondsi-sapp-hp', '34:ondsi-sapp-laser', '36:ondsi-relations'] },
     { id: 'onde-puissance', nom: 'Puissance moyenne et amplitude', capacite: 'Exprimer la relation de proportionnalité entre la puissance moyenne transportée par une onde et le carré de l’amplitude du signal.',

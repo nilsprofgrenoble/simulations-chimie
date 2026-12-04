@@ -293,15 +293,15 @@ export const ENONCES = [
         ', et se rapproche d’un récepteur fixe. La célérité du son dans l’air est ', T('c'), '. '];
       if (q === 0) {
         tokens.df = tok(`${p.df} Hz`, 'Décalage Doppler lu sur le spectre (écart entre la fréquence reçue et la fréquence émise)', p.df, 'Hz');
-        return { tokens, derivees: [{ id: 'rap', nom: 'Rapport δf / f_e (égal à v / c)', expr: 'δf / f_e', val: p.df / p.fe, u: '' }],
+        return { tokens, derivees: ['Rapport frac(δf|f_e), égal à frac(v|c)'],
           texte: [...debut, 'Sur le spectre du signal reçu, le décalage Doppler lu vaut ', T('df'), '. À quelle vitesse roule le chariot ?'],
           utiles: ['fe', 'c', 'df'],
           raisons: { L: 'La longueur du rail ne joue pas dans l’effet Doppler : seule la vitesse compte, pas la distance parcourue.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
           cherche: { bonne: 'La vitesse v du chariot (en m/s)', faux: ['La fréquence reçue f_r (en Hz)', 'La longueur d’onde émise λ (en m)', 'La durée de l’enregistrement T (en s)'] },
-          manque: null, solution: { txt: 'v = c × δf / f_e (v très inférieure à c)', val: 340 * p.df / p.fe, u: 'm/s' } };
+          manque: null, solution: { txt: 'v = frac(c × δf|f_e) (v très inférieure à c)', val: 340 * p.df / p.fe, u: 'm/s' } };
       }
       tokens.v = tok(`${nb(p.v, 2)} m/s`, 'Vitesse du chariot', p.v, 'm·s⁻¹');
-      return { tokens, derivees: [{ id: 'rap', nom: 'Rapport v / c', expr: 'v / c', val: p.v / c, u: '' }],
+      return { tokens, derivees: ['Rapport frac(v|c)'],
         texte: [...debut, 'Le chariot roule à ', T('v'), '. Quel décalage Doppler s’attend-on à lire sur le spectre ?'],
         utiles: ['fe', 'c', 'v'],
         raisons: { L: 'La longueur du rail ne joue pas dans l’effet Doppler.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
@@ -321,15 +321,15 @@ export const ENONCES = [
         P: tok(`${p.P} mW`, 'Puissance du laser', p.P / 1000, 'W'),
         m: tok(`${p.m} g`, 'Masse du chariot', p.m / 1000, 'kg'),
       };
-      const debut = ['Une diode laser de puissance ', T('P'), ' est fixée sur un chariot de masse ', T('m'), ' qui roule à vitesse constante vers un récepteur fixe. La lumière émise a pour longueur d’onde ', T('lam'),
-        ' ; la célérité de la lumière est ', T('c'), '. La vitesse du chariot est très inférieure à celle de la lumière. '];
-      const derivees = [{ id: 'fe', nom: 'Fréquence émise f_e', expr: 'f_e = frac(c|λ)', val: fe, u: 'Hz' }];
+      const debut = ['Une diode laser de puissance ', T('P'), ', fixée sur un chariot de masse ', T('m'), ', roule vers un récepteur fixe. Sa lumière a pour longueur d’onde ', T('lam'),
+        ' ; la célérité de la lumière est ', T('c'), '. Le chariot est très lent devant la lumière. '];
+      const derivees = ['Fréquence émise : f_e = frac(c|λ)'];
       if (q === 0) {
         tokens.v = tok(`${nb(p.v, 1)} m/s`, 'Vitesse du chariot', p.v, 'm·s⁻¹');
         return { tokens, derivees, texte: [...debut, 'Le chariot roule à ', T('v'), '. Quel décalage Doppler observe-t-on sur la fréquence de la lumière reçue ?'],
           utiles: ['lam', 'c', 'v'],
           raisons: { P: 'La puissance du laser donne l’intensité lumineuse, pas la fréquence : elle n’intervient pas dans le décalage.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
-          cherche: { bonne: 'Le décalage Doppler δf (en Hz)', faux: ['La fréquence émise f_e uniquement (en Hz)', 'La vitesse du chariot (en m/s)', 'Le décalage relatif δf / f_e (sans unité)'] },
+          cherche: { bonne: 'Le décalage Doppler δf (en Hz)', faux: ['La fréquence émise f_e uniquement (en Hz)', 'La vitesse du chariot (en m/s)', 'Le décalage relatif frac(δf|f_e) (sans unité)'] },
           manque: null, solution: { txt: 'f_e = frac(c|λ) puis δf = frac(f_e × v|c)', val: df, u: 'Hz' } };
       }
       const dfAff = Number((df / 1e6).toFixed(2));
@@ -338,7 +338,7 @@ export const ENONCES = [
         utiles: ['lam', 'c', 'df'],
         raisons: { P: 'La puissance du laser n’intervient pas dans le décalage de fréquence.', m: 'La masse du chariot n’intervient pas dans le décalage de fréquence.' },
         cherche: { bonne: 'La vitesse v du chariot (en m/s)', faux: ['La fréquence émise f_e (en Hz)', 'La fréquence reçue f_r (en Hz)', 'L’énergie d’un photon (en J)'] },
-        manque: null, solution: { txt: 'f_e = frac(c|λ) puis v = c × δf / f_e', val: c * dfAff * 1e6 / fe, u: 'm/s' } };
+        manque: null, solution: { txt: 'f_e = frac(c|λ) puis v = frac(c × δf|f_e)', val: c * dfAff * 1e6 / fe, u: 'm/s' } };
     },
   },
   // ───────────────────────────── Cinétique (TG) : vitesse volumique et loi d’ordre 1
@@ -2985,8 +2985,8 @@ export const ENONCES = [
         Vd: tok(`${p.Vd} mL`, 'Volume de distillat recueilli', p.Vd, 'mL'),
         y: tok(`${p.y} %`, 'Proportion d’éthanol dans le distillat (en volume)', p.y, '%'),
       };
-      const debut = ['On distille avec une colonne (distillation fractionnée) ', T('V'), ' d’un mélange eau–éthanol qui contient ', T('x'), ' d’éthanol en volume. Le chauffe-ballon a une puissance de ', T('P'),
-        '. L’éthanol bout à ', T('Te'), ' (l’eau à 100 °C). On recueille ', T('Vd'), ' d’un distillat qui contient ', T('y'), ' d’éthanol en volume (pourcentages mesurés à la même température). L’éthanol qui n’est pas dans le distillat reste dans le ballon. '];
+      const debut = ['On distille ', T('V'), ' d’un mélange eau–éthanol à ', T('x'), ' d’éthanol (en volume), avec une colonne et un chauffe-ballon de ', T('P'),
+        '. L’éthanol bout à ', T('Te'), ' (l’eau à 100 °C). On recueille ', T('Vd'), ' de distillat à ', T('y'), ' d’éthanol (en volume). Le reste de l’éthanol demeure dans le ballon. '];
       const Vi = p.V * p.x / 100, Vr = p.Vd * p.y / 100;
       const rTemp = 'La température d’ébullition explique la séparation, mais n’entre pas dans le calcul d’un volume ou d’un rendement.';
       const rPuis = 'La puissance de chauffe fixe la vitesse de chauffage (donc la durée de la distillation), pas les volumes.';
@@ -2996,8 +2996,8 @@ export const ENONCES = [
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le volume du mélange initial', 'Il manque la proportion d’éthanol dans le mélange', 'Il ne manque que la masse volumique de l’éthanol'],
           expl: `Tout est dans l’énoncé : le volume du mélange (${tokens.V.aff}) et sa proportion d’éthanol en volume (${tokens.x.aff}). Un pourcentage en volume s’applique à un volume : V_éthanol = x × V. Aucune masse volumique n’est nécessaire.` },
         solution: { txt: 'V_éthanol = (frac(x|100)) × V', val: Vi, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quel est le rendement de la distillation (volume d’éthanol récupéré par rapport au volume d’éthanol présent) ?'], utiles: ['V', 'x', 'Vd', 'y'],
-        derivees: [{ id: 'Vi', nom: 'Volume d’éthanol présent au départ', expr: 'V_i = frac(V × x|100)', val: Vi, u: 'mL' }, { id: 'Vr', nom: 'Volume d’éthanol dans le distillat', expr: 'V_r = frac(V_distillat × y|100)', val: Vr, u: 'mL' }],
+      return { tokens, texte: [...debut, 'Quel est le rendement en éthanol de la distillation ?'], utiles: ['V', 'x', 'Vd', 'y'],
+        derivees: ['Volume d’éthanol présent au départ : V_i = frac(V × x|100)', 'Volume d’éthanol dans le distillat : V_r = frac(V_distillat × y|100)'],
         raisons: { P: rPuis, Te: rTemp },
         cherche: { bonne: 'Le rendement : éthanol récupéré / éthanol présent (en %)', faux: ['Le rendement : volume de distillat / volume de mélange initial (en %)', 'Le volume d’éthanol récupéré dans le distillat (en mL)', 'Le volume d’éthanol non récupéré dans le distillat (en mL)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque le volume de distillat recueilli', 'Il manque la proportion d’éthanol dans le distillat', 'Il ne manque que la masse volumique de l’éthanol'],
@@ -3017,8 +3017,8 @@ export const ENONCES = [
         s20: tok(`${p.s20} g pour 100 g d’eau`, 'Solubilité du nitrate de potassium à 20 °C', p.s20, 'g pour 100 g d’eau'),
         dur: tok(`${p.dur} minutes`, 'Durée du refroidissement', p.dur, 'min'),
       };
-      const debut = ['On prépare à 60 °C une solution saturée de nitrate de potassium dans ', T('me'), ' d’eau, dans un bécher de masse ', T('mb'), ' (vide). À 60 °C, la solubilité du nitrate de potassium est de ',
-        T('s60'), ' ; à 20 °C, elle est de ', T('s20'), '. On refroidit la solution lentement jusqu’à 20 °C en ', T('dur'), '. '];
+      const debut = ['On prépare à 60 °C une solution saturée de nitrate de potassium dans ', T('me'), ' d’eau (bécher vide : ', T('mb'), '). Solubilité : ',
+        T('s60'), ' à 60 °C, ', T('s20'), ' à 20 °C. On refroidit lentement jusqu’à 20 °C en ', T('dur'), '. '];
       const m60 = p.s60 * p.me / 100, m20 = p.s20 * p.me / 100;
       const rB = 'Le bécher n’intervient pas dans la quantité de soluté dissous.', rD = 'La durée du refroidissement ne change pas les masses à l’équilibre.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle masse de nitrate de potassium est dissoute dans la solution à 60 °C ?'], utiles: ['me', 's60'],
@@ -3027,8 +3027,8 @@ export const ENONCES = [
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la masse d’eau de la solution', 'Il manque la solubilité du nitrate de potassium à 60 °C', 'Il ne manque que la masse molaire du nitrate de potassium'],
           expl: `Tout est dans l’énoncé : la masse d’eau (${tokens.me.aff}) et la solubilité à 60 °C (${tokens.s60.aff}). La solubilité est proportionnelle à la masse d’eau : on ramène la valeur donnée « pour 100 g d’eau » à la masse d’eau de l’énoncé. La masse molaire n’intervient pas : on raisonne en masses.` },
         solution: { txt: 'm_dissoute(60 °C) = frac(s₆₀ × m_eau|100)', val: m60, u: 'g' } };
-      return { tokens, texte: [...debut, 'On suppose que la solution est de nouveau saturée à 20 °C et qu’il n’y a pas d’évaporation. Quelle masse de cristaux obtient-on à 20 °C ?'], utiles: ['me', 's60', 's20'],
-        derivees: [{ id: 'm60', nom: 'Masse dissoute à 60 °C', expr: 'm₆₀ = frac(s₆₀ × m_eau|100)', val: m60, u: 'g' }, { id: 'm20', nom: 'Masse encore dissoute à 20 °C', expr: 'm₂₀ = frac(s₂₀ × m_eau|100)', val: m20, u: 'g' }],
+      return { tokens, texte: [...debut, 'On suppose la solution saturée à 20 °C, sans évaporation. Quelle masse de cristaux obtient-on ?'], utiles: ['me', 's60', 's20'],
+        derivees: ['Masse dissoute à 60 °C : m₆₀ = frac(s₆₀ × m_eau|100)', 'Masse encore dissoute à 20 °C : m₂₀ = frac(s₂₀ × m_eau|100)'],
         raisons: { mb: rB, dur: rD },
         cherche: { bonne: 'La masse de cristaux formés au refroidissement (en g)', faux: ['La masse de nitrate de potassium dissoute à 60 °C (en g)', 'La masse de nitrate de potassium encore dissoute à 20 °C (en g)', 'La masse totale de solution à 60 °C (en g)'] },
         manque: { bonne: 'Il ne manque aucune donnée pour ce calcul', faux: ['Il manque la solubilité du nitrate de potassium à 20 °C', 'Il manque la masse d’eau de la solution', 'Il ne manque que la masse volumique de la solution'],
@@ -3038,7 +3038,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Mesure et incertitudes (TSTL)
   {
-    id: 'incertA', domaine: 'Mesure et incertitudes', titre: 'Incertitude d’une série de mesures répétées', noms: ['Incertitude-type de la moyenne', 'Incertitude élargie', 'Borne haute de l’intervalle'],
+    id: 'incertA', domaine: 'Mesure et incertitudes', titre: 'Incertitude d’une série de mesures répétées', noms: ['Incertitude-type de la moyenne', 'Incertitude élargie'],
     gen: () => { const n = tire([9, 16, 25]), u0 = tire([0.03, 0.04, 0.05]); return { n, s: Math.round(u0 * Math.sqrt(n) * 100) / 100, xm: tire([12.4, 15.2, 18.6, 20.3, 22.7, 24.1]), k: 2, res: tire([0.01, 0.02]), dur: tire([10, 15, 20]) }; },
     build: (p, q) => {
       const u = p.s / Math.sqrt(p.n), U = p.k * u;
@@ -3050,8 +3050,8 @@ export const ENONCES = [
         res: tok(`${nb(p.res, 2)} mL`, 'Résolution de la burette', p.res, 'mL'),
         dur: tok(`${p.dur} min`, 'Durée de la série', p.dur, 'min'),
       };
-      const debut = ['On répète ', T('n'), ' fois le titrage d’une même solution, dans les mêmes conditions.\n\nLe volume équivalent moyen est ', T('xm'), ' et l’écart-type expérimental de la série vaut ', T('s'),
-        '.\n\nLa burette (numérique) a une résolution de ', T('res'), ' ; la série a duré ', T('dur'), '.\n\nOn élargit l’incertitude avec ', T('k'), ' (convention : niveau de confiance voisin de 95 % si les mesures sont indépendantes et suivent une loi normale, hypothèses faites ici ; un peu moins pour un petit nombre de mesures). '];
+      const debut = ['On répète ', T('n'), ' fois le même titrage (burette numérique, résolution ', T('res'), '). Volume moyen : ', T('xm'), ' ; écart-type expérimental : ', T('s'),
+        ' ; durée : ', T('dur'), '. Élargissement : ', T('k'), ' (mesures indépendantes, loi normale supposées). '];
       const ur = p.res / Math.sqrt(6), pc = (Math.sqrt(1 + (ur / u) ** 2) - 1) * 100;   // deux lectures de burette, loi rectangulaire : u_res = r / (2√3) par lecture
       const rRes0 = `La résolution de la burette est une autre source d’incertitude (type B) : pour deux lectures, u_res = frac(r|sqrt(6)) ≈ ${nb(ur, 3)} mL. Ajoutée en quadrature à u ≈ ${nb(u, 3)} mL, elle ne la modifierait que d’environ ${nb(pc, 1)} % : négligeable devant la dispersion, donc on se limite ici à l’incertitude de type A, u = frac(s|sqrt(n)).`;
       const rRes = q === 0 ? rRes0 : q === 1 ? rRes0.replace('on se limite ici à l’incertitude de type A, u = frac(s|sqrt(n)).', 'on calcule U = k × u avec l’incertitude de type A seule.') : rRes0.replace('on se limite ici à l’incertitude de type A, u = frac(s|sqrt(n)).', 'l’intervalle x̄ ± U se calcule avec l’incertitude de type A seule.');
@@ -3060,16 +3060,11 @@ export const ENONCES = [
         raisons: { xm: 'La valeur de la moyenne ne change pas l’incertitude : elle dépend de la dispersion et du nombre de mesures.', k: 'Le facteur d’élargissement sert pour l’incertitude élargie, pas pour l’incertitude-type.', res: rRes, dur: rDur },
         cherche: { bonne: 'L’incertitude-type u de la moyenne (en mL)', faux: ['L’incertitude élargie U (en mL)', 'L’incertitude relative frac(u|x̄) (sans unité)', 'La variance de la série (en mL²)'] },
         manque: null, solution: { txt: 'u = frac(s|sqrt(n))', val: u, u: 'mL' } };
-      if (q === 1) return { tokens, texte: [...debut, 'Quelle est l’incertitude élargie U associée à la moyenne de la série, obtenue à partir de l’incertitude-type de type A ?'], utiles: ['s', 'n', 'k'],
-        derivees: [{ id: 'u', nom: 'Incertitude-type de la moyenne', expr: 'u = frac(s|sqrt(n))', val: u, u: 'mL' }],
+      if (q === 1) return { tokens, texte: [...debut, 'Quelle est l’incertitude élargie U de la moyenne (à partir de l’incertitude-type de type A) ?'], utiles: ['s', 'n', 'k'],
+        derivees: ['Incertitude-type de la moyenne : u = frac(s|sqrt(n))'],
         raisons: { xm: 'La moyenne ne sert pas à calculer l’incertitude.', res: rRes, dur: rDur },
         cherche: { bonne: 'L’incertitude élargie U de la moyenne (en mL)', faux: ['L’incertitude-type u de la moyenne (en mL)', 'La borne basse x̄ − U de l’intervalle (en mL)', 'L’incertitude relative frac(U|x̄) (en %)'] },
         manque: null, solution: { txt: 'U = k × u', val: U, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quelle est la borne haute de l’intervalle x̄ ± U (x̄ : volume moyen de la série ; U : incertitude élargie associée à cette moyenne, obtenue à partir de l’incertitude-type de type A) ?'], utiles: ['xm', 's', 'n', 'k'],
-        derivees: [{ id: 'u', nom: 'Incertitude-type de la moyenne', expr: 'u = frac(s|sqrt(n))', val: u, u: 'mL' }, { id: 'U', nom: 'Incertitude élargie', expr: 'U = k × u', val: U, u: 'mL' }],
-        raisons: { res: rRes, dur: rDur },
-        cherche: { bonne: 'La plus grande valeur de l’intervalle centré sur x̄ (en mL)', faux: ['La plus petite valeur de l’intervalle centré sur x̄ (en mL)', 'La demi-largeur de l’intervalle centré sur x̄ (en mL)', 'La largeur totale de l’intervalle centré sur x̄ (en mL)'] },
-        manque: null, solution: { txt: 'x̄ + U', val: p.xm + U, u: 'mL' } };
     },
   },
   {
@@ -3089,15 +3084,15 @@ export const ENONCES = [
         n: tok(`${p.n} dosages`, 'Nombre de dosages de la série', p.n, ''),
         theta: tok(`${p.theta} °C`, 'Température du laboratoire', p.theta, '°C'),
       };
-      const debut = ['On dose une solution étalon et on trouve ', T('x'), ', avec une incertitude-type ', T('u'), ' (déjà calculée à partir de ', T('n'), '). La valeur de référence de l’étalon est ', T('cref'),
-        '. Le laboratoire est à ', T('theta'), '. '];
+      const debut = ['On dose une solution étalon : ', T('x'), ' avec une incertitude-type ', T('u'), ' (calculée sur ', T('n'), '). Référence de l’étalon : ', T('cref'),
+        '. Laboratoire à ', T('theta'), '. '];
       const rN = 'Le nombre de dosages a déjà servi à calculer l’incertitude-type, qui est donnée.', rT = 'La température n’intervient pas dans la comparaison.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’écart entre la mesure et la référence ?'], utiles: ['x', 'cref'],
         raisons: { u: 'L’incertitude-type sert à juger l’écart, pas à le calculer.', n: rN, theta: rT },
         cherche: { bonne: 'L’écart |x − x_ref| entre mesure et référence (en mol·L⁻¹)', faux: ['L’incertitude élargie U de la mesure (en mol·L⁻¹)', 'Le rapport de l’écart à l’incertitude-type (sans unité)', 'L’erreur relative de la mesure par rapport à la référence (en %)'] },
         manque: null, solution: { txt: '|x − x_ref|', val: p.d, u: 'mol·L⁻¹' } };
-      return { tokens, texte: [...debut, 'La mesure est-elle compatible avec la référence ? (On admet que les résultats suivent une loi normale, que la valeur de référence est connue avec une incertitude négligeable et que le nombre de dosages est assez grand pour que l’incertitude donnée soit bien connue. On applique le critère usuel : la mesure est jugée compatible si l’écart normalisé est au plus égal à 2 ; si la mesure et la référence étaient réellement en accord, un écart normalisé supérieur à 2 apparaîtrait moins d’une fois sur vingt environ.)'], utiles: ['x', 'cref', 'u'],
-        derivees: [{ id: 'e', nom: 'Écart à la référence', expr: '|x − x_ref|', val: p.d, u: 'mol·L⁻¹' }, { id: 'r', nom: 'Écart rapporté à l’incertitude-type', expr: '|x − x_ref| / u', val: p.d / p.u, u: '' }],
+      return { tokens, texte: [...debut, 'La mesure est-elle compatible avec la référence ? (Loi normale, référence exacte, assez de dosages ; critère : écart divisé par u au plus égal à 2.)'], utiles: ['x', 'cref', 'u'],
+        derivees: ['Écart à la référence : |x − x_ref|', 'Écart normalisé : écart divisé par u'],
         raisons: { n: 'Le nombre de dosages a déjà servi à calculer l’incertitude-type, qui est donnée ; on le suppose assez grand (20 dosages ou plus) pour que le seuil 2 convienne : avec peu de dosages, le seuil serait plus grand.', theta: rT },
         cherche: { bonne: 'Si la mesure est compatible avec la référence (oui ou non)', faux: ['L’écart |x − x_ref| entre mesure et référence (en mol·L⁻¹)', 'L’incertitude élargie U de la mesure (en mol·L⁻¹)', 'Le pourcentage d’erreur par rapport à la référence (en %)'] },
         manque: null, solution: { txt: `écart normalisé = |x − x_ref| / u = ${nb(p.d / p.u, 2)} ; seuil 2 : ${p.d / p.u <= 2 ? 'rapport au plus égal à 2, la mesure est compatible avec la référence (réponse : oui)' : 'rapport supérieur à 2, la mesure n’est pas compatible avec la référence (réponse : non)'}`, val: p.d / p.u, u: '' } };
@@ -3608,25 +3603,24 @@ export const ENONCES = [
         rho: tok(`${nb(p.rho, 2)} g·mL⁻¹`, 'Masse volumique de l’huile essentielle', p.rho, 'g·mL⁻¹'),
         Vh: tok(`${p.Vh} L`, 'Volume d’hydrolat recueilli', p.Vh, 'L'),
       };
-      const debut = ['Un producteur extrait l’huile essentielle de lavande par hydrodistillation. Il charge l’alambic avec ', T('mp'), ' de fleurs fraîches et ', T('Veau'), ' d’eau, puis chauffe avec une résistance électrique de puissance ', T('P'),
-        ' (supposée constante) pendant ', T('t'), '. La vapeur en tête de colonne est à ', T('T'), '. Dans l’essencier, il recueille ', T('mh'), ' d’huile essentielle, de masse volumique ', T('rho'),
-        ', en plus de ', T('Vh'), ' d’hydrolat (l’eau aromatique). '];
+      const debut = ['Un producteur extrait l’huile essentielle de lavande par hydrodistillation : ', T('mp'), ' de fleurs fraîches et ', T('Veau'), ' d’eau dans l’alambic, chauffés ', T('t'), ' par une résistance de ', T('P'),
+        '. Vapeur en tête : ', T('T'), '. Recueilli : ', T('mh'), ' d’huile essentielle (', T('rho'), ') et ', T('Vh'), ' d’hydrolat. '];
       const rEau = 'Le volume d’eau chargé n’entre pas dans le calcul demandé : la masse d’huile recueillie est donnée directement, il n’y a pas à la déduire de l’eau chargée.';
       const rT = 'La température de la vapeur explique le procédé (le mélange eau–huile bout sous 100 °C), mais n’entre pas dans le calcul demandé.';
       const rHyd = 'L’hydrolat est la phase aqueuse du distillat : il ne donne pas la quantité d’huile essentielle, qui est comptée à part.';
       const rMp = 'La masse de fleurs sert à comparer l’huile obtenue à la matière végétale, pas à calculer un volume ni une énergie.';
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rendement massique d’extraction, c’est-à-dire la masse d’huile essentielle recueillie par rapport à la masse de fleurs fraîches ?'], utiles: ['mp', 'mh'],
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rendement massique d’extraction de l’huile ?'], utiles: ['mp', 'mh'],
         raisons: { Veau: rEau, P: 'La puissance de chauffe détermine l’énergie dépensée, pas la quantité d’huile extraite.', t: 'La durée de distillation n’apparaît pas dans un rapport de masses.', T: rT, rho: 'La masse volumique servirait à passer d’une masse à un volume : ici on compare deux masses.', Vh: rHyd },
         cherche: { bonne: 'Le rendement massique : masse d’huile / masse de fleurs fraîches (en %)', faux: ['La teneur en huile de l’hydrolat : masse d’huile / volume d’hydrolat (en g·L⁻¹)', 'La masse d’huile obtenue par litre d’eau chargée (en g·L⁻¹)', 'Le volume d’huile essentielle recueillie (en mL)'] },
         manque: null,
         solution: { txt: 'η = frac(m_huile|m_fleurs) × 100', val: p.mh / (p.mp * 1000) * 100, u: '%' } };
-      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quel volume occupe l’huile essentielle recueillie dans l’essencier ?'], utiles: ['mh', 'rho'],
+      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quel volume occupe l’huile essentielle recueillie ?'], utiles: ['mh', 'rho'],
         raisons: { mp: rMp, Veau: rEau, P: 'La puissance de chauffe n’a aucun lien avec le volume d’huile recueillie.', t: 'La durée de distillation n’intervient pas dans le calcul d’un volume à partir d’une masse.', T: rT, Vh: rHyd },
         cherche: { bonne: 'Le volume d’huile essentielle recueillie (en mL)', faux: ['La masse d’huile essentielle recueillie (en g)', 'Le volume total du distillat, huile et hydrolat (en L)', 'La masse volumique de l’hydrolat (en g·mL⁻¹)'] },
         manque: null,
         solution: { txt: 'V = frac(m_huile|ρ)', val: p.mh / p.rho, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quelle énergie électrique a été dépensée, en moyenne, pour obtenir un gramme d’huile essentielle ?'], utiles: ['P', 't', 'mh'],
-        derivees: [{ id: 'E', nom: 'Énergie électrique dépensée E', expr: 'E = P × Δt', val: p.P * p.t, u: 'kWh' }],
+      return { tokens, texte: [...debut, 'Quelle énergie électrique a été dépensée par gramme d’huile ?'], utiles: ['P', 't', 'mh'],
+        derivees: ['Énergie électrique dépensée : E = P × Δt'],
         raisons: { mp: rMp, Veau: rEau, T: rT, rho: 'La masse volumique de l’huile ne sert pas à calculer une énergie.', Vh: rHyd },
         cherche: { bonne: 'L’énergie électrique dépensée par gramme d’huile essentielle (en Wh·g⁻¹)', faux: ['L’énergie électrique totale dépensée (en kWh)', 'L’énergie électrique dépensée par kilogramme de fleurs (en kWh·kg⁻¹)', 'La puissance moyenne de chauffe par gramme d’huile (en W·g⁻¹)'] },
         manque: null,
@@ -3647,26 +3641,26 @@ export const ENONCES = [
         Pv: tok(`${nb(p.Pv, 1)} bar`, 'Pression de la vapeur de chauffe', p.Pv, 'bar'),
         th: tok(`${p.th} °C`, 'Température d’ébullition du jus dans l’évaporateur', p.th, '°C'),
       };
-      const debut = ['Dans une sucrerie, un évaporateur fonctionne en continu et en régime permanent. Il reçoit un jus sucré (solution aqueuse de saccharose) au débit massique de ', T('q1'), ', qui contient ', T('w1'),
-        ' de saccharose en masse. Il en sort un sirop concentré à ', T('w2'), ' de saccharose en masse, et de la vapeur d’eau pure.\n\nL’évaporateur a une surface d’échange de ', T('S'), ' ; il est chauffé par de la vapeur sous ', T('Pv'),
-        ' et le jus y bout à ', T('th'), '. Le saccharose n’est pas entraîné avec la vapeur et ne cristallise pas. '];
+      const debut = ['Un évaporateur de sucrerie fonctionne en régime permanent. Il reçoit ', T('q1'), ' de jus à ', T('w1'),
+        ' de saccharose (en masse) et fournit un sirop à ', T('w2'), ' et de la vapeur d’eau pure. Surface : ', T('S'), ' ; vapeur de chauffe : ', T('Pv'),
+        '. Le saccharose ne s’évapore ni ne cristallise. '];
       const qs = p.q1 * p.w1 / 100, q2 = qs / (p.w2 / 100), qe = p.q1 - q2;
       const rTher = 'Les caractéristiques thermiques de l’évaporateur (surface, pression de chauffe, température) fixent la puissance et la vitesse d’évaporation, pas le bilan de matière.';
       const rW2 = 'La teneur du sirop de sortie sert à calculer ce qui sort, pas la quantité de saccharose qui entre.';
-      const rThermique = { S: rTher, Pv: rTher, th: rTher };
-      const dQs = { id: 'qs', nom: 'Débit massique de saccharose (le même à l’entrée et à la sortie)', expr: 'q_saccharose = frac(q₁ × w₁|100)', val: qs, u: 't·h⁻¹' };
-      const dQ2 = { id: 'q2', nom: 'Débit massique de sirop de sortie', expr: 'q₂ = frac(q_saccharose|w₂ / 100)', val: q2, u: 't·h⁻¹' };
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le débit massique de saccharose qui entre dans l’évaporateur ?'], utiles: ['q1', 'w1'],
+      const rThermique = { S: rTher, Pv: rTher };
+      const dQs = 'Débit massique de saccharose (le même à l’entrée et à la sortie) : q_saccharose = frac(q₁ × w₁|100)';
+      const dQ2 = 'Débit massique de sirop de sortie : q₂ = frac(q_saccharose × 100|w₂)';
+      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le débit de saccharose entrant ?'], utiles: ['q1', 'w1'],
         raisons: { w2: rW2, ...rThermique },
         cherche: { bonne: 'Le débit massique de saccharose dans le jus d’entrée (en t·h⁻¹)', faux: ['Le débit massique d’eau dans le jus d’entrée (en t·h⁻¹)', 'Le débit massique de sirop à la sortie (en t·h⁻¹)', 'Le débit massique d’eau évaporée (en t·h⁻¹)'] },
         manque: null, solution: { txt: 'q_saccharose = frac(q₁ × w₁|100)', val: qs, u: 't·h⁻¹' } };
-      if (q === 1) return { tokens, derivees: [dQs, dQ2], texte: [...debut, 'Quel est le débit massique d’eau évaporée ?'], utiles: ['q1', 'w1', 'w2'],
+      if (q === 1) return { tokens, derivees: [dQs, dQ2], texte: [...debut, 'Quel est le débit d’eau évaporée ?'], utiles: ['q1', 'w1', 'w2'],
         raisons: rThermique,
         cherche: { bonne: 'Le débit massique d’eau évaporée (en t·h⁻¹)', faux: ['Le débit massique de sirop à la sortie (en t·h⁻¹)', 'Le débit massique de saccharose dans le jus (en t·h⁻¹)', 'Le débit massique d’eau contenue dans le jus d’entrée (en t·h⁻¹)'] },
         manque: null, solution: { txt: 'q_évaporée = q₁ − q₂, avec q₂ = frac(q₁ × w₁|w₂)', val: qe, u: 't·h⁻¹' } };
       tokens.dur = tok(`${p.dur} heures`, 'Durée de fonctionnement de la campagne', p.dur, 'h');
-      return { tokens, derivees: [dQs, dQ2, { id: 'qe', nom: 'Débit massique d’eau évaporée', expr: 'q_évaporée = q₁ − q₂', val: qe, u: 't·h⁻¹' }],
-        texte: [...debut, 'L’évaporateur fonctionne sans interruption pendant ', T('dur'), '. Quelle masse d’eau a-t-il évaporée pendant cette durée ?'], utiles: ['q1', 'w1', 'w2', 'dur'],
+      return { tokens, derivees: [dQs, dQ2, 'Débit massique d’eau évaporée : q_évaporée = q₁ − q₂'],
+        texte: [...debut, 'Il fonctionne ', T('dur'), ' sans interruption. Quelle masse d’eau évapore-t-il ?'], utiles: ['q1', 'w1', 'w2', 'dur'],
         raisons: rThermique,
         cherche: { bonne: 'La masse d’eau évaporée pendant la durée de fonctionnement (en t)', faux: ['Le débit massique d’eau évaporée (en t·h⁻¹)', 'La masse de sirop produite pendant la durée de fonctionnement (en t)', 'La masse de jus traitée pendant la durée de fonctionnement (en t)'] },
         manque: null, solution: { txt: 'm_évaporée = (q₁ − frac(q₁ × w₁|w₂)) × durée', val: qe * p.dur, u: 't' } };
@@ -3833,27 +3827,29 @@ export const ENONCES = [
   // ───────────────────────────── Ondes (TSTL) : diffraction, interférences, réseaux
   {
     id: 'ondDiffraction', schema: () => ({ type: 'diffraction', obstacle: 'fente' }), domaine: 'Ondes', titre: 'Largeur d’une fente par diffraction', noms: ['Angle d’ouverture', 'Largeur de la fente'],
-    gen: () => { const lam = tire([532, 633, 650]), a = tire([40, 50, 60, 80, 100]), D = tire([1.5, 2.0, 2.5, 3.0]); return { lam, a, D, L: Math.round(2 * lam * 1e-9 * D / (a * 1e-6) * 1e4) / 10, P: tire([1, 5]) }; },
+    gen: () => { const lam = tire([532, 633, 650]), a = tire([40, 50, 60, 80, 100]), D = tire([1.5, 2.0, 2.5, 3.0]); return { lam, a, D, L: Math.round(2 * lam * 1e-9 * D / (a * 1e-6) * 1e4) / 10, P: tire([1, 5]), H: tire([1, 2, 3]) }; },
     build: (p, q) => {
       const tokens = {
         lam: tok(`${p.lam} nm`, 'Longueur d’onde du laser', p.lam, 'nm'),
         P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'),
         D: tok(`${nb(p.D, 1)} m`, 'Distance entre la fente et l’écran', p.D, 'm'),
         L: tok(`${nb(p.L, 1)} mm`, 'Largeur de la tache centrale', p.L, 'mm'),
+        H: tok(`${p.H} cm`, 'Hauteur de la fente', p.H, 'cm'),
       };
       const theta = p.L * 1e-3 / (2 * p.D);
-      const debut = ['Un laser de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ' éclaire une fente fine et verticale. Sur un écran placé à ', T('D'), ' de la fente, la tache centrale de diffraction, mesurée entre ses deux premières extinctions, a une largeur ', T('L'),
-        '. Les angles sont petits : on prend tan θ ≈ θ, avec θ en radian ; l’angle d’ouverture θ est la demi-largeur angulaire de la tache centrale, vue depuis la fente, et on admet θ = λ / a pour une fente de largeur a. '];
+      const debut = ['Un laser de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ' éclaire une fente verticale de hauteur ', T('H'), '. À ', T('D'), ' de la fente, la tache centrale de diffraction (entre les deux premières extinctions) mesure ', T('L'),
+        '. Angles petits : θ, demi-largeur angulaire de la tache, vérifie θ = frac(λ|a). '];
       const rP = 'La puissance du laser change l’éclat de la figure, pas ses dimensions.';
+      const rH = 'La hauteur d’une fente verticale ne modifie pas la largeur de la figure de diffraction.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’angle d’ouverture θ de la figure ?'], utiles: ['L', 'D'],
-        raisons: { lam: 'La longueur d’onde servira ensuite à relier θ à la largeur de la fente, mais elle n’intervient pas pour obtenir θ à partir de la géométrie.', P: rP },
+        raisons: { lam: 'La longueur d’onde servira ensuite à relier θ à la largeur de la fente, mais elle n’intervient pas pour obtenir θ à partir de la géométrie.', P: rP, H: rH },
         cherche: { bonne: 'L’angle d’ouverture θ de la figure (en rad)', faux: ['La largeur a de la fente (en µm)', 'La largeur L de la tache centrale (en mm)', 'La longueur d’onde λ du laser (en nm)'] },
         manque: null, solution: { txt: 'θ = frac(L|2D)', val: theta, u: 'rad' } };
       return { tokens, texte: [...debut, 'Quelle est la largeur a de la fente ?'], utiles: ['lam', 'L', 'D'],
-        derivees: [{ id: 'theta', nom: 'Angle d’ouverture', expr: 'θ = frac(L|2D)', val: theta, u: 'rad' }],
-        raisons: { P: rP },
+        derivees: ['Angle d’ouverture : θ = frac(L|2D)'],
+        raisons: { P: rP, H: rH },
         cherche: { bonne: 'La largeur a de la fente (en µm)', faux: ['L’angle d’ouverture θ de la figure (en rad)', 'La largeur L de la tache centrale (en mm)', 'La longueur d’onde λ du laser (en nm)'] },
-        manque: null, solution: { txt: 'a = frac(λ|θ) = 2λD / L', val: p.lam * 1e-9 / theta * 1e6, u: 'µm' } };
+        manque: null, solution: { txt: 'a = frac(λ|θ) = frac(2 λ D|L)', val: p.lam * 1e-9 / theta * 1e6, u: 'µm' } };
     },
   },
   {
@@ -3863,7 +3859,7 @@ export const ENONCES = [
         const lam = tire([532, 633, 650]), l = tire([200, 250, 300, 400, 500]), a = tire([30, 40, 50]), D = tire([1.5, 2.0, 2.5, 3.0]), N = tire([7, 9, 11]);
         if ((N - 1) / 2 > 0.6 * l / a) continue;                       // les franges comptées restent bien lumineuses, dans la tache centrale de diffraction
         const i = lam * 1e-9 * D / (l * 1e-6) * 1e3;                   // mm
-        return { lam, l, a, D, N, X: Math.round((N - 1) * i * 10) / 10 };
+        return { lam, l, a, D, N, X: Math.round((N - 1) * i * 10) / 10, P: tire([1, 5]) };
       }
     },
     build: (p, q) => {
@@ -3873,17 +3869,19 @@ export const ENONCES = [
         D: tok(`${nb(p.D, 1)} m`, 'Distance entre les fentes et l’écran', p.D, 'm'),
         N: tok(`${p.N} franges brillantes`, 'Nombre de franges brillantes comptées', p.N, ''),
         X: tok(`${nb(p.X, 1)} mm`, 'Distance entre le centre de la première et celui de la dernière frange comptée', p.X, 'mm'),
+        P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'),
       };
       const i = p.X / (p.N - 1);
-      const debut = ['Un laser de longueur d’onde ', T('lam'), ' éclaire deux fentes identiques, de largeur ', T('a'), ' chacune, séparées par une distance l. L’écran est à ', T('D'), ' des fentes. On compte ', T('N'), ' consécutives, régulièrement espacées (la lumière diffractée par chaque fente étale la figure, mais on n’en tient pas compte ici) ; la distance entre le centre de la première et celui de la dernière vaut ', T('X'), '. '];
+      const debut = ['Un laser de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ' éclaire deux fentes identiques de largeur ', T('a'), ', distantes de l ; l’écran est à ', T('D'), '. On compte ', T('N'), ' consécutives et régulièrement espacées ; leurs centres extrêmes sont distants de ', T('X'), '. '];
+      const rP = 'La puissance du laser règle l’éclat des franges, pas leur espacement.';
       const rA = 'La largeur de chaque fente règle l’étendue de la zone éclairée (diffraction par chaque fente), pas l’écart entre deux franges voisines.';
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est l’interfrange i (distance entre deux franges brillantes consécutives) ?'], utiles: ['X', 'N'],
-        raisons: { lam: 'La longueur d’onde permettrait de calculer l’interfrange si l était connue ; ici l’interfrange est mesurée directement sur l’écran.', a: rA, D: 'La distance fentes-écran ne sert pas à mesurer une distance déjà relevée sur l’écran.' },
+        raisons: { lam: 'La longueur d’onde permettrait de calculer l’interfrange si l était connue ; ici l’interfrange est mesurée directement sur l’écran.', a: rA, P: rP, D: 'La distance fentes-écran ne sert pas à mesurer une distance déjà relevée sur l’écran.' },
         cherche: { bonne: 'L’interfrange i (en mm)', faux: ['La distance l entre les deux fentes (en µm)', 'La distance X divisée par le nombre N de franges (en mm)', 'La longueur d’onde λ du laser (en nm)'] },
         manque: null, solution: { txt: 'i = frac(X|N − 1) : N franges délimitent N − 1 interfranges', val: i, u: 'mm' } };
       return { tokens, texte: [...debut, 'Quelle est la distance l entre les deux fentes ?'], utiles: ['lam', 'D', 'X', 'N'],
-        derivees: [{ id: 'i', nom: 'Interfrange', expr: 'i = frac(X|N − 1)', val: i, u: 'mm' }],
-        raisons: { a: rA },
+        derivees: ['Interfrange : i = frac(X|N − 1)'],
+        raisons: { a: rA, P: rP },
         cherche: { bonne: 'La distance l entre les deux fentes (en µm)', faux: ['L’interfrange i (en mm)', 'La largeur a de chaque fente (en µm)', 'La distance D entre les fentes et l’écran (en m)'] },
         manque: null, solution: { txt: 'l = frac(λ·D|i)', val: p.lam * 1e-9 * p.D / (i * 1e-3) * 1e6, u: 'µm' } };
     },
@@ -3893,7 +3891,7 @@ export const ENONCES = [
     gen: () => {
       const lam = tire([405, 532, 650]), n = tire([200, 250, 400, 500]), D = tire([1.0, 1.5]), a = 1e3 / n;           // a en µm
       const th = Math.asin(lam * 1e-3 / a);                                                                               // sin θ₁ = λ / a (λ en nm, a en µm : facteur 10⁻³)
-      return { lam, n, D, a, x1: Math.round(D * Math.tan(th) * 1e3) / 10, P: tire([1, 5]) };                              // x₁ en cm, au mm près
+      return { lam, n, D, a, x1: Math.round(D * Math.tan(th) * 1e3) / 10, P: tire([1, 5]), w: tire([2, 3, 4]) };                              // x₁ en cm, au mm près
     },
     build: (p, q) => {
       const tokens = {
@@ -3902,22 +3900,24 @@ export const ENONCES = [
         D: tok(`${nb(p.D, 1)} m`, 'Distance entre le réseau et l’écran', p.D, 'm'),
         x1: tok(`${nb(p.x1, 1)} cm`, 'Distance entre la tache d’ordre 1 et la tache centrale', p.x1, 'cm'),
         P: tok(`${p.P} mW`, 'Puissance du laser', p.P, 'mW'),
+        w: tok(`${p.w} cm`, 'Largeur de la zone éclairée du réseau', p.w, 'cm'),
       };
       const th = Math.atan(p.x1 * 1e-2 / p.D), s1 = Math.sin(th);
       const rP = 'La puissance du laser change l’éclat des taches, pas leur position.';
+      const rW = 'La largeur de la zone éclairée change le nombre de traits utilisés, donc la finesse des taches, pas leur position.';
       const entete = ['Un laser éclaire sous incidence normale un réseau, placé à ', T('D'), ' d’un écran. '];
-      if (q === 0) return { tokens: { D: tokens.D, x1: tokens.x1, P: tokens.P }, derivees: [], texte: [...entete, 'Le laser a une puissance ', T('P'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est l’angle de déviation θ₁ de l’ordre 1 (en degré) ? '],
-        utiles: ['x1', 'D'], raisons: { P: rP },
+      if (q === 0) return { tokens: { D: tokens.D, x1: tokens.x1, P: tokens.P, w: tokens.w }, derivees: [], texte: [...entete, 'Le laser, de puissance ', T('P'), ', éclaire une zone de largeur ', T('w'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est l’angle de déviation θ₁ de l’ordre 1 (en degré) ? '],
+        utiles: ['x1', 'D'], raisons: { P: rP, w: rW },
         cherche: { bonne: 'L’angle de déviation θ₁ de l’ordre 1 (en degré)', faux: ['Le pas a du réseau (en µm)', 'La distance x₁ entre les deux taches (en cm)', 'Le sinus de l’angle θ₁ (sans unité)'] },
         manque: null, solution: { txt: 'tan θ₁ = frac(x₁|D), donc θ₁ = arctan(frac(x₁|D))', val: th * 180 / Math.PI, u: '°' } };
-      if (q === 1) return { tokens: { lam: tokens.lam, D: tokens.D, x1: tokens.x1, P: tokens.P }, texte: [...entete, 'Le laser a une longueur d’onde ', T('lam'), ' et une puissance ', T('P'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est le pas a du réseau, sachant que sin θ₁ = frac(λ|a) pour l’ordre 1 ? '],
-        utiles: ['lam', 'x1', 'D'], derivees: [{ id: 'th', nom: 'Angle de déviation de l’ordre 1', expr: 'θ₁ = arctan(frac(x₁|D))', val: th * 180 / Math.PI, u: '°' }],
-        raisons: { P: rP },
+      if (q === 1) return { tokens: { lam: tokens.lam, D: tokens.D, x1: tokens.x1, P: tokens.P, w: tokens.w }, texte: [...entete, 'Le laser, de longueur d’onde ', T('lam'), ' et de puissance ', T('P'), ', éclaire une zone de largeur ', T('w'), '. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quel est le pas a du réseau, sachant que sin θ₁ = frac(λ|a) pour l’ordre 1 ? '],
+        utiles: ['lam', 'x1', 'D'], derivees: ['Angle de déviation de l’ordre 1 : θ₁ = arctan(frac(x₁|D))'],
+        raisons: { P: rP, w: rW },
         cherche: { bonne: 'Le pas a du réseau (en µm)', faux: ['L’angle de déviation θ₁ de l’ordre 1 (en degré)', 'Le nombre de traits par millimètre du réseau (en mm⁻¹)', 'La longueur d’onde λ du laser (en nm)'] },
-        manque: null, solution: { txt: 'a = λ / sin θ₁', val: p.lam * 1e-9 / s1 * 1e6, u: 'µm' } };
-      return { tokens: { n: tokens.n, D: tokens.D, x1: tokens.x1, P: tokens.P }, texte: [...entete, 'Le réseau comporte ', T('n'), '. Le laser a une puissance ', T('P'), ' ; sa longueur d’onde est inconnue. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale (ordre 0). Quelle est la longueur d’onde λ du laser, sachant que sin θ₁ = frac(λ|a) pour l’ordre 1 ? '],
-        utiles: ['n', 'x1', 'D'], derivees: [{ id: 'a', nom: 'Pas du réseau', expr: 'a = frac(1|n)', val: 1e3 / p.n, u: 'µm' }, { id: 'th', nom: 'Angle de déviation de l’ordre 1', expr: 'θ₁ = arctan(frac(x₁|D))', val: th * 180 / Math.PI, u: '°' }],
-        raisons: { P: rP },
+        manque: null, solution: { txt: 'a = frac(λ|sin θ₁)', val: p.lam * 1e-9 / s1 * 1e6, u: 'µm' } };
+      return { tokens: { n: tokens.n, D: tokens.D, x1: tokens.x1, P: tokens.P, w: tokens.w }, texte: [...entete, 'Le réseau comporte ', T('n'), '. Le laser (puissance ', T('P'), ', zone éclairée de largeur ', T('w'), ') a une longueur d’onde inconnue. La tache d’ordre 1 est à ', T('x1'), ' de la tache centrale. Quelle est cette longueur d’onde, sachant que sin θ₁ = frac(λ|a) ? '],
+        utiles: ['n', 'x1', 'D'], derivees: ['Pas du réseau : a = frac(1|n)', 'Angle de déviation de l’ordre 1 : θ₁ = arctan(frac(x₁|D))'],
+        raisons: { P: rP, w: rW },
         cherche: { bonne: 'La longueur d’onde λ du laser (en nm)', faux: ['Le pas a du réseau (en µm)', 'L’angle de déviation θ₁ de l’ordre 1 (en degré)', 'La fréquence du laser (en Hz)'] },
         manque: null, solution: { txt: 'λ = a·sin θ₁', val: 1e3 / p.n * s1 * 1e3, u: 'nm' } };
     },
@@ -3939,7 +3939,7 @@ export const ENONCES = [
         return { tokens, derivees: [], texte: [...debut, 'Un écho est reçu ', T('dt'), ' après l’émission : il provient d’une interface entre deux organes. À quelle profondeur se trouve cette interface ?'],
           utiles: ['v', 'dt'], raisons,
           cherche: { bonne: 'La profondeur d de l’interface (en cm)', faux: ['Le trajet total aller-retour de l’impulsion (en cm)', 'La longueur d’onde des ultrasons (en mm)', 'La fréquence de l’écho reçu (en MHz)'] },
-          manque: null, solution: { txt: 'd = v × Δt / 2 : l’impulsion fait un aller-retour', val: p.v * dt * 1e-6 / 2 * 100, u: 'cm' } };
+          manque: null, solution: { txt: 'd = frac(v × Δt|2) : l’impulsion fait un aller-retour', val: p.v * dt * 1e-6 / 2 * 100, u: 'cm' } };
       }
       tokens.d = tok(`${p.d} cm`, 'Profondeur de l’interface entre deux organes', p.d, 'cm');
       return { tokens, derivees: [], texte: [...debut, 'Une interface entre deux organes se trouve à ', T('d'), ' de la sonde. Quel retard présente l’écho de cette interface par rapport à l’émission ?'],
@@ -6064,3 +6064,6 @@ Object.assign(SYMBOLES, {
 ['RMN du proton : attribuer et identifier', 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Chiralité et carbone asymétrique', 'Configuration absolue R/S', 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Synthèse organique', 'Optimiser une synthèse', 'Mécanismes réactionnels', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Mesure et incertitudes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Distillation', 'Évaporation et cristallisation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Ondes', 'Vecteurs vitesse et accélération'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));

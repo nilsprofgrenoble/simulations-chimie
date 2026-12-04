@@ -245,7 +245,7 @@ export default {
   ],
   'tstl-pcm-mouvements': [
     { id: 'derivees', nom: 'Vitesse et accélération : dériver la position', capacite: 'Déterminer les coordonnées du vecteur vitesse et du vecteur accélération à partir de x(t) et de y(t), par dérivation.',
-      refs: ['36:vac-calcul', '34:vac-sapp-derivee', '37:prevoir:vac-ana-tangente', '37:prevoir:vac-ana-polynome', '77:plausible:vac-val-derivee', '77:plausible:vac-val-ordre'] },
+      refs: ['36:vac-calcul', '34:vac-sapp-derivee', '37:prevoir:vac-ana-polynome', '77:plausible:vac-val-derivee'] },
     { id: 'chronophoto', nom: 'Vitesse et accélération d’après des positions', capacite: 'Exploiter un tableau de positions pour déterminer des coordonnées approchées de la vitesse et de l’accélération.',
       refs: ['34:vac-sapp-chrono', '37:mouvement:vac-ana-sommet', '77:plausible:vac-val-signe'] },
     { id: 'rectilignes', nom: 'L’accélération des mouvements rectilignes', capacite: 'Caractériser l’accélération d’un mouvement rectiligne, rectiligne uniforme ou uniformément accéléré (sens de a par rapport à v).',

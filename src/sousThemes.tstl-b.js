@@ -5,8 +5,8 @@
 //  Les exercices d'échographie (thème « Ondes ») figurent aussi dans le chapitre « tstl-ondes » : le programme les range dans « Des ondes pour observer ».
 // ═══════════════════════════════════════════════════════════════════════════
 
-const ECHO = ['34:ondEcho', '37:prevoir:ech-aller-retour', '37:prevoir:ech-frequence-resolution', '37:prevoir:ech-interface-gel', '37:prevoir:e2d-eventail',
-  '37:prevoir:e2d-profondeur-apparente', '37:prevoir:e2d-frequence-profondeur', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur',
+const ECHO = ['34:ondEcho', '37:prevoir:e2d-eventail',
+  '37:prevoir:e2d-profondeur-apparente', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur',
   '37:prevoir:ctl-prev-ultrasons-temperature'];
 
 export default {
@@ -65,11 +65,11 @@ export default {
     { id: 'principe', nom: 'Cristalliser par refroidissement ou par évaporation', capacite: 'Expliquer le principe de la cristallisation par refroidissement ou par évaporation (sursaturation, vitesse de refroidissement).',
       refs: ['37:prevoir:crist-vitesse-taille', '77:plausible:crist-sursaturation-ok', '37:prevoir:crist-nacl-refroidir'] },
     { id: 'solubilite', nom: 'Lire une courbe de solubilité', capacite: 'Utiliser une courbe de solubilité en fonction de la température pour déterminer des conditions de cristallisation.',
-      refs: ['35:solubilite', '37:relation:solubilite-masse', '37:hypothese:crist-hyp-interpolation', '34:cristal.0', '37:prevoir:crist-froid'] },
+      refs: ['35:solubilite', '37:relation:solubilite-masse', '37:hypothese:crist-hyp-interpolation', '34:cristal.0'] },
     { id: 'bilan', nom: 'Masse de cristaux obtenue', capacite: 'Réaliser un bilan de matière global : masse de cristaux obtenus par refroidissement d’une solution saturée.',
       refs: ['34:cristal.1', '37:probleme:cristaux-masse', '37:hypothese:crist-bilan', '37:prevoir:crist-eau', '77:plausible:cristaux'] },
     { id: 'rendement', nom: 'Rendement d’une cristallisation', capacite: 'Évaluer le rendement d’une cristallisation ou d’une recristallisation (rendement maximal à partir des solubilités).',
-      refs: ['37:relation:rendement-crist', '77:plausible:rendement-crist', '37:relation:crist-rendement-max', '77:plausible:crist-recristallisation-ok'] },
+      refs: ['37:relation:rendement-crist', '37:relation:crist-rendement-max', '77:plausible:crist-recristallisation-ok'] },
     { id: 'recristallisation', nom: 'Recristalliser, filtrer, laver, sécher', capacite: 'Expliquer le principe d’une recristallisation et conduire l’isolement du solide : filtration sur Büchner, lavage, séchage jusqu’à masse constante.',
       refs: ['37:hypothese:crist-hyp-recristallisation', '37:prevoir:crist-lavage-chaud', '77:plausible:crist-buchner-pression', '77:plausible:crist-sechage-masse-constante', '77:compat:crist-solubilite-kcl-groupes'] },
   ],
@@ -77,7 +77,7 @@ export default {
     { id: 'fractions', nom: 'Fraction molaire et fraction massique', capacite: 'Définir la fraction molaire et la fraction massique.',
       refs: ['37:relation:dist-rel-fractions', '77:plausible:dist-val-fractions'] },
     { id: 'diagramme', nom: 'Lire un diagramme binaire isobare', capacite: 'Identifier les courbes et les domaines d’un diagramme isobare ; déterminer la température d’ébullition ou de rosée et la composition des premières bulles de vapeur.',
-      refs: ['37:prevoir:dist-prev-diag-courbes', '37:prevoir:dist-prev-diag-premiere-bulle', '37:relation:enrichissement', '37:relation:dist-rel-regle-leviers', '35:tete-colonne', '77:plausible:teb-melange'] },
+      refs: ['37:prevoir:dist-prev-diag-premiere-bulle', '37:relation:enrichissement', '37:relation:dist-rel-regle-leviers', '35:tete-colonne', '77:plausible:teb-melange'] },
     { id: 'azeotrope', nom: 'L’azéotrope : une limite de la distillation', capacite: 'Reconnaître un azéotrope et prévoir la nature du distillat et du résidu d’une distillation fractionnée avec ou sans azéotrope.',
       refs: ['37:hypothese:distil-pur', '77:plausible:dist-azeotrope-eau-ethanol-ok'] },
     { id: 'colonne', nom: 'Distillation simple, fractionnée et pouvoir séparateur', capacite: 'Expliquer la différence entre distillation simple et fractionnée ; identifier les paramètres qui agissent sur le pouvoir séparateur d’une colonne (plateaux, reflux).',
@@ -85,7 +85,7 @@ export default {
     { id: 'hydro', nom: 'Hydrodistillation et pression réduite', capacite: 'Expliquer le principe de l’hydrodistillation et l’intérêt de la distillation sous pression réduite.',
       refs: ['34:hydrodist', '37:hypothese:dist-hyp-hydrodistillation', '37:prevoir:dist-prev-hydro-temperature', '77:plausible:dist-pression-reduite-ok', '77:plausible:dist-hydro-toluene-ok'] },
     { id: 'bilan', nom: 'Bilan de matière et rendement', capacite: 'Réaliser un bilan de matière global et évaluer le rendement d’une distillation.',
-      refs: ['34:distil', '37:probleme:alambic', '37:relation:rendement-dist', '37:relation:dist-rel-bilan-residu', '37:prevoir:dist-volume', '77:plausible:rendement-dist', '77:plausible:dist-bilan-masse'] },
+      refs: ['34:distil', '37:probleme:alambic', '37:relation:rendement-dist', '37:relation:dist-rel-bilan-residu', '77:plausible:rendement-dist', '77:plausible:dist-bilan-masse'] },
     { id: 'tp', nom: 'En TP : conduire et contrôler une distillation', capacite: 'Conduire une distillation (ébullition régulière) et contrôler le distillat (température d’ébullition, indice de réfraction).',
       refs: ['37:prevoir:dist-prev-pierre-ponce', '77:compat:teb-ethanol', '77:compat:dist-refracto-titre'] },
   ],
