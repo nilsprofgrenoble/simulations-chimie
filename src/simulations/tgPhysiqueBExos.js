@@ -233,7 +233,7 @@ export const TGPB_ANA = [
       F('le transfert se fait par rayonnement du feu, qui ne dépend pas du matériau', 'La poignée, éloignée du feu, en reçoit peu : l’échauffement vient de la conduction depuis le fond de la casserole.'),
     ] } },
   { id: 'tht-ana-thermos', domaine: DOM_TRANSFERTS, titre: 'Une bouteille isolante sans vide',
-    ...presenter({ schema: { type: 'thermoTG', cas: 'thermos' },
+    ...presenter({
       contexte: 'Une bouteille isolante est faite d’une double paroi dont les surfaces intérieures sont argentées ; entre les deux parois, il y a du vide. Un défaut d’étanchéité laisse entrer de l’air à la place du vide.' }),
     q: 'Que devient la qualité d’isolation de la bouteille ?', options: [
       V('elle diminue : l’air permet la conduction et la convection', 'Sans vide, de la matière est présente entre les parois : l’énergie se transmet de proche en proche et par déplacement d’air. Le rayonnement reste limité par l’argenture.'),

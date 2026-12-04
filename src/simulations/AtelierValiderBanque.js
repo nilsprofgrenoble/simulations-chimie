@@ -3010,7 +3010,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'nwt-val-somme', domaine: 'Deuxième loi de Newton', niveau: 2, titre: 'Somme des forces sur un chariot', plausible: false,
     ...presenter({ contexte: 'Un chariot de masse 2,0 kg roule vers la droite sur un rail horizontal. Un fil horizontal exerce une tension de 6,0 N vers la droite ; les frottements, de 2,0 N, s’exercent vers la gauche. On prend un axe Ox vers la droite.', suite: 'Un élève écrit : « ΣF_x = 6,0 + 2,0 = 8,0 N, donc a_x = frac(8,0|2,0) = 4,0 m/s², vers la droite ».' }),
-    reperes: [['Sens de l’accélération', 'celui de Σ vec(F), puisque la masse m est positive']],
+    reperes: [['Frottements', 'toujours opposés au sens du mouvement']],
     estimation: { q: 'Quelle accélération attend-on pour ce chariot ?', aide: 'Comparez avec l’accélération du chariot sans frottement : les frottements la modifient dans un sens précis.', conclusion: 'Le résultat annoncé (4,0 m/s²) est plus grand que celui du chariot sans frottement (3,0 m/s²) : il n’est pas plausible.', options: [
       F('plus de 3,0 m/s², car les frottements s’ajoutent à la tension', 'Les frottements s’opposent au mouvement : ils diminuent la somme des forces vers la droite.'),
       V('moins de 3,0 m/s² : 6,0 N pour 2,0 kg donneraient 3,0 m/s² sans frottement', 'Sans frottement, a = frac(6,0|2,0) = 3,0 m/s² ; les frottements, opposés au mouvement, ne peuvent que la diminuer.'),
