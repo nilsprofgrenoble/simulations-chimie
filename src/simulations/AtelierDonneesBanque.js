@@ -4744,7 +4744,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Synthèse et reflux (2GT, sim 204) : lire un protocole de synthèse (volumes, capacité du ballon, durées)
   {
-    id: 'syn2gt-sapp-ballon', domaine: 'Synthèse et reflux (2GT)', titre: 'Choisir le ballon pour la synthèse de l’arôme de banane', noms: ['Volume du mélange réactionnel', 'Capacité minimale du ballon'],
+    id: 'syn2gt-sapp-ballon', schema: () => ({ type: 'reflux' }), domaine: 'Synthèse et reflux (2GT)', titre: 'Choisir le ballon pour la synthèse de l’arôme de banane', noms: ['Volume du mélange réactionnel', 'Capacité minimale du ballon'],
     gen: () => ({ Va: tire([10, 12, 15, 20]), Vb: tire([8, 10, 12, 15]), t: tire([30, 45, 60, 90]), T: tire([90, 100, 110]), ng: tire([3, 4, 5]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -4756,7 +4756,7 @@ export const ENONCES = [
         ng: tok(`${p.ng} grains`, 'Nombre de grains de pierre ponce', p.ng, ''),
       };
       const raisons = { t: 'La durée du chauffage ne change ni le volume du mélange ni la capacité du ballon.', T: 'La température du chauffe-ballon n’intervient pas dans le choix du ballon.', ng: 'Quelques grains de pierre ponce ont un volume négligeable : ils ne changent pas le choix du ballon.', r: 'La règle sur la moitié du ballon sert au choix de la capacité, pas au volume du mélange.' };
-      const debut = ['Un protocole de synthèse de l’arôme de banane indique : introduire ', T('Va'), ' d’alcool isoamylique et ', T('Vb'), ' d’acide éthanoïque dans le ballon, ajouter ', T('ng'), ' de pierre ponce et quelques gouttes de catalyseur (volume négligeable), puis chauffer à reflux pendant ', T('t'), ' avec le chauffe-ballon réglé à ', T('T'), '. Le protocole précise que le liquide ne doit pas occuper plus de ', T('r'), ' du ballon. '];
+      const debut = ['Synthèse de l’arôme de banane : ', T('Va'), ' d’alcool isoamylique, ', T('Vb'), ' d’acide éthanoïque, ', T('ng'), ' de pierre ponce et quelques gouttes de catalyseur (volume négligeable), chauffés à reflux ', T('t'), ' à ', T('T'), '. Le liquide ne doit pas occuper plus de ', T('r'), ' du ballon. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le volume du mélange réactionnel ?'], utiles: ['Va', 'Vb'], raisons: { ...raisons, r: 'La règle sur la moitié ne sert pas encore : on cherche d’abord le volume du mélange.' },
         cherche: { bonne: 'Le volume du mélange (en mL)', faux: ['La durée totale de la synthèse (en min)', 'La masse de pierre ponce ajoutée (en g)', 'La température d’ébullition du mélange (en °C)'] },
         manque: null, solution: { txt: 'volume du mélange = volume d’alcool + volume d’acide (le catalyseur est négligeable)', val: p.Va + p.Vb, u: 'mL' } };
@@ -6066,4 +6066,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)']);

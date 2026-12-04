@@ -70,7 +70,7 @@ export default {
       refs: [...A('eq2gt-ana-endothermique', 'rl2gt-exces-energie'), ...Va('mat2gt-val-exo-sens', 'rl2gt-energie-triple')] },
     { id: 'reflux', nom: 'Synthèse et montage à reflux', capacite: 'Réaliser le schéma légendé d’un montage à reflux et le mettre en œuvre pour synthétiser une espèce présente dans la nature (sécurité, sens de l’eau, durées, choix du ballon).',
       refs: [...S('syn2gt-sapp-ballon', 'syn2gt-sapp-duree'), ...A('syn2gt-ana-sans-refrigerant', 'syn2gt-ana-eau-haut', 'syn2gt-ana-bouche', 'syn2gt-ana-pierre'),
-        ...Va('syn2gt-val-eau-bas', 'syn2gt-val-eau-haut', 'syn2gt-val-ferme', 'syn2gt-val-chauffer')] },
+        ...Va('syn2gt-val-eau-bas', 'syn2gt-val-chauffer')] },
   ],
 
   // ─────────────── Transformation physique (A)

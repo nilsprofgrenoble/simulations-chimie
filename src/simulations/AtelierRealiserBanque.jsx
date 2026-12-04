@@ -15,7 +15,11 @@ import * as MAB from "./mabModele.js";
 import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
+<<<<<<< HEAD
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
+=======
+import { Visuel } from "./SchemasC1";
+>>>>>>> f6fb181 (Chapitre Synthèse et reflux (2GT) au nouveau gabarit : VAL510 et VAL511 supprimés (doublons des ANA), justification ANA753 à ANA756, estimation VAL509 VAL512 VAL513, SAPP485 à 488 en nouveau déroulé, situation et schéma pour REA131)
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
 import { genTroisITTBTS } from "./Itt3Realiser";
@@ -2182,7 +2186,7 @@ function genSynthese2GT() {
     aide: 'Calculez ρ = frac(m|V) pour ce liquide et comparez-la aux valeurs données.',
     expl: <>ρ = <Frac haut={<>{nbc(m4, 3)}</>} bas={<>20</>} /> = {nb(m4 / 20, 3)}{NB}g/mL : c’est la masse volumique de {noms4[k4]}. Les masses volumiques données sont assez différentes pour choisir sans hésiter ici.</> };
   [q0, q1, q2, q3].forEach(filtre);
-  return { intro: 'Synthèse et reflux : masse et volume d’un liquide à prélever (masse volumique), capacité du ballon d’après un protocole et identification d’un liquide.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on prépare l’arôme de banane par synthèse à reflux, et il faut mesurer les liquides à l’éprouvette ou à la balance, choisir le ballon d’après le protocole et reconnaître un liquide grâce à sa masse volumique.', figure: <Visuel schema={{ type: 'reflux' }} />, questions: [q0, q1, q2, q3, q4],
     retenir: ['Masse volumique : ρ = frac(m|V), en g/mL ; m = ρ × V et V = frac(m|ρ).', 'Pour choisir un ballon : volume total du mélange, puis la règle du protocole (au plus la moitié de la capacité).', 'Les valeurs de l’exercice sont fournies : aucune n’est à retenir par cœur.'] };
 }
 // ───────────── Équilibre chimique (TG) : Qr, K, taux d’avancement final, Qr après un ajout ─────────────
