@@ -16,6 +16,7 @@ import { Chaine, ConvPrefixe, facteurK, analyser } from "./DebitsFluides";
 import { indice as indiceTopo } from "./topoModele";
 import { FigureVecteurs, Vec } from "./FigureVecteurs";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
+import { Visuel } from "./SchemasC1";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
 import { genTroisITTBTS } from "./Itt3Realiser";
@@ -1674,7 +1675,7 @@ function genPrisme2GT() {
     pieges: [[i14 / i24, 'On ne divise pas les angles : il faut diviser les sinus.'], [PRISME2GT.sinus(i24) / PRISME2GT.sinus(i14), 'Vous avez inversé : n = frac(sin i₁|sin i₂).']],
     expl: <>n = <Frac haut={<>sin {i14}°</>} bas={<>sin {prismeFR(i24, 1)}°</>} /> = <Frac haut={<>{prismeFR(PRISME2GT.sinus(i14), 3)}</>} bas={<>{prismeFR(PRISME2GT.sinus(i24), 3)}</>} /> ≈ <b>{prismeFR(v4, 2)}</b>.</> };
   [q0, q1, q2, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.03, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Dispersion par un prisme : angle dans le verre, angle de sortie, écart de déviation, laser le plus dévié, indice d’une couleur.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, un laser éclaire un prisme de verre et on mesure des angles pour savoir comment le rayon est dévié dans le verre et à la sortie, comment se comparent les couleurs et quel est l’indice du verre pour chacune.', figure: <Visuel schema={{ type: 'prismeLaser' }} />, questions: [q0, q1, q2, q3, q4],
     retenir: ['Air vers verre : sin i₂ = frac(sin i₁|n) ; verre vers air : sin i₄ = n × sin i₃ (on relie toujours les sinus, jamais les angles).', 'Plus l’indice du verre est grand, plus le rayon est dévié : le violet (indice le plus grand) est le plus dévié, le rouge le moins.', 'Un écart de déviation est une différence de deux angles ; l’indice se calcule avec n = frac(sin i₁|sin i₂).'] };
 }
 
@@ -1793,7 +1794,7 @@ function genOeil2GT() {
     aide: 'Plus l’objet est près, plus le cristallin se bombe ; un cristallin plus bombé a une distance focale f′ plus courte. La rétine ne bouge pas.',
     expl: <>La bougie se {plusPres ? 'rapproche' : 'éloigne'} : le cristallin {plusPres ? 'se bombe davantage, donc f′ diminue' : 'se relâche, donc f′ augmente'}. La rétine reste à 17{NB}mm. Réponse : <b>{bonne5}</b>.</> };
   [q0, q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'L’œil réduit (lentille convergente et écran à 17 mm) : hauteur de l’image par Thalès, hauteur de l’objet, distance, proportionnalité, image nette ou floue et accommodation.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'On modélise l’œil d’un observateur par une lentille convergente (le cristallin) et un écran (la rétine) placé à 17 mm derrière elle. On cherche la taille de l’image d’un objet sur la rétine, puis on se demande si cette image est nette quand l’objet est loin ou proche.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Œil réduit : une lentille convergente et un écran (la rétine) à OA′ = 17 mm ; l’image est réelle et renversée.', 'Thalès : frac(A′B′|AB) = frac(OA′|OA), avec des longueurs dans la même unité ; deux fois plus loin, une image deux fois plus petite.', 'Cristallin au repos (f′ = 17,0 mm) : objet loin net, objet proche flou ; en accommodant, le cristallin se bombe et f′ diminue.'] };
 }
 // ───────────── Le noyau de l’atome (2GT) : neutrons d’après ZAX, nombre de masse, charge du noyau, masse du noyau, atome agrandi, écriture ZAX ─────────────
@@ -1814,16 +1815,16 @@ function genNoyau2GT() {
     aide: 'A est le nombre total de nucléons : protons et neutrons.',
     pieges: [[e1.N, 'C’est le nombre de neutrons seulement : A compte aussi les protons.'], [e1.Z, 'C’est le nombre de protons seulement : A compte aussi les neutrons.'], [Math.abs(e1.N - e1.Z), 'On additionne les protons et les neutrons, on ne les soustrait pas.']],
     expl: <>A = {e1.Z} + {e1.N} = <b>{e1.A}</b>.</> });
-  const e2 = tire(NOY2GT_TOUS), v2 = e2.Z * 1.6;
-  const q2 = filtrer({ id: 'g2', type: 'num', q: <>La charge élémentaire est <b>e = 1,60{Ne}×{Ne}10⁻¹⁹{Ne}C</b>. Un noyau contient <b>{e2.Z} protons</b> et <b>{e2.N} neutrons</b>. Quelle est sa charge ? Écrivez le nombre qui multiplie 10⁻¹⁹{Ne}C.</>, unite: `×${Ne}10⁻¹⁹${Ne}C`, vrai: v2, tolRel: 0.06, csMin: 2,
-    aide: 'Seuls les protons portent une charge (+e chacun). Les neutrons n’en ont pas.',
-    pieges: [[e2.A * 1.6, 'Vous avez compté tous les nucléons : les neutrons n’ont pas de charge.'], [1.6, 'C’est la charge d’un seul proton : il faut multiplier par le nombre de protons.'], [e2.N * 1.6, 'Vous avez compté les neutrons au lieu des protons : seuls les protons portent une charge.']],
-    expl: <>Charge = {e2.Z} × 1,60 × 10⁻¹⁹ = <b>{nb(v2, 3)}{Ne}×{Ne}10⁻¹⁹{Ne}C</b>.</> });
-  const e3 = tire(NOY2GT_TOUS), v3 = e3.A * 1.67 / 10;
-  const q3 = filtrer({ id: 'g3', type: 'num', q: <>Un noyau contient <b>{e3.A} nucléons</b>, de masse <b>1,67{Ne}×{Ne}10⁻²⁷{Ne}kg</b> chacun. Quelle est la masse du noyau ? Écrivez le nombre qui multiplie 10⁻²⁶{Ne}kg.</>, unite: `×${Ne}10⁻²⁶${Ne}kg`, vrai: v3, tolRel: 0.06, csMin: 2,
-    aide: 'Masse du noyau = nombre de nucléons × masse d’un nucléon. Écrivez le résultat avec 10⁻²⁶ : 10 × 10⁻²⁷ = 1 × 10⁻²⁶.',
-    pieges: [[e3.A, 'Il manque la masse d’un nucléon : multipliez le nombre de nucléons par 1,67.'], [e3.A * 1.67, 'Ce résultat est exprimé avec 10⁻²⁷ : pour l’écrire avec 10⁻²⁶, divisez-le par 10.'], [e3.Z * 1.67 / 10, 'Vous avez compté les protons seulement : tous les nucléons, protons et neutrons, ont cette masse.']],
-    expl: <>m = {e3.A} × 1,67 × 10⁻²⁷ = {nb(e3.A * 1.67, 3)} × 10⁻²⁷ = <b>{nb(v3, 3)}{Ne}×{Ne}10⁻²⁶{Ne}kg</b>.</> });
+  const e2 = tire(NOY2GT_TOUS), v2 = e2.Z * 1.6e-19, m2 = e2.Z * 1.6;
+  const q2 = filtrer({ id: 'g2', type: 'num', q: <>La charge élémentaire est <b>e = 1,60{Ne}×{Ne}10⁻¹⁹{Ne}C</b>. Un noyau contient <b>{e2.Z} protons</b> et <b>{e2.N} neutrons</b>. Quelle est sa charge ? Écrivez le résultat en <b>coulombs</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'C', vrai: v2, tolRel: 0.06, csMin: 2,
+    aide: 'Seuls les protons portent une charge (+e chacun). Les neutrons n’en ont pas. Écrivez le résultat en notation scientifique, par exemple 4,5e-8.',
+    pieges: [[e2.A * 1.6e-19, 'Vous avez compté tous les nucléons : les neutrons n’ont pas de charge.'], [1.6e-19, 'C’est la charge d’un seul proton : il faut multiplier par le nombre de protons.'], [e2.N * 1.6e-19, 'Vous avez compté les neutrons au lieu des protons : seuls les protons portent une charge.']],
+    expl: <>Charge = {e2.Z} × 1,60 × 10⁻¹⁹ = <b>{nb(m2, 3)}{Ne}×{Ne}10⁻¹⁹{Ne}C</b>.</> });
+  const e3 = tire(NOY2GT_TOUS), v3 = e3.A * 1.67e-27, m3 = e3.A * 1.67 / 10;
+  const q3 = filtrer({ id: 'g3', type: 'num', q: <>Un noyau contient <b>{e3.A} nucléons</b>, de masse <b>1,67{Ne}×{Ne}10⁻²⁷{Ne}kg</b> chacun. Quelle est la masse du noyau ? Écrivez le résultat en <b>kilogrammes</b>, en notation scientifique (par exemple 4,5e-8).</>, unite: 'kg', vrai: v3, tolRel: 0.06, csMin: 2,
+    aide: 'Masse du noyau = nombre de nucléons × masse d’un nucléon. Écrivez le résultat en notation scientifique, par exemple 4,5e-8.',
+    pieges: [[e3.A, 'Il manque la masse d’un nucléon : multipliez le nombre de nucléons par 1,67 × 10⁻²⁷ kg.'], [e3.A * 1.67, 'Il manque la puissance de 10 : la masse est de l’ordre de 10⁻²⁶ kg.'], [e3.Z * 1.67e-27, 'Vous avez compté les protons seulement : tous les nucléons, protons et neutrons, ont cette masse.']],
+    expl: <>m = {e3.A} × 1,67 × 10⁻²⁷ = {nb(e3.A * 1.67, 3)} × 10⁻²⁷ = <b>{nb(m3, 3)}{Ne}×{Ne}10⁻²⁶{Ne}kg</b>.</> });
   const D4 = tire(NOY2GT_D), v4 = D4 * 1e-2;
   const q4 = filtrer({ id: 'g4', type: 'num', q: <>Un atome mesure environ <b>10⁻¹⁰{Ne}m</b> et son noyau <b>10⁻¹⁵{Ne}m</b>. On agrandit les deux avec le même facteur jusqu’à ce que l’atome mesure <b>{D4}{Ne}m</b>. Quelle est alors la taille du noyau ? Donnez le résultat en <b>mm</b>.</>, unite: 'mm', vrai: v4, tolRel: 0.06, csMin: 1,
     aide: 'L’atome est 100\u00a0000 fois plus large que son noyau : divisez la taille agrandie de l’atome par 100\u00a0000, puis convertissez en mm (1\u00a0m = 1\u00a0000\u00a0mm).',
@@ -1835,7 +1836,7 @@ function genNoyau2GT() {
   const q5 = { id: 'g5', type: 'qcm', q: <>Un noyau {e5.deNom} contient <b>{e5.Z} protons</b> et <b>{e5.N} neutrons</b>. Quelle est son écriture conventionnelle ?</>, options: opts5, bonne: opts5.indexOf(bonne5),
     aide: 'A (protons + neutrons) s’écrit en haut à gauche du symbole, Z (protons) en bas à gauche. Le symbole se lit dans le tableau périodique.',
     expl: <>A = {e5.Z} + {e5.N} = {e5.A} en haut, Z = {e5.Z} en bas, symbole {e5.s} ({e5.nom}) : <b>{bonne5}</b>.</> };
-  return { intro: 'Le noyau de l’atome : neutrons d’après l’écriture ZAX, nombre de masse, charge et masse du noyau, atome agrandi et écriture conventionnelle.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Un physicien étudie des noyaux d’atomes à partir de leur écriture conventionnelle et il en déduit la composition, la charge et la masse, puis imagine l’atome et son noyau agrandis à notre échelle.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Z compte les protons, A compte tous les nucléons (protons et neutrons) : neutrons = A − Z ; l’atome neutre a Z électrons.', 'Seuls les protons portent une charge (+e = 1,60 × 10⁻¹⁹\u00a0C) ; la masse du noyau est environ A × 1,67 × 10⁻²⁷\u00a0kg ; les électrons ne comptent presque pas dans la masse.', 'Le noyau est 100\u00a0000 fois plus petit que l’atome (10⁻¹⁵\u00a0m et 10⁻¹⁰\u00a0m) ; l’écriture est ᴬ_Z X avec A au-dessus de Z.'] };
 }
 // ───────────── Changement d’état (2GT) : équation, sens du transfert, E = m × L, masse, grammes et kilogrammes, proportionnalité ─────────────
@@ -2012,7 +2013,7 @@ function genImage2GT() {
     aide: 'Grandissement = frac(A′B′|AB), donc AB = frac(A′B′|grandissement).',
     pieges: d5.pieges, expl: <>AB = <Frac haut={<>A′B′</>} bas={<>grandissement</>} /> = <Frac haut={<>{nb(d5.Ai, 2)}</>} bas={<>{nb(d5.g, 2)}</>} /> = <b>{avecU(d5.vrai, 'cm', 2)}</b>.</> };
   [q1, q2, q3, q4, q5].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * tol) * Math.abs(q.vrai)); });
-  return { intro: 'Image par une lentille convergente : trois rayons particuliers, hauteur de l’image, grandissement par les tailles et par les distances (Thalès), conversion des centimètres et des mètres.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'Au laboratoire, on observe sur un écran l’image que donne une lentille convergente d’un objet éclairé, par exemple une bougie ou une diapositive. On trace les rayons particuliers, puis on mesure des tailles et des distances pour trouver la hauteur de l’image et le grandissement.', figure: <Visuel schema={{ type: 'projection' }} />, questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Trois rayons particuliers : parallèle à l’axe (il ressort par F′), par le centre O (il n’est pas dévié), par le foyer F (il ressort parallèle à l’axe).', 'Grandissement = frac(A′B′|AB) = frac(OA′|OA) (théorème de Thalès) : sans unité ; moins de 1, image plus petite ; plus de 1, image plus grande.', 'Les deux distances doivent être dans la même unité avant de diviser.'] };
 }
 // ───────────── Tests chimiques (2GT) : réactif et observation d’un test, lecture d’une observation, nombre de tests, durée des tests, deux espèces en même temps ─────────────
@@ -2182,7 +2183,7 @@ function genSynthese2GT() {
     aide: 'Calculez ρ = frac(m|V) pour ce liquide et comparez-la aux valeurs données.',
     expl: <>ρ = <Frac haut={<>{nbc(m4, 3)}</>} bas={<>20</>} /> = {nb(m4 / 20, 3)}{NB}g/mL : c’est la masse volumique de {noms4[k4]}. Les masses volumiques données sont assez différentes pour choisir sans hésiter ici.</> };
   [q0, q1, q2, q3].forEach(filtre);
-  return { intro: 'Synthèse et reflux : masse et volume d’un liquide à prélever (masse volumique), capacité du ballon d’après un protocole et identification d’un liquide.', questions: [q0, q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on prépare l’arôme de banane par synthèse à reflux, et il faut mesurer les liquides à l’éprouvette ou à la balance, choisir le ballon d’après le protocole et reconnaître un liquide grâce à sa masse volumique.', figure: <Visuel schema={{ type: 'reflux' }} />, questions: [q0, q1, q2, q3, q4],
     retenir: ['Masse volumique : ρ = frac(m|V), en g/mL ; m = ρ × V et V = frac(m|ρ).', 'Pour choisir un ballon : volume total du mélange, puis la règle du protocole (au plus la moitié de la capacité).', 'Les valeurs de l’exercice sont fournies : aucune n’est à retenir par cœur.'] };
 }
 // ───────────── Équilibre chimique (TG) : Qr, K, taux d’avancement final, Qr après un ajout ─────────────

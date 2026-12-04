@@ -18,9 +18,9 @@ export default {
     { id: 'ioniques', nom: 'Ions, noms et électroneutralité', capacite: 'Nommer les ions courants (H⁺, Na⁺, K⁺, Ca²⁺, Mg²⁺, Cl⁻, F⁻) et exploiter l’électroneutralité de la matière pour écrire la formule d’un composé ionique.',
       refs: [...A('mat2gt-ana-nom-ion', 'mat2gt-ana-formule-cacl2'), ...Va('mat2gt-val-formule-mgcl')] },
     { id: 'noyau', nom: 'Le noyau et son écriture', capacite: 'Établir l’écriture conventionnelle d’un noyau à partir de sa composition (nombre de nucléons A, numéro atomique Z) et inversement ; identité de l’élément chimique ; charge du noyau.',
-      refs: [...S('noyau2'), ...A('noy2gt-ana-charge', 'noy2gt-ana-element', 'noy2gt-ana-ecriture'), ...Va('noy2gt-val-neutrons-sodium', 'noy2gt-val-charge-helium')] },
+      refs: [...S('noyau2'), ...A('noy2gt-ana-element'), ...Va('noy2gt-val-neutrons-sodium', 'noy2gt-val-charge-helium')] },
     { id: 'taille-masse', nom: 'Taille et masse : atome, noyau, électrons', capacite: 'Citer l’ordre de grandeur de la taille d’un atome ; comparer la taille et la masse d’un atome et de son noyau ; écriture scientifique et puissances de 10.',
-      refs: [...S('noy2gt-sapp-compo', 'noy2gt-sapp-echelle'), ...A('mic-masse-noyau', 'noy2gt-ana-masse', 'noy2gt-ana-echelle', 'mol2gt-ion-electron'),
+      refs: [...S('noy2gt-sapp-compo', 'noy2gt-sapp-echelle'), ...A('mic-masse-noyau', 'noy2gt-ana-masse', 'mol2gt-ion-electron'),
         ...Va('mic-taille-atome', 'mic-masse-carbone', 'noy2gt-val-taille-noyau', 'noy2gt-val-rapport-masses', 'noy2gt-val-masse-oxygene')] },
     { id: 'electrons', nom: 'Électrons de valence, tableau périodique et familles', capacite: 'Déterminer les électrons de valence (Z ⩽ 18) et la position dans le tableau périodique à partir de la configuration électronique (1s, 2s, 2p, 3s, 3p) ; associer la famille chimique à des propriétés communes.',
       refs: [...A('mat2gt-ana-valence-config', 'mat2gt-ana-position'), ...Va('mat2gt-val-valence')] },
@@ -70,7 +70,7 @@ export default {
       refs: [...A('eq2gt-ana-endothermique', 'rl2gt-exces-energie'), ...Va('mat2gt-val-exo-sens', 'rl2gt-energie-triple')] },
     { id: 'reflux', nom: 'Synthèse et montage à reflux', capacite: 'Réaliser le schéma légendé d’un montage à reflux et le mettre en œuvre pour synthétiser une espèce présente dans la nature (sécurité, sens de l’eau, durées, choix du ballon).',
       refs: [...S('syn2gt-sapp-ballon', 'syn2gt-sapp-duree'), ...A('syn2gt-ana-sans-refrigerant', 'syn2gt-ana-eau-haut', 'syn2gt-ana-bouche', 'syn2gt-ana-pierre'),
-        ...Va('syn2gt-val-eau-bas', 'syn2gt-val-eau-haut', 'syn2gt-val-ferme', 'syn2gt-val-chauffer')] },
+        ...Va('syn2gt-val-eau-bas', 'syn2gt-val-chauffer')] },
   ],
 
   // ─────────────── Transformation physique (A)

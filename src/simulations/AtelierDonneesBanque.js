@@ -4744,7 +4744,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Synthèse et reflux (2GT, sim 204) : lire un protocole de synthèse (volumes, capacité du ballon, durées)
   {
-    id: 'syn2gt-sapp-ballon', domaine: 'Synthèse et reflux (2GT)', titre: 'Choisir le ballon pour la synthèse de l’arôme de banane', noms: ['Volume du mélange réactionnel', 'Capacité minimale du ballon'],
+    id: 'syn2gt-sapp-ballon', schema: () => ({ type: 'reflux' }), domaine: 'Synthèse et reflux (2GT)', titre: 'Choisir le ballon pour la synthèse de l’arôme de banane', noms: ['Volume du mélange réactionnel', 'Capacité minimale du ballon'],
     gen: () => ({ Va: tire([10, 12, 15, 20]), Vb: tire([8, 10, 12, 15]), t: tire([30, 45, 60, 90]), T: tire([90, 100, 110]), ng: tire([3, 4, 5]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -4756,7 +4756,7 @@ export const ENONCES = [
         ng: tok(`${p.ng} grains`, 'Nombre de grains de pierre ponce', p.ng, ''),
       };
       const raisons = { t: 'La durée du chauffage ne change ni le volume du mélange ni la capacité du ballon.', T: 'La température du chauffe-ballon n’intervient pas dans le choix du ballon.', ng: 'Quelques grains de pierre ponce ont un volume négligeable : ils ne changent pas le choix du ballon.', r: 'La règle sur la moitié du ballon sert au choix de la capacité, pas au volume du mélange.' };
-      const debut = ['Un protocole de synthèse de l’arôme de banane indique : introduire ', T('Va'), ' d’alcool isoamylique et ', T('Vb'), ' d’acide éthanoïque dans le ballon, ajouter ', T('ng'), ' de pierre ponce et quelques gouttes de catalyseur (volume négligeable), puis chauffer à reflux pendant ', T('t'), ' avec le chauffe-ballon réglé à ', T('T'), '. Le protocole précise que le liquide ne doit pas occuper plus de ', T('r'), ' du ballon. '];
+      const debut = ['Synthèse de l’arôme de banane : ', T('Va'), ' d’alcool isoamylique, ', T('Vb'), ' d’acide éthanoïque, ', T('ng'), ' de pierre ponce et quelques gouttes de catalyseur (volume négligeable), chauffés à reflux ', T('t'), ' à ', T('T'), '. Le liquide ne doit pas occuper plus de ', T('r'), ' du ballon. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le volume du mélange réactionnel ?'], utiles: ['Va', 'Vb'], raisons: { ...raisons, r: 'La règle sur la moitié ne sert pas encore : on cherche d’abord le volume du mélange.' },
         cherche: { bonne: 'Le volume du mélange (en mL)', faux: ['La durée totale de la synthèse (en min)', 'La masse de pierre ponce ajoutée (en g)', 'La température d’ébullition du mélange (en °C)'] },
         manque: null, solution: { txt: 'volume du mélange = volume d’alcool + volume d’acide (le catalyseur est négligeable)', val: p.Va + p.Vb, u: 'mL' } };
@@ -4903,7 +4903,7 @@ export const ENONCES = [
     }),
   },
   {
-    id: 'img2gt-sapp-projecteur', domaine: 'Image par une lentille (2GT)', titre: 'Un projecteur de diapositives', noms: ['Hauteur de l’image sur l’écran', 'Grandissement du projecteur'],
+    id: 'img2gt-sapp-projecteur', schema: () => ({ type: 'projection' }), domaine: 'Image par une lentille (2GT)', titre: 'Un projecteur de diapositives', noms: ['Hauteur de l’image sur l’écran', 'Grandissement du projecteur'],
     gen: () => ({ AB: tire([24, 36]), OA: tire([51, 52, 55, 60, 75]), f: 50, V: tire([60, 80, 100]) }),
     build: epure((p, q) => {
       const OAp = Math.round(p.OA * p.f / (p.OA - p.f));                 // en mm : image nette d'une diapositive (valeur choisie, cohérente avec la lentille de 50 mm)
@@ -4920,7 +4920,7 @@ export const ENONCES = [
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'La diapositive mesure ', T('AB'), ' de haut. Quelle est la hauteur de l’image sur l’écran ?'], utiles: ['AB', 'OA', 'OAp'], raisons: { f: raisons.f, V: raisons.V },
         cherche: { bonne: 'La hauteur de l’image sur l’écran (en m)', faux: ['La luminosité de l’image (en lux)', 'La distance entre la lampe et l’écran (en m)', 'La durée de projection (en min)'] },
         manque: null, solution: { txt: 'A′B′ = frac(AB × OA′|OA), avec les distances dans la même unité (en m)', val: (p.AB / 1000) * OApm / (p.OA / 1000), u: 'm' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quel est le grandissement du projecteur (sans unité) ?'], utiles: ['OA', 'OAp'], raisons: { f: raisons.f, V: raisons.V, AB: raisons.AB },
+      return { tokens, derivees: [], texte: [...debut, 'Quel est le grandissement du projecteur (sans unité) ?'], utiles: ['OA', 'OAp'], raisons: { f: raisons.f, V: raisons.V },
         cherche: { bonne: 'Le grandissement du projecteur (sans unité)', faux: ['La hauteur de la diapositive (en mm)', 'La distance focale de la lentille (en mm)', 'La consommation électrique de la lampe (en kWh)'] },
         manque: null, solution: { txt: 'grandissement = frac(OA′|OA), avec les distances dans la même unité', val: OApm / (p.OA / 1000), u: '' } };
     }),
@@ -5733,7 +5733,7 @@ export const ENONCES = [
   ...TGPB_SAPP,
   // ───────────────────────────── Dispersion par un prisme (2GT, sim 201) : repérer les données utiles pour un angle de réfraction
   {
-    id: 'prisme2gt-sapp-angle', domaine: 'Dispersion de la lumière (2GT)', titre: 'Un rayon de couleur dans un prisme', noms: ['Angle i₂ dans le verre', 'Angle i₄ dans l’air'],
+    id: 'prisme2gt-sapp-angle', schema: () => ({ type: 'prismeLaser' }), domaine: 'Dispersion de la lumière (2GT)', titre: 'Un rayon de couleur dans un prisme', noms: ['Angle i₂ dans le verre', 'Angle i₄ dans l’air'],
     gen: () => ({ nm: tire([400, 700]), i1: tire([50, 55, 60, 65, 70]), i3: tire([26, 28, 30, 32]), cote: tire([3, 4, 5]), dist: tire([40, 50, 60, 80]), puis: tire([1, 3, 5]) }),
     build: epure((p, q) => {
       const n = p.nm === 400 ? PRISME2GT.N_VIOLET : PRISME2GT.N_ROUGE, coul = p.nm === 400 ? 'violet' : 'rouge';
@@ -5751,7 +5751,7 @@ export const ENONCES = [
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Le rayon arrive sur la première face avec un angle d’incidence de ', T('i1'), '. Quel est l’angle i₂ du rayon dans le verre ?'], utiles: ['i1', 'n'], raisons: { nm: raisons.nm, cote: raisons.cote, dist: raisons.dist, puis: raisons.puis },
         cherche: { bonne: 'L’angle i₂ du rayon dans le verre (en °)', faux: ['L’angle i₄ du rayon à la sortie du prisme (en °)', 'La distance entre la tache et le bord de l’écran (en cm)', 'La longueur d’onde du rayon après la traversée du verre (en nm)'] },
         manque: null, solution: { txt: 'sin i₂ = frac(sin i₁|n), puis sin⁻¹', val: PRISME2GT.angleRefracte(p.i1, n), u: '°' } };
-      return { tokens, derivees: [], texte: [...debut, 'Dans le verre, le rayon arrive sur la seconde face avec un angle de ', T('i3'), '. Quel est l’angle i₄ du rayon dans l’air ?'], utiles: ['i3', 'n'], raisons: { nm: raisons.nm, cote: raisons.cote, dist: raisons.dist, puis: raisons.puis, i1: raisons.i1 },
+      return { tokens, derivees: [], texte: [...debut, 'Dans le verre, le rayon arrive sur la seconde face avec un angle de ', T('i3'), '. Quel est l’angle i₄ du rayon dans l’air ?'], utiles: ['i3', 'n'], raisons: { nm: raisons.nm, cote: raisons.cote, dist: raisons.dist, puis: raisons.puis },
         cherche: { bonne: 'L’angle i₄ du rayon dans l’air (en °)', faux: ['L’angle i₂ du rayon à l’entrée du prisme (en °)', 'La déviation du laser à cause du prisme (en cm)', 'La distance parcourue dans le verre par le rayon (en cm)'] },
         manque: null, solution: { txt: 'sin i₄ = n × sin i₃, puis sin⁻¹', val: PRISME2GT.angleSortie(p.i3, n), u: '°' } };
     }),
@@ -6066,4 +6066,4 @@ export function nouvelEnonce(id, q, forceParams) {
 // Nouveau déroulé S'APP (audit du 04/12/2026) : 1) que cherche-t-on et dans quelle unité ; 2) trier les données SANS voir la formule ;
 // 3) traduire (grandeur, valeur, unité), la formule apparaît ici ; le calcul intermédiaire est facultatif.
 // Essai d'abord sur un chapitre de 2GT ; étendre en ajoutant les domaines ici (un domaine = ce qu'affiche le champ « domaine » de la banque).
-export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)']);
+export const DOMAINES_NOUVEAU_DEROULE = new Set(['Changement d’état (2GT)', 'Quantité de matière (2GT)', 'Équation de réaction (2GT)', 'Mouvement et vitesse', 'Solutions et concentration', 'Lumière', 'Matière à l’échelle microscopique', 'Forces et principe d’inertie', 'Circuits électriques', 'Tests chimiques (2GT)', 'Chromatographie sur couche mince (2GT)', 'Réactif limitant (2GT)', 'Niveau sonore (2GT)', 'Son : émission et propagation (2GT)', 'Transformation nucléaire (2GT)', 'Corps purs et mélanges (2GT)', 'Incertitude-type et résultat (2GT)', 'Variabilité de la mesure (2GT)', 'Signal sonore : période et fréquence (2GT)', 'Synthèse et reflux (2GT)', 'Image par une lentille (2GT)', 'Dispersion de la lumière (2GT)', 'L’œil réduit (2GT)', 'Noyau de l’atome (2GT)']);

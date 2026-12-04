@@ -22,7 +22,7 @@ function controler(fichier, debut = null, fin = null) {
   vrai(`${fichier} : des espaces insécables (code 160) sont présentes (${nb160})`, nb160 > 0 || fichier.includes('Scenes') || fichier.includes('Dispo'));
 }
 for (const f of ['Prisme2gt.jsx', 'prisme2gtQcm.js', 'Prisme2gtFiches.jsx', 'Prisme2gtScenes.jsx']) controler(f);
-controler('AtelierAnalyserBanque.js', "id: 'prisme2gt-ana-laser'", '];');
+controler('AtelierAnalyserBanque.js', "id: 'prisme2gt-ana-ordre'", '];');
 controler('AtelierValiderBanque.js', "id: 'prisme2gt-val-colore'", '];');
 // textes affichés dans les schémas (étiquettes) : contrôlés par prisme2gtDispo.test.mjs ; ici, les constantes du modèle
 import('./prisme2gtModele.js').then(M => {
