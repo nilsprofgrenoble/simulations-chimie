@@ -3976,8 +3976,13 @@ export const PLAUSIBLES = [
     ] }),
   // ── BTS : cristallographie, RMN, formulation ──
   P({ id: 'cri-val-compacite-cfc', domaine: 'Analyse cristallographique', niveau: 2, titre: 'Compacité d’une maille CFC', plausible: false,
-    ...presenter({ schema: { type: 'maille', cas: 'cfc' }, contexte: 'Un élève calcule la compacité de la structure cubique à faces centrées (CFC).', liste: [['Atomes par maille', '4'], ['Rayon des atomes', 'R'], ['Paramètre de maille utilisé par l’élève', 'a = 2R']], suite: 'Il trouve C = 4 × (4/3)πR³ / (2R)³ = 2,09.' }),
-    reperes: [['Compacité du cubique simple', '0,52'], ['Compacité du cubique centré', '0,68'], ['Compacité C', 'volume occupé par les atomes de la maille / volume de la maille'], ['Modèle', 'atomes assimilés à des sphères dures de rayon R, qui se touchent (tangentes) ; maille cubique de côté a']],
+    ...presenter({ schema: { type: 'maille', cas: 'cfc' }, contexte: 'Un élève calcule la compacité de la structure cubique à faces centrées (CFC).', liste: [['Atomes par maille', '4'], ['Rayon des atomes', 'R'], ['Paramètre de maille utilisé par l’élève', 'a = 2R']], suite: 'Il trouve C = frac(4 × (4/3)πR³|(2R)³) = 2,09.' }),
+    reperes: [['Compacité du cubique simple', '0,52'], ['Compacité du cubique centré', '0,68'], ['Modèle', 'atomes assimilés à des sphères dures de rayon R qui se touchent ; maille cubique de côté a']],
+    estimation: { q: 'Pour un empilement de sphères dures, quelle valeur de compacité est possible ?', aide: 'La compacité est la fraction du volume de la maille occupée par les atomes. Comparez aux valeurs connues pour d’autres structures cubiques.', conclusion: 'Le résultat annoncé (2,09) dépasse 1 : les atomes occuperaient plus de volume que la maille. Il n’est pas plausible.', options: [
+      V('une valeur inférieure à 1, autour de 0,7 pour une structure compacte', 'Des sphères laissent toujours du vide : les valeurs vont de 0,52 à 0,74 pour les structures cubiques usuelles.'),
+      F('une valeur supérieure à 1, car il y a plusieurs atomes par maille', 'Le nombre d’atomes est déjà pris en compte : la fraction de volume occupé ne peut pas dépasser 1.'),
+      F('exactement 1 : les atomes remplissent toute la maille', 'Des sphères ne remplissent jamais tout l’espace : il reste du vide entre elles.'),
+    ] },
     ver: 'Une compacité ne peut pas dépasser 1 : les atomes ne peuvent pas occuper plus de volume que la maille. Les atomes ne se touchent pas selon l’arête en CFC : a = 2sqrt(2) R, ce qui donne C = 0,74.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -3988,6 +3993,11 @@ export const PLAUSIBLES = [
   P({ id: 'cri-val-masse-volumique-cuivre', domaine: 'Analyse cristallographique', niveau: 2, titre: 'Masse volumique du cuivre à partir de la maille', plausible: true,
     enonce: 'Le cuivre cristallise en CFC avec a = 361 pm et M = 63,5 g·mol⁻¹. Un élève calcule ρ = frac(4 × 63,5|(6,02×10²³ × (3,61×10⁻⁸ cm)³)) et trouve ρ = 8,97 g·cm⁻³.',
     reperes: [['Eau', '1,00 g·cm⁻³'], ['Aluminium', '2,70 g·cm⁻³'], ['Zinc', '7,14 g·cm⁻³'], ['Fer', '7,87 g·cm⁻³'], ['Or', '19,3 g·cm⁻³']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la masse volumique du cuivre ?', aide: 'Placez le cuivre par rapport aux métaux voisins de la liste : plus dense que l’aluminium, comparable au fer ou au zinc ?', conclusion: 'Le résultat annoncé (8,97 g·cm⁻³) est voisin de celui du fer et du zinc : il est plausible.', options: [
+      V('entre 7 et 10 g·cm⁻³, comme les métaux voisins (fer, zinc)', 'Le cuivre est un métal de transition dense, voisin du fer (7,87) et du zinc (7,14).'),
+      F('environ 1 g·cm⁻³, comme l’eau', 'Un métal est beaucoup plus dense que l’eau : même l’aluminium vaut 2,70 g·cm⁻³.'),
+      F('plus de 20 g·cm⁻³, comme les métaux les plus denses', 'Au-delà de 20 g·cm⁻³, on trouve l’osmium ou l’iridium, bien plus lourds que le cuivre.'),
+    ] },
     ver: 'Le cuivre est un métal voisin du zinc (7,14) et du fer (7,87) dans la classification : on attend une masse volumique de l’ordre de 7 à 10 g·cm⁻³, entre celle de l’aluminium (2,70) et celle de l’or (19,3). 8,97 g·cm⁻³ est cohérent. Le calcul est juste (1 pm = 10⁻¹⁰ cm, donc 361 pm = 3,61×10⁻⁸ cm).',
     q2: 'Quelle justification est correcte ?',
     options: [
@@ -3998,6 +4008,11 @@ export const PLAUSIBLES = [
   P({ id: 'cri-val-masse-volumique-unite', domaine: 'Analyse cristallographique', niveau: 2, titre: 'Masse volumique du cuivre à partir de a et de M', plausible: false,
     enonce: 'Pour du cuivre (CFC, M = 63,5 g·mol⁻¹, a = 361 pm), un élève écrit a = 3,61×10⁻¹⁰ cm. Il calcule ρ = frac(4 × 63,5|6,02×10²³ × a³) et trouve ρ = 8,97×10⁶ g·cm⁻³.',
     reperes: [['Eau', '1,00 g·cm⁻³'], ['Mercure', '13,6 g·cm⁻³'], ['Osmium (le plus dense des éléments)', '22,6 g·cm⁻³'], ['Préfixes', '1 pm = 10⁻¹² m ; 1 cm = 10⁻² m']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la masse volumique d’un métal usuel comme le cuivre ?', aide: 'Comparez aux repères : l’eau, le mercure, et l’élément le plus dense.', conclusion: 'Le résultat annoncé (8,97×10⁶ g·cm⁻³) dépasse de plusieurs ordres de grandeur celui de l’élément le plus dense : il n’est pas plausible.', options: [
+      V('de l’ordre de 10 g·cm⁻³, entre l’eau et l’osmium', 'Les métaux usuels ont une masse volumique de quelques g·cm⁻³ à une vingtaine de g·cm⁻³.'),
+      F('de l’ordre de 10⁶ g·cm⁻³, car un cristal est très compact', 'Même le plus dense des éléments ne dépasse pas 22,6 g·cm⁻³ : un cristal compact n’est pas un million de fois plus dense que l’eau.'),
+      F('de l’ordre de 10⁻³ g·cm⁻³, car un cristal contient surtout du vide', 'Un cristal métallique est compact : il est bien plus dense que l’eau, pas plus léger qu’un gaz.'),
+    ] },
     ver: '8,97×10⁶ g·cm⁻³ dépasse de près de 400 000 fois celle de l’osmium, le plus dense des éléments. 3,61×10⁻¹⁰ est la valeur de a en mètres : en centimètres, a = 3,61×10⁻⁸ cm.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
@@ -4183,6 +4198,11 @@ export const PLAUSIBLES = [
   P({ id: 'cri-masse-volumique-nacl-ok', domaine: 'Analyse cristallographique', niveau: 2, titre: 'Masse volumique du chlorure de sodium', plausible: true,
     ...presenter({ contexte: 'Le chlorure de sodium cristallise dans une maille cubique.', liste: [['Paramètre de maille', 'a = 564 pm'], ['Contenu de la maille', '4 motifs NaCl (4 ions Na⁺ et 4 ions Cl⁻)'], ['Masse molaire', 'M(NaCl) = 58,5 g·mol⁻¹']], suite: 'Un élève calcule ρ = frac(4 × 58,5|(6,02×10²³ × (5,64×10⁻⁸ cm)³)) et trouve ρ = 2,17 g·cm⁻³.' }),
     reperes: [['Eau', '1,00 g·cm⁻³'], ['Cuivre', '8,96 g·cm⁻³'], ['KCl (M = 74,6 g·mol⁻¹)', '1,98 g·cm⁻³'], ['NaF (M = 42,0 g·mol⁻¹)', '2,56 g·cm⁻³'], ['KBr (M = 119,0 g·mol⁻¹)', '2,74 g·cm⁻³'], ['Conversion', '1 pm = 10⁻¹⁰ cm']],
+    estimation: { q: 'Quel ordre de grandeur attend-on pour la masse volumique du chlorure de sodium ?', aide: 'Comparez aux sels de même structure et de masses molaires voisines (KCl, NaF, KBr), puis à l’eau et au cuivre.', conclusion: 'Le résultat annoncé (2,17 g·cm⁻³) est du même ordre que celui des sels voisins : il est plausible.', options: [
+      V('de 2 à 3 g·cm⁻³, comme les sels ioniques voisins', 'KCl, NaF et KBr, de même structure, valent entre 1,98 et 2,74 g·cm⁻³.'),
+      F('environ 9 g·cm⁻³, comme un métal tel que le cuivre', 'Un sel ionique, formé d’ions légers, est bien moins dense que le cuivre.'),
+      F('environ 0,2 g·cm⁻³, car un cristal ionique est peu dense', 'Un cristal ionique est un solide compact, plus dense que l’eau : cette valeur est dix fois trop faible.'),
+    ] },
     ver: 'Le calcul est juste : 4 × 58,5 = 234 g·mol⁻¹ pour la maille, et 6,02×10²³ × (5,64×10⁻⁸)³ ≈ 108 cm³·mol⁻¹, d’où ρ ≈ 2,17 g·cm⁻³. Ce résultat est du même ordre que celui des sels ioniques de masse molaire voisine (KCl, NaF, KBr, de même structure : 1,98 à 2,74 g·cm⁻³). Une valeur de 4,3 g·cm⁻³, obtenue en comptant 8 motifs au lieu de 4, dépasserait celles de tous ces sels.',
     q2: 'Quel raisonnement est correct ?',
     options: [
