@@ -39,6 +39,6 @@ export function tirageCalcul(tire) {
     expl: `Acte 1 + acte 2 : 2 H₂O₂ → 2 H₂O + O₂ (I⁻ et IO⁻ disparaissent du bilan). n(O₂) = frac(${d(n, 2)}|2) = ${d(vrai4, 2)} mol.` };
   const qs = [q1, q2, q3, q4];
   qs.forEach(q => { const seuil = Math.max(1.5 * q.tolRel, 0.02); q.pieges = q.pieges.filter(([v]) => Number.isFinite(v) && Math.abs(v - q.vrai) > seuil * Math.abs(q.vrai)); });
-  return { intro: 'Mécanismes réactionnels : atomes conservés dans un acte, chocs efficaces et bilan d’un mécanisme.', questions: qs,
+  return { intro: 'Pour comprendre comment une transformation se déroule à l’échelle des molécules, on étudie un mécanisme. On vérifie la conservation des atomes dans un acte élémentaire, on compte les chocs efficaces dans une boîte et on établit le bilan d’un mécanisme.', questions: qs,
     retenir: ['Dans un acte élémentaire (comme dans un bilan), les atomes de chaque élément et la charge sont conservés : on les compte avec les indices des formules.', 'Chocs efficaces par seconde = (chocs par seconde) × (part de chocs efficaces) ; la part efficace est le nombre de chocs efficaces rapporté au nombre total de chocs.', 'Bilan d’un mécanisme : on additionne les actes puis on simplifie ; intermédiaires et catalyseur disparaissent, et les coefficients de l’équation donnent les rapports entre quantités de matière.'] };
 }

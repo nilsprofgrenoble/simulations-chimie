@@ -49,7 +49,7 @@ export function tirageCalcul(tire) {
     expl: `Charge des réactifs : ${sgn(qR)} ; autre produit : ${sgn(qA)} ; charge de (?) = ${sgn(qR)} − (${sgn(qA)}) = ${sgn(eX.charge)}${NB}e, soit ${eX.formule}.` };
   const qs = [q1, q2, q3, q4];
   qs.forEach(q => { q.pieges = q.pieges.filter(([v], i, t) => Number.isFinite(v) && v !== q.vrai && t.findIndex(([w]) => w === v) === i); });
-  return { intro: 'Transferts de H⁺ : électrons de valence et doublets d’un schéma de Lewis, doublets non liants, charge dans une équation acide-base.', questions: qs,
+  return { intro: 'Pour représenter la réaction entre un acide et une base, on écrit les schémas de Lewis des entités. On compte les électrons de valence et les doublets, on repère les doublets non liants et on vérifie la charge dans l’équation acide-base.', questions: qs,
     retenir: ['n_T = somme des électrons de valence des atomes seuls − charge de l’espèce ; n_D = frac(n_T|2).', 'Doublets non liants = n_D − doublets liants (une liaison double compte pour 2).', 'Dans une équation acide-base, atomes et charge sont conservés : la charge totale des réactifs est égale à celle des produits.'] };
 }
 void chargeTxt;

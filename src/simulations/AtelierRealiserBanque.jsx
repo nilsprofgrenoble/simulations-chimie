@@ -926,7 +926,7 @@ function genTitrageTG() {
     pieges: [[CB * VA / VEm, 'Le rapport est inversé : C_A = frac(C_B × V_E|V_A).'], [CAvrai * 1000, 'La concentration est demandée en mol/L, pas en mmol/L.']],
     expl: <>C<sub>A</sub> = {avecIndices('frac(C_B·V_E|V_A)')} = <Frac haut={<>0,100 × {nb(VEm, 1)}</>} bas={<>{nb(VA, 1)}</>} /> = <b>{avecU(CAvrai, 'mol/L', 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 1e-9); });
-  return { intro: 'Titrage acide-base : quantités de matière avant l’équivalence, volume équivalent et concentration de l’acide.', questions: [q1, q2, q3, q4],
+  return { intro: 'Dans le laboratoire de contrôle d’une usine, un technicien titre une solution d’acide faible avec de la soude à 0,100 mol/L, en suivant le pH. Il veut savoir ce qu’il reste d’acide avant l’équivalence, à quel volume sera l’équivalence et quelle est la concentration de l’acide.', questions: [q1, q2, q3, q4],
     retenir: ['n(HO⁻) versé = C_B × V_B ; avant l’équivalence, n(acide) restant = n_0 − n_B.', 'À l’équivalence : C_A × V_A = C_B × V_E.', 'Garder V_E et V_A dans la même unité ; C en mol/L, V en mL donne des mmol.'] };
 }
 
@@ -955,7 +955,7 @@ function genPhConcTG() {
     pieges: [[10 ** -(pHf + k), 'Vous avez ajouté k au pH de la solution finale : la solution mère est plus concentrée, son pH est plus petit.'], [10 ** -pHf, 'C’est la concentration de la solution diluée, pas celle de la solution mère.']],
     expl: <>pH(mère) = {nb(pHf, 2)} − {k} = {nb(pHf - k, 2)} ; [H₃O⁺] = 10<sup>−{nb(pHf - k, 2)}</sup> = <b>{sci(C0)}{NB}mol/L</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'pH et concentration en ions oxonium : relation dans les deux sens, effet d’une dilution.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour contrôler des solutions d’acide chlorhydrique, un technicien passe de la concentration au pH, puis du pH lu sur un pH-mètre à la concentration, et prévoit l’effet d’une dilution sur le pH.', questions: [q1, q2, q3, q4],
     retenir: ['pH = −log(frac([H₃O⁺]|c°)) et [H₃O⁺] = c° × 10^(−pH), avec c° = 1 mol/L.', 'Dilution d’un facteur F : pH final = pH initial + log F (facteur 10 : + 1).', 'Autant de décimales pour le pH que de chiffres significatifs pour [H₃O⁺].'] };
 }
 
@@ -983,7 +983,7 @@ function genCinetiqueTG() {
     pieges: [[1 / th2, 'La relation contient ln 2 : k = frac(ln 2|t½), pas frac(1|t½).'], [th2 / Math.LN2, 'Le rapport est inversé : k = frac(ln 2|t½).'], [0.5 / th2, 'Le facteur est ln 2 ≈ 0,693, pas 0,5.']],
     expl: <>k = {avecIndices('frac(ln 2|t½)')} = <Frac haut={<>0,693</>} bas={<>{th2}</>} /> = <b>{avecU(k, 'min⁻¹', 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 1e-9); });
-  return { intro: 'Cinétique : vitesse volumique moyenne, changement d’unité, concentration après n demi-réactions et constante de vitesse d’ordre 1.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on suit la disparition d’un réactif au cours du temps. On calcule la vitesse volumique moyenne, on change d’unité, on prévoit la concentration après plusieurs demi-réactions et on détermine la constante de vitesse d’une loi d’ordre 1.', questions: [q1, q2, q3, q4],
     retenir: ['v = −frac(Δc|Δt) pour un réactif (positive) ; v = frac(Δc|Δt) pour un produit.', 'Après n demi-réactions (ordre 1) : c = frac(c_0|2ⁿ).', 't½ = frac(ln 2|k) ; k s’exprime en min⁻¹ ou s⁻¹ (inverse d’un temps).'] };
 }
 
@@ -1011,7 +1011,7 @@ function genRadioactiviteTG() {
     pieges: [[5730 / Math.LN2 * Math.log10(100 / f), 'Vous avez utilisé log (décimal) : la formule demande le logarithme népérien ln.'], [5730 * Math.log(100 / f), 'Il manque la division par ln 2 : t = frac(t½|ln 2) × ln(frac(N₀|N)).'], [(100 - f) / 50 * 5730, 'La décroissance est exponentielle : l’âge n’est pas proportionnel au pourcentage disparu (pas de règle de trois).'], [5730 / Math.LN2 * Math.log(f / 100), 'Le rapport est inversé : c’est ln(frac(N₀|N)), qui est positif (N₀ > N).']],
     expl: <>{avecIndices('frac(N_0|N)')} = <Frac haut={<>100</>} bas={<>{f}</>} /> = {nb(100 / f, 3)} ; ln({nb(100 / f, 3)}) = {nb(Math.log(100 / f), 3)} ; t = ({avecIndices('frac(5 730|0,693)')}) × {nb(Math.log(100 / f), 3)} = <b>{avecU(age, 'ans', 3)}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'Radioactivité : constante radioactive, noyaux restants, activité (avec conversion jour → seconde) et datation au carbone 14.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un service de médecine nucléaire suit un traceur radioactif et un laboratoire date un os au carbone 14. On calcule la constante radioactive, le nombre de noyaux restants, l’activité (avec conversion jour → seconde) et l’âge d’un échantillon.', questions: [q1, q2, q3, q4],
     retenir: ['λ = frac(ln 2|t½) et N(t) = N₀·e^(−λt) ; après n demi-vies, N = frac(N₀|2ⁿ).', 'A = λ·N en becquerels : λ en s⁻¹ (1 j = 86 400 s).', 'Datation : t = frac(t½|ln 2) × ln(frac(N₀|N)) ; plus de 50 % restant ⇒ âge inférieur à t½.'] };
 }
 
@@ -6320,7 +6320,7 @@ function genConductimetrieTG() {
     pieges: [[cB * VB, 'C’est la quantité de HO⁻ versée : une partie a réagi avec H₃O⁺.'], [cA2 * VA, 'C’est la quantité d’ions H₃O⁺ du départ ; il faut la retrancher à la quantité de HO⁻ versée.'], [cB * VB + cA2 * VA, 'Il faut retrancher la quantité d’ions H₃O⁺ consommés, pas l’ajouter.']],
     expl: <>n(HO⁻) versé = {nb(cB, 3)} × {nb(VB, 3)} = {nb(cB * VB, 3)}{NB}mmol ; n(H₃O⁺) initial = {nb(cA2, 3)} × {nb(VA, 3)} = {nb(cA2 * VA, 3)}{NB}mmol ; reste = <b>{nb(n, 3)}{NB}mmol</b>.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Conductimétrie : loi de Kohlrausch, concentration à partir de σ, volume équivalent et bilan après l’équivalence.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien contrôle des solutions ioniques avec un conductimètre. Il calcule σ à partir de la concentration, retrouve une concentration à partir de σ, puis exploite un titrage conductimétrique (volume équivalent et bilan après l’équivalence).', questions: [q1, q2, q3, q4],
     retenir: ['Loi de Kohlrausch : σ = Σ λ × c, avec c en mol·m⁻³ (1 mol/L = 1 000 mol·m⁻³) et λ en mS·m²·mol⁻¹.', 'Une solution diluée seulement : au-delà de 10 mol·m⁻³ environ, la loi n’est plus valable.', 'La rupture de pente de la courbe repère le volume équivalent : c_A × V_A = c_B × V_E.', 'Après l’équivalence, les ions HO⁻ versés en excès restent en solution : n(HO⁻) = c_B × V_B − c_A × V_A.'] };
 }
 
@@ -6908,7 +6908,7 @@ function genEtalonnageTG() {
     pieges: [[cd / F / 1000, 'Vous avez divisé par F : la solution de départ est plus concentrée, il faut multiplier.'], [F * cd, 'Ce résultat est en mmol/L ; convertissez-le en mol/L (diviser par 1 000).'], [cd / 1000, 'Il manque le facteur de dilution : c(S) = F × c(S′).']],
     expl: <>c(S) = F × c(S′) = {F} × {nb(cd, 3)} = {nb(F * cd, 3)}{NB}mmol/L = <b>{sci(F * cd / 1000, 2)}{NB}mol/L</b>.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Dosage conductimétrique par étalonnage : constante de cellule, conductivité, lecture sur la droite d’étalonnage et dilution.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour doser une espèce ionique dans une eau, un laboratoire étalonne son conductimètre. Il détermine la constante de la cellule, convertit une conductance en conductivité, lit la concentration sur la droite d’étalonnage et tient compte de la dilution.', questions: [q1, q2, q3, q4],
     retenir: ['Constante de cellule : k = frac(σ(étalon)|G(étalon)), en m⁻¹ ; ensuite σ = k × G pour toute solution mesurée avec cette cellule.', 'Droite d’étalonnage : G = a × c, passant par l’origine ; c = frac(G|a) (G en mS, a en mS par mmol/L : c en mmol/L).', 'La droite n’est valable que pour une solution diluée (c inférieure à 10 mmol/L environ) : au-delà, on dilue.', 'Solution diluée F fois : c(S) = F × c(S′).'] };
 }
 
@@ -7564,7 +7564,7 @@ function genUvvTG() {
     pieges: [[c5 / 1000, 'Vous avez donné le résultat en g/L : 1 g/L = 1 000 mg/L.'], [c5 / F5, 'Vous avez oublié le facteur de dilution : la boisson initiale est F fois plus concentrée.'], [cd5 * F5 * 1e6, 'Vous avez donné la concentration molaire en µmol/L : il faut la multiplier par la masse molaire M (en g/mol).'], [c5 / M5, 'Il faut multiplier la concentration molaire par M (pas diviser) pour obtenir une concentration massique.']],
     expl: <>c′ = {avecIndices('frac(A|ε × l)')} = {avecIndices(`frac(${d(A5, 3)}|${epsT(9.8e3)} × 1,00)`)} = {mol5(cd5)} mol/L ; c = {F5} × c′ ; concentration massique = c × M = <b>{d(c5, 0)}{NB}mg/L</b>.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Spectrophotométrie UV-visible : loi de Beer-Lambert, concentration, absorbance, dilution et concentration massique. Les valeurs de ε sont des ordres de grandeur typiques ; la loi n’est valable que pour A ≲ 1,5 à 2.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Pour contrôler le colorant d’une boisson, un laboratoire utilise un spectrophotomètre. Il relie l’absorbance à la concentration, tient compte de la dilution et exprime le résultat en concentration massique. Les valeurs de ε sont des ordres de grandeur typiques ; la loi n’est valable que pour A ≲ 1,5 à 2.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Loi de Beer-Lambert : A = ε × l × c ; c = A divisée par (ε × l), avec ε en L·mol⁻¹·cm⁻¹, l en cm, c en mol/L.', 'Conversions : 1 µmol/L = 10⁻⁶ mol/L ; 1 mmol/L = 10⁻³ mol/L ; concentration massique = c × M.', 'Solution diluée F fois : c(initiale) = F × c′ (c′ = concentration de la solution diluée, mesurée).', 'Domaine de validité : solution diluée, lumière monochromatique, A ≲ 1,5 à 2 ; au-delà, on dilue. On travaille au maximum d’absorption λ_max.'] };
 }
 const mol5 = x => { const e = Math.floor(Math.log10(x)); return `${(x / Math.pow(10, e)).toFixed(1).replace('.', ',')}×10${sup(e)}`; };
@@ -7609,7 +7609,7 @@ function genIrTabTG() {
     pieges: [[n3 === 1 ? 2 : 1, 'Revérifiez chaque bande : après conversion en cm⁻¹, est-elle comprise entre 1705 et 1740 ?'], [0, 'Comparer des µm à des cm⁻¹ ne marche pas : convertissez d’abord chaque λ en nombre d’onde.']],
     expl: <>{d(lamA, 2)}{NB}µm donne σ = {avecIndices(`frac(1|${d(lamA, 2)} × 10⁻⁴)`)} = {mil(sA)}{NB}cm⁻¹ ({sA >= 1705 && sA <= 1740 ? 'dans' : 'hors de'} l’intervalle) ; {d(lamB, 2)}{NB}µm donne σ = {avecIndices(`frac(1|${d(lamB, 2)} × 10⁻⁴)`)} = {mil(sB)}{NB}cm⁻¹ ({sB >= 1705 && sB <= 1740 ? 'dans' : 'hors de'} l’intervalle). Soit <b>{n3}</b> bande{n3 > 1 ? 's' : ''} dans l’intervalle.</> };
   [q1, q2, q3].forEach(tolOk);
-  return { intro: 'Spectroscopie infrarouge : passer de la longueur d’onde au nombre d’onde et situer une bande dans un tableau de données.', questions: [q1, q2, q3],
+  return { intro: 'Pour identifier les groupes caractéristiques d’un liquide inconnu, un technicien enregistre son spectre infrarouge. Il convertit la longueur d’onde d’une bande en nombre d’onde, puis situe cette bande dans un tableau de données.', questions: [q1, q2, q3],
     retenir: ['σ = frac(1|λ), avec λ en cm ; avec λ en µm, σ (cm⁻¹) = frac(10 000|λ).', 'Les tableaux de données donnent des intervalles typiques de nombres d’onde : une valeur peut tomber dans plusieurs lignes.', 'Avant de comparer une bande au tableau, vérifier que les deux sont dans la même grandeur et la même unité (cm⁻¹).'] };
 }
 
@@ -7863,7 +7863,7 @@ function genFacteursCinTG() {
     pieges: [[c04 / n4, 'Vous avez divisé par le nombre de t½ au lieu de diviser par 2 à chaque t½ : la concentration est divisée par 2 à chaque durée t½, soit 2ⁿ.'], [c04 / Math.pow(2, n4 - 1), 'Il y a un t½ de plus : t divisé par t½ vaut ' + n4 + ', il faut diviser n fois par 2.'], [c04 / (2 * n4 * 2), 'Les facteurs 2 se multiplient (un par t½) : ce n’est pas 2 × n.'], [c04 - n4 * c04 / 2, 'Une consommation ne se soustrait pas à un taux constant : à chaque t½, la moitié de ce qui reste disparaît.']],
     expl: <>Nombre de temps de demi-réaction : {n4 * th4} divisé par {th4} = {n4}. La concentration est divisée par 2 {n4} fois : {d(c04, 3)} divisé par {Math.pow(2, n4)} = <b>{nb(c4, 2)}{NB}mol·L⁻¹</b>.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Facteurs cinétiques et catalyse : effet de la température, effet de la concentration d’un réactif en excès, facteur d’accélération d’un catalyseur et concentration au bout de plusieurs temps de demi-réaction. Les règles de proportionnalité sont celles de la simulation (modèle construit) : elles sont rappelées dans chaque énoncé.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on compare des expériences faites à des températures et des concentrations différentes, avec ou sans catalyseur. On calcule les temps de demi-réaction, le facteur d’accélération d’un catalyseur et la concentration restante après plusieurs temps de demi-réaction. Les règles de proportionnalité sont celles de la simulation (modèle construit) : elles sont rappelées dans chaque énoncé.', questions: [q1, q2, q3, q4],
     retenir: ['Plus la température est élevée, plus la transformation est rapide : t½ diminue ; une concentration plus grande d’un réactif en excès raccourcit aussi t½.', 'Un catalyseur raccourcit t½ sans changer la quantité finale de produit, et il se retrouve intact à la fin.', 'Pour comparer deux durées, on les exprime dans la même unité ; pour attribuer un écart à un facteur, un seul paramètre doit changer.'] };
 }
 
