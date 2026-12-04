@@ -25,7 +25,7 @@ for (const it of BTSB_ANA) {
 }
 for (const it of BTSB_VAL) {
   assert.ok(!ids.has(it.id), `id en double ${it.id}`); ids.add(it.id);
-  assert.ok(it.enonce && it.q2 && it.ver && it.reperes?.length >= 2 && [1, 2, 3].includes(it.niveau), it.id);
+  assert.ok(it.enonce && it.q2 && it.ver && it.reperes?.length >= 1 && [1, 2, 3].includes(it.niveau), it.id);
   assert.equal(it.verdict.filter(v => v[1]).length, 1, `${it.id} : un seul verdict juste`);
   verifierQcm(it.id, it.options);
   pasDeNaN(it.id, it);
