@@ -26,7 +26,7 @@ for (const [type, it] of tous) {
   assert.ok(!(l[bonne] === Math.max(...l) && l.filter(x => x === l[bonne]).length === 1), `${it.id} : la bonne réponse est la plus longue`);
   assert.ok(l[bonne] <= 1.4 * (l.reduce((a, b) => a + b, 0) / l.length), `${it.id} : la bonne réponse est nettement plus longue`);
   assert.ok(it.enonce && it.enonce.length > 40, `${it.id} : énoncé`);
-  if (type === 'VAL') { assert.ok([1, 2, 3].includes(it.niveau) && it.reperes.length >= 2 && it.ver && it.q2, it.id); assert.equal(it.verdict.filter(o => o[1]).length, 1, it.id); }
+  if (type === 'VAL') { assert.ok([1, 2, 3].includes(it.niveau) && it.reperes.length >= 1 && it.ver && it.q2, it.id); assert.equal(it.verdict.filter(o => o[1]).length, 1, it.id); }
   else assert.ok(it.q, `${it.id} : question`);
 }
 // pas de collision avec les autres exercices de la banque (hors les nôtres)

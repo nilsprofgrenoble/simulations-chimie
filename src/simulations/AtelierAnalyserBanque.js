@@ -1248,14 +1248,6 @@ export const RELATIONS = [
       F('P₂ = P₁ + ΔP_pertes', 'Signe inversé : une perte d’énergie fait baisser la pression dans le sens de l’écoulement.'),
       F('P₂ = P₁ − ½·ρ·v²', 'Ce terme apparaît quand la vitesse change entre les deux points (comme dans un Venturi). Ici le diamètre est constant : v₁ = v₂ et il s’annule.'),
     ] },
-  { id: 'equilibre', domaine: 'Régulation', titre: 'Un niveau stable',
-    enonce: 'Une cuve se remplit avec un débit Q_e et se vide avec un débit Q_s. Le régulateur a stabilisé le niveau.',
-    q: 'Quelle relation traduit cet équilibre ?', options: [
-      V('Q_e = Q_s', 'Niveau stable : le volume ne varie pas, donc ce qui entre ressort.'),
-      F('Q_e − Q_s = S × h', 'Pas homogène : on compare un débit (m³·s⁻¹) à un volume (m³).'),
-      F('Q_e = 2 × Q_s', 'Le niveau monterait alors en permanence.'),
-      F('Q_e × Q_s = 1', 'Pas homogène, et sans signification physique.'),
-    ] },
   { id: 'vaporiser', domaine: 'Transferts thermiques', titre: 'Vaporiser de l’eau',
     enonce: 'On veut calculer l’énergie à fournir pour vaporiser 2,0 kg d’eau qui est déjà à 100 °C, sous la pression atmosphérique.',
     q: 'Quelle relation permet de répondre ?', options: [
@@ -1401,7 +1393,7 @@ export const RELATIONS = [
     q: 'Quelle relation permet de répondre ?', options: [
       V('Y = K_p × (consigne − H)', 'La commande est proportionnelle à l’écart entre la consigne et la mesure : c’est la définition d’un régulateur P.'),
       F('Y = K_p × H', 'Elle ne compare pas le niveau à la consigne : ce serait une commande sans rétroaction.'),
-      F('Y = consigne − H', 'Il manque le gain K_p : c’est lui qui règle la commande pour un écart donné.'),
+      F('Y = K_p × (H − consigne)', 'Le signe est inversé : si le niveau est trop bas, la commande diminuerait au lieu d’augmenter.'),
       F('Y = K_p × consigne', 'La commande doit s’annuler quand la mesure atteint la consigne ; ici elle resterait non nulle et ne dépendrait pas du niveau mesuré.'),
     ] },
   { id: 'temps-reponse', domaine: 'Régulation', titre: 'Temps de réponse d’un 1er ordre',
@@ -1898,56 +1890,84 @@ export const PREVOIR = [
       F('divisée par 2', 'Le carré est oublié : la section varie comme d².'),
       F('inchangée', 'Le débit est le même, mais il passe par une section plus grande.'),
       F('multipliée par 4', 'Sens inversé : une section plus grande ralentit l’écoulement.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La section varie comme le carré du diamètre : elle est multipliée par 4 à débit constant', 'Le débit est le produit de la section par la vitesse : section × 4, donc vitesse divisée par 4.'),
+      F('La section est proportionnelle au diamètre : elle double, donc la vitesse est divisée par 2', 'La section est celle d’un disque : elle varie comme d², pas comme d.'),
+      F('Le débit est constant, donc la vitesse ne peut pas changer', 'Le débit est le produit de la vitesse par la section : si la section change, la vitesse change aussi.'),
+    ] } },
   { id: 'hauteur', domaine: 'Transport des fluides', titre: 'Hauteur d’eau doublée',
     ...presenter({ schema: { type: 'cuve' }, contexte: 'La hauteur d’eau au-dessus d’un capteur de pression change.', liste: [['Hauteur d’eau', 'passe de 2 m à 4 m'], ['Masse volumique de l’eau', 'ρ = 1 000 kg·m⁻³'], ['Intensité de la pesanteur', 'g ≈ 10 N·kg⁻¹'], ['Pression à la surface libre', 'P_atm ≈ 1,0 bar']] }), q: 'La pression absolue (et non relative) mesurée par le capteur est…', options: [
       F('multipliée par 4, de 1,2 bar à 4,8 bar', 'ρ·g·h est proportionnel à h, pas à h², et P_atm reste constante : ce facteur 4 n’a pas de justification.'),
-      V('augmentée de 0,2 bar, de 1,2 bar à 1,4 bar', 'P = P_atm + ρ·g·h. Seul le terme ρ·g·h double (0,2 bar puis 0,4 bar) : P passe de 1,2 à 1,4 bar, elle augmente sans doubler.'),
+      V('augmentée de 0,2 bar, à 1,4 bar', 'P = P_atm + ρ·g·h. Seul le terme ρ·g·h double (0,2 bar puis 0,4 bar) : P passe de 1,2 à 1,4 bar, elle augmente sans doubler.'),
       F('doublée, de 1,2 bar à 2,4 bar', 'Le terme ρ·g·h double, mais P_atm (1,0 bar) s’y ajoute sans doubler : on ne double que la partie due à l’eau, pas la pression absolue.'),
       F('inchangée, à 1,2 bar', 'P_atm domine, mais ρ·g·h n’est pas négligeable : il passe de 0,2 à 0,4 bar, donc la pression absolue augmente de 0,2 bar.'),
-    ] },
-  { id: 'cinetique', domaine: 'Transport des fluides', titre: 'Vitesse de l’eau doublée dans la conduite',
-    ...presenter({ contexte: 'Dans une conduite, la vitesse de l’eau double.', liste: [['Terme étudié', '½·ρ·v² (relation de Bernoulli)']] }), q: 'Le terme ½·ρ·v² de la relation de Bernoulli est…', options: [
-      F('multiplié par 2', 'Erreur courante : le terme est proportionnel à v², pas à v. Le carré a été oublié.'),
-      F('multiplié par 8', 'Le facteur 2 n’est pas cumulé avec un facteur 4 : ½·ρ·v² est en v², soit 2² = 4 et non 2³.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Seul le terme dû à l’eau double : la pression de l’air s’y ajoute sans doubler', 'P = P_atm + ρ·g·h : seul le terme ρ·g·h est proportionnel à la hauteur.'),
+      F('La pression est proportionnelle à la hauteur d’eau, donc elle double', 'La proportionnalité ne vaut que pour la pression due à l’eau (relative) : la pression absolue contient aussi P_atm.'),
+      F('La pression de l’air augmente aussi avec la hauteur d’eau', 'P_atm ne dépend pas de la hauteur d’eau : elle reste constante.'),
+    ] } },
+  { id: 'cinetique', domaine: 'Transport des fluides', titre: 'Débit doublé : énergie cinétique de l’eau',
+    ...presenter({ contexte: 'Dans une conduite de diamètre constant, on double le débit volumique de l’eau.' }), q: 'Le terme ½·ρ·v² de la relation de Bernoulli est…', options: [
+      F('multiplié par 2', 'Erreur courante : le terme est proportionnel à v², pas à v. Le carré a été oublié.'),
+      F('multiplié par 8', 'Le facteur 2 n’est pas cumulé avec un facteur 4 : ½·ρ·v² est en v², soit 2² = 4 et non 2³.'),
       F('divisé par 2', 'La pression diminue quand la vitesse augmente, mais le terme ½·ρ·v² lui-même augmente avec v.'),
-      V('multiplié par 4', '½·ρ·v² est proportionnel au carré de la vitesse : (2v)² = 4v², donc le terme est multiplié par 4.'),
-    ] },
+      V('multiplié par 4', 'La section est constante : la vitesse double avec le débit, et (2v)² = 4v².'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('À section constante, v double avec le débit, et le terme varie comme v²', 'Débit = section × vitesse : la vitesse double ; le terme contient v², donc il est multiplié par 2², soit 4.'),
+      F('Le terme est proportionnel au débit, qui double, donc il double', 'Le terme contient v au carré, et non v : doubler la vitesse le multiplie par 4.'),
+      F('La masse volumique ρ double avec le débit', 'ρ ne dépend pas du débit : l’eau est incompressible.'),
+    ] } },
   { id: 'torricelli', domaine: 'Transport des fluides', titre: 'Vidange d’un réservoir',
-    ...presenter({ schema: { type: 'cuve', orifice: true, capteur: false }, contexte: 'Un réservoir se vide par un orifice. La profondeur de l’orifice sous la surface libre est multipliée par 4.', liste: [['Vitesse d’éjection', 'v = sqrt(2·g·h)']] }), q: 'La vitesse d’éjection v = sqrt(2·g·h) est…', options: [
-      V('doublée', 'sqrt(4) = 2.'),
-      F('multipliée par 4', 'La vitesse est proportionnelle à sqrt(h), pas à h.'),
+    ...presenter({ schema: { type: 'cuve', orifice: true, capteur: false }, contexte: 'Un réservoir se vide par un orifice. La profondeur de l’orifice sous la surface libre est multipliée par 4.', liste: [['Vitesse d’éjection', 'v = √(2·g·h)']] }), q: 'La vitesse d’éjection v = √(2·g·h) est…', options: [
+      V('doublée', '√4 = 2 : multiplier la profondeur par 4 multiplie la vitesse par 2.'),
+      F('multipliée par 4', 'La vitesse est proportionnelle à √h, pas à h.'),
       F('multipliée par 16', 'C’est l’inverse : il faudrait 16 fois plus de profondeur pour une vitesse 4 fois plus grande.'),
       F('inchangée', 'La vitesse dépend de la profondeur.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('v varie comme √h : une profondeur 4 fois plus grande donne une vitesse 2 fois plus grande', 'La racine carrée atténue la variation : √4 = 2.'),
+      F('v est proportionnelle à h : elle est multipliée par 4', 'La formule contient √h, et non h.'),
+      F('v est proportionnelle à h² : elle est multipliée par 16', 'C’est l’inverse : h est sous une racine carrée, ce qui atténue sa variation.'),
+    ] } },
   { id: 'pertes', domaine: 'Transport des fluides', titre: 'Débit doublé dans un circuit',
     ...presenter({ contexte: 'On double le débit dans un circuit en régime turbulent.', liste: [['Pertes de charge', 'varient environ comme Q_V²'], ['Débit', 'multiplié par 2']] }), q: 'La puissance hydraulique nécessaire pour compenser ces pertes est…', options: [
       F('multipliée par 2', 'La puissance vaut Q_V × ΔP : le débit double, mais ΔP augmente aussi avec le débit.'),
       F('multipliée par 4', 'ΔP est bien multipliée par 4 (∝ Q_V²), mais il faut encore multiplier par le débit, qui double.'),
       V('multipliée par 8', 'P = Q_V × ΔP avec ΔP ∝ Q_V² : P ∝ Q_V³, soit 2³ = 8.'),
       F('multipliée par 6', 'Les facteurs se multiplient et ne s’additionnent pas : 2 × 4 = 8, pas 2 + 4.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('P = Q_V × ΔP et ΔP varie comme Q_V² : P varie comme Q_V³', '2³ = 8.'),
+      F('Les pertes varient comme Q_V² : la puissance est multipliée par 4', 'La puissance est aussi proportionnelle au débit, qui multiplie ΔP dans P = Q_V × ΔP.'),
+      F('La puissance est proportionnelle au débit : elle est multipliée par 2', 'La puissance dépend aussi de ΔP, qui augmente avec le débit.'),
+    ] } },
   { id: 'pertes-longueur', domaine: 'Transport des fluides', titre: 'Un tuyau deux fois plus long',
     ...presenter({ schema: { type: 'conduite' }, contexte: 'De l’eau s’écoule dans une conduite horizontale de diamètre constant, au même débit. On mesure la différence de pression P₁ − P₂ entre deux prises distantes de L. On admet que la perte de charge est proportionnelle à la longueur L entre les prises.', liste: [['Débit volumique', 'le même dans les deux cas'], ['Longueur L entre les prises', 'passe de 20 m à 40 m']] }), q: 'La différence de pression P₁ − P₂ est…', options: [
       V('doublée', 'Chaque mètre de conduite apporte la même perte de charge : deux fois plus de longueur, deux fois plus de pertes.'),
       F('inchangée, car la vitesse de l’eau est la même', 'La vitesse ne change pas, mais les frottements s’exercent sur toute la longueur : plus la conduite est longue, plus la pression baisse.'),
       F('multipliée par 4', 'Le carré est réservé à la vitesse (pertes en v²). Ici la vitesse ne change pas : seule la longueur varie, proportionnellement.'),
       F('divisée par 2', 'Sens inversé : davantage de conduite donne davantage de pertes, pas moins.'),
-    ] },
-  { id: 'pertes-diametre', domaine: 'Transport des fluides', titre: 'Un tronçon de diamètre moitié',
-    ...presenter({ schema: { type: 'conduite' }, contexte: 'Une conduite horizontale transporte de l’eau au même débit. On remplace un tronçon par un tronçon de même longueur, mais de diamètre deux fois plus petit. Modèle simplifié : on admet que la perte de charge du tronçon varie seulement comme le carré de la vitesse moyenne v.', liste: [['Débit volumique', 'constant'], ['Diamètre du tronçon', 'divisé par 2']] }), q: 'La perte de charge du tronçon est…', options: [
-      V('multipliée par 16', 'La section varie comme d² : elle est divisée par 4, donc v = frac(Q_V|S) est multipliée par 4. Avec ΔP en v², le facteur est 4² = 16. (Dans la réalité, le diamètre intervient aussi directement : l’effet est encore plus fort. Le modèle simplifié donne le sens et l’ordre de grandeur.)'),
-      F('multipliée par 4', 'La vitesse est bien multipliée par 4, mais la perte de charge varie comme v² : il faut encore élever au carré.'),
-      F('multipliée par 2', 'Diviser le diamètre par 2 ne multiplie pas la vitesse par 2 : la section varie comme d², pas comme d.'),
-      F('multipliée par 8', 'Ce facteur n’a pas de justification : la vitesse est multipliée par 4, puis la perte de charge par 4², soit 16.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Chaque mètre de conduite apporte la même chute de pression : elle est proportionnelle à L', 'Deux fois plus de longueur, deux fois plus de pertes.'),
+      F('La chute de pression ne dépend que de la vitesse, qui est inchangée', 'Les frottements s’exercent sur toute la longueur : la chute dépend aussi de L.'),
+      F('La chute de pression est proportionnelle au carré de la longueur', 'Le carré concerne la vitesse. Ici, seule la longueur varie, proportionnellement.'),
+    ] } },
   { id: 'pertes-vanne', domaine: 'Transport des fluides', titre: 'Une vanne à moitié fermée',
-    ...presenter({ schema: { type: 'conduite', vanne: true }, contexte: 'De l’eau s’écoule à débit constant dans une conduite horizontale de diamètre constant. Une vanne partiellement fermée est placée entre deux prises de pression : P₁ en amont, P₂ en aval. La vitesse de l’eau et l’altitude sont les mêmes aux deux prises.' }), q: 'En comparant les deux pressions, on trouve…', options: [
+    ...presenter({ schema: { type: 'conduite', vanne: true }, contexte: 'De l’eau s’écoule à débit constant dans une conduite horizontale de diamètre constant. On ajoute une vanne partiellement fermée entre deux prises de pression : P₁ en amont, P₂ en aval. La vitesse de l’eau et l’altitude sont les mêmes aux deux prises.' }), q: 'En comparant les deux pressions, on trouve…', options: [
       V('P₂ < P₁ : la vanne provoque une perte de charge', 'Sans la vanne, Bernoulli (sans pertes) donnerait P₁ = P₂. Mais l’eau perd de l’énergie dans la vanne (tourbillons, frottements) : P₂ = P₁ − ΔP_pertes.'),
       F('P₂ = P₁, car la vitesse et l’altitude sont les mêmes', 'Cette égalité vient de Bernoulli sans pertes de charge. Une vanne partiellement fermée dissipe de l’énergie : la pression chute d’une prise à l’autre.'),
       F('P₂ > P₁, car la vanne freine l’eau et la pression remonte en aval', 'Une pression qui remonterait en aval supposerait un apport d’énergie, alors que la vanne en dissipe. De plus la vitesse est la même aux deux prises.'),
       F('on ne peut rien dire sans connaître le diamètre de la vanne', 'Le sens est certain : un obstacle dissipe de l’énergie. Le diamètre de la vanne ne ferait varier que la valeur de la chute de pression.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Sans vanne, les pressions seraient égales : la vanne dissipe de l’énergie en tourbillons et en frottements', 'Sans pertes, Bernoulli donnerait P₁ = P₂ ; l’énergie dissipée se traduit par une chute de pression.'),
+      F('La vanne freine l’eau, ce qui fait remonter la pression en aval', 'La vitesse est la même aux deux prises : rien ne fait remonter la pression.'),
+      F('La vitesse et l’altitude sont les mêmes, donc la pression ne peut pas changer', 'Cette égalité suppose l’absence de pertes de charge, ce qui n’est plus vrai avec une vanne.'),
+    ] } },
   { id: 'bits', domaine: 'Transmission de signaux numériques', titre: 'Deux bits de plus',
     ...presenter({ contexte: 'On remplace un CAN par un autre, sur la même plage de tension.', liste: [['Ancien CAN', '10 bits'], ['Nouveau CAN', '12 bits']] }), q: 'Le quantum est…', options: [
       V('divisé par 4 (environ)', 'Le quantum vaut la plage divisée par 2ⁿ − 1 : 4 095 / 1 023 ≈ 4,00, donc le quantum est divisé par 4 environ (chaque bit supplémentaire le divise par 2 environ).'),
@@ -1975,14 +1995,24 @@ export const PREVOIR = [
       F('augmente et ne s’annule pas', 'Le gain amplifie la correction, pas l’erreur : plus K_p est grand, plus la commande réagit à un petit écart, donc plus l’écart résiduel est faible.'),
       F('reste inchangée et ne s’annule pas', 'L’écart statique dépend du gain : pour fournir la même commande, un régulateur P a besoin d’un écart d’autant plus petit que K_p est grand.'),
       V('diminue et ne s’annule pas', 'Pour compenser le soutirage, la commande doit rester non nulle ; en P seul elle vaut K_p × écart, donc l’écart est à peu près inversement proportionnel à K_p : il diminue sans s’annuler. Un gain trop grand risque de rendre le système instable.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('En P seul, l’écart vaut la commande nécessaire divisée par K_p : plus K_p est grand, plus il est petit, sans être nul', 'La commande reste non nulle pour compenser le soutirage : il reste donc toujours un écart.'),
+      F('Un gain plus grand amplifie l’écart : il augmente', 'Le gain amplifie la correction de la commande, pas l’écart.'),
+      F('L’écart ne dépend pas du gain, seulement du soutirage', 'Pour une même commande, un gain plus fort demande un écart plus petit : l’écart dépend du gain.'),
+    ] } },
   { id: 'reponse', domaine: 'Régulation', titre: 'Un capteur plus lent',
     enonce: 'Un capteur a un temps de réponse à 95 % de 30 s. On l’entoure d’une gaine qui double sa constante de temps τ.', q: 'Son temps de réponse à 95 % devient…', options: [
       V('60 s', 't₉₅ = 3·τ est proportionnel à τ : il double.'),
       F('90 s', 't₉₅ = 3·τ : si τ double, t₉₅ double ; il ne triple pas.'),
       F('30 s', 'Le temps de réponse dépend de τ.'),
       F('15 s', 'Sens inversé : une gaine ralentit le capteur.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le temps de réponse à 95 % est proportionnel à τ : il double avec τ', 't₉₅ = 3·τ, donc doubler τ double t₉₅.'),
+      F('Le temps de réponse triple, comme t₉₅ = 3·τ', 'Le facteur 3 est un coefficient constant : c’est τ qui double, donc t₉₅ aussi.'),
+      F('Une gaine ne change pas la rapidité du capteur', 'Une gaine ralentit le transfert de chaleur : la constante de temps augmente.'),
+    ] } },
   { id: 'epaisseur', domaine: 'Transferts thermiques', titre: 'Isolant deux fois plus épais',
     enonce: 'On double l’épaisseur de l’isolant d’une paroi (même matériau, mêmes températures). L’isolant est la seule résistance thermique notable.', q: 'Le flux thermique est…', options: [
       F('divisé par 4', 'La résistance thermique d’une paroi plane est proportionnelle à e, pas à e² : R_th = e/(λ·S).'),
@@ -2306,18 +2336,16 @@ export const PREVOIR = [
     ] },
   { id: 'soutirage-double', schema: { type: 'reservoirRegule' }, domaine: 'Régulation', titre: 'Soutirage doublé',
     enonce: 'Dans une régulation de niveau proportionnelle, le soutirage Q_p double (même gain K_p, même pompe).', q: 'L’écart statique est…', options: [
-      V('doublé', 'écart = frac(Q_p / Q_max × 100|K_p) est proportionnel à Q_p.'),
+      V('doublé', 'écart = frac(Q_p|Q_max) × frac(100|K_p) est proportionnel à Q_p.'),
       F('inchangé', 'Il dépend de la commande nécessaire, donc du soutirage.'),
       F('divisé par 2', 'Sens inversé : un soutirage plus important demande plus de commande, donc plus d’écart.'),
       F('multiplié par 4', 'Il est proportionnel à Q_p, pas à Q_p².'),
-    ] },
-  { id: 'gain-double', domaine: 'Régulation', titre: 'Gain doublé',
-    enonce: 'On double le gain K_p d’un régulateur proportionnel (régulateur P seul, même soutirage, même pompe). On admet que, dans ce système, l’écart statique est inversement proportionnel à K_p.', q: 'L’écart statique est…', options: [
-      F('doublé', 'Sens inversé : l’écart statique diminue quand le gain augmente.'),
-      F('annulé', 'Seule une action intégrale annule l’écart statique : un régulateur P seul laisse toujours un écart, même avec un gain élevé.'),
-      F('divisé par 4', 'L’écart est inversement proportionnel à K_p, pas à K_p² : doubler K_p le divise par 2.'),
-      V('divisé par 2', 'Écart ∝ 1/K_p : un gain deux fois plus grand donne un écart deux fois plus petit.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Un soutirage double demande deux fois plus de commande : en P seul, l’écart est proportionnel à la commande', 'Avec K_p inchangé, il faut un écart deux fois plus grand pour fournir deux fois plus de commande.'),
+      F('Le régulateur compense toute la perturbation : l’écart reste le même', 'Un régulateur P seul ne compense jamais complètement : l’écart croît avec la perturbation.'),
+      F('L’écart croît comme le carré du soutirage', 'La commande nécessaire est proportionnelle au soutirage, et non à son carré.'),
+    ] } },
   { id: 'quatre-fois-plus', domaine: 'Mesure et incertitudes', titre: 'Quatre fois plus de mesures',
     enonce: 'On passe de n mesures à 4·n mesures, avec la même dispersion s.', q: 'L’incertitude-type u de la moyenne est…', options: [
       V('divisée par 2', 'u = s/sqrt(n) : en multipliant n par 4, sqrt(n) est multiplié par 2.'),
@@ -2346,27 +2374,30 @@ export const PREVOIR = [
       F('l’incertitude de type A est nulle, puisque toutes les pesées sont décalées pareillement', 'L’incertitude de type A mesure la dispersion des valeurs, pas leur justesse ; des pesées jamais parfaitement identiques gardent une dispersion.'),
       F('l’incertitude de type A augmente, car il y a plus de mesures fausses', 'Avec plus de mesures, u = frac(s|sqrt(n)) diminue ; le biais n’entre pas dans la dispersion.'),
     ] },
-  { id: 'distance-double', domaine: 'Contrôle des systèmes', titre: 'Boussole deux fois plus loin',
-    enonce: 'On éloigne la boussole d’un aimant en doublant la distance (champ de l’aimant en 1/r³).', q: 'Le champ de l’aimant est…', options: [
-      V('divisé par 8', '2³ = 8 : le champ décroît très vite avec la distance.'),
-      F('divisé par 2', 'Ce serait une décroissance en 1/r.'),
-      F('divisé par 4', 'Ce serait une décroissance en 1/r², pas celle d’un aimant.'),
-      F('inchangé', 'Le champ d’un aimant dépend de la distance.'),
-    ] },
   { id: 'delai-double', domaine: 'Contrôle des systèmes', titre: 'Délai doublé',
     enonce: 'Dans un programme de moteur pas à pas, on double le délai entre deux pas (même moteur, même séquence, le rotor suivant sans perdre de pas).', q: 'La vitesse de rotation est…', options: [
       F('multipliée par 2', 'Sens inversé : un délai plus long laisse moins de pas par seconde, donc le moteur tourne moins vite.'),
       F('divisée par 4', 'La fréquence des pas est inversement proportionnelle au délai (1/τ), pas à son carré.'),
       V('divisée par 2', 'Un pas dure deux fois plus longtemps : la fréquence de pas est divisée par 2, donc la vitesse de rotation aussi.'),
       F('inchangée', 'Le délai fixe le rythme des pas, donc la vitesse : le moteur ne tourne pas « à sa vitesse propre » indépendamment du programme.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le délai fixe la durée d’un pas : elle double, donc la fréquence des pas est divisée par 2', 'La vitesse de rotation est proportionnelle à la fréquence des pas.'),
+      F('La vitesse dépend du moteur et de la charge, pas du délai', 'Le rotor suit le champ tournant : le rythme est celui du programme.'),
+      F('La vitesse est inversement proportionnelle au carré du délai', 'Elle est inversement proportionnelle au délai, non à son carré.'),
+    ] } },
   { id: 'charge-pas-perdus', domaine: 'Contrôle des systèmes', titre: 'Moteur chargé',
     enonce: 'Un moteur tourne sans erreur avec delay(5). On lui fait entraîner une charge importante, sans rien changer au programme.', q: 'Que risque-t-il de se passer ?', options: [
       F('Le moteur peut tourner plus vite, la charge l’entraînant', 'Une charge freine le rotor, elle ne l’accélère pas.'),
       F('Le moteur peut continuer exactement comme avant', 'Une charge importante demande plus de couple ; sans rien changer, le moteur peut ne plus suivre. Sa vitesse ne ralentit pas progressivement : elle est imposée par le rythme des impulsions, ou bien le rotor décroche.'),
       V('Le rotor peut décrocher et perdre des pas', 'Si le couple moteur est insuffisant, le rotor est dépassé par le champ tournant et perd des pas. Remèdes : délai plus long ou plus de couple.'),
       F('Le moteur peut changer de sens de rotation', 'La charge n’inverse pas le champ tournant : le rotor prend du retard sur lui.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('La charge freine le rotor : si le couple est insuffisant, il ne suit plus le champ tournant imposé par le programme', 'Le rotor est dépassé par le champ : il perd des pas.'),
+      F('La charge ralentit le moteur progressivement, sans perdre de pas', 'La vitesse est imposée par le rythme des impulsions : il n’y a pas de ralentissement progressif.'),
+      F('La charge entraîne le rotor et peut l’accélérer', 'Une charge s’oppose au mouvement : elle ne peut pas accélérer le rotor.'),
+    ] } },
   // ── Forces et principe d’inertie (2de) ──
   { id: 'frc-masse-poids-lune', domaine: 'Forces et principe d’inertie', titre: 'Masse et poids sur la Lune',
     enonce: 'Un astronaute de masse 80 kg (avec son équipement) marche sur la Lune, où l’intensité de la pesanteur g est environ 6 fois plus petite que sur Terre.', q: 'Par rapport à la Terre, sa masse et son poids sont…', options: [
@@ -6738,19 +6769,29 @@ export const PREVOIR = [
       F('identique', 'La masse dépend de la solubilité du lavage : l’eau à 60 °C peut dissoudre une masse de cristaux plus de huit fois supérieure à celle que dissout l’eau glacée.'),
     ] },
   { id: 'reg-hysteresis-double', domaine: 'Régulation', titre: 'Élargir l’hystérésis d’un thermostat',
-    ...presenter({ contexte: 'Un four de séchage (puissance de chauffe 1,5 kW) est régulé par un thermostat tout ou rien.', liste: [['Réglage initial', 'mise en marche à 99 °C, coupure à 101 °C (hystérésis de 2 K)'], ['Nouveau réglage', 'mise en marche à 98 °C, coupure à 102 °C (hystérésis de 4 K)'], ['Hypothèse', 'sur cette petite plage, la vitesse de montée de la température (résistance en marche) et la vitesse de descente (résistance coupée) sont constantes']] }), q: 'Le nombre de mises en marche de la résistance par heure est…', options: [
+    ...presenter({ contexte: 'Un four de séchage (1,5 kW) est régulé par un thermostat tout ou rien. On augmente son hystérésis.', liste: [['Réglage initial', 'marche à 99 °C, coupure à 101 °C (hystérésis de 2 K)'], ['Nouveau réglage', 'marche à 98 °C, coupure à 102 °C (hystérésis de 4 K)'], ['Hypothèse', 'vitesses de montée et de descente de la température constantes']] }), q: 'Le nombre de mises en marche de la résistance par heure est…', options: [
       V('divisé par 2', 'Chaque phase (chauffe, refroidissement) dure le temps de parcourir l’intervalle à vitesse constante : les durées sont proportionnelles à l’hystérésis, donc le cycle dure 2 fois plus longtemps. Exemple : capacité thermique du four 30 kJ·K⁻¹, pertes 0,3 kW, donc chauffe à 1,5 − 0,3 = 1,2 kW net. Avec 2 K : 50 s + 200 s = 250 s par cycle (14,4 par heure) ; avec 4 K : 100 s + 400 s = 500 s (7,2 par heure).'),
       F('divisé par 4', 'Les durées sont proportionnelles à l’hystérésis, pas à son carré : le cycle dure 2 fois plus longtemps, pas 4 fois.'),
       F('multiplié par 2', 'Sens inversé : avec un intervalle plus large, la température met plus de temps à le parcourir, donc il y a moins de commutations.'),
       F('inchangé', 'La puissance et les pertes sont les mêmes, mais la température doit parcourir un intervalle 2 fois plus large dans chaque phase : le cycle s’allonge.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Montée et descente se font à vitesse constante : chaque phase dure deux fois plus, donc le cycle aussi', 'Les durées sont proportionnelles à l’hystérésis.'),
+      F('La puissance et les pertes sont les mêmes : le rythme des commutations aussi', 'Le rythme dépend de l’intervalle à parcourir, et pas seulement de la puissance.'),
+      F('Les durées sont proportionnelles au carré de l’hystérésis', 'Elles lui sont proportionnelles, sans carré.'),
+    ] } },
   { id: 'reg-bande-proportionnelle', domaine: 'Régulation', titre: 'Élargir la bande proportionnelle',
-    ...presenter({ contexte: 'Un four est régulé par un régulateur proportionnel seul (sans action intégrale). Les pertes thermiques à compenser sont constantes.', liste: [['Loi du régulateur', 'Y = K_p × écart (écart en % de l’étendue de mesure, commande Y en % de la commande maximale)'], ['Réglage donné en bande proportionnelle', 'BP = frac(100|K_p), exprimée en %'], ['Changement', 'on passe de BP = 10 % à BP = 20 %']] }), q: 'En régime permanent, l’écart statique est…', options: [
-      F('divisé par 2', 'Une bande plus large ne rend pas le régulateur plus précis : c’est l’inverse.'),
+    ...presenter({ contexte: 'Un four est régulé par un régulateur proportionnel seul. Les pertes thermiques à compenser sont constantes.', liste: [['Loi du régulateur', 'Y = K_p × écart (en %)'], ['Bande proportionnelle', 'BP = frac(100|K_p), en %'], ['Changement', 'BP passe de 10 % à 20 %']] }), q: 'En régime permanent, l’écart statique est…', options: [
+      F('divisé par 2, le régulateur est plus précis', 'Une bande plus large ne rend pas le régulateur plus précis : c’est l’inverse.'),
       V('multiplié par 2', 'BP = frac(100|K_p) : une bande doublée correspond à un gain divisé par 2 (K_p passe de 10 à 5). Les pertes imposent la même commande Y, et écart = frac(Y|K_p) : l’écart double. Exemple : pour Y = 20 %, l’écart passe de 2 % à 4 % de l’étendue de mesure (soit 8 °C à 16 °C sur une étendue de 0 à 400 °C).'),
-      F('inchangé', 'L’écart statique dépend du gain : pour fournir la même commande avec un gain plus faible, il faut un écart plus grand.'),
-      F('nul', 'Seule une action intégrale peut annuler l’écart statique : un régulateur proportionnel seul laisse toujours un écart, quelle que soit la bande.'),
-    ] },
+      F('inchangé : il dépend des pertes seules', 'L’écart statique dépend du gain : pour fournir la même commande avec un gain plus faible, il faut un écart plus grand.'),
+      F('nul, comme avec une action intégrale', 'Seule une action intégrale peut annuler l’écart statique : un régulateur proportionnel seul laisse toujours un écart, quelle que soit la bande.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Une bande doublée équivaut à un gain divisé par 2 : pour la même commande, il faut un écart deux fois plus grand', 'Les pertes constantes imposent la même commande.'),
+      F('Une bande plus large rend le régulateur plus précis', 'Une bande plus large correspond à un gain plus faible, donc à une précision moindre.'),
+      F('Les pertes sont constantes : l’écart ne dépend pas du réglage', 'Les pertes fixent la commande, mais l’écart vaut la commande divisée par le gain.'),
+    ] } },
   { id: 'therm-prev-glace', domaine: 'Transferts thermiques', titre: 'De la glace dans de l’eau tiède',
     ...presenter({ contexte: 'Dans un calorimètre parfaitement isolé (capacité thermique négligée, pression atmosphérique), on plonge de la glace dans de l’eau liquide.', liste: [['Glace', '1,0 kg à 0 °C'], ['Eau liquide', '1,0 kg à 20 °C'], ['Chaleur latente de fusion de la glace', 'L_f = 334 kJ·kg⁻¹'], ['Capacité thermique massique de l’eau liquide', 'c = 4,18 kJ·kg⁻¹·K⁻¹']] }), q: 'Une fois l’équilibre thermique atteint, le calorimètre contient…', options: [
       V('un mélange d’eau et de glace à 0 °C', 'L’eau ne peut céder que m·c·Δθ = 1,0 × 4,18 × 20 ≈ 84 kJ en se refroidissant jusqu’à 0 °C, alors que fondre toute la glace demande 334 kJ. Il ne fond qu’environ frac(84|334) ≈ 0,25 kg de glace : il reste environ 0,75 kg de glace.'),
@@ -6825,17 +6866,27 @@ export const PREVOIR = [
       F('la série du chronomètre contient plus de valeurs différentes, donc plus d’information', 'Plus de dispersion n’apporte pas plus d’information : elle traduit une incertitude plus grande.'),
     ] } },
   { id: 'ctl-prev-pwm-puissance', domaine: 'Contrôle des systèmes', titre: 'Chauffer par PWM',
-    ...presenter({ contexte: 'Une résistance chauffante est alimentée par l’intermédiaire d’un transistor utilisé comme interrupteur (passant ou bloqué, sans chute de tension), que commande un signal PWM de la carte.', liste: [['Résistance chauffante', '25 Ω (constante)'], ['Tension d’alimentation', '5,0 V'], ['Rapport cyclique', 'passe de 20 % à 40 %'], ['Fréquence du PWM', 'très grande devant la vitesse d’évolution de la température']] }), q: 'La puissance électrique moyenne dissipée dans la résistance est…', options: [
+    ...presenter({ contexte: 'Une résistance chauffante est alimentée par un transistor, interrupteur idéal commandé par un signal PWM.', liste: [['Résistance chauffante', '25 Ω'], ['Tension d’alimentation', '5,0 V'], ['Rapport cyclique', 'passe de 20 % à 40 %'], ['Fréquence du PWM', 'très grande devant l’évolution de la température']] }), q: 'La puissance électrique moyenne dissipée dans la résistance est…', options: [
       F('multipliée par 4', 'Ce résultat vient d’un calcul faux : P = frac(U_moy²|R) avec U_moy = 0,2 × 5 = 1 V puis 2 V donne 0,04 W puis 0,16 W. Mais la tension aux bornes de la résistance n’est jamais égale à sa moyenne : elle vaut 5,0 V ou 0 V, et la puissance moyenne est la moyenne de frac(u²|R), pas frac(U_moy²|R).'),
       V('multipliée par 2', 'Quand le transistor est passant, la résistance reçoit 5,0 V : P = frac(5,0²|25) = 1,0 W. Elle reçoit cette puissance 20 % du temps, puis 40 % du temps : la puissance moyenne passe de 0,20 W à 0,40 W. Elle est proportionnelle au rapport cyclique.'),
       F('inchangée', 'La tension reste de 5,0 V quand le transistor est passant, mais la résistance est alimentée deux fois plus longtemps : l’énergie reçue par seconde double (0,20 W puis 0,40 W).'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Quand le transistor conduit, la résistance reçoit toujours 5,0 V : la puissance moyenne est proportionnelle à la durée de conduction', 'Le signal PWM ne change que la proportion du temps passée à l’état passant.'),
+      F('La tension moyenne double et la puissance varie comme son carré : elle est multipliée par 4', 'La résistance ne reçoit jamais la tension moyenne : elle reçoit 5,0 V ou 0 V.'),
+      F('La tension d’alimentation est la même : la puissance ne dépend pas du rapport cyclique', 'La résistance est alimentée deux fois plus longtemps : l’énergie reçue par seconde double.'),
+    ] } },
   { id: 'ctl-prev-ultrasons-temperature', domaine: 'Contrôle des systèmes', titre: 'Télémètre à ultrasons par temps chaud',
-    ...presenter({ contexte: 'Un télémètre à ultrasons mesure la durée t entre l’émission d’une impulsion sonore et la réception de son écho, puis affiche d = frac(343 × t|2). La vitesse réelle du son dans l’air augmente avec la température.', liste: [['Vitesse du son utilisée dans le programme', '343 m·s⁻¹ (valeur à 20 °C, fixée dans le programme)'], ['Obstacle', 'plan, placé à 1,00 m exactement'], ['Air', 'immobile, à 35 °C'], ['Hypothèse', 'le temps de réponse de l’électronique est négligé']] }), q: 'La distance affichée est…', options: [
+    ...presenter({ contexte: 'Un télémètre à ultrasons affiche d = frac(343 × t|2), où t est la durée de l’aller-retour du son. La vitesse du son augmente avec la température.', liste: [['Vitesse du son utilisée dans le programme', '343 m·s⁻¹ (valeur à 20 °C)'], ['Obstacle', 'plan, à 1,00 m exactement'], ['Air', 'immobile, à 35 °C'], ['Hypothèse', 'électronique instantanée']] }), q: 'La distance affichée est…', options: [
       V('inférieure à 1,00 m', 'À 35 °C, le son va plus vite que ce que suppose le programme (environ 352 m/s au lieu de 343 m/s) : l’aller-retour dure moins longtemps (t ≈ 5,68 ms au lieu de 5,83 ms). Le programme calcule alors frac(343 × 5,68 × 10⁻³|2) ≈ 0,97 m.'),
       F('égale à 1,00 m', 'La durée mesurée dépend de la vitesse réelle du son. Le programme garde 343 m/s : tant que l’air n’est pas à 20 °C, la distance affichée est faussée (ici d’environ 2,5 %).'),
       F('supérieure à 1,00 m', 'Le sens est inversé : un son plus rapide met moins de temps pour revenir, donc t est plus court et la distance calculée avec une vitesse fixe est plus petite, pas plus grande.'),
-    ] },
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('Le son va plus vite à 35 °C : l’écho revient plus tôt, et le programme y lit une distance plus faible', 'Le programme garde 343 m·s⁻¹ : une durée plus courte donne une distance calculée plus petite.'),
+      F('La durée mesurée ne dépend pas de la température', 'La durée dépend de la vitesse réelle du son, qui augmente avec la température.'),
+      F('Le son est plus lent par temps chaud : l’écho revient plus tard', 'C’est l’inverse : la vitesse du son augmente avec la température.'),
+    ] } },
 
   // ── Transmission de signaux numériques : pont diviseur avec une photorésistance (cahier des charges C1, A2) ──
   { id: 'ur-eclairement', domaine: 'Transmission de signaux numériques', titre: 'Pont diviseur : la tension aux bornes de R',

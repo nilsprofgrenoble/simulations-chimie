@@ -238,13 +238,13 @@ function genPuissances() {
 // num/den : [[unité de départ, unité d'arrivée, k]] avec 1 unité de départ = k unités d'arrivée
 const COMPOSEES = [
   // id : identifiant de la conversion ; theme : rubrique de l'écran « Convertir des unités » ; domaine : chapitre du programme (pour la page d'un chapitre)
-  { id: 'ls-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·s⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [], fixeD: ['s'], v: () => alea(0.2, 25, 3) },
-  { id: 'lmin-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·min⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['min', 's', 60]], v: () => alea(5, 150, 3) },
-  { id: 'lh-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·h⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['h', 's', 3600]], v: () => alea(100, 2000, 3) },
-  { id: 'm3h-m3s', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'm³·h⁻¹', vers: 'm³·s⁻¹', num: [], fixeN: ['m³'], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
-  { id: 'm3h-ls', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'm³·h⁻¹', vers: 'L·s⁻¹', num: [['m³', 'L', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
-  { id: 'kgh-kgs', theme: 'debit-mass', domaine: 'Transport des fluides', pourquoi: 'débit massique', de: 'kg·h⁻¹', vers: 'kg·s⁻¹', num: [], fixeN: ['kg'], den: [['h', 's', 3600]], v: () => alea(50, 900, 3) },
-  { id: 'th-kgs', theme: 'debit-mass', domaine: 'Transport des fluides', pourquoi: 'débit massique', de: 't·h⁻¹', vers: 'kg·s⁻¹', num: [['t', 'kg', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 30, 3) },
+  { id: 'ls-m3s', situation: 'Le débit d’une pompe de bassin est indiqué en L·s⁻¹ sur sa plaque ; pour un calcul de vitesse dans la conduite, il faut l’exprimer en m³·s⁻¹.', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·s⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [], fixeD: ['s'], v: () => alea(0.2, 25, 3) },
+  { id: 'lmin-m3s', situation: 'Un débitmètre affiche le débit d’une pompe doseuse en L·min⁻¹ ; pour un calcul en unités SI, on veut l’exprimer en m³·s⁻¹.', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·min⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['min', 's', 60]], v: () => alea(5, 150, 3) },
+  { id: 'lh-m3s', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'L·h⁻¹', vers: 'm³·s⁻¹', num: [['L', 'm³', 1e-3]], den: [['h', 's', 3600]], v: () => alea(100, 2000, 3) },
+  { id: 'm3h-m3s', situation: 'La fiche technique d’une pompe de circulation donne son débit en m³·h⁻¹ ; pour calculer une vitesse, on a besoin de m³·s⁻¹.', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'm³·h⁻¹', vers: 'm³·s⁻¹', num: [], fixeN: ['m³'], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
+  { id: 'm3h-ls', situation: 'Un compteur indique un débit d’eau en m³·h⁻¹ ; un technicien veut le comparer à celui d’un robinet, donné en L·s⁻¹.', theme: 'debit-vol', domaine: 'Transport des fluides', pourquoi: 'débit volumique', de: 'm³·h⁻¹', vers: 'L·s⁻¹', num: [['m³', 'L', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 40, 3) },
+  { id: 'kgh-kgs', domaine: 'Transport des fluides', pourquoi: 'débit massique', de: 'kg·h⁻¹', vers: 'kg·s⁻¹', num: [], fixeN: ['kg'], den: [['h', 's', 3600]], v: () => alea(50, 900, 3) },
+  { id: 'th-kgs', situation: 'Une trémie alimente un réacteur avec un débit de solide indiqué en t·h⁻¹ ; pour un bilan de matière en unités SI, il faut l’exprimer en kg·s⁻¹.', theme: 'debit-mass', domaine: 'Transport des fluides', pourquoi: 'débit massique', de: 't·h⁻¹', vers: 'kg·s⁻¹', num: [['t', 'kg', 1e3]], den: [['h', 's', 3600]], v: () => alea(1, 30, 3) },
   { id: 'gml-kgm3', theme: 'masse-vol', pourquoi: 'masse volumique', de: 'g·mL⁻¹', vers: 'kg·m⁻³', num: [['g', 'kg', 1e-3]], den: [['mL', 'm³', 1e-6]], v: () => alea(0.6, 1.9, 3) },
   { id: 'gl-kgm3', theme: 'masse-vol', pourquoi: 'concentration massique', de: 'g·L⁻¹', vers: 'kg·m⁻³', num: [['g', 'kg', 1e-3]], den: [['L', 'm³', 1e-3]], v: () => alea(2, 90, 3) },
   { id: 'mgl-kgm3', theme: 'masse-vol', pourquoi: 'concentration massique', de: 'mg·L⁻¹', vers: 'kg·m⁻³', num: [['mg', 'kg', 1e-6]], den: [['L', 'm³', 1e-3]], v: () => alea(5, 80, 2) },
@@ -284,7 +284,7 @@ function genComposees(choisie) {
   const q3 = { id: 'c2', type: 'num', q: <>Réciproquement, exprimez <b>{avecU(w, it.vers)}</b> en {it.de}.</>, unite: it.de, vrai: vrai3, csMin: 3,
     aide: `Vous savez que 1 ${it.de} = ${nb(k)} ${it.vers}. Pour revenir en arrière, il faut diviser.`,
     expl: <>1 {it.de} = {nb(k)} {it.vers}. Pour revenir en arrière, on utilise les fractions inverses :<Ch facteurs={chaineComp(it, w, 3, true)}/>{it.note ? <>Soit <b>{avecU(vrai3, it.de)}</b>.</> : null}</> };
-  return { intro: 'Unités composées : traitez chaque unité l’une après l’autre avec des fractions égales à 1.', questions: [q1, q2, q3],
+  return { intro: choisie && it.situation ? `${it.situation} Traitez chaque unité l’une après l’autre.` : 'Unités composées : traitez chaque unité l’une après l’autre avec des fractions égales à 1.', questions: [q1, q2, q3],
     retenir: ['Multiplier par des fractions égales à 1 : frac(10⁻³ m³|1 L).', 'Une unité au dénominateur : le facteur est inversé.', choisie ? `1 ${it.de} = ${nb(k, 3)} ${it.vers}${it.note ? ' (' + it.note.replace(/[() ]/g, ' ').trim() + ')' : ''}.` : '1 L·h⁻¹ ≈ 2,78 × 10⁻⁷ m³·s⁻¹ ; 1 g·mL⁻¹ = 1000 kg·m⁻³.'] };
 }
 
