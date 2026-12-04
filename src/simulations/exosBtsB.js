@@ -556,7 +556,8 @@ export const BTSB_SIT = [
   {
     id: 'xyy-sapp-purete', domaine: D_COUL_XYY, niveau: 2, titre: 'Pureté d’une couleur et pigment à ajouter',
     construire: () => {
-      const lam = tire([480, 520, 580, 600]), WD = tire([0.28, 0.32, 0.36, 0.4]), p = tire([0.3, 0.4, 0.5, 0.6, 0.7]);
+      const LONG_WD = { 480: 0.30, 520: 0.56, 580: 0.25, 600: 0.32 };   // distances W → D relevées sur le diagramme CIE 1931 (blanc D65, lieu spectral)
+      const lam = tire([480, 520, 580, 600]), WD = LONG_WD[lam], p = tire([0.3, 0.4, 0.5, 0.6, 0.7]);
       const WP = Number((p * WD).toFixed(2)), pur = WP / WD;
       return {
         enonce: `Sur le diagramme de chromaticité CIE 1931, on repère une couleur P de peinture. Le blanc de référence est noté W. La droite WP prolongée coupe le lieu spectral au point D, qui correspond à la longueur d’onde dominante ${lam}${' '}nm. Les distances relevées sur le diagramme sont données ci-dessous.`,

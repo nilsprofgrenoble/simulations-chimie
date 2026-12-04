@@ -19,6 +19,7 @@ import { CordeCapteurs, Piston } from "./SchemasLot10";
 import { SvgStades } from "./TensioactifsSchemas";
 import { FigureOscillo2gt } from "./FigureOscillo2gt";
 import { Visuel } from "./SchemasC1";
+import { SchemaLab, SchemaXyy, SchemaFiltres, SchemaTernaire } from "./SchemasBts4";
 import { SpectreRmnPaliers, DroiteEtalonnage } from "./SchemasTs4";
 import { genTrace, genPont, genTemps } from "./RealiserC1";
 import { genRheoCourbesBTS } from "./RheoCourbesRealiser";
@@ -7733,9 +7734,9 @@ function genStrategieTG() { const e = tirageStrategieTG(tire); e.questions.forEa
 
 // ───────── Couleur (BTS, sims 247, 248, 299) : tirages purs dans couleurExos.js (testés par couleurExos.test.mjs) ─────────
 const enrichir = e => { e.questions.forEach(q => { q.expl = <>{avecIndices(q.expl)}</>; }); return e; };
-function genLabBTS() { return enrichir(tirageLabBTS(tire)); }
-function genXyyBTS() { return enrichir(tirageXyyBTS(tire)); }
-function genFiltresBTS() { return enrichir(tirageFiltresBTS(tire)); }
+function genLabBTS() { return { ...enrichir(tirageLabBTS(tire)), figure: <SchemaLab /> }; }
+function genXyyBTS() { const e = enrichir(tirageXyyBTS(tire)); return { ...e, figure: <SchemaXyy lam={e.schema.lam} p={e.schema.p} /> }; }
+function genFiltresBTS() { return { ...enrichir(tirageFiltresBTS(tire)), figure: <SchemaFiltres /> }; }
 function genBandeIRBTS() { return enrichir(tirageBandeIRBTS(tire)); }
 function genStokesBTS() { return enrichir(tirageStokesBTS(tire)); }
 function genFrxBTS() { return enrichir(tirageFrxBTS(tire)); }
