@@ -35,6 +35,6 @@ export function tirageCalcul(tire) {
     expl: `n(butan-2-ol) = frac(${d(m4, 1)}|74,1) = ${d(m4 / M, 4)}${NB}mol ; n(bromoéthane) = frac(${d(m4 / M, 4)}|frac(${r3}|100) × frac(${r4}|100)) = ${d(m4 / M / (r3 * r4 / 10000), 4)}${NB}mol ; m = n × M = ${d(v4, 1)}${NB}g.` };
   const qs = [q1, q2, q3, q4];
   qs.forEach(q => { const seuil = Math.max(1.5 * q.tolRel, 0.08); q.pieges = q.pieges.filter(([v]) => Number.isFinite(v) && Math.abs(v - q.vrai) > seuil * Math.abs(q.vrai)); });
-  return { intro: 'Modifier la chaîne carbonée : atomes de carbone d’un produit, rendement global d’une séquence, masse de produit et masse de réactif (données fournies).', questions: qs,
+  return { intro: 'Pour allonger une chaîne carbonée en plusieurs étapes, on compte les atomes de carbone du produit, on calcule le rendement global de la séquence, puis la masse de produit obtenue et la masse de réactif à engager (données fournies).', questions: qs,
     retenir: ['Une liaison C–C nouvelle réunit deux squelettes : le nombre d’atomes de carbone du produit est la somme de ceux des deux réactifs organiques.', 'Rendement global = produit des rendements d’étape (écrits entre 0 et 1) : il est inférieur au plus petit rendement d’étape.', 'Quantité de produit = quantité de départ × rendement global (coefficients égaux à 1) ; quantité à engager = frac(quantité visée|rendement global).'] };
 }

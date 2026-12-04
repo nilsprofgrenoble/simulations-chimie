@@ -6980,7 +6980,7 @@ function genTopoTG() {
     pieges: [[12.0 * n5, 'Vous avez oublié les atomes d’hydrogène : ils comptent aussi dans la masse molaire.'], [1.0 * m5, 'Vous avez oublié les atomes de carbone : ils représentent l’essentiel de la masse.'], [13.0 * (n5 + m5), 'Il faut multiplier chaque nombre d’atomes par la masse molaire de son élément, pas par 13.'], [12.0 * n5 + 2 * m5, 'M(H) vaut 1,0 g/mol, pas 2,0 g/mol.']],
     expl: <>M = {n5} × 12,0 + {m5} × 1,0 = {ch(12.0 * n5)} + {ch(m5)} = <b>{ch(M5)}</b> g/mol.</> };
   [q1, q2, q3, q4, q5].forEach(tolOk);
-  return { intro: 'Formules topologiques : retrouver le nombre d’atomes d’hydrogène (4 liaisons par carbone, une double liaison ou un cycle retire 2 H), les liaisons C–H d’un alcool et la masse molaire.', questions: [q1, q2, q3, q4, q5],
+  return { intro: 'Pour retrouver la formule d’une molécule à partir de son squelette, on compte les atomes d’hydrogène d’un hydrocarbure et d’un alcool (4 liaisons par carbone, une double liaison ou un cycle retire 2 H), puis les liaisons C–H, et on en déduit la masse molaire.', questions: [q1, q2, q3, q4, q5],
     retenir: ['Un carbone fait toujours 4 liaisons ; les liaisons qui ne servent pas à relier des atomes lourds sont des liaisons C–H.', 'Chaîne saturée non cyclique de n carbones : 2n + 2 atomes d’hydrogène. Une double liaison C=C ou un cycle retire 2 H.', 'Le groupe –OH d’un alcool remplace un H et en apporte un : le nombre total d’H ne change pas.', 'Les liaisons C–H sont celles qui relient un H à un carbone : l’H du groupe –OH est lié à l’oxygène.'] };
 }
 
@@ -7688,7 +7688,7 @@ function genPolymeresTG() {
     pieges: [[n4 * M4 * M4, 'Il faut diviser la masse molaire de la chaîne par celle du motif, pas la multiplier.'], [M4 / n4, 'Le rapport est inversé : n = M (chaîne) divisée par M (motif).'], [n4 * M4 - M4, 'Il faut diviser, pas retrancher : n est le rapport des deux masses molaires.'], [n4 * 2, 'Vérifiez la division : une erreur de facteur 2 donne ce résultat.']],
     expl: <>n = <Frac haut="M (chaîne)" bas="M (motif)"/> = <Frac haut={milliers(n4 * M4)} bas={d(M4, 1)}/> = <b>{milliers(n4)}</b> motifs.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Polymères : identifier le motif d’une chaîne, compter ses atomes de carbone (questions 1 et 2), puis, pour aller plus loin, calculer des masses molaires.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour comprendre un plastique, on identifie le motif qui se répète dans une chaîne de polymère et on compte les atomes de carbone de la chaîne (questions 1 et 2), puis, pour aller plus loin, on calcule des masses molaires.', questions: [q1, q2, q3, q4],
     retenir: ['Un polymère est une chaîne de n motifs identiques : [motif]ₙ, avec n le nombre de motifs ; on repère le motif comme le plus petit groupe qui, répété, redonne la chaîne.', 'Atomes d’un élément dans la chaîne = (atomes de cet élément par motif) × n.', 'Pour aller plus loin : M (chaîne) = n × M (motif) ; M (motif) se calcule avec la formule brute du motif et les masses molaires atomiques.'] };
 }
 
@@ -7826,7 +7826,7 @@ function genOptimisationTG() {
     pieges: [[K, 'Vous avez gardé les quantités d’avant l’ajout : Qr = K à l’équilibre. L’ajout a changé n(éthanol), donc Qr.'], [nE4 * nE4 / (nA4 * aj4), 'Vous avez utilisé la seule quantité ajoutée pour n(éthanol) : il faut y ajouter celle déjà présente à l’équilibre.']],
     expl: <>n(éthanol) = {d(nA4, 2)} + {d(aj4, 2)} = {d(nA4 + aj4, 2)} mol ; Qr = {avecIndices(`frac(${d(nE4, 2)} × ${d(nE4, 2)}|${d(nA4, 2)} × ${d(nA4 + aj4, 2)})`)} = <b>{d(Qr4, 2)}</b>, inférieur à K = {K} : la transformation reprend dans le sens direct, vers plus d’ester.</> };
   [q1, q2, q3, q4].forEach(tolOk);
-  return { intro: 'Optimiser une étape de synthèse (estérification, K = 4) : rendement et réactif limitant, quotient de réaction, effet du retrait d’un produit et d’un ajout de réactif sur Qr.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour optimiser la synthèse d’un ester (estérification, K = 4), on calcule le rendement et le réactif limitant, puis on suit le quotient de réaction quand on retire un produit ou qu’on ajoute un réactif.', questions: [q1, q2, q3, q4],
     retenir: ['Rendement : η = frac(n(obtenue)|n(max)) × 100 ; n(max) est fixée par le réactif limitant.', 'Qr = frac(n(ester) × n(eau)|n(acide) × n(éthanol)) pour l’estérification ; Qr < K : sens direct ; Qr > K : sens inverse ; Qr = K : équilibre.', 'Un excès d’un réactif, ou l’élimination d’un produit, place Qr au-dessous de K : la transformation avance et le rendement augmente.', 'Température, catalyseur et concentration accélèrent la formation du produit sans changer K ni le rendement à l’équilibre.'] };
 }
 

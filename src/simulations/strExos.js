@@ -35,6 +35,6 @@ export function tirageCalcul(tire) {
     expl: `Déchets par kg de produit : ${d(k1, 1)} + ${d(k2, 1)} = ${d(k1 + k2, 1)} kg. Pour ${m} g = ${d(m / 1000, 3)} kg de produit : ${d(k1 + k2, 1)} × ${d(m / 1000, 3)} = ${d((k1 + k2) * m / 1000, 3)} kg, soit ${d(v4, 0)}${NB}g.` };
   const qs = [q1, q2, q3, q4];
   qs.forEach(q => { const seuil = Math.max(1.5 * q.tolRel, 0.08); q.pieges = q.pieges.filter(([v]) => Number.isFinite(v) && Math.abs(v - q.vrai) > seuil * Math.abs(q.vrai)); });
-  return { intro: 'Stratégie de synthèse : rendement global d’une synthèse multi-étapes, quantité de produit final et déchets (données fournies).', questions: qs,
+  return { intro: 'Un laboratoire compare des voies de synthèse en plusieurs étapes en calculant le rendement global, la quantité de produit final obtenue et la masse de déchets produite (données fournies).', questions: qs,
     retenir: ['Rendement global = produit des rendements d’étape (écrits entre 0 et 1) : il est inférieur au plus petit rendement d’étape.', 'Quantité finale = quantité de départ × rendement global (coefficients stœchiométriques égaux à 1).', 'Déchets d’une voie : on additionne les déchets de chaque étape (kg par kg de produit), puis on multiplie par la masse de produit en kg.'] };
 }
