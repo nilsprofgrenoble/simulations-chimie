@@ -2405,7 +2405,7 @@ const supKsq = n => (n > 1 ? KQ.sup(n) : '');
 function genKsqKs() {
   const s = KQ.SELS[tire(KQ.ORDRE_SELS)], so = Number((KQ.solubilite(s) * (0.7 + Math.random() * 0.8)).toPrecision(2)), cc = s.a * so, ca = s.b * so, Ks = Math.pow(cc, s.a) * Math.pow(ca, s.b), gl = so * s.M;
   const sS = KQ.sciNb(so, 2), cS = KQ.sciNb(cc, 2), aS = KQ.sciNb(ca, 2), Mt = `${String(s.M).replace('.', ',')}${NB}g/mol`;
-  const intro = `Une solution saturée de ${s.nom} ${s.f} est préparée à 25${NB}°C : ${eqKsq(s)}. Sa solubilité vaut s = ${sS}${NB}mol/L. Masse molaire : ${Mt}.`;
+  const intro = `Un technicien de laboratoire prépare une solution saturée de ${s.nom} ${s.f} à 25${NB}°C et cherche à relier sa solubilité à la constante Ks : ${eqKsq(s)}. Sa solubilité vaut s = ${sS}${NB}mol/L. Masse molaire : ${Mt}.`;
   const q1 = { id: 'k0', type: 'num', q: <>Quelle est la concentration des ions <b>{s.cation}</b> dans la solution saturée, en mol/L (2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: cc, tolRel: 0.05, csMin: 2,
     aide: `Le coefficient de ${s.cation} dans l’équation est ${s.a} : chaque formule dissoute libère ${s.a} ion${s.a > 1 ? 's' : ''} ${s.cation}, donc [${s.cation}] = ${s.a} × s.`,
     pieges: [[so * s.b, `Vous avez utilisé le coefficient de l’autre ion (${s.b}) : le coefficient de ${s.cation} est ${s.a}.`], [so * so, 'Une concentration ne se calcule pas avec s au carré : [ion] = coefficient × s.']],
@@ -2429,7 +2429,7 @@ function genKsqKs() {
 function genKsqMelange() {
   const d = KQ.tirageDefiPrecip(), s = KQ.SELS[d.sel], m = d.m, ratio = d.q / d.Ks, prec = d.verdict === 'precipite';
   const c1S = KQ.sciNb(d.c1, 2), c2S = KQ.sciNb(d.c2, 2), m1S = KQ.sciNb(m.c1, 2), m2S = KQ.sciNb(m.c2, 2), KsS = KQ.sciNb(d.Ks, 2);
-  const intro = `On mélange ${d.V1}${NB}mL d’une solution d’ions ${s.cation} à ${c1S}${NB}mol/L et ${d.V2}${NB}mL d’une solution d’ions ${s.anion} à ${c2S}${NB}mol/L (volumes additifs). Équilibre de dissolution : ${eqKsq(s)}, avec Ks = ${KsS} à 25${NB}°C.`;
+  const intro = `Pour savoir si un précipité va se former, un technicien mélange ${d.V1}${NB}mL d’une solution d’ions ${s.cation} à ${c1S}${NB}mol/L et ${d.V2}${NB}mL d’une solution d’ions ${s.anion} à ${c2S}${NB}mol/L (volumes additifs). Équilibre de dissolution : ${eqKsq(s)}, avec Ks = ${KsS} à 25${NB}°C.`;
   const q1 = { id: 'm0', type: 'num', q: <>Quelle est la concentration des ions <b>{s.cation}</b> juste après le mélange, en mol/L (2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: m.c1, tolRel: 0.05, csMin: 2,
     aide: `Dilution : c finale = frac(c de départ × V de la solution|volume total) (${d.V1} + ${d.V2} = ${d.Vt} mL).`,
     pieges: [[d.c1, 'Vous n’avez pas tenu compte de la dilution : le volume total est la somme des deux volumes.'], [d.c1 * d.V1 / d.V2, 'Le volume au dénominateur est le volume total (somme des deux), pas celui de l’autre solution.']],
@@ -2456,7 +2456,7 @@ const phNb = v => HY.nbf(v, 1);
 function genHydSeuil() {
   const cat = HY.CATS[tire(HY.ORDRE)], c = tire([0.0010, 0.0050, 0.010, 0.050]), oh = HY.ohSeuil(cat, c), ph = HY.phDe(oh), phF = HY.phFin(cat), n = cat.n;
   const cS = HY.sciNb(c, 1), KsS = HY.sciNb(cat.Ks, 2), ohS = HY.sciNb(oh, 2);
-  const intro = `Une solution contient des ions ${cat.ion} à ${cS}${NB}mol/L. On y ajoute de la soude, à 25${NB}°C. Équation : ${eqHyd(cat)}, avec Ks = ${KsS}. On considère la précipitation quasi totale quand il reste 1,0×10⁻⁵${NB}mol/L d’ions ${cat.ion}.`;
+  const intro = `Dans une station de traitement d’eau, on veut précipiter un cation métallique en hydroxyde. Une solution contient des ions ${cat.ion} à ${cS}${NB}mol/L ; on y ajoute de la soude, à 25${NB}°C. Équation : ${eqHyd(cat)}, avec Ks = ${KsS}. On considère la précipitation quasi totale quand il reste 1,0×10⁻⁵${NB}mol/L d’ions ${cat.ion}.`;
   const q1 = { id: 'h0', type: 'num', q: <>Quelle est la concentration en ions <b>HO⁻</b> au début de la précipitation de {cat.solide}, en mol/L (2 chiffres significatifs) ?</>, unite: 'mol/L', vrai: oh, tolRel: 0.05, csMin: 2,
     aide: `Ks = [${cat.ion}] × [HO⁻]${HY.sup(n)} : [HO⁻] = ${n === 2 ? 'racine carrée' : 'racine cubique'} de frac(Ks|c).`,
     pieges: [[cat.Ks / c, `Vous avez oublié la ${n === 2 ? 'racine carrée' : 'racine cubique'} : Ks = c × [HO⁻]${HY.sup(n)}, donc [HO⁻] = frac(Ks|c)^(1/${n}).`], [Math.pow(cat.Ks, 1 / n), 'Vous avez oublié de diviser Ks par la concentration c de l’ion métallique.']],
@@ -2480,7 +2480,7 @@ function genHydFenetre() {
   const a = tire(HY.ORDRE); let b = tire(HY.ORDRE); while (b === a) b = tire(HY.ORDRE);
   const cA = tire([0.0010, 0.010, 0.10]), cB = tire([0.0010, 0.010, 0.10]), w = HY.fenetre(HY.CATS[a], cA, HY.CATS[b], cB), P = w.premier, S = w.second;
   const cat4 = !w.ok ? 3 : w.largeur < HY.LARGEUR_MIN ? 2 : w.largeur < 1 ? 1 : 0;
-  const intro = `Une solution contient des ions ${P.ion} à ${HY.sciNb(w.cPremier, 1)}${NB}mol/L et des ions ${S.ion} à ${HY.sciNb(w.cSecond, 1)}${NB}mol/L. On veut les séparer en précipitant l’un en hydroxyde par ajout de soude, à 25${NB}°C. Ks(${P.solide}) = ${HY.sciNb(P.Ks, 2)} ; Ks(${S.solide}) = ${HY.sciNb(S.Ks, 2)}. Précipitation quasi totale : il reste 1,0×10⁻⁵${NB}mol/L d’ions.`;
+  const intro = `Un effluent contient deux cations métalliques, des ions ${P.ion} à ${HY.sciNb(w.cPremier, 1)}${NB}mol/L et des ions ${S.ion} à ${HY.sciNb(w.cSecond, 1)}${NB}mol/L. On veut les séparer en précipitant l’un en hydroxyde par ajout de soude, à 25${NB}°C. Ks(${P.solide}) = ${HY.sciNb(P.Ks, 2)} ; Ks(${S.solide}) = ${HY.sciNb(S.Ks, 2)}. Précipitation quasi totale : il reste 1,0×10⁻⁵${NB}mol/L d’ions.`;
   const q1 = { id: 'f0', type: 'num', q: <>Quel est le <b>pH de fin de précipitation</b> de {P.solide} ?</>, unite: '', vrai: HY.phFin(P), tolRel: 0.02, csMin: 2,
     aide: `[HO⁻] = ${P.n === 2 ? 'racine carrée' : 'racine cubique'} de frac(Ks|1,0×10⁻⁵), puis pH = 14 + log [HO⁻].`,
     pieges: [[HY.phDebut(P, w.cPremier), 'Vous avez calculé le pH de début : pour la fin, utilisez 1,0×10⁻⁵ mol/L à la place de la concentration de départ.'], [14 - HY.phFin(P), 'Vous avez donné le pOH : le pH vaut 14 − pOH.']],
@@ -3771,7 +3771,7 @@ function genEltSeuil() {
   const [cp, Ec] = tire([['Cu²⁺/Cu', 0.34], ['Ag⁺/Ag', 0.80], ['Hg²⁺/Hg', 0.85], ['Ni²⁺/Ni', -0.26], ['Zn²⁺/Zn', -0.76]]);
   const seuil = Math.round((1.23 - Ec) * 100) / 100, U = Math.round((seuil + tire([0.3, 0.4, 0.5, 0.7, 1.0])) * 100) / 100, exces = Math.round((U - seuil) * 100) / 100;
   const vEc = FM.nbf(Ec, 2), vU = FM.nbf(U, 2);
-  const intro = `On électrolyse une solution entre deux électrodes inertes. À l’anode, l’eau est oxydée : E°(O₂/H₂O) = 1,23${NB}V. À la cathode, le couple ${cp} est réduit : E° = ${vEc}${NB}V. Le générateur impose une tension U = ${vU}${NB}V. Valeurs fictives.`;
+  const intro = `Un technicien règle un électrolyseur et veut savoir à partir de quelle tension le courant passe. La solution est électrolysée entre deux électrodes inertes. À l’anode, l’eau est oxydée : E°(O₂/H₂O) = 1,23${NB}V. À la cathode, le couple ${cp} est réduit : E° = ${vEc}${NB}V. Le générateur impose une tension U = ${vU}${NB}V. Valeurs fictives.`;
   const q1 = { id: 'e0', type: 'num', q: <>Quelle est la <b>tension seuil</b> de cette électrolyse, en V ?</>, unite: 'V', vrai: seuil, tolRel: 0.03, csMin: 2,
     aide: 'U seuil = E(anode) − E(cathode) : l’anode est l’électrode au potentiel le plus élevé.',
     pieges: [[Math.round((1.23 + Ec) * 100) / 100, 'Il faut soustraire les potentiels, pas les additionner.'], [Math.abs(Ec), 'C’est le potentiel du couple de la cathode : U seuil = E(anode) − E(cathode).']],
@@ -3788,7 +3788,7 @@ function genEltSeuil() {
 }
 function genEltGaz() {
   const vH = tire([24, 30, 36, 40, 44, 48, 54, 60, 66, 72, 80, 90]), Vm = tire([24, 25]), vO = vH / 2, nO = vO / Vm, nH = vH / Vm;
-  const intro = `On électrolyse de l’eau acidifiée. On recueille ${vH}${NB}mL de dihydrogène à la cathode ; les gaz sont à la même température et à la même pression, avec un volume molaire Vm = ${Vm}${NB}L/mol. Valeurs fictives.`;
+  const intro = `Dans un appareil à électrolyse de l’eau (type Hofmann), on veut relier les volumes de gaz recueillis aux quantités formées. On électrolyse de l’eau acidifiée et on recueille ${vH}${NB}mL de dihydrogène à la cathode ; les gaz sont à la même température et à la même pression, avec un volume molaire Vm = ${Vm}${NB}L/mol. Valeurs fictives.`;
   const q1 = { id: 'g0', type: 'num', q: <>Quel <b>volume de dioxygène</b> s’est formé à l’anode, en mL ?</>, unite: 'mL', vrai: vO, tolRel: 0.03, csMin: 2,
     aide: 'Le bilan 2 H₂O = 2 H₂ + O₂ donne deux fois plus de H₂ que de O₂.',
     pieges: [[vH, 'Il se forme deux fois moins de O₂ que de H₂, pas autant.'], [vH * 2, 'Vous avez doublé : c’est H₂ qui est le plus abondant.']],
@@ -3807,7 +3807,7 @@ function genEdpMasse() {
   const [nom, sym, Mm, z] = tire([['l’argent', 'Ag', 107.9, 1], ['le nickel', 'Ni', 58.7, 2], ['le zinc', 'Zn', 65.4, 2], ['l’étain', 'Sn', 118.7, 2]]);
   const I = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0]), tm = tire([10, 15, 20, 25, 30, 40, 45]), Q = I * tm * 60, ne = Q / 96500, nM = ne / z, m = nM * Mm;
   const vI = String(I).replace('.', ',');
-  const intro = `On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) à la cathode d’une cuve d’électrolyse, avec une intensité constante I = ${vI}${NB}A pendant Δt = ${tm}${NB}min. Constante de Faraday F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
+  const intro = `Dans un atelier de traitement de surface, un opérateur veut prévoir la masse de métal que peut déposer sa cuve. On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) à la cathode d’une cuve d’électrolyse, avec une intensité constante I = ${vI}${NB}A pendant Δt = ${tm}${NB}min. Constante de Faraday F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
   const q1 = { id: 'd0', type: 'num', q: <>Quelle <b>quantité d’électricité</b> Q a traversé la cuve, en C ?</>, unite: 'C', vrai: Q, tolRel: 0.03, csMin: 2,
     aide: 'Q = I × Δt, avec Δt en secondes.',
     pieges: [[I * tm, 'Δt doit être en secondes : convertissez les minutes.'], [Q / 60, 'Vous avez divisé par 60 au lieu de multiplier : 1 min = 60 s.']],
@@ -3827,7 +3827,7 @@ function genEdpRend() {
   const [nom, sym, Mm, z] = tire([['l’argent', 'Ag', 107.9, 1], ['le nickel', 'Ni', 58.7, 2], ['le zinc', 'Zn', 65.4, 2], ['l’étain', 'Sn', 118.7, 2]]);
   const I = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0]), tm = tire([10, 15, 20, 25, 30, 40, 45]), th = I * tm * 60 / 96500 / z * Mm, R0 = tire([72, 76, 80, 84, 88, 91, 95]), mo = Math.round(th * R0 / 100 * 100) / 100, R = mo / th * 100;
   const vI = String(I).replace('.', ',');
-  const intro = `On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) avec une intensité constante I = ${vI}${NB}A pendant ${tm}${NB}min. On pèse ${String(mo).replace('.', ',')}${NB}g de dépôt. F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
+  const intro = `Après un dépôt, un contrôleur compare la masse réellement obtenue à la masse que le courant permettait de déposer. On dépose ${nom} (${sym}, z = ${z}, M = ${String(Mm).replace('.', ',')}${NB}g/mol) avec une intensité constante I = ${vI}${NB}A pendant ${tm}${NB}min. On pèse ${String(mo).replace('.', ',')}${NB}g de dépôt. F = 96${NB}500${NB}C/mol. Valeurs fictives.`;
   const q1 = { id: 'r0', type: 'num', q: <>Quelle est la <b>masse théorique</b> de métal, en g ?</>, unite: 'g', vrai: th, tolRel: 0.03, csMin: 2,
     aide: 'Q = I × Δt (en s) ; n(e⁻) = Q / F ; n(M) = n(e⁻) / z ; m = n(M) × M.',
     pieges: [[th / 60, 'Δt doit être en secondes.'], [th * z, 'Il faut diviser par z : chaque atome consomme z électrons.']].filter(([v]) => Math.abs(v - th) / th > 0.025),
@@ -4064,7 +4064,7 @@ function genPolMalus() {
 function genTsolCristal() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20, 40]), mEau = tire([150, 200, 250, 400, 500]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), m1 = s1 * mEau / 100, m2 = s2 * mEau / 100, cr = m1 - m2, eta = (s1 - s2) / s1 * 100, g = v => TS.nbf(v, 1);
-  const intro = `On prépare une solution saturée de chlorure d’ammonium NH₄Cl dans ${mEau}${NB}g d’eau à ${T1}${NB}°C, puis on la refroidit à ${T2}${NB}°C. Solubilité de NH₄Cl (en g pour 100 g d’eau) : ${g(s1)}${NB}g à ${T1}${NB}°C et ${g(s2)}${NB}g à ${T2}${NB}°C.`;
+  const intro = `Dans un laboratoire de chimie, on veut prévoir la masse de cristaux obtenue en refroidissant une solution. On prépare une solution saturée de chlorure d’ammonium NH₄Cl dans ${mEau}${NB}g d’eau à ${T1}${NB}°C, puis on la refroidit à ${T2}${NB}°C. Solubilité de NH₄Cl (en g pour 100 g d’eau) : ${g(s1)}${NB}g à ${T1}${NB}°C et ${g(s2)}${NB}g à ${T2}${NB}°C.`;
   const q1 = { id: 't0', type: 'num', q: <>Quelle masse de NH₄Cl est <b>dissoute</b> dans la solution saturée à {T1}{NB}°C, en g ?</>, unite: 'g', vrai: m1, tolRel: 0.03, csMin: 2,
     aide: 'La solubilité est donnée pour 100 g d’eau : m = frac(s × m(eau)|100).',
     pieges: [[s1, `Vous avez donné la solubilité pour 100 g d’eau : il y a ici ${mEau}${NB}g d’eau, multipliez par frac(${mEau}|100).`]],
@@ -4087,7 +4087,7 @@ function genTsolCristal() {
 function genTsolEau() {
   const so = TS.SOLIDES.nh4cl, T1 = tire([60, 80, 100]), T2 = tire([0, 20]), m = tire([40, 60, 80, 120, 150]);
   const s1 = TS.sol(so, T1), s2 = TS.sol(so, T2), eau = 100 * m / s1, reste = s2 * eau / 100, cr = m - reste, g = v => TS.nbf(v, 1);
-  const intro = `On purifie ${m}${NB}g de chlorure d’ammonium impur par recristallisation : dissolution à ${T1}${NB}°C dans le minimum d’eau, puis refroidissement à ${T2}${NB}°C. Solubilité de NH₄Cl (en g pour 100 g d’eau) : ${g(s1)}${NB}g à ${T1}${NB}°C et ${g(s2)}${NB}g à ${T2}${NB}°C.`;
+  const intro = `Un technicien purifie ${m}${NB}g de chlorure d’ammonium impur par recristallisation, et veut connaître la masse d’eau à prévoir et le rendement : dissolution à ${T1}${NB}°C dans le minimum d’eau, puis refroidissement à ${T2}${NB}°C. Solubilité de NH₄Cl (en g pour 100 g d’eau) : ${g(s1)}${NB}g à ${T1}${NB}°C et ${g(s2)}${NB}g à ${T2}${NB}°C.`;
   const q1 = { id: 'e0', type: 'num', q: <>Quelle est la masse d’<b>eau minimale</b> nécessaire pour dissoudre tout le solide à {T1}{NB}°C, en g ?</>, unite: 'g', vrai: eau, tolRel: 0.03, csMin: 2,
     aide: 'm(eau) = frac(100 × m(solide)|s)(T₁) : plus s est grande, moins il faut d’eau.',
     pieges: [[m * s1 / 100, 'Vous avez multiplié par s au lieu de diviser : plus s est grande, moins il faut d’eau.'], [m / s1, 'Vous avez oublié le facteur 100 : s est donnée pour 100 g d’eau.']],
@@ -5509,7 +5509,7 @@ function genPileSerie() {
   let n, Q, I, U, dt;
   do { n = tire([2, 3, 4]); Q = tire([600, 900, 1200, 1800, 2400, 3000]); I = tire([20, 25, 40, 50, 100]); U = tire([1.05, 1.10, 1.12]); dt = Q / (I / 1000) / 3600; }
   while (new Set([Q, n * Q, dt, n * dt, n * U].map(x => Number(x.toPrecision(2)))).size < 5);
-  const intro = `Une pile cuivre / zinc peut débiter une quantité d’électricité Q = ${Q}${NB}C ; sa tension à vide est ${fr(U.toFixed(2))}${NB}V. On associe ${n} piles identiques et neuves en série (le pôle + de chacune relié au pôle − de la suivante) pour alimenter un récepteur qui impose un courant constant de ${I}${NB}mA jusqu’à usure complète.`;
+  const intro = `Une pile cuivre-zinc peut débiter une quantité d’électricité Q = ${Q}${NB}C ; sa tension à vide est ${fr(U.toFixed(2))}${NB}V. On associe ${n} piles identiques et neuves en série (le pôle + de chacune relié au pôle − de la suivante) pour alimenter un récepteur qui impose un courant constant de ${I}${NB}mA jusqu’à usure complète.`;
   const q1 = { id: 'ps0', type: 'num', q: <>Quelle est la <b>tension à vide de l’association</b> (en V, 2 chiffres significatifs) ?</>, unite: 'V', vrai: n * U, tolRel: 0.04, csMin: 2,
     aide: 'En série, les tensions s’additionnent.',
     pieges: [[U, 'En série les tensions s’additionnent : il faut multiplier par le nombre de piles.']],
@@ -5622,7 +5622,7 @@ function genNoCalcul() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const R = M_NOX.ROMAIN, sg = q => q > 0 ? `+${q}` : q < 0 ? `−${-q}` : '0';
   let a, b; do { a = tire(M_NOX.POUR_DEFI_NO); b = tire(M_NOX.POUR_DEFI_NO); } while (a === b || M_NOX.ESPECES[a].x === M_NOX.ESPECES[b].x || M_NOX.no(M_NOX.ESPECES[a]) === M_NOX.no(M_NOX.ESPECES[b]));
-  const intro = `Dans un composé, l’hydrogène est à +I et l’oxygène à −II ; la somme des n.o des atomes est égale à la charge de l’espèce. Répondez par un nombre entier (par exemple −2 pour −II).`;
+  const intro = `Un technicien de laboratoire veut repérer, dans des espèces inorganiques, l’élément dont l’état d’oxydation change au cours d’une réaction ; il calcule pour cela des nombres d’oxydation. Dans un composé, l’hydrogène est à +I et l’oxygène à −II ; la somme des n.o des atomes est égale à la charge de l’espèce. Répondez par un nombre entier (par exemple −2 pour −II).`;
   const qs = [a, b].map((id, i) => {
     const sp = M_NOX.ESPECES[id], v = M_NOX.no(sp), L = M_NOX.bilanNo(sp), nx = sp.el[sp.x];
     const autres = L.filter(l => l.el !== sp.x).reduce((s2, l) => s2 + l.n * l.no, 0);
@@ -5642,7 +5642,7 @@ function genNoEquation() {
   const d1 = M_NOX.DEMI[T.r.d1], d2 = M_NOX.DEMI[T.r.d2], E = M_NOX.ESPECES, R = M_NOX.ROMAIN;
   const ox = E[d1.ox].f, redc = E[d1.red].f, red = E[d2.red].f, el = E[d1.ox].x;
   const noOx = M_NOX.no(E[d1.ox], el), noRc = M_NOX.no(E[d1.red], el), dn = (noOx - noRc) * E[d1.red].el[el];
-  const intro = `Réaction entre ${T.r.titre}. Couples : ${ox} / ${redc} et ${E[d2.ox].f} / ${red}. Demi-équations : ${M_NOX.ecrireDemi(T.r.d1, 'red').replace('⇄', '→')} et ${M_NOX.ecrireDemi(T.r.d2, 'ox')}. Répondez par des nombres entiers (−2 pour −II).`;
+  const intro = `Un élève de laboratoire prépare une réaction d’oxydo-réduction entre ${T.r.titre} et veut déterminer les électrons échangés puis l’équation. Couples : ${ox}/${redc} et ${E[d2.ox].f}/${red}. Demi-équations : ${M_NOX.ecrireDemi(T.r.d1, 'red').replace('⇄', '→')} et ${M_NOX.ecrireDemi(T.r.d2, 'ox')}. Répondez par des nombres entiers (−2 pour −II).`;
   const q1 = { id: 'ne0', type: 'num', q: <>Quel est le <b>n.o de {el}</b> dans l’oxydant {ox} ?</>, unite: '', vrai: noOx, tolRel: 0, csMin: 1,
     aide: 'H : +I ; O : −II ; somme des n.o = charge de l’espèce.',
     pieges: [[-noOx, 'Vérifiez le signe.'], [noRc, `C’est le n.o de ${el} dans ${redc}, la forme réduite.`]],
@@ -6581,7 +6581,7 @@ function genNernstTSTLBase() {
     pieges: [[0.06 * D.n, 'Le nombre d’électrons n est au dénominateur : la variation vaut frac(0,06|n).'], [0.06 / D.n / 10, 'Vous avez divisé la variation par 10 : c’est le logarithme de la dilution (1 décade) qu’il faut prendre.'], [0.06 / D.n * 10, 'E n’est pas proportionnel à la concentration : il varie comme son logarithme.']],
     expl: <>Δ E = ({avecIndices('frac(0,06|n)')}) × Δ(log c) = <Frac haut={<>0,06</>} bas={<>{D.n} × 1</>} /> = <b>{nbF(0.06 / D.n, 3)}{NB}V</b> (E diminue).</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Relation de Nernst à 25 °C : potentiel d’un couple métallique, d’un couple dont les deux espèces sont dissoutes, d’un couple avec des ions H⁺, effet d’une dilution.', questions: [q1, q2, q3, q4],
+  return { intro: 'Au laboratoire, on associe une demi-pile à l’électrode standard à hydrogène et on lit la tension à vide : il faut en déduire le potentiel du couple, à 25 °C, quand la composition de la solution change (concentration, dilution, pH).', questions: [q1, q2, q3, q4],
     retenir: ['Nernst (25 °C) : E = E° + (frac(0,06|n)) × log(frac([Ox] [H⁺]ᵝ|[Red])) ; un solide vaut 1.', 'Plus [Ox] est grand, plus E est grand ; diluer 10 fois fait varier E de frac(0,06|n).', 'Avec H⁺ du côté de l’oxydant : E varie de −frac(0,06 × β|n) par unité de pH.', 'Le potentiel s’exprime avec la référence ESH : E(ESH) = 0,00 V.'] };
 }
 function genNernstInverseTSTL() {
@@ -6610,7 +6610,7 @@ function genNernstInverseTSTLBase() {
     pieges: [[D4.E0, 'Vous avez donné E° : [Ox] n’est pas à 1 mol/L, le terme logarithmique n’est pas nul.'], [D4.E0 + 0.06 * lg10(c4), 'Vous avez oublié de diviser 0,06 par n : le coefficient est frac(0,06|n).']],
     expl: <>fem = E = {nbS(D4.E0)} + (<Frac haut={<>0,06</>} bas={<>{D4.n}</>} />) × log({sciF(c4, 1)}) = <b>{nbS(E4)}{NB}V</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Tensions à vide d’une pile avec l’ESH : concentration inconnue, rapport des concentrations, pH, tension attendue.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien mesure à vide, à 25 °C, la tension entre l’électrode standard à hydrogène et une demi-pile : il remonte de cette tension à la concentration, au rapport des concentrations ou au pH de la solution.', questions: [q1, q2, q3, q4],
     retenir: ['fem = E(couple) − E(ESH) = E(couple) (E(ESH) = 0,00 V).', 'On isole log c : log c = frac((E − E°) × n|0,06), puis c = 10^(log c).', 'Avec des ions H⁺ : E varie de −frac(0,06 × β|n) par unité de pH.', 'Une tension mesurée au millivolt donne une concentration à environ 10 % près (le coefficient 0,06 est arrondi).'] };
 }
 
@@ -6639,7 +6639,7 @@ function genSensKTSTLBase() {
     pieges: [[K, 'Vous avez donné K : la constante de la réaction inverse est son inverse, frac(1|K).'], [lk, 'Vous avez donné log K : K′ = frac(1|K) = 10 puissance (− log K).']],
     expl: <>K′ = {avecIndices('frac(1|K)')} = 10<sup>−{nbF(lk, 1)}</sup> = <b>{sciF(1 / K, 2)}</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Constante d’équilibre d’une réaction d’oxydo-réduction : nombre d’électrons échangés, log K, K et constante de la réaction inverse.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pour savoir si une réaction d’oxydo-réduction est quasi totale, un technicien compare deux couples : il détermine le nombre d’électrons échangés, puis la constante d’équilibre K de l’équation écrite et de son inverse.', questions: [q1, q2, q3, q4],
     retenir: ['log K = frac(N × (E°₁ − E°₂)|0,06) (25 °C), avec E°₁ > E°₂ et N le nombre d’électrons de l’équation écrite.', 'N = ppcm(n₁, n₂) : les électrons cédés sont tous captés.', 'K′ = frac(1|K) pour l’équation inverse ; K > 10⁴ : transformation quasi totale.', 'K est un ordre de grandeur (E° au centivolt) : 2 chiffres significatifs suffisent.'] };
 }
 // ───────────────────────────── Équations d'oxydo-réduction en milieu acide ou basique (TSTL, sim 294)
@@ -6674,7 +6674,7 @@ function genTcrDosageBase() {
     pieges: [[cA, 'Vous avez donné la concentration de la solution diluée : multipliez par le facteur de dilution.'], [cA / dil, 'Vous avez divisé par le facteur de dilution : la solution du commerce est plus concentrée.'], [0.4 * cB * Ve * dil / VA, 'Vous avez utilisé le rapport 2/5 : n(réducteur) = 5/2 × n(MnO₄⁻).']],
     expl: <>c_0 = {dil} × {nb(cA, 3)} = <b>{nb(c0, 3)}{NB}mol/L</b>.</> };
   [q0, q1, q2, q3].forEach(acTol);
-  return { intro: 'Dosage direct par le permanganate en milieu acide : de V_E à la concentration de la solution du commerce.', questions: [q0, q1, q2, q3],
+  return { intro: 'Un élève dose l’eau oxygénée d’un désinfectant avec du permanganate de potassium en milieu acide : à partir du volume versé à l’équivalence, il remonte à la concentration de la solution diluée, puis à celle du produit du commerce.', questions: [q0, q1, q2, q3],
     retenir: ['À l’équivalence, n(MnO₄⁻) = c_B × V_E et n(réducteur) = 5/2 × n(MnO₄⁻) (5 pour 2 dans l’équation).', 'c_A = frac(n(réducteur)|V_A), puis on multiplie par le facteur de dilution.', 'Volumes en mL et concentrations en mol/L : les quantités sortent en mmol.']};
 }
 function genTcrAvantApres() {
@@ -6702,7 +6702,7 @@ function genTcrAvantApresBase() {
       aide: 'Restant = initial − consommé, avec n(H₂O₂) consommée = 5/2 × n(MnO₄⁻) versée.', pieges: [[nA - nB, 'Vous avez oublié les coefficients : 1 MnO₄⁻ consomme 5/2 H₂O₂.'], [nA - 0.4 * nB, 'Vous avez utilisé 2/5 : H₂O₂ consommée = 5/2 × n(MnO₄⁻).']],
       expl: <>Consommé : 5/2 × {nb(nB, 3)} = {nb(2.5 * nB, 3)} mmol ; restant : {nb(nA, 3)} − {nb(2.5 * nB, 3)} = <b>{nb(reste, 3)}{NB}mmol</b>.</> };
   [q0, q1, q2, q3].forEach(acTol);
-  return { intro: 'Dosage au permanganate : volume équivalent et bilan de matière avant ou après l’équivalence.', questions: [q0, q1, q2, q3],
+  return { intro: 'Pendant un dosage de l’eau oxygénée par le permanganate, un élève s’arrête avant ou après l’équivalence : il fait le bilan de matière dans l’erlenmeyer et prévoit le volume équivalent.', questions: [q0, q1, q2, q3],
     retenir: ['Avant l’équivalence, le permanganate versé est entièrement consommé : H₂O₂ restant = initial − 5/2 × n(MnO₄⁻) versée.', 'Après l’équivalence, H₂O₂ est épuisé : MnO₄⁻ en excès = versé − 2/5 × n(H₂O₂) initiale, et la solution est rose.', 'Volume équivalent : V_E = frac(2/5 × n(H₂O₂)|c_B).']};
 }
 
@@ -6731,7 +6731,7 @@ function genTptDosageBase() {
     pieges: [[Ve, 'Vous avez gardé le premier volume équivalent : il est proportionnel à la prise d’essai.'], [Ve * VA / VA2, 'Vous avez inversé le rapport des prises d’essai : V_E augmente avec V_A.']],
     expl: <>c<sub>A</sub> = {nb(cA, 4)} mol/L ; V<sub>E</sub>′ = <Frac haut={<>c<sub>A</sub> × V<sub>A</sub>′</>} bas={<>c<sub>B</sub></>} /> = <Frac haut={<>{nb(cA, 4)} × {VA2}</>} bas={<>{sciF(cB, 2)}</>} /> = <b>{nb(Ve2, 1)}{NB}mL</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Dosage potentiométrique du fer(II) : quantité de cérium(IV) versée, concentration molaire et massique, volume équivalent d’une autre prise d’essai.', questions: [q1, q2, q3, q4],
+  return { intro: 'Un technicien dose une solution de fer(II) par du cérium(IV) en suivant le potentiel : à partir du volume équivalent, il calcule la quantité de cérium versée, les concentrations molaire et massique du fer(II) et le volume équivalent d’une autre prise d’essai.', questions: [q1, q2, q3, q4],
     retenir: ['n(Ce⁴⁺) = c_B × V_E (mol/L × mL = mmol).', 'n(Fe²⁺) = n(Ce⁴⁺) : 1 pour 1.', 'c_A = frac(n(Fe²⁺)|V_A) ; ρ = c_A × M.', 'V_E est proportionnel à la prise d’essai V_A.'] };
 }
 function genTptPotentiel() {
@@ -6758,7 +6758,7 @@ function genTptPotentielBase() {
     pieges: [[1.44, 'Vous avez donné E° : le rapport [Ce⁴⁺]/[Ce³⁺] n’est pas égal à 1.'], [0.77 + 0.06 * lg10(x - 1), 'Vous avez utilisé E°(Fe³⁺/Fe²⁺) : après l’équivalence, c’est E°(Ce⁴⁺/Ce³⁺) = 1,44 V.']],
     expl: <>E = 1,44 + 0,06 × log({nbF(x - 1, 2)}) = <b>{nbF(E2, 3)}{NB}V</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Potentiel d’un titrage potentiométrique : passage de la tension au potentiel, potentiel avant et après l’équivalence par la relation de Nernst.', questions: [q1, q2, q3, q4],
+  return { intro: 'Pendant le dosage du fer(II) par le cérium(IV), un technicien lit la tension d’un voltmètre : il la convertit en potentiel, puis calcule le potentiel avant et après l’équivalence avec la relation de Nernst.', questions: [q1, q2, q3, q4],
     retenir: ['E = U + E(référence), avec E(référence) = 0,245 V pour l’ECS.', 'Avant l’équivalence : E = E°(Fe³⁺/Fe²⁺) + 0,06 log([Fe³⁺]/[Fe²⁺]).', 'Après l’équivalence : E = E°(Ce⁴⁺/Ce³⁺) + 0,06 log([Ce⁴⁺]/[Ce³⁺]).', 'À V_E/2 : E = E° du fer ; à 2 V_E : E = E° du cérium.'] };
 }
 
@@ -6786,7 +6786,7 @@ function genTixDosageBase() {
     pieges: [[c0, 'Vous avez donné la concentration molaire c₀ : multipliez par la masse molaire M.'], [tm / dil, 'Vous avez oublié la dilution : l’eau de Javel du commerce est plus concentrée que la solution dosée.'], [2 * tm, 'Vous avez oublié de diviser par 2 pour passer du thiosulfate au diiode.']],
     expl: <>c<sub>0</sub> = {dil} × {nb(cA, 4)} = {nb(c0, 3)} mol/L ; titre massique = {nb(c0, 3)} × 51,5 = <b>{nb(tm, 3)}{NB}g/L</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Titrage indirect d’une eau de Javel : thiosulfate versé, diiode dosé, concentration de la solution diluée et titre massique de l’eau de Javel du commerce.', questions: [q1, q2, q3, q4],
+  return { intro: 'Une eau de Javel du commerce est diluée puis dosée par titrage indirect. Le diiode formé par l’iodure en excès est titré par du thiosulfate, ce qui donne la concentration de la solution diluée, puis le titre massique du produit du commerce.', questions: [q1, q2, q3, q4],
     retenir: ['n(S₂O₃²⁻) = c_B × V_E (mol/L × mL = mmol).', 'n(I₂) = frac(n(S₂O₃²⁻)|2) ; n(ClO⁻) = n(I₂).', 'c_A = frac(n(ClO⁻)|V_A) ; c₀ = dilution × c_A.', 'Titre massique = c₀ × M.'] };
 }
 function genTixPrevoir() {
@@ -6814,7 +6814,7 @@ function genTixPrevoirBase() {
     pieges: [[nA / cB, 'Vous avez oublié le facteur 2 : 1 I₂ réagit avec 2 S₂O₃²⁻.'], [nA / (2 * cB), 'Vous avez divisé par 2 au lieu de multiplier : il faut 2 ions thiosulfate par diiode.']],
     expl: <>n(I₂) = n(ClO⁻) = {nb(nA, 3)} mmol ; n(S₂O₃²⁻) = 2 × {nb(nA, 3)} = {nb(nCons, 3)} mmol ; V<sub>E</sub> = <Frac haut={<>{nb(nCons, 3)}</>} bas={<>{sciF(cB, 2)}</>} /> = <b>{nb(Ve, 1)}{NB}mL</b>.</> };
   [q1, q2, q3, q4].forEach(acTol);
-  return { intro: 'Préparer un titrage indirect : quantité d’ions hypochlorite, iodure consommé et en excès, volume équivalent attendu.', questions: [q1, q2, q3, q4],
+  return { intro: 'Avant de doser une eau de Javel diluée par titrage indirect, un technicien prépare l’essai : il calcule la quantité d’ions hypochlorite, l’iodure consommé et en excès, et le volume équivalent attendu.', questions: [q1, q2, q3, q4],
     retenir: ['n(ClO⁻) = c × V (mol/L × mL = mmol).', '1 ClO⁻ consomme 2 I⁻ ; l’iodure doit être en excès.', 'n(I₂) = n(ClO⁻) ; n(S₂O₃²⁻) = 2 × n(I₂).', 'V_E = frac(n(S₂O₃²⁻)|c_B).'] };
 }
 function genMabDemi() {
@@ -6835,7 +6835,7 @@ function genMabDemiBase() {
   const choix = []; for (const q of POOL.sort(() => Math.random() - 0.5)) if (!choix.some(c => c.vrai === q.vrai) && choix.length < 4) choix.push(q);
   const qs = choix.map((c, i) => ({ id: `d${i}`, type: 'num', q: <>{intro} {c.q}</>, unite: '', vrai: c.vrai, tolRel: 0.001, csMin: 1, aide: c.aide, pieges: c.pieges.filter(([x]) => x !== c.vrai && x > 0), expl: c.expl }));
   qs.forEach(acTol);
-  return { intro: 'Demi-équation d’un couple en milieu acide : électrons, ions H⁺, molécules H₂O, charges.', questions: qs,
+  return { intro: 'Un élève écrit la demi-équation d’un couple en milieu acide, en équilibrant O avec H₂O, H avec H⁺, puis les charges avec des électrons.', questions: qs,
     retenir: ['Méthode en quatre temps : élément principal, O avec H₂O, H avec H⁺, charges avec e⁻.', 'Une demi-équation est juste si les atomes de chaque élément et la charge totale sont les mêmes des deux côtés.', 'Les électrons se placent du côté de l’oxydant : Ox + n e⁻ = Red.'] };
 }
 function genMabReaction() {
@@ -6853,7 +6853,7 @@ function genMabReactionBase() {
   const choix = []; for (const q of POOL.sort(() => Math.random() - 0.5)) if (!choix.some(c => c.vrai === q.vrai) && choix.length < 4) choix.push(q);
   const qs = choix.map((c, i) => ({ id: `e${i}`, type: 'num', q: <>{intro} {c.q}</>, unite: '', vrai: c.vrai, tolRel: 0.001, csMin: 1, aide: c.aide, pieges: c.pieges.filter(([x]) => x !== c.vrai && x > 0), expl: c.expl }));
   qs.forEach(acTol);
-  return { intro: 'Équation de réaction d’oxydo-réduction : électrons échangés et coefficients après simplification.', questions: qs,
+  return { intro: 'Un élève combine deux demi-équations pour écrire l’équation de réaction d’un oxydant avec un réducteur : il cherche le nombre d’électrons échangés, puis les coefficients après simplification.', questions: qs,
     retenir: ['On multiplie les demi-équations pour égaliser les électrons, on additionne, puis on simplifie H₂O, H⁺ ou HO⁻ présents des deux côtés.', 'Une équation de réaction ne contient aucun électron et conserve les atomes et la charge.', 'En milieu acide on écrit H⁺ et H₂O ; en milieu basique HO⁻ et H₂O, jamais H⁺ et HO⁻ ensemble.'] };
 }
 function genSensQrTSTL() {
@@ -6879,7 +6879,7 @@ function genSensQrTSTLBase() {
     pieges: [[-dE, 'Signe inversé : E₁ − E₂ est positif quand Qr < K (sens direct), négatif quand Qr > K.'], [0.06 * (lkM - lq), 'Vous avez oublié de diviser par N : E₁ − E₂ = (frac(0,06|N)) × log(frac(K|Qr)).']],
     expl: <>E₁ − E₂ = (<Frac haut={<>0,06</>} bas={<>{P.N}</>} />) × ({nbF(lkM, 1)} − ({nbS(lq)})) = <b>{nbS(dE)}{NB}V</b> : {dE > 0 ? 'positif, sens direct' : 'négatif, sens inverse'}.</> };
   [q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([v2]) => isFinite(v2) && Math.abs(v2 - q.vrai) > 1.2 * q.tolRel * Math.abs(q.vrai)); });
-  return { intro: 'Quotient de réaction, comparaison avec K et écart des potentiels de Nernst : prévoir le sens d’évolution.', questions: [q1, q2, q3],
+  return { intro: 'Pour prévoir le sens d’évolution d’un système d’oxydo-réduction, un technicien calcule le quotient de réaction Qr, le compare à K et en déduit l’écart des potentiels de Nernst.', questions: [q1, q2, q3],
     retenir: ['Qr = frac([produits]^coef|[réactifs]^coef) (solides : 1) ; Qr < K : sens direct ; Qr > K : sens inverse.', 'frac(Qr|K) < 1 : sens direct ; frac(Qr|K) > 1 : sens inverse ; Qr = K : équilibre.', 'E₁ − E₂ = (frac(0,06|N)) × log(frac(K|Qr)) : positif dans le sens direct, nul à l’équilibre.', 'K et Qr donnent le sens d’évolution, jamais la vitesse.'] };
 }
 

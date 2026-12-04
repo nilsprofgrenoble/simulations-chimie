@@ -1599,24 +1599,24 @@ export const ENONCES = [
       const tokens = {
         c: tok(`${sciR(p.c)} mol/L`, `Concentration en ${D.ox} de la solution`, p.c, 'mol/L'),
         Em: tok(`${sg(Em)} V`, 'Tension à vide mesurée entre l’ESH et la demi-pile', Em, 'V'),
-        E0: tok(`${sg(D.E0)} V`, `Potentiel standard du couple ${D.ox} / ${D.m === 'cuivre' ? 'Cu' : D.m === 'zinc' ? 'Zn' : 'Ag'}`, D.E0, 'V'),
+        E0: tok(`${sg(D.E0)} V`, `Potentiel standard du couple ${D.ox}/${D.m === 'cuivre' ? 'Cu' : D.m === 'zinc' ? 'Zn' : 'Ag'}`, D.E0, 'V'),
         n: tok(`${D.n} électron${D.n > 1 ? 's' : ''}`, `Nombre d’électrons de la demi-équation ${D.demi}`, D.n, ''),
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
         V: tok(`${p.V} mL`, 'Volume de solution dans le bécher', p.V, 'mL'),
       };
-      const debut = ['Une lame de ', D.m, ' plonge dans une solution contenant des ions ', D.ox, '. On l’associe à l’électrode standard à hydrogène (ESH) par un pont salin et on mesure la tension à vide. Demi-équation : ', D.demi, ' ; potentiel standard ', T('E0'), ' ; température ', T('T'), ' ; volume de solution ', T('V'), '. '];
-      if (q === 0) return { tokens: { c: tokens.c, E0: tokens.E0, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [{ id: 'lg', nom: `Logarithme décimal de la concentration en ${D.ox}`, expr: 'log c', val: lg, u: '' }], texte: [...debut, 'La concentration en ', D.ox, ' est ', T('c'), ' (nombre d’électrons : ', T('n'), '). Quel est le potentiel du couple (en V) ?'],
+      const debut = ['Une lame de ', D.m, ' plonge dans une solution d’ions ', D.ox, ', reliée à l’ESH par un pont salin (tension à vide). Demi-équation : ', D.demi, ' ; potentiel standard ', T('E0'), ' ; température ', T('T'), ' ; volume ', T('V'), '. '];
+      if (q === 0) return { tokens: { c: tokens.c, E0: tokens.E0, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [(`Logarithme décimal de la concentration en ${D.ox}`) + ' = ' + ('log c')], texte: [...debut, 'La concentration en ', D.ox, ' est ', T('c'), ' (', T('n'), '). Quel est le potentiel du couple (en V) ?'],
         utiles: ['c', 'E0', 'n'], raisons: { T: 'La température fixe le coefficient 0,06 de la relation de Nernst, mais n’est pas une donnée du calcul.', V: 'Le volume de solution n’intervient pas dans le potentiel : E dépend des concentrations, pas des quantités.' },
         cherche: { bonne: 'Le potentiel E du couple (en V)', faux: ['La tension aux bornes d’une pile (en V) lorsqu’elle débite', 'Le potentiel standard du couple (en V)', 'La concentration de la solution (en mol/L)'] },
         manque: null, solution: { txt: 'E = E° + (frac(0,06|n)) × log c (le métal solide vaut 1)', val: E, u: 'V' } };
-      return { tokens: { Em: tokens.Em, E0: tokens.E0, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [{ id: 'lg', nom: `Logarithme décimal de la concentration en ${D.ox}`, expr: 'frac((E − E°) × n|0,06)', val: lgM, u: '' }], texte: [...debut, 'La tension mesurée vaut ', T('Em'), ' (nombre d’électrons : ', T('n'), '). Quelle est la concentration en ', D.ox, ' de la solution (en mol/L) ?'],
+      return { tokens: { Em: tokens.Em, E0: tokens.E0, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [(`Logarithme décimal de la concentration en ${D.ox}`) + ' = ' + ('frac((E − E°) × n|0,06)')], texte: [...debut, 'La tension mesurée vaut ', T('Em'), ' (', T('n'), '). Quelle est la concentration en ', D.ox, ' de la solution (en mol/L) ?'],
         utiles: ['Em', 'E0', 'n'], raisons: { T: 'La température fixe le coefficient 0,06 de la relation de Nernst, mais n’est pas une donnée du calcul.', V: 'Le volume de solution n’intervient pas : E dépend de la concentration, pas du volume.' },
         cherche: { bonne: `La concentration en ${D.ox} (en mol/L)`, faux: ['Le logarithme de la concentration (sans unité)', 'Le potentiel standard du couple (en V)', 'La quantité de matière d’ions dans le bécher (en mmol)'] },
         manque: null, solution: { txt: 'log c = frac((E − E°) × n|0,06), puis c = 10^(log c)', val: cM, u: 'mol/L' } };
     },
   },
   {
-    id: 'nrn-sapp-fer', domaine: 'Potentiel et relation de Nernst', titre: 'Couple Fe³⁺ / Fe²⁺ : potentiel et rapport des concentrations', noms: ['Potentiel du couple', 'Rapport des concentrations'],
+    id: 'nrn-sapp-fer', domaine: 'Potentiel et relation de Nernst', titre: 'Couple Fe³⁺/Fe²⁺ : potentiel et rapport des concentrations', noms: ['Potentiel du couple', 'Rapport des concentrations'],
     gen: () => { const cr = tire([0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1]), r = tire([0.1, 0.2, 0.5, 2, 5, 10, 20, 50]); return { cRed: cr, ratio: r, S: tire([1.0, 2.0, 4.0]) }; },
     build: (p, q) => {
       const E0 = 0.77, cOx = p.cRed * p.ratio, E = E0 + 0.06 * Math.log10(p.ratio), Em = Number(E.toFixed(3)), rM = Math.pow(10, (Em - E0) / 0.06);
@@ -1624,19 +1624,20 @@ export const ENONCES = [
         cOx: tok(`${sciR(cOx)} mol/L`, 'Concentration en Fe³⁺', cOx, 'mol/L'),
         cRed: tok(`${sciR(p.cRed)} mol/L`, 'Concentration en Fe²⁺', p.cRed, 'mol/L'),
         Em: tok(`${sg(Em)} V`, 'Tension à vide mesurée entre l’ESH et la demi-pile', Em, 'V'),
-        E0: tok('0,77 V', 'Potentiel standard du couple Fe³⁺ / Fe²⁺', E0, 'V'),
+        E0: tok('0,77 V', 'Potentiel standard du couple Fe³⁺/Fe²⁺', E0, 'V'),
         n: tok('1 électron', 'Nombre d’électrons de la demi-équation Fe³⁺ + e⁻ = Fe²⁺', 1, ''),
         S: tok(`${nb(p.S, 1)} cm²`, 'Surface de l’électrode de platine', p.S, 'cm²'),
+        T: tok('25 °C', 'Température de la solution', 25, '°C'),
       };
-      const debut = ['Une électrode de platine plonge dans une solution contenant les ions Fe³⁺ et Fe²⁺ ; on l’associe à l’électrode standard à hydrogène (ESH) par un pont salin et on mesure la tension à vide à 25 °C. Demi-équation : Fe³⁺ + e⁻ = Fe²⁺ (', T('n'), ') ; potentiel standard ', T('E0'), ' ; électrode de surface ', T('S'), '. '];
-      if (q === 0) return { tokens: { cOx: tokens.cOx, cRed: tokens.cRed, E0: tokens.E0, n: tokens.n, S: tokens.S }, derivees: [{ id: 'r', nom: 'Rapport [Fe³⁺] / [Fe²⁺]', expr: '[Fe³⁺] / [Fe²⁺]', val: p.ratio, u: '' }], texte: [...debut, 'La solution contient [Fe³⁺] = ', T('cOx'), ' et [Fe²⁺] = ', T('cRed'), '. Quel est le potentiel du couple (en V) ?'],
-        utiles: ['cOx', 'cRed', 'E0', 'n'], raisons: { S: 'La surface de l’électrode n’intervient pas : à vide, aucun courant ne passe et E ne dépend que des concentrations.' },
+      const debut = ['Une électrode de platine plonge dans une solution d’ions Fe³⁺ et Fe²⁺, reliée à l’ESH par un pont salin (tension à vide, ', T('T'), '). Fe³⁺ + e⁻ = Fe²⁺ (', T('n'), ') ; potentiel standard ', T('E0'), ' ; surface de l’électrode ', T('S'), '. '];
+      if (q === 0) return { tokens: { cOx: tokens.cOx, cRed: tokens.cRed, E0: tokens.E0, n: tokens.n, S: tokens.S, T: tokens.T }, derivees: [('Rapport [Fe³⁺]/[Fe²⁺]') + ' = ' + ('[Fe³⁺]/[Fe²⁺]')], texte: [...debut, 'La solution contient [Fe³⁺] = ', T('cOx'), ' et [Fe²⁺] = ', T('cRed'), '. Quel est le potentiel du couple (en V) ?'],
+        utiles: ['cOx', 'cRed', 'E0', 'n'], raisons: { S: 'La surface de l’électrode n’intervient pas : à vide, aucun courant ne passe et E ne dépend que des concentrations.', T: 'La température fixe le coefficient 0,06 de la relation de Nernst, mais n’est pas une donnée du calcul.' },
         cherche: { bonne: 'Le potentiel E du couple (en V)', faux: ['La différence entre les concentrations des deux ions (en mol/L)', 'Le potentiel standard du couple (en V)', 'L’intensité du courant à vide (en mA)'] },
-        manque: null, solution: { txt: 'E = E° + (frac(0,06|n)) × log([Fe³⁺] / [Fe²⁺])', val: E, u: 'V' } };
-      return { tokens: { Em: tokens.Em, E0: tokens.E0, n: tokens.n, S: tokens.S }, derivees: [{ id: 'lr', nom: 'Logarithme décimal du rapport', expr: 'frac((E − E°) × n|0,06)', val: (Em - E0) / 0.06, u: '' }], texte: [...debut, 'La tension mesurée vaut ', T('Em'), '. Quel est le rapport [Fe³⁺] / [Fe²⁺] dans la solution (sans unité) ?'],
-        utiles: ['Em', 'E0', 'n'], raisons: { S: 'La surface de l’électrode n’intervient pas : à vide, aucun courant ne passe et E ne dépend que des concentrations.' },
-        cherche: { bonne: 'Le rapport [Fe³⁺] / [Fe²⁺] (sans unité)', faux: ['Le logarithme de ce rapport (sans unité)', 'La concentration en Fe³⁺ (en mol/L)', 'Le potentiel standard du couple (en V)'] },
-        manque: null, solution: { txt: 'log([Fe³⁺] / [Fe²⁺]) = frac((E − E°) × n|0,06), puis le rapport = 10^(ce logarithme)', val: rM, u: '' } };
+        manque: null, solution: { txt: 'E = E° + (frac(0,06|n)) × log([Fe³⁺]/[Fe²⁺])', val: E, u: 'V' } };
+      return { tokens: { Em: tokens.Em, E0: tokens.E0, n: tokens.n, S: tokens.S, T: tokens.T }, derivees: [('Logarithme décimal du rapport') + ' = ' + ('frac((E − E°) × n|0,06)')], texte: [...debut, 'La tension mesurée vaut ', T('Em'), '. Quel est le rapport [Fe³⁺]/[Fe²⁺] dans la solution (sans unité) ?'],
+        utiles: ['Em', 'E0', 'n'], raisons: { S: 'La surface de l’électrode n’intervient pas : à vide, aucun courant ne passe et E ne dépend que des concentrations.', T: 'La température fixe le coefficient 0,06 de la relation de Nernst, mais n’est pas une donnée du calcul.' },
+        cherche: { bonne: 'Le rapport [Fe³⁺]/[Fe²⁺] (sans unité)', faux: ['Le logarithme de ce rapport (sans unité)', 'La concentration en Fe³⁺ (en mol/L)', 'Le potentiel standard du couple (en V)'] },
+        manque: null, solution: { txt: 'log([Fe³⁺]/[Fe²⁺]) = frac((E − E°) × n|0,06), puis le rapport = 10^(ce logarithme)', val: rM, u: '' } };
     },
   },
   {
@@ -1645,21 +1646,21 @@ export const ENONCES = [
     build: (p, q) => {
       const P = SEV.paire(p.a, p.b), lkM = Number(P.logK.toFixed(1)), dE = lkM * 0.06 / P.N;
       const tokens = {
-        E1: tok(`${sg(P.ox1.E0)} V`, `Potentiel standard du couple ${P.ox1.nom} (le plus grand)`, P.ox1.E0, 'V'),
-        E2: tok(`${sg(P.red2.E0)} V`, `Potentiel standard du couple ${P.red2.nom}`, P.red2.E0, 'V'),
-        n1: tok(`${P.ox1.n} électron${P.ox1.n > 1 ? 's' : ''}`, `Nombre d’électrons de la demi-équation du couple ${P.ox1.nom}`, P.ox1.n, ''),
-        n2: tok(`${P.red2.n} électron${P.red2.n > 1 ? 's' : ''}`, `Nombre d’électrons de la demi-équation du couple ${P.red2.nom}`, P.red2.n, ''),
+        E1: tok(`${sg(P.ox1.E0)} V`, `Potentiel standard du couple ${P.ox1.nom.replace(' / ', '/')} (le plus grand)`, P.ox1.E0, 'V'),
+        E2: tok(`${sg(P.red2.E0)} V`, `Potentiel standard du couple ${P.red2.nom.replace(' / ', '/')}`, P.red2.E0, 'V'),
+        n1: tok(`${P.ox1.n} électron${P.ox1.n > 1 ? 's' : ''}`, `Nombre d’électrons de la demi-équation du couple ${P.ox1.nom.replace(' / ', '/')}`, P.ox1.n, ''),
+        n2: tok(`${P.red2.n} électron${P.red2.n > 1 ? 's' : ''}`, `Nombre d’électrons de la demi-équation du couple ${P.red2.nom.replace(' / ', '/')}`, P.red2.n, ''),
         lk: tok(nb(lkM, 1), 'Logarithme décimal de la constante d’équilibre de la réaction', lkM, ''),
         N: tok(`${P.N} électron${P.N > 1 ? 's' : ''}`, 'Nombre d’électrons échangés dans l’équation écrite', P.N, ''),
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
         V: tok(`${p.V} mL`, 'Volume de solution dans le bécher', p.V, 'mL'),
       };
-      const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on met en présence les couples ${P.ox1.nom} (potentiel standard `, T('E1'), `, `, T('n1'), `) et ${P.red2.nom} (potentiel standard `, T('E2'), `, `, T('n2'), `). La réaction spontanée s’écrit ${SEV.equationTexte(P, false)}. `];
-      if (q === 0) return { tokens: { E1: tokens.E1, E2: tokens.E2, n1: tokens.n1, n2: tokens.n2, T: tokens.T, V: tokens.V }, derivees: [{ id: 'N', nom: 'Nombre d’électrons échangés dans l’équation écrite', expr: 'ppcm(n₁, n₂)', val: P.N, u: '' }], texte: [...debut, 'Quel est le logarithme décimal log K de la constante d’équilibre de cette réaction (sans unité) ?'],
+      const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on met en présence les couples ${P.ox1.nom.replace(' / ', '/')} (potentiel standard `, T('E1'), `, `, T('n1'), `) et ${P.red2.nom.replace(' / ', '/')} (potentiel standard `, T('E2'), `, `, T('n2'), `). La réaction spontanée s’écrit ${SEV.equationTexte(P, false)}. `];
+      if (q === 0) return { tokens: { E1: tokens.E1, E2: tokens.E2, n1: tokens.n1, n2: tokens.n2, T: tokens.T, V: tokens.V }, derivees: [('Nombre d’électrons échangés dans l’équation écrite') + ' = ' + ('ppcm(n₁, n₂)')], texte: [...debut, 'Quel est le logarithme décimal log K de la constante d’équilibre de cette réaction (sans unité) ?'],
         utiles: ['E1', 'E2', 'n1', 'n2'], raisons: { T: 'La température fixe le coefficient 0,06 de la relation, mais n’est pas une donnée du calcul.', V: 'Le volume de solution n’intervient pas : K ne dépend que des potentiels standards et de l’équation.' },
         cherche: { bonne: 'Le logarithme décimal de la constante d’équilibre (sans unité)', faux: ['Le quotient de réaction à l’état initial (sans unité)', 'Le potentiel d’un couple dans la solution (en V)', 'La quantité d’électrons échangés (en mmol)'] },
         manque: null, solution: { txt: 'N = ppcm(n₁, n₂) ; log K = frac(N × (E°₁ − E°₂)|0,06)', val: P.logK, u: '' } };
-      return { tokens: { lk: tokens.lk, N: tokens.N, T: tokens.T, V: tokens.V }, derivees: [{ id: 'lk0', nom: 'Produit de log K par 0,06', expr: 'log K × 0,06', val: lkM * 0.06, u: '' }], texte: [`Dans un bécher de `, T('V'), `, à `, T('T'), `, la réaction ${SEV.equationTexte(P, false)} (`, T('N'), ` échangés) a pour logarithme de constante d’équilibre log K = `, T('lk'), `. Quel est l’écart E°₁ − E°₂ entre les potentiels standards des deux couples (en V) ?`],
+      return { tokens: { lk: tokens.lk, N: tokens.N, T: tokens.T, V: tokens.V }, derivees: [('Produit de log K par 0,06') + ' = ' + ('log K × 0,06')], texte: [`Dans un bécher de `, T('V'), `, à `, T('T'), `, la réaction ${SEV.equationTexte(P, false)} (`, T('N'), ` échangés) a pour logarithme de constante d’équilibre log K = `, T('lk'), `. Quel est l’écart E°₁ − E°₂ entre les potentiels standards des deux couples (en V) ?`],
         utiles: ['lk', 'N'], raisons: { T: 'La température fixe le coefficient 0,06 de la relation, mais n’est pas une donnée du calcul.', V: 'Le volume de solution n’intervient pas : K ne dépend que des potentiels et de l’équation.' },
         cherche: { bonne: 'L’écart des potentiels standards E°₁ − E°₂ (en V)', faux: ['La constante d’équilibre K (sans unité)', 'Le potentiel d’un couple dans la solution (en V)', 'Le nombre d’électrons échangés (sans unité)'] },
         manque: null, solution: { txt: 'E°₁ − E°₂ = 0,06 × frac(log K|N)', val: dE, u: 'V' } };
@@ -1687,11 +1688,11 @@ export const ENONCES = [
       const ids = P.dissoutes.map((e, i) => 'c' + i), concTxt = P.dissoutes.flatMap((e, i) => [i ? ', ' : '', `[${e}] = `, T('c' + i)]).filter(x => x !== '');
       const solides = P.solides.length ? ` (${P.solides.join(' et ')} solide${P.solides.length > 1 ? 's' : ''}, en excès)` : '';
       const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, la réaction ${SEV.equationTexte(P, false)}${solides} a pour constante d’équilibre log K = `, T('lk'), ` (`, T('N'), ` échangés). `];
-      if (q === 0) return { tokens: Object.fromEntries([...ids, 'T', 'V'].map(i => [i, tokens[i]])), derivees: [{ id: 'lq', nom: 'Logarithme décimal du quotient de réaction', expr: 'log Qr', val: lq, u: '' }], texte: [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on étudie ${SEV.equationTexte(P, false)}${solides}. La solution contient `, ...concTxt, `. Quel est le quotient de réaction Qr de ce système (sans unité) ?`],
+      if (q === 0) return { tokens: Object.fromEntries([...ids, 'T', 'V'].map(i => [i, tokens[i]])), derivees: [('Logarithme décimal du quotient de réaction') + ' = ' + ('log Qr')], texte: [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on étudie ${SEV.equationTexte(P, false)}${solides}. La solution contient `, ...concTxt, `. Quel est le quotient de réaction Qr de ce système (sans unité) ?`],
         utiles: ids, raisons: { T: 'La température n’intervient pas dans le calcul d’un quotient de réaction.', V: 'Le volume de solution n’intervient pas : Qr se calcule avec les concentrations.' },
         cherche: { bonne: 'Le quotient de réaction Qr (sans unité)', faux: ['La constante d’équilibre K (sans unité)', 'La quantité d’ions dans le bécher (en mmol)', 'Le potentiel d’un couple dans la solution (en V)'] },
-        manque: null, solution: { txt: 'Qr = [produits]^coef / [réactifs]^coef (les solides valent 1)', val: Math.pow(10, lq), u: '' } };
-      return { tokens: { lk: tokens.lk, N: tokens.N, Qr: tokens.Qr, T: tokens.T, V: tokens.V }, derivees: [{ id: 'rap', nom: 'Logarithme décimal de K / Qr', expr: 'log K − log Qr', val: lkM - Math.log10(QrM), u: '' }], texte: [...debut, `Le quotient de réaction du système vaut Qr = `, T('Qr'), `. Quelle est la différence E₁ − E₂ entre les potentiels de Nernst des deux couples (en V, avec son signe) ?`],
+        manque: null, solution: { txt: 'Qr = frac([produits]^coef|[réactifs]^coef) (les solides valent 1)', val: Math.pow(10, lq), u: '' } };
+      return { tokens: { lk: tokens.lk, N: tokens.N, Qr: tokens.Qr, T: tokens.T, V: tokens.V }, derivees: [('Logarithme décimal de K/Qr') + ' = ' + ('log K − log Qr')], texte: [...debut, `Le quotient de réaction du système vaut Qr = `, T('Qr'), `. Quelle est la différence E₁ − E₂ entre les potentiels de Nernst des deux couples (en V, avec son signe) ?`],
         utiles: ['lk', 'N', 'Qr'], raisons: { T: 'La température fixe le coefficient 0,06 de la relation, mais n’est pas une donnée du calcul.', V: 'Le volume de solution n’intervient pas : E₁ − E₂ dépend de K et de Qr.' },
         cherche: { bonne: 'La différence E₁ − E₂ des potentiels de Nernst (en V)', faux: ['La constante d’équilibre K (sans unité)', 'Le potentiel standard d’un couple (en V)', 'Le rapport frac(Qr|K) (sans unité)'] },
         manque: null, solution: { txt: 'E₁ − E₂ = (frac(0,06|N)) × log(frac(K|Qr))', val: dE, u: 'V' } };
@@ -1713,14 +1714,14 @@ export const ENONCES = [
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
         V: tok(`${p.V} mL`, 'Volume de solution', p.V, 'mL'),
       };
-      const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on établit en milieu acide la demi-équation du couple ${MAB.coupleTxt(p.c)}. Après équilibrage de O avec H₂O et de H avec H⁺, on a écrit ${MAB.membre(st.gauche)} = ${MAB.membre(st.droite)} : les charges ne sont pas encore équilibrées. L’oxydant porte la charge totale `, T('cOx'), `, le réducteur `, T('cRed'), `, il y a `, T('h'), ` et `, T('w'), `. `];
+      const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on équilibre en milieu acide le couple ${MAB.coupleTxt(p.c).replace(' / ', '/')}. Après équilibrage de O et de H, on a écrit ${MAB.membre(st.gauche)} = ${MAB.membre(st.droite)} : les charges ne sont pas équilibrées. L’oxydant porte la charge totale `, T('cOx'), `, le réducteur `, T('cRed'), `, il y a `, T('h'), ` et `, T('w'), `. `];
       const raisons = { T: 'La température n’intervient pas dans un bilan de charges.', V: 'Le volume de solution n’intervient pas dans l’équation d’une demi-réaction.', w: 'Les molécules d’eau sont neutres : elles ne changent pas la charge totale.' };
-      if (q === 0) return { tokens: { cOx: tokens.cOx, cRed: tokens.cRed, h: tokens.h, w: tokens.w, T: tokens.T, V: tokens.V }, derivees: [{ id: 'cg', nom: 'Charge totale du membre de gauche avant ajout des électrons', expr: 'charge de l’oxydant + nombre de H⁺', val: cOx + h, u: '' }], texte: [...debut, 'Combien d’électrons faut-il ajouter à gauche ?'],
+      if (q === 0) return { tokens: { cOx: tokens.cOx, cRed: tokens.cRed, h: tokens.h, w: tokens.w, T: tokens.T, V: tokens.V }, derivees: [('Charge totale du membre de gauche avant ajout des électrons') + ' = ' + ('charge de l’oxydant + nombre de H⁺')], texte: [...debut, 'Combien d’électrons faut-il ajouter à gauche ?'],
         utiles: ['cOx', 'cRed', 'h'], raisons: { T: raisons.T, V: raisons.V, w: raisons.w },
         cherche: { bonne: 'Le nombre d’électrons à ajouter (sans unité)', faux: ['Le nombre de molécules d’eau à ajouter (sans unité)', 'La charge totale de l’équation finale (sans unité)', 'La quantité d’ions H⁺ dans le bécher (en mmol)'] },
         manque: null, solution: { txt: 'n = (charge de l’oxydant + nombre de H⁺) − charge du réducteur', val: n, u: '' } };
-      return { tokens: { cOx: tokens.cOx, cRed: tokens.cRed, n: tokens.n, w: tokens.w, T: tokens.T, V: tokens.V }, derivees: [{ id: 'cd', nom: 'Charge du membre de droite (égale à celle de gauche après ajout des électrons)', expr: 'charge du réducteur', val: cRed, u: '' }],
-        texte: [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on établit en milieu acide la demi-équation du couple ${MAB.coupleTxt(p.c)} : ${MAB.membre(d.stades.find(x => x.cle === 'oxygene').gauche)} + ... H⁺ + `, T('n'), ` = ${MAB.membre(d.stades.find(x => x.cle === 'oxygene').droite)}. L’oxydant porte la charge totale `, T('cOx'), `, le réducteur `, T('cRed'), `, et la demi-équation compte `, T('w'), `. Combien d’ions H⁺ faut-il écrire à gauche pour que les charges soient égales ?`],
+      return { tokens: { cOx: tokens.cOx, cRed: tokens.cRed, n: tokens.n, w: tokens.w, T: tokens.T, V: tokens.V }, derivees: [('Charge du membre de droite (égale à celle de gauche après ajout des électrons)') + ' = ' + ('charge du réducteur')],
+        texte: [`Dans un bécher de `, T('V'), `, à `, T('T'), `, on équilibre en milieu acide le couple ${MAB.coupleTxt(p.c).replace(' / ', '/')} : ${MAB.membre(d.stades.find(x => x.cle === 'oxygene').gauche)} + ... H⁺ + `, T('n'), ` = ${MAB.membre(d.stades.find(x => x.cle === 'oxygene').droite)}. L’oxydant porte la charge totale `, T('cOx'), `, le réducteur `, T('cRed'), `, et la demi-équation compte `, T('w'), `. Combien d’ions H⁺ faut-il écrire à gauche pour que les charges soient égales ?`],
         utiles: ['cOx', 'cRed', 'n'], raisons: { T: raisons.T, V: raisons.V, w: raisons.w },
         cherche: { bonne: 'Le nombre d’ions H⁺ à écrire à gauche (sans unité)', faux: ['Le nombre d’électrons de la demi-équation (sans unité)', 'Le nombre de molécules d’eau à droite (sans unité)', 'La concentration en ions H⁺ de la solution (en mol/L)'] },
         manque: null, solution: { txt: 'nombre de H⁺ = charge du réducteur + n − charge de l’oxydant', val: h, u: '' } };
@@ -1732,19 +1733,19 @@ export const ENONCES = [
     build: (p, q) => {
       const d = MAB.demiEquation(p.c), h = d.k, w = MAB.coefDe(d.acide.droite, 'H2O') + MAB.coefDe(d.acide.gauche, 'H2O'), net = h - w, n = d.n;
       const tokens = {
-        h: tok(`${h} ions H⁺`, 'Nombre d’ions H⁺ de la demi-équation écrite en milieu acide', h, ''),
-        w: tok(w ? `${w} molécules H₂O` : 'aucune molécule H₂O', 'Nombre de molécules d’eau de la demi-équation écrite en milieu acide (côté droit)', w, ''),
-        n: tok(`${n} électrons`, 'Nombre d’électrons de la demi-équation', n, ''),
+        h: tok(`${h} H⁺`, 'Nombre d’ions H⁺ de la demi-équation écrite en milieu acide', h, ''),
+        w: tok(w ? `${w} H₂O` : 'aucun H₂O', 'Nombre de molécules d’eau de la demi-équation écrite en milieu acide (côté droit)', w, ''),
+        n: tok(`${n} e⁻`, 'Nombre d’électrons de la demi-équation', n, ''),
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
         V: tok(`${p.V} mL`, 'Volume de solution', p.V, 'mL'),
       };
-      const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, la demi-équation du couple ${MAB.coupleTxt(p.c)} s’écrit en milieu acide ${MAB.demiTxt(d, 'acide')}, avec `, T('h'), `, `, T('w'), ` et `, T('n'), `. On la réécrit en milieu basique : on ajoute des ions HO⁻ des deux côtés, H⁺ + HO⁻ donne H₂O, puis on simplifie. `];
+      const debut = [`Dans un bécher de `, T('V'), `, à `, T('T'), `, la demi-équation du couple ${MAB.coupleTxt(p.c).replace(' / ', '/')} s’écrit en milieu acide ${MAB.demiTxt(d, 'acide')}, avec `, T('h'), `, `, T('w'), ` et `, T('n'), `. Pour passer en milieu basique, on ajoute des HO⁻ des deux côtés, puis on simplifie. `];
       const raisons = { T: 'La température n’intervient pas dans l’écriture d’une demi-équation.', V: 'Le volume de solution n’intervient pas dans l’écriture d’une demi-équation.', n: 'Le nombre d’électrons ne change pas quand on passe du milieu acide au milieu basique.' };
-      if (q === 0) return { tokens: { h: tokens.h, w: tokens.w, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [{ id: 'oh', nom: 'Nombre d’ions HO⁻ ajoutés des deux côtés', expr: 'nombre de H⁺', val: h, u: '' }], texte: [...debut, 'Combien d’ions HO⁻ la demi-équation en milieu basique compte-t-elle (après simplification) ?'],
+      if (q === 0) return { tokens: { h: tokens.h, w: tokens.w, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [('Nombre d’ions HO⁻ ajoutés des deux côtés') + ' = ' + ('nombre de H⁺')], texte: [...debut, 'Combien d’ions HO⁻ la demi-équation en milieu basique compte-t-elle (après simplification) ?'],
         utiles: ['h'], raisons: { T: raisons.T, V: raisons.V, n: raisons.n, w: 'Le nombre de molécules d’eau change le nombre de H₂O après simplification, mais pas celui des ions HO⁻.' },
         cherche: { bonne: 'Le nombre d’ions HO⁻ de la demi-équation en milieu basique (sans unité)', faux: ['Le nombre d’ions H⁺ restant en milieu basique (sans unité)', 'La concentration en HO⁻ de la solution (en mol/L)', 'Le nombre de molécules d’eau en milieu basique (sans unité)'] },
         manque: null, solution: { txt: 'on ajoute autant de HO⁻ que de H⁺ : nombre de HO⁻ = nombre de H⁺', val: h, u: '' } };
-      return { tokens: { h: tokens.h, w: tokens.w, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [{ id: 'eau', nom: 'Molécules H₂O formées par H⁺ + HO⁻', expr: 'nombre de H⁺', val: h, u: '' }], texte: [...debut, 'Combien de molécules H₂O reste-t-il dans la demi-équation en milieu basique, après simplification ?'],
+      return { tokens: { h: tokens.h, w: tokens.w, n: tokens.n, T: tokens.T, V: tokens.V }, derivees: [('Molécules H₂O formées par H⁺ + HO⁻') + ' = ' + ('nombre de H⁺')], texte: [...debut, 'Combien de molécules H₂O reste-t-il dans la demi-équation en milieu basique, après simplification ?'],
         utiles: ['h', 'w'], raisons: { T: raisons.T, V: raisons.V, n: raisons.n },
         cherche: { bonne: 'Le nombre de molécules H₂O après simplification (sans unité)', faux: ['Le nombre d’ions HO⁻ de la demi-équation (sans unité)', 'Le nombre de molécules H₂O formées avant simplification (sans unité)', 'La masse d’eau dans le bécher (en g)'] },
         manque: null, solution: { txt: 'H₂O restantes = nombre de H⁺ − nombre de H₂O du milieu acide', val: net, u: '' } };
@@ -1758,9 +1759,9 @@ export const ENONCES = [
       const tokens = {
         V1: tok(`${cs(p.V1)} mL`, 'Volume de cérium(IV) versé au premier point', p.V1, 'mL'), E1: tok(`${cs(p.E1.toFixed(2))} V`, 'Potentiel mesuré au premier point', p.E1, 'V'),
         V2: tok(`${cs(V2)} mL`, 'Volume de cérium(IV) versé au second point', V2, 'mL'), E2: tok(`${cs(E2.toFixed(2))} V`, 'Potentiel mesuré au second point', E2, 'V'),
-        cB: tok(`${cs((p.cB * 100).toFixed(2))}×10⁻² mol/L`, 'Concentration du cérium(IV) dans la burette', p.cB, 'mol/L'), ref: tok('0,245 V', 'Potentiel de l’électrode de référence', 0.245, 'V'),
+        cB: tok(`${sciR(p.cB)} mol/L`, 'Concentration du cérium(IV) dans la burette', p.cB, 'mol/L'), ref: tok('0,245 V', 'Potentiel de l’électrode de référence', 0.245, 'V'),
       };
-      const debut = ['Dans un titrage potentiométrique, on relève le potentiel E de la solution après chaque ajout de cérium(IV) de concentration ', T('cB'), ' (électrode de référence à ', T('ref'), '). Deux mesures voisines donnent : E = ', T('E1'), ' pour V = ', T('V1'), ', puis E = ', T('E2'), ' pour V = ', T('V2'), '. '];
+      const debut = ['Dans un titrage potentiométrique, on relève E après chaque ajout de cérium(IV) à ', T('cB'), ' (électrode de référence à ', T('ref'), '). Deux mesures voisines donnent : E = ', T('E1'), ' pour V = ', T('V1'), ', puis E = ', T('E2'), ' pour V = ', T('V2'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la pente dE/dV entre ces deux points (méthode de la dérivée) ?'], utiles: ['E1', 'E2', 'V1', 'V2'],
         raisons: { cB: 'La concentration du titrant n’intervient pas dans la pente entre deux mesures.', ref: 'Le potentiel de référence est le même aux deux points : il n’intervient pas dans la variation de E.' },
         cherche: { bonne: 'La pente dE/dV entre les deux points (en V/mL)', faux: ['Le potentiel moyen entre les deux points (en V)', 'La quantité de cérium(IV) versée entre les deux points (en mmol)', 'Le volume équivalent du dosage (en mL)'] },
@@ -1777,7 +1778,7 @@ export const ENONCES = [
     build: (p, q) => {
       const nB = p.cB * p.Ve, cA = nB / p.VA, cs = x => String(x).replace('.', ',');
       const tokens = {
-        cB: tok(`${cs((p.cB * 100).toFixed(2))}×10⁻² mol/L`, 'Concentration du cérium(IV) dans la burette', p.cB, 'mol/L'), Ve: tok(`${cs(p.Ve)} mL`, 'Volume équivalent repéré par la méthode de la dérivée', p.Ve, 'mL'),
+        cB: tok(`${sciR(p.cB)} mol/L`, 'Concentration du cérium(IV) dans la burette', p.cB, 'mol/L'), Ve: tok(`${cs(p.Ve)} mL`, 'Volume équivalent repéré par la méthode de la dérivée', p.Ve, 'mL'),
         VA: tok(`${p.VA} mL`, 'Volume de la solution de fer(II) prélevé', p.VA, 'mL'), rap: tok('1 Ce⁴⁺ pour 1 Fe²⁺', 'Coefficients de l’équation de titrage', 1, ''),
         Eref: tok('0,245 V', 'Potentiel de l’électrode de référence', 0.245, 'V'), E0: tok('0,77 V', 'Potentiel lu à la demi-équivalence', 0.77, 'V'), nB: tok(`${nb(nB)} mmol`, 'Quantité de cérium(IV) versée à l’équivalence', nB, 'mmol'),
       };
@@ -1786,7 +1787,7 @@ export const ENONCES = [
         raisons: { VA: 'Le volume de fer(II) prélevé intervient pour la concentration, pas pour la quantité de cérium versée.', rap: 'Le rapport des coefficients relie ensuite la quantité de fer(II) à celle du cérium.', Eref: 'Le potentiel de référence n’intervient pas dans les quantités de matière.', E0: 'Le potentiel standard ne sert pas à calculer des quantités de matière.' },
         cherche: { bonne: 'La quantité de cérium(IV) versée à l’équivalence (en mmol)', faux: ['La concentration de la solution de fer(II) (en mol/L)', 'La quantité de fer(III) formée au début du dosage (en mmol)', 'Le potentiel à l’équivalence (en V)'] },
         manque: null, solution: { txt: 'n(Ce⁴⁺) = c_B × V_E', val: nB, u: 'mmol' } };
-      return { tokens, derivees: [{ id: 'nB', nom: 'Quantité de cérium(IV) versée', expr: 'c_B × V_E', val: nB, u: 'mmol' }], texte: [...debut, 'Quelle est la concentration de la solution de fer(II) ?'], utiles: ['cB', 'Ve', 'VA', 'rap'],
+      return { tokens, derivees: [('Quantité de cérium(IV) versée') + ' = ' + ('c_B × V_E')], texte: [...debut, 'Quelle est la concentration de la solution de fer(II) ?'], utiles: ['cB', 'Ve', 'VA', 'rap'],
         raisons: { Eref: 'Le potentiel de référence n’intervient pas dans le calcul d’une concentration.', E0: 'Le potentiel standard ne sert pas à calculer une concentration.' },
         cherche: { bonne: 'La concentration c_A de la solution de fer(II) (en mol/L)', faux: ['La quantité de fer(II) dosée (en mmol)', 'La concentration du cérium(IV) à l’équivalence (en mol/L)', 'Le volume de fer(II) à prélever (en mL)'] },
         manque: null, solution: { txt: 'c_A = frac(c_B × V_E|V_A)', val: cA, u: 'mol/L' } };
@@ -1798,17 +1799,17 @@ export const ENONCES = [
     build: (p, q) => {
       const nI2 = p.cB * p.Ve / 2, cs = x => String(x).replace('.', ',');
       const tokens = {
-        cB: tok(`${cs((p.cB * 100).toFixed(2))}×10⁻² mol/L`, 'Concentration du thiosulfate dans la burette', p.cB, 'mol/L'), Ve: tok(`${cs(p.Ve)} mL`, 'Volume de thiosulfate versé à l’équivalence', p.Ve, 'mL'),
+        cB: tok(`${sciR(p.cB)} mol/L`, 'Concentration du thiosulfate dans la burette', p.cB, 'mol/L'), Ve: tok(`${cs(p.Ve)} mL`, 'Volume de thiosulfate versé à l’équivalence', p.Ve, 'mL'),
         VA: tok(`${p.VA} mL`, 'Volume d’eau de Javel diluée prélevé', p.VA, 'mL'), rap: tok('1 I₂ pour 2 S₂O₃²⁻', 'Coefficients de l’équation de titrage du diiode', 2, ''),
-        rap1: tok('1 ClO⁻ pour 1 I₂', 'Coefficients de l’équation de formation du diiode', 1, ''), nI2: tok(`${nb(nI2)} mmol`, 'Quantité de diiode dosée', nI2, 'mmol'),
+        rap1: tok('1 ClO⁻ pour 1 I₂', 'Coefficients de l’équation de formation du diiode', 1, ''), am: tok('2 mL', 'Volume d’empois d’amidon ajouté', 2, 'mL'), nI2: tok(`${nb(nI2)} mmol`, 'Quantité de diiode dosée', nI2, 'mmol'),
       };
-      const debut = ['On dose ', T('VA'), ' d’eau de Javel diluée. Un excès d’iodure transforme tous les ions ClO⁻ en diiode (', T('rap1'), '), qu’on titre avec du thiosulfate de concentration ', T('cB'), ' (', T('rap'), '). Le bleu de l’empois d’amidon disparaît après avoir versé ', T('Ve'), '. '];
+      const debut = ['On dose ', T('VA'), ' d’eau de Javel diluée. Un excès d’iodure transforme tous les ions ClO⁻ en diiode (', T('rap1'), '), qu’on titre avec du thiosulfate de concentration ', T('cB'), ' (', T('rap'), ') avec ', T('am'), ' d’empois d’amidon. Le bleu disparaît après avoir versé ', T('Ve'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle quantité de diiode a-t-on dosée ?'], utiles: ['cB', 'Ve', 'rap'],
-        raisons: { VA: 'Le volume d’eau de Javel prélevé intervient pour la concentration, pas pour la quantité de diiode.', rap1: 'Ce rapport relie ensuite le diiode aux ions ClO⁻ de l’eau de Javel.' },
+        raisons: { VA: 'Le volume d’eau de Javel prélevé intervient pour la concentration, pas pour la quantité de diiode.', rap1: 'Ce rapport relie ensuite le diiode aux ions ClO⁻ de l’eau de Javel.', am: 'L’empois d’amidon ne sert qu’à repérer l’équivalence : son volume n’intervient pas dans la quantité de diiode.' },
         cherche: { bonne: 'La quantité de diiode dosée à l’équivalence (en mmol)', faux: ['La quantité de thiosulfate versée à l’équivalence (en mmol)', 'La concentration de l’eau de Javel diluée (en mol/L)', 'Le volume de diiode formé (en mL)'] },
         manque: null, solution: { txt: 'n(I₂) = frac(c_B × V_E|2)', val: nI2, u: 'mmol' } };
-      return { tokens, derivees: [{ id: 'nI2', nom: 'Quantité de diiode dosée', expr: 'frac(c_B × V_E|2)', val: nI2, u: 'mmol' }], texte: [...debut, 'Quelle quantité d’ions hypochlorite contenait la prise d’essai ?'], utiles: ['cB', 'Ve', 'rap', 'rap1'],
-        raisons: { VA: 'Le volume prélevé servira pour la concentration, pas pour la quantité d’ions hypochlorite.' },
+      return { tokens, derivees: [('Quantité de diiode dosée') + ' = ' + ('frac(c_B × V_E|2)')], texte: [...debut, 'Quelle quantité d’ions hypochlorite contenait la prise d’essai ?'], utiles: ['cB', 'Ve', 'rap', 'rap1'],
+        raisons: { VA: 'Le volume prélevé servira pour la concentration, pas pour la quantité d’ions hypochlorite.', am: 'Le volume d’empois d’amidon n’intervient pas dans la quantité d’ions hypochlorite.' },
         cherche: { bonne: 'La quantité d’ions ClO⁻ dans la prise d’essai (en mmol)', faux: ['La quantité d’ions iodure introduits en excès (en mmol)', 'La concentration en ions ClO⁻ de la prise d’essai (en mol/L)', 'La quantité de thiosulfate versée (en mmol)'] },
         manque: null, solution: { txt: 'n(ClO⁻) = n(I₂) = frac(c_B × V_E|2)', val: nI2, u: 'mmol' } };
     },
@@ -1819,18 +1820,19 @@ export const ENONCES = [
     build: (p, q) => {
       const nI2 = p.cB * p.Ve / 2, cA = nI2 / p.VA, c0 = p.dil * cA, cs = x => String(x).replace('.', ',');
       const tokens = {
-        cB: tok(`${cs((p.cB * 100).toFixed(2))}×10⁻² mol/L`, 'Concentration du thiosulfate dans la burette', p.cB, 'mol/L'), Ve: tok(`${cs(p.Ve)} mL`, 'Volume de thiosulfate versé à l’équivalence', p.Ve, 'mL'),
+        cB: tok(`${sciR(p.cB)} mol/L`, 'Concentration du thiosulfate dans la burette', p.cB, 'mol/L'), Ve: tok(`${cs(p.Ve)} mL`, 'Volume de thiosulfate versé à l’équivalence', p.Ve, 'mL'),
         VA: tok(`${p.VA} mL`, 'Volume de solution diluée prélevé', p.VA, 'mL'), dil: tok(`${p.dil} fois`, 'Dilution de l’eau de Javel du commerce', p.dil, ''),
         rap: tok('1 I₂ pour 2 S₂O₃²⁻', 'Coefficients de l’équation de titrage du diiode', 2, ''), rap1: tok('1 ClO⁻ pour 1 I₂', 'Coefficients de l’équation de formation du diiode', 1, ''),
         cA: tok(`${nb(cA)} mol/L`, 'Concentration de la solution diluée', cA, 'mol/L'),
+        T: tok('25 °C', 'Température de la solution', 25, '°C'), am: tok('2 mL', 'Volume d’empois d’amidon ajouté', 2, 'mL'),
       };
-      const debut = ['On dilue ', T('dil'), ' une eau de Javel du commerce, puis on dose ', T('VA'), ' de la solution diluée : un excès d’iodure forme du diiode (', T('rap1'), '), titré par du thiosulfate de concentration ', T('cB'), ' (', T('rap'), '). Le bleu de l’amidon disparaît après avoir versé ', T('Ve'), '. '];
+      const debut = ['On dilue ', T('dil'), ' une eau de Javel du commerce, puis on dose ', T('VA'), ' de solution diluée : un excès d’iodure forme du diiode (', T('rap1'), '), titré à ', T('T'), ' par du thiosulfate à ', T('cB'), ' (', T('rap'), '), avec ', T('am'), ' d’amidon. Le bleu disparaît après avoir versé ', T('Ve'), '. '];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle est la concentration en ions ClO⁻ de la solution diluée ?'], utiles: ['cB', 'Ve', 'VA', 'rap', 'rap1'],
-        raisons: { dil: 'La dilution intervient ensuite, pour passer à l’eau de Javel du commerce.' },
+        raisons: { dil: 'La dilution intervient ensuite, pour passer à l’eau de Javel du commerce.', T: 'La température n’intervient pas dans ce calcul.', am: 'Le volume d’empois d’amidon n’intervient pas dans la concentration.' },
         cherche: { bonne: 'La concentration c_A de la solution diluée (en mol/L)', faux: ['La concentration de l’eau de Javel du commerce (en mol/L)', 'La quantité de thiosulfate versée (en mmol)', 'La concentration du diiode formé dans l’erlenmeyer (en mol/L)'] },
         manque: null, solution: { txt: 'c_A = frac(c_B × V_E|2 × V_A)', val: cA, u: 'mol/L' } };
-      return { tokens, derivees: [{ id: 'cA', nom: 'Concentration de la solution diluée', expr: 'frac(c_B × V_E|2 × V_A)', val: cA, u: 'mol/L' }], texte: [...debut, 'Quelle est la concentration en ions ClO⁻ de l’eau de Javel du commerce ?'], utiles: ['cB', 'Ve', 'VA', 'rap', 'rap1', 'dil'],
-        raisons: {},
+      return { tokens, derivees: [('Concentration de la solution diluée') + ' = ' + ('frac(c_B × V_E|2 × V_A)')], texte: [...debut, 'Quelle est la concentration en ClO⁻ de l’eau de Javel du commerce ?'], utiles: ['cB', 'Ve', 'VA', 'rap', 'rap1', 'dil'],
+        raisons: { T: 'La température n’intervient pas dans ce calcul.', am: 'Le volume d’empois d’amidon n’intervient pas dans la concentration.' },
         cherche: { bonne: 'La concentration c₀ de l’eau de Javel du commerce (en mol/L)', faux: ['La concentration de la solution diluée (en mol/L)', 'La quantité d’ions ClO⁻ dans la prise d’essai (en mmol)', 'Le volume d’eau de Javel à prélever (en mL)'] },
         manque: null, solution: { txt: 'c₀ = dilution × c_A', val: c0, u: 'mol/L' } };
     },
@@ -1850,12 +1852,12 @@ export const ENONCES = [
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
         nB: tok(`${nb(nB)} mmol`, 'Quantité de permanganate versée à l’équivalence', nB, 'mmol'),
       };
-      const debut = [`On dose `, T('VA'), ` d’eau oxygénée diluée, acidifiée avec `, T('Vac'), ` d’acide sulfurique, à `, T('T'), `, avec du permanganate de potassium de concentration `, T('cB'), `. L’équation du titrage s’écrit 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O : `, T('rap'), `. La teinte rose persiste après avoir versé `, T('Ve'), `. `];
+      const debut = [`On dose `, T('VA'), ` d’eau oxygénée diluée, acidifiée avec `, T('Vac'), ` d’acide sulfurique, à `, T('T'), `, avec du permanganate de potassium à `, T('cB'), `. Équation du titrage : 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O, soit `, T('rap'), `. Le rose persiste après avoir versé `, T('Ve'), `. `];
       if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quelle quantité de permanganate a été versée jusqu’à l’équivalence ?'], utiles: ['cB', 'Ve'],
         raisons: { VA: 'Le volume d’eau oxygénée prélevé intervient pour la concentration, pas pour la quantité de permanganate versée.', Vac: 'L’acide est en excès : son volume n’intervient pas dans la quantité de permanganate.', rap: 'Le rapport des coefficients relie ensuite la quantité d’eau oxygénée à celle du permanganate.', T: 'La température n’intervient pas dans ce calcul.' },
         cherche: { bonne: 'La quantité de permanganate versée à l’équivalence (en mmol)', faux: ['La quantité d’eau oxygénée dans l’erlenmeyer (en mmol)', 'La concentration de l’eau oxygénée diluée (en mol/L)', 'Le volume de permanganate à verser (en mL)'] },
         manque: null, solution: { txt: 'n(MnO₄⁻) = c_B × V_E', val: nB, u: 'mmol' } };
-      return { tokens, derivees: [{ id: 'nB', nom: 'Quantité de permanganate versée à l’équivalence', expr: 'c_B × V_E', val: nB, u: 'mmol' }], texte: [...debut, 'Quelle quantité d’eau oxygénée contenaient les ', T('VA'), ' prélevés ?'],
+      return { tokens, derivees: [('Quantité de permanganate versée à l’équivalence') + ' = ' + ('c_B × V_E')], texte: [...debut, 'Quelle quantité d’eau oxygénée contenaient les ', T('VA'), ' prélevés ?'],
         utiles: ['cB', 'Ve', 'rap'], raisons: { VA: 'Le volume prélevé donne la concentration, pas la quantité d’eau oxygénée dosée.', Vac: 'L’acide est en excès : son volume n’intervient pas dans la quantité d’eau oxygénée.', T: 'La température n’intervient pas dans ce calcul.' },
         cherche: { bonne: 'La quantité d’eau oxygénée dans l’erlenmeyer (en mmol)', faux: ['La quantité de permanganate versée (en mmol)', 'La concentration de l’eau oxygénée diluée (en mol/L)', 'La masse d’eau oxygénée dosée (en g)'] },
         manque: null, solution: { txt: 'n(H₂O₂) = 5/2 × c_B × V_E', val: nA, u: 'mmol' } };
@@ -1875,8 +1877,8 @@ export const ENONCES = [
         T: tok('25 °C', 'Température de la solution', 25, '°C'),
         cA: tok(`${nb(cA)} mol/L`, 'Concentration de l’eau oxygénée diluée', cA, 'mol/L'),
       };
-      const debut = [`On dose `, T('VA'), ` d’une eau oxygénée obtenue en diluant `, T('dil'), ` l’eau oxygénée d’un désinfectant, à `, T('T'), `, avec du permanganate de potassium de concentration `, T('cB'), ` en milieu acide (équation : 2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O, soit `, T('rap'), `). La teinte rose persiste après `, T('Ve'), ` de permanganate versé. `];
-      if (q === 0) return { tokens, derivees: [{ id: 'nB', nom: 'Quantité de permanganate versée', expr: 'c_B × V_E', val: p.cB * p.Ve, u: 'mmol' }, { id: 'nA', nom: 'Quantité d’eau oxygénée dosée', expr: '5/2 × n(MnO₄⁻)', val: 2.5 * p.cB * p.Ve, u: 'mmol' }], texte: [...debut, 'Quelle est la concentration de l’eau oxygénée diluée, c_A ?'],
+      const debut = [`On dose `, T('VA'), ` d’eau oxygénée diluée `, T('dil'), ` (désinfectant), à `, T('T'), `, avec du permanganate à `, T('cB'), ` en milieu acide (2 MnO₄⁻ + 5 H₂O₂ + 6 H⁺ → 2 Mn²⁺ + 5 O₂ + 8 H₂O, soit `, T('rap'), `). Le rose persiste après `, T('Ve'), ` versés. `];
+      if (q === 0) return { tokens, derivees: [('Quantité de permanganate versée') + ' = ' + ('c_B × V_E'), ('Quantité d’eau oxygénée dosée') + ' = ' + ('5/2 × n(MnO₄⁻)')], texte: [...debut, 'Quelle est la concentration de l’eau oxygénée diluée, c_A ?'],
         utiles: ['cB', 'Ve', 'rap', 'VA'], raisons: { dil: 'La dilution intervient ensuite, pour passer à l’eau oxygénée du commerce.', T: 'La température n’intervient pas dans ce calcul.' },
         cherche: { bonne: 'La concentration c_A de l’eau oxygénée diluée (en mol/L)', faux: ['La concentration c_0 de l’eau oxygénée du commerce (en mol/L)', 'La quantité d’eau oxygénée dosée (en mmol)', 'Le titre massique de l’eau oxygénée diluée (en g/L)'] },
         manque: null, solution: { txt: 'c_A = frac(5/2 × c_B × V_E|V_A)', val: cA, u: 'mol/L' } };
@@ -6067,3 +6069,8 @@ Object.assign(SYMBOLES, {
 ['Panneau photovoltaïque : caractéristique, puissance maximale, éclairement', 'Batterie : énergie disponible et durée de fonctionnement', 'Effet Joule : puissance, énergie thermique et pertes'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Énergie chimique : changements d’état et capacité thermique', 'Énergie chimique : loi de Hess et pouvoir calorifique'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
 ['Transferts thermiques'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+
+['Électrolyse : tension seuil et produits', 'Électrodéposition : électricité et rendement'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Ks, quotient de réaction et solubilité', 'Précipitation des hydroxydes et pH', 'Solubilité, température et recristallisation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Piles : polarité, équation de fonctionnement et durée', 'Oxydo-réduction : nombre d’oxydation'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
+['Potentiel et relation de Nernst', 'Sens d’évolution en oxydo-réduction', 'Équations en milieu acide ou basique', 'Titrage potentiométrique', 'Titrage indirect', 'Titrage redox direct'].forEach(d => DOMAINES_NOUVEAU_DEROULE.add(d));
