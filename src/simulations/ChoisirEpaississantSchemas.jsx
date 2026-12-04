@@ -36,12 +36,13 @@ const Gant = ({ x, y, a = 0 }) => <rect x={x - 6} y={y - 3} width="12" height="6
 function Plaquette({ x, y, a }) {
   return <g transform={`translate(${x} ${y}) rotate(${a})`}>
     <rect x="-22" y="-3.5" width="44" height="7" rx="1.5" fill="#d6d3d1" stroke="#57534e" strokeWidth="1.5"/>
-    {[-8, 8].map(k => <text key={k} x={k} y="-6" fontSize="10" fontWeight="700" fill={C.bleu} textAnchor="middle" fontFamily="inherit">−</text>)}
-    <text x="-27" y="4" fontSize="10" fontWeight="700" fill={C.rouge} textAnchor="middle" fontFamily="inherit">+</text><text x="27" y="4" fontSize="10" fontWeight="700" fill={C.rouge} textAnchor="middle" fontFamily="inherit">+</text>
   </g>;
 }
 // château de cartes : rangées de « tentes » (deux plaquettes inclinées, bord contre bord) coiffées de plaquettes horizontales posées sur les sommets
 const tente = (x, ysom) => [[x - 9.3, ysom + 20, 65], [x + 9.3, ysom + 20, -65]];
+// points de contact entre plaquettes (sommets des tentes, appuis des plaquettes horizontales) : liaisons hydrogène
+const LIENS = [...[64, 108, 152, 196, 240].map(x => [x, 92]), ...[108, 152, 196].map(x => [x, 44])];
+const Liens = ({ dx = 0, dy = 0 }) => LIENS.map(([x, y], i) => <g key={i}>{[-4, 0, 4].map(k => <circle key={k} cx={x + dx + k} cy={y + dy - 1} r="1.6" fill={C.orange}/>)}</g>);
 const CHATEAU = [...[64, 108, 152, 196, 240].flatMap(x => tente(x, 92)), ...[86, 130, 174, 218].map(x => [x, 88, 0]),
   ...[108, 152, 196].flatMap(x => tente(x, 44)), ...[130, 174].map(x => [x, 40, 0])];
 const ALIGNE = [[60, 50], [130, 50], [200, 50], [95, 82], [165, 82], [235, 82], [60, 114], [130, 114], [200, 114], [95, 146], [165, 146], [235, 146]];
@@ -57,11 +58,12 @@ const chaine = (x0, y0, x1, y1, amp, n = 6) => {
 };
 export function SvgMecanisme({ id, cisaille = false, pH = 9, h = 170 }) {
   const fleche = cisaille && <g><line x1="40" y1="12" x2="260" y2="12" stroke={C.rouge} strokeWidth="2.5"/><polygon points="268,12 258,7 258,17" fill={C.rouge}/>{T(150, 28, 'cisaillement', { size: 12, gras: true, fill: C.rouge })}</g>;
-  const cadre = <rect x="6" y="4" width="288" height={h - 28} rx="12" fill={C.eau} stroke="#7dd3fc"/>;
+  const solvant = id === 'argile' || id === 'laque';
+  const cadre = <rect x="6" y="4" width="288" height={h - 28} rx="12" fill={solvant ? '#fef9c3' : C.eau} stroke={solvant ? '#facc15' : '#7dd3fc'}/>;
   let contenu = null, legende = '';
   if (id === 'argile') {
-    contenu = (cisaille ? ALIGNE.map(([x, y], i) => <Plaquette key={i} x={x} y={y + 6} a={0}/>) : CHATEAU.map(([x, y, a], i) => <Plaquette key={i} x={x - 2} y={y + 6} a={a}/>));
-    legende = cisaille ? 'plaquettes alignées : le réseau est défait' : 'château de cartes : bord (+) contre face (−)';
+    contenu = (cisaille ? ALIGNE.map(([x, y], i) => <Plaquette key={i} x={x} y={y + 6} a={0}/>) : <>{CHATEAU.map(([x, y, a], i) => <Plaquette key={i} x={x - 2} y={y + 6} a={a}/>)}<Liens dx={-2} dy={6}/></>);
+    legende = cisaille ? 'liaisons rompues : plaquettes alignées' : 'liaisons hydrogène (points) : château de cartes';
   } else if (id === 'hec') {
     const L = cisaille ? [[30, 44, 270, 44], [30, 70, 270, 70], [30, 96, 270, 96], [30, 122, 270, 122]].map(([a, b, c, d]) => chaine(a, b, c, d, 4, 10))
       : [chaine(30, 40, 270, 130, 14, 8), chaine(30, 130, 270, 40, 14, 8), chaine(40, 86, 260, 92, 16, 8), chaine(150, 20, 160, 136, 14, 6)];
@@ -75,6 +77,17 @@ export function SvgMecanisme({ id, cisaille = false, pH = 9, h = 170 }) {
         {T(x - 26, y - 14, 'COO⁻', { size: 10.5, fill: C.bleu, gras: true })}{T(x + 22, y + 22, 'COO⁻', { size: 10.5, fill: C.bleu, gras: true })}</g>
       : <g key={i}><circle cx={x} cy={y} r="11" fill="none" stroke={C.violet} strokeWidth="3"/>{T(x, y - 15, 'COOH', { size: 10, fill: C.gris })}</g>);
     legende = gonfle ? (cisaille ? 'chaînes gonflées, étirées' : 'pH > 7 : COO⁻ qui se repoussent, chaînes gonflées') : 'pH < 7 : chaînes repliées (COOH), peu d’effet';
+  } else if (id === 'hase') {
+    const gonfle = pH >= M.PKA_ASE, P = [[60, 50], [240, 50], [150, 118]];
+    const ponts = !gonfle ? [] : cisaille ? [[0, 2]] : [[0, 1], [0, 2], [1, 2]];
+    contenu = <>
+      {ponts.map(([a, b], i) => { const [x0, y0] = P[a], [x1, y1] = P[b], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+        const xa = x0 + ux * 17, ya = y0 + uy * 17, xb = x1 - ux * 17, yb = y1 - uy * 17, ang = Math.atan2(dy, dx) * 180 / Math.PI, xm = (xa + xb) / 2, ym = (ya + yb) / 2;
+        return <g key={i}><path d={chaine(xa, ya, xb, yb, cisaille ? 3 : 9, 6)} fill="none" stroke="#be185d" strokeWidth="2.6"/><Gant x={xa} y={ya} a={ang}/><Gant x={xb} y={yb} a={ang}/>{!cisaille && T(xm - uy * 18, ym + ux * 18 + 4, 'COO⁻', { size: 10.5, fill: C.bleu, gras: true })}</g>; })}
+      {!gonfle && [[150, 46], [100, 100], [205, 104]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="11" fill="none" stroke="#be185d" strokeWidth="2.6"/><Gant x={x + 12} y={y - 6} a={-30}/>{T(x, y - 16, 'COOH', { size: 10, fill: C.gris })}</g>)}
+      {P.map(([x, y], i) => <Latex key={i} x={x} y={y}/>)}
+    </>;
+    legende = !gonfle ? 'pH < 7 : chaînes repliées, pas de réseau' : cisaille ? 'ponts étirés, en partie défaits' : 'chaînes gonflées, accrochées au latex';
   } else if (id === 'heur') {
     const P = [[70, 56], [220, 56], [145, 118], [55, 124], [250, 120]];
     const ponts = cisaille ? [[0, 2], [1, 4]] : [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [1, 4], [0, 3]];
@@ -91,7 +104,8 @@ export function SvgMecanisme({ id, cisaille = false, pH = 9, h = 170 }) {
     contenu = [[70, 56], [220, 56], [145, 118], [55, 124], [250, 120]].map(([x, y], i) => <Latex key={i} x={x} y={y}/>);
     legende = 'peinture de base : grains de latex dans l’eau';
   }
-  return base(300, h, `mécanisme d’action ${id === 'argile' ? 'de l’argile' : id === 'hec' ? 'de la HEC' : id === 'ase' ? 'de l’ASE' : id === 'heur' ? 'du HEUR' : 'de la peinture de base'}${cisaille ? ' sous cisaillement' : ' au repos'} : ${legende}`, <>
+  const nomM = { argile: 'de l’argile modifiée, dans un solvant organique', hec: 'de la HEC', ase: 'de l’ASE', hase: 'du HASE', heur: 'du HEUR' }[id] ?? 'de la peinture de base';
+  return base(300, h, `mécanisme d’action ${nomM}${cisaille ? ' sous cisaillement' : ' au repos'} : ${legende}`, <>
     {cadre}{fleche}<g transform={cisaille ? 'translate(0 8)' : undefined}>{contenu}</g>
     {T(150, h - 8, legende, { size: 12.5, gras: true, fill: C.txt })}
   </>, 360);
@@ -108,12 +122,14 @@ export function FEchelle() {
   </>);
 }
 export function FArgile() {
-  return carte(168, 'argile, épaississant inorganique : au repos les plaquettes forment un château de cartes, bord positif contre face négative, qui piège l’eau ; sous cisaillement elles s’alignent et le réseau se défait', <>
-    <g transform="translate(-24 6) scale(0.6)">{CHATEAU.map(([x, y, a], i) => <Plaquette key={i} x={x} y={y + 40} a={a}/>)}</g>
+  return carte(172, 'argile modifiée, épaississant minéral de la phase solvant : au repos, ses plaquettes se lient par des liaisons hydrogène en château de cartes qui piège le solvant ; sous cisaillement les liaisons rompent et les plaquettes s’alignent, puis le réseau se reforme au repos', <>
+    <rect x="2" y="2" width="296" height="128" rx="10" fill="#fef9c3"/>
+    <g transform="translate(-24 6) scale(0.6)">{CHATEAU.map(([x, y, a], i) => <Plaquette key={i} x={x} y={y + 40} a={a}/>)}<Liens dy={40}/></g>
     <line x1="146" y1="78" x2="166" y2="78" stroke={C.trait} strokeWidth="2.5"/><polygon points="174,78 164,73 164,83" fill={C.trait}/>
     <g transform="translate(150 6) scale(0.58)">{ALIGNE.map(([x, y], i) => <Plaquette key={i} x={x} y={y + 40} a={0}/>)}</g>
-    {T(76, 140, 'repos : réseau', { size: 12.5, gras: true })}{T(226, 140, 'cisaillé : alignées', { size: 12.5, gras: true })}
-    {T(150, 160, 'forte viscosité au repos, seuil, thixotropie', { size: 12, fill: C.orange, gras: true })}
+    {T(150, 22, 'en phase solvant', { size: 12, gras: true, fill: C.gris })}
+    {T(76, 146, 'repos : réseau', { size: 12.5, gras: true })}{T(226, 146, 'cisaillé : alignées', { size: 12.5, gras: true })}
+    {T(150, 166, 'seuil au repos, rhéofluidifiant, thixotrope', { size: 12, fill: C.orange, gras: true })}
   </>);
 }
 export function FNonAssoc() {
@@ -128,7 +144,7 @@ export function FNonAssoc() {
   </>);
 }
 export function FAssoc() {
-  return carte(172, 'épaississant associatif, le HEUR : ses bouts hydrophobes s’accrochent aux grains de latex, liaison associative, et se réunissent entre eux en micelles, liaison auto-associante ; le réseau tient à haut gradient', <>
+  return carte(186, 'épaississants associatifs : les bouts hydrophobes du HEUR et du HASE s’accrochent aux grains de latex, liaison associative, et se réunissent entre eux en micelles, liaison auto-associante ; le HASE est en plus une chaîne acrylique qui ne gonfle qu’après neutralisation', <>
     <rect x="4" y="4" width="292" height="118" rx="10" fill={C.eau}/>
     {[[0, 1], [0, 2], [1, 2]].map(([a, b], i) => { const P = [[60, 40], [190, 40], [125, 96]], [x0, y0] = P[a], [x1, y1] = P[b], dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, ang = Math.atan2(dy, dx) * 180 / Math.PI;
       return <g key={i}><path d={chaine(x0 + ux * 17, y0 + uy * 17, x1 - ux * 17, y1 - uy * 17, 3, 6)} fill="none" stroke={C.bleu} strokeWidth="2.4"/><Gant x={x0 + ux * 17} y={y0 + uy * 17} a={ang}/><Gant x={x1 - ux * 17} y={y1 - uy * 17} a={ang}/></g>; })}
@@ -136,14 +152,16 @@ export function FAssoc() {
     <path d={chaine(212, 92, 246, 64, 3, 4)} fill="none" stroke={C.bleu} strokeWidth="2.4"/><path d={chaine(286, 96, 254, 66, 3, 4)} fill="none" stroke={C.bleu} strokeWidth="2.4"/>
     <Gant x={248} y={64} a={-40}/><Gant x={254} y={62} a={40}/>
     {T(250, 44, 'micelle', { size: 11.5, fill: C.gris })}
-    {T(124, 140, 'gant + latex : associative', { size: 12.5, gras: true, fill: C.orange })}
-    {T(150, 160, 'gant + gant (micelle) : auto-associante', { size: 12.5, gras: true, fill: C.bleu })}
+    {T(150, 140, 'gant + latex : associative', { size: 12.5, gras: true, fill: C.orange })}
+    {T(150, 158, 'gant + gant (micelle) : auto-associante', { size: 12.5, gras: true, fill: C.bleu })}
+    {T(150, 177, 'HEUR : quasi newtonien ; HASE : gonfle si pH > 7', { size: 12, gras: true, fill: '#be185d' })}
   </>);
 }
 export function FChoix() {
-  const L = [['tenue en pot, anti-coulure', 'bas gradient', 'argile, ASE'], ['consistance en pot', 'moyen (KU)', 'HEC, ASE'], ['garnissant, tendu', 'haut (ICI)', 'HEUR']];
-  return carte(160, 'choisir l’épaississant selon le comportement attendu : tenue en pot et anti-coulure à bas gradient, argile ou ASE ; consistance en pot au Stormer, HEC ou ASE ; garnissant et tendu à haut gradient, HEUR ; on combine souvent deux épaississants', <>
+  const L = [['tenue en pot, anti-coulure', 'bas gradient', 'ASE, HASE'], ['consistance en pot', 'moyen (KU)', 'HEC, HASE'], ['garnissant, tendu', 'haut (ICI)', 'HEUR']];
+  return carte(166, 'choisir l’épaississant selon le comportement attendu, en phase aqueuse : tenue en pot et anti-coulure à bas gradient, ASE ou HASE ; consistance en pot au Stormer, HEC ou HASE ; garnissant et tendu à haut gradient, HEUR ; on combine souvent deux épaississants ; en phase solvant, argile modifiée', <>
     {L.map(([a, b, c], i) => <g key={a}><rect x="4" y={4 + i * 40} width="292" height="36" rx="8" fill="white" stroke={C.gris}/>{T(12, 20 + i * 40, a, { size: 12.5, gras: true, anchor: 'start' })}{T(12, 35 + i * 40, b, { size: 11.5, fill: C.gris, anchor: 'start' })}{T(290, 28 + i * 40, c, { size: 13, gras: true, fill: C.violet, anchor: 'end' })}</g>)}
-    {T(150, 148, 'souvent : un bas gradient + un haut gradient', { size: 12.5, gras: true, fill: C.orange })}
+    {T(150, 140, 'souvent : un bas gradient + un haut gradient', { size: 12.5, gras: true, fill: C.orange })}
+    {T(150, 157, 'phase solvant : argile modifiée', { size: 12.5, gras: true, fill: '#b45309' })}
   </>);
 }
