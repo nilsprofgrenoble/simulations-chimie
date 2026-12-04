@@ -28,7 +28,7 @@ for (const p of D.PIGMENTS) {
   const der = c[c.length - 1].eta;
   ok(der > fp.eta * 1.1 && der < fp.eta * 2.5, `${p.id} remontée modérée en surdosage (${fp.eta} → ${der})`);
   // pente raide sous le FP, plate au-dessus (asymétrie)
-  const sous = c.find(q => Math.abs(q.x - (fp.x - 0.2)) < 1e-9).eta, sur = c.find(q => Math.abs(q.x - (fp.x + 0.2)) < 1e-9).eta;
+  const sous = c.find(q => Math.abs(q.x - (fp.x - 0.2)) < 1e-9).eta ?? Infinity, sur = c.find(q => Math.abs(q.x - (fp.x + 0.2)) < 1e-9).eta;
   ok(sous > 1.5 * sur, `${p.id} asymétrie : ${sous} sous le FP contre ${sur} au-dessus`);
   // extrait sec : le dispersant permet de concentrer davantage
   ok(D.extraitSecMax(p, fp.x) > D.extraitSecMax(p, 0) + 0.12, `${p.id} extrait sec gagné`);
@@ -38,7 +38,7 @@ for (const p of D.PIGMENTS) {
 const CA = D.courbe(D.pigment('caco3')), TI = D.courbe(D.pigment('tio2'));
 const fca = D.flowPointSerie(CA), fti = D.flowPointSerie(TI);
 ok(Math.abs(fca.x - 0.65) < 1e-9 && fca.eta === 142, `FP CaCO₃ 0,65 % (${fca.x}, ${fca.eta})`);
-ok(Math.abs(fti.x - 0.45) < 1e-9, `FP TiO₂ 0,45 % (${fti.x})`);
+ok(Math.abs(fti.x - 0.30) < 1e-9 && TI.filter(q => q.eta === fti.eta).length === 1, `FP TiO₂ 0,30 % unique (${fti.x})`);
 ok(Math.abs(fca.x - fti.x) > 0.12, 'FP distincts (piège de l’étape TiO₂)');
 ok(CA.find(q => q.eta !== null).x === 0.35, 'première mesure du CaCO₃ à 0,35 %');
 const ca = D.pigment('caco3');

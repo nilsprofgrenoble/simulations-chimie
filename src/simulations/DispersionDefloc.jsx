@@ -290,7 +290,7 @@ export function ParcoursDefloc({ guide, setGuide, fin }) {
       tache: { type: 'action', ok: sTi.n >= Math.round(1 / D.PAS), consigne: 'Mesurer la viscosité du coulis de TiO₂ jusqu’à 1,00 % de dispersant sec' } },
     { titre: 'Le flow point du TiO₂',
       texte: <>Les deux courbes ont la même allure, mais pas au même endroit. Le flow point du carbonate de calcium était à {fr(FP_CA.x, 2)} %. Lisez celui du TiO₂ dans le tableau.</>,
-      tache: { type: 'num', q: 'Flow point du coulis de TiO₂', unite: '% de dispersant sec', vrai: FP_TI.x, tol: 0.12, cs: 2, affiche: v => fr(v, 2),
+      tache: { type: 'num', q: 'Flow point du coulis de TiO₂', unite: '% de dispersant sec', vrai: FP_TI.x, tol: 0.17, cs: 2, affiche: v => fr(v, 2),
         calcul: () => [`Plus petite viscosité de la colonne TiO₂ : ${lecture(FP_TI.eta)}, pour ${fr(FP_TI.x, 2)} % de dispersant sec.`, 'Une réponse à 0,05 % près est acceptée (fond de courbe presque plat).'],
         pieges: [[FP_CA.x, 'C’est le flow point du carbonate de calcium : lisez la colonne du TiO₂.']],
         indice: 'Même méthode qu’avec le carbonate : la plus petite valeur de la colonne TiO₂.',
@@ -355,21 +355,31 @@ export function VoletDefloc() {
   const fp = D.flowPointSerie(serie);
   const v = D.viscosite(p, w, x);
   const changerPig = id => { setPid(id); setW(D.pigment(id).es); };
-  return <div>
-    <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5, marginBottom: 6 }}>Choisissez un pigment et l’extrait sec du coulis : la courbe de défloculation se trace pour toutes les doses ; le curseur de dose montre l’état des grains dans la loupe.</div>
-    <label htmlFor="dd-p" style={libelle}>Pigment ou charge du coulis</label>
-    <select id="dd-p" value={pid} onChange={ev => changerPig(ev.target.value)} style={selectStyle}>{D.PIGMENTS.map(q => <option key={q.id} value={q.id}>{q.nom}</option>)}</select>
-    <label htmlFor="dd-xw" style={{ ...libelle, marginTop: 8 }}>Extrait sec : {fr(w * 100, 1)} %</label>
-    <input id="dd-xw" type="range" min="0.45" max="0.8" step="0.005" value={w} onChange={ev => setW(parseFloat(ev.target.value))} aria-label="Extrait sec" style={{ width: '100%', accentColor: '#7c3aed' }}/>
-    <label htmlFor="dd-xx" style={{ ...libelle, marginTop: 4 }}>Dispersant sec : {pct(x)} de la masse de pigment</label>
-    <input id="dd-xx" type="range" min="0" max={D.DOSE_MAX} step={D.PAS} value={x} onChange={ev => setX(parseFloat(ev.target.value))} aria-label="Dispersant sec" style={{ width: '100%', accentColor: '#7c3aed' }}/>
-    <div className="dd-ex">
-      <SvgBancDefloc p={p} x={x} w={w}/>
-      <SvgCourbeDefloc series={[{ id: p.id, nom: p.court, couleur: p.couleur, pts: serie }]} xCourant={x} fp={fp}/>
+  return <div className="di-ex">
+    <div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Courbe de défloculation (Brookfield, 10 tr/min)</div>
+      <div className="di-duo">
+        <SvgCourbeDefloc series={[{ id: p.id, nom: p.court, couleur: p.couleur, pts: serie }]} xCourant={x} fp={fp}/>
+        <SvgBancDefloc p={p} x={x} w={w}/>
+      </div>
     </div>
-    <LigneMesure nom="Viscosité à cette dose" valeur={D.mesurable(v) ? `${milliers(D.arrondiLecture(v))} mPa·s` : 'hors échelle'} couleur={p.couleur}/>
-    <LigneMesure nom="Flow point (minimum de la courbe)" valeur={fp ? `${pct(fp.x)} (${milliers(fp.eta)} mPa·s)` : 'aucun point mesurable : coulis trop concentré'} couleur={C.orange}/>
-    <LigneMesure nom={`Extrait sec maximal sous ${milliers(D.ETA_POMPE)} mPa·s à cette dose`} valeur={`${fr(D.extraitSecMax(p, x) * 100, 1)} %`}/>
+    <div className="di-reg"><div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
+      <label htmlFor="dd-p" style={libelle}>Pigment ou charge du coulis</label>
+      <select id="dd-p" value={pid} onChange={ev => changerPig(ev.target.value)} style={selectStyle}>{D.PIGMENTS.map(q => <option key={q.id} value={q.id}>{q.nom}</option>)}</select>
+      <label htmlFor="dd-xw" style={{ ...libelle, marginTop: 10 }}>Extrait sec : {fr(w * 100, 1)} %</label>
+      <input id="dd-xw" type="range" min="0.45" max="0.8" step="0.005" value={w} onChange={ev => setW(parseFloat(ev.target.value))} aria-label="Extrait sec" style={{ width: '100%', accentColor: '#7c3aed' }}/>
+      <div style={{ fontSize: 13, color: KIT.txt2 }}>Plus le coulis est concentré, plus la courbe monte.</div>
+      <label htmlFor="dd-xx" style={{ ...libelle, marginTop: 10 }}>Dispersant sec : {pct(x)} de la masse de pigment</label>
+      <input id="dd-xx" type="range" min="0" max={D.DOSE_MAX} step={D.PAS} value={x} onChange={ev => setX(parseFloat(ev.target.value))} aria-label="Dispersant sec" style={{ width: '100%', accentColor: '#7c3aed' }}/>
+      <div style={{ fontSize: 13, color: KIT.txt2 }}>La ligne grise de la courbe et la loupe suivent cette dose.</div>
+    </div></div>
+    <div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mesures</div>
+      <LigneMesure nom="Viscosité à cette dose" valeur={D.mesurable(v) ? `${milliers(D.arrondiLecture(v))} mPa·s` : 'hors échelle'} couleur={p.couleur}/>
+      <LigneMesure nom="Flow point (minimum de la courbe)" valeur={fp ? `${pct(fp.x)} (${milliers(fp.eta)} mPa·s)` : 'aucun point mesurable : coulis trop concentré'} couleur={C.orange}/>
+      <LigneMesure nom={`Extrait sec maximal sous ${milliers(D.ETA_POMPE)} mPa·s à cette dose`} valeur={`${fr(D.extraitSecMax(p, x) * 100, 1)} %`}/>
+    </div>
   </div>;
 }
 

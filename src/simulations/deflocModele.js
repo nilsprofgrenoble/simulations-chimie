@@ -16,7 +16,7 @@
 
 export const PIGMENTS = [
   { id: 'caco3', nom: 'carbonate de calcium (charge)', court: 'CaCO₃', rho: 2.7, G: 0.50, p0: 0.32, pd: 0.54, es: 0.70, couleur: '#1d4ed8' },
-  { id: 'tio2', nom: 'dioxyde de titane (pigment blanc)', court: 'TiO₂', rho: 4.0, G: 0.30, p0: 0.30, pd: 0.50, es: 0.75, couleur: '#b45309' },
+  { id: 'tio2', nom: 'dioxyde de titane (pigment blanc)', court: 'TiO₂', rho: 4.0, G: 0.17, p0: 0.30, pd: 0.50, es: 0.75, couleur: '#b45309' },
   { id: 'kaolin', nom: 'kaolin (charge lamellaire)', court: 'kaolin', rho: 2.6, G: 0.80, p0: 0.26, pd: 0.46, es: 0.62, couleur: '#15803d' },
 ];
 export const pigment = id => PIGMENTS.find(p => p.id === id);

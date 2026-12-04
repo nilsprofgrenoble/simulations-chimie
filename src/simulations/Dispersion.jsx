@@ -42,7 +42,8 @@ export function SimulationDispersion() {
   const [parcBrut, setParc] = useEtatPersistant('dispersion-parcours-choix', 1);
   const parc = parcBrut === 2 ? 2 : 1;
   const [vie, setVie] = useState({ m: 0, E: 0, x: 0, g: 0, dose: 0 });                                  // scène du parcours (mouillage : noir de carbone ; ensuite TiO₂)
-  const [ex, setEx] = useState({ solide: 'tio2', m: 0.3, E: 0.5, x: 0, g: 0, dose: 0.1 });               // exploration
+  const [ex, setEx] = useState({ solide: 'tio2', m: 0.3, E: 0.5, x: 0, g: 0, dose: 0.1 });
+  const [volEx, setVolEx] = useState('disperser');               // exploration
   const [ouv, setOuv] = useState({});
   const [suiviD, noterD] = useCompteurDefi(), [suiviG, noterG] = useCompteurDefi(), [suiviF, noterF] = useCompteurDefi();
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('dosage');
@@ -267,21 +268,21 @@ export function SimulationDispersion() {
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
       <label htmlFor="di-sol" style={libelle}>Poudre à mettre en suspension dans l’eau</label>
       <select id="di-sol" value={ex.solide} onChange={ev => majEx({ solide: ev.target.value })} style={selectStyle}>{M.SOLIDES.map(s => <option key={s.id} value={s.id}>{s.nom}</option>)}</select>
-      <Section titre={`Mouillage et dispersion : mouillant ${fr(ex.m, 2)}, énergie ${fr(ex.E, 2)}`} ouvert={!!ouv.md} onBascule={() => bascule('md')}>
+      <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginTop: 10 }}>Mouiller et disperser</div>
         {curs('di-xm', `Agent mouillant : ${fr(ex.m, 2)}`, ex.m, 0, 1, 0.05, 'm', SO.m0 > 0.5 ? 'Pigment hydrophile : l’eau le mouille déjà presque seule, l’agent mouillant change peu de chose.' : 'Pigment hydrophobe : sans agent mouillant, l’air reste piégé et l’énergie du disperseur est mal transmise.')}
         {curs('di-xe', `Énergie de dispersion : ${fr(ex.E, 2)}`, ex.E, 0, 1, 0.05, 'E', 'Un disperseur casse les agglomérats, pas les particules primaires.')}
-      </Section>
-      <Section titre={`Dispersant : ${fr(ex.x, 2)} % · broyage ${fr(ex.g, 2)}`} ouvert={!!ouv.ds} onBascule={() => bascule('ds')}>
+      <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginTop: 12 }}>Stabiliser et broyer</div>
         {curs('di-xx', `Dispersant actif : ${fr(ex.x, 2)} % de la masse de pigment`, ex.x, 0, 0.5, 0.01, 'x', 'Il empêche les agglomérats de se reformer.')}
         {curs('di-xg', `Broyage : ${fr(ex.g, 2)}`, ex.g, 0, 1, 0.05, 'g', 'Le broyage réduit la taille des particules primaires.')}
-      </Section>
     </div>);
   const scenes = (
     <div style={styleBoite}>
-      {enExplore && <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mouillage et distribution de tailles</div>}
-      <SvgMouillage m={M.mouillageEff(SO, ex.m)}/>
-      <div style={{ height: 8 }}/>
-      <SvgDistribution q={qEx} qRef={qExBrut} nom={`du ${SO.court}`}/>
+      {enExplore && <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>La poudre dans l’eau : mouillage, puis tailles des particules</div>}
+      <div className={enExplore ? 'di-duo' : undefined}>
+        <SvgMouillage m={M.mouillageEff(SO, ex.m)}/>
+        {!enExplore && <div style={{ height: 8 }}/>}
+        <SvgDistribution q={qEx} qRef={qExBrut} nom={`du ${SO.court}`}/>
+      </div>
     </div>);
   const mesuresEx = enExplore && (
     <div style={styleBoite}>
@@ -292,18 +293,17 @@ export function SimulationDispersion() {
       <LigneMesure nom={`Conformité (D50 ≤ ${fr(M.D50_SPEC, 1)} µm, agglomérats ≤ ${fr(M.AGGLO_MAX * 100, 0)} %)`} valeur={conforme ? 'conforme' : 'non conforme'} couleur={conforme ? COL.vert : COL.rouge}/>
       <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4, lineHeight: 1.5 }}>La courbe grise en tirets est la poudre brute (avant dispersion).</div>
     </div>);
-  const sectionDosage = enExplore && (
-    <Section titre="Dosage du dispersant : viscosité de la pâte" ouvert={!!ouv.dos} onBascule={() => bascule('dos')}>
-      <SvgViscosite x={ex.dose} montreOpt/>
-      {curs('di-xd', `Dispersant actif : ${fr(ex.dose, 2)} % de la masse de pigment`, ex.dose, 0, 0.6, 0.01, 'dose', `Viscosité : ${fr(M.viscosite(ex.dose), 1)} Pa·s. Au-delà de l’optimum, l’excès n’apporte plus rien.`)}
-    </Section>);
-  const aEssayer = (
+  const aEssayer = volEx === 'disperser' ? (
     <ul style={liste}>
       <li>Noir de carbone : mettez l’agent mouillant à 0 puis l’énergie au maximum. Les agglomérats disparaissent-ils ? Recommencez avec le TiO₂ et comparez.</li>
       <li>Mettez mouillage et énergie au maximum, sans dispersant : que reste-t-il au-delà de 5 µm ? Puis ajoutez 0,20 % de dispersant.</li>
       <li>Avec tout au maximum, comparez le D50 sans broyage et avec broyage complet.</li>
       <li>Passez à l’oxyde de fer : sa distribution brute est plus étalée. Est-il plus facile ou plus difficile à rendre conforme ?</li>
-      <li>Dans le dosage, repérez l’optimum de viscosité. Que pensez-vous d’un dosage deux fois plus grand ?</li>
+    </ul>) : (
+    <ul style={liste}>
+      <li>Repérez le flow point du carbonate de calcium, puis celui du TiO₂ et du kaolin : est-ce la même dose ?</li>
+      <li>Placez la dose au double du flow point : que devient la viscosité ? Que montre la loupe ?</li>
+      <li>Au flow point, montez l’extrait sec : jusqu’où le coulis reste-t-il sous 1 000 mPa·s ? Et sans dispersant ?</li>
     </ul>);
   const retenirExplore = (
     <ARetenir>
@@ -312,7 +312,7 @@ export function SimulationDispersion() {
         <li>Disperser : l’énergie mécanique casse les agglomérats ; broyer : réduire les particules primaires</li>
         <li>Stabiliser : un dispersant empêche le recollage (électrostatique, stérique ou électro-stérique)</li>
         <li>Contrôle : distribution granulométrique sans agglomérats (D90 bas, pas de second pic)</li>
-        <li>Dosage optimal : au-delà de la saturation, l’excès de dispersant n’apporte plus rien</li>
+        <li>Dosage : le minimum de la courbe de défloculation (flow point) donne la dosologie optimale ; au-delà, l’excès reste libre et n’apporte plus rien</li>
       </ul>
     </ARetenir>);
 
@@ -325,7 +325,7 @@ export function SimulationDispersion() {
       <li><strong>Hors modèle</strong> : l’antimousse et la mousse formée par la forte agitation (selon le produit, l’antimousse s’ajoute dès l’empâtage ou à la dilution : voir la fiche technique ; voir aussi la simulation sur les mousses), la taille des cristallites de TiO₂ (0,2 à 0,3 µm : on décrit ici la poudre mal dispersée), l’effet de la température, du pH et de la salinité (voir la simulation précédente), la rhéologie complète de la pâte (la viscosité n’est donnée qu’en fonction du dosage). La granulométrie laser mesure un diamètre équivalent de sphère.</li>
       <li><strong>Volume, masse et nombre</strong> : un granulomètre laser mesure une distribution en <strong>volume</strong> (diamètre de la sphère de même volume). Elle est égale à la distribution massique si toutes les particules ont la même masse volumique (un seul pigment ici). Elle diffère beaucoup d’une distribution en <strong>nombre</strong> : le volume varie comme d³, donc quelques gros agglomérats pèsent lourd en volume alors qu’ils sont rares en nombre.</li>
       <li><strong>Spécifications</strong> : D50 ≤ 1,1 µm et moins de 12 % de volume au-delà de 5 µm sont des seuils illustratifs pour les défis, pas des normes.</li>
-      <li><strong>Courbe de défloculation (parcours 2)</strong> : le dispersant s’adsorbe sur les grains jusqu’à saturer leur surface (isotherme de Langmuir à forte affinité) ; au-delà, il reste libre dans l’eau. Les amas floculés piègent de l’eau : la fraction volumique maximale d’empilement φ<sub>m</sub> passe d’une valeur faible (grains floculés) à une valeur élevée (grains défloculés) quand la surface se recouvre. La viscosité suit la loi de Quemada : η = η<sub>L</sub> × (1 − <Frac haut="φ" bas={<>φ<sub>m</sub></>}/>)<sup>−2</sup>, où φ est la fraction volumique du solide et η<sub>L</sub> la viscosité de la phase liquide, que le dispersant libre augmente un peu (surdosage). Les doses de flow point (0,65 % pour le carbonate de calcium, 0,45 % pour le TiO₂), les extraits secs, la limite de pompage (1 000 mPa·s) et la limite du viscosimètre (20 000 mPa·s) sont des valeurs indicatives choisies pour l’exemple. La mesure est supposée faite à un seul bas gradient (Brookfield, 10 tr/min) ; la thixotropie et le seuil d’écoulement du coulis sont négligés.</li>
+      <li><strong>Courbe de défloculation (parcours 2)</strong> : le dispersant s’adsorbe sur les grains jusqu’à saturer leur surface (isotherme de Langmuir à forte affinité) ; au-delà, il reste libre dans l’eau. Les amas floculés piègent de l’eau : la fraction volumique maximale d’empilement φ<sub>m</sub> passe d’une valeur faible (grains floculés) à une valeur élevée (grains défloculés) quand la surface se recouvre. La viscosité suit la loi de Quemada : η = η<sub>L</sub> × (1 − <Frac haut="φ" bas={<>φ<sub>m</sub></>}/>)<sup>−2</sup>, où φ est la fraction volumique du solide et η<sub>L</sub> la viscosité de la phase liquide, que le dispersant libre augmente un peu (surdosage). Les doses de flow point (0,65 % pour le carbonate de calcium, 0,30 % pour le TiO₂), les extraits secs, la limite de pompage (1 000 mPa·s) et la limite du viscosimètre (20 000 mPa·s) sont des valeurs indicatives choisies pour l’exemple. La mesure est supposée faite à un seul bas gradient (Brookfield, 10 tr/min) ; la thixotropie et le seuil d’écoulement du coulis sont négligés.</li>
       <li><strong>Vocabulaire</strong> : on suit le manuel de formulation du portail national (Éduscol) : le minimum de la courbe de défloculation s’appelle le flow point et donne la dosologie optimale. Dans l’industrie des peintures, « flow point » désigne aussi le résultat d’une autre méthode (méthode de Daniel : on ajoute à la spatule une solution de dispersant à une poudre jusqu’à ce que la pâte coule) ; elle cherche elle aussi la dose qui demande le moins de liquide.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={!!ouv.hypo} onBascule={() => bascule('hypo')}>{hypotheses}</Section></div>);
@@ -342,10 +342,12 @@ export function SimulationDispersion() {
         .di-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
         .di-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
         .di-col { display: flex; flex-direction: column; gap: 12px; }
+        .di-duo { display: grid; gap: 10px; align-items: center; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 901px) { .di-duo { grid-template-columns: 1fr 1fr; } }
         .di-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
         @media (min-width: 901px) {
           .di-l1.cote .di-carte { order: 2; } .di-l1.cote .di-main { order: 1; }
-          .di-ex { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+          .di-ex { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); grid-template-rows: auto 1fr; }
           .di-ex > * { grid-column: 1; }
           .di-ex > .di-reg { grid-column: 2; grid-row: 1 / span 2; }
         }
@@ -379,13 +381,18 @@ export function SimulationDispersion() {
       </div>}
       {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.kind}`} etat={defi.kind === 'dosage' ? suiviD : defi.kind === 'defloc' ? suiviF : suiviG}/></div>}
       {enExplore && <>
-        <div className="di-ex">
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Explorer :</span>
+          {[['disperser', '1. Disperser une poudre'], ['doser', '2. Doser le dispersant']].map(([k, nom]) => <button key={k} type="button" aria-pressed={volEx === k} onClick={() => setVolEx(k)} style={stylePetitBouton(volEx === k, '#7c3aed')}>{nom}</button>)}
+        </div>
+        <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>{volEx === 'disperser'
+          ? 'Choisissez une poudre, puis réglez mouillage, énergie, dispersant et broyage : la loupe montre le mouillage, la courbe la taille des particules.'
+          : 'Choisissez un pigment et l’extrait sec d’un coulis : la courbe de défloculation se trace pour toutes les doses de dispersant ; son minimum est le flow point.'}</div>
+        {volEx === 'disperser' ? <div className="di-ex">
           {scenes}
           <div className="di-reg">{reglagesExplore}</div>
           {mesuresEx}
-        </div>
-        {sectionDosage}
-        <Section titre="Courbe de défloculation et flow point" ouvert={!!ouv.defloc} onBascule={() => bascule('defloc')}><VoletDefloc/></Section>
+        </div> : <VoletDefloc/>}
         <Section titre="À essayer" ouvert={!!ouv.essayer} onBascule={() => bascule('essayer')}>{aEssayer}</Section>
         <Section titre="À retenir" ouvert={!!ouv.retenir} onBascule={() => bascule('retenir')}>{retenirExplore}</Section>
       </>}
