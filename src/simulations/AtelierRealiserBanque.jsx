@@ -1359,7 +1359,7 @@ function genNiveaux1G() {
     expl: <>λ = <Frac haut={<>h × c</>} bas={<>ΔE</>} /> ≈ {PH.lambdaTexte(lam6, 3)} : {d6.borne}, c’est le domaine <b>{d6.nom}</b>.</> };
   [q1, q2, q3, q4].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > 0.04 * Math.abs(q.vrai)); });
   q5.pieges = q5.pieges.filter(([x]) => x !== nr);
-  return { intro: 'Niveaux d’énergie : écart entre deux niveaux, ΔE = h·ν = frac(h·c|λ), joules et électronvolts, niveau atteint, nombre de raies d’émission, domaine d’un photon (atome isolé, diagrammes simplifiés).', questions: [q1, q2, q3, q4, q5, q6],
+  return { intro: 'Dans un spectroscope, la lumière d’une lampe à gaz se décompose en raies, chacune correspondant à une transition d’un atome isolé entre deux niveaux d’énergie. Pour interpréter le spectre, on calcule l’écart d’énergie ΔE = h·ν = frac(h·c|λ), en joules et en électronvolts, la longueur d’onde et le domaine du photon, le niveau atteint et le nombre de raies possibles (diagrammes simplifiés).', figure: <Visuel schema={{ type: 'niveaux' }} />, questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['Un atome isolé n’a que des énergies bien précises (niveaux) ; la valeur du zéro est un choix, seuls les écarts comptent.', 'Photon absorbé ou émis : ΔE = ∣E_f − E_i∣ = h·ν = frac(h·c|λ), avec ΔE en joules (1 eV = 1,60 × 10⁻¹⁹ J) et λ en mètres, puis en nm.', 'Absorption : E_f = E_i + ΔE. Émission : E_f = E_i − ΔE.', 'Avec n niveaux, toutes les transitions entre niveaux donnent n(n − 1)/2 raies d’émission ; l’absorption d’un gaz froid ne part que du fondamental.'] };
 }
 

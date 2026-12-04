@@ -49,7 +49,7 @@ export default {
     { id: 'niveaux', nom: 'Niveaux d’énergie et transitions', capacite: 'Exploiter un diagramme de niveaux d’énergie avec ΔE = h·ν et λ = c / ν : énergie et longueur d’onde du photon absorbé ou émis.',
       refs: ['34:niv1g-sapp-transition', '37:prevoir:niv1g-ana-ecart-lambda', '37:prevoir:niv1g-ana-niveaux-negatifs', '77:plausible:niv1g-val-superieur', '77:plausible:niv1g-val-unite-lambda', '77:plausible:niv1g-val-hydrogene-uv'] },
     { id: 'spectres', nom: 'Spectres de raies d’émission et d’absorption', capacite: 'Interpréter le spectre d’une source spectrale (raies d’émission, raies d’absorption) à partir du diagramme de niveaux d’énergie des entités qui la constituent.',
-      refs: ['37:prevoir:niv1g-ana-emission-absorption', '37:prevoir:niv1g-ana-raies-noires', '37:prevoir:niv1g-ana-cascade', '37:prevoir:niv1g-ana-intensite', '37:prevoir:niv1g-ana-lampe-raies', '77:plausible:niv1g-val-raies-absorption', '77:plausible:niv1g-val-sodium-raie'] },
+      refs: ['37:prevoir:niv1g-ana-emission-absorption', '37:prevoir:niv1g-ana-raies-noires', '37:prevoir:niv1g-ana-cascade', '37:prevoir:niv1g-ana-intensite', '77:plausible:niv1g-val-sodium-raie'] },
   ],
   '1g-mesure': [
     { id: 'variabilite', nom: 'La variabilité d’une mesure', capacite: 'Exploiter une série de mesures indépendantes (histogramme, moyenne, écart-type) ; discuter l’influence de l’instrument et du protocole sur la dispersion.',

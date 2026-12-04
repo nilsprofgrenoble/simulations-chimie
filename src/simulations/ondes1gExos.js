@@ -112,14 +112,6 @@ export const ONDES1G_ANA = [
       F('quand l’objet se rapproche de la lentille, l’image se rapproche aussi', 'Rapprocher l’objet ne rapproche pas l’image : au-delà du foyer, l’image s’éloigne quand l’objet se rapproche.'),
     ] } },
   // Modèles de la lumière : domaines spectraux et spectres de raies
-  { id: 'niv1g-ana-lampe-raies', domaine: D_NIV, titre: 'Une lampe à incandescence et une lampe au sodium',
-    enonce: 'À travers un réseau, on observe le spectre de deux lampes : une lampe à incandescence, qui donne un spectre continu (toutes les couleurs, sans interruption), et une lampe à vapeur de sodium (gaz de sodium sous faible pression), qui ne donne que quelques raies colorées.',
-    q: 'Comment expliquer que le gaz de sodium n’émette que des longueurs d’onde bien précises ?', options: [
-      V('l’énergie d’un atome est quantifiée : seuls certains ΔE existent', 'Les atomes isolés du gaz n’ont que certains niveaux d’énergie : un photon émis a l’énergie d’un écart ΔE entre deux niveaux, donc une longueur d’onde λ = frac(h·c|ΔE) bien précise.'),
-      F('le gaz est moins chaud que le filament de la lampe à incandescence', 'La température joue sur la brillance des raies, pas sur leur nombre : même très chaud, un gaz d’atomes isolés n’émet que des raies.'),
-      F('le gaz émet toutes les couleurs, mais l’œil n’en perçoit que quelques-unes', 'Le réseau sépare toutes les longueurs d’onde émises : les couleurs absentes du spectre ne sont pas émises par le gaz.'),
-      F('tous les photons émis ont la même énergie, quels que soient les niveaux', 'On observe plusieurs raies : les photons n’ont pas tous la même énergie, mais seulement des énergies égales aux écarts entre niveaux.'),
-    ] },
   // Mesure et incertitudes : histogramme, écriture du résultat
 ];
 
