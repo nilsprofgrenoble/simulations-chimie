@@ -310,7 +310,7 @@ export const EXOS_DE_SIM = {
   89: [/pac-|frigo|thermo-limite|chambrefroide/],
   46: [/champB|boussole|dipole|champ-aimant|champ-terre|deviation|deux-mesures-champ/],
   44: [/moteurPas|vitesse-moteur|frequence-pas|pas-complet|delai-double|charge-pas-perdus|vitesse-limite|angle-pas|rotation-16|ctl-driver|bobine-chaude/],
-  45: [/ctl-hyp-led|ctl-prev|ctrl-pwm|clignotement|delai-double|ctl-bobine-champ/],
+  45: [/ctl-prev|delai-double|ctl-bobine-champ/],
   83: [/ondDiffraction|ond-.*diffraction|ond-diff|ond-fil|ond-cuve/],
   84: [/ondYoung|ondReseau|young|reseau|interferences|ond-spectro/],
   87: [/son-/],

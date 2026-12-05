@@ -39,9 +39,7 @@ export default {
     { id: 'pas-principe', nom: 'Moteur pas à pas : principe et angle d’un pas', capacite: 'Expliquer qualitativement le principe de fonctionnement d’un moteur pas à pas : angle d’un pas, pas perdus.',
       refs: ['37:prevoir:ctl-prev-pas-principe', '77:plausible:ctl-angle-pas-inverse', '34:moteurPas.0', '34:moteurSimple', '77:compat:rotation-16-pas', '37:prevoir:charge-pas-perdus'] },
     { id: 'pas-vitesse', nom: 'Moteur pas à pas : fréquence des pas et vitesse', capacite: 'Contrôler une position et une vitesse avec un moteur pas à pas : relier la fréquence des pas, l’angle d’un pas et la vitesse de rotation.',
-      refs: ['34:moteurPas.1', '34:moteurPas.3', '37:probleme:vitesse-moteur', '37:relation:frequence-pas', '37:hypothese:pas-complet', '37:prevoir:delai-double', '77:plausible:vitesse-moteur-pas', '77:plausible:vitesse-limite'] },
-    { id: 'micro', nom: 'Commander des sorties avec un microcontrôleur', capacite: 'Piloter un signal de commande (LED, résistance chauffante, moteur) avec un microcontrôleur : temps, rapport cyclique, courant de sortie.',
-      refs: ['37:hypothese:ctl-hyp-led-resistance', '37:prevoir:ctl-prev-pwm-puissance', '77:plausible:ctrl-pwm-tension-moyenne-ok', '77:plausible:ctl-clignotement-frequence', '77:plausible:ctl-driver-courant-ok', '77:compat:ctl-resistance-bobine-chaude'] },
+      refs: ['34:moteurPas.1', '34:moteurPas.3', '37:probleme:vitesse-moteur', '37:relation:frequence-pas', '37:hypothese:pas-complet', '37:prevoir:delai-double', '77:plausible:vitesse-moteur-pas', '77:plausible:vitesse-limite', '77:plausible:ctl-driver-courant-ok', '77:compat:ctl-resistance-bobine-chaude'] },
   ],
   'tstl-thermique': [
     { id: 'modes', nom: 'Conduction, convection, rayonnement', capacite: 'Décrire qualitativement les trois modes de transfert thermique ; classer des matériaux selon leur conductivité thermique.',
