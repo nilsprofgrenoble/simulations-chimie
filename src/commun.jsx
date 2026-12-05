@@ -1,7 +1,7 @@
 import { Children, Fragment, cloneElement, isValidElement, useId, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Pic, AvecPicto } from "./Pictos";
-import { chapitresDeSim, ouvrirExercicesDeSim, ouvrirFiches } from "./chapitres";
+import { chapitresDeSim, ouvrirExercicesDeSim, ouvrirFiches, chapitreDeRetour, retourAuChapitre, titreChapitre } from "./chapitres";
 import { OngletFiche } from "./FicheOnglet";
 import { noterFiche, EN_RECOLTE, EN_CONSULT, envoyerRecolte, estTermine, marquerTermine, noterProgres, capturerFigure, noterFigure, aFigure } from "./fiches";
 import { nomsSim, useSuivi, declarerDefis } from "./suivi";
@@ -890,10 +890,15 @@ export function OngletExercices({ simId: id }) {
   if (!simId) return null;
   const fiche = <OngletFiche simId={simId} styleBouton={styleBouton(false, '#0f766e')}/>;
   if (!chapitresDeSim(simId).length) return fiche;
+  const retour = chapitreDeRetour(simId);
+  const titreRetour = `Retour au menu du chapitre : ${(titreChapitre(retour.id) || '').split(' · ').pop()}`;
   return (<>
     <button onClick={() => { ouvrirExercicesDeSim(simId); }}
       title="Les exercices d'entraînement de ce thème" style={styleBouton(false, '#be185d')}><Pic n="dumbbell"/>Exercices</button>
     {fiche}
+    <button onClick={() => retourAuChapitre(simId)} data-retour-chapitre title={titreRetour} aria-label={titreRetour}
+      style={{ padding: '6px 8px', border: 'none', background: 'transparent', cursor: 'pointer', color: KIT.txt2, opacity: 0.6, borderRadius: 10, lineHeight: 1, alignSelf: 'center' }}
+      onMouseEnter={e => { e.currentTarget.style.opacity = 1; }} onMouseLeave={e => { e.currentTarget.style.opacity = 0.6; }}><Pic n="book" t={20}/></button>
   </>);
 }
 
