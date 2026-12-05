@@ -3878,5 +3878,9 @@
  "77:plausible:rheo-val-garnissant-brookfield": "VAL956",
  "37:probleme:mec-freinage-probleme": "ANA1654",
  "37:probleme:ch-module-mars-probleme": "ANA1655",
- "36:appliquer": "REA340"
+ "36:appliquer": "REA340",
+ "34:boussoleOdg.0": "SAPP930",
+ "34:boussoleOdg.1": "SAPP931",
+ "34:boussole45.0": "SAPP932",
+ "34:boussole45.1": "SAPP933"
 }

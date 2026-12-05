@@ -1,0 +1,29 @@
+// Exercices S'APP simples « boussoleOdg » et « boussole45 » : données utiles présentes, raison pour chaque donnée inutile, toutes citées dans l'énoncé,
+// réponse finie et cohérente avec les données AFFICHÉES, bonne option jamais seule la plus longue.
+// Usage : node src/simulations/boussolesSimples.test.mjs
+import { createServer } from 'vite';
+import { fileURLToPath } from 'node:url';
+const racine = fileURLToPath(new URL('../..', import.meta.url));
+const srv = await createServer({ root: racine, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
+let n = 0; const ok = (c, m) => { n++; if (!c) { console.error('ÉCHEC :', m); srv.close().then(() => process.exit(1)); throw new Error(m); } };
+try {
+  const D = await srv.ssrLoadModule('/src/simulations/AtelierDonneesBanque.js');
+  for (const [id, nq] of [['boussoleOdg', 2], ['boussole45', 2]]) {
+    const def = D.ENONCES.find(e => e.id === id);
+    ok(def && def.noms.length === nq, `${id} : ${nq} questions`);
+    for (let t = 0; t < 300; t++) for (let q = 0; q < nq; q++) {
+      const e = D.nouvelEnonce(id, q), b = e.b;
+      for (const u of b.utiles) ok(b.tokens[u], `${id}.${q} : utile « ${u} » absent des données`);
+      for (const k of Object.keys(b.tokens)) { ok(b.dansTexte.has(k), `${id}.${q} : donnée « ${k} » non citée`); ok(b.utiles.includes(k) || b.raisons[k], `${id}.${q} : pas de raison pour « ${k} »`); }
+      ok(Number.isFinite(b.solution.val) && b.solution.val > 0, `${id}.${q} : réponse finie`);
+      ok(new Set([b.cherche.bonne, ...b.cherche.faux]).size === 4, `${id}.${q} : 4 propositions distinctes`);
+      ok(b.cherche.faux.some(f => f.length >= b.cherche.bonne.length), `${id}.${q} : la bonne proposition ne doit pas être la plus longue`);
+      ok(!/÷|_|\^/.test(JSON.stringify(b.texte)), `${id}.${q} : texte brut`);
+      if (id === 'boussoleOdg' && q === 0) ok(Math.abs(b.solution.val - b.tokens.Ba.use.val / b.tokens.BT.use.val) < 1e-9, 'rapport = Ba / BT en µT');
+      if (id === 'boussoleOdg' && q === 1) ok(b.solution.val === b.tokens.Ba.use.val, 'conversion mT → µT');
+      if (id === 'boussole45' && q === 0) ok(b.tokens.Ba.use.val === b.tokens.BT.use.val && Math.abs(Math.atan(b.tokens.Ba.use.val / b.tokens.BT.use.val) * 180 / Math.PI - b.solution.val) < 1e-9, 'deux champs égaux : 45°');
+      if (id === 'boussole45' && q === 1) ok(b.solution.val === b.tokens.BT.use.val, 'Ba = BT pour 45°');
+    }
+  }
+  console.log(`OK : ${n} vérifications`);
+} finally { await srv.close(); }
