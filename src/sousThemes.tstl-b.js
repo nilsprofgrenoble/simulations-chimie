@@ -35,7 +35,7 @@ export default {
     { id: 'champ', nom: 'Sources et ordres de grandeur du champ magnétique', capacite: 'Citer les sources de champ magnétique et quelques ordres de grandeur de sa valeur.',
       refs: ['37:prevoir:ctl-prev-sources-champ', '77:plausible:champ-terre-mT', '77:compat:champ-terre-boussole', '77:plausible:ctl-bobine-champ-ok', '77:compat:deux-mesures-champ'] },
     { id: 'boussole', nom: 'Boussole, aimant et champ terrestre', capacite: 'Utiliser les sources et les ordres de grandeur du champ magnétique pour prévoir la déviation d’une boussole près d’un aimant (modèle fourni).',
-      refs: ['34:champB', '37:probleme:boussole-aimant', '37:relation:champ-aimant-distance', '37:hypothese:dipole', '77:plausible:deviation-45'] },
+      refs: ['34:champB', '34:boussoleOdg', '34:boussole45', '37:probleme:boussole-aimant', '37:relation:champ-aimant-distance', '37:hypothese:dipole', '77:plausible:deviation-45'] },
     { id: 'pas-principe', nom: 'Moteur pas à pas : principe et angle d’un pas', capacite: 'Expliquer qualitativement le principe de fonctionnement d’un moteur pas à pas : angle d’un pas, pas perdus.',
       refs: ['37:prevoir:ctl-prev-pas-principe', '77:plausible:ctl-angle-pas-inverse', '34:moteurPas.0', '77:compat:rotation-16-pas', '37:prevoir:charge-pas-perdus'] },
     { id: 'pas-vitesse', nom: 'Moteur pas à pas : fréquence des pas et vitesse', capacite: 'Contrôler une position et une vitesse avec un moteur pas à pas : relier la fréquence des pas, l’angle d’un pas et la vitesse de rotation.',

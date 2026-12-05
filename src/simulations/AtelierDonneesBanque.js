@@ -3188,6 +3188,57 @@ export const ENONCES = [
     },
   },
 
+  // Versions plus simples de « Une boussole près d’un aimant » (TSTL : sources et ordres de grandeur du champ magnétique, direction et valeur d’un champ)
+  {
+    id: 'boussoleOdg', domaine: 'Contrôle des systèmes', titre: 'Aimant ou Terre : lequel a le champ le plus fort ?', noms: ['Combien de fois plus fort ?', 'Champ de l’aimant en µT'],
+    schema: (p, b) => ({ type: 'boussole', r1: b.tokens.r1.aff, Ba: b.tokens.Ba.aff, BT: b.tokens.BT.aff }),
+    gen: () => ({ Ba: tire([2, 5, 10, 20, 50]), BT: 50, r1: tire([5, 10, 20]), m: tire([8, 15, 40, 120]), prix: tire([3, 8, 15]) }),
+    build: (p, q) => {
+      const tokens = {
+        Ba: tok(`${p.Ba} mT`, 'Champ magnétique de l’aimant', p.Ba * 1000, 'µT'),
+        BT: tok(`${p.BT} µT`, 'Champ magnétique de la Terre (ordre de grandeur)', p.BT, 'µT'),
+        r1: tok(`${p.r1} cm`, 'Distance boussole – aimant', p.r1, 'cm'),
+        m: tok(`${p.m} g`, 'Masse de l’aimant', p.m, 'g'),
+        prix: tok(`${p.prix} €`, 'Prix de l’aimant', p.prix, '€'),
+      };
+      const debut = ['Un aimant de ', T('m'), ', acheté ', T('prix'), ', a un champ magnétique de ', T('Ba'), ' à l’endroit où l’on place une boussole, à ', T('r1'), ' de lui. Le champ magnétique de la Terre vaut environ ', T('BT'), '. '];
+      const raisons = { m: 'La masse de l’aimant ne donne pas la valeur de son champ magnétique.', prix: 'Le prix n’a aucun rapport avec le champ magnétique.', r1: 'La distance est déjà prise en compte dans la valeur du champ de l’aimant donnée à cet endroit.' };
+      if (q === 0) return { tokens, derivees: ['champ de l’aimant en µT : 1 mT = 1 000 µT (pour comparer deux champs, il faut la même unité)'],
+        texte: [...debut, 'Combien de fois le champ de l’aimant est-il plus grand que celui de la Terre ?'], utiles: ['Ba', 'BT'], raisons,
+        cherche: { bonne: 'Le rapport des deux champs (sans unité)', faux: ['La différence entre le champ de l’aimant et celui de la Terre (en µT)', 'La somme du champ de l’aimant et du champ de la Terre (en µT)', 'La force exercée par l’aimant sur la boussole (en N)'] },
+        manque: null, solution: { txt: 'rapport = frac(B_a|B_T), avec B_a et B_T dans la même unité', val: p.Ba * 1000 / p.BT, u: '' } };
+      return { tokens, derivees: [],
+        texte: [...debut, 'Quelle est la valeur du champ de l’aimant en microteslas (µT) ?'], utiles: ['Ba'],
+        raisons: { ...raisons, BT: 'Le champ de la Terre est une autre source de champ : on cherche celui de l’aimant.' },
+        cherche: { bonne: 'Le champ magnétique de l’aimant (en µT)', faux: ['Le champ magnétique de la Terre (en mT)', 'Le champ total de l’aimant et de la Terre (en µT)', 'La distance entre la boussole et l’aimant (en cm)'] },
+        manque: null, solution: { txt: `B_a = ${p.Ba} mT = ${p.Ba} × 1 000 µT (1 mT = 1 000 µT)`, val: p.Ba * 1000, u: 'µT' } };
+    },
+  },
+  {
+    id: 'boussole45', domaine: 'Contrôle des systèmes', titre: 'Une boussole et un aimant : deux champs égaux', noms: ['Angle de déviation de l’aiguille', 'Champ de l’aimant pour 45°'],
+    schema: (p, b) => ({ type: 'boussole', r1: b.tokens.r1.aff, Ba: b.tokens.Ba ? b.tokens.Ba.aff : '?', BT: b.tokens.BT.aff }),
+    gen: () => ({ BT: tire([18, 20, 22, 25]), r1: tire([8, 10, 12]), T: tire([19, 21, 23]), m: tire([15, 40, 120]) }),
+    build: (p, q) => {
+      const tokens = {
+        BT: tok(`${p.BT} µT`, 'Composante horizontale du champ magnétique terrestre', p.BT, 'µT'),
+        r1: tok(`${p.r1} cm`, 'Distance boussole – aimant', p.r1, 'cm'),
+        T: tok(`${p.T} °C`, 'Température de la salle', p.T, '°C'),
+        m: tok(`${p.m} g`, 'Masse de l’aimant', p.m, 'g'),
+      };
+      const raisons = { r1: 'La distance est déjà prise en compte dans la valeur du champ de l’aimant donnée à cet endroit.', T: 'La température n’intervient pas ici.', m: 'La masse de l’aimant ne change pas la déviation de l’aiguille.' };
+      const base = ['Une boussole est à ', T('r1'), ' d’un aimant droit, sur son axe, perpendiculaire au nord. La composante horizontale du champ terrestre vaut ', T('BT'), '. La salle est à ', T('T'), ' et l’aimant pèse ', T('m'), '. '];
+      if (q === 0) { tokens.Ba = tok(`${p.BT} µT`, 'Champ magnétique de l’aimant à cet endroit', p.BT, 'µT');
+        return { tokens, derivees: [],
+          texte: [...base, 'Le champ de l’aimant à cet endroit vaut ', T('Ba'), ', perpendiculaire à celui de la Terre. De quel angle l’aiguille dévie-t-elle par rapport au nord ?'], utiles: ['Ba', 'BT'], raisons,
+          cherche: { bonne: 'L’angle de déviation de l’aiguille par rapport au nord (en °)', faux: ['L’angle entre le champ de l’aimant et celui de la Terre (en °)', 'Le champ total à l’endroit de la boussole (en µT)', 'La distance entre l’aimant et la boussole (en cm)'] },
+          manque: null, solution: { txt: 'B_a = B_T et les deux champs sont perpendiculaires : l’aiguille se place à mi-chemin, donc α = 45°', val: 45, u: '°' } }; }
+      return { tokens, derivees: [],
+        texte: [...base, 'L’aiguille dévie de 45° par rapport au nord. Quelle est la valeur du champ de l’aimant à cet endroit ?'], utiles: ['BT'], raisons,
+        cherche: { bonne: 'Le champ de l’aimant à cet endroit (en µT)', faux: ['Le champ total à l’endroit de la boussole (en µT)', 'Le champ de la Terre (en µT)', 'La distance entre l’aimant et la boussole (en cm)'] },
+        manque: null, solution: { txt: 'α = 45° : le champ de l’aimant est égal à celui de la Terre, B_a = B_T', val: p.BT, u: 'µT' } };
+    },
+  },
+
   // ───────────────────────────── Mouvement et vitesse (seconde)
   {
     id: 'trajet', schema: () => ({ type: 'mobile', objet: 'train', sol: 'rail' }), domaine: 'Mouvement et vitesse', titre: 'Un trajet en train', noms: ['Vitesse moyenne du train', 'Durée d’un autre trajet'],
@@ -5976,6 +6027,8 @@ const SYMBOLES = {
   compatS: { x: 'x', u: 'u', cref: 'x_ref', n: '', theta: '' },
   moteurPas: { N: 'N', D: 'D', Np: 'N_p', U: 'U', R: 'R' },
   champB: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', r2: 'r₂', T: 'θ' },
+  boussoleOdg: { Ba: 'B_a', BT: 'B_T', r1: 'r₁', m: 'm' },
+  boussole45: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', T: 'θ', m: 'm' },
   rho2: { T: '', mv: 'm_vide', mt: 'm_avec liquide', V: 'V', rho: 'ρ', VL: 'V' },
   conc2: { M: 'M', m: 'm', Vi: 'V_eau', Vf: 'V', t: 't' },
   poids2: { mg: 'm', g: 'g', V: 'V', gl: 'g_Lune', mk: 'm', ga: 'g', dia: 'D' },

@@ -65,7 +65,8 @@
   .am-titre p { margin: 0; }
   .am-a .am-porte-code, .am-a .am-porte-compte { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 16px; gap: 4px 14px; border-radius: 20px; }
   .am-a .am-porte > .am-etiquette { display: none; }
-  .am-a .am-code { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; }
+  .am-a .am-code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 auto; min-width: 0; }
+  .am-a .am-code .am-erreur { flex: 1 1 100%; min-width: 0; }  /* message d'erreur : sur sa propre ligne, jamais en colonne étroite à côté du champ */
   .am-a .am-code label { font-size: 17px; white-space: nowrap; }
   .am-a .am-code-ligne { flex: 1 1 auto; }
   .am-a .am-code input { min-height: 44px; font-size: 20px; max-width: 230px; }
