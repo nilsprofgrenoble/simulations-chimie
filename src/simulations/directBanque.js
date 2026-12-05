@@ -112,7 +112,7 @@ const QUESTIONS_FLUIDES = [
 ];
 
 // ── TSTL SPCL · Systèmes et procédés · Contrôle des systèmes (programme_SPCL_TSTL : « Contrôle des systèmes », « Contrôler une position », moteur pas à pas, microcontrôleur) ──
-export const THEMES_CONTROLE = [['utilite', 'Pourquoi contrôler un système ?'], ['champ', 'Champ magnétique'], ['pas', 'Moteur pas à pas'], ['micro', 'Microcontrôleur : sorties et seuils']];
+export const THEMES_CONTROLE = [['utilite', 'Pourquoi contrôler un système ?'], ['champ', 'Champ magnétique'], ['pas', 'Moteur pas à pas']];
 export const CAPACITES_CONTROLE = [
   ['necessite', 'Exploiter des documents permettant de justifier l’avantage et la nécessité de contrôler un système ou un procédé.', 'utilite', 'necessite'],
   ['sources-champ', 'Citer les sources de champ magnétique.', 'champ', 'champ'],
@@ -120,8 +120,6 @@ export const CAPACITES_CONTROLE = [
   ['carac-champ', 'Capacité expérimentale : mettre en évidence l’existence du champ magnétique et déterminer ses caractéristiques (valeur, sens et direction).', 'champ', 'boussole'],
   ['pas-principe', 'Expliquer qualitativement le principe de fonctionnement d’un moteur pas à pas.', 'pas', 'pas-principe'],
   ['pas-programme', 'Capacité expérimentale : modifier un programme pour piloter un moteur pas à pas à l’aide d’un microcontrôleur.', 'pas', 'pas-vitesse'],
-  ['micro-commande', 'Capacité expérimentale : compléter le programme d’un microcontrôleur pour piloter un organe de commande.', 'micro', 'micro'],
-  ['micro-seuil', 'Capacité expérimentale : concevoir et réaliser, à l’aide d’un microcontrôleur, un système de détection qui déclenche un signal d’avertissement ou de commande lorsque la valeur d’une grandeur mesurée atteint un seuil programmable.', 'micro', 'micro'],
 ];
 const QUESTIONS_CONTROLE = [
   qcm('ctl-necessite', 'necessite', 1, 'Dans un incubateur, on veut garder la température à 37 °C. À quoi sert le contrôle (la régulation) de la température ?',
@@ -162,16 +160,7 @@ const QUESTIONS_CONTROLE = [
   qcm('ctl-pas-perdus', 'pas-principe', 3, 'Un moteur pas à pas entraîne une charge trop lourde : le couple résistant dépasse le couple que le moteur peut fournir. Que se passe-t-il ?',
     ['Le rotor décroche : des pas sont perdus et la position devient fausse', 'Le moteur tourne plus vite pour compenser l’effort supplémentaire', 'Le moteur s’arrête mais la position reste exacte, car elle est mémorisée', 'Le champ magnétique tournant s’inverse pour aider le rotor à avancer'], 0,
     'Le rotor est entraîné par le champ tournant ; si la charge est trop grande, il « décroche » et manque des pas.\nLe microcontrôleur, qui compte les pas commandés, ne le sait pas : sa position estimée est fausse.\nErreur fréquente : croire que le moteur compense l’effort supplémentaire en accélérant.'),
-  num('ctl-led-resistance', 'micro-commande', 2, 'Une sortie de microcontrôleur à 5,0 V alimente une LED en série avec une résistance. La LED a une tension de 2,0 V à ses bornes et doit être traversée par 10 mA.\nOn donne : R = \\frac{U_{sortie} − U_{LED}}{I}.\nQuelle résistance faut-il ?', 'Ω', () => (5.0 - 2.0) / 0.010, 300,
-    'Tension aux bornes de la résistance (loi des mailles) : 5,0 − 2,0 = 3,0 V\nRelation : R = \\frac{3,0}{0,010} = 300 Ω\nErreurs fréquentes : oublier de convertir 10 mA en 0,010 A (R = 0,3 Ω) ou utiliser 5,0 V au lieu de 3,0 V (500 Ω).', 2, { figure: 'circuit-led' }),
-  num('ctl-pwm', 'micro-commande', 1, 'Un microcontrôleur commande une résistance chauffante par une tension rectangulaire qui vaut 5,0 V ou 0 V. Le rapport cyclique est de 40 %.\nOn donne : U_{moy} = α·U_{max}, avec α le rapport cyclique.\nQuelle est la tension moyenne appliquée ?', 'V', () => 0.40 * 5.0, 2.0,
-    'Le rapport cyclique est la fraction de la période pendant laquelle la tension vaut U_{max}.\nCalcul : U_{moy} = 0,40 × 5,0 = 2,0 V\nErreur fréquente : utiliser 40 au lieu de 0,40 (200 V, absurde) ; un résultat doit toujours être inférieur à 5,0 V.', 2, { figure: 'signal-pwm' }),
-  num('ctl-clignote', 'micro-commande', 2, 'On veut faire clignoter une LED à la fréquence de 2,0 Hz, avec un rapport cyclique de 50 % (allumée la moitié de chaque période).\nOn donne : T = \\frac{1}{f} et t_{allumée} = α·T.\nPendant combien de temps la LED reste-t-elle allumée à chaque période ?', 'ms', () => 0.5 * (1 / 2.0) * 1000, 250,
-    'Période : T = \\frac{1}{2,0} = 0,50 s\nDurée d’allumage : t_{allumée} = 0,50 × 0,50 = 0,25 s = 250 ms\nErreurs fréquentes : donner la période (500 ms) ou oublier de convertir les secondes en millisecondes.'),
-  qcm('ctl-seuil', 'micro-seuil', 2, 'Un microcontrôleur doit allumer une alarme dès que la température mesurée atteint ou dépasse 60 °C. Quelle instruction convient ?',
-    ['si T ≥ 60 alors alarme ← allumée, sinon éteinte', 'si T = 60 alors alarme ← allumée', 'si T ≤ 60 alors alarme ← allumée', 'alarme ← allumée, puis attendre 60 secondes avant de continuer'], 0,
-    'Le test doit être « supérieur ou égal » au seuil, et la sortie doit aussi pouvoir s’éteindre quand la condition n’est plus vraie.\nErreurs fréquentes : tester l’égalité exacte (la température mesurée peut passer de 59,9 à 60,3 sans valoir 60), inverser le sens de l’inégalité, ou confondre un seuil de température avec une durée.'),
-  qcm('ctl-driver', 'micro-commande', 2, 'Pourquoi ne branche-t-on pas directement un moteur pas à pas sur une sortie d’un microcontrôleur ?',
+  qcm('ctl-driver', 'pas-programme', 2, 'Pourquoi ne branche-t-on pas directement un moteur pas à pas sur une sortie d’un microcontrôleur ?',
     ['Une sortie ne fournit qu’une dizaine de mA : il faut un driver de puissance', 'Un microcontrôleur ne peut produire que des tensions sinusoïdales, inadaptées au moteur', 'Un moteur ne fonctionne qu’avec une tension alternative', 'Une sortie de microcontrôleur n’a pas de tension'], 0,
     'Une sortie numérique délivre une tension (0 ou 5 V par exemple) mais un courant limité à quelques dizaines de mA au plus ; les bobines d’un moteur demandent bien davantage.\nUn circuit de puissance (transistors, driver) amplifie le courant sous la commande du microcontrôleur.\nErreurs fréquentes : croire que la sortie est sinusoïdale ou qu’un moteur exige une tension alternative.'),
   qcm('ql-ctl-pas', 'pas-programme', 2, 'Dans un programme de pilotage d’un moteur pas à pas, comment faire tourner l’axe plus vite ?',
