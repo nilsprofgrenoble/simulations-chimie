@@ -118,9 +118,9 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
     );
   };
   const groupe = (g, k) => g.sousEntete ? (
-    <div key={k} role="heading" aria-level={4} style={{ gridColumn: '1 / -1', fontSize: 12.5, fontWeight: 800, color: VERT, paddingLeft: 2, marginTop: 4 }}>{g.sousEntete}</div>
+    <div key={k} role="heading" aria-level={4} style={{ breakAfter: 'avoid', breakInside: 'avoid', fontSize: 12.5, fontWeight: 800, color: VERT, paddingLeft: 2, marginTop: 4, marginBottom: 2 }}>{g.sousEntete}</div>
   ) : (
-    <div key={k} style={{ minWidth: 0 }}>
+    <div key={k} style={{ minWidth: 0, breakInside: 'avoid', paddingBottom: 12 }}>
       {g.label && <div style={{ fontSize: 14.5, fontWeight: 800, color: TXT, background: ACCENT_CLAIR, borderLeft: `4px solid ${VERT}`, borderRadius: 6, padding: '5px 10px', margin: '6px 0 4px', lineHeight: 1.3 }}><AvecPicto texte={g.label}/>{g.chap && <button data-page-chapitre-lien={g.chap} onClick={() => allerChap(g.chap)} title="Simulations et exercices d’entraînement de ce chapitre" style={{ display: 'block', marginTop: 3, padding: 0, border: 'none', background: 'none', cursor: 'pointer', color: VERT, fontWeight: 800, fontSize: 12.5, fontFamily: 'inherit', textDecoration: 'underline' }}><span aria-hidden="true">📚</span> Page du chapitre : simulations + exercices <span aria-hidden="true">▶</span></button>}</div>}
       {g.avenirItems ? avenirListe(g) : g.contenu ? <div style={{ marginLeft: g.label ? 8 : 0 }}>{g.contenu({ aller })}</div> : <div style={{ display: 'flex', flexDirection: 'column', marginLeft: g.label ? 8 : 0 }}>{g.sims.map(s => lienSim(s))}{(g.plusLoin || []).length > 0 && <details data-plus-loin open={g.plusLoin.some(x => x.id === activeId) || undefined} style={{ marginTop: 2 }}><summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: TXT2, padding: '6px 10px', minHeight: 44, boxSizing: 'border-box', display: 'flex', alignItems: 'center' }}>▸ 🚀 Pour aller plus loin ({g.plusLoin.length})</summary>{g.plusLoin.map(s => lienSim(s))}</details>}{(g.jeux || []).filter(id => jeuOuvert(id, !!profil?.admin) && JEUX_CATALOGUE[id]).map(id => lienSim({ id, icon: JEUX_CATALOGUE[id].icone, label: `${JEUX_CATALOGUE[id].nom} (jeu)`, desc: JEUX_CATALOGUE[id].accroche }))}</div>}
     </div>
@@ -141,7 +141,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
       const contientActif = sec.groupes.some(g => g.sims?.some(x => x.id === activeId) || g.plusLoin?.some(x => x.id === activeId));
       const deplie = rubriquesOuvertes[cle] ?? contientActif;
       return [
-        <div key={`${cle}-t`} role="heading" aria-level={3} style={{ gridColumn: '1 / -1', borderBottom: `2px solid ${BORD}`, marginTop: i ? 8 : 0 }}>
+        <div key={`${cle}-t`} role="heading" aria-level={3} style={{ columnSpan: 'all', borderBottom: `2px solid ${BORD}`, marginTop: i ? 8 : 0 }}>
           <button onClick={() => setRubriquesOuvertes(o => ({ ...o, [cle]: !deplie }))} aria-expanded={deplie}
             style={{ display: 'flex', width: '100%', alignItems: 'center', gap: 8, padding: '4px 2px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
               fontSize: 13, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase', color: TXT2 }}>
@@ -262,7 +262,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
             <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ flex: '0 0 232px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, borderRight: `1px solid ${BORD}`, paddingRight: 14, alignContent: 'start' }}>
               {boutonsNiveaux(cleSims, k => setSelSims(k))}
             </div>
-            <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px 22px' }}>
+            <div style={{ flex: 1, minWidth: 0, columnWidth: 260, columnGap: 22 }}>
               {groupesRepliables(menuSimsChoisi)}
             </div>
           </div>
@@ -272,7 +272,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
       {large && menuOuvert && (
         <div style={panneau} role="region" aria-label={menuOuvert.label.replace(/^[^\p{L}\p{N}]+/u, '')}>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '14px 16px 18px', boxSizing: 'border-box' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px 22px' }}>
+            <div style={{ columnWidth: 260, columnGap: 22 }}>
               {groupesRepliables(menuOuvert)}
             </div>
           </div>
