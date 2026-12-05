@@ -29,7 +29,7 @@ export const TYPES_REA = [
   { id: 'unites', nom: 'Convertir des unités', but: 'Choisis le type de conversion que tu veux travailler (L/h en m³/s, cm en m, préfixes…), puis ton exercice.', menu: MENU_UNITES },
   { id: 'chiffres', nom: 'Chiffres significatifs et arrondi', but: 'Combien de chiffres garder dans un résultat, et comment arrondir.' },
   { id: 'calculatrice', nom: 'Utiliser la calculatrice', but: 'Saisir une expression, utiliser log, exp et racine.' },
-  { id: 'isoler', nom: 'Isoler une grandeur', but: 'Transformer une formule pour calculer la grandeur cherchée.' },
+  { id: 'isoler', nom: 'Isoler une grandeur', but: 'Transformer une formule pour calculer la grandeur cherchée : choisis ton niveau puis ton chapitre.', filtre: 'niveau' },
   { id: 'calcul', nom: 'Effectuer un calcul', but: 'Appliquer les formules d’un chapitre : à choisir par niveau puis par chapitre.', filtre: 'niveau' },
   { id: 'vecteurs', nom: 'Calculer avec des vecteurs', but: 'Sommes et différences de vecteurs (forces, vitesses).' },
   { id: 'courbe', nom: 'Tracer une courbe', but: 'Placer les points d’un tableau et tracer la courbe.' },
@@ -57,7 +57,7 @@ const ORDRE_TRANSVERSAL = ['simple', 'prefixes', 'puissances', 'composees', 'vit
 const rang = id => { const i = ORDRE_TRANSVERSAL.indexOf(id); return i >= 0 ? i : id.startsWith('conv-') ? 100 : 1000; };
 export function construireItems(familles) {
   return [...familles].sort((a, b) => rang(a.id) - rang(b.id)).map(f => {
-    const chs = CHAPITRES.filter(c => (f.domaine && c.domaines.includes(f.domaine) && !cleDans(`36:${f.id}`, c.hors || [])) || cleDans(`36:${f.id}`, c.ajouts || []));   // thème du chapitre, ou ajout explicite (chapitres.js)
+    const chs = f.chapitres ? CHAPITRES.filter(c => f.chapitres.includes(c.id)) : CHAPITRES.filter(c => (f.domaine && c.domaines.includes(f.domaine) && !cleDans(`36:${f.id}`, c.hors || [])) || cleDans(`36:${f.id}`, c.ajouts || []));   // thème du chapitre, ajout explicite, ou liste de chapitres propre à la famille (f.chapitres), ou ajout explicite (chapitres.js)
     const { court, detail } = titreCourt(f.titre);
     return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id), theme: f.theme || '' };
   });

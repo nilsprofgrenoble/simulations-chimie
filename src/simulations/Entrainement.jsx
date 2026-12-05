@@ -5,6 +5,7 @@ import { ENONCES } from "./AtelierDonneesBanque";
 import { SITUATIONS } from "./AtelierSituationsBanque";
 import { SCENARIOS } from "./AtelierGraphiqueBanque";
 import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
+import { typeDe } from "./realiserParcours";
 import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
 import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
 import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
@@ -57,7 +58,7 @@ export function tousLesExercices() {
   SCENARIOS.forEach(s => L.push({ atelier: 35, comp: "S'APP", cle: `35:${s.id}`, ex: s.id, domaine: s.domaine, titre: titreGraphique(s) }));
   FAM_ANA.forEach(f => f.liste.forEach(it => L.push({ atelier: 37, comp: 'ANA', cle: `37:${f.id}:${it.id}`, ex: `${f.id}.${it.id}`, domaine: it.domaine, titre: `${f.titre} — ${it.titre}` })));
   FAM_VAL.forEach(f => f.liste.forEach(it => L.push({ atelier: 77, comp: 'VAL', cle: `77:${f.id}:${it.id}`, ex: `${f.id}.${it.id}`, domaine: it.domaine, niveau: it.niveau, titre: `${f.titre} — ${it.titre}` })));
-  FAM_REA.forEach(f => L.push({ atelier: 36, comp: 'REA', cle: `36:${f.id}`, ex: f.id, domaine: f.domaine || TRANSVERSAL, titre: f.titre }));
+  FAM_REA.forEach(f => L.push({ atelier: 36, comp: 'REA', cle: `36:${f.id}`, ex: f.id, domaine: f.domaine || TRANSVERSAL, titre: f.titre, ...(f.chapitres ? { chapitres: f.chapitres } : {}) }));
   return L;
 }
 
@@ -291,7 +292,11 @@ function ChoixCompetence({ theme, etoilesDe, nbFaits, ouvrir, retour, listes }) 
 
 function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
   const { prog, etoilesSrv, etoilesDe, nbFaits, idsEnCours } = ctx;
-  const ouvrir = e => naviguer(e.atelier, e.ex);
+  // Exercice propre à une liste de chapitres (ex. « Isoler une grandeur ») : on ouvre la version de CE chapitre (niveau et chapitre dans l'adresse)
+  const ouvrir = e => {
+    naviguer(e.atelier, e.ex);
+    if (e.chapitres) { try { const u = new URL(window.location.href); u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
+  };
   const exosChap = exosDuChapitre(exos, c), av = avancementChapitre(exosChap, etoilesDe), conseil = exosChap.length ? prochainExercice(exosChap, etoilesDe) : null;
   const enCours = idsEnCours.includes(c.id);
   const validees = useSimsValidees(c.id);
