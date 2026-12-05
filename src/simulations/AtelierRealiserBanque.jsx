@@ -69,6 +69,7 @@ import * as KQ from "./ksqModele";
 import * as HY from "./hydModele";
 import * as TS from "./tsolModele";
 import * as FM from "./filtreModele";
+import { fTable as cmpFTable } from "./compMethodesModele.js";
 import * as PM from "./pressionModele";
 import * as SF from "./statiqueFluidesModele";
 import * as AB from "./acidesBasesModele";
@@ -2802,6 +2803,31 @@ function genCaptCalcul() {
     expl: <>u({cas.s}) = <Frac haut={<>{g2(uU)}</>} bas={<>{g3(sens)}</>} /> = <b>{FM.nbf(uE, uE < 0.1 ? 3 : 2)}{NB}{cas.ue}</b>.</> };
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['La sensibilité est la pente de la caractéristique : frac(ΔU|Δentrée), avec une unité.', 'La droite ne passe pas par l’origine : on part d’un point d’étalonnage pour déduire l’entrée.', 'u(entrée) = frac(u(U)|sensibilité) : plus le capteur est sensible, plus l’incertitude est petite.'] };
+}
+function genCmpCalcul() {
+  const [k, n] = tire([[2, 4], [2, 5], [2, 6], [3, 4], [3, 5]]);
+  const N = k * n, d1 = k - 1, d2 = N - k, ft = cmpFTable(d1, d2);
+  const ref = tire([4, 5, 8]), eB = tire([-0.03, -0.02, 0.015, 0.025, 0.03]), mB = Math.round(ref * (1 + eB) * 1000) / 1000, ecart = (mB - ref) / ref * 100;
+  const g2 = v => FM.nbf(v, 2);
+  const intro = `Un laboratoire compare ${k} méthodes de titrage d’une solution de concentration de référence ${g2(ref)}${NB}mmol/L, avec ${n} titrages par méthode. Le test d’analyse de variance (risque de 5 %) se lit avec la table de Fisher : colonne ddl₁ = k − 1, ligne ddl₂ = N − k. La moyenne de la méthode automatisée est ${FM.nbf(mB, 3)}${NB}mmol/L.`;
+  const q1 = { id: 'm0', type: 'num', q: <>Combien de résultats <b>N</b> sont utilisés en tout ?</>, unite: '', vrai: N, tolRel: 0.001, csMin: 1,
+    aide: 'N = nombre de méthodes × nombre de titrages par méthode.',
+    pieges: [[n, 'C’est le nombre de titrages d’une seule méthode : N compte tous les résultats.'], [k, 'C’est le nombre de méthodes : N compte tous les titrages.']],
+    expl: <>N = {k} × {n} = <b>{N}</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>Quelle est la valeur de <b>ddl₂</b> = N − k ?</>, unite: '', vrai: d2, tolRel: 0.001, csMin: 1,
+    aide: <>ddl₂ = N − k, avec k = {k} méthodes.</>,
+    pieges: [[N - 1, 'C’est N − 1 : il faut retirer le nombre de méthodes k.'], [N, 'C’est N : il faut retirer k.']],
+    expl: <>ddl₂ = {N} − {k} = <b>{d2}</b> (et ddl₁ = {k} − 1 = {d1}).</> };
+  const q3 = { id: 'm2', type: 'num', q: <>Quelle valeur de <b>Ftable</b> lit-on pour ddl₁ = {d1} et ddl₂ = {d2} (risque de 5 %) ?</>, unite: '', vrai: ft, tolRel: 0.01, csMin: 3,
+    aide: 'Table de Fisher à 5 % : colonne ddl₁, ligne ddl₂ (voir la table de la simulation).',
+    pieges: [[cmpFTable(d1, N - 1), 'Vous avez lu la ligne N − 1 : ddl₂ = N − k.'], [cmpFTable(d1, N), 'Vous avez lu la ligne N : ddl₂ = N − k.']],
+    expl: <>Ftable({d1} ; {d2}) = <b>{g2(ft)}</b> d’après la table.</> };
+  const q4 = { id: 'm3', type: 'num', q: <>Quel est l’<b>écart relatif</b> de la moyenne automatisée à la référence, en % (avec son signe) ?</>, unite: '%', vrai: ecart, tolRel: 0.03, csMin: 2,
+    aide: <>écart relatif = <Frac haut={<>moyenne − référence</>} bas={<>référence</>} /> × 100.</>,
+    pieges: [[Math.abs(ecart) * (ecart < 0 ? 1 : -1), 'Vérifiez le signe : moyenne − référence est négatif si la moyenne est trop basse.'], [(mB - ref) * 100, 'Vous avez oublié de diviser par la référence.']],
+    expl: <>écart = <Frac haut={<>{FM.nbf(mB, 3)} − {g2(ref)}</>} bas={<>{g2(ref)}</>} /> × 100 = <b>{FM.nbf(ecart, 1)}{NB}%</b>.</> };
+  filtrer([q1, q2, q3, q4]);
+  return { intro, questions: [q1, q2, q3, q4], retenir: ['N = k × n ; ddl₁ = k − 1 ; ddl₂ = N − k.', 'Ftable se lit à la colonne ddl₁ et à la ligne ddl₂ de la table à 5 %.', 'Fexp plus grand que Ftable : écart significatif ; sinon aucun écart n’est mis en évidence (pas une preuve d’équivalence).'] };
 }
 function genBiotAlpha() {
   const A = tire([44, 50, 60]), Lc = tire([15, 20, 25, 30]), C = tire([0.04, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2]), L = Lc / 10, alpha = A * L * C, k = tire([0.5, 1.5, 2]);
@@ -8802,6 +8828,7 @@ const FAMILLES_BRUTES = [
   { id: 'gab-cascade', groupe: 'Formules', titre: 'Passe-bande en cascade : facteur d’amplification (terminale STL)', gen: genGabCascade, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-gain', groupe: 'Formules', titre: 'Amplificateur : tension de sortie et plage du CAN (terminale STL)', gen: genAmpGain, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
+  { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },

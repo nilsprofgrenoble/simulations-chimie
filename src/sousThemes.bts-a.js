@@ -12,6 +12,8 @@ export default {
       refs: [A('mes-bts-chaine-etendue'), A('mes-bts-temps-reponse'), Vp('mes-bts-resolution-faux')] },
     { id: 'qualification', nom: 'Matériau de référence et carte de contrôle', capacite: 'Utiliser un matériau de référence et une carte de contrôle pour suivre un appareillage ; identifier les non-conformités selon des règles de décision.',
       refs: [A('mes-bts-materiau-reference'), A('mes-bts-carte-limite-action'), Vp('mes-bts-carte-tendance')] },
+    { id: 'comparer-methodes', nom: 'Comparer deux méthodes : analyse de variance', capacite: 'Comparer deux méthodes d’analyse par une analyse de variance : Fexp, degrés de liberté, Ftable, conclusion avec un risque de 5 % et limites du test.',
+      refs: [A('cmp-ana-dispersion'), A('cmp-ana-essais'), A('cmp-ana-risque'), Vp('cmp-val-equivalent'), Vp('cmp-val-ddl'), Vp('cmp-val-ddl-ok'), '34:cmp-sapp-ddl', '34:cmp-sapp-ecart', '36:cmp-calcul'] },
     { id: 'fidelite', nom: 'Répétabilité et reproductibilité', capacite: 'Exploiter des essais inter-laboratoires (ou intra-laboratoire) pour déterminer les écarts-types de répétabilité et de reproductibilité.',
       refs: [A('met-fid-sr-sR'), A('met-fid-cochran'), A('met-fid-intermediaire'), Vp('met-fid-sR-inferieur-sr')] },
     { id: 'aptitude', nom: 'Essais d’aptitude et z-score', capacite: 'Réaliser un essai d’aptitude et en exploiter les résultats pour évaluer le z-score à l’aide d’une méthode fournie.',
