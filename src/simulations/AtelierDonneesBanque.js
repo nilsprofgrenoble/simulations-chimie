@@ -3188,14 +3188,45 @@ export const ENONCES = [
     },
   },
 
+  // Version sans calcul compliqué du moteur pas à pas (TSTL : on limite les calculs) : une seule opération mentale par question
+  {
+    id: 'moteurSimple', domaine: 'Contrôle des systèmes', titre: 'Un moteur pas à pas : compter les pas et les tours', noms: ['Angle d’un pas', 'Nombre de pas pour un tour', 'Nombre de tours effectués'],
+    gen: () => { const N = tire([4, 8]); return { N, Np: N * tire([2, 3, 4, 5]), D: tire([5, 10, 20]), U: tire([5, 12]), R: tire([10, 20]) }; },
+    build: (p, q) => {
+      const tokens = {
+        N: tok(`${p.N} pas par tour`, 'Nombre de pas pour faire un tour complet', p.N, 'pas/tour'),
+        Np: tok(`${p.Np} pas`, 'Nombre de pas commandés par le programme', p.Np, 'pas'),
+        D: tok(`${p.D} ms`, 'Attente entre deux pas dans le programme', p.D, 'ms'),
+        U: tok(`${p.U} V`, 'Tension d’alimentation', p.U, 'V'),
+        R: tok(`${p.R} Ω`, 'Résistance d’une bobine', p.R, 'Ω'),
+      };
+      const a = 360 / p.N;
+      tokens.a = tok(`${a}°`, 'Angle tourné par le rotor à chaque pas', a, '°');
+      const base = ['Un moteur pas à pas est commandé par un microcontrôleur. Il est alimenté sous ', T('U'), ' ; une bobine a une résistance de ', T('R'), '. Le programme commande ', T('Np'), ' en attendant ', T('D'), ' entre deux pas. '];
+      const rU = 'La tension d’alimentation ne change ni l’angle d’un pas ni le nombre de pas : elle agit sur le couple du moteur.', rR = 'La résistance d’une bobine fixe le courant, pas le nombre de pas ni l’angle.', rD = 'Le temps d’attente règle la vitesse, pas le nombre de pas ni l’angle d’un pas.';
+      if (q === 0) { delete tokens.a; return { tokens, derivees: [], texte: [...base, 'Le moteur fait ', T('N'), '. De quel angle tourne le rotor à chaque pas ?'], utiles: ['N'],
+        raisons: { Np: 'Le nombre de pas commandés ne donne pas l’angle d’un seul pas.', D: rD, U: rU, R: rR },
+        cherche: { bonne: 'L’angle d’un pas (en °)', faux: ['La vitesse de rotation (en tr/min)', 'Le nombre de tours effectués', 'La durée d’un pas (en ms)'] },
+        manque: null, solution: { txt: 'angle d’un pas = frac(360°|N) (un tour complet = 360°)', val: a, u: '°' } }; }
+      if (q === 1) { delete tokens.N; return { tokens, derivees: [], texte: [...base, 'À chaque pas, le rotor tourne de ', T('a'), '. Combien de pas faut-il pour faire un tour complet ?'], utiles: ['a'],
+        raisons: { Np: 'Le nombre de pas commandés dit combien de pas on fait, pas combien il en faut pour un tour.', D: rD, U: rU, R: rR },
+        cherche: { bonne: 'Le nombre de pas pour un tour', faux: ['L’angle tourné par le rotor en un seul pas (en °)', 'La durée d’un tour complet (en s)', 'Le nombre de tours effectués'] },
+        manque: null, solution: { txt: 'nombre de pas par tour = frac(360°|angle d’un pas)', val: p.N, u: 'pas' } }; }
+      delete tokens.a;
+      return { tokens, derivees: [], texte: [...base, 'Le moteur fait ', T('N'), '. Combien de tours le rotor fait-il ?'], utiles: ['N', 'Np'],
+        raisons: { D: 'Le temps d’attente change la durée de la rotation, pas le nombre de tours.', U: rU, R: rR },
+        cherche: { bonne: 'Le nombre de tours effectués', faux: ['La vitesse de rotation (en tr/min)', 'La durée du programme (en ms)', 'L’angle tourné en un pas (en °)'] },
+        manque: null, solution: { txt: 'tours = frac(nombre de pas commandés|nombre de pas par tour)', val: p.Np / p.N, u: 'tours' } };
+    },
+  },
   // Versions plus simples de « Une boussole près d’un aimant » (TSTL : sources et ordres de grandeur du champ magnétique, direction et valeur d’un champ)
   {
     id: 'boussoleOdg', domaine: 'Contrôle des systèmes', titre: 'Aimant ou Terre : lequel a le champ le plus fort ?', noms: ['Combien de fois plus fort ?', 'Champ de l’aimant en µT'],
     schema: (p, b) => ({ type: 'boussole', r1: b.tokens.r1.aff, Ba: b.tokens.Ba.aff, BT: b.tokens.BT.aff }),
-    gen: () => ({ Ba: tire([2, 5, 10, 20, 50]), BT: 50, r1: tire([5, 10, 20]), m: tire([8, 15, 40, 120]), prix: tire([3, 8, 15]) }),
+    gen: () => ({ Ba: tire([2, 5, 10, 20, 50]), Bu: tire([250, 500, 1000]), BT: 50, r1: tire([5, 10, 20]), m: tire([8, 15, 40, 120]), prix: tire([3, 8, 15]) }),
     build: (p, q) => {
       const tokens = {
-        Ba: tok(`${p.Ba} mT`, 'Champ magnétique de l’aimant', p.Ba * 1000, 'µT'),
+        Ba: tok(q === 0 ? `${p.Bu} µT` : `${p.Ba} mT`, 'Champ magnétique de l’aimant', q === 0 ? p.Bu : p.Ba * 1000, 'µT'),
         BT: tok(`${p.BT} µT`, 'Champ magnétique de la Terre (ordre de grandeur)', p.BT, 'µT'),
         r1: tok(`${p.r1} cm`, 'Distance boussole – aimant', p.r1, 'cm'),
         m: tok(`${p.m} g`, 'Masse de l’aimant', p.m, 'g'),
@@ -3203,10 +3234,10 @@ export const ENONCES = [
       };
       const debut = ['Un aimant de ', T('m'), ', acheté ', T('prix'), ', a un champ magnétique de ', T('Ba'), ' à l’endroit où l’on place une boussole, à ', T('r1'), ' de lui. Le champ magnétique de la Terre vaut environ ', T('BT'), '. '];
       const raisons = { m: 'La masse de l’aimant ne donne pas la valeur de son champ magnétique.', prix: 'Le prix n’a aucun rapport avec le champ magnétique.', r1: 'La distance est déjà prise en compte dans la valeur du champ de l’aimant donnée à cet endroit.' };
-      if (q === 0) return { tokens, derivees: ['champ de l’aimant en µT : 1 mT = 1 000 µT (pour comparer deux champs, il faut la même unité)'],
+      if (q === 0) return { tokens, derivees: [],
         texte: [...debut, 'Combien de fois le champ de l’aimant est-il plus grand que celui de la Terre ?'], utiles: ['Ba', 'BT'], raisons,
         cherche: { bonne: 'Le rapport des deux champs (sans unité)', faux: ['La différence entre le champ de l’aimant et celui de la Terre (en µT)', 'La somme du champ de l’aimant et du champ de la Terre (en µT)', 'La force exercée par l’aimant sur la boussole (en N)'] },
-        manque: null, solution: { txt: 'rapport = frac(B_a|B_T), avec B_a et B_T dans la même unité', val: p.Ba * 1000 / p.BT, u: '' } };
+        manque: null, solution: { txt: 'rapport = frac(B_a|B_T) (les deux champs sont déjà dans la même unité : µT)', val: p.Bu / p.BT, u: '' } };
       return { tokens, derivees: [],
         texte: [...debut, 'Quelle est la valeur du champ de l’aimant en microteslas (µT) ?'], utiles: ['Ba'],
         raisons: { ...raisons, BT: 'Le champ de la Terre est une autre source de champ : on cherche celui de l’aimant.' },
@@ -6027,6 +6058,7 @@ const SYMBOLES = {
   compatS: { x: 'x', u: 'u', cref: 'x_ref', n: '', theta: '' },
   moteurPas: { N: 'N', D: 'D', Np: 'N_p', U: 'U', R: 'R' },
   champB: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', r2: 'r₂', T: 'θ' },
+  moteurSimple: { N: 'N', Np: 'N_p', D: 'D', U: 'U', R: 'R', a: 'α' },
   boussoleOdg: { Ba: 'B_a', BT: 'B_T', r1: 'r₁', m: 'm' },
   boussole45: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', T: 'θ', m: 'm' },
   rho2: { T: '', mv: 'm_vide', mt: 'm_avec liquide', V: 'V', rho: 'ρ', VL: 'V' },
