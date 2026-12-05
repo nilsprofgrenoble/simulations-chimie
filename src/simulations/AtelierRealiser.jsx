@@ -127,6 +127,6 @@ export function SimulationAtelierRealiser() {
     </>);
   return (
     <ExerciceRea key={it.id} id={it.id} titre={it.titre} detail={it.detail} navigation={navigation}
-      entete={<FilAriane code="REA" couleur={COULEUR_REA} types={TYPES_REA} chapitres={CHAPITRES} sel={{ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st }} setSel={setSel} dansExercice />} />
+      entete={<FilAriane code="REA" couleur={COULEUR_REA} types={TYPES_REA} chapitres={CHAPITRES} sel={{ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch || it.chapitres?.[0] || "", st: sel.st }} setSel={setSel} dansExercice />} />
   );
 }

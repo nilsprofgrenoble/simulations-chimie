@@ -210,6 +210,14 @@ export const Vec = ({ n }) => <math style={{ fontSize: '1.05em' }}><mover><mi>{n
 // Fractions et puissances de 10 dans les textes : « frac(haut|bas) » s'affiche avec une vraie barre de fraction (MathML), « 10^(pH − pK_A) » avec un vrai exposant.
 // Les indices « pK_A » y sont aussi transformés. Les textes de part et d'autre restent du texte normal.
 function fermante(t, i) { let d = 0; for (let k = i; k < t.length; k++) { if (t[k] === '(') d++; else if (t[k] === ')' && --d === 0) return k; } return -1; }
+const SUP_CHIFFRES = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '−' };
+// Exposant écrit en caractères ², ³… juste après une fraction (éventuellement entre parenthèses) : renvoie { exp, fin, paren } ou null
+function exposantApres(t, f, avant) {
+  const paren = avant === '(' && t[f + 1] === ')';
+  let i = f + 1 + (paren ? 1 : 0), exp = '';
+  while (i < t.length && SUP_CHIFFRES[t[i]]) { exp += SUP_CHIFFRES[t[i]]; i++; }
+  return exp ? { exp, fin: i, paren } : (paren ? null : null);
+}
 function mathTexte(t, cle = 'm') {
   const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2})\)|([A-Za-zΔ]+)_([A-Za-zÀ-ÿ0-9−½]+)/g;
   const txt = (x) => { if (x) out.push(<mtext key={`${cle}t${k++}`}>{x.replace(/ /g, '\u00a0')}</mtext>); };
@@ -219,9 +227,18 @@ function mathTexte(t, cle = 'm') {
       const dedans = t.slice(m.index + 5, f); let d = 0, coupe = -1;
       for (let i = 0; i < dedans.length; i++) { if (dedans[i] === '(') d++; else if (dedans[i] === ')') d--; else if (dedans[i] === '|' && d === 0) { coupe = i; break; } }
       if (coupe < 0) continue;
-      txt(t.slice(dernier, m.index));
-      out.push(<mfrac key={`${cle}f${k++}`}><mrow>{mathTexte(dedans.slice(0, coupe), `${cle}n${k}`)}</mrow><mrow>{mathTexte(dedans.slice(coupe + 1), `${cle}d${k}`)}</mrow></mfrac>);
-      dernier = f + 1; re.lastIndex = dernier;
+      const fr = <mfrac key={`${cle}f${k++}`}><mrow>{mathTexte(dedans.slice(0, coupe), `${cle}n${k}`)}</mrow><mrow>{mathTexte(dedans.slice(coupe + 1), `${cle}d${k}`)}</mrow></mfrac>;
+      const ex = exposantApres(t, f, t[m.index - 1]);
+      if (ex) {
+        txt(t.slice(dernier, ex.paren ? m.index - 1 : m.index));
+        out.push(<msup key={`${cle}x${k++}`}><mrow><mo>(</mo>{fr}<mo>)</mo></mrow><mn>{ex.exp}</mn></msup>);
+        dernier = ex.fin;
+      } else {
+        txt(t.slice(dernier, m.index));
+        out.push(fr);
+        dernier = f + 1;
+      }
+      re.lastIndex = dernier;
     } else if (m[0] === 'sqrt(') {
       const f = fermante(t, m.index + 4); if (f < 0) continue;
       txt(t.slice(dernier, m.index));
@@ -250,11 +267,15 @@ function avecMaths(t) {
     const m = RE_MATHS.exec(reste); if (!m) { out.push(<span key={`r${k++}`}>{avecIndices(reste)}</span>); break; }
     const ouvre = m.index + (m[0] === '10^(' ? 3 : 4), f = fermante(reste, ouvre);
     if (f < 0) { out.push(<span key={`r${k++}`}>{avecIndices(reste)}</span>); break; }
-    if (m.index > 0) out.push(<span key={`r${k++}`}>{avecIndices(reste.slice(0, m.index))}</span>);
+    const exF = m[0] === 'frac(' ? exposantApres(reste, f, reste[m.index - 1]) : null;
+    const debutTexte = exF && exF.paren ? m.index - 1 : m.index;
+    if (debutTexte > 0) out.push(<span key={`r${k++}`}>{avecIndices(reste.slice(0, debutTexte))}</span>);
     if (m[0] === 'frac(') {
       const dedans = reste.slice(ouvre + 1, f); let d = 0, coupe = -1;
       for (let i = 0; i < dedans.length; i++) { if (dedans[i] === '(') d++; else if (dedans[i] === ')') d--; else if (dedans[i] === '|' && d === 0) { coupe = i; break; } }
-      out.push(<math key={`f${k++}`} style={{ fontSize: '1.05em', whiteSpace: 'nowrap', mathStyle: 'normal' }}><mfrac><mrow>{mathTexte(dedans.slice(0, coupe))}</mrow><mrow>{mathTexte(dedans.slice(coupe + 1))}</mrow></mfrac></math>);
+      const fr = <mfrac><mrow>{mathTexte(dedans.slice(0, coupe))}</mrow><mrow>{mathTexte(dedans.slice(coupe + 1))}</mrow></mfrac>;
+      out.push(<math key={`f${k++}`} style={{ fontSize: '1.05em', whiteSpace: 'nowrap', mathStyle: 'normal' }}>{exF ? <msup><mrow><mo>(</mo>{fr}<mo>)</mo></mrow><mn>{exF.exp}</mn></msup> : fr}</math>);
+      if (exF) { reste = reste.slice(exF.fin); continue; }
     } else {
       out.push(<math key={`p${k++}`} style={{ fontSize: '1.05em', whiteSpace: 'nowrap' }}>{mathTexte(reste.slice(m.index, f + 1))}</math>);
     }

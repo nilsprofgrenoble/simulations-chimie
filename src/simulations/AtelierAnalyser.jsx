@@ -209,7 +209,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
         {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(e.type === 'qcm' || detail(e) ? r.msg : 'Relisez la question et vérifiez chaque proposition.')}</span> : null}</Verdict>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setEssais(x => ({ ...x, [e.id]: (x[e.id] || 0) + 1 })); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
-          {c && !v && (r.ok || aRepondu(e)) && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
+          {c && !v && (r.ok || aRepondu(e)) && <button onClick={() => { if (!r.ok) suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
           {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
         </div>
       </div>);
@@ -295,6 +295,6 @@ export function SimulationAtelierAnalyser({ naviguer }) {
   return (
     <ExerciceAna key={item.id} fam={item.fam} it={exo} naviguer={naviguer} navigation={navigation}
       suivantExo={() => aller(pos >= 0 ? (pos + 1) % liste.length : 0)}
-      entete={<FilAriane code="ANA" couleur={COULEUR_ANA} types={TYPES_ANA} chapitres={CHAPITRES} sel={ctx} setSel={setSel} dansExercice />} />
+      entete={<FilAriane code="ANA" couleur={COULEUR_ANA} types={TYPES_ANA} chapitres={CHAPITRES} sel={{ ...ctx, ch: ctx.ch || item.chapitres?.[0] || "" }} setSel={setSel} dansExercice />} />
   );
 }

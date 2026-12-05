@@ -160,7 +160,7 @@ export const PLAUSIBLES = [
     ver: '3,7×10³ m·s⁻¹ font plus de 13 000 km·h⁻¹, bien plus vite que le son (340 m·s⁻¹). Dans une canalisation, l’eau circule à quelques m·s⁻¹ au plus.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
-      V('Q_V est resté en m³·h⁻¹ au lieu d’être converti en m³·s⁻¹', '7,2 m³·h⁻¹ = 2,0×10⁻³ m³·s⁻¹. Oublier de diviser par 3 600 rend v 3 600 fois trop grande : frac(3,7×10³|3) 600 ≈ 1,0 m·s⁻¹.'),
+      V('Q_V est resté en m³·h⁻¹ au lieu d’être converti en m³·s⁻¹', '7,2 m³·h⁻¹ = 2,0×10⁻³ m³·s⁻¹. Oublier de diviser par 3 600 rend v 3 600 fois trop grande : frac(3,7×10³|3 600) ≈ 1,0 m·s⁻¹.'),
       F('Le diamètre a été utilisé comme s’il s’agissait du rayon dans la formule de S', 'Cela multiplierait la section par 4 : v serait 4 fois plus petite (≈ 0,25 m·s⁻¹), pas des milliers de fois plus grande.'),
       F('Le diamètre est resté en millimètres au lieu d’être converti en mètres', 'S serait comptée 1 963 au lieu de 1,96×10⁻³ (m²) : v serait minuscule (≈ 10⁻⁶ m·s⁻¹), pas gigantesque.'),
     ] }),
@@ -745,7 +745,7 @@ export const PLAUSIBLES = [
       F('de l’ordre de 0,3 A, comme la lampe de poche', 'La résistance est environ 100 fois plus grande : à tension comparable, le courant est bien plus petit.'),
       F('plus de 1 A, car 2,2 kΩ est un grand nombre', 'Une grande résistance laisse passer peu de courant, pas beaucoup.'),
     ] },
-    ver: '2,7 A, c’est près de dix fois l’intensité d’une lampe de poche, pour un résistor de l’ordre du kΩ sous 6 V : une ampoule de lampe de poche (≈ 20 Ω) n’est traversée que par 0,3 A ! Avec R = 2 200 Ω, I = frac(6,0|2) 200 ≈ 2,7×10⁻³ A = 2,7 mA.',
+    ver: '2,7 A, c’est près de dix fois l’intensité d’une lampe de poche, pour un résistor de l’ordre du kΩ sous 6 V : une ampoule de lampe de poche (≈ 20 Ω) n’est traversée que par 0,3 A ! Avec R = 2 200 Ω, I = frac(6,0|2 200) ≈ 2,7×10⁻³ A = 2,7 mA.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
       V('R n’a pas été convertie de kΩ en Ω', 'Il a calculé frac(6,0|2,2) = 2,7 : le calcul est juste, mais avec R en Ω il faut R = 2 200 Ω, d’où I = 2,7×10⁻³ A.'),
@@ -2596,7 +2596,7 @@ export const PLAUSIBLES = [
     ver: 'Une vitesse de 2,3 × 10⁵ m/s dépasse largement la célérité du son (et même celle d’un avion) : elle est invraisemblable pour un chariot, et la relation n’est plus valable. L’élève a inversé le rapport : v = frac(c × δf|f_e) = frac(340 × 60|40 000) = 0,51 m/s.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
-      V('il a inversé le rapport : il fallait calculer frac(c × δf|f_e)', 'v = frac(340 × 60|40) 000 = 0,51 m/s.'),
+      V('il a inversé le rapport : il fallait calculer frac(c × δf|f_e)', 'v = frac(340 × 60|40 000) = 0,51 m/s.'),
       F('il aurait dû convertir f_e en kilohertz avant de calculer', 'δf et f_e doivent au contraire être dans la même unité (ici le hertz).'),
       F('il a oublié que la célérité du son vaut 340 m/s', 'Il a bien utilisé c = 340 m/s ; l’erreur vient du rapport frac(δf|f_e).'),
     ] }),
@@ -2683,7 +2683,7 @@ export const PLAUSIBLES = [
       F('quelques millions de Bq', 'Il faudrait que chaque noyau ait une probabilité de l’ordre de 0,1 de se désintégrer chaque seconde, ce qui correspond à une demi-vie de quelques secondes.'),
       F('quelques millièmes de Bq', 'Il faudrait une demi-vie de plusieurs milliers d’années, pas de quelques jours.'),
     ] },
-    ver: 'Le becquerel est une désintégration par seconde : λ doit être en s⁻¹. Avec λ en j⁻¹, A = 3,5 × 10⁶ est un nombre de désintégrations par jour. En s⁻¹ : λ = frac(0,0866|86) 400 = 1,0 × 10⁻⁶ s⁻¹, donc A = 1,0 × 10⁻⁶ × 4,0 × 10⁷ = 40 Bq. Le résultat annoncé est 86 400 fois trop grand.',
+    ver: 'Le becquerel est une désintégration par seconde : λ doit être en s⁻¹. Avec λ en j⁻¹, A = 3,5 × 10⁶ est un nombre de désintégrations par jour. En s⁻¹ : λ = frac(0,0866|86 400) = 1,0 × 10⁻⁶ s⁻¹, donc A = 1,0 × 10⁻⁶ × 4,0 × 10⁷ = 40 Bq. Le résultat annoncé est 86 400 fois trop grand.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
       V('il a laissé λ en j⁻¹ : résultat en désintégrations par jour', 'Pour avoir des becquerels, il faut diviser λ (en j⁻¹) par 86 400 : A = 40 Bq.'),
@@ -4732,7 +4732,7 @@ export const PLAUSIBLES = [
       F('de l’ordre de 3 000 W', 'Ce serait dix fois plus que nécessaire : monter 0,7 kg de 45 m chaque seconde demande environ 0,7 × 10 × 45 ≈ 300 W.'),
       V('de l’ordre de 300 W', '0,7 kg × 10 N·kg⁻¹ × 45 m ≈ 300 J chaque seconde, soit environ 300 W.'),
     ] },
-    ver: 'La puissance utile est η·P_e = 0,40 × 750 = 300 W. Le débit vaut frac(2,4|3) 600 ≈ 6,7×10⁻⁴ m³·s⁻¹ (0,67 L·s⁻¹), donc ΔP = frac(300|6,7×10⁻⁴) ≈ 4,5×10⁵ Pa = 4,5 bar, soit environ 46 m d’eau. Ce débit est faible : la puissance nécessaire pour monter 0,67 kg d’eau par seconde de 46 m est m·g·h ≈ 0,67 × 9,81 × 46 ≈ 300 W. Le résultat est cohérent.',
+    ver: 'La puissance utile est η·P_e = 0,40 × 750 = 300 W. Le débit vaut frac(2,4|3 600) ≈ 6,7×10⁻⁴ m³·s⁻¹ (0,67 L·s⁻¹), donc ΔP = frac(300|6,7×10⁻⁴) ≈ 4,5×10⁵ Pa = 4,5 bar, soit environ 46 m d’eau. Ce débit est faible : la puissance nécessaire pour monter 0,67 kg d’eau par seconde de 46 m est m·g·h ≈ 0,67 × 9,81 × 46 ≈ 300 W. Le résultat est cohérent.',
     q2: 'Quel raisonnement est correct ?',
     options: [
       V('Plausible : 300 W utiles pour un débit de 0,67 L·s⁻¹ donnent 4,5 bar, soit 46 m d’eau', 'Le débit est faible : monter 0,67 kg·s⁻¹ de 46 m demande 0,67 × 9,81 × 46 ≈ 300 W, ce qui correspond bien à η·P_e.'),
@@ -4819,7 +4819,7 @@ export const PLAUSIBLES = [
   P({ id: 'therm-cuve-ok', domaine: 'Transferts thermiques', niveau: 2, titre: 'Chauffer une grande cuve', plausible: true,
     enonce: 'Une cuve contient 2 000 kg d’eau à 15 °C. Une résistance de 3,0 kW la chauffe jusqu’à 60 °C (pertes thermiques négligées, c = 4 180 J·kg⁻¹·K⁻¹). Un élève calcule la durée de chauffe Δt = frac(m·c·Δθ|P) et trouve Δt = 35 h.',
     reperes: [['Chauffer 1 kg d’eau de 1 K', 'environ 4 kJ'], ['Bouilloire de 2 kW', 'chauffe 1 L d’eau de 20 °C à 100 °C en environ 3 min']],
-    ver: 'La durée surprend, mais elle est cohérente : l’énergie nécessaire est environ 2 000 × 45 × 4 kJ ≈ 3,6×10⁸ J, soit frac(3,6×10⁸|3) 000 ≈ 1,2×10⁵ s ≈ 33 h. Le calcul exact donne frac(2 000 × 4 180 × 45|3 000) ≈ 1,25×10⁵ s ≈ 34,8 h. Comparée à la bouilloire, la cuve contient 2 000 fois plus d’eau pour une puissance à peine plus grande : une durée de l’ordre de la journée est normale. Les pertes, négligées ici, l’allongeraient encore.',
+    ver: 'La durée surprend, mais elle est cohérente : l’énergie nécessaire est environ 2 000 × 45 × 4 kJ ≈ 3,6×10⁸ J, soit frac(3,6×10⁸|3 000) ≈ 1,2×10⁵ s ≈ 33 h. Le calcul exact donne frac(2 000 × 4 180 × 45|3 000) ≈ 1,25×10⁵ s ≈ 34,8 h. Comparée à la bouilloire, la cuve contient 2 000 fois plus d’eau pour une puissance à peine plus grande : une durée de l’ordre de la journée est normale. Les pertes, négligées ici, l’allongeraient encore.',
     q2: 'Quel argument justifie correctement que ce résultat est plausible ?',
     options: [
       V('2 000 kg × 45 K × 4 kJ·kg⁻¹·K⁻¹ ≈ 3,6×10⁸ J, ce qui fait environ 33 h à 3 kW', 'C’est une vraie vérification : elle recalcule l’énergie avec le repère, puis la divise par la puissance.'),
@@ -4887,7 +4887,7 @@ export const PLAUSIBLES = [
       F('N = 0, puisque la sonde devrait délivrer 0 V à 0 °C', 'Rien n’impose 0 V à 0 °C : la courbe d’étalonnage donne ici 0,50 V.'),
       F('N voisin de 500, au milieu de la plage', 'N = 500 correspondrait à environ 2,5 V, soit près de 200 °C : on a confondu 0,50 V avec la moitié de la plage.'),
     ] },
-    ver: 'Calcul : U = frac(102 × 5,00|1) 023 ≈ 0,4985 V, puis θ = frac(0,4985 − 0,500|0,0100) ≈ −0,15 °C, soit −0,1 °C arrondi. La résolution du montage vaut frac(q|0,0100) V·°C⁻¹ ≈ 0,5 °C : le résultat est bien compatible avec 0 °C. Le décalage de 0,50 V de la courbe est volontaire : il permet de mesurer aussi des températures négatives avec un CAN qui n’accepte que des tensions positives (N = 0 correspondrait à −50 °C).',
+    ver: 'Calcul : U = frac(102 × 5,00|1 023) ≈ 0,4985 V, puis θ = frac(0,4985 − 0,500|0,0100) ≈ −0,15 °C, soit −0,1 °C arrondi. La résolution du montage vaut frac(q|0,0100) V·°C⁻¹ ≈ 0,5 °C : le résultat est bien compatible avec 0 °C. Le décalage de 0,50 V de la courbe est volontaire : il permet de mesurer aussi des températures négatives avec un CAN qui n’accepte que des tensions positives (N = 0 correspondrait à −50 °C).',
     q2: 'Quel raisonnement est correct ?',
     options: [
       V('Cohérent : à 0 °C la courbe donne 0,50 V, soit N ≈ 102, à la résolution près', 'La courbe d’étalonnage donne directement 0,50 V à 0 °C, ce qui correspond à N = frac(0,50 × 1 023|5,00) ≈ 102. L’écart de 0,15 °C est inférieur à la résolution (≈ 0,5 °C).'),
@@ -4917,7 +4917,7 @@ export const PLAUSIBLES = [
       F('de l’ordre de 5 mV : moyenner ne change pas la dispersion', 'Erreur : croire que la moyenne n’apporte rien. La moyenne de plusieurs acquisitions fluctue moins qu’une acquisition isolée.'),
       F('de l’ordre de 0,05 mV : la dispersion est divisée par 100', 'Erreur : diviser par N au lieu de sqrt(N). Le gain est en sqrt(N).'),
     ] },
-    ver: 'Calcul : U = frac(252,4 × 5,00|1) 023 ≈ 1,2336 V. L’écart-type d’une acquisition vaut environ 1 code, soit 4,9 mV ; la moyenne de 100 acquisitions a donc une incertitude-type u = frac(4,9|sqrt(100)) ≈ 0,5 mV, inférieure au quantum. Donner U au millivolt près est raisonnable. Cela fonctionne parce que le bruit fait osciller le code entre plusieurs valeurs : sans bruit, les 100 acquisitions donneraient le même code et la moyenne n’apporterait rien. Attention : cela améliore la fidélité, pas la justesse (erreur de gain ou d’alimentation).',
+    ver: 'Calcul : U = frac(252,4 × 5,00|1 023) ≈ 1,2336 V. L’écart-type d’une acquisition vaut environ 1 code, soit 4,9 mV ; la moyenne de 100 acquisitions a donc une incertitude-type u = frac(4,9|sqrt(100)) ≈ 0,5 mV, inférieure au quantum. Donner U au millivolt près est raisonnable. Cela fonctionne parce que le bruit fait osciller le code entre plusieurs valeurs : sans bruit, les 100 acquisitions donneraient le même code et la moyenne n’apporterait rien. Attention : cela améliore la fidélité, pas la justesse (erreur de gain ou d’alimentation).',
     q2: 'Quel raisonnement est correct ?',
     options: [
       V('Cohérent : le bruit fait varier le code, et l’incertitude de la moyenne vaut environ frac(4,9 mV|sqrt(100)) ≈ 0,5 mV', 'La moyenne de nombreuses acquisitions bruitées peut être plus fine qu’une seule : le gain est de sqrt(100) = 10, et l’incertitude 0,5 mV est bien inférieure au quantum de 4,9 mV.'),
@@ -5128,7 +5128,7 @@ export const PLAUSIBLES = [
       F('de l’ordre de 2 000', 'Ce serait supérieur à 1 023, valeur maximale d’un CAN 10 bits.'),
       F('de l’ordre de 50', 'Ce serait seulement 5 % de la plage, alors que 2,3 V en représentent presque la moitié.'),
     ] },
-    ver: 'N est dans la plage 0 – 1 023. Estimation : 2,3 V représente un peu moins de la moitié de 5,0 V (46 %), donc N doit être un peu inférieur à 512 : 471 convient (frac(471|1) 023 ≈ 0,46). Hypothèse : réponse linéaire entre 0 V et 5,0 V.',
+    ver: 'N est dans la plage 0 – 1 023. Estimation : 2,3 V représente un peu moins de la moitié de 5,0 V (46 %), donc N doit être un peu inférieur à 512 : 471 convient (frac(471|1 023) ≈ 0,46). Hypothèse : réponse linéaire entre 0 V et 5,0 V.',
     q2: 'Quel raisonnement confirme ce résultat ?',
     options: [
       V('Comparer 2,3 V à la moitié de la plage : N doit valoir un peu moins de 512', 'Une estimation par proportion suffit pour juger l’ordre de grandeur.'),
@@ -9006,7 +9006,7 @@ export const COMPATIBLES = [
     ] },
   { id: 'sig-can-moyenne-alimentation', domaine: 'Transmission de signaux numériques', niveau: 3, titre: 'Tension lue par un Arduino : moyenne et alimentation',
     ...presenter({ schema: { type: 'canEtalon', ref: '2,500 V' }, contexte: 'Une carte Arduino (CAN de 10 bits, alimentée par le port USB) mesure une tension de référence délivrée par une source étalon dont l’incertitude est négligeable.',
-      liste: [['Tension de référence', '2,500 V'], ['Calcul de la tension par la carte', 'U = frac(N × 5,00|1) 023, ce qui suppose une alimentation de 5,00 V exactement (non vérifiée au voltmètre)'], ['Résultat', 'moyenne de 16 acquisitions : U = 2,514 V'], ['Bruit', 'écart-type d’une acquisition s = 12 mV, donc u_A = frac(12|sqrt(16)) = 3,0 mV pour la moyenne'], ['Incertitude due à l’alimentation (type B)', 'l’alimentation est supposée égale à 5,00 V, avec une incertitude-type u(V_alim) = 8 mV ; comme U = frac(N × V_alim|1) 023 est proportionnelle à V_alim, u_B = frac(U × u(V_alim)|V_alim) = frac(2,5 × 0,008|5,00) = 4,0 mV']],
+      liste: [['Tension de référence', '2,500 V'], ['Calcul de la tension par la carte', 'U = frac(N × 5,00|1 023), ce qui suppose une alimentation de 5,00 V exactement (non vérifiée au voltmètre)'], ['Résultat', 'moyenne de 16 acquisitions : U = 2,514 V'], ['Bruit', 'écart-type d’une acquisition s = 12 mV, donc u_A = frac(12|sqrt(16)) = 3,0 mV pour la moyenne'], ['Incertitude due à l’alimentation (type B)', 'l’alimentation est supposée égale à 5,00 V, avec une incertitude-type u(V_alim) = 8 mV ; comme U = frac(N × V_alim|1 023) est proportionnelle à V_alim, u_B = frac(U × u(V_alim)|V_alim) = frac(2,5 × 0,008|5,00) = 4,0 mV']],
       suite: 'On retient ces deux sources d’incertitude, indépendantes.' }),
     reperes: [['Mesure', 'x = 2,514 V (moyenne de 16 acquisitions)'], ['Composantes', 'u_A = 3,0 mV (bruit moyenné) ; u_B = 4,0 mV (incertitude liée à l’alimentation supposée de 5,00 V)'], ['Incertitude composée', 'u_c = sqrt(u_A² + u_B²)'], ['Référence', 'x_ref = 2,500 V'], ['Règle', 'compatible si |x − x_ref| ≤ 2·u_c (composantes indépendantes ; 2 facteur d’élargissement, ≈ 95 % si loi normale ; référence supposée exacte)']],
     ecart: 14, uEcart: 'mV', uc: 5.0, seuil: 10, compatible: false,

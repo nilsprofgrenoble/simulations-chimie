@@ -252,7 +252,7 @@ export const PROBLEMES = [
       etapes: [
         { id: 'd', t: 'Convertir le diamètre en mètres : d = 0,020 m', dep: [], e: '20 mm = 2,0 × 10⁻² m.' },
         { id: 'S', t: 'Calculer la section S = frac(π × d²|4)', dep: ['d'], e: 'S = frac(π × 0,020²|4) = 3,14 × 10⁻⁴ m².' },
-        { id: 'Q', t: 'Convertir le débit en m³·s⁻¹', dep: [], e: 'Q_V = frac(3,0|3) 600 = 8,33 × 10⁻⁴ m³·s⁻¹.' },
+        { id: 'Q', t: 'Convertir le débit en m³·s⁻¹', dep: [], e: 'Q_V = frac(3,0|3 600) = 8,33 × 10⁻⁴ m³·s⁻¹.' },
         { id: 'v', t: 'Calculer v = frac(Q_V|S)', dep: ['S', 'Q'], e: 'v = frac(8,33 × 10⁻⁴|3,14) × 10⁻⁴ = 2,65 m·s⁻¹.' },
         { id: 'c', t: 'Comparer v à 1,5 m·s⁻¹ et conclure', dep: ['v'], e: '2,65 m·s⁻¹ > 1,5 m·s⁻¹.' },
       ],
@@ -300,7 +300,7 @@ export const PROBLEMES = [
     ] },
     demarche: {
       etapes: [
-        { id: 'q', t: 'Calculer le quantum q du CAN', dep: [], e: 'q = frac(5|1) 023 = 4,89 mV.' },
+        { id: 'q', t: 'Calculer le quantum q du CAN', dep: [], e: 'q = frac(5|1 023) = 4,89 mV.' },
         { id: 'u', t: 'Calculer la variation de tension ΔU produite par 0,2 °C', dep: [], e: 'ΔU = 10 × 0,2 = 2 mV.' },
         { id: 'c', t: 'Comparer ΔU au quantum q et conclure', dep: ['q', 'u'], e: '2 mV < 4,89 mV : la variation peut passer inaperçue.' },
       ],
@@ -312,7 +312,7 @@ export const PROBLEMES = [
     conclusion: { q: 'Quelle conclusion obtient-on ?', options: [
       V('Non : 0,2 °C ne produit que 2 mV, moins que le quantum (4,9 mV)', 'La résolution en température vaut frac(q|s) = frac(4,89|10) ≈ 0,49 °C : le montage ne distingue pas des variations inférieures à environ 0,5 °C.'),
       F('Oui : 0,2 °C produit 2 mV, et le CAN mesure jusqu’à 5 V', 'La plage dit jusqu’où l’on mesure, pas avec quelle finesse : c’est le quantum qu’il faut comparer.'),
-      F('Oui : le quantum vaut frac(5|1) 023 ≈ 0,0049 °C, très petit devant 0,2 °C', 'Erreur d’unité : le quantum est une tension (4,89 mV), pas une température. Il faut le diviser par la sensibilité.'),
+      F('Oui : le quantum vaut frac(5|1 023) ≈ 0,0049 °C, très petit devant 0,2 °C', 'Erreur d’unité : le quantum est une tension (4,89 mV), pas une température. Il faut le diviser par la sensibilité.'),
     ] },
     retenir: ['Résolution en température : Δθ_min = frac(q|s) (q : quantum ; s : sensibilité).'],
   },
@@ -455,7 +455,7 @@ export const PROBLEMES = [
       etapes: [
         { id: 'm', t: 'Calculer la masse d’eau : m = ρ × V', dep: [], e: 'm = 1,0 × 200 = 200 kg.' },
         { id: 'Q', t: 'Calculer l’énergie : Q = m × c × (θ_f − θ_i)', dep: ['m'], e: 'Q = 200 × 4 180 × 45 = 3,76 × 10⁷ J.' },
-        { id: 't', t: 'Calculer la durée : Δt = frac(Q|P) (Q en J, P en W, Δt en s)', dep: ['Q'], e: 'Δt = frac(3,76 × 10⁷|2) 200 = 1,71 × 10⁴ s.' },
+        { id: 't', t: 'Calculer la durée : Δt = frac(Q|P) (Q en J, P en W, Δt en s)', dep: ['Q'], e: 'Δt = frac(3,76 × 10⁷|2 200) = 1,71 × 10⁴ s.' },
         { id: 'c', t: 'Convertir Δt en heures, comparer à 8 h et conclure', dep: ['t'], e: '1,71 × 10⁴ s = 4,75 h < 8 h.' },
       ],
       pieges: [
@@ -562,7 +562,7 @@ export const PROBLEMES = [
         { id: 'c', t: 'Multiplier par 10 : concentration du vinaigre', dep: ['cd'], e: 'c = 1,02 mol·L⁻¹.' },
         { id: 'm', t: 'Calculer la masse d’acide dans 1 L de vinaigre : m = c × M', dep: ['c'], e: 'm = 1,02 × 60,0 = 61,2 g.' },
         { id: 'mv', t: 'Calculer la masse d’un litre de vinaigre avec la densité', dep: [], e: '1,01 × 1 000 = 1 010 g.' },
-        { id: 'p', t: 'Calculer le pourcentage massique et le comparer à 6 %', dep: ['m', 'mv'], e: 'frac(61,2|1) 010 × 100 = 6,06 %.' },
+        { id: 'p', t: 'Calculer le pourcentage massique et le comparer à 6 %', dep: ['m', 'mv'], e: 'frac(61,2|1 010) × 100 = 6,06 %.' },
       ],
       pieges: [
         ['Mesurer le pH du vinaigre', 'Acide faible : le pH ne donne pas la concentration.'],
@@ -988,7 +988,7 @@ export const PROBLEMES = [
       F('q = frac(V_max − V_min|2ⁿ − 1)', 'Donne le quantum du CAN (une tension), qui n’est pas le nombre N lui-même.'),
     ] },
     hypotheses: { options: [
-      V('Le CAN répond linéairement entre 0 V (N = 0) et 5,0 V (N = 1 023)', 'Hypothèse qui justifie N = U × 1 023 / 5,0. Une autre convention (q = frac(5,0|1) 024) change N de moins de 0,1 %.'),
+      V('Le CAN répond linéairement entre 0 V (N = 0) et 5,0 V (N = 1 023)', 'Hypothèse qui justifie N = U × 1 023 / 5,0. Une autre convention (q = frac(5,0|1 024)) change N de moins de 0,1 %.'),
       V('Le courant absorbé par l’entrée du CAN est négligeable', 'Sinon, l’entrée du CAN serait en parallèle avec R et modifierait le partage de tension du pont.'),
       V('La caractéristique de la photorésistance est valable à la température de fonctionnement', 'Elle est mesurée dans des conditions données ; la résistance dépend un peu de la température.'),
       F('La température de l’air varie fortement pendant la mesure', 'C’est l’inverse : on suppose qu’elle ne perturbe pas la mesure.'),
@@ -1034,7 +1034,7 @@ export const PROBLEMES = [
       ['les éclairements 450, 1 020 et 1 500 lx pris isolément', false, 'Ils ne servent qu’à encadrer ou retrouver la bonne ligne du tableau.'],
     ],
     relations: { options: [
-      V('U_R = frac(N × 5,0|1) 023', 'Relation inverse de N = U × 1 023 / 5,0.'),
+      V('U_R = frac(N × 5,0|1 023)', 'Relation inverse de N = U × 1 023 / 5,0.'),
       V('R_p = frac(R × (U_G − U_R)|U_R)', 'On isole R_p dans U_R = frac(U_G × R|R + R_p) : U_G − U_R est la tension aux bornes de R_p, et le courant est le même dans R et R_p.'),
       F('R_p = frac(R × U_R|U_G − U_R)', 'Rapport inversé : on obtiendrait R_p ≈ 0,73 kΩ, qui ne correspond pas au tableau.'),
       F('E = N', 'N est un nombre sans dimension, ce n’est pas un éclairement en lux.'),
@@ -1047,7 +1047,7 @@ export const PROBLEMES = [
     ] },
     demarche: {
       etapes: [
-        { id: 'ur', t: 'Convertir N en tension U_R', dep: [], e: 'U_R = frac(432 × 5,0|1) 023 ≈ 2,11 V.' },
+        { id: 'ur', t: 'Convertir N en tension U_R', dep: [], e: 'U_R = frac(432 × 5,0|1 023) ≈ 2,11 V.' },
         { id: 'rp', t: 'Calculer R_p avec le pont diviseur', dep: ['ur'], e: 'R_p = frac(1,0 × (5,0 − 2,11)|2,11) ≈ 1,37 kΩ.' },
         { id: 'e', t: 'Lire l’éclairement qui correspond à R_p dans le tableau', dep: ['rp'], e: 'R_p = 1,37 kΩ correspond à E = 720 lx.' },
       ],
@@ -1475,18 +1475,18 @@ export const RELATIONS = [
   { id: 'can-u-vers-n', domaine: 'Transmission de signaux numériques', titre: 'De la tension au nombre N',
     ...presenter({ schema: { type: 'chaine', apres: { actif: [2, 3], inconnu: 3, note: 'La tension U_R est connue : on cherche N.' }, seulementApres: true }, contexte: 'Une tension est envoyée sur l’entrée d’un CAN. On suppose une réponse linéaire : 0 V correspond à N = 0 et 5,0 V à N = 1 023.', liste: [['Tension à l’entrée', 'U_R = 2,3 V'], ['CAN', '10 bits, plage 0 – 5,0 V']], suite: 'On cherche le nombre N fourni par le CAN.' }),
     q: 'Quelle relation permet de répondre ?', options: [
-      V('N = U × 1 023 / 5,0', 'Proportionnalité : frac(N|1) 023 = frac(U|5,0). Ici N = 2,3 × 1 023 / 5,0 ≈ 471 (partie entière : 470 ou 471 selon l’arrondi).'),
-      F('N = frac(U × 5,0|1) 023', 'Rapport inversé : on obtiendrait N ≈ 0,011, qui n’a rien d’un nombre entre 0 et 1 023. Le résultat doit être un nombre de 0 à 1 023.'),
-      F('N = U / 2¹⁰', 'On divise par 1 024 sans tenir compte de la plage 0 – 5,0 V : on obtiendrait N ≈ 0,002. Le quantum q = frac(5,0|1) 023 est en volts, il faut diviser la tension par q.'),
-      F('N = U × 1 024 / 5,0', 'Presque la même chose, mais N serait égal à 1 024 pour 5,0 V, impossible sur 10 bits : le plus grand nombre est 2¹⁰ − 1 = 1 023. Le quantum est q = frac(5,0|1) 023 et N = frac(U|q) = U × 1 023 / 5,0.'),
+      V('N = U × 1 023 / 5,0', 'Proportionnalité : frac(N|1 023) = frac(U|5,0). Ici N = 2,3 × 1 023 / 5,0 ≈ 471 (partie entière : 470 ou 471 selon l’arrondi).'),
+      F('N = frac(U × 5,0|1 023)', 'Rapport inversé : on obtiendrait N ≈ 0,011, qui n’a rien d’un nombre entre 0 et 1 023. Le résultat doit être un nombre de 0 à 1 023.'),
+      F('N = U / 2¹⁰', 'On divise par 1 024 sans tenir compte de la plage 0 – 5,0 V : on obtiendrait N ≈ 0,002. Le quantum q = frac(5,0|1 023) est en volts, il faut diviser la tension par q.'),
+      F('N = U × 1 024 / 5,0', 'Presque la même chose, mais N serait égal à 1 024 pour 5,0 V, impossible sur 10 bits : le plus grand nombre est 2¹⁰ − 1 = 1 023. Le quantum est q = frac(5,0|1 023) et N = frac(U|q) = U × 1 023 / 5,0.'),
     ] },
   { id: 'can-n-vers-u', domaine: 'Transmission de signaux numériques', titre: 'Du nombre N à la tension',
     ...presenter({ schema: { type: 'chaine', apres: { actif: [3, 2], inconnu: 2, note: 'N est connu : on remonte vers U_R.' }, seulementApres: true }, contexte: 'Un CAN fournit un nombre N au microcontrôleur. Sa réponse est linéaire : N = 0 pour 0 V et N = 1 023 pour 5,0 V.', liste: [['CAN', '10 bits, plage 0 – 5,0 V'], ['Nombre fourni', 'N = 593']], suite: 'On cherche la tension U appliquée à l’entrée.' }),
     q: 'Quelle relation permet de répondre ?', options: [
-      V('U = frac(N × 5,0|1) 023', 'Relation inverse de la proportionnalité frac(N|1) 023 = frac(U|5,0). Ici U = frac(593 × 5,0|1) 023 ≈ 2,9 V, valeur comprise entre 0 et 5,0 V.'),
+      V('U = frac(N × 5,0|1 023)', 'Relation inverse de la proportionnalité frac(N|1 023) = frac(U|5,0). Ici U = frac(593 × 5,0|1 023) ≈ 2,9 V, valeur comprise entre 0 et 5,0 V.'),
       F('U = N × 1 023 / 5,0', 'Rapport inversé : on trouverait U ≈ 121 000 V. Une tension supérieure à la plage 0 – 5,0 V n’a aucun sens.'),
       F('U = frac(N|5,0)', 'Il manque le facteur 1 023 : on trouverait U ≈ 119 V, hors de la plage 0 – 5,0 V.'),
-      F('U = 5,0 − frac(N|1) 023', 'On retranche au lieu de multiplier : la tension doit être proportionnelle à N (0 V pour N = 0).'),
+      F('U = 5,0 − frac(N|1 023)', 'On retranche au lieu de multiplier : la tension doit être proportionnelle à N (0 V pour N = 0).'),
     ] },
   { id: 'sig-rel-sensibilite', domaine: 'Transmission de signaux numériques', titre: 'La sensibilité d’une sonde de température',
     ...presenter({ contexte: 'Une sonde de température délivre une tension qui varie linéairement avec la température, mais qui n’est pas nulle à 0 °C.', liste: [['Tension à 0 °C', '0,50 V'], ['Tension à 100 °C', '1,50 V']], suite: 'On cherche la sensibilité s de la sonde : la variation de tension produite par une variation de température de 1 °C.' }),
@@ -1618,7 +1618,7 @@ export const HYPOTHESES = [
       F('Solution titrante plus concentrée que la solution titrée', 'Pratique pour la précision, mais pas nécessaire.'),
     ] },
   { id: 'can', domaine: 'Transmission de signaux numériques', titre: 'Conversion par un CAN',
-    ...presenter({ contexte: 'On calcule le nombre donné par un CAN.', liste: [['Relation utilisée', 'N = partie entière de frac(U|q)'], ['Où', 'U : tension d’entrée ; q : quantum du CAN, q = plage / (2ⁿ − 1)'], ['Remarque', 'pour 10 bits et 5 V, q = frac(5|1) 023 : c’est la proportionnalité N = U × 1 023 / 5 utilisée par la carte Arduino']] }), options: [
+    ...presenter({ contexte: 'On calcule le nombre donné par un CAN.', liste: [['Relation utilisée', 'N = partie entière de frac(U|q)'], ['Où', 'U : tension d’entrée ; q : quantum du CAN, q = plage / (2ⁿ − 1)'], ['Remarque', 'pour 10 bits et 5 V, q = frac(5|1 023) : c’est la proportionnalité N = U × 1 023 / 5 utilisée par la carte Arduino']] }), options: [
       V('CAN idéal : pas de bruit, ni d’erreur de gain ou de décalage', 'Un CAN réel peut se tromper d’une ou deux unités.'),
       V('U est comprise dans la plage du CAN', 'Au-delà, N reste bloqué à sa valeur maximale (saturation).'),
       V('U ne varie pas pendant la durée de la conversion', 'Sinon la valeur convertie ne correspond à aucun instant précis.'),

@@ -53,7 +53,7 @@ export function SimulationAtelierSapp() {
       {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}><Pic n="play"/></button>}
       {liste.length > 1 && <button onClick={hasard} aria-label="Exercice au hasard" style={stylePetitBouton(false)}><Pic n="puzzle"/></button>}
     </>);
-  const entete = <FilAriane code="S'APP" couleur={COULEUR_SAPP} types={TYPES_SAPP} chapitres={CHAPITRES} sel={ctx} setSel={setSel} dansExercice />;
+  const entete = <FilAriane code="S'APP" couleur={COULEUR_SAPP} types={TYPES_SAPP} chapitres={CHAPITRES} sel={{ ...ctx, ch: ctx.ch || item.chapitres?.[0] || "" }} setSel={setSel} dansExercice />;
   if (item.type === 'situation') return <ExerciceSituation key={item.id} id={item.brut} entete={entete} navigation={navigation} />;
   if (item.type === 'graphique') return <ExerciceGraphique key={item.id} id={item.brut} entete={entete} navigation={navigation} />;
   return <ExerciceDonnees key={item.id} id={item.brut} q={item.q} entete={entete} navigation={navigation} />;

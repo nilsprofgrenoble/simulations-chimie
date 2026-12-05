@@ -19,12 +19,13 @@ export function FilAriane({ code, couleur, types, chapitres, sel, setSel, dansEx
   const etapes = [{ l: code, v: { ...SEL_VIDE } }];
   if (t) etapes.push({ l: t.nom, v: { type: t.id, niv: '', ens: '', ch: '', st: '', ex: '' } });
   if (t && t.menu && sel.st) cheminMenu(t.menu, sel.st).forEach(n => etapes.push({ l: n.nom, v: { type: t.id, niv: '', ens: '', ch: '', st: n.id, ex: '' } }));
-  const ens = (ENSEIGNEMENTS[sel.niv] || []).find(e => e.key === sel.ens);
-  if (t && sel.niv) etapes.push({ l: niveauLabel(sel.niv), v: { type: t.id, niv: sel.niv, ens: '', ch: '', st: '', ex: '' } });
-  if (t && ens) etapes.push({ l: ens.label, v: { type: t.id, niv: sel.niv, ens: ens.key, ch: '', st: '', ex: '' } });
-  if (t && ch) etapes.push({ l: nomChapitre(ch), v: { type: t.id, niv: sel.niv, ens: sel.ens, ch: ch.id, ex: '' } });
+  const niv = sel.niv || ch?.niveau || '', ensCle = sel.ens || (ch ? enseignementDe(ch) : '');   // exercice ouvert sans passer par le menu : on retrouve la classe et l'enseignement d'après le chapitre
+  const ens = (ENSEIGNEMENTS[niv] || []).find(e => e.key === ensCle);
+  if (t && niv) etapes.push({ l: niveauLabel(niv), v: { type: t.id, niv, ens: '', ch: '', st: '', ex: '' } });
+  if (t && ens) etapes.push({ l: ens.label, v: { type: t.id, niv, ens: ens.key, ch: '', st: '', ex: '' } });
+  if (t && ch) etapes.push({ l: nomChapitre(ch), v: { type: t.id, niv, ens: ensCle, ch: ch.id, ex: '' } });
   const st = ch && sel.st && !(t && t.menu) ? sousThemesDe(ch.id).find(x => x.id === sel.st) : null;
-  if (t && ch && st) etapes.push({ l: st.nom, v: { type: t.id, niv: sel.niv, ens: sel.ens, ch: ch.id, st: st.id, ex: '' } });
+  if (t && ch && st) etapes.push({ l: st.nom, v: { type: t.id, niv, ens: ensCle, ch: ch.id, st: st.id, ex: '' } });
   const dernier = dansExercice ? etapes.length : etapes.length - 1;   // dans un exercice, toutes les étapes sont cliquables
   return (
     <nav aria-label="Où je suis" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 6px', fontSize: 13.5, margin: '0 0 10px' }}>
