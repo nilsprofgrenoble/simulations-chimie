@@ -1117,6 +1117,9 @@ export default function App() {
       if (id !== activeId) ['type', 'niv', 'ens', 'ch', 'st', 'dif'].forEach(k => u.searchParams.delete(k));
       if (id !== 82) { u.searchParams.delete('chap'); u.searchParams.delete('depuis'); }
       if (extra && extra.chap) { u.searchParams.set('chap', extra.chap); if (extra.depuis) u.searchParams.set('depuis', extra.depuis); else u.searchParams.delete('depuis'); }
+      // l'adresse doit annoncer dès le départ la simulation d'arrivée (et non celle de la page quittée : ?sim=82 de la page d'un chapitre) :
+      // les onglets de la simulation (Exercices, Fiche, retour au chapitre) lisent l'adresse dès leur premier affichage, avant qu'elle ne soit remplacée par l'adresse propre
+      u.searchParams.set('sim', String(id));
       if (duDevoir) u.searchParams.set('devoir', '1'); else u.searchParams.delete('devoir');
       // d'un chapitre à un autre : même page (82) mais autre adresse → étape d'historique et page rechargée
       const autreChap = id === 82 && activeId === 82 && u.searchParams.get('chap') !== new URL(window.location.href).searchParams.get('chap');
