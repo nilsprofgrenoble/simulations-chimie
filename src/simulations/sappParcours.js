@@ -23,7 +23,7 @@ export const titreGraphique = s => {
 export function construireItemsSapp({ enonces, situations, scenarios }) {
   const it = (o, rat) => ({ ...o, ...rattachement(rat, o.cle) });
   return [
-    ...enonces.flatMap(e => e.noms.map((nom, q) => it({ id: `${e.id}.${q}`, cle: `34:${e.id}.${q}`, type: 'donnees', atelier: 34, brut: e.id, q, titre: e.titre, detail: nom }, e.domaine))),
+    ...enonces.flatMap(e => e.noms.flatMap((nom, q) => (e.masquees || []).includes(q) ? [] : [it({ id: `${e.id}.${q}`, cle: `34:${e.id}.${q}`, type: 'donnees', atelier: 34, brut: e.id, q, titre: e.titre, detail: nom }, e.domaine)])),
     ...situations.map(s => it({ id: s.id, cle: `34:${s.id}`, type: 'situation', atelier: 34, brut: s.id, titre: s.titre, detail: '' }, s.domaine)),
     ...scenarios.map(s => it({ id: s.id, cle: `35:${s.id}`, type: 'graphique', atelier: 35, brut: s.id, titre: titreGraphique(s), detail: s.domaine || '' }, s.domaine)),
   ];

@@ -3114,7 +3114,7 @@ export const ENONCES = [
 
   // ───────────────────────────── Contrôle des systèmes (TSTL) : moteur pas à pas et champ magnétique
   {
-    id: 'moteurPas', domaine: 'Contrôle des systèmes', titre: 'Un moteur pas à pas piloté par un programme', noms: ['Angle d’un pas', 'Fréquence des pas', 'Vitesse de rotation', 'Rotation obtenue'],
+    id: 'moteurPas', masquees: [2], domaine: 'Contrôle des systèmes', titre: 'Un moteur pas à pas piloté par un programme', noms: ['Angle d’un pas', 'Fréquence des pas', 'Vitesse de rotation', 'Rotation obtenue'],
     gen: () => ({ N: tire([20, 48, 200]), D: tire([4, 5, 8, 10]), Np: tire([100, 200, 400, 600]), U: tire([12, 24]), R: tire([8, 10, 20]) }),
     build: (p, q) => {
       const f = 1000 / p.D;
@@ -3153,7 +3153,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'champB', domaine: 'Contrôle des systèmes', titre: 'Une boussole près d’un aimant', noms: ['Champ total', 'Déviation de l’aiguille', 'Champ de l’aimant plus loin'],
+    id: 'champB', masquees: [0, 1, 2], domaine: 'Contrôle des systèmes', titre: 'Une boussole près d’un aimant', noms: ['Champ total', 'Déviation de l’aiguille', 'Champ de l’aimant plus loin'],
     schema: (p, b) => ({ type: 'boussole', r1: b.tokens.r1.aff, Ba: b.tokens.Ba.aff, BT: b.tokens.BT.aff }),
     gen: () => {
       const Ba = tire([10, 20, 40, 60, 160]), r1 = tire([8, 10, 12]);
