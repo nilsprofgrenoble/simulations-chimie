@@ -22,9 +22,9 @@ const Correction = ({ children }) => (
   <div style={{ fontSize: 13.5, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', color: KIT.txt, lineHeight: 1.7 }}>{children}</div>
 );
 
-function ExerciceRea({ id, titre, detail, entete, navigation }) {
+function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
   const choix = id;
-  const [exo, setExo] = useState(() => FAMILLES.find(f => f.id === id).gen());
+  const [exo, setExo] = useState(() => FAMILLES.find(f => f.id === id).gen(ch));
   const [rep, setRep] = useState({});
   const [chk, setChk] = useState({});
   const [vu, setVu] = useState({});
@@ -32,7 +32,7 @@ function ExerciceRea({ id, titre, detail, entete, navigation }) {
   const [indice, setIndice] = useState({});
   const Q = exo.questions;
 
-  const charger = id => { try { document.activeElement?.blur?.(); } catch { /* sans effet */ } setExo(FAMILLES.find(f => f.id === id).gen()); setRep({}); setChk({}); setVu({}); setEtp(0); setIndice({}); };
+  const charger = id => { try { document.activeElement?.blur?.(); } catch { /* sans effet */ } setExo(FAMILLES.find(f => f.id === id).gen(ch)); setRep({}); setChk({}); setVu({}); setEtp(0); setIndice({}); };
   const resultat = q => (q.type === 'qcm' ? { ok: rep[q.id] === q.bonne, msg: '' } : q.type === 'trace' ? verifierTrace(q, rep[q.id]) : verifier(q, rep[q.id] ?? ''));
   const corriger = (id, vue = false) => { if (vue) suivi.vue(); else suivi.etape(resultat(Q.find(q => q.id === id)).ok); setChk(c => ({ ...c, [id]: true })); };
   const fini = Q.every(q => (chk[q.id] && resultat(q).ok) || vu[q.id]) && Q.every(q => chk[q.id]);
@@ -126,7 +126,7 @@ export function SimulationAtelierRealiser() {
       {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}><Pic n="play"/></button>}
     </>);
   return (
-    <ExerciceRea key={it.id} id={it.id} titre={it.titre} detail={it.detail} navigation={navigation}
+    <ExerciceRea key={`${it.id}:${sel.ch || ''}`} ch={sel.ch || it.chapitres?.[0] || ''} id={it.id} titre={it.titre} detail={it.detail} navigation={navigation}
       entete={<FilAriane code="REA" couleur={COULEUR_REA} types={TYPES_REA} chapitres={CHAPITRES} sel={{ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch || it.chapitres?.[0] || "", st: sel.st }} setSel={setSel} dansExercice />} />
   );
 }

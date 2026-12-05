@@ -1,4 +1,5 @@
 import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
+import { SPECS as SPECS_ISOLER, creerFormule } from './isolerChapitres.js';
 import * as M_CV from './chimieVerteModele.js';
 import * as M_TYR from './typeReactionModele.js';
 import * as M_ALC from './alcoolsModele.js';
@@ -399,9 +400,12 @@ const FORMULES = [
   ] },
 ];
 const symJSX = s => { const [a, b] = s.split('_'); return b ? <>{a}<sub>{b}</sub></> : a; };
-const exprJSX = s => (/frac\(|sqrt\(/.test(s) ? avecIndices(s) : s.split(/(\b[A-Za-zΔρεℓ]+_[A-Za-z]+)/).map((p, i) => (p.includes('_') ? <span key={i}>{symJSX(p)}</span> : p)));
-function genIsoler() {
-  const f = tire(FORMULES), iso = tire(f.iso), g = iso.gen();
+const exprJSX = s => (/frac\(|sqrt\(/.test(s) ? avecIndices(s) : s.split(/((?<![A-Za-z0-9_])[A-Za-zΔρεℓσλτηγΠθφωμ]+_[A-Za-z0-9]+)/).map((p, i) => (p.includes('_') ? <span key={i}>{symJSX(p)}</span> : p)));
+const FORMULES_CH = {};
+const formulesDuChapitre = ch => (FORMULES_CH[ch] ||= (SPECS_ISOLER[ch] || []).map(sp => creerFormule(sp, { melange, alea, nb, csDe })));
+function genIsoler(ch) {
+  const liste = ch && SPECS_ISOLER[ch] ? formulesDuChapitre(ch) : FORMULES;
+  const f = tire(liste), iso = tire(f.iso), g = iso.gen();
   const opts = melange([iso.bonne, ...melange(iso.faux).slice(0, 2)]);
   const q1 = { id: 'i0', type: 'qcm', q: <>Pour la relation <b>{exprJSX(f.nom)}</b>, quelle est l’expression de <b>{symJSX(iso.cible)}</b> ?</>,
     options: opts.map(o => exprJSX(o)), bonne: opts.indexOf(iso.bonne),
@@ -409,7 +413,7 @@ function genIsoler() {
     expl: <>{exprJSX(f.nom)} donne <b>{exprJSX(iso.bonne)}</b>.</> };
   const q2 = { id: 'i1', type: 'num', q: <>Application numérique : {g.donnees.map(([s, v, u], i) => <span key={i}>{i ? ' ; ' : ''}{symJSX(s)} = <b>{nb(v, Math.min(4, Math.max(2, csDe(v))))}{u ? NB + u : ''}</b></span>)}. Calculez <b>{symJSX(iso.cible)}</b>.</>, unite: iso.unite, vrai: g.vrai, csMin: 3,
     aide: `Utilisez l’expression trouvée : ${iso.bonne}. Gardez au moins 3 chiffres significatifs.`,
-    expl: <>{symJSX(iso.cible)} = {g.calc} = <b>{avecU(g.vrai, iso.unite)}</b>.</> };
+    expl: <>{symJSX(iso.cible)} = {typeof g.calc === 'string' ? avecIndices(g.calc) : g.calc} = <b>{avecU(g.vrai, iso.unite)}</b>.</> };
   const qs = [q1, q2];
   if (iso.hom) {
     const bonne = iso.unite;
@@ -418,8 +422,33 @@ function genIsoler() {
     qs.push({ id: 'i2', type: 'qcm', q: <>Vérification d’homogénéité : dans quelle unité s’exprime {symJSX(iso.cible)} ?</>, options: o3, bonne: o3.indexOf(bonne),
       aide: 'Remplacez chaque grandeur par son unité dans l’expression et simplifiez.', expl: <>{iso.hom.join(' ; ')} : l’unité obtenue est <b>{bonne}</b>.</> });
   }
-  return { intro: 'Manipuler une relation : isoler la grandeur cherchée, puis faire l’application numérique en unités SI.', questions: qs,
+  return { intro: 'Manipuler une relation : isoler la grandeur cherchée, puis faire l’application numérique avec les unités indiquées.', questions: qs,
     retenir: ['Isoler d’abord, calculer ensuite (expression littérale puis application numérique).', 'Même opération des deux côtés du signe égal.', 'Contrôler l’unité du résultat (homogénéité).'] };
+}
+
+// ──────────────────────── Appliquer une relation du chapitre (convertir, puis calculer) ────────────────────────
+function genAppliquer(ch) {
+  const liste = ch && SPECS_ISOLER[ch] ? formulesDuChapitre(ch) : FORMULES;
+  let f, iso, g;
+  for (let k = 0; k < 20; k++) {            // on cherche une relation qui permet une conversion ; sinon la dernière tirée
+    f = tire(liste); iso = tire(f.iso); g = iso.gen(true);
+    if (g.conversions && g.conversions.length) break;
+  }
+  const conv = (g.conversions || [])[0];
+  const donnees = g.donnees.map(([s, v, u], i) => <span key={i}>{i ? ' ; ' : ''}{symJSX(s)} = <b>{nb(v, Math.min(4, Math.max(2, csDe(v))))}{u ? NB + u : ''}</b></span>);
+  const qs = [];
+  if (conv) {
+    qs.push({ id: 'a0', type: 'num', q: <>Les données ne sont pas toutes dans l’unité de la relation. Convertissez {symJSX(conv.sym)} = <b>{nb(conv.v, 3)}{NB}{conv.u}</b> en <b>{conv.unite}</b>.</>, unite: conv.unite,
+      vrai: g.si[conv.sym], csMin: 3,
+      aide: `1 ${conv.u} vaut ${nb(conv.f, 3)} ${conv.unite} : multipliez la valeur par ce facteur.`,
+      expl: <>{symJSX(conv.sym)} = {nb(conv.v, 3)} × {nb(conv.f, 3)} = <b>{avecU(g.si[conv.sym], conv.unite)}</b>.</> });
+  }
+  qs.push({ id: 'a1', type: 'num', q: <>Avec la relation <b>{exprJSX(f.nom)}</b>, calculez <b>{symJSX(iso.cible)}</b> (en <b>{iso.unite || 'sans unité'}</b>). Données : {donnees}.</>, unite: iso.unite, vrai: g.vrai, csMin: 3,
+    pieges: conv ? [[g.sansConversion, `Vous avez utilisé ${conv.sym} sans le convertir : écrivez-le d’abord en ${conv.unite}.`]] : [],
+    aide: `Convertissez d’abord les données dans les unités de la relation, puis isolez ${iso.cible} : ${iso.bonne}.`,
+    expl: <>{symJSX(iso.cible)} = {typeof g.calc === 'string' ? avecIndices(g.calc) : g.calc} = <b>{avecU(g.vrai, iso.unite)}</b>.</> });
+  return { intro: <>Relation du chapitre : <b>{exprJSX(f.nom)}</b>. Les données sont écrites comme dans un énoncé ou sur un appareil : pensez à vérifier leurs unités avant de calculer.</>, questions: qs,
+    retenir: ['Convertir chaque donnée dans l’unité de la relation avant de calculer.', 'Isoler la grandeur cherchée, puis faire l’application numérique.', 'Garder 3 chiffres significatifs au résultat.'] };
 }
 
 // ──────────────────────── Famille 7 : chiffres significatifs ────────────────────────
@@ -9067,7 +9096,8 @@ const FAMILLES_BRUTES = [
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
   { id: 'temps-reponse', groupe: 'Graphiques et capteurs', titre: 'Temps de réponse à 5 % d’un capteur', gen: genTemps, domaine: 'Transmission de signaux numériques' },
-  { id: 'isoler', groupe: 'Formules', titre: 'Isoler une grandeur', gen: genIsoler },
+  { id: 'isoler', groupe: 'Formules', titre: 'Isoler une grandeur', chapitres: Object.keys(SPECS_ISOLER), gen: genIsoler },
+  { id: 'appliquer', groupe: 'Formules', titre: 'Appliquer une relation du chapitre : convertir puis calculer', chapitres: Object.keys(SPECS_ISOLER), gen: genAppliquer },
   { id: 'cs', groupe: 'Résultat numérique', titre: 'Chiffres significatifs et arrondi', gen: genCS },
   { id: 'fonctions', groupe: 'Résultat numérique', titre: 'Fonctions usuelles : log, exp, racine', gen: genFonctions },
   { id: 'calculatrice', groupe: 'Résultat numérique', titre: 'Saisie à la calculatrice', gen: genCalculatrice },

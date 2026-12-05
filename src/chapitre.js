@@ -33,7 +33,7 @@ export const exosReaDuChapitre = (exos, chap) => {
   const c = Array.isArray(chap) ? { domaines: chap } : (chap || {});
   if (!c.domaines?.length && !(c.ajouts || []).length) return [];
   const hors = c.hors || [], ajouts = c.ajouts || [];
-  return exos.filter(e => e.comp === 'REA' && !cleDans(e.cle, hors) && ((c.domaines || []).includes(e.domaine) || cleDans(e.cle, ajouts)));
+  return exos.filter(e => e.comp === 'REA' && !cleDans(e.cle, hors) && ((c.domaines || []).includes(e.domaine) || cleDans(e.cle, ajouts) || (c.id && (e.chapitres || []).includes(c.id))));
 };
 
 // exosChap : exercices du chapitre ; etoilesDe(cle) → 0 (pas réussi) à 3
