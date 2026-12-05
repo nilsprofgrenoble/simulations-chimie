@@ -2834,7 +2834,7 @@ export const PREVOIR = [
     ] } },
   { id: 'cir-voltmetre', domaine: 'Circuits électriques', titre: 'Un voltmètre mal branché',
     enonce: 'On veut mesurer la tension aux bornes d’une lampe d’un circuit. Par erreur, un élève change le branchement : il place le voltmètre en série avec la lampe, au lieu de le brancher en dérivation.', q: 'Que se passe-t-il pour la lampe ?', options: [
-      V('elle brille très peu ou pas du tout : le voltmètre bloque presque tout le courant', 'Un voltmètre a une très grande résistance : placé en série, il bloque presque tout le courant.'),
+      V('elle brille très peu ou pas du tout : le courant est presque bloqué', 'Un voltmètre a une très grande résistance : placé en série, il bloque presque tout le courant.'),
       F('elle brille comme avant : l’appareil de mesure ne change rien au circuit', 'Un appareil de mesure fait partie du circuit : mal branché, il le perturbe.'),
       F('elle brille plus fort : le voltmètre laisse passer plus de courant', 'C’est l’inverse : le voltmètre a une très grande résistance, il réduit le courant au lieu de l’augmenter.'),
     ],
@@ -5318,7 +5318,7 @@ export const PREVOIR = [
       F('K ≈ 3,5 × 10⁻⁶ : la transformation est très limitée', 'C’est le rapport inversé : K_A de l’acide doit être au numérateur. Ici l’acide HCOOH est bien plus fort que NH₄⁺, donc K est très supérieure à 1.'),
       V('K ≈ 2,8 × 10⁵ : la transformation est quasi totale', 'K = frac(K_A(HCOOH)|K_A(NH₄⁺)) = frac(10⁻³·⁷⁵|10⁻⁹·²⁰) = 10⁵·⁴⁵ ≈ 2,8 × 10⁵. K est très grande : à l’état final, il reste très peu de réactifs.'),
       F('K ≈ 9 × 10¹² : la transformation est quasi totale', 'On a additionné les pK_A (3,75 + 9,20 = 12,95) au lieu de les soustraire : K dépend de l’écart entre les pK_A, 5,45 unités.'),
-      F('K ≈ 5,45 : la transformation est non totale', '5,45 est l’écart des pK_A, pas la constante : K = 10^5,45 ≈ 2,8 × 10⁵. Une constante aussi grande correspond à une transformation quasi totale.'),
+      F('K ≈ 5,45 : la transformation est non totale', '5,45 est l’écart des pK_A, pas la constante : K = 10^(5,45) ≈ 2,8 × 10⁵. Une constante aussi grande correspond à une transformation quasi totale.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('les pK_A s’additionnent pour donner K', 'K dépend de l’écart entre les pK_A, pas de leur somme.'),
@@ -6039,7 +6039,7 @@ export const PREVOIR = [
     ] } },
   { id: 'uvv-ana-identifier', domaine: 'Spectroscopie UV-visible et loi de Beer-Lambert', titre: 'Diluer un colorant : que devient son spectre ?',
     enonce: 'La solution A, jaune, contient un seul colorant : son spectre d’absorption présente un maximum à 427 nm avec une absorbance de 0,80, ce qui correspond à la valeur tabulée de la tartrazine (427 nm). On dilue A deux fois et on enregistre à nouveau son spectre.', q: 'Sur le nouveau spectre, le maximum d’absorption sera…', options: [
-      V('à 427 nm, avec une absorbance divisée par deux', 'λ_max caractérise l’espèce et ne dépend pas de sa concentration ; A est proportionnelle à c (A = ε × l × c), donc elle est divisée par deux.'),
+      V('toujours à 427 nm, avec une absorbance divisée par deux (soit 0,40)', 'λ_max caractérise l’espèce et ne dépend pas de sa concentration ; A est proportionnelle à c (A = ε × l × c), donc elle est divisée par deux.'),
       F('toujours à 427 nm, et avec la même absorbance de 0,80 qu’avant la dilution', 'La position du maximum ne change pas, mais l’absorbance dépend de la concentration : en diluant, elle diminue.'),
       F('décalé vers 214 nm, soit la moitié de sa valeur initiale de 427 nm', 'La dilution ne décale pas le maximum : λ_max est une propriété de l’espèce.'),
       F('toujours à 427 nm, avec une absorbance multipliée par deux', 'Diluer diminue la concentration, donc l’absorbance : elle ne peut pas augmenter.'),

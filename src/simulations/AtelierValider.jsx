@@ -214,13 +214,11 @@ export function SimulationAtelierValider({ naviguer }) {
   const pos = liste.findIndex(i => i.id === item.id);
   const ctx = { type: item.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, dif: sel.dif };
   const aller = i => setSel({ ...ctx, ex: liste[i].id });
-  const hasard = () => { const n = liste.length; let j = pos; if (n > 1) while (j === pos) j = Math.floor(Math.random() * n); aller(j); };
   const navigation = (
     <>
       <button onClick={() => setSel({ ...ctx, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
       {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
       {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}><Pic n="play"/></button>}
-      {liste.length > 1 && <button onClick={hasard} aria-label="Exercice au hasard" title="Exercice au hasard" style={stylePetitBouton(false)}><Pic n="puzzle"/></button>}
     </>);
   const exo = FAMILLES.find(f => f.id === item.fam).liste.find(x => x.id === item.brut);
   return (

@@ -93,7 +93,7 @@ function Boussole({ r1, Ba, BT }) {
   const u = useId().replace(/:/g, '');
   return (
     <div style={boite} data-schema="boussole-aimant">
-      <svg viewBox="0 0 360 210" style={svgStyle} role="img" aria-label="Vue de dessus : un aimant dont l’axe est perpendiculaire au nord, et une boussole placée sur cet axe">
+      <svg viewBox="0 0 360 210" style={svgStyle} role="img" aria-label="Vue de dessus : un aimant dont l’axe est perpendiculaire au nord, et une boussole placée sur cet axe ; l’angle α à déterminer est celui dont l’aiguille s’écarte du nord">
         <defs><Pointe id={`${u}b`} c={BLEU}/><Pointe id={`${u}o`} c={ORANGE}/></defs>
         <rect x="20" y="95" width="60" height="24" fill="#fecaca" stroke={TR} strokeWidth="2.2"/><rect x="80" y="95" width="60" height="24" fill="#bfdbfe" stroke={TR} strokeWidth="2.2"/>
         <Tx x="50" y="112" t="N" g c={TR}/><Tx x="110" y="112" t="S" g c={TR}/><Tx x="80" y="136" t="aimant" g/>
@@ -101,7 +101,8 @@ function Boussole({ r1, Ba, BT }) {
         <circle cx="260" cy="107" r="22" fill="white" stroke={TR} strokeWidth="2.4"/><Tx x="260" y="146" t="boussole" g s={11.5} c={TR}/>
         <line x1="80" y1="170" x2="260" y2="170" stroke={TR} strokeWidth="1.4"/><line x1="80" y1="164" x2="80" y2="176" stroke={TR}/><line x1="260" y1="164" x2="260" y2="176" stroke={TR}/><Tx x="170" y="186" t={`r₁ = ${r1} (depuis le centre de l’aimant)`} g c={TR}/><Tx x="330" y="20" t="schéma non à l’échelle" a="end" s={11}/>
         <Fl x1={260} y1={104} x2={260} y2={30} c={BLEU} id={`${u}b`} w={2.8}/><Tx x="270" y="50" t="B Terre" a="start" c={BLEU} g s={11.5}/><Tx x="270" y="65" t={`= ${BT}`} a="start" c={BLEU} g s={11.5}/>
-        <Fl x1={236} y1={107} x2={170} y2={107} c={ORANGE} id={`${u}o`} w={2.8}/><Tx x="203" y="80" t="B aimant" c={ORANGE} g s={11.5}/><Tx x="203" y="95" t={`= ${Ba}`} c={ORANGE} g s={11.5}/>
+        <Fl x1={236} y1={107} x2={170} y2={107} c={ORANGE} id={`${u}o`} w={2.8}/><Tx x="203" y="127" t="B aimant" c={ORANGE} g s={11.5}/><Tx x="203" y="142" t={`= ${Ba}`} c={ORANGE} g s={11.5}/>
+        <line x1="260" y1="107" x2="231" y2="68" stroke={TR} strokeWidth="1.6" strokeDasharray="4 3"/><path d="M260,72 A35,35 0 0 0 239.5,78.6" fill="none" stroke={VERT} strokeWidth="2.4"/><Tx x="226" y="58" t="α = ?" a="end" c={VERT} g s={12}/><Tx x="222" y="74" t="aiguille" a="end" s={11} c={TR}/>
         <Tx x="40" y="30" t="nord" g c={TR}/><Fl x1={40} y1={70} x2={40} y2={38} c={TR} id={`${u}b`} w={2}/>
       </svg>
     </div>);

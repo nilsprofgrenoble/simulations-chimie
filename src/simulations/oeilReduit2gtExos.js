@@ -74,7 +74,7 @@ export const OEIL2GT_VAL = [
     ver: 'Une image de 2 040 mm (plus de 2 m) ne tiendrait pas dans un œil de 24 mm. Il faut convertir OA en mm : A′B′ = frac(6 000 × 17|50 000) ≈ 2,0 mm.',
     q2: 'Quelle erreur explique le mieux son résultat ?',
     options: [
-      V('il n’a pas converti 50 m en mm', 'AB est en mm mais OA reste en m : les longueurs ne sont pas dans la même unité, le résultat est 1 000 fois trop grand.'),
+      V('il n’a pas converti 50 m en mm', 'AB est en mm mais OA reste en m : les longueurs ne sont pas dans la même unité, le résultat est 1 000 fois trop grand.'),
       F('il a pris un mauvais OA′', 'OA′ = 17 mm est bien la distance de la lentille à la rétine : l’erreur vient des unités.'),
       F('il a oublié que l’image est renversée', 'Le sens de l’image n’influence pas sa hauteur : l’erreur vient de la conversion des unités.'),
     ] }),
@@ -93,7 +93,7 @@ export const OEIL2GT_VAL = [
       F('une image réelle ne peut pas se former sur la rétine', 'La rétine joue le rôle d’un écran : c’est bien là que l’image réelle se forme.'),
       F('l’image devrait être plus grande que la bougie', 'L’image est plus petite que la bougie : le défaut du dessin est son sens, pas sa taille.'),
     ] }),
-  P({ id: 'oeil2gt-val-bougie-taille', domaine: DOM, niveau: 2, titre: 'L’image d’une bougie à 25 cm', plausible: true,
+  P({ id: 'oeil2gt-val-bougie-taille', domaine: DOM, niveau: 2, titre: 'L’image d’une bougie à 25 cm', plausible: true,
     enonce: 'Une bougie de 4,0 cm est à 25 cm d’un œil normal, qui accommode : l’image est nette. Un élève trouve : « A′B′ ≈ 2,7 mm, renversée ».',
     reperes: [['Pour se repérer', 'la rétine est à environ 17 mm du cristallin']],
     estimation: { q: 'La bougie est environ 15 fois plus loin du cristallin que la rétine (250 mm contre 17 mm). Que peut-on attendre de son image ?', aide: 'Les tailles sont dans le même rapport que les distances.', conclusion: 'L’image doit être environ 15 fois plus petite que la bougie, soit quelques millimètres : 2,7 mm est plausible.', options: [
@@ -112,14 +112,14 @@ export const OEIL2GT_VAL = [
     enonce: 'Un élève affirme : « avec un œil normal et un cristallin au repos, l’image d’un arbre à 200 m est nette sur la rétine, même si l’arbre est très loin ».',
     reperes: [['Œil normal au repos', 'rétine à 17 mm du cristallin, distance focale f′ = 17,0 mm']],
     estimation: { q: 'Pour un arbre à 200 m, comment les rayons arrivent-ils sur l’œil, et où se coupent-ils ?', aide: 'Pour un objet très loin, les rayons venant d’un même point sont presque parallèles entre eux.', conclusion: 'Les rayons sont presque parallèles à l’axe : ils se coupent au foyer image, sur la rétine. L’affirmation de l’élève est plausible.', options: [
-      V('presque parallèles à l’axe : ils se coupent au foyer image, sur la rétine', 'Les rayons parallèles à l’axe se coupent en F′, situé sur la rétine au repos : l’image est nette.'),
+      V('presque parallèles à l’axe : ils se coupent sur la rétine', 'Les rayons parallèles à l’axe se coupent en F′, situé sur la rétine au repos : l’image est nette.'),
       F('très inclinés : ils se coupent derrière la rétine', 'Ce serait le cas d’un objet proche, pas d’un objet très lointain.'),
       F('très inclinés : ils se coupent devant la rétine', 'Un objet lointain ne donne pas des rayons très inclinés.'),
     ] },
     ver: 'Pour un objet très éloigné, les rayons arrivent presque parallèles et se coupent en F′, qui est sur la rétine au repos : l’image est nette. C’est de près que l’image devient floue sans accommodation.',
     q2: 'Quelle propriété justifie ce résultat ?',
     options: [
-      V('les rayons d’un objet lointain se coupent au foyer image, sur la rétine', 'Sans accommodation, l’œil normal voit net les objets très lointains.'),
+      V('les rayons d’un objet lointain se coupent sur la rétine', 'Sans accommodation, l’œil normal voit net les objets très lointains.'),
       F('un objet lointain donne toujours une image floue', 'On pense que « loin » veut dire « flou » : au repos, c’est l’inverse pour l’œil normal.'),
       F('l’image d’un objet lointain se forme toujours devant la rétine', 'Elle se forme sur la rétine : le foyer image y est situé.'),
     ] }),

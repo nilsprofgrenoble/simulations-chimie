@@ -1160,7 +1160,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'tampstl-val-prepa', domaine: 'Solution tampon : choix du couple et préparation', niveau: 2, titre: 'Préparer un tampon de pH 5,5', plausible: true,
     enonce: 'Un élève veut préparer 100 mL de tampon de pH 5,5 avec le couple C₂H₅COOH/C₂H₅COO⁻ (pKa = 4,9), à partir de solutions de même concentration. Il calcule un rapport de 4,0 pour n(C₂H₅COO⁻) sur n(C₂H₅COOH) et mélange 80 mL de la solution de base et 20 mL de la solution d’acide.',
-    reperes: [['Valeur de 10^(0,3)', 'environ 2'], ['Valeur de 10^1', '10']],
+    reperes: [['Valeur de 10^(0,3)', 'environ 2'], ['Valeur de 10¹', '10']],
     estimation: { q: 'Pour que le pH visé soit 0,6 unité au-dessus du pKa, quelle proportion de base faut-il par rapport à l’acide ?', aide: 'Une unité de pH au-dessus du pKa correspond à 10 fois plus de base ; 0,3 unité correspond à un facteur 2 environ.', options: [
       V('environ 4 fois plus de base que d’acide', '10^(0,6) ≈ 4 : le rapport n(base) sur n(acide) doit valoir environ 4.'),
       F('autant de base que d’acide', 'Des quantités égales donnent un pH égal au pKa : ici le pH visé est plus élevé.'),
@@ -3436,7 +3436,7 @@ export const PLAUSIBLES = [
     ver: 'Le calcul de c′ est juste (A = 0,62 est dans le domaine de validité), le facteur de dilution est appliqué, et 6,3×10⁻⁴ mol/L × 194 g/mol ≈ 0,12 g/L est de l’ordre de grandeur d’une boisson à la caféine.',
     q2: 'Que penser de ce résultat ?',
     options: [
-      V('plausible : la dilution est prise en compte et c est de l’ordre attendu', 'La mesure porte sur la solution diluée : on multiplie c′ par 10, et 0,12 g/L est dans la plage attendue pour une boisson à la caféine.'),
+      V('plausible : dilution prise en compte, c de l’ordre attendu', 'La mesure porte sur la solution diluée : on multiplie c′ par 10, et 0,12 g/L est dans la plage attendue pour une boisson à la caféine.'),
       F('invraisemblable : il fallait ne pas multiplier par le facteur 10', 'La mesure porte sur la solution diluée : pour la boisson initiale, il faut bien multiplier c′ par 10.'),
       F('invraisemblable : A devrait dépasser 2 pour être fiable', 'C’est l’inverse : au-delà de A ≈ 2, la loi n’est plus valable ; A = 0,62 est dans le bon domaine.'),
     ] }),
@@ -7738,7 +7738,7 @@ export const PLAUSIBLES = [
     ver: '0,0029 m/s, c’est environ 3 mm par seconde : bien plus lent qu’un piéton. Le son est beaucoup plus rapide. L’élève a divisé la durée par la distance ; frac(51|0,15) = 340 m/s.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',
     options: [
-      V('il a calculé frac(durée|distance) au lieu de l’inverse', 'Une vitesse est une distance divisée par une durée : frac(51 m|0,15 s) = 340 m/s.'),
+      V('il a fait frac(durée|distance), l’inverse', 'Une vitesse est une distance divisée par une durée : frac(51 m|0,15 s) = 340 m/s.'),
       F('il a oublié de convertir les mètres en kilomètres', 'Les mètres et les secondes donnent directement des m/s : aucune conversion n’est nécessaire.'),
       F('il a mesuré la vitesse de la lumière sans le savoir', 'La lumière va environ 900 000 fois plus vite que le son : le résultat serait énorme, pas minuscule.'),
     ] }),

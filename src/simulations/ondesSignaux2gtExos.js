@@ -83,7 +83,7 @@ export const OSG2GT_ANA = [
   { id: 'cir2gt-ana-amperemetre', domaine: CIR, titre: 'Un ampèremètre mal branché',
     enonce: 'On veut mesurer l’intensité du courant qui traverse une lampe. Par erreur, on change le branchement : l’ampèremètre est placé en dérivation, directement aux bornes de la lampe, au lieu d’être en série.',
     q: 'Que se passe-t-il pour la lampe ?', options: [
-      V('elle s’éteint : le courant passe presque tout entier dans l’ampèremètre', 'Un ampèremètre a une très faible résistance : en dérivation sur la lampe, il la court-circuite.'),
+      V('elle s’éteint : le courant passe dans l’ampèremètre', 'Un ampèremètre a une très faible résistance : en dérivation sur la lampe, il la court-circuite.'),
       F('elle brille comme avant, et l’ampèremètre affiche son intensité', 'L’ampèremètre mal placé perturbe le circuit : il offre un chemin plus facile que la lampe.'),
       F('elle brille plus fort : elle reçoit aussi le courant de l’ampèremètre', 'L’ampèremètre ne produit aucun courant : il détourne au contraire le courant de la lampe.'),
     ],
@@ -96,7 +96,7 @@ export const OSG2GT_ANA = [
     schema: { type: 'caracteristique', cas: 'deux' },
     enonce: 'Le schéma donne la caractéristique tension-courant de deux dipôles A et B. L’un est un résistor ohmique, l’autre une lampe à filament. On double la tension aux bornes de chacun.',
     q: 'Pour quel dipôle l’intensité est-elle exactement multipliée par 2 ?', options: [
-      V('seulement pour A, dont la caractéristique est une droite qui passe par l’origine', 'U et I proportionnelles : doubler U double I. Pour B, la courbe n’est pas une droite : I augmente, mais moins que U.'),
+      V('seulement pour A, dont la caractéristique est une droite par l’origine', 'U et I proportionnelles : doubler U double I. Pour B, la courbe n’est pas une droite : I augmente, mais moins que U.'),
       F('seulement pour B, dont la courbe monte de plus en plus vite', 'Pour B, U et I ne sont pas proportionnelles : quand U double, I est multipliée par moins de 2.'),
       F('pour les deux : plus de tension donne toujours deux fois plus de courant', 'Seule une proportionnalité (droite passant par l’origine) garantit que I double quand U double : ce n’est pas le cas de la lampe.'),
       F('pour aucun des deux : l’intensité ne dépend pas de la tension', 'Pour les deux dipôles, plus de tension donne plus de courant : la caractéristique est croissante.'),
@@ -214,7 +214,7 @@ export const OSG2GT_VAL = [
     ver: 'Loi des nœuds : I = I₁ + I₂ + I₃. Ici 0,50 + 0,30 + 0,40 = 1,20 A, et non 0,90 A : au moins une des trois mesures est fausse.',
     q2: 'Quelle erreur explique le mieux sa conclusion ?',
     options: [
-      V('il a seulement comparé chaque branche au total, sans additionner les trois courants', 'Chaque intensité est bien inférieure à 0,90 A, mais cette condition ne suffit pas : la somme des trois doit valoir 0,90 A.'),
+      V('il a comparé chaque branche au total, sans additionner les courants', 'Chaque intensité est bien inférieure à 0,90 A, mais cette condition ne suffit pas : la somme des trois doit valoir 0,90 A.'),
       F('il a cru que le courant se répète à l’identique dans chaque branche', 'En dérivation le courant se partage ; d’ailleurs les trois valeurs mesurées ne sont pas égales.'),
       F('il a confondu intensité et tension : en dérivation, la tension est la même partout', 'Ici ce sont des intensités, qui s’additionnent entre les branches : la remarque sur la tension est vraie mais ne concerne pas cette question.'),
     ] }),

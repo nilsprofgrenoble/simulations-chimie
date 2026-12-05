@@ -53,10 +53,10 @@ export function SituationCarte({ def }) {
         <EnonceLisible it={ex} T={T}/>
         {ex.tableau && (
           <div style={{ overflowX: 'auto', marginTop: 8 }}>
-            <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>
+            <table style={{ borderCollapse: 'collapse', fontSize: 13.5, width: '100%' }}>
               <tbody>
-                <tr>{ex.tableau.entetes.map((h, i) => <th key={i} style={{ border: `1px solid ${KIT.bord}`, padding: '3px 8px', background: '#f1f5f9', whiteSpace: 'nowrap' }}>{T(h)}</th>)}</tr>
-                {ex.tableau.lignes.map((l, j) => <tr key={j}>{l.map((c, i) => <td key={i} style={{ border: `1px solid ${KIT.bord}`, padding: '3px 8px', textAlign: 'center', whiteSpace: 'nowrap', fontWeight: i === 0 ? 700 : 400 }}>{T(c)}</td>)}</tr>)}
+                <tr>{ex.tableau.entetes.map((h, i) => <th key={i} style={{ border: `1px solid ${KIT.bord}`, padding: '3px 8px', background: '#f1f5f9' }}>{T(h)}</th>)}</tr>
+                {ex.tableau.lignes.map((l, j) => <tr key={j}>{l.map((c, i) => <td key={i} style={{ border: `1px solid ${KIT.bord}`, padding: '3px 8px', textAlign: 'center', whiteSpace: i === 0 ? 'normal' : 'nowrap', fontWeight: i === 0 ? 700 : 400 }}>{T(c)}</td>)}</tr>)}
               </tbody>
             </table>
           </div>
