@@ -3885,5 +3885,16 @@
  "34:boussole45.1": "SAPP933",
  "34:moteurSimple.0": "SAPP934",
  "34:moteurSimple.1": "SAPP935",
- "34:moteurSimple.2": "SAPP936"
+ "34:moteurSimple.2": "SAPP936",
+ "34:cmp-sapp-ddl.0": "SAPP937",
+ "34:cmp-sapp-ddl.1": "SAPP938",
+ "34:cmp-sapp-ecart.0": "SAPP939",
+ "34:cmp-sapp-ecart.1": "SAPP940",
+ "37:prevoir:cmp-ana-dispersion": "ANA1656",
+ "37:prevoir:cmp-ana-essais": "ANA1657",
+ "37:prevoir:cmp-ana-risque": "ANA1658",
+ "77:plausible:cmp-val-equivalent": "VAL957",
+ "77:plausible:cmp-val-ddl": "VAL958",
+ "77:plausible:cmp-val-ddl-ok": "VAL959",
+ "36:cmp-calcul": "REA341"
 }
