@@ -7,7 +7,7 @@ export default {
         '77:plausible:mol1g-qte-val-mg', '77:plausible:mol1g-qte-val-gaz', '77:plausible:mol1g-qte-val-masse', '77:plausible:mol1g-qte-val-eau', '36:mol1g-qte-calcul'] },
     { id: 'concentration', nom: 'Concentration, dissolution, dilution', capacite: 'Calculer une concentration en quantité de matière ; préparer une solution par dissolution ou par dilution.',
       refs: ['34:mol1g-conc-dissol', '34:mol1g-conc-dilution', '37:relation:dilution', '37:prevoir:mol1g-conc-volume-double', '37:prevoir:mol1g-conc-masse-egale', '37:prevoir:mol1g-conc-prelevement-double', '37:prevoir:mol1g-conc-verre-precision',
-        '77:plausible:mol1g-conc-val-ml', '77:plausible:mol1g-conc-val-sel', '77:plausible:mol1g-conc-val-prelevement', '77:plausible:mol1g-conc-val-facteur', '77:plausible:mol1g-conc-val-masse', '77:plausible:vinaigre-dilution', '77:plausible:vinaigre-dilution-ok', '36:mol1g-conc-calcul'] },
+        '77:plausible:mol1g-conc-val-ml', '77:plausible:mol1g-conc-val-sel', '77:plausible:mol1g-conc-val-prelevement', '77:plausible:mol1g-conc-val-facteur', '77:plausible:mol1g-conc-val-masse', '77:plausible:vinaigre-dilution-ok', '36:mol1g-conc-calcul'] },
     { id: 'redox', nom: 'Couples redox et équations', capacite: 'Écrire les demi-équations d’un couple oxydant-réducteur puis l’équation d’une réaction d’oxydo-réduction.',
       refs: ['34:redox1g-equation', '37:prevoir:redox1g-al-cu-proportions', '37:prevoir:redox1g-acide-h-plus',
         '77:plausible:redox1g-val-demi-charge', '77:plausible:redox1g-val-equation-juste', '77:plausible:redox1g-val-electrons-presents', '77:plausible:redox1g-val-iode', '36:redox1g-calcul'] },

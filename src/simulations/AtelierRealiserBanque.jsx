@@ -116,7 +116,7 @@ const csDe = x => nbCS(String(x).replace('.', ','));
 // Vérification d'une réponse numérique : { ok, msg }
 export function verifier(q, rep) {
   const x = lireNombre(rep);
-  if (!isFinite(x)) return { ok: false, msg: 'Entrez une valeur numérique (virgule ou point ; 1,5e-3 ou 1,5 × 10^-3 pour une puissance de 10).' };
+  if (!isFinite(x)) return { ok: false, msg: 'Entrez une valeur numérique (virgule ou point ; 1,5e-3 ou 1,5 × 10⁻³ pour une puissance de 10).' };
   const ncs = nbCS(rep), tolRel = q.tolRel ?? 0.006;
   const bon = Math.abs(x - q.vrai) <= Math.abs(q.vrai) * tolRel + 1e-12 * Math.abs(q.vrai);
   if (bon) {
@@ -1779,8 +1779,8 @@ function genOeil2GT() {
     aide: 'OA′ et AB ne changent pas : si OA est multiplié par un nombre, A′B′ est divisé par ce nombre.',
     pieges: [[Ap3, 'C’est l’image de l’objet à la première distance : plus loin, l’image est plus petite.'], [Ap3 * k3, 'Plus l’objet est loin, plus l’image est petite : on divise, on ne multiplie pas.'], [Ap3 / (k3 * k3), 'La hauteur de l’image est divisée par le même nombre que la distance est multipliée, pas par son carré.']],
     expl: <>La distance est multipliée par {k3} : l’image est {k3} fois plus petite, <Frac haut={<>{nb(Ap3, 2)}</>} bas={<>{k3}</>} /> = <b>{avecU(v3, 'mm', 2)}</b>.</> };
-  // q4 : image nette ou floue (œil normal au repos : f′ = 17,0 mm)
-  // objets proches : une bougie de 4,0 cm ; objets lointains : une bougie à 6 m ou 10 m, ou un arbre de 6,0 m à 50, 100 ou 200 m (rayons peu inclinés : frac(AB|OA) ≤ 0,16)
+  // q4 : image nette ou floue (œil normal au repos : f′ = 17,0 mm)
+  // objets proches : une bougie de 4,0 cm ; objets lointains : une bougie à 6 m ou 10 m, ou un arbre de 6,0 m à 50, 100 ou 200 m (rayons peu inclinés : frac(AB|OA) ≤ 0,16)
   const proche = tire([true, false]), S4 = proche ? { obj: 'la bougie', D: tire([250, 300, 400, 600, 1000]) } : tire([{ obj: 'la bougie', D: 6000 }, { obj: 'la bougie', D: 10000 }, { obj: 'l’arbre', D: 50000 }, { obj: 'l’arbre', D: 100000 }, { obj: 'l’arbre', D: 200000 }]), D4 = S4.D;
   const txtD4 = D4 >= 1000 ? `${nb(D4 / 1000, 2)}${NB}m` : `${nb(D4 / 10, 2)}${NB}cm`;
   const bonne4 = proche ? 'floue : formée derrière la rétine' : 'nette : formée sur la rétine';
@@ -1798,7 +1798,7 @@ function genOeil2GT() {
     aide: 'Plus l’objet est près, plus le cristallin se bombe ; un cristallin plus bombé a une distance focale f′ plus courte. La rétine ne bouge pas.',
     expl: <>La bougie se {plusPres ? 'rapproche' : 'éloigne'} : le cristallin {plusPres ? 'se bombe davantage, donc f′ diminue' : 'se relâche, donc f′ augmente'}. La rétine reste à 17{NB}mm. Réponse : <b>{bonne5}</b>.</> };
   [q0, q1, q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && Math.abs(x - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
-  return { intro: 'On modélise l’œil d’un observateur par une lentille convergente (le cristallin) et un écran (la rétine) placé à 17 mm derrière elle. On cherche la taille de l’image d’un objet sur la rétine, puis on se demande si cette image est nette quand l’objet est loin ou proche.', questions: [q0, q1, q2, q3, q4, q5],
+  return { intro: 'On modélise l’œil d’un observateur par une lentille convergente (le cristallin) et un écran (la rétine) placé à 17 mm derrière elle. On cherche la taille de l’image d’un objet sur la rétine, puis on se demande si cette image est nette quand l’objet est loin ou proche.', questions: [q0, q1, q2, q3, q4, q5],
     retenir: ['Œil réduit : une lentille convergente et un écran (la rétine) à OA′ = 17 mm ; l’image est réelle et renversée.', 'Thalès : frac(A′B′|AB) = frac(OA′|OA), avec des longueurs dans la même unité ; deux fois plus loin, une image deux fois plus petite.', 'Cristallin au repos (f′ = 17,0 mm) : objet loin net, objet proche flou ; en accommodant, le cristallin se bombe et f′ diminue.'] };
 }
 // ───────────── Le noyau de l’atome (2GT) : neutrons d’après ZAX, nombre de masse, charge du noyau, masse du noyau, atome agrandi, écriture ZAX ─────────────
@@ -7501,7 +7501,7 @@ function genKeplerTG() {
   const q1 = { id: 'kep0', type: 'num', q: <>Un satellite décrit une orbite circulaire à l’altitude <b>h = {ent(h1)}{NB}km</b> autour de la Terre. Calculez la norme a de son accélération (en m/s², 2 chiffres significatifs).</>, unite: 'm/s²', vrai: a1, tolRel: 0.05, csMin: 2,
     aide: 'a = frac(G M|r²), avec r la distance au centre de la Terre : r = R_T + h, en mètres.',
     pieges: [[KEP.acceleration(UN.terre[0], h1 * 1e3), 'Vous avez utilisé l’altitude h à la place de la distance r au centre de la Terre : r = R_T + h.'], [KEP.acceleration(UN.terre[0], r1 / 1e3), 'r doit être en mètres, pas en kilomètres.'], [KEP.acceleration(UN.terre[0], UN.terre[1]), 'Vous avez utilisé le rayon de la Terre : la distance à prendre est r = R_T + h.'], [G * UN.terre[0] / r1, 'Dans a = frac(G M|r²), la distance r est élevée au carré.']],
-    expl: <>r = R_T + h = {f(UN.terre[1] / 1e6, 2)}×10⁶{NB}m + {f(h1 / 1e3, 1)}×10⁶{NB}m = {f(r1 / 1e6, 2)}×10⁶{NB}m ; a = {avecIndices('frac(G M|r²)')} = <b>{f(a1, 2)}{NB}m/s²</b>.</> };
+    expl: <>r = R<sub>T</sub> + h = {f(UN.terre[1] / 1e6, 2)}×10⁶{NB}m + {f(h1 / 1e3, 1)}×10⁶{NB}m = {f(r1 / 1e6, 2)}×10⁶{NB}m ; a = {avecIndices('frac(G M|r²)')} = <b>{f(a1, 2)}{NB}m/s²</b>.</> };
   // 2 : vitesse autour de Mars, à la distance r du centre
   const r2k = tire([3800, 4200, 5000, 6500, 9380, 23460]), v2 = KEP.vitesse(UN.mars[0], r2k * 1e3) / 1e3;
   const q2 = { id: 'kep1', type: 'num', q: <>Une sonde décrit une orbite circulaire autour de Mars (masse <b>M = {sci(UN.mars[0])}{NB}kg</b>), à la distance <b>r = {ent(r2k)}{NB}km</b> du centre de la planète. Calculez la valeur v de sa vitesse (en km/s, 2 chiffres significatifs).</>, unite: 'km/s', vrai: v2, tolRel: 0.05, csMin: 2,
@@ -8745,7 +8745,7 @@ function genMesureInc2GT() {
     retenir: ['u = frac(s|sqrt(n)) : pour diviser u par 2, il faut 4 fois plus de mesures (par k : k × k fois plus).', 'Résultat : (valeur ± u) unité ; u sur 1 chiffre significatif, arrondie vers le haut (2 si le premier est 1) ; la valeur s’arrête à la même décimale.', 'Compatible : la référence est dans la zone de m − u à m + u ; nettement en dehors : pas compatible. u ne détecte pas un instrument décalé.'] };
 }
 
-export const FAMILLES = [
+const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
   { id: 'vecteur-difference', groupe: 'Vecteurs', titre: 'Différence de deux vecteurs (variation de vitesse)', gen: genDifference },
@@ -9072,4 +9072,47 @@ export const FAMILLES = [
   { id: 'fonctions', groupe: 'Résultat numérique', titre: 'Fonctions usuelles : log, exp, racine', gen: genFonctions },
   { id: 'calculatrice', groupe: 'Résultat numérique', titre: 'Saisie à la calculatrice', gen: genCalculatrice },
 ];
+
+// Schémas neutres (sans valeur ni résultat) ajoutés aux familles REA qui n'avaient pas de figure : on réutilise les dessins des banques ANA, VAL et S'APP.
+// Seuls des dessins qui ne dépendent pas du tirage sont utilisés (jamais un nombre de ventres ou de nœuds, qui changerait d'un tirage à l'autre).
+const SCHEMAS_REA = {
+  'predo-rapport': { type: 'spectrophotometre' },
+  'biot-alpha': { type: 'polarimetre' }, 'biot-ee': { type: 'polarimetre' },
+  'ray-wien': { type: 'rayCourbe', type2: 'courbe' },
+  'phm-flux': { type: 'phmMur', type2: 'une' }, 'phm-eclairement': { type: 'phmMur', type2: 'une' },
+  'ecl-eta': { type: 'eclLampes', type2: 'doc' }, 'ecl-comparer': { type: 'eclLampes', type2: 'doc' },
+  'oem-photon': { type: 'oemSchema', type2: 'photon' }, 'oem-indice': { type: 'oemSchema', type2: 'milieu' },
+  'rfl-refraction': { type: 'rflSchema', type2: 'snell' }, 'rfl-totale': { type: 'rflSchema', type2: 'limite' },
+  'ind-refraction': { type: 'indSchema', type2: 'montage' },
+  'rfc-dosage': { type: 'rfcSchema', type2: 'droite' }, 'rfc-conforme': { type: 'rfcSchema', type2: 'droite' },
+  'att-libre': { type: 'attSchema', type2: 'libre' }, 'att-guide': { type: 'attSchema', type2: 'guide' },
+  'num-debit': { type: 'numSchema', type2: 'debit' }, 'num-retard': { type: 'numSchema', type2: 'retard' },
+  'por-accord': { type: 'porSchema', type2: 'rlc' }, 'por-selectivite': { type: 'porSchema', type2: 'spectre' },
+  'fib-ouverture': { type: 'fibSchema', type2: 'cone' }, 'fib-debit': { type: 'fibSchema', type2: 'impuls' },
+  'mir-focale': { type: 'mirSchema', type2: 'concave' }, 'mir-plan': { type: 'mirSchema', type2: 'plan' }, 'tel-map': { type: 'telSchema', type2: 'newton' },
+  'res-theta': { type: 'resSchema', type2: 'airy' }, 'res-oeil': { type: 'resSchema', type2: 'deux' },
+  'lcd-pixel': { type: 'lcdSchema', type2: 'pixel' }, 'lcd-seg': { type: 'lcdSchema', type2: 'segments' },
+  'dop-prof': { type: 'dopSchema', type2: 'coupe' }, 'dop-bits': { type: 'dopSchema', type2: 'piste' },
+  'cap-diam': { type: 'capSchema', type2: 'objectif' }, 'cap-rap': { type: 'capSchema', type2: 'pistes' },
+  'pas-angle': { type: 'pasSchema' }, 'pas-mesure': { type: 'pasSchema' },
+  'elt-seuil': { type: 'eltSchema' }, 'elt-gaz': { type: 'eltSchema' },
+  'edp-masse': { type: 'edpSchema' }, 'edp-rend': { type: 'edpSchema' },
+  'cv-ua': { type: 'cvSchema' }, 'cv-dechets': { type: 'cvSchema' },
+  'pvc-puissance': { type: 'panneauSoleil' }, 'pvc-eclair': { type: 'panneauSoleil' }, 'pve-eclairement': { type: 'panneauSoleil' }, 'pve-distance': { type: 'panneauSoleil' },
+  'las-eclairement': { type: 'laserCible' }, 'las-energie': { type: 'laserCible' },
+  'dfr-arret': { type: 'deuxReliefs' }, 'dfr-force': { type: 'deuxReliefs' },
+  'lpg-vitesse': { type: 'looping' }, 'lpg-hmin': { type: 'looping' },
+  'chel-champ': { type: 'plaques' }, 'chel-force': { type: 'plaques' },
+  'nwr-acc': { type: 'mobile', objet: 'chariot', sol: 'rail' }, 'nwr-frott': { type: 'mobile', objet: 'chariot', sol: 'rail' },
+  'rpm-loi': { type: 'comptageRadio' }, 'rpm-act': { type: 'comptageRadio' },
+  'titph-calcul': { type: 'titrage', sonde: 'pH-mètre', burette: 'soude', becher: 'acide' },
+  'tix-dosage-calcul': { type: 'titrage', sonde: '', burette: 'thiosulfate', becher: 'eau de Javel + iodure' }, 'tix-prevoir-calcul': { type: 'titrage', sonde: '', burette: 'thiosulfate', becher: 'eau de Javel + iodure' },
+  'son2gt-emis-calcul': { type: 'sonMicro' }, 'son2gt-niv-calcul': { type: 'sonMicro' },
+  'fl1g-statique-calcul': { type: 'piston' }, 'mes1g-calcul': { type: 'eprouvette', liquide: 'liquide' },
+  'comb1g-calcul': { type: 'bruleurBecher', contenu: 'eau' }, 'etat2gt-calcul': { type: 'casserole', liquide: 'éthanol liquide' },
+  'icc-calcul': { type: 'circuitSimple', dipole: 'conducteur ohmique', generateur: 'générateur', appareils: true },
+  'dif-calcul': { type: 'diffraction', obstacle: 'fente' }, 'you-calcul': { type: 'diffraction', obstacle: 'deux trous' },
+  'mes2gt-inc-calcul': { type: 'balance' }, 'mes2gt-var-calcul': { type: 'balance' },
+};
+export const FAMILLES = FAMILLES_BRUTES.map(f => (SCHEMAS_REA[f.id] ? { ...f, gen: () => { const r = f.gen(); return r && !r.figure ? { ...r, figure: <Visuel schema={SCHEMAS_REA[f.id]} /> } : r; } } : f));
 export const GROUPES = ['Unités', 'Formules', 'Résultat numérique', 'Graphiques et capteurs', 'Vecteurs'];

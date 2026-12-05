@@ -48,7 +48,11 @@ const Cadre = ({ h, titre, children }) => (
       {children}
     </svg>
   </div>);
-const T = ({ x, y, children, s = 17, c = ENCRE, a = 'middle', w }) => <text x={x} y={y} fontSize={s} fill={c} textAnchor={a} fontWeight={w}>{children}</text>;
+// Texte SVG ; « R_T » s'écrit avec un vrai indice (petit et abaissé) : le caractère « _ » ne s'affiche jamais tel quel.
+const avecIndice = (t, s) => (typeof t === 'string' && /_[A-Za-zÀ-ÿ0-9]/.test(t)
+  ? t.split(/(_[A-Za-zÀ-ÿ0-9]+)/).map((m, i) => (m[0] === '_' && m.length > 1 && i % 2 === 1 ? <tspan key={i} fontSize={s * 0.72} dy={s * 0.22}>{m.slice(1)}</tspan> : m ? <tspan key={i} dy={i > 0 ? -s * 0.22 : 0}>{m}</tspan> : null))
+  : t);
+const T = ({ x, y, children, s = 17, c = ENCRE, a = 'middle', w }) => <text x={x} y={y} fontSize={s} fill={c} textAnchor={a} fontWeight={w}>{avecIndice(children, s)}</text>;
 const Fl = ({ x1, y1, x2, y2, c = ENCRE, w = 2.5 }) => <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={c} strokeWidth={w} markerEnd="url(#pt10)" />;
 
 // Mobile qui avance sur un sol (horizontal ou en montée) : seul le sens du mouvement est indiqué.
@@ -500,8 +504,8 @@ export function ParoiThermique() {
   return (
     <Cadre h={200} titre="Flux thermique à travers une paroi, de l'intérieur vers l'extérieur">
       <rect x="200" y="30" width="80" height="130" fill="#e2e8f0" stroke={GRIS} strokeWidth="3" /><T x="240" y="100" s={16} w="700">paroi</T>
-      <T x="100" y="60" s={16} w="700">intérieur</T><T x="100" y="82" s={15} c={GRIS}>température θ_int</T>
-      <T x="380" y="60" s={16} w="700">extérieur</T><T x="380" y="82" s={15} c={GRIS}>température θ_ext</T>
+      <T x="100" y="60" s={16} w="700">intérieur</T><T x="100" y="82" s={15} c={GRIS}>température intérieure</T>
+      <T x="380" y="60" s={16} w="700">extérieur</T><T x="380" y="82" s={15} c={GRIS}>température extérieure</T>
       <Fl x1="60" y1="120" x2="195" y2="120" c={ROUGE} /><Fl x1="285" y1="120" x2="430" y2="120" c={ROUGE} /><T x="240" y="184" s={15} c={ROUGE}>flux thermique φ</T>
     </Cadre>);
 }

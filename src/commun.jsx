@@ -205,10 +205,25 @@ export function Cadre({ actif, x, y, w, h }) {
 // Les identifiants de code (deux tirets bas d'affilée dans un même mot, comme Qv_pompe_MIN) restent tels quels.
 const RE_INDICE = /_([A-Za-zÀ-ÿ0-9−]+(?:,[A-Za-zÀ-ÿ]+)?)/g;
 // Notation vectorielle dans les textes : « vec(F) » s'affiche F avec une flèche au-dessus (MathML), « W(vec(P)) » pour W(P⃗).
-const RE_VEC = /vec\(([A-Za-zΔ]{1,2})\)/g;
-export const Vec = ({ n }) => <math style={{ fontSize: '1.05em' }}><mover><mi>{n}</mi><mo stretchy="false">→</mo></mover></math>;
+const RE_VEC = /vec\(([A-Za-zΔ]{1,2}(?:_[A-Za-z0-9]+)?)\)/g;
+export const Vec = ({ n }) => { const [b, i] = String(n).split('_'); return <math style={{ fontSize: '1.05em' }}><mover>{i ? <msub><mi>{b}</mi><mi>{i}</mi></msub> : <mi>{b}</mi>}<mo stretchy="false">→</mo></mover></math>; };
 // Fractions et puissances de 10 dans les textes : « frac(haut|bas) » s'affiche avec une vraie barre de fraction (MathML), « 10^(pH − pK_A) » avec un vrai exposant.
 // Les indices « pK_A » y sont aussi transformés. Les textes de part et d'autre restent du texte normal.
+// Position du « | » qui sépare le haut et le bas d'une fraction « frac(haut|bas) ». Les valeurs absolues |x| (barres appariées) ne séparent pas.
+function coupeFrac(dedans) {
+  let d = 0, ouvert = false;
+  for (let i = 0; i < dedans.length; i++) {
+    const c = dedans[i];
+    if (c === '(') d++; else if (c === ')') d--;
+    else if (c === '|' && d === 0) {
+      if (ouvert) { ouvert = false; continue; }
+      const av = i === 0 ? ' ' : dedans[i - 1], ap = dedans[i + 1];
+      if ((i === 0 || /[\s(×·+−\-/=]/.test(av)) && ap && ap !== ' ' && dedans.indexOf('|', i + 1) > 0) { ouvert = true; continue; }
+      return i;
+    }
+  }
+  return -1;
+}
 function fermante(t, i) { let d = 0; for (let k = i; k < t.length; k++) { if (t[k] === '(') d++; else if (t[k] === ')' && --d === 0) return k; } return -1; }
 const SUP_CHIFFRES = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '−' };
 // Exposant écrit en caractères ², ³… juste après une fraction (éventuellement entre parenthèses) : renvoie { exp, fin, paren } ou null
@@ -219,13 +234,12 @@ function exposantApres(t, f, avant) {
   return exp ? { exp, fin: i, paren } : (paren ? null : null);
 }
 function mathTexte(t, cle = 'm') {
-  const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2})\)|([A-Za-zΔ]+)_([A-Za-zÀ-ÿ0-9−½]+)/g;
+  const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2}(?:_[A-Za-z0-9]+)?)\)|([A-Za-zΔΦΩθλμπρσφωαβγδεηΣ]+)_([A-Za-zÀ-ÿ0-9−½]+)/g;
   const txt = (x) => { if (x) out.push(<mtext key={`${cle}t${k++}`}>{x.replace(/ /g, '\u00a0')}</mtext>); };
   while ((m = re.exec(t))) {
     if (m[0] === 'frac(') {
       const f = fermante(t, m.index + 4); if (f < 0) continue;
-      const dedans = t.slice(m.index + 5, f); let d = 0, coupe = -1;
-      for (let i = 0; i < dedans.length; i++) { if (dedans[i] === '(') d++; else if (dedans[i] === ')') d--; else if (dedans[i] === '|' && d === 0) { coupe = i; break; } }
+      const dedans = t.slice(m.index + 5, f); const coupe = coupeFrac(dedans);
       if (coupe < 0) continue;
       const fr = <mfrac key={`${cle}f${k++}`}><mrow>{mathTexte(dedans.slice(0, coupe), `${cle}n${k}`)}</mrow><mrow>{mathTexte(dedans.slice(coupe + 1), `${cle}d${k}`)}</mrow></mfrac>;
       const ex = exposantApres(t, f, t[m.index - 1]);
@@ -251,7 +265,7 @@ function mathTexte(t, cle = 'm') {
       dernier = f + 1; re.lastIndex = dernier;
     } else if (m[0].startsWith('vec(')) {
       txt(t.slice(dernier, m.index));
-      out.push(<mover key={`${cle}v${k++}`}><mi>{m[1]}</mi><mo stretchy="false">→</mo></mover>); dernier = m.index + m[0].length;
+      { const [b, i] = m[1].split('_'); out.push(<mover key={`${cle}v${k++}`}>{i ? <msub><mi>{b}</mi><mi>{i}</mi></msub> : <mi>{b}</mi>}<mo stretchy="false">→</mo></mover>); } dernier = m.index + m[0].length;
     } else {
       txt(t.slice(dernier, m.index));
       out.push(<msub key={`${cle}s${k++}`}><mi>{m[2]}</mi><mi>{m[3]}</mi></msub>); dernier = m.index + m[0].length;
@@ -271,13 +285,12 @@ function avecMaths(t) {
     const debutTexte = exF && exF.paren ? m.index - 1 : m.index;
     if (debutTexte > 0) out.push(<span key={`r${k++}`}>{avecIndices(reste.slice(0, debutTexte))}</span>);
     if (m[0] === 'frac(') {
-      const dedans = reste.slice(ouvre + 1, f); let d = 0, coupe = -1;
-      for (let i = 0; i < dedans.length; i++) { if (dedans[i] === '(') d++; else if (dedans[i] === ')') d--; else if (dedans[i] === '|' && d === 0) { coupe = i; break; } }
+      const dedans = reste.slice(ouvre + 1, f); const coupe = coupeFrac(dedans);
       const fr = <mfrac><mrow>{mathTexte(dedans.slice(0, coupe))}</mrow><mrow>{mathTexte(dedans.slice(coupe + 1))}</mrow></mfrac>;
       out.push(<math key={`f${k++}`} style={{ fontSize: '1.05em', whiteSpace: 'nowrap', mathStyle: 'normal' }}>{exF ? <msup><mrow><mo>(</mo>{fr}<mo>)</mo></mrow><mn>{exF.exp}</mn></msup> : fr}</math>);
       if (exF) { reste = reste.slice(exF.fin); continue; }
     } else {
-      out.push(<math key={`p${k++}`} style={{ fontSize: '1.05em', whiteSpace: 'nowrap' }}>{mathTexte(reste.slice(m.index, f + 1))}</math>);
+      { const expo = reste.slice(m.index, f + 1); out.push(<math key={`p${k++}`} style={{ fontSize: /_/.test(expo) ? '1.25em' : '1.05em', whiteSpace: 'nowrap' }}>{mathTexte(expo)}</math>); }
     }
     reste = reste.slice(f + 1);
   }
@@ -285,7 +298,7 @@ function avecMaths(t) {
 }
 export function avecIndices(t) {
   if (typeof t === 'string' && RE_MATHS.test(t)) return avecMaths(t);
-  if (typeof t === 'string' && t.includes('vec(')) {
+  if (typeof t === 'string' && t.includes('vec(') && (RE_VEC.lastIndex = 0, RE_VEC.test(t))) {
     const out = []; let dernier = 0, m; RE_VEC.lastIndex = 0;
     while ((m = RE_VEC.exec(t))) {
       if (m.index > dernier) out.push(<span key={`t${m.index}`}>{avecIndices(t.slice(dernier, m.index))}</span>);
