@@ -5403,7 +5403,7 @@ function genPileCapacite() {
     expl: <>n(e⁻) possible : {k.z} × {pvFmt(nIon)} = {pvFmt(k.z * nIon)} mol (ions) ou {a.z} × {pvFmt(nMet)} = {pvFmt(a.z * nMet)} mol ({a.nom.toLowerCase()}) ; le plus petit l’emporte : n(e⁻) = {pvFmt(ne)} mol ; Q = n(e⁻) × F = <b>{pvFmt(Q)}{NB}C</b>.</> };
   const q4 = { id: 'pc3', type: 'num', q: <>Quelle est la <b>durée de fonctionnement</b> Δt (en heures, 2 chiffres significatifs) ?</>, unite: 'h', vrai: dt, tolRel: 0.08, csMin: 2,
     aide: 'Δt = frac(Q|i) avec i en ampères, puis diviser par 3 600 pour des heures.',
-    pieges: [[Q / (I / 1000), 'Le résultat est en secondes : divisez par 3 600 pour avoir des heures.'], [Q / I / 3600, 'Convertissez i en ampères : frac(mA|1) 000.']],
+    pieges: [[Q / (I / 1000), 'Le résultat est en secondes : divisez par 3 600 pour avoir des heures.'], [Q / I / 3600, 'Convertissez i en ampères : frac(mA|1 000).']],
     expl: <>Δt = <Frac haut={<>Q</>} bas={<>i</>} /> = <Frac haut={<>{pvFmt(Q)}</>} bas={<>{fr((I / 1000).toFixed(3))}</>} /> = {pvFmt(Q / (I / 1000))} s, soit <b>{pvFmt(dt)}{NB}h</b>.</> };
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q1, q2, q3, q4],

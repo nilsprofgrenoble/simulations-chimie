@@ -146,7 +146,7 @@ function ExerciceVal({ fam, it, entete, navigation, naviguer, suivantExo }) {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
           {e.aide && !aide[e.id] && !(c && r.ok) && <button onClick={() => setAide(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Coup de pouce</button>}
-          {c && !v && (r.ok || (e.type === 'qcm' ? rep[e.id] != null : !!rep[e.id])) && <button onClick={() => { suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
+          {c && !v && (r.ok || (e.type === 'qcm' ? rep[e.id] != null : !!rep[e.id])) && <button onClick={() => { if (!r.ok) suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
           {(r.ok || v) && c && k === etp && k < etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
         </div>
       </div>);
@@ -226,6 +226,6 @@ export function SimulationAtelierValider({ naviguer }) {
   return (
     <ExerciceVal key={item.id} fam={item.fam} it={exo} naviguer={naviguer} navigation={navigation}
       suivantExo={() => aller(pos >= 0 ? (pos + 1) % liste.length : 0)}
-      entete={<FilAriane code="VAL" couleur={COULEUR} types={TYPES_VAL} chapitres={CHAPITRES} sel={ctx} setSel={setSel} dansExercice />} />
+      entete={<FilAriane code="VAL" couleur={COULEUR} types={TYPES_VAL} chapitres={CHAPITRES} sel={{ ...ctx, ch: ctx.ch || item.chapitres?.[0] || "" }} setSel={setSel} dansExercice />} />
   );
 }
