@@ -8,7 +8,7 @@ const srv = await createServer({ root: racine, server: { middlewareMode: true, h
 let n = 0; const ok = (c, m) => { n++; if (!c) { console.error('ÉCHEC :', m); srv.close().then(() => process.exit(1)); throw new Error(m); } };
 try {
   const D = await srv.ssrLoadModule('/src/simulations/AtelierDonneesBanque.js');
-  for (const [id, nq] of [['boussoleOdg', 2], ['boussole45', 2]]) {
+  for (const [id, nq] of [['boussoleOdg', 2], ['boussole45', 2], ['moteurSimple', 3]]) {
     const def = D.ENONCES.find(e => e.id === id);
     ok(def && def.noms.length === nq, `${id} : ${nq} questions`);
     for (let t = 0; t < 300; t++) for (let q = 0; q < nq; q++) {
@@ -20,6 +20,7 @@ try {
       ok(b.cherche.faux.some(f => f.length >= b.cherche.bonne.length), `${id}.${q} : la bonne proposition ne doit pas être la plus longue`);
       ok(!/÷|_|\^/.test(JSON.stringify(b.texte)), `${id}.${q} : texte brut`);
       if (id === 'boussoleOdg' && q === 0) ok(Math.abs(b.solution.val - b.tokens.Ba.use.val / b.tokens.BT.use.val) < 1e-9, 'rapport = Ba / BT en µT');
+      if (id === 'moteurSimple') { const N = b.tokens.N ? b.tokens.N.use.val : b.tokens.a && 360 / b.tokens.a.use.val; ok(q === 0 ? b.solution.val === 360 / N : q === 1 ? b.solution.val === N : b.solution.val === b.tokens.Np.use.val / N && Number.isInteger(b.solution.val), `moteurSimple.${q} : réponse cohérente`); }
       if (id === 'boussoleOdg' && q === 1) ok(b.solution.val === b.tokens.Ba.use.val, 'conversion mT → µT');
       if (id === 'boussole45' && q === 0) ok(b.tokens.Ba.use.val === b.tokens.BT.use.val && Math.abs(Math.atan(b.tokens.Ba.use.val / b.tokens.BT.use.val) * 180 / Math.PI - b.solution.val) < 1e-9, 'deux champs égaux : 45°');
       if (id === 'boussole45' && q === 1) ok(b.solution.val === b.tokens.BT.use.val, 'Ba = BT pour 45°');

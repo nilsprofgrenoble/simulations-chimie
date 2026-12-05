@@ -3882,5 +3882,8 @@
  "34:boussoleOdg.0": "SAPP930",
  "34:boussoleOdg.1": "SAPP931",
  "34:boussole45.0": "SAPP932",
- "34:boussole45.1": "SAPP933"
+ "34:boussole45.1": "SAPP933",
+ "34:moteurSimple.0": "SAPP934",
+ "34:moteurSimple.1": "SAPP935",
+ "34:moteurSimple.2": "SAPP936"
 }
