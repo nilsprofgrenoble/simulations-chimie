@@ -10,6 +10,7 @@ export const SvgNernst = () => (
   <Cadre h={206} label="Droite décroissante : le potentiel E diminue d’environ 58 millivolts chaque fois que la concentration en fluorure est multipliée par 10.">
     <line x1="46" x2="46" y1="20" y2="150" stroke="#64748b" strokeWidth="1.6"/><line x1="46" x2="280" y1="150" y2="150" stroke="#64748b" strokeWidth="1.6"/>
     <text x="14" y="86" fontSize="14" fontWeight="700" fill="#0f172a" transform="rotate(-90 14 86)" textAnchor="middle">E (mV)</text>
+    <text x="282" y="26" textAnchor="end" fontSize="14" fontWeight="700" fill={BLEU}>E = K + S × log[F⁻]</text>
     <line x1="60" x2="268" y1="38" y2="132" stroke={BLEU} strokeWidth="3"/>
     {[[84, 'x1'], [172, 'x10'], [260, 'x100']].map(([x, t], i) => <g key={t}><line x1={x} x2={x} y1="146" y2="154" stroke="#64748b"/><text x={x} y="170" textAnchor="middle" fontSize="13" fill={GRIS}>{['1', '10', '100'][i]}</text></g>)}
     <text x="163" y="188" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0f172a">[F⁻] (échelle logarithmique)</text>
