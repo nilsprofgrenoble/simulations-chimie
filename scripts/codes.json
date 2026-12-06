@@ -3896,5 +3896,15 @@
  "77:plausible:cmp-val-equivalent": "VAL957",
  "77:plausible:cmp-val-ddl": "VAL958",
  "77:plausible:cmp-val-ddl-ok": "VAL959",
- "36:cmp-calcul": "REA341"
+ "36:cmp-calcul": "REA341",
+ "34:ajd-sapp-teneur.0": "SAPP941",
+ "34:ajd-sapp-teneur.1": "SAPP942",
+ "37:prevoir:ajd-ana-pente": "ANA1659",
+ "37:prevoir:ajd-ana-matrice": "ANA1660",
+ "37:prevoir:ajd-ana-mfp": "ANA1661",
+ "37:prevoir:ajd-ana-ph": "ANA1662",
+ "77:plausible:ajd-val-ordonnee": "VAL960",
+ "77:plausible:ajd-val-mfp": "VAL961",
+ "77:plausible:ajd-val-teneur": "VAL962",
+ "36:ajd-calcul": "REA342"
 }

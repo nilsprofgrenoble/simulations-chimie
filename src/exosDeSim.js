@@ -22,6 +22,7 @@ export const EXOS_DE_SIM = {
   223: [/(^|\.)hlb-/, /plausible\.hlb-/],   // HLB requis et mélange d’émulsifiants (BTS)
   224: [/(^|\.)susp-/, /plausible\.susp-/],   // Stabilité d’une suspension (BTS)
   225: [/(^|\.)disp-/, /plausible\.disp-/, /rheo-ana-(flow-point|defloc-cote)/, /rheo-val-defloc-/],   // Mouiller, disperser, stabiliser une suspension (BTS) ; parcours 2 : courbe de défloculation
+  399: [/(^|\.)ajd-(ana|val|sapp|calcul)(-|\.|$)/],   // Ajouts dosés avec une électrode spécifique (BTS)
   398: [/(^|\.)cmp-(ana|val|sapp|calcul)(-|\.|$)/],   // Comparer deux méthodes : analyse de variance et test de Fisher (BTS)
   397: [/rheo-ana-(argile-ici|ase-ph|bentonite|choix-heur)/, /rheo-val-garnissant-brookfield/, /rheo-famille/],   // Choisir un épaississant (BTS)
   226: [/(^|\.)mou-/, /plausible\.mou-/],   // Mousses : former, stabiliser, détruire (BTS)

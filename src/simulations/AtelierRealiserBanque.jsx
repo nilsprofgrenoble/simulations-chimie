@@ -2804,6 +2804,33 @@ function genCaptCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['La sensibilité est la pente de la caractéristique : frac(ΔU|Δentrée), avec une unité.', 'La droite ne passe pas par l’origine : on part d’un point d’étalonnage pour déduire l’entrée.', 'u(entrée) = frac(u(U)|sensibilité) : plus le capteur est sensible, plus l’incertitude est petite.'] };
 }
+function genAjdCalcul() {
+  const teneur = tire([1000, 1200, 1450, 1500, 2000]), m = tire([0.5, 0.6, 0.7, 0.8]), Vet = tire([0.35, 0.5, 0.65]);
+  const Vech = 10, Vtot = 20, Cet = 1000, Vf = 100, S = -58.2;
+  const x = Cet * Vet * Vtot / Vech, C0 = teneur * m / Vf;
+  const cBec = C0 * Vech / Vtot, cAp = (C0 * Vech + Cet * Vet) / (Vtot + Vet), dE = Math.round(S * Math.log10(cAp / cBec) * 10) / 10, y = (Vtot + Vet) * Math.pow(10, dE / S);
+  const a = Number((1 / C0).toPrecision(3)), C0b = 1 / a, tenB = C0b * Vf / 1000 / (m * 1e-3);
+  const g = (v, d = 2) => FM.nbf(v, d);
+  const intro = `Dosage du fluorure d’un dentifrice par ajouts dosés avec une électrode spécifique (S = −58,2${NB}mV par décade). On dissout ${g(m, 2)}${NB}g de pâte dans une fiole de 100${NB}mL. Un volume Vech = 10${NB}mL de cette solution est mélangé à Vtampon = 10${NB}mL de tampon (Vtot = 20${NB}mL). On ajoute un étalon à Cet = 1${NB}000${NB}mg/L. Au point Vet = ${g(Vet, 2)}${NB}mL, la variation de potentiel mesurée est ΔE = ${g(dE, 1)}${NB}mV.`;
+  const q1 = { id: 'a0', type: 'num', q: <>Quelle est la quantité <b>x</b> = Cet × Vet × Vtot / Vech, en µg ?</>, unite: 'µg', vrai: x, tolRel: 0.02, csMin: 2,
+    aide: '1 mg/L × 1 mL = 1 µg. Le rapport Vtot / Vech = 2 corrige la dilution dans le tampon.',
+    pieges: [[Cet * Vet, 'Il manque le rapport Vtot / Vech = 2.']],
+    expl: <>x = 1 000 × {g(Vet, 2)} × 20 / 10 = <b>{g(x, 0)}{NB}µg</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Quel est le volume corrigé <b>y</b> = (Vtot + Vet) × 10^(ΔE / S), en mL ?</>, unite: 'mL', vrai: y, tolRel: 0.03, csMin: 3,
+    aide: 'Calculez d’abord 10^(ΔE / S) : ΔE et S sont négatifs, l’exposant est positif.',
+    pieges: [[Vtot * Math.pow(10, dE / S), 'Il faut multiplier par Vtot + Vet, pas seulement Vtot.']],
+    expl: <>10^({g(dE, 1)} / −58,2) = {g(Math.pow(10, dE / S), 3)} ; y = {g(Vtot + Vet, 2)} × {g(Math.pow(10, dE / S), 3)} = <b>{g(y, 1)}{NB}mL</b>.</> };
+  const q3 = { id: 'a2', type: 'num', q: <>La droite des ajouts a pour pente a = {String(a).replace('.', ',')}{NB}mL/µg. Quelle est la concentration <b>C₀</b> de la fiole, en mg/L ?</>, unite: 'mg/L', vrai: C0b, tolRel: 0.02, csMin: 3,
+    aide: 'La pente de la droite est l’inverse de C₀.',
+    pieges: [[a, 'Vous avez donné la pente : C₀ en est l’inverse.']],
+    expl: <>C₀ = 1 / {String(a).replace('.', ',')} = <b>{g(C0b, 2)}{NB}mg/L</b>.</> };
+  const q4 = { id: 'a3', type: 'num', q: <>Quelle est la <b>teneur</b> du dentifrice, en mg de F⁻ par kg de pâte ?</>, unite: 'mg/kg', vrai: tenB, tolRel: 0.03, csMin: 3,
+    aide: 'masse de F⁻ = C₀ × volume de la fiole (en L) ; puis ÷ masse de pâte en kg.',
+    pieges: [[C0b * 0.1 / m, 'La masse de pâte doit être en kg : ' + g(m, 2) + ' g = ' + g(m, 2) + ' × 10⁻³ kg.']],
+    expl: <>teneur = {g(C0b, 2)} × 0,100 / ({g(m, 2)} × 10⁻³) = <b>{g(tenB, 0)}{NB}mg/kg</b>.</> };
+  filtrer([q1, q2, q3, q4]);
+  return { intro, questions: [q1, q2, q3, q4], retenir: ['x = Cet × Vet × Vtot / Vech corrige la dilution ; y = (Vtot + Vet) × 10^(ΔE / S).', 'La pente de la droite des ajouts vaut 1 / C₀.', 'teneur = C₀ × V(fiole) / m(pâte), avec V en L et m en kg.'] };
+}
 function genCmpCalcul() {
   const [k, n] = tire([[2, 4], [2, 5], [2, 6], [3, 4], [3, 5]]);
   const N = k * n, d1 = k - 1, d2 = N - k, ft = cmpFTable(d1, d2);
@@ -8828,6 +8855,7 @@ const FAMILLES_BRUTES = [
   { id: 'gab-cascade', groupe: 'Formules', titre: 'Passe-bande en cascade : facteur d’amplification (terminale STL)', gen: genGabCascade, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-gain', groupe: 'Formules', titre: 'Amplificateur : tension de sortie et plage du CAN (terminale STL)', gen: genAmpGain, domaine: 'Filtrage et amplification de tension' },
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
+  { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
