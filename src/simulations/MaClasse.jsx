@@ -25,7 +25,7 @@ const OUTILS = ['tableur', 'texte', 'grapheur'], ICONE = { grapheur: 'chartup', 
 const ICONE_MODE = { lecture: 'eye', copie: 'user', commun: 'users' };
 const message = e => (e && e.message) || 'Action impossible pour le moment : réessayez dans un instant.';
 
-function ChoixDocument({ dejaLa, ajouter, fermer }) {
+function ChoixDocument({ dejaLa, ajouter, fermer, occupe = false, erreur = '' }) {
   const [docs, setDocs] = useState(undefined), [mode, setMode] = useState('copie'), [filtre, setFiltre] = useState('');
   useEffect(() => {
     let vivant = true;
@@ -38,11 +38,13 @@ function ChoixDocument({ dejaLa, ajouter, fermer }) {
     <div className="mc-choix-haut"><b>Ajouter un de mes documents</b><button onClick={fermer} className="mc-x" aria-label="Fermer">×</button></div>
     <ChoixMode mode={mode} setMode={setMode} nom="mode-ajout"/>
     <input type="search" value={filtre} onChange={e => setFiltre(e.target.value)} placeholder="Rechercher un document…" className="mc-champ" aria-label="Rechercher un document"/>
+    {erreur && <div className="gr-avert" role="alert" data-erreur-choix="1"><Pic n="warn"/>{erreur}</div>}
+    {occupe && !erreur && <div className="gr-note" role="status">Ajout du document au devoir en cours…</div>}
     {docs === undefined && <div className="gr-note">Chargement de vos documents…</div>}
     {docs && docs.length === 0 && <p className="gr-note">Vous n’avez encore aucun document : créez-le d’abord dans le Tableur, le Texte ou le Grapheur, puis revenez ici.</p>}
     <ul className="mc-choix-liste">{visibles.map(f => {
       const pris = dejaLa.includes(f.id);
-      return <li key={f.id}><button disabled={pris} onClick={() => ajouter(f, mode)} data-choisir={f.id}>
+      return <li key={f.id}><button disabled={pris || occupe} onClick={() => ajouter(f, mode)} data-choisir={f.id}>
         <span aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span> <b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)} · {new Date(f.maj).toLocaleDateString('fr-FR')}{pris ? ' · déjà dans le devoir' : ''}</span>
       </button></li>;
     })}</ul>
@@ -234,7 +236,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
         <button onClick={() => ajouter({ id: docInitial.id, titre: docInitial.titre || 'Sans titre' }, modeDoc)} disabled={occupe} className="mc-bouton-principal" data-ajouter-propose>Ajouter ce document au TP</button>
       </div>}
       {docs.length < 10 && !choix && !essai && <button onClick={() => setChoix(true)} className="mc-ajouter" data-ajouter-doc="1"><Pic n="plus"/>Ajouter un document</button>}
-      {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)}/>}
+      {choix && <ChoixDocument dejaLa={docs.map(x => x.source)} ajouter={ajouter} fermer={() => setChoix(false)} occupe={occupe} erreur={erreur}/>}
       </section>
       {!essai && <section className="mc-etape" data-etape-devoir="3" aria-labelledby="mc-e3">
       <h3 className="mc-etape-titre" id="mc-e3"><span className="mc-etape-n" aria-hidden="true">3</span>Activités de simulation <span className="gr-note">(facultatif)</span></h3>
