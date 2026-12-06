@@ -85,6 +85,7 @@ const TACHES_FAMILLE = {
   '36:tor1-calcul': () => ['tension du capteur au seuil', 'quantum d’un CAN', 'seuil en nombre N'],
   '36:jfi-calcul': () => ['demi-étendue d’une notice', 'incertitude-type d’une notice', 'rapport écart sur incertitude'],
   '36:rgb-calcul': () => ['gain statique du procédé', 'température au point de fonctionnement', 'écart statique'],
+  '36:ajd-calcul': () => ['quantité de fluorure ajoutée corrigée de la dilution', 'volume corrigé y', 'concentration C₀ de la fiole', 'teneur du dentifrice en mg/kg'],
   '36:cmp-calcul': () => ['nombre total de résultats N', 'degrés de liberté ddl₂', 'Ftable lue dans la table de Fisher', 'écart relatif à la référence'],
   '36:capt-calcul': () => ['sensibilité d’un capteur', 'grandeur d’entrée déduite de la sortie', 'incertitude-type sur la grandeur d’entrée'],
   '36:amp-gain': () => ['valeur maximale Us,max de la tension de sortie', 'pourcentage de la plage du CAN', 'facteur d’amplification pour atteindre 5 V'], '36:amp-decalage': () => ['valeur maximale envoyée au CAN', 'valeur minimale envoyée au CAN', 'amplitude maximale dans la plage du CAN'],
