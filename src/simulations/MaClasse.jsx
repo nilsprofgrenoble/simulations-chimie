@@ -122,11 +122,15 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
   const changerMode = (x, mode) => agir(async () => { await cours.docMode(x.id, mode); await charger(); });
   const retirerDoc = x => { if (window.confirm(`Retirer « ${x.titre} » du devoir ?${x.mode === 'copie' ? ' Les copies déjà commencées restent dans les comptes des élèves.' : ''}`)) agir(async () => { await cours.docRetirer(x.id); await charger(); }); };
   const monter = (i, sens) => agir(async () => { const ids = detail.docs.map(x => x.id); const j = i + sens; [ids[i], ids[j]] = [ids[j], ids[i]]; await cours.docOrdre(id, ids); await charger(); });
-  const publier = () => agir(async () => {
-    if (!publiable(f.consigne, detail?.docs, f.cles)) throw new Error('Ajoutez une consigne, un document ou une activité avant de publier.');
-    const cle = await sauver(); if (!cle) return;
-    await cours.publier(cle, true); await charger(cle); setOnglet('travaux');
-  }, 'Devoir publié : les élèves concernés le voient.');
+  const publier = () => {
+    // on prépare souvent le devoir pour « toute la classe » avant de choisir les groupes : dernière vérification avant que les élèves le voient
+    if (f.toute && !essai && !window.confirm(`Ce devoir va être publié pour TOUTE la classe « ${classe.nom} ». Les élèves le verront tout de suite.\n\nSi vous voulez le donner à certains élèves seulement, annulez, choisissez-les puis publiez.\n\nPublier pour toute la classe ?`)) return undefined;
+    return agir(async () => {
+      if (!publiable(f.consigne, detail?.docs, f.cles)) throw new Error('Ajoutez une consigne, un document ou une activité avant de publier.');
+      const cle = await sauver(); if (!cle) return;
+      await cours.publier(cle, true); await charger(cle); setOnglet('travaux');
+    }, 'Devoir publié : les élèves concernés le voient.');
+  };
   const depublier = () => agir(async () => { await cours.publier(id, false); await charger(); setOnglet('devoir'); }, 'Le devoir est redevenu un brouillon (les élèves ne le voient plus).');
   const supprimer = () => { if (window.confirm(`Supprimer le devoir « ${f.titre} » ? Les copies des élèves restent dans leurs comptes, mais le devoir disparaît.`)) agir(async () => { await cours.supprimer(id); retour(); }); };
   const quitter = () => { if (!modifie || window.confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) retour(); };
