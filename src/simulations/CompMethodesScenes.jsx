@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState, useEffect, useRef } from "react";
 import * as M from "./compMethodesModele";
 
 // Scènes SVG de la simulation « Comparer deux méthodes » (viewBox 520 × 330, texte ≥ 13).
@@ -19,12 +19,16 @@ const Goutte = ({ x, y, c, r = 8 }) => (
 const rangs = n => { const mult = [3, 5, 7, 11, 13].find(m => { let a = m, b = n; while (b) [a, b] = [b, a % b]; return a === 1; }) || 1; return j => (j * mult + 1) % n; };
 const echelle = groupes => {
   const tous = groupes.flatMap(g => g.v);
-  let lo = Math.min(...tous), hi = Math.max(...tous);
-  const marge = Math.max((hi - lo) * 0.3, 0.05); lo -= marge; hi += marge;
-  const pas = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].find(p => (hi - lo) / p <= 6) || 5;
-  const g0 = Math.floor(lo / pas) * pas, g1 = Math.ceil(hi / pas) * pas, ticks = [];
-  for (let t = g0; t <= g1 + pas / 2; t += pas) ticks.push(Math.round(t / pas) * pas);
-  return { lo: g0, hi: g1, ticks, pas };
+  const min = Math.min(...tous), max = Math.max(...tous);
+  let lo = min, hi = max;
+  const ref = Math.max(Math.abs(min), Math.abs(max), 1e-12), marge = Math.max((hi - lo) * 0.3, ref * 0.01);
+  lo -= marge; hi += marge;
+  if (min >= 0 && lo < 0) lo = 0;   // une concentration n'est jamais négative : pas d'axe sous zéro
+  const p10 = 10 ** Math.floor(Math.log10((hi - lo) / 5));
+  const pas = [1, 2, 5, 10].map(m => m * p10).find(p => (hi - lo) / p <= 6) || 10 * p10;
+  const g0 = Math.floor(lo / pas + 1e-9) * pas, g1 = Math.ceil(hi / pas - 1e-9) * pas, dec = Math.max(0, -Math.floor(Math.log10(pas) + 1e-9)), ticks = [];
+  for (let t = g0; t <= g1 + pas / 2; t += pas) ticks.push(Number(t.toFixed(dec + 2)));
+  return { lo: g0, hi: g1, ticks, pas, dec };
 };
 
 // Nuages de gouttes par méthode : moyenne, bande ± s, flèches « dispersion » et « écart entre méthodes »
@@ -32,10 +36,10 @@ export function SceneNuages({ groupes, moyennes = false, fleches = false, bande 
   const g = groupes.filter(x => x.v.length > 0).slice(0, 4);
   const W = 520, H = 350, X0 = 78, X1 = 384, Y0 = 34, Y1 = 276;
   const e = echelle(g), y = v => Y1 - (v - e.lo) / (e.hi - e.lo) * (Y1 - Y0);
-  const dec = e.pas < 0.1 ? 2 : 1;
+  const dec = e.dec;
   const col = i => X0 + (i + 0.5) * (X1 - X0) / g.length;
   const m = g.map(x => M.moyenne(x.v)), s = g.map(x => M.ecartType(x.v));
-  const desc = `Gouttes : ${g.map(x => `${x.nom}, ${x.v.length} résultats de ${nbf(Math.min(...x.v))} à ${nbf(Math.max(...x.v))} mmol/L`).join(' ; ')}.`;
+  const desc = `Gouttes : ${g.map(x => `${x.nom}, ${x.v.length} résultats de ${M.nbs(Math.min(...x.v))} à ${M.nbs(Math.max(...x.v))} mmol/L`).join(' ; ')}.`;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={desc} style={{ display: 'block', maxWidth: 520, margin: '0 auto' }}>
       <rect x="2" y="2" width={W - 4} height={H - 4} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
@@ -51,7 +55,7 @@ export function SceneNuages({ groupes, moyennes = false, fleches = false, bande 
           {bande && Number.isFinite(s[i]) && <rect x={cx - 52} y={y(m[i] + s[i])} width="104" height={Math.max(2, y(m[i] - s[i]) - y(m[i] + s[i]))} rx="6" fill={c} fillOpacity="0.14" stroke={c} strokeOpacity="0.5" strokeDasharray="4 3"/>}
           {ordre.map(o => <Goutte key={o.j} x={cx + (o.r - (n - 1) / 2) * Math.min(15, 70 / n)} y={y(o.v)} c={c}/>)}
           {moyennes && <g><line x1={cx - 60} x2={cx + 60} y1={y(m[i])} y2={y(m[i])} stroke={c} strokeWidth="3"/>
-            <text x={cx} y={Y1 + 56} textAnchor="middle" fontSize="13" fontWeight="700" fill={c}>moyenne {nbf(m[i], 3)}</text></g>}
+            <text x={cx} y={Y1 + 56} textAnchor="middle" fontSize="13" fontWeight="700" fill={c}>moyenne {M.nbs(m[i])}</text></g>}
           <text x={cx} y={Y1 + 22} textAnchor="middle" fontSize={x.nom.length > 16 ? 12.5 : 14} fontWeight="700" fill={c}>{x.nom.length > 24 ? x.nom.slice(0, 23) + '…' : x.nom}</text>
           <text x={cx} y={Y1 + 39} textAnchor="middle" fontSize="12.5" fill={GRIS}>{n} essais</text>
         </g>);
@@ -181,11 +185,11 @@ export function PictoCent({ part, detecte }) {
 }
 
 // Table de Fisher (5 %) telle que l'élève la lit : cellule repérée en orange
-export function TableFisher({ d1 = null, d2 = null }) {
+export function TableFisher({ d1 = null, d2 = null, haut = 250 }) {
   const cell = { padding: '3px 8px', textAlign: 'center', borderBottom: '1px solid #e2e8f0', fontSize: 14, fontVariantNumeric: 'tabular-nums' };
   const col = M.DDL1_TABLE.slice(0, 4);
   return (
-    <div style={{ maxHeight: 250, overflowY: 'auto', border: '1.5px solid #cbd5e1', borderRadius: 10, background: '#fff' }} tabIndex={0} role="region" aria-label="Table de Fisher à 5 %">
+    <div style={{ maxHeight: haut, overflowY: 'auto', border: '1.5px solid #cbd5e1', borderRadius: 10, background: '#fff' }} tabIndex={0} role="region" aria-label="Table de Fisher à 5 %">
       <table style={{ borderCollapse: 'collapse', width: '100%' }}>
         <caption style={{ captionSide: 'top', fontSize: 13, fontWeight: 700, color: '#334155', padding: '5px 8px', textAlign: 'left' }}>Table de Fisher, risque de 5 % : Ftable selon ddl₁ (colonne) et ddl₂ (ligne)</caption>
         <thead><tr style={{ position: 'sticky', top: 0, background: '#e0f2fe' }}><th style={{ ...cell, fontWeight: 700 }}>ddl₂ ↓ · ddl₁ →</th>{col.map(c => <th key={c} style={{ ...cell, fontWeight: 700 }}>{c}</th>)}</tr></thead>
@@ -193,4 +197,29 @@ export function TableFisher({ d1 = null, d2 = null }) {
           {col.map(c => { const ici = c === d1 && r === d2; return <td key={c} style={{ ...cell, background: ici ? '#fed7aa' : undefined, fontWeight: ici ? 700 : 400 }}>{M.nbf(M.fTable(c, r), 2)}</td>; })}</tr>)}</tbody>
       </table>
     </div>);
+}
+
+// Table de Fisher en fenêtre : un bouton l'ouvre par-dessus la page (Échap, clic à côté ou « Fermer » pour revenir)
+export function BoutonTable({ d1 = null, d2 = null, etiquette = 'Ouvrir la table de Fisher' }) {
+  const [ouvert, setOuvert] = useState(false), fermer = useRef(null), titre = useId();
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const clavier = ev => { if (ev.key === 'Escape') setOuvert(false); };
+    document.addEventListener('keydown', clavier);
+    fermer.current?.focus();
+    return () => document.removeEventListener('keydown', clavier);
+  }, [ouvert]);
+  return (<>
+    <button type="button" onClick={() => setOuvert(true)} style={{ minHeight: 42, padding: '8px 14px', borderRadius: 10, border: '1.5px solid #0369a1', background: '#e0f2fe', color: '#075985', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>📋 {etiquette}</button>
+    {ouvert && <div onClick={() => setOuvert(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titre} onClick={ev => ev.stopPropagation()} style={{ background: '#fff', borderRadius: 14, padding: 14, width: 'min(560px, 100%)', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 12px 40px rgba(0,0,0,0.3)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <strong id={titre} style={{ fontSize: 16, color: '#0f172a' }}>Table de Fisher, risque de 5 %</strong>
+          <button ref={fermer} type="button" onClick={() => setOuvert(false)} style={{ minHeight: 40, padding: '6px 14px', borderRadius: 10, border: '1.5px solid #94a3b8', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>Fermer</button>
+        </div>
+        <TableFisher d1={d1} d2={d2} haut={420}/>
+        <div style={{ fontSize: 13, color: '#475569', marginTop: 8 }}>Lecture : colonne = ddl₁, ligne = ddl₂. Ftable est le nombre à l’intersection.</div>
+      </div>
+    </div>}
+  </>);
 }
