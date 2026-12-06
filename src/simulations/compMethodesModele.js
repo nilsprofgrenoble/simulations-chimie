@@ -15,6 +15,13 @@ export const nbf = (v, d = 2) => {
   return s.replace('-', '−');
 };
 
+// Nombre à cs chiffres significatifs (échelle quelconque : 4,994 ; 0,004994), virgule décimale
+export const nbs = (v, cs = 4) => {
+  if (!Number.isFinite(v)) return '—';
+  if (v === 0) return '0';
+  return nbf(v, Math.min(12, Math.max(0, cs - 1 - Math.floor(Math.log10(Math.abs(v))))));
+};
+
 // ---------- fonctions spéciales : bêta incomplète régularisée (fractions continues de Lentz) ----------
 const lnGamma = x => {
   const c = [76.18009172947146, -86.50532032941678, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];

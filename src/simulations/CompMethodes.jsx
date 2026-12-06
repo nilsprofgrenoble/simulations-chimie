@@ -3,7 +3,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, Curseur, ORANGE_GUIDE, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./compMethodesModele";
-import { SceneNuages, SceneBarres, SceneFisher, SceneRepetition, PictoCent, TableFisher } from "./CompMethodesScenes";
+import { SceneNuages, SceneBarres, SceneFisher, SceneRepetition, PictoCent, TableFisher, BoutonTable } from "./CompMethodesScenes";
 import { SvgDeuxSources, SvgRapportF, SvgDegres, SvgSeuil, SvgPuissance } from "./CompMethodesSchemas";
 
 // ====================================================
@@ -30,7 +30,7 @@ const REP_N = 1000;
 const EXEMPLE = ['Méthode\tc (mmol/L)', ...M.JEU_PROCHE.flatMap(g => g.v.map(v => `${g.nom === 'Manuelle' ? 'Manuel colorimétrique' : 'Automatisé'}\t${String(v.toFixed(2)).replace('.', ',')}`))].join('\n');
 
 const nombreEntier = s => { const x = lireNombre(s); return Number.isFinite(x) ? x : NaN; };
-const ligneValeurs = a => a.moyennes.map((m, i) => `${a.n[i]} essais, moyenne ${nb(m, 3)}${NB}mmol/L, écart-type ${nb(a.s[i], 3)}`);
+const ligneValeurs = a => a.moyennes.map((m, i) => `${a.n[i]} essais, moyenne ${M.nbs(m)}${NB}mmol/L, écart-type ${M.nbs(a.s[i], 3)}`);
 
 function Verdict({ a }) {
   const ok = a.signif;
@@ -243,7 +243,7 @@ export function SimulationCompMethodes() {
         <SceneNuages groupes={M.JEU_ECART} moyennes={niv >= 2} bande={niv >= 2} fleches={niv >= 2}/>
         {niv >= 3 && idE !== 'k' && idE !== 'N' && idE !== 'ddl' && idE !== 'table' && nivP1 < 6 && <SceneBarres a={A_ECART}/>}
         {(idE === 'k' || idE === 'N' || idE === 'ddl') && <div style={{ ...styleBoite, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}><strong>Les données</strong><ul style={ULS}>{A_ECART.moyennes.map((m, i) => <li key={i}>{M.JEU_ECART[i].nom} : {A_ECART.n[i]} essais, moyenne {nb(m, 3)}{NB}mmol/L</li>)}</ul></div>}
-        {idE === 'table' && <><SceneFisher d1={1} d2={8} F={A_ECART.F} montreF montreSeuil={false}/><Section titre="Table de Fisher à 5 %" ouvert={ouv.table} onBascule={() => setOuv(o => ({ ...o, table: !o.table }))}><TableFisher/></Section></>}
+        {idE === 'table' && <><SceneFisher d1={1} d2={8} F={A_ECART.F} montreF montreSeuil={false}/><BoutonTable/></>}
         {seuilVisible && <SceneFisher d1={1} d2={8} F={A_ECART.F} montreF montreSeuil/>}
         {idE === 'bilan1' && <Verdict a={A_ECART}/>}
       </div>);
@@ -351,6 +351,7 @@ export function SimulationCompMethodes() {
         <div style={{ display: 'grid', gap: 10 }}>
           <SceneNuages groupes={lec.groupes} moyennes bande fleches titre="Vos titrages"/>
           <div style={{ ...styleBoite, fontSize: 14, lineHeight: 1.6, color: KIT.txt }}><strong>Résultat du test : Fexp = {nb(aMes.F, 2)}</strong><ul style={ULS}>{ligneValeurs(aMes).map((t, i) => <li key={i}><span style={{ color: COUL[i], fontWeight: 700 }}>{lec.groupes[i].nom}</span> : {t}</li>)}</ul></div>
+          {Math.max(...lec.groupes.flatMap(g => g.v)) < 0.1 && <div style={{ padding: '8px 10px', borderRadius: 10, border: '1.5px solid #0369a1', background: '#f0f9ff', fontSize: 14, lineHeight: 1.5, color: KIT.txt }}><strong>Unités :</strong> vos valeurs sont très petites. Sont-elles en mol/L ? Les titrages de ce TP sont donnés en mmol/L (1 mol/L = 1 000 mmol/L). Fexp ne change pas, mais les unités affichées seraient fausses.</div>}
           {aMes.k === 2 && !M.dispersionsComparables(aMes) && <div role="alert" style={{ padding: '8px 10px', borderRadius: 10, border: '2px solid #f59e0b', background: '#fffbeb', fontSize: 14, lineHeight: 1.5, color: KIT.txt }}><strong>Attention :</strong> l’écart-type d’une méthode est plus de trois fois celui de l’autre. Le test suppose des dispersions comparables : cherchez d’abord la cause de cette différence avant de conclure.</div>}
         </div>
       </div>}
@@ -361,7 +362,7 @@ export function SimulationCompMethodes() {
             {caseNum('k', 'k : nombre de méthodes')}{caseNum('n', 'n : essais par méthode', 'Si les nombres diffèrent entre méthodes, laissez vide.')}{caseNum('N', 'N : résultats au total')}
             {caseNum('d1', 'ddl₁ = k − 1')}{caseNum('d2', 'ddl₂ = N − k')}{caseNum('ft', 'Ftable (table de Fisher, 5 %)', 'Colonne ddl₁, ligne ddl₂.')}
           </div>
-          <div style={{ margin: '8px 0' }}><Section titre="Table de Fisher à 5 %" ouvert={ouv.tableMes} onBascule={() => setOuv(o => ({ ...o, tableMes: !o.tableMes }))}><TableFisher/></Section></div>
+          <div style={{ margin: '8px 0' }}><BoutonTable/></div>
           <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
             <label style={{ ...lbl, display: 'block' }}><span style={{ fontWeight: 700 }}>Comparaison de Fexp = {nb(aMes.F, 2)} et Ftable</span>
               <select value={sais.comp} onChange={ev => maj('comp', ev.target.value)} style={{ ...champ, display: 'block', width: '100%' }}><option value="">Choisir…</option><option value="sup">Fexp &gt; Ftable</option><option value="inf">Fexp &lt; Ftable</option></select>{marque(compOk)}</label>
@@ -377,7 +378,7 @@ export function SimulationCompMethodes() {
               <h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Comparaison de deux méthodes de titrage : analyse de variance</h3>
               <table style={{ borderCollapse: 'collapse', width: '100%', marginBottom: 8 }}>
                 <thead><tr>{['Méthode', 'Essais', 'Moyenne (mmol/L)', 'Écart-type (mmol/L)'].map(h => <th key={h} style={{ border: '1px solid #94a3b8', padding: '3px 6px', textAlign: 'left', background: '#e2e8f0' }}>{h}</th>)}</tr></thead>
-                <tbody>{lec.groupes.map((g, i) => <tr key={g.nom}><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{g.nom}</td><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{aMes.n[i]}</td><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{nb(aMes.moyennes[i], 3)}</td><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{nb(aMes.s[i], 3)}</td></tr>)}</tbody>
+                <tbody>{lec.groupes.map((g, i) => <tr key={g.nom}><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{g.nom}</td><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{aMes.n[i]}</td><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{M.nbs(aMes.moyennes[i])}</td><td style={{ border: '1px solid #94a3b8', padding: '3px 6px' }}>{M.nbs(aMes.s[i], 3)}</td></tr>)}</tbody>
               </table>
               <div>k = {sais.k || '…'} · n = {sais.n || '…'} · N = {sais.N || '…'} · ddl₁ = {sais.d1 || '…'} · ddl₂ = {sais.d2 || '…'}</div>
               <div>Fexp = <strong>{nb(aMes.F, 2)}</strong> · Ftable (risque de 5 %) = <strong>{sais.ft || '…'}</strong> · comparaison : <strong>{sais.comp === 'sup' ? 'Fexp > Ftable' : sais.comp === 'inf' ? 'Fexp < Ftable' : '…'}</strong></div>
