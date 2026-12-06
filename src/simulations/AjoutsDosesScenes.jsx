@@ -153,12 +153,13 @@ export function SceneDroite({ an, montreX0 = true, titreX = 'x = Cet·Vet·Vtot,
       <Axes x0={xmin} x1={xmax} y0={0} y1={ymax} xlab={titreX} ylab={titreY} W={W} H={H} mg={mg} dx={0} dy={0}/>
       <line x1={X(xa)} x2={X(xmax)} y1={Y(an.a * xa + an.b)} y2={Y(an.a * xmax + an.b)} stroke={ORANGE} strokeWidth="2.4"/>
       {montreX0 && <circle cx={X(x0)} cy={Y(0)} r="6.5" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/>}
-      <circle cx={X(0)} cy={Y(an.b)} r="5" fill="#fff" stroke={GRIS} strokeWidth="2"/>
       <g>
-        {montreX0 && <g><circle cx={mg.l + 16} cy={mg.t + 14} r="6" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/><text x={mg.l + 28} y={mg.t + 19} fontSize="13.5" fontWeight="700" fill="#c2410c">l’extrapolation coupe l’axe des x</text></g>}
-        <g><circle cx={mg.l + 16} cy={mg.t + 36} r="5" fill="#fff" stroke={GRIS} strokeWidth="2"/><text x={mg.l + 28} y={mg.t + 41} fontSize="13.5" fontWeight="700" fill={GRIS}>ordonnée à l’origine : {nb(an.b, 1)}{NB}mL</text></g>
+        {montreX0 && <g><circle cx={X(0) + 18} cy={mg.t + 14} r="6" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/><text x={X(0) + 30} y={mg.t + 19} fontSize="13.5" fontWeight="700" fill="#c2410c">l’extrapolation coupe l’axe des x</text></g>}
+        <g><circle cx={X(0) + 18} cy={mg.t + 36} r="8" fill="none" stroke={GRIS} strokeWidth="2.6"/><text x={X(0) + 30} y={mg.t + 41} fontSize="13.5" fontWeight="700" fill={GRIS}>ordonnée à l’origine b : {nb(an.b, 1)}{NB}mL</text></g>
       </g>
+      {montreX0 && <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={mg.t} stroke="#475569" strokeWidth="2"/>}
       {an.pts.map((q, i) => <circle key={i} cx={X(q.x)} cy={Y(q.y)} r="6" fill={BLEU} stroke="#fff" strokeWidth="1.6"/>)}
+      <circle cx={X(0)} cy={Y(an.b)} r="11" fill="none" stroke={GRIS} strokeWidth="2.6"/>
     </svg>);
 }
 
