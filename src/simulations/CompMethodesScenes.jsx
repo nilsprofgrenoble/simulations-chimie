@@ -166,14 +166,17 @@ export function SceneRepetition({ res, n }) {
 }
 
 // « Sur 100 TP » : 100 carrés, ceux en rouge sont les TP qui concluent à tort (part arrondie à l'unité, répartis régulièrement)
-export function PictoCent({ part }) {
+export function PictoCent({ part, detecte }) {
   const k = Math.max(0, Math.min(100, Math.round(part * 100))), rouge = new Set(Array.from({ length: k }, (_, j) => Math.floor((j + 0.5) * 100 / Math.max(k, 1))));
   return (
-    <svg viewBox="0 0 520 92" width="100%" role="img" aria-label={`Sur 100 TP, ${k} concluent à tort à une différence (carrés rouges).`} style={{ display: 'block', maxWidth: 520, margin: '0 auto' }}>
+    <svg viewBox="0 0 520 92" width="100%" role="img" aria-label={detecte ? `Sur 100 TP avec un vrai écart, ${k} le détectent (carrés rouges).` : `Sur 100 TP, ${k} concluent à tort à une différence (carrés rouges).`} style={{ display: 'block', maxWidth: 520, margin: '0 auto' }}>
       <rect x="2" y="2" width="516" height="88" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
       {Array.from({ length: 100 }, (_, i) => <rect key={i} x={14 + (i % 50) * 9.9} y={12 + Math.floor(i / 50) * 13} width="8" height="10" rx="2" fill={rouge.has(i) ? '#dc2626' : '#bae6fd'}/>)}
-      <text x="260" y="62" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">Sur 100 TP identiques : <tspan fill="#b91c1c">{k}</tspan> fausses alarmes (en rouge)</text>
-      <text x="260" y="80" textAnchor="middle" fontSize="12.5" fill="#475569">Un tirage au sort ne donne jamais exactement 5 : il varie d’un tirage à l’autre.</text>
+      {detecte
+        ? <><text x="260" y="62" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">Sur 100 TP avec un vrai écart : <tspan fill="#b91c1c">{k}</tspan> le détectent (rouge)</text>
+          <text x="260" y="80" textAnchor="middle" fontSize="12.5" fill="#475569">Les {100 - k} autres (bleu clair) concluent « aucun écart » alors qu’il existe.</text></>
+        : <><text x="260" y="62" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">Sur 100 TP identiques : <tspan fill="#b91c1c">{k}</tspan> fausses alarmes (en rouge)</text>
+          <text x="260" y="80" textAnchor="middle" fontSize="12.5" fill="#475569">Un tirage au sort ne donne jamais exactement 5 : il varie d’un tirage à l’autre.</text></>}
     </svg>);
 }
 
