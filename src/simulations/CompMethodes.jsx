@@ -3,7 +3,7 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, Curseur, ORANGE_GUIDE, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./compMethodesModele";
-import { SceneNuages, SceneBarres, SceneFisher, SceneRepetition, TableFisher } from "./CompMethodesScenes";
+import { SceneNuages, SceneBarres, SceneFisher, SceneRepetition, PictoCent, TableFisher } from "./CompMethodesScenes";
 import { SvgDeuxSources, SvgRapportF, SvgDegres, SvgSeuil, SvgPuissance } from "./CompMethodesSchemas";
 
 // ====================================================
@@ -154,11 +154,11 @@ export function SimulationCompMethodes() {
       texte: <>Imaginons deux méthodes <strong>réellement identiques</strong> (aucun écart, dispersion de 2 %) et refaisons le TP 1 000 fois, avec 5 essais par méthode. Appuyez sur le bouton : chaque TP donne un Fexp.</>,
       tache: { type: 'action', ok: rep0ok, consigne: rep0ok ? '✓ Les 1 000 TP sont faits : regardez l’histogramme.' : 'Appuyez sur « Refaire 1 000 fois le TP ».', attente: rep0ok ? null : 'Le bouton est sous le schéma.' } },
     { id: 'faux', titre: 'Le risque de 5 %',
-      texte: <>Les barres rouges sont les TP où Fexp dépasse Ftable, alors que les méthodes sont identiques : ce sont des <strong>fausses alarmes</strong>.</>,
+      texte: <>À droite de Ftable, les TP en rouge sont ceux où Fexp dépasse Ftable alors que les méthodes sont identiques : ce sont des <strong>fausses alarmes</strong>. Les 100 carrés montrent ce que cela donne sur 100 TP.</>,
       tache: { type: 'qcm', q: 'Sur 100 TP, environ combien concluent à tort à une différence ?', ordreFixe: true, bonne: 1,
         options: ['Aucun', 'Environ 5', 'Environ 20', 'Environ 50'],
-        expl: 'Environ 5 sur 100 : c’est précisément le risque de 5 % choisi pour la table. Il est choisi : avec 1 % on aurait moins de fausses alarmes, mais on détecterait moins bien les vrais écarts.',
-        indice: 'Lisez le pourcentage écrit sous l’histogramme.' } },
+        expl: 'Environ 5 sur 100 : c’est le risque de 5 % qui a servi à fabriquer la table. Le tirage au sort ne tombe jamais pile sur 5 % (relancez le bouton : vous verrez 4 %, 5 %, 6 %…). Ce risque est un choix : avec 1 % on aurait moins de fausses alarmes, mais on détecterait moins bien les vrais écarts.',
+        indice: 'Comptez les carrés rouges sur les 100 TP, ou lisez le pourcentage sous l’histogramme.' } },
     { id: 'refaire2', titre: 'Un vrai écart de 2 %',
       texte: <>Cette fois, la méthode automatisée donne un résultat <strong>2 % plus élevé</strong> que la manuelle : un écart réel, de l’ordre de ce qu’on voudrait détecter. Avec la même dispersion (2 %) et 5 essais par méthode, refaites 1 000 fois le TP.</>,
       tache: { type: 'action', ok: rep2ok, consigne: rep2ok ? '✓ Regardez la part de TP en rouge.' : 'Appuyez sur « Refaire 1 000 fois le TP ».', attente: rep2ok ? null : 'Le bouton est sous le schéma.' } },
@@ -249,7 +249,8 @@ export function SimulationCompMethodes() {
       </div>);
     }
     if (idE === 'proche') return <div style={{ display: 'grid', gap: 10 }}><SceneNuages groupes={M.JEU_PROCHE} moyennes bande fleches/><SceneFisher d1={1} d2={8} F={A_PROCHE.F} montreF montreSeuil/></div>;
-    if (idE === 'refaire0' || idE === 'faux') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep0, 5)}{idE === 'refaire0' && boutonRep(() => setRep0(rejouer(5, 0, 2, 11)))}</div>;
+    if (idE === 'refaire0') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep0, 5)}{boutonRep(() => setRep0(rejouer(5, 0, 2, 2)))}</div>;
+    if (idE === 'faux') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep0, 5)}{rep0 && <PictoCent part={rep0.part}/>}{boutonRep(() => setRep0(rejouer(5, 0, 2, 1000 + Math.floor(Math.random() * 1e6))))}</div>;
     if (idE === 'refaire2' || idE === 'detection') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep2, 5)}{idE === 'refaire2' && boutonRep(() => setRep2(rejouer(5, 2, 2, 12)))}</div>;
     if (idE === 'essais') return (<div style={{ display: 'grid', gap: 10 }}>
       <SvgPuissance/>

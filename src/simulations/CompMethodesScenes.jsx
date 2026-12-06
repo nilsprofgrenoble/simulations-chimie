@@ -155,13 +155,25 @@ export function SceneRepetition({ res, n }) {
       <rect x="2" y="2" width={W - 4} height={H - 4} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
       {haut.map((h, i) => { const x = X0 + i * bw, rej = (i + 0.5) * larg > fcrit, hh = h / hmax * (Y1 - Y0);
         return <rect key={i} x={x + 1} y={Y1 - hh} width={bw - 2} height={Math.max(hh, h ? 1.5 : 0)} rx="2" fill={rej ? '#dc2626' : '#0369a1'} fillOpacity={rej ? 0.85 : 0.8}/>; })}
-      {hors > 0 && <g><rect x={X1 - 34} y={Y1 - 30} width="30" height="30" rx="3" fill="#dc2626" fillOpacity="0.85"/><text x={X1 - 19} y={Y1 - 36} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#991b1b">{hors}</text><text x={X1 - 19} y={Y1 + 34} textAnchor="middle" fontSize="12" fill={GRIS}>plus de</text><text x={X1 - 19} y={Y1 + 47} textAnchor="middle" fontSize="12" fill={GRIS}>{nbf(xmax, 0)}</text></g>}
+      {hors > 0 && <g><rect x={X1 - 34} y={Y1 - Math.max(hors / hmax * (Y1 - Y0), 3)} width="30" height={Math.max(hors / hmax * (Y1 - Y0), 3)} rx="2" fill="#dc2626" fillOpacity="0.85"/><text x={X1 - 19} y={Y1 - Math.max(hors / hmax * (Y1 - Y0), 3) - 6} textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#991b1b">{hors}</text><text x={X1 - 19} y={Y1 + 34} textAnchor="middle" fontSize="12" fill={GRIS}>plus de</text><text x={X1 - 19} y={Y1 + 47} textAnchor="middle" fontSize="12" fill={GRIS}>{nbf(xmax, 0)}</text></g>}
       <line x1={X0} x2={X1} y1={Y1} y2={Y1} stroke="#94a3b8" strokeWidth="1.5"/>
       <line x1={fx} x2={fx} y1={Y0 - 6} y2={Y1} stroke="#991b1b" strokeWidth="2" strokeDasharray="5 3"/>
       <text x={fx + 6} y={Y0 + 4} fontSize="13" fontWeight="700" fill="#991b1b" style={halo}>Ftable</text>
       {[0, 5, 10, 15, 20].filter(t => t < xmax - 1).map(t => <text key={t} x={X0 + t / xmax * (X1 - 40 - X0)} y={Y1 + 18} textAnchor="middle" fontSize="12.5" fill={GRIS}>{t}</text>)}
       <text x={X0} y={Y1 + 40} fontSize="12.5" fill={GRIS}>valeur de Fexp →</text>
       <text x={W / 2} y={H - 12} textAnchor="middle" fontSize="16" fontWeight="700" fill={ENCRE}>Fexp dépasse Ftable dans <tspan fill="#b91c1c">{nbf(part * 100, 1)} %</tspan> des {Fs.length} TP</text>
+    </svg>);
+}
+
+// « Sur 100 TP » : 100 carrés, ceux en rouge sont les TP qui concluent à tort (part arrondie à l'unité, répartis régulièrement)
+export function PictoCent({ part }) {
+  const k = Math.max(0, Math.min(100, Math.round(part * 100))), rouge = new Set(Array.from({ length: k }, (_, j) => Math.floor((j + 0.5) * 100 / Math.max(k, 1))));
+  return (
+    <svg viewBox="0 0 520 92" width="100%" role="img" aria-label={`Sur 100 TP, ${k} concluent à tort à une différence (carrés rouges).`} style={{ display: 'block', maxWidth: 520, margin: '0 auto' }}>
+      <rect x="2" y="2" width="516" height="88" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+      {Array.from({ length: 100 }, (_, i) => <rect key={i} x={14 + (i % 50) * 9.9} y={12 + Math.floor(i / 50) * 13} width="8" height="10" rx="2" fill={rouge.has(i) ? '#dc2626' : '#bae6fd'}/>)}
+      <text x="260" y="62" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">Sur 100 TP identiques : <tspan fill="#b91c1c">{k}</tspan> fausses alarmes (en rouge)</text>
+      <text x="260" y="80" textAnchor="middle" fontSize="12.5" fill="#475569">Un tirage au sort ne donne jamais exactement 5 : il varie d’un tirage à l’autre.</text>
     </svg>);
 }
 
