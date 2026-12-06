@@ -5,58 +5,69 @@ import * as M from "./ajoutsDosesModele";
 const BLEU = '#0369a1', ORANGE = '#ea580c', VERT = '#15803d', GRIS = '#475569', NB = M.NB, nb = M.nbf;
 const halo = { paintOrder: 'stroke', stroke: '#fff', strokeWidth: 3.5, strokeLinejoin: 'round' };
 
-// positions fixes des ions dans le bécher (x 170–310, y de 215 à 285), pour que la scène ne « saute » pas d’un réglage à l’autre
-const POS = [[182, 262], [214, 247], [246, 268], [278, 252], [300, 270], [196, 232], [230, 226], [262, 238], [292, 228], [178, 280], [208, 276], [240, 284], [272, 280], [304, 244], [222, 258], [256, 256], [188, 250], [286, 266], [312, 280], [236, 238]];
+// positions fixes des ions dans le bécher (x 170–340, y de 215 à 285), pour que la scène ne « saute » pas d’un réglage à l’autre
+const POS = [[184, 268], [214, 252], [246, 272], [278, 256], [306, 272], [196, 238], [232, 232], [262, 244], [296, 236], [178, 284], [208, 282], [240, 288], [272, 284], [314, 250], [224, 262], [256, 262], [190, 254], [292, 270], [322, 284], [238, 244]];
 
-// ---------- le bécher, l’électrode, le millivoltmètre ----------
+// ---------- le bécher sur agitateur, les deux électrodes, la micropipette, le millivoltmètre ----------
 export function SceneBecher({ Vet = 0, E = null, ratio = 0.3, f = 0, g = 0, cleAjout = 0, montrePipette = true, montreIons = true, titre }) {
-  const niveau = 214 - 26 * Math.min(1, Vet / 1.5);
+  const niveau = 206 - 22 * Math.min(1, Vet / 1.5);
   const n = Math.max(3, Math.min(POS.length, Math.round(4 + 14 * Math.min(1, ratio))));
   const nPiege = f > 0 ? Math.min(6, Math.round(n * f / (1 - f) * 0.8)) : 0;
   const nInvis = g > 0 ? Math.min(6, Math.round(n * g / (1 - g) * 0.8)) : 0;
   const aff = E === null || !Number.isFinite(E) ? '— —' : nb(E, 1);
+  const yIon = y => Math.max(y, niveau + 16);
   return (
-    <svg viewBox="0 0 480 330" width="100%" role="img" style={{ display: 'block', maxWidth: 480, margin: '0 auto' }}
-      aria-label={`Bécher contenant l’échantillon et le tampon, électrode spécifique plongée dedans, millivoltmètre ; volume d’étalon ajouté ${nb(Vet, 2)} mL${E !== null && Number.isFinite(E) ? `, potentiel ${nb(E, 1)} mV` : ''}.`}>
+    <svg viewBox="0 0 480 340" width="100%" role="img" style={{ display: 'block', maxWidth: 480, margin: '0 auto' }}
+      aria-label={`Bécher sur agitateur magnétique contenant l’échantillon et le tampon ; électrode spécifique et électrode de référence plongées dedans, micropipette d’étalon au-dessus du bécher, millivoltmètre ; volume d’étalon ajouté ${nb(Vet, 2)} mL${E !== null && Number.isFinite(E) ? `, potentiel ${nb(E, 1)} mV` : ''}.`}>
       <style>{`
-        .ad-goutte { animation: adGoutte 0.9s ease-in forwards; }
-        @keyframes adGoutte { 0% { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(${Math.max(40, niveau - 78)}px); opacity: 0; } }
-        @media (prefers-reduced-motion: reduce) { .ad-goutte { animation: none; opacity: 0; } }
+        .ad-goutte { animation: adGoutte 0.8s ease-in forwards; }
+        @keyframes adGoutte { 0% { transform: translateY(0); opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(${Math.max(30, niveau - 150)}px); opacity: 0; } }
+        .ad-barreau { transform-box: fill-box; transform-origin: center; animation: adTourne 1.1s linear infinite; }
+        @keyframes adTourne { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+        @media (prefers-reduced-motion: reduce) { .ad-goutte { animation: none; opacity: 0; } .ad-barreau { animation: none; } }
       `}</style>
       <defs>
         <linearGradient id="adLiq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#bae6fd"/><stop offset="1" stopColor="#7dd3fc"/></linearGradient>
         <linearGradient id="adTige" x1="0" x2="1"><stop offset="0" stopColor="#e2e8f0"/><stop offset="0.5" stopColor="#f8fafc"/><stop offset="1" stopColor="#cbd5e1"/></linearGradient>
         <filter id="adOmbre" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" floodOpacity="0.22"/></filter>
       </defs>
-      <rect x="1.5" y="1.5" width="477" height="327" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
-      {titre && <text x="240" y="26" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">{titre}</text>}
+      <rect x="1.5" y="1.5" width="477" height="337" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      {titre && <text x="240" y="22" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">{titre}</text>}
       {/* millivoltmètre */}
-      <g filter="url(#adOmbre)"><rect x="18" y="64" width="118" height="84" rx="10" fill="#1e293b"/><rect x="28" y="74" width="98" height="40" rx="6" fill="#d9f99d"/>
-        <text x="77" y="102" textAnchor="middle" fontSize="22" fontWeight="700" fill="#14532d" fontFamily="ui-monospace, monospace">{aff}</text>
-        <text x="77" y="132" textAnchor="middle" fontSize="14" fontWeight="700" fill="#e2e8f0">E en mV</text></g>
-      {/* fils */}
-      <path d="M136 92 C 170 92 180 70 214 70" stroke="#475569" strokeWidth="2.5" fill="none"/>
-      <path d="M136 122 C 190 140 300 150 332 100" stroke="#94a3b8" strokeWidth="2.5" fill="none" strokeDasharray="1 0"/>
+      <g filter="url(#adOmbre)"><rect x="14" y="84" width="112" height="84" rx="10" fill="#1e293b"/><rect x="24" y="94" width="92" height="40" rx="6" fill="#d9f99d"/>
+        <text x="70" y="122" textAnchor="middle" fontSize="22" fontWeight="700" fill="#14532d" fontFamily="ui-monospace, monospace">{aff}</text>
+        <text x="70" y="152" textAnchor="middle" fontSize="14" fontWeight="700" fill="#e2e8f0">E en mV</text></g>
+      {/* fils : borne rouge vers l’électrode F⁻, borne grise vers la référence */}
+      <path d="M126 104 C 150 104 160 62 192 62" stroke="#dc2626" strokeWidth="2.5" fill="none"/>
+      <path d="M126 138 C 200 150 250 56 338 62" stroke="#64748b" strokeWidth="2.5" fill="none"/>
       {/* électrode spécifique */}
-      <rect x="208" y="52" width="26" height="170" rx="6" fill="url(#adTige)" stroke="#64748b"/>
-      <rect x="214" y="222" width="14" height="16" rx="3" fill="#3b82f6" stroke="#1d4ed8"/>
-      <text x="221" y="44" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={GRIS}>électrode F⁻</text>
+      <rect x="180" y="56" width="24" height="176" rx="6" fill="url(#adTige)" stroke="#64748b"/>
+      <rect x="185" y="232" width="14" height="16" rx="3" fill="#3b82f6" stroke="#1d4ed8"/>
+      <text x="170" y="36" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#475569">électrode F⁻</text>
       {/* électrode de référence */}
-      <rect x="326" y="76" width="14" height="150" rx="5" fill="url(#adTige)" stroke="#64748b"/><text x="333" y="68" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={GRIS}>référence</text>
+      <rect x="328" y="62" width="20" height="170" rx="5" fill="url(#adTige)" stroke="#64748b"/><rect x="332" y="232" width="12" height="10" rx="3" fill="#94a3b8"/>
+      <text x="402" y="40" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#475569">électrode de</text><text x="402" y="56" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#475569">référence</text>
+      <line x1="356" x2="340" y1="48" y2="68" stroke="#94a3b8" strokeWidth="1.4"/>
       {/* bécher et liquide */}
-      <path d={`M158 ${niveau} H352 L346 296 Q346 304 338 304 H172 Q164 304 164 296 Z`} fill="url(#adLiq)" fillOpacity="0.85"/>
-      <path d="M156 160 V296 Q156 306 166 306 H344 Q354 306 354 296 V160" fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round"/>
-      <line x1="156" x2="168" y1="160" y2="160" stroke="#475569" strokeWidth="3"/><line x1="342" x2="354" y1="160" y2="160" stroke="#475569" strokeWidth="3"/>
+      <path d={`M160 ${niveau} H370 L364 300 Q364 308 356 308 H174 Q166 308 166 300 Z`} fill="url(#adLiq)" fillOpacity="0.88"/>
+      <path d="M158 150 V300 Q158 310 168 310 H362 Q372 310 372 300 V150" fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round"/>
+      <line x1="158" x2="172" y1="150" y2="150" stroke="#475569" strokeWidth="3"/><line x1="358" x2="372" y1="150" y2="150" stroke="#475569" strokeWidth="3"/>
+      {/* agitateur magnétique : barreau et plaque */}
+      <rect x="150" y="312" width="230" height="18" rx="6" fill="#334155"/><circle cx="364" cy="321" r="4.5" fill="#fbbf24"/>
+      <rect className="ad-barreau" x="236" y="296" width="38" height="8" rx="4" fill="#fff" stroke="#64748b" strokeWidth="1.6"/>
       {/* ions */}
-      {montreIons && POS.slice(0, n).map(([x, y], i) => <circle key={`f${i}`} cx={x + 8} cy={Math.max(y, niveau + 14)} r="6.5" fill={BLEU} stroke="#fff" strokeWidth="1.5"/>)}
-      {montreIons && POS.slice(n, n + nPiege).map(([x, y], i) => <g key={`p${i}`}><circle cx={x + 8} cy={Math.max(y, niveau + 14)} r="10" fill="#fed7aa" stroke={ORANGE} strokeWidth="2"/><circle cx={x + 8} cy={Math.max(y, niveau + 14)} r="5" fill={BLEU} stroke="#fff" strokeWidth="1.2"/></g>)}
-      {montreIons && POS.slice(n + nPiege, n + nPiege + nInvis).map(([x, y], i) => <g key={`i${i}`}><rect x={x - 3} y={Math.max(y, niveau + 14) - 8} width="22" height="16" rx="5" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><circle cx={x + 8} cy={Math.max(y, niveau + 14)} r="4" fill="#86efac" stroke={VERT}/></g>)}
-      {/* pipette et goutte */}
-      {montrePipette && <g><path d="M404 30 L404 98 L414 124 L424 98 L424 30 Z" fill="#f1f5f9" stroke="#64748b" strokeWidth="2.2"/><rect x="402" y="30" width="24" height="26" rx="6" fill="#fed7aa" stroke={ORANGE} strokeWidth="1.6"/>
-        <text x="414" y="150" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#c2410c">étalon F⁻</text>
-        {cleAjout > 0 && <circle key={cleAjout} className="ad-goutte" cx="414" cy="132" r="6" fill={ORANGE}/>}
-        <line x1="414" x2="414" y1="140" y2={niveau - 4} stroke="#fdba74" strokeWidth="1.4" strokeDasharray="2 5" opacity="0.8"/></g>}
-      <text x="255" y="322" textAnchor="middle" fontSize="13.5" fill={GRIS}>échantillon + tampon : {nb(M.PARAM.Vech + M.PARAM.Vtampon + Vet, 2)}{NB}mL</text>
+      {montreIons && POS.slice(0, n).map(([x, y], i) => <circle key={`f${i}`} cx={x + 8} cy={yIon(y)} r="6.5" fill={BLEU} stroke="#fff" strokeWidth="1.5"/>)}
+      {montreIons && POS.slice(n, n + nPiege).map(([x, y], i) => <g key={`p${i}`}><circle cx={x + 8} cy={yIon(y)} r="10" fill="#fed7aa" stroke={ORANGE} strokeWidth="2"/><circle cx={x + 8} cy={yIon(y)} r="5" fill={BLEU} stroke="#fff" strokeWidth="1.2"/></g>)}
+      {montreIons && POS.slice(n + nPiege, n + nPiege + nInvis).map(([x, y], i) => <g key={`i${i}`}><rect x={x - 3} y={yIon(y) - 8} width="22" height="16" rx="5" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><circle cx={x + 8} cy={yIon(y)} r="4" fill="#86efac" stroke={VERT}/></g>)}
+      {/* micropipette au-dessus du bécher : la goutte tombe dans la solution */}
+      {montrePipette && <g>
+        <rect x="271" y="56" width="18" height="22" rx="6" fill="#fed7aa" stroke={ORANGE} strokeWidth="1.8"/>
+        <path d="M273 78 H287 V118 L282 142 H278 L273 118 Z" fill="#f1f5f9" stroke="#64748b" strokeWidth="2.2"/>
+        <rect x="275" y="96" width="10" height="20" fill="#fdba74" fillOpacity="0.7"/>
+        <text x="280" y="46" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#c2410c">micropipette</text>
+        {cleAjout > 0 && <circle key={cleAjout} className="ad-goutte" cx="280" cy="148" r="5.5" fill={ORANGE}/>}
+      </g>}
+      <text x="236" y="182" textAnchor="middle" fontSize="13.5" fill="#475569" style={{ paintOrder: 'stroke', stroke: '#f8fafc', strokeWidth: 4 }}>{nb(M.PARAM.Vech + M.PARAM.Vtampon + Vet, 2)}{NB}mL</text>
     </svg>);
 }
 
@@ -72,6 +83,45 @@ function Axes({ x0, x1, y0, y1, xlab, ylab, W = 480, H = 280, mg = { l: 62, r: 1
     <text x={(mg.l + W - mg.r) / 2} y={H - 8} textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">{xlab}</text>
     <text transform={`translate(15 ${(mg.t + H - mg.b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">{ylab}</text>
   </g>);
+}
+
+// ---------- étalonnage : E = f(log [F⁻]) ----------
+// echantillon : { E, lu, vrai } (E de l’échantillon seul, concentration lue sur la droite, concentration réellement dans le bécher)
+export function SceneEtalonnage({ echantillon = null, montreDecade = true, montreVrai = false, K = M.K_DEF, S = M.S_DEF }) {
+  const W = 480, H = 300, mg = { l: 62, r: 20, t: 20, b: 52 };
+  const lx0 = -1, lx1 = 2.2, ymin = 0, ymax = 200;
+  const X = lg => ech(lg, lx0, lx1, mg.l, W - mg.r), Y = v => ech(v, ymin, ymax, H - mg.b, mg.t);
+  const E = c => K + S * Math.log10(c);
+  const etalons = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].filter(c => E(c) >= ymin && E(c) <= ymax);
+  const decades = [[-1, '0,1'], [0, '1'], [1, '10'], [2, '100']];
+  const lec = echantillon && Number.isFinite(echantillon.E) && echantillon.lu > 0 ? echantillon : null;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" style={{ display: 'block', maxWidth: 480, margin: '0 auto' }}
+      aria-label={`Droite d’étalonnage : le potentiel E diminue d’environ ${nb(-S, 1)} millivolts chaque fois que la concentration en fluorure est multipliée par 10${lec ? `. Le potentiel de l’échantillon, ${nb(lec.E, 1)} millivolts, se lit sur la droite à ${nb(lec.lu, 2)} milligrammes par litre` : ''}.`}>
+      <rect x="1.5" y="1.5" width={W - 3} height={H - 3} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      {graduations(ymin, ymax, 4).map(v => <g key={`y${v}`}><line x1={mg.l} x2={W - mg.r} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0"/><text x={mg.l - 6} y={Y(v) + 5} textAnchor="end" fontSize="13" fill={GRIS}>{nb(v, 0)}</text></g>)}
+      {decades.map(([lg, t]) => <g key={t}><line x1={X(lg)} x2={X(lg)} y1={mg.t} y2={H - mg.b} stroke="#cbd5e1" strokeDasharray="3 4"/><text x={X(lg)} y={H - mg.b + 18} textAnchor="middle" fontSize="13" fill={GRIS}>{t}</text></g>)}
+      <line x1={mg.l} x2={mg.l} y1={mg.t} y2={H - mg.b} stroke="#64748b" strokeWidth="1.6"/><line x1={mg.l} x2={W - mg.r} y1={H - mg.b} y2={H - mg.b} stroke="#64748b" strokeWidth="1.6"/>
+      <text x={(mg.l + W - mg.r) / 2} y={H - 10} textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">[F⁻] dans le bécher (mg/L), échelle logarithmique</text>
+      <text transform={`translate(15 ${(mg.t + H - mg.b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">E (mV)</text>
+      <line x1={X(lx0)} x2={X(lx1)} y1={Y(E(10 ** lx0))} y2={Y(E(10 ** lx1))} stroke={BLEU} strokeWidth="2.6"/>
+      {etalons.map(c => <circle key={c} cx={X(Math.log10(c))} cy={Y(E(c))} r="5.5" fill={BLEU} stroke="#fff" strokeWidth="1.5"/>)}
+      <text x={mg.l + 12} y={Y(40)} fontSize="13.5" fontWeight="700" fill={BLEU} style={halo}>E = K + S × log[F⁻]</text>
+      {montreDecade && <g>
+        <line x1={X(0.4)} x2={X(1.4)} y1={Y(E(10 ** 0.4)) - 14} y2={Y(E(10 ** 0.4)) - 14} stroke={ORANGE} strokeWidth="2.4"/>
+        <line x1={X(1.4)} x2={X(1.4)} y1={Y(E(10 ** 0.4)) - 14} y2={Y(E(10 ** 1.4)) - 14} stroke={ORANGE} strokeWidth="2.4"/>
+        <text x={X(0.9)} y={Y(E(10 ** 0.4)) - 22} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#c2410c" style={halo}>×10</text>
+        <text x={X(1.4) + 8} y={(Y(E(10 ** 0.4)) + Y(E(10 ** 1.4))) / 2 - 6} fontSize="14" fontWeight="700" fill="#c2410c" style={halo}>{nb(S, 1)}{NB}mV</text>
+      </g>}
+      {lec && <g>
+        <line x1={mg.l} x2={X(Math.log10(lec.lu))} y1={Y(lec.E)} y2={Y(lec.E)} stroke={ORANGE} strokeWidth="2" strokeDasharray="6 4"/>
+        <line x1={X(Math.log10(lec.lu))} x2={X(Math.log10(lec.lu))} y1={Y(lec.E)} y2={H - mg.b} stroke={ORANGE} strokeWidth="2" strokeDasharray="6 4"/>
+        <circle cx={X(Math.log10(lec.lu))} cy={Y(lec.E)} r="7" fill="#fff" stroke={ORANGE} strokeWidth="3"/>
+        <text x={mg.l + 8} y={Y(lec.E) + 20} fontSize="13.5" fontWeight="700" fill="#c2410c" style={halo}>E de l’échantillon : {nb(lec.E, 1)}{NB}mV</text>
+        <text x={X(Math.log10(lec.lu)) + 8} y={H - mg.b - 10} fontSize="13.5" fontWeight="700" fill="#c2410c" style={halo}>lu : {nb(lec.lu, 2)}{NB}mg/L</text>
+        {montreVrai && lec.vrai > 0 && Math.abs(lec.vrai / lec.lu - 1) > 0.03 && <g><line x1={X(Math.log10(lec.vrai))} x2={X(Math.log10(lec.vrai))} y1={H - mg.b} y2={H - mg.b - 40} stroke={VERT} strokeWidth="2.4"/><text x={X(Math.log10(lec.vrai)) + 6} y={H - mg.b - 44} fontSize="13.5" fontWeight="700" fill={VERT} style={halo}>réel : {nb(lec.vrai, 2)}{NB}mg/L</text></g>}
+      </g>}
+    </svg>);
 }
 
 // ---------- E en fonction du volume d’étalon ajouté ----------
@@ -90,7 +140,7 @@ export function SceneCourbeE({ vets, Es, n = vets.length }) {
 }
 
 // ---------- la droite des ajouts dosés ----------
-export function SceneDroite({ an, montreX0 = true, titreX = 'quantité de F⁻ ajoutée, corrigée de la dilution (µg)', titreY = 'volume corrigé (mL)' }) {
+export function SceneDroite({ an, montreX0 = true, titreX = 'x = Cet·Vet·Vtot,i / Vech (µg)', titreY = 'y = (Vtot,i + Vet)·10^(ΔE/S) (mL)' }) {
   const W = 480, H = 300, mg = { l: 62, r: 18, t: 18, b: 48 };
   if (!an) return null;
   const xs = an.pts.map(q => q.x), ys = an.pts.map(q => q.y), x0 = -an.b / an.a;
