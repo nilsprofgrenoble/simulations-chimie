@@ -69,6 +69,7 @@ export function SimulationCompMethodes() {
   const [biais, setBiais] = useState(2), [disp, setDisp] = useState(1.5), [n, setN] = useState(5), [graine, setGraine] = useState(7);
   const [repEx, setRepEx] = useState(null);
   // parcours 2 : répétitions demandées par l’élève
+  const [copie, setCopie] = useState(null);   // null | 'ok' | 'texte' (copie automatique impossible : texte à copier à la main)
   const [rep0, setRep0] = useState(null), [rep2, setRep2] = useState(null), [nP2, setNP2] = useState(5);
   // mes données
   const [texte, setTexte] = useState(''), [sais, setSais] = useState({ k: '', n: '', N: '', d1: '', d2: '', ft: '', comp: '', concl: '' }), [commentaire, setCommentaire] = useState('');
@@ -79,6 +80,21 @@ export function SimulationCompMethodes() {
   const serieEx = useMemo(() => M.deuxSeries(n, biais, disp, M.mulberry32(graine)), [n, biais, disp, graine]);
   const aEx = M.anova(serieEx);
   const lec = useMemo(() => M.lireDonnees(texte), [texte]), diag = M.diagnosticDonnees(lec), aMes = diag.ok ? M.anova(lec.groupes) : null;
+  // Compte rendu en texte brut (l'outil Texte du site colle du texte brut : le tableau passe en colonnes séparées par des tabulations)
+  const texteCR = () => {
+    if (!aMes) return '';
+    const v = x => (x === '' || x === undefined || x === null ? '…' : x);
+    return ['Comparaison de deux méthodes de titrage : analyse de variance (risque de 5 %)', '',
+      ['Méthode', 'Essais', 'Moyenne (mmol/L)', 'Écart-type (mmol/L)'].join('\t'),
+      ...lec.groupes.map((g, i) => [g.nom, aMes.n[i], M.nbs(aMes.moyennes[i]), M.nbs(aMes.s[i], 3)].join('\t')), '',
+      `k = ${v(sais.k)} ; n = ${v(sais.n)} ; N = ${v(sais.N)} ; ddl₁ = ${v(sais.d1)} ; ddl₂ = ${v(sais.d2)}`,
+      `Fexp = ${nb(aMes.F, 2)} ; Ftable (risque de 5 %) = ${v(sais.ft)} ; comparaison : ${sais.comp === 'sup' ? 'Fexp > Ftable' : sais.comp === 'inf' ? 'Fexp < Ftable' : '…'}`,
+      `Conclusion statistique : ${sais.concl === 'ecart' ? 'les méthodes diffèrent significativement' : sais.concl === 'pasEcart' ? 'aucun écart n’est mis en évidence (ce n’est pas une preuve d’équivalence)' : '…'}`,
+      `Conclusion chimique : ${commentaire || '…'}`].join('\n');
+  };
+  const copierCR = async () => {
+    try { await navigator.clipboard.writeText(texteCR()); setCopie('ok'); setTimeout(() => setCopie(null), 4000); } catch { setCopie('texte'); }
+  };
 
   // ---------- étapes du parcours 1 ----------
   const BONNE_PUISS = (() => { const p = M.puissance(5, 2, 2) * 100; return [5, 30, 60, 95].reduce((b, v, i, t) => (Math.abs(v - p) < Math.abs(t[b] - p) ? i : b), 0); })();
@@ -385,7 +401,12 @@ export function SimulationCompMethodes() {
               <div>Conclusion statistique : <strong>{sais.concl === 'ecart' ? 'les méthodes diffèrent significativement' : sais.concl === 'pasEcart' ? 'aucun écart n’est mis en évidence (ce n’est pas une preuve d’équivalence)' : '…'}</strong></div>
               <div style={{ marginTop: 6 }}>Conclusion chimique : {commentaire || '………………………………………………………………………………'}</div>
             </div>
-            <button onClick={() => window.print()} style={{ ...styleBouton(true, '#334155'), marginTop: 8 }}>Imprimer cette page</button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+              <button onClick={copierCR} style={styleBouton(true, BLEU)}>📋 Copier pour mon compte rendu</button>
+              <button onClick={() => window.print()} style={styleBouton(false, '#334155')}>Imprimer cette page</button>
+            </div>
+            {copie === 'ok' && <div role="status" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: '#15803d' }}>✓ Copié. Ouvrez l’outil Texte de votre compte rendu et collez (Ctrl+V).</div>}
+            {copie === 'texte' && <div style={{ marginTop: 6 }}><div role="status" style={{ fontSize: 14, color: '#b45309', fontWeight: 700, marginBottom: 4 }}>La copie automatique n’est pas possible ici : sélectionnez ce texte (Ctrl+A) puis copiez-le (Ctrl+C).</div><textarea readOnly value={texteCR()} onFocus={ev => ev.target.select()} rows={9} style={{ ...champ, width: '100%', boxSizing: 'border-box' }}/></div>}
           </Section>
         </div>
       </div>}
