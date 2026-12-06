@@ -163,11 +163,11 @@ export function SimulationCompMethodes() {
       texte: <>Cette fois, la méthode automatisée donne un résultat <strong>2 % plus élevé</strong> que la manuelle : un écart réel, de l’ordre de ce qu’on voudrait détecter. Avec la même dispersion (2 %) et 5 essais par méthode, refaites 1 000 fois le TP.</>,
       tache: { type: 'action', ok: rep2ok, consigne: rep2ok ? '✓ Regardez la part de TP en rouge.' : 'Appuyez sur « Refaire 1 000 fois le TP ».', attente: rep2ok ? null : 'Le bouton est sous le schéma.' } },
     { id: 'detection', titre: 'Un vrai écart peut passer inaperçu',
-      texte: <>Les barres rouges sont maintenant les TP qui <strong>détectent</strong> l’écart de 2 %.</>,
-      tache: { type: 'qcm', q: 'Dans environ quelle proportion des TP l’écart réel est-il détecté ?', ordreFixe: true, bonne: BONNE_PUISS,
-        options: ['Environ 5 %', 'Environ 30 %', 'Environ 60 %', 'Environ 95 %'],
-        expl: `Environ ${nb(M.puissance(5, 2, 2) * 100, 0)} % : avec 5 essais et une dispersion de 2 %, la plupart des TP ne voient pas l’écart. « Aucun écart mis en évidence » ne veut donc pas dire « méthodes équivalentes ».`,
-        indice: 'Lisez le pourcentage écrit sous l’histogramme (part des barres rouges).' } },
+      texte: <>Ici l’écart de 2 % existe vraiment : un test idéal le verrait à chaque fois. En <strong>rouge</strong>, les TP qui le <strong>détectent</strong> (Fexp dépasse Ftable) ; en <strong>bleu</strong>, ceux qui passent à côté. Les 100 carrés résument la situation.</>,
+      tache: { type: 'qcm', q: 'Sur 100 TP où l’écart de 2 % existe vraiment, combien le détectent (carrés rouges) ?', ordreFixe: true, bonne: BONNE_PUISS,
+        options: ['Environ 5', 'Environ 30', 'Environ 60', 'Environ 95'],
+        expl: `Environ 30 sur 100 (ici ${rep2 ? Math.round(rep2.part * 100) : nb(M.puissance(5, 2, 2) * 100, 0)}) : avec 5 essais et une dispersion de 2 %, environ 70 TP sur 100 ne voient pas l’écart. « Aucun écart mis en évidence » ne veut donc pas dire « méthodes équivalentes ».`,
+        indice: 'Comptez les carrés rouges : ce sont les TP qui détectent l’écart.' } },
     { id: 'essais', titre: 'Augmenter le nombre d’essais',
       texte: <>Pour mieux détecter l’écart de 2 % (dispersion de 2 %), il faut plus d’essais par méthode. Réglez n jusqu’à ce que la probabilité de détection atteigne <strong>80 %</strong>.</>,
       tache: { type: 'action', ok: ok80, consigne: ok80 ? `✓ Avec ${nP2} essais par méthode, l’écart est détecté dans ${nb(p80 * 100, 0)} % des cas.` : `Pour l’instant : ${nb(p80 * 100, 0)} % de détection avec ${nP2} essais.`, attente: ok80 ? null : 'Augmentez n avec le curseur.' } },
@@ -251,7 +251,7 @@ export function SimulationCompMethodes() {
     if (idE === 'proche') return <div style={{ display: 'grid', gap: 10 }}><SceneNuages groupes={M.JEU_PROCHE} moyennes bande fleches/><SceneFisher d1={1} d2={8} F={A_PROCHE.F} montreF montreSeuil/></div>;
     if (idE === 'refaire0') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep0, 5)}{boutonRep(() => setRep0(rejouer(5, 0, 2, 2)))}</div>;
     if (idE === 'faux') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep0, 5)}{rep0 && <PictoCent part={rep0.part}/>}{boutonRep(() => setRep0(rejouer(5, 0, 2, 1000 + Math.floor(Math.random() * 1e6))))}</div>;
-    if (idE === 'refaire2' || idE === 'detection') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep2, 5)}{idE === 'refaire2' && boutonRep(() => setRep2(rejouer(5, 2, 2, 12)))}</div>;
+    if (idE === 'refaire2' || idE === 'detection') return <div style={{ display: 'grid', gap: 10 }}>{repAff(rep2, 5)}{rep2 && <PictoCent part={rep2.part} detecte/>}{idE === 'refaire2' && boutonRep(() => setRep2(rejouer(5, 2, 2, 12)))}</div>;
     if (idE === 'essais') return (<div style={{ display: 'grid', gap: 10 }}>
       <SvgPuissance/>
       <div style={styleBoite}><Curseur nom="n : essais par méthode" valeur={nP2} onChange={setNP2} min={3} max={40} pas={1} decimales={0} couleur={BLEU}/>
