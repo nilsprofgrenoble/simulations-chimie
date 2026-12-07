@@ -1,4 +1,4 @@
-import { notationScientifique } from './tableurCalculs.js';
+import { notationScientifique, enValeurs, enTexte } from './tableurCalculs.js';
 import { calculer, AIDE_FONCTIONS, NOMS_FONCTIONS, renommerRefs, translaterFormule, formaterNombre, analyserAdresse, nomColonne, indiceColonne, decouperColle, affichage } from './tableurCalculs.js';
 let n = 0, ko = 0;
 const verif = (nom, ok, extra = '') => { n++; if (!ok) { ko++; console.log('ÉCHEC :', nom, extra); } };
@@ -81,4 +81,8 @@ verif('découpage', JSON.stringify(decouperColle('a\tb\r\n1,5\t2\n')) === JSON.s
 }
 verif('notation scientifique tapée', notationScientifique('1,5e-3') === '1,5×10⁻³' && notationScientifique('2.2E5') === '2,2×10⁵' && notationScientifique('12') === null && notationScientifique('abc') === null);
 verif('aide : toutes les fonctions sont décrites', NOMS_FONCTIONS.every(f => AIDE_FONCTIONS[f] && AIDE_FONCTIONS[f][1].startsWith(f)) && Object.keys(AIDE_FONCTIONS).every(f => NOMS_FONCTIONS.includes(f)), NOMS_FONCTIONS.filter(f => !AIDE_FONCTIONS[f]).join(','));
+{ const cl = { A1: 'Vet', A2: '0,1', A3: '0,35', B1: 'x', B2: '=A2*1000/3', B3: '=1/0' }, rs = calculer(cl), pl = { c1: 0, l1: 0, c2: 1, l2: 2 };
+  const t = enValeurs(cl, rs, pl);
+  verif('copie vers l’extérieur : valeurs et non formules', t === 'Vet\tx\n0,1\t33,33333333\n0,35\t' + rs.B3.e, t);
+  verif('copie interne : formules gardées', enTexte(cl, pl).includes('=A2*1000/3')); }
 console.log(`tableurCalculs : ${n - ko} vérifications réussies sur ${n}`); process.exit(ko ? 1 : 0);
