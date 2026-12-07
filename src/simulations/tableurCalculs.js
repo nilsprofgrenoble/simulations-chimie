@@ -377,6 +377,23 @@ export function enTexte(cells, { c1, l1, c2, l2 }) {
   for (let l = l1; l <= l2; l++) { const r = []; for (let c = c1; c <= c2; c++) r.push(cells[adresse(c, l)] ?? ''); L.push(r.join('\t')); }
   return L.join('\n');
 }
+// Même plage, mais avec les VALEURS calculées (copie vers une simulation ou un autre logiciel) : écriture décimale française,
+// 10 chiffres significatifs au plus ; une erreur de calcul est copiée telle qu'affichée.
+export function enValeurs(cells, res, { c1, l1, c2, l2 }) {
+  const L = [];
+  for (let l = l1; l <= l2; l++) {
+    const r = [];
+    for (let c = c1; c <= c2; c++) {
+      const a = adresse(c, l), b = cells[a] ?? '', v = res && res[a];
+      if (String(b)[0] !== '=') { r.push(b); continue; }
+      if (!v) { r.push(''); continue; }
+      if (v.e) { r.push(v.e); continue; }
+      r.push(typeof v.v === 'number' ? (Number.isFinite(v.v) ? String(Number(v.v.toPrecision(10))).replace('.', ',') : '') : String(v.v ?? ''));
+    }
+    L.push(r.join('\t'));
+  }
+  return L.join('\n');
+}
 // Texte collé (tableur, CSV avec tabulations ou « ; ») → tableau de lignes de cellules. Les formules d'une copie interne sont décalées par l'appelant.
 export function decouperColle(t) {
   const lignes = String(t).replace(/\r/g, '').replace(/\n+$/, '').split('\n');

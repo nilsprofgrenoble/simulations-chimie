@@ -9,7 +9,7 @@ import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, API } from "../grapheurClasse";
 import {
-  calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, decouperColle, formaterNombre, notationScientifique,
+  calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, enValeurs, decouperColle, formaterNombre, notationScientifique,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
 import { trierPlage } from "./tableurOutils";
@@ -144,7 +144,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const session = useSession(), connecte = estEleve(session) || estProf(session);
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
   const [plus, setPlus] = useState([]);   // plages ajoutées à la sélection avec Ctrl (plusieurs colonnes non voisines, comme dans Google Sheets)
-  const racine = useRef(null), glisse = useRef(false), presse = useRef(null), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
+  const racine = useRef(null), glisse = useRef(false), presse = useRef(null), valeursSeules = useRef(false), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
   useMoletteZoom(racine, zoom);
   const plage = useMemo(() => etendrePlage(fusions, bornesPlage(ancre, sel)), [fusions, ancre, sel]);
   const largeurs = useMemo(() => etat.w || {}, [etat.w]), gel = !!etat.g;
@@ -341,6 +341,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (k === 'Enter' || k === 'F2') { ev.preventDefault(); if (k === 'F2' || !maj_) commencer(sel.c, sel.l, brut(sel.c, sel.l)); else aller(sel.c, sel.l - 1); return; }
     if (k === 'Escape' && plus.length) { ev.preventDefault(); setPlus([]); return; }
     if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); effacerPlage(); return; }
+    if (ctrl && maj_ && (k === 'v' || k === 'V')) { valeursSeules.current = true; setTimeout(() => { valeursSeules.current = false; }, 1500); return; }   // le navigateur déclenche ensuite le collage
     if (ctrl && (k === 'd' || k === 'D')) { ev.preventDefault(); recopierBas(); return; }
     if (ctrl && (k === 'r' || k === 'R')) { ev.preventDefault(); recopierDroite(); return; }
     if (ctrl && (k === 'b' || k === 'B')) { ev.preventDefault(); basculer('b'); return; }
@@ -351,16 +352,18 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   };
   const copier = ev => {
     if (edit || (ev.target.tagName === 'INPUT')) return;
-    const t = enTexte(cells, plage); ev.clipboardData.setData('text/plain', t); ev.preventDefault();
+    // Vers l'extérieur (simulation, autre logiciel) : les VALEURS calculées ; en interne : les formules (gardées dans presse)
+    const formules = enTexte(cells, plage), t = enValeurs(cells, res, plage); ev.clipboardData.setData('text/plain', t); ev.preventDefault();
     const fm = []; for (let l = plage.l1; l <= plage.l2; l++) { const r = []; for (let c = plage.c1; c <= plage.c2; c++) r.push(formats[adresse(c, l)] || null); fm.push(r); }
-    presse.current = { texte: t, c1: plage.c1, l1: plage.l1, fm };
+    presse.current = { texte: t, formules, c1: plage.c1, l1: plage.l1, fm };
   };
   const couper = ev => { if (edit || ev.target.tagName === 'INPUT') return; copier(ev); effacerPlage(); };
   const coller = ev => {
     if (edit || ev.target.tagName === 'INPUT') return;
     const t = ev.clipboardData.getData('text/plain'); if (!t) return; ev.preventDefault();
-    const interne = presse.current && presse.current.texte === t.replace(/\n$/, '') ? presse.current : null;
-    const grille = decouperColle(t);
+    const seulesValeurs = valeursSeules.current; valeursSeules.current = false;   // Ctrl+Maj+V : collage spécial « valeurs seules »
+    const interne = !seulesValeurs && presse.current && presse.current.texte === t.replace(/\n$/, '') ? presse.current : null;
+    const grille = decouperColle(interne ? interne.formules : t);
     const c0 = plage.c1, l0 = plage.l1;
     if (c0 + Math.max(...grille.map(r => r.length)) > COLONNES_MAX || l0 + grille.length > LIGNES_MAX) setMsg('Une partie des données collées dépasse la taille maximale de la feuille (26 colonnes, 200 lignes) : elle est ignorée.');
     maj(e => {
@@ -751,7 +754,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis menu « Données › Recopier vers le bas » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection, vers le bas, le haut, la droite ou la gauche. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
         <p><strong>Importer un fichier</strong> : menu « Fichier › Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
         <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
-        <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV.</p>
+        <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV. Dans la feuille, les formules sont recopiées (et décalées) ; collées ailleurs (dans une simulation, un traitement de texte…), ce sont les <strong>valeurs calculées</strong>. Ctrl+Maj+V : collage spécial « valeurs seules » dans la feuille.</p>
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
         <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
