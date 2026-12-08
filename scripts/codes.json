@@ -3909,5 +3909,6 @@
  "36:ajd-calcul": "REA342",
  "34:reg-legende-camion": "SAPP943",
  "34:reg-legende-chateau": "SAPP944",
- "34:reg-probleme-camion": "SAPP945"
+ "34:reg-probleme-camion": "SAPP945",
+ "34:sig-chaine-eclairement": "SAPP946"
 }

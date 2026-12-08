@@ -76,7 +76,7 @@ export function SituationCarte({ def }) {
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
             {e.type === 'legende' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <LegendeHorizontale zones={e.zones} termes={e.termes} nomProcede={e.nomProcede} valeur={rep[e.id] || {}} corrige={corrigee} voir={voir}
+                <LegendeHorizontale zones={e.zones} termes={e.termes} nomProcede={e.nomProcede} schema={e.schema} signaux={e.signaux} valeur={rep[e.id] || {}} corrige={corrigee} voir={voir}
                   onChange={v => { setRep(r => ({ ...r, [e.id]: v })); setChk(k => ({ ...k, [e.id]: false })); }}/>
                 {corrigee && <Verdict ok={bon}>{bon ? 'Toutes les étiquettes sont à la bonne place.' : 'Au moins une étiquette est mal placée : suivez le sens des flèches.'}</Verdict>}
                 {corrigee && (bon || voir) && <Expl>{T(e.expl)}</Expl>}

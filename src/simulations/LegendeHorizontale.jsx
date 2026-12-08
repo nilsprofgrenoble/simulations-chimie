@@ -5,20 +5,23 @@ import { Pic } from "../Pictos";
 // Boucle de régulation à compléter, disposée à l'horizontale comme dans les annales : les titres sont donnés, l'élève dépose les éléments
 // de la situation (étiquettes) dans les cadres « … ». Glisser-déposer (souris ou doigt) ; sinon toucher une étiquette puis toucher un cadre.
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
-const W = 700, H = 350, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
+const W = 700, H_BOUCLE = 350, H_CHAINE = 230, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
-const CADRES = {
+const CADRES_BOUCLE = {
   consigne: [4, 162, 84, 48], regulateur: [98, 136, 104, 50], actionneur: [292, 136, 104, 50],
   reglante: [320, 56, 120, 48], perturbation: [470, 24, 130, 46], reglee: [602, 86, 94, 56], capteur: [292, 272, 104, 50],
 };
-const pct = ([x, y, w, h]) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${w / W * 100}%`, height: `${h / H * 100}%` });
+// Chaîne de blocs : cinq cadres alignés ; les noms des signaux entre les blocs sont fournis par l'exercice (signaux)
+const CADRES_CHAINE = Object.fromEntries([0, 1, 2, 3, 4].map(i => [`bloc${i}`, [8 + i * 134, 118, 100, 64]]));
+const pct = (h, [x, y, w, hh]) => ({ left: `${x / W * 100}%`, top: `${y / h * 100}%`, width: `${w / W * 100}%`, height: `${hh / h * 100}%` });
 const Fl = ({ x1, y1, x2, y2 }) => {
   const a = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(a), s = Math.sin(a);
   return <g><line x1={x1} y1={y1} x2={x2 - 9 * c} y2={y2 - 9 * s} stroke={ENCRE} strokeWidth="2.4"/><polygon points={`${x2},${y2} ${x2 - 12 * c - 6 * s},${y2 - 12 * s + 6 * c} ${x2 - 12 * c + 6 * s},${y2 - 12 * s - 6 * c}`} fill={ENCRE}/></g>;
 };
 const T = ({ x, y, t, a = 'middle', w = 600 }) => <text x={x} y={y} fontSize="15" fontWeight={w} fill={ENCRE} textAnchor={a}>{t}</text>;
 
-export default function LegendeHorizontale({ zones, termes, valeur, onChange, corrige, voir, nomProcede = 'Procédé' }) {
+export default function LegendeHorizontale({ zones, termes, valeur, onChange, corrige, voir, nomProcede = 'Procédé', schema = 'boucle', signaux = [] }) {
+  const H = schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
   const [choisi, setChoisi] = useState(null);
   const [fantome, setFantome] = useState(null);   // { id, x, y } pendant un glisser
   const depart = useRef(null);
@@ -51,7 +54,7 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
   const styleCadre = z => {
     const s = etat(z);
     return {
-      position: 'absolute', ...pct(CADRES[z.id]), boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+      position: 'absolute', ...pct(H, CADRES[z.id]), boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
       fontSize: 12.5, fontWeight: 700, lineHeight: 1.2, padding: 2, borderRadius: 8, cursor: 'pointer', touchAction: 'manipulation', overflow: 'hidden',
       border: s === 'vide' ? `2px dashed ${choisi ? ORANGE_GUIDE : '#94a3b8'}` : `2px solid ${s === 'bon' ? VERT : s === 'faux' ? ROUGE : '#0b4f94'}`,
       background: s === 'bon' ? '#dcfce7' : s === 'faux' ? '#fee2e2' : s === 'plein' ? '#e0f2fe' : choisi ? '#fff7ed' : 'rgba(255,255,255,0.85)',
@@ -62,20 +65,28 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
     <div data-legende style={{ userSelect: 'none' }}>
       <div style={{ overflowX: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: 'white' }}>
       <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 760, margin: '0 auto' }}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Boucle de régulation horizontale : régulateur, actionneur, procédé, capteur ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
-          <T x={48} y={136} t="consigne W" w={400}/>
-          <Fl x1={4} y1={152} x2={92} y2={152}/>
-          <rect x="92" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={150} y={126} t="régulateur :" w={700}/>
-          <Fl x1={208} y1={152} x2={286} y2={152}/><T x={247} y={82} t="signal de" w={400}/><T x={247} y={99} t="commande Y" w={400}/>
-          <rect x="286" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={126} t="actionneur :" w={700}/>
-          <Fl x1={402} y1={152} x2={470} y2={152}/><T x={380} y={44} t="grandeur réglante :" w={400}/>
-          <rect x="470" y="108" width="130" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.6"/><T x={535} y={156} t={nomProcede} w={800}/>
-          <T x={535} y={14} t="grandeur perturbatrice :" w={400}/><Fl x1={535} y1={70} x2={535} y2={108}/>
-          <Fl x1={600} y1={152} x2={694} y2={152}/><T x={648} y={78} t="grandeur réglée :" w={400}/>
-          <polyline points="650,152 650,286 410,286" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={420} y1={286} x2={402} y2={286}/>
-          <rect x="286" y="244" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={262} t="capteur de :" w={700}/>
-          <polyline points="286,286 150,286 150,196" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={150} y1={210} x2={150} y2={192}/><T x={218} y={342} t="signal de mesure X" w={400}/>
+        {schema === 'chaine' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Chaîne de blocs à compléter : les cadres en pointillés sont à remplir" style={{ width: '100%', display: 'block' }}>
+            {[0, 1, 2, 3, 4].map(i => <rect key={i} x={8 + i * 134} y="118" width="100" height="64" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/>)}
+            {[0, 1, 2, 3].map(i => <Fl key={i} x1={108 + i * 134} y1={150} x2={142 + i * 134} y2={150}/>)}
+            {signaux.map((t, i) => String(t).split('|').map((l, k, tab) => <T key={i + '-' + k} x={125 + i * 134} y={104 - (tab.length - 1 - k) * 17} t={l} w={400}/>))}
+          </svg>
+        ) : (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Boucle de régulation horizontale : régulateur, actionneur, procédé, capteur ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
+            <T x={48} y={136} t="consigne W" w={400}/>
+            <Fl x1={4} y1={152} x2={92} y2={152}/>
+            <rect x="92" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={150} y={126} t="régulateur :" w={700}/>
+            <Fl x1={208} y1={152} x2={286} y2={152}/><T x={247} y={82} t="signal de" w={400}/><T x={247} y={99} t="commande Y" w={400}/>
+            <rect x="286" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={126} t="actionneur :" w={700}/>
+            <Fl x1={402} y1={152} x2={470} y2={152}/><T x={380} y={44} t="grandeur réglante :" w={400}/>
+            <rect x="470" y="108" width="130" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.6"/><T x={535} y={156} t={nomProcede} w={800}/>
+            <T x={535} y={14} t="grandeur perturbatrice :" w={400}/><Fl x1={535} y1={70} x2={535} y2={108}/>
+            <Fl x1={600} y1={152} x2={694} y2={152}/><T x={648} y={78} t="grandeur réglée :" w={400}/>
+            <polyline points="650,152 650,286 410,286" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={420} y1={286} x2={402} y2={286}/>
+            <rect x="286" y="244" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={262} t="capteur de :" w={700}/>
+            <polyline points="286,286 150,286 150,196" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={150} y1={210} x2={150} y2={192}/><T x={218} y={342} t="signal de mesure X" w={400}/>
         </svg>
+        )}
         {zones.map(z => (
           <div key={z.id} data-zone={z.id} role="button" tabIndex={0} aria-label={`Cadre ${z.id}`} style={styleCadre(z)}
             onClick={() => { if (choisi) poser(z.id, choisi); else if (valeur[z.id]) retirer(z.id); }}
