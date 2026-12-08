@@ -36,6 +36,7 @@ Un chapitre n'est « revu » qu'au statut 4.
 - Lot 6 : pertes de charge de Darcy hors programme : ANA85, VAL531, VAL532.
 - Lot 7 : REA47, REA209, REA188, REA170, ANA1296 retirés ; SAPP620-621 masqués (calculs au-delà des capacités).
 - Lot 8 : ANA1504 retiré (luminosité d'un télescope) ; REA292 sans la question sur le diamètre du faisceau ; ANA1457 : émissivité définie dans l'énoncé ; SAPP302-304 masqués (algèbre C·r/(1+r)).
+- Lot 9 : SAPP528-531 (laser), SAPP522-523 (dimensionner un panneau), SAPP624-625 (force sur un ion) masqués : calculs enchaînés ayant un jumeau Réaliser.
 - Ajouts : ANA1665 (hypothèses de la relation de Nernst) ; SAPP947 (schéma d'échangeur à contre-courant) ; SAPP948 (schéma de montage de distillation) ; VAL964-965 (confronter le modèle masse-ressort et la mesure) ; SAPP949 (schéma d'électrolyseur).
 - Les REA « calcul » BTS (rhéologie, couleur, fluorescence X, ICP…) relèvent du BTS, hors périmètre TSTL.
 

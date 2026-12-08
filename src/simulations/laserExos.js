@@ -102,7 +102,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const virg = (x, d) => Number(x).toFixed(d).replace('.', ',');
 export const LAS_SAPP = [
   {
-    id: 'las-sapp-eclair', domaine: DOM, titre: 'Éclairement d’un faisceau laser', noms: ['Section du faisceau', 'Éclairement'],
+    id: 'las-sapp-eclair', masquees: [0, 1], domaine: DOM, titre: 'Éclairement d’un faisceau laser', noms: ['Section du faisceau', 'Éclairement'],
     gen: () => ({ phi: tire([2, 3, 4, 5, 8]), D: tire([1, 1.5, 2, 2.5, 3]), lam: tire([532, 635, 650]), ph: tire([1.5, 2.0, 2.5]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -123,7 +123,7 @@ export const LAS_SAPP = [
     }),
   },
   {
-    id: 'las-sapp-duree', domaine: DOM, titre: 'Durée maximale d’exposition au faisceau', noms: ['Éclairement', 'Durée maximale d’exposition'],
+    id: 'las-sapp-duree', masquees: [0, 1], domaine: DOM, titre: 'Durée maximale d’exposition au faisceau', noms: ['Éclairement', 'Durée maximale d’exposition'],
     gen: () => ({ phi: tire([2, 3, 4, 5, 8]), D: tire([1, 1.5, 2, 2.5, 3]), H: 2.5, Emax: 10, t: tire([0.5, 1, 2, 5]) }),
     build: epure((p, q) => {
       const tokens = {

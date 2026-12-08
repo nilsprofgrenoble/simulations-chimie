@@ -117,7 +117,7 @@ export const CEL_SAPP = [
     }),
   },
   {
-    id: 'chel-sapp-force', domaine: DOM, titre: 'Un ion entre deux armatures : force et tension', noms: ['Force sur l’ion', 'Tension entre les armatures'],
+    id: 'chel-sapp-force', masquees: [0, 1], domaine: DOM, titre: 'Un ion entre deux armatures : force et tension', noms: ['Force sur l’ion', 'Tension entre les armatures'],
     gen: () => ({ n: tire([1, 2, 3]), E: tire([4, 5, 8, 10, 12]), d: tire([2.0, 2.5, 4.0, 5.0]), T: tire([18, 20, 22]) }),
     build: epure((p, q) => {
       const tokens = {
