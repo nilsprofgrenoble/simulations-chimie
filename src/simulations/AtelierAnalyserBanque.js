@@ -1594,6 +1594,14 @@ export const HYPOTHESES = [
       F('Les températures sont exprimées en kelvins', 'Un écart de température a la même valeur en °C et en K.'),
       F('Il n’y a pas de changement d’état', 'Sans rapport avec la conduction à travers un mur.'),
     ] },
+  { id: 'nernst', domaine: 'Potentiel et relation de Nernst', titre: 'Relation de Nernst',
+    enonce: 'On calcule le potentiel du couple Fe³⁺/Fe²⁺ par E = E° + 0,06 × log([Fe³⁺]/[Fe²⁺]), avec des concentrations de l’ordre de 10⁻² mol/L, à 25 °C.', options: [
+      V('Solutions diluées : l’activité de chaque ion est assimilée à sa concentration (en mol/L, rapportée à c° = 1 mol/L)', 'À forte concentration, les interactions entre ions rendent cette approximation fausse.'),
+      V('Température de 25 °C : le coefficient 0,06 V n’est valable qu’à cette température', 'Le coefficient vaut frac(R·T|F) × ln 10 et dépend de T.'),
+      V('Les espèces solides ou solvant (Cu(s), H₂O) n’apparaissent pas dans le quotient', 'Leur activité vaut 1.'),
+      F('La pile débite un courant important pendant la mesure', 'On mesure une tension à vide : si le courant est notable, les concentrations varient aux électrodes et la relation ne donne plus la tension mesurée.'),
+      F('Le pH de la solution est égal à 7', 'Le pH n’intervient que si H⁺ figure dans la demi-équation du couple, ce qui n’est pas le cas ici.'),
+    ] },
   { id: 'beer', domaine: 'Chimie', titre: 'Loi de Beer-Lambert',
     enonce: 'On utilise A = ε·ℓ·c pour doser un colorant en solution.', options: [
       V('Solution diluée', 'Aux fortes concentrations, A n’est plus proportionnelle à c.'),

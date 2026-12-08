@@ -3913,5 +3913,6 @@
  "34:sig-chaine-eclairement": "SAPP946",
  "37:prevoir:ksq-ana-equation": "ANA1663",
  "37:prevoir:ksq-ana-equation-2": "ANA1664",
- "77:plausible:ksq-val-expression": "VAL963"
+ "77:plausible:ksq-val-expression": "VAL963",
+ "37:hypothese:nernst": "ANA1665"
 }
