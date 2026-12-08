@@ -14,6 +14,11 @@ export const mesuresEssai = () => VOLUMES.map(v => [v, v === POINT_ABERRANT ? 6.
 const virgule = x => String(x).replace('.', ',');
 export function classeurEssai() {
   const c = { A1: 'V (mL)', B1: 'pH' };
-  mesuresEssai().forEach(([v, ph], i) => { c['A' + (i + 2)] = virgule(v); c['B' + (i + 2)] = virgule(ph); });
+  c.C1 = 'V moyen (mL)'; c.D1 = 'ΔpH/ΔV';   // dérivée déjà calculée : pente entre deux mesures voisines, placée au volume moyen
+  const n = VOLUMES.length;
+  mesuresEssai().forEach(([v, ph], i) => {
+    const l = i + 2; c['A' + l] = virgule(v); c['B' + l] = virgule(ph);
+    if (i < n - 1) { c['C' + l] = `=(A${l}+A${l + 1})/2`; c['D' + l] = `=(B${l + 1}-B${l})/(A${l + 1}-A${l})`; }
+  });
   return { o: { o1: { nom: 'Titrage', c, f: {}, nl: 40, nc: 8 } }, ordre: ['o1'], cs: 0 };
 }
