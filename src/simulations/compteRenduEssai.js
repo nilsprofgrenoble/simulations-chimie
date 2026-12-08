@@ -22,7 +22,7 @@ export async function lancerEssai() {
     ids = { tab, cr }; ecrire('cr-essai-v1', ids);
   }
   const choix = lire('cr-choix-v1', {}); choix[ids.tab] = ids.cr; ecrire('cr-choix-v1', choix);
-  try { window.localStorage.removeItem('cr-bulle-v1'); window.localStorage.removeItem('cr-vu-v1'); window.localStorage.setItem('cr-ouvert-v1', 'false'); } catch { /* rien */ }
+  try { window.localStorage.removeItem('cr-bulle-v1'); window.localStorage.removeItem('cr-vu-v1'); const o = JSON.parse(window.localStorage.getItem('cr-ouvert-v2') || '{}') || {}; delete o[ids.tab]; window.localStorage.setItem('cr-ouvert-v2', JSON.stringify(o)); } catch { /* rien */ }
   aller('tableur', ids.tab);
 }
 

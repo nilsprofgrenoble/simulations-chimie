@@ -6,6 +6,8 @@ import { BandeauContexte } from "./commun";
 import { CONTEXTES } from "./contextes";
 import { Pic, Emo, PictosSprite } from "./Pictos";
 import { LogoPaillasse } from "./Logo";
+import { ongletDocument } from "./ouvertureFenetre";
+import { ouvrirSignalement } from "./signalement";
 import { ToastRecompense } from "./ToastRecompense";
 import { BandeauDirect } from "./simulations/BandeauDirect";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
@@ -1007,9 +1009,10 @@ export default function App() {
   const compteConnecte = !!sessionSb?.profil;   // élève ou enseignant connecté : accès aux outils ouverts aux comptes (brouillons.js)
   const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) ? 0 : activeIdBrut;
   // Outil de travail sur ses mesures ouvert sans compte : au lieu d'un retour muet à l'accueil, une page qui explique et propose de se connecter
-  const [ongletDocument] = useState(() => { try { const q = new URLSearchParams(window.location.search); if (q.get('nouveau') || q.get('onglet') === 'document') window.sessionStorage.setItem('onglet-document-v1', '1'); return window.sessionStorage.getItem('onglet-document-v1') === '1'; } catch { return false; } });   // propre à cet onglet (sessionStorage) : reste vrai après un rechargement
+  const [estOngletDoc] = useState(ongletDocument);   // propre à cet onglet : reste vrai après un rechargement
   const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
-  const modeDocument = ongletDocument && [124, 324, 325].includes(activeId);
+  const modeDocument = estOngletDoc && [124, 324, 325].includes(activeId);
+  useEffect(() => { document.documentElement.classList.toggle('mode-document', modeDocument); return () => document.documentElement.classList.remove('mode-document'); }, [modeDocument]);   // mise en page « document » (feuille à la hauteur de l'écran)
   const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte || compteConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
   useEffect(() => { restaurer(); }, []);
   // Bouton « précédent » / « suivant » du navigateur : on réaffiche la page de l'adresse retrouvée (l'atelier est rouvert pour relire ?ex=…)
@@ -1172,9 +1175,13 @@ export default function App() {
     <div style={{ ...styles.root, '--entete-h': '46px' }} data-mode-document>
       <PictosSprite/>
       <div className="barre-document">
-        <button type="button" className="barre-document-retour" onClick={() => naviguer(326)} title="Mes documents" aria-label="Retour à Mes documents">
-          <LogoPaillasse taille={28} avecTexte={false}/><span className="barre-document-txt">Mes documents</span></button>
-        <span className="barre-document-outil"><Pic n={activeId === 325 ? 'file' : activeId === 124 ? 'chartup' : 'table'}/> {active.label}</span>
+        <button type="button" className="barre-document-retour" onClick={() => naviguer(326)} title="Retour à Mes documents" aria-label="Retour à Mes documents">
+          <LogoPaillasse taille={30} avecTexte={false}/></button>
+        <span className="barre-document-outil" title={active.label}><Pic n={activeId === 325 ? 'file' : activeId === 124 ? 'chartup' : 'table'}/></span>
+        {/* nom du document, état d'enregistrement et actions du document (BarreEspaces s'y place quand un compte est connecté) */}
+        <div id="barre-document-doc" className="barre-document-doc"><span className="barre-document-nom-outil">{active.label}</span></div>
+        <button type="button" className="barre-document-ic" onClick={() => { const b = document.querySelector('[data-calculatrice-bouton]'); if (b) b.click(); }} title="Calculatrice" aria-label="Calculatrice"><Pic n="calc"/></button>
+        <button type="button" className="barre-document-ic" onClick={ouvrirSignalement} title="Signaler un problème" aria-label="Signaler un problème"><Pic n="flag"/></button>
         {estProf(sessionSb) && <button type="button" data-donner-devoir className="barre-document-btn barre-document-tp" onClick={donnerDevoir}><Pic n="pin"/><span className="barre-document-txt">Donner en TP</span></button>}
         <button type="button" onClick={partager} className="barre-document-btn" aria-label="Partager le lien de cette page" title="Partager le lien de cette page">
           {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/><span className="barre-document-txt">Partager</span></>}</button>

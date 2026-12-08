@@ -135,7 +135,7 @@ export function AlerteDonnees({ etat, titreCR, docId }) {
   const touches = sources.filter(x => maj[x.d] && maj[x.d].maj > x.t + 20000 && vus[x.d] !== maj[x.d].maj);
   if (!touches.length) return null;
   const ouvrir = x => {
-    try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: docId, titre: titreCR || '', t: maintenant() })); window.localStorage.setItem('cr-ouvert-v1', 'true'); } catch { /* sans retour proposé */ }
+    try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: docId, titre: titreCR || '', t: maintenant() })); const o = JSON.parse(window.localStorage.getItem('cr-ouvert-v2') || '{}') || {}; o[x.d] = true; window.localStorage.setItem('cr-ouvert-v2', JSON.stringify(o)); } catch { /* sans retour proposé */ }
     aller(x.o, x.d);
   };
   return <div className="cra-alerte" role="status" data-alerte-donnees>

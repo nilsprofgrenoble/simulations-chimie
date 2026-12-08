@@ -29,7 +29,7 @@ import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
 import { useCompteRendu } from "./compteRenduContexte";
 import { empreinte, compacterSvg } from "../compteRendu";
-import { BarreHistorique } from "../HistoriqueBarre";
+import { BarreHistorique, usePlaceDocument } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import "./Tableur.css";
 import { Emo, Pic } from '../Pictos';
@@ -137,6 +137,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const sel = useMemo(() => maitreDe(fusions, selB.c, selB.l), [selB, fusions]), ancre = useMemo(() => maitreDe(fusions, ancreB.c, ancreB.l), [ancreB, fusions]);
   const [edit, setEdit] = useState(null);         // { c, l, texte, source: 'cellule' | 'barre' }
   const [aide, setAide] = useState(false), [msg, setMsg] = useState(''), [plein, setPlein] = useState(false), [sansOutils, setSansOutils] = useState(false), [toast, setToast] = useState(null), [edG, setEdG] = useState(null), [selG, setSelG] = useState(null), [choixG, setChoixG] = useState(null), [bornesG, setBornesG] = useState(null);   // plein : la feuille occupe tout l'écran
+  const docOnglet = !!usePlaceDocument();   // onglet « document » : Annuler / Rétablir en icônes dans la barre de menus
   const [panneau, setPanneau] = useState(null), [triCol, setTriCol] = useState(0), [triDecroit, setTriDecroit] = useState(false), [triEnt, setTriEnt] = useState(true), [fnFiltre, setFnFiltre] = useState('');
   const [redim, setRedim] = useState(null);   // { c, w } pendant le glissement de la poignée d'une colonne
   const barreRef = useRef(null);
@@ -816,7 +817,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {[['Étroite', 60], ['Normale', 0], ['Large', 160], ['Très large', 240]].map(([t, v]) => <Item key={t} ic="↔" t={t} onClick={() => poserLargeur(colsSelection(), v)}/>)}
         </Menu>
         <span className="tb-espace"/>
-        {plein && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt></>}
+        {(plein || docOnglet) && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt></>}
         <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
         <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>

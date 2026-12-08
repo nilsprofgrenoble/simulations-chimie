@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
+import { usePlaceDocument } from "../HistoriqueBarre";
 import { getSession, estEleve } from "../serveur";
 import { API, texteStatut, TAILLE_MAX, NOM_OUTIL } from "../grapheurClasse";
 import { stylePetitBouton } from "../commun";
@@ -38,8 +40,9 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
   const eleve = estEleve(getSession());
   const [liste, setListe] = useState(null), [camarades, setCamarades] = useState([]);
   const [panneau, setPanneau] = useState(false), [versions, setVersions] = useState(false), [choix, setChoix] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
-  const [brouillon, setBrouillon] = useState(null), [surcharge, setSurcharge] = useState(null);
+  const [brouillon, setBrouillon] = useState(null), [surcharge, setSurcharge] = useState(null), [menu, setMenu] = useState(false);
   const champNom = useRef(null);
+  const place = usePlaceDocument();   // onglet « document » : la barre se range dans la barre fine du haut
   const charger = useCallback(async () => { try { setListe(await API.documents(outil)); } catch { setListe(null); } }, [outil]);
   useEffect(() => {
     const t0 = setTimeout(charger, 0), t = setInterval(() => { if (!document.hidden) charger(); }, 20000);
@@ -91,25 +94,7 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
     action(async () => { await API.supprimer(courant); await charger(); onOuvrir(null); });
   };
   const inviter = () => action(async () => { await API.inviter(courant, choix); setChoix(''); await charger(); });
-  return (
-    <div className="gr-espaces gr-doc-barre" data-barre-espaces="1">
-      <label className="gr-courbe-champ">Nom du {nom}
-        <input ref={champNom} className="gr-in gr-doc-nom" aria-label={`Nom du ${nom}`} value={titre} maxLength={60} disabled={!peutRenommer || !courant}
-          title={devoir ? 'Le nom d’une copie de devoir est celui du devoir' : (meta && !meta.moi_proprio ? 'Seul le propriétaire peut renommer' : 'Cliquer pour renommer')}
-          onFocus={() => setBrouillon(titre)} onChange={ev => setBrouillon(ev.target.value)} onBlur={valider} onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur(); if (ev.key === 'Escape') { setBrouillon(null); ev.currentTarget.blur(); } }}/></label>
-      <span className="gr-statut" aria-live="polite" data-statut-doc="1">{texteStatut(statut)}</span>
-      <label className="gr-courbe-champ">Mes documents
-        <select aria-label={`Ouvrir un autre ${nom}`} value={courant || ''} onChange={ev => ev.target.value && onOuvrir(ev.target.value)} className="gr-select">
-          {!moi && courant && <option value={courant}>{titre || '…'}</option>}
-          {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.devoir ? ' (devoir)' : ''}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}{x.membres.length ? ' (partagé)' : ''}</option>)}
-        </select></label>
-      <button disabled={occupe} onClick={nouveau} style={stylePetitBouton(false, '#15803d')} title={`Créer un nouveau ${nom} vide (l’actuel reste enregistré)`}><Pic n="plus"/> Nouveau</button>
-      {courant && <button disabled={occupe || !etatCourant} onClick={dupliquer} style={stylePetitBouton(false, '#475569')} title="Créer une copie de ce document, à modifier sans toucher à l’original"><Pic n="cards"/> Dupliquer</button>}
-      {courant && eleve && !devoir && <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')} title="Travailler à plusieurs, en direct, avec des camarades de la classe">{moi && moi.membres.length ? <><Pic n="users"/>Camarades</> : <><Pic n="users"/>Partager</>}</button>}
-      {courant && <button onClick={() => setVersions(v => !v)} aria-expanded={versions} style={stylePetitBouton(versions, '#7c3aed')} title="Revenir à une version précédente"><Pic n="stopwatch"/> Versions</button>}
-      {courant && moi && moi.moi_proprio && !devoir && <button disabled={occupe} onClick={supprimer} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer ce document"><Pic n="trash"/> Supprimer</button>}
-      {courant && versions && <PanneauVersions id={courant} statut={statut} rendu={!!(meta && ((meta.devoir && meta.devoir.rendu_le) || (meta.cours && meta.cours.mode === 'copie' && meta.cours.rendu_le)))} nom={nom}/>}
-      {courant && panneau && eleve && <div className="gr-panneau-partage">
+  const panneauPartage = <div className="gr-panneau-partage">
         {moi && <p className="gr-note">Participants : {[moi.proprietaire, ...moi.membres].join(', ')}.{moi.moi_proprio ? ' Vous êtes propriétaire.' : ' Vous avez été invité(e) par ' + moi.proprietaire + '.'}</p>}
         <p className="gr-note">Les camarades invités modifient ce {nom} avec vous, en direct. Votre professeur peut aussi consulter vos documents.</p>
         {moi?.moi_proprio && <div className="gr-ligne-btn">
@@ -123,7 +108,54 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
           <button key={m} disabled={occupe} onClick={() => action(async () => { await API.retirer(courant, m); await charger(); })} style={stylePetitBouton(false, '#b45309')}>Retirer {m} ✕</button>)}</div>}
         {moi && !moi.moi_proprio && <div className="gr-ligne-btn"><button disabled={occupe} onClick={() => action(async () => { await API.retirer(courant); onOuvrir(null); await charger(); })} style={stylePetitBouton(false, '#b45309')}>Quitter ce document</button></div>}
         <p className="gr-note">Si deux personnes modifient la même cellule au même moment, la modification la plus récente est gardée.</p>
+      </div>;
+  const panneauVersions = <PanneauVersions id={courant} statut={statut} rendu={!!(meta && ((meta.devoir && meta.devoir.rendu_le) || (meta.cours && meta.cours.mode === 'copie' && meta.cours.rendu_le)))} nom={nom}/>;
+  const champ = (classe, autres = {}) => <input ref={champNom} className={classe} aria-label={`Nom du ${nom}`} value={titre} maxLength={60} disabled={!peutRenommer || !courant}
+    title={devoir ? 'Le nom d’une copie de devoir est celui du devoir' : (meta && !meta.moi_proprio ? 'Seul le propriétaire peut renommer' : 'Cliquer pour renommer')} {...autres}
+    onFocus={() => setBrouillon(titre)} onChange={ev => setBrouillon(ev.target.value)} onBlur={valider} onKeyDown={ev => { if (ev.key === 'Enter') ev.currentTarget.blur(); if (ev.key === 'Escape') { setBrouillon(null); ev.currentTarget.blur(); } }}/>;
+  const choixDoc = <select aria-label={`Ouvrir un autre ${nom}`} value={courant || ''} onChange={ev => { setMenu(false); if (ev.target.value) onOuvrir(ev.target.value); }} className="gr-select">
+    {!moi && courant && <option value={courant}>{titre || '…'}</option>}
+    {liste.map(x => <option key={x.id} value={x.id}>{x.titre}{x.devoir ? ' (devoir)' : ''}{x.moi_proprio ? '' : ` — de ${x.proprietaire}`}{x.membres.length ? ' (partagé)' : ''}</option>)}
+  </select>;
+
+  // Onglet « document » (comme un document Google) : nom, état d'enregistrement et actions du document dans la barre fine du haut ;
+  // les actions rares (ouvrir un autre document, nouveau, dupliquer, supprimer) sont rangées dans le menu « Document ».
+  if (place) {
+    const fermerTout = () => { setMenu(false); setVersions(false); setPanneau(false); };
+    return createPortal(<div className="bd-doc" data-barre-espaces="1" data-barre-compacte="1">
+      {champ('bd-nom', { size: Math.max(8, Math.min(40, (titre || '').length + 1)) })}
+      <span className="bd-statut" aria-live="polite" data-statut-doc="1" title="Enregistrement automatique dans votre compte : vous retrouvez vos documents sur tous vos appareils.">{texteStatut(statut)}</span>
+      {courant && <button type="button" className={'bd-ic bd-pc' + (versions ? ' bd-ic-on' : '')} onClick={() => { const v = !versions; fermerTout(); setVersions(v); }} aria-expanded={versions} title="Versions précédentes (revenir en arrière)" aria-label="Versions précédentes"><Pic n="stopwatch"/></button>}
+      {courant && eleve && !devoir && <button type="button" className={'bd-ic bd-pc' + (panneau ? ' bd-ic-on' : '')} onClick={() => { const v = !panneau; fermerTout(); setPanneau(v); setMsg(''); }} aria-expanded={panneau} title="Travailler à plusieurs, en direct, avec des camarades de la classe" aria-label="Camarades"><Pic n="users"/>{moi && moi.membres.length ? <span className="bd-nb">{moi.membres.length}</span> : null}</button>}
+      <button type="button" className={'bd-ic bd-ic-txt' + (menu ? ' bd-ic-on' : '')} onClick={() => { const v = !menu; fermerTout(); setMenu(v); }} aria-expanded={menu} aria-haspopup="menu" title={`Ouvrir un autre ${nom}, en créer un, dupliquer ou supprimer celui-ci`}><Pic n="folder"/><span className="bd-txt">Document</span> ▾</button>
+      {menu && <div className="bd-pop" role="menu" data-menu-document>
+        <label className="gr-courbe-champ">Ouvrir un autre {nom}{choixDoc}</label>
+        <button type="button" role="menuitem" disabled={occupe} onClick={() => { setMenu(false); nouveau(); }}><Pic n="plus"/> Nouveau {nom} vide</button>
+        {courant && <button type="button" role="menuitem" disabled={occupe || !etatCourant} onClick={() => { setMenu(false); dupliquer(); }}><Pic n="cards"/> Dupliquer (créer une copie)</button>}
+        {courant && <button type="button" role="menuitem" className="bd-tel" onClick={() => { fermerTout(); setVersions(true); }}><Pic n="stopwatch"/> Versions précédentes</button>}
+        {courant && eleve && !devoir && <button type="button" role="menuitem" className="bd-tel" onClick={() => { fermerTout(); setPanneau(true); setMsg(''); }}><Pic n="users"/> Travailler avec des camarades</button>}
+        {courant && moi && moi.moi_proprio && !devoir && <button type="button" role="menuitem" className="bd-danger" disabled={occupe} onClick={() => { setMenu(false); supprimer(); }}><Pic n="trash"/> Supprimer ce {nom}</button>}
       </div>}
+      {courant && versions && <div className="bd-pop bd-pop-large">{panneauVersions}</div>}
+      {courant && panneau && eleve && <div className="bd-pop bd-pop-large">{panneauPartage}</div>}
+      {msg && <div className="bd-pop gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
+      {courant && statut === 'inaccessible' && <div className="bd-pop gr-avert">Vous n’avez plus accès à ce document. <button onClick={() => onOuvrir(null)} style={stylePetitBouton(true, '#1a7abf')}>Ouvrir mon dernier document</button></div>}
+    </div>, place);
+  }
+  return (
+    <div className="gr-espaces gr-doc-barre" data-barre-espaces="1">
+      <label className="gr-courbe-champ">Nom du {nom}
+        {champ('gr-in gr-doc-nom')}</label>
+      <span className="gr-statut" aria-live="polite" data-statut-doc="1">{texteStatut(statut)}</span>
+      <label className="gr-courbe-champ">Mes documents
+        {choixDoc}</label>
+      <button disabled={occupe} onClick={nouveau} style={stylePetitBouton(false, '#15803d')} title={`Créer un nouveau ${nom} vide (l’actuel reste enregistré)`}><Pic n="plus"/> Nouveau</button>
+      {courant && <button disabled={occupe || !etatCourant} onClick={dupliquer} style={stylePetitBouton(false, '#475569')} title="Créer une copie de ce document, à modifier sans toucher à l’original"><Pic n="cards"/> Dupliquer</button>}
+      {courant && eleve && !devoir && <button onClick={() => { setPanneau(p => !p); setMsg(''); }} aria-expanded={panneau} style={stylePetitBouton(panneau, '#1a7abf')} title="Travailler à plusieurs, en direct, avec des camarades de la classe">{moi && moi.membres.length ? <><Pic n="users"/>Camarades</> : <><Pic n="users"/>Partager</>}</button>}
+      {courant && <button onClick={() => setVersions(v => !v)} aria-expanded={versions} style={stylePetitBouton(versions, '#7c3aed')} title="Revenir à une version précédente"><Pic n="stopwatch"/> Versions</button>}
+      {courant && moi && moi.moi_proprio && !devoir && <button disabled={occupe} onClick={supprimer} style={stylePetitBouton(false, '#b91c1c')} title="Supprimer ce document"><Pic n="trash"/> Supprimer</button>}
+      {courant && versions && panneauVersions}
+      {courant && panneau && eleve && panneauPartage}
       {msg && <div className="gr-avert" role="alert" style={{ flexBasis: '100%' }}><Pic n="warn"/> {msg}</div>}
       {courant && statut === 'inaccessible' && <div className="gr-avert" style={{ flexBasis: '100%' }}>Vous n’avez plus accès à ce document. <button onClick={() => onOuvrir(null)} style={stylePetitBouton(true, '#1a7abf')}>Ouvrir mon dernier document</button></div>}
       <p className="gr-note" style={{ flexBasis: '100%', margin: 0 }}>Enregistrement automatique dans votre compte : vous retrouvez vos documents sur tous vos appareils.</p>
