@@ -8,7 +8,7 @@ export default {
       refs: ['36:temps-reponse', '35:capteur', '34:reponse-tunnel-entree', '34:reponse-fumee', '34:reponse-regulation', '37:prevoir:sig-prev-rampe-retard',
         '77:decision:conforme-phares', '77:decision:conforme-fumee', '77:decision:conforme-marge', '77:decision:conforme-strict'] },
     { id: 'conditionneur', nom: 'Le conditionneur : pont diviseur et amplificateur', capacite: 'Exploiter un pont diviseur de tension et un amplificateur pour adapter le signal du capteur au convertisseur.',
-      refs: ['36:pont-diviseur', '37:relation:pont', '37:hypothese:pontdiv', '37:prevoir:ur-eclairement', '37:prevoir:echange-positions', '37:prevoir:r-augmente', '37:prevoir:ug-double',
+      refs: ['34:sig-chaine-eclairement', '36:pont-diviseur', '37:relation:pont', '37:hypothese:pontdiv', '37:prevoir:ur-eclairement', '37:prevoir:echange-positions', '37:prevoir:r-augmente', '37:prevoir:ug-double',
         '77:plausible:ur-superieure-ug', '77:plausible:sig-gain-conditionneur', '37:relation:sig-rel-gain'] },
     { id: 'quantum', nom: 'Le CAN : bits et quantum', capacite: 'Relier le nombre de bits, la plage et le quantum d’un convertisseur analogique-numérique.',
       refs: ['34:can', '37:probleme:can', '37:relation:quantum', '37:hypothese:can', '37:prevoir:bits', '37:prevoir:plage', '77:plausible:quantum-can', '77:plausible:quantum-faux', '77:plausible:nb-valeurs'] },

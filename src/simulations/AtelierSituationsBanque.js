@@ -21,6 +21,7 @@ import { EXERCICES as EX_SE } from './BanqueSeleBTS.js';
 import { EXERCICES as EX_CH } from './BanqueChimioBTS.js';
 import { EXERCICES as EX_RH } from './BanqueRheologieBTS.js';
 import { BTSB_SIT as EX_BTSB } from './exosBtsB.js';
+import { EXERCICES as EX_SIGL } from './exosSignauxLegende.js';
 import { EXERCICES as EX_REGL, EXERCICES_2 as EX_REGL2 } from './exosRegulationLegende.js';
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const V = (t, e) => [t, true, e];
@@ -221,7 +222,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-export const SITUATIONS = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2];
+export const SITUATIONS = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...EX_SIGL];
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
 export const champOk = (champ, valeurs) => {
