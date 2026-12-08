@@ -17,6 +17,11 @@ Source : bac 2022 (vaccin, partie A), bac 2024 (savons, partie D), tableau « AN
 - Pas de calcul d'angle à partir de B(aimant) et B(Terre).
 - Le moteur pas à pas est un **objet technique piloté** : on s'intéresse au nombre de pas, au programme et à la cause d'un décalage, pas aux champs créés par les bobines.
 
+## Précisions de Nils (08/12/2026)
+- Échangeurs : calcul de la surface S connaissant la puissance transférée, U et ΔTm : au programme.
+- Fluides : la relation de Bernoulli est toujours donnée dans l'énoncé ; les calculs restent simples.
+- Distillation : pas de plateaux théoriques.
+
 ## Style des questions
 - Verbes d'action : citer, nommer, indiquer, justifier, vérifier que (valeur donnée), calculer (une seule étape), déterminer graphiquement, compléter.
 - Calculs : une ou deux étapes, valeurs « rondes » ou fournies, formules souvent données dans un document.

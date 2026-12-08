@@ -3640,51 +3640,6 @@ export const ENONCES = [
         manque: null, solution: { txt: 'W = F × d × cos α (F en N, d en m)', val: p.F * 1000 * p.d / 100 * Math.cos(p.a * Math.PI / 180), u: 'J' } };
     },
   },
-  {
-    id: 'hydrodist', domaine: 'Distillation', titre: 'Hydrodistillation d’une huile essentielle de lavande', noms: ['Rendement d’extraction', 'Volume d’huile essentielle', 'Énergie dépensée par gramme d’huile'],
-    schema: (p, b) => ({ type: 'hydrodistillation', mp: b.tokens.mp.aff, Veau: b.tokens.Veau.aff, P: b.tokens.P.aff, T: b.dansTexte.has('T') ? b.tokens.T.aff : '', mh: b.dansTexte.has('mh') ? b.tokens.mh.aff : '' }),
-    gen: () => {
-      const mp = tire([20, 25, 30, 40, 50]), eta = tire([0.6, 0.8, 1.0, 1.2, 1.5]);
-      const P = tire(mp <= 25 ? [9, 12] : [12, 15]), t = tire([2, 2.5, 3]), Veau = tire([60, 80, 100]);
-      // énergie électrique disponible (kWh) ; il faut chauffer l’eau de 20 à 100 °C puis en vaporiser Vh, avec ≥ 30 % de pertes
-      const Vh = tire([4, 6, 8, 10, 12].filter(v => Veau * 0.0929 + v * 0.628 <= 0.7 * P * t));
-      return { mp, mh: Math.round(mp * 10 * eta), Veau, P, t, T: tire([98, 99]), rho: tire([0.88, 0.89, 0.90]), Vh };
-    },
-    build: (p, q) => {
-      const tokens = {
-        mp: tok(`${p.mp} kg`, 'Masse de fleurs fraîches', p.mp * 1000, 'g'),
-        Veau: tok(`${p.Veau} L`, 'Volume d’eau chargé dans l’alambic', p.Veau, 'L'),
-        P: tok(`${p.P} kW`, 'Puissance électrique de chauffe', p.P, 'kW'),
-        t: tok(`${nb(p.t, 1)} h`, 'Durée de la distillation', p.t, 'h'),
-        T: tok(`${p.T} °C`, 'Température de la vapeur en tête de colonne', p.T, '°C'),
-        mh: tok(`${p.mh} g`, 'Masse d’huile essentielle recueillie', p.mh, 'g'),
-        rho: tok(`${nb(p.rho, 2)} g·mL⁻¹`, 'Masse volumique de l’huile essentielle', p.rho, 'g·mL⁻¹'),
-        Vh: tok(`${p.Vh} L`, 'Volume d’hydrolat recueilli', p.Vh, 'L'),
-      };
-      const debut = ['Un producteur extrait l’huile essentielle de lavande par hydrodistillation : ', T('mp'), ' de fleurs fraîches et ', T('Veau'), ' d’eau dans l’alambic, chauffés ', T('t'), ' par une résistance de ', T('P'),
-        '. Vapeur en tête : ', T('T'), '. Recueilli : ', T('mh'), ' d’huile essentielle (', T('rho'), ') et ', T('Vh'), ' d’hydrolat. '];
-      const rEau = 'Le volume d’eau chargé n’entre pas dans le calcul demandé : la masse d’huile recueillie est donnée directement, il n’y a pas à la déduire de l’eau chargée.';
-      const rT = 'La température de la vapeur explique le procédé (le mélange eau–huile bout sous 100 °C), mais n’entre pas dans le calcul demandé.';
-      const rHyd = 'L’hydrolat est la phase aqueuse du distillat : il ne donne pas la quantité d’huile essentielle, qui est comptée à part.';
-      const rMp = 'La masse de fleurs sert à comparer l’huile obtenue à la matière végétale, pas à calculer un volume ni une énergie.';
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le rendement massique d’extraction de l’huile ?'], utiles: ['mp', 'mh'],
-        raisons: { Veau: rEau, P: 'La puissance de chauffe détermine l’énergie dépensée, pas la quantité d’huile extraite.', t: 'La durée de distillation n’apparaît pas dans un rapport de masses.', T: rT, rho: 'La masse volumique servirait à passer d’une masse à un volume : ici on compare deux masses.', Vh: rHyd },
-        cherche: { bonne: 'Le rendement massique : masse d’huile / masse de fleurs fraîches (en %)', faux: ['La teneur en huile de l’hydrolat : masse d’huile / volume d’hydrolat (en g·L⁻¹)', 'La masse d’huile obtenue par litre d’eau chargée (en g·L⁻¹)', 'Le volume d’huile essentielle recueillie (en mL)'] },
-        manque: null,
-        solution: { txt: 'η = frac(m_huile|m_fleurs) × 100', val: p.mh / (p.mp * 1000) * 100, u: '%' } };
-      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'Quel volume occupe l’huile essentielle recueillie ?'], utiles: ['mh', 'rho'],
-        raisons: { mp: rMp, Veau: rEau, P: 'La puissance de chauffe n’a aucun lien avec le volume d’huile recueillie.', t: 'La durée de distillation n’intervient pas dans le calcul d’un volume à partir d’une masse.', T: rT, Vh: rHyd },
-        cherche: { bonne: 'Le volume d’huile essentielle recueillie (en mL)', faux: ['La masse d’huile essentielle recueillie (en g)', 'Le volume total du distillat, huile et hydrolat (en L)', 'La masse volumique de l’hydrolat (en g·mL⁻¹)'] },
-        manque: null,
-        solution: { txt: 'V = frac(m_huile|ρ)', val: p.mh / p.rho, u: 'mL' } };
-      return { tokens, texte: [...debut, 'Quelle énergie électrique a été dépensée par gramme d’huile ?'], utiles: ['P', 't', 'mh'],
-        derivees: ['Énergie électrique dépensée : E = P × Δt'],
-        raisons: { mp: rMp, Veau: rEau, T: rT, rho: 'La masse volumique de l’huile ne sert pas à calculer une énergie.', Vh: rHyd },
-        cherche: { bonne: 'L’énergie électrique dépensée par gramme d’huile essentielle (en Wh·g⁻¹)', faux: ['L’énergie électrique totale dépensée (en kWh)', 'L’énergie électrique dépensée par kilogramme de fleurs (en kWh·kg⁻¹)', 'La puissance moyenne de chauffe par gramme d’huile (en W·g⁻¹)'] },
-        manque: null,
-        solution: { txt: 'e = P × Δt / m_huile', val: p.P * p.t * 1000 / p.mh, u: 'Wh·g⁻¹' } };
-    },
-  },
   // ───────────────────────────── Évaporation et cristallisation : évaporateur industriel
   {
     id: 'crist-evaporateur', domaine: 'Évaporation et cristallisation', titre: 'Concentrer un jus sucré dans un évaporateur', noms: ['Débit de saccharose entrant', 'Débit d’eau évaporée', 'Masse d’eau évaporée sur une campagne'],
@@ -6007,7 +5962,6 @@ const SYMBOLES = {
   'flu-debit': { mv: 'm_fût', mt: 'm_balance', dt: 'Δt', V: 'V', Bmax: 'm_max', Pm: 'P_moteur', th: 'θ' },
   'flu-section': { D1: 'D₁', D2: 'D₂', v1: 'v₁', P1: 'P₁', L: 'L', th: 'θ', Vr: 'V_bassin' },
   'flu-pompe': { rho: 'ρ', g: 'g', dz: 'Δz', dp: 'Δp_charges', Q: 'Q_V', Pel: 'P_él', L: 'L', th: 'θ', Patm: 'P_atm' },
-  hydrodist: { mp: 'm_fleurs', Veau: 'V_eau', P: 'P', t: 'Δt', T: 'θ', mh: 'm_huile', rho: 'ρ', Vh: 'V_hydrolat' },
   'crist-evaporateur': { q1: 'q₁', w1: 'w₁', w2: 'w₂', S: 'S', Pv: 'P', th: 'θ', dur: 'Δt' },
   paroi: { an: '', L: 'L', h: 'h', e: 'e', lam: 'λ', Ti: 'T_int', Te: 'T_ext', prix: 'prix', dur: 'durée' },
   aspirine: { mc: 'm_comprimé', M: 'M', Vf: 'V_f', VA: 'V_A', cB: 'c_B', pH: 'pH', VE: 'V_E' },
