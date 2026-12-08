@@ -23,6 +23,8 @@ export const RETIRES = new Set([
   '37:prevoir:tel-ana-oculaire',
   // Rendement par équation du second degré (x_éq) : calcul sans lien avec l'esprit de la filière
   '34:synthese-optimiser-xeq',
+  // Trivial (m ∝ t) ; « charge moyenne » d'un hybride de résonance : au-delà de « identifier des formes mésomères »
+  '37:prevoir:edp-ana-duree', '37:prevoir:meso-ana-carbonate', '36:meso-hybride',
   '36:predo-beer', '36:tpt-potentiel-calcul', '36:sev-qr-calcul', '36:kcd-ka-calcul', '37:prevoir:sev-ana-dilution',
   // Pertes de charge : formule de Darcy (λ·L/d·½ρv²) hors programme, extrapolation ∝ Q³
   '77:plausible:flu-pertes-conduite', '77:plausible:flu-pertes-conduite-ok', '37:prevoir:pertes',
