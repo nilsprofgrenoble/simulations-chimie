@@ -5,13 +5,14 @@ import { Pic } from "../Pictos";
 // Boucle de régulation à compléter, disposée à l'horizontale comme dans les annales : les titres sont donnés, l'élève dépose les éléments
 // de la situation (étiquettes) dans les cadres « … ». Glisser-déposer (souris ou doigt) ; sinon toucher une étiquette puis toucher un cadre.
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
-const W = 700, H_BOUCLE = 350, H_CHAINE = 230, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
+const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
 const CADRES_BOUCLE = {
   consigne: [4, 162, 84, 48], regulateur: [98, 136, 104, 50], actionneur: [292, 136, 104, 50],
   reglante: [320, 56, 120, 48], perturbation: [470, 24, 130, 46], reglee: [602, 86, 94, 56], capteur: [292, 272, 104, 50],
 };
 // Chaîne de blocs : cinq cadres alignés ; les noms des signaux entre les blocs sont fournis par l'exercice (signaux)
+const CADRES_ECH = { chE: [6, 62, 112, 46], chS: [582, 62, 112, 46], frE: [582, 166, 112, 46], frS: [6, 166, 112, 46] };
 const CADRES_CHAINE = Object.fromEntries([0, 1, 2, 3, 4].map(i => [`bloc${i}`, [8 + i * 134, 118, 100, 64]]));
 const pct = (h, [x, y, w, hh]) => ({ left: `${x / W * 100}%`, top: `${y / h * 100}%`, width: `${w / W * 100}%`, height: `${hh / h * 100}%` });
 const Fl = ({ x1, y1, x2, y2 }) => {
@@ -21,7 +22,7 @@ const Fl = ({ x1, y1, x2, y2 }) => {
 const T = ({ x, y, t, a = 'middle', w = 600 }) => <text x={x} y={y} fontSize="15" fontWeight={w} fill={ENCRE} textAnchor={a}>{t}</text>;
 
 export default function LegendeHorizontale({ zones, termes, valeur, onChange, corrige, voir, nomProcede = 'Procédé', schema = 'boucle', signaux = [] }) {
-  const H = schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
+  const H = schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
   const [choisi, setChoisi] = useState(null);
   const [fantome, setFantome] = useState(null);   // { id, x, y } pendant un glisser
   const depart = useRef(null);
@@ -65,7 +66,16 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
     <div data-legende style={{ userSelect: 'none' }}>
       <div style={{ overflowX: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: 'white' }}>
       <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 760, margin: '0 auto' }}>
-        {schema === 'chaine' ? (
+        {schema === 'echangeur' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Échangeur à contre-courant : quatre cadres en pointillés, aux entrées et sorties des deux fluides, sont à compléter" style={{ width: '100%', display: 'block' }}>
+            <rect x="124" y="56" width="452" height="58" rx="6" fill="#fee2e2" stroke={ENCRE} strokeWidth="2.4"/>
+            <rect x="124" y="160" width="452" height="58" rx="6" fill="#dbeafe" stroke={ENCRE} strokeWidth="2.4"/>
+            <line x1="124" y1="137" x2="576" y2="137" stroke={GRIS} strokeWidth="1.6" strokeDasharray="5 4"/>
+            <T x={350} y={32} t="fluide chaud (il se refroidit)" w={700}/><T x={350} y={250} t="fluide froid (il se réchauffe)" w={700}/>
+            <Fl x1={200} y1={85} x2={500} y2={85}/><Fl x1={500} y1={189} x2={200} y2={189}/>
+            <T x={350} y={141} t="paroi d’échange" w={400}/>
+          </svg>
+        ) : schema === 'chaine' ? (
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Chaîne de blocs à compléter : les cadres en pointillés sont à remplir" style={{ width: '100%', display: 'block' }}>
             {[0, 1, 2, 3, 4].map(i => <rect key={i} x={8 + i * 134} y="118" width="100" height="64" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/>)}
             {[0, 1, 2, 3].map(i => <Fl key={i} x1={108 + i * 134} y1={150} x2={142 + i * 134} y2={150}/>)}

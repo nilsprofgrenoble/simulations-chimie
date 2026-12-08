@@ -23,6 +23,7 @@ import { EXERCICES as EX_CH } from './BanqueChimioBTS.js';
 import { EXERCICES as EX_RH } from './BanqueRheologieBTS.js';
 import { BTSB_SIT as EX_BTSB } from './exosBtsB.js';
 import { EXERCICES as EX_SIGL } from './exosSignauxLegende.js';
+import { EXERCICES as EX_ECHL } from './exosEchangeurLegende.js';
 import { EXERCICES as EX_REGL, EXERCICES_2 as EX_REGL2 } from './exosRegulationLegende.js';
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const V = (t, e) => [t, true, e];
@@ -223,7 +224,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...EX_SIGL];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...EX_SIGL, ...EX_ECHL];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`));
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
