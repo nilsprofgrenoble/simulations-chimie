@@ -50,8 +50,20 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
   // « Nouveau document » depuis Mes documents : l'outil s'ouvre et crée tout de suite un document vide du bon type
   useEffect(() => {
     if (liste === null || !etatVide) return;
-    try { if (window.sessionStorage.getItem('nouveau-doc-v1') !== outil) return; window.sessionStorage.removeItem('nouveau-doc-v1'); } catch { return; }
-    API.creer('Sans titre', etatVide, outil).then(id => { aFocaliser = id; charger(); onOuvrir(id); }).catch(() => { /* l'outil reste utilisable avec le document en cours */ });
+    let dossier = null;
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.get('nouveau') === outil) {   // ouvert dans un nouvel onglet depuis Mes documents
+        dossier = u.searchParams.get('dossier'); u.searchParams.delete('nouveau'); u.searchParams.delete('dossier'); window.history.replaceState(window.history.state, '', u.toString());
+      } else {
+        if (window.sessionStorage.getItem('nouveau-doc-v1') !== outil) return;
+        window.sessionStorage.removeItem('nouveau-doc-v1'); dossier = window.sessionStorage.getItem('nouveau-doc-dossier-v1'); window.sessionStorage.removeItem('nouveau-doc-dossier-v1');
+      }
+    } catch { return; }
+    API.creer('Sans titre', etatVide, outil).then(async id => {
+      if (dossier && /^[0-9a-f-]{36}$/i.test(dossier)) { try { await API.deplacer(id, dossier); } catch { /* reste à la racine */ } }
+      aFocaliser = id; charger(); onOuvrir(id);
+    }).catch(() => { /* l'outil reste utilisable avec le document en cours */ });
   }, [liste]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (liste === null) return null;   // script SQL pas encore exécuté ou hors ligne : l'outil reste utilisable en local
   const moi = liste.find(x => x.id === courant);

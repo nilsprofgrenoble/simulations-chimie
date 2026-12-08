@@ -13,6 +13,7 @@ import {
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
 import { trierPlage } from "./tableurOutils";
+import { insererSupprimer } from "./tableurInsertion";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
@@ -342,6 +343,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (k === 'Escape' && plus.length) { ev.preventDefault(); setPlus([]); return; }
     if (k === 'Delete' || k === 'Backspace') { ev.preventDefault(); effacerPlage(); return; }
     if (ctrl && maj_ && (k === 'v' || k === 'V')) { valeursSeules.current = true; setTimeout(() => { valeursSeules.current = false; }, 1500); return; }   // le navigateur déclenche ensuite le collage
+    if (ctrl && (k === 'e' || k === 'E')) { ev.preventDefault(); fixer('al', formatActif('al') === 'c' ? null : 'c'); return; }   // Ctrl+E ou Ctrl+Maj+E : centrer
+    if (ctrl && maj_ && (k === 'l' || k === 'L')) { ev.preventDefault(); fixer('al', 'g'); return; }
+    if (ctrl && maj_ && (k === 'r' || k === 'R')) { ev.preventDefault(); fixer('al', 'd'); return; }
+    if (ctrl && ev.altKey && (k === '=' || k === '+')) { ev.preventDefault(); insSup('l', 'avant'); return; }      // Ctrl+Alt+= : insérer des lignes
+    if (ctrl && ev.altKey && k === '-') { ev.preventDefault(); insSup('l', 'suppr'); return; }     // Ctrl+Alt+- : supprimer les lignes
+    if (ctrl && k === ' ') { ev.preventDefault(); setAncre({ c: plage.c1, l: 0 }); setSel({ c: plage.c2, l: nl - 1 }); return; }   // Ctrl+Espace : colonne entière
+    if (maj_ && !ctrl && k === ' ' && !edit) { ev.preventDefault(); setAncre({ c: 0, l: plage.l1 }); setSel({ c: nc - 1, l: plage.l2 }); return; }   // Maj+Espace : ligne entière
+    if (k === 'ContextMenu' || (maj_ && k === 'F10')) { ev.preventDefault(); const r = racine.current?.getBoundingClientRect(); setMenuCtx({ x: (r?.left || 0) + 80, y: (r?.top || 0) + 80 }); return; }
     if (ctrl && (k === 'd' || k === 'D')) { ev.preventDefault(); recopierBas(); return; }
     if (ctrl && (k === 'r' || k === 'R')) { ev.preventDefault(); recopierDroite(); return; }
     if (ctrl && (k === 'b' || k === 'B')) { ev.preventDefault(); basculer('b'); return; }
@@ -362,6 +371,9 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (edit || ev.target.tagName === 'INPUT') return;
     const t = ev.clipboardData.getData('text/plain'); if (!t) return; ev.preventDefault();
     const seulesValeurs = valeursSeules.current; valeursSeules.current = false;   // Ctrl+Maj+V : collage spécial « valeurs seules »
+    collerTexte(t, seulesValeurs);
+  };
+  const collerTexte = (t, seulesValeurs) => {
     const interne = !seulesValeurs && presse.current && presse.current.texte === t.replace(/\n$/, '') ? presse.current : null;
     const grille = decouperColle(interne ? interne.formules : t);
     const c0 = plage.c1, l0 = plage.l1;
@@ -378,6 +390,41 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       return e;
     });
     setAncre({ c: c0, l: l0 }); setSel({ c: Math.min(COLONNES_MAX - 1, c0 + Math.max(...grille.map(r => r.length)) - 1), l: Math.min(LIGNES_MAX - 1, l0 + grille.length - 1) });
+  };
+
+  // ── insérer / supprimer des lignes ou des colonnes (autant que la sélection en compte) ──
+  const insSup = (axe, ou) => {
+    const nL = plage.l2 - plage.l1 + 1, nC = plage.c2 - plage.c1 + 1, n = axe === 'l' ? nL : nC;
+    const pos = axe === 'l' ? (ou === 'apres' ? plage.l2 + 1 : plage.l1) : (ou === 'apres' ? plage.c2 + 1 : plage.c1);
+    if (ou === 'suppr') {
+      if (axe === 'l' && n >= nl) { setMsg('Impossible de supprimer toutes les lignes de la feuille.'); return; }
+      if (axe === 'c' && n >= nc) { setMsg('Impossible de supprimer toutes les colonnes de la feuille.'); return; }
+    } else {
+      const lim = axe === 'l' ? LIGNES_MAX : COLONNES_MAX, dim = axe === 'l' ? nl : nc;
+      if (dim + n > lim) { setMsg(`La feuille est limitée à ${lim} ${axe === 'l' ? 'lignes' : 'colonnes'} : supprimez-en d’abord.`); return; }
+    }
+    discret(() => setEtat(e => insererSupprimer({ ...e, nl: e.nl ?? nl, nc: e.nc ?? nc }, axe, pos, ou === 'suppr' ? -n : n)));
+    if (ou === 'apres') { if (axe === 'l') { setAncre({ c: plage.c1, l: plage.l2 + 1 }); setSel({ c: plage.c2, l: plage.l2 + n }); } else { setAncre({ c: plage.c2 + 1, l: plage.l1 }); setSel({ c: plage.c2 + n, l: plage.l2 }); } }
+    setMenuCtx(null);
+  };
+  const [menuCtx, setMenuCtx] = useState(null);
+  useEffect(() => {
+    if (!menuCtx) return undefined;
+    const fermer = ev => { if (ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev.target?.closest?.('[data-menu-contextuel]')) return; setMenuCtx(null); };
+    document.addEventListener('mousedown', fermer); document.addEventListener('keydown', fermer); window.addEventListener('scroll', fermer, true);
+    return () => { document.removeEventListener('mousedown', fermer); document.removeEventListener('keydown', fermer); window.removeEventListener('scroll', fermer, true); };
+  }, [menuCtx]);
+  const collerDepuisMenu = async seulesValeurs => {
+    setMenuCtx(null);
+    try { const t = await navigator.clipboard.readText(); if (t) collerTexte(t, seulesValeurs); }
+    catch { setMsg(`Le navigateur n’autorise pas le collage depuis ce menu : utilisez ${seulesValeurs ? 'Ctrl+Maj+V' : 'Ctrl+V'} (Cmd sur Mac).`); }
+  };
+  const copierDepuisMenu = async couperAussi => {
+    setMenuCtx(null);
+    const formules = enTexte(cells, plage), t = enValeurs(cells, res, plage);
+    const fm = []; for (let l = plage.l1; l <= plage.l2; l++) { const r = []; for (let c = plage.c1; c <= plage.c2; c++) r.push(formats[adresse(c, l)] || null); fm.push(r); }
+    try { await navigator.clipboard.writeText(t); presse.current = { texte: t, formules, c1: plage.c1, l1: plage.l1, fm }; if (couperAussi) effacerPlage(); }
+    catch { setMsg(`Le navigateur n’autorise pas la copie depuis ce menu : utilisez ${couperAussi ? 'Ctrl+X' : 'Ctrl+C'}.`); }
   };
 
   // ── mise en forme (appliquée à toute la plage sélectionnée) ──
@@ -755,6 +802,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <p><strong>Importer un fichier</strong> : menu « Fichier › Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
         <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
         <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV. Dans la feuille, les formules sont recopiées (et décalées) ; collées ailleurs (dans une simulation, un traitement de texte…), ce sont les <strong>valeurs calculées</strong>. Ctrl+Maj+V : collage spécial « valeurs seules » dans la feuille.</p>
+        <p><strong>Clic droit</strong> sur une cellule : couper, copier, coller, collage spécial, insérer ou supprimer des lignes et des colonnes (autant que la sélection en compte ; les formules suivent). Raccourcis : Ctrl+Alt+= insère des lignes, Ctrl+Alt+− les supprime, Ctrl+E centre, Ctrl+Maj+L / Ctrl+Maj+R alignent à gauche / à droite, Ctrl+Espace sélectionne la colonne, Maj+Espace la ligne.</p>
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
         <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
@@ -835,10 +883,28 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           <button onClick={() => appliquerImport(impo.choix === 'toutes' ? impo.feuilles : [impo.feuilles[Number(impo.choix)]], impo.format, impo.avertissements, impo.mode)} style={stylePetitBouton(true, '#15803d')}>Importer</button>
           <button onClick={() => setImpo(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
       </div>}
+      {menuCtx && (() => {
+        const nL = plage.l2 - plage.l1 + 1, nC = plage.c2 - plage.c1 + 1, sL = nL > 1 ? `${nL} lignes` : '1 ligne', sC = nC > 1 ? `${nC} colonnes` : '1 colonne';
+        const lignesTxt = nL > 1 ? `${plage.l1 + 1} à ${plage.l2 + 1}` : `${plage.l1 + 1}`, colsTxt = nC > 1 ? `${nomColonne(plage.c1)} à ${nomColonne(plage.c2)}` : nomColonne(plage.c1);
+        const it = (t, f, raccourci) => <button type="button" role="menuitem" className="tb-ctx-item" onClick={f}><span>{t}</span>{raccourci && <span className="tb-ctx-raccourci">{raccourci}</span>}</button>;
+        const x = Math.min(menuCtx.x, window.innerWidth - 290), y = Math.min(menuCtx.y, window.innerHeight - 470);
+        return <div role="menu" aria-label="Actions sur la sélection" data-menu-contextuel="1" className="tb-ctx" style={{ left: Math.max(4, x), top: Math.max(4, y) }}>
+          {it('Couper', () => copierDepuisMenu(true), 'Ctrl+X')}{it('Copier', () => copierDepuisMenu(false), 'Ctrl+C')}
+          {it('Coller', () => collerDepuisMenu(false), 'Ctrl+V')}{it('Collage spécial : valeurs seules', () => collerDepuisMenu(true), 'Ctrl+Maj+V')}
+          <div className="tb-ctx-sep"/>
+          {it(`Insérer ${sL} au-dessus`, () => insSup('l', 'avant'), 'Ctrl+Alt+=')}{it(`Insérer ${sL} en dessous`, () => insSup('l', 'apres'))}
+          {it(`Supprimer la ligne ${lignesTxt}`.replace('la ligne', nL > 1 ? 'les lignes' : 'la ligne'), () => insSup('l', 'suppr'), 'Ctrl+Alt+−')}
+          <div className="tb-ctx-sep"/>
+          {it(`Insérer ${sC} à gauche`, () => insSup('c', 'avant'))}{it(`Insérer ${sC} à droite`, () => insSup('c', 'apres'))}
+          {it(`Supprimer la colonne ${colsTxt}`.replace('la colonne', nC > 1 ? 'les colonnes' : 'la colonne'), () => insSup('c', 'suppr'))}
+          <div className="tb-ctx-sep"/>
+          {it('Effacer le contenu', () => { setMenuCtx(null); effacerPlage(); }, 'Suppr')}
+        </div>;
+      })()}
       <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
-        onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
+        onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } } setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
         <div className={'tb-objets' + (enChoix ? ' tb-objets-transparents' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
           {graphiques.map((g, k) => <ObjetGraphique key={g.id} g={g} calc={calcs[g.id]} z={zoom.z} gid={100 + k} choisi={selG === g.id} edite={edG === g.id} bornes={edG === g.id && !!bornesG}
             onChoisir={() => { setSelG(g.id); if (edG && edG !== g.id) { setEdG(g.id); setChoixG(null); setBornesG(null); } }} onGeo={geo => majG(g.id, geo)}
