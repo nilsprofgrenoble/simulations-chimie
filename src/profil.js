@@ -7,11 +7,11 @@
 //   • Étape 2 : niveau 2 atteint (3 étoiles) → compétences, objectifs, détail des résultats.
 //   • Badges et régularité : seulement après SEUIL_BADGES_MIN minutes de travail : ils s'ajoutent
 //     quand l'élève maîtrise déjà le site, pour ne pas l'encombrer au début.
-//  Hypothèses : « parcours guidé terminé » = au moins SEUIL_GUIDE_S secondes de temps actif en mode guidé sur une simulation (c'est un
-//  indicateur, pas une preuve) ; le temps passé sert ici à DÉBLOQUER l'affichage, jamais à attribuer des étoiles.
+//  Hypothèses : « parcours guidé terminé » = bilan atteint pour tous les parcours de la simulation (devoirs.js, parcoursFini) ; c'est un
+//  indicateur, pas une preuve ; il sert ici à DÉBLOQUER l'affichage, jamais à attribuer des étoiles.
 //  Pour revenir à l'ancien affichage : mettre PROFIL_PAR_ETAPES à false.
 // ═══════════════════════════════════════════════════════════════════════════
-import { SEUIL_GUIDE_S, estCleSim, detailSim, defisDeSim, estFait } from './devoirs';
+import { estCleSim, detailSim, defisDeSim, estFait, parcoursFini } from './devoirs';
 import { estDefi } from './suivi';
 
 export const PROFIL_PAR_ETAPES = true;
@@ -19,11 +19,11 @@ export const SEUIL_BADGES_MIN = 45;
 export const NIVEAU_COMPETENCES = 2;
 export const TAILLE_LOT = 3;           // nombre d'exercices proposés d'un coup dans « Ma classe »
 
-// Simulations dont le parcours guidé a été suivi assez longtemps : [id, …]
+// Simulations dont le parcours guidé est terminé (bilan atteint, pour tous leurs parcours) : [id, …]
 export function parcoursGuidesFaits(lignes) {
-  const s = new Map();
-  for (const l of lignes || []) { const m = /^sim:([0-9]{1,3}):guide$/.exec(l.cle || ''); if (m) s.set(m[1], (s.get(m[1]) || 0) + (l.duree_s || 0)); }
-  return [...s].filter(([, t]) => t >= SEUIL_GUIDE_S).map(([id]) => id);
+  const ids = new Set();
+  for (const l of lignes || []) { const m = /^(?:sim:)?([0-9]{1,3})(?::fin\d+sur\d+|:defi\.parcours)$/.exec(l.cle || ''); if (m) ids.add(m[1]); }
+  return [...ids].filter(id => parcoursFini(lignes, id));
 }
 
 export const tempsTotalMin = lignes => (lignes || []).reduce((t, l) => t + (l.duree_s || 0), 0) / 60;
@@ -40,14 +40,14 @@ export const badgesVisibles = (A, lignes) => tempsTotalMin(lignes) >= SEUIL_BADG
 
 // Les étapes d'un devoir pour un élève, dans l'ordre : pour chaque simulation, son parcours guidé, puis son défi, puis les défis
 // du devoir qui s'y rattachent ; ensuite les autres exercices, dans l'ordre choisi par le professeur.
-// étape : { type: 'guide' | 'defi' | 'exo', cle, sim?, fait, guideS?, defis? }
+// étape : { type: 'guide' | 'defi' | 'exo', cle, sim?, fait, guideS?, parcoursFaits?, parcoursTotal?, defis? }
 export function etapesDevoir(devoir, lignes, defisDe = defisDeSim) {
   const depuis = devoir.cree_le, cles = devoir.cles || [];
   const sims = cles.filter(estCleSim), autres = cles.filter(c => !estCleSim(c));
   const etapes = [], placees = new Set();
   for (const cle of sims) {
     const id = cle.slice(4), d = detailSim(lignes, cle, depuis, defisDe);
-    etapes.push({ type: 'guide', cle, sim: id, fait: d.guideOk, guideS: d.guideS });
+    etapes.push({ type: 'guide', cle, sim: id, fait: d.guideOk, guideS: d.guideS, parcoursFaits: d.parcoursFaits, parcoursTotal: d.parcoursTotal });
     if (d.defis.length) etapes.push({ type: 'defi', cle, sim: id, fait: d.defiOk, defis: d.defis });
     for (const k of autres) if (d.defis.includes(k) && !placees.has(k)) { placees.add(k); etapes.push({ type: 'defi', cle: k, sim: id, fait: estFait(lignes, k, depuis, defisDe), unique: true }); }
   }
