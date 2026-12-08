@@ -207,3 +207,9 @@
 .gr-controle-rendu { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; background: #fffbeb; border: 1.5px solid #f5a31a; color: #3a2500; font: 14px/1.45 Inter, system-ui, sans-serif; }
 .gr-controle-rendu ul { margin: 6px 0 0 20px; padding: 0; }
 .gr-controle-rendu li { margin: 3px 0; }
+
+/* Bandeau : le grapheur rejoint le tableur */
+.gr-bandeau-tableur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; margin-bottom: 10px; border: 1.5px solid #86efac; background: #f0fdf4; border-radius: 10px; font-size: 14px; color: #14532d; line-height: 1.45; }
+.gr-bandeau-tableur span:first-child { flex: 1 1 280px; }
+.gr-bandeau-tableur button { border: none; background: #15803d; color: #fff; font: inherit; font-weight: 700; border-radius: 8px; padding: 7px 12px; cursor: pointer; min-height: 38px; }
+.gr-bandeau-tableur button:disabled { opacity: .6; cursor: default; }

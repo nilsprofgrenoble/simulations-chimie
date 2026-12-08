@@ -277,7 +277,7 @@ export function SimulationMesDocuments() {
     <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }} data-mes-documents="1">
       <div className="md-nouveau" role="group" aria-label="Créer un nouveau document" data-nouveau-document>
         <b>Nouveau :</b>
-        {[['tableur', 'Tableur'], ['texte', 'Texte'], ['grapheur', 'Grapheur']].map(([o, n]) => (
+        {[['tableur', 'Tableur (mesures et graphiques)'], ['texte', 'Texte']].map(([o, n]) => (
           <button key={o} type="button" className="md-nouveau-bt" data-nouveau-type={o} onClick={() => nouveauDocument(o)} title="S’ouvre dans un nouvel onglet"><IconeFichier type={o} t={26}/>{n}</button>))}
       </div>
       {eleve && <>
