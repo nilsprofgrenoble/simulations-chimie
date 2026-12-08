@@ -9,12 +9,15 @@
 //   • les angles sont en radians (SIN, COS, TAN…) ; LOG est le logarithme décimal, LN le logarithme népérien ;
 //   • ECARTYPE est l'écart-type EXPÉRIMENTAL (diviseur n−1), ECARTYPEP celui d'une population entière (diviseur n) ;
 //   • PENTE, ORDONNEE, COEFDETERM : régression linéaire par moindres carrés ordinaires (y en fonction de x), SANS pondération ;
+//   • SAVGOL(y ; x ; x0) (lissage de Savitzky-Golay) : parabole des moindres carrés ordinaires, SANS pondération, ajustée sur les points
+//     donnés (au moins 3), évaluée en x0 ; le pas en x peut être irrégulier ; une parabole exacte est reproduite telle quelle ;
 //   • plusieurs onglets : =Feuille2!B3, =SOMME('Mes données'!A1:A9) (voir « Onglets » plus bas) ;
 //   • texte entre guillemets ("oui"), comparaisons (= <> < > <= >=), concaténation (&) ; SI, ET, OU, NON, SIERREUR, NB.SI, SOMME.SI. Un résultat vrai/faux s'affiche VRAI / FAUX ;
 //     comparer : deux nombres → comparaison numérique ; sinon comparaison de textes sans tenir compte des majuscules ni des accents ; SI sans 3e argument donne une cellule vide si la condition est fausse ;
 //   • les noms anglais d'Excel (SUM, AVERAGE, STDEV, SLOPE…) sont acceptés ; les accents et la casse sont sans importance.
 // ====================================================
 import { lireNombre } from './grapheurModele.js';
+import { inverser } from './grapheurCalculs.js';
 
 export const LIGNES_MAX = 200, COLONNES_MAX = 26;
 
@@ -115,6 +118,20 @@ function regression(a, ctx) {
   if (sxx === 0) err('#DIV/0!', 'Toutes les valeurs de x sont identiques.');
   return { pente: sxy / sxx, origine: my - (sxy / sxx) * mx, r2: syy === 0 ? 1 : (sxy * sxy) / (sxx * syy) };
 }
+// Lissage de Savitzky-Golay en un point : parabole y = p0 + p1·u + p2·u² avec u = (x − x0)/e (moindres carrés), valeur en x0 = p0
+// (e = plus grand écart |x − x0| : rend le calcul stable quelle que soit l'unité de x, sans changer le résultat)
+function savgol(a, ctx) {
+  if (a.length !== 3 || !a[0].plage || !a[1].plage) err('#VALEUR!', 'SAVGOL(plage des y ; plage des x ; x du point) est attendu.');
+  const x0 = num(a[2]), [X, Y] = paires(a.slice(0, 2), ctx);
+  if (X.length < 3) err('#DIV/0!', 'Il faut au moins trois points pour ajuster une parabole.');
+  const e = Math.max(...X.map(x => Math.abs(x - x0)));
+  if (!(e > 0)) err('#DIV/0!', 'Toutes les valeurs de x sont identiques.');
+  const N = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0];
+  X.forEach((x, i) => { const u = (x - x0) / e, b = [1, u, u * u]; for (let r = 0; r < 3; r++) { B[r] += b[r] * Y[i]; for (let c = 0; c < 3; c++) N[r][c] += b[r] * b[c]; } });
+  const inv = inverser(N);
+  if (!inv) err('#DIV/0!', 'Les x de la fenêtre ne permettent pas d’ajuster une parabole (au moins trois valeurs de x différentes sont nécessaires).');
+  return fin(inv[0][0] * B[0] + inv[0][1] * B[1] + inv[0][2] * B[2]);
+}
 const arrondir = (x, n) => { const f = 10 ** n; return Math.sign(x) * Math.round(Math.abs(x) * f * (1 + Number.EPSILON)) / f; };
 // Valeurs vrai/faux : une comparaison donne true/false ; dans une cellule elles s'affichent VRAI / FAUX (texte).
 const vrai = v => {
@@ -149,6 +166,7 @@ const FONCTIONS = {
   ECARTYPE: (a, c) => Math.sqrt(variance(nombresDe(a, c), 1)), ECARTYPEP: (a, c) => Math.sqrt(variance(nombresDe(a, c), 0)),
   VARIANCE: (a, c) => variance(nombresDe(a, c), 1), VARIANCEP: (a, c) => variance(nombresDe(a, c), 0),
   SOMMEPROD: (a, c) => { if (a.length !== 2 || !a[0].plage || !a[1].plage) err('#VALEUR!', 'Deux plages de même taille sont attendues.'); const p = c.cellules(a[0].plage), q = c.cellules(a[1].plage); if (p.length !== q.length) err('#VALEUR!', 'Les deux plages n’ont pas la même taille.'); let s = 0; for (let i = 0; i < p.length; i++) if (typeof p[i] === 'number' && typeof q[i] === 'number') s += p[i] * q[i]; return s; },
+  SAVGOL: savgol,
   PENTE: (a, c) => regression(a, c).pente, ORDONNEE: (a, c) => regression(a, c).origine, COEFDETERM: (a, c) => regression(a, c).r2,
   RACINE: a => { const x = num(a[0]); if (x < 0) err('#NUM!'); return Math.sqrt(x); },
   ABS: a => Math.abs(num(a[0])), LN: a => { const x = num(a[0]); if (x <= 0) err('#NUM!'); return Math.log(x); },
@@ -414,6 +432,7 @@ export const AIDE_FONCTIONS = {
   SOMMEPROD: ['Statistiques', 'SOMMEPROD(plage1 ; plage2)', 'Somme des produits terme à terme de deux plages de même taille.'],
   PENTE: ['Régression', 'PENTE(y ; x)', 'Pente de la droite des moindres carrés y = a·x + b.'], ORDONNEE: ['Régression', 'ORDONNEE(y ; x)', 'Ordonnée à l’origine b de cette droite.'],
   COEFDETERM: ['Régression', 'COEFDETERM(y ; x)', 'Coefficient de détermination R² de la régression linéaire.'],
+  SAVGOL: ['Régression', 'SAVGOL(y ; x ; x du point)', 'Lissage de Savitzky-Golay : parabole des moindres carrés ajustée sur les points donnés (au moins 3), lue au point choisi. Créée par « Grandeur calculée ».'],
   SI: ['Logique', 'SI(condition ; si vrai ; si faux)', 'Donne une valeur ou une autre selon la condition (ex. =SI(B2>=10;"reçu";"à revoir")).'],
   ET: ['Logique', 'ET(cond1 ; cond2 ; …)', 'VRAI si toutes les conditions sont vraies.'], OU: ['Logique', 'OU(cond1 ; cond2 ; …)', 'VRAI si au moins une condition est vraie.'],
   NON: ['Logique', 'NON(condition)', 'Inverse une condition.'],

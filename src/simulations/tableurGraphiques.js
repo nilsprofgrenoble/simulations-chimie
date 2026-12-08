@@ -5,9 +5,12 @@
 //      type: 'nuage' | 'segments' | 'lissee' | 'histogramme', pts (points visibles sur une courbe),
 //      ent: true,                       la 1re ligne de chaque plage contient le nom de la grandeur (et son unité entre parenthèses)
 //      px: 'A1:A12',                    plage de l'axe horizontal
-//      s: [{ p: 'C1:C12', axe: 'g' | 'd', ms: [{ modele, bmin, bmax }] }],   séries (colonnes voisines ou non), chacune avec ses modèles
+//      s: [{ p: 'C1:C12', axe: 'g' | 'd', ms: [{ modele, bmin, bmax }], pu, px }],   séries (colonnes voisines ou non), chacune avec ses modèles ;
+//                                       px (facultatif) : abscisse PROPRE à cette série (ex. deux cinétiques mesurées à des instants différents),
+//                                       sinon la série suit l'abscisse commune g.px
 //      titre, tx, ty (titres ; vides = automatiques), logx, logy, inter: ['0:0', '0:1'] (modèles croisés), res (résultats sous le graphique) }
-//  Les séries sont associées à l'axe x ligne par ligne, dans l'ordre des plages (comme dans Google Sheets).
+//  Les séries sont associées à leur abscisse ligne par ligne, dans l'ordre des plages (comme dans Google Sheets) : la k-ième valeur de la série
+//  va avec la k-ième valeur de son abscisse (commune, ou propre à la série).
 // ════════════════════════════════════════════════════════════════════════════
 import { analyserAdresse, adresse, nomColonne } from './tableurCalculs.js';
 import { restreindre, ajuster, intersectionDroites } from './grapheurCalculs.js';
@@ -80,15 +83,16 @@ export function calculerGraphique(g, res) {
   const cx = g.px ? lireColonne(g.px, res, g.ent) : null;
   const series = (g.s || []).map((sr, k) => {
     const cy = lireColonne(sr.p, res, g.ent), cu = sr.pu ? lireColonne(sr.pu, res, g.ent) : null;   // pu : plage des incertitudes (barres d'incertitude, comme dans le grapheur)
+    const propre = sr.px ? lireColonne(sr.px, res, g.ent) : null, cxs = propre || cx;   // abscisse propre à la série, sinon l'abscisse commune
     const x = [], y = [], u = [], lig = [];
-    if (cx && cy) for (let i = 0; i < Math.min(cx.v.length, cy.v.length); i++) if (Number.isFinite(cx.v[i]) && Number.isFinite(cy.v[i])) { x.push(cx.v[i]); y.push(cy.v[i]); u.push(cu && Number.isFinite(cu.v[i]) ? Math.abs(cu.v[i]) : 0); lig.push(cy.lignes[i]); }
+    if (cxs && cy) for (let i = 0; i < Math.min(cxs.v.length, cy.v.length); i++) if (Number.isFinite(cxs.v[i]) && Number.isFinite(cy.v[i])) { x.push(cxs.v[i]); y.push(cy.v[i]); u.push(cu && Number.isFinite(cu.v[i]) ? Math.abs(cu.v[i]) : 0); lig.push(cy.lignes[i]); }
     const s = { x, y, u, lig };
     const modeles = (sr.ms || []).map((t, j) => {
       const pl = restreindre(s, lireNombre(t.bmin), lireNombre(t.bmax));
       const m = t.modele && pl.sous.x.length ? ajuster(t.modele, pl.sous.x, pl.sous.y) : null;
       return { cle: `${k}:${j}`, k, j, id: t.modele, pl, m };
     });
-    return { k, cy, s, axe: sr.axe === 'd' ? 'd' : 'g', couleur: COULEURS_SERIES[k % COULEURS_SERIES.length], modeles, ok: !!cy };
+    return { k, cy, cx: cxs, propre: !!propre, s, axe: sr.axe === 'd' ? 'd' : 'g', couleur: COULEURS_SERIES[k % COULEURS_SERIES.length], modeles, ok: !!cy };
   });
   const tous = series.flatMap(sr => sr.modeles);
   tous.forEach((t, i) => { t.couleur = COULEURS_MODELES_G[i % COULEURS_MODELES_G.length]; });
@@ -108,15 +112,19 @@ export function calculerGraphique(g, res) {
 export function versGrapheur(g, calc) {
   const { cx, series } = calc, ok = series.filter(sr => sr.cy);
   const pris = new Set(), nomSur = (n, i) => { let a = String(n || '').normalize('NFC').replace(/[^A-Za-zÀ-ÿΑ-Ωα-ω0-9_]/g, '_').replace(/^_+|_+$/g, ''); if (!a || !/^[A-Za-zÀ-ÿΑ-Ωα-ω_]/.test(a)) a = 'c' + (i + 1); let b = a, j = 2; while (pris.has(b)) b = a + j++; pris.add(b); return b; };
-  const colonnes = [{ nom: nomSur(cx.nom, 0), unite: cx.unite }, ...ok.map((sr, i) => ({ nom: nomSur(sr.cy.nom, i + 1), unite: sr.cy.unite }))];
-  const n = Math.max(cx.v.length, ...ok.map(sr => sr.cy.v.length));
+  // colonnes du grapheur : l'abscisse commune, chaque série, puis les abscisses propres à certaines séries (une seule fois chacune)
+  const cols = [{ k: cx, plage: g.px }, ...ok.map(sr => ({ k: sr.cy }))], ixDe = new Map([[g.px, 0]]);
+  ok.forEach(sr => { const p = g.s[sr.k].px; if (sr.propre && !ixDe.has(p)) { ixDe.set(p, cols.length); cols.push({ k: sr.cx, plage: p }); } });
+  const colonnes = cols.map((c, i) => ({ nom: nomSur(c.k.nom, i), unite: c.k.unite }));
+  const n = Math.max(...cols.map(c => c.k.v.length));
   const t = v => (Number.isFinite(v) ? String(v).replace('.', ',') : '');
   const lignes = [];
-  for (let i = 0; i < n; i++) { const r = [t(cx.v[i]), ...ok.map(sr => t(sr.cy.v[i]))]; if (r.some(x => x !== '')) lignes.push(r); }
+  for (let i = 0; i < n; i++) { const r = cols.map(c => t(c.k.v[i])); if (r.some(x => x !== '')) lignes.push(r); }
+  const ixSerie = sr => (sr.propre ? ixDe.get(g.s[sr.k].px) : 0);
   const msDe = sr => (g.s[sr.k].ms || []).map(m => ({ modele: m.modele, bmin: m.bmin || '', bmax: m.bmax || '' }));
   const premier = ok[0] ? msDe(ok[0]) : [];
   const mode = g.type || 'nuage';
-  return { colonnes, lignes, ix: 0, iy: 1, iu: -1, logx: !!g.logx, logy: !!g.logy, yEch: '', modeP: mode, ptsP: g.pts !== false,
+  return { colonnes, lignes, ix: ok[0] ? ixSerie(ok[0]) : 0, iy: 1, iu: -1, logx: !!g.logx, logy: !!g.logy, yEch: '', modeP: mode, ptsP: g.pts !== false,
     modele: premier[0] ? premier[0].modele : 'aucun', bmin: premier[0] ? premier[0].bmin : '', bmax: premier[0] ? premier[0].bmax : '', sup: premier.slice(1),
-    courbes: ok.slice(1).map((sr, i) => { const ms = msDe(sr); return { iy: i + 2, place: sr.axe === 'd' ? 'd' : 'g', mode, pts: g.pts !== false, ...(ms.length ? { mo: true, ms } : {}) }; }) };
+    courbes: ok.slice(1).map((sr, i) => { const ms = msDe(sr), ix = ixSerie(sr); return { iy: i + 2, place: sr.axe === 'd' ? 'd' : 'g', mode, pts: g.pts !== false, ...(ix !== (ok[0] ? ixSerie(ok[0]) : 0) ? { ix } : {}), ...(ms.length ? { mo: true, ms } : {}) }; }) };
 }

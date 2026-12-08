@@ -85,4 +85,11 @@ verif('aide : toutes les fonctions sont décrites', NOMS_FONCTIONS.every(f => AI
   const t = enValeurs(cl, rs, pl);
   verif('copie vers l’extérieur : valeurs et non formules', t === 'Vet\tx\n0,1\t33,33333333\n0,35\t' + rs.B3.e, t);
   verif('copie interne : formules gardées', enTexte(cl, pl).includes('=A2*1000/3')); }
+// SAVGOL : parabole des moindres carrés lue au point ; stable même pour de très petits x (secondes de l'ordre de la microseconde)
+{ const c = { A1: '0', A2: '1e-6', A3: '2,5e-6', A4: '3e-6', A5: '4,2e-6' }; ['A1', 'A2', 'A3', 'A4', 'A5'].forEach((a, i) => { const x = Number(c[a].replace(',', '.')); c['B' + (i + 1)] = String(2e12 * x * x - 3e6 * x + 1); });
+  c.C1 = '=SAVGOL(B1:B5;A1:A5;A3)'; c.C2 = '=SAVGOL(B1:B2;A1:A2;A1)'; c.C3 = '=SAVGOL(B1:B5;A1:A5)'; c.C4 = '=SAVGOL(B1:B5;A1:A5;A1)';
+  const r = calculer(c), att = 2e12 * 2.5e-6 ** 2 - 3e6 * 2.5e-6 + 1;
+  verif('SAVGOL : parabole exacte retrouvée (x très petits)', Math.abs(r.C1.v - att) < 1e-9, r.C1.v + ' ≠ ' + att);
+  verif('SAVGOL au bord : fenêtre lue en son premier point', Math.abs(r.C4.v - 1) < 1e-9, String(r.C4.v));
+  verif('SAVGOL : moins de 3 points → #DIV/0!, mauvais arguments → #VALEUR!', r.C2.e === '#DIV/0!' && r.C3.e === '#VALEUR!', JSON.stringify([r.C2, r.C3])); }
 console.log(`tableurCalculs : ${n - ko} vérifications réussies sur ${n}`); process.exit(ko ? 1 : 0);

@@ -22,7 +22,7 @@ export const LARGEUR_MIN_G = 240, HAUTEUR_MIN_G = 180;
 // Courbes au format du Graphique du grapheur
 function courbesDe(g, calc) {
   return calc.series.filter(sr => sr.cy && sr.s.x.length).map((sr, i) => ({
-    key: `s${sr.k}`, s: sr.s, c: { nom: sr.cy.nom, unite: sr.cy.unite }, cx: { nom: calc.cx.nom, unite: calc.cx.unite },
+    key: `s${sr.k}`, s: sr.s, c: { nom: sr.cy.nom, unite: sr.cy.unite }, cx: { nom: sr.cx.nom, unite: sr.cx.unite },   // chaque courbe a son abscisse (commune, ou propre à la série)
     couleur: sr.couleur, forme: sr.k % 4, mode: g.type || 'nuage', pts: g.pts !== false, axe: sr.axe, principale: i === 0,
     mods: sr.axe === 'd' ? sr.modeles.filter(t => t.m).map(t => ({ m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active })) : [],
   }));
@@ -61,7 +61,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
   const legende = courbes.length > 1;
   const kT = g.tg ? courbes.findIndex(c => c.key === g.tg.c) : -1, cT = kT >= 0 ? courbes[kT] : null;
   const rtg0 = cT && !g.logx && !g.logy ? construireTangentes(cT.s.x, cT.s.y, g.tg) : null, rtg = rtg0 ? { ...rtg0, k: kT } : null, ecB = ecartPenteB(rtg);
-  const nomX = calc.cx ? calc.cx.nom : 'x', uniteX = calc.cx && calc.cx.unite ? ' ' + calc.cx.unite : '';
+  const cxT = cT ? cT.cx : calc.cx, nomX = cxT ? cxT.nom : 'x', uniteX = cxT && cxT.unite ? ' ' + cxT.unite : '';
   const nomSerieT = cT ? cT.c.nom : '';
   const lignesTg = g.logx || g.logy ? (tg ? [{ couleur: '#b45309', texte: 'Méthode des tangentes : décochez l’échelle logarithmique.' }] : [])
     : !rtg ? (tg ? [{ couleur: '#7c3aed', texte: 'Méthode des tangentes : touchez un point de la courbe, d’un côté du saut.' }] : [])
@@ -167,11 +167,12 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
         {[['configurer', '1 · Données'], ['personnaliser', '2 · Titres et axes'], ['modeliser', `3 · Modèle${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
           <button key={k} type="button" role="tab" aria-selected={onglet === k} className={onglet === k ? 'tb-ge-on' : ''} onClick={() => setOnglet(k)}>{t}</button>)}
       </div>
-      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : choix === 'u' ? 'la colonne des incertitudes' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
+      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : String(choix).startsWith('x:') ? 'la colonne d’abscisse de cette courbe' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : choix === 'u' ? 'la colonne des incertitudes' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
         <button type="button" onClick={() => setChoix(null)}>Annuler</button></p>}
 
       {onglet === 'configurer' && <div className="tb-ge-corps">
-        {!calc.vide && calc.cx && <p className="tb-ge-resume" data-resume="1">Ce graphique montre <b>{calc.series.filter(c => c.cy).map(c => nomAxe(c.cy)).join(' et ') || '…'}</b> en fonction de <b>{nomAxe(calc.cx)}</b>.</p>}
+        {!calc.vide && calc.cx && <p className="tb-ge-resume" data-resume="1">Ce graphique montre <b>{calc.series.filter(c => c.cy && !c.propre).map(c => nomAxe(c.cy)).join(' et ') || '…'}</b> en fonction de <b>{nomAxe(calc.cx)}</b>
+          {calc.series.filter(c => c.cy && c.propre).map(c => <span key={c.k}>, et <b>{nomAxe(c.cy)}</b> en fonction de <b>{nomAxe(c.cx)}</b></span>)}.</p>}
         {calc.vide && <p className="gr-avert">Commencez par choisir vos données : cliquez sur « Choisir dans le tableau », puis sélectionnez une colonne.</p>}
         <div className="tb-ge-champ" data-relier="1"><span><b>Relier les points ?</b> <span className="gr-note">· aspect du tracé</span></span>
           <span className="tb-ge-seg" role="group" aria-label="Type de graphique">
@@ -187,6 +188,10 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
             <ChampPlage valeur={sr.p} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)}/>
             <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">échelle de gauche</option><option value="d">échelle de droite</option></select>
             <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série"><Pic n="x"/></button>
+            {k > 0 && (sr.px || choix === `x:${k}` ? <div className="tb-ge-incert" data-abscisse-serie={k}><span className="gr-note">Abscisse propre à cette courbe : chaque valeur de la courbe va avec celle de la même ligne dans cette colonne</span>
+              <ChampPlage valeur={sr.px || ''} label={`Abscisse de la série ${k + 1}`} actif={choix === `x:${k}`} onChange={v => majSerie(k, { px: v || undefined })} onChoisir={() => setChoix(choix === `x:${k}` ? null : `x:${k}`)}/>
+              {sr.px && <button type="button" className="tb-ge-lien" onClick={() => majSerie(k, { px: undefined, ms: (sr.ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) })}>Revenir à l’abscisse commune</button>}</div>
+              : <button type="button" className="tb-ge-lien" data-abscisse-propre={k} onClick={() => setChoix(`x:${k}`)} title="Pour une courbe mesurée à d’autres instants ou d’autres volumes que la première">Cette courbe a sa propre abscisse…</button>)}
             {k === 0 && <div className="tb-ge-incert"><span className="gr-note">Barres d’incertitude (facultatif) : colonne des incertitudes sur cette grandeur</span>
               <ChampPlage valeur={sr.pu || ''} label="Plage des incertitudes" actif={choix === 'u'} onChange={v => majSerie(k, { pu: v || undefined })} onChoisir={() => setChoix(choix === 'u' ? null : 'u')}/></div>}
           </div>; })}
@@ -218,7 +223,7 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
               <select className="gr-select" value={m.modele} onChange={e => majModele(k, j, { modele: e.target.value })} aria-label={`Modèle ${j + 1} de ${sr.cy.nom}`}>{MODELES_GRAPHIQUE.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
               <button type="button" className="tb-ge-x" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle"><Pic n="x"/></button>
             </div>
-            <div className="tb-ge-plage">points de {calc.cx.nom} =
+            <div className="tb-ge-plage">points de {sr.cx.nom} =
               <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
               <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/>
               <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Cliquer deux fois sur le graphique : début puis fin de la plage"><Pic n="pin"/> Sur le graphique</button>
@@ -226,9 +231,9 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
             {bornesCible === cible && <p className="tb-tracer-guide"><Pic n="arrow"/> Cliquez sur le graphique au <b>début</b> puis à la <b>fin</b> de la zone de points à modéliser.</p>}
             <p className="gr-note">{t.pl.active ? `${t.pl.sous.x.length} point${t.pl.sous.x.length > 1 ? 's' : ''} sur ${sr.s.x.length} utilisés.` : `Tous les points (${sr.s.x.length}) sont utilisés. Laissez vide pour tout prendre.`}</p>
             {t.m ? <>
-              <PanneauResultat id={t.id} modele={t.m} cx={calc.cx} cy={sr.cy} titre={`Résultat — modèle ${j + 1}`} couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
+              <PanneauResultat id={t.id} modele={t.m} cx={sr.cx} cy={sr.cy} titre={`Résultat — modèle ${j + 1}`} couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
               <details className="tb-ge-details"><summary>Écarts au modèle et hypothèses du calcul</summary>
-                <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={calc.cx} cy={sr.cy} logx={!!g.logx}/>
+                <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>
                 <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
               </details>
             </> : <p className="gr-avert">Pas assez de points dans cette plage pour ce modèle.</p>}
