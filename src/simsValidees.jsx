@@ -1,25 +1,25 @@
 import { useState, useEffect } from 'react';
 import { useSession, estEleve, toutLire } from './serveur';
-import { SEUIL_GUIDE_S } from './devoirs';
+import { parcoursFini } from './devoirs';
 
 // ════════════════════════════════════════════════════════════════════════════
 //  SIMULATIONS DÉJÀ TRAVAILLÉES par l'élève connecté (marque verte dans les menus).
-//  Une simulation compte comme travaillée si l'élève y a passé au moins SEUIL_GUIDE_S secondes en parcours guidé
+//  Une simulation compte comme travaillée si l'élève est arrivé au bilan de tous ses parcours guidés
 //  (la règle des devoirs) OU s'il a réussi un de ses défis. Lu sur le serveur : la marque appartient au compte, pas à l'appareil.
 // ════════════════════════════════════════════════════════════════════════════
 const VIDE = new Set();
 let memoire = { uid: null, ensemble: VIDE };
 
 export function simsValidees(lignes) {
-  const guide = new Map(), ok = new Set();
+  const ok = new Set(), vus = new Set();
   (lignes || []).forEach(l => {
     const cle = String(l.cle || '');
-    let m = /^sim:([0-9]{1,3}):guide$/.exec(cle);
-    if (m) { guide.set(m[1], (guide.get(m[1]) || 0) + (l.duree_s || 0)); return; }
+    let m = /^sim:([0-9]{1,3}):fin[0-9]+sur[0-9]+$/.exec(cle) || /^([0-9]{1,3}):defi\.parcours$/.exec(cle);
+    if (m) { vus.add(m[1]); }
     m = /^([0-9]{1,3}):defi\./.exec(cle);
     if (m && l.reussi) ok.add(m[1]);
   });
-  guide.forEach((s, id) => { if (s >= SEUIL_GUIDE_S) ok.add(id); });
+  vus.forEach(id => { if (parcoursFini(lignes, id)) ok.add(id); });
   return ok;
 }
 

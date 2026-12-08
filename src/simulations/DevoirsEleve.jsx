@@ -3,7 +3,7 @@ import { useRetourOnglet } from "../retourOnglet";
 import { useState, useEffect, useMemo } from "react";
 import { rest } from "../serveur";
 import { catalogueDevoirs } from "./catalogue";
-import { trierPourEleve, infoEcheance, finEcheance, estCleSim, detailSim, SEUIL_GUIDE_S } from "../devoirs";
+import { trierPourEleve, infoEcheance, finEcheance, estCleSim, detailSim } from "../devoirs";
 import { etapesDevoir, fenetreEtapes } from "../profil";
 import { ACCENT } from "../theme";
 import { Pic } from "../Pictos";
@@ -22,10 +22,12 @@ const TONS = {
   aucune: { fond: '#f1f5f9', bord: '#cbd5e1', texte: '#475569' },
 };
 
-// « Parcours guidé : 3 / 5 min · défi à réussir » : où en est l'élève sur une simulation du devoir
+// « Parcours guidé : 1 parcours sur 2 · défi à réussir » : où en est l'élève sur une simulation du devoir
+// Où en est l'élève dans le parcours guidé (jusqu'au bilan, pour chaque parcours de la simulation)
+const libelleParcours = (faits, total) => (faits > 0 && total > 1 ? `${faits} parcours sur ${total}` : 'à terminer (jusqu’au bilan)');
 function etatSim(lignes, cle, depuis) {
-  const x = detailSim(lignes || [], cle, depuis), min = Math.floor(Math.min(x.guideS, SEUIL_GUIDE_S) / 60);
-  return `Parcours guidé : ${x.guideOk ? 'fait' : `${min} / ${SEUIL_GUIDE_S / 60} min`}${x.defis.length ? ` · défi : ${x.defiOk ? 'réussi' : 'à réussir'}` : ''}`;
+  const x = detailSim(lignes || [], cle, depuis);
+  return `Parcours guidé : ${x.guideOk ? 'fait' : libelleParcours(x.parcoursFaits, x.parcoursTotal)}${x.defis.length ? ` · défi : ${x.defiOk ? 'réussi' : 'à réussir'}` : ''}`;
 }
 
 function CarteDevoir({ d, a, par, naviguer, maintenant, lignes }) {
@@ -72,7 +74,7 @@ function CarteDevoirPasAPas({ d, a, par, naviguer, maintenant, lignes }) {
   };
   const frac = etapes.length ? faites.length / etapes.length : 0;
   const libelle = e => (e.type === 'guide' ? <><b>Parcours guidé</b> · {nomSim(e)}<span data-etat-sim style={{ display: 'block', fontSize: 12.5, color: '#64748b' }}>
-        {Math.floor(Math.min(e.guideS, SEUIL_GUIDE_S) / 60)} / {SEUIL_GUIDE_S / 60} min de parcours : suis les étapes de la simulation</span></>
+        {e.parcoursFaits > 0 && e.parcoursTotal > 1 ? `${e.parcoursFaits} parcours terminé${e.parcoursFaits > 1 ? 's' : ''} sur ${e.parcoursTotal}` : 'Suis les étapes'} : va jusqu’au bilan de chaque parcours</span></>
     : e.type === 'defi' ? <><b>Défi</b> · {e.unique ? titreDe(e.cle) || e.cle : nomSim(e)}<span style={{ display: 'block', fontSize: 12.5, color: '#64748b' }}>Ouvre l’onglet « Défi » de la simulation et réussis-en un.</span></>
       : <>{par.get(e.cle) ? <><b style={{ color: '#64748b' }}>{par.get(e.cle).comp} ·</b> {par.get(e.cle).titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}</>);
   return (

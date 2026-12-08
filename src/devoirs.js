@@ -43,20 +43,21 @@ const SIMS_PARCOURS_AU_TEMPS = new Set(['109']);
 const reFin = /^sim:(\d+):fin(\d+)sur(\d+)$/;
 export function finsParcours(lignes, id, depuis = 0) {
   const faits = new Set(); let total = 0;
+  const apres = l => !depuis || t(l.maj || l.debut) >= t(depuis);   // sans date de départ : toute ligne compte (lignes lues sans dates)
   for (const l of lignes) {
     const m = reFin.exec(l.cle || '');
     if (!m || m[1] !== String(id)) continue;
     total = Math.max(total, +m[3]);
-    if (l.reussi && t(l.maj || l.debut) >= t(depuis)) faits.add(+m[2]);
+    if (l.reussi && apres(l)) faits.add(+m[2]);
   }
-  if (lignes.some(l => l.cle === `${id}:defi.parcours` && l.reussi && t(l.maj || l.debut) >= t(depuis))) { faits.add(1); total = Math.max(total, 1); }
+  if (lignes.some(l => l.cle === `${id}:defi.parcours` && l.reussi && apres(l))) { faits.add(1); total = Math.max(total, 1); }
   let fini = total > 0;
   for (let k = 1; k <= total; k++) if (!faits.has(k)) fini = false;
   return { faits, total, fini };
 }
 export const parcoursFini = (lignes, id, depuis = 0) => finsParcours(lignes, id, depuis).fini;
 
-// Où en est l'élève sur une simulation d'un devoir : { guideS, guideOk, defis, defiOk, fait }
+// Où en est l'élève sur une simulation d'un devoir : { guideS, guideOk, parcoursFaits, parcoursTotal, defis, defiOk, fait }
 export function detailSim(lignes, cle, depuis, defisDe = defisDeSim) {
   const id = cle.slice(4), guide = lignes.filter(l => l.cle === `sim:${id}:guide`);
   const guideS = guide.reduce((s, l) => s + (l.duree_s || 0), 0);
@@ -66,7 +67,8 @@ export function detailSim(lignes, cle, depuis, defisDe = defisDeSim) {
     ? guideS >= SEUIL_GUIDE_S && guide.some(l => t(l.maj || l.debut) >= t(depuis))
     : parcoursFini(lignes, id, depuis);
   const defis = defisDe(id), defiOk = defis.length === 0 || defis.some(k => reussiApres(lignes, k, depuis));
-  return { guideS, guideOk, defis, defiOk, fait: guideOk && defiOk };
+  const fp = finsParcours(lignes, id, depuis);
+  return { guideS, guideOk, parcoursFaits: fp.faits.size, parcoursTotal: fp.total, defis, defiOk, fait: guideOk && defiOk };
 }
 
 // L'exercice (ou la simulation) « cle » est-il fait, pour un devoir créé à « depuis », d'après les séances « lignes » ?
