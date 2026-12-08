@@ -41,11 +41,12 @@ export function SeancesDirectEleve({ lignes, naviguer }) {
     return st ? { ...c, st, fait: conseilFait(c, lignes, cle => dansSousTheme(cle, st)) } : null;
   }).filter(Boolean);
   const reussis = new Set((lignes || []).filter(l => l.reussi).map(l => l.cle));
-  const total = d.bilans.reduce((n, b) => n + b.etoiles, 0);
+  const total = d.bilans.reduce((n, b) => n + b.etoiles, 0), aRetravailler = conseils.filter(c => !c.fait).length;
   return (
-    <section data-seances-direct style={{ textAlign: 'left', border: '1.5px solid #e2e8f0', borderRadius: 14, padding: '12px 14px', margin: '12px 0', background: '#fff' }}>
-      <h3 style={{ margin: '0 0 6px', fontSize: 17 }}><Pic n="target"/> Mes séances en direct</h3>
-      {d.bilans.length > 0 && <div style={{ color: '#475569', fontSize: 14, marginBottom: 6 }}>{total} étoile{total > 1 ? 's' : ''} gagnée{total > 1 ? 's' : ''} en classe.</div>}
+    <details data-seances-direct style={{ textAlign: 'left', border: '1.5px solid #e2e8f0', borderRadius: 14, padding: '10px 14px', margin: '12px 0', background: '#fff' }}>
+      <summary style={{ cursor: 'pointer', fontSize: 15.5, fontWeight: 700, color: '#334155' }}><Pic n="target"/> Mes séances en direct
+        <span style={{ fontWeight: 500, color: '#64748b', fontSize: 14 }}>{d.bilans.length > 0 ? ` · ${total} étoile${total > 1 ? 's' : ''} gagnée${total > 1 ? 's' : ''} en classe` : ''}{aRetravailler > 0 ? ` · ${aRetravailler} point${aRetravailler > 1 ? 's' : ''} à retravailler` : ''}</span></summary>
+      <div style={{ marginTop: 8 }}>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {d.bilans.slice(0, 3).map(b => (
           <li key={b.seance_id} style={{ fontSize: 14.5 }}>
@@ -64,5 +65,6 @@ export function SeancesDirectEleve({ lignes, naviguer }) {
               </li>))}
           </ul>
         </div>)}
-    </section>);
+      </div>
+    </details>);
 }

@@ -90,20 +90,32 @@ export function BandeauCours({ meta, statut }) {
     } catch { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }
   };
   const mode = MODES[c.mode];
+  // Bandeau repliable (une seule ligne : titre, état, date, « Rendre ») pour laisser la place au document ; ouvert / fermé mémorisé par TP
+  const cleRepli = `tp-bandeau-ouvert-${c.devoir}`;
+  const [ouvert, setOuvertB] = useState(() => { try { return window.localStorage.getItem(cleRepli) === '1'; } catch { return false; } });
+  const basculer = () => setOuvertB(o => { try { if (o) window.localStorage.removeItem(cleRepli); else window.localStorage.setItem(cleRepli, '1'); } catch { /* sans mémorisation */ } return !o; });
+  const aDetails = !!(c.consigne || eleve || (c.mode === 'copie' && c.groupe && c.groupe.length) || mode);
   return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="TP">
     <div className="gr-devoir-ligne"><b><Pic n="pencil"/> {/^TP\b/i.test(c.titre) ? '' : 'TP : '}{c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
-      {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}</div>
-    {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
-    {eleve && <NavigationTP meta={meta}/>}
-    {c.mode === 'copie' && c.groupe && c.groupe.length > 0 && <div className="gr-note" data-groupe-eleve="1"><Pic n="users"/> Vous travaillez en groupe avec : <b>{c.groupe.join(', ')}</b>. La copie, le rendu et le retour sont communs.</div>}
-    {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le TP.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
+      {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}
+      <span className="gr-devoir-actions">
+        {eleve && !rendu && !(controle && controle !== 'cours') && <button disabled={occupe || statut !== 'ok' || controle === 'cours'} onClick={preparerRendu} data-rendre-tp style={stylePetitBouton(true, '#15803d')} title="Quand tu as terminé, rends ton TP à ton professeur.">{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre mon TP</>}</button>}
+        {aDetails && <button type="button" className="gr-devoir-repli" onClick={basculer} aria-expanded={ouvert} data-bandeau-repli>{ouvert ? 'Masquer la consigne ▴' : 'Consigne et détails ▾'}</button>}
+      </span></div>
+    {ouvert && <>
+      {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
+      {eleve && <NavigationTP meta={meta}/>}
+      {c.mode === 'copie' && c.groupe && c.groupe.length > 0 && <div className="gr-note" data-groupe-eleve="1"><Pic n="users"/> Vous travaillez en groupe avec : <b>{c.groupe.join(', ')}</b>. La copie, le rendu et le retour sont communs.</div>}
+      {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le TP.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
+      {eleve && !rendu && !controle && <span className="gr-note" data-rendre-aide>Quand tu as terminé, rends ton TP à ton professeur (bouton vert ci-dessus).</span>}
+    </>}
     {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
       <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
       {c.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{c.retour}</div>}
       {st === 'renvoye' && <div><b>Le TP vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
     </div>}
     {c.remarques && c.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b><Pic n="chat"/> Remarques de votre professeur sur votre copie ({c.remarques.length})</b><ListeRemarques remarques={c.remarques}/></div>}
-    {eleve && <div className="gr-ligne-btn">
+    {eleve && (rendu || (controle && controle !== 'cours')) && <div className="gr-ligne-btn">
       {rendu
         ? <>
           <span className="gr-note"><Pic n="ok"/> TP rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
@@ -119,8 +131,7 @@ export function BandeauCours({ meta, statut }) {
               <button type="button" onClick={() => setControle(null)} style={stylePetitBouton(controle.avert.length > 0, '#0b4f94')} data-rendre-annule>{controle.avert.length ? 'Je corrige d’abord' : 'Pas encore'}</button>
             </div>
           </div>
-          : <button disabled={occupe || statut !== 'ok' || controle === 'cours'} onClick={preparerRendu} data-rendre-tp style={{ ...stylePetitBouton(true, '#15803d'), fontSize: 15, padding: '10px 20px', minHeight: 44, boxShadow: '0 2px 6px rgba(21,128,61,.35)' }}>{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre mon TP</>}</button>}
-      {!rendu && !controle && <span className="gr-note" data-rendre-aide>Quand tu as terminé, rends ton TP à ton professeur.</span>}
+          : null}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;

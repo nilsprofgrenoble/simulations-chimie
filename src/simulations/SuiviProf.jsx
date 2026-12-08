@@ -523,7 +523,7 @@ export function SimulationSuiviProf({ naviguer }) {
     <div className="sp">
       <style>{css}</style>
       <div className="sp-tete-page" aria-label="Classe">
-        <select className="sp-select" aria-label="Classe" value={classeId} disabled={onglet === 'devoirs' && !!ficheTP} title={onglet === 'devoirs' && ficheTP ? 'Pour changer de classe, fermez d’abord le devoir (bouton « Retour »).' : undefined} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
+        <select className="sp-select" aria-label="Classe" value={classeId} disabled={onglet === 'devoirs' && !!(ficheTP && ficheTP.id)} title={onglet === 'devoirs' && ficheTP && ficheTP.id ? 'Pour changer de classe, fermez d’abord le devoir (bouton « Retour »).' : undefined} onChange={e => { setClasseId(e.target.value); setOuvert(null); setMsg(''); }}>
           {!classes.length && <option value="">{classesLues ? 'Aucune classe' : 'Chargement…'}</option>}
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>

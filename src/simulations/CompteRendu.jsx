@@ -3,7 +3,7 @@ import { CtxCompteRendu as Ctx, useCompteRendu } from "./compteRenduContexte";
 import { createPortal } from "react-dom";
 import { API, COURS, useEspacePartage, TAILLE_MAX } from "../grapheurClasse";
 import { estEleve, useSession } from "../serveur";
-import { aller } from "../ouvertureFenetre";
+import { aller, ouvrirOnglet } from "../ouvertureFenetre";
 import { figSure, urlSvg } from "./texteDoc";
 import * as CR from "../compteRendu";
 import { Pic } from "../Pictos";
@@ -276,7 +276,7 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
     setDest(r.ids[0]); setNouvelle('');
   };
   const nbPerimees = Object.keys(perimees).length;
-  const entete = <button className="cr-ecrire" onClick={() => aller('texte', id)} title="Ouvrir ce compte rendu dans l’outil Texte (mise en page, rédaction longue)" data-cr-ouvrir><Pic n="pencil"/>Rédiger</button>;
+  const entete = <button className="cr-ecrire" onClick={() => ouvrirOnglet('texte', id)} title="Ouvrir ce compte rendu dans un nouvel onglet, dans l’outil Texte (mise en page, rédaction longue)" data-cr-ouvrir><Pic n="pencil"/>Rédiger</button>;
 
   return <Cadre large={large} fermer={fermer} entete={entete}>
     <div className="cr-doc" data-cr-doc={id}>
