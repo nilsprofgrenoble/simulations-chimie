@@ -26,41 +26,53 @@ Un chapitre n'est « revu » qu'au statut 4.
 | Évaporation et cristallisation | 28 | 1 | VAL87 (dépression 0,80 bar sur Büchner : au programme ?) | reste conforme : solubilité, refroidissement, rendement, bilan d'évaporateur |
 | Mesure et incertitudes | 29 | 3 | ANA43 et ANA44 retirés du chapitre TSTL le 08/12 (restent en Terminale générale) ; autres exercices (ANA67, ANA68, ANA79, ANA910, ANA124, ANA249, VAL108, VAL110) : relation déjà fournie dans l'énoncé, conservés | principe : en STL la relation est fournie dans un document, comme aux annales 2022 et 2024 |
 
+## Retraits déjà publiés (réversibles ; codes affichés conservés)
+- Lot 1 (09/12) : 169 S'APP masqués (`masquees`) : calculs déguisés ayant un jumeau Réaliser, doublons, mal rangés (dont SAPP289-290, SAPP262, SAPP291, SAPP548, SAPP805-806).
+- Lot 2 : 27 exercices hors programme (`src/exosRetires.js`) : Malus (REA297), modulation d'amplitude et RLC accordé (ANA1490, ANA1491, ANA1493, VAL860, REA286, REA287, SAPP779-782), disque optique 1,22λ/ON (REA302, REA303, VAL877), poussée d'Archimède (ANA1327, ANA1328, VAL775, REA205), Henry (REA50, REA51), méso (ANA490), tan i (ANA1474, REA278).
+- Lot 3 : looping entier (SAPP590-593, ANA1259, ANA1260, VAL741, REA173), Archimède (SAPP651-652), doublons (ANA1267, ANA1268, ANA914, REA299).
+- Sous-thèmes supprimés car vidés : « Équation de dissolution et expression de Ks » (**trou à combler** par un ANA/VAL), « Porteuse et modulation d'amplitude », « Circuit accordé », « Looping ».
+
+## À trancher par Nils (programme : mention partielle)
+énergie interne et Q = mcΔT (SAPP546-547, SAPP558-559, REA152-153) ; pH d'un acide faible par ½(pKa − log C) (SAPP297-298, ANA304, ANA306, VAL164, VAL165, VAL270, REA63-64) ; énergie du photon E = hν (SAPP672-673, REA217, ANA1375, VAL800) ; gravitation universelle et g = GM/R² (SAPP610-613, ANA1279-1282, VAL751, REA183-184) ; piles en série (REA215) ; cinétique quantitative en SPCL (SAPP125, SAPP127) ; ANA315, ANA318, VAL810 (équations du 2d et 3e degré) ; REA241 et SAPP129 (scores inventés) ; pente de σ par mL versé (SAPP573, SAPP594-597, VAL744, REA164, REA175-176) ; propagation d'incertitude de l'indice avec tan i déjà retirée.
+
+## Reste à faire sur tous les chapitres (statut 1 → 2)
+Exercices « à ajuster » (classe B des audits) : formules à fournir dans l'énoncé (annales : formulaire), calculs à alléger, vocabulaire. Rapports détaillés : `/tmp/w/audit_*.md` (session du 08/12).
+
 ## SPCL · Ondes
-| Chapitre | Exos | Statut |
-|---|---|---|
-| Ondes | 12 | 0 |
-| Phénomènes oscillants | 31 | 0 |
-| Ondes stationnaires et modes propres | 29 | 0 |
-| Rayonnement et photométrie | 43 | 0 |
-| Réfraction, réflexion totale, indice | 35 | 0 |
-| Transmettre l'information | 45 | 0 |
-| Miroirs et télescope | 31 | 0 |
-| Stocker, lire et afficher l'information | 57 | 0 |
-| L'œil, la loupe, le microscope, la lunette | 33 | 0 |
+| Chapitre | Exos (avant retraits) | Statut | Remarques |
+|---|---|---|---|
+| Ondes | 12 | 1 | audité |
+| Phénomènes oscillants | 31 | 1 | titres de SAPP727/SAPP728 inversés (SAPP retirés ou à corriger) ; énergie du ressort à vérifier |
+| Ondes stationnaires et modes propres | 29 | 1 | le plus fidèle au programme ; SAPP retirés |
+| Rayonnement et photométrie | 43 | 1 | Malus retiré ; sous-thème « sources d'éclairage » à garder (efficacité lumineuse, Wien au programme) |
+| Réfraction, réflexion totale, indice | 35 | 1 | tan i retiré |
+| Transmettre l'information | 45 | 1 | RLC accordé et modulation retirés ; débit max d'une fibre conservé |
+| Miroirs et télescope | 31 | 1 | formule 1,22λ/ON à fournir ou retirer (REA294) |
+| Stocker, lire et afficher l'information | 57 | 1 | disque optique retiré |
+| L'œil, la loupe, le microscope, la lunette | 33 | 1 | VAL207, REA27 (œil myope), VAL643 (AFM) à vérifier |
 
 ## SPCL · Chimie et développement durable
-| Chapitre | Exos | Statut |
-|---|---|---|
-| Acides et bases | 41 | 0 |
-| Conductivité et titrages conductimétriques | 47 | 0 |
-| Oxydo-réduction : potentiel et titrages | 70 | 0 |
-| Spectroscopies | 22 | 0 |
-| Solubilité | 32 | 0 |
-| Électrolyse et électrosynthèse | 21 | 0 |
-| Synthèse organique | 62 | 0 |
+| Chapitre | Exos (avant retraits) | Statut | Remarques |
+|---|---|---|---|
+| Acides et bases | 41 | 1 | pH d'acide faible : à trancher ; doublons ANA314/ANA914 traités |
+| Conductivité et titrages conductimétriques | 47 | 1 | pentes de σ par mL : à passer en comparaison qualitative |
+| Oxydo-réduction : potentiel et titrages | 70 | 1 | ajouter 1 ou 2 exercices sur les hypothèses de Nernst (activités, 0,06 V à 25 °C) |
+| Spectroscopies | 22 | 1 | énergie du photon à trancher |
+| Solubilité | 32 | 1 | **sous-thème Ks vide** : créer ANA/VAL équation de dissolution et Ks |
+| Électrolyse et électrosynthèse | 21 | 1 | manque un schéma d'électrolyseur et « prévoir les réactions aux électrodes » |
+| Synthèse organique | 62 | 1 | REA241, SAPP129, ANA315, ANA318, VAL810 à revoir |
 
-## PCM (référentiel d'annales PCM à constituer)
-| Chapitre | Exos | Statut |
-|---|---|---|
-| Structure spatiale | 36 | 0 |
-| Réactions acido-basiques | 59 | 0 |
-| Oxydo-réduction et piles | 20 | 0 |
-| Énergie chimique | 24 | 0 |
-| Cinétique | 22 | 0 |
-| Radioactivité | 12 | 0 |
-| Mouvements et interactions | 81 | 0 |
-| Énergie électrique | 34 | 0 |
-| Énergie et ondes | 34 | 0 |
-| Chaînes énergétiques | 43 | 0 |
-| Énergie mécanique | 70 | 0 |
+## PCM (référentiel d'annales PCM à constituer : sans lui, jugement fondé sur le seul programme)
+| Chapitre | Exos (avant retraits) | Statut | Remarques |
+|---|---|---|---|
+| Structure spatiale | 36 | 1 | ANA490 retiré ; SAPP262, SAPP291 retirés |
+| Réactions acido-basiques | 59 | 1 | Henry retiré ; extraction K et D à revoir (VAL265-266) |
+| Oxydo-réduction et piles | 20 | 1 | piles en série à trancher |
+| Énergie chimique | 24 | 1 | pouvoir calorifique conservé (VAL942 à vérifier) |
+| Cinétique | 22 | 1 | |
+| Radioactivité | 12 | 1 | loi de décroissance conservée |
+| Mouvements et interactions | 81 | 1 | Archimède retiré ; gravitation à trancher |
+| Énergie électrique | 34 | 1 | proche du programme |
+| Énergie et ondes | 34 | 1 | éclairement à distance : fournir S = 4πd² et l'hypothèse source isotrope |
+| Chaînes énergétiques | 43 | 1 | énergie interne : à trancher |
+| Énergie mécanique | 70 | 1 | looping retiré ; doublons retirés |
