@@ -34,7 +34,7 @@ export default {
       refs: ['37:prevoir:ctl-prev-necessite-incubateur', '37:prevoir:ctl-prev-necessite-reacteur'] },
     { id: 'champ', nom: 'Sources et ordres de grandeur du champ magnétique', capacite: 'Citer les sources de champ magnétique et quelques ordres de grandeur de sa valeur.',
       refs: ['37:prevoir:ctl-prev-sources-champ', '77:plausible:champ-terre-mT', '77:compat:champ-terre-boussole', '77:plausible:ctl-bobine-champ-ok', '77:compat:deux-mesures-champ'] },
-    { id: 'boussole', nom: 'Boussole, aimant et champ terrestre', capacite: 'Utiliser les sources et les ordres de grandeur du champ magnétique pour prévoir la déviation d’une boussole près d’un aimant (modèle fourni).',
+    { id: 'boussole', nom: 'Boussole, aimant et champ terrestre', capacite: 'Citer les sources et quelques ordres de grandeur du champ magnétique ; déterminer la direction, le sens et la valeur d’un champ (boussole, teslamètre).',
       refs: ['34:boussoleOdg', '34:boussole45', '37:probleme:boussole-aimant', '37:relation:champ-aimant-distance', '37:hypothese:dipole', '77:plausible:deviation-45'] },
     { id: 'pas-principe', nom: 'Moteur pas à pas : principe et angle d’un pas', capacite: 'Expliquer qualitativement le principe de fonctionnement d’un moteur pas à pas : angle d’un pas, pas perdus.',
       refs: ['37:prevoir:ctl-prev-pas-principe', '77:plausible:ctl-angle-pas-inverse', '34:moteurPas.0', '34:moteurSimple', '77:compat:rotation-16-pas', '37:prevoir:charge-pas-perdus'] },

@@ -1,16 +1,16 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
-import { SchemaBoussole, SchemaDipole, SchemaTangentes, SchemaPythagore, SchemaEchelle, SchemaTrompe } from "./BoussoleSchemas";
+import { SchemaBoussole, SchemaDipole, SchemaSens, SchemaEchelle, SchemaTrompe } from "./BoussoleSchemas";
 import { Pic } from "../Pictos";
 
 const SIM_ID = 46;
-declarerDefis(SIM_ID, [['principal', 'Mesurer un champ avec la boussole']]);
+declarerDefis(SIM_ID, [['principal', 'Trouver le pôle N d’un aimant caché avec la boussole']]);
 
 // ====================================================
-//  SIM 46 — BOUSSOLE ET CHAMP MAGNÉTIQUE : direction, sens, intensité ; addition des champs ; ordres de grandeur
+//  SIM 46 — BOUSSOLE ET CHAMP MAGNÉTIQUE : sources, direction, sens, intensité ; ordres de grandeur ; lien avec le moteur pas à pas
 // ====================================================
 
 const B_T = 50e-6;                       // champ terrestre : 50 µT (valeur du cours), dirigé vers le nord
@@ -111,10 +111,10 @@ function Echelle({ nB }) {
 }
 
 export function SimulationBoussole({ naviguer }) {
-  const [mode, setMode] = useState(() => modeOuverture('boussole-guide-v1'));
+  const [mode, setMode] = useState(() => modeOuverture('boussole-guide-v2'));
   useSignalerMode(mode);
   const [suiviDefi, noterDefi] = useCompteurDefi();
-  const [guide, setGuide] = useEtatPersistant('boussole-guide-v1', { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [guide, setGuide] = useEtatPersistant('boussole-guide-v2', { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [defi, setDefi] = useState(null);
   const [hypoOuv, setHypoOuv] = useState(false);
   const [pos, setPos] = useState({ x: 0.25, y: 0 });
@@ -159,9 +159,8 @@ export function SimulationBoussole({ naviguer }) {
   const r = Math.hypot(pos.x, pos.y);
   const psi = N.current.psi, dev = ecart(psi, 0);
   const calme = Math.abs(ecart(psi, ch.ang)) < 2 && Math.abs(N.current.om) < 0.05;
-  const surAxe = Math.abs(pos.y) < 0.01 && aimant && Math.abs(ecart(thetaM, 90)) < 1;
   const rEq = (2 * K / B_T) ** (1 / 3);
-  const tracesLignes = useMemo(() => lignes === 'aucune' ? [] : lignesDeChamp(aimant, thetaM, lignes === 'total'), [lignes, aimant, thetaM]);
+  const tracesLignes = useMemo(() => (lignes === 'aucune' || enDefi) ? [] : lignesDeChamp(aimant, thetaM, lignes === 'total'), [lignes, aimant, thetaM, enDefi]);
 
   // ════════════════ PARCOURS GUIDÉ ════════════════
   const etape = guide.etape;
@@ -172,6 +171,10 @@ export function SimulationBoussole({ naviguer }) {
       texte: <>Un aimant, un courant électrique ou la Terre créent un <strong>champ magnétique</strong>, que l’on représente par un vecteur. Une <strong>boussole</strong> (petit aimant mobile) s’oriente le long de ce champ. Ici, la boussole est la petite rose à droite de l’aimant ; vous pouvez la faire glisser. Les lignes grises sont les lignes de champ : près de l’aimant, ce sont celles de l’aimant ; loin de lui, elles se redressent vers le nord.</>,
       tache: { type: 'qcm', q: 'Un champ magnétique est caractérisé par…', options: ['sa direction, son sens et son intensité (en tesla)', 'seulement son intensité', 'sa couleur et sa température'], bonne: 0,
         expl: 'Le champ magnétique est une grandeur vectorielle : direction, sens et intensité (norme), exprimée en tesla (T).', indice: "Un champ magnétique est une grandeur vectorielle : que faut-il pour définir un vecteur ?" } },
+    { id: 'sources', titre: 'Qui crée un champ magnétique ?', focus: [],
+      texte: <>Avant de manipuler : d’où vient un champ magnétique ? Pensez à ce qu’on a déjà vu : un aimant, la Terre… et ce qui fait fonctionner un haut-parleur ou un moteur.</>,
+      tache: { type: 'qcm', q: 'Quelles sont des sources de champ magnétique ?', options: ['un aimant, un courant électrique (fil, bobine) et la Terre', 'seulement les aimants', 'tout objet en fer, même non aimanté'], bonne: 0,
+        expl: 'Un champ magnétique est créé par un aimant, par un courant électrique (fil, bobine : électroaimant, moteur, haut-parleur) ou par un corps naturellement aimanté comme la Terre. Un objet en fer non aimanté ne crée pas de champ.', indice: "Le cuivre d’un fil ne crée aucun champ tant qu’aucun courant ne le traverse : qu’est-ce qui change quand le courant passe ?" } },
     { id: 'terre', titre: 'Le champ de la Terre', focus: ['scene', 'reglages'],
       texte: <>La Terre crée elle aussi un champ magnétique : c’est pourquoi une boussole indique le nord. <strong>Retirez l’aimant</strong> et regardez l’aiguille.</>,
       tache: { type: 'action', ok: !aimant && calme && Math.abs(dev) < 3, label: 'Retirer l’aimant', faire: () => setAimant(false), consigne: 'Cliquez sur « Retirer l’aimant »' } },
@@ -188,7 +191,8 @@ export function SimulationBoussole({ naviguer }) {
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Un aimant, un courant ou la Terre créent un <strong>champ magnétique</strong>, représenté par un <strong>vecteur</strong> : direction, sens, intensité (norme) en tesla (T).</li>
           <li>Une <strong>boussole</strong> s’aligne sur le champ <strong>total</strong> : son pôle nord indique le <strong>sens</strong> du champ.</li>
-          <li>Champ terrestre : B<sub>Terre</sub> de l’ordre de 50 µT, dirigé vers le nord (1 µT = 10⁻⁶ T) ; la boussole des tangentes n’utilise que sa composante horizontale.</li>
+          <li>Champ terrestre : de l’ordre de 50 µT, dirigé vers le nord (1 µT = 10⁻⁶ T).</li>
+          <li>En TP : la boussole donne la <strong>direction</strong> et le <strong>sens</strong> du champ ; sa <strong>valeur</strong> se mesure avec un <strong>teslamètre</strong>.</li>
         </ul>
       </>,
       texte: <>Remettez l’aimant et placez la boussole <strong>à 10 cm de son centre, sur son axe</strong> (à droite). L’aimant est horizontal : son pôle N pointe vers l’est.</>,
@@ -199,139 +203,109 @@ export function SimulationBoussole({ naviguer }) {
       tache: { type: 'qcm', q: 'À 10 cm de l’aimant, l’aiguille…', options: ['s’oriente presque selon le champ de l’aimant, bien plus intense que celui de la Terre', 'pointe toujours le nord comme avant', 'tourne sans s’arrêter'], bonne: 0,
         expl: 'Le champ total est la somme vectorielle des deux champs. Celui de l’aimant (≈ 540 µT) est ici dix fois plus grand que celui de la Terre (50 µT) : l’aiguille se place presque dans sa direction, perpendiculaire au nord.', indice: "Comparez l’intensité du champ de l’aimant à 10 cm avec celle du champ terrestre : lequel domine ?" } },
     { id: 'valeurA', titre: 'Le champ de l’aimant', focus: ['mesures'],
-      texte: <>Lisez dans « Mesures » l’intensité du champ créé <strong>par l’aimant seul</strong> à cette distance.</>,
+      texte: <>Lisez dans « Mesures » l’intensité du champ créé <strong>par l’aimant seul</strong> à cette distance (en TP, c’est ce que donnerait un teslamètre).</>,
       tache: { type: 'num', q: 'Champ de l’aimant à 10 cm sur son axe', unite: 'µT', vrai: B10 * 1e6, tol: 0.03, affiche: v => nbf(v, 0), cs: 3,
-        bloque: aimant && Math.abs(r - 0.10) < 0.005 && Math.abs(pos.y) < 0.01 ? null : 'Placez la boussole à 10 cm de l’aimant, sur son axe (étape 4).',
-        calcul: () => ['Hypothèse : aimant droit idéal modélisé par un dipôle, dont le champ sur l’axe décroît en 1/r³ ; la Terre n’est pas comptée (champ de l’aimant seul).',
-          `Donnée du modèle : B = ${nbf(B_REF * 1e3, 0)} mT à r = ${nbf(R_REF * 100, 0)} cm. Donc B(r) = ${nbf(B_REF * 1e3, 0)} mT × (frac(${nbf(R_REF * 100, 0)}|r))³ avec r en cm.`,
-          `À r = 10 cm : B = ${nbf(B_REF * 1e3, 0)} × (frac(${nbf(R_REF * 100, 0)}|10))³ = ${nbf(B_REF * 1e3, 0)} × ${nbf((R_REF / 0.1) ** 3, 3)} = ${nbf(B10 * 1e3, 2)} mT.`,
-          `Conversion : 1 mT = 1 000 µT, donc B = ${nbf(B10 * 1e3, 2)} × 1 000 = ${nbf(B10 * 1e6, 0)} µT.`],
+        bloque: aimant && Math.abs(r - 0.10) < 0.005 && Math.abs(pos.y) < 0.01 ? null : 'Placez la boussole à 10 cm de l’aimant, sur son axe (étape précédente).',
+        aide: 'C’est une lecture, sans calcul : recopiez « Champ de l’aimant » dans « Mesures », en µT (1 mT = 1 000 µT).',
         pieges: [[B10 * 1e3, 'Attention à l’unité : 540 µT = 0,54 mT.'],
-          [B_REF * 1e6 * (R_REF / 0.1) ** 2, 'Vous avez utilisé une décroissance en 1/r². Pour un aimant (dipôle), le champ décroît en 1/r³.'],
           [B10 * 1e6 + B_T * 1e6, 'Vous avez ajouté le champ de la Terre : on demande le champ créé par l’aimant seul.']],
         expl: 'À 10 cm, B ≈ 540 µT soit environ 0,5 mT : dix fois le champ de la Terre.', indice: "Lisez la valeur affichée dans « Mesures » pour cette distance et convertissez-la en µT." } },
     { id: 'distance', titre: 'L’éloigner', focus: ['scene', 'mesures'],
-      texte: <>Doublez la distance (20 cm) et comparez l’intensité du champ de l’aimant. Dans ce modèle (un aimant droit idéal), le champ décroît très vite avec la distance.</>,
-      tache: { type: 'qcm', q: 'En doublant la distance à l’aimant, son champ est divisé par…', options: ['2', '4', '8'], bonne: 2,
-        expl: 'Le champ d’un aimant (dipôle) décroît comme 1/r³ : distance × 2, champ ÷ 8 (540 µT → 68 µT).', indice: "Le champ décroît comme une puissance de 1/d. Testez dans la simulation : mesurez à d, puis à 2d." } },
-    { id: 'tangente', titre: 'La boussole des tangentes', focus: ['scene', 'mesures', 'addition'],
-      retenirTitre: 'À RETENIR : CHAMP D’UN AIMANT',
+      texte: <>Éloignez la boussole de l’aimant (par exemple à 20 cm, sur l’axe) et regardez comment change « Champ de l’aimant » dans « Mesures ».</>,
+      tache: { type: 'qcm', q: 'Quand on éloigne la boussole de l’aimant, le champ de l’aimant…', options: ['diminue très vite', 'reste le même', 'augmente'], bonne: 0,
+        expl: 'Le champ d’un aimant diminue très vite avec la distance (environ 540 µT à 10 cm, 70 µT à 20 cm). Loin de l’aimant, c’est le champ de la Terre qui domine de nouveau.', indice: "Testez dans la simulation : comparez la valeur lue à 10 cm et à 20 cm." } },
+    { id: 'sens', titre: 'Retourner l’aimant', focus: ['scene', 'reglages', 'mesures'],
+      retenirTitre: 'À RETENIR : LE CHAMP D’UN AIMANT',
       retenir: <>
         <SchemaDipole/>
-        <Formule><mi>B</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>=</mo><msub><mi>B</mi><mtext>réf</mtext></msub><mo>×</mo><msup><mrow><mo>(</mo><mfrac><msub><mi>r</mi><mtext>réf</mtext></msub><mi>r</mi></mfrac><mo>)</mo></mrow><mn>3</mn></msup></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Sur son axe, le champ d’un aimant (modèle de dipôle) <strong>décroît en 1/r³</strong> : distance × 2, champ ÷ 8 ; distance × 3, champ ÷ 27.</li>
-          <li>Modèle de l’aimant idéal : la décroissance réelle dépend de sa forme et de la distance.</li>
+          <li>Le champ d’un aimant est <strong>très intense près de l’aimant</strong> (de l’ordre du mT) et <strong>diminue très vite</strong> quand on s’en éloigne.</li>
+          <li>Loin de l’aimant, le champ de la Terre (50 µT) redevient dominant : la boussole pointe de nouveau le nord.</li>
         </ul>
       </>,
-      texte: <>Le champ de l’aimant (est – ouest) est perpendiculaire à celui de la Terre (nord). L’aiguille dévie d’un angle α tel que tan α = {avecIndices('frac(B_aimant|B_Terre)')}. <strong>Placez la boussole sur l’axe</strong> (à droite ou à gauche) pour obtenir une déviation de <strong>45°</strong> (±3°) : que valent alors les deux champs ?</>,
-      tache: { type: 'action', ok: surAxe && calme && Math.abs(Math.abs(dev) - 45) < 3, label: 'Placer pour 45°', faire: () => aPlace(rEq, 0), consigne: 'Faites glisser la boussole sur l’axe horizontal jusqu’à obtenir 45° (déviation lue dans « Mesures »)' } },
-    { id: 'somme', titre: 'Additionner deux champs perpendiculaires', focus: ['addition', 'mesures'],
-      retenirTitre: 'À RETENIR : LA BOUSSOLE DES TANGENTES',
-      retenir: <>
-        <SchemaTangentes/>
-        <Formule><mi>tan</mi><mi>α</mi><mo>=</mo><mfrac><msub><mi>B</mi><mtext>aimant</mtext></msub><msub><mi>B</mi><mtext>Terre</mtext></msub></mfrac></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Le champ de l’aimant (est – ouest) est <strong>perpendiculaire</strong> à celui de la Terre (nord) : l’aiguille se place sur le champ total et dévie de α.</li>
-                    <li>Pour α = 45° : tan α = 1, donc B<sub>aimant</sub> = B<sub>Terre</sub>.</li>
-        </ul>
-      </>,
-      texte: <>Les deux champs ont la même intensité (50 µT) et sont perpendiculaires. Le champ total est la diagonale du carré.</>,
-      tache: { type: 'num', q: 'Intensité du champ total', unite: 'µT', vrai: B_T * 1e6 * Math.SQRT2, tol: 0.03, affiche: v => nbf(v, 1), cs: 3,
-        bloque: surAxe && Math.abs(Math.abs(dev) - 45) < 4 ? null : 'Placez d’abord la boussole pour obtenir 45° (étape précédente).',
-        calcul: () => ['Hypothèse : les deux champs sont perpendiculaires (Terre vers le nord, aimant vers l’est) et de même intensité, 50 µT chacun.',
-          'Pythagore : B = √(B_Terre² + B_aimant²).',
-          `B = √(${nbf(B_T * 1e6, 0)}² + ${nbf(B_T * 1e6, 0)}²) = √${nbf(2 * (B_T * 1e6) ** 2, 0)} = ${nbf(B_T * 1e6 * Math.SQRT2, 1)} µT.`],
-        pieges: [[100, 'On n’additionne pas les intensités : les champs sont perpendiculaires, il faut additionner les vecteurs (Pythagore).'],
-          [2 * (B_T * 1e6) ** 2, 'Vous avez oublié la racine carrée : la somme des carrés vaut B², pas B.'],
-          [B_T * 1e6, 'C’est l’intensité d’un seul champ. Le champ total est la somme vectorielle des deux.']],
-        expl: 'B = √(50² + 50²) = 50 × √2 ≈ 70,7 µT. Même résultat que pour deux bobines voisines du moteur pas à pas (×√2).', indice: "Si l’aiguille dévie de 45°, les deux composantes ont la même intensité : additionnez-les vectoriellement (Pythagore)." } },
+      texte: <>La boussole est à 10 cm de l’aimant, sur son axe. <strong>Retournez l’aimant</strong> (curseur « Direction du pôle N de l’aimant » : 270°). Que devient l’aiguille ?</>,
+      tache: { type: 'action', ok: aimant && Math.abs(ecart(thetaM, 270)) < 1 && Math.abs(pos.y) < 0.01 && Math.abs(r - 0.10) < 0.01 && calme && dev < -45, label: 'Retourner l’aimant', faire: () => { setAimant(true); setThetaM(270); setPos({ x: 0.10, y: 0 }); }, consigne: 'Mettez la direction du pôle N à 270° (l’aimant pointe vers l’ouest), boussole à 10 cm sur l’axe, et attendez que l’aiguille se stabilise' } },
+    { id: 'sens2', titre: 'Le sens a changé', focus: ['scene'],
+      texte: <>Le pôle N de l’aimant pointe maintenant vers l’ouest : l’aiguille s’est retournée avec lui. Pensez au rotor d’un moteur pas à pas, qui est un aimant.</>,
+      tache: { type: 'qcm', q: 'Dans un moteur pas à pas, le rotor (un aimant) tourne quand on alimente une autre bobine, car…', options: ['le champ créé par la bobine change de direction et le rotor s’aligne sur lui', 'les bobines tournent autour du rotor', 'le rotor est relié à une boussole'], bonne: 0,
+        expl: 'Comme l’aiguille de la boussole, le rotor s’aligne sur le champ magnétique : changer de bobine fait tourner la direction du champ, et le rotor suit d’un pas.', indice: "L’aiguille a suivi l’aimant retourné. Qui joue le rôle de l’aimant qu’on retourne dans un moteur pas à pas ?" } },
     { id: 'grandeur', titre: 'Ordres de grandeur', focus: ['echelle'],
-      retenirTitre: 'À RETENIR : ADDITION DE DEUX CHAMPS',
+      retenirTitre: 'À RETENIR : LE SENS DU CHAMP ET LE MOTEUR PAS À PAS',
       retenir: <>
-        <SchemaPythagore/>
-        <Formule><mi>B</mi><mo>=</mo><msqrt><msubsup><mi>B</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>B</mi><mn>2</mn><mn>2</mn></msubsup></msqrt></Formule>
+        <SchemaSens/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Les champs s’ajoutent <strong>comme des vecteurs</strong>, pas comme des nombres : 30 µT + 40 µT perpendiculaires donnent 50 µT, pas 70.</li>
-          <li>Deux champs perpendiculaires : théorème de Pythagore. Ne pas oublier la <strong>racine carrée</strong>.</li>
-          <li>Deux champs égaux perpendiculaires : B<sub>total</sub> = √2 × B ≈ 1,41 B.</li>
+          <li>Si l’on <strong>retourne la source</strong> du champ (ou si l’on inverse le courant dans une bobine), le <strong>sens du champ s’inverse</strong> : l’aiguille se retourne.</li>
+          <li>Moteur pas à pas : le <strong>rotor aimanté s’aligne sur le champ</strong> de la bobine alimentée ; changer de bobine déplace le champ, et le rotor suit d’un pas.</li>
         </ul>
       </>,
-      texte: <>Sur l’échelle logarithmique, la Terre est à 50 µT, un aimant droit à 20 mT, un électroaimant puissant à 1 – 10 T et le record à 100 T. Comparez un électroaimant de 10 T avec le champ de la Terre.</>,
-      tache: { type: 'num', q: 'Combien de fois 10 T est-il plus grand que le champ terrestre ?', unite: 'fois', vrai: 10 / B_T, tol: 0.03, affiche: v => nbf(v, 0), cs: 2,
-        calcul: () => ['Mettre les deux champs dans la même unité : 50 µT = 50 × 10⁻⁶ T = 5,0 × 10⁻⁵ T.',
-          'Rapport = frac(10 T|5,0 × 10⁻⁵ T)',
-          `= ${nbf(10 / B_T / 1000, 0)} × 10³ = 200 000 fois.`],
-        pieges: [[2000, 'Attention aux puissances de dix : 50 µT = 5 × 10⁻⁵ T.'], [20000, 'Attention aux puissances de dix : 50 µT = 5 × 10⁻⁵ T.'],
-          [10 / (B_T * 1e6), 'Les deux champs ne sont pas dans la même unité : 10 T est en tesla, 50 est en microtesla. Convertissez avant de diviser.'],
-          [B_T / 10, 'Division à l’envers : on cherche 10 T divisé par le champ terrestre.']],
-        expl: 'frac(10|50 × 10⁻⁶) = 200 000 : un électroaimant de 10 T est 200 000 fois plus intense que le champ terrestre.', indice: "Divisez 10 T par le champ terrestre exprimé en tesla (50 µT = 50 × 10⁻⁶ T)." } },
+      texte: <>Sur l’échelle logarithmique, la Terre est à 50 µT, un aimant droit à 20 mT, un électroaimant puissant à 1 – 10 T et le record à 100 T.</>,
+      tache: { type: 'qcm', q: 'Quel classement va du champ le plus faible au plus fort ?', options: ['Terre, aimant droit, électroaimant', 'aimant droit, Terre, électroaimant', 'électroaimant, aimant droit, Terre'], bonne: 0,
+        expl: 'Terre : 50 µT = 5 × 10⁻⁵ T ; aimant droit : 20 mT = 2 × 10⁻² T ; électroaimant : 10 T. Il suffit de comparer les puissances de 10.', indice: "Mettez les valeurs dans la même unité (le tesla) et comparez les puissances de 10 : 10⁻⁵, 10⁻², 10." } },
     { id: 'local', titre: 'Une boussole peut se tromper', focus: ['scene'],
       retenirTitre: 'À RETENIR : ORDRES DE GRANDEUR',
       retenir: <>
         <SchemaEchelle/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Les champs magnétiques s’étendent sur <strong>plus de 6 ordres de grandeur</strong> : Terre 50 µT, aimant 20 mT, électroaimant 1 à 10 T.</li>
-          <li>Avant de comparer, mettre les champs dans la <strong>même unité</strong> : {avecIndices('frac(1 T|50 µT)')} = {avecIndices('frac(1|5 × 10⁻⁵)')} = 2 × 10⁴.</li>
+          <li>Pour comparer deux champs, les mettre dans la <strong>même unité</strong> (1 mT = 1 000 µT) puis regarder leurs puissances de 10.</li>
         </ul>
       </>,
       texte: <>Près d’un aimant, la boussole ne pointe plus le nord.</>,
-      tache: { type: 'qcm', q: 'Pourquoi une boussole peut-elle se tromper près d’un haut-parleur ou d’un câble parcouru par un courant ?', options: ['un champ local plus intense que celui de la Terre s’ajoute vectoriellement à lui', 'la Terre a changé de pôle', 'la boussole est trop lourde'], bonne: 0,
-        expl: 'Tout aimant ou courant proche crée un champ qui s’ajoute à celui de la Terre ; s’il est plus fort, l’aiguille s’oriente dans la direction du champ total, pas vers le nord.', indice: "Les champs s’ajoutent comme des vecteurs : la boussole indique la direction du champ total." } },
+      tache: { type: 'qcm', q: 'Pourquoi une boussole peut-elle se tromper près d’un haut-parleur ou d’un câble parcouru par un courant ?', options: ['un champ local, plus intense que celui de la Terre, l’emporte : l’aiguille suit le champ total', 'la Terre a changé de pôle', 'la boussole est trop lourde'], bonne: 0,
+        expl: 'Tout aimant ou courant proche crée un champ local ; s’il est plus fort que celui de la Terre, l’aiguille s’oriente selon le champ total, pas vers le nord.', indice: "Comparez l’intensité du champ local à celle du champ de la Terre : lequel domine ?" } },
     { id: 'bravo', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : UNE BOUSSOLE PEUT SE TROMPER, ET LE BILAN',
       retenir: <>
         <SchemaTrompe/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>La boussole indique le champ <strong>total</strong> : près d’un aimant, d’un haut-parleur ou d’un câble parcouru par un courant, un champ local plus intense dévie l’aiguille.</li>
-          <li>Bilan : champ = vecteur (tesla) ; somme vectorielle B = √(B₁² + B₂²) pour deux champs perpendiculaires ; tan α = {avecIndices('frac(B_aimant|B_Terre)')} ; aimant en <strong>1/r³</strong>.</li>
+          <li>Bilan : sources = aimant, courant, Terre ; champ = direction, sens, intensité (tesla) ; boussole = direction et sens, teslamètre = valeur ; retourner la source inverse le sens (principe du moteur pas à pas).</li>
         </ul>
       </>,
-      texte: <>Vous savez lire un champ magnétique, additionner deux champs et situer son intensité. Essayez maintenant le défi : mesurer un champ avec la boussole.</>, tache: null },
+      texte: <>Vous savez lire un champ magnétique, citer ses sources et situer son intensité. Essayez maintenant le défi : trouver le pôle N d’un aimant caché avec la boussole.</>, tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
   const cadre = id => hl(id) ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3, borderRadius: 10 } : {};
 
   // ════════════════ DÉFI ════════════════
+  const COTES = { 0: 'nord', 90: 'est', 180: 'sud', 270: 'ouest' };
   function nouveauDefi() {
-    const tire = t => t[Math.floor(Math.random() * t.length)];
-    setAimant(true); setThetaM(90); setPos({ x: 0.28, y: 0.1 });
-    setDefi({ X: tire([30, 40, 50, 60, 70]), reps: {}, verifie: false });
+    const choix = [0, 90, 180, 270].filter(t => !defi || t !== defi.th);
+    const th = choix[Math.floor(Math.random() * choix.length)];
+    setAimant(true); setThetaM(th); setPos({ x: 0.12, y: 0.08 });
+    setDefi({ th, rep: null, verifie: false });
   }
   function changerMode(md) {
     setMode(md);
-    if (md === 'defi') { if (!defi) nouveauDefi(); else { setAimant(true); setThetaM(90); } }
+    if (md === 'defi') { if (!defi) nouveauDefi(); else { setAimant(true); setThetaM(defi.th); } }
     if (md === 'guide') { setAimant(true); setThetaM(90); setPos({ x: 0.25, y: 0.1 }); }
   }
-  const defiVrai = defi && B_T * Math.tan(defi.X * Math.PI / 180);
   const defiRes = (() => {
     if (!defi || !defi.verifie) return null;
-    const x = lireNombre(defi.reps.b);
-    const posOk = surAxe && calme && Math.abs(Math.abs(dev) - defi.X) <= 3;
-    const valOk = isFinite(x) && proche(x * 1e-6, defiVrai, 0.05);
-    return { posOk, valOk, x };
+    const dAxe = Math.abs(pos.x * Math.cos(defi.th * Math.PI / 180) - pos.y * Math.sin(defi.th * Math.PI / 180));
+    const posOk = calme && dAxe < 0.012 && r >= 0.06 && r <= 0.14;
+    return { posOk, repOk: defi.rep === COTES[defi.th] };
   })();
   const voletDefi = defi && (
     <div>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : mesurer un champ avec la boussole</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : trouver le pôle N d’un aimant caché</div>
       <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.5 }}>
-        1. Placez la boussole <strong>sur l’axe de l’aimant</strong> (horizontalement) pour que l’aiguille dévie de <strong>{defi.X}{NB}°</strong> par rapport au nord (±3°).<br/>
-        2. Sans lire le champ de l’aimant, <strong>déduisez-le</strong> de l’angle, avec le champ terrestre (50{NB}µT).
+        Les pôles de l’aimant ne sont pas indiqués. Avec la boussole, déterminez de quel côté se trouve son <strong>pôle N</strong> : placez la boussole <strong>sur l’axe de l’aimant</strong>, à 6 – 14 cm de son centre, et attendez que l’aiguille se stabilise.
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
-        <span>Champ de l’aimant à cet endroit</span>
-        <input value={defi.reps.b ?? ''} aria-label="Champ de l’aimant" onChange={e => setDefi(d => ({ ...d, reps: { b: e.target.value }, verifie: false }))}
-          style={{ width: 90, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defiRes ? (defiRes.valOk ? '#16a34a' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/>
-        <span>µT</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
+        <span>Le pôle N de l’aimant est du côté…</span>
+        {['nord', 'est', 'sud', 'ouest'].map(c => <button key={c} onClick={() => setDefi(d => ({ ...d, rep: c, verifie: false }))} style={stylePetitBouton(defi.rep === c, '#dc2626')}>{c}</button>)}
       </div>
-      <IndiceDefi cache={false}>L’aiguille s’oriente selon le champ total. Dessinez les deux champs perpendiculaires et reliez l’angle de déviation à leur rapport (tangente).</IndiceDefi>
+      <IndiceDefi cache={false}>Placez la boussole dans le prolongement de l’aimant, là où il est le plus long. Le champ de l’aimant y est parallèle à l’aimant : regardez où pointe le bout rouge de l’aiguille.</IndiceDefi>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => { noterDefi(surAxe && calme && Math.abs(Math.abs(dev) - defi.X) <= 3 && proche(lireNombre(defi.reps.b) * 1e-6, defiVrai, 0.05)); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+        <button onClick={() => {
+          const dAxe = Math.abs(pos.x * Math.cos(defi.th * Math.PI / 180) - pos.y * Math.sin(defi.th * Math.PI / 180));
+          noterDefi(calme && dAxe < 0.012 && r >= 0.06 && r <= 0.14 && defi.rep === COTES[defi.th]); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
         <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
       </div>
       {defiRes && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>
-        <div style={{ color: defiRes.posOk ? '#16a34a' : '#dc2626' }}>{defiRes.posOk ? '✓ Position correcte.' : '✗ Position : placez la boussole sur l’axe horizontal et attendez que l’aiguille se stabilise à ' + defi.X + '° (±3°).'}</div>
-        <div style={{ color: defiRes.valOk ? '#16a34a' : '#dc2626' }}>{defiRes.valOk ? '✓ Champ de l’aimant correct.' : `✗ Pensez à tan α = B aimant / B Terre : B aimant = 50 × tan ${defi.X}° ≈ ${nbf(defiVrai * 1e6, 0)}${NB}µT.`}</div>
+        <div style={{ color: defiRes.posOk ? '#16a34a' : '#dc2626' }}>{defiRes.posOk ? '✓ Position correcte : boussole sur l’axe, à bonne distance.' : '✗ Position : placez la boussole sur l’axe de l’aimant (dans le prolongement de sa longueur), entre 6 et 14 cm de son centre, et attendez que l’aiguille se stabilise.'}</div>
+        <div style={{ color: defiRes.repOk ? '#16a34a' : '#dc2626' }}>{defiRes.repOk ? `✓ Le pôle N est bien du côté ${COTES[defi.th]}.` : '✗ Pas tout à fait : sur l’axe de l’aimant, observez dans quel sens pointe l’aiguille.'}</div>
       </div>}
     </div>);
 
@@ -372,10 +346,12 @@ export function SimulationBoussole({ naviguer }) {
         role="img" aria-label="Vue de dessus : un aimant au centre, une boussole que l’on peut déplacer">
         {fleches}
         <text x="12" y="22" fontSize="13" fontWeight="700" fill="#2563eb">↑ nord (champ de la Terre)</text>
-        {aimant && <g transform={`translate(300 200) rotate(${thetaM - 90})`}>
+        {aimant && !enDefi && <g transform={`translate(300 200) rotate(${thetaM - 90})`}>
           <rect x="-25" y="-9" width="25" height="18" fill="#2563eb" rx="2"/><rect x="0" y="-9" width="25" height="18" fill="#dc2626" rx="2"/>
           <text x="-12.5" y="5" textAnchor="middle" fontSize="13" fontWeight="800" fill="white">S</text>
           <text x="12.5" y="5" textAnchor="middle" fontSize="13" fontWeight="800" fill="white">N</text></g>}
+        {aimant && enDefi && <g transform={`translate(300 200) rotate(${thetaM - 90})`}>
+          <rect x="-25" y="-9" width="50" height="18" fill="#94a3b8" rx="2"/></g>}
         {!aimant && <text x="300" y="204" textAnchor="middle" fontSize="12" fill="#94a3b8">(aimant retiré)</text>}
         <g transform={`translate(${cx} ${cy})`} style={{ cursor: 'grab' }}
           onPointerDown={e => { glisse.current = true; e.currentTarget.ownerSVGElement.setPointerCapture?.(e.pointerId); }}>
@@ -384,7 +360,7 @@ export function SimulationBoussole({ naviguer }) {
           <g transform={`rotate(${psi})`}><path d="M0,-17 L5,0 L-5,0 z" fill="#dc2626"/><path d="M0,17 L5,0 L-5,0 z" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="0.8"/><circle r="2" fill="#0f172a"/></g>
         </g>
       </svg>
-      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Faites glisser la boussole. Le bout rouge de l’aiguille indique le sens du champ total. {lignes === 'total' ? 'Lignes grises : lignes du champ total (aimant + Terre).' : lignes === 'aimant' ? 'Lignes rouges : lignes du champ de l’aimant seul.' : ''}</div>
+      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Faites glisser la boussole. Le bout rouge de l’aiguille indique le sens du champ total. {enDefi ? '' : lignes === 'total' ? 'Lignes grises : lignes du champ total (aimant + Terre).' : lignes === 'aimant' ? 'Lignes rouges : lignes du champ de l’aimant seul.' : ''}</div>
     </div>);
 
   const reglages = (
@@ -393,10 +369,10 @@ export function SimulationBoussole({ naviguer }) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         <button onClick={() => setAimant(a => !a)} disabled={enDefi} style={stylePetitBouton(aimant, '#dc2626')}>{aimant ? 'Retirer l’aimant' : 'Remettre l’aimant'}</button>
       </div>
-      <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Lignes de champ</div>
+      {!enDefi && <><div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Lignes de champ</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {[['total', 'Champ total'], ['aimant', 'Aimant seul'], ['aucune', 'Aucune']].map(([v, l]) => <button key={v} onClick={() => setLignes(v)} style={stylePetitBouton(lignes === v, '#0891b2')}>{l}</button>)}
-      </div>
+      </div></>}
       {!enDefi && <><div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Placer la boussole</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         <button onClick={() => place(0.05, 0)} style={stylePetitBouton(false)}>5 cm sur l’axe</button>
@@ -404,7 +380,7 @@ export function SimulationBoussole({ naviguer }) {
         <button onClick={() => place(0, 0.10)} style={stylePetitBouton(false)}>10 cm au-dessus</button>
         <button onClick={() => place(rEq, 0)} style={stylePetitBouton(false)}>{nbf(rEq * 100, 0)} cm : champs égaux</button>
       </div></>}
-      <Curseur nom={<>Direction du pôle N de l’aimant (depuis le nord)</>} valeur={thetaM} onChange={v => !enDefi && setThetaM(v)} min={0} max={360} pas={5} unite="°" decimales={0} couleur="#dc2626"/>
+      {!enDefi && <Curseur nom={<>Direction du pôle N de l’aimant (depuis le nord)</>} valeur={thetaM} onChange={setThetaM} min={0} max={360} pas={5} unite="°" decimales={0} couleur="#dc2626"/>}
     </div>);
   const mesures = (
     <div style={{ ...styleBoite, ...cadre('mesures') }}>
@@ -435,7 +411,7 @@ export function SimulationBoussole({ naviguer }) {
         <li>Retirez l’aimant : où pointe l’aiguille ? Et si on la déplace ?</li>
         <li>Placez la boussole au-dessus ou en dessous de l’aimant (sur sa médiatrice) : le champ de l’aimant est-il de même sens que sur l’axe ?</li>
         <li>Retournez l’aimant de 180° : que devient la déviation de l’aiguille ?</li>
-        <li>Cherchez la distance pour laquelle l’aimant et la Terre créent des champs égaux. Quel angle lit-on ?</li>
+        <li>Cherchez la distance pour laquelle l’aimant et la Terre créent des champs égaux. Que lit-on dans « Rapport B aimant / B Terre » ?</li>
         <li>Comparez « Aimant seul » et « Champ total » : près de l’aimant les lignes sont presque identiques ; à partir de quelle distance la Terre redresse-t-elle les lignes vers le nord ?</li>
       </ul>
     </div>);
@@ -443,7 +419,7 @@ export function SimulationBoussole({ naviguer }) {
     <ARetenir>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>le champ magnétique est un vecteur (direction, sens, intensité en tesla)</li>
-        <li>la boussole indique la direction du champ total = somme vectorielle</li>
+        <li>la boussole indique la direction et le sens du champ total ; le teslamètre mesure sa valeur</li>
         <li>Terre 50 µT ≪ aimant 20 mT ≪ électroaimant 1 – 10 T</li>
       </ul>
     </ARetenir>);

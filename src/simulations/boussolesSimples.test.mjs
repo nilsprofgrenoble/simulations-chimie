@@ -1,4 +1,4 @@
-// Exercices S'APP simples « boussoleOdg » et « boussole45 » : données utiles présentes, raison pour chaque donnée inutile, toutes citées dans l'énoncé,
+// Exercices S'APP simples « boussoleOdg » (ordres de grandeur) et « boussole45 » (teslamètre : signe et intensité) : données utiles présentes, raison pour chaque donnée inutile, toutes citées dans l'énoncé,
 // réponse finie et cohérente avec les données AFFICHÉES, bonne option jamais seule la plus longue.
 // Usage : node src/simulations/boussolesSimples.test.mjs
 import { createServer } from 'vite';
@@ -15,15 +15,15 @@ try {
       const e = D.nouvelEnonce(id, q), b = e.b;
       for (const u of b.utiles) ok(b.tokens[u], `${id}.${q} : utile « ${u} » absent des données`);
       for (const k of Object.keys(b.tokens)) { ok(b.dansTexte.has(k), `${id}.${q} : donnée « ${k} » non citée`); ok(b.utiles.includes(k) || b.raisons[k], `${id}.${q} : pas de raison pour « ${k} »`); }
-      ok(Number.isFinite(b.solution.val) && b.solution.val > 0, `${id}.${q} : réponse finie`);
+      ok(Number.isFinite(b.solution.val) && (id === 'boussole45' ? b.solution.val !== 0 : b.solution.val > 0), `${id}.${q} : réponse finie`);
       ok(new Set([b.cherche.bonne, ...b.cherche.faux]).size === 4, `${id}.${q} : 4 propositions distinctes`);
       ok(b.cherche.faux.some(f => f.length >= b.cherche.bonne.length), `${id}.${q} : la bonne proposition ne doit pas être la plus longue`);
       ok(!/÷|_|\^/.test(JSON.stringify(b.texte)), `${id}.${q} : texte brut`);
       if (id === 'boussoleOdg' && q === 0) ok(Math.abs(b.solution.val - b.tokens.Ba.use.val / b.tokens.BT.use.val) < 1e-9, 'rapport = Ba / BT en µT');
       if (id === 'moteurSimple') { const N = b.tokens.N ? b.tokens.N.use.val : b.tokens.a && 360 / b.tokens.a.use.val; ok(q === 0 ? b.solution.val === 360 / N : q === 1 ? b.solution.val === N : b.solution.val === b.tokens.Np.use.val / N && Number.isInteger(b.solution.val), `moteurSimple.${q} : réponse cohérente`); }
       if (id === 'boussoleOdg' && q === 1) ok(b.solution.val === b.tokens.Ba.use.val, 'conversion mT → µT');
-      if (id === 'boussole45' && q === 0) ok(b.tokens.Ba.use.val === b.tokens.BT.use.val && Math.abs(Math.atan(b.tokens.Ba.use.val / b.tokens.BT.use.val) * 180 / Math.PI - b.solution.val) < 1e-9, 'deux champs égaux : 45°');
-      if (id === 'boussole45' && q === 1) ok(b.solution.val === b.tokens.BT.use.val, 'Ba = BT pour 45°');
+      if (id === 'boussole45' && q === 0) ok(b.tokens.B.use.val > 0 && b.solution.val === -b.tokens.B.use.val, 'sonde retournée : la valeur change de signe');
+      if (id === 'boussole45' && q === 1) ok(b.tokens.B.use.val < 0 && Math.abs(b.solution.val - Math.abs(b.tokens.B.use.val) * 1000) < 1e-9, 'intensité = |B| converti de mT en µT');
     }
   }
   console.log(`OK : ${n} vérifications`);

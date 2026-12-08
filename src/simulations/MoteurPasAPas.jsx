@@ -313,15 +313,9 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         faire: () => { remiseAZero(s, 'force'); s.dir = 1; s.playing = true; maj(); },
         consigne: s.mode !== 'force' ? 'Choisissez « Force maximale »' : 'Lancez la lecture et attendez 4 pas' } },
     { id: 'champ', titre: 'Le champ de deux bobines', focus: ['mesures'],
-      texte: <>Une seule bobine crée un champ d’intensité 1 (unité : le champ d’une bobine). Deux bobines voisines, perpendiculaires, créent deux vecteurs champ à 90° : on les <strong>additionne comme des vecteurs</strong>.</>,
-      tache: { type: 'num', q: 'Intensité du champ résultant de deux bobines voisines (en unité du champ d’une bobine)', unite: '', vrai: Math.SQRT2, tol: 0.03, affiche: v => nf(v, 2), cs: 3,
-        calcul: () => ['Hypothèse : les deux bobines créent des champs de même intensité (1 chacune) et la superposition est une simple somme vectorielle.',
-          'Les deux vecteurs sont perpendiculaires : on utilise le théorème de Pythagore.',
-          'B = √(1² + 1²) = √2 ≈ 1,41 (en unité du champ d’une bobine).'],
-        pieges: [[2, 'Les deux champs ne sont pas dans la même direction : on ne peut pas simplement additionner les intensités.'],
-          [1, 'C’est l’intensité du champ d’une seule bobine. Ici, deux bobines sont alimentées : additionnez les deux vecteurs.'],
-          [1 / Math.SQRT2, 'Vous avez divisé par √2 au lieu de composer : la norme de la somme de deux vecteurs perpendiculaires de norme 1 est √(1² + 1²).']],
-        expl: 'Deux vecteurs perpendiculaires de norme 1 : la norme de la somme est √2 ≈ 1,41, soit 41 % de plus.', indice: "Deux champs perpendiculaires, de même intensité B, s’additionnent comme les côtés d’un triangle rectangle (Pythagore)." } },
+      texte: <>Une seule bobine alimentée crée un champ. Avec <strong>deux bobines voisines</strong> alimentées en même temps, chacune crée son champ : ils s’ajoutent, et le champ résultant est dirigé entre les deux bobines. Regardez la valeur du champ résultant dans « Mesures ».</>,
+      tache: { type: 'qcm', q: 'Avec deux bobines voisines alimentées, le champ résultant est…', options: ['plus intense que celui d’une seule bobine', 'plus faible que celui d’une seule bobine', 'identique à celui d’une seule bobine'], bonne: 0,
+        expl: 'Les champs des deux bobines s’ajoutent : le champ résultant est plus intense, donc le rotor est retenu plus fort et le moteur est plus puissant. Il est aussi dirigé entre les deux bobines, d’où le demi-pas.', indice: "Comparez, dans « Mesures », la valeur du champ avec une bobine et avec deux bobines." } },
     { id: 'boucle', titre: 'Le rotor est-il surveillé ?', focus: ['schema'],
       texte: <>Dans le montage étudié, aucun capteur ne mesure la position du rotor.</>,
       tache: { type: 'qcm', q: 'Que fait le microcontrôleur ?', options: ['il compte les pas commandés et suppose que le rotor les a suivis (boucle ouverte)', 'il mesure l’angle réel et corrige', 'il ne commande qu’une seule bobine'], bonne: 0,
@@ -571,7 +565,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
     <ARetenir>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>le rotor (aimant) s’aligne sur le champ créé par les bobines (stator)</li>
-        <li>pas complet = 1/4 de tour ; demi-pas = 1/8 de tour ; deux bobines : champ ×√2</li>
+        <li>pas complet = 1/4 de tour ; demi-pas = 1/8 de tour ; deux bobines : champ résultant plus intense, moteur plus puissant</li>
         <li>4096 demi-pas = 512 tours du rotor = 1 tour de l’axe</li>
       </ul>
     </ARetenir>);

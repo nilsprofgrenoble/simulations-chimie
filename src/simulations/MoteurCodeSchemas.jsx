@@ -45,14 +45,14 @@ export const SchemaPasPerdus = () => (
   </Svg>);
 
 export const SchemaCharge = () => (
-  <Svg h={158} aria="Une bobine crée un champ B ; deux bobines voisines créent deux champs perpendiculaires dont la somme vaut racine de 2 fois B, donc un couple plus grand pour entraîner la charge">
+  <Svg h={158} aria="Une bobine crée un champ B ; deux bobines voisines créent deux champs perpendiculaires dont la somme est un champ plus intense, donc un couple plus grand pour entraîner la charge">
     <Arr x1={40} y1={124} x2={40} y2={50} c={BLEU}/><TV x={8} y={92} c={BLEU} s={14}>B</TV>
     <T x={22} y={146} c={BLEU} w={700}>1 bobine</T>
     <Arr x1={150} y1={124} x2={150} y2={64} c={BLEU}/><Arr x1={150} y1={124} x2={210} y2={124} c={ORANGE}/>
     <Arr x1={150} y1={124} x2={210} y2={64} c={ENCRE} w={3.4}/>
     <line x1="150" y1="64" x2="210" y2="64" stroke="#94a3b8" strokeDasharray="4 3"/><line x1="210" y1="64" x2="210" y2="124" stroke="#94a3b8" strokeDasharray="4 3"/>
     <T x={130} y={146} c={VERT} w={700}>2 bobines voisines</T>
-    <TV x={222} y={52} c={VERT} s={14}>B</TV><T x={238} y={52} c={VERT} w={700}>× √2</T>
+    <TV x={222} y={52} c={VERT} s={14}>B</TV><T x={238} y={52} c={VERT} w={700}>plus grand</T>
     <T x={222} y={80} c={GRIS}>plus de</T><T x={222} y={98} c={GRIS}>couple</T>
   </Svg>);
 

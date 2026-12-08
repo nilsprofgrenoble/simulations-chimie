@@ -195,15 +195,15 @@ export function SimulationMoteurCode({ naviguer }) {
         faire: () => appliquer('force', 5, 40), consigne: 'Choisissez « Force maximale », charge 40 %, delay 5 ms : exécutez' } },
     { id: 'pourquoif', titre: 'Pourquoi ça marche ?', focus: ['courbe'],
       texte: <>Le moteur ne perd plus de pas avec la même charge et le même délai.</>,
-      tache: { type: 'qcm', q: 'Pourquoi la force maximale résiste-t-elle mieux à la charge ?', options: ['le champ résultant de deux bobines est plus intense (×√2) : le couple est plus grand', 'le rotor est plus léger', 'le délai est devenu plus court'], bonne: 0,
-        expl: 'Deux bobines voisines créent un champ d’intensité √2 ≈ 1,41 : le couple maximal est plus grand, le moteur supporte une charge plus élevée.', indice: "Deux bobines sont alimentées en même temps : que devient le champ résultant, et donc le couple ?" } },
+      tache: { type: 'qcm', q: 'Pourquoi la force maximale résiste-t-elle mieux à la charge ?', options: ['le champ résultant de deux bobines est plus intense : le couple est plus grand', 'le rotor est plus léger', 'le délai est devenu plus court'], bonne: 0,
+        expl: 'Deux bobines voisines alimentées ensemble créent un champ résultant plus intense : le couple maximal est plus grand, le moteur supporte une charge plus élevée.', indice: "Deux bobines sont alimentées en même temps : que devient le champ résultant, et donc le couple ?" } },
     { id: 'faux', titre: 'Se tromper d’ordre', focus: ['programme', 'courbe'],
       retenirTitre: 'À RETENIR : CHARGE ET COUPLE',
       retenir: <>
         <SchemaCharge/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>La <strong>charge</strong> (en % du couple maximal d’une bobine) est le couple que le moteur doit fournir.</li>
-          <li>Deux bobines voisines créent un champ <strong>× √2</strong> : le couple est plus grand, le moteur résiste mieux.</li>
+          <li>Deux bobines voisines créent un champ résultant <strong>plus intense</strong> : le couple est plus grand, le moteur résiste mieux.</li>
           <li>Pour une charge plus grande : <strong>allonger le délai</strong> ou passer à la <strong>force maximale</strong>.</li>
         </ul>
       </>,
@@ -231,7 +231,7 @@ export function SimulationMoteurCode({ naviguer }) {
         <SchemaBoucle/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>Boucle ouverte</strong> : aucun capteur de position ; le programme compte les pas commandés et ne s’aperçoit pas des pas perdus.</li>
-          <li>Bilan : séquence + délai ; ordre des bobines = sens ; délai trop court = pas perdus ; plus de charge = plus de couple (champ × √2) ou délai plus long.</li>
+          <li>Bilan : séquence + délai ; ordre des bobines = sens ; délai trop court = pas perdus ; plus de charge = plus de couple (deux bobines, champ plus intense) ou délai plus long.</li>
         </ul>
       </>,
       texte: <>Vous savez construire une séquence de commande, régler son délai et prévoir quand le moteur va décrocher. Essayez maintenant le défi.</>, tache: null },

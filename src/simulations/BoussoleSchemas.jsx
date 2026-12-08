@@ -23,34 +23,32 @@ export const SchemaBoussole = () => (
   </Svg>);
 
 export const SchemaDipole = () => (
-  <Svg h={178} aria="Champ d'un aimant sur son axe : à la distance r il vaut B, à 2r il est divisé par 8, à 3r divisé par 27, car il décroît en un sur r au cube">
-    <line x1="20" y1="132" x2="290" y2="132" stroke={GRIS} strokeWidth="1.5"/>
-    <rect x="40" y="32" width="46" height="100" fill="#fed7aa" stroke={ORANGE} strokeWidth="2"/><T x={63} y={86} a="middle" c={ORANGE} w={700}>B</T>
-    <rect x="124" y="119" width="46" height="13" fill="#fed7aa" stroke={ORANGE} strokeWidth="2"/><T x={147} y={112} a="middle" c={ORANGE} w={700}>B ÷ 8</T>
-    <rect x="208" y="130" width="46" height="2" fill={ORANGE}/><T x={231} y={122} a="middle" c={ORANGE} w={700}>B ÷ 27</T>
-    <T x={63} y={152} a="middle" c={BLEU} w={700}>r</T><T x={147} y={152} a="middle" c={BLEU} w={700}>2r</T><T x={231} y={152} a="middle" c={BLEU} w={700}>3r</T>
-    <T x={150} y={172} a="middle" c={GRIS}>doubler la distance : champ ÷ 8</T>
+  <Svg h={150} aria="Champ d'un aimant sur son axe : très intense près de l'aimant, il diminue très vite quand on s'éloigne, et loin de l'aimant c'est le champ de la Terre qui domine">
+    <rect x="22" y="52" width="56" height="26" fill="#fed7aa" stroke={ORANGE} strokeWidth="2" rx="3"/>
+    <rect x="22" y="52" width="28" height="26" fill="#bfdbfe" stroke={ORANGE} strokeWidth="2" rx="3"/>
+    <T x={36} y={70} a="middle" c={BLEU} w={700}>S</T><T x={64} y={70} a="middle" c={ROUGE} w={700}>N</T>
+    <Arr x1={92} y1={65} x2={150} y2={65} c={ORANGE} w={5}/><T x={120} y={50} a="middle" c={ORANGE} w={700}>très fort</T>
+    <Arr x1={160} y1={65} x2={200} y2={65} c={ORANGE} w={3}/><T x={180} y={50} a="middle" c={ORANGE} w={700}>faible</T>
+    <Arr x1={208} y1={65} x2={226} y2={65} c={ORANGE} w={1.8}/><T x={248} y={50} a="middle" c={ORANGE} w={700}>très faible</T>
+    <line x1="22" y1="110" x2="280" y2="110" stroke={GRIS} strokeWidth="1.5"/>
+    <T x={22} y={128} c={GRIS}>près</T><T x={280} y={128} a="end" c={GRIS}>loin</T>
+    <T x={150} y={145} a="middle" c={GRIS}>le champ diminue très vite avec la distance</T>
   </Svg>);
 
-export const SchemaTangentes = () => (
-  <Svg h={176} aria="Boussole des tangentes : le champ de la Terre pointe vers le nord, celui de l'aimant vers l'est ; l'aiguille s'aligne sur le champ total et dévie de l'angle alpha avec tangente alpha égale B aimant sur B Terre">
-    <Arr x1={60} y1={140} x2={60} y2={40} c={BLEU}/><BV x={14} y={90} sub="Terre" c={BLEU}/><T x={70} y={28} c={GRIS}>nord</T>
-    <Arr x1={60} y1={140} x2={200} y2={140} c={ORANGE}/><BV x={110} y={162} sub="aimant" c={ORANGE}/><T x={210} y={145} c={GRIS}>est</T>
-    <Arr x1={60} y1={140} x2={200} y2={40} c={ENCRE} w={3.4}/>
-    <line x1={60} y1={40} x2={200} y2={40} stroke="#94a3b8" strokeDasharray="4 3"/><line x1={200} y1={40} x2={200} y2={140} stroke="#94a3b8" strokeDasharray="4 3"/>
-    <path d="M 60 112 A 28 28 0 0 1 80 120" fill="none" stroke={ROUGE} strokeWidth="2"/><T x={86} y={112} c={ROUGE} w={700}>α</T>
-    <T x={96} y={62} c={ENCRE} w={700}>aiguille</T>
-    <T x={226} y={88} c={ROUGE} w={700}>tan α =</T><T x={226} y={108} c={ROUGE} w={700}>B aimant</T><T x={226} y={126} c={ROUGE} w={700}>÷ B Terre</T>
-  </Svg>);
-
-export const SchemaPythagore = () => (
-  <Svg h={176} aria="Somme de deux champs perpendiculaires : 30 microtesla vers le nord et 40 microtesla vers l'est donnent un champ total de 50 microtesla, par le théorème de Pythagore">
-    <Arr x1={50} y1={140} x2={50} y2={44} c={BLEU}/><BV x={6} y={92} sub="1" c={BLEU}/><T x={60} y={96} c={BLEU} w={700}>30 µT</T>
-    <Arr x1={50} y1={140} x2={206} y2={140} c={ORANGE}/><BV x={110} y={162} sub="2" c={ORANGE}/><T x={150} y={134} c={ORANGE} w={700}>40 µT</T>
-    <Arr x1={50} y1={140} x2={206} y2={44} c={ENCRE} w={3.4}/><TV x={70} y={30} c={ENCRE} s={14}>B</TV><T x={86} y={30} c={ENCRE} w={700}>= 50 µT</T>
-    <line x1={50} y1={44} x2={206} y2={44} stroke="#94a3b8" strokeDasharray="4 3"/><line x1={206} y1={44} x2={206} y2={140} stroke="#94a3b8" strokeDasharray="4 3"/>
-    <T x={222} y={58} c={GRIS} w={700}>B² = B₁²</T><T x={222} y={76} c={GRIS} w={700}>     + B₂²</T>
-    <T x={216} y={100} c={GRIS}>900 + 1 600</T><T x={222} y={120} c={GRIS}>= 2 500</T>
+export const SchemaSens = () => (
+  <Svg h={170} aria="Une boussole à droite d'un aimant : si l'on retourne l'aimant, le champ change de sens et l'aiguille se retourne ; dans un moteur pas à pas, le rotor aimanté suit de la même façon le champ de la bobine alimentée">
+    <rect x="30" y="30" width="56" height="24" fill="#fed7aa" stroke={ORANGE} strokeWidth="2" rx="3"/>
+    <rect x="58" y="30" width="28" height="24" fill="#fecaca" stroke={ORANGE} strokeWidth="2" rx="3"/>
+    <T x={44} y={47} a="middle" c={BLEU} w={700}>S</T><T x={72} y={47} a="middle" c={ROUGE} w={700}>N</T>
+    <circle cx="190" cy="42" r="22" fill="#fff" stroke={GRIS} strokeWidth="2"/>
+    <polygon points="212,42 186,36 186,48" fill={ROUGE}/><polygon points="168,42 194,36 194,48" fill="#cbd5e1"/>
+    <rect x="30" y="100" width="56" height="24" fill="#fed7aa" stroke={ORANGE} strokeWidth="2" rx="3"/>
+    <rect x="30" y="100" width="28" height="24" fill="#fecaca" stroke={ORANGE} strokeWidth="2" rx="3"/>
+    <T x={72} y={117} a="middle" c={BLEU} w={700}>S</T><T x={44} y={117} a="middle" c={ROUGE} w={700}>N</T>
+    <circle cx="190" cy="112" r="22" fill="#fff" stroke={GRIS} strokeWidth="2"/>
+    <polygon points="168,112 194,106 194,118" fill={ROUGE}/><polygon points="212,112 186,106 186,118" fill="#cbd5e1"/>
+    <T x={232} y={46} c={ROUGE} w={700}>→</T><T x={232} y={116} c={ROUGE} w={700}>←</T>
+    <T x={150} y={160} a="middle" c={GRIS}>aimant retourné : l’aiguille se retourne</T>
   </Svg>);
 
 export const SchemaEchelle = () => {
