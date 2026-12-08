@@ -8,5 +8,8 @@ export const RETIRES = new Set([
   '37:prevoir:eul-ana-poussee', '37:prevoir:eul-ana-vlim', '77:plausible:eul-val-a0', '36:eul-lim', '36:co2dis-henry', '36:co2dis-milieu',
   '37:prevoir:stereo-ana-meso', '37:prevoir:ind-ana-incidence', '36:ind-refraction',
   '37:prevoir:lpg-ana-rayon', '37:prevoir:lpg-ana-hmin', '77:plausible:lpg-val-hmin', '36:lpg-hmin',
+  // Looping (mouvement circulaire absent) ; doublons de « la masse ne compte pas » et « v² proportionnel à h » ; afficheur à segments ; triacide en doublon
+  '37:prevoir:lpg-ana-masse', '37:prevoir:lpg-ana-bas-haut', '77:plausible:lpg-val-sommet', '36:lpg-vitesse',
+  '37:prevoir:flp-ana-masse', '37:prevoir:flp-ana-vitesse', '36:lcd-seg', '37:prevoir:ab-ana-polyacide-pka',
 ]);
 export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);

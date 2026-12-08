@@ -97,7 +97,7 @@ const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
 const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
 export const LPG_SAPP = [
   {
-    id: 'lpg-sapp-vitesses', domaine: DOM, titre: 'Wagon dans un looping : vitesse en bas et au sommet', noms: ['Vitesse du wagon au point le plus bas', 'Vitesse du wagon au sommet du looping'],
+    id: 'lpg-sapp-vitesses', masquees: [0, 1], domaine: DOM, titre: 'Wagon dans un looping : vitesse en bas et au sommet', noms: ['Vitesse du wagon au point le plus bas', 'Vitesse du wagon au sommet du looping'],
     gen: () => { for (;;) { const R = tire([2, 3, 4, 5]), H = tire([8, 10, 12, 15]); if (H > 2.6 * R) return { m: tire([150, 200, 300, 500]), H, R, t: tire([20, 30, 45]) }; } },
     build: epure((p, q) => {
       const tokens = {
@@ -116,7 +116,7 @@ export const LPG_SAPP = [
     }),
   },
   {
-    id: 'lpg-sapp-hmin', schema: () => ({ type: 'looping' }), domaine: DOM, titre: 'Franchir le looping : vitesse minimale et hauteur de départ', noms: ['Vitesse minimale au sommet du looping', 'Hauteur minimale de départ'],
+    id: 'lpg-sapp-hmin', masquees: [0, 1], schema: () => ({ type: 'looping' }), domaine: DOM, titre: 'Franchir le looping : vitesse minimale et hauteur de départ', noms: ['Vitesse minimale au sommet du looping', 'Hauteur minimale de départ'],
     gen: () => ({ m: tire([150, 200, 300, 500]), R: tire([2, 3, 4, 5, 6]), L: tire([20, 30, 40]) }),
     build: epure((p, q) => {
       const tokens = {
