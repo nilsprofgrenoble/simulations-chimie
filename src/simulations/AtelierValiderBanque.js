@@ -8680,6 +8680,29 @@ export const PLAUSIBLES = [
 // x : mesure { val, u } ; ref : { val, u? } ; ecart : valeur de l'écart dans l'unité « uEcart » ; uc : incertitude composée (niveau 3)
 // seuil = 2·u (ou 2·u_c) dans l'unité de l'écart
 export const COMPATIBLES = [
+  { id: 'osl-modele-periode', domaine: 'Oscillations libres', niveau: 2, titre: 'Période d’un système masse-ressort : modèle et mesure',
+    contexte: 'Un solide de masse m = 0,200 kg est accroché à un ressort de raideur k = 20 N·m⁻¹. Le modèle de l’oscillateur harmonique prévoit la période propre T₀ = 2π·√(frac(m|k)) ≈ 0,628 s. Un élève mesure sur une chronophotographie T = 0,64 s, avec une incertitude-type u = 0,01 s.',
+    reperes: [['Mesure', 'x = 0,64 s'], ['Incertitude-type', 'u = 0,01 s'], ['Prévision du modèle', 'x_ref = 0,628 s'], ['Règle', 'compatible si |x − x_ref| ≤ 2·u (u incertitude-type, 2 facteur d’élargissement, loi normale supposée ; prévision supposée exacte)']],
+    ecart: 0.012, uEcart: 's', seuil: 0.02, compatible: true,
+    expl: '|0,64 − 0,628| = 0,012 s et 2·u = 0,020 s. Comme 0,012 ≤ 0,020, la mesure est compatible avec la prévision du modèle.',
+    q4: 'Que peut-on conclure ?',
+    options: [
+      V('Le modèle est compatible avec l’expérience : l’écart s’explique par l’incertitude de la mesure', 'Compatible ne prouve pas que le modèle est exact, mais rien n’impose de le remettre en cause à ce niveau d’incertitude.'),
+      F('Le modèle est faux : la mesure (0,64 s) n’est pas égale à la prévision (0,628 s)', 'Un écart non nul est normal : il faut le comparer à l’incertitude, pas à zéro.'),
+      F('Le modèle est démontré exact, puisque l’écart est inférieur à l’incertitude', 'Une mesure compatible ne démontre pas un modèle : elle ne le contredit pas, dans les limites de la précision de la mesure.'),
+    ] },
+  { id: 'osl-modele-ecart', domaine: 'Oscillations libres', niveau: 2, titre: 'Période d’un système masse-ressort : un écart à expliquer',
+    contexte: 'Un solide de masse m = 0,200 kg est accroché à un ressort de raideur k = 20 N·m⁻¹. Le modèle de l’oscillateur harmonique, où la masse du ressort est négligée, prévoit T₀ = 2π·√(frac(m|k)) ≈ 0,628 s. On mesure, avec un chronomètre, T = 0,70 s avec une incertitude-type u = 0,02 s.',
+    reperes: [['Mesure', 'x = 0,70 s'], ['Incertitude-type', 'u = 0,02 s'], ['Prévision du modèle', 'x_ref = 0,628 s'], ['Règle', 'compatible si |x − x_ref| ≤ 2·u (u incertitude-type, 2 facteur d’élargissement, loi normale supposée ; prévision supposée exacte)']],
+    ecart: 0.072, uEcart: 's', seuil: 0.04, compatible: false,
+    expl: '|0,70 − 0,628| = 0,072 s et 2·u = 0,040 s. Comme 0,072 > 0,040, la mesure n’est pas compatible avec la prévision du modèle.',
+    q4: 'Quelle explication est la plus cohérente avec le sens de l’écart ?',
+    options: [
+      V('La masse du ressort, négligée par le modèle, s’ajoute à celle du solide qui oscille : la période réelle est plus grande', 'T₀ croît avec la masse qui oscille : en ajoutant celle (en partie) du ressort, la période mesurée dépasse la prévision.'),
+      F('Le ressort est plus raide que prévu, ce qui allonge la période', 'Un ressort plus raide donnerait une période plus courte (T₀ ∝ 1/√k), pas plus longue.'),
+      F('L’incertitude de 0,02 s est trop grande pour comparer mesure et modèle', 'Elle est déjà prise en compte dans la règle 2·u ; elle n’explique pas l’écart, qui la dépasse.'),
+      F('Le modèle est correct et l’écart est simplement dû au hasard', 'Un écart supérieur à 2·u est trop grand pour être attribué au seul hasard : il faut chercher une cause systématique.'),
+    ] },
   { id: 'rho-eau', domaine: 'Transport des fluides', niveau: 1, titre: 'Masse volumique de l’eau',
     contexte: 'Un élève mesure la masse volumique de l’eau à 20 °C en pesant un volume connu. Il trouve ρ = 1 003 kg·m⁻³ avec une incertitude-type u = 4 kg·m⁻³. La valeur de référence est ρ_ref = 998 kg·m⁻³.',
     reperes: [['Mesure', 'x = 1 003 kg·m⁻³'], ['Incertitude-type', 'u = 4 kg·m⁻³'], ['Référence', 'x_ref = 998 kg·m⁻³'], ['Règle', 'compatible si |x − x_ref| ≤ 2·u (2 : facteur d’élargissement, ≈ 95 % si loi normale ; référence supposée exacte)']],

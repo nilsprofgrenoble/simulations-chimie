@@ -3,7 +3,7 @@
 export default {
   'tstl-ondes-oscillateurs': [
     { id: 'grandeurs-oscillations', nom: 'Grandeur vibratoire, période, fréquence et amplitude', capacite: 'Identifier la grandeur vibratoire d’un système oscillant et caractériser des oscillations harmoniques (amplitude, période propre).',
-      refs: ['37:prevoir:osl-ana-frequence', '77:plausible:osl-val-pseudoperiode', '36:osl-periode'] },
+      refs: ['37:prevoir:osl-ana-frequence', '77:plausible:osl-val-pseudoperiode', '77:compat:osl-modele-periode', '77:compat:osl-modele-ecart', '36:osl-periode'] },
     { id: 'regimes-amortissement', nom: 'Régimes libres et amortissement', capacite: 'Caractériser les oscillations libres d’un système (pseudopériodiques, critiques, apériodiques) et le temps caractéristique d’amortissement ; comparer des oscillateurs mécanique et électrique.',
       refs: ['37:prevoir:osl-ana-resistance', '77:plausible:osl-val-critique', '34:osl-sapp-tau', '36:osl-tau'] },
     { id: 'echanges-energie', nom: 'Échanges d’énergie : Ep, Ec et conservation de l’énergie mécanique', capacite: 'Décrire les échanges d’énergie dans un oscillateur mécanique (énergies potentielle élastique et cinétique) et dans un circuit LC ; exploiter la conservation de l’énergie mécanique en l’absence de frottements.',
