@@ -1685,7 +1685,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'sev-sapp-qr', domaine: 'Sens d’évolution en oxydo-réduction', titre: 'Quotient de réaction et écart des potentiels de Nernst', noms: ['Quotient de réaction', 'Écart des potentiels des deux couples'],
+    id: 'sev-sapp-qr', masquees: [0, 1], domaine: 'Sens d’évolution en oxydo-réduction', titre: 'Quotient de réaction et écart des potentiels de Nernst', noms: ['Quotient de réaction', 'Écart des potentiels des deux couples'],
     gen: () => {
       for (let k = 0; ; k++) {
         const [a, b] = tire(SEV.PAIRES), P = SEV.paire(a, b), c = {}; for (const e of P.dissoutes) c[e] = tire([0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5]);
