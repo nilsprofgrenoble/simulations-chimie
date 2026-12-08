@@ -546,7 +546,7 @@ export function SimulationNomenclatureOrganique() {
             <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
             {[[1, '1. Les alcanes'], [2, '2. Groupes et familles']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => { setParc(k); setConsBrut({ ...DEPART, cle: null }); }} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="no-carte">{panneauHypo}</div> : null}
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="no-carte">{panneauHypo}</div> : null}
         <div className="no-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}</div>}
           {!enDefi && <div className={`no-pri${mode !== 'explore' && !(enGuide && eC.scene === 'cons') ? ' pile' : ''}`}>

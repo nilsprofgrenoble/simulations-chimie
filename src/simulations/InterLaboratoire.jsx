@@ -1427,7 +1427,7 @@ function ParcoursInterlabo({ changerMode }) {
           <span style={{ color: KIT.txt2 }}>Parcours :</span>
           {NOMS_PARC.map((l, i) => <button key={i} onClick={() => setParc(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
         </div>
-        <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div>
+        <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div>
     </div>
   );
 }

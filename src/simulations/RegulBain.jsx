@@ -372,7 +372,7 @@ export function SimulationRegulBain() {
         {[[1, '1. Caractéristiques statiques'], [2, '2. Performances d’une régulation']].map(([k, n]) => <button key={k} onClick={() => { setParc(k); retourP1(); }} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
       </div>}
       {!enExplore && <div className={`rgb-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
-        {enGuide ? <div><CarteParcours key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'pf' ? suiviPF : suiviPI}/></div>}</div> : null}
+        {enGuide ? <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'pf' ? suiviPF : suiviPI}/></div>}</div> : null}
         <div>
           {enGuide && parc === 1 && sceneP1()}
           {enGuide && parc === 2 && sceneP2()}

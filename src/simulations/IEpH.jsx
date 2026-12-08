@@ -384,7 +384,7 @@ function ParcoursIEpHInterne({ plotlyReady, changerMode, parc }) {
         <VueIEpH plotlyReady={plotlyReady} e={e} set={set} opts={vue} focus={et.focus}/>
         {etape >= idx("hypo") && <HypothesesIEpH defaut={et.focus.includes("hypo")} focus={et.focus.includes("hypo")} key={String(et.focus.includes("hypo"))}/>}
       </div>
-      <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
+      <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
     </div>
   );
 }

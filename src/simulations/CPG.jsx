@@ -906,7 +906,7 @@ export function SimulationCPG() {
             <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
             {[[1, '1. Séparer et identifier'], [2, '2. Régler la méthode et diagnostiquer']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? hypotheses : null}
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? hypotheses : null}
       </div>}
       {!enDefi && <div style={{ marginBottom: 12 }}>{hypotheses}</div>}
       {mode === 'explore' && <div className="cg-l2">{aEssayer}{retenir}</div>}

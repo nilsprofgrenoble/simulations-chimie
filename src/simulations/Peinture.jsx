@@ -492,7 +492,7 @@ export function SimulationPeinture({ plotlyReady }) {
       </> : <>
       <div className="pe-l1">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{blocFormule}{blocMesure}</div>
-        {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/>
+        {enGuide ? <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/>
           : enDefi ? <div style={styleBoite}>{voletDefi}</div> : resultats}
       </div>
       <div className="pe-l2">

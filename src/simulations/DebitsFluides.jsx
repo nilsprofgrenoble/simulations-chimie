@@ -831,7 +831,7 @@ export function SimulationDebits({ naviguer }) {
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
             {[[1, '1. Mesurer un débit massique'], [2, '2. Masse volumique et débit volumique']].map(([k, l]) => <button key={k} onClick={() => choisirParcours(k)} aria-pressed={parc === k} style={{ ...styleBouton(parc === k, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
           : mode === 'defi' ? panneauHypo
             : null}
       </div>

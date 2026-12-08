@@ -464,7 +464,7 @@ export function Simulation4({ plotlyReady }) {
       </div>}
       <div className="ha-l1">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{vueBloc}{blocSech}</div>
-        {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/> : blocMel}
+        {enGuide ? <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/> : blocMel}
       </div>
       <div className="ha-l2">
         {enGuide && blocMel}

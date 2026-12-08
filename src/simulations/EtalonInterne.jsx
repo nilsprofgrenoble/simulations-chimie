@@ -1335,7 +1335,7 @@ function ParcoursEtalon({ plotlyReady, changerMode }) {
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Parcours :</span>
           {[[1, '1. L’étalon interne'], [2, '2. La normalisation interne']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
         </div>
-        <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
+        <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
       </div>
     </div>
   );

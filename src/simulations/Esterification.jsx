@@ -574,7 +574,7 @@ export function SimulationEsterification({ naviguer }) {
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
             {[[1, '1. Estérification et équilibre'], [2, '2. CCM, traitement et rendement']].map(([k, l]) => <button key={k} onClick={() => setParc(k)} aria-pressed={parc === k} style={{ ...styleBouton(parc === k, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES_F} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="es-carte">{panneauHypo}</div> : null}
+          <CarteParcours rang={parc} total={2} etapes={ETAPES_F} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="es-carte">{panneauHypo}</div> : null}
         <div className="es-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'rendement' ? suiviRend : defi.type === 'ccm' ? suiviCcm : suiviEq}/></div>}
           <div className={`es-pri${mode !== 'explore' ? ' pile' : ''}`}>

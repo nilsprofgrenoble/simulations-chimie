@@ -386,7 +386,7 @@ export function SimulationMecanismesReactionnels() {
               <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
               {[[1, '1. Flèches courbes et carbocation'], [2, '2. Profil d’énergie et stéréochimie']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
             </div>
-            <CarteParcours etapes={etapes} etat={guide} setEtat={setGuide} fin={finNoeud} />
+            <CarteParcours rang={parc} total={2} etapes={etapes} etat={guide} setEtat={setGuide} fin={finNoeud} />
             {iStereo >= 0 && guide.etape >= iStereo && <div style={styleBoite}><Stereo2Faces numC={numC} /></div>}
             {iPolar >= 0 && guide.etape >= iPolar && <div style={styleBoite}><Polarimetre pctR={pctR} setPctR={setPctR} /></div>}
           </>}

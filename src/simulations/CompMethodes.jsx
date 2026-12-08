@@ -440,7 +440,7 @@ export function SimulationCompMethodes() {
         {[[1, '1. Voir la différence'], [2, '2. Ce que le test ne voit pas']].map(([k, nm]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nm}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
       </div>}
       {!enExplore && <div className={`cm-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
-        {enGuide ? <div><CarteParcours key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'essais' ? suiviE : suiviV}/></div>}</div> : null}
+        {enGuide ? <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'essais' ? suiviE : suiviV}/></div>}</div> : null}
         <div>
           {enGuide && sceneGuide()}
           {enDefi && defi && (defi.genre === 'verdict' ? <div style={{ display: 'grid', gap: 10 }}><SceneNuages groupes={defi.g}/></div> : <SvgPuissance/>)}

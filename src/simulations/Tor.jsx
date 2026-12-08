@@ -448,7 +448,7 @@ export function SimulationTor() {
         {[[1, '1. Une alerte'], [2, '2. Réguler une température']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
       </div>}
       {!enExplore && <div className={`tr-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
-        {enGuide ? <div><CarteParcours key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'n' ? suiviN : suiviS}/></div>}</div> : null}
+        {enGuide ? <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'n' ? suiviN : suiviS}/></div>}</div> : null}
         <div>
           {enGuide && parc === 1 && <ScenePartie1 id={idE} seuilTxt={seuilTxt} setSeuilTxt={setSeuilTxt} Tf={Tf} setTf={setTf} releve={releve} setReleve={setReleve}/>}
           {enGuide && parc === 2 && <ScenePartie2 key={idE} id={idE} codeVals={codeVals} setCodeVals={setCodeVals} onVu={['unseuil', 'deuxseuils', 'ecart'].includes(idE) && (idE === 'unseuil' || (idE === 'deuxseuils' ? codeOk(36.5, 37.5) : codeOk(36, 38))) ? () => marquer(idE) : null}/>}
