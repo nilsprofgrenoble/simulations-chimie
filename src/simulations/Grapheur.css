@@ -91,6 +91,7 @@
 .gr-case input { width: 18px; height: 18px; }
 .gr-lecture-outil { margin-top: 8px; font-size: 14.5px; font-weight: 600; color: #0f172a; background: #f1f5f9; border-radius: 10px; padding: 6px 10px; line-height: 1.5; }
 .gr-svg-actif { cursor: crosshair; }
+.gr-svg-actif.tb-graph-svg-points { cursor: pointer; }
 .gr-entete-l { display: flex; align-items: center; gap: 2px; }
 .gr-in-formule { width: 120px; font-family: monospace; font-size: 13px; border-color: #7c3aed; text-align: left; }
 .gr-err-formule { font-size: 12px; font-weight: 400; color: #b91c1c; max-width: 150px; line-height: 1.3; }

@@ -43,4 +43,12 @@ ok(k2.cx.nom === 'Colonne A' && k2.series[0].s.x.length === 13 && !k2.inter, 'sa
   ok(eg.colonnes.length === 4 && eg.colonnes[3].nom === 't_B' && eg.courbes[0].ix === 3 && eg.ix === 0, 'vers le grapheur : abscisse propre reprise (' + JSON.stringify(eg.courbes[0]) + ')');
   const sans = calculerGraphique({ ...gp, s: [gp.s[0], { ...gp.s[1], px: undefined }] }, r);
   ok(!sans.series[1].propre && sans.series[1].s.x[0] === A[0][0], 'sans abscisse propre : la série suit l’abscisse commune'); }
+// point écarté (aberrant) : exclu des modèles, gardé dans la série ; modèle écrit à la main ajusté dans un graphique
+{ const c = { A1: 'V (mL)', B1: 'σ (mS/cm)' }; [[0, 1], [1, 3], [2, 5], [3, 40], [4, 9], [5, 11]].forEach(([x, y], i) => { c['A' + (i + 2)] = String(x); c['B' + (i + 2)] = String(y); });
+  const r = calculer(c), g = { px: 'A1:A7', ent: true, s: [{ p: 'B1:B7', ms: [{ modele: 'affine' }], ex: [4] }] }, k = calculerGraphique(g, r), t = k.series[0].modeles[0];
+  ok(k.series[0].s.x.length === 6 && k.series[0].exclus[3] && t.pl.sous.x.length === 5 && Math.abs(t.m.a - 2) < 1e-9 && Math.abs(t.m.b - 1) < 1e-9, 'point écarté exclu du modèle (droite y = 2x + 1 retrouvée)');
+  const k2 = calculerGraphique({ ...g, s: [{ ...g.s[0], ex: [], ms: [{ modele: 'libre', expr: 'a*x+b' }] }] }, r);
+  ok(k2.series[0].modeles[0].m && k2.series[0].modeles[0].m.params.length === 2, 'modèle écrit à la main ajusté dans un graphique');
+  const k3 = calculerGraphique({ ...g, s: [{ ...g.s[0], ms: [{ modele: 'libre', expr: 'a*' }] }] }, r);
+  ok(!k3.series[0].modeles[0].m && /incomplète/.test(k3.series[0].modeles[0].erreur), 'expression fausse : message d’erreur'); }
 console.log(`tableurGraphiques : ${n} vérifications réussies`);

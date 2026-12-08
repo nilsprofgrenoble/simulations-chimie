@@ -1,4 +1,4 @@
-import { lireOuverture, effacerOuverture, aller as allerOutil } from "../ouvertureFenetre";
+import { lireOuverture, effacerOuverture, aller as allerOutil, ouvrirOnglet } from "../ouvertureFenetre";
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
 import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
@@ -12,18 +12,20 @@ import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, enValeurs, decouperColle, formaterNombre, notationScientifique,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
-import { trierPlage, colonneCalculee, GRANDEURS_CALCULEES, AVEC_X, FENETRES, HYPOTHESES_CALCULEES } from "./tableurOutils";
+import { trierPlage, colonneCalculee, GRANDEURS_CALCULEES, AVEC_X, FENETRES, HYPOTHESES_CALCULEES, OPS_APERCU } from "./tableurOutils";
 import { insererSupprimer } from "./tableurInsertion";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { lireFichier, EXTENSIONS } from "./tableurImport";
 import { TAILLE_MAX } from "../grapheurClasse";
 import * as K from "./tableurClasseur";
-import { deposerFigure, demanderInsertionAuto } from "../passerelle";
-import { ObjetGraphique, EditeurGraphique, lignesResultats } from "./TableurGraphiques";
+import { deposerFigure, demanderInsertionAuto, effacerInsertionAuto } from "../passerelle";
+import { ObjetGraphique, EditeurGraphique, lignesResultats, ApercuCalcul } from "./TableurGraphiques";
 import { referencesFormule, cellulesCitees } from "./tableurRefs";
-import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, versGrapheur as donneesGrapheur, colonneDe, SERIES_MAX } from "./tableurGraphiques";
+import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, versGrapheur as donneesGrapheur, colonneDe, SERIES_MAX, MODELES_GRAPHIQUE } from "./tableurGraphiques";
+const NOM_MODELE_TABLEUR = Object.fromEntries(MODELES_GRAPHIQUE);
 import { SVG_MAX } from "./texteDoc";
-import { ecrire as ecrireNb } from "./grapheurModele";
+import { ecrire as ecrireNb, ecrireAvecIncertitude } from "./grapheurModele";
+import { parametres } from "./Grapheur";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
@@ -214,6 +216,16 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const titreDe = c => { const r = res[adresse(c, 0)]; return r && !r.e && typeof r.v === 'string' && r.v.trim() ? r.v.trim() : null; };
   const nomCourt = c => { const t = titreDe(c); return t ? t.replace(/\s*\(.*\)\s*$/, '') || nomColonne(c) : nomColonne(c); };
   const uniteDe = c => { const t = titreDe(c), m = t && /\(([^()]*)\)\s*$/.exec(t); return m ? m[1].trim() : ''; };
+  // colonnes remplies de la feuille, désignées par leur titre (menus déroulants des axes de l'éditeur de graphique)
+  const colonnesFeuille = useMemo(() => {
+    const L = [];
+    for (let c = 0; c < nc; c++) {
+      let der = -1;
+      for (let l = 0; l < nl; l++) { const r = res[adresse(c, l)]; if (r && !r.e && r.v !== '' && r.v != null) der = l; }
+      if (der >= 1) { const t = res[adresse(c, 0)], nom = t && typeof t.v === 'string' && t.v.trim() ? t.v.trim() : `colonne ${nomColonne(c)}`; L.push({ plage: `${nomColonne(c)}1:${nomColonne(c)}${der + 1}`, nom }); }
+    }
+    return L;
+  }, [res, nc, nl]);
   const ouvrirCalculee = () => { const cs = colonnesRemplies(); setGc(g => ({ ...g, y: cs.includes(sel.c) ? sel.c : cs[1] ?? cs[0] ?? 0, x: cs[0] ?? 0 })); setPanneau('calculee'); };
   const creerCalculee = () => {
     const titre = titreDe(gc.y) !== null || titreDe(gc.x) !== null, l1 = titre ? 1 : 0;
@@ -570,7 +582,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${z}`);
     if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le compte rendu (stockage du navigateur indisponible).'); return; }
     setMsg(''); setNote('');
-    demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le tableau à la fin du document
+    demanderInsertionAuto(q.id); if (ouvrirOnglet('texte', null)) effacerInsertionAuto();   // le traitement de texte s'ouvre (nouvel onglet, qui a reçu la demande) et pose le tableau à la fin du document
   };
   // ── Graphiques posés sur la feuille (comme dans Google Sheets) ; données et calculs : tableurGraphiques.js ──
   const graphiques = useMemo(() => etat.gx || [], [etat.gx]);
@@ -595,7 +607,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const fin = () => { window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', fin); try { if (w) window.localStorage.setItem('tableur-largeur-panneau-v1', String(w)); } catch { /* sans mémorisation */ } };
     window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', fin);
   };
-  const docke = !!(gEdite && vueAnalyse && ecranLarge && !panneau);
+  const docke = !!(gEdite && !panneau && (vueAnalyse || !ecranLarge));   // sur téléphone, le graphique suit toujours ses réglages (sinon le panneau le cache)
   useEffect(() => {
     if (!docke || !lateralRef.current || typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(([e]) => setLargeLat(Math.round(e.contentRect.width))); ro.observe(lateralRef.current); return () => ro.disconnect();
@@ -655,6 +667,24 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   }, [enChoix]);
   // Bornes d'un modèle posées au graphique : deux clics (début, fin)
   const attenteBorne = useRef(null);
+  // Point de mesure touché sur le graphique : sa cellule (colonne de la grandeur, même ligne) est sélectionnée et montrée dans le tableau
+  const colonneSerie = (g, k) => { const c = calcs[g.id], sr = c && c.series[k]; return sr && sr.cy ? sr.cy.col : null; };
+  const montrerPoint = (g, k, l) => {
+    const c = colonneSerie(g, k); if (c == null) return;
+    setSel({ c, l }); setAncre({ c, l }); setPlus([]);
+    setTimeout(() => { const td = racine.current && racine.current.querySelector(`td[aria-label="${adresse(c, l)}"]`); if (td && td.scrollIntoView) td.scrollIntoView({ block: 'center', inline: 'nearest' }); }, 0);
+  };
+  const exclurePoint = (g, k, l, v) => majG(g.id, e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ex: v ? [...new Set([...(x.ex || []), l])] : (x.ex || []).filter(q => q !== l) } : x)) }));
+  const effacerPoint = (g, k, l) => { const c = colonneSerie(g, k); if (c != null) maj(e => { delete e.c[adresse(c, l)]; return e; }); };
+  // Bornes du modèle en cours de réglage (bouton « Régler sur le graphique ») : deux poignées à faire glisser ; sans bornes, les extrémités des données
+  const poigneesDe = g => {
+    if (!bornesG || edG !== g.id) return null;
+    const [k, j] = bornesG.split(':').map(Number), c = calcs[g.id], sr = c && c.series[k], t = sr && sr.modeles[j];
+    if (!sr || !sr.s.x.length || !t) return null;
+    const xs = sr.s.x, lo = isFinite(t.pl.lo) ? t.pl.lo : Math.min(...xs), hi = isFinite(t.pl.hi) ? t.pl.hi : Math.max(...xs);
+    return { lo, hi, couleur: sr.axe === 'd' ? sr.couleur : t.couleur,
+      onChange: (a, b) => majG(g.id, e => ({ s: e.s.map((x, q) => (q === k ? { ...x, ms: (x.ms || []).map((m, r) => (r === j ? { ...m, bmin: ecrireNb(a, 4), bmax: ecrireNb(b, 4) } : m)) } : x)) })) };
+  };
   const poserBorne = (g, xv) => {
     if (!bornesG) return;
     const [k, j] = bornesG.split(':').map(Number);
@@ -665,7 +695,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   useEffect(() => { attenteBorne.current = null; }, [bornesG]);
   // Empreinte des données d'un graphique (sans sa position sur la feuille) : sert au tiroir du compte rendu pour proposer « Mettre à jour »
   const empreinteGraphique = g => { const c = calcs[g.id]; return empreinte(JSON.stringify([{ ...g, x: 0, y: 0 }, c && !c.vide ? c.series.map(sr => [sr.cy && sr.cy.nom, sr.s.x, sr.s.y]) : null])); };
-  const svgGraphique = id => { const el = racine.current && racine.current.querySelector(`[data-tb-graphique="${id}"] svg`); const t = el ? new XMLSerializer().serializeToString(el) : ''; return t ? compacterSvg(t) : ''; };
+  const svgGraphique = id => { const el = zoneOutil().querySelector(`[data-tb-graphique="${id}"] svg`); const t = el ? new XMLSerializer().serializeToString(el) : ''; return t ? compacterSvg(t) : ''; };
   useEffect(() => {
     if (!cr) return;
     cr.verifier(src => {
@@ -684,6 +714,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       return null;
     });
   });
+  // tout l'outil (feuille et panneau latéral) : le graphique de la vue d'analyse est dans le panneau, pas dans la feuille
+  const zoneOutil = () => (racine.current && (racine.current.closest('.tb-racine') || racine.current.parentElement)) || document;
   const actionGraphique = async (g, action) => {
     const calc = calcs[g.id];
     if (action === 'supprimer') {
@@ -692,8 +724,29 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       return;
     }
     if (calc.vide) { setMsg('Ce graphique n’a pas encore de données : choisissez l’axe X et une série dans l’éditeur.'); return; }
+    // écarts au modèle (graphique des résidus) ou résultats d'un modèle (tableau) : action « rapport-ecarts:k:j » / « rapport-resultats:k:j »
+    const mr = /^rapport-(ecarts|resultats):(\d+):(\d+)$/.exec(action);
+    if (mr) {
+      const [, quoi, k, j] = mr, sr = calc.series[Number(k)], t = sr && sr.modeles[Number(j)];
+      if (!t || !t.m) { setMsg('Ce modèle n’a pas de résultat (pas assez de points).'); return; }
+      const nomM = `${NOM_MODELE_TABLEUR[t.id] || t.id} de ${sr.cy.nom} en fonction de ${sr.cx.nom}`;
+      if (quoi === 'ecarts') {
+        const el = zoneOutil().querySelector(`[data-modele="${k}:${j}"] [data-residus] svg`), texte = el ? new XMLSerializer().serializeToString(el) : '';
+        if (!texte) { setMsg('Ouvrez d’abord « Écarts au modèle » dans l’onglet Modèle.'); return; }
+        const f = { k: 'img', svg: compacterSvg(texte) }, nom = `Écarts au modèle (${nomM})`;
+        if (cr) { cr.ajouter({ f, src: { s: ongletId }, nom }); return; }
+        const q = deposerFigure(f, nom); if (!q.ok) { setMsg('Impossible de garder la figure (stockage du navigateur indisponible).'); return; }
+        demanderInsertionAuto(q.id); if (ouvrirOnglet('texte', null)) effacerInsertionAuto(); return;
+      }
+      const { liste } = parametres(t.id, t.m, sr.cx, sr.cy), ui = sr.cy.unite ? ' ' + sr.cy.unite : '';
+      const rows = [['Résultat', `Valeur (incertitude-type)`], ...liste.map(p => [p.nom, t.m.ddl === 0 ? `${ecrireNb(p.val, 4)}${p.unite ? ' ' + p.unite : ''}` : ecrireAvecIncertitude(p.val, p.u, p.unite)]),
+        ...(t.id !== 'proportionnel' && isFinite(t.m.r2) ? [['R²', ecrireNb(t.m.r2, 5)]] : []), ...(t.m.ddl > 0 ? [['s (dispersion autour du modèle)', `${ecrireNb(t.m.sr, 2)}${ui}`]] : []),
+        ['Points utilisés', `${t.pl.sous.x.length} sur ${sr.s.x.length}`]];
+      if (cr) { cr.ajouter({ f: { k: 'tab', rows, ent: true }, src: { s: ongletId }, nom: `Résultats : ${nomM}` }); return; }
+      setMsg('Ouvrez votre compte rendu (bouton « Au compte rendu » de la barre) pour y ajouter les résultats.'); return;
+    }
     if (action === 'rapport') {
-      const svg = racine.current && racine.current.querySelector(`[data-tb-graphique="${g.id}"] svg`);
+      const svg = zoneOutil().querySelector(`[data-tb-graphique="${g.id}"] svg`);
       const texte = svg ? new XMLSerializer().serializeToString(svg) : '';
       if (!texte) return;
       if (texte.length > SVG_MAX) { setMsg('Ce graphique est trop détaillé pour être inséré dans le texte.'); return; }
@@ -701,7 +754,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (cr) { cr.ajouter({ f: { k: 'img', svg: compacterSvg(texte) }, src: { s: ongletId, g: g.id, e: empreinteGraphique(g) }, nom: nomG }); return; }
       const q = deposerFigure({ k: 'img', svg: texte }, g.titre || `Graphique ${nomG}`);
       if (!q.ok) { setMsg('Impossible de garder le graphique (stockage du navigateur indisponible).'); return; }
-      demanderInsertionAuto(q.id); allerOutil('texte', null);   // le traitement de texte s'ouvre et pose le graphique à la fin du document
+      demanderInsertionAuto(q.id); if (ouvrirOnglet('texte', null)) effacerInsertionAuto();   // le traitement de texte s'ouvre (nouvel onglet) et pose le graphique à la fin du document
       return;
     }
     if (action === 'imprimer') {
@@ -908,8 +961,16 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           <p className="gr-note"><b>Grandeur calculée</b> : le tableur crée une nouvelle colonne de <b>formules</b>, que vous pouvez lire et modifier cellule par cellule.</p>
           <label className="tb-ge-champ">Calcul<select className="gr-select" value={gc.op} onChange={ev => { const op = ev.target.value, f = FENETRES[op]; setGc(g => ({ ...g, op, n: f && !f[0].includes(g.n) ? f[1] : g.n })); }} aria-label="Calcul">{GRANDEURS_CALCULEES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
           <label className="tb-ge-champ">Grandeur y<select className="gr-select" value={gc.y} onChange={ev => setGc(g => ({ ...g, y: Number(ev.target.value) }))} aria-label="Colonne de y">{opt}</select></label>
-          {avecX && <label className="tb-ge-champ">Grandeur x (rangée par valeurs croissantes)<select className="gr-select" value={gc.x} onChange={ev => setGc(g => ({ ...g, x: Number(ev.target.value) }))} aria-label="Colonne de x">{opt}</select></label>}
+          {(avecX || OPS_APERCU.includes(gc.op)) && <label className="tb-ge-champ">Grandeur x {avecX ? '(rangée par valeurs croissantes)' : '(sert seulement à l’aperçu)'}<select className="gr-select" value={gc.x} onChange={ev => setGc(g => ({ ...g, x: Number(ev.target.value) }))} aria-label="Colonne de x">{opt}</select></label>}
           {fen && <label className="tb-ge-champ">Nombre de points de la fenêtre de lissage<select className="gr-select" value={fen[0].includes(gc.n) ? gc.n : fen[1]} onChange={ev => setGc(g => ({ ...g, n: Number(ev.target.value) }))} aria-label="Nombre de points">{fen[0].map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+          {OPS_APERCU.includes(gc.op) && (() => {   // aperçu du résultat, avant de créer la colonne
+            const l1 = titreDe(gc.y) !== null || titreDe(gc.x) !== null ? 1 : 0, nb = (c, l) => { const r = res[adresse(c, l)]; return r && !r.e && typeof r.v === 'number' ? r.v : NaN; };
+            let l2 = -1; for (let l = l1; l < LIGNES_MAX; l++) if (Number.isFinite(nb(gc.y, l))) l2 = l;
+            const ls = l2 >= l1 ? Array.from({ length: l2 - l1 + 1 }, (_, i) => l1 + i) : [];
+            const xs = ls.map(l => nb(gc.x, l)), ys = ls.map(l => nb(gc.y, l)), ok = ls.map((_, i) => Number.isFinite(xs[i]) && Number.isFinite(ys[i]));
+            return <ApercuCalcul op={gc.op} n={fen && fen[0].includes(gc.n) ? gc.n : fen ? fen[1] : 5} x={xs.filter((_, i) => ok[i])} y={ys.filter((_, i) => ok[i])}
+              cx={{ nom: nomCourt(gc.x), unite: uniteDe(gc.x) }} cy={{ nom: nomCourt(gc.y), unite: uniteDe(gc.y) }} largeur={300}/>;
+          })()}
           <p className="gr-note" data-hypotheses-calculee="1"><b>Hypothèses du calcul</b> : {HYPOTHESES_CALCULEES[gc.op] || 'Une formule par ligne, sur la colonne y.'}</p>
           <div className="gr-ligne-btn"><button type="button" onClick={creerCalculee} disabled={!cs.length} style={stylePetitBouton(true, '#7c3aed')}>Créer la colonne</button>
             <button type="button" onClick={() => setPanneau(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
@@ -928,13 +989,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       </div>; })()}
       {gEdite && !panneau && ecranLarge && <div className="tb-vue-bascule" role="group" aria-label="Où afficher le graphique">
         <button type="button" aria-pressed={vueAnalyse} className={vueAnalyse ? 'tb-actif' : ''} onClick={() => setVueAnalyse(true)} title="Le graphique s’affiche en grand à côté du tableau, avec ses réglages dessous">Graphique à côté du tableau</button>
-        <button type="button" aria-pressed={!vueAnalyse} className={!vueAnalyse ? 'tb-actif' : ''} onClick={() => setVueAnalyse(false)} title="Le graphique reste posé sur la feuille, comme dans Google Sheets">Sur la feuille</button>
+        <button type="button" aria-pressed={!vueAnalyse} className={!vueAnalyse ? 'tb-actif' : ''} onClick={() => { setVueAnalyse(false); const id = gEdite && gEdite.id; setTimeout(() => { const el = racine.current && racine.current.querySelector(`[data-tb-graphique="${id}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'center' }); }, 60); }} title="Le graphique reste posé sur la feuille, comme dans Google Sheets (le panneau s’élargit en tirant son bord gauche)">Sur la feuille</button>
       </div>}
-      {docke && (() => { const k = graphiques.findIndex(x => x.id === gEdite.id); return <div className="tb-graph-dock">
-        <ObjetGraphique integre largeur={Math.max(320, largeLat - 4)} hauteur={Math.max(250, Math.min(420, Math.round(largeLat * 0.6), Math.round(window.innerHeight * 0.36)))} g={gEdite} calc={calcs[gEdite.id]} z={1} gid={100 + k} choisi edite bornes={!!bornesG}
-          onChoisir={() => {}} onGeo={geo => majG(gEdite.id, geo)} onModifier={() => {}} onAction={a => actionGraphique(gEdite, a)} onPoser={xv => poserBorne(gEdite, xv)}/>
+      {docke && (() => { const k = graphiques.findIndex(x => x.id === gEdite.id); return <div className={bornesG ? "tb-graph-dock tb-graph-dock-bornes" : "tb-graph-dock"}>
+        <ObjetGraphique integre largeur={Math.max(320, largeLat - 4)} hauteur={Math.max(250, Math.min(420, Math.round(largeLat * 0.6), Math.round(window.innerHeight * 0.36)))} g={gEdite} calc={calcs[gEdite.id]} z={1} gid={100 + k} choisi edite bornes={!!bornesG} poignees={poigneesDe(gEdite)}
+          onChoisir={() => {}} onGeo={geo => majG(gEdite.id, geo)} onModifier={() => {}} onAction={a => actionGraphique(gEdite, a)} onPoser={xv => poserBorne(gEdite, xv)}
+          onPoint={(k, l) => montrerPoint(gEdite, k, l)} onExclure={(k, l, v) => exclurePoint(gEdite, k, l, v)} onEffacer={(k, l) => effacerPoint(gEdite, k, l)}/>
       </div>; })()}
-      {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}/>}
+      {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} colonnes={colonnesFeuille} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}/>}
       {toast && <div className="tb-toast" role="status"><span><Pic n="ok"/> {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer"><Pic n="x"/></button></div>}
       </aside></div>
       <div className="tb-formule">
@@ -981,7 +1043,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } } setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
         <div className={'tb-objets' + (enChoix ? ' tb-objets-transparents' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
-          {graphiques.map((g, k) => docke && g.id === gEdite.id ? <div key={g.id} className="tb-graph-fantome" style={{ left: g.x, top: g.y, width: g.w, height: g.h }} aria-hidden="true">Graphique affiché à droite</div> : <ObjetGraphique key={g.id} g={g} calc={calcs[g.id]} z={zoom.z} gid={100 + k} choisi={selG === g.id} edite={edG === g.id} bornes={edG === g.id && !!bornesG}
+          {graphiques.map((g, k) => docke && g.id === gEdite.id ? <div key={g.id} className="tb-graph-fantome" style={{ left: g.x, top: g.y, width: g.w, height: g.h }} aria-hidden="true">Graphique affiché à droite</div> : <ObjetGraphique key={g.id} g={g} calc={calcs[g.id]} z={zoom.z} gid={100 + k} choisi={selG === g.id} edite={edG === g.id} bornes={edG === g.id && !!bornesG} poignees={poigneesDe(g)}
             onChoisir={() => { setSelG(g.id); if (edG && edG !== g.id) { setEdG(g.id); setChoixG(null); setBornesG(null); } }} onGeo={geo => majG(g.id, geo)}
             onModifier={() => { setSelG(g.id); setEdG(g.id); setPanneau(null); setChoixG(null); setBornesG(null); }} onAction={a => actionGraphique(g, a)} onPoser={xv => poserBorne(g, xv)}/>)}
         </div>

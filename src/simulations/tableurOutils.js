@@ -54,6 +54,8 @@ export const GRANDEURS_CALCULEES = [
   ['glissante', 'Lissage : moyenne glissante de y'], ['mediane', 'Lissage : médiane glissante de y'], ['savgol', 'Lissage de Savitzky-Golay (parabole glissante)'], ['ecart', 'Écart à la moyenne : y − moyenne'], ['inverse', 'Inverse : 1/y'], ['ln', 'Logarithme népérien : ln(y)'], ['log', 'Logarithme décimal : log(y)'],
 ];
 // Calculs qui ont besoin de x, et réglage du nombre de points (choix proposés, valeur par défaut)
+// Calculs dont le panneau montre un aperçu (mesures et résultat) avant de créer la colonne
+export const OPS_APERCU = ['glissante', 'mediane', 'savgol', 'derivee', 'derivee2'];
 export const AVEC_X = ['derivee', 'derivee2', 'integrale', 'savgol'];
 export const FENETRES = { glissante: [[3, 5, 7, 9], 5], mediane: [[3, 5, 7, 9], 5], savgol: [[5, 7, 9, 11, 15], 7] };
 // Hypothèses de calcul, affichées dans le panneau « Grandeur calculée »

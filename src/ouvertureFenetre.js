@@ -21,12 +21,14 @@ export function aller(outil, id) {
 // (preparerOnglet, sinon certains navigateurs, Safari notamment, le bloquent), puis dirigé vers le document (ouvrirOnglet(outil, id, onglet)).
 export function preparerOnglet() { try { return window.open('', '_blank'); } catch { return null; } }
 export function fermerOnglet(w) { try { if (w && !w.closed) w.close(); } catch { /* rien */ } }
+// Renvoie vrai si un nouvel onglet s'est ouvert.
 export function ouvrirOnglet(outil, id, onglet) {
   const u = new URL(window.location.href); u.search = ''; u.hash = '';
   u.searchParams.set('sim', String(IDS_OUTILS[outil])); if (id) u.searchParams.set('ouvrir', String(id)); u.searchParams.set('onglet', 'document');
   let w = onglet && !onglet.closed ? onglet : null;
   try { if (w) w.location.href = u.toString(); else w = window.open(u.toString(), '_blank'); } catch { w = null; }
   if (!w) aller(outil, id);
+  return !!w;   // vrai : un nouvel onglet s'est ouvert ; faux : ouverture dans le même onglet (fenêtre bloquée)
 }
 
 // Onglet « document » : ouvert par « Nouveau » ou « Ouvrir » (nouvel onglet), présenté comme un document Google (barre fine, sans l'en-tête du site).
