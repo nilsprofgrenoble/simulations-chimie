@@ -18,5 +18,7 @@ export const RETIRES = new Set([
   // Indice de stabilité inventé par le site ; extractions successives (coefficient de distribution D absent du programme)  ; comparaison de protocoles en « unités fictives »
   '36:sta-donneurs', '36:extrac-passes', '77:plausible:extrac-val-passes', '37:prevoir:extrac-ana-passes',
   '34:synthese-comparer-protocoles',
+  // Pertes de charge : formule de Darcy (λ·L/d·½ρv²) hors programme, extrapolation ∝ Q³
+  '77:plausible:flu-pertes-conduite', '77:plausible:flu-pertes-conduite-ok', '37:prevoir:pertes',
 ]);
 export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);

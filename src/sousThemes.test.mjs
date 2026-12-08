@@ -23,7 +23,7 @@ ok(!dansSousTheme('37:prevoir:diametre2', st), 'exercice voisin non confondu');
 
 // Répartition sur le chapitre « tstl-fluides » avec des exercices fictifs
 const e = (cle, comp = 'ANA', niveau) => ({ cle, comp, niveau, titre: cle });
-const exos = [e('34:flu-debit.0', "S'APP"), e('34:flu-debit.1', "S'APP"), e('37:prevoir:pertes'), e('77:plausible:flu-conv-debit', 'VAL', 1), e('37:prevoir:inconnu')];
+const exos = [e('34:flu-debit.0', "S'APP"), e('34:flu-debit.1', "S'APP"), e('37:prevoir:pertes-longueur'), e('77:plausible:flu-conv-debit', 'VAL', 1), e('37:prevoir:inconnu')];
 const r = repartir(exos, 'tstl-fluides');
 ok(r.themes.map(t => t.st.id).join() === 'debit,pertes', 'ordre du programme, sous-thèmes vides omis');
 ok(r.themes[0].exos.length === 3, 'le sous-thème « débit » regroupe énoncé et VAL');
