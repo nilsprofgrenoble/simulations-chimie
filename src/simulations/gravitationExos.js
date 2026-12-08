@@ -8,7 +8,7 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const GRV_ANA = [
   { id: 'grv-ana-reciproque', domaine: DOM, titre: 'Un satellite plus massif',
-    enonce: 'Un satellite de 500 kg tourne autour de la Terre. On le remplace par un satellite de 5 000 kg, placé à la même distance du centre de la Terre. On compare la force exercée par la Terre sur le satellite à celle exercée par le satellite sur la Terre.', q: 'Que deviennent ces deux forces par rapport à celles du satellite de 500 kg ?', options: [
+    enonce: 'Un satellite de 500 kg tourne autour de la Terre. On le remplace par un satellite de 5 000 kg, placé à la même distance du centre de la Terre. On compare la force exercée par la Terre sur le satellite à celle exercée par le satellite sur la Terre. Relation fournie : F = G × mA × mB / d².', q: 'Que deviennent ces deux forces par rapport à celles du satellite de 500 kg ?', options: [
       F('la force sur le satellite est multipliée par 10, celle sur la Terre ne change pas', 'L’interaction est réciproque : la Terre et le satellite exercent l’un sur l’autre des forces de même valeur.'),
       F('la force sur le satellite est multipliée par 10, celle sur la Terre est divisée par 10', 'Les deux forces ont toujours la même valeur : elles varient de la même façon.'),
       V('elles sont toutes deux multipliées par 10, et restent égales en valeur', 'F = frac(G × m_A × m_B|d²) est proportionnelle à m_satellite : les deux forces, de même valeur, sont multipliées par 10.'),
@@ -20,7 +20,7 @@ export const GRV_ANA = [
       F('la force est plus grande sur le corps le plus léger, car il est plus facile à attirer', 'La valeur de la force est la même sur les deux corps : c’est l’accélération qui diffère, pas la force.'),
     ] } },
   { id: 'grv-ana-distance', domaine: DOM, titre: 'Trois fois plus loin',
-    enonce: 'Deux astéroïdes s’attirent avec une force gravitationnelle de valeur F. On éloigne l’un de l’autre de façon à tripler la distance qui les sépare (les masses ne changent pas).', q: 'Que devient la valeur de la force ?', options: [
+    enonce: 'Deux astéroïdes s’attirent avec une force gravitationnelle de valeur F. On éloigne l’un de l’autre de façon à tripler la distance qui les sépare (les masses ne changent pas). Relation fournie : F = G × mA × mB / d².', q: 'Que devient la valeur de la force ?', options: [
       F('elle est divisée par 3 : F est inversement proportionnelle à d', 'La distance intervient au carré dans la formule.'),
       F('elle est multipliée par 3 : plus la distance est grande, plus F est grande', 'F diminue quand la distance augmente.'),
       V('elle est divisée par 9 : F varie en 1/d², donc elle devient un neuvième', 'F = frac(G × m_A × m_B|d²) : si d est multipliée par 3, F est divisée par 3² = 9.'),
@@ -44,7 +44,7 @@ export const GRV_ANA = [
       V('la masse est propre à la sonde, alors que le poids dépend de l’intensité de pesanteur g du lieu', 'P = m × g : m ne change pas, g est plus petit sur Mars.'),
     ] } },
   { id: 'grv-ana-altitude', domaine: DOM, titre: 'En orbite basse',
-    enonce: 'Un satellite est en orbite à 400 km d’altitude, soit une distance au centre de la Terre un peu plus grande que le rayon terrestre (6 400 km). On compare l’intensité de pesanteur g à cette altitude et sur le sol.', q: 'Comment se comparent ces deux valeurs ?', options: [
+    enonce: 'Un satellite est en orbite à 400 km d’altitude, soit une distance au centre de la Terre un peu plus grande que le rayon terrestre (6 400 km). On compare l’intensité de pesanteur g à cette altitude et sur le sol. Relation fournie : g = G × M / d², où d est la distance au centre de la Terre.', q: 'Comment se comparent ces deux valeurs ?', options: [
       F('nulle à 400 km : le satellite est en apesanteur', 'La gravitation agit encore : l’apesanteur apparente vient du mouvement, pas de l’absence de g.'),
       F('exactement la même, car 400 km est très petit devant la Terre', 'La valeur est un peu plus petite : environ 89 % de la valeur au sol.'),
       V('un peu plus petite à 400 km, sans jamais être nulle là-haut', 'g = frac(G × M|(R + h)²) diminue légèrement quand h augmente, mais reste proche de 9,8 N/kg.'),
@@ -60,7 +60,7 @@ export const GRV_ANA = [
 export const GRV_VAL = [
   P({ id: 'grv-val-force', domaine: DOM, niveau: 1, titre: 'Force entre deux blocs : la distance au carré oubliée', plausible: false,
     enonce: 'Un élève calcule la force gravitationnelle entre deux blocs de 1 000 kg séparés de 2,0 m : « F = frac(G × m_A × m_B|d) = frac(6,67×10⁻¹¹ × 1 000 × 1 000|2,0) ≈ 3,3×10⁻⁵ N. »',
-    reperes: [['Poids d’un grain de sable de 1 mg', 'environ 10⁻⁵ N'], ['Constante de gravitation G', '6,67×10⁻¹¹ N·m²·kg⁻²']],
+    reperes: [['Relation fournie', 'F = G × mA × mB / d²'], ['Poids d’un grain de sable de 1 mg', 'environ 10⁻⁵ N'], ['Constante de gravitation G', '6,67×10⁻¹¹ N·m²·kg⁻²']],
     estimation: { q: 'À 1,0 m de distance, la force entre les deux blocs vaudrait 6,7×10⁻⁵ N. On éloigne les blocs à 2,0 m. Quelle valeur attend-on à peu près ?', aide: 'La force gravitationnelle diminue plus vite que la distance n’augmente. Quand d est multipliée par 2, par quel nombre F est-elle divisée ?', conclusion: 'À 2,0 m, la force est divisée par 4 : environ 1,7×10⁻⁵ N. L’affirmation (3,3×10⁻⁵ N) est deux fois trop grande : elle n’est pas plausible.', options: [
       F('environ 3,3×10⁻⁵ N, deux fois moins', 'La force n’est pas inversement proportionnelle à d, mais à d² : doubler la distance la divise par 4.'),
       V('environ 1,7×10⁻⁵ N, quatre fois moins', 'F est proportionnelle à frac(1|d²) : d doublée, F divisée par 2² = 4.'),

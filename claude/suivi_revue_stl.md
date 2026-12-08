@@ -41,6 +41,7 @@ Un chapitre n'est « revu » qu'au statut 4.
 - Lot 11 : ANA1535 (m ∝ t trivial), ANA1423 et REA239 (charge moyenne d'un hybride) retirés ; SAPP713-714 et SAPP715-716 masqués.
 - Lot 12 : doublons retirés : VAL273, ANA915, VAL747, VAL748, ANA1326, ANA1347 ; ANA1295 (K′ = √K) retiré.
 - Lot 13 : retirés ANA1461 (vision scotopique), VAL207 (œil myope), VAL643 (AFM), REA291 (champ d'un miroir plan), VAL853 (propagation avec tan), ANA1513, ANA1275, ANA1162 (doublons) ; masqués SAPP763-766, SAPP785-786, SAPP789-790, SAPP811-814.
+- Formules ajoutées (décision de Nils pour les points « à trancher » : on garde et on fournit la relation) : VAL164, VAL165, VAL270 (relations de pH d'acide et de base faibles), ANA1375 (E = hc/λ), ANA1279, ANA1280, ANA1282, VAL751 (loi de gravitation), REA152 (ΔU = mcΔT), REA215 (tensions en série). Les SAPP et les autres REA affichaient déjà leurs formules ; ANA304 reste un choix de relation (les relations du formulaire sont à choisir).
 - Ajouts : ANA1665 (hypothèses de la relation de Nernst) ; SAPP947 (schéma d'échangeur à contre-courant) ; SAPP948 (schéma de montage de distillation) ; VAL964-965 (confronter le modèle masse-ressort et la mesure) ; SAPP949 (schéma d'électrolyseur).
 - Les REA « calcul » BTS (rhéologie, couleur, fluorescence X, ICP…) relèvent du BTS, hors périmètre TSTL.
 

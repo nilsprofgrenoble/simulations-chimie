@@ -9,7 +9,7 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 
 export const UVS_ANA = [
   { id: 'uvs-ana-energie', domaine: DOM, titre: 'Énergie d’un photon quand λ est divisée par 2',
-    enonce: 'Un colorant est éclairé par un rayonnement monochromatique de longueur d’onde 600 nm (visible). On le remplace par un rayonnement ultraviolet dont la longueur d’onde est divisée par 2 (300 nm).', q: 'L’énergie d’un photon est alors :', options: [
+    enonce: 'Un colorant est éclairé par un rayonnement monochromatique de longueur d’onde 600 nm (visible). On le remplace par un rayonnement ultraviolet dont la longueur d’onde est divisée par 2 (300 nm). Relation fournie : E = h·c/λ.', q: 'L’énergie d’un photon est alors :', options: [
       V('multipliée par 2', 'E = h frac(c|λ) : E est inversement proportionnelle à λ, donc λ divisée par 2 multiplie E par 2.'),
       F('divisée par 2', 'Le sens de variation est inversé : E ne varie pas dans le même sens que λ.'),
       F('inchangée, car la célérité de la lumière reste la même', 'La célérité est la même, mais elle n’est pas la seule grandeur de la relation : λ y figure aussi.'),
