@@ -38,7 +38,7 @@ export function Etiquette({ type, court = false }) {
 }
 
 // Adresse directe d'une activité (pour l'ouvrir dans un nouvel onglet)
-function urlActivite(it) {
+export function urlActivite(it) {
   const u = new URL(window.location.href);
   ['ex', 'chap', 'depuis', 'type', 'niv', 'ens', 'ch', 'st', 'dif'].forEach(k => u.searchParams.delete(k));
   u.searchParams.set('sim', String(it.atelier || it.sim));

@@ -7,7 +7,7 @@ import { catalogueDevoirs } from "./catalogue";
 import { NIVEAUX_CHAPITRES, chapitresDuNiveau, chapitreDe } from "../chapitres";
 import { MAX_EXOS, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn } from "../devoirs";
 import { Pic } from "../Pictos";
-import { Etiquette } from "./DevoirsTP";
+import { Etiquette, urlActivite } from "./DevoirsTP";
 import { dateHeure } from "../devoirsClasse";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -194,13 +194,19 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           <span style={{ fontSize: 12.5, color: KIT.txt2 }}>S’applique à la liste affichée (calculs REA exclus), dans la limite de {MAX_EXOS}.</span>
         </div>
         <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="Chercher (mot du titre, ANA, REA, S'APP, DÉFI…)" style={champ} aria-label="Chercher un exercice" />
-        <div style={{ maxHeight: 250, overflowY: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff' }}>
+        <div style={{ maxHeight: 380, overflowY: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff' }}>
           {filtres.length === 0 && <div style={{ padding: 10, fontSize: 13.5, color: KIT.txt2 }}>Aucun résultat.</div>}
           {filtres.map(i => { const coche = choix.includes(i.cle); return (
-            <label key={i.cle} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '5px 9px', fontSize: 13.5, cursor: 'pointer', background: coche ? '#eaf2fb' : 'transparent', borderBottom: `1px solid ${KIT.bord}` }}>
-              <input type="checkbox" checked={coche} disabled={!coche && choix.length >= MAX_EXOS} onChange={() => bascule(i.cle)} style={{ marginTop: 3, accentColor: '#0b4f94' }} />
-              <span><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{i.comp === 'SIM' && <span style={{ color: KIT.txt2 }}>{noteSim(i)}</span>}</span>
-            </label>); })}
+            <div key={i.cle} data-ligne-catalogue={i.cle} style={{ display: 'flex', alignItems: 'stretch', background: coche ? '#eaf2fb' : 'transparent', borderBottom: `1px solid ${KIT.bord}` }}>
+              <label style={{ flex: 1, minWidth: 0, display: 'flex', gap: 8, alignItems: 'flex-start', padding: '5px 9px', fontSize: 13.5, cursor: 'pointer' }}>
+                <input type="checkbox" checked={coche} disabled={!coche && choix.length >= MAX_EXOS} onChange={() => bascule(i.cle)} style={{ marginTop: 3, accentColor: '#0b4f94' }} />
+                <span><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{i.comp === 'SIM' && <span style={{ color: KIT.txt2 }}>{noteSim(i)}</span>}</span>
+              </label>
+              <a href={urlActivite(i)} target="_blank" rel="noopener noreferrer" data-apercu-activite={i.cle}
+                title={`Voir ${i.atelier ? 'cet exercice' : i.comp === 'DÉFI' ? 'cette simulation et son défi' : 'cette simulation'} dans un nouvel onglet, comme le verront les élèves`}
+                aria-label={`Voir « ${i.titre} » dans un nouvel onglet`}
+                style={{ flex: '0 0 auto', alignSelf: 'center', margin: '0 8px', padding: '3px 10px', borderRadius: 999, border: `1px solid ${KIT.bord}`, background: '#fff', color: ROSE, font: '700 12.5px Inter, system-ui, sans-serif', textDecoration: 'none', whiteSpace: 'nowrap' }}>Aperçu ↗</a>
+            </div>); })}
         </div>
         {choix.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2 }}>Choisis : {choix.map(c => par.get(c)?.titre || c).join(' · ')}</div>}
         </>}
