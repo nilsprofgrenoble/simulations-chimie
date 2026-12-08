@@ -34,7 +34,8 @@ Un chapitre n'est « revu » qu'au statut 4.
 - Lot 4 : ANA315/318/1293 ajustés ; VAL810, VAL260, ANA1254, ANA1308 retirés.
 - Lot 5 (revue des Réaliser) : REA241 (indice de stabilité inventé), REA53 + ANA483 + VAL266 (coefficient de distribution D), SAPP129 (unités fictives). REA337/ANA1640/VAL946 (puissance ∝ amplitude²) conservés : la capacité est au programme.
 - Lot 6 : pertes de charge de Darcy hors programme : ANA85, VAL531, VAL532.
-- Ajouts : ANA1665 (hypothèses de la relation de Nernst) ; SAPP947 (schéma d'échangeur à contre-courant) ; SAPP948 (schéma de montage de distillation) ; VAL964-965 (confronter le modèle masse-ressort et la mesure).
+- Lot 7 : REA47, REA209, REA188, REA170, ANA1296 retirés ; SAPP620-621 masqués (calculs au-delà des capacités).
+- Ajouts : ANA1665 (hypothèses de la relation de Nernst) ; SAPP947 (schéma d'échangeur à contre-courant) ; SAPP948 (schéma de montage de distillation) ; VAL964-965 (confronter le modèle masse-ressort et la mesure) ; SAPP949 (schéma d'électrolyseur).
 - Les REA « calcul » BTS (rhéologie, couleur, fluorescence X, ICP…) relèvent du BTS, hors périmètre TSTL.
 
 ## À trancher par Nils (programme : mention partielle)
