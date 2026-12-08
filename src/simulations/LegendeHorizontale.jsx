@@ -5,11 +5,11 @@ import { Pic } from "../Pictos";
 // Boucle de régulation à compléter, disposée à l'horizontale comme dans les annales : les titres sont donnés, l'élève dépose les éléments
 // de la situation (étiquettes) dans les cadres « … ». Glisser-déposer (souris ou doigt) ; sinon toucher une étiquette puis toucher un cadre.
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
-const W = 640, H = 350, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
+const W = 700, H = 350, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
 const CADRES = {
-  consigne: [4, 162, 84, 48], regulateur: [92, 128, 116, 48], actionneur: [286, 128, 116, 48],
-  reglante: [360, 52, 120, 56], perturbation: [500, 6, 130, 44], reglee: [520, 188, 118, 56], capteur: [286, 262, 116, 48],
+  consigne: [4, 162, 84, 48], regulateur: [98, 136, 104, 50], actionneur: [292, 136, 104, 50],
+  reglante: [320, 56, 120, 48], perturbation: [470, 24, 130, 46], reglee: [602, 86, 94, 56], capteur: [292, 272, 104, 50],
 };
 const pct = ([x, y, w, h]) => ({ left: `${x / W * 100}%`, top: `${y / H * 100}%`, width: `${w / W * 100}%`, height: `${h / H * 100}%` });
 const Fl = ({ x1, y1, x2, y2 }) => {
@@ -61,24 +61,20 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
   return (
     <div data-legende style={{ userSelect: 'none' }}>
       <div style={{ overflowX: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: 'white' }}>
-      <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 700, margin: '0 auto' }}>
+      <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 760, margin: '0 auto' }}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Boucle de régulation horizontale : régulateur, actionneur, procédé, capteur ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
           <T x={48} y={136} t="consigne W" w={400}/>
           <Fl x1={4} y1={152} x2={92} y2={152}/>
-          <rect x="92" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={150} y={124} t="régulateur :" w={700}/>
-          <Fl x1={208} y1={152} x2={286} y2={152}/><T x={247} y={96} t="signal de" a="middle" w={400}/><T x={247} y={113} t="commande Y" a="middle" w={400}/>
-          <rect x="286" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={124} t="actionneur :" w={700}/>
-          <Fl x1={402} y1={152} x2={470} y2={152}/><T x={420} y={44} t="grandeur réglante :" a="middle" w={400}/>
-          <rect x="470" y="108" width="140" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.6"/><T x={540} y={146} t={nomProcede} w={800}/>
-          
-          <Fl x1={540} y1={52} x2={540} y2={108}/>
-          <Fl x1={610} y1={152} x2={636} y2={152}/>
-          <polyline points="574,152 574,222" fill="none" stroke={ENCRE} strokeWidth="2.4"/>
-          <T x={576} y={258} t="grandeur réglée :" w={400}/>
-          <polyline points="574,152 574,286 410,286" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={420} y1={286} x2={402} y2={286}/>
-          <rect x="286" y="244" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={260} t="capteur de :" w={700}/>
-          <polyline points="286,286 150,286 150,196" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={150} y1={210} x2={150} y2={192}/><T x={218} y={340} t="signal de mesure X" w={400}/>
-          <T x={560} y={30} t="grandeur perturbatrice :" a="middle" w={400}/>
+          <rect x="92" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={150} y={126} t="régulateur :" w={700}/>
+          <Fl x1={208} y1={152} x2={286} y2={152}/><T x={247} y={82} t="signal de" w={400}/><T x={247} y={99} t="commande Y" w={400}/>
+          <rect x="286" y="108" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={126} t="actionneur :" w={700}/>
+          <Fl x1={402} y1={152} x2={470} y2={152}/><T x={380} y={44} t="grandeur réglante :" w={400}/>
+          <rect x="470" y="108" width="130" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.6"/><T x={535} y={156} t={nomProcede} w={800}/>
+          <T x={535} y={14} t="grandeur perturbatrice :" w={400}/><Fl x1={535} y1={70} x2={535} y2={108}/>
+          <Fl x1={600} y1={152} x2={694} y2={152}/><T x={648} y={78} t="grandeur réglée :" w={400}/>
+          <polyline points="650,152 650,286 410,286" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={420} y1={286} x2={402} y2={286}/>
+          <rect x="286" y="244" width="116" height="84" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={344} y={262} t="capteur de :" w={700}/>
+          <polyline points="286,286 150,286 150,196" fill="none" stroke={ENCRE} strokeWidth="2.4" strokeLinejoin="round"/><Fl x1={150} y1={210} x2={150} y2={192}/><T x={218} y={342} t="signal de mesure X" w={400}/>
         </svg>
         {zones.map(z => (
           <div key={z.id} data-zone={z.id} role="button" tabIndex={0} aria-label={`Cadre ${z.id}`} style={styleCadre(z)}
