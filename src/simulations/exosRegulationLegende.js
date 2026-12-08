@@ -3,25 +3,27 @@
 const V = (t, e) => [t, true, e];
 const F = (t, e) => [t, false, e];
 const TERMES = [
-  ['consigne', 'Consigne'], ['comparateur', 'Comparateur'], ['regulateur', 'Régulateur'], ['actionneur', 'Actionneur'],
-  ['procede', 'Procédé'], ['capteur', 'Capteur'], ['perturbation', 'Perturbation'],
+  ['t4', '4 °C'], ['regul', 'Boîtier de régulation'], ['groupe', 'Groupe froid'], ['puiss', 'Puissance frigorifique'],
+  ['portes', 'Ouverture des portes'], ['tcaisse', 'Température de la caisse'], ['sonde', 'Sonde de température'],
+  ['carbu', 'Débit de carburant'], ['hygro', 'Humidité de la caisse'],
 ];
 
 export const EXERCICES = [
   {
-    id: 'reg-legende-camion', domaine: 'Régulation', niveau: 1, titre: 'Légender la boucle de régulation d’un camion frigorifique',
+    id: 'reg-legende-camion', domaine: 'Régulation', niveau: 1, titre: 'Compléter la boucle de régulation d’un camion frigorifique',
     construire: () => ({
       enonce: 'Dans un camion frigorifique, la température de la caisse est maintenue à 4 °C. Une sonde mesure la température de la caisse ; un régulateur compare cette mesure à la valeur voulue et commande le groupe froid. Quand le chauffeur ouvre les portes pour décharger, de l’air chaud entre dans la caisse.',
       etapes: [
         {
-          id: 'leg', type: 'legende', titre: 'Légender le schéma', q: 'Associez chaque numéro du schéma à l’élément du camion frigorifique qu’il représente : choisissez le nom qui convient dans chaque liste.',
+          id: 'leg', type: 'legende', titre: 'Compléter le schéma', q: 'Complétez le schéma de la régulation : placez chaque étiquette dans le cadre qui convient. Deux étiquettes ne servent pas.',
           aide: 'Suivez le sens des flèches : la consigne et la mesure arrivent au comparateur, l’écart va au régulateur, qui commande l’actionneur, qui agit sur le procédé. La mesure revient par le capteur.',
-          points: [
-            { n: 1, x: 112, y: 34, bonne: 'consigne' }, { n: 2, x: 222, y: 70, bonne: 'comparateur' }, { n: 3, x: 108, y: 132, bonne: 'regulateur' },
-            { n: 4, x: 108, y: 224, bonne: 'actionneur' }, { n: 5, x: 108, y: 316, bonne: 'procede' }, { n: 6, x: 20, y: 336, bonne: 'capteur' }, { n: 7, x: 350, y: 296, bonne: 'perturbation' },
+          nomProcede: 'caisse du camion',
+          zones: [
+            { id: 'consigne', bonne: 't4' }, { id: 'regulateur', bonne: 'regul' }, { id: 'actionneur', bonne: 'groupe' }, { id: 'reglante', bonne: 'puiss' },
+            { id: 'perturbation', bonne: 'portes' }, { id: 'reglee', bonne: 'tcaisse' }, { id: 'capteur', bonne: 'sonde' },
           ],
           termes: TERMES,
-          expl: 'Ici : consigne = 4 °C voulus (1) ; comparateur (2) ; régulateur (3) ; actionneur = groupe froid (4) ; procédé = caisse du camion (5) ; capteur = sonde de température (6) ; perturbation = ouverture des portes (7).',
+          expl: 'Consigne : 4 °C voulus. Régulateur : boîtier de régulation. Actionneur : groupe froid, qui fournit la puissance frigorifique (grandeur réglante). Grandeur réglée : température de la caisse, mesurée par la sonde (capteur). Perturbation : ouverture des portes.',
         },
         {
           id: 'grandeur', titre: 'La grandeur réglée', q: 'Quelle est la grandeur réglée de cette régulation ?',
