@@ -78,9 +78,9 @@ export function SceneDroite({ an, montreX0 = true, titreX = 'x = Cet·Vet·Vtot,
   const W = 480, H = 300, mg = { l: 62, r: 18, t: 18, b: 48 };
   if (!an) return null;
   const xs = an.pts.map(q => q.x), ys = an.pts.map(q => q.y), x0 = -an.b / an.a;
-  const xmin = montreX0 ? Math.min(x0, 0) * 1.08 : 0, xmax = Math.max(...xs) * 1.08 || 1, ymax = Math.max(...ys, an.b) * 1.08 || 1;
+  const xmax = Math.max(...xs) * 1.08 || 1, xmin = montreX0 ? Math.min(x0, 0) * 1.08 : -0.1 * xmax, ymax = Math.max(...ys, an.b) * 1.08 || 1;
   const X = v => ech(v, xmin, xmax, mg.l, W - mg.r), Y = v => ech(v, 0, ymax, H - mg.b, mg.t);
-  const xa = montreX0 ? x0 : 0;
+  const xa = montreX0 ? x0 : xmin;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Droite des ajouts dosés : volume corrigé en fonction de la quantité ajoutée ; pente ${M.nbs(an.a, 3)} mL par microgramme, ordonnée à l’origine ${nb(an.b, 1)} mL.`} style={{ display: 'block', maxWidth: 480, margin: '0 auto' }}>
       <rect x="1.5" y="1.5" width={W - 3} height={H - 3} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
@@ -89,11 +89,12 @@ export function SceneDroite({ an, montreX0 = true, titreX = 'x = Cet·Vet·Vtot,
       {montreX0 && <circle cx={X(x0)} cy={Y(0)} r="6.5" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/>}
       <g>
         {montreX0 && <g><circle cx={X(0) + 18} cy={mg.t + 14} r="6" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/><text x={X(0) + 30} y={mg.t + 19} fontSize="13.5" fontWeight="700" fill="#c2410c">l’extrapolation coupe l’axe des x</text></g>}
-        <g><circle cx={X(0) + 18} cy={mg.t + 36} r="8" fill="none" stroke={GRIS} strokeWidth="2.6"/><text x={X(0) + 30} y={mg.t + 41} fontSize="13.5" fontWeight="700" fill={GRIS}>ordonnée à l’origine b : {nb(an.b, 1)}{NB}mL</text></g>
+        <g><circle cx={X(0) + 18} cy={mg.t + 36} r="8" fill="none" stroke="#0f172a" strokeWidth="2.6"/><text x={X(0) + 30} y={mg.t + 41} fontSize="13.5" fontWeight="700" fill="#0f172a" style={halo}>b = ordonnée à l’origine : {nb(an.b, 1)}{NB}mL</text></g>
       </g>
-      {montreX0 && <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={mg.t} stroke="#475569" strokeWidth="2"/>}
+      <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={mg.t} stroke="#94a3b8" strokeWidth="1.6"/>
+      <line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(an.b)} stroke="#0f172a" strokeWidth="6" strokeLinecap="butt"/>
       {an.pts.map((q, i) => <circle key={i} cx={X(q.x)} cy={Y(q.y)} r="6" fill={BLEU} stroke="#fff" strokeWidth="1.6"/>)}
-      <circle cx={X(0)} cy={Y(an.b)} r="11" fill="none" stroke={GRIS} strokeWidth="2.6"/>
+      <circle cx={X(0)} cy={Y(an.b)} r="12" fill="none" stroke="#0f172a" strokeWidth="2.8"/>
     </svg>);
 }
 
