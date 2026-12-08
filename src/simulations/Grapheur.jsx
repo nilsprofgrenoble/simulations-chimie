@@ -69,7 +69,7 @@ function axe(vals, log) {
 // ── Graphique ──────────────────────────────────────────────────────────────────────────────────
 // Un graphique peut porter plusieurs courbes (axe d'ordonnées de gauche ou de droite). Chaque courbe : { key, s, c (colonne), couleur, forme, mode, pts, axe, principale }.
 // Seule la courbe principale porte le modèle, les barres d'incertitude et la tangente.
-const W0 = 360, H0 = 270, ML = 46, MR = 12, MT = 12, MB = 42, MR_DROITE = 62;
+const W0 = 360, H0 = 270, ML0 = 46, MR = 12, MT = 12, MB = 42, MR_DROITE = 62;
 const MODES = [['nuage', 'Nuage de points'], ['segments', 'Segments'], ['lissee', 'Courbe lissée'], ['histogramme', 'Histogramme']];
 
 // Repère d'un point de mesure : rond, carré, losange, triangle (on ne distingue pas les courbes par la seule couleur)
@@ -124,6 +124,8 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
   });
   const xv = xVals.filter(okx);
   const ax = axe(xv.length ? xv : [0, 1], logx), ay = axe(valsG.length ? valsG : [0, 1], logG), ay2 = droite.length ? axe(valsD.length ? valsD : [0, 1], false) : null;
+  // marge de gauche élargie quand les graduations sont longues (ex. 25000) : le titre de l'axe vertical ne les chevauche plus
+  const ML = Math.max(ML0, Math.ceil(30 + 6.2 * Math.max(0, ...ay.ticks.filter(g => g.label).map(g => String(g.label).length))));
   const px = v => ML + (ax.tr(v) - ax.lo) / (ax.hi - ax.lo) * (W - ML - MRd);
   const pyG = v => H - MB - (ay.tr(v) - ay.lo) / (ay.hi - ay.lo) * (H - MT - MB);
   const pyD = v => H - MB - (ay2.tr(v) - ay2.lo) / (ay2.hi - ay2.lo) * (H - MT - MB);
@@ -1103,7 +1105,7 @@ function BandeauVersTableur({ etat, titre, connecte }) {
     } catch { setMsg('La conversion a échoué : réessayez dans un instant.'); setOccupe(false); }
   };
   return <div className="gr-bandeau-tableur" role="note" data-vers-tableur="1">
-    <span><Pic n="calc"/> <b>Le grapheur rejoint le tableur.</b> Courbes, modèles, écarts, dérivée, intégrale et barres d’incertitude s’y font maintenant, avec le graphique à côté du tableau.</span>
+    <span><Pic n="calc"/> <b>Le grapheur rejoint le tableur.</b> Courbes (chacune avec son abscisse si besoin), modèles, écarts, dérivées première et seconde, intégrale, lissages et barres d’incertitude s’y font maintenant, avec le graphique à côté du tableau.</span>
     {!vide && <button type="button" disabled={occupe} onClick={convertir}>{occupe ? 'Conversion…' : 'Ouvrir ces mesures dans le tableur'}</button>}
     {msg && <span className="gr-avert" role="alert">{msg}</span>}
   </div>;

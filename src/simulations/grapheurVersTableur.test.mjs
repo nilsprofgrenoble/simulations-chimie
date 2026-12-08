@@ -13,4 +13,11 @@ const g = o.gx[0]; assert.equal(g.px, 'A1:A4'); assert.equal(g.s[0].p, 'B1:B4');
 const res = calculerClasseur([{ nom: o.nom, c: o.c }]);
 const calc = calculerGraphique(g, Object.values(res)[0]);
 assert.deepEqual(calc.series[0].s.x, [0, 1, 2]); assert.deepEqual(calc.series[0].s.u, [0.1, 0.1, 0.1]); assert.ok(calc.series[0].modeles[0].m);
+// courbe ajoutée avec sa propre abscisse (deux cinétiques mesurées à des instants différents) : reprise dans le tableur
+{ const e2 = { colonnes: [{ nom: 't1', unite: 's' }, { nom: 'A1', unite: '' }, { nom: 't2', unite: 's' }, { nom: 'A2', unite: '' }],
+    lignes: [['0', '1', '5', '0,8'], ['10', '0,6', '15', '0,5'], ['20', '0,36', '25', '0,3']], ix: 0, iy: 1, iu: -1, modele: 'aucun', courbes: [{ iy: 3, ix: 2, place: 'g' }] };
+  const o2 = grapheurVersClasseur(e2).o, f2 = Object.values(o2)[0], g2 = f2.gx[0];
+  assert.equal(g2.s[1].px, 'C1:C4');
+  const c2 = calculerGraphique(g2, Object.values(calculerClasseur([{ nom: f2.nom, c: f2.c }]))[0]);
+  assert.deepEqual(c2.series[0].s.x, [0, 10, 20]); assert.deepEqual(c2.series[1].s.x, [5, 15, 25]); assert.equal(c2.series[1].cx.nom, 't2'); }
 console.log('grapheurVersTableur : tout est juste');

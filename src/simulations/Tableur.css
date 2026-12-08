@@ -204,3 +204,5 @@
 .tb-graph-integre .tb-graph-outils { position: static; transform: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin: 4px 4px 2px; order: -1; }
 .tb-graph-fantome { position: absolute; box-sizing: border-box; border: 2px dashed #93c5fd; border-radius: 6px; background: rgba(239, 246, 255, .7); color: #1d4ed8; font-size: 13px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .tb-ge-incert { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.tb-ge-serie .tb-ge-incert, .tb-ge-serie > .tb-ge-lien { grid-column: 2 / 4; }   /* sous la série, sur toute la largeur (sinon la colonne du nom est écrasée sur téléphone) */
+.tb-ge-lien { justify-self: start; align-self: flex-start; background: none; border: 0; padding: 3px 0; min-height: 0; color: #4338ca; text-decoration: underline; font: inherit; font-size: .85em; cursor: pointer; text-align: left; }

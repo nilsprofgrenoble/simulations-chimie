@@ -43,4 +43,34 @@ const val = (cells, a) => calculer(cells)[a]?.v;
 { const { colonneCalculee } = await import('./tableurOutils.js'); const { calculer: calc } = await import('./tableurCalculs.js'); const c = { A1: 't (s)', B1: 'x (m)' }; [0, 1, 2, 3, 4].forEach((t, i) => { c['A' + (i + 2)] = String(t); c['B' + (i + 2)] = String(t * t); });
   const v = op => { const r = calc({ ...c, ...colonneCalculee({ op, y: 1, x: 0, l1: 1, l2: 5, dest: 2, nomY: 'x', nomX: 't' }) }); return [2, 3, 4, 5, 6].map(l => r['C' + l].v).join(' '); };
   ok(v('derivee') === '1 2 4 6 7' && v('integrale') === '0 0.5 3 9.5 22' && v('cumul') === '0 1 5 14 30', 'grandeurs calculées : dérivée, intégrale, cumul'); }
+// Dérivée seconde, médiane glissante, Savitzky-Golay : mêmes résultats que les fonctions deriv2, mediane, savgol du grapheur
+{ const { colonneCalculee, GRANDEURS_CALCULEES, HYPOTHESES_CALCULEES, FENETRES, AVEC_X } = await import('./tableurOutils.js'); const { calculer: calc } = await import('./tableurCalculs.js');
+  const { FONCTIONS_COLONNE } = await import('./grapheurCalculs.js'); const { DONNEES_3ITT } = await import('./itt3Donnees.js');
+  const comparer = (xs, ys, op, n, ref, msg, tol = 1e-9) => {
+    const c = { A1: 't (s)', B1: 'η (mPa·s)' }; xs.forEach((t, i) => { c['A' + (i + 2)] = String(t); c['B' + (i + 2)] = String(ys[i]); });
+    const f = colonneCalculee({ op, y: 1, x: 0, l1: 1, l2: xs.length, dest: 2, n, nomY: 'η', nomX: 't', uniteY: 'mPa·s', uniteX: 's' }), r = calc({ ...c, ...f });
+    const v = xs.map((_, i) => (r['C' + (i + 2)] ? r['C' + (i + 2)].v : NaN));
+    const pire = Math.max(...v.map((a, i) => (Number.isFinite(ref[i]) || Number.isFinite(a) ? Math.abs(a - ref[i]) / (Math.abs(ref[i]) + 1) : 0)));
+    ok(pire < tol, `${msg} : écart relatif maximal ${pire}`);
+    return { f, v };
+  };
+  // pas irrégulier, données bruitées : y = x² + bruit
+  const xs = [0, 0.5, 1.2, 2, 2.4, 3.1, 4, 4.5, 5.3, 6, 7.2, 8];
+  const ys = xs.map((x, i) => x * x + [0.3, -0.2, 0.1, 0.4, -0.5, 0.2, 0, -0.3, 0.6, -0.1, 0.2, -0.4][i]);
+  const d2 = comparer(xs, ys, 'derivee2', 5, FONCTIONS_COLONNE.deriv2.f(ys, xs), 'dérivée seconde = deriv2 du grapheur (pas irrégulier)');
+  ok(!d2.f.C2 && !d2.f.C13 && d2.f.C1 === 'd²η/dt² (mPa·s/s²)', 'dérivée seconde : pas de valeur aux extrémités, titre avec unité : ' + d2.f.C1);
+  for (const n of FENETRES.mediane[0]) comparer(xs, ys, 'mediane', n, FONCTIONS_COLONNE.mediane.f(ys, [n]), `médiane glissante sur ${n} points = mediane du grapheur`);
+  for (const n of FENETRES.savgol[0]) comparer(xs, ys, 'savgol', n, FONCTIONS_COLONNE.savgol.f(ys, xs, [n]), `Savitzky-Golay sur ${n} points = savgol du grapheur`, 1e-7);
+  // une parabole exacte est reproduite par Savitzky-Golay, et sa dérivée seconde vaut 2a
+  const yp = xs.map(x => 3 * x * x - 2 * x + 1);
+  comparer(xs, yp, 'savgol', 7, yp, 'Savitzky-Golay reproduit une parabole');
+  comparer(xs, yp, 'derivee2', 5, xs.map((_, i) => (i === 0 || i === xs.length - 1 ? NaN : 6)), 'dérivée seconde d’une parabole 3x² : 6 partout');
+  // la médiane efface un point aberrant isolé
+  const ya = [1, 1, 1, 1, 50, 1, 1, 1].map(Number), xa = ya.map((_, i) => i), m = comparer(xa, ya, 'mediane', 3, ya.map(() => 1), 'médiane : point aberrant effacé');
+  ok(m.f.B1 === undefined && m.f.C1 === 'η lissé, médiane 3 pts (mPa·s)', 'titre de la médiane : ' + m.f.C1);
+  // données réelles : test 3ITT (viscosimètre Lamy RM 100+), échantillon A
+  const A = DONNEES_3ITT.A, tA = A.map(p => p[0]), eA = A.map(p => p[1]);
+  for (const op of ['savgol', 'mediane', 'derivee2']) comparer(tA, eA, op, 7, op === 'derivee2' ? FONCTIONS_COLONNE.deriv2.f(eA, tA) : op === 'mediane' ? FONCTIONS_COLONNE.mediane.f(eA, [7]) : FONCTIONS_COLONNE.savgol.f(eA, tA, [7]), `mesures réelles 3ITT (${A.length} points) : ${op} identique au grapheur`, 1e-7);
+  // chaque calcul proposé a ses hypothèses écrites (sauf les simples fonctions ligne par ligne)
+  ok(GRANDEURS_CALCULEES.every(([k]) => HYPOTHESES_CALCULEES[k] || ['inverse', 'ln', 'log'].includes(k)) && AVEC_X.includes('savgol') && AVEC_X.includes('derivee2'), 'hypothèses écrites pour chaque calcul'); }
 console.log(`tableurOutils : ${n} vérifications réussies`);

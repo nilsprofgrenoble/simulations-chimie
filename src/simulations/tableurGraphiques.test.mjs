@@ -28,4 +28,19 @@ ok(e.colonnes.map(c => c.nom).join() === 'V,σ' && e.colonnes[1].unite === 'mS/c
 const g2 = { ...g, ent: false, px: 'A2:A14', s: [{ p: 'D2:D14', axe: 'g', ms: [] }] };
 const k2 = calculerGraphique(g2, res);
 ok(k2.cx.nom === 'Colonne A' && k2.series[0].s.x.length === 13 && !k2.inter, 'sans en-têtes : noms de colonnes');
+// abscisse propre à une série : mesures réelles du test 3ITT (viscosimètre Lamy RM 100+), deux échantillons, chacun avec sa colonne de temps
+{ const { DONNEES_3ITT } = await import('./itt3Donnees.js');
+  const A = DONNEES_3ITT.A, B = DONNEES_3ITT.B.slice(0, 55), c = { A1: 't (s)', B1: 'η A (mPa·s)', C1: 't B (s)', D1: 'η B (mPa·s)' };
+  A.forEach((p, i) => { c['A' + (i + 2)] = String(p[0]); c['B' + (i + 2)] = String(p[1]); });
+  B.forEach((p, i) => { c['C' + (i + 2)] = String(p[0] + 0.4); c['D' + (i + 2)] = String(p[1]); });   // instants de B décalés : les deux séries n'ont pas les mêmes abscisses
+  const r = calculer(c), L = A.length + 1, LB = B.length + 1;
+  const gp = { id: 'g', x: 0, y: 0, w: 400, h: 300, type: 'nuage', ent: true, px: `A1:A${L}`, s: [{ p: `B1:B${L}`, axe: 'g', ms: [] }, { p: `D1:D${LB}`, px: `C1:C${LB}`, axe: 'g', ms: [{ modele: 'affine', bmin: '41', bmax: '' }] }] };
+  const kp = calculerGraphique(gp, r);
+  ok(kp.series[0].s.x.length === A.length && kp.series[0].s.x[0] === A[0][0] && !kp.series[0].propre, 'série A : abscisse commune');
+  ok(kp.series[1].propre && kp.series[1].cx.nom === 't B' && kp.series[1].s.x.length === B.length && Math.abs(kp.series[1].s.x[0] - (B[0][0] + 0.4)) < 1e-12, 'série B : sa propre colonne de temps');
+  ok(kp.series[1].modeles[0].m && kp.series[1].modeles[0].pl.sous.x.every(t => t >= 41) && kp.series[1].modeles[0].pl.sous.x.length > 3, 'modèle de la série B : plage lue sur ses propres instants');
+  const eg = versGrapheur(gp, kp);
+  ok(eg.colonnes.length === 4 && eg.colonnes[3].nom === 't_B' && eg.courbes[0].ix === 3 && eg.ix === 0, 'vers le grapheur : abscisse propre reprise (' + JSON.stringify(eg.courbes[0]) + ')');
+  const sans = calculerGraphique({ ...gp, s: [gp.s[0], { ...gp.s[1], px: undefined }] }, r);
+  ok(!sans.series[1].propre && sans.series[1].s.x[0] === A[0][0], 'sans abscisse propre : la série suit l’abscisse commune'); }
 console.log(`tableurGraphiques : ${n} vérifications réussies`);

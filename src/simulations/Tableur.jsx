@@ -12,7 +12,7 @@ import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, enValeurs, decouperColle, formaterNombre, notationScientifique,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
-import { trierPlage, colonneCalculee, GRANDEURS_CALCULEES } from "./tableurOutils";
+import { trierPlage, colonneCalculee, GRANDEURS_CALCULEES, AVEC_X, FENETRES, HYPOTHESES_CALCULEES } from "./tableurOutils";
 import { insererSupprimer } from "./tableurInsertion";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { lireFichier, EXTENSIONS } from "./tableurImport";
@@ -212,6 +212,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const colonnesRemplies = () => { const cs = new Set(); for (const a of Object.keys(cells)) { const m = /^([A-Z]+)\d+$/.exec(a); if (m) cs.add(indiceColonne(m[1])); } return [...cs].sort((p, q) => p - q); };
   const titreDe = c => { const r = res[adresse(c, 0)]; return r && !r.e && typeof r.v === 'string' && r.v.trim() ? r.v.trim() : null; };
   const nomCourt = c => { const t = titreDe(c); return t ? t.replace(/\s*\(.*\)\s*$/, '') || nomColonne(c) : nomColonne(c); };
+  const uniteDe = c => { const t = titreDe(c), m = t && /\(([^()]*)\)\s*$/.exec(t); return m ? m[1].trim() : ''; };
   const ouvrirCalculee = () => { const cs = colonnesRemplies(); setGc(g => ({ ...g, y: cs.includes(sel.c) ? sel.c : cs[1] ?? cs[0] ?? 0, x: cs[0] ?? 0 })); setPanneau('calculee'); };
   const creerCalculee = () => {
     const titre = titreDe(gc.y) !== null || titreDe(gc.x) !== null, l1 = titre ? 1 : 0;
@@ -219,7 +220,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (l2 < l1 + 1) { setMsg('La colonne choisie pour y ne contient pas au moins deux nombres.'); return; }
     const cs = colonnesRemplies(), dest = (cs.length ? Math.max(...cs) : -1) + 1;
     if (dest >= COLONNES_MAX) { setMsg('Plus de colonne libre à droite : supprimez une colonne d’abord.'); return; }
-    const f = colonneCalculee({ op: gc.op, y: gc.y, x: gc.x, l1, l2, dest, n: gc.n, nomY: nomCourt(gc.y), nomX: nomCourt(gc.x), ligneTitre: titre });
+    const f = colonneCalculee({ op: gc.op, y: gc.y, x: gc.x, l1, l2, dest, n: gc.n, nomY: nomCourt(gc.y), nomX: nomCourt(gc.x), uniteY: uniteDe(gc.y), uniteX: AVEC_X.includes(gc.op) ? uniteDe(gc.x) : '', ligneTitre: titre });
     discret(() => maj(e => { for (const [a, t] of Object.entries(f)) e.c[a] = t; etendre(e, dest, l2); return e; }));
     setAncre({ c: dest, l: 0 }); setSel({ c: dest, l: l2 }); setPanneau(null);
     setMsg(`Colonne ${nomColonne(dest)} créée : formules recopiées de la ligne ${l1 + 1} à la ligne ${l2 + 1} (cliquez sur une cellule pour lire sa formule).`);
@@ -615,6 +616,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (choixG === 'u') { if (se[0]) se[0] = { ...se[0], pu: cols[0] }; return { px, s: se }; }   // colonne des incertitudes de la 1re série
       if (choixG === 'x') { px = cols[0]; reste = cols.slice(1); }
       else if (typeof choixG === 'number' && se[choixG]) { se[choixG] = { ...se[choixG], p: cols[0] }; reste = cols.slice(1); }
+      else if (String(choixG).startsWith('x:')) { const k = Number(choixG.slice(2)); if (se[k]) se[k] = { ...se[k], px: cols[0], ms: (se[k].ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) }; return { px, s: se }; }   // abscisse propre d'une série
       se = [...se, ...reste.map(p => ({ p, axe: 'g', ms: [] }))].slice(0, SERIES_MAX);
       return { px, s: se };
     });
@@ -839,7 +841,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <p><strong>Compte rendu</strong> : sélectionnez une zone puis bouton « Au compte rendu » ; dans l’outil Texte, « Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
         <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « Graphique ». Pour des colonnes qui ne se touchent pas, cliquez sur la lettre de la première colonne puis, en gardant la touche Ctrl enfoncée, sur celles des autres (la première sert d’abscisse). Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
         <p><strong>Tout sur un écran</strong> (ordinateur) : quand vous modifiez un graphique, il s’affiche en grand à côté du tableau, avec ses réglages dessous (« Graphique à côté du tableau » ; « Sur la feuille » pour le laisser posé). Le Plein écran donne encore plus de place. Dans « 3 · Modèle », limitez le modèle à une partie des points (début, fin) ; « Écarts au modèle » trace les <strong>résidus</strong>. <strong>Barres d’incertitude</strong> : dans « 1 · Données », choisissez la colonne des incertitudes de la première grandeur.</p>
-        <p><strong>Grandeur calculée</strong> (menu Insertion) : dérivée, intégrale, somme cumulée, moyenne glissante, écart à la moyenne, 1/y, ln, log. Le tableur crée une nouvelle colonne de formules, lisibles cellule par cellule.</p>
+        <p><strong>Grandeur calculée</strong> (menu Insertion) : dérivée, dérivée seconde, intégrale, somme cumulée, lissages (moyenne glissante, médiane glissante, Savitzky-Golay), écart à la moyenne, 1/y, ln, log. Le tableur crée une nouvelle colonne de formules, lisibles cellule par cellule ; les hypothèses de chaque calcul sont écrites dans le panneau.</p>
       </div>}
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>
         <Bt titre="Gras (Ctrl+B)" on={() => basculer('b')} actif={!!formatActif('b')} style={{ fontWeight: 900 }}>G</Bt>
@@ -879,14 +881,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
             <button type="button" role="listitem" key={n} className="tb-fonction" onClick={() => insererFonction(n)} title={`Insérer ${n}`}><b>{syn}</b><span className="gr-note">{cat} — {ex}</span></button>)}
         </div>
       </div>}
-      {panneau === 'calculee' && (() => { const cs = colonnesRemplies(), opt = cs.map(c => <option key={c} value={c}>{nomColonne(c)}{titreDe(c) ? ` : ${titreDe(c)}` : ''}</option>); const avecX = ['derivee', 'integrale'].includes(gc.op);
+      {panneau === 'calculee' && (() => { const cs = colonnesRemplies(), opt = cs.map(c => <option key={c} value={c}>{nomColonne(c)}{titreDe(c) ? ` : ${titreDe(c)}` : ''}</option>); const avecX = AVEC_X.includes(gc.op), fen = FENETRES[gc.op];
         return <div className="gr-panneau-partage" data-panneau-calculee="1">
-          <p className="gr-note"><b>Grandeur calculée</b> : le tableur crée une nouvelle colonne de <b>formules</b> (comme le grapheur), que vous pouvez lire et modifier cellule par cellule.</p>
-          <label className="tb-ge-champ">Calcul<select className="gr-select" value={gc.op} onChange={ev => setGc(g => ({ ...g, op: ev.target.value }))} aria-label="Calcul">{GRANDEURS_CALCULEES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+          <p className="gr-note"><b>Grandeur calculée</b> : le tableur crée une nouvelle colonne de <b>formules</b>, que vous pouvez lire et modifier cellule par cellule.</p>
+          <label className="tb-ge-champ">Calcul<select className="gr-select" value={gc.op} onChange={ev => { const op = ev.target.value, f = FENETRES[op]; setGc(g => ({ ...g, op, n: f && !f[0].includes(g.n) ? f[1] : g.n })); }} aria-label="Calcul">{GRANDEURS_CALCULEES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
           <label className="tb-ge-champ">Grandeur y<select className="gr-select" value={gc.y} onChange={ev => setGc(g => ({ ...g, y: Number(ev.target.value) }))} aria-label="Colonne de y">{opt}</select></label>
           {avecX && <label className="tb-ge-champ">Grandeur x (rangée par valeurs croissantes)<select className="gr-select" value={gc.x} onChange={ev => setGc(g => ({ ...g, x: Number(ev.target.value) }))} aria-label="Colonne de x">{opt}</select></label>}
-          {gc.op === 'glissante' && <label className="tb-ge-champ">Nombre de points de la moyenne<select className="gr-select" value={gc.n} onChange={ev => setGc(g => ({ ...g, n: Number(ev.target.value) }))} aria-label="Nombre de points">{[3, 5, 7, 9].map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
-          <p className="gr-note">{gc.op === 'derivee' ? 'Différences centrées : (y suivant − y précédent) / (x suivant − x précédent) ; différence avant et arrière aux deux extrémités.' : gc.op === 'integrale' ? 'Méthode des trapèzes, intégrale nulle au premier point.' : gc.op === 'glissante' ? 'Moyenne des points voisins, centrée ; fenêtre plus courte aux deux extrémités.' : 'Une formule par ligne, sur la colonne y.'}</p>
+          {fen && <label className="tb-ge-champ">Nombre de points de la fenêtre de lissage<select className="gr-select" value={fen[0].includes(gc.n) ? gc.n : fen[1]} onChange={ev => setGc(g => ({ ...g, n: Number(ev.target.value) }))} aria-label="Nombre de points">{fen[0].map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+          <p className="gr-note" data-hypotheses-calculee="1"><b>Hypothèses du calcul</b> : {HYPOTHESES_CALCULEES[gc.op] || 'Une formule par ligne, sur la colonne y.'}</p>
           <div className="gr-ligne-btn"><button type="button" onClick={creerCalculee} disabled={!cs.length} style={stylePetitBouton(true, '#7c3aed')}>Créer la colonne</button>
             <button type="button" onClick={() => setPanneau(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
         </div>; })()}
