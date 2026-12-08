@@ -3910,5 +3910,8 @@
  "34:reg-legende-camion": "SAPP943",
  "34:reg-legende-chateau": "SAPP944",
  "34:reg-probleme-camion": "SAPP945",
- "34:sig-chaine-eclairement": "SAPP946"
+ "34:sig-chaine-eclairement": "SAPP946",
+ "37:prevoir:ksq-ana-equation": "ANA1663",
+ "37:prevoir:ksq-ana-equation-2": "ANA1664",
+ "77:plausible:ksq-val-expression": "VAL963"
 }

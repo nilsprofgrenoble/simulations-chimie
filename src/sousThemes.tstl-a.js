@@ -128,6 +128,8 @@ export default {
       refs: ['34:pol-sapp-malus', ] },
   ],
   'tstl-solubilite': [
+    { id: 'ks-expression', nom: 'Équation de dissolution et expression de Ks', capacite: 'Écrire l’équation de dissolution d’un solide ionique peu soluble et l’expression de Ks.',
+      refs: ['37:prevoir:ksq-ana-equation', '37:prevoir:ksq-ana-equation-2', '77:plausible:ksq-val-expression'] },
     { id: 'qr-ks', nom: 'Comparer Qr à Ks : précipité ou non', capacite: 'Calculer le quotient de réaction (après dilution) et le comparer à Ks pour prévoir l’évolution d’un système.',
       refs: ['37:prevoir:ksq-ana-dilution', '77:plausible:ksq-val-dilution', '36:ksq-melange'] },
     { id: 'solubilite', nom: 'Solubilité et Ks', capacite: 'Relier solubilité (mol/L et g/L) et produit de solubilité Ks, et comparer des solubilités.',

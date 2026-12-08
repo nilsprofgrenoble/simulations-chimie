@@ -31,9 +31,42 @@ export const KSQ_ANA = [
       F('un Ks petit signifie que le sel se dissout très facilement', 'C’est l’inverse : Ks petit signifie très peu de sel dissous à saturation.'),
       F('c’est la masse molaire du sel qui décide, pas Ks', 'La masse molaire sert à passer de mol/L à g/L ; elle ne change pas le classement en mol/L.'),
     ] } },
+  { id: 'ksq-ana-equation', domaine: DOM, titre: 'Dissolution et expression de Ks',
+    enonce: 'Le chlorure de plomb(II) PbCl₂ est un solide ionique peu soluble : il est formé d’ions Pb²⁺ et Cl⁻.', q: 'Quelle est l’équation de dissolution et l’expression de Ks associées ?', options: [
+      V('PbCl₂(s) ⇌ Pb²⁺ + 2 Cl⁻ ; Ks = [Pb²⁺] × [Cl⁻]²', 'L’équation est ajustée (1 Pb²⁺ et 2 Cl⁻ pour un PbCl₂), et chaque concentration est élevée à son coefficient stœchiométrique. Le solide ne figure pas dans Ks.'),
+      F('PbCl₂(s) ⇌ Pb²⁺ + 2 Cl⁻ ; Ks = [Pb²⁺] × 2 [Cl⁻]', 'Le coefficient 2 devient un exposant, pas un facteur multiplicatif : Ks = [Pb²⁺] × [Cl⁻]².'),
+      F('PbCl₂(s) ⇌ Pb²⁺ + 2 Cl⁻ ; Ks = frac([Pb²⁺] × [Cl⁻]²|[PbCl₂])', 'Le solide n’intervient pas dans l’expression de Ks (son activité vaut 1).'),
+      F('PbCl₂(s) ⇌ Pb²⁺ + Cl⁻ ; Ks = [Pb²⁺] × [Cl⁻]', 'L’équation n’est pas ajustée : la formule PbCl₂ contient deux ions chlorure.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('on écrit l’équation ajustée, puis le produit des concentrations des ions élevées à leurs coefficients, sans le solide', 'C’est la règle générale de l’expression de Ks pour un sel peu soluble.'),
+      F('on divise le produit des concentrations des ions par celle du solide', 'Le solide n’apparaît pas dans l’expression de Ks.'),
+      F('on multiplie chaque concentration par son coefficient stœchiométrique', 'Le coefficient est un exposant, pas un facteur.'),
+    ] } },
+  { id: 'ksq-ana-equation-2', domaine: DOM, titre: 'Ks d’un phosphate',
+    enonce: 'Le phosphate de calcium Ca₃(PO₄)₂ est un solide ionique peu soluble, formé d’ions Ca²⁺ et PO₄³⁻.', q: 'Quelle est l’expression de Ks associée à sa dissolution dans l’eau ?', options: [
+      F('Ks = [Ca²⁺] × [PO₄³⁻]', 'Cette écriture ignore les coefficients stœchiométriques de l’équation ajustée.'),
+      F('Ks = [Ca²⁺]² × [PO₄³⁻]³', 'Les exposants sont inversés : 3 Ca²⁺ et 2 PO₄³⁻ pour un Ca₃(PO₄)₂.'),
+      V('Ks = [Ca²⁺]³ × [PO₄³⁻]²', 'Ca₃(PO₄)₂(s) ⇌ 3 Ca²⁺ + 2 PO₄³⁻ : les coefficients 3 et 2 deviennent les exposants.'),
+    ] },
 ];
 
 export const KSQ_VAL = [
+  P({ id: 'ksq-val-expression', domaine: DOM, niveau: 1, titre: 'Expression de Ks de Ag₂CO₃', plausible: false,
+    enonce: 'Un élève écrit pour le carbonate d’argent : « Ag₂CO₃(s) ⇌ 2 Ag⁺ + CO₃²⁻, donc Ks = [Ag⁺] × [CO₃²⁻]. »',
+    reperes: [['Équation de dissolution', 'Ag₂CO₃(s) ⇌ 2 Ag⁺ + CO₃²⁻'], ['Règle', 'les coefficients stœchiométriques deviennent des exposants dans Ks']],
+    estimation: { q: 'Quand on dissout une mole de Ag₂CO₃, combien de moles d’ions Ag⁺ obtient-on ?', aide: 'Lisez le coefficient devant Ag⁺ dans l’équation.', conclusion: 'Il y a 2 Ag⁺ pour un Ag₂CO₃ : la concentration en Ag⁺ doit être élevée au carré dans Ks. L’expression de l’élève n’est pas correcte.', options: [
+      F('une mole', 'La formule Ag₂CO₃ contient deux ions argent : on en obtient deux moles.'),
+      V('deux moles', 'Le coefficient 2 de l’équation indique 2 Ag⁺ pour un Ag₂CO₃ dissous.'),
+      F('on ne peut pas le savoir sans connaître Ks', 'Les proportions sont fixées par l’équation, pas par la valeur de Ks.'),
+    ] },
+    ver: 'L’équation est correcte, mais Ks = [Ag⁺]² × [CO₃²⁻] : le coefficient 2 de Ag⁺ devient un exposant.',
+    q2: 'Quelle erreur l’élève a-t-il faite ?',
+    options: [
+      F('il a écrit l’équation de dissolution avec un mauvais sens', 'L’équation de l’élève est correcte et ajustée.'),
+      V('il n’a pas tenu compte du coefficient 2 de Ag⁺ dans Ks', 'Chaque concentration est élevée à son coefficient stœchiométrique : [Ag⁺]².'),
+      F('il aurait dû diviser par la concentration du solide', 'Le solide ne figure pas dans Ks.'),
+    ] }),
   P({ id: 'ksq-val-comparer', domaine: DOM, niveau: 2, titre: 'Ks et solubilité de deux sels', plausible: false,
     enonce: 'Un élève compare Ag₂CO₃ (Ks = 8,1×10⁻¹²) et SrCO₃ (Ks = 7×10⁻¹⁰) : « Le Ks de Ag₂CO₃ est plus petit que celui de SrCO₃, donc Ag₂CO₃ est moins soluble que SrCO₃. »',
     reperes: [['Équation de dissolution de Ag₂CO₃', 'Ag₂CO₃(s) ⇌ 2 Ag⁺ + CO₃²⁻'], ['Équation de dissolution de SrCO₃', 'SrCO₃(s) ⇌ Sr²⁺ + CO₃²⁻']],
