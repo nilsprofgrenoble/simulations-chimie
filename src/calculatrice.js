@@ -28,7 +28,7 @@ function jetons(src) {
   while (i < s.length) {
     const c = s[i];
     const num = /^(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
-    if (num) { t.push({ k: 'n', v: parseFloat(num[0].replace(',', '.')) }); i += num[0].length; continue; }
+    if (num) { t.push({ k: 'n', v: parseFloat(num[0].replace(',', '.')), s: num[0] }); i += num[0].length; continue; }   // s : le nombre tel qu'écrit, pour le calcul exact
     if (c === 'π') { t.push({ k: 'n', v: Math.PI }); i++; continue; }
     if (c === '√') { t.push({ k: 'f', v: 'sqrt' }); i++; continue; }
     const mot = /^[A-Za-zÀ-ÿ]+/.exec(s.slice(i));
@@ -147,4 +147,82 @@ export function formater(x, cs = 0) {
   let s = cs > 0 ? (exp >= n - 1 ? String(Number(`${m0}e${exp}`)) : x.toFixed(dec)) : String(parseFloat(x.toPrecision(n)));
   if (s.includes('e')) s = x.toFixed(0);
   return { texte: s.replace('.', ','), brut: s.replace('.', ','), mant: s.replace('.', ','), exp: null };
+}
+
+// ── Résultat exact en fraction (comme la NumWorks) : 123÷(4+5) = 41/3 ≈ 13,67 ; 123÷4+5 = 143/4 = 35,75 ──
+// Calcul sur des fractions de grands entiers, pour + − × ÷ et les puissances entières. Renvoie { n, d } (fraction irréductible)
+// ou null si le calcul sort de ce cadre (fonction, π, e, Ans, factorielle, nombres démesurés) : on n'affiche alors que la valeur décimale.
+const IMPOSSIBLE = new Error('calcul exact impossible');
+const pgcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+const rat = (n, d = 1n) => {
+  if (d === 0n) throw IMPOSSIBLE;
+  if (d < 0n) { n = -n; d = -d; }
+  const g = pgcd(n, d) || 1n; n /= g; d /= g;
+  if (n.toString().length > 150 || d.toString().length > 150) throw IMPOSSIBLE;
+  return { n, d };
+};
+function ratDepuisTexte(txt) {                                    // « 12,5 », « 6,02e23 », « 1,5e-3 »
+  const m = /^(\d*)[.,]?(\d*)(?:[eE]([+-]?\d+))?$/.exec(txt);
+  if (!m || !(m[1] + m[2])) throw IMPOSSIBLE;
+  const e = parseInt(m[3] || '0', 10) - m[2].length;
+  if (Math.abs(e) > 200) throw IMPOSSIBLE;
+  const entier = BigInt(m[1] + m[2]);
+  return e >= 0 ? rat(entier * 10n ** BigInt(e)) : rat(entier, 10n ** BigInt(-e));
+}
+export function calculerExact(texte) {
+  try {
+    const t = jetons(texte);
+    let p = 0;
+    const pk = () => t[p]?.k;
+    const somme = () => {
+      let v = produit();
+      while (pk() === '+' || pk() === '-') { const o = t[p++].k; const w = produit(); v = o === '+' ? rat(v.n * w.d + w.n * v.d, v.d * w.d) : rat(v.n * w.d - w.n * v.d, v.d * w.d); }
+      return v;
+    };
+    const produit = () => {
+      let v = unaire();
+      for (;;) {
+        const k = pk();
+        if (k === '*' || k === '/') { p++; const w = unaire(); v = k === '*' ? rat(v.n * w.n, v.d * w.d) : rat(v.n * w.d, v.d * w.n); }
+        else if (k === 'n' || k === '(' || k === 'ans' || k === 'f') { const w = unaire(); v = rat(v.n * w.n, v.d * w.d); }
+        else return v;
+      }
+    };
+    const unaire = () => {
+      if (pk() === '-') { p++; const v = unaire(); return rat(-v.n, v.d); }
+      if (pk() === '+') { p++; return unaire(); }
+      return puissance();
+    };
+    const puissance = () => {
+      const b = primaire();
+      if (pk() !== '^') return b;
+      p++;
+      const neg = pk() === '-'; if (neg || pk() === '+') p++;
+      const e = puissance();
+      if (e.d !== 1n || (e.n > 400n || e.n < -400n)) throw IMPOSSIBLE;
+      const k = neg ? -Number(e.n) : Number(e.n), a = Math.abs(k);
+      if ((b.n.toString().length + b.d.toString().length) * a > 600) throw IMPOSSIBLE;
+      if (k >= 0) return rat(b.n ** BigInt(a), b.d ** BigInt(a));
+      if (b.n === 0n) throw IMPOSSIBLE;
+      return rat(b.d ** BigInt(a), b.n ** BigInt(a));
+    };
+    const primaire = () => {
+      const x = t[p];
+      if (!x) throw IMPOSSIBLE;
+      if (x.k === 'n' && x.s !== undefined) { p++; return ratDepuisTexte(x.s); }
+      if (x.k === '(') { p++; const v = somme(); if (pk() === ')') p++; return v; }
+      throw IMPOSSIBLE;                                           // fonction, π, e, Ans, factorielle…
+    };
+    const v = somme();
+    return p < t.length ? null : v;
+  } catch { return null; }
+}
+// La fraction est-elle assez petite pour être montrée à côté du résultat décimal (comme la NumWorks) ? Les entiers n'en ont pas besoin.
+export const fractionAffichable = ex => !!ex && ex.d !== 1n && ex.n.toString().replace('-', '').length <= 6 && ex.d.toString().length <= 6;
+// Le résultat décimal affiché (r = formater(...)) est-il exactement égal à la fraction ? Oui : « = », non : « ≈ ».
+export function decimalExact(ex, r) {
+  try {
+    const v = ratDepuisTexte(`${r.mant.replace('−', '').replace('-', '')}e${(r.exp ?? '0').replace('−', '-')}`);
+    return (r.mant.startsWith('−') || r.mant.startsWith('-') ? -v.n : v.n) === ex.n && v.d === ex.d;
+  } catch { return false; }
 }
