@@ -99,7 +99,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const NS = [1.36, 1.41, 1.44, 1.49, 1.53, 1.57, 1.61];
 export const IND_SAPP = [
   {
-    id: 'ind-sapp-refraction', schema: () => ({ type: 'indSchema', type2: 'montage' }), domaine: DOM, titre: 'Indice par réfraction et incertitude', noms: ['Indice du milieu', 'Incertitude-type sur l’indice'],
+    id: 'ind-sapp-refraction', masquees: [0, 1], schema: () => ({ type: 'indSchema', type2: 'montage' }), domaine: DOM, titre: 'Indice par réfraction et incertitude', noms: ['Indice du milieu', 'Incertitude-type sur l’indice'],
     gen: () => { const nv = tire(NS), i = tire([40, 45, 50, 55, 60, 65]), m = M.mesureRefraction(nv, i); return { i, r: m.rLu, n: m.n, u: m.u, P: tire([2, 5]), L: tire([6, 8, 10]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -114,7 +114,7 @@ export const IND_SAPP = [
     }),
   },
   {
-    id: 'ind-sapp-limite', schema: () => ({ type: 'indSchema', type2: 'limite' }), domaine: DOM, titre: 'Indice par l’angle limite et incertitude', noms: ['Indice du milieu', 'Incertitude-type sur l’indice'],
+    id: 'ind-sapp-limite', masquees: [0, 1], schema: () => ({ type: 'indSchema', type2: 'limite' }), domaine: DOM, titre: 'Indice par l’angle limite et incertitude', noms: ['Indice du milieu', 'Incertitude-type sur l’indice'],
     gen: () => { const nv = tire(NS), m = M.mesureLimite(nv); return { il: m.ilLu, n: m.n, u: m.u, P: tire([2, 5]), L: tire([6, 8, 10]) }; },
     build: epure((p, q) => {
       const tokens = {

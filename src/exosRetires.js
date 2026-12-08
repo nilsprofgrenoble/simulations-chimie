@@ -29,6 +29,9 @@ export const RETIRES = new Set([
   '77:plausible:ab-tamp-ajout-acide', '37:prevoir:ab-ana-soude-dilution',
   // Doublons de proportionnalité ou de domaine de validité ; K' = √K sans enjeu expérimental
   '37:prevoir:sev-ana-coef', '77:plausible:cet-val-facteur', '77:plausible:cet-val-gamme', '37:prevoir:tcr-ana-prise', '37:prevoir:tix-ana-titrant',
+  // Vision scotopique, champ d'un miroir plan, AFM, propagation d'incertitudes avec tan, réglage pour œil myope ; doublons de proportionnalité
+  '37:prevoir:phm-ana-nuit', '77:plausible:lunet-val-reglage-myope', '77:plausible:obs-val-afm', '36:mir-plan', '77:plausible:ind-val-incertitude',
+  '37:prevoir:pol-ana-analyseur', '37:prevoir:pxt-ana-pente', '37:prevoir:jou-ana-duree',
   '36:predo-beer', '36:tpt-potentiel-calcul', '36:sev-qr-calcul', '36:kcd-ka-calcul', '37:prevoir:sev-ana-dilution',
   // Pertes de charge : formule de Darcy (λ·L/d·½ρv²) hors programme, extrapolation ∝ Q³
   '77:plausible:flu-pertes-conduite', '77:plausible:flu-pertes-conduite-ok', '37:prevoir:pertes',
