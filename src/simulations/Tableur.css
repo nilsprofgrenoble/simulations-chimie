@@ -189,3 +189,17 @@
 .tb-ctx-item:hover, .tb-ctx-item:focus-visible { background: #e0f2fe; outline: none; }
 .tb-ctx-raccourci { color: #64748b; font-size: 12.5px; white-space: nowrap; }
 .tb-ctx-sep { height: 1px; background: #e2e8f0; margin: 4px 6px; }
+
+/* Vue d'analyse (ordinateur ≥ 1100 px) : graphique en grand à droite du tableau, éditeur dessous, tout sur un écran */
+@media (min-width: 1100px) {
+  .tb-lateral.tb-lateral-analyse { width: 50%; min-width: 520px; max-height: min(78vh, 900px); top: 0; right: 0; padding-top: 34px; box-shadow: 0 6px 18px rgba(15, 23, 42, .16); }
+  .tb-zone.tb-decale.tb-decale-analyse { margin-right: calc(50% + 10px); max-height: min(78vh, 900px); }
+}
+.tb-vue-bascule { display: flex; gap: 4px; margin: -26px 34px 8px 0; flex-wrap: wrap; }
+.tb-vue-bascule button { border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12.5px; color: #334155; cursor: pointer; }
+.tb-vue-bascule button.tb-actif { background: #1a7abf; border-color: #1a7abf; color: #fff; }
+.tb-graph-dock { margin-bottom: 10px; }
+@media (min-width: 1100px) { .tb-lateral-analyse .tb-graph-dock { position: sticky; top: -34px; z-index: 2; background: #fff; padding-top: 2px; box-shadow: 0 6px 8px -8px rgba(15, 23, 42, .35); } }
+.tb-graph.tb-graph-integre { position: relative; cursor: default; box-shadow: none; }
+.tb-graph-integre .tb-graph-outils { position: static; transform: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin: 4px 4px 2px; order: -1; }
+.tb-graph-fantome { position: absolute; box-sizing: border-box; border: 2px dashed #93c5fd; border-radius: 6px; background: rgba(239, 246, 255, .7); color: #1d4ed8; font-size: 13px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
