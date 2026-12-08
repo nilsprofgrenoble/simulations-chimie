@@ -304,6 +304,7 @@ function Exploration() {
   const etat = (actif) => ({ ...stylePetitBouton(actif, "#0f766e"), minHeight: 38 });
   return (
     <div style={{ marginTop: 10 }}>
+      {!estMes && <button type="button" style={{ ...styleBouton(true, "#0f766e"), width: "100%", minHeight: 44, marginBottom: 8 }} onClick={() => changer("mes")}><Pic n="upload" />Importer mes mesures du viscosimètre</button>}
       <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>
         Produit étudié
         <select value={prod} onChange={(e) => changer(e.target.value)} aria-label="Produit étudié"
