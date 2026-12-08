@@ -62,7 +62,7 @@ export default {
       refs: [A('dosage-cond-proportion'), A('dosage-cond-temperature'), Vp('dosage-cond-unite-faux')] },
     { id: 'electrode', nom: 'Électrode spécifique et force ionique', capacite: 'Concevoir et exploiter un dosage par étalonnage mettant en œuvre une électrode spécifique, à force ionique donnée.',
       refs: [A('dosage-ise-force-ionique'), A('dosage-ise-droite')] },
-    { id: 'ajouts-doses', nom: 'Ajouts dosés avec une électrode spécifique', capacite: 'Concevoir et exploiter un dosage par ajouts dosés avec une électrode spécifique : corriger la dilution, exploiter la droite, identifier ce que la méthode corrige (effet de matrice) et ce qu’elle ne corrige pas.',
+    { id: 'ajouts-doses', nom: 'Ajouts dosés à volume variable avec une électrode spécifique', capacite: 'Concevoir et exploiter un dosage par ajouts dosés avec une électrode spécifique : corriger la dilution, exploiter la droite, identifier ce que la méthode corrige (effet de matrice) et ce qu’elle ne corrige pas.',
       refs: [A('ajd-ana-pente'), A('ajd-ana-matrice'), A('ajd-ana-mfp'), A('ajd-ana-ph'), Vp('ajd-val-ordonnee'), Vp('ajd-val-mfp'), Vp('ajd-val-teneur'), '34:ajd-sapp-teneur', '36:ajd-calcul'] },
     { id: 'interne', nom: 'Étalon interne', capacite: 'Identifier les intérêts et contraintes de l’étalonnage interne ; exploiter quantitativement un chromatogramme à l’aide d’une procédure donnée.',
       refs: [A('met-ei-volume-injecte'), A('met-ei-choix'), Vp('met-ei-rapport-inverse')] },

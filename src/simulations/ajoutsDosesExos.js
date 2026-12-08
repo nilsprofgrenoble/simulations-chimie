@@ -62,19 +62,19 @@ export const AJD_ANA = [
 
 export const AJD_VAL = [
   P({ id: 'ajd-val-ordonnee', domaine: DOM, niveau: 2, titre: 'Une ordonnée à l’origine de 14 mL', plausible: false,
-    enonce: 'Dans une série d’ajouts dosés, le volume de l’échantillon plus tampon vaut Vtot = 20 mL. Un élève trace y = (Vtot + Vet) × 10^(ΔE/S) en fonction de x et trouve une droite d’ordonnée à l’origine 14 mL. Il écrit : « Les points sont bien alignés (r² = 0,999), donc mon résultat est bon. »',
-    reperes: [['Vtot', '20 mL'], ['Ordonnée à l’origine trouvée', '14 mL']],
-    estimation: { q: 'Au point Vet = 0, que valent x et y ?', aide: 'x = 0 ; y = (Vtot + 0) × 10^0.', conclusion: 'À Vet = 0, y = Vtot = 20 mL : l’ordonnée à l’origine attendue est voisine de 20 mL, pas de 14 mL.', options: [
-      V('x = 0 et y = 20 mL', 'Sans ajout, ΔE = 0 et y = Vtot.'),
-      F('x = 0 et y = 0', 'y vaut Vtot au premier point, pas 0.'),
+    enonce: 'Dans une série d’ajouts dosés, le volume de l’échantillon plus tampon vaut Vtot,i = 20 mL. Un élève trace y = (Vtot,i + Vet) × 10^(ΔE/S) en fonction de x et trouve une droite d’ordonnée à l’origine 14 mL. Il écrit : « Les points sont bien alignés (r² = 0,999), donc mon résultat est bon. »',
+    reperes: [['Vtot,i', '20 mL'], ['Ordonnée à l’origine trouvée', '14 mL']],
+    estimation: { q: 'Au point Vet = 0, que valent x et y ?', aide: 'x = 0 ; y = (Vtot,i + 0) × 10^0.', conclusion: 'À Vet = 0, y = Vtot,i = 20 mL : l’ordonnée à l’origine attendue est voisine de 20 mL, pas de 14 mL.', options: [
+      V('x = 0 et y = 20 mL', 'Sans ajout, ΔE = 0 et y = Vtot,i.'),
+      F('x = 0 et y = 0', 'y vaut Vtot,i au premier point, pas 0.'),
       F('x = 20 et y = 0', 'x est proportionnel à Vet : il est nul au premier point.'),
     ] },
-    ver: 'L’ordonnée à l’origine doit valoir à peu près Vtot (20 mL). Un écart de 30 % signale un problème (pente S fausse, dérive de E, erreur de volume). Un r² proche de 1 ne prouve pas que le résultat est juste.',
+    ver: 'L’ordonnée à l’origine doit valoir à peu près Vtot,i (20 mL). Un écart de 30 % signale un problème (pente S fausse, dérive de E, erreur de volume). Un r² proche de 1 ne prouve pas que le résultat est juste.',
     q2: 'Quelle vérification s’impose ?',
     options: [
       V('vérifier la pente S utilisée (étalonnage du jour) et les volumes ajoutés', 'Une pente S fausse décale toute la droite et déforme l’ordonnée.'),
       F('rien, car r² est supérieur à 0,99', 'r² mesure l’alignement des points, pas la justesse du résultat.'),
-      F('ajouter un point à Vet = 0', 'Le point Vet = 0 est déjà là : y vaut Vtot à ce point par définition.'),
+      F('ajouter un point à Vet = 0', 'Le point Vet = 0 est déjà là : y vaut Vtot,i à ce point par définition.'),
     ] }),
   P({ id: 'ajd-val-mfp', domaine: DOM, niveau: 2, titre: 'Les ajouts dosés corrigent-ils tout ?', plausible: false,
     enonce: 'Un dentifrice est annoncé à 2 500 ppm de fluor (dont 40 % sous forme de monofluorophosphate). Un élève le dose par ajouts dosés, sans hydrolyse, et trouve 1 500 ppm. Il écrit : « Les ajouts dosés corrigent toute la matrice, mon résultat est donc exact ; l’étiquette est fausse. »',

@@ -53,4 +53,12 @@ assert.ok(!M.diagnosticBloc(M.lireBloc('0\t70\n0,1\t60')).ok);
 assert.ok(!M.diagnosticBloc(M.lireBloc('0,1\t70\n0,2\t60\n0,3\t50')).ok);
 assert.ok(!M.diagnosticBloc(M.lireBloc('0\t70\n0,3\t60\n0,2\t50')).ok);
 assert.ok(!M.diagnosticBloc(M.lireBloc('0\t50\n0,1\t60\n0,2\t70')).ok);
+// pente de Nernst : −58,17 mV à 20 °C, −59,16 mV à 25 °C (valeurs du document 1 du TP : −58,17 à 20 °C)
+pr(M.penteNernst(20), -58.17, 1e-3, 'S à 20 °C'); pr(M.penteNernst(25), -59.16, 1e-3, 'S à 25 °C');
+// eau ajoutée : Vtot,i = Vech + Vtampon + Veau, et la relation reste vraie (droite exacte, b = Vtot,i)
+{ const p = { ...M.PARAM, Veau: 5 }, C0 = 10; const Es = M.serieAjouts({ C0, vets: [0, 0.2, 0.5, 1], p }); const an = M.analyseAjouts([0, 0.2, 0.5, 1], Es, { p });
+  pr(an.V0, 25, 1e-9, 'Vtot,i avec eau'); pr(an.C0, C0, 5e-3, 'C0 avec eau'); pr(an.rapportB, 1, 5e-3, 'b/Vtot,i avec eau'); assert.ok(an.pts.every(q => Math.abs(q.res) < 0.01 * q.y)); }
+// critères : la série de la correction passe tous les critères sauf le contrôle de l’ordonnée (0,92) qui reste dans 10 %
+{ const c = M.criteresAjouts(af); assert.equal(c.length, 4); assert.ok(c.find(q => q.id === 'nb').ok && c.find(q => q.id === 'pas').ok && c.find(q => q.id === 'vol').ok); assert.ok(c.find(q => q.id === 'b').ok); }
+{ const c = M.criteresAjouts(M.analyseAjouts([0, 0.02, 0.04, 0.06], [70, 66, 62, 59])); assert.ok(!c.find(q => q.id === 'nb').ok && !c.find(q => q.id === 'pas').ok); }
 console.log('ajoutsDosesModele : tout est juste');

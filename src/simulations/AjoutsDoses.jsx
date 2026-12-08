@@ -4,6 +4,8 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./ajoutsDosesModele";
 import { SceneBecher, SceneCourbeE, SceneDroite, SceneBarres, SceneEtalonnage } from "./AjoutsDosesScenes";
+import { SvgProtocole, Relation } from "./AjoutsDosesProtocole";
+import MesDonneesAjouts from "./AjoutsDosesMesDonnees";
 import NotationsFormules from "./AjoutsDosesFormules";
 import { SvgNernst, SvgPrincipe, SvgMatrice, SvgInvisible } from "./AjoutsDosesSchemas";
 
@@ -17,7 +19,7 @@ import { SvgNernst, SvgPrincipe, SvgMatrice, SvgInvisible } from "./AjoutsDosesS
 //  Hypothèses : voir le panneau « Hypothèses de travail » ; valeurs et situations (matrice, MFP) illustratives.
 // ====================================================
 const NB = M.NB, nb = M.nbf, nbs = M.nbs, BLEU = '#0369a1', ORANGE = '#ea580c', VERT = '#15803d';
-const SIM_ID = 399, CLE_G = 'ajd-guide';
+const SIM_ID = 399, CLE_G = 'ajd-guide-v2';
 declarerDefis(SIM_ID, [['diagnostic', 'Diagnostiquer une situation'], ['teneur', 'Calculer une teneur']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
@@ -58,8 +60,7 @@ export function SimulationAjoutsDoses() {
   const [Sutil, setSutil] = useState(M.S_DEF), [k, setK] = useState(1), [cleAjout, setCleAjout] = useState(0);
   const [vue, setVue] = useState('serie');
   // mes données
-  const [texte, setTexte] = useState(''), [saisieT, setSaisieT] = useState('');
-  const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
+    const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
   // ---------- exploration : série simulée ----------
   const f = sit === 'matrice' ? force : 0, g = sit === 'invisible' ? force : 0;
@@ -75,14 +76,6 @@ export function SimulationAjoutsDoses() {
   const reinit = () => { setK(1); setCleAjout(0); };
   const nouvelle = () => { setGraine(s => s + 1); setK(1); setCleAjout(0); };
 
-  // ---------- mes données ----------
-  const lec = useMemo(() => M.lireBloc(texte), [texte]), diag = texte ? M.diagnosticBloc(lec) : null;
-  const anMes = diag && diag.ok ? M.analyseAjouts(lec.vets, lec.Es, { S: diag.S, p: diag.p }) : null;
-  const mMes = lec.param.m, vfMes = lec.param.Vfiole !== undefined ? lec.param.Vfiole : M.PARAM.Vfiole;
-  const ppmMes = anMes && mMes > 0 ? M.teneurDeC0(anMes.C0, mMes, vfMes) : null;
-  const EXEMPLE = 'Vet (mL)\tE (mV)\n0\t72\n0,1\t55\n0,35\t35\n0,65\t23\n1,3\t7\n\nParamètre\tValeur\nVech (mL)\t10\nVtampon (mL)\t10\nCet (mg/L)\t1000\nS (mV par décade)\t-57,7\nMasse de dentifrice (g)\t0,4184\nVolume de la fiole (mL)\t100';
-  const saisieOk = ppmMes && saisieT !== '' ? Math.abs(nombre(saisieT) / ppmMes - 1) <= 0.03 : null;
-
   // ---------- défis ----------
   const nouveauDefi = t => setDefi(t === 'diagnostic' ? { ...M.tirageDefiDiagnostic(), genre: 'diagnostic', rep: '', verifie: false, corr: false } : { ...M.tirageDefiTeneur(), genre: 'teneur', txt: '', verifie: false, corr: false });
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
@@ -92,79 +85,91 @@ export function SimulationAjoutsDoses() {
     const x = nombre(defi.txt), vrai = M.teneurDeC0(1 / defi.aAff, defi.m), ok = Number.isFinite(x) && Math.abs(x / vrai - 1) <= 0.06;
     setDefi(d => ({ ...d, verifie: true, ok, x, vraiAff: vrai })); noterT(ok);
   };
-  const OPT = [['ok', 'Les deux méthodes confirment l’étiquette : aucun problème'], ['matrice', 'L’étalonnage externe est faux (effet de matrice) ; les ajouts dosés confirment l’étiquette'], ['invisible', 'Les deux méthodes sont trop basses : une partie du fluor est invisible pour l’électrode']];
+  const OPT = [['ok', 'Les deux méthodes confirment l’étiquette : aucun problème'], ['matrice', 'L’étalonnage externe est faux (effet de matrice) ; les ajouts dosés confirment l’étiquette'], ['invisible', 'Les deux méthodes sont trop basses : une partie du fluor n’est pas détectée par l’électrode']];
   const TXT_CORR = { ok: 'Les deux résultats sont à moins de 7 % de l’étiquette : rien à signaler.', matrice: 'L’étalonnage externe s’écarte de l’étiquette de plus de 7 %, alors que les ajouts la retrouvent : la matrice change la réponse de l’électrode, et les ajouts la corrigent.', invisible: 'Les deux méthodes s’écartent de l’étiquette dans le même sens : aucune ne voit le fluor lié (monofluorophosphate). Il faut libérer F⁻ par hydrolyse acide avant de doser.' };
 
   // ---------- étapes du parcours guidé ----------
   const ETAPES = [
-    { id: 'electrode', titre: 'Une électrode sensible au fluorure',
-      texte: <>L’électrode spécifique contient un cristal qui n’échange que des <strong>ions fluorure F⁻</strong>. Plongée dans une solution, elle prend un <strong>potentiel E</strong> (en millivolts) lu sur le millivoltmètre, mesuré par rapport à l’électrode de référence. Ici, dans le bécher : 10{NB}mL de dentifrice dissous et 10{NB}mL de tampon.</>,
-      tache: { type: 'qcm', q: 'Quand la concentration en F⁻ augmente, le potentiel E…', ordreFixe: true, bonne: 1, options: ['augmente, comme pour un cation', 'diminue : la pente est négative pour un anion', 'reste constant, c’est la référence qui change', 'devient nul'],
-        expl: 'F⁻ est un anion : E suit la loi de Nernst avec une pente négative. Plus il y a de fluorure, plus E est bas.', indice: 'Le sens de la pente dépend de la charge de l’ion : positive pour un cation, négative pour un anion.' } },
-    { id: 'pente', titre: 'Combien de millivolts par décade ?',
-      texte: <>On étalonne l’électrode avec des solutions de [F⁻] connue et on trace <strong>E en fonction de log[F⁻]</strong> : c’est une droite, <strong>E = K + S × log[F⁻]</strong>. À 20{NB}°C, sa pente vaut <strong>S = −58,2{NB}mV par décade</strong> : E diminue de 58,2{NB}mV chaque fois que [F⁻] est multipliée par 10. Pour une concentration multipliée par 2, la variation est ΔE = S × log 2.</>,
-      tache: { type: 'num', q: 'ΔE quand [F⁻] double', unite: 'mV', vrai: S * Math.log10(2), tol: 0.05, affiche: v => nb(v, 1), cs: 3,
-        calcul: () => ['Hypothèse : réponse de Nernst, pente S constante et force ionique fixée par le tampon.', `ΔE = S × log 2 = −58,2 × 0,301 = ${nb(S * Math.log10(2), 1)} mV.`],
-        pieges: [[-S * Math.log10(2), 'Le signe est négatif : E diminue quand F⁻ augmente.'], [S, 'C’est la variation pour une concentration multipliée par 10, pas par 2.']],
+    { id: 'electrode', titre: 'L’électrode spécifique et la loi de Nernst',
+      texte: <>Le potentiel E de l’électrode spécifique, mesuré par rapport à une électrode de référence, vérifie la relation : <strong>E = K + S × log[F⁻]</strong>, avec :
+        <ul style={ULS}><li><strong>E</strong> : potentiel mesuré (mV) ;</li><li><strong>K</strong> : constante qui dépend de l’électrode de référence et de la température ;</li>
+          <li><strong>S</strong> : pente, en mV par décade. <strong>S est négative</strong> pour un anion comme F⁻ (−58,2{NB}mV par décade à 20{NB}°C) ;</li><li><strong>[F⁻]</strong> : concentration des ions fluorure au contact de la membrane.</li></ul>
+        C’est la <strong>loi de Nernst</strong> appliquée à la membrane de l’électrode (et non à un couple oxydant / réducteur) : grâce au tampon, l’activité des ions F⁻ est proportionnelle à leur concentration.</>,
+      tache: { type: 'qcm', q: 'Quand la concentration en F⁻ augmente, le potentiel E…', ordreFixe: true, bonne: 1, options: ['augmente', 'diminue, car la pente S est négative', 'reste constant', 'devient nul'],
+        expl: 'S < 0 : quand log[F⁻] augmente, S × log[F⁻] diminue, donc E diminue.', indice: 'Regardez le signe de S dans E = K + S × log[F⁻].' } },
+    { id: 'pente', titre: 'Déterminer la variation de E pour une concentration doublée',
+      texte: <>La courbe d’étalonnage <strong>E = f(log[F⁻])</strong> est une droite de pente S. Quand [F⁻] est multipliée par 10 (une décade), E varie de S. Quand [F⁻] est multipliée par 2, E varie de <strong>ΔE = S × log 2</strong>.</>,
+      tache: { type: 'num', q: 'À 20 °C (S = −58,2 mV par décade), déterminer la variation ΔE du potentiel quand [F⁻] double.', unite: 'mV', vrai: S * Math.log10(2), tol: 0.05, affiche: v => nb(v, 1), cs: 3,
+        calcul: () => ['Hypothèse : réponse de Nernst, pente S constante, force ionique fixée par le tampon.', `ΔE = S × log 2 = −58,2 × 0,301 = ${nb(S * Math.log10(2), 1)} mV.`],
+        pieges: [[-S * Math.log10(2), 'Le signe est négatif : E diminue quand [F⁻] augmente.'], [S, 'C’est la variation pour une concentration multipliée par 10, pas par 2.']],
         expl: 'ΔE = −58,2 × log 2 ≈ −17,5 mV.', indice: 'ΔE = S × log(facteur). log 2 ≈ 0,301.' } },
     { id: 'tampon', titre: 'Le tampon TISAB',
-      retenirTitre: 'La réponse de l’électrode', retenir: <><SvgNernst/><ul style={ULS}><li>E varie de <strong>≈ −58 mV par décade</strong> de [F⁻] (loi de Nernst, pente négative).</li><li>Une erreur de <strong>1 mV</strong> sur E donne environ <strong>4 %</strong> sur la concentration.</li></ul></>,
+      retenirTitre: 'La réponse de l’électrode', retenir: <><SvgNernst/><ul style={ULS}><li><strong>E = K + S × log[F⁻]</strong> (loi de Nernst), avec <strong>S &lt; 0</strong> pour un anion : ≈ −58{NB}mV par décade à 20{NB}°C.</li><li>Une erreur de <strong>1{NB}mV</strong> sur E donne environ <strong>4{NB}%</strong> sur la concentration.</li></ul></>,
       texte: <>Avant toute mesure, on ajoute un <strong>tampon TISAB</strong> (pH ≈ 5,5) : il fixe la force ionique et le pH, et complexe les ions Al³⁺ et Fe³⁺ qui piégeraient F⁻.</>,
-      tache: { type: 'qcm', q: 'Pourquoi le pH doit-il rester entre 5 et 8 ?', ordreFixe: true, bonne: 2, options: ['Pour que le dentifrice se dissolve mieux', 'Parce que l’électrode ne fonctionne qu’en milieu neutre strict', 'En milieu trop acide, F⁻ devient HF (invisible) ; en milieu trop basique, OH⁻ gêne l’électrode', 'Pour augmenter la pente S'],
-        expl: 'Au-dessous de pH 5 environ, une partie de F⁻ est protonée en HF, que l’électrode ne voit pas. En milieu basique, OH⁻ interfère.', indice: 'Pensez au couple HF / F⁻ : que devient F⁻ quand [H⁺] augmente ?' } },
-    { id: 'limite', titre: 'Un échantillon n’est pas une solution étalon',
-      texte: <>Avec un <strong>étalonnage externe</strong>, on trace E en fonction de log [F⁻] pour des étalons dans de l’eau avec tampon, puis on lit la concentration de l’échantillon. Mais le dentifrice contient bien d’autres espèces que de l’eau et du tampon (abrasifs, agents complexants, tensioactifs…).</>,
-      tache: { type: 'qcm', q: 'Quel risque court l’étalonnage externe ?', ordreFixe: true, bonne: 0, options: ['Que l’électrode réponde autrement dans l’échantillon que dans les étalons', 'Que le tampon soit inutile', 'Que la pente S devienne positive', 'Aucun : l’électrode est spécifique'],
-        expl: 'Spécifique ne veut pas dire insensible à la matrice : si une espèce de l’échantillon piège une partie de F⁻, E ne correspond plus à la courbe d’étalonnage.', indice: 'La courbe d’étalonnage a été tracée sans dentifrice dans la solution.' } },
-    { id: 'principe', titre: 'Le principe des ajouts dosés',
-      texte: <>On ajoute de l’étalon <strong>directement dans l’échantillon</strong> : Vet est le volume cumulé d’étalon ajouté (Cet = 1{NB}000{NB}mg/L). L’échantillon seul (Vet = 0) donne <strong>E₀</strong> ; chaque ajout fait baisser E. Matrice et tampon sont les mêmes à tous les points.</>,
-      tache: { type: 'qcm', q: 'Pourquoi chaque variation ΔE = E − E₀ renseigne-t-elle sur l’échantillon ?', ordreFixe: true, bonne: 1, options: ['Parce que E₀ est la valeur de référence imposée par le fabricant', 'Parce qu’elle compare le même milieu avant et après l’ajout d’une quantité connue de F⁻', 'Parce que ΔE est toujours égal à −58,2 mV', 'Parce que les ajouts annulent le tampon'],
-        expl: 'Comme tout le reste est inchangé, la baisse de E ne dépend que de la quantité de F⁻ ajoutée par rapport à celle déjà présente.', indice: 'Seul le volume d’étalon change d’un point à l’autre.' } },
-    { id: 'x', titre: 'Corriger de la dilution : la quantité ajoutée',
-      texte: <>Dans le classeur, vous saisissez Vet (colonne A) et E (colonne B) ; le tableur calcule ΔE = E − E₀ (colonne C), puis deux grandeurs pour chaque point. La première, <strong>x = Cet × Vet × frac(Vtot,i|Vech)</strong> (colonne D), est la <strong>quantité de F⁻ ajoutée</strong> (en µg), exprimée pour la prise d’essai Vech et corrigée de la dilution dans le tampon : Vtot,i = 20{NB}mL (Vech + Vtampon), Vech = 10{NB}mL, Cet = 1{NB}000{NB}mg/L. Calculez x pour le troisième point (Vet = 0,35{NB}mL).</>,
-      tache: { type: 'num', q: 'x au point Vet = 0,35 mL', unite: 'µg', vrai: P3.x, tol: 0.03, affiche: v => nb(v, 0), cs: 3,
-        calcul: () => ['Cet en mg/L et Vet en mL : le produit est en µg (1 mg/L × 1 mL = 1 µg).', `x = 1 000 × 0,35 × frac(20|10) = ${nb(P3.x, 0)} µg.`],
-        pieges: [[1000 * 0.35, 'Il manque le rapport Vtot,i / Vech = 2 : la solution a été diluée dans le tampon.']],
-        expl: 'x = 1 000 × 0,35 × 2 = 700 µg.', indice: 'x = Cet × Vet × Vtot,i ÷ Vech avec Vtot,i = 20 mL et Vech = 10 mL.' } },
-    { id: 'y', titre: 'Corriger de la dilution : le volume corrigé',
-      texte: <>La seconde grandeur est <strong>y = (Vtot,i + Vet) × 10^frac(ΔE|S)</strong> (colonne E, en mL) : c’est le <strong>volume corrigé de la dilution</strong>. Le facteur 10^(ΔE/S) est le rapport des concentrations après et avant l’ajout ; multiplié par le volume, il corrige la dilution. Au point Vet = 0,35{NB}mL, E₀ = {nb(AN_G.pts[0].E, 1)}{NB}mV et E = {nb(P3.E, 1)}{NB}mV, donc ΔE = {nb(P3.dE, 1)}{NB}mV.</>,
-      tache: { type: 'num', q: 'y au point Vet = 0,35 mL', unite: 'mL', vrai: P3.y, tol: 0.03, affiche: v => nb(v, 1), cs: 3,
-        calcul: () => ['Hypothèse : même pente S dans tous les points (−58,2 mV par décade).', `10^frac(ΔE|S) = 10^frac(${nb(P3.dE, 1)}|−58,2) = ${nbs(10 ** (P3.dE / S), 4)}.`, `y = (20 + 0,35) × ${nbs(10 ** (P3.dE / S), 4)} = ${nb(P3.y, 2)} mL.`],
-        pieges: [[(M.PARAM.Vech + M.PARAM.Vtampon) * 10 ** (P3.dE / S), 'Il faut multiplier par Vtot,i + Vet = 20,35 mL, pas seulement 20 mL.']],
-        expl: `y = 20,35 × 10^(${nb(P3.dE, 1)}/−58,2) ≈ ${nb(P3.y, 1)} mL.`, indice: 'Calculez d’abord le facteur 10^(ΔE ÷ S) (ΔE et S sont tous deux négatifs), puis multipliez par 20,35 mL.' } },
-    { id: 'droite', titre: 'Une droite dont la pente vaut 1/C₀',
-      texte: <>On place les cinq points (x ; y). Ils s’alignent : la droite a pour pente <strong>a = frac(1|C₀)</strong>, où C₀ est la concentration en F⁻ de la fiole de dentifrice. Prolongée vers la gauche, elle coupe l’axe des x à une distance de l’origine qui représente l’échantillon.</>,
-      tache: { type: 'qcm', q: 'Si l’échantillon contenait deux fois plus de fluorure, la pente de la droite serait…', ordreFixe: true, bonne: 0, options: ['deux fois plus petite (a = 1/C₀)', 'deux fois plus grande', 'inchangée', 'nulle'],
-        expl: 'a = 1/C₀ : quand C₀ double, a est divisée par 2. Les points montent moins vite, car chaque ajout pèse moins devant le fluorure déjà présent.', indice: 'La pente est l’inverse de la concentration.' } },
-    { id: 'c0', titre: 'La concentration de la fiole',
-      retenirTitre: 'Les ajouts dosés', retenir: <><SvgPrincipe/><ul style={ULS}><li>On ajoute de l’étalon <strong>dans l’échantillon</strong> : la matrice est la même à tous les points.</li><li>On trace y en fonction de x : <strong>pente = 1/C₀</strong>.</li><li>La pente S doit venir de l’<strong>étalonnage</strong> (électrode et température du jour).</li></ul></>,
-      texte: <>Le logiciel trace la droite et trouve une pente <strong>a = {nbs(A_AFF, 3)}{NB}mL/µg</strong> (1 µg/mL = 1 mg/L).</>,
-      tache: { type: 'num', q: 'Concentration C₀ de la fiole', unite: 'mg/L', vrai: C0_AFF, tol: 0.03, affiche: v => nb(v, 2), cs: 3,
-        calcul: () => [`a = ${nbs(A_AFF, 3)} mL/µg.`, `C₀ = frac(1|a) = frac(1|${nbs(A_AFF, 3)}) = ${nb(C0_AFF, 2)} mg/L.`],
-        pieges: [[A_AFF, 'Vous avez donné la pente : C₀ en est l’inverse.']],
-        expl: `C₀ = 1/a ≈ ${nb(C0_AFF, 1)} mg/L.`, indice: 'C₀ = 1 ÷ a.' } },
+      tache: { type: 'qcm', q: 'Pourquoi le pH doit-il rester entre 5 et 8 ?', ordreFixe: true, bonne: 2, options: ['Pour que le dentifrice se dissolve mieux', 'Parce que l’électrode ne fonctionne qu’en milieu neutre strict', 'En milieu trop acide, F⁻ est transformé en HF, non détecté par l’électrode (et très dangereux) ; en milieu trop basique, HO⁻ perturbe la mesure', 'Pour augmenter la pente S'],
+        expl: 'Au-dessous de pH 5 environ, une partie de F⁻ est transformée en HF, que l’électrode ne détecte pas. HF est très toxique et corrosif (il traverse la peau) : on ne travaille jamais en milieu acide fluoré hors de la hotte. En milieu basique, HO⁻ perturbe l’électrode.', indice: 'Pensez au couple HF / F⁻ : que devient F⁻ quand le milieu devient acide ?' } },
+    { id: 'protocole', titre: 'Le protocole des ajouts dosés à volume variable',
+      texte: <>Le dentifrice contient beaucoup d’autres espèces que de l’eau (abrasifs, complexants, tensioactifs) : sa matrice peut modifier la réponse de l’électrode. On ajoute donc l’étalon <strong>directement dans l’échantillon</strong> (schéma) :
+        <ul style={ULS}><li>une masse <strong>m</strong> de dentifrice est dissoute dans une fiole de volume <strong>V<sub>fiole</sub></strong> : concentration <strong>C₀ à déterminer</strong> ;</li>
+          <li>dans le bécher : un volume <strong>V<sub>ech</sub></strong> de cette solution et du tampon, soit un volume initial <strong>V<sub>tot,i</sub> = V<sub>ech</sub> + V<sub>tampon</sub></strong> ;</li>
+          <li>à la micropipette, on ajoute l’étalon de concentration <strong>C<sub>et</sub></strong> connue ; <strong>V<sub>et</sub></strong> est le volume <strong>cumulé</strong> d’étalon ajouté. On lit E après chaque ajout.</li></ul></>,
+      tache: { type: 'qcm', q: 'Pourquoi ajoute-t-on l’étalon dans l’échantillon plutôt que de mesurer des étalons préparés dans l’eau ?', ordreFixe: true, bonne: 1, options: ['Pour gagner du tampon', 'Pour que toutes les mesures se fassent dans la même matrice que l’échantillon', 'Parce que l’électrode ne répond pas dans l’eau', 'Pour diluer le dentifrice'],
+        expl: 'Les ions F⁻ ajoutés se trouvent dans le même milieu que ceux du dentifrice : si la matrice perturbe la mesure, elle le fait de la même façon pour tous les points.', indice: 'Quelle différence y a-t-il entre une solution étalon dans l’eau et le dentifrice dissous ?' } },
+    { id: 'relation', titre: 'La relation vérifiée',
+      texte: <>On note E₀ le potentiel de l’échantillon seul (V<sub>et</sub> = 0) et <strong>ΔE = E − E₀</strong> l’écart après un ajout. La loi de Nernst et la conservation de la matière de F⁻ conduisent à la relation encadrée. Chaque grandeur a la couleur de l’objet du schéma auquel elle se rapporte.</>,
+      tache: { type: 'qcm', q: 'Dans cette relation, quelle grandeur est inconnue ?', ordreFixe: true, bonne: 3, options: ['Cet : la concentration de l’étalon', 'Vet : le volume d’étalon ajouté', 'ΔE : la variation de potentiel', 'C₀ : la concentration de la solution échantillon'],
+        expl: 'Cet est connue (solution étalon), Vech, Vtampon et Vet sont mesurés à la pipette, ΔE est lu sur le millivoltmètre et S vient de l’étalonnage : seule C₀ est inconnue.', indice: 'Repérez sur le schéma ce qui est préparé, ce qui est mesuré, et ce que l’on cherche.' } },
+    { id: 'modele', titre: 'Quel modèle pour y en fonction de x ?',
+      texte: <>On pose, pour chaque point de mesure :
+        <ul style={ULS}><li><strong>{'x = frac(C_et · V_et · V_tot,i|V_ech)'}</strong> (en µg), calculé avec V<sub>et</sub> ;</li><li><strong>{'y = (V_tot,i + V_et) · 10^(ΔE/S)'}</strong> (en mL), calculé avec V<sub>et</sub> et E.</li></ul>
+        {'La relation s’écrit alors : y = V_tot,i + frac(1|C₀) × x.'}</>,
+      tache: { type: 'qcm', q: 'Comment doit-on modéliser y en fonction de x ?', ordreFixe: true, bonne: 0, options: ['Par une droite qui ne passe pas par l’origine (fonction affine y = a·x + b)', 'Par une droite qui passe par l’origine (y = a·x)', 'Par une exponentielle', 'Par une parabole'],
+        expl: 'y = Vtot,i + (1/C₀) × x est de la forme y = a·x + b, avec b = Vtot,i ≠ 0 : une droite qui ne passe pas par l’origine.', indice: 'Comparez y = Vtot,i + (1/C₀) × x à y = a·x + b.' } },
+    { id: 'ordonnee', titre: 'L’ordonnée à l’origine b',
+      texte: <>On modélise donc les points par une droite <strong>y = a·x + b</strong>. Identifiez chaque terme de la relation.</>,
+      tache: { type: 'qcm', q: 'Quelle est l’expression de l’ordonnée à l’origine b ?', ordreFixe: true, bonne: 0, options: ['b = Vtot,i', 'b = Vech', 'b = 0', 'b = 1/C₀'],
+        expl: 'Pour x = 0 (aucun ajout), y = Vtot,i. L’ordonnée à l’origine sert de contrôle : elle doit être proche du volume initial du bécher (20 mL ici). Un écart marqué signale une pente S inadaptée, une dérive de E ou une erreur de volume.', indice: 'Que vaut y quand x = 0 ?' } },
+    { id: 'pente_a', titre: 'La pente a',
+      texte: 'Il reste le coefficient de x dans y = V_tot,i + frac(1|C₀) × x.',
+      tache: { type: 'qcm', q: 'Quelle est l’expression de la pente a de la droite ?', ordreFixe: true, bonne: 1, options: ['a = C₀', 'a = 1/C₀', 'a = Cet / Vech', 'a = Vtot,i / Vech'],
+        expl: 'a = 1/C₀ : la pente donne directement la concentration de la solution échantillon, C₀ = 1/a. Avec x en µg et y en mL, a est en mL/µg et 1/a en µg/mL, c’est-à-dire en mg/L.', indice: 'Par quoi x est-il multiplié dans la relation ?' } },
+    { id: 'x', titre: 'Calculer x pour un point de mesure',
+      retenirTitre: 'Les ajouts dosés à volume variable', retenir: <><Relation x y a b legende={false}/><ul style={ULS}><li>On trace <strong>y en fonction de x</strong> : une droite de <strong>pente a = 1/C₀</strong> et d’<strong>ordonnée à l’origine b ≈ V<sub>tot,i</sub></strong> (contrôle).</li><li>L’étalon est ajouté <strong>dans l’échantillon</strong> : la matrice est la même pour tous les points.</li><li>La pente S vient de l’<strong>étalonnage</strong> du jour.</li></ul></>,
+      texte: <>Données (tableau ci-contre, point n°{NB}3) : <strong>C<sub>et</sub> = 1{NB}000{NB}mg/L</strong> ; <strong>V<sub>et</sub> = 0,35{NB}mL</strong> ; <strong>V<sub>ech</sub> = 10{NB}mL</strong> ; <strong>V<sub>tot,i</sub> = 20{NB}mL</strong> (10{NB}mL d’échantillon + 10{NB}mL de tampon). Unités : 1{NB}mg/L × 1{NB}mL = 1{NB}µg.</>,
+      tache: { type: 'num', q: 'Calculer x = Cet · Vet · Vtot,i / Vech pour le point n°3.', unite: 'µg', vrai: P3.x, tol: 0.03, affiche: v => nb(v, 0), cs: 3,
+        calcul: () => ['x = Cet × Vet × Vtot,i ÷ Vech (mg/L × mL = µg).', `x = 1 000 × 0,35 × 20 ÷ 10 = ${nb(P3.x, 0)} µg.`],
+        pieges: [[1000 * 0.35, 'Il manque le facteur Vtot,i / Vech = 20 / 10 = 2.'], [1000 * 0.35 / 2, 'Le rapport est Vtot,i / Vech (= 2), pas Vech / Vtot,i.']],
+        expl: 'x = 1 000 × 0,35 × 20 / 10 = 700 µg.', indice: 'Remplacez chaque symbole par sa valeur : 1 000 × 0,35 × 20 ÷ 10.' } },
+    { id: 'y', titre: 'Calculer y pour le même point',
+      texte: <>Données : potentiel de l’échantillon seul <strong>E₀ = {nb(AN_G.pts[0].E, 1)}{NB}mV</strong> ; potentiel au point n°{NB}3 <strong>E = {nb(P3.E, 1)}{NB}mV</strong> ; <strong>S = −58,2{NB}mV par décade</strong> (20{NB}°C) ; <strong>V<sub>tot,i</sub> + V<sub>et</sub> = 20 + 0,35 = 20,35{NB}mL</strong>. Calculez d’abord ΔE = E − E₀, puis le facteur {'10^(ΔE/S)'}.</>,
+      tache: { type: 'num', q: 'Calculer y = (Vtot,i + Vet) · 10^(ΔE/S) pour le point n°3.', unite: 'mL', vrai: P3.y, tol: 0.03, affiche: v => nb(v, 1), cs: 3,
+        calcul: () => [`ΔE = E − E₀ = ${nb(P3.E, 1)} − ${nb(AN_G.pts[0].E, 1)} = ${nb(P3.dE, 1)} mV.`, `ΔE / S = ${nb(P3.dE, 1)} / (−58,2) = ${nb(P3.dE / S, 3)} (les deux sont négatifs : le quotient est positif).`, `10^${nb(P3.dE / S, 3)} = ${nbs(10 ** (P3.dE / S), 4)}.`, `y = 20,35 × ${nbs(10 ** (P3.dE / S), 4)} = ${nb(P3.y, 2)} mL.`],
+        pieges: [[20 * 10 ** (P3.dE / S), 'Multipliez par Vtot,i + Vet = 20,35 mL, pas par 20 mL.'], [20.35 * 10 ** (-P3.dE / S), 'Attention au signe : ΔE et S sont tous deux négatifs, ΔE / S est positif.'], [20.35 * 10 ** (P3.E / S), 'Utilisez ΔE = E − E₀, pas E.']],
+        expl: `y = 20,35 × 10^(${nb(P3.dE, 1)} / −58,2) ≈ ${nb(P3.y, 1)} mL.`, indice: `ΔE = ${nb(P3.E, 1)} − ${nb(AN_G.pts[0].E, 1)} ; puis 10^(ΔE ÷ S) ; puis × 20,35.` } },
+    { id: 'c0', titre: 'Tracer la droite et en déduire C₀',
+      texte: <>Le tableur calcule x et y pour les cinq points et trace y en fonction de x. La régression linéaire donne une pente <strong>a = {nbs(A_AFF, 3)}{NB}mL/µg</strong> et une ordonnée à l’origine <strong>b = {nb(AN_G.b, 1)}{NB}mL</strong>, proche de V<sub>tot,i</sub> = 20{NB}mL : le contrôle est satisfaisant.</>,
+      tache: { type: 'num', q: 'Déterminer la concentration C₀ de la solution échantillon (fiole).', unite: 'mg/L', vrai: C0_AFF, tol: 0.03, affiche: v => nb(v, 2), cs: 3,
+        calcul: () => [`a = 1/C₀ donc C₀ = 1/a = 1 / ${nbs(A_AFF, 3)} = ${nb(C0_AFF, 2)} µg/mL.`, '1 µg/mL = 1 mg/L.'],
+        pieges: [[A_AFF, 'Vous avez donné la pente : C₀ en est l’inverse.'], [C0_AFF * 1000, 'Unités : 1 µg/mL = 1 mg/L (et non 1 000 mg/L).']],
+        expl: `C₀ = 1/a ≈ ${nb(C0_AFF, 1)} mg/L.`, indice: 'C₀ = 1 ÷ a ; 1 µg/mL = 1 mg/L.' } },
     { id: 'teneur', titre: 'De la fiole au dentifrice',
-      texte: <>Le dentifrice a été dissous : <strong>m = 0,70{NB}g</strong> de pâte dans une fiole de <strong>100{NB}mL</strong>. La fiole contient C₀ = {nb(C0_AFF, 2)}{NB}mg/L de F⁻. La teneur du dentifrice est la masse de F⁻ par kilogramme de pâte (mg/kg, soit ppm).</>,
-      tache: { type: 'num', q: 'Teneur en fluorure du dentifrice', unite: 'mg/kg', vrai: TENEUR_AFF, tol: 0.03, affiche: v => nb(v, 0), cs: 3,
-        calcul: () => ['Masse de F⁻ dans la fiole : C₀ × V = 1 mg/L × 0,100 L ; rapportée à la masse de pâte en kg.', `teneur = frac(${nb(C0_AFF, 2)} × 0,100|0,70 × 10⁻³) = ${nb(TENEUR_AFF, 0)} mg/kg.`],
-        pieges: [[C0_AFF * 0.1 / 0.70, 'Il manque la conversion : 0,70 g = 0,70 × 10⁻³ kg.'], [C0_AFF / 0.70, 'Il faut multiplier C₀ par le volume de la fiole (0,100 L) avant de diviser par la masse.']],
-        expl: `teneur ≈ ${nb(TENEUR_AFF, 0)} mg/kg, cohérent avec une étiquette à 1 450 ppm.`, indice: 'masse de F⁻ = C₀ × volume de la fiole ; puis ÷ masse de pâte en kg.' } },
-    { id: 'ordonnee', titre: 'Un contrôle : l’ordonnée à l’origine',
-      texte: <>La droite coupe l’axe des y à <strong>{nb(AN_G.b, 1)}{NB}mL</strong>. En théorie, au point Vet = 0 : x = 0 et y = Vtot,i = 20{NB}mL. L’ordonnée à l’origine doit donc valoir environ Vtot,i.</>,
-      tache: { type: 'qcm', q: 'Un élève trouve une ordonnée à l’origine de 14 mL pour Vtot,i = 20 mL. Que faut-il soupçonner ?', ordreFixe: true, bonne: 2, options: ['Rien : l’ordonnée n’a pas de signification', 'Que le dentifrice est trop concentré', 'Une pente S inadaptée ou un défaut dans les ajouts : il faut vérifier S et refaire des points', 'Que la teneur est exactement celle de l’étiquette'],
-        expl: 'L’ordonnée est un contrôle de cohérence. Un écart marqué signale le plus souvent une pente S fausse (électrode non étalonnée), une dérive de E ou une erreur de volume.', indice: 'Comparez 14 mL à la valeur attendue : un écart de 30 % est-il normal ?' } },
+      texte: <>Le dentifrice a été dissous : <strong>m = 0,70{NB}g</strong> de pâte dans une fiole de <strong>V<sub>fiole</sub> = 100{NB}mL</strong>. La fiole contient C₀ = {nb(C0_AFF, 2)}{NB}mg/L de F⁻. La teneur du dentifrice est la masse de F⁻ par kilogramme de pâte (mg/kg, c’est-à-dire ppm).</>,
+      tache: { type: 'num', q: 'Calculer la teneur en fluorure du dentifrice.', unite: 'mg/kg', vrai: TENEUR_AFF, tol: 0.03, affiche: v => nb(v, 0), cs: 3,
+        calcul: () => [`Masse de F⁻ dans la fiole : C₀ × Vfiole = ${nb(C0_AFF, 2)} mg/L × 0,100 L = ${nbs(C0_AFF * 0.1, 3)} mg.`, `teneur = ${nbs(C0_AFF * 0.1, 3)} mg ÷ (0,70 × 10⁻³ kg) = ${nb(TENEUR_AFF, 0)} mg/kg.`],
+        pieges: [[C0_AFF * 0.1 / 0.70, 'Il manque la conversion : 0,70 g = 0,70 × 10⁻³ kg.'], [C0_AFF / 0.70 * 1000, 'Multipliez C₀ par le volume de la fiole (0,100 L) avant de diviser par la masse.']],
+        expl: `teneur ≈ ${nb(TENEUR_AFF, 0)} mg/kg, compatible avec une étiquette à 1 450 ppm.`, indice: 'masse de F⁻ = C₀ × Vfiole (en L) ; puis ÷ masse de pâte (en kg).' } },
     { id: 'matrice', titre: 'Un dentifrice qui piège une partie du fluorure',
-      texte: <>Autre dentifrice, étiquette à 1{NB}450{NB}ppm. Il contient des ions qui complexent <strong>30 %</strong> de F⁻ : l’électrode ne voit que 70 % du fluorure, que ce soit celui de l’échantillon ou celui qu’on ajoute (situation inventée, illustrative). Les barres donnent les résultats des deux méthodes.</>,
+      texte: <>Autre méthode : l’<strong>étalonnage externe</strong>. On trace E = f(log[F⁻]) avec des étalons préparés dans l’eau et le tampon, puis on y lit la concentration de l’échantillon. Considérons un dentifrice (étiquette 1{NB}450{NB}ppm) dont la matrice complexe <strong>30{NB}%</strong> des ions F⁻ (situation inventée pour l’exemple) : l’électrode ne détecte que 70{NB}% du fluorure, celui de l’échantillon comme celui qu’on ajoute. Les barres donnent les résultats des deux méthodes.</>,
       tache: { type: 'qcm', q: 'Pourquoi les ajouts dosés retrouvent-ils l’étiquette alors que l’étalonnage externe donne une valeur trop basse ?', ordreFixe: true, bonne: 3, options: ['Parce que les ajouts utilisent un tampon différent', 'Parce que les ajouts mesurent plus de points', 'Parce que le complexe se détruit quand on ajoute de l’étalon', 'Parce que le fluorure ajouté est piégé dans la même proportion que celui de l’échantillon : la droite en tient compte'],
-        expl: 'L’effet de matrice est proportionnel : chaque F⁻ est piégé avec la même probabilité. Dans les ajouts, tous les points sont dans la même matrice, la proportion se simplifie dans la pente. L’étalonnage externe ignore ce piégeage.', indice: 'Les ajouts se font dans l’échantillon lui-même : que partagent tous les points de la droite ?' } },
-    { id: 'invisible', titre: 'Du fluor que l’électrode ne voit pas',
-      retenirTitre: 'Matrice : ce que les ajouts corrigent', retenir: <><SvgMatrice/><ul style={ULS}><li>Un <strong>effet de matrice proportionnel</strong> (complexation) est corrigé par les ajouts.</li><li>L’<strong>étalonnage externe</strong> ne le voit pas : sa valeur est fausse.</li></ul></>,
-      texte: <>Certains dentifrices contiennent du <strong>monofluorophosphate de sodium (MFP)</strong> : le fluor y est lié au phosphore. Pour un dentifrice annoncé à 2{NB}500{NB}ppm dont 40 % du fluor est sous forme MFP, les deux méthodes donnent environ 1{NB}500{NB}ppm.</>,
-      tache: { type: 'qcm', q: 'Que faut-il faire pour doser tout le fluor ?', ordreFixe: true, bonne: 1, options: ['Ajouter davantage d’étalon', 'Libérer F⁻ du MFP par hydrolyse en milieu acide, puis neutraliser et ajouter le tampon avant la mesure', 'Choisir une autre électrode de référence', 'Diluer davantage l’échantillon'],
-        expl: 'Les ajouts ne créent pas du fluor : ils ne peuvent pas révéler une espèce que l’électrode ne voit pas. L’hydrolyse acide libère F⁻ ; elle produit aussi du HF dangereux : travail sous hotte, matériel en plastique, neutralisation avant la mesure.', indice: 'Il faut transformer MFP en F⁻ avant de mesurer, et s’en protéger : HF est dangereux.' } },
+        expl: 'L’effet de matrice est proportionnel : chaque F⁻ est piégé avec la même probabilité. Dans les ajouts, tous les points sont dans la même matrice, et cette proportion se simplifie. Les étalons dans l’eau, eux, ne sont pas piégés.', indice: 'Les ajouts se font dans l’échantillon lui-même : que partagent tous les points de la droite ?' } },
+    { id: 'nondetecte', titre: 'Du fluor non détecté par l’électrode',
+      retenirTitre: 'Matrice : ce que les ajouts corrigent', retenir: <><SvgMatrice/><ul style={ULS}><li>Un <strong>effet de matrice proportionnel</strong> (complexation) est corrigé par les ajouts dosés.</li><li>L’<strong>étalonnage externe</strong> ne le voit pas : sa valeur est fausse.</li></ul></>,
+      texte: <>Certains dentifrices (« bifluorés ») contiennent, en plus du fluorure de sodium NaF, du <strong>monofluorophosphate de sodium (MFP, Na₂PO₃F)</strong> : le fluor y est lié au phosphore et <strong>n’est pas détecté par l’électrode</strong>. Pour un dentifrice annoncé à 2{NB}500{NB}ppm dont 40{NB}% du fluor est sous forme MFP, les deux méthodes donnent environ 1{NB}500{NB}ppm.</>,
+      tache: { type: 'qcm', q: 'Que faut-il faire pour doser tout le fluor ?', ordreFixe: true, bonne: 1, options: ['Ajouter davantage d’étalon', 'Libérer F⁻ du MFP par hydrolyse en milieu acide (sous la hotte), puis neutraliser et ajouter le tampon avant la mesure', 'Choisir une autre électrode de référence', 'Diluer davantage l’échantillon'],
+        expl: 'Les ajouts ne créent pas de fluor : ils ne peuvent pas révéler une espèce que l’électrode ne détecte pas. L’hydrolyse acide (PO₃F²⁻ + H₂O → HPO₄²⁻ + F⁻) libère F⁻. Elle produit aussi du fluorure d’hydrogène HF, très dangereux (toxique, corrosif, il traverse la peau) : hotte, gants, matériel en plastique, neutralisation avant la mesure.', indice: 'Il faut transformer le MFP en F⁻ avant de mesurer, et se protéger de HF.' } },
     { id: 'bilan', titre: 'Le bilan',
-      retenirTitre: 'Fluor invisible et hydrolyse', retenir: <><SvgInvisible/><ul style={ULS}><li>Les ajouts corrigent la <strong>matrice</strong>, pas le fluor <strong>invisible</strong> (MFP).</li><li>Libérer F⁻ par <strong>hydrolyse acide</strong>, puis neutraliser et tamponner.</li><li><strong>HF</strong> : hotte, flacons en plastique, gants.</li></ul></>,
-      texte: <>Vous savez exploiter des ajouts dosés : corriger de la dilution, tracer la droite, lire C₀ puis la teneur, contrôler l’ordonnée, et reconnaître ce que la méthode corrige (la matrice) et ce qu’elle ne corrige pas (le fluor invisible). Passez à l’exploration pour tester d’autres situations, ou au défi.</> },
+      retenirTitre: 'Fluor non détecté et hydrolyse', retenir: <><SvgInvisible/><ul style={ULS}><li>Les ajouts corrigent la <strong>matrice</strong>, pas le fluor <strong>non détecté par l’électrode</strong> (MFP).</li><li>Libérer F⁻ par <strong>hydrolyse acide</strong>, puis neutraliser et tamponner.</li><li><strong>HF, très dangereux</strong> : hotte, gants, flacons en plastique.</li></ul></>,
+      texte: <>Vous savez exploiter des ajouts dosés à volume variable : poser x et y, reconnaître une droite de pente 1/C₀ et d’ordonnée V<sub>tot,i</sub>, calculer C₀ puis la teneur, et distinguer ce que la méthode corrige (la matrice) de ce qu’elle ne corrige pas (le fluor non détecté). Dans l’exploration, l’onglet « Mes données » exploite vos propres mesures de TP.</> },
   ];
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
   const apres = id => idx >= ETAPES.findIndex(e => e.id === id);
@@ -173,18 +178,22 @@ export function SimulationAjoutsDoses() {
     <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défis</button></span>;
 
   // ---------- scène du guidé (affiche à chaque étape ce dont elle a besoin) ----------
+  const VAL_G = { Cet: '1 000', Vech: '10', Vtampon: '10', Vt: '20', m: '0,70', Vfiole: '100' };
   const sceneGuide = () => {
     const Eaff = ES_G[0];
     const notations = niv => <div style={{ ...styleBoite }}><Section titre="Notations et formules du classeur" ouvert={ouv.notations} onBascule={() => setOuv(o => ({ ...o, notations: !o.notations }))}><NotationsFormules niveau={niv}/></Section></div>;
+    const proto = (val = VAL_G) => <div style={styleBoite}><SvgProtocole val={val}/></div>;
     if (['electrode', 'tampon'].includes(idE)) return <SceneBecher Vet={0} E={Eaff} ratio={0.35} montrePipette={false}/>;
     if (idE === 'pente') return <SceneEtalonnage/>;
-    if (idE === 'limite') { const cb = M.cLibre({ C0: C0_G, f: 0.3 }); return <SceneEtalonnage montreDecade={false} echantillon={{ E: M.potentiel(cb), lu: cb, vrai: C0_G * 10 / 20 }}/>; }
-    if (idE === 'principe') return <div style={{ display: 'grid', gap: 10 }}><SceneBecher Vet={M.VETS_GUIDE[2]} E={ES_G[2]} ratio={0.6} cleAjout={0}/><SceneCourbeE vets={M.VETS_GUIDE} Es={ES_G}/></div>;
-    if (idE === 'x' || idE === 'y') return <div style={{ display: 'grid', gap: 10 }}><div style={{ ...styleBoite }}><TableauPoints vets={M.VETS_GUIDE} Es={ES_G} pts={AN_G.pts} cols={idE === 'x' ? ['dE'] : ['dE', 'x']}/><div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, textAlign: 'center' }}>Lettres des colonnes : celles du classeur (onglet Ajouts, lignes 17 à 21)</div></div>{notations(idE === 'x' ? 1 : 2)}</div>;
-    if (['droite', 'c0', 'teneur', 'ordonnee'].includes(idE)) return <div style={{ display: 'grid', gap: 10 }}><SceneDroite an={AN_G} montreX0={apres('c0')}/>{notations(idE === 'droite' ? 3 : idE === 'c0' ? 4 : 5)}</div>;
+    if (idE === 'protocole') return proto();
+    if (idE === 'relation') return <div style={{ display: 'grid', gap: 10 }}>{proto()}<Relation/></div>;
+    if (['modele', 'ordonnee', 'pente_a'].includes(idE)) return <div style={{ display: 'grid', gap: 10 }}><Relation x y b={apres('pente_a')} a={false}/>{proto()}</div>;
+    if (idE === 'x' || idE === 'y') return <div style={{ display: 'grid', gap: 10 }}><Relation x y a b legende={false}/><div style={{ ...styleBoite }}><TableauPoints vets={M.VETS_GUIDE} Es={ES_G} pts={AN_G.pts} cols={idE === 'x' ? [] : ['dE', 'x']}/><div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, textAlign: 'center' }}>Lettres des colonnes : celles du classeur (onglet Ajouts)</div></div>{notations(idE === 'x' ? 1 : 2)}</div>;
+    if (idE === 'c0') return <div style={{ display: 'grid', gap: 10 }}><div style={{ ...styleBoite }}><TableauPoints vets={M.VETS_GUIDE} Es={ES_G} pts={AN_G.pts} cols={['dE', 'x', 'y']}/></div><SceneDroite an={AN_G} montreX0={false}/>{notations(4)}</div>;
+    if (idE === 'teneur') return <div style={{ display: 'grid', gap: 10 }}>{proto()}{notations(5)}</div>;
     if (idE === 'matrice') return <SceneBarres teneur={TENEUR_G} ppmEtal={BIDON.ppmEtal} ppmAjouts={BIDON.ppmAjouts}/>;
-    if (idE === 'invisible') return <SceneBarres teneur={2500} ppmEtal={BIDON_MFP.ppmEtal} ppmAjouts={BIDON_MFP.ppmAjouts} titre="MFP : teneur annoncée 2 500 ppm"/>;
-    return <SceneBarres teneur={2500} ppmEtal={BIDON_MFP.ppmEtal} ppmAjouts={BIDON_MFP.ppmAjouts} titre="Sans hydrolyse : les deux méthodes ratent le MFP"/>;
+    if (idE === 'nondetecte') return <SceneBarres teneur={2500} ppmEtal={BIDON_MFP.ppmEtal} ppmAjouts={BIDON_MFP.ppmAjouts} titre="Teneur annoncée 2 500 ppm, dont 40 % sous forme MFP"/>;
+    return <SceneBarres teneur={2500} ppmEtal={BIDON_MFP.ppmEtal} ppmAjouts={BIDON_MFP.ppmAjouts} titre="Sans hydrolyse : le MFP n’est pas dosé"/>;
   };
 
   // ---------- défis ----------
@@ -199,7 +208,7 @@ export function SimulationAjoutsDoses() {
         {OPT.map(([v, t]) => <label key={v} style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${defi.rep === v ? BLEU : KIT.bord}`, background: defi.rep === v ? '#e0f2fe' : '#fff', cursor: 'pointer' }}>
           <input type="radio" name="diag" checked={defi.rep === v} onChange={() => setDefi(d => ({ ...d, rep: v, verifie: false, corr: false }))} style={{ marginTop: 4 }}/>{t}</label>)}
       </div>
-      <IndiceDefi>Calculez l’écart de chaque méthode à l’étiquette (en %). Si seul l’étalonnage externe s’écarte, c’est la matrice ; si les deux s’écartent dans le même sens, du fluor est invisible.</IndiceDefi>
+      <IndiceDefi>Calculez l’écart de chaque méthode à l’étiquette (en %). Si seul l’étalonnage externe s’écarte, c’est la matrice ; si les deux s’écartent dans le même sens, du fluor n’est pas détecté par l’électrode.</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : calculer la teneur du dentifrice</div>
       <div style={{ ...lbl, marginBottom: 6 }}>Série d’ajouts dosés (Vech = 10{NB}mL, Vtampon = 10{NB}mL, Cet = 1{NB}000{NB}mg/L, S = −58,2{NB}mV par décade). Masse de pâte : <strong>{nb(defi.m, 2)}{NB}g</strong> dans une fiole de 100{NB}mL. Le logiciel donne la pente de la droite : <strong>a = {nbs(defi.aAff, 3)}{NB}mL/µg</strong>.</div>
@@ -238,7 +247,7 @@ export function SimulationAjoutsDoses() {
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
         <li>Choisissez « Effet de matrice », ajoutez tous les volumes : lequel des deux résultats retrouve l’étiquette ?</li>
-        <li>Choisissez « Fluor invisible (MFP) » puis cochez l’hydrolyse acide : que deviennent les deux résultats ?</li>
+        <li>Choisissez « Fluor non détecté (MFP) » puis cochez l’hydrolyse acide : que deviennent les deux résultats ?</li>
         <li>Prenez une pente S de −55 mV par décade : que devient le rapport ordonnée / Vtot,i et la teneur par ajouts ?</li>
         <li>Réduisez à 3 points puis ajoutez-en : le résultat se stabilise-t-il ? Doublez le bruit : même question.</li>
       </ul>)}
@@ -249,11 +258,11 @@ export function SimulationAjoutsDoses() {
         <li>E varie de ≈ −58 mV par décade de [F⁻] ; 1 mV ≈ 4 % de concentration.</li>
         <li>Ajouts dosés : pente de y en fonction de x = 1/C₀ ; teneur = C₀ × V de la fiole ÷ masse de pâte.</li>
         <li>L’ordonnée à l’origine vaut ≈ Vtot,i : c’est un contrôle de cohérence.</li>
-        <li>Les ajouts corrigent la matrice proportionnelle, pas le fluor invisible (MFP) : hydrolyse acide sous hotte.</li>
+        <li>Les ajouts corrigent la matrice proportionnelle, pas le fluor non détecté par l’électrode (MFP) : hydrolyse acide sous hotte (HF très dangereux).</li>
       </ul>)}
     </Section>);
   const sectionNotations = (<Section titre="Notations et formules du classeur" ouvert={ouv.notations} onBascule={() => setOuv(o => ({ ...o, notations: !o.notations }))}><NotationsFormules niveau={5}/></Section>);
-  const OPT_SIT = [['ok', 'Dentifrice sans perturbation'], ['matrice', 'Effet de matrice (F⁻ piégé)'], ['invisible', 'Fluor invisible (MFP)']];
+  const OPT_SIT = [['ok', 'Dentifrice sans perturbation'], ['matrice', 'Effet de matrice (F⁻ piégé)'], ['invisible', 'Fluor non détecté par l’électrode (MFP)']];
   const resultats = anEx ? (<div style={{ ...styleBoite, fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
     <strong>Résultats</strong>
     <ul style={ULS}>
@@ -300,49 +309,11 @@ export function SimulationAjoutsDoses() {
       </div>
     </div>);
 
-  const mesDonnees = (
-    <div className="ad-ex">
-      <div className="ad-c" style={{ gridArea: 'auto' }}>
-        <div style={styleBoite}>
-          <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Collez vos mesures</div>
-          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5, marginBottom: 6 }}>Dans l’onglet Ajouts du classeur, copiez le bloc d’export (les colonnes <strong>Vet (mL)</strong> et <strong>E (mV)</strong>, puis les paramètres en dessous) et collez-le ici. La virgule ou le point décimal sont acceptés.</div>
-          <textarea value={texte} onChange={ev => setTexte(ev.target.value)} rows={10} aria-label="Mesures collées depuis le classeur" placeholder={'Vet (mL)\tE (mV)\n0\t72\n0,1\t55\n…'} style={{ ...champ, width: '100%', boxSizing: 'border-box', fontFamily: 'ui-monospace, monospace', fontSize: 14, lineHeight: 1.4 }}/>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-            <button onClick={() => setTexte(EXEMPLE)} style={styleBouton(false)}>Charger un exemple</button>
-            {texte && <button onClick={() => { setTexte(''); setSaisieT(''); }} style={styleBouton(false, '#b45309')}>Effacer</button>}
-          </div>
-          {diag && !diag.ok && <div role="alert" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: '#b45309', lineHeight: 1.5 }}>{diag.msg}</div>}
-          {diag && diag.ok && !anMes && <div role="alert" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: '#b45309', lineHeight: 1.5 }}>Le calcul est impossible avec ces valeurs : vérifiez que E diminue bien quand Vet augmente et que S est négative.</div>}
-        </div>
-      </div>
-      {anMes && <div className="ad-a" style={{ gridArea: 'auto' }}>
-        <div style={{ display: 'grid', gap: 10 }}>
-          <SceneDroite an={anMes}/>
-          <div style={{ ...styleBoite, fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
-            <strong>Votre droite</strong>
-            <ul style={ULS}>
-              <li>Pente a = {nbs(anMes.a, 3)}{NB}mL/µg, soit C₀ = {nb(anMes.C0, 2)}{NB}mg/L dans la fiole</li>
-              <li>Ordonnée / Vtot,i = <strong>{nb(anMes.rapportB, 2)}</strong> {Math.abs(anMes.rapportB - 1) > 0.1 ? <span style={{ color: '#b45309', fontWeight: 700 }}>(écart à 1 : vérifiez la pente S et les ajouts)</span> : <span style={{ color: VERT }}>(cohérent)</span>}</li>
-              <li>{ppmMes ? <>Teneur : <strong>{nb(ppmMes, 0)}{NB}ppm</strong> (m = {nb(mMes, 3)}{NB}g, fiole de {nb(vfMes, 0)}{NB}mL)</> : 'Ajoutez la masse de dentifrice dans les paramètres collés pour obtenir la teneur.'}</li>
-              <li>r² = {nb(anMes.r2, 4)} : un r² proche de 1 ne prouve pas que la réponse est linéaire.</li>
-            </ul>
-          </div>
-        </div>
-      </div>}
-      <div style={{ gridColumn: '1 / -1' }}>{sectionNotations}</div>
-      {ppmMes && <div style={{ gridColumn: '1 / -1' }}><div style={styleBoite}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À vous : recalculer la teneur</div>
-        <label style={{ ...lbl, display: 'block' }}><span style={{ fontWeight: 700 }}>Teneur en fluorure (mg/kg) calculée de votre côté, à 3 % près</span>
-          <span style={{ display: 'flex', alignItems: 'center' }}><input inputMode="decimal" value={saisieT} onChange={ev => setSaisieT(ev.target.value)} aria-label="Votre teneur en mg par kg" style={{ ...champ, width: 110 }}/>
-            {saisieOk != null && <span style={{ fontWeight: 700, color: saisieOk ? '#15803d' : '#dc2626', marginLeft: 6 }}>{saisieOk ? '✓' : '✗ à revoir'}</span>}</span></label>
-      </div></div>}
-    </div>);
-
   const explorationComplete = (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-      {[['serie', 'Série simulée'], ['donnees', 'Mes données']].map(([v, l]) => <button key={v} onClick={() => setVue(v)} aria-pressed={vue === v} style={stylePetitBouton(vue === v, '#334155')}>{l}</button>)}
+      {[['serie', 'Série simulée'], ['donnees', 'Mes données de TP']].map(([v, l]) => <button key={v} onClick={() => setVue(v)} aria-pressed={vue === v} style={stylePetitBouton(vue === v, '#334155')}>{l}</button>)}
     </div>
-    {vue === 'serie' ? exploration : mesDonnees}
+    {vue === 'serie' ? exploration : <MesDonneesAjouts/>}
   </div>);
 
   return (
@@ -355,7 +326,7 @@ export function SimulationAjoutsDoses() {
         @media (min-width: 860px) { .ad-ex { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } .ad-ex > .ad-a { grid-column: 1; grid-row: 1; } .ad-ex > .ad-c { grid-column: 2; grid-row: 1; align-self: start; } }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Ajouts dosés avec une électrode spécifique : doser le fluorure d’un dentifrice</h2>
+        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Ajouts dosés à volume variable avec une électrode spécifique : doser le fluorure d’un dentifrice</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>On verse de l’étalon <strong>directement dans l’échantillon</strong> et on suit la baisse du potentiel : la pente d’une droite donne la concentration, <strong>même si la matrice du dentifrice perturbe l’électrode</strong>.</div>

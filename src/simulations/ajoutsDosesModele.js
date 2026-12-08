@@ -8,6 +8,8 @@
 //  du fluor présente sous une forme que l’électrode ne voit pas (monofluorophosphate) tant qu’on n’a pas hydrolysé.
 // ====================================================================================
 export const NB = ' ';
+// Couleurs par famille de grandeurs (schéma du protocole, relation, tableaux) : orange = étalon, cyan = échantillon, bleu = bécher, violet = électrode, rouge = inconnue
+export const COUL = { et: '#c2410c', ech: '#0e7490', vt: '#1d4ed8', el: '#6d28d9', inc: '#dc2626', txt: '#0f172a', gris: '#475569' };
 export const S_DEF = -58.2;      // mV par décade à 20 °C (loi de Nernst : −0,1984 × T en kelvin)
 export const K_DEF = 120;        // mV, constante de l’électrode (valeur illustrative)
 export const PARAM = { Vech: 10, Vtampon: 10, Cet: 1000, Vfiole: 100 };
@@ -26,7 +28,10 @@ export const nbs = (v, cs = 3) => {
 export const mulberry32 = a => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const gauss = rnd => { let u = 0; while (u === 0) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
 
-export const vtot0 = (p = PARAM) => p.Vech + p.Vtampon;
+// Volume initial du bécher : prise d’essai + tampon (+ eau éventuellement ajoutée)
+export const vtot0 = (p = PARAM) => p.Vech + p.Vtampon + (p.Veau || 0);
+// Pente théorique de Nernst pour un ion de charge −1 (mV par décade) à la température T (°C) : S = −(R·T·ln 10)/F
+export const penteNernst = T => -(8.314462618 * (T + 273.15) * Math.LN10 / 96485.33212) * 1000;
 // concentration (mg/L) de F⁻ dans la fiole de dentifrice : teneur en ppm (mg de F⁻ par kg), masse de pâte en g, volume de la fiole en mL
 export const c0DeTeneur = (ppm, m, Vfiole = PARAM.Vfiole) => ppm * m / Vfiole;
 export const teneurDeC0 = (c0, m, Vfiole = PARAM.Vfiole) => c0 * Vfiole / m;
@@ -63,6 +68,7 @@ export function analyseAjouts(vets, Es, { S = S_DEF, p = PARAM } = {}) {
   if (pts.length < 3 || !(pts[pts.length - 1].dE < 0)) return null;   // E doit baisser quand on ajoute du fluorure
   const r = regression(pts.map(q => q.x), pts.map(q => q.y));
   if (!r || !(r.a > 0)) return null;
+  pts.forEach(q => { q.res = q.y - (r.a * q.x + r.b); });   // résidus (mL)
   return { pts, a: r.a, b: r.b, r2: r.r2, C0: 1 / r.a, rapportB: r.b / V0, V0 };
 }
 
@@ -76,6 +82,21 @@ export function deuxMethodes({ teneur, m, f = 0, g = 0, hydrolyse = false, vets 
   const aj = analyseAjouts(vets, Es, { p });
   const etal = c0Etalonnage(Es[0], { p });
   return { C0, Es, aj, ppmEtal: teneurDeC0(etal, m, p.Vfiole), ppmAjouts: aj ? teneurDeC0(aj.C0, m, p.Vfiole) : NaN };
+}
+
+// ---------- critères pratiques des ajouts dosés (fiche Metrohm « Ion-selective electrodes : standard addition ») ----------
+//  au moins 4 ajouts ; au moins 12 mV de variation de E par ajout ; volume total ajouté ≤ 25 % du volume initial ; contrôle b ≈ Vtot,i (à 10 %)
+export function criteresAjouts(an) {
+  if (!an) return [];
+  const pts = an.pts, n = pts.filter(q => q.Vet > 0).length;
+  let pasMin = Infinity; for (let i = 1; i < pts.length; i++) pasMin = Math.min(pasMin, Math.abs(pts[i].E - pts[i - 1].E));
+  const part = pts[pts.length - 1].Vet / an.V0;
+  return [
+    { id: 'nb', ok: n >= 4, txt: `Nombre d’ajouts : ${n} (au moins 4)` },
+    { id: 'pas', ok: pasMin >= 12, txt: `Plus petite variation de E entre deux points : ${nbf(pasMin, 1)} mV (au moins 12 mV)` },
+    { id: 'vol', ok: part <= 0.25, txt: `Volume total ajouté : ${nbf(part * 100, 1)} % du volume initial Vtot,i (au plus 25 %)` },
+    { id: 'b', ok: Math.abs(an.rapportB - 1) <= 0.1, txt: `Ordonnée à l’origine b = ${nbf(an.b, 2)} mL pour Vtot,i = ${nbf(an.V0, 2)} mL (rapport ${nbf(an.rapportB, 2)}, attendu proche de 1)` },
+  ];
 }
 
 // ---------- défis ----------

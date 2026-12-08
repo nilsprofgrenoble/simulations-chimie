@@ -128,7 +128,7 @@ export default function SceneGuide({ cle }) {
   useEffect(() => {
     document.addEventListener('focusin', surFocus);
     window.addEventListener('scroll', surDefilement, { passive: true });
-    let image = null; const surImage = () => { if (image === null) image = requestAnimationFrame(() => { image = null; majLegendes(); }); };
+    let image = null; const surImage = () => { if (image === null) image = requestAnimationFrame(() => { image = null; majLegendes(); document.querySelectorAll('[data-scene-haut]').forEach(agrandirTextes); }); };   // la taille du schéma change quand il se colle en haut : on recalcule les légendes agrandies
     window.addEventListener('scroll', surImage, { passive: true }); window.addEventListener('resize', surImage);
     let etape = null;
     const suivreEtape = () => { const c = document.querySelector('[data-carte-parcours]'); const v = c ? c.getAttribute('data-etape-parcours') : null; if (v !== etape) { etape = v; liberer(); document.querySelectorAll('[data-scene-compact]').forEach((e) => e.removeAttribute('data-scene-compact')); } };

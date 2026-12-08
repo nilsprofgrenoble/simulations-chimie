@@ -48,7 +48,7 @@ export const SvgInvisible = () => (
     <rect x="30" y="20" width="240" height="84" rx="12" fill="#e0f2fe" stroke="#bae6fd"/>
     {[[62, 50], [100, 76], [140, 46], [180, 78]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="7" fill={BLEU} stroke="#fff" strokeWidth="1.5"/>)}
     {[[222, 52], [236, 82], [120, 90]].map(([x, y]) => <g key={x}><rect x={x - 12} y={y - 9} width="26" height="18" rx="6" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><circle cx={x + 1} cy={y} r="4" fill="#86efac" stroke={VERT}/></g>)}
-    <text x="150" y="124" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={VERT}>MFP : fluor lié, invisible</text>
+    <text x="150" y="124" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={VERT}>MFP : fluor lié, non détecté</text>
     <text x="150" y="146" textAnchor="middle" fontSize="13" fill={GRIS}>étalonnage et ajouts le manquent tous les deux</text>
     <rect x="36" y="160" width="228" height="42" rx="10" fill="#fff" stroke="#fca5a5" strokeWidth="1.8"/>
     <text x="150" y="178" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={ROUGE}>Hydrolyse en milieu acide</text>
