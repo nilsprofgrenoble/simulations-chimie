@@ -100,7 +100,7 @@ const INTER = [
 ];
 export const STA_SAPP = [
   {
-    id: 'sta-sapp-electrons', domaine: DOM, titre: 'Électrons et groupes d’électrons autour du carbone d’un intermédiaire', noms: ['Nombre d’électrons autour du carbone', 'Nombre de groupes d’électrons'],
+    id: 'sta-sapp-electrons', masquees: [0, 1], domaine: DOM, titre: 'Électrons et groupes d’électrons autour du carbone d’un intermédiaire', noms: ['Nombre d’électrons autour du carbone', 'Nombre de groupes d’électrons'],
     gen: () => ({ ...tire(INTER), Mm: tire([29, 43, 57]) }),
     build: epure((p, q) => {
       const tokens = {

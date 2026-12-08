@@ -98,7 +98,7 @@ export const MESO_SAPP = [
     }),
   },
   {
-    id: 'meso-sapp-hybride', domaine: DOM, titre: 'Charge et liaison moyennes dans un hybride', noms: ['Valeur absolue de la charge moyenne d’un oxygène', 'Ordre moyen d’une liaison'],
+    id: 'meso-sapp-hybride', masquees: [0, 1], domaine: DOM, titre: 'Charge et liaison moyennes dans un hybride', noms: ['Valeur absolue de la charge moyenne d’un oxygène', 'Ordre moyen d’une liaison'],
     gen: () => ({ ...tire(ESP_D), V: tire([50, 100, 250]) }),
     build: epure((p, q) => {
       const tokens = {
