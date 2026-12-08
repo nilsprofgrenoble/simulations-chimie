@@ -131,9 +131,9 @@ export function calculer(texte, { angle = 'deg', ans = 0 } = {}) {
 
 // ── Mise en forme ──
 const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
-// cs : nombre de chiffres significatifs (0 ou absent = automatique, 10 au plus). Renvoie { texte, brut } : texte pour l'affichage (6,02×10²³), brut pour réutiliser dans un calcul.
+// cs : nombre de chiffres significatifs (0 ou absent = automatique, 10 au plus). Renvoie { texte, brut, mant, exp } : texte pour l'affichage en une ligne (6,02×10²³), brut pour réutiliser dans un calcul, mant/exp (exp = null hors notation scientifique) pour dessiner un vrai exposant.
 export function formater(x, cs = 0) {
-  if (x === 0) return { texte: '0', brut: '0' };
+  if (x === 0) return { texte: '0', brut: '0', mant: '0', exp: null };
   const n = cs > 0 ? cs : 10;
   const [m0, e0] = x.toExponential(n - 1).split('e');
   const exp = parseInt(e0, 10);
@@ -141,10 +141,10 @@ export function formater(x, cs = 0) {
   const sci = Math.abs(x) >= 1e6 || Math.abs(x) < 1e-3;
   if (sci) {
     const sup = String(exp).split('').map(c => SUP[c]).join('');
-    return { texte: `${garde.replace('.', ',')}×10${sup}`, brut: `${garde.replace('.', ',')}×10^(${exp})` };
+    return { texte: `${garde.replace('.', ',')}×10${sup}`, brut: `${garde.replace('.', ',')}×10^(${exp})`, mant: garde.replace('.', ','), exp: String(exp).replace('-', '−') };   // mant et exp : pour afficher un vrai exposant à l'écran
   }
   const dec = Math.max(0, (cs > 0 ? n : 0) - 1 - exp);
   let s = cs > 0 ? (exp >= n - 1 ? String(Number(`${m0}e${exp}`)) : x.toFixed(dec)) : String(parseFloat(x.toPrecision(n)));
   if (s.includes('e')) s = x.toFixed(0);
-  return { texte: s.replace('.', ','), brut: s.replace('.', ',') };
+  return { texte: s.replace('.', ','), brut: s.replace('.', ','), mant: s.replace('.', ','), exp: null };
 }

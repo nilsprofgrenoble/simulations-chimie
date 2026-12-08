@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { calculer, formater, CONSTANTES } from "./calculatrice";
-import { vide, inserer, insererTexte, fraction, puissance, racine, supprimer, deplacer, serialiser, depuisTexte } from "./editeurMaths";
+import { vide, inserer, insererTexte, fraction, puissance, racine, supprimer, deplacer, serialiser, depuisTexte, dixPuissance, operateur, estOperateur, finOperande } from "./editeurMaths";
 import { KIT } from "./commun";
 import { Pic } from "./Pictos";
 
@@ -17,7 +17,9 @@ const ecrire = (cle, v) => { try { window.localStorage.setItem(cle, v); } catch 
 // ── Affichage d'une expression : jetons → mise en forme (fraction avec barre, exposant, racine), caret à l'indice c (−1 : aucun) ──
 const STYLE_CSS = `@keyframes calc-clignote { 50% { opacity: 0; } }
 .calc-caret { display: inline-block; width: 2px; height: 1.15em; background: #0b4f94; vertical-align: text-bottom; margin: 0 -1px; animation: calc-clignote 1.1s steps(1) infinite; }
-.calc-ph { display: inline-block; width: .6em; height: .95em; border: 1.5px dashed #94a3b8; border-radius: 3px; vertical-align: middle; margin: 0 1px; }`;
+.calc-ph { display: inline-block; width: .6em; height: .95em; border: 1.5px dashed #94a3b8; border-radius: 3px; vertical-align: middle; margin: 0 1px; }
+.calc-exp { font-size: .74em; line-height: 0; vertical-align: super; margin: 0; padding: 0 1px; border-radius: 4px; }
+.calc-exp-actif { background: #dbeafe; box-shadow: 0 0 0 1.5px #93c5fd; padding: 0 3px; margin: 0 1px; }`;
 function Rendu({ t, c }) {
   let i = 0, n = 0;
   const cle = () => `k${n++}`;
@@ -34,12 +36,14 @@ function Rendu({ t, c }) {
         sortie.push(<span key={cle()} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', verticalAlign: 'middle', margin: '0 3px' }}>
           <span style={{ borderBottom: '1.5px solid currentColor', padding: '0 3px 1px', textAlign: 'center' }}>{num}</span><span style={{ padding: '1px 3px 0', textAlign: 'center' }}>{den}</span></span>);
       } else if (x === 'PO') {
-        const e = liste(['PC']); i++;
-        sortie.push(<sup key={cle()} style={{ fontSize: '.68em', lineHeight: 0, verticalAlign: 'super', margin: '0 1px' }}>{e}</sup>);
+        const debut = i;
+        const e = liste(['PC']); const fin = i; i++;
+        sortie.push(<sup key={cle()} className={`calc-exp${c >= debut && c <= fin ? ' calc-exp-actif' : ''}`}>{e}</sup>);   // fond bleu : le curseur est dans l'exposant
       } else if (x === 'RO') {
         const a = liste(['RC']); i++;
         sortie.push(<span key={cle()} style={{ whiteSpace: 'nowrap' }}>√<span style={{ borderTop: '1.5px solid currentColor', padding: '0 2px' }}>{a}</span></span>);
-      } else sortie.push(<span key={cle()}>{x}</span>);
+      } else if (x === '×' || x === '÷' || ((x === '+' || x === '−') && finOperande(t, i - 1))) sortie.push(<span key={cle()} style={{ margin: '0 .22em' }}>{x}</span>);   // opérateurs aérés ; le + ou − de signe reste collé
+      else sortie.push(<span key={cle()}>{x === 'ℯ' ? 'e' : x}</span>);
     }
     if (!contenu) sortie.push(<span key={cle()} className="calc-ph" aria-hidden="true" />);
     return sortie;
@@ -47,9 +51,14 @@ function Rendu({ t, c }) {
   return <>{(() => { const r = liste([]); if (!t.length) return r.filter(e => e.props.className !== 'calc-ph'); return r; })()}</>;
 }
 
+// Résultat avec un vrai exposant : 6,02×10²³ (mant, exp viennent de formater)
+const Res = ({ r }) => (r.exp === null ? <>{r.mant}</> : <>{r.mant}<span style={{ margin: '0 .15em' }}>×</span>10<sup style={{ fontSize: '.7em', lineHeight: 0 }}>{r.exp}</sup></>);
+// Texte de constante « 6,626×10^(−34) » avec un vrai exposant
+const Const = ({ txt }) => { const m = /^(.*)×10\^\(?([−-]?\d+)\)?$/.exec(txt); return m ? <>{m[1]}<span style={{ margin: '0 .15em' }}>×</span>10<sup style={{ fontSize: '.7em', lineHeight: 0 }}>{m[2]}</sup></> : txt; };
+
 // [libellé, action, nom accessible, type]
 const SCI = [
-  [['sin', 'sin(', 'sinus'], ['cos', 'cos(', 'cosinus'], ['tan', 'tan(', 'tangente'], ['π', 'π', 'pi'], ['e', 'e', 'nombre e']],
+  [['sin', 'sin(', 'sinus'], ['cos', 'cos(', 'cosinus'], ['tan', 'tan(', 'tangente'], ['π', 'π', 'pi'], ['e', 'ℯ', 'nombre e']],
   [['asin', 'asin(', 'arc sinus'], ['acos', 'acos(', 'arc cosinus'], ['atan', 'atan(', 'arc tangente'], ['ln', 'ln(', 'logarithme népérien'], ['log', 'log(', 'logarithme décimal']],
   [['√', '@racine', 'racine carrée'], ['x²', '@carre', 'au carré'], ['xʸ', '@pow', 'puissance'], ['eˣ', '@exp', 'exponentielle'], ['10ˣ', '@dix', 'dix puissance']],
   [['(', '(', 'parenthèse ouvrante'], [')', ')', 'parenthèse fermante'], ['x⁻¹', '@inverse', 'inverse'], ['n!', '!', 'factorielle'], ['a/b', '@frac', 'fraction']],
@@ -88,7 +97,7 @@ export function Calculatrice({ activeId }) {
       const v = calculer(texte, { angle, ans: ans.current });
       const r = formater(v, cs);
       ans.current = v;
-      setHist(h => [...h.slice(-5), { t: ed.t, texte: r.texte, brut: r.brut }]); setMsg(''); setEd(vide());
+      setHist(h => [...h.slice(-5), { t: ed.t, ...r }]); setMsg(''); setEd(vide());
     } catch (e) { setMsg(e.message || 'Calcul impossible.'); }
   };
   const agir = action => {
@@ -101,10 +110,10 @@ export function Calculatrice({ activeId }) {
       case '@pow': return maj(s => puissance(s));
       case '@carre': return maj(s => puissance(s, ['2'], true));
       case '@inverse': return maj(s => puissance(s, ['−', '1'], true));
-      case '@exp': return maj(s => puissance(insererTexte(s, ['e']), []));
-      case '@dix': return maj(s => puissance(insererTexte(s, ['1', '0']), []));
-      case '@x10': return maj(s => puissance(insererTexte(s, ['×', '1', '0']), []));
-      default: return maj(s => insererTexte(s, chars(action)));
+      case '@exp': return maj(s => puissance(insererTexte(s, ['ℯ']), []));
+      case '@dix': return maj(s => dixPuissance(s));           // 2 puis 10ˣ : 2×10^( ) (le × est sous-entendu)
+      case '@x10': return maj(s => dixPuissance(s, true));
+      default: return maj(s => (estOperateur(action) ? operateur(s, action) : action === ')' ? inserer(s, ')') : insererTexte(s, chars(action))));   // un opérateur sort de l'exposant
     }
   };
   const touche = ([lib, action, nom, type]) => {
@@ -147,10 +156,15 @@ export function Calculatrice({ activeId }) {
               </select></label>
             <button type="button" onClick={fermer} aria-label="Fermer la calculatrice" style={{ border: 0, background: 'none', fontSize: 22, lineHeight: 1, cursor: 'pointer', color: '#475569', padding: '2px 6px', width: 'auto', minHeight: 0 }}>×</button>
           </div>
-          <div ref={affichage} aria-live="polite" style={{ background: '#f1f5f9', borderRadius: 12, padding: '6px 10px', minHeight: 40, maxHeight: 96, overflowY: 'auto', fontSize: 15, textAlign: 'right' }}>
-            {hist.length === 0 && !msg && <div style={{ color: KIT.txt2, textAlign: 'left', fontSize: 13 }}>Touche « a/b » ou / : fraction. Touche ^ ou xʸ : exposant. Flèches : se déplacer (→ pour sortir d’un exposant).</div>}
-            {hist.map((h, i) => (
-              <div key={i} style={{ color: KIT.txt2, margin: '2px 0' }}><Rendu t={h.t} c={-1} /> = <button type="button" onClick={() => maj(s => insererTexte(s, depuisTexte(h.brut)))} aria-label={`Réutiliser le résultat ${h.texte}`} style={{ border: 0, background: 'none', padding: 0, font: '800 15px inherit', fontFamily: 'inherit', color: i === hist.length - 1 ? '#0c1a2e' : '#0b4f94', cursor: 'pointer' }}>{h.texte}</button></div>))}
+          <div ref={affichage} aria-live="polite" style={{ background: '#f1f5f9', borderRadius: 12, padding: '6px 10px', minHeight: 40, maxHeight: 132, overflowY: 'auto', fontSize: 15, textAlign: 'right' }}>
+            {hist.length === 0 && !msg && <div style={{ color: KIT.txt2, textAlign: 'left', fontSize: 13 }}>Puissance de 10 : le nombre, puis ×10ⁿ, puis l’exposant (+ − × ÷ en sortent seuls). a/b ou / : fraction. xʸ ou ^ : exposant.</div>}
+            {hist.map((h, i) => {
+              const dernier = i === hist.length - 1;
+              const lien = <button type="button" onClick={() => maj(s => insererTexte(s, depuisTexte(h.brut)))} aria-label={`Réutiliser le résultat ${h.texte}`} style={{ border: 0, background: 'none', padding: 0, font: `800 ${dernier ? 22 : 15}px inherit`, fontFamily: 'inherit', color: dernier ? '#0c1a2e' : '#0b4f94', cursor: 'pointer' }}><Res r={h} /></button>;
+              return dernier
+                ? <div key={i} style={{ margin: '2px 0' }}><div style={{ color: KIT.txt2, fontSize: 14 }}><Rendu t={h.t} c={-1} /></div><div>= {lien}</div></div>
+                : <div key={i} style={{ color: KIT.txt2, margin: '2px 0', fontSize: 14 }}><Rendu t={h.t} c={-1} /> = {lien}</div>;
+            })}
             {msg && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, textAlign: 'left', fontSize: 13.5 }}>{msg}</div>}
           </div>
           <div ref={zone} tabIndex={0} role="textbox" aria-label={`Calcul à effectuer. ${lisible || 'vide'}`} data-saisie onKeyDown={surClavier} onPaste={surColler} onClick={() => zone.current?.focus()}
@@ -167,9 +181,9 @@ export function Calculatrice({ activeId }) {
           {constantes && (
             <div style={{ display: 'grid', gap: 4, marginBottom: 6 }} role="group" aria-label="Constantes physiques">
               {Object.entries(CONSTANTES).map(([sym, c]) => (
-                <button key={sym} type="button" onClick={() => agir(sym)} title={`${c.nom} = ${c.txt} ${c.unite}`}
+                <button key={sym} type="button" onClick={() => agir(sym)} title={`${c.nom} (${c.unite})`}
                   style={{ display: 'flex', justifyContent: 'space-between', gap: 8, textAlign: 'left', border: '1px solid #e3eaf3', background: '#f8fafc', borderRadius: 10, padding: '5px 9px', font: '600 12.5px inherit', fontFamily: 'inherit', cursor: 'pointer', color: KIT.txt }}>
-                  <span><b>{sym}</b> · {c.nom}</span><span style={{ color: KIT.txt2 }}>{c.txt.replace('^', '')} {c.unite}</span>
+                  <span><b>{sym}</b> · {c.nom}</span><span style={{ color: KIT.txt2 }}><Const txt={c.txt} /> {c.unite}</span>
                 </button>))}
             </div>)}
           {sci && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 4, marginBottom: 4 }}>{SCI.flat().map(touche)}</div>}
