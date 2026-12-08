@@ -144,9 +144,10 @@ export function BandeauLecture({ meta }) {
   </div>;
 }
 // Enveloppe commune des trois outils : bandeaux (ancien devoir, devoir de « Ma classe », lecture seule) + contenu figé quand il doit l'être
-export function CadreDevoir({ meta, statut, outil, children }) {
+// lectureCopiable : l'outil gère lui-même la lecture seule (texte sélectionnable, tout le reste figé) : le contenu n'est alors pas rendu inerte pour un document en lecture seule
+export function CadreDevoir({ meta, statut, outil, children, lectureCopiable = false }) {
   const c = meta ? meta.cours : null, lecture = !!(meta && meta.lecture_seule), idDoc = meta ? meta.id : null;
-  const fige = !!(meta && meta.devoir && meta.devoir.rendu_le) || lecture || !!(c && c.mode === 'copie' && c.rendu_le);
+  const fige = !!(meta && meta.devoir && meta.devoir.rendu_le) || (lecture && !lectureCopiable) || !!(c && c.mode === 'copie' && c.rendu_le);
   // un document en lecture seule n'est pas « mon dernier document » : au prochain passage l'outil rouvre le mien
   useEffect(() => { if (lecture && idDoc && outil) { try { if (window.localStorage.getItem(`doc-courant-${outil}-v1`) === idDoc) window.localStorage.removeItem(`doc-courant-${outil}-v1`); } catch { /* stockage indisponible */ } } }, [lecture, idDoc, outil]);
   return <><BandeauDevoir meta={meta} statut={statut}/>{c && <BandeauCours meta={meta} statut={statut}/>}{lecture && <BandeauLecture meta={meta}/>}<div inert={fige}>{children}</div></>;

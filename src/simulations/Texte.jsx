@@ -74,9 +74,10 @@ function IconeAlignement({ al }) {
 }
 
 // ── L'éditeur : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
-export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null }) {
+// lecture : document en lecture seule (proposé par le professeur) : on peut le lire, sélectionner son texte et le copier, mais ni le modifier ni utiliser les outils
+export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false }) {
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
-  const racine = useRef(null), dernier = useRef('');
+  const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
   useMoletteZoom(cadre, zoom);
@@ -100,13 +101,19 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
 
   // écran → document
   const pousser = useCallback(() => {
-    const el = racine.current; if (!el) return;
+    const el = racine.current; if (!el || lecture) return;
     let e = lireDom(el, docRef.current);
     if (!domConforme(el, e)) { const pos = lireSelection(el); rendreDans(el, e); poserSelection(el, pos); }
     const json = JSON.stringify(e);
     if (json === dernier.current) return;
     dernier.current = json; setEtat(e);
-  }, [setEtat]);
+  }, [setEtat, lecture]);
+
+  // en lecture seule : barres d'outils et en-tête figés (hors d'atteinte du clavier et de la souris), seule la page reste sélectionnable
+  useLayoutEffect(() => {
+    const r = conteneur.current; if (!r) return;
+    [...r.children].forEach(c => { if (lecture && !c.classList.contains('tx-page-cadre')) c.setAttribute('inert', ''); else c.removeAttribute('inert'); });
+  });
 
   // état de la barre d'outils selon la position du curseur
   useEffect(() => {
@@ -137,6 +144,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const toutEffacer = () => { commande('removeFormat'); };
 
   const touche = ev => {
+    if (lecture) return;   // lecture seule : seules les touches de sélection et de copie du navigateur servent
     if (surToucheHistorique(h, ev, true)) { pousser(); return; }
     if (ev.key === 'Enter' && !ev.shiftKey) {   // Entrée dans une puce vide : on sort de la liste
       const c = blocsChoisis()[0];
@@ -216,6 +224,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const validerImage = () => { if (poserFigure({ k: 'photo', src: outilIns.src, leg: outilIns.leg.trim() }, outilIns.cible, null)) setOutilIns(null); };
   const insererSymbole = t => { racine.current.focus(); document.execCommand('insertText', false, t); pousser(); };
   const surClicPage = ev => {   // croix d'une figure
+    if (lecture) return;
     const srcBt = ev.target.closest && ev.target.closest('.tx-fig-src');
     if (srcBt) { try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); if (d && d.id) window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ ...d, t: Date.now() })); } catch { /* sans retour proposé */ } allerOutil(srcBt.getAttribute('data-src-outil'), srcBt.getAttribute('data-src-doc')); return; }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
@@ -236,7 +245,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const btn = (actif, c = '#1d4ed8') => stylePetitBouton(!!actif, c);
 
   return (
-    <div className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1">
+    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
       <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
       <div className="tx-sticky">
       <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
@@ -349,7 +358,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <div className="gr-ligne-btn"><button onClick={() => setPanneau(null)} style={btn(false, '#475569')}>Fermer</button></div>
       </div>}
       <div className="tx-page-cadre" ref={cadre}>
-        <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable suppressContentEditableWarning spellCheck lang="fr" role="textbox" aria-multiline="true" aria-label="Document"
+        <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
       </div>
@@ -375,7 +384,7 @@ function TextePartage({ id, onOuvrir }) {
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="texte"><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)}/></></CadreDevoir>;
+  return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)} lecture={!!(meta && meta.lecture_seule)}/></></CadreDevoir>;
 }
 export function SimulationTexte() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
