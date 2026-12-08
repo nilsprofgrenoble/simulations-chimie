@@ -7,6 +7,8 @@ import { catalogueDevoirs } from "./catalogue";
 import { NIVEAUX_CHAPITRES, chapitresDuNiveau, chapitreDe } from "../chapitres";
 import { MAX_EXOS, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn } from "../devoirs";
 import { Pic } from "../Pictos";
+import CodeExo from "../CodeExo";
+import { codeDe } from "../codeDe";
 import { Etiquette, urlActivite } from "./DevoirsTP";
 import { dateHeure } from "../devoirsClasse";
 
@@ -33,6 +35,8 @@ const garde = (theme, i) => {
   }
   return i.domaine === theme;
 };
+const codeDeItem = i => codeDe(`${i.atelier}:${i.ex}`);
+const codeSansEspace = i => (codeDeItem(i) || '').toLowerCase();
 const nomComp = i => (i.comp === 'DÉFI' ? 'Défi' : i.comp === 'SIM' ? 'Simulation' : i.comp);
 const noteSim = i => (defisDeSim(i.sim).length ? ' (parcours guidé + un défi réussi)' : ' (parcours guidé seulement : le site ne suit pas le défi de cette simulation)');
 
@@ -65,7 +69,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
   const proteger = useCallback(async f => { setErreur(''); setMsg(''); setOccupe(true); try { await f(); } catch (e) { setErreur(e.message); } setOccupe(false); }, []);
   const filtres = useMemo(() => {
     const q = recherche.trim().toLowerCase();
-    return items.filter(i => garde(theme, i) && (!q || i.titre.toLowerCase().includes(q) || i.comp.toLowerCase().includes(q)));
+    return items.filter(i => garde(theme, i) && (!q || i.titre.toLowerCase().includes(q) || i.comp.toLowerCase().includes(q) || (i.atelier && codeSansEspace(i).includes(q.replace(/[\s'’]/g, '')))));
   }, [items, recherche, theme]);
   const cibles = certains && cible ? eleves.filter(e => visés.includes(e.user_id)) : eleves;
   const ajouter = liste => setChoix(c => [...c, ...liste.map(i => i.cle).filter(k => !c.includes(k))].slice(0, MAX_EXOS));
@@ -193,14 +197,14 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           {choix.length > 0 && <button type="button" style={styleBouton(false, '#b91c1c')} onClick={() => setChoix([])}>Vider la sélection</button>}
           <span style={{ fontSize: 12.5, color: KIT.txt2 }}>S’applique à la liste affichée (calculs REA exclus), dans la limite de {MAX_EXOS}.</span>
         </div>
-        <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="Chercher (mot du titre, ANA, REA, S'APP, DÉFI…)" style={champ} aria-label="Chercher un exercice" />
+        <input value={recherche} onChange={e => setRecherche(e.target.value)} placeholder="Chercher (mot du titre, code comme VAL181, ANA101, SAPP15, ou ANA, REA, DÉFI…)" style={champ} aria-label="Chercher un exercice" />
         <div style={{ maxHeight: 380, overflowY: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff' }}>
           {filtres.length === 0 && <div style={{ padding: 10, fontSize: 13.5, color: KIT.txt2 }}>Aucun résultat.</div>}
           {filtres.map(i => { const coche = choix.includes(i.cle); return (
             <div key={i.cle} data-ligne-catalogue={i.cle} style={{ display: 'flex', alignItems: 'stretch', background: coche ? '#eaf2fb' : 'transparent', borderBottom: `1px solid ${KIT.bord}` }}>
               <label style={{ flex: 1, minWidth: 0, display: 'flex', gap: 8, alignItems: 'flex-start', padding: '5px 9px', fontSize: 13.5, cursor: 'pointer' }}>
                 <input type="checkbox" checked={coche} disabled={!coche && choix.length >= MAX_EXOS} onChange={() => bascule(i.cle)} style={{ marginTop: 3, accentColor: '#0b4f94' }} />
-                <span><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{i.comp === 'SIM' && <span style={{ color: KIT.txt2 }}>{noteSim(i)}</span>}</span>
+                <span><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{i.atelier && <CodeExo cle={`${i.atelier}:${i.ex}`} />}{i.comp === 'SIM' && <span style={{ color: KIT.txt2 }}>{noteSim(i)}</span>}</span>
               </label>
               <a href={urlActivite(i)} target="_blank" rel="noopener noreferrer" data-apercu-activite={i.cle}
                 title={`Voir ${i.atelier ? 'cet exercice' : i.comp === 'DÉFI' ? 'cette simulation et son défi' : 'cette simulation'} dans un nouvel onglet, comme le verront les élèves`}
@@ -208,7 +212,8 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
                 style={{ flex: '0 0 auto', alignSelf: 'center', margin: '0 8px', padding: '3px 10px', borderRadius: 999, border: `1px solid ${KIT.bord}`, background: '#fff', color: ROSE, font: '700 12.5px Inter, system-ui, sans-serif', textDecoration: 'none', whiteSpace: 'nowrap' }}>Aperçu ↗</a>
             </div>); })}
         </div>
-        {choix.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2 }}>Choisis : {choix.map(c => par.get(c)?.titre || c).join(' · ')}</div>}
+        {choix.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2 }}>Choisis : {choix.map((c, n) => { const i = par.get(c); return (
+          <span key={c}>{n > 0 && ' · '}{i?.titre || c}{i && <> <a href={urlActivite(i)} target="_blank" rel="noopener noreferrer" data-apercu-choisi={c} title="Voir dans un nouvel onglet" aria-label={`Voir « ${i.titre} » dans un nouvel onglet`} style={{ color: ROSE, fontWeight: 700, textDecoration: 'none' }}>↗</a></>}</span>); })}</div>}
         </>}
         {simple ? <>
           <div data-pour-qui-simple style={{ fontSize: 14 }}>Pour : <b>{certains && cible ? `${visés.length} élèves choisis` : `toute la classe (${eleves.length})`}</b></div>
