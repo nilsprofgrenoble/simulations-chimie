@@ -21,7 +21,7 @@ import { deposerFigure, demanderInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
 import { SVG_MAX } from "./texteDoc";
 import { Menu, Item, Titre } from "./menusOutils";
-import { BarreHistorique } from "../HistoriqueBarre";
+import { BarreHistorique, usePlaceDocument } from "../HistoriqueBarre";
 import "./Grapheur.css";
 import { Emo, Pic, AvecPicto } from "../Pictos";
 
@@ -688,6 +688,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   const [aimant, setAimant] = useState(true), [noteRapport, setNoteRapport] = useState('');
   const [onglet, setOnglet] = useState('resultat');
   const [ouvert, setOuvert] = useState({ import: false, export: false, aide: false, courbes: true }), [plein, setPlein] = useState(false), [manuel, setManuel] = useState(false);
+  const docOnglet = !!usePlaceDocument();   // onglet « document » : Annuler / Rétablir en icônes dans la barre de menus
   useEffect(() => {
     if (!plein) return undefined;
     const f = ev => { if (ev.key === 'Escape') setPlein(false); };
@@ -904,7 +905,7 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
         </Menu>
         <span className="tb-espace"/>
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
-        {plein && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
+        {(plein || docOnglet) && <><button type="button" className="tb-bt" onClick={h.annuler} disabled={!h.peutAnnuler} aria-label="Annuler" title="Annuler (Ctrl+Z)"><Pic n="undo"/></button><button type="button" className="tb-bt" onClick={h.retablir} disabled={!h.peutRetablir} aria-label="Rétablir" title="Rétablir (Ctrl+Y)"><Pic n="redo"/></button></>}
         {noteRapport && <span className="gr-note" role="status">{noteRapport}</span>}
         {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter ce graphique à mon compte rendu, sans quitter le grapheur (le tableau de mesures a son propre bouton)"/>
           : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre l’outil Texte et y place ce graphique"><Pic n="file"/> <span className="tb-lib">Au compte rendu</span></button>}

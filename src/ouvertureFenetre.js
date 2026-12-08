@@ -28,3 +28,14 @@ export function ouvrirOnglet(outil, id, onglet) {
   try { if (w) w.location.href = u.toString(); else w = window.open(u.toString(), '_blank'); } catch { w = null; }
   if (!w) aller(outil, id);
 }
+
+// Onglet « document » : ouvert par « Nouveau » ou « Ouvrir » (nouvel onglet), présenté comme un document Google (barre fine, sans l'en-tête du site).
+// Drapeau propre à l'onglet (sessionStorage) : il tient après un rechargement et n'affecte pas les autres onglets.
+const CLE_ONGLET = 'onglet-document-v1';
+export function ongletDocument() {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('nouveau') || q.get('onglet') === 'document') window.sessionStorage.setItem(CLE_ONGLET, '1');
+    return window.sessionStorage.getItem(CLE_ONGLET) === '1';
+  } catch { return false; }
+}

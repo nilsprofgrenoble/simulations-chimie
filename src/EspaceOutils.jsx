@@ -2,7 +2,7 @@ import { IconeFichier } from "./IconeFichier";
 import { useEffect, useState } from "react";
 import { API } from "./grapheurClasse";
 import { estProf, useSession } from "./serveur";
-import { demanderOuverture, IDS_OUTILS } from "./ouvertureFenetre";
+import { ouvrirOnglet } from "./ouvertureFenetre";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2, BORDURE } from "./theme";
 
 // ============================================================
@@ -48,7 +48,7 @@ function depuis(date) {
 
 export function EspaceOutils({ naviguer, fermer }) {
   const docs = useDocuments(), prof = estProf(useSession());
-  const ouvrir = (outil, id) => { if (id) demanderOuverture(id); fermer(); naviguer(IDS_OUTILS[outil], undefined, false, true); };
+  const ouvrir = (outil, id) => { fermer(); ouvrirOnglet(outil, id); };   // comme dans Mes documents : le document s'ouvre dans un nouvel onglet
   const recents = docs ? docs.slice(0, 6) : null;
   return (
     <div role="region" aria-label="Mon espace : outils et documents récents" data-espace="1"

@@ -22,7 +22,7 @@ import { Pic } from "../Pictos";
 
 const lireJson = (cle, def) => { try { const v = JSON.parse(window.localStorage.getItem(cle) || 'null'); return v ?? def; } catch { return def; } };
 const ecrireJson = (cle, v) => { try { window.localStorage.setItem(cle, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
-const CLE_CHOIX = 'cr-choix-v1', CLE_DEST = 'cr-dest-v1', CLE_OUVERT = 'cr-ouvert-v1', CLE_VU = 'cr-vu-v1';
+const CLE_CHOIX = 'cr-choix-v1', CLE_DEST = 'cr-dest-v1', CLE_OUVERT = 'cr-ouvert-v2', CLE_VU = 'cr-vu-v1';
 
 function useLarge() {
   const q = '(min-width: 1100px)';
@@ -83,7 +83,8 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   const session = useSession(), eleve = estEleve(session);
   const [cible, choisir] = useCible(meta, sourceId, eleve);
   const large = useLarge();
-  const [ouvert, setOuvert] = useState(() => lireJson(CLE_OUVERT, false) === true);
+  // volet ouvert ou fermé, mémorisé DOCUMENT PAR DOCUMENT (fermé par défaut) : il ne s'ouvre plus tout seul sur un document qui n'a rien à voir
+  const [ouvert, setOuvert] = useState(() => lireJson(CLE_OUVERT, {})[sourceId] === true);
   const [info, setInfo] = useState({ pret: false, lecture: false, nb: 0 });
   const [toast, setToast] = useState(null), [flash, setFlash] = useState(null);
   const [dests, setDests] = useState(() => lireJson(CLE_DEST, {}));
@@ -91,7 +92,11 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   const choisie = !!(cible.id && dests[cible.id]);   // l'élève a-t-il déjà choisi une partie ? sinon on propose la plus logique
   const dest = cible.id ? (dests[cible.id] || CR.FIN) : CR.FIN;
   const setDest = useCallback(v => setDests(m => { const n = { ...m, [cible.id]: v }; ecrireJson(CLE_DEST, n); return n; }), [cible.id]);
-  const basculer = useCallback(v => setOuvert(o => { const n = typeof v === 'boolean' ? v : !o; ecrireJson(CLE_OUVERT, n); return n; }), []);
+  const basculer = useCallback(v => setOuvert(o => {
+    const n = typeof v === 'boolean' ? v : !o, m = lireJson(CLE_OUVERT, {});
+    if (n) m[sourceId] = true; else delete m[sourceId];
+    ecrireJson(CLE_OUVERT, m); return n;
+  }), [sourceId]);
   useEffect(() => {
     const el = document.documentElement;
     el.classList.toggle('cr-pousse', ouvert && large);

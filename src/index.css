@@ -231,12 +231,61 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
   #zone-simulation table[data-defile-d], #zone-simulation table[data-defile-g] { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
 }
 
-/* Onglet « document » (Tableur, Texte, Grapheur ouverts dans un nouvel onglet depuis Mes documents) : barre fine à la place de l'en-tête du site */
-.barre-document { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 6px clamp(8px, 2vw, 18px); background: #fff; border-bottom: 1px solid #dbe4ef; font-family: 'Nunito', sans-serif; }
-.barre-document-retour { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 0; border-radius: 10px; background: transparent; color: #0b4f94; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
-.barre-document-retour:hover, .barre-document-btn:hover { background: #eef3f9; }
-.barre-document-outil { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-family: 'Outfit', sans-serif; font-weight: 800; color: #0c1a2e; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.barre-document-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid #d5dfeb; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+/* Onglet « document » (Tableur, Texte, Grapheur ouverts dans un nouvel onglet) : présenté comme un document Google.
+   Une barre fine (logo, nom du document, état d'enregistrement, actions), puis l'outil sur toute la hauteur de l'écran :
+   la page ne défile plus, seule la grille défile (une seule barre de défilement). */
+.barre-document { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 6px; height: 52px; box-sizing: border-box; padding: 0 clamp(8px, 1.5vw, 16px); background: #fff; border-bottom: 1px solid #e2e8f0; font-family: 'Nunito', sans-serif; }
+.barre-document-retour { display: flex; align-items: center; padding: 4px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; flex: none; }
+.barre-document-retour:hover, .barre-document-btn:hover, .barre-document-ic:hover, .bd-ic:hover { background: #eef3f9; }
+.barre-document-outil { display: flex; align-items: center; color: #0b4f94; font-size: 18px; flex: none; }
+.barre-document-doc { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; position: relative; }
+.barre-document-nom-outil { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 18px; color: #0c1a2e; white-space: nowrap; }
+.barre-document-doc:has(.bd-doc) .barre-document-nom-outil { display: none; }
+.barre-document-doc:has(.bd-doc) > .bd-statut { display: none; }   /* compte connecté : l'état d'enregistrement est celui du document */
+.barre-document-ic { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #475569; font-size: 18px; cursor: pointer; flex: none; }
+.barre-document-btn { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1.5px solid #d5dfeb; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; flex: none; }
 .barre-document-tp { background: #0b4f94; border-color: #0b4f94; color: #fff; }
 .barre-document-tp:hover { background: #0a4580; }
-@media (max-width: 560px) { .barre-document-txt { display: none; } .barre-document-btn { padding: 6px 9px; } }
+.bd-doc { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; }
+.bd-nom { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; color: #0c1a2e; border: 1.5px solid transparent; border-radius: 6px; padding: 3px 6px; background: transparent; min-width: 4em; max-width: min(46vw, 520px); text-overflow: ellipsis; }
+.bd-nom:hover:not(:disabled) { border-color: #cbd5e1; }
+.bd-nom:focus { outline: none; border-color: #1a73e8; background: #fff; }
+.bd-nom:disabled { color: #0c1a2e; opacity: 1; }
+.bd-statut { font-size: 13px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 6px; display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.bd-ic { display: inline-flex; align-items: center; gap: 4px; height: 34px; min-width: 34px; justify-content: center; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #475569; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; flex: none; }
+.bd-ic-on { background: #e8f0fe; color: #0b4f94; }
+.bd-nb { font-size: 11px; background: #0b4f94; color: #fff; border-radius: 999px; padding: 0 5px; }
+.bd-pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; min-width: 260px; max-width: min(92vw, 420px); max-height: 70vh; overflow: auto; box-sizing: border-box; padding: 10px; background: #fff; border: 1px solid #dbe4ef; border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, .18); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.bd-pop-large { max-width: min(92vw, 560px); }
+.bd-pop > button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: #1e293b; }
+.bd-pop > button:hover:not(:disabled) { background: #f1f5f9; }
+.bd-pop > button:disabled { opacity: .45; cursor: default; }
+.bd-pop .bd-danger { color: #b91c1c; }
+.bd-pop .gr-select { max-width: 100%; }
+.bd-pop label.gr-courbe-champ { display: flex; flex-direction: column; align-items: stretch; gap: 4px; font-weight: 700; padding: 2px 4px 6px; border-bottom: 1px solid #eef2f7; }
+.bd-tel { display: none !important; }
+
+/* la page tient dans l'écran : la feuille du tableur prend la hauteur restante (navigateurs récents ; sinon la page défile comme avant) */
+html.mode-document body { padding-bottom: 0 !important; }
+html.mode-document .dock-btn { display: none !important; }   /* signalement et calculatrice : icônes de la barre du haut */
+[data-mode-document]:has(.tb-racine) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+[data-mode-document]:has(.tb-racine) > .barre-document { flex: none; position: static; }
+[data-mode-document] :is(main, div):has(.tb-racine):not(.tb-racine) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+[data-mode-document] :is(main, div):has(.tb-racine):not(.tb-racine) > :not(:has(.tb-racine)):not(.tb-racine) { flex: none; }
+[data-mode-document] .tb-racine:not(.tb-plein) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0 !important; padding-bottom: 6px !important; }
+[data-mode-document] .tb-racine:not(.tb-plein) > * { flex-shrink: 0; }
+[data-mode-document] .tb-racine:not(.tb-plein) > .tb-zone { flex: 1 1 0; max-height: none; min-height: 140px; }
+[data-mode-document] .tb-racine:not(.tb-plein) .tb-lateral { max-height: calc(100dvh - 215px); }   /* panneau du graphique : il défile en lui-même, sans sortir de l'écran */
+[data-mode-document] .sim-contenant-document { padding: 6px clamp(4px, 1vw, 12px) 6px !important; }
+@media (max-width: 560px) {
+  .barre-document { gap: 2px; padding: 0 6px; }
+  .barre-document-txt, .bd-txt, .bd-statut, .barre-document-outil, .bd-pc { display: none !important; }
+  .bd-tel { display: flex !important; }
+  .barre-document-btn { padding: 6px 9px; } .barre-document-ic { width: 32px; height: 32px; font-size: 16px; } .bd-ic { padding: 0 6px; }
+  .bd-nom { font-size: 16px; max-width: none; flex: 1; min-width: 0; width: 100%; }
+  .bd-pop { position: fixed; left: 8px; right: 8px; top: 56px; max-width: none; }
+  /* barres d'outils sur une seule ligne qui défile de côté : plus de place pour la feuille */
+  [data-mode-document] .tb-menus, [data-mode-document] .tb-barre, [data-mode-document] .tb-format, [data-mode-document] .tb-onglets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  [data-mode-document] .tb-menus > *, [data-mode-document] .tb-barre > *, [data-mode-document] .tb-format > *, [data-mode-document] .tb-onglets > *, [data-mode-document] .tb-onglets-actions { flex: none; flex-wrap: nowrap; }
+  [data-mode-document] .tb-espace { display: none; }
+}
