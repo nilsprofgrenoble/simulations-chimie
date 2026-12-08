@@ -39,4 +39,8 @@ const val = (cells, a) => calculer(cells)[a]?.v;
   ok(trierPlage({ cells, formats: {} }, calculer(cells), { c1: 0, l1: 0, c2: 0, l2: 1 }, 3, true, false).change === false, 'colonne hors zone : rien à faire');
   ok(trierPlage({ cells, formats: {} }, calculer(cells), { c1: 0, l1: 0, c2: 0, l2: 1 }, 0, true, false).change === false, 'déjà trié : change = false');
 }
+// grandeurs calculées
+{ const { colonneCalculee } = await import('./tableurOutils.js'); const { calculer: calc } = await import('./tableurCalculs.js'); const c = { A1: 't (s)', B1: 'x (m)' }; [0, 1, 2, 3, 4].forEach((t, i) => { c['A' + (i + 2)] = String(t); c['B' + (i + 2)] = String(t * t); });
+  const v = op => { const r = calc({ ...c, ...colonneCalculee({ op, y: 1, x: 0, l1: 1, l2: 5, dest: 2, nomY: 'x', nomX: 't' }) }); return [2, 3, 4, 5, 6].map(l => r['C' + l].v).join(' '); };
+  ok(v('derivee') === '1 2 4 6 7' && v('integrale') === '0 0.5 3 9.5 22' && v('cumul') === '0 1 5 14 30', 'grandeurs calculées : dérivée, intégrale, cumul'); }
 console.log(`tableurOutils : ${n} vérifications réussies`);

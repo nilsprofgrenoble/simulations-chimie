@@ -41,3 +41,31 @@ export function trierPlage({ cells, formats }, res, plage, colonne, croissant = 
   });
   return { cells: nc, formats: nf, change: tri.some((x, i) => x.l !== debut + i) };
 }
+
+// ── Grandeurs calculées (reprises du grapheur) : une NOUVELLE colonne remplie de FORMULES lisibles, recopiées ligne par ligne ──
+// y, x : indices des colonnes ; l1..l2 : lignes des valeurs (sans le titre) ; dest : colonne à remplir ; titre écrit en ligne l1 − 1 si ligneTitre.
+// Hypothèses (rappelées dans l'aide) : points rangés par x croissant (dérivée, intégrale) ; dérivée par différences centrées (avant / arrière aux
+// extrémités) ; intégrale par la méthode des trapèzes, nulle au premier point ; moyenne glissante sur n points centrés (fenêtre raccourcie aux bords).
+export const GRANDEURS_CALCULEES = [
+  ['derivee', 'Dérivée dy/dx (différences centrées)'], ['integrale', 'Intégrale de y en fonction de x (trapèzes)'], ['cumul', 'Somme cumulée de y'],
+  ['glissante', 'Moyenne glissante de y (lissage)'], ['ecart', 'Écart à la moyenne : y − moyenne'], ['inverse', 'Inverse : 1/y'], ['ln', 'Logarithme népérien : ln(y)'], ['log', 'Logarithme décimal : log(y)'],
+];
+export function colonneCalculee({ op, y, x, l1, l2, dest, n = 5, nomY = 'y', nomX = 'x', ligneTitre = true }) {
+  const Y = l => adresse(y, l), X = l => adresse(x, l), D = l => adresse(dest, l), f = {};
+  const k = Math.max(1, Math.floor(n / 2));
+  for (let l = l1; l <= l2; l++) {
+    let t;
+    if (op === 'derivee') { const a = Math.max(l1, l - 1), b = Math.min(l2, l + 1); t = a === b ? '' : `=(${Y(b)}-${Y(a)})/(${X(b)}-${X(a)})`; }
+    else if (op === 'integrale') t = l === l1 ? '=0' : `=${D(l - 1)}+(${Y(l)}+${Y(l - 1)})/2*(${X(l)}-${X(l - 1)})`;
+    else if (op === 'cumul') t = l === l1 ? `=${Y(l)}` : `=${D(l - 1)}+${Y(l)}`;
+    else if (op === 'glissante') t = `=MOYENNE(${Y(Math.max(l1, l - k))}:${Y(Math.min(l2, l + k))})`;
+    else if (op === 'ecart') t = `=${Y(l)}-MOYENNE(${adresse(y, l1).replace(/(\D+)(\d+)/, '$$$1$$$2')}:${adresse(y, l2).replace(/(\D+)(\d+)/, '$$$1$$$2')})`;
+    else if (op === 'inverse') t = `=1/${Y(l)}`;
+    else if (op === 'ln') t = `=LN(${Y(l)})`;
+    else if (op === 'log') t = `=LOG10(${Y(l)})`;
+    if (t) f[D(l)] = t;
+  }
+  const titres = { derivee: `d${nomY}/d${nomX}`, integrale: `∫${nomY} d${nomX}`, cumul: `Σ ${nomY}`, glissante: `${nomY} lissé (${2 * k + 1} pts)`, ecart: `${nomY} − moyenne`, inverse: `1/${nomY}`, ln: `ln(${nomY})`, log: `log(${nomY})` };
+  if (ligneTitre && l1 > 0) f[adresse(dest, l1 - 1)] = titres[op];
+  return f;
+}

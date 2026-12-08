@@ -79,9 +79,9 @@ export function graphiqueDepuisZones(zones, res, pos) {
 export function calculerGraphique(g, res) {
   const cx = g.px ? lireColonne(g.px, res, g.ent) : null;
   const series = (g.s || []).map((sr, k) => {
-    const cy = lireColonne(sr.p, res, g.ent);
+    const cy = lireColonne(sr.p, res, g.ent), cu = sr.pu ? lireColonne(sr.pu, res, g.ent) : null;   // pu : plage des incertitudes (barres d'incertitude, comme dans le grapheur)
     const x = [], y = [], u = [], lig = [];
-    if (cx && cy) for (let i = 0; i < Math.min(cx.v.length, cy.v.length); i++) if (Number.isFinite(cx.v[i]) && Number.isFinite(cy.v[i])) { x.push(cx.v[i]); y.push(cy.v[i]); u.push(0); lig.push(cy.lignes[i]); }
+    if (cx && cy) for (let i = 0; i < Math.min(cx.v.length, cy.v.length); i++) if (Number.isFinite(cx.v[i]) && Number.isFinite(cy.v[i])) { x.push(cx.v[i]); y.push(cy.v[i]); u.push(cu && Number.isFinite(cu.v[i]) ? Math.abs(cu.v[i]) : 0); lig.push(cy.lignes[i]); }
     const s = { x, y, u, lig };
     const modeles = (sr.ms || []).map((t, j) => {
       const pl = restreindre(s, lireNombre(t.bmin), lireNombre(t.bmax));

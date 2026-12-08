@@ -168,7 +168,7 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
         {[['configurer', '1 · Données'], ['personnaliser', '2 · Titres et axes'], ['modeliser', `3 · Modèle${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
           <button key={k} type="button" role="tab" aria-selected={onglet === k} className={onglet === k ? 'tb-ge-on' : ''} onClick={() => setOnglet(k)}>{t}</button>)}
       </div>
-      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
+      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : choix === 'u' ? 'la colonne des incertitudes' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
         <button type="button" onClick={() => setChoix(null)}>Annuler</button></p>}
 
       {onglet === 'configurer' && <div className="tb-ge-corps">
@@ -188,6 +188,8 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
             <ChampPlage valeur={sr.p} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)}/>
             <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">échelle de gauche</option><option value="d">échelle de droite</option></select>
             <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série"><Pic n="x"/></button>
+            {k === 0 && <div className="tb-ge-incert"><span className="gr-note">Barres d’incertitude (facultatif) : colonne des incertitudes sur cette grandeur</span>
+              <ChampPlage valeur={sr.pu || ''} label="Plage des incertitudes" actif={choix === 'u'} onChange={v => majSerie(k, { pu: v || undefined })} onChoisir={() => setChoix(choix === 'u' ? null : 'u')}/></div>}
           </div>; })}
           {(g.s || []).length < SERIES_MAX && <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Tracer une autre grandeur</button>}
         </div>

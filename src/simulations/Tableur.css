@@ -203,3 +203,4 @@
 .tb-graph.tb-graph-integre { position: relative; cursor: default; box-shadow: none; }
 .tb-graph-integre .tb-graph-outils { position: static; transform: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin: 4px 4px 2px; order: -1; }
 .tb-graph-fantome { position: absolute; box-sizing: border-box; border: 2px dashed #93c5fd; border-radius: 6px; background: rgba(239, 246, 255, .7); color: #1d4ed8; font-size: 13px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.tb-ge-incert { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
