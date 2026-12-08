@@ -24,7 +24,7 @@ Un chapitre n'est « revu » qu'au statut 4.
 | Transport des fluides | 53 | 1 | ANA85, ANA789, ANA790, ANA792, VAL531, VAL532 (formule λ·L/d : maths trop lourdes ?) | vérifier que Bernoulli est donnée partout |
 | Distillation | 20 | 3 | VAL85 (pression réduite : au programme ?) | 9 exercices supprimés le 08/12 ; la simulation 42 parle encore de colonne à plateaux (à revoir) |
 | Évaporation et cristallisation | 28 | 1 | VAL87 (dépression 0,80 bar sur Büchner : au programme ?) | reste conforme : solubilité, refroidissement, rendement, bilan d'évaporateur |
-| Mesure et incertitudes | 31 | 1 | « Choisir la bonne relation » sur les incertitudes : ANA43, ANA44, ANA67, ANA68, ANA79, ANA910, ANA124 ; composition en quadrature : ANA249, VAL108, VAL110 | programme : relation fournie (type B, incertitude finale) ; dans les annales 2022 et 2024, les formules sont données dans un document → l'élève les applique, ne les choisit pas |
+| Mesure et incertitudes | 29 | 3 | ANA43 et ANA44 retirés du chapitre TSTL le 08/12 (restent en Terminale générale) ; autres exercices (ANA67, ANA68, ANA79, ANA910, ANA124, ANA249, VAL108, VAL110) : relation déjà fournie dans l'énoncé, conservés | principe : en STL la relation est fournie dans un document, comme aux annales 2022 et 2024 |
 
 ## SPCL · Ondes
 | Chapitre | Exos | Statut |
