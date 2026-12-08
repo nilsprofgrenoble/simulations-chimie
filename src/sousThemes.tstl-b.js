@@ -83,7 +83,7 @@ export default {
     { id: 'bilan', nom: 'Bilan de matière et rendement', capacite: 'Réaliser un bilan de matière global et évaluer le rendement d’une distillation.',
       refs: ['34:distil', '37:probleme:alambic', '37:relation:rendement-dist', '37:relation:dist-rel-bilan-residu', '77:plausible:rendement-dist', '77:plausible:dist-bilan-masse'] },
     { id: 'tp', nom: 'En TP : conduire et contrôler une distillation', capacite: 'Conduire une distillation (ébullition régulière) et contrôler le distillat (température d’ébullition, indice de réfraction).',
-      refs: ['37:prevoir:dist-prev-pierre-ponce', '77:compat:teb-ethanol', '77:compat:dist-refracto-titre'] },
+      refs: ['34:dist-legende-montage', '37:prevoir:dist-prev-pierre-ponce', '77:compat:teb-ethanol', '77:compat:dist-refracto-titre'] },
   ],
   'tstl-ondes-observer': [
     { id: 'echographie', nom: 'Ultrasons et échographie', capacite: 'Exploiter la relation entre durée de propagation, distance et célérité (principe de l’échographie) ; associer la résolution de l’image à la longueur d’onde ; choisir la fréquence d’une sonde.',

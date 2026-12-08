@@ -5,7 +5,7 @@ import { Pic } from "../Pictos";
 // Boucle de régulation à compléter, disposée à l'horizontale comme dans les annales : les titres sont donnés, l'élève dépose les éléments
 // de la situation (étiquettes) dans les cadres « … ». Glisser-déposer (souris ou doigt) ; sinon toucher une étiquette puis toucher un cadre.
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
-const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
+const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, H_DIST = 300, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
 const CADRES_BOUCLE = {
   consigne: [4, 162, 84, 48], regulateur: [98, 136, 104, 50], actionneur: [292, 136, 104, 50],
@@ -13,6 +13,7 @@ const CADRES_BOUCLE = {
 };
 // Chaîne de blocs : cinq cadres alignés ; les noms des signaux entre les blocs sont fournis par l'exercice (signaux)
 const CADRES_ECH = { chE: [6, 62, 112, 46], chS: [582, 62, 112, 46], frE: [582, 166, 112, 46], frS: [6, 166, 112, 46] };
+const CADRES_DIST = { ballon: [30, 252, 150, 40], colonne: [150, 78, 140, 40], thermo: [262, 4, 130, 34], refrigerant: [330, 158, 150, 40], recepteur: [530, 252, 150, 40] };
 const CADRES_CHAINE = Object.fromEntries([0, 1, 2, 3, 4].map(i => [`bloc${i}`, [8 + i * 134, 118, 100, 64]]));
 const pct = (h, [x, y, w, hh]) => ({ left: `${x / W * 100}%`, top: `${y / h * 100}%`, width: `${w / W * 100}%`, height: `${hh / h * 100}%` });
 const Fl = ({ x1, y1, x2, y2 }) => {
@@ -22,7 +23,7 @@ const Fl = ({ x1, y1, x2, y2 }) => {
 const T = ({ x, y, t, a = 'middle', w = 600 }) => <text x={x} y={y} fontSize="15" fontWeight={w} fill={ENCRE} textAnchor={a}>{t}</text>;
 
 export default function LegendeHorizontale({ zones, termes, valeur, onChange, corrige, voir, nomProcede = 'Procédé', schema = 'boucle', signaux = [] }) {
-  const H = schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
+  const H = schema === 'distillation' ? H_DIST : schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'distillation' ? CADRES_DIST : schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
   const [choisi, setChoisi] = useState(null);
   const [fantome, setFantome] = useState(null);   // { id, x, y } pendant un glisser
   const depart = useRef(null);
@@ -66,7 +67,23 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
     <div data-legende style={{ userSelect: 'none' }}>
       <div style={{ overflowX: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: 'white' }}>
       <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 760, margin: '0 auto' }}>
-        {schema === 'echangeur' ? (
+        {schema === 'distillation' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Montage de distillation fractionnée : les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
+            <rect x="56" y="232" width="108" height="14" rx="3" fill="#fde68a" stroke={ENCRE} strokeWidth="2"/>
+            <circle cx="110" cy="186" r="46" fill="#eff6ff" stroke={ENCRE} strokeWidth="2.4"/>
+            <path d="M 66 196 Q 110 210 154 196" fill="none" stroke="#2563eb" strokeWidth="2"/>
+            <rect x="98" y="60" width="24" height="86" fill="white" stroke={ENCRE} strokeWidth="2.4"/>
+            <path d="M 98 80 l 24 8 M 98 96 l 24 8 M 98 112 l 24 8" stroke={GRIS} strokeWidth="1.6"/>
+            <rect x="98" y="46" width="250" height="20" rx="3" fill="white" stroke={ENCRE} strokeWidth="2.4"/>
+            <line x1="228" y1="38" x2="228" y2="56" stroke={ENCRE} strokeWidth="3"/><circle cx="228" cy="58" r="4" fill="#dc2626"/>
+            <polygon points="348,46 358,46 520,140 510,158 348,66" fill="#e0f2fe" stroke={ENCRE} strokeWidth="2.4"/>
+            <path d="M 440 70 l -14 -2 M 500 120 l 12 4" stroke="#2563eb" strokeWidth="2"/>
+            <polygon points="574,170 606,170 640,244 540,244" fill="white" stroke={ENCRE} strokeWidth="2.4" transform="translate(0,-4)"/>
+            <path d="M 514 150 L 540 190 L 574 190" fill="none" stroke={ENCRE} strokeWidth="2" strokeDasharray="4 3"/>
+            <line x1="150" y1="98" x2="122" y2="98" stroke={GRIS} strokeWidth="1.6"/><line x1="326" y1="38" x2="236" y2="58" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="404" y1="158" x2="440" y2="104" stroke={GRIS} strokeWidth="1.6"/><line x1="605" y1="252" x2="605" y2="238" stroke={GRIS} strokeWidth="1.6"/><line x1="104" y1="252" x2="108" y2="236" stroke={GRIS} strokeWidth="1.6"/>
+          </svg>
+        ) : schema === 'echangeur' ? (
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Échangeur à contre-courant : quatre cadres en pointillés, aux entrées et sorties des deux fluides, sont à compléter" style={{ width: '100%', display: 'block' }}>
             <rect x="124" y="56" width="452" height="58" rx="6" fill="#fee2e2" stroke={ENCRE} strokeWidth="2.4"/>
             <rect x="124" y="160" width="452" height="58" rx="6" fill="#dbeafe" stroke={ENCRE} strokeWidth="2.4"/>
