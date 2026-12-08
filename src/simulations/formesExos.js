@@ -108,7 +108,7 @@ export const FRM_SAPP = [
     }),
   },
   {
-    id: 'frm-sapp-chute', domaine: DOM, titre: 'Bille en chute libre : énergie cinétique et vitesse', noms: ['Énergie cinétique à l’instant considéré', 'Vitesse à l’instant considéré'],
+    id: 'frm-sapp-chute', masquees: [0, 1], domaine: DOM, titre: 'Bille en chute libre : énergie cinétique et vitesse', noms: ['Énergie cinétique à l’instant considéré', 'Vitesse à l’instant considéré'],
     gen: () => { let m, H, dt, Ep0, Ep1; const s3 = x => Number(x.toPrecision(3)); do { m = tire([0.2, 0.5, 1.0, 2.0]); H = tire([1.0, 1.5, 2.0]); dt = tire([0.2, 0.3, 0.4]); Ep0 = s3(m * 9.8 * H); Ep1 = s3(m * 9.8 * (H - 0.5 * 9.8 * dt * dt)); } while (Ep1 < 0.2 * Ep0 || Ep0 - Ep1 < 0.1 * Ep0); return { m, Ep0, Ep1, dt, H }; },
     build: epure((p, q) => {
       const tokens = {

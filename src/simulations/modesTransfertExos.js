@@ -58,7 +58,7 @@ const ec = (m, v) => 0.5 * m * v * v;
 const genVit = () => { let v0, v1; do { v0 = tire([2, 3, 4, 5, 6]); v1 = tire([1, 2, 3, 4, 5, 6]); } while (v1 === v0); return { v0, v1 }; };
 export const MTR_SAPP = [
   {
-    id: 'mtr-sapp-chariot', domaine: DOM, titre: 'Chariot freiné ou poussé : travail algébrique et puissance', noms: ['Travail reçu par le chariot', 'Puissance du transfert par travail'],
+    id: 'mtr-sapp-chariot', masquees: [0, 1], domaine: DOM, titre: 'Chariot freiné ou poussé : travail algébrique et puissance', noms: ['Travail reçu par le chariot', 'Puissance du transfert par travail'],
     gen: () => { const vv = genVit(), dt = tire([2, 4, 5]); return { m: tire([1, 2, 4]), ...vv, dt, d: Math.round((vv.v0 + vv.v1) / 2 * dt * 10) / 10, T: tire([18, 20, 22]) }; },
     build: epure((p, q) => {
       const W = ec(p.m, p.v1) - ec(p.m, p.v0);
@@ -82,7 +82,7 @@ export const MTR_SAPP = [
     }),
   },
   {
-    id: 'mtr-sapp-depart', domaine: DOM, titre: 'Chariot lancé depuis l’arrêt : énergie reçue et puissance', noms: ['Énergie reçue par travail', 'Puissance du transfert par travail'],
+    id: 'mtr-sapp-depart', masquees: [0, 1], domaine: DOM, titre: 'Chariot lancé depuis l’arrêt : énergie reçue et puissance', noms: ['Énergie reçue par travail', 'Puissance du transfert par travail'],
     gen: () => { const v = tire([2, 3, 4, 5]), dt = tire([2, 3, 4, 5]); return { m: tire([1, 2, 3, 4]), v, dt, d: Math.round(v / 2 * dt * 10) / 10, T: tire([18, 20, 22]) }; },
     build: epure((p, q) => {
       const W = ec(p.m, p.v);

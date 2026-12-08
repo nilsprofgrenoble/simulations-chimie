@@ -97,7 +97,7 @@ const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
 const epure = f => (p, q) => { const b = f(p, q); const dedans = ([k]) => b.texte.some(t => t && t.t === k); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(dedans)), raisons: Object.fromEntries(Object.entries(b.raisons || {}).filter(dedans)) }; };
 export const CHA_SAPP = [
   {
-    id: 'cha-sapp-rendement', domaine: DOM, titre: 'Rendement et énergie dissipée d’un moteur', noms: ['Rendement', 'Énergie dissipée'],
+    id: 'cha-sapp-rendement', masquees: [0, 1], domaine: DOM, titre: 'Rendement et énergie dissipée d’un moteur', noms: ['Rendement', 'Énergie dissipée'],
     gen: () => { const Pr = tire([60, 80, 120, 200]), eta = tire([0.4, 0.5, 0.6, 0.75, 0.8]); return { Pr, Pu: Pr * eta, dt: tire([2, 5, 10]), m: tire([5, 10, 20]), U: tire([12, 24, 48]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -119,7 +119,7 @@ export const CHA_SAPP = [
     }),
   },
   {
-    id: 'cha-sapp-amont', domaine: DOM, titre: 'Énergie à fournir pour obtenir une énergie utile', noms: ['Un convertisseur', 'Deux convertisseurs en série'],
+    id: 'cha-sapp-amont', masquees: [0, 1], domaine: DOM, titre: 'Énergie à fournir pour obtenir une énergie utile', noms: ['Un convertisseur', 'Deux convertisseurs en série'],
     gen: () => ({ Eu: tire([50, 100, 200]), eta1: tire([0.8, 0.9]), eta2: tire([0.5, 0.6, 0.75]), dt: tire([5, 10, 20]), U: tire([5, 12, 20]) }),
     build: epure((p, q) => {
       const pc = x => `${Math.round(100 * x)} %`;

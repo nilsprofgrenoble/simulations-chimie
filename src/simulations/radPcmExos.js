@@ -103,7 +103,7 @@ const sci = (x, cs = 1) => { const [m, e] = Number(x).toExponential(cs).split('e
 
 export const RPM_SAPP = [
   {
-    id: 'rpm-sapp-loi', domaine: DOM, titre: 'Un échantillon radioactif : λ et noyaux restants', noms: ['Constante de désintégration', 'Nombre de noyaux restants'],
+    id: 'rpm-sapp-loi', masquees: [0, 1], domaine: DOM, titre: 'Un échantillon radioactif : λ et noyaux restants', noms: ['Constante de désintégration', 'Nombre de noyaux restants'],
     gen: () => { for (;;) { const p = { th: tire([4, 6, 8, 12, 24]), N0: tire([2.0e6, 5.0e6, 8.0e6]), t: tire([10, 15, 20, 30, 36]), T: tire([20, 37]), tp: tire([2, 3, 5]) }; if (Math.abs(p.t / p.th - Math.round(p.t / p.th)) > 0.1) return p; } },
     build: epure((p, q) => {
       const tokens = {
@@ -123,7 +123,7 @@ export const RPM_SAPP = [
     }),
   },
   {
-    id: 'rpm-sapp-activite', schema: () => ({ type: 'comptageRadio' }), domaine: DOM, titre: 'Un échantillon radioactif : activité et comptage', noms: ['Activité', 'Nombre de désintégrations comptées'],
+    id: 'rpm-sapp-activite', masquees: [0, 1], schema: () => ({ type: 'comptageRadio' }), domaine: DOM, titre: 'Un échantillon radioactif : activité et comptage', noms: ['Activité', 'Nombre de désintégrations comptées'],
     gen: () => ({ th: tire([2, 4, 6, 8, 12]), N: tire([2.0e9, 4.0e9, 6.0e9, 8.0e9]), dt: tire([30, 60, 120]), m: tire([1.0, 2.5, 5.0]), tp: tire([2, 3, 5]) }),
     build: epure((p, q) => {
       const tokens = {

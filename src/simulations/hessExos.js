@@ -100,7 +100,7 @@ const fr = (x, d) => Number(x).toFixed(d).replace('.', ',').replace('-', '−');
 
 export const HESS_SAPP = [
   {
-    id: 'hess-sapp-chaux', domaine: DOM, titre: 'Un four à chaux', noms: ['Enthalpie de la réaction', 'Énergie pour une charge de calcaire'],
+    id: 'hess-sapp-chaux', masquees: [0, 1], domaine: DOM, titre: 'Un four à chaux', noms: ['Enthalpie de la réaction', 'Énergie pour une charge de calcaire'],
     gen: () => ({ m: tire([50, 100, 250, 500]), T: tire([850, 900, 950]), prix: tire([30, 45]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -120,7 +120,7 @@ export const HESS_SAPP = [
     }),
   },
   {
-    id: 'hess-sapp-chalumeau', domaine: DOM, titre: 'Une bouteille d’éthyne', noms: ['Pouvoir calorifique', 'Énergie de la bouteille'],
+    id: 'hess-sapp-chalumeau', masquees: [0, 1], domaine: DOM, titre: 'Une bouteille d’éthyne', noms: ['Pouvoir calorifique', 'Énergie de la bouteille'],
     gen: () => ({ m: tire([0.60, 0.80, 1.20, 2.50]), p: tire([15, 18]), T: tire([3100, 3200]) }),
     build: epure((p, q) => {
       const tokens = {

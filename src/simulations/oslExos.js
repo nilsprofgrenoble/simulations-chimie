@@ -74,7 +74,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 export const OSL_SAPP = [
   {
-    id: 'osl-sapp-periode', schema: () => ({ type: 'oscRessort', courbe: 'mesure' }), domaine: DOM, titre: 'Période et fréquence d’un oscillateur à partir d’une mesure de durée', noms: ['Période', 'Fréquence'],
+    id: 'osl-sapp-periode', masquees: [0, 1], schema: () => ({ type: 'oscRessort', courbe: 'mesure' }), domaine: DOM, titre: 'Période et fréquence d’un oscillateur à partir d’une mesure de durée', noms: ['Période', 'Fréquence'],
     gen: () => { const N = tire([8, 10, 12, 15, 20, 25]), dt = tire([6, 7.5, 9, 12, 15, 18, 24]); return { N, dt: N === dt ? dt + 3 : dt, m: tire([0.2, 0.5, 1]) }; },
     build: epure((p, q) => {
       const tokens = {

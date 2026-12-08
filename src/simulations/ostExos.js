@@ -75,7 +75,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 export const OST_SAPP = [
   {
-    id: 'ost-sapp-distance', schema: () => ({ type: 'ostRepere', n: 3 }), domaine: DOM, titre: 'Nœuds d’une onde stationnaire sur une corde', noms: ['Longueur d’onde', 'Distance entre deux nœuds'],
+    id: 'ost-sapp-distance', masquees: [0, 1], schema: () => ({ type: 'ostRepere', n: 3 }), domaine: DOM, titre: 'Nœuds d’une onde stationnaire sur une corde', noms: ['Longueur d’onde', 'Distance entre deux nœuds'],
     gen: () => { const lam = tire([0.4, 0.6, 0.8, 1.2, 1.5, 2.4]), f = tire([5, 8, 10, 12, 15, 20, 25]); return { lam, f, v: Math.round(lam * f * 100) / 100, L: tire([1.8, 2.4, 3.0, 3.6]), a: tire([1.5, 2, 3, 4]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -91,7 +91,7 @@ export const OST_SAPP = [
     }),
   },
   {
-    id: 'ost-sapp-celerite', schema: () => ({ type: 'ostRepere', n: 2 }), domaine: DOM, titre: 'Célérité d’après les nœuds', noms: ['Longueur d’onde', 'Célérité'],
+    id: 'ost-sapp-celerite', masquees: [0, 1], schema: () => ({ type: 'ostRepere', n: 2 }), domaine: DOM, titre: 'Célérité d’après les nœuds', noms: ['Longueur d’onde', 'Célérité'],
     gen: () => { const d = tire([0.2, 0.25, 0.3, 0.4, 0.5, 0.6]), f = tire([10, 12, 15, 20, 25, 30]); return { d, f, L: tire([1.5, 2.0, 2.5, 3.0]), m: tire([20, 50, 100]) }; },
     build: epure((p, q) => {
       const tokens = {

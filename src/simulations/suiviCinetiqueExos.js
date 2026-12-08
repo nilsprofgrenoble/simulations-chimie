@@ -89,7 +89,7 @@ const sci = (x, cs = 2) => { const [m, e] = Number(x).toExponential(cs - 1).spli
 
 export const SUIVC_SAPP = [
   {
-    id: 'suivc-sapp-absorbance', domaine: DOM, titre: 'Un suivi spectrophotométrique d’ordre 1', noms: ['Concentration à une date', 'Constante de vitesse'],
+    id: 'suivc-sapp-absorbance', masquees: [0, 1], domaine: DOM, titre: 'Un suivi spectrophotométrique d’ordre 1', noms: ['Concentration à une date', 'Constante de vitesse'],
     gen: () => { for (;;) { const p = { eps: tire([2.0e4, 5.0e4, 8.0e4]), A0: tire([0.90, 1.05, 1.20]), k: tire([0.020, 0.030, 0.050]), t: tire([15, 20, 30]), lam: tire([480, 560, 610]), V: tire([2.0, 3.0]) }; p.A = Math.round(p.A0 * Math.exp(-p.k * p.t) * 1000) / 1000; if (p.A > 0.1) return p; } },
     build: epure((p, q) => {
       const tokens = {

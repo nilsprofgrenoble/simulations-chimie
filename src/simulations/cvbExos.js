@@ -76,7 +76,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 export const CVB_SAPP = [
   {
-    id: 'cvb-sapp-fondamental', schema: () => ({ type: 'cvbCorde', n: 1 }), domaine: DOM, titre: 'Fondamental et modes d’une corde', noms: ['Fréquence du fondamental', 'Fréquence d’un mode propre'],
+    id: 'cvb-sapp-fondamental', masquees: [0, 1], schema: () => ({ type: 'cvbCorde', n: 1 }), domaine: DOM, titre: 'Fondamental et modes d’une corde', noms: ['Fréquence du fondamental', 'Fréquence d’un mode propre'],
     gen: () => { for (;;) { const T = tire([60, 90, 120, 160]), mu = tire([0.8, 1.0, 1.5, 2.5, 4.0]), v = Math.round(Math.sqrt(T / (mu * 1e-3))); if (v >= 150 && v <= 450) return { L: tire([0.4, 0.5, 0.6, 0.8]), v, T, mu, n: tire([2, 3, 4]) }; } },
     build: epure((p, q) => {
       const tokens = {
@@ -94,7 +94,7 @@ export const CVB_SAPP = [
     }),
   },
   {
-    id: 'cvb-sapp-longueur', schema: () => ({ type: 'cvbCorde', n: 1, doigt: true }), domaine: DOM, titre: 'Longueur de corde pour une note donnée', noms: ['Longueur de la corde', 'Longueur d’onde du fondamental'],
+    id: 'cvb-sapp-longueur', masquees: [0, 1], schema: () => ({ type: 'cvbCorde', n: 1, doigt: true }), domaine: DOM, titre: 'Longueur de corde pour une note donnée', noms: ['Longueur de la corde', 'Longueur d’onde du fondamental'],
     gen: () => { for (;;) { const T = tire([60, 90, 120, 160]), mu = tire([0.8, 1.0, 1.5, 2.5, 4.0]), v = Math.round(Math.sqrt(T / (mu * 1e-3))); if (v >= 150 && v <= 450) return { f: tire([250, 300, 400, 500]), v, mu, T }; } },
     build: epure((p, q) => {
       const tokens = {

@@ -91,7 +91,7 @@ const toks = p => ({
 });
 export const EDP_SAPP = [
   {
-    id: 'edp-sapp-masse', schema: () => ({ type: 'edpSchema' }), domaine: DOM, titre: 'Masse de métal déposée', noms: ['Quantité d’électricité', 'Masse théorique de métal'],
+    id: 'edp-sapp-masse', masquees: [0, 1], schema: () => ({ type: 'edpSchema' }), domaine: DOM, titre: 'Masse de métal déposée', noms: ['Quantité d’électricité', 'Masse théorique de métal'],
     gen,
     build: epure((p, q) => {
       const tokens = toks(p);
@@ -104,7 +104,7 @@ export const EDP_SAPP = [
     }),
   },
   {
-    id: 'edp-sapp-rend', schema: () => ({ type: 'edpSchema' }), domaine: DOM, titre: 'Rendement d’une électrodéposition', noms: ['Masse théorique de métal', 'Rendement'],
+    id: 'edp-sapp-rend', masquees: [0, 1], schema: () => ({ type: 'edpSchema' }), domaine: DOM, titre: 'Rendement d’une électrodéposition', noms: ['Masse théorique de métal', 'Rendement'],
     gen,
     build: epure((p, q) => {
       const tokens = toks(p);

@@ -73,7 +73,7 @@ const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
 const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
 export const TEL_SAPP = [
   {
-    id: 'tel-sapp-grossi', schema: () => ({ type: 'telSchema', type2: 'oculaire' }), domaine: DOM, titre: 'Grossissement d’un télescope', noms: ['Grossissement', 'Angle apparent de l’image'],
+    id: 'tel-sapp-grossi', masquees: [0, 1], schema: () => ({ type: 'telSchema', type2: 'oculaire' }), domaine: DOM, titre: 'Grossissement d’un télescope', noms: ['Grossissement', 'Angle apparent de l’image'],
     gen: () => { const f1 = tire([600, 800, 1000]), f2 = tire([10, 20, 25]), D = tire([150, 200, 250]), th = tire([2, 3, 4, 5]); return { f1, f2, D, th, d2: D <= 150 ? 40 : D <= 200 ? 50 : 60, G: f1 / f2, tp: f1 / f2 * th }; },
     build: epure((p, q) => {
       const tokens = {
@@ -89,7 +89,7 @@ export const TEL_SAPP = [
     }),
   },
   {
-    id: 'tel-sapp-map', schema: () => ({ type: 'telSchema', type2: 'newton' }), domaine: DOM, titre: 'Mise au point d’un télescope de Newton', noms: ['Distance entre le miroir plan et l’oculaire', 'Taille de l’image intermédiaire'],
+    id: 'tel-sapp-map', masquees: [0, 1], schema: () => ({ type: 'telSchema', type2: 'newton' }), domaine: DOM, titre: 'Mise au point d’un télescope de Newton', noms: ['Distance entre le miroir plan et l’oculaire', 'Taille de l’image intermédiaire'],
     gen: () => { const f1 = tire([600, 800, 1000]), f2 = tire([10, 20, 25]), SH = f1 - tire([140, 160, 180, 200, 220]), D = tire([150, 200, 250]), th = tire([2, 3, 4, 5]); return { f1, f2, SH, D, th, HO: f1 + f2 - SH, AB: f1 * th / 1000 }; },
     build: epure((p, q) => {
       const tokens = {

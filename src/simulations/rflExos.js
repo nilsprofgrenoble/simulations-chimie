@@ -94,7 +94,7 @@ const PAIRES_VERS = [[1.00, 1.33, 'l’air', 'l’eau'], [1.00, 1.47, 'l’air',
 const PAIRES_DEPUIS = [[1.62, 1.00, 'le verre flint', 'l’air'], [1.52, 1.00, 'le verre', 'l’air'], [2.42, 1.00, 'le diamant', 'l’air'], [1.33, 1.00, 'l’eau', 'l’air'], [1.47, 1.33, 'le glycérol', 'l’eau'], [2.42, 1.33, 'le diamant', 'l’eau'], [1.62, 1.33, 'le verre flint', 'l’eau']];
 export const RFL_SAPP = [
   {
-    id: 'rfl-sapp-snell', schema: () => ({ type: 'rflSchema', type2: 'snell' }), domaine: DOM, titre: 'Réfraction vers un milieu plus réfringent', noms: ['Angle de réfraction', 'Angle de réfraction limite'],
+    id: 'rfl-sapp-snell', masquees: [0, 1], schema: () => ({ type: 'rflSchema', type2: 'snell' }), domaine: DOM, titre: 'Réfraction vers un milieu plus réfringent', noms: ['Angle de réfraction', 'Angle de réfraction limite'],
     gen: () => { const [n1, n2, m1, m2] = tire(PAIRES_VERS); return { n1, n2, m1, m2, i: tire([20, 30, 40, 50, 60, 70]), e: tire([2.0, 3.0, 5.0]), P: tire([2, 5, 10]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -109,7 +109,7 @@ export const RFL_SAPP = [
     }),
   },
   {
-    id: 'rfl-sapp-limite', schema: () => ({ type: 'rflSchema', type2: 'totale' }), domaine: DOM, titre: 'Angle limite et indice du second milieu', noms: ['Angle limite d’incidence', 'Indice maximal du milieu 2'],
+    id: 'rfl-sapp-limite', masquees: [0, 1], schema: () => ({ type: 'rflSchema', type2: 'totale' }), domaine: DOM, titre: 'Angle limite et indice du second milieu', noms: ['Angle limite d’incidence', 'Indice maximal du milieu 2'],
     gen: () => { const [n1, n2, m1, m2] = tire(PAIRES_DEPUIS); return { n1, n2, m1, m2, i: tire([30, 40, 50, 60]), L: tire([4.0, 6.0, 8.0]), e: tire([1, 2, 3]) }; },
     build: epure((p, q) => {
       const tokens = {

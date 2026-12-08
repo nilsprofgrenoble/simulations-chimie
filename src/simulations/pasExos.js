@@ -101,7 +101,7 @@ export const PAS_SAPP = [
     }),
   },
   {
-    id: 'pas-sapp-ecart', schema: () => ({ type: 'pasSchema' }), domaine: DOM, titre: 'Écart attendu entre les taches', noms: ['Angle de la première tache', 'Écart entre les taches ±1'],
+    id: 'pas-sapp-ecart', masquees: [0, 1], schema: () => ({ type: 'pasSchema' }), domaine: DOM, titre: 'Écart attendu entre les taches', noms: ['Angle de la première tache', 'Écart entre les taches ±1'],
     gen: () => { const lam = tire([450, 500, 600, 650]), pp = tire([1.4, 1.5, 1.6, 1.8]), D = tire([15, 20, 25]); const th = Math.asin(lam / 1000 / pp) * 180 / Math.PI; return { lam, pp, D, th, d: 2 * D * Math.tan(Math.asin(lam / 1000 / pp)), P: tire([1, 2, 5]), e: tire([1.2, 1.5]) }; },
     build: epure((p, q) => {
       const tokens = {

@@ -73,7 +73,7 @@ const vir = x => String(x).replace('.', ',');
 const COUPLES = [['Cu²⁺/Cu', 0.34], ['Ag⁺/Ag', 0.80], ['Sn²⁺/Sn', -0.14], ['Ni²⁺/Ni', -0.26], ['Zn²⁺/Zn', -0.76], ['H⁺/H₂', 0]];
 export const ELT_SAPP = [
   {
-    id: 'elt-sapp-seuil', schema: () => ({ type: 'eltSchema' }), domaine: DOM, titre: 'Tension seuil d’une électrolyse', noms: ['Tension seuil', 'Excès de tension'],
+    id: 'elt-sapp-seuil', masquees: [0, 1], schema: () => ({ type: 'eltSchema' }), domaine: DOM, titre: 'Tension seuil d’une électrolyse', noms: ['Tension seuil', 'Excès de tension'],
     gen: () => { const [cp, Ec] = tire(COUPLES), seuil = Math.round((1.23 - Ec) * 100) / 100, U = Math.round((seuil + tire([0.3, 0.4, 0.5, 0.7, 1.0])) * 100) / 100, T0 = tire([20, 25, 30]), C = tire([0.5, 1.0, 2.0]), I = tire([0.5, 1.0, 1.5, 2.0]); return { cp, Ec, Ea: 1.23, U, T0, C, I, seuil, exces: Math.round((U - seuil) * 100) / 100 }; },
     build: epure((p, q) => {
       const tokens = {
@@ -89,7 +89,7 @@ export const ELT_SAPP = [
     }),
   },
   {
-    id: 'elt-sapp-gaz', schema: () => ({ type: 'eltSchema' }), domaine: DOM, titre: 'Gaz recueillis lors de l’électrolyse de l’eau', noms: ['Volume de dioxygène', 'Quantité de dioxygène'],
+    id: 'elt-sapp-gaz', masquees: [0, 1], schema: () => ({ type: 'eltSchema' }), domaine: DOM, titre: 'Gaz recueillis lors de l’électrolyse de l’eau', noms: ['Volume de dioxygène', 'Quantité de dioxygène'],
     gen: () => { for (;;) { const U = tire([1.8, 2.0, 2.5]), I = tire([0.3, 0.5, 0.8, 1.0]), t = tire([5, 10, 15]), Vm = tire([24, 25]), vH = Math.round(I * t * 60 / 193000 * Vm * 1000); if (vH >= 20 && vH <= 100) return { vH, Vm, t, U, I, vO: vH / 2, nO: vH / 2000 / Vm }; } },
     build: epure((p, q) => {
       const tokens = {

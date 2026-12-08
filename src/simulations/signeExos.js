@@ -109,7 +109,7 @@ export const SGN_SAPP = [
     }),
   },
   {
-    id: 'sgn-sapp-air', domaine: DOM, titre: 'Énergie reçue par l’air et puissance du transfert', noms: ['Énergie reçue par l’air', 'Puissance du transfert thermique'],
+    id: 'sgn-sapp-air', masquees: [0], domaine: DOM, titre: 'Énergie reçue par l’air et puissance du transfert', noms: ['Énergie reçue par l’air', 'Puissance du transfert thermique'],
     gen: () => ({ Q: tire([150, 240, 360, 450]), dt: tire([30, 60, 90, 120]), W: tire([600, 900]), m: tire([0.40, 0.50, 0.80]) }),
     build: epure((p, q) => {
       const tokens = {

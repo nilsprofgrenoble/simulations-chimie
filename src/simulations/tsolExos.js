@@ -87,7 +87,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const g1 = v => M.nbf(v, 1);
 export const TSOL_SAPP = [
   {
-    id: 'tsol-sapp-cristaux', domaine: DOM, titre: 'Refroidir une solution saturée : masse dissoute et masse de cristaux', noms: ['Masse de chlorure d’ammonium dissoute à saturation à la température la plus haute', 'Masse de cristaux obtenue au refroidissement'],
+    id: 'tsol-sapp-cristaux', masquees: [0, 1], domaine: DOM, titre: 'Refroidir une solution saturée : masse dissoute et masse de cristaux', noms: ['Masse de chlorure d’ammonium dissoute à saturation à la température la plus haute', 'Masse de cristaux obtenue au refroidissement'],
     gen: () => ({ T1: tire([60, 80, 100]), T2: tire([0, 20, 40]), mEau: tire([150, 200, 250, 400]) }),
     build: epure((p, q) => {
       const s1 = M.sol(A, p.T1), s2 = M.sol(A, p.T2), m1 = s1 * p.mEau / 100, cr = (s1 - s2) * p.mEau / 100;
@@ -107,7 +107,7 @@ export const TSOL_SAPP = [
     }),
   },
   {
-    id: 'tsol-sapp-eaumin', domaine: DOM, titre: 'Recristallisation : eau minimale et rendement', noms: ['Masse d’eau minimale pour dissoudre le solide à chaud', 'Rendement de la recristallisation'],
+    id: 'tsol-sapp-eaumin', masquees: [0, 1], domaine: DOM, titre: 'Recristallisation : eau minimale et rendement', noms: ['Masse d’eau minimale pour dissoudre le solide à chaud', 'Rendement de la recristallisation'],
     gen: () => ({ T1: tire([60, 80, 100]), T2: tire([0, 20]), m: tire([40, 60, 80, 120, 150]) }),
     build: epure((p, q) => {
       const s1 = M.sol(A, p.T1), s2 = M.sol(A, p.T2), eau = 100 * p.m / s1, eta = (s1 - s2) / s1;

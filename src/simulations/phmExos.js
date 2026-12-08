@@ -88,7 +88,7 @@ const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 const VALS = [[450, 0.038], [500, 0.32], [520, 0.71], [580, 0.87], [600, 0.63], [650, 0.11]];
 export const PHM_SAPP = [
   {
-    id: 'phm-sapp-flux', schema: () => ({ type: 'phmMur', type2: 'une' }), domaine: DOM, titre: 'Flux lumineux et éclairement d’une lampe monochromatique', noms: ['Flux lumineux d’une lampe', 'Éclairement lumineux d’une surface'],
+    id: 'phm-sapp-flux', masquees: [0, 1], schema: () => ({ type: 'phmMur', type2: 'une' }), domaine: DOM, titre: 'Flux lumineux et éclairement d’une lampe monochromatique', noms: ['Flux lumineux d’une lampe', 'Éclairement lumineux d’une surface'],
     gen: () => { const [lam, v] = tire(VALS); return { lam, v, phi: tire([0.5, 1, 2, 3, 5]), S: tire([0.2, 0.5, 0.8, 1.5]), d: tire([1, 2, 3]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -104,7 +104,7 @@ export const PHM_SAPP = [
     }),
   },
   {
-    id: 'phm-sapp-energetique', schema: () => ({ type: 'phmMur', type2: 'surfaces' }), domaine: DOM, titre: 'Éclairement énergétique et puissance nécessaire', noms: ['Éclairement énergétique d’une surface', 'Flux énergétique nécessaire'],
+    id: 'phm-sapp-energetique', masquees: [0, 1], schema: () => ({ type: 'phmMur', type2: 'surfaces' }), domaine: DOM, titre: 'Éclairement énergétique et puissance nécessaire', noms: ['Éclairement énergétique d’une surface', 'Flux énergétique nécessaire'],
     gen: () => { const [lam, v] = tire(VALS); return { lam, v, phi: tire([1, 2, 4, 6]), S: tire([0.25, 0.5, 2]), E: tire([100, 200, 400, 800]), t: tire([2, 5, 10]) }; },
     build: epure((p, q) => {
       const tokens = {

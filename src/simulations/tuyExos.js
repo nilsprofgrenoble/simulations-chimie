@@ -64,7 +64,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 export const TUY_SAPP = [
   {
-    id: 'tuy-sapp-ouvert', schema: () => ({ type: 'tuyTube', type2: 'ouvert' }), domaine: DOM, titre: 'Tuyau ouvert aux deux bouts', noms: ['Fréquence du fondamental', 'Fréquence d’un mode propre'],
+    id: 'tuy-sapp-ouvert', masquees: [0, 1], schema: () => ({ type: 'tuyTube', type2: 'ouvert' }), domaine: DOM, titre: 'Tuyau ouvert aux deux bouts', noms: ['Fréquence du fondamental', 'Fréquence d’un mode propre'],
     gen: () => { const T = tire([15, 20, 25]); return { L: tire([0.4, 0.5, 0.6, 0.85, 1]), T, v: Math.round(331 + 0.6 * T), d: tire([2, 3, 4]), h: tire([2, 3, 4]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -81,7 +81,7 @@ export const TUY_SAPP = [
     }),
   },
   {
-    id: 'tuy-sapp-ferme', schema: () => ({ type: 'tuyTube', type2: 'ferme' }), domaine: DOM, titre: 'Tuyau fermé à une extrémité', noms: ['Longueur du tuyau', 'Fréquence d’un mode propre'],
+    id: 'tuy-sapp-ferme', masquees: [0, 1], schema: () => ({ type: 'tuyTube', type2: 'ferme' }), domaine: DOM, titre: 'Tuyau fermé à une extrémité', noms: ['Longueur du tuyau', 'Fréquence d’un mode propre'],
     gen: () => { const T = tire([15, 20, 25]); return { f: tire([85, 100, 170, 250]), L: tire([0.25, 0.34, 0.5, 0.85]), v: Math.round(331 + 0.6 * T), h: tire([3, 5]), T, d: tire([2, 3, 4]) }; },
     build: epure((p, q) => {
       const tokens = {

@@ -81,7 +81,7 @@ const ESP_D = [
 ];
 export const MESO_SAPP = [
   {
-    id: 'meso-sapp-electrons', domaine: DOM, titre: 'Nombre d’électrons d’un ion pour dessiner ses formes de Lewis', noms: ['Nombre total d’électrons de valence', 'Nombre de doublets à placer'],
+    id: 'meso-sapp-electrons', masquees: [0, 1], domaine: DOM, titre: 'Nombre d’électrons d’un ion pour dessiner ses formes de Lewis', noms: ['Nombre total d’électrons de valence', 'Nombre de doublets à placer'],
     gen: () => ({ ...tire(IONS_E), Mm: tire([46, 62, 60, 61]) }),
     build: epure((p, q) => {
       const tot = p.e + 6 * p.nO + p.q;
