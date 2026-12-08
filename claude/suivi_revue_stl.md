@@ -10,6 +10,9 @@ Un chapitre n'est « revu » qu'au statut 4.
 - 08/12 : échangeurs : le calcul de S connaissant P, U et ΔTm EST au programme (ANA857, VAL638 conformes).
 - 08/12 : fluides : la relation de Bernoulli est toujours donnée ; calculs simples, pas trop de maths.
 - 08/12 : contrôle des systèmes : pas de calcul de champ magnétique.
+- 08/12 : distillation : ni hydrodistillation ni entraînement à la vapeur (en SPCL tout est miscible) ; supprimés : SAPP66, SAPP67, SAPP68, ANA48, ANA71, ANA72, ANA234, ANA235, VAL86.
+- 08/12 : formats validés (voir conception) ; ANA « hypothèses d'un modèle » à ne pas multiplier (ennuyeux) ; ANA « ordre de grandeur » : bof ; VAL : creuser « confronter modèle et expérience ».
+- 08/12 : les S'APP qui ne sont que des calculs doivent disparaître ou être transformés.
 
 ## SPCL · Systèmes et procédés
 | Chapitre | Exos | Statut | Candidats (codes affichés) | Remarques |
@@ -19,7 +22,7 @@ Un chapitre n'est « revu » qu'au statut 4.
 | Régulation | 44 | 1 | — | titres conformes (P, PI, TOR, écart statique) ; chapitre pilote des nouveaux formats |
 | Transferts thermiques | 44 | 1 | SAPP122 (limite théorique du COP) ; VAL12, VAL13, VAL116, VAL139, ANA244 (calorimétrie : plutôt PCM ?) | ANA857, VAL638 conformes |
 | Transport des fluides | 53 | 1 | ANA85, ANA789, ANA790, ANA792, VAL531, VAL532 (formule λ·L/d : maths trop lourdes ?) | vérifier que Bernoulli est donnée partout |
-| Distillation | 29 | 1 | ANA72 (plateaux : hors programme, confirmé) ; ANA48 (règle des moments) ; ANA234 (reflux) ; SAPP66-68, ANA71, ANA235, VAL86 (hydrodistillation / entraînement à la vapeur : à trancher) | |
+| Distillation | 20 | 3 | VAL85 (pression réduite : au programme ?) | 9 exercices supprimés le 08/12 ; la simulation 42 parle encore de colonne à plateaux (à revoir) |
 | Évaporation et cristallisation | 28 | 0 | | |
 | Mesure et incertitudes | 31 | 0 | | |
 

@@ -28,7 +28,14 @@ Rédigé le 08/12/2026. Point de départ : aujourd'hui presque tous les exercice
 - **Ordonner** : liste d'étapes à remettre dans l'ordre avec des flèches haut/bas.
 - Les autres formats sont des variantes de QCM existants.
 
-## Décisions à prendre par Nils
+## Retour de Nils (08/12/2026)
+- Formats S'APP : validés, très bien.
+- ANA : « hypothèses d'un modèle » risque d'être ennuyeux (ne pas en faire beaucoup) ; « choisir la relation », « prévoir sans calculer », « ordonner » : oui ; « ordre de grandeur » : bof.
+- VAL : difficile à rendre intéressant ; piste à creuser : confronter un modèle à une expérience.
+- Exemple pilote Régulation : validé.
+- S'APP purement calculatoires : à retirer (« on se décrédibilise »), ou à transformer.
+
+## Décisions à prendre par Nils (état initial)
 1. Valider les formats ci-dessus (ou en retirer / ajouter).
 2. Les exercices S'APP qui sont en réalité des calculs : les **laisser** (codes inchangés) et ajouter les nouveaux S'APP à côté, ou les **déplacer en REA** (ils changeraient alors de code). Proposition : les laisser, pour ne pas casser les codes déjà utilisés par les élèves.
 3. Chapitre pilote : Régulation (proposé), puis généralisation chapitre par chapitre.
