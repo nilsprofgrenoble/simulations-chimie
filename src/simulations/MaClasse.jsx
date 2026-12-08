@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Pic } from '../Pictos';
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
-import { aller } from "../ouvertureFenetre";
+import { ouvrirOnglet } from "../ouvertureFenetre";
 import { trame, TRAME } from "../compteRendu";
 import { lancerEssai } from "./compteRenduEssai";
 import ChoixActivites from "./ChoixActivites";
@@ -212,7 +212,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
           <b className="mc-doc-titre">{x.titre}</b>{x === crDoc && <span className="mc-cr-badge" data-cr-badge>Compte rendu</span>}
           <span className="gr-note">{NOM_OUTIL[x.outil]}{!x.source_existe ? ' · document d’origine supprimé (version enregistrée)' : ''}</span>
           {!essai && <span className="mc-doc-actions">
-            {(x.commun || x.source) && <button onClick={() => aller(x.outil, x.commun || x.source)} className="mc-lien" title={x.commun ? 'Ouvrir le document commun (celui que modifient les élèves)' : 'Ouvrir et modifier mon document'}>Ouvrir{x.commun ? ' le commun' : ''}</button>}
+            {(x.commun || x.source) && <button onClick={() => ouvrirOnglet(x.outil, x.commun || x.source)} className="mc-lien" title={x.commun ? 'Ouvrir le document commun (celui que modifient les élèves)' : 'Ouvrir et modifier mon document'}>Ouvrir{x.commun ? ' le commun' : ''}</button>}
             <button onClick={() => monter(i, -1)} disabled={i === 0 || occupe} className="mc-lien" aria-label={`Monter ${x.titre}`}><Pic n="chevron" style={{ transform: 'rotate(180deg)', margin: 0 }}/></button>
             <button onClick={() => monter(i, 1)} disabled={i === docs.length - 1 || occupe} className="mc-lien" aria-label={`Descendre ${x.titre}`}><Pic n="chevron" style={{ transform: 'rotate(0deg)', margin: 0 }}/></button>
             <button onClick={() => retirerDoc(x)} className="mc-lien mc-rouge" aria-label={`Retirer ${x.titre}`}>Retirer</button>
@@ -367,7 +367,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
       <button onClick={recharger} className="mc-lien"><Pic n="refresh"/>Actualiser</button>
     </div>
     {impr && <p className="gr-note" role="status" data-impr-etat>{impr}</p>}
-    {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}><Pic n={ICONE_MODE[x.mode]}/> {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => aller(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
+    {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}><Pic n={ICONE_MODE[x.mode]}/> {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => ouvrirOnglet(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
     <div className="mc-tableau" role="region" aria-label="Travaux des élèves" tabIndex={0}>
       <table>
         <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={20}/> {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>

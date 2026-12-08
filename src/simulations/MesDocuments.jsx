@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getSession, estEleve, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
-import { aller, IDS_OUTILS } from "../ouvertureFenetre";
+import { aller, IDS_OUTILS, ouvrirOnglet, preparerOnglet, fermerOnglet } from "../ouvertureFenetre";
 import { enRetard, dateHeure, etatDevoirEleve } from "../devoirsClasse";
 import { cardStyle } from "../commun";
 import "./Grapheur.css";
@@ -68,7 +68,7 @@ function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDepl
     {cochables.length > 0 && (f.moi_proprio ? <input type="checkbox" className="md-case" checked={sel.includes(f.id)} onChange={() => basculer(f.id)} aria-label={`Sélectionner ${f.titre}`} data-case={f.id}/> : <span className="md-case"/>)}
     <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span>
     <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
-    <button onClick={() => aller(f.outil, f.id)} style={petit(false, '#6366f1')}>Ouvrir</button>
+    <button onClick={() => ouvrirOnglet(f.outil, f.id)} style={petit(false, '#6366f1')}>Ouvrir</button>
     {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={petit(false, '#475569')}><Pic n="pencil"/>Renommer</button>}
     {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={petit(false, '#b91c1c')}><Pic n="ko"/>Quitter</button>}
     {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={petit(choix === f.id, '#475569')}><Pic n="folder"/>Déplacer</button>}
@@ -127,12 +127,13 @@ function CarteDevoir({ d, onRecharger }) {
   const repondu = d.retour_le && d.rendu_le && new Date(d.retour_le) >= new Date(d.rendu_le);
   const ouvrir = async x => {
     setErreur(''); setOccupe(true);
+    const onglet = preparerOnglet();   // ouvert dès le clic (sinon bloqué par certains navigateurs), dirigé ensuite vers la copie
     try {
       const r = await COURS.ouvrir(x.id);
-      if (r && r.espace) { aller(x.outil, r.espace); return; }
+      if (r && r.espace) { ouvrirOnglet(x.outil, r.espace, onglet); setOccupe(false); return; }
       setErreur('Ce document n’est plus disponible : votre professeur l’a retiré.');
     } catch (e) { setErreur(e.message || 'Impossible d’ouvrir ce document pour le moment.'); }
-    setOccupe(false);
+    fermerOnglet(onglet); setOccupe(false);
   };
   const rendre = async v => {
     if (v && !window.confirm(avecCopie ? 'Rendre ce devoir ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).' : 'Marquer ce devoir comme fait ?')) return;

@@ -5,7 +5,7 @@ import { dateHeure, enRetard, etatDevoirEleve } from "../devoirsClasse";
 import { Pic } from "../Pictos";
 import { useRetourOnglet } from "../retourOnglet";
 import { avancement } from "../devoirs";
-import { aller } from "../ouvertureFenetre";
+import { ouvrirOnglet, preparerOnglet, fermerOnglet } from "../ouvertureFenetre";
 import { IconeFichier } from "../IconeFichier";
 import { typeDe, nomType } from "../typesFichier";
 
@@ -59,8 +59,9 @@ export function CarteTP({ d, naviguer, par, lignes, ouvrir = null }) {
   const ouvrirDoc = async x => {
     if (ouvrir) { ouvrir(x); return; }
     setErreur(''); setOccupe(true);
-    try { const r = await COURS.ouvrir(x.id); if (r && r.espace) { aller(x.outil, r.espace); return; } setErreur('Ce document n’est plus disponible.'); }
-    catch (e) { setErreur(e.message || 'Impossible d’ouvrir ce document pour le moment.'); }
+    const onglet = preparerOnglet();   // ouvert dès le clic (sinon bloqué par certains navigateurs), dirigé ensuite vers la copie
+    try { const r = await COURS.ouvrir(x.id); if (r && r.espace) { ouvrirOnglet(x.outil, r.espace, onglet); setOccupe(false); return; } fermerOnglet(onglet); setErreur('Ce document n’est plus disponible.'); }
+    catch (e) { fermerOnglet(onglet); setErreur(e.message || 'Impossible d’ouvrir ce document pour le moment.'); }
     setOccupe(false);
   };
   const cles = Array.isArray(d.cles) ? d.cles : [], a = cles.length && par ? avancement({ cles, cree_le: d.cree_le }, lignes || []) : null;
