@@ -350,6 +350,7 @@ export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, born
               <PanneauResultat id={t.id} modele={t.m} cx={sr.cx} cy={sr.cy} titre={`Résultat — modèle ${j + 1}`} couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
               <details className="tb-ge-details"><summary>Écarts au modèle et hypothèses du calcul</summary>
                 <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>
+                <p className="gr-note">Pour le mettre dans votre compte rendu : bouton <b>« Au compte rendu ▾ »</b> en bas de ce panneau, puis « Graphique des écarts (résidus) ».</p>
                 <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
               </details>
             </> : <p className="gr-avert">{t.erreur || 'Pas assez de points dans cette plage pour ce modèle.'}</p>}
@@ -368,7 +369,7 @@ export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, born
               <button type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction('rapport'); }}><Pic n="chartup"/> Le graphique</button>
               {mods.map(({ t, sr }) => { const nom = `${NOM_MODELE[t.id] || t.id} de ${sr.cy.nom}`; return [
                 <button key={`r${t.cle}`} type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction(`rapport-resultats:${t.k}:${t.j}`); }}><Pic n="table"/> Résultats : {nom} (tableau)</button>,
-                <button key={`e${t.cle}`} type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction(`rapport-ecarts:${t.k}:${t.j}`); }}><Pic n="bars"/> Écarts au modèle : {nom}</button>]; })}
+                <button key={`e${t.cle}`} type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction(`rapport-ecarts:${t.k}:${t.j}`); }}><Pic n="bars"/> Graphique des écarts (résidus) : {nom}</button>]; })}
             </div>}</span>; })()}
         <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)"><Pic n="printer"/> Imprimer</button>
         <button type="button" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
