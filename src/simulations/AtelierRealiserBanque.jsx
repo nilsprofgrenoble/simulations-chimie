@@ -4757,7 +4757,7 @@ function genSigneBloc() {
     pieges: [[W + Q, 'Le transfert thermique est cédé par le bloc : il est négatif, il faut le soustraire.'], [W, 'Il faut aussi tenir compte du transfert thermique cédé à l’air.'], [-dU, 'Le signe est inversé : le bloc reçoit plus qu’il ne cède, ΔU est positive.']],
     expl: <>ΔU = (+{W}) + (−{Q}) = <b>+{dU}{NB}J</b>.</> };
   const q2 = { id: 'b1', type: 'num', q: <>Calculez la <b>variation de température ΔT</b> du bloc (en K, 2 chiffres significatifs).</>, unite: 'K', vrai: dT, tolRel: 0.05, csMin: 2,
-    aide: 'ΔU = m × c × ΔT, donc ΔT = frac(ΔU|m × c).',
+    aide: 'ΔU = m × c × ΔT. ΔT = frac(ΔU|m × c).',
     pieges: [[dU / m, 'Il faut aussi diviser par la capacité thermique massique c.'], [dU / 385, 'Il faut aussi diviser par la masse m du bloc.'], [(W + Q) / (m * 385), 'Votre calcul utilise W + |Q| : le transfert thermique cédé se soustrait.']],
     expl: <>ΔT = <Frac haut={<>{dU}</>} bas={<>{nbF(m, 2)} × 385</>} /> = <b>{pvFmt(dT)}{NB}K</b>.</> };
   const q3 = { id: 'b2', type: 'num', q: <>Calculez la <b>puissance du transfert thermique</b> cédé à l’air (en W, 2 chiffres significatifs).</>, unite: 'W', vrai: P, tolRel: 0.05, csMin: 2,
@@ -5593,7 +5593,7 @@ function genPileSerie() {
   while (new Set([Q, n * Q, dt, n * dt, n * U].map(x => Number(x.toPrecision(2)))).size < 5);
   const intro = `Une pile cuivre-zinc peut débiter une quantité d’électricité Q = ${Q}${NB}C ; sa tension à vide est ${fr(U.toFixed(2))}${NB}V. On associe ${n} piles identiques et neuves en série (le pôle + de chacune relié au pôle − de la suivante) pour alimenter un récepteur qui impose un courant constant de ${I}${NB}mA jusqu’à usure complète.`;
   const q1 = { id: 'ps0', type: 'num', q: <>Quelle est la <b>tension à vide de l’association</b> (en V, 2 chiffres significatifs) ?</>, unite: 'V', vrai: n * U, tolRel: 0.04, csMin: 2,
-    aide: 'En série, les tensions s’additionnent.',
+    aide: 'En série, les tensions s’additionnent. U = U₁ + U₂ + U₃.',
     pieges: [[U, 'En série les tensions s’additionnent : il faut multiplier par le nombre de piles.']],
     expl: <>U = {n} × {fr(U.toFixed(2))} = <b>{pvFmt(n * U)}{NB}V</b>.</> };
   const q2 = { id: 'ps1', type: 'num', q: <>Quelle est la <b>quantité d’électricité débitée par chaque pile</b> (en C) ?</>, unite: 'C', vrai: Q, tolRel: 0.03, csMin: 2,

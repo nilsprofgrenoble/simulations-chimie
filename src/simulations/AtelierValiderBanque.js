@@ -5217,7 +5217,7 @@ export const PLAUSIBLES = [
   // ── Acides et bases / Synthèse organique ──
   P({ id: 'ab-ph-formule-base', domaine: 'Acides et bases', niveau: 2, titre: 'pH trouvé basique pour un acide', plausible: false,
     ...presenter({ contexte: 'Un élève calcule le pH d’une solution d’acide éthanoïque (acide faible, pKa = 4,8) de concentration C = 1,0×10⁻² mol·L⁻¹ à 25 °C.', liste: [['pKa du couple', '4,8'], ['Concentration apportée', 'C = 1,0×10⁻² mol·L⁻¹']], suite: 'Il écrit pH = ½ (14 + pKa + log C) et trouve pH = 8,4.' }),
-    reperes: [['pH d’une solution d’acide fort à 1,0×10⁻² mol·L⁻¹', '2,0'], ['pH de l’eau pure à 25 °C', '7,0']],
+    reperes: [['Relations fournies', 'acide faible : pH = ½ (pKa − log C) ; base faible : pH = ½ (14 + pKa + log C)'], ['pH d’une solution d’acide fort à 1,0×10⁻² mol·L⁻¹', '2,0'], ['pH de l’eau pure à 25 °C', '7,0']],
     estimation: { q: 'Pour une solution d’acide éthanoïque à 1,0×10⁻² mol·L⁻¹, dans quel intervalle attend-on le pH ?', aide: 'Un acide cède des protons à l’eau : la solution devient acide, plus ou moins selon la force de l’acide.', conclusion: 'Un acide, même faible, donne un pH inférieur à 7 : la valeur de 8,4 n’est pas plausible.', options: [
       V('entre 2 et 7, plutôt vers 3 à 4 : acide, mais moins qu’un acide fort', 'Un acide faible réagit partiellement avec l’eau : [H₃O⁺] est inférieure à C, donc le pH est supérieur à 2,0 mais reste inférieur à 7.'),
       F('au-dessus de 7 : un acide faible rend la solution basique', 'Un acide, même faible, libère des ions H₃O⁺ : la solution reste acide.'),
@@ -5233,7 +5233,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ab-ph-equivalence-ok', domaine: 'Acides et bases', niveau: 2, titre: 'pH à l’équivalence d’un titrage acide faible - base forte', plausible: true,
     ...presenter({ contexte: 'Un élève calcule le pH à l’équivalence du titrage de 20,0 mL d’une solution d’acide éthanoïque de concentration 0,100 mol·L⁻¹ par une solution de soude de concentration 0,100 mol·L⁻¹.', liste: [['pKa du couple', '4,8'], ['Volume équivalent', 'Vₑq = 20,0 mL']], suite: 'Il trouve pH = 8,75.' }),
-    reperes: [['pH de l’eau pure à 25 °C', '7,0'], ['pH d’une solution de soude à 0,10 mol·L⁻¹', '13,0']],
+    reperes: [['Relations fournies', 'acide faible : pH = ½ (pKa − log C) ; base faible : pH = ½ (14 + pKa + log C)'], ['pH de l’eau pure à 25 °C', '7,0'], ['pH d’une solution de soude à 0,10 mol·L⁻¹', '13,0']],
     estimation: { q: 'À l’équivalence, il ne reste que la base faible A⁻ (ion éthanoate) : dans quel intervalle attend-on le pH ?', aide: 'Une base faible rend l’eau basique, mais bien moins qu’une base forte comme la soude.', options: [
       V('entre 7 et 10 : légèrement basique', 'A⁻ est une base faible : elle réagit peu avec l’eau, le pH est supérieur à 7 mais loin de 13.'),
       F('égal à 7 : à l’équivalence la solution est neutre', 'Le pH vaut 7 seulement à l’équivalence d’un acide fort par une base forte ; ici une base faible est présente.'),
@@ -5249,7 +5249,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'ab-acf-ph-trop-bas', domaine: 'Acides et bases', niveau: 2, titre: 'pH d’un acide faible avec la bonne relation', plausible: true,
     ...presenter({ contexte: 'Un élève calcule le pH d’une solution d’acide éthanoïque (acide faible, pKa = 4,8) de concentration C = 1,0×10⁻² mol·L⁻¹ à 25 °C.', liste: [['pKa du couple', '4,8'], ['Concentration apportée', 'C = 1,0×10⁻² mol·L⁻¹']], suite: 'Il écrit pH = ½ (pKa − log C) et trouve pH = 3,4.' }),
-    reperes: [['pH d’une solution d’acide fort à 1,0×10⁻² mol·L⁻¹', '2,0'], ['pH de l’eau pure à 25 °C', '7,0']],
+    reperes: [['Relations fournies', 'acide faible : pH = ½ (pKa − log C) ; base faible : pH = ½ (14 + pKa + log C)'], ['pH d’une solution d’acide fort à 1,0×10⁻² mol·L⁻¹', '2,0'], ['pH de l’eau pure à 25 °C', '7,0']],
     estimation: { q: 'Pour cet acide faible, comment attend-on le pH par rapport à celui d’un acide fort de même concentration (2,0) ?', aide: 'Un acide faible réagit seulement en partie avec l’eau : il libère moins d’ions H₃O⁺ qu’un acide fort.', options: [
       V('plus élevé que 2,0 mais bien inférieur à 7, par exemple entre 3 et 4', 'Moins d’ions H₃O⁺ que C : le pH est supérieur à 2,0 ; l’acide reste un acide : le pH est inférieur à 7.'),
       F('plus bas que 2,0 : un acide faible est plus acide qu’un acide fort', 'Un acide faible libère moins d’ions H₃O⁺ qu’un acide fort de même concentration : son pH est plus élevé.'),
