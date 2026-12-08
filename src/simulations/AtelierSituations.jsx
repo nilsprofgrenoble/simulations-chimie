@@ -29,7 +29,7 @@ export function SituationCarte({ def }) {
   const [graine, setGraine] = useState(0);
   const ex = useMemo(() => {
     const c = def.construire();
-    return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' ? null : mel(e.o.map((_, i) => i)))) };
+    return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
   }, [def, graine]);              // eslint-disable-line react-hooks/exhaustive-deps
   const [rep, setRep] = useState({});       // QCM : indice de l'option choisie ; saisie : { champ: texte }
   const [chk, setChk] = useState({});       // étapes corrigées
@@ -41,7 +41,9 @@ export function SituationCarte({ def }) {
   const tous = Object.assign({}, ...Object.values(rep).filter(v => v && typeof v === 'object'));   // toutes les saisies (une étape peut s'appuyer sur la précédente)
   const ok = (e, i) => (e.type === 'saisie'
     ? e.champs.every(c => champOk(c, tous))
-    : rep[e.id] != null && e.o[rep[e.id]][1]);
+    : e.type === 'legende'
+      ? e.points.every(p => (rep[e.id] || {})[p.n] === p.bonne)
+      : rep[e.id] != null && e.o[rep[e.id]][1]);
   const reussi = ex.etapes.every((e, i) => chk[e.id] && ok(e, i));
   const suivi = useSuivi(`34:${def.id}`, reussi);
   const corriger = (e, i, vue = false) => { if (vue) suivi.vue(); else suivi.etape(ok(e, i)); setChk(c => ({ ...c, [e.id]: true })); };
@@ -71,7 +73,27 @@ export function SituationCarte({ def }) {
             <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Étape {i + 1} · {T(e.titre)}</div>
             <div style={{ fontSize: 14.5, marginBottom: 6 }}>{T(e.q)}</div>
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
-            {e.type === 'saisie' ? (
+            {e.type === 'legende' ? (
+              <div data-legende style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <Visuel schema={{ type: 'boucleLegende', points: e.points.map(p => ({ n: p.n, x: p.x, y: p.y })) }}/>
+                {e.points.map(p => {
+                  const v = (rep[e.id] || {})[p.n], bonP = v === p.bonne;
+                  return (
+                    <div key={p.n} data-point={p.n} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      <span style={{ display: 'inline-flex', width: 24, height: 24, borderRadius: 12, background: ORANGE_GUIDE, color: 'white', fontWeight: 800, alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>{p.n}</span>
+                      <select aria-label={`Repère ${p.n}`} value={v ?? ''} onChange={x => { const val = x.target.value; setRep(r => ({ ...r, [e.id]: { ...(r[e.id] || {}), [p.n]: val } })); setChk(k => ({ ...k, [e.id]: false })); }}
+                        style={{ fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}`, flex: '1 1 140px', minWidth: 0, maxWidth: 260 }}>
+                        <option value="">— choisir —</option>
+                        {ex.perms[i].map(k => <option key={k} value={e.termes[k][0]}>{e.termes[k][1]}</option>)}
+                      </select>
+                      {corrigee && <span style={{ fontWeight: 700, color: bonP ? VERT : ROUGE }}>{bonP ? <Pic n="ok"/> : <Pic n="ko"/>}</span>}
+                      {corrigee && !bonP && voir && <span style={{ fontSize: 13, color: '#075985' }}>→ {e.termes.find(t => t[0] === p.bonne)[1]}</span>}
+                    </div>);
+                })}
+                {corrigee && <Verdict ok={bon}>{bon ? 'Tous les repères sont justes.' : 'Au moins un repère est à revoir : suivez le sens des flèches.'}</Verdict>}
+                {corrigee && (bon || voir) && <Expl>{T(e.expl)}</Expl>}
+              </div>
+            ) : e.type === 'saisie' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {e.champs.map(c => {
                   const bonChamp = champOk(c, tous);
@@ -105,7 +127,7 @@ export function SituationCarte({ def }) {
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
               <button onClick={() => corriger(e, i)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
-              {corrigee && !bon && (e.type === 'saisie' ? Object.values(rep[e.id] || {}).some(v => v !== '' && v != null) : rep[e.id] != null) && <button onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
+              {corrigee && !bon && (e.type === 'saisie' || e.type === 'legende' ? Object.values(rep[e.id] || {}).some(v => v !== '' && v != null) : rep[e.id] != null) && <button onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
                 style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
               {!indice[e.id] && <button onClick={() => setIndice(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Indice</button>}
               {corrigee && (bon || voir) && i === etp && i < ex.etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
