@@ -12,7 +12,7 @@ import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, enValeurs, decouperColle, formaterNombre, notationScientifique,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
 } from "./tableurCalculs";
-import { trierPlage } from "./tableurOutils";
+import { trierPlage, colonneCalculee, GRANDEURS_CALCULEES } from "./tableurOutils";
 import { insererSupprimer } from "./tableurInsertion";
 import { imprimerPage, enteteImpression, MSG_FENETRE_BLOQUEE, echapper } from "../impression";
 import { lireFichier, EXTENSIONS } from "./tableurImport";
@@ -207,6 +207,23 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   // ── tri, assistant de fonctions ──
   const zoneUtilisee = () => { let c2 = 0, l2 = 0; for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (m) { c2 = Math.max(c2, indiceColonne(m[1])); l2 = Math.max(l2, Number(m[2]) - 1); } } return { c1: 0, l1: 0, c2, l2 }; };
   const zoneTri = () => (plage.l2 > plage.l1 ? plage : zoneUtilisee());
+  // ── Grandeur calculée (reprise du grapheur) : dérivée, intégrale, lissage… dans une nouvelle colonne de formules ──
+  const [gc, setGc] = useState({ op: 'derivee', y: 1, x: 0, n: 5 });
+  const colonnesRemplies = () => { const cs = new Set(); for (const a of Object.keys(cells)) { const m = /^([A-Z]+)\d+$/.exec(a); if (m) cs.add(indiceColonne(m[1])); } return [...cs].sort((p, q) => p - q); };
+  const titreDe = c => { const r = res[adresse(c, 0)]; return r && !r.e && typeof r.v === 'string' && r.v.trim() ? r.v.trim() : null; };
+  const nomCourt = c => { const t = titreDe(c); return t ? t.replace(/\s*\(.*\)\s*$/, '') || nomColonne(c) : nomColonne(c); };
+  const ouvrirCalculee = () => { const cs = colonnesRemplies(); setGc(g => ({ ...g, y: cs.includes(sel.c) ? sel.c : cs[1] ?? cs[0] ?? 0, x: cs[0] ?? 0 })); setPanneau('calculee'); };
+  const creerCalculee = () => {
+    const titre = titreDe(gc.y) !== null || titreDe(gc.x) !== null, l1 = titre ? 1 : 0;
+    let l2 = -1; for (let l = l1; l < LIGNES_MAX; l++) { const r = res[adresse(gc.y, l)]; if (r && typeof r.v === 'number' && !r.e) l2 = l; }
+    if (l2 < l1 + 1) { setMsg('La colonne choisie pour y ne contient pas au moins deux nombres.'); return; }
+    const cs = colonnesRemplies(), dest = (cs.length ? Math.max(...cs) : -1) + 1;
+    if (dest >= COLONNES_MAX) { setMsg('Plus de colonne libre à droite : supprimez une colonne d’abord.'); return; }
+    const f = colonneCalculee({ op: gc.op, y: gc.y, x: gc.x, l1, l2, dest, n: gc.n, nomY: nomCourt(gc.y), nomX: nomCourt(gc.x), ligneTitre: titre });
+    discret(() => maj(e => { for (const [a, t] of Object.entries(f)) e.c[a] = t; etendre(e, dest, l2); return e; }));
+    setAncre({ c: dest, l: 0 }); setSel({ c: dest, l: l2 }); setPanneau(null);
+    setMsg(`Colonne ${nomColonne(dest)} créée : formules recopiées de la ligne ${l1 + 1} à la ligne ${l2 + 1} (cliquez sur une cellule pour lire sa formule).`);
+  };
   const ouvrirTri = () => {
     if (panneau === 'tri') { setPanneau(null); return; }
     const z = zoneTri(), texteSeul = c => { const t = cells[adresse(c, z.l1)]; return t !== undefined && t !== '' && Number.isNaN(Number(String(t).replace(',', '.'))) && String(t)[0] !== '='; };
@@ -595,6 +612,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const cols = Array.from({ length: z.c2 - z.c1 + 1 }, (_, i) => colonneDe(z, z.c1 + i));
     majG(gEdite.id, g => {
       let px = g.px, se = [...(g.s || [])], reste = cols;
+      if (choixG === 'u') { if (se[0]) se[0] = { ...se[0], pu: cols[0] }; return { px, s: se }; }   // colonne des incertitudes de la 1re série
       if (choixG === 'x') { px = cols[0]; reste = cols.slice(1); }
       else if (typeof choixG === 'number' && se[choixG]) { se[choixG] = { ...se[choixG], p: cols[0] }; reste = cols.slice(1); }
       se = [...se, ...reste.map(p => ({ p, axe: 'g', ms: [] }))].slice(0, SERIES_MAX);
@@ -767,6 +785,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         </Menu>
         <Menu nom="Insertion" icone="➕" aide="Lignes, colonnes, fonctions">
           <Item ic="📊" t="Graphique (à partir de la sélection)" onClick={insererGraphique}/>
+          <Item ic="∂" t="Grandeur calculée (dérivée, intégrale, lissage…)" onClick={ouvrirCalculee}/>
           <Item ic="ƒx" t="Fonctions (liste expliquée)" onClick={() => setPanneau(p => (p === 'fonctions' ? null : 'fonctions'))}/>
           <Item ic="↧" t="Ajouter 20 lignes" off={nl >= LIGNES_MAX} onClick={ajouterLignes}/>
           <Item ic="↦" t="Ajouter une colonne" off={nc >= COLONNES_MAX} onClick={ajouterColonne}/>
@@ -858,6 +877,17 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
             <button type="button" role="listitem" key={n} className="tb-fonction" onClick={() => insererFonction(n)} title={`Insérer ${n}`}><b>{syn}</b><span className="gr-note">{cat} — {ex}</span></button>)}
         </div>
       </div>}
+      {panneau === 'calculee' && (() => { const cs = colonnesRemplies(), opt = cs.map(c => <option key={c} value={c}>{nomColonne(c)}{titreDe(c) ? ` : ${titreDe(c)}` : ''}</option>); const avecX = ['derivee', 'integrale'].includes(gc.op);
+        return <div className="gr-panneau-partage" data-panneau-calculee="1">
+          <p className="gr-note"><b>Grandeur calculée</b> : le tableur crée une nouvelle colonne de <b>formules</b> (comme le grapheur), que vous pouvez lire et modifier cellule par cellule.</p>
+          <label className="tb-ge-champ">Calcul<select className="gr-select" value={gc.op} onChange={ev => setGc(g => ({ ...g, op: ev.target.value }))} aria-label="Calcul">{GRANDEURS_CALCULEES.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+          <label className="tb-ge-champ">Grandeur y<select className="gr-select" value={gc.y} onChange={ev => setGc(g => ({ ...g, y: Number(ev.target.value) }))} aria-label="Colonne de y">{opt}</select></label>
+          {avecX && <label className="tb-ge-champ">Grandeur x (rangée par valeurs croissantes)<select className="gr-select" value={gc.x} onChange={ev => setGc(g => ({ ...g, x: Number(ev.target.value) }))} aria-label="Colonne de x">{opt}</select></label>}
+          {gc.op === 'glissante' && <label className="tb-ge-champ">Nombre de points de la moyenne<select className="gr-select" value={gc.n} onChange={ev => setGc(g => ({ ...g, n: Number(ev.target.value) }))} aria-label="Nombre de points">{[3, 5, 7, 9].map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+          <p className="gr-note">{gc.op === 'derivee' ? 'Différences centrées : (y suivant − y précédent) / (x suivant − x précédent) ; différence avant et arrière aux deux extrémités.' : gc.op === 'integrale' ? 'Méthode des trapèzes, intégrale nulle au premier point.' : gc.op === 'glissante' ? 'Moyenne des points voisins, centrée ; fenêtre plus courte aux deux extrémités.' : 'Une formule par ligne, sur la colonne y.'}</p>
+          <div className="gr-ligne-btn"><button type="button" onClick={creerCalculee} disabled={!cs.length} style={stylePetitBouton(true, '#7c3aed')}>Créer la colonne</button>
+            <button type="button" onClick={() => setPanneau(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button></div>
+        </div>; })()}
       {panneau === 'tri' && (() => { const z = zoneTri(); return <div className="gr-panneau-partage" data-panneau-tri="1">
         <p className="gr-note">Zone triée : <b>{adresse(z.c1, z.l1)}:{adresse(z.c2, z.l2)}</b>{plage.l2 > plage.l1 ? ' (votre sélection)' : ' (toute la zone remplie : sélectionnez plusieurs lignes pour en trier seulement une partie)'}. Les lignes se déplacent entières.</p>
         <div className="gr-ligne-btn">
