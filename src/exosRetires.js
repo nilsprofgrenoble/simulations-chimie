@@ -25,6 +25,10 @@ export const RETIRES = new Set([
   '34:synthese-optimiser-xeq',
   // Trivial (m ∝ t) ; « charge moyenne » d'un hybride de résonance : au-delà de « identifier des formes mésomères »
   '37:prevoir:edp-ana-duree', '37:prevoir:meso-ana-carbonate', '36:meso-hybride',
+  // Doublons : même tampon + 1 mmol d'acide (ANA310 conservé) ; dilution d'une base forte (SAPP299-300 couvrent la dilution)
+  '77:plausible:ab-tamp-ajout-acide', '37:prevoir:ab-ana-soude-dilution',
+  // Doublons de proportionnalité ou de domaine de validité ; K' = √K sans enjeu expérimental
+  '37:prevoir:sev-ana-coef', '77:plausible:cet-val-facteur', '77:plausible:cet-val-gamme', '37:prevoir:tcr-ana-prise', '37:prevoir:tix-ana-titrant',
   '36:predo-beer', '36:tpt-potentiel-calcul', '36:sev-qr-calcul', '36:kcd-ka-calcul', '37:prevoir:sev-ana-dilution',
   // Pertes de charge : formule de Darcy (λ·L/d·½ρv²) hors programme, extrapolation ∝ Q³
   '77:plausible:flu-pertes-conduite', '77:plausible:flu-pertes-conduite-ok', '37:prevoir:pertes',

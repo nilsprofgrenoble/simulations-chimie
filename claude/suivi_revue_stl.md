@@ -39,6 +39,7 @@ Un chapitre n'est « revu » qu'au statut 4.
 - Lot 9 : SAPP528-531 (laser), SAPP522-523 (dimensionner un panneau), SAPP624-625 (force sur un ion) masqués : calculs enchaînés ayant un jumeau Réaliser.
 - Lot 10 : SAPP549 masqué (Q/Δt trivial), SAPP128 retiré (rendement par équation du second degré).
 - Lot 11 : ANA1535 (m ∝ t trivial), ANA1423 et REA239 (charge moyenne d'un hybride) retirés ; SAPP713-714 et SAPP715-716 masqués.
+- Lot 12 : doublons retirés : VAL273, ANA915, VAL747, VAL748, ANA1326, ANA1347 ; ANA1295 (K′ = √K) retiré.
 - Ajouts : ANA1665 (hypothèses de la relation de Nernst) ; SAPP947 (schéma d'échangeur à contre-courant) ; SAPP948 (schéma de montage de distillation) ; VAL964-965 (confronter le modèle masse-ressort et la mesure) ; SAPP949 (schéma d'électrolyseur).
 - Les REA « calcul » BTS (rhéologie, couleur, fluorescence X, ICP…) relèvent du BTS, hors périmètre TSTL.
 
