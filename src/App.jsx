@@ -5,6 +5,7 @@ import { resteDuNiveau } from "./couverture";
 import { BandeauContexte } from "./commun";
 import { CONTEXTES } from "./contextes";
 import { Pic, Emo, PictosSprite } from "./Pictos";
+import { LogoPaillasse } from "./Logo";
 import { ToastRecompense } from "./ToastRecompense";
 import { BandeauDirect } from "./simulations/BandeauDirect";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
@@ -1006,7 +1007,9 @@ export default function App() {
   const compteConnecte = !!sessionSb?.profil;   // élève ou enseignant connecté : accès aux outils ouverts aux comptes (brouillons.js)
   const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) ? 0 : activeIdBrut;
   // Outil de travail sur ses mesures ouvert sans compte : au lieu d'un retour muet à l'accueil, une page qui explique et propose de se connecter
+  const [ongletDocument] = useState(() => { try { if (new URLSearchParams(window.location.search).get('nouveau')) window.sessionStorage.setItem('onglet-document-v1', '1'); return window.sessionStorage.getItem('onglet-document-v1') === '1'; } catch { return false; } });   // propre à cet onglet (sessionStorage) : reste vrai après un rechargement
   const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
+  const modeDocument = ongletDocument && [124, 324, 325].includes(activeId);
   const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte || compteConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
   useEffect(() => { restaurer(); }, []);
   // Bouton « précédent » / « suivant » du navigateur : on réaffiche la page de l'adresse retrouvée (l'atelier est rouvert pour relire ?ex=…)
@@ -1153,6 +1156,41 @@ export default function App() {
       </main>
     </div>);
 
+  // Tableur, Texte, Grapheur : on donne un TP (le document ouvert est proposé), pas une « simulation »
+  function donnerDevoir() {
+    if (activeId === 124 || activeId === 324 || activeId === 325) {
+      try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); window.sessionStorage.setItem('tp-nouveau-v1', JSON.stringify(d || {})); } catch { /* sans mémorisation : TP vide */ }
+      naviguer(40); return;
+    }
+    try { window.sessionStorage.setItem('devoir-preset', JSON.stringify({ titre: active.label, cles: [`sim:${activeId}`], eleves: [] })); } catch { /* sans mémorisation, le formulaire s'ouvre vide */ }
+    naviguer(40);
+  }
+
+  // Onglet « document » (ouvert par « Nouveau » dans Mes documents, comme un document Google) : ni en-tête du site, ni grand titre,
+  // ni pied de page ; une barre fine (logo → Mes documents, nom de l'outil, Donner en TP, Partager) et tout l'écran pour l'outil.
+  if (modeDocument) return (
+    <div style={{ ...styles.root, '--entete-h': '46px' }} data-mode-document>
+      <PictosSprite/>
+      <div className="barre-document">
+        <button type="button" className="barre-document-retour" onClick={() => naviguer(326)} title="Mes documents" aria-label="Retour à Mes documents">
+          <LogoPaillasse taille={28} avecTexte={false}/><span className="barre-document-txt">Mes documents</span></button>
+        <span className="barre-document-outil"><Pic n={activeId === 325 ? 'file' : activeId === 124 ? 'chartup' : 'table'}/> {active.label}</span>
+        {estProf(sessionSb) && <button type="button" data-donner-devoir className="barre-document-btn barre-document-tp" onClick={donnerDevoir}><Pic n="pin"/><span className="barre-document-txt">Donner en TP</span></button>}
+        <button type="button" onClick={partager} className="barre-document-btn" aria-label="Partager le lien de cette page" title="Partager le lien de cette page">
+          {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/><span className="barre-document-txt">Partager</span></>}</button>
+      </div>
+      <main className="colonne-page" style={styles.main}>
+        <div className="sim-contenant sim-contenant-document" style={{ ...styles.simContainer, padding: '8px clamp(6px, 1.5vw, 16px) 16px' }}>
+          <div style={{ textAlign: 'left' }} id="zone-simulation"><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
+        </div>
+        <ToastRecompense naviguer={naviguer} />
+        <BandeauDirect naviguer={naviguer} />
+        <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
+        <ZoomSchema cle={activeId} />
+        <Calculatrice activeId={activeId} />
+      </main>
+    </div>);
+
   return (
     <div style={{ ...styles.root, '--entete-h': '60px' }}>
       <PictosSprite/>
@@ -1179,15 +1217,7 @@ export default function App() {
               </span>
             </h1>
             {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 82) && (
-              <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={() => {
-                // Tableur, Texte, Grapheur : on donne un TP (le document ouvert est proposé), pas une « simulation »
-                if (activeId === 124 || activeId === 324 || activeId === 325) {
-                  try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); window.sessionStorage.setItem('tp-nouveau-v1', JSON.stringify(d || {})); } catch { /* sans mémorisation : TP vide */ }
-                  naviguer(40); return;
-                }
-                try { window.sessionStorage.setItem('devoir-preset', JSON.stringify({ titre: active.label, cles: [`sim:${activeId}`], eleves: [] })); } catch { /* sans mémorisation, le formulaire s'ouvre vide */ }
-                naviguer(40);
-              }} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
+              <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 124 || activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
             <button onClick={partager} className="barre-titre-partage" aria-label="Partager le lien de cette page" style={{

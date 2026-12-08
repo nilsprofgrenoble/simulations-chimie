@@ -230,3 +230,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
   [data-defile-g][data-defile-d] { -webkit-mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to right, transparent, #000 30px, #000 calc(100% - 30px), transparent); }
   #zone-simulation table[data-defile-d], #zone-simulation table[data-defile-g] { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
 }
+
+/* Onglet « document » (Tableur, Texte, Grapheur ouverts dans un nouvel onglet depuis Mes documents) : barre fine à la place de l'en-tête du site */
+.barre-document { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 6px clamp(8px, 2vw, 18px); background: #fff; border-bottom: 1px solid #dbe4ef; font-family: 'Nunito', sans-serif; }
+.barre-document-retour { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 0; border-radius: 10px; background: transparent; color: #0b4f94; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.barre-document-retour:hover, .barre-document-btn:hover { background: #eef3f9; }
+.barre-document-outil { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-family: 'Outfit', sans-serif; font-weight: 800; color: #0c1a2e; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre-document-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid #d5dfeb; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.barre-document-tp { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+.barre-document-tp:hover { background: #0a4580; }
+@media (max-width: 560px) { .barre-document-txt { display: none; } .barre-document-btn { padding: 6px 9px; } }
