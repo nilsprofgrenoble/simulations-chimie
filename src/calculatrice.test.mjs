@@ -1,4 +1,4 @@
-import { calculer, formater } from './calculatrice.js';
+import { calculer, formater, calculerExact, fractionAffichable, decimalExact } from './calculatrice.js';
 import assert from 'node:assert/strict';
 const ok = (e, v, o) => { const r = calculer(e, o); assert.ok(Math.abs(r - v) <= 1e-9 * Math.max(1, Math.abs(v)), `${e} = ${r}, attendu ${v}`); };
 const ko = (e, re) => assert.throws(() => calculer(e), re, e);
@@ -18,4 +18,12 @@ assert.equal(f(2.5, 3), '2,50'); assert.equal(f(100, 2), '100'); assert.equal(f(
 assert.equal(formater(6.02e23).brut, '6,02×10^(23)'); assert.equal(formater(1.6e-19, 3).brut, '1,60×10^(-19)');
 // le « brut » doit pouvoir être recalculé
 ok(formater(1.6e-19).brut, 1.6e-19); ok(formater(-0.00123).brut, -0.00123);
+// résultats exacts en fractions, comme la NumWorks (exemples de Nils)
+const ex = e => { const r = calculerExact(e); return r && `${r.n}/${r.d}`; };
+assert.equal(ex('((123)/(4+5))'), '41/3'); assert.equal(ex('((123)/(4))+5'), '143/4'); assert.equal(ex('((2)/(2×10^(2)))'), '1/100');
+assert.equal(ex('0,1+0,2'), '3/10'); assert.equal(ex('1,5×10^(-3)'), '3/2000'); assert.equal(ex('2^-3'), '1/8'); assert.equal(ex('3(1/2)'), '3/2'); assert.equal(ex('-1/4'), '-1/4');
+assert.equal(ex('sin(30)'), null); assert.equal(ex('2π'), null); assert.equal(ex('Ans+1'), null); assert.equal(ex('5!'), null); assert.equal(ex('1/0'), null); assert.equal(ex('2+'), null); assert.equal(ex('10^999'), null);
+assert.equal(fractionAffichable(calculerExact('6,02×10^23/12')), false); assert.equal(fractionAffichable(calculerExact('123/9')), true); assert.equal(fractionAffichable(calculerExact('2×3')), false);
+{ const aff = (e, cs) => { const x = calculerExact(e), r = formater(calculer(e), cs); return decimalExact(x, r); };
+  assert.equal(aff('123/4+5'), true); assert.equal(aff('123/(4+5)'), false); assert.equal(aff('1/100'), true); assert.equal(aff('-1/4'), true); assert.equal(aff('1/8', 2), false); assert.equal(aff('1/3'), false); assert.equal(aff('3/2000'), true); }
 console.log('calculatrice : tous les tests passent');

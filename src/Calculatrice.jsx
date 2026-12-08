@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { calculer, formater, CONSTANTES } from "./calculatrice";
+import { calculer, formater, calculerExact, fractionAffichable, decimalExact, CONSTANTES } from "./calculatrice";
 import { vide, inserer, insererTexte, fraction, puissance, racine, supprimer, deplacer, serialiser, depuisTexte, dixPuissance, operateur, estOperateur, finOperande } from "./editeurMaths";
 import { KIT } from "./commun";
 import { Pic } from "./Pictos";
@@ -53,6 +53,8 @@ function Rendu({ t, c }) {
 
 // Résultat avec un vrai exposant : 6,02×10²³ (mant, exp viennent de formater)
 const Res = ({ r }) => (r.exp === null ? <>{r.mant}</> : <>{r.mant}<span style={{ margin: '0 .15em' }}>×</span>10<sup style={{ fontSize: '.7em', lineHeight: 0 }}>{r.exp}</sup></>);
+// Fraction de résultat, barre sur toute la largeur
+const FracRes = ({ n, d }) => <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', verticalAlign: 'middle', textAlign: 'center', lineHeight: 1.15 }}><span style={{ borderBottom: '2px solid currentColor', padding: '0 4px 1px' }}>{n}</span><span style={{ padding: '1px 4px 0' }}>{d}</span></span>;
 // Texte de constante « 6,626×10^(−34) » avec un vrai exposant
 const Const = ({ txt }) => { const m = /^(.*)×10\^\(?([−-]?\d+)\)?$/.exec(txt); return m ? <>{m[1]}<span style={{ margin: '0 .15em' }}>×</span>10<sup style={{ fontSize: '.7em', lineHeight: 0 }}>{m[2]}</sup></> : txt; };
 
@@ -96,8 +98,9 @@ export function Calculatrice({ activeId }) {
     try {
       const v = calculer(texte, { angle, ans: ans.current });
       const r = formater(v, cs);
+      const ex = calculerExact(texte), frac = fractionAffichable(ex) ? { n: String(ex.n).replace('-', '−'), d: String(ex.d) } : null;   // comme la NumWorks : 123÷(4+5) = 41/3 ≈ 13,67
       ans.current = v;
-      setHist(h => [...h.slice(-5), { t: ed.t, ...r }]); setMsg(''); setEd(vide());
+      setHist(h => [...h.slice(-5), { t: ed.t, ...r, frac, exact: frac ? decimalExact(ex, r) : true }]); setMsg(''); setEd(vide());
     } catch (e) { setMsg(e.message || 'Calcul impossible.'); }
   };
   const agir = action => {
@@ -160,10 +163,17 @@ export function Calculatrice({ activeId }) {
             {hist.length === 0 && !msg && <div style={{ color: KIT.txt2, textAlign: 'left', fontSize: 13 }}>Puissance de 10 : le nombre, puis ×10ⁿ, puis l’exposant (+ − × en sortent seuls). ÷ ou a/b : fraction (→ pour en sortir). xʸ ou ^ : exposant.</div>}
             {hist.map((h, i) => {
               const dernier = i === hist.length - 1;
-              const lien = <button type="button" onClick={() => maj(s => insererTexte(s, depuisTexte(h.brut)))} aria-label={`Réutiliser le résultat ${h.texte}`} style={{ border: 0, background: 'none', padding: 0, font: `800 ${dernier ? 22 : 15}px inherit`, fontFamily: 'inherit', color: dernier ? '#0c1a2e' : '#0b4f94', cursor: 'pointer' }}><Res r={h} /></button>;
-              return dernier
-                ? <div key={i} style={{ margin: '2px 0' }}><div style={{ color: KIT.txt2, fontSize: 14 }}><Rendu t={h.t} c={-1} /></div><div>= {lien}</div></div>
-                : <div key={i} style={{ color: KIT.txt2, margin: '2px 0', fontSize: 14 }}><Rendu t={h.t} c={-1} /> = {lien}</div>;
+              const taille = dernier ? 20 : 15;
+              // à gauche le calcul, à droite le résultat : fraction exacte (si elle existe) puis valeur décimale, « = » si exacte, « ≈ » sinon
+              const resultat = <button type="button" onClick={() => maj(s => insererTexte(s, depuisTexte(h.brut)))} aria-label={`Réutiliser le résultat ${h.frac ? `${h.frac.n} sur ${h.frac.d}, soit ` : ''}${h.texte}`}
+                style={{ border: 0, background: 'none', padding: 0, fontFamily: 'inherit', fontSize: taille, fontWeight: 800, color: dernier ? '#0c1a2e' : '#0b4f94', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, textAlign: 'right' }}>
+                {h.frac && <FracRes n={h.frac.n} d={h.frac.d} />}
+                <span style={h.frac ? { color: KIT.txt2, fontWeight: 700, fontSize: taille - 3 } : undefined}>{h.frac ? (h.exact ? '= ' : '≈ ') : '= '}<Res r={h} /></span>
+              </button>;
+              return <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '5px 0', borderTop: i ? '1px solid #e2e8f0' : 'none' }}>
+                <div style={{ color: KIT.txt2, fontSize: dernier ? 16 : 14, textAlign: 'left', minWidth: 0 }}><Rendu t={h.t} c={-1} /></div>
+                {resultat}
+              </div>;
             })}
             {msg && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, textAlign: 'left', fontSize: 13.5 }}>{msg}</div>}
           </div>
