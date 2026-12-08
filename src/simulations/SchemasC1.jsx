@@ -7,6 +7,7 @@ import { Add3DExo, Br3DExo, Sn3DExo, Cat3DExo } from "./Exo3D.jsx";
 import { DESSINS_MECA } from "./SchemasMeca.jsx";
 import * as TGPB from "./SchemasTGPhysiqueB.jsx";
 import { DESSINS_TSTLB } from "./tstlBSchemas.jsx";
+import BoucleRegulation from "./regulationBoucle";
 
 // ====================================================
 //  SCHÉMAS ET MISE EN PAGE DES ÉNONCÉS (chapitre « Transmission de signaux numériques »)
@@ -425,7 +426,19 @@ function ConduiteManometres({ vanne = false }) {
 // ── Répartition ──
 import { DESSINS_LOT6 } from './SchemasLot6';
 import { DESSINS_LOT10 } from './SchemasLot10';
-const DESSINS = { cram3d: Cram3DExo, add3d: Add3DExo, br3d: Br3DExo, sn3d: Sn3DExo, cat3d: Cat3DExo, ...DESSINS_SECONDE, ...DESSINS_DONNEES, ...DESSINS_MECA, ...DESSINS_TSTLB, ...DESSINS_LOT6, ...DESSINS_LOT10, lunetteTG: TGPB.LunetteTG, rcSerie: TGPB.RcSerie, gazTG: TGPB.GazTG, thermoTG: TGPB.ThermoTG, pp1TG: TGPB.Pp1TG, terreTG: TGPB.TerreTG, photoTG: TGPB.PhotoTG, condoTG: TGPB.CondoTG, pont: SchemaPont, chaine: ChaineMesure, courbe: Courbe, retard: Retard, arduino: Arduino, essai: Essai, cuve: Cuve, tubeu: TubeU, venturi: Venturi, pompe: PompePuits, conduite: ConduiteManometres };
+// ── Boucle de régulation à légender : noms effacés, repères numérotés (étape « légender un schéma ») ──
+const NOMS_VIDES = { consigne: '', ecart: '', commande: '', commande2: '', reglante: '', reglante2: '', reglee: '', reglee2: '', mesure: '', mesure2: '', perturbation: '', perturbation2: '', regulateur: '', regulateur2: '', actionneur: '', actionneur2: '', procede: '', procede2: '', capteur: '', capteur2: '' };
+function BoucleLegende({ points = [] }) {
+  return (
+    <div style={{ ...boite, position: 'relative', maxWidth: 380, margin: '0 auto' }} data-schema="boucleLegende">
+      <BoucleRegulation noms={NOMS_VIDES} aria="Boucle de régulation dont les éléments sont repérés par des numéros"/>
+      <svg viewBox="0 0 380 424" aria-hidden="true" style={{ position: 'absolute', inset: 6, width: 'calc(100% - 12px)', height: 'calc(100% - 12px)', pointerEvents: 'none' }}>
+        {points.map(p => <g key={p.n}><circle cx={p.x} cy={p.y} r="12" fill={ORANGE} stroke="white" strokeWidth="1.5"/><text x={p.x} y={p.y + 5} textAnchor="middle" fontSize="14" fontWeight="800" fill="white">{p.n}</text></g>)}
+      </svg>
+    </div>);
+}
+
+const DESSINS = { boucleLegende: BoucleLegende, cram3d: Cram3DExo, add3d: Add3DExo, br3d: Br3DExo, sn3d: Sn3DExo, cat3d: Cat3DExo, ...DESSINS_SECONDE, ...DESSINS_DONNEES, ...DESSINS_MECA, ...DESSINS_TSTLB, ...DESSINS_LOT6, ...DESSINS_LOT10, lunetteTG: TGPB.LunetteTG, rcSerie: TGPB.RcSerie, gazTG: TGPB.GazTG, thermoTG: TGPB.ThermoTG, pp1TG: TGPB.Pp1TG, terreTG: TGPB.TerreTG, photoTG: TGPB.PhotoTG, condoTG: TGPB.CondoTG, pont: SchemaPont, chaine: ChaineMesure, courbe: Courbe, retard: Retard, arduino: Arduino, essai: Essai, cuve: Cuve, tubeu: TubeU, venturi: Venturi, pompe: PompePuits, conduite: ConduiteManometres };
 export function Visuel({ schema, revele = false }) {
   if (!schema) return null;
   const liste = Array.isArray(schema) ? schema : [schema];
