@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { KIT, styleBouton, styleBoite } from "../commun";
-import { fonctionComptes, rest, lireCapture, supprimerCapture } from "../serveur";
+import { fonctionComptes, rest, lireCapture, supprimerCapture, auteursSignalements } from "../serveur";
 import { Pic } from "../Pictos";
 
 const champ = { padding: '7px 9px', fontSize: 14, borderRadius: 8, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box' };
@@ -181,8 +181,12 @@ function CaptureSignalement({ chemin }) {
 }
 
 export function SignalementsAdmin({ occupe, proteger, setMsg }) {
-  const [ouvert, setOuvert] = useState(false), [liste, setListe] = useState(null), [tous, setTous] = useState(false);
-  const charger = useCallback(async () => { setListe(await rest('signalements?select=*&order=cree_le.desc&limit=300')); }, []);
+  const [ouvert, setOuvert] = useState(false), [liste, setListe] = useState(null), [tous, setTous] = useState(false), [auteurs, setAuteurs] = useState({});
+  const charger = useCallback(async () => {
+    setListe(await rest('signalements?select=*&order=cree_le.desc&limit=300'));
+    // auteur joint par l'élève ou le professeur connecté (supabase/63) ; sans effet tant que le script n'est pas exécuté
+    try { const a = await auteursSignalements(); setAuteurs(Object.fromEntries((a || []).map(x => [x.id, x.libelle]))); } catch { /* script 63 pas encore exécuté */ }
+  }, []);
   useEffect(() => { if (ouvert && !liste) proteger(charger); }, [ouvert, liste, proteger, charger]);
   const changer = (s, statut) => proteger(async () => {
     // une fois le signalement traité, la capture n'a plus d'utilité : on la supprime (vie privée)
@@ -205,6 +209,7 @@ export function SignalementsAdmin({ occupe, proteger, setMsg }) {
         <div key={s.id} data-signalement={s.id} style={{ fontSize: 13.5, padding: '8px 0', borderTop: `1px solid ${KIT.bord}`, lineHeight: 1.5 }}>
           <div><b>{MOTIFS_LIB[s.motif] || s.motif}</b> <span style={{ color: KIT.txt2 }}>· {new Date(s.cree_le).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>
           <div style={{ color: KIT.txt2 }}>{[s.sim_titre && `${s.sim_titre} (sim ${s.sim_id})`, s.mode, s.etape, s.code_exo].filter(Boolean).join(' · ') || s.page}</div>
+          {auteurs[s.id] && <div data-auteur-signalement style={{ fontWeight: 700, color: '#0b4f94' }}>Envoyé par : {auteurs[s.id]}</div>}
           {s.message && <div style={{ margin: '2px 0', overflowWrap: 'anywhere' }}>« {s.message} »</div>}
           {s.etat && <details style={{ margin: '3px 0' }}><summary style={{ cursor: 'pointer', fontWeight: 700 }}>État de la simulation</summary>
             <pre style={{ margin: '4px 0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'inherit', fontSize: 12.5, background: '#f1f5f9', borderRadius: 10, padding: '6px 10px' }}>{s.etat}</pre></details>}
