@@ -2,7 +2,7 @@ import { KIT } from "../commun";
 import { avecIndices } from "../commun";
 
 // Notations et formules du classeur (onglets Etalonnage et Ajouts) : le niveau (0 à 5) règle ce qui est déjà introduit dans le parcours guidé.
-// Les cellules sont celles du classeur « TP_fluorure_resultats » (ligne 17 à recopier jusqu’à la ligne 24).
+// Les cellules sont celles du classeur « TP_fluorure_resultats » (version simplifiée de déc. 2026 : ligne 16 à recopier jusqu’à la ligne 23).
 const TD = { border: '1px solid #cbd5e1', padding: '4px 7px', verticalAlign: 'top', fontSize: 13.5, lineHeight: 1.45, color: KIT.txt };
 const TH = { ...TD, background: '#e2e8f0', fontWeight: 700, textAlign: 'left' };
 const Code = ({ children }) => <code style={{ fontFamily: 'ui-monospace, monospace', fontSize: 13, background: '#f1f5f9', padding: '1px 4px', borderRadius: 4, whiteSpace: 'nowrap' }}>{children}</code>;
@@ -10,8 +10,8 @@ const Code = ({ children }) => <code style={{ fontFamily: 'ui-monospace, monospa
 const NOTATIONS = [
   [0, 'E', 'potentiel de l’électrode (mV) ; E₀ : potentiel de l’échantillon seul (avant tout ajout)'],
   [0, 'S', 'pente de l’électrode (mV par décade), négative : E = K + S·log[F⁻]'],
-  [1, 'Vech', 'prise d’essai de la solution de dentifrice (mL), cellule B8'],
-  [1, 'Vtampon', 'volume de tampon TISAB ajouté (mL), cellule B9 ; Vtot,i = Vech + Vtampon est le volume initial du bécher (B11)'],
+  [1, 'Vech', 'prise d’essai de la solution de dentifrice (mL), cellule B8 de l’onglet Ajouts'],
+  [1, 'Vtampon', 'volume de tampon TISAB ajouté (mL), cellule B9 ; Vtot,i = Vech + Vtampon (+ Veau, B10) est le volume initial du bécher (B11)'],
   [1, 'Cet', 'concentration en F⁻ de la solution étalon d’ajout (mg/L), cellule B12'],
   [1, 'Vet', 'volume total d’étalon ajouté depuis le début, cumulé (mL), colonne A'],
   [1, 'ΔE', 'ΔE = E − E₀ : variation de potentiel due aux ajouts (mV), colonne C'],
@@ -22,18 +22,19 @@ const NOTATIONS = [
   [5, 'teneur', 'masse de F⁻ par kg de dentifrice (mg/kg = ppm)'],
 ];
 const LIGNES = [
-  [0, 'Etalonnage G20', 'log de la concentration de l’échantillon testé', '=LOG10(F20)'],
-  [0, 'Etalonnage B37', 'pente S de la droite E = f(log[F⁻]) (mV par décade)', '=SLOPE(J20:J29,I20:I29)'],
-  [1, 'Ajouts A17 et B17', 'saisies : Vet (mL) et E mesuré (mV)', '(cellules jaunes)'],
-  [1, 'Ajouts C17', 'ΔE = E − E₀', '=B17-$B$17'],
-  [1, 'Ajouts D17', 'x (µg)', '=$B$12*A17*$B$11/$B$8'],
-  [2, 'Ajouts E17', 'y (mL)', '=($B$11+A17)*POWER(10,C17/$B$13)'],
-  [3, 'Ajouts B28', 'a : pente de y en fonction de x (mL/µg)', '=SLOPE(E17:E24,D17:D24)'],
-  [3, 'Ajouts B29', 'b : ordonnée à l’origine (mL)', '=INTERCEPT(E17:E24,D17:D24)'],
-  [3, 'Ajouts B31', 'contrôle : b / Vtot,i (%), à peu près 100', '=B29/B11*100'],
-  [4, 'Ajouts B34', 'C₀ = 1/a (mg/L)', '=1/B28'],
-  [5, 'Ajouts B35', 'masse de F⁻ dans la fiole (mg)', '=B34*B7/1000'],
-  [5, 'Ajouts B36', 'teneur du dentifrice (mg/kg)', '=B35/B6*1000'],
+  [0, 'Etalonnage G12', 'log de [F⁻] dans la cellule de mesure', '=LOG10(F12)'],
+  [0, 'Etalonnage K12', 'résidu : E mesuré − E calculé par la droite (mV)', '=H12-J12'],
+  [0, 'Etalonnage B24', 'pente S de la droite E = f(log[F⁻]) sur les points retenus (mV par décade)', '=SLOPE(M12:M21,L12:L21)'],
+  [1, 'Ajouts A16 et B16', 'saisies : Vet (mL) et E mesuré (mV)', '(cellules jaunes)'],
+  [1, 'Ajouts C16', 'ΔE = E − E₀', '=B16-$B$16'],
+  [1, 'Ajouts D16', 'x (µg)', '=$B$12*A16*$B$11/$B$8'],
+  [2, 'Ajouts E16', 'y (mL)', '=($B$11+A16)*POWER(10,C16/$B$13)'],
+  [3, 'Ajouts B26', 'a : pente de y en fonction de x (mL/µg)', '=SLOPE(E16:E23,D16:D23)'],
+  [3, 'Ajouts B27', 'b : ordonnée à l’origine (mL)', '=INTERCEPT(E16:E23,D16:D23)'],
+  [3, 'Ajouts B29', 'contrôle : b / Vtot,i (%), à peu près 100', '=B27/B11*100'],
+  [4, 'Ajouts B32 (à vous)', 'C₀ = 1/a (mg/L)', '=1/B26'],
+  [5, 'Ajouts B33 (à vous)', 'masse de F⁻ dans la fiole (mg)', '=B32*B7/1000'],
+  [5, 'Ajouts B34 (à vous)', 'teneur du dentifrice (mg/kg)', '=B33/B6*1000'],
 ];
 
 export default function NotationsFormules({ niveau = 5 }) {
@@ -42,7 +43,7 @@ export default function NotationsFormules({ niveau = 5 }) {
     <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>
       <div style={{ fontWeight: 700, marginBottom: 4 }}>Notations</div>
       <ul style={{ margin: '0 0 10px', paddingLeft: 18 }}>{notations.map(([, s, t]) => <li key={s}><strong>{avecIndices(s)}</strong> : {avecIndices(t)}</li>)}</ul>
-      <div style={{ fontWeight: 700, marginBottom: 4 }}>Formules à saisir dans le classeur (la ligne 17 se recopie jusqu’à la ligne 24)</div>
+      <div style={{ fontWeight: 700, marginBottom: 4 }}>Formules à saisir dans le classeur (la ligne 16 se recopie jusqu’à la ligne 23)</div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 420 }}>
           <thead><tr><th style={TH}>Cellule</th><th style={TH}>Grandeur</th><th style={TH}>Formule</th></tr></thead>
