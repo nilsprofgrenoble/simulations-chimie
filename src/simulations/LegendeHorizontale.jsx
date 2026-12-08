@@ -5,7 +5,7 @@ import { Pic } from "../Pictos";
 // Boucle de régulation à compléter, disposée à l'horizontale comme dans les annales : les titres sont donnés, l'élève dépose les éléments
 // de la situation (étiquettes) dans les cadres « … ». Glisser-déposer (souris ou doigt) ; sinon toucher une étiquette puis toucher un cadre.
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
-const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, H_DIST = 300, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
+const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, H_DIST = 300, H_ELEC = 330, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
 const CADRES_BOUCLE = {
   consigne: [4, 162, 84, 48], regulateur: [98, 136, 104, 50], actionneur: [292, 136, 104, 50],
@@ -14,6 +14,7 @@ const CADRES_BOUCLE = {
 // Chaîne de blocs : cinq cadres alignés ; les noms des signaux entre les blocs sont fournis par l'exercice (signaux)
 const CADRES_ECH = { chE: [6, 62, 112, 46], chS: [582, 62, 112, 46], frE: [582, 166, 112, 46], frS: [6, 166, 112, 46] };
 const CADRES_DIST = { ballon: [30, 252, 150, 40], colonne: [150, 78, 140, 40], thermo: [262, 4, 130, 34], refrigerant: [330, 158, 150, 40], recepteur: [530, 252, 150, 40] };
+const CADRES_ELEC = { anode: [30, 112, 170, 46], cathode: [500, 112, 170, 46], oxy: [14, 276, 334, 44], red: [352, 276, 334, 44] };
 const CADRES_CHAINE = Object.fromEntries([0, 1, 2, 3, 4].map(i => [`bloc${i}`, [8 + i * 134, 118, 100, 64]]));
 const pct = (h, [x, y, w, hh]) => ({ left: `${x / W * 100}%`, top: `${y / h * 100}%`, width: `${w / W * 100}%`, height: `${hh / h * 100}%` });
 const Fl = ({ x1, y1, x2, y2 }) => {
@@ -23,7 +24,7 @@ const Fl = ({ x1, y1, x2, y2 }) => {
 const T = ({ x, y, t, a = 'middle', w = 600 }) => <text x={x} y={y} fontSize="15" fontWeight={w} fill={ENCRE} textAnchor={a}>{t}</text>;
 
 export default function LegendeHorizontale({ zones, termes, valeur, onChange, corrige, voir, nomProcede = 'Procédé', schema = 'boucle', signaux = [] }) {
-  const H = schema === 'distillation' ? H_DIST : schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'distillation' ? CADRES_DIST : schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
+  const H = schema === 'electrolyse' ? H_ELEC : schema === 'distillation' ? H_DIST : schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'electrolyse' ? CADRES_ELEC : schema === 'distillation' ? CADRES_DIST : schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
   const [choisi, setChoisi] = useState(null);
   const [fantome, setFantome] = useState(null);   // { id, x, y } pendant un glisser
   const depart = useRef(null);
@@ -67,7 +68,21 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
     <div data-legende style={{ userSelect: 'none' }}>
       <div style={{ overflowX: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: 'white' }}>
       <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 760, margin: '0 auto' }}>
-        {schema === 'distillation' ? (
+        {schema === 'electrolyse' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Électrolyseur : générateur, deux électrodes plongées dans la solution ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
+            <rect x="290" y="14" width="120" height="44" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/>
+            <T x={350} y={43} t="générateur" w={700}/><T x={276} y={32} t="+" w={800} a="end"/><T x={424} y={32} t="−" w={800} a="start"/>
+            <polyline points="290,36 250,36 250,110" fill="none" stroke={ENCRE} strokeWidth="2.4"/><polyline points="410,36 450,36 450,110" fill="none" stroke={ENCRE} strokeWidth="2.4"/>
+            <Fl x1={250} y1={90} x2={250} y2={60}/><Fl x1={450} y1={60} x2={450} y2={90}/>
+            <T x={232} y={78} t="e⁻" a="end" w={400}/><T x={468} y={78} t="e⁻" a="start" w={400}/>
+            <path d="M 190 120 L 190 250 Q 190 262 202 262 L 498 262 Q 510 262 510 250 L 510 120" fill="#f0f9ff" stroke={ENCRE} strokeWidth="2.4"/>
+            <rect x="244" y="110" width="12" height="130" fill="#475569"/><rect x="444" y="110" width="12" height="130" fill="#475569"/>
+            <circle cx="225" cy="200" r="4" fill="none" stroke={GRIS} strokeWidth="1.6"/><circle cx="232" cy="170" r="3" fill="none" stroke={GRIS} strokeWidth="1.6"/><circle cx="470" cy="190" r="3" fill="none" stroke={GRIS} strokeWidth="1.6"/><circle cx="478" cy="160" r="4" fill="none" stroke={GRIS} strokeWidth="1.6"/>
+            <T x={350} y={226} t="eau acidifiée" w={400}/>
+            <line x1="200" y1="150" x2="244" y2="150" stroke={GRIS} strokeWidth="1.6"/><line x1="500" y1="150" x2="456" y2="150" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="180" y1="276" x2="228" y2="244" stroke={GRIS} strokeWidth="1.6"/><line x1="520" y1="276" x2="472" y2="244" stroke={GRIS} strokeWidth="1.6"/>
+          </svg>
+        ) : schema === 'distillation' ? (
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Montage de distillation fractionnée : les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
             <rect x="56" y="232" width="108" height="14" rx="3" fill="#fde68a" stroke={ENCRE} strokeWidth="2"/>
             <circle cx="110" cy="186" r="46" fill="#eff6ff" stroke={ENCRE} strokeWidth="2.4"/>
