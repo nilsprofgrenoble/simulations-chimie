@@ -130,6 +130,7 @@ export function Chrono({ seq, idx, grille, setGrille, editable, verifie }) {
 // ---------- Rotor → axe : le réducteur ----------
 function Reducteur({ n2 }) {
   const thR = n2 * 45, thA = n2 * ANG_AXE, tours = n2 / 8;
+  const aArc = n2 === N_AXE ? 359.99 : mod(thA, 360);   // arc presque complet quand l’axe a fait un tour
   const dents = (r, nb, c) => Array.from({ length: nb }, (_, i) => <rect key={i} x={-3} y={-r - 6} width="6" height="9" fill={c} transform={`rotate(${i * 360 / nb})`}/>);
   return (
     <svg viewBox="0 0 560 300" style={{ width: '100%', maxWidth: 640, display: 'block', margin: '0 auto' }} role="img"
@@ -155,13 +156,13 @@ function Reducteur({ n2 }) {
       <g transform="translate(470 150)">
         <circle r="64" fill="#ecfeff" stroke="#0e7490" strokeWidth="2.5"/>
         {Array.from({ length: 12 }, (_, i) => <line key={i} y1="-64" y2="-56" stroke="#0e7490" strokeWidth="2" transform={`rotate(${i * 30})`}/>)}
-        <path d={`M0,-48 A48,48 0 ${mod(thA, 360) > 180 ? 1 : 0} 1 ${48 * Math.sin(mod(thA, 360) * Math.PI / 180)},${-48 * Math.cos(mod(thA, 360) * Math.PI / 180)}`}
+        <path d={`M0,-48 A48,48 0 ${aArc > 180 ? 1 : 0} 1 ${48 * Math.sin(aArc * Math.PI / 180)},${-48 * Math.cos(aArc * Math.PI / 180)}`}
           fill="none" stroke="#06b6d4" strokeWidth="6" opacity="0.5"/>
         <g transform={`rotate(${thA})`}><line y2="-56" stroke="#0f172a" strokeWidth="4" strokeLinecap="round"/><circle r="6" fill="#0f172a"/></g>
         <text y="88" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0f172a">Axe de sortie</text>
       </g>
       <text x="90" y="20" textAnchor="middle" fontSize="12" fill="#b91c1c" fontWeight="700">{nf(tours, 1)} tours</text>
-      <text x="470" y="20" textAnchor="middle" fontSize="12" fill="#0e7490" fontWeight="700">{nf(mod(thA, 360), 1)}{NB}°</text>
+      <text x="470" y="20" textAnchor="middle" fontSize="12" fill="#0e7490" fontWeight="700">{nf(n2 === N_AXE ? 360 : mod(thA, 360), 1)}{NB}°</text>
     </svg>);
 }
 
@@ -189,6 +190,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
   if (!S.current) { S.current = { mode: 'complet', idx: 0, n: 0, cmd: 0, acc: 0, dir: 1, playing: false, coils: [1, 0, 0, 0], th: 0, om: 0, n2: 0, playing2: false, vue: 'stator', tPas: 0.6, rate: 8 }; remiseAZero(S.current, 'complet'); }
   const s = S.current;
   s.tPas = tPas; s.rate = rate; s.vue = vue;
+  s.lim2 = enGuide ? N_AXE : N_AXE * 2;   // parcours guidé : la lecture s’arrête à 1 tour d’axe (360°)
 
   useEffect(() => {
     let raf, last = performance.now();
@@ -206,8 +208,8 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         }
         if (Math.abs(st.om) > 0.005) bouge = true;
       } else if (st.playing2) {
-        st.n2 = Math.min(N_AXE * 2, st.n2 + st.rate * dt);
-        if (st.n2 >= N_AXE * 2) st.playing2 = false;
+        st.n2 = Math.min(st.lim2, st.n2 + st.rate * dt);
+        if (st.n2 >= st.lim2) st.playing2 = false;
         bouge = true;
       }
       if (bouge || st.sale) { st.sale = false; setT(t => (t + 1) % 1e9); }
@@ -231,7 +233,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
   const sens = () => { s.dir = -s.dir; maj(); };
 
   const changerVue = v => { setVue(v); s.vue = v; s.playing = false; s.playing2 = false; maj(); };
-  const lecture2 = () => { if (s.n2 >= N_AXE * 2) s.n2 = 0; s.playing2 = !s.playing2; maj(); };
+  const lecture2 = () => { if (s.n2 >= s.lim2) s.n2 = 0; s.playing2 = !s.playing2; maj(); };
   const raz2 = () => { s.playing2 = false; s.n2 = 0; maj(); };
 
   const n2 = s.n2;
@@ -333,7 +335,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       texte: <>Le rotor ne fait pas tourner directement l’axe de sortie : entre les deux, un <strong>réducteur à engrenages</strong> démultiplie le mouvement. Passez à la vue « Du rotor à l’axe ».</>,
       tache: { type: 'action', ok: vue === 'axe', label: 'Aller à la vue « Du rotor à l’axe »', faire: () => changerVue('axe'), consigne: 'Cliquez sur l’onglet « Du rotor à l’axe »' } },
     { id: 'n4096', titre: 'Combien de demi-pas pour un tour d’axe ?', focus: ['reducteur', 'compteurs'],
-      texte: <>La documentation du moteur indique : <strong>à chaque demi-pas du rotor, l’axe tourne de 0,0879°</strong> (valeur exacte : 5,625°/64). Lancez l’animation pour voir l’aiguille de l’axe avancer lentement, puis calculez.</>,
+      texte: <>La documentation du moteur indique : <strong>à chaque demi-pas du rotor, l’axe tourne de 0,0879°</strong> (valeur exacte : 5,625°/64). Lancez l’animation pour voir l’aiguille de l’axe avancer lentement : elle s’arrête à 360° (un tour d’axe), vous pouvez alors lire les compteurs, puis calculez.</>,
       tache: { type: 'num', q: 'Nombre de demi-pas pour que l’axe fasse un tour (360°)', unite: '', vrai: N_AXE, tol: 0.005, affiche: v => nf(v, 0), cs: 2,
         calcul: () => ['Un tour d’axe = 360° ; chaque demi-pas fait tourner l’axe de 0,0879°.',
           `Nombre de demi-pas = frac(360°|0,0879°) = ${nf(360 / 0.0879, 1)} ≈ ${nf(360 / ANG_AXE, 0)}.`,
