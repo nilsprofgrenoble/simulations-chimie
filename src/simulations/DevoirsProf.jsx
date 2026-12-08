@@ -5,7 +5,7 @@ import { lireDevoirs } from "../devoirsServeur";
 import { ORDRE_DOMAINES } from "./ordreDomaines";
 import { catalogueDevoirs } from "./catalogue";
 import { NIVEAUX_CHAPITRES, chapitresDuNiveau, chapitreDe } from "../chapitres";
-import { MAX_EXOS, SEUIL_GUIDE_S, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn } from "../devoirs";
+import { MAX_EXOS, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn } from "../devoirs";
 import { Pic } from "../Pictos";
 import { Etiquette } from "./DevoirsTP";
 import { dateHeure } from "../devoirsClasse";
@@ -221,7 +221,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
                 <input type="checkbox" checked={on} onChange={() => basculeEleve(e.user_id)} style={{ accentColor: '#0b4f94' }} />{e.identifiant}
               </label>); })}
           </div>)}
-        <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b> (un exercice réussi avant doit donc être refait : pratique pour des révisions). Une <b>simulation</b> compte comme <b>faite</b> après au moins {SEUIL_GUIDE_S / 60} minutes en parcours guidé <b>et</b> un défi réussi quand le site suit les défis de la simulation (c’est le cas de certaines seulement ; pour les autres, le parcours guidé seul est vérifié) : c’est mesuré dans le navigateur de l’élève, donc une aide à l’organisation et non une preuve.</div>
+        <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b> (un exercice réussi avant doit donc être refait : pratique pour des révisions). Une <b>simulation</b> compte comme <b>faite</b> quand l’élève a atteint le <b>bilan du parcours guidé</b> <b>et</b> un défi réussi quand le site suit les défis de la simulation (c’est le cas de certaines seulement ; pour les autres, le parcours guidé seul est vérifié) : c’est mesuré dans le navigateur de l’élève, donc une aide à l’organisation et non une preuve.</div>
         </>}
         <div><button type="submit" data-creer-devoir style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || choix.length === 0 || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
       </form>}

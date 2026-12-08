@@ -9,8 +9,8 @@
 //   • la date limite est valable jusqu'à la fin du jour indiqué (heure du navigateur) ;
 //   • un devoir peut viser seulement certains élèves (devoir.eleves = liste d'identifiants, supabase/07) : les autres ne le voient
 //     pas (règle du serveur) et ne comptent pas dans « N élèves ont tout fait » ;
-//   • un devoir peut contenir des SIMULATIONS (clé « sim:<id> »). Une simulation est FAITE quand l'élève a (1) cumulé au moins
-//     SEUIL_GUIDE_S secondes en parcours guidé, avec une séance depuis la création du devoir, et (2) réussi, depuis la création du
+//   • un devoir peut contenir des SIMULATIONS (clé « sim:<id> »). Une simulation est FAITE quand l'élève a (1) atteint le bilan du
+//     parcours guidé depuis la création du devoir (TP de la chalcone : au moins SEUIL_GUIDE_S secondes en parcours guidé), et (2) réussi, depuis la création du
 //     devoir, au moins un des défis de cette simulation SI le site les suit (declarerDefis) : beaucoup de simulations ont un onglet
 //     « défi » dont la réussite n'est pas enregistrée ; pour elles, seul le parcours guidé est vérifié. Le site ne sait pas « où en est » l'élève dans le parcours
 //     guidé : le temps actif en mode guidé est un indicateur, pas une preuve. Mesure faite dans le navigateur de l'élève :
@@ -33,11 +33,20 @@ export const defisDeSim = id => DEFIS.filter(d => String(d.sim) === String(id)).
 
 const reussiApres = (lignes, cle, depuis) => lignes.some(l => l.cle === cle && l.reussi && t(l.maj || l.debut) >= t(depuis));
 
+// Simulations dont le parcours guidé n'utilise pas la carte commune (pas de bilan enregistré) : TP de la chalcone (1G)
+const SIMS_PARCOURS_AU_TEMPS = new Set(['109']);
+// L'élève est-il arrivé au bilan du parcours guidé de la simulation « id » (depuis « depuis », ou à n'importe quel moment) ?
+export const parcoursFini = (lignes, id, depuis = 0) => lignes.some(l => l.cle === `${id}:defi.parcours` && l.reussi && t(l.maj || l.debut) >= t(depuis));
+
 // Où en est l'élève sur une simulation d'un devoir : { guideS, guideOk, defis, defiOk, fait }
 export function detailSim(lignes, cle, depuis, defisDe = defisDeSim) {
   const id = cle.slice(4), guide = lignes.filter(l => l.cle === `sim:${id}:guide`);
   const guideS = guide.reduce((s, l) => s + (l.duree_s || 0), 0);
-  const guideOk = guideS >= SEUIL_GUIDE_S && guide.some(l => t(l.maj || l.debut) >= t(depuis));
+  // Parcours guidé terminé = l'élève est arrivé au bilan (le parcours y enregistre ses étoiles, clé « <id>:defi.parcours »).
+  // Seules les simulations dont le parcours ne passe pas par la carte commune gardent l'ancienne règle du temps passé.
+  const guideOk = SIMS_PARCOURS_AU_TEMPS.has(String(id))
+    ? guideS >= SEUIL_GUIDE_S && guide.some(l => t(l.maj || l.debut) >= t(depuis))
+    : parcoursFini(lignes, id, depuis);
   const defis = defisDe(id), defiOk = defis.length === 0 || defis.some(k => reussiApres(lignes, k, depuis));
   return { guideS, guideOk, defis, defiOk, fait: guideOk && defiOk };
 }
