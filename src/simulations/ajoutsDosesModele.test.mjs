@@ -42,7 +42,7 @@ const rd = M.mulberry32(11); const cmp = { ok: 0, matrice: 0, invisible: 0 };
 for (let i = 0; i < 3000; i++) { const d = M.tirageDefiDiagnostic(rd); assert.equal(M.diagnostic(d), d.cas, JSON.stringify(d)); cmp[d.cas]++; }
 assert.ok(cmp.ok > 400 && cmp.matrice > 400 && cmp.invisible > 400, JSON.stringify(cmp));
 // défi teneur : la valeur attendue est proche de la vraie teneur (< 5 %, bruit de 0,15 mV ; la pente affichée est arrondie à 3 chiffres significatifs)
-for (let i = 0; i < 2000; i++) { const d = M.tirageDefiTeneur(rd); assert.ok(Math.abs(d.vrai / d.teneur - 1) < 0.05, `défi teneur ${d.vrai} / ${d.teneur}`); assert.ok(d.Es.every(Number.isFinite)); }
+for (let i = 0; i < 2000; i++) { const d = M.tirageDefiTeneur(rd); assert.equal(d.controleOk, !d.sFaux, `contrôle ${d.bAff} ${d.Sutil}`); if (!d.sFaux) assert.ok(Math.abs(d.vrai / d.teneur - 1) < 0.05, `défi teneur ${d.vrai} / ${d.teneur}`); }
 // lecture du bloc du classeur
 const bloc = 'Vet (mL)\tE (mV)\n0\t72\n0,1\t55\n0,35\t35\n0,65\t23\n1,3\t7\n\nParamètre\tValeur\nVech (mL)\t10\nVtampon (mL)\t10\nCet (mg/L)\t1000,03\nS (mV par décade)\t-57,71\nMasse de dentifrice (g)\t0,4184\nVolume de la fiole (mL)\t100\n';
 const l = M.lireBloc(bloc);

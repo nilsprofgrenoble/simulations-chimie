@@ -119,14 +119,19 @@ export function diagnostic({ teneur, ppmEtal, ppmAjouts }) {
   if (!bon(ppmEtal) && !bon(ppmAjouts)) return 'invisible';
   return 'autre';   // étalonnage juste mais ajouts faux : jamais produit par le tirage
 }
+// Défi « régression » : l'élève lit a et b donnés par le tableur, calcule C₀ = 1/a puis la teneur, et juge le contrôle b ≈ Vtot,i.
+// Une fois sur trois, la pente S utilisée pour l'exploitation est fausse (électrode non étalonnée) : b s'écarte nettement de Vtot,i.
+export const TOL_CONTROLE_B = 0.10;
 export function tirageDefiTeneur(rnd = Math.random) {
   const teneur = tire(rnd, [900, 1000, 1200, 1450, 1800, 2200]), m = Math.round((0.5 + 0.5 * rnd()) * 100) / 100;
-  const f = tire(rnd, [0, 0, 0.2, 0.3]);
+  const f = tire(rnd, [0, 0, 0.2, 0.3]), sFaux = rnd() < 1 / 3;
+  const Sutil = sFaux ? Number((S_DEF * tire(rnd, [0.8, 0.85])).toFixed(1)) : S_DEF;   // pente trop faible en valeur absolue (électrode vieillie, mal étalonnée)
   const C0 = c0DeTeneur(teneur, m), Es = serieAjouts({ C0, f, bruit: 0.15, rnd });
-  const aj = analyseAjouts(VETS_GUIDE, Es);
-  const aAff = Number(aj.a.toPrecision(3));            // pente affichée (3 chiffres significatifs)
+  const aj = analyseAjouts(VETS_GUIDE, Es, { S: Sutil });
+  const aAff = Number(aj.a.toPrecision(3)), bAff = Number(aj.b.toPrecision(3));   // valeurs affichées par le tableur (3 chiffres significatifs)
   const C0aff = 1 / aAff, vrai = teneurDeC0(C0aff, m);
-  return { teneur, m, f, Es, aAff, vrai };
+  const controleOk = Math.abs(bAff / vtot0() - 1) <= TOL_CONTROLE_B;
+  return { teneur, m, f, Es, aAff, bAff, Sutil, sFaux, controleOk, C0aff, vrai, pts: aj.pts };
 }
 
 // ---------- lecture d’un bloc copié du classeur (colonnes J:K de l’onglet Ajouts) ----------
