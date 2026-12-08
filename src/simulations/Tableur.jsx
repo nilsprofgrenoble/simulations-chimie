@@ -25,7 +25,9 @@ import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, vers
 const NOM_MODELE_TABLEUR = Object.fromEntries(MODELES_GRAPHIQUE);
 import { SVG_MAX } from "./texteDoc";
 import { ecrire as ecrireNb, ecrireAvecIncertitude } from "./grapheurModele";
-import { parametres } from "./Grapheur";
+import { parametres, Residus } from "./Grapheur";
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
@@ -226,7 +228,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     }
     return L;
   }, [res, nc, nl]);
-  const ouvrirCalculee = () => { const cs = colonnesRemplies(); setGc(g => ({ ...g, y: cs.includes(sel.c) ? sel.c : cs[1] ?? cs[0] ?? 0, x: cs[0] ?? 0 })); setPanneau('calculee'); };
+  const ouvrirCalculee = () => { const cs = colonnesRemplies(); setGc(g => ({ ...g, y: cs.includes(sel.c) && (sel.c !== cs[0] || cs.length < 2) ? sel.c : cs[1] ?? cs[0] ?? 0, x: cs[0] ?? 0 })); setPanneau('calculee'); };
   const creerCalculee = () => {
     const titre = titreDe(gc.y) !== null || titreDe(gc.x) !== null, l1 = titre ? 1 : 0;
     let l2 = -1; for (let l = l1; l < LIGNES_MAX; l++) { const r = res[adresse(gc.y, l)]; if (r && typeof r.v === 'number' && !r.e) l2 = l; }
@@ -598,13 +600,17 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const lateralRef = useRef(null), [largeLat, setLargeLat] = useState(560);
   // largeur du panneau de l'éditeur de graphique, réglable en tirant son bord gauche (mémorisée sur cet appareil) ; null = largeur par défaut
   const [largPanneau, setLargPanneau] = useState(() => { try { const v = Number(window.localStorage.getItem('tableur-largeur-panneau-v1')); return v >= 320 ? v : null; } catch { return null; } });
+  // panneaux d'outils (grandeur calculée, fonctions, tri…) : largeur réglable elle aussi, mémorisée à part (ils sont plus étroits par défaut)
+  const [largOutil, setLargOutil] = useState(() => { try { const v = Number(window.localStorage.getItem('tableur-largeur-outil-v1')); return v >= 320 ? v : null; } catch { return null; } });
+  const outilLarge = !!(panneau && ecranLarge);
+  const cleLarg = outilLarge ? 'tableur-largeur-outil-v1' : 'tableur-largeur-panneau-v1', setLarg = outilLarge ? setLargOutil : setLargPanneau, larg = outilLarge ? largOutil : (gEdite && !panneau ? largPanneau : null);
   const tirerPanneau = ev => {
     const el = lateralRef.current, zone = el && el.parentElement && el.parentElement.parentElement; if (!el || !zone) return;
     ev.preventDefault(); ev.stopPropagation();
     const droite = el.getBoundingClientRect().right, maxi = Math.max(360, zone.getBoundingClientRect().width - 280);
     let w = null;
-    const bouger = e => { w = Math.round(Math.min(maxi, Math.max(320, droite - e.clientX))); setLargPanneau(w); };
-    const fin = () => { window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', fin); try { if (w) window.localStorage.setItem('tableur-largeur-panneau-v1', String(w)); } catch { /* sans mémorisation */ } };
+    const bouger = e => { w = Math.round(Math.min(maxi, Math.max(320, droite - e.clientX))); setLarg(w); };
+    const fin = () => { window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', fin); try { if (w) window.localStorage.setItem(cleLarg, String(w)); } catch { /* sans mémorisation */ } };
     window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', fin);
   };
   const docke = !!(gEdite && !panneau && (vueAnalyse || !ecranLarge));   // sur téléphone, le graphique suit toujours ses réglages (sinon le panneau le cache)
@@ -731,8 +737,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (!t || !t.m) { setMsg('Ce modèle n’a pas de résultat (pas assez de points).'); return; }
       const nomM = `${NOM_MODELE_TABLEUR[t.id] || t.id} de ${sr.cy.nom} en fonction de ${sr.cx.nom}`;
       if (quoi === 'ecarts') {
-        const el = zoneOutil().querySelector(`[data-modele="${k}:${j}"] [data-residus] svg`), texte = el ? new XMLSerializer().serializeToString(el) : '';
-        if (!texte) { setMsg('Ouvrez d’abord « Écarts au modèle » dans l’onglet Modèle.'); return; }
+        // graphique des écarts dessiné hors de la vue (il n'a pas besoin d'être ouvert à l'écran)
+        let texte = '';
+        try {
+          const div = document.createElement('div'), root = createRoot(div);
+          flushSync(() => root.render(<Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>));
+          const el = div.querySelector('svg'); texte = el ? new XMLSerializer().serializeToString(el) : ''; root.unmount();
+        } catch { texte = ''; }
+        if (!texte) { setMsg('Le graphique des écarts n’a pas pu être préparé.'); return; }
         const f = { k: 'img', svg: compacterSvg(texte) }, nom = `Écarts au modèle (${nomM})`;
         if (cr) { cr.ajouter({ f, src: { s: ongletId }, nom }); return; }
         const q = deposerFigure(f, nom); if (!q.ok) { setMsg('Impossible de garder la figure (stockage du navigateur indisponible).'); return; }
@@ -944,8 +956,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}><Pic n="table"/> Tableau</Bt>
         <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}><Pic n="x"/> Format</Bt>
       </div>
-      <div className="tb-ancre"><aside ref={lateralRef} className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '') + (docke ? ' tb-lateral-analyse' : '')} aria-label="Panneau latéral" style={gEdite && !panneau && largPanneau ? { width: largPanneau, minWidth: 0 } : undefined}>
-        {gEdite && !panneau && <div className="tb-lat-poignee" onPointerDown={tirerPanneau} onDoubleClick={() => { setLargPanneau(null); try { window.localStorage.removeItem('tableur-largeur-panneau-v1'); } catch { /* rien */ } }}
+      <div className="tb-ancre"><aside ref={lateralRef} className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '') + (docke ? ' tb-lateral-analyse' : '')} aria-label="Panneau latéral" style={larg ? { width: larg, minWidth: 0 } : undefined}>
+        {((gEdite && !panneau) || outilLarge) && <div className="tb-lat-poignee" onPointerDown={tirerPanneau} onDoubleClick={() => { setLarg(null); try { window.localStorage.removeItem(cleLarg); } catch { /* rien */ } }}
           role="separator" aria-orientation="vertical" aria-label="Largeur du panneau" title="Tirer pour élargir ou rétrécir le panneau (double-clic : largeur par défaut)"/>}
         {(panneau || gEdite || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); fermerEditeur(); setToast(null); }}><Pic n="x"/></button>}
       {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
@@ -969,7 +981,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
             const ls = l2 >= l1 ? Array.from({ length: l2 - l1 + 1 }, (_, i) => l1 + i) : [];
             const xs = ls.map(l => nb(gc.x, l)), ys = ls.map(l => nb(gc.y, l)), ok = ls.map((_, i) => Number.isFinite(xs[i]) && Number.isFinite(ys[i]));
             return <ApercuCalcul op={gc.op} n={fen && fen[0].includes(gc.n) ? gc.n : fen ? fen[1] : 5} x={xs.filter((_, i) => ok[i])} y={ys.filter((_, i) => ok[i])}
-              cx={{ nom: nomCourt(gc.x), unite: uniteDe(gc.x) }} cy={{ nom: nomCourt(gc.y), unite: uniteDe(gc.y) }} largeur={300}/>;
+              cx={{ nom: nomCourt(gc.x), unite: uniteDe(gc.x) }} cy={{ nom: nomCourt(gc.y), unite: uniteDe(gc.y) }} largeur={Math.max(280, (larg || 330) - 34)}/>;
           })()}
           <p className="gr-note" data-hypotheses-calculee="1"><b>Hypothèses du calcul</b> : {HYPOTHESES_CALCULEES[gc.op] || 'Une formule par ligne, sur la colonne y.'}</p>
           <div className="gr-ligne-btn"><button type="button" onClick={creerCalculee} disabled={!cs.length} style={stylePetitBouton(true, '#7c3aed')}>Créer la colonne</button>
@@ -1038,7 +1050,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {it('Effacer le contenu', () => { setMenuCtx(null); effacerPlage(); }, 'Suppr')}
         </div>;
       })()}
-      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '') + (docke ? ' tb-decale-analyse' : '')} ref={racine} style={gEdite && !panneau && largPanneau ? { '--lat-w': `${largPanneau}px` } : undefined} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '') + (docke ? ' tb-decale-analyse' : '')} ref={racine} style={larg ? { '--lat-w': `${larg}px` } : undefined} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } } setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
