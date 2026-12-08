@@ -97,6 +97,7 @@ import { PVE_ANA } from './panneauEclairementExos.js';
 
 import { PVR_ANA } from './panneauRendementExos.js';
 import { PVC_ANA } from './panneauPvExos.js';
+import { sansRetires } from '../exosRetires.js';
 import { presenter } from './presenter.js';
 import { OEIL2GT_ANA } from './oeilReduit2gtExos.js';
 import { OSG2GT_ANA } from './ondesSignaux2gtExos.js';
@@ -10534,7 +10535,7 @@ export const ALGORITHMES = [
     ] } },
 ];
 
-export const FAMILLES = [
+const FAMILLES_BRUTES = [
   { id: 'probleme', titre: 'Construire une démarche (problème complet)', liste: PROBLEMES,
     aide: 'Un problème posé sans questions intermédiaires : que cherche-t-on, quelles données, quelles relations, quelles hypothèses, dans quel ordre ?' },
   { id: 'relation', titre: 'Choisir la bonne relation', liste: RELATIONS,
@@ -10558,3 +10559,4 @@ export const METHODE = [
   'Sous quelles hypothèses ces relations s’appliquent-elles ?',
   'Dans quel ordre faire les calculs ? Puis conclure.',
 ];
+export const FAMILLES = sansRetires('37', FAMILLES_BRUTES);

@@ -1,4 +1,5 @@
 import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
+import { RETIRES } from '../exosRetires.js';
 import { SPECS as SPECS_ISOLER, creerFormule } from './isolerChapitres.js';
 import * as M_CV from './chimieVerteModele.js';
 import * as M_TYR from './typeReactionModele.js';
@@ -9199,5 +9200,6 @@ const SCHEMAS_REA = {
   'dif-calcul': { type: 'diffraction', obstacle: 'fente' }, 'you-calcul': { type: 'diffraction', obstacle: 'deux trous' },
   'mes2gt-inc-calcul': { type: 'balance' }, 'mes2gt-var-calcul': { type: 'balance' },
 };
-export const FAMILLES = FAMILLES_BRUTES.map(f => (SCHEMAS_REA[f.id] ? { ...f, gen: () => { const r = f.gen(); return r && !r.figure ? { ...r, figure: <Visuel schema={SCHEMAS_REA[f.id]} /> } : r; } } : f));
+const FAMILLES_COMPLETES = FAMILLES_BRUTES.map(f => (SCHEMAS_REA[f.id] ? { ...f, gen: () => { const r = f.gen(); return r && !r.figure ? { ...r, figure: <Visuel schema={SCHEMAS_REA[f.id]} /> } : r; } } : f));
 export const GROUPES = ['Unités', 'Formules', 'Résultat numérique', 'Graphiques et capteurs', 'Vecteurs'];
+export const FAMILLES = FAMILLES_COMPLETES.filter(f => !RETIRES.has(`36:${f.id}`));

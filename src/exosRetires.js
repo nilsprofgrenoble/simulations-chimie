@@ -1,0 +1,12 @@
+// Exercices retirés des parcours après revue de conformité au programme (TSTL) : la clé est celle du suivi (« 37:prevoir:id », « 77:plausible:id », « 36:id »).
+// Retrait réversible : l'exercice reste dans le code, il n'est simplement plus proposé ; son code affiché ne change pas.
+export const RETIRES = new Set([
+  // Loi de Malus ; modulation d'amplitude et circuit RLC accordé (sélectivité) ; formule d'une tache de diffraction pour un disque optique
+  '36:pol-malus', '37:prevoir:por-ana-modul', '37:prevoir:por-ana-accord', '37:prevoir:por-ana-voisine', '77:plausible:por-val-accord', '36:por-accord', '36:por-selectivite',
+  '36:cap-diam', '36:cap-rap', '77:plausible:cap-val-on',
+  // Poussée d'Archimède ; looping (vitesse minimale au sommet) ; loi de Henry (CO₂ dissous) ; composé méso ; tan i pour l'incertitude de l'indice
+  '37:prevoir:eul-ana-poussee', '37:prevoir:eul-ana-vlim', '77:plausible:eul-val-a0', '36:eul-lim', '36:co2dis-henry', '36:co2dis-milieu',
+  '37:prevoir:stereo-ana-meso', '37:prevoir:ind-ana-incidence', '36:ind-refraction',
+  '37:prevoir:lpg-ana-rayon', '37:prevoir:lpg-ana-hmin', '77:plausible:lpg-val-hmin', '36:lpg-hmin',
+]);
+export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);
