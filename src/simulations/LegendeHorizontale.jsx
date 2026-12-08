@@ -7,7 +7,7 @@ import { Pic } from "../Pictos";
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
 const W = 640, H = 350, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
-export const CADRES = {
+const CADRES = {
   consigne: [4, 162, 84, 48], regulateur: [92, 128, 116, 48], actionneur: [286, 128, 116, 48],
   reglante: [360, 52, 120, 56], perturbation: [500, 6, 130, 44], reglee: [520, 188, 118, 56], capteur: [286, 262, 116, 48],
 };
