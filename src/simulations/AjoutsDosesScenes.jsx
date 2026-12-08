@@ -181,3 +181,20 @@ export function SceneBarres({ teneur, ppmEtal, ppmAjouts, montreAjouts = true, m
         <text x={cx} y={H - 12} textAnchor="middle" fontSize="13.5" fill={GRIS}>{nom}</text></g>); })}
     </svg>);
 }
+
+// ---------- résidus de la droite y = f(x) : y − (a·x + b), en mL ----------
+export function SceneResidus({ an }) {
+  const W = 480, H = 230, mg = { l: 62, r: 18, t: 16, b: 46 };
+  if (!an) return null;
+  const xs = an.pts.map(q => q.x), rs = an.pts.map(q => q.res);
+  const xmax = Math.max(...xs) * 1.08 || 1, rmax = Math.max(0.05, ...rs.map(Math.abs)) * 1.4;
+  const X = v => ech(v, 0, xmax, mg.l, W - mg.r), Y = v => ech(v, -rmax, rmax, H - mg.b, mg.t);
+  const dy = rmax < 0.5 ? 2 : rmax < 5 ? 1 : 0;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Résidus de la droite : écarts entre y mesuré et y de la droite, de ${nb(Math.min(...rs), 2)} à ${nb(Math.max(...rs), 2)} mL.`} style={{ display: 'block', maxWidth: 480, margin: '0 auto' }}>
+      <rect x="1.5" y="1.5" width={W - 3} height={H - 3} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      <Axes x0={0} x1={xmax} y0={-rmax} y1={rmax} xlab="x (µg)" ylab="résidu (mL)" W={W} H={H} mg={mg} dx={0} dy={dy}/>
+      <line x1={mg.l} x2={W - mg.r} y1={Y(0)} y2={Y(0)} stroke={ORANGE} strokeWidth="2"/>
+      {an.pts.map((q, i) => <g key={i}><line x1={X(q.x)} x2={X(q.x)} y1={Y(0)} y2={Y(q.res)} stroke={BLEU} strokeWidth="1.5" strokeDasharray="3 3"/><circle cx={X(q.x)} cy={Y(q.res)} r="6" fill={BLEU} stroke="#fff" strokeWidth="1.6"/></g>)}
+    </svg>);
+}
