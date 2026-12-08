@@ -64,9 +64,44 @@ export function puissance(s, contenu = [], sortir = false) {
 }
 export function racine(s) { return insererTexte(s, ['RO', 'RC'], 1); }
 
+// ── Puissances de 10 et sortie automatique de l'exposant ──
+const MOT_FONCTION = /(sin|cos|tan|asin|acos|atan|arcsin|arccos|arctan|ln|log|lg|exp|sqrt|racine)$/;
+// le jeton juste avant le curseur termine-t-il un nombre ou une grandeur (donc une multiplication est sous-entendue si on écrit à la suite) ?
+export function finOperande(t, c) {
+  if (c <= 0) return false;
+  const x = t[c - 1];
+  if (FERMANTS.includes(x)) return true;
+  if (estStructure(x)) return false;
+  if (/^[0-9,.)!πℯ]$/.test(x)) return true;
+  if (/^[A-Za-z]$/.test(x)) { let k = c; while (k > 0 && /^[A-Za-z]$/.test(t[k - 1])) k--; return !MOT_FONCTION.test(t.slice(k, c).join('')); }
+  return false;
+}
+// 10ˣ et ×10ⁿ : « 2 » puis 10ˣ donne 2×10^( ), jamais 210^( ). Le curseur est dans l'exposant.
+export function dixPuissance(s, avecFois = false) {
+  const pre = avecFois || finOperande(s.t, s.c) ? ['×'] : [];
+  return puissance(insererTexte(s, [...pre, '1', '0']), []);
+}
+// Le curseur est-il à la fin d'un exposant qui contient déjà quelque chose de complet (pas de parenthèse restée ouverte) ?
+// Dans ce cas un opérateur ou une parenthèse fermante sort de l'exposant : 5×10^3 × 2 se lit (5×10³)×2, comme sur une calculatrice ordinaire.
+function exposantAchevable(t, c) {
+  if (t[c] !== 'PC') return false;
+  const o = ouvrantDe(t, c);
+  if (o < 0) return false;
+  const contenu = t.slice(o + 1, c);
+  if (!contenu.some(x => x !== '−' && x !== '+')) return false;
+  let d = 0; for (const x of contenu) { if (x === '(') d++; else if (x === ')') d--; if (d < 0) return false; }
+  return d === 0;
+}
+export function sortirExposant(s) { return exposantAchevable(s.t, s.c) ? { t: s.t, c: s.c + 1 } : s; }
+const OPERATEURS = ['+', '−', '×'];   // ÷ n'en fait pas partie : comme sur la NumWorks, il crée une vraie fraction
+export const estOperateur = ch => OPERATEURS.includes(normaliser(ch));
+export function operateur(s, ch) { return insererTexte(sortirExposant(s), [normaliser(ch)]); }
+
 export function inserer(s, ch) {
-  if (ch === '/') return fraction(s);
+  if (ch === '/' || ch === '÷') return fraction(sortirExposant(s));   // ÷ et / : vraie fraction, le curseur passe dans le dénominateur
   if (ch === '^') return puissance(s);
+  if (estOperateur(ch)) return operateur(s, ch);
+  if (ch === ')') return insererTexte(sortirExposant(s), [')']);
   return insererTexte(s, [normaliser(ch)]);
 }
 
@@ -127,5 +162,5 @@ export function depuisTexte(texte) {
 
 // Jetons → texte pour le moteur de calcul
 export function serialiser(t) {
-  return t.map(x => (x === 'FO' ? '((' : x === 'FS' ? ')/(' : x === 'FC' ? '))' : x === 'PO' ? '^(' : x === 'RO' ? '√(' : (x === 'PC' || x === 'RC') ? ')' : x)).join('');
+  return t.map(x => (x === 'FO' ? '((' : x === 'FS' ? ')/(' : x === 'FC' ? '))' : x === 'PO' ? '^(' : x === 'RO' ? '√(' : (x === 'PC' || x === 'RC') ? ')' : x === 'ℯ' ? '(e)' : x)).join('');
 }

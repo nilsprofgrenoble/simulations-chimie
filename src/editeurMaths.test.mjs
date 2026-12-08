@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { vide, inserer, insererTexte, fraction, puissance, racine, supprimer, deplacer, serialiser, depuisTexte } from './editeurMaths.js';
+import { vide, inserer, insererTexte, fraction, puissance, racine, supprimer, deplacer, serialiser, depuisTexte, dixPuissance, operateur, estOperateur, finOperande } from './editeurMaths.js';
 import { calculer } from './calculatrice.js';
 const tape = (s, txt) => [...txt].reduce(inserer, s);
 const ser = s => serialiser(s.t);
@@ -46,3 +46,51 @@ assert.deepEqual(depuisTexte('1,2×10^(-3)').filter(x => x === 'PO' || x === 'PC
 // parenthèses non fermées dans une fraction
 s = tape(vide(), '(1+2'); s = tape(s, '/4'); assert.equal(val(s), 1.5);   // « 2 » seul est le numérateur
 console.log('éditeur mathématique : tous les tests passent');
+// ── Puissances de 10 : multiplication sous-entendue et sortie automatique de l'exposant ──
+{
+  const num = (s, v) => assert.ok(Math.abs(val(s) - v) <= 1e-12 * Math.abs(v), `${ser(s)} = ${val(s)}, attendu ${v}`);
+  // 2 puis 10ˣ puis 3 : 2×10³, plus jamais 210³
+  s = dixPuissance(tape(vide(), '2')); assert.equal(ser(s), '2×10^()'); s = tape(s, '3'); assert.equal(ser(s), '2×10^(3)'); num(s, 2000);
+  // 10ˣ au début ou après un opérateur ou une parenthèse : pas de × en trop
+  assert.equal(ser(dixPuissance(vide())), '10^()'); assert.equal(ser(dixPuissance(tape(vide(), '2+'))), '2+10^()'); assert.equal(ser(dixPuissance(tape(vide(), '3('))), '3(10^()');
+  // après un nombre décimal, une parenthèse fermante, une puissance, une fraction : ×
+  assert.equal(ser(dixPuissance(tape(vide(), '1,5'))), '1,5×10^()'); assert.equal(ser(dixPuissance(tape(vide(), '(1+2)'))), '(1+2)×10^()');
+  assert.equal(ser(dixPuissance(tape(vide(), 'π'))), 'π×10^()');
+  // ×10ⁿ force toujours le ×
+  assert.equal(ser(dixPuissance(tape(vide(), '5'), true)), '5×10^()'); assert.equal(ser(dixPuissance(vide(), true)), '×10^()');
+  // un nom de fonction tapé au clavier n'est pas un nombre : sin puis 10ˣ ne met pas de ×
+  assert.equal(ser(dixPuissance(tape(vide(), 'sin'))), 'sin10^()');
+  // un opérateur sort de l'exposant : 5×10^3 × 2 = 10 000 (et non 5×10^(3×2))
+  s = dixPuissance(tape(vide(), '5'), true); s = tape(s, '3'); s = operateur(s, '×'); s = tape(s, '2'); assert.equal(ser(s), '5×10^(3)×2'); num(s, 10000);
+  s = tape(dixPuissance(tape(vide(), '1,6'), true), '19'); s = tape(s, '+1'); assert.equal(ser(s), '1,6×10^(19)+1'); num(s, 1.6e19);
+  // exposant négatif : le signe − reste dans l'exposant, le second − en sort
+  s = tape(dixPuissance(tape(vide(), '2'), true), '-3'); assert.equal(ser(s), '2×10^(−3)'); s = tape(s, '-1'); assert.equal(ser(s), '2×10^(−3)−1'); num(s, 0.002 - 1);
+  s = tape(dixPuissance(vide()), '-'); assert.equal(ser(s), '10^(−)'); // exposant encore vide de chiffres : on reste dedans
+  // exposant vide : l'opérateur reste dans la boîte (début de saisie du signe), pas de sortie
+  s = operateur(dixPuissance(vide()), '+'); assert.equal(ser(s), '10^(+)');
+  // exposant avec parenthèse restée ouverte : 2^(3+1) tapé au clavier reste un seul exposant
+  s = tape(vide(), '2^(3+1'); assert.equal(ser(s), '2^((3+1)'); s = tape(s, ')'); assert.equal(ser(s), '2^((3+1))'); num(s, 16);
+  // ) sort de l'exposant quand les parenthèses sont équilibrées : (3×10^2) puis × 2
+  s = tape(vide(), '(3'); s = dixPuissance(s, true); s = tape(s, '2)'); assert.equal(ser(s), '(3×10^(2))'); s = tape(s, '×2'); assert.equal(ser(s), '(3×10^(2))×2'); num(s, 600);
+  // fraction tapée juste après un exposant : 6,02×10^23 / 12
+  s = tape(dixPuissance(tape(vide(), '6,02'), true), '23/12'); num(s, 6.02e23 / 12);
+  // le 2^3+1 d'une calculatrice ordinaire : (2^3)+1 = 9
+  s = tape(vide(), '2^3+1'); assert.equal(ser(s), '2^(3)+1'); num(s, 9);
+  // e d'Euler (bouton) : 2e+1 vaut 2×e+1 et non 2e+1 = 20 ; la touche clavier « e » garde la notation 1,6e-19
+  s = tape(vide(), '2'); s = insererTexte(s, ['ℯ']); s = tape(s, '+1'); assert.equal(ser(s), '2(e)+1'); num(s, 2 * Math.E + 1);
+  s = tape(vide(), '1,6e-19'); num(s, 1.6e-19);
+  assert.equal(finOperande(['2'], 1), true); assert.equal(finOperande(['2', '+'], 2), false); assert.equal(finOperande([], 0), false);
+  assert.ok(estOperateur('*') && estOperateur('-') && !estOperateur('÷') && !estOperateur('5'));
+}
+console.log('éditeur : puissances de 10 OK');
+
+// ── ÷ = vraie fraction (comme la NumWorks) : le dénominateur englobe ce qu'on tape ensuite, jusqu'à la flèche → ──
+{
+  const num = (s, v) => assert.ok(Math.abs(val(s) - v) <= 1e-12 * Math.abs(v), `${ser(s)} = ${val(s)}, attendu ${v}`);
+  s = tape(vide(), '2÷2'); assert.equal(s.t.includes('FO'), true); assert.equal(ser(s), '((2)/(2))');
+  s = dixPuissance(tape(vide(), '2÷2'), true); s = tape(s, '2'); assert.equal(ser(s), '((2)/(2×10^(2)))'); num(s, 0.01);   // la capture de Nils : 2÷2×10² = 0,01
+  s = tape(vide(), '2÷3'); s = deplacer(s, 'd'); s = tape(s, '+1'); num(s, 2 / 3 + 1);
+  s = tape(vide(), '1+6÷4'); num(s, 2.5);
+  s = tape(dixPuissance(tape(vide(), '5'), true), '3÷2'); assert.equal(ser(s), '5×((10^(3))/(2))'); num(s, 2500);   // l'exposant se ferme avant la fraction
+}
+console.log('éditeur : ÷ en fraction OK');
