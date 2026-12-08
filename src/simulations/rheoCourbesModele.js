@@ -78,9 +78,11 @@ export function tauMesure(cle, sens) {
 }
 
 // Ajustement de Herschel-Bulkley par moindres carrés relatifs (grille sur τ₀ et n, K par régression).
-export function ajusterHB(gammas, taus) {
+// opts.t0max, opts.pas : domaine exploré pour τ₀ (par défaut 0 à 40 Pa par pas de 0,5) ; les mesures de l'élève peuvent demander plus
+export function ajusterHB(gammas, taus, opts = {}) {
+  const t0max = opts.t0max ?? 40, pas = opts.pas ?? 0.5;
   let meilleur = null;
-  for (let t0 = 0; t0 <= 40; t0 += 0.5) {
+  for (let t0 = 0; t0 <= t0max + 1e-9; t0 += pas) {
     for (let n = 0.3; n <= 1.5001; n += 0.01) {
       let num = 0, den = 0;
       gammas.forEach((g, i) => { const f = Math.pow(g, n); num += f * (taus[i] - t0); den += f * f; });
