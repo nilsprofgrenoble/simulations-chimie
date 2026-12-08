@@ -34,7 +34,7 @@ export const RAY_ANA = [
       F('la surface de la plaque double aussi quand elle chauffe', 'Erreur : la surface ne change pas ici (plaques identiques) ; l’effet vient de la dépendance en température.'),
     ] } },
   { id: 'ray-ana-emissivite', schema: { type: 'rayCourbe', type2: 'plaques' }, domaine: DOM, titre: 'Plaque noire et plaque polie',
-    enonce: 'Deux plaques de même surface, l’une noire mate (émissivité proche de 1) et l’autre de métal poli (émissivité plus faible), sont portées à la même température.', q: 'Que dire de leur rayonnement ?', options: [
+    enonce: 'Deux plaques de même surface, l’une noire mate (émissivité proche de 1) et l’autre de métal poli (émissivité plus faible), sont portées à la même température. L’émissivité ε (entre 0 et 1) compare ce que rayonne une surface à ce que rayonnerait un corps noir à la même température.', q: 'Que dire de leur rayonnement ?', options: [
       F('la plaque noire a un maximum d’émission à une longueur d’onde plus courte', 'Erreur : croire que λmax dépend de l’émissivité. Quelle grandeur fixe λmax dans la loi de Wien ?'),
       F('elles rayonnent la même puissance, car elles ont la même température', 'Erreur : oublier que la loi de Stefan contient aussi l’émissivité ε.'),
       F('la plaque polie rayonne plus, car elle brille davantage', 'Erreur : confondre « briller » (réfléchir la lumière ambiante) et « émettre ».'),

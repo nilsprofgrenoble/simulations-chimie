@@ -859,7 +859,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'ab-pred-sapp-rapport', domaine: 'Acides et bases', titre: 'Rapport des formes d’un couple selon le pH', noms: ['Rapport [A⁻] sur [AH]', 'Pourcentage de forme basique'],
+    id: 'ab-pred-sapp-rapport', masquees: [1], domaine: 'Acides et bases', titre: 'Rapport des formes d’un couple selon le pH', noms: ['Rapport [A⁻] sur [AH]', 'Pourcentage de forme basique'],
     gen: () => { const pKa = tire([3.8, 4.2, 4.9, 7.5]); return { pKa, pH: Math.round((pKa + tire([-1.4, -1, -0.6, 0.6, 1, 1.4])) * 10) / 10, C: tire([0.01, 0.05, 0.1]) }; },
     build: (p, q) => {
       const r = 10 ** (p.pH - p.pKa);
@@ -880,7 +880,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'ab-pred-sapp-conc', domaine: 'Acides et bases', titre: 'Concentrations des deux formes d’un couple', noms: ['Concentration en A⁻', 'Concentration en AH'],
+    id: 'ab-pred-sapp-conc', masquees: [0, 1], domaine: 'Acides et bases', titre: 'Concentrations des deux formes d’un couple', noms: ['Concentration en A⁻', 'Concentration en AH'],
     gen: () => { const pKa = tire([3.8, 4.2, 4.9, 7.5]); return { pKa, pH: Math.round((pKa + tire([-1.4, -1, -0.6, 0.6, 1, 1.4])) * 10) / 10, C: tire([0.01, 0.02, 0.05, 0.1]), V: tire([100, 250, 500]) }; },
     build: (p, q) => {
       const r = 10 ** (p.pH - p.pKa), cA = p.C * r / (1 + r), cAH = p.C / (1 + r);

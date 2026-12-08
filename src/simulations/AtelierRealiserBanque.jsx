@@ -3678,8 +3678,8 @@ function genMirPlan() {
   return { intro, questions: [q1, q2, q3], retenir: ['L’image d’un objet par un miroir plan est son symétrique : virtuelle, à la même distance derrière le miroir.', 'Largeur de mur vue = frac(w (e + d)|d).'] };
 }
 function genTelGrossi() {
-  const f1 = tire([600, 800, 1000]), f2 = tire([10, 20, 25]), D = tire([150, 200, 250]), th = tire([2, 3, 4, 5]), G = f1 / f2, tp = G * th, pup = D / G;
-  const intro = `Un télescope de Newton a un miroir de distance focale f1′ = ${f1} mm et de diamètre D = ${D} mm. On y place un oculaire de distance focale f2′ = ${f2} mm. Il vise un astre de diamètre apparent θ0 = ${th} mrad.`;
+  const f1 = tire([600, 800, 1000]), f2 = tire([10, 20, 25]), th = tire([2, 3, 4, 5]), G = f1 / f2, tp = G * th;
+  const intro = `Un télescope de Newton a un miroir de distance focale f1′ = ${f1} mm. On y place un oculaire de distance focale f2′ = ${f2} mm. Il vise un astre de diamètre apparent θ0 = ${th} mrad.`;
   const q1 = { id: 't0', type: 'num', q: <>Quel est le <b>grossissement</b> G du télescope (2 chiffres significatifs) ?</>, unite: '', vrai: G, tolRel: 0.02, csMin: 2,
     aide: 'G = frac(f1′|f2′), avec les deux focales dans la même unité.',
     pieges: [[f2 / f1, 'Vous avez inversé le rapport : G = f1′ / f2′.'], [f1 * f2, 'Vous avez multiplié les focales : G est leur quotient.']],
@@ -3688,12 +3688,8 @@ function genTelGrossi() {
     aide: 'θ′ = G × θ0.',
     pieges: [[th, 'C’est le diamètre apparent de l’astre à l’œil nu : l’image est vue sous un angle G fois plus grand.'], [th / G, 'Vous avez divisé par G : le télescope agrandit l’angle.']],
     expl: <>θ′ = G θ0 = {FM.nbf(G, 1)} × {th} = <b>{FM.nbf(tp, 0)}{NB}mrad</b>.</> };
-  const q3 = { id: 't2', type: 'num', q: <>Quel est le <b>diamètre du faisceau</b> à la sortie de l’oculaire (cercle oculaire), en mm (2 chiffres significatifs) ?</>, unite: 'mm', vrai: pup, tolRel: 0.03, csMin: 2,
-    aide: 'Le faisceau est G fois plus étroit que le miroir : D / G.',
-    pieges: [[D * G, 'Vous avez multiplié par G : le faisceau de sortie est plus étroit que le miroir.'], [D / f2, 'Il faut diviser D par le grossissement G, non par f2′.']],
-    expl: <>D / G = {D} / {FM.nbf(G, 1)} = <b>{FM.nbf(pup, 1)}{NB}mm</b>.</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3], retenir: ['G = f1′ / f2′ ; θ′ = G θ0.', 'Un oculaire plus court donne un grossissement plus grand, un faisceau de sortie plus étroit (D / G) et une image plus sombre.'] };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['G = f1′ / f2′ ; θ′ = G θ0.', 'Un oculaire plus court donne un grossissement plus grand.'] };
 }
 function genTelMap() {
   const f1 = tire([600, 800, 1000]), f2 = tire([10, 20, 25]), A1 = tire([140, 160, 180, 200, 220]), SH = f1 - A1, th = tire([2, 3, 4, 5]), HO = A1 + f2, AB = f1 * th / 1000;
@@ -8903,7 +8899,7 @@ const FAMILLES_BRUTES = [
   { id: 'fib-debit', groupe: 'Formules', titre: 'Fibre optique : élargissement des impulsions, débit maximal et longueur limite (terminale STL)', gen: genFibDebit, domaine: 'Fibre optique : guidage et élargissement temporel' },
   { id: 'mir-focale', groupe: 'Formules', titre: 'Miroir concave : distance focale, position et taille de l’image d’un astre (terminale STL)', gen: genMirFocale, domaine: 'Miroirs plan et sphérique concave' },
   { id: 'mir-plan', groupe: 'Formules', titre: 'Miroir plan : image de l’œil, champ de vision et largeur du miroir (terminale STL)', gen: genMirPlan, domaine: 'Miroirs plan et sphérique concave' },
-  { id: 'tel-grossi', groupe: 'Formules', titre: 'Télescope : grossissement, angle apparent et diamètre du faisceau de sortie (terminale STL)', gen: genTelGrossi, domaine: 'Le télescope de Newton' },
+  { id: 'tel-grossi', groupe: 'Formules', titre: 'Télescope : grossissement et angle apparent (terminale STL)', gen: genTelGrossi, domaine: 'Le télescope de Newton' },
   { id: 'tel-map', groupe: 'Formules', titre: 'Télescope de Newton : position de l’image intermédiaire, mise au point et taille (terminale STL)', gen: genTelMap, domaine: 'Le télescope de Newton' },
   { id: 'res-theta', groupe: 'Formules', titre: 'Télescope : tache de diffraction, séparation de deux étoiles et diamètre minimal (terminale STL)', gen: genResTheta, domaine: 'Résolution d’un télescope' },
   { id: 'res-oeil', groupe: 'Formules', titre: 'Télescope et œil : plus petit écart séparable et grossissement minimal (terminale STL)', gen: genResOeil, domaine: 'Résolution d’un télescope' },
