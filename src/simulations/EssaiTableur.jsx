@@ -13,7 +13,7 @@ const ACCENT = '#0b4f94';
 const ETAPES_TABLEUR = [
   ['Saisir', 'Voici des mesures de titrage (volume de soude versé, pH). Cliquez dans une cellule et changez une valeur, ou ajoutez une ligne. Chez vous, « Fichier » permet d’importer un fichier Excel, CSV ou texte (par exemple l’export d’un pH-mètre).'],
   ['Voir', 'Cliquez sur « Graphique » : la courbe apparaît à côté du tableau. Le point isolé vers 9 mL est une erreur de lecture glissée volontairement dans les données.'],
-  ['Analyser', 'Les colonnes C et D calculent déjà la dérivée (pente entre deux mesures voisines). Sélectionnez C1:D27 et cliquez sur « Graphique » : le pic donne le volume équivalent. Sur le premier graphique, cliquez sur le point isolé pour l’écarter (il reste visible, grisé), puis ouvrez l’éditeur, onglet « 3 · Modèle », pour ajuster une droite dont on fait glisser les bornes.'],
+  ['Analyser', 'Les colonnes C et D calculent déjà la dérivée (pente entre deux mesures voisines) : sélectionnez C1:D27 et cliquez sur « Graphique », le pic donne le volume équivalent. L’onglet « Zone tampon », en bas, montre un graphique déjà modélisé : le point faux est écarté (croix bleue) et une droite est ajustée entre 3 et 13 mL ; essayez de faire glisser ses bornes. C’est un ajustement local, qui ne vaut que sur cette zone presque linéaire.'],
   ['Rendre', 'Cliquez sur « Au compte rendu » : le graphique (ou la zone sélectionnée du tableau) est ajouté au compte rendu de l’élève, sans quitter le tableur. Un exemple apparaît ci-dessous.'],
   ['Corriger', 'Changez maintenant une mesure dans le tableau : le graphique se met à jour, et dans un vrai compte rendu l’élève voit que la figure insérée n’est plus à jour. C’est ce que vous retrouvez à la correction.'],
 ];

@@ -20,5 +20,11 @@ export function classeurEssai() {
     const l = i + 2; c['A' + l] = virgule(v); c['B' + l] = virgule(ph);
     if (i < n - 1) { c['C' + l] = `=(A${l}+A${l + 1})/2`; c['D' + l] = `=(B${l + 1}-B${l})/(A${l + 1}-A${l})`; }
   });
-  return { o: { o1: { nom: 'Titrage', c, f: {}, nl: 40, nc: 8 } }, ordre: ['o1'], cs: 0 };
+  // 2e onglet : la zone tampon (de 3 à 13 mL), déjà modélisée par une droite, avec le point faux écarté ; ses cellules recopient l'onglet « Titrage »
+  const c2 = { A1: '=Titrage!A1', B1: '=Titrage!B1' };
+  VOLUMES.forEach((_, i) => { c2['A' + (i + 2)] = `=Titrage!A${i + 2}`; c2['B' + (i + 2)] = `=Titrage!B${i + 2}`; });
+  const l = VOLUMES.length + 1, ligneFaux = VOLUMES.indexOf(POINT_ABERRANT) + 1;
+  const gx = [{ id: 'gtampon', x: 330, y: 20, w: 460, h: 320, type: 'nuage', pts: true, ent: true, px: `A1:A${l}`, titre: 'Zone tampon : droite sur les mesures de 3 à 13 mL', tx: '', ty: '', res: true,
+    s: [{ p: `B1:B${l}`, axe: 'g', ms: [{ modele: 'affine', bmin: '3', bmax: '13' }], ex: [ligneFaux] }] }];
+  return { o: { o1: { nom: 'Titrage', c, f: {}, nl: 40, nc: 8 }, o2: { nom: 'Zone tampon', c: c2, f: {}, nl: 40, nc: 8, gx } }, ordre: ['o1', 'o2'], cs: 0 };
 }
