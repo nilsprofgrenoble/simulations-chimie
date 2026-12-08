@@ -106,7 +106,7 @@ const toks = p => ({
 });
 export const EUL_SAPP = [
   {
-    id: 'eul-sapp-lim', domaine: DOM, titre: 'Un objet lâché dans un fluide : accélération initiale et vitesse limite', noms: ['Accélération initiale', 'Vitesse limite'],
+    id: 'eul-sapp-lim', masquees: [0, 1], domaine: DOM, titre: 'Un objet lâché dans un fluide : accélération initiale et vitesse limite', noms: ['Accélération initiale', 'Vitesse limite'],
     gen,
     build: epure((p, q) => {
       const tokens = toks(p);
