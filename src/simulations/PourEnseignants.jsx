@@ -34,6 +34,8 @@ export function SimulationPourEnseignants({ naviguer }) {
   const lienEssaiDevoirs = { href: `${base}?sim=357`, onClick: e => { e.preventDefault(); naviguer(357); } };
   // essai public « créer sa classe » (n° 359)
   const lienEssaiClasse = { href: `${base}?sim=359`, onClick: e => { e.preventDefault(); naviguer(359); } };
+  // essai public du tableur (n° 400)
+  const lienEssaiTableur = { href: `${base}?sim=400`, onClick: e => { e.preventDefault(); naviguer(400); } };
   // essai public du TP à rendre (n° 358)
   const lienEssaiTP = { href: `${base}?sim=358`, onClick: e => { e.preventDefault(); naviguer(358); } };
   return (
@@ -113,6 +115,8 @@ export function SimulationPourEnseignants({ naviguer }) {
           </a>
         ))}
       </nav>
+
+      <p className="pe-intro" data-essai-tableur-intro>Envie de voir d’abord l’outil de travail des élèves ? <a data-essai-tableur-lien {...lienEssaiTableur}>Découvrir le tableur</a> : mesures, graphique, modèle et envoi au compte rendu, en 5 étapes, sans compte.</p>
 
       {/* 3 · Avec une classe : un parcours, chaque étape a son essai de 2 minutes */}
       <div className="ap-titre-section" id="avec-classe"><h2>Avec une classe : essayez chaque étape en 2 minutes</h2></div>

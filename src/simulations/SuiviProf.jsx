@@ -219,6 +219,7 @@ const ESSAIS_PROF = [
   { id: 359, titre: 'Créer ma classe', texte: 'Les comptes élèves, les fiches de connexion et le QR code.', pic: 'users' },
   { id: 357, titre: 'Donner un devoir', texte: 'Le donner, voir qui l’a fait, relancer les élèves en difficulté.', pic: 'pin' },
   { id: 349, titre: 'Questions en direct', texte: 'Une séance projetée au tableau, réponses sur téléphone.', pic: 'projector' },
+  { id: 400, titre: 'Le tableur', texte: 'Mesures, graphique, modèle, envoi au compte rendu : le vrai tableur, en 5 étapes.', pic: 'table' },
   { id: 358, titre: 'TP à rendre', texte: 'Un compte rendu à compléter, la copie de l’élève, votre retour.', pic: 'book' },
 ];
 function EssaisProf({ naviguer, onFermer }) {
