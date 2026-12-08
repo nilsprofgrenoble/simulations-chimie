@@ -21,6 +21,8 @@ export const RETIRES = new Set([
   // Calculs au-delà des capacités : cascade Beer + pKa, E(V) point par point, écart de potentiels par log(K/Qr), chaîne de 5 grandeurs, dilution à l'équilibre (exposants)
   // Luminosité d'un télescope (pupille de sortie D/G) hors programme
   '37:prevoir:tel-ana-oculaire',
+  // Rendement par équation du second degré (x_éq) : calcul sans lien avec l'esprit de la filière
+  '34:synthese-optimiser-xeq',
   '36:predo-beer', '36:tpt-potentiel-calcul', '36:sev-qr-calcul', '36:kcd-ka-calcul', '37:prevoir:sev-ana-dilution',
   // Pertes de charge : formule de Darcy (λ·L/d·½ρv²) hors programme, extrapolation ∝ Q³
   '77:plausible:flu-pertes-conduite', '77:plausible:flu-pertes-conduite-ok', '37:prevoir:pertes',
