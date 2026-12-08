@@ -85,7 +85,7 @@ export function BandeauCours({ meta, statut }) {
       if (!cr) { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); return; }
       const lu = await API.lire(cr.copie);
       const maj = {};
-      for (const o of ['tableur', 'grapheur']) for (const d of ((await API.documents(o).catch(() => [])) || [])) maj[d.id] = { maj: Date.parse(d.maj), titre: d.titre };
+      for (const o of ['tableur']) for (const d of ((await API.documents(o).catch(() => [])) || [])) maj[d.id] = { maj: Date.parse(d.maj), titre: d.titre };
       setControle({ avert: avertissementsRendu(lu && lu.etat, maj) });
     } catch { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }
   };

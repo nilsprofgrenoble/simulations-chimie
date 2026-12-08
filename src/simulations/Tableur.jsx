@@ -1,4 +1,4 @@
-import { lireOuverture, effacerOuverture, aller as allerOutil, ouvrirOnglet } from "../ouvertureFenetre";
+import { lireOuverture, effacerOuverture, ouvrirOnglet } from "../ouvertureFenetre";
 import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
 import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
@@ -21,7 +21,7 @@ import * as K from "./tableurClasseur";
 import { deposerFigure, demanderInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { ObjetGraphique, EditeurGraphique, lignesResultats, ApercuCalcul } from "./TableurGraphiques";
 import { referencesFormule, cellulesCitees } from "./tableurRefs";
-import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, versGrapheur as donneesGrapheur, colonneDe, SERIES_MAX, MODELES_GRAPHIQUE } from "./tableurGraphiques";
+import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, colonneDe, SERIES_MAX, MODELES_GRAPHIQUE } from "./tableurGraphiques";
 const NOM_MODELE_TABLEUR = Object.fromEntries(MODELES_GRAPHIQUE);
 import { SVG_MAX } from "./texteDoc";
 import { ecrire as ecrireNb, ecrireAvecIncertitude } from "./grapheurModele";
@@ -48,7 +48,6 @@ import { Emo, Pic } from '../Pictos';
 // ====================================================
 
 const CLE_OUTIL = 'tableur-outil-v1';
-const CLE_GRAPHEUR = 'grapheur-outil-v1';
 const NB_CELLULES_MAX = 6000, LONG_CELLULE_MAX = 300;
 const LARGEUR_MIN = 40, LARGEUR_MAX = 400;   // largeur totale d'une colonne (pixels, bordures comprises)
 const vide = () => ({ c: {}, f: {}, nl: 30, nc: 8, cs: 0 });
@@ -147,7 +146,6 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const barreRef = useRef(null);
   const basculerPlein = () => { if (!plein) setSansOutils(true); setPlein(!plein); };   // en grand écran : la feuille seule (les outils de mise en forme se rouvrent avec 🎨)   // sur téléphone, on entre en plein écran sans la barre de mise en forme
   const zoom = useZoom('zoom-tableur-v1');
-  const session = useSession(), connecte = estEleve(session) || estProf(session);
   const [remplissage, setRemplissage] = useState(null);   // { cible: {c,l} } pendant le glissement de la poignée
   const [plus, setPlus] = useState([]);   // plages ajoutées à la sélection avec Ctrl (plusieurs colonnes non voisines, comme dans Google Sheets)
   const racine = useRef(null), glisse = useRef(false), presse = useRef(null), valeursSeules = useRef(false), editRef = useRef(null), rempRef = useRef(null), editCourant = useRef(null);
@@ -777,17 +775,6 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       const ok = imprimerPage({ titre, corps: `${enteteImpression(titre)}<div class="imp-graphique">${new XMLSerializer().serializeToString(svg)}</div><div class="imp-bloc imp-note">${lignes}</div>` });
       if (!ok) setMsg(MSG_FENETRE_BLOQUEE);
       return;
-    }
-    if (action === 'grapheur') {
-      const etatG = donneesGrapheur(g, calc);
-      if (cr && cr.sourceId) { try { window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ id: cr.sourceId, outil: 'tableur', titre: cr.titre || '', t: Date.now() })); } catch { /* rien */ } }   // pour le bouton « Retour au tableur » dans le grapheur
-      try {
-        if (connecte) { const id = await API.creer(`Graphique : ${etatG.colonnes.map(c => c.nom).join(', ').slice(0, 40)}`, etatG, 'grapheur'); allerOutil('grapheur', typeof id === 'string' ? id : null); return; }
-        let existe = false; try { existe = window.localStorage.getItem(CLE_GRAPHEUR) !== null; } catch { /* rien */ }
-        if (existe && !window.confirm('Le grapheur contient déjà un travail sur cet appareil. Le remplacer par les données de ce graphique ?')) return;
-        try { window.localStorage.setItem(CLE_GRAPHEUR, JSON.stringify(etatG)); } catch { setMsg('Impossible de transmettre les données au grapheur (stockage du navigateur indisponible).'); return; }
-        allerOutil('grapheur', null);
-      } catch { setMsg('Le grapheur n’a pas pu être préparé : réessayez dans un instant.'); }
     }
   };
   // Impression : la zone utilisée (cellules remplies ou mises en forme), avec la mise en forme ; sans quadrillage, comme dans un vrai tableur

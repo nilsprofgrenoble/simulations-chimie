@@ -101,7 +101,6 @@ function Outils({ onStart, energyUrl }) {
       <h2>Aussi sur le site</h2>
       <ul className="am-outils">
         <li><button type="button" onClick={() => onStart(324)}><IconeFichier type="tableur" t={30}/><span>Tableur</span></button></li>
-        <li><button type="button" onClick={() => onStart(124)}><IconeFichier type="grapheur" t={30}/><span>Grapheur</span></button></li>
         <li><button type="button" onClick={() => onStart(325)}><IconeFichier type="texte" t={30}/><span>Texte</span></button></li>
         <li><button type="button" onClick={() => onStart(104)}><Pic n="trophy" t={28}/><span>Classement</span></button></li>
         <li><a href={energyUrl}><Pic n="bolt" t={28}/><span>Energy@School</span></a></li>
@@ -142,10 +141,10 @@ function Carrousel({ onStart, profil }) {
     { cle: 'direct', titre: 'Questions en direct', sous: 'Toute la classe répond, en une minute', gif: directAnim, jpg: directFixe, alt: 'Animation : une question projetée au tableau, les réponses des élèves sur leur téléphone, puis le classement',
       texte: 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Réponses et classement s’affichent en direct.', pastille: prof ? 'Disponible' : 'Essai sans compte',
       actions: prof ? [{ t: 'Essayer une séance', f: () => onStart(349) }, { t: 'Mes classes', f: () => onStart(40) }] : [{ t: 'Essayer sans compte', f: () => onStart(349) }, { t: 'Rejoindre avec un code', f: () => onStart(352) }] },
-    { cle: 'classe', titre: 'Exploiter ses mesures en classe', sous: 'TP, tableur, grapheur et devoirs rendus', gif: mesuresAnim, jpg: mesuresFixe, alt: 'Animation : des mesures de tension et d’intensité saisies dans le tableur, les points qui apparaissent dans le graphique, puis la droite de modélisation avec son coefficient k = 0,22',
-      texte: 'Recevoir un TP à compléter, saisir et tracer ses mesures dans le tableur et le grapheur, rédiger son compte rendu, le rendre et lire le retour de l’enseignant.', pastille: profil ? 'Disponible' : 'Avec un compte',
+    { cle: 'classe', titre: 'Exploiter ses mesures en classe', sous: 'TP, tableur et devoirs rendus', gif: mesuresAnim, jpg: mesuresFixe, alt: 'Animation : des mesures de tension et d’intensité saisies dans le tableur, les points qui apparaissent dans le graphique, puis la droite de modélisation avec son coefficient k = 0,22',
+      texte: 'Recevoir un TP à compléter, saisir et tracer ses mesures dans le tableur, rédiger son compte rendu, le rendre et lire le retour de l’enseignant.', pastille: profil ? 'Disponible' : 'Avec un compte',
       actions: profil
-        ? [{ t: eleve ? 'Mes devoirs' : 'Mon espace enseignant', f: () => onStart(eleve ? 39 : 40) }, { t: 'Tableur', f: () => onStart(324) }, { t: 'Grapheur', f: () => onStart(124) }]
+        ? [{ t: eleve ? 'Mes devoirs' : 'Mon espace enseignant', f: () => onStart(eleve ? 39 : 40) }, { t: 'Tableur', f: () => onStart(324) }]
         : [{ t: 'Donner un devoir (essai)', f: () => onStart(357) }, { t: 'Voir ce que ça permet', f: () => onStart(105) }] },
   ];
   const piste = useRef(null);

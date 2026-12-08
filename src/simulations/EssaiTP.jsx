@@ -371,7 +371,7 @@ function FinTP({ prof, onVraie, onRefaire, onDevoirs }) {
   const plus = [
     ['users', 'En binôme ou en groupe', 'Une copie par groupe, un commentaire commun, un niveau pour chacun.'],
     ['file', 'Trois façons de donner un document', 'Lecture seule, une copie par élève, ou un document commun que tous modifient.'],
-    ['chartup', 'Tableur, grapheur, compte rendu', 'Tableaux et graphiques passent au compte rendu en un clic ; si les mesures changent, il le signale.'],
+    ['chartup', 'Tableur et compte rendu', 'Tableaux et graphiques passent au compte rendu en un clic ; si les mesures changent, il le signale.'],
     ['check', 'Un contrôle avant de rendre', 'Compte rendu vide, sans figure, données modifiées : l’élève est prévenu avant de rendre.'],
   ];
   return (

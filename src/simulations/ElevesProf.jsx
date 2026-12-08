@@ -185,7 +185,6 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                     {onApercu && <button onClick={() => onApercu(x.e.user_id)} style={stylePetitBouton(false, '#1f7a72')}><Pic n="eye"/> Voir comme cet élève</button>}
                     {admin && <>
-                    <button onClick={() => setVue(g => (g === `grapheur:${x.e.user_id}` ? null : `grapheur:${x.e.user_id}`))} aria-expanded={vue === `grapheur:${x.e.user_id}`} style={stylePetitBouton(vue === `grapheur:${x.e.user_id}`, '#1a7abf')}><Pic n="chartup"/> Grapheur de l’élève</button>
                     <button onClick={() => setVue(g => (g === `tableur:${x.e.user_id}` ? null : `tableur:${x.e.user_id}`))} aria-expanded={vue === `tableur:${x.e.user_id}`} style={stylePetitBouton(vue === `tableur:${x.e.user_id}`, '#15803d')}><Pic n="abacus"/> Tableur de l’élève</button>
                     <button onClick={() => setVue(g => (g === `texte:${x.e.user_id}` ? null : `texte:${x.e.user_id}`))} aria-expanded={vue === `texte:${x.e.user_id}`} style={stylePetitBouton(vue === `texte:${x.e.user_id}`, '#7c3aed')}><Pic n="pencil"/> Document de l’élève</button>
                     </>}

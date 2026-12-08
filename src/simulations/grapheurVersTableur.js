@@ -26,7 +26,7 @@ export function grapheurVersClasseur(e) {
       const t = col.formule ? ecrireNb(valeurs[j][i]) : String(lignes[i][j] ?? '').trim();
       if (t !== '') c[adresse(j, i + 1)] = t;
     }
-    if (col.formule) notes.push(`${nomColonne(j)} (${col.nom}) : calculée dans le grapheur par « ${col.formule} » ; reprise ici en valeurs.`);
+    if (col.formule) notes.push(`Colonne ${nomColonne(j)} (${col.nom}) : calculée dans le grapheur par « ${col.formule} » ; reprise ici en valeurs.`);
   }
   let derniere = nL;
   notes.forEach((t, k) => { c[adresse(0, nL + 2 + k)] = t; f[adresse(0, nL + 2 + k)] = { i: 1, fg: '#475569' }; derniere = nL + 2 + k; });
@@ -38,7 +38,7 @@ export function grapheurVersClasseur(e) {
   if (iy < nC) series.push({ p: plage(iy), axe: 'g', ms: msPrincipaux, ...(Number.isInteger(e.iu) && e.iu >= 0 && e.iu < nC ? { pu: plage(e.iu) } : {}) });
   (e.courbes || []).forEach(k => { if (Number.isInteger(k.iy) && k.iy < nC && series.length < SERIES_MAX) series.push({ p: plage(k.iy), axe: k.place === 'd' ? 'd' : 'g', ms: k.mo && k.ms ? k.ms : [],
     ...(Number.isInteger(k.ix) && k.ix >= 0 && k.ix < nC && k.ix !== ix ? { px: plage(k.ix) } : {}) }); });   // abscisse propre de la courbe (ex. deux cinétiques à des instants différents)
-  const gx = ix < nC && series.length ? [{ id: 'g' + Date.now().toString(36), x: Math.min(nC, 6) * 110 + 30, y: 10, w: 480, h: 340, type: e.modeP || 'nuage', pts: e.ptsP !== false, ent: true,
+  const gx = ix < nC && series.length ? [{ id: 'g' + Date.now().toString(36), x: Math.min(nC, 6) * 112 + 64, y: 10, w: 480, h: 340, type: e.modeP || 'nuage', pts: e.ptsP !== false, ent: true,
     px: plage(ix), s: series, titre: '', tx: '', ty: '', res: true, logx: !!e.logx, logy: !!e.logy }] : [];
   const cl = normaliser(null), id = cl.ordre[0];
   cl.o[id] = { ...cl.o[id], nom: 'Mesures', c, f, nl: Math.max(30, derniere + 2), nc: Math.max(8, nC + 5), gx };

@@ -241,7 +241,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
         <span style={{ alignSelf: 'center', display: 'flex', gap: 8, alignItems: 'center' }}>
           {profil?.role === 'prof' && !espace && <button onClick={() => naviguer(40)} aria-label="Mes classes : devoirs et travaux des élèves" title="Mes classes : devoirs et travaux des élèves" data-bouton-classe
             style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: large ? '6px 13px' : '6px 9px', minHeight: 36, borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, border: `2px solid ${activeId === 40 ? ACCENT : BORD}`, background: activeId === 40 ? ACCENT_CLAIR : 'white', color: TXT, flexShrink: 0 }}><span aria-hidden="true">🏫</span>{large && 'Mes classes'}</button>}
-          {espace && <BoutonEspace ouvert={ouvert === 'espace'} surOutil={[124, 324, 325, 326].includes(activeId)} large={large} onClick={() => setOuvert(o => o === 'espace' ? null : 'espace')} />}
+          {espace && <BoutonEspace ouvert={ouvert === 'espace'} surOutil={[324, 325, 326].includes(activeId)} large={large} onClick={() => setOuvert(o => o === 'espace' ? null : 'espace')} />}
           {large && <button onClick={() => setOuvert(o => o === 'code' ? null : 'code')} aria-expanded={ouvert === 'code'} title="Retrouver un exercice avec son code"
             style={{ padding: '6px 12px', borderRadius: 999, border: `2px solid ${BORD}`, background: ouvert === 'code' ? '#f1f5f9' : 'white', cursor: 'pointer', fontSize: 14, fontWeight: 700, color: TXT, fontFamily: 'inherit' }}>Code</button>}
           {iconeCompte}

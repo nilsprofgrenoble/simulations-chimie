@@ -376,7 +376,7 @@ const SimulationHistoireLabo = paresseux(() => import("./simulations/HistoireLab
 const SimulationHistoirePercutafeine = paresseux(() => import("./simulations/HistoirePercutafeine"), "SimulationHistoirePercutafeine");
 const SimulationLaserMaze = paresseux(() => import("./simulations/JeuLaserMaze"), "SimulationLaserMaze");
 const SimulationCuisineDilution = paresseux(() => import("./simulations/JeuCuisineDilution"), "SimulationCuisineDilution");
-const SimulationGrapheur = paresseux(() => import("./simulations/Grapheur"), "SimulationGrapheur");
+const SimulationGrapheur = paresseux(() => import("./simulations/GrapheurRetire"), "SimulationGrapheur");   // ancienne adresse du grapheur (retiré) : renvoie vers le tableur
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
 const SimulationMesDocuments = paresseux(() => import("./simulations/MesDocuments"), "SimulationMesDocuments");
@@ -769,7 +769,7 @@ const SIMULATIONS = [
   // Jeux : Laser Maze (optique) et Urgence au labo (dilutions) ; ?sim=290 et ?sim=291
   { id:290, label:"Laser Maze (jeu, optique géométrique)", niveau:"COMPTE", icon:"🔦", color:"#0b4f94", component: SimulationLaserMaze },
   { id:291, label:"Urgence au labo : dilutions (jeu)", niveau:"COMPTE", icon:"🧪", color:"#c2410c", component: SimulationCuisineDilution },
-  // Grapheur (tableau → nuage de points → modèle → écarts → hypothèses) : outil hors menu, ouvert par son lien (?sim=124), en attendant la relecture de Nils
+  // Grapheur : retiré le 8 décembre 2026 (ses fonctions sont dans le tableur) ; l’adresse ?sim=124 affiche seulement un message d’orientation
   { id:124, label:"Grapheur", niveau:"COMPTE", icon:"📈", color:"#1d4ed8", component: SimulationGrapheur },
   // Tableur (cellules, formules, recopie, envoi vers le grapheur) : outil hors menu, ouvert par son lien (?sim=324), réservé à l'administrateur pour l'instant
   { id:324, label:"Tableur", niveau:"COMPTE", icon:"🧮", color:"#15803d", component: SimulationTableur },
@@ -890,7 +890,7 @@ const JEUX_CLAIRS = [290, 291];   // jeux « aux couleurs du site » : page ordi
 // Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur, 325 : Traitement de texte).
 import { OUTILS_BROUILLON, OUTILS_COMPTES } from "./brouillons";
 import MasqueTitreDouble from "./MasqueTitreDouble";
-const OUTILS_ADMIN_IDS = OUTILS_BROUILLON;
+const OUTILS_ADMIN_IDS = OUTILS_BROUILLON.filter(id => id !== 124);   // le grapheur (retiré) n’apparaît plus dans le menu
 const FONDS_JEUX = {
   79: "radial-gradient(ellipse at 50% 0%, #1b2a5c 0%, #070d24 55%, #03060f 100%)",
   80: "linear-gradient(180deg, #0b3b5e 0%, #082a45 50%, #04182a 100%)",
@@ -1013,7 +1013,7 @@ export default function App() {
   // Outil de travail sur ses mesures ouvert sans compte : au lieu d'un retour muet à l'accueil, une page qui explique et propose de se connecter
   const [estOngletDoc] = useState(ongletDocument);   // propre à cet onglet : reste vrai après un rechargement
   const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
-  const modeDocument = estOngletDoc && [124, 324, 325].includes(activeId);
+  const modeDocument = estOngletDoc && [324, 325].includes(activeId);
   useEffect(() => { document.documentElement.classList.toggle('mode-document', modeDocument); return () => document.documentElement.classList.remove('mode-document'); }, [modeDocument]);   // mise en page « document » (feuille à la hauteur de l'écran)
   const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte || compteConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
   useEffect(() => { restaurer(); }, []);
@@ -1030,11 +1030,11 @@ export default function App() {
   const [plotlyReady, setPlotlyReady] = useState(false);
   const [copyMsg, setCopyMsg] = useState('');
   useEffect(() => { if (SIMS_PLOTLY.has(idAffiche)) chargerPlotly().catch(() => {}); }, [idAffiche]);
-  // Outils de travail sur données (Grapheur 124, Tableur 324, Traitement de texte 325) : page plus large que la colonne standard, pour profiter des grands écrans
+  // Outils de travail sur données (Tableur 324, Traitement de texte 325) : page plus large que la colonne standard, pour profiter des grands écrans
   useEffect(() => {
     const racine = document.getElementById('root');
     if (!racine) return;
-    racine.classList.toggle('page-large', [124, 324, 325].includes(idAffiche));
+    racine.classList.toggle('page-large', [324, 325].includes(idAffiche));
     return () => racine.classList.remove('page-large');
   }, [idAffiche]);
   useEffect(() => {
@@ -1163,7 +1163,7 @@ export default function App() {
 
   // Tableur, Texte, Grapheur : on donne un TP (le document ouvert est proposé), pas une « simulation »
   function donnerDevoir() {
-    if (activeId === 124 || activeId === 324 || activeId === 325) {
+    if (activeId === 324 || activeId === 325) {
       try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); window.sessionStorage.setItem('tp-nouveau-v1', JSON.stringify(d || {})); } catch { /* sans mémorisation : TP vide */ }
       naviguer(40); return;
     }
@@ -1179,7 +1179,7 @@ export default function App() {
       <div className="barre-document">
         <button type="button" className="barre-document-retour" onClick={() => naviguer(326)} title="Retour à Mes documents" aria-label="Retour à Mes documents">
           <LogoPaillasse taille={30} avecTexte={false}/></button>
-        <span className="barre-document-outil" title={active.label}><Pic n={activeId === 325 ? 'file' : activeId === 124 ? 'chartup' : 'table'}/></span>
+        <span className="barre-document-outil" title={active.label}><Pic n={activeId === 325 ? 'file' : 'table'}/></span>
         {/* nom du document, état d'enregistrement et actions du document (BarreEspaces s'y place quand un compte est connecté) */}
         <div id="barre-document-doc" className="barre-document-doc"><span className="barre-document-nom-outil">{active.label}</span></div>
         <button type="button" className="barre-document-ic" onClick={() => { const b = document.querySelector('[data-calculatrice-bouton]'); if (b) b.click(); }} title="Calculatrice" aria-label="Calculatrice"><Pic n="calc"/></button>
@@ -1219,15 +1219,15 @@ export default function App() {
             ...styles.topBar,
             maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box",
           }}>
-            <span aria-hidden="true" className="barre-titre-ico" style={{ width: 56, height: 56, borderRadius: 18, background: [124, 324, 325].includes(activeId) ? 'transparent' : `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}>{({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId] ? <IconeFichier type={({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId]} t={44}/> : <Emo e={active.icon} t={34}/>}</span>
+            <span aria-hidden="true" className="barre-titre-ico" style={{ width: 56, height: 56, borderRadius: 18, background: [324, 325].includes(activeId) ? 'transparent' : `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}>{({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId] ? <IconeFichier type={({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId]} t={44}/> : <Emo e={active.icon} t={34}/>}</span>
             <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
                 {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}
               </span>
             </h1>
-            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 82) && (
+            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
-                <Pic n="pin"/>{activeId === 124 || activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
+                <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
             <button onClick={partager} className="barre-titre-partage" aria-label="Partager le lien de cette page" style={{
               display:"flex", alignItems:"center", gap:6,
