@@ -5,6 +5,7 @@ import { useSuivi } from "../suivi";
 import { Pic } from "../Pictos";
 import { mel, champOk } from "./AtelierSituationsBanque";
 import { Visuel, EnonceLisible } from "./SchemasC1";
+import LegendeHorizontale from "./LegendeHorizontale";
 
 // ====================================================
 //  « COMPRENDRE UNE SITUATION » : exercices à étapes (QCM et saisies), affichés dans l'atelier S'APP (sim 34)
@@ -42,7 +43,7 @@ export function SituationCarte({ def }) {
   const ok = (e, i) => (e.type === 'saisie'
     ? e.champs.every(c => champOk(c, tous))
     : e.type === 'legende'
-      ? e.points.every(p => (rep[e.id] || {})[p.n] === p.bonne)
+      ? e.zones.every(z => (rep[e.id] || {})[z.id] === z.bonne)
       : rep[e.id] != null && e.o[rep[e.id]][1]);
   const reussi = ex.etapes.every((e, i) => chk[e.id] && ok(e, i));
   const suivi = useSuivi(`34:${def.id}`, reussi);
@@ -74,23 +75,10 @@ export function SituationCarte({ def }) {
             <div style={{ fontSize: 14.5, marginBottom: 6 }}>{T(e.q)}</div>
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
             {e.type === 'legende' ? (
-              <div data-legende style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <Visuel schema={{ type: 'boucleLegende', points: e.points.map(p => ({ n: p.n, x: p.x, y: p.y })) }}/>
-                {e.points.map(p => {
-                  const v = (rep[e.id] || {})[p.n], bonP = v === p.bonne;
-                  return (
-                    <div key={p.n} data-point={p.n} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <span style={{ display: 'inline-flex', width: 24, height: 24, borderRadius: 12, background: ORANGE_GUIDE, color: 'white', fontWeight: 800, alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>{p.n}</span>
-                      <select aria-label={`Repère ${p.n}`} value={v ?? ''} onChange={x => { const val = x.target.value; setRep(r => ({ ...r, [e.id]: { ...(r[e.id] || {}), [p.n]: val } })); setChk(k => ({ ...k, [e.id]: false })); }}
-                        style={{ fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}`, flex: '1 1 140px', minWidth: 0, maxWidth: 260 }}>
-                        <option value="">— choisir —</option>
-                        {ex.perms[i].map(k => <option key={k} value={e.termes[k][0]}>{e.termes[k][1]}</option>)}
-                      </select>
-                      {corrigee && <span style={{ fontWeight: 700, color: bonP ? VERT : ROUGE }}>{bonP ? <Pic n="ok"/> : <Pic n="ko"/>}</span>}
-                      {corrigee && !bonP && voir && <span style={{ fontSize: 13, color: '#075985' }}>→ {e.termes.find(t => t[0] === p.bonne)[1]}</span>}
-                    </div>);
-                })}
-                {corrigee && <Verdict ok={bon}>{bon ? 'Tous les repères sont justes.' : 'Au moins un repère est à revoir : suivez le sens des flèches.'}</Verdict>}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <LegendeHorizontale zones={e.zones} termes={e.termes} nomProcede={e.nomProcede} valeur={rep[e.id] || {}} corrige={corrigee} voir={voir}
+                  onChange={v => { setRep(r => ({ ...r, [e.id]: v })); setChk(k => ({ ...k, [e.id]: false })); }}/>
+                {corrigee && <Verdict ok={bon}>{bon ? 'Toutes les étiquettes sont à la bonne place.' : 'Au moins une étiquette est mal placée : suivez le sens des flèches.'}</Verdict>}
                 {corrigee && (bon || voir) && <Expl>{T(e.expl)}</Expl>}
               </div>
             ) : e.type === 'saisie' ? (
