@@ -87,7 +87,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nbr = (x, d) => M.fr(x, d);
 export const ATT_SAPP = [
   {
-    id: 'att-sapp-libre', schema: () => ({ type: 'attSchema', type2: 'libre' }), domaine: DOM, titre: 'Intensité et puissance reçue en propagation libre', noms: ['Intensité reçue', 'Puissance reçue'],
+    id: 'att-sapp-libre', masquees: [0, 1], schema: () => ({ type: 'attSchema', type2: 'libre' }), domaine: DOM, titre: 'Intensité et puissance reçue en propagation libre', noms: ['Intensité reçue', 'Puissance reçue'],
     gen: () => { const P = tire([1.5, 2, 3, 5]), d = tire([20, 30, 50, 80]), S = tire([2, 4, 6, 8]), I = M.intensite(P, d) * 1e6; return { P, d, S, I, Pr: M.puissanceRecue(P, d, S * 1e-4) * 1e9, f: tire([100, 900, 2400]), h: tire([2, 5, 12]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -102,7 +102,7 @@ export const ATT_SAPP = [
     }),
   },
   {
-    id: 'att-sapp-db', schema: () => ({ type: 'attSchema', type2: 'guide' }), domaine: DOM, titre: 'Atténuation en décibels et atténuation linéique', noms: ['Atténuation de la ligne', 'Atténuation linéique'],
+    id: 'att-sapp-db', masquees: [0, 1], schema: () => ({ type: 'attSchema', type2: 'guide' }), domaine: DOM, titre: 'Atténuation en décibels et atténuation linéique', noms: ['Atténuation de la ligne', 'Atténuation linéique'],
     gen: () => { const Ps = tire([0.25, 0.5, 1, 2]), r = tire([2, 4, 5, 8, 10, 20, 25, 40, 50]), L = tire([0.5, 0.8, 1.2, 2, 2.5]), A = M.dbPar(r); return { Pe: Ps * r, Ps, L, A, al: A / L, Z: tire([50, 75]), f: tire([1, 10, 100]) }; },
     build: epure((p, q) => {
       const tokens = {

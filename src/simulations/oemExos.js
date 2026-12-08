@@ -88,7 +88,7 @@ const LAMS = [120, 250, 300, 450, 550, 700, 1000, 1500, 10000];
 const MILS = [['l’eau', 1.33], ['le verre', 1.5], ['le saphir', 1.77], ['le diamant', 2.42]];
 export const OEM_SAPP = [
   {
-    id: 'oem-sapp-photon', schema: () => ({ type: 'oemSchema', type2: 'photon' }), domaine: DOM, titre: 'Fréquence et énergie d’un photon', noms: ['Fréquence d’un rayonnement', 'Énergie d’un photon en électronvolts'],
+    id: 'oem-sapp-photon', masquees: [0, 1], schema: () => ({ type: 'oemSchema', type2: 'photon' }), domaine: DOM, titre: 'Fréquence et énergie d’un photon', noms: ['Fréquence d’un rayonnement', 'Énergie d’un photon en électronvolts'],
     gen: () => ({ lam: tire(LAMS), P: tire([5, 20, 50, 100]), dt: tire([2, 10, 30, 60]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -102,7 +102,7 @@ export const OEM_SAPP = [
     }),
   },
   {
-    id: 'oem-sapp-indice', schema: () => ({ type: 'oemSchema', type2: 'milieu' }), domaine: DOM, titre: 'Lumière dans un milieu transparent', noms: ['Longueur d’onde dans le milieu', 'Indice du milieu'],
+    id: 'oem-sapp-indice', masquees: [0, 1], schema: () => ({ type: 'oemSchema', type2: 'milieu' }), domaine: DOM, titre: 'Lumière dans un milieu transparent', noms: ['Longueur d’onde dans le milieu', 'Indice du milieu'],
     gen: () => { const [nom, n] = tire(MILS), l0 = tire([450, 500, 580, 650, 700]); return { nom, n, l0, f: Math.round(3.00e5 / l0), e: tire([2, 5, 10]) }; },
     build: epure((p, q) => {
       const vAff = Math.round(300 / p.n) / 100;

@@ -105,7 +105,7 @@ const gen = () => {
 };
 export const RMNS_SAPP = [
   {
-    id: 'rmns-sapp-integration', domaine: DOM, titre: 'Un spectre RMN : nombre de H d’un signal', noms: ['Hauteur de palier pour 1 H', 'Nombre de H du signal'],
+    id: 'rmns-sapp-integration', masquees: [0, 1], domaine: DOM, titre: 'Un spectre RMN : nombre de H d’un signal', noms: ['Hauteur de palier pour 1 H', 'Nombre de H du signal'],
     gen,
     build: epure((p, q) => {
       const m = MOL[p.id], x = m.liste[p.i], H = p.h.reduce((s, v) => s + v, 0);

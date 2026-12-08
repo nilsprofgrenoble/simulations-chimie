@@ -102,7 +102,7 @@ export const LCD_SAPP = [
     }),
   },
   {
-    id: 'lcd-sapp-segments', schema: () => ({ type: 'lcdSchema', type2: 'segments' }), domaine: DOM, titre: 'Segments sous tension pour écrire un chiffre', noms: ['Nombre de segments sous tension', 'Nombre de segments sans tension'],
+    id: 'lcd-sapp-segments', masquees: [0, 1], schema: () => ({ type: 'lcdSchema', type2: 'segments' }), domaine: DOM, titre: 'Segments sous tension pour écrire un chiffre', noms: ['Nombre de segments sous tension', 'Nombre de segments sans tension'],
     gen: () => { const d = tire([0, 1, 2, 3, 4, 5, 7]); return { d, n: NSEG[d], N: 7, U: tire([3, 5, 12]), f: tire([50, 60, 100]) }; },
     build: epure((p, q) => {
       const tokens = {

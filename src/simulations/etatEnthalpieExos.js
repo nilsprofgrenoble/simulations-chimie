@@ -101,7 +101,7 @@ const fr = (x, d) => Number(x).toFixed(d).replace('.', ',');
 
 export const ENCH_SAPP = [
   {
-    id: 'ench-sapp-ethanol', domaine: DOM, titre: 'Chauffer puis vaporiser de l’éthanol', noms: ['Chauffage du liquide', 'Vaporisation'],
+    id: 'ench-sapp-ethanol', masquees: [0, 1], domaine: DOM, titre: 'Chauffer puis vaporiser de l’éthanol', noms: ['Chauffage du liquide', 'Vaporisation'],
     gen: () => ({ m: tire([100, 150, 200, 250]), Ti: tire([15, 20, 25]), P: tire([150, 300]), rho: 0.789 }),
     build: epure((p, q) => {
       const tokens = {

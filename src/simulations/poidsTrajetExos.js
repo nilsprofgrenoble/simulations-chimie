@@ -99,7 +99,7 @@ const G = 9.8;
 const fmtZ = z => String(z).replace('.', ',');
 export const PDT_SAPP = [
   {
-    id: 'pdt-sapp-descente', domaine: DOM, titre: 'Chariot sur un rail : travail du poids et vitesse atteinte', noms: ['Travail du poids du chariot', 'Vitesse du chariot en bas du rail'],
+    id: 'pdt-sapp-descente', masquees: [0, 1], domaine: DOM, titre: 'Chariot sur un rail : travail du poids et vitesse atteinte', noms: ['Travail du poids du chariot', 'Vitesse du chariot en bas du rail'],
     gen: () => { let zA, zB; do { zA = tire([0.8, 1.0, 1.2, 1.5, 2.0]); zB = tire([0, 0.2, 0.3, 0.4]); } while (zA - zB < 0.5); return { m: tire([1, 2, 3, 4]), zA, zB, zM: Math.round((zA + zB) * 50) / 100, L: tire([3, 4, 5, 6]) }; },
     build: epure((p, q) => {
       const W = p.m * G * (p.zA - p.zB);
@@ -123,7 +123,7 @@ export const PDT_SAPP = [
     }),
   },
   {
-    id: 'pdt-sapp-frott', domaine: DOM, titre: 'Palet avec frottement : travail du frottement et vitesse au retour', noms: ['Travail de la force de frottement', 'Vitesse du palet à son retour'],
+    id: 'pdt-sapp-frott', masquees: [0, 1], domaine: DOM, titre: 'Palet avec frottement : travail du frottement et vitesse au retour', noms: ['Travail de la force de frottement', 'Vitesse du palet à son retour'],
     gen: () => { let o; do { o = { m: tire([0.5, 1, 2]), v0: tire([3, 4, 5, 6]), f: tire([0.5, 1, 2]), L: tire([1, 2, 3]), k: tire([100, 200, 400]), h: tire([0.8, 1.0, 1.2]) }; } while (o.v0 * o.v0 - 4 * o.f * o.L / o.m < 4); return o; },
     build: epure((p, q) => {
       const Wf = -2 * p.f * p.L, v2 = p.v0 * p.v0 + 2 * Wf / p.m;

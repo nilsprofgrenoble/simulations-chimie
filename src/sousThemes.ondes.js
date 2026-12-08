@@ -46,7 +46,7 @@ export default {
     { id: 'son', nom: 'Le son : hauteur, timbre et niveau sonore', capacite: 'Distinguer hauteur et timbre ; relier l’intensité sonore au niveau en décibels et prévoir l’effet d’une distance ou d’une source de plus.',
       refs: ['36:dop-calcul', '36:dopg-calcul', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '77:plausible:son-deux-sources-niveau'] },
     { id: 'onde-sinus', nom: 'Onde progressive sinusoïdale : périodicités, longueur d’onde et photon', capacite: 'Caractériser une onde progressive sinusoïdale par sa fréquence, sa période, sa longueur d’onde et sa célérité ; distinguer périodicité temporelle et spatiale ; exploiter λ = v·T ; exploiter E = h·f pour un photon.',
-      refs: ['37:prevoir:ondsi-ana-photo', '37:prevoir:ondsi-ana-freq', '37:prevoir:ondsi-ana-milieu', '77:plausible:ondsi-val-ultrason', '34:ondsi-sapp-hp', '34:ondsi-sapp-laser', '36:ondsi-relations'] },
+      refs: ['37:prevoir:ondsi-ana-photo', '37:prevoir:ondsi-ana-freq', '37:prevoir:ondsi-ana-milieu', '77:plausible:ondsi-val-ultrason', '36:ondsi-relations'] },
     { id: 'onde-puissance', nom: 'Puissance moyenne et amplitude', capacite: 'Exprimer la relation de proportionnalité entre la puissance moyenne transportée par une onde et le carré de l’amplitude du signal.',
       refs: ['37:prevoir:ondsi-ana-puissance', '77:plausible:ondsi-val-puissance', '36:ondsi-puissance'] },
     { id: 'echographie', nom: 'Ultrasons et échographie', capacite: 'Déterminer une distance à partir du retard d’un écho ; choisir la fréquence d’une sonde (résolution et absorption).',

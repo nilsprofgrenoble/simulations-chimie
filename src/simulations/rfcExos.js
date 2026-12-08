@@ -100,7 +100,7 @@ const C0 = [12, 18, 27, 35, 44, 53, 61, 72, 85];
 const nbr = (x, d) => M.fr(x, d);
 export const RFC_SAPP = [
   {
-    id: 'rfc-sapp-dosage', schema: () => ({ type: 'rfcSchema', type2: 'abbe' }), domaine: DOM, titre: 'Dosage par réfractométrie et incertitude', noms: ['Concentration de l’échantillon', 'Incertitude-type sur la concentration'],
+    id: 'rfc-sapp-dosage', masquees: [0, 1], schema: () => ({ type: 'rfcSchema', type2: 'abbe' }), domaine: DOM, titre: 'Dosage par réfractométrie et incertitude', noms: ['Concentration de l’échantillon', 'Incertitude-type sur la concentration'],
     gen: () => { const res = tire([0.001, 0.0005]), n = M.lireN(M.nSol(tire(C0)), res), c = M.concentration(n), u = M.uConc(M.uB(res)); return { res, n, c, u, T: tire([20, 22]), V: tire([2, 5, 10]) }; },
     build: epure((p, q) => {
       const tokens = {
@@ -115,7 +115,7 @@ export const RFC_SAPP = [
     }),
   },
   {
-    id: 'rfc-sapp-etalons', schema: () => ({ type: 'rfcSchema', type2: 'droite' }), domaine: DOM, titre: 'Interpolation entre deux étalons', noms: ['Concentration de l’échantillon', 'Incertitude-type sur la concentration'],
+    id: 'rfc-sapp-etalons', masquees: [0, 1], schema: () => ({ type: 'rfcSchema', type2: 'droite' }), domaine: DOM, titre: 'Interpolation entre deux étalons', noms: ['Concentration de l’échantillon', 'Incertitude-type sur la concentration'],
     gen: () => {
       const c1 = tire([0, 10, 20]), c2 = tire([60, 80, 100]), res = tire([0.001, 0.0005]), n1 = Math.round(M.nSol(c1) * 1e4) / 1e4, n2 = Math.round(M.nSol(c2) * 1e4) / 1e4;
       const n = M.lireN(M.nSol(tire(C0)), res), c = c1 + (n - n1) * (c2 - c1) / (n2 - n1), u = (M.uB(res)) * (c2 - c1) / (n2 - n1);

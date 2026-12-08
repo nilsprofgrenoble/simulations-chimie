@@ -90,7 +90,7 @@ const CONCS_SAPP = [0.0010, 0.0050, 0.010, 0.050];
 const nom = n => (n === 2 ? 'racine carrée' : 'racine cubique');
 export const HYD_SAPP = [
   {
-    id: 'hyd-sapp-seuil', schema: () => ({ type: 'becher', gauche: 'ions métalliques' }), domaine: DOM, titre: 'Début de précipitation d’un hydroxyde : [HO⁻] puis pH', noms: ['Concentration en HO⁻ de début de précipitation', 'pH de début de précipitation'],
+    id: 'hyd-sapp-seuil', masquees: [0, 1], schema: () => ({ type: 'becher', gauche: 'ions métalliques' }), domaine: DOM, titre: 'Début de précipitation d’un hydroxyde : [HO⁻] puis pH', noms: ['Concentration en HO⁻ de début de précipitation', 'pH de début de précipitation'],
     gen: () => ({ cat: tire(M.ORDRE), c: tire(CONCS_SAPP) }),
     build: epure((p, q) => {
       const cat = C[p.cat], oh = M.ohSeuil(cat, p.c), ph = M.phDe(oh);
@@ -110,7 +110,7 @@ export const HYD_SAPP = [
     }),
   },
   {
-    id: 'hyd-sapp-fenetre', domaine: DOM, titre: 'Séparer deux cations par le pH : bornes de la fenêtre', noms: ['pH de fin de précipitation du premier hydroxyde', 'pH de début de précipitation du second hydroxyde'],
+    id: 'hyd-sapp-fenetre', masquees: [0, 1], domaine: DOM, titre: 'Séparer deux cations par le pH : bornes de la fenêtre', noms: ['pH de fin de précipitation du premier hydroxyde', 'pH de début de précipitation du second hydroxyde'],
     gen: () => { for (let i = 0; i < 200; i++) { const a = tire(M.ORDRE), b = tire(M.ORDRE); if (a === b) continue; const cA = tire(CONCS_SAPP), cB = tire(CONCS_SAPP), w = M.fenetre(C[a], cA, C[b], cB); if (w.largeur >= 0.5) return { a, b, cA, cB }; } return { a: 'Cr', b: 'Ni', cA: 0.010, cB: 0.010 }; },
     build: epure((p, q) => {
       const w = M.fenetre(C[p.a], p.cA, C[p.b], p.cB), P1 = w.premier, S2 = w.second, c1 = w.cPremier, c2 = w.cSecond;

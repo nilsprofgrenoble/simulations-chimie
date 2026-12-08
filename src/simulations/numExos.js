@@ -87,7 +87,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nbr = (x, d) => M.fr(x, d);
 export const NUM_SAPP = [
   {
-    id: 'num-sapp-debit', schema: () => ({ type: 'numSchema', type2: 'debit' }), domaine: DOM, titre: 'Durée d’un transfert et nombre de bits', noms: ['Durée du transfert', 'Nombre de bits du fichier'],
+    id: 'num-sapp-debit', masquees: [0, 1], schema: () => ({ type: 'numSchema', type2: 'debit' }), domaine: DOM, titre: 'Durée d’un transfert et nombre de bits', noms: ['Durée du transfert', 'Nombre de bits du fichier'],
     gen: () => { const Mo = tire([18, 36, 72, 120, 180]), D = tire([12, 24, 36, 48, 60]), f = tire([2.4, 5]); return { Mo, D, f, d: tire([5, 10, 20]), N: Mo * 8, Tt: Mo * 8 / D }; },
     build: epure((p, q) => {
       const tokens = {
@@ -102,7 +102,7 @@ export const NUM_SAPP = [
     }),
   },
   {
-    id: 'num-sapp-retard', schema: () => ({ type: 'numSchema', type2: 'retard' }), domaine: DOM, titre: 'Célérité d’une impulsion et comparaison avec c', noms: ['Célérité de l’impulsion', 'Rapport v / c'],
+    id: 'num-sapp-retard', masquees: [0, 1], schema: () => ({ type: 'numSchema', type2: 'retard' }), domaine: DOM, titre: 'Célérité d’une impulsion et comparaison avec c', noms: ['Célérité de l’impulsion', 'Rapport v / c'],
     gen: () => { const v = tire([1.9, 2.0, 2.1, 2.2, 2.3]), d = tire([90, 130, 170, 220, 280]), tau = d / (v * 1e8) * 1e6; return { v, d, tau, U: tire([3.0, 4.0, 5.0]), r: v / 3.00, fs: tire([10, 50, 100]) }; },
     build: epure((p, q) => {
       const tokens = {

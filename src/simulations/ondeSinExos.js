@@ -101,7 +101,7 @@ const fr = (x, d) => Number(x).toFixed(d).replace('.', ',').replace('-', '−');
 
 export const ONDSI_SAPP = [
   {
-    id: 'ondsi-sapp-hp', domaine: DOM, titre: 'Un haut-parleur et un microphone', noms: ['Longueur d’onde du son', 'Retard du signal'],
+    id: 'ondsi-sapp-hp', masquees: [0, 1], domaine: DOM, titre: 'Un haut-parleur et un microphone', noms: ['Longueur d’onde du son', 'Retard du signal'],
     gen: () => ({ f: tire([500, 800, 1000, 1250, 2000, 2500]), d: tire([1.20, 1.80, 2.40, 3.00, 4.50]), a: tire([12, 18, 25, 40]), w: tire([2, 5, 10]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -120,7 +120,7 @@ export const ONDSI_SAPP = [
     }),
   },
   {
-    id: 'ondsi-sapp-laser', domaine: DOM, titre: 'Un pointeur laser vert', noms: ['Fréquence de la lumière', 'Énergie d’un photon'],
+    id: 'ondsi-sapp-laser', masquees: [0, 1], domaine: DOM, titre: 'Un pointeur laser vert', noms: ['Fréquence de la lumière', 'Énergie d’un photon'],
     gen: () => ({ lam: tire([505, 520, 532, 545]), p: tire([1, 5]), dia: tire([1, 2, 3]) }),
     build: epure((p, q) => {
       const tokens = {

@@ -102,7 +102,7 @@ const sci = (x, cs = 2) => { const [m, e] = Number(x).toExponential(cs - 1).spli
 
 export const LOIV_SAPP = [
   {
-    id: 'loiv-sapp-ordre0', domaine: DOM, titre: 'Une hydrolyse enzymatique d’ordre 0', noms: ['Concentration restante', 'Temps de demi-réaction'],
+    id: 'loiv-sapp-ordre0', masquees: [0, 1], domaine: DOM, titre: 'Une hydrolyse enzymatique d’ordre 0', noms: ['Concentration restante', 'Temps de demi-réaction'],
     gen: () => { for (;;) { const p = { c0: tire([0.10, 0.15, 0.25]), k: tire([2.5e-3, 3.0e-3, 5.0e-3]), t: tire([6, 10, 12, 15]), T: tire([30, 37]), V: tire([50, 100]) }; const c = p.c0 - p.k * p.t, th = p.c0 / (2 * p.k); if (c > 0.15 * p.c0 && Math.abs(p.t - th) / th > 0.15) return p; } },
     build: epure((p, q) => {
       const tokens = {
@@ -121,7 +121,7 @@ export const LOIV_SAPP = [
     }),
   },
   {
-    id: 'loiv-sapp-ordre1', domaine: DOM, titre: 'Une décoloration d’ordre 1', noms: ['Concentration restante', 'Temps de demi-réaction'],
+    id: 'loiv-sapp-ordre1', masquees: [0, 1], domaine: DOM, titre: 'Une décoloration d’ordre 1', noms: ['Concentration restante', 'Temps de demi-réaction'],
     gen: () => { for (;;) { const p = { c0: tire([3.0e-5, 4.0e-5, 6.0e-5]), k: tire([0.025, 0.030, 0.050]), t: tire([10, 15, 25, 40]), lam: tire([590, 630, 520]), V: tire([2.0, 3.0]) }; if (Math.abs(p.t * p.k - LN2) > 0.12) return p; } },
     build: epure((p, q) => {
       const tokens = {

@@ -122,7 +122,7 @@ export const EUL_SAPP = [
     }),
   },
   {
-    id: 'eul-sapp-euler', domaine: DOM, titre: 'Un objet lâché dans un fluide : méthode d’Euler', noms: ['Premier pas d’Euler', 'Deuxième pas d’Euler'],
+    id: 'eul-sapp-euler', masquees: [0, 1], domaine: DOM, titre: 'Un objet lâché dans un fluide : méthode d’Euler', noms: ['Premier pas d’Euler', 'Deuxième pas d’Euler'],
     gen: genEuler,
     build: epure((p, q) => {
       const tokens = toks(p);

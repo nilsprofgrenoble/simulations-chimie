@@ -107,7 +107,7 @@ export const JOU_SAPP = [
     }),
   },
   {
-    id: 'jou-sapp-energie', domaine: DOM, titre: 'Énergie thermique dégagée par un résistor', noms: ['Énergie en J', 'Énergie en Wh'],
+    id: 'jou-sapp-energie', masquees: [0, 1], domaine: DOM, titre: 'Énergie thermique dégagée par un résistor', noms: ['Énergie en J', 'Énergie en Wh'],
     gen: () => ({ P: tire([6, 12, 20, 30]), dt: tire([2, 5, 10, 15]), R: tire([10, 24, 30]), m: tire([12, 25, 40]) }),
     build: epure((p, q) => {
       const tokens = {

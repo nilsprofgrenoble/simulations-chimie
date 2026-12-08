@@ -76,7 +76,7 @@ const sc = x => NBSP(sci(x, 2));
 const eq = s => `${s.f}(s) ⇌ ${s.a > 1 ? s.a + ' ' : ''}${s.cation} + ${s.b > 1 ? s.b + ' ' : ''}${s.anion}`;
 export const KSQ_SAPP = [
   {
-    id: 'ksq-sapp-melange', domaine: DOM, titre: 'Un mélange de deux solutions : concentrations et Qr', noms: ['Concentration d’un ion après mélange', 'Quotient de réaction Qr après mélange'],
+    id: 'ksq-sapp-melange', masquees: [0, 1], domaine: DOM, titre: 'Un mélange de deux solutions : concentrations et Qr', noms: ['Concentration d’un ion après mélange', 'Quotient de réaction Qr après mélange'],
     gen: () => ({ sel: tire(['SrCO3', 'CaF2']), c1: tire([2.0e-3, 4.0e-3, 6.0e-3, 8.0e-3]), V1: tire([10, 20, 30]), c2: tire([2.0e-3, 4.0e-3, 6.0e-3, 8.0e-3]), V2: tire([10, 20, 40]) }),
     build: epure((p, q) => {
       const s = SELS[p.sel], m = apresMelange(p.c1, p.V1, p.c2, p.V2), Q = qr(s, m.c1, m.c2);
@@ -97,7 +97,7 @@ export const KSQ_SAPP = [
     }),
   },
   {
-    id: 'ksq-sapp-solubilite', domaine: DOM, titre: 'De Ks à la solubilité, en mol/L puis en g/L', noms: ['Solubilité en mol/L', 'Solubilité en g/L'],
+    id: 'ksq-sapp-solubilite', masquees: [0, 1], domaine: DOM, titre: 'De Ks à la solubilité, en mol/L puis en g/L', noms: ['Solubilité en mol/L', 'Solubilité en g/L'],
     gen: () => ({ sel: tire(['CuI', 'CaF2', 'Ag2CO3', 'SrCO3']) }),
     build: epure((p, q) => {
       const s = SELS[p.sel], so = solubilite(s), g = solubiliteGL(s);

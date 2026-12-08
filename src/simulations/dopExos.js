@@ -87,7 +87,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const vir = x => String(x).replace('.', ',');
 export const DOP_SAPP = [
   {
-    id: 'dop-sapp-profondeur', schema: () => ({ type: 'dopSchema', type2: 'coupe' }), domaine: DOM, titre: 'Profondeur idéale d’un creux', noms: ['Longueur d’onde dans le milieu', 'Profondeur idéale du creux'],
+    id: 'dop-sapp-profondeur', masquees: [0, 1], schema: () => ({ type: 'dopSchema', type2: 'coupe' }), domaine: DOM, titre: 'Profondeur idéale d’un creux', noms: ['Longueur d’onde dans le milieu', 'Profondeur idéale du creux'],
     gen: () => { const lam = tire([450, 500, 600, 700]), n = tire([1.45, 1.5, 1.6]); return { lam, n, v: tire([1.2, 1.4, 3.5]), P: tire([2, 4, 5]), lamM: lam / n, p: lam / (4 * n) }; },
     build: epure((p, q) => {
       const tokens = {

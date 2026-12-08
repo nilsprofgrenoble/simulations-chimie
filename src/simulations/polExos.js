@@ -99,7 +99,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const m180 = a => ((a % 180) + 180) % 180;
 export const POL_SAPP = [
   {
-    id: 'pol-sapp-extinction', schema: () => ({ type: 'polSchema', type2: 'filtres' }), domaine: DOM, titre: 'Éteindre la lumière avec un analyseur', noms: ['Angle de l’axe de l’analyseur pour l’extinction', 'Rotation de l’analyseur à effectuer'],
+    id: 'pol-sapp-extinction', masquees: [0, 1], schema: () => ({ type: 'polSchema', type2: 'filtres' }), domaine: DOM, titre: 'Éteindre la lumière avec un analyseur', noms: ['Angle de l’axe de l’analyseur pour l’extinction', 'Rotation de l’analyseur à effectuer'],
     gen: () => { const th = tire([20, 35, 50, 65, 110, 125, 140, 155]), ext = m180(th + 90), A0 = m180(ext - tire([30, 45, 60, 75, 100])), W = tire([40, 60, 100]), lam = tire([532, 589, 633]); return { th, ext, A0, W, lam, rot: m180(ext - A0) }; },
     build: epure((p, q) => {
       const tokens = {

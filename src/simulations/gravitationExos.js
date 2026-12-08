@@ -98,7 +98,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const GC = 6.67e-11;
 export const GRV_SAPP = [
   {
-    id: 'grv-sapp-force', domaine: DOM, titre: 'Deux blocs qui s’attirent : valeur de la force', noms: ['Force gravitationnelle entre les deux blocs', 'Force si la distance est doublée'],
+    id: 'grv-sapp-force', masquees: [1], domaine: DOM, titre: 'Deux blocs qui s’attirent : valeur de la force', noms: ['Force gravitationnelle entre les deux blocs', 'Force si la distance est doublée'],
     gen: () => ({ m1: tire([500, 800, 1000, 1500]), m2: tire([500, 1000, 2000]), d: tire([1, 2, 3]), c: tire([20, 25, 30]) }),
     build: epure((p, q) => {
       const tokens = {

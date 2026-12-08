@@ -74,7 +74,7 @@ const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
 const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
 export const MIR_SAPP = [
   {
-    id: 'mir-sapp-focale', schema: () => ({ type: 'mirSchema', type2: 'concave' }), domaine: DOM, titre: 'Distance focale et image d’une étoile', noms: ['Distance focale du miroir', 'Distance de l’image à un objet à l’infini'],
+    id: 'mir-sapp-focale', masquees: [0, 1], schema: () => ({ type: 'mirSchema', type2: 'concave' }), domaine: DOM, titre: 'Distance focale et image d’une étoile', noms: ['Distance focale du miroir', 'Distance de l’image à un objet à l’infini'],
     gen: () => { const R = tire([24, 32, 36, 44, 48, 56, 64]), D = tire([8, 10, 12, 15]), p = tire([90, 120, 150]); return { R, D, p, f: R / 2 }; },
     build: epure((p, q) => {
       const tokens = {

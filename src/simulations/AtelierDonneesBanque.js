@@ -695,7 +695,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Acide faible (TSTL, PCM) : coefficient de dissociation, conservation de la matière, Ka, pKa
   {
-    id: 'dissoc-sapp-alpha', domaine: 'Acide faible, coefficient de dissociation et Ka', titre: 'Coefficient de dissociation d’un acide faible', noms: ['Coefficient de dissociation', 'Concentration en acide restant'],
+    id: 'dissoc-sapp-alpha', masquees: [0, 1], domaine: 'Acide faible, coefficient de dissociation et Ka', titre: 'Coefficient de dissociation d’un acide faible', noms: ['Coefficient de dissociation', 'Concentration en acide restant'],
     gen: () => { const c = tire(ACF.CANDIDATS.filter(x => ACF.mesure(x.id, x.C).alpha >= 0.08)); return { C: c.C, pH: ACF.mesure(c.id, c.C).pH, V: tire([100, 200, 250]), T: tire([20, 25, 30]) }; },
     build: (p, q) => {
       const tokens = {
@@ -717,7 +717,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'dissoc-sapp-ka', domaine: 'Acide faible, coefficient de dissociation et Ka', titre: 'Constante d’acidité et pKa d’un couple acide-base', noms: ['Constante d’acidité', 'pKa'],
+    id: 'dissoc-sapp-ka', masquees: [0, 1], domaine: 'Acide faible, coefficient de dissociation et Ka', titre: 'Constante d’acidité et pKa d’un couple acide-base', noms: ['Constante d’acidité', 'pKa'],
     gen: () => { const c = tire(ACF.CANDIDATS), m = ACF.mesure(c.id, c.C); return { C: c.C, pH: m.pH, M: tire([46, 60, 74, 122]), T: tire([20, 25, 30]) }; },
     build: (p, q) => {
       const tokens = {
@@ -741,7 +741,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── pH, pKa et prédominance (TSTL, PCM) : rapport des concentrations, indicateur coloré, Beer-Lambert
   {
-    id: 'predo-sapp-rapport', domaine: 'pH, pKa et diagramme de prédominance', titre: 'Rapport des concentrations d’un couple acide-base', noms: ['Rapport des concentrations', 'Concentration de la base'],
+    id: 'predo-sapp-rapport', masquees: [0, 1], domaine: 'pH, pKa et diagramme de prédominance', titre: 'Rapport des concentrations d’un couple acide-base', noms: ['Rapport des concentrations', 'Concentration de la base'],
     gen: () => { const c = tire(PRE.CANDIDATS_RATIO); return { id: c.id, C: c.C, pH: c.pH, V: tire([50, 100, 250]), T: tire([20, 25, 30]) }; },
     build: (p, q) => {
       const cp = PRE.COUPLES[p.id];
@@ -1053,7 +1053,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'stereo-compter', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', titre: 'Compter les stéréoisomères d’une molécule', noms: ['Nombre de stéréoisomères', 'Nombre de diastéréoisomères'],
+    id: 'stereo-compter', masquees: [0, 1], domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', titre: 'Compter les stéréoisomères d’une molécule', noms: ['Nombre de stéréoisomères', 'Nombre de diastéréoisomères'],
     gen: () => ({ n: tire([2, 3, 4]), M: tire([105, 138, 152, 180, 210]), Tf: tire([64, 92, 118, 143]) }),
     build: (p, q) => {
       const tokens = {
@@ -1072,7 +1072,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'stereo-biologique', domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', titre: 'Mélange racémique et énantiomère actif', noms: ['Masse d’énantiomère actif du lot', 'Masse de mélange à prélever'],
+    id: 'stereo-biologique', masquees: [0, 1], domaine: 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E', titre: 'Mélange racémique et énantiomère actif', noms: ['Masse d’énantiomère actif du lot', 'Masse de mélange à prélever'],
     gen: () => { const m = tire([120, 200, 250, 400]); return { m, d: tire([30, 50, 75, 100].filter(x => 2 * x <= m)), Tf: tire([88, 112, 134, 156]) }; },
     build: (p, q) => {
       const tokens = {
@@ -1718,7 +1718,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Équations d'oxydo-réduction en milieu acide ou basique (TSTL, sim 294)
   {
-    id: 'mab-sapp-electrons', domaine: 'Équations en milieu acide ou basique', titre: 'Demi-équation : bilan des charges pour trouver les électrons ou les ions H⁺', noms: ['Nombre d’électrons de la demi-équation', 'Nombre d’ions H⁺ de la demi-équation'],
+    id: 'mab-sapp-electrons', masquees: [0, 1], domaine: 'Équations en milieu acide ou basique', titre: 'Demi-équation : bilan des charges pour trouver les électrons ou les ions H⁺', noms: ['Nombre d’électrons de la demi-équation', 'Nombre d’ions H⁺ de la demi-équation'],
     gen: () => ({ c: tire(MAB.COUPLES_SAPP), V: tire([50, 100, 200]) }),
     build: (p, q) => {
       const d = MAB.demiEquation(p.c), st = d.stades.find(x => x.cle === 'hydrogene'), cOx = d.a * MAB.ESPECES[d.ox].q, cRed = d.b * MAB.ESPECES[d.red].q, h = d.h, w = d.w, n = d.n;
@@ -1746,7 +1746,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'mab-sapp-basique', domaine: 'Équations en milieu acide ou basique', titre: 'Demi-équation en milieu basique : nombre de HO⁻ et de H₂O', noms: ['Nombre d’ions HO⁻ de la demi-équation en milieu basique', 'Nombre de molécules H₂O de la demi-équation en milieu basique'],
+    id: 'mab-sapp-basique', masquees: [0, 1], domaine: 'Équations en milieu acide ou basique', titre: 'Demi-équation en milieu basique : nombre de HO⁻ et de H₂O', noms: ['Nombre d’ions HO⁻ de la demi-équation en milieu basique', 'Nombre de molécules H₂O de la demi-équation en milieu basique'],
     gen: () => ({ c: tire(MAB.COUPLES_BASIQUE), V: tire([50, 100, 200]) }),
     build: (p, q) => {
       const d = MAB.demiEquation(p.c), h = d.k, w = MAB.coefDe(d.acide.droite, 'H2O') + MAB.coefDe(d.acide.gauche, 'H2O'), net = h - w, n = d.n;
@@ -1770,7 +1770,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'tpt-sapp-derivee', domaine: 'Titrage potentiométrique', titre: 'Titrage potentiométrique : dérivée entre deux points voisins', noms: ['Pente de la courbe entre les deux points', 'Volume moyen de l’intervalle'],
+    id: 'tpt-sapp-derivee', masquees: [0, 1], domaine: 'Titrage potentiométrique', titre: 'Titrage potentiométrique : dérivée entre deux points voisins', noms: ['Pente de la courbe entre les deux points', 'Volume moyen de l’intervalle'],
     gen: () => ({ V1: tire([10.4, 11.0, 11.6, 12.0, 12.4, 12.8, 13.4]), E1: tire([0.86, 0.91, 0.96, 1.02, 1.08, 1.14]), dE: tire([0.03, 0.05, 0.08, 0.11, 0.15, 0.19]), cB: tire([0.0500, 0.0800, 0.1000]) }),
     build: (p, q) => {
       const V2 = Math.round((p.V1 + 0.2) * 10) / 10, E2 = Math.round((p.E1 + p.dE) * 100) / 100, pente = (E2 - p.E1) / 0.2, Vm = Math.round((p.V1 + V2) / 2 * 100) / 100, cs = x => String(x).replace('.', ',');
@@ -1791,7 +1791,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'tpt-sapp-concentration', domaine: 'Titrage potentiométrique', titre: 'Titrage potentiométrique : concentration du fer(II)', noms: ['Quantité de cérium(IV) versée à l’équivalence', 'Concentration de la solution de fer(II)'],
+    id: 'tpt-sapp-concentration', masquees: [0, 1], domaine: 'Titrage potentiométrique', titre: 'Titrage potentiométrique : concentration du fer(II)', noms: ['Quantité de cérium(IV) versée à l’équivalence', 'Concentration de la solution de fer(II)'],
     gen: () => ({ cB: tire([0.0500, 0.0800, 0.1000]), VA: tire([10, 20, 25]), Ve: tire([8.6, 9.8, 11.4, 12.6, 14.2, 16.4, 18.8]) }),
     build: (p, q) => {
       const nB = p.cB * p.Ve, cA = nB / p.VA, cs = x => String(x).replace('.', ',');
@@ -2517,7 +2517,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── 0 bis. Examen d'un objet à la loupe (TSTL : œil et loupe)
   {
-    id: 'oeil-loupe-timbre', domaine: 'Œil et loupe', titre: 'Un philatéliste examine un timbre', noms: ['Grossissement', 'Diamètre apparent'],
+    id: 'oeil-loupe-timbre', masquees: [0, 1], domaine: 'Œil et loupe', titre: 'Un philatéliste examine un timbre', noms: ['Grossissement', 'Diamètre apparent'],
     gen: () => ({ f: tire([2.5, 4, 5, 8]), AB: tire([0.3, 0.5, 0.8]), prix: tire([12, 18, 25]), D: tire([2, 3, 4]) }),
     build: (p, q) => {
       const f = p.f / 100, dm = 0.25, AB = p.AB / 100, G = dm / f, thp = AB / f;
@@ -2542,7 +2542,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── 0 ter. Observation au microscope (TSTL)
   {
-    id: 'microsc-fibre', domaine: 'Microscope', titre: 'Un technicien observe une fibre', noms: ['Grossissement', 'Taille de l’image intermédiaire'],
+    id: 'microsc-fibre', masquees: [0, 1], domaine: 'Microscope', titre: 'Un technicien observe une fibre', noms: ['Grossissement', 'Taille de l’image intermédiaire'],
     gen: () => ({ f1: tire([20, 10, 8]), f2: tire([25, 20, 50]), AB: tire([10, 20, 30, 40]), prix: tire([450, 900, 1500]) }),
     build: (p, q) => {
       const D = 160, dm = 250, G = D * dm / (p.f1 * p.f2), A1B1 = D / p.f1 * p.AB / 1000;
@@ -2567,7 +2567,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'microsc-mise-au-point-reglage', schema: () => ({ type: 'microscope', lumiere: 'lumière blanche' }), domaine: 'Microscope', titre: 'Un étudiant règle son microscope', noms: ['Position de l’image intermédiaire', 'Grandissement de l’objectif'],
+    id: 'microsc-mise-au-point-reglage', masquees: [0, 1], schema: () => ({ type: 'microscope', lumiere: 'lumière blanche' }), domaine: 'Microscope', titre: 'Un étudiant règle son microscope', noms: ['Position de l’image intermédiaire', 'Grandissement de l’objectif'],
     gen: () => ({ f1: tire([20, 10, 8]), f2: tire([25, 20, 50]), grad: tire([4, 6, 8]), nom: tire([100, 200, 300]) }),
     build: (p, q) => {
       const D = 160, g = D / p.f1, O1A1 = p.f1 + D;
@@ -2591,7 +2591,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── 0 quater. Lunette astronomique (TSTL)
   {
-    id: 'lunet-astre', domaine: 'Lunette astronomique', titre: 'Un amateur observe un astre', noms: ['Grossissement', 'Image intermédiaire'],
+    id: 'lunet-astre', masquees: [0, 1], domaine: 'Lunette astronomique', titre: 'Un amateur observe un astre', noms: ['Grossissement', 'Image intermédiaire'],
     gen: () => ({ f1: tire([600, 800, 1000, 1200]), f2: tire([10, 20, 25, 40]), th: tire([1.5, 2, 3, 4]), D: tire([80, 100, 150]) }),
     build: (p, q) => {
       const G = p.f1 / p.f2, A1B1 = p.f1 * p.th / 1000;
@@ -2614,7 +2614,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'lunet-reglage', domaine: 'Lunette astronomique', titre: 'Un élève règle sa lunette', noms: ['Distance entre les lentilles', 'Diamètre apparent de l’image'],
+    id: 'lunet-reglage', masquees: [0, 1], domaine: 'Lunette astronomique', titre: 'Un élève règle sa lunette', noms: ['Distance entre les lentilles', 'Diamètre apparent de l’image'],
     gen: () => ({ f1: tire([600, 800, 1000, 1200]), f2: tire([10, 20, 25, 40]), th: tire([1.5, 2, 3, 4]), m: tire([300, 450, 600]), D: tire([80, 100, 150]) }),
     build: (p, q) => {
       const d = p.f1 + p.f2, th2 = p.th * p.f1 / p.f2;
@@ -2660,7 +2660,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'chir-heteroatomes', domaine: 'Configuration absolue R/S', titre: 'Classer les groupes d’un carbone asymétrique (O, N, C)', noms: ['Priorité 1', 'Priorité 3'],
+    id: 'chir-heteroatomes', masquees: [1], domaine: 'Configuration absolue R/S', titre: 'Classer les groupes d’un carbone asymétrique (O, N, C)', noms: ['Priorité 1', 'Priorité 3'],
     gen: () => ({ M: 75, F: 173 }),   // valeurs réelles du 2-aminopropan-1-ol (M ≈ 75 g/mol ; ébullition vers 173 °C)
     build: (p, q) => {
       const tokens = {
@@ -2681,7 +2681,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'chir-miroir-distance', domaine: 'Chiralité et carbone asymétrique', titre: 'Une molécule chirale devant un miroir plan', noms: ['Distance de l’image au miroir', 'Distance molécule – image'],
+    id: 'chir-miroir-distance', masquees: [0, 1], domaine: 'Chiralité et carbone asymétrique', titre: 'Une molécule chirale devant un miroir plan', noms: ['Distance de l’image au miroir', 'Distance molécule – image'],
     gen: () => ({ d: tire([10, 15, 20, 25, 30]), M: tire([75, 89, 105, 119]), W: tire([40, 50, 60]) }),
     build: (p, q) => {
       const tokens = {
@@ -2700,7 +2700,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'chir-cram-liaisons', domaine: 'Chiralité et carbone asymétrique', titre: 'Liaisons hors du plan d’un carbone en représentation de Cram', noms: ['Liaisons hors du plan'],
+    id: 'chir-cram-liaisons', masquees: [0], domaine: 'Chiralité et carbone asymétrique', titre: 'Liaisons hors du plan d’un carbone en représentation de Cram', noms: ['Liaisons hors du plan'],
     gen: () => { const [t, c, d] = tire([[2, 1, 1], [1, 2, 1], [1, 1, 2], [0, 2, 2]]); return { t, c, d, Teb: tire([60, 80, 110]) }; },
     build: (p) => {
       const tokens = {
@@ -3962,7 +3962,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'abTampon', domaine: 'Acides et bases', titre: 'Solution tampon : pH et concentration', noms: ['pH du tampon', 'Concentration en ion éthanoate'],
+    id: 'abTampon', masquees: [0, 1], domaine: 'Acides et bases', titre: 'Solution tampon : pH et concentration', noms: ['pH du tampon', 'Concentration en ion éthanoate'],
     gen: () => ({ m1: tire([1.50, 3.00, 6.00]), m2: tire([2.05, 4.10, 8.20, 12.30]), V: tire([100, 200, 250, 500]), pKa: 4.8, Mh: 60.05, Mn: 82.03, prix: tire([4, 6, 9]) }),
     build: (p, q) => {
       const tokens = {
@@ -3990,7 +3990,7 @@ export const ENONCES = [
     },
   },
   {
-    id: 'estRendement', domaine: 'Synthèse organique', titre: 'Estérification : quantité d’ester obtenue', noms: ['Quantité d’ester obtenue'],
+    id: 'estRendement', masquees: [0], domaine: 'Synthèse organique', titre: 'Estérification : quantité d’ester obtenue', noms: ['Quantité d’ester obtenue'],
     gen: () => {
       const Va = tire([10, 12, 15]), Vb = tire([15, 20, 25]), eta = tire([0.50, 0.55, 0.60, 0.65]);
       const na = Va * 1.05 / 60.05, nb_ = Vb * 0.80 / 60.10, nlim = Math.min(na, nb_);

@@ -74,7 +74,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const fr = x => String(x).replace('.', ',');
 export const NOX_SAPP = [
   {
-    id: 'nox-sapp-fer', domaine: DOM, titre: 'Électrons cédés par des ions fer(II)', noms: ['Électrons échangés', 'Quantité d’oxydant consommée'],
+    id: 'nox-sapp-fer', masquees: [0, 1], domaine: DOM, titre: 'Électrons cédés par des ions fer(II)', noms: ['Électrons échangés', 'Quantité d’oxydant consommée'],
     gen: () => ({ c: tire([0.020, 0.050, 0.10]), V: tire([10.0, 20.0, 25.0]), ox: tire([0, 1]), cOx: tire([0.50, 1.0]), T: tire([20, 25]) }),
     build: epure((p, q) => {
       const OX = [{ f: 'NO₃⁻', nom: 'ions nitrate', prod: 'monoxyde d’azote NO', e: 3, eq: 'NO₃⁻ + 3 Fe²⁺ + 4 H⁺ → NO + 3 Fe³⁺ + 2 H₂O' },

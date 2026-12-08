@@ -88,7 +88,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nf = (v, d = 1) => v.toFixed(d).replace('.', ',');
 export const RAY_SAPP = [
   {
-    id: 'ray-sapp-wien', schema: () => ({ type: 'rayCourbe', type2: 'courbe' }), domaine: DOM, titre: 'Maximum d’émission d’un corps chaud', noms: ['Longueur d’onde du maximum d’émission', 'Température d’un corps'],
+    id: 'ray-sapp-wien', masquees: [0, 1], schema: () => ({ type: 'rayCourbe', type2: 'courbe' }), domaine: DOM, titre: 'Maximum d’émission d’un corps chaud', noms: ['Longueur d’onde du maximum d’émission', 'Température d’un corps'],
     gen: () => { const Tk = tire([600, 800, 1200, 1500, 2000, 2500]); return { Tk, theta: Tk - 273, lam: Math.round(B_WIEN / Tk * 1e8) / 100, S: tire([0.2, 0.5, 1]), eps: tire([0.6, 0.8, 0.9]) }; },
     build: epure((p, q) => {
       const tokens = {

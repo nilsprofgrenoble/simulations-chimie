@@ -87,7 +87,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nbr = (x, d) => M.fr(x, d);
 export const FIB_SAPP = [
   {
-    id: 'fib-sapp-on', schema: () => ({ type: 'fibSchema', type2: 'cone' }), domaine: DOM, titre: 'Ouverture numérique et angle d’acceptance', noms: ['Ouverture numérique', 'Angle d’acceptance'],
+    id: 'fib-sapp-on', masquees: [0, 1], schema: () => ({ type: 'fibSchema', type2: 'cone' }), domaine: DOM, titre: 'Ouverture numérique et angle d’acceptance', noms: ['Ouverture numérique', 'Angle d’acceptance'],
     gen: () => { const nc = tire([1.46, 1.48, 1.50, 1.52, 1.55]), ec = tire([0.01, 0.015, 0.02, 0.03, 0.04]), ng = Math.round((nc - ec) * 1000) / 1000, L = tire([1, 2, 5, 10]), al = tire([0.25, 0.35, 0.5]);
       return { nc, ng, L, al, on: M.ON(nc, ng), amax: M.alphaMax(nc, ng) }; },
     build: epure((p, q) => {

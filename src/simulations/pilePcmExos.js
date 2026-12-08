@@ -108,7 +108,7 @@ const toks = p => ({
 });
 export const PILP_SAPP = [
   {
-    id: 'pilp-sapp-q', domaine: DOM, titre: 'Une pile cuivre / zinc : quantité d’électricité', noms: ['Quantité d’électrons', 'Quantité d’électricité'],
+    id: 'pilp-sapp-q', masquees: [0, 1], domaine: DOM, titre: 'Une pile cuivre / zinc : quantité d’électricité', noms: ['Quantité d’électrons', 'Quantité d’électricité'],
     gen,
     build: epure((p, q) => {
       const tokens = toks(p);
@@ -125,7 +125,7 @@ export const PILP_SAPP = [
     }),
   },
   {
-    id: 'pilp-sapp-duree', schema: () => ({ type: 'pileLampe', gauche: 'Zn', droite: 'Cu' }), domaine: DOM, titre: 'Une pile cuivre / zinc : durée de fonctionnement', noms: ['Quantité d’électricité', 'Durée de fonctionnement'],
+    id: 'pilp-sapp-duree', masquees: [0, 1], schema: () => ({ type: 'pileLampe', gauche: 'Zn', droite: 'Cu' }), domaine: DOM, titre: 'Une pile cuivre / zinc : durée de fonctionnement', noms: ['Quantité d’électricité', 'Durée de fonctionnement'],
     gen,
     build: epure((p, q) => {
       const tokens = toks(p);

@@ -116,7 +116,7 @@ const fr = x => String(x).replace('.', ',');
 const H = 6.63e-34, C = 3.00e8, E = 1.60e-19;
 export const UVS_SAPP = [
   {
-    id: 'uvs-sapp-energie', domaine: DOM, titre: 'Un photon absorbé par un colorant : énergie', noms: ['Énergie du photon en joules', 'Énergie du photon en eV'],
+    id: 'uvs-sapp-energie', masquees: [0, 1], domaine: DOM, titre: 'Un photon absorbé par un colorant : énergie', noms: ['Énergie du photon en joules', 'Énergie du photon en eV'],
     gen: () => ({ lam: tire([250, 300, 350, 400, 450, 500, 550, 600, 650, 700]), A: tire([0.30, 0.45, 0.60, 0.80]), eps: tire([8.0e3, 1.2e4, 2.5e4, 4.0e4]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -136,7 +136,7 @@ export const UVS_SAPP = [
     }),
   },
   {
-    id: 'uvs-sapp-etalonnage', schema: () => ({ type: 'spectrophotometre' }), domaine: DOM, titre: 'Un dosage par étalonnage : concentration de la solution mère', noms: ['Concentration de la solution diluée', 'Concentration de la solution mère'],
+    id: 'uvs-sapp-etalonnage', masquees: [0, 1], schema: () => ({ type: 'spectrophotometre' }), domaine: DOM, titre: 'Un dosage par étalonnage : concentration de la solution mère', noms: ['Concentration de la solution diluée', 'Concentration de la solution mère'],
     gen: () => ({ k: tire([1500, 2000, 2500, 3000, 4000]), A: tire([0.30, 0.45, 0.60, 0.75, 0.90]), f: tire([5, 10, 20]), V: tire([5, 10, 25]), lam: tire([450, 520, 560, 600]) }),
     build: epure((p, q) => {
       const tokens = {
