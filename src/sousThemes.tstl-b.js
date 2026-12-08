@@ -98,8 +98,8 @@ export default {
       refs: ['37:prevoir:microsc-grossissement-objectif', '77:plausible:microsc-val-grossissement', '77:plausible:microsc-val-image-intermediaire'] },
     { id: 'lunette', nom: 'La lunette astronomique : réglage et grossissement', capacite: 'Modéliser une lunette par deux lentilles convergentes ; régler la distance entre les lentilles ; établir et exploiter son grossissement G = f₁′ / f₂′.',
       refs: ['37:prevoir:lunet-grossissement-oculaire', 
-        '77:plausible:lunet-val-grossissement', '77:plausible:lunet-val-reglage-myope'] },
+        '77:plausible:lunet-val-grossissement', ] },
     { id: 'resolution', nom: 'Pouvoir de résolution : la limite de la diffraction', capacite: 'Relier le pouvoir de résolution d’un microscope ou d’une lunette au phénomène de diffraction ; exploiter l’ouverture numérique ; citer l’ordre de grandeur de la résolution (microscope optique, AFM).',
-      refs: ['37:prevoir:obs-prev-resolution-lambda', '37:prevoir:obs-prev-choix-objectif', '77:plausible:obs-val-resolution', '77:plausible:obs-val-afm', '37:prevoir:obs-prev-lunette-diametre'] },
+      refs: ['37:prevoir:obs-prev-resolution-lambda', '37:prevoir:obs-prev-choix-objectif', '77:plausible:obs-val-resolution', '37:prevoir:obs-prev-lunette-diametre'] },
   ],
 };

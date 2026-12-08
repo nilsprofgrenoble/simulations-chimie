@@ -103,7 +103,7 @@ export const FIB_SAPP = [
     }),
   },
   {
-    id: 'fib-sapp-debit', schema: () => ({ type: 'fibSchema', type2: 'impuls' }), domaine: DOM, titre: 'Élargissement des impulsions et débit maximal', noms: ['Élargissement temporel', 'Débit maximal'],
+    id: 'fib-sapp-debit', masquees: [0, 1], schema: () => ({ type: 'fibSchema', type2: 'impuls' }), domaine: DOM, titre: 'Élargissement des impulsions et débit maximal', noms: ['Élargissement temporel', 'Débit maximal'],
     gen: () => { const nc = tire([1.46, 1.48, 1.50, 1.52]), ec = tire([0.01, 0.015, 0.02, 0.03]), ng = Math.round((nc - ec) * 1000) / 1000, L = tire([0.5, 1, 2, 3, 5, 8]) * 1000, al = tire([0.25, 0.35, 0.5]);
       return { nc, ng, L, al, dm: tire([50, 62.5]), dt: M.dtElarg(L, nc, ng) * 1e9, D: M.debitMax(L, nc, ng) / 1e6 }; },
     build: epure((p, q) => {

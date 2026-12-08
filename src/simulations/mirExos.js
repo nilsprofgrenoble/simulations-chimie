@@ -88,7 +88,7 @@ export const MIR_SAPP = [
     }),
   },
   {
-    id: 'mir-sapp-champ', schema: () => ({ type: 'mirSchema', type2: 'champ' }), domaine: DOM, titre: 'Miroir plan : image de l’œil et champ de vision', noms: ['Distance entre l’œil et son image', 'Largeur de mur visible'],
+    id: 'mir-sapp-champ', masquees: [0, 1], schema: () => ({ type: 'mirSchema', type2: 'champ' }), domaine: DOM, titre: 'Miroir plan : image de l’œil et champ de vision', noms: ['Distance entre l’œil et son image', 'Largeur de mur visible'],
     gen: () => { const w = tire([24, 36, 48, 60]), d = tire([40, 50, 60, 80]), e = tire([250, 300, 350]), h = tire([160, 170, 180]); return { w, d, e, h, H: tire([80, 100, 120]), dd: 2 * d, L: w * (e + d) / d }; },
     build: epure((p, q) => {
       const tokens = {

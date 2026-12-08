@@ -100,7 +100,7 @@ const vir = x => String(x).replace('.', ',');
 const dia = (lam, ON) => 1.22 * lam / ON / 1000;
 export const CAP_SAPP = [
   {
-    id: 'cap-sapp-tache', schema: () => ({ type: 'capSchema', type2: 'objectif' }), domaine: DOM, titre: 'Diamètre de la tache et ouverture numérique minimale', noms: ['Diamètre de la tache centrale', 'Ouverture numérique minimale'],
+    id: 'cap-sapp-tache', masquees: [0, 1], schema: () => ({ type: 'capSchema', type2: 'objectif' }), domaine: DOM, titre: 'Diamètre de la tache et ouverture numérique minimale', noms: ['Diamètre de la tache centrale', 'Ouverture numérique minimale'],
     gen: () => { const lam = tire([450, 500, 600, 700]), ON = tire([0.4, 0.5, 0.6, 0.7, 0.8]), dm = tire([1.2, 1.4, 1.6, 1.8, 2]); return { lam, ON, dm, P: tire([2, 5, 10]), v: tire([3.5, 4.8, 6]), d: dia(lam, ON), ONm: 1.22 * lam / 1000 / dm }; },
     build: epure((p, q) => {
       const tokens = {
@@ -114,7 +114,7 @@ export const CAP_SAPP = [
     }),
   },
   {
-    id: 'cap-sapp-capacite', schema: () => ({ type: 'capSchema', type2: 'pistes' }), domaine: DOM, titre: 'Comparer la capacité de deux supports', noms: ['Diamètre de la tache du support A', 'Rapport des capacités B / A'],
+    id: 'cap-sapp-capacite', masquees: [0, 1], schema: () => ({ type: 'capSchema', type2: 'pistes' }), domaine: DOM, titre: 'Comparer la capacité de deux supports', noms: ['Diamètre de la tache du support A', 'Rapport des capacités B / A'],
     gen: () => { const lA = tire([600, 650, 700]), oA = tire([0.4, 0.5]), lB = tire([450, 500]), oB = tire([0.6, 0.7, 0.8]); return { lA, oA, lB, oB, dA: dia(lA, oA), rap: (dia(lA, oA) / dia(lB, oB)) ** 2, e: tire([1.1, 1.2, 1.4]), P: tire([2, 5, 10]) }; },
     build: epure((p, q) => {
       const tokens = {
