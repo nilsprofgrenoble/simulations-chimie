@@ -3918,5 +3918,6 @@
  "34:ech-legende-contre-courant": "SAPP947",
  "34:dist-legende-montage": "SAPP948",
  "77:compat:osl-modele-periode": "VAL964",
- "77:compat:osl-modele-ecart": "VAL965"
+ "77:compat:osl-modele-ecart": "VAL965",
+ "34:elec-legende-eau": "SAPP949"
 }

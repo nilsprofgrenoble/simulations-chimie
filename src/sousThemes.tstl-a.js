@@ -515,7 +515,7 @@ export default {
   ],
   'tstl-electrolyse': [
     { id: 'elt-electrodes', nom: 'Anode, cathode et produits de l’électrolyse', capacite: 'Identifier l’anode et la cathode d’un électrolyseur, écrire les réactions aux électrodes et prévoir les produits formés (gaz, dépôt métallique) ; relier volumes de gaz et quantités de matière pour l’électrolyse de l’eau.',
-      refs: ['37:prevoir:elt-ana-gaz', '77:plausible:elt-val-polarite', '36:elt-gaz'] },
+      refs: ['34:elec-legende-eau', '37:prevoir:elt-ana-gaz', '77:plausible:elt-val-polarite', '36:elt-gaz'] },
     { id: 'elt-seuil', nom: 'Tension seuil d’une électrolyse', capacite: 'Calculer la tension minimale à appliquer à un électrolyseur à partir des potentiels standard des couples en jeu : U seuil = E(anode) − E(cathode).',
       refs: ['37:prevoir:elt-ana-seuil', '77:plausible:elt-val-seuil', '36:elt-seuil'] },
     { id: 'edp-charge', nom: 'Quantité d’électricité et masse de métal déposée', capacite: 'Relier la quantité d’électricité Q = I Δt à la quantité d’électrons (Q = n(e⁻) F), puis à la quantité de matière et à la masse de métal déposée à la cathode.',
