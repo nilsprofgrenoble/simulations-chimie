@@ -30,7 +30,7 @@ export function parties(doc) {
     const bl = d.b[id]; if (!bl) continue;
     if (estTitre(bl)) { cur = { id, titre: enTexteBrut(bl.h).trim() || 'Partie sans titre', niveau: NIVEAU[bl.t], figures: 0, lignes: 0 }; liste.push(cur); continue; }
     if (!cur) continue;
-    if (bl.t === 'fig') cur.figures++; else if (!estLigneVide(bl)) cur.lignes++;
+    if (bl.t === 'fig') { if (!(bl.f && bl.f.k === 'saut')) cur.figures++; } else if (!estLigneVide(bl)) cur.lignes++;   // un saut de page n'est pas une figure
   }
   return liste;
 }
@@ -150,7 +150,7 @@ export function apercu(doc) {
   for (const id of d.ordre) {
     const bl = d.b[id]; if (!bl) continue;
     if (estTitre(bl)) { cur = { id, titre: enTexteBrut(bl.h).trim() || 'Partie sans titre', niveau: NIVEAU[bl.t], blocs: [] }; groupes.push(cur); continue; }
-    if (bl.t === 'fig') cur.blocs.push({ id, t: 'fig', f: bl.f });
+    if (bl.t === 'fig') { if (!(bl.f && bl.f.k === 'saut')) cur.blocs.push({ id, t: 'fig', f: bl.f }); }
     else if (!estLigneVide(bl)) cur.blocs.push({ id, t: 'p', texte: enTexteBrut(bl.h).trim() });
   }
   return groupes.filter(g => g.id !== null || g.blocs.length > 0);

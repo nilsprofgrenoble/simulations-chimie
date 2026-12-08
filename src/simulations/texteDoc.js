@@ -32,6 +32,7 @@ export function figSure(f) {
 }
 function figSure0(f) {
   if (!f || typeof f !== 'object') return null;
+  if (f.k === 'saut') return { k: 'saut', leg: '' };   // saut de page : la suite commence sur une nouvelle page à l'impression
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
   if (f.k === 'tab' && Array.isArray(f.rows)) {
     const rows = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 60)));
@@ -43,6 +44,12 @@ function figSure0(f) {
 }
 export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 function construireFig(doc, el, f) {
+  if (f.k === 'saut') {
+    el.classList.add('tx-saut');
+    const t = doc.createElement('span'); t.className = 'tx-saut-txt'; t.textContent = 'Saut de page : la suite commence sur une nouvelle page'; el.appendChild(t);
+    const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer ce saut de page'); x.title = 'Supprimer ce saut de page'; x.textContent = '✕'; el.appendChild(x);
+    return;
+  }
   if (f.k === 'img') { const i = doc.createElement('img'); i.src = urlSvg(f.svg); i.alt = f.leg || 'Graphique'; i.className = 'tx-img'; el.appendChild(i); }
   else if (f.k === 'photo') { const i = doc.createElement('img'); i.src = f.src; i.alt = f.leg || 'Image'; i.className = 'tx-img'; el.appendChild(i); }
   else {
@@ -256,7 +263,7 @@ export function texteBrut(e) {
   let n = 0;
   return e.ordre.map(id => {
     const bl = e.b[id] || {};
-    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.rows.map(r => r.join('\t')).join('\n'); }
+    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.k === 'saut' ? '' : f.rows.map(r => r.join('\t')).join('\n'); }
     const t = enTexteBrut(bl.h);
     n = bl.t === 'ol' ? n + 1 : 0;
     return bl.t === 'ul' ? '• ' + t : bl.t === 'ol' ? n + '. ' + t : t;
@@ -267,11 +274,13 @@ export function compter(e) {
   const mots = (t.match(/[^\s]+/g) || []).length;
   return { mots, caracteres: t.replace(/\n/g, '').length };
 }
-const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:1.5cm auto;color:#111}h1{font-size:20pt;margin:.6em 0 .3em}h2{font-size:16pt;margin:.6em 0 .3em}h3{font-size:13pt;margin:.6em 0 .3em}p{margin:.2em 0}ul,ol{margin:.2em 0;padding-left:1.6em}';
+const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:1.5cm auto;color:#111}h1{font-size:20pt;margin:.6em 0 .3em}h2{font-size:16pt;margin:.6em 0 .3em}h3{font-size:13pt;margin:.6em 0 .3em}p{margin:.2em 0}ul,ol{margin:.2em 0;padding-left:1.6em}h1,h2,h3{break-after:avoid}.fig-bloc,table.fig,img{break-inside:avoid}';
 // Nombre de blocs côte à côte pour un long tableau imprimé (jusqu'à 18 lignes : un seul bloc)
 export const blocsTableau = n => (n <= 18 ? 1 : n <= 36 ? 2 : n <= 80 ? 3 : 4);
-export function versHtml(e, titre = 'Document', { decouper = false } = {}) {
+// ids : chaque bloc porte son identifiant (data-id) : sert à repérer où tombent les fins de page (texteMiseEnPage.js)
+export function versHtml(e, titre = 'Document', { decouper = false, ids = false } = {}) {
   if (!docValide(e)) return '';
+  const di = id => (ids ? ` data-id="${String(id).replace(/[^\w-]/g, '')}"` : '');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const al = { c: 'center', d: 'right', j: 'justify' };
   let corps = '', liste = null;
@@ -279,6 +288,8 @@ export function versHtml(e, titre = 'Document', { decouper = false } = {}) {
   e.ordre.forEach(id => {
     if (e.b[id] && e.b[id].t === 'fig') {
       const f = figSure(e.b[id].f); fermerListe(); if (!f) return;
+      if (f.k === 'saut') { corps += `<div class="saut-page" style="break-before:page;page-break-before:always"${di(id)}></div>`; return; }
+      if (ids) corps += `<div class="fig-bloc"${di(id)}>`;
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="max-width:100%"></p>${leg}`;
       else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="max-width:100%"></p>${leg}`;
@@ -292,13 +303,14 @@ export function versHtml(e, titre = 'Document', { decouper = false } = {}) {
           corps += `<div class="cr-blocs">${parts.join('')}</div>${leg}`;
         }
       }
+      if (ids) corps += '</div>';
       return;
     }
     const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = bl.h || '<br>';
-    if (bl.t === 'ul' || bl.t === 'ol') { if (liste !== bl.t) { fermerListe(); corps += `<${bl.t}>`; liste = bl.t; } corps += `<li${st}>${h}</li>`; return; }
+    if (bl.t === 'ul' || bl.t === 'ol') { if (liste !== bl.t) { fermerListe(); corps += `<${bl.t}>`; liste = bl.t; } corps += `<li${st}${di(id)}>${h}</li>`; return; }
     fermerListe();
     const tag = /^h[123]$/.test(bl.t) ? bl.t : 'p';
-    corps += `<${tag}${st}>${h}</${tag}>`;
+    corps += `<${tag}${st}${di(id)}>${h}</${tag}>`;
   });
   fermerListe();
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{border:1px solid #444;padding:3px 9px;text-align:right}table.fig th{background:#eee}</style></head><body>${corps}</body></html>`;

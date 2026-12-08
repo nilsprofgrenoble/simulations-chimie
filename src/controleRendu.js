@@ -9,6 +9,7 @@ export function avertissementsRendu(etat, majSources = {}) {
   for (const id of etat.ordre) {
     const b = etat.b && etat.b[id]; if (!b) continue;
     if (b.t === 'fig') {
+      if (b.f && b.f.k === 'saut') continue;   // un saut de page n'est pas une figure
       figures += 1;
       const s = b.f && b.f.src, m = s && majSources[s.d];
       if (s && s.t && m && m.maj > Number(s.t) + 20000) { const v = vieux.get(s.d) || { titre: m.titre || 'un document', n: 0 }; v.n += 1; vieux.set(s.d, v); }

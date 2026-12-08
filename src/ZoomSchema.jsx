@@ -8,7 +8,7 @@ const TELEPHONE = typeof window !== 'undefined' ? window.matchMedia('(max-width:
 const BTN = 'zoom-schema-btn';
 
 function eligible(svg) {
-  if (!svg.isConnected || svg.closest('.zoom-ov, button, a, label, .scene-bouton, nav, header')) return false;
+  if (!svg.isConnected || svg.closest('.zoom-ov, button, a, label, .scene-bouton, nav, header, .sans-zoom')) return false;
   if (!svg.closest('#zone-simulation')) return false;
   const r = svg.getBoundingClientRect();
   return r.width >= 140 && r.height >= 70 && svg.querySelector('text') !== null;

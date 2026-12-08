@@ -37,4 +37,10 @@ ok(figSure({ k: 'photo', src: PIX, leg: 'Dosage' }) && figSure({ k: 'photo', src
 const dP = { ordre: ['p'], b: { p: { t: 'fig', f: { k: 'photo', src: PIX, leg: 'Montage' } } } };
 ok(versHtml(dP).includes('<img src="' + PIX + '"') && texteBrut(dP) === '[Image]' && versHtml(dP).includes('Montage'), 'versHtml / texteBrut : image importée');
 ok(versHtml({ ordre: ['a'], b: { a: { t: 'p', h: 'H<sub>2</sub>O et m<sup>2</sup>' } } }).includes('H<sub>2</sub>O et m<sup>2</sup>') && enTexteBrut('H<sub>2</sub>O') === 'H2O', 'indices et exposants conservés à l’export, absents du texte brut');
+// saut de page : gardé par assainirDoc, imprimé comme une coupure de page ; identifiants de blocs pour repérer les fins de page
+const dS = { ordre: ['a', 's', 'c'], b: { a: { t: 'p', h: 'Avant' }, s: { t: 'fig', f: { k: 'saut', leg: 'x' } }, c: { t: 'ul', h: 'après' } } };
+ok(figSure({ k: 'saut', leg: 'x' }).k === 'saut' && figSure({ k: 'saut' }).leg === '', 'figSure : saut de page conservé');
+ok(/<p>Avant<\/p><div class="saut-page" style="break-before:page;page-break-before:always"><\/div><ul><li>après<\/li><\/ul>/.test(versHtml(dS)), 'versHtml : saut de page');
+ok(/<p data-id="a">Avant<\/p><div class="saut-page"[^>]*data-id="s"><\/div><ul><li data-id="c">après/.test(versHtml(dS, 'T', { ids: true })) && /<div class="fig-bloc" data-id="i">/.test(versHtml(dI, 'T', { ids: true })), 'versHtml : identifiants des blocs (option ids)');
+ok(!/data-id/.test(versHtml(dS)), 'sans option : pas d’identifiant'); ok(texteBrut(dS) === 'Avant\n\n• après', 'texteBrut : saut de page = ligne vide');
 console.log(`texteDoc : ${n} vérifications réussies`);
