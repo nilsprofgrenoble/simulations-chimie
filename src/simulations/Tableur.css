@@ -182,3 +182,10 @@
 .tb-cc-cel > input.tb-cc-i { position: absolute; }
 .tb-cc-i::selection { background: rgba(26, 122, 191, .28); color: transparent; }
 .tb-graph-outils button.tb-actif { background: #15803d; color: #fff; border-color: #15803d; outline: none; }
+
+/* menu du clic droit de la feuille */
+.tb-ctx { position: fixed; z-index: 2000; min-width: 260px; max-width: 290px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 10px 28px rgba(15, 23, 42, .18); padding: 4px; }
+.tb-ctx-item { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: none; border: none; border-radius: 6px; padding: 7px 10px; font-size: 14px; color: #0f172a; cursor: pointer; min-height: 34px; align-items: center; }
+.tb-ctx-item:hover, .tb-ctx-item:focus-visible { background: #e0f2fe; outline: none; }
+.tb-ctx-raccourci { color: #64748b; font-size: 12.5px; white-space: nowrap; }
+.tb-ctx-sep { height: 1px; background: #e2e8f0; margin: 4px 6px; }

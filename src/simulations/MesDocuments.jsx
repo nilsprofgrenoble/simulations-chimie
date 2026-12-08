@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { getSession, estEleve, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
-import { aller } from "../ouvertureFenetre";
+import { aller, IDS_OUTILS } from "../ouvertureFenetre";
 import { enRetard, dateHeure, etatDevoirEleve } from "../devoirsClasse";
 import { cardStyle } from "../commun";
 import "./Grapheur.css";
@@ -88,8 +88,7 @@ const arbreDossiers = (dossiers, parent = null, niv = 0) => niv > 2 ? [] : dossi
 const cheminDossier = (dossiers, id) => { const r = []; let c = id, n = 0; while (c && n++ < 5) { const d = dossiers.find(x => x.id === c); if (!d) break; r.unshift(d); c = d.parent; } return r; };
 
 // Mes documents rangés en dossiers : on navigue dossier par dossier (fil d'Ariane), les documents s'affichent là où on les a rangés
-function DocumentsRanges({ docs, dossiers, vide, actions }) {
-  const [courant, setCourant] = useState(null);
+function DocumentsRanges({ docs, dossiers, vide, actions, courant, setCourant }) {
   const existe = id => dossiers.some(d => d.id === id);
   const ici = existe(courant) ? courant : null;
   const chemin = cheminDossier(dossiers, ici), sous = dossiers.filter(d => (d.parent || null) === ici);
@@ -248,12 +247,23 @@ export function SimulationMesDocuments() {
     if (faits.length < liste.length) setErreur(`${liste.length - faits.length} document${liste.length - faits.length > 1 ? 's n’ont' : ' n’a'} pas pu être déplacé${liste.length - faits.length > 1 ? 's' : ''} : réessayez dans un instant.`);
   };
   const recharger = async () => { const c = await coursDe(); setData(d => ({ ...d, cours: c })); };
+  const [dossierCourant, setDossierCourant] = useState(null), [rafraichir, setRafraichir] = useState(0);
   useEffect(() => {
     let vivant = true;
     if (!eleve && !prof) return undefined;
-    (eleve ? chargerEleve() : chargerProf()).then(d => { if (vivant) setData(d); }).catch(() => { if (vivant) setData(null); });
+    (eleve ? chargerEleve() : chargerProf()).then(d => { if (vivant) setData(d); }).catch(() => { if (vivant) setData(o => (o === undefined ? null : o)); });
     return () => { vivant = false; };
-  }, [eleve, prof]);
+  }, [eleve, prof, rafraichir]);
+  // Un document créé dans un autre onglet apparaît quand on revient sur cet onglet
+  useEffect(() => { const f = () => { if (!document.hidden) setRafraichir(n => n + 1); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
+  // « Nouveau » : l'outil s'ouvre dans un NOUVEL ONGLET (comme un document Google) et crée le document dans le dossier ouvert
+  const nouveauDocument = o => {
+    const u = new URL(window.location.href); u.search = ''; u.hash = '';
+    u.searchParams.set('sim', String(IDS_OUTILS[o])); u.searchParams.set('nouveau', o);
+    if (dossierCourant && (data?.dossiers || []).some(d => d.id === dossierCourant)) u.searchParams.set('dossier', dossierCourant);
+    const w = window.open(u.toString(), '_blank');
+    if (!w) { try { window.sessionStorage.setItem('nouveau-doc-v1', o); if (dossierCourant) window.sessionStorage.setItem('nouveau-doc-dossier-v1', dossierCourant); } catch { /* rien */ } aller(o); }   // fenêtre bloquée : même onglet
+  };
   if (!getSession() || (!eleve && !prof)) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Connectez-vous (compte élève ou professeur) pour retrouver vos documents.</div></div>;
   if (data === undefined) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Chargement…</div></div>;
   if (data === null) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-avert">Vos documents ne sont pas disponibles pour le moment.</div></div>;
@@ -268,7 +278,7 @@ export function SimulationMesDocuments() {
       <div className="md-nouveau" role="group" aria-label="Créer un nouveau document" data-nouveau-document>
         <b>Nouveau :</b>
         {[['tableur', 'Tableur'], ['texte', 'Texte'], ['grapheur', 'Grapheur']].map(([o, n]) => (
-          <button key={o} type="button" className="md-nouveau-bt" data-nouveau-type={o} onClick={() => { try { window.sessionStorage.setItem('nouveau-doc-v1', o); } catch { /* sans mémorisation : l'outil ouvre le dernier document */ } aller(o); }}><IconeFichier type={o} t={26}/>{n}</button>))}
+          <button key={o} type="button" className="md-nouveau-bt" data-nouveau-type={o} onClick={() => nouveauDocument(o)} title="S’ouvre dans un nouvel onglet"><IconeFichier type={o} t={26}/>{n}</button>))}
       </div>
       {eleve && <>
         <h3 className="gr-titre-bloc"><Pic n="clipboard"/> À faire {coursAFaire.length > 0 && <span className="gr-note">({coursAFaire.length})</span>}</h3>
@@ -276,13 +286,13 @@ export function SimulationMesDocuments() {
         {coursRendus.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="ok"/> Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
         <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/>}
+        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} courant={dossierCourant} setCourant={setDossierCourant} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : cliquez sur « Nouveau » ci-dessus."/>}
         {partages.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="users"/> Partagés avec moi</h3><ListeDocuments docs={partages} onQuitter={quitter} vide=""/></>}
         <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « Supprimer » retire définitivement un de vos documents.</p>
       </>}
       {prof && <>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
+        {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} courant={dossierCourant} setCourant={setDossierCourant} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
       </>}
     </div>
   );
