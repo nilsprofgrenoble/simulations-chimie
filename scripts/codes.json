@@ -3907,5 +3907,7 @@
  "77:plausible:ajd-val-mfp": "VAL961",
  "77:plausible:ajd-val-teneur": "VAL962",
  "36:ajd-calcul": "REA342",
- "34:reg-legende-camion": "SAPP943"
+ "34:reg-legende-camion": "SAPP943",
+ "34:reg-legende-chateau": "SAPP944",
+ "34:reg-probleme-camion": "SAPP945"
 }

@@ -14,7 +14,7 @@ export default {
     { id: 'rgb-bain', nom: 'Bain chauffé : procédé stable, point de fonctionnement et performances', capacite: 'Exploiter la caractéristique statique d’un procédé stable et d’un régulateur P (point de fonctionnement, écart statique) ; comparer TOR, P et PI selon la précision, la rapidité et la stabilité.',
       refs: ['37:prevoir:rgb-ana-stable', '37:prevoir:rgb-ana-gain', '37:prevoir:rgb-ana-perturbation', '37:prevoir:rgb-ana-critere', '77:plausible:rgb-val-pf', '77:plausible:rgb-val-gain-infini', '77:plausible:rgb-val-ti', '34:rgb-sapp-commande', '36:rgb-calcul'] },
     { id: 'boucle', nom: 'Les éléments d’une boucle de régulation', capacite: 'Identifier, nommer et connaître la fonction des éléments d’une boucle de régulation ; repérer les grandeurs réglée, réglante et perturbatrices.',
-      refs: ['34:reg-legende-camion', '37:prevoir:reg-prev-grandeurs', '37:prevoir:reg-prev-boucle-capteur', '77:plausible:reg-val-boucle-ouverte'] },
+      refs: ['34:reg-legende-camion', '34:reg-legende-chateau', '34:reg-probleme-camion', '37:prevoir:reg-prev-grandeurs', '37:prevoir:reg-prev-boucle-capteur', '77:plausible:reg-val-boucle-ouverte'] },
     { id: 'statique', nom: 'Caractéristique statique et point de fonctionnement', capacite: 'Exploiter la caractéristique statique d’un procédé stable pour déterminer le point de fonctionnement (commande nécessaire en régime permanent).',
       refs: ['34:regulP.0', '37:prevoir:soutirage-double', '37:prevoir:reg-prev-point-fonct', '77:plausible:reg-val-point-fonct'] },
     { id: 'tor', nom: 'Régulation tout ou rien', capacite: 'Tracer et exploiter l’évolution temporelle des grandeurs pour une régulation TOR à un ou deux seuils de basculement.',
