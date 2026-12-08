@@ -23,8 +23,8 @@ Un chapitre n'est « revu » qu'au statut 4.
 | Transferts thermiques | 44 | 1 | SAPP122 (limite théorique du COP) ; VAL12, VAL13, VAL116, VAL139, ANA244 (calorimétrie : plutôt PCM ?) | ANA857, VAL638 conformes |
 | Transport des fluides | 53 | 1 | ANA85, ANA789, ANA790, ANA792, VAL531, VAL532 (formule λ·L/d : maths trop lourdes ?) | vérifier que Bernoulli est donnée partout |
 | Distillation | 20 | 3 | VAL85 (pression réduite : au programme ?) | 9 exercices supprimés le 08/12 ; la simulation 42 parle encore de colonne à plateaux (à revoir) |
-| Évaporation et cristallisation | 28 | 0 | | |
-| Mesure et incertitudes | 31 | 0 | | |
+| Évaporation et cristallisation | 28 | 1 | VAL87 (dépression 0,80 bar sur Büchner : au programme ?) | reste conforme : solubilité, refroidissement, rendement, bilan d'évaporateur |
+| Mesure et incertitudes | 31 | 1 | « Choisir la bonne relation » sur les incertitudes : ANA43, ANA44, ANA67, ANA68, ANA79, ANA910, ANA124 ; composition en quadrature : ANA249, VAL108, VAL110 | programme : relation fournie (type B, incertitude finale) ; dans les annales 2022 et 2024, les formules sont données dans un document → l'élève les applique, ne les choisit pas |
 
 ## SPCL · Ondes
 | Chapitre | Exos | Statut |
