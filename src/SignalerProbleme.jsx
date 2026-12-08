@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { envoyerSignalement, envoyerCapture, useSession, estProf } from "./serveur";
+import { envoyerSignalement, envoyerCapture, useSession, estProf, estEleve, merciSignalements, merciSignalementsVus } from "./serveur";
 import { noterEvenement } from "./defisProfServeur";
 import { MOTIFS, NOMS_MODES, contexteActuel, reduireImage } from "./signalement";
 import { KIT, styleBouton } from "./commun";
 import { Pic } from "./Pictos";
 
 // ═════════════════════════════════════════════════════════════════
-//  « 🐞 UN PROBLÈME ? » : signaler un défaut en quelques secondes, sans compte ni nom.
+//  « 🐞 UN PROBLÈME ? » : signaler un défaut en quelques secondes, sans compte ni nom. Un élève ou un professeur connecté peut joindre son
+//  compte (case cochée par défaut) : seul l'administrateur le voit, et le remerciement s'affiche une fois le signalement traité (supabase/63).
 //  Le contexte (simulation, mode, étape du parcours, code de l'exercice, appareil) est joint automatiquement.
 //  Stockage : table « signalements » (supabase/21-signalements.sql), lisible par l'administrateur seulement.
 //  Le pied de page ouvre la même fenêtre grâce à l'évènement « signaler-probleme ».
@@ -20,7 +21,19 @@ export function SignalerProbleme({ activeId, titre }) {
   const [motif, setMotif] = useState(''), [message, setMessage] = useState('');
   const [capture, setCapture] = useState(null), [apercu, setApercu] = useState('');     // image réduite + son aperçu
   const [etat, setEtat] = useState('saisie'), [erreur, setErreur] = useState('');     // saisie · envoi · fait
+  const [joindre, setJoindre] = useState(true), [merci, setMerci] = useState(null);
   const boutonRef = useRef(null), dialogRef = useRef(null);
+  const connecte = !!sess?.user?.id && (estEleve(sess) || estProf(sess)), uid = connecte ? sess.user.id : null;
+  // Remerciement : signalements traités depuis la dernière visite, montrés UNE fois (marqués vus dès l'affichage)
+  useEffect(() => {
+    if (!uid) return undefined;
+    let vivant = true;
+    merciSignalements().then(l => {
+      if (!vivant || !Array.isArray(l) || !l.length) return;
+      setMerci(l.map(x => x.statut)); merciSignalementsVus(l.map(x => x.id)).catch(() => {});
+    }).catch(() => {});
+    return () => { vivant = false; };
+  }, [uid]);
 
   const fermer = () => { setOuvert(false); boutonRef.current?.focus(); };
   const ouvrir = () => { setCtx(contexteActuel(activeId, titre)); setMotif(''); setMessage(''); setCapture(null); setApercu(''); setEtat('saisie'); setErreur(''); setOuvert(true); };
@@ -52,7 +65,7 @@ export function SignalerProbleme({ activeId, titre }) {
     try {
       let chemin = null;
       if (capture) { try { chemin = await envoyerCapture(capture); } catch { /* le signalement part quand même, sans l’image */ } }
-      await envoyerSignalement({ motif, message: message.trim() || null, ...ctx, capture: chemin });
+      await envoyerSignalement({ motif, message: message.trim() || null, ...ctx, capture: chemin, ...(connecte && joindre ? { auteur: uid } : {}) });
       try { window.localStorage.setItem(CLE_LIMITE, JSON.stringify([...envoyesRecemment(), Date.now()])); } catch { /* stockage indisponible */ }
       if (estProf(sess)) noterEvenement('signalement');
       setEtat('fait');
@@ -60,8 +73,15 @@ export function SignalerProbleme({ activeId, titre }) {
   };
 
   const resume = ctx ? [ctx.sim_titre, ctx.mode && NOMS_MODES[ctx.mode], ctx.etape, ctx.code_exo].filter(Boolean).join(' · ') : '';
+  const nbMerci = merci?.length || 0, toutClasse = merci?.every(x => x === 'classe');
   return (
     <>
+      {merci && (
+        <div role="status" aria-live="polite" data-merci-signalement style={{ position: 'fixed', left: '50%', bottom: 58, transform: 'translateX(-50%)', zIndex: 1000, width: 'min(440px, calc(100vw - 24px))', boxSizing: 'border-box',
+          background: '#ecfdf5', color: '#064e3b', border: '2px solid #34d399', borderRadius: 16, padding: '12px 38px 12px 14px', fontSize: 14.5, lineHeight: 1.5, boxShadow: '0 4px 14px rgba(15,23,42,.18)' }}>
+          <button type="button" onClick={() => setMerci(null)} aria-label="Fermer" style={{ position: 'absolute', right: 6, top: 2, background: 'none', border: 'none', fontSize: 22, color: '#047857', cursor: 'pointer', padding: '4px 8px' }}>×</button>
+          <b>Merci pour {nbMerci > 1 ? 'tes signalements' : 'ton signalement'}</b> : {toutClasse ? (nbMerci > 1 ? 'nous les avons bien examinés' : 'nous l’avons bien examiné') : (nbMerci > 1 ? 'ils ont été pris en compte' : 'il a été pris en compte')}. Merci de permettre à ce site de s’améliorer au fil du temps :)
+        </div>)}
       {activeId > 0 && (
         <button ref={boutonRef} type="button" data-signaler className="dock-btn dock-g" onClick={ouvrir} aria-haspopup="dialog"
           style={{ position: 'fixed', left: 10, bottom: 10, zIndex: 40, background: 'rgba(255,255,255,.95)', color: '#475569', border: '1px solid #cbd5e1', borderRadius: 999,
@@ -76,7 +96,7 @@ export function SignalerProbleme({ activeId, titre }) {
             {etat === 'fait' ? (
               <>
                 <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Merci !</h2>
-                <p style={{ margin: '0 0 14px', fontSize: 15, lineHeight: 1.5 }}>Ton signalement est bien envoyé. Il aide à améliorer le site pour tout le monde.</p>
+                <p style={{ margin: '0 0 14px', fontSize: 15, lineHeight: 1.5 }}>Ton signalement est bien envoyé. Il aide à améliorer le site pour tout le monde.{connecte && joindre ? ' Un message de remerciement s’affichera ici dès qu’il aura été traité.' : ''}</p>
                 <button type="button" onClick={fermer} style={styleBouton(true, '#0b4f94')}>Fermer</button>
               </>
             ) : (
@@ -104,6 +124,11 @@ export function SignalerProbleme({ activeId, titre }) {
                       <input type="file" accept="image/*" onChange={choisirImage} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} aria-label="Joindre une capture d’écran (facultatif)" />
                     </label>)}
                 </div>
+                {connecte && (
+                  <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '10px 0 0', fontSize: 13.5, lineHeight: 1.45, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={joindre} onChange={e => setJoindre(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18, flexShrink: 0 }} />
+                    <span><b>Joindre mon identifiant</b> : seul l’administrateur du site le voit, et tu recevras un message de remerciement quand ton signalement aura été traité. Décoche pour rester anonyme.</span>
+                  </label>)}
                 <p style={{ margin: '6px 0 0', fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>N’écris ni ton nom ni d’information personnelle, et vérifie que ta capture ne montre ni ton nom ni ton identifiant. Envoyé avec : {resume || 'la page où tu te trouves'}, tes réglages et réponses saisis, ton type d’écran.</p>
                 {erreur && <div role="alert" style={{ marginTop: 8, color: '#b91c1c', fontWeight: 700, fontSize: 14 }}>{erreur}</div>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>

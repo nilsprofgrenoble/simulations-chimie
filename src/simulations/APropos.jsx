@@ -96,6 +96,7 @@ export function SimulationAPropos() {
           <div>
             <h4>Ce que le compte élève enregistre</h4>
             <p>Le compte est facultatif. Il enregistre le temps passé sur les simulations et les résultats aux exercices, et, pour les TP, les documents de travail et les copies rendues. Ces données sont visibles de l’élève et de son professeur, et ne sont pas notées.</p>
+            <p>Le bouton « Un problème ? » reste utilisable sans compte, de façon anonyme. Un élève connecté peut y joindre son identifiant (case cochée par défaut, qu’il peut décocher) : seul l’administrateur du site le voit, uniquement pour le remercier une fois le signalement traité ; cette mention disparaît avec le compte, à la suppression du 1er septembre.</p>
           </div>
           <div>
             <h4>Classements</h4>
