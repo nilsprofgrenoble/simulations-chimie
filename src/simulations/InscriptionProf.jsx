@@ -44,8 +44,9 @@ export function InscriptionProf({ depuisEssai = false }) {
     );
   }
   return (
-    <section style={LAME} aria-labelledby="titre-prof">
-      <h2 id="titre-prof" style={depuisEssai ? { ...titre, fontSize: 24 } : titre}><Pic n={depuisEssai ? 'userplus' : 'board'}/>{depuisEssai ? 'Créez votre compte enseignant' : 'Vous êtes enseignant·e ?'}</h2>
+    <section style={LAME} aria-labelledby={depuisEssai ? undefined : 'titre-prof'} aria-label={depuisEssai ? 'Créer mon compte enseignant' : undefined}>
+      {/* Depuis l'essai, le grand titre de la page (« Créer mon compte enseignant ») fait déjà office de titre : pas de second titre */}
+      {!depuisEssai && <h2 id="titre-prof" style={titre}><Pic n="board"/>Vous êtes enseignant·e ?</h2>}
       {depuisEssai ? <p style={{ margin: '0 0 12px', fontSize: 15, color: TEXTE2, lineHeight: 1.6 }}>
         Deux minutes et c’est gratuit : votre nom et votre <b>adresse académique</b> (prenom.nom@ac-…fr), puis un lien par mail pour choisir votre mot de passe. Ensuite, vous revenez directement à la préparation de votre séance.
       </p> : <p style={{ margin: '0 0 12px', fontSize: 14.5, color: TEXTE2, lineHeight: 1.6 }}>
