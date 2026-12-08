@@ -337,7 +337,6 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <p className="gr-note" style={{ margin: 0 }}>Rien n’est prêt pour le moment. Préparez-le dans un autre outil, puis revenez ici :</p>
           <div className="gr-ligne-btn">
             <button type="button" className="tx-ins-bt" onClick={() => allerOutil('tableur', null)}><Pic n="table"/> Aller au tableur (bouton « Au compte rendu »)</button>
-            <button type="button" className="tx-ins-bt" onClick={() => allerOutil('grapheur', null)}><Pic n="chartup"/> Aller au grapheur (bouton « Au compte rendu »)</button>
           </div>
         </div>}
         {panneau.liste.map(x => <div key={x.id} className="tx-inserer-ligne tx-carte-fig">

@@ -10,7 +10,8 @@ import { construireTangentes, indexProche, ecartPenteB } from "../methodeTangent
 import { evaluerColonnes, serieDe, ajuster, NB_PARAMETRES, MIN_POINTS, echelleLog, penteLocale, penteFonction, valeurSegments, courbeLissee, restreindre, intersectionDroites } from "./grapheurCalculs";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
-import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant } from "../grapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, API } from "../grapheurClasse";
+import { grapheurVersClasseur } from "./grapheurVersTableur";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
@@ -1087,19 +1088,41 @@ export function GrapheurCorps({ etat, setEtat: setEtatExt, entete = null, statut
   );
 }
 
+// Le grapheur rejoint le tableur : bandeau qui ouvre les données de ce document dans un NOUVEAU classeur (le document du grapheur est conservé)
+function BandeauVersTableur({ etat, titre, connecte }) {
+  const [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
+  const vide = !etat || !(etat.lignes || []).some(l => l.some(x => String(x ?? '').trim() !== ''));
+  const convertir = async () => {
+    setMsg(''); setOccupe(true);
+    try {
+      const cl = grapheurVersClasseur(etat);
+      if (connecte) { const id = await API.creer(`${(titre || 'Mesures').slice(0, 60)} (tableur)`, cl, 'tableur'); allerOutil('tableur', typeof id === 'string' ? id : null); return; }
+      let existe = false; try { existe = window.localStorage.getItem('tableur-outil-v1') !== null; } catch { /* rien */ }
+      if (existe && !window.confirm('Le tableur contient déjà un travail sur cet appareil. Le remplacer par les données de ce grapheur ?')) { setOccupe(false); return; }
+      window.localStorage.setItem('tableur-outil-v1', JSON.stringify(cl)); allerOutil('tableur', null);
+    } catch { setMsg('La conversion a échoué : réessayez dans un instant.'); setOccupe(false); }
+  };
+  return <div className="gr-bandeau-tableur" role="note" data-vers-tableur="1">
+    <span><Pic n="calc"/> <b>Le grapheur rejoint le tableur.</b> Courbes, modèles, écarts, dérivée, intégrale et barres d’incertitude s’y font maintenant, avec le graphique à côté du tableau.</span>
+    {!vide && <button type="button" disabled={occupe} onClick={convertir}>{occupe ? 'Conversion…' : 'Ouvrir ces mesures dans le tableur'}</button>}
+    {msg && <span className="gr-avert" role="alert">{msg}</span>}
+  </div>;
+}
+
 // Fenêtre personnelle : état gardé dans le navigateur ; pour un élève connecté, copie automatique dans son compte (« Mon grapheur », visible de son professeur)
 function GrapheurLocal({ eleve, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, departDe(DEPART));
   const statut = useSauvegardePrincipal(etat, eleve);
-  return <GrapheurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={eleve ? <>
-    <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>
-  </> : null}/>;
+  return <GrapheurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={<>
+    <BandeauVersTableur etat={etat} connecte={false}/>
+    {eleve && <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir}/>}
+  </>}/>;
 }
 // Fenêtre partagée : état gardé sur le serveur, modifié à plusieurs
 function GrapheurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
-  const barre = <><BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/></>;
+  const barre = <>{etat && !(meta && (meta.devoir || meta.cours || meta.lecture_seule)) && <BandeauVersTableur etat={etat} titre={meta && meta.titre} connecte/>}<BarreEspaces etatCourant={etat} etatVide={departDe(DEPART)} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir}/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du grapheur…' : 'Ce grapheur n’est pas disponible.'}</div></div>;
   return <CompteRenduProvider meta={meta} sourceId={id} outil="grapheur"><CadreDevoir meta={meta} statut={statut} outil="grapheur"><GrapheurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir></CompteRenduProvider>;
 }
