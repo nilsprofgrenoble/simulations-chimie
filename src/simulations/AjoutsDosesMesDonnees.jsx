@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { KIT, styleBouton, styleBoite, useEtatPersistant, lireNombre } from "../commun";
 import { estProf, useSession } from "../serveur";
 import { Pic } from "../Pictos";
@@ -47,6 +47,8 @@ export default function MesDonneesAjouts() {
   const [d, setD] = useEtatPersistant('ajd-mes-donnees', VIDE);
   const [focus, setFocus] = useState(null), [coller, setColler] = useState(''), [ouvCol, setOuvCol] = useState(false), [verif, setVerif] = useState({});
   const prof = estProf(useSession());
+  const [etroit, setEtroit] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700);
+  useEffect(() => { const f = () => setEtroit(window.innerWidth < 700); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const maj = (k, x) => { setD(o => ({ ...o, [k]: x })); setVerif({}); };
   const majRep = (k, x) => { setD(o => ({ ...o, rep: { ...o.rep, [k]: x } })); setVerif(v => ({ ...v, [k]: undefined })); };
   const majLigne = (i, j, x) => { setD(o => ({ ...o, lignes: o.lignes.map((l, k) => (k === i ? (j === 0 ? [x, l[1]] : [l[0], x]) : l)) })); setVerif({}); };
@@ -208,7 +210,7 @@ export default function MesDonneesAjouts() {
       <div style={{ display: 'grid', gap: 10, maxWidth: 1040, margin: '0 auto', gridTemplateColumns: 'minmax(0, 1fr)' }}>
         <div className="ad-md">
           <div className="ad-md-schema" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>
-            <div style={styleBoite}><SvgProtocole val={val} focus={focus}/></div>
+            <div style={styleBoite}><SvgProtocole val={val} focus={focus} compact={etroit}/></div>
             <Relation x y a b/>
           </div>
           <div style={{ display: 'grid', gap: 10, alignContent: 'start', gridTemplateColumns: 'minmax(0, 1fr)', minWidth: 0 }}>{etape1}{etape2}{etape3}{etape4}</div>
