@@ -10,7 +10,8 @@ import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSele
 import { reduireImage } from "./texteImage";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
-import { imprimerPage, enteteCompteRendu, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE } from "../impression";
+import { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE } from "../impression";
+import { mesurerPages, caractere } from "./texteMiseEnPage";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
@@ -146,6 +147,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const touche = ev => {
     if (lecture) return;   // lecture seule : seules les touches de sélection et de copie du navigateur servent
     if (surToucheHistorique(h, ev, true)) { pousser(); return; }
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); pousser(); insererSaut(); return; }   // Ctrl+Entrée : saut de page (comme dans Word)
     if (ev.key === 'Enter' && !ev.shiftKey) {   // Entrée dans une puce vide : on sort de la liste
       const c = blocsChoisis()[0];
       if (c && /^(ul|ol)$/.test(c.getAttribute('data-t')) && !c.textContent.trim()) { ev.preventDefault(); c.setAttribute('data-t', 'p'); pousser(); }
@@ -201,6 +203,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const curseurCible = () => { const b = blocsChoisis(), d = b[b.length - 1]; return d ? d.getAttribute('data-id') : null; };
+  const insererSaut = () => { if (poserFigure({ k: 'saut' }, curseurCible(), null)) setOk(''); };
   const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '' }));
   const modifierTableau = id => {
     const bl = assainirDoc(doc).b[id], f = bl && bl.f && bl.f.k === 'tab' ? bl.f : null; if (!f) return;
@@ -234,11 +237,55 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const cur = assainirDoc(doc), ordre = cur.ordre.filter(i => i !== id), b = { ...cur.b }; delete b[id];
     h.etape(() => setEtat(ordre.length ? { ordre, b } : videDoc()));
   };
-  const imprimer = () => {
+  // le document tel qu'il sera imprimé (ids : chaque bloc garde son identifiant, pour repérer les fins de page)
+  const pourImpression = (d, ids = false) => {
     const titre = (infoImpression && infoImpression.titre) || 'Document';
-    const h = versHtml(assainirDoc(doc), titre, { decouper: true }), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
-    setMsg(imprimerPage({ titre, corps: `${enteteCompteRendu({ ...infoImpression, titre })}${corps}`, styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU }) ? '' : MSG_FENETRE_BLOQUEE);
+    const h = versHtml(assainirDoc(d), titre, { decouper: true, ids }), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
+    return { titre, corps, style: style.replace(/body\{[^}]*\}/, ''), entete: enteteCompteRendu({ ...infoImpression, titre }) };
   };
+  const imprimer = () => {
+    const x = pourImpression(doc);
+    setMsg(imprimerPage({ titre: x.titre, corps: paginer(`${x.entete}${x.corps}`), styleSup: x.style + STYLE_COMPTE_RENDU }) ? '' : MSG_FENETRE_BLOQUEE);
+  };
+  // ── fins de page : le document est mis en page comme à l'impression (texteMiseEnPage.js), puis un trait pointillé marque chaque fin de page ──
+  const [mise, setMise] = useState(null), [finsPage, setFinsPage] = useState([]);
+  const cleInfo = JSON.stringify(infoImpression || {}), pourImpressionRef = useRef(pourImpression);
+  useLayoutEffect(() => { pourImpressionRef.current = pourImpression; });
+  useEffect(() => {
+    let annule = false;
+    const t = setTimeout(() => {
+      const x = pourImpressionRef.current(doc, true);
+      mesurerPages(x).then(r => { if (!annule) setMise(m => (JSON.stringify(m) === JSON.stringify(r) ? m : r)); });
+    }, 600);
+    return () => { annule = true; clearTimeout(t); };
+  }, [doc, cleInfo]);
+  const placerFins = useCallback(() => {
+    const c = cadre.current, r = racine.current;
+    if (!c || !r || !mise || !mise.marques.length) { setFinsPage(f => (f.length ? [] : f)); return; }
+    const cr = c.getBoundingClientRect(), pr = r.getBoundingClientRect();
+    const liste = mise.marques.map(m => {
+      const el = [...r.children].find(e => e.getAttribute('data-id') === m.id); if (!el) return null;
+      const er = el.getBoundingClientRect(); let y = er.top - 3;
+      const ca = m.car > 0 ? caractere(el, m.car) : null;
+      if (ca) {   // coupure dans le paragraphe : le trait passe au-dessus de la ligne où commence la page suivante
+        const rg = document.createRange(); rg.setStart(ca.noeud, ca.decalage); rg.setEnd(ca.noeud, Math.min(ca.noeud.data.length, ca.decalage + 1));
+        const q = [...rg.getClientRects()].find(z => z.height > 0); if (q) y = q.top - 2;
+      } else if (m.frac > 0) {   // secours : coupure entre deux lignes, au prorata de la hauteur
+        const rg = document.createRange(); rg.selectNodeContents(el);
+        const hauts = [...new Set([...rg.getClientRects()].filter(q => q.height > 0).map(q => Math.round(q.top)))].sort((a, b) => a - b);
+        const k = Math.min(hauts.length - 1, Math.max(1, Math.round(m.frac * hauts.length)));
+        y = hauts.length > 1 ? hauts[k] - 2 : er.top + m.frac * er.height;
+      }
+      return { cle: m.id + ':' + m.page, page: m.page, top: Math.round(y - cr.top + c.scrollTop), left: Math.round(pr.left - cr.left + c.scrollLeft), width: Math.round(pr.width), dehors: cr.right - pr.right > 125 };
+    }).filter(Boolean);
+    setFinsPage(f => (JSON.stringify(f) === JSON.stringify(liste) ? f : liste));
+  }, [mise]);
+  useLayoutEffect(() => { placerFins(); }, [placerFins, doc, zoom.z, plein]);
+  useEffect(() => {
+    const r = racine.current, c = cadre.current; if (!r || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => placerFins()); ro.observe(r); if (c) ro.observe(c);
+    return () => ro.disconnect();
+  }, [placerFins]);
 
   const { mots, caracteres } = compter(doc);
   const taille = JSON.stringify(doc).length, trop = taille > TAILLE_MAX * 0.9;
@@ -260,6 +307,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="Ω" t="Symboles et unités" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))}/>
           <Item ic="▦" t="Tableau à saisir ici" onClick={ouvrirTableau}/>
           <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
+          <Item ic="⤓" t="Saut de page" kb="Ctrl+Entrée" onClick={insererSaut}/>
           <Item ic="📎" t="Graphique ou tableau du tableur / grapheur" onClick={ouvrirFigures}/>
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, zoom">
@@ -272,7 +320,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <span className="tb-espace"/>
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
         <ControleZoom zoom={zoom}/>
-        <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.</span>
+        <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.{mise ? ` · ${mise.pages} page${mise.pages > 1 ? 's' : ''} A4` : ''}</span>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du texte" aria-label="Aide">?</button>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
@@ -308,6 +356,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" onClick={() => { setOutilIns(null); ouvrirFigures(); }} className={'tx-ins-bt tx-ins-fort' + (panneau ? ' tx-on' : '')} data-ins-figures="1" title="Un graphique ou un tableau préparé dans le tableur ou le grapheur"><Pic n="chartup"/> Graphique ou tableau du tableur</button>
         <button type="button" onClick={ouvrirTableau} className="tx-ins-bt" title="Un tableau à remplir ici"><Pic n="table"/> Tableau</button>
         <button type="button" onClick={ouvrirImage} className="tx-ins-bt" title="Une photo ou un schéma de votre appareil"><Pic n="image"/> Image</button>
+        <button type="button" onClick={insererSaut} className="tx-ins-bt" title="La suite du document commencera sur une nouvelle page à l’impression (raccourci : Ctrl+Entrée)">⤓ Saut de page</button>
         <button type="button" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} className={'tx-ins-bt' + (outilIns === 'symboles' ? ' tx-on' : '')} title="Lettres grecques, unités, flèches…">Ω Symboles</button>
       </div>
       </div>
@@ -361,6 +410,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
+        {finsPage.map(f => <div key={f.cle} className={'tx-fin-page' + (f.dehors ? ' tx-fin-dehors' : '')} data-fin-page={f.page} style={{ top: f.top, left: f.left, width: f.width }} aria-hidden="true"><span>fin de la page {f.page}</span></div>)}
       </div>
       {trop && <div className="gr-avert" role="alert"><Pic n="warn"/> Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
       {ok && <div className="gr-note tx-ok" role="status" data-insere="1"><Pic n="ok"/> {ok} <button type="button" onClick={() => setOk('')} aria-label="Fermer le message"><Pic n="x"/></button></div>}

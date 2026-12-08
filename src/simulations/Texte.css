@@ -71,3 +71,12 @@
 /* Document en lecture seule : le texte reste sélectionnable et copiable */
 .tx-lecture .tx-page { -webkit-user-select: text; user-select: text; cursor: text; white-space: pre-wrap; }
 .tx-lecture .tx-page:focus-visible { outline: 2px solid #0b4f94; outline-offset: 2px; }
+
+/* Fins de page (trait pointillé là où l'impression A4 passe à la page suivante) et sauts de page */
+.tx-page-cadre { position: relative; }
+.tx-fin-page { position: absolute; height: 0; border-top: 2px dashed #94a3b8; pointer-events: none; z-index: 1; }
+.tx-fin-page > span { position: absolute; right: 4px; top: -17px; padding: 0 6px; font: 700 11px/16px Inter, sans-serif; color: #64748b; white-space: nowrap; background: rgba(255, 255, 255, .92); border: 1px solid #cbd5e1; border-radius: 8px; }
+.tx-fin-dehors > span { right: -2px; top: -9px; transform: translateX(100%); background: #e8edf3; border: 0; }   /* assez de place à droite de la page : étiquette dans la marge grise */
+.tx-saut { display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 4px 30px; border: 0; border-top: 2px dashed #0b4f94; border-bottom: 2px dashed #0b4f94; background: #eef4fb; color: #0b4f94; font: 700 12px Inter, sans-serif; border-radius: 0; min-height: 0; }
+.tx-saut .tx-fig-sup { top: 50%; transform: translateY(-50%); }
+@media print { .tx-saut { display: none; } .tx-fin-page { display: none; } }

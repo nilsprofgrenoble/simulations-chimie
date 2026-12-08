@@ -276,6 +276,17 @@ html.mode-document .dock-btn { display: none !important; }   /* signalement et c
 [data-mode-document] .tb-racine:not(.tb-plein) > * { flex-shrink: 0; }
 [data-mode-document] .tb-racine:not(.tb-plein) > .tb-zone { flex: 1 1 0; max-height: none; min-height: 140px; }
 [data-mode-document] .tb-racine:not(.tb-plein) .tb-lateral { max-height: calc(100dvh - 215px); }   /* panneau du graphique : il défile en lui-même, sans sortir de l'écran */
+/* Traitement de texte ouvert seul dans son onglet : barres fixes en haut, seule la page défile (comme dans Google Docs) ; sur téléphone la page entière défile, pour garder de la place à l'écriture */
+@media (min-width: 700px) {
+  [data-mode-document]:has(.tx-racine) { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  [data-mode-document]:has(.tx-racine) > .barre-document { flex: none; position: static; }
+  [data-mode-document] :is(main, div):has(.tx-racine):not(.tx-racine) { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  [data-mode-document] :is(main, div):has(.tx-racine):not(.tx-racine) > :not(:has(.tx-racine)):not(.tx-racine) { flex: none; }
+  [data-mode-document] .tx-racine:not(.mo-plein) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0 !important; padding-bottom: 6px !important; }
+  [data-mode-document] .tx-racine:not(.mo-plein) > * { flex-shrink: 0; }
+  [data-mode-document] .tx-racine:not(.mo-plein) > .tx-page-cadre { flex: 1 1 0; min-height: 200px; overflow: auto; }
+  [data-mode-document] .tx-racine .tx-sticky { position: static; }
+}
 [data-mode-document] .sim-contenant-document { padding: 6px clamp(4px, 1vw, 12px) 6px !important; }
 @media (max-width: 560px) {
   .barre-document { gap: 2px; padding: 0 6px; }

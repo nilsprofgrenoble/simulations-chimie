@@ -393,7 +393,7 @@ export function ApercuCalcul({ op, n, x, y, cx, cy, largeur = 320 }) {
     { key: 'm', s: { x, y, u: x.map(() => 0) }, c: cy, cx, couleur: '#94a3b8', forme: 0, mode: 'nuage', pts: true, axe: 'g', principale: true, mods: [] },
     { key: 'r', s: calcule, c: { nom: nomR, unite: lissage ? cy.unite : '' }, cx, couleur: '#7c3aed', forme: 1, mode: 'segments', pts: false, axe: lissage ? 'g' : 'd', principale: false, mods: [] },
   ];
-  return <figure className="tb-apercu" data-apercu-calcul={op} style={{ margin: '4px 0' }}>
+  return <figure className="tb-apercu sans-zoom" data-apercu-calcul={op} style={{ margin: '4px 0' }}>
     <figcaption className="gr-note"><b>Aperçu</b> : mesures (points gris) et {lissage ? 'courbe lissée' : nomR + ' (axe de droite)'} (violet). Changez le calcul ou le nombre de points : l’aperçu suit.</figcaption>
     <Graphique gid={900} courbes={courbes} modele={null} bornes={null} supModeles={[]} logx={false} logy={false} xVals={x} outil={null} onPoser={() => {}} onSurvol={() => {}}
       largeur={largeur} hauteur={Math.round(largeur * 0.62)} titreX="" titreY="" classe="tb-graph-svg"/>

@@ -342,7 +342,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
   const imprimerTous = async () => {
     setImpr('Préparation…');
     try {
-      const [{ versHtml, assainirDoc }, { imprimerPage, enteteCompteRendu, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE }] = await Promise.all([import('./texteDoc'), import('../impression')]);
+      const [{ versHtml, assainirDoc }, { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE }] = await Promise.all([import('./texteDoc'), import('../impression')]);
       const pages = []; let style = '';
       for (const e of visibles) for (const x of docsCR) {
         const c = e.copies && e.copies[x.id]; if (!c) continue;
@@ -352,7 +352,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
         pages.push(`<section class="cr-copie">${enteteCompteRendu({ titre: titreCourt(x.titre) || 'Compte rendu', devoir: detail.titre, eleve: e.identifiant })}${corps}</section>`);
       }
       if (!pages.length) { setImpr('Aucun compte rendu à imprimer pour cette liste d’élèves.'); return; }
-      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: pages.join(''), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
+      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: paginer(pages.join('')), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
       setImpr(ok ? `${pages.length} compte${pages.length > 1 ? 's' : ''} rendu${pages.length > 1 ? 's' : ''} envoyé${pages.length > 1 ? 's' : ''} à l’impression.` : MSG_FENETRE_BLOQUEE);
     } catch (err) { setImpr(message(err)); }
   };
