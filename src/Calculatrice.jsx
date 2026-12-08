@@ -33,8 +33,8 @@ function Rendu({ t, c }) {
       if (x === 'FO') {
         const num = liste(['FS']); i++;
         const den = liste(['FC']); i++;
-        sortie.push(<span key={cle()} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', verticalAlign: 'middle', margin: '0 3px' }}>
-          <span style={{ borderBottom: '1.5px solid currentColor', padding: '0 3px 1px', textAlign: 'center' }}>{num}</span><span style={{ padding: '1px 3px 0', textAlign: 'center' }}>{den}</span></span>);
+        sortie.push(<span key={cle()} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'stretch', verticalAlign: 'middle', margin: '0 3px' }}>
+          <span style={{ borderBottom: '2px solid currentColor', padding: '0 4px 2px', textAlign: 'center', whiteSpace: 'nowrap' }}>{num}</span><span style={{ padding: '2px 4px 0', textAlign: 'center', whiteSpace: 'nowrap' }}>{den}</span></span>);
       } else if (x === 'PO') {
         const debut = i;
         const e = liste(['PC']); const fin = i; i++;
@@ -113,7 +113,7 @@ export function Calculatrice({ activeId }) {
       case '@exp': return maj(s => puissance(insererTexte(s, ['ℯ']), []));
       case '@dix': return maj(s => dixPuissance(s));           // 2 puis 10ˣ : 2×10^( ) (le × est sous-entendu)
       case '@x10': return maj(s => dixPuissance(s, true));
-      default: return maj(s => (estOperateur(action) ? operateur(s, action) : action === ')' ? inserer(s, ')') : insererTexte(s, chars(action))));   // un opérateur sort de l'exposant
+      default: return maj(s => (estOperateur(action) ? operateur(s, action) : action === ')' || action === '÷' ? inserer(s, action) : insererTexte(s, chars(action))));   // un opérateur sort de l'exposant
     }
   };
   const touche = ([lib, action, nom, type]) => {
@@ -157,7 +157,7 @@ export function Calculatrice({ activeId }) {
             <button type="button" onClick={fermer} aria-label="Fermer la calculatrice" style={{ border: 0, background: 'none', fontSize: 22, lineHeight: 1, cursor: 'pointer', color: '#475569', padding: '2px 6px', width: 'auto', minHeight: 0 }}>×</button>
           </div>
           <div ref={affichage} aria-live="polite" style={{ background: '#f1f5f9', borderRadius: 12, padding: '6px 10px', minHeight: 40, maxHeight: 132, overflowY: 'auto', fontSize: 15, textAlign: 'right' }}>
-            {hist.length === 0 && !msg && <div style={{ color: KIT.txt2, textAlign: 'left', fontSize: 13 }}>Puissance de 10 : le nombre, puis ×10ⁿ, puis l’exposant (+ − × ÷ en sortent seuls). a/b ou / : fraction. xʸ ou ^ : exposant.</div>}
+            {hist.length === 0 && !msg && <div style={{ color: KIT.txt2, textAlign: 'left', fontSize: 13 }}>Puissance de 10 : le nombre, puis ×10ⁿ, puis l’exposant (+ − × en sortent seuls). ÷ ou a/b : fraction (→ pour en sortir). xʸ ou ^ : exposant.</div>}
             {hist.map((h, i) => {
               const dernier = i === hist.length - 1;
               const lien = <button type="button" onClick={() => maj(s => insererTexte(s, depuisTexte(h.brut)))} aria-label={`Réutiliser le résultat ${h.texte}`} style={{ border: 0, background: 'none', padding: 0, font: `800 ${dernier ? 22 : 15}px inherit`, fontFamily: 'inherit', color: dernier ? '#0c1a2e' : '#0b4f94', cursor: 'pointer' }}><Res r={h} /></button>;

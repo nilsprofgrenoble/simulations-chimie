@@ -80,6 +80,17 @@ console.log('éditeur mathématique : tous les tests passent');
   s = tape(vide(), '2'); s = insererTexte(s, ['ℯ']); s = tape(s, '+1'); assert.equal(ser(s), '2(e)+1'); num(s, 2 * Math.E + 1);
   s = tape(vide(), '1,6e-19'); num(s, 1.6e-19);
   assert.equal(finOperande(['2'], 1), true); assert.equal(finOperande(['2', '+'], 2), false); assert.equal(finOperande([], 0), false);
-  assert.ok(estOperateur('*') && estOperateur('-') && estOperateur('÷') && !estOperateur('5'));
+  assert.ok(estOperateur('*') && estOperateur('-') && !estOperateur('÷') && !estOperateur('5'));
 }
 console.log('éditeur : puissances de 10 OK');
+
+// ── ÷ = vraie fraction (comme la NumWorks) : le dénominateur englobe ce qu'on tape ensuite, jusqu'à la flèche → ──
+{
+  const num = (s, v) => assert.ok(Math.abs(val(s) - v) <= 1e-12 * Math.abs(v), `${ser(s)} = ${val(s)}, attendu ${v}`);
+  s = tape(vide(), '2÷2'); assert.equal(s.t.includes('FO'), true); assert.equal(ser(s), '((2)/(2))');
+  s = dixPuissance(tape(vide(), '2÷2'), true); s = tape(s, '2'); assert.equal(ser(s), '((2)/(2×10^(2)))'); num(s, 0.01);   // la capture de Nils : 2÷2×10² = 0,01
+  s = tape(vide(), '2÷3'); s = deplacer(s, 'd'); s = tape(s, '+1'); num(s, 2 / 3 + 1);
+  s = tape(vide(), '1+6÷4'); num(s, 2.5);
+  s = tape(dixPuissance(tape(vide(), '5'), true), '3÷2'); assert.equal(ser(s), '5×((10^(3))/(2))'); num(s, 2500);   // l'exposant se ferme avant la fraction
+}
+console.log('éditeur : ÷ en fraction OK');

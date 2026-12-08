@@ -93,12 +93,12 @@ function exposantAchevable(t, c) {
   return d === 0;
 }
 export function sortirExposant(s) { return exposantAchevable(s.t, s.c) ? { t: s.t, c: s.c + 1 } : s; }
-const OPERATEURS = ['+', '−', '×', '÷'];
+const OPERATEURS = ['+', '−', '×'];   // ÷ n'en fait pas partie : comme sur la NumWorks, il crée une vraie fraction
 export const estOperateur = ch => OPERATEURS.includes(normaliser(ch));
 export function operateur(s, ch) { return insererTexte(sortirExposant(s), [normaliser(ch)]); }
 
 export function inserer(s, ch) {
-  if (ch === '/') return fraction(sortirExposant(s));
+  if (ch === '/' || ch === '÷') return fraction(sortirExposant(s));   // ÷ et / : vraie fraction, le curseur passe dans le dénominateur
   if (ch === '^') return puissance(s);
   if (estOperateur(ch)) return operateur(s, ch);
   if (ch === ')') return insererTexte(sortirExposant(s), [')']);
