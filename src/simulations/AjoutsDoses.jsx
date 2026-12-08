@@ -20,7 +20,7 @@ import { SvgNernst, SvgPrincipe, SvgMatrice, SvgInvisible } from "./AjoutsDosesS
 // ====================================================
 const NB = M.NB, nb = M.nbf, nbs = M.nbs, BLEU = '#0369a1', ORANGE = '#ea580c', VERT = '#15803d';
 const SIM_ID = 399, CLE_G = 'ajd-guide-v3';
-declarerDefis(SIM_ID, [['diagnostic', 'Diagnostiquer une situation'], ['teneur', 'Calculer une teneur']]);
+declarerDefis(SIM_ID, [['diagnostic', 'Diagnostiquer une situation'], ['teneur', 'De la régression à la teneur']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
@@ -56,12 +56,12 @@ export function SimulationAjoutsDoses() {
   const [guide, setGuide] = useEtatPersistant(CLE_G, VIDE);
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('diagnostic');
   const [hypoOuv, setHypoOuv] = useState(false);
-  const [ouv, setOuv] = useState({ essayer: false, retenir: false, avance: false, notations: true });
+  const [ouv, setOuv] = useState({ essayer: false, retenir: false, avance: false, notations: false });
   // exploration
   const [sit, setSit] = useState('ok'), [force, setForce] = useState(0.3), [teneur, setTeneur] = useState(1450), [masse, setMasse] = useState(0.7);
   const [hydro, setHydro] = useState(false), [bruit, setBruit] = useState(0.1), [graine, setGraine] = useState(5);
   const [Sutil, setSutil] = useState(M.S_DEF), [k, setK] = useState(1), [cleAjout, setCleAjout] = useState(0);
-  const [vue, setVue] = useState('serie');
+  const [vue, setVue] = useState('serie'), [vueG, setVueG] = useState('auto');
   // mes données
     const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
@@ -80,13 +80,15 @@ export function SimulationAjoutsDoses() {
   const nouvelle = () => { setGraine(s => s + 1); setK(1); setCleAjout(0); };
 
   // ---------- défis ----------
-  const nouveauDefi = t => setDefi(t === 'diagnostic' ? { ...M.tirageDefiDiagnostic(), genre: 'diagnostic', rep: '', verifie: false, corr: false } : { ...M.tirageDefiTeneur(), genre: 'teneur', txt: '', verifie: false, corr: false });
+  const nouveauDefi = t => setDefi(t === 'diagnostic' ? { ...M.tirageDefiDiagnostic(), genre: 'diagnostic', rep: '', verifie: false, corr: false } : { ...M.tirageDefiTeneur(), genre: 'teneur', txt: '', txtC0: '', ctrl: '', verifie: false, corr: false });
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const choisirDefi = t => { setTypeDefi(t); nouveauDefi(t); };
   const verifier = () => {
     if (defi.genre === 'diagnostic') { const bonne = M.diagnostic(defi), ok = defi.rep === bonne; setDefi(d => ({ ...d, verifie: true, ok, bonne })); noterD(ok); return; }
-    const x = nombre(defi.txt), vrai = M.teneurDeC0(1 / defi.aAff, defi.m), ok = Number.isFinite(x) && Math.abs(x / vrai - 1) <= 0.06;
-    setDefi(d => ({ ...d, verifie: true, ok, x, vraiAff: vrai })); noterT(ok);
+    const x = nombre(defi.txt), c = nombre(defi.txtC0), vrai = defi.vrai;
+    const okC0 = Number.isFinite(c) && Math.abs(c / defi.C0aff - 1) <= 0.03, okT = Number.isFinite(x) && Math.abs(x / vrai - 1) <= 0.06, okCtrl = defi.ctrl === (defi.controleOk ? 'oui' : 'non');
+    const ok = okC0 && okT && okCtrl;
+    setDefi(d => ({ ...d, verifie: true, ok, x, okC0, okT, okCtrl, vraiAff: vrai })); noterT(ok);
   };
   const OPT = [['ok', 'Les deux méthodes confirment l’étiquette : aucun problème'], ['matrice', 'L’étalonnage externe est faux (effet de matrice) ; les ajouts dosés confirment l’étiquette'], ['invisible', 'Les deux méthodes sont trop basses : une partie du fluor n’est pas détectée par l’électrode']];
   const TXT_CORR = { ok: 'Les deux résultats sont à moins de 7 % de l’étiquette : rien à signaler.', matrice: 'L’étalonnage externe s’écarte de l’étiquette de plus de 7 %, alors que les ajouts la retrouvent : la matrice change la réponse de l’électrode, et les ajouts la corrigent.', invisible: 'Les deux méthodes s’écartent de l’étiquette dans le même sens : aucune ne voit le fluor lié (monofluorophosphate). Il faut libérer F⁻ par hydrolyse acide avant de doser.' };
@@ -201,7 +203,7 @@ export function SimulationAjoutsDoses() {
   // ---------- défis ----------
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-      {[['diagnostic', 'Diagnostiquer'], ['teneur', 'Calculer une teneur']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
+      {[['diagnostic', 'Diagnostiquer'], ['teneur', 'De la régression à la teneur']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
     {defi.genre === 'diagnostic' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : que se passe-t-il dans cet échantillon ?</div>
@@ -212,11 +214,16 @@ export function SimulationAjoutsDoses() {
       </div>
       <IndiceDefi>Calculez l’écart de chaque méthode à l’étiquette (en %). Si seul l’étalonnage externe s’écarte, c’est la matrice ; si les deux s’écartent dans le même sens, du fluor n’est pas détecté par l’électrode.</IndiceDefi>
     </> : <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : calculer la teneur du dentifrice</div>
-      <div style={{ ...lbl, marginBottom: 6 }}>Série d’ajouts dosés (Vech = 10{NB}mL, Vtampon = 10{NB}mL, Cet = 1{NB}000{NB}mg/L, S = −58,2{NB}mV par décade). Masse de pâte : <strong>{nb(defi.m, 2)}{NB}g</strong> dans une fiole de 100{NB}mL. Le logiciel donne la pente de la droite : <strong>a = {nbs(defi.aAff, 3)}{NB}mL/µg</strong>.</div>
-      <TableauPoints vets={M.VETS_GUIDE} Es={defi.Es}/>
-      <label style={{ ...lbl, fontWeight: 700, display: 'block', marginTop: 8 }}>Teneur (mg/kg) = <input inputMode="decimal" value={defi.txt} onChange={ev => { const v = ev.target.value; setDefi(d => ({ ...d, txt: v, verifie: false, corr: false })); }} aria-label="Teneur en fluorure en mg par kg" style={{ ...champ, width: 110 }}/></label>
-      <IndiceDefi>C₀ = 1 ÷ a (en mg/L). Puis teneur = C₀ × 0,100 L ÷ masse de pâte en kg.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : de la régression à la teneur</div>
+      <div style={{ ...lbl, marginBottom: 6 }}>Ajouts dosés : V<sub>ech</sub> = 10{NB}mL, V<sub>tampon</sub> = 10{NB}mL (V<sub>tot,i</sub> = 20{NB}mL), C<sub>et</sub> = 1{NB}000{NB}mg/L, pente utilisée S = {nb(defi.Sutil, 1)}{NB}mV par décade. Masse de pâte : <strong>{nb(defi.m, 2)}{NB}g</strong> dans une fiole de 100{NB}mL. Le tableur a calculé x et y et donne la régression linéaire :</div>
+      <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: 15, background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: 8, padding: '6px 10px', marginBottom: 8 }}>y = a·x + b ; a = {nbs(defi.aAff, 3)} mL/µg ; b = {nbs(defi.bAff, 3)} mL</div>
+      <div style={{ display: 'grid', gap: 8 }}>
+        <label style={{ ...lbl, fontWeight: 700 }}>1. C₀ (mg/L) = <input inputMode="decimal" value={defi.txtC0} onChange={ev => { const v = ev.target.value; setDefi(d => ({ ...d, txtC0: v, verifie: false, corr: false })); }} aria-label="Concentration C0 en mg par L" style={{ ...champ, width: 100 }}/>{defi.verifie && <span style={{ marginLeft: 6, color: defi.okC0 ? '#15803d' : '#dc2626', fontWeight: 700 }}>{defi.okC0 ? '✓' : '✗'}</span>}</label>
+        <label style={{ ...lbl, fontWeight: 700 }}>2. Teneur (mg/kg) = <input inputMode="decimal" value={defi.txt} onChange={ev => { const v = ev.target.value; setDefi(d => ({ ...d, txt: v, verifie: false, corr: false })); }} aria-label="Teneur en fluorure en mg par kg" style={{ ...champ, width: 110 }}/>{defi.verifie && <span style={{ marginLeft: 6, color: defi.okT ? '#15803d' : '#dc2626', fontWeight: 700 }}>{defi.okT ? '✓' : '✗'}</span>}</label>
+        <div role="radiogroup" aria-label="Contrôle de l’ordonnée à l’origine" style={{ ...lbl }}><strong>3. Le contrôle b ≈ V<sub>tot,i</sub> est-il satisfait (à 10 % près) ?</strong>{defi.verifie && <span style={{ marginLeft: 6, color: defi.okCtrl ? '#15803d' : '#dc2626', fontWeight: 700 }}>{defi.okCtrl ? '✓' : '✗'}</span>}
+          {[['oui', 'Oui : le résultat est exploitable'], ['non', 'Non : vérifier la pente S et les mesures avant de conclure']].map(([v, t]) => <label key={v} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 36 }}><input type="radio" name="ctrlb" checked={defi.ctrl === v} onChange={() => setDefi(d => ({ ...d, ctrl: v, verifie: false, corr: false }))} style={{ width: 18, height: 18 }}/>{t}</label>)}</div>
+      </div>
+      <IndiceDefi>a = 1/C₀ donc C₀ = 1 ÷ a (1 µg/mL = 1 mg/L). Teneur = C₀ × 0,100 L ÷ masse de pâte en kg. Comparez b à V<sub>tot,i</sub> = 20 mL.</IndiceDefi>
     </>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -224,10 +231,10 @@ export function SimulationAjoutsDoses() {
       {defi.verifie && !defi.ok && <button onClick={() => setDefi(d => ({ ...d, corr: !d.corr }))} style={styleBouton(false, '#b45309')}>{defi.corr ? 'Masquer la correction' : 'Voir la correction'}</button>}
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
-      {defi.ok ? '✓ Bravo, c’est juste.' : defi.genre === 'teneur' && !Number.isFinite(defi.x) ? '✗ Entrez un nombre (la virgule ou le point sont acceptés).' : '✗ Ce n’est pas la bonne réponse.'}</div>}
+      {defi.ok ? '✓ Bravo, c’est juste.' : defi.genre === 'teneur' ? '✗ Au moins une réponse est à revoir (voir les croix).' : '✗ Ce n’est pas la bonne réponse.'}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
       {defi.genre === 'diagnostic' ? <>{TXT_CORR[defi.bonne]} (Étalonnage externe : {nb((defi.ppmEtal / defi.teneur - 1) * 100, 0)}{NB}% ; ajouts : {nb((defi.ppmAjouts / defi.teneur - 1) * 100, 0)}{NB}%.)</>
-        : <>C₀ = 1 ÷ {nbs(defi.aAff, 3)} = {nb(1 / defi.aAff, 2)}{NB}mg/L ; teneur = {nb(1 / defi.aAff, 2)} × 0,100 ÷ ({nb(defi.m, 2)} × 10⁻³) = <strong>{nb(defi.vraiAff, 0)}{NB}mg/kg</strong> (à 6 % près). Cause probable d’un écart : conversion de la masse en kg ou oubli du volume de la fiole.</>}
+        : <>C₀ = 1 ÷ {nbs(defi.aAff, 3)} = <strong>{nb(defi.C0aff, 2)}{NB}mg/L</strong> ; teneur = {nb(defi.C0aff, 2)} × 0,100 ÷ ({nb(defi.m, 2)} × 10⁻³) = <strong>{nb(defi.vraiAff, 0)}{NB}mg/kg</strong> (à 6 % près). b = {nbs(defi.bAff, 3)}{NB}mL pour V<sub>tot,i</sub> = 20{NB}mL : {defi.controleOk ? 'écart de moins de 10 %, le contrôle est satisfait.' : `écart de ${nb(Math.abs(defi.bAff / 20 - 1) * 100, 0)} % : la pente S utilisée (${nb(defi.Sutil, 1)} mV par décade) est sans doute fausse ; la teneur calculée n’est pas fiable, il faut refaire l’étalonnage.`}</>}
     </div>}
   </div>);
 
@@ -282,10 +289,21 @@ export function SimulationAjoutsDoses() {
               {f > 0 && <span><span style={{ color: '#ea580c', fontWeight: 800 }}>◉</span> F⁻ piégé par la matrice</span>}
               {g > 0 && !hydro && <span><span style={{ color: '#15803d', fontWeight: 800 }}>▬</span> fluor lié (MFP), non détecté</span>}
             </div></div>
-          <SceneEtalonnage montreDecade={false} montreVrai echantillon={{ E: serie.Es[0], lu: 10 ** ((serie.Es[0] - M.K_DEF) / M.S_DEF), vrai: M.cLibre({ C0: serie.C0 }) }}/>
-          <SceneCourbeE vets={VETS_EX} Es={serie.Es} n={k}/>
-          {anEx && <SceneDroite an={anEx}/>}
-          {anEx && <SceneBarres teneur={teneur} ppmEtal={ppmEt} ppmAjouts={ppmAj}/>}
+          {(() => {
+            const vg = vueG === 'auto' ? (anEx ? 'droite' : 'E') : (!anEx && ['droite', 'comparer'].includes(vueG) ? 'E' : vueG);
+            const ONG = [['E', 'E en fonction de Vet', true], ['droite', 'Droite des ajouts', !!anEx], ['etal', 'Étalonnage externe', true], ['comparer', 'Comparer les méthodes', !!anEx]];
+            const AIDE = { E: 'Chaque ajout fait baisser E : la courbe n’est pas une droite.', droite: 'Le tableur trace y en fonction de x : la pente donne C₀ = 1/a ; b doit valoir à peu près Vtot,i.', etal: 'Méthode sans ajouts : on lit la concentration de l’échantillon sur la droite d’étalonnage tracée avec des étalons dans l’eau.', comparer: 'Teneurs trouvées par les deux méthodes, comparées à la teneur réelle.' };
+            return <div style={styleBoite}>
+              <div role="tablist" aria-label="Graphique affiché" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 6 }}>
+                {ONG.map(([v, l, dispo]) => <button key={v} role="tab" aria-selected={vg === v} disabled={!dispo} title={dispo ? '' : 'À partir de 3 points'} onClick={() => setVueG(v)} style={{ ...stylePetitBouton(vg === v, '#334155'), minHeight: 36, opacity: dispo ? 1 : 0.45 }}>{l}</button>)}
+              </div>
+              <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6 }}>{AIDE[vg]}</div>
+              {vg === 'E' && <SceneCourbeE vets={VETS_EX} Es={serie.Es} n={k}/>}
+              {vg === 'droite' && <SceneDroite an={anEx}/>}
+              {vg === 'etal' && <SceneEtalonnage montreDecade={false} montreVrai echantillon={{ E: serie.Es[0], lu: 10 ** ((serie.Es[0] - M.K_DEF) / M.S_DEF), vrai: M.cLibre({ C0: serie.C0 }) }}/>}
+              {vg === 'comparer' && <SceneBarres teneur={teneur} ppmEtal={ppmEt} ppmAjouts={ppmAj}/>}
+            </div>;
+          })()}
         </div>
       </div>
       <div className="ad-c">
@@ -343,7 +361,7 @@ export function SimulationAjoutsDoses() {
           {enGuide && sceneGuide()}
           {enDefi && defi && (defi.genre === 'diagnostic'
             ? <SceneBarres teneur={defi.teneur} ppmEtal={defi.ppmEtal} ppmAjouts={defi.ppmAjouts}/>
-            : <SceneCourbeE vets={M.VETS_GUIDE} Es={defi.Es}/>)}
+            : <SceneDroite an={{ pts: defi.pts, a: defi.aAff, b: defi.bAff }} montreX0={false}/>)}
           {enDefi && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
       </div>}
