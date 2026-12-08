@@ -369,6 +369,7 @@ const SimulationSuiviProf = paresseux(() => import("./simulations/SuiviProf"), "
 const SimulationEssaiDirect = paresseux(() => import("./simulations/EssaiDirect"), "SimulationEssaiDirect");
 const SimulationEssaiDevoirs = paresseux(() => import("./simulations/EssaiDevoirs"), "SimulationEssaiDevoirs");
 const SimulationEssaiTP = paresseux(() => import("./simulations/EssaiTP"), "SimulationEssaiTP");
+const SimulationEssaiTableur = paresseux(() => import("./simulations/EssaiTableur"), "SimulationEssaiTableur");
 const SimulationEssaiClasse = paresseux(() => import("./simulations/EssaiClasse"), "SimulationEssaiClasse");
 const SimulationRejoindreDirect = paresseux(() => import("./simulations/RejoindreDirect"), "SimulationRejoindreDirect");
 const SimulationHistoireLabo = paresseux(() => import("./simulations/HistoireLabo"), "SimulationHistoireLabo");
@@ -750,6 +751,7 @@ const SIMULATIONS = [
   // Essai public des devoirs (classe fictive, sans compte) : hors menu, ouvert depuis la page « Pour les enseignants »
   { id:357, label:"Essayer les devoirs", niveau:"COMPTE", icon:"📌", color:"#0b4f94", component: SimulationEssaiDevoirs },
   { id:358, label:"Essayer un TP à rendre", niveau:"COMPTE", icon:"🧪", color:"#0b4f94", component: SimulationEssaiTP },
+  { id:400, label:"Découvrir le tableur", niveau:"COMPTE", icon:"📊", color:"#0b4f94", component: SimulationEssaiTableur },
   { id:359, label:"Essayer de créer une classe", niveau:"COMPTE", icon:"👥", color:"#0b4f94", component: SimulationEssaiClasse },
   { id:352, label:"Rejoindre une séance de questions en direct", niveau:"COMPTE", icon:"🙋", color:"#0b4f94", component: SimulationRejoindreDirect },
   { id:105, label:"Pour les enseignants", niveau:"COMPTE", icon:"🧑‍🏫", color:"#0b4f94", component: SimulationPourEnseignants },
