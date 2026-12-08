@@ -960,7 +960,7 @@ export function SimulationCLHP() {
             <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Parcours :</span>
             {[[1, '1. Séparer un mélange'], [2, '2. Diagnostiquer une panne']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? hypotheses : null}
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? hypotheses : null}
       </div>}
       {!enDefi && <div style={{ marginBottom: 12 }}>{hypotheses}</div>}
       {mode === 'explore' && <div className="cl-l2">{aEssayer}{retenir}</div>}

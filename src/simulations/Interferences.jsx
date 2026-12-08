@@ -664,7 +664,7 @@ export function SimulationInterferences({ naviguer }) {
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
             {NOMS_PARC.map((l, i) => <button key={i} onClick={() => setParc(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="it-carte">{panneauHypo}</div> : null}
+          <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="it-carte">{panneauHypo}</div> : null}
         <div className="it-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'fentes' ? suiviFentes : defi.type === 'pas' ? suiviPas : suiviRaie}/></div>}
           <div className={`it-pri${mode !== 'explore' ? ' pile' : ''}`}>

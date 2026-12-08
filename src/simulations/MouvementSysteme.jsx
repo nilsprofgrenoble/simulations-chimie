@@ -725,7 +725,7 @@ export function SimulationMouvementSysteme() {
             <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
             {[[1, '1. Construire Δv'], [2, '2. Inertie, masse, forces, Lune'], [3, '3. Pas de temps et calcul']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => { setParc(k); if (k === 1) setSc(s => ({ ...etatInit('chute'), ef: 1, aff: s.aff })); }} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES_I} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          <CarteParcours rang={parc} total={3} etapes={ETAPES_I} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
           : enDefi ? panneauHypo : null}
       </div>
       {!enDefi && <div className="mv-l2">{panneauHypo}</div>}

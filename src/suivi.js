@@ -201,6 +201,11 @@ export function SuiviTemps({ simId }) {
 }
 
 export const estSimulation = cle => typeof cle === 'string' && cle.startsWith('sim:');
+
+// Fin d'un parcours guidé : quand l'élève arrive au bilan du parcours « rang » (sur « total » parcours de la simulation), une ligne
+// « sim:<id>:fin<rang>sur<total> » est marquée réussie. Elle n'est ni un exercice ni un défi : elle ne compte ni dans les étoiles,
+// ni dans les classements, ni dans le temps passé. Elle sert seulement à savoir si l'élève a fini TOUS les parcours (devoirs, bandeau).
+export function SuiviFinParcours({ simId, rang, total }) { useSuivi(`sim:${simId}:fin${rang}sur${total}`, true); return null; }
 export const MODES = [['guide', 'Guidé'], ['explore', 'Exploration libre'], ['defi', 'Défi']];
 // (une simulation sans choix de mode compte comme exploration libre)
 // lignes de type « sim:… » → [{ id, nom, total, guide, explore, defi, libre }] trié par temps décroissant

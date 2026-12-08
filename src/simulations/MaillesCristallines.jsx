@@ -479,7 +479,7 @@ export function SimulationMailles() {
             <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
             {[[1, '1. Les métaux'], [2, '2. Sites et cristaux ioniques']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? panneauHypo : null}
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? panneauHypo : null}
       </div>
       {!enDefi && <div className="mail-l2">{panneauHypo}</div>}
       {enExplore && <div className="mail-l2">{aEssayer}{retenir}</div>}

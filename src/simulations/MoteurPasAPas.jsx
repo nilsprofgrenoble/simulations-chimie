@@ -608,7 +608,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
             <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
             {[[1, '1. Du stator au rotor'], [2, '2. Du rotor à l’axe']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => { setParc(k); changerVue('stator'); }} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
           : enDefi ? panneauHypo : null}
       </div>
       {vue === 'stator' && <div className="pap-l2">{chrono}{enDefi ? null : panneauHypo}</div>}

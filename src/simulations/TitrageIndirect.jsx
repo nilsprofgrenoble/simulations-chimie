@@ -551,7 +551,7 @@ export function SimulationTitrageIndirect() {
               <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
               {[[1, '1. Le bilan de matière'], [2, '2. Le dosage']].map(([k, nom]) => <button key={k} aria-pressed={parc === k} onClick={() => choisirParcours(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{nom}</button>)}
             </div>
-            <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+            <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
             : enDefi ? <div style={styleBoite}><>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.principal`} etat={suiviDefi} /></></div>
               : <div style={styleBoite}>
                 <div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>À essayer</div>

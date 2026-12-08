@@ -4,7 +4,7 @@ import { Pic, AvecPicto } from "./Pictos";
 import { chapitresDeSim, ouvrirExercicesDeSim, ouvrirFiches, chapitreDeRetour, retourAuChapitre, titreChapitre } from "./chapitres";
 import { OngletFiche } from "./FicheOnglet";
 import { noterFiche, EN_RECOLTE, EN_CONSULT, envoyerRecolte, estTermine, marquerTermine, noterProgres, capturerFigure, noterFigure, aFigure } from "./fiches";
-import { nomsSim, useSuivi, declarerDefis } from "./suivi";
+import { nomsSim, useSuivi, declarerDefis, SuiviFinParcours } from "./suivi";
 import { simDeLUrl } from "./slugs";
 import { LectureSonoreBouton } from "./LectureSonoreBouton";
 import { lectureActivee } from "./lectureSonore";
@@ -366,7 +366,8 @@ function ordreOptions(n, graine) {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
   return ordre;
 }
-export function CarteParcours({ etapes, etat, setEtat, fin }) {
+// rang / total (facultatifs) : numéro de ce parcours et nombre de parcours de la simulation ; ils servent à savoir si l'élève a fini TOUS les parcours.
+export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
   const { etape, reps, verifs } = etat;
   // Compteur de clics sur « Vérifier » : il refait apparaître le verdict à chaque clic pour que le lecteur d'écran l'annonce à chaque fois
   const [ticVerif, setTicVerif] = useState(0);
@@ -463,10 +464,11 @@ export function CarteParcours({ etapes, etat, setEtat, fin }) {
     return null;
   };
   return (
-    <div ref={carteRef} data-carte-parcours={etape} data-etape-parcours={`Étape ${etape + 1} / ${etapes.length}${etapes[etape]?.titre ? ' : ' + etapes[etape].titre : ''}`.slice(0, 190)} data-type-tache={tache ? tache.type : 'aucune'} style={{ background: 'white', borderRadius: 22, padding: '14px clamp(9px, 2.6vw, 16px)', border: `2px solid ${ORANGE_GUIDE}`,
+    <div ref={carteRef} data-carte-parcours={etape} data-parcours-rang={rang || undefined} data-parcours-total={total || undefined} data-etape-parcours={`Étape ${etape + 1} / ${etapes.length}${etapes[etape]?.titre ? ' : ' + etapes[etape].titre : ''}`.slice(0, 190)} data-type-tache={tache ? tache.type : 'aucune'} style={{ background: 'white', borderRadius: 22, padding: '14px clamp(9px, 2.6vw, 16px)', border: `2px solid ${ORANGE_GUIDE}`,
       display: 'flex', flexDirection: 'column', gap: 10,
       // La carte reste visible quand on fait défiler la page (dans une mise en page à deux colonnes)
       position: 'sticky', top: 'calc(var(--entete-h, 0px) + 8px)', maxHeight: 'calc(100vh - var(--entete-h, 0px) - 24px)', overflowY: 'auto', zIndex: 5 }}>
+      {derniere && rang && total && !EN_RECOLTE && !EN_CONSULT && Number.isFinite(simParcours) ? <SuiviFinParcours simId={simParcours} rang={rang} total={total}/> : null}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: TXT2, fontWeight: 700 }}>
           <span>Étape {etape + 1} / {etapes.length}</span>

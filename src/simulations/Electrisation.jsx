@@ -1039,7 +1039,7 @@ export function SimulationElectrisation() {
             <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Parcours :</span>
             {NOMS_PARC.map((nom, k) => <button key={k} aria-pressed={parc === k + 1} onClick={() => setParc(k + 1)} style={styleBouton(parc === k + 1, ORANGE_GUIDE)}>{nom}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          <CarteParcours rang={parc} total={4} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
           : enDefi ? panneauHypo : null}
       </div>
       <div className="el-l2">{serie}</div>

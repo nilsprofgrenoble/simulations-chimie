@@ -369,7 +369,7 @@ export function SimulationRadPcm() {
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
             {NOMS_PARC.map((l, i) => <button key={i} onClick={() => setParc(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : <div className="rpm-carte">{panneauHypo}</div>}
+          <CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : <div className="rpm-carte">{panneauHypo}</div>}
         <div className="rpm-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'equation' ? suiviA : suiviB}/></div>}
           {enGuide && scene && <div className="rpm-col"><div className="rpm-in" key={idEtape}>{scene}</div></div>}

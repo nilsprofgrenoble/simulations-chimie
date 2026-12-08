@@ -572,7 +572,7 @@ export function SimulationVitesseDebit({ naviguer }) {
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
             {[[1, '1. Débit, vitesse et section'], [2, '2. Prévoir, masse et hypothèses']].map(([k, l]) => <button key={k} onClick={() => choisirParcours(k)} aria-pressed={parc === k} style={{ ...styleBouton(parc === k, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
           : mode === 'defi' ? panneauHypo
             : null}
       </div>

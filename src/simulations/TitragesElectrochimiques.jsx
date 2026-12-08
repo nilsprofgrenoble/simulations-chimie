@@ -772,7 +772,7 @@ function ParcoursElectroInterne({ plotlyReady, changerMode, parc }) {
         <VueElectro plotlyReady={plotlyReady} e={e} set={set} opts={vue} focus={et.focus}/>
         {(parc === 2 || etape >= idx("hypo")) && <HypothesesElectro defaut={et.focus.includes("hypo")} focus={et.focus.includes("hypo")} key={String(et.focus.includes("hypo"))}/>}
       </div>
-      <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
+      <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
     </div>
   );
 }

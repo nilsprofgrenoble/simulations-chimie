@@ -505,7 +505,7 @@ export function SimulationTravail() {
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
             {[[1, '1. Le travail d’une force'], [2, '2. Plan incliné et théorème']].map(([k, l]) => <button key={k} onClick={() => setParc(k)} aria-pressed={parc === k} style={{ ...styleBouton(parc === k, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="tr-carte">{panneauHypo}</div> : null}
+          <CarteParcours rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="tr-carte">{panneauHypo}</div> : null}
         <div className="tr-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'frott' ? suiviFrott : suiviArret}/></div>}
           <div className={`tr-pri${mode !== 'explore' ? ' pile' : ''}`}>

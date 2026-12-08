@@ -405,7 +405,7 @@ export function SimulationChm() {
         {[[1, '1. Conditionner'], [2, '2. Numériser']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
       </div>}
       {!enExplore && <div className={`chm-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
-        {enGuide ? <div><CarteParcours key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'a' ? suiviA : suiviB}/></div>}</div> : null}
+        {enGuide ? <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'a' ? suiviA : suiviB}/></div>}</div> : null}
         <div>
           {enGuide && parc === 1 && <ScenePartie1 id={idE} h={h} setH={setH} Rf={Rf} setRf={setRf} A={A} setA={setA}/>}
           {enGuide && parc === 2 && <ScenePartie2 key={idE} id={idE} h={h2} setH={setH2} U={U} setU={setU}/>}

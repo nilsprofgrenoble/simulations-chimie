@@ -35,8 +35,26 @@ const reussiApres = (lignes, cle, depuis) => lignes.some(l => l.cle === cle && l
 
 // Simulations dont le parcours guidé n'utilise pas la carte commune (pas de bilan enregistré) : TP de la chalcone (1G)
 const SIMS_PARCOURS_AU_TEMPS = new Set(['109']);
-// L'élève est-il arrivé au bilan du parcours guidé de la simulation « id » (depuis « depuis », ou à n'importe quel moment) ?
-export const parcoursFini = (lignes, id, depuis = 0) => lignes.some(l => l.cle === `${id}:defi.parcours` && l.reussi && t(l.maj || l.debut) >= t(depuis));
+// Parcours guidés terminés d'une simulation (depuis « depuis », ou à n'importe quel moment) : { faits: Set des rangs, total, fini }.
+//  • Chaque parcours qui arrive à son bilan laisse une ligne « sim:<id>:fin<rang>sur<total> » (suivi.js, SuiviFinParcours) ;
+//  • la simulation est FINIE quand tous les parcours de 1 à « total » ont leur ligne ;
+//  • avant ce suivi, seule la ligne des étoiles « <id>:defi.parcours » existait (au premier bilan atteint, tel parcours qu'il soit) :
+//    elle compte pour le parcours 1, ce qui garde acquis les élèves qui avaient déjà fini un parcours.
+const reFin = /^sim:(\d+):fin(\d+)sur(\d+)$/;
+export function finsParcours(lignes, id, depuis = 0) {
+  const faits = new Set(); let total = 0;
+  for (const l of lignes) {
+    const m = reFin.exec(l.cle || '');
+    if (!m || m[1] !== String(id)) continue;
+    total = Math.max(total, +m[3]);
+    if (l.reussi && t(l.maj || l.debut) >= t(depuis)) faits.add(+m[2]);
+  }
+  if (lignes.some(l => l.cle === `${id}:defi.parcours` && l.reussi && t(l.maj || l.debut) >= t(depuis))) { faits.add(1); total = Math.max(total, 1); }
+  let fini = total > 0;
+  for (let k = 1; k <= total; k++) if (!faits.has(k)) fini = false;
+  return { faits, total, fini };
+}
+export const parcoursFini = (lignes, id, depuis = 0) => finsParcours(lignes, id, depuis).fini;
 
 // Où en est l'élève sur une simulation d'un devoir : { guideS, guideOk, defis, defiOk, fait }
 export function detailSim(lignes, cle, depuis, defisDe = defisDeSim) {
