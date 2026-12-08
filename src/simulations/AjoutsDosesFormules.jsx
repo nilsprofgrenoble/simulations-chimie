@@ -23,8 +23,7 @@ const NOTATIONS = [
 ];
 const LIGNES = [
   [0, 'Etalonnage G12', 'log de [F⁻] dans la cellule de mesure', '=LOG10(F12)'],
-  [0, 'Etalonnage K12', 'résidu : E mesuré − E calculé par la droite (mV)', '=H12-J12'],
-  [0, 'Etalonnage B24', 'pente S de la droite E = f(log[F⁻]) sur les points retenus (mV par décade)', '=SLOPE(M12:M21,L12:L21)'],
+  [0, 'Etalonnage B24', 'pente S de la droite E = f(log[F⁻]) (mV par décade) : modèle affine du graphique, limité au domaine linéaire (onglet « 3 · Modèle »)', '(recopiée du graphique)'],
   [1, 'Ajouts A16 et B16', 'saisies : Vet (mL) et E mesuré (mV)', '(cellules jaunes)'],
   [1, 'Ajouts C16', 'ΔE = E − E₀', '=B16-$B$16'],
   [1, 'Ajouts D16', 'x (µg)', '=$B$12*A16*$B$11/$B$8'],
