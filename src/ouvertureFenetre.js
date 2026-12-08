@@ -2,11 +2,29 @@
 // L'identifiant passe par le stockage de session le temps du changement de page ; l'outil le lit à son ouverture puis l'efface.
 const CLE = 'ouvrir-fenetre-v1';
 export function demanderOuverture(id) { try { window.sessionStorage.setItem(CLE, String(id)); } catch { /* rien */ } }
-export function lireOuverture() { try { const v = window.sessionStorage.getItem(CLE); return v && /^[0-9a-f-]{36}$/i.test(v) ? v : null; } catch { return null; } }
+// Le document peut aussi être demandé dans l'adresse (?ouvrir=…) : c'est le cas d'un document ouvert dans un NOUVEL ONGLET (ouvrirOnglet).
+// L'adresse le garde : un rechargement de l'onglet rouvre le même document.
+const valide = v => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
+export function lireOuverture() {
+  try { return valide(window.sessionStorage.getItem(CLE)) || valide(new URLSearchParams(window.location.search).get('ouvrir')); } catch { return null; }
+}
 export function effacerOuverture() { try { window.sessionStorage.removeItem(CLE); } catch { /* rien */ } }
 export const IDS_OUTILS = { grapheur: 124, tableur: 324, texte: 325 };
 export function aller(outil, id) {
   if (id) demanderOuverture(id);
   const u = new URL(window.location.href); u.searchParams.set('sim', String(IDS_OUTILS[outil])); u.searchParams.delete('ex');
   window.location.assign(u.toString());
+}
+// Ouvrir un document dans un NOUVEL ONGLET, en présentation « document » (sans l'en-tête du site), comme un document Google.
+// Depuis les listes (Mes documents, Mes devoirs, Ma classe). Fenêtre bloquée par le navigateur : ouverture dans le même onglet.
+// Quand l'identifiant du document n'est connu qu'après une attente (copie de devoir à préparer), l'onglet est ouvert dès le clic
+// (preparerOnglet, sinon certains navigateurs, Safari notamment, le bloquent), puis dirigé vers le document (ouvrirOnglet(outil, id, onglet)).
+export function preparerOnglet() { try { return window.open('', '_blank'); } catch { return null; } }
+export function fermerOnglet(w) { try { if (w && !w.closed) w.close(); } catch { /* rien */ } }
+export function ouvrirOnglet(outil, id, onglet) {
+  const u = new URL(window.location.href); u.search = ''; u.hash = '';
+  u.searchParams.set('sim', String(IDS_OUTILS[outil])); if (id) u.searchParams.set('ouvrir', String(id)); u.searchParams.set('onglet', 'document');
+  let w = onglet && !onglet.closed ? onglet : null;
+  try { if (w) w.location.href = u.toString(); else w = window.open(u.toString(), '_blank'); } catch { w = null; }
+  if (!w) aller(outil, id);
 }
