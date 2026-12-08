@@ -49,13 +49,14 @@ export function lignesResultats(g, calc) {
 }
 
 // ── Le graphique sur la feuille ─────────────────────────────────────────────────────────────
-export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChoisir, onGeo, onModifier, onAction, onPoser }) {
+// integre : graphique affiché dans la vue d'analyse (à côté du tableau), à la taille du panneau, sans déplacement ni poignées
+export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChoisir, onGeo, onModifier, onAction, onPoser, integre = false, largeur, hauteur }) {
   const cr = useCompteRendu();
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
   const [rt, setRt] = useState(false), [survol, setSurvol] = useState(null), [fixe, setFixe] = useState(null);   // réticule : lecture d'un point (survol à la souris, clic pour le garder)
   const [tg, setTg] = useState(false);   // méthode des tangentes : outil ouvert ou non (la construction elle-même est enregistrée dans le graphique : g.tg = { c: clé de la série, xa, xb })
-  const x = geo ? geo.x : g.x, y = geo ? geo.y : g.y, w = geo ? geo.w : g.w, h = geo ? geo.h : g.h;
+  const x = integre ? 0 : geo ? geo.x : g.x, y = integre ? 0 : geo ? geo.y : g.y, w = integre ? largeur : geo ? geo.w : g.w, h = integre ? hauteur : geo ? geo.h : g.h;
   const courbes = calc.vide ? [] : courbesDe(g, calc);
   const legende = courbes.length > 1;
   const kT = g.tg ? courbes.findIndex(c => c.key === g.tg.c) : -1, cT = kT >= 0 ? courbes[kT] : null;
@@ -72,10 +73,11 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
     : rt ? [{ couleur: '#334155', texte: 'Réticule : passez la souris (ou touchez) sur la courbe ; un clic garde le point.' }] : [];
   const res = [...lignesResultats(g, calc), ...lignesTg, ...lignesRt];
   const hTitre = g.titre ? 26 : 0, hLeg = legende ? 20 : 0, hRes = res.length ? res.length * 16 + 6 : 0;
-  const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes), wSvg = Math.max(160, w - 2);
+  const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes - (integre ? 38 : 0)), wSvg = Math.max(160, w - 2);
   const debut = (ev, mode) => {
     if (ev.button !== undefined && ev.button !== 0) return;
     ev.stopPropagation();
+    if (integre) return;   // vue d'analyse : ni déplacement ni redimensionnement
     if (ev.pointerType === 'touch' && !choisi) { onChoisir(); return; }   // au doigt : le 1er appui sélectionne seulement (le défilement de la page reste possible)
     if ((bornes || tg || rt) && mode === 'deplacer' && ev.target.closest && ev.target.closest('svg')) return;   // choix des bornes : le clic va au graphique
     onChoisir();
@@ -103,7 +105,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
     }
   };
   return (
-    <div className={'tb-graph' + (choisi ? ' tb-graph-choisi' : '') + (bornes ? ' tb-graph-bornes' : '')} data-tb-graphique={g.id} tabIndex={0} role="group"
+    <div className={'tb-graph' + (choisi ? ' tb-graph-choisi' : '') + (bornes ? ' tb-graph-bornes' : '') + (integre ? ' tb-graph-integre' : '')} data-tb-graphique={g.id} tabIndex={0} role="group"
       aria-label={`Graphique${g.titre ? ' « ' + g.titre + ' »' : ''} : Entrée pour le modifier, Suppr pour le supprimer, flèches pour le déplacer`}
       style={{ left: x, top: y, width: w, height: h }}
       onPointerDown={ev => debut(ev, 'deplacer')} onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin}
@@ -130,9 +132,11 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
           <button type="button" onClick={() => onAction('grapheur')} title="Ouvrir ces données dans le grapheur (réticule, tangente, colonnes calculées…)" aria-label="Ouvrir dans le grapheur"><Pic n="arrow"/></button>
           <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique"><Pic n="trash"/></button>
         </div>
-        <span className="tb-graph-poignee tb-graph-p-l" onPointerDown={ev => debut(ev, 'l')} aria-hidden="true"/>
-        <span className="tb-graph-poignee tb-graph-p-h" onPointerDown={ev => debut(ev, 'h')} aria-hidden="true"/>
-        <span className="tb-graph-poignee tb-graph-p-lh" onPointerDown={ev => debut(ev, 'lh')} aria-hidden="true"/>
+        {!integre && <>
+          <span className="tb-graph-poignee tb-graph-p-l" onPointerDown={ev => debut(ev, 'l')} aria-hidden="true"/>
+          <span className="tb-graph-poignee tb-graph-p-h" onPointerDown={ev => debut(ev, 'h')} aria-hidden="true"/>
+          <span className="tb-graph-poignee tb-graph-p-lh" onPointerDown={ev => debut(ev, 'lh')} aria-hidden="true"/>
+        </>}
       </>}
     </div>
   );

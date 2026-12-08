@@ -559,6 +559,17 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const gEdite = graphiques.find(g => g.id === edG) || null;
   const majG = (id, p) => setEtat(e => ({ ...e, gx: (e.gx || []).map(g => (g.id === id ? { ...g, ...(typeof p === 'function' ? p(g) : p) } : g)) }));
   const fermerEditeur = () => { setEdG(null); setChoixG(null); setBornesG(null); };
+  // Vue d'analyse (ordinateur) : le graphique en cours de modification s'affiche EN GRAND à côté du tableau, avec son éditeur dessous :
+  // données, courbe, modèle et résidus sur un seul écran (demande de Nils : fusion du grapheur dans le tableur)
+  const [vueAnalyse, setVueAnalyse] = useEtatPersistant('tableur-vue-analyse-v1', true);
+  const [ecranLarge, setEcranLarge] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1100);
+  useEffect(() => { const f = () => setEcranLarge(window.innerWidth >= 1100); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+  const lateralRef = useRef(null), [largeLat, setLargeLat] = useState(560);
+  const docke = !!(gEdite && vueAnalyse && ecranLarge && !panneau);
+  useEffect(() => {
+    if (!docke || !lateralRef.current || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([e]) => setLargeLat(Math.round(e.contentRect.width))); ro.observe(lateralRef.current); return () => ro.disconnect();
+  }, [docke]);
   const insererGraphique = () => {
     setMsg(''); setToast(null); setPanneau(null);
     const zones = [...plus, plage], multi = plus.length > 0;   // Ctrl + clic : colonnes non voisines, dans l'ordre choisi (la 1re sert d'abscisse)
@@ -837,7 +848,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}><Pic n="table"/> Tableau</Bt>
         <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}><Pic n="x"/> Format</Bt>
       </div>
-      <div className="tb-ancre"><aside className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '')} aria-label="Panneau latéral">
+      <div className="tb-ancre"><aside ref={lateralRef} className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '') + (docke ? ' tb-lateral-analyse' : '')} aria-label="Panneau latéral">
         {(panneau || gEdite || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); fermerEditeur(); setToast(null); }}><Pic n="x"/></button>}
       {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
         <div className="gr-ligne-btn"><input className="gr-in" aria-label="Chercher une fonction" placeholder="Chercher (ex. moyenne, si, racine)…" value={fnFiltre} onChange={ev => setFnFiltre(ev.target.value)} style={{ flex: '1 1 14em' }}/>
@@ -858,6 +869,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           <button type="button" onClick={() => setPanneau(null)} style={stylePetitBouton(false, '#475569')}>Annuler</button>
         </div>
         <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
+      </div>; })()}
+      {gEdite && !panneau && ecranLarge && <div className="tb-vue-bascule" role="group" aria-label="Où afficher le graphique">
+        <button type="button" aria-pressed={vueAnalyse} className={vueAnalyse ? 'tb-actif' : ''} onClick={() => setVueAnalyse(true)} title="Le graphique s’affiche en grand à côté du tableau, avec ses réglages dessous">Graphique à côté du tableau</button>
+        <button type="button" aria-pressed={!vueAnalyse} className={!vueAnalyse ? 'tb-actif' : ''} onClick={() => setVueAnalyse(false)} title="Le graphique reste posé sur la feuille, comme dans Google Sheets">Sur la feuille</button>
+      </div>}
+      {docke && (() => { const k = graphiques.findIndex(x => x.id === gEdite.id); return <div className="tb-graph-dock">
+        <ObjetGraphique integre largeur={Math.max(320, largeLat - 4)} hauteur={Math.max(300, Math.min(440, Math.round(largeLat * 0.62), Math.round(window.innerHeight * 0.42)))} g={gEdite} calc={calcs[gEdite.id]} z={1} gid={100 + k} choisi edite bornes={!!bornesG}
+          onChoisir={() => {}} onGeo={geo => majG(gEdite.id, geo)} onModifier={() => {}} onAction={a => actionGraphique(gEdite, a)} onPoser={xv => poserBorne(gEdite, xv)}/>
       </div>; })()}
       {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}/>}
       {toast && <div className="tb-toast" role="status"><span><Pic n="ok"/> {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer"><Pic n="x"/></button></div>}
@@ -901,12 +920,12 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {it('Effacer le contenu', () => { setMenuCtx(null); effacerPlage(); }, 'Suppr')}
         </div>;
       })()}
-      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '') + (docke ? ' tb-decale-analyse' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } } setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
         <div className={'tb-objets' + (enChoix ? ' tb-objets-transparents' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
-          {graphiques.map((g, k) => <ObjetGraphique key={g.id} g={g} calc={calcs[g.id]} z={zoom.z} gid={100 + k} choisi={selG === g.id} edite={edG === g.id} bornes={edG === g.id && !!bornesG}
+          {graphiques.map((g, k) => docke && g.id === gEdite.id ? <div key={g.id} className="tb-graph-fantome" style={{ left: g.x, top: g.y, width: g.w, height: g.h }} aria-hidden="true">Graphique affiché à droite</div> : <ObjetGraphique key={g.id} g={g} calc={calcs[g.id]} z={zoom.z} gid={100 + k} choisi={selG === g.id} edite={edG === g.id} bornes={edG === g.id && !!bornesG}
             onChoisir={() => { setSelG(g.id); if (edG && edG !== g.id) { setEdG(g.id); setChoixG(null); setBornesG(null); } }} onGeo={geo => majG(g.id, geo)}
             onModifier={() => { setSelG(g.id); setEdG(g.id); setPanneau(null); setChoixG(null); setBornesG(null); }} onAction={a => actionGraphique(g, a)} onPoser={xv => poserBorne(g, xv)}/>)}
         </div>
