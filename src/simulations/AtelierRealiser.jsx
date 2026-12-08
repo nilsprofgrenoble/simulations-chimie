@@ -77,6 +77,13 @@ function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
       </div>);
   };
 
+  // Formulaire : à l'épreuve les relations sont fournies ; on reprend les relations des indices (segments « symbole = … », sans consigne ni résultat), sans doublon.
+  const formulaire = exo.formulaire || (() => {
+    const RELATION = /[A-Za-zµλτΔσρθφωΩ][A-Za-z0-9_₀-₉′']*\s*=\s*\S/, VERBE = /\b(est|sont|donc|puis|passe|reste|devient|divis|multipli|convert|calcul|d’abord|obtenez|vaut|garde|élev)/i, NUM = /=\s*-?\d+[,.]?\d*\s*[A-Za-zµΩ°%]|\d\s*[×x]\s*10|\d\s*=\s*\w+\s*[+−-]\s*\d/;
+    const seg = Q.map(q => (typeof q.aide === 'string' ? q.aide : '')).flatMap(a => a.split(/\s*[:;]\s*|\.\s+/));
+    return [...new Set(seg.map(x => x.trim().replace(/\.$/, '')).filter(x => x.length < 90 && RELATION.test(x) && !VERBE.test(x) && !NUM.test(x)))];
+  })();
+
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
@@ -88,6 +95,11 @@ function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
       </div>
       <div style={{ maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ ...styleBoite, fontSize: 14.5, color: KIT.txt, lineHeight: 1.65 }}>{txtVec(avecIndices(exo.intro))}</div>
+        {formulaire.length > 0 && (
+          <div data-formulaire style={{ ...styleBoite, background: '#f8fafc', fontSize: 14, lineHeight: 1.7 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: KIT.txt2, letterSpacing: 0.3, textTransform: 'uppercase', marginBottom: 2 }}>Formulaire (fourni, comme à l’épreuve)</div>
+            {formulaire.map((f, i) => <div key={i}>{txtVec(avecIndices(f))}</div>)}
+          </div>)}
         {exo.figure}
         {Q.slice(0, etp + 1).map((q, i) => carte(q, i))}
         {fini && exo.retenir && <ARetenir titre="À RETENIR"><ul style={{ margin: 0, paddingLeft: 18 }}>{exo.retenir.map((t, i) => <li key={i}>{txtVec(avecIndices(t))}</li>)}</ul></ARetenir>}
