@@ -55,15 +55,34 @@ function unitePuissance(uy, ux, p) {
 
 // ── Axes ────────────────────────────────────────────────────────────────────────────────────────
 // Un axe : bornes (en unités de position : valeur, ou log10(valeur)), graduations, conversions
-function axe(vals, log) {
+// o (facultatif, réglages de l'élève) : { min, max, pas (écart entre deux graduations), sous (nombre de subdivisions du quadrillage secondaire) }
+function axe(vals, log, o) {
   const lo0 = Math.min(...vals), hi0 = Math.max(...vals);
+  const regle = o && (Number.isFinite(o.min) || Number.isFinite(o.max) || o.pas > 0 || o.sous >= 2);
+  const mi = regle && Number.isFinite(o.min) && (!log || o.min > 0) ? o.min : null, ma = regle && Number.isFinite(o.max) && (!log || o.max > 0) ? o.max : null;
   if (log) {
     const l = echelleLog(lo0, hi0);
-    return { log: true, lo: l.min, hi: l.max, tr: Math.log10, inv: v => 10 ** v,
-      ticks: l.graduations.map(g => ({ pos: Math.log10(g.v), label: g.principale || l.max - l.min <= 1 ? ecrire(g.v, 3) : null })) };
+    let lo = l.min, hi = l.max;
+    if (mi != null) lo = Math.log10(mi);
+    if (ma != null) hi = Math.log10(ma);
+    if (!(hi > lo)) { lo = l.min; hi = l.max; }
+    return { log: true, lo, hi, tr: Math.log10, inv: v => 10 ** v,
+      ticks: l.graduations.filter(g => !regle || (Math.log10(g.v) >= lo - 1e-9 && Math.log10(g.v) <= hi + 1e-9)).map(g => ({ pos: Math.log10(g.v), label: g.principale || l.max - l.min <= 1 ? ecrire(g.v, 3) : null })) };
   }
-  const e = echelle(lo0, hi0, 5);
-  return { log: false, lo: e.min, hi: e.max, tr: v => v, inv: v => v, ticks: e.graduations.map(g => ({ pos: g, label: ecrire(g, 3) })) };
+  if (!regle) { const e = echelle(lo0, hi0, 5); return { log: false, lo: e.min, hi: e.max, tr: v => v, inv: v => v, ticks: e.graduations.map(g => ({ pos: g, label: ecrire(g, 3) })) }; }
+  let lo, hi;
+  if (mi != null && ma != null && ma > mi) { lo = mi; hi = ma; }
+  else { const e = echelle(mi ?? lo0, ma ?? hi0, 5); lo = mi ?? e.min; hi = ma ?? e.max; if (!(hi > lo)) { lo = e.min; hi = e.max; } }
+  const net = v => Number(v.toPrecision(12)), eps = (hi - lo) * 1e-9;
+  let majeures;
+  if (o.pas > 0 && (hi - lo) / o.pas <= 200) { majeures = []; for (let k = Math.ceil(lo / o.pas - 1e-9); k * o.pas <= hi + eps; k++) majeures.push(net(k * o.pas)); }
+  else majeures = echelle(lo, hi, 5, false).graduations.filter(v => v >= lo - eps && v <= hi + eps);
+  const ticks = majeures.map(g => ({ pos: g, label: ecrire(g, 3) }));
+  if (o.sous >= 2 && majeures.length >= 2) {
+    const d = (majeures[1] - majeures[0]) / o.sous;
+    for (let v = majeures[0] - (o.sous - 1) * d; v <= hi + eps; v += d) if (v >= lo - eps && !majeures.some(m => Math.abs(m - v) < d / 10)) ticks.push({ pos: net(v), label: null });
+  }
+  return { log: false, lo, hi, tr: v => v, inv: v => v, ticks };
 }
 
 // ── Graphique ──────────────────────────────────────────────────────────────────────────────────
@@ -75,6 +94,7 @@ const MODES = [['nuage', 'Nuage de points'], ['segments', 'Segments'], ['lissee'
 // Repère d'un point de mesure : rond, carré, losange, triangle (on ne distingue pas les courbes par la seule couleur)
 function Marque({ forme, x, y, couleur, plein = true, r = 4 }) {
   const f = plein ? couleur : 'white', st = plein ? 'white' : couleur, sw = plein ? 1.5 : 2.2;
+  if (forme === 'x') return <g stroke={couleur} strokeWidth={2.2} strokeLinecap="round"><line x1={x - r} y1={y - r} x2={x + r} y2={y + r}/><line x1={x - r} y1={y + r} x2={x + r} y2={y - r}/></g>;   // point écarté (aberrant)
   if (forme === 1) return <rect x={x - r} y={y - r} width={2 * r} height={2 * r} fill={f} stroke={st} strokeWidth={sw}/>;
   if (forme === 2) return <polygon points={`${x},${y - r * 1.3} ${x + r * 1.3},${y} ${x},${y + r * 1.3} ${x - r * 1.3},${y}`} fill={f} stroke={st} strokeWidth={sw}/>;
   if (forme === 3) return <polygon points={`${x},${y - r * 1.25} ${x + r * 1.2},${y + r} ${x - r * 1.2},${y + r}`} fill={f} stroke={st} strokeWidth={sw}/>;
@@ -104,7 +124,8 @@ export function PanneauTangentes({ tgs, ecartB, cx, cy, logs, onRecommencer }) {
   </div>;
 }
 
-export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, tgs, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe }) {
+// echelles (facultatif) : { x, y, y2 } réglages de chaque axe (voir axe()) ; onAxe(nom) : double-clic sur un axe ('x', 'y', 'y2')
+export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, tgs, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe, echelles, onAxe }) {
   const ref = useRef(null);
   const W = largeur || W0, H = hauteur || H0;   // dimensions : par défaut celles du grapheur ; le tableur passe la taille réelle (écritures de taille fixe)
   const logG = !!logy;                                     // l'échelle logarithmique en y ne concerne que l'axe de gauche
@@ -123,7 +144,7 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
     if (c.mode === 'histogramme' && !(logG && c.axe !== 'd')) cible.push(0);
   });
   const xv = xVals.filter(okx);
-  const ax = axe(xv.length ? xv : [0, 1], logx), ay = axe(valsG.length ? valsG : [0, 1], logG), ay2 = droite.length ? axe(valsD.length ? valsD : [0, 1], false) : null;
+  const E = echelles || {}, ax = axe(xv.length ? xv : [0, 1], logx, E.x), ay = axe(valsG.length ? valsG : [0, 1], logG, E.y), ay2 = droite.length ? axe(valsD.length ? valsD : [0, 1], false, E.y2) : null;
   // marge de gauche élargie quand les graduations sont longues (ex. 25000) : le titre de l'axe vertical ne les chevauche plus
   const ML = Math.max(ML0, Math.ceil(30 + 6.2 * Math.max(0, ...ay.ticks.filter(g => g.label).map(g => String(g.label).length))));
   const px = v => ML + (ax.tr(v) - ax.lo) / (ax.hi - ax.lo) * (W - ML - MRd);
@@ -158,7 +179,7 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
   // courbes lissées (calculées une fois, pour le tracé et pour « suivre la courbe »)
   const lisses = courbes.map((c, k) => (c.mode === 'lissee' ? courbeLissee(idxs[k].map(i => c.s.x[i]), idxs[k].map(i => c.s.y[i])) : null));
 
-  const actif = outil && (gid === 0 || outil === 'reticule' || outil === 'bornes' || outil === 'tangentes');
+  const actif = outil && (gid === 0 || outil === 'reticule' || outil === 'bornes' || outil === 'tangentes' || outil === 'points');
   const lire = ev => {
     const el = ref.current; if (!el) return null;
     const r = el.getBoundingClientRect(), vx0 = (ev.clientX - r.left) / r.width * W, vy0 = (ev.clientY - r.top) / r.height * H;
@@ -183,10 +204,11 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
     if (principale) idxs[courbes.indexOf(principale)].forEach(i => { const d = (px(principale.s.x[i]) - vx) ** 2 + (pyG(principale.s.y[i]) - vy) ** 2; if (d < d2) { d2 = d; proche = i; } });
     let ck = null, ci = null, dg = Infinity;   // point de mesure le plus proche, toutes courbes confondues (méthode des tangentes)
     courbes.forEach((c, k) => idxs[k].forEach(i => { const d = (px(c.s.x[i]) - vx) ** 2 + (pyc(c)(c.s.y[i]) - vy) ** 2; if (d < dg) { dg = d; ck = k; ci = i; } }));
-    return { ...pt, i: proche, ck, ci, xLibre: x, yLibre: yG };
+    return { ...pt, i: proche, ck, ci, dpt: Math.sqrt(dg), xLibre: x, yLibre: yG };   // dpt : distance au point de mesure le plus proche (unités du dessin)
   };
   const dans = x => x >= ax.inv(ax.lo) && x <= ax.inv(ax.hi);
-  const nomsAxe = cs => {
+  const nomsAxe = cs0 => {
+    const cs = cs0.filter(c => !c.exclus).length ? cs0.filter(c => !c.exclus) : cs0;   // les points écartés ne changent pas le nom de l'axe
     const unites = [...new Set(cs.map(c => c.c.unite))];
     return cs.length === 1 ? nomAxe(cs[0].c) : `${cs.map(c => c.c.nom).join(', ')}${unites.length === 1 && unites[0] ? ` (${unites[0]})` : ''}`;
   };
@@ -201,12 +223,14 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
     ...courbes.flatMap(c => (c.mods || []).filter(q => q.active).map(q => ({ g: pxb(q.lo) ?? ML, d: pxb(q.hi) ?? (W - MRd), couleur: c.couleur })))];
 
   return (
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={resume} data-gr-graphe={gid} className={`gr-svg${actif ? ' gr-svg-actif' : ''}${classe ? ' ' + classe : ''}`} xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif"
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={resume} data-gr-graphe={gid}
+      data-echelle={`${ML / W},${(W - MRd) / W},${xmin},${xmax},${logx ? 1 : 0}`} className={`gr-svg${actif ? ' gr-svg-actif' : ''}${classe ? ' ' + classe : ''}`} xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif"
       onPointerDown={ev => { if (!actif) return; const p = lire(ev); if (p) onPoser({ ...p, graphe: gid }); }}
       onPointerMove={ev => { if (ev.pointerType === 'mouse' && outil === 'reticule' && actif) { const p = lire(ev); onSurvol(p ? { ...p, graphe: gid } : null); } }}
       onPointerLeave={() => onSurvol && onSurvol(null)}>
       <rect x="0" y="0" width={W} height={H} fill="white"/>
       <clipPath id={`gr-zone-${gid}`}><rect x={ML} y={MT} width={W - ML - MRd} height={H - MT - MB}/></clipPath>
+      <clipPath id={`gr-zonep-${gid}`}><rect x={ML - 7} y={MT - 7} width={W - ML - MRd + 14} height={H - MT - MB + 14}/></clipPath>
       {bandeG != null && bandeD != null && <rect x={Math.min(bandeG, bandeD)} y={MT} width={Math.abs(bandeD - bandeG)} height={H - MT - MB} fill="#fff7ed" clipPath={`url(#gr-zone-${gid})`}/>}
       {bandesSup.map((b, k) => <rect key={`bs${k}`} x={Math.min(b.g, b.d)} y={MT} width={Math.abs(b.d - b.g)} height={H - MT - MB} fill={b.couleur} fillOpacity="0.08" clipPath={`url(#gr-zone-${gid})`}/>)}
       {ax.ticks.map((g, k) => <g key={`x${k}`}>
@@ -223,6 +247,11 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
       {ay2 && <line x1={W - MRd} x2={W - MRd} y1={MT} y2={H - MB} stroke={coulTitre(droite)} strokeWidth="1.5"/>}
       <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{titreX || nomsX}{logx ? ' — échelle log' : ''}</text>
       <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre((titreY || nomsAxe(gauche)) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{titreY || nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
+      {onAxe && <g fill="transparent" data-zones-axes="1">
+        <rect x={ML} y={H - MB + 2} width={W - ML - MRd} height={MB - 2} style={{ cursor: 'pointer' }} onDoubleClick={ev => { ev.stopPropagation(); onAxe('x'); }}><title>Double-clic : régler l’échelle de l’axe horizontal</title></rect>
+        <rect x={0} y={MT} width={ML - 2} height={H - MT - MB} style={{ cursor: 'pointer' }} onDoubleClick={ev => { ev.stopPropagation(); onAxe('y'); }}><title>Double-clic : régler l’échelle de l’axe vertical</title></rect>
+        {ay2 && <rect x={W - MRd + 2} y={MT} width={MRd - 2} height={H - MT - MB} style={{ cursor: 'pointer' }} onDoubleClick={ev => { ev.stopPropagation(); onAxe('y2'); }}><title>Double-clic : régler l’échelle de l’axe de droite</title></rect>}
+      </g>}
       {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(titreD || nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{titreD || nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
       {traitPlein && <path d={traitPlein} fill="none" stroke={ORANGE} strokeWidth="2.5" clipPath={`url(#gr-zone-${gid})`}/>}
@@ -267,7 +296,7 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
           fond = <g clipPath={`url(#gr-zone-${gid})`}>{ordre.map(i => { const yy = borne(py(c.s.y[i])); return <rect key={i} x={px(c.s.x[i]) - lb / 2} y={Math.min(yy, y0)} width={lb} height={Math.abs(yy - y0)} fill={c.couleur} fillOpacity="0.5" stroke={c.couleur} strokeWidth="1.2"><title>{info(i)}</title></rect>; })}</g>;
         }
         const avecPoints = c.mode === 'nuage' || ((c.mode === 'segments' || c.mode === 'lissee') && c.pts);
-        return <g key={c.key}>{fond}
+        return <g key={c.key} clipPath={echelles ? `url(#gr-zonep-${gid})` : undefined}>{fond}
           {c.principale && idxs[k].map(i => c.s.u[i] > 0 && <g key={`u${i}`} stroke={c.couleur} strokeWidth="1.6">
             <line x1={px(c.s.x[i])} x2={px(c.s.x[i])} y1={borne(py(c.s.y[i] + c.s.u[i]))} y2={borne(py(bas(c, i)))}/>
             <line x1={px(c.s.x[i]) - 4} x2={px(c.s.x[i]) + 4} y1={borne(py(c.s.y[i] + c.s.u[i]))} y2={borne(py(c.s.y[i] + c.s.u[i]))}/>
@@ -322,8 +351,10 @@ export function Residus({ s, r, dedans, sr, cx, cy, logx }) {
 }
 
 // ── Résultat de l'ajustement ───────────────────────────────────────────────────────────────────
-function parametres(id, m, cx, cy) {
+// eslint-disable-next-line react-refresh/only-export-components
+export function parametres(id, m, cx, cy) {
   const uy = cy.unite, ux = cx.unite;
+  if (id === 'libre') return { eq: `${cy.nom}${NBSP}=${NBSP}${String(m.expr || '').replace(/\bx\b/g, cx.nom)}`, liste: (m.params || []).map(q => ({ nom: q.nom, val: q.val, u: q.u, unite: '' })) };
   if (id === 'proportionnel') return { eq: `${cy.nom}${NBSP}=${NBSP}k${NBSP}×${NBSP}${cx.nom}`, liste: [{ nom: 'k', val: m.a, u: m.ua, unite: uniteQuotient(uy, ux) }] };
   if (id === 'affine') return { eq: `${cy.nom}${NBSP}=${NBSP}a${NBSP}×${NBSP}${cx.nom}${NBSP}+${NBSP}b`, liste: [{ nom: 'a', val: m.a, u: m.ua, unite: uniteQuotient(uy, ux) }, { nom: 'b', val: m.b, u: m.ub, unite: uy }] };
   if (id === 'parabole') return { eq: `${cy.nom}${NBSP}=${NBSP}a${NBSP}×${NBSP}${cx.nom}²${NBSP}+${NBSP}b${NBSP}×${NBSP}${cx.nom}${NBSP}+${NBSP}c`,
@@ -364,18 +395,19 @@ function hypotheses(id, s, m, plage) {
   if (id === 'proportionnel' || id === 'affine') L = diagnostics(s.x, s.y, m);
   else {
     L = [{ id: 'independance', statut: 'info', titre: 'Mesures indépendantes', texte: 'Chaque mesure est supposée ne pas dépendre des précédentes. Le grapheur ne peut pas le vérifier.' }];
-    if (m.ddl <= 2) L.push({ id: 'points', statut: 'doute', titre: 'Assez de points pour ce modèle', texte: `Il y a ${m.n} points pour ${NB_PARAMETRES[id]} paramètres : seulement ${m.ddl} degré${m.ddl > 1 ? 's' : ''} de liberté. Le modèle passe presque par tous les points, quelle que soit sa pertinence ; les incertitudes sont très peu fiables.` });
-    else L.push({ id: 'points', statut: 'ok', titre: 'Assez de points pour ce modèle', texte: `${m.n} points pour ${NB_PARAMETRES[id]} paramètres : ${m.ddl} degrés de liberté.` });
+    if (m.ddl <= 2) L.push({ id: 'points', statut: 'doute', titre: 'Assez de points pour ce modèle', texte: `Il y a ${m.n} points pour ${NB_PARAMETRES[id] ?? m.nbp} paramètres : seulement ${m.ddl} degré${m.ddl > 1 ? 's' : ''} de liberté. Le modèle passe presque par tous les points, quelle que soit sa pertinence ; les incertitudes sont très peu fiables.` });
+    else L.push({ id: 'points', statut: 'ok', titre: 'Assez de points pour ce modèle', texte: `${m.n} points pour ${NB_PARAMETRES[id] ?? m.nbp} paramètres : ${m.ddl} degrés de liberté.` });
     L.push({ id: 'modele', statut: 'info', titre: 'Le modèle est le bon', texte: 'Le grapheur ne sait pas dire si ce modèle est le bon. Regardez les écarts : un motif régulier (une courbe, des signes qui alternent) trahit un mauvais choix. Le choix doit aussi être justifié par la physique, pas seulement par la valeur de s.' });
     const d = testDispersion(s.x, m.residus);
     L.push(d ? { id: 'dispersion', statut: d.inegale ? 'doute' : 'ok', titre: 'Même dispersion pour tous les points', texte: d.inegale ? `Les écarts semblent plus grands d’un côté de la gamme que de l’autre (rapport ≈ ${ecrire(d.rapport, 2)}). Les incertitudes sont à prendre avec prudence.` : `Les écarts ont des tailles comparables sur toute la gamme (rapport ≈ ${ecrire(d.rapport, 2)}).` }
       : { id: 'dispersion', statut: 'info', titre: 'Même dispersion pour tous les points', texte: 'Avec moins de 6 points, on ne peut pas tester que tous les points sont aussi précis.' });
     L.push({ id: 'abscisse', statut: 'info', titre: 'L’incertitude sur x est négligeable', texte: 'Seules les incertitudes sur y sont prises en compte, ce qui suppose x connu bien plus précisément que y.' });
-    if (id !== 'parabole') L.push({ id: 'lineaire', statut: 'info', titre: 'Incertitudes des paramètres : approximation', texte: 'Pour une exponentielle, les incertitudes viennent d’une linéarisation autour de la solution trouvée (comme dans Regressi ou Python/scipy). Elles sont fiables si le modèle est bon et le bruit faible ; sinon, elles sont indicatives.' });
+    if (id === 'libre') L.push({ id: 'recherche', statut: 'info', titre: 'Recherche par essais successifs', texte: 'Le modèle écrit à la main est ajusté pas à pas (méthode de Levenberg-Marquardt), en partant de plusieurs valeurs de départ et de celles que vous donnez. La solution affichée est la meilleure trouvée, sans garantie absolue : si la courbe passe loin des points, donnez des valeurs de départ plausibles. Les unités des paramètres ne sont pas écrites : à vous de les déduire de l’expression.' });
+    if (id !== 'parabole') L.push({ id: 'lineaire', statut: 'info', titre: 'Incertitudes des paramètres : approximation', texte: (id === 'libre' ? 'Pour un modèle écrit à la main' : 'Pour une exponentielle') + ', les incertitudes viennent d’une linéarisation autour de la solution trouvée (comme dans Regressi ou Python/scipy). Elles sont fiables si le modèle est bon et le bruit faible ; sinon, elles sont indicatives.' });
     L.push({ id: 'loi', statut: 'info', titre: 'Les écarts suivent une loi normale', texte: 'Lire « ± » comme « environ 68 % de confiance » suppose des écarts normaux ; avec ' + m.n + ' points, cela reste approximatif.' });
   }
   if (plage && plage.active) {
-    const peu = s.x.length < NB_PARAMETRES[id] + 3;
+    const peu = s.x.length < (NB_PARAMETRES[id] ?? m.nbp ?? 2) + 3;
     L.unshift({ id: 'plage', statut: peu ? 'doute' : 'info', titre: 'Le modèle ne porte que sur une partie des points',
       texte: `Seuls ${s.x.length} points sur ${plage.total}, ceux dont x est dans la plage choisie, servent à calculer le modèle ; les autres sont tracés en creux et ne comptent pas. Ce choix doit être justifié par la physique (par exemple la zone où la loi est vérifiée), pas pour « améliorer » le résultat. Le modèle tracé en pointillé hors de la plage est une extrapolation.${peu ? ' Il reste peu de points : les incertitudes sont très peu fiables.' : ''}` });
   }

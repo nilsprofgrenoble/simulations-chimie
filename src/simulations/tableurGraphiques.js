@@ -7,17 +7,19 @@
 //      px: 'A1:A12',                    plage de l'axe horizontal
 //      s: [{ p: 'C1:C12', axe: 'g' | 'd', ms: [{ modele, bmin, bmax }], pu, px }],   séries (colonnes voisines ou non), chacune avec ses modèles ;
 //                                       px (facultatif) : abscisse PROPRE à cette série (ex. deux cinétiques mesurées à des instants différents),
-//                                       sinon la série suit l'abscisse commune g.px
+//                                       sinon la série suit l'abscisse commune g.px ; ex (facultatif) : lignes de la feuille des points
+//                                       marqués « aberrants », exclus des modèles de la série (réversible)
 //      titre, tx, ty (titres ; vides = automatiques), logx, logy, inter: ['0:0', '0:1'] (modèles croisés), res (résultats sous le graphique) }
 //  Les séries sont associées à leur abscisse ligne par ligne, dans l'ordre des plages (comme dans Google Sheets) : la k-ième valeur de la série
 //  va avec la k-ième valeur de son abscisse (commune, ou propre à la série).
 // ════════════════════════════════════════════════════════════════════════════
+import { ajusterLibre } from './modeleLibre.js';
 import { analyserAdresse, adresse, nomColonne } from './tableurCalculs.js';
 import { restreindre, ajuster, intersectionDroites } from './grapheurCalculs.js';
 import { lireNombre } from './grapheurModele.js';
 
 export const TYPES_GRAPHIQUE = [['nuage', 'Nuage de points'], ['segments', 'Courbe (points reliés)'], ['lissee', 'Courbe lissée'], ['histogramme', 'Colonnes (histogramme)']];
-export const MODELES_GRAPHIQUE = [['proportionnel', 'Proportionnel'], ['affine', 'Affine (droite)'], ['parabole', 'Parabole'], ['exponentielle', 'Exponentielle'], ['exponentielle-asymptote', 'Expo. avec asymptote']];
+export const MODELES_GRAPHIQUE = [['proportionnel', 'Proportionnel'], ['affine', 'Affine (droite)'], ['parabole', 'Parabole'], ['exponentielle', 'Exponentielle'], ['exponentielle-asymptote', 'Expo. avec asymptote'], ['libre', 'Modèle libre (à écrire)']];
 export const COULEURS_SERIES = ['#1d4ed8', '#0f766e', '#be185d', '#a16207', '#4338ca', '#b91c1c'];
 export const COULEURS_MODELES_G = ['#d9730d', '#0891b2', '#7c3aed', '#be185d', '#15803d', '#b45309'];   // un modèle = une couleur (comme « modèle 1 » orange dans le grapheur)
 export const SERIES_MAX = 6, MODELES_PAR_SERIE = 3;
@@ -87,12 +89,18 @@ export function calculerGraphique(g, res) {
     const x = [], y = [], u = [], lig = [];
     if (cxs && cy) for (let i = 0; i < Math.min(cxs.v.length, cy.v.length); i++) if (Number.isFinite(cxs.v[i]) && Number.isFinite(cy.v[i])) { x.push(cxs.v[i]); y.push(cy.v[i]); u.push(cu && Number.isFinite(cu.v[i]) ? Math.abs(cu.v[i]) : 0); lig.push(cy.lignes[i]); }
     const s = { x, y, u, lig };
+    // points marqués « aberrants » (ex : numéros des lignes de la feuille) : toujours tracés, à part, mais exclus de tous les modèles de la série
+    const ex = new Set((sr.ex || []).map(Number)), exclus = lig.map(l => ex.has(l));
     const modeles = (sr.ms || []).map((t, j) => {
-      const pl = restreindre(s, lireNombre(t.bmin), lireNombre(t.bmax));
-      const m = t.modele && pl.sous.x.length ? ajuster(t.modele, pl.sous.x, pl.sous.y) : null;
-      return { cle: `${k}:${j}`, k, j, id: t.modele, pl, m };
+      const pl0 = restreindre(s, lireNombre(t.bmin), lireNombre(t.bmax));
+      const dedans = exclus.some(Boolean) ? pl0.dedans.map((d, i) => d && !exclus[i]) : pl0.dedans, pick = a => a.filter((_, i) => dedans[i]);
+      const pl = dedans === pl0.dedans ? pl0 : { ...pl0, dedans, active: true, sous: { x: pick(x), y: pick(y), u: pick(u), lig: pick(lig) } };
+      // modèle écrit par l'élève (t.expr, valeurs de départ t.dep) : ajustement itératif ; sinon les modèles prédéfinis
+      const r = !t.modele || !pl.sous.x.length ? null : t.modele === 'libre' ? ajusterLibre(t.expr, pl.sous.x, pl.sous.y, t.dep || {}) : ajuster(t.modele, pl.sous.x, pl.sous.y);
+      const m = r && !r.erreur ? r : null, erreur = r && r.erreur ? r.erreur : null;
+      return { cle: `${k}:${j}`, k, j, id: t.modele, pl, m, erreur };
     });
-    return { k, cy, cx: cxs, propre: !!propre, s, axe: sr.axe === 'd' ? 'd' : 'g', couleur: COULEURS_SERIES[k % COULEURS_SERIES.length], modeles, ok: !!cy };
+    return { k, cy, cx: cxs, propre: !!propre, s, exclus, axe: sr.axe === 'd' ? 'd' : 'g', couleur: COULEURS_SERIES[k % COULEURS_SERIES.length], modeles, ok: !!cy };
   });
   const tous = series.flatMap(sr => sr.modeles);
   tous.forEach((t, i) => { t.couleur = COULEURS_MODELES_G[i % COULEURS_MODELES_G.length]; });

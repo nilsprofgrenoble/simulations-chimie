@@ -200,6 +200,7 @@
 .tb-vue-bascule button.tb-actif { background: #1a7abf; border-color: #1a7abf; color: #fff; }
 .tb-graph-dock { margin-bottom: 10px; }
 @media (min-width: 1100px) { .tb-lateral-analyse .tb-graph-dock { position: sticky; top: -34px; z-index: 2; background: #fff; padding-top: 2px; box-shadow: 0 6px 8px -8px rgba(15, 23, 42, .35); } }
+@media (max-width: 1099px) { .tb-graph-dock-bornes { position: sticky; top: 0; z-index: 2; background: #fff; padding-top: 2px; box-shadow: 0 6px 8px -8px rgba(15, 23, 42, .35); } }
 .tb-graph.tb-graph-integre { position: relative; cursor: default; box-shadow: none; }
 .tb-graph-integre .tb-graph-outils { position: static; transform: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin: 4px 4px 2px; order: -1; }
 .tb-graph-fantome { position: absolute; box-sizing: border-box; border: 2px dashed #93c5fd; border-radius: 6px; background: rgba(239, 246, 255, .7); color: #1d4ed8; font-size: 13px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
@@ -220,3 +221,33 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-lat-poignee::before { content: ''; position: absolute; left: -10px; top: -40px; width: 8px; height: 100vh; cursor: ew-resize; opacity: .55; background: linear-gradient(90deg, transparent 2px, #cbd5e1 2px, #cbd5e1 4px, transparent 4px); }
 .tb-lat-poignee:hover::before { opacity: 1; background: linear-gradient(90deg, transparent 1px, #0b4f94 1px, #0b4f94 5px, transparent 5px); }
 @media (max-width: 900px) { .tb-lat-poignee { display: none; } }
+/* menus déroulants des axes : la grandeur par son titre, la plage en petit à côté */
+.tb-ge-plage .tb-ge-col { font-size: 14px !important; font-weight: 700; color: #0b3d75; background: #f0f6ff; border-color: #9cc0ea; min-width: 9em; max-width: 100%; padding: 4px 6px !important; }
+.tb-ge-plage .tb-ge-plage-in { width: 7.5em; font-size: 13px; color: #475569; }
+/* point de mesure touché sur le graphique (vue « à côté du tableau ») */
+.tb-graph-point { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 7px 34px 7px 10px; background: #fff; border: 1.5px solid #0b4f94; border-radius: 10px; box-shadow: 0 6px 16px rgba(15, 23, 42, .18); font-size: 13px; }
+.tb-graph-point > button { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: 4px 10px; font: inherit; font-weight: 700; cursor: pointer; color: #0b4f94; }
+.tb-graph-point > button:hover { background: #e8f0fe; }
+.tb-graph-point .tb-graph-point-x { position: absolute; top: 5px; right: 5px; border: 0; background: transparent; padding: 3px; color: #64748b; }
+/* bornes d'un modèle : deux traits à faire glisser sur le graphique */
+.tb-graph-zone { position: relative; }
+.tb-bornes-glisse { position: absolute; inset: 0; pointer-events: none; }
+.tb-borne-bande { position: absolute; top: 4%; bottom: 14%; background: color-mix(in srgb, var(--c, #0b4f94) 12%, transparent); }
+.tb-borne { position: absolute; top: 2%; bottom: 12%; width: 22px; margin-left: -11px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
+.tb-borne::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--c, #0b4f94); }
+.tb-borne span { position: absolute; top: -2px; left: 50%; transform: translate(-50%, -100%); background: var(--c, #0b4f94); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 5px; white-space: nowrap; }
+.tb-borne:hover::before, .tb-borne-active::before { width: 5px; left: 9px; }
+/* réglages d'échelle d'un axe */
+.tb-ge-echelle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-weight: 400; padding: 4px 0; }
+.tb-ge-echelle > b { min-width: 9em; font-size: 13.5px; }
+.tb-ge-echelle input.gr-in { width: 5.5em; }
+/* menu « Au compte rendu » de l'éditeur : graphique, résultats, écarts */
+.tb-ge-menu-cr { position: relative; display: inline-flex; }
+.tb-ge-menu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 8; min-width: 300px; display: flex; flex-direction: column; gap: 2px; padding: 6px; background: #fff; border: 1px solid #dbe4ef; border-radius: 10px; box-shadow: 0 10px 24px rgba(15, 23, 42, .18); }
+.tb-ge-menu > button { display: flex; align-items: center; gap: 8px; text-align: left; border: 0 !important; background: transparent; padding: 7px 8px; border-radius: 7px; font-weight: 600; }
+.tb-ge-menu > button:hover { background: #f1f5f9; }
+/* choix du modèle : vignettes de l'allure de chaque courbe ; modèle écrit à la main */
+.tb-ge-vignettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; flex: 1 1 100%; }
+.tb-ge-vignettes > button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 4px; border: 1.5px solid #d5dfeb; border-radius: 9px; background: #fff; color: #0b4f94; font: inherit; font-size: 11.5px; line-height: 1.2; cursor: pointer; text-align: center; }
+.tb-ge-vignettes > button.tb-actif { border-color: #0b4f94; background: #e8f0fe; font-weight: 700; color: #0b4f94; }
+.tb-ge-libre { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
