@@ -47,7 +47,7 @@ export const DEFIS = [
   { cle: 'direct_prepare', palier: 5, titre: 'Préparer une séance en direct à l’avance', aide: 'Onglet « Donner du travail » → bouton « Question en direct » → « Préparer sans lancer ».' },
   { cle: 'tp_rendre', palier: 5, titre: 'Publier un TP à rendre', aide: 'Onglet « Donner du travail », menu « Nouveau devoir », puis « TP à rendre ».' },
   { cle: 'compte_rendu', palier: 5, titre: 'Ajouter un compte rendu à un TP', aide: 'Dans la fiche du TP : carte « Compte rendu à compléter ».' },
-  { cle: 'devoir_donnees', palier: 5, titre: 'Donner un devoir avec Tableur ou Grapheur', aide: 'Fiche du TP : ajoutez un document Tableur ou Grapheur.' },
+  { cle: 'devoir_donnees', palier: 5, titre: 'Donner un devoir avec le Tableur', aide: 'Fiche du TP : ajoutez un document Tableur.' },
   { cle: 'groupes', palier: 5, titre: 'Former des binômes', aide: 'Fiche du TP, onglet « Groupes ».' },
   { cle: 'retour', palier: 5, titre: 'Rédiger un retour sur une copie', aide: 'Fiche du TP, copie d’un élève rendue : commentaire et niveau.' },
   { cle: 'collegue', palier: 5, titre: 'Partager ma classe avec un collègue', aide: 'Onglet « Réglages » → « Partager la classe avec un collègue ».' },

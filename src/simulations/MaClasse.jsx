@@ -21,7 +21,7 @@ import "./MaClasse.css";
 //  Hypothèses : rien n'est visible des élèves tant que le devoir n'est pas publié ; le niveau est un texte libre (« A », « 14/20 », « Acquis »).
 // ====================================================
 const Visionneuse = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.Visionneuse })));
-const OUTILS = ['tableur', 'texte', 'grapheur'], ICONE = { grapheur: 'chartup', tableur: 'calc', texte: 'pencil' };
+const OUTILS = ['tableur', 'texte'], ICONE = { grapheur: 'chartup', tableur: 'calc', texte: 'pencil' };
 const ICONE_MODE = { lecture: 'eye', copie: 'user', commun: 'users' };
 const message = e => (e && e.message) || 'Action impossible pour le moment : réessayez dans un instant.';
 
@@ -221,10 +221,10 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
         <ChoixMode mode={x.mode} setMode={m => changerMode(x, m)} nom={`mode-${x.id}`} verrou={verrou(x)}/>
       </li>)}</ul>
       {crDoc
-        ? <p className="gr-note mc-cr-note" data-cr-prevu><Pic n="file"/>Vos élèves complètent « {crDoc.titre} » : depuis le tableur et le grapheur, ils y ajoutent leurs tableaux et graphiques en un clic, dans les parties du document (ses titres). {crDoc.mode === 'copie' ? 'Chacun a sa copie.' : 'Le document est commun.'}</p>
+        ? <p className="gr-note mc-cr-note" data-cr-prevu><Pic n="file"/>Vos élèves complètent « {crDoc.titre} » : depuis le tableur, ils y ajoutent leurs tableaux et graphiques en un clic, dans les parties du document (ses titres). {crDoc.mode === 'copie' ? 'Chacun a sa copie.' : 'Le document est commun.'}</p>
         : docs.length < 10 && <div className="mc-cr-carte" data-cr-proposer>
           <div><b>Compte rendu à compléter</b> <span className="gr-note">· conseillé pour un TP</span></div>
-          <p className="gr-note">Chaque élève reçoit sa copie. Depuis le tableur et le grapheur, il y ajoute ses tableaux et graphiques en un clic, rangés dans ces parties :</p>
+          <p className="gr-note">Chaque élève reçoit sa copie. Depuis le tableur, il y ajoute ses tableaux et graphiques en un clic, rangés dans ces parties :</p>
           <div className="mc-cr-ligne">
             <input value={partiesCR} onChange={e => setPartiesCR(e.target.value)} aria-label="Parties du compte rendu, séparées par des virgules" data-cr-parties/>
             <button onClick={ajouterCR} disabled={occupe || !partiesCR.trim()} className="mc-bouton" data-cr-ajouter-devoir><Pic n="plus"/>Ajouter le compte rendu</button>

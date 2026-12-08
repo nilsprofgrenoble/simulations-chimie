@@ -1,8 +1,6 @@
 import "./OutilSansCompte.css";
 import { IconeFichier } from "./IconeFichier";
 import { Pic } from "./Pictos";
-import grapheurAnim from "./assets/mesures-tableur-grapheur.webp";
-import grapheurFixe from "./assets/mesures-tableur-grapheur-fixe.webp";
 import tableurAnim from "./assets/tableur-calcul.webp";
 import tableurFixe from "./assets/tableur-calcul-fixe.webp";
 import texteAnim from "./assets/texte-compte-rendu.webp";
@@ -15,8 +13,6 @@ import texteFixe from "./assets/texte-compte-rendu-fixe.webp";
 //  et l'aperçu animé (l'essai en direct n'existe pas : un document sans compte serait perdu).
 // ============================================================
 const OUTILS = {
-  124: { type: 'grapheur', apercu: { anim: grapheurAnim, fixe: grapheurFixe, w: 720, h: 326, alt: 'Aperçu animé : des mesures de loi d’Ohm saisies dans le tableur, les points qui apparaissent dans le graphique, puis la droite de modélisation', legende: 'Aperçu : des mesures, le graphique, la droite de modélisation (avec un compte).' }, titre: 'Le grapheur', phrase: 'Tracer ses mesures et en discuter le modèle.',
-    points: ['Saisir ou importer ses mesures et tracer le nuage de points.', 'Ajuster un modèle (droite, courbe) et regarder les écarts avec les mesures.', 'Discuter les hypothèses du modèle avant de conclure.'] },
   324: { type: 'tableur', apercu: { anim: tableurAnim, fixe: tableurFixe, w: 720, h: 326, alt: 'Aperçu animé : la tension et l’intensité saisies dans le tableur, puis une colonne de puissance P = U × I calculée par une formule recopiée vers le bas', legende: 'Aperçu : une colonne calculée par une formule, recopiée vers le bas (avec un compte).' }, titre: 'Le tableur', phrase: 'Saisir ses mesures, calculer, tracer.',
     points: ['Saisir ses mesures dans un classeur et calculer avec des formules.', 'Tracer des graphiques à partir du tableau.', 'Retrouver son classeur d’un appareil à l’autre.'] },
   325: { type: 'texte', apercu: { anim: texteAnim, fixe: texteFixe, w: 720, h: 488, alt: 'Aperçu animé : un compte rendu de TP qui s’écrit (titre, objectif, commentaire), puis le graphique du tableur inséré dans le texte', legende: 'Aperçu : un compte rendu qui s’écrit, puis le graphique inséré (avec un compte).' }, titre: 'Le traitement de texte', phrase: 'Rédiger son compte rendu avec ses graphiques.',
@@ -26,7 +22,7 @@ const OUTILS = {
 };
 
 export function OutilSansCompte({ id, session, onStart }) {
-  const o = OUTILS[id] || OUTILS[124];
+  const o = OUTILS[id] || OUTILS[324];
   // Session présente mais profil pas encore chargé : on n'affiche pas l'explication à quelqu'un qui est en fait connecté
   if (session && !session.profil) return <p role="status" className="osc-attente">Chargement de votre compte…</p>;
   const versCompte = role => {

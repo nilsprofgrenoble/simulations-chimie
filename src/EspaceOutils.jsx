@@ -6,14 +6,13 @@ import { ouvrirOnglet } from "./ouvertureFenetre";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2, BORDURE } from "./theme";
 
 // ============================================================
-//  « MON ESPACE » : lanceur rapide des outils (tableur, grapheur, texte) et des documents récents.
+//  « MON ESPACE » : lanceur rapide des outils (tableur, texte) et des documents récents.
 //  Un clic sur un outil rouvre le dernier document de cet outil ; un clic sur un document récent l'ouvre directement.
 //  Pas de rechargement de la page : on passe par la navigation interne du site.
 //  Pour l'instant visible du seul administrateur (voir EnTete.jsx) ; à ouvrir ensuite aux comptes connectés.
 // ============================================================
 const OUTILS_ESPACE = [
   { cle: 'tableur',  nom: 'Tableur',  icone: '🧮', couleur: '#15803d', fond: '#dcfce7', desc: 'Mesures, formules, graphiques, modèles' },
-  { cle: 'grapheur', nom: 'Grapheur', icone: '📈', couleur: '#1d4ed8', fond: '#dbeafe', desc: 'Anciens documents : ses outils sont maintenant dans le tableur' },
   { cle: 'texte',    nom: 'Texte',    icone: '📝', couleur: '#6d28d9', fond: '#ede9fe', desc: 'Titres, listes, impression' },
 ];
 const parCle = Object.fromEntries(OUTILS_ESPACE.map(o => [o.cle, o]));

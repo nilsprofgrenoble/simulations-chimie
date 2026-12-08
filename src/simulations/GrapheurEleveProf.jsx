@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { API, NOM_OUTIL } from "../grapheurClasse";
-import { GrapheurCorps } from "./Grapheur";
 import { TableurCorps } from "./Tableur";
 import { TexteCorps } from "./Texte";
 import { stylePetitBouton } from "../commun";
@@ -22,7 +21,7 @@ const depuis = iso => {
 };
 
 export function Visionneuse({ id, identifiant, outil, surRetour }) {
-  const Corps = outil === 'tableur' ? TableurCorps : outil === 'texte' ? TexteCorps : GrapheurCorps, nom = NOM_OUTIL[outil] || outil;
+  const Corps = outil === 'texte' ? TexteCorps : TableurCorps, nom = NOM_OUTIL[outil] || outil;
   const [etat, setEtat] = useState(null), [meta, setMeta] = useState(null), [suivre, setSuivre] = useState(true), [erreur, setErreur] = useState(false), [, forcer] = useState(0);
   const suivreRef = useRef(true), versionRef = useRef(-1);
   const lire = useCallback(async (force = false) => {
