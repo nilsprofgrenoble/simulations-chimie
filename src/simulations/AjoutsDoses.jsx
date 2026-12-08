@@ -1,9 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, ORANGE_GUIDE, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./ajoutsDosesModele";
-import { SceneBecher, SceneCourbeE, SceneDroite, SceneBarres, SceneEtalonnage } from "./AjoutsDosesScenes";
+import { SceneCourbeE, SceneDroite, SceneBarres, SceneEtalonnage } from "./AjoutsDosesScenes";
 import { SvgProtocole, Relation } from "./AjoutsDosesProtocole";
 import MesDonneesAjouts from "./AjoutsDosesMesDonnees";
 import NotationsFormules from "./AjoutsDosesFormules";
@@ -19,7 +19,7 @@ import { SvgNernst, SvgPrincipe, SvgMatrice, SvgInvisible } from "./AjoutsDosesS
 //  Hypothèses : voir le panneau « Hypothèses de travail » ; valeurs et situations (matrice, MFP) illustratives.
 // ====================================================
 const NB = M.NB, nb = M.nbf, nbs = M.nbs, BLEU = '#0369a1', ORANGE = '#ea580c', VERT = '#15803d';
-const SIM_ID = 399, CLE_G = 'ajd-guide-v2';
+const SIM_ID = 399, CLE_G = 'ajd-guide-v3';
 declarerDefis(SIM_ID, [['diagnostic', 'Diagnostiquer une situation'], ['teneur', 'Calculer une teneur']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
@@ -28,6 +28,8 @@ const champ = { minHeight: 40, fontSize: 16, padding: '4px 8px', borderRadius: 8
 const sel = { ...champ, display: 'block', width: '100%' };
 const VETS_EX = [0, 0.1, 0.2, 0.35, 0.5, 0.65, 1.0, 1.3];
 const nombre = s => { const x = lireNombre(s); return Number.isFinite(x) ? x : NaN; };
+// nombre d'ions dessinés dans le bécher (illustratif) : libres selon la quantité de F⁻ vue par l'électrode, piégés (matrice) et non détectés (MFP) en proportion
+const ionsDe = (ratio, f, g) => { const n = Math.max(3, Math.min(14, Math.round(3 + 11 * Math.min(1, ratio)))); return { n, nPiege: f > 0 ? Math.min(4, Math.round(n * f / (1 - f) * 0.8)) : 0, nInvis: g > 0 ? Math.min(4, Math.round(n * g / (1 - g) * 0.8)) : 0 }; };
 
 // ---------- jeu de données du guidé : dentifrice A, étiquette 1450 mg/kg, 0,70 g de pâte, aucune perturbation ----------
 const TENEUR_G = 1450, MASSE_G = 0.70, S = M.S_DEF;
@@ -35,7 +37,6 @@ const C0_G = M.c0DeTeneur(TENEUR_G, MASSE_G), ES_G = M.serieAjouts({ C0: C0_G, v
 const AN_G = M.analyseAjouts(M.VETS_GUIDE, ES_G, { S });
 const A_AFF = Number(AN_G.a.toPrecision(3)), C0_AFF = 1 / A_AFF, TENEUR_AFF = M.teneurDeC0(C0_AFF, MASSE_G);
 const BIDON = M.deuxMethodes({ teneur: TENEUR_G, m: MASSE_G, f: 0.3 }), BIDON_MFP = M.deuxMethodes({ teneur: 2500, m: 0.4, g: 0.4 });
-const P3 = AN_G.pts[2];
 
 const TH_T = { border: '1px solid #94a3b8', padding: '3px 8px', background: '#e2e8f0', textAlign: 'right', fontSize: 13.5 }, TD_T = { border: '1px solid #94a3b8', padding: '3px 8px', textAlign: 'right' };
 // cols : colonnes calculées affichées (dE, x, y) ; les colonnes A et B (Vet, E) sont celles que l’on saisit dans le classeur
@@ -48,6 +49,8 @@ const TableauPoints = ({ vets, Es, pts, cols = [] }) => (
 
 export function SimulationAjoutsDoses() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_G));
+  const [etroit, setEtroit] = useState(() => typeof window !== 'undefined' && window.innerWidth < 700);
+  useEffect(() => { const f = () => setEtroit(window.innerWidth < 700); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   useSignalerMode(mode);
   const [suiviD, noterD] = useCompteurDefi(), [suiviT, noterT] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE_G, VIDE);
@@ -115,43 +118,39 @@ export function SimulationAjoutsDoses() {
           <li>à la micropipette, on ajoute l’étalon de concentration <strong>C<sub>et</sub></strong> connue ; <strong>V<sub>et</sub></strong> est le volume <strong>cumulé</strong> d’étalon ajouté. On lit E après chaque ajout.</li></ul></>,
       tache: { type: 'qcm', q: 'Pourquoi ajoute-t-on l’étalon dans l’échantillon plutôt que de mesurer des étalons préparés dans l’eau ?', ordreFixe: true, bonne: 1, options: ['Pour gagner du tampon', 'Pour que toutes les mesures se fassent dans la même matrice que l’échantillon', 'Parce que l’électrode ne répond pas dans l’eau', 'Pour diluer le dentifrice'],
         expl: 'Les ions F⁻ ajoutés se trouvent dans le même milieu que ceux du dentifrice : si la matrice perturbe la mesure, elle le fait de la même façon pour tous les points.', indice: 'Quelle différence y a-t-il entre une solution étalon dans l’eau et le dentifrice dissous ?' } },
+    { id: 'intuition', titre: 'Ce qu’un ajout fait au potentiel',
+      texte: <>Dans le bécher, l’échantillon contient déjà une certaine quantité de F⁻ (C₀ inconnue). Imaginons un ajout d’étalon qui apporte <strong>autant de F⁻ qu’il y en a déjà</strong> : la quantité de F⁻ double (le petit volume ajouté change peu le volume du bécher).</>,
+      tache: { type: 'qcm', q: 'De combien le potentiel E varie-t-il environ ?', ordreFixe: true, bonne: 0, options: ['D’environ −17,5 mV, comme quand [F⁻] double', 'D’environ −58 mV', 'Il ne varie pas : l’électrode ne voit que l’étalon', 'D’environ +17,5 mV'],
+        expl: 'La concentration double, donc ΔE = S × log 2 ≈ −17,5 mV (étape 2). Si l’échantillon contenait deux fois plus de fluorure, il faudrait ajouter deux fois plus d’étalon pour la même baisse : la façon dont E baisse au fil des ajouts renseigne donc sur C₀. La suite transforme cette idée en une droite.', indice: 'Revoyez l’étape 2 : que vaut ΔE quand [F⁻] est multipliée par 2 ?' } },
     { id: 'relation', titre: 'La relation vérifiée',
-      texte: <>On note E₀ le potentiel de l’échantillon seul (V<sub>et</sub> = 0) et <strong>ΔE = E − E₀</strong> l’écart après un ajout. La loi de Nernst et la conservation de la matière de F⁻ conduisent à la relation encadrée. Chaque grandeur a la couleur de l’objet du schéma auquel elle se rapporte.</>,
+      texte: <>On note E₀ le potentiel de l’échantillon seul (V<sub>et</sub> = 0) et <strong>ΔE = E − E₀</strong> l’écart après des ajouts. La loi de Nernst et la conservation de la matière de F⁻ conduisent à la relation encadrée. Chaque grandeur a la couleur de l’objet du schéma auquel elle se rapporte.</>,
       tache: { type: 'qcm', q: 'Dans cette relation, quelle grandeur est inconnue ?', ordreFixe: true, bonne: 3, options: ['Cet : la concentration de l’étalon', 'Vet : le volume d’étalon ajouté', 'ΔE : la variation de potentiel', 'C₀ : la concentration de la solution échantillon'],
         expl: 'Cet est connue (solution étalon), Vech, Vtampon et Vet sont mesurés à la pipette, ΔE est lu sur le millivoltmètre et S vient de l’étalonnage : seule C₀ est inconnue.', indice: 'Repérez sur le schéma ce qui est préparé, ce qui est mesuré, et ce que l’on cherche.' } },
     { id: 'modele', titre: 'Quel modèle pour y en fonction de x ?',
-      texte: <>On pose, pour chaque point de mesure :
-        <ul style={ULS}><li><strong>{'x = frac(C_et · V_et · V_tot,i|V_ech)'}</strong> (en µg), calculé avec V<sub>et</sub> ;</li><li><strong>{'y = (V_tot,i + V_et) · 10^(ΔE/S)'}</strong> (en mL), calculé avec V<sub>et</sub> et E.</li></ul>
-        {'La relation s’écrit alors : y = V_tot,i + frac(1|C₀) × x.'}</>,
+      texte: <>Pour chaque point de mesure, on pose
+        <ul style={ULS}><li><strong>{'x = frac(C_et · V_et · V_tot,i|V_ech)'}</strong> (en µg) : la quantité de F⁻ apportée par les ajouts ;</li><li><strong>{'y = (V_tot,i + V_et) · 10^(ΔE/S)'}</strong> (en mL).</li></ul>
+        Le <strong>tableur</strong> calcule x et y à partir de V<sub>et</sub> et E : vous n’avez pas à le faire à la main. {'La relation s’écrit alors : y = V_tot,i + frac(1|C₀) × x.'}</>,
       tache: { type: 'qcm', q: 'Comment doit-on modéliser y en fonction de x ?', ordreFixe: true, bonne: 0, options: ['Par une droite qui ne passe pas par l’origine (fonction affine y = a·x + b)', 'Par une droite qui passe par l’origine (y = a·x)', 'Par une exponentielle', 'Par une parabole'],
         expl: 'y = Vtot,i + (1/C₀) × x est de la forme y = a·x + b, avec b = Vtot,i ≠ 0 : une droite qui ne passe pas par l’origine.', indice: 'Comparez y = Vtot,i + (1/C₀) × x à y = a·x + b.' } },
-    { id: 'ordonnee', titre: 'L’ordonnée à l’origine b',
-      texte: <>On modélise donc les points par une droite <strong>y = a·x + b</strong>. Identifiez chaque terme de la relation.</>,
-      tache: { type: 'qcm', q: 'Quelle est l’expression de l’ordonnée à l’origine b ?', ordreFixe: true, bonne: 0, options: ['b = Vtot,i', 'b = Vech', 'b = 0', 'b = 1/C₀'],
-        expl: 'Pour x = 0 (aucun ajout), y = Vtot,i. L’ordonnée à l’origine sert de contrôle : elle doit être proche du volume initial du bécher (20 mL ici). Un écart marqué signale une pente S inadaptée, une dérive de E ou une erreur de volume.', indice: 'Que vaut y quand x = 0 ?' } },
-    { id: 'pente_a', titre: 'La pente a',
-      texte: 'Il reste le coefficient de x dans y = V_tot,i + frac(1|C₀) × x.',
-      tache: { type: 'qcm', q: 'Quelle est l’expression de la pente a de la droite ?', ordreFixe: true, bonne: 1, options: ['a = C₀', 'a = 1/C₀', 'a = Cet / Vech', 'a = Vtot,i / Vech'],
-        expl: 'a = 1/C₀ : la pente donne directement la concentration de la solution échantillon, C₀ = 1/a. Avec x en µg et y en mL, a est en mL/µg et 1/a en µg/mL, c’est-à-dire en mg/L.', indice: 'Par quoi x est-il multiplié dans la relation ?' } },
-    { id: 'x', titre: 'Calculer x pour un point de mesure',
-      retenirTitre: 'Les ajouts dosés à volume variable', retenir: <><Relation x y a b legende={false}/><ul style={ULS}><li>On trace <strong>y en fonction de x</strong> : une droite de <strong>pente a = 1/C₀</strong> et d’<strong>ordonnée à l’origine b ≈ V<sub>tot,i</sub></strong> (contrôle).</li><li>L’étalon est ajouté <strong>dans l’échantillon</strong> : la matrice est la même pour tous les points.</li><li>La pente S vient de l’<strong>étalonnage</strong> du jour.</li></ul></>,
-      texte: <>Données (tableau ci-contre, point n°{NB}3) : <strong>C<sub>et</sub> = 1{NB}000{NB}mg/L</strong> ; <strong>V<sub>et</sub> = 0,35{NB}mL</strong> ; <strong>V<sub>ech</sub> = 10{NB}mL</strong> ; <strong>V<sub>tot,i</sub> = 20{NB}mL</strong> (10{NB}mL d’échantillon + 10{NB}mL de tampon). Unités : 1{NB}mg/L × 1{NB}mL = 1{NB}µg.</>,
-      tache: { type: 'num', q: 'Calculer x = Cet · Vet · Vtot,i / Vech pour le point n°3.', unite: 'µg', vrai: P3.x, tol: 0.03, affiche: v => nb(v, 0), cs: 3,
-        calcul: () => ['x = Cet × Vet × Vtot,i ÷ Vech (mg/L × mL = µg).', `x = 1 000 × 0,35 × 20 ÷ 10 = ${nb(P3.x, 0)} µg.`],
-        pieges: [[1000 * 0.35, 'Il manque le facteur Vtot,i / Vech = 20 / 10 = 2.'], [1000 * 0.35 / 2, 'Le rapport est Vtot,i / Vech (= 2), pas Vech / Vtot,i.']],
-        expl: 'x = 1 000 × 0,35 × 20 / 10 = 700 µg.', indice: 'Remplacez chaque symbole par sa valeur : 1 000 × 0,35 × 20 ÷ 10.' } },
-    { id: 'y', titre: 'Calculer y pour le même point',
-      texte: <>Données : potentiel de l’échantillon seul <strong>E₀ = {nb(AN_G.pts[0].E, 1)}{NB}mV</strong> ; potentiel au point n°{NB}3 <strong>E = {nb(P3.E, 1)}{NB}mV</strong> ; <strong>S = −58,2{NB}mV par décade</strong> (20{NB}°C) ; <strong>V<sub>tot,i</sub> + V<sub>et</sub> = 20 + 0,35 = 20,35{NB}mL</strong>. Calculez d’abord ΔE = E − E₀, puis le facteur {'10^(ΔE/S)'}.</>,
-      tache: { type: 'num', q: 'Calculer y = (Vtot,i + Vet) · 10^(ΔE/S) pour le point n°3.', unite: 'mL', vrai: P3.y, tol: 0.03, affiche: v => nb(v, 1), cs: 3,
-        calcul: () => [`ΔE = E − E₀ = ${nb(P3.E, 1)} − ${nb(AN_G.pts[0].E, 1)} = ${nb(P3.dE, 1)} mV.`, `ΔE / S = ${nb(P3.dE, 1)} / (−58,2) = ${nb(P3.dE / S, 3)} (les deux sont négatifs : le quotient est positif).`, `10^${nb(P3.dE / S, 3)} = ${nbs(10 ** (P3.dE / S), 4)}.`, `y = 20,35 × ${nbs(10 ** (P3.dE / S), 4)} = ${nb(P3.y, 2)} mL.`],
-        pieges: [[20 * 10 ** (P3.dE / S), 'Multipliez par Vtot,i + Vet = 20,35 mL, pas par 20 mL.'], [20.35 * 10 ** (-P3.dE / S), 'Attention au signe : ΔE et S sont tous deux négatifs, ΔE / S est positif.'], [20.35 * 10 ** (P3.E / S), 'Utilisez ΔE = E − E₀, pas E.']],
-        expl: `y = 20,35 × 10^(${nb(P3.dE, 1)} / −58,2) ≈ ${nb(P3.y, 1)} mL.`, indice: `ΔE = ${nb(P3.E, 1)} − ${nb(AN_G.pts[0].E, 1)} ; puis 10^(ΔE ÷ S) ; puis × 20,35.` } },
-    { id: 'c0', titre: 'Tracer la droite et en déduire C₀',
-      texte: <>Le tableur calcule x et y pour les cinq points et trace y en fonction de x. La régression linéaire donne une pente <strong>a = {nbs(A_AFF, 3)}{NB}mL/µg</strong> et une ordonnée à l’origine <strong>b = {nb(AN_G.b, 1)}{NB}mL</strong>, proche de V<sub>tot,i</sub> = 20{NB}mL : le contrôle est satisfaisant.</>,
+    { id: 'ab', titre: 'Que valent la pente a et l’ordonnée à l’origine b ?',
+      texte: 'On modélise donc les points par une droite y = a·x + b. Identifiez chaque terme de y = V_tot,i + frac(1|C₀) × x.',
+      tache: { type: 'qcm', q: 'Que valent a et b ?', ordreFixe: true, bonne: 0, options: ['a = 1/C₀ et b = Vtot,i', 'a = C₀ et b = Vtot,i', 'a = 1/C₀ et b = 0', 'a = Cet et b = Vech'],
+        expl: 'Pour x = 0 (aucun ajout), y = Vtot,i : c’est b. Le coefficient de x est 1/C₀ : c’est a. Donc C₀ = 1/a, et b doit être proche du volume initial du bécher.', indice: 'Que vaut y quand x = 0 ? Par quoi x est-il multiplié ?' } },
+    { id: 'tableur', titre: 'Dans le tableur : quel graphique tracer ?',
+      retenirTitre: 'Les ajouts dosés à volume variable', retenir: <><Relation x y a b legende={false}/><ul style={ULS}><li>Le tableur calcule x et y ; on trace <strong>y en fonction de x</strong> : une droite <strong>y = a·x + b</strong>.</li><li><strong>a = 1/C₀</strong>, donc <strong>C₀ = 1/a</strong> ; <strong>b ≈ V<sub>tot,i</sub></strong> sert de contrôle.</li><li>La pente S vient de l’<strong>étalonnage</strong> du jour.</li></ul></>,
+      texte: <>Vous saisissez seulement V<sub>et</sub> et E (colonnes A et B) ; le tableur calcule ΔE, x et y (colonnes C, D et E). Il reste à choisir le bon graphique et à demander la <strong>régression linéaire</strong> (modèle affine).</>,
+      tache: { type: 'qcm', q: 'Quel graphique faut-il tracer pour déterminer C₀ ?', ordreFixe: true, bonne: 0, options: ['y en fonction de x', 'E en fonction de Vet', 'ΔE en fonction de Vet', 'x en fonction de y'],
+        expl: 'Seul y en fonction de x donne une droite dont la pente vaut 1/C₀. E en fonction de Vet est une courbe : on ne peut pas en tirer C₀ simplement.', indice: 'Dans quelle relation C₀ apparaît-il comme une pente ?' } },
+    { id: 'c0', titre: 'De la régression linéaire à C₀',
+      texte: <>La régression linéaire de y en fonction de x sur les cinq points donne <strong>y = a·x + b</strong> avec <strong>a = {nbs(A_AFF, 3)}{NB}mL/µg</strong> et <strong>b = {nb(AN_G.b, 1)}{NB}mL</strong>. Unités : x est en µg et y en mL, donc a est en mL/µg et 1/a en µg/mL, c’est-à-dire en mg/L.</>,
       tache: { type: 'num', q: 'Déterminer la concentration C₀ de la solution échantillon (fiole).', unite: 'mg/L', vrai: C0_AFF, tol: 0.03, affiche: v => nb(v, 2), cs: 3,
         calcul: () => [`a = 1/C₀ donc C₀ = 1/a = 1 / ${nbs(A_AFF, 3)} = ${nb(C0_AFF, 2)} µg/mL.`, '1 µg/mL = 1 mg/L.'],
-        pieges: [[A_AFF, 'Vous avez donné la pente : C₀ en est l’inverse.'], [C0_AFF * 1000, 'Unités : 1 µg/mL = 1 mg/L (et non 1 000 mg/L).']],
+        pieges: [[A_AFF, 'Vous avez donné la pente : C₀ en est l’inverse.'], [C0_AFF * 1000, 'Unités : 1 µg/mL = 1 mg/L (et non 1 000 mg/L).'], [AN_G.b, 'C’est l’ordonnée à l’origine b : C₀ se tire de la pente a.']],
         expl: `C₀ = 1/a ≈ ${nb(C0_AFF, 1)} mg/L.`, indice: 'C₀ = 1 ÷ a ; 1 µg/mL = 1 mg/L.' } },
+    { id: 'controle', titre: 'Un contrôle : l’ordonnée à l’origine',
+      texte: <>Ici, b = {nb(AN_G.b, 1)}{NB}mL pour V<sub>tot,i</sub> = 20{NB}mL : la droite passe bien là où elle doit passer, le dosage est cohérent.</>,
+      tache: { type: 'qcm', q: 'Un élève trouve b = 14 mL pour Vtot,i = 20 mL. Que faut-il soupçonner ?', ordreFixe: true, bonne: 2, options: ['Rien : b n’a pas de signification', 'Que le dentifrice est trop concentré', 'Une pente S inadaptée, une dérive de E ou une erreur de volume : il faut vérifier S et les mesures', 'Que C₀ vaut 14 mg/L'],
+        expl: 'b est un contrôle de cohérence. Un écart marqué à Vtot,i signale le plus souvent une pente S fausse (électrode non étalonnée), une dérive de E ou une erreur de volume.', indice: 'Comparez 14 mL à la valeur attendue Vtot,i : un écart de 30 % est-il normal ?' } },
     { id: 'teneur', titre: 'De la fiole au dentifrice',
       texte: <>Le dentifrice a été dissous : <strong>m = 0,70{NB}g</strong> de pâte dans une fiole de <strong>V<sub>fiole</sub> = 100{NB}mL</strong>. La fiole contient C₀ = {nb(C0_AFF, 2)}{NB}mg/L de F⁻. La teneur du dentifrice est la masse de F⁻ par kilogramme de pâte (mg/kg, c’est-à-dire ppm).</>,
       tache: { type: 'num', q: 'Calculer la teneur en fluorure du dentifrice.', unite: 'mg/kg', vrai: TENEUR_AFF, tol: 0.03, affiche: v => nb(v, 0), cs: 3,
@@ -172,7 +171,6 @@ export function SimulationAjoutsDoses() {
       texte: <>Vous savez exploiter des ajouts dosés à volume variable : poser x et y, reconnaître une droite de pente 1/C₀ et d’ordonnée V<sub>tot,i</sub>, calculer C₀ puis la teneur, et distinguer ce que la méthode corrige (la matrice) de ce qu’elle ne corrige pas (le fluor non détecté). Dans l’exploration, l’onglet « Mes données » exploite vos propres mesures de TP.</> },
   ];
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
-  const apres = id => idx >= ETAPES.findIndex(e => e.id === id);
   const fin = <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
     <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
     <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défis</button></span>;
@@ -182,15 +180,19 @@ export function SimulationAjoutsDoses() {
   const sceneGuide = () => {
     const Eaff = ES_G[0];
     const notations = niv => <div style={{ ...styleBoite }}><Section titre="Notations et formules du classeur" ouvert={ouv.notations} onBascule={() => setOuv(o => ({ ...o, notations: !o.notations }))}><NotationsFormules niveau={niv}/></Section></div>;
-    const proto = (val = VAL_G) => <div style={styleBoite}><SvgProtocole val={val}/></div>;
-    if (['electrode', 'tampon'].includes(idE)) return <SceneBecher Vet={0} E={Eaff} ratio={0.35} montrePipette={false}/>;
+    const proto = (focus = null, extra = {}) => <div style={styleBoite}><SvgProtocole val={{ ...VAL_G, ...extra }} focus={focus} compact={etroit}/></div>;
+    const grille = (...el) => <div style={{ display: 'grid', gap: 10 }}>{el}</div>;
+    const tab = cols => <div style={{ ...styleBoite }}><TableauPoints vets={M.VETS_GUIDE} Es={ES_G} pts={AN_G.pts} cols={cols}/><div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, textAlign: 'center' }}>Colonnes A et B : saisies ; C, D et E : calculées par le tableur</div></div>;
+    if (['electrode', 'tampon'].includes(idE)) return proto('electrode', { E: Eaff });
     if (idE === 'pente') return <SceneEtalonnage/>;
     if (idE === 'protocole') return proto();
-    if (idE === 'relation') return <div style={{ display: 'grid', gap: 10 }}>{proto()}<Relation/></div>;
-    if (['modele', 'ordonnee', 'pente_a'].includes(idE)) return <div style={{ display: 'grid', gap: 10 }}><Relation x y b={apres('pente_a')} a={false}/>{proto()}</div>;
-    if (idE === 'x' || idE === 'y') return <div style={{ display: 'grid', gap: 10 }}><Relation x y a b legende={false}/><div style={{ ...styleBoite }}><TableauPoints vets={M.VETS_GUIDE} Es={ES_G} pts={AN_G.pts} cols={idE === 'x' ? [] : ['dE', 'x']}/><div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, textAlign: 'center' }}>Lettres des colonnes : celles du classeur (onglet Ajouts)</div></div>{notations(idE === 'x' ? 1 : 2)}</div>;
-    if (idE === 'c0') return <div style={{ display: 'grid', gap: 10 }}><div style={{ ...styleBoite }}><TableauPoints vets={M.VETS_GUIDE} Es={ES_G} pts={AN_G.pts} cols={['dE', 'x', 'y']}/></div><SceneDroite an={AN_G} montreX0={false}/>{notations(4)}</div>;
-    if (idE === 'teneur') return <div style={{ display: 'grid', gap: 10 }}>{proto()}{notations(5)}</div>;
+    if (idE === 'intuition') return grille(<div key="p">{proto(null, { E: ES_G[2], Vet: '0,35' })}</div>, <SceneCourbeE key="c" vets={M.VETS_GUIDE} Es={ES_G}/>);
+    if (idE === 'relation') return grille(<div key="p">{proto()}</div>, <Relation key="r"/>);
+    if (['modele', 'ab'].includes(idE)) return grille(<Relation key="r" x y/>, <div key="p">{proto()}</div>);
+    if (idE === 'tableur') return grille(<Relation key="r" x y a b legende={false}/>, <div key="t">{tab(['dE', 'x', 'y'])}</div>, <div key="n">{notations(2)}</div>);
+    if (idE === 'c0') return grille(<SceneDroite key="d" an={AN_G} montreX0={false}/>, <div key="t">{tab(['dE', 'x', 'y'])}</div>, <div key="n">{notations(4)}</div>);
+    if (idE === 'controle') return <SceneDroite an={AN_G} montreX0={false}/>;
+    if (idE === 'teneur') return grille(<div key="p">{proto('fiole')}</div>, <div key="n">{notations(5)}</div>);
     if (idE === 'matrice') return <SceneBarres teneur={TENEUR_G} ppmEtal={BIDON.ppmEtal} ppmAjouts={BIDON.ppmAjouts}/>;
     if (idE === 'nondetecte') return <SceneBarres teneur={2500} ppmEtal={BIDON_MFP.ppmEtal} ppmAjouts={BIDON_MFP.ppmAjouts} titre="Teneur annoncée 2 500 ppm, dont 40 % sous forme MFP"/>;
     return <SceneBarres teneur={2500} ppmEtal={BIDON_MFP.ppmEtal} ppmAjouts={BIDON_MFP.ppmAjouts} titre="Sans hydrolyse : le MFP n’est pas dosé"/>;
@@ -274,7 +276,12 @@ export function SimulationAjoutsDoses() {
     <div className="ad-ex">
       <div className="ad-a">
         <div style={{ display: 'grid', gap: 10 }}>
-          <SceneBecher Vet={VETS_EX[k - 1]} E={Ek[k - 1]} ratio={ratio} f={f} g={hydro ? 0 : g} cleAjout={cleAjout}/>
+          <div style={styleBoite}><SvgProtocole compact={etroit} cleAjout={cleAjout} val={{ Cet: '1 000', Vech: '10', Vtampon: '10', Vt: '20', m: nb(masse, 2), Vfiole: '100', Vet: VETS_EX[k - 1], E: Ek[k - 1] }} ions={ionsDe(ratio, f, hydro ? 0 : g)}/>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', fontSize: 13, color: KIT.txt2, marginTop: 4 }}>
+              <span><span style={{ color: '#1d4ed8', fontWeight: 800 }}>●</span> F⁻ libre (détecté)</span>
+              {f > 0 && <span><span style={{ color: '#ea580c', fontWeight: 800 }}>◉</span> F⁻ piégé par la matrice</span>}
+              {g > 0 && !hydro && <span><span style={{ color: '#15803d', fontWeight: 800 }}>▬</span> fluor lié (MFP), non détecté</span>}
+            </div></div>
           <SceneEtalonnage montreDecade={false} montreVrai echantillon={{ E: serie.Es[0], lu: 10 ** ((serie.Es[0] - M.K_DEF) / M.S_DEF), vrai: M.cLibre({ C0: serie.C0 }) }}/>
           <SceneCourbeE vets={VETS_EX} Es={serie.Es} n={k}/>
           {anEx && <SceneDroite an={anEx}/>}
